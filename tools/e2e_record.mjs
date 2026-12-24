@@ -117,9 +117,9 @@ async function go(page, hash) { await page.evaluate((h) => { location.hash = h; 
 const raw = (page, k) => page.evaluate((key) => localStorage.getItem(key), k);
 const val = async (page, k) => { const r = await raw(page, k); try { return JSON.parse(r); } catch (e) { return null; } };
 const put = (page, pairs) => page.evaluate((o) => { for (const k of Object.keys(o)) localStorage.setItem(k, o[k]); }, pairs);
-/* how many topics are done, as the progress page says it, and what it says to somebody who has not started */
-const topicsDone = async (page) => { const t = await page.locator('.my .hello p').innerText().catch(() => ''), m = /סיימת (?:(\d+) נושאים|נושא אחד)/.exec(t); return m ? +(m[1] || 1) : t ? 0 : -1; };
-const asNew = async (page) => await topicsDone(page) === 0 && /אחרי הנושא הראשון/.test(await page.locator('.my .hello p').innerText()) && await page.locator('.my .mc-l').count() === 0;
+/* how many topics are done, as "my progress" says it, and what it says to somebody who has not started */
+const topicsDone = async (page) => { const t = await page.locator('.mp h1').innerText().catch(() => ''), m = /^(\d+) מתוך/.exec(t); return m ? +m[1] : t ? 0 : -1; };
+const asNew = async (page) => await page.locator('.mp h1').innerText().catch(() => '') === 'עוד לא התחלת' && /הנושא הראשון ידליק/.test(await page.locator('.mp-p').innerText()) && await page.locator('.mp-map li:not(.k-none):not(.k-soon)').count() === 0;
 const same = (a, b) => canon(a) === canon(b);
 const lessonsDone = (rec) => Object.keys(rec.topics || {}).reduce((n, c) => n + Object.values(rec.topics[c].lessons || {}).filter((l) => l.done).length, 0);
 
@@ -280,8 +280,10 @@ console.log('5. progress that comes down in the middle of learning');
   await go(page, '/me');
   const p = await val(page, P);
   check('the next screen holds both: what this device learnt and what came down', lessonsDone(p) === 4 && !!p.topics[A].lessons[L1].done && !!p.topics[A].lessons[L3].done && await raw(page, M) === await raw(page, P), p.topics[A].lessons);
+  const was = await raw(page, P);
   await go(page, '/lesson/' + A + '/' + L4);
-  await page.waitForTimeout(300);
+  /* a topic writes where the reader is once they have stayed there a moment (rest() in maslul/lesson.js), so it is waited for */
+  await page.waitForFunction(([k, v]) => localStorage.getItem(k) !== v, [P, was], { timeout: 8000 }).catch(() => {});
   const q = await val(page, P);
   check('and what is saved next is saved on top of it', lessonsDone(q) === 4 && q.saved === NOW.toISOString() && q.topic === A && await raw(page, M) === await raw(page, P), { saved: q.saved, topic: q.topic });
   await done('in the middle');

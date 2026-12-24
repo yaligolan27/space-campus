@@ -75,8 +75,9 @@ try {
   await shot(p, 'account-1280');
   await p.click('#password button'); await p.fill('#password .in', 'comet-77-tail'); await p.click('#password [type=submit]');
   await p.locator('#password button', { hasText: 'החלפת סיסמה' }).waitFor(); ok(true, 'the password is changed');
-  await p.goto(WEB + '/maslul/#/me'); await p.locator('main h1').first().waitFor(); await p.waitForTimeout(700);
-  ok(!/campus\.invalid/.test(await p.locator('body').innerText()), 'the personal area does not show the inner address');
+  await p.goto(WEB + '/maslul/#/settings'); await p.locator('details.fold', { hasText: 'הפרטים שלי' }).locator('summary').click(); await p.locator('#myAcct .me-id').waitFor(); await p.waitForTimeout(300);
+  const said = await p.locator('body').innerText();
+  ok(/noa\.levi/.test(said) && !/campus\.invalid/.test(said), 'the settings show the user name, and not the inner address');
   await N.context.close();
 
   console.log('3. on phones: signing in');

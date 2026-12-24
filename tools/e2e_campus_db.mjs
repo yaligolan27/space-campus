@@ -7,11 +7,11 @@
      2. an admin: the number that waits in the navigation, the inbox (an answer, a planned course opened from a
         request), the accounts that wait for approval, approval ahead by email and its cancelling
      3. an admin on a course: who is responsible for it (also somebody who has not signed in yet), learners invited by
-        email (enrolled at once, invited, not an address), shown / hidden and open / by invitation
+        email (enrolled at once, invited, not an address), open / locked with a request / hidden, with a learner who asks for access and is let in
      4. the course owner: the management row in the navigation, only their course, no people or inbox, inviting and
         removing a learner; what the database refuses
      5. who was invited to a course: approved and enrolled on the first sign-in
-     6. the learner again: the answer of the team under the form; the personal details, edited from the personal area
+     6. the learner again: the answer of the team under the form; the personal details, edited in the settings
      7. the commanders of the campus (supabase/migrations/20261220190000_campus_commanders.sql): appointed by email before
         the first sign-in, "האנשים שלי", people added by email (also who has not signed in yet); the progress of a learner
         goes from their device to the account through the real campus-sync.js, the commander and the course page show
@@ -86,7 +86,7 @@ async function fillRest(page) {
 }
 
 const M = { learner: 'campus.learner@example.com', owner: 'campus.owner@example.com', fresh: 'campus.new@example.com', wait: 'campus.wait@example.com', ahead: 'campus.ahead@example.com', second: 'campus.second@example.com',
-  cmd: 'campus.commander@example.com', tnew: 'campus.team.new@example.com', late: 'campus.late@example.com', open: 'campus.open@example.com' };
+  cmd: 'campus.commander@example.com', tnew: 'campus.team.new@example.com', late: 'campus.late@example.com', open: 'campus.open@example.com', ask: 'campus.ask@example.com', far: 'campus.far@example.com' };
 
 /* the record of the digital campus on a device (maslul/app.js): the working copy, the copy the account keeps, its summary */
 const REC = 'etz7-state:solo', COPY = 'campus:dig:solo', SUMK = 'campus:dig:sum';
@@ -239,13 +239,49 @@ try {
   ok(/1 צורפו לקורס/.test(res) && /1 הוזמנו ויצורפו בכניסה הראשונה/.test(res) && /1 לא תקינות/.test(res), 'invitation: one enrolled at once, one invited, one not an address', res);
   const rows = await ap.locator('#mngLearners .mng-p').evaluateAll((a) => a.map((x) => x.innerText.replace(/\s+/g, ' ')));
   ok(rows.some((r) => /תמר בדיקה/.test(r) && /לומד\/ת/.test(r)) && rows.some((r) => r.includes('campus.new@example.com') && /הוזמן\/ה/.test(r)), 'the learners of the course: who learns and who was invited', rows.join(' | '));
-  await ap.click('#mngSet [data-act="set-course"][data-k="enroll_mode"][data-v="staff"]');
-  await ap.waitForFunction(() => /בהזמנה בלבד/.test((document.querySelector('.mng-ch') || { textContent: '' }).textContent));
-  ok((await rpc(S.wait, 'me')).campus.closed.includes('apollo'), 'by invitation: an account that was not invited is told the course is closed');
-  ok((await rpc(S.learner, 'me')).campus.enrolled.includes('apollo'), 'by invitation: who was invited is enrolled');
-  await ap.click('#mngSet [data-act="set-course"][data-k="enroll_mode"][data-v="open"]');
-  await ap.waitForFunction(() => /פתוח לכל הלומדים/.test((document.querySelector('.mng-ch') || { textContent: '' }).textContent));
-  ok(!(await rpc(S.wait, 'me')).campus.closed.includes('apollo'), 'open again: every approved account may learn');
+  /* the levels of access, end to end: a locked course, who asks and is let in, and a hidden course nobody hears of */
+  await rpc(S.admin, 'admin_invite', { p_emails: [M.ask, M.far] });
+  S.ask = await person(M.ask, 'גיל מבקש', '0500000011'); S.far = await person(M.far, 'רון מרחוק', '0500000012');
+  const access = async (s) => (await rpc(s, 'course_access')).courses, level = (v) => ap.click('#mngSet [data-act="set-level"][data-v="' + v + '"]');
+  const head = (re) => ap.waitForFunction((t) => new RegExp(t).test((document.querySelector('.mng-ch') || { textContent: '' }).textContent), re);
+  await level('request'); await head('נעול, עם בקשת גישה');
+  let ac = await access(S.ask);
+  ok(ac.see.includes('apollo') && !ac.can.includes('apollo'), 'locked: a member sees that the course exists and may not read it', JSON.stringify(ac));
+  ok((await access(S.learner)).can.includes('apollo'), 'locked: who is enrolled reads on');
+  const Q = await open(browser, { name: 'asks for access', session: S.ask, phone: true }), qp = Q.page;
+  await qp.goto(WEB + '/maslul/#/course/apollo');
+  await qp.waitForSelector('#askIn');
+  await fits(qp, 'a locked course on a phone'); await shot(qp, 'db-04a-locked');
+  await qp.click('#askIn');
+  await qp.waitForFunction(() => /הבקשה נשלחה/.test((document.querySelector('.ask .st') || { textContent: '' }).textContent));
+  ok(!(await access(S.ask)).can.includes('apollo'), 'a request alone opens nothing');
+  await ap.reload(); await ap.waitForSelector('#mngAsk');
+  ok(/גיל מבקש/.test(await text(ap, '#mngAsk')), 'the request waits for the admin on the page of the course', await text(ap, '#mngAsk'));
+  await shot(ap, 'db-04b-asked');
+  await ap.click('#mngAsk [data-act="let-in"][data-mail="' + M.ask + '"]');
+  await ap.waitForFunction(() => !document.getElementById('mngAsk'));
+  ok((await access(S.ask)).can.includes('apollo'), 'approved: the server lets the learner read the course');
+  await qp.reload(); await qp.waitForFunction(() => !document.querySelector('.ask') && !!document.querySelector('#main'));
+  ok(await qp.locator('#askIn').count() === 0 && /#\/course\/apollo/.test(await hash(qp)), 'approved: the course opens on the learner\'s screen');
+  await level('hidden'); await head('מוסתר');
+  ac = await access(S.far);
+  ok(!ac.see.includes('apollo') && !ac.can.includes('apollo') && !JSON.stringify((await rpc(S.far, 'me')).campus).includes('apollo'), 'hidden: an account without access is told nothing about the course', JSON.stringify(ac));
+  ok((await access(S.ask)).can.includes('apollo'), 'hidden: who has access keeps it');
+  ok(await refused(rpc(S.far, 'enroll_course', { p_course: 'apollo' })), 'hidden: nobody can ask for it');
+  const F = await open(browser, { name: 'hidden course', session: S.far }), fp = F.page;
+  await fp.goto(WEB + '/maslul/#/courses'); await fp.waitForSelector('#main');
+  /* a browser that has no note of the account yet: here no door stands before the files (tools/e2e_gate.mjs has it), so the screen follows the note when it comes */
+  await fp.waitForFunction(() => !document.querySelector('[data-course="apollo"]'), null, { timeout: 8000 }).catch(() => {});
+  ok(!/אפולו/.test(await text(fp, '#main')) && await fp.locator('[data-course="apollo"]').count() === 0, 'hidden: it is not among the courses on the screen', await text(fp, '#main'));
+  await F.context.close(); await Q.context.close();
+  await adder(ap); await ap.fill('#mngInv', M.far); await ap.click('form[data-form="invite"] button[type="submit"]');
+  await ap.waitForFunction((m) => (document.querySelector('#mngLearners .mng-pl') || { textContent: '' }).textContent.includes(m), M.far);
+  ok((await access(S.far)).can.includes('apollo'), 'hidden: an admin gives one person access');
+  await rpc(S.admin, 'course_remove_learner', { p_course: 'apollo', p_email: M.far });
+  ok(!(await access(S.far)).see.includes('apollo'), 'hidden: access taken back, and the course is gone again');
+  await rpc(S.admin, 'course_remove_learner', { p_course: 'apollo', p_email: M.ask });
+  await level('open'); await head('פתוח לכולם');
+  ok((await access(S.wait)).can.includes('apollo'), 'open again: every approved account may learn');
   await fits(ap, 'management, a course');
   await shot(ap, 'db-04-course');
   /* a planned course: renamed, then deleted */
@@ -314,9 +350,12 @@ try {
   await lp.waitForSelector('#inqMine li[data-inq]');
   const mine = await text(lp, '#inqMine');
   ok(/תשובת הצוות: תודה, התקלה תוקנה\./.test(mine) && /טופלה/.test(mine), 'the answer of the team shows under the form', mine);
-  await lp.goto(WEB + '/maslul/#/me');
+  const row6 = (n) => lp.locator('main details.fold').filter({ has: lp.locator('summary b', { hasText: n }) }).locator('summary');
+  await lp.goto(WEB + '/maslul/#/settings');
+  await lp.waitForSelector('.set-g');
+  await row6('הפרטים שלי').click();
   await lp.waitForSelector('#myAcct .me-kv');
-  ok(/0500000002/.test(await text(lp, '#myAcct')) && (await text(lp, '#myAcct')).includes(M.learner), 'the personal area: the details of the account', await text(lp, '#myAcct'));
+  ok(/0500000002/.test(await text(lp, '#myAcct')) && (await text(lp, '#myAcct')).includes(M.learner), 'settings: the details of the account', await text(lp, '#myAcct'));
   await lp.click('#myAcct [data-my="edit"]');
   await lp.waitForSelector('#myForm');
   await lp.fill('#my-phone', '0500000099');
@@ -325,12 +364,9 @@ try {
   /* saving reads the account again, and that answer draws the screen again: the line that says "saved" has to outlive it */
   await lp.waitForTimeout(700);
   ok((await lp.locator('#myAcct .f-msg.ok').count()) === 1 && /הפרטים עודכנו/.test(await text(lp, '#myAcct')), 'the line that says the details were saved stays on the screen after the account is read again', await text(lp, '#myAcct'));
-  ok(/0500000099/.test(await text(lp, '#myAcct')) && (await rpc(S.learner, 'me')).profile.phone === '0500000099', 'the details are edited from the personal area, and kept in the account', await text(lp, '#myAcct'));
+  ok(/0500000099/.test(await text(lp, '#myAcct')) && (await rpc(S.learner, 'me')).profile.phone === '0500000099', 'the details are edited in the settings, and kept in the account', await text(lp, '#myAcct'));
   /* the settings: what is chosen goes to the account, the other devices are signed out, and asking to delete the account
      reaches the team by the questionnaire that is really in the database */
-  const row6 = (n) => lp.locator('main details.fold').filter({ has: lp.locator('summary b', { hasText: n }) }).locator('summary');
-  await lp.goto(WEB + '/maslul/#/settings');
-  await lp.waitForSelector('.set-g');
   await lp.click('[data-set="v:1.5"]');
   await sync(lp);
   ok((await keysOf(S.learner)).includes('campus:set'), 'settings: what is chosen is kept in the account', (await keysOf(S.learner)).join(' '));
@@ -391,8 +427,8 @@ try {
   const D1 = await open(browser, { name: 'learner, first device', session: S.learner }), d1 = D1.page;
   await D1.context.addInitScript(seedRecord, [REC, CH1, LS1, LS2]);
   await d1.goto(WEB + '/maslul/#/me');
-  await d1.waitForSelector('#myAcct .me-kv');
-  ok(/המפקד\/ת שלי בקמפוס/.test(await text(d1, '#myCmd')) && /גל בדיקה/.test(await text(d1, '#myCmd')) && /לא תשובות ולא תוצאות/.test(await text(d1, '#myCmd')), 'the learner is told in the personal area who their commander is, and what the commander sees', await text(d1, '#myCmd'));
+  await d1.waitForSelector('#myCmd:not([hidden])');
+  ok(/^המפקד\/ת שלך בקמפוס, גל בדיקה, רואה /.test(await text(d1, '#myCmd')) && /לא תשובות ולא תוצאות/.test(await text(d1, '#myCmd')), 'the learner is told on "my progress" who their commander is, and what the commander sees', await text(d1, '#myCmd'));
   await sync(d1);
   const rec1 = JSON.parse(await stored(d1, REC) || 'null') || {};
   ok(rec1.acct === uidL && await stored(d1, COPY) === await stored(d1, REC), 'first device: the record gets its owner, and the account\'s copy is the same text', String(rec1.acct));
@@ -413,27 +449,27 @@ try {
   /* the second device of the same learner: nothing on it, the same account */
   const D2 = await open(browser, { name: 'learner, second device', session: S.learner, phone: true }), d2 = D2.page;
   await d2.goto(WEB + '/maslul/#/me');
-  await d2.waitForSelector('#myAcct .me-kv');
+  await d2.waitForSelector('.mp h1');
   await sync(d2, true);
-  await d2.waitForSelector('.my .mc[data-my="apollo"]');
-  ok(String(await lessonsDone(d2)) === String([LS1, LS2].sort()) && (JSON.parse(await stored(d2, REC) || 'null') || {}).acct === uidL, 'second device: the progress comes down from the account', String(await lessonsDone(d2)));
+  await d2.waitForSelector('.mp-map a[data-ch]');
+  ok(await text(d2, '.mp h1') === '2 מתוך ' + LESSONS + ' נושאים' && String(await lessonsDone(d2)) === String([LS1, LS2].sort()) && (JSON.parse(await stored(d2, REC) || 'null') || {}).acct === uidL, 'second device: the progress comes down from the account', String(await lessonsDone(d2)));
   await fits(d2, 'learner, second device');
   await d2.goto(WEB + '/maslul/#/settings');
   await d2.waitForSelector('.set-g');
   ok(await d2.getAttribute('[data-set="v:1.5"]', 'aria-pressed') === 'true', 'second device: the settings came with the account');
   await d2.goto(WEB + '/maslul/#/me');
-  await d2.waitForSelector('#myAcct .me-kv');
+  await d2.waitForSelector('.mp-map a[data-ch]');
   await d2.evaluate(learnLesson, [REC, COPY, CH1, LS3]);          /* a third lesson is learnt on the second device */
   await d2.reload();
-  await d2.waitForSelector('#myAcct .me-kv');
+  await d2.waitForSelector('.mp-map a[data-ch]');
   await sync(d2);
   await sync(d1, true);                                           /* the first device, still open, asks the account */
-  ok(String(await lessonsDone(d1)) === String([LS1, LS2].sort()) && await d1.locator('#myAcct .me-kv').count() === 1, 'first device: what arrives from the account does not move the open screen');
+  ok(String(await lessonsDone(d1)) === String([LS1, LS2].sort()) && await text(d1, '.mp h1') === '2 מתוך ' + LESSONS + ' נושאים', 'first device: what arrives from the account does not move the open screen');
   await d1.goto(WEB + '/maslul/#/');                               /* the next screen the learner opens reads it */
   await d1.waitForSelector('.crs[data-course="apollo"]');
   ok(String(await lessonsDone(d1)) === String([LS1, LS2, LS3].sort()) && await stored(d1, COPY) === await stored(d1, REC), 'first device: what was learnt on the second one joins its record on the next screen', String(await lessonsDone(d1)));
   await d1.goto(WEB + '/maslul/#/me');
-  await d1.waitForSelector('#myAcct .me-kv');
+  await d1.waitForSelector('.mp-map a[data-ch]');
   ok(((await rpc(S.cmd, 'my_team')).people.find((x) => x.email === M.learner).sum.c.apollo || {}).l[0] === 3, 'the summary follows: three lessons');
   await D2.context.close();
 
@@ -446,16 +482,18 @@ try {
 
   /* another person signs in on the first device's browser */
   await signInAs(d1, S.wait);
-  await d1.waitForSelector('#myAcct .me-kv');
-  ok(await d1.locator('.my .mc[data-my]').count() === 0 && await d1.locator('.my .mc a.btn[href="#/"]').count() === 1 && await d1.locator('#myCmd').count() === 0, 'another account on the same browser: the previous learner\'s progress is not shown, from the first screen', await text(d1, '#main'));
+  await d1.waitForSelector('.mp h1');
+  const first7 = await text(d1, '.mp h1');                         /* drawn before the account answered, by what the browser holds */
+  await d1.waitForSelector('.mp-n a.btn[href="#/"]', { timeout: 8000 }).catch(() => {});
+  ok(first7 === 'עוד לא התחלת' && await text(d1, '.mp h1') === first7 && await d1.locator('.mp-map li').count() === 0 && await d1.locator('.mp-n a.btn[href="#/"]').count() === 1 && await d1.locator('#myCmd:not([hidden])').count() === 0, 'another account on the same browser: the previous learner\'s progress is not shown, from the first screen', await text(d1, '#main'));
   await sync(d1);
-  ok(await stored(d1, COPY) === null && await stored(d1, SUMK) === null && await d1.locator('.my .mc[data-my]').count() === 0, 'another account: nothing of the previous learner is kept as theirs on the browser');
+  ok(await stored(d1, COPY) === null && await stored(d1, SUMK) === null && await d1.locator('.mp-map li').count() === 0, 'another account: nothing of the previous learner is kept as theirs on the browser');
   ok(!(await keysOf(S.wait)).some((k) => /^campus:dig:/.test(k)), 'another account: nothing of it reaches their account', (await keysOf(S.wait)).join(' '));
   /* and the learner comes back to that browser */
   await signInAs(d1, S.learner);
-  await d1.waitForSelector('#myAcct .me-kv');
+  await d1.waitForSelector('.mp h1');
   await sync(d1, true);
-  await d1.waitForSelector('.my .mc[data-my="apollo"]');
+  await d1.waitForSelector('.mp-map a[data-ch]');
   ok(String(await lessonsDone(d1)) === String([LS1, LS2, LS3].sort()), 'the learner signs in again there: the progress is back from the account', String(await lessonsDone(d1)));
   await D1.context.close();
 
