@@ -86,8 +86,11 @@ select t.ok((select count(*) from campus.course_assessments ca where ca.kind = '
 select t.ok((select count(*) from campus.course_assessments ca where ca.kind = 'unit_exam' and ca.course_id = 'apollo'
               and ca.pool = (select count(*) from campus_keys.items it where it.pool = 'exam' and it.unit_id = ca.unit_id and it.retired_at is null)) = 13,
             'לכל מבחן פרק יש במפתח בדיוק המאגר שבקטלוג');
--- האפשרות הנכונה לפי הסדר שבו הדף מקבל את האפשרויות (tools/build.py option_order), לא לפי הסדר בקובץ, שבו היא כמעט תמיד ראשונה
-select t.ok((select jsonb_array_length(forms) = 2 and qtype = 'mcq' and forms -> 0 -> 'correct' = '[2]' and forms -> 1 -> 'correct' = '[2]'
+-- האפשרות הנכונה לפי הסדר שבו הדף מקבל את האפשרויות (tools/build.py option_order), לא לפי הסדר בקובץ, שבו היא כמעט תמיד ראשונה.
+-- הסדר הזה נקבע מהניסוח של האפשרויות ומשתנה כשמנסחים אותן מחדש, ולכן לא בודקים מספר קבוע: במקום של התשובה הנכונה צריך לעמוד ההסבר שלה.
+select t.ok((select jsonb_array_length(forms) = 2 and qtype = 'mcq'
+               and jsonb_array_length(forms -> 0 -> 'correct') = 1 and forms -> 0 -> 'why' ->> (forms -> 0 -> 'correct' ->> 0)::int like 'להעתק יש גודל%'
+               and jsonb_array_length(forms -> 1 -> 'correct') = 1 and forms -> 1 -> 'why' ->> (forms -> 1 -> 'correct' ->> 0)::int like 'גודל המהירות הוא מספר אחד%'
                and jsonb_array_length(forms -> 0 -> 'why') = 4 from campus_keys.items where item_id = 'apollo-01/q-t1-z1')
             and (select (forms -> 0 ->> 'answer')::numeric = 13 and (forms -> 0 ->> 'tol')::numeric = 0.3 and (forms -> 1 ->> 'answer')::numeric = 10
                    from campus_keys.items where item_id = 'apollo-01/q-t1-z2'),

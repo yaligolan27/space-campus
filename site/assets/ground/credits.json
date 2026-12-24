@@ -1,0 +1,8 @@
+{
+  "about": "Real pictures of the ground, for the demonstrations of the course spaceeng (Sat3.shot() in courses/spaceeng/chapters/04-attitude-control/sims/00-scene.js). One field in Kansas (37.7415 N, 100.8915 W) from far to near, and the delta of the Nile. They hold no course content and are open like every picture under /campus/assets/.",
+  "delta.webp": { "km": [477, 444], "by": "NASA GIBS, MODIS on Terra, 2022-06-10", "license": "public domain" },
+  "fields-60km.webp": { "km": [60, 60], "by": "Contains modified Copernicus Sentinel data 2023 (Sentinel-2, 2023-07-14)", "license": "Copernicus open licence" },
+  "fields-12km.webp": { "km": [12, 12], "by": "Contains modified Copernicus Sentinel data 2023 (Sentinel-2, 2023-07-14)", "license": "Copernicus open licence" },
+  "fields-3km.webp": { "km": [3, 3], "by": "USDA NAIP / USGS", "license": "public domain" },
+  "farm-1km.webp": { "km": [1, 1], "by": "USDA NAIP / USGS", "license": "public domain" }
+}
