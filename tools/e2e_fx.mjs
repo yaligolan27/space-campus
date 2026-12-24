@@ -19,7 +19,8 @@
         the mouse and with the scroll, nothing is drawn while nothing moves; none without a graphics card, on a screen with no
         photograph, or with "reduce motion"; a driver that stopped leaves the photograph
     10. the way between two screens: a photograph is behind it at every moment, into a topic and out of it; the window, the half or
-        the Moon that was pressed goes on into the next screen; a chapter that is slow says so and one that did not come can be
+        the Moon that was pressed goes on into the next screen; what a screen leaves goes softly: its shade stays over its photograph
+        until that is gone, and the sky of "my progress" fades; a chapter that is slow says so and one that did not come can be
         asked for again; on a phone the film stands at the top and the photograph under it
     11. the sky of the learner on "my progress" (maslul/sky.js): a star that is new since the last visit lights up once and then the
         sky stands still; nothing moves at another visit, for whoever sees it for the first time, or with "reduce motion"
@@ -431,6 +432,25 @@ if (want(10)) {
     check('no errors', !v.errors.length, v.errors.join(' | '));
     await v.ctx.close();
   }
+  for (const width of [1440, 390]) {             /* leaves() and shadeStays() in app.js: what lies in #bg right after a press, and what is left of it when the next screen stands */
+    const v = await open('#/course/apollo', { width }), p = v.page, w = width + ', '; await p.waitForSelector('#bg img.on', { state: 'attached' }); await tick(p, 900);
+    const to = (h) => p.evaluate(async (h) => {
+      location.hash = h; await new Promise((ok) => addEventListener('hashchange', ok, { once: true })); await new Promise(requestAnimationFrame);
+      const s = document.querySelector('#bg .shade'), l = s && s.querySelector('.lead'), k = document.querySelector('#bg .sky-was'), on = (e) => !!e && +getComputedStyle(e).opacity > 0.9;
+      return { shade: s && on(s) ? s.className : '', words: l ? l.parentNode.className : '', sky: on(k) && !document.querySelector('#app .sky-was') };
+    }, h);
+    const left = () => p.evaluate(() => document.querySelectorAll('#bg .shade,#bg .sky-was,#bg img:not(.on)').length + Math.max(0, document.querySelectorAll('#bg img').length - 1));
+    let x = await to('#/'); check(w + 'a course leaves its shade over its photograph, with the one of its words', /\bwide\b/.test(x.shade) && x.words === 'course', J(x));
+    await tick(p, 1300); check(w + 'and nothing of it is left when the home stands', await left() === 0, String(await left()));
+    x = await to('#/me'); check(w + 'so does the home', /\bon\b/.test(x.shade) && x.words === 'home', J(x));
+    await tick(p, 1300); check(w + 'nothing is left of the home either', await left() === 0, String(await left()));
+    x = await to('#/practice'); check(w + 'the sky of "my progress" goes softly, and is not cut to black', x.sky, J(x));
+    await tick(p, 1300); check(w + 'and it is gone when the practice stands', await left() === 0, String(await left()));
+    await to('#/course/apollo'); await tick(p, 120); await to('#/me'); await tick(p, 60); await to('#/'); await tick(p, 1500);
+    check(w + 'three screens in a hurry leave nothing behind', await left() === 0 && await p.locator('#bg img.on').count() === 1, String(await left()));
+    check(w + 'no errors', !v.errors.length, v.errors.join(' | '));
+    await v.ctx.close();
+  }
   for (const width of [1440, 390]) {             /* the first press of a new learner */
     const v = await open('#/', { width, store: { 'etz7-state:solo': '' } }), p = v.page, w = width + ', a first visit: '; await p.waitForSelector('.pick .win .btn'); await tick(p, 600);
     let name = ''; const a = await light(p, async () => { await p.click('.pick .win:nth-of-type(2) .btn'); await p.waitForSelector('#bg img.widen', { state: 'attached', timeout: 3000 }).catch(() => {}); name = J(await goes(p)); });
@@ -442,7 +462,9 @@ if (want(10)) {
   }
   {                                              /* nothing is on its way for whoever works from the keyboard, or asked for less motion */
     const v = await open('#/course/apollo'), p = v.page; await tick(p, 900); await p.focus(main); await p.keyboard.press('Enter'); await inTopic(p);
-    check('from the keyboard a topic is simply there', !(await goes(p)).length, J(await goes(p))); await v.ctx.close();
+    check('from the keyboard a topic is simply there', !(await goes(p)).length, J(await goes(p)));
+    await p.focus('.les-back'); await p.keyboard.press('Enter'); await p.waitForSelector('.course ' + main); await p.focus('#bar a.nav-i[href="#/me"]'); await p.keyboard.press('Enter'); await p.waitForSelector('.sky-me', { state: 'attached' });
+    check('and nothing of the screen before stays behind it', await p.locator('#bg .shade,#bg .sky-was').count() === 0); await v.ctx.close();
     const c = await open('#/course/apollo', { still: true }), q = c.page; await tick(q, 900); await q.click(main); await inTopic(q);
     check('reduce motion: a topic is simply there', !(await q.evaluate(() => document.getAnimations().length))); await c.ctx.close();
   }

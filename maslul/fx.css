@@ -71,6 +71,8 @@
    the screen (photo() in app.js measures them) */
 .fx-on #bg img{transition:opacity var(--t-scene) var(--ease-out)}
 .fx-on .depth{transition:opacity var(--t-move) var(--ease-out)}
+.fx-on #bg .sky-was{transition:opacity var(--t-scene) var(--ease-out)}
+.fx-on #bg .shade{transition:opacity calc(var(--t-scene)*.5) var(--ease-out) calc(var(--t-scene)*.5)}      /* only when there is nothing bright under it any more */
 .fx-on #bg img.open{transition:none;animation:fx-open var(--t-scene) var(--ease-in-out),fx-wide calc(var(--t-scene)*.5) var(--ease-in-out) calc(var(--t-scene)*.5) backwards}
 @keyframes fx-open{from{transform:translate(var(--x),var(--y)) scale(var(--s))}}
 @keyframes fx-wide{from{clip-path:circle(var(--r))}to{clip-path:circle(var(--e))}}
