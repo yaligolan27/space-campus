@@ -275,6 +275,37 @@ part('sh-win', { c: '#10141c', r: 0.15, metal: 0.5 }, null, null, m);
   };
   P.galileo.tip = [0, 0, -1.67];
 
+  /* The two Voyagers after NASA's drawings, one unit = 2 metres; the big antenna looks to -z and the camera platform stands on +x. o.boom: 0 to 1, the length of
+     the long boom; o.lit: 0 to 1, how much the antenna glows; P.voyager.tip = the point the wave leaves from */
+  P.voyager = function (o) {
+    o = o || {}; var S = window.Sat3, D = Math.PI / 180, Q = 0.5, out = [], k, j, bm = o.boom == null ? 1 : o.boom;
+    function part(m, at, turn, size, x) { out.push(Object.assign({ m: m, M: S.mat(S.scale(at, Q), turn, S.scale(size, Q)), sz: [1, 1, 1] }, x)); }
+    function bar(a, b, r, x) { var d = S.add(b, a, -1); part('rod', S.add(a, d, 0.5), S.toZ(d), [r, r, S.len(d)], x); }
+    function way(g, e) { return [Math.cos(e * D) * Math.cos(g * D), Math.cos(e * D) * Math.sin(g * D), -Math.sin(e * D)]; }
+    var white = { c: '#e6e8ec', r: 0.62, metal: 0.05 }, black = { c: '#2a2e37', r: 0.55, metal: 0.2 }, grey = { c: '#a3abb8', r: 0.5, metal: 0.2 }, foil = { k: 1, c: '#c9a14a', metal: 0.6, r: 0.35, rep: [2, 1] };
+    /* the antenna: 3.66 metres wide, its rim, its small mirror on three legs */
+    part('dish', [0, 0, -0.72], S.toZ([0, 0, -1]), [1.83, 1.83, 1.83], { c: '#cfd4db', r: 0.75, metal: 0.02, e: '#8fd0ff', ek: 0.5 * (o.lit || 0) }); part('ring', [0, 0, -1.3], null, [1.83, 1.83, 0.5], white);
+    for (k = 0; k < 3; k++) { var a = (k * 120 + 30) * D; bar([1.12 * Math.cos(a), 1.12 * Math.sin(a), -0.94], [0.24 * Math.cos(a), 0.24 * Math.sin(a), -2.0], 0.028, grey); } part('rod', [0, 0, -2.04], null, [0.3, 0.3, 0.07], foil); part('cone', [0, 0, -2.08], S.toZ([0, 0, 1]), [0.24, 0.24, 0.2], foil); part('rod', [0, 0, -0.95], null, [0.1, 0.1, 0.5], white);
+    /* the body: ten boxes in a ring, the gold record on one of them, the legs under it */
+    part('rod', [0, 0, -0.45], null, [0.62, 0.62, 0.42], black); part('rod', [0, 0, 0], null, [0.84, 0.84, 0.47], black);
+    for (k = 0; k < 10; k++) { a = (k * 36 + 18) * D; part('box', [0.86 * Math.cos(a), 0.86 * Math.sin(a), 0], S.turn([0, 0, 1], k * 36 + 18), [0.08, 0.5, 0.42], k % 3 === 1 ? white : { k: 1, c: '#3a3f4b', metal: 0.4, r: 0.45, rep: [1, 1] }); }
+    [-54, 126].forEach(function (g) { var q = way(g, 0); part('rod', S.scale(q, 0.93), S.toZ(q), [0.2, 0.2, 0.04], { c: '#f0c04a', metal: 0.75, r: 0.25 }); });
+    for (k = 0; k < 4; k++) { a = (k * 90 + 45) * D; var f = [0.5 * Math.cos(a), 0.5 * Math.sin(a), 1.05]; bar([0.78 * Math.cos(a - 0.4), 0.78 * Math.sin(a - 0.4), 0.2], f, 0.035, black); bar([0.78 * Math.cos(a + 0.4), 0.78 * Math.sin(a + 0.4), 0.2], f, 0.035, black); part('rod', f, null, [0.09, 0.09, 0.12], grey); } part('plate', [0.66, -0.62, 0.72], S.mul(S.turn([0, 0, 1], -43), S.turn([0, 1, 0], 78)), [0.62, 0.62, 1], white); part('box', [0.655, -0.612, 0.72], S.mul(S.turn([0, 0, 1], -43), S.turn([0, 1, 0], 78)), [0.6, 0.6, 0.03], grey);
+    /* the boom of the instruments: a frame of three bars, and the cameras at its end */
+    var A = [0.85, 0, -0.05], B = [3.05, 0, -0.42], T = [[0, 0.16], [0.14, -0.1], [-0.14, -0.1]]; T.forEach(function (c, i) { bar([A[0], A[1] + c[0], A[2] - c[1]], [B[0], B[1] + c[0], B[2] - c[1]], 0.02, grey); for (k = 0; k < 6; k++) { var u = k / 6, v = (k + 1) / 6, n = T[(i + 1) % 3]; bar([A[0] + 2.2 * u, c[0], A[2] - 0.37 * u - c[1]], [A[0] + 2.2 * v, n[0], A[2] - 0.37 * v - n[1]], 0.012, grey); } });
+    part('box', [1.75, 0, -0.52], null, [0.34, 0.3, 0.26], black); part('rod', [1.75, 0.12, -0.72], null, [0.07, 0.07, 0.2], grey); part('rod', [2.2, 0, -0.66], S.toZ([0.3, 0, -1]), [0.15, 0.15, 0.26], foil); part('box', [2.45, 0, -0.1], null, [0.24, 0.22, 0.26], white); bar([2.45, 0, -0.05], [2.45, 0, 0.22], 0.05, black);
+    part('box', [3.2, 0, -0.3], null, [0.3, 0.42, 0.5], black); part('rod', [3.42, 0.24, -0.1], S.toZ([0.35, 0.1, 1]), [0.13, 0.13, 0.86], black); part('rod', [3.58, 0.285, 0.36], S.toZ([0.35, 0.1, 1]), [0.11, 0.11, 0.03], { k: 6, c: '#101722' }); part('rod', [3.4, -0.06, -0.05], S.toZ([0.35, 0.1, 1]), [0.1, 0.1, 0.5], white); part('rod', [3.36, -0.34, -0.14], S.toZ([0.35, 0.1, 1]), [0.27, 0.27, 0.12], foil); part('box', [3.2, 0.1, -0.68], null, [0.3, 0.36, 0.22], white);
+    /* the three generators on the other side */
+    var g0 = [-0.85, 0, 0.08], g1 = [-3.5, 0, 0.78], gd = S.unit(S.add(g1, g0, -1)); bar(g0, S.add(g0, gd, 1.05), 0.04, grey); bar([-0.85, 0.2, -0.15], S.add(g0, gd, 1.0), 0.025, grey); bar([-0.85, -0.2, -0.15], S.add(g0, gd, 1.0), 0.025, grey);
+    for (j = 0; j < 3; j++) { var c = S.add(g0, gd, 1.32 + j * 0.6); part('rod', c, S.toZ(gd), [0.17, 0.17, 0.5], black); for (k = 0; k < 6; k++) part('box', c, S.mul(S.toZ(gd), S.turn([0, 0, 1], 30 * k)), [0.022, 0.46, 0.46], { c: '#4b515e', r: 0.5, metal: 0.25 }); part('rod', S.add(c, gd, 0.28), S.toZ(gd), [0.14, 0.14, 0.06], grey); }
+    /* the long boom with the magnetometers (13 metres) and the two antennas (10 metres each) */
+    var m = way(118, 24), m0 = [0.7 * Math.cos(118 * D), 0.7 * Math.sin(118 * D), -0.05], L = 13 * bm, sd = S.unit(S.cross(m, [0, 0, 1])), up = S.cross(sd, m); part('rod', S.add(m0, m, 0.3), S.toZ(m), [0.14, 0.14, 0.6], white);
+    if (bm > 0.02) { [[0.09, 0], [-0.045, 0.078], [-0.045, -0.078]].forEach(function (c) { var p = S.add(S.add(m0, sd, c[1]), up, c[0]); bar(p, S.add(p, m, L), 0.012, { c: '#d3b777', r: 0.5, metal: 0.2 }); }); for (k = 1; k < L * 2; k++) part('ring', S.add(m0, m, 0.6 + k / 2 * (L - 0.6) / L), S.toZ(m), [0.1, 0.1, 0.1], { c: '#cbb27a', metal: 0.2, r: 0.5 }); part('box', S.add(m0, m, L), S.toZ(m), [0.24, 0.24, 0.24], white); part('box', S.add(m0, m, L * 0.55), S.toZ(m), [0.22, 0.22, 0.22], white); }
+    [[222, -30], [318, -34]].forEach(function (q) { var d = way(q[0], q[1]), b = [0.75 * Math.cos(q[0] * D), 0.75 * Math.sin(q[0] * D), 0.25]; bar(b, S.add(b, d, 10), 0.013, { c: '#c4cad4', r: 0.5, metal: 0.15 }); part('rod', S.add(b, d, 0.12), S.toZ(d), [0.05, 0.05, 0.24], grey); });
+    return out;
+  };
+  P.voyager.tip = [0, 0, -1.0];
+
   /* a bath: the higher the water, the more goes out below. u: the height of the water, 1 = the balance; hole: how large, 1 = as at the start; tap: how far it is open, 1 = as at the start */
   P.bath = function (F, u, hole, tap) {
     if (tap == null) tap = 1; var X = F.x;
