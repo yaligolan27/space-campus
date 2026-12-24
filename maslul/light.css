@@ -217,9 +217,7 @@
     &[data-sky]:has(.wrap:not(.my.sky,.stf,.adm,.mng)){--tip:#02040B}
   }
 
-  /* ---- a topic: the words on the light side, and the whole other side is the window: one great arc. While the film of the topic is
-     there, the window is wide open round it, and where the words need all of the width (the way of the chapter, its map) it is away.
-     The two layers of it, the photograph of the screen before (#bg) and that of the topic (.les-scene), stand in the same place ---- */
+  /* ---- a topic: its words on the light side, and the whole other side is the window. Where the window stands: reading.css ---- */
   .les{
     color-scheme:light;
     --x-blue:light-dark(#1B6E9E,#77C9F3);--x-orange:light-dark(#B4481B,#FF935C);--x-green:light-dark(#0C7A5F,#67DAB2);--x-rose:light-dark(#B93A55,#F89DA8);--x-violet:light-dark(#6B4FD0,#C4ACF2);--x-gold:light-dark(#8F6200,#F4C767);
@@ -228,44 +226,6 @@
   }
   body.in-les{background:var(--bg)}
   :is(.toc-scrim,.gl-scrim){background:rgba(16,24,52,.3)}
-  .les-scene{color-scheme:dark;--bg:#02040B;background:var(--bg)}
-  .les.over .les-scene{background:transparent}
-  .les-bg::after,.les-page:not([data-k="film"],.shut) .les-bg::before{display:none}
-  .les-edge{position:absolute;inset:0 0 auto;height:130px;background:linear-gradient(180deg,rgba(2,4,11,.66),rgba(2,4,11,.4) 40%,rgba(2,4,11,0))}      /* for the words of the bar that stand on the photograph */
-  .k-film{color-scheme:dark;color:var(--ink)}
-  .les-page:not(.wide) .les-p.wide,.les-page[data-k="film"] .les-p:not(.wide){opacity:0}      /* what stood on the other ground is gone before the window comes over its place, or leaves it */
-  @media (min-width:621px) and (min-aspect-ratio:1/1){
-    &:has(.les){--e:calc(100vw - clamp(350px,40vw,620px) - 34px);--wr:150vh;--wy:50vh;--wx:calc(var(--e) - var(--wr))}      /* the width of the words: --col in lesson.css */
-    &:has(.les>[data-k="film"]){--wr:calc(1.02*(100vh - 272px) + 62px);--wy:calc(50vh - 10px);--wx:50vw}      /* round the film and its name: .les-v in lesson.css */
-    &:has(.les>:is([data-k="plan"],[data-k="map"])){--wx:calc(-1*var(--wr) - 10px)}
-    .les-scene{clip-path:circle(var(--wr) at var(--wx) var(--wy))}
-    [data-k="film"]>.les-down,[data-k="film"] .les-prog{color-scheme:dark;color:var(--ink2)}
-    .les-stage{inset-inline-end:14px;width:calc(var(--e) - 72px)}
-    .les-top{grid-template-columns:auto minmax(0,1fr) auto;gap:28px;padding-inline-start:clamp(18px,3.4vw,52px)}
-    .les-page:not(.wide) .les-prog{margin-inline-end:calc(var(--e) - 190px)}
-    .les-page[data-k="film"] .les-prog{max-width:86vh;width:100%;justify-self:center}
-  }
-  @media (min-width:621px) and (min-aspect-ratio:1/1) and (max-aspect-ratio:17/10){      /* no room for it to be round */
-    &:has(.les>[data-k="film"]){--wr:100vmax}
-    [data-k="film"]>.les-top{color-scheme:dark;color:var(--ink)}
-  }
-  @media (max-width:620px),(max-aspect-ratio:1/1){
-    &:has(.les){--lw:calc(56px + env(safe-area-inset-top,0px) + clamp(230px,41svh,430px) + 34px);--lb:var(--lw);--lr:150vw}      /* --lw: under the bar and the simulation (--barh and --scene in lesson.css). lesson.js reads it, and says when long words need a part of it (foot()) */
-    &:has(.les>[data-k="film"]){--lb:calc(100svh - 84px - env(safe-area-inset-bottom,0px));--pt:24svh}      /* the photograph under the film */
-    &:has(.les>:is([data-k="plan"],[data-k="map"])){--lb:-10px}
-    &:has(.les>[data-k="film"]) #bg{transform:none}
-    .les-scene{clip-path:circle(var(--lr) at 50% calc(var(--lb) - var(--lr)));pointer-events:none}
-    .photo:not(.wide) .les-scene{z-index:2}
-    .shut .les-roll{z-index:auto;-webkit-mask-image:none;mask-image:none}      /* the round windows of the topics stand over the great one, and the words still pass under it */
-    .shut .les-roll>.rim{z-index:3}
-    .les-page:is(:not(.wide),[data-k="film"]) .les-top{color-scheme:dark;color:var(--ink)}
-    .les-front{background:none}
-    .les-front::before{content:"";position:absolute;inset:0 0 -34px;background:#02040B;clip-path:circle(var(--lr) at 50% calc(100% - var(--lr)))}
-    .les-front::after,.les-down::before{display:none!important}
-    [data-k="film"] .les-edge{background:linear-gradient(180deg,var(--bg),rgba(2,4,11,0))}
-    .les-bg,.les>[data-k="film"] .les-bg:not([data-lid]){inset:var(--pt) 0 auto;width:auto;height:calc(max(var(--lb),var(--lw)) - var(--pt));transform:none}
-    .pho:not(.wide)>.les-in::before{display:none}
-  }
   /* where the campus and the topic are not arranged in one way (a phone on its side, a tall window) the photograph of the screen before only goes */
   @media (max-width:760px) and (min-width:621px),(min-width:761px) and (max-aspect-ratio:1/1){&:has(.les:not(.over)) #bg{opacity:0}}
 }

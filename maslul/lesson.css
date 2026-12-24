@@ -17,7 +17,7 @@
   --vio:#C4ACF2;--vios:rgba(196,172,242,.16);--vioi:#D9C9FA;--on-vio:#1A0F38;
   --x-blue:#77C9F3;--x-orange:#FF935C;--x-green:#67DAB2;--x-rose:#F89DA8;--x-violet:#C4ACF2;--x-gold:#F4C767;
   --veil:rgba(2,4,11,.9);--veil2:rgba(2,4,11,.78);--veil3:rgba(2,4,11,.5);--veil4:rgba(2,4,11,.22);--veil0:rgba(2,4,11,0);--drop:rgba(0,0,0,.55);
-  --col:clamp(350px,40vw,620px);--gap:clamp(18px,3.4vw,52px);--barh:76px;--air:clamp(30px,2.7vw,40px);--step:clamp(72px,11vh,104px);
+  --col:var(--lc,clamp(350px,40vw,620px));--gap:var(--lg,clamp(18px,3.4vw,52px));--barh:76px;--air:clamp(30px,2.7vw,40px);--step:clamp(72px,11vh,104px);
   position:fixed;inset:0;overflow:hidden;color-scheme:dark;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;
 }
 html:has(.les){overflow:hidden;overscroll-behavior:none}

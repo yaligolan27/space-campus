@@ -16,6 +16,7 @@
     if (ok.test(k.c) && k.c !== 'campus') r.setAttribute('data-look', k.c);
     if (ok.test(k.f) && k.f !== 'rubik') r.setAttribute('data-font', k.f);
     if (ok.test(k.b) && k.b !== 'none') r.setAttribute('data-sky', k.b);
+    if (ok.test(k.r) && k.r !== 'page') r.setAttribute('data-read', k.r);
     if ((k.m === 'light' || (k.m === 'auto' && matchMedia('(prefers-color-scheme:light)').matches)) && CSS.registerProperty && CSS.supports('color', 'light-dark(#000,#fff)')) r.setAttribute('data-theme', 'light');
   } catch (e) {}
   if (/iPhone|iPod/.test(navigator.userAgent)) r.classList.add('iphone');   /* the tab bar of an iPhone looks and moves as the system's own (app.css, "the tab bar of an iPhone") */
@@ -36,6 +37,7 @@
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="lesson.css"><!-- the screen of a lesson (lesson.js, which app.js loads when a chapter opens) -->
 <link rel="stylesheet" href="light.css"><!-- the light mode: a light room with one round window to space -->
+<link rel="stylesheet" href="reading.css"><!-- how a topic is read: a study page, or its picture over the whole screen -->
 <!-- fx: the sounds and the visual effects of the whole site, one layer beside the screens (fx.js, fx.css) -->
 <link rel="stylesheet" href="fx.css">
 </head>

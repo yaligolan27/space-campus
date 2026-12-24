@@ -630,7 +630,8 @@
   }
 
   /* ---------- the look: what each learner picks for their own campus (settings, "העיצוב שלי") ----------
-     Kept as one JSON value, campus:look = {c: colours, b: the sky behind the screens, f: font, m: light, dark or as the device},
+     Kept as one JSON value, campus:look = {c: colours, b: the sky behind the screens, f: font, m: light, dark or as the device,
+     r: how a topic is read},
      so campus-sync.js carries it to the account and the look is the same on every device. The colours are looks.css
      (engine/looks.json) under data-look, the sky is a picture there under data-sky, the font is --m-font under data-font
      (app.css): a look never changes a screen, a size or a word, and the logo is one for everybody. The sky stands behind the
@@ -643,6 +644,9 @@
   var SKIES = [{ id: 'none', n: 'חלק' }], WORLDS = [];
   var FONTS = [{ id: 'rubik', n: 'רוביק' }, { id: 'google', n: 'גוגל סאנס' }, { id: 'heebo', n: 'חיבו' }, { id: 'fredoka', n: 'פרדוקה' }];
   var MODES = [{ id: 'dark', n: 'חשוך' }, { id: 'light', n: 'בהיר' }, { id: 'auto', n: 'כמו במכשיר' }];
+  /* how a topic is read (the user, 2026-12-24: "more academic", and more than one way to choose from): data-read, which lesson.js
+     and reading.css follow. A study page is what somebody who chose nothing has */
+  var READS = [{ id: 'page', n: 'דף לימוד' }, { id: 'full', n: 'מסך מלא' }];
   var DAY = matchMedia('(prefers-color-scheme:light)'), CAN_DAY = !!(window.CSS && CSS.registerProperty && CSS.supports('color', 'light-dark(#000,#fff)'));      /* an old browser stays in the dark, and is not offered the choice */
   function dayOn(m) { return CAN_DAY && (m === 'light' || (m === 'auto' && DAY.matches)); }
   function isDay() { return R.getAttribute('data-theme') === 'light'; }
@@ -653,12 +657,13 @@
     try { o = JSON.parse(lookRaw() || 'null'); } catch (e) {}
     function known(list, id) { return list.some(function (x) { return x.id === id; }) ? id : list[0].id; }
     o = o || {};
-    return { c: known(LOOKS, o.c), b: known(SKIES, o.b), f: known(FONTS, o.f), m: known(MODES, o.m) };
+    return { c: known(LOOKS, o.c), b: known(SKIES, o.b), f: known(FONTS, o.f), m: known(MODES, o.m), r: known(READS, o.r) };
   }
   function lookShow() {
-    var k = lookNow(), day = dayOn(k.m), turned = day !== isDay(); LOOK_SEEN = lookRaw();
+    var k = lookNow(), day = dayOn(k.m), turned = day !== isDay(), read = R.getAttribute('data-read') || READS[0].id; LOOK_SEEN = lookRaw();
     R.setAttribute('data-theme', day ? 'light' : 'dark');
-    [['data-look', k.c, 'campus'], ['data-sky', k.b, 'none'], ['data-font', k.f, 'rubik']].forEach(function (x) { if (x[1] === x[2]) R.removeAttribute(x[0]); else R.setAttribute(x[0], x[1]); });
+    [['data-look', k.c, 'campus'], ['data-sky', k.b, 'none'], ['data-font', k.f, 'rubik'], ['data-read', k.r, 'page']].forEach(function (x) { if (x[1] === x[2]) R.removeAttribute(x[0]); else R.setAttribute(x[0], x[1]); });
+    if (read !== k.r && LES) LES.turn();                                      /* the topic that is open is arranged anew, and the reader stays where they are */
     barColor(); lookMark(k);
     if (!turned) return;
     BG.style.transition = EYE.style.transition = 'none';                      /* the window of the light mode is in its place at once: it glides only from one screen to the next (fx.css) */
@@ -683,7 +688,7 @@
   /* a pick is marked at once and shows spreading from the finger; the screen itself is not drawn again */
   function lookPick(what, id, x, y) {
     var k = lookNow(), w = what === 'w' && WORLDS.filter(function (o) { return o.id === id; })[0];
-    if (w) lookSet({ c: w.c, b: w.b, f: k.f, m: k.m }, x, y);
+    if (w) { k.c = w.c; k.b = w.b; lookSet(k, x, y); }
     else if (what !== 'w' && k[what] !== id) { k[what] = id; lookSet(k, x, y); }
   }
   var LOOK_N = 0;                                                             /* the last pick wins, whichever sky arrives first */
@@ -692,7 +697,7 @@
     try { localStorage.setItem(LOOK_KEY, JSON.stringify(k)); } catch (e) {}
     if (window.CampusSync && window.CampusSync.flush) window.CampusSync.flush();
     lookMark(k);
-    if (was.c === k.c && was.b === k.b && dayOn(was.m) === dayOn(k.m)) { lookShow(); return; }
+    if (was.c === k.c && was.b === k.b && was.r === k.r && dayOn(was.m) === dayOn(k.m)) { lookShow(); return; }
     skyReady(k.b, function () { if (n === LOOK_N) spread(lookShow, x, y); });
   }
   /* the picture of the sky is brought before it shows, so it comes in whole; a slow network does not hold the pick */
@@ -5017,7 +5022,7 @@
         if (b.hasAttribute('data-mode')) { whoOpen(false); lookPick('m', isDay() ? 'dark' : 'light', x, y); return; }      /* the row of the menu */
         if (b.hasAttribute('data-pick')) { v = b.getAttribute('data-pick').split(':'); lookPick(v[0], v[1], x, y); return; }
         function any(list, not) { var o = list.filter(function (l) { return l.id !== not; }); return o[Math.floor(Math.random() * o.length)].id; }
-        lookSet({ c: any(LOOKS, k.c), b: any(SKIES.slice(1), k.b), f: k.f, m: k.m }, x, y);          /* a surprise: colours and a sky */
+        k.c = any(LOOKS, k.c); k.b = any(SKIES.slice(1), k.b); lookSet(k, x, y);          /* a surprise: colours and a sky */
       });
       /* the account note arrived (the name, a new permission); one that says what the last one said changes nothing on the screen */
       function noteNow() { var h = hint(); return h ? JSON.stringify(h, function (k, v) { return k === 'at' ? undefined : v; }) : ''; }
