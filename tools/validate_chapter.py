@@ -22,7 +22,7 @@ from pathlib import Path
 LENGTH_RATIO = 1.2       # right option / longest wrong option
 LENGTH_SLACK = 3         # characters: "2.7" against "10" is not a hint
 LENGTH_SHARE = 0.4       # chance is 0.25 with four options
-LENGTH_RULE_SINCE = {"apollo", "space2"}  # courses older than the rule: a warning, not an error
+LENGTH_RULE_SINCE = {"space2"}  # courses older than the rule: a warning, not an error
 
 
 def visible(text):
