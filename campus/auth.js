@@ -185,11 +185,26 @@
   }
   function resetPassword(id) { return service({ action: 'reset', user: id }); }
 
+  /* the daily notice of this device (maslul/notice.js) belongs to the sign-in and stops with it, so that whoever uses this browser
+     next does not get it. A short wait at most: a device whose address is gone is forgotten by the next notice that is sent to it */
+  var NOTICE = 'campus-push';
+  function noticeAt() {
+    if (!lsGet(NOTICE) || !navigator.serviceWorker) return Promise.resolve(null);
+    return navigator.serviceWorker.getRegistration(BASE).then(function (r) { return r ? r.pushManager.getSubscription().then(function (s) { return { reg: r, sub: s }; }) : null; }).catch(function () { return null; });
+  }
+  function noticeOff() {
+    var work = noticeAt().then(function (n) {
+      lsSet(NOTICE, null);
+      return n && Promise.all(n.sub ? [rpc('notice_off', { p_endpoint: n.sub.endpoint }).catch(function () {}), n.sub.unsubscribe().catch(function () {})] : []).then(function () { return n.reg.unregister(); });
+    });
+    return Promise.race([work, new Promise(function (ok) { setTimeout(ok, 3000); })]).catch(function () {});
+  }
+
   function signOut() {
     var done = function () { location.reload(); };
     /* the last progress is saved to the account before leaving it (campus/sync.js), then this browser forgets the sign-in */
     var flush = window.CampusSync && window.CampusSync.flush ? window.CampusSync.flush().catch(function () {}) : Promise.resolve();
-    return flush.then(function () {
+    return flush.then(noticeOff).then(function () {
       lsSet(HINT_KEY, null); meP = null;
       clearTimeout(doorTimer); doorCookie('', 0);
       lsSet('apollo:schedule:seen:calendar:staff', null);   /* what the schedule page remembers of the staff-only layer */
@@ -200,7 +215,8 @@
 
   /* every other device is signed out: it cannot renew its sign-in, so within an hour at most it asks to sign in again */
   function signOutOthers() {
-    return client().then(function (c) { return c.auth.signOut({ scope: 'others' }); }).then(function (r) { if (r && r.error) throw r.error; }).catch(function (e) { throw fail(e); });
+    return client().then(function (c) { return c.auth.signOut({ scope: 'others' }); }).then(function (r) { if (r && r.error) throw r.error; }).catch(function (e) { throw fail(e); })
+      .then(noticeAt).then(function (n) { rpc('notice_off', { p_endpoint: n && n.sub ? n.sub.endpoint : '', p_others: true }).catch(function () { /* their address ends with them */ }); });
   }
 
   function fail(e) {
@@ -355,7 +371,7 @@
 
   window.CampusAuth = {
     root: ROOT, ref: REF, tokenKey: TOKEN_KEY,
-    wanted: wanted, client: client, session: session, signIn: signIn, signOut: signOut, signOutOthers: signOutOthers, door: door,
+    wanted: wanted, client: client, session: session, signIn: signIn, signOut: signOut, signOutOthers: signOutOthers, noticeOff: noticeOff, door: door,
     rpc: rpc, table: table, me: me, hint: hint, uid: uid, googleReady: googleReady, userReady: userReady, embedded: embedded, explain: explain, fieldOf: fieldOf, G_ICON: G_ICON,
     signInUser: signInUser, signUpUser: signUpUser, setPassword: setPassword, resetPassword: resetPassword, isUser: isUser, mail: mail, addr: addr
   };

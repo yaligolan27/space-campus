@@ -3,7 +3,7 @@ name: בדיקת מיגרציות
 # בכל PR שמשנה מיגרציה: מריצים את כולן על Postgres נקי כדי לתפוס שגיאות לפני המיזוג.
 on:
   pull_request:
-    paths: ["supabase/**", "scripts/**", "tools/build_items.py", "tools/test_riki_*.mjs", "tools/e2e_riki_service.mjs", "tools/test_db_backup.sh", ".github/workflows/db-*.yml"]
+    paths: ["supabase/**", "scripts/**", "tools/build_items.py", "tools/test_riki_*.mjs", "tools/e2e_riki_service.mjs", "tools/test_notice.mjs", "tools/e2e_notice_service.mjs", "tools/test_db_backup.sh", ".github/workflows/db-*.yml"]
 
 jobs:
   check:
@@ -103,6 +103,12 @@ jobs:
         run: |
           psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -o /dev/null -f supabase/tests/username_test.sql 2>&1 | tee /tmp/username.log
           grep -q "ALL USERNAME TESTS PASSED" /tmp/username.log
+      - name: בדיקות ההתראה היומית (מי מדליק, מי מקבל ומתי, מה קורה למכשיר שכבר לא קיים, ומה לא נכנס לגיבוי)
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -o /dev/null -f supabase/tests/daily_notice_test.sql 2>&1 | tee /tmp/notice.log
+          grep -q "ALL DAILY NOTICE TESTS PASSED" /tmp/notice.log
       - name: עדכון מבנה נוסף לוקח קודם עותק גיבוי
         env:
           PGPASSWORD: postgres
@@ -137,3 +143,8 @@ jobs:
           node tools/test_riki_logic.mjs
           node tools/test_riki_auth.mjs
           node tools/e2e_riki_service.mjs --db postgresql://postgres:postgres@localhost:5432/postgres
+      # השירות ששולח את ההתראה היומית (supabase/functions/notice), באותה דרך: שרת מדומה במקום Apple ו-Google
+      - name: בדיקות השירות ששולח את ההתראה היומית (ההצפנה, המפתחות, ומכשיר שלא ענה)
+        run: |
+          node tools/test_notice.mjs
+          node tools/e2e_notice_service.mjs --db postgresql://postgres:postgres@localhost:5432/postgres
