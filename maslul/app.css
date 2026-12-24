@@ -1153,9 +1153,9 @@ body.in-player{--foot:0px}
 .in{width:100%;min-height:52px;font:inherit;font-size:17px;line-height:1.45;color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent);border:1.5px solid var(--line2);border-radius:16px;padding:11px 16px}
 .in::placeholder{color:var(--mut);opacity:1}
 textarea.in{resize:vertical;min-height:120px;line-height:1.55}
-.sel{position:relative;display:block}
-.sel .in{appearance:none;padding-inline-end:50px}
-.sel .ic{position:absolute;inset-inline-end:18px;top:50%;width:18px;height:18px;margin-top:-9px;transform:rotate(-90deg);pointer-events:none;color:var(--ink2)}
+.fsel{position:relative;display:block}
+.fsel .in{appearance:none;padding-inline-end:50px}
+.fsel .ic{position:absolute;inset-inline-end:18px;top:50%;width:18px;height:18px;margin-top:-9px;transform:rotate(-90deg);pointer-events:none;color:var(--ink2)}
 select.in option{background:var(--sf);color:var(--ink)}
 .in:focus{border-color:var(--pri);outline:none}
 .in:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:16px}
