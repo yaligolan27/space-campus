@@ -92,6 +92,9 @@ try {
     const appJs = readFileSync(new URL('../maslul/app.js', import.meta.url), 'utf8');
     ok(own && cmd && appJs.includes("'" + own + "'") && appJs.includes("'" + cmd + "'"),
       'account page: "מה נשמר עליי" has the lines on the course owner and the campus commander, word for word as in the settings');
+    const nt = lines.find(t => /^התראה יומית: /.test(t)) || '';
+    ok(nt && appJs.includes("'" + nt + "'") && readFileSync(new URL('../campus/legal/privacy.html', import.meta.url), 'utf8').includes('<dt>התראה יומית</dt><dd>' + nt.replace(/^[^:]+: /, '') + '</dd>'),
+      'account page: the line on the daily notice, word for word as in the settings and in the privacy policy');
     /* the wording the user approved (20.12.2026): the staff see every result, the daily practice too, and use them in the evaluation */
     ok(/רואים את כל התוצאות, גם של התרגול היומי, את ההתקדמות ואת הנוכחות, ונעזרים בהן בהערכה\. אף תוצאה אינה ציון רשמי בקורס\./.test(cls) && /לרשום הערות, כמו פטורים ואישורים/.test(cls) && appJs.includes("'" + cls + "'"),
       'account page: the line on a course in a classroom says that the staff see all results and use them, word for word as in the settings');
