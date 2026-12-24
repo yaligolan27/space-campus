@@ -100,7 +100,7 @@ FILM({
         F.clip('cities', { speed: 0.6, y: 0.06 }); F.shade('r', 0.62); [['h2.a', 'הצלחת על הגג', 300], ['h2.b', 'המפה בטלפון', 420], ['h2.c', 'התחזית למחר', 540]].forEach(function (m) { F.say(m[0] + '-0.1', 'h2.sat-0.1', [m[1]], { y: m[2], s: 84 }); }); F.say('h2.sat+0.2', 'k1-0.3', ['לוויין', 'שפונה לכיוון הנכון'], { y: 420, s: 84 });
       } },
       { a: 'k1-0.4', fi: 0.9, draw: function () {
-        F.space(); MAP.forEach(function (m, i) {
+        F.space(); F.text('שישה צעדים', 960, 480, { s: 130, w: 800, a: 'center', al: F.io('k1', 'k1.m1-0.3', 0.5, 0.35) }); MAP.forEach(function (m, i) {
           var c = i % 3, r = Math.floor(i / 3), X = 1560 - c * 600, Y = 215 + r * 425, p = F.io(m[3] + '-0.15', null, 0.6), here = F.t >= F.at(m[3]) - 0.15 && (i === 5 || F.t < F.at(MAP[i + 1][3]) - 0.15); if (p <= 0) return; var R = 150 * (0.86 + 0.14 * F.eo(p));
           F.x.save(); F.x.globalAlpha *= p * (here || F.after('k2.end+0.4') ? 1 : 0.72); F.port(m[0], [X, Y, R], { c: here ? C.sun : 'rgba(255,255,255,.7)' }); F.x.restore(); F.text(String(i + 1), X + R + 46, Y - R + 60, { s: 58, w: 800, a: 'center', c: here ? C.sun : C.dim, al: p });
           F.text(m[1], X, Y + R + 50, { s: 40, w: 600, a: 'center', al: p }); F.text(m[2], X, Y + R + 94, { s: 40, w: 600, a: 'center', al: p });

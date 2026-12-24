@@ -21,19 +21,55 @@
  ],
  "videos": {
   "opening": {
-   "title": "סרטון פתיחה: המטרייה שלא נפתחה",
+   "title": "המטרייה שנתקעה בדרך לצדק",
    "minutes": 3,
-   "outline": "Galileo בדרך לצדק, והאנטנה הגדולה שלה תקועה. נשארה אחת קטנה, וקצב של עשרה ביטים בשנייה. איך הצילו את המשימה, ומה זה קובע אצלנו."
+   "outline": "אפריל 1991: האנטנה הגדולה של החללית Galileo לא נפתחת, ובמקום 134 אלף ביטים בשנייה נשארים עשרה. אף אחד לא תיקן אותה, ובכל זאת התמונות הגיעו. ומשם: השאלה של פרק 6, למה היא חשובה ללוויין שלנו, ומפת הנושאים.",
+   "src": "videos/opening-en.mp4",
+   "poster": "videos/opening-en-poster.jpg",
+   "script": "courses/spaceeng/chapters/06-comms-ground/videos/opening.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/opening-en.mp4",
+     "poster": "videos/opening-en-poster.jpg"
+    }
+   ]
   },
   "t1": {
-   "title": "סרטון סיכום: מילה על גב של גל",
+   "title": "איך גל נושא תמונה?",
    "minutes": 4,
-   "outline": "החלון של הרדיו, גל שמשנים לפי ביטים, מקום מוגבל בתחום, ותמונות שדוחסים לפני הדרך."
+   "outline": "יולי 1965. חללית קטנה מצלמת את מאדים, ואל כדור הארץ מגיעים רק מספרים. המהנדסים לא מחכים למחשב, וצובעים אותם ביד על קיר. בדרך לתשובה: גל חזק שלא אומר כלום, גל שמשנה את צורתו ומתחיל לדבר, שני החלונות שהאוויר משאיר פתוחים, ותמונה אמיתית שיורדת בשש שניות.",
+   "src": "videos/t1-en.mp4",
+   "poster": "videos/t1-en-poster.jpg",
+   "script": "courses/spaceeng/chapters/06-comms-ground/videos/t1.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t1-en.mp4",
+     "poster": "videos/t1-en-poster.jpg"
+    }
+   ]
   },
   "t2": {
-   "title": "סרטון סיכום: לרכז במקום לצעוק",
+   "title": "איך שומעים נורה קטנה מהירח?",
    "minutes": 4,
-   "outline": "הגל נמרח על כדור, צלחת קטנה שמרכזת אותו, אלומה שצריך לכוון, ודציבלים שהופכים כפל לחיבור."
+   "outline": "יולי 1969. התמונה הראשונה מהירח יוצאת ממשדר של 19 ואט, ומגיעה לבתים של 600 מיליון איש. בדרך לתשובה: גל שנמרח על כדור שהולך וגדל, המראה שמאחורי הנורה בפנס, צלחת קטנה על שני מנועים, ודרך של מהנדסים להכפיל מספרים ענקיים בלי מחשבון.",
+   "src": "videos/t2-en.mp4",
+   "poster": "videos/t2-en-poster.jpg",
+   "script": "courses/spaceeng/chapters/06-comms-ground/videos/t2.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t2-en.mp4",
+     "poster": "videos/t2-en-poster.jpg"
+    }
+   ]
   },
   "t3": {
    "title": "סרטון סיכום: לשמוע לחישה",
