@@ -314,19 +314,21 @@ if (on('2', 'the campus home')) {
   await h0.ctx.close();
 }
 
-/* A trainee of the in-person course learns Apollo in the course system only (the user, 2026-12-20): the campus's copy of
-   the course leads to the system from the home screen and from every address; the staff keep both. tools/e2e_campus.mjs
+/* A trainee of the in-person course learns Apollo in the course system only (the user, 2026-12-20), and the campus and the
+   system are apart (the user, 2026-12-24): the system is no window among the courses, and every address of the digital copy
+   leads a trainee to it; the staff keep both. tools/e2e_campus.mjs
    checks the other screens of the campus and the record. */
 if (on('2b', 'a trainee and the staff on the campus home')) {
   const J = JSON.stringify;
   const t = await open('/maslul/', { note: TRAINEE, store: { 'etz7-state:solo': partway() } }), tp = t.page;
-  check('a trainee: the window of Apollo and its one button lead to the course system', norm(await text(tp, '#lead h1')) === C.name && /לומדים במערכת שלו/.test(await text(tp, '#lead p')) && await href(tp, '#lead .btn') === '#/sys' && /במערכת הקורס$/.test(norm(await text(tp, '.crs[data-course="apollo"]'))), await text(tp, '#main'));
-  check('a trainee: no link of the home opens the digital copy, and there is no second window for the system', !(await tp.locator('#main a[href="#/course/apollo"], #main a[href^="#/lesson/ap"], .crs[data-course="sys"]').count()));
-  check('a trainee: the other open courses of the campus are windows beside it', J(await tp.locator('.crss button.crs').evaluateAll((a) => a.map((e) => e.getAttribute('data-course')))) === J(['apollo', ...OTHERS.map((e) => e.id)]));
-  await tp.click('.crs[data-course="apollo"]');
+  check('a trainee: the home of the campus says where the course of the class is learnt, with one button into its system', norm(await text(tp, '#lead h1')) === 'מערכת ' + C.name && /הקורס הפרונטלי שלך/.test(await text(tp, '#lead p')) && await href(tp, '#lead .btn') === '#/sys', await text(tp, '#main'));
+  check('a trainee: no link of the home opens the digital copy, and neither the course nor its system is a window of the campus', !(await tp.locator('#main a[href="#/course/apollo"], #main a[href^="#/lesson/ap"], .crs[data-course="sys"], .crs[data-course="apollo"]').count()));
+  check('a trainee: the other open courses of the campus are its windows', J(await tp.locator('.crss button.crs').evaluateAll((a) => a.map((e) => e.getAttribute('data-course')))) === J(OTHERS.map((e) => e.id)));
+  await tp.click('#lead .btn');
   await tp.waitForFunction(() => location.hash === '#/sys' && !!document.querySelector('#bar a.nav-i[href="#/sys/course"]'), null, { timeout: 5000 }).catch(() => {});
-  check('a trainee: a press on it opens the home of the course system', new URL(tp.url()).hash === '#/sys' && await href(tp, '#bar .nav-i[aria-current="page"]') === '#/sys', tp.url());
+  check('a trainee: a press on it opens the home of the course system, with its own name at the top and on the tab', new URL(tp.url()).hash === '#/sys' && await href(tp, '#bar .nav-i[aria-current="page"]') === '#/sys' && /מערכת אפולו/.test(await text(tp, '#bar .brand')) && await tp.title() === 'מערכת אפולו', tp.url() + ' ' + await tp.title());
   await tp.goBack(); await tp.waitForSelector('.crss', { timeout: 5000 }).catch(() => {});
+  check('a trainee: and back in the campus the name is the one of the campus', await tp.title() === 'קמפוס חלל' && !!(await tp.locator('#bar .brand .logo-word').count()), await tp.title());
   await tp.evaluate(() => { location.hash = '#/course/apollo'; });
   await went(tp, '#/sys/course');
   await tp.waitForSelector('.chs', { timeout: 5000 }).catch(() => {});
@@ -339,10 +341,7 @@ if (on('2b', 'a trainee and the staff on the campus home')) {
   check('a trainee: no errors', t.errors.length === 0, t.errors.join(' | '));
   await t.ctx.close();
   const st = await open('/maslul/', { note: { n: 'אבי', r: 1, s: true, c: true }, store: { 'etz7-state:solo': partway() } }), sp = st.page;
-  check('the staff of the course keep the digital course in the campus, and its system is a window of its own', await href(sp, '#lead .btn') === lessonHash(ch2, ch2.lessons[2]) && /הקורס הפרונטלי/.test(await text(sp, '.crs[data-course="sys"]')) && await href(sp, '#whoMenu a.menu-i[href="#/sys"]') === '#/sys');
-  await sp.click('.crs[data-course="sys"]');
-  await sp.waitForFunction(() => document.querySelector('#lead .btn').getAttribute('href') === '#/sys', null, { timeout: 5000 }).catch(() => {});
-  check('the staff: a press on it says what is there, with the way in', norm(await text(sp, '#lead h1')) === 'מערכת ' + C.name && /לוח הזמנים, הנוכחות/.test(await text(sp, '#lead p')) && await href(sp, '#lead .btn') === '#/sys', await text(sp, '#lead'));
+  check('the staff of the course keep the digital course in the campus, and its system is reached from the letter, not from a window', await href(sp, '#lead .btn') === lessonHash(ch2, ch2.lessons[2]) && !(await sp.locator('.crs[data-course="sys"]').count()) && await href(sp, '#whoMenu a.menu-i[href="#/sys"]') === '#/sys');
   check('the staff: no errors', st.errors.length === 0, st.errors.join(' | '));
   await st.ctx.close();
 }
