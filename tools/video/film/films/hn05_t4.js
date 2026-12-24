@@ -4,19 +4,19 @@
    the Moon. Voice alone: no music and no effects under words. */
 FILM({
   name: 'hn05_t4',
-  about: 'צבע שעושה קור: לכל ציפוי שני מספרים, למה צבע לבן הוא כמעט שחור בשביל החום, מה קורה לציפוי עם השנים, ולמה חללית מסתובבת כמו צלי',
+  about: 'צבע שמקרר: לכל ציפוי שני מספרים, למה צבע לבן הוא כמעט שחור בשביל החום, מה קורה לציפוי עם השנים, ולמה חללית מסתובבת כמו צלי',
   sources: ['Ronald A. Creel: Coping with Dust for Extraterrestrial Exploration, 2017 (המראות שקיררו את הסוללות של הרכב הירחי)', 'NASA Johnson: Lunar Dust is Difficult', 'NASA: AS17-145-22254 (החללית של אפולו 17)', 'Universe Today: Even More Things That Saved Apollo 13, The Barbecue Roll', 'Wikipedia: Solar power in Israel (המשטח הבררן של צבי תבור)'],
   clips: {
     ocean: { url: 'https://images-assets.nasa.gov/video/jsc2023m000111_Earth_in_4K_Space_Station_Expedition_67_68_Edition/jsc2023m000111_Earth_in_4K_Space_Station_Expedition_67_68_Edition~large.mp4', a: 2088, d: 11, vf: 'hflip,vflip', credit: 'NASA, Earth in 4K' },
     drive: { url: 'https://images-assets.nasa.gov/video/jsc2023m000179_Lunar_Dust_is_Difficult_230928/jsc2023m000179_Lunar_Dust_is_Difficult_230928~orig.mp4', a: 45.95, d: 3.55, credit: 'NASA Johnson' },
   },
-  parts: [[0, '', ''], ['a1-0.4', 'נושא 4 · חלק 1 מתוך 4', 'שני מספרים לכל ציפוי'], ['a4-0.4', 'נושא 4 · חלק 1 מתוך 4 · דוגמה', 'הרכב של האסטרונאוטים על הירח'], ['b1-0.4', 'נושא 4 · חלק 2 מתוך 4', 'לבן ביום, שחור בחום'], ['b3-0.4', 'נושא 4 · חלק 2 מתוך 4 · דוגמה', 'דוד השמש'],
-    ['c1-0.4', 'נושא 4 · חלק 3 מתוך 4', 'הלבן שמצהיב'], ['d1-0.4', 'נושא 4 · חלק 4 מתוך 4', 'להסתובב כמו צלי'], ['r1-0.4', 'נושא 4 · צבע שעושה קור', 'ארבעת החלקים יחד'], ['r2-0.4', '', '']],
+  parts: [[0, '', ''], ['a1-0.4', 'נושא 4 · חלק 1 מתוך 4', 'שני מספרים לכל ציפוי'], ['a4-0.4', 'נושא 4 · חלק 1 מתוך 4 · דוגמה', 'הרכב של האסטרונאוטים על הירח'], ['b1-0.4', 'נושא 4 · חלק 2 מתוך 4', 'לבן לשמש, שחור לחום'], ['b3-0.4', 'נושא 4 · חלק 2 מתוך 4 · דוגמה', 'דוד השמש'],
+    ['c1-0.4', 'נושא 4 · חלק 3 מתוך 4', 'הלבן שמצהיב'], ['d1-0.4', 'נושא 4 · חלק 4 מתוך 4', 'להסתובב כמו צלי'], ['r1-0.4', 'נושא 4 · צבע שמקרר', 'ארבעת החלקים יחד'], ['r2-0.4', '', '']],
   /* [id, English with |x| before a word that something on the screen waits for, the same in Hebrew with word{sound} for a word the Hebrew voice must be told how to say, quiet seconds after, written Hebrew when it is not simply the spoken one] */
   rows: [
     ['s0', "Topic four: a color that cools. In topic three, a |black| black ball took in all the sunlight, and stopped at five degrees. What if we paint it |white| white, or cover it with |gold| gold? In the same sunlight, its temperature changes by |hundreds| hundreds of degrees. Now we'll see why.",
-      'נושא ארבע: צבע שעושה קור. בנושא שלוש, כדור |black| שחור קלט את כל אור השמש, ונעצר על חמש מעלות. ומה יקרה אם נצבע אותו |white| בלבן, או נצפה אותו |gold| בזהב? מול אותה שמש, הטמפרטורה שלו תשתנה |hundreds| במאות מעלות. עכשיו נראה למה.', 1.0,
-      'נושא 4: צבע שעושה קור. בנושא 3, כדור שחור קלט את כל אור השמש, ונעצר על 5 מעלות. ומה יקרה אם נצבע אותו בלבן, או נצפה אותו בזהב? מול אותה שמש, הטמפרטורה שלו תשתנה במאות מעלות. עכשיו נראה למה.'],
+      'נושא ארבע: צבע שמקרר. בנושא שלוש, כדור |black| שחור קלט את כל אור השמש, ונעצר על חמש מעלות. ומה יקרה אם נצבע אותו |white| בלבן, או נצפה אותו |gold| בזהב? מול אותה שמש, הטמפרטורה שלו תשתנה |hundreds| במאות מעלות. עכשיו נראה למה.', 1.0,
+      'נושא 4: צבע שמקרר. בנושא 3, כדור שחור קלט את כל אור השמש, ונעצר על 5 מעלות. ומה יקרה אם נצבע אותו בלבן, או נצפה אותו בזהב? מול אותה שמש, הטמפרטורה שלו תשתנה במאות מעלות. עכשיו נראה למה.'],
     ['s1', 'There are four parts. |one| First, the two numbers of every coating. |two| Then, why white paint cools so well. |three| After that, what happens to a coating over the years. |four| And finally, why a spacecraft turns like a roast.',
       'בסרטון יש ארבעה חלקים. |one| קודם, שני המספרים של כל ציפוי. |two| אחר כך, למה צבע לבן מקרר כל כך טוב. |three| אחרי זה, מה קורה לציפוי עם השנים. |four| ולבסוף, למה חללית מסתובבת כמו צלי.', 1.2],
     ['a1', 'Every coating has two numbers. The |first| first one: how much of the sunlight it takes in. This is its |alpha| absorptivity. The |second| second one: how much heat it gives out, compared with a black body. This is its |eps| emissivity. In our bath, the first number is the |tap| tap, and the second one is the |hole| hole.',

@@ -10,7 +10,7 @@ FILM({
     blue: { url: 'https://images-assets.nasa.gov/video/jsc2023m000111_Earth_in_4K_Space_Station_Expedition_67_68_Edition/jsc2023m000111_Earth_in_4K_Space_Station_Expedition_67_68_Edition~large.mp4', a: 362, d: 8, vf: 'hflip,vflip', credit: 'NASA, Earth in 4K' }
   },
   parts: [[0, '', ''], ['a1-0.4', 'נושא 2 · חלק 1 מתוך 4', 'שש דפנות, שש עונות'], ['b1-0.4', 'נושא 2 · חלק 2 מתוך 4', 'כדור הארץ מחמם פעמיים'], ['b3-0.4', 'נושא 2 · חלק 2 מתוך 4 · דוגמה', 'סופה שצולמה בחושך'], ['c1-0.4', 'נושא 2 · חלק 3 מתוך 4', 'הקיץ של הלוויין'],
-    ['d1-0.4', 'נושא 2 · חלק 4 מתוך 4', 'כל ואט נגמר כחום'], ['d3-0.4', 'נושא 2 · חלק 4 מתוך 4 · דוגמה', 'אפולו 13'], ['r1-0.4', 'נושא 2 · מאיפה בא החום', 'ארבעת המקורות יחד'], ['r2-0.4', '', '']],
+    ['d1-0.4', 'נושא 2 · חלק 4 מתוך 4', 'כל ואט הופך בסוף לחום'], ['d3-0.4', 'נושא 2 · חלק 4 מתוך 4 · דוגמה', 'אפולו 13'], ['r1-0.4', 'נושא 2 · מאיפה בא החום', 'ארבעת המקורות יחד'], ['r2-0.4', '', '']],
   /* [id, English with |x| before a word that something on the screen waits for, the same in Hebrew with word{sound} for a word the Hebrew voice must be told how to say, quiet seconds after, written Hebrew when it is not simply the spoken one] */
   rows: [
     ['s0', 'Topic two: where the heat comes from. In topic one we saw how heat gets out of a satellite. But what |in| warms it up in the first place? There are |four| four sources of heat. One is easy to guess, and |most| one surprises almost everybody. We need to know them all, because whatever comes in has to get out again.',

@@ -3,7 +3,7 @@
    of Parker near the Sun and the first wings of Hubble are examples. Voice alone: no music and no effects under words. */
 FILM({
   name: 'hn05_t3',
-  about: 'גוף שחור, והטמפרטורה שהוא בוחר: למה הכול זוהר, למה קצת יותר חם הוא הרבה יותר קרינה, איפה הטמפרטורה נעצרת, ולמה דבר דק מתחמם מהר ודבר כבד לאט',
+  about: 'גוף שחור, והטמפרטורה שבה הוא נעצר: למה הכול זוהר, למה קצת יותר חם הוא הרבה יותר קרינה, איפה הטמפרטורה נעצרת, ולמה דבר דק מתחמם מהר ודבר כבד לאט',
   sources: ['NASA MSFC: Electrostatic Levitator (0004411)', 'Johns Hopkins APL: Parker Solar Probe Makes History With Closest Pass to the Sun, 27.12.2024', 'NASA SVS 14865: תמונות מתוך האטמוספרה של השמש', 'NASA: Hubble Servicing Mission 1', 'NASA NTRS 19970004940: Solar-Array-Induced Disturbance of the Hubble Space Telescope Pointing System', 'NASA/Johns Hopkins APL/Carnegie Institution of Washington: Mercury (PIA15162)'],
   clips: {
     ocean: { url: 'https://images-assets.nasa.gov/video/jsc2023m000111_Earth_in_4K_Space_Station_Expedition_67_68_Edition/jsc2023m000111_Earth_in_4K_Space_Station_Expedition_67_68_Edition~large.mp4', a: 2088, d: 11, vf: 'hflip,vflip', credit: 'NASA, Earth in 4K' },
@@ -12,12 +12,12 @@ FILM({
     face: { url: 'https://images-assets.nasa.gov/video/GSFC_20180720_Parker_m12911_trailer.en_US/GSFC_20180720_Parker_m12911_trailer.en_US~orig.mp4', a: 28.2, d: 4.4, credit: 'NASA Goddard' }
   },
   parts: [[0, '', ''], ['a1-0.4', 'נושא 3 · חלק 1 מתוך 4', 'הכול זוהר'], ['b1-0.4', 'נושא 3 · חלק 2 מתוך 4', 'קצת יותר חם, הרבה יותר קרינה'], ['c1-0.4', 'נושא 3 · חלק 3 מתוך 4', 'איפה הטמפרטורה נעצרת'], ['c4-0.4', 'נושא 3 · חלק 3 מתוך 4 · דוגמה', 'החללית פארקר, ליד השמש'],
-    ['d1-0.4', 'נושא 3 · חלק 4 מתוך 4', 'כבד או דק'], ['d3-0.4', 'נושא 3 · חלק 4 מתוך 4 · דוגמה', 'הכנפיים הראשונות של האבל'], ['r1-0.4', 'נושא 3 · גוף שחור, והטמפרטורה שהוא בוחר', 'ארבעת החלקים יחד'], ['r2-0.4', '', '']],
+    ['d1-0.4', 'נושא 3 · חלק 4 מתוך 4', 'כבד או דק'], ['d3-0.4', 'נושא 3 · חלק 4 מתוך 4 · דוגמה', 'הכנפיים הראשונות של האבל'], ['r1-0.4', 'נושא 3 · גוף שחור, והטמפרטורה שבה הוא נעצר', 'ארבעת החלקים יחד'], ['r2-0.4', '', '']],
   /* [id, English with |x| before a word that something on the screen waits for, the same in Hebrew with word{sound} for a word the Hebrew voice must be told how to say, quiet seconds after, written Hebrew when it is not simply the spoken one] */
   rows: [
-    ['s0', "Topic three: a black body, and the temperature it chooses. In topic two we saw where heat |in| comes in. Now we'll see how much |out| goes out, and at what |stop| temperature a body in space stops. To keep it simple, we start with a |black| black body: a body that takes in all the light that hits it.",
-      'נושא שלוש: גוף שחור, והטמפרטורה שהוא בוחר. בנושא שתיים ראינו מאיפה |in| נכנס חום. עכשיו נראה כמה חום |out| יוצא, ועל איזו טמפרטורה |stop| נעצר גוף בחלל. כדי שיהיה פשוט, נתחיל |black| מגוף שחור: גוף שקולט את כל האור שפוגע בו.', 1.0,
-      'נושא 3: גוף שחור, והטמפרטורה שהוא בוחר. בנושא 2 ראינו מאיפה נכנס חום. עכשיו נראה כמה חום יוצא, ועל איזו טמפרטורה נעצר גוף בחלל. כדי שיהיה פשוט, נתחיל מגוף שחור: גוף שקולט את כל האור שפוגע בו.'],
+    ['s0', "Topic three: a black body, and the temperature where it stops. In topic two we saw where heat |in| comes in. Now we'll see how much |out| goes out, and where the temperature |stop| stops. To keep it simple, we start with a |black| black body: a body that takes in all the light that hits it.",
+      'נושא שלוש: גוף שחור, והטמפרטורה שבה הוא נעצר. בנושא שתיים ראינו מאיפה |in| נכנס חום. עכשיו נראה כמה חום |out| יוצא, ואיפה הטמפרטורה |stop| נעצרת. כדי שיהיה פשוט, נתחיל |black| מגוף שחור: גוף שקולט את כל האור שפוגע בו.', 1.0,
+      'נושא 3: גוף שחור, והטמפרטורה שבה הוא נעצר. בנושא 2 ראינו מאיפה נכנס חום. עכשיו נראה כמה חום יוצא, ואיפה הטמפרטורה נעצרת. כדי שיהיה פשוט, נתחיל מגוף שחור: גוף שקולט את כל האור שפוגע בו.'],
     ['s1', 'There are four parts. |one| First, everything that is warm shines. |two| Then, a little hotter means much more radiation. |three| After that, where the temperature stops. |four| And finally, why a heavy body changes slowly.',
       'בסרטון יש ארבעה חלקים. |one| קודם, למה כל דבר חם זוהר. |two| אחר כך, למה גוף קצת יותר חם שולח הרבה יותר חום. |three| אחרי זה, איפה הטמפרטורה נעצרת. |four| ולבסוף, למה גוף כבד משתנה לאט.', 1.2],
     ['a1', 'In this NASA |lab| laboratory, a tiny metal ball floats in a chamber without air. A laser heats it until it glows: first dark |red| red, then orange, then yellow. The rule is simple: the |hotter| hotter a body is, the |shorter| shorter the waves of its light. On the |sun| Sun, at five and a half thousand degrees, the strongest waves are exactly the light that our eyes can see.',

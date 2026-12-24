@@ -11,7 +11,7 @@ FILM({
     foil: { url: 'https://images-assets.nasa.gov/video/JPL-20231206-CLIPPRf-0001-Spacecraft_Makers_Episode_03/JPL-20231206-CLIPPRf-0001-Spacecraft_Makers_Episode_03~large.mp4', a: 88, d: 4.4, credit: 'NASA/JPL-Caltech' }
   },
   parts: [[0, '', ''], ['a1-0.4', 'נושא 1 · חלק 1 מתוך 4', 'מחשב בלי אוויר'], ['b1-0.4', 'נושא 1 · חלק 2 מתוך 4', 'לעצור חום, או להוביל אותו'], ['c1-0.4', 'נושא 1 · חלק 3 מתוך 4', 'מה הלוח רואה'], ['c3-0.4', 'נושא 1 · חלק 3 מתוך 4 · דוגמה', 'תחנת החלל הבינלאומית'],
-    ['d1-0.4', 'נושא 1 · חלק 4 מתוך 4', 'שמיכה מאוויר שאין'], ['r1-0.4', 'נושא 1 · איך חום זז בלי אוויר', 'ארבעת החלקים יחד'], ['r2-0.4', '', '']],
+    ['d1-0.4', 'נושא 1 · חלק 4 מתוך 4', 'שמיכה מיריעות דקות'], ['r1-0.4', 'נושא 1 · איך חום זז בלי אוויר', 'ארבעת החלקים יחד'], ['r2-0.4', '', '']],
   /* [id, English with |x| before a word that something on the screen waits for, the same in Hebrew with word{sound} for a word the Hebrew voice must be told how to say, quiet seconds after, written Hebrew when it is not simply the spoken one] */
   rows: [
     ['s0', 'Topic one: how heat moves without air. We all know that space is cold. So we would expect a computer |out| out there to freeze. In fact, the opposite happens: it gets |hot| hotter than in a room, until it burns out. In this film we will see |why| why, and what we can do about it.',

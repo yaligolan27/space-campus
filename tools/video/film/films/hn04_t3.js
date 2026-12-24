@@ -8,7 +8,7 @@ FILM({
   clips: {
     ocean: { url: 'https://images-assets.nasa.gov/video/jsc2023m000111_Earth_in_4K_Space_Station_Expedition_67_68_Edition/jsc2023m000111_Earth_in_4K_Space_Station_Expedition_67_68_Edition~large.mp4', a: 2088, d: 11, vf: 'hflip,vflip', credit: 'NASA' }
   },
-  parts: [[0, '', ''], ['a1-0.4', 'נושא 3 · חלק 1 מתוך 5', 'כיוון אחד לא מספיק'], ['a4-0.4', 'נושא 3 · חלק 1 מתוך 5 · דוגמה', 'אפולו 13, אפריל 1970'], ['b1-0.4', 'נושא 3 · חלק 2 מתוך 5', 'חריץ, צל ושדה'], ['c1-0.4', 'נושא 3 · חלק 3 מתוך 5', 'מפה של כוכבים'],
+  parts: [[0, '', ''], ['a1-0.4', 'נושא 3 · חלק 1 מתוך 5', 'כיוון אחד לא מספיק'], ['a4-0.4', 'נושא 3 · חלק 1 מתוך 5 · דוגמה', 'אפולו 13, אפריל 1970'], ['b1-0.4', 'נושא 3 · חלק 2 מתוך 5', 'למדוד לפי השמש והשדה המגנטי'], ['c1-0.4', 'נושא 3 · חלק 3 מתוך 5', 'מפה של כוכבים'],
     ['d1-0.4', 'נושא 3 · חלק 4 מתוך 5', 'מה קורה בין מבט למבט'], ['e1-0.4', 'נושא 3 · חלק 5 מתוך 5', 'מי מספיק טוב, ומתי'], ['r1-0.4', 'נושא 3 · איך יודעים לאן פונים', 'חמשת החלקים יחד'], ['r2-0.4', '', '']],
   /* [id, English with |x| before a word that something on the screen waits for, the same in Hebrew with word{sound} for a word the Hebrew voice must be told how to say, quiet seconds after, written Hebrew when it is not simply the spoken one] */
   rows: [

@@ -107,7 +107,7 @@ FILM({
     function reads(a, b, wl, rm, ok) { F.text('אור השמש', 964, 322, { s: 46, w: 700, a: 'left', c: C.sun, al: ok == null ? 1 : 0 }); F.text('הדופן', 964, 708, { s: 46, w: 700, a: 'left', c: '#f0c25c', al: 1 - wl }); F.text(deg(a), 960, 716, { s: 76, w: 800, a: 'left', c: '#ff9a78', al: wl }); F.text('הדופן', 966, 766, { s: 40, w: 600, a: 'left', c: C.ink, al: wl }); F.text('בתוך התחנה', 528, 860, { s: 52, w: 600, a: 'center', c: C.ink, al: 1 - Math.max(rm, ok || 0) }); F.text(deg(b), 440, 878, { s: 96, w: 800, a: 'center', al: rm }); F.text('בפנים', 650, 868, { s: 52, w: 600, a: 'center', al: rm }); F.text('נעים בפנים', 528, 866, { s: 70, w: 800, a: 'center', c: C.mint, al: ok || 0 }); }
 
     /* what led to what: a chain that grows from the top down, under each link the topic that explains it. The newest link shines */
-    var BAD = [['b1.torn-0.1', 'המגן נתלש', ''], ['b1.gold-0.1', 'נחשפה דופן זהובה', 'נושא 4 · צבע שעושה קור'], ['b2.less-0.1', 'פחות חום יוצא', 'נושא 1 · איך חום זז בלי אוויר'], ['b2.warm-0.1', 'הדופן מתחממת', 'נושא 3 · הטמפרטורה שהגוף בוחר'], ['b2.fifty-0.1', 'חם מדי בפנים', '']],
+    var BAD = [['b1.torn-0.1', 'המגן נתלש', ''], ['b1.gold-0.1', 'נחשפה דופן זהובה', 'נושא 4 · צבע שמקרר'], ['b2.less-0.1', 'פחות חום יוצא', 'נושא 1 · איך חום זז בלי אוויר'], ['b2.warm-0.1', 'הדופן מתחממת', 'נושא 3 · איפה הטמפרטורה נעצרת'], ['b2.fifty-0.1', 'חם מדי בפנים', '']],
       GOOD = [['b3.shade-0.1', 'הבד מקבל את השמש', 'נושא 6 · ארגז הכלים'], ['b3.half-0.1', 'פחות חום נכנס', 'נושא 2 · מאיפה בא החום'], ['b3.cools-0.1', 'הדופן מתקררת', 'נושא 5 · מאזן החום'], ['b3.days-0.1', 'נעים בפנים', '']];
     function chain(l, c) {
       var x0 = 1800, y0 = 330, st = 132, now = -1; l.forEach(function (k, i) { if (F.t >= F.at(k[0])) now = i; });
