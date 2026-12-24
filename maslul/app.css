@@ -57,11 +57,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 
 /* ---- the photograph behind a screen (#bg in index.html, photo() in app.js) ----
    Over it lies the shade the words stand on, in the colour of the ground: '' a few words at the side, .wide a course (words on
-   both sides), .list a question or a long screen of rows (a second shade over the first), .full a screen that is all tables. */
+   both sides), .list a question or a long screen of rows (a second shade over the first), .full a screen that is all tables.
+   .shade is the shade of the screen before: it lies over the photograph of that screen until the photograph is gone, together with
+   the shade its words had, so nothing flashes bright on the way (shadeStays() in app.js). */
 :root{--v9:color-mix(in srgb,var(--bg) 92%,transparent);--v8:color-mix(in srgb,var(--bg) 82%,transparent);--v7:color-mix(in srgb,var(--bg) 70%,transparent);--v5:color-mix(in srgb,var(--bg) 54%,transparent);--v3:color-mix(in srgb,var(--bg) 30%,transparent);--v1:color-mix(in srgb,var(--bg) 9%,transparent)}
 #bg{position:fixed;inset:0 auto auto 0;width:100vw;height:100lvh;z-index:-1;overflow:hidden;pointer-events:none}
 .bar-left #bg{left:auto;right:0}
 #bg :is(img,.depth){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}      /* .depth: the same photograph with depth, on top of it (depth.js) */
+#bg .sky-was{position:absolute;opacity:0}      /* the sky of "my progress" on its way out (leaves() in app.js) */
 #bg .on{opacity:1}
 /* straight from the sign-in its picture stands here, as it stood there (.door-v in engine/maslul.css), until the first photograph
    of the campus opens over it (index.html). It is as high as what is seen of the window, and so is the one of the sign-in */
@@ -70,12 +73,16 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 #bg .way img{height:100%;opacity:1;transform-origin:62% 46%}
 #bg .way::after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,var(--v7),var(--v5) 34%,transparent 62%)}
 .on-way{position:fixed;top:50%;inset-inline:var(--pad);font-size:20px;line-height:1.4;color:var(--ink2)}
-#bg::before,#bg::after{content:"";position:absolute;inset:0}
-#bg::before{z-index:1;opacity:0;background:linear-gradient(270deg,var(--v5),var(--v7) 20%,var(--v8) 36%,var(--v5) 52%,var(--v1) 72%,transparent 84%)}
-#bg.list::before{opacity:1}
-#bg.on::after{background:linear-gradient(270deg,var(--v8),var(--v7) 24%,var(--v5) 46%,var(--v3) 58%,var(--v1) 72%,transparent 86%),linear-gradient(0deg,var(--v8),transparent 34%),linear-gradient(180deg,var(--v5),transparent 20%)}
-#bg.wide::after{background:radial-gradient(ellipse 58% 84% at 47% 46%,transparent 8%,var(--v3) 34%,var(--v5) 58%,var(--v8) 100%),linear-gradient(0deg,var(--v9),var(--v5) 24%,transparent 52%),linear-gradient(180deg,var(--v5),transparent 20%)}
-#bg.full::after{background:var(--v8)}
+:is(#bg,.shade)::before,:is(#bg,.shade)::after{content:"";position:absolute;inset:0}
+:is(#bg,.shade)::before{z-index:1;opacity:0;background:linear-gradient(270deg,var(--v5),var(--v7) 20%,var(--v8) 36%,var(--v5) 52%,var(--v1) 72%,transparent 84%)}
+:is(#bg,.shade).list::before{opacity:1}
+:is(#bg,.shade).on::after{background:linear-gradient(270deg,var(--v8),var(--v7) 24%,var(--v5) 46%,var(--v3) 58%,var(--v1) 72%,transparent 86%),linear-gradient(0deg,var(--v8),transparent 34%),linear-gradient(180deg,var(--v5),transparent 20%)}
+:is(#bg,.shade).wide::after{background:radial-gradient(ellipse 58% 84% at 47% 46%,transparent 8%,var(--v3) 34%,var(--v5) 58%,var(--v8) 100%),linear-gradient(0deg,var(--v9),var(--v5) 24%,transparent 52%),linear-gradient(180deg,var(--v5),transparent 20%)}
+:is(#bg,.shade).full::after{background:var(--v8)}
+#bg .shade{position:absolute;inset:0;isolation:isolate}
+#bg .shade.off{opacity:0}
+#bg .shade>*{display:contents}
+#bg .shade .lead{position:absolute;max-width:none;margin:0;padding:0}
 /* ---- the sky: the picture a learner picks to stand behind the screens that have no photograph of their own (settings, "רקע";
    the files are named in looks.css) ---- it lies on the ground of the look: the files are light added to it (screen), so every
    sky goes with every colour. The shade of #bg lies over it, so every word on such a screen stands on it and is easy to read
@@ -385,8 +392,8 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   #bg .way::after{background:var(--v3)}
   .on-way{top:calc(104px + env(safe-area-inset-top,0px));font-size:18px}
   #bg img[src*="walls/dish"]{object-position:20% 50%}      /* the ground station stands at the side of its photograph */
-  #bg.on::after,#bg.wide::after{background:linear-gradient(0deg,var(--bg) 28%,var(--v8) 46%,var(--v1) 76%),linear-gradient(180deg,var(--v7),transparent 18%)}
-  #bg::before{background:linear-gradient(0deg,var(--v5) 40%,var(--v8) 56%,var(--v7) 80%,var(--v3))}
+  :is(#bg,.shade).on::after,:is(#bg,.shade).wide::after{background:linear-gradient(0deg,var(--bg) 28%,var(--v8) 46%,var(--v1) 76%),linear-gradient(180deg,var(--v7),transparent 18%)}
+  :is(#bg,.shade)::before{background:linear-gradient(0deg,var(--v5) 40%,var(--v8) 56%,var(--v7) 80%,var(--v3))}
   body:has(.done-s>.tally):not(:has(.rim)) #bg::before{opacity:.8}      /* the topics of an exam reach high over the photograph */
   :root[data-sky] body:has(#bar) #bg:not(.on,.full,.mine,:has(.way.on))::after{background:var(--v7)}
   .tabbar{position:fixed;inset:auto 0 0;z-index:30;display:grid;grid-template-columns:repeat(var(--tabs,4),minmax(0,1fr));padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
