@@ -141,6 +141,8 @@
 - זו לא שיחת לימוד: אין מחברת, אין שופט ואין ציון, והיא לא נשמרת.
 - בדיקות: `node tools/test_riki_logic.mjs`, `tools/e2e_riki_service.mjs`, `node tools/e2e_friends.mjs --only talk,talkphone`.
 
+מ-24.12.2026 הדמויות והשיחה איתן כבויות באתר (`FRIENDS_LIVE` ב-`maslul/app.js`). מסכי "ללמד את ריקי" ממשיכים לעבוד כרגיל.
+
 ## הקול של ריקי וגבאי (תשובות חדשות)
 
 המשפטים הקבועים של הדמויות מוקלטים מראש. תשובה חיה היא משפט חדש, ולכן השרת מקריא אותה: `POST /api/riki-voice` (`api/riki-voice.mjs`, `server/voice-handler.mjs`).

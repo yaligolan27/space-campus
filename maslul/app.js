@@ -2029,9 +2029,17 @@
      The characters are a layer of their own above the screens (maslul/companions/, its README says what is where). It is
      loaded only after the first screen is drawn, and only when the switch in the settings is on and the browser can draw
      them. The screens only say where the learner is (friendsAt), and the sounds' layer says what happened there (the event
-     campus:moment, fx.js). A topic has a button of its own for them (data-friends-talk, lesson.js), for who may talk with them. */
+     campus:moment, fx.js). A topic has a button of its own for them (data-friends-talk, lesson.js), for who may talk with them.
+
+     LOCKED since 2026-12-24: the user said they are not ready for the launch. While FRIENDS_LIVE is false nobody gets them, no
+     matter what the device remembers from before: nothing of theirs is loaded, the settings have no switch, a topic has no
+     button for them, and Riki's own screens show her picture of before (faces/). Only our automatic check still calls them, so
+     that the work stays whole. When the user says they are ready: true, and nothing else. */
+  var FRIENDS_LIVE = false;
   var FRIENDS = { api: null, busy: false, failed: false };
+  function friendsOpen() { return FRIENDS_LIVE || (navigator.webdriver && ls('campus:friends') !== null); }
   function friendsOn() {                          /* who asked their device for less motion gets them only by choosing them */
+    if (!friendsOpen()) return false;
     var v = ls('campus:friends');
     return v === '1' || (v !== '0' && !matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
@@ -4015,13 +4023,14 @@
       .catch(function () { if (b) b.disabled = false; location.href = '../account/index.html'; });
   }
 
-  /* Riki's face: three photographs of the same figure that walks on the screens (companions/faces/), one for each mood her
-     service answers with (data-emotion). The mood changes which one is seen (app.css), so nothing is loaded in the middle of a talk. */
+  /* Riki's face: three still pictures, one for each mood her service answers with (data-emotion). The mood changes which one is
+     seen (app.css), so nothing is loaded in the middle of a talk. Until the walking figure is ready (FRIENDS_LIVE) it is the
+     drawing that was here before her (faces/), and after that photographs of the figure itself (companions/faces/). */
   function rkFace(host) {
     if (!host) return;
     host.dataset.emotion = host.dataset.emotion || 'curious';
     host.setAttribute('role', 'img'); host.setAttribute('aria-label', 'ריקי, שלומדת ממך');
-    host.innerHTML = ['curious', 'happy', 'confused'].map(function (m) { return '<img src="companions/faces/riki-' + m + '.webp" data-m="' + m + '" alt="" width="480" height="560" decoding="async">'; }).join('');
+    host.innerHTML = ['curious', 'happy', 'confused'].map(function (m) { return '<img src="' + (FRIENDS_LIVE ? 'companions/faces/riki-' + m + '.webp" width="480" height="560"' : 'faces/riki-' + m + '.svg" width="380" height="380" class="whole"') + ' data-m="' + m + '" alt="" decoding="async">'; }).join('');
   }
 
   /* voice: dictation in, by the browser. Riki has one voice (companions/voice.js), so no voice of the browser ever speaks for her */
@@ -4687,8 +4696,8 @@
         /* the sounds of the site (maslul/fx.js): its switch lives here; the layer keeps the choice and paints the button */
         (fx ? '<div class="set-sw"><span class="grow"><b>צלילים</b><small>צליל קצר בלחיצה, בתשובה ובסיום נושא</small></span>' +
           '<button type="button" class="sw" data-fx-sound aria-pressed="' + !!fx.sound() + '" aria-label="' + (fx.sound() ? 'צלילים: פועלים' : 'צלילים: כבויים') + '"><i aria-hidden="true"></i></button></div>' : '') +
-        '<div class="set-sw"><span class="grow"><b>ריקי וגבאי</b><small>שתי הדמויות שמטיילות על המסך. בתוך נושא הן באות רק כשקוראים להן, ובמבחן הן לא מופיעות</small></span>' +
-          '<button type="button" class="sw" data-friends aria-pressed="' + friendsOn() + '" aria-label="ריקי וגבאי: ' + (friendsOn() ? 'מוצגים' : 'מוסתרים') + '"><i aria-hidden="true"></i></button></div>' +
+        (friendsOpen() ? '<div class="set-sw"><span class="grow"><b>ריקי וגבאי</b><small>שתי הדמויות שמטיילות על המסך. בתוך נושא הן באות רק כשקוראים להן, ובמבחן הן לא מופיעות</small></span>' +
+          '<button type="button" class="sw" data-friends aria-pressed="' + friendsOn() + '" aria-label="ריקי וגבאי: ' + (friendsOn() ? 'מוצגים' : 'מוסתרים') + '"><i aria-hidden="true"></i></button></div>' : '') +
         '<details class="fold"><summary><b>מה נשמר עליי, ומי רואה את זה</b>' + ic('chev') + '</summary><div class="fold-in"><ul>' + PRIVACY.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul><p><a class="link" href="../privacy/">מדיניות הפרטיות המלאה</a></p><p><a class="link" href="../terms/">תנאי השימוש</a></p></div></details></section>' +
       '<p class="set-src">העולם והגופן נשמרים בחשבון ומופיעים בכל מכשיר, והצלילים במכשיר הזה. הצילומים ונתוני הרקעים: נאס״א. מפת הכוכבים: <bdi>d3-celestial</bdi>. מפת העולם: <bdi>Natural Earth</bdi>.</p>' +
       '</main>' + tabbar(pr);

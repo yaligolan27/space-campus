@@ -7,6 +7,9 @@
    Gabai's figure is locked in the code (server/companion-key.mjs), and the key is not here. So the test locks a figure with a
    key of its own and answers for our server: Riki's figure stands in for his, or his own file with --gabai.
 
+   0. while they are locked (FRIENDS_LIVE in maslul/app.js is false, since 2026-12-24) a person never gets them, also when the
+      device remembers them from before: nothing of theirs is loaded, and there is no switch and no button. All the other
+      parts below are of the work that waits: only an automatic browser that asks for them sees them
    1. an automatic check that did not ask for them gets the screens without them, and nothing of theirs is loaded
    2. the first visit asks one question, and nobody else is there. Home after it: both are there, a press on a link goes to
       the link, and they do not stay standing on the words of a screen; no script errors
@@ -54,7 +57,7 @@ const browser = await chromium.launch();
 const SPACE = JSON.parse(await readFile(join(ROOT, 'maslul/data/spaceeng.json'), 'utf8')).chapters.find((c) => c.id === 'hn01');
 const BEGUN = JSON.stringify({ v: 1, started: new Date(Date.now() - 2 * 864e5).toISOString(), course: 'spaceeng', cur: {}, topic: 'hn01',
   topics: { hn01: { lessons: { [SPACE.lessons[0].id]: { done: new Date(Date.now() - 864e5).toISOString() } } } }, cards: {}, evidence: [], days: {}, sims: [], prefs: {}, saved: new Date().toISOString() });
-async function open(hash, { phone = false, friends = '1', note = { n: 'רון', r: true }, key = KEY, talk = null, store = BEGUN } = {}) {
+async function open(hash, { phone = false, friends = '1', note = { n: 'רון', r: true }, key = KEY, talk = null, store = BEGUN, person = false } = {}) {
   const ctx = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 }, isMobile: phone, hasTouch: phone });
   await ctx.addInitScript(([n, key, f, store]) => {
     try {
@@ -64,6 +67,7 @@ async function open(hash, { phone = false, friends = '1', note = { n: 'רון', 
       if (store) localStorage.setItem('etz7-state:solo', store);
     } catch (e) { /* about:blank */ }
   }, [note, TOKEN_KEY, friends, store]);
+  if (person) await ctx.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }); });
   await ctx.route('**/admin/vendor/supabase.js', (r) => r.abort());
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   await ctx.route('**/companions/gabai.bin', (r) => r.fulfill({ body: LOCKED, contentType: 'application/octet-stream' }));
@@ -119,6 +123,22 @@ const now = (page) => page.evaluate(() => {
 const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: join(SHOTS, name + '.png') }); };
 const part = (n) => !ONLY || ONLY.includes(n);
 
+/* a person: the same browser, that does not say it is an automatic one */
+const LOCKED_NOW = /var FRIENDS_LIVE = false;/.test(await readFile(join(ROOT, 'maslul/app.js'), 'utf8'));
+for (const [who, o] of LOCKED_NOW && part('off') ? [['a person', { friends: null }], ['a person who had them before', { friends: '1' }], ['a person on a phone', { friends: '1', phone: true }]] : []) {
+  const v = await open('#/', { ...o, person: true, talk: { ready: true } }), p = v.page, seen = [];
+  await p.waitForTimeout(4000);                    /* they used to come 1.2 seconds after the first screen */
+  for (const h of ['#/', '#/course/spaceeng', '#/practice', '#/me', '#/settings', '#/lesson/hn03/L1']) {
+    await go(p, h);
+    await p.evaluate(() => document.dispatchEvent(new CustomEvent('campus:moment', { detail: 'right' }))); await p.waitForTimeout(700);
+    const x = await p.evaluate(() => ({ html: document.documentElement.className.match(/friends[\w-]*/g), theirs: document.querySelectorAll('canvas.lv-canvas, [class^="lv-"], [data-friends]').length,
+      ask: [...document.querySelectorAll('[data-friends-talk]')].filter((b) => b.getClientRects().length).length, name: /ריקי|גבאי/.test(document.getElementById('app').innerText) }));
+    if (x.html || x.theirs || x.ask || x.name) seen.push(h + ' ' + JSON.stringify(x));
+  }
+  check('locked: ' + who + ' gets no characters, no switch and no talk', !seen.length && v.errors.length === 0, seen.concat(v.errors).join(' | '));
+  check('locked: ' + who + ' loads nothing of theirs', v.asked.length === 0, v.asked.join(' '));
+  await v.ctx.close();
+}
 if (part('off')) {
   const v = await open('#/', { friends: null });
   await v.page.waitForTimeout(2500);
