@@ -363,13 +363,13 @@
     "out": "t6",
     "poster": {"row": "c2", "frac": 0.95}
   },
-  "hn04_opening": {"title": "הנדסת חלל · פרק 4 · פתיחה · הטלסקופ שתיקן את עצמו לגזרים", "page": "film/film.html?hn04_opening", "timeline": "courses/spaceeng/chapters/04-attitude-control/videos/opening", "out": "opening", "poster": {"row": "q1", "frac": 0.42}},
+  "hn04_opening": {"title": "הנדסת חלל · פרק 4 · פתיחה · לאן הלוויין פונה, ומי מסובב אותו", "page": "film/film.html?hn04_opening", "timeline": "courses/spaceeng/chapters/04-attitude-control/videos/opening", "out": "opening", "poster": {"row": "w1", "frac": 0.94}},
   "hn04_t2": {
     "title": "הנדסת חלל · פרק 4 · נושא 2 · איך מסובבים דבר שמרחף",
     "page": "film/film.html?hn04_t2",
     "timeline": "courses/spaceeng/chapters/04-attitude-control/videos/t2",
     "out": "t2",
-    "poster": {"row": "o3", "frac": 0.97}
+    "poster": {"row": "c1", "frac": 0.86}
   },
   "ch06_opening": {
     "title": "Apollo · סרטון פתיחה: מה השעה, איפה אני ולאן אני מסתכל?",
@@ -802,5 +802,6 @@
  "hn06_t1": {"title": "הנדסת חלל · פרק 6 · נושא 1 · איך גל נושא תמונה?", "page": "film/film.html?hn06_t1", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t1", "out": "t1", "poster": {"row": "o4", "frac": 0.7}},
  "hn06_t2": {"title": "הנדסת חלל · פרק 6 · נושא 2 · איך שומעים נורה קטנה מהירח?", "page": "film/film.html?hn06_t2", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t2", "out": "t2", "poster": {"row": "o2", "frac": 0.3}},
  "hn06_t3": {"title": "הנדסת חלל · פרק 6 · נושא 3 · איך מבינים לחישה בתוך רעש?", "page": "film/film.html?hn06_t3", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t3", "out": "t3", "poster": {"row": "q1", "frac": 0.9}},
- "hn06_t4": {"title": "הנדסת חלל · פרק 6 · נושא 4 · תקציב הקשר", "page": "film/film.html?hn06_t4", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t4", "out": "t4", "poster": {"row": "b6", "frac": 0.9}}
+ "hn06_t4": {"title": "הנדסת חלל · פרק 6 · נושא 4 · תקציב הקשר", "page": "film/film.html?hn06_t4", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t4", "out": "t4", "poster": {"row": "b6", "frac": 0.9}},
+ "hn06_t5": {"title": "הנדסת חלל · פרק 6 · נושא 5 · התחנה שמחכה", "page": "film/film.html?hn06_t5", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t5", "out": "t5", "poster": {"row": "q1", "frac": 0.9}}
 }
