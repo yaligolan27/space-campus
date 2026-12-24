@@ -837,6 +837,20 @@ console.log('9. management of people');
   await done('manage, people');
 }
 {
+  /* a campus that was distributed: hundreds of accounts, and still one short screen with everything else of the page under it */
+  const MANY = { ...PEOPLE, people: PEOPLE.people.concat(Array.from({ length: 70 }, (_, i) => ({ ...PEOPLE.people[2], id: 'm' + i, name: 'לומדת ' + i, email: 'many' + i + '@example.org' }))) };
+  const { page, done } = await open('/manage/people', { note: ADMIN, admin: true, db: { ...DB(), people: MANY } });
+  const rows = () => page.$$eval('#mngAll .mng-p', (l) => l.filter((x) => !x.hidden).length);
+  const more = '#mngAll [data-act="more-rows"]';
+  check('a long list shows its first thirty, and says how many are left', await rows() === 30 && /להציג עוד \(45\)/.test(await text(page, more)), await rows());
+  await page.fill('#mngQ', 'many69');
+  check('the search looks at everybody, also at who is not shown yet', await rows() === 1 && await count(page, more) === 0);
+  await page.fill('#mngQ', '');
+  await page.click(more); await page.click(more);
+  check('and the rest comes in portions, until there is nothing more to show', await rows() === 75 && await count(page, more) === 0 && await page.evaluate(() => (document.activeElement || document.body).getAttribute('data-person') === 'm55'), await rows());
+  await done('manage, many people');
+}
+{
   /* who gets into the campus: the setting of the registration, read from the account and changed by an admin */
   const { page, done } = await open('/manage/people', { note: ADMIN, admin: true, db: DB() });
   const pressed = () => page.$$eval('#mngReg .seg button', (l) => l.filter((x) => x.getAttribute('aria-pressed') === 'true').map((x) => x.getAttribute('data-v')).join());
