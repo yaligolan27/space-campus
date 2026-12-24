@@ -347,8 +347,9 @@ part('sh-win', { c: '#10141c', r: 0.15, metal: 0.5 }, null, null, m);
   };
   P.horizons.tip = [0, 0, -0.95]; P.horizons.eye = [-0.05, -1.15, 0.02];
 
-  /* a bath: the higher the water, the more goes out below. u: the height of the water, 1 = the balance; hole: how large, 1 = as at the start; tap: how far it is open, 1 = as at the start */
-  P.bath = function (F, u, hole, tap) {
+  /* a bath: the higher the water, the more goes out below. u: the height of the water, 1 = the balance; hole: how large, 1 = as at the start; tap: how far it is open, 1 = as at the start;
+     out: how much goes out, on the scale of the tap (left out: it follows from the height and the hole) */
+  P.bath = function (F, u, hole, tap, out) {
     if (tap == null) tap = 1; var X = F.x;
     var L = 230, R = 1010, T = 330, B = 742, q = 96, lev = B - 10 - 262 * u, tx = 366, hx = 800, w = 9 + 17 * hole, i, g, x;
     function wall() { X.beginPath(); X.moveTo(L, T); X.lineTo(L, B - q); X.quadraticCurveTo(L, B, L + q, B); X.lineTo(R - q, B); X.quadraticCurveTo(R, B, R, B - q); X.lineTo(R, T); }
@@ -357,7 +358,7 @@ part('sh-win', { c: '#10141c', r: 0.15, metal: 0.5 }, null, null, m);
     for (i = 0; i <= 90; i++) { x = L + (R - L) * i / 90; X.lineTo(x, lev + 4 * Math.sin(i * 0.42 + F.t * 2.6) + 9 * Math.exp(-Math.pow((x - tx) / 74, 2)) * Math.sin(F.t * 11 + i * 0.9) * tap); } X.lineTo(R, B); X.closePath(); X.fill();
     for (i = 0; i < 9; i++) { var z = (F.t * 0.8 + i / 9) % 1; F.dot(tx + 40 * Math.sin(i * 2.4) * z, Math.min(B - 20, lev + 18 + 90 * z), 5 * (1 - z) + 1.5, '#e8f7ff', { al: 0.5 * (1 - z) }); } X.restore();
     /* what goes out: the wider and the faster, the more */
-    var v = Math.sqrt(Math.max(0, u)); g = X.createLinearGradient(0, B, 0, B + 134); g.addColorStop(0, 'rgba(90,160,240,' + (0.35 + 0.6 * v) + ')'); g.addColorStop(1, 'rgba(120,195,255,0)'); X.fillStyle = g; X.fillRect(hx - w * (0.35 + 0.65 * v), B - 4, 2 * w * (0.35 + 0.65 * v), 138);
+    var v = Math.sqrt(Math.max(0, u)); g = X.createLinearGradient(0, B, 0, B + 134); g.addColorStop(0, 'rgba(90,160,240,' + (0.35 + 0.6 * v) + ')'); g.addColorStop(1, 'rgba(120,195,255,0)'); X.fillStyle = g; X.fillRect(hx - (out == null ? w * (0.35 + 0.65 * v) : 14 * out), B - 4, out == null ? 2 * w * (0.35 + 0.65 * v) : 28 * out, 138);
     X.lineCap = 'round'; X.lineJoin = 'round'; X.lineWidth = 10; X.strokeStyle = 'rgba(255,255,255,.94)'; X.beginPath(); X.moveTo(L - 26, T); X.lineTo(L, T); X.lineTo(L, B - q); X.quadraticCurveTo(L, B, L + q, B); X.lineTo(hx - w - 7, B); X.stroke(); X.beginPath(); X.moveTo(hx + w + 7, B); X.lineTo(R - q, B); X.quadraticCurveTo(R, B, R, B - q); X.lineTo(R, T); X.lineTo(R + 26, T); X.stroke();
     /* the tap */
     X.lineWidth = 38; X.strokeStyle = '#aeb8c8'; X.beginPath(); X.moveTo(120, 150); X.lineTo(tx - 46, 150); X.quadraticCurveTo(tx, 150, tx, 196); X.lineTo(tx, 214); X.stroke(); X.lineWidth = 10; X.strokeStyle = 'rgba(255,255,255,.55)'; X.beginPath(); X.moveTo(120, 141); X.lineTo(tx - 46, 141); X.stroke(); X.lineWidth = 14; X.strokeStyle = '#aeb8c8'; X.beginPath(); var hd = 38 * Math.cos(2.2 * (1 - tap)); X.moveTo(236, 132); X.lineTo(236, 98); X.moveTo(236 - hd, 92); X.lineTo(236 + hd, 92); X.stroke(); X.restore(); return lev;

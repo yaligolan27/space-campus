@@ -1,118 +1,200 @@
-/* Chapter 5, topic 1: a space station that had to be switched off, part by part, so that it would not overheat in the cold of space. The three roads of heat, and what is left of them without air. */
+/* Chapter 5, topic 1: how heat moves without air. Four parts, each with the name of the step that follows it in the topic: one computer in a room and in space,
+   the legs under the star camera, the white panel and what it faces, and a blanket of sheets that do not touch. The idea always comes first; the radiators of
+   the space station are an example of the third part. Voice alone: no music and no effects under words. */
 FILM({
-  name: 'בחלל קר. אז למה צריך לקרר?',
-  about: 'משאבה אחת נעצרת, ובתחנת החלל מתחילים לכבות מחשבים כדי שלא יתחממו. בדרך לתשובה: למה מחשב שמוציאים לחלל לא קופא אלא מגיע ל-225 מעלות, שלוש הדרכים של החום, 20 ואט שמטפסים ברגליים של מצלמה, ושמיכה מיריעות שלא נוגעות זו בזו.',
-  sources: ['CBS News: Coolant problem triggers powerdowns aboard ISS, 2010', 'Space.com: International Space Station cooling system pump failure, 2010', 'NASA: צילומים iss056e201248, iss056e201388, s135e007515, s135e007655'],
-  rate: '-7%',
+  name: 'hn05_t1',
+  about: 'איך חום זז בלי אוויר: למה מחשב מתחמם בחלל יותר מאשר בחדר, איך מעבירים חום ואיך עוצרים אותו, לאן כדאי לשלוח אותו, ושמיכה שעובדת רק במקום שאין בו אוויר',
+  sources: ['NASA: International Space Station, Active Thermal Control System Overview', 'NASA Goddard: Parker Solar Probe heat shield torch test, 2018', 'NASA State-of-the-Art of Small Spacecraft Technology: Thermal Control', 'NASA/JPL-Caltech: Spacecraft Makers, Episode 3 (thermal blankets)'],
   clips: {
-    night: { url: 'https://images-assets.nasa.gov/video/jsc2023m000111_Earth_in_4K_Space_Station_Expedition_67_68_Edition/jsc2023m000111_Earth_in_4K_Space_Station_Expedition_67_68_Edition~large.mp4', a: 1794.2, d: 13.6, vf: 'hflip,vflip', credit: 'NASA, Earth in 4K' },
+    torch: { url: 'https://images-assets.nasa.gov/video/GSFC_20180719_Parker_m12866_torchtest/GSFC_20180719_Parker_m12866_torchtest~orig.mp4', a: 63.9, d: 6.4, credit: 'NASA Goddard' },
+    hand: { url: 'https://images-assets.nasa.gov/video/GSFC_20180719_Parker_m12866_torchtest/GSFC_20180719_Parker_m12866_torchtest~orig.mp4', a: 82.45, d: 2.9, credit: 'NASA Goddard' },
     foil: { url: 'https://images-assets.nasa.gov/video/JPL-20231206-CLIPPRf-0001-Spacecraft_Makers_Episode_03/JPL-20231206-CLIPPRf-0001-Spacecraft_Makers_Episode_03~large.mp4', a: 88, d: 4.4, credit: 'NASA/JPL-Caltech' }
   },
-  music: [[0, 'dark'], ['o3-0.4', 'title'], ['p1-0.4', 'walk'], ['p1.space-0.4', 'tense'], ['a1-0.4', 'float'], ['b1-0.4', 'wonder'], ['c1-0.4', 'walk'], ['d1-0.4', 'float'], ['e1-0.4', 'wonder'], ['e2-0.4', 'tense'], ['e3-0.4', 'title'], ['t1-0.4', 'end']],
-  fx: [['tick', 'o1.alarm-0.1'], ['tick', 'o1.alarm+0.5'], ['tick', 'o1.alarm+1.1'], ['thud', 'o2.pump'], ['tick', 'o2.off+0.6'], ['tick', 'o2.conv'], ['tick', 'o2.wheels-1.4'], ['thud', 'o3.why+0.2'], ['whoosh', 'p1.space-0.6', 2], ['thud', 'p1.burn'], ['tick', 'a1.empty'], ['tick', 'a2.conv'], ['thud', 'a2.closed'],
-    ['tick', 'b1.rad'], ['tick', 'b1.black'], ['tick', 'b1.shiny'], ['tick', 'b2.cond'], ['tick', 'b2.screws'], ['tick', 'n1.one'], ['tick', 'n1.twenty'], ['tick', 'n1.three'], ['thud', 'n1.glass'], ['whoosh', 'd1.black-0.8', 2], ['tick', 'd2.sheet'], ['thud', 'd2.seven'],
-    ['whoosh', 'e1.ammonia', 2.4], ['thud', 'e2.pump+0.4'], ['tick', 'e2.walks'], ['thud', 'e3.cool+0.2'], ['tick', 't1.one'], ['tick', 't2.two'], ['tick', 't3.three']],
+  parts: [[0, '', ''], ['a1-0.4', 'נושא 1 · חלק 1 מתוך 4', 'מחשב בלי אוויר'], ['b1-0.4', 'נושא 1 · חלק 2 מתוך 4', 'לעצור חום, או להוביל אותו'], ['c1-0.4', 'נושא 1 · חלק 3 מתוך 4', 'מה הלוח רואה'], ['c3-0.4', 'נושא 1 · חלק 3 מתוך 4 · דוגמה', 'תחנת החלל הבינלאומית'],
+    ['d1-0.4', 'נושא 1 · חלק 4 מתוך 4', 'שמיכה מיריעות דקות'], ['r1-0.4', 'נושא 1 · איך חום זז בלי אוויר', 'ארבעת החלקים יחד'], ['r2-0.4', '', '']],
+  /* [id, English with |x| before a word that something on the screen waits for, the same in Hebrew with word{sound} for a word the Hebrew voice must be told how to say, quiet seconds after, written Hebrew when it is not simply the spoken one] */
   rows: [
-    ['o1', 'The last night of July, twenty ten. On the International Space Station, the crew is asleep. And then the |alarm| alarms go off.',
-      'הלילה האחרון של יולי 2010. הצוות של תחנת החלל הבינלאומית ישן. ואז נשמעות האזעקות.', 1.4],
-    ['o2', 'A |pump| pump has stopped. It is the size of a clothes dryer, and it was doing half of the cooling. From the ground, they start to switch things |off| off. Computers. |conv| Power converters. Two of the four big wheels that hold the station |wheels| steady. None of them is broken. They would simply get too |hot| hot.',
-      'משאבה אחת נעצרה. היא בגודל של מייבש כביסה, והיא עשתה חצי מהקירור. מהקרקע מתחילים לכבות דברים. מחשבים. ממירי חשמל. שניים מארבעת הגלגלים הגדולים שמייצבים את התחנה. אף אחד מהם לא התקלקל. הם פשוט היו מתחממים יותר מדי.', 1.9],
-    ['o3', 'And on the other side of the wall is space, where everybody knows it is cold. So |why| why does a station out there need cooling at all?',
-      'ומעבר לדופן נמצא החלל, וכולם יודעים שבחלל קר. אז למה תחנה שטסה שם צריכה בכלל קירור?', 2.6],
-    ['p1', 'Let us start with one small computer, that uses forty watts. In a |room| room, it warms up a little, and that is it. The air around it gets warm, and light, and rises, and cooler air takes its place. Now take the same computer out into |space| space. Most people expect it to freeze. The |opposite| opposite happens. It gets warmer, hour after hour, and stops only at two hundred and |burn| twenty-five degrees.',
-      'נתחיל ממחשב קטן אחד, של 40 ואט. בחדר הוא מתחמם קצת, וזהו. האוויר שסביבו מתחמם, נעשה קל ועולה, ואוויר קריר בא במקומו. עכשיו הוציאו את אותו מחשב לחלל. רוב האנשים מצפים שהוא יקפא. קורה ההפך. הוא מתחמם שעה אחרי שעה, ונעצר רק ב-225 מעלות.', 2.6],
-    ['a1', 'Because space is not cold in the way that the sea is cold. It is |empty| empty. Nothing touches the computer, so nothing takes its heat away. That is how a |thermos| thermos works. Between its two walls there is no air, and so the tea stays hot.',
-      'כי החלל לא קר כמו שהים קר. הוא ריק. שום דבר לא נוגע במחשב, ולכן שום דבר לא לוקח ממנו את החום. כך עובד תרמוס. בין שתי הדפנות שלו אין אוויר, ולכן התה נשאר חם.', 2.3],
-    ['a2', 'Heat has three roads out of a thing. The first is |air| air that moves. We call it |conv| convection, and in space this road is |closed| closed.',
-      'לחום יש שלוש דרכים החוצה. הראשונה היא אוויר שזז. קוראים לזה הסעת חום, ובחלל הדרך הזאת סגורה.', 1.6],
-    ['b1', 'The second road is light. Every warm thing shines, with a light that our eyes can not see. But your |hand| hand can feel it, next to an oven. This is heat |rad| radiation, and it needs no air at all. A computer that is painted |black| black sends out a lot of it, and stops at sixty-eight degrees. Shiny |shiny| metal sends out almost nothing. So its heat stays inside.',
-      'הדרך השנייה היא אור. כל דבר חם זוהר, באור שהעיניים שלנו לא רואות. אבל היד מרגישה אותו, ליד תנור. זו קרינת חום, והיא לא צריכה אוויר בכלל. מחשב שצבוע שחור שולח הרבה ממנה, ונעצר ב-68 מעלות. מתכת מבריקה כמעט לא שולחת, ולכן החום שלה נשאר בפנים.', 2.4],
-    ['b2', 'The third road is touch. Inside a material, heat runs from the hot side to the cold side, like in the handle of a |pot| pot. This is |cond| conduction. Four |screws| screws, a cool wall, and our computer stays at twenty-three degrees. So a satellite has no fans. Every box is screwed down |tight| tight.',
-      'הדרך השלישית היא מגע. בתוך חומר, חום זורם מהצד החם לצד הקר, כמו בידית של סיר. זו הולכת חום. ארבעה ברגים, דופן קרירה, והמחשב שלנו נשאר על 23 מעלות. לכן בלוויין אין מאווררים. כל קופסה מוברגת חזק.', 2.3],
-    ['c1', 'But this road can also do harm. The camera that looks at the |star| stars has to stay cold, ten below zero. And it stands on four |legs| legs, on a warm wall. Heat is climbing up to it, all the time.',
-      'אבל הדרך הזאת יכולה גם להזיק. המצלמה שמביטה בכוכבים צריכה להישאר קרה, 10 מעלות מתחת לאפס. והיא עומדת על ארבע רגליים, על דופן חמה. חום מטפס אליה כל הזמן.', 1.4],
-    ['n1', 'Let us count how much. The legs are aluminium. For every degree of difference, two thirds of a |one| watt goes through. The difference is thirty degrees, so |twenty| twenty watts climb up. The camera can get rid of only |three| three. Now we change one thing, the material. Through legs of glass |glass| fibre, almost nothing passes. A few hundredths of a watt.',
-      'בואו נחשב כמה. הרגליים מאלומיניום. על כל מעלה של הפרש עוברים שני שלישים של ואט. ההפרש הוא 30 מעלות, ולכן 20 ואט מטפסים למעלה. המצלמה יכולה להיפטר רק מ-3. עכשיו משנים דבר אחד, את החומר. דרך רגליים מסיבי זכוכית כמעט שום דבר לא עובר. כמה מאיות של ואט.', 2.6],
-    ['d1', 'So now the heat is in the outer wall. From there, only one road is left. Light. And then it matters what the wall can |sees| see. If it looks at the Earth, more than half of the heat comes |back| back, because the Earth is warm too, and bright. If it looks to the side, into the |black| black, almost nothing comes back. No cold comes in. The heat simply |leaves| leaves.',
-      'אז עכשיו החום בדופן החיצונית. משם נשארה רק דרך אחת. אור. ואז חשוב מה הדופן רואה. אם היא פונה לכדור הארץ, יותר מחצי מהחום חוזר, כי גם כדור הארץ חם, ומאיר. אם היא פונה הצידה, אל השחור, כמעט שום דבר לא חוזר. שום קור לא נכנס. החום פשוט יוצא.', 2.3],
-    ['d2', 'And where heat must not leave, we put on a |blanket| blanket. Thin shiny sheets, that do not touch each other. One |sheet| sheet is enough, to bring three hundred and fifty-six watts from each square metre, down to |seven| seven.',
-      'ובמקום שממנו חום לא צריך לצאת, שמים שמיכה. יריעות דקות ומבריקות, שלא נוגעות זו בזו. מספיקה יריעה אחת כדי להוריד 356 ואט מכל מטר רבוע, ל-7.', 2.5],
-    ['e1', 'Now look at the station again. It uses enough electricity for |homes| forty homes, and all of it turns into heat. It is too big for screws. So a liquid called |ammonia| ammonia runs through pipes. It picks up the heat, and brings it to these |white| white panels. They look into the black, and the heat leaves as light.',
-      'עכשיו הסתכלו שוב על התחנה. היא צורכת חשמל כמו 40 בתים, וכולו הופך לחום. היא גדולה מדי בשביל ברגים. לכן נוזל בשם אמוניה זורם בצינורות. הוא אוסף את החום ומביא אותו ללוחות הלבנים האלה. הם פונים אל השחור, והחום יוצא כאור.', 1.7],
-    ['e2', 'And the thing that moves this liquid is the |pump| pump. When it stopped, space was still black, and the panels were still there. But the heat had no way to |get| get to them. It took more than two weeks, and three |walks| spacewalks, to put in a new one.',
-      'ומה שמזיז את הנוזל הזה הוא המשאבה. כשהיא נעצרה, החלל עדיין היה שחור, והלוחות עדיין היו שם. אבל לחום לא הייתה דרך להגיע אליהם. נדרשו יותר משבועיים, ושלוש הליכות חלל, כדי להתקין חדשה.', 1.8],
-    ['e3', 'So here is the answer. Space does not |cool| cool you. It is empty. In an empty place, it is easy to get hot. And to get rid of heat, you have to |build| build it a road.',
-      'אז זו התשובה. החלל לא מקרר אתכם. הוא ריק. במקום ריק קל להתחמם. וכדי להיפטר מחום, צריך לבנות לו דרך.', 2.3],
-    ['t1', 'Three things to take with you. |one| Without air, two roads are left. Through a material, and by light.',
-      'שלושה דברים לקחת. בלי אוויר נשארות שתי דרכים. דרך חומר, ובאור.', 0.8],
-    ['t2', '|two| Short and thick aluminium leads heat. Long and thin glass fibre stops it.',
-      'אלומיניום קצר ועבה מוביל חום. סיבי זכוכית ארוכים ודקים עוצרים אותו.', 0.8],
-    ['t3', '|three| And the best place to send heat, is the black sky.',
-      'והמקום הטוב ביותר לשלוח אליו חום הוא השמיים השחורים.', 1.2],
-    ['t4', 'Now take the computer out into space yourself, and find the road that saves it.',
-      'עכשיו הוציאו את המחשב לחלל בעצמכם, ומצאו את הדרך שמצילה אותו.', 0]
+    ['s0', 'Topic one: how heat moves without air. We all know that space is cold. So we would expect a computer |out| out there to freeze. In fact, the opposite happens: it gets |hot| hotter than in a room, until it burns out. In this film we will see |why| why, and what we can do about it.',
+      'נושא אחד: איך חום זז בלי אוויר. כולם יודעים שבחלל קר. לכן היינו מצפים שמחשב שעובד |out| שם יקפא. בפועל קורה ההפך. |hot| הוא מתחמם יותר מאשר בחדר, עד שהוא נשרף. בסרטון הזה נבין |why| למה זה קורה, ומה אפשר לעשות.', 1.0,
+      'נושא 1: איך חום זז בלי אוויר. כולם יודעים שבחלל קר. לכן היינו מצפים שמחשב שעובד שם יקפא. בפועל קורה ההפך. הוא מתחמם יותר מאשר בחדר, עד שהוא נשרף. בסרטון הזה נבין למה זה קורה, ומה אפשר לעשות.'],
+    ['s1', 'There are four parts. |one| First, how heat leaves a computer, with air and without it. |two| Then, how to let heat pass, and how to stop it. |three| After that, where to send it. |four| And finally, a blanket that works only where there is no air.',
+      'בסרטון יש ארבעה חלקים. |one| קודם, איך חום יוצא ממחשב, עם אוויר ובלי אוויר. |two| אחר כך, איך מעבירים חום, ואיך עוצרים אותו. |three| אחרי זה, לאן כדאי לשלוח אותו. |four| ולבסוף, שמיכה שעובדת רק במקום שאין בו אוויר.', 1.2],
+    ['a1', 'This computer |comp| uses forty watts, and all of them turn into heat. In a room, the air around it |rise| gets warm and rises, and carries off about half of the heat. This is called |conv| convection. The computer settles at |room| forty-five degrees, and works without any trouble.',
+      'המחשב הזה |comp| צורך ארבעים ואט, וכולם הופכים לחום. בחדר, האוויר שסביבו |rise| מתחמם ועולה, ולוקח איתו בערך חצי מהחום. לזה קוראים |conv| הסעת חום. המחשב מתייצב |room| על ארבעים וחמש מעלות, ועובד בלי בעיה.', 1.0,
+      'המחשב הזה צורך 40 ואט, וכולם הופכים לחום. בחדר, האוויר שסביבו מתחמם ועולה, ולוקח איתו בערך חצי מהחום. לזה קוראים הסעת חום. המחשב מתייצב על 45 מעלות, ועובד בלי בעיה.'],
+    ['a2', "Now we take it out into |space| space. Space doesn't cool things the way cold water does. It is |empty| empty: nothing touches the computer, so nothing carries its heat away. A |thermos| thermos works like that. Between its two walls there is no air, so the tea stays hot. That leaves only |left| two ways out for the heat.",
+      'עכשיו נוציא אותו |space| לחלל. החלל לא מקרר כמו מים קרים. |empty| הוא ריק: שום דבר לא נוגע במחשב, ולכן שום דבר לא לוקח ממנו את החום. ככה עובד |thermos| תרמוס. בין שתי הדפנות שלו אין אוויר, ולכן התה נשאר חם. לחום נשארו |left| רק שתי דרכים לצאת.', 1.1],
+    ['a3', 'The first way is |light| light. Every warm thing sends out light that our eyes can not see, but your |hand| hand can feel it next to a hot oven. This is |rad| heat radiation. A computer that is painted |black| black sends out a lot of it, and stops at sixty-eight degrees. That is already too hot. Shiny |shiny| metal sends out very little. So the heat stays inside, and the computer climbs to two hundred and |burn| twenty-five degrees.',
+      'הדרך הראשונה היא |light| אור. כל דבר חם שולח אור שהעין לא רואה, |hand| אבל היד מרגישה אותו ליד תנור חם. זו |rad| קרינת חום. מחשב שצבוע |black| בשחור שולח ממנה הרבה, ונעצר על שישים ושמונה מעלות. גם זה כבר חם מדי. |shiny| מתכת מבריקה שולחת ממנה מעט מאוד. לכן החום נשאר בפנים, והמחשב מגיע |burn| למאתיים עשרים וחמש מעלות.', 1.4,
+      'הדרך הראשונה היא אור. כל דבר חם שולח אור שהעין לא רואה, אבל היד מרגישה אותו ליד תנור חם. זו קרינת חום. מחשב שצבוע בשחור שולח ממנה הרבה, ונעצר על 68 מעלות. גם זה כבר חם מדי. מתכת מבריקה שולחת ממנה מעט מאוד. לכן החום נשאר בפנים, והמחשב מגיע ל-225 מעלות.'],
+    ['a4', 'The second way is |touch| touch. Inside a material, heat moves from the hot side to the cool side, as in the handle of a pot. This is |cond| conduction. |bolts| Four bolts and a cool wall are enough to keep the computer at twenty-three degrees. So satellites have |fans| no fans. Every box is bolted to the wall.',
+      'הדרך השנייה היא |touch| מגע. בתוך חומר, חום זז מהצד החם לצד הקר, כמו בידית של סיר. זו |cond| הולכת חום. |bolts| ארבעה ברגים ודופן קרירה מספיקים כדי להשאיר את המחשב על עשרים ושלוש מעלות. לכן אין בלוויינים |fans| מאווררים. כל קופסה מחוברת בברגים אל הדופן.', 3.6,
+      'הדרך השנייה היא מגע. בתוך חומר, חום זז מהצד החם לצד הקר, כמו בידית של סיר. זו הולכת חום. ארבעה ברגים ודופן קרירה מספיקים כדי להשאיר את המחשב על 23 מעלות. לכן אין בלוויינים מאווררים. כל קופסה מחוברת בברגים אל הדופן.'],
+    ['b1', "But heat also travels this way when we don't want it to. The |star| star camera from chapter four must stay cold, at minus ten degrees, and it stands on four |legs| aluminum legs, on a wall that is at twenty degrees. |twenty| Twenty watts climb up through those legs, and the camera can get rid of only |three| three.",
+      'אבל חום עובר בדרך הזאת גם כשלא רוצים. |star| מצלמת הכוכבים מפרק ארבע חייבת להישאר קרה, במינוס עשר מעלות. והיא עומדת על ארבע |legs| רגליים מאלומיניום, על דופן של עשרים מעלות. דרך הרגליים מטפסים אליה |twenty| עשרים ואט, והיא מצליחה להיפטר |three| רק משלושה.', 1.1,
+      'אבל חום עובר בדרך הזאת גם כשלא רוצים. מצלמת הכוכבים מפרק 4 חייבת להישאר קרה, במינוס 10 מעלות. והיא עומדת על ארבע רגליים מאלומיניום, על דופן של 20 מעלות. דרך הרגליים מטפסים אליה 20 ואט, והיא מצליחה להיפטר רק משלושה.'],
+    ['b2', 'What can we change? A |thick| short, thick leg lets a lot of heat through. A |thin| long, thin one lets through only a little. But what matters most is the |mat| material. If legs of the same size are made of glass fiber, almost |none| nothing gets through: a few hundredths of a watt.',
+      'מה אפשר לשנות? רגל |thick| קצרה ועבה מעבירה הרבה חום. רגל |thin| ארוכה ודקה מעבירה רק מעט. אבל הכי חשוב |mat| החומר. אם בונים רגליים באותו גודל מסיבי זכוכית, כמעט |none| שום דבר לא עובר: כמה מאיות של ואט.', 1.1],
+    ['b3', 'You can see it here. This is a |foam| block of carbon foam. On one side there is the flame of a torch, and on the other, |hand| a bare hand. So at every joint in a satellite, engineers ask the same question: should the heat |pass| pass here, or |stop| stop?',
+      'הנה איך זה נראה. זה |foam| גוש של קצף פחמן. בצד אחד שלו להבה, ובצד השני |hand| יד חשופה. לכן בכל חיבור בלוויין שואלים אותה שאלה: האם החום צריך |pass| לעבור כאן, |stop| או להיעצר?', 3.7],
+    ['c1', 'Now the heat has reached the |wall| outer wall. From here it can leave only as light. This white |panel| panel, at twenty degrees, sends out three hundred and |out| fifty-six watts from every square meter, whichever way it faces. What changes is how much |back| comes back.',
+      'עכשיו החום הגיע |wall| אל הדופן החיצונית. מכאן הוא יכול לצאת רק כאור. הלוח |panel| הלבן הזה, בעשרים מעלות, שולח שלוש מאות חמישים |out| ושישה ואט מכל מטר רבוע, ולא משנה לאן הוא פונה{poneh}. מה שמשתנה הוא כמה חום |back| חוזר אליו.', 1.0,
+      'עכשיו החום הגיע אל הדופן החיצונית. מכאן הוא יכול לצאת רק כאור. הלוח הלבן הזה, ב-20 מעלות, שולח 356 ואט מכל מטר רבוע, ולא משנה לאן הוא פונה. מה שמשתנה הוא כמה חום חוזר אליו.'],
+    ['c2', 'If it faces the |earth| Earth, more than half of the heat comes back, because the Earth is warm as well, and it reflects sunlight. If it faces |side| sideways, into the black sky, very little comes back. So the panel loses |twice| more than twice as much heat.',
+      'אם הוא פונה{poneh} |earth| אל כדור הארץ, יותר מחצי מהחום חוזר, כי גם כדור הארץ חם, והוא גם מחזיר אור שמש. אם הוא פונה{poneh} |side| הצידה, אל השמיים השחורים, חוזר אליו מעט מאוד. לכן הלוח מאבד |twice| יותר מפי שניים חום.', 1.4],
+    ['c3', 'Here is an example. These white |white| panels on the International Space Station are its radiators. Each one is twenty-three |long| meters long. They send the heat of the whole station into the black sky, and a motor keeps only their thin |edge| edge facing the Sun.',
+      'הנה דוגמה. הלוחות |white| הלבנים האלה בתחנת החלל הבינלאומית הם המקרנים שלה. כל אחד מהם באורך |long| עשרים ושלושה מטרים. הם שולחים את החום של כל התחנה אל השמיים השחורים, ומנוע מסובב אותם כל הזמן, כך שרק |edge| הצד הדק שלהם פונה{poneh} לשמש.', 3.6,
+      'הנה דוגמה. הלוחות הלבנים האלה בתחנת החלל הבינלאומית הם המקרנים שלה. כל אחד מהם באורך 23 מטר. הם שולחים את החום של כל התחנה אל השמיים השחורים, ומנוע מסובב אותם כל הזמן, כך שרק הצד הדק שלהם פונה לשמש.'],
+    ['d1', 'And the other walls? There we want the heat to |stay| stay inside. So we cover them with thin, shiny |sheet| sheets that do not touch each other. With no air between them, heat can cross only as |light| light, and shiny metal sends out very little of it. |one| One sheet brings three hundred and fifty-six watts down to |seven| seven.',
+      'ומה עם שאר הדפנות? שם רוצים שהחום |stay| יישאר בפנים. לכן מכסים אותן |sheet| ביריעות דקות ומבריקות, שלא נוגעות זו בזו. אין ביניהן אוויר, ולכן חום יכול לעבור רק |light| כאור, ומתכת מבריקה שולחת ממנו מעט מאוד. |one| יריעה אחת מספיקה כדי להוריד שלוש מאות חמישים ושישה ואט |seven| לשבעה.', 1.2,
+      'ומה עם שאר הדפנות? שם רוצים שהחום יישאר בפנים. לכן מכסים אותן ביריעות דקות ומבריקות, שלא נוגעות זו בזו. אין ביניהן אוויר, ולכן חום יכול לעבור רק כאור, ומתכת מבריקה שולחת ממנו מעט מאוד. יריעה אחת מספיקה כדי להוריד 356 ואט ל-7.'],
+    ['d2', 'In practice we use about |fifteen| fifteen sheets, because a real blanket has seams, and holes for cables. This is the shiny |wrap| cover you see on almost every satellite. It makes no heat. It only |slow| slows heat down, on its way out, and also on its way |in| in. On the ground it would hardly work: the |air| air between the sheets would carry the heat across.',
+      'בפועל שמים בערך |fifteen| חמש עשרה יריעות, כי בשמיכה אמיתית יש תפרים, וחורים לכבלים. זה הכיסוי |wrap| המבריק שרואים כמעט על כל לוויין. הוא לא מייצר חום. הוא רק |slow| מעכב אותו, בדרך החוצה, |in| וגם בדרך פנימה. על הקרקע הוא כמעט לא היה עובד, |air| כי האוויר שבין היריעות היה מעביר את החום.', 3.6,
+      'בפועל שמים בערך 15 יריעות, כי בשמיכה אמיתית יש תפרים, וחורים לכבלים. זה הכיסוי המבריק שרואים כמעט על כל לוויין. הוא לא מייצר חום. הוא רק מעכב אותו, בדרך החוצה, וגם בדרך פנימה. על הקרקע הוא כמעט לא היה עובד, כי האוויר שבין היריעות היה מעביר את החום.'],
+    ['r1', "Let's go over it once more. |one| Without air, heat leaves only as light, or by touch. |two| Short, thick metal lets it pass, and long, thin glass fiber stops it. |three| The best place to send it is the black sky. |four| And where it should stay inside, we put on a blanket.",
+      'נסכם. |one| בלי אוויר, חום יוצא רק כאור, או דרך מגע. |two| מתכת קצרה ועבה מעבירה אותו, וסיבי זכוכית ארוכים ודקים עוצרים אותו. |three| המקום הכי טוב לשלוח אליו חום הוא השמיים השחורים. |four| ובמקום שבו החום צריך להישאר בפנים, שמים שמיכה.', 1.5],
+    ['r2', "And now |turn| it's your turn. In the first demonstration |sim| you take the computer out of the room and into space. Before you start, try to guess: |guess| if the black computer uses only half the power, will it survive?",
+      'ועכשיו |turn| תורכם. בהדגמה הראשונה |sim| אתם מוציאים את המחשב מהחדר אל החלל. לפני שמתחילים, נסו לנחש: |guess| אם המחשב השחור יצרוך רק חצי מההספק, האם הוא יחזיק מעמד?', 1.4]
   ],
   scenes: function (F) {
-    var S = window.Sat3, C = F.C, P = window.Parts;
-    /* the computer of the topic's first demo, alone in a round window: at [x, y, r], in the place `at` from the moment a */
-    function box(c, at, a, k) { F.window(c, function () { F.sim('t1-box', { k: k || at, st: [[a, { at: at, q: 40 }]], a: a, crop: [6, 34, 288, 288], box: [c[0] - c[2], c[1] - c[2], 2 * c[2], 2 * c[2]] }); }); }
-    /* a flask cut in half: tea, two walls, and nothing between them. gap: 0..1 how much the empty space is lit */
-    function flask(X, Y, gap) {
-      var c = F.x, k, g, w = 165, h = 300; function shape(e) { c.beginPath(); c.moveTo(X - 78 - e * 0.6, Y - h - 40 - e * 0.2); c.lineTo(X - 78 - e * 0.6, Y - h + 20); c.quadraticCurveTo(X - w - e, Y - h + 50, X - w - e, Y - h + 140); c.lineTo(X - w - e, Y + h - 70 + e * 0.4); c.quadraticCurveTo(X - w - e, Y + h + e, X - w + 70 - e * 0.4, Y + h + e); c.lineTo(X + w - 70 + e * 0.4, Y + h + e); c.quadraticCurveTo(X + w + e, Y + h + e, X + w + e, Y + h - 70 + e * 0.4); c.lineTo(X + w + e, Y - h + 140); c.quadraticCurveTo(X + w + e, Y - h + 50, X + 78 + e * 0.6, Y - h + 20); c.lineTo(X + 78 + e * 0.6, Y - h - 40 - e * 0.2); }
-      c.save(); shape(66); g = c.createLinearGradient(X - 240, 0, X + 240, 0); g.addColorStop(0, '#5d6878'); g.addColorStop(0.25, '#d7dee8'); g.addColorStop(0.6, '#8f9bab'); g.addColorStop(1, '#465060'); c.fillStyle = g; c.fill();
-      shape(50); c.fillStyle = '#03060d'; c.fill(); if (gap > 0) { c.save(); c.globalAlpha *= gap; c.strokeStyle = C.ice; c.lineWidth = 5; c.shadowColor = C.ice; c.shadowBlur = 26; shape(28); c.setLineDash([2, 20]); c.lineCap = 'round'; c.stroke(); c.restore(); }
-      shape(8); c.fillStyle = g; c.fill(); shape(-6); c.fillStyle = '#1a0f08'; c.fill(); c.save(); shape(-6); c.clip(); g = c.createLinearGradient(0, Y - 220, 0, Y + h); g.addColorStop(0, '#ffb45c'); g.addColorStop(0.25, '#e07b2c'); g.addColorStop(1, '#8a3a12'); c.fillStyle = g; c.beginPath(); c.moveTo(X - 300, Y - 190); for (k = -300; k <= 300; k += 20) c.lineTo(X + k, Y - 190 + 4 * Math.sin(k * 0.03 + F.t * 1.6)); c.lineTo(X + 300, Y + 400); c.lineTo(X - 300, Y + 400); c.fill(); c.restore();
-      for (k = 0; k < 3; k++) { c.beginPath(); for (var q = 0; q <= 40; q++) { var u = q / 40, xx = X + (k - 1) * 44 + Math.sin(u * 6 + F.t * 1.3 + k * 2) * 20 * (0.3 + u), yy = Y - h - 50 - u * 110; if (q) c.lineTo(xx, yy); else c.moveTo(xx, yy); } c.strokeStyle = 'rgba(255,240,225,.28)'; c.lineWidth = 12; c.lineCap = 'round'; c.stroke(); }
-      c.restore();
+    var S = window.Sat3, C = F.C, H = window.Heat, X = F.x, D = Math.PI / 180, RED = '#ff9447';
+    function deg(v) { return '\u2066' + (v < -0.5 ? '\u2212' : '') + Math.abs(Math.round(v)) + '°\u2069'; }
+    function cover(name, x, y, r, z, ax, ay) { var im = F.img(name); if (!im) return; var k = 2 * r / Math.min(im.naturalWidth, im.naturalHeight) * (z || 1.04), w = im.naturalWidth * k, h = im.naturalHeight * k; X.imageSmoothingQuality = 'high'; X.drawImage(im, x - r - (w - 2 * r) * (ax == null ? 0.5 : ax), y - r - (h - 2 * r) * (ay == null ? 0.5 : ay), w, h); }
+    function key(l) { return F.key(l.map(function (k) { return [k[0], { v: k[1] }]; }), F.t).v; }
+
+    /* ---- the computer of the first demonstration: a box of forty watts with cooling fins and a green lamp, coloured by its temperature ---- */
+    function comp(out, p, T, shiny, k0) {
+      var col = H.col(T), k; function at(v) { return S.add(p, v); }
+      out.push({ m: 'box', M: S.mat(p, null, [0.3, 0.28, 0.24]), sz: [0.3, 0.28, 0.24], c: shiny ? S.mixHex('#c9d0da', col, 0.35 * (k0 || 1)) : S.mixHex('#20242c', col, 0.55 * (k0 || 1)), metal: shiny ? 0.95 : 0.1, r: shiny ? 0.18 : 0.75, e: col, ek: 0.18 * (k0 || 1) });
+      for (k = -2; k <= 2; k++) out.push({ m: 'box', M: S.mat(at([0.153, k * 0.05, 0]), null, [0.006, 0.02, 0.16]), sz: [0.006, 0.02, 0.16], c: '#0f1319', r: 0.6 });
+      out.push({ m: 'rod', M: S.mat(at([0.156, 0.115, -0.085]), S.turn([0, 1, 0], 90), [0.008, 0.008, 0.01]), c: '#7ccf9b', e: '#7ccf9b', ek: 1 });
     }
-    /* the pipes of the station over its photograph: warm drops run from the modules to the white panels while the pump works; run: how far they have come, hot: 0..1 */
-    var PIPES = [[[960, 560], [960, 330], [560, 250], [250, 190]], [[960, 560], [960, 330], [1370, 230], [1690, 170]]];
-    function pipes(al, run, hot) {
-      if (al <= 0) return; var c = F.x; c.save(); c.globalAlpha *= al; PIPES.forEach(function (p) {
-        F.poly(p, 'rgba(255,190,110,.35)', 10); var len = [0], k; for (k = 1; k < p.length; k++) len.push(len[k - 1] + Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1])); var L = len[len.length - 1];
-        for (k = 0; k < 15; k++) { var d = ((run + k / 15) % 1) * L, j = 1; while (j < len.length - 1 && d > len[j]) j++; var u = (d - len[j - 1]) / (len[j] - len[j - 1]); F.dot(p[j - 1][0] + (p[j][0] - p[j - 1][0]) * u, p[j - 1][1] + (p[j][1] - p[j - 1][1]) * u, 9, hot > 0.5 ? '#ff5a3c' : F.x && d / L > 0.75 ? '#9fd4ff' : '#ffb45c', { glow: 14 }); }
-      }); c.restore();
+    /* the light it sends out: as many waves as the watts they carry */
+    function rays(c, cam, p, T, eps) {
+      var m = cam.at(p), px = cam.px(p, 0.17), w = 0.13 * (H.w(T, eps) - H.w(20, eps)) / 3.2, k; for (k = 0; k < 14; k++) { var al = F.clamp(w - k), a = ((k * 5) % 14) / 14 * 2 * Math.PI + 0.35; if (al <= 0) break; c.save(); c.globalAlpha *= al; H.ray(c, m[0] + px * 1.6 * Math.cos(a), m[1] + px * 1.4 * Math.sin(a), m[0] + px * 2.5 * Math.cos(a), m[1] + px * 2.2 * Math.sin(a), H.css(T, 0.95), 2.6, F.t * 1.5); c.restore(); }
+    }
+    /* one computer on the left. o: { T, eps, shiny, room: 0..1 the table and the rising air, wall: the plate it is bolted to, dist, shift } */
+    function one(o) {
+      var it = [], T = o.T, room = o.room || 0, k; comp(it, [0, 0, 0], T, o.shiny);
+      if (room > 0) it.push({ m: 'box', M: S.mat([0, 0, 0.138 + 1.6 * (1 - room) * (1 - room)], null, [0.9, 0.62, 0.03]), sz: [0.9, 0.62, 0.03], c: '#6b4c33', r: 0.75 });
+      if (o.wall) { it.push({ m: 'box', M: S.mat([0, 0, 0.145], null, [1.0, 1.0, 0.04]), sz: [1.0, 1.0, 0.04], c: '#aeb6c2', metal: 0.7, r: 0.4 }); [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (a) { it.push({ m: 'box', M: S.mat([a[0] * 0.17, a[1] * 0.12, 0.118], null, [0.06, 0.05, 0.014]), c: '#8f98a6', metal: 0.8, r: 0.35 }, { m: 'rod', M: S.mat([a[0] * 0.18, a[1] * 0.12, 0.105], null, [0.011, 0.011, 0.02]), c: '#dfe4ec', metal: 0.9, r: 0.25 }); }); }
+      if (room > 0) { X.save(); X.globalAlpha *= room; var g = X.createLinearGradient(0, 0, 0, 1080); g.addColorStop(0, '#22364a'); g.addColorStop(1, '#141f2c'); X.fillStyle = g; X.fillRect(0, 0, 1920, 1080); X.restore(); }
+      F.sat({ sat: null, items: it, stars: Math.max(0.001, 0.9 * (1 - room)), cam: { yaw: 38 + (o.yaw || 0), pitch: 24, dist: o.dist || 1.9, fov: 34, at: [0, 0, 0.02], shift: o.shift || [-0.2, 0.04] }, sun: [0.5, 0.4, -0.75], shine: 0, amb: 0.34, shadow: 0.9, over: function (c, cam) {
+        var m = cam.at([0, 0, 0]), px = cam.px([0, 0, 0], 0.17);
+        /* the air of the room: it warms up along the box and rises */
+        if (room > 0) for (k = 0; k < 60; k++) { var u = (F.t * (0.16 + 0.1 * F.rnd(k, 1)) + F.rnd(k, 2)) % 1, s = F.rnd(k, 3) * 2 - 1, hot = F.clamp((u - 0.16) * 2.2) * (1 - Math.max(0, u - 0.7) * 1.6), x = m[0] + s * px * (1.9 - 1.1 * Math.min(1, u * 1.7)) + Math.sin(u * 9 + k) * 5, y = m[1] + px * 1.15 - u * (m[1] - 40 + px); c.save(); c.globalAlpha *= room * Math.min(1, u * 6, (1 - u) * 4) * 0.9; c.fillStyle = H.css(20 + (T - 20) * hot * (1 - Math.abs(s) * 0.45), 1); c.beginPath(); c.arc(x, y, 3.2, 0, 7); c.fill(); c.restore(); }
+        /* the heat that runs into the wall and spreads there */
+        if (o.wall) for (k = 0; k < 26; k++) { var v = (F.t * 0.4 + k / 26) % 1, a = k * 2.4, r = 0.1 + v * 0.42, P = cam.at([r * Math.cos(a), r * Math.sin(a), 0.12]); if (P) { c.save(); c.globalAlpha *= (1 - v) * Math.min(1, v * 8); c.fillStyle = RED; c.beginPath(); c.arc(P[0], P[1], 4, 0, 7); c.fill(); c.restore(); } }
+        rays(c, cam, [0, 0, 0], T, o.eps || 0.87);
+      } });
+    }
+    /* two computers side by side, the black one on the right */
+    function two(A, B) {
+      var yaw = 38, rt = [Math.sin(yaw * D), -Math.cos(yaw * D), 0], pa = S.scale(rt, 0.46), pb = S.scale(rt, -0.46), it = []; comp(it, pa, A, false, 0.16); if (B != null) comp(it, pb, B, true, 0.34);
+      F.sat({ sat: null, items: it, stars: 0.9, cam: { yaw: yaw, pitch: 24, dist: 2.35, fov: 34, at: [0, 0, 0], shift: [0, -0.03] }, sun: [0.5, 0.4, -0.75], shine: 0, amb: 0.34, over: function (c, cam) { rays(c, cam, pa, A, 0.87); if (B != null) rays(c, cam, pb, B, 0.1); }, marks: { a: pa, b: pb } });
+    }
+    /* a thermos cut in half: tea, two walls, and nothing between them. gap: 0..1 how clearly the empty space is marked */
+    function flask(x, y, gap) {
+      var c = X, k, g, w = 165, h = 300; function shape(e) { c.beginPath(); c.moveTo(x - 78 - e * 0.6, y - h - 40 - e * 0.2); c.lineTo(x - 78 - e * 0.6, y - h + 20); c.quadraticCurveTo(x - w - e, y - h + 50, x - w - e, y - h + 140); c.lineTo(x - w - e, y + h - 70 + e * 0.4); c.quadraticCurveTo(x - w - e, y + h + e, x - w + 70 - e * 0.4, y + h + e); c.lineTo(x + w - 70 + e * 0.4, y + h + e); c.quadraticCurveTo(x + w + e, y + h + e, x + w + e, y + h - 70 + e * 0.4); c.lineTo(x + w + e, y - h + 140); c.quadraticCurveTo(x + w + e, y - h + 50, x + 78 + e * 0.6, y - h + 20); c.lineTo(x + 78 + e * 0.6, y - h - 40 - e * 0.2); }
+      c.save(); shape(66); g = c.createLinearGradient(x - 240, 0, x + 240, 0); g.addColorStop(0, '#5d6878'); g.addColorStop(0.25, '#d7dee8'); g.addColorStop(0.6, '#8f9bab'); g.addColorStop(1, '#465060'); c.fillStyle = g; c.fill();
+      shape(50); c.fillStyle = '#03060d'; c.fill(); if (gap > 0) { c.save(); c.globalAlpha *= gap; c.strokeStyle = C.ice; c.lineWidth = 5; c.shadowColor = C.ice; c.shadowBlur = 26; shape(28); c.setLineDash([2, 20]); c.lineCap = 'round'; c.stroke(); c.restore(); }
+      shape(8); c.fillStyle = g; c.fill(); shape(-6); c.fillStyle = '#1a0f08'; c.fill(); c.save(); shape(-6); c.clip(); g = c.createLinearGradient(0, y - 220, 0, y + h); g.addColorStop(0, '#ffb45c'); g.addColorStop(0.25, '#e07b2c'); g.addColorStop(1, '#8a3a12'); c.fillStyle = g; c.beginPath(); c.moveTo(x - 300, y - 190); for (k = -300; k <= 300; k += 20) c.lineTo(x + k, y - 190 + 4 * Math.sin(k * 0.03 + F.t * 1.6)); c.lineTo(x + 300, y + 400); c.lineTo(x - 300, y + 400); c.fill(); c.restore(); c.restore();
     }
 
+    /* ---- the simulations of the topic, without their tables ---- */
+    function legs(st, k) { F.sim('t1-rod', { k: k || 'l', crop: [0, 22, 350, 302], box: [70, 175, 920, 794], st: st }); }
+    function panel(st, k) { F.sim('t1-see', { k: k || 'p', crop: [0, 42, 350, 282], box: [0, 136, 1086, 875], fade: [0, 170, 0, 110], st: st }); }
+    function sheets(st, k) { F.sim('t1-foil', { k: k || 'f', crop: [0, 28, 380, 274], box: [70, 220, 950, 685], st: st }); }
+    /* a number of watts and what it counts, on the right */
+    function watts(a, b, n, words, y, c) { F.num(a, b, n, words, { y: y, s: 168, us: 52, c: c }); }
+    /* the long white radiator of the station: its face to the black, its edge to the Sun */
+    function wing(al) {
+      var it = [], k; for (k = 0; k < 8; k++) it.push({ m: 'box', M: S.mat([-1.92 + k * 0.55, 0, 0], null, [0.52, 0.05, 1.5]), sz: [0.52, 0.05, 1.5], c: '#eef3f9', r: 0.45, e: '#ffffff', ek: 0.08 }); it.push({ m: 'rod', M: S.mat([0, 0, 0.62], S.turn([0, 1, 0], 90), [0.03, 0.03, 4.4]), c: '#9aa5b5', metal: 0.8, r: 0.35 });
+      F.sat({ sat: null, items: it, cam: { yaw: 64, pitch: 34, dist: 9.6, fov: 32, at: [0.4, 0, 0], shift: [-0.17, 0.05] }, sun: [1, 0.05, -0.12], shine: 0.3, amb: 0.34, stars: 0.9, over: function (c, cam) {
+        for (k = -1; k <= 1; k++) S.arrow(c, cam, [4.3, 0, k * 0.5], [2.45, 0, k * 0.5], '#ffd27a', 3); c.save(); c.globalAlpha *= al; for (k = 0; k < 4; k++) [-1, 1].forEach(function (s) { H.ray3(c, cam, [-1.4 + k * 1.1, s * 0.1, 0], [-1.4 + k * 1.1, s * 1.7, 0], RED, 3, F.t * 1.4); }); c.restore();
+      } });
+    }
+
+    /* the four parts as round windows: a list at the start, the same list at the end */
+    var NAMES = [['איך חום', 'יוצא'], ['להעביר אותו,', 'או לעצור'], ['לאן', 'לשלוח אותו'], ['שמיכה', 'בלי אוויר']];
+    function parts(i, px, py, r, sh) {
+      if (i === 0) { var it = []; comp(it, [0, 0, 0], 110, false); F.sat({ sat: null, items: it, stars: 0, cam: { yaw: 38, pitch: 24, dist: 4.4, fov: 34, at: [0, 0, 0], shift: sh }, sun: [0.5, 0.4, -0.75], shine: 0, amb: 0.36, over: function (c, cam) { rays(c, cam, [0, 0, 0], 72, 0.87); } }); }
+      else if (i === 1) F.sim('t1-rod', { k: 'w', crop: [81, 56, 180, 180], box: [px - r, py - r, 2 * r, 2 * r], st: [[0, { mat: 'gf', len: 14, ar: 4 }]] });
+      else if (i === 2) cover('film/iss-near.jpg', px, py, r, 2.1, 0.02, 0.1);
+      else cover('ch5/webb-shield', px, py, r, 1.5, 0.4, 0.55);
+    }
+    function lamps(row) { return ['one', 'two', 'three', 'four'].map(function (n) { return F.io(row + '.' + n + '-0.25', null, 0.6); }); }
+
     return [
-      /* ---- the event ---- */
-      { a: 0, fi: 1, draw: function () { P.night(F, 1); F.shade('r', 0.4); F.say(1, 'o1.alarm-0.5', ['הלילה האחרון', 'של יולי 2010'], { y: 430, s: 88, cs: [null, C.sun] }); } },
-      { a: 'o1.alarm-0.4', fi: 0.25, draw: function () { var u = F.t - F.at('o1.alarm-0.2'); F.photo('film/iss-near.jpg', { z: [1.12, 1.2], x: 0.5, y: 0.35, flat: true, dim: 0.35, b: 'o2+0.4' }); F.fill('#ff2a1a', 0.26 * Math.pow(Math.abs(Math.sin(u * 5.2)), 2) * (u > 0 ? 1 : 0)); F.shade('r', 0.4); F.say('o1.alarm+0.1', 'o2-0.2', ['אזעקה'], { y: 480, s: 120, cs: [C.coral] }); } },
-      { a: 'o2-0.3', fi: 0.8, draw: function () { F.photo('film/iss-arm.jpg', { z: [2.1, 1.75], x: [0.43, 0.42], y: [0.66, 0.62], flat: true, b: 'o2.off' }); F.shade('r', 0.55); F.say('o2.pump+0.1', 'o2.off-0.8', ['משאבה אחת', 'נעצרה'], { y: 430, s: 96, cs: [null, C.coral] }); } },
-      { a: 'o2.off-0.6', fi: 0.9, draw: function () { F.photo('film/iss-far.jpg', { z: [1.3, 1.24], x: 0.96, y: 0.42, flat: true, dim: 0.12 + 0.5 * F.lin('o2.off', 'o2.hot') }); F.shade('r', 0.72); F.take('o3-0.3', [['o2.off+0.6', 'מכבים מחשבים'], ['o2.conv', 'ממירי חשמל'], ['o2.wheels-1.6', 'שני גלגלים מתוך ארבעה']], { y: 330, step: 150 }); } },
-      { a: 'o3-0.4', fi: 1, draw: function () { F.photo('ch5/station', { z: [1.34, 1.44], x: 0.97, y: 0.3, dim: 0.12, b: 'p1' }); F.shade('r', 0.62); F.title('o3.why-0.3', 'p1-0.4', 'החידה', ['בחלל קר.', 'אז למה צריך לקרר?'], { y: 400, s: 92 }); } },
-      /* ---- what everybody expects ---- */
-      { a: 'p1-0.4', fi: 0.9, open: [560, 470, 60], draw: function () { F.space(); box([560, 470, 400], 'room', 'p1-0.4'); F.num('p1+1.2', 'p1.room-0.7', '40', 'ואט, כמו נורה', { y: 540, s: 230 }); F.say('p1.room+0.6', 'p1.space-1.2', ['בחדר:', 'האוויר לוקח', 'את החום'], { y: 390, s: 88, cs: [C.sun] }); } },
-      { a: 'p1.space-0.8', fi: 0.8, draw: function () { F.space(); box([560, 470, 400], 'metal', 'p1.space-0.8'); F.say('p1.space+0.1', 'p1.opposite-0.3', ['בחלל:', 'אין מי שייקח'], { y: 420, s: 88, cs: [C.ice] }); F.num('p1.burn-0.5', 'a1-0.4', '225°', 'שם הוא נעצר', { y: 540, s: 250 }); } },
-      { a: 'a1-0.4', fi: 0.9, draw: function () { F.photo('ch5/station', { z: [1.5, 1.56], x: 0.97, y: 0.06, dim: 0.3 }); F.shade('r', 0.6); F.say('a1+1.2', 'a1.thermos-1.4', ['החלל לא קר.', 'הוא ריק.'], { y: 420, s: 108, cs: [null, C.sun] }); } },
-      { a: 'a1.thermos-1.1', fi: 0.8, draw: function () { F.space(); flask(620, 480, F.io('a1.thermos+1.6', null, 0.7)); F.say('a1.thermos', 'a2-0.3', ['תרמוס:', 'רווח בלי אוויר'], { y: 420, s: 88, cs: [null, C.ice] }); } },
-      { a: 'a2-0.4', fi: 0.8, draw: function () { F.space(); box([560, 470, 400], 'room', 'a2-0.4', 'r2'); F.say('a2+0.4', 'a2.conv-0.5', ['דרך ראשונה:', 'אוויר שזז'], { y: 420, s: 88, cs: [C.sun] }); F.term('a2.conv-0.1', 'b1-0.3', 'הסעת חום', ['אוויר חם עולה', 'ולוקח איתו את החום.'], { y: 400, s: 104 }); F.say('a2.closed-0.1', 'b1-0.3', ['בחלל: סגורה'], { y: 690, s: 66, cs: [C.coral] }); } },
-      /* ---- the second road: light ---- */
-      { a: 'b1-0.4', fi: 0.8, draw: function () { F.space(); box([560, 470, 400], 'paint', 'b1-0.4'); F.say('b1+0.4', 'b1.rad-0.5', ['דרך שנייה:', 'אור שלא רואים'], { y: 420, s: 88, cs: [C.sun] }); F.term('b1.rad-0.1', 'b1.black-0.9', 'קרינת חום', ['כל דבר חם שולח אותה,', 'גם בלי אוויר.'], { y: 410, s: 104 }); } },
-      { a: 'b1.black-0.8', fi: 0.7, draw: function () {
-        F.space(); var al = F.io('b1.shiny-0.6', null, 0.5); box([1330, 400, 290], 'paint', 'b1.black-3', 'p2'); F.text('צבוע שחור', 1330, 770, { s: 54, w: 700, a: 'center' }); F.text('נעצר ב-68°', 1330, 846, { s: 56, w: 700, a: 'center', c: C.sun });
-        if (al > 0) { F.x.save(); F.x.globalAlpha *= al; box([590, 400, 290], 'metal', 'b1.shiny-3', 'm2'); F.text('מתכת מבריקה', 590, 770, { s: 54, w: 700, a: 'center' }); F.text('ממשיך להתחמם', 590, 846, { s: 56, w: 700, a: 'center', c: C.coral }); F.x.restore(); }
+      /* ---- where we are ---- */
+      { a: 0, fi: 0.9, draw: function () {
+        var T = key([[0, 20], ['s0.hot-0.4', 24], ['s0.hot+2.4', 150], ['s1', 225]]); F.space(); one({ T: T, eps: 0.3, shiny: true, yaw: F.t * 0.5 }); F.title(0.3, 's0.out-0.8', 'פרק 5 · נושא 1', ['איך חום זז', 'בלי אוויר'], { y: 470, s: 118 });
+        F.say('s0.out-0.3', 's0.hot-0.4', ['בחלל קר.', 'הוא יקפא?'], { y: 450, s: 100, cs: [C.ice] }); F.say('s0.hot-0.1', 's0.why-0.4', ['ההפך:', 'הוא מתחמם'], { y: 450, s: 100, cs: [null, C.coral] }); F.say('s0.why-0.1', 999, ['למה זה קורה,', 'ומה עושים?'], { y: 450, s: 92 });
       } },
-      /* ---- the third road: touch ---- */
-      { a: 'b2-0.4', fi: 0.8, draw: function () { F.space(); box([560, 470, 400], 'wall', 'b2-0.4'); F.say('b2+0.4', 'b2.cond-0.5', ['דרך שלישית:', 'מגע'], { y: 420, s: 96, cs: [C.sun] }); F.term('b2.cond-0.1', 'b2.screws+1.1', 'הולכת חום', ['דרך חומר, מהחם אל הקר.'], { y: 420, s: 104 }); F.num('b2.screws+1.7', 'c1-0.4', '23°', 'ארבעה ברגים ודופן קרירה', { y: 540, s: 250 }); } },
-      /* ---- the legs of the star camera ---- */
-      { a: 'c1-0.4', fi: 0.9, open: [560, 470, 400], draw: function () { F.space(); F.sat({ sat: { wing: 0, glow: F.t > F.at('c1.star-0.4') ? { star1: '#7fd0ff', star2: '#7fd0ff' } : null }, cam: { yaw: 124 + 7 * F.go('c1-0.4', 'c1.legs'), pitch: 38, dist: 6, fov: 32, at: [0, 0, -0.35], shift: [-0.16, -0.04] } }); F.say('c1.star-0.2', 'c1.legs-0.6', ['מצלמת הכוכבים:', '10 מתחת לאפס'], { y: 420, s: 78, cs: [null, C.ice] }); } },
-      { a: 'c1.legs-0.8', fi: 0.8, draw: function () { F.space(); F.sim('t1-rod', { st: [['c1.legs-0.8', { mat: 'al', len: 10, ar: 4 }]], a: 'c1.legs-0.8' }); } },
-      { a: 'n1-0.4', fi: 0.9, draw: function () { F.photo('ch5/truss', { z: [1.05, 1.12], dim: 0.7 }); F.sum('n1.glass-1.2', [['n1.one-0.6', 'על כל מעלה של הפרש', '0.67', 'ואט'], ['n1.twenty-0.2', 'כפול 30 מעלות', '20', 'ואט'], ['n1.three-0.2', 'המצלמה נפטרת רק מ-', '3', 'ואט']], { y: 330, step: 160, wide: 1100 }); } },
-      { a: 'n1.glass-1', fi: 0.8, draw: function () { F.space(); F.sim('t1-rod', { k: 'g', st: [['n1.glass-1', { mat: 'gf', len: 10, ar: 4 }]], a: 'n1.glass-1' }); } },
-      /* ---- what the wall sees ---- */
-      { a: 'd1-0.4', fi: 0.9, draw: function () { F.space(); F.sim('t1-see', { st: [['d1-0.4', { a: 0 }], ['d1.black-1.2', { a: 0 }], ['d1.black+0.9', { a: 90 }]], a: 'd1-0.4' }); } },
-      { a: 'd2-0.4', fi: 0.8, draw: function () { F.clip('foil', { speed: 0.6 }); F.shade('r', 0.6); F.say('d2.blanket-0.2', 'd2.sheet-1.2', ['שמיכה', 'מיריעות מבריקות'], { y: 420, s: 84, cs: [C.sun] }); } },
-      { a: 'd2.sheet-1', fi: 0.8, draw: function () { F.space(); F.sim('t1-foil', { st: function () { return { n: F.t < F.at('d2.sheet+0.2') ? 0 : 1 }; }, a: 'd2.sheet-1' }); } },
-      /* ---- the station, understood ---- */
-      { a: 'e1-0.4', fi: 1.1, draw: function () { F.photo('film/iss-far.jpg', { z: [1.0, 1.1], x: 0.5, y: 0.45, flat: true, b: 'e1.ammonia' }); F.shade('r', 0.6); F.num('e1.homes-0.3', 'e1.ammonia-2.6', '40 בתים', 'כזאת היא צריכת החשמל', { y: 560, s: 150, us: 50 }); } },
-      { a: 'e1.ammonia-2', fi: 0.9, draw: function () { var t = F.t - F.at('e1.ammonia'); F.photo('film/iss-near.jpg', { z: [1.12, 1.12], x: 0.5, y: 0.1, flat: true, dim: 0.22 }); pipes(F.io('e1.ammonia-0.3', null, 0.8), Math.max(0, t) * 0.09, 0); F.say('e1.ammonia', 'e1.white-0.6', ['אמוניה בצינורות'], { side: 'c', y: 800, s: 70, cs: [C.sun] }); F.say('e1.white-0.2', 'e2-0.3', ['לוחות לבנים: מקרנים'], { side: 'c', y: 800, s: 70, cs: [C.ice] }); } },
-      { a: 'e2-0.3', fi: 0.6, draw: function () { var stop = F.at('e2.pump+0.4'), t0 = F.at('e1.ammonia'), t = Math.min(F.t, stop) - t0; F.photo('film/iss-near.jpg', { z: [1.12, 1.12], x: 0.5, y: 0.1, flat: true, dim: 0.22 + 0.2 * F.go('e2.pump+0.4', 'e2.pump+1.4') }); pipes(1, t * 0.09, F.t > stop ? 1 : 0); F.say('e2.pump+0.5', 'e2.walks-1.9', ['המשאבה עומדת, והחום נשאר'], { side: 'c', y: 800, s: 70, cs: [C.coral] }); } },
-      { a: 'e2.walks-1.7', fi: 0.8, draw: function () { F.photo('film/iss-walk.jpg', { z: [1.05, 1.14], x: 0.35, y: 0.4, flat: true, b: 'e2.walks+1.6' }); F.shade('r', 0.6); F.say('e2.walks-1.3', 'e3-0.3', ['יותר משבועיים,', 'שלוש הליכות חלל'], { y: 420, s: 76 }); } },
-      { a: 'e3-0.4', fi: 1.1, draw: function () { F.photo('ch5/station', { z: [1.36, 1.48], x: 0.97, y: 0.3, dim: 0.14 }); F.shade('r', 0.62); F.title('e3.cool-0.3', 'e3.build-0.9', 'למה צריך לקרר?', ['כי החלל ריק'], { y: 440, s: 112 }); F.say('e3.build-0.5', 't1-0.3', ['לחום צריך', 'לבנות דרך'], { y: 420, s: 104, cs: [null, C.sun] }); } },
-      /* ---- to take ---- */
-      { a: 't1-0.3', fi: 0.8, draw: function () { F.photo('ch5/truss', { z: [1.08, 1.15], dim: 0.66 }); F.take('t4-0.2', [['t1.one', 'בלי אוויר נשארות שתי דרכים', 'דרך חומר, ובאור.'], ['t2.two', 'קצר ועבה מוביל, ארוך ודק עוצר', 'אלומיניום מול סיבי זכוכית.'], ['t3.three', 'שולחים חום אל השחור', 'משם כמעט שום דבר לא חוזר.']], { y: 280, step: 200 }); } },
-      { a: 't4-0.3', fi: 0.8, open: [960, 480, 60], draw: function () { F.space(); F.sim('t1-box', { k: 'z', st: [['t4-0.3', { at: 'room', q: 40 }], ['t4+1.6', { at: 'paint' }]], a: 't4-0.3' }); } }
+      { a: 's1-0.4', fi: 0.9, draw: function () { F.space(); F.text('איך חום זז בלי אוויר: ארבעה חלקים', 960, 170, { s: 64, w: 700, a: 'center', al: F.io('s1-0.2', null, 0.6) }); F.windows(lamps('s1'), { wait: F.io('s1', null, 0.8), names: NAMES }, parts); } },
+
+      /* ---- part 1: one computer, with air and without it ---- */
+      { a: 'a1-0.4', fi: 0.9, draw: function () {
+        var out = F.go('a2.space-0.5', 'a2.space+1.3'), T = key([['a1-0.4', 20], ['a1.room+0.3', 45], ['a2.space+0.6', 45], ['a2.thermos', 62]]); F.space(); one({ T: T, eps: 0.9, room: 1 - out });
+        F.say('a1.comp', 'a1.rise-0.5', ['40 ואט', 'הופכים לחום'], { y: 450, s: 88, cs: [null, C.sun] }); F.say('a1.rise-0.1', 'a1.conv-0.6', ['האוויר עולה,', 'ולוקח חצי מהחום'], { y: 450, s: 80, cs: [null, C.sun] }); F.term('a1.conv-0.2', 'a1.room-0.5', 'הסעת חום', ['אוויר חם עולה,', 'ולוקח איתו את החום.'], { y: 420, s: 108 }); F.num('a1.room-0.2', 'a2-0.2', deg(45), 'המחשב עובד בלי בעיה', { y: 540, s: 230, c: H.col(45) });
+        F.say('a2.space-0.2', 'a2.empty-0.4', ['אותו מחשב,', 'בחלל'], { y: 450, s: 92, cs: [null, C.ice] }); F.say('a2.empty-0.1', 999, ['החלל ריק:', 'שום דבר לא לוקח', 'ממנו את החום'], { y: 420, s: 80, cs: [C.ice] });
+      } },
+      { a: 'a2.thermos-0.8', fi: 0.8, draw: function () { F.space(); X.save(); X.translate(600, 585); X.scale(0.92, 0.92); flask(0, 0, F.io('a2.thermos+1.2', null, 0.7)); X.restore(); F.say('a2.thermos-0.3', 999, ['תרמוס:', 'אין אוויר', 'בין הדפנות'], { y: 420, s: 88, cs: [null, C.ice, C.ice] }); } },
+      { a: 'a2.left-0.7', fi: 0.8, draw: function () { F.space(); one({ T: key([['a2.left-0.7', 62], ['a3.rad', 68]]), eps: 0.87 }); F.say('a2.left-0.3', 'a3.light-0.7', ['נשארו לחום', 'שתי דרכים'], { y: 450, s: 92 }); F.say('a3.light-0.3', 'a3.hand-0.4', ['דרך ראשונה:', 'אור שלא רואים'], { y: 450, s: 88, cs: [C.sun] }); F.say('a3.hand-0.1', 'a3.rad-0.5', ['היד מרגישה אותו', 'ליד תנור'], { y: 450, s: 84 }); F.term('a3.rad-0.2', 999, 'קרינת חום', ['אור שכל דבר חם שולח.', 'היא לא צריכה אוויר.'], { y: 420, s: 108 }); } },
+      { a: 'a3.black-0.7', fi: 0.8, draw: function () {
+        var A = key([['a3.black-0.7', 20], ['a3.black+3.4', 68]]), B = key([['a3.shiny-0.6', 20], ['a3.shiny+1.4', 110], ['a3.burn+0.2', 225]]), p = F.io('a3.shiny-0.7', null, 0.7), q = F.io('a3.black-0.4', null, 0.6); F.space(); two(A, p > 0 ? B : null); if (!F.spot.a) return; var xa = F.spot.a[0], xb = F.spot.b[0];
+        F.text('צבוע שחור', xa, 795, { s: 58, w: 700, a: 'center', al: q }); F.text(deg(A), xa + 12, 925, { s: 124, w: 800, a: 'center', c: H.col(A), al: q }); F.text('מתכת מבריקה', xb, 795, { s: 58, w: 700, a: 'center', al: p }); F.text(deg(B), xb + 12, 925, { s: 124, w: 800, a: 'center', c: H.col(B), al: p });
+      } },
+      { a: 'a4-0.4', fi: 0.9, draw: function () { F.space(); one({ T: key([['a4', 20], ['a4.cond', 23]]), eps: 0.87, wall: 1, dist: 2.1, shift: [-0.2, 0.0] }); F.say('a4.touch-0.4', 'a4.cond-0.6', ['דרך שנייה:', 'מגע'], { y: 450, s: 96, cs: [C.sun] }); F.term('a4.cond-0.2', 'a4.bolts-0.4', 'הולכת חום', ['חום עובר בתוך חומר,', 'מהצד החם לצד הקר.'], { y: 420, s: 108 }); F.num('a4.bolts', 999, deg(23), 'ארבעה ברגים ודופן קרירה', { y: 540, s: 230, c: H.col(23) }); } },
+      { a: 'a4.fans-0.8', fi: 0.9, draw: function () {
+        F.space(); F.sat({ stars: 0.7, sat: { wing: 0, open: 1, spin: [-300 * F.t, -300 * F.t, -300 * F.t, -300 * F.t], glow: { computer: RED, tx: RED, battery: RED, gyro: RED } }, cam: { yaw: 40 + (F.t - F.at('a4.fans')) * 1.2, pitch: 22, dist: 7.6, fov: 32, at: [0, 0, 0], shift: [-0.2, 0.02] }, sun: [0.4, 0.5, -0.8], shine: 0.6, amb: 0.3 });
+        F.say('a4.fans-0.3', 'a4.end+0.7', ['בלי מאווררים:', 'כל קופסה', 'מחוברת לדופן'], { y: 420, s: 80, cs: [null, C.sun, C.sun] }); F.rule('a4.end+0.5', 999, ['בלי אוויר, חום יוצא רק בשתי דרכים:', 'בקרינה ובמגע.'], { s: 84, cs: [null, C.sun] });
+      } },
+
+      /* ---- part 2: to let it pass, or to stop it ---- */
+      { a: 'b1-0.4', fi: 0.9, draw: function () {
+        var on = F.t > F.at('b1.star-0.4'); F.space(); F.sat({ stars: 0.8, sat: { wing: 0, glow: on ? { star1: '#7fd0ff', star2: '#7fd0ff' } : null }, cam: { yaw: 124 + 8 * F.go('b1-0.4', 'b1.legs'), pitch: 36, dist: 6, fov: 32, at: [0, 0, -0.35], shift: [-0.18, 0.02] }, sun: [0.35, 0.55, -0.75], shine: 0.5, amb: 0.26, marks: { star: S.PLACE.star1 } });
+        F.say('b1.star-0.2', 999, ['מצלמת הכוכבים', 'צריכה קור:'], { y: 390, s: 76 }); F.text(deg(-10), 1790, 660, { s: 168, w: 800, c: C.ice, al: F.io('b1.star+1.6', null, 0.6) });
+      } },
+      { a: 'b1.legs-0.7', fi: 0.8, draw: function () {
+        var ar = key([['b1.legs-0.7', 4], ['b2.thick-0.5', 4], ['b2.thick+0.9', 8], ['b2.thin-0.4', 8], ['b2.thin+1.2', 1]]), len = key([['b1.legs-0.7', 10], ['b2.thick-0.5', 10], ['b2.thick+0.9', 5], ['b2.thin-0.4', 5], ['b2.thin+1.2', 20]]); F.space(); legs([['b1.legs-0.7', { mat: 'al', len: 10, ar: 4 }], ['b2.thick-0.5', { len: 10, ar: 4 }], ['b2.thick+0.9', { len: 5, ar: 8 }], ['b2.thin-0.4', { len: 5, ar: 8 }], ['b2.thin+1.2', { len: 20, ar: 1 }]]);
+        F.say('b1.legs-0.2', 'b1.twenty-0.5', ['ארבע רגליים,', 'על דופן חמה'], { y: 450, s: 84, cs: [null, C.mint] }); watts('b1.twenty-0.2', 'b2-0.2', '20', 'ואט מטפסים אל המצלמה', 440, RED); watts('b1.three-0.2', 'b2-0.2', '3', 'ואט היא יכולה לפנות', 760, C.ice);
+        F.say('b2+0.2', 'b2.thick-0.4', ['מה אפשר', 'לשנות?'], { y: 450, s: 92 }); F.say('b2.thick-0.1', 'b2.thin-0.4', ['קצרה ועבה:'], { y: 400, s: 84 }); F.say('b2.thin-0.1', 999, ['ארוכה ודקה:'], { y: 400, s: 84 }); F.text(String(Math.max(0, 50.1 * ar / len).toFixed(F.t > F.at('b2.thin+1.2') ? 1 : 0)) + ' ואט', 1790, 610, { s: 150, w: 800, c: RED, al: F.io('b2.thick+0.3', null, 0.5) });
+      } },
+      { a: 'b2.mat-0.7', fi: 0.8, draw: function () { F.space(); F.sim('t1-rod', { k: 'm', box: [200, 165, 1440, 810], st: function (t) { return { mat: t < F.at('b2.mat+2.4') ? 'al' : 'gf', len: 10, ar: 4 }; } }); } },
+      { a: 'b3-0.4', fi: 0.9, draw: function () { F.clip('torch', { speed: 0.82, x: 0.5 }); F.shade('r', 0.8); F.say('b3.foam-0.2', 999, ['קצף פחמן', 'להבה בצד אחד,'], { y: 450, s: 84, cs: [C.sun] }); } },
+      { a: 'b3.hand-0.6', fi: 0.5, draw: function () { F.clip('hand', { speed: 0.62 }); F.shade('r', 0.86); F.say('b3.hand-0.2', 999, ['יד חשופה', 'בצד השני'], { y: 450, s: 84, cs: [C.mint] }); } },
+      { a: 'b3.pass-2.6', fi: 0.8, draw: function () {
+        var p = F.io('b3.pass-0.5', null, 0.6), q = F.io('b3.stop-0.5', null, 0.6), r = 250; F.space(); F.text('בכל חיבור שואלים:', 960, 262, { s: 64, w: 700, a: 'center', al: F.io('b3.pass-2.3', 'b3.end+0.6', 0.6) }); X.save(); X.globalAlpha *= 0.35 + 0.65 * p;
+        F.window([1330, 590, r], function () { F.sim('t1-box', { k: 'bw', crop: [38, 46, 200, 200], box: [1330 - r, 590 - r, 2 * r, 2 * r], st: [['b3.pass-3', { at: 'wall', q: 40 }]] }); }, { c: p > 0.5 ? C.sun : null }); X.restore(); X.save(); X.globalAlpha *= 0.35 + 0.65 * q;
+        F.window([590, 590, r], function () { F.sim('t1-rod', { k: 'bg', crop: [81, 56, 180, 180], box: [590 - r, 590 - r, 2 * r, 2 * r], st: [['b3.pass-3', { mat: 'gf', len: 14, ar: 4 }]] }); }, { c: q > 0.5 ? C.ice : null }); X.restore();
+        F.text('שהחום יעבור?', 1330, 925, { s: 60, w: 700, a: 'center', c: C.sun, al: p }); F.text('או שייעצר?', 590, 925, { s: 60, w: 700, a: 'center', c: C.ice, al: q }); F.rule('b3.end+0.6', 999, ['קצר ועבה, ממתכת: החום עובר.', 'ארוך ודק, מסיבי זכוכית: החום נעצר.'], { s: 84, cs: [C.sun, C.ice] });
+      } },
+
+      /* ---- part 3: where to send it ---- */
+      { a: 'c1-0.4', fi: 0.9, draw: function () {
+        F.space(); panel([['c1-0.4', { a: 90 }], ['c1.out+0.6', { a: 90 }], ['c1.out+2.6', { a: 125 }], ['c1.back-1.2', { a: 125 }], ['c1.back+0.8', { a: 60 }], ['c2-0.2', { a: 60 }], ['c2.earth+0.4', { a: 0 }], ['c2.side-1.0', { a: 0 }], ['c2.side+0.9', { a: 90 }]]);
+        F.say('c1.wall-0.2', 'c1.panel-0.5', ['מכאן החום', 'יוצא רק כאור'], { y: 450, s: 84, cs: [null, C.sun] }); F.say('c1.panel-0.2', 'c1.out-1.2', ['לוח לבן,', '20 מעלות'], { y: 450, s: 88 }); watts('c1.out-0.8', 999, '356', 'ואט יוצאים, לכל כיוון', 430, RED); F.say('c1.back-0.2', 'c2.earth-0.3', ['וכמה חוזרים?'], { y: 730, s: 72 }); watts('c2.earth+0.4', 'c2.side-0.8', '217', 'ואט חוזרים מכדור הארץ', 760, C.coral); watts('c2.side+0.5', 999, '62', 'ואט חוזרים, כשהוא פונה הצידה', 760, C.coral);
+      } },
+      { a: 'c3-0.4', fi: 0.9, draw: function () { F.photo('film/iss-near.jpg', { z: [1.66, 1.74], x: 0, y: 0, flat: true }); F.shade('r', 0.86); F.say('c3.white-0.2', 'c3.long-0.6', ['המקרנים', 'של התחנה'], { y: 450, s: 92, cs: [C.sun] }); F.arrow([1330, 470], [1000, 470], C.sun, 6, { al: F.io('c3.white+0.2', 'c3.long-0.6', 0.5) }); F.num('c3.long-0.4', 999, '23', 'מטר, כל אחד', { y: 560, s: 220 }); } },
+      { a: 'c3.edge-3.6', fi: 0.9, draw: function () { F.space(); wing(F.io('c3.edge-3.0', null, 0.7)); F.say('c3.edge-3.2', 'c3.edge-0.8', ['החום יוצא', 'אל השחור'], { y: 450, s: 88, cs: [RED] }); F.say('c3.edge-0.5', 'c3.end+0.7', ['רק הצד הדק', 'פונה לשמש'], { y: 450, s: 88, cs: [null, C.sun] }); F.rule('c3.end+0.5', 999, ['השמיים השחורים לא שולחים קור.', 'הם פשוט לא מחזירים חום.'], { s: 88, cs: [null, C.sun] }); } },
+
+      /* ---- part 4: the blanket ---- */
+      { a: 'd1-0.4', fi: 0.9, draw: function () {
+        F.space(); sheets([['d1-0.4', { n: 0, sun: false }], ['d1.one-0.3', { n: 0 }], ['d1.one-0.2', { n: 1, ease: 'lin' }]]); F.say('d1.stay-0.3', 'd1.sheet-0.5', ['כאן החום', 'צריך להישאר'], { y: 450, s: 84, cs: [null, C.sun] }); watts('d1.sheet-0.1', 'd1.light-0.6', '356', 'ואט בורחים בלי כיסוי', 520, RED);
+        F.say('d1.light-0.3', 'd1.one-0.5', ['בין יריעות,', 'חום עובר', 'רק כאור'], { y: 420, s: 84, cs: [null, null, C.sun] }); F.say('d1.one-0.1', 'd1.seven-0.4', ['יריעה אחת,', '356 ואט'], { y: 450, s: 88, cs: [null, RED] }); watts('d1.seven-0.2', 999, '7', 'ואט עוברים אותה', 560, C.ice);
+      } },
+      { a: 'd2-0.4', fi: 0.9, draw: function () { F.clip('foil', { speed: 0.44 }); F.shade('r', 0.72); F.num('d2.fifteen-0.2', 999, '15', 'יריעות בערך, עם תפרים וחורים', { y: 560, s: 220, us: 48 }); } },
+      { a: 'd2.wrap-0.8', fi: 0.9, draw: function () { F.photo('ch5/hubble-foil', { z: [1.04, 1.12], x: 0.42, y: 0.4 }); F.shade('r', 0.8); F.term('d2.wrap-0.3', 999, 'שמיכת בידוד', ['יריעות מבריקות,', 'שלא נוגעות זו בזו.'], { y: 440, s: 100 }); } },
+      { a: 'd2.slow-0.8', fi: 0.8, draw: function () {
+        var k, air = F.io('d2.air-0.6', 'd2.end+0.7', 0.7); F.space(); sheets([['d2.slow-0.8', { n: 3, sun: false }], ['d2.in-0.5', { n: 3, sun: false }], ['d2.in-0.4', { n: 3, sun: true, ease: 'lin' }], ['d2.air-1.4', { n: 3, sun: true }], ['d2.air-1.3', { n: 3, sun: false, ease: 'lin' }]], 'b');
+        if (air > 0) for (k = 0; k < 66; k++) { var g = k % 4, x0 = 292 + g * 135, u = (F.t * (0.3 + 0.25 * F.rnd(k, 1)) + F.rnd(k, 2)) % 1, w = 1 - Math.abs(2 * u - 1); F.dot(x0 + 112 * w, 262 + 610 * F.rnd(k, 3) + 14 * Math.sin(F.t * 2 + k), 7.5, H.css(20 - 26 * (g + w), 1), { al: air }); }
+        F.say('d2.slow-0.3', 'd2.in-0.5', ['מעכבת חום', 'בדרך החוצה,'], { y: 450, s: 84, cs: [C.sun] }); F.say('d2.in-0.2', 'd2.air-1.6', ['וגם', 'בדרך פנימה'], { y: 450, s: 84 }); F.say('d2.air-0.6', 'd2.end+0.7', ['על הקרקע:', 'האוויר מעביר', 'את החום'], { y: 420, s: 84, cs: [null, RED, RED] }); F.rule('d2.end+0.5', 999, ['שמיכה לא מחממת.', 'היא רק מעכבת את החום, לשני הכיוונים.'], { s: 84, cs: [null, C.sun] });
+      } },
+
+      /* ---- once more, and over to you ---- */
+      { a: 'r1-0.4', fi: 0.9, draw: function () { var t = F.t, lit = 0; ['one', 'two', 'three', 'four'].forEach(function (n, i) { if (t > F.at('r1.' + n + '-0.2')) lit = i; }); F.space(); F.windows(lamps('r1'), { wait: F.io('r1-0.3', null, 0.6), lit: lit, names: [['רק כאור,', 'או במגע'], ['קצר ועבה מעביר,', 'ארוך ודק עוצר'], ['אל השמיים', 'השחורים'], ['שמיכה מעכבת', 'את החום']] }, parts); } },
+      { a: 'r2-0.4', fi: 0.8, draw: function () { var out = F.go('r2.sim+0.8', 'r2.sim+2.6'); F.space(); one({ T: key([['r2-0.4', 45], ['r2.sim+1.5', 45], ['r2.end+1', 66]]), eps: 0.88, room: 1 - out }); F.title('r2.turn-0.3', 'r2.guess-0.5', '', ['עכשיו תורכם'], { y: 480, s: 108 }); F.say('r2.guess-0.2', 999, ['חצי מההספק:', 'המחשב השחור', 'יחזיק מעמד?'], { y: 420, s: 84, cs: [C.sun] }); } }
     ];
   }
 });

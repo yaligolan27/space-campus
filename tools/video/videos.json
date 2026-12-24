@@ -363,7 +363,7 @@
     "out": "t6",
     "poster": {"row": "c2", "frac": 0.95}
   },
-  "hn04_opening": {"title": "הנדסת חלל · פרק 4 · פתיחה · לאן הלוויין פונה, ומי מסובב אותו", "page": "film/film.html?hn04_opening", "timeline": "courses/spaceeng/chapters/04-attitude-control/videos/opening", "out": "opening", "poster": {"row": "w1", "frac": 0.94}},
+  "hn04_opening": {"title": "הנדסת חלל · פרק 4 · פתיחת הפרק · מערכות לבקרת מצב", "page": "film/film.html?hn04_opening", "timeline": "courses/spaceeng/chapters/04-attitude-control/videos/opening", "out": "opening", "poster": {"row": "w1", "frac": 0.94}},
   "hn04_t2": {
     "title": "הנדסת חלל · פרק 4 · נושא 2 · איך מסובבים דבר שמרחף",
     "page": "film/film.html?hn04_t2",
@@ -790,18 +790,18 @@
  "hn04_t5": {"title": "הנדסת חלל · פרק 4 · נושא 5 · לרוקן גלגל, ועוד דרכים להסתובב", "page": "film/film.html?hn04_t5", "timeline": "courses/spaceeng/chapters/04-attitude-control/videos/t5", "out": "t5", "poster": {"row": "e2", "frac": 0.45}},
  "hn04_t6": {"title": "הנדסת חלל · פרק 4 · נושא 6 · הלולאה שמחזיקה את הכיוון", "page": "film/film.html?hn04_t6", "timeline": "courses/spaceeng/chapters/04-attitude-control/videos/t6", "out": "t6", "poster": {"row": "c2", "frac": 0.33}},
  "hn04_sum": {"title": "הנדסת חלל · פרק 4 · סרטון הסיום · איך לוויין יודע לאן הוא פונה, ואיך הוא מסתובב", "page": "film/film.html?hn04_sum", "timeline": "courses/spaceeng/chapters/04-attitude-control/videos/summary", "out": "summary", "poster": {"row": "s0", "frac": 0.93}},
- "hn05_opening": {"title": "הנדסת חלל · פרק 5 · פתיחת הפרק · חתיכת הבד שהצילה תחנת חלל", "page": "film/film.html?hn05_opening", "timeline": "courses/spaceeng/chapters/05-thermal/videos/opening", "out": "opening", "poster": {"row": "q1", "frac": 0.9}},
- "hn05_t1": {"title": "הנדסת חלל · פרק 5 · נושא 1 · בחלל קר. אז למה צריך לקרר?", "page": "film/film.html?hn05_t1", "timeline": "courses/spaceeng/chapters/05-thermal/videos/t1", "out": "t1", "poster": {"row": "o3", "frac": 0.9}},
- "hn05_t2": {"title": "הנדסת חלל · פרק 5 · נושא 2 · מי האיר את הסופה?", "page": "film/film.html?hn05_t2", "timeline": "courses/spaceeng/chapters/05-thermal/videos/t2", "out": "t2", "poster": {"row": "o2", "frac": 0.92}},
- "hn05_t3": {"title": "הנדסת חלל · פרק 5 · נושא 3 · מיליון מעלות. למה היא לא נמסה?", "page": "film/film.html?hn05_t3", "timeline": "courses/spaceeng/chapters/05-thermal/videos/t3", "out": "t3", "poster": {"row": "o3", "frac": 0.92}},
- "hn05_t4": {"title": "הנדסת חלל · פרק 5 · נושא 4 · קצת אבק על הירח. למה זה מקרה חירום?", "page": "film/film.html?hn05_t4", "timeline": "courses/spaceeng/chapters/05-thermal/videos/t4", "out": "t4", "poster": {"row": "o3", "frac": 0.92}},
- "hn05_t5": {"title": "הנדסת חלל · פרק 5 · נושא 5 · למה דלת סגורה מסיימת טיסה לחלל?", "page": "film/film.html?hn05_t5", "timeline": "courses/spaceeng/chapters/05-thermal/videos/t5", "out": "t5", "poster": {"row": "o3", "frac": 0.9}},
- "hn05_t6": {"title": "הנדסת חלל · פרק 5 · נושא 6 · איך קופאים ליד השמש, בלי מקרר?", "page": "film/film.html?hn05_t6", "timeline": "courses/spaceeng/chapters/05-thermal/videos/t6", "out": "t6", "poster": {"row": "o3", "frac": 0.9}},
- "hn05_sum": {"title": "הנדסת חלל · פרק 5 · סיום · למה חתיכת הבד עבדה", "page": "film/film.html?hn05_sum", "timeline": "courses/spaceeng/chapters/05-thermal/videos/summary", "out": "summary", "poster": {"row": "s2", "frac": 0.9}},
+ "hn05_opening": {"title": "הנדסת חלל · פרק 5 · פתיחת הפרק · בקרת טמפרטורה בחלל", "page": "film/film.html?hn05_opening", "timeline": "courses/spaceeng/chapters/05-thermal/videos/opening", "out": "opening", "poster": {"row": "b2", "frac": 0.72}},
+ "hn05_t1": {"title": "הנדסת חלל · פרק 5 · נושא 1 · איך חום זז בלי אוויר", "page": "film/film.html?hn05_t1", "timeline": "courses/spaceeng/chapters/05-thermal/videos/t1", "out": "t1", "poster": {"row": "a3", "frac": 0.95}},
+ "hn05_t2": {"title": "הנדסת חלל · פרק 5 · נושא 2 · מאיפה בא החום", "page": "film/film.html?hn05_t2", "timeline": "courses/spaceeng/chapters/05-thermal/videos/t2", "out": "t2", "poster": {"row": "a2", "frac": 0.6}},
+ "hn05_t3": {"title": "הנדסת חלל · פרק 5 · נושא 3 · גוף שחור, והטמפרטורה שבה הוא נעצר", "page": "film/film.html?hn05_t3", "timeline": "courses/spaceeng/chapters/05-thermal/videos/t3", "out": "t3", "poster": {"row": "c2", "frac": 0.66}},
+ "hn05_t4": {"title": "הנדסת חלל · פרק 5 · נושא 4 · צבע שמקרר", "page": "film/film.html?hn05_t4", "timeline": "courses/spaceeng/chapters/05-thermal/videos/t4", "out": "t4", "poster": {"row": "a3", "frac": 0.97}},
+ "hn05_t5": {"title": "הנדסת חלל · פרק 5 · נושא 5 · מאזן החום של הלוויין שלנו", "page": "film/film.html?hn05_t5", "timeline": "courses/spaceeng/chapters/05-thermal/videos/t5", "out": "t5", "poster": {"row": "a2", "frac": 0.97}},
+ "hn05_t6": {"title": "הנדסת חלל · פרק 5 · נושא 6 · ארגז הכלים, והמבחן", "page": "film/film.html?hn05_t6", "timeline": "courses/spaceeng/chapters/05-thermal/videos/t6", "out": "t6", "poster": {"row": "a2", "frac": 0.8}},
+ "hn05_sum": {"title": "הנדסת חלל · פרק 5 · סרטון הסיום · איך קובעים את הטמפרטורה, ולמה חתיכת בד הספיקה", "page": "film/film.html?hn05_sum", "timeline": "courses/spaceeng/chapters/05-thermal/videos/summary", "out": "summary", "poster": {"row": "s0", "frac": 0.94}},
  "hn06_opening": {"title": "הנדסת חלל · פרק 6 · פתיחת הפרק · המטרייה שנתקעה בדרך לצדק", "page": "film/film.html?hn06_opening", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/opening", "out": "opening", "poster": {"row": "q1", "frac": 0.9}},
  "hn06_t1": {"title": "הנדסת חלל · פרק 6 · נושא 1 · איך גל נושא תמונה?", "page": "film/film.html?hn06_t1", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t1", "out": "t1", "poster": {"row": "o4", "frac": 0.7}},
  "hn06_t2": {"title": "הנדסת חלל · פרק 6 · נושא 2 · איך שומעים נורה קטנה מהירח?", "page": "film/film.html?hn06_t2", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t2", "out": "t2", "poster": {"row": "o2", "frac": 0.3}},
  "hn06_t3": {"title": "הנדסת חלל · פרק 6 · נושא 3 · איך מבינים לחישה בתוך רעש?", "page": "film/film.html?hn06_t3", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t3", "out": "t3", "poster": {"row": "q1", "frac": 0.9}},
  "hn06_t4": {"title": "הנדסת חלל · פרק 6 · נושא 4 · תקציב הקשר", "page": "film/film.html?hn06_t4", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t4", "out": "t4", "poster": {"row": "b6", "frac": 0.9}},
- "hn06_t5": {"title": "הנדסת חלל · פרק 6 · נושא 5 · התחנה שמחכה", "page": "film/film.html?hn06_t5", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t5", "out": "t5", "poster": {"row": "q1", "frac": 0.9}}
+ "hn06_t5": {"title": "הנדסת חלל · פרק 6 · נושא 5 · התחנה שמחכה ללוויין", "page": "film/film.html?hn06_t5", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t5", "out": "t5", "poster": {"row": "q1", "frac": 0.9}}
 }
