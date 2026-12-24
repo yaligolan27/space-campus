@@ -21,9 +21,21 @@
  ],
  "videos": {
   "opening": {
-   "title": "סרטון פתיחה: הטלסקופ שתיקן את עצמו לגזרים",
+   "title": "הטלסקופ שתיקן את עצמו לגזרים",
    "minutes": 3,
-   "outline": "Hitomi, חמישה שבועות אחרי השיגור: טלסקופ שעמד במקום והיה בטוח שהוא מסתובב, ומה זה מלמד על הלוויין שלנו."
+   "outline": "במרץ 2016 טלסקופ החלל Hitomi עמד במקום, היה בטוח שהוא מסתובב, ותיקן את עצמו עד שהתפרק. משם יוצאת שאלת הפרק: איך דבר שמרחף יודע לאן הוא פונה, ואיך הוא מסתובב בלי משהו לדחוף ממנו?",
+   "src": "videos/opening-en.mp4",
+   "poster": "videos/opening-en-poster.jpg",
+   "script": "courses/spaceeng/chapters/04-attitude-control/videos/opening.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/opening-en.mp4",
+     "poster": "videos/opening-en-poster.jpg"
+    }
+   ]
   },
   "t1": {
    "title": "סרטון סיכום: לאן פונים, וכמה מדויק",
