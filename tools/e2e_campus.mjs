@@ -274,6 +274,8 @@ async function drawn(page) {
 async function go(page, hash) { await page.evaluate((h) => { location.hash = h; }, hash); await drawn(page); }
 const text = (page, sel) => page.locator(sel).first().innerText().catch(() => '');
 const count = (page, sel) => page.locator(sel).count();
+/* adding to a list stands behind one button when somebody is on the list already */
+const adder = async (page) => { const was = await page.locator('.mng-add').evaluate((d) => d.open); if (!was) await page.click('.mng-add > summary'); return was; };
 const hrefs = (page, sel) => page.$$eval(sel, (l) => l.map((a) => a.getAttribute('href')));
 const rpcs = (page, fn) => page.evaluate((f) => window.__rpc.filter((x) => !f || x[0] === f), fn || '');
 const lastRpc = async (page, fn) => { const l = await rpcs(page, fn); return l.length ? l[l.length - 1][1] : undefined; };
@@ -358,7 +360,18 @@ console.log('1. the navigation');
 {
   const { page, done } = await open('/', { note: ADMIN, admin: true, width: 390 });
   check('who manages gets a fourth tab on a phone', same(await hrefs(page, '.tabbar a.tab'), ['#/', '#/practice', '#/me', '#/manage']));
+  const out = await page.evaluate(() => {
+    const box = document.querySelector('main .crss').getBoundingClientRect(), day = document.querySelector('main a.day').getBoundingClientRect();
+    return [].map.call(document.querySelectorAll('main .crss>*'), (n) => { const r = n.getBoundingClientRect(); return [n.textContent, Math.round(r.left), Math.round(r.right)]; }).concat([['the daily practice', Math.round(day.left), Math.round(day.right)], ['the row', Math.round(box.left), Math.round(box.right)]]);
+  });
+  const last = out[out.length - 3], day = out[out.length - 2], first = out[0];
+  check('and three windows (the in-person system is the third) stand whole beside the daily practice', out.length === 5 && last[1] >= day[2] && first[2] <= 390 && day[1] >= 0, out);
   await done('navigation, admin phone');
+}
+{
+  const { page, done } = await open('/', { note: { ...LEARNER, n: 'יעל שחר' } });
+  check('a name that begins with yod has its first two letters in the circle: alone it reads as a mark', (await text(page, LETTER)).trim() === 'יע', await text(page, LETTER));
+  await done('navigation, yod');
 }
 
 /* ---------- 2. the courses ---------- */
@@ -714,11 +727,13 @@ console.log('8. management of a course');
   check('an admin: "ניהול הקמפוס" with three tabs', /ניהול הקמפוס/.test(await text(page, '#mng h1')) && same(await hrefs(page, '.mng-tabs a'), ['#/manage', '#/manage/people', '#/manage/inbox']));
   check('the tabs carry what waits: one account to approve, two new inquiries', /1/.test(await text(page, '.mng-tabs a[href="#/manage/people"] .badge')) && /2/.test(await text(page, '.mng-tabs a[href="#/manage/inbox"] .badge')));
   check('the place in the navigation shows the same total', /3/.test(await text(page, PLACES + '[href="#/manage"] .badge')));
+  check('each course has its round window there, as everywhere, and a course with no photograph a sign', await count(page, 'a.mng-c[data-course="apollo"] .pw img') === 1 && await count(page, 'a.mng-c[data-course="satcom"] .pw img') === 0 && await count(page, 'a.mng-c[data-course="satcom"] .pw .ic') === 1);
   check('every course is listed, with what it is: shown or hidden, open or by invitation, planned', same(await hrefs(page, '#mng a.mng-c'), ['#/manage/course/apollo', '#/manage/course/satcom']) && /מוצג בקמפוס[\s\S]*פתוח לכל הלומדים/.test(await text(page, 'a.mng-c[data-course="apollo"]')) && /בהקמה[\s\S]*מוסתר[\s\S]*בהזמנה בלבד/.test(await text(page, 'a.mng-c[data-course="satcom"]')), await text(page, '.mng-list'));
   await shot(page, 'manage-courses');
   await page.click('a.mng-c[data-course="apollo"]'); await drawn(page);
   check('the learners of the course, each with a state', await count(page, '#mngLearners .mng-p') === 4 && /לומד\/ת/.test(await text(page, '#mngLearners .mng-p >> nth=0')) && /הוזמן\/ה, עוד לא נכנס\/ה/.test(await text(page, '#mngLearners .mng-p >> nth=3')));
   check('before anyone learnt while signed in, it says when the progress will show', /ההתקדמות מופיעה כאן אחרי שלומדים בקורס כשמחוברים לחשבון/.test(await text(page, '#mngLearners')));
+  check('the list comes first: the form of the invitation waits behind one button', await adder(page) === false && await page.isVisible('#mngInv'));
   await page.click('#mngLearners form button[type="submit"]');
   check('an empty invitation asks for an address', /לפחות כתובת מייל או שם משתמש אחד/.test(await text(page, '#mngLearners form .f-msg')) && (await rpcs(page, 'course_invite')).length === 0);
   await page.fill('#mngInv', Array.from({ length: 201 }, (_, i) => 'a' + i + '@example.org').join('\n'));
@@ -728,7 +743,7 @@ console.log('8. management of a course');
   await page.click('#mngLearners form button[type="submit"]'); await drawn(page);
   await page.waitForSelector('.mng-res');
   check('a list of addresses, in any shape, is sent once: lower case, no doubles', same(await lastRpc(page, 'course_invite'), { p_course: 'apollo', p_emails: ['new1@example.org', 'known@example.org', 'blocked@example.org', 'not!an!address'] }), await lastRpc(page, 'course_invite'));
-  check('the answer for each address: joined, invited, blocked, not valid', /1 צורפו לקורס · 1 הוזמנו[\s\S]*1 חסומים · 1 לא תקינות/.test(await text(page, '.mng-res')) && /blocked@example\.org · החשבון חסום/.test(await text(page, '.mng-res')) && /not!an!address · כתובת לא תקינה/.test(await text(page, '.mng-res')), await text(page, '.mng-res'));
+  check('the answer for each address: joined, invited, blocked, not valid', /1 צורפו לקורס, 1 הוזמנו[\s\S]*1 חסומים, 1 לא תקינות/.test(await text(page, '.mng-res')) && /blocked@example\.org, החשבון חסום/.test(await text(page, '.mng-res')) && /not!an!address, כתובת לא תקינה/.test(await text(page, '.mng-res')), await text(page, '.mng-res'));
   check('the list of learners follows', await count(page, '#mngLearners .mng-p') === 6);
   await shot(page, 'manage-course');
   const rm = page.locator('#mngLearners .mng-p', { hasText: 'אורי בן דוד' }).locator('[data-act="rm-learner"]');
@@ -796,7 +811,7 @@ console.log('9. management of people');
   const { page, done } = await open('/manage/people', { note: ADMIN, admin: true, db: DB() });
   check('accounts that wait for approval come first', await count(page, '#mngWait .mng-p') === 1 && /אורי בן דוד[\s\S]*uri@example\.org/.test(await text(page, '#mngWait')));
   check('every account, with its roles: admin, responsible for a course, a trainee of a system, waiting, blocked', await count(page, '#mngAll .mng-p') === 5 && /מנהל\/ת מערכת/.test(await text(page, '#mngAll [data-person="p1"]')) && /אחראי\/ת: התהליך המבצעי/.test(await text(page, '#mngAll [data-person="p2"]')) &&
-    /אפולו י״ח · חניך\/ה/.test(await text(page, '#mngAll [data-person="p3"]')) && /מחכה לאישור/.test(await text(page, '#mngAll [data-person="p4"]')) && /חסום/.test(await text(page, '#mngAll [data-person="p5"]')), await text(page, '#mngAll'));
+    /אפולו י״ח, חניך\/ה/.test(await text(page, '#mngAll [data-person="p3"]')) && /מחכה לאישור/.test(await text(page, '#mngAll [data-person="p4"]')) && /חסום/.test(await text(page, '#mngAll [data-person="p5"]')), await text(page, '#mngAll'));
   check('no actions on the account of the admin itself', await count(page, '#mngAll [data-person="p1"] .mng-more') === 0 && /זה החשבון שלך/.test(await text(page, '#mngAll [data-person="p1"]')));
   check('before the database holds the commanders: no card for them, and no appointment among the actions', await count(page, '#mngCmds') === 0 && await count(page, '[data-act="cmd-on"],[data-act="cmd-off"]') === 0);
   await shot(page, 'manage-people');
@@ -952,10 +967,10 @@ const shown = (page) => page.$$eval('#mngTeam .mng-p', (l) => l.filter((x) => !x
   await page.waitForSelector('#mngTeam .mng-p');
   check('"האנשים שלי" is what the management address shows a commander, with no tabs', /האנשים שלי/.test(await text(page, '#mng h1')) && await count(page, '.mng-tabs') === 0 && await page.evaluate(() => location.hash) === '#/manage');
   check('the list is asked for the commander itself (campus.my_team), and nothing of an admin is asked', same(await lastRpc(page, 'my_team'), { p_commander: null }) && (await rpcs(page, 'manage_people')).length === 0 && (await rpcs(page, 'admin_inquiries')).length === 0);
-  check('everyone on the list, and how many of them have signed in', await count(page, '#mngTeam .mng-p') === 6 && /5 אנשים · 1 הוזמנו ועוד לא נכנסו/.test(await text(page, '#mngTeam .card-h')), await text(page, '#mngTeam .card-h'));
+  check('everyone on the list, and how many of them have signed in', await count(page, '#mngTeam .mng-p') === 6 && /5 אנשים, 1 הוזמנו ועוד לא נכנסו/.test(await text(page, '#mngTeam .card-h')), await text(page, '#mngTeam .card-h'));
   const dana = await text(page, member('dana@example.org')), uri = await text(page, member('uri@example.org')), trick = await text(page, member('trick@example.org'));
-  check('the progress in each course: lessons and chapters, with a meter', new RegExp('12 מתוך ' + LESSONS + ' נושאים · 1 מתוך ' + C.chapters.length + ' פרקים').test(dana) && await count(page, member('dana@example.org') + ' .tm-c .meter') === 1, dana);
-  check('the last learning, the streak, the learning days of the last week', /למידה אחרונה היום · רצף של 4 ימים · 5 ימי למידה בשבוע האחרון/.test(dana), dana);
+  check('the progress in each course: lessons and chapters, with a meter', new RegExp('12 מתוך ' + LESSONS + ' נושאים, 1 מתוך ' + C.chapters.length + ' פרקים').test(dana) && await count(page, member('dana@example.org') + ' .tm-c .meter') === 1, dana);
+  check('the last learning, the streak, the learning days of the last week', /למידה אחרונה היום, רצף של 4 ימים, 5 ימי למידה בשבוע האחרון/.test(dana), dana);
   check('a streak that ended is not shown, and an old day is a date', /למידה אחרונה ב-5\.12\.2026/.test(uri) && !/רצף|בשבוע האחרון/.test(uri), uri);
   check('no summary in the account yet: the row says so', /עוד אין התקדמות שמורה בחשבון/.test(await text(page, member('michal@example.org'))));
   check('a summary is the learner\'s own writing, so nothing in it is trusted: no markup, no unknown course, no day to come', await count(page, member('trick@example.org') + ' img') === 0 && await page.evaluate(() => window.__x) === undefined &&
@@ -965,6 +980,7 @@ const shown = (page) => page.$$eval('#mngTeam .mng-p', (l) => l.filter((x) => !x
   check('the screen says what is shown, what is not, and that the learner is told', /לא רואים תשובות, תוצאות של מבחנים/.test(await text(page, '#mngTeamAbout')) && /רואה במסך "ההתקדמות שלי" מי המפקד\/ת/.test(await text(page, '#mngTeamAbout')));
   check('the management row is the marked one', same(await hrefs(page, HERE), ['#/manage']));
   await shot(page, 'manage-team');
+  await adder(page);
   await page.click('#mngTeam form button[type="submit"]');
   check('an empty list asks for an address', /לפחות כתובת מייל או שם משתמש אחד/.test(await text(page, '#mngTeam form .f-msg')) && (await rpcs(page, 'team_add')).length === 0);
   await page.fill('#mngTm', Array.from({ length: 201 }, (_, i) => 'a' + i + '@example.org').join('\n'));
@@ -974,9 +990,10 @@ const shown = (page) => page.$$eval('#mngTeam .mng-p', (l) => l.filter((x) => !x
   await page.click('#mngTeam form button[type="submit"]'); await drawn(page);
   await page.waitForSelector('#mngTeam .mng-res');
   check('a list of addresses, in any shape, is sent once: lower case, no doubles (campus.team_add)', same(await lastRpc(page, 'team_add'), { p_emails: ['known1@example.org', 'new1@example.org', 'new2@example.org', 'gal@example.org', 'blocked@example.org', 'not!an!address', 'new3@example.org'], p_commander: null }), await lastRpc(page, 'team_add'));
-  check('the answer for each address: added, invited, the commander\'s own, blocked, not valid', /1 צורפו לרשימה · 3 הוזמנו ויצורפו בכניסה הראשונה · 1 היא הכתובת של המפקד\/ת, ולא צורפה · 1 חסומים · 1 לא תקינות/.test(await text(page, '#mngTeam .mng-res')) &&
-    /blocked@example\.org · החשבון חסום/.test(await text(page, '#mngTeam .mng-res')), await text(page, '#mngTeam .mng-res'));
+  check('the answer for each address: added, invited, the commander\'s own, blocked, not valid', /1 צורפו לרשימה, 3 הוזמנו ויצורפו בכניסה הראשונה, 1 היא הכתובת של המפקד\/ת, ולא צורפה, 1 חסומים, 1 לא תקינות/.test(await text(page, '#mngTeam .mng-res')) &&
+    /blocked@example\.org, החשבון חסום/.test(await text(page, '#mngTeam .mng-res')), await text(page, '#mngTeam .mng-res'));
   check('the list follows, and a long list gets a search', await count(page, '#mngTeam .mng-p') === 10 && await count(page, '#mngQ') === 1);
+  check('the form stays open for who opened it', await adder(page) === true);
   await page.fill('#mngQ', 'אורי');
   check('the search narrows the list by name or address', await shown(page) === 'uri@example.org', await shown(page));
   await page.fill('#mngQ', 'אין כזה');
@@ -1022,8 +1039,8 @@ const shown = (page) => page.$$eval('#mngTeam .mng-p', (l) => l.filter((x) => !x
   const cmd = (m) => '#mngCmds [data-cmd="' + m + '"]';
   const calls = async (on) => (await rpcs(page, 'admin_set_commander')).filter((x) => x[1].p_on === on).length;
   check('the commanders of the campus have a card: who they are, how many people each has, the way to each list', await count(page, '#mngCmds .mng-p') === 3 && /גל שחר[\s\S]*6 אנשים/.test(await text(page, cmd('gal@example.org'))) &&
-    await page.getAttribute(cmd('gal@example.org') + ' a.mng-go', 'href') === '#/manage/team/gal%40example.org' && /עוד בלי אנשים · עוד לא נכנס\/ה לאתר/.test(await text(page, cmd('soon@example.org'))), await text(page, '#mngCmds'));
-  check('on the accounts: who is a commander and of how many, and whose list an account is on', /מפקד\/ת בקמפוס · 6 אנשים/.test(await text(page, '#mngAll [data-person="p6"]')) && /אצל המפקד\/ת גל שחר/.test(await text(page, '#mngAll [data-person="p3"]')));
+    await page.getAttribute(cmd('gal@example.org') + ' a.mng-go', 'href') === '#/manage/team/gal%40example.org' && /עוד בלי אנשים, עוד לא נכנס\/ה לאתר/.test(await text(page, cmd('soon@example.org'))), await text(page, '#mngCmds'));
+  check('on the accounts: who is a commander and of how many, and whose list an account is on', /מפקד\/ת בקמפוס, 6 אנשים/.test(await text(page, '#mngAll [data-person="p6"]')) && /אצל המפקד\/ת גל שחר/.test(await text(page, '#mngAll [data-person="p3"]')));
   check('what waits for an address includes an appointment and a place on a list', /מפקד\/ת בקמפוס/.test(await page.locator('#mngInvited .mng-p', { hasText: 'soon@example.org' }).innerText()) && /אצל המפקד\/ת גל שחר/.test(await page.locator('#mngInvited .mng-p', { hasText: 'wait@example.org' }).innerText()));
   check('an admin has three tabs until appointed a commander', same(await hrefs(page, '.mng-tabs a'), ['#/manage', '#/manage/people', '#/manage/inbox']));
   await shot(page, 'manage-people-commanders');
@@ -1048,6 +1065,7 @@ const shown = (page) => page.$$eval('#mngTeam .mng-p', (l) => l.filter((x) => !x
   check('"לרשימה" opens the people of that commander (campus.my_team with the address)', await page.evaluate(() => location.hash) === '#/manage/team/gal%40example.org' && same(await lastRpc(page, 'my_team'), { p_commander: 'gal@example.org' }) && /האנשים של גל שחר/.test(await text(page, '.mng-ch h2')) && await count(page, '#mngTeam .mng-p') === 6);
   check('the way back leads to people and permissions, whose tab stays marked', await page.getAttribute('#mng a.back', 'href') === '#/manage/people' && same(await hrefs(page, '.mng-tabs a[aria-current]'), ['#/manage/people']) && same(await hrefs(page, HERE), ['#/manage']));
   await shot(page, 'manage-team-admin');
+  await adder(page);
   await page.fill('#mngTm', 'known2@example.org');
   await page.click('#mngTeam form button[type="submit"]'); await drawn(page);
   await page.waitForSelector('#mngTeam .mng-res');
@@ -1091,7 +1109,7 @@ const shown = (page) => page.$$eval('#mngTeam .mng-p', (l) => l.filter((x) => !x
   const { page, done } = await open('/manage/course/apollo', { note: OWNER, db: { ...DB(), courses: COURSES.slice(0, 1), learners: L2 } });
   await page.waitForSelector('#mngLearners .mng-p');
   const first = await text(page, '#mngLearners .mng-p >> nth=0');
-  check('the screen of a course shows the progress of each learner in it', new RegExp('12 מתוך ' + LESSONS + ' נושאים · 1 מתוך ' + C.chapters.length + ' פרקים · למידה אחרונה אתמול').test(first) && !/ההתקדמות מופיעה כאן אחרי/.test(await text(page, '#mngLearners')), first);
+  check('the screen of a course shows the progress of each learner in it', new RegExp('12 מתוך ' + LESSONS + ' נושאים, 1 מתוך ' + C.chapters.length + ' פרקים, למידה אחרונה אתמול').test(first) && !/ההתקדמות מופיעה כאן אחרי/.test(await text(page, '#mngLearners')), first);
   check('a summary that is not in shape shows nothing', !/נושאים|פרקים/.test(await text(page, '#mngLearners .mng-p >> nth=1')));
   await shot(page, 'manage-course-progress');
   await done('course progress');

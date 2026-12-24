@@ -210,7 +210,9 @@
   /* ---------- who: the account note of the campus (campus-auth.js), never a permission ---------- */
   function hint() { var A = window.CampusAuth; try { return (A && A.hint && A.hint()) || null; } catch (e) { return null; } }
   function member() { var h = hint(); return !!(h && (h.c || h.t || h.s || h.a)); }   /* in the in-person course (trainee, staff, lecturer) or an admin */
-  function letter() { var n = ((hint() || {}).n || '').trim(); return n ? esc(n.charAt(0)) : ic('user'); }
+  /* the letter in the circle of a person. A "י" alone reads as a mark and not as a letter, so there the first two letters stand */
+  function first(n) { n = String(n || '').trim(); return n.slice(0, /^י[א-ת]/.test(n) ? 2 : 1); }
+  function letter() { var n = first((hint() || {}).n); return n ? esc(n) : ic('user'); }
   function setHref() { return SP && SP.sys ? '#/sys/settings' : '#/settings'; }
   function roleWord() {
     var h = hint() || {};
@@ -518,7 +520,7 @@
   }
   function courseDone(s) { return C.chapters.filter(function (c) { return progress(s, c).proven; }).length; }
   function lessonHref(ch, L) { return SP.lesson + ch.id + '/' + L.id; }
-  function anyStarted(s) { var op = openSeen(); return C.chapters.some(function (c) { var p = progress(s, c); return p.done || p.started || op[c.id]; }); }   /* an opening that was read is a beginning too */
+  function anyStarted(s) { var op = openSeen(); return C.chapters.some(function (c) { var p = progress(s, c); return p.done || p.started || p.passed || op[c.id]; }); }   /* an opening that was read is a beginning too, and so is an exam that was passed */
 
   /* learning days: the same rule as the campus (a day with a minute of learning, or any evidence) */
   function learnDays(s) {
@@ -1574,16 +1576,16 @@
     var live = mdLive(ch.id), M = live || {}, pod = M.podcast, sl = M.slides, nb = M.notebook, slOut = sl && sl.url, any = pod || sl || nb;
     function chip(kind, word, tip, href, out) {
       var inner = ic(MD[kind][1]) + '<span>' + esc(word) + '</span>';
-      if (!href) return '<span class="md-chip lock" data-media="' + kind + '" title="' + esc(MD[kind][0] + ' · ' + (live ? 'בקרוב' : 'רגע…')) + '">' + inner + '</span>';
+      if (!href) return '<span class="md-chip lock" data-media="' + kind + '" title="' + esc(MD[kind][0] + ', ' + (live ? 'בקרוב' : 'רגע…')) + '">' + inner + '</span>';
       return '<a class="md-chip" data-media="' + kind + '" href="' + esc(href) + '" title="' + esc(tip) + '"' + (out ? ' target="_blank" rel="noopener"' : '') + '>' + inner + '</a>';
     }
     var nt = pod && pod.topics ? pod.topics.length : 0;
-    var podTip = pod ? [MD.podcast[0], pod.seconds ? mdClock(pod.seconds) : '', nt > 1 ? nt + ' נושאים' : 'כל הפרק בהאזנה אחת'].filter(Boolean).join(' · ') : '';
-    var slTip = sl ? MD.slides[0] + ' · ' + (slOut ? 'נפתחת באתר אחר' : (sl.pages || []).length + ' שקפים') : '';
+    var podTip = pod ? [MD.podcast[0], pod.seconds ? mdClock(pod.seconds) : '', nt > 1 ? nt + ' נושאים' : 'כל הפרק בהאזנה אחת'].filter(Boolean).join(', ') : '';
+    var slTip = sl ? MD.slides[0] + ', ' + (slOut ? 'נפתחת באתר אחר' : (sl.pages || []).length + ' שקפים') : '';
     return '<div class="md-strip" data-md="' + ch.id + '"><b>חומרי הפרק' + (any ? '' : '<small>' + (live ? 'בקרוב' : 'רגע…') + '</small>') + '</b><div class="md-chips">' +
       chip('podcast', 'פודקאסט', podTip, pod ? mdHref(ch.id, 'podcast') : '') +
       chip('slides', 'מצגת', slTip, sl ? (slOut ? sl.url : mdHref(ch.id, 'slides')) : '', !!slOut) +
-      (nb ? chip('notebook', 'NotebookLM', 'לשאול את המחברת של הפרק · נפתחת ב-Google', mdHref(ch.id, 'notebook')) : '') + '</div></div>';
+      (nb ? chip('notebook', 'NotebookLM', 'לשאול את המחברת של הפרק, נפתחת ב-Google', mdHref(ch.id, 'notebook')) : '') + '</div></div>';
   }
   function mdScreen(cid, kind) {
     var at0 = location.hash, ch = chapter(cid), CM = window.CampusMedia, k = mdKey(cid), stop = null, host, leave;
@@ -3684,6 +3686,7 @@
   /* ---- the words ---- */
   function doneText(k, n) { return !k ? 'עוד לא הושלם נושא' : k === n ? 'כל ' + n + ' הנושאים הושלמו' : k === 1 ? 'נושא אחד מתוך ' + n + ' הושלם' : k + ' מתוך ' + n + ' נושאים הושלמו'; }
   function meSay(M) {
+    if (!M.k && M.full) return (M.full === 1 ? 'פרק אחד הושלם' : M.full + ' פרקים הושלמו') + (M.view ? '.' : ' במבחן התרגול. כל נושא שמסיימים נוסף כאן.');
     if (!M.k) return M.view ? 'עוד לא הושלם נושא.' : 'אחרי הנושא הראשון רואים כאן כמה התקדמת.';
     return doneText(M.k, M.tops.length) + (M.full ? ', ו' + (M.full === 1 ? 'פרק אחד' : '-' + M.full + ' פרקים') : '') + '.' + (M.on.length ? ' ' + (M.on.length === 1 ? 'רעיון אחד חוזר' : M.on.length + ' רעיונות חוזרים') + ' בתרגול היומי.' : '');
   }
@@ -4041,17 +4044,17 @@
     pick = pick || low;
     var openCh = pick ? pick.c.id : (chs[0] && chs[0].c.id);
     var next = pick
-      ? '<div class="rk-next"><div class="grow"><span class="chip vio">' + ic('chat') + 'כדאי ללמד עכשיו</span><b>' + esc(pick.t.title) + '</b><small>' + esc('פרק ' + pick.c.n + ', נושא ' + (pick.i + 1) + ' · ' + (pick.r ? 'ריקי עוד לא עברה את הבוחן מההסבר שלך' : 'עברת את הנושא, ועוד לא לימדת את ריקי')) + '</small></div>' +
+      ? '<div class="rk-next"><div class="grow"><span class="chip vio">' + ic('chat') + 'כדאי ללמד עכשיו</span><b>' + esc(pick.t.title) + '</b><small>' + esc('פרק ' + pick.c.n + ', נושא ' + (pick.i + 1) + ', ' + (pick.r ? 'ריקי עוד לא עברה את הבוחן מההסבר שלך' : 'עברת את הנושא, ועוד לא לימדת את ריקי')) + '</small></div>' +
         '<a class="btn pri" href="' + rkHref(pick.c.id, pick.t.id) + '">' + (pick.r ? 'ללמד אותה שוב' : 'ללמד את ריקי') + '</a></div>'
       : '<div class="rk-next"><div class="grow"><b>ריקי לומדת ממך נושאים שכבר עברת</b><small>אחרי הבדיקה של נושא, הוא יחכה כאן. אפשר גם לבחור כל נושא מהרשימה.</small></div><a class="btn ghost" href="#/sys/course">למסלול של הקורס</a></div>';
     var list = chs.map(function (g) {
       var c = g.c, n = g.rows.filter(function (x) { return x.r; }).length, pv = g.rows.filter(function (x) { return x.r && x.r.proven; }).length;
       var open = RK.open[c.id] != null ? RK.open[c.id] : c.id === openCh;
-      if (!c.built) return '<div class="rk-ch off"><span class="rk-ch-ic">' + ic('ap' + String(c.id).slice(-2)) + '</span><span class="grow"><b>' + esc('פרק ' + c.n + ' · ' + c.title) + '</b><small>הפרק עוד בבנייה</small></span></div>';
+      if (!c.built) return '<div class="rk-ch off"><span class="rk-ch-ic">' + ic('ap' + String(c.id).slice(-2)) + '</span><span class="grow"><b>' + esc('פרק ' + c.n + ', ' + c.title) + '</b><small>הפרק עוד בבנייה</small></span></div>';
       return '<details class="rk-ch" data-ch="' + esc(c.id) + '"' + (open ? ' open' : '') + '><summary><span class="rk-ch-ic">' + ic('ap' + String(c.id).slice(-2)) + '</span>' +
-        '<span class="grow"><b>' + esc('פרק ' + c.n + ' · ' + c.title) + '</b><small>' + esc(n ? 'לימדת ' + n + ' מתוך ' + g.rows.length + (pv ? ' · ' + pv + ' הוכחו' : '') : g.rows.length + ' נושאים') + '</small></span>' + ic('chev', 'rk-chev') + '</summary>' +
+        '<span class="grow"><b>' + esc('פרק ' + c.n + ', ' + c.title) + '</b><small>' + esc(n ? 'לימדת ' + n + ' מתוך ' + g.rows.length + (pv ? ', ' + pv + ' הוכחו' : '') : g.rows.length + ' נושאים') + '</small></span>' + ic('chev', 'rk-chev') + '</summary>' +
         '<div class="rk-rows">' + g.rows.map(function (x) {
-          var r = x.r, v = x.v, say = r ? r.n + (r.n === 1 ? ' שיחה' : ' שיחות') + (r.last && r.last.t ? ' · אחרונה ' + rkDate(r.last.t) : '') + (r.best == null && r.self != null ? ' · הערכה עצמית' : '') + (r.proven ? ' · הוכח' : '')
+          var r = x.r, v = x.v, say = r ? r.n + (r.n === 1 ? ' שיחה' : ' שיחות') + (r.last && r.last.t ? ', אחרונה ' + rkDate(r.last.t) : '') + (r.best == null && r.self != null ? ', הערכה עצמית' : '') + (r.proven ? ', הוכח' : '')
             : x.done ? 'עברת את הנושא. ' + x.t.holes.length + ' טעויות נפוצות מחכות' : 'עוד לא עברת את הנושא';
           return '<a class="rk-row' + (r && r.proven ? ' ok' : '') + (!x.done && !r ? ' later' : '') + '" href="' + rkHref(c.id, x.t.id) + '">' +
             '<span class="rk-n num">' + (r && r.proven ? ic('check') : c.n + '.' + (x.i + 1)) + '</span>' +
@@ -4069,7 +4072,7 @@
           '<li><span><b>רואים מה עבר</b>: אילו טעויות תיקנתם, מה ריקי יודעת לענות רק מהמחברת שלה, ולאיזה צעד בנושא כדאי לחזור.</span></li></ol>' +
         rkStatusHtml() + '</div></section>' +
       '<section class="card rk-list" aria-label="ההבנה לפי נושא"><div class="card-h"><h2>רמת ההבנה שלך לפי נושא</h2><small>' +
-        esc(taught ? 'לימדת את ריקי ' + taught + ' מתוך ' + all + ' נושאים · ממוצע ' + pct(sum / taught) + '%' : 'עוד לא לימדת את ריקי. כדאי להתחיל בנושא שעברת.') + '</small></div>' + list + '</section>' +
+        esc(taught ? 'לימדת את ריקי ' + taught + ' מתוך ' + all + ' נושאים, ממוצע ' + pct(sum / taught) + '%' : 'עוד לא לימדת את ריקי. כדאי להתחיל בנושא שעברת.') + '</small></div>' + list + '</section>' +
       '<p class="rk-foot mut">למה זה עובד: מי שמסביר לאחר לומד לעומק ומגלה לבד איפה לא הבין (אפקט החונך ושיטת פיינמן). ' + esc(RK_PRIVACY) + '</p>');
     Array.prototype.forEach.call(APP.querySelectorAll('details.rk-ch'), function (d) { d.addEventListener('toggle', function () { RK.open[d.getAttribute('data-ch')] = d.open; }); });
     APP.onclick = function (e) { var b = e.target.closest('[data-rk="signin"]'); if (b) rkSignIn(b); };
@@ -4083,10 +4086,10 @@
       return 'ריקי מגיעה עם ' + (n === 1 ? 'טעות אחת' : n + ' טעויות') + ' בנושא, ולא תגלה לכם מה הן. תסבירו לה עד שההסבר שלכם יסתור אותן. אפשר לסיים אחרי ' + min + ' הסברים, וכדאי להמשיך עד שהיא מבינה.';
     }
     rkShell('<a class="back" href="#/sys/riki">' + ic('chev', 'flip') + 'כל הנושאים</a>' +
-      '<div class="hello"><span class="kick">' + esc('פרק ' + c.n + ' · ' + c.title + ' · נושא ' + k) + '</span><h1>' + esc(t.title) + '</h1>' + (t.summary ? '<p>' + esc(t.summary) + '</p>' : '') + '</div>' +
+      '<div class="hello"><span class="kick">' + esc('פרק ' + c.n + ', ' + c.title + ', נושא ' + k) + '</span><h1>' + esc(t.title) + '</h1>' + (t.summary ? '<p>' + esc(t.summary) + '</p>' : '') + '</div>' +
       '<section class="card rk-choose"><div class="rk-choose-h"><div class="rk-av" data-rk-face></div><h2>מי לומדת ממך היום?</h2></div>' +
         '<div class="rk-pers" role="radiogroup" aria-label="הדמות שלומדת ממך">' + P.map(function (p) {
-          return '<button class="rk-per" type="button" role="radio" aria-checked="' + (p.id === pid) + '" data-rk-p="' + esc(p.id) + '"><b>' + esc('ריקי · ' + p.n) + '</b><span>' + esc(p.card || p.who) + '</span></button>';
+          return '<button class="rk-per" type="button" role="radio" aria-checked="' + (p.id === pid) + '" data-rk-p="' + esc(p.id) + '"><b>' + esc('ריקי, ' + p.n) + '</b><span>' + esc(p.card || p.who) + '</span></button>';
         }).join('') + '</div>' +
         '<p class="rk-note" data-rk-note>' + esc(note()) + '</p>' + rkStatusHtml() + '<p class="rk-privacy">' + esc(RK_PRIVACY) + '</p>' +
         '<div class="rk-acts"><button class="btn pri" type="button" data-rk="start">להתחיל ללמד</button><a class="btn ghost" href="' + rkLessonHref(c.id, t.anchor) + '">לקרוא שוב את הנושא</a></div></section>');
@@ -4113,7 +4116,7 @@
     LEAVE = function () { rkStop(); RK.S = null; };
     /* on a touch keyboard Enter is the only way to start a new line, so there only the button sends */
     var touch = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches && !matchMedia('(hover:hover)').matches);
-    rkShell('<div class="hello rk-th"><span class="kick">' + esc('פרק ' + c.n + ' · מלמדים את ריקי · ' + persona.n) + '</span><h1>' + esc(t.title) + '</h1></div>' +
+    rkShell('<div class="hello rk-th"><span class="kick">' + esc('פרק ' + c.n + ', מלמדים את ריקי, ' + persona.n) + '</span><h1>' + esc(t.title) + '</h1></div>' +
       (mode === 'self' ? '<div class="rk-status off"><i aria-hidden="true"></i><p><b>מצב תרגול עצמי.</b> ריקי לא קוראת את התשובות שלכם: היא שואלת שאלות קבועות על הטעויות הנפוצות, ובסוף בודקים את עצמכם מול ההסבר הנכון.</p></div>' : '') +
       '<section class="rk-stage"><aside class="rk-side"><div class="rk-av" data-rk-face></div>' +
         '<details class="rk-nb"' + (window.innerWidth > 760 ? ' open' : '') + '><summary>המחברת של ריקי <span class="num" data-rk-nbn></span></summary><ol data-rk-nb></ol>' +
@@ -4198,7 +4201,7 @@
   /* ---------- the report ---------- */
   function rkReportShell(sub, body) {
     var S = RK.S;
-    rkShell('<div class="hello"><span class="kick">' + esc('פרק ' + S.c.n + ' · ' + S.t.title) + '</span><h1>מה ריקי למדה ממך</h1>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div>' + body);
+    rkShell('<div class="hello"><span class="kick">' + esc('פרק ' + S.c.n + ', ' + S.t.title) + '</span><h1>מה ריקי למדה ממך</h1>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div>' + body);
   }
   function rkGauge(score, prev, label) {
     var d = prev != null ? (score > prev ? '<span class="rk-d up">' + esc('▲ ' + (pct(score) - pct(prev)) + ' נקודות מעל השיא הקודם (' + pct(prev) + '%)') + '</span>'
@@ -4244,7 +4247,7 @@
         var words = [r.worked ? '<p><b>מה עבד: </b>' + esc(r.worked) + '</p>' : '', r.missing ? '<p><b>מה חסר: </b>' + esc(r.missing) + '</p>' : '', r.next ? '<p><b>הצעד הבא: </b>' + esc(r.next) + '</p>' : ''].join('');
         rkReportShell('ריקי נבחנת רק ממה שרשמה במחברת, ושופט נפרד קורא את כל השיחה.',
           '<section class="card rk-top' + (res.pass ? ' pass' : '') + '">' + rkGauge(res.score, prev, 'רמת ההבנה בנושא') + '<div class="rk-verdict"><h2>' + (res.pass ? 'הנושא הוכח' : 'עוד לא') + '</h2>' +
-            '<p>' + esc(res.holesFixed + ' מתוך ' + res.holesTotal + ' טעויות תוקנו · ' + res.quizOk + ' מתוך ' + res.quizTotal + ' בבוחן המחברת') + '</p>' +
+            '<p>' + esc(res.holesFixed + ' מתוך ' + res.holesTotal + ' טעויות תוקנו, ' + res.quizOk + ' מתוך ' + res.quizTotal + ' בבוחן המחברת') + '</p>' +
             '<p class="mut">' + esc(res.pass ? 'תיקנתם את רוב הטעויות של ריקי, והיא עברה את הבוחן רק ממה שרשמה מכם.' : 'כדי להוכיח צריך לתקן ' + pct(PASS.holes) + '% מהטעויות לפחות, ושריקי תעבור ' + pct(PASS.quiz) + '% מהבוחן רק מהמחברת שלה.') + '</p></div></section>' +
           '<section class="card"><div class="card-h"><h2>הטעויות של ריקי</h2></div><ul class="rk-its">' + holes.map(function (h) {
             return rkItem(!!h.closed, h.closed ? '✓' : '·', ['<span>' + esc('ריקי חשבה: ' + h.belief) + '</span>', h.closed ? '<q>' + esc(h.quote) + '</q>' : '<span class="rk-fix">' + esc('לא תוקן. הנכון: ' + h.fix) + ' <a href="' + rkLessonHref(S.c.id, h.anchor) + '">לצעד בנושא</a></span>']);
@@ -4309,7 +4312,7 @@
         rkRecord(res);
         rkReportShell('הערכה עצמית. כשריקי תהיה מחוברת, שופט נפרד יבדוק את ההסבר שלכם, והתוצאה תיכנס לרמת ההבנה.',
           '<section class="card rk-top">' + rkGauge(res.score, prevSelf != null ? +prevSelf : null, 'הערכה עצמית בנושא') + '<div class="rk-verdict"><h2>' + (res.score >= 0.75 ? 'נראה טוב' : 'יש מה לחזק') + '</h2>' +
-            '<p>' + esc(res.holesFixed + ' מתוך ' + res.holesTotal + ' טעויות תוקנו לדעתכם · ' + res.quizOk + ' מתוך ' + res.quizTotal + ' שאלות ידעתם') + '</p></div></section>' +
+            '<p>' + esc(res.holesFixed + ' מתוך ' + res.holesTotal + ' טעויות תוקנו לדעתכם, ' + res.quizOk + ' מתוך ' + res.quizTotal + ' שאלות ידעתם') + '</p></div></section>' +
           rkGapLinks(res.gaps) + rkEnd());
         rkEndClicks();
       }
@@ -4526,7 +4529,7 @@
     }
     var kv = p.phone ? [['טלפון', '<bdi>' + esc(p.phone) + '</bdi>']] : [];
     org.forEach(function (f) { var v = (p.org || {})[f.key]; if (v != null && v !== '') kv.push([esc(f.label), esc(String(v))]); });
-    return '<div class="me-id"><span class="av big" aria-hidden="true">' + esc(name.charAt(0) || '·') + '</span><span class="grow"><b>' + esc(name) + '</b><small>' + mail + '</small></span></div>' +
+    return '<div class="me-id"><span class="av big" aria-hidden="true">' + esc(first(name) || '·') + '</span><span class="grow"><b>' + esc(name) + '</b><small>' + mail + '</small></span></div>' +
       (kv.length ? '<dl class="me-kv">' + kv.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' : '') + myRoles(m) + myCommanders(m) +
       '<div class="me-acts"><button class="btn ghost sm" type="button" data-my="edit">' + ic('edit') + 'עריכת הפרטים</button>' + (window.CampusAuth && window.CampusAuth.isUser && window.CampusAuth.isUser(m.email) ? '<a class="btn ghost sm" href="' + page + '#password">החלפת סיסמה</a>' : '') + out + '</div>' +
       '<p class="rv-dim">' + (SP.sys ? 'את הפרטים רואים מנהלי הקמפוס ומפקדי הקורס שלך.' : 'את הפרטים רואים מנהלי הקמפוס. אחראי/ת של קורס ומפקד/ת בקמפוס רואים רק שם, מייל והתקדמות.') + '</p>';
@@ -4606,7 +4609,7 @@
     var mine = all.filter(function (o) { return mineOf(s, o); }).sort(function (a, b) { return (b.id === C.id) - (a.id === C.id); }), rest = all.length - mine.length;      /* the course the learner is in comes first */
     MY.edit = false;
     APP.innerHTML = bar(pr) + '<canvas class="sky-me" aria-hidden="true"></canvas><main class="wrap my sky" id="main"><div class="my-g"><div class="my-m">' +
-      '<div class="hello"><h1>ההתקדמות שלי</h1><p>' + esc(!st.lessons ? 'אחרי הנושא הראשון רואים כאן כמה התקדמת בכל קורס.' : 'סיימת ' + topicsText(st.lessons) + (st.exams ? ' ו' + (st.exams === 1 ? 'פרק אחד' : '-' + st.exams + ' פרקים') : '') + (st.cards ? '. ' + st.cards + ' שאלות מהם חוזרות אליך בתרגול היומי' : '') + '.') + '</p></div>' +
+      '<div class="hello"><h1>ההתקדמות שלי</h1><p>' + esc(!st.lessons && !st.exams ? 'אחרי הנושא הראשון רואים כאן כמה התקדמת בכל קורס.' : 'סיימת ' + (st.lessons ? topicsText(st.lessons) : '') + (st.exams ? (st.lessons ? ' ו' : '') + (st.exams === 1 ? 'פרק אחד' : (st.lessons ? '-' : '') + st.exams + ' פרקים') : '') + (st.cards ? '. ' + st.cards + ' שאלות מהם חוזרות אליך בתרגול היומי' : '') + '.') + '</p></div>' +
       (mine.length ? mine.map(function (o) { return myCourse(s, o); }).join('') : '<section class="mc"><a class="btn" href="#/">לבחור קורס</a></section>') +
       (mine.length && rest ? '<a class="lnk" href="' + (all.length > ROW ? '#/courses' : '#/') + '">' + (rest === 1 ? 'יש בקמפוס עוד קורס אחד' : 'יש בקמפוס עוד ' + rest + ' קורסים') + '</a>' : '') + myDet() + '</div><aside class="my-s"><div class="my-sky"><div id="mySky" role="img" aria-label="השמיים שלך"></div><p id="mySkySay"></p></div>' + myWeek(s, pr) + '</aside></div></main>' + tabbar(pr);
     photo('', 'mine'); mySky(st.lessons); mySideMoon(); myLoad();
@@ -4757,7 +4760,8 @@
     mngLoad().then(function () {
       if (!el.isConnected) return;
       el.removeAttribute('aria-busy');
-      window.CampusManage.mount(el, { esc: esc, ic: ic, hint: hint, rpc: rpc, errText: errText, dateOf: dateOf, acct: acct, waiting: inboxShow,
+      window.CampusManage.mount(el, { esc: esc, ic: ic, hint: hint, rpc: rpc, errText: errText, dateOf: dateOf, acct: acct, waiting: inboxShow, first: first,
+        win: function (id) { var e = CAT.filter(function (o) { return o.id === id; })[0]; return porthole(e && e.cover, 0, e && e.cover ? null : { ic: 'book' }); },
         courseName: function (id) { var o = COURSES[id]; return o ? o.n || o.name : ''; }, built: function (id) { return !!COURSES[id]; },
         courseIds: function () { return CAT.map(function (e) { return e.id; }); }, day: dayKey, days: daysWord, ago: agoDays });
     }, function () {

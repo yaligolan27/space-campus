@@ -2489,7 +2489,7 @@ if (on('10e', 'Riki')) {
   check('Riki home: the call carries the sign-in token, the course and this device', st0 && st0.auth === 'Bearer test' && st0.b.course === 'apollo' && /^[0-9a-f]{24}$/.test(st0.b.device || ''), J(st0));
   check('Riki home: the next one to teach: the last lesson passed and never taught (2.2)', await href(hp, '.rk-next .btn') === '#/sys/riki/apollo-02/t2' && /עברת את הנושא, ועוד לא לימדת/.test(await text(hp, '.rk-next')), await text(hp, '.rk-next'));
   check('Riki home: its chapter is the one open, with all its lessons', await hp.locator('details.rk-ch[open]').count() === 1 && await hp.locator('details.rk-ch[data-ch="apollo-02"][open] .rk-row').count() === RKD.chapters[1].topics.length);
-  check('Riki home: what was taught, of all the lessons', norm(await text(hp, '.rk-list .card-h small')) === 'לימדת את ריקי 1 מתוך ' + ALL + ' נושאים · ממוצע 90%', await text(hp, '.rk-list .card-h small'));
+  check('Riki home: what was taught, of all the lessons', norm(await text(hp, '.rk-list .card-h small')) === 'לימדת את ריקי 1 מתוך ' + ALL + ' נושאים, ממוצע 90%', await text(hp, '.rk-list .card-h small'));
   await hp.click('details.rk-ch[data-ch="apollo-01"] > summary');
   const r1 = hp.locator('details.rk-ch[data-ch="apollo-01"] .rk-row');
   check('Riki home: a lesson proven, and one checked alone', /ok/.test(await r1.nth(0).getAttribute('class')) && /90%/.test(await r1.nth(0).innerText()) && /הוכח/.test(await r1.nth(0).innerText()) && /60%/.test(await r1.nth(1).innerText()) && /הערכה עצמית/.test(await r1.nth(1).innerText()));

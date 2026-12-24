@@ -72,6 +72,8 @@ async function fits(page, label) {
 }
 /* a button that asks first ("להסיר מהקורס?"): the first press asks, the second does it */
 async function sure(page, sel) { await page.click(sel); await page.click(sel); }
+/* adding to a list stands behind one button when somebody is on the list already */
+async function adder(page) { if (!(await page.locator('.mng-add').evaluate((d) => d.open))) await page.click('.mng-add > summary'); }
 /* fills every field of a form of the inquiries that is still empty: a select takes its first choice */
 async function fillRest(page) {
   await page.evaluate(() => {
@@ -229,6 +231,7 @@ try {
   await ap.click('form[data-form="owner"] button[type="submit"]');
   await ap.waitForFunction((m) => (document.getElementById('mngOwners') || { textContent: '' }).textContent.includes(m), M.owner);
   ok(/עוד לא נכנס/.test(await text(ap, '#mngOwners')), 'an owner may be named before signing in for the first time', await text(ap, '#mngOwners'));
+  await adder(ap);
   await ap.fill('#mngInv', M.learner + ', ' + M.fresh + '\nnot-an-address');
   await ap.click('form[data-form="invite"] button[type="submit"]');
   await ap.waitForSelector('#mngLearners .mng-res');
@@ -274,6 +277,7 @@ try {
   await op.waitForSelector('#mngLearners');
   ok(await op.locator('#mngSet, form[data-form="owner"], [data-act="rm-owner"]').count() === 0, 'an owner: no settings and no naming of owners');
   ok(/תמר בדיקה/.test(await text(op, '#mngLearners')), 'an owner sees the learners of the course');
+  await adder(op);
   await op.fill('#mngInv', M.second);
   await op.click('form[data-form="invite"] button[type="submit"]');
   await op.waitForFunction((m) => (document.getElementById('mngLearners') || { textContent: '' }).textContent.includes(m), M.second);
@@ -350,6 +354,7 @@ try {
   await cp.click('#bar a.nav-i[href="#/manage"]');
   await cp.waitForSelector('#mngTeam');
   ok(await text(cp, '#mng h1') === 'האנשים שלי' && await cp.locator('.mng-tabs, a.mng-c, #mngAll, #mngCmds').count() === 0 && /עוד לא הוספת אנשים/.test(await text(cp, '#mngTeam')), 'a commander: only the list of their people; no courses, no accounts, no inbox', await text(cp, '#mng'));
+  ok(await cp.locator('.mng-add').evaluate((d) => d.open), 'with nobody on the list the form is open');
   await cp.fill('#mngTm', M.learner + '\n' + M.tnew + ', ' + M.cmd + '\nnot-an-address');
   await cp.click('form[data-form="team"] button[type="submit"]');
   await cp.waitForSelector('#mngTeam .mng-res');
@@ -436,12 +441,13 @@ try {
   await a2.waitForSelector('#mngCmds li[data-cmd="' + M.cmd + '"]');
   ok(/גל בדיקה/.test(await text(a2, '#mngCmds li[data-cmd]')) && /2 אנשים/.test(await text(a2, '#mngCmds li[data-cmd]')) && !/עוד לא נכנס/.test(await text(a2, '#mngCmds li[data-cmd]')), 'people: the commander by name, with the number of their people', await text(a2, '#mngCmds li[data-cmd]'));
   const accts = await a2.locator('#mngAll li[data-person]').evaluateAll((a) => a.map((x) => x.innerText.replace(/\s+/g, ' ')));
-  ok(accts.some((r) => /גל בדיקה/.test(r) && /מפקד\/ת בקמפוס · 2 אנשים/.test(r)) && accts.some((r) => /תמר בדיקה/.test(r) && /אצל המפקד\/ת גל בדיקה/.test(r)), 'people: the accounts say who is a commander, and whose commander they have', accts.join(' | ').slice(0, 400));
+  ok(accts.some((r) => /גל בדיקה/.test(r) && /מפקד\/ת בקמפוס, 2 אנשים/.test(r)) && accts.some((r) => /תמר בדיקה/.test(r) && /אצל המפקד\/ת גל בדיקה/.test(r)), 'people: the accounts say who is a commander, and whose commander they have', accts.join(' | ').slice(0, 400));
   ok((await text(a2, '#mngInvited')).includes(M.tnew) && /אצל המפקד\/ת גל בדיקה/.test(await text(a2, '#mngInvited')), 'people: who a commander invited waits among the invited', await text(a2, '#mngInvited'));
   await a2.click('#mngCmds li[data-cmd="' + M.cmd + '"] a.mng-go');
   await a2.waitForSelector('#mngTeam');
   ok(await hash(a2) === '#/manage/team/' + encodeURIComponent(M.cmd) && await text(a2, '.mng-ch h2') === 'האנשים של גל בדיקה' && await a2.locator('a.back[href="#/manage/people"]').count() === 1 &&
     (await text(a2, '#mngTeam li[data-member="' + M.learner + '"]')).includes('3 מתוך ' + LESSONS + ' נושאים'), 'an admin opens the list of a commander, with the same progress', await text(a2, '#mngTeam'));
+  await adder(a2);
   await a2.fill('#mngTm', M.wait);
   await a2.click('form[data-form="team"] button[type="submit"]');
   await a2.waitForSelector('#mngTeam li[data-member="' + M.wait + '"]');
