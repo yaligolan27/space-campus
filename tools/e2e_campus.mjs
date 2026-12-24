@@ -416,7 +416,7 @@ console.log('1. the navigation');
   check('on a phone the three places are tabs at its foot', same(await hrefs(page, '.tabbar a.tab'), ['#/', '#/practice', '#/me']) && /הקורסים\s*תרגול יומי\s*1\s*ההתקדמות/.test(await text(page, '.tabbar')) && await page.locator('#bar .nav').isHidden(), await text(page, '.tabbar'));
   check('the letter at the top is large enough for a finger', await page.locator(LETTER).evaluate((n) => { const r = n.getBoundingClientRect(); return r.width >= 40 && r.height >= 40; }));
   await page.tap(LETTER);
-  check('its menu opens inside the screen, with rows for a finger', await page.evaluate(() => { const m = document.getElementById('whoMenu').getBoundingClientRect(), r = [].map.call(document.querySelectorAll('#whoMenu .menu-i'), (x) => x.getBoundingClientRect().height); return m.width > 0 && m.left >= 0 && m.right <= innerWidth && m.bottom <= innerHeight && r.length === 5 && r.every((h) => h >= 44); }));
+  check('its menu opens inside the screen, with rows for a finger', await page.evaluate(() => { const m = document.getElementById('whoMenu').getBoundingClientRect(), r = [].map.call(document.querySelectorAll('#whoMenu .menu-i'), (x) => x.getBoundingClientRect().height); return m.width > 0 && m.left >= 0 && m.right <= innerWidth && m.bottom <= innerHeight && r.length === 6 && r.every((h) => h >= 44); }));
   await shot(page, 'phone-menu');
   await page.tap(MENU + '[href="#/settings"]'); await drawn(page);
   check('and leads to the settings there too', await where(page) === '#/settings');

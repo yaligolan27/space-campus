@@ -66,8 +66,19 @@
   .opt[disabled]:not(.right,.wrong){background:none;box-shadow:inset 0 0 0 1px var(--hair)}
   @media (hover:hover){.opt:hover:not([disabled],.sel){background:var(--fld);box-shadow:inset 0 0 0 1.5px var(--ink)}}
   .own textarea,.in{background:var(--fld)}
+  .iconbtn:not(.sm){background:var(--fld);box-shadow:inset 0 0 0 1.5px var(--line2)}
+  /* the schedule of the in-person course: a lecture is white paper too, and every other kind has a tint of its own */
+  .t-pink{--k:#C22E77;--ks:#FBE3EF;--ki:#9A1F59}
+  .tr-w.on,.ev.t-pri,.ad.t-pri{background:var(--fld);box-shadow:inset 0 0 0 1px var(--edge)}
+  .ev:not(.t-pri,.int,.ghost,.past){background:color-mix(in srgb,var(--k) 18%,var(--bg))}
+  .ev.t-pri.past{background:color-mix(in srgb,var(--fld) 46%,var(--bg))}
+  .ev.t-pri.live{box-shadow:inset 0 0 0 2px var(--sun)}
+  .ev.t-pri.open,.ad.t-pri.open{box-shadow:inset 0 0 0 2px var(--ink)}
+  .sc-legend .t-pri .kd{background:var(--fld);box-shadow:inset 0 0 0 1.5px var(--line2)}
+  @media (hover:hover){.iconbtn:not(.sm,[disabled]):hover,button.ev.t-pri:hover{background:var(--fld);box-shadow:inset 0 0 0 1.5px var(--ink)}}
   .lk[aria-pressed="true"]>span::after{border-color:var(--d-ink)}
-  .menu{box-shadow:0 18px 50px var(--far),inset 0 0 0 1px var(--rim)}
+  .seg button[aria-pressed="true"]:not(.present,.late),.seg button.fx-slide::before{background:var(--fld);box-shadow:0 1px 4px var(--far)}
+  .menu{color-scheme:light;color:var(--ink);box-shadow:0 18px 50px var(--far),inset 0 0 0 1px var(--rim)}      /* also when it opens from the bar over a photograph */
   dialog.dlg::backdrop{background:rgba(16,24,52,.34)}
 
   /* ---- the window ---- */
@@ -159,7 +170,8 @@
   }
   /* the first visit: the courses are great round windows side by side, with their words inside */
   @media (min-width:761px){
-    .pick{align-items:flex-start;justify-content:center;gap:var(--g);padding:calc(var(--barh) + 104px) var(--pad) 26px;overflow:visible;--g:clamp(20px,3vw,44px);--k:2;--dd:min((100vw - 2*var(--pad) - (var(--k) - 1)*var(--g))/var(--k),100svh - var(--barh) - 130px)}
+    .pick{align-items:flex-start;justify-content:center;gap:var(--g);padding:calc(var(--barh) + var(--hd)) var(--pad) 26px;overflow:visible;--hd:104px;--g:clamp(20px,3vw,44px);--k:2;--dd:min((100vw - 2*var(--pad) - (var(--k) - 1)*var(--g))/var(--k),100svh - var(--barh) - var(--hd) - 26px)}
+    .pick:has(h1 .lnk){--hd:calc(clamp(34px,4.4vw,64px)*1.08 + 72px)}      /* the way to the other courses stands under the question */
     .pick:has(.win:nth-of-type(3)){--k:3}
     .pick h1{top:calc(var(--barh) + 14px);text-shadow:none}
     .pick .win{flex:none;width:var(--dd);height:var(--dd);align-items:center;padding:0 calc(var(--dd)*.15) calc(var(--dd)*.1);border-radius:50%;text-align:center}
@@ -184,13 +196,13 @@
       .win small{font-size:14px}
     }
     .pick{color-scheme:dark;color:var(--ink)}
-    body:has(.pick) header.bar{position:absolute}
     #bg{position:absolute;height:100svh}      /* a screen that is longer than the phone takes its window along */
     #bg>:is(img,.depth){--open:circle(var(--lr) at 50% calc(var(--lb) - var(--lr) - var(--pt)));top:var(--pt);height:calc(max(var(--lb),var(--lw)) - var(--pt));clip-path:var(--open)}
     #bg::before{content:"";display:block;position:absolute;z-index:auto;inset:0;opacity:0;background:#02040B;clip-path:circle(var(--lr) at 50% calc(var(--lb) - var(--lr)))}      /* over the photograph of a film there is night (--pt: where it begins) */
     #bg::after{content:"";display:block;position:absolute;z-index:1;inset:0 0 auto;height:calc(var(--barh) + 44px);opacity:0;background:linear-gradient(180deg,rgba(2,4,11,.6),rgba(2,4,11,.42) 40%,rgba(2,4,11,0))}      /* for the words of the bar */
     #bg:has(>.on)::before,#bg:has(>.on)::after{opacity:1}
     body:has(.home,.course,.plc,.pick) header.bar{position:relative;background:none;color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
+    body:has(.pick) header.bar{position:absolute}
     &:has(.home,.course,.plc,.pick,.player,.les>.les-page:not(.doc)){--tip:#02040B}      /* the top of the screen is in the window (barColor() in app.js) */
     /* an exam, the daily practice: the Moon or the film stands in the window, and a photograph is seen as far down as the words begin.
        While there is a question only the bar stands in it, and the words pass under it */

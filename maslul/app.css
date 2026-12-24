@@ -451,6 +451,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   a.now small{font-size:15px}
   .pick{flex-direction:column;overflow:visible}
   .pick h1{top:calc(74px + env(safe-area-inset-top,0px));text-align:start;font-size:33px}
+  .pick h1 .lnk{margin-inline:0}
   .win{flex:1 0 41svh;padding:0 20px 24px}
   .win::before{background:linear-gradient(0deg,var(--v9),var(--v7) 40%,var(--v5) 62%,transparent 94%),linear-gradient(180deg,var(--v7),transparent 36%)}
   .win:nth-of-type(1){flex-basis:max(41svh + 60px,350px)}      /* the question of the page stands over it */
@@ -1132,7 +1133,7 @@ body.in-player{--foot:0px}
 .rk-choose-h .rk-av{width:72px;flex:none}
 .rk-choose-h h2{font-size:22px;font-weight:600}
 .rk-pers{display:grid}
-.rk-per{display:grid;grid-template-columns:22px minmax(0,1fr);gap:2px 14px;align-items:center;text-align:start;padding:14px 0;border-top:1px solid var(--hair);color:var(--ink)}
+.rk-per{display:grid;grid-template-columns:22px minmax(0,1fr);gap:2px 14px;align-items:center;text-align:start;padding:14px 0;border:0;border-top:1px solid var(--hair);background:none;color:var(--ink)}
 .rk-per b{font-size:17px;font-weight:600}
 .rk-per span{grid-column:2;font-size:15px;color:var(--ink2);line-height:1.5}
 .rk-per::before{content:"";width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink2)}
@@ -1195,7 +1196,7 @@ body.in-player{--foot:0px}
 .rk-back-to .ic{width:18px;height:18px}
 .rk-words{display:flex;flex-direction:column;gap:6px;line-height:1.6}
 .rk-mk{display:flex;gap:6px;flex-wrap:wrap}
-.rk-mk button,.rk-show{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line2);font-weight:600;font-size:15px;align-self:flex-start}
+.rk-mk button,.rk-show{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line2);background:none;font-weight:600;font-size:15px;align-self:flex-start}
 .rk-mk button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
 .rk-fail{display:flex;flex-direction:column;gap:10px}
 @media (prefers-reduced-motion:reduce){.rk-status.wait>i,.rk-thinking i,.rk-mic-dot{animation:none!important;transition:none!important}}
@@ -1610,7 +1611,7 @@ a.mng-c{display:flex;align-items:center;gap:16px 22px}
 .mng-msgr .fold>summary{min-height:50px;font-size:16px;border-top:0}
 .mng-msgr .fold>summary .num{font-size:15px}
 .mng-msgr+.mng-msgr{border-top:1px solid var(--hair)}
-.mng input[type=date].in{min-width:168px;color-scheme:dark}
+.mng input[type=date].in{min-width:168px}
 #ovActs{margin:4px 0 30px}
 .mng-bulk{margin:18px 0 8px}
 .mng-bulk .mng-row{margin-top:0}
@@ -1827,10 +1828,9 @@ a.mng-c{display:flex;align-items:center;gap:16px 22px}
   :is(#bg,.shade).look::before{display:none}
   :is(#bg,.shade).look::after{background:linear-gradient(180deg,var(--v7),transparent var(--barh))}
   .lks{gap:24px}
-  .lks-2{gap:18px}
-  .lks-2 .lk-g{align-items:flex-end;gap:2px;margin:0;padding:8px 0 0;overflow:visible}
-  .lks-2 .lk{--w:52px;width:58px}
-  .lks-2 .lk b{min-height:2.5em}
+  .lks-2{flex-direction:column;gap:24px}
+  .lks-2 .lk-g{align-items:flex-end}
+  .lks-2 .lk{width:84px}
   .lks-h{margin-top:-18px}
   .lks-h h1{font-size:30px}
   .lks h2{margin-bottom:8px;font-size:18px}
