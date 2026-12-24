@@ -2117,6 +2117,12 @@ class Mind {
       this.hold = null;
     }
     a.frozen = false;
+    const w = pri > 1 && this.D.waits.find((w) => w.a === a);
+    if (w) {
+      // what waited for the other one to finish is given up, like a sentence that is cut
+      w.p.over = true;
+      if (w.p.keep && w.p.t > 0.5) this.left = { s: w.p, t: this.st.time };
+    }
     if (!s || pri < 1) return;
     if (s.keep && s.t > 0.5 && a.speaking) {
       a.pause();
@@ -2154,7 +2160,7 @@ class Mind {
     this.D.log?.(this.name, key || label);
   }
   free() {
-    return !this.inScene && this.pri <= 1 && !this.asleep && !this.hold && !this.a.speaking && !this.left;
+    return !this.inScene && this.pri <= 1 && !this.asleep && !this.hold && !this.a.speaking && !this.left && !this.D.waits.some((w) => w.a === this.a);
   }
   *tic() {
     const k = any(TICS[this.name].filter((x) => x !== this.lastTic));
@@ -2254,12 +2260,8 @@ class Mind {
     if (a.mode === 'fly') a.vx += (a.x > this.st.pointer.x ? 1 : -1) * 60;
   }
   quick(ctx) {
-    const e = this.line(ctx),
-      o = this.st.other(this.a),
-      p = o?.speaking ? o.pause() : null,
-      s = this.a.talk(e[0], { quip: true });
+    const s = this.a.talk(this.line(ctx)[0], { quip: true });
     this.D.lastTalk = this.st.time + s.d;
-    if (p) this.D.waits.push({ a: o, p, s });
     return s;
   }
   tick(dt) {
@@ -2633,7 +2635,7 @@ class Mind {
       yield d;
       const h = a.head2;
       st.emote(h.x + S * 0.16, h.y - S * 0.2, any(['z', 'Z', 'z']), 'zzz', rnd(10, 44));
-      if (chance(0.06)) {
+      if (chance(0.06) && !st.other(a)?.speaking) {
         a.talk(this.D.deck.draw(this.name + '.dream', LINES[this.name].dream));
       }
       if (way === 'stand' && chance(0.12)) {
@@ -2682,6 +2684,10 @@ class Mind {
     const a = this.a,
       D = this.D,
       G = this.is('gabai');
+    if (type === 'wait') {
+      D.waits.push({ a, ...d, t: this.st.time });
+      return;
+    }
     if (type === 'cut') {
       d.over = true;
       if (d.keep && d.t > 0.5) this.left = { s: d, t: this.st.time };
@@ -3019,7 +3025,7 @@ export class Director {
       this.log?.(a.name, 'gave up');
       return false;
     }
-    if (up && chance(0.55)) {
+    if (up && !st.other(a)?.speaking && chance(0.55)) {
       const e = m.line('hand');
       a.face(e[1]);
       const s = a.talk(e[0], { quip: true });
@@ -3074,8 +3080,9 @@ export class Director {
     if (!(yield* this.turn(a, must))) return;
     const o = this.st.other(a),
       t0 = this.st.time;
-    // an answer to the learner does not wait: the other one stops in the middle and goes on later
-    yield () => !o?.speaking || must === true || this.st.time - t0 > 12;
+    // nobody starts over a sentence, also not over one that was stopped and still has to be finished.
+    // An answer to the learner does not wait: the other one stops in the middle and goes on later
+    yield () => (!o?.speaking && !a.speaking && !this.waits.length) || must === true || this.st.time - t0 > 12;
     if (o?.speaking) {
       o.mind.park(2);
       if (o.speaking) o.hush();
@@ -3191,14 +3198,13 @@ export class Director {
       this.sv = 0;
       this.fast();
     }
-    this.waits = this.waits.filter(({ a, p, s }) => {
+    this.waits = this.waits.filter(({ a, p, s, t }) => {
       if (a.say) {
         p.over = true;
         return false;
       }
-      if (!s.over) return true;
-      if (a.mind.hold) return true;
       if (p.over) return false;
+      if ((!s.over && st.time - t < 20) || a.mind.hold || st.other(a)?.speaking) return true;
       a.resume(p);
       return false;
     });
@@ -3894,7 +3900,7 @@ export class Director {
           yield rnd(0.7, 1.3);
           const w = st.time - t0;
           // a short remark when the answer takes a while: not at once, not every time
-          if (!a.speaking && n < 2 && (w > 9 ? st.time - said > 6 : say && !n && w > 2.4)) {
+          if (!a.speaking && !st.other(a)?.speaking && n < 2 && (w > 9 ? st.time - said > 6 : say && !n && w > 2.4)) {
             const e = a.mind.line('wait');
             a.face(e[1]);
             a.talk(e[0], { quip: true });
