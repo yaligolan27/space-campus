@@ -4,5 +4,6 @@
   "fields-60km.webp": { "km": [60, 60], "by": "Contains modified Copernicus Sentinel data 2023 (Sentinel-2, 2023-07-14)", "license": "Copernicus open licence" },
   "fields-12km.webp": { "km": [12, 12], "by": "Contains modified Copernicus Sentinel data 2023 (Sentinel-2, 2023-07-14)", "license": "Copernicus open licence" },
   "fields-3km.webp": { "km": [3, 3], "by": "USDA NAIP / USGS", "license": "public domain" },
-  "farm-1km.webp": { "km": [1, 1], "by": "USDA NAIP / USGS", "license": "public domain" }
+  "farm-1km.webp": { "km": [1, 1], "by": "USDA NAIP / USGS", "license": "public domain" },
+  "heat-march.webp": { "km": "the whole Earth, one point to a degree", "by": "NASA CERES EBAF, March 2018, through NASA GIBS", "license": "public domain", "about": "Red = heat that leaves, W/m2 x 0.6. Green = share of the sunlight that comes back, x 255. Read by courses/spaceeng/chapters/05-thermal/sims/01-heat.js" }
 }
