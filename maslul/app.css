@@ -1581,6 +1581,7 @@ a.mng-c{display:flex;align-items:center;gap:16px 22px}
 .meter.two{position:relative}
 .meter.two>i{position:absolute;inset-block:0;inset-inline-start:0}
 .meter.two>i:first-child{opacity:.38}
+#mngIn>.mng-acts{margin:16px 0}
 .fold.mng-ih>summary{align-items:center;padding:14px 0;font-size:17px}
 .mng-ih>summary .grow{display:grid;gap:8px;min-width:0}
 .mng-ih>summary .grow .num{margin:0;font-size:15px;line-height:1.5}
