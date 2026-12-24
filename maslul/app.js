@@ -15,6 +15,7 @@
      #/settings               the daily practice, films and sounds, my account
      #/settings/look          the look of the campus (docs/looks.md): light or dark, background, colours, font, how a topic is read
      #/contact, #/request-course   a message to the campus team, and the request for a new course (a short questionnaire)
+     #/messages               what the campus team or the learner's manager wrote to them (sent from #/manage/messages)
      #/manage                 for admins, course owners and commanders: people and permissions, courses, a commander's people, inquiries (maslul/manage.js)
      #/in-person              the in-person courses, kept apart: each has its own system (schedule, attendance, practice)
    The in-person system of Apollo is "a campus of one course" in the same screens:
@@ -1044,8 +1045,8 @@
   }
   function menuRows() {
     var h = hint() || {}, st = SYS_LINKS.staff, o = COURSES[SYS_COURSE], out;
-    if (!SP.sys) return [{ u: setHref(), n: 'הגדרות' }, member() ? { u: '#/sys', n: 'מערכת ' + o.name } : { u: '#/in-person', n: 'קורסים פרונטליים' },
-      { u: '#/contact', n: 'יצירת קשר' }, { u: '#/request-course', n: 'בקשה לקורס חדש' }];
+    if (!SP.sys) return (news().all ? [{ u: '#/messages', n: 'הודעות', b: news().n ? '<span class="badge" aria-label="' + esc(newsSay()) + '">' + news().n + '</span>' : '' }] : []).concat([{ u: setHref(), n: 'הגדרות' }, member() ? { u: '#/sys', n: 'מערכת ' + o.name } : { u: '#/in-person', n: 'קורסים פרונטליים' },
+      { u: '#/contact', n: 'יצירת קשר' }, { u: '#/request-course', n: 'בקשה לקורס חדש' }]);
     if (!member()) return [{ u: '../account/index.html', n: 'החשבון שלי' }, { u: '#/', n: 'קמפוס חלל' }];      /* the door of the system (sysGate) */
     out = h.t || h.k ? [{ u: SYS_LINKS.checkin, n: 'נוכחות' }] : [];
     out.push({ u: SYS_LINKS.riki, n: 'מלמדים את ריקי' });
@@ -1291,7 +1292,7 @@
     return { h: 'סיכום ומבחן תרגול', p: 'הושלמו כל הנושאים של פרק ' + ch.num + '.', b: 'להמשיך', u: stageHref(ch, 'sum') };
   }
   function leadHtml(x) {
-    return '<h1>' + esc(x.h) + '</h1>' + (x.p ? '<p>' + esc(x.p) + '</p>' : '') + (x.wk ? weekHtml(x.wk) : '') + '<div class="acts"><a class="btn" href="' + x.u + '">' + esc(x.b) + '</a>' + (x.more ? '<a class="lnk" href="' + x.more[0] + '">' + esc(x.more[1]) + '</a>' : '') + '</div>';
+    return (x.news || '') + '<h1>' + esc(x.h) + '</h1>' + (x.p ? '<p>' + esc(x.p) + '</p>' : '') + (x.goal ? '<p class="goal">' + esc(x.goal) + '</p>' : '') + (x.wk ? weekHtml(x.wk) : '') + '<div class="acts"><a class="btn" href="' + x.u + '">' + esc(x.b) + '</a>' + (x.more ? '<a class="lnk" href="' + x.more[0] + '">' + esc(x.more[1]) + '</a>' : '') + '</div>';
   }
   /* The Moon of the daily practice: it fills with light with every answer, and a full moon is a day that was done. The real
      Moon, from two maps of NASA (tools/moon_map.py): every dot has its colour, how its ground leans and how high the hills
@@ -1390,6 +1391,40 @@
     var a = courseAt(s, o);
     return o.cat.status === 'draft' ? 'טיוטה, רק מנהלים רואים' : has(cz().h, o.id) && runs(o) ? 'מוסתר, רק מי שקיבל גישה רואה' : a.of && a.dn === a.of ? 'הושלם' : a.dn ? a.dn + ' מתוך ' + a.of + ' נושאים' : a.on ? 'התחלת' : 'עוד לא התחלת';
   }
+  /* What the campus team or the learner's manager wrote to them, and until when a course is to be finished. Both come with
+     the account (campus/auth.js, the hint), so the home says them at once; the words of a message are read only on its screen */
+  function news() { return (!SP.sys && (hint() || {}).ms) || {}; }
+  function newsSay() { var m = news(); return m.n > 1 ? m.n + ' הודעות חדשות' : 'הודעה חדשה' + (m.by ? ' מאת ' + m.by : ''); }
+  function newsHtml() { return news().n ? '<a class="lnk news" href="#/messages">' + esc(newsSay()) + ic('chev') + '</a>' : ''; }
+  function goalText(s, o) {
+    var g = ((hint() || {}).gl || []).filter(function (x) { return x.c === o.id; })[0], a = g && courseAt(s, o), left = a ? a.of - a.dn : 0, d, n, day;
+    if (!left) return '';                        /* no goal, or everything was finished */
+    d = Math.round((Date.parse(g.due + 'T12:00:00') - Date.parse(dayKey(Date.now()) + 'T12:00:00')) / 864e5) + 1; day = fmtT(Date.parse(g.due + 'T12:00:00'), { day: 'numeric', month: 'numeric' });
+    if (d < 1) return 'היעד היה לסיים עד ' + day + '. נשארו ' + topicsText(left) + '.';
+    n = left / d > 1 ? Math.ceil(left / d) : Math.ceil(7 * left / Math.max(d, 7));
+    return 'היעד: לסיים עד ' + day + ', ' + (n === 1 ? 'נושא אחד' : 'כ-' + n + ' נושאים') + (left / d > 1 ? ' ביום' : ' בשבוע') + '.';
+  }
+  var MSGS = { u: '', list: null, on: {} };      /* read before in this visit: drawn at once; on: the ones that were new when the screen was opened */
+  function messagesScreen() {
+    var pr = practice(state()), at = location.hash, u = meNow();
+    if (MSGS.u !== u) MSGS = { u: u, list: null, on: {} };
+    APP.innerHTML = bar(pr) + '<main class="wrap narrow msgs" id="main"><div class="hello"><h1>הודעות</h1></div><div id="msgs" aria-live="polite">' + (MSGS.list ? msgsHtml() : '<p class="mut">טוען…</p>') + '</div></main>' + tabbar(pr);
+    beside(SYS_WALL);
+    rpc('my_messages', { p_seen: true }).then(function (l) {
+      var had = JSON.stringify([MSGS.list, MSGS.on]), box = document.getElementById('msgs');
+      MSGS.list = Array.isArray(l) ? l : []; MSGS.list.forEach(function (m) { if (m['new']) MSGS.on[m.id] = 1; m['new'] = 0; });
+      if (location.hash === at && box && had !== JSON.stringify([MSGS.list, MSGS.on])) box.innerHTML = msgsHtml();
+      if (news().n) acct(true).catch(function () {});      /* they were read: the number beside the row goes */
+    }, function (e) {
+      var box = document.getElementById('msgs'); if (location.hash !== at || !box || MSGS.list) return;
+      box.innerHTML = '<p>' + esc(errText(e)) + '</p><button class="btn ghost sm" type="button">לנסות שוב</button>'; box.querySelector('button').addEventListener('click', messagesScreen);
+    });
+  }
+  function msgsHtml() {
+    return !MSGS.list.length ? '<p class="mut">עוד אין הודעות.</p>' : '<ul class="msg-l">' + MSGS.list.map(function (m) {
+      return '<li' + (MSGS.on[m.id] ? ' class="new"' : '') + '><small>' + esc((m.by || 'צוות הקמפוס') + ', ' + dateOf(m.at)) + '</small><p>' + esc(m.body) + '</p></li>'; }).join('') + '</ul>';
+  }
+
   function campus() {
     var s = state(), pr = practice(s), list = shownCourses(), open = list.filter(function (o) { return !locked(o); }), many = list.length > ROW, row = list;
     if (open.length && !member() && !manages() && !begun(s)) { firstVisit(s, open); return; }
@@ -1402,10 +1437,10 @@
     function words(id) {
       if (!id && away(C)) { var y = step(s); y.pic = SYS_WALL; return y; }
       if (!id) return { h: 'עוד אין קורס פתוח', p: list.length ? 'לקורסים שכאן למטה אפשר לבקש גישה.' : 'כשתהיה לך גישה לקורס, הוא יופיע כאן.', b: 'יצירת קשר', u: '#/contact', pic: SYS_WALL };
-      return inCourse(COURSES[id], function () { var x = step(s); x.pic = C.cat.wall; x.more = ['#/course/' + C.id, 'כל הפרקים']; return x; });
+      return inCourse(COURSES[id], function () { var x = step(s); x.goal = goalText(s, C); x.pic = C.cat.wall; x.more = ['#/course/' + C.id, 'כל הפרקים']; return x; });
     }
     function tile(id, pic, name, sm, f, k) { return '<button type="button" class="crs" data-course="' + id + '" aria-pressed="' + (id === HOME) + '">' + (k || '') + porthole(pic, f) + '<b>' + esc(name) + '</b><small>' + esc(sm).replace(/ נושאים$/, '<span class="only-d">$&</span>') + '</small></button>'; }
-    var x = words(HOME), kinds = byKind(row);
+    var x = words(HOME), kinds = byKind(row); x.news = newsHtml();
     APP.innerHTML = bar(pr) + '<main class="home" id="main"><div class="lead" id="lead" aria-live="polite">' + leadHtml(x) + '</div><div class="shelf"><div class="crss' + (kinds.length > 1 ? ' kinds' : '') + '" role="group" aria-label="הקורסים">' +
       kinds.map(function (g) { return g[1].map(function (o, i) {
         var k = g[0] && !i ? '<span class="kindw">' + g[0] + '</span>' : '';
@@ -1417,7 +1452,7 @@
     backdrop(x.pic, '', BG.querySelector('.way') && APP.querySelector('.crs[aria-pressed="true"] .pw')); dayMoon();      /* on the way in the picture of the sign-in is still there, and the photograph opens over it out of its window */
     APP.onclick = function (e) {
       var b = e.target.closest && e.target.closest('button[data-course]'); if (!b) return;
-      var id = b.getAttribute('data-course'), y = words(id);
+      var id = b.getAttribute('data-course'), y = words(id); y.news = newsHtml();
       if (id === HOME) { location.hash = (y.more ? y.more[0] : y.u); return; }       /* the chosen one again: into it */
       HOME = id;
       [].forEach.call(APP.querySelectorAll('button[data-course]'), function (q) { q.setAttribute('aria-pressed', String(q === b)); });
@@ -1436,7 +1471,7 @@
      already its first lesson. Nothing else yet, since there is nothing in the other places. More than three courses are a wall */
   function firstVisit(s, open) {
     var first = open.filter(function (o) { return courseKind(o) === 'base' || has(cz().e, o.id); }); if (!first.length) first = open;      /* a deep course is offered at once only to who was given it */
-    windows(s, first, first.length < shownCourses().length ? ' <a class="lnk" href="#/courses">כל הקורסים</a>' : '');
+    windows(s, first, (news().n ? ' ' + newsHtml() : '') + (first.length < shownCourses().length ? ' <a class="lnk" href="#/courses">כל הקורסים</a>' : ''));
     var way = BG.querySelector('.way'); if (!way) return;      /* straight from the sign-in: its picture goes when the photographs of the windows are here */
     BG_ASKED = true; Promise.all([].map.call(APP.querySelectorAll('.win>img'), function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })).then(function () { setTimeout(function () { way.remove(); }, 760); });
   }
@@ -4906,7 +4941,7 @@
     if (m.dn || m.full || run > 1) f.push([run === 1 ? 'יום ברצף' : 'ימים ברצף', run]);
     n = away(o) ? { s: 'הקורס הפרונטלי שלך', h: 'ההתקדמות שלך נמצאת במערכת הקורס', b: 'למערכת הקורס', u: SYS_LINKS.me } :      /* [Apollo adaptation] learnt in its system: what was learnt here before stays, and the rest is there */
       !m.on || on ? { s: m.on ? 'הפרק הבא' : 'הפרק הראשון', h: (m.on ? on : o.chapters[0]).short, b: x.b, u: x.u } : x.all ? { h: x.p, b: x.b, u: x.u } : { s: x.p.replace(/\.$/, ''), h: x.h, b: x.b, u: x.u };
-    return '<h1>' + (!m.on ? 'עוד לא התחלת' : m.dn ? m.dn + ' מתוך ' + topicsText(m.of) : 'התחלת את הקורס') + '</h1><p class="mp-p">' + esc(away(o) ? 'מה שלמדת כאן לפני ההצטרפות למחזור.' : mySay(m)) + '</p>' +
+    return '<h1>' + (!m.on ? 'עוד לא התחלת' : m.dn ? m.dn + ' מתוך ' + topicsText(m.of) : 'התחלת את הקורס') + '</h1><p class="mp-p">' + esc(away(o) ? 'מה שלמדת כאן לפני ההצטרפות למחזור.' : mySay(m)) + '</p>' + (goalText(s, o) ? '<p class="mp-p goal">' + esc(goalText(s, o)) + '</p>' : '') +
       '<div class="mp-n"><p>' + (n.s ? '<small>' + esc(n.s) + '</small>' : '') + '<b>' + esc(n.h) + '</b></p><a class="btn" href="' + n.u + '">' + esc(n.b) + '</a></div>' +
       (f.length ? '<dl class="mp-f">' + f.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>' : '');
   }
@@ -4985,6 +5020,7 @@
     'השם וכתובת המייל של חשבון Google, או שם המשתמש, וטלפון אם הוספת. רואים אותם מנהלי הקמפוס. סיסמה נשמרת מוצפנת, ואף אחד לא רואה אותה.',
     'אחראי/ת של קורס דיגיטלי רואה את השם, המייל וההתקדמות של מי שרשום לקורס שלו או ביקש גישה אליו, ולא יותר.',
     'מנהל/ת שצורפת לרשימה שלו/ה רואה את השם, המייל, ההתקדמות בקורסים הדיגיטליים, ימי הלימוד האחרונים, הרצף, והתוצאה הטובה ביותר בכל מבחן תרגול. את התשובות עצמן לא רואים. מי המנהלים שלך כתוב ב"ההתקדמות שלי".',
+    'מנהל/ת יכולים לקבוע לך תאריך יעד לקורס ולשלוח הודעה בתוך הקמפוס. רואים אותם מי ששלח ומנהלי הקמפוס, וגם אם ההודעה נקראה.',
     'אחרי אישור לקורס פרונטלי: המפקד/ת האישי/ת והסגל הבכיר רואים את כל התוצאות, גם של התרגול היומי, את ההתקדמות ואת הנוכחות, ונעזרים בהן בהערכה. אף תוצאה אינה ציון רשמי בקורס. הם יכולים גם לרשום הערות, כמו פטורים ואישורים.',
     'ההתקדמות, בקורסים הדיגיטליים ובמערכת של קורס פרונטלי, נשמרת בחשבון ועוברת בין מכשירים.',
     'פנייה לצוות ובקשה לקורס חדש: רואים אותן מנהלי הקמפוס.',
@@ -5201,8 +5237,8 @@
       el.removeAttribute('aria-busy');
       window.CampusManage.mount(el, { esc: esc, ic: ic, hint: hint, rpc: rpc, errText: errText, dateOf: dateOf, acct: acct, waiting: inboxShow, first: first,
         win: function (id) { var e = CAT.filter(function (o) { return o.id === id; })[0]; return porthole(e && e.cover, 0, e && e.cover ? null : { ic: 'book' }); },
-        courseName: function (id) { var o = COURSES[id]; return o ? o.n || o.name : ''; }, built: function (id) { return !!COURSES[id]; }, kind: function (id) { var o = COURSES[id]; return o ? courseKind(o) : 'base'; },
-        courseIds: function () { return CAT.map(function (e) { return e.id; }); }, chapter: chapter, day: dayKey, days: daysWord, ago: agoDays });
+        courseName: function (id) { var o = COURSES[id]; return o ? o.name || o.n : ''; }, built: function (id) { return !!COURSES[id]; }, kind: function (id) { var o = COURSES[id]; return o ? courseKind(o) : 'base'; },
+        courseIds: function () { return CAT.map(function (e) { return e.id; }); }, chapter: chapter, chapterAt: function (id, n) { var o = COURSES[id]; return o ? o.chapters.filter(function (c) { return c.num === n; })[0] || null : null; }, day: dayKey, days: daysWord, ago: agoDays, minutes: longText });
     }, function () {
       if (!el.isConnected) return;
       el.removeAttribute('aria-busy');
@@ -5265,6 +5301,7 @@
     else if (h === '#/practice') practicePlace();
     else if (h === '#/practice/go' || h === '#/practice/more') practiceRound(h === '#/practice/more');
     else if (h === '#/me') myScreen();
+    else if (h === '#/messages') messagesScreen();
     else if (h === '#/contact') inquiryScreen('contact');
     else if (h === '#/request-course') inquiryScreen('course');
     else if (h === '#/manage' || h.indexOf('#/manage/') === 0) manageScreen();

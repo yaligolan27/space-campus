@@ -157,6 +157,19 @@ const OVER = { people: { all: 6, today: 2, week: 4, prev_week: 1, never: 1, quie
   courses: [{ course_id: 'apollo', title: 'התהליך המבצעי', status: 'active', enroll_mode: 'open', started: 3, finished: 1, progress: 41.6, exam: 77.2 }, { course_id: 'satcom', title: 'יסודות תקשורת לוויינית', status: 'hidden', enroll_mode: 'staff', started: 0, finished: 0, progress: null, exam: null }],
   hard: [{ course_id: 'apollo', ch: ch2.id, title: 'x', pct: 58, n: 4 }], system: { errors_24h: 0, errors_users: 0, backup_at: '2026-12-14T00:15:00Z', db_bytes: 31457280, registration: 'open' }, roles: { admins: 1, managers: 2, owners: 1, links: 1 } };
 const STATS = { p2: { day: '2026-12-13', c: { apollo: [12, LESSONS] } }, p3: { day: '2026-11-20', c: { apollo: [3, LESSONS] } } };
+/* what the second layer of the management answers (migration 20261224180000): who needs attention, a course by its chapters, goals, messages */
+const PULSE = { today: 2, all: 6, attention: [
+    { why: 'late', email: 'dana@example.org', name: 'דנה לוי', id: 'p3', course_id: 'apollo', day: '2026-12-12', done: 12, total: LESSONS, managers: ['gal@example.org'] },
+    { why: 'exam', email: 'yoav@example.org', name: 'יואב כהן', id: 'p2', course_id: 'apollo', ch: ch2.id, title: 'x', pct: 55, day: '2026-12-10', managers: [] },
+    { why: 'invited', email: 'noa@example.org', name: null, id: null, day: '2026-12-11', managers: [] }],
+  week: { minutes: 312, topics: 14, exams: 2 }, path: { all: 6, started: 4, chapter: 2, course: 1 }, goals: { all: 2, done: 0, ok: 1 },
+  feed: [{ k: 'exam', day: '2026-12-14', email: 'dana@example.org', name: 'דנה לוי', id: 'p3', course_id: 'apollo', ch: ch1.id, title: 'x', pct: 85, n: 1 }, { k: 'joined', day: '2026-12-13', email: null, name: 'א, ב, ג', n: 3 }, { k: 'topics', day: '2026-12-13', email: 'yoav@example.org', name: 'יואב כהן', id: 'p2', course_id: 'apollo', n: 4 }],
+  teams: [{ email: 'gal@example.org', name: 'גל שחר', people: 4, week: 1, progress: 22, exam: 70, late: 1 }] };
+const INSIGHT = { started: 5, finished: 1, week: 3, chapters: [{ n: 1, title: 'x', started: 5, done: 3, tried: 3, passed: 3, pct: 84, stopped: 2, topics: [{ n: 1, title: 'נושא ראשון', opened: 5, done: 4, pct: 90, again: 0, stopped: 0 }, { n: 2, title: 'נושא שני', opened: 4, done: 3, pct: 61, again: 2, stopped: 2 }] },
+  { n: 2, title: 'y', started: 0, done: 0, tried: 0, passed: 0, pct: null, stopped: 0, topics: [] }] };
+const PMORE = { topics: [{ ch: ch1.id, n: 1, done: '2026-12-10', pct: 90, tries: 1, title: 'נושא ראשון' }, { ch: ch1.id, n: 2, done: null, pct: 40, tries: 3, title: 'נושא שני' }], minutes: 95, goals: [{ course_id: 'apollo', due: '2026-12-12', start: '2026-12-01', done: 12, total: LESSONS, state: 'late', by_name: 'גל שחר' }],
+  messages: [{ id: 5, body: 'בהצלחה במבחן', at: '2026-12-11T09:00:00Z', seen: null, by: 'גל שחר' }], avg: { apollo: { progress: 35, exam: 72, n: 4 } } };
+const SENT = [{ id: 5, body: 'בהצלחה במבחן', at: '2026-12-11T09:00:00Z', mine: true, by: 'מאיה', to: 2, seen: 1, people: [{ name: 'דנה לוי', email: 'dana@example.org', seen: true }, { name: 'יואב כהן', email: 'yoav@example.org', seen: false }] }];
 const LINKS = [{ id: 'k1', token: 'a'.repeat(32), label: 'הצוות החדש', courses: ['apollo'], manager: 'gal@example.org', manager_name: 'גל שחר', by: 'מאיה', mine: true, state: 'open', uses: 2, max_uses: 10, expires_at: '2027-01-14T10:00:00Z', created_at: '2026-12-13T10:00:00Z', people: ['דנה לוי', 'אורי בן דוד'] },
   { id: 'k2', token: 'b'.repeat(32), label: '', courses: ['apollo'], manager: null, by: 'מאיה', mine: true, state: 'expired', uses: 0, max_uses: null, expires_at: '2026-12-01T10:00:00Z', created_at: '2026-11-01T10:00:00Z', people: [] }];
 const LOG = [{ id: 9, action: 'commander_added', actor: 'מאיה', target: null, details: { email: 'gal@example.org' }, at: '2026-12-14T07:00:00Z' }, { id: 8, action: 'no_such_action', actor: null, target: 'דנה לוי', details: {}, at: '2026-12-13T07:00:00Z' }];
@@ -170,7 +183,7 @@ const INBOX = [
 
 /* the stand-in for assets/campus-auth.js. It keeps a small database of its own (db), so a screen that reads again after an
    action sees what the action did; failAll: every call to the database fails with that code (PGRST202: the functions
-   are not installed yet); fail: one call that fails */
+   are not installed yet); fail: one call that fails; slow: one call that answers only at window.__late() */
 function standIn(cfg) {
   var db = JSON.parse(JSON.stringify(cfg.db || {})), me = cfg.me ? JSON.parse(JSON.stringify(cfg.me)) : null;
   window.__rpc = []; window.__db = db;
@@ -258,6 +271,19 @@ function standIn(cfg) {
       }
       else if (fn === 'admin_set_manager_courses') { db.people.commanders.forEach(function (x) { if (x.email === a.p_email) x.gives = a.p_courses; }); out = { ok: true }; }
       else if (fn === 'admin_overview') out = db.over || {};
+      else if (fn === 'manage_pulse') out = db.pulse && cfg.admin ? db.pulse : db.pulse ? Object.assign({}, db.pulse, { attention: db.pulse.attention.slice(0, 1).map(function (x) { return Object.assign({}, x, { id: null }); }), teams: null }) : {};
+      else if (fn === 'course_insight') out = db.insight || {};
+      else if (fn === 'admin_person_more') out = db.pmore && a.p_user === 'p3' ? db.pmore : { topics: [], minutes: 0, goals: [], messages: [], avg: {} };
+      else if (fn === 'goals_set') {
+        i = { course_id: a.p_course, due: a.p_due, start: '2026-12-14', done: 1, total: 60, state: 'ok', by_name: me.profile.full_name };
+        if (db.pmore) db.pmore.goals = a.p_due ? [i] : [];
+        Object.keys(db.teams || {}).forEach(function (k) { db.teams[k].forEach(function (x) { if (a.p_emails.indexOf(x.email) >= 0) x.goals = a.p_due ? [i] : []; }); });
+        c = a.p_emails.filter(function (m) { return !/^yoav/.test(m); }).length; out = { ok: true, count: c, skipped: a.p_emails.length - c };
+      }
+      else if (fn === 'messages_sent') out = db.sent || [];
+      else if (fn === 'message_send') { db.sent = [{ id: 30, body: a.p_body, at: '2026-12-14T08:20:00Z', mine: true, by: me.profile.full_name, to: a.p_emails.length, seen: 0, people: a.p_emails.map(function (m) { return { name: m, email: m, seen: false }; }) }].concat(db.sent || []); out = { ok: true, id: 30, count: a.p_emails.length, skipped: 0 }; }
+      else if (fn === 'message_delete') { db.sent = db.sent.filter(function (x) { return x.id !== +a.p_id; }); out = { ok: true }; }
+      else if (fn === 'my_messages') { out = JSON.parse(JSON.stringify(db.got || [])); if (a && a.p_seen) { (db.got || []).forEach(function (x) { x['new'] = false; }); if (cfg.note.ms) cfg.note.ms.n = 0; } }
       else if (fn === 'admin_people_stats') out = db.stats || {};
       else if (fn === 'admin_log') out = db.log || [];
       else if (fn === 'admin_person') {
@@ -271,6 +297,7 @@ function standIn(cfg) {
       else if (fn === 'link_end') { db.links.forEach(function (x) { if (x.id === a.p_id) x.state = 'ended'; }); out = { ok: true }; }
       else if (fn === 'admin_inquiries') out = { counts: counts(), inquiries: db.inbox || [] };
       else if (fn === 'admin_set_inquiry') { db.inbox.forEach(function (q) { if (q.id === a.p_id) Object.assign(q, a.p_patch); }); out = { ok: true }; }
+      if (cfg.slow === fn && !window.__go) return new Promise(function (ok) { window.__late = function () { window.__go = 1; ok(JSON.parse(JSON.stringify(out))); }; });
       return Promise.resolve(out == null ? null : JSON.parse(JSON.stringify(out)));
     }
   };
@@ -278,14 +305,14 @@ function standIn(cfg) {
 
 const browser = await chromium.launch();
 const bad = [];
-async function open(hash, { note = LEARNER, me, db = {}, store = partway(), width = 1440, admin = false, failAll = '', fail = '', absent = '', meFails = false, othersFail = false } = {}) {
+async function open(hash, { note = LEARNER, me, db = {}, store = partway(), width = 1440, admin = false, failAll = '', fail = '', absent = '', slow = '', meFails = false, othersFail = false } = {}) {
   const phone = width <= 760;
   const ctx = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce', locale: 'he-IL', timezoneId: 'Asia/Jerusalem' });
   await ctx.addInitScript((st) => {
     if (!sessionStorage.getItem('e2e-seeded')) { sessionStorage.setItem('e2e-seeded', '1'); for (const k of Object.keys(st)) localStorage.setItem(k, st[k]);  }
     navigator.setAppBadge = async (n) => { window.__icon = n; }; navigator.clearAppBadge = async () => { window.__icon = 0; };      /* the number on the icon of an installed campus */
   }, store);
-  await ctx.addInitScript(standIn, { note, me: me === undefined ? (note ? meOf(note, { admin }) : null) : me, db, admin, failAll, fail, absent, meFails, othersFail });
+  await ctx.addInitScript(standIn, { note, me: me === undefined ? (note ? meOf(note, { admin }) : null) : me, db, admin, failAll, fail, absent, slow, meFails, othersFail });
   const page = await ctx.newPage();
   await page.clock.setFixedTime(NOW);
   const errors = [], outside = [], missing = [];
@@ -879,7 +906,7 @@ console.log('6. writing to the team');
 /* ---------- 7. management: who sees what ---------- */
 console.log('7. management: who sees what');
 const DB = () => ({ courses: COURSES, learners: LEARNERS, people: PEOPLE, inbox: INBOX });
-const DBC = () => ({ ...DB(), people: PEOPLE_C, teams: { 'gal@example.org': TEAM }, give: GIVE, over: OVER, stats: STATS, links: LINKS, log: LOG });
+const DBC = () => ({ ...DB(), people: PEOPLE_C, teams: { 'gal@example.org': TEAM }, give: GIVE, over: OVER, stats: STATS, links: LINKS, log: LOG, pulse: PULSE, insight: INSIGHT, pmore: PMORE, sent: SENT });
 const DBT = () => ({ ...DBC(), courses: [] });      /* an account that is only a commander is responsible for no course */
 {
   const { page, done } = await open('/manage', { db: DB() });
@@ -912,7 +939,7 @@ const DBT = () => ({ ...DBC(), courses: [] });      /* an account that is only a
 
 /* ---------- 8. management of a course ---------- */
 console.log('8. management of a course');
-const ADM_TABS = ['#/manage', '#/manage/people', '#/manage/courses', '#/manage/access', '#/manage/links', '#/manage/inbox'];
+const ADM_TABS = ['#/manage', '#/manage/people', '#/manage/courses', '#/manage/access', '#/manage/links', '#/manage/messages', '#/manage/inbox'];
 {
   const { page, done } = await open('/manage/courses', { note: ADMIN, admin: true, db: DB() });
   check('an admin: "ניהול הקמפוס" with a tab for each part', /ניהול הקמפוס/.test(await text(page, '#mng h1')) && same(await hrefs(page, '.mng-tabs a'), ADM_TABS));
@@ -1057,7 +1084,8 @@ const onList = (page) => page.$$eval('#mngAll .mng-p', (l) => l.filter((x) => !x
   await cx.click(); await cx.click(); await drawn(page);
   await page.waitForFunction(() => document.querySelectorAll('#mngInvited .mng-p').length === 1);
   check('cancelling what waits for an address, after the question (campus.admin_cancel_invite)', same(await lastRpc(page, 'admin_cancel_invite'), { p_email: 'noa@example.org' }));
-  check('with every course open there is nothing to give to several people', await count(page, '[data-act="pick"]') === 0);
+  await page.click('[data-act="pick"]');
+  check('with every course open several people get a goal or a message, and no course', same(await page.$$eval('#mngDo option', (l) => l.map((o) => o.value)), ['goal', 'message']));
   await done('manage, people');
 }
 {
@@ -1065,7 +1093,7 @@ const onList = (page) => page.$$eval('#mngAll .mng-p', (l) => l.filter((x) => !x
   const db = DB(); db.courses = COURSES.concat([{ ...COURSES[0], course_id: 'spaceeng', title: 'הנדסת חלל', enroll_mode: 'request', owners: [] }]);
   const { page, done } = await open('/manage/people', { note: ADMIN, admin: true, db });
   await page.click('[data-act="pick"]');
-  check('the choice holds only the courses that are not open to everybody', same(await page.$$eval('#mngBulk option', (l) => l.map((o) => o.value)), ['spaceeng']));
+  check('the choice holds only the courses that are not open to everybody', same(await page.$$eval('#mngBulk [name="course"] option', (l) => l.map((o) => o.value)), ['spaceeng']));
   await page.click('#mngBulk button[type="submit"]');
   check('giving a course to several people needs somebody marked', /לסמן לפחות אדם אחד/.test(await text(page, '#mngBulk .f-msg')) && (await rpcs(page, 'course_invite')).length === 0);
   await page.check('[data-pick="dana@example.org"]'); await page.check('[data-pick="yoav@example.org"]');
@@ -1130,8 +1158,10 @@ console.log('9c. the overview, the permissions, the log');
   await page.hover('#ovDays [data-bar] >> nth=4');
   check('a day of the chart says its number under the pointer', /^19\.11: למדו 4$/.test(await text(page, '#ovRead')) && /19\.11: 4/.test(await page.getAttribute('#ovDays .mng-bars', 'aria-label')), await text(page, '#ovRead'));
   await shot(page, 'manage-overview');
-  await page.click('[data-act="go-people"][data-v="quiet"]'); await drawn(page);
-  check('"מי אלה" opens the people, already narrowed to them', await where(page) === '#/manage/people' && await page.inputValue('#mngF') === 'quiet' && await onList(page) === 'p3');
+  await page.click('[data-act="go-people"][data-v="week"]'); await drawn(page);
+  check('"מי למדו השבוע" opens the people, already narrowed to them', await where(page) === '#/manage/people' && await page.inputValue('#mngF') === 'week' && await onList(page) === 'p2');
+  await page.selectOption('#mngF', 'quiet');
+  check('and the list can show who has not learned for two weeks', await onList(page) === 'p3');
   await go(page, '/manage/log'); await page.waitForSelector('#mngLog');
   check('the log: what was done, by whom, in words', await count(page, '#mngLog li') === 2 && /מונה\/תה מנהל\/ת[\s\S]*מאיה/.test(await text(page, '#mngLog')) && same(await hrefs(page, '.mng-tabs a[aria-current]'), ['#/manage/access']), await text(page, '#mngLog'));
   await done('manage, overview and log');
@@ -1250,9 +1280,9 @@ const unfold = async (page, m) => { if (!(await page.locator(member(m) + ' > det
 {
   const { page, done } = await open('/manage', { note: COMMANDER, me: CMD_ME, db: DBT() });
   await page.waitForSelector('#mngTeam .tm-p');
-  check('"האנשים שלי" is what the management address shows a manager, with the links beside it', /האנשים שלי/.test(await text(page, '#mng h1')) && same(await hrefs(page, '.mng-tabs a'), ['#/manage', '#/manage/links']) && await where(page) === '#/manage');
+  check('"האנשים שלי" is what the management address shows a manager, with the links beside it', /האנשים שלי/.test(await text(page, '#mng h1')) && same(await hrefs(page, '.mng-tabs a'), ['#/manage', '#/manage/links', '#/manage/messages']) && await where(page) === '#/manage');
   check('the list is asked for the manager itself (campus.my_team), and nothing of an admin is asked', same(await lastRpc(page, 'my_team'), { p_commander: null }) && (await rpcs(page)).every((x) => !/^(manage_people|admin_)/.test(x[0])));
-  check('how many learned this week, and who has not signed in', /1[\s\S]*למדו השבוע[\s\S]*מתוך 4 אנשים/.test(await text(page, '#tmHero')) && /הוזמנו, עוד לא נכנסו\s*1/.test(await text(page, '#tmHero')) && await count(page, '#mngTeam .tm-p') === 6, await text(page, '#tmHero'));
+  check('how many learned this week, and how much', /1[\s\S]*למדו השבוע[\s\S]*מתוך 4 אנשים/.test(await text(page, '#tmHero')) && /נושאים השבוע\s*14[\s\S]*שעות למידה השבוע\s*5/.test(await text(page, '#tmHero')) && await count(page, '#mngTeam .tm-p') === 6, await text(page, '#tmHero'));
   const line = await text(page, member('dana@example.org') + ' summary');
   check('a closed line says how much and how well', /למידה אחרונה היום/.test(line) && /12\s*נושאים/.test(line) && /70%\s*במבחנים/.test(line), line);
   for (const m of ['dana', 'uri', 'michal', 'trick', 'ron', 'wait']) await unfold(page, m + '@example.org');
@@ -1346,7 +1376,7 @@ const unfold = async (page, m) => { if (!(await page.locator(member(m) + ' > det
 {
   const { page, done } = await open('/manage', { note: OWNER_CMD, me: { ...meOf(OWNER_CMD, { campus: { owner_of: ['apollo'], commander: true, team: 2 } }), email: 'yoav@example.org' },
     db: { ...DBC(), courses: COURSES.slice(0, 1), teams: { 'yoav@example.org': TEAM.slice(0, 2) } } });
-  check('who is responsible for a course and also a manager: people, courses and links, and the courses open first', same(await hrefs(page, '.mng-tabs a'), ['#/manage/team', '#/manage', '#/manage/links']) && await count(page, 'a.mng-c') === 1 && /הקורסים שבאחריותי/.test(await text(page, '#mng h1')), await hrefs(page, '.mng-tabs a'));
+  check('who is responsible for a course and also a manager: people, courses and links, and the courses open first', same(await hrefs(page, '.mng-tabs a'), ['#/manage/team', '#/manage', '#/manage/links', '#/manage/messages']) && await count(page, 'a.mng-c') === 1 && /הקורסים שבאחריותי/.test(await text(page, '#mng h1')), await hrefs(page, '.mng-tabs a'));
   await page.click('.mng-tabs a[href="#/manage/team"]'); await drawn(page);
   await page.waitForSelector('#mngTeam .tm-p');
   check('the other tab is their own people', await where(page) === '#/manage/team' && await count(page, '#mngTeam .tm-p') === 2 && same(await hrefs(page, '.mng-tabs a[aria-current]'), ['#/manage/team']));
@@ -1430,13 +1460,90 @@ const unfold = async (page, m) => { if (!(await page.locator(member(m) + ' > det
   await done('course progress');
 }
 
+/* ---------- 11b. who needs attention, goals, messages, a course by its chapters ---------- */
+console.log('11b. attention, goals, messages, a course by its chapters');
+const GOT = [{ id: 7, body: 'שורה אחת\nושורה שנייה', at: '2026-12-14T07:00:00Z', new: true, by: 'גל שחר' }, { id: 5, body: '<img src=x onerror="window.__x=1">', at: '2026-12-11T09:00:00Z', new: false, by: null }];
+{
+  const more = { sum: TEAM[0].sum, chapters: [{ course_id: 'apollo', ch: ch1.id, title: 'x', done: 1, pct: 85, last_pct: 70, passed: true }], auth: {}, days: {} };
+  const { page, done } = await open('/manage', { note: ADMIN, admin: true, db: { ...DBC(), more } });
+  await page.waitForSelector('#ovNeed');
+  const N = await text(page, '#ovNeed');
+  check('who needs attention, by reason and by name, the most urgent open', /3 אנשים/.test(N) && await count(page, '#ovNeed .fold') === 3 && await count(page, '#ovNeed .fold[open]') === 1 && /התאריך של היעד עבר[\s\S]*דנה לוי[\s\S]*12 מתוך \d+ נושאים, היעד היה 12\.12\.2026/.test(N) && same(await hrefs(page, '#ovNeed .fold[open] a'), ['#/manage/person/p3']), N);
+  check('what happened lately, the way of the learners, the managers side by side', /דנה לוי[\s\S]*מבחן התרגול של פרק 1 באפולו|דנה לוי[\s\S]*מבחן התרגול של פרק 1/.test(await text(page, '#ovFeed')) && /3 אנשים הצטרפו/.test(await text(page, '#ovFeed')) && /פתחו חשבון\s*6[\s\S]*סיימו קורס שלם\s*1/.test(await text(page, '#ovPath')) && /גל שחר[\s\S]*1 מתוך 4 למדו השבוע, התקדמות ממוצעת 22%/.test(await text(page, '#ovTeams')) && same(await hrefs(page, '#ovTeams a'), ['#/manage/team/gal%40example.org']), await text(page, '#ovTeams'));
+  await page.click('#ovNeed .fold[open] [data-act="write"]'); await drawn(page); await page.waitForSelector('#msgNew');
+  check('one press opens a message to them, with words that fit the reason', await where(page) === '#/manage/messages' && await page.inputValue('#msgTo') === 'pick' && /התאריך שקבענו/.test(await page.inputValue('#msgT')) && /דנה לוי/.test(await text(page, '#msgNew')) && await text(page, '#msgNew [type="submit"]') === 'לשלוח');
+  await page.fill('#msgT', 'מה שלומך?'); await page.click('#msgNew [type="submit"]'); await drawn(page); await page.waitForFunction(() => document.querySelectorAll('[data-msg]').length === 2);
+  check('sent (campus.message_send), and the list says who read', same(await lastRpc(page, 'message_send'), { p_emails: ['dana@example.org'], p_body: 'מה שלומך?', p_commander: null }) && /ההודעה נשלחה/.test(await text(page, '.mng-note')) && await page.inputValue('#msgT') === '' && /1 מתוך 2 קראו/.test(await text(page, '[data-msg="5"]')));
+  await page.click('#msgNew [type="submit"]');
+  check('an empty message is not sent', /צריך לכתוב/.test(await text(page, '#msgNew .f-msg')) && (await rpcs(page, 'message_send')).length === 1);
+  check('to whom: everyone active, by course, by manager, by state, and never oneself', same(await page.$$eval('#msgTo option', (l) => l.map((o) => o.value)), ['all', 'never', 'quiet', 'managers', 'm:gal@example.org', 'c:apollo']) && await page.$eval('#msgTo option', (o) => /\(3\)/.test(o.textContent)), await page.$$eval('#msgTo option', (l) => l.map((o) => o.value + ' ' + o.textContent)));
+  await page.click('[data-msg="5"] summary'); const mx = page.locator('[data-msg="5"] [data-act="msg-x"]'); await mx.click(); await mx.click(); await page.waitForFunction(() => document.querySelectorAll('[data-msg]').length === 1);
+  check('deleting one asks first (campus.message_delete)', same(await lastRpc(page, 'message_delete'), { p_id: '5' }));
+  await go(page, '/manage'); await page.waitForSelector('#ovNeed'); await page.click('#ovNeed .fold:last-child summary'); await page.click('#ovNeed .fold:last-child [data-act="write"]'); await drawn(page); await page.waitForSelector('#msgNew');
+  check('who has no account yet can be reached only by mail', await count(page, '#msgNew [type="submit"]') === 0 && await count(page, '[data-act="msg-mail"]') === 1 && /אין עוד חשבון/.test(await text(page, '#msgNew')));
+  await go(page, '/manage/person/p3'); await page.waitForSelector('#prGoal [data-goal]'); await page.waitForSelector('.mng-tp', { state: 'attached' });
+  const P = await page.evaluate(() => document.querySelector('#mng').textContent);
+  check('one account: the time, where they are, topic by topic, beside the others', /שעה ו-35 דקות/.test(P) && /פרק 1, נושא 2/.test(P) && /3 ניסיונות בבוחן/.test(P) && /הממוצע של שאר הלומדים: 35%/.test(P) && /התאריך עבר/.test(P) && /בהצלחה במבחן[\s\S]*עוד לא נקראה/.test(P), P.slice(0, 900));
+  const gx = page.locator('#prGoal [data-act="goal-x"]'); await gx.click(); await gx.click(); await page.waitForSelector('#prGoal [data-goal]', { state: 'detached' });
+  check('a goal is taken off after a question', same(await lastRpc(page, 'goals_set'), { p_emails: ['dana@example.org'], p_course: 'apollo', p_due: null, p_commander: null }));
+  await page.fill('#prGoal [name="due"]', '2027-01-20'); await page.click('#prGoal [type="submit"]'); await page.waitForSelector('#prGoal [data-goal]');
+  check('and set, with a course and a date (campus.goals_set)', same(await lastRpc(page, 'goals_set'), { p_emails: ['dana@example.org'], p_course: 'apollo', p_due: '2027-01-20', p_commander: null }) && /בזמן/.test(await text(page, '#prGoal')) && /לסיים עד 20\.1\.2027/.test(await text(page, '.mng-note')), await text(page, '.mng-note'));
+  await go(page, '/manage/people'); await page.click('[data-act="pick"]'); await page.selectOption('#mngDo', 'goal'); await page.click('[data-act="pick-all"]'); await page.fill('#mngBulk [name="due"]', '2027-01-31'); await page.click('#mngBulk [type="submit"]'); await page.waitForSelector('.mng-note');
+  check('a goal for several at once says who was left out', /3 אנשים|2 אנשים|לסיים עד 31\.1\.2027/.test(await text(page, '.mng-note')) && /לאדם אחד אין גישה לקורס/.test(await text(page, '.mng-note')), await text(page, '.mng-note'));
+  await go(page, '/manage/course/apollo'); await page.waitForSelector('#mngIn');
+  const I = await text(page, '#mngIn');
+  check('a course by its chapters: how many started and finished, the hardest quiz, where people stop', /5 התחילו, 1 סיימו, 3 למדו השבוע/.test(I) && /הכי הרבה עצרו כאן[\s\S]*נושא 2: נושא שני/.test(I) && /הבוחן הקשה ביותר[\s\S]*61%/.test(I) && /עוד לא הגיעו: פרק 2/.test(I) && await count(page, '#mngIn .mng-ih') === 1, I);
+  await shot(page, 'manage-insight');
+  await page.evaluate(() => { window.__csv = ''; const B = window.Blob; window.Blob = function (a, o) { window.__csv = a.join(''); return new B(a, o); }; });
+  await page.click('[data-act="csv-course"]');
+  check('its learners as a table', /"שם","מייל או שם משתמש","מצב"/.test(await page.evaluate(() => window.__csv)) && /dana@example\.org/.test(await page.evaluate(() => window.__csv)));
+  await done('management, second layer');
+}
+{
+  const { page, done } = await open('/manage', { note: COMMANDER, me: CMD_ME, db: DBT() });
+  await page.waitForSelector('#ovNeed');
+  check('a manager sees the same about their own people', same(await lastRpc(page, 'manage_pulse'), { p_commander: 'gal@example.org' }) && await count(page, '#ovNeed .fold') === 1 && await count(page, '#ovNeed a') === 0 && await count(page, '#ovTeams') === 0);
+  await page.click('[data-member="dana@example.org"] summary'); await page.fill('[data-member="dana@example.org"] [name="due"]', '2027-02-01'); await page.click('[data-member="dana@example.org"] [data-form="goal"] [type="submit"]'); await page.waitForSelector('[data-member="dana@example.org"] [data-goal]');
+  check('and sets a goal for one of them', same(await lastRpc(page, 'goals_set'), { p_emails: ['dana@example.org'], p_course: 'apollo', p_due: '2027-02-01', p_commander: null }) && await page.$eval('[data-member="dana@example.org"] details', (d) => d.open));
+  await page.click('[data-member="dana@example.org"] [data-act="write"]'); await drawn(page); await page.waitForSelector('#msgNew');
+  check('and writes to them, and only to them', same(await page.$$eval('#msgTo option', (l) => l.map((o) => o.value)), ['pick', 'all', 'c:apollo']) && await page.$eval('#msgTo option:nth-child(2)', (o) => /כל האנשים שלי \(4\)/.test(o.textContent)), await page.$$eval('#msgTo option', (l) => l.map((o) => o.value + ' ' + o.textContent)));
+  await done('manager, second layer');
+}
+{
+  /* the numbers of the list come after the list itself: whoever writes in the meantime loses nothing */
+  const { page, done } = await open('/manage', { note: COMMANDER, me: CMD_ME, db: DBT(), slow: 'manage_pulse' });
+  await page.waitForFunction(() => window.__late && document.querySelector('#mngTeam'));
+  await page.click('.mng-add summary'); await page.fill('#mngTm', 'new@example.org');
+  await page.click('[data-member="dana@example.org"] summary'); await page.fill('[data-member="dana@example.org"] [name="due"]', '2027-02-01'); await page.focus('#mngTm');
+  const before = await count(page, '#ovNeed .fold');
+  await page.evaluate(() => window.__late()); await page.waitForSelector('#ovNeed .fold');
+  check('an answer that came late does not wipe what was being written', before === 0 && await page.inputValue('#mngTm') === 'new@example.org' && await page.inputValue('[data-member="dana@example.org"] [name="due"]') === '2027-02-01' && await page.evaluate(() => document.activeElement.id === 'mngTm'));
+  await done('manager, late numbers');
+}
+{
+  const { page, done } = await open('/', { note: { ...LEARNER, ms: { all: 2, n: 1, by: 'גל שחר' }, gl: [{ c: 'apollo', due: '2027-01-14' }] }, db: { got: GOT } });
+  check('the learner: a new message says so above the words of the home, and the goal with its pace', await text(page, '.lead .news') === 'הודעה חדשה מאת גל שחר' && /היעד: לסיים עד 14\.1, כ-\d+ נושאים ב(יום|שבוע)/.test(await text(page, '.lead .goal')), await text(page, '.lead'));
+  await page.click('[data-who]');
+  check('and stands in the menu under the letter, with its number', /הודעות\s*1/.test(await text(page, '#whoMenu a[href="#/messages"]')));
+  await go(page, '/messages'); await page.waitForSelector('.msg-l');
+  check('the messages: from whom, the new one marked, the words as they were written and nothing of them runs', await count(page, '.msg-l li') === 2 && await count(page, '.msg-l .new') === 1 && /גל שחר, 14\.12\.2026/.test(await text(page, '.msg-l')) && /צוות הקמפוס/.test(await text(page, '.msg-l')) && /<img src=x/.test(await text(page, '.msg-l')) && !(await page.evaluate(() => window.__x)) && same(await lastRpc(page, 'my_messages'), { p_seen: true }));
+  await go(page, '/');
+  check('once read, the home is quiet again', await count(page, '.lead .news') === 0);
+  await go(page, '/me');
+  check('the goal stands also in "ההתקדמות שלי"', /היעד: לסיים עד 14\.1/.test(await text(page, '.mp-w')));
+  await done('messages and a goal, learner');
+  const n = await open('/');
+  check('with neither there is no trace of them', await count(n.page, '.news,.goal') === 0 && await count(n.page, '#whoMenu a[href="#/messages"]') === 0);
+  await n.done('no messages');
+}
+
 /* ---------- 12. nothing moves by itself, at every width ---------- */
 console.log('12. nothing moves by itself, at every width');
-const SCREENS = ['/', '/practice', '/me', '/settings', '/courses', '/contact', '/request-course', '/in-person', '/manage', '/manage/course/apollo', '/manage/people', '/manage/person/p3', '/manage/courses', '/manage/access', '/manage/links', '/manage/log', '/manage/inbox', '/manage/team', '/manage/team/gal%40example.org'];
+const SCREENS = ['/', '/practice', '/me', '/settings', '/courses', '/contact', '/request-course', '/in-person', '/manage', '/manage/course/apollo', '/manage/people', '/manage/person/p3', '/manage/courses', '/manage/access', '/manage/links', '/manage/messages', '/manage/log', '/messages', '/manage/inbox', '/manage/team', '/manage/team/gal%40example.org'];
 for (const width of [360, 390, 768, 1280]) {
   const { page, done } = await open('/', { note: { ...ADMIN, cm: true }, admin: true, me: { ...meOf(ADMIN, { admin: true, campus: { commander: true, team: 6, commanders: [{ name: 'גל שחר' }] } }), email: 'maya@example.org' },
     db: { ...DBC(), people: { ...PEOPLE_C, people: PEOPLE_C.people.map((p) => (p.me ? { ...p, commander: true, team: 6 } : p)), commanders: PEOPLE_C.commanders.concat([{ email: 'maya@example.org', name: 'מאיה', joined: true, people: 6, created_at: '2026-12-13T10:00:00Z' }]) },
-      teams: { 'maya@example.org': TEAM, 'gal@example.org': TEAM }, mine: INQ }, width });
+      teams: { 'maya@example.org': TEAM, 'gal@example.org': TEAM }, mine: INQ, got: GOT }, width });
   for (const h of SCREENS) {
     await go(page, h);
     const r = await page.evaluate(() => new Promise((ok) => {

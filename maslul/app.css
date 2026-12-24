@@ -1400,6 +1400,18 @@ select.in option{background:var(--sf);color:var(--ink)}
 .f-check{display:flex;align-items:flex-start;gap:14px;padding:10px 0;font-size:16px;line-height:1.5;cursor:pointer}
 .f-check input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--pri)}
 .f-actions{display:flex;flex-wrap:wrap;gap:10px 14px}
+/* a message to the learner: one line above the words of the home, and its own screen */
+.lnk.news{color:var(--suni);margin-bottom:8px}
+.lnk.news::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--sun)}
+.lnk.news .ic{width:15px;height:15px}
+.home .lead .goal{font-size:17px;margin-top:8px}
+.mp-p.goal{margin-top:4px;font-size:17px}
+.menu-i .badge{margin-inline-start:10px}
+.msg-l{list-style:none;margin:0;padding:0}
+.msg-l li{padding:22px 0;border-top:1px solid var(--hair)}
+.msg-l small{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink2)}
+.msg-l .new small::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--sun)}
+.msg-l p{margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:18px;line-height:1.55;max-width:34em}
 .inq-n,.inq-ok{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .inq-n>b,.inq-ok>b{font-size:22px;font-weight:600;line-height:1.3}
 .inq-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
@@ -1565,6 +1577,30 @@ a.mng-c{display:flex;align-items:center;gap:16px 22px}
 .mng-lk .mng-out{flex:1 1 100%;margin:0;border:0}
 .mng-find{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:12px;margin-bottom:14px}
 .mng-find .mng-q{margin:0}
+/* the picture of a course: how many started a chapter, and over it how many finished */
+.meter.two{position:relative}
+.meter.two>i{position:absolute;inset-block:0;inset-inline-start:0}
+.meter.two>i:first-child{opacity:.38}
+.fold.mng-ih>summary{align-items:center;padding:14px 0;font-size:17px}
+.mng-ih>summary .grow{display:grid;gap:8px;min-width:0}
+.mng-ih>summary .grow .num{margin:0;font-size:15px;line-height:1.5}
+.mng-cols .fold-in>.mng-pl{max-width:none;padding:0;gap:0;font-size:16px}
+.mng-cols .fold-in .mng-pl small{max-width:none}
+.mng-tp>summary{list-style:none;cursor:pointer}
+.mng-tp>summary::-webkit-details-marker{display:none}
+.mng-tp>summary>.ic{width:16px;height:16px;color:var(--mut);transform:rotate(-90deg)}
+.mng-tp[open]>summary>.ic{transform:rotate(90deg)}
+.mng-tp>.mng-pl{padding-inline-start:18px;margin-bottom:10px}
+.mng-pl>li:first-child>.mng-tp>.mng-kvl{border-top:0}
+.mng-tx{white-space:pre-wrap}
+.mng-msgr{padding:18px 0 0}
+.mng-msgr>p{margin:0 0 4px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16.5px;line-height:1.5;color:var(--ink)}
+.mng-msgr>small{font-size:15px;color:var(--mut)}
+.mng-msgr .fold>summary{min-height:50px;font-size:16px;border-top:0}
+.mng-msgr .fold>summary .num{font-size:15px}
+.mng-msgr+.mng-msgr{border-top:1px solid var(--hair)}
+.mng input[type=date].in{min-width:168px;color-scheme:dark}
+#ovActs{margin:4px 0 30px}
 .mng-bulk{margin:18px 0 8px}
 .mng-bulk .mng-row{margin-top:0}
 .mng-ck{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-inline-start:-11px;cursor:pointer}
