@@ -160,7 +160,7 @@ if (want(3) && forms.length) {
   await toStep(p, 3);
   check('the topic has a guess before a simulation', await turnTo(p, 'guess')); await clear(p);
   await p.locator(READ + ' .ck.guess .opt').first().click(); await tick(p, 60);
-  const g = [J(await log(p)), await stars(p)]; await tick(p, 300); await still(p);
+  const g = [J(await log(p)), await stars(p)]; await p.waitForSelector('.les-p.k-see[data-now]', { state: 'attached', timeout: 5000 }).catch(() => {}); await still(p);      /* it rolls a moment after the press, and later on a busy computer */
   check('a guess only ticks: no chime, no low sound, no stars, and the page rolls to what answers it', J(g) === J([J(['pick']), 0]) && await at(p) === 'see', J([g, await at(p)]));
   await toStep(p, STEPS + 1); await clear(p);
   const asked = await takeQuiz(p, allQ, 'wrong');
