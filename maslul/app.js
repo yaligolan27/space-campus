@@ -12,7 +12,8 @@
      #/practice               "תרגול יומי": one daily practice for all the digital courses, a Moon that fills with light;
                               /go runs today's session, /more five more questions
      #/me                     "ההתקדמות שלי": every course and every chapter, my details (edited here), my roles
-     #/settings               the look of the campus (docs/looks.md), the daily practice, films and sounds, my account
+     #/settings               the daily practice, films and sounds, my account
+     #/settings/look          the look of the campus (docs/looks.md): light or dark, background, colours, font, how a topic is read
      #/contact, #/request-course   a message to the campus team, and the request for a new course (a short questionnaire)
      #/manage                 for admins, course owners and commanders: people and permissions, courses, a commander's people, inquiries (maslul/manage.js)
      #/in-person              the in-person courses, kept apart: each has its own system (schedule, attendance, practice)
@@ -642,20 +643,23 @@
   function settingPut(k, v) { var o = ls(SET_KEY); if (!o || typeof o !== 'object') o = {}; o[k] = v; put(SET_KEY, o); }
   function atSpeed(el) { el.defaultPlaybackRate = el.playbackRate = setting('v'); }      /* the default too: a film that is loaded again keeps it */
 
-  /* ---------- the look: what each learner picks for their own campus (settings, "העיצוב שלי") ----------
-     Kept as one JSON value, campus:look = {c: colours, b: the sky behind the screens, f: font, m: light, dark or as the device,
+  /* ---------- the look: what each learner picks for their own campus (settings, "עיצוב המערכת") ----------
+     Kept as one JSON value, campus:look = {c: colours, b: the background, f: font, m: light, dark or as the device,
      r: how a topic is read},
      so campus-sync.js carries it to the account and the look is the same on every device. The colours are looks.css
-     (engine/looks.json) under data-look, the sky is a picture there under data-sky, the font is --m-font under data-font
-     (app.css): a look never changes a screen, a size or a word, and the logo is one for everybody. The sky stands behind the
-     screens that have no photograph of their own. A world is colours and a sky that go together, in one press. The
-     photographs of the courses are not a part of it: each course has its own (photo).
+     (engine/looks.json) under data-look, the font is --m-font under data-font (app.css): a look never changes a screen, a size
+     or a word, and the logo is one for everybody.
+     The background is a real photograph that fills every place that is not about one course (the home, the daily practice, the
+     settings, the lists): backdrop() below shows it. A course, a chapter and a topic keep their own photographs, and nobody changes
+     them. A background brings the colours that go with it (c in looks.json); they can be picked apart after that.
+     The rule of the user (2026-12-24, "many of the design settings do not really work except the colours"): what is offered here
+     is seen at once, on the screens a learner is in every day. What is not, is not offered.
      The mode (the user, 2026-12-24) is data-theme: dark unless the learner picked otherwise; the light one is maslul/light.css.
      index.html sets all of it before the first paint. How to add any of these: docs/looks.md. */
   var LOOK_KEY = 'campus:look';
-  var LOOKS = [{ id: 'campus', n: 'כחול קמפוס' }];                              /* and those of data/catalog.json (loadData), as are the next two */
-  var SKIES = [{ id: 'none', n: 'חלק' }], WORLDS = [];
-  var FONTS = [{ id: 'rubik', n: 'רוביק' }, { id: 'google', n: 'גוגל סאנס' }, { id: 'heebo', n: 'חיבו' }, { id: 'fredoka', n: 'פרדוקה' }];
+  var LOOKS = [{ id: 'campus', n: 'כחול קמפוס' }];                              /* and those of data/catalog.json (loadData), as are the backgrounds */
+  var SKIES = [{ id: 'none', n: 'צילומי הקורסים', c: 'campus' }], WAS = { orbits: 'trails' };      /* WAS: what was picked before it had another name */
+  var FONTS = [{ id: 'rubik', n: 'רגיל' }, { id: 'book', n: 'ספר' }, { id: 'plex', n: 'הנדסי' }, { id: 'fredoka', n: 'עגול' }, { id: 'hand', n: 'כתב יד' }];
   var MODES = [{ id: 'dark', n: 'חשוך' }, { id: 'light', n: 'בהיר' }, { id: 'auto', n: 'כמו במכשיר' }];
   /* how a topic is read (the user, 2026-12-24: "more academic", and more than one way to choose from): data-read, which lesson.js
      and reading.css follow. A study page is what somebody who chose nothing has */
@@ -668,30 +672,33 @@
   function lookNow() {
     var o = null;
     try { o = JSON.parse(lookRaw() || 'null'); } catch (e) {}
-    function known(list, id) { return list.some(function (x) { return x.id === id; }) ? id : list[0].id; }
+    function known(list, id) { id = WAS[id] || id; return list.some(function (x) { return x.id === id; }) ? id : list[0].id; }
     o = o || {};
     return { c: known(LOOKS, o.c), b: known(SKIES, o.b), f: known(FONTS, o.f), m: known(MODES, o.m), r: known(READS, o.r) };
   }
   function lookShow() {
-    var k = lookNow(), day = dayOn(k.m), turned = day !== isDay(), read = R.getAttribute('data-read') || READS[0].id; LOOK_SEEN = lookRaw();
+    var k = lookNow(), day = dayOn(k.m), turned = day !== isDay(), read = R.getAttribute('data-read') || READS[0].id, sky = R.getAttribute('data-sky') || 'none'; LOOK_SEEN = lookRaw();
     R.setAttribute('data-theme', day ? 'light' : 'dark');
     [['data-look', k.c, 'campus'], ['data-sky', k.b, 'none'], ['data-font', k.f, 'rubik'], ['data-read', k.r, 'page']].forEach(function (x) { if (x[1] === x[2]) R.removeAttribute(x[0]); else R.setAttribute(x[0], x[1]); });
     if (read !== k.r && LES) LES.turn();                                      /* the topic that is open is arranged anew, and the reader stays where they are */
+    if (sky !== k.b) { try { localStorage.removeItem('campus-bg'); } catch (e) {} if (OWN) backdrop(OWN.src, OWN.how, null, true); }      /* the open screen has the new background at once, and no place remembers the one before */
     barColor(); lookMark(k);
     if (!turned) return;
-    BG.style.transition = EYE.style.transition = 'none';                      /* the window of the light mode is in its place at once: it glides only from one screen to the next (fx.css) */
+    BG.style.transition = 'none';                                             /* the window of the light mode is in its place at once: it glides only from one screen to the next (fx.css) */
     window.dispatchEvent(new Event('resize'));                                /* the two modes are arranged differently: what is measured (the wheel, the sky, a topic) is measured again */
-    getComputedStyle(BG).getPropertyValue('--wx'); getComputedStyle(EYE).getPropertyValue('--wx'); BG.style.transition = EYE.style.transition = '';
+    getComputedStyle(BG).getPropertyValue('--wx'); BG.style.transition = '';
   }
   if (DAY.addEventListener) DAY.addEventListener('change', function () { if (lookNow().m === 'auto') lookShow(); });
-  function worldOn(k, w) { return k.c === w.c && k.b === w.b; }
-  function lookMark(k) {                                                     /* the samples of what is picked are marked */
+  function lookMark(k) {                                                     /* the samples of what is picked are marked, and the name of each stands beside its heading */
     [].forEach.call(document.querySelectorAll('[data-pick]'), function (b) {
       var v = b.getAttribute('data-pick').split(':');
-      b.setAttribute('aria-pressed', String(v[0] === 'w' ? WORLDS.some(function (w) { return w.id === v[1] && worldOn(k, w); }) : k[v[0]] === v[1]));
+      b.setAttribute('aria-pressed', String(k[v[0]] === v[1]));
     });
+    [].forEach.call(document.querySelectorAll('[data-picked]'), function (b) { b.textContent = pickedName(b.getAttribute('data-picked'), k); });
     [].forEach.call(document.querySelectorAll('[data-mode]'), function (b) { b.textContent = modeWord(); });
   }
+  function byId(list, id) { return list.filter(function (x) { return x.id === id; })[0]; }
+  function pickedName(key, k) { return byId({ c: LOOKS, b: SKIES, f: FONTS, m: MODES, r: READS }[key], (k || lookNow())[key]).n; }
   function barColor() {                                                      /* the browser's own bar takes the ground of the screen */
     var m = document.querySelector('meta[name="theme-color"]'), n = isDay() && getComputedStyle(R).getPropertyValue('--tip').trim(), c = getComputedStyle(document.body).backgroundColor, v = (c.match(/[\d.]+/g) || []).slice(0, 3);
     if (m && n) { m.setAttribute('content', n); return; }      /* the light mode on a phone: the window begins at the top of the screen */
@@ -700,9 +707,10 @@
   }
   /* a pick is marked at once and shows spreading from the finger; the screen itself is not drawn again */
   function lookPick(what, id, x, y) {
-    var k = lookNow(), w = what === 'w' && WORLDS.filter(function (o) { return o.id === id; })[0];
-    if (w) { k.c = w.c; k.b = w.b; lookSet(k, x, y); }
-    else if (what !== 'w' && k[what] !== id) { k[what] = id; lookSet(k, x, y); }
+    var k = lookNow();
+    if (k[what] === id && !(what === 'b' && k.c !== byId(SKIES, id).c)) return;      /* a second press on the background brings its colours back */
+    k[what] = id; if (what === 'b') k.c = byId(SKIES, id).c;
+    lookSet(k, x, y);
   }
   var LOOK_N = 0;                                                             /* the last pick wins, whichever sky arrives first */
   function lookSet(k, x, y) {
@@ -711,15 +719,17 @@
     if (window.CampusSync && window.CampusSync.flush) window.CampusSync.flush();
     lookMark(k);
     if (was.c === k.c && was.b === k.b && was.r === k.r && dayOn(was.m) === dayOn(k.m)) { lookShow(); return; }
-    skyReady(k.b, function () { if (n === LOOK_N) spread(lookShow, x, y); });
+    skyReady(was.b === k.b ? '' : skyPic(k) || (OWN && OWN.src), function () { if (n === LOOK_N) spread(lookShow, x, y); });
   }
-  /* the picture of the sky is brought before it shows, so it comes in whole; a slow network does not hold the pick */
-  function skyReady(id, then) {
-    if (id === 'none') { then(); return; }
-    var im = new Image(), done = false;
+  /* the address of the background that was picked: the wide file, or the tall one for a phone; '' when none was */
+  function skyPic(k) { var b = byId(SKIES, (k || lookNow()).b); return b.p ? matchMedia('(max-aspect-ratio:4/5)').matches ? b.t : b.p : ''; }
+  /* it is brought before it shows, so it comes in whole; a slow network does not hold the pick */
+  var SKY_IM = null;
+  function skyReady(src, then) {
+    SKY_IM = null; if (!src) { then(); return; }
+    var im = SKY_IM = new Image(), done = false;
     function go() { if (!done) { done = true; then(); } }
-    im.onload = im.onerror = go; setTimeout(go, 1500);
-    im.src = 'media/sky/' + id + '-n' + (matchMedia('(max-aspect-ratio:4/5)').matches ? 't' : 'w') + '.webp';
+    im.alt = ''; setTimeout(go, 1500); im.src = src; im.decode().then(go, go);
   }
   function spread(paint, x, y) {
     if (!document.startViewTransition || !R.animate || x == null || matchMedia('(prefers-reduced-motion: reduce)').matches) { paint(); return; }
@@ -732,37 +742,27 @@
     }).catch(function () {});
     t.finished.catch(function () {}).then(function () { R.classList.remove('spread'); });
   }
-  /* the samples in the settings are round windows, as a course and a chapter are: a world is its sky with its main colour beside
-     it, a set of colours is that colour on its own ground (data-look on the sample gives it the colours of the look) */
-  function picks(name, list, key, on, sample) {
-    return '<div class="lk-g" role="group" aria-label="' + esc(name) + '">' + list.map(function (o) {
-      return '<button type="button" class="lk" data-pick="' + key + ':' + esc(o.id) + '" aria-pressed="' + !!on(o) + '">' + sample(o) + '<b>' + esc(o.n) + '</b></button>';
+  /* the samples are round windows, as a course and a chapter are: a background is its photograph with its main colour beside it, a
+     set of colours is that colour on its own ground (data-look on the sample gives it the colours of the look) */
+  function picks(name, list, key, sample, quiet) {      /* quiet: a sample that says it all has its name only for who does not see it (and beside the heading, once picked) */
+    var k = lookNow();
+    return '<div class="lk-g lks-' + key + '" role="group" aria-label="' + esc(name) + '">' + list.map(function (o) {
+      return '<button type="button" class="lk" data-pick="' + key + ':' + esc(o.id) + '" aria-pressed="' + (k[key] === o.id) + '"' + (quiet ? ' aria-label="' + esc(o.n) + '" title="' + esc(o.n) + '"' : '') + (key === 'f' ? ' data-font="' + esc(o.id) + '"' : '') + '>' + sample(o) + (quiet ? '' : '<b>' + esc(o.n) + '</b>') + '</button>';
     }).join('') + '</div>';
   }
-  function worldTiles() {
-    var k = lookNow();
-    return picks('עולמות', WORLDS, 'w', function (w) { return worldOn(k, w); }, function (w) {
-      return '<span class="lk-w" data-look="' + esc(w.c) + '" aria-hidden="true"><i class="sky-s" data-b="' + esc(w.b) + '"></i>' + (w.b === 'none' ? MARK : '') + '<i class="h"></i></span>';
-    });
-  }
   function lookTiles() {
-    var k = lookNow();
-    return picks('צבעים', LOOKS, 'c', function (l) { return k.c === l.id; }, function (l) { return '<span class="lk-s" data-look="' + esc(l.id) + '" aria-hidden="true"><i class="a"></i><i class="b"></i></span>'; });
+    return picks('צבעים', LOOKS, 'c', function (l) { return '<span class="lk-s" data-look="' + esc(l.id) + '" aria-hidden="true"><i class="a"></i><i class="b"></i></span>'; }, true);
   }
+  function skyOf(b) { return '<i class="sky-s" data-b="' + esc(b.id) + '"' + (b.p ? '' : ' style="background-image:url(' + esc((SP.sys ? SYS_COVER : C.cat.cover)) + ')"') + '></i>'; }
   function skyTiles() {
-    var k = lookNow();
-    return picks('רקע', SKIES, 'b', function (b) { return k.b === b.id; }, function (b) { return '<span class="lk-b sky-s" data-b="' + esc(b.id) + '" aria-hidden="true"></span>'; });
+    return picks('רקע', SKIES, 'b', function (b) { return '<span class="lk-w" data-look="' + esc(b.c) + '" aria-hidden="true">' + skyOf(b) + '<i class="h"></i></span>'; });
   }
   /* the mode: the dark one is all night, the light one is a light room with one round window, and the third is half of each */
   function modeWord() { return isDay() ? 'מצב חשוך' : 'מצב בהיר'; }
-  function modeTiles() {
-    var k = lookNow();
-    return picks('בהיר או חשוך', MODES, 'm', function (m) { return k.m === m.id; }, function (m) { return '<span class="lk-m" data-m="' + m.id + '" aria-hidden="true"><i></i></span>'; });
-  }
-  function fontTiles() {
-    var k = lookNow();
-    return picks('גופן', FONTS, 'f', function (f) { return k.f === f.id; }, function (f) { return '<span class="lk-f" data-font="' + f.id + '" aria-hidden="true">אב</span>'; });
-  }
+  function modeTiles() { return picks('בהיר או חשוך', MODES, 'm', function (m) { return '<span class="lk-m" data-m="' + m.id + '" aria-hidden="true"><i></i></span>'; }); }
+  function fontTiles() { return picks('גופן', FONTS, 'f', function (f) { return '<span class="lk-f" aria-hidden="true">אבג</span>'; }); }
+  /* how a topic is read: a small drawing of its page, words and picture where they stand there */
+  function readTiles() { return picks('קריאה של נושא', READS, 'r', function (r) { return '<span class="lk-p" data-r="' + r.id + '" aria-hidden="true"><i class="t"></i><i class="w"></i></span>'; }); }
 
   /* ---------- pictures ---------- */
   /* Every course has one photograph of its own (campus/assets/covers), named in courses.json and written to the catalog by
@@ -772,10 +772,9 @@
   var SYS_COVER = '../assets/covers/dish.webp', SYS_WALL = '../assets/walls/dish.webp?d=1';
   /* The photograph behind a screen (#bg in index.html). It is one place outside the screen itself, so it stays when a screen is
      drawn again, and one photograph turns into the next. how: '' the words stand at the side of it, 'wide' words on both
-     sides (a course), 'list' a long screen of rows. from: the round window that was pressed, or its place (door()): the photograph
+     sides (a course), 'list' a long screen of rows, 'look' the rows of the design screen beside a photograph that is clear. from: the round window that was pressed, or its place (door()): the photograph
      then opens out of it until it fills the screen (fx.css, .open). A screen that does not ask for one has the ground, or the sky
      the learner picked (route). */
-  var EYE = document.getElementById('eye');      /* the light mode: the sky the learner picked, in the window of a screen that has no photograph (light.css) */
   var BG = document.getElementById('bg'), BG_ASKED = false, BG_OUT = 0, BG_TURN = 0;      /* BG_OUT: the photograph is on its way out; BG_TURN: a photograph that comes too late, after another one was asked for, is not shown */
   function bare(how) { BG.className = how || ''; BG.textContent = ''; if (window.CampusDepth) CampusDepth.leave(BG); }
   function still() { return !(window.CampusFx && CampusFx.motion()) || document.documentElement.classList.contains('fx-key'); }     /* less motion was asked for, or the last press was on the keyboard */
@@ -789,6 +788,22 @@
     if (src) k.p[h] = [src, how || '']; else delete k.p[h];
     lsSet('campus-bg', k);
   }
+  /* The photograph of a place that is not about one course: the background the learner picked, or src, the one the place has of its
+     own ('' when it has none). A course, a chapter, a topic, an exam and the daily practice call photo() itself: they have pictures
+     of their own. OWN keeps what was asked, so another background can be shown there at once (lookShow, now) */
+  var OWN = null;
+  function backdrop(src, how, from, now) {
+    var p = skyPic(), im = SKY_IM;
+    OWN = { src: src, how: how }; src = p || src; how = src ? how : '';
+    if (now && !BGL.at() && (!src || (im && im.getAttribute('src') === src && im.complete && im.naturalWidth))) {      /* picked on the screen that is open: it is here already (skyReady), and comes with the colour that spreads from the finger */
+      BG_TURN++; clearTimeout(BG_OUT); BG_OUT = 0; bare(''); keepPhoto(src, how); if (!src) return;
+      BG.className = 'on' + (how ? ' ' + how : ''); im.className = 'on'; BG.appendChild(im); setTimeout(deep, 900, im, BG_TURN); return;
+    }
+    photo(src, how, from);
+  }
+  /* a screen of rows that leaves room beside it (the settings, a message to the team): the photograph is clear there. On a phone the
+     rows fill the width, and only a background that was picked is seen, behind the bar */
+  function beside(src) { backdrop(matchMedia('(min-width:761px)').matches ? src : '', 'look'); }
   function photo(src, how, from) {
     BG_ASKED = true;
     var last = [].slice.call(BG.querySelectorAll('img,.sky-was')).pop(), was = [].slice.call(BG.children), out = BG_OUT, im, mine, sh, first = last && last.hasAttribute('data-first') ? last : null;
@@ -1283,14 +1298,14 @@
       }).join('') + (L.indexOf('sys') >= 0 ? tile('sys', SYS_COVER, 'מערכת ' + sys.name, 'הקורס הפרונטלי', 0) : '') +
       (many ? '<a class="crs" href="#/courses">' + porthole('', 0, { n: String(list.length) }) + '<b>כל הקורסים</b></a>' : '') +
       '</div>' + (open.length && !(pr.k === 'new' && open.some(away)) ? dayLink(s, pr) : '') + '</div></main>' + tabbar(pr);      /* a new trainee: the practice is in the system of the course, and nothing here waits for a first topic */
-    photo(x.pic, '', BG.querySelector('.way') && APP.querySelector('.crs[aria-pressed="true"] .pw')); dayMoon();      /* on the way in the picture of the sign-in is still there, and the photograph opens over it out of its window */
+    backdrop(x.pic, '', BG.querySelector('.way') && APP.querySelector('.crs[aria-pressed="true"] .pw')); dayMoon();      /* on the way in the picture of the sign-in is still there, and the photograph opens over it out of its window */
     APP.onclick = function (e) {
       var b = e.target.closest && e.target.closest('button[data-course]'); if (!b) return;
       var id = b.getAttribute('data-course'), y = words(id);
       if (id === HOME) { location.hash = (y.more ? y.more[0] : y.u); return; }       /* the chosen one again: into it */
       HOME = id;
       [].forEach.call(APP.querySelectorAll('button[data-course]'), function (q) { q.setAttribute('aria-pressed', String(q === b)); });
-      photo(y.pic, '', b.querySelector('.pw')); swap(document.getElementById('lead'), function () { document.getElementById('lead').innerHTML = leadHtml(y); });
+      backdrop(y.pic, '', b.querySelector('.pw')); swap(document.getElementById('lead'), function () { document.getElementById('lead').innerHTML = leadHtml(y); });
     };
   }
   /* A wall of photographs with no gaps between them, for as many courses as there are: --c columns, and where the last row
@@ -1337,7 +1352,7 @@
     var s = state(), pr = practice(s), o = COURSES[SYS_COURSE], mine = member();
     APP.innerHTML = bar(pr) + '<main class="home" id="main"><div class="lead"><h1>קורסים פרונטליים</h1><p>לקורס שמתקיים בכיתה יש כאן מערכת משלו, עם לוח הזמנים, הנוכחות והתרגול של המחזור.</p>' +
       '<div class="acts"><a class="btn" href="#/sys">' + esc(mine ? 'למערכת ' + o.name : 'כניסה למערכת ' + o.name) + '</a><a class="lnk" href="#/request-course">לבקש מערכת לקורס שלי</a></div></div></main>' + tabbar(pr);
-    photo(SYS_WALL);
+    backdrop(SYS_WALL);
   }
 
   /* ---------- the home of a course ----------
@@ -2684,7 +2699,7 @@
     var s = state(), pr = practice(s);
     APP.innerHTML = bar(pr) + '<main class="home" id="main"><div class="lead">' + leadHtml(step(s)) + '</div><div class="shelf">' +
       '<a class="now" id="tCal" href="' + SYS_LINKS.schedule + '">' + nowIn(calNow(null)) + '</a><a class="now" id="tAtt" href="' + SYS_LINKS.checkin + '" hidden></a>' + dayLink(s, pr) + '</div></main>' + tabbar(pr);
-    photo(SYS_WALL); dayMoon(); loadToday();
+    backdrop(SYS_WALL); dayMoon(); loadToday();
   }
   /* the staff approve a request while its sender looks at this screen: it asks now and then, and the answer opens the system */
   var GATE = 0;
@@ -2701,7 +2716,7 @@
       ? { h: 'הבקשה שלך מחכה לאישור', p: 'סגל הקורס עובר על הבקשות. אחרי האישור ייפתחו כאן לוח הזמנים, הנוכחות, התרגול וההתקדמות של מחזור י״ח.', b: 'לבקשה שלי', u: '../account/index.html', more: ['#/', 'לקורסים הדיגיטליים'] }
       : { h: 'מערכת הקורס פתוחה לחניכים ולסגל', p: 'כאן לוח הזמנים, הנוכחות, התרגול וההתקדמות של מחזור י״ח. מי שבקורס מגיש בקשת הצטרפות מהחשבון, והסגל מאשר אותה.',
         b: 'לבקשת הצטרפות', u: '../account/index.html#join', more: ['#/in-person', 'לקורסים הפרונטליים'] }) + '</div></main>' + tabbar(pr);
-    photo(SYS_WALL); gateWait();
+    backdrop(SYS_WALL); gateWait();
   }
 
   /* ---------- the course schedule (#/sys/schedule) ----------
@@ -3187,7 +3202,7 @@
     APP.onkeydown = function (ev) {
       if (ev.key === 'Escape' && SC.open) shut();
     };
-    photo('', 'full');
+    backdrop('', 'full');
     paintSchedule();
     schedLoad();
     clearInterval(SC.timer);
@@ -3961,7 +3976,7 @@
       var pr = practice(state()), when = view && Date.parse(view.at);
       APP.innerHTML = bar(pr) + '<main class="wrap my me" id="main">' + (view ? '<a class="back" href="' + esc(view.back) + '">' + ic('chev', 'flip') + 'למערכת המפקדים</a>' : '') + '<div class="hello"><h1>' + esc(h || (view ? 'ההתקדמות של ' + (view.name || 'החניך/ה') : 'ההתקדמות שלי')) + '</h1>' +
         '<p>' + esc(say) + (view ? '<small>' + esc('לצפייה בלבד, מהחשבון' + (when ? '. עודכן ' + whenOf(when) : '') + '.') + '</small>' : '') + '</p></div>' + body + '</main>' + tabbar(pr);
-      photo(STARS, 'list');
+      backdrop(STARS, 'list');
     }
     draw('טוען את ההתקדמות…', '');
     Promise.all([meData(), rvIndex()]).then(function () {
@@ -4770,16 +4785,35 @@
     'פנייה לצוות ובקשה לקורס חדש: רואים אותן מנהלי הקמפוס.',
     'אין במערכת מידע מסווג, ואסור להזין כזה.',
     'את החשבון ואת כל מה שנשמר עליו אפשר למחוק: מבקשים בהגדרות, ב"מחיקת החשבון".'];
+  /* The design of the campus (the user, 2026-12-24: in the settings one button, "עיצוב המערכת", and behind it everything that is
+     about the look). The rows of samples stand beside the photograph, so every pick is seen on it at once; on a phone it stays at
+     the top of the screen, and the rows pass under it. With no background of their own the learner sees here the photograph of
+     their course, as on the home. */
+  function lookScreen() {
+    var pr = practice(state());
+    function part(key, name, tiles, say) { return '<section class="lks-p" aria-label="' + esc(name) + '"><h2>' + esc(name) + (say ? ' <span data-picked="' + key + '">' + esc(pickedName(key)) + '</span>' : '') + '</h2>' + tiles + '</section>'; }
+    APP.innerHTML = bar(pr) + '<main class="wrap lks" id="main"><a class="back" href="' + setHref() + '">' + ic('chev', 'flip') + 'הגדרות</a>' +
+      '<div class="lks-h"><h1>עיצוב המערכת</h1><button type="button" class="lnk" data-pick-any>' + ic('mix') + 'הפתעה</button></div>' +
+      '<div class="lks-2">' + (CAN_DAY ? part('m', 'בהיר או חשוך', modeTiles()) : '') + part('r', 'קריאה של נושא', readTiles()) + '</div>' + part('b', 'רקע', skyTiles()) + part('c', 'צבעים', lookTiles(), true) + part('f', 'גופן', fontTiles()) +
+      '<p class="set-src">הבחירה נשמרת בחשבון ומופיעה בכל מכשיר. לכל קורס, פרק ונושא יש צילום משלו, והוא לא משתנה. הצילומים: נאס״א, <bdi>ESA</bdi>, <bdi>STScI</bdi>, ושביל החלב: <bdi>ESO/S. Brunier</bdi>. מפת הכוכבים: <bdi>d3-celestial</bdi>.</p></main>' + tabbar(pr);
+    backdrop(SP.sys ? SYS_WALL : C.cat.wall, 'look');
+    [].forEach.call(APP.querySelectorAll('.lk-g'), function (g) {              /* a phone: a row that goes on under the edge opens where the learner's own choice is */
+      var b = g.querySelector('[aria-pressed="true"]'), r = g.getBoundingClientRect(), s = b && b.getBoundingClientRect();
+      if (s && (s.left < r.left + 8 || s.right > r.right - 8)) g.scrollLeft += s.left + s.width / 2 - r.left - r.width / 2;
+    });
+  }
+  /* the row that leads there: what is picked now, in a window and in words */
+  function lookRow() {
+    var k = lookNow(), b = byId(SKIES, k.b);
+    return '<a class="set-go" href="' + setHref() + '/look"><span class="lk-w" data-look="' + esc(k.c) + '" aria-hidden="true">' + skyOf(b) + '<i class="h"></i></span>' +
+      '<span class="grow"><b>עיצוב המערכת</b><small>' + (CAN_DAY ? 'בהיר או חשוך, ' : '') + 'רקע, צבעים, גופן ודרך הקריאה</small></span>' + ic('chev') + '</a>';
+  }
   function settingsScreen() {
-    var s = state(), pr = practice(s), k = lookNow(), fx = window.CampusFx;
-    /* one press picks a whole world; who wants every part of it alone opens the row under it */
-    var own = k.f !== FONTS[0].id || !WORLDS.some(function (w) { return worldOn(k, w); });
+    var s = state(), pr = practice(s), fx = window.CampusFx;
     var was = [].map.call(APP.querySelectorAll('.set .fold[open]>summary>b'), function (b) { return b.textContent; });      /* drawn again (the name was saved): what was open stays open */
     MY.edit = false;
     APP.innerHTML = bar(pr) + '<main class="wrap set" id="main"><div class="hello"><h1>הגדרות</h1></div>' +
-      '<section id="mylook" aria-label="העיצוב שלי">' + (CAN_DAY ? '<h2>בהיר או חשוך</h2>' + modeTiles() : '') + '<div class="set-h"><h2>העולם שלי</h2><button type="button" class="lnk" data-pick-any>' + ic('mix') + 'הפתעה</button></div>' + worldTiles() +
-        '<details class="fold"' + (own ? ' open' : '') + '><summary><b>לבחור לבד צבעים, רקע וגופן</b>' + ic('chev') + '</summary><div class="fold-in">' +
-          '<h3>צבעים</h3>' + lookTiles() + '<h3>רקע</h3><p>מאחורי המסכים שאין להם צילום משלהם.</p>' + skyTiles() + '<h3>גופן</h3>' + fontTiles() + '</div></details></section>' +
+      lookRow() +
       setGroup('תרגול יומי', (SP.sys ? '' : setRow('אורך התרגול', '<span data-say="n">' + lengthText() + '</span>', setSeg('n', 'אורך התרגול', LENGTHS))) +
         fold('תזכורת יומית', rvHour(), rvRemind())) +
       /* the sounds of the site (maslul/fx.js): the switch lives here; the layer keeps the choice and paints the button */
@@ -4792,14 +4826,14 @@
         setRow('יציאה משאר המכשירים', '<span id="othSay" role="status">המכשיר הזה נשאר מחובר</span>', '<button type="button" class="btn ghost sm" data-others aria-label="לצאת מהחשבון בכל שאר המכשירים">לצאת</button>') +
         fold('מה נשמר עליי, ומי רואה את זה', '', '<ul>' + PRIVACY.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul><p><a class="link" href="../privacy/">מדיניות הפרטיות המלאה</a></p><p><a class="link" href="../terms/">תנאי השימוש</a></p>') +
         fold('מחיקת החשבון', '', '<p>נמחקים הפרטים שלך, ההתקדמות, התוצאות והנוכחות, ואי אפשר לשחזר אותם. הבקשה מגיעה לצוות הקמפוס, והצוות מוחק את החשבון.</p><div id="delAsk"></div>')) +
-      '<p class="set-src">העולם והגופן נשמרים בחשבון ומופיעים בכל מכשיר, והצלילים במכשיר הזה. הצילומים ונתוני הרקעים: נאס״א. מפת הכוכבים: <bdi>d3-celestial</bdi>. מפת העולם: <bdi>Natural Earth</bdi>.</p>' +
+      '<p class="set-src">הבחירות נשמרות בחשבון ומופיעות בכל מכשיר, והצלילים במכשיר הזה.</p>' +
       '</main>' + tabbar(pr);
     [].forEach.call(APP.querySelectorAll('.set .fold'), function (d) {
       var n = d.querySelector('summary>b').textContent;
       if (n === 'מחיקת החשבון') d.addEventListener('toggle', function () { if (d.open) delOpen(); });
       if (was.indexOf(n) >= 0) d.open = true;
     });
-    rvLive(); myLoad();
+    beside(SP.sys ? SYS_WALL : C.cat.wall); rvLive(); myLoad();
     APP.onclick = function (e) {
       var b = e.target.closest && e.target.closest('[data-set],[data-set-a],[data-others],[data-del]'), v;
       if (!b) { rvPress(e); myPress(e); return; }
@@ -4881,7 +4915,7 @@
         ? 'קורסים חדשים בקמפוס נבנים יחד עם צוות הקמפוס. כמה שאלות קצרות על הקורס, והצוות חוזר אליך עם תשובה כאן.'
         : 'שאלה, תקלה או רעיון: כותבים כאן לצוות הקמפוס, והתשובה מופיעה בעמוד הזה.') + '</p></div>' +
       '<div id="inq"><p class="mut">טוען את הטופס…</p></div><div id="inqMine"></div></main>' + tabbar(pr);
-    if (matchMedia('(min-width:1100px)').matches) photo(SYS_WALL);      /* beside the form; on a narrow screen its words fill the width */
+    beside(SYS_WALL);
     var box = document.getElementById('inq'), mineBox = document.getElementById('inqMine');
     function gone() { return location.hash !== at || !box.isConnected; }
     function note(title, text, more) { box.innerHTML = '<section class="card inq-n"><b>' + esc(title) + '</b><p class="rv-dim">' + esc(text) + '</p>' + (more || '') + '</section>'; }
@@ -4996,7 +5030,7 @@
       use(COURSES[m[1]]);
     }
     if (SP !== was || C !== wasC) VIEW = {};
-    BG_ASKED = false;
+    BG_ASKED = false; OWN = null;
     if (sys && !member()) { SP = DIG; use(courseNow(digState())); sysGate(); }
     else if ((m = /^#\/(?:sys\/)?lesson\/([a-z]{2,3}\d\d)\/(open|sum|L\d+)(?:\/s(\d+))?$/.exec(h))) chapterScreen(m[1], m[2], m[3] ? +m[3] : null);
     else if ((m = /^#\/(?:sys\/)?exam\/([a-z]{2,3}\d\d)$/.exec(h))) exam(m[1]);
@@ -5017,6 +5051,7 @@
     else if (h === SYS_LINKS.staff || h.indexOf(SYS_LINKS.staff + '/') === 0) staffScreen();
     else if (h === SYS_LINKS.admin || h.indexOf(SYS_LINKS.admin + '/') === 0) adminScreen();
     else if (h === '#/settings' || h === '#/sys/settings') settingsScreen();
+    else if (h === '#/settings/look' || h === '#/sys/settings/look') lookScreen();
     else if (sys) sysHome();
     else if (h === '#/practice') practicePlace();
     else if (h === '#/practice/go' || h === '#/practice/more') practiceRound(h === '#/practice/more');
@@ -5028,7 +5063,7 @@
     else if (h === '#/courses') allCourses();
     else if (/^#\/course\/[a-z][a-z0-9]*$/.test(h)) course();
     else campus();
-    if (!BG_ASKED) photo('');
+    if (!BG_ASKED) backdrop('', APP.querySelector('.stf,.adm,.mng') ? 'full' : APP.querySelector('.wrap.narrow') ? 'look' : 'list');      /* a screen of rows, or of tables: the picked background, and with none the plain ground */
     LEFT = null;
     friends(); if (WAY) return;                  /* a topic is on its way, and the screen before it is still here */
     markNav(); windowFoot(); if (isDay()) barColor(); skyGoes(); moonGoes(mo);
@@ -5062,7 +5097,7 @@
       if (!r.ok) throw new Error(r.status);
       return r.json();
     }).then(function (cat) {
-      LOOKS = LOOKS.slice(0, 1).concat(cat.looks || []); SKIES = SKIES.slice(0, 1).concat(cat.skies || []); WORLDS = cat.worlds || [];
+      LOOKS = LOOKS.slice(0, 1).concat(cat.looks || []); SKIES = SKIES.slice(0, 1).concat(cat.skies || []);
       /* then the outline of every course in it (a few KB each) */
       return Promise.all((cat.courses || []).map(function (e) {
         return getJson('data/' + e.id + '.json').then(function (o) { return { e: e, o: o }; });
@@ -5105,13 +5140,12 @@
     loadData().then(function (d) {
       digBind(); use(courseNow(digState())); go();
       window.addEventListener('hashchange', function () { go(); if (!freshApply()) freshCheck(180000); });
-      document.addEventListener('click', function (e) {                       /* the settings, "העיצוב שלי" */
+      document.addEventListener('click', function (e) {                       /* the settings, "עיצוב המערכת" */
         var b = e.target.closest && e.target.closest('[data-pick],[data-pick-any],[data-mode]'); if (!b) return;
         var q = b.getBoundingClientRect(), x = e.clientX || q.left + q.width / 2, y = e.clientY || q.top + q.height / 2, v, k = lookNow();
         if (b.hasAttribute('data-mode')) { whoOpen(false); lookPick('m', isDay() ? 'dark' : 'light', x, y); return; }      /* the row of the menu */
         if (b.hasAttribute('data-pick')) { v = b.getAttribute('data-pick').split(':'); lookPick(v[0], v[1], x, y); return; }
-        function any(list, not) { var o = list.filter(function (l) { return l.id !== not; }); return o[Math.floor(Math.random() * o.length)].id; }
-        k.c = any(LOOKS, k.c); k.b = any(SKIES.slice(1), k.b); lookSet(k, x, y);          /* a surprise: colours and a sky */
+        v = SKIES.slice(1).filter(function (l) { return l.id !== k.b; }); lookPick('b', v[Math.floor(Math.random() * v.length)].id, x, y);      /* a surprise: another background, with its colours */
       });
       /* the account note arrived (the name, a new permission); one that says what the last one said changes nothing on the screen */
       function noteNow() { var h = hint(); return h ? JSON.stringify(h, function (k, v) { return k === 'at' ? undefined : v; }) : ''; }

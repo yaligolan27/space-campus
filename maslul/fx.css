@@ -106,9 +106,8 @@
 /* the light mode: the round window glides from its place on one screen to its place on the next one, and what is seen in it changes on
    the way (--wx, --wy, --wr and --lb in light.css). The sky of "my progress" is the same window, so it begins where the photograph
    stood (skyGoes() in app.js), and on its way out it goes along (.sky-was) */
-.fx-on:not(.fx-key)[data-theme="light"] :is(#bg,#eye,.les-scene){--go:var(--t-scene) var(--ease-in-out);--go-f:var(--t-move) var(--ease-out);--glide:--wx var(--go),--wy var(--go),--wr var(--go),--lr var(--go),--pt var(--go),--lb var(--go-f),--lw var(--go-f);transition:var(--glide),transform var(--go),visibility var(--t-scene),opacity var(--t-scene) var(--ease-out)}
+.fx-on:not(.fx-key)[data-theme="light"] :is(#bg,.les-scene){--go:var(--t-scene) var(--ease-in-out);--go-f:var(--t-move) var(--ease-out);--glide:--wx var(--go),--wy var(--go),--wr var(--go),--lr var(--go),--pt var(--go),--lb var(--go-f),--lw var(--go-f);transition:var(--glide),transform var(--go),visibility var(--t-scene),opacity var(--t-scene) var(--ease-out)}
 .fx-on:not(.fx-key)[data-theme="light"]:has(.les) :is(#bg,.les-scene){--go-f:var(--go)}
-.fx-on:not(.fx-key)[data-theme="light"] #bg:has(img)+#eye{transition:var(--glide),opacity 0s calc((1 - var(--eye,0))*var(--t-scene))}      /* the picked sky stands behind a photograph that leaves, and stays behind one that comes until it is there */
 .fx-on[data-theme="light"] .les:not(.over) .les-scene{transition:var(--glide,opacity 0s),background-color var(--t-scene) var(--ease-out)}
 .fx-on[data-theme="light"]:has(#bg>img) .les:not(.over) .les-scene{transition:var(--glide,opacity 0s),background-color 0s var(--t-scene)}      /* its ground closes when its photograph is there */
 .fx-on:not(.fx-key)[data-theme="light"] .les-p{transition:opacity var(--t-pop) var(--ease-out)}

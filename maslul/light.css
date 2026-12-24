@@ -9,8 +9,7 @@
    The window: --wx, --wy (its middle) and --wr on a wide screen, --lb (how low it reaches) and --lr (how round its foot is) on a
    phone. They are registered as lengths, so the window can glide from its place on one screen to its place on the next one, also into
    a topic and out of it (fx.css, "the light mode"), and app.js can read where it is (eye(), through()) or say how low it reaches
-   (windowFoot()). A photograph is always cut for what is seen of the window.
-   #eye (index.html): the sky the learner picked, in the same window, on the screens that have no photograph. */
+   (windowFoot()). A photograph is always cut for what is seen of the window. The background a learner picked is seen in it too. */
 @property --wx{syntax:"<length>";inherits:true;initial-value:0px}
 @property --wy{syntax:"<length>";inherits:true;initial-value:0px}
 @property --wr{syntax:"<length>";inherits:true;initial-value:0px}
@@ -42,7 +41,7 @@
   &.bar-left{--zx:calc(100% - 100vw)}
 
   /* ---- the night places: what stands on the window itself ---- */
-  :where(.win,.lk-w,.lk-b,.sky-s,.full .les-front,.les-page:not(.wide) .les-tools,.les-roll>.rim){color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
+  :where(.win,.lk-w,.sky-s,.full .les-front,.les-page:not(.wide) .les-tools,.les-roll>.rim){color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
 
   /* ---- what is there in the dark only for a photograph behind the words ---- */
   .emblems{padding:0;background:none}      /* they are drawn for a white ground */
@@ -72,12 +71,9 @@
   dialog.dlg::backdrop{background:rgba(16,24,52,.34)}
 
   /* ---- the window ---- */
-  #eye{position:fixed;z-index:-2;opacity:var(--eye,0);background-color:var(--m-bg);background-position:center;background-size:cover;background-blend-mode:screen;pointer-events:none}
-  &[data-sky] body:has(#bar)::before{display:none}      /* the sky the learner picked is seen in the window as well, and not on the paper (looks.css names its picture for #eye) */
   @media (min-width:761px){
     --wr:calc((100vh - var(--barh) - 34px)/2);--wy:calc(var(--barh) + 2px + var(--wr));--wx:min(54vw - var(--wr),27vw + 40px);
-    #eye{border-radius:50%}
-    #eye,.trip{inset:calc(var(--wy) - var(--wr)) auto auto calc(var(--wx) - var(--wr) + var(--zx));width:calc(2*var(--wr));height:calc(2*var(--wr))}
+    .trip{inset:calc(var(--wy) - var(--wr)) auto auto calc(var(--wx) - var(--wr) + var(--zx));width:calc(2*var(--wr));height:calc(2*var(--wr))}
     #bg>:is(img,.depth),.les-bg{
       --l:max(0px,var(--wx) - var(--wr));--t:max(0px,var(--wy) - var(--wr));
       inset:var(--t) auto auto var(--l);width:calc(min(100vw,var(--wx) + var(--wr)) - var(--l));height:calc(min(100vh,var(--wy) + var(--wr)) - var(--t))
@@ -109,21 +105,20 @@
     .chs .on .pw.full .rg .p{stroke:var(--d-ink)}
     #bg.wide::after{display:block;inset:calc(var(--wy) - var(--wr)) auto auto calc(var(--wx) - var(--wr));width:calc(2*var(--wr));height:calc(2*var(--wr));border-radius:50%;background:linear-gradient(90deg,rgba(2,4,11,.1),rgba(2,4,11,.34) 35%,rgba(2,4,11,.62) 67%,rgba(2,4,11,.7))}
   }
-  /* the screens of rows (the settings, a message to the team): who picked a sky sees it in the window, at the edge of the screen; the
-     plain sky leaves the plain ground, and so do the tables of the staff. Beside a narrow form stands the window of a photograph */
-  @media (min-width:900px){
+  /* the screens of rows (the settings, a message to the team): the window stands at the edge of the screen, beside the rows, as far as
+     they leave room for it; the tables of the staff leave none */
+  @media (min-width:761px){
     &:has(.wrap){--room:1080px;--wr:calc((100vh - var(--barh))*.62);--wy:calc(var(--barh) + 2px + var(--wr));--wx:min(100vw - var(--room) - var(--pad) - 36px - var(--wr),27vw + 40px)}
-    &:has(.wrap.set){--room:1010px}
-    &:has(.wrap.narrow){--room:720px;--wr:calc((100vh - var(--barh) - 34px)/2)}
-    &[data-sky]:has(.wrap.narrow){--eye:1}
+    &:has(.wrap.set){--room:760px}
+    &:has(.wrap:is(.narrow,.lks)){--room:720px;--wr:calc((100vh - var(--barh) - 34px)/2)}
+    &:has(.wrap.lks){--room:640px}
+    &:has(.wrap:is(.stf,.adm,.mng)){--wx:calc(-1*var(--wr) - 40px)}
   }
-  @media (min-width:1220px){&[data-sky]:has(.wrap:not(.my.sky,.stf,.adm,.mng)){--eye:1}}
   /* the film about the daily practice: the window stands round it, as round the film of a topic */
   @media (min-width:761px){
     &:has(.reel){--room:calc(100vw - clamp(390px,44vw,660px) - 2.4*var(--pad) - 56px);--wr:calc(.574*min(var(--room),(100vh - 180px)*16/9) + 18px);--wx:calc(var(--pad) + var(--room)/2);--wy:calc(50vh + 38px)}
     .reel{width:var(--room)}
   }
-  #bg:has(>img.on)+#eye{--eye:0}      /* a photograph is there */
   .sky-me,#bg .sky-was{background:var(--m-bg)}
   @media (min-width:900px){
     /* the sky of the learner: the same window, nearer: it goes on under the foot of the screen */
@@ -187,7 +182,6 @@
     .pick{color-scheme:dark;color:var(--ink)}
     body:has(.pick) header.bar{position:absolute}
     #bg{position:absolute;height:100svh}      /* a screen that is longer than the phone takes its window along */
-    #eye{inset:-30svh 0 auto;height:calc(var(--lb) + 30svh);clip-path:circle(var(--lr) at 50% calc(100% - var(--lr)))}
     #bg>:is(img,.depth){--open:circle(var(--lr) at 50% calc(var(--lb) - var(--lr) - var(--pt)));top:var(--pt);height:calc(max(var(--lb),var(--lw)) - var(--pt));clip-path:var(--open)}
     #bg::before{content:"";display:block;position:absolute;z-index:auto;inset:0;opacity:0;background:#02040B;clip-path:circle(var(--lr) at 50% calc(var(--lb) - var(--lr)))}      /* over the photograph of a film there is night (--pt: where it begins) */
     #bg::after{content:"";display:block;position:absolute;z-index:1;inset:0 0 auto;height:calc(var(--barh) + 44px);opacity:0;background:linear-gradient(180deg,rgba(2,4,11,.6),rgba(2,4,11,.42) 40%,rgba(2,4,11,0))}      /* for the words of the bar */
@@ -209,12 +203,16 @@
       .ask{padding-top:calc(var(--top,24px) + 18px)}
     }
     .tabbar{background:color-mix(in srgb,var(--sf) 82%,transparent);box-shadow:0 -1px 0 var(--hair)}
-    /* the screens of rows: the sky behind the bar, and the rows pass under it */
-    &[data-sky]:has(.wrap:not(.my.sky,.stf,.adm,.mng)){--lb:calc(var(--barh) + 30px);--lr:150vw;--eye:1}
-    &[data-sky]:has(.wrap:not(.my.sky,.stf,.adm,.mng)) #eye{z-index:19}
-    &[data-sky] body:has(.wrap:not(.my.sky,.stf,.adm,.mng)) header.bar{background:none;color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
-    &[data-sky] .wrap:not(.my.sky,.stf,.adm,.mng){padding-top:46px}
-    &[data-sky]:has(.wrap:not(.my.sky,.stf,.adm,.mng)){--tip:#02040B}
+    /* the screens of rows: the picked background is seen behind the bar, and the rows pass under it */
+    &:has(#bg>.on):has(.wrap:not(.my.sky,.stf,.adm,.mng)){--lb:calc(var(--barh) + 30px);--lr:150vw;--tip:#02040B;
+      #bg{position:fixed;z-index:19}
+      header.bar{background:none;color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
+      .wrap{padding-top:46px}
+      .wrap.lks{padding-top:calc(19svh + 22px)}
+      &:has(.lks){--lb:calc(var(--barh) + 19svh)}
+    }
+    #bg.look{height:var(--lk-h);-webkit-mask-image:none;mask-image:none}
+    &:has(.wrap:is(.stf,.adm,.mng)) #bg{display:none}
   }
 
   /* ---- a topic: its words on the light side, and the whole other side is the window. Where the window stands: reading.css ---- */
