@@ -101,6 +101,7 @@ async def main():
         caps += captions(r[2], t - 0.1, t + e - s); t += e - s + gap
     for a, b in zip(caps, caps[1:]): a[1] = min(a[1], b[0])
     total = round(t - (d["rows"][-1][3] if len(d["rows"][-1]) > 3 else GAP) + TAIL, 3)
+    if reg["poster"]["row"] not in [r["id"] for r in out]: sys.exit(f"videos.json: the still of {name} stands on the row {reg['poster']['row']}, and the film has no such row")
     clips = {k: round(v["d"] * 30) for k, v in d["clips"].items()}
     folder = ROOT / reg["timeline"]; folder.mkdir(parents=True, exist_ok=True)
     tl = dict(fps=30, w=1280, h=720, lang="en", screen="he", duration=total, voice=f"Microsoft neural voice {voice} (Edge read-aloud)", rows=out, caps=caps, clips=clips)
