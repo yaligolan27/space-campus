@@ -198,7 +198,7 @@
      from left to right, and a short one is not split between two lines. A bracket of the sentence itself stays outside it */
   var FML = (function () {
     var t = '(?:[^\\s\\u0590-\\u05FF,.:;?!"]|[.,](?=\\d))', a = 'A-Za-z\\u0370-\\u03FF\\u00B5';
-    return new RegExp('[' + a + '0-9√(]' + t + '*(?:\\s[=≈≤≥<>+−×·÷/]\\s' + t + '+)+|[0-9√(]' + t + '*[' + a + ']' + t + '*', 'g');
+    return new RegExp('[' + a + '0-9√(]' + t + '*(?:\\s[=≈≤≥<>+−×·÷/]\\s' + t + '+)+|[0-9√(]' + t + '*[' + a + '·×]' + t + '+|[0-9√(]' + t + '*[' + a + ']', 'g');      /* 8.6·10⁻¹³ too: a dot between two numbers turns them round */
   })();
   function prose(t) {
     var s = String(t == null ? '' : t), h = '', at = 0;
@@ -210,7 +210,11 @@
       h += esc(s.slice(at, i + from)) + '<span dir="ltr"' + (end - from < 28 ? ' class="fml"' : '') + '>' + esc(m.slice(from, end)) + '</span>'; at = i + end;
       return m;
     });
-    return h + esc(s.slice(at));
+    return held(h + esc(s.slice(at)));
+  }
+  /* as in a printed book, a line does not end between a number and the word it counts ("240 ואט"), or between a name and its number ("פרק 2") */
+  function held(h) {
+    return h.replace(/(\d(?:<[^>]*>)*) (?=(?:<[^>]*>)*[א-ת])|((?:^|[^א-ת])(?:[ובכלמהש]{0,2}(?:פרק|נושא|צעד)|פי|מינוס)) (?=(?:<[^>]*>)*\d)/g, function (s, a, b) { return (a || b) + '\u00a0'; });
   }
   function ls(k) {
     if (PEEK) {                                  /* a commander looks at a trainee's record: read from it, never from this browser */
@@ -2532,7 +2536,7 @@
       GL.pk = pk; GL.cid = cid; GL.xt = got[1]; GL.open = false; if (GL.sel && !glTerm(GL.sel)) GL.sel = null;
       LES = me;                                   /* before it is drawn: the glossary asks whether a lesson is open */
       Object.assign(me, got[3].open(APP, {
-        esc: esc, prose: prose, ic: ic, minText: minText, pk: pk, ch: ch, data: got[2],
+        esc: esc, prose: prose, held: held, ic: ic, minText: minText, pk: pk, ch: ch, data: got[2],
         photo: ch.pic, stage: '../hub/' + (pk.domain || C.id) + '-sims/' + pk.slug + '.html?stage',
         close: close, backTo: 'לפרק ' + ch.num, chapterName: 'פרק ' + ch.num + ': ' + ch.short,
         href: function (k, n) { return stageHref(ch, k, n); }, rec: rec, missed: function (k) { return missed(rec(k)); },

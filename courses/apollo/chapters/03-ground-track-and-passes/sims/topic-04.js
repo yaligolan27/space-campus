@@ -120,7 +120,8 @@
     api.note('לוויין בגובה 420 ק"מ. הזמן נמדד מהרגע שבו הלוויין הכי קרוב לתחנה. כדור הארץ מצויר עומד במקום במשך החליפה, וההגבהה המינימלית היא 5°.');
     api.onState(function (s) { if (s.run != null) tg.set(s.run); if (s.d != null) dist.set(s.d); if (s.t != null) time.set(s.t); });
     api.loop(function (dt) { if (run) step(dt); });
-    function gnd(dl, q) { var lx = cv.w * 0.26, ly = cv.h * 0.53, Rg = Math.min(cv.w * 0.23, cv.h * 0.42) / Math.sin(L0); return [lx + Rg * Math.sin(dl) * Math.cos(q), ly - Rg * Math.sin(q)]; }
+    function mid() { return cv.w * (cv.w < 520 ? 0.245 : 0.26); }      /* the middle of the ground: on a narrow picture a little aside, so that the west of the sky has room for its name */
+    function gnd(dl, q) { var lx = mid(), ly = cv.h * 0.53, Rg = Math.min(cv.w * 0.23, cv.h * 0.42) / Math.sin(L0); return [lx + Rg * Math.sin(dl) * Math.cos(q), ly - Rg * Math.sin(q)]; }
     var hand = api.grab(cv, [
       { at: function () { return gnd(dist.value / K.RE, RATE * time.value * 60); }, start: function () { if (run) tg.set(false); },
         set: function (x, y) { var dl = dist.value / K.RE; time.set(Math.round(api.nearest(function (m) { return gnd(dl, RATE * m * 60); }, -6, 6, 120, x, y) * 10) / 10); } },
@@ -129,13 +130,13 @@
     ], { hint: 'גררו את הלוויין, או את העקבה הצידה' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, delta = dist.value / K.RE, s = RATE * time.value * 60, n;
-      var lx = w * 0.26, ly = h * 0.53, rH = Math.min(w * 0.23, h * 0.42), Rg = rH / Math.sin(L0);
-      var rx = w * 0.76, ry = h * 0.53, rs = Math.min(w * (w < 520 ? 0.165 : 0.19), h * 0.38);
+      var lx = mid(), ly = h * 0.53, rH = Math.min(w * 0.23, h * 0.42), Rg = rH / Math.sin(L0);
+      var rx = w * (w < 520 ? 0.752 : 0.76), ry = h * 0.53, rs = Math.min(w * (w < 520 ? 0.165 : 0.19), h * 0.38);
       ctx.clearRect(0, 0, w, h);
       K.text(ctx, 'מבט מלמעלה על התחנה', lx, 12, C.muted, F.sm, 'center', true);
       K.text(ctx, 'השמיים של התחנה', rx, 12, C.muted, F.sm, 'center', true);
       /* left: the ground around the station */
-      ctx.save(); ctx.beginPath(); ctx.rect(0, 24, w * 0.52, h - 24); ctx.clip();
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 24, w * (w < 520 ? 0.49 : 0.52), h - 24); ctx.clip();
       K.globe(ctx, lx, ly, Rg, C, { lat0: STATION.lat, lon0: STATION.lon });
       ctx.beginPath(); ctx.arc(lx, ly, rH, 0, 2 * Math.PI); ctx.moveTo(lx + Rg * Math.sin(LM), ly); ctx.arc(lx, ly, Rg * Math.sin(LM), 0, 2 * Math.PI, true); ctx.fillStyle = C.d + '30'; ctx.fill();
       ctx.beginPath(); ctx.arc(lx, ly, Rg * Math.sin(LM), 0, 7); ctx.fillStyle = C.c + '26'; ctx.fill(); ctx.strokeStyle = C.c; ctx.lineWidth = 2; ctx.stroke();

@@ -38,7 +38,7 @@
 
 <h3 id="t3-s4">לתקן טעויות בלי לבקש שוב</h3>
 <div class="check guess" data-q="q-t3-p4" data-state='{"flip":[2]}'></div>
-<figure class="sim" data-sim="t3-code" data-locked-by="q-t3-p4"><figcaption>ארבעה ביטים של מידע ושלושה ביטי בדיקה. בכל עיגול חייב להיות מספר זוגי של אחדות. למטה אותה תמונה נשלחת עם קוד ובלי.</figcaption></figure>
+<figure class="sim" data-sim="t3-code" data-locked-by="q-t3-p4"><figcaption>ארבעה ביטים של מידע ושלושה ביטי בדיקה. בכל עיגול חייב להיות מספר זוגי של אחדות. שתי התמונות הן אותו צילום, פעם בלי קוד ופעם עם קוד.</figcaption></figure>
 <p class="try">הפכו ביט אחד בלחיצה, וגלו לבד איזה. אילו עיגולים כבר לא זוגיים?</p>
 <p>מעט ביטים תמיד יתהפכו. אפשר לבקש מהלוויין לשדר שוב, אבל הוא כבר נעלם מאחורי האופק. עדיף לשלוח מראש קצת יותר, כדי שהמקלט יתקן לבד. זה <span class="term" data-term="fec">קוד תיקון שגיאות</span> (Error-Correcting Code).</p>
 <p>הנה הטריק. לכל קבוצה של ביטים מוסיפים <span class="term" data-term="parity">ביט בדיקה</span> (Parity Bit), שמשלים את מספר האחדות לזוגי. כשביט אחד מתהפך, כמה קבוצות נשברות. <a class="sim-set" data-sim="t3-code" data-state='{"flip":[2]}'>הביט ששייך בדיוק לקבוצות השבורות</a> הוא האשם, ו<a class="sim-set" data-sim="t3-code" data-state='{"flip":[2],"fix":true}'>הופכים אותו בחזרה</a>.</p>

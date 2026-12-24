@@ -84,6 +84,8 @@
   .les-p+.les-p{margin-top:1.25em}
   .les-p+.les-p.far{margin-top:46px}
   .les-p+.les-p.step{margin-top:clamp(78px,12.5vh,112px)}
+  .les-p+.les-p.same{margin-top:.6em}      /* the same list goes on */
+  .les-p+.les-p:not(.step,.far):has(>.les-in>.xworked>.xb-h){margin-top:2.1em}
   /* a step begins as a chapter of a book does: its number in the margin, and its name as a heading */
   .les-in .les-st{position:relative;margin-bottom:.75em;font-size:clamp(27px,2.25vw,35px);font-weight:600;line-height:1.2;letter-spacing:-.008em;color:var(--ink)}
   .les-st>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -158,7 +160,7 @@
     .les-scene{inset:calc(var(--barh) + 6px) var(--m) auto;height:calc(var(--scene) - 18px)}
     .k-film+.les-p{margin-top:calc(var(--scene) + 40px)!important}
     .les-p.k-cover{padding-top:calc(var(--barh) + var(--scene) + 24px)}
-    &:is([data-k="quiz"],[data-k="score"],[data-k="exam"],[data-k="plan"],[data-k="map"]):not(.shut,.full) .les-front{opacity:0;visibility:hidden}
+    &.alone:not(.shut,.full) .les-front{opacity:0;visibility:hidden}      /* the quiz, and a step with no picture of its own: the text has the whole height (p.bare in lesson.js) */
     &.shut .les-front::before,&.shut .les-front::after{display:none}
     &.full .les-front{margin:0;background:var(--bg)}
   }
@@ -218,7 +220,12 @@
 .les-fig>div{height:clamp(300px,56vh,440px)}
 .les-fig iframe{display:block;width:100%;height:100%;border:0;background:transparent;color-scheme:dark;opacity:0}
 .les-fig.on iframe{opacity:1}
-.les-fig figcaption{padding:4px 0 12px;font-size:17px;line-height:1.5}      /* what a narrow simulation says after a touch */
+/* where a simulation is small, its caption stands under it here, and what it says after a touch comes in the same place (tight() in lesson.js) */
+.les-fig figcaption{display:none;padding:2px 0 10px;font-size:15px;line-height:1.5;text-wrap:pretty}
+.brief .les-fig figcaption{display:grid}
+.les-fig figcaption>div{grid-area:1/1}
+.les-fig figcaption>:first-child{color:var(--mut)}
+.les-fig .said>:first-child{visibility:hidden}
 .art{--wide:40px}
 /* the end of a topic: its round windows stand over the words, on the ground of the page */
 .art>.les-scene{opacity:0;visibility:hidden}

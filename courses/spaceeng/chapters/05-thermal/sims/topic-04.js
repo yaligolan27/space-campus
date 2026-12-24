@@ -53,7 +53,7 @@
     var c = api.choice({ label: 'הציפוי', options: Object.keys(CN).map(function (k) { return { value: k, label: CN[k] }; }), value: 'white', onChange: function (v) { m = v; } });
     var T = api.slider({ label: 'טמפרטורת הלוח', min: -80, max: 200, step: 10, value: 20, digits: 0, unit: '°', format: function (v) { return (v < 0 ? '\u2212' : '') + Math.abs(v); } });
     var say = L.say(api);
-    api.note('שני הספקטרומים מצוירים באותו גובה, כדי להשוות את מקומם. הקו הלבן הוא חלק האור שהציפוי קולט בכל אורך גל, בקירוב.');
+    api.note('שני הספקטרומים מצוירים באותו גובה, כדי להשוות את מקומם. הקו העבה הוא חלק האור שהציפוי קולט בכל אורך גל, בקירוב.');
     api.onState(function (s) { if (s.m) { m = s.m; c.set(m); } if (s.T != null) T.set(s.T); });
     api.onDraw(function () {
       var ctx = cv.ctx, sm = L.small(cv), fn = CUR[m], tk = T.value + 273.15, al = share(fn, 5772), ep = share(fn, tk), k, P, a = [], b = [], a2 = [], b2 = [], f = [];

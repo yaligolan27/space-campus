@@ -2043,7 +2043,7 @@ main:focus{outline:none}
 
 <h3 id="t3-s3">אותו שדה, 32 פעמים</h3>
 <div class="check guess" data-q="q-t3-p3" data-state='{"n":32,"w":0.01}'></div>
-<figure class="sim" data-sim="t3-smear" data-locked-by="q-t3-p3"><figcaption>למטה, הגלאי מהצד: המטען של כל פס קרקע עובר משורה לשורה בקצב הטיסה, ונאסף שוב ושוב. למעלה, התמונה שיוצאת.</figcaption></figure>
+<figure class="sim" data-sim="t3-smear" data-locked-by="q-t3-p3"><figcaption>הגלאי במבט מהצד: המטען של כל פס קרקע עובר משורה לשורה בקצב הטיסה, ונאסף שוב ושוב. התמונה היא מה שיוצא בסוף.</figcaption></figure>
 <p class="try">הוסיפו שורות. מתי התמונה מתחילה להתקלקל?</p>
 <p>רוצים יותר אור? אפשר לחשוף יותר זמן. אבל תוך 24 אלפיות השנייה הקרקע בורחת 160 מטר, וכל שדה היה נמרח על 32 פיקסלים. אז עושים משהו חכם יותר. שמים 32 שורות של גלאים זו אחרי זו, וכל אחת מצלמת בתורה את אותו פס קרקע.</p>
 <p>המטען שנאסף עובר משורה לשורה, בדיוק בקצב שבו הקרקע זזה, ובסוף קוראים אותו פעם אחת. זה <span class="term" data-term="tdi">חיבור שורות</span> (Time Delay Integration, TDI). <a class="sim-set" data-sim="t3-smear" data-state='{"n":32,"w":0.01}'>32 שורות</a> מקפיצות את המשטח הכהה מפי 5 לפי 85 מהרעש. אותו טלסקופ, אותו פיקסל.</p>
@@ -2113,7 +2113,7 @@ main:focus{outline:none}
 
 <h3 id="t4-s1">אור שלא היה בשדה</h3>
 <div class="check guess" data-q="q-t4-p1" data-pic="blue-air"></div>
-<figure class="sim" data-sim="t4-haze" data-locked-by="q-t4-p1"><figcaption>האזור החקלאי מנושא 1, כמו שרואים אותו דרך האוויר. הקרקע נמדדה באמת, והאוויר שמעליה מחושב. בצד: ממה מורכב האור של פיקסל אחד.</figcaption></figure>
+<figure class="sim" data-sim="t4-haze" data-locked-by="q-t4-p1"><figcaption>האזור החקלאי מנושא 1, כמו שרואים אותו דרך האוויר. הקרקע נמדדה באמת, והאוויר שמעליה מחושב. הפסים: ממה מורכב האור של פיקסל אחד.</figcaption></figure>
 <p class="try">הוסיפו אובך. איזה צבע נפגע יותר מכולם?</p>
 <p>מולקולות של אוויר מפזרות את אור השמש לכל הכיוונים. גלים קצרים מתפזרים הרבה יותר, ולכן השמיים כחולים. זה <span class="term" data-term="rayleigh">פיזור ריילי</span> (Rayleigh Scattering). בכחול הוא חזק פי 9 מאשר בתת-אדום הקרוב.</p>
 <p>המצלמה שלנו מביטה דרך השמיים האלה מלמעלה. לכל פיקסל מתווסף אור שמעולם לא נגע בקרקע. שדה ירוק מחזיר מעט מאוד כחול, ולכן שם זה בולט: <a class="sim-set" data-sim="t4-haze" data-state='{"t":0.3,"fix":false}'>ביום עם מעט אובך</a> 83% מהאור הכחול שהגיע "מהשדה" הוא בכלל של האוויר.</p>
@@ -2525,10 +2525,11 @@ window.Campus = (function () {
   var ROOM = 390, ZOOM = 1.5;  /* the height the words of a tall one need, and how much smaller than their own size they may get for it */
   var FILL = [0.86, 1.4];      /* a figure that fills a box: how much flatter and how much taller than its own shape it may be drawn */
   var LOW = 210, MOST = 1.7;   /* and no drawing is laid out on a sheet lower than this: under it there is no room for what it holds. MOST: how much smaller it may get so that its last line is seen */
-  /* how low the words and the small shapes of a drawing reach while it is drawn, on its own sheet. What is far under it is meant to be out of sight */
-  function lowest(ctx, info, draw) {
+  var SMALL = [480, 560], FOOT = 16;  /* the widths under which the drawings of the courses stand one thing under the other, and the most that a line at the foot of a drawing may need */
+  /* how low the words and the small shapes of a drawing reach while it is drawn, on its sheet of this height. What is far under it is meant to be out of sight */
+  function lowest(ctx, tall, draw) {
     var P = CanvasRenderingContext2D.prototype, low = 0;
-    function at(y) { var T = ctx.getTransform(); if (T.b || T.c || ctx.globalAlpha < 0.05) return; y = (T.f + y * T.d) * info.h / ctx.canvas.height; if (y < info.h + 60) low = Math.max(low, y); }
+    function at(y) { var T = ctx.getTransform(); if (T.b || T.c || ctx.globalAlpha < 0.05) return; y = (T.f + y * T.d) * tall / ctx.canvas.height; if (y < tall + 60) low = Math.max(low, y); }
     ctx.fillText = function (s, x, y) { at(y + ctx.measureText(s).actualBoundingBoxDescent); return P.fillText.apply(ctx, arguments); };
     ctx.arcTo = function (a, b, c, e) { at(Math.max(b, e)); return P.arcTo.apply(ctx, arguments); };
     ctx.fillRect = function (x, y, w, h) { if (h < 40) at(y + h); return P.fillRect.apply(ctx, arguments); };
@@ -2538,7 +2539,7 @@ window.Campus = (function () {
   function makeApi(host) {
     var stage = el('div', { class: 'sim-stage' }), controls = el('div', { class: 'sim-controls' });
     host.insertBefore(controls, host.firstChild); host.insertBefore(stage, host.firstChild);
-    var rec = { visible: true, loops: [], sliders: [], home: [], rooms: [] }, redraw = null, stateFns = [];
+    var rec = { visible: true, loops: [], sliders: [], home: [], rooms: [], feet: [] }, redraw = null, stateFns = [];
     live.push(rec);
     var api = {
       host: host, colors: colors, fonts: FONTS, rec: rec,
@@ -2553,18 +2554,30 @@ window.Campus = (function () {
            (figures that already ask for a tall canvas, 0.8 and up, are left alone). On a short screen (a phone on its side) the
            picture is never taller than the screen. Three device pixels per CSS pixel cost memory and add nothing here, so two at most.
            A resize that changes nothing (the browser bar sliding away while scrolling) does not clear and redraw the canvas. */
-        var lastKey = '', box = [0, 0, 1], fills = host.classList.contains('fill');
-        function sheet(z) { ctx.setTransform(box[2] / z, 0, 0, box[2] / z, 0, 0); info.w = box[0] * z; info.h = box[1] * z; info.z = z; }
-        /* The words of a drawing keep their size, so in a low box its last line may fall under the edge. Then the sheet is as tall
-           as that line needs, and is shown that much smaller. Looked at when the box changes and when the text sets the figure,
-           never under the hand that moves it. */
+        var lastKey = '', box = [0, 0, 1], foot = 0, fills = host.classList.contains('fill');
+        function sheet(z, f) { foot = f || 0; ctx.setTransform(box[2] / z, 0, 0, box[2] / z, 0, 0); info.w = box[0] * z; info.h = box[1] * z - foot; info.z = z; }
+        /* The words of a drawing keep their size, so in a low box its last line may fall under the edge. Looked at when the box
+           changes and when the text sets the figure, never under the hand that moves it. Two cures:
+           - a line that is written at the very foot of the drawing, wherever that is, gets a few pixels there (foot), which the
+             drawing is not told of. A taller sheet would not help it: the line goes down with it, and the drawing would only get
+             smaller each time it is looked at;
+           - for any other line the sheet is as tall as it needs, and is shown that much smaller. A small drawing stays small
+             (SMALL): past that width a drawing lays itself out anew, as on a wide screen, and would jump in front of the reader.
+           A drawing that still waits for its photograph has nothing on it (empty): it is looked at again as soon as it draws. */
         function room() {
-          for (var i = 0, low; redraw && i < 5; i++) {
-            low = lowest(ctx, info, redraw) + 3 - info.h; if (low < 1 || info.z >= MOST) return;
-            sheet(Math.min(MOST, info.z * (1 + 1.5 * (low + 2) / info.h)));
+          function low() { var y = lowest(ctx, box[1] * info.z, redraw); rec.empty = !y; return y + 3 - box[1] * info.z; }
+          var most = SMALL.reduce(function (m, w) { return box[0] < w ? Math.min(m, (w - 1) / box[0]) : m; }, MOST);
+          for (var i = 0, l, z; redraw && i < 6; i++) {
+            l = low(); if (l < 1) return;
+            z = info.z;
+            if (l < FOOT) { sheet(z, foot + Math.ceil(l)); if (low() < 1) return; sheet(z); }
+            if (z >= most) break;
+            sheet(Math.min(most, z * (1 + 1.5 * (l + 2) / (box[1] * z))));
           }
           if (redraw) redraw();
         }
+        /* what a drawing wrote in its foot last time: the drawing clears only the height it was told */
+        rec.feet.push(function () { if (!foot) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, c.height - Math.ceil(foot * box[2] / info.z), c.width, c.height); ctx.restore(); });
         function fit() {
           var sw = stage.clientWidth || 600, w = sw, z = 1, a = aspect || 0.56, narrow = sw < 520 && (window.innerWidth || 1000) <= 760;   // a phone, not a narrow side panel on a computer
           if (narrow && a < 0.8) a = Math.min(0.8, a * 1.25);
@@ -2588,8 +2601,8 @@ window.Campus = (function () {
         if (fills && window.ResizeObserver) new ResizeObserver(fit).observe(stage);      /* the controls came under the picture, and it has less room */
         return info;
       },
-      onDraw: function (fn) { redraw = fn; fn(); },
-      redraw: function () { if (redraw) redraw(); },
+      onDraw: function (fn) { redraw = function () { rec.feet.forEach(function (f) { f(); }); fn(); }; fn(); },
+      redraw: function () { if (rec.empty) rec.rooms.forEach(function (r) { r(); }); else if (redraw) redraw(); },
       slider: function (o) {
         var id = 'ctl' + (++uid);
         /* log: true spreads a wide range (say 200 to 400,000 km) evenly over the track. value, set() and onInput still speak real units. */
@@ -2601,7 +2614,7 @@ window.Campus = (function () {
         function show(v) {
           var s = String(o.format ? o.format(v) : (+v).toFixed(o.digits == null ? 1 : o.digits)), u = o.unit || '';
           out.textContent = '';
-          if (u && HEB.test(u) && !HEB.test(s)) { out.setAttribute('dir', 'rtl'); out.appendChild(el('bdi', { dir: 'ltr' }, s)); out.appendChild(document.createTextNode((/^[°%]/.test(u) ? '' : ' ') + u)); }
+          if (u && HEB.test(u) && !HEB.test(s)) { var g = /^[°%]/.test(u) ? 1 : 0; out.setAttribute('dir', 'rtl'); out.appendChild(el('bdi', { dir: 'ltr' }, s + u.slice(0, g))); out.appendChild(document.createTextNode((g ? '' : ' ') + u.slice(g))); }      /* a sign goes with its number: 15%, not %15 */
           else { out.setAttribute('dir', HEB.test(s) ? 'rtl' : 'ltr'); out.textContent = s + (u ? (/^[°%]/.test(u) ? '' : ' ') + u : ''); }
         }
         function cur() { var v = toV(+input.value); if (LOG && o.step) v = Math.round(v / o.step) * o.step; return v; }
@@ -2857,10 +2870,12 @@ window.Campus = (function () {
      first. On a wide box: the sliders in a row, the buttons under them, and one last line for the sentence with the numbers of
      this moment, which speaks once a hand has touched the figure. On a narrow box beside the reading: one line, the slider
      that the text moved last (or the buttons, when there is no slider), and a button that opens the figure on the whole
-     screen with everything it has. What the drawing simplifies waits behind a small button at the end of the last line. */
+     screen with everything it has. What the drawing simplifies waits behind a small button at the end of the last line. Where
+     that sentence stands there is also the caption of the figure (dk-cap): which of the two is seen, and when, is in EMBED_CSS. */
   function deck(fig, api) {
     var c = fig.querySelector('.sim-controls'), stage = fig.querySelector('.sim-stage'); if (!c || !stage) return;
-    var ctls = $$('.ctl', c), note = $$('.sim-note', c), say = $$('.sim-readout', c), row = el('div', { class: 'dk-row' }), slide = el('div', { class: 'dk-slide' });
+    var ctls = $$('.ctl', c), note = $$('.sim-note', c), say = $$('.sim-readout', c), row = el('div', { class: 'dk-row' }), slide = el('div', { class: 'dk-slide' }), cap = fig.querySelector('figcaption');
+    function words() { return el('div', { class: 'dk-cap', html: cap.innerHTML }); }
     var rest = [].slice.call(c.children).filter(function (n) { return ctls.indexOf(n) < 0 && note.indexOf(n) < 0 && say.indexOf(n) < 0; });
     ctls.forEach(function (x) { slide.appendChild(x); });
     var names = ctls.length > 1 ? el('div', { class: 'dk-names', role: 'group', 'aria-label': 'מה משנים' }) : null;
@@ -2868,11 +2883,14 @@ window.Campus = (function () {
     if (names) ctls.forEach(function (x, i) { var b = el('button', { type: 'button', class: 'dk-name' }, (x.querySelector('.ctl-name') || {}).textContent || ''); b.addEventListener('click', function () { pick(i); }); names.appendChild(b); });
     if (ctls.length) { c.appendChild(slide); if (names) c.insertBefore(names, slide); pick(0); if (api) api.rec.pick = pick; }
     rest.forEach(function (n) { row.appendChild(n); });
-    var bar = el('div', { class: 'dk-bar' });
+    var bar = el('div', { class: 'dk-bar' }), told = el('div', { class: 'dk-words' });
     if (rest.length) c.appendChild(row);
-    say.forEach(function (n) { bar.appendChild(n); });
+    if (cap) told.appendChild(words());
+    say.forEach(function (n) { told.appendChild(n); });
+    if (told.firstChild) bar.appendChild(told);
     if (note.length) {
-      var box = el('div', { class: 'dk-note', hidden: '' }), i = el('button', { type: 'button', class: 'dk-i', 'aria-expanded': 'false', 'aria-label': 'מה פושט בהדגמה הזאת' }, 'i');
+      var box = el('div', { class: 'dk-note', hidden: '' }), i = el('button', { type: 'button', class: 'dk-i', 'aria-expanded': 'false', 'aria-label': 'על ההדגמה הזאת' }, 'i');
+      if (cap) box.appendChild(words());
       note.forEach(function (n) { box.appendChild(n); });
       i.addEventListener('click', function () { box.hidden = !box.hidden; i.setAttribute('aria-expanded', String(!box.hidden)); });
       stage.appendChild(box); bar.appendChild(i);
@@ -3687,8 +3705,9 @@ window.Campus = (function () {
        tell(m)                     what the screen should know: {sim, want: the height the picture would like with its controls}
                                    once it is built and when it comes, {sim, touch, say, set} when a hand moves it: what it says then and
                                    what its controls are set to (a challenge is checked by them), and {sim, open} when it is asked for on
-                                   the whole screen */
-  function stage(host, tell) {
+                                   the whole screen
+       caps                        simulation -> its caption, from the text of the chapter */
+  function stage(host, tell, caps) {
     readColors(); tip = $('#tip');
     if (MQ('(prefers-reduced-motion: reduce)')) paused = true;
     var figs = {}, now = '', said = '', W = 0, held = false, shown = 0;
@@ -3716,7 +3735,7 @@ window.Campus = (function () {
     function soon(id) { requestAnimationFrame(function () { if (id === now) speak(id); }); }
     function make(id) {
       if (figs[id]) return figs[id];
-      var f = figs[id] = el('figure', { class: 'sim fill', 'data-sim': id }); host.appendChild(f);
+      var f = figs[id] = el('figure', { class: 'sim fill', 'data-sim': id }); if (caps && caps[id]) f.appendChild(el('figcaption', { html: caps[id] })); host.appendChild(f);
       var api = mountSim(f); if (api) api.rec.visible = false;
       f._open = function () { tell({ sim: id, open: true }); };
       function mine(e) { return !e.target.closest('.dk-i, .dk-name, .dk-open'); }
@@ -5476,7 +5495,7 @@ window.ApolloKitLand = [
       E.show(ctx, sheet.c, P, false); L.bar(ctx, P.box.x + 14, P.box.y + P.box.h - 14, 5 / P.k, 70, '#FFFFFF'); L.pill(ctx, n > 1 ? n + ' שורות מחוברות' : 'שורה אחת', P.box.x + P.box.w - 8, 18, C.you, { align: 'right', h: 22 });
       var eB = E.electrons(0.1, o, 5) * n, eD = E.electrons(0.01, o, 5) * n, sB = E.clean(eB), sD = E.clean(eD), xx = R.x + (sm ? 10 : 14), w = R.w - (sm ? 20 : 28), Y = R.y + (sm ? 14 : 40), lg = function (v) { return Math.log(Math.max(1, v)) / Math.log(1000); }; function col(v) { return v >= 20 ? C.c : v >= 8 ? C.you : C.b; }
       L.meter(ctx, xx, Y, w, sm ? 'שדה בהיר, אור מול רעש' : 'שדה בהיר (מחזיר 10%)', 'פי ' + E.n(sB, 0), lg(sB), col(sB), C); L.meter(ctx, xx, Y + (sm ? 34 : 56), w, sm ? 'מים כהים, אור מול רעש' : 'מים כהים (מחזירים 1%)', 'פי ' + E.n(sD, sD < 9.95 ? 1 : 0), lg(sD), col(sD), C, lg(20));
-      if (sm) L.rows(ctx, xx, Y + 74, w, [['אלקטרונים מפיקסל כהה', K.fmt(eD, 0)]], C); else { K.text(ctx, 'מה שנאסף בפיקסל אחד', xx + w, Y + 122, C.text, K.LABEL, 'right', true); L.rows(ctx, xx, Y + 152, w, [['מהשדה הבהיר', K.fmt(eB, 0) + ' אלקטרונים'], ['מהמים הכהים', K.fmt(eD, 0) + ' אלקטרונים'], ['רעש הקריאה', '50 אלקטרונים']], C, 26); K.text(ctx, 'הקו הלבן: פי 20, היעד שלנו', xx + w, Y + 246, C.muted, K.SMALL, 'right', true); }
+      if (sm) L.rows(ctx, xx, Y + 74, w, [['אלקטרונים מפיקסל כהה', K.fmt(eD, 0)]], C); else { K.text(ctx, 'מה שנאסף בפיקסל אחד', xx + w, Y + 122, C.text, K.LABEL, 'right', true); L.rows(ctx, xx, Y + 152, w, [['מהשדה הבהיר', K.fmt(eB, 0) + ' אלקטרונים'], ['מהמים הכהים', K.fmt(eD, 0) + ' אלקטרונים'], ['רעש הקריאה', '50 אלקטרונים']], C, 26); K.text(ctx, 'הקו הדק: פי 20, היעד שלנו', xx + w, Y + 246, C.muted, K.SMALL, 'right', true); }
       say('משטח כהה: האור גדול פי <b>' + E.n(sD, sD < 9.95 ? 1 : 0) + '</b> מהרעש. שדה בהיר: פי <b>' + E.n(sB, 0) + '</b>.');
     });
   });
@@ -5720,7 +5739,7 @@ window.ApolloKitLand = [
       ctx.save(); ctx.beginPath(); ctx.rect(B.x, B.y, B.w, B.h); ctx.clip(); L.rect(ctx, B.x, B.y, B.w, B.h, '#0c121b'); S.draw(ctx, { cam: cam, items: TALL, sun: S.unit([0.28, -0.34, 1]), shine: 0.15, amb: 0.36, shadow: 9.5, around: [0, 0, 0] }); ctx.restore(); if (!sm) K.text(ctx, t < 5 ? 'מלמעלה רואים רק גגות' : t < 24 ? 'הקירות מתחילים להופיע' : 'רואים קירות, והבתים מסתירים', B.x + B.w - 4, 18, C.text, K.SMALL, 'right', true);
       /* a pixel, straight down and now */
       var dw = days < 1.05 ? 'כל יום' : 'כל ' + K.fmt(days, 1) + ' ימים', okD = days <= 3, okP = q.side <= 8;
-      if (sm) L.rows(ctx, R.x + 4, R.y + 22, R.w * 0.56 - 14, [['הזדמנות', dw, okD ? C.c : C.b], ['לאורך הטיסה', K.fmt(q.down, 1) + ' מ\''], ['לרוחב', K.fmt(q.side, 1) + ' מ\'', okP ? C.c : C.b]], C, 27);
+      if (sm) L.rows(ctx, R.x + 12, R.y + 22, R.w * 0.56 - 24, [['הזדמנות', dw, okD ? C.c : C.b], ['לאורך הטיסה', K.fmt(q.down, 1) + ' מ\''], ['לרוחב', K.fmt(q.side, 1) + ' מ\'', okP ? C.c : C.b]], C, 27);
       else {
         var y = cv.h * 0.55 + 20, u = 8.5, X = A.x + A.w - 30; K.text(ctx, 'פיקסל על הקרקע', X, y + 4, C.muted, K.SMALL, 'right', true); L.rect(ctx, X - 5 * u, y + 22, 5 * u, 5 * u, 'rgba(255,255,255,0.12)', 'rgba(255,255,255,0.5)'); K.text(ctx, 'ישר למטה: 5 על 5 מטר', X - 5 * u - 12, y + 44, C.text, K.SMALL, 'right', true); L.rect(ctx, X - q.side * u, y + 78, q.side * u, q.down * u, 'rgba(255,207,107,0.3)', C.you); K.text(ctx, 'עכשיו: ' + K.fmt(q.down, 1) + ' על ' + K.fmt(q.side, 1) + ' מטר', X - q.side * u - 12, y + 100, C.you, K.SMALL, 'right', true);
         L.rows(ctx, R.x + 8, cv.h * 0.55 + 28, R.w - 24, [['אפשר להגיע לצדדים עד', L.num(q.reach) + ' ק"מ'], ['מקום השדה', LATS[la]], ['הזדמנות לצלם אותו', dw, okD ? C.c : C.b], ['הפיקסל לרוחב', K.fmt(q.side, 1) + ' מטר', okP ? C.c : C.b]], C, 27);

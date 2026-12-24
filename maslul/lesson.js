@@ -76,7 +76,8 @@
     /* the simulations of a page that is read stand on its own ground: on light paper in the light mode (html.day: EMBED_CSS in
        tools/build_hub_apollo.py). On the full screen, and in the opening of a chapter, they stay in the night */
     function onPaper() { return document.documentElement.getAttribute('data-theme') === 'light' && calm(); }
-    function tint() { var on = onPaper(); post({ day: on }); F.forEach(function (f) { post({ day: on }, f.fr); }); }
+    function where() { return { day: onPaper(), cap: calm() }; }      /* cap: beside a text that is read, a simulation has its caption under it */
+    function tint() { post(where()); F.forEach(function (f) { post(where(), f.fr); }); }
 
     /* ---------- the stage: which simulation is seen, and in what state ---------- */
     var S = { on: false, now: '', left: {}, next: null };      /* left: simulation -> the state the text left it in, as a string */
@@ -90,18 +91,20 @@
     }
     function onMsg(e) {
       var d = e.data || {}, f = F.filter(function (x) { return x.fr.contentWindow === e.source; })[0], p = f ? f.p : ps[cur]; if (d.campusStage !== 1 || !(f || e.source === frame.contentWindow)) return;
-      if (d.ready) post({ day: onPaper() }, f && f.fr);
+      if (d.ready) post(where(), f && f.fr);
       if (d.ready && f) { f.on = true; f.t = performance.now(); f.left = JSON.stringify(f.s); post({ show: f.v, state: f.s, ms: 0, ask: !!p.task }, f.fr); f.el.classList.add('on'); setTimeout(live, 1300); }
       else if (d.ready) { S.on = true; page.classList.add('staged'); ahead(); if (S.next) { var n = S.next; S.next = null; show(n[0], n[1], n[2]); } come(); }
       if (d.touch) {
         if (p && p.task && p.task.sim === d.sim) judge(p, d);
-        else if (f) { f.cap.innerHTML = tells(d, f.fr); f.cap.hidden = !f.cap.innerHTML; }
+        else if (f) told(f, tells(d, f.fr));
         else { sayEl.innerHTML = tells(d, frame); page.classList.toggle('saying', !!sayEl.innerHTML); }
       }
       if (d.open) full(true, f);
       if (d.key) key(d.key, d.shift);
     }
-    function tells(d, fr) { return fr.clientHeight >= (fr.clientWidth > 480 ? 331 : 400) ? '' : d.say || ''; }      /* what a simulation says after a touch. One that is not small has the room to say it itself (EMBED_CSS in tools/build_hub_apollo.py) */
+    function tight(el) { return el.clientHeight < (el.clientWidth > 480 ? 331 : 400); }      /* a simulation in this place has no room for words under its controls (EMBED_CSS in tools/build_hub_apollo.py): what it says after a touch, and in an article its caption too, stand under it here */
+    function tells(d, fr) { return tight(fr) ? d.say || '' : ''; }
+    function told(f, h) { f.cap.lastChild.innerHTML = h; f.cap.classList.toggle('said', !!h); if (h) f.cap.style.minHeight = f.cap.offsetHeight + 'px'; }      /* it may grow under the finger, and never jumps back */
     window.addEventListener('message', onMsg);
     function ahead() {                                           /* the simulations of this step and of the next are built before they are needed */
       var seen = {}, n = ps[cur] ? ps[cur].n : 0; if (art()) return;
@@ -234,7 +237,7 @@
             if (x.i && !opened) h += '<' + tag + (tag === 'ol' ? ' start="' + x.i + '"' : ' class="xlist"') + '>'; else if (!x.i && opened) h += '</' + tag + '>';
             opened = !!x.i; h += x.h;
           });
-          out.push({ k: m.k, h: '<div class="xworked">' + h + (opened ? '</' + tag + '>' : '') + '</div>', w: P.sum, pic: picOf(m) });
+          out.push({ k: m.k, same: !!i, h: '<div class="xworked">' + h + (opened ? '</' + tag + '>' : '') + '</div>', w: P.sum, pic: picOf(m) });
         });
       });
       return out;
@@ -592,7 +595,7 @@
        number: with the button), and explained at once, in their place. */
     function ask(p, el) {
       var Q = p.Q = K.Question(p.q), inp, num = p.q.type !== 'mcq'; p.box = el;
-      el.innerHTML = (p.top || '') + '<div class="ck' + (p.k === 'guess' ? ' guess' : '') + '"><div class="q">' + Q.html() + '</div>' + (p.k === 'guess' && !num ? '' : '<div class="les-1">' + (num ? '<button type="button" class="btn sm" data-check disabled>לבדוק</button>' : '') + '<button type="button" class="lnk" data-show>' + esc(K.showMe) + '</button></div>') + '<div class="ck-f"></div></div>';
+      el.innerHTML = K.held(p.top || '') + '<div class="ck' + (p.k === 'guess' ? ' guess' : '') + '"><div class="q">' + Q.html() + '</div>' + (p.k === 'guess' && !num ? '' : '<div class="les-1">' + (num ? '<button type="button" class="btn sm" data-check disabled>לבדוק</button>' : '') + '<button type="button" class="lnk" data-show>' + esc(K.showMe) + '</button></div>') + '<div class="ck-f"></div></div>';
       Q.wire(el.querySelector('.q'), function () { if (num) el.querySelector('[data-check]').disabled = Q.picked == null; else answer(p, false); });
       inp = el.querySelector('.numin input'); if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && Q.picked != null) { e.preventDefault(); answer(p, false); } });
       el.addEventListener('click', function (e) { if (e.target.closest('[data-check]')) answer(p, false); else if (e.target.closest('[data-show]')) answer(p, true); });
@@ -604,13 +607,13 @@
         ck.classList.add('done'); i = ps.indexOf(p) + 1; seen(ps[i]); settle(); y = roll.scrollTop;
         setTimeout(function () { if (!gone && (ps[cur] === p || !G && Math.abs(roll.scrollTop - y) < 60)) glide(i); }, 260); return;      /* also when the passage above it was still the nearest one as it was pressed. Whoever scrolled away since then stays where they are */
       }
-      f = ck.querySelector('.ck-f'); f.innerHTML = K.feedback(Q.ok, Q.why(), reveal) + (p.more || '');
+      f = ck.querySelector('.ck-f'); f.innerHTML = K.feedback(Q.ok, Q.why(), reveal) + K.held(p.more || '');
       ck.classList.add(Q.ok ? 'ok' : 'no'); if (Q.ok) K.knew(p.q);
       settle(); reach(f.firstChild);
     }
     function seen(p) {                                           /* after a question that opened a step: what was guessed, what it really is, and why */
       var g = p.of, Q = g.Q || K.Question(g.was), w = Q.why(), mine = Q.ok || Q.picked == null ? '' : g.q.type === 'mcq' ? g.q.options[Q.picked] : K.amount(Q.picked, g.q.unit);
-      p.el.innerHTML = '<p class="les-of">' + (Q.ok ? 'ניחוש נכון' : mine ? K.prose('ניחשתם: ' + mine) : 'התשובה') + '</p><h3 class="les-ans' + (w.right.length > 22 ? ' long' : '') + '">' + K.prose(w.right) + '</h3>' + (w.text ? '<p>' + K.prose(w.text) + '</p>' : '') + p.h + (p.more || '');
+      p.el.innerHTML = '<p class="les-of">' + (Q.ok ? 'ניחוש נכון' : mine ? K.prose('ניחשתם: ' + mine) : 'התשובה') + '</p><h3 class="les-ans' + (w.right.length > 22 ? ' long' : '') + '">' + K.prose(w.right) + '</h3>' + (w.text ? '<p>' + K.prose(w.text) + '</p>' : '') + K.held(p.h + (p.more || ''));
       K.mark(p.el, marked); dress(p); fits(p.el);
     }
 
@@ -645,10 +648,10 @@
        from the line a passage comes in and goes out (R.fade: on a tablet that stands there is much room, and what was read before
        must not stay on the picture); the nearest one is the one that is read, and its picture is the one shown. */
     var R = { h: 0, bar: 0, top: 0, room: 1, fade: 1, line: 0 }, G = null, T = {}, V = { y: 0, t: 0, v: 0 }, ticking = false;
-    var BARE = /^(quiz|score|exam|map|plan)$/;      /* on a phone these have the whole height: no picture above them (reading.css) */
+    var BARE = /^(quiz|score|exam|map|plan)$/;      /* on a phone these have the whole height, with no picture above them (.alone in reading.css), and so has a step with no picture of its own: beside() */
     var TEXT = /^(say|list|table|work|note|think|more|try)$/;      /* what is read as one text: these passages follow each other as paragraphs do, and everything else opens something new and has air above it */
     function measure() {
-      var y = roll.scrollTop, base; R.h = roll.clientHeight; page.style.setProperty('--h', R.h + 'px');
+      var y = roll.scrollTop, base = art() && col.querySelector('.les-fig>div'); R.h = roll.clientHeight; page.style.setProperty('--h', R.h + 'px'); page.classList.toggle('brief', !!base && tight(base));
       R.eye = above() ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lw')) || 0 : 0;
       R.bar = topEl.offsetHeight; R.top = above() ? front.offsetHeight : R.bar;
       R.film = calm() && ps[0] && ps[0].k === 'film' ? els[0].querySelector('.les-v').getBoundingClientRect().bottom - roll.getBoundingClientRect().top + y : 0;      /* a page that is read: where its film ends. On a phone its picture stands under the film, and rolls up with it (--fo) */
@@ -687,7 +690,7 @@
     }
     function scene() {
       var p = ps[cur], q = p && p.as; T.scene = 0; if (!p) return;
-      page.classList.remove('saying'); page.classList.toggle('photo', !q); page.classList.toggle('wide', broad(p)); page.setAttribute('data-k', p.k); opens(p);
+      page.classList.remove('saying'); page.classList.toggle('photo', !q); page.classList.toggle('wide', broad(p)); page.classList.toggle('alone', !!p.bare); page.setAttribute('data-k', p.k); opens(p);
       stand(p); if (q) show(q.pic.v, q.st || null, !!p.task); says(p); if (p.k === 'quiz') near();
       mini.innerHTML = ''; if (p.task) asks(p);
       if (p.see) p.see(true);
@@ -709,7 +712,7 @@
     /* how far under the top of the screen a passage rests: its middle on the line, or its head under the picture when it is long */
     function heads(p) { return p.top || R.film && p === ps[1] || home(p) && R.win; }      /* it opens something, and is read from its first words: a step, the first words after the film, the end of a topic under its windows */
     function rests(p) { return calm() && heads(p) ? roof(p) : Math.max(roof(p), R.line - (p.z - p.a) / 2); }      /* on a study page a step begins at the top, as a chapter of a book does */
-    function roof(p) { return R.eye && !home(p) ? foot(p) + 12 : (p.as || above() && calm() && !BARE.test(p.k) ? R.top : home(p) && R.win || R.bar) + (stacked() ? 22 : 30); }
+    function roof(p) { return R.eye && !home(p) ? foot(p) + 12 : (p.as || above() && calm() && !p.bare ? R.top : home(p) && R.win || R.bar) + (stacked() ? 22 : 30); }
     /* what is on the line when the page is rolled by y. A step of a study page is read from its first words: from the moment its head
        comes to the line until it is in its place at the top. From there the line goes down over the words, FAST times as fast as they
        roll up, until it is where it always is. So a step that was asked for begins with its own picture, however short its first words are */
@@ -836,10 +839,10 @@
 
     /* ---------- a screen of the chapter ---------- */
     function fill(p, el) {
-      var b = el.firstChild; p.el = b; el.className = 'les-p k-' + p.k + (broad(p) ? ' wide' : '') + (p.pic ? '' : ' pho') + (p.far ? ' far' : '') + (p.top ? ' step' : ''); b.innerHTML = '';
+      var b = el.firstChild; p.el = b; el.className = 'les-p k-' + p.k + (broad(p) ? ' wide' : '') + (p.pic ? '' : ' pho') + (p.far ? ' far' : '') + (p.same ? ' same' : '') + (p.top ? ' step' : ''); b.innerHTML = '';
       if (p.q) { ask(p, b); dress(p); return; }
       if (p.of) { seen(p); return; }
-      b.innerHTML = (p.top || '') + p.h + (p.more || ''); K.mark(b, marked); dress(p); if (p.wire) p.wire(b, p);
+      b.innerHTML = K.held((p.top || '') + p.h + (p.more || '')); K.mark(b, marked); dress(p); if (p.wire) p.wire(b, p);
     }
     function draw() {
       var img = at.img || K.photo, left = {};
@@ -854,10 +857,19 @@
       fits(col);
     }
     /* the picture that is seen beside a passage: its own, or, on a study page, the one that stands there already. There a question or a
-       remark with no picture of its own changes nothing beside the text (the user, 2026-12-24: what changes at every moment makes it hard to read) */
+       remark with no picture of its own changes nothing beside the text (the user, 2026-12-24: what changes at every moment makes it hard to read).
+       A simulation stays as long as its step: one that has nothing to do with the next step leaves with the last words about it, and the
+       photograph of the topic stands there until that step has a picture of its own */
     function beside() {
-      var last = null;
-      ps.forEach(function (p) { if (p.pic) last = p; p.as = art() ? null : p.pic ? p : calm() && last && !p.src && (TEXT.test(p.k) || /^(guess|hook|see|ask|take)$/.test(p.k)) ? last : null; });
+      var last = null, n = null, own = false;
+      ps.forEach(function (p) {
+        if (p.n !== n) {
+          n = p.n; own = false; if (last && !ps.some(function (q) { return q.n === n && q.pic && q.pic.v === last.pic.v; })) last = null;
+          ps.forEach(function (q) { if (q.n === n && (q.pic || q.src)) own = true; });
+        }
+        p.bare = BARE.test(p.k) || n > 1 && !own;
+        if (p.pic) last = p; p.as = art() ? null : p.pic ? p : calm() && last && !p.src && (TEXT.test(p.k) || /^(guess|hook|see|ask|take)$/.test(p.k)) ? last : null;
+      });
     }
     /* ---------- an article: the pictures in the text ----------
        Every simulation stands where the words speak about it, and a photograph under the heading it belongs to, so nothing changes
@@ -890,9 +902,9 @@
       var b = p.el, im, hd; [].forEach.call(b.querySelectorAll(':scope>:is(.les-fig,.les-ph,.les-lead)'), function (e) { e.remove(); });
       if (p.of) [].forEach.call(b.querySelectorAll(':scope>.x-try'), function (e) { e.hidden = p.gave; });
       if (p.fig) {
-        F = F.filter(function (f) { return f !== p.fig; }); im = document.createElement('figure'); im.className = 'les-fig'; im.innerHTML = '<div></div><figcaption role="status" hidden></figcaption>';
+        F = F.filter(function (f) { return f !== p.fig; }); im = document.createElement('figure'); im.className = 'les-fig'; im.innerHTML = '<div></div><figcaption><div>' + K.held((D.caps || {})[p.fig.v] || '') + '</div><div role="status"></div></figcaption>';
         p.fig.fr = null; p.fig.el = im; p.fig.cap = im.lastChild; b.insertBefore(im, b.querySelector(':scope>:is(.les-goals,.les-more)'));
-        if (p.lead) { im.insertAdjacentHTML('beforebegin', p.lead); for (hd = im.previousElementSibling; hd && hd.matches('.x-try'); hd = hd.previousElementSibling) hd.classList.add('les-lead'); }
+        if (p.lead) { im.insertAdjacentHTML('beforebegin', K.held(p.lead)); for (hd = im.previousElementSibling; hd && hd.matches('.x-try'); hd = hd.previousElementSibling) hd.classList.add('les-lead'); }
       }
       if (!p.face) return;
       im = new Image(); im.className = 'les-ph'; im.alt = ''; im.decoding = 'async'; im.loading = 'lazy'; im.src = p.face; hd = p.k === 'cover' ? b.lastElementChild : b.querySelector(':scope>h2');
@@ -910,7 +922,7 @@
       F.sort(function (a, b) { return a.far - b.far; });
       while (F.length > ALIVE && F[F.length - 1].far > 1.4) { y = F.pop(); y.fr.remove(); y.fr = null; y.on = false; y.el.classList.remove('on'); }
     }
-    function set(f, s, asks) { f.cap.hidden = true; if (f.on) post({ show: f.v, state: s, ms: 900, ask: !!asks }, f.fr); else f.s = s; }      /* one that is not there yet will come so */
+    function set(f, s, asks) { told(f, ''); if (f.on) post({ show: f.v, state: s, ms: 900, ask: !!asks }, f.fr); else f.s = s; }      /* one that is not there yet will come so */
     function figOf(v, i) {                                       /* the figure that a word in passage i speaks about: its own, or the nearest one before it, or after it */
       var j, a = ps[i]; if (a.fig && a.fig.v === v) return a.fig;
       for (j = i - 1; j >= 0; j--) if (ps[j].fig && ps[j].fig.v === v) break;

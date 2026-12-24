@@ -141,7 +141,7 @@
       q = api.project([n[0] * o.L, n[1] * o.L, n[2] * o.L], view); text(ctx, 'h', q.x + 14, q.y + (n[2] < 0 ? 12 : -2), C.c, SYM);
       if (o.i > 0.2) { t = o.i / 2; q = api.project([o.L * 0.74 * Math.sin(t) * m[0], o.L * 0.74 * Math.sin(t) * m[1], o.L * 0.74 * Math.cos(t)], view); text(ctx, 'i', q.x, q.y, C.c, SYM); }
     }
-    if (o.fixed) { q = api.project([o.RD * 0.97, 0, 0], view); star(ctx, q.x, q.y, 9, C.text); if (o.fixedLabel !== false) text(ctx, 'נקודת האביב', q.x, q.y + 20, C.text, SMALL, 'center', true); }
+    if (o.fixed) { q = api.project([o.RD * 0.97, 0, 0], view); star(ctx, q.x, q.y, 9, C.text); if (o.fixedLabel !== false) text(ctx, 'נקודת האביב', Math.max(42, Math.min(2 * view.cx - 42, q.x)), q.y + 20, C.text, SMALL, 'center', true); }
     if (o.nodes && o.nodeLabel !== false) {                                              // pushed outward from the Earth, and dropped when it would sit on the star
       q = api.project(pos(o.RO, o.i, o.Om, 0), view); var c = api.project([0, 0, 0], view), dx = q.x - c.x, dy = q.y - c.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
       var lx = q.x + dx / len * 40, ly = q.y + dy / len * 20, st = api.project([o.RD * 0.97, 0, 0], view);

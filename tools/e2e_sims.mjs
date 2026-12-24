@@ -1,13 +1,19 @@
 /* Every drawing of every course, as a lesson shows it: first as it stands by itself, and then in every state that the text sets.
      node tools/e2e_sims.mjs                          every chapter      after: bash tools/build_web.sh
      node tools/e2e_sims.mjs spaceeng/04 apollo/02    only these chapters
-     … --size 400x300                                 another size of the picture, instead of the two below
+     … --size 400x300                                 another size of the picture, instead of the three below
      … --shots <dir>                                  a picture of every drawing that fails (with --all, of every drawing)
-   What is checked, beside the words on a small phone and on a computer:
+   What is checked, beside the words on a small phone, on a wide place of a computer, and beside the text of a study page (400×544,
+   on paper, with its caption under it):
      1. the drawing comes, and nothing fails in it
      2. no word of it is cut at the edge of its picture. engine/campus.js gives a low picture the height its last line needs (room()),
         and the page of the stage moves in what stands at the very edge (tools/build_hub_apollo.py), so a drawing that fails here
-        writes outside its own picture: its layout is wrong at that width */
+        writes outside its own picture: its layout is wrong at that width
+     3. a drawing that is shown again stays as it is. It may be drawn smaller for the sake of its last line, but once, and never past
+        the width under which it stands one thing under the other: there it would lay itself out anew, in front of the reader
+     4. the sign of a number (15%, 30°) is on its own side of the number, also when Hebrew words come after it
+     5. beside the text its caption is seen, whole. A hand that moves the drawing gets its numbers instead, and with the next
+        thing that the text shows the caption is back */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { mkdir, readdir, readFile, stat } from 'node:fs/promises';
@@ -19,7 +25,7 @@ const { chromium } = require('playwright');
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)), 'dist');
 const args = process.argv.slice(2), take = (name, n) => { const i = args.indexOf(name); return i < 0 ? '' : args.splice(i, n)[n - 1]; };
 const SHOTS = take('--shots', 2), SIZE = take('--size', 2), ALL = !!take('--all', 1);
-const SIZES = (SIZE ? [SIZE] : ['360x262', '760x430']).map((s) => s.split('x').map(Number));
+const SIZES = (SIZE ? [SIZE] : ['360x262', '760x430', '400x544']).map((s) => s.split('x').map(Number));
 if (SHOTS) await mkdir(SHOTS, { recursive: true });
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -68,26 +74,53 @@ const follow = () => {
   P.clearRect = function (x, y, w, h) { if (w * h > 20000) this.canvas.cutWords = {}; return clear.call(this, x, y, w, h); };
 };
 
-const browser = await chromium.launch(), started = Date.now();
+const browser = await chromium.launch(), started = Date.now(), TURN = [480, 560];      /* TURN: SMALL in engine/campus.js */
 let count = 0;
 async function look(ch, [W, H]) {
-  const errors = [], ctx = await browser.newContext({ viewport: { width: W, height: H }, isMobile: W < 700, hasTouch: W < 700, reducedMotion: 'reduce', locale: 'he-IL' }), page = await ctx.newPage(), name = ch.name + ', ' + W + '×' + H;
+  const study = W <= 480 && H >= 400, phone = W < 700 && !study;
+  const errors = [], ctx = await browser.newContext({ viewport: { width: W, height: H }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce', locale: 'he-IL' }), page = await ctx.newPage(), name = ch.name + ', ' + W + '×' + H;
+  const say = (m) => page.evaluate((m) => document.querySelector('iframe').contentWindow.postMessage(m, '*'), { campusStage: 1, ms: 0, ...(study ? { day: true, cap: true } : {}), ...m });
   try {
     await ctx.addInitScript(follow); page.on('pageerror', (e) => errors.push(String(e).slice(0, 160))); page.on('console', (m) => { if (m.type() === 'error' && /simulation/.test(m.text())) errors.push(m.text().slice(0, 160)); });
     await page.goto(BASE + '/none'); await page.setContent(`<meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#02040B"><iframe style="display:block;border:0;width:${W}px;height:${H}px;color-scheme:dark" src="${BASE + ch.page}"></iframe>`);
     const stage = await (await page.waitForSelector('iframe')).contentFrame(); await stage.waitForSelector('html.stage'); await page.waitForTimeout(250);
-    const now = () => stage.evaluate(() => { const f = document.querySelector('figure.sim.on'), c = f && f.querySelector('.sim-stage canvas'); return { id: f && f.dataset.sim, drawn: !!f && !!f.querySelector('.sim-stage canvas, .sim-stage svg'), cut: Object.entries(c && c.cutWords || {}).map(([s, n]) => `"${s}" ${n}`).join(', ') }; });
-    const missing = [], cut = [];
+    const now = () => stage.evaluate(() => {
+      const f = document.querySelector('figure.sim.on') || document.body, c = f.querySelector('.sim-stage canvas'), g = c && c.getContext('2d'), k = f.querySelector('.dk-words>.dk-cap'), n = f.querySelector('.dk-words>.sim-readout');
+      const seen = (e) => !!e && getComputedStyle(e).visibility === 'visible' && e.offsetHeight > 0;
+      return { id: f.dataset.sim, drawn: !!f.querySelector('.sim-stage canvas, .sim-stage svg'), cut: Object.entries(c && c.cutWords || {}).map(([s, n]) => `"${s}" ${n}`).join(', '),
+        w: c ? c.clientWidth : 0, z: g ? c.width / c.clientWidth / g.getTransform().a : 1,      /* z: how much smaller than its own size it is drawn */
+        sign: [...f.querySelectorAll('.ctl-val bdi')].some((b) => b.nextSibling && /^[°%]/.test(b.nextSibling.data)),
+        cap: !k ? 'it has none' : !seen(k) ? 'it is not seen' : k.getBoundingClientRect().bottom > innerHeight + 1 ? 'it is cut' : '', told: seen(n) && !!n.textContent.trim() };
+    });
+    const missing = [], cut = [], moves = [], signs = [], caps = [];
     for (const { id, state } of ch.shows) {
-      await page.evaluate((m) => document.querySelector('iframe').contentWindow.postMessage(m, '*'), { campusStage: 1, show: id, state, ms: 0, fresh: true });
+      await say({ show: id, state, fresh: true });
       /* a photograph, a font and the height of the last line may still be on their way */
       let at; for (const wait of [110, 300, 900]) { await page.waitForTimeout(wait); at = await now(); if (at.id === id && at.drawn && !at.cut) break; }
       const what = id + (state ? ' ' + JSON.stringify(state) : ''); count++;
       if (at.id !== id || !at.drawn) missing.push(what); else if (at.cut) cut.push(what + ': ' + at.cut);
+      if (at.sign) signs.push(what);
+      if (study && at.id === id && at.cap) caps.push(what + ': ' + at.cap);
       if (SHOTS && (ALL || at.cut || !at.drawn)) await page.screenshot({ path: join(SHOTS, `${ch.name.replace('/', '-')}-${W}-${what.replace(/[^\w.-]+/g, '_').slice(0, 70)}.jpg`), type: 'jpeg', quality: 80 });
+      if (state || !at.drawn) continue;
+      await say({ show: id }); await say({ show: id }); await page.waitForTimeout(40);
+      const z = (await now()).z; if (Math.abs(z - at.z) > 0.01 || TURN.some((w) => at.w < w && at.w * z >= w)) moves.push(`${id}: ${at.w} px wide, drawn ${at.z.toFixed(2)} times smaller, and then ${z.toFixed(2)}`);
     }
     check(name + ': every drawing comes', !missing.length, missing.join(' | '));
     check(name + ': no word is cut at the edge', !cut.length, '\n        ' + cut.join('\n        '));
+    check(name + ': what is shown again stays as it is', !moves.length, moves.join(' | '));
+    check(name + ': the sign of a number is on its own side', !signs.length, signs.join(' | '));
+    if (study) {
+      check(name + ': the caption is under the drawing', !caps.length, caps.join(' | '));
+      for (const id of ch.ids) {                /* one drawing of the chapter, under a hand */
+        await say({ show: id, state: null, fresh: true }); await page.waitForTimeout(110);
+        const s = stage.locator('figure.sim.on input[type=range]:visible').first(), b = await s.count() && await s.boundingBox(); if (!b) continue;
+        await page.mouse.click(b.x + b.width * 0.3, b.y + b.height / 2); await page.waitForTimeout(80);
+        const a = await now(); if (!a.told && !a.cap) continue;      /* it has no numbers to say */
+        await say({ show: id }); await page.waitForTimeout(40);
+        const z = await now(); check(name + ': a touch brings its numbers, and the next thing shown brings the caption back', a.told && !!a.cap && !z.told && !z.cap, id + ' ' + JSON.stringify([a.told, a.cap, z.told, z.cap])); break;
+      }
+    }
   } catch (e) { check(name, false, String(e).slice(0, 200)); }
   check(name + ': nothing fails', !errors.length, [...new Set(errors)].join(' | '));
   await ctx.close();

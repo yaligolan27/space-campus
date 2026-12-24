@@ -59,8 +59,10 @@ const COMPUTER = { viewport: { width: 1280, height: 720 } }, LOW = { viewport: {
 
 /* the simulation that is on the stage now, and whether it has a drawing */
 const staged = (page, sim) => page.waitForFunction((id) => {
-  const f = document.querySelector('iframe.les-stage'), d = f && f.contentDocument, s = d && d.querySelector('figure.sim.on');
-  return !!s && s.getAttribute('data-sim') === id && !!s.querySelector('canvas,svg');
+  return [...document.querySelectorAll('iframe.les-stage,.les-fig iframe')].some((f) => {     /* the one place beside the words, or a figure among them (an article) */
+    const s = f.contentDocument && f.contentDocument.querySelector('figure.sim.on');
+    return !!s && s.getAttribute('data-sim') === id && !!s.querySelector('canvas,svg');
+  });
 }, sim, { timeout: 12000 }).then(() => true, () => false);
 const goals = (box) => box.evaluate((e) => ({ ok: [...e.querySelectorAll('.les-goals li')].map((l) => l.classList.contains('ok')), says: [...e.querySelectorAll('.les-goals li b')].map((b) => b.textContent), won: e.querySelector('.les-won').innerText.trim() }));
 
@@ -108,7 +110,7 @@ async function whole(d) {
       const name = d.id + '/' + key + ', the whole screen of a phone';
       await page.setViewportSize(PHONE.viewport);
       await page.evaluate((h) => { location.hash = h; }, '#/lesson/' + d.id + '/' + (key === 'sum' ? 'sum/s3' : key));
-      await page.waitForFunction((g) => { const e = document.querySelector('.les-p.k-task .les-goals'); return e && e.textContent.includes(g); }, t.ok[0].t);
+      await page.waitForFunction((g) => { const e = document.querySelector('.les-p.k-task .les-goals'); return e && e.textContent.replace(/\s+/g, ' ').includes(g); }, t.ok[0].t);
       /* rolled to by a hand, so that the button is in sight: what is read then may still be the passage above it, or the page may still be rolling */
       const button = page.locator('.les-p.k-task .les-whole').first(), far = () => button.evaluate((e) => { const r = document.querySelector('.les-roll'), d = e.getBoundingClientRect().top - r.clientHeight * 0.7; r.scrollTop += d; return Math.abs(d); });
       for (let i = 0; i < 8 && (await far()) > 40; i++) await page.waitForTimeout(150);

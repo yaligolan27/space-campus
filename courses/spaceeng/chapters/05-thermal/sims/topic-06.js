@@ -128,7 +128,7 @@
       if (show) L.pill(ctx, WHY[bug], A.x + A.w / 2, A.y + A.h - 18, bug === 'ok' ? C.c : '#ff9c66', { font: K.LABEL, h: 26, 'in': A });
       /* measured against computed */
       var x = R.x + 16, W = R.w - 32, y = R.y + (sm ? 10 : R.h * 0.2), st = sm ? (R.h - 14) / 5 : R.h * 0.13, X = function (v) { return x + W * 0.72 * K.clamp((v + 40) / 130, 0, 1); };
-      if (!sm) { K.text(ctx, 'החיישנים בתא', x + W, R.y + 24, C.text, K.LABEL, 'right', true); K.text(ctx, 'הקו הלבן: מה שחושב מראש', x + W, R.y + 45, C.muted, K.SMALL, 'right', true); }
+      if (!sm) { K.text(ctx, 'החיישנים בתא', x + W, R.y + 24, C.text, K.LABEL, 'right', true); K.text(ctx, 'הקו הדק: מה שחושב מראש', x + W, R.y + 45, C.muted, K.SMALL, 'right', true); }
       M.forEach(function (q, i) { var Y = y + i * st + (sm ? 0 : 12), e = Math.abs(q[1] - P0[i][1]) > 5; if (e) bad++; L.round(ctx, x, Y - 5, W * 0.72, 10, 5, 'rgba(255,255,255,0.08)'); L.rect(ctx, X(10), Y - 5, X(30) - X(10), 10, 'rgba(124,207,155,0.28)'); K.dot(ctx, X(q[1]), Y, 7, H.col(q[1])); if (e) K.ring(ctx, X(q[1]), Y, 10, '#ff7a4a', 2); K.line(ctx, X(P0[i][1]), Y - 9, X(P0[i][1]), Y + 9, '#fff', 2); K.text(ctx, q[0], x + W, Y - (sm ? 0 : 8), C.muted, K.SMALL, 'right', true); if (!sm) K.text(ctx, H.deg(q[1]), x + W, Y + 9, e ? '#ff9c66' : C.text, K.LABEL, 'right'); });
       say(bad ? '<b>' + bad + '</b> ' + (bad === 1 ? 'חיישן רחוק' : 'חיישנים רחוקים') + ' מהחישוב ביותר מ-5 מעלות. ' + (show ? 'הסיבה: <b>' + WHY[bug] + '</b>.' : 'מה לדעתכם קרה?') : 'כל החיישנים <b>קרובים לחישוב</b>.' + (show ? ' ' + (bug === 'ok' ? 'הלוויין הזה תקין.' : 'אבל הסתתרה כאן תקלה: <b>' + WHY[bug] + '</b>. רק ביום השני רואים אותה.') : ''));
     });

@@ -122,7 +122,7 @@
     var snr = api.slider({ label: 'יחס אות לרעש', min: 0, max: 14, step: 0.5, value: 7, unit: 'דציבל', digits: 1 });
     api.button('שלחו שוב', function () { seed += 1; mc = null; });
     var out = api.readout();
-    api.note('ביטים של פלוס וולט אחד (1) ומינוס וולט אחד (0). המקלט מודד את האות באמצע כל ביט, בנקודה הבהירה, ומחליט לפי הסימן. יחס האות לרעש כאן הוא לכל ביט, Eb/N0, כמו בעקומות של מערכות אמיתיות.');
+    api.note('ביטים של פלוס וולט אחד (1) ומינוס וולט אחד (0). המקלט מודד את האות באמצע כל ביט, במקום שבו מופיעה הנקודה, ומחליט לפי הסימן. יחס האות לרעש כאן הוא לכל ביט, Eb/N0, כמו בעקומות של מערכות אמיתיות.');
     api.onState(function (s) { if (s.snr != null) snr.set(s.snr); });
     function sd() { return 1 / Math.sqrt(2 * H.undb(snr.value)); }               // V, noise spread that gives BPSK's error rate
     function lay() {

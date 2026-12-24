@@ -158,7 +158,7 @@
     var n = api.choice({ label: 'לוויינים', value: 1, options: [{ value: 1, label: 'אחד' }, { value: 2, label: 'שניים' }, { value: 3, label: 'שלושה' }] });
     var tm = api.slider({ label: 'זמן', min: 0, max: 12, step: 0.25, value: 2, unit: 'שעות', digits: 2 });
     var out = api.readout();
-    api.note('לווייני GPS בקונסטלציה נומינלית אחידה (שישה מישורים, ארבעה לוויינים בכל אחד); המקומות האמיתיים שונים במקצת. נקודה כחולה בהירה: לוויין מעל האופק של המקלט. כדור הארץ כדור מושלם.');
+    api.note('לווייני GPS בקונסטלציה נומינלית אחידה (שישה מישורים, ארבעה לוויינים בכל אחד); המקומות האמיתיים שונים במקצת. נקודה כחולה: לוויין מעל האופק של המקלט. כדור הארץ כדור מושלם.');
     api.onState(function (s) { if (s.n) n.set(s.n); if (s.lat != null) { R.lat = s.lat; R.lon = s.lon; } if (s.t != null) tm.set(s.t); });
     var Mlast = null;
     var hand = api.grab(cv, [{ color: C.you, off: function () { return V.is3d; },

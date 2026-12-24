@@ -103,7 +103,7 @@
     });
     function lay() {
       var w = cv.w, h = cv.h, nar = w < 480, L = { w: w, h: h, nar: nar };
-      if (nar) { L.gx = 10; L.gy = 22; L.gw = w - 20; L.ix = 10; L.iy = 22 + (w - 20) * 0.6 + 34; L.iw = w - 20; }
+      if (nar) { L.gw = L.iw = Math.min(w - 20, (h - 64) / 1.2); L.gx = L.ix = (w - L.gw) / 2; L.gy = 22; L.iy = 22 + L.gw * 0.6 + 34; }      /* one under the other, and both of them inside the picture */
       else { L.gx = 10; L.gy = 26; L.gw = w * 0.4; L.ix = w * 0.4 + 30; L.iy = 26; L.iw = w - (w * 0.4 + 30) - 10; }
       L.gh = L.gw * H.SCENE_H / H.SCENE_W;
       return L;

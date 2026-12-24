@@ -45,6 +45,7 @@ import sys
 from html.parser import HTMLParser
 from pathlib import Path
 
+import formulas
 import photo_depth
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -208,6 +209,7 @@ def math_html(n, root=True):
         return ihtml(n.kids)
     attrs = "".join(f' {k}="{esc(v)}"' for k, v in n.attrs.items() if k in MATH_ATTRS)
     if root:
+        formulas.tidy(n)
         attrs = ' class="tx"' + attrs
     if n.tag in VOID:
         return f"<{n.tag}{attrs}>" if n.tag != "mspace" else f"<mspace{attrs}></mspace>"
@@ -357,8 +359,11 @@ def study_minutes(blocks):
 
 
 def aside(label, n, kind=""):
-    body = inner_blocks(n)
+    body = inner_blocks(n).replace(f"<b>{esc(label)}: ", "<b>", 1)      # a remark that says itself what it is does not say it twice
     lab = f'<b class="xa-l">{esc(label)}</b> '
+    head = re.match(r"<p>\s*<b>((?:(?!</?b>).)+)</b>\s*(?:<br\s*/?>|(?=</p>))", body, re.S)      # a line of its own in bold is the name of the remark: no full stop
+    if head:
+        lab, body = lab + f'<b class="xa-h">{re.sub(r"[.]$", "", head.group(1).strip())}</b> ', "<p>" + body[head.end():].lstrip()
     body = body.replace("<p>", "<p>" + lab, 1) if body.startswith("<p>") else lab + body
     return hblock(f'<div class="xaside{" x-" + kind if kind else ""}">{body}</div>')
 
@@ -368,7 +373,7 @@ class Deep:
 
     def __init__(self, ch, slug, secs, check_sec, guesses=None):
         self.ch, self.slug, self.secs, self.check_sec, self.guesses = ch, slug, secs, check_sec, guesses or {}
-        self.blocks, self.sims, self.placed = [], [], set()
+        self.blocks, self.sims, self.placed = [], {}, set()      # sims: simulation -> its caption
 
     def add(self, b):
         self.blocks.append(b)
@@ -420,10 +425,8 @@ class Deep:
                     self.add(aside("הבדל מספר הקורס", k, "book"))
                 elif "honest" in c:
                     self.add(aside("פישטנו", k))
-                elif "eng" in c:          # the engineer's view of an idea; the box opens with its own title
-                    b = aside("מבט הנדסי", k, "note")
-                    b["html"] = b["html"].replace("<b>מבט הנדסי: ", "<b>", 1)
-                    self.add(b)
+                elif "eng" in c:          # the engineer's view of an idea
+                    self.add(aside("מבט הנדסי", k, "note"))
                 else:
                     self.add(aside("שימו לב", k, "note"))
             elif t == "div" and "worked" in c:      # a calculation solved step by step, then one the learner finishes
@@ -459,7 +462,7 @@ class Deep:
         sid = fig.attrs.get("data-sim", "")
         cap = next((x for x in fig.els() if x.tag == "figcaption"), None)
         title = ptext(cap)[:110] if cap else sid
-        self.sims.append(sid)
+        self.sims[sid] = ihtml(cap.kids).strip() if cap else ""
         self.add(hblock(
             f'<figure class="xsim" data-sim="{esc(sid)}"><div class="xsim-frame"><iframe loading="lazy" scrolling="no" '
             f'title="סימולציה: {esc(title)}" src="{SIMS}/{esc(self.slug)}.html#{esc(sid)}"></iframe></div>'
@@ -905,7 +908,7 @@ def build_pack(entry, built):
     summary = topic_root((ch / "content" / "summary.html").read_text(encoding="utf-8")) if (ch / "content" / "summary.html").is_file() else None
     # the guesses of the text (<div class="check guess">): asked before a simulation, never graded or recorded
     guesses = {k: {"id": f"{pid}-{k}", **item(q)} for k, q in Q.items() if q.get("type") == "predict" and item(q)}
-    lessons, problems, all_sims = [], [], []
+    lessons, problems, all_sims = [], [], {}
     for j, t in enumerate(topics):
         tid = t["id"]
         f = ch / "content" / f"topic-{j + 1:02d}.html"
@@ -934,7 +937,7 @@ def build_pack(entry, built):
                 end = next((i for i in range(at + 1, len(deep.blocks)) if deep.blocks[i]["t"] == "h"), len(deep.blocks))
                 deep.blocks.insert(end, {"t": "check", "sec": a})
                 deep.placed.add(a)
-        all_sims += deep.sims
+        all_sims.update(deep.sims)
 
         quiz = [(k, Q[k]) for k in (data.get("quizzes", {}).get(tid, {}).get("questions") or []) if k in Q]
         form_a, form_b = [], []
@@ -1125,8 +1128,10 @@ html.fill .dk-names,html.fill .dk-open{display:none}
 html.fill .dk-row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;min-width:0}
 html.fill .dk-line>.dk-row{flex:1 1 0}
 html.fill .dk-bar{display:flex;align-items:center;gap:8px;min-height:50px}
-html.fill .dk-bar>.sim-readout{flex:1 1 0;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:0;line-height:1.5;visibility:hidden}
-html.fill .said .dk-bar>.sim-readout{visibility:visible}
+html.fill .dk-words{flex:1 1 0;min-width:0;display:grid}
+html.fill .dk-words>*{grid-area:1/1;min-width:0}
+html.fill .dk-words>.sim-readout{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:0;line-height:1.5;visibility:hidden}
+html.fill .said .dk-words>.sim-readout{visibility:visible}
 html.fill .dk-i,html.fill .dk-open{position:relative;flex:none;width:44px;height:44px;place-items:center;color:var(--ink-2)}
 html.fill .dk-i{display:grid;margin-inline-start:auto;font:600 15px/1 "Rubik",sans-serif}
 html.fill .dk-i::before{content:"";position:absolute;inset:9px;border:1.5px solid currentColor;border-radius:50%;opacity:.7}
@@ -1135,6 +1140,16 @@ html.fill .dk-note{position:absolute;inset-inline:12px;inset-block-end:8px;z-ind
 html.fill .dk-note[hidden]{display:none}
 html.fill .dk-note .sim-note{color:var(--text);font-size:14px;line-height:1.55}
 html.fill .dk-note .sim-note::before{content:none}
+/* its caption, in the words of the chapter: what is seen, and what every line and colour of it is. Beside a text that is read (html.cap:
+   the screen says so) it stands under the controls. A hand on the figure brings the line of this moment to the same place, and then the
+   caption waits behind the small button, with what the drawing simplifies */
+html.fill .dk-cap{display:none;color:var(--muted);font-size:14.5px;line-height:1.5;text-wrap:pretty}
+html.cap:not(.full) .dk-bar{align-items:flex-start}
+html.cap:not(.full) .dk-words>.dk-cap{display:block}
+html.cap:not(.full) .dk-words>.sim-readout{font-size:14.5px;color:var(--muted)}
+html.cap:not(.full) .said .dk-words>.dk-cap:has(+.sim-readout:not(:empty)){visibility:hidden}
+html.cap:not(.full) .dk-i{margin-top:-10px}      /* its ring is on the first line */
+html.cap:not(.full) .said .dk-note .dk-cap{display:block;color:var(--text);margin-bottom:.6em}
 /* the stage: the simulations lie one on the other, and the one that is asked for is seen */
 html.stage #stage{position:absolute;inset:0;overflow:hidden}
 html.stage figure.sim{position:absolute;inset:0;height:auto;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s}
@@ -1173,15 +1188,17 @@ html.stage figure.sim:has(.sim-controls :is(input,.sim-btn)) :is(.grab-hint,.orb
 /* narrow but tall, beside the text of a study page: it says by itself what it shows, under its controls (tells() in maslul/lesson.js) */
 @media(max-width:480px) and (min-height:400px){
   html.stage:not(.full) .dk-bar{display:flex;align-items:flex-start;min-height:4.6em}
-  html.stage:not(.full) .dk-bar>.sim-readout{-webkit-line-clamp:3;font-size:14.5px;color:var(--muted)}
+  html.stage:not(.full) .dk-words>.sim-readout{-webkit-line-clamp:3;font-size:14.5px;color:var(--muted)}
 }
 /* controls that are more than their room roll, and the last line fades to say so */
 html.full .sim-controls{grid-auto-rows:max-content;align-content:start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
   -webkit-mask-image:linear-gradient(#000 calc(100% - 18px),transparent);mask-image:linear-gradient(#000 calc(100% - 18px),transparent)}
-/* on the whole screen what the simulation says is there in full. Room for four lines is kept, so a slider does not move away from
-   the finger when a line is added */
+/* on the whole screen both are there in full, the caption first: under it room for four lines is kept, so a slider does not move
+   away from the finger when the simulation says one line more */
 html.full .dk-bar{align-items:flex-start}
-html.full .dk-bar>.sim-readout{display:block;min-height:6em;visibility:visible}
+html.full .dk-words{display:block}
+html.full .dk-words>.dk-cap{display:block;margin-bottom:.5em}
+html.full .dk-words>.sim-readout{display:block;min-height:6em;visibility:visible}
 @media(min-width:481px){html.full .sim-controls{padding:10px 20px 18px}}
 /* on the whole screen of a phone on its side the controls stand beside the drawing, which takes the whole height */
 @media(min-width:481px) and (max-height:460px){
@@ -1191,7 +1208,7 @@ html.full .dk-bar>.sim-readout{display:block;min-height:6em;visibility:visible}
   html.full .ctl{flex-wrap:nowrap;min-width:0}
   html.full .ctl-name{flex:0 1 auto;font-size:14px;line-height:1.25}
   html.full .ctl input[type=range]{min-width:80px}
-  html.full .dk-bar>.sim-readout{min-height:0}
+  html.full .dk-words>.sim-readout{min-height:0}
 }
 @media(prefers-reduced-motion:reduce){html.stage figure.sim{transition:none}}
 /* on the light paper of a study page (the screen says so: st.day), and in the glossary beside it (?gl=light&day): the colours of the drawings, dark enough to be read on it. EMBED_JS changes
@@ -1383,9 +1400,9 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
     if (!grid) grid = getComputedStyle(root).getPropertyValue('--line').trim().toLowerCase();
     c = part(s); if (!c || !c[3] || s === grid) return (INK[k] = s);      /* the lines of a grid stay as quiet as the engine means them */
     var grey = Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]) < 46, a = c[3];
-    for (i = 0; i < 24 && 0.93 / (lum(c[0], c[1], c[2]) + 0.05) < need; i++) {
+    for (i = 0; i < 24 && 0.93 / (lum(c[0], c[1], c[2]) + 0.05) < need; i++) {      /* darker, and fuller: the weakest of the three goes down first, so a pale blue stays blue */
       if (grey) { c = [20, 27, 61]; break; }
-      m = Math.min(c[0], c[1], c[2]); c = [c[0] * 0.92, c[1] * 0.9, Math.max(0, c[2] - (m > 60 ? 16 : 0)) * 0.92];
+      m = Math.min(c[0], c[1], c[2]); c = [0, 1, 2].map(function (n) { return (c[n] - (c[n] === m && m > 60 ? 16 : 0)) * (n === 1 ? 0.9 : 0.92); });
     }
     if (words) a = Math.max(a, 0.72);
     return (INK[k] = 'rgba(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ',' + a + ')');
@@ -1423,7 +1440,7 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
   if (mode('stage')) {      /* the stage of a lesson: the screen says which simulation is shown and in what state (Campus.stage) */
     var box = document.createElement('div'); box.id = 'stage'; fig.replaceWith(box);
     document.documentElement.classList.add('fill', 'stage');
-    var st = window.Campus.stage(box, function (m) { m.campusStage = 1; post(m); });
+    var st = window.Campus.stage(box, function (m) { m.campusStage = 1; post(m); }, JSON.parse(document.getElementById('caps').textContent));
     window.Campus.photos('../../assets/entry/globe/');      /* the Earth of the figures is a photograph here */
     window.addEventListener('message', function (e) {
       var d = e.data || {}; if (e.source !== window.parent || d.campusStage !== 1) return;
@@ -1432,6 +1449,7 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
       if ('show' in d) st.show(d.show, d.state, d.ms, d.fresh, d.ask);
       if ('rest' in d) st.rest(d.rest);
       if ('day' in d) st.day(!!d.day);
+      if ('cap' in d) document.documentElement.classList.toggle('cap', !!d.cap);
     });
     /* the frame stands inside the text that rolls (maslul/lesson.js), so a wheel or a finger over the simulation rolls the lesson
        by itself. The keys that go from passage to passage are handed over, also when the hand is on the simulation */
@@ -1495,11 +1513,13 @@ def build_sims(out, course, sims_by_slug):
         for s in sims_by_slug[slug]:
             if s not in defined:
                 warn(f"{slug}: the text shows simulation '{s}' but no code defines it")
+        caps = json.dumps({k: v for k, v in sims_by_slug[slug].items() if v}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
         (d / f"{slug}.html").write_text(
             '<!doctype html>\n<html lang="he" dir="rtl" class="theme-dark">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="robots" content="noindex">\n'
             f'<title>סימולציה · {esc(course["name"])}</title>\n<link rel="stylesheet" href="fonts.css">\n'
             '<link rel="stylesheet" href="engine.css">\n</head>\n<body>\n<figure class="sim" id="fig"></figure>\n<div id="tip" class="tip" role="tooltip"></div>\n'
+            f'<script type="application/json" id="caps">{caps}</script>\n'
             f'<script src="engine.js"></script>\n<script src="{esc(slug)}.js"></script>\n<script src="embed.js"></script>\n</body>\n</html>\n', encoding="utf-8")
 
 

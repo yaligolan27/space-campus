@@ -225,7 +225,12 @@
       var ctx = cv.ctx, w = cv.w, h = cv.h, G = prismGeo(w, h), th = ang.value, d0 = inDir(G, th), P0 = sub(G.E, mul(d0, G.s * 0.75));
       ctx.clearRect(0, 0, w, h);
       ctx.save(); ctx.fillStyle = C.a + '22'; ctx.strokeStyle = C.a + 'aa'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(G.A[0], G.A[1]); ctx.lineTo(G.B[0], G.B[1]); ctx.lineTo(G.Cc[0], G.Cc[1]); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
-      K.line(ctx, P0[0], P0[1], G.E[0], G.E[1], C.text, 3);
+      /* white light is white on paper too, so the ray is a filled beam with a thin edge, and not a line in the colour of the words */
+      var half = mul([-d0[1], d0[0]], 1.5);
+      K.line(ctx, P0[0], P0[1], G.E[0], G.E[1], C.muted, 4.6);
+      ctx.save(); ctx.fillStyle = '#FFFFFF'; ctx.beginPath();
+      [add(P0, half), add(G.E, half), sub(G.E, half), sub(P0, half)].forEach(function (p, i) { ctx[i ? 'lineTo' : 'moveTo'](p[0], p[1]); });
+      ctx.closePath(); ctx.fill(); ctx.restore();
       var nl = mul(G.nOut, G.s * 0.22); K.line(ctx, G.E[0] - nl[0], G.E[1] - nl[1], G.E[0] + nl[0], G.E[1] + nl[1], C.muted, 1, [4, 4]);
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       COLS.forEach(function (c) {
