@@ -125,8 +125,10 @@ FILM({
     /* the three ideas as three round windows: a list at the start, the same list at the end */
     var THREE = [['1', 'דחיפה', 'קובעת קצב'], ['2', 'מבפנים', 'שום דבר לא משתנה'], ['3', 'גלגל לצד אחד,', 'לוויין לצד השני']];
     function windows(on, o) {
-      o = o || {}; var R = 176, Y = o.y || 430; [1500, 960, 420].forEach(function (x, i) {
-        var p = on[i]; if (p <= 0) return; X.save(); X.globalAlpha *= p; var c = [x, Y, R * (0.92 + 0.08 * F.eo(p))], sh = [(x - 960) / 1920, (Y - 540) / 1080];
+      o = o || {}; var R = 176, Y = o.y || 430, g = o.wait || 0; if (g > 0) [1220, 680].forEach(function (x, i) { F.arrow([x + 60, Y], [x - 50, Y], 'rgba(255,255,255,.5)', 5, { al: g }); });
+      [1500, 960, 420].forEach(function (x, i) {
+        var p = on[i]; if (g > 0 && p < 1) { X.save(); X.globalAlpha *= g * (1 - p); X.beginPath(); X.arc(x, Y, R * 0.92, 0, 7); X.fillStyle = 'rgba(255,255,255,.05)'; X.fill(); X.lineWidth = 4; X.strokeStyle = 'rgba(255,255,255,.6)'; X.stroke(); X.restore(); F.text(String(i + 1), x, Y + 44, { s: 130, w: 700, a: 'center', c: C.dim, al: g * (1 - p) }); }
+        if (p <= 0) return; X.save(); X.globalAlpha *= p; var c = [x, Y, R * (0.92 + 0.08 * F.eo(p))], sh = [(x - 960) / 1920, (Y - 540) / 1080];
         F.window(c, function () { X.fillStyle = '#0a1430'; X.fillRect(x - R, Y - R, 2 * R, 2 * R);
           if (i === 0) above(14 + 6 * Math.sin(F.t * 0.5), Math.sin(F.t * 2.2) > 0.2, false, { bare: true, dist: 15, shift: sh });
           else if (i === 1) { var im = F.img('clip:arms/00' + '132'); if (im) { var z = 2 * R / im.naturalHeight * 1.12, w = im.naturalWidth * z, h = im.naturalHeight * z; X.drawImage(im, x - w * 0.36, Y - h * 0.47, w, h); } }
@@ -144,8 +146,8 @@ FILM({
         F.title(0.3, 's0.floor-0.3', 'פרק 4 · נושא 2', ['איך מסובבים', 'דבר שמרחף'], { y: 470, s: 118 }); F.say('s0.floor-0.1', 999, ['אין רצפה לדחוף'], { y: 460, s: 72 }); F.say('s0.air-0.1', 999, ['אין אוויר שיעצור'], { y: 570, s: 72 });
       } },
       { a: 's1-0.4', fi: 0.9, draw: function () {
-        F.space(); F.text('שלושה רעיונות, כל אחד נשען על הקודם', 960, 170, { s: 64, w: 700, a: 'center', al: F.io('s1.three-0.2', null, 0.6) });
-        windows([F.io('s1.one-0.2', null, 0.6), F.io('s1.two-0.2', null, 0.6), F.io('s1.wheel-0.2', null, 0.6)], { y: 480, names: [['מה עושה', 'דחיפה'], ['מה לא משתנה', 'מבפנים'], ['גלגל שמסובב', 'לוויין שלם']] });
+        F.space(); F.text('שלושה רעיונות, כל אחד נשען על הקודם', 960, 170, { s: 64, w: 700, a: 'center', al: F.io('s1-0.2', null, 0.6) });
+        windows([F.io('s1.one-0.2', null, 0.6), F.io('s1.two-0.2', null, 0.6), F.io('s1.wheel-0.2', null, 0.6)], { y: 480, wait: F.io('s1', null, 0.8), names: [['מה עושה', 'דחיפה'], ['מה לא משתנה', 'מבפנים'], ['גלגל שמסובב', 'לוויין שלם']] });
       } },
       /* ---- 1. a push sets a rate ---- */
       { a: 'a1-0.4', fi: 0.9, open: [1500, 480, 176], draw: function () {
@@ -197,7 +199,7 @@ FILM({
         F.rule('c2.end+0.6', 999, ['הגלגל לצד אחד,', 'הלוויין לצד השני.'], { cs: [C.sun, C.ice] });
       } },
       /* ---- the three together, and over to the learner ---- */
-      { a: 'r1-0.4', fi: 0.9, draw: function () { var t = F.t; F.space(); windows([F.io('r1.one-0.3', null, 0.6), F.io('r1.two-0.3', null, 0.6), F.io('r1.three-0.3', null, 0.6)], { y: 480, lit: t < F.at('r1.two-0.2') ? 0 : t < F.at('r1.three-0.2') ? 1 : 2, names: [['דחיפה קובעת קצב,', 'ובלימה עוצרת'], ['מבפנים, כמות', 'הסיבוב לא משתנה'], ['גלגל לצד אחד,', 'לוויין לצד השני']] }); } },
+      { a: 'r1-0.4', fi: 0.9, draw: function () { var t = F.t; F.space(); windows([F.io('r1.one-0.3', null, 0.6), F.io('r1.two-0.3', null, 0.6), F.io('r1.three-0.3', null, 0.6)], { y: 480, wait: F.io('r1-0.3', null, 0.6), lit: t < F.at('r1.two-0.2') ? 0 : t < F.at('r1.three-0.2') ? 1 : 2, names: [['דחיפה קובעת קצב,', 'ובלימה עוצרת'], ['מבפנים, כמות', 'הסיבוב לא משתנה'], ['גלגל לצד אחד,', 'לוויין לצד השני']] }); } },
       { a: 'r2-0.4', fi: 0.9, draw: function () {
         var u = F.t - F.at('r2'); F.clip('night', { speed: 0.5, y: 0.1, patch: [['#060304', [-0.02, 0.17], [0.14, 0.185], [0.32, 0.235], [0.32, 0.285], [0.14, 0.255], [-0.02, 0.245]]] });
         F.sat({ sat: null, stars: 0, items: S.move(rod(), [0, 0, 0], S.mul(S.turn([0, 0, -1], 40 + u * 80), S.mul(S.turn([0, 1, 0], 90), S.turn([0, 0, 1], 20)))), cam: { yaw: 52 + u, pitch: 34, dist: 6.4, fov: 32, at: [0, 0, 0], shift: [-0.16, -0.03] }, sun: [0.55, 0.45, -0.7] }); F.shade('r', 0.66);
