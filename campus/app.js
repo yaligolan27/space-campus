@@ -133,7 +133,13 @@ var App = (function () {
     var user = o.onUser ? h('div', { class: 'si-user' }) : null;
     var foot = o.foot ? h('p', { class: 'f-help' }, o.foot) : null;
     if (user) A.userReady().then(function (on) { if (!on) return; user.appendChild(userForm(o.onUser)); if (foot && o.footUser) foot.textContent = o.footUser; });
-    return h('section', { class: 'card signin' }, [h('h1', {}, o.title), h('p', {}, o.text), btn, note, user, foot]);
+    /* inside another app Google does not let anyone in: the line under the title says what does work there */
+    var text = h('p', {}, o.text);
+    if (A.embedded && A.embedded()) {
+      text.textContent = 'הקישור נפתח בתוך אפליקציה אחרת, ושם Google חוסם את הכניסה. פותחים את העמוד בדפדפן.';
+      if (user) A.userReady().then(function (on) { if (on) text.textContent = 'הקישור נפתח בתוך אפליקציה אחרת, ושם Google חוסם את הכניסה. פותחים את העמוד בדפדפן, או נכנסים עם שם משתמש.'; });
+    }
+    return h('section', { class: 'card signin' }, [h('h1', {}, o.title), text, btn, note, user, foot]);
   }
 
   /* a password field with a button that shows what was typed (there is no second field to type it again) */

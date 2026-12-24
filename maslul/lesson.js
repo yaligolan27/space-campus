@@ -536,7 +536,7 @@
         if (gone || !v.getAttribute('src') || !v.canPlayType('video/mp4; codecs="avc1.42E01E"') || el.querySelector('.les-vx')) return;
         el.querySelector('.les-v').insertAdjacentHTML('beforeend', '<div class="les-vx" role="status"><p>הסרטון לא נטען</p><button type="button" class="btn sm" data-do="film">לנסות שוב</button></div>');
       });
-      p.again = function () { var x = el.querySelector('.les-vx'); if (x) x.remove(); v.load(); v.play().catch(function () { /* the controls are there */ }); };
+      p.again = function () { var x = el.querySelector('.les-vx'), t = v.currentTime; if (x) x.remove(); v.load(); if (t) v.currentTime = t; v.play().catch(function () { /* the controls are there */ }); };      /* a film that broke in the middle goes on from there */
       p.stop = function () { clearTimeout(away); try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) { /* already gone */ } };
     }
 

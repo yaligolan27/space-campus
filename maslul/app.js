@@ -3201,7 +3201,7 @@
   function ymd(d) { return d.getFullYear() + two(d.getMonth() + 1) + two(d.getDate()); }
   function rvWhen(v) {
     var m = /^(\d{1,2}):(\d{2})/.exec(v || '20:00') || [0, 20, 0], h = +m[1], mi = +m[2], now = new Date(), d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, mi);
-    if (d <= now) d.setDate(d.getDate() + 1);
+    while (d <= now || d.getDay() > 4) d.setDate(d.getDate() + 1);      /* the first one is on a day of the reminder too: a calendar shows the date it starts on whatever the rule says */
     var e = new Date(d.getTime() + 10 * 60000);
     return { s: ymd(d) + 'T' + two(h) + two(mi) + '00', e: ymd(e) + 'T' + two(e.getHours()) + two(e.getMinutes()) + '00' };
   }
@@ -3214,7 +3214,7 @@
   }
   function rvIcs(v) {
     var w = rvWhen(v), stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), title = 'תרגול יומי · אפולו', body = 'כחמש דקות של שליפה מהזיכרון, כדי שהחומר יישאר. לפתוח את המפגש של היום:\n' + rvLink();
-    function e(x) { return x.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\;'); }
+    function e(x) { return x.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;'); }
     var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Campus//Daily practice//HE', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', 'UID:practice-apollo-' + stamp + '@campus', 'DTSTAMP:' + stamp,
       'DTSTART:' + w.s, 'DTEND:' + w.e, 'RRULE:FREQ=DAILY;BYDAY=SU,MO,TU,WE,TH', 'SUMMARY:' + e(title), 'DESCRIPTION:' + e(body), 'URL:' + rvLink(),
       'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + e(title), 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';

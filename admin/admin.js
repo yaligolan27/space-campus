@@ -113,7 +113,8 @@
     if (m < 120) return 'לפני שעה';
     if (m < 1440) return 'לפני ' + Math.round(m / 60) + ' שעות';
     if (m < 2880) return 'אתמול';
-    return 'לפני ' + Math.round(m / 1440) + ' ימים';
+    var d = Math.round(m / 1440);
+    return d === 2 ? 'לפני יומיים' : 'לפני ' + d + ' ימים';
   }
   function daysSince(iso) { return iso ? (Date.now() - new Date(iso).getTime()) / 86400000 : Infinity; }
   function addDays(day, k) { var d = new Date(day + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + k); return d.toISOString().slice(0, 10); }
