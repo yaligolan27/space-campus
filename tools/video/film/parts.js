@@ -119,6 +119,96 @@
     return out;
   };
 
+  /* ---- shapes that the kit does not have: a smooth skin through rows of points, and a flat plate with any convex outline ---- */
+  function skin(R) {
+    var o = [], n = R.length, m = R[0].length, i, j; function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+    function nor(i, j) { var a = sub(R[Math.min(n - 1, i + 1)][j], R[Math.max(0, i - 1)][j]), b = sub(R[i][Math.min(m - 1, j + 1)], R[i][Math.max(0, j - 1)]), c = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], l = Math.hypot(c[0], c[1], c[2]); return l > 1e-9 ? [c[0] / l, c[1] / l, c[2] / l] : [1, 0, 0]; }
+    function put(i, j) { var p = R[i][j], q = nor(i, j); o.push(p[0], p[1], p[2], q[0], q[1], q[2], j / (m - 1), i / (n - 1)); }
+    for (i = 0; i < n - 1; i++) for (j = 0; j < m - 1; j++) { put(i, j); put(i + 1, j); put(i + 1, j + 1); put(i, j); put(i + 1, j + 1); put(i, j + 1); } return o;
+  }
+  /* pts: the outline as [a, b]; at(a, b, c): where such a point is, c from -t/2 to t/2 */
+  function slab(pts, t, at) {
+    var o = [], k, n = pts.length; function tri(a, b, c) { var u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], q = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(q[0], q[1], q[2]) || 1; [a, b, c].forEach(function (p) { o.push(p[0], p[1], p[2], q[0] / l, q[1] / l, q[2] / l, 0, 0); }); }
+    function P(i, c) { return at(pts[i % n][0], pts[i % n][1], c); }
+    [-t / 2, t / 2].forEach(function (c) { for (k = 1; k < n - 1; k++) tri(P(0, c), P(k, c), P(k + 1, c)); }); for (k = 0; k < n; k++) { tri(P(k, -t / 2), P(k + 1, -t / 2), P(k + 1, t / 2)); tri(P(k, -t / 2), P(k + 1, t / 2), P(k, t / 2)); } return o;
+  }
+
+  /* The Space Shuttle in orbit, after NASA's drawings, one unit = 4 metres; the nose toward +x, up is -z. o.open: 0 to 1, the doors of the cargo bay, with the radiators
+     on their inner side; o.glass: 0 to 1, the doors become see-through; o.heat: 0 to 1, how much the bay glows; o.rad: the color of the radiators; o.glow: 0 to 1, their own light */
+  P.shuttle = function (o) {
+    o = o || {}; var S = window.Sat3, D = Math.PI / 180, out = [], Q = 0.25, k;
+    if (!P.shuttle.made) {
+      P.shuttle.made = true;
+      /* cross-sections from the nose to the tail: x, half the width, the height of the middle, and how far up and down from it */
+      var ST = [[18.7, 0.03, -1.35, 0.03, 0.03], [18.5, 0.5, -1.35, 0.5, 0.46], [18, 0.95, -1.32, 0.95, 0.85], [17, 1.42, -1.18, 1.45, 1.25], [15.8, 1.82, -0.92, 1.85, 1.68], [14.6, 2.14, -0.6, 2.15, 2.08], [13.7, 2.36, -0.3, 2.6, 2.42], [13, 2.5, -0.1, 2.85, 2.65], [12.2, 2.6, 0, 2.9, 2.76], [10.8, 2.72, 0, 2.82, 2.8], [9.2, 2.75, 0, 2.75, 2.8]], AF = [[-9.1, 2.75, 0, 2.75, 2.8], [-10.4, 2.85, 0, 2.8, 2.8], [-13, 2.98, 0, 2.75, 2.78], [-15.4, 3.02, 0, 2.6, 2.7]], BAY = [ST[10], [0, 2.75, 0, 2.75, 2.8], AF[0]];
+      var sec = function (a, f0, f1, n) { var r = [], i; for (i = 0; i <= n; i++) { var f = (f0 + (f1 - f0) * i / n) * D, c = Math.cos(f), s = Math.sin(f), e = s >= 0 ? 1 : 0.5; r.push([a[0], a[1] * Math.sign(c) * Math.pow(Math.abs(c), e), -(a[2] + (s >= 0 ? a[3] * s : -a[4] * Math.pow(-s, e)))]); } return r; };
+      var body = function (st, f0, f1, n) { return function () { return skin(st.map(function (a) { return sec(a, f0, f1, n); })); }; };
+      S.shape('sh-nose', body(ST, -30, 210, 60)); S.shape('sh-aft', body(AF, -30, 210, 60)); S.shape('sh-side', body(BAY, -30, 0, 14)); S.shape('sh-belly', body(ST.concat(BAY.slice(1), AF.slice(1)), 210, 330, 36));
+      /* the windows lie on the skin itself: the same cross-sections, three hundredths outside it */
+      var cut = function (x) { var i = 0; while (i < ST.length - 2 && ST[i + 1][0] > x) i++; var a = ST[i], b = ST[i + 1], u = (x - a[0]) / (b[0] - a[0]); return a.map(function (v, k) { return k ? v + (b[k] - v) * u + (k === 2 ? 0 : 0.03) : x; }); };
+      var pane = function (x0, x1, f0, f1) { return skin([0, 1, 2, 3, 4].map(function (i) { return sec(cut(x0 + (x1 - x0) * i / 4), f0, f1, 6); })); };
+      S.shape('sh-win', function () { return [].concat(pane(14.25, 13.5, 66, 86), pane(14.2, 13.45, 43, 63), pane(14.05, 13.35, 24, 40)); });
+      S.shape('sh-ribs', function () { var o = []; [7.6, 5.4, 3.2, 1, -1.2, -3.4, -5.6, -7.8].forEach(function (x) { o = o.concat(skin([x, x - 0.16].map(function (q) { var r = [], i; for (i = 0; i <= 24; i++) { var f = (180 + 7.5 * i) * D; r.push([q, 2.47 * Math.cos(f), -2.47 * Math.sin(f)]); } return r; }))); }); return o; });
+      S.shape('sh-bay', function () { return skin([9.1, 0, -9].map(function (x) { var r = [], i; for (i = 0; i <= 30; i++) { var f = (180 + 6 * i) * D; r.push([x, 2.52 * Math.cos(f), -2.52 * Math.sin(f)]); } return r; })); });
+      var arc = function (R, f0, f1, x0, x1) { return function () { return skin([x0, (x0 + x1) / 2, x1].map(function (x) { var r = [], i; for (i = 0; i <= 18; i++) { var f = (f0 + (f1 - f0) * i / 18) * D; r.push([x, R * Math.cos(f) - 2.75, -R * Math.sin(f)]); } return r; })); }; };
+      S.shape('sh-door', arc(2.75, 0, 90, 9.15, -9.05)); S.shape('sh-rad', arc(2.66, 7, 87, 8.9, -8.8));
+      var flat = function (z) { return function (a, b, c) { return [a, b, z + c]; }; }, W1 = [[8.2, 2.5], [-2.2, 4.3], [-2.2, 2.5]], W2 = [[-2.2, 2.5], [-2.2, 4.3], [-10.4, 11.9], [-13.4, 11.9], [-14.9, 2.5]];
+      S.shape('sh-w1', function () { return slab(W1, 0.34, flat(2.36)); }); S.shape('sh-w2', function () { return slab(W2, 0.34, flat(2.36)); }); S.shape('sh-u1', function () { return slab([[9, 2.5], [-2.2, 4.75], [-2.2, 2.5]], 0.16, flat(2.5)); }); S.shape('sh-u2', function () { return slab([[-2.2, 2.5], [-2.2, 4.75], [-10.3, 12.2], [-13.4, 12.2], [-14.9, 2.5]], 0.16, flat(2.5)); });
+      S.shape('sh-tail', function () { return slab([[-9.8, 2.6], [-14.9, 10.2], [-17.9, 10.2], [-16.4, 2.6]], 0.34, function (a, b, c) { return [a, c, -b]; }); });
+    }
+    var white = { c: '#c6cad2', r: 0.85, metal: 0.02 }, black = { c: '#1b1e25', r: 0.7, metal: 0.05 }, I = [1, 0, 0, 0], h = o.heat || 0, warm = h ? S.mixHex('#b4bac4', '#ff7a3c', h) : '#b4bac4';
+    function part(m, x, at, turn, size) { out.push(Object.assign({ m: m, M: S.mat(S.scale(at || [0, 0, 0], Q), turn || I, S.scale(size || [1, 1, 1], Q)), sz: [1, 1, 1] }, x)); }
+    ['sh-nose', 'sh-aft'].forEach(function (m) { part(m, white); }); part('sh-belly', black); part('sh-bay', { c: warm, r: 0.85, e: '#ff7a3c', ek: 0.75 * h }); part('sh-ribs', { c: h ? S.mixHex('#8f96a2', '#ff9a4c', h) : '#8f96a2', r: 0.8, e: '#ff7a3c', ek: 0.5 * h }); part('sh-tail', white);
+    part('rod', { c: '#d5d9df', r: 0.8 }, [9.15, 0, 0], S.turn([0, 1, 0], 90), [2.72, 2.72, 0.1]); part('rod', { c: '#d5d9df', r: 0.8 }, [-9.05, 0, 0], S.turn([0, 1, 0], 90), [2.72, 2.72, 0.1]);
+    [1, -1].forEach(function (s) {
+      var m = [1, s, 1], q = S.turn([1, 0, 0], s * 174 * (o.open || 0)), gl = o.glass > 0.12 ? o.glass : 0;
+      part('sh-side', white, null, null, m); ['sh-w1', 'sh-w2'].forEach(function (n) { part(n, white, null, null, m); }); ['sh-u1', 'sh-u2'].forEach(function (n) { part(n, black, null, null, m); });
+      part('box', { c: '#b9bec7', r: 0.6, metal: 0.3 }, [0, s * 2.64, 0.05], null, [18.2, 0.2, 0.26]);
+      [['sh-door', gl ? { c: '#bcd9f5', r: 0.3, metal: 0.05, a: 1 - 0.8 * gl, noShadow: true } : white], ['sh-rad', gl ? { c: '#bcd9f5', r: 0.3, metal: 0.05, a: 1 - 0.92 * gl, noShadow: true } : { c: o.rad || '#cfd9e6', metal: 0.62, r: 0.26, k: 4, rep: [4, 8], e: o.rad || '#cfd9e6', ek: 0.6 * (o.glow || 0) }]].forEach(function (d) {
+        /* the hinge is on the side of the ship: turn about it, then the other side is a mirror picture */
+        var M = S.mat(S.scale([0, s * 2.75, 0], Q), q, [Q, s * Q, Q]); out.push(Object.assign({ m: d[0], M: M, sz: [1, 1, 1] }, d[1]));
+      });
+      part('ball', white, [-13.1, s * 1.75, -2.55], null, [3.5, 1.35, 1.35]); part('bell', { c: '#565b64', metal: 0.7, r: 0.4 }, [-16.3, s * 1.9, -2.5], S.toZ([-1, 0, -0.12]), [0.55, 0.55, 1.2]); part('bell', { c: '#6d727b', metal: 0.75, r: 0.35 }, [-15.2, s * 1.45, 0.7], S.toZ([-1, 0, 0.05]), [1.12, 1.12, 2.7]);
+part('sh-win', { c: '#10141c', r: 0.15, metal: 0.5 }, null, null, m);
+    });
+    part('bell', { c: '#6d727b', metal: 0.75, r: 0.35 }, [-15.3, 0, -1.5], S.toZ([-1, 0, -0.18]), [1.12, 1.12, 2.7]); part('box', { k: 1, c: '#c99a3c', metal: 0.9, r: 0.3, rep: [2, 2], e: '#ff7a3c', ek: 0.35 * h }, [-4.6, 0, 1.35], null, [3, 2.7, 1.3]);
+    return out;
+  };
+
+  /* The James Webb telescope, after NASA's drawings, one unit = 4 metres. The Sun is toward +z (below), the telescope stands above its shield and looks toward +x.
+     o.n: how many sheets (with a fraction, the last one is still arriving); o.gap: 0 pressed together, 1 open outward like a book (the gaps are larger than in reality);
+     o.col: a color for each sheet, from the side of the Sun up; o.glow: 0 to 1, their own light; o.fold: 0 to 1, how much the mirror's wings are folded; o.only: 'shield' without the telescope */
+  P.webb = function (o) {
+    o = o || {}; var S = window.Sat3, out = [], k, c, n = o.n == null ? 5 : o.n, g = Math.round(40 * (o.gap == null ? 1 : o.gap)) / 40, up = -0.5 * (1 - g) * 0.2;
+    var TIP = [[2.66, -0.62], [2.66, 0.62], [0, 1.78], [-2.66, 0.62], [-2.66, -0.62], [0, -1.78]], REAL = ['#c9a3c6', '#b9a5c2', '#c9cfd9', '#d3d8e0', '#dde2e9'];
+    function part(m, at, turn, size, x) { out.push(Object.assign({ m: m, M: S.mat(at, turn, size), sz: [1, 1, 1] }, x)); }
+    function rim(u) { var i = Math.floor(u) % 6, f = u - Math.floor(u), a = TIP[i], b = TIP[(i + 1) % 6], q = 1 - 0.3 * f * (1 - f); return [(a[0] + (b[0] - a[0]) * f) * q, (a[1] + (b[1] - a[1]) * f) * q]; }
+    function high(k, x, y, r) { return -0.2 * Math.pow(Math.abs(x) / 2.66, 1.6) - k * (0.042 + g * (0.016 + 0.135 * Math.pow(r, 1.5))) + 0.006 * r * Math.sin(8 * x + 5 * y + 2.1 * k) + 0.004 * Math.sin(13 * y - 6 * x + k); }
+    function sheet(k) { var id = 'wb-' + k + '-' + Math.round(40 * g), rows = [], i, j; if (!P.webb[id]) { P.webb[id] = 1; for (i = 0; i <= 14; i++) { var r = i / 14, row = []; for (j = 0; j <= 72; j++) { var q = rim(j / 12); row.push([q[0] * r, q[1] * r, high(k, q[0] * r, q[1] * r, r)]); } rows.push(row); } S.shape(id, function () { return skin(rows); }); } return id; }
+    for (k = 0; k < Math.ceil(n - 0.001); k++) { var in_ = Math.min(1, n - k), col = o.col ? o.col[k] : REAL[k]; part(sheet(k), [0, 0, -1.1 * (1 - in_) * (1 - in_)], null, [1, 1, 1], { c: col, metal: 0.3, r: 0.3, e: col, ek: o.glow || 0, a: in_ < 0.999 ? in_ : 1, noShadow: !!o.glow || in_ < 0.999 }); }
+    /* the posts that hold the tips, the beams under the sheets, and the body on the side of the Sun */
+    var top = Math.max(1, Math.min(5, n)) - 1; TIP.forEach(function (t) { var a = high(0, t[0], t[1], 1) + 0.05, b = high(top, t[0], t[1], 1) - 0.04; part('rod', [t[0] * 1.004, t[1] * 1.004, (a + b) / 2], null, [0.022, 0.022, a - b], { c: '#4a4654', metal: 0.3, r: 0.5 }); });
+    [1, -1].forEach(function (s) { part('box', [s * 1.42, 0, 0.035], S.turn([0, 1, 0], s * 5.2), [2.35, 0.34, 0.045], { c: '#a08ba6', metal: 0.3, r: 0.45 }); part('rod', [0, s * 0.95, 0.05], S.toZ([0, 1, 0]), [0.03, 0.03, 1.62], { c: '#8d8594', metal: 0.4, r: 0.4 }); });
+    part('box', [0, 0, 0.24], null, [0.74, 0.74, 0.34], { k: 1, c: '#c7ccd6', metal: 0.7, r: 0.32, rep: [2, 1] }); part('box', [0, 0, 0.42], null, [0.6, 0.6, 0.03], { c: '#8f96a3', metal: 0.4, r: 0.5 });
+    for (k = 0; k < 5; k++) part('box', [-0.56 - 0.27 * k, 0, 0.4 + 0.045 * k], S.turn([0, 1, 0], -9.5), [0.255, 0.62, 0.014], { k: 2, c: '#24427a', metal: 0.4, r: 0.3, rep: [1, 2] });
+    part('bell', [0.2, 0.2, 0.5], S.toZ([0.2, 0.1, 1]), [0.09, 0.09, 0.07], { c: '#dfe4ea', metal: 0.2, r: 0.4 });
+    if (o.only === 'shield') return out;
+    /* eighteen mirrors in five columns, each one turned a little toward the small mirror */
+    if (!P.webb.hex) { P.webb.hex = 1; S.shape('wb-hex', function () { return slab([0, 1, 2, 3, 4, 5].map(function (i) { var a = Math.PI / 2 + i * Math.PI / 3; return [Math.cos(a) * 0.5774, Math.sin(a) * 0.5774]; }), 0.09, function (a, b, c) { return [a, b, c]; }); }); }
+    var w = 0.335, mx = -0.4, mz = -1.72, fold = o.fold || 0; [[0, [-2, -1, 1, 2]], [1, [-1.5, -0.5, 0.5, 1.5]], [-1, [-1.5, -0.5, 0.5, 1.5]], [2, [-1, 0, 1]], [-2, [-1, 0, 1]]].forEach(function (C) {
+      C[1].forEach(function (r) {
+        var y = C[0] * 0.866 * w, z = r * w, d = [1, -y / 4.2, -z / 4.2], x = (y * y + z * z) / 8.4, at = [mx + x, y, mz + z];
+        if (Math.abs(C[0]) === 2 && fold > 0) { var s = C[0] > 0 ? 1 : -1, h = [mx, s * 1.5 * 0.866 * w, 0], q = S.turn([0, 0, 1], -s * 100 * fold); at = S.add(h, S.apply(q, S.add(at, h, -1))); at[2] = mz + z; d = S.apply(q, d); }
+        part('wb-hex', at, S.toZ(d), [w * 0.965, w * 0.965, w], { c: '#f0b43a', metal: 0.86, r: 0.13, e: '#c98a1c', ek: o.lit == null ? 0.16 : o.lit });
+      });
+    });
+    part('rod', [mx + 0.05, 0, mz], S.toZ([1, 0, 0]), [0.14, 0.14, 0.12], { c: '#20242c', metal: 0.2, r: 0.7 }); part('rod', [mx + 0.2, 0, mz], S.toZ([1, 0, 0]), [0.085, 0.085, 0.3], { c: '#14171d', metal: 0.2, r: 0.7 });
+    part('box', [mx - 0.17, 0, mz + 0.02], null, [0.2, 0.98, 1.36], { c: '#2a2f39', metal: 0.3, r: 0.6 }); part('box', [mx - 0.47, 0, mz + 0.14], null, [0.42, 0.72, 0.78], { c: '#3a404c', metal: 0.3, r: 0.6 }); part('rod', [mx + 0.12, 0, mz + 1.13], null, [0.13, 0.13, 0.72], { c: '#4a515e', metal: 0.3, r: 0.6 });
+    var F = [mx + 1.82, 0, mz]; part('rod', F, S.toZ([1, 0, 0]), [0.1, 0.1, 0.05], { c: '#f0b43a', metal: 0.8, r: 0.15, e: '#c98a1c', ek: 0.15 }); part('rod', [F[0] + 0.05, 0, mz], S.toZ([1, 0, 0]), [0.075, 0.075, 0.08], { c: '#2a2f39', metal: 0.3, r: 0.6 });
+    [[0, -0.86], [0.66, 0.5], [-0.66, 0.5]].forEach(function (p) { var a = [mx + 0.08, p[0], mz + p[1]], d = S.add(F, a, -1); part('rod', S.add(a, d, 0.5), S.toZ(d), [0.02, 0.02, S.len(d)], { c: '#343a45', metal: 0.3, r: 0.5 }); });
+    return out;
+  };
+
   /* a rod of iron along x with a wire around it. on: 0 to 1, how much current flows */
   P.coil = function (on) {
     var S = window.Sat3, out = [], q = S.toZ([1, 0, 0]), k; on = on || 0;
