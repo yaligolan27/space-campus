@@ -1159,15 +1159,26 @@ html.stage figure.sim:has(.sim-controls :is(input,.sim-btn)) :is(.grab-hint,.orb
   html.full .dk-name{flex:none;min-height:44px;padding:0 12px;font-size:15px;color:var(--muted);border-radius:99px;white-space:nowrap}
   html.full .dk-name[aria-pressed=true]{color:var(--text);font-weight:600}
   html.full .dk-many .ctl:not(.on),html.full .dk-many .ctl-name{display:none}
-  html.full .dk-bar>.sim-readout{-webkit-line-clamp:4;visibility:visible}
+  html.full .sim-stage{flex:1 0 max(190px,42vh)}      /* and the drawing is never less than this: on a low screen the controls under it roll */
+  html.full .sim-controls{flex:0 1 auto;min-height:0;padding-bottom:18px}
 }
-@media(min-width:561px){html.full .sim-controls{padding-inline:20px}}
+/* controls that are more than their room roll, and the last line fades to say so */
+html.full .sim-controls{grid-auto-rows:max-content;align-content:start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(#000 calc(100% - 18px),transparent);mask-image:linear-gradient(#000 calc(100% - 18px),transparent)}
+/* on the whole screen what the simulation says is there in full. Room for four lines is kept, so a slider does not move away from
+   the finger when a line is added */
+html.full .dk-bar{align-items:flex-start}
+html.full .dk-bar>.sim-readout{display:block;min-height:6em;visibility:visible}
+@media(min-width:561px){html.full .sim-controls{padding:10px 20px 18px}}
 /* on the whole screen of a phone on its side the controls stand beside the drawing, which takes the whole height */
 @media(min-width:561px) and (max-height:460px){
   html.full figure.sim{flex-direction:row-reverse;align-items:stretch}
-  html.full .sim-controls{width:min(44%,360px);box-sizing:border-box;padding-block:0;align-content:center;overflow-y:auto}
-  html.full .dk-slide{display:grid}
-  html.full .dk-bar>.sim-readout{-webkit-line-clamp:4;visibility:visible}
+  html.full .sim-controls{width:clamp(300px,44%,370px);box-sizing:border-box;padding-block:14px 18px}
+  html.full .dk-slide{display:grid;grid-template-columns:minmax(0,1fr)}
+  html.full .ctl{flex-wrap:nowrap;min-width:0}
+  html.full .ctl-name{flex:0 1 auto;font-size:14px;line-height:1.25}
+  html.full .ctl input[type=range]{min-width:80px}
+  html.full .dk-bar>.sim-readout{min-height:0}
 }
 @media(prefers-reduced-motion:reduce){html.stage figure.sim{transition:none}}
 /* a drawing inside a card of the glossary (the address carries ?gl=light or ?gl=dark, the theme of the screen around it):
