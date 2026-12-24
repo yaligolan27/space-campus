@@ -33,6 +33,7 @@
 /* a screen the learner moved to: its blocks rise into place, close behind one another. fx.js puts the class on for the
    moment of the entrance only, and never for a move made on the keyboard or for a screen drawn again by itself */
 .fx-on #main.fx-enter>*{animation:fx-rise var(--t-move) var(--ease-out) backwards}
+.fx-on #app:has(>#main.fx-enter){overflow-y:clip}      /* what still stands lower does not make the page longer: no bar of the scroll for a moment */
 .fx-on #main.fx-enter>:nth-child(2){animation-delay:30ms}
 .fx-on #main.fx-enter>:nth-child(3){animation-delay:55ms}
 .fx-on #main.fx-enter>:nth-child(4){animation-delay:75ms}
@@ -76,6 +77,15 @@
 /* the first visit: the half that was pressed is the photograph of the whole screen (widen() in app.js) */
 .fx-on #bg img.widen{transition:none;animation:fx-widen var(--t-scene) var(--ease-in-out) both}
 .fx-on #bg:has(.widen)::after{animation:fx-in var(--t-scene) var(--ease-in-out)}      /* the shade for the words comes with it */
+/* the way in: the camera of the sign-in goes on towards the Earth (door-in in campus/account.html is the same move, and --k how far
+   it already is there), and the first photograph of the campus opens over it, with the shade for the words and the rest of the bar */
+@keyframes fx-way{to{transform:scale(1.12)}}
+@media (prefers-reduced-motion:no-preference){#bg .way img{animation:fx-way 16s cubic-bezier(.2,.6,.3,1) var(--k,0ms) both}}
+#bg [data-late="wait"]{opacity:0}
+@media (prefers-reduced-motion:no-preference){#bg [data-late="in"]{animation:fx-in var(--t-scene) var(--ease-out)}}
+.fx-on #bg .way{transition:opacity var(--t-scene) var(--ease-out)}
+.fx-on #bg.on:has(.way)::after,.fx-on #bg:has(.way:not(.on))::after,.fx-on body:has(#bg .way) :is(.pick,.walls) .win>img{animation:fx-in var(--t-scene) var(--ease-out) backwards}
+.fx-on :is(#bar.fx-enter :is(.nav,.who),.tabbar.fx-enter){animation:fx-in var(--t-scene) var(--ease-out) backwards}
 @keyframes fx-widen{from{transform:translate(var(--x),var(--y)) scale(var(--s));clip-path:inset(var(--a))}to{transform:none;clip-path:inset(var(--z))}}
 /* the words of a course or a chapter that was picked take the place of the ones before (swap() in app.js) */
 .fx-on .lead{transition:opacity var(--t-pop),transform var(--t-pop) var(--ease-out)}
@@ -172,6 +182,7 @@
 
 /* a wait shorter than a blink says nothing: the line of the loading comes only when there is something to wait for */
 .app-load{animation:fx-in .2s .25s backwards}
+.app-load.on-way{animation:fx-in var(--t-panel) var(--ease-out) var(--w,1.3s) both}
 @keyframes fx-in{from{opacity:0}}
 
 /* an answer: the circle fills, the right one lifts, a wrong one shakes its head, and what was right rises into place */

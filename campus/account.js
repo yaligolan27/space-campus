@@ -47,26 +47,51 @@
   })();
   /* the sign-in card says why the person is here. The buttons of the entry page ask for the campus itself (/), which is not a page that waits */
   var WAITING = !!readNext() && readNext().to !== D.root && readNext().to !== new URL(D.root, location.href).pathname;
-  function toCampus() { saveNext({ to: new URL(D.root + 'maslul/', location.href).pathname, at: Date.now(), tries: 0, last: 0 }); }
-  /* true when the page is leaving for the page that was asked for */
+  var CAMPUS = new URL(D.root + 'maslul/', location.href).pathname;
+  function toCampus() { saveNext({ to: CAMPUS, at: Date.now(), tries: 0, last: 0 }); }
+  /* The page has three looks (engine/maslul.css): 'door', the sign-in; 'go', on the way into the campus, where nothing is left to
+     do and the camera goes on into the picture of the sign-in; and '', the account itself. The class stands before the page is
+     painted (engine/theme.js), so the picture is there from the first moment. */
+  var page = document.documentElement, SINCE = 0;        /* SINCE: when the wait began, with the page itself or with a press on it */
+  function look(k) {
+    page.classList.toggle('way-in', !!k); page.classList.toggle('going', k === 'go');
+    if (k && !document.querySelector('.door-v')) document.body.prepend(document.getElementById('view').content.cloneNode(true));
+    if (k !== 'go') SINCE = null;
+  }
+  /* on the way in one line says so, and only when it takes long */
+  function onTheWay() {
+    var words = root.querySelector('.door');
+    if (SINCE == null) SINCE = performance.now();
+    [].slice.call(root.children).forEach(function (c) { if (c !== words) c.remove(); });
+    if (words) { words.classList.add('gone'); words.setAttribute('inert', ''); }      /* the words of the sign-in go softly */
+    look('go'); root.setAttribute('aria-busy', 'true');
+    root.appendChild(h('p', { class: 'app-load', role: 'status', style: 'animation-delay:' + Math.round(1300 + SINCE - performance.now()) + 'ms' }, 'נכנסים לקמפוס…'));
+  }
+  /* the campus goes on with the same picture, from where the camera is now (maslul/index.html) */
+  function pass(to) {
+    var im = document.querySelector('.door-v img'), a = (im && im.getAnimations ? im.getAnimations() : []).filter(function (x) { return x.animationName === 'door-in'; })[0];
+    if (to.indexOf(CAMPUS) !== 0) return;
+    try { sessionStorage.setItem('campus-in', JSON.stringify({ at: Date.now(), k: Math.round(+(a && a.currentTime) || 0), w: Math.round(performance.now() - SINCE) })); } catch (e) { /* the campus opens without it */ }
+  }
+  /* true when the page is leaving for the page that was asked for; what to say when that page did not open */
   function goNext() {
     var n = readNext();
     if (!n || !inside(n.to) || Date.now() - n.at > 30 * 60000) { saveNext(null); return false; }
     if ((n.tries || 0) >= 2) {                 /* the door sent the person back twice in a row: stop, and say what to check */
       saveNext(null);
-      root.appendChild(h('section', { class: 'card pnl' }, [
+      return h('section', { class: 'card pnl' }, [
         h('h2', {}, 'העמוד לא נפתח'),
         h('p', { class: 'lead' }, 'הכניסה הצליחה, אבל האתר לא הצליח לפתוח את העמוד שביקשת. בדרך כלל זה קורה כשהדפדפן חוסם עוגיות (cookies) לאתר הזה, למשל בגלישה פרטית מחמירה. אחרי שמאפשרים עוגיות לאתר, אפשר לנסות שוב.'),
         h('div', { class: 'f-actions' }, [h('a', { class: 'btn', href: n.to }, 'לנסות שוב')])
-      ]));
-      return false;
+      ]);
     }
+    if (n.to === new URL(D.root, location.href).pathname) n.to = CAMPUS;      /* the address of the site only sends on to the campus: straight there */
     n.tries = (n.tries || 0) + 1; n.last = Date.now(); saveNext(n);
-    App.clear(root).appendChild(h('p', { class: 'app-load' }, 'פותחים את העמוד…'));
+    onTheWay();
     /* the campus does not take part in the change-of-page animation of a phone (engine/feel.js), and a browser reports one
        that is left half way as an error there: so none is started on the way in */
     window.addEventListener('pageswap', function (e) { if (e.viewTransition) e.viewTransition.skipTransition(); });
-    var go = function () { location.replace(n.to); };
+    var go = function () { pass(n.to); location.replace(n.to); };
     A.door().then(go, go);
     return true;
   }
@@ -92,18 +117,19 @@
   function first(name) { return String(name || '').trim().split(/\s+/)[0] || ''; }
 
   function draw() {
-    App.clear(root); root.removeAttribute('aria-busy');
-    document.documentElement.classList.toggle('way-in', !ME || (!ME.profile.registered_at && ME.profile.status === 'active'));   /* the first sign-in goes on from the same picture */
-    if (!ME) return root.appendChild(signedOut());
-    var p = ME.profile;
-    if (p.status === 'blocked') return root.appendChild(message('הגישה נחסמה', 'הגישה של החשבון ' + mail() + ' לקמפוס נחסמה. לשאלות אפשר לפנות לצוות הקורס.'));
+    function say(node) { App.clear(root); look(''); root.appendChild(node); }
+    root.removeAttribute('aria-busy');
+    if (!ME) { App.clear(root); look('door'); root.appendChild(signedOut()); return; }
+    var p = ME.profile, next;
+    if (p.status === 'blocked') return say(message('הגישה נחסמה', 'הגישה של החשבון ' + mail() + ' לקמפוס נחסמה. לשאלות אפשר לפנות לצוות הקורס.'));
     if (!p.registered_at) {
-      if (p.status === 'pending' && ME.registration_mode === 'invite') return root.appendChild(message('ההרשמה בהזמנה בלבד', 'כרגע נרשמים לקמפוס רק בהזמנה. החשבון ' + mail() + ' עוד לא הוזמן. אם זה החשבון שלך בקורס, צוות הקורס יכול להוסיף אותו.'));
+      if (p.status === 'pending' && ME.registration_mode === 'invite') return say(message('ההרשמה בהזמנה בלבד', 'כרגע נרשמים לקמפוס רק בהזמנה. החשבון ' + mail() + ' עוד לא הוזמן. אם זה החשבון שלך בקורס, צוות הקורס יכול להוסיף אותו.'));
       return enter();
     }
-    if (p.status === 'pending') return root.appendChild(ME.registration_mode === 'open' ? opened()
+    if (p.status === 'pending') return say(ME.registration_mode === 'open' ? opened()
       : message('ההרשמה התקבלה', 'הפרטים נשמרו, והחשבון מחכה לאישור של מנהלי הקמפוס. אין צורך לעשות שום דבר נוסף. אחרי האישור הכול ייפתח כאן.'));
-    if (goNext()) return;
+    next = goNext(); if (next === true) return;
+    App.clear(root); look(''); if (next) root.appendChild(next);
     home();
   }
 
@@ -111,8 +137,7 @@
      the campus. Whoever signed in while there was still a form and never sent it gets in the same way. */
   function enter() {
     var p = ME.profile;
-    root.setAttribute('aria-busy', 'true');
-    root.appendChild(h('p', { class: 'app-load' }, 'נכנסים לקמפוס…'));
+    onTheWay();
     A.rpc('register', { p_full_name: p.full_name || p.display_name || '', p_phone: p.phone || '', p_org: {}, p_accept: false }).then(function (m) {
       if (!m.profile.registered_at) throw new Error('not registered');          /* never in a loop, whatever the server answers */
       if (m.profile.status === 'active' && !wantsJoin && !readNext()) toCampus();
@@ -122,8 +147,6 @@
 
   function signedOut() {
     return h('div', { class: 'door' }, [
-      h('picture', { class: 'door-v', 'aria-hidden': 'true' }, [
-        h('source', { media: '(max-width:760px)', srcset: D.root + 'assets/entry/open-m.webp' }), h('img', { src: D.root + 'assets/entry/open.webp', alt: '' })]),
       App.signInCard({
         title: WAITING ? 'כדי לפתוח את העמוד צריך להיכנס' : 'כניסה לקמפוס',
         /* the registration is open (the user, 2026-12-21): who signs in gets in at once. Whoever moves the setting back
@@ -174,7 +197,7 @@
     return h('div', { class: 'f-actions' }, [out, other]);
   }
   function drawError(e) {
-    App.clear(root); root.removeAttribute('aria-busy'); document.documentElement.classList.remove('way-in');
+    App.clear(root); root.removeAttribute('aria-busy'); look('');
     var again = h('button', { class: 'btn', type: 'button' }, 'לנסות שוב');
     again.addEventListener('click', function () { App.clear(root).appendChild(h('p', { class: 'app-load' }, 'טוען…')); load(true); });
     root.appendChild(h('section', { class: 'card pnl' }, [h('h2', {}, 'החשבון לא נטען'), h('p', { class: 'lead' }, (e && e.text) || A.explain(e)), h('div', { class: 'f-actions' }, [again]), h('div', { style: 'margin-top:12px' }, outRow())]));
@@ -457,5 +480,6 @@
   }
 
   window.addEventListener('hashchange', function () { if (location.hash === '#join' && ME && ME.profile.registered_at) { wantsJoin = true; draw(); } });
+  if (page.classList.contains('going')) onTheWay();
   load(false);
 })();

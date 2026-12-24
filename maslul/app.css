@@ -29,13 +29,17 @@
 }
 :root,.les{--glass:color-mix(in srgb,var(--sf) var(--glass-a),transparent);--glass2:color-mix(in srgb,var(--sf2) var(--glass-a),transparent);--rim:color-mix(in srgb,var(--ink) 13%,transparent)}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}      /* no ground of its own: the ground of body then lies under the photograph (#bg), which stands behind everything */
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink) 32%,transparent) transparent}      /* no ground of its own: the ground of body then lies under the photograph (#bg), which stands behind everything */
 /* a finger: what is pressed answers at once, in the campus's own way and not with the blue box of the browser; a second press does
    not zoom, and a long one does not mark the words of a button. A term inside a paragraph is part of its text and can be marked */
 a,button,summary,label{touch-action:manipulation}
 .btn,.nav-i,.tab,.opt,.iconbtn,.fx-btn,.av,.pw{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @media (hover:none){:is(a,button,summary):active:not([disabled],.tab){opacity:.7}}
-body{margin:0;font-family:var(--m-font);color:var(--ink);background:var(--bg);font-size:17px;line-height:1.55;text-align:start;min-height:100svh;padding-bottom:var(--foot);-webkit-font-smoothing:antialiased}
+/* a bar of the scroll that has a width of its own (Windows) lies over the edge of the screen: every screen is laid out on the whole
+   width of the window, so nothing moves sideways between a long one and a short one. Inside a frame that bar stands on the left
+   (.bar-left, app.js) */
+body{margin:0 calc(100% - 100vw) 0 0;font-family:var(--m-font);color:var(--ink);background:var(--bg);font-size:17px;line-height:1.55;text-align:start;min-height:100svh;padding-bottom:var(--foot);-webkit-font-smoothing:antialiased}
+.bar-left body{margin:0 0 0 calc(100% - 100vw)}
 h1,h2,h3,h4,p{margin:0}
 h1,h2,h3{text-wrap:balance}
 a{color:inherit;text-decoration:none}
@@ -55,9 +59,17 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
    Over it lies the shade the words stand on, in the colour of the ground: '' a few words at the side, .wide a course (words on
    both sides), .list a question or a long screen of rows (a second shade over the first), .full a screen that is all tables. */
 :root{--v9:color-mix(in srgb,var(--bg) 92%,transparent);--v8:color-mix(in srgb,var(--bg) 82%,transparent);--v7:color-mix(in srgb,var(--bg) 70%,transparent);--v5:color-mix(in srgb,var(--bg) 54%,transparent);--v3:color-mix(in srgb,var(--bg) 30%,transparent);--v1:color-mix(in srgb,var(--bg) 9%,transparent)}
-#bg{position:fixed;inset:0 0 auto;height:100lvh;z-index:-1;overflow:hidden;pointer-events:none}
+#bg{position:fixed;inset:0 auto auto 0;width:100vw;height:100lvh;z-index:-1;overflow:hidden;pointer-events:none}
+.bar-left #bg{left:auto;right:0}
 #bg :is(img,.depth){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}      /* .depth: the same photograph with depth, on top of it (depth.js) */
 #bg .on{opacity:1}
+/* straight from the sign-in its picture stands here, as it stood there (.door-v in engine/maslul.css), until the first photograph
+   of the campus opens over it (index.html). It is as high as what is seen of the window, and so is the one of the sign-in */
+#bg .way{position:absolute;inset:0 0 auto;height:100vh;height:100dvh;overflow:hidden}
+#bg .way:not(.on){opacity:0}
+#bg .way img{height:100%;opacity:1;transform-origin:62% 46%}
+#bg .way::after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,var(--v7),var(--v5) 34%,transparent 62%)}
+.on-way{position:fixed;top:50%;inset-inline:var(--pad);font-size:20px;line-height:1.4;color:var(--ink2)}
 #bg::before,#bg::after{content:"";position:absolute;inset:0}
 #bg::before{z-index:1;opacity:0;background:linear-gradient(270deg,var(--v5),var(--v7) 20%,var(--v8) 36%,var(--v5) 52%,var(--v1) 72%,transparent 84%)}
 #bg.list::before{opacity:1}
@@ -71,7 +83,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 :root[data-sky]{--bg:color-mix(in srgb,var(--m-bg) 62%,#000000)}
 :root[data-sky] body:has(#bar):not(:has(.sky-me))::before{content:"";position:fixed;inset:0;height:100lvh;z-index:-1;pointer-events:none}
 :root[data-sky] body:has(#bar)::before,.sky-s{background-color:var(--bg);background-position:center;background-size:cover;background-repeat:no-repeat;background-blend-mode:screen}
-:root[data-sky] body:has(#bar) #bg:not(.on,.full,.mine)::after{background:linear-gradient(270deg,var(--v8),var(--v7) 40%,var(--v5) 58%,var(--v1) 78%,transparent)}
+:root[data-sky] body:has(#bar) #bg:not(.on,.full,.mine,:has(.way.on))::after{background:linear-gradient(270deg,var(--v8),var(--v7) 40%,var(--v5) 58%,var(--v1) 78%,transparent)}
 
 /* ---- buttons, links, chips ---- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 32px;border-radius:99px;border:0;background:var(--pri);color:var(--on-pri);font-weight:600;font-size:19px;line-height:1.2;white-space:nowrap}
@@ -369,11 +381,14 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   #bar .emblems{display:inline-flex}
   #bar .emblems img{height:26px}
   #bg :is(img,.depth){height:72%}
+  #bg .way img{transform-origin:70% 56%}
+  #bg .way::after{background:var(--v3)}
+  .on-way{top:calc(104px + env(safe-area-inset-top,0px));font-size:18px}
   #bg img[src*="walls/dish"]{object-position:20% 50%}      /* the ground station stands at the side of its photograph */
   #bg.on::after,#bg.wide::after{background:linear-gradient(0deg,var(--bg) 28%,var(--v8) 46%,var(--v1) 76%),linear-gradient(180deg,var(--v7),transparent 18%)}
   #bg::before{background:linear-gradient(0deg,var(--v5) 40%,var(--v8) 56%,var(--v7) 80%,var(--v3))}
   body:has(.done-s>.tally):not(:has(.rim)) #bg::before{opacity:.8}      /* the topics of an exam reach high over the photograph */
-  :root[data-sky] body:has(#bar) #bg:not(.on,.full,.mine)::after{background:var(--v7)}
+  :root[data-sky] body:has(#bar) #bg:not(.on,.full,.mine,:has(.way.on))::after{background:var(--v7)}
   .tabbar{position:fixed;inset:auto 0 0;z-index:30;display:grid;grid-template-columns:repeat(var(--tabs,4),minmax(0,1fr));padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
   .tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;font-size:13px;line-height:1.2;color:var(--mut);background:none;border:0;white-space:nowrap}
   .tab.on{color:var(--ink);font-weight:500}
