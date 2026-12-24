@@ -106,9 +106,17 @@
 /* the light mode: the round window glides from its place on one screen to its place on the next one, and what is seen in it changes on
    the way (--wx, --wy, --wr and --lb in light.css). The sky of "my progress" is the same window, so it begins where the photograph
    stood (skyGoes() in app.js), and on its way out it goes along (.sky-was) */
-.fx-on:not(.fx-key)[data-theme="light"] :is(#bg,#eye){--go:var(--t-scene) var(--ease-in-out);transition:--wx var(--go),--wy var(--go),--wr var(--go),--lb var(--t-move) var(--ease-out),transform var(--go),visibility var(--t-scene),opacity var(--t-scene) var(--ease-out)}
-.fx-on:not(.fx-key)[data-theme="light"] #bg:has(img)+#eye{transition:--wx var(--go),--wy var(--go),--wr var(--go),--lb var(--t-move) var(--ease-out),opacity 0s calc((1 - var(--eye,0))*var(--t-scene))}      /* behind a photograph on its way in or out it is there all the time: no light comes through */
-@media (max-width:760px){.fx-on[data-theme="light"] #bg img.open{animation:fx-open var(--t-scene) var(--ease-in-out),fx-wide calc(var(--t-scene)*.4) var(--ease-out) calc(var(--t-scene)*.6) backwards}}      /* there the window is not round: it is a circle until it is nearly in its place */
+.fx-on:not(.fx-key)[data-theme="light"] :is(#bg,#eye,.les-scene){--go:var(--t-scene) var(--ease-in-out);--go-f:var(--t-move) var(--ease-out);--glide:--wx var(--go),--wy var(--go),--wr var(--go),--lr var(--go),--pt var(--go),--lb var(--go-f),--lw var(--go-f);transition:var(--glide),transform var(--go),visibility var(--t-scene),opacity var(--t-scene) var(--ease-out)}
+.fx-on:not(.fx-key)[data-theme="light"]:has(.les) :is(#bg,.les-scene){--go-f:var(--go)}
+.fx-on:not(.fx-key)[data-theme="light"] #bg:has(img)+#eye{transition:var(--glide),opacity 0s calc((1 - var(--eye,0))*var(--t-scene))}      /* the picked sky stands behind a photograph that leaves, and stays behind one that comes until it is there */
+.fx-on[data-theme="light"] .les:not(.over) .les-scene{transition:var(--glide,opacity 0s),background-color var(--t-scene) var(--ease-out)}
+.fx-on[data-theme="light"]:has(#bg>img) .les:not(.over) .les-scene{transition:var(--glide,opacity 0s),background-color 0s var(--t-scene)}      /* its ground closes when its photograph is there */
+.fx-on:not(.fx-key)[data-theme="light"] .les-p{transition:opacity var(--t-pop) var(--ease-out)}
+.fx-on[data-theme="light"] .k-film>.les-in{animation:fx-in var(--t-move) var(--ease-out) calc(var(--t-scene)*.8) backwards}      /* the film and its name come when the window has opened round their place */
+@media (max-width:760px){.fx-on[data-theme="light"] #bg img.open{animation:fx-open var(--t-panel) var(--ease-in-out),fx-wide var(--t-move) var(--ease-out) var(--t-panel) backwards}}      /* there the window is not round: it is a circle until it is in its place */
+.fx-on[data-theme="light"] #bg:has(>.kept.on)::before{transition:none}
+/* the way out of a topic (keep() in app.js): the window is still large, and the words of the next screen wait until it is out of their place */
+.fx-on:not(.fx-key)[data-theme="light"]:has(#bg>.kept) :is(#main.fx-enter,#bar .nav){animation:fx-in var(--t-move) var(--ease-out) calc(var(--t-scene)*.46) backwards}
 .fx-on:not(.fx-key)[data-theme="light"] #bg.wide::after{animation:fx-in var(--t-scene) var(--ease-out)}
 .fx-on[data-theme="light"] .sky-me.goes{animation:fx-in var(--t-scene) var(--ease-out) backwards,fx-glide var(--t-scene) var(--ease-in-out)}
 .fx-on[data-theme="light"]:has(.sky-me.goes) #bg img{transition:none;opacity:1}      /* what was seen stays until the sky is over it: no light comes through on the way */

@@ -675,7 +675,8 @@
     [].forEach.call(document.querySelectorAll('[data-mode]'), function (b) { b.textContent = modeWord(); });
   }
   function barColor() {                                                      /* the browser's own bar takes the ground of the screen */
-    var m = document.querySelector('meta[name="theme-color"]'), c = getComputedStyle(document.body).backgroundColor, v = (c.match(/[\d.]+/g) || []).slice(0, 3);
+    var m = document.querySelector('meta[name="theme-color"]'), n = isDay() && getComputedStyle(R).getPropertyValue('--tip').trim(), c = getComputedStyle(document.body).backgroundColor, v = (c.match(/[\d.]+/g) || []).slice(0, 3);
+    if (m && n) { m.setAttribute('content', n); return; }      /* the light mode on a phone: the window begins at the top of the screen */
     /* a mixed colour (the ground under a sky) reads as color(srgb 0.1 0.2 0.3), which the bar does not take */
     if (m && v.length === 3) m.setAttribute('content', '#' + v.map(function (n) { return ('0' + Math.round(/^color/.test(c) ? n * 255 : +n).toString(16)).slice(-2); }).join('').toUpperCase());
   }
@@ -826,11 +827,21 @@
   }
   var FOOT = { of: null, see: window.ResizeObserver ? new ResizeObserver(function () { windowFoot(); }) : null };
   function windowFoot() {
-    var l = isDay() && matchMedia('(max-width:760px)').matches && APP.querySelector('.home>.lead,.course>.lead,.plc>.lead'), w = l && l.firstElementChild, b = w && document.getElementById('bar');
+    var l = isDay() && matchMedia('(max-width:760px)').matches && APP.querySelector('.home>.lead,.course>.lead,.plc>.lead,.player:not(:has(.trip,.reel,.rim)) .done-s'), w = l && l.firstElementChild, b = w && document.getElementById('bar');
     if (FOOT.see && FOOT.of !== (l || null)) { FOOT.see.disconnect(); FOOT.of = l || null; if (l) FOOT.see.observe(l); }      /* another course or chapter was chosen: its words are longer or shorter */
-    if (w) BG.style.setProperty('--lb', Math.round(Math.max(w.getBoundingClientRect().top + window.scrollY - 14, (b ? b.offsetHeight : 64) + 8)) + 'px');
+    if (w) BG.style.setProperty('--lb', Math.round(Math.max(w.getBoundingClientRect().top + window.scrollY - 14, (b && b.offsetHeight || 64) + 8)) + 'px');
+    else if (isDay()) BG.style.removeProperty('--lb');      /* the screen says by itself how low it comes (light.css) */
   }
   window.addEventListener('resize', windowFoot);
+  /* the way into a topic: the window grows to the reader until it is the whole side of the picture (light.css, "a topic"). The picture of
+     the topic (.les-scene) comes inside it, so on the way it is where the window is */
+  function through() {
+    var s = APP.querySelector('.les-scene'), k; if (!s || !isDay()) return;
+    BG.style.removeProperty('--lb'); if (still() || !BG.querySelector('img')) return;
+    k = getComputedStyle(BG); s.style.transition = 'none';
+    ['--wx', '--wy', '--wr', '--lb', '--lw', '--lr', '--pt'].forEach(function (n) { s.style.setProperty(n, k.getPropertyValue(n)); });
+    s.getBoundingClientRect(); s.removeAttribute('style');
+  }
   /* What the screen before leaves here when another one takes its place (go()). Its photograph stays until the next one is
      over it, and would flash bright if the shade went with the words at once: so the shade stays over it too, that of the screen
      and that of its words (.shade in app.css). The sky of "my progress" is a picture like any other here, and goes the same way.
@@ -1525,6 +1536,7 @@
     if (o.trip) trip(o.trip, at || 0);
     far(0, 0, '');
     window.scrollTo(0, 0);
+    windowFoot(); barColor();
   }
   function heading() { var h = document.querySelector('#main h1, #main h2, #main .q-t'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
   /* how far a run of questions has come: the count in words, and the line on top (an exam) or the Moon (the practice) */
@@ -1557,7 +1569,7 @@
       var q = o.list[i], k = q && o.kick ? o.kick(q, i) : '', tap = q && o.tap && q.type === 'mcq';
       if (!q) {                                  /* before the first question */
         ask.innerHTML = o.open; foot.innerHTML = '<button type="button" class="btn" data-act="next">להתחיל</button>';
-        fits(); heading(); return;
+        fits(); windowFoot(); heading(); return;
       }
       Q = asked[i] = Question(q);
       ask.setAttribute('data-bq', i);
@@ -1566,7 +1578,7 @@
       far(n, i, (i + 1) + ' מתוך ' + n);
       if (!o.trip) photo(o.pic || '', 'list');                       /* the picture steps back behind a question, and clears again with the result */
       Q.wire(ask, function () { if (Q.checked) return; if (tap) { if (Q.picked != null) check(false); } else foot.querySelector('[data-act="check"]').disabled = Q.picked == null; });
-      window.scrollTo(0, 0); fits(); heading();
+      window.scrollTo(0, 0); fits(); windowFoot(); heading();
     }
     function check(reveal) {
       Q.revealed = reveal; Q.check(reveal); if (o.answered) o.answered(Q, i);
@@ -2226,9 +2238,9 @@
     setTimeout(function () { im.removeAttribute('style'); im.className = 'on'; }, 540);
   }
   function lesWay(ch, close) {
-    var me = WAY = {}, was = !!document.getElementById('main'), d = door(), ms = !was || still() ? 0 : d.b || d.im ? 520 : 160, t;
+    var me = WAY = {}, was = !!document.getElementById('main'), d = door(), ms = !was || still() ? 0 : (d.b || d.im) && !isDay() ? 520 : 160, t;      /* in the light mode the topic itself opens the window on */
     BG_ASKED = true; APP.setAttribute('aria-busy', 'true'); if (was) APP.classList.add('leaving');
-    if (d.b) photo(ch.pic, '', d.b); else if (d.im && d.im.naturalWidth) widen(d.im);
+    if (d.b) photo(ch.pic, '', d.b); else if (d.im && d.im.naturalWidth) { if (eye() && eye().r < innerHeight) photo(d.im.getAttribute('src'), '', d.im.parentNode); else widen(d.im); }
     me.out = new Promise(function (ok) { setTimeout(ok, ms); });      /* the words of the screen before are gone */
     t = setTimeout(function () { me.slow = true; lesWait(ch, close, '<p class="app-load">טוען…</p>'); }, was ? ms + 200 : 0);
     LEAVE = function () { clearTimeout(t); WAY = null; APP.classList.remove('leaving'); document.body.classList.remove('in-player', 'in-les'); barColor(); };
@@ -2242,7 +2254,8 @@
   function keep() {                              /* what is seen behind the words of a topic now: its photograph, or that of the chapter when its own is back in its window; behind a simulation there is none */
     var p = APP.querySelector('.les:not(.over)>.les-page.photo'), im = p && (p.matches('.shut') ? p.querySelector('.beyond img') : [].slice.call(p.querySelectorAll('.les-bg img.on')).pop());
     if (!im) return;
-    BG_TURN++; clearTimeout(BG_OUT); BG_OUT = 0; BG.className = 'on'; BG.textContent = ''; im.className = 'on'; BG.appendChild(im); p.parentNode.classList.add('over');
+    BG_TURN++; clearTimeout(BG_OUT); BG_OUT = 0; BG.className = 'on'; BG.textContent = ''; im.className = 'on kept'; BG.appendChild(im); p.parentNode.classList.add('over');
+    setTimeout(function () { im.classList.remove('kept'); }, 760);      /* for as long as the next screen comes (fx.css, the light mode) */
     if (window.CampusDepth) CampusDepth.move(BG, im);
   }
   /* what the main button of a screen leads to is fetched while its words are read, and any other topic from the moment the finger is
@@ -2323,7 +2336,7 @@
             nextHref: function (c) { return chHref(st, c); } };
         }
       }));
-      draw(); APP.removeAttribute('aria-busy');
+      draw(); through(); APP.removeAttribute('aria-busy');
     }).catch(function (e) {
       if (location.hash !== at0) return;
       if (e && e.stack) console.error(e.stack);
@@ -4924,7 +4937,7 @@
     if (!BG_ASKED) photo('');
     LEFT = null;
     friends(); if (WAY) return;                  /* a topic is on its way, and the screen before it is still here */
-    markNav(); windowFoot(); skyGoes(); moonGoes(mo);
+    markNav(); windowFoot(); if (isDay()) barColor(); skyGoes(); moonGoes(mo);
     APP.removeAttribute('aria-busy');
     WARM = setTimeout(function () { var a = APP.querySelector('.lead a.btn'); warm(a && a.getAttribute('href')); if (APP.querySelector('.day:not(.off)')) moonMap(720); }, 600);
   }

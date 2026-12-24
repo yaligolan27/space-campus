@@ -7,14 +7,17 @@
    Every colour here is a pair, day and night: --d-* and --m-* are the two sets of the look (looks.css, tools/build_looks.py). A
    place inside the window needs only color-scheme:dark ("the night places" below), and all its colours are those of the night.
    The window: --wx, --wy (its middle) and --wr on a wide screen, --lb (how low it reaches) and --lr (how round its foot is) on a
-   phone. They are registered as lengths, so the window can glide from its place on one screen to its place on the next one
-   (fx.css, "the light mode"), and app.js can read where it is (eye()) or say how low it reaches (windowFoot()).
+   phone. They are registered as lengths, so the window can glide from its place on one screen to its place on the next one, also into
+   a topic and out of it (fx.css, "the light mode"), and app.js can read where it is (eye(), through()) or say how low it reaches
+   (windowFoot()). A photograph is always cut for what is seen of the window.
    #eye (index.html): the sky the learner picked, in the same window, on the screens that have no photograph. */
 @property --wx{syntax:"<length>";inherits:true;initial-value:0px}
 @property --wy{syntax:"<length>";inherits:true;initial-value:0px}
 @property --wr{syntax:"<length>";inherits:true;initial-value:0px}
 @property --lb{syntax:"<length>";inherits:true;initial-value:0px}
 @property --lr{syntax:"<length>";inherits:true;initial-value:0px}
+@property --lw{syntax:"<length>";inherits:true;initial-value:0px}
+@property --pt{syntax:"<length>";inherits:true;initial-value:0px}
 :root[data-theme="light"]{
   color-scheme:light;--lg-a:#14162B;
   --paper:var(--d-bg);                                    /* the ground of the room, also inside the window (the rings round the small windows on its rim) */
@@ -39,7 +42,7 @@
   &.bar-left{--zx:calc(100% - 100vw)}
 
   /* ---- the night places: what stands on the window itself ---- */
-  :where(.win,.lk-w,.lk-b,.sky-s,.les-v .les-un,.les-vx,.full .les-front,.les-page:not(.wide) .les-tools,.les-roll>.rim){color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
+  :where(.win,.lk-w,.lk-b,.sky-s,.full .les-front,.les-page:not(.wide) .les-tools,.les-roll>.rim){color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
 
   /* ---- what is there in the dark only for a photograph behind the words ---- */
   .emblems{padding:0;background:none}      /* they are drawn for a white ground */
@@ -74,8 +77,12 @@
   @media (min-width:761px){
     --wr:calc((100vh - var(--barh) - 34px)/2);--wy:calc(var(--barh) + 2px + var(--wr));--wx:min(54vw - var(--wr),27vw + 40px);
     #eye{border-radius:50%}
-    #eye,#bg :is(img,.depth),.trip{inset:calc(var(--wy) - var(--wr)) auto auto calc(var(--wx) - var(--wr) + var(--zx));width:calc(2*var(--wr));height:calc(2*var(--wr))}
-    #bg :is(img,.depth){left:calc(var(--wx) - var(--wr));border-radius:50%}      /* the photograph is cut for the window, not for the screen */
+    #eye,.trip{inset:calc(var(--wy) - var(--wr)) auto auto calc(var(--wx) - var(--wr) + var(--zx));width:calc(2*var(--wr));height:calc(2*var(--wr))}
+    #bg>:is(img,.depth),.les-bg{
+      --l:max(0px,var(--wx) - var(--wr));--t:max(0px,var(--wy) - var(--wr));
+      inset:var(--t) auto auto var(--l);width:calc(min(100vw,var(--wx) + var(--wr)) - var(--l));height:calc(min(100vh,var(--wy) + var(--wr)) - var(--t))
+    }
+    #bg>:is(img,.depth){--open:circle(var(--wr) at calc(var(--wx) - var(--l)) calc(var(--wy) - var(--t)));clip-path:var(--open)}
     .trip .moon{width:62%}
     #bg img[src*="walls/dish"]{object-position:7% 50%}      /* the ground station stands at the side of its photograph */
     /* the home: the words beside the window, and the Moon of the daily practice on its rim */
@@ -105,12 +112,17 @@
   /* the screens of rows (the settings, a message to the team): who picked a sky sees it in the window, at the edge of the screen; the
      plain sky leaves the plain ground, and so do the tables of the staff. Beside a narrow form stands the window of a photograph */
   @media (min-width:900px){
-    &:has(.wrap){--w:1080px;--wr:calc((100vh - var(--barh))*.62);--wy:calc(var(--barh) + 2px + var(--wr));--wx:min(100vw - var(--w) - var(--pad) - 36px - var(--wr),27vw + 40px)}
-    &:has(.wrap.set){--w:1010px}
-    &:has(.wrap.narrow){--w:720px;--wr:calc((100vh - var(--barh) - 34px)/2)}
+    &:has(.wrap){--room:1080px;--wr:calc((100vh - var(--barh))*.62);--wy:calc(var(--barh) + 2px + var(--wr));--wx:min(100vw - var(--room) - var(--pad) - 36px - var(--wr),27vw + 40px)}
+    &:has(.wrap.set){--room:1010px}
+    &:has(.wrap.narrow){--room:720px;--wr:calc((100vh - var(--barh) - 34px)/2)}
     &[data-sky]:has(.wrap.narrow){--eye:1}
   }
   @media (min-width:1220px){&[data-sky]:has(.wrap:not(.my.sky,.stf,.adm,.mng)){--eye:1}}
+  /* the film about the daily practice: the window stands round it, as round the film of a topic */
+  @media (min-width:761px){
+    &:has(.reel){--room:calc(100vw - clamp(390px,44vw,660px) - 2.4*var(--pad) - 56px);--wr:calc(.574*min(var(--room),(100vh - 180px)*16/9) + 18px);--wx:calc(var(--pad) + var(--room)/2);--wy:calc(50vh + 38px)}
+    .reel{width:var(--room)}
+  }
   #bg:has(>img.on)+#eye{--eye:0}      /* a photograph is there */
   .sky-me,#bg .sky-was{background:var(--m-bg)}
   @media (min-width:900px){
@@ -176,18 +188,38 @@
     body:has(.pick) header.bar{position:absolute}
     #bg{position:absolute;height:100svh}      /* a screen that is longer than the phone takes its window along */
     #eye{inset:-30svh 0 auto;height:calc(var(--lb) + 30svh);clip-path:circle(var(--lr) at 50% calc(100% - var(--lr)))}
-    #bg{--open:circle(var(--lr) at 50% calc(100% - var(--lr)))}
-    #bg :is(img,.depth){height:var(--lb);clip-path:var(--open)}
+    #bg>:is(img,.depth){--open:circle(var(--lr) at 50% calc(var(--lb) - var(--lr) - var(--pt)));top:var(--pt);height:calc(max(var(--lb),var(--lw)) - var(--pt));clip-path:var(--open)}
+    #bg::before{content:"";display:block;position:absolute;z-index:auto;inset:0;opacity:0;background:#02040B;clip-path:circle(var(--lr) at 50% calc(var(--lb) - var(--lr)))}      /* over the photograph of a film there is night (--pt: where it begins) */
+    #bg::after{content:"";display:block;position:absolute;z-index:1;inset:0 0 auto;height:calc(var(--barh) + 44px);opacity:0;background:linear-gradient(180deg,rgba(2,4,11,.6),rgba(2,4,11,.42) 40%,rgba(2,4,11,0))}      /* for the words of the bar */
+    #bg:has(>.on)::before,#bg:has(>.on)::after{opacity:1}
     body:has(.home,.course,.plc,.pick) header.bar{position:relative;background:none;color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
+    &:has(.home,.course,.plc,.pick,.player,.sky-me,.les){--tip:#02040B}      /* the top of the screen is in the window (barColor() in app.js) */
+    /* an exam, the daily practice: the Moon or the film stands in the window, and a photograph is seen as far down as the words begin.
+       While there is a question only the bar stands in it, and the words pass under it */
+    .ptop{color-scheme:dark;color:var(--ink)}
+    .long .ptop::before{display:none}
+    .player:has(.trip,.reel,.done-s) .ptop{position:relative}
+    &:has(.player .trip){--lb:calc(60px + env(safe-area-inset-top,0px) + clamp(104px,min(27svh,90svh - 470px),250px))}
+    &:has(.reel){--lb:calc(56px + env(safe-area-inset-top,0px) + 56.25vw + 34px)}
+    .reel~.stage{padding-top:52px}
+    &:has(.player .rim){--lb:calc(56px + env(safe-area-inset-top,0px) + min(46vw,24svh) + 44px)}
+    .player .rim{color-scheme:dark;color:var(--ink)}
+    &:has(#bg.list):has(.player){--lb:calc(84px + env(safe-area-inset-top,0px));--lr:150vw;
+      #bg{position:fixed;z-index:19}
+      .ask{padding-top:calc(var(--top,24px) + 18px)}
+    }
     .tabbar{background:color-mix(in srgb,var(--sf) 82%,transparent);box-shadow:0 -1px 0 var(--hair)}
     /* the screens of rows: the sky behind the bar, and the rows pass under it */
     &[data-sky]:has(.wrap:not(.my.sky,.stf,.adm,.mng)){--lb:calc(var(--barh) + 30px);--lr:150vw;--eye:1}
     &[data-sky]:has(.wrap:not(.my.sky,.stf,.adm,.mng)) #eye{z-index:19}
     &[data-sky] body:has(.wrap:not(.my.sky,.stf,.adm,.mng)) header.bar{background:none;color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
     &[data-sky] .wrap:not(.my.sky,.stf,.adm,.mng){padding-top:46px}
+    &[data-sky]:has(.wrap:not(.my.sky,.stf,.adm,.mng)){--tip:#02040B}
   }
 
-  /* ---- a topic: the words on the light side, and the whole other side is the window: one great arc ---- */
+  /* ---- a topic: the words on the light side, and the whole other side is the window: one great arc. While the film of the topic is
+     there, the window is wide open round it, and where the words need all of the width (the way of the chapter, its map) it is away.
+     The two layers of it, the photograph of the screen before (#bg) and that of the topic (.les-scene), stand in the same place ---- */
   .les{
     color-scheme:light;
     --x-blue:light-dark(#1B6E9E,#77C9F3);--x-orange:light-dark(#B4481B,#FF935C);--x-green:light-dark(#0C7A5F,#67DAB2);--x-rose:light-dark(#B93A55,#F89DA8);--x-violet:light-dark(#6B4FD0,#C4ACF2);--x-gold:light-dark(#8F6200,#F4C767);
@@ -196,27 +228,44 @@
   }
   body.in-les{background:var(--bg)}
   :is(.toc-scrim,.gl-scrim){background:rgba(16,24,52,.3)}
-  .les-scene{background:#02040B}
-  .les-bg::before,.les-bg::after{display:none}
-  .les-page:not(.wide) .les-p.wide{opacity:0}      /* what stood on the whole width is gone before the window comes over its place */
+  .les-scene{color-scheme:dark;--bg:#02040B;background:var(--bg)}
+  .les.over .les-scene{background:transparent}
+  .les-bg::after,.les-page:not([data-k="film"],.shut) .les-bg::before{display:none}
+  .les-edge{position:absolute;inset:0 0 auto;height:130px;background:linear-gradient(180deg,rgba(2,4,11,.66),rgba(2,4,11,.4) 40%,rgba(2,4,11,0))}      /* for the words of the bar that stand on the photograph */
+  .k-film{color-scheme:dark;color:var(--ink)}
+  .les-page:not(.wide) .les-p.wide,.les-page[data-k="film"] .les-p:not(.wide){opacity:0}      /* what stood on the other ground is gone before the window comes over its place, or leaves it */
   @media (min-width:621px) and (min-aspect-ratio:1/1){
-    .les{--e:calc(100vw - var(--col) - 34px);--lr:150vh}
-    .les-scene{clip-path:circle(var(--lr) at calc(var(--e) - var(--lr)) 50vh)}
-    .wide .les-scene{clip-path:circle(var(--lr) at calc(-1*var(--lr) - 10px) 50vh)}
+    &:has(.les){--e:calc(100vw - clamp(350px,40vw,620px) - 34px);--wr:150vh;--wy:50vh;--wx:calc(var(--e) - var(--wr))}      /* the width of the words: --col in lesson.css */
+    &:has(.les>[data-k="film"]){--wr:calc(1.02*(100vh - 272px) + 62px);--wy:calc(50vh - 10px);--wx:50vw}      /* round the film and its name: .les-v in lesson.css */
+    &:has(.les>:is([data-k="plan"],[data-k="map"])){--wx:calc(-1*var(--wr) - 10px)}
+    .les-scene{clip-path:circle(var(--wr) at var(--wx) var(--wy))}
+    [data-k="film"]>.les-down,[data-k="film"] .les-prog{color-scheme:dark;color:var(--ink2)}
     .les-stage{inset-inline-end:14px;width:calc(var(--e) - 72px)}
     .les-top{grid-template-columns:auto minmax(0,1fr) auto;gap:28px;padding-inline-start:clamp(18px,3.4vw,52px)}
     .les-page:not(.wide) .les-prog{margin-inline-end:calc(var(--e) - 190px)}
+    .les-page[data-k="film"] .les-prog{max-width:86vh;width:100%;justify-self:center}
+  }
+  @media (min-width:621px) and (min-aspect-ratio:1/1) and (max-aspect-ratio:17/10){      /* no room for it to be round */
+    &:has(.les>[data-k="film"]){--wr:100vmax}
+    [data-k="film"]>.les-top{color-scheme:dark;color:var(--ink)}
   }
   @media (max-width:620px),(max-aspect-ratio:1/1){
-    .les{--lb:calc(var(--barh) + var(--scene) + 34px);--lr:150vw}
+    &:has(.les){--lw:calc(56px + env(safe-area-inset-top,0px) + clamp(230px,41svh,430px) + 34px);--lb:var(--lw);--lr:150vw}      /* --lw: under the bar and the simulation (--barh and --scene in lesson.css). lesson.js reads it, and says when long words need a part of it (foot()) */
+    &:has(.les>[data-k="film"]){--lb:calc(100svh - 84px - env(safe-area-inset-bottom,0px));--pt:24svh}      /* the photograph under the film */
+    &:has(.les>:is([data-k="plan"],[data-k="map"])){--lb:-10px}
+    &:has(.les>[data-k="film"]) #bg{transform:none}
     .les-scene{clip-path:circle(var(--lr) at 50% calc(var(--lb) - var(--lr)));pointer-events:none}
-    .photo .les-scene{z-index:2}
-    .wide .les-scene{clip-path:circle(var(--lr) at 50% calc(-1*var(--lr) - 10px))}
-    .les-page:not(.wide) .les-top{color-scheme:dark;color:var(--ink)}
+    .photo:not(.wide) .les-scene{z-index:2}
+    .shut .les-roll{z-index:auto;-webkit-mask-image:none;mask-image:none}      /* the round windows of the topics stand over the great one, and the words still pass under it */
+    .shut .les-roll>.rim{z-index:3}
+    .les-page:is(:not(.wide),[data-k="film"]) .les-top{color-scheme:dark;color:var(--ink)}
     .les-front{background:none}
     .les-front::before{content:"";position:absolute;inset:0 0 -34px;background:#02040B;clip-path:circle(var(--lr) at 50% calc(100% - var(--lr)))}
-    .les-front::after,.les-edge,.les-vw::before{display:none}
-    .les-bg{height:var(--lb)}
+    .les-front::after,.les-down::before{display:none!important}
+    [data-k="film"] .les-edge{background:linear-gradient(180deg,var(--bg),rgba(2,4,11,0))}
+    .les-bg,.les>[data-k="film"] .les-bg:not([data-lid]){inset:var(--pt) 0 auto;width:auto;height:calc(max(var(--lb),var(--lw)) - var(--pt));transform:none}
     .pho:not(.wide)>.les-in::before{display:none}
   }
+  /* where the campus and the topic are not arranged in one way (a phone on its side, a tall window) the photograph of the screen before only goes */
+  @media (max-width:760px) and (min-width:621px),(min-width:761px) and (max-aspect-ratio:1/1){&:has(.les:not(.over)) #bg{opacity:0}}
 }

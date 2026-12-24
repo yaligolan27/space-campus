@@ -613,6 +613,7 @@
     var TEXT = /^(say|list|table|work|note|think|more|try)$/;      /* what is read as one text: these passages follow each other as paragraphs do, and everything else opens something new and has air above it */
     function measure() {
       var y = roll.scrollTop, base; R.h = roll.clientHeight; page.style.setProperty('--h', R.h + 'px');
+      R.eye = stacked() ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lw')) || 0 : 0;
       R.bar = topEl.offsetHeight; R.top = stacked() ? front.offsetHeight : R.bar;
       R.room = R.h - R.top; R.fade = stacked() ? Math.min(R.room, 560) : R.room; R.line = R.top + R.room * (stacked() ? 0.45 : 0.5); R.win = W && stacked() ? W.here.getBoundingClientRect().bottom - roll.getBoundingClientRect().top : 0;
       base = roll.getBoundingClientRect().top - y;
@@ -648,7 +649,7 @@
     }
     function scene() {
       var p = ps[cur]; T.scene = 0; if (!p) return;
-      page.classList.remove('saying'); page.classList.toggle('photo', !p.pic); page.classList.toggle('wide', !!p.wide); page.setAttribute('data-k', p.k);
+      page.classList.remove('saying'); page.classList.toggle('photo', !p.pic); page.classList.toggle('wide', !!p.wide); page.setAttribute('data-k', p.k); opens(p);
       stand(p); if (p.pic) show(p.pic.v, p.st || null, !!p.task); if (p.k === 'quiz') near();
       mini.innerHTML = ''; if (p.task) asks(p);
       if (p.see) p.see(true);
@@ -663,8 +664,12 @@
       if ((location.hash + '/').indexOf(K.href(at.key) + '/') === 0) try { history.replaceState(history.state, '', K.href(at.key, n)); } catch (e) { /* a frame without an address */ }
       K.arrived(at.key, n, at.of); drawToc();
     }
+    /* the light mode on a phone (light.css): no word stands on the photograph, so they begin under the foot of the window (R.eye), and
+       a long passage makes the window of its photograph smaller */
+    function foot(p) { return p.pic ? R.eye : Math.round(Math.max(R.bar + R.h * 0.16, Math.min(R.eye, R.h - (p.z - p.a) - 34))); }
+    function opens(p) { var e = document.documentElement; if (R.eye && p && !p.wide && !home(p)) e.style.setProperty('--lb', foot(p) + 'px'); else e.style.removeProperty('--lb'); }
     /* how far under the top of the screen a passage rests: its middle on the line, or its head under the picture when it is long */
-    function rests(p) { return Math.max((p.pic ? R.top : home(p) && R.win || R.bar) + (stacked() ? 22 : 30), R.line - (p.z - p.a) / 2); }
+    function rests(p) { return Math.max(R.eye && !home(p) ? foot(p) + 12 : (p.pic ? R.top : home(p) && R.win || R.bar) + (stacked() ? 22 : 30), R.line - (p.z - p.a) / 2); }
     function target(i) { var p = ps[i]; return Math.max(0, p.wide ? p.a : p.a - rests(p)); }      /* where the page rolls to for it */
     function glide(i) {
       var p, y, d; i = Math.max(0, Math.min(ps.length - 1, i)); p = ps[i]; if (!p) return;
@@ -690,7 +695,7 @@
       if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; if (!gone) paint(); }); }
     }
     /* something on the page became taller or shorter: what is read stays where it is */
-    function settle() { if (under()) return; var p = ps[cur], was = p ? p.a - roll.scrollTop : 0; measure(); if (p && !G) { var y = p.a - was; if (Math.abs(y - roll.scrollTop) > 1) roll.scrollTop = y; } paint(); }
+    function settle() { if (under()) return; var p = ps[cur], was = p ? p.a - roll.scrollTop : 0; measure(); if (p && !G) { var y = p.a - was; if (Math.abs(y - roll.scrollTop) > 1) roll.scrollTop = y; } opens(p); paint(); }
     function reach(el) {                                         /* what was opened just now is seen whole, when there is room */
       var r, low; if (!el || G) return; if (under()) { late = el; return; } r = el.getBoundingClientRect(); low = r.bottom - (roll.getBoundingClientRect().bottom - 28);
       if (low > 0) roll.scrollBy({ top: Math.min(low, r.top - R.top - 20), behavior: moves() ? 'smooth' : 'auto' });
@@ -840,7 +845,7 @@
       else {                                                     /* a phone that was turned, a window that was pulled. Nothing is built anew: the film goes on, the answers stay, and what is read comes back to its line */
         f = p ? (V.y + R.line - p.a) / Math.max(1, p.z - p.a) : 0; wideNow = innerWidth; G = null; fits(col); measure();
         if (p) roll.scrollTop = !p.wide && p.z - p.a > R.room * 0.9 && f > 0 && f < 1 ? p.a + (p.z - p.a) * f - R.line : target(cur);
-        paint();
+        opens(p); paint();
       }
       lid.again(); if (p && p.draw) p.draw();
     }
@@ -865,7 +870,7 @@
       go: go, word: word,
       time: function () { var m = Math.min((Date.now() - t0) / 60000, 60); if (m >= 0.5) t0 = Date.now(); return m; },      /* minutes since it was last asked, once there is something to write */
       end: function () {
-        gone = true; halt(); clearTimeout(T.scene); clearTimeout(T.rest); if (RO) RO.disconnect();
+        gone = true; halt(); opens(); clearTimeout(T.scene); clearTimeout(T.rest); if (RO) RO.disconnect();
         document.removeEventListener('keydown', onKey, true); window.removeEventListener('message', onMsg); window.removeEventListener('resize', onSize);
         if (document.fonts && document.fonts.removeEventListener) document.fonts.removeEventListener('loadingdone', onFonts);
       }
