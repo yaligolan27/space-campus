@@ -246,6 +246,7 @@ def dashboard() -> str:
 
 
 STATUS = ("live", "draft")          # built into the campus; "hidden" (or no status) is not
+LEVELS = ("base", "deep")           # the two kinds of courses ("level"; without it, base)
 
 
 # The photograph on the card of a course: real pictures, never a drawing (the user, 2026-12-22: "אהבתי את התמונות הראליסטיות").
@@ -260,6 +261,25 @@ def photo_url(folder: str, name: str) -> str:
     browser. Empty when there is no such file."""
     f = COVERS.parent / folder / f"{name}.webp"
     return photo_depth.marked(f"../assets/{folder}/{name}.webp?v={hashlib.sha1(f.read_bytes()).hexdigest()[:8]}", f) if f.is_file() else ""
+
+
+def own_photos(folder: Path, cid: str, out: Path):
+    """A secret course keeps its photographs with itself (courses/<id>/photos), and they are served from data/<id>-pics/, behind
+    the door that lets in its people alone; /assets/ is open to everyone. Answers like photo_url."""
+    names = {"covers": "cover", "walls": "wall"}
+
+    def url(kind: str, name: str) -> str:
+        n = names.get(kind) or (name + "-s" if kind.endswith("/s") else name)
+        f = folder / f"{n}.webp"
+        if not f.is_file():
+            return ""
+        to = out / f"{cid}-pics"
+        to.mkdir(parents=True, exist_ok=True)
+        for p in (f, photo_depth.map_of(f)):
+            if p.is_file():
+                (to / p.name).write_bytes(p.read_bytes())
+        return photo_depth.marked(f"data/{cid}-pics/{n}.webp?v={hashlib.sha1(f.read_bytes()).hexdigest()[:8]}", f)
+    return url
 
 
 def covers(regs: list[dict]) -> dict:
@@ -316,6 +336,8 @@ def digital_courses(courses_dir: Path) -> list:
             raise SystemExit(f"courses/{c['id']}/course.json: campus.prefix must be 2-3 small English letters")
         if pre in seen:
             raise SystemExit(f"courses: '{c['id']}' and '{seen[pre]}' share the chapter prefix '{pre}'")
+        if c.get("level", "base") not in LEVELS:
+            raise SystemExit(f"courses.json: the level of '{c['id']}' is one of {', '.join(LEVELS)}")
         seen[pre] = c["id"]
         out.append(dict(c, prefix=pre))
     return out
@@ -349,7 +371,7 @@ def main():
     logo(Path(a.out) / "index.html")
     out = Path(a.out) / "data"
     out.mkdir(parents=True, exist_ok=True)
-    catalog, photos = [], covers(regs)
+    catalog, outlines, photos = [], {}, covers([r for r in regs if not r.get("secret")])
     for reg in regs:
         cid = reg["id"]
         if not (Path(a.packs) / cid / "domain.json").is_file():
@@ -362,35 +384,47 @@ def main():
         # The photographs that fill a whole screen: one of the course (campus/assets/walls/<cover>.webp, the same photograph as on
         # its card, 1920x1200) and one of each chapter, with its id for a name (campus/assets/chapters/<id>.webp). A chapter that
         # has none yet stands on the photograph of its course, and a course without one on that of its first chapter
-        cover = photo_url("covers", photos[cid])
-        wall = photo_url("walls", photos[cid]) or photo_url("chapters", c["chapters"][0]["id"]) or cover
+        pic = own_photos(Path(a.courses) / cid / "photos", cid, out) if reg.get("secret") else photo_url
+        cover = pic("covers", photos.get(cid, ""))
+        if not cover:
+            raise SystemExit(f"maslul: course '{cid}' has no photograph (courses/{cid}/photos/cover.webp)")
+        wall = pic("walls", photos.get(cid, "")) or pic("chapters", c["chapters"][0]["id"]) or cover
         for ch in c["chapters"]:
-            ch["pic"] = photo_url("chapters", ch["id"]) or wall
-            ch["win"] = photo_url("chapters/s", ch["id"]) or cover        # the same photograph, small: its round window in the wheel of the chapters
+            ch["pic"] = pic("chapters", ch["id"]) or wall
+            ch["win"] = pic("chapters/s", ch["id"]) or cover        # the same photograph, small: its round window in the wheel of the chapters
         # a chapter in preparation shows its photograph too, under the id it will have when it is built
         for x in (x for p in c["parts"] for x in p.get("soon", [])):
             pid = f"{reg['prefix']}{x['num']:02d}"
-            x |= {k: u for k, u in (("pic", photo_url("chapters", pid)), ("win", photo_url("chapters/s", pid))) if u}
-        (out / f"{cid}.json").write_text(json.dumps(c, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            x |= {k: u for k, u in (("pic", pic("chapters", pid)), ("win", pic("chapters/s", pid))) if u}
         (out / f"{cid}-cards.json").write_text(json.dumps({"course": cid, "cards": cards}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         (out / f"{cid}-terms.json").write_text(json.dumps({"course": cid, "terms": terms}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         n = sum(len(ch["lessons"]) for ch in c["chapters"])
-        catalog.append({"id": cid, "prefix": reg["prefix"], "status": reg["status"], "name": c.get("name") or reg.get("name"),
+        row = {"id": cid, "prefix": reg["prefix"], "status": reg["status"], "name": c.get("name") or reg.get("name"),
                         "add": c.get("add") or reg.get("add", ""), "n": c.get("n"), "what": reg.get("what", ""),
-                        "chapters": len(c["chapters"]), "lessons": n, "cards": len(cards), "cover": cover, "wall": wall})
+                        "chapters": len(c["chapters"]), "lessons": n, "cards": len(cards), "cover": cover, "wall": wall}
         if reg.get("line"):              # the course in one short sentence, where a whole screen speaks of it
-            catalog[-1]["line"] = reg["line"]
+            row["line"] = reg["line"]
         if reg.get("building"):          # open to learners while more chapters are on the way: the card and the map say so
-            catalog[-1]["building"] = True
+            row["building"] = True
         if str(reg.get("spotify", "")).startswith("https://open.spotify.com/"):   # the course podcast is also on Spotify
-            catalog[-1]["spotify"] = reg["spotify"]
+            row["spotify"] = reg["spotify"]
         soon = sum(len(p.get("soon", [])) for p in c["parts"])
         if soon:                         # chapters still in preparation: grey stations on the course map
-            catalog[-1]["soon"] = soon
+            row["soon"] = soon
+        if reg.get("level") == "deep":   # everything about one subject; without it, a first acquaintance with a field
+            row["level"] = "deep"
+        # A course that only who has access may know of is in no list that everybody reads: its row goes with its own outline,
+        # which the door gives to its people alone (server/gate.mjs)
+        if reg.get("secret"):
+            c["row"] = row
+        else:
+            catalog.append(row)
+        outlines[cid] = (c, row)
         print(f"maslul: {cid} ({reg['status']}), {len(c['chapters'])} chapters, {n} lessons, {len(cards)} review questions -> {out}")
-    sky = skies(regs, {e["id"]: e["chapters"] + e.get("soon", 0) for e in catalog})
-    for e in catalog:
-        e["sky"] = sky[e["id"]]
+    sky = skies(regs, {cid: row["chapters"] + row.get("soon", 0) for cid, (_, row) in outlines.items()})
+    for cid, (c, row) in outlines.items():
+        row["sky"] = sky[cid]
+        (out / f"{cid}.json").write_text(json.dumps(c, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     looks = build_looks.write(Path(a.out))      # looks.css, beside the app's own styles; the settings list them by name
     (out / "catalog.json").write_text(json.dumps({"courses": catalog, **looks}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     if a.only_campus or not any(c["id"] == "apollo" for c in regs):

@@ -38,6 +38,7 @@ const PEOPLE = {
   noam: { sub: 'u-noam', email: 'noam@example.com', name: '', status: 'pending', registered: false },            // signs in for the first time
   gal: { sub: 'u-gal', email: 'gal@example.com', name: 'גל שחר', status: 'blocked', registered: true },
   tal: { sub: 'u-tal', email: 'tal@example.com', name: 'טל אורן', status: 'pending', registered: true, mode: 'approval' },   // filled the form, waits for an admin to approve (registration mode "approval")
+  lea: { sub: 'u-lea', email: 'lea@example.com', name: 'לאה דגן', status: 'active', registered: true, courses: { can: ['spaceeng'], see: ['spaceeng', 'apollo'] } },   // one course is hers, the other is locked
   odd: { sub: 'u-odd', email: 'odd@example.com', name: 'עדי רון', status: 'active', registered: true, door: 'none' },   // the door never accepts this one
 };
 const bySub = Object.fromEntries(Object.values(PEOPLE).map((p) => [p.sub, p]));
@@ -73,7 +74,7 @@ const server = createServer(async (req, res) => {
     if (url.pathname === '/sb/rest/v1/rpc/course_access') {
       counts.access++;
       const p = bySub[claimsOf(String(req.headers.authorization || '').split(' ')[1]).sub];
-      return send(200, 'application/json', JSON.stringify({ status: p ? p.door || p.status : 'none', member: !!(p && p.member), role: p && p.member ? (p.admin ? 'admin' : 'trainee') : null }));
+      return send(200, 'application/json', JSON.stringify({ status: p ? p.door || p.status : 'none', member: !!(p && p.member), role: p && p.member ? (p.admin ? 'admin' : 'trainee') : null, ...(p && p.courses ? { courses: p.courses } : {}) }));
     }
     if (doors.some((re) => re.test(url.pathname))) {
       const headers = new Headers();
@@ -330,6 +331,19 @@ try {
     V.seen.length = 0;
     await V.page.goto(WEB + '/old/'); await V.page.locator('#bar').waitFor();
     ok(V.path() === '/maslul/' && !V.seen.includes('/account/'), 'the previous campus sends it to the campus, not around through sign-in (' + V.seen.join(' > ') + ')');
+    await V.context.close();
+  }
+
+  console.log('2c. a locked course: its outline only, and a course nobody told the account about: nothing');
+  {
+    const V = await open(PEOPLE.lea);
+    await V.page.goto(WEB + '/'); await V.page.locator('#bar').waitFor();
+    ok(V.path() === '/maslul/' && V.refused.length === 0, 'the campus opens, and asks for nothing it may not read: ' + [...new Set(V.refused)].join(', '));
+    const at = async (p) => (await V.page.request.get(WEB + p, { maxRedirects: 0 })).status();
+    ok((await at('/maslul/data/apollo.json')) === 200, 'the outline of the locked course');
+    for (const p of ['/maslul/data/apollo-cards.json', '/hub/packs/apollo/ap04.json', '/hub/apollo-sims/04-orbit-types.html', '/maslul/data/nosuch.json'])
+      ok((await at(p)) === 403, 'closed: ' + p);
+    for (const p of ['/maslul/data/spaceeng.json', '/maslul/data/spaceeng-cards.json', '/hub/packs/spaceeng/domain.json']) ok((await at(p)) === 200, 'her own course: ' + p);
     await V.context.close();
   }
 

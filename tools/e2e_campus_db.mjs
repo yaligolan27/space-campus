@@ -7,7 +7,7 @@
      2. an admin: the number that waits in the navigation, the inbox (an answer, a planned course opened from a
         request), the accounts that wait for approval, approval ahead by email and its cancelling
      3. an admin on a course: who is responsible for it (also somebody who has not signed in yet), learners invited by
-        email (enrolled at once, invited, not an address), shown / hidden and open / by invitation
+        email (enrolled at once, invited, not an address), open / locked with a request / hidden, with a learner who asks for access and is let in
      4. the course owner: the management row in the navigation, only their course, no people or inbox, inviting and
         removing a learner; what the database refuses
      5. who was invited to a course: approved and enrolled on the first sign-in
@@ -86,7 +86,7 @@ async function fillRest(page) {
 }
 
 const M = { learner: 'campus.learner@example.com', owner: 'campus.owner@example.com', fresh: 'campus.new@example.com', wait: 'campus.wait@example.com', ahead: 'campus.ahead@example.com', second: 'campus.second@example.com',
-  cmd: 'campus.commander@example.com', tnew: 'campus.team.new@example.com', late: 'campus.late@example.com', open: 'campus.open@example.com' };
+  cmd: 'campus.commander@example.com', tnew: 'campus.team.new@example.com', late: 'campus.late@example.com', open: 'campus.open@example.com', ask: 'campus.ask@example.com', far: 'campus.far@example.com' };
 
 /* the record of the digital campus on a device (maslul/app.js): the working copy, the copy the account keeps, its summary */
 const REC = 'etz7-state:solo', COPY = 'campus:dig:solo', SUMK = 'campus:dig:sum';
@@ -239,13 +239,49 @@ try {
   ok(/1 צורפו לקורס/.test(res) && /1 הוזמנו ויצורפו בכניסה הראשונה/.test(res) && /1 לא תקינות/.test(res), 'invitation: one enrolled at once, one invited, one not an address', res);
   const rows = await ap.locator('#mngLearners .mng-p').evaluateAll((a) => a.map((x) => x.innerText.replace(/\s+/g, ' ')));
   ok(rows.some((r) => /תמר בדיקה/.test(r) && /לומד\/ת/.test(r)) && rows.some((r) => r.includes('campus.new@example.com') && /הוזמן\/ה/.test(r)), 'the learners of the course: who learns and who was invited', rows.join(' | '));
-  await ap.click('#mngSet [data-act="set-course"][data-k="enroll_mode"][data-v="staff"]');
-  await ap.waitForFunction(() => /בהזמנה בלבד/.test((document.querySelector('.mng-ch') || { textContent: '' }).textContent));
-  ok((await rpc(S.wait, 'me')).campus.closed.includes('apollo'), 'by invitation: an account that was not invited is told the course is closed');
-  ok((await rpc(S.learner, 'me')).campus.enrolled.includes('apollo'), 'by invitation: who was invited is enrolled');
-  await ap.click('#mngSet [data-act="set-course"][data-k="enroll_mode"][data-v="open"]');
-  await ap.waitForFunction(() => /פתוח לכל הלומדים/.test((document.querySelector('.mng-ch') || { textContent: '' }).textContent));
-  ok(!(await rpc(S.wait, 'me')).campus.closed.includes('apollo'), 'open again: every approved account may learn');
+  /* the levels of access, end to end: a locked course, who asks and is let in, and a hidden course nobody hears of */
+  await rpc(S.admin, 'admin_invite', { p_emails: [M.ask, M.far] });
+  S.ask = await person(M.ask, 'גיל מבקש', '0500000011'); S.far = await person(M.far, 'רון מרחוק', '0500000012');
+  const access = async (s) => (await rpc(s, 'course_access')).courses, level = (v) => ap.click('#mngSet [data-act="set-level"][data-v="' + v + '"]');
+  const head = (re) => ap.waitForFunction((t) => new RegExp(t).test((document.querySelector('.mng-ch') || { textContent: '' }).textContent), re);
+  await level('request'); await head('נעול, עם בקשת גישה');
+  let ac = await access(S.ask);
+  ok(ac.see.includes('apollo') && !ac.can.includes('apollo'), 'locked: a member sees that the course exists and may not read it', JSON.stringify(ac));
+  ok((await access(S.learner)).can.includes('apollo'), 'locked: who is enrolled reads on');
+  const Q = await open(browser, { name: 'asks for access', session: S.ask, phone: true }), qp = Q.page;
+  await qp.goto(WEB + '/maslul/#/course/apollo');
+  await qp.waitForSelector('#askIn');
+  await fits(qp, 'a locked course on a phone'); await shot(qp, 'db-04a-locked');
+  await qp.click('#askIn');
+  await qp.waitForFunction(() => /הבקשה נשלחה/.test((document.querySelector('.ask .st') || { textContent: '' }).textContent));
+  ok(!(await access(S.ask)).can.includes('apollo'), 'a request alone opens nothing');
+  await ap.reload(); await ap.waitForSelector('#mngAsk');
+  ok(/גיל מבקש/.test(await text(ap, '#mngAsk')), 'the request waits for the admin on the page of the course', await text(ap, '#mngAsk'));
+  await shot(ap, 'db-04b-asked');
+  await ap.click('#mngAsk [data-act="let-in"][data-mail="' + M.ask + '"]');
+  await ap.waitForFunction(() => !document.getElementById('mngAsk'));
+  ok((await access(S.ask)).can.includes('apollo'), 'approved: the server lets the learner read the course');
+  await qp.reload(); await qp.waitForFunction(() => !document.querySelector('.ask') && !!document.querySelector('#main'));
+  ok(await qp.locator('#askIn').count() === 0 && /#\/course\/apollo/.test(await hash(qp)), 'approved: the course opens on the learner\'s screen');
+  await level('hidden'); await head('מוסתר');
+  ac = await access(S.far);
+  ok(!ac.see.includes('apollo') && !ac.can.includes('apollo') && !JSON.stringify((await rpc(S.far, 'me')).campus).includes('apollo'), 'hidden: an account without access is told nothing about the course', JSON.stringify(ac));
+  ok((await access(S.ask)).can.includes('apollo'), 'hidden: who has access keeps it');
+  ok(await refused(rpc(S.far, 'enroll_course', { p_course: 'apollo' })), 'hidden: nobody can ask for it');
+  const F = await open(browser, { name: 'hidden course', session: S.far }), fp = F.page;
+  await fp.goto(WEB + '/maslul/#/courses'); await fp.waitForSelector('#main');
+  /* a browser that has no note of the account yet: here no door stands before the files (tools/e2e_gate.mjs has it), so the screen follows the note when it comes */
+  await fp.waitForFunction(() => !document.querySelector('[data-course="apollo"]'), null, { timeout: 8000 }).catch(() => {});
+  ok(!/אפולו/.test(await text(fp, '#main')) && await fp.locator('[data-course="apollo"]').count() === 0, 'hidden: it is not among the courses on the screen', await text(fp, '#main'));
+  await F.context.close(); await Q.context.close();
+  await adder(ap); await ap.fill('#mngInv', M.far); await ap.click('form[data-form="invite"] button[type="submit"]');
+  await ap.waitForFunction((m) => (document.querySelector('#mngLearners .mng-pl') || { textContent: '' }).textContent.includes(m), M.far);
+  ok((await access(S.far)).can.includes('apollo'), 'hidden: an admin gives one person access');
+  await rpc(S.admin, 'course_remove_learner', { p_course: 'apollo', p_email: M.far });
+  ok(!(await access(S.far)).see.includes('apollo'), 'hidden: access taken back, and the course is gone again');
+  await rpc(S.admin, 'course_remove_learner', { p_course: 'apollo', p_email: M.ask });
+  await level('open'); await head('פתוח לכולם');
+  ok((await access(S.wait)).can.includes('apollo'), 'open again: every approved account may learn');
   await fits(ap, 'management, a course');
   await shot(ap, 'db-04-course');
   /* a planned course: renamed, then deleted */

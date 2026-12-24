@@ -56,21 +56,34 @@
      shown to admins only, to check it on the live site before it opens. The in-person system (#/sys) is Apollo's. */
   var CAT = [];                                   /* the catalog, in order */
   var SYS_COURSE = 'apollo';                      /* [Apollo adaptation] the course of the in-person system */
+  var NONE = { id: '', name: '', parts: [], chapters: [], cat: { id: '', name: '', status: '' } };      /* an account that sees no course yet */
   var COURSES = {};                               /* course id -> outline (with .cat, its catalog row) */
   var CH_OF = {};                                 /* chapter id -> the outline of its course */
-  /* The account note (campus-auth.js) carries what the database says of the courses: h hidden, x by invitation, e the ones
-     this account is enrolled in, o the ones it is responsible for. A hidden course is drawn for its managers only, and a
-     course by invitation is locked to who was not invited. Both are a matter of display: the door of the materials is
-     the same for every course (docs/campus-roles.md). Until the note has them, the catalog alone decides. */
+  /* Who sees a course and who learns it is decided in the database (docs/campus-roles.md, "רמות הגישה"), and the door of the
+     materials (server/gate.mjs) asks it too. The account note (campus/auth.js) carries the answer: s the courses this account
+     sees, k the ones it may learn, q those it may ask for, w asked and waits, n asked and was not approved, lv the kind of a course that was
+     changed in the management, e enrolled in, o responsible for, h hidden (shown only to who has access), x not open to all.
+     A course that is seen and may not be learnt is locked: its window stands grey, and opens the screen that asks for access
+     (lockedCourse). Until the database has these levels, h and x alone decide, and a locked course is by invitation. */
   function cz() { return (hint() || {}).cz || {}; }
   function has(list, id) { return (list || []).indexOf(id) >= 0; }
   function runs(c) { return !!(hint() || {}).a || has(cz().o, c.cat.id); }          /* an admin, or responsible for this course */
   function seen(c) {
     if (!c) return false;
+    var z = cz(), id = c.cat.id;
     if (c.cat.status === 'draft') return !!(hint() || {}).a;
-    return c.cat.status === 'live' && (!has(cz().h, c.cat.id) || runs(c));
+    return c.cat.status === 'live' && (runs(c) || (z.s ? has(z.s, id) : !has(z.h, id)));
   }
-  function locked(c) { return !!c && has(cz().x, c.cat.id) && !has(cz().e, c.cat.id) && !runs(c); }
+  function locked(c) { var z = cz(); return !!c && !runs(c) && (z.k ? !has(z.k, c.cat.id) : has(z.x, c.cat.id) && !has(z.e, c.cat.id)); }
+  /* The two kinds of courses (the user, 2026-12-24): 'base', a first acquaintance with a whole field, and 'deep', everything about
+     one subject. "level" in courses/courses.json, unless the management screens say otherwise. A list of courses is told apart by
+     kind only when it holds both */
+  var KINDS = [['base', 'קורסי בסיס'], ['deep', 'קורסי העמקה']];
+  function courseKind(c) { return ((cz().lv || {})[c.cat.id] || c.cat.level) === 'deep' ? 'deep' : 'base'; }
+  function byKind(list) {                        /* [[words over the group, its courses]], in order; one group with no words when there is one kind */
+    var g = KINDS.map(function (k) { return [k[1], list.filter(function (c) { return courseKind(c) === k[0]; })]; }).filter(function (x) { return x[1].length; });
+    return g.length > 1 ? g : [['', list]];
+  }
   /* [Apollo adaptation] A trainee of the in-person course learns its course in the course system only (the user,
      2026-12-20: trainees and self-learners are two separate audiences, and the staff of the course see only the record
      of the system). For such an account the campus does not list that course, and every address of its lessons leads
@@ -95,7 +108,7 @@
     if (away(sys) && seen(sys) && !locked(sys) && !open.some(begun)) return sys;
     var op = openSeen(), last = Object.keys(op).sort(function (a, b) { return op[b] - op[a]; })[0];      /* only an opening was read so far: the course it opens */
     if (last && here(CH_OF[last])) return CH_OF[last];
-    return open[0] || digCourses()[0] || sys || C;
+    return open[0] || digCourses()[0] || sys || C || shownCourses()[0] || NONE;
   }
   function inCourse(c, fn) { var was = C; use(c); try { return fn(); } finally { use(was); } }
   var CARDS = null;                               /* id -> review question, for the daily practice */
@@ -774,6 +787,7 @@
      and nobody changes it (the user, 12-21 and 12-22: always a photograph, never a drawing, and not a thing to choose). The in-person
      system has the ground station. */
   var SYS_COVER = '../assets/covers/dish.webp', SYS_WALL = '../assets/walls/dish.webp?d=1';
+  NONE.cat.cover = SYS_COVER; NONE.cat.wall = SYS_WALL;                       /* an account that sees no course yet has a photograph behind its settings too */
   /* The photograph behind a screen (#bg in index.html). It is one place outside the screen itself, so it stays when a screen is
      drawn again, and one photograph turns into the next. how: '' the words stand at the side of it, 'wide' words on both
      sides (a course), 'list' a long screen of rows, 'look' the rows of the design screen beside a photograph that is clear. from: the round window that was pressed, or its place (door()): the photograph
@@ -1031,7 +1045,7 @@
       (CAN_DAY ? '<button type="button" class="menu-i" data-mode>' + modeWord() + '</button>' : '') + '<button type="button" class="menu-i" data-out>התנתקות</button></div></div></header>';
   }
   /* What waits stands in a red circle beside its place, as a message does in WhatsApp (the user, 2026-12-24): the practice of
-     today is one, until it is done, and an admin sees how many inquiries wait. badgeAt() changes it in place, on a screen that
+     today is one, until it is done, and whoever answers for the campus or a course sees how many ask. badgeAt() changes it in place, on a screen that
      is not drawn again. outside() shows that the practice waits also where the screen itself is not seen: in the name and the
      icon of the browser's tab, and on the icon of a campus that was installed as an app (where the browser can). */
   var DUE_SAY = 'התרגול של היום מחכה', OUT = { on: null, n: 'קמפוס חלל', was: '', red: '' };
@@ -1063,8 +1077,8 @@
     im.src = OUT.was;
   }
   setInterval(function () { if (C) outside(); }, 6e5);      /* a tab that stayed open since yesterday says in the morning that a practice waits */
-  function inboxBadge() {                        /* an admin: inquiries and accounts that wait (the account note) */
-    var h = hint() || {}, n = h.a ? +h.ib || 0 : 0;
+  function inboxBadge() {                        /* what waits for an answer (the account note): inquiries and accounts, and requests for a course */
+    var h = hint() || {}, n = h.a || h.o ? +h.ib || 0 : 0;
     return n ? '<span class="badge" aria-label="' + esc(n + ' מחכים לטיפול') + '">' + n + '</span>' : '';
   }
   /* the address whose place the navigation marks: the commanders' view of a trainee belongs to the commanders' system; in
@@ -1322,9 +1336,9 @@
     return inCourse(o, function () { var of = 0, dn = 0; C.chapters.forEach(function (c) { var p = progress(s, c); of += p.of; dn += p.done; }); return { of: of, dn: dn, f: of ? dn / of : 0, on: anyStarted(s) }; });
   }
   function courseSmall(s, o) {
-    if (locked(o)) return 'בהזמנה בלבד';
+    if (locked(o)) return has(cz().w, o.id) ? 'הבקשה נשלחה' : has(cz().n, o.id) ? 'הבקשה לא אושרה' : has(cz().q, o.id) ? 'אפשר לבקש גישה' : 'בהזמנה בלבד';
     var a = courseAt(s, o);
-    return o.cat.status === 'draft' ? 'טיוטה, רק מנהלים רואים' : has(cz().h, o.id) ? 'מוסתר, רק מי שמנהל את הקורס רואה' : a.of && a.dn === a.of ? 'הושלם' : a.dn ? a.dn + ' מתוך ' + a.of + ' נושאים' : a.on ? 'התחלת' : 'עוד לא התחלת';
+    return o.cat.status === 'draft' ? 'טיוטה, רק מנהלים רואים' : has(cz().h, o.id) && runs(o) ? 'מוסתר, רק מי שקיבל גישה רואה' : a.of && a.dn === a.of ? 'הושלם' : a.dn ? a.dn + ' מתוך ' + a.of + ' נושאים' : a.on ? 'התחלת' : 'עוד לא התחלת';
   }
   function campus() {
     var s = state(), pr = practice(s), list = shownCourses(), open = list.filter(function (o) { return !locked(o); }), many = list.length > ROW, row = list;
@@ -1337,16 +1351,17 @@
     }
     function words(id) {
       if (!id && away(C)) { var y = step(s); y.pic = SYS_WALL; return y; }
-      if (!id) return { h: 'עוד אין קורס פתוח', p: 'כשאחראי קורס יזמין אותך אליו, הקורס יופיע כאן.', b: 'יצירת קשר', u: '#/contact', pic: SYS_WALL };
+      if (!id) return { h: 'עוד אין קורס פתוח', p: list.length ? 'לקורסים שכאן למטה אפשר לבקש גישה.' : 'כשתהיה לך גישה לקורס, הוא יופיע כאן.', b: 'יצירת קשר', u: '#/contact', pic: SYS_WALL };
       return inCourse(COURSES[id], function () { var x = step(s); x.pic = C.cat.wall; x.more = ['#/course/' + C.id, 'כל הפרקים']; return x; });
     }
-    function tile(id, pic, name, sm, f) { return '<button type="button" class="crs" data-course="' + id + '" aria-pressed="' + (id === HOME) + '">' + porthole(pic, f) + '<b>' + esc(name) + '</b><small>' + esc(sm).replace(/ נושאים$/, '<span class="only-d">$&</span>') + '</small></button>'; }
-    var x = words(HOME);
-    APP.innerHTML = bar(pr) + '<main class="home" id="main"><div class="lead" id="lead" aria-live="polite">' + leadHtml(x) + '</div><div class="shelf"><div class="crss" role="group" aria-label="הקורסים">' +
-      row.map(function (o) {
-        return locked(o) ? '<div class="crs lock" data-course="' + o.id + '" title="הקורס נפתח למי שאחראי הקורס הזמין אליו.">' + porthole(o.cat.cover, 0, { off: true }) + ic('lock') + '<b>' + esc(o.name) + '</b><small>בהזמנה בלבד</small></div>'
-          : tile(o.id, o.cat.cover, o.name, courseSmall(s, o), courseAt(s, o).f);
-      }).join('') +
+    function tile(id, pic, name, sm, f, k) { return '<button type="button" class="crs" data-course="' + id + '" aria-pressed="' + (id === HOME) + '">' + (k || '') + porthole(pic, f) + '<b>' + esc(name) + '</b><small>' + esc(sm).replace(/ נושאים$/, '<span class="only-d">$&</span>') + '</small></button>'; }
+    var x = words(HOME), kinds = byKind(row);
+    APP.innerHTML = bar(pr) + '<main class="home" id="main"><div class="lead" id="lead" aria-live="polite">' + leadHtml(x) + '</div><div class="shelf"><div class="crss' + (kinds.length > 1 ? ' kinds' : '') + '" role="group" aria-label="הקורסים">' +
+      kinds.map(function (g) { return g[1].map(function (o, i) {
+        var k = g[0] && !i ? '<span class="kindw">' + g[0] + '</span>' : '';
+        return locked(o) ? '<a class="crs lock" data-course="' + o.id + '" href="#/course/' + o.id + '">' + k + porthole(o.cat.cover, 0, { off: true }) + ic('lock') + '<b>' + esc(o.name) + '</b><small>' + courseSmall(s, o) + '</small></a>'
+          : tile(o.id, o.cat.cover, o.name, courseSmall(s, o), courseAt(s, o).f, k);
+      }).join(''); }).join('') +
       (many ? '<a class="crs" href="#/courses">' + porthole('', 0, { n: String(list.length) }) + '<b>כל הקורסים</b></a>' : '') +
       '</div>' + (open.length && !(pr.k === 'new' && away(C)) ? dayLink(s, pr) : '') + '</div></main>' + tabbar(pr);      /* a new trainee: the practice is in the system of the course, and nothing here waits for a first topic */
     backdrop(x.pic, '', BG.querySelector('.way') && APP.querySelector('.crs[aria-pressed="true"] .pw')); dayMoon();      /* on the way in the picture of the sign-in is still there, and the photograph opens over it out of its window */
@@ -1370,20 +1385,21 @@
   /* the first visit asks one question: every open course is a window to its own photograph, and one press on its button is
      already its first lesson. Nothing else yet, since there is nothing in the other places. More than three courses are a wall */
   function firstVisit(s, open) {
-    windows(s, open);
+    var first = open.filter(function (o) { return courseKind(o) === 'base' || has(cz().e, o.id); }); if (!first.length) first = open;      /* a deep course is offered at once only to who was given it */
+    windows(s, first, first.length < shownCourses().length ? ' <a class="lnk" href="#/courses">כל הקורסים</a>' : '');
     var way = BG.querySelector('.way'); if (!way) return;      /* straight from the sign-in: its picture goes when the photographs of the windows are here */
     BG_ASKED = true; Promise.all([].map.call(APP.querySelectorAll('.win>img'), function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })).then(function () { setTimeout(function () { way.remove(); }, 760); });
   }
-  function windows(s, open) {
+  function windows(s, open, more) {
     var n = ((hint() || {}).n || '').trim().split(' ')[0], one = open.length === 1, ask = one ? (n ? 'שלום, ' + n : 'מתחילים כאן') : (n ? n + ', במה' : 'במה') + ' מתחילים?';
     function to(o) { return inCourse(o, function () { return chHref(s, C.chapters[0]); }); }
     if (open.length > 3) {
-      APP.innerHTML = bar(null, true) + '<main class="walls" id="main"><h1>' + esc(ask) + '</h1>' + wallOf(open, function (o, w) {
+      APP.innerHTML = bar(null, true) + '<main class="walls" id="main"><h1>' + esc(ask) + more + '</h1>' + wallOf(open, function (o, w) {
         return '<a class="win' + w + '" data-course="' + o.id + '" href="' + to(o) + '"><img src="' + esc(o.cat.wall) + '" alt="" draggable="false"><h2>' + esc(o.name) + '</h2><small>' + esc(sizeOf(o)) + '</small></a>';
       }) + '</main>';
       return;
     }
-    APP.innerHTML = bar(null, true) + '<main class="pick" id="main"><h1>' + esc(ask) + '</h1>' + open.map(function (o) {
+    APP.innerHTML = bar(null, true) + '<main class="pick" id="main"><h1>' + esc(ask) + more + '</h1>' + open.map(function (o) {
       return '<section class="win" data-course="' + o.id + '"><img src="' + esc(o.cat.wall) + '" alt="" draggable="false"><h2>' + esc(o.name) + '</h2><p>' + esc(o.cat.line || o.cat.what) + '</p>' +
         '<small>' + esc(sizeOf(o) + (o.cat.building ? ', ועוד פרקים בדרך' : '')) + '</small>' +
         '<a class="btn" href="' + to(o) + '" aria-label="' + esc('להתחיל את ' + o.name) + '">להתחיל</a></section>';
@@ -1392,17 +1408,36 @@
   /* all the courses: the same wall, each with how far it is. It is reached from the last window on the home */
   function allCourses() {
     var s = state(), pr = practice(s), list = shownCourses();
-    APP.innerHTML = bar(pr) + '<main class="walls" id="main"><h1>כל הקורסים</h1>' + wallOf(list, function (o, w) {
+    APP.innerHTML = bar(pr) + '<main class="walls" id="main"><h1>כל הקורסים</h1>' + byKind(list).map(function (g) { return (g[0] ? '<h2 class="kindw">' + g[0] + '</h2>' : '') + wallOf(g[1], function (o, w) {
       var a = courseAt(s, o), in_ = '<img src="' + esc(o.cat.wall) + '" alt="" draggable="false"><h2>' + esc(o.name) + '</h2><small>' + esc(a.on || locked(o) ? courseSmall(s, o) : sizeOf(o)) + '</small>' + (a.dn ? '<span class="meter" aria-hidden="true" style="--f:' + a.f.toFixed(3) + '"><i style="width:' + Math.round(100 * a.f) + '%"></i></span>' : '');
-      return locked(o) ? '<div class="win lock' + w + '" data-course="' + o.id + '">' + in_ + '</div>' : '<a class="win' + w + '" data-course="' + o.id + '" href="' + courseHref(o) + '">' + in_ + '</a>';
-    }) + '</main>' + tabbar(pr);
+      return '<a class="win' + (locked(o) ? ' lock' : '') + w + '" data-course="' + o.id + '" href="' + courseHref(o) + '">' + in_ + '</a>';
+    }); }).join('') + '</main>' + tabbar(pr);
+  }
+  /* the answer of the managers may have come since the note was written: a locked course asks for it when it opens and when
+     the learner comes back to it. A note that changed draws the screen again (campus:acct), and the course is open */
+  function askAgain() { if (window.CampusAuth && window.CampusAuth.me) Promise.resolve(window.CampusAuth.me(true)).catch(function () {}); }
+  /* A locked course: its own photograph, what it is about, and one button that asks for access. The request goes to the managers
+     of the campus and to who is responsible for the course, and the answer changes this same screen (campus:acct) */
+  function lockedCourse(o) {
+    var pr = practice(state()), z = cz(), id = o.id, all = '<a class="lnk" href="#/courses">כל הקורסים</a>';
+    var st = has(z.w, id) ? 'הבקשה נשלחה. אחרי האישור הקורס ייפתח כאן.' : has(z.n, id) ? 'הבקשה לקורס הזה לא אושרה. אפשר לכתוב לצוות הקמפוס.' : has(z.q, id) ? 'הקורס נעול. הגישה נפתחת אחרי אישור.' : 'הקורס פתוח רק למי שהוזמן אליו.';
+    APP.innerHTML = bar(pr) + '<main class="home ask" id="main"><div class="lead"><h1>' + esc(o.name) + '</h1><p>' + esc(o.cat.line || o.cat.what || '') + '</p><p class="sz">' + esc(sizeOf(o)) + '</p>' +
+      '<p class="st" role="status">' + ic(has(z.w, id) ? 'soon' : 'lock') + '<span>' + st + '</span></p><div class="acts">' +
+      (has(z.w, id) ? '<a class="btn" href="#/">לקורסים שלי</a>' : has(z.n, id) || !has(z.q, id) ? '<a class="btn" href="#/contact">יצירת קשר</a>' : '<button type="button" class="btn" id="askIn">לבקש גישה</button>') + all + '</div></div></main>' + tabbar(pr);
+    photo(o.cat.wall, '', door().b);
+    askAgain();
+    var b = document.getElementById('askIn'); if (!b) return;
+    b.addEventListener('click', function () {
+      var say = APP.querySelector('.ask .st span'); b.disabled = true; say.textContent = 'שולח את הבקשה…';
+      rpc('enroll_course', { p_course: id }).then(function () { return window.CampusAuth.me(true); }).then(function () { if (b.isConnected) route(); }, function (e) { if (!b.isConnected) return; b.disabled = false; say.textContent = errText(e); });
+    });
   }
 
   /* ---------- the in-person courses: apart from the campus, each with a system of its own ---------- */
   function inPerson() {
     var s = state(), pr = practice(s), o = COURSES[SYS_COURSE], mine = member();
     APP.innerHTML = bar(pr) + '<main class="home" id="main"><div class="lead"><h1>קורסים פרונטליים</h1><p>לקורס שמתקיים בכיתה יש כאן מערכת משלו, עם לוח הזמנים, הנוכחות והתרגול של המחזור.</p>' +
-      '<div class="acts"><a class="btn" href="#/sys">' + esc(mine ? 'למערכת ' + o.name : 'כניסה למערכת ' + o.name) + '</a><a class="lnk" href="#/request-course">לבקש מערכת לקורס שלי</a></div></div></main>' + tabbar(pr);
+      '<div class="acts"><a class="btn" href="#/sys">' + esc((mine ? 'למערכת ' : 'כניסה למערכת ') + (o ? o.name : 'אפולו')) + '</a><a class="lnk" href="#/request-course">לבקש מערכת לקורס שלי</a></div></div></main>' + tabbar(pr);
     backdrop(SYS_WALL);
   }
 
@@ -2587,7 +2622,8 @@
   function fold(name, val, body, cls, open) { return '<details class="fold' + (cls ? ' ' + cls : '') + '"' + (open ? ' open' : '') + '><summary><b>' + esc(name) + '</b><span class="num">' + esc(val || '') + '</span>' + ic('chev') + '</summary><div class="fold-in">' + body + '</div></details>'; }
   function runText(n, today) { return n ? 'רצף של ' + daysWord(n) + (today ? ', והיום כבר נספר.' : restDay(new Date()) ? '. שישי ושבת לא שוברים אותו, ואפשר לתרגל בכל זאת.' : ', והתרגול של היום שומר עליו.') : SP.sys ? 'יום עם תרגול שלם מתחיל רצף.' : 'יום עם תרגול או עם נושא חדש מתחיל רצף.'; }
   function scoreText(n, of) { return of === 1 ? (n ? 'התשובה נכונה.' : 'הפעם זה לא ישב.') : n === of ? 'כל ' + of + ' התשובות נכונות.' : n + ' מתוך ' + of + ' תשובות נכונות.'; }
-  function onward(s) {                           /* where the learning goes on from the practice */
+  function onward(s) {
+    if (!C.chapters.length) return ['#/', 'לקורסים שלי'];      /* no course is open to this account yet */                           /* where the learning goes on from the practice */
     var x = step(s);
     return x.all ? [SP.home, SP.sys ? 'לבית' : 'לקורסים'] : [SP.sys || begun(s) ? x.u : '#/', (SP.sys ? anyStarted(s) : begun(s)) ? 'להמשיך ללמוד' : 'להתחיל ללמוד'];
   }
@@ -2609,7 +2645,7 @@
      on a focused screen (#/practice/go, #/practice/more). */
   function cards() {
     if (!CARDS) CARDS = Promise.all(digCourses().map(function (o) {      /* the questions of every digital course */
-      return getJson('data/' + o.id + '-cards.json');
+      return getJson('data/' + o.id + '-cards.json').catch(function (e) { if (e.message === '403') return {}; throw e; });      /* access that has just ended */
     })).then(function (ds) {
       var m = {}; ds.forEach(function (d) { (d.cards || []).forEach(function (c) { c.type = 'mcq'; m[c.id] = c; }); }); return m;
     });
@@ -4895,7 +4931,7 @@
      under the letter of the learner (menuRows). */
   var PRIVACY = [
     'השם וכתובת המייל של חשבון Google, או שם המשתמש, וטלפון אם הוספת. רואים אותם מנהלי הקמפוס. סיסמה נשמרת מוצפנת, ואף אחד לא רואה אותה.',
-    'אחראי/ת של קורס דיגיטלי רואה את השם, המייל וההתקדמות של מי שרשום לקורס שלו, ולא יותר.',
+    'אחראי/ת של קורס דיגיטלי רואה את השם, המייל וההתקדמות של מי שרשום לקורס שלו או ביקש גישה אליו, ולא יותר.',
     'מפקד/ת בקמפוס רואה את השם, המייל וההתקדמות בקורסים הדיגיטליים של האנשים שצורפו אליו: נושאים ופרקים שהושלמו, ימי הלימוד האחרונים והרצף. מי המפקדים שלך כתוב ב"ההתקדמות שלי".',
     'אחרי אישור לקורס פרונטלי: המפקד/ת האישי/ת והסגל הבכיר רואים את כל התוצאות, גם של התרגול היומי, את ההתקדמות ואת הנוכחות, ונעזרים בהן בהערכה. אף תוצאה אינה ציון רשמי בקורס. הם יכולים גם לרשום הערות, כמו פטורים ואישורים.',
     'ההתקדמות, בקורסים הדיגיטליים ובמערכת של קורס פרונטלי, נשמרת בחשבון ועוברת בין מכשירים.',
@@ -5112,7 +5148,7 @@
       el.removeAttribute('aria-busy');
       window.CampusManage.mount(el, { esc: esc, ic: ic, hint: hint, rpc: rpc, errText: errText, dateOf: dateOf, acct: acct, waiting: inboxShow, first: first,
         win: function (id) { var e = CAT.filter(function (o) { return o.id === id; })[0]; return porthole(e && e.cover, 0, e && e.cover ? null : { ic: 'book' }); },
-        courseName: function (id) { var o = COURSES[id]; return o ? o.n || o.name : ''; }, built: function (id) { return !!COURSES[id]; },
+        courseName: function (id) { var o = COURSES[id]; return o ? o.n || o.name : ''; }, built: function (id) { return !!COURSES[id]; }, kind: function (id) { var o = COURSES[id]; return o ? courseKind(o) : 'base'; },
         courseIds: function () { return CAT.map(function (e) { return e.id; }); }, day: dayKey, days: daysWord, ago: agoDays });
     }, function () {
       if (!el.isConnected) return;
@@ -5126,7 +5162,7 @@
   function spaceName(n) { var m = document.querySelector('meta[name="apple-mobile-web-app-title"]'); OUT.n = n; tabName(); if (m) m.setAttribute('content', n); }
   /* ---------- the router ---------- */
   function route() {
-    var h = location.hash || '#/', m, sys = /^#\/sys(\/|$)/.test(h), was = SP, wasC = C, ch, mo = moonWas();
+    var h = location.hash || '#/', m, sys = /^#\/sys(\/|$)/.test(h), was = SP, wasC = C, ch, shut = null, mo = moonWas();
     dropLeave(); clearTimeout(WARM);
     APP.onclick = null; APP.onkeydown = null;
     SP = sys ? SYS : DIG;
@@ -5136,12 +5172,12 @@
     if ((m = /^#\/(?:sys\/)?(?:lesson|exam|media)\/([a-z]{2,3}\d\d)\//.exec(h + '/'))) {
       ch = CH_OF[m[1]];
       if (!sys && away(ch)) { location.replace('#/sys' + h.slice(1)); return; }      /* [Apollo adaptation] learnt in its system: the same screen there */
-      if (sys ? ch !== COURSES[SYS_COURSE] : !seen(ch) || locked(ch)) { location.replace(sys ? '#/sys/course' : '#/'); return; }   /* a chapter of no course here */
+      if (sys ? ch !== COURSES[SYS_COURSE] : !seen(ch) || locked(ch)) { location.replace(sys ? '#/sys/course' : seen(ch) ? '#/course/' + ch.id : '#/'); return; }   /* a chapter of no course here */
       use(ch);
     } else if ((m = /^#\/course\/([a-z][a-z0-9]*)$/.exec(h))) {
       if (away(COURSES[m[1]])) { location.replace('#/sys/course'); return; }         /* [Apollo adaptation] the map of the course, in its system */
-      if (!seen(COURSES[m[1]]) || locked(COURSES[m[1]])) { location.replace('#/'); return; }
-      use(COURSES[m[1]]);
+      if (!seen(COURSES[m[1]])) { location.replace('#/'); return; }
+      if (locked(COURSES[m[1]])) shut = COURSES[m[1]]; else use(COURSES[m[1]]);
     }
     if (SP !== was || C !== wasC) VIEW = {};
     spaceName(sys ? 'מערכת אפולו' : 'קמפוס חלל');
@@ -5176,6 +5212,7 @@
     else if (h === '#/manage' || h.indexOf('#/manage/') === 0) manageScreen();
     else if (h === '#/in-person') inPerson();
     else if (h === '#/courses') allCourses();
+    else if (shut) lockedCourse(shut);
     else if (/^#\/course\/[a-z][a-z0-9]*$/.test(h)) course();
     else campus();
     if (!BG_ASKED) backdrop('', APP.querySelector('.stf,.adm,.mng') ? 'full' : APP.querySelector('.wrap.narrow') ? 'look' : 'list');      /* a screen of rows, or of tables: the picked background, and with none the plain ground */
@@ -5213,18 +5250,32 @@
       return r.json();
     }).then(function (cat) {
       LOOKS = LOOKS.slice(0, 1).concat(cat.looks || []); SKIES = SKIES.slice(0, 1).concat(cat.skies || []);
-      /* then the outline of every course in it (a few KB each) */
-      return Promise.all((cat.courses || []).map(function (e) {
-        return getJson('data/' + e.id + '.json').then(function (o) { return { e: e, o: o }; });
-      }));
-    }).then(function (all) {
-      all.forEach(function (x) {
-        x.o.cat = x.e; COURSES[x.e.id] = x.o; CAT.push(x.e);
-        x.o.chapters.forEach(function (ch) { ch.course = x.e.id; CH_OF[ch.id] = x.o; });
+      ROWS = cat.courses || []; NONE.cat.sky = (ROWS[0] || {}).sky;      /* the sky of "my progress" for who sees no course yet */
+      return outlines();
+    }).then(function () { lookShow(); });
+  }
+  /* The outline of every course this account sees (a few KB each). Its row is in the catalog, and a course that is a secret of the
+     people who have it ("secret" in courses.json) is in no list: its row comes with its outline, which the door gives only to them.
+     Asked again when the account note names a course that was not here (access was given). Answers whether something came. */
+  var ROWS = [];
+  function outlines() {
+    var z = cz(), a = !!(hint() || {}).a, want = ROWS.filter(function (e) { return a || !z.s || has(z.s, e.id); }).map(function (e) { return { id: e.id, e: e }; });
+    (z.s || []).forEach(function (id) { if (/^[a-z][a-z0-9]*$/.test(id) && !ROWS.some(function (e) { return e.id === id; })) want.push({ id: id }); });
+    want = want.filter(function (x) { return !COURSES[x.id]; });
+    return Promise.all(want.map(function (x) {
+      return getFile('data/' + x.id + '.json').then(function (r) {
+        if (r.status === 403 || (r.status === 404 && !x.e)) return null;            /* not this account's course (any more), or one with nothing built yet */
+        if (!r.ok) throw new Error(r.status);
+        return r.json().then(function (o) {
+          if (COURSES[x.id] || !(x.e || o.row)) return;
+          o.cat = x.e || o.row; COURSES[x.id] = o; CAT.push(o.cat);
+          o.chapters.forEach(function (ch) { ch.course = x.id; CH_OF[ch.id] = o; });
+        });
       });
-      if (!COURSES[SYS_COURSE]) throw new Error('no ' + SYS_COURSE);
-      lookShow();
-      return all;
+    })).then(function () {
+      function at(e) { var i = ROWS.indexOf(e); return i < 0 ? 1e3 : i; }
+      CAT.sort(function (p, q) { return at(p) - at(q); });
+      return want.some(function (x) { return !!COURSES[x.id]; });
     });
   }
   /* ---------- a new version of the site (asked 2026-12-21) ----------
@@ -5264,11 +5315,16 @@
       });
       /* the account note arrived (the name, a new permission); one that says what the last one said changes nothing on the screen */
       function noteNow() { var h = hint(); return h ? JSON.stringify(h, function (k, v) { return k === 'at' ? undefined : v; }) : ''; }
-      var note = noteNow();
-      document.addEventListener('campus:acct', function () { var n = noteNow(); if (n === note) return; note = n; if (quiet()) route(); });
+      var note = noteNow(), NOTE_K = String(cz().k);
+      document.addEventListener('campus:acct', function () {
+        var n = noteNow(), k = String(cz().k); if (n === note) return; note = n;
+        if (k !== NOTE_K) { NOTE_K = k; CARDS = null; FITTED = false; }      /* another course may be learnt now: its questions join */
+        outlines().catch(function () {}).then(function () { if (quiet()) route(); });
+      });
       /* the progress of the account arrived on a new device (campus-sync.js): the screen is drawn again from it, never
          reloaded under the hand; a lesson in the middle holds the record it opened with, so it alone starts again from it */
       document.addEventListener('campus:restored', function () { lookShow(); digBind(); if (quiet()) route(); else if (document.body.classList.contains('in-player')) location.reload(); });
+      document.addEventListener('visibilitychange', function () { if (!document.hidden && APP.querySelector('.home.ask')) askAgain(); });
       window.addEventListener('pageshow', function (e) { if (e.persisted && quiet()) route(); });
       window.addEventListener('storage', function (e) {
         if (e.key === LOOK_KEY) lookShow();

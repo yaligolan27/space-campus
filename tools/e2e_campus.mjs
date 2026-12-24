@@ -181,6 +181,8 @@ function standIn(cfg) {
       if (cfg.fail === fn) return err('network', '', 'אין חיבור לשרת. כדאי לבדוק את הרשת ולנסות שוב.');
       if (cfg.absent === fn) return err('Could not find the function campus.' + fn, 'PGRST202', 'הפעולה הזאת עוד לא זמינה.');
       var out = null, c, i;
+      if (fn === 'enroll_course') { cfg.note.cz.w.push(a.p_course); out = { status: 'requested' }; }
+      else
       if (fn === 'my_inquiries') out = db.mine || [];
       else if (fn === 'send_inquiry') { db.mine = [{ id: 20, kind: a.p_kind, status: 'new', details: a.p_answers, reply: null, created_at: '2026-12-14T08:20:00Z' }].concat(db.mine || []); out = { id: 20, status: 'new' }; }
       else if (fn === 'register') { me.profile.full_name = a.p_full_name; me.profile.phone = a.p_phone; me.profile.org = a.p_org; out = JSON.parse(JSON.stringify(me)); delete out.email; }
@@ -190,6 +192,7 @@ function standIn(cfg) {
         if (!c) return err('course not found', 'P0002', 'הקורס לא נמצא.');
         out = { course: c, can_admin: !!cfg.admin, owners: c.owners || [], learners: a.p_course === 'apollo' ? db.learners || [] : [] };
       }
+      else if (fn === 'course_invite' && db.learners.some(function (l) { return l.email === a.p_emails[0]; })) { db.learners.forEach(function (l) { if (l.email === a.p_emails[0]) { l.state = 'active'; l.started_at = '2026-12-14T08:20:00Z'; } }); db.courses[0].waiting = 0; out = { results: [{ email: a.p_emails[0], result: 'enrolled' }] }; }
       else if (fn === 'course_invite') {
         out = { course_id: a.p_course, results: a.p_emails.map(function (m) { return { email: m, result: !/^[^@\s]+@[^@\s]+\.[a-z]+$/.test(m) ? 'invalid' : /^known/.test(m) ? 'enrolled' : /^blocked/.test(m) ? 'blocked' : 'invited' }; }) };
         out.results.forEach(function (r) { if (r.result === 'invited') db.learners.push({ user_id: null, email: r.email, name: null, state: 'invited' }); if (r.result === 'enrolled') db.learners.push({ user_id: 'k', email: r.email, name: 'מוכר/ת', state: 'active', started_at: '2026-12-14T08:20:00Z' }); });
@@ -464,14 +467,16 @@ console.log('2. the courses');
 {
   const closed = { n: 'דנה לוי', r: 1, cz: { o: [], h: [], x: ['apollo'], e: [] } };
   const { page, done } = await open('/', { note: closed, store: begun('spaceeng', 'hn01', 'L1') });
-  check('a course by invitation is shown locked to who was not invited, with nothing to press', await count(page, 'main div.crs.lock[data-course="apollo"]') === 1 && await count(page, tile('apollo')) === 0 && /בהזמנה בלבד/.test(await text(page, 'main .crs.lock')), await text(page, 'main .crss'));
+  check('a course by invitation is shown locked to who was not invited: its window leads to its own screen', await count(page, 'main a.crs.lock[data-course="apollo"]') === 1 && await count(page, tile('apollo')) === 0 && /בהזמנה בלבד/.test(await text(page, 'main .crs.lock')), await text(page, 'main .crss'));
   await go(page, '/courses');
-  check('so it is in the list of all the courses', await count(page, 'main div.win.lock[data-course="apollo"]') === 1 && await count(page, 'main a.win[data-course="apollo"]') === 0 && /בהזמנה בלבד/.test(await text(page, 'main .win.lock')));
+  check('so it is in the list of all the courses', await count(page, 'main a.win.lock[data-course="apollo"]') === 1 && /בהזמנה בלבד/.test(await text(page, 'main .win.lock')));
   await go(page, '/course/apollo');
-  check('and its address leads back to the courses', await where(page) === '#/');
+  check('its screen says who it is open to, and offers no request before the database has them', await where(page) === '#/course/apollo' && /רק למי שהוזמן/.test(await text(page, 'main .st')) && await count(page, '#askIn') === 0 && await count(page, 'main a.btn[href="#/contact"]') === 1);
+  await go(page, '/lesson/ap01/L1');
+  check('and the address of a topic in it leads to that screen', await where(page) === '#/course/apollo' && await count(page, 'main.ask') === 1);
   await done('a closed course');
   const first = await open('/', { note: closed, store: {} });
-  check('the first visit does not offer it: one course is open, and it is the one to begin', await count(first.page, 'main [data-course="apollo"]') === 0 && await count(first.page, 'main.pick section.win') === 1 && /^שלום, דנה$/.test(await text(first.page, 'main h1')), await text(first.page, 'main'));
+  check('the first visit does not offer it: one course is open, and it is the one to begin', await count(first.page, 'main [data-course="apollo"]') === 0 && await count(first.page, 'main.pick section.win') === 1 && /^שלום, דנה/.test(await text(first.page, 'main h1')) && await count(first.page, 'main h1 a[href="#/courses"]') === 1, await text(first.page, 'main'));
   await first.done('a closed course, first visit');
 }
 {
@@ -489,6 +494,65 @@ console.log('2. the courses');
   const boss = await open('/', { note: { ...ADMIN, cz: { o: [], h: ['apollo'], x: [], e: [] } }, admin: true, store: {} });
   check('an admin still sees it, marked as hidden', await count(boss.page, tile('apollo')) === 1 && /מוסתר/.test(await text(boss.page, tile('apollo'))), await text(boss.page, 'main'));
   await boss.done('a hidden course, admin');
+}
+
+/* the levels of access as the database answers them (campus.me().campus: see, can, by_request, asked, refused, levels) */
+console.log('2e. kinds of courses and levels of access');
+const lv = (o) => ({ n: 'דנה לוי', r: 1, cz: { o: [], h: [], x: [], e: [], s: ['apollo', 'spaceeng'], k: ['apollo'], q: ['spaceeng'], w: [], n: [], lv: { spaceeng: 'deep' }, ...o } });
+for (const width of [1440, 390]) {
+  const { page, done } = await open('/', { note: lv({}), width });
+  const lock = 'main a.crs.lock[data-course="spaceeng"]';
+  check(width + ': the row of the courses says which kind each group is', same(await page.locator('main .crss .kindw').allInnerTexts(), ['קורסי בסיס', 'קורסי העמקה']) && /קורסי העמקה/.test(await text(page, lock)));
+  check(width + ': a locked course can be asked for', /אפשר לבקש גישה/.test(await text(page, lock)));
+  await shot(page, 'kinds-home-' + width);
+  await go(page, '/courses');
+  check(width + ': the list of all the courses has a wall for each kind', await count(page, 'main .wall') === 2 && same(await page.locator('main h2.kindw').allInnerTexts(), ['קורסי בסיס', 'קורסי העמקה']));
+  await shot(page, 'kinds-all-' + width);
+  await go(page, '/course/spaceeng');
+  check(width + ': the locked course has its own screen, with one main button', await count(page, 'main.ask .btn') === 1 && /לבקש גישה/.test(await text(page, '#askIn')) && /הנדסת חלל/.test(await text(page, 'main h1')));
+  await shot(page, 'locked-' + width);
+  await page.click('#askIn'); await page.waitForFunction(() => !document.getElementById('askIn')); await drawn(page);
+  check(width + ': asking sends the request once, and the screen says that it waits', same(await rpcs(page, 'enroll_course'), [['enroll_course', { p_course: 'spaceeng' }]]) && /הבקשה נשלחה/.test(await text(page, 'main .st')));
+  await go(page, '/'); check(width + ': the window says so too', /הבקשה נשלחה/.test(await text(page, lock)));
+  /* the manager approved: the account note says so, and the course is a course like the others */
+  await page.evaluate(() => { const z = window.CampusAuth.hint().cz; z.w = []; z.k = ['apollo', 'spaceeng']; z.e = ['spaceeng']; document.dispatchEvent(new CustomEvent('campus:acct')); });
+  await page.waitForFunction(() => !document.querySelector('main .lock')); await drawn(page);
+  check(width + ': after the approval it opens without loading the page again', await count(page, tile('spaceeng')) === 1);
+  await go(page, '/course/spaceeng'); check(width + ': and its chapters are there', await count(page, 'main.course .chs button') > 3);
+  await done('kinds and levels, ' + width);
+}
+{
+  const { page, done } = await open('/course/spaceeng', { note: lv({ n: ['spaceeng'] }) });
+  check('a request that was not approved: said plainly, with a way to write', /לא אושרה/.test(await text(page, 'main .st')) && await count(page, 'main a.btn[href="#/contact"]') === 1 && await count(page, '#askIn') === 0);
+  await done('refused');
+  const f = await open('/course/spaceeng', { note: lv({}), fail: 'enroll_course' });
+  await f.page.click('#askIn'); await drawn(f.page);
+  check('a request that did not go out says so, and the button works again', /אין חיבור/.test(await text(f.page, 'main .st')) && await f.page.isEnabled('#askIn'));
+  await f.done('a request that failed');
+}
+{
+  const { page, done } = await open('/', { note: lv({ s: ['apollo'], q: [] }) });
+  const asked = await page.evaluate(() => performance.getEntriesByType('resource').some((r) => /data\/spaceeng/.test(r.name)));
+  check('a hidden course: nowhere, and its files are not even asked for', !asked && await count(page, '[data-course="spaceeng"]') === 0 && await count(page, 'main .kindw') === 0);
+  await go(page, '/course/spaceeng'); check('its address leads home', await where(page) === '#/');
+  await page.evaluate(() => { const z = window.CampusAuth.hint().cz; z.s = z.k = ['apollo', 'spaceeng']; z.h = z.e = ['spaceeng']; document.dispatchEvent(new CustomEvent('campus:acct')); });
+  await page.waitForSelector(tile('spaceeng'));
+  check('who was given access sees it as any other course, with no word that it is hidden from others', !/מוסתר/.test(await text(page, 'main')));
+  await done('hidden, then given');
+}
+{
+  const first = await open('/', { note: lv({ k: ['apollo', 'spaceeng'] }), store: {} });
+  check('the first visit offers the basic courses, and a way to the others', await count(first.page, 'main [data-course="spaceeng"]') === 0 && await count(first.page, 'main .win[data-course="apollo"]') === 1 && await count(first.page, 'main h1 a[href="#/courses"]') === 1);
+  await shot(first.page, 'kinds-first'); await first.done('first visit, kinds');
+  const none = await open('/', { note: lv({ s: [], k: [], q: [], lv: {} }), store: {} });
+  let ok = /עוד אין קורס פתוח/.test(await text(none.page, 'main h1'));
+  for (const h of ['/courses', '/practice', '/me', '/settings', '/in-person', '/contact']) { await go(none.page, h); ok = ok && await count(none.page, 'main') === 1 && !!(await text(none.page, 'main h1')); if (!ok) { console.log('   ' + h); break; } }
+  check('an account that sees no course still has every other screen', ok);
+  await none.done('no course at all');
+  const locked = await open('/', { note: lv({ k: [], q: ['apollo', 'spaceeng'] }), store: {} });
+  check('when all of them are locked the home shows them and says what to do', await count(locked.page, 'main a.crs.lock') === 2 && /אפשר לבקש גישה/.test(await text(locked.page, 'main .lead')));
+  for (const h of ['/practice', '/me', '/settings']) await go(locked.page, h);
+  await locked.done('all locked');
 }
 
 /* ---------- 3. the daily practice ---------- */
@@ -825,7 +889,7 @@ console.log('8. management of a course');
   check('the tabs carry what waits: one account to approve, two new inquiries', /1/.test(await text(page, '.mng-tabs a[href="#/manage/people"] .badge')) && /2/.test(await text(page, '.mng-tabs a[href="#/manage/inbox"] .badge')));
   check('the place in the navigation shows the same total', /3/.test(await text(page, PLACES + '[href="#/manage"] .badge')));
   check('each course has its round window there, as everywhere, and a course with no photograph a sign', await count(page, 'a.mng-c[data-course="apollo"] .pw img') === 1 && await count(page, 'a.mng-c[data-course="satcom"] .pw img') === 0 && await count(page, 'a.mng-c[data-course="satcom"] .pw .ic') === 1);
-  check('every course is listed, with what it is: shown or hidden, open or by invitation, planned', same(await hrefs(page, '#mng a.mng-c'), ['#/manage/course/apollo', '#/manage/course/satcom']) && /מוצג בקמפוס[\s\S]*פתוח לכל הלומדים/.test(await text(page, 'a.mng-c[data-course="apollo"]')) && /בהקמה[\s\S]*מוסתר[\s\S]*בהזמנה בלבד/.test(await text(page, 'a.mng-c[data-course="satcom"]')), await text(page, '.mng-list'));
+  check('every course is listed, with what it is: shown or hidden, open or by invitation, planned', same(await hrefs(page, '#mng a.mng-c'), ['#/manage/course/apollo', '#/manage/course/satcom']) && /פתוח לכולם/.test(await text(page, 'a.mng-c[data-course="apollo"]')) && /בהקמה[\s\S]*מוסתר/.test(await text(page, 'a.mng-c[data-course="satcom"]')), await text(page, '.mng-list'));
   await shot(page, 'manage-courses');
   await page.click('a.mng-c[data-course="apollo"]'); await drawn(page);
   check('the learners of the course, each with a state', await count(page, '#mngLearners .mng-p') === 4 && /לומד\/ת/.test(await text(page, '#mngLearners .mng-p >> nth=0')) && /הוזמן\/ה, עוד לא נכנס\/ה/.test(await text(page, '#mngLearners .mng-p >> nth=3')));
@@ -861,18 +925,19 @@ console.log('8. management of a course');
   const ro = page.locator('#mngOwners .mng-p', { hasText: 'יואב כהן' }).locator('[data-act="rm-owner"]');
   await ro.click(); await ro.click(); await drawn(page);
   check('and removes one, after the same question', same(await lastRpc(page, 'admin_set_course_owner'), { p_course: 'apollo', p_email: 'yoav@example.org', p_on: false }) && !/יואב כהן/.test(await text(page, '#mngOwners')));
-  check('the settings of the course: shown, open', await page.getAttribute('#mngSet [data-k="status"][data-v="active"]', 'aria-pressed') === 'true' && await page.getAttribute('#mngSet [data-k="enroll_mode"][data-v="open"]', 'aria-pressed') === 'true');
-  await page.click('#mngSet [data-k="enroll_mode"][data-v="staff"]'); await drawn(page);
-  await page.waitForSelector('#mngSet [data-k="enroll_mode"][data-v="staff"][aria-pressed="true"]');
-  check('"בהזמנה" is saved at once (campus.admin_save_course), only what changed', same(await lastRpc(page, 'admin_save_course'), { p_course: 'apollo', p: { enroll_mode: 'staff' } }) && /בהזמנה בלבד/.test(await text(page, '.mng-ch')));
-  await page.click('#mngSet [data-k="status"][data-v="hidden"]'); await drawn(page);
-  await page.waitForSelector('#mngSet [data-k="status"][data-v="hidden"][aria-pressed="true"]');
+  const lvl = (v) => '#mngSet [data-act="set-level"][data-v="' + v + '"]', set = async (v) => { await page.click(lvl(v)); await page.waitForSelector(lvl(v) + '[aria-pressed="true"]'); };
+  check('who gets the course is one choice out of three, and it is open', await page.getAttribute(lvl('open'), 'aria-pressed') === 'true' && await count(page, '#mngSet [data-act="set-level"]') === 3 && /כל מי שרשום לקמפוס/.test(await text(page, '#mngSet')));
+  await set('request');
+  check('"נעול" is saved at once (campus.admin_save_course)', same(await lastRpc(page, 'admin_save_course'), { p_course: 'apollo', p: { status: 'active', enroll_mode: 'request' } }) && /נעול, עם בקשת גישה/.test(await text(page, '.mng-ch')));
+  await page.click('#mngSet [data-act="set-kind"][data-v="deep"]'); await page.waitForSelector('#mngSet [data-act="set-kind"][data-v="deep"][aria-pressed="true"]');
+  check('its kind the same way', same(await lastRpc(page, 'admin_save_course'), { p_course: 'apollo', p: { settings: { level: 'deep' } } }) && /קורס העמקה/.test(await text(page, '.mng-ch')));
+  await set('hidden');
   check('"מוסתר" the same way', same(await lastRpc(page, 'admin_save_course'), { p_course: 'apollo', p: { status: 'hidden' } }));
   const n = (await rpcs(page, 'admin_save_course')).length;
-  await page.click('#mngSet [data-k="status"][data-v="hidden"]');
+  await page.click(lvl('hidden'));
   check('pressing what is already chosen sends nothing', (await rpcs(page, 'admin_save_course')).length === n);
   check('a built course has no renaming and no deleting here', await count(page, '#mngSet [data-form="rename"]') === 0 && await count(page, '[data-act="del-course"]') === 0);
-  check('it says what hiding does and does not do', /קובצי התוכן של כל הקורסים פתוחים לכל חשבון רשום/.test(await text(page, '#mngSet')) && /פתוח: כל חשבון רשום/.test(await text(page, '#mngSet')));
+  check('before the database has the levels it says what hiding does not do', /קובצי התוכן עוד פתוחים לכל חשבון רשום/.test(await text(page, '#mngSet')));
   await page.click('#mng a.back'); await drawn(page);
   check('"לכל הקורסים" goes back to the list', await page.evaluate(() => location.hash) === '#/manage' && await count(page, 'a.mng-c') === 2);
   /* a new planned course */
@@ -887,7 +952,7 @@ console.log('8. management of a course');
   await page.fill('[data-form="new-course"] [name="id"]', 'remote'); await page.fill('[data-form="new-course"] [name="title"]', 'מבוא לחישה מרחוק'); await page.fill('[data-form="new-course"] [name="unit"]', 'בית הספר למודיעין');
   await page.click('[data-form="new-course"] button[type="submit"]'); await drawn(page);
   await page.waitForSelector('#mngSet');
-  check('the planned course is opened hidden, with its field and unit', same(await lastRpc(page, 'admin_save_course'), { p_course: 'remote', p: { title: 'מבוא לחישה מרחוק', subtitle: '', status: 'hidden', settings: { unit: 'בית הספר למודיעין' } } }), await lastRpc(page, 'admin_save_course'));
+  check('the planned course is opened hidden, with its field and unit', same(await lastRpc(page, 'admin_save_course'), { p_course: 'remote', p: { title: 'מבוא לחישה מרחוק', subtitle: '', status: 'hidden', settings: { unit: 'בית הספר למודיעין', level: 'base' } } }), await lastRpc(page, 'admin_save_course'));
   check('and its screen opens, saying what to do next', await page.evaluate(() => location.hash) === '#/manage/course/remote' && /הקורס נפתח, מוסתר/.test(await text(page, '.mng-note')) && /בהקמה/.test(await text(page, '.mng-ch')), await text(page, '#mng'));
   check('a planned course can be renamed and deleted', await count(page, '#mngSet [data-form="rename"]') === 1 && await count(page, '[data-act="del-course"]') === 1);
   await page.fill('#mngT', 'חישה מרחוק'); await page.click('#mngSet [data-form="rename"] button[type="submit"]'); await drawn(page);
@@ -896,13 +961,40 @@ console.log('8. management of a course');
   await page.click('[data-act="del-course"]'); await page.click('[data-act="del-course"]'); await drawn(page);
   await page.waitForFunction(() => location.hash === '#/manage');
   await drawn(page);
-  check('deleting it, after the question, returns to the list without it', same(await lastRpc(page, 'admin_delete_course'), { p_course: 'remote' }) && same(await hrefs(page, '#mng a.mng-c'), ['#/manage/course/apollo', '#/manage/course/satcom']) && /הקורס נמחק/.test(await text(page, '.mng-note')), await text(page, '#mng'));
+  check('deleting it, after the question, returns to the list without it', same(await lastRpc(page, 'admin_delete_course'), { p_course: 'remote' }) && same((await hrefs(page, '#mng a.mng-c')).sort(), ['#/manage/course/apollo', '#/manage/course/satcom']) && /הקורס נמחק/.test(await text(page, '.mng-note')), await text(page, '#mng'));
   await go(page, '/manage/course/nothere');
   check('a course that does not exist: a plain note and the way back', /הקורס לא נטען/.test(await text(page, '#mng')) && await count(page, '#mng a.back') === 1);
   await done('manage, a course');
 }
 
 /* ---------- 9. management of people ---------- */
+console.log('8b. levels of access in the management');
+{
+  const leveled = (note) => ({ ...note, cz: { ...note.cz, s: ['apollo', 'spaceeng'], k: ['apollo', 'spaceeng'], q: [], w: [], n: [], lv: {} } });
+  const db = () => { const d = DB(); d.courses = JSON.parse(JSON.stringify(COURSES)); d.courses[0].waiting = 1; d.courses[0].enroll_mode = 'request'; d.courses[1].settings.level = 'deep';
+    d.learners = JSON.parse(JSON.stringify(LEARNERS)).concat([{ user_id: 'u7', email: 'tal@example.org', name: 'טל רז', state: 'requested' }, { user_id: 'u8', email: 'nir@example.org', name: 'ניר שגב', state: 'removed' }]); return d; };
+  for (const width of [1440, 390]) {
+    const { page, done } = await open('/manage', { note: leveled(ADMIN), admin: true, db: db(), width });
+    check(width + ': the two kinds stand apart, and the course that somebody asks for says so', same(await page.locator('.mng-k').allInnerTexts(), ['קורסי בסיס', 'קורסי העמקה']) && /בקשת גישה אחת/.test(await text(page, 'a.mng-c[data-course="apollo"]')) && /1/.test(await text(page, '.mng-tabs a[href="#/manage"] .badge')));
+    await shot(page, 'levels-manage-' + width);
+    await page.click('a.mng-c[data-course="apollo"]'); await drawn(page);
+    check(width + ': who asks stands first, apart from the learners', await count(page, '#mngAsk .mng-p') === 1 && await count(page, '#mngLearners > .mng-pl > .mng-p') === 4 && await count(page, '.mng-out .mng-p') === 1);
+    check(width + ': it says that who learns already stays', /נשאר\/ת בו גם אחרי נעילה/.test(await text(page, '#mngSet')));
+    await shot(page, 'levels-course-' + width);
+    await page.click('#mngAsk [data-act="let-in"]'); await page.waitForSelector('.mng-note');
+    check(width + ': approving is one press', same(await lastRpc(page, 'course_invite'), { p_course: 'apollo', p_emails: ['tal@example.org'] }) && await count(page, '#mngAsk') === 0 && /הגישה לקורס נפתחה/.test(await text(page, '.mng-note')));
+    await done('levels in the management, ' + width);
+  }
+  const no = await open('/manage/course/apollo', { note: leveled(OWNER), db: db() });
+  await no.page.click('#mngAsk [data-act="no-in"]'); await no.page.click('#mngAsk [data-act="no-in"]'); await no.page.waitForSelector('.mng-note');
+  check('who is responsible for the course can say no, after a question', same(await lastRpc(no.page, 'course_remove_learner'), { p_course: 'apollo', p_email: 'tal@example.org' }) && /לא אושרה/.test(await text(no.page, '.mng-note')));
+  await no.done('a request refused');
+  const hd = db(); hd.courses[0].status = 'hidden';
+  const hid = await open('/manage/course/apollo', { note: leveled(OWNER), db: hd });
+  check('to a hidden course only an admin adds people', /רק מנהלי המערכת/.test(await text(hid.page, '#mngLearners')) && await count(hid.page, '#mngInv') === 0);
+  await hid.done('a hidden course, who is responsible');
+}
+
 console.log('9. management of people');
 {
   const { page, done } = await open('/manage/people', { note: ADMIN, admin: true, db: DB() });
@@ -1033,7 +1125,7 @@ console.log('10. the inbox');
   await page.click('.mng-inq[data-q="9"] [data-form="new-course"] button[type="submit"]');
   await page.waitForFunction(() => location.hash === '#/manage/course/remote');
   await drawn(page); await page.waitForSelector('#mngSet');
-  check('the course is created (campus.admin_save_course) and tied to the request', same(await lastRpc(page, 'admin_save_course'), { p_course: 'remote', p: { title: 'מבוא לחישה מרחוק', subtitle: '', status: 'hidden', settings: { field: 'חלל ולוויינות', unit: 'בית הספר למודיעין' } } }) &&
+  check('the course is created (campus.admin_save_course) and tied to the request', same(await lastRpc(page, 'admin_save_course'), { p_course: 'remote', p: { title: 'מבוא לחישה מרחוק', subtitle: '', status: 'hidden', settings: { field: 'חלל ולוויינות', unit: 'בית הספר למודיעין', level: 'base' } } }) &&
     same(await lastRpc(page, 'admin_set_inquiry'), { p_id: 9, p_patch: { course_id: 'remote', status: 'in_work' } }), [await lastRpc(page, 'admin_save_course'), await lastRpc(page, 'admin_set_inquiry')]);
   await go(page, '/manage/inbox');
   check('the request now links to its course', await page.getAttribute('.mng-inq[data-q="9"] a.link', 'href') === '#/manage/course/remote' && await count(page, '.mng-inq[data-q="9"] [data-act="q-course"]') === 0);
