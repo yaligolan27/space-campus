@@ -783,5 +783,6 @@
     "timeline": "courses/apollo/chapters/13-ground-station-and-mission-chain/videos/summary",
     "out": "summary",
     "poster": {"row": "c3", "frac": 0.9}
-  }
+  },
+ "hn04_t1": {"title": "הנדסת חלל · פרק 4 · נושא 1 · לאן הלוויין פונה, וכמה מדויק", "page": "film/film.html?hn04_t1", "timeline": "courses/spaceeng/chapters/04-attitude-control/videos/t1", "out": "t1", "poster": {"row": "o3", "frac": 0.97}}
 }
