@@ -280,8 +280,10 @@ console.log('5. progress that comes down in the middle of learning');
   await go(page, '/me');
   const p = await val(page, P);
   check('the next screen holds both: what this device learnt and what came down', lessonsDone(p) === 4 && !!p.topics[A].lessons[L1].done && !!p.topics[A].lessons[L3].done && await raw(page, M) === await raw(page, P), p.topics[A].lessons);
+  const was = await raw(page, P);
   await go(page, '/lesson/' + A + '/' + L4);
-  await page.waitForTimeout(300);
+  /* a topic writes where the reader is once they have stayed there a moment (rest() in maslul/lesson.js), so it is waited for */
+  await page.waitForFunction(([k, v]) => localStorage.getItem(k) !== v, [P, was], { timeout: 8000 }).catch(() => {});
   const q = await val(page, P);
   check('and what is saved next is saved on top of it', lessonsDone(q) === 4 && q.saved === NOW.toISOString() && q.topic === A && await raw(page, M) === await raw(page, P), { saved: q.saved, topic: q.topic });
   await done('in the middle');
