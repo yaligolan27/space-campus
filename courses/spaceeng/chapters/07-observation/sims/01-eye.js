@@ -51,7 +51,7 @@
     if (part) ctx.drawImage(im, part[0], part[1], part[2], part[3], P.x, P.y, P.w, P.h); else ctx.drawImage(im, P.x, P.y, P.w, P.h); ctx.restore();
   };
   E.inside = function (P, x, y) { return x >= P.box.x && x <= P.box.x + P.box.w && y >= P.box.y && y <= P.box.y + P.box.h; };
-  E.wait = function (ctx, r, C) { L.rect(ctx, r.x, r.y, r.w, r.h, 'rgba(255,255,255,0.04)'); K.text(ctx, 'הצילום נטען', r.x + r.w / 2, r.y + r.h / 2, C.muted, K.SMALL, 'center', true); };
+  E.wait = function (ctx, r, C) { ctx.canvas.waits = true; L.rect(ctx, r.x, r.y, r.w, r.h, 'rgba(255,255,255,0.04)'); K.text(ctx, 'הצילום נטען', r.x + r.w / 2, r.y + r.h / 2, C.muted, K.SMALL, 'center', true); };
   /* the mark of a point on a picture */
   E.mark = function (ctx, x, y, color, s, on) {
     ctx.save(); ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,0.55)'; [0, 1].forEach(function (k) { if (k) { ctx.lineWidth = 2.5; ctx.strokeStyle = color; } ctx.beginPath(); ctx.arc(x, y, on ? 13 : 11, 0, 7); ctx.stroke(); }); ctx.restore(); K.dot(ctx, x, y, 2, color);

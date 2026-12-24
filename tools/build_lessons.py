@@ -412,6 +412,14 @@ def topic_minutes(pk):
     return out
 
 
+CAPTION = re.compile(r'\s*<figure[^>]*data-sim="([^"]+)"[^>]*>.*<figcaption>(.*?)</figcaption>', re.S)
+
+
+def captions(bl):
+    """What stands under every simulation of these blocks, for a screen where the simulation itself has no room for it."""
+    return {m[1]: m[2] for b in bl if b["t"] == "html" and (m := CAPTION.match(b["html"]))}
+
+
 def check(where, ms, bl):
     """Every word of the text is in the moments, once, in its order."""
     want = " ".join(plain(b["html"]) for b in bl if b["t"] == "html" and not b["html"].lstrip().startswith("<figure") and "x-lead" not in b["html"][:30])
@@ -439,9 +447,10 @@ def main():
             if f.name == "domain.json":
                 continue
             pk = json.loads(f.read_text(encoding="utf-8"))
-            Ls, out = pk.get("lessons") or [], {}
+            Ls, out, caps = pk.get("lessons") or [], {}, {}
             for i, L in enumerate(Ls):
                 t, bl = topic(pk, L, i == 0, i == len(Ls) - 1)
+                caps.update(captions(bl))
                 check(f"{f.stem}/{L['id']}", [m for p in t["parts"] for m in p["m"]] + t["end"], bl)
                 asked, asks = sum(b["t"] in ("check", "guess") for b in bl), sum(m["k"] in ("ask", "guess") for p in t["parts"] for m in p["m"])
                 odd = {m["k"] for m in t["end"]} - {"take", "recall", "next"}
@@ -466,7 +475,7 @@ def main():
             check(f.stem + "/open", opening["m"], op)
             sections, src = summary(f.stem + "/sum", su)
             whole = {k: v for k, v in (pk.get("guide") or {}).items() if k in ("map", "task")}
-            (d / f.name).write_text(json.dumps({"id": f.stem, "open": opening, "topics": out, "sum": sections, "src": src, **whole}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            (d / f.name).write_text(json.dumps({"id": f.stem, "open": opening, "topics": out, "sum": sections, "src": src, "caps": caps, **whole}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
             files += 1
     q = lambda v, k: sorted(v)[min(len(v) - 1, int(len(v) * k))] if v else 0
     print(f"lessons: {files} chapters, {st['topics']} topics in {sum(st['parts'])} parts (about {q(st['min'], .5)} minutes each), {sum(st['m'])} moments -> {a.out}/lessons")

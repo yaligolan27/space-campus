@@ -110,7 +110,7 @@
       /* its width */
       var y = P.Y(0.36), a = K.clamp(P.X(mid - w / 2), P.x0, P.x1), c = K.clamp(P.X(mid + w / 2), P.x0, P.x1); K.arrow(ctx, (a + c) / 2 - 40, y, a, y, C.you, 2); K.arrow(ctx, (a + c) / 2 + 40, y, c, y, C.you, 2); L.pill(ctx, K.fmt(w, 0) + ' מגה-הרץ', (a + c) / 2, y, C.you, { h: 20 });
       var Y = cv.h * (sm ? 0.76 : 0.77), wd = sm ? cv.w - 28 : (cv.w - 110) / 2; L.meter(ctx, sm ? 14 : cv.w - 36 - wd, Y, wd, 'קצב', K.fmt(b, 0) + ' מגה-ביט בשנייה', b / 900, b >= 457 ? C.c : C.b, C, 457 / 900);
-      L.meter(ctx, sm ? 14 : 36, sm ? Y + 32 : Y, wd, 'רוחב מהתחום', K.fmt(100 * w / 375, 0) + '%', w / 600, ok ? C.c : C.d, C, 375 / 600); if (!sm) K.text(ctx, 'הקו הלבן בקצב: 457, מה שצריך להעביר עם קוד התיקון', cv.w - 36, Y + 36, C.muted, K.SMALL, 'right', true);
+      L.meter(ctx, sm ? 14 : 36, sm ? Y + 32 : Y, wd, 'רוחב מהתחום', K.fmt(100 * w / 375, 0) + '%', w / 600, ok ? C.c : C.d, C, 375 / 600); if (!sm) K.text(ctx, 'הקו הדק בקצב: 457, מה שצריך להעביר עם קוד התיקון', cv.w - 36, Y + 36, C.muted, K.SMALL, 'right', true);
       say(K.fmt(r, 0) + ' מיליון סמלים בשנייה, ' + N.STATES[n] + (n === 2 ? ' ביט' : ' ביטים') + ' בכל סמל: <b>' + K.fmt(b, 0) + ' מגה-ביט בשנייה</b>. האות תופס <b>' + K.fmt(w, 0) + '</b> מגה-הרץ' + (ok ? ', ונכנס לתחום.' : ', ופולש לשכנים.'));
     });
   });

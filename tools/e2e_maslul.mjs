@@ -23,6 +23,7 @@
     5e. every screen of every chapter on a phone and in a low window: nothing is wider than its column, no picture is missing
     5f. the three ways to read a topic (a study page, an article, the whole screen), the list beside the words that closes, and
         the light mode: whatever is picked, the reader stays at the same words
+    5g. what stands beside the words: the caption of a simulation, and a step that has no picture of its own
      6. the practice exam of a chapter: from 70, the result kept, how every topic went, the round on what was missed,
         "מבחן תרגול" and "תוצאה", never "ציון"
      7. the daily practice of the campus: before any topic, with questions waiting, done for today, five more on request
@@ -169,7 +170,7 @@ async function open(path, { width = 1440, height = 0, scheme = 'dark', note = /#
   if (cal) await page.route(/\/api\/apollo-schedule(\?|$)/, (r) => { const b = typeof cal === 'function' ? cal(r.request().url()) : cal;
     return b === 'abort' ? r.abort() : r.fulfill({ status: b._status || 200, contentType: 'application/json', body: JSON.stringify(b) }); });
   await page.goto(BASE + path, { waitUntil: 'load' });
-  if (/^\/(maslul|old)\//.test(path)) await page.waitForSelector('#app:not([aria-busy])', { timeout: 15000 }).catch(() => {});      /* the older pages have no #app */
+  if (/^\/(maslul|old)\//.test(path)) await page.waitForSelector('#app:not([aria-busy])', { timeout: 15000, state: /#\/lesson/.test(path) ? 'attached' : 'visible' }).catch(() => {});      /* the older pages have no #app, and a lesson lies over the whole screen: there it has no size of its own */
   await page.waitForTimeout(250);
   return { ctx, page, errors, outside, asked };
 }
@@ -578,7 +579,7 @@ if (on('5', 'a topic, from its film to its quiz')) {
   check('the end of a topic: what to take from it, one idea at a time in large words, and what to recall', await LS.at(p) === 'take' && takes.length === 3 && takes.every((t) => t.length > 10) && await p.locator('.k-take summary', { hasText: 'לנסות מהזיכרון' }).count() === 1, J(takes));
   const form = formOf(pk, D, 'L3', 0), back = form.filter((q) => !P3.test.forms.flat().some((x) => x.id === q.id));
   await LS.turnTo(p, 'quiz');
-  const heads = await p.locator('.k-quiz .les-of').evaluateAll((a) => a.map((e) => e.textContent.trim()));
+  const heads = await p.locator('.k-quiz .les-of').evaluateAll((a) => a.map((e) => e.textContent.replace(/\s+/g, ' ').trim()));
   check('a short quiz: five questions, each says which one it is, and one of them comes back from an earlier topic and says so', heads.length === 5 && form.length === 5 && heads[0] === 'בוחן קצר. שאלה 1 מתוך 5' && heads.every((h, i) => h.includes('שאלה ' + (i + 1) + ' מתוך 5')) && back.length === 1 && heads.filter((h) => /, חזרה על נושא [12]$/.test(h)).length === 1, J(heads));
   const opt = (j, how) => { const q = form.find((x) => norm(x.q) === heads.q[j]); return LK + ' .opt[data-opt="' + (how === 'right' ? q.ok : (q.ok + 1) % q.options.length) + '"]'; };
   heads.q = await p.locator('.k-quiz .q-t').evaluateAll((a) => a.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
@@ -722,7 +723,7 @@ if (on('5', 'a topic, from its film to its quiz')) {
 if (on('5b', 'every step of every chapter')) {
   const J = JSON.stringify;
   for (const e of [CATALOG.find((x) => x.id === 'apollo'), ...OTHERS]) {
-    const K = JSON.parse(await readFile(join(ROOT, 'maslul/data/' + e.id + '.json'), 'utf8')), bad = { text: [], head: [], film: [], bar: [], guess: [], ask: [], quiz: [], end: [], open: [] };
+    const K = JSON.parse(await readFile(join(ROOT, 'maslul/data/' + e.id + '.json'), 'utf8')), bad = { text: [], num: [], head: [], film: [], bar: [], guess: [], ask: [], quiz: [], end: [], open: [] };
     const v = await open('/maslul/'), p = v.page;
     await p.route(/-sims\//, (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>.</title>' }));      /* the words only: the simulations have checks of their own */
     let steps = 0, screens = 0;
@@ -733,10 +734,14 @@ if (on('5b', 'every step of every chapter')) {
       const topics = c.lessons.map((L) => { const f = V[((pk.lessons.find((l) => l.id === L.id) || {}).video || {}).id]; return { id: L.id, n: L.n, min: L.min, film: !!(f && f.file), D: D.topics[L.id] }; });
       const got = await p.evaluate(async ([cid, topics, D]) => {
         const flat = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d; }, norm = (t) => t.replace(/\s+/g, ' ').trim(), $$ = (s) => [...document.querySelectorAll('.les-col ' + s)], txt = (s) => $$(s).map((x) => norm(x.textContent));
-        let all = '', count = 0;
+        let all = '', count = 0; const num = [];
         const show = async (h) => {                                              /* a screen, and what every question on it explains once it was answered with "show me" */
           await new Promise((ok) => { addEventListener('hashchange', () => setTimeout(ok), { once: true }); location.hash = h; });
           $$('[data-show]').forEach((b) => b.click()); all = norm(document.querySelector('.les-col').textContent); count += $$('.les-p').length;
+          const words = document.createTreeWalker(document.querySelector('.les-col'), NodeFilter.SHOW_TEXT);
+          for (let t = words.nextNode(); t; t = words.nextNode()) {
+            if (!t.parentElement.closest('.sr') && (/\d [א-ת]/.test(t.data) || (/\d·\d/.test(t.data) && !t.parentElement.closest('[dir="ltr"],bdi,math')))) num.push(h.slice(9) + ' ' + /.{0,20}\d[ ·].{0,16}/.exec(t.data)[0]);
+          }
         };
         const kind = (x) => /\bk-([a-z]+)/.exec(x.className)[1];
         const lost = (ms) => { const out = [];                                    /* the lines of the text that are not on the screen; "what to take" has a heading of the screen */
@@ -752,9 +757,9 @@ if (on('5b', 'every step of every chapter')) {
         }
         await show('#/lesson/' + cid + '/sum'); const sum = lost(D.sum.flatMap((x) => x.m)); if (kind($$('.les-p').pop()) !== 'exam') sum.push('no exam');
         await show('#/lesson/' + cid + '/open'); const opening = lost(D.open.m); if (kind($$('.les-p').pop()) !== 'plan') opening.push('no way through the chapter');
-        return { out, sum, opening, count, empty, plan: [...document.querySelectorAll('.les-way a')].map((a) => a.getAttribute('href')), cans: document.querySelectorAll('.k-plan .les-can li').length };
-      }, [c.id, topics, { sum: D.sum, open: D.open }]).catch((x) => ({ out: [], sum: [], opening: [String(x.message).slice(0, 200)], count: 0, empty: [], plan: [], cans: 0 }));
-      screens += got.count; bad.text.push(...got.empty.map((x) => c.id + '/' + x + ' is empty'));
+        return { out, sum, opening, count, empty, num, plan: [...document.querySelectorAll('.les-way a')].map((a) => a.getAttribute('href')), cans: document.querySelectorAll('.k-plan .les-can li').length };
+      }, [c.id, topics, { sum: D.sum, open: D.open }]).catch((x) => ({ out: [], sum: [], opening: [String(x.message).slice(0, 200)], count: 0, empty: [], num: [], plan: [], cans: 0 }));
+      screens += got.count; bad.num.push(...got.num); bad.text.push(...got.empty.map((x) => c.id + '/' + x + ' is empty'));
       if (got.sum.length || got.opening.length || got.out.length !== topics.length || J(got.plan) !== J(topics.map((T) => '#/lesson/' + c.id + '/' + T.id)) || got.cans !== (pk.cans || []).length) bad.open.push(c.id + ': ' + got.opening.concat(got.sum).slice(0, 3).join(' / ') + ' ' + got.plan.length + ' ' + got.cans);
       const src = join(here, 'courses', e.id, 'chapters', pk.slug, 'content'), said = (await Promise.all((await readdir(src)).map((x) => readFile(join(src, x), 'utf8')))).join('').match(/class="check guess"/g) || [];
       const guesses = got.out.reduce((a, x) => a + x.guess, 0); if (guesses !== said.length) bad.guess.push(c.id + ' ' + guesses + '/' + said.length);
@@ -775,6 +780,7 @@ if (on('5b', 'every step of every chapter')) {
       });
     }
     check(e.id + ': every line of the text of all ' + steps + ' steps is on the way of the learner (' + screens + ' passages)', steps > 0 && screens > steps && !bad.text.length, bad.text.length + ': ' + bad.text.slice(0, 4).join(' | '));
+    check(e.id + ': no line ends between a number and its word, and a number like 8.6·10⁻¹³ is read from left to right', !bad.num.length, bad.num.length + ': ' + bad.num.slice(0, 6).join(' | '));
     check(e.id + ': every topic opens with its question, and says where it is in its chapter', !bad.head.length, bad.head.slice(0, 4).join(' | '));
     check(e.id + ': a topic opens with its film exactly when it has one', !bad.film.length, bad.film.slice(0, 4).join(' | '));
     check(e.id + ': every step says its place and its name, in the text and on its line in the bar', !bad.bar.length, bad.bar.slice(0, 4).join(' | '));
@@ -1213,6 +1219,61 @@ if (on('5f', 'how a topic is read, and the light mode')) {
     check(w + 'an article and the whole screen too, at the same words', !b.sim && b.own > 0 && !!c.sim && !c.own && b.now === a.now && c.now === a.now && b.over <= 0 && c.over <= 0, J([a.now, b, c]));
     check(w + 'no errors', !v.errors.length, v.errors.join(' | '));
     await v.ctx.close();
+  }
+}
+
+/* ---------- 5g. what stands beside the words ---------- */
+/* Under a simulation that stands beside a text there is its caption: what is seen in it, and what each of its colours is. Where the
+   simulation has no room for it, in an article on a phone, the caption stands under it in the text. Beside the words of a study page
+   on a phone there is none: one press opens the simulation on the whole screen, with everything it has. And a simulation stays only
+   as long as its step: a step with no picture of its own has the photograph of its topic, and on a phone the whole screen. */
+if (on('5g', 'what stands beside the words')) {
+  const J = JSON.stringify, h = lessonHash(ch2, ch2.lessons[2]) + '/s2', store = (r) => ({ 'etz7-state:solo': partway(), 'campus:look': J({ r }) });
+  /* how many captions are seen: under the simulation beside the words, and under each figure of an article (in it, and in the text) */
+  const caps = (p) => p.evaluate(() => {
+    const all = { opacityProperty: true, visibilityProperty: true }, seen = (e) => !!e && e.checkVisibility(all) && e.innerText.trim().length > 20;
+    const own = (f) => [...f.contentDocument.querySelectorAll('figure.on .dk-words>.dk-cap')].filter(seen).length, st = document.querySelector('.les-stage');
+    return { beside: st && st.checkVisibility(all) ? own(st) : 0, text: [...document.querySelectorAll('.les-fig.on')].map((f) => own(f.querySelector('iframe')) + [...f.querySelectorAll('figcaption>:first-child')].filter(seen).length) };
+  });
+  for (const [r, width, height, beside] of [['page', 1342, 780, 1], ['page', 1295, 600, 1], ['page', 390, 844, 0], ['full', 1342, 780, 0], ['full', 390, 844, 0], ['article', 1342, 780, 0], ['article', 390, 844, 0]]) {
+    const v = await open('/maslul/' + h, { width, height, store: store(r) }), p = v.page, w = r + ', ' + width + ' on ' + height + ': ';
+    await inLesson(p); await p.waitForSelector(r === 'article' ? '.les-fig.on' : '.les-page.staged', { timeout: 15000 }).catch(() => {}); await LS.still(p); await p.waitForTimeout(500);
+    const a = await caps(p);
+    if (r !== 'article') check(w + (beside ? 'the caption stands under the simulation' : 'no caption beside the words'), a.beside === beside && !a.text.length, J(a));
+    else {
+      check(w + 'every simulation has its caption, once', a.text.length > 0 && a.text.every((n) => n === 1) && await p.locator('.les-page.brief').count() === (width < 700 ? 1 : 0), J(a));
+      /* a hand on the first one that has a slider */
+      const f = p.locator('.les-fig.on').first(), k = f.locator('iframe').contentFrame().locator('figure.on input[type=range]:visible').first(), high = () => f.evaluate((e) => e.offsetHeight);
+      await f.scrollIntoViewIfNeeded(); await LS.still(p); const was = await high();
+      await k.focus(); await k.press('ArrowRight'); await p.waitForTimeout(200);
+      const said = await f.evaluate((e) => { const c = e.querySelector('figcaption'), n = c.checkVisibility() ? c.lastChild : e.querySelector('iframe').contentDocument.querySelector('figure.on .sim-readout'); return !!n && getComputedStyle(n).visibility === 'visible' && n.textContent.trim().length > 3; }), now = await caps(p);
+      check(w + 'a hand on it brings its numbers in the place of the caption, and nothing under it goes up', said && now.text[0] === 0 && await high() >= was, J([said, now, was, await high()]));
+    }
+    if (r === 'page' && width < 700) {
+      await p.frameLocator('.les-stage').locator('figure.on .dk-open').click(); await p.waitForSelector('.les-page.full'); await p.waitForTimeout(500);
+      const z = await caps(p); check(w + 'and on the whole screen the simulation has it', z.beside === 1, J(z));
+    }
+    check(w + 'no errors', !v.errors.length, v.errors.slice(0, 3).join(' | '));
+    await v.ctx.close();
+  }
+  /* a step whose words show nothing, after one that has a simulation */
+  let bare = null;
+  for (const c of C.chapters) for (const [L, T] of Object.entries((await LES(c.id)).topics)) { const own = T.parts.map((x) => x.m.some((m) => m.v || m.on)), i = own.indexOf(false, 1); if (!bare && i > 0 && T.parts[i - 1].m[0].v) bare = ['#/lesson/' + c.id + '/' + L + '/s', i]; }
+  for (const width of [1342, 390]) {
+    const v = await open('/maslul/' + bare.join(''), { width, height: width < 700 ? 844 : 780, store: store('page') }), p = v.page, w = 'a step with no picture of its own, ' + width + ': ';
+    const look = async () => { await LS.still(p); await p.waitForTimeout(700); return p.evaluate(() => {
+      const all = { opacityProperty: true, visibilityProperty: true }, i = document.querySelector('.les-scene img'), t = document.querySelector('.les-p[data-now]>.les-in').getBoundingClientRect();
+      return { sim: document.querySelector('.les-stage').checkVisibility(all) && !document.querySelector('.les-page.photo'), photo: !!i && i.naturalWidth > 0 && i.checkVisibility(all), under: Math.round(t.top - document.querySelector('.les-top').getBoundingClientRect().bottom) }; }); };
+    await inLesson(p); await p.waitForSelector('.les-page.staged', { timeout: 15000 }).catch(() => {}); const a = await look(), next = bare[0] + (bare[1] + 1);
+    await p.evaluate((x) => { location.hash = x; }, next); await went(p, next); const b = await look();
+    check(w + (width < 700 ? 'its words have the whole screen, from right under the bar' : 'the simulation of the step before is gone, and the photograph of the topic stands there'), a.sim && !b.sim && (width < 700 ? !b.photo && b.under >= 0 && b.under < 60 : b.photo), J([bare, a, b]));
+    check(w + 'no errors', !v.errors.length, v.errors.slice(0, 3).join(' | '));
+    await v.ctx.close();
+  }
+  /* a remark that opens with its own heading shows it as one, and a list that was cut in two goes on as one list */
+  {
+    const heads = []; for (const e of [CATALOG.find((x) => x.id === 'apollo'), ...OTHERS]) for (const f of await readdir(join(ROOT, 'maslul/lessons', e.id))) heads.push(...(await readFile(join(ROOT, 'maslul/lessons', e.id, f), 'utf8')).matchAll(/<b class=\\"xa-l\\">([^<]*)<\/b> <b class=\\"xa-h\\">([^<]*)</g));
+    check('the heading of a remark: no full stop, and its name is not said twice', heads.length > 20 && heads.every((x) => !/\.$/.test(x[2]) && x[2].indexOf(x[1]) < 0), J([heads.length, heads.filter((x) => /\.$/.test(x[2]) || x[2].indexOf(x[1]) >= 0).slice(0, 3).map((x) => x[2])]));
   }
 }
 

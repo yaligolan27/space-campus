@@ -1976,7 +1976,7 @@ main:focus{outline:none}
 <p>כל אחת מהשתיים נתקלת בקיר. בטווח הקיר הוא אנרגיה: פולס חד מספיק חלש מדי. באזימוט הקיר הוא גודל: כדי לצלם ממסלול פרטים של מטר צריך אנטנה באורך 15 קילומטרים. את הקיר הראשון נעבור בנושא הזה, ואת השני בנושא הבא.</p>
 
 <h3 id="t3-s1">רזולוציית טווח</h3>
-<p>שתי מטרות עומדות זו מאחורי זו, על אותו קו מהמכ"ם. כל אחת מחזירה הד שנמשך בדיוק כמו הפולס. אם ההד השני מתחיל לפני שהראשון נגמר, שני ההדים מתמזגים במקלט לגוש אחד ארוך, ואין דרך לדעת שהיו שתיים. בהדגמה <span class="c-c">ההד הירוק</span> ו<span class="c-b">ההד הכתום</span> שייכים לשתי המטרות, והקו הלבן הוא מה שהמקלט באמת מקבל: הסכום שלהם. גררו את <span class="c-b">המטרה השנייה</span>, או קצרו את הפולס.</p>
+<p>שתי מטרות עומדות זו מאחורי זו, על אותו קו מהמכ"ם. כל אחת מחזירה הד שנמשך בדיוק כמו הפולס. אם ההד השני מתחיל לפני שהראשון נגמר, שני ההדים מתמזגים במקלט לגוש אחד ארוך, ואין דרך לדעת שהיו שתיים. בהדגמה <span class="c-c">ההד הירוק</span> ו<span class="c-b">ההד הכתום</span> שייכים לשתי המטרות, וקו המתאר הוא מה שהמקלט באמת מקבל: הסכום שלהם. גררו את <span class="c-b">המטרה השנייה</span>, או קצרו את הפולס.</p>
 <figure class="sim" data-sim="t3-range"><figcaption>שני הדים נפרדים רק אם המטרות רחוקות זו מזו לפחות חצי מאורך הפולס באוויר. פולס קצר מפריד טוב יותר, אבל נושא פחות אנרגיה.</figcaption></figure>
 <p>למה חצי? ההד של המטרה השנייה עובר את המרחק הנוסף פעמיים, הלוך וחזור. לכן בין ההדים של מטרות שרחוקות d זו מזו יש השהיה של 2d/c, וכדי שלא יחפפו, ההשהיה צריכה להיות לפחות משך הפולס τ:</p>
 <math class="formula" display="block"><mrow><mi>Δ</mi><mi>R</mi><mo>=</mo><mfrac><mrow><mi>c</mi><mo>·</mo><mi>τ</mi></mrow><mn>2</mn></mfrac></mrow></math>
@@ -2155,7 +2155,7 @@ main:focus{outline:none}
 
 <h3 id="t5-s5">מה עושה פיקסל לבהיר</h3>
 <p>עד עכשיו שאלנו <b>איפה</b> כל נקודה מופיעה. עכשיו: <b>כמה בהירה</b> היא. הבהירות של פיקסל בתמונת SAR היא כמה מהגל חזר אל המכ"ם מהתא הזה. השם המקצועי: <span class="term" data-term="backscatter">פיזור לאחור</span>. היא לא קשורה לצבע של המשטח ולא לחום שלו. שלושה דברים קובעים אותה בעיקר: החספוס של המשטח ביחס לאורך הגל, הצורה שלו, והלחות שלו. בחרו משטח, תחום וזווית, וגררו את הקרן.</p>
-<figure class="sim" data-sim="t5-surfaces"><figcaption>החץ הבהיר הוא החלק שחוזר אל המכ"ם. משטח חלק מחזיר כמו מראה, הלאה; משטח מחוספס, יער ועיר מחזירים גם אחורה. הבהירות יחסית.</figcaption></figure>
+<figure class="sim" data-sim="t5-surfaces"><figcaption>החץ הצהוב הוא החלק שחוזר אל המכ"ם. משטח חלק מחזיר כמו מראה, הלאה; משטח מחוספס, יער ועיר מחזירים גם אחורה. הבהירות יחסית.</figcaption></figure>
 <p>התחילו ממים שקטים. משטח חלק מחזיר את הגל כמו מראה: בזווית שבה הגיע, הלאה מהמכ"ם. כמעט כלום לא חוזר, והמים שחורים. זה הפוך ממה שמצפים, כי מים מבריקים באור שמש, אבל במכ"ם "מבריק" פירושו "מחזיר הלאה". עברו ל<a class="sim-set" data-sim="t5-surfaces" data-state='{"surf":"wind","band":"C","inc":35}'>מים ברוח</a>: גלים קטנים, בגובה של סנטימטר בערך, מחספסים את המשטח, וחלק מהגל מתפזר חזרה. כך אפשר למדוד מתמונות SAR את הרוח מעל הים.</p>
 <p>מכאן יוצאים שימושים רבים. הצפה נראית כאזור שחור במקום שבו קודם היה שדה בהיר, וזה עובד גם בלילה סוער, בדיוק כשהמצלמות עיוורות. כתם נפט על הים מרסן את הגלים הקטנים, ונראה ככתם כהה על ים מחוספס. כבישים ומסלולי המראה חלקים, ונראים כקווים כהים. שדה חרוש מחוספס, ובהיר.</p>
 <p>אבל "חלק" ו"מחוספס" נמדדים ביחס לאורך הגל. אותו משטח יכול להיות מחוספס לגל קצר וחלק לגל ארוך: <a class="sim-set" data-sim="t5-surfaces" data-state='{"surf":"field","band":"L","inc":35}'>שדה חרוש בתחום L</a>, באורך גל של 24 ס"מ, כהה יותר מאשר בתחום C. ביער קורה משהו אחר: הגל נכנס בין העלים והענפים ומתפזר שוב ושוב, פיזור בנפח. גל קצר נעצר בצמרת, וגל ארוך חודר עד הענפים הגדולים והגזעים.</p>
@@ -2393,20 +2393,21 @@ window.Campus = (function () {
   var ROOM = 390, ZOOM = 1.5;  /* the height the words of a tall one need, and how much smaller than their own size they may get for it */
   var FILL = [0.86, 1.4];      /* a figure that fills a box: how much flatter and how much taller than its own shape it may be drawn */
   var LOW = 210, MOST = 1.7;   /* and no drawing is laid out on a sheet lower than this: under it there is no room for what it holds. MOST: how much smaller it may get so that its last line is seen */
-  /* how low the words and the small shapes of a drawing reach while it is drawn, on its own sheet. What is far under it is meant to be out of sight */
-  function lowest(ctx, info, draw) {
+  var SMALL = [480, 560], FOOT = 16;  /* the widths under which the drawings of the courses stand one thing under the other, and the most that a line at the foot of a drawing may need */
+  /* how low the words and the small shapes of a drawing reach while it is drawn, on its sheet of this height. What is far under it is meant to be out of sight */
+  function lowest(ctx, tall, draw) {
     var P = CanvasRenderingContext2D.prototype, low = 0;
-    function at(y) { var T = ctx.getTransform(); if (T.b || T.c || ctx.globalAlpha < 0.05) return; y = (T.f + y * T.d) * info.h / ctx.canvas.height; if (y < info.h + 60) low = Math.max(low, y); }
+    function at(y) { var T = ctx.getTransform(); if (T.b || T.c || ctx.globalAlpha < 0.05) return; y = (T.f + y * T.d) * tall / ctx.canvas.height; if (y < tall + 60) low = Math.max(low, y); }
     ctx.fillText = function (s, x, y) { at(y + ctx.measureText(s).actualBoundingBoxDescent); return P.fillText.apply(ctx, arguments); };
     ctx.arcTo = function (a, b, c, e) { at(Math.max(b, e)); return P.arcTo.apply(ctx, arguments); };
-    ctx.fillRect = function (x, y, w, h) { if (h < 40) at(y + h); return P.fillRect.apply(ctx, arguments); };
+    ctx.fillRect = function (x, y, w, h) { if (h < 40 && ctx.globalCompositeOperation === 'source-over') at(y + h); return P.fillRect.apply(ctx, arguments); };      /* what rubs out (melt) is not a mark */
     try { draw(); } finally { delete ctx.fillText; delete ctx.arcTo; delete ctx.fillRect; }
     return low;
   }
   function makeApi(host) {
     var stage = el('div', { class: 'sim-stage' }), controls = el('div', { class: 'sim-controls' });
     host.insertBefore(controls, host.firstChild); host.insertBefore(stage, host.firstChild);
-    var rec = { visible: true, loops: [], sliders: [], home: [], rooms: [] }, redraw = null, stateFns = [];
+    var rec = { visible: true, loops: [], sliders: [], home: [], rooms: [], feet: [] }, redraw = null, stateFns = [];
     live.push(rec);
     var api = {
       host: host, colors: colors, fonts: FONTS, rec: rec,
@@ -2421,18 +2422,31 @@ window.Campus = (function () {
            (figures that already ask for a tall canvas, 0.8 and up, are left alone). On a short screen (a phone on its side) the
            picture is never taller than the screen. Three device pixels per CSS pixel cost memory and add nothing here, so two at most.
            A resize that changes nothing (the browser bar sliding away while scrolling) does not clear and redraw the canvas. */
-        var lastKey = '', box = [0, 0, 1], fills = host.classList.contains('fill');
-        function sheet(z) { ctx.setTransform(box[2] / z, 0, 0, box[2] / z, 0, 0); info.w = box[0] * z; info.h = box[1] * z; info.z = z; }
-        /* The words of a drawing keep their size, so in a low box its last line may fall under the edge. Then the sheet is as tall
-           as that line needs, and is shown that much smaller. Looked at when the box changes and when the text sets the figure,
-           never under the hand that moves it. */
+        var lastKey = '', box = [0, 0, 1], foot = 0, fills = host.classList.contains('fill');
+        function sheet(z, f) { foot = f || 0; ctx.setTransform(box[2] / z, 0, 0, box[2] / z, 0, 0); info.w = box[0] * z; info.h = box[1] * z - foot; info.z = z; }
+        /* The words of a drawing keep their size, so in a low box its last line may fall under the edge. Looked at when the box
+           changes and when the text sets the figure, never under the hand that moves it. Two cures:
+           - a line that is written at the very foot of the drawing, wherever that is, gets a few pixels there (foot), which the
+             drawing is not told of. A taller sheet would not help it: the line goes down with it, and the drawing would only get
+             smaller each time it is looked at;
+           - for any other line the sheet is as tall as it needs, and is shown that much smaller. A small drawing stays small
+             (SMALL): past that width a drawing lays itself out anew, as on a wide screen, and would jump in front of the reader.
+           A drawing that still waits for its photograph has nothing on it, or a word that says so (waits): it is empty, and is
+           looked at again as soon as it draws. */
         function room() {
-          for (var i = 0, low; redraw && i < 5; i++) {
-            low = lowest(ctx, info, redraw) + 3 - info.h; if (low < 1 || info.z >= MOST) return;
-            sheet(Math.min(MOST, info.z * (1 + 1.5 * (low + 2) / info.h)));
+          function low() { c.waits = false; var y = lowest(ctx, box[1] * info.z, redraw); rec.empty = !y || c.waits; return y + 3 - box[1] * info.z; }
+          var most = SMALL.reduce(function (m, w) { return box[0] < w ? Math.min(m, (w - 1) / box[0]) : m; }, MOST);
+          for (var i = 0, l, z; redraw && i < 6; i++) {
+            l = low(); if (l < 1) return;
+            z = info.z;
+            if (l < FOOT) { sheet(z, foot + Math.ceil(l)); if (low() < 1) return; sheet(z); }
+            if (z >= most) break;
+            sheet(Math.min(most, z * (1 + 1.5 * (l + 2) / (box[1] * z))));
           }
           if (redraw) redraw();
         }
+        /* what a drawing wrote in its foot last time: the drawing clears only the height it was told */
+        rec.feet.push(function () { if (!foot) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, c.height - Math.ceil(foot * box[2] / info.z), c.width, c.height); ctx.restore(); });
         function fit() {
           var sw = stage.clientWidth || 600, w = sw, z = 1, a = aspect || 0.56, narrow = sw < 520 && (window.innerWidth || 1000) <= 760;   // a phone, not a narrow side panel on a computer
           if (narrow && a < 0.8) a = Math.min(0.8, a * 1.25);
@@ -2456,8 +2470,8 @@ window.Campus = (function () {
         if (fills && window.ResizeObserver) new ResizeObserver(fit).observe(stage);      /* the controls came under the picture, and it has less room */
         return info;
       },
-      onDraw: function (fn) { redraw = fn; fn(); },
-      redraw: function () { if (redraw) redraw(); },
+      onDraw: function (fn) { redraw = function () { rec.feet.forEach(function (f) { f(); }); fn(); }; fn(); },
+      redraw: function () { if (rec.empty) rec.rooms.forEach(function (r) { r(); }); else if (redraw) redraw(); },
       slider: function (o) {
         var id = 'ctl' + (++uid);
         /* log: true spreads a wide range (say 200 to 400,000 km) evenly over the track. value, set() and onInput still speak real units. */
@@ -2469,7 +2483,7 @@ window.Campus = (function () {
         function show(v) {
           var s = String(o.format ? o.format(v) : (+v).toFixed(o.digits == null ? 1 : o.digits)), u = o.unit || '';
           out.textContent = '';
-          if (u && HEB.test(u) && !HEB.test(s)) { out.setAttribute('dir', 'rtl'); out.appendChild(el('bdi', { dir: 'ltr' }, s)); out.appendChild(document.createTextNode((/^[°%]/.test(u) ? '' : ' ') + u)); }
+          if (u && HEB.test(u) && !HEB.test(s)) { var g = /^[°%]/.test(u) ? 1 : 0; out.setAttribute('dir', 'rtl'); out.appendChild(el('bdi', { dir: 'ltr' }, s + u.slice(0, g))); out.appendChild(document.createTextNode((g ? '' : ' ') + u.slice(g))); }      /* a sign goes with its number: 15%, not %15 */
           else { out.setAttribute('dir', HEB.test(s) ? 'rtl' : 'ltr'); out.textContent = s + (u ? (/^[°%]/.test(u) ? '' : ' ') + u : ''); }
         }
         function cur() { var v = toV(+input.value); if (LOG && o.step) v = Math.round(v / o.step) * o.step; return v; }
@@ -2725,10 +2739,12 @@ window.Campus = (function () {
      first. On a wide box: the sliders in a row, the buttons under them, and one last line for the sentence with the numbers of
      this moment, which speaks once a hand has touched the figure. On a narrow box beside the reading: one line, the slider
      that the text moved last (or the buttons, when there is no slider), and a button that opens the figure on the whole
-     screen with everything it has. What the drawing simplifies waits behind a small button at the end of the last line. */
+     screen with everything it has. What the drawing simplifies waits behind a small button at the end of the last line. Where
+     that sentence stands there is also the caption of the figure (dk-cap): which of the two is seen, and when, is in EMBED_CSS. */
   function deck(fig, api) {
     var c = fig.querySelector('.sim-controls'), stage = fig.querySelector('.sim-stage'); if (!c || !stage) return;
-    var ctls = $$('.ctl', c), note = $$('.sim-note', c), say = $$('.sim-readout', c), row = el('div', { class: 'dk-row' }), slide = el('div', { class: 'dk-slide' });
+    var ctls = $$('.ctl', c), note = $$('.sim-note', c), say = $$('.sim-readout', c), row = el('div', { class: 'dk-row' }), slide = el('div', { class: 'dk-slide' }), cap = fig.querySelector('figcaption');
+    function words() { return el('div', { class: 'dk-cap', html: cap.innerHTML }); }
     var rest = [].slice.call(c.children).filter(function (n) { return ctls.indexOf(n) < 0 && note.indexOf(n) < 0 && say.indexOf(n) < 0; });
     ctls.forEach(function (x) { slide.appendChild(x); });
     var names = ctls.length > 1 ? el('div', { class: 'dk-names', role: 'group', 'aria-label': 'מה משנים' }) : null;
@@ -2736,11 +2752,14 @@ window.Campus = (function () {
     if (names) ctls.forEach(function (x, i) { var b = el('button', { type: 'button', class: 'dk-name' }, (x.querySelector('.ctl-name') || {}).textContent || ''); b.addEventListener('click', function () { pick(i); }); names.appendChild(b); });
     if (ctls.length) { c.appendChild(slide); if (names) c.insertBefore(names, slide); pick(0); if (api) api.rec.pick = pick; }
     rest.forEach(function (n) { row.appendChild(n); });
-    var bar = el('div', { class: 'dk-bar' });
+    var bar = el('div', { class: 'dk-bar' }), told = el('div', { class: 'dk-words' });
     if (rest.length) c.appendChild(row);
-    say.forEach(function (n) { bar.appendChild(n); });
+    if (cap) told.appendChild(words());
+    say.forEach(function (n) { told.appendChild(n); });
+    if (told.firstChild) bar.appendChild(told);
     if (note.length) {
-      var box = el('div', { class: 'dk-note', hidden: '' }), i = el('button', { type: 'button', class: 'dk-i', 'aria-expanded': 'false', 'aria-label': 'מה פושט בהדגמה הזאת' }, 'i');
+      var box = el('div', { class: 'dk-note', hidden: '' }), i = el('button', { type: 'button', class: 'dk-i', 'aria-expanded': 'false', 'aria-label': 'על ההדגמה הזאת' }, 'i');
+      if (cap) box.appendChild(words());
       note.forEach(function (n) { box.appendChild(n); });
       i.addEventListener('click', function () { box.hidden = !box.hidden; i.setAttribute('aria-expanded', String(!box.hidden)); });
       stage.appendChild(box); bar.appendChild(i);
@@ -3555,8 +3574,9 @@ window.Campus = (function () {
        tell(m)                     what the screen should know: {sim, want: the height the picture would like with its controls}
                                    once it is built and when it comes, {sim, touch, say, set} when a hand moves it: what it says then and
                                    what its controls are set to (a challenge is checked by them), and {sim, open} when it is asked for on
-                                   the whole screen */
-  function stage(host, tell) {
+                                   the whole screen
+       caps                        simulation -> its caption, from the text of the chapter */
+  function stage(host, tell, caps) {
     readColors(); tip = $('#tip');
     if (MQ('(prefers-reduced-motion: reduce)')) paused = true;
     var figs = {}, now = '', said = '', W = 0, held = false, shown = 0;
@@ -3584,7 +3604,7 @@ window.Campus = (function () {
     function soon(id) { requestAnimationFrame(function () { if (id === now) speak(id); }); }
     function make(id) {
       if (figs[id]) return figs[id];
-      var f = figs[id] = el('figure', { class: 'sim fill', 'data-sim': id }); host.appendChild(f);
+      var f = figs[id] = el('figure', { class: 'sim fill', 'data-sim': id }); if (caps && caps[id]) f.appendChild(el('figcaption', { html: caps[id] })); host.appendChild(f);
       var api = mountSim(f); if (api) api.rec.visible = false;
       f._open = function () { tell({ sim: id, open: true }); };
       function mine(e) { return !e.target.closest('.dk-i, .dk-name, .dk-open'); }
