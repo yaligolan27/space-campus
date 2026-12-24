@@ -2160,7 +2160,7 @@ class Mind {
     this.D.log?.(this.name, key || label);
   }
   free() {
-    return !this.inScene && this.pri <= 1 && !this.asleep && !this.hold && !this.a.speaking && !this.left;
+    return !this.inScene && this.pri <= 1 && !this.asleep && !this.hold && !this.a.speaking && !this.left && !this.D.waits.some((w) => w.a === this.a);
   }
   *tic() {
     const k = any(TICS[this.name].filter((x) => x !== this.lastTic));
@@ -2685,7 +2685,7 @@ class Mind {
       D = this.D,
       G = this.is('gabai');
     if (type === 'wait') {
-      D.waits.push({ a, ...d });
+      D.waits.push({ a, ...d, t: this.st.time });
       return;
     }
     if (type === 'cut') {
@@ -3080,8 +3080,9 @@ export class Director {
     if (!(yield* this.turn(a, must))) return;
     const o = this.st.other(a),
       t0 = this.st.time;
-    // an answer to the learner does not wait: the other one stops in the middle and goes on later
-    yield () => (!o?.speaking && !this.waits.some((w) => w.a === o)) || must === true || this.st.time - t0 > 12;
+    // nobody starts over a sentence, also not over one that was stopped and still has to be finished.
+    // An answer to the learner does not wait: the other one stops in the middle and goes on later
+    yield () => (!o?.speaking && !a.speaking && !this.waits.length) || must === true || this.st.time - t0 > 12;
     if (o?.speaking) {
       o.mind.park(2);
       if (o.speaking) o.hush();
@@ -3197,13 +3198,13 @@ export class Director {
       this.sv = 0;
       this.fast();
     }
-    this.waits = this.waits.filter(({ a, p, s }) => {
+    this.waits = this.waits.filter(({ a, p, s, t }) => {
       if (a.say) {
         p.over = true;
         return false;
       }
       if (p.over) return false;
-      if (!s.over || a.mind.hold || st.other(a)?.speaking) return true;
+      if ((!s.over && st.time - t < 20) || a.mind.hold || st.other(a)?.speaking) return true;
       a.resume(p);
       return false;
     });

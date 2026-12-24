@@ -237,14 +237,18 @@ if (part('talk')) {
   /* somebody presses Gabai while Riki speaks: she stops, he says his line, and she finishes hers. Never both at once */
   const one = await p.evaluate((text) => new Promise((done) => {
     const D = window.__friends.director, R = D.riki, G = D.gabai, on = (a) => a.say?.h?.state === 'on', t0 = performance.now();
-    D.endScene(); G.mind.park(9); R.mind.park(9); G.hush(); R.hush();
-    const line = R.talk(text), seen = { together: 0, gabai: false, finished: false }; let pressed = false;
+    D.endScene(); G.mind.park(9); G.hush();
+    R.mind.do((function* () { yield* D.speak(R, text, true, true); })(), 6, 'test', 'test');
+    const seen = { together: 0, gabai: false, finished: false, said: [] }; let line, pressed = false;
     const i = setInterval(() => {
+      if (R.say?.text === text) line ||= R.say;
+      for (const a of [R, G]) if (a.say && seen.said.at(-1) !== a.name + ': ' + a.say.text) seen.said.push(a.name + ': ' + a.say.text);
+      if (!line) return;
       if (on(R) && on(G)) seen.together++;
       if (!pressed && on(R) && line.t > 0.8) { pressed = true; G.mind.cutIn('poke2'); }
       if (pressed && on(G)) seen.gabai = true;
       seen.finished = seen.gabai && line.t >= line.d - 0.1;
-      if (seen.finished || performance.now() - t0 > 25000) { clearInterval(i); done(seen); }
+      if (seen.finished || performance.now() - t0 > 45000) { clearInterval(i); done(seen); }
     }, 30);
   }), LONG);
   check('talk: one voice at a time, and the sentence that was stopped is finished', !one.together && one.gabai && one.finished, JSON.stringify(one));
