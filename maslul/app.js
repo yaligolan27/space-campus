@@ -36,6 +36,8 @@
 (function () {
   'use strict';
   var R = document.documentElement, APP = document.getElementById('app');
+  /* on which side the bar of the scroll stands, where it has a width of its own: body and #bg reach under it (app.css) */
+  if (window.ResizeObserver) new ResizeObserver(function () { R.classList.toggle('bar-left', R.getBoundingClientRect().left > 0); }).observe(R);
   /* ?to=<screen>: the site's address and the server's door (an address of the previous version) send people here with it;
      it becomes the address of that screen, so there is ONE address per screen (#/...), and a reload stays there. */
   (function () {
@@ -739,9 +741,21 @@
   var BG = document.getElementById('bg'), BG_ASKED = false, BG_OUT = 0, BG_TURN = 0;      /* BG_OUT: the photograph is on its way out; BG_TURN: a photograph that comes too late, after another one was asked for, is not shown */
   function bare(how) { BG.className = how || ''; BG.textContent = ''; if (window.CampusDepth) CampusDepth.leave(BG); }
   function still() { return !(window.CampusFx && CampusFx.motion()) || document.documentElement.classList.contains('fx-key'); }     /* less motion was asked for, or the last press was on the keyboard */
+  function deep(im, mine) { if (window.CampusDepth && mine === BG_TURN && im === BG.lastElementChild) CampusDepth.show(BG, im); }      /* it fills the screen and is alone there: from here it has depth (depth.js) */
+  /* The photograph a place of the campus has is kept with the name of the account, and on the next visit it stands there from the
+     first moment, before the screen is made (index.html). A lesson and an exam are not places: they have many */
+  function keepPhoto(src, how) {
+    var h = location.hash || '#/', k, me = meNow(); if (PEEK || !me || !/^#\/((sys|practice|me|in-person)|course\/\w+)?$/.test(h)) return;
+    k = ls('campus-bg'); if (!k || k.a !== me || !k.p) k = { a: me, p: {} };
+    if (src ? k.p[h] && k.p[h][0] === src : !k.p[h]) return;
+    if (src) k.p[h] = [src, how || '']; else delete k.p[h];
+    lsSet('campus-bg', k);
+  }
   function photo(src, how, from) {
     BG_ASKED = true;
-    var last = [].slice.call(BG.querySelectorAll('img')).pop(), was = [].slice.call(BG.children), out = BG_OUT, im, mine;
+    var last = [].slice.call(BG.querySelectorAll('img')).pop(), was = [].slice.call(BG.children), out = BG_OUT, im, mine, first = last && last.hasAttribute('data-first') ? last : null;
+    keepPhoto(src, how);
+    if (first) { first.removeAttribute('data-first'); if (first.complete && !first.naturalWidth) last = null; }      /* the one index.html put there; when it did not come it is asked for again */
     if (BGL.at()) {                              /* it stands in its window (toWindow()): it opens again, or makes place for another one */
       if (src && last && last.getAttribute('src') === src) BGL.out(still(), nothingBeyond);
       else {
@@ -756,7 +770,10 @@
       BG_OUT = setTimeout(function () { BG_OUT = 0; bare(how); }, 520); return;
     }
     BG.className = 'on' + (how ? ' ' + how : '');
-    if (last && !out && last.getAttribute('src') === src) return;
+    if (last && !out && last.getAttribute('src') === src) {
+      if (first && first.decode) { mine = ++BG_TURN; first.decode().then(function () { setTimeout(deep, 760, first, mine); }, function () { /* the one before it is the dark ground */ }); }
+      return;
+    }
     mine = ++BG_TURN;
     function show() {
       if (mine !== BG_TURN) return;
@@ -768,7 +785,7 @@
           .forEach(function (v) { im.style.setProperty('--' + v[0], v[1]); });
       }
       im.className = b && b.width ? 'on open' : 'on';
-      setTimeout(function () { was.forEach(function (o) { o.remove(); }); if (window.CampusDepth && mine === BG_TURN && im === BG.lastElementChild) CampusDepth.show(BG, im); }, 760);      /* it fills the screen and is alone there: from here it has depth (depth.js) */
+      setTimeout(function () { was.forEach(function (o) { o.remove(); }); deep(im, mine); }, 760);
     }
     im = new Image(); im.alt = ''; im.src = src; BG.appendChild(im);
     if (im.decode) im.decode().then(show, show); else im.onload = im.onerror = show;
@@ -1174,7 +1191,7 @@
       }).join('') + (L.indexOf('sys') >= 0 ? tile('sys', SYS_COVER, 'מערכת ' + sys.name, 'הקורס הפרונטלי', 0) : '') +
       (many ? '<a class="crs" href="#/courses">' + porthole('', 0, { n: String(list.length) }) + '<b>כל הקורסים</b></a>' : '') +
       '</div>' + (open.length && !(pr.k === 'new' && open.some(away)) ? dayLink(s, pr) : '') + '</div></main>' + tabbar(pr);      /* a new trainee: the practice is in the system of the course, and nothing here waits for a first topic */
-    photo(x.pic); dayMoon();
+    photo(x.pic, '', BG.querySelector('.way') && APP.querySelector('.crs[aria-pressed="true"] .pw')); dayMoon();      /* on the way in the picture of the sign-in is still there, and the photograph opens over it out of its window */
     APP.onclick = function (e) {
       var b = e.target.closest && e.target.closest('button[data-course]'); if (!b) return;
       var id = b.getAttribute('data-course'), y = words(id);
@@ -1194,6 +1211,11 @@
   /* the first visit asks one question: every open course is a window to its own photograph, and one press on its button is
      already its first lesson. Nothing else yet, since there is nothing in the other places. More than three courses are a wall */
   function firstVisit(s, open) {
+    windows(s, open);
+    var way = BG.querySelector('.way'); if (!way) return;      /* straight from the sign-in: its picture goes when the photographs of the windows are here */
+    BG_ASKED = true; Promise.all([].map.call(APP.querySelectorAll('.win>img'), function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })).then(function () { setTimeout(function () { way.remove(); }, 760); });
+  }
+  function windows(s, open) {
     var n = ((hint() || {}).n || '').trim().split(' ')[0], one = open.length === 1, ask = one ? (n ? 'שלום, ' + n : 'מתחילים כאן') : (n ? n + ', במה' : 'במה') + ' מתחילים?';
     function to(o) { return inCourse(o, function () { return chHref(s, C.chapters[0]); }); }
     if (open.length > 3) {
@@ -4919,7 +4941,7 @@
         if (e.key === LOOK_KEY) lookShow();
         else if ((e.key === STATE_KEY || e.key === DIG_KEY || (SP.sys && /^campus:/.test(e.key || ''))) && quiet()) route();
       });
-    }).catch(function (e) { console.error(e && e.stack);
+    }).catch(function (e) { console.error(e && e.stack); photo('');
       APP.innerHTML = '<main class="wrap"><div class="empty"><h1>הקמפוס לא נטען</h1><p>כדאי לרענן את העמוד בעוד רגע.</p><button class="btn pri" type="button" data-again>לרענן</button></div></main>';
       APP.removeAttribute('aria-busy');
     });

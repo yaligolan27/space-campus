@@ -210,8 +210,9 @@
   }
 
   /* ---------- what the learner does ---------- */
-  var touched = 0, answered = 0, open = 0, lastPress = null, entering = false;   /* open: answers given since the last result */
-  var byKey = false, enterAt = 0;                 /* the last thing the learner used: moves made on the keyboard do not animate */
+  var touched = 0, answered = 0, open = 0, lastPress = null;   /* open: answers given since the last result */
+  var first = !!D.querySelector('#bg :is(.way,[data-first])'), entering = first;   /* the first screen comes in over a picture that is already there (index.html), and its bars with it; over the dark it is simply there */
+  var byKey = false, enterAt = Date.now() + 15000;                 /* the last thing the learner used: moves made on the keyboard do not animate */
   function mark() { touched = Date.now(); }
   function hand(key) { byKey = key; D.documentElement.classList.toggle('fx-key', key); mark(); }      /* html.fx-key: what is opened from the keyboard is simply there (fx.css) */
   D.addEventListener('pointerdown', function () { hand(false); }, true);
@@ -366,7 +367,8 @@
       if (entering && Date.now() - enterAt > 5000) entering = false;
       if (entering && m && !app.classList.contains('leaving') && !m.querySelector('.app-load')) {       /* a screen that is still loading comes in when it is here */
         entering = false;
-        if (motion()) { m.classList.add('fx-enter'); setTimeout(function () { m.classList.remove('fx-enter'); }, 500); }
+        if (motion()) [m].concat(first ? [D.getElementById('bar'), app.querySelector('.tabbar')] : []).forEach(function (x) { if (x) { x.classList.add('fx-enter'); setTimeout(function () { x.classList.remove('fx-enter'); }, 500); } });
+        first = false;
       }
     }).observe(app, { childList: true, subtree: true });
     progress(app); steps();

@@ -22,7 +22,9 @@
         the Moon that was pressed goes on into the next screen; a chapter that is slow says so and one that did not come can be
         asked for again; on a phone the film stands at the top and the photograph under it
     11. the sky of the learner on "my progress" (maslul/sky.js): a star that is new since the last visit lights up once and then the
-        sky stands still; nothing moves at another visit, for whoever sees it for the first time, or with "reduce motion" */
+        sky stands still; nothing moves at another visit, for whoever sees it for the first time, or with "reduce motion"
+    12. a bar of the scroll that has a width of its own (Windows): nothing moves sideways between a long screen and a short one, and
+        a screen that comes in has no such bar for a moment */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { readFile, stat } from 'node:fs/promises';
@@ -488,6 +490,30 @@ if (want(11)) {
   }
   const first = await sky(1440); check('the sky, seen for the first time: it is simply there', first.a[0] === first.b[0] && first.kept === lit, J([first.a, first.b])); await first.ctx.close();
   const calm = await sky(1440, lit - 2, { still: true }); check('the sky with "reduce motion": it is simply there', calm.a[0] === calm.b[0] && calm.a[1] > 20, J([calm.a, calm.b])); await calm.ctx.close();
+}
+
+/* 12: the bar of the scroll as it is on Windows. The other browsers here hide it */
+if (want(12)) {
+  const win = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] }), v = await open('#/', { on: win }), p = v.page;
+  const look = (f) => f.evaluate(() => [innerWidth - document.documentElement.clientWidth, ['#bar .brand', '#bar .av', '#bg'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return Math.round(r.left) + '-' + Math.round(r.right); }).join(' ')]);
+  /* a press in the menu, and every width the bar has from the moment the new screen is there */
+  const go = (f, to, there) => f.evaluate(async ([to, there]) => {
+    const seen = []; document.querySelector('#bar a[href="' + to + '"]').click();
+    for (const t = performance.now(); performance.now() - t < 1100;) { await new Promise(requestAnimationFrame); if (document.querySelector(there)) seen.push(innerWidth - document.documentElement.clientWidth); }
+    return [...new Set(seen)].join();
+  }, [to, there]);
+  await p.setViewportSize({ width: 1342, height: 620 }); await p.mouse.click(700, 300);
+  const outer = await v.ctx.newPage(); await outer.setViewportSize({ width: 1342, height: 620 });
+  await outer.setContent('<iframe style="position:fixed;inset:0;width:100%;height:100%;border:0" src="' + BASE + '/maslul/#/"></iframe>');
+  const inner = await (await outer.waitForSelector('iframe')).contentFrame(); await inner.waitForSelector('#bar .av'); await outer.mouse.click(700, 300);
+  for (const [w, f, on] of [['', p, p], ['inside a frame, where the bar stands on the left: ', inner, outer]]) {
+    await on.bringToFront(); await tick(on, 500);
+    const home = await look(f); await go(f, '#/me', '#mySky'); const me = await look(f);
+    check(w + 'the home fits the window, and "my progress" is longer than it', home[0] === 0 && me[0] > 0, J([home, me]));
+    check(w + 'and nothing moves sideways between the two', home[1] === me[1], J([home, me]));
+    const back = await go(f, '#/', '.crs'); check(w + 'the home comes in with no bar of the scroll for a moment', back === '0', back);
+  }
+  check('no errors', !v.errors.length, v.errors.join(' | ')); await win.close();
 }
 
 await browser.close();
