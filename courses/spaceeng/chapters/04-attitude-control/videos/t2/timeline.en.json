@@ -4,634 +4,809 @@
  "h": 720,
  "lang": "en",
  "screen": "he",
- "duration": 244.099,
- "voice": "Microsoft neural voice en-US-AndrewMultilingualNeural (Edge read-aloud)",
+ "duration": 343.63,
+ "voice": "VoxCPM2 (OpenBMB, Apache-2.0), a narrator made from a description in words",
  "rows": [
   {
-   "id": "o1",
+   "id": "s0",
    "t": 0.7,
-   "d": 6.895,
-   "off": 0.108,
-   "file": "o1-0dd6968f93.mp3",
+   "d": 17.74,
+   "off": 0,
+   "file": "s0-en-ef8478-ff5f4e12-7.wav",
    "cues": {
-    "night": 0.7
+    "how": 6.911,
+    "float": 11.701,
+    "floor": 14.138,
+    "air": 16.883
    },
-   "say": "The last night of January, nineteen fifty-eight. America sends its first satellite into orbit.",
-   "cap": "הלילה האחרון של ינואר 1958. ארצות הברית שולחת למסלול את הלוויין הראשון שלה."
+   "say": "In the last topic we saw which way the satellite has to face. Now we ask how to turn it there. It sounds simple, but the satellite is floating. It has no floor to push against, and no air to stop it.",
+   "cap": "בנושא הקודם ראינו לאן הלוויין צריך לפנות. עכשיו נשאל איך מסובבים אותו לשם. זה נשמע פשוט, אבל הלוויין מרחף. אין לו רצפה לדחוף, ואין אוויר שיעצור אותו."
   },
   {
-   "id": "o2",
-   "t": 8.295,
-   "d": 12.715,
-   "off": 0.094,
-   "file": "o2-f97740de37.mp3",
+   "id": "s1",
+   "t": 19.34,
+   "d": 20.575,
+   "off": 0,
+   "file": "s1-en-ef8478-aea755b2-7.wav",
    "cues": {
-    "rod": 9.465,
-    "spin": 15.15
+    "three": 21.92,
+    "one": 26.25,
+    "two": 27.95,
+    "wheel": 31.05
    },
-   "say": "Explorer One was a rod: two metres long, and only fifteen centimetres thick. It was built to spin around its long axis, like a spinning top, so that it would always point the same way.",
-   "cap": "אקספלורר 1 היה מוט: שני מטרים אורך, ורק 15 סנטימטרים עובי. הוא תוכנן להסתחרר סביב הציר הארוך שלו, כמו סביבון, כדי לפנות תמיד לאותו כיוון."
-  },
-  {
-   "id": "o3",
-   "t": 21.71,
-   "d": 12.258,
-   "off": 0.121,
-   "file": "o3-e55b0525b2.mp3",
-   "cues": {
-    "tumble": 26.549,
-    "who": 32.759
-   },
-   "say": "But soon after, the radio signal told a strange story. The rod was turning end over end, like a propeller. No one had touched it. Nothing had hit it. So who flipped Explorer One?",
-   "cap": "אבל זמן קצר אחר כך אות הרדיו סיפר סיפור מוזר. המוט התגלגל מקצה לקצה, כמו מדחף. איש לא נגע בו, ושום דבר לא פגע בו. אז מי הפך את אקספלורר 1?"
+   "say": "We will build the answer from three ideas, one on top of the other. What a push does. What doesn't change when nobody is pushing. And how a small wheel, sitting entirely inside, turns a whole satellite without touching anything outside.",
+   "cap": "נגיע לתשובה דרך שלושה רעיונות, וכל אחד נשען על הקודם. מה עושה דחיפה. מה לא משתנה כשאף אחד לא דוחף. ואיך גלגל קטן, שנמצא כולו בפנים, מסובב לוויין שלם בלי לגעת בשום דבר בחוץ."
   },
   {
    "id": "a1",
-   "t": 35.568,
-   "d": 12.312,
-   "off": 0.108,
-   "file": "a1-919318392f.mp3",
+   "t": 41.315,
+   "d": 24.53,
+   "off": 0,
+   "file": "a1-en-ef8478-7b0aa0c5-7.wav",
    "cues": {
-    "thirty": 39.412,
-    "fire": 43.539
+    "thirty": 51.165,
+    "jets": 57.045,
+    "gas": 61.205,
+    "push": 64.075
    },
-   "say": "Let us start with our own satellite. It floats, and we want to turn it by thirty degrees. On its sides there are small thrusters. Two of them push for four seconds, and the satellite begins to turn.",
-   "cap": "נתחיל בלוויין שלנו. הוא מרחף, ואנחנו רוצים לסובב אותו ב-30 מעלות. בצדדים שלו יש נחירים קטנים. שניים מהם דוחפים ארבע שניות, והלוויין מתחיל להסתובב."
+   "say": "Let's start with a task. The camera has to move from one field to another, so the satellite has to turn thirty degrees, and then stop. On its sides there are small nozzles that blow out gas. The gas goes out one way, and the satellite is pushed the other way.",
+   "cap": "נתחיל במשימה. המצלמה צריכה לעבור משדה לשדה, ולכן הלוויין צריך להסתובב 30 מעלות, ואז לעצור. בצדדים שלו יש נחירים קטנים שפולטים גז. הגז יוצא לצד אחד, והלוויין נדחף לצד השני."
+  },
+  {
+   "id": "k1",
+   "t": 67.345,
+   "d": 4.925,
+   "off": 0,
+   "file": "k1-en-ef8478-0d222c08-7.wav",
+   "cues": {
+    "fire": 67.345,
+    "off": 70.115
+   },
+   "say": "We run them for four seconds, and shut them off.",
+   "cap": "נפעיל אותם לארבע שניות, ונכבה."
   },
   {
    "id": "a2",
-   "t": 48.48,
-   "d": 13.562,
-   "off": 0.094,
-   "file": "a2-aae266963c.mp3",
+   "t": 73.37,
+   "d": 5.115,
+   "off": 0,
+   "file": "a2-en-ef8478-bca06de1-7.wav",
    "cues": {
-    "past": 56.585,
-    "sixty": 58.48,
-    "ninety": 59.421,
-    "never": 60.469
+    "guess": 77.65
    },
-   "say": "On the ground that would be enough. When you let go of an office chair, friction stops it. Here there is no floor, and no air. Thirty degrees go by. Sixty. Ninety. It will never stop by itself.",
-   "cap": "על הקרקע זה היה מספיק. כשעוזבים כיסא משרדי, החיכוך עוצר אותו. כאן אין רצפה ואין אוויר. עוברות 30 מעלות, 60, 90. הוא לעולם לא ייעצר לבד."
+   "say": "What will happen to the turning now? Try to guess.",
+   "cap": "מה יקרה עכשיו לסיבוב? נסו לנחש."
   },
   {
    "id": "a3",
-   "t": 62.742,
-   "d": 11.747,
-   "off": 0.094,
-   "file": "a3-0b4ad86646.mp3",
+   "t": 82.685,
+   "d": 23.11,
+   "off": 0,
+   "file": "a3-en-ef8478-04440c87-7.wav",
    "cues": {
-    "angle": 64.785,
-    "rate": 66.116,
-    "two": 68.159,
-    "stop": 73.804
+    "goes": 83.425,
+    "earth": 89.505,
+    "here": 96.875,
+    "thirty": 100.355,
+    "past": 103.875
    },
-   "say": "In space, a push does not buy an angle. It buys a rate. So every turn takes two pushes: one that starts it, and an equal one, the opposite way, that stops it.",
-   "cap": "בחלל, דחיפה לא קונה זווית. היא קונה קצב. לכן כל סיבוב בנוי משתי דחיפות: אחת שמתחילה, ועוד אחת, שווה והפוכה, שעוצרת."
+   "say": "It keeps going, at exactly the same rate. On Earth, the turning would die out, because something is always rubbing: the floor, the air, the axle. Here, there is nothing like that. There are the thirty degrees we wanted, and the satellite goes right past them.",
+   "cap": "הוא ממשיך, ובדיוק באותו קצב. על כדור הארץ הסיבוב היה דועך, כי משהו תמיד מחכך: הרצפה, האוויר, הציר. כאן אין שום דבר כזה. הנה הגענו ל-30 המעלות שרצינו, והלוויין ממשיך הלאה."
   },
   {
-   "id": "n1",
-   "t": 75.489,
-   "d": 11.922,
-   "off": 0.121,
-   "file": "n1-7e931ef365.mp3",
+   "id": "a4",
+   "t": 106.995,
+   "d": 32.415,
+   "off": 0,
+   "file": "a4-en-ef8478-d90985a6-7.wav",
    "cues": {
-    "torque": 84.804
+    "angle": 111.095,
+    "rate": 115.045,
+    "second": 119.485,
+    "again": 126.775,
+    "start": 128.945,
+    "between": 132.395,
+    "stop": 135.815,
+    "there": 136.825
    },
-   "say": "Here is the arithmetic of our turn. Each thruster pushes with one newton, thirty-eight centimetres from the centre. Together that is a torque of zero point seven six.",
-   "cap": "הנה החשבון של הסיבוב שלנו. כל נחיר דוחף בניוטון אחד, 38 סנטימטר מהמרכז. יחד זה מומנט של 0.76 ניוטון-מטר."
+   "say": "And that is the first idea. A push doesn't decide how far the satellite will turn. It decides how fast. So, in order to stop, we need a second push, exactly as strong as the first, in the opposite direction. Let's try again. One push starts the turn. Then the satellite turns on its own. And an opposite push stops it, at exactly thirty degrees.",
+   "cap": "וזה הרעיון הראשון. דחיפה לא קובעת כמה הלוויין יסתובב. היא קובעת באיזה קצב. ולכן, כדי לעצור, צריך דחיפה שנייה, חזקה בדיוק כמו הראשונה, ובכיוון ההפוך. ננסה שוב. דחיפה אחת מתחילה את הסיבוב. אחר כך הלוויין מסתובב לבד. ודחיפה הפוכה עוצרת אותו, בדיוק ב-30 מעלות."
   },
   {
-   "id": "n2",
-   "t": 87.911,
-   "d": 8.535,
-   "off": 0.081,
-   "file": "n2-ed94b3b4b8.mp3",
+   "id": "b1",
+   "t": 143.01,
+   "d": 29.465,
+   "off": 0,
+   "file": "b1-en-ef8478-6b3ea1f5-7.wav",
    "cues": {
-    "inertia": 93.825
+    "hands": 150.93,
+    "in": 153.07,
+    "out": 157.22,
+    "again": 161.21,
+    "nobody": 166.49,
+    "gone": 171.28
    },
-   "say": "What resists is the mass, and even more, how far it sits from the axis. That is the moment of inertia: one hundred and twenty.",
-   "cap": "מי שמתנגד הוא המסה, ועוד יותר המרחק שלה מהציר. זה ההתמד הסיבובי: 120."
+   "say": "For the second idea, let's leave the satellite for a moment, and go to the space station. Watch the hands. When they are close to the body, the turning is fast. When they stretch out to the sides, the turning slows down. And now they are close again, and the turning is fast again. Nobody pushed, and nobody braked. So where did the turning go in the middle?",
+   "cap": "בשביל הרעיון השני נעזוב לרגע את הלוויין, ונעבור לתחנת החלל. שימו לב לידיים. כשהן צמודות לגוף, הסיבוב מהיר. כשהן נפרשות לצדדים, הסיבוב מאט. ועכשיו שוב צמודות, והסיבוב שוב מהיר. אף אחד לא דחף, ואף אחד לא עצר. אז לאן נעלם הסיבוב באמצע?"
   },
   {
-   "id": "n3",
-   "t": 96.946,
-   "d": 9.731,
-   "off": 0.121,
-   "file": "n3-7cbedebffa.mp3",
+   "id": "b2",
+   "t": 173.775,
+   "d": 30.15,
+   "off": 0,
+   "file": "b2-en-ef8478-f217aada-7.wav",
    "cues": {
-    "rate": 100.71,
-    "time": 104.097
+    "far": 177.535,
+    "slow": 181.638,
+    "near": 184.038,
+    "fast": 187.203,
+    "area": 190.193,
+    "term": 197.046,
+    "amount": 201.138
    },
-   "say": "Divide the two, and four seconds of thrust give almost one and a half degrees a second. So thirty degrees take twenty-five seconds, braking included.",
-   "cap": "מחלקים, וארבע שניות של דחיפה נותנות כמעט מעלה וחצי בשנייה. לכן 30 מעלות לוקחות 25 שניות, כולל הבלימה."
+   "say": "It didn't go anywhere. When the hands are far out, the body is harder to turn, so it turns slowly. When they are close in, it is easier to turn, so it is fast. What doesn't change is the product: how hard it is to turn, times how fast it is turning. This is called angular momentum. You can think of it as the amount of turning in the body.",
+   "cap": "הוא לא נעלם. כשהידיים רחוקות, קשה יותר לסובב את הגוף, ולכן הוא מסתובב לאט. כשהן קרובות, קל יותר לסובב אותו, ולכן הוא מסתובב מהר. מה שלא משתנה הוא המכפלה: כמה קשה לסובב, כפול כמה מהר מסתובבים. לזה קוראים תנע זוויתי. אפשר לחשוב עליו בתור כמות הסיבוב שיש בגוף."
   },
   {
-   "id": "m1",
-   "t": 107.777,
-   "d": 12.177,
-   "off": 0.108,
-   "file": "m1-7a9e0f0e18.mp3",
+   "id": "b3",
+   "t": 205.325,
+   "d": 25.74,
+   "off": 0,
+   "file": "b3-en-ef8478-e1898957-7.wav",
    "cues": {
-    "in": 111.675,
-    "out": 114.108,
-    "again": 116.447
+    "spin": 210.135,
+    "open": 212.955,
+    "half": 214.875,
+    "same": 217.835,
+    "inside": 223.255,
+    "outside": 229.495
    },
-   "say": "Now watch an astronaut, floating in the space station. Arms in, she turns fast. Arms out, she slows down. And in again, faster. Nobody is pushing her.",
-   "cap": "עכשיו הביטו באסטרונאוטית שמרחפת בתחנת החלל. ידיים אסופות, והיא מסתובבת מהר. ידיים פרושות, והיא מאטה. ושוב אסופות, ושוב מהר. איש לא דוחף אותה."
+   "say": "The same thing happens to our satellite. It leaves the rocket already turning. Then its wings open, and it slows down to half. The rate changed, but the amount of turning did not. And that is the second idea: what happens inside the satellite can't create turning, and can't erase it either. Only a push from outside can.",
+   "cap": "אותו דבר קורה בלוויין שלנו. הוא נפרד מהמשגר כשהוא כבר מסתובב. ואז הכנפיים נפרשות, והקצב יורד לחצי. הקצב השתנה, אבל כמות הסיבוב לא. וזה הרעיון השני: מה שקורה בתוך הלוויין לא יכול ליצור סיבוב, וגם לא למחוק אותו. רק דחיפה מבחוץ יכולה."
   },
   {
-   "id": "m2",
-   "t": 120.555,
-   "d": 11.075,
-   "off": 0.094,
-   "file": "m2-34d1861dee.mp3",
+   "id": "c1",
+   "t": 234.465,
+   "d": 28.82,
+   "off": 0,
+   "file": "c1-en-ef8478-c643b98c-7.wav",
    "cues": {
-    "h": 123.552,
-    "inside": 126.563,
-    "outside": 130.797
+    "wheel": 240.185,
+    "rest": 245.555,
+    "zero": 248.985,
+    "spin": 252.305,
+    "sum": 257.495,
+    "body": 261.685
    },
-   "say": "What stays the same is the inertia, times the rate. It is called angular momentum. Nothing that happens inside a body can change it. Only a push from outside can.",
-   "cap": "מה שנשאר זהה הוא ההתמד כפול הקצב. קוראים לו תנע זוויתי. שום דבר שקורה בתוך הגוף לא יכול לשנות אותו. רק דחיפה מבחוץ."
+   "say": "Now let's put the two ideas together. Inside the satellite we place a wheel, and an electric motor that spins it. At the start everything is still, so the amount of turning is zero. Now the motor spins the wheel one way. But from inside we can't create turning, so the total has to stay zero. And so the satellite itself turns the other way.",
+   "cap": "ועכשיו נחבר את שני הרעיונות. שמים בתוך הלוויין גלגל, ומנוע חשמלי שמסובב אותו. בהתחלה הכול עומד, אז כמות הסיבוב היא אפס. עכשיו המנוע מסובב את הגלגל לצד אחד. אבל מבפנים אי אפשר ליצור סיבוב, ולכן הסכום חייב להישאר אפס. אז הלוויין עצמו מסתובב לצד השני."
   },
   {
-   "id": "m3",
-   "t": 132.43,
-   "d": 10.484,
-   "off": 0.108,
-   "file": "m3-e0541feafe.mp3",
+   "id": "c2",
+   "t": 264.085,
+   "d": 28.485,
+   "off": 0,
+   "file": "c2-en-ef8478-24cd348d-7.wav",
    "cues": {
-    "open": 137.82,
-    "half": 141.893
+    "small": 265.125,
+    "big": 270.885,
+    "there": 279.635,
+    "brake": 281.355,
+    "both": 284.315,
+    "sun": 289.365
    },
-   "say": "Our satellite does the same. It leaves the launcher at three turns a minute. Then its wings open, the inertia doubles, and it slows to one and a half.",
-   "cap": "גם הלוויין שלנו עושה את זה. הוא נפרד מהמשגר בשלושה סיבובים בדקה. ואז הכנפיים נפתחות, ההתמד גדל פי שניים, והוא מאט לאחד וחצי."
+   "say": "The wheel is small, so it spins thousands of times a minute. The satellite is big, so it moves slowly and gently, and that is exactly what you need to aim a camera. We have reached thirty degrees. We stop the wheel, and the satellite stops together with it. No gas, and no fuel. Only electricity, which comes from the Sun.",
+   "cap": "הגלגל קטן, ולכן הוא מסתובב אלפי פעמים בדקה. הלוויין גדול, ולכן הוא זז לאט ובעדינות, וזה בדיוק מה שצריך כדי לכוון מצלמה. הגענו ל-30 מעלות. עוצרים את הגלגל, והלוויין נעצר יחד איתו. בלי גז, ובלי דלק. רק חשמל, שמגיע מהשמש."
   },
   {
-   "id": "w1",
-   "t": 143.914,
-   "d": 10.444,
-   "off": 0.094,
-   "file": "w1-2bf6688033.mp3",
+   "id": "r1",
+   "t": 295.97,
+   "d": 18.46,
+   "off": 0,
+   "file": "r1-en-ef8478-1eca841e-7.wav",
    "cues": {
-    "wheel": 146.925,
-    "other": 153.726
+    "one": 299.82,
+    "two": 304.78,
+    "three": 308.42
    },
-   "say": "Now the trick that most satellites live by. Put a wheel inside, and spin it one way. The total has to stay zero, so the body turns the other way.",
-   "cap": "ועכשיו הטריק שרוב הלוויינים חיים ממנו. שמים בפנים גלגל, ומסובבים אותו לכיוון אחד. הסכום חייב להישאר אפס, ולכן הגוף מסתובב לכיוון השני."
+   "say": "Let's go over it once more. A push sets the rate, so every turn also needs a brake. The amount of turning doesn't change from inside. And because of that, a wheel that spins one way turns the satellite the other way.",
+   "cap": "נסכם. דחיפה קובעת את הקצב, ולכן אחרי כל סיבוב צריך גם לבלום. כמות הסיבוב לא משתנה מבפנים. לכן גלגל שמסתובב לצד אחד מסובב את הלוויין לצד השני."
   },
   {
-   "id": "w2",
-   "t": 155.958,
-   "d": 8.871,
-   "off": 0.108,
-   "file": "w2-f6f664e3b0.mp3",
+   "id": "r2",
+   "t": 316.03,
+   "d": 25.6,
+   "off": 0,
+   "file": "r2-en-ef8478-3e5597b0-7.wav",
    "cues": {
-    "stop": 155.958
+    "ex": 319.49,
+    "flip": 322.19,
+    "turn": 328.52,
+    "sim": 333.05,
+    "brake": 337.95,
+    "thirty": 340.25
    },
-   "say": "Stop the wheel, and the body stops with it, at a new angle. No fuel, and nothing to lean on. Only electricity from the Sun.",
-   "cap": "עוצרים את הגלגל, וגם הגוף נעצר, בזווית חדשה. בלי דלק ובלי משענת. רק חשמל מהשמש."
-  },
-  {
-   "id": "e1",
-   "t": 165.929,
-   "d": 18.226,
-   "off": 0.108,
-   "file": "e1-6a0d8d424f.mp3",
-   "cues": {
-    "energy": 173.644,
-    "bend": 179.396,
-    "heat": 183.657
-   },
-   "say": "So, back to Explorer One. Its angular momentum could not change, because nobody touched it from outside. But its energy could. Four long, thin antennas stuck out of its sides. With every turn they bent a little, and bending turns motion into heat.",
-   "cap": "ובחזרה לאקספלורר 1. התנע הזוויתי שלו לא יכול היה להשתנות, כי איש לא נגע בו מבחוץ. אבל האנרגיה שלו יכלה. ארבע אנטנות ארוכות ודקות בלטו מצדיו. בכל סיבוב הן התכופפו מעט, וכיפוף הופך תנועה לחום."
-  },
-  {
-   "id": "e2",
-   "t": 184.854,
-   "d": 13.226,
-   "off": 0.121,
-   "file": "e2-952284442a.mp3",
-   "cues": {
-    "largest": 193.725,
-    "end": 197.207
-   },
-   "say": "With the same angular momentum, but less and less energy, a body has only one way to go: to turn around the axis with the largest inertia. In a rod, that means end over end.",
-   "cap": "כשהתנע הזוויתי נשאר והאנרגיה הולכת ויורדת, לגוף יש רק לאן ללכת: לסיבוב סביב הציר שההתמד סביבו הכי גדול. במוט, זה סיבוב מקצה לקצה."
-  },
-  {
-   "id": "e3",
-   "t": 198.98,
-   "d": 5.255,
-   "off": 0.108,
-   "file": "e3-ef018e863a.mp3",
-   "cues": {
-    "no": 199.141
-   },
-   "say": "So no one flipped Explorer One. Its own antennas did it, one small bend after another.",
-   "cap": "אז איש לא הפך את אקספלורר 1. האנטנות שלו עשו את זה, כיפוף קטן אחרי כיפוף קטן."
-  },
-  {
-   "id": "e4",
-   "t": 205.436,
-   "d": 11.761,
-   "off": 0.108,
-   "file": "e4-0c560cee12.mp3",
-   "cues": {
-    "disc": 210.449,
-    "stayed": 216.659
-   },
-   "say": "Two years later, TIROS, the first weather satellite, was built as a flat disc. A disc already spins around its largest axis. It has nowhere to run, and it stayed.",
-   "cap": "שנתיים אחר כך נבנה TIROS, לוויין מזג האוויר הראשון, בצורת דיסק שטוח. דיסק כבר מסתובב סביב הציר עם ההתמד הגדול. אין לו לאן לברוח, והוא נשאר יציב."
-  },
-  {
-   "id": "t1",
-   "t": 218.296,
-   "d": 5.753,
-   "off": 0.188,
-   "file": "t1-598d9b0f26.mp3",
-   "cues": {
-    "one": 219.923
-   },
-   "say": "Three things to take with you. A push changes the rate, so every turn needs a start and a stop.",
-   "cap": "שלושה דברים לקחת. דחיפה משנה את הקצב, ולכן כל סיבוב צריך התחלה ועצירה."
-  },
-  {
-   "id": "t2",
-   "t": 224.649,
-   "d": 5.618,
-   "off": 0.108,
-   "file": "t2-30065751be.mp3",
-   "cues": {
-    "two": 224.649
-   },
-   "say": "Angular momentum does not change from inside. A wheel only passes it on to the body.",
-   "cap": "תנע זוויתי לא משתנה מבפנים. גלגל רק מעביר אותו לגוף."
-  },
-  {
-   "id": "t3",
-   "t": 230.867,
-   "d": 5.833,
-   "off": 0.108,
-   "file": "t3-2347a3a212.mp3",
-   "cues": {
-    "three": 230.867
-   },
-   "say": "And a body that loses energy ends up turning around the axis with the largest inertia.",
-   "cap": "וגוף שמאבד אנרגיה מסיים בסיבוב סביב הציר עם ההתמד הגדול."
-  },
-  {
-   "id": "t4",
-   "t": 237.7,
-   "d": 4.798,
-   "off": 0.094,
-   "file": "t4-f2c351e064.mp3",
-   "cues": {},
-   "say": "Now the satellite is in your hands. Stop it at exactly thirty degrees.",
-   "cap": "עכשיו הלוויין בידיים שלכם. עצרו אותו ב-30 מעלות בדיוק."
+   "say": "Later in this topic you will also meet Explorer One, a satellite that flipped over in space without anyone touching it, and you will find out why. And now it's your turn. In the first demonstration, the nozzles are in your hands. Give a push, and find out when to brake, so that you stop at exactly thirty degrees.",
+   "cap": "בהמשך הנושא תפגשו גם את Explorer 1, לוויין שהתהפך בחלל בלי שאיש נגע בו, ותגלו למה. ועכשיו תורכם. בהדגמה הראשונה אתם מפעילים את הנחירים. תנו דחיפה, ומצאו מתי צריך לבלום, כדי לעצור בדיוק אחרי 30 מעלות."
   }
  ],
  "caps": [
   [
-   0.6,
-   7.945,
+   0.62,
+   5.278,
    [
-    "הלילה האחרון של ינואר 1958. ארצות הברית",
-    "שולחת למסלול את הלוויין הראשון שלה."
+    "בנושא הקודם ראינו לאן הלוויין צריך לפנות."
    ]
   ],
   [
-   8.195,
-   13.737,
+   5.278,
+   8.899,
    [
-    "אקספלורר 1 היה מוט: שני מטרים",
-    "אורך, ורק 15 סנטימטרים עובי."
+    "עכשיו נשאל איך מסובבים אותו לשם."
    ]
   ],
   [
-   13.737,
-   21.36,
+   8.899,
+   12.933,
    [
-    "הוא תוכנן להסתחרר סביב הציר הארוך שלו,",
-    "כמו סביבון, כדי לפנות תמיד לאותו כיוון."
+    "זה נשמע פשוט, אבל הלוויין מרחף."
    ]
   ],
   [
-   21.61,
-   25.703,
+   12.933,
+   18.79,
    [
-    "אבל זמן קצר אחר כך אות הרדיו סיפר סיפור מוזר."
+    "אין לו רצפה לדחוף, ואין אוויר שיעצור אותו."
    ]
   ],
   [
-   25.703,
-   31.561,
+   19.26,
+   23.902,
    [
-    "המוט התגלגל מקצה לקצה, כמו מדחף.",
-    "איש לא נגע בו, ושום דבר לא פגע בו."
+    "נגיע לתשובה דרך שלושה רעיונות,"
    ]
   ],
   [
-   31.561,
-   34.318,
+   23.902,
+   26.283,
    [
-    "אז מי הפך את אקספלורר 1?"
+    "וכל אחד נשען על הקודם."
    ]
   ],
   [
-   35.468,
-   41.081,
+   26.283,
+   27.973,
    [
-    "נתחיל בלוויין שלנו. הוא מרחף,",
-    "ואנחנו רוצים לסובב אותו ב-30 מעלות."
+    "מה עושה דחיפה."
    ]
   ],
   [
-   41.081,
-   48.23,
+   27.973,
+   31.09,
    [
-    "בצדדים שלו יש נחירים קטנים. שניים מהם דוחפים",
-    "ארבע שניות, והלוויין מתחיל להסתובב."
+    "מה לא משתנה כשאף אחד לא דוחף."
    ]
   ],
   [
-   48.38,
-   54.442,
+   31.09,
+   35.043,
    [
-    "על הקרקע זה היה מספיק. כשעוזבים",
-    "כיסא משרדי, החיכוך עוצר אותו."
+    "ואיך גלגל קטן, שנמצא כולו בפנים,"
    ]
   ],
   [
-   54.442,
-   59.418,
+   35.043,
+   40.265,
    [
-    "כאן אין רצפה ואין אוויר.",
-    "עוברות 30 מעלות, 60, 90."
+    "מסובב לוויין שלם בלי לגעת בשום דבר בחוץ."
    ]
   ],
   [
-   59.418,
-   62.392,
+   41.235,
+   43.28,
    [
-    "הוא לעולם לא ייעצר לבד."
+    "נתחיל במשימה."
    ]
   ],
   [
-   62.642,
-   69.882,
+   43.28,
+   47.663,
    [
-    "בחלל, דחיפה לא קונה זווית. היא קונה",
-    "קצב. לכן כל סיבוב בנוי משתי דחיפות:"
+    "המצלמה צריכה לעבור משדה לשדה,"
    ]
   ],
   [
-   69.882,
-   74.839,
+   47.663,
+   54.723,
    [
-    "אחת שמתחילה, ועוד אחת, שווה והפוכה, שעוצרת."
+    "ולכן הלוויין צריך להסתובב 30 מעלות, ואז לעצור."
    ]
   ],
   [
-   75.389,
-   83.439,
+   54.723,
+   60.557,
    [
-    "הנה החשבון של הסיבוב שלנו. כל נחיר",
-    "דוחף בניוטון אחד, 38 סנטימטר מהמרכז."
+    "בצדדים שלו יש נחירים קטנים שפולטים גז."
    ]
   ],
   [
-   83.439,
-   87.761,
+   60.557,
+   66.195,
    [
-    "יחד זה מומנט של 0.76 ניוטון-מטר."
+    "הגז יוצא לצד אחד, והלוויין נדחף לצד השני."
    ]
   ],
   [
-   87.811,
-   93.424,
+   67.265,
+   72.62,
    [
-    "מי שמתנגד הוא המסה, ועוד יותר המרחק שלה מהציר."
+    "נפעיל אותם לארבע שניות, ונכבה."
    ]
   ],
   [
-   93.424,
-   96.796,
+   73.29,
+   77.653,
    [
-    "זה ההתמד הסיבובי: 120."
+    "מה יקרה עכשיו לסיבוב?"
    ]
   ],
   [
-   96.846,
-   102.464,
+   77.653,
+   78.835,
    [
-    "מחלקים, וארבע שניות של דחיפה",
-    "נותנות כמעט מעלה וחצי בשנייה."
+    "נסו לנחש."
    ]
   ],
   [
-   102.464,
-   107.027,
+   82.605,
+   86.635,
    [
-    "לכן 30 מעלות לוקחות 25 שניות, כולל הבלימה."
+    "הוא ממשיך, ובדיוק באותו קצב."
    ]
   ],
   [
-   107.677,
-   111.509,
+   86.635,
+   93.811,
    [
-    "עכשיו הביטו באסטרונאוטית שמרחפת בתחנת החלל."
+    "על כדור הארץ הסיבוב היה דועך, כי משהו תמיד מחכך:"
    ]
   ],
   [
-   111.509,
-   116.358,
+   93.811,
+   97.177,
    [
-    "ידיים אסופות, והיא מסתובבת מהר.",
-    "ידיים פרושות, והיא מאטה."
+    "הרצפה, האוויר, הציר."
    ]
   ],
   [
-   116.358,
-   120.305,
+   97.177,
+   100.152,
    [
-    "ושוב אסופות, ושוב מהר. איש לא דוחף אותה."
+    "כאן אין שום דבר כזה."
    ]
   ],
   [
-   120.455,
-   125.659,
+   100.152,
+   106.145,
    [
-    "מה שנשאר זהה הוא ההתמד כפול",
-    "הקצב. קוראים לו תנע זוויתי."
+    "הנה הגענו ל-30 המעלות שרצינו, והלוויין ממשיך הלאה."
    ]
   ],
   [
-   125.659,
-   129.839,
+   106.915,
+   109.303,
    [
-    "שום דבר שקורה בתוך הגוף לא יכול לשנות אותו."
+    "וזה הרעיון הראשון."
    ]
   ],
   [
-   129.839,
-   131.98,
+   109.303,
+   113.863,
    [
-    "רק דחיפה מבחוץ."
+    "דחיפה לא קובעת כמה הלוויין יסתובב."
    ]
   ],
   [
-   132.33,
-   137.818,
+   113.863,
+   116.431,
    [
-    "גם הלוויין שלנו עושה את זה. הוא",
-    "נפרד מהמשגר בשלושה סיבובים בדקה."
+    "היא קובעת באיזה קצב."
    ]
   ],
   [
-   137.818,
-   143.264,
+   116.431,
+   120.733,
    [
-    "ואז הכנפיים נפתחות, ההתמד גדל",
-    "פי שניים, והוא מאט לאחד וחצי."
+    "ולכן, כדי לעצור, צריך דחיפה שנייה,"
    ]
   ],
   [
-   143.814,
-   148.25,
+   120.733,
+   126.373,
    [
-    "ועכשיו הטריק שרוב הלוויינים",
-    "חיים ממנו. שמים בפנים גלגל,"
+    "חזקה בדיוק כמו הראשונה, ובכיוון ההפוך."
    ]
   ],
   [
-   148.25,
-   154.708,
+   126.373,
+   127.833,
    [
-    "ומסובבים אותו לכיוון אחד. הסכום חייב להישאר",
-    "אפס, ולכן הגוף מסתובב לכיוון השני."
+    "ננסה שוב."
    ]
   ],
   [
-   155.858,
-   160.841,
+   127.833,
+   130.693,
    [
-    "עוצרים את הגלגל, וגם הגוף נעצר, בזווית חדשה."
+    "דחיפה אחת מתחילה את הסיבוב."
    ]
   ],
   [
-   160.841,
-   165.179,
+   130.693,
+   133.931,
    [
-    "בלי דלק ובלי משענת. רק חשמל מהשמש."
+    "אחר כך הלוויין מסתובב לבד."
    ]
   ],
   [
-   165.829,
-   171.3,
+   133.931,
+   139.76,
    [
-    "ובחזרה לאקספלורר 1. התנע הזוויתי",
-    "שלו לא יכול היה להשתנות,"
+    "ודחיפה הפוכה עוצרת אותו, בדיוק ב-30 מעלות."
    ]
   ],
   [
-   171.3,
-   175.73,
+   142.93,
+   147.776,
    [
-    "כי איש לא נגע בו מבחוץ. אבל האנרגיה שלו יכלה."
+    "בשביל הרעיון השני נעזוב לרגע את הלוויין,"
    ]
   ],
   [
-   175.73,
-   181.636,
+   147.776,
+   150.023,
    [
-    "ארבע אנטנות ארוכות ודקות בלטו מצדיו.",
-    "בכל סיבוב הן התכופפו מעט,"
+    "ונעבור לתחנת החלל."
    ]
   ],
   [
-   181.636,
-   184.504,
+   150.023,
+   152.332,
    [
-    "וכיפוף הופך תנועה לחום."
+    "שימו לב לידיים."
    ]
   ],
   [
-   184.754,
-   191.322,
+   152.332,
+   156.605,
    [
-    "כשהתנע הזוויתי נשאר והאנרגיה הולכת",
-    "ויורדת, לגוף יש רק לאן ללכת:"
+    "כשהן צמודות לגוף, הסיבוב מהיר."
    ]
   ],
   [
-   191.322,
-   198.43,
+   156.605,
+   161.273,
    [
-    "לסיבוב סביב הציר שההתמד סביבו הכי",
-    "גדול. במוט, זה סיבוב מקצה לקצה."
+    "כשהן נפרשות לצדדים, הסיבוב מאט."
    ]
   ],
   [
-   198.88,
-   204.586,
+   161.273,
+   166.536,
    [
-    "אז איש לא הפך את אקספלורר 1. האנטנות שלו",
-    "עשו את זה, כיפוף קטן אחרי כיפוף קטן."
+    "ועכשיו שוב צמודות, והסיבוב שוב מהיר."
    ]
   ],
   [
-   205.336,
-   210.998,
+   166.536,
+   170.444,
    [
-    "שנתיים אחר כך נבנה TIROS, לוויין מזג",
-    "האוויר הראשון, בצורת דיסק שטוח."
+    "אף אחד לא דחף, ואף אחד לא עצר."
    ]
   ],
   [
-   210.998,
-   217.546,
+   170.444,
+   172.825,
    [
-    "דיסק כבר מסתובב סביב הציר עם ההתמד הגדול.",
-    "אין לו לאן לברוח, והוא נשאר יציב."
+    "אז לאן נעלם הסיבוב באמצע?"
    ]
   ],
   [
-   218.196,
-   224.399,
+   173.695,
+   176.023,
    [
-    "שלושה דברים לקחת. דחיפה משנה את הקצב,",
-    "ולכן כל סיבוב צריך התחלה ועצירה."
+    "הוא לא נעלם."
    ]
   ],
   [
-   224.549,
-   230.617,
+   176.023,
+   180.276,
    [
-    "תנע זוויתי לא משתנה מבפנים.",
-    "גלגל רק מעביר אותו לגוף."
+    "כשהידיים רחוקות, קשה יותר לסובב את הגוף,"
    ]
   ],
   [
-   230.767,
-   237.05,
+   180.276,
+   182.998,
    [
-    "וגוף שמאבד אנרגיה מסיים בסיבוב",
-    "סביב הציר עם ההתמד הגדול."
+    "ולכן הוא מסתובב לאט."
    ]
   ],
   [
-   237.6,
-   242.849,
+   182.998,
+   186.044,
    [
-    "עכשיו הלוויין בידיים שלכם.",
-    "עצרו אותו ב-30 מעלות בדיוק."
+    "כשהן קרובות, קל יותר לסובב אותו,"
+   ]
+  ],
+  [
+   186.044,
+   187.938,
+   [
+    "ולכן הוא מסתובב מהר."
+   ]
+  ],
+  [
+   187.938,
+   192.998,
+   [
+    "מה שלא משתנה הוא המכפלה: כמה קשה לסובב,"
+   ]
+  ],
+  [
+   192.998,
+   195.764,
+   [
+    "כפול כמה מהר מסתובבים."
+   ]
+  ],
+  [
+   195.764,
+   198.578,
+   [
+    "לזה קוראים תנע זוויתי."
+   ]
+  ],
+  [
+   198.578,
+   204.275,
+   [
+    "אפשר לחשוב עליו בתור כמות הסיבוב שיש בגוף."
+   ]
+  ],
+  [
+   205.245,
+   208.377,
+   [
+    "אותו דבר קורה בלוויין שלנו."
+   ]
+  ],
+  [
+   208.377,
+   211.841,
+   [
+    "הוא נפרד מהמשגר כשהוא כבר מסתובב."
+   ]
+  ],
+  [
+   211.841,
+   215.737,
+   [
+    "ואז הכנפיים נפרשות, והקצב יורד לחצי."
+   ]
+  ],
+  [
+   215.737,
+   219.949,
+   [
+    "הקצב השתנה, אבל כמות הסיבוב לא."
+   ]
+  ],
+  [
+   219.949,
+   222.143,
+   [
+    "וזה הרעיון השני:"
+   ]
+  ],
+  [
+   222.143,
+   226.698,
+   [
+    "מה שקורה בתוך הלוויין לא יכול ליצור סיבוב,"
+   ]
+  ],
+  [
+   226.698,
+   228.61,
+   [
+    "וגם לא למחוק אותו."
+   ]
+  ],
+  [
+   228.61,
+   231.415,
+   [
+    "רק דחיפה מבחוץ יכולה."
+   ]
+  ],
+  [
+   234.385,
+   237.991,
+   [
+    "ועכשיו נחבר את שני הרעיונות."
+   ]
+  ],
+  [
+   237.991,
+   244.627,
+   [
+    "שמים בתוך הלוויין גלגל, ומנוע חשמלי שמסובב אותו."
+   ]
+  ],
+  [
+   244.627,
+   249.528,
+   [
+    "בהתחלה הכול עומד, אז כמות הסיבוב היא אפס."
+   ]
+  ],
+  [
+   249.528,
+   253.223,
+   [
+    "עכשיו המנוע מסובב את הגלגל לצד אחד."
+   ]
+  ],
+  [
+   253.223,
+   256.417,
+   [
+    "אבל מבפנים אי אפשר ליצור סיבוב,"
+   ]
+  ],
+  [
+   256.417,
+   259.7,
+   [
+    "ולכן הסכום חייב להישאר אפס."
+   ]
+  ],
+  [
+   259.7,
+   263.635,
+   [
+    "אז הלוויין עצמו מסתובב לצד השני."
+   ]
+  ],
+  [
+   264.005,
+   270.004,
+   [
+    "הגלגל קטן, ולכן הוא מסתובב אלפי פעמים בדקה."
+   ]
+  ],
+  [
+   270.004,
+   274.844,
+   [
+    "הלוויין גדול, ולכן הוא זז לאט ובעדינות,"
+   ]
+  ],
+  [
+   274.844,
+   279.159,
+   [
+    "וזה בדיוק מה שצריך כדי לכוון מצלמה."
+   ]
+  ],
+  [
+   279.159,
+   281.263,
+   [
+    "הגענו ל-30 מעלות."
+   ]
+  ],
+  [
+   281.263,
+   285.94,
+   [
+    "עוצרים את הגלגל, והלוויין נעצר יחד איתו."
+   ]
+  ],
+  [
+   285.94,
+   288.912,
+   [
+    "בלי גז, ובלי דלק."
+   ]
+  ],
+  [
+   288.912,
+   292.92,
+   [
+    "רק חשמל, שמגיע מהשמש."
+   ]
+  ],
+  [
+   295.89,
+   299.83,
+   [
+    "נסכם."
+   ]
+  ],
+  [
+   299.83,
+   301.724,
+   [
+    "דחיפה קובעת את הקצב,"
+   ]
+  ],
+  [
+   301.724,
+   304.826,
+   [
+    "ולכן אחרי כל סיבוב צריך גם לבלום."
+   ]
+  ],
+  [
+   304.826,
+   308.456,
+   [
+    "כמות הסיבוב לא משתנה מבפנים."
+   ]
+  ],
+  [
+   308.456,
+   314.78,
+   [
+    "לכן גלגל שמסתובב לצד אחד מסובב את הלוויין לצד השני."
+   ]
+  ],
+  [
+   315.95,
+   321.221,
+   [
+    "בהמשך הנושא תפגשו גם את Explorer 1,"
+   ]
+  ],
+  [
+   321.221,
+   327.7,
+   [
+    "לוויין שהתהפך בחלל בלי שאיש נגע בו, ותגלו למה."
+   ]
+  ],
+  [
+   327.7,
+   329.995,
+   [
+    "ועכשיו תורכם."
+   ]
+  ],
+  [
+   329.995,
+   335.431,
+   [
+    "בהדגמה הראשונה אתם מפעילים את הנחירים."
+   ]
+  ],
+  [
+   335.431,
+   338.98,
+   [
+    "תנו דחיפה, ומצאו מתי צריך לבלום,"
+   ]
+  ],
+  [
+   338.98,
+   341.98,
+   [
+    "כדי לעצור בדיוק אחרי 30 מעלות."
    ]
   ]
  ],
  "clips": {
-  "lab": 78,
-  "listen": 84,
-  "launch": 156,
   "arms": 432,
   "night": 408,
   "ocean": 330
