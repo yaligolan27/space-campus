@@ -106,9 +106,21 @@
    ]
   },
   "t5": {
-   "title": "סרטון סיכום: מאזן החום של הלוויין שלנו",
+   "title": "למה דלת סגורה מסיימת טיסה לחלל?",
    "minutes": 5,
-   "outline": "מקרן ליום החם, מחממים ליום הקר, ותרמוסטט שלא נתקע."
+   "outline": "אפריל 1981, הטיסה הראשונה של מעבורת החלל. שעתיים אחרי השיגור פותחים דלתות ענקיות, אף שאין מה לשחרר. אם הן לא נפתחות, חוזרים הביתה באותו יום. בדרך לתשובה: מאזן החום, היום החם והיום הקר, ומתג אחד שנתקע.",
+   "src": "videos/t5-en.mp4",
+   "poster": "videos/t5-en-poster.jpg",
+   "script": "courses/spaceeng/chapters/05-thermal/videos/t5.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t5-en.mp4",
+     "poster": "videos/t5-en-poster.jpg"
+    }
+   ]
   },
   "t6": {
    "title": "איך קופאים ליד השמש, בלי מקרר?",
@@ -124,6 +136,23 @@
      "note": "קריינות באנגלית, כתוביות בעברית",
      "src": "videos/t6-en.mp4",
      "poster": "videos/t6-en-poster.jpg"
+    }
+   ]
+  },
+  "summary": {
+   "title": "למה חתיכת הבד עבדה",
+   "minutes": 3,
+   "outline": "חוזרים אל Skylab, הפעם עם כל הכלים של הפרק: איך חום יוצא בלי אוויר, שני המספרים של הזהב, האיזון שעוצר את ההתחממות, והחזקה הרביעית. מחשבים כמה חום הבד עצר, ועונים על שאלת הפרק עם הלוויין שלנו.",
+   "src": "videos/summary-en.mp4",
+   "poster": "videos/summary-en-poster.jpg",
+   "script": "courses/spaceeng/chapters/05-thermal/videos/summary.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/summary-en.mp4",
+     "poster": "videos/summary-en-poster.jpg"
     }
    ]
   }
