@@ -241,10 +241,10 @@ for (const [name, width, height, phone] of [['computer', 1000, 620, false], ['ph
   await f.ctx.close();
 
   /* the page was opened inside another app: Google would refuse there, so the button goes to the account page, which says what to do */
-  const n = await open({ auth: { mode: 'inside', note: null } });
-  const [told] = await Promise.all([n.page.waitForRequest((r) => r.isNavigationRequest() && /\/account\//.test(r.url()), { timeout: 40000 }).then((r) => r.url(), () => 'no request, ' + n.page.url()), n.page.click(HOME)]);
+  const app = await open({ auth: { mode: 'inside', note: null } });
+  const [told] = await Promise.all([app.page.waitForRequest((r) => r.isNavigationRequest() && /\/account\//.test(r.url()), { timeout: 40000 }).then((r) => r.url(), () => 'no request, ' + app.page.url()), app.page.click(HOME)]);
   check('way in: inside another app the button leads to the account page and does not ask Google', told === WANT, told);
-  await n.ctx.close();
+  await app.ctx.close();
 
   const m = await open({ auth: { mode: 'go', note: { n: 'נועה', r: true, at: Date.now() + 1e9 } } });
   const back = await m.page.evaluate(() => { const a = document.querySelector('.first .go'); return { label: a.textContent.trim(), href: a.href, all: [...document.querySelectorAll('.go,.in')].every((x) => x.href === a.href), left: document.querySelectorAll('[data-signin]').length }; });

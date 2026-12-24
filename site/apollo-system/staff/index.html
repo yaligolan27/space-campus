@@ -2523,7 +2523,7 @@ var App = (function () {
     if (user) A.userReady().then(function (on) { if (!on) return; user.appendChild(userForm(o.onUser)); if (foot && o.footUser) foot.textContent = o.footUser; });
     /* inside another app Google does not let anyone in: the line under the title says what does work there */
     var text = h('p', {}, o.text);
-    if (A.embedded()) {
+    if (A.embedded && A.embedded()) {
       text.textContent = 'הקישור נפתח בתוך אפליקציה אחרת, ושם Google חוסם את הכניסה. פותחים את העמוד בדפדפן.';
       if (user) A.userReady().then(function (on) { if (on) text.textContent = 'הקישור נפתח בתוך אפליקציה אחרת, ושם Google חוסם את הכניסה. פותחים את העמוד בדפדפן, או נכנסים עם שם משתמש.'; });
     }
