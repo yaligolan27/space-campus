@@ -15,7 +15,7 @@
         invitation is shown locked, a hidden one only to who runs it; a trainee is led to the system of the course
      3. the daily practice: what waits today, the days in a row; the round runs on its own address and closes back
      4. the progress: one sentence, every course with its chapters, the details of the account and their editing
-     5. the settings: the worlds; the length of the daily practice and its reminder; the speed of the films, whether they
+     5. the settings: the way to the look; the length of the daily practice and its reminder; the speed of the films, whether they
         begin by themselves, the sounds; the details, the other devices, what is kept, asking to delete the account
      6. writing to the team: the questionnaires come from the database, what is required, the confirmation that the course
         is unclassified, what was sent, the answers of the team; before the database has them, a plain note
@@ -594,7 +594,10 @@ const foldOf = (page, name) => page.locator('main details.fold').filter({ has: p
 const kept5 = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('campus:set') || 'null'));
 {
   const { page, done } = await open('/settings');
-  check('the settings open on the worlds to choose from; what is chosen alone is folded', await page.locator('#mylook .lk[data-pick]').first().isVisible() && await count(page, '#mylook details.fold[open]') === 0 && /העולם שלי[\s\S]*לבחור לבד צבעים, רקע וגופן[\s\S]*תרגול יומי[\s\S]*סרטונים וצלילים[\s\S]*החשבון שלי[\s\S]*מה נשמר עליי[\s\S]*מחיקת החשבון/.test(await text(page, 'main')), await text(page, 'main'));
+  check('the settings: one row for everything about the look, then the rest', await page.locator('main .set-go[href="#/settings/look"]').isVisible() && await count(page, 'main [data-pick]') === 0 && /עיצוב המערכת[\s\S]*תרגול יומי[\s\S]*סרטונים וצלילים[\s\S]*החשבון שלי[\s\S]*מה נשמר עליי[\s\S]*מחיקת החשבון/.test(await text(page, 'main')), await text(page, 'main'));
+  await page.click('main .set-go'); await drawn(page);
+  check('it opens the look, all of it on one screen, with a way back to the settings', await where(page) === '#/settings/look' && /עיצוב המערכת/.test(await text(page, 'main h1')) && await page.locator('main .lk[data-pick]').first().isVisible() && await count(page, 'main details.fold') === 0 && same(await hrefs(page, HERE), ['#/settings']) && await count(page, 'main a[href="#/settings"]') === 1);
+  await page.click('main a[href="#/settings"]'); await drawn(page);
   /* the sounds of the site (maslul/fx.js) have their one switch here; a regular screen carries no sound button */
   const sw = page.locator('main button.sw[data-fx-sound]');
   check('the sounds: one switch, on at first', await sw.count() === 1 && await page.locator('[data-fx-sound]').count() === 1 && await sw.getAttribute('aria-pressed') === 'true' && /צלילים: פועלים/.test(await sw.getAttribute('aria-label')));

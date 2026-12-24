@@ -664,8 +664,12 @@
   /* how a topic is read (the user, 2026-12-24: "more academic", and more than one way to choose from): data-read, which lesson.js
      and reading.css follow. A study page is what somebody who chose nothing has */
   var READS = [{ id: 'page', n: 'דף לימוד' }, { id: 'full', n: 'מסך מלא' }];
-  var DAY = matchMedia('(prefers-color-scheme:light)'), CAN_DAY = !!(window.CSS && CSS.registerProperty && CSS.supports('color', 'light-dark(#000,#fff)'));      /* an old browser stays in the dark, and is not offered the choice */
-  function dayOn(m) { return CAN_DAY && (m === 'light' || (m === 'auto' && DAY.matches)); }
+  /* Built, and waiting for the user to try them first: the light mode, and the study page. While this is false nobody is offered
+     them: the campus is dark, and a topic is read on the full screen */
+  var DAY_LIVE = false, READS_LIVE = false;
+  if (!READS_LIVE) READS = READS.slice(-1);
+  var BRIGHT = matchMedia('(prefers-color-scheme:light)'), CAN_DAY = DAY_LIVE && !!(window.CSS && CSS.registerProperty && CSS.supports('color', 'light-dark(#000,#fff)'));      /* an old browser stays in the dark, and is not offered the choice */
+  function dayOn(m) { return CAN_DAY && (m === 'light' || (m === 'auto' && BRIGHT.matches)); }
   function isDay() { return R.getAttribute('data-theme') === 'light'; }
   var LOOK_SEEN = null;                                                       /* the value the screen shows now */
   function lookRaw() { try { return localStorage.getItem(LOOK_KEY) || ''; } catch (e) { return ''; } }
@@ -688,7 +692,7 @@
     window.dispatchEvent(new Event('resize'));                                /* the two modes are arranged differently: what is measured (the wheel, the sky, a topic) is measured again */
     getComputedStyle(BG).getPropertyValue('--wx'); BG.style.transition = '';
   }
-  if (DAY.addEventListener) DAY.addEventListener('change', function () { if (lookNow().m === 'auto') lookShow(); });
+  if (BRIGHT.addEventListener) BRIGHT.addEventListener('change', function () { if (lookNow().m === 'auto') lookShow(); });
   function lookMark(k) {                                                     /* the samples of what is picked are marked, and the name of each stands beside its heading */
     [].forEach.call(document.querySelectorAll('[data-pick]'), function (b) {
       var v = b.getAttribute('data-pick').split(':');
@@ -4790,7 +4794,7 @@
     function part(key, name, tiles, say) { return '<section class="lks-p" aria-label="' + esc(name) + '"><h2>' + esc(name) + (say ? ' <span data-picked="' + key + '">' + esc(pickedName(key)) + '</span>' : '') + '</h2>' + tiles + '</section>'; }
     APP.innerHTML = bar(pr) + '<main class="wrap lks" id="main"><a class="back" href="' + setHref() + '">' + ic('chev', 'flip') + 'הגדרות</a>' +
       '<div class="lks-h"><h1>עיצוב המערכת</h1><button type="button" class="lnk" data-pick-any>' + ic('mix') + 'הפתעה</button></div>' +
-      '<div class="lks-2">' + (CAN_DAY ? part('m', 'בהיר או חשוך', modeTiles()) : '') + part('r', 'קריאה של נושא', readTiles()) + '</div>' + part('b', 'רקע', skyTiles()) + part('c', 'צבעים', lookTiles(), true) + part('f', 'גופן', fontTiles()) +
+      (CAN_DAY || READS[1] ? '<div class="lks-2">' + (CAN_DAY ? part('m', 'בהיר או חשוך', modeTiles()) : '') + (READS[1] ? part('r', 'קריאה של נושא', readTiles()) : '') + '</div>' : '') + part('b', 'רקע', skyTiles()) + part('c', 'צבעים', lookTiles(), true) + part('f', 'גופן', fontTiles()) +
       '<p class="set-src">הבחירה נשמרת בחשבון ומופיעה בכל מכשיר. לכל קורס, פרק ונושא יש צילום משלו, והוא לא משתנה. הצילומים: נאס״א, <bdi>ESA</bdi>, <bdi>STScI</bdi>, ושביל החלב: <bdi>ESO/S. Brunier</bdi>. מפת הכוכבים: <bdi>d3-celestial</bdi>.</p></main>' + tabbar(pr);
     backdrop(SP.sys ? SYS_WALL : C.cat.wall, 'look');
     [].forEach.call(APP.querySelectorAll('.lk-g'), function (g) {              /* a phone: a row that goes on under the edge opens where the learner's own choice is */
@@ -4802,7 +4806,7 @@
   function lookRow() {
     var k = lookNow(), b = byId(SKIES, k.b);
     return '<a class="set-go" href="' + setHref() + '/look"><span class="lk-w" data-look="' + esc(k.c) + '" aria-hidden="true">' + skyOf(b) + '<i class="h"></i></span>' +
-      '<span class="grow"><b>עיצוב המערכת</b><small>' + (CAN_DAY ? 'בהיר או חשוך, ' : '') + 'רקע, צבעים, גופן ודרך הקריאה</small></span>' + ic('chev') + '</a>';
+      '<span class="grow"><b>עיצוב המערכת</b><small>' + (CAN_DAY ? 'בהיר או חשוך, ' : '') + (READS[1] ? 'רקע, צבעים, גופן ודרך הקריאה' : 'רקע, צבעים וגופן') + '</small></span>' + ic('chev') + '</a>';
   }
   function settingsScreen() {
     var s = state(), pr = practice(s), fx = window.CampusFx;
