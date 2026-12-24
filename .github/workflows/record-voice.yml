@@ -69,6 +69,7 @@ jobs:
           N="$(nproc)" HEAR=python python tools/video/film/speak.py "$FILM" "$RUNNER_TEMP/voice" --lang "$VLANG" --voice "tools/video/film/voices/$VOICE.wav" --rows "$ROWS"
           ls -la "$RUNNER_TEMP/voice"
       - uses: actions/upload-artifact@v4
+        if: always()              # גם מה שהוקלט לפני שמשהו נעצר נשמר
         with:
           name: voice-${{ matrix.p.film }}-${{ matrix.p.lang }}-${{ matrix.p.n }}
           path: ${{ runner.temp }}/voice/

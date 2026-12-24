@@ -24,7 +24,7 @@ EAR = {"he": "ivrit-ai/whisper-large-v3-turbo-ct2", "en": "Systran/faster-whispe
 STYLE = "A calm and friendly teacher. Speaks slowly and very clearly, explains one step at a time, with short rests between sentences"
 LEAD, TAIL, GAP, SR = 0.7, 2.0, 0.8, 48000
 REST = {".": 0.62, "?": 0.75, "!": 0.62, ":": 0.42, ",": 0.22}      # the shortest rest after a stop, in seconds
-GOOD, TRIES = 0.985, 4
+GOOD, TRIES = 0.985, 4                      # a recording is good when so much of the text is heard in it; three letters are always forgiven, because the listener makes mistakes too
 CALM = 152                                  # English words a minute between rests, at most: a row that came out faster is slowed a little, which is not heard
 LINE = 52                                   # letters in a caption, at most: one large line, so the picture stays free
 
@@ -163,7 +163,7 @@ def main():
     for f in sorted(work.glob("takes*.json")): [takes.setdefault(k, []).extend(g for g in v if g["file"] not in [x["file"] for x in takes.get(k, [])]) for k, v in json.loads(f.read_text()).items()]
     said = lambda r: r[2] if he else r[1]; key = lambda r: f"{r[0]}-{o.lang}-{tag}-{hashlib.md5(spoken(said(r)).encode()).hexdigest()[:8]}"; model = None
     for turn in range(TRIES):                             # everything is recorded, then listened to at once, and what did not fit is recorded again
-        need = [r for r in rows if not takes.get(key(r)) or (turn == 0 and r[0] in again) or max(g["fit"] for g in takes[key(r)]) < GOOD]; new = []
+        need = [r for r in rows if not takes.get(key(r)) or (turn == 0 and r[0] in again) or max(g["fit"] for g in takes[key(r)]) < min(GOOD, 1 - 3 / len(loose(clean(said(r)), o.lang)))]; new = []
         if not need or o.only_clock: break
         if model is None:
             import torch, random
