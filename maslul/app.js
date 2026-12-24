@@ -914,7 +914,7 @@
      u the address, m the address its screens begin with, i the icon and t the short name on a phone, b a mark beside the name,
      wide: only on a wide screen. */
   function places(pr) {
-    var h = hint() || {}, due = pr && pr.k === 'due' ? '<span class="badge dot" aria-label="התרגול של היום מחכה"></span>' : '';
+    var h = hint() || {}, due = pr && pr.k === 'due' ? '<span class="badge" aria-label="' + DUE_SAY + '">1</span>' : '';
     if (!SP.sys) return [{ u: '#/', i: 'book', n: 'הקורסים' }, { u: '#/practice', i: 'soon', n: 'תרגול יומי', b: due }, { u: '#/me', i: 'chart', n: 'ההתקדמות שלי', t: 'ההתקדמות' }]
       .concat(manages() ? [{ u: '#/manage', i: 'key', n: manageWord(true), t: manageWord(false), b: inboxBadge() }] : []);
     /* the course staff on a phone: the commanders' system is their daily tool, in the place of the practice */
@@ -950,6 +950,39 @@
       '<nav aria-label="עוד">' + M.map(function (r, i) { return row('menu-i', r, i === at); }).join('') + '</nav>' +
       '<button type="button" class="menu-i" data-out>התנתקות</button></div></div></header>';
   }
+  /* What waits stands in a red circle beside its place, as a message does in WhatsApp (the user, 2026-12-24): the practice of
+     today is one, until it is done, and whoever answers for the campus or a course sees how many ask. badgeAt() changes it in place, on a screen that
+     is not drawn again. outside() shows that the practice waits also where the screen itself is not seen: in the name and the
+     icon of the browser's tab, and on the icon of a campus that was installed as an app (where the browser can). */
+  var DUE_SAY = 'התרגול של היום מחכה', OUT = { on: null, n: 'קמפוס חלל', was: '', red: '' };
+  function badgeAt(u, n, say) {
+    [].forEach.call(document.querySelectorAll('#bar .nav-i[href="' + u + '"],.tabbar .tab[href="' + u + '"]'), function (a) {
+      var b = a.querySelector('.badge');
+      if (!n) { if (b) b.remove(); return; }
+      if (!b) { b = document.createElement('span'); b.className = 'badge'; a.appendChild(b); }
+      if (b.textContent !== String(n)) { b.textContent = n; b.setAttribute('aria-label', say); }
+    });
+  }
+  function tabName() { document.title = (OUT.on ? '(1) ' : '') + OUT.n; }
+  function outside() {
+    var on = practice(state()).k === 'due', l = document.querySelector('link[rel="icon"]'), N = navigator, p;
+    if (on === OUT.on) return;
+    OUT.on = on; badgeAt(SP.practice, on ? 1 : 0, DUE_SAY);
+    tabName();
+    try { p = on ? N.setAppBadge && N.setAppBadge(1) : N.clearAppBadge && N.clearAppBadge(); if (p) p.catch(function () {}); } catch (e) {}
+    if (!l) return;
+    OUT.was = OUT.was || l.getAttribute('href');
+    if (!on || OUT.red) { l.setAttribute('href', on ? OUT.red : OUT.was); return; }
+    var im = new Image();                         /* the same icon with a red circle in its corner, drawn once */
+    im.onload = function () {
+      var c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 64;
+      function spot(r, how) { x.globalCompositeOperation = how; x.beginPath(); x.arc(47, 17, r, 0, 7); x.fill(); }
+      x.drawImage(im, 0, 0, 64, 64); x.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--note'); spot(21, 'destination-out'); spot(16, 'source-over');
+      OUT.red = c.toDataURL(); if (OUT.on) l.setAttribute('href', OUT.red);
+    };
+    im.src = OUT.was;
+  }
+  setInterval(function () { if (C) outside(); }, 6e5);      /* a tab that stayed open since yesterday says in the morning that a practice waits */
   function inboxBadge() {                        /* what waits for an answer (the account note): inquiries and accounts, and requests for a course */
     var h = hint() || {}, n = h.a || h.o ? +h.ib || 0 : 0;
     return n ? '<span class="badge" aria-label="' + esc(n + ' מחכים לטיפול') + '">' + n + '</span>' : '';
@@ -1620,7 +1653,7 @@
     focus(o, '<div class="done-s"' + (e.kind ? ' data-end="' + e.kind + '"' : '') + '><h1>' + esc(e.h) + '</h1>' + e.p.filter(Boolean).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + (e.more || '') + (e.week || '') +
       '<div class="acts"><a class="btn" href="' + esc(e.go[0]) + '">' + esc(e.go[1]) + '</a>' + (e.or ? '<a class="lnk" href="' + esc(e.or[0]) + '">' + esc(e.or[1]) + '</a>' : '') + '</div>' + (e.note ? '<p class="note">' + esc(e.note) + '</p>' : '') + '</div>', o.trip);
     if (e.rim) toWindow(e.rim);
-    heading();
+    heading(); outside();
   }
   function failed(o, what) { focus(o, '<div class="done-s"><h1>' + esc(what) + '</h1><p>אולי החיבור נפל לרגע. כדאי לנסות שוב.</p><div class="acts"><a class="btn" href="' + esc(location.hash) + '">לנסות שוב</a></div></div>'); }
   function waiting(o) { focus(o, '<p class="app-load">טוען…</p>'); }
@@ -4911,12 +4944,7 @@
   /* the management screens handled something: the number beside their row follows, in place (nothing is drawn again),
      and the account note is read again so the next screen shows the same number */
   function inboxShow(n) {
-    [].forEach.call(document.querySelectorAll('#bar .nav-i[href="#/manage"],.tabbar .tab[href="#/manage"]'), function (a) {
-      var b = a.querySelector('.badge');
-      if (!n) { if (b) b.remove(); return; }
-      if (!b) { b = document.createElement('span'); b.className = 'badge'; a.appendChild(b); }
-      if (b.textContent !== String(n)) { b.textContent = n; b.setAttribute('aria-label', n + ' מחכים לטיפול'); }
-    });
+    badgeAt('#/manage', n, n + ' מחכים לטיפול');
     var h = hint() || {}, A = window.CampusAuth;
     if ((+h.ib || 0) !== n && A && A.me) A.me(true).catch(function () {});
   }
@@ -4946,7 +4974,7 @@
   }
 
   /* the two spaces have two names: on the tab of the browser, and under the icon when the screen is saved on a phone as an app */
-  function spaceName(n) { var m = document.querySelector('meta[name="apple-mobile-web-app-title"]'); document.title = n; if (m) m.setAttribute('content', n); }
+  function spaceName(n) { var m = document.querySelector('meta[name="apple-mobile-web-app-title"]'); OUT.n = n; tabName(); if (m) m.setAttribute('content', n); }
   /* ---------- the router ---------- */
   function route() {
     var h = location.hash || '#/', m, sys = /^#\/sys(\/|$)/.test(h), was = SP, wasC = C, ch, shut = null, mo = moonWas();
@@ -5003,7 +5031,7 @@
     else campus();
     if (!BG_ASKED) photo('');
     LEFT = null;
-    friends(); if (WAY) return;                  /* a topic is on its way, and the screen before it is still here */
+    friends(); outside(); if (WAY) return;       /* a topic is on its way, and the screen before it is still here */
     markNav(); moonGoes(mo);
     APP.removeAttribute('aria-busy');
     WARM = setTimeout(function () { var a = APP.querySelector('.lead a.btn'); warm(a && a.getAttribute('href')); if (APP.querySelector('.day:not(.off)')) moonMap(720); }, 600);
