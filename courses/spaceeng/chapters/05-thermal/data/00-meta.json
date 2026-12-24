@@ -21,24 +21,72 @@
  ],
  "videos": {
   "opening": {
-   "title": "סרטון פתיחה: השמשייה שהצילה תחנת חלל",
+   "title": "חתיכת הבד שהצילה תחנת חלל",
    "minutes": 3,
-   "outline": "Skylab, 63 שניות אחרי ההמראה: קליפה דקה נתלשה, ובפנים 54 מעלות. למה חתיכת בד הספיקה, ומה זה מלמד על הלוויין שלנו."
+   "outline": "מאי 1973: תחנת החלל Skylab מאבדת בדרך למעלה את המגן שלה, והופכת לתנור. אחרי עשרה ימים מצילה אותה חתיכת בד. ומשם: השאלה של פרק 5, למה היא חשובה ללוויין שלנו, ומפת הנושאים.",
+   "src": "videos/opening-en.mp4",
+   "poster": "videos/opening-en-poster.jpg",
+   "script": "courses/spaceeng/chapters/05-thermal/videos/opening.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/opening-en.mp4",
+     "poster": "videos/opening-en-poster.jpg"
+    }
+   ]
   },
   "t1": {
-   "title": "סרטון סיכום: איך חום זז בלי אוויר",
-   "minutes": 4,
-   "outline": "מחשב שהתחמם במאות מעלות, רגל מסיבי זכוכית, החלל השחור, ושמיכה של אוויר כלום."
+   "title": "בחלל קר. אז למה צריך לקרר?",
+   "minutes": 5,
+   "outline": "משאבה אחת נעצרת, ובתחנת החלל מתחילים לכבות מחשבים כדי שלא יתחממו. בדרך לתשובה: למה מחשב שמוציאים לחלל לא קופא אלא מגיע ל-225 מעלות, שלוש הדרכים של החום, 20 ואט שמטפסים ברגליים של מצלמה, ושמיכה מיריעות שלא נוגעות זו בזו.",
+   "src": "videos/t1-en.mp4",
+   "poster": "videos/t1-en-poster.jpg",
+   "script": "courses/spaceeng/chapters/05-thermal/videos/t1.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t1-en.mp4",
+     "poster": "videos/t1-en-poster.jpg"
+    }
+   ]
   },
   "t2": {
-   "title": "סרטון סיכום: מאיפה בא החום",
+   "title": "מי האיר את הסופה?",
    "minutes": 4,
-   "outline": "השמש שנודדת בין הדפנות, כדור הארץ שמחמם גם בלילה, ינואר, והחשמל שנגמר כחום."
+   "outline": "לילה של ספטמבר 1964, ולוויין מצייר סופת הוריקן בחושך גמור, בלי שמש ובלי פנס. בדרך לתשובה: ארבעת מקורות החום של הלוויין שלנו. השמש, כדור הארץ כמראה, כדור הארץ כגוף חם, ו-200 הוואט של הלוויין עצמו.",
+   "src": "videos/t2-en.mp4",
+   "poster": "videos/t2-en-poster.jpg",
+   "script": "courses/spaceeng/chapters/05-thermal/videos/t2.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t2-en.mp4",
+     "poster": "videos/t2-en-poster.jpg"
+    }
+   ]
   },
   "t3": {
-   "title": "סרטון סיכום: גוף שחור",
+   "title": "מיליון מעלות. למה היא לא נמסה?",
    "minutes": 4,
-   "outline": "כל גוף זורח, חזקה רביעית, והטמפרטורה שבה יוצא מה שנכנס."
+   "outline": "תמונות אמיתיות מתוך האטמוספרה של השמש, 25 בדצמבר 2024. מסביב גז של מיליון מעלות, והחללית לא נמסה. בדרך לתשובה: כל דבר חם זוהר, קצת יותר חם הוא הרבה יותר אור, וכל גוף בשמש נעצר על הטמפרטורה שבה יוצא ממנו בדיוק מה שנכנס.",
+   "src": "videos/t3-en.mp4",
+   "poster": "videos/t3-en-poster.jpg",
+   "script": "courses/spaceeng/chapters/05-thermal/videos/t3.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t3-en.mp4",
+     "poster": "videos/t3-en-poster.jpg"
+    }
+   ]
   },
   "t4": {
    "title": "סרטון סיכום: צבע שעושה קור",

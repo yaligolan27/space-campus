@@ -341,6 +341,7 @@ if (want(9)) {
   const deep = async (hash, o) => { const v = await open(hash, Object.assign({ width: 900, on: gl }, o)); return v; };
   {
     const v = await deep('#/', { force: true }), p = v.page;
+    await p.mouse.move(450, 450);      /* in the middle: after a change on the page the browser may report the mouse again from where it stands, and that is the corner until it is moved */
     await p.waitForSelector('#bg img.on', { state: 'attached', timeout: 10000 }).catch(() => {});
     check('depth: it comes after the photograph', await p.evaluate(() => !!document.querySelector('#bg img.on') && !document.querySelector('canvas.depth')));
     const same = await drawn(p) && await p.evaluate(() => { const c = document.querySelector('canvas.depth'), i = c.previousElementSibling, a = c.getBoundingClientRect(), b = i.getBoundingClientRect(); return i.matches('#bg img.on') && [a.x - b.x, a.y - b.y, a.width - b.width, a.height - b.height].every((d) => Math.abs(d) < 1); });

@@ -134,8 +134,8 @@
       var x = R.x + 16, W = R.w - 32, y = R.y + (sm ? 10 : 24), st = sm ? Math.min(19, (R.h - 40) / (on.length + 1)) : Math.min(34, (R.h * 0.62) / on.length);
       if (!sm) K.text(ctx, 'חשמל שנצרך עכשיו', x + W, y - 4, C.muted, K.SMALL, 'right', true); y += sm ? 0 : 22;
       on.forEach(function (d, i) { var Y = y + i * st, w = DEV[d][1], bw = W * (sm ? 0.3 : 0.4) * w / 200; K.text(ctx, DEV[d][0], x + W, Y, C.text, K.SMALL, 'right', true); L.round(ctx, x + W * 0.52 - bw, Y - 5, bw, 10, 4, cols[d]); K.text(ctx, w + ' ואט', x + W * 0.52 - bw - 6, Y, C.muted, K.NUMS, 'right', true); });
-      var yb = R.y + R.h - (sm ? 24 : R.h * 0.2), wh = W * (tot - radio) / tot; L.round(ctx, x, yb, W, sm ? 16 : 22, 6, '#ff8a4a'); if (radio) L.round(ctx, x, yb, W - wh, sm ? 16 : 22, 6, C.a); K.text(ctx, 'חום בתוך הלוויין: ' + K.fmt(tot - radio, 0) + ' ואט', x + W - 8, yb - 12, '#ff9c66', K.LABEL, 'right', true); if (radio) K.text(ctx, sm ? 'רדיו: ' + K.fmt(radio, 0) : 'יוצא כרדיו: ' + K.fmt(radio, 0), x, yb - 12, C.a, K.LABEL, 'left', true);
-      if (!sm) K.text(ctx, 'סך הכול ' + K.fmt(tot, 0) + ' ואט חשמל', x + W, yb + 40, C.muted, K.SMALL, 'right', true);
+      var yb = R.y + R.h - (sm ? 24 : R.h * 0.2), wh = W * (tot - radio) / tot; L.round(ctx, x, yb, W, sm ? 16 : 22, 6, '#ff8a4a'); if (radio) L.round(ctx, x, yb, W - wh, sm ? 16 : 22, 6, C.a); K.text(ctx, 'חום בתוך הלוויין: ' + K.fmt(tot - radio, 0) + ' ואט', x + W - 8, yb - 12, '#ff9c66', K.LABEL, 'right', true); if (radio) K.text(ctx, sm ? 'רדיו: ' + K.fmt(radio, 0) : 'יוצא כרדיו: ' + K.fmt(radio, 0) + ' ואט', x, sm ? yb - 12 : yb + 40, C.a, K.LABEL, 'left', true);
+      if (!sm) K.text(ctx, 'סך הכול: ' + K.fmt(tot, 0) + ' ואט', x + W, yb + 40, C.muted, K.SMALL, 'right', true);
       say('נכנסים ' + K.fmt(tot, 0) + ' ואט של חשמל, ומתוכם <b>' + K.fmt(tot - radio, 0) + ' ואט</b> נשארים כחום' + (radio ? ' ו-<b>' + K.fmt(radio, 0) + '</b> יוצאים כגלי רדיו.' : '. שום דבר אחר לא יוצא.'));
     });
   });

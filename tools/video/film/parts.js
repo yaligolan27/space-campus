@@ -4,12 +4,16 @@
   var P = window.Parts = {};
 
   /* Hitomi, the X-ray telescope: a long tube on a box, three panels on each side and a boom of six metres behind it (drawn from memory of its
-     published drawings, not to scale). o.gone: seconds since it came apart; o.ghost: 0 to 1, a see-through picture of it */
+     published drawings, not to scale). o.gone: seconds since it came apart; o.ghost: 0 to 1, a see-through picture of it; o.glass: 0 to 1, the walls of the box become glass
+     and its four wheels show (o.spin: degrees they have turned, o.full: 0 to 1, how full they are); o.fire: 0 to 1, the thrusters */
   P.hitomi = function (o) {
     o = o || {}; var S = window.Sat3, G = { body: [], boom: [], left: [], right: [] }, k, b = o.gone || 0, all;
     function part(g, m, p, s, q, x) { G[g].push(Object.assign({ m: m, M: S.mat(p, q, s), sz: [1, 1, 1] }, x)); }
     var foil = { k: 1, c: '#d9dde3', metal: 0.85, r: 0.3, rep: [6, 5] }, steel = { c: '#aeb6c2', metal: 0.7, r: 0.4 };
     part('body', 'box', [0, 0, 0], [1.25, 1.25, 1.0], null, { k: 1, c: '#c99a3c', metal: 0.9, r: 0.28, rep: [2, 2] }); part('body', 'rod', [0, 0, 1.75], [0.56, 0.56, 2.5], null, foil); part('body', 'ring', [0, 0, 3.0], [0.56, 0.56, 0.6], null, steel);
+    if (o.glass) { Object.assign(G.body[0], { k: 0, c: '#9cc8ff', a: 1 - 0.76 * o.glass, metal: 0.1, noShadow: true }); [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (c) { var n = S.unit([c[0], c[1], 0.7]), w = S.mul(S.toZ(n), S.turn([0, 0, 1], o.spin || 0)), at = [c[0] * 0.31, c[1] * 0.31, -0.02];
+      part('body', 'rod', at, [0.27, 0.27, 0.1], w, { k: 5, rep: [10, 1], c: S.mixHex('#e2e7ee', '#ff7a66', o.full || 0), metal: 0.6, r: 0.3 }); part('body', 'ring', at, [0.27, 0.27, 0.9], w, { c: S.mixHex('#b9c1cd', '#ff7a66', o.full || 0), metal: 0.8, r: 0.3 }); }); }
+    if (o.fire) [1, -1].forEach(function (s) { var d = [s, 0, 0], at = [0.5 * s, 0.5 * s, 0.35]; part('body', 'cone', S.add(at, S.scale(d, 0.2)), [0.24, 0.24, 1.9 * o.fire], S.toZ(d), { k: 7, c: '#7fb6ff', a: 0.7 * o.fire, noShadow: true }); });
     [[0.25, 0.25], [-0.25, 0.25], [0.25, -0.25], [-0.25, -0.25]].forEach(function (c) { part('body', 'rod', [c[0], c[1], 3.01], [0.19, 0.19, 0.03], null, { k: 6, c: '#0c1016' }); }); part('body', 'rod', [0, 0, 0.62], [0.68, 0.68, 0.3], null, { c: '#23262d', r: 0.6 });
     for (k = 0; k < 3; k++) { var a = S.turn([0, 0, 1], k * 120), p = S.apply(a, [0.3, 0, 0]); part('boom', 'rod', [p[0], p[1], -1.7], [0.022, 0.022, 2.4], null, steel); }
     for (k = 0; k < 7; k++) part('boom', 'ring', [0, 0, -0.65 - k * 0.35], [0.3, 0.3, 0.25], null, steel); part('boom', 'box', [0, 0, -3.02], [0.8, 0.8, 0.3], null, { c: '#eef1f5', r: 0.5 });
@@ -23,6 +27,19 @@
   /* a clip for the real Earth on a moonlit night, filmed from the space station (14 seconds), and how to show it: a part of the station that
      stands in the dark sky is covered. In a film: clips: { night: Parts.NIGHT } is not possible (footage.py reads the film alone), so copy the row */
   P.night = function (F, from, o) { F.clip('night', Object.assign({ from: from, speed: 0.42, y: 0.1, patch: [['#060304', [-0.02, 0.17], [0.14, 0.185], [0.32, 0.235], [0.32, 0.285], [0.14, 0.255], [-0.02, 0.245]]] }, o)); };
+
+  /* a colour for a temperature in degrees: blue for cold, amber for a room, red for an oven */
+  P.hot = function (v, al) { var S = window.Sat3, c = v < 20 ? S.mixHex('#6fb4ff', '#ffd98a', Math.max(0, Math.min(1, (v + 40) / 60))) : S.mixHex('#ffd98a', '#ff5a3c', Math.max(0, Math.min(1, (v - 20) / 80))); return 'rgba(' + c.map(function (q) { return Math.round(q * 255); }).join(',') + ',' + (al == null ? 1 : al) + ')'; };
+  /* a thermometer: x, y is the top of its tube, h its height, v the temperature. o: lo, hi: its ends; ok: [from, to] the range that is allowed; al, s: how seen, size of the number (0 = none) */
+  P.thermo = function (F, x, y, h, v, o) {
+    o = Object.assign({ lo: -40, hi: 80, al: 1, s: 84 }, o); var c = F.x, w = 30, yy = function (t) { return y + h * (1 - F.clamp((t - o.lo) / (o.hi - o.lo))); }, col = P.hot(v); if (o.al <= 0) return; c.save(); c.globalAlpha *= o.al;
+    if (o.ok) { c.fillStyle = 'rgba(127,240,207,.9)'; c.fillRect(x - w - 26, yy(o.ok[1]), 8, yy(o.ok[0]) - yy(o.ok[1])); o.ok.forEach(function (t) { F.text('\u2066' + (t < 0 ? '\u2212' : '') + Math.abs(t) + '°\u2069', x - w - 44, yy(t) + 16, { s: 44, w: 600, a: 'right', c: F.C.mint }); }); }
+    c.beginPath(); c.arc(x, y, w, Math.PI, 0); c.lineTo(x + w, y + h); c.arc(x, y + h + 34, 58, -Math.PI / 3.1, Math.PI + Math.PI / 3.1); c.closePath(); c.fillStyle = 'rgba(255,255,255,.10)'; c.fill(); c.lineWidth = 4; c.strokeStyle = 'rgba(255,255,255,.75)'; c.stroke();
+    c.fillStyle = col; c.beginPath(); c.arc(x, y + h + 34, 42, 0, 7); c.fill(); c.fillRect(x - 12, yy(v), 24, y + h + 10 - yy(v)); c.beginPath(); c.arc(x, yy(v), 12, Math.PI, 0); c.fill();
+    if (o.s) F.text('\u2066' + (v < -0.5 ? '\u2212' : '') + Math.abs(Math.round(v)) + '°\u2069', x + w + 30, yy(v) + o.s * 0.34, { s: o.s, w: 800, a: 'left', c: col }); c.restore();
+  };
+  /* a small film inside a round window: at [x, y, r] */
+  P.reel = function (F, name, at, o) { var k = at[2] / 540; F.window(at, function () { F.x.save(); F.x.translate(at[0] - 960 * k, at[1] - 540 * k); F.x.scale(k, k); F.clip(name, o); F.x.restore(); }, o && o.w); };
 
   /* a spinning wheel in its rings. q: the turn of the outer frame, which is fixed to the satellite; ax: the direction the wheel keeps; spin: degrees
      the wheel has turned. The rings between them stand where real ones must: each axis square to the next */
@@ -80,6 +97,25 @@
       part('box', [n[0] * R, n[1] * R, z], q, [h * 0.97, w * 0.97, 0.03], { c: '#aeb5c0', metal: 0.7, r: 0.4 }); part('box', [n[0] * (R + 0.012), n[1] * (R + 0.012), z], q, [h * 0.84, w * 0.8, 0.03], { c: c, metal: 0.25, r: 0.45 });
     }
     [1, -1].forEach(function (s) { for (i = -1; i < 2; i++) for (j = -1; j < 2; j++) part('box', [i * 0.52, j * 0.52, s * (H / 2 + 0.005)], null, [0.45, 0.45, 0.03], { c: C[Math.floor(rnd() * C.length)], metal: 0.25, r: 0.45 }); });
+    return out;
+  };
+
+  /* The Soviet Moon rover of 1973: a tub on eight wheels, a radiator on top of it, and over it a lid with solar cells on its inner side. After published
+     pictures, not to scale. Up is -z and it drives toward +x. o.lid: 0 closed to 1 open; o.soil: 0 to 1, dust on the lid; o.dirty: 0 to 1, dust on the radiator; o.hot: 0 to 1 */
+  P.lunokhod = function (o) {
+    var S = window.Sat3, out = [], side = S.toZ([0, 1, 0]), front = S.toZ([1, 0, 0]), q = S.turn([0, 1, 0], 158 * (o.lid == null ? 1 : o.lid)), H = [-1.05, 0, -1.3], cloud = '#5b554f', k;
+    function css(c) { return "#" + c.map(function (v) { return ("0" + Math.round(v * 255).toString(16)).slice(-2); }).join(""); }
+    function part(m, at, turn, size, x) { out.push(Object.assign({ m: m, M: S.mat(at, turn, size), sz: [1, 1, 1] }, x)); }
+    function onLid(x, z) { return S.add(H, S.apply(q, [x, 0, z])); }
+    var body = css(S.mixHex('#c4cad4', '#ff8a5c', 0.75 * (o.hot || 0))), rad = css(S.mixHex('#e6eef7', cloud, o.dirty || 0));
+    part('rod', [0, 0, -1.0], null, [1.05, 1.05, 0.52], { c: body, metal: 0.12, r: 0.5, e: body, ek: 0.4 * (o.hot || 0) }); part('rod', [0, 0, -0.62], null, [0.84, 0.84, 0.34], { c: '#8f96a3', metal: 0.5, r: 0.5 });
+    part('rod', [0, 0, -1.275], null, [0.95, 0.95, 0.04], { c: o.hot ? css(S.mixHex('#5b554f', '#ff6a3c', o.hot)) : rad, metal: 0.25 * (1 - (o.dirty || 0)), r: 0.12 + 0.8 * (o.dirty || 0), e: o.hot ? '#ff6a3c' : '#a9cdf2', ek: o.hot ? 0.55 * o.hot : 0.3 * (1 - (o.dirty || 0)) });
+    part('rod', onLid(1.05, -0.05), q, [1.07, 1.07, 0.07], { c: '#c7ccd4', metal: 0.5, r: 0.45 }); part('rod', onLid(1.05, 0.0), q, [0.98, 0.98, 0.012], { c: '#1b3a70', metal: 0.5, r: 0.24 });
+    for (k = -3; k <= 3; k++) { var w = 1.9 * Math.sqrt(1 - k * k / 12.6); part('box', S.add(H, S.apply(q, [1.05 + k * 0.27, 0, 0.012])), q, [0.012, w, 0.006], { c: '#c9d6ea', metal: 0.4, r: 0.4 }); part('box', S.add(H, S.apply(q, [1.05, k * 0.27, 0.012])), q, [w, 0.012, 0.006], { c: '#c9d6ea', metal: 0.4, r: 0.4 }); }
+    if (o.soil > 0.01) part('rod', onLid(1.42, 0.02), q, [0.59 * Math.sqrt(o.soil), 0.86 * Math.sqrt(o.soil), 0.02], { c: cloud, r: 1, metal: 0 });
+    [-0.88, -0.3, 0.3, 0.88].forEach(function (x) { [1, -1].forEach(function (s) { part('pipe', [x, s * 1.02, -0.27], side, [0.27, 0.27, 0.2], { c: '#aab1bd', metal: 0.6, r: 0.4 }); part('rod', [x, s * 1.02, -0.27], side, [0.235, 0.235, 0.03], { c: '#3b424e', metal: 0.4, r: 0.6 }); part('rod', [x, s * 1.02, -0.27], side, [0.06, 0.06, 0.22], { c: '#d5dae2', metal: 0.6, r: 0.4 }); part('box', [x * 0.92, s * 0.82, -0.42], null, [0.06, 0.36, 0.06], { c: '#8f96a3', metal: 0.5, r: 0.5 }); }); });
+    [0.24, -0.24].forEach(function (y) { part('rod', [1.08, y, -0.96], front, [0.11, 0.11, 0.24], { c: '#70798a', metal: 0.6, r: 0.4 }); part('rod', [1.2, y, -0.96], front, [0.085, 0.085, 0.02], { c: '#05070c', k: 6, r: 0.2 }); });
+    part('rod', [0.86, 0.5, -1.62], null, [0.016, 0.016, 0.7], { c: '#c7ccd4', metal: 0.6, r: 0.4 }); part('bell', [0.86, 0.5, -1.95], S.toZ([0.2, 0, -1]), [0.1, 0.1, 0.34], { c: '#d9a441', metal: 0.8, r: 0.3 });
     return out;
   };
 
