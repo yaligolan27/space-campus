@@ -1,5 +1,7 @@
 # Course videos
 
+The films of הנדסת חלל from chapter 4 on are made by a separate engine: [`film/README.md`](film/README.md). Everything below is about the videos of the Apollo course and of chapters 1 to 3 of הנדסת חלל.
+
 The Apollo course videos are drawn in code: every frame is a pure function of time, in a 1280x720 design space, with the
 campus tokens and fonts. Nothing here calls a video model. Each video exists in two versions, English (narration in English,
 Hebrew captions) and Hebrew (narration and captions in Hebrew). The timeline's `lang` picks every word on screen, unless its

@@ -13,3 +13,6 @@ site/**/videos/*.mp4
 
 # Gabai's figure is in the code only locked (gabai.bin, see server/companion-key.mjs)
 gabai.glb
+
+# real footage for the films, cut from NASA's server by tools/video/film/footage.py on every machine that draws
+tools/video/film/cache/

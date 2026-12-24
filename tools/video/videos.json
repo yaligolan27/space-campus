@@ -363,6 +363,14 @@
     "out": "t6",
     "poster": {"row": "c2", "frac": 0.95}
   },
+  "hn04_opening": {"title": "הנדסת חלל · פרק 4 · פתיחה · הטלסקופ שתיקן את עצמו לגזרים", "page": "film/film.html?hn04_opening", "timeline": "courses/spaceeng/chapters/04-attitude-control/videos/opening", "out": "opening", "poster": {"row": "q1", "frac": 0.42}},
+  "hn04_t2": {
+    "title": "הנדסת חלל · פרק 4 · נושא 2 · איך מסובבים דבר שמרחף",
+    "page": "film/film.html?hn04_t2",
+    "timeline": "courses/spaceeng/chapters/04-attitude-control/videos/t2",
+    "out": "t2",
+    "poster": {"row": "o3", "frac": 0.97}
+  },
   "ch06_opening": {
     "title": "Apollo · סרטון פתיחה: מה השעה, איפה אני ולאן אני מסתכל?",
     "page": "ch06_opening.html",
@@ -775,5 +783,6 @@
     "timeline": "courses/apollo/chapters/13-ground-station-and-mission-chain/videos/summary",
     "out": "summary",
     "poster": {"row": "c3", "frac": 0.9}
-  }
+  },
+ "hn04_t1": {"title": "הנדסת חלל · פרק 4 · נושא 1 · לאן הלוויין פונה, וכמה מדויק", "page": "film/film.html?hn04_t1", "timeline": "courses/spaceeng/chapters/04-attitude-control/videos/t1", "out": "t1", "poster": {"row": "o3", "frac": 0.97}}
 }

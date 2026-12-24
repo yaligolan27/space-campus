@@ -1,1 +1,7 @@
-{ "lang": "en", "note": "spaceeng chapter 3, opening and topics 2-6, second version by METHOD.md", "videos": ["hn03_opening", "hn03_t2", "hn03_t3", "hn03_t4", "hn03_t5", "hn03_t6"] }
+{
+  "lang": "en",
+  "note": "הנדסת חלל, פרק 4: סרטונים בקונספט החדש (tools/video/film)",
+  "videos": [
+    "hn04_t1"
+  ]
+}

@@ -1,0 +1,492 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "screen": "he",
+ "duration": 190.469,
+ "voice": "Microsoft neural voice en-US-AndrewMultilingualNeural (Edge read-aloud)",
+ "rows": [
+  {
+   "id": "o1",
+   "t": 0.7,
+   "d": 10.349,
+   "off": 0.094,
+   "file": "o1-f8311d23c5.mp3",
+   "cues": {
+    "light": 7.084
+   },
+   "say": "In the last days of March, twenty sixteen, people pointed their cameras at the night sky, and saw a light that flashed. On, and off. On, and off.",
+   "cap": "בימים האחרונים של מרץ 2016 אנשים כיוונו מצלמות אל שמי הלילה, וראו אור מהבהב. נדלק וכבה. נדלק וכבה."
+  },
+  {
+   "id": "o2",
+   "t": 12.249,
+   "d": 12.527,
+   "off": 0.094,
+   "file": "o2-d06f44f429.mp3",
+   "cues": {
+    "name": 13.728,
+    "five": 20.542,
+    "pieces": 23.029
+   },
+   "say": "It was a space telescope, called Hitomi. Five weeks earlier it had left the Earth, new and whole. Now it was turning over once every five seconds, and about ten pieces were flying beside it.",
+   "cap": "זה היה טלסקופ חלל בשם Hitomi. חמישה שבועות קודם הוא עזב את כדור הארץ, חדש ושלם. עכשיו הוא התהפך פעם בחמש שניות, וכעשרה חלקים עפו לידו."
+  },
+  {
+   "id": "o3",
+   "t": 25.876,
+   "d": 10.565,
+   "off": 0.094,
+   "file": "o3-fb2d343f88.mp3",
+   "cues": {
+    "hit": 25.876,
+    "still": 30.513,
+    "sure": 31.777,
+    "fix": 35.863
+   },
+   "say": "Nothing had hit it, and nothing in it was broken. The telescope had been standing still. But it was sure that it was turning. So it did exactly what it was built to do. It corrected.",
+   "cap": "שום דבר לא פגע בו, ושום דבר בו לא היה מקולקל. הטלסקופ עמד במקום. אבל הוא היה בטוח שהוא מסתובב. אז הוא עשה בדיוק את מה שבנו אותו לעשות: הוא תיקן."
+  },
+  {
+   "id": "o4",
+   "t": 37.341,
+   "d": 3.401,
+   "off": 0.094,
+   "file": "o4-6e32761c47.mp3",
+   "cues": {
+    "tore": 39.545
+   },
+   "say": "And it went on correcting, until it tore itself apart.",
+   "cap": "והוא המשיך לתקן, עד שקרע את עצמו לגזרים."
+  },
+  {
+   "id": "q1",
+   "t": 42.641,
+   "d": 8.508,
+   "off": 0.108,
+   "file": "q1-8212b76e73.mp3",
+   "cues": {
+    "facing": 45.007,
+    "turn": 46.472
+   },
+   "say": "How does a thing that floats know where it is facing? And how does it turn, with nothing to push against? That is the question of this chapter.",
+   "cap": "איך דבר שמרחף יודע לאן הוא פונה? ואיך הוא מסתובב, בלי משהו לדחוף ממנו? זו השאלה של הפרק הזה."
+  },
+  {
+   "id": "g1",
+   "t": 53.249,
+   "d": 12.151,
+   "off": 0.094,
+   "file": "g1-0855397923.mp3",
+   "cues": {
+    "man": 60.507,
+    "floor": 62.161
+   },
+   "say": "On the ground, we never ask. To turn, your feet push the floor. To stop, they push it again. But this man is in space. There is no floor. There is no up, and no down.",
+   "cap": "על הקרקע אנחנו לא שואלים. כדי להסתובב, הרגליים דוחפות את הרצפה. כדי לעצור, הן דוחפות שוב. אבל האיש הזה נמצא בחלל. אין רצפה. אין למעלה ואין למטה."
+  },
+  {
+   "id": "g2",
+   "t": 66.4,
+   "d": 7.903,
+   "off": 0.094,
+   "file": "g2-a34b41c38e.mp3",
+   "cues": {
+    "stop": 66.817
+   },
+   "say": "And nothing stops you here. One small touch, and a thing turns, and goes on turning, until somebody catches it.",
+   "cap": "וכאן שום דבר לא עוצר. נגיעה קטנה אחת, והדבר מסתובב, וממשיך להסתובב, עד שמישהו תופס אותו."
+  },
+  {
+   "id": "w1",
+   "t": 75.503,
+   "d": 16.022,
+   "off": 0.081,
+   "file": "w1-81688a8112.mp3",
+   "cues": {
+    "ours": 77.277,
+    "one": 85.006,
+    "twelve": 88.043
+   },
+   "say": "Now put a camera on it. Our satellite flies seven hundred kilometres up, and it has to photograph one field. If it faces just one degree to the side, the picture lands twelve kilometres away, on someone else’s land.",
+   "cap": "ועכשיו שימו עליו מצלמה. הלוויין שלנו טס בגובה 700 ק\"מ, וצריך לצלם שדה אחד. אם הוא פונה רק מעלה אחת הצידה, התמונה נוחתת במרחק 12 ק\"מ, על אדמה של מישהו אחר."
+  },
+  {
+   "id": "w2",
+   "t": 92.925,
+   "d": 16.169,
+   "off": 0.094,
+   "file": "w2-3b75b5d6b4.mp3",
+   "cues": {
+    "wings": 94.86,
+    "metal": 107.481
+   },
+   "say": "And in that very moment, its wings have to face the Sun. No Sun, no electricity. No electricity, no satellite. So facing the right way is not a detail. It is the difference between a satellite, and a piece of metal in the sky.",
+   "cap": "ובאותו רגע ממש, הכנפיים שלו צריכות לפנות אל השמש. בלי שמש אין חשמל. בלי חשמל אין לוויין. לכן הכיוון הוא לא פרט קטן. הוא ההבדל בין לוויין לבין גוש מתכת בשמיים."
+  },
+  {
+   "id": "h1",
+   "t": 110.794,
+   "d": 13.938,
+   "off": 0.094,
+   "file": "h1-969571ad50.mp3",
+   "cues": {
+    "hubble": 113.079,
+    "coin": 121.802
+   },
+   "say": "It can be done, and beautifully. The Hubble telescope weighs eleven tons. And it holds its direction so well, that it could keep a beam of light on one small coin, three hundred and twenty kilometres away.",
+   "cap": "אפשר לעשות את זה, ואפילו נפלא. טלסקופ החלל האבל שוקל 11 טון. והוא מחזיק את הכיוון שלו כל כך טוב, שהוא יכול להשאיר קרן אור על מטבע קטן אחד, במרחק 320 ק\"מ."
+  },
+  {
+   "id": "h2",
+   "t": 126.232,
+   "d": 13.024,
+   "off": 0.108,
+   "file": "h2-321f2cd732.mp3",
+   "cues": {
+    "a": 128.41,
+    "b": 129.754,
+    "c": 131.084,
+    "sat": 133.988
+   },
+   "say": "And you live with this every day. The dish on the roof. The map on your phone. The forecast for tomorrow. Behind each of them stands a satellite that has to face the right way, every second, for years.",
+   "cap": "ואתם חיים עם זה כל יום. הצלחת על הגג. המפה בטלפון. התחזית למחר. מאחורי כל אחת מהן עומד לוויין שחייב לפנות לכיוון הנכון, כל שנייה, במשך שנים."
+  },
+  {
+   "id": "k1",
+   "t": 140.856,
+   "d": 11.761,
+   "off": 0.094,
+   "file": "k1-cb7e3f3501.mp3",
+   "cues": {
+    "m1": 143.101,
+    "m2": 146.623,
+    "m3": 149.848
+   },
+   "say": "We will get there in six steps. First: where does it have to face, and how exactly? Second: how do you turn a thing that floats? Third: how does it know where it is facing?",
+   "cap": "נגיע לשם בשישה צעדים. ראשון: לאן הוא צריך לפנות, וכמה מדויק? שני: איך מסובבים דבר שמרחף? שלישי: איך הוא יודע לאן הוא פונה?"
+  },
+  {
+   "id": "k2",
+   "t": 153.417,
+   "d": 15.887,
+   "off": 0.148,
+   "file": "k2-7f6e525134.mp3",
+   "cues": {
+    "m4": 153.417,
+    "m5": 157.853,
+    "m6": 161.428
+   },
+   "say": "Fourth: the wheels, hidden inside, that turn the whole body. Fifth: what do you do, when those wheels are full? And sixth: the loop that measures, decides and pushes, ten times every second, for seven years.",
+   "cap": "רביעי: הגלגלים שמוסתרים בפנים ומסובבים את כל הגוף. חמישי: מה עושים כשהגלגלים האלה מתמלאים? ושישי: הלולאה שמודדת, מחליטה ודוחפת, עשר פעמים בשנייה, במשך שבע שנים."
+  },
+  {
+   "id": "e1",
+   "t": 171.004,
+   "d": 15.78,
+   "off": 0.108,
+   "file": "e1-174b714cf7.mp3",
+   "cues": {
+    "back": 176.421,
+    "one": 184.62
+   },
+   "say": "That loop is also the place where satellites are lost. So at the end, we will come back to Hitomi. You will be able to explain, step by step, how fixing a turn that never happened broke a telescope. And which one small question could have saved it.",
+   "cap": "הלולאה הזאת היא גם המקום שבו לוויינים אובדים. לכן בסוף נחזור אל Hitomi. תדעו להסביר, צעד אחרי צעד, איך תיקון של סיבוב שלא היה שבר טלסקופ. ואיזו שאלה קטנה אחת הייתה יכולה להציל אותו."
+  },
+  {
+   "id": "e2",
+   "t": 188.184,
+   "d": 0.685,
+   "off": 0.108,
+   "file": "e2-4a9f2893dc.mp3",
+   "cues": {},
+   "say": "Let us begin.",
+   "cap": "בואו נתחיל."
+  }
+ ],
+ "caps": [
+  [
+   0.6,
+   8.461,
+   [
+    "בימים האחרונים של מרץ 2016 אנשים כיוונו",
+    "מצלמות אל שמי הלילה, וראו אור מהבהב."
+   ]
+  ],
+  [
+   8.461,
+   11.399,
+   [
+    "נדלק וכבה. נדלק וכבה."
+   ]
+  ],
+  [
+   12.149,
+   19.551,
+   [
+    "זה היה טלסקופ חלל בשם Hitomi. חמישה שבועות",
+    "קודם הוא עזב את כדור הארץ, חדש ושלם."
+   ]
+  ],
+  [
+   19.551,
+   25.126,
+   [
+    "עכשיו הוא התהפך פעם בחמש שניות,",
+    "וכעשרה חלקים עפו לידו."
+   ]
+  ],
+  [
+   25.776,
+   29.176,
+   [
+    "שום דבר לא פגע בו, ושום דבר בו לא היה מקולקל."
+   ]
+  ],
+  [
+   29.176,
+   32.775,
+   [
+    "הטלסקופ עמד במקום. אבל הוא",
+    "היה בטוח שהוא מסתובב."
+   ]
+  ],
+  [
+   32.775,
+   36.791,
+   [
+    "אז הוא עשה בדיוק את מה שבנו",
+    "אותו לעשות: הוא תיקן."
+   ]
+  ],
+  [
+   37.241,
+   41.091,
+   [
+    "והוא המשיך לתקן, עד שקרע את עצמו לגזרים."
+   ]
+  ],
+  [
+   42.541,
+   48.893,
+   [
+    "איך דבר שמרחף יודע לאן הוא פונה? ואיך",
+    "הוא מסתובב, בלי משהו לדחוף ממנו?"
+   ]
+  ],
+  [
+   48.893,
+   51.499,
+   [
+    "זו השאלה של הפרק הזה."
+   ]
+  ],
+  [
+   53.149,
+   58.432,
+   [
+    "על הקרקע אנחנו לא שואלים. כדי",
+    "להסתובב, הרגליים דוחפות את הרצפה."
+   ]
+  ],
+  [
+   58.432,
+   62.644,
+   [
+    "כדי לעצור, הן דוחפות שוב.",
+    "אבל האיש הזה נמצא בחלל."
+   ]
+  ],
+  [
+   62.644,
+   65.75,
+   [
+    "אין רצפה. אין למעלה ואין למטה."
+   ]
+  ],
+  [
+   66.3,
+   72.201,
+   [
+    "וכאן שום דבר לא עוצר. נגיעה קטנה אחת,",
+    "והדבר מסתובב, וממשיך להסתובב,"
+   ]
+  ],
+  [
+   72.201,
+   74.653,
+   [
+    "עד שמישהו תופס אותו."
+   ]
+  ],
+  [
+   75.403,
+   83.22,
+   [
+    "ועכשיו שימו עליו מצלמה. הלוויין שלנו טס",
+    "בגובה 700 ק\"מ, וצריך לצלם שדה אחד."
+   ]
+  ],
+  [
+   83.22,
+   91.875,
+   [
+    "אם הוא פונה רק מעלה אחת הצידה, התמונה נוחתת",
+    "במרחק 12 ק\"מ, על אדמה של מישהו אחר."
+   ]
+  ],
+  [
+   92.825,
+   97.967,
+   [
+    "ובאותו רגע ממש, הכנפיים שלו",
+    "צריכות לפנות אל השמש."
+   ]
+  ],
+  [
+   97.967,
+   104.606,
+   [
+    "בלי שמש אין חשמל. בלי חשמל אין לוויין.",
+    "לכן הכיוון הוא לא פרט קטן."
+   ]
+  ],
+  [
+   104.606,
+   109.444,
+   [
+    "הוא ההבדל בין לוויין לבין גוש מתכת בשמיים."
+   ]
+  ],
+  [
+   110.694,
+   116.176,
+   [
+    "אפשר לעשות את זה, ואפילו נפלא.",
+    "טלסקופ החלל האבל שוקל 11 טון."
+   ]
+  ],
+  [
+   116.176,
+   123.071,
+   [
+    "והוא מחזיק את הכיוון שלו כל כך טוב, שהוא",
+    "יכול להשאיר קרן אור על מטבע קטן אחד,"
+   ]
+  ],
+  [
+   123.071,
+   125.082,
+   [
+    "במרחק 320 ק\"מ."
+   ]
+  ],
+  [
+   126.132,
+   130.843,
+   [
+    "ואתם חיים עם זה כל יום.",
+    "הצלחת על הגג. המפה בטלפון."
+   ]
+  ],
+  [
+   130.843,
+   137.91,
+   [
+    "התחזית למחר. מאחורי כל אחת מהן עומד לוויין",
+    "שחייב לפנות לכיוון הנכון, כל שנייה,"
+   ]
+  ],
+  [
+   137.91,
+   139.606,
+   [
+    "במשך שנים."
+   ]
+  ],
+  [
+   140.756,
+   146.642,
+   [
+    "נגיע לשם בשישה צעדים. ראשון:",
+    "לאן הוא צריך לפנות, וכמה מדויק?"
+   ]
+  ],
+  [
+   146.642,
+   152.967,
+   [
+    "שני: איך מסובבים דבר שמרחף? שלישי:",
+    "איך הוא יודע לאן הוא פונה?"
+   ]
+  ],
+  [
+   153.317,
+   158.404,
+   [
+    "רביעי: הגלגלים שמוסתרים",
+    "בפנים ומסובבים את כל הגוף."
+   ]
+  ],
+  [
+   158.404,
+   165.853,
+   [
+    "חמישי: מה עושים כשהגלגלים האלה מתמלאים?",
+    "ושישי: הלולאה שמודדת, מחליטה ודוחפת,"
+   ]
+  ],
+  [
+   165.853,
+   169.654,
+   [
+    "עשר פעמים בשנייה, במשך שבע שנים."
+   ]
+  ],
+  [
+   170.904,
+   174.913,
+   [
+    "הלולאה הזאת היא גם המקום שבו לוויינים אובדים."
+   ]
+  ],
+  [
+   174.913,
+   179.473,
+   [
+    "לכן בסוף נחזור אל Hitomi.",
+    "תדעו להסביר, צעד אחרי צעד,"
+   ]
+  ],
+  [
+   179.473,
+   182.932,
+   [
+    "איך תיקון של סיבוב שלא היה שבר טלסקופ."
+   ]
+  ],
+  [
+   182.932,
+   187.134,
+   [
+    "ואיזו שאלה קטנה אחת הייתה יכולה להציל אותו."
+   ]
+  ],
+  [
+   188.084,
+   189.219,
+   [
+    "בואו נתחיל."
+   ]
+  ]
+ ],
+ "clips": {
+  "night": 408,
+  "ocean": 330,
+  "float": 222,
+  "handle": 186,
+  "hubble": 408,
+  "cities": 330
+ }
+}
