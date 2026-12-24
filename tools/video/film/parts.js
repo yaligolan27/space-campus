@@ -4,12 +4,16 @@
   var P = window.Parts = {};
 
   /* Hitomi, the X-ray telescope: a long tube on a box, three panels on each side and a boom of six metres behind it (drawn from memory of its
-     published drawings, not to scale). o.gone: seconds since it came apart; o.ghost: 0 to 1, a see-through picture of it */
+     published drawings, not to scale). o.gone: seconds since it came apart; o.ghost: 0 to 1, a see-through picture of it; o.glass: 0 to 1, the walls of the box become glass
+     and its four wheels show (o.spin: degrees they have turned, o.full: 0 to 1, how full they are); o.fire: 0 to 1, the thrusters */
   P.hitomi = function (o) {
     o = o || {}; var S = window.Sat3, G = { body: [], boom: [], left: [], right: [] }, k, b = o.gone || 0, all;
     function part(g, m, p, s, q, x) { G[g].push(Object.assign({ m: m, M: S.mat(p, q, s), sz: [1, 1, 1] }, x)); }
     var foil = { k: 1, c: '#d9dde3', metal: 0.85, r: 0.3, rep: [6, 5] }, steel = { c: '#aeb6c2', metal: 0.7, r: 0.4 };
     part('body', 'box', [0, 0, 0], [1.25, 1.25, 1.0], null, { k: 1, c: '#c99a3c', metal: 0.9, r: 0.28, rep: [2, 2] }); part('body', 'rod', [0, 0, 1.75], [0.56, 0.56, 2.5], null, foil); part('body', 'ring', [0, 0, 3.0], [0.56, 0.56, 0.6], null, steel);
+    if (o.glass) { Object.assign(G.body[0], { k: 0, c: '#9cc8ff', a: 1 - 0.76 * o.glass, metal: 0.1, noShadow: true }); [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (c) { var n = S.unit([c[0], c[1], 0.7]), w = S.mul(S.toZ(n), S.turn([0, 0, 1], o.spin || 0)), at = [c[0] * 0.31, c[1] * 0.31, -0.02];
+      part('body', 'rod', at, [0.27, 0.27, 0.1], w, { k: 5, rep: [10, 1], c: S.mixHex('#e2e7ee', '#ff7a66', o.full || 0), metal: 0.6, r: 0.3 }); part('body', 'ring', at, [0.27, 0.27, 0.9], w, { c: S.mixHex('#b9c1cd', '#ff7a66', o.full || 0), metal: 0.8, r: 0.3 }); }); }
+    if (o.fire) [1, -1].forEach(function (s) { var d = [s, 0, 0], at = [0.5 * s, 0.5 * s, 0.35]; part('body', 'cone', S.add(at, S.scale(d, 0.2)), [0.24, 0.24, 1.9 * o.fire], S.toZ(d), { k: 7, c: '#7fb6ff', a: 0.7 * o.fire, noShadow: true }); });
     [[0.25, 0.25], [-0.25, 0.25], [0.25, -0.25], [-0.25, -0.25]].forEach(function (c) { part('body', 'rod', [c[0], c[1], 3.01], [0.19, 0.19, 0.03], null, { k: 6, c: '#0c1016' }); }); part('body', 'rod', [0, 0, 0.62], [0.68, 0.68, 0.3], null, { c: '#23262d', r: 0.6 });
     for (k = 0; k < 3; k++) { var a = S.turn([0, 0, 1], k * 120), p = S.apply(a, [0.3, 0, 0]); part('boom', 'rod', [p[0], p[1], -1.7], [0.022, 0.022, 2.4], null, steel); }
     for (k = 0; k < 7; k++) part('boom', 'ring', [0, 0, -0.65 - k * 0.35], [0.3, 0.3, 0.25], null, steel); part('boom', 'box', [0, 0, -3.02], [0.8, 0.8, 0.3], null, { c: '#eef1f5', r: 0.5 });
