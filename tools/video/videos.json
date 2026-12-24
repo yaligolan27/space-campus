@@ -789,5 +789,6 @@
  "hn04_t4": {"title": "הנדסת חלל · פרק 4 · נושא 4 · הגלגלים שמסובבים לוויין", "page": "film/film.html?hn04_t4", "timeline": "courses/spaceeng/chapters/04-attitude-control/videos/t4", "out": "t4", "poster": {"row": "o3", "frac": 0.97}},
  "hn04_t5": {"title": "הנדסת חלל · פרק 4 · נושא 5 · מי החזיק לוויין בלי מנוע", "page": "film/film.html?hn04_t5", "timeline": "courses/spaceeng/chapters/04-attitude-control/videos/t5", "out": "t5", "poster": {"row": "o3", "frac": 0.97}},
  "hn04_t6": {"title": "הנדסת חלל · פרק 4 · נושא 6 · הלוויין התקין שהלך לאיבוד", "page": "film/film.html?hn04_t6", "timeline": "courses/spaceeng/chapters/04-attitude-control/videos/t6", "out": "t6", "poster": {"row": "o2", "frac": 0.97}},
- "hn04_sum": {"title": "הנדסת חלל · פרק 4 · סרטון הסיום · השאלה הקטנה שהייתה מצילה את הטלסקופ", "page": "film/film.html?hn04_sum", "timeline": "courses/spaceeng/chapters/04-attitude-control/videos/summary", "out": "summary", "poster": {"row": "s8", "frac": 0.985}}
+ "hn04_sum": {"title": "הנדסת חלל · פרק 4 · סרטון הסיום · השאלה הקטנה שהייתה מצילה את הטלסקופ", "page": "film/film.html?hn04_sum", "timeline": "courses/spaceeng/chapters/04-attitude-control/videos/summary", "out": "summary", "poster": {"row": "s8", "frac": 0.985}},
+ "hn05_opening": {"title": "הנדסת חלל · פרק 5 · פתיחת הפרק · חתיכת הבד שהצילה תחנת חלל", "page": "film/film.html?hn05_opening", "timeline": "courses/spaceeng/chapters/05-thermal/videos/opening", "out": "opening", "poster": {"row": "q1", "frac": 0.9}}
 }

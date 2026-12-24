@@ -28,6 +28,19 @@
      stands in the dark sky is covered. In a film: clips: { night: Parts.NIGHT } is not possible (footage.py reads the film alone), so copy the row */
   P.night = function (F, from, o) { F.clip('night', Object.assign({ from: from, speed: 0.42, y: 0.1, patch: [['#060304', [-0.02, 0.17], [0.14, 0.185], [0.32, 0.235], [0.32, 0.285], [0.14, 0.255], [-0.02, 0.245]]] }, o)); };
 
+  /* a colour for a temperature in degrees: blue for cold, amber for a room, red for an oven */
+  P.hot = function (v, al) { var S = window.Sat3, c = v < 20 ? S.mixHex('#6fb4ff', '#ffd98a', Math.max(0, Math.min(1, (v + 40) / 60))) : S.mixHex('#ffd98a', '#ff5a3c', Math.max(0, Math.min(1, (v - 20) / 80))); return 'rgba(' + c.map(function (q) { return Math.round(q * 255); }).join(',') + ',' + (al == null ? 1 : al) + ')'; };
+  /* a thermometer: x, y is the top of its tube, h its height, v the temperature. o: lo, hi: its ends; ok: [from, to] the range that is allowed; al, s: how seen, size of the number (0 = none) */
+  P.thermo = function (F, x, y, h, v, o) {
+    o = Object.assign({ lo: -40, hi: 80, al: 1, s: 84 }, o); var c = F.x, w = 30, yy = function (t) { return y + h * (1 - F.clamp((t - o.lo) / (o.hi - o.lo))); }, col = P.hot(v); if (o.al <= 0) return; c.save(); c.globalAlpha *= o.al;
+    if (o.ok) { c.fillStyle = 'rgba(127,240,207,.9)'; c.fillRect(x - w - 26, yy(o.ok[1]), 8, yy(o.ok[0]) - yy(o.ok[1])); o.ok.forEach(function (t) { F.text('\u2066' + (t < 0 ? '\u2212' : '') + Math.abs(t) + '°\u2069', x - w - 44, yy(t) + 16, { s: 44, w: 600, a: 'right', c: F.C.mint }); }); }
+    c.beginPath(); c.arc(x, y, w, Math.PI, 0); c.lineTo(x + w, y + h); c.arc(x, y + h + 34, 58, -Math.PI / 3.1, Math.PI + Math.PI / 3.1); c.closePath(); c.fillStyle = 'rgba(255,255,255,.10)'; c.fill(); c.lineWidth = 4; c.strokeStyle = 'rgba(255,255,255,.75)'; c.stroke();
+    c.fillStyle = col; c.beginPath(); c.arc(x, y + h + 34, 42, 0, 7); c.fill(); c.fillRect(x - 12, yy(v), 24, y + h + 10 - yy(v)); c.beginPath(); c.arc(x, yy(v), 12, Math.PI, 0); c.fill();
+    if (o.s) F.text('\u2066' + (v < -0.5 ? '\u2212' : '') + Math.abs(Math.round(v)) + '°\u2069', x + w + 30, yy(v) + o.s * 0.34, { s: o.s, w: 800, a: 'left', c: col }); c.restore();
+  };
+  /* a small film inside a round window: at [x, y, r] */
+  P.reel = function (F, name, at, o) { var k = at[2] / 540; F.window(at, function () { F.x.save(); F.x.translate(at[0] - 960 * k, at[1] - 540 * k); F.x.scale(k, k); F.clip(name, o); F.x.restore(); }, o && o.w); };
+
   /* a spinning wheel in its rings. q: the turn of the outer frame, which is fixed to the satellite; ax: the direction the wheel keeps; spin: degrees
      the wheel has turned. The rings between them stand where real ones must: each axis square to the next */
   P.gimbal = function (q, ax, spin) {

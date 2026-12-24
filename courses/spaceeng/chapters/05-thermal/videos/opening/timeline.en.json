@@ -1,0 +1,447 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "screen": "he",
+ "duration": 188.959,
+ "voice": "Microsoft neural voice en-US-AndrewMultilingualNeural (Edge read-aloud)",
+ "rows": [
+  {
+   "id": "o1",
+   "t": 0.7,
+   "d": 8.159,
+   "off": 0.108,
+   "file": "o1-b4aa718f6e.mp3",
+   "cues": {
+    "skylab": 8.24
+   },
+   "say": "May, nineteen seventy-three. The last of the Moon rockets lifts the first American space station. Its name is Skylab.",
+   "cap": "מאי 1973. האחרון שבמשגרי הירח מרים את תחנת החלל הראשונה של ארצות הברית. שמה Skylab."
+  },
+  {
+   "id": "o2",
+   "t": 10.359,
+   "d": 12.997,
+   "off": 0.121,
+   "file": "o2-e9c90c3441.mp3",
+   "cues": {
+    "rips": 13.463,
+    "bare": 21.353
+   },
+   "say": "But sixty-three seconds after launch, the wind rips off the thin shield that was wrapped around it. The station does reach its orbit. But one of its walls is now bare, in full sunlight.",
+   "cap": "אבל 63 שניות אחרי ההמראה תולש זרם האוויר את המגן הדק שעטף אותה. התחנה כן מגיעה למסלול. אבל דופן אחת שלה נשארה חשופה, מול השמש."
+  },
+  {
+   "id": "o3",
+   "t": 24.956,
+   "d": 13.831,
+   "off": 0.121,
+   "file": "o3-6c37b2f674.mp3",
+   "cues": {
+    "fifty": 28.908,
+    "crew": 34.701
+   },
+   "say": "That wall gets a hundred degrees hotter than planned. Inside, it is fifty-four degrees. The food may spoil. The film in the cameras may be ruined. And the crew, that was ready to fly the next day, stays on the ground.",
+   "cap": "הדופן הזאת מתחממת במאה מעלות יותר מהמתוכנן. בפנים כבר 54 מעלות. האוכל עלול להתקלקל. הסרטים שבמצלמות עלולים להיהרס. והצוות, שהיה מוכן להמריא למחרת, נשאר על הקרקע."
+  },
+  {
+   "id": "o4",
+   "t": 40.487,
+   "d": 10.484,
+   "off": 0.121,
+   "file": "o4-7a9b4f0e67.mp3",
+   "cues": {
+    "sew": 46.078,
+    "cloth": 50.325
+   },
+   "say": "There is no spare wall, and no time to build one. So the engineers do something else. They sew. In ten days, they make a sunshade, out of thin cloth.",
+   "cap": "אין דופן חלופית, ואין זמן לבנות אחת. אז המהנדסים עושים משהו אחר. הם תופרים. בתוך עשרה ימים הם מכינים שמשייה, מבד דק."
+  },
+  {
+   "id": "o5",
+   "t": 52.37,
+   "d": 10.981,
+   "off": 0.108,
+   "file": "o5-be50b5ba37.mp3",
+   "cues": {
+    "small": 55.623,
+    "open": 57.653,
+    "cool": 62.599
+   },
+   "say": "The astronauts push it out, through a hole only twenty centimetres wide. They open it over the wall, like an umbrella. And slowly, the station begins to cool down.",
+   "cap": "האסטרונאוטים דוחפים אותה החוצה, דרך פתח ברוחב 20 סנטימטרים בלבד. הם פורשים אותה מעל הדופן, כמו מטרייה. ולאט לאט, התחנה מתחילה להתקרר."
+  },
+  {
+   "id": "q1",
+   "t": 65.652,
+   "d": 11.936,
+   "off": 0.081,
+   "file": "q1-0cea6a215a.mp3",
+   "cues": {
+    "hot": 72.695,
+    "cold": 74.16
+   },
+   "say": "A piece of cloth, between a home and an oven. This is what this chapter is about. How do you keep a satellite not too hot, and not too cold, between a burning Sun and a frozen sky?",
+   "cap": "חתיכת בד, בין בית לבין תנור. על זה הפרק הזה. איך שומרים על לוויין לא חם מדי, ולא קר מדי, בין שמש לוהטת לשמיים קפואים?"
+  },
+  {
+   "id": "g1",
+   "t": 79.987,
+   "d": 14.987,
+   "off": 0.094,
+   "file": "g1-155909e787.mp3",
+   "cues": {
+    "air": 88.952,
+    "notice": 94.221
+   },
+   "say": "On the ground, we almost never meet this problem. When the sun burns, a wind cools us. When the night is cold, the air keeps some of the heat for us. It is a blanket, and it is a fan, and nobody notices it.",
+   "cap": "על הקרקע אנחנו כמעט לא פוגשים את הבעיה הזאת. כשהשמש שורפת, רוח מקררת אותנו. כשהלילה קר, האוויר שומר לנו קצת מהחום. הוא גם שמיכה וגם מאוורר, ואף אחד לא שם לב אליו."
+  },
+  {
+   "id": "g2",
+   "t": 96.274,
+   "d": 12.742,
+   "off": 0.108,
+   "file": "g2-a0aff3f563.mp3",
+   "cues": {
+    "noon": 103.075,
+    "night": 106.771
+   },
+   "say": "Above it, there is nothing to even things out. The Moon is as far from the Sun as we are. And still, at noon, its ground is at a hundred and twenty degrees. And at night, at minus a hundred and thirty.",
+   "cap": "מעליו אין מי שיאזן. הירח רחוק מהשמש בערך כמונו. ובכל זאת, בצהריים הקרקע שלו ב-120 מעלות. ובלילה, במינוס 130."
+  },
+  {
+   "id": "w1",
+   "t": 111.016,
+   "d": 22.903,
+   "off": 0.108,
+   "file": "w1-3731e2117f.mp3",
+   "cues": {
+    "light": 116.378,
+    "shadow": 120.666,
+    "battery": 129.026
+   },
+   "say": "Our satellite has this problem on both sides. For one hour, it flies in sunlight that is stronger than any on the ground. Then it falls into shadow, for thirty-five minutes. There is no air around it, to cool it, or to warm it. And in the middle of all that, its battery wants to stay between ten and thirty degrees. As if it was sitting in a room.",
+   "cap": "ללוויין שלנו יש את הבעיה הזאת משני הצדדים. במשך שעה הוא טס בשמש חזקה יותר מכל שמש על הקרקע. ואז הוא נכנס לצל, ל-35 דקות. אין סביבו אוויר, שיקרר או יחמם אותו. ובתוך כל זה הסוללה שלו רוצה להישאר בין 10 ל-30 מעלות. כאילו היא יושבת בחדר."
+  },
+  {
+   "id": "r1",
+   "t": 135.719,
+   "d": 11.048,
+   "off": 0.108,
+   "file": "r1-a6718fee66.mp3",
+   "cues": {
+    "laptop": 138.971,
+    "roof": 140.974,
+    "runner": 143.595
+   },
+   "say": "And it is not only about space. The pipe that cools your laptop. The water heater on the roof. The silver blanket of a marathon runner. All of them use the same few rules.",
+   "cap": "וזה לא רק בחלל. הצינור שמקרר את המחשב הנייד. דוד השמש שעל הגג. השמיכה הכסופה של רצי מרתון. כולם משתמשים באותם כמה כללים."
+  },
+  {
+   "id": "k1",
+   "t": 148.267,
+   "d": 11.801,
+   "off": 0.108,
+   "file": "k1-454d524a1a.mp3",
+   "cues": {
+    "m1": 151.103,
+    "m2": 154.235,
+    "m3": 156.762
+   },
+   "say": "So we will build the answer in six steps. How heat moves, when there is no air. Where it comes from, even in the dark. Why everything glows, and what temperature it chooses.",
+   "cap": "אז נבנה את התשובה בשישה צעדים. איך חום זז, כשאין אוויר. מאיפה הוא בא, גם בחושך. למה הכול זוהר, ואיזו טמפרטורה הוא בוחר."
+  },
+  {
+   "id": "k2",
+   "t": 160.768,
+   "d": 10.565,
+   "off": 0.108,
+   "file": "k2-8c91c7a813.mp3",
+   "cues": {
+    "m4": 160.768,
+    "m5": 162.73,
+    "m6": 165.876
+   },
+   "say": "How a colour can make cold. Then, the heat balance of our own satellite. And at the end, the tools of the hardest missions, and the room that tells you if you were right.",
+   "cap": "איך צבע יכול לעשות קור. אחר כך, מאזן החום של הלוויין שלנו. ובסוף, הכלים של המשימות הקשות ביותר, והחדר שאומר לכם אם צדקתם."
+  },
+  {
+   "id": "e1",
+   "t": 173.233,
+   "d": 14.126,
+   "off": 0.094,
+   "file": "e1-abbc004d20.mp3",
+   "cues": {
+    "worked": 176.983,
+    "put": 181.862
+   },
+   "say": "At the end of the chapter, you will be able to calculate why that cloth worked. But we start with something small. Take a computer from your desk, and put it in space. Everybody knows that space is cold. So watch what happens to it.",
+   "cap": "בסוף הפרק תדעו לחשב למה הבד הזה עבד. אבל מתחילים במשהו קטן. קחו מחשב מהשולחן, ושימו אותו בחלל. כולם יודעים שבחלל קר. אז שימו לב מה קורה לו."
+  }
+ ],
+ "caps": [
+  [
+   0.6,
+   7.365,
+   [
+    "מאי 1973. האחרון שבמשגרי הירח מרים את",
+    "תחנת החלל הראשונה של ארצות הברית."
+   ]
+  ],
+  [
+   7.365,
+   9.209,
+   [
+    "שמה Skylab."
+   ]
+  ],
+  [
+   10.259,
+   16.855,
+   [
+    "אבל 63 שניות אחרי ההמראה תולש זרם",
+    "האוויר את המגן הדק שעטף אותה."
+   ]
+  ],
+  [
+   16.855,
+   23.706,
+   [
+    "התחנה כן מגיעה למסלול. אבל דופן",
+    "אחת שלה נשארה חשופה, מול השמש."
+   ]
+  ],
+  [
+   24.856,
+   28.712,
+   [
+    "הדופן הזאת מתחממת במאה מעלות יותר מהמתוכנן."
+   ]
+  ],
+  [
+   28.712,
+   34.694,
+   [
+    "בפנים כבר 54 מעלות. האוכל עלול להתקלקל.",
+    "הסרטים שבמצלמות עלולים להיהרס."
+   ]
+  ],
+  [
+   34.694,
+   39.137,
+   [
+    "והצוות, שהיה מוכן להמריא למחרת, נשאר על הקרקע."
+   ]
+  ],
+  [
+   40.387,
+   46.22,
+   [
+    "אין דופן חלופית, ואין זמן לבנות אחת.",
+    "אז המהנדסים עושים משהו אחר."
+   ]
+  ],
+  [
+   46.22,
+   51.32,
+   [
+    "הם תופרים. בתוך עשרה ימים",
+    "הם מכינים שמשייה, מבד דק."
+   ]
+  ],
+  [
+   52.27,
+   57.657,
+   [
+    "האסטרונאוטים דוחפים אותה החוצה,",
+    "דרך פתח ברוחב 20 סנטימטרים בלבד."
+   ]
+  ],
+  [
+   57.657,
+   63.702,
+   [
+    "הם פורשים אותה מעל הדופן, כמו מטרייה.",
+    "ולאט לאט, התחנה מתחילה להתקרר."
+   ]
+  ],
+  [
+   65.552,
+   70.253,
+   [
+    "חתיכת בד, בין בית לבין תנור. על זה הפרק הזה."
+   ]
+  ],
+  [
+   70.253,
+   77.937,
+   [
+    "איך שומרים על לוויין לא חם מדי, ולא קר",
+    "מדי, בין שמש לוהטת לשמיים קפואים?"
+   ]
+  ],
+  [
+   79.887,
+   84.125,
+   [
+    "על הקרקע אנחנו כמעט לא פוגשים את הבעיה הזאת."
+   ]
+  ],
+  [
+   84.125,
+   90.482,
+   [
+    "כשהשמש שורפת, רוח מקררת אותנו. כשהלילה",
+    "קר, האוויר שומר לנו קצת מהחום."
+   ]
+  ],
+  [
+   90.482,
+   95.324,
+   [
+    "הוא גם שמיכה וגם מאוורר,",
+    "ואף אחד לא שם לב אליו."
+   ]
+  ],
+  [
+   96.174,
+   101.893,
+   [
+    "מעליו אין מי שיאזן. הירח",
+    "רחוק מהשמש בערך כמונו."
+   ]
+  ],
+  [
+   101.893,
+   109.366,
+   [
+    "ובכל זאת, בצהריים הקרקע שלו ב-120",
+    "מעלות. ובלילה, במינוס 130."
+   ]
+  ],
+  [
+   110.916,
+   115.179,
+   [
+    "ללוויין שלנו יש את הבעיה הזאת משני הצדדים."
+   ]
+  ],
+  [
+   115.179,
+   119.975,
+   [
+    "במשך שעה הוא טס בשמש חזקה",
+    "יותר מכל שמש על הקרקע."
+   ]
+  ],
+  [
+   119.975,
+   126.281,
+   [
+    "ואז הוא נכנס לצל, ל-35 דקות. אין",
+    "סביבו אוויר, שיקרר או יחמם אותו."
+   ]
+  ],
+  [
+   126.281,
+   131.521,
+   [
+    "ובתוך כל זה הסוללה שלו רוצה",
+    "להישאר בין 10 ל-30 מעלות."
+   ]
+  ],
+  [
+   131.521,
+   134.269,
+   [
+    "כאילו היא יושבת בחדר."
+   ]
+  ],
+  [
+   135.619,
+   139.717,
+   [
+    "וזה לא רק בחלל. הצינור שמקרר את המחשב הנייד."
+   ]
+  ],
+  [
+   139.717,
+   143.898,
+   [
+    "דוד השמש שעל הגג. השמיכה הכסופה של רצי מרתון."
+   ]
+  ],
+  [
+   143.898,
+   147.117,
+   [
+    "כולם משתמשים באותם כמה כללים."
+   ]
+  ],
+  [
+   148.167,
+   153.751,
+   [
+    "אז נבנה את התשובה בשישה צעדים.",
+    "איך חום זז, כשאין אוויר."
+   ]
+  ],
+  [
+   153.751,
+   160.418,
+   [
+    "מאיפה הוא בא, גם בחושך. למה הכול",
+    "זוהר, ואיזו טמפרטורה הוא בוחר."
+   ]
+  ],
+  [
+   160.668,
+   165.839,
+   [
+    "איך צבע יכול לעשות קור. אחר כך,",
+    "מאזן החום של הלוויין שלנו."
+   ]
+  ],
+  [
+   165.839,
+   171.683,
+   [
+    "ובסוף, הכלים של המשימות הקשות ביותר,",
+    "והחדר שאומר לכם אם צדקתם."
+   ]
+  ],
+  [
+   173.133,
+   179.099,
+   [
+    "בסוף הפרק תדעו לחשב למה הבד הזה",
+    "עבד. אבל מתחילים במשהו קטן."
+   ]
+  ],
+  [
+   179.099,
+   184.789,
+   [
+    "קחו מחשב מהשולחן, ושימו אותו",
+    "בחלל. כולם יודעים שבחלל קר."
+   ]
+  ],
+  [
+   184.789,
+   187.709,
+   [
+    "אז שימו לב מה קורה לו."
+   ]
+  ]
+ ],
+ "clips": {
+  "shield": 108,
+  "round": 438,
+  "ocean": 330,
+  "foil": 138,
+  "runner": 132,
+  "night": 408
+ }
+}
