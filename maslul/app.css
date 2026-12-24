@@ -363,6 +363,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   #bg img[src*="walls/dish"]{object-position:20% 50%}      /* the ground station stands at the side of its photograph */
   #bg.on::after,#bg.wide::after{background:linear-gradient(0deg,var(--bg) 28%,var(--v8) 46%,var(--v1) 76%),linear-gradient(180deg,var(--v7),transparent 18%)}
   #bg::before{background:linear-gradient(0deg,var(--v5) 40%,var(--v8) 56%,var(--v7) 80%,var(--v3))}
+  body:has(.done-s>.tally):not(:has(.rim)) #bg::before{opacity:.8}      /* the topics of an exam reach high over the photograph */
   :root[data-sky] body:has(#bar) #bg:not(.on,.full,.mine)::after{background:var(--v7)}
   .tabbar{position:fixed;inset:auto 0 0;z-index:30;display:grid;grid-template-columns:repeat(var(--tabs,4),minmax(0,1fr));padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
   .tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;font-size:13px;line-height:1.2;color:var(--mut);background:none;border:0;white-space:nowrap}
@@ -472,7 +473,9 @@ body.in-player{--foot:0px}
 .ask .kick{margin-bottom:12px}
 .pfoot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 26px;margin-top:24px}
 .pfoot .btn{min-width:180px}
-/* words that are longer than the window: the button stays in view at its foot */
+/* words that are longer than the window: they pass out of sight before they meet the words of the bar, and the button stays in
+   view at the foot. The ground of the bar is only on the side of the words */
+.long .ptop::before{content:"";position:absolute;inset:0 0 -10px;z-index:-1;pointer-events:none;background:linear-gradient(var(--bg) 64%,transparent);-webkit-mask-image:linear-gradient(270deg,#000 calc(var(--col) + 30px),transparent calc(var(--col) + 230px));mask-image:linear-gradient(270deg,#000 calc(var(--col) + 30px),transparent calc(var(--col) + 230px))}
 .long .pfoot{position:sticky;bottom:0;z-index:5;margin-top:auto;padding-block:26px 18px;background:linear-gradient(0deg,var(--bg) 70%,transparent)}
 .long .stage{padding-bottom:0}
 
@@ -533,7 +536,7 @@ body.in-player{--foot:0px}
 .ask>.done-s>.note{margin-top:14px}
 /* how each topic went in an exam: a mark for a question, white for a right one, and what was missed waits (amber) */
 .tally{list-style:none;margin:26px 0 0;padding:0;max-width:600px}
-.tally li{display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:46px;border-top:1px solid var(--hair);font-size:18px;line-height:1.3}
+.tally li{display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:46px;padding-block:6px;border-top:1px solid var(--hair);font-size:18px;line-height:1.3}
 .tally li:first-child{border-top:0}
 .tally .mk{flex:none;display:flex;gap:6px}
 .tally .mk i{width:20px;height:4px;border-radius:2px;background:var(--sun)}
@@ -628,16 +631,36 @@ body.in-player{--foot:0px}
 .nbk ul+h2+p{margin-bottom:12px}
 .nbk-no b{font-weight:600;color:var(--ink)}
 
+/* a low window, or a small phone: a question with its answers, and how an exam went with its button, are seen whole */
+@media (max-width:760px) and (max-height:700px){
+  .pfoot:has(.lnk){flex-wrap:nowrap;gap:16px}
+  .pfoot:has(.lnk) .btn{flex:1 1 0;width:auto;min-width:0;padding-inline:12px}
+  .pfoot .lnk{flex:none;margin:0;font-size:16px}
+}
+@media (min-width:761px) and (max-height:700px){
+  .ask .q-t{font-size:clamp(23px,1.9vw,30px)}
+  .ask .opts{gap:8px}
+  .ask .opt{min-height:50px;padding-block:8px}
+  .pfoot{margin-top:18px}
+  .stage:has(>.done-s,>.ask>.done-s){padding-bottom:16px}
+  .done-s>p{margin-top:8px;font-size:19px}
+  .done-s h1+p{margin-top:12px}
+  .tally{margin-top:14px}
+  .tally li{min-height:37px;padding-block:4px;font-size:17px}
+  .done-s .acts{margin-top:18px}
+  .done-s>.note{margin-top:14px}
+}
+
 @media (max-width:760px){
   .player,.plc,.md{--col:100%}
   .ptop{gap:12px;height:calc(56px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 20px 0 14px}
   .ptop .back span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .ptop-m{flex:0 1 auto}
-  .ptop:has(.steps:not(:empty)) .back{flex:0 0 58px}
+  .ptop:has(.steps:not(:empty)) .back{flex:0 0 clamp(42px,58px - (390px - 100vw)*.5,58px)}
+  .ptop-t{font-size:clamp(15px,4.4vw,17px)}
   .ptop:has(.steps:not(:empty)) .ptop-m{flex:1}
   .ptop:has(.steps:not(:empty)) .ptop-e{flex:none}
-  .ptop .left{font-size:16px}
-  .long .ptop{background:linear-gradient(var(--bg) 56%,transparent)}      /* the words under it pass out of sight before they meet its own */
+  .ptop .left{font-size:clamp(14.5px,4.1vw,16px)}
   .stage{padding:0 20px calc(16px + env(safe-area-inset-bottom,0px))}
   .stage:has(>.done-s){justify-content:flex-start;padding-top:24px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
   /* over a photograph the words stand at its foot, as on the home; under the Earth or a film they begin right below it */

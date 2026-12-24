@@ -5408,7 +5408,7 @@ window.ApolloKitLand = [
       K.text(ctx, '8 טרה-ביט', L.bx - 6, L.y2 + 36, C.muted, K.SMALL, 'left', true);
       if (s.vDay > DMAX) K.text(ctx, '←', L.bx - 4, L.y2 + 13, C.a, K.LABEL, 'right');
       /* minutes of contact per day against latitude, for this minimum elevation */
-      var A = H.chart(ctx, L.cx, L.cy, L.cw, L.ch, C, { x0: 0, x1: 90, y0: 0, y1: 210, xt: [0, 30, 60, 90], yt: [0, 60, 120, 180], fx: function (v) { return v + '°'; } });
+      var A = H.chart(ctx, L.cx, L.cy, L.cw, L.ch, C, { x0: 0, x1: 90, y0: 0, y1: 210, xt: [0, 30, 60, 90], yt: L.ch < 90 ? [0, 180] : [0, 60, 120, 180], fx: function (v) { return v + '°'; } });
       var pts = [];
       for (k = 0; k <= 90; k++) pts.push([A.X(k), A.Y(look(TAB_M, k, mk.value))]);
       H.curve(ctx, pts, C.c, 2.2);

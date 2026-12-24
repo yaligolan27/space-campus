@@ -2304,7 +2304,7 @@
   /* the round on what was missed: for every one of those questions another one on the same step. One that is answered right is
      off the list at once, so the round can be left in the middle, for the step that explains it too */
   function examGaps(cid) {
-    var ch = chapter(cid), at = location.hash, ids = ((state().topics[cid] || {}).miss || []).slice(), o = { close: stageHref(ch, 'sum', 0), title: 'להשלים את מה שהתפספס', pic: ch.pic };
+    var ch = chapter(cid), at = location.hash, ids = ((state().topics[cid] || {}).miss || []).slice(), o = { close: stageHref(ch, 'sum', 0), title: 'מה שהתפספס', pic: ch.pic };
     if (!ids.length) { location.replace(o.close); return; }
     waiting(o);
     pack(cid).then(function (pk) {

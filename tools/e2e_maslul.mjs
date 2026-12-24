@@ -1145,6 +1145,13 @@ if (on('6', 'the practice exam')) {
   check('under 70: "עוד לא הפעם", the result, how many are needed, and the way to complete what was missed', /עוד לא הפעם/.test(d) && d.includes(half + ' מתוך ' + pool.length + ' תשובות נכונות') && d.includes('עוברים מ-' + Math.ceil(pool.length * 0.695)) && norm(await text(p, '.done-s .btn')) === 'להשלים את מה שהתפספס' && await href(p, '.done-s .btn') === gaps && await href(p, '.done-s a.lnk') === '#/lesson/' + ch1.id + '/sum', d.slice(0, 200));
   const tl = await p.locator('.done-s .tally li').evaluateAll((a) => a.map((e) => ({ n: e.querySelector('span').textContent, all: e.querySelectorAll('.mk i').length, ok: e.querySelectorAll('.mk i.d').length })));
   check('the result topic by topic: a mark for every question, full for a right one', tl.length > 1 && tl.every((x) => ch1.lessons.some((L) => L.n === x.n)) && tl.reduce((n, x) => n + x.all, 0) === pool.length && tl.reduce((n, x) => n + x.ok, 0) === half, J(tl));
+  const was0 = p.viewportSize(), seen0 = [];
+  for (const [width, height] of [[1295, 600], [360, 640]]) {
+    await p.setViewportSize({ width, height }); await p.waitForTimeout(250);
+    seen0.push(await p.evaluate(() => { const b = document.querySelector('.done-s .acts .btn').getBoundingClientRect(), t = document.querySelector('.ptop-t'); return [Math.round(innerHeight - b.bottom), t.scrollWidth - t.clientWidth]; }));
+  }
+  check('in a low window and on a small phone the result is seen whole, with its button, and the name of the exam is not cut', seen0.every(([room, cut]) => room >= 0 && cut <= 0), J(seen0));
+  await p.setViewportSize(was0);
   let t = (await tpc()).test;
   check('a pass before stays a pass; the last result is kept', t.pass === true && t.score === half && t.of === pool.length, JSON.stringify(t));
   const missedQ = (await tpc()).miss, back1 = pk.cards.filter((c) => !c.need && pool.some((q) => missedQ.includes(q.id) && q.sec === c.sec)).map((c) => c.id), rc = await record(p);
@@ -1154,7 +1161,7 @@ if (on('6', 'the practice exam')) {
   check('the end of the chapter remembers it, and leads there', norm(await text(p, LK)).includes(lost1 + ' דברים שהתפספסו מחכים להשלמה') && await href(p, LK + ' a[href$="/gaps"]') === gaps, await text(p, LK));
   await p.click(LK + ' a[href$="/gaps"]'); await p.waitForSelector('#ask .q-t', { timeout: 10000 }).catch(() => {});
   const others = quizPool(pk).concat(pool), same = [];
-  check('the round on what was missed: one question for each', norm(await text(p, '.ptop')).includes('להשלים את מה שהתפספס') && await p.locator('.ptop .steps i').count() === lost1, await text(p, '.ptop'));
+  check('the round on what was missed: one question for each', norm(await text(p, '.ptop')).includes('מה שהתפספס') && await p.locator('.ptop .steps i').count() === lost1, await text(p, '.ptop'));
   let way = null;
   for (let k = 0; k < lost1; k++) {
     const a = await answer(p, others, k ? 'right' : 'wrong'), was = pool.find((q) => q.id === missedQ[k]);

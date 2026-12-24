@@ -69,6 +69,13 @@ async function challenge(d, key, t) {
     const box = page.locator('.les-p.k-task').first();
     await box.locator('.les-goals').evaluate((e) => { const r = document.querySelector('.les-roll'); r.scrollTop += e.getBoundingClientRect().top - r.clientHeight / 2; });
     check(name + ': the simulation of the challenge comes', await staged(page, t.sim), t.sim);
+    check(name + ': a number at the edge of a drawing is not cut', await page.evaluate(() => {
+      const c = document.querySelector('iframe.les-stage').contentDocument.createElement('canvas'), ink = (x) => {
+        c.width = 90; c.height = 24; const g = c.getContext('2d'); g.font = '700 16px Rubik'; g.textBaseline = 'middle'; g.fillText('1,000', x, 12);
+        return g.getImageData(0, 0, 90, 24).data.reduce((s, v, i) => s + (i % 4 === 3 ? v : 0), 0);
+      };
+      return Math.abs(ink(-6) / ink(20) - 1) < 0.03;
+    }));
     await page.waitForTimeout(700);
     const start = await goals(box);
     check(name + ': the start is not the solution', start.ok.includes(false) && !start.won, JSON.stringify(start));

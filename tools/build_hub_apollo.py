@@ -1208,6 +1208,16 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
   if (gl) document.documentElement.className = 'gl gl-' + gl[1];
   function post(m) { try { if (window.parent !== window) window.parent.postMessage(m, '*'); } catch (e) {} }
   function mode(n) { return new RegExp('[?&]' + n + '(=|&|$)').test(location.search); }
+  /* a number that stands at the very edge of its drawing moves in by the few pixels that would have been cut off it */
+  var pen = CanvasRenderingContext2D.prototype, write = pen.fillText;
+  pen.fillText = function (s, x, y, most) {
+    var T = this.getTransform();
+    if (!T.b && !T.c && T.a > 0) {
+      var m = this.measureText(s), a = (T.e + (x - m.actualBoundingBoxLeft) * T.a) / T.a, z = (T.e + (x + m.actualBoundingBoxRight) * T.a - this.canvas.width) / T.a;
+      if (a < 0 && a > -12) x -= a; else if (z > 0 && z < 12) x -= z;
+    }
+    return most === undefined ? write.call(this, s, x, y) : write.call(this, s, x, y, most);
+  };
   if (mode('stage')) {      /* the stage of a lesson: the screen says which simulation is shown and in what state (Campus.stage) */
     var box = document.createElement('div'); box.id = 'stage'; fig.replaceWith(box);
     document.documentElement.classList.add('fill', 'stage');
