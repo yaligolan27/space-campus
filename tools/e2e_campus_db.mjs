@@ -483,7 +483,9 @@ try {
   /* another person signs in on the first device's browser */
   await signInAs(d1, S.wait);
   await d1.waitForSelector('.mp h1');
-  ok(await text(d1, '.mp h1') === 'עוד לא התחלת' && await d1.locator('.mp-map li').count() === 0 && await d1.locator('.mp-n a.btn[href="#/"]').count() === 1 && await d1.locator('#myCmd:not([hidden])').count() === 0, 'another account on the same browser: the previous learner\'s progress is not shown, from the first screen', await text(d1, '#main'));
+  const first7 = await text(d1, '.mp h1');                         /* drawn before the account answered, by what the browser holds */
+  await d1.waitForSelector('.mp-n a.btn[href="#/"]', { timeout: 8000 }).catch(() => {});
+  ok(first7 === 'עוד לא התחלת' && await text(d1, '.mp h1') === first7 && await d1.locator('.mp-map li').count() === 0 && await d1.locator('.mp-n a.btn[href="#/"]').count() === 1 && await d1.locator('#myCmd:not([hidden])').count() === 0, 'another account on the same browser: the previous learner\'s progress is not shown, from the first screen', await text(d1, '#main'));
   await sync(d1);
   ok(await stored(d1, COPY) === null && await stored(d1, SUMK) === null && await d1.locator('.mp-map li').count() === 0, 'another account: nothing of the previous learner is kept as theirs on the browser');
   ok(!(await keysOf(S.wait)).some((k) => /^campus:dig:/.test(k)), 'another account: nothing of it reaches their account', (await keysOf(S.wait)).join(' '));
