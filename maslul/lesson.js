@@ -707,8 +707,8 @@
     function foot(p) { return p.as ? R.eye : Math.round(Math.max(R.bar + R.h * 0.16, Math.min(R.eye, R.h - (p.z - p.a) - 34))); }
     function opens(p) { var e = document.documentElement; if (R.eye && p && !broad(p) && !home(p)) e.style.setProperty('--lb', foot(p) + 'px'); else e.style.removeProperty('--lb'); }
     /* how far under the top of the screen a passage rests: its middle on the line, or its head under the picture when it is long */
-    function heads(p) { return p.top || R.film && p === ps[1]; }      /* it opens something: a step, or the first words after the film */
-    function rests(p) { return calm() && (heads(p) || (home(p) && R.win)) ? roof(p) : Math.max(roof(p), R.line - (p.z - p.a) / 2); }      /* on a study page a step begins at the top, as a chapter of a book does, and the end of a topic right under its windows */
+    function heads(p) { return p.top || R.film && p === ps[1] || home(p) && R.win; }      /* it opens something, and is read from its first words: a step, the first words after the film, the end of a topic under its windows */
+    function rests(p) { return calm() && heads(p) ? roof(p) : Math.max(roof(p), R.line - (p.z - p.a) / 2); }      /* on a study page a step begins at the top, as a chapter of a book does */
     function roof(p) { return R.eye && !home(p) ? foot(p) + 12 : (p.as || above() && calm() && !BARE.test(p.k) ? R.top : home(p) && R.win || R.bar) + (stacked() ? 22 : 30); }
     /* what is on the line when the page is rolled by y. A step of a study page is read from its first words: from the moment its head
        comes to the line until it is in its place at the top. From there the line goes down over the words, FAST times as fast as they

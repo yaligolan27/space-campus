@@ -704,11 +704,8 @@
   /* how a topic is read (the user, 2026-12-24: "more academic", and more than one way to choose from): data-read, which lesson.js
      and reading.css follow. A study page is what somebody who chose nothing has */
   var READS = [{ id: 'page', n: 'דף לימוד' }, { id: 'article', n: 'מאמר' }, { id: 'full', n: 'מסך מלא' }];
-  /* Built, and waiting for the user to try them first: the light mode, and the study page. While this is false nobody is offered
-     them: the campus is dark, and a topic is read on the full screen */
-  var DAY_LIVE = false, READS_LIVE = false;
-  if (!READS_LIVE || !(window.CSS && CSS.supports('selector(:has(*))') && CSS.supports('selector(&)'))) READS = READS.slice(-1);      /* a browser of before 2023 has the full screen only */
-  var BRIGHT = matchMedia('(prefers-color-scheme:light)'), CAN_DAY = DAY_LIVE && !!(window.CSS && CSS.registerProperty && CSS.supports('color', 'light-dark(#000,#fff)'));      /* an old browser stays in the dark, and is not offered the choice */
+  if (!(window.CSS && CSS.supports('selector(:has(*))') && CSS.supports('selector(&)'))) READS = READS.slice(-1);      /* a browser of before 2023 has the full screen only */
+  var BRIGHT = matchMedia('(prefers-color-scheme:light)'), CAN_DAY = !!(window.CSS && CSS.registerProperty && CSS.supports('color', 'light-dark(#000,#fff)'));      /* an old browser stays in the dark, and is not offered the choice */
   function dayOn(m) { return CAN_DAY && (m === 'light' || (m === 'auto' && BRIGHT.matches)); }
   function isDay() { return R.getAttribute('data-theme') === 'light'; }
   var LOOK_SEEN = null;                                                       /* the value the screen shows now */
@@ -1627,7 +1624,7 @@
       var up = wide.matches, e0 = up && eye(), m = here(), h = (up ? li[0].offsetHeight : li[0].offsetWidth) || 64, R = e0 ? e0.r : !up ? 300 : box.clientWidth < 340 ? 2400 : 880, wider = h * (up ? 0.36 : 0.3), best = 0, near = Infinity;
       items.forEach(function (b, k) {
         var d = mid(k) - m, a = Math.abs(d) / h, n = Math.min(1, a), z = n * n * (3 - 2 * n), e = d + (d < 0 ? -1 : 1) * z * wider, q = Math.min(1.2, Math.abs(e) / R), drop = R * (1 - Math.cos(q)), f;
-        if (e0) { f = Math.min(0.995, 0.36 * a * Math.pow(1.25 / (a + 0.25), 0.33)); e = (d < 0 ? -1 : 1) * R * f; q = Math.asin(f); drop = R * (1 - Math.cos(q)); b.style.opacity = f < 0.82 ? '' : Math.max(0, (0.94 - f) / 0.12).toFixed(2); }      /* in the light mode they stand on the rim of the window itself, closer to one another the farther they are, and go out at its foot */
+        if (e0) { f = Math.min(0.995, 0.36 * a * Math.pow(1.25 / (a + 0.25), 0.33)); e = (d < 0 ? -1 : 1) * R * f; q = Math.asin(f); drop = R * (1 - Math.cos(q)); b.style.opacity = f < 0.82 ? '' : Math.max(0, (0.94 - f) / 0.12).toFixed(2); b.style.pointerEvents = f < 0.93 ? '' : 'none'; }      /* in the light mode they stand on the rim of the window itself, closer to one another the farther they are, and go out at its foot */
         if (a < near) { near = a; best = k; }
         b.style.transform = up ? 'translate(' + (-drop).toFixed(1) + 'px,' + (e - d).toFixed(1) + 'px)' : 'translate(' + (e - d).toFixed(1) + 'px,' + drop.toFixed(1) + 'px)';
         b.style.setProperty('--z', (1 - 0.46 * z).toFixed(3));

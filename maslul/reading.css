@@ -121,7 +121,7 @@
     .les-vw{order:-1}
     .les-vw h1{font-size:clamp(32px,3.15vw,50px);line-height:1.12;letter-spacing:-.012em}
     .les-vw .les-sub{display:block;margin-top:.55em!important;font-size:17px;color:var(--mut)}
-    .les-v{width:max(100%,min(100% + var(--fx) + var(--fg),(var(--h,100svh) - var(--barh) - 190px)*16/9))}
+    .les-v{width:max(100%,min(100% + var(--fx) + var(--fg),(var(--h,100svh) - var(--barh) - 7vh - 2.24*clamp(32px,3.15vw,50px) - 60px)*16/9))}      /* all of it on the first screen under a name of two lines, and clear of the edge */
     .les-v video{border-radius:14px;box-shadow:0 8px 28px var(--drop)}
     .les-roll>.rim{--w:clamp(150px,calc(var(--fg)*.56),260px);--s:calc(var(--w)*.3);--cx:calc(100vw - var(--lc) - var(--fx) - var(--w)/2);--cy:calc(var(--ft) + var(--fh)/2)}      /* at the side of the words, so there is room for the names of the others */
     .rim .t b{font-size:16px}
@@ -129,6 +129,14 @@
   }
 }
 @media (min-width:900px) and (min-aspect-ratio:1/1){.les:has(>.doc){--lg:clamp(40px,5.4vw,72px);--tw:clamp(430px,49vw,620px);--fx:clamp(40px,4.4vw,56px)}}
+/* a phone on its side: it was turned for the film, which takes the whole height, and its name waits under it (as in lesson.css) */
+@media (max-height:480px) and (min-aspect-ratio:1/1){
+  .doc{
+    .les-p.k-film:first-child{padding-top:var(--barh)}
+    .les-vw{order:0}
+    .les-v{width:min(100% + var(--fx) + var(--fg),(var(--h,100svh) - var(--barh) - 10px)*16/9)}
+  }
+}
 /* a phone, a tall window: the picture stands under the film, rolls up with the page and stays under the bar (--fo: measure() in lesson.js) */
 @media (max-width:620px),(max-aspect-ratio:1/1){
   .les:has(>.doc){--scene:clamp(224px,32svh,350px);--m:max(20px,(100vw - 680px)/2)}      /* a tablet that stands is wider than a line of reading */
