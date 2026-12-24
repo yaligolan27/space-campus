@@ -4,483 +4,798 @@
  "h": 720,
  "lang": "en",
  "screen": "he",
- "duration": 189.078,
- "voice": "Microsoft neural voice en-US-AndrewMultilingualNeural (Edge read-aloud)",
+ "duration": 330.09,
+ "voice": "VoxCPM2 (OpenBMB, Apache-2.0), a narrator made from a description in words",
  "rows": [
   {
    "id": "o1",
    "t": 0.7,
-   "d": 10.659,
-   "off": 0.108,
-   "file": "o1-a3dc0e9b6e.mp3",
+   "d": 23.315,
+   "off": 0,
+   "file": "o1-en-5c6fcb-c349abd5-7.wav",
    "cues": {
-    "free": 5.727,
-    "galileo": 8.617
+    "orbit": 5.708,
+    "turn": 6.627,
+    "photo": 9.591,
+    "seen": 14.669,
+    "bits": 22.532
    },
-   "say": "October, nineteen eighty-nine. High above the Earth, a space shuttle lets go of a spacecraft. Its name is Galileo, and it is on its way to Jupiter.",
-   "cap": "אוקטובר 1989. גבוה מעל כדור הארץ, מעבורת חלל משחררת חללית. שמה Galileo, והיא בדרך לצדק."
+   "say": "In five chapters we built a satellite. It stays in orbit, it turns to the right field, and it takes a picture, without getting too hot. But nobody on the ground has seen that picture yet. It is still up there, in the memory of the satellite, written as a long row of zeros and ones.",
+   "cap": "בחמישה פרקים בנינו לוויין. הוא נשאר במסלול, פונה אל השדה הנכון, ומצלם אותו, בלי להתחמם מדי. אבל אף אחד על הקרקע עוד לא ראה את התמונה הזאת. היא עדיין שם למעלה, בזיכרון של הלוויין, כתובה כשורה ארוכה של אפסים ואחדות."
   },
   {
    "id": "o2",
-   "t": 12.759,
-   "d": 13.616,
-   "off": 0.108,
-   "file": "o2-0b18b14de4.mp3",
+   "t": 25.315,
+   "d": 15.305,
+   "off": 0,
+   "file": "o2-en-5c6fcb-99b9eac1-7.wav",
    "cues": {
-    "big": 14.694,
-    "fold": 20.433,
-    "ribs": 23.135
+    "title": 26.105,
+    "wave": 31.044,
+    "decides": 34.386,
+    "care": 36.786
    },
-   "say": "To talk to us from there, it carries a big antenna, almost five metres wide. That is too wide for the shuttle. So it is folded, like an umbrella. Eighteen ribs, and between them, a thin net of metal.",
-   "cap": "כדי לדבר איתנו משם היא נושאת אנטנה גדולה, כמעט חמישה מטרים. רחבה מדי בשביל המעבורת. אז היא מקופלת, כמו מטרייה. 18 צלעות, וביניהן רשת מתכת דקה."
-  },
-  {
-   "id": "o3",
-   "t": 27.874,
-   "d": 10.793,
-   "off": 0.094,
-   "file": "o3-e7c28a4dd5.mp3",
-   "cues": {
-    "command": 30.24,
-    "motors": 32.457,
-    "stuck": 35.71
-   },
-   "say": "April, nineteen ninety-one. The command goes up: open. The motors start to turn. And then, a few of the ribs get stuck. The umbrella stays half closed.",
-   "cap": "אפריל 1991. הפקודה יוצאת: להיפתח. המנועים מתחילים להסתובב. ואז כמה צלעות נתקעות. המטרייה נשארת חצי סגורה."
-  },
-  {
-   "id": "o4",
-   "t": 40.367,
-   "d": 11.237,
-   "off": 0.108,
-   "file": "o4-1d3cf1fb01.mp3",
-   "cues": {
-    "warm": 44.91,
-    "cool": 46.389,
-    "pull": 47.827,
-    "nothing": 50.838
-   },
-   "say": "The engineers try everything that can be tried, from so far away. They warm it in the Sun. They cool it in the shade. They pull with the motors, thousands of times. Nothing moves.",
-   "cap": "המהנדסים מנסים כל מה שאפשר לנסות ממרחק כזה. מחממים אותה בשמש. מקררים אותה בצל. מושכים עם המנועים, אלפי פעמים. שום דבר לא זז."
-  },
-  {
-   "id": "o5",
-   "t": 53.304,
-   "d": 9.341,
-   "off": 0.094,
-   "file": "o5-93e98af2ff.mp3",
-   "cues": {
-    "small": 53.573,
-    "ten": 58.573,
-    "thousand": 62.094
-   },
-   "say": "Only a small antenna is left, at the very tip. From Jupiter, it can send ten bits in a second. The plan was a hundred and thirty-four thousand.",
-   "cap": "נשארה רק אנטנה קטנה, ממש בקצה. מצדק היא יכולה לשלוח עשרה ביטים בשנייה. התוכנית הייתה 134 אלף."
-  },
-  {
-   "id": "p1",
-   "t": 64.645,
-   "d": 5.081,
-   "off": 0.108,
-   "file": "p1-1dccae8ae0.mp3",
-   "cues": {
-    "picture": 64.927,
-    "six": 68.906
-   },
-   "say": "One picture, that was meant to take less than a minute, will now take six days.",
-   "cap": "תמונה אחת, שהייתה אמורה לרדת בפחות מדקה, תרד עכשיו בשישה ימים."
-  },
-  {
-   "id": "o6",
-   "t": 71.426,
-   "d": 3.71,
-   "off": 0.108,
-   "file": "o6-5d3540142b.mp3",
-   "cues": {
-    "down": 72.488,
-    "io": 74.638
-   },
-   "say": "And still, this is what came down. The volcanoes of the moon Io.",
-   "cap": "ובכל זאת, זה מה שירד. הרי הגעש של הירח איו."
-  },
-  {
-   "id": "o7",
-   "t": 76.835,
-   "d": 4.301,
-   "off": 0.094,
-   "file": "o7-5484b0f285.mp3",
-   "cues": {
-    "europa": 78.126
-   },
-   "say": "And under the ice of the moon Europa, the signs of a whole ocean.",
-   "cap": "ומתחת לקרח של הירח אירופה, סימנים לאוקיינוס שלם."
-  },
-  {
-   "id": "o8",
-   "t": 82.836,
-   "d": 3.79,
-   "off": 0.108,
-   "file": "o8-3a411fbc0f.mp3",
-   "cues": {
-    "repaired": 83.226,
-    "changed": 84.974
-   },
-   "say": "Nobody repaired the umbrella. They changed everything else.",
-   "cap": "אף אחד לא תיקן את המטרייה. שינו את כל השאר."
-  },
-  {
-   "id": "q1",
-   "t": 88.827,
-   "d": 6.573,
-   "off": 0.108,
-   "file": "q1-71f5be6613.mp3",
-   "cues": {
-    "far": 92.469,
-    "through": 94.956
-   },
-   "say": "This is a chapter about talking. How do you speak with a satellite that is far away, and what decides how much gets through?",
-   "cap": "זה פרק על שיחה. איך מדברים עם לוויין רחוק, ומה קובע כמה מידע עובר?"
+   "say": "This is chapter six: communication and ground stations. We will see how a radio wave brings the picture down, what decides how much gets through, and how people look after a satellite that nobody can come near.",
+   "cap": "זה פרק שש: תקשורת ותחנות קרקעיות. נבין איך גל רדיו מביא את התמונה אל הקרקע, מה קובע כמה מידע עובר, ואיך מטפלים בלוויין שאי אפשר להתקרב אליו."
   },
   {
    "id": "w1",
-   "t": 97.799,
-   "d": 19.785,
-   "off": 0.094,
-   "file": "w1-b228150dee.mp3",
+   "t": 42.12,
+   "d": 25.005,
+   "off": 0,
+   "file": "w1-en-5c6fcb-693ce31f-7.wav",
    "cues": {
-    "closer": 99.52,
-    "hurry": 105.286,
-    "billion": 109.694,
-    "minutes": 114.479,
-    "horizon": 116.912
+    "nothing": 46.994,
+    "billion": 57.418,
+    "ten": 62.424,
+    "horizon": 66.269
    },
-   "say": "Our own satellite is much closer. Two thousand kilometres, not hundreds of millions. But it is always in a hurry. On every turn around the Earth, it collects two hundred and thirty billion bits. And a station on the ground sees it for less than ten minutes. Then it is gone, behind the horizon.",
-   "cap": "הלוויין שלנו קרוב בהרבה. אלפיים קילומטרים, ולא מאות מיליונים. אבל הוא תמיד ממהר. בכל הקפה הוא אוסף 230 מיליארד ביטים. ותחנה על הקרקע רואה אותו פחות מעשר דקות. ואז הוא נעלם, מאחורי האופק."
+   "say": "Why does it matter? Because a picture that stays in space helps nobody. And the satellite has a lot to send, and very little time. On every turn around the Earth it collects two hundred and thirty billion bits. One station on the ground sees it for ten minutes at most, and then it disappears behind the horizon.",
+   "cap": "למה זה חשוב? כי תמונה שנשארת בחלל לא עוזרת לאף אחד. ללוויין יש הרבה מה לשלוח, ומעט מאוד זמן. בכל הקפה הוא אוסף 230 מיליארד ביטים. תחנה אחת על הקרקע רואה אותו 10 דקות לכל היותר, ואז הוא נעלם מאחורי האופק."
   },
   {
-   "id": "r1",
-   "t": 119.384,
-   "d": 11.841,
-   "off": 0.094,
-   "file": "r1-749a42e140.mp3",
+   "id": "h1",
+   "t": 68.525,
+   "d": 18.92,
+   "off": 0,
+   "file": "h1-en-5c6fcb-a7e9bb7f-7.wav",
    "cues": {
-    "car": 122.005,
-    "match": 122.946,
-    "storm": 125.043,
-    "wave": 130.661
+    "watts": 73.194,
+    "bulb": 74.541,
+    "far": 80.074,
+    "home": 83.542,
+    "rome": 86.793
    },
-   "say": "You live with this every day. The map in your car. The match from the other side of the world. The storm, in the forecast for tomorrow. All of them came down from the sky, on a wave.",
-   "cap": "אתם חיים עם זה כל יום. המפה ברכב. המשחק מהצד השני של העולם. הסופה בתחזית של מחר. כולם ירדו מהשמיים, על גב של גל."
+   "say": "And it is not easy. The satellite speaks with only ten watts, about as much as one small light bulb. And it can be more than two thousand kilometres away. That is like standing in Tel Aviv, and looking for one small bulb in Rome.",
+   "cap": "וזה לא קל. הלוויין משדר בהספק של 10 ואט בלבד, כמו נורה קטנה אחת. והוא יכול להיות במרחק של יותר מ-2,000 קילומטרים. זה כמו לעמוד בתל אביב, ולחפש נורה קטנה אחת ברומא."
   },
   {
-   "id": "k1",
-   "t": 132.826,
-   "d": 10.995,
-   "off": 0.108,
-   "file": "k1-db7ed72ae5.mp3",
+   "id": "h2",
+   "t": 88.845,
+   "d": 18.64,
+   "off": 0,
+   "file": "h2-en-5c6fcb-ed4e2fd5-7.wav",
    "cues": {
-    "m1": 135.715,
-    "m2": 137.906,
-    "m3": 141.159
+    "alone": 91.065,
+    "ground": 95.955,
+    "air": 96.955,
+    "receiver": 98.105,
+    "noise": 101.655,
+    "weak": 104.655
    },
-   "say": "So we will build the answer in six steps. How a wave can carry a picture. How a small dish makes ten watts sound like thousands. How to hear a whisper, inside the noise.",
-   "cap": "אז נבנה את התשובה בשישה צעדים. איך גל נושא תמונה. איך צלחת קטנה גורמת לעשרה ואט להישמע כמו אלפים. איך שומעים לחישה בתוך רעש."
+   "say": "And the signal does not arrive alone. Every warm thing sends out radio waves too: the ground, the air, even the receiver itself. All of this together is called noise. And the signal gets here so weak, that the noise can easily cover it.",
+   "cap": "והאות לא מגיע לבד. כל דבר חם שולח גם הוא גלי רדיו: הקרקע, האוויר, ואפילו המקלט עצמו. לכל זה יחד קוראים רעש. והאות מגיע אלינו כל כך חלש, שהרעש יכול בקלות לכסות אותו."
   },
   {
-   "id": "k2",
-   "t": 144.52,
-   "d": 10.228,
-   "off": 0.108,
-   "file": "k2-2b73385479.mp3",
+   "id": "h3",
+   "t": 109.085,
+   "d": 11.095,
+   "off": 0,
+   "file": "h3-en-5c6fcb-33efcd90-7.wav",
    "cues": {
-    "m4": 144.52,
-    "m5": 149.547,
-    "m6": 151.039
+    "q1": 112.634,
+    "q2": 116.872
    },
-   "say": "Then, one page of numbers, that tells you before the launch if it will work. Where on Earth to wait. And how to take care of a satellite that nobody will ever see again.",
-   "cap": "אחר כך, דף אחד של מספרים, שאומר עוד לפני השיגור אם זה יעבוד. איפה על כדור הארץ כדאי לחכות. ואיך שומרים על לוויין שאף אחד לא יראה שוב."
+   "say": "So the chapter has two questions. How do you talk to a satellite that is so far away? And what decides how much information gets through?",
+   "cap": "אלה שתי השאלות של הפרק. איך מדברים עם לוויין כל כך רחוק? ומה קובע כמה מידע עובר?"
   },
   {
-   "id": "g1",
-   "t": 156.349,
-   "d": 9.637,
-   "off": 0.108,
-   "file": "g1-52bff8b072.mp3",
+   "id": "b1",
+   "t": 122.08,
+   "d": 27.98,
+   "off": 0,
+   "file": "b1-en-5c6fcb-4b2cbd88-7.wav",
    "cues": {
-    "tx": 160.677,
-    "dish": 162.075,
-    "dist": 163.096,
-    "hear": 165.233
+    "stadium": 125.991,
+    "number": 131.109,
+    "loud": 136.783,
+    "hands": 138.927,
+    "ear": 146.573,
+    "closer": 148.445
    },
-   "say": "By the end, you will be able to do what those engineers did. Take a transmitter, a dish, and a distance, and work out if they can hear each other.",
-   "cap": "בסוף תוכלו לעשות את מה שעשו המהנדסים האלה. לקחת משדר, צלחת ומרחק, ולחשב אם הם יכולים לשמוע זה את זה."
+   "say": "One picture answers both. You are in a full stadium, and everybody is shouting. You have to pass a phone number to a friend on the other side. What can you do? You can speak louder. You can put your hands around your mouth, so that your voice goes only to your friend. Your friend can put a hand behind the ear. And you can come closer to each other.",
+   "cap": "תמונה אחת עונה על שתיהן. אתם באצטדיון מלא, וכולם צועקים. אתם צריכים להעביר מספר טלפון לחבר שנמצא בצד השני. מה אפשר לעשות? אפשר לדבר חזק יותר. אפשר לשים ידיים סביב הפה, כדי שהקול ילך רק אל החבר. החבר יכול לשים יד מאחורי האוזן. ואפשר להתקרב זה לזה."
+  },
+  {
+   "id": "b2",
+   "t": 151.66,
+   "d": 27.635,
+   "off": 0,
+   "file": "b2-en-5c6fcb-cf1a7539-7.wav",
+   "cues": {
+    "same": 153.473,
+    "above": 157.958,
+    "fast": 162.896,
+    "low": 167.809,
+    "slow": 172.489
+   },
+   "say": "The crowd does not become quieter. But each of these four makes your voice stand out more, above the noise. And when it stands out, you can speak fast, and your friend still understands everything. If it is hardly louder than the noise, there is one more way: to speak slowly, one digit after another. It takes longer, but the number gets through.",
+   "cap": "הקהל לא נעשה שקט יותר. אבל כל אחד מארבעת הדברים האלה גורם לקול שלכם לבלוט יותר מעל הרעש. וכשהקול בולט, אפשר לדבר מהר, והחבר עדיין מבין הכול. ואם הקול כמעט נבלע ברעש, נשארת עוד דרך אחת: לדבר לאט, ספרה אחרי ספרה. זה לוקח יותר זמן, אבל המספר עובר."
+  },
+  {
+   "id": "b3",
+   "t": 184.295,
+   "d": 22.545,
+   "off": 0,
+   "file": "b3-en-5c6fcb-1f66e84c-7.wav",
+   "cues": {
+    "same": 186.627,
+    "tx": 190.812,
+    "dish": 192.269,
+    "ground": 199.558,
+    "slow": 203.059
+   },
+   "say": "A satellite does exactly the same, with a radio wave. Its transmitter is the voice. Its dish is the hands around the mouth: it sends the wave in one direction only. The big dish on the ground is the hand behind the ear. And to speak slowly, is to send fewer bits every second.",
+   "cap": "לוויין עושה בדיוק אותו דבר, עם גל רדיו. המשדר שלו הוא הקול. הצלחת שלו היא הידיים שסביב הפה: היא שולחת את הגל רק לכיוון אחד. הצלחת הגדולה שעל הקרקע היא היד שמאחורי האוזן. ולדבר לאט, זה לשלוח פחות ביטים בכל שנייה."
+  },
+  {
+   "id": "t1",
+   "t": 208.44,
+   "d": 40.25,
+   "off": 0,
+   "file": "t1-en-5c6fcb-5edf7265-7.wav",
+   "cues": {
+    "part": 211.036,
+    "n1": 213.415,
+    "n2": 217.974,
+    "n3": 222.336,
+    "n4": 227.165,
+    "n5": 233.938,
+    "n6": 240.746
+   },
+   "say": "Every topic in this chapter is a part of this picture. First, the wave itself, and how to write a picture on it. Second, the hands around the mouth: the dish. Third, the noise, and how to hear a whisper inside it. Fourth, we put everything on one page, and know before the launch if it will work. Fifth, the ear: where to build the station, and how it follows the satellite. And sixth, the conversation itself: how to run a satellite, when all you know about it is what it tells you.",
+   "cap": "כל נושא בפרק הוא חלק מהתמונה הזאת. הנושא הראשון הוא הגל עצמו, ואיך כותבים עליו תמונה. השני הוא הידיים שסביב הפה: הצלחת. השלישי הוא הרעש, ואיך שומעים בתוכו לחישה. ברביעי נכתוב הכול בדף אחד, ונדע עוד לפני השיגור אם זה יעבוד. החמישי הוא האוזן: איפה בונים תחנה, ואיך היא עוקבת אחרי הלוויין. והשישי הוא השיחה עצמה: איך מנהלים לוויין, כשכל מה שידוע עליו הוא מה שהוא מספר."
   },
   {
    "id": "e1",
-   "t": 167.586,
-   "d": 19.892,
-   "off": 0.108,
-   "file": "e1-134938d27a.mp3",
+   "t": 250.09,
+   "d": 29.455,
+   "off": 0,
+   "file": "e1-en-5c6fcb-1eeafd9f-7.wav",
    "cues": {
-    "yours": 170.583,
-    "bits": 179.441,
-    "wave": 183.244,
-    "air": 186.457
+    "lose": 251.912,
+    "year": 253.734,
+    "name": 256.298,
+    "umbrella": 261.75,
+    "stuck": 266.424,
+    "small": 271.819,
+    "bits": 274.764,
+    "thousand": 278.8
    },
-   "say": "And then, the problem of Galileo will be yours: a satellite with a stuck antenna, and a customer who is waiting. But we start with something simpler. The pictures are up there, as zeros and ones. There is no wire. There is only a wave. So first, we need a wave that the air lets through.",
-   "cap": "ואז הבעיה של Galileo תהיה שלכם: לוויין עם אנטנה תקועה, ולקוח שמחכה. אבל מתחילים במשהו פשוט יותר. התמונות נמצאות שם למעלה, כאפסים ואחדות. אין חוט. יש רק גל. אז קודם כול צריך גל שהאוויר נותן לו לעבור."
+   "say": "Here is what happens when you lose one of them. In nineteen ninety-one, the spacecraft Galileo was on its way to Jupiter. Its big antenna was folded like an umbrella, and now it had to open. But a few of its ribs got stuck. Galileo had lost the hands around its mouth. Only a small antenna was left, and it could send ten bits a second, instead of a hundred and thirty-four thousand.",
+   "cap": "הנה מה שקורה כשמאבדים אחד מהם. בשנת 1991 הייתה החללית Galileo בדרך לצדק. האנטנה הגדולה שלה הייתה מקופלת כמו מטרייה, ועכשיו היא הייתה צריכה להיפתח. אבל כמה צלעות נתקעו. החללית איבדה את הידיים שסביב הפה. נשארה לה רק אנטנה קטנה, שיכלה לשלוח 10 ביטים בשנייה, במקום 134 אלף."
+  },
+  {
+   "id": "e2",
+   "t": 281.145,
+   "d": 22.99,
+   "off": 0,
+   "file": "e2-en-5c6fcb-00eedc52-7.wav",
+   "cues": {
+    "repair": 282.225,
+    "else": 286.115,
+    "short": 288.235,
+    "errors": 290.985,
+    "ear": 297.475,
+    "hundred": 299.515,
+    "came": 303.435
+   },
+   "say": "Nobody could repair it from so far away. So they changed everything else. They made the messages shorter. They added a way to correct mistakes without asking again. And on the ground, they joined several giant dishes into one ear. Together, a hundred times more information got through. And the pictures came.",
+   "cap": "אף אחד לא היה יכול לתקן אותה ממרחק כזה. לכן שינו את כל השאר. קיצרו את ההודעות. הוסיפו דרך לתקן טעויות בלי לבקש שוב. ועל הקרקע חיברו כמה צלחות ענק לאוזן אחת. יחד, כמות המידע שעברה גדלה פי 100. והתמונות הגיעו."
+  },
+  {
+   "id": "f1",
+   "t": 305.935,
+   "d": 22.155,
+   "off": 0,
+   "file": "f1-en-5c6fcb-4d3dcb50-7.wav",
+   "cues": {
+    "back": 307.772,
+    "helped": 314.097,
+    "first": 316.772,
+    "how": 325.431
+   },
+   "say": "At the end of the chapter we will come back to Galileo, and you will be able to explain why each of these steps helped. And now, to the first topic. Between the satellite and us there is no wire. There is only a wave. So how do you write a picture on a wave?",
+   "cap": "בסוף הפרק נחזור אל Galileo, ותוכלו להסביר בעצמכם למה כל אחד מהצעדים האלה עזר. ועכשיו לנושא הראשון. בין הלוויין לבינינו אין חוט. יש רק גל. אז איך כותבים תמונה על גל?"
   }
  ],
  "caps": [
   [
-   0.6,
-   7.626,
+   0.62,
+   4.483,
    [
-    "אוקטובר 1989. גבוה מעל כדור הארץ,",
-    "מעבורת חלל משחררת חללית."
+    "בחמישה פרקים בנינו לוויין."
    ]
   ],
   [
-   7.626,
-   11.709,
+   4.483,
+   10.886,
    [
-    "שמה Galileo, והיא בדרך לצדק."
+    "הוא נשאר במסלול, פונה אל השדה הנכון, ומצלם אותו,"
    ]
   ],
   [
-   12.659,
-   18.301,
+   10.886,
+   12.579,
    [
-    "כדי לדבר איתנו משם היא נושאת",
-    "אנטנה גדולה, כמעט חמישה מטרים."
+    "בלי להתחמם מדי."
    ]
   ],
   [
-   18.301,
-   23.162,
+   12.579,
+   17.875,
    [
-    "רחבה מדי בשביל המעבורת. אז",
-    "היא מקופלת, כמו מטרייה."
+    "אבל אף אחד על הקרקע עוד לא ראה את התמונה הזאת."
    ]
   ],
   [
-   23.162,
-   26.724,
+   17.875,
+   22.494,
    [
-    "18 צלעות, וביניהן רשת מתכת דקה."
+    "היא עדיין שם למעלה, בזיכרון של הלוויין,"
    ]
   ],
   [
-   27.774,
-   33.784,
+   22.494,
+   24.365,
    [
-    "אפריל 1991. הפקודה יוצאת: להיפתח.",
-    "המנועים מתחילים להסתובב."
+    "כתובה כשורה ארוכה של אפסים ואחדות."
    ]
   ],
   [
-   33.784,
-   39.017,
+   25.235,
+   30.415,
    [
-    "ואז כמה צלעות נתקעות. המטרייה נשארת חצי סגורה."
+    "זה פרק שש: תקשורת ותחנות קרקעיות."
    ]
   ],
   [
-   40.267,
-   44.235,
+   30.415,
+   34.41,
    [
-    "המהנדסים מנסים כל מה שאפשר לנסות ממרחק כזה."
+    "נבין איך גל רדיו מביא את התמונה אל הקרקע,"
    ]
   ],
   [
-   44.235,
-   49.984,
+   34.41,
+   36.797,
    [
-    "מחממים אותה בשמש. מקררים אותה בצל.",
-    "מושכים עם המנועים, אלפי פעמים."
+    "מה קובע כמה מידע עובר,"
    ]
   ],
   [
-   49.984,
-   51.954,
+   36.797,
+   40.97,
    [
-    "שום דבר לא זז."
+    "ואיך מטפלים בלוויין שאי אפשר להתקרב אליו."
    ]
   ],
   [
-   53.204,
-   60.103,
+   42.04,
+   44.074,
    [
-    "נשארה רק אנטנה קטנה, ממש בקצה. מצדק",
-    "היא יכולה לשלוח עשרה ביטים בשנייה."
+    "למה זה חשוב?"
    ]
   ],
   [
-   60.103,
-   62.995,
+   44.074,
+   49.902,
    [
-    "התוכנית הייתה 134 אלף."
+    "כי תמונה שנשארת בחלל לא עוזרת לאף אחד."
    ]
   ],
   [
-   64.545,
-   70.076,
+   49.902,
+   55.781,
    [
-    "תמונה אחת, שהייתה אמורה לרדת בפחות",
-    "מדקה, תרד עכשיו בשישה ימים."
+    "ללוויין יש הרבה מה לשלוח, ומעט מאוד זמן."
    ]
   ],
   [
-   71.326,
-   75.485,
+   55.781,
+   59.727,
    [
-    "ובכל זאת, זה מה שירד. הרי הגעש של הירח איו."
+    "בכל הקפה הוא אוסף 230 מיליארד ביטים."
    ]
   ],
   [
-   76.735,
-   81.486,
+   59.727,
+   64.612,
    [
-    "ומתחת לקרח של הירח אירופה,",
-    "סימנים לאוקיינוס שלם."
+    "תחנה אחת על הקרקע רואה אותו 10 דקות לכל היותר,"
    ]
   ],
   [
-   82.736,
-   86.977,
+   64.612,
+   67.475,
    [
-    "אף אחד לא תיקן את המטרייה. שינו את כל השאר."
+    "ואז הוא נעלם מאחורי האופק."
    ]
   ],
   [
-   88.727,
-   95.749,
+   68.445,
+   70.07,
    [
-    "זה פרק על שיחה. איך מדברים עם לוויין",
-    "רחוק, ומה קובע כמה מידע עובר?"
+    "וזה לא קל."
    ]
   ],
   [
-   97.699,
-   104.295,
+   70.07,
+   74.422,
    [
-    "הלוויין שלנו קרוב בהרבה. אלפיים",
-    "קילומטרים, ולא מאות מיליונים."
+    "הלוויין משדר בהספק של 10 ואט בלבד,"
    ]
   ],
   [
-   104.295,
-   110.3,
+   74.422,
+   76.584,
    [
-    "אבל הוא תמיד ממהר. בכל הקפה",
-    "הוא אוסף 230 מיליארד ביטים."
+    "כמו נורה קטנה אחת."
    ]
   ],
   [
-   110.3,
-   117.934,
+   76.584,
+   82.096,
    [
-    "ותחנה על הקרקע רואה אותו פחות מעשר",
-    "דקות. ואז הוא נעלם, מאחורי האופק."
+    "והוא יכול להיות במרחק של יותר מ-2,000 קילומטרים."
    ]
   ],
   [
-   119.284,
-   125.595,
+   82.096,
+   87.795,
    [
-    "אתם חיים עם זה כל יום. המפה ברכב.",
-    "המשחק מהצד השני של העולם."
+    "זה כמו לעמוד בתל אביב, ולחפש נורה קטנה אחת ברומא."
    ]
   ],
   [
-   125.595,
-   131.576,
+   88.765,
+   91.778,
    [
-    "הסופה בתחזית של מחר. כולם",
-    "ירדו מהשמיים, על גב של גל."
+    "והאות לא מגיע לבד."
    ]
   ],
   [
-   132.726,
-   137.084,
+   91.778,
+   98.121,
    [
-    "אז נבנה את התשובה בשישה",
-    "צעדים. איך גל נושא תמונה."
+    "כל דבר חם שולח גם הוא גלי רדיו: הקרקע, האוויר,"
    ]
   ],
   [
-   137.084,
-   141.284,
+   98.121,
+   99.944,
    [
-    "איך צלחת קטנה גורמת לעשרה",
-    "ואט להישמע כמו אלפים."
+    "ואפילו המקלט עצמו."
    ]
   ],
   [
-   141.284,
-   144.17,
+   99.944,
+   102.393,
    [
-    "איך שומעים לחישה בתוך רעש."
+    "לכל זה יחד קוראים רעש."
    ]
   ],
   [
-   144.42,
-   149.154,
+   102.393,
+   105.424,
    [
-    "אחר כך, דף אחד של מספרים, שאומר",
-    "עוד לפני השיגור אם זה יעבוד."
+    "והאות מגיע אלינו כל כך חלש,"
    ]
   ],
   [
-   149.154,
-   155.099,
+   105.424,
+   107.835,
    [
-    "איפה על כדור הארץ כדאי לחכות. ואיך",
-    "שומרים על לוויין שאף אחד לא יראה שוב."
+    "שהרעש יכול בקלות לכסות אותו."
    ]
   ],
   [
-   156.249,
-   160.459,
+   109.005,
+   112.682,
    [
-    "בסוף תוכלו לעשות את מה שעשו המהנדסים האלה."
+    "אלה שתי השאלות של הפרק."
    ]
   ],
   [
-   160.459,
-   166.336,
+   112.682,
+   116.93,
    [
-    "לקחת משדר, צלחת ומרחק, ולחשב",
-    "אם הם יכולים לשמוע זה את זה."
+    "איך מדברים עם לוויין כל כך רחוק?"
    ]
   ],
   [
-   167.486,
-   174.306,
+   116.93,
+   120.53,
    [
-    "ואז הבעיה של Galileo תהיה שלכם:",
-    "לוויין עם אנטנה תקועה, ולקוח שמחכה."
+    "ומה קובע כמה מידע עובר?"
    ]
   ],
   [
-   174.306,
-   181.219,
+   122.0,
+   125.492,
    [
-    "אבל מתחילים במשהו פשוט יותר. התמונות",
-    "נמצאות שם למעלה, כאפסים ואחדות."
+    "תמונה אחת עונה על שתיהן."
    ]
   ],
   [
-   181.219,
-   187.828,
+   125.492,
+   129.138,
    [
-    "אין חוט. יש רק גל. אז קודם כול",
-    "צריך גל שהאוויר נותן לו לעבור."
+    "אתם באצטדיון מלא, וכולם צועקים."
+   ]
+  ],
+  [
+   129.138,
+   135.013,
+   [
+    "אתם צריכים להעביר מספר טלפון לחבר שנמצא בצד השני."
+   ]
+  ],
+  [
+   135.013,
+   136.81,
+   [
+    "מה אפשר לעשות?"
+   ]
+  ],
+  [
+   136.81,
+   138.994,
+   [
+    "אפשר לדבר חזק יותר."
+   ]
+  ],
+  [
+   138.994,
+   146.552,
+   [
+    "אפשר לשים ידיים סביב הפה, כדי שהקול ילך רק אל החבר."
+   ]
+  ],
+  [
+   146.552,
+   148.442,
+   [
+    "החבר יכול לשים יד מאחורי האוזן."
+   ]
+  ],
+  [
+   148.442,
+   150.41,
+   [
+    "ואפשר להתקרב זה לזה."
+   ]
+  ],
+  [
+   151.58,
+   154.202,
+   [
+    "הקהל לא נעשה שקט יותר."
+   ]
+  ],
+  [
+   154.202,
+   156.775,
+   [
+    "אבל כל אחד מארבעת הדברים האלה גורם"
+   ]
+  ],
+  [
+   156.775,
+   159.904,
+   [
+    "לקול שלכם לבלוט יותר מעל הרעש."
+   ]
+  ],
+  [
+   159.904,
+   166.667,
+   [
+    "וכשהקול בולט, אפשר לדבר מהר, והחבר עדיין מבין הכול."
+   ]
+  ],
+  [
+   166.667,
+   172.522,
+   [
+    "ואם הקול כמעט נבלע ברעש, נשארת עוד דרך אחת:"
+   ]
+  ],
+  [
+   172.522,
+   175.472,
+   [
+    "לדבר לאט, ספרה אחרי ספרה."
+   ]
+  ],
+  [
+   175.472,
+   179.645,
+   [
+    "זה לוקח יותר זמן, אבל המספר עובר."
+   ]
+  ],
+  [
+   184.215,
+   190.805,
+   [
+    "לוויין עושה בדיוק אותו דבר, עם גל רדיו."
+   ]
+  ],
+  [
+   190.805,
+   192.303,
+   [
+    "המשדר שלו הוא הקול."
+   ]
+  ],
+  [
+   192.303,
+   195.947,
+   [
+    "הצלחת שלו היא הידיים שסביב הפה:"
+   ]
+  ],
+  [
+   195.947,
+   199.554,
+   [
+    "היא שולחת את הגל רק לכיוון אחד."
+   ]
+  ],
+  [
+   199.554,
+   203.069,
+   [
+    "הצלחת הגדולה שעל הקרקע היא היד שמאחורי האוזן."
+   ]
+  ],
+  [
+   203.069,
+   207.19,
+   [
+    "ולדבר לאט, זה לשלוח פחות ביטים בכל שנייה."
+   ]
+  ],
+  [
+   208.36,
+   213.424,
+   [
+    "כל נושא בפרק הוא חלק מהתמונה הזאת."
+   ]
+  ],
+  [
+   213.424,
+   218.022,
+   [
+    "הנושא הראשון הוא הגל עצמו, ואיך כותבים עליו תמונה."
+   ]
+  ],
+  [
+   218.022,
+   222.371,
+   [
+    "השני הוא הידיים שסביב הפה: הצלחת."
+   ]
+  ],
+  [
+   222.371,
+   227.196,
+   [
+    "השלישי הוא הרעש, ואיך שומעים בתוכו לחישה."
+   ]
+  ],
+  [
+   227.196,
+   230.194,
+   [
+    "ברביעי נכתוב הכול בדף אחד,"
+   ]
+  ],
+  [
+   230.194,
+   233.964,
+   [
+    "ונדע עוד לפני השיגור אם זה יעבוד."
+   ]
+  ],
+  [
+   233.964,
+   237.687,
+   [
+    "החמישי הוא האוזן: איפה בונים תחנה,"
+   ]
+  ],
+  [
+   237.687,
+   240.767,
+   [
+    "ואיך היא עוקבת אחרי הלוויין."
+   ]
+  ],
+  [
+   240.767,
+   244.99,
+   [
+    "והשישי הוא השיחה עצמה: איך מנהלים לוויין,"
+   ]
+  ],
+  [
+   244.99,
+   249.04,
+   [
+    "כשכל מה שידוע עליו הוא מה שהוא מספר."
+   ]
+  ],
+  [
+   250.01,
+   253.656,
+   [
+    "הנה מה שקורה כשמאבדים אחד מהם."
+   ]
+  ],
+  [
+   253.656,
+   257.363,
+   [
+    "בשנת 1991 הייתה החללית Galileo בדרך לצדק."
+   ]
+  ],
+  [
+   257.363,
+   262.416,
+   [
+    "האנטנה הגדולה שלה הייתה מקופלת כמו מטרייה,"
+   ]
+  ],
+  [
+   262.416,
+   265.288,
+   [
+    "ועכשיו היא הייתה צריכה להיפתח."
+   ]
+  ],
+  [
+   265.288,
+   267.449,
+   [
+    "אבל כמה צלעות נתקעו."
+   ]
+  ],
+  [
+   267.449,
+   271.361,
+   [
+    "החללית איבדה את הידיים שסביב הפה."
+   ]
+  ],
+  [
+   271.361,
+   278.952,
+   [
+    "נשארה לה רק אנטנה קטנה, שיכלה לשלוח 10 ביטים בשנייה,"
+   ]
+  ],
+  [
+   278.952,
+   279.895,
+   [
+    "במקום 134 אלף."
+   ]
+  ],
+  [
+   281.065,
+   284.998,
+   [
+    "אף אחד לא היה יכול לתקן אותה ממרחק כזה."
+   ]
+  ],
+  [
+   284.998,
+   288.308,
+   [
+    "לכן שינו את כל השאר."
+   ]
+  ],
+  [
+   288.308,
+   291.08,
+   [
+    "קיצרו את ההודעות."
+   ]
+  ],
+  [
+   291.08,
+   297.425,
+   [
+    "הוסיפו דרך לתקן טעויות בלי לבקש שוב."
+   ]
+  ],
+  [
+   297.425,
+   298.655,
+   [
+    "ועל הקרקע חיברו כמה צלחות ענק לאוזן אחת."
+   ]
+  ],
+  [
+   298.655,
+   301.51,
+   [
+    "יחד, כמות המידע שעברה גדלה פי 100."
+   ]
+  ],
+  [
+   301.51,
+   304.485,
+   [
+    "והתמונות הגיעו."
+   ]
+  ],
+  [
+   305.855,
+   309.6,
+   [
+    "בסוף הפרק נחזור אל Galileo,"
+   ]
+  ],
+  [
+   309.6,
+   315.354,
+   [
+    "ותוכלו להסביר בעצמכם למה כל אחד מהצעדים האלה עזר."
+   ]
+  ],
+  [
+   315.354,
+   319.011,
+   [
+    "ועכשיו לנושא הראשון."
+   ]
+  ],
+  [
+   319.011,
+   323.495,
+   [
+    "בין הלוויין לבינינו אין חוט."
+   ]
+  ],
+  [
+   323.495,
+   325.042,
+   [
+    "יש רק גל."
+   ]
+  ],
+  [
+   325.042,
+   328.44,
+   [
+    "אז איך כותבים תמונה על גל?"
    ]
   ]
  ],
  "clips": {
-  "ocean": 330,
-  "cities": 330
+  "ocean": 330
  }
 }
