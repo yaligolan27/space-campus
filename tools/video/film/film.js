@@ -155,7 +155,7 @@
   /* one large number and what it counts. num may be a function of the time */
   F.num = function (a, b, num, unit, o) {
     o = o || {}; var p = F.io(a, b, 0.6, 0.4), q = place(o), s = o.s || 210, y = o.y || 560; if (p <= 0) return; num = typeof num === 'function' ? num() : num;
-    var w = F.text(num, q[0], y + rise(p), { s: s, w: 800, a: q[1], al: eo(p), c: o.c, ls: -2 }); if (unit) F.text(unit, q[0], y + 82 + rise(p), { s: o.us || 52, w: 500, a: q[1], c: C.ink, al: eo(clamp((p - 0.2) / 0.7)) }); return w;
+    var w = F.text(num, q[0], y + rise(p), { s: s, w: 800, a: q[1], al: eo(p), c: o.c, ls: -2 }); if (unit) [].concat(unit).forEach(function (l, i) { F.text(l, q[0], y + 82 + i * 1.22 * (o.us || 52) + rise(p), { s: o.us || 52, w: 500, a: q[1], c: C.ink, al: eo(clamp((p - 0.2) / 0.7)) }); }); return w;
   };
   /* a calculation, one line after another: [[moment, 'what', '1.45', 'unit'], ...]. The line of this moment is bright, those before it quiet */
   F.sum = function (b, lines, o) {

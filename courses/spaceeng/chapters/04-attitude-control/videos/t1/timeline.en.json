@@ -4,595 +4,847 @@
  "h": 720,
  "lang": "en",
  "screen": "he",
- "duration": 246.478,
- "voice": "Microsoft neural voice en-US-AndrewMultilingualNeural (Edge read-aloud)",
+ "duration": 369.695,
+ "voice": "VoxCPM2 (OpenBMB, Apache-2.0), a narrator made from a description in words",
  "rows": [
   {
-   "id": "o1",
+   "id": "s0",
    "t": 0.7,
-   "d": 8.508,
-   "off": 0.121,
-   "file": "o1-d454725eff.mp3",
+   "d": 22.345,
+   "off": 0,
+   "file": "s0-en-ef8478-3f430757-7.wav",
    "cues": {
-    "moon": 6.238
+    "wrong": 9.78,
+    "know": 16.95
    },
-   "say": "The twenty-fourth of December, nineteen sixty-eight. For the first time, people are flying around the Moon. There are three of them, in Apollo Eight.",
-   "cap": "24 בדצמבר 1968. בפעם הראשונה בני אדם מקיפים את הירח. הם שלושה, באפולו 8."
-  },
-  {
-   "id": "o2",
-   "t": 10.108,
-   "d": 9.65,
-   "off": 0.175,
-   "file": "o2-e132839e9f.mp3",
-   "cues": {
-    "no": 16.103,
-    "earth": 18.549
-   },
-   "say": "Three times they go around. Three times, the Earth rises over the edge of the Moon. And none of them sees it. The fourth time, it comes into the window.",
-   "cap": "הם מקיפים אותו שלוש פעמים. שלוש פעמים כדור הארץ זורח מעל שפת הירח, ואף אחד מהם לא רואה. בפעם הרביעית הוא נכנס לחלון."
-  },
-  {
-   "id": "o3",
-   "t": 21.359,
-   "d": 4.61,
-   "off": 0.094,
-   "file": "o3-e285c3ea66.mp3",
-   "cues": {
-    "what": 24.504
-   },
-   "say": "The same ship, the same orbit, the same height. So what was different, the fourth time?",
-   "cap": "אותה חללית, אותו מסלול, אותו גובה. אז מה היה שונה בפעם הרביעית?"
-  },
-  {
-   "id": "a1",
-   "t": 28.369,
-   "d": 18.468,
-   "off": 0.108,
-   "file": "a1-9193f6957b.mp3",
-   "cues": {
-    "oasis": 37.643,
-    "sand": 41.675,
-    "faces": 46.057
-   },
-   "say": "Keep that question, and come to our own satellite. It is seven hundred kilometres up, exactly on its orbit, and it has to photograph one oasis in the desert. The picture comes back, and there is only sand. Nothing is wrong with where it is. What is wrong, is where it faces.",
-   "cap": "שמרו את השאלה, ובואו ללוויין שלנו. הוא בגובה 700 ק\"מ, בדיוק על המסלול, וצריך לצלם נווה מדבר אחד. התמונה חוזרת, ויש בה רק חול. המקום שלו בסדר גמור. מה שלא בסדר הוא לאן הוא פונה."
-  },
-  {
-   "id": "m1",
-   "t": 48.437,
-   "d": 18.71,
-   "off": 0.108,
-   "file": "m1-3f8757ebd4.mp3",
-   "cues": {
-    "mid": 52.388,
-    "side": 57.133,
-    "pair": 62.657
-   },
-   "say": "There are two things you can do to a body that floats. Push it through its centre of mass, and it moves, without turning. Push it on the side, and it moves just as far, but it turns as well. And two equal pushes, one on each side, opposite ways: it turns, and goes nowhere.",
-   "cap": "לגוף שמרחף אפשר לעשות שני דברים. דוחפים אותו דרך מרכז המסה, והוא זז בלי להסתובב. דוחפים אותו מהצד, והוא זז בדיוק אותו מרחק, אבל גם מסתובב. ושתי דחיפות שוות והפוכות, אחת מכל צד: הוא מסתובב, ולא הולך לשום מקום."
-  },
-  {
-   "id": "m2",
-   "t": 68.746,
-   "d": 7.191,
-   "off": 0.108,
-   "file": "m2-c78fdb7ce8.mp3",
-   "cues": {
-    "att": 75.332
-   },
-   "say": "So where it is, and where it faces, are two separate things. The second one is called its attitude.",
-   "cap": "אז המקום והכיוון הם שני דברים נפרדים. לכיוון קוראים מצב הלוויין."
-  },
-  {
-   "id": "x1",
-   "t": 77.637,
-   "d": 9.395,
-   "off": 0.175,
-   "file": "x1-781e70560e.mp3",
-   "cues": {
-    "roll": 81.804
-   },
-   "say": "Three numbers describe it, and we took their names from aeroplanes. Roll: one wing goes up, the other goes down, and the camera looks to the side.",
-   "cap": "שלושה מספרים מתארים אותו, ואת השמות לקחנו מהמטוסים. גלגול: כנף אחת עולה, השנייה יורדת, והמצלמה מביטה הצידה."
-  },
-  {
-   "id": "x2",
-   "t": 87.732,
-   "d": 10.269,
-   "off": 0.108,
-   "file": "x2-e609accb3b.mp3",
-   "cues": {
-    "pitch": 87.732,
-    "yaw": 90.931
-   },
-   "say": "Pitch: the camera looks ahead, or back. And yaw, a turn around the line to the ground: the centre of the picture stays, and the picture turns around it.",
-   "cap": "עלרוד: המצלמה מביטה קדימה או אחורה. וסבסוב, סיבוב סביב הקו אל הקרקע: מרכז התמונה נשאר, והתמונה מסתובבת סביבו."
-  },
-  {
-   "id": "n1",
-   "t": 99.801,
-   "d": 10.323,
-   "off": 0.094,
-   "file": "n1-15dc68e28c.mp3",
-   "cues": {
-    "five": 104.169
-   },
-   "say": "Now, how exactly does it have to face? Suppose we miss by five hundredths of a degree. Look at the two lines on the left. You cannot even see the angle between them.",
-   "cap": "עכשיו, כמה מדויק הוא צריך לפנות? נניח שטעינו בחמש מאיות המעלה. הביטו בשני הקווים שמשמאל. אי אפשר אפילו לראות את הזווית ביניהם."
-  },
-  {
-   "id": "n2",
-   "t": 111.424,
-   "d": 14.503,
-   "off": 0.121,
-   "file": "n2-f98ee1efaf.mp3",
-   "cues": {
-    "rad": 114.743,
-    "mult": 118.104,
-    "six": 123.265
-   },
-   "say": "But this line is seven hundred kilometres long. Divide the angle by fifty-seven point three, multiply by that length, and at the far end the camera looks six hundred and eleven metres away from where we wanted.",
-   "cap": "אבל הקו הזה הוא באורך 700 ק\"מ. מחלקים את הזווית ב-57.3, כופלים באורך הזה, ובקצה השני המצלמה מביטה 611 מטר ממה שרצינו."
-  },
-  {
-   "id": "n3",
-   "t": 127.926,
-   "d": 9.274,
-   "off": 0.121,
-   "file": "n3-494ddd1483.mp3",
-   "cues": {
-    "wide": 131.071,
-    "dem": 136.663
-   },
-   "say": "That is good enough. The picture is sixty kilometres wide, so the field is still in it, only not in the middle. This is the first demand: to point.",
-   "cap": "זה מספיק טוב. רוחב התמונה 60 ק\"מ, ולכן השדה עדיין בתוכה, רק לא באמצע. זו הדרישה הראשונה: לכוון."
-  },
-  {
-   "id": "k1",
-   "t": 139.2,
-   "d": 14.274,
-   "off": 0.121,
-   "file": "k1-27cdfb2e2c.mp3",
-   "cues": {
-    "know": 141.553,
-    "twelve": 144.993
-   },
-   "say": "The second is fifty times harder: to know where it really looked. Not six hundred metres, but twelve. A farmer will forgive a field that is not in the middle of the picture. He will not forgive a map that waters his neighbour’s field.",
-   "cap": "השנייה קשה פי חמישים: לדעת לאן הוא באמת הביט. לא 600 מטר, אלא 12. החקלאי יסלח על שדה שלא באמצע התמונה. הוא לא יסלח על מפה שמשקה את השדה של השכן."
+   "say": "Topic one: which way the satellite is facing, and how precise that has to be. A satellite can be in exactly the right place, and still photograph the wrong thing. In this film we will see how to describe its direction, and why even a tiny mistake is too big.",
+   "cap": "נושא 1: לאן הלוויין פונה, וכמה מדויק. לוויין יכול להיות בדיוק במקום הנכון, ובכל זאת לצלם את הדבר הלא נכון. בסרטון הזה נראה איך מתארים את הכיוון שלו, ולמה אפילו טעות זעירה היא גדולה מדי."
   },
   {
    "id": "s1",
-   "t": 155.075,
-   "d": 12.93,
-   "off": 0.108,
-   "file": "s1-98f6417f72.mp3",
+   "t": 23.945,
+   "d": 21.345,
+   "off": 0,
+   "file": "s1-en-ef8478-c86eee4a-7.wav",
    "cues": {
-    "slow": 160.451,
-    "sharp": 166.768
+    "one": 27.045,
+    "two": 30.895,
+    "three": 35.395,
+    "four": 39.985
    },
-   "say": "And the third: not to move, while the picture is taken. This is a tenth of a degree a second, a turn so slow that it needs an hour to go around. And the farm is gone. At one hundredth, it comes back.",
-   "cap": "והשלישית: לא לזוז בזמן הצילום. זו עשירית המעלה בשנייה, סיבוב איטי כל כך שלוקח לו שעה להשלים הקפה. והחווה נעלמה. במאית המעלה היא חוזרת."
+   "say": "There are four parts. First, the difference between moving and turning. Then, three turns that describe every direction. After that, how precise the direction has to be. And finally, what to do when the satellite has to face two ways at once.",
+   "cap": "בסרטון יש ארבעה חלקים. קודם, מה ההבדל בין לזוז לבין להסתובב. אחר כך, שלושה סיבובים שמתארים כל כיוון. אחריהם, כמה מדויק הכיוון צריך להיות. ולבסוף, מה עושים כשהלוויין צריך לפנות לשני כיוונים בבת אחת."
+  },
+  {
+   "id": "a1",
+   "t": 46.59,
+   "d": 29.48,
+   "off": 0,
+   "file": "a1-en-ef8478-d4adc7e3-7.wav",
+   "cues": {
+    "mid": 53.96,
+    "straight": 61.66,
+    "side": 65.0,
+    "same": 69.87,
+    "turns": 74.53
+   },
+   "say": "Let's start with the difference between moving and turning. Our satellite is floating. We push it through its center of mass, the point where all of its mass is balanced. It moves, and it doesn't turn. Now we push it on its side, with the same force. The center moves exactly as far as before. But this time the satellite also turns.",
+   "cap": "נתחיל בהבדל בין לזוז לבין להסתובב. הלוויין שלנו מרחף. דוחפים אותו דרך מרכז המסה, הנקודה שכל המסה שלו מאוזנת סביבה. הוא זז, ולא מסתובב. עכשיו דוחפים אותו מהצד, באותו כוח. המרכז זז בדיוק אותו מרחק. אבל הפעם הלוויין גם מסתובב."
+  },
+  {
+   "id": "a2",
+   "t": 77.17,
+   "d": 12.82,
+   "off": 0,
+   "file": "a2-en-ef8478-8811bae7-7.wav",
+   "cues": {
+    "pair": 79.13,
+    "stay": 85.82,
+    "only": 88.64
+   },
+   "say": "And now two pushes, one on each side, in opposite directions. They cancel each other, so the center stays where it is. The satellite only turns.",
+   "cap": "ועכשיו שתי דחיפות, אחת מכל צד, בכיוונים הפוכים. הן מבטלות זו את זו, ולכן המרכז נשאר במקום. הלוויין רק מסתובב."
+  },
+  {
+   "id": "a3",
+   "t": 90.99,
+   "d": 14.115,
+   "off": 0,
+   "file": "a3-en-ef8478-b4f7223d-7.wav",
+   "cues": {
+    "where": 91.752,
+    "face": 93.274,
+    "att": 101.919
+   },
+   "say": "So where a satellite is, and which way it faces, are two separate things. We can change one without touching the other. And the direction has a name of its own: attitude.",
+   "cap": "אז המקום של הלוויין, והכיוון שאליו הוא פונה, הם שני דברים נפרדים. אפשר לשנות אחד מהם בלי לגעת בשני. ולכיוון יש שם משלו: מצב הלוויין."
+  },
+  {
+   "id": "a4",
+   "t": 108.705,
+   "d": 27.785,
+   "off": 0,
+   "file": "a4-en-ef8478-d7fa8de5-7.wav",
+   "cues": {
+    "moon": 116.675,
+    "three": 118.415,
+    "no": 123.815,
+    "rolled": 129.445,
+    "earth": 131.605,
+    "only": 135.335
+   },
+   "say": "Here is how that looks in real life. In December nineteen sixty-eight, Apollo Eight was flying around the Moon. Three times the Earth came up over the horizon, and nobody on board saw it, because no window was facing that way. On the fourth time around, the commander rolled the ship over. The orbit was the same orbit. Only the direction had changed.",
+   "cap": "ככה זה נראה במציאות. בדצמבר 1968, החללית אפולו 8 הקיפה את הירח. שלוש פעמים זרח כדור הארץ מעל האופק, ואף אחד בחללית לא ראה אותו, כי אף חלון לא פנה לשם. בהקפה הרביעית המפקד סובב את החללית. המסלול היה אותו מסלול. רק הכיוון השתנה."
   },
   {
    "id": "b1",
-   "t": 169.805,
-   "d": 14.234,
-   "off": 0.081,
-   "file": "b1-eb499dac10.mp3",
+   "t": 138.09,
+   "d": 16.635,
+   "off": 0,
+   "file": "b1-en-ef8478-55e53f27-7.wav",
    "cues": {
-    "quarter": 179.119,
-    "dark": 183.609
+    "roll": 144.916,
+    "aside": 153.563
    },
-   "say": "And all this time, the satellite is going around the Earth. If nobody turns it, it keeps looking the same way, toward the same stars. A quarter of an orbit later, the camera looks past the Earth, into the dark.",
-   "cap": "וכל הזמן הזה הלוויין מקיף את כדור הארץ. אם איש לא מסובב אותו, הוא ממשיך להביט לאותו כיוון, אל אותם כוכבים. רבע הקפה אחר כך המצלמה מביטה מעבר לכדור הארץ, אל החושך."
+   "say": "So how do we describe a direction? With three turns. The first is around the direction of flight. It is called roll. One wing goes up, the other goes down, and the camera looks to the side.",
+   "cap": "אז איך מתארים כיוון? בשלושה סיבובים. הראשון הוא סביב כיוון הטיסה, והוא נקרא גלגול. כנף אחת עולה, השנייה יורדת, והמצלמה מביטה הצידה."
   },
   {
    "id": "b2",
-   "t": 185.439,
-   "d": 12.688,
-   "off": 0.094,
-   "file": "b2-12b4cd844f.mp3",
+   "t": 155.625,
+   "d": 21.11,
+   "off": 0,
+   "file": "b2-en-ef8478-11fb9832-7.wav",
    "cues": {
-    "down": 189.794,
-    "back": 191.621
+    "pitch": 156.625,
+    "ahead": 162.235,
+    "yaw": 166.175,
+    "frame": 175.075
    },
-   "say": "So the body turns once in every orbit, to keep the camera on the ground. And the wings turn back, at the same pace, to stay on the Sun. One body, two directions, for seven years.",
-   "cap": "לכן הגוף מסתובב פעם אחת בכל הקפה, כדי שהמצלמה תישאר על הקרקע. והכנפיים מסתובבות בחזרה, באותו קצב, כדי להישאר על השמש. גוף אחד, שני כיוונים, במשך שבע שנים."
+   "say": "The second is around the line of the wings. It is called pitch, and the camera looks ahead, or behind. The third is around the line that goes straight down. It is called yaw. The camera keeps looking at the same spot, and only the picture turns.",
+   "cap": "השני הוא סביב קו הכנפיים, והוא נקרא עלרוד. המצלמה מביטה קדימה, או אחורה. השלישי הוא סביב הקו שיורד ישר אל הקרקע, והוא נקרא סבסוב. המצלמה ממשיכה להביט לאותה נקודה, ורק התמונה מסתובבת."
   },
   {
-   "id": "e1",
-   "t": 200.027,
-   "d": 13.374,
-   "off": 0.094,
-   "file": "e1-0b6cc60a35.mp3",
+   "id": "c1",
+   "t": 180.135,
+   "d": 19.495,
+   "off": 0,
+   "file": "c1-en-ef8478-4eacb478-7.wav",
    "cues": {
-    "window": 203.763,
-    "rolled": 207.446,
-    "faced": 212.782
+    "five": 185.75,
+    "lines": 188.878,
+    "want": 190.265,
+    "real": 192.695
    },
-   "say": "Now, back to the Moon. Three times the Earth rose, and no window was looking that way. The fourth time, the commander rolled the ship half a turn. He did not change its orbit by a single metre. Only where it faced.",
-   "cap": "ועכשיו בחזרה לירח. שלוש פעמים כדור הארץ זרח, ואף חלון לא הביט לשם. בפעם הרביעית המפקד גלגל את החללית חצי סיבוב. הוא לא שינה את המסלול אפילו במטר אחד. רק את הכיוון."
+   "say": "Now, how precise does it have to be? Say we are off by five hundredths of a degree. There are two lines here: where we wanted to look, and where the camera is really looking. From here, you can't even see that there are two.",
+   "cap": "עכשיו, כמה מדויק הכיוון צריך להיות? נניח שטעינו בחמש מאיות המעלה. יש כאן שני קווים: לאן רצינו להביט, ולאן המצלמה מביטה באמת. מכאן אי אפשר אפילו לראות שהם שניים."
   },
   {
-   "id": "e2",
-   "t": 214.601,
-   "d": 2.191,
-   "off": 0.121,
-   "file": "e2-080bcc91c7.mp3",
-   "cues": {},
-   "say": "The same place. Another picture.",
-   "cap": "אותו מקום. תמונה אחרת."
-  },
-  {
-   "id": "t1",
-   "t": 218.991,
-   "d": 6.411,
-   "off": 0.188,
-   "file": "t1-62d066ab84.mp3",
+   "id": "c2",
+   "t": 200.43,
+   "d": 20.84,
+   "off": 0,
+   "file": "c2-en-ef8478-3ceab7e7-7.wav",
    "cues": {
-    "one": 220.658
+    "long": 202.23,
+    "six": 211.48,
+    "because": 219.98
    },
-   "say": "Three things to take with you. Where a satellite is, and where it faces, are two separate things.",
-   "cap": "שלושה דברים לקחת. המקום של הלוויין והכיוון שלו הם שני דברים נפרדים."
+   "say": "But the ground is seven hundred kilometers away, and all the way down, the two lines keep drifting apart. When they arrive, there are about six hundred meters between them. A tiny angle became a big mistake, because the line is so long.",
+   "cap": "אבל הקרקע נמצאת במרחק 700 ק\"מ, ולאורך כל הדרך שני הקווים מתרחקים זה מזה. כשהם מגיעים לקרקע, יש ביניהם כבר כ-600 מטר. זווית זעירה הפכה לטעות גדולה, כי הקו ארוך כל כך."
   },
   {
-   "id": "t2",
-   "t": 226.103,
-   "d": 8.548,
-   "off": 0.108,
-   "file": "t2-126aced5a8.mp3",
+   "id": "c3",
+   "t": 222.47,
+   "d": 26.975,
+   "off": 0,
+   "file": "c3-en-ef8478-0c730758-7.wav",
    "cues": {
-    "two": 226.103
+    "point": 231.35,
+    "know": 241.45,
+    "twelve": 248.51
    },
-   "say": "A small angle, on a long line, is a big mistake. From seven hundred kilometres, one degree is twelve kilometres.",
-   "cap": "זווית קטנה על קו ארוך היא טעות גדולה. מגובה 700 ק\"מ, מעלה אחת היא 12 ק\"מ."
+   "say": "Is that good enough? It depends on what we need. To get a field into the picture, it is. The picture is sixty kilometers wide, so the field is still inside. But to draw an accurate map, we have to know where the camera was really looking, and there the demand is fifty times stricter: twelve meters.",
+   "cap": "האם זה מספיק טוב? תלוי בשביל מה. כדי שהשדה ייכנס לתמונה, זה מספיק. רוחב התמונה הוא 60 ק\"מ, והשדה עדיין בתוכה. אבל כדי לצייר מפה מדויקת, צריך לדעת לאן המצלמה הביטה באמת, ואז צריך לדייק פי חמישים: 12 מטר."
   },
   {
-   "id": "t3",
-   "t": 235.351,
-   "d": 4.288,
-   "off": 0.094,
-   "file": "t3-0d370f128c.mp3",
+   "id": "c4",
+   "t": 250.845,
+   "d": 22.11,
+   "off": 0,
+   "file": "c4-en-ef8478-ad1aaa80-7.wav",
    "cues": {
-    "three": 235.351
+    "still": 253.006,
+    "blur": 264.835,
+    "sharp": 272.101
    },
-   "say": "And there are three demands: to point, to know, and not to move.",
-   "cap": "ויש שלוש דרישות: לכוון, לדעת, ולא לזוז."
+   "say": "And there is one more demand: to hold still while the picture is taken. If the satellite turns during the photo, even as slowly as one full turn in an hour, the picture comes out smeared. It has to turn ten times slower than that, and then the picture is sharp.",
+   "cap": "ויש עוד דרישה: לא לזוז בזמן הצילום. אם הלוויין מסתובב בזמן הצילום, אפילו לאט מאוד, רק סיבוב אחד בשעה, התמונה יוצאת מרוחה. הוא צריך להסתובב פי עשרה יותר לאט, ואז התמונה חדה."
   },
   {
-   "id": "t4",
-   "t": 240.739,
-   "d": 4.14,
-   "off": 0.094,
-   "file": "t4-26b7e74320.mp3",
-   "cues": {},
-   "say": "Now push it yourself. First through the centre, and then from the side.",
-   "cap": "עכשיו דחפו אותו בעצמכם. קודם דרך המרכז, ואז מהצד."
+   "id": "d1",
+   "t": 276.355,
+   "d": 20.78,
+   "off": 0,
+   "file": "d1-en-ef8478-20d5dd54-7.wav",
+   "cues": {
+    "stars": 282.905,
+    "around": 286.775,
+    "quarter": 291.145,
+    "dark": 295.585
+   },
+   "say": "One problem is left. A satellite that nobody touches keeps facing the same stars. But it is also going around the Earth. So a quarter of an orbit later, the camera isn't looking at the ground any more. It is looking out into space.",
+   "cap": "נשארה בעיה אחת. לוויין שאף אחד לא נוגע בו ממשיך לפנות אל אותם כוכבים. אבל הוא גם מקיף את כדור הארץ. לכן, אחרי רבע הקפה, המצלמה כבר לא מביטה אל הקרקע. היא מביטה אל החלל."
+  },
+  {
+   "id": "d2",
+   "t": 298.335,
+   "d": 24.98,
+   "off": 0,
+   "file": "d2-en-ef8478-a3f444e8-7.wav",
+   "cues": {
+    "once": 302.549,
+    "wings": 309.291,
+    "away": 312.67,
+    "hinge": 316.55,
+    "back": 319.351
+   },
+   "say": "So the body has to turn all the time, exactly once in every orbit, and then the camera stays on the ground. But the wings are attached to the body, and they would turn their backs to the Sun. So we put them on a hinge. The wings turn back at the same pace, and keep facing the Sun.",
+   "cap": "לכן הגוף צריך להסתובב כל הזמן, סיבוב אחד בדיוק בכל הקפה, ואז המצלמה נשארת על הקרקע. אבל הכנפיים מחוברות לגוף, וכשהוא מסתובב הן מפנות את הגב לשמש. לכן מחברים אותן על ציר. הכנפיים מסתובבות בחזרה באותו קצב, וממשיכות לפנות אל השמש."
+  },
+  {
+   "id": "r1",
+   "t": 326.915,
+   "d": 22.145,
+   "off": 0,
+   "file": "r1-en-ef8478-ca51fa05-7.wav",
+   "cues": {
+    "one": 331.045,
+    "two": 334.545,
+    "three": 337.735,
+    "four": 343.815
+   },
+   "say": "Let's go over it once more. Place and direction are two separate things. Three turns describe every direction. From seven hundred kilometers away, even a tiny angle is a big mistake. And wings on a hinge let the satellite face two ways at once.",
+   "cap": "נסכם. המקום והכיוון הם שני דברים נפרדים. שלושה סיבובים מתארים כל כיוון. ממרחק של 700 ק\"מ, גם זווית זעירה היא טעות גדולה. וכנפיים על ציר מאפשרות ללוויין לפנות לשני כיוונים בבת אחת."
+  },
+  {
+   "id": "r2",
+   "t": 350.66,
+   "d": 17.035,
+   "off": 0,
+   "file": "r2-en-ef8478-ae06a10c-7.wav",
+   "cues": {
+    "turn": 351.4,
+    "sim": 355.26,
+    "mid": 357.84,
+    "side": 360.04,
+    "guess": 364.15
+   },
+   "say": "And now it's your turn. In the first demonstration you push the satellite yourselves: once through the center, and once from the side. Before you push, try to guess what will change, and what will stay the same.",
+   "cap": "ועכשיו תורכם. בהדגמה הראשונה אתם דוחפים את הלוויין בעצמכם: פעם דרך המרכז, ופעם מהצד. לפני שאתם דוחפים, נסו לנחש מה ישתנה, ומה יישאר אותו דבר."
   }
  ],
  "caps": [
   [
-   0.6,
-   6.615,
+   0.62,
+   6.739,
    [
-    "24 בדצמבר 1968. בפעם הראשונה",
-    "בני אדם מקיפים את הירח."
+    "נושא 1: לאן הלוויין פונה, וכמה מדויק."
    ]
   ],
   [
-   6.615,
-   9.558,
+   6.739,
+   11.713,
    [
-    "הם שלושה, באפולו 8."
+    "לוויין יכול להיות בדיוק במקום הנכון,"
    ]
   ],
   [
-   10.008,
-   15.536,
+   11.713,
+   15.175,
    [
-    "הם מקיפים אותו שלוש פעמים. שלוש",
-    "פעמים כדור הארץ זורח מעל שפת הירח,"
+    "ובכל זאת לצלם את הדבר הלא נכון."
    ]
   ],
   [
-   15.536,
-   20.109,
+   15.175,
+   19.444,
    [
-    "ואף אחד מהם לא רואה. בפעם",
-    "הרביעית הוא נכנס לחלון."
+    "בסרטון הזה נראה איך מתארים את הכיוון שלו,"
    ]
   ],
   [
-   21.259,
-   26.319,
+   19.444,
+   23.395,
    [
-    "אותה חללית, אותו מסלול, אותו גובה.",
-    "אז מה היה שונה בפעם הרביעית?"
+    "ולמה אפילו טעות זעירה היא גדולה מדי."
    ]
   ],
   [
-   28.269,
-   35.619,
+   23.865,
+   27.066,
    [
-    "שמרו את השאלה, ובואו ללוויין שלנו.",
-    "הוא בגובה 700 ק\"מ, בדיוק על המסלול,"
+    "בסרטון יש ארבעה חלקים."
    ]
   ],
   [
-   35.619,
-   41.421,
+   27.066,
+   30.928,
    [
-    "וצריך לצלם נווה מדבר אחד.",
-    "התמונה חוזרת, ויש בה רק חול."
+    "קודם, מה ההבדל בין לזוז לבין להסתובב."
    ]
   ],
   [
-   41.421,
-   47.187,
+   30.928,
+   35.439,
    [
-    "המקום שלו בסדר גמור. מה שלא",
-    "בסדר הוא לאן הוא פונה."
+    "אחר כך, שלושה סיבובים שמתארים כל כיוון."
    ]
   ],
   [
-   48.337,
-   55.558,
+   35.439,
+   39.993,
    [
-    "לגוף שמרחף אפשר לעשות שני דברים. דוחפים",
-    "אותו דרך מרכז המסה, והוא זז בלי להסתובב."
+    "אחריהם, כמה מדויק הכיוון צריך להיות."
    ]
   ],
   [
-   55.558,
-   60.848,
+   39.993,
+   40.701,
    [
-    "דוחפים אותו מהצד, והוא זז בדיוק",
-    "אותו מרחק, אבל גם מסתובב."
+    "ולבסוף,"
    ]
   ],
   [
-   60.848,
-   67.496,
+   40.701,
+   45.64,
    [
-    "ושתי דחיפות שוות והפוכות, אחת מכל צד:",
-    "הוא מסתובב, ולא הולך לשום מקום."
+    "מה עושים כשהלוויין צריך לפנות לשני כיוונים בבת אחת."
    ]
   ],
   [
-   68.646,
-   76.287,
+   46.51,
+   51.377,
    [
-    "אז המקום והכיוון הם שני דברים נפרדים.",
-    "לכיוון קוראים מצב הלוויין."
+    "נתחיל בהבדל בין לזוז לבין להסתובב."
    ]
   ],
   [
-   77.537,
-   82.124,
+   51.377,
+   53.992,
    [
-    "שלושה מספרים מתארים אותו,",
-    "ואת השמות לקחנו מהמטוסים."
+    "הלוויין שלנו מרחף."
    ]
   ],
   [
-   82.124,
-   87.382,
+   53.992,
+   57.005,
    [
-    "גלגול: כנף אחת עולה, השנייה",
-    "יורדת, והמצלמה מביטה הצידה."
+    "דוחפים אותו דרך מרכז המסה,"
    ]
   ],
   [
-   87.632,
-   94.026,
+   57.005,
+   60.799,
    [
-    "עלרוד: המצלמה מביטה קדימה או אחורה.",
-    "וסבסוב, סיבוב סביב הקו אל הקרקע:"
+    "הנקודה שכל המסה שלו מאוזנת סביבה."
    ]
   ],
   [
-   94.026,
-   98.351,
+   60.799,
+   63.027,
    [
-    "מרכז התמונה נשאר, והתמונה מסתובבת סביבו."
+    "הוא זז, ולא מסתובב."
    ]
   ],
   [
-   99.701,
-   104.874,
+   63.027,
+   68.292,
    [
-    "עכשיו, כמה מדויק הוא צריך לפנות?",
+    "עכשיו דוחפים אותו מהצד, באותו כוח."
+   ]
+  ],
+  [
+   68.292,
+   72.257,
+   [
+    "המרכז זז בדיוק אותו מרחק."
+   ]
+  ],
+  [
+   72.257,
+   76.42,
+   [
+    "אבל הפעם הלוויין גם מסתובב."
+   ]
+  ],
+  [
+   77.09,
+   82.395,
+   [
+    "ועכשיו שתי דחיפות, אחת מכל צד, בכיוונים הפוכים."
+   ]
+  ],
+  [
+   82.395,
+   87.573,
+   [
+    "הן מבטלות זו את זו, ולכן המרכז נשאר במקום."
+   ]
+  ],
+  [
+   87.573,
+   90.34,
+   [
+    "הלוויין רק מסתובב."
+   ]
+  ],
+  [
+   90.91,
+   95.678,
+   [
+    "אז המקום של הלוויין, והכיוון שאליו הוא פונה,"
+   ]
+  ],
+  [
+   95.678,
+   97.765,
+   [
+    "הם שני דברים נפרדים."
+   ]
+  ],
+  [
+   97.765,
+   101.143,
+   [
+    "אפשר לשנות אחד מהם בלי לגעת בשני."
+   ]
+  ],
+  [
+   101.143,
+   105.455,
+   [
+    "ולכיוון יש שם משלו: מצב הלוויין."
+   ]
+  ],
+  [
+   108.625,
+   110.978,
+   [
+    "ככה זה נראה במציאות."
+   ]
+  ],
+  [
+   110.978,
+   115.796,
+   [
+    "בדצמבר 1968, החללית אפולו 8 הקיפה את הירח."
+   ]
+  ],
+  [
+   115.796,
+   120.281,
+   [
+    "שלוש פעמים זרח כדור הארץ מעל האופק,"
+   ]
+  ],
+  [
+   120.281,
+   125.791,
+   [
+    "ואף אחד בחללית לא ראה אותו, כי אף חלון לא פנה לשם."
+   ]
+  ],
+  [
+   125.791,
+   131.078,
+   [
+    "בהקפה הרביעית המפקד סובב את החללית."
+   ]
+  ],
+  [
+   131.078,
+   134.038,
+   [
+    "המסלול היה אותו מסלול."
+   ]
+  ],
+  [
+   134.038,
+   136.84,
+   [
+    "רק הכיוון השתנה."
+   ]
+  ],
+  [
+   138.01,
+   140.767,
+   [
+    "אז איך מתארים כיוון?"
+   ]
+  ],
+  [
+   140.767,
+   142.867,
+   [
+    "בשלושה סיבובים."
+   ]
+  ],
+  [
+   142.867,
+   148.559,
+   [
+    "הראשון הוא סביב כיוון הטיסה, והוא נקרא גלגול."
+   ]
+  ],
+  [
+   148.559,
+   155.075,
+   [
+    "כנף אחת עולה, השנייה יורדת, והמצלמה מביטה הצידה."
+   ]
+  ],
+  [
+   155.545,
+   160.552,
+   [
+    "השני הוא סביב קו הכנפיים, והוא נקרא עלרוד."
+   ]
+  ],
+  [
+   160.552,
+   164.304,
+   [
+    "המצלמה מביטה קדימה, או אחורה."
+   ]
+  ],
+  [
+   164.304,
+   168.948,
+   [
+    "השלישי הוא סביב הקו שיורד ישר אל הקרקע,"
+   ]
+  ],
+  [
+   168.948,
+   170.887,
+   [
+    "והוא נקרא סבסוב."
+   ]
+  ],
+  [
+   170.887,
+   177.085,
+   [
+    "המצלמה ממשיכה להביט לאותה נקודה, ורק התמונה מסתובבת."
+   ]
+  ],
+  [
+   180.055,
+   184.356,
+   [
+    "עכשיו, כמה מדויק הכיוון צריך להיות?"
+   ]
+  ],
+  [
+   184.356,
+   188.047,
+   [
     "נניח שטעינו בחמש מאיות המעלה."
    ]
   ],
   [
-   104.874,
-   110.474,
+   188.047,
+   192.731,
    [
-    "הביטו בשני הקווים שמשמאל. אי אפשר",
-    "אפילו לראות את הזווית ביניהם."
+    "יש כאן שני קווים: לאן רצינו להביט,"
    ]
   ],
   [
-   111.324,
-   120.336,
+   192.731,
+   195.504,
    [
-    "אבל הקו הזה הוא באורך 700 ק\"מ. מחלקים",
-    "את הזווית ב-57.3, כופלים באורך הזה,"
+    "ולאן המצלמה מביטה באמת."
    ]
   ],
   [
-   120.336,
-   126.276,
+   195.504,
+   199.98,
    [
-    "ובקצה השני המצלמה מביטה 611 מטר ממה שרצינו."
+    "מכאן אי אפשר אפילו לראות שהם שניים."
    ]
   ],
   [
-   127.826,
-   134.459,
+   200.35,
+   203.635,
    [
-    "זה מספיק טוב. רוחב התמונה 60 ק\"מ,",
-    "ולכן השדה עדיין בתוכה, רק לא באמצע."
+    "אבל הקרקע נמצאת במרחק 700 ק\"מ,"
    ]
   ],
   [
-   134.459,
-   137.55,
+   203.635,
+   208.897,
    [
-    "זו הדרישה הראשונה: לכוון."
+    "ולאורך כל הדרך שני הקווים מתרחקים זה מזה."
    ]
   ],
   [
-   139.1,
-   143.682,
+   208.897,
+   214.742,
    [
-    "השנייה קשה פי חמישים: לדעת לאן הוא באמת הביט."
+    "כשהם מגיעים לקרקע, יש ביניהם כבר כ-600 מטר."
    ]
   ],
   [
-   143.682,
-   149.252,
+   214.742,
+   221.62,
    [
-    "לא 600 מטר, אלא 12. החקלאי יסלח",
-    "על שדה שלא באמצע התמונה."
+    "זווית זעירה הפכה לטעות גדולה, כי הקו ארוך כל כך."
    ]
   ],
   [
-   149.252,
-   153.825,
+   222.39,
+   225.611,
    [
-    "הוא לא יסלח על מפה שמשקה את השדה של השכן."
+    "האם זה מספיק טוב?"
    ]
   ],
   [
-   154.975,
-   160.187,
+   225.611,
+   228.296,
    [
-    "והשלישית: לא לזוז בזמן הצילום.",
-    "זו עשירית המעלה בשנייה,"
+    "תלוי בשביל מה."
    ]
   ],
   [
-   160.187,
-   164.356,
+   228.296,
+   233.401,
    [
-    "סיבוב איטי כל כך שלוקח לו שעה להשלים הקפה."
+    "כדי שהשדה ייכנס לתמונה, זה מספיק."
    ]
   ],
   [
-   164.356,
-   168.355,
+   233.401,
+   238.672,
    [
-    "והחווה נעלמה. במאית המעלה היא חוזרת."
+    "רוחב התמונה הוא 60 ק\"מ, והשדה עדיין בתוכה."
    ]
   ],
   [
-   169.705,
-   175.1,
+   238.672,
+   241.959,
    [
-    "וכל הזמן הזה הלוויין מקיף את כדור",
-    "הארץ. אם איש לא מסובב אותו,"
+    "אבל כדי לצייר מפה מדויקת,"
    ]
   ],
   [
-   175.1,
-   179.127,
+   241.959,
+   246.829,
    [
-    "הוא ממשיך להביט לאותו כיוון, אל אותם כוכבים."
+    "צריך לדעת לאן המצלמה הביטה באמת,"
    ]
   ],
   [
-   179.127,
-   184.389,
+   246.829,
+   249.795,
    [
-    "רבע הקפה אחר כך המצלמה מביטה",
-    "מעבר לכדור הארץ, אל החושך."
+    "ואז צריך לדייק פי חמישים: 12 מטר."
    ]
   ],
   [
-   185.339,
-   190.379,
+   250.765,
+   255.917,
    [
-    "לכן הגוף מסתובב פעם אחת בכל הקפה,",
-    "כדי שהמצלמה תישאר על הקרקע."
+    "ויש עוד דרישה: לא לזוז בזמן הצילום."
    ]
   ],
   [
-   190.379,
-   194.967,
+   255.917,
+   262.308,
    [
-    "והכנפיים מסתובבות בחזרה, באותו",
-    "קצב, כדי להישאר על השמש."
+    "אם הלוויין מסתובב בזמן הצילום, אפילו לאט מאוד,"
    ]
   ],
   [
-   194.967,
-   198.477,
+   262.308,
+   267.067,
    [
-    "גוף אחד, שני כיוונים, במשך שבע שנים."
+    "רק סיבוב אחד בשעה, התמונה יוצאת מרוחה."
    ]
   ],
   [
-   199.927,
-   205.346,
+   267.067,
+   273.305,
    [
-    "ועכשיו בחזרה לירח. שלוש פעמים כדור",
-    "הארץ זרח, ואף חלון לא הביט לשם."
+    "הוא צריך להסתובב פי עשרה יותר לאט, ואז התמונה חדה."
    ]
   ],
   [
-   205.346,
-   209.11,
+   276.275,
+   278.335,
    [
-    "בפעם הרביעית המפקד גלגל את החללית חצי סיבוב."
+    "נשארה בעיה אחת."
    ]
   ],
   [
-   209.11,
-   213.751,
+   278.335,
+   282.454,
    [
-    "הוא לא שינה את המסלול אפילו",
-    "במטר אחד. רק את הכיוון."
+    "לוויין שאף אחד לא נוגע בו ממשיך"
    ]
   ],
   [
-   214.501,
-   217.141,
+   282.454,
+   285.234,
    [
-    "אותו מקום. תמונה אחרת."
+    "לפנות אל אותם כוכבים."
    ]
   ],
   [
-   218.891,
-   225.753,
+   285.234,
+   288.738,
    [
-    "שלושה דברים לקחת. המקום של הלוויין",
-    "והכיוון שלו הם שני דברים נפרדים."
+    "אבל הוא גם מקיף את כדור הארץ."
    ]
   ],
   [
-   226.003,
-   235.001,
+   288.738,
+   294.423,
    [
-    "זווית קטנה על קו ארוך היא טעות גדולה.",
-    "מגובה 700 ק\"מ, מעלה אחת היא 12 ק\"מ."
+    "לכן, אחרי רבע הקפה, המצלמה כבר לא מביטה אל הקרקע."
    ]
   ],
   [
-   235.251,
-   239.989,
+   294.423,
+   297.485,
    [
-    "ויש שלוש דרישות: לכוון, לדעת, ולא לזוז."
+    "היא מביטה אל החלל."
    ]
   ],
   [
-   240.639,
-   245.228,
+   298.255,
+   302.573,
    [
-    "עכשיו דחפו אותו בעצמכם.",
-    "קודם דרך המרכז, ואז מהצד."
+    "לכן הגוף צריך להסתובב כל הזמן,"
+   ]
+  ],
+  [
+   302.573,
+   308.07,
+   [
+    "סיבוב אחד בדיוק בכל הקפה, ואז המצלמה נשארת על הקרקע."
+   ]
+  ],
+  [
+   308.07,
+   310.581,
+   [
+    "אבל הכנפיים מחוברות לגוף,"
+   ]
+  ],
+  [
+   310.581,
+   314.463,
+   [
+    "וכשהוא מסתובב הן מפנות את הגב לשמש."
+   ]
+  ],
+  [
+   314.463,
+   317.478,
+   [
+    "לכן מחברים אותן על ציר."
+   ]
+  ],
+  [
+   317.478,
+   321.011,
+   [
+    "הכנפיים מסתובבות בחזרה באותו קצב,"
+   ]
+  ],
+  [
+   321.011,
+   323.665,
+   [
+    "וממשיכות לפנות אל השמש."
+   ]
+  ],
+  [
+   326.835,
+   331.102,
+   [
+    "נסכם."
+   ]
+  ],
+  [
+   331.102,
+   334.827,
+   [
+    "המקום והכיוון הם שני דברים נפרדים."
+   ]
+  ],
+  [
+   334.827,
+   338.205,
+   [
+    "שלושה סיבובים מתארים כל כיוון."
+   ]
+  ],
+  [
+   338.205,
+   343.475,
+   [
+    "ממרחק של 700 ק\"מ, גם זווית זעירה היא טעות גדולה."
+   ]
+  ],
+  [
+   343.475,
+   346.432,
+   [
+    "וכנפיים על ציר מאפשרות ללוויין"
+   ]
+  ],
+  [
+   346.432,
+   349.41,
+   [
+    "לפנות לשני כיוונים בבת אחת."
+   ]
+  ],
+  [
+   350.58,
+   352.724,
+   [
+    "ועכשיו תורכם."
+   ]
+  ],
+  [
+   352.724,
+   357.907,
+   [
+    "בהדגמה הראשונה אתם דוחפים את הלוויין בעצמכם:"
+   ]
+  ],
+  [
+   357.907,
+   361.258,
+   [
+    "פעם דרך המרכז, ופעם מהצד."
+   ]
+  ],
+  [
+   361.258,
+   365.37,
+   [
+    "לפני שאתם דוחפים, נסו לנחש מה ישתנה,"
+   ]
+  ],
+  [
+   365.37,
+   368.045,
+   [
+    "ומה יישאר אותו דבר."
    ]
   ]
  ],

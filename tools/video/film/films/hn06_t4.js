@@ -1,268 +1,331 @@
-/* Chapter 6, topic 4: New Horizons calls home from Pluto (14 July 2015). Nobody hopes that a signal will be heard: one page of additions and subtractions, the link budget, says so before the launch. */
+/* Chapter 6, topic 4: the link budget. Four parts, by the steps of the topic: what adds and what takes, sending faster when the satellite is close, what rain does, and how many watts we really need. */
 FILM({
-  name: 'איך יודעים לפני השיגור שהאות יישמע?',
-  about: 'יולי 2015. New Horizons חולפת ליד פלוטו ומשתתקת, וכעבור כמעט יממה האות שלה מגיע בדיוק בזמן, ממרחק של כמעט חמישה מיליארד קילומטר. בדרך לתשובה: למה "המשדר החזק ביותר" הוא לא תשובה, איך כותבים דף אחד של חיבור וחיסור, מה נשאר בשורה האחרונה, למה כותבים אותו לרגע הגרוע ביותר, ואיך הוא בוחר את הוואטים.',
-  sources: ['NASA: New Horizons Phones Home, Safe After Pluto Flyby, 2015', 'Spaceflight Now: New Horizons Calls Home, 14 July 2015', 'G. H. Fountain et al.: The New Horizons Spacecraft, Space Science Reviews 140, 2008', 'Johns Hopkins Engineering Magazine: Data Downlink, 2016', 'NASA: New Horizons Returns Last Bits of 2015 Flyby Data to Earth, 2016', 'ITU-R P.838: Specific Attenuation Model for Rain'],
-  rate: '-7%',
-  clips: {},
-  music: [[0, 'wonder'], ['o2-0.4', 'dark'], ['o4-0.4', 'tense'], ['o4.time-0.2', 'wonder'], ['q1.how-0.5', 'title'], ['a1-0.4', 'walk'], ['a2-0.4', 'dark'], ['b1-0.4', 'walk'], ['b3-0.4', 'dark'], ['b5-0.4', 'float'], ['c1-0.4', 'tense'], ['d1-0.4', 'walk'], ['e1-0.4', 'float'], ['e3-0.4', 'title'], ['t1-0.4', 'end']],
-  fx: [['whoosh', 0.4, 3], ['tick', 'o1.fifteen-0.6'], ['radio', 'o2-0.2', 'o2.silent-0.5', 0.7], ['whoosh', 'o2.silent-0.6', 1.6], ['tick', 'o2.look-0.6'], ['whoosh', 'o2.home-0.9', 1.4], ['tick', 'o2.home-0.4'], ['hiss', 'o4-0.4', 'o5-0.5', 0.8], ['tick', 'o4.two-0.7'], ['thud', 'o4.noise'], ['thud', 'o4.time'], ['tick', 'o5.billion-0.6'], ['tick', 'o5.watts-0.6'],
-    ['rumble', 'q1-0.4', 'q1.how-0.6', 0.8], ['tick', 'q1.launch'], ['thud', 'q1.how'], ['tick', 'a1.safe'], ['tick', 'a1.thirty'], ['tick', 'a1.electricity-1.2'], ['thud', 'a1.heat'], ['hiss', 'a2-0.4', 'b1-0.5', 0.8], ['thud', 'a2.weak'], ['thud', 'a2.strong'], ['whoosh', 'b1+0.1', 1.3], ['tick', 'b1+1.8'], ['tick', 'b1.adds-0.2'], ['tick', 'b1.takes-0.2'], ['tick', 'b2.ten-0.2'], ['tick', 'b2.six-1.2'],
-    ['whoosh', 'b3.distance-0.4', 2.6], ['thud', 'b3.seven'], ['tick', 'b4.three-0.2'], ['whoosh', 'b4.fifty-0.7', 1.1], ['tick', 'b5.watt-0.6'], ['whoosh', 'b5.nothing-0.2', 1.6], ['hiss', 'b5.lower-0.8', 'c1-0.5', 0.5], ['tick', 'b5.seven-0.4'], ['tick', 'b6.half-0.4'], ['thud', 'b6.margin'], ['tick', 'c1.good-0.2'], ['whoosh', 'c1.worst-0.3', 2], ['hiss', 'c1.rain-0.4', 'c2.gone', 0.5], ['tick', 'c2.left'], ['whoosh', 'c2.same-0.4', 1.6], ['thud', 'c2.gone'],
-    ['tick', 'd1.one'], ['thud', 'd1.stuck'], ['tick', 'd2.sixteenth'], ['whoosh', 'd2.tenw-0.3', 1.8], ['tick', 'd2.half'], ['thud', 'd2.final'], ['tick', 'e1.twelve-0.2'], ['tick', 'e1.dish-0.2'], ['tick', 'e1.way-0.4'], ['tick', 'e1.seventy-0.2'], ['thud', 'e2.bits-0.4'], ['whoosh', 'e2.beyond-0.5', 2.4], ['radio', 'e2.slow-0.3', 'e2.above+0.8', 0.5], ['thud', 'e3.promise'], ['radio', 'e3.line-0.8', 'e3.home', 0.4], ['thud', 'e3.home'], ['tick', 't1.one-0.1'], ['tick', 't2.two-0.1'], ['tick', 't3.three-0.1']],
+  name: 'תקציב הקשר',
+  about: 'דף אחד שאומר מראש אם האות יישמע: מה מוסיף לאות ומה לוקח ממנו, איך משדרים מהר יותר כשהלוויין קרוב, מה הגשם עושה לכל תדר, ולמה בחרנו 10 ואט. הדוגמה: SDO, הלוויין שמצלם את השמש ומשדר ב-26 ג\'יגה-הרץ.',
+  sources: ['ITU-R P.618 and P.838: rain attenuation', 'NASA Goddard: Solar Dynamics Observatory Ground System, 2006', 'W. D. Pesnell, B. J. Thompson, P. C. Chamberlin: The Solar Dynamics Observatory, 2012', 'NASA: Solar Dynamics Observatory Artist Concept, PIA18169', 'NASA Goddard: SDO: Year 5, 2015', 'NASA, Earth in 4K'],
+  clips: {
+    ocean: { url: 'https://images-assets.nasa.gov/video/jsc2023m000111_Earth_in_4K_Space_Station_Expedition_67_68_Edition/jsc2023m000111_Earth_in_4K_Space_Station_Expedition_67_68_Edition~large.mp4', a: 2088, d: 11, vf: 'hflip,vflip', credit: 'NASA, Earth in 4K' },
+    sun5: { url: 'https://images-assets.nasa.gov/video/GSFC_20150211_SDO_m11742_Year5/GSFC_20150211_SDO_m11742_Year5~large.mp4', a: 43, d: 9, credit: 'NASA Goddard, SDO' }
+  },
+  parts: [[0, '', ''], ['a1-0.4', 'נושא 4 · חלק 1 מתוך 4', 'הכנסות והוצאות'], ['b1-0.4', 'נושא 4 · חלק 2 מתוך 4', 'לשדר מהר כשהלוויין קרוב'], ['c1-0.4', 'נושא 4 · חלק 3 מתוך 4', 'הגשם מחליש את האות'],
+    ['c3-0.4', 'נושא 4 · חלק 3 מתוך 4 · דוגמה', 'SDO, הלוויין שמצלם את השמש'], ['d1-0.4', 'נושא 4 · חלק 4 מתוך 4', 'כמה ואט באמת צריך?'], ['r1-0.4', 'נושא 4 · תקציב הקשר', 'ארבעת החלקים יחד'], ['r2-0.4', '', '']],
   rows: [
-    ['o1', 'July fourteenth, twenty |fifteen| fifteen. After nine and a half |years| years in space, the spacecraft New Horizons passes |pluto| Pluto.',
-      '14 ביולי 2015. אחרי תשע שנים וחצי בחלל, החללית New Horizons חולפת ליד פלוטו.', 1.8],
-    ['o2', 'And in the greatest hour of its life, it goes |silent| silent. The dish is |fixed| fixed to its body. It can |look| look at Pluto, or call |home| home. Not both.',
-      'ודווקא בשעה הגדולה של חייה, היא משתתקת. הצלחת מקובעת לגוף שלה. היא יכולה להביט בפלוטו, או להתקשר הביתה. לא שניהם.', 2],
-    ['o3', 'For almost a whole |day| day, nobody on Earth knows if it is still |alive| alive.',
-      'כמעט יממה שלמה, אף אחד על כדור הארץ לא יודע אם היא עוד בחיים.', 1.6],
-    ['o4', 'Then, at eight fifty-|two| two in the evening, a thin line rises out of the |noise| noise. The call has come. And it came exactly on |time| time.',
-      'ואז, בשעה 20:52, קו דק עולה מתוך הרעש. השיחה הגיעה. והיא הגיעה בדיוק בזמן.', 2.2],
-    ['o5', 'It had travelled almost five |billion| billion kilometres. And it came out of a transmitter of twelve |watts| watts, about as much as one small light |bulb| bulb.',
-      'היא עברה כמעט חמישה מיליארד קילומטר. והיא יצאה ממשדר של 12 ואט, בערך כמו נורה קטנה אחת.', 2],
-    ['q1', 'That it would be |heard| heard, the engineers had worked out long before. Before the |launch| launch, in two thousand and six. So |how| how can you know, still on the ground, that such a signal will arrive?',
-      'שישמעו אותה, המהנדסים חישבו הרבה קודם. עוד לפני השיגור, ב-2006. אז איך אפשר לדעת, עוד על הקרקע, שאות כזה יגיע?', 2.8],
-    ['a1', 'The first idea is to play it |safe| safe, and take the |strongest| strongest transmitter there is. But on our own satellite, thirty |thirty| watts of radio need a hundred and fifty watts of |electricity| electricity. The other hundred and twenty stay inside, as |heat| heat.',
-      'הרעיון הראשון הוא ללכת על בטוח, ולקחת את המשדר החזק ביותר. אבל בלוויין שלנו, 30 ואט של רדיו דורשים 150 ואט של חשמל. 120 האחרים נשארים בפנים, כחום.', 1.8],
-    ['a2', 'And even then, nobody can |say| say if it is enough. It may be too |weak| weak. It may be five hundred times too |strong| strong.',
-      'וגם אז, אף אחד לא יכול לומר אם זה מספיק. אולי זה חלש מדי. ואולי זה חזק פי 500 מהנדרש.', 2.2],
-    ['b1', 'So before they choose anything, engineers write one |page| page. It works like a bank |account| account. What |adds| adds to the signal goes in. What |takes| takes from it goes out.',
-      'לכן, לפני שבוחרים משהו, המהנדסים כותבים דף אחד. הוא עובד כמו חשבון בנק. מה שמוסיף לאות נכנס. מה שלוקח ממנו יוצא.', 1.6],
-    ['b2', 'Here is the page of |ours| our satellite, in decibels. The transmitter puts in |ten| ten. The dish gathers the radio into a |beam| beam, and adds twenty-five point |six| six.',
-      'הנה הדף של הלוויין שלנו, בדציבלים. המשדר מכניס 10. הצלחת אוספת את הרדיו לאלומה, ומוסיפה 25.6.', 1.4],
-    ['b3', 'Now comes the great expense, the |distance| distance. It takes a hundred and seventy-|seven| seven.',
-      'עכשיו באה ההוצאה הגדולה, המרחק. הוא לוקח 177.', 1.8],
-    ['b4', 'Small losses take |three| three more. And the large dish on the ground gives back |fifty| fifty.',
-      'הפסדים קטנים לוקחים עוד 3. והצלחת הגדולה על הקרקע מחזירה 50.', 1.8],
-    ['b5', 'What is left is a third of a billionth of a |watt| watt. It sounds like |nothing| nothing. But the noise is far |lower| lower. Every bit stands almost twenty-|seven| seven decibels above it.',
-      'מה שנשאר הוא שליש מיליארדית הוואט. זה נשמע כמו כלום. אבל הרעש נמוך בהרבה. כל ביט עומד כמעט 27 דציבלים מעליו.', 1.8],
-    ['b6', 'To be understood, it needs four and a |half| half. The |rest| rest, twenty-two decibels, is called the link |margin| margin.',
-      'כדי שיבינו אותו, הוא צריך ארבעה וחצי. השאר, 22 דציבלים, נקרא מרווח הקשר.', 2.4],
-    ['c1', 'The page is never written for a |good| good day. It is written for the |worst| worst moment. The satellite is low, and |far| far. And then it begins to |rain| rain.',
-      'את הדף אף פעם לא כותבים בשביל יום טוב. כותבים אותו בשביל הרגע הגרוע ביותר. הלוויין נמוך, ורחוק. ואז מתחיל לרדת גשם.', 1.4],
-    ['c2', 'Heavy rain eats up a part of our margin. Fourteen decibels are |left| left, and the link |holds| holds. A shorter wave, in the |same| same rain, loses almost |fiftydb| fifty. That link is |gone| gone.',
-      'גשם כבד אוכל חלק מהמרווח שלנו. נשארים 14 דציבלים, והקשר מחזיק. גל קצר יותר, באותו גשם, מאבד כמעט 50. הקשר הזה נותק.', 2],
-    ['d1', 'And now the page can choose the |watts| transmitter. With the dish, |one| one watt would be enough. But dishes get |stuck| stuck. Galileo taught us that.',
-      'ועכשיו הדף יכול לבחור את המשדר. עם הצלחת, ואט אחד היה מספיק. אבל צלחות נתקעות. את זה לימדה אותנו Galileo.', 1.8],
-    ['d2', 'Then only a small, wide |wide| antenna is left. With one watt, it sends a |sixteenth| sixteenth of the data. With ten |tenw| watts, it sends |half| half. That is enough to save the mission. So |final| ten watts it is.',
-      'ואז נשארת רק אנטנה קטנה ורחבה. עם ואט אחד, היא מעבירה אחד חלקי 16 מהמידע. עם 10 ואט, חצי. זה מספיק כדי להציל את המשימה. אז 10 ואט.', 2.2],
-    ['e1', 'New Horizons had such a |too| page too. Twelve |twelve| watts. A dish of two |dish| metres. Almost five billion |way| kilometres. And on Earth, a dish of |seventy| seventy metres.',
-      'גם ל-New Horizons היה דף כזה. 12 ואט. צלחת של שני מטרים. כמעט חמישה מיליארד קילומטר. ועל כדור הארץ, צלחת של 70 מטר.', 1.4],
-    ['e2', 'The last line promised at least six hundred |bits| bits every second, even from |beyond| beyond Pluto. That is |slow| slow. But it stands |above| above the noise.',
-      'השורה האחרונה הבטיחה לפחות 600 ביטים בשנייה, אפילו מעבר לפלוטו. זה לאט. אבל זה מעל הרעש.', 2],
-    ['e3', 'So on that evening, the page kept its |promise| promise. And then, line after |line| line, for fifteen |months| months, Pluto came |home| home.',
-      'ובאותו ערב, הדף קיים את ההבטחה. ואז, שורה אחרי שורה, במשך 15 חודשים, פלוטו הגיע הביתה.', 2.6],
-    ['t1', 'Three things to take with you. |one| A link budget adds and subtracts decibels, from the transmitter to the last bit.',
-      'שלושה דברים לקחת. תקציב הקשר מחבר ומחסר דציבלים, מהמשדר ועד הביט האחרון.', 0.8],
-    ['t2', '|two| What is left over is the margin. At least three decibels, in the worst moment.',
-      'מה שנשאר הוא המרווח. לפחות 3 דציבלים, ברגע הגרוע ביותר.', 0.8],
-    ['t3', '|three| And the watts are chosen for the bad day.',
-      'ואת הוואטים בוחרים בשביל היום הרע.', 1.2],
-    ['t4', 'Now the page is yours. Change to the |wide| wide antenna, and see if the link still holds.',
-      'עכשיו הדף שלכם. החליפו לאנטנה הרחבה, ובדקו אם הקשר עדיין מחזיק.', 0]
+    ['s0', 'Topic four: the link budget. After the |launch| launch, nobody can replace an antenna. So we have to know in advance that the signal will be heard: from |far| far away, in the |rain| rain, and even on the day when something |breaks| breaks. In this film we will write one |page| page that tells us that. And at the end, we will use it to choose how many |watts| watts our satellite needs.',
+      'נושא 4: תקציב הקשר. אחרי |launch| השיגור אי אפשר להחליף אנטנה. לכן צריך לדעת מראש שהאות יישמע: גם |far| מרחוק, גם |rain| בגשם, וגם ביום שמשהו |breaks| מתקלקל. בסרטון הזה נכתוב |page| דף אחד שאומר לנו את זה. ובסוף נבחר בעזרתו כמה |watts| ואט הלוויין שלנו צריך.', 1.0],
+    ['s1', 'There are four parts. |one| First, what adds to the signal, and what takes from it. |two| Then, how to send faster when the satellite is close. |three| After that, what rain does. |four| And finally, how many watts we really need.',
+      'בסרטון יש ארבעה חלקים. |one| קודם נראה מה מוסיף לאות, ומה לוקח ממנו. |two| אחר כך, איך משדרים מהר יותר כשהלוויין קרוב. |three| אחרי זה, מה הגשם עושה. |four| ולבסוף, כמה ואט באמת צריך.', 1.2],
+    ['a1', 'A budget at |home| home has income, and it has expenses. A link budget does the same with the |signal| signal. And as we saw in topic two, with |decibels| decibels we only add and subtract. So let\'s begin. Our transmitter has ten watts: that is plus |ten| ten. The dish adds |six| twenty-six, because it sends everything in one direction.',
+      'בתקציב |home| של בית יש הכנסות, ויש הוצאות. בתקציב הקשר עושים אותו דבר |signal| עם האות. וכמו שראינו בנושא 2, עם דציבלים |decibels| רק מחברים ומחסרים. אז נתחיל. למשדר שלנו יש 10 ואט, וזה פלוס |ten| 10. הצלחת מוסיפה |six| 26, כי היא שולחת הכול לכיוון אחד.', 1.0],
+    ['a2', 'Then comes the biggest expense: the |distance| distance. At the start of a pass, the satellite is more than two thousand kilometres away. That takes a hundred and |seven| seventy-seven. Cables and other small |losses| losses take three. And the big dish of the station gives back |back| fifty. What |left| arrives is a third of a billionth of a watt.',
+      'אחר כך באה ההוצאה הגדולה ביותר: |distance| המרחק. בתחילת המעבר הלוויין רחוק יותר מאלפיים קילומטר. זה לוקח |seven| 177. הכבלים ועוד הפסדים |losses| קטנים לוקחים 3. והצלחת הגדולה של התחנה מחזירה |back| 50. מה |left| שמגיע הוא שליש מיליארדית הוואט.', 1.2],
+    ['a3', 'Is that enough? It depends on the |noise| noise. Every bit stands twenty-seven decibels |above| above it, and our code needs less than |five| five. What is left over is called the link |margin| margin. Ours is |two| twenty-two decibels. Engineers ask for at least |three| three, because there is always something we didn\'t think of.',
+      'האם זה מספיק? זה תלוי |noise| ברעש. כל ביט עומד 27 דציבלים |above| מעליו, והקוד שלנו צריך פחות |five| מ-5. מה שנשאר מעבר לזה נקרא |margin| מרווח הקשר. אצלנו הוא |two| 22 דציבלים. מהנדסים דורשים לפחות |three| 3, כי תמיד יש משהו שלא חשבנו עליו.', 3.6],
+    ['b1', 'During a pass, the satellite comes |closer| closer: from more than two thousand kilometres, to seven |hundred| hundred. The signal grows nine times |stronger| stronger, and then weak again. If we always send at the |same| same rate, it has to fit the |weakest| weakest moment. For the rest of the pass, the signal is stronger than we need, and the difference is |wasted| wasted.',
+      'במהלך המעבר הלוויין |closer| מתקרב: מיותר מאלפיים קילומטר, עד |hundred| 700. האות מתחזק פי |stronger| 9, ואחר כך שוב נחלש. אם משדרים תמיד |same| באותו קצב, הוא חייב להתאים לרגע |weakest| החלש ביותר. בשאר המעבר האות חזק ממה שצריך, וההפרש הולך |wasted| לאיבוד.', 1.2],
+    ['b2', 'So some satellites |change| change the rate on the way. When they are |far| far, they send slowly, with many check bits. As they come |near| closer, they send faster and faster. And then they slow |down| down again. The same transmitter brings down more than one and a |half| half times as much.',
+      'לכן יש לוויינים |change| שמשנים את הקצב בדרך. כשהם |far| רחוקים, הם משדרים לאט, עם הרבה ביטי בדיקה. כשהם |near| מתקרבים, הם משדרים מהר יותר ויותר. ואז הם שוב |down| מאטים. אותו משדר מוריד כך יותר |half| מפי אחת וחצי מידע.', 1.0],
+    ['b3', 'Our satellite will |ours| not do that. With its dish, one constant rate is |enough| enough for all the pictures. And in a |simple| simple system, there are fewer things that can break.',
+      'הלוויין שלנו |ours| לא יעשה את זה. עם הצלחת, קצב קבוע אחד |enough| מספיק לכל התמונות. ובמערכת |simple| פשוטה יש פחות דברים שיכולים להתקלקל.', 3.6],
+    ['c1', 'Now it |rains| rains on the station. A raindrop is only a few |drop| millimetres wide. A |long| long wave, of fourteen centimetres, hardly notices it. But a |short| short wave, of one centimetre, is scattered by the drops, and |warms| warms them. So what the rain takes depends first of all on the |frequency| frequency.',
+      'עכשיו |rains| יורד גשם על התחנה. הרוחב של טיפת גשם הוא רק כמה |drop| מילימטרים. גל |long| ארוך, של 14 סנטימטר, כמעט לא מרגיש אותה. אבל גל |short| קצר, של סנטימטר אחד, מתפזר מהטיפות, וגם |warms| מחמם אותן. לכן מה שהגשם לוקח תלוי קודם כול |frequency| בתדר.', 1.2],
+    ['c2', 'Here is the same heavy rain, at three |three| frequencies. At |low| two gigahertz, it takes almost nothing. At |eight| eight, the frequency we chose, it takes five decibels, and the warm drops add noise. A margin of |fourteen| fourteen is left. At |high| twenty-six, it takes almost fifty, and the link is |cut| cut.',
+      'הנה אותו גשם כבד, |three| בשלושה תדרים. ב-2.2 |low| ג\'יגה-הרץ הוא לא לוקח כמעט כלום. ב-8.2 |eight| ג\'יגה-הרץ, התדר שבחרנו, הוא לוקח 5 דציבלים, והטיפות החמות מוסיפות רעש. נשאר מרווח של |fourteen| 14. ב-26 |high| ג\'יגה-הרץ הוא לוקח כמעט 50, והקשר |cut| מתנתק.', 1.2],
+    ['c3', 'So why do some satellites use twenty-six |anyway| anyway? Because there is much more |room| room there, and they can send faster. One of them is |sdo| SDO, which photographs the Sun around the clock, and sends its pictures without a |stop| break. Its station stands in the |desert| desert of New Mexico, where it seldom rains. And it has |two| two dishes, five kilometres apart. A storm above |one| one of them may never reach the other.',
+      'אז למה יש לוויינים שמשתמשים בכל זאת |anyway| ב-26? כי שם יש הרבה יותר |room| מקום, ואפשר לשדר מהר יותר. אחד מהם הוא |sdo| SDO, שמצלם את השמש מסביב לשעון, ומשדר את התמונות בלי |stop| הפסקה. התחנה שלו עומדת |desert| במדבר של ניו מקסיקו, ששם כמעט לא יורד גשם. ויש בה |two| שתי צלחות, במרחק 5 קילומטר זו מזו. סופה שעומדת מעל |one| אחת מהן אולי לא תגיע לשנייה.', 3.6],
+    ['d1', 'And now, how many |watts| watts? In chapter three we |guessed| guessed thirty. Let\'s check. With the |dish| dish, thirty watts would leave a margin of twenty-seven decibels: five hundred |times| times what we need. Even |one| one watt would be enough.',
+      'ועכשיו, כמה |watts| ואט צריך? בפרק 3 |guessed| ניחשנו 30. בואו נבדוק. עם |dish| הצלחת, 30 ואט היו משאירים מרווח של 27 דציבלים: פי 500 |times| ממה שצריך. אפילו ואט |one| אחד היה מספיק.', 1.2],
+    ['d2', 'So why not one? Because of |galileo| Galileo, whose big antenna never opened. Suppose the motors of our dish get |stuck| stuck, and only the |wide| wide antenna is left, the one that needs no pointing. With one |watt| watt, it would bring down only one picture in |sixteen| sixteen. With |ten| ten watts, it brings down |half| half of them, and there is still a margin of more than four decibels.',
+      'אז למה לא ואט אחד? בגלל |galileo| Galileo, שהאנטנה הגדולה שלה לא נפתחה. נניח שהמנועים של הצלחת שלנו |stuck| נתקעו, ונשארה רק האנטנה |wide| הרחבה, זו שלא צריך לכוון. עם ואט |watt| אחד היא תוריד רק תמונה אחת מכל |sixteen| 16. עם |ten| 10 ואט היא תוריד |half| חצי מהן, ועדיין יישאר מרווח של יותר מ-4 דציבלים.', 1.2],
+    ['d3', 'So this is our |choice| choice: ten watts, the smallest power that still saves the mission when the dish is stuck. And it comes with a |gift| gift. Instead of a hundred and fifty watts of electricity, the transmitter needs |sixty| sixty-three, and makes less than half the |heat| heat. The big |margin| margin of an ordinary day is not a waste. It is kept for the |bad| bad day.',
+      'לכן זו |choice| הבחירה שלנו: 10 ואט, ההספק הקטן ביותר שעוד מציל את המשימה כשהצלחת תקועה. והיא באה עם |gift| מתנה. במקום 150 ואט של חשמל, המשדר צריך |sixty| 63, והוא עושה פחות מחצי |heat| מהחום. והמרווח |margin| הגדול של יום רגיל הוא לא בזבוז. הוא שמור |bad| ליום הרע.', 3.6],
+    ['r1', "Let's go over it once more. |one| We add what helps the signal, and subtract what takes from it. What is left is the margin. |two| When the satellite is close, it can send faster. |three| Rain hardly touches a long wave, and can cut off a short one. |four| And we choose the power for the bad day, not for the good one.",
+      'נסכם. |one| מחברים מה שמוסיף לאות, ומחסרים מה שלוקח ממנו. מה שנשאר הוא המרווח. |two| כשהלוויין קרוב, הוא יכול לשדר מהר יותר. |three| הגשם כמעט לא נוגע בגל ארוך, ויכול לנתק גל קצר. |four| ואת ההספק בוחרים ליום הרע, לא ליום הטוב.', 1.5],
+    ['r2', "And now |turn| it's your turn. The first demonstration |sim| shows the whole way of the signal, as columns that add and take. Before you start, try to guess: |guess| at the start of a pass, our margin is twenty-two decibels. When the satellite is |over| overhead, the signal is nine times stronger. What will the |many| margin be then: twenty-five, thirty-three, or two hundred?",
+      'ועכשיו |turn| תורכם. ההדגמה הראשונה |sim| מראה את כל הדרך של האות, כעמודות שמוסיפות ולוקחות. לפני שמתחילים, נסו לנחש: |guess| בתחילת המעבר המרווח שלנו הוא 22 דציבלים. כשהלוויין |over| מעל הראש, האות חזק פי 9. כמה יהיה |many| המרווח אז: 25, 33, או 200?', 1.4]
   ],
   scenes: function (F) {
-    var S = window.Sat3, C = F.C, P = window.Parts, N = window.Link, X = F.x, D = Math.PI / 180, ln = Math.log;
-    function mix(a, b, u) { return a + (b - a) * u; }
-    /* the direction of the Sun as the viewer sees it: a to the right, b up, c toward the viewer */
-    function lit(yaw, pitch, a, b, c) { var y = yaw * D, p = pitch * D, R = [Math.sin(y), -Math.cos(y), 0], f = [-Math.cos(p) * Math.cos(y), -Math.cos(p) * Math.sin(y), Math.sin(p)], U = S.cross(R, f); return S.unit(S.add(S.add(S.scale(R, a), U, b), f, -c)); }
+    var S = window.Sat3, C = F.C, P = window.Parts, N = window.Link, X = F.x, D = Math.PI / 180, TAU = 2 * Math.PI, SUN = '#ffd36b', ICE = '#8fd0ff', GREY = '#bccae6', HOT = '#ffa45c', i;
+    function key(l) { return F.key(l.map(function (k) { return [k[0], { v: k[1] }]; }), F.t).v; }
+    function soft(u) { u = F.clamp(u); return u * u * (3 - 2 * u); }
+    function alpha(al, fn) { if (al <= 0) return; X.save(); X.globalAlpha *= al; fn(); X.restore(); }
+    function lamps(row) { return ['one', 'two', 'three', 'four'].map(function (n) { return F.io(row + '.' + n + '-0.25', null, 0.6); }); }
+    function km(v) { return String(Math.round(v)).replace(/(\d)(?=(\d{3})+$)/g, '$1,'); }
 
-    /* Pluto as New Horizons photographed it. x, y: its middle, r: its radius; part: 0..1 how much of the picture has arrived, from the top */
-    function pluto(x, y, r, al, part) {
-      var im = F.img('film/pluto.jpg'), k = r / 810, h = part == null ? 1 : part; if (!im || h <= 0) return; X.save(); X.globalAlpha *= al == null ? 1 : al; X.imageSmoothingQuality = 'high'; X.beginPath(); X.rect(x - r - 4, y - r - 4, 2 * r + 8, (2 * r + 8) * h); X.clip(); X.beginPath(); X.arc(x, y, r * 0.988, 0, 7); X.fillStyle = '#02040a'; X.fill(); X.globalCompositeOperation = 'lighten'; X.drawImage(im, x - 850 * k, y - 850 * k, 1700 * k, 1700 * k); X.restore();
-    }
-    /* New Horizons. o: { yaw, pitch, dist, shift, turn: how far it turned from Pluto to the Earth, in degrees, lit, sun: [right, up, toward us], over } */
-    function craft(o) {
-      F.sat({ stars: o.stars || 0, sat: null, items: S.move(P.horizons({ lit: o.lit || 0 }), [0, 0, 0], S.turn([1, 0, 0], o.turn || 0)), cam: { yaw: o.yaw, pitch: o.pitch, dist: o.dist, fov: 34, at: [0.2, 0, -0.25], shift: o.shift }, sun: lit.apply(null, [o.yaw, o.pitch].concat(o.sun || [-0.55, 0.5, 0.65])), shine: 0.95, amb: o.amb || 0.2, over: o.over });
-    }
-    function rings(cam, c, every, al, col, q) {
-      var t = F.t * 0.2, k, n = Math.ceil(1 / every); for (k = 0; k < n; k++) { var u = ((t + k * every) % 1), z = -1.1 - 5.4 * u, r = 0.35 + 1.5 * u, pts = [], i, ok = true; for (i = 0; i <= 36; i++) { var v = [r * Math.cos(i * 10 * D), r * Math.sin(i * 10 * D), z], p = cam.at(q ? S.apply(q, v) : v); if (!p || p[2] <= 0) ok = false; else pts.push(p); }
-        if (ok) { c.save(); c.globalAlpha *= al * Math.min(1, u * 6) * (1 - u); c.strokeStyle = col || C.sun; c.lineWidth = 2.2; c.beginPath(); pts.forEach(function (p, i) { c[i ? 'lineTo' : 'moveTo'](p[0], p[1]); }); c.stroke(); c.restore(); } }
-    }
+    /* our satellite at a place of the screen */
+    function sat(x, y, dist, more, o) { F.sat(Object.assign({ stars: 0, sat: Object.assign({ wing: 44 }, o), q: S.mul(S.turn([0, 0, 1], -20 + (0.12 * F.t) % 360), S.turn([1, 0.3, 0], 5)), cam: { yaw: 130, pitch: 18, dist: dist, fov: 32, at: [0, 0, 0], shift: [(x - 960) / 1920, (y - 540) / 1080] }, sun: [0.3, 0.5, -0.8], shine: 1, amb: 0.3 }, more)); }
+    /* the station at dusk, with the satellite above it: the picture of the opening film */
+    var DISH = [500, 360], SAT = [1240, 330];
+    function station() { F.photo('ch6/dusk-dish', { z: [1.03, 1.03], x: 0.3, y: 0.72, move: 0 }); F.shade('r', 0.5); X.save(); X.fillStyle = 'rgba(6,10,26,.28)'; X.fillRect(0, 0, 1920, 1080); X.restore(); }
+    /* a radio wave from p toward q: arcs inside an angle of 2 x open degrees */
+    function rays(p, q, open, al, c, w, step) { if (al <= 0) return; step = step || 84; var a = Math.atan2(q[1] - p[1], q[0] - p[0]), L = Math.hypot(q[0] - p[0], q[1] - p[1]), j, r; X.save(); X.lineCap = 'round'; X.strokeStyle = c; X.lineWidth = w || 6; for (j = 0; j < L / step + 1; j++) { r = 70 + (j + (F.t * 1.3) % 1) * step; if (r > L - 30) continue; X.globalAlpha = al * Math.min(1, (r - 60) / 60, (L - 20 - r) / 80); X.beginPath(); X.arc(p[0], p[1], r, a - open * D, a + open * D); X.stroke(); } X.restore(); }
+    /* rain in front of a picture: streaks inside a box */
+    function streaks(x, y, w, h, n, al, slow) { alpha(al, function () { X.strokeStyle = 'rgba(205,222,245,.55)'; X.lineWidth = 2.6; X.lineCap = 'round'; X.beginPath(); for (var j = 0; j < n; j++) { var u = (F.rnd(j, 71) + F.t * (slow || 1.5) * (0.8 + 0.4 * F.rnd(j, 72))) % 1, px = x + w * F.rnd(j, 73), py = y + (h + 60) * u - 60; if (py < y || py + 46 > y + h) continue; X.moveTo(px, py); X.lineTo(px - 9, py + 46); } X.stroke(); }); }
 
-    /* the screen of the receiver: every frequency beside the other, and under it the last seconds, one line above the other. on: the moment the line appears */
-    function hear(o) {
-      var x0 = 90, x1 = o.x1 || 1190, y0 = 470, n = 150, step = (x1 - x0) / n, t = F.t * 9, a = Math.floor(t), u = t - a, px = Math.round(n * 0.5), on = F.at(o.on), h = 330 * F.go(on - 0.1, on + 1), pts = [], i, j, g;
-      function v(i, s) { return 20 + 58 * Math.pow(F.rnd(i, s), 2) + 22 * F.rnd(i * 3, s + 7); }
-      for (i = 0; i <= n; i++) { var z = v(i, a) * (1 - u) + v(i, a + 1) * u, e = Math.exp(-Math.pow((i - px) / 0.95, 2)); pts.push([x0 + i * step, y0 - z - h * e]); }
-      X.save(); g = X.createLinearGradient(0, y0 - 360, 0, y0 + 20); g.addColorStop(0, 'rgba(143,208,255,.32)'); g.addColorStop(1, 'rgba(143,208,255,.02)'); X.fillStyle = g; X.beginPath(); X.moveTo(x0, y0 + 14); pts.forEach(function (p) { X.lineTo(p[0], p[1]); }); X.lineTo(x1, y0 + 14); X.closePath(); X.fill(); X.restore(); F.poly(pts, C.ice, 3, { glow: 8 });
-      if (h > 4) F.poly([[x0 + (px - 2) * step, y0 - 40], [x0 + px * step, y0 - h - 20], [x0 + (px + 2) * step, y0 - 40]], C.sun, 5, { glow: 26, al: Math.min(1, h / 60) });
-      /* the falling lines: line j was heard j / 9 seconds ago */
-      X.save(); for (j = 0; j < 46; j++) { var s = a - j, yy = y0 + 30 + (j + u) * 8.6, al = 1 - j / 46, was = s / 9 > on + 0.25 ? 1 : 0; for (i = 0; i <= n; i++) { var q = Math.pow(F.rnd(i, s), 2), b = 0.06 + 0.42 * q; X.fillStyle = 'rgba(96,160,235,' + b * al + ')'; X.fillRect(x0 + (i - 0.5) * step, yy, step - 1, 7.4); } if (was) { X.fillStyle = 'rgba(255,206,107,' + al + ')'; X.fillRect(x0 + (px - 0.9) * step, yy, step * 1.8, 8.6); } } X.restore();
+    /* ---- the budget on one page: columns that add and take, from the watts of the transmitter to the wave that arrives, and beside them the noise ----
+       u: how many columns stand so far (0 to 5, with parts). o: { noise: 0..1, z: 0..1 closer and closer to the end of the page, quiet: no names and no numbers, al } -> the places of the wave, of the noise and of what the code needs */
+    var PX = 236, CW = 114, ST = 162, BASE = 800, KY = 2.2, NB = -121.4, WAVE = -94.7, NEED = 4.5, XN = PX + 5 * ST + 4, WN = 206;
+    var LINES = [['המשדר', '', 10], ['הצלחת', '', 25.63], ['המרחק', '', -177.39], ['הפסדים', 'קטנים', -3], ['הצלחת', 'בתחנה', 50.07]];
+    function Y(v) { return BASE - (v + 178) * KY; }
+    function page(u, o) {
+      o = o || {}; var z = soft(o.z || 0), s = F.lerp(1, 4.4, z), fx = XN + WN / 2, fy = Y(-108), tx = F.lerp(fx, 640, z), ty = F.lerp(fy, 545, z), out = {}, lv = 0, j, k; function T(x, y) { return [tx + (x - fx) * s, ty + (y - fy) * s]; }
+      out.wave = T(XN, Y(WAVE)); out.noise = T(XN, Y(NB)); out.need = T(XN, Y(NB + NEED)); out.x0 = T(XN, 0)[0]; out.x1 = T(XN + WN, 0)[0];
+      alpha(o.al == null ? 1 : o.al, function () {
+        /* two quiet lines that say how much this is: one watt, and a billionth of it */
+        [[0, 'ואט אחד'], [-90, 'מיליארדית הוואט']].forEach(function (q) { var a = T(40, Y(q[0])), b = T(XN + WN, Y(q[0])); X.save(); X.globalAlpha *= 0.42 * (1 - F.clamp(2 * z)); X.strokeStyle = '#ffffff'; X.lineWidth = 2; X.setLineDash([5, 10]); X.beginPath(); X.moveTo(a[0], a[1]); X.lineTo(b[0], b[1]); X.stroke(); X.restore(); if (!o.quiet) F.text(q[1], 40, Y(q[0]) - 14, { s: 32, w: 600, a: 'left', c: GREY, al: 1 - F.clamp(3 * z) }); });
+        if (o.noise > 0) {
+          var yn = out.noise[1], n = Math.round((out.x1 - out.x0) / 7), am = F.lerp(7, 30, z), Tn = F.t * 6, m = Math.floor(Tn), f = soft(Tn - m), g = X.createLinearGradient(0, yn, 0, Math.min(T(0, BASE)[1], 960)); g.addColorStop(0, 'rgba(112,138,182,.86)'); g.addColorStop(1, 'rgba(48,66,108,' + F.lerp(0.72, 0, z) + ')');
+          X.save(); X.globalAlpha *= o.noise; X.beginPath(); X.moveTo(out.x0, T(0, BASE)[1]); for (j = 0; j <= n; j++) { k = 0.5 * F.lerp(F.rnd(j, m), F.rnd(j, m + 1), f) + 0.5 * F.lerp(F.rnd(j + 1, m), F.rnd(j + 1, m + 1), f); X.lineTo(out.x0 + (out.x1 - out.x0) * j / n, yn + am * (0.5 - k)); } X.lineTo(out.x1, T(0, BASE)[1]); X.closePath(); X.fillStyle = g; X.fill(); X.strokeStyle = 'rgba(186,206,236,.95)'; X.lineWidth = F.lerp(2, 3, z);
+          X.beginPath(); for (j = 0; j <= n; j++) { k = 0.5 * F.lerp(F.rnd(j, m), F.rnd(j, m + 1), f) + 0.5 * F.lerp(F.rnd(j + 1, m), F.rnd(j + 1, m + 1), f); X[j ? 'lineTo' : 'moveTo'](out.x0 + (out.x1 - out.x0) * j / n, yn + am * (0.5 - k)); } X.stroke(); X.restore(); if (!o.quiet) F.text('הרעש', T(XN + WN / 2, 0)[0], T(0, F.lerp(BASE + 52, Y(-133), z))[1], { s: F.lerp(38, 60, z), w: 700, a: 'center', c: GREY, al: o.noise });
+        }
+        LINES.forEach(function (q, j) {
+          var w = F.clamp(u - j), x = PX + j * ST, a = lv, b = lv + q[2] * soft(w), p0 = T(x, Math.min(Y(a), Y(b))), p1 = T(x + CW, Math.max(Y(a), Y(b))), col = j === 0 ? SUN : q[2] > 0 ? C.mint : C.coral, on = F.clamp(w * 3) * (1 - F.clamp(2 * z));
+          if (!o.quiet) { var dim = 0.35 + 0.65 * F.clamp(w * 3); F.text(q[0], x + CW / 2, BASE + 52, { s: 38, w: 700, a: 'center', c: '#ffffff', al: dim * (1 - F.clamp(2 * z)) }); if (q[1]) F.text(q[1], x + CW / 2, BASE + 96, { s: 38, w: 700, a: 'center', c: '#ffffff', al: dim * (1 - F.clamp(2 * z)) }); }
+          if (w > 0) {
+            alpha(1 - F.clamp(2 * z), function () { X.fillStyle = col; X.beginPath(); X.roundRect(p0[0], p0[1], p1[0] - p0[0], Math.max(6, p1[1] - p0[1]), 7); X.fill(); });
+            if (!o.quiet) { var big = Math.abs(q[2]) > 100, v = Math.round(Math.abs(q[2]) * soft(w)), ty0 = big ? Y(-70) : p0[1] - 18; F.text((q[2] > 0 ? '+' : '−') + v, x + CW / 2, ty0, { s: big ? 48 : 52, w: 800, a: 'center', c: big ? '#3a0d16' : col, ltr: true, al: big ? F.clamp((w - 0.55) * 4) * (1 - F.clamp(2 * z)) : on, sh: !big }); }
+            var e0 = T(x + CW, Y(b)), e1 = T(x + ST, Y(b)); if (j < 4) { alpha(0.7 * F.clamp((w - 0.7) * 3.3) * (1 - F.clamp(2 * z)), function () { X.strokeStyle = '#ffffff'; X.lineWidth = 3; X.beginPath(); X.moveTo(e0[0], e0[1]); X.lineTo(e1[0], e1[1]); X.stroke(); }); }
+            if (w < 1 || (j === 4 && z <= 0 && !(o.noise > 0))) F.dot(p0[0] + (p1[0] - p0[0]) / 2, T(0, Y(b))[1], 11, '#ffffff', { glow: 26 });
+          }
+          lv = b;
+        });
+        /* the wave that arrived, carried over the noise */
+        var go = F.clamp((u - 4.7) * 3.3); if (go > 0) { X.save(); X.strokeStyle = SUN; X.lineWidth = F.lerp(6, 11, z); X.lineCap = 'round'; X.shadowColor = SUN; X.shadowBlur = 24; X.beginPath(); X.moveTo(Math.max(-40, T(PX + 4 * ST + CW, 0)[0]), out.wave[1]); X.lineTo(F.lerp(T(PX + 4 * ST + CW, 0)[0], out.x1, go), out.wave[1]); X.stroke(); X.restore(); }
+      }); return out;
     }
+    /* an arrow with two heads that measures a height, and its number */
+    function span(x, y0, y1, al, c, num, side, s) { alpha(al, function () { X.strokeStyle = X.fillStyle = c; X.lineWidth = 8; X.beginPath(); X.moveTo(x, y0 + 20); X.lineTo(x, y1 - 20); X.stroke(); [[y0, 1], [y1, -1]].forEach(function (q) { X.beginPath(); X.moveTo(x, q[0]); X.lineTo(x - 15, q[0] + q[1] * 26); X.lineTo(x + 15, q[0] + q[1] * 26); X.closePath(); X.fill(); }); if (num) F.text(num, x + (side || 1) * 34, (y0 + y1) / 2 + (s || 110) * 0.35, { s: s || 110, w: 800, a: (side || 1) > 0 ? 'left' : 'right', c: c, ltr: true, sh: true }); }); }
 
-    /* the sea of noise: its top is at y. And a level above it, a line of light */
-    function sea(x0, x1, y, al, bottom) {
-      if (al <= 0) return; var i, t = Math.floor(F.t * 12), g, b = bottom || 900, pts = []; X.save(); X.globalAlpha *= al; g = X.createLinearGradient(0, y, 0, b); g.addColorStop(0, 'rgba(255,120,140,.42)'); g.addColorStop(1, 'rgba(255,120,140,.08)'); X.fillStyle = g; X.beginPath(); X.moveTo(x0, b);
-      for (i = 0; i <= 90; i++) { var p = [mix(x0, x1, i / 90), y - 12 * F.rnd(i, t) - 8 * Math.sin(i * 0.5 + F.t * 1.3)]; pts.push(p); X.lineTo(p[0], p[1]); } X.lineTo(x1, b); X.closePath(); X.fill(); X.fillStyle = 'rgba(255,196,206,.75)'; for (i = 0; i < 330; i++) { var u = F.rnd(i, t + 3); X.fillRect(mix(x0, x1, F.rnd(i, t)), y + (b - y) * u * u, 3, 3); } X.restore(); F.poly(pts, '#ff8fa3', 3, { al: al * 0.9 });
+    /* ---- one pass over the station, to scale, and under it, second by second, the rate that the signal allows (with the wide antenna, as in the demonstration) ---- */
+    var KM = 0.28, TOP = [640, 520], RE = 6378 * KM, OR = 7078 * KM, CY = TOP[1] + RE, LOW = 905, KR = 0.25, MODES = [[400, 9.9, '#8f7bf0'], [573, 12.4, '#4f9bf5'], [763, 14.6, '#3cc7b0'], [954, 17.3, '#a5dd5b']], HALF = 0;
+    function strength(s) { var q = N.pass(88, s); return N.link({ p: 10, el: q.el, d: q.d, g: N.WIDE }).c - N.db(229e6); }
+    function allowed(s) { var e = strength(s), j = 0; while (j < 2 && e > MODES[j + 1][1]) j++; var a = MODES[j], b = MODES[j + 1]; return Math.max(400, a[0] + (b[0] - a[0]) * (e - a[1]) / (b[1] - a[1])); }
+    function mode(s) { var e = strength(s), j, m = 0; for (j = 0; j < 4; j++) if (e >= MODES[j][1]) m = j; return m; }
+    while (HALF < 280 && strength(HALF + 1) >= 9.9) HALF++;
+    var CURVE = []; for (i = 0; i <= 120; i++) { var sec = -HALF + 2 * HALF * i / 120; CURVE.push([sec, allowed(sec), mode(sec)]); }
+    function place(s) { var a = s * 360 / 5926 * D; return [TOP[0] + OR * Math.sin(a), CY - OR * Math.cos(a)]; }
+    function ground() {
+      var g; F.space(); g = X.createRadialGradient(TOP[0], CY, RE - 8, TOP[0], CY, RE + 84); g.addColorStop(0, 'rgba(120,190,255,.6)'); g.addColorStop(0.25, 'rgba(90,160,255,.22)'); g.addColorStop(1, 'rgba(90,160,255,0)'); X.fillStyle = g; X.fillRect(0, 300, 1920, 780);
+      g = X.createLinearGradient(0, TOP[1], 0, TOP[1] + 250); g.addColorStop(0, '#2b6a8f'); g.addColorStop(0.24, '#143554'); g.addColorStop(1, '#0a1730'); X.fillStyle = g; X.beginPath(); X.arc(TOP[0], CY, RE, 0, 7); X.fill();
+      X.save(); X.strokeStyle = 'rgba(255,255,255,.34)'; X.lineWidth = 3; X.setLineDash([14, 14]); X.beginPath(); X.arc(TOP[0], CY, OR, -Math.PI / 2 - 17.5 * D, -Math.PI / 2 + 17.5 * D); X.stroke(); X.restore();
     }
-    /* anything that ends softly at the right: whole up to a, gone at b */
-    function soft(a, b, fn) { var n = 16, w = (b - a) / n, i; X.save(); X.beginPath(); X.rect(-40, 0, a + 40, 1080); X.clip(); fn(); X.restore(); for (i = 0; i < n; i++) { X.save(); X.beginPath(); X.rect(a + i * w, 0, w, 1080); X.clip(); X.globalAlpha *= 1 - (i + 0.5) / n; fn(); X.restore(); } }
-    function level(x0, x1, y, al, w) { F.poly([[x0, y], [x1, y]], C.sun, w || 7, { al: al == null ? 1 : al, glow: 26 }); }
-
-    /* one page, written line by line. o: { x, y, w, h, tilt, head, roll: how far the paper went up, rows: [[moment, 'what', 'number', '+' | '-' | '=' | '', y, size]], rules: [[moment, y]], ring: [moment, y] } */
-    var INK = '#1b2338', PEN = { '+': '#0d7a52', '-': '#c02a49', '=': '#1b2338', '!': '#a45f00' };
-    function page(o, al) {
-      if (al <= 0) return; var x = o.x, y = o.y, w = o.w, h = o.h, k, g; X.save(); X.globalAlpha *= al; X.translate(x + w / 2, y + h / 2); X.rotate((o.tilt || 0) * D); X.translate(-w / 2, -h / 2);
-      X.save(); X.shadowColor = 'rgba(0,0,0,.6)'; X.shadowBlur = 40; X.shadowOffsetY = 14; g = X.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#fbf7ec'); g.addColorStop(1, '#ebe4d1'); X.fillStyle = g; X.fillRect(0, 0, w, h); X.restore();
-      X.beginPath(); X.rect(0, 0, w, h); X.clip(); X.translate(0, -(o.roll || 0)); X.strokeStyle = 'rgba(70,110,170,.16)'; X.lineWidth = 2; for (k = 1; k < 40; k++) { X.beginPath(); X.moveTo(0, 26 + k * 52); X.lineTo(w, 26 + k * 52); X.stroke(); } X.strokeStyle = 'rgba(200,60,80,.35)'; X.beginPath(); X.moveTo(w - 44, 0); X.lineTo(w - 44, 2200); X.stroke();
-      if (o.head) { X.save(); if (o.when) { var hu = F.go(o.when, F.at(o.when) + 1.1); X.beginPath(); X.rect(w * (1 - hu), 0, w * hu, 130); X.clip(); } F.text(o.head, w - 66, 84, { s: 46, w: 800, c: INK, sh: 0 }); X.fillStyle = INK; X.fillRect(w - 66 - F.wide(o.head, 46, 800), 100, F.wide(o.head, 46, 800), 4); if (o.unit) F.text(o.unit[1], 44, 82, { s: 38, w: 500, a: 'left', c: '#5a6478', sh: 0, al: F.go(o.unit[0], F.at(o.unit[0]) + 0.5) }); X.restore(); }
-      (o.rules || []).forEach(function (r) { var m = F.at(r[0]), u = F.go(m, m + 0.5); if (u > 0) { X.fillStyle = INK; X.fillRect(w - 66 - (w - 110) * u, r[1], (w - 110) * u, 4); } });
-      (o.rows || []).forEach(function (r) {
-        var m = F.at(r[0]), u = F.go(m, m + 0.7), sz = r[5] || 48; if (u <= 0) return; X.save(); X.beginPath(); X.rect(w - w * 1.02 * u, r[4] - sz * 1.3, w * 1.02 * u + 4, sz * 2); X.clip(); F.text(r[1], w - 66, r[4], { s: sz, w: r[3] === '!' ? 800 : 500, c: r[3] === '!' ? PEN['!'] : INK, sh: 0 }); F.text(r[2], 44, r[4] + 4, { s: sz * (/[א-ת]/.test(r[2]) ? 1.04 : 1.24), w: 800, a: 'left', ltr: /[א-ת]/.test(r[2]) ? 0 : 1, c: PEN[r[3]] || INK, sh: 0 }); X.restore();
-      });
-      if (o.ring) { var m = F.at(o.ring[0]), u = F.go(m, m + 0.8); if (u > 0) { X.strokeStyle = PEN['!']; X.lineWidth = 6; X.lineCap = 'round'; X.beginPath(); X.ellipse(w / 2, o.ring[1], w * 0.486, o.ring[2] || 62, -0.012, -1.9, -1.9 + 6.5 * u); X.stroke(); } }
+    function dish(p, q, c) { var a = Math.atan2(q[1] - (p[1] - 34), q[0] - p[0]); X.save(); X.translate(p[0], p[1] - 34); X.strokeStyle = '#dfe6f2'; X.lineWidth = 8; X.lineCap = 'round'; X.beginPath(); X.moveTo(0, 0); X.lineTo(0, 34); X.moveTo(-20, 36); X.lineTo(20, 36); X.stroke(); X.rotate(a); X.fillStyle = '#ffffff'; X.beginPath(); X.moveTo(16, -32); X.quadraticCurveTo(-26, 0, 16, 32); X.quadraticCurveTo(-4, 0, 16, -32); X.fill(); X.lineWidth = 4; X.beginPath(); X.moveTo(-4, 0); X.lineTo(26, 0); X.stroke(); X.restore(); F.dot(p[0] + 27 * Math.cos(a), p[1] - 34 + 27 * Math.sin(a), 6, c); }
+    /* the satellite of the pass at second s, and its link to the station; the nearer, the stronger the line */
+    function fly(s, c, al) { var p = place(s), q = N.pass(88, s), k = Math.pow(2155 / q.d, 2); alpha(al == null ? 1 : al, function () { X.save(); X.strokeStyle = c || SUN; X.lineCap = 'round'; X.lineWidth = 3 + 1.5 * k; X.shadowColor = c || SUN; X.shadowBlur = 8 + 3 * k; X.beginPath(); X.moveTo(p[0], p[1] + 10); X.lineTo(TOP[0], TOP[1] - 40); X.stroke(); X.restore(); }); dish(TOP, p, c || SUN); sat(p[0], p[1], 30); return q; }
+    function X_(s) { return place(s)[0]; }
+    /* the graph under it. o: { to: the curve is drawn up to this second, flat: 0..1 the block of one constant rate, waste: 0..1, steps: the coloured steps up to this second } */
+    function graph(o) {
+      var j, pts = CURVE.filter(function (q) { return q[0] <= o.to; }); X.save(); X.lineJoin = 'round'; X.strokeStyle = 'rgba(255,255,255,.4)'; X.lineWidth = 2; X.beginPath(); X.moveTo(X_(-HALF), LOW); X.lineTo(X_(HALF), LOW); X.stroke();
+      if (o.flat > 0) { X.fillStyle = MODES[0][2]; X.globalAlpha = 0.9; X.beginPath(); X.rect(X_(-HALF), LOW - 400 * KR, (X_(HALF) - X_(-HALF)) * soft(o.flat), 400 * KR); X.fill(); X.globalAlpha = 1; }
+      if (o.steps != null) for (j = 0; j < CURVE.length - 1; j++) { if (CURVE[j][0] > o.steps) break; var m = MODES[CURVE[j][2]], xa = X_(CURVE[j][0]), xb = X_(CURVE[j + 1][0]); X.fillStyle = m[2]; X.fillRect(xa, LOW - m[0] * KR, xb - xa + 1, m[0] * KR); }
+      if (o.waste > 0) { X.save(); X.globalAlpha *= o.waste; X.beginPath(); CURVE.forEach(function (q, n) { X[n ? 'lineTo' : 'moveTo'](X_(q[0]), LOW - q[1] * KR); }); X.lineTo(X_(HALF), LOW - 400 * KR); X.lineTo(X_(-HALF), LOW - 400 * KR); X.closePath(); X.fillStyle = 'rgba(255,125,140,.22)'; X.fill(); X.clip(); X.strokeStyle = 'rgba(255,140,155,.75)'; X.lineWidth = 4; X.beginPath(); for (j = -10; j < 60; j++) { X.moveTo(100 + j * 28, LOW); X.lineTo(100 + j * 28 + 260, LOW - 260); } X.stroke(); X.restore(); }
+      if (pts.length > 1) { X.strokeStyle = '#ffffff'; X.lineWidth = 6; X.shadowColor = '#ffffff'; X.shadowBlur = 12; X.beginPath(); pts.forEach(function (q, n) { X[n ? 'lineTo' : 'moveTo'](X_(q[0]), LOW - q[1] * KR); }); X.stroke(); }
       X.restore();
     }
 
-    /* the way of the signal in decibels: five steps up and down. z: 0 the whole way .. 1 close to its end */
-    var STEP = [[10, 'sun'], [25.6, 'mint'], [-177.4, 'coral'], [-3, 'coral'], [50.1, 'mint']], WHEN = [['b2.ten-0.4', 'b2.ten+0.3'], ['b2.beam-0.2', 'b2.six+0.1'], ['b3.distance-0.3', 'b3.seven+0.1'], ['b4.three-0.5', 'b4.three+0.1'], ['b4.fifty-0.8', 'b4.fifty+0.3']], GOT = -94.7;
-    function way(z) {
-      var k = Math.exp(mix(ln(3.2), ln(10.5), z)), y1 = mix(285 + (35.6 - GOT) * 3.2, 330, z), lv = 0, i, tip = null; function Y(db) { return y1 + (GOT - db) * k; } function XX(i) { return 120 + 186 * i - 650 * z; }
-      if (z < 1) F.poly([[XX(0) - 30, Y(0)], [XX(4) + 170, Y(0)]], '#ffffff', 2, { al: 0.16 * (1 - z), dash: [8, 10] });
-      STEP.forEach(function (s, i) {
-        var u = F.go(WHEN[i][0], WHEN[i][1]), a = lv, b = lv + s[0], x = XX(i), v = a + (b - a) * u, c = C[s[1]]; lv = b; if (u <= 0 || x < -200) return; if (i > 0) F.poly([[x - 56, Y(a)], [x, Y(a)]], '#ffffff', 3, { al: 0.4 });
-        X.save(); X.fillStyle = c; X.shadowColor = c; X.shadowBlur = 16; var t = Math.min(Y(a), Y(v)), hh = Math.max(5, Math.abs(Y(v) - Y(a))); X.beginPath(); X.roundRect(x, t, 130, hh, 6); X.fill(); X.restore(); if (u < 1 || i === STEP.length - 1) tip = [x + 65, Y(v), u];
-      });
-      if (tip && tip[2] < 1) F.dot(tip[0], tip[1], 17, '#ffffff', { glow: 46 });
-      var la = 1 - F.clamp(z * 3); if (la > 0) [[0, 0, 46, 'המשדר'], [1, 10, 46, 'הצלחת'], [2, -60, 0, 'המרחק', '#3a0d16'], [3, -141.8, -20, 'הפסדים'], [4, -94.7, -64, 'הצלחת'], [4, -94.7, -22, 'בקרקע']].forEach(function (q) { F.text(q[3], XX(q[0]) + 65, Y(q[1]) + q[2], { s: 36, w: 700, a: 'center', c: q[4] || C[STEP[q[0]][1]], al: la * F.go(WHEN[q[0]][1], F.at(WHEN[q[0]][1]) + 0.5), sh: q[4] ? 0 : undefined }); });
-      return { Y: Y, X: XX };
+    /* ---- rain, close up: 60 units are a centimetre, so a drop of 3 millimetres is 18 wide ---- */
+    var CM = 60, WL = [14 * CM, 1.1 * CM], LONG = 420, SHORT = 745, EDGE = 1230;
+    function drop(x, y, r, al, hot) { alpha(al, function () { var g = X.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r); if (hot > 0) { X.save(); X.globalAlpha *= hot; X.shadowColor = HOT; X.shadowBlur = 26; X.fillStyle = HOT; X.beginPath(); X.ellipse(x, y, r * 1.15, r * 1.02, 0, 0, 7); X.fill(); X.restore(); } g.addColorStop(0, hot > 0.5 ? '#fff0d8' : '#eef7ff'); g.addColorStop(0.55, hot > 0.5 ? '#ffb672' : '#9cc6f2'); g.addColorStop(1, hot > 0.5 ? '#e0762c' : '#4f7fb8'); X.fillStyle = g; X.beginPath(); X.ellipse(x, y, r * 1.06, r * 0.94, 0, 0, 7); X.fill(); if (r > 26) { X.save(); X.beginPath(); X.ellipse(x, y, r * 1.06, r * 0.94, 0, 0, 7); X.clip(); g = X.createRadialGradient(x + r * 0.2, y + r * 0.62, 0, x + r * 0.2, y + r * 0.62, r * 0.8); g.addColorStop(0, 'rgba(226,244,255,.75)'); g.addColorStop(1, 'rgba(226,244,255,0)'); X.fillStyle = g; X.fillRect(x - 2 * r, y - 2 * r, 4 * r, 4 * r); X.restore(); X.save(); X.fillStyle = 'rgba(255,255,255,.9)'; X.beginPath(); X.ellipse(x - r * 0.42, y - r * 0.46, r * 0.2, r * 0.11, -0.7, 0, 7); X.fill(); X.restore(); } }); }
+    /* hot: how much the drops that the short wave meets glow */
+    function rain(al, hot, big) { for (var j = 0; j < 90; j++) { var x = 40 + 1840 * F.rnd(j, 81), y = -40 + ((F.rnd(j, 82) + F.t * 0.045 * (0.8 + 0.4 * F.rnd(j, 83))) % 1) * 1160, r = 7 + 4 * F.rnd(j, 84), h = 0; if (hot > 0 && x < 860 && Math.abs(y - SHORT) < 64) h = hot * (1 - Math.abs(y - SHORT) / 64) * Math.min(1, 1.5 - x / 640); drop(x, y, r * (big || 1), al * (x > EDGE ? 0.45 : 0.95), F.clamp(h * 1.6)); } }
+    /* a wave that runs from the left. die: how fast it is lost along the way, in 1 / units */
+    function wave(y, len, amp, u, c, die, speed, lw) {
+      if (u <= 0) return; var x1 = EDGE * F.clamp(u), x, st = len > 200 ? 10 : 4, ph = F.t * speed, seg, a; X.save(); X.lineJoin = X.lineCap = 'round'; X.strokeStyle = c; X.lineWidth = lw || 9; X.shadowColor = c; X.shadowBlur = 16;
+      for (seg = 0; seg < x1; seg += 60) { a = Math.exp(-die * seg) * Math.min(1, (EDGE - seg) / 200); if (a < 0.03) break; X.globalAlpha = Math.min(1, 0.25 + a) * Math.min(1, a * 6); X.beginPath(); for (x = seg; x <= Math.min(x1, seg + 62); x += st) X[x > seg ? 'lineTo' : 'moveTo'](x, y - amp * Math.exp(-die * x) * Math.sin(TAU * (x - ph) / len)); X.stroke(); } X.restore();
     }
-    /* small pictures above the way: the satellite where it begins, the dish where it ends, and the wave between them */
-    function ends(al) {
-      if (al <= 0) return; var on = F.go('b2-0.2', 'b2+0.6') * al, gs = F.go('b4.fifty-1.6', 'b4.fifty-0.9') * al, u = F.go('b3.distance-0.6', 'b3.seven+0.4'); X.save(); X.globalAlpha *= on;
+    function ruler(x0, x1, y, al, name, c) { alpha(al, function () { X.strokeStyle = '#ffffff'; X.lineWidth = 4; X.beginPath(); X.moveTo(x0, y); X.lineTo(x1, y); X.moveTo(x0, y - 15); X.lineTo(x0, y + 15); X.moveTo(x1, y - 15); X.lineTo(x1, y + 15); X.stroke(); F.text(name, (x0 + x1) / 2, y + 62, { s: 50, w: 800, a: 'center', c: c || '#ffffff', sh: true }); }); }
+
+    /* a plain with two rows of hills, in the 768 x 432 of a drawn scene. hy: the horizon. q: { sky, far, near, ground: pairs or one colour, haze: 'r,g,b' } */
+    function land(c, hy, q) {
+      var g = c.createLinearGradient(0, 0, 0, hy), j, k, x; g.addColorStop(0, q.sky[0]); g.addColorStop(1, q.sky[1]); c.fillStyle = g; c.fillRect(0, 0, 768, hy + 1);
+      [[q.far, 26, 0.0, 0.31], [q.near, 14, 2.1, 0.47]].forEach(function (h) { c.fillStyle = h[0]; c.beginPath(); c.moveTo(0, hy + 1); for (j = 0; j <= 96; j++) { x = j * 8; c.lineTo(x, hy - 3 - h[1] * Math.pow(Math.abs(Math.sin(x * 0.0112 * (1 + h[3]) + h[2]) * Math.sin(x * 0.0041 + 1 + h[2])), 0.8) - 2.2 * Math.abs(Math.sin(x * 0.083 + h[2])) - 1.1 * Math.abs(Math.sin(x * 0.21))); } c.lineTo(768, hy + 1); c.closePath(); c.fill(); });
+      g = c.createLinearGradient(0, hy, 0, 432); g.addColorStop(0, q.ground[0]); g.addColorStop(0.3, q.ground[1]); g.addColorStop(1, q.ground[2]); c.fillStyle = g; c.fillRect(0, hy, 768, 432 - hy);
+      for (j = 0; j < 150; j++) { k = Math.pow(F.rnd(j, 61), 1.7); c.fillStyle = 'rgba(' + (j % 2 ? q.dark : q.haze) + ',' + (0.05 + 0.07 * F.rnd(j, 62)) + ')'; c.beginPath(); c.ellipse(768 * F.rnd(j, 63), hy + 3 + (432 - hy) * k, 14 + 90 * k * (0.4 + F.rnd(j, 64)), 0.8 + 5 * k, 0, 0, 7); c.fill(); }
+      g = c.createLinearGradient(0, hy - 34, 0, hy + 26); g.addColorStop(0, 'rgba(' + q.haze + ',0)'); g.addColorStop(0.55, 'rgba(' + q.haze + ',.42)'); g.addColorStop(1, 'rgba(' + q.haze + ',0)'); c.fillStyle = g; c.fillRect(0, hy - 34, 768, 60);
+    }
+    /* a beam that comes down to a dish: soft at its edges. top, foot: places; w: half its width; v: how much of it is left at the top, in the middle and at the dish */
+    function beam(c, top, foot, w, v) { [[1.5, 0.3], [1.12, 0.45], [0.74, 0.6]].forEach(function (q) { var g = c.createLinearGradient(0, Math.max(0, top[1]), 0, foot[1]), k = w * q[0]; [0, 0.42, 1].forEach(function (t, i) { g.addColorStop(t, 'rgba(255,221,124,' + v[i] * q[1] + ')'); }); c.fillStyle = g; c.beginPath(); c.moveTo(top[0] - k, top[1]); c.lineTo(top[0] + k, top[1]); c.lineTo(foot[0] + k, foot[1]); c.lineTo(foot[0] - k, foot[1]); c.closePath(); c.fill(); }); }
+
+    /* ---- the same rain at three frequencies: three dishes side by side, and the wave that reaches each of them ----  on: 0..1 for each */
+    var LOSS = [0.04, 4.6, 49.1], NAMEF = ['2.2 ג\'יגה-הרץ', '8.2 ג\'יגה-הרץ', '26 ג\'יגה-הרץ'], XF = [330, 850, 1370];
+    function three(on) {
       F.scene3(function (c) {
-        var m = F.go('b2.ten-1.3', 'b2.ten-0.4'), ca = S.orbitCam({ x: mix(70, 34, m), y: mix(44, 2, m), w: mix(380, 176, m), h: mix(290, 108, m), yaw: mix(56, 78, m), pitch: 14, dist: 5.3, fov: 34, at: [0, 0, 0.1] }), cb = S.orbitCam({ x: 318, y: 0, w: 150, h: 112, yaw: 90, pitch: 6, dist: 5.5, fov: 32, at: [0, 0, 1.15], upz: 1 }), k;
-        if (u > 0) { c.save(); c.beginPath(); c.rect(0, 0, mix(150, 470, u), 120); c.clip(); for (k = 0; k < 3; k++) N.ripple(c, 156, 44 + (k - 1) * 10, 372, 48 + (k - 1) * 10, C.ice, { len: 24, amp: 8, w: 1.8, ph: F.t * 1.3, fade: 0.14 }); c.restore(); }
-        S.draw(c, { cam: ca, items: S.sat({ wing: 20, dish: [0, 78] }), sun: [0.35, 0.55, 0.3], shine: 0.5, amb: 0.35 });
-        if (gs > 0) { c.save(); c.globalAlpha *= gs; S.draw(c, { cam: cb, items: N.station(180, 24, 1), sun: [-0.4, -0.7, 0.6], shine: 0.2, amb: 0.5 }); c.restore(); }
-      }); X.restore();
-    }
-
-    /* a station, the sky above it and our satellite on its way down to the horizon. e: how high it stands, wet: 0..1 the rain */
-    function field(e, wet) {
-      var x0 = 470, y0 = 760, d = N.range(e), s = 0.43, px = x0 + d * Math.cos(e * D) * s, py = y0 - 210 - d * Math.sin(e * D) * s, day = 1 - 0.78 * wet, i; F.scene3(function (c) { N.sky(c, { x: 0, y: 0, w: 768, h: 432 }, day, 326); });
-      if (wet > 0) { X.save(); for (i = 0; i < 15; i++) { var cx = F.rnd(i, 61) * 2100 - 90 + 14 * F.t, cy = 30 + 130 * F.rnd(i, 62), r = 260 + 190 * F.rnd(i, 63), g = X.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, 'rgba(38,46,60,' + 0.62 * wet + ')'); g.addColorStop(1, 'rgba(38,46,60,0)'); X.fillStyle = g; X.fillRect(cx - r, cy - r, 2 * r, 2 * r); } X.restore(); }
-      /* the dome: the way it goes, always 700 kilometres above the ground */
-      var arc = []; for (i = 90; i >= 6; i -= 2) { var q = N.range(i); arc.push([x0 + q * Math.cos(i * D) * s, y0 - 210 - q * Math.sin(i * D) * s]); } F.poly(arc, '#ffffff', 3, { al: 0.35, dash: [10, 12] });
-      F.scene3(function (c) {
-        var cam = S.orbitCam({ x: 0, y: 0, w: 768, h: 432, yaw: -90, pitch: 3, dist: 11, fov: 34, at: [0, 0, 1.1], upz: 1, shift: [-0.255, 0.21] }), it = N.station(0, e, 1), f; S.draw(c, { cam: cam, items: [N.land(300, wet > 0.5 ? '#2c3a2c' : '#47603a')].concat(it), sun: [-0.5, -0.6, 0.6], shine: 0.2, amb: 0.5 - 0.14 * wet }); f = cam.at(it.focus);
-        N.ripple(c, px / 2.5, py / 2.5, f[0], f[1], wet > 0.4 ? '#9fd3ff' : C.sun, { len: 17, amp: mix(6.5, 3.4, F.clamp((d - 700) / 1455)), w: 2.2, ph: F.t * 1.6, fade: 0.35 });
-        var sc = S.orbitCam({ x: px / 2.5 - 44, y: py / 2.5 - 33, w: 88, h: 66, yaw: 60, pitch: 8, dist: 6, fov: 34, at: [0, 0, 0] }); S.draw(c, { cam: sc, items: S.sat({ wing: -20 }), sun: [0.3, 0.5, -0.8], shine: 0.6, amb: 0.4 });
+        var cam = S.orbitCam({ x: 0, y: 0, w: 768, h: 432, yaw: 180, pitch: 4, dist: 30, fov: 26, at: [0, 0, 3.3], upz: 1 }), hz = cam.at([-900, 0, 0]) || cam.at([900, 0, 0]), hy = hz ? hz[1] : 300, g, k, j; land(c, hy, { sky: ['#18202c', '#5b6876'], far: '#46525f', near: '#333f49', ground: ['#3b4742', '#27312d', '#121815'], haze: '142,158,176', dark: '8,14,14' });
+        for (j = 0; j < 40; j++) { var x = 768 * F.rnd(j, 91), y = 10 + 74 * F.rnd(j, 92), r = 60 + 80 * F.rnd(j, 93); g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(58,68,82,.5)'); g.addColorStop(1, 'rgba(58,68,82,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); }
+        three.px = []; var items = [];
+        for (k = 0; k < 3; k++) { var sy = -(XF[k] / 2.5 - 384) / cam.px([0, 0, 0], 1), st = N.station(0, 64, 1, { at: [0, sy, 0] }), f = cam.at(st.focus), up = S.add(st.focus, st.dir, 15), t0 = cam.at(up), w = cam.px(st.focus, 1.0); items = items.concat(st); three.px.push([f[0] * 2.5, f[1] * 2.5]);
+          if (on[k] > 0) { c.save(); c.globalAlpha *= on[k]; var e = Math.max(0, 1 - LOSS[k] / 34); beam(c, t0, f, w, [0.95, 0.12 + 0.8 * Math.sqrt(e), 0.95 * e * e]); c.restore(); } }
+        S.draw(c, { cam: cam, items: items, sun: [-0.5, -0.4, 0.7], shine: 0.2, amb: 0.55, shadow: 0 });
       });
-      if (wet > 0) { X.save(); X.strokeStyle = 'rgba(205,224,250,' + 0.5 * wet + ')'; X.lineWidth = 2.4; X.beginPath(); for (i = 0; i < 260; i++) { var rx = F.rnd(i, 71) * 2000 - 20, ry = ((F.rnd(i, 72) + F.t * (1.5 + 0.5 * F.rnd(i, 73))) % 1) * 1120 - 30; X.moveTo(rx, ry); X.lineTo(rx - 9, ry + 40); } X.stroke(); X.restore(); }
-      return { at: [px, py], d: d };
+      streaks(0, 120, 1920, 760, 190, 0.8);
     }
 
-    /* a small light bulb. on: 0..1 */
-    function lamp(x, y, r, on) {
-      var g = X.createRadialGradient(x, y, 0, x, y, r * 4.6); g.addColorStop(0, 'rgba(255,226,150,' + 0.75 * on + ')'); g.addColorStop(0.3, 'rgba(255,214,120,' + 0.26 * on + ')'); g.addColorStop(1, 'rgba(255,214,120,0)'); X.fillStyle = g; X.fillRect(x - 5 * r, y - 5 * r, 10 * r, 10 * r);
-      X.save(); X.lineJoin = 'round'; X.beginPath(); X.arc(x, y, r, 0.72 * Math.PI, 2.28 * Math.PI); X.quadraticCurveTo(x + r * 0.42, y + r * 1.12, x + r * 0.4, y + r * 1.42); X.lineTo(x - r * 0.4, y + r * 1.42); X.quadraticCurveTo(x - r * 0.42, y + r * 1.12, x + r * Math.cos(0.72 * Math.PI), y + r * Math.sin(0.72 * Math.PI)); X.closePath(); g = X.createRadialGradient(x, y, 0, x, y, r * 1.3); g.addColorStop(0, 'rgba(255,250,232,' + (0.15 + 0.85 * on) + ')'); g.addColorStop(1, 'rgba(255,212,120,' + (0.1 + 0.6 * on) + ')'); X.fillStyle = g; X.fill(); X.lineWidth = 5; X.strokeStyle = 'rgba(255,255,255,.85)'; X.stroke();
-      X.fillStyle = '#aab3c2'; for (var k = 0; k < 3; k++) { X.beginPath(); X.roundRect(x - r * (0.42 - 0.04 * k), y + r * (1.48 + 0.2 * k), r * (0.84 - 0.08 * k), r * 0.15, 5); X.fill(); } X.restore();
+    /* ---- two dishes in the desert, and a storm that stands over one of them ----  w: 0..1 the storm, two: 0..1 the second beam */
+    function desert(w, a1, a2) {
+      F.scene3(function (c) {
+        var cam = S.orbitCam({ x: 0, y: 0, w: 768, h: 432, yaw: 180, pitch: 5, dist: 34, fov: 28, at: [0, 0, 4.6], upz: 1 }), hz = cam.at([-900, 0, 0]) || cam.at([900, 0, 0]), hy = hz ? hz[1] : 300, g, k, j; land(c, hy, { sky: ['#244d84', '#b9cbdb'], far: '#7d8ba6', near: '#6d7187', ground: ['#c2a67c', '#a98a5e', '#6f5636'], haze: '226,214,194', dark: '92,70,40' });
+        desert.px = []; var items = [], x0 = [150, 398];
+        for (k = 0; k < 2; k++) { var sy = -(x0[k] - 384) / cam.px([0, 0, 0], 1), st = N.station(0, 58, 1.25, { at: [0, sy, 0] }), f = cam.at(st.focus), t0 = cam.at(S.add(st.focus, st.dir, 15)), r = cam.px(st.focus, 1.1), al = k ? a2 : a1, cut = k ? 0 : w; items = items.concat(st); desert.px.push([f[0] * 2.5, f[1] * 2.5]);
+          if (al > 0) { c.save(); c.globalAlpha *= al; beam(c, t0, f, r, [1, 1 - 0.55 * cut, 1 - cut]); c.restore(); } }
+        if (w > 0) { c.save(); c.globalAlpha *= w; for (j = 0; j < 46; j++) { var x = -40 + 330 * F.rnd(j, 95) - 60 * (1 - w), y = 78 + 74 * F.rnd(j, 96), rr = 34 + 38 * F.rnd(j, 97); g = c.createRadialGradient(x, y - rr * 0.25, 0, x, y, rr); g.addColorStop(0, y < 112 ? 'rgba(150,158,172,.85)' : 'rgba(72,80,96,.85)'); g.addColorStop(1, 'rgba(72,80,96,0)'); c.fillStyle = g; c.fillRect(x - rr, y - rr, 2 * rr, 2 * rr); } g = c.createLinearGradient(0, 140, 0, hy); g.addColorStop(0, 'rgba(84,94,112,.62)'); g.addColorStop(1, 'rgba(110,120,136,.3)'); c.fillStyle = g; c.beginPath(); c.moveTo(-10, 140); c.lineTo(262, 140); c.lineTo(238, hy + 4); c.lineTo(-10, hy + 4); c.closePath(); c.fill(); c.restore(); }
+        S.draw(c, { cam: cam, items: items, sun: [-0.5, -0.4, 0.7], shine: 0.5, amb: 0.5, shadow: 0 });
+      });
+      if (w > 0) streaks(0, 350, 600, 430, 70, 0.9 * w);
     }
 
-    var LAST = [['e1.twelve-0.4', 'המשדר', '12 ואט', '=', 220], ['e1.dish-0.4', 'הצלחת', '2.1 מטר', '=', 324], ['e1.way-0.9', 'המרחק', '5 מיליארד ק"מ', '-', 428], ['e1.seventy-0.5', 'הצלחת בקרקע', '70 מטר', '=', 532]];
+    /* ---- how much margin is left: a column for every choice, and the line under which nobody goes ----  list: [name under it, decibels, height 0..1, colour, x] */
+    var MB = 830, MK = 14;
+    function margins(list, line, wide) {
+      X.save(); X.strokeStyle = 'rgba(255,255,255,.4)'; X.lineWidth = 3; X.beginPath(); X.moveTo(110, MB); X.lineTo(1130, MB); X.stroke(); X.restore();
+      list.forEach(function (q) { if (q[2] <= 0) return; var h = q[1] * MK * soft(q[2]), w = wide || 210; X.save(); X.fillStyle = q[3]; X.beginPath(); X.roundRect(q[4] - w / 2, MB - h, w, h, [10, 10, 0, 0]); X.fill(); X.restore(); F.text(q[1] % 1 ? (q[1] * soft(q[2])).toFixed(1) : String(Math.round(q[1] * soft(q[2]))), q[4], MB - h - 24, { s: 84, w: 800, a: 'center', c: q[3], ltr: true, al: F.clamp(q[2] * 3) }); F.text(q[0], q[4], MB + 62, { s: 48, w: 700, a: 'center', al: F.clamp(q[2] * 3) }); });
+      if (line > 0) { X.save(); X.globalAlpha *= line; X.strokeStyle = '#ffffff'; X.lineWidth = 4; X.setLineDash([14, 12]); X.beginPath(); X.moveTo(110, MB - 3 * MK); X.lineTo(1130, MB - 3 * MK); X.stroke(); X.restore(); F.text('לפחות 3', 1130, MB - 3 * MK - 20, { s: 42, w: 700, al: line, sh: true }); }
+    }
+
+    /* sixteen pictures that wait in the satellite. n: how many of them come down (with parts) */
+    function album(n, al) {
+      var im = F.img('ground/fields-12km'), j; if (!im) return; var iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, W = 232, Hh = 134; alpha(al, function () {
+        for (j = 0; j < 16; j++) { var x = 110 + (j % 4) * (W + 16), y = 236 + Math.floor(j / 4) * (Hh + 16), on = soft(n - j), sw = iw / 4.6, sh = sw * Hh / W, sx = (iw - sw) * F.rnd(j, 101), sy = (ih - sh) * F.rnd(j, 102); X.save(); X.beginPath(); X.roundRect(x, y, W, Hh, 10); X.clip(); X.fillStyle = '#0a1226'; X.fillRect(x, y, W, Hh); X.globalAlpha *= 0.15 + 0.85 * on; X.drawImage(im, sx, sy, sw, sh, x, y, W, Hh); X.restore(); X.save(); X.globalAlpha *= 0.3 + 0.7 * on; X.strokeStyle = on > 0.5 ? C.mint : '#7f8dab'; X.lineWidth = on > 0.5 ? 5 : 2; X.beginPath(); X.roundRect(x, y, W, Hh, 10); X.stroke(); X.restore(); }
+      });
+    }
+    /* two lines one above the other: what the guess of chapter 3 asked for, and what the choice asks for */
+    function gift(y, name, was, now, u, v, c) { var k = 5.6, x1 = 1180; F.text(name, x1, y - 30, { s: 50, w: 700, al: F.clamp(u * 3) }); [[was, 'rgba(255,255,255,.32)', u, 0], [now, c, v, 74]].forEach(function (q) { if (q[2] <= 0) return; var w = q[0] * k * soft(q[2]); X.save(); X.fillStyle = q[1]; X.beginPath(); X.roundRect(x1 - w, y + q[3], w, 58, 10); X.fill(); X.restore(); F.text(q[0] + ' ואט', x1 - w - 22, y + q[3] + 45, { s: 46, w: 800, c: q[3] ? c : '#ffffff', al: F.clamp((q[2] - 0.6) * 3) }); }); }
+    function galileo(from) { var u = F.t - F.at(from); F.sat({ sat: null, items: P.galileo({ open: 0.76, stuck: true, lit: 0 }), stars: 1, cam: { yaw: 24 + 1.6 * u, pitch: 18, dist: 7.6, fov: 32, at: [0, 0, -0.4], shift: [-0.19, 0.06] }, sun: [0.5, -0.6, -0.7], shine: 1, amb: 0.3 }); }
+
+    /* the four parts as round windows: a list at the start, the same list at the end */
+    var NAMES = [['הכנסות', 'והוצאות'], ['קרוב:', 'משדרים מהר'], ['הגשם', 'מחליש'], ['כמה ואט', 'באמת צריך?']];
+    function parts(n, px, py, r) {
+      var k, x, g; F.fill('#0b1330');
+      if (n === 0) { X.save(); X.translate(px, py); X.scale(r / 600, r / 600); X.translate(-(PX + XN + WN) / 2, -570); page(5, { noise: 1, quiet: true }); X.restore(); }
+      if (n === 1) { k = [0, 1, 2, 3, 3, 2, 1, 0]; k.forEach(function (m, j) { var w = r * 0.2, hh = r * (0.32 + 0.24 * m); X.fillStyle = MODES[m][2]; X.fillRect(px + (j - 4) * w, py + r * 0.55 - hh, w + 1, hh); }); }
+      if (n === 2) { var im = F.img('ch6/day-dish'); if (im) { var iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, s = 2.1 * r / ih; X.drawImage(im, px - iw * s * 0.5, py - r * 1.05, iw * s, ih * s); } X.fillStyle = 'rgba(30,40,56,.5)'; X.fillRect(px - r, py - r, 2 * r, 2 * r); streaks(px - r, py - r, 2 * r, 2 * r, 60, 0.9, 1.2); }
+      if (n === 3) sat(px, py, 13, { stars: 0.7 });
+    }
+
     return [
-      /* ---- the event ---- */
-      { a: 0, fi: 1.2, draw: function () {
-        var u = F.clamp(F.t / F.at('o2+0.4')), e = F.eio(u); F.space(); pluto(620 - 110 * e, 480 + 20 * e, 250 + 170 * e);
-        craft({ yaw: 236 - 20 * u, pitch: 13 - 3 * u, dist: mix(17, 7.4, e), shift: [mix(0.27, 0.05, e), mix(0.17, 0.12, e)] });
-        F.say('o1.fifteen-0.8', 'o1.pluto-1', ['14 ביולי 2015'], { y: 280, s: 112 }); F.say('o1.pluto-0.6', 'o2-0.5', ['New Horizons', 'חולפת ליד פלוטו'], { y: 240, s: 88 });
+      { a: 0, fi: 0.9, draw: function () {
+        F.clip('ocean', { speed: 0.4 }); F.shade('r', 0.6); F.sat({ stars: 0, sat: { wing: 44 }, q: S.mul(S.turn([0, 0, 1], -14 + F.t * 0.5), S.turn([1, 0.3, 0], 5)), cam: { yaw: 130, pitch: 18, dist: 9.0, fov: 32, at: [0, 0, 0], shift: [-0.19, -0.03] }, sun: [0.3, 0.5, -0.8], shine: 1, amb: 0.22 });
+        F.title(0.3, 999, 'פרק 6 · נושא 4', ['תקציב', 'הקשר'], { y: 470, s: 124 });
       } },
-      { a: 'o2-0.4', fi: 0.9, draw: function () {
-        var b = F.go('o2.home-0.9', 'o2.home+0.4') - F.go('o2.end+0.1', 'o2.end+1.4') + 1 - F.go('o2.silent-0.7', 'o2.silent+0.7'), yaw = 206, th = 66 * b, q = S.turn([1, 0, 0], th), u = F.lin('o2-0.4', 'o3'), px = 190, py = 500, r = 320, ex = 1660, ey = 170;
-        F.space(); pluto(px, py, r); F.dot(ex, ey, 13, '#6fb4ff', { glow: 40 }); F.text('כדור הארץ', ex, ey - 46, { s: 40, w: 600, a: 'center', c: C.ink }); F.text('פלוטו', px + 30, 872, { s: 40, w: 600, a: 'center', c: C.ink });
-        /* what the cameras see */
-        craft({ yaw: yaw, pitch: 13, dist: 7.6 - 0.3 * u, shift: [-0.062, -0.005], turn: th, over: function (c, cam) {
-          var e = cam.at(S.apply(q, P.horizons.eye)), t = cam.at(S.apply(q, [0, 0, -1.3])), a = (1 - F.clamp(b * 2.2)) * (0.55 + 0.45 * F.go('o2.look-0.5', 'o2.look+0.1')), g; if (a > 0) { c.save(); g = c.createLinearGradient(e[0], 0, px / 2.5, 0); g.addColorStop(0, 'rgba(143,208,255,' + 0.5 * a + ')'); g.addColorStop(1, 'rgba(143,208,255,' + 0.12 * a + ')'); c.fillStyle = g; c.beginPath(); c.moveTo(e[0], e[1]); c.lineTo(px / 2.5 + 40, (py - r) / 2.5 + 10); c.lineTo(px / 2.5 + 40, (py + r) / 2.5 - 10); c.closePath(); c.fill(); c.restore(); }
-          a = F.clamp((b - 0.86) / 0.14); if (a > 0) { c.save(); c.globalAlpha *= a; for (var k = -1; k < 2; k++) N.ripple(c, t[0] + 6, t[1] + k * 9, ex / 2.5 - 12, ey / 2.5 + k * 4, C.sun, { len: 20, amp: 5.5, w: 2, ph: F.t * 1.5, fade: 0.3 }); c.restore(); }
-        } });
-        F.say('o2.silent-0.3', 'o2.fixed-0.7', ['שקט'], { y: 690, s: 130 }); F.say('o2.fixed-0.4', 'o2.look-0.7', ['הצלחת', 'לא זזה לבד'], { y: 640, s: 80 }); F.say('o2.look-0.4', 'o3-0.5', ['או להביט בפלוטו'], { y: 660, s: 64, c: C.ice }); F.say('o2.home-0.4', 'o3-0.5', ['או להתקשר הביתה'], { y: 760, s: 64, c: C.sun });
+      { a: 's0.launch-0.5', fi: 0.9, draw: function () { F.photo('film/nh-launch.jpg', { flat: true, z: [1.06, 1.14] }); F.shade('r', 0.72); F.say('s0.launch-0.1', 999, ['אחרי השיגור', 'אי אפשר', 'להחליף אנטנה'], { y: 440, s: 92, cs: [null, null, C.sun] }); } },
+      { a: 's0.far-1.1', fi: 0.9, draw: function () {
+        F.space(); F.text('האם האות יישמע?', 960, 170, { s: 72, w: 800, a: 'center', al: F.io('s0.far-0.9', null, 0.6) });
+        F.windows(['far', 'rain', 'breaks'].map(function (n) { return F.io('s0.' + n + '-0.4', null, 0.6); }), { wait: F.io('s0.far-1', null, 0.6), names: [['מרחוק'], ['בגשם'], ['ביום', 'של תקלה']], y: 500 }, function (n, px, py, r) {
+          if (n === 0) { F.fill('#070c1c'); var g = X.createRadialGradient(px, py + r * 3.5, r * 2.9, px, py + r * 3.5, r * 3.12); g.addColorStop(0, '#2b6a8f'); g.addColorStop(0.35, 'rgba(120,190,255,.6)'); g.addColorStop(1, 'rgba(90,160,255,0)'); X.fillStyle = g; X.fillRect(px - r, py - r, 2 * r, 2 * r); X.fillStyle = '#173f63'; X.beginPath(); X.arc(px, py + r * 3.5, r * 2.92, 0, 7); X.fill(); sat(px, py - r * 0.25, 26, { stars: 0.7 }); }
+          if (n === 1) parts(2, px, py, r);
+          if (n === 2) { F.fill('#0a0f20'); sat(px, py, 11, { stars: 0.7, q: S.turn([0, 0, 1], 30) }, { dish: [150, 60], wing: 44 }); }
+        });
       } },
-      { a: 'o3-0.4', fi: 0.9, draw: function () {
-        F.photo('ch6/six-dishes', { z: [1.02, 1.12] }); F.shade('r', 0.8); F.num('o3-0.1', 'o4-0.5', function () { return String(Math.round(22 * F.go('o3', 'o3.alive'))); }, 'שעות של שקט', { y: 520, s: 260, us: 64 });
+      { a: 's0.page-1.2', fi: 0.9, draw: function () {
+        var u = 5 * F.lin('s0.page-0.5', 's0.page+2.6'); F.space(); page(u, { noise: F.io('s0.page+2.2', null, 0.6) });
+        F.say('s0.page-0.9', 's0.watts-1.7', ['דף אחד', 'שאומר לנו', 'מראש'], { y: 430, s: 92, cs: [C.sun] }); F.say('s0.watts-1.4', 999, ['כמה ואט', 'הלוויין צריך?'], { y: 430, s: 80, cs: [null, C.sun] });
       } },
-      { a: 'o4-0.4', fi: 0.9, draw: function () {
-        F.space(); hear({ on: 'o4.noise-0.7' }); F.say('o4.two-0.9', 'o4.time-0.5', ['20:52'], { y: 380, s: 170 }); F.say('o4.two-0.4', 'o4.time-0.5', ['שעון החוף המזרחי'], { y: 470, s: 46, w: 400, c: C.ink }); F.say('o4.time-0.2', 'o5-0.5', ['בדיוק', 'בזמן'], { y: 360, s: 140, c: C.sun });
-      } },
-      { a: 'o5-0.4', fi: 0.9, draw: function () {
-        var e = F.go('o5-0.2', 'o5.billion+0.6'), u = F.t - F.at('o5-0.4'), k = Math.exp(mix(ln(6.4), ln(60), e)); F.space(); craft({ yaw: 46 + 1.6 * u, pitch: 16, dist: k, shift: [-0.2, 0.06 - 0.07 * e], stars: 0.8, sun: [0.55, 0.5, 0.6], lit: 0.2, over: function (c, cam) { rings(cam, c, 0.2, 1 - 0.55 * e); } });
-        F.num('o5.billion-1.2', 'o5.watts-1.4', 'כמעט 5', 'מיליארד קילומטר', { y: 520, s: 190, us: 64 });
-      } },
-      { a: 'o5.watts-1.4', fi: 0.9, draw: function () { F.space(); var on = F.go('o5.watts-0.9', 'o5.watts-0.2'); lamp(610, 400, 128, on * (0.96 + 0.04 * Math.sin(F.t * 5))); F.num('o5.watts-0.7', 'q1-0.4', '12', 'ואט', { y: 540, s: 280, us: 84 }); } },
-      { a: 'q1-0.4', fi: 0.9, draw: function () {
-        var u = F.go('q1.how-1', 'q1.how-0.1'); F.photo('film/nh-launch.jpg', { flat: 1, z: [1.02, 1.3], x: [0.36, 0.42], y: [0.62, 0.2], b: 'a1' }); F.shade('r', 0.45); if (u > 0) F.fill('#040814', 0.62 * u);
-        F.say('q1.launch-0.4', 'q1.how-0.8', ['לפני השיגור', '2006'], { y: 400, s: 118 }); F.title('q1.how-0.2', 'a1-0.4', 'החידה', ['איך יודעים', 'לפני השיגור', 'שהאות יישמע?'], { y: 380, s: 122 });
-      } },
-      /* ---- the strongest transmitter ---- */
+      { a: 's1-0.4', fi: 0.9, draw: function () { F.space(); F.text('תקציב הקשר. ארבעה חלקים', 960, 170, { s: 64, w: 700, a: 'center', al: F.io('s1-0.2', null, 0.6) }); F.windows(lamps('s1'), { wait: F.io('s1', null, 0.8), names: NAMES, y: 500 }, parts); } },
+
+      /* ---- 1: what adds and what takes ---- */
       { a: 'a1-0.4', fi: 0.9, draw: function () {
-        var u = F.t - F.at('a1-0.4'), p = F.go('a1.strongest-0.5', 'a1.strongest+0.6'), h = F.go('a1.heat-1.4', 'a1.heat+0.4'), col = P.hot(mix(20, 95, h), 1), hot = F.go('a1.electricity', 'a1.heat+0.6');
-        F.space(); F.sat({ sat: { wing: 20, dish: [10, 74], open: 0.72 * F.go('a1.thirty-0.6', 'a1.thirty+0.5'), heat: function (id) { return id === 'tx' && hot > 0 ? S.mixHex('#8a93a5', '#ff6a3c', hot) : null; } }, cam: { yaw: 40 + 1.4 * u, pitch: 15, dist: 6.6, fov: 32, at: [0, 0, 0], shift: [-0.21, -0.105] }, sun: [0.4, 0.4, -0.7], amb: 0.26, over: function (c, cam) {
-          var a = cam.at([0.42, -0.3, 0.98]), k; if (p > 0) for (k = -2; k < 3; k++) N.ripple(c, a[0], a[1], a[0] - 26 + k * 34, a[1] + 104, C.sun, { len: 22, amp: 4 + 7 * p, w: 1.6 + 2.2 * p, ph: F.t * 1.5, fade: 0.4 });
-          if (h > 0) { var b = cam.at([0.3, -0.3, 0.38]), g = c.createRadialGradient(b[0], b[1], 0, b[0], b[1], 92); g.addColorStop(0, 'rgba(255,110,60,' + 0.62 * h + ')'); g.addColorStop(1, 'rgba(255,110,60,0)'); c.fillStyle = g; c.fillRect(b[0] - 92, b[1] - 92, 184, 184); }
-        } });
-        F.say('a1.safe-0.4', 'a1.strongest-0.7', ['ללכת על בטוח'], { y: 420, s: 100 }); F.say('a1.strongest-0.4', 'a1.thirty-1.2', ['המשדר', 'החזק ביותר'], { y: 380, s: 108 });
-        F.sum('a2-0.4', [['a1.thirty-0.5', 'רדיו', '30', 'ואט'], ['a1.electricity-1.9', 'חשמל', '150', 'ואט'], ['a1.heat-2.2', 'נשאר בפנים כחום', '120', 'ואט']], { y: 330, step: 170, wide: 720 });
+        station(); sat(SAT[0], SAT[1], 17); rays(SAT, DISH, 13, F.io('a1.signal-0.8', null, 0.7), SUN, 7);
+        F.say('a1.home-0.3', 'a1.signal-1.3', ['תקציב:', 'מה נכנס,', 'ומה יוצא'], { y: 540, s: 92, cs: [null, C.mint, C.coral] }); F.say('a1.signal-1', 999, ['תקציב הקשר:', 'מה מוסיף לאות,', 'ומה לוקח ממנו'], { y: 600, s: 80, cs: [null, C.mint, C.coral] });
       } },
-      { a: 'a2-0.4', fi: 0.9, draw: function () {
-        /* the same line, and a sea whose height nobody knows */
-        var up = F.go('a2.weak-0.9', 'a2.weak+0.2'), dn = F.go('a2.strong-1.5', 'a2.strong+0.2'), y = 560 - 250 * up + 540 * dn + (14 + 76 * (1 - up)) * Math.sin((F.t - F.at('a2-0.4')) * 1.9); F.space(); soft(960, 1220, function () { level(-20, 1230, 420, 1 - 0.55 * F.clamp(up - dn)); sea(-20, 1230, y, 1, 905); });
-        if (dn > 0.6) F.arrow([860, y - 26], [860, 446], C.sun, 9, { al: (dn - 0.6) / 0.4, glow: 18 });
-        F.say('a2+0.7', 'a2.weak-1', ['אף אחד', 'לא יודע'], { y: 400, s: 112 }); F.say('a2.weak-0.4', 'b1-0.4', ['אולי חלש מדי'], { y: 380, s: 84, c: C.coral }); F.say('a2.strong-1.3', 'b1-0.4', ['אולי חזק', 'פי 500'], { y: 530, s: 84, c: C.sun });
-      } },
-      /* ---- the page ---- */
-      { a: 'b1-0.4', fi: 0.9, draw: function () {
-        var inn = F.go('b1+0.1', 'b1+1.4'), z = F.go('b5.nothing-0.2', 'b5.lower-0.1'), c = null; F.space();
-        F.say('b1.page-0.2', 'b1.account-0.9', ['דף אחד'], { px: 1040, y: 460, s: 140 }); F.say('b1.account-0.6', 'b2-0.5', ['כמו חשבון בנק'], { px: 1040, y: 300, s: 104 });
-        F.say('b1.adds-0.3', 'b2-0.5', ['מה שמוסיף, נכנס'], { px: 1040, y: 500, s: 80, c: C.mint }); F.say('b1.takes-0.3', 'b2-0.5', ['מה שלוקח, יוצא'], { px: 1040, y: 630, s: 80, c: C.coral });
-        if (F.t > F.at('b2-0.4')) {
-          X.save(); X.globalAlpha *= F.go('b2-0.4', 'b2+0.3'); c = way(z); ends(1 - F.clamp(z * 2.4)); X.restore();
-          if (z > 0) {
-            var a = F.clamp((z - 0.35) / 0.65), yg = c.Y(GOT), yn = c.Y(-121.4), need = c.Y(-116.9), m = F.go('b6.rest-0.2', 'b6.margin-0.2'), nd = F.go('b6.half-0.7', 'b6.half'); level(c.X(4) + 130, 1110, yg, a); sea(400, 1120, yn, a * F.go('b5.lower-0.9', 'b5.lower'), 905); F.text('האות', 1096, yg - 26, { s: 44, w: 700, c: C.sun, al: a }); F.text('הרעש', 1096, yn + 74, { s: 44, w: 700, c: '#ffc2cc', al: F.go('b5.lower-0.5', 'b5.lower+0.1') });
-            var v = F.go('b5.seven-1.1', 'b5.seven-0.2') * (1 - m); if (v > 0) { F.arrow([640, yn - 14], [640, mix(yn - 14, yg + 14, F.go('b5.seven-1.1', 'b5.seven-0.2'))], '#ffffff', 7, { al: v }); F.text('26.7', 668, (yn + yg) / 2 + 20, { s: 76, w: 800, a: 'left', ltr: 1, al: v }); }
-            if (nd > 0) { F.poly([[400, need], [mix(400, 1110, nd), need]], '#ffffff', 4, { dash: [16, 12], al: 0.85 }); F.text('מה שצריך כדי להבין', 1096, need - 20, { s: 38, w: 500, c: C.ink, al: nd * (1 - m * 0.4) }); }
-            if (m > 0) { F.arrow([540, need - 6], [540, mix(need - 6, yg + 14, m)], C.mint, 11, { glow: 20 }); F.text('המרווח', 572, (need + yg) / 2 + 24, { s: 74, w: 800, a: 'left', c: C.mint, al: m }); }
-          }
-          if (z <= 0.3) { var wa = F.io('b5.watt-1.4', 'b5.nothing-0.1', 0.5, 0.3); F.text('מה שמגיע', 1090, 392, { s: 48, w: 500, c: C.ink, al: wa }); F.text('שליש מיליארדית', 1090, 462, { s: 56, w: 800, c: C.sun, al: wa }); F.text('של ואט', 1090, 528, { s: 56, w: 800, c: C.sun, al: wa }); }
+      { a: 'a1.decibels-1.3', fi: 0.9, draw: function () {
+        var u = F.go('a1.ten-0.7', 'a1.ten+0.5') + F.go('a1.six-0.8', 'a1.six+0.5') + F.go('a2.distance-0.4', 'a2.seven+0.4') + F.go('a2.losses-0.6', 'a2.losses+0.4') + F.go('a2.back-0.5', 'a2.back+0.9'), z = F.lin('a3.noise+0.7', 'a3.above-0.3'), p, m = F.io('a3.margin-0.9', null, 0.6), n; F.space();
+        p = page(u, { noise: F.io('a3.noise-0.5', null, 0.8), z: z });
+        F.say('a1.decibels-0.9', 'a1.ten-0.9', ['רק מחברים', 'ומחסרים'], { y: 430, s: 84, cs: [C.mint, C.coral] }); F.say('a1.ten-0.6', 'a1.six-1.2', ['10 ואט:', 'פלוס 10'], { y: 430, s: 92, cs: [null, C.sun] }); F.say('a1.six-0.9', 'a2.distance-0.9', ['הכול לכיוון', 'אחד: פלוס 26'], { y: 430, s: 76, cs: [null, C.mint] });
+        F.say('a2.distance-0.6', 'a2.losses-1', ['ההוצאה', 'הגדולה ביותר:', 'המרחק'], { y: 430, s: 76, cs: [null, null, C.coral] }); F.say('a2.losses-0.7', 'a2.back-1.1', ['כבלים והפסדים', 'קטנים: 3'], { y: 430, s: 70, cs: [null, C.coral] }); F.say('a2.back-0.8', 'a2.left-0.5', ['הצלחת הגדולה', 'מחזירה 50'], { y: 430, s: 74, cs: [null, C.mint] });
+        F.say('a2.left-0.2', 'a3-0.3', ['מה שמגיע:', 'שליש מיליארדית', 'הוואט'], { y: 430, s: 70, cs: [null, C.sun, C.sun] }); F.say('a3+0.1', 'a3.above-1.6', ['האם זה', 'מספיק?'], { y: 430, s: 92, cs: [null, C.sun] });
+        /* closer: how far the wave stands above the noise, what the code needs of it, and what is left over */
+        if (z > 0.9) {
+          n = F.io('a3.above-0.3', 'a3.margin-0.9', 0.5); F.text('האות', 1130, p.wave[1] - 30, { s: 56, w: 800, c: SUN, al: F.io('a3.above-0.8', null, 0.5), sh: true });
+          span(330, p.wave[1] + 8, p.noise[1] - 14, n, '#ffffff', '27', 1); var nd = F.io('a3.five-1.6', null, 0.6); if (nd > 0) { X.save(); X.globalAlpha *= nd; X.strokeStyle = C.coral; X.lineWidth = 5; X.setLineDash([16, 13]); X.beginPath(); X.moveTo(100, p.need[1]); X.lineTo(1180, p.need[1]); X.stroke(); X.restore(); F.text('מה שהקוד צריך', 1130, p.need[1] - 18, { s: 46, w: 700, c: C.coral, al: nd, sh: true }); }
+          span(330, p.wave[1] + 8, p.need[1] - 4, m, C.mint, F.t > F.at('a3.two-0.5') ? '22' : '', 1);
         }
-        page({ x: 1190, y: 46 + 1000 * (1 - inn), w: 650, h: 836, tilt: -1.2 + 5 * (1 - inn), head: 'תקציב הקשר', when: 'b1+1.7', unit: ['b2.ours+1.2', 'בדציבלים'], roll: 612 * z,
-          rows: [['b2.ten-0.5', 'המשדר', '+10', '+', 206], ['b2.six-1.3', 'הצלחת שלנו', '+25.6', '+', 310], ['b3.seven-1', 'המרחק', '\u2212177.4', '-', 414], ['b4.three-0.6', 'הפסדים קטנים', '\u22123', '-', 518], ['b4.fifty-0.7', 'הצלחת בקרקע', '+50.1', '+', 622], ['b5-0.1', 'מה שמגיע', '\u221294.7', '=', 762, 52],
-            ['b5.lower-0.5', 'הרעש', '\u2212121.4', '-', 878], ['b5.seven-1', 'האות מעליו', '26.7', '=', 1010, 52], ['b6.half-0.7', 'צריך', '\u22124.5', '-', 1126], ['b6.margin-0.7', 'מרווח הקשר', '22.2', '!', 1290, 58]], rules: [['b5-0.3', 676], ['b5.seven-1.2', 926], ['b6.rest-0.1', 1184]], ring: ['b6.margin', 1274] }, inn);
+        F.say('a3.above-0.3', 'a3.five-1.3', ['27 דציבלים', 'מעל הרעש'], { y: 430, s: 80, cs: [C.sun] }); F.say('a3.five-1', 'a3.margin-1.2', ['הקוד צריך', 'פחות מ-5'], { y: 430, s: 84, cs: [null, C.coral] });
+        F.term('a3.margin-0.9', 'a3.three-1.8', 'מרווח הקשר', ['מה שנשאר מעל', 'מה שצריך'], { y: 420, s: 84 }); F.say('a3.three-1.5', 'a3.end+0.4', ['דורשים', 'לפחות 3'], { y: 430, s: 92, cs: [null, C.sun] });
+        F.rule('a3.end+0.6', 999, ['מחברים ומחסרים.', 'מה שנשאר הוא המרווח.'], { s: 92, cs: [null, C.mint] });
       } },
-      /* ---- the worst moment ---- */
-      { a: 'c1-0.4', fi: 0.9, draw: function () {
-        var e = mix(86, 10, F.go('c1.worst-0.4', 'c1.far+0.2')), w = F.go('c1.rain-0.7', 'c1.rain+0.7'), q = field(e, w), m = N.link({ p: 10, m: 0.3, el: e, b: 400e6 }).over; F.shade('r', 0.35 + 0.2 * w);
-        F.text(String(Math.round(q.d / 5) * 5).replace(/(\d)(\d{3})$/, '$1,$2') + ' ק"מ', q.at[0] - 8, q.at[1] - 74, { s: 50, w: 700, a: 'center' });
-        F.say('c1.good-0.4', 'c1.worst-0.6', ['יום טוב'], { y: 200, s: 96 }); F.say('c1.worst-0.2', 'c2-0.4', ['הרגע הגרוע'], { y: 200, s: 96, c: C.sun }); F.text('מרווח ' + Math.round(m), 1790, 310, { s: 64, w: 600, c: C.ink, al: F.io('c1.good-0.1', 'c1.rain-0.4', 0.5, 0.4) });
+
+      /* ---- 2: faster when the satellite is close ---- */
+      { a: 'b1-0.4', fi: 0.9, draw: function () {
+        var s = key([['b1-0.4', -HALF], ['b1.closer-0.6', -HALF], ['b1.stronger+0.4', 0], ['b1.stronger+3.4', HALF]]), q, ring = F.io('b1.weakest-0.7', 'b1.wasted-0.6', 0.5); ground(); graph({ to: s, flat: F.lin('b1.same-0.5', 'b1.same+1.2'), waste: F.io('b1.wasted-1.6', null, 0.8) }); q = fly(s);
+        F.text('הקצב שהאות מאפשר', TOP[0], LOW + 48, { s: 40, w: 700, a: 'center', c: '#ffffff', al: F.io('b1.closer+1', null, 0.6) }); F.text('קצב קבוע', TOP[0], LOW - 34, { s: 44, w: 800, a: 'center', al: F.io('b1.same+0.8', null, 0.5) }); F.text('לא מנוצל', TOP[0], LOW - 150, { s: 46, w: 800, a: 'center', c: '#ffd3d9', al: F.io('b1.wasted-0.7', null, 0.5), sh: true });
+        [-HALF, HALF].forEach(function (e) { if (ring <= 0) return; X.save(); X.globalAlpha *= ring; X.strokeStyle = SUN; X.lineWidth = 6; X.shadowColor = SUN; X.shadowBlur = 20; X.beginPath(); X.arc(X_(e), LOW - 400 * KR, 30 + 3 * Math.sin(F.t * 5), 0, 7); X.stroke(); X.restore(); });
+        F.num('b1.closer-0.6', 'b1.stronger-0.9', function () { return km(5 * Math.round(q.d / 5)); }, 'קילומטר', { y: 480, s: 150, us: 60 }); F.num('b1.stronger-0.6', 'b1.same-0.9', 'פי 9', 'האות חזק יותר', { y: 480, s: 170, us: 60, c: C.sun });
+        F.say('b1.same-0.6', 'b1.weakest-1', ['תמיד', 'באותו קצב'], { y: 420, s: 88, cs: [] }); F.say('b1.weakest-0.7', 'b1.wasted-1.9', ['לפי הרגע', 'החלש ביותר'], { y: 420, s: 84, cs: [null, C.sun] }); F.say('b1.wasted-1.6', 999, ['ההפרש', 'הולך לאיבוד'], { y: 420, s: 84, cs: [null, C.coral] });
       } },
-      { a: 'c2-0.4', fi: 0.9, draw: function () { F.space(); F.sim('t4-rain', { st: function () { return { R: Math.round(25 * F.go('c2-0.1', 'c2.left-0.9')), f: Math.round(10 * mix(8.2, 26, F.go('c2.same-0.6', 'c2.fiftydb-0.3'))) / 10 }; } }); } },
-      /* ---- how many watts ---- */
-      { a: 'd1-0.4', fi: 0.9, draw: function () { F.space(); F.sim('t4-cut', { w: 680, h: 382, st: function () { return { p: Math.round(10 * Math.exp(ln(30) * (1 - F.go('d1.watts+0.4', 'd1.one+0.2')))) / 10, b: 400, how: 'dish' }; } }); } },
-      { a: 'd1.stuck-1.1', fi: 0.8, draw: function () { var u = F.t - F.at('d1.stuck-1.1'); F.space(); F.sat({ stars: 0.9, sat: null, items: P.galileo({ open: 0.76, stuck: true, boom: 1 }), cam: { yaw: 28 + 3 * u, pitch: 20, dist: 6, fov: 34, at: [0, 0, -0.4], shift: [-0.18, 0.02] }, sun: [0.35, 0.7, -0.62], shine: 0.9, amb: 0.2 }); F.say('d1.stuck-0.3', 'd2-0.5', ['צלחות', 'נתקעות'], { y: 420, s: 120, cs: [null, C.coral] }); F.say('d1.stuck+0.7', 'd2-0.5', ['Galileo, 1991'], { y: 650, s: 54, w: 400, c: C.ink }); } },
-      { a: 'd2-0.4', fi: 0.9, draw: function () { F.space(); F.sim('t4-cut', { k: 'b', w: 680, h: 382, st: function () { var u = F.go('d2.sixteenth-1.1', 'd2.sixteenth-0.1'), v = F.go('d2.tenw-0.4', 'd2.half'); return { p: Math.round(10 * Math.exp(ln(10) * v)) / 10, b: Math.round(Math.exp(mix(mix(ln(400), ln(25), u), ln(200), v))), how: 'wide' }; } }); } },
-      { a: 'd2.final-1.1', fi: 0.9, draw: function () {
-        var u = F.t - F.at('d2.final-1.1'); F.space(); F.sat({ sat: { wing: 20, dish: [10, 74] }, cam: { yaw: 50 + 1.6 * u, pitch: 15, dist: 6.8, fov: 32, at: [0, 0, 0], shift: [-0.2, -0.02] }, sun: [0.4, 0.4, -0.7], amb: 0.26, over: function (c, cam) { var a = cam.at([0.42, -0.3, 0.98]), k; for (k = -1; k < 2; k++) N.ripple(c, a[0], a[1], a[0] - 40 + k * 30, a[1] + 210, C.sun, { len: 24, amp: 8, w: 2.2, ph: F.t * 1.5, fade: 0.3 }); } }); F.num('d2.final-0.3', 'e1-0.5', '10', 'ואט, בשביל היום הרע', { y: 530, s: 290, us: 60 });
+      { a: 'b2-0.4', fi: 0.9, draw: function () {
+        var s = key([['b2-0.4', -HALF], ['b2.change-0.4', -HALF], ['b2.far+1.4', -HALF * 0.72], ['b2.near+1.6', HALF * 0.3], ['b2.down+1', HALF]]), m = MODES[mode(s)]; ground(); graph({ to: HALF, steps: s }); fly(s, m[2]);
+        F.text('הקצב שהאות מאפשר', TOP[0], LOW + 48, { s: 40, w: 700, a: 'center', c: '#ffffff' }); F.text('לאט', X_(-HALF * 0.87), LOW - 34, { s: 46, w: 800, a: 'center', al: F.io('b2.far+0.6', null, 0.5), sh: true }); F.text('מהר', TOP[0], LOW - 100, { s: 60, w: 800, a: 'center', c: '#10202a', al: F.io('b2.near+1.8', null, 0.5) }); F.text('לאט', X_(HALF * 0.87), LOW - 34, { s: 46, w: 800, a: 'center', al: F.io('b2.down+0.5', null, 0.5), sh: true });
+        F.term('b2.change-1.6', 'b2.far-0.6', 'קצב משתנה', ['משנים את הקצב', 'בדרך'], { y: 420, s: 92 }); F.say('b2.far-0.3', 'b2.near-0.9', ['רחוק:', 'לאט, עם הרבה', 'ביטי בדיקה'], { y: 400, s: 76, cs: [C.vio] }); F.say('b2.near-0.6', 'b2.down-1', ['קרוב:', 'מהר יותר ויותר'], { y: 400, s: 76, cs: ['#a5dd5b'] }); F.say('b2.down-0.7', 'b2.half-2.4', ['שוב רחוק:', 'מאטים'], { y: 400, s: 80, cs: [C.vio] });
+        F.say('b2.half-2.1', 999, ['יותר מפי', 'אחת וחצי מידע'], { y: 420, s: 80, cs: [null, C.sun] });
       } },
-      /* ---- back to Pluto ---- */
-      { a: 'e1-0.4', fi: 0.9, draw: function () {
-        F.photo('film/nh-room.jpg', { flat: 1, z: [1.3, 1.42], x: 0.86, y: 0.28, b: 'e2.beyond' }); F.fill('#040814', 0.22); F.shade('r', 0.5); var inn = F.go('e1-0.2', 'e1.too');
-        page({ x: 1130, y: 46 + 1000 * (1 - inn), w: 710, h: 836, tilt: 1 - 5 * (1 - inn), head: 'New Horizons', rows: LAST.concat([['e2.bits-1.3', 'הקצב', '600', '!', 694, 58], ['e2.bits-0.6', 'לפחות, בביטים לשנייה', '', '=', 790, 40]]), rules: [['e2-0.2', 584]], ring: ['e2.bits-0.1', 677, 54] }, inn);
+      { a: 'b3-0.4', fi: 0.9, draw: function () {
+        F.clip('ocean', { from: 2, speed: 0.4 }); F.shade('r', 0.6); sat(600, 500, 9.4); F.say('b3.ours-0.3', 'b3.simple-1.1', ['אצלנו:', 'קצב אחד, קבוע'], { y: 430, s: 84, cs: [null, C.sun] }); F.say('b3.simple-0.8', 'b3.end+0.4', ['מערכת פשוטה:', 'פחות דברים', 'שמתקלקלים'], { y: 430, s: 84, cs: [C.mint] });
+        F.rule('b3.end+0.6', 999, ['כשהלוויין קרוב,', 'אפשר לשדר מהר יותר.'], { s: 92, cs: [null, C.sun] });
       } },
-      { a: 'e2.beyond-0.6', fi: 1, draw: function () {
-        var u = F.t - F.at('e2.beyond-0.6'); F.photo('film/pluto-haze.jpg', { flat: 1, z: [1.06, 1.16], y: 0.42 }); craft({ yaw: 24 + 1.4 * u, pitch: 6, dist: 7.6 + 0.35 * u, shift: [-0.19, 0.12], sun: [-0.1, 0.9, -0.35], amb: 0.24, over: function (c, cam) { rings(cam, c, 0.34, F.go('e2.slow-0.5', 'e2.slow+0.3')); } }); F.shade('r', 0.4);
-        F.say('e2.slow-0.4', 'e3-0.5', ['לאט,'], { px: 1640, y: 540, s: 110 }); F.say('e2.above-0.5', 'e3-0.5', ['אבל מעל הרעש'], { px: 1640, y: 670, s: 88, c: C.sun });
+
+      /* ---- 3: rain ---- */
+      { a: 'c1-0.4', fi: 0.9, draw: function () { F.photo('ch6/day-dish', { z: [1.06, 1.12] }); X.fillStyle = 'rgba(28,38,54,.56)'; X.fillRect(0, 0, 1920, 1080); streaks(0, 0, 1920, 1080, 240, F.io('c1-0.3', null, 1)); F.shade('r', 0.6); F.say('c1.rains-0.3', 'c1.drop-2.5', ['יורד גשם', 'על התחנה'], { y: 460, s: 104, cs: [C.ice] }); } },
+      { a: 'c1.drop-2.3', fi: 0.7, draw: function () {
+        var gone = F.go('c1.long-0.9', 'c1.long+0.5'), close = Math.pow(15, 1 - gone), hot = F.go('c1.warms-1.2', 'c1.warms+0.4'), e = 1 - F.lin('c1.long-0.6', 'c1.long+0.2'); F.fill('#111a2b');
+        X.save(); X.translate(620, 520); X.scale(close, close); X.translate(-620, -520); rain(1 - e, hot); X.restore(); X.lineWidth = 1;
+        if (e > 0) { drop(620, 520, 9 * close * 1.0, e, 0); ruler(620 - 9 * close * 1.06, 620 + 9 * close * 1.06, 520 + 9 * close + 44, e * F.io('c1.drop-1.2', 'c1.long-0.4', 0.5), '3 מ"מ'); }
+        wave(LONG, WL[0], 105, F.lin('c1.long', 'c1.long+1.4'), SUN, 0, 190); ruler(195, 195 + WL[0], LONG + 160, F.io('c1.long+1.1', 'c1.short+0.6', 0.5), '14 ס"מ', SUN); wave(SHORT, WL[1], 42, F.lin('c1.short-0.7', 'c1.short+0.6'), HOT, 0.0031 * F.go('c1.short+0.4', 'c1.short+1.8'), 90, 7); ruler(195, 195 + WL[1], SHORT + 92, F.io('c1.short+0.2', null, 0.5), 'ס"מ אחד', HOT);
+        F.say('c1.drop-1.9', 'c1.long-0.6', ['טיפת גשם:', 'כמה מילימטרים'], { y: 460, s: 80, cs: [C.ice] }); F.say('c1.long-0.3', 'c1.short-1', ['גל ארוך', 'כמעט לא', 'מרגיש אותה'], { y: 420, s: 84, cs: [C.sun] }); F.say('c1.short-0.7', 'c1.warms-0.8', ['גל קצר', 'מתפזר', 'מהטיפות'], { y: 420, s: 84, cs: [HOT] }); F.say('c1.warms-0.5', 'c1.frequency-2.4', ['וגם מחמם', 'אותן'], { y: 420, s: 88, cs: [HOT] });
+        F.say('c1.frequency-2.1', 999, ['מה שהגשם לוקח', 'תלוי בתדר'], { y: 420, s: 76, cs: [null, C.sun] });
       } },
-      { a: 'e3-0.4', fi: 0.9, draw: function () { F.space(); hear({ on: 'e3-6' }); F.say('e3.promise-0.8', 'e3.line-1.2', ['הדף קיים', 'את ההבטחה'], { y: 390, s: 100, cs: [null, C.sun] }); } },
-      { a: 'e3.line-1.1', fi: 0.9, draw: function () {
-        /* the picture comes line after line; at the end all of it is here */
-        var u = F.lin('e3.line-0.9', 'e3.home+0.2'), n = 60, p = Math.floor(u * n + 0.001) / n, k = 1 + 0.05 * F.go('e3.home', 't1+0.5'), x = 640, y = 470, r = 400 * k, yy = y - r + 2 * r * p; F.space(); F.poly([0, 1, 2, 3, 4, 5, 6, 7, 8].reduce(function (a, i) { for (var j = 0; j < 8; j++) a.push([x + r * Math.cos((i * 8 + j) * 5.625 * D), y + r * Math.sin((i * 8 + j) * 5.625 * D)]); return a; }, []), '#ffffff', 2, { al: 0.16 }); pluto(x, y, r, 1, u >= 1 ? 1 : p);
-        if (u < 1 && u > 0) { var h = Math.sqrt(Math.max(0, r * r - (yy - y) * (yy - y))); F.poly([[x - h - 20, yy], [x + h + 20, yy]], C.sun, 5, { glow: 24 }); }
-        F.num('e3.line-0.5', 't1-0.5', function () { return String(Math.max(1, Math.round(15 * F.lin('e3.line-0.9', 'e3.months+0.1')))); }, 'חודשים של ביטים', { y: 520, s: 250, us: 60 });
+      { a: 'c2-0.4', fi: 0.9, draw: function () {
+        var on = [F.go('c2.low-0.6', 'c2.low+0.6'), F.go('c2.eight-0.6', 'c2.eight+0.6'), F.go('c2.high-0.6', 'c2.high+0.6')], k; three(on);
+        var VERD = [['כמעט כלום', C.mint, 'c2.low+1.2'], ['נשאר מרווח 14', C.mint, 'c2.fourteen-1.2'], ['אין קשר', C.coral, 'c2.cut-0.5']], NUMS = ['0', '−5', '−49'], when = ['c2.low+0.9', 'c2.eight+1.5', 'c2.high+0.9'];
+        X.save(); var g = X.createLinearGradient(0, 760, 0, 870); g.addColorStop(0, 'rgba(10,16,24,0)'); g.addColorStop(1, 'rgba(10,16,24,.72)'); X.fillStyle = g; X.fillRect(0, 760, 1920, 320); X.restore();
+        for (k = 0; k < 3; k++) { var al = 0.35 + 0.65 * on[k]; F.text(NAMEF[k], XF[k], 856, { s: 50, w: 800, a: 'center', al: al * F.io('c2-0.2', null, 0.6), sh: true }); F.text(VERD[k][0], XF[k], 922, { s: 46, w: 800, a: 'center', c: VERD[k][1], al: F.io(VERD[k][2], null, 0.5), sh: true }); F.text(NUMS[k], XF[k] + 185, 470, { s: 100, w: 800, a: 'left', c: k ? C.coral : C.mint, ltr: true, al: F.io(when[k], null, 0.5), sh: true }); F.text('דציבלים', XF[k] + 187, 524, { s: 38, w: 700, a: 'left', al: F.io(when[k], null, 0.5), sh: true }); }
       } },
-      /* ---- to take ---- */
-      { a: 't1-0.4', fi: 1, b: 't4-0.4', draw: function () { F.photo('ch6/silhouette', { z: [1.02, 1.1], a: 't1-0.4', b: 't4' }); F.shade('r', 0.88); F.take('t4-0.4', [['t1.one', 'תקציב הקשר: חיבור וחיסור', 'של דציבלים, מהמשדר ועד הביט.'], ['t2.two', 'מה שנשאר הוא המרווח', 'לפחות 3, ברגע הגרוע ביותר.'], ['t3.three', 'הוואטים נבחרים ליום הרע', 'ולא ליום הטוב.']]); } },
-      { a: 't4-0.4', fi: 0.9, draw: function () { F.space(); F.sim('t4-ledger', { a: 't4-0.4', k: 'end', w: 680, h: 382, st: { p: 10, el: 10, how: 'dish', wet: false } }); } }
+      { a: 'c3-0.4', fi: 0.9, draw: function () {
+        var u = F.go('c3.room-1.6', 'c3.room+0.2'), j; F.space(); [[470, 375, 'סביב 8 ג\'יגה-הרץ', C.ice, F.io('c3.anyway-0.5', null, 0.6)], [700, 1500, 'סביב 26 ג\'יגה-הרץ', C.sun, F.clamp(u * 3)]].forEach(function (q, k) { var w = q[1] * 0.68 * (k ? Math.max(0.25, u) : 1); alpha(q[4], function () { X.fillStyle = q[3]; X.globalAlpha *= 0.9; X.beginPath(); X.roundRect(110, q[0], w, 92, 14); X.fill(); X.save(); X.beginPath(); X.rect(110, q[0], w, 92); X.clip(); X.fillStyle = 'rgba(8,16,34,.62)'; for (j = 0; j < 40 * (k ? 4 : 1); j++) { var px = 110 + ((j * 97.3 + F.t * 150) % (q[1] * 0.68)), py = q[0] + 16 + (j * 37 % 5) * 15; X.fillRect(px, py, 16, 6); } X.restore(); F.text(q[2], 110, q[0] - 24, { s: 48, w: 700, a: 'left', c: '#ffffff' }); }); });
+        F.say('c3.anyway-1.4', 'c3.room-1.3', ['אז למה', 'לשדר ב-26?'], { y: 440, s: 88, cs: [null, C.sun] }); F.say('c3.room-1', 999, ['פי 4 יותר מקום:', 'משדרים מהר יותר'], { y: 440, s: 74, cs: [C.sun] });
+      } },
+      { a: 'c3.sdo-0.9', fi: 0.9, draw: function () { F.photo('film/sdo.jpg', { flat: true, z: [1.05, 1.13], x: 0.42, y: 0.5 }); F.shade('r', 0.72); F.say('c3.sdo-0.5', 999, ['SDO', 'מצלם את השמש', 'מסביב לשעון'], { y: 440, s: 84, cs: [C.sun] }); } },
+      { a: 'c3.stop-2.4', fi: 0.9, draw: function () { F.clip('sun5', { speed: 1, z: 1.24, x: 1 }); F.shade('r', 0.75); F.say('c3.stop-2', 999, ['ומשדר ב-26', 'ג\'יגה-הרץ', 'בלי הפסקה'], { y: 440, s: 84, cs: [null, null, C.sun] }); } },
+      { a: 'c3.desert-1.6', fi: 0.9, draw: function () {
+        var w = F.go('c3.one-1.7', 'c3.one+0.3'), two = F.io('c3.two-0.6', null, 0.7), p; desert(w, 0.9, 0.9); F.shade('r', 0.62); p = desert.px; if (p) { var yy = 832; alpha(two, function () { X.strokeStyle = '#ffffff'; X.lineWidth = 5; X.shadowColor = 'rgba(0,0,0,.6)'; X.shadowBlur = 12; X.beginPath(); X.moveTo(p[0][0], yy); X.lineTo(p[1][0], yy); X.moveTo(p[0][0], yy - 18); X.lineTo(p[0][0], yy + 18); X.moveTo(p[1][0], yy - 18); X.lineTo(p[1][0], yy + 18); X.stroke(); }); F.text('5 ק"מ', (p[0][0] + p[1][0]) / 2, yy - 24, { s: 58, w: 800, a: 'center', al: two, sh: true }); F.text('לא בקנה מידה', (p[0][0] + p[1][0]) / 2, yy + 52, { s: 32, w: 600, a: 'center', c: '#f1ead9', al: two, sh: true }); }
+        F.say('c3.desert-1.1', 'c3.two-1', ['התחנה: במדבר,', 'ששם כמעט', 'לא יורד גשם'], { y: 420, s: 76, cs: [C.sun] }); F.say('c3.two-0.7', 'c3.one-1.9', ['ושתי צלחות'], { y: 440, s: 96, cs: [C.sun] }); F.say('c3.one-1.6', 'c3.end+0.4', ['סופה מעל אחת?', 'השנייה עוד', 'שומעת'], { y: 420, s: 80, cs: [C.coral, null, C.mint] });
+        F.rule('c3.end+0.6', 999, ['תדר גבוה: יותר מקום,', 'אבל הגשם לוקח יותר.'], { s: 92, cs: [C.sun, C.coral] });
+      } },
+
+      /* ---- 4: how many watts ---- */
+      { a: 'd1-0.4', fi: 0.9, draw: function () { F.space(); sat(600, 520, 8.2, { stars: 0.6 }, { open: 1, glow: { tx: SUN } }); F.say('d1.watts-0.4', 'd1.guessed-1.1', ['כמה ואט', 'צריך?'], { y: 440, s: 104, cs: [null, C.sun] }); F.say('d1.guessed-0.8', 999, ['בפרק 3', 'ניחשנו 30'], { y: 440, s: 96, cs: [null, C.sun] }); } },
+      { a: 'd1.dish-1.1', fi: 0.9, draw: function () {
+        F.space(); margins([['30 ואט', 27, F.lin('d1.dish+0.2', 'd1.dish+1.8'), SUN, 380], ['ואט אחד', 12, F.lin('d1.one-1', 'd1.one+0.2'), C.mint, 800]], F.io('d1.dish+1.4', null, 0.7)); F.text('המרווח, בדציבלים', 110, 300, { s: 44, w: 700, a: 'left', c: GREY, al: F.io('d1.dish-0.8', null, 0.6) });
+        F.say('d1.dish-0.7', 'd1.times-1.5', ['עם הצלחת,', '30 ואט'], { y: 440, s: 88, cs: [null, C.sun] }); F.say('d1.times-1.2', 'd1.one-1.2', ['פי 500', 'ממה שצריך'], { y: 440, s: 92, cs: [C.sun] }); F.say('d1.one-0.9', 999, ['גם ואט אחד', 'היה מספיק'], { y: 440, s: 88, cs: [C.mint] });
+      } },
+      { a: 'd2-0.4', fi: 0.9, draw: function () { galileo('d2-0.4'); F.say('d2+0.2', 'd2.galileo-0.7', ['אז למה', 'לא ואט אחד?'], { y: 440, s: 92, cs: [null, C.sun] }); F.say('d2.galileo-0.4', 999, ['Galileo:', 'האנטנה הגדולה', 'לא נפתחה'], { y: 420, s: 82, cs: [C.sun] }); } },
+      { a: 'd2.stuck-2.2', fi: 0.9, draw: function () {
+        /* seen from below: the dish, turned aside and dead, and next to it the small wide antenna that still talks */
+        var w = F.io('d2.wide-0.5', null, 0.8), u = F.t - F.at('d2.stuck-2.2'), A = [0.36, 0.34, 0.71], B = S.add([0.33, -0.3, 0.7], S.apply(S.mul(S.turn([0, 0, 1], -120), S.turn([0, 1, 0], 62)), [0, 0, 0.12]));
+        F.space(); F.sat({ stars: 0.7, sat: { wing: -60, dish: [-120, 62], glow: w > 0.3 ? { sband: ICE } : {} }, cam: { yaw: 24 + 0.6 * u, pitch: -26, dist: 4.9, fov: 34, at: [0.1, 0, 0.45], shift: [-0.19, -0.05] }, sun: S.unit([0.7, -0.35, 0.5]), shine: 0.9, amb: 0.34, marks: { dish: B, small: A } });
+        var q = F.spot && F.spot.small, d = F.spot && F.spot.dish; if (q) rays(q, [q[0] - 30, 1300], 58, w, ICE, 7, 74);
+        if (d) F.tag('d2.stuck-0.6', 999, 'תקועה', [d[0] + 34, d[1] - 4], [d[0] + 140, d[1] + 26], { c: C.coral, s: 58 });
+        F.say('d2.stuck-1.7', 'd2.wide-1.1', ['נניח שהמנועים', 'של הצלחת נתקעו'], { y: 430, s: 74, cs: [null, C.coral] }); F.say('d2.wide-0.8', 999, ['נשארה רק', 'האנטנה הרחבה'], { y: 430, s: 80, cs: [null, C.ice] });
+      } },
+      { a: 'd2.watt-1.2', fi: 0.9, draw: function () {
+        var n = F.go('d2.sixteen-1.4', 'd2.sixteen-0.3') + 7 * F.go('d2.half-1', 'd2.half+0.9'); F.space(); album(n, F.io('d2.watt-1', null, 0.6)); F.num('d2.watt-0.7', 'd2.ten-0.7', 'ואט אחד', 'תמונה אחת מכל 16', { y: 470, s: 110, us: 66, c: C.coral }); F.num('d2.ten-0.4', 'd2.half+1.6', '10 ואט', 'חצי מהתמונות', { y: 470, s: 130, us: 72, c: C.mint }); F.say('d2.half+1.9', 999, ['והמרווח:', 'יותר מ-4'], { y: 470, s: 100, cs: [null, C.mint] });
+      } },
+      { a: 'd3-0.4', fi: 0.9, draw: function () { F.clip('ocean', { from: 4, speed: 0.4 }); F.shade('r', 0.6); sat(600, 500, 9.4); F.num('d3.choice-0.5', 999, '10 ואט', ['ההספק הקטן ביותר', 'שעוד מציל את המשימה'], { y: 460, s: 170, us: 60, c: C.sun }); } },
+      { a: 'd3.gift-0.9', fi: 0.9, draw: function () { F.space(); gift(380, 'חשמל', 150, 63, F.lin('d3.gift+0.2', 'd3.gift+1.2'), F.lin('d3.sixty-0.8', 'd3.sixty+0.3'), SUN); gift(650, 'חום', 120, 53, F.lin('d3.sixty+0.8', 'd3.sixty+1.6'), F.lin('d3.heat-1', 'd3.heat-0.1'), HOT); F.say('d3.gift-0.5', 999, ['ויש גם מתנה:', 'פחות חשמל,', 'ופחות חום'], { y: 430, s: 76, cs: [null, C.sun, HOT] }); } },
+      { a: 'd3.margin-0.4', fi: 0.7, draw: function () {
+        F.space(); margins([['יום רגיל', 22, F.lin('d3.margin-0.2', 'd3.margin+1'), C.mint, 380], ['הצלחת תקועה', 4.6, F.lin('d3.bad-1.4', 'd3.bad-0.3'), C.coral, 800]], F.io('d3.margin+0.6', null, 0.7)); F.text('המרווח, בדציבלים', 110, 300, { s: 44, w: 700, a: 'left', c: GREY, al: F.io('d3.margin-0.3', null, 0.6) });
+        F.say('d3.margin-0.1', 'd3.bad-1.7', ['המרווח הגדול', 'הוא לא בזבוז'], { y: 440, s: 78, cs: [C.mint] }); F.say('d3.bad-1.4', 'd3.end+0.4', ['הוא שמור', 'ליום הרע'], { y: 440, s: 92, cs: [null, C.coral] });
+        F.rule('d3.end+0.6', 999, ['את ההספק בוחרים ליום הרע,', 'לא ליום הטוב.'], { s: 92, cs: [C.sun] });
+      } },
+
+      /* ---- once more, and over to the first demonstration ---- */
+      { a: 'r1-0.4', fi: 0.9, draw: function () { F.space(); F.windows(lamps('r1'), { lit: F.io('r1', null, 0.8), names: NAMES, y: 500 }, parts); } },
+      { a: 'r2-0.4', fi: 0.9, draw: function () {
+        F.space(); F.title('r2.turn-0.4', 'r2.sim-0.9', '', ['עכשיו תורכם'], { side: 'c', y: 560, s: 130 });
+        F.sim('t4-ledger', { st: [[0, { p: 10, el: 10, how: 'dish' }], ['r2.sim+4', { p: 10, el: 10, how: 'dish' }]], box: [200, 90, 1504, 846], al: F.io('r2.sim-0.6', 'r2.guess-0.7', 0.6) });
+      } },
+      { a: 'r2.guess-0.8', fi: 0.9, draw: function () {
+        var s = key([['r2.guess-0.8', -HALF], ['r2.over-1', -HALF], ['r2.over+0.9', 0]]), p; ground(); fly(s); p = place(-HALF); p[0] = Math.max(p[0], 200); F.text('22', p[0], p[1] + 150, { s: 110, w: 800, a: 'center', c: C.mint, al: F.io('r2.guess', null, 0.6), sh: true }); F.text('?', TOP[0] + 74, 440, { s: 120, w: 800, a: 'left', c: C.sun, al: F.io('r2.over+0.9', null, 0.6), sh: true });
+        F.text('תחילת המעבר', p[0], p[1] + 204, { s: 42, w: 700, a: 'center', al: F.io('r2.guess', null, 0.6), sh: true }); F.text('מעל הראש', TOP[0], 640, { s: 42, w: 700, a: 'center', al: F.io('r2.over+0.9', null, 0.6), sh: true });
+        F.say('r2.guess-0.3', 'r2.over-0.6', ['המרווח שלנו:', '22 דציבלים'], { y: 400, s: 84, cs: [null, C.mint] }); F.say('r2.over-0.3', 'r2.many-1', ['האות חזק', 'פי 9'], { y: 400, s: 96, cs: [null, C.sun] }); F.say('r2.many-0.7', 999, ['כמה יהיה', 'המרווח?'], { y: 350, s: 92 }); F.say('r2.many+0.9', 999, ['25?', '33?', '200?'], { y: 640, s: 92, cs: [C.sun, C.sun, C.sun] });
+      } }
     ];
   }
 });

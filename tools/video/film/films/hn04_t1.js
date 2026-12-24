@@ -172,7 +172,7 @@ FILM({
         F.say('a3.where-0.1', 'a3.att-0.3', ['איפה הלוויין'], { y: 430, s: 80, c: C.ice }); F.say('a3.face-0.1', 'a3.att-0.3', ['לאן הוא פונה'], { y: 550, s: 80, c: C.sun }); F.term('a3.att-0.1', 'a3.end+0.6', 'מצב הלוויין', ['לאן הוא פונה,', 'ולא איפה הוא'], { y: 440, s: 100 });
         F.rule('a3.end+0.7', 999, ['המקום והכיוון', 'הם שני דברים נפרדים.'], { cs: [null, C.sun] });
       } },
-      { a: 'a4-0.5', fi: 1, draw: function () { F.photo('film/moon.jpg', { z: [1.05, 1.2], x: [0.3, 0.6], y: [0.75, 0.45], flat: true, dim: 0.12, b: 'a4.no' }); F.shade('r', 0.62); F.say('a4.moon-0.2', 'a4.three-0.3', ['סביב הירח'], { y: 460, s: 84 }); F.say('a4.three-0.1', 999, ['שלוש זריחות,', 'ואיש לא ראה'], { y: 440, s: 84, cs: [null, C.sun] }); } },
+      { a: 'a4-0.5', fi: 1, draw: function () { F.photo('film/moon.jpg', { z: [1.05, 1.2], x: [0.3, 0.6], y: [0.75, 0.45], flat: true, dim: 0.12, b: 'a4.no' }); F.shade('r', 0.62); F.say('a4.moon-2.4', 'a4.three-0.3', ['סביב הירח'], { y: 460, s: 84 }); F.say('a4.three-0.1', 999, ['שלוש זריחות,', 'ואיש לא ראה'], { y: 440, s: 84, cs: [null, C.sun] }); } },
       { a: 'a4.no-0.4', fi: 0.9, draw: function () {
         F.photo('film/moon.jpg', { z: [1.4, 1.5], x: 0.6, y: 0.4, flat: true, dim: 0.72 }); pane(640, 520, 360, F.go('a4.rolled-0.1', 'a4.earth-0.2')); F.say('a4.no', 'a4.rolled-0.4', ['אף חלון', 'לא פנה לשם'], { y: 440, s: 84 }); F.say('a4.rolled', 999, ['החללית', 'מתגלגלת'], { y: 440, s: 84, c: C.sun });
       } },
