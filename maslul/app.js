@@ -91,8 +91,8 @@
      campus record that such an account already has stays as it is. */
   function away(c) { var h = hint() || {}; return !!c && c === COURSES[SYS_COURSE] && !!h.t && !h.a && !h.s && !h.g && !runs(c); }
   function courseHref(c) { return away(c) ? '#/sys' : '#/course/' + c.id; }
-  function manages() { var h = hint() || {}; return !!(h.a || h.o || h.cm); }       /* the management screens (#/manage): an admin, who is responsible for a course, a commander */
-  function manageWord(long) { var h = hint() || {}; return h.a || h.o ? (long ? 'ניהול הקמפוס' : 'ניהול') : 'האנשים שלי'; }   /* the row's name: an account that is only a commander has its people there */
+  function manages() { var h = hint() || {}; return !!(h.a || h.o || h.cm); }       /* the management screens (#/manage): an admin, who is responsible for a course, a manager of people */
+  function manageWord(long) { var h = hint() || {}; return h.a || h.o ? (long ? 'ניהול הקמפוס' : 'ניהול') : 'האנשים שלי'; }   /* the row's name: an account that is only a manager has its people there */
   function digCourses() { return CAT.map(function (e) { return COURSES[e.id]; }).filter(function (c) { return seen(c) && !locked(c); }); }
   function shownCourses() { return CAT.map(function (e) { return COURSES[e.id]; }).filter(function (c) { return seen(c) && !away(c); }); }   /* with the locked ones, for the list. Digital courses only: the in-person system is never a window among them (the user, 2026-12-24) */
   function use(c) { if (c) { C = c; DIG.course = '#/course/' + c.id; } return C; }
@@ -233,7 +233,7 @@
   function roleWord() {
     var h = hint() || {};
     if (SP && SP.sys) return h.a ? 'מנהל/ת מערכת' : h.l ? 'סגל בכיר' : h.s ? 'מפקד/ת' : h.g ? 'מרצה' : h.t ? 'חניך/ה' : '';
-    return h.a ? 'מנהל/ת מערכת' : h.o ? 'אחראי/ת קורס' : h.cm ? 'מפקד/ת' : 'לומד/ת';
+    return h.a ? 'מנהל/ת מערכת' : h.o ? 'אחראי/ת קורס' : h.cm ? 'מנהל/ת' : 'לומד/ת';
   }
 
   /* ---------- the record: the same one as the current campus (hub/app.js store) ---------- */
@@ -289,7 +289,13 @@
     if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ':' + canon(v[k]); }).join(',') + '}';
     return JSON.stringify(v === undefined ? null : v);
   }
-  function betterTest(x, y) { return !x ? y : !y ? x : y.pass && !x.pass ? y : x; }     /* a passed check stays passed */
+  /* a passed check stays passed, and the best result of all the tries stays with it (percent; a check from before it was kept has only its last) */
+  function bestOf(t) { return t && +t.best >= 0 && +t.best <= 100 ? +t.best : t && +t.of > 0 ? Math.min(100, Math.max(0, Math.round(100 * (+t.score || 0) / t.of))) : 0; }
+  function betterTest(x, y) {
+    var t = !x ? y : !y ? x : y.pass && !x.pass ? y : x, b = Math.max(bestOf(x), bestOf(y));
+    if (x && y && b > bestOf(t)) { t = Object.assign({}, t); t.best = b; }
+    return t;
+  }
   /* two copies of one learner's record: what was learnt on either device stays. The later copy gives the place and the
      preferences; lessons, results, review questions, evidence and learning days are joined. The same pair gives the same
      result on both devices, so they settle on one record. */
@@ -388,9 +394,9 @@
     }
     digSum(s); nextPut(s);
   }
-  /* what others are shown of this record (the commanders of the campus, who is responsible for a course): per course the
+  /* what others are shown of this record (the managers of the campus, who is responsible for a course): per course the
      lessons done and the chapters completed with the day of the last one, the last learning days and the streak that ended
-     on the last of them. No answers, no results, no time. */
+     on the last of them. No answers, no results, no time (the best result of every practice exam a manager reads from the record itself: campus.my_team). */
   function digSum(s) {
     if (PEEK || !CAT.length) return;
     var days = Object.keys(learnDays(s)).sort(), last = days[days.length - 1] || null, c = {}, any = false;
@@ -1122,7 +1128,7 @@
   function ntWarm() { NT_ASK = ''; if (!PEEK && !ntHere() && rawGet('campus-push-asked') == null) ntLoad().then(function (N) { return N.offer().then(function (st) { NT_ASK = st; }); }).catch(function () { /* it is offered another day */ }); }
   function ntOffer() { var st = NT_ASK; NT_ASK = ''; return st ? window.CampusNotice.offerHtml(st) : ''; }
   function inboxBadge() {                        /* what waits for an answer (the account note): inquiries and accounts, and requests for a course */
-    var h = hint() || {}, n = h.a || h.o ? +h.ib || 0 : 0;
+    var h = hint() || {}, n = manages() ? +h.ib || 0 : 0;
     return n ? '<span class="badge" aria-label="' + esc(n + ' מחכים לטיפול') + '">' + n + '</span>' : '';
   }
   /* the address whose place the navigation marks: the commanders' view of a trainee belongs to the commanders' system; in
@@ -2556,7 +2562,7 @@
         var miss = o.list.filter(function (q, i) { return !(asked[i] && asked[i].ok); }), right = of - miss.length, pct = Math.round(100 * right / of), pass = pct >= 70, back = false, p0 = progress(state(), ch), was = p0.proven ? 1 : p0.done / (p0.of + 1);
         change(function (s) {
           var t = topicOf(s, cid), prev = t.test || {}, due = Date.now() + DAY;
-          t.test = { pass: pass || !!prev.pass, score: right, of: of, at: new Date().toISOString() };
+          t.test = { pass: pass || !!prev.pass, score: right, of: of, at: new Date().toISOString(), best: Math.max(pct, bestOf(prev)) };
           t.miss = miss.map(function (q) { return q.id; });
           addMinutes(s, mins); addEvidence(s, { topic: cid, kind: 'exam', text: 'מבחן תרגול: ' + ch.short, ok: pass });
           if (SP.sys) return;                      /* the in-person system plans its practice by itself */
@@ -4746,7 +4752,7 @@
     var rows = [], z = (m && m.campus) || {};
     if (m.is_admin) rows.push(['קמפוס חלל', 'מנהל/ת מערכת', '']);
     (z.owner_of || []).forEach(function (id) { var o = COURSES[id]; rows.push([o ? o.n || o.name : id, 'אחראי/ת קורס', '']); });
-    if (z.commander) rows.push(['קמפוס חלל', 'מפקד/ת' + (+z.team ? ', ' + (+z.team === 1 ? 'אדם אחד' : +z.team + ' אנשים') : ''), '']);
+    if (z.commander) rows.push(['קמפוס חלל', 'מנהל/ת' + (+z.team ? ', ' + (+z.team === 1 ? 'אדם אחד' : +z.team + ' אנשים') : ''), '']);
     (m.staff || []).forEach(function (r) { rows.push(['קורס פרונטלי, ' + r.cohort, STAFF_W[r.role] || r.role, '']); });
     (m.enrollments || []).forEach(function (e) {
       var st = ENR[e.status] || [e.status, ''];
@@ -4755,11 +4761,12 @@
     });
     return rows.length ? '<div class="me-in"><small>התפקידים שלי</small><ul>' + rows.map(function (r) { return '<li><span>' + esc(r[0]) + '</span><span class="chip ' + r[2] + '">' + esc(r[1]) + '</span></li>'; }).join('') + '</ul></div>' : '';
   }
-  /* who is shown my progress (the user chose commanders in the campus, 2026-12-20): the learner is told who they are */
+  /* who is shown my progress (the user: managers see the progress and the results of the practice exams, 2026-12-24): the learner is told who they are, and what they see */
+  var CMD_SEE = 'את ההתקדמות שלך בקורסים הדיגיטליים, ימי הלימוד האחרונים, הרצף, והתוצאה הטובה ביותר שלך בכל מבחן תרגול. את התשובות עצמן לא רואים.';
   function myCommanders(m) {
     var names = (((m && m.campus) || {}).commanders || []).map(function (c) { return String((c && c.name) || '').trim(); }).filter(Boolean);
-    return names.length ? '<div class="me-in" id="myCmd"><small>' + (names.length === 1 ? 'המפקד/ת שלי בקמפוס' : 'המפקדים שלי בקמפוס') + '</small><p class="my-cmd"><b>' + esc(names.join(', ')) + '</b></p>' +
-      '<p class="rv-dim">' + (names.length === 1 ? 'רואה' : 'רואים') + ' את ההתקדמות שלך בקורסים הדיגיטליים: נושאים ופרקים שהושלמו, ימי הלימוד האחרונים והרצף. לא תשובות ולא תוצאות.</p></div>' : '';
+    return names.length ? '<div class="me-in" id="myCmd"><small>' + (names.length === 1 ? 'המנהל/ת שלי בקמפוס' : 'המנהלים שלי בקמפוס') + '</small><p class="my-cmd"><b>' + esc(names.join(', ')) + '</b></p>' +
+      '<p class="rv-dim">' + (names.length === 1 ? 'רואה' : 'רואים') + ' ' + CMD_SEE + '</p></div>' : '';
   }
   var MY_BASE = [{ key: 'full_name', label: 'שם מלא', required: true, max: 80, autocomplete: 'name' },
     { key: 'phone', label: 'טלפון נייד (לא חובה)', max: 20, input: 'tel', dir: 'ltr', autocomplete: 'tel', placeholder: '0501234567' }];
@@ -4785,7 +4792,7 @@
     return '<div class="me-id"><span class="av big" aria-hidden="true">' + esc(first(name) || '·') + '</span><span class="grow"><b>' + esc(name) + '</b><small>' + mail + '</small></span></div>' +
       (kv.length ? '<dl class="me-kv">' + kv.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' : '') + myRoles(m) + myCommanders(m) +
       '<div class="me-acts"><button class="btn ghost sm" type="button" data-my="edit">' + ic('edit') + 'עריכת הפרטים</button>' + (window.CampusAuth && window.CampusAuth.isUser && window.CampusAuth.isUser(m.email) ? '<a class="btn ghost sm" href="' + page + '#password">החלפת סיסמה</a>' : '') + out + '</div>' +
-      '<p class="rv-dim">' + (SP.sys ? 'את הפרטים רואים מנהלי הקמפוס ומפקדי הקורס שלך.' : 'את הפרטים רואים מנהלי הקמפוס. אחראי/ת של קורס ומפקד/ת בקמפוס רואים רק שם, מייל והתקדמות.') + '</p>';
+      '<p class="rv-dim">' + (SP.sys ? 'את הפרטים רואים מנהלי הקמפוס ומפקדי הקורס שלך.' : 'את הפרטים רואים מנהלי הקמפוס. אחראי/ת קורס ומנהל/ת רואים רק שם, מייל והתקדמות, ומנהל/ת גם את תוצאות מבחני התרגול.') + '</p>';
   }
   /* The line that says the details were saved is kept for a few seconds, not only painted once. Saving asks the account
      again (the name in the navigation follows), that answer draws the screen again (campus:acct), and the line was gone
@@ -4920,13 +4927,13 @@
     return '<button type="button" class="mp-c" data-mine-open aria-expanded="false" aria-controls="mpMenu" aria-label="' + esc('הקורסים שלי, עכשיו ' + COURSES[id].name) + '">' + esc(COURSES[id].name) + ic('chev') + '</button>' +
       '<div class="menu" id="mpMenu" hidden>' + list.map(function (m) { return row(m, 'menu-i'); }).join('') + '</div>';
   }
-  /* who is shown this progress: a learner who has a commander in the campus reads it here */
+  /* who is shown this progress: a learner who has a manager in the campus reads it here */
   function myWho() {
     var at = location.hash;
     acct(false).then(function (a) {
       var p = document.getElementById('myCmd'), n = (((a && a.campus) || {}).commanders || []).map(function (c) { return String((c && c.name) || '').trim(); }).filter(Boolean);
       if (!p || location.hash !== at || !n.length) return;
-      p.textContent = (n.length === 1 ? 'המפקד/ת שלך בקמפוס, ' + n[0] + ', רואה' : 'המפקדים שלך בקמפוס, ' + n.join(' ו') + ', רואים') + ' נושאים ופרקים שהושלמו, ימי לימוד ורצף. לא תשובות ולא תוצאות.'; p.hidden = false;
+      p.textContent = (n.length === 1 ? 'המנהל/ת שלך בקמפוס, ' + n[0] + ', רואה ' : 'המנהלים שלך בקמפוס, ' + n.join(' ו') + ', רואים ') + CMD_SEE; p.hidden = false;
     });
   }
   function myScreen() {
@@ -4977,7 +4984,7 @@
   var PRIVACY = [
     'השם וכתובת המייל של חשבון Google, או שם המשתמש, וטלפון אם הוספת. רואים אותם מנהלי הקמפוס. סיסמה נשמרת מוצפנת, ואף אחד לא רואה אותה.',
     'אחראי/ת של קורס דיגיטלי רואה את השם, המייל וההתקדמות של מי שרשום לקורס שלו או ביקש גישה אליו, ולא יותר.',
-    'מפקד/ת בקמפוס רואה את השם, המייל וההתקדמות בקורסים הדיגיטליים של האנשים שצורפו אליו: נושאים ופרקים שהושלמו, ימי הלימוד האחרונים והרצף. מי המפקדים שלך כתוב ב"ההתקדמות שלי".',
+    'מנהל/ת שצורפת לרשימה שלו/ה רואה את השם, המייל, ההתקדמות בקורסים הדיגיטליים, ימי הלימוד האחרונים, הרצף, והתוצאה הטובה ביותר בכל מבחן תרגול. את התשובות עצמן לא רואים. מי המנהלים שלך כתוב ב"ההתקדמות שלי".',
     'אחרי אישור לקורס פרונטלי: המפקד/ת האישי/ת והסגל הבכיר רואים את כל התוצאות, גם של התרגול היומי, את ההתקדמות ואת הנוכחות, ונעזרים בהן בהערכה. אף תוצאה אינה ציון רשמי בקורס. הם יכולים גם לרשום הערות, כמו פטורים ואישורים.',
     'ההתקדמות, בקורסים הדיגיטליים ובמערכת של קורס פרונטלי, נשמרת בחשבון ועוברת בין מכשירים.',
     'התראה יומית: רק אם הדלקתם אותה בהגדרות. נשמרים הכתובת ומפתח ההצפנה שהדפדפן נותן למכשיר לקבלת התראות, והיום שבו נשלחה אליו ההתראה האחרונה. כיבוי המתג או יציאה מהחשבון מוחקים אותם.',
@@ -5184,7 +5191,7 @@
     if (mngOpen()) return;
     var s = state(), pr = practice(s);
     if (!manages()) {            /* the address without the role: say so, with the way back (the database would refuse anyway) */
-      APP.innerHTML = bar(pr) + '<main class="wrap narrow" id="main"><div class="empty"><h1>מסכי הניהול פתוחים למנהלי הקמפוס, לאחראי קורס ולמפקדים</h1>' +
+      APP.innerHTML = bar(pr) + '<main class="wrap narrow" id="main"><div class="empty"><h1>מסכי הניהול פתוחים למנהלים ולאחראי קורסים</h1>' +
         '<p>אם קיבלת תפקיד כזה ועוד לא רואים אותו כאן, יציאה וכניסה מחדש לחשבון מרעננת את ההרשאות.</p><a class="btn pri" href="#/">לקורסים שלי</a></div></main>' + tabbar(pr);
       return;
     }
@@ -5196,7 +5203,7 @@
       window.CampusManage.mount(el, { esc: esc, ic: ic, hint: hint, rpc: rpc, errText: errText, dateOf: dateOf, acct: acct, waiting: inboxShow, first: first,
         win: function (id) { var e = CAT.filter(function (o) { return o.id === id; })[0]; return porthole(e && e.cover, 0, e && e.cover ? null : { ic: 'book' }); },
         courseName: function (id) { var o = COURSES[id]; return o ? o.n || o.name : ''; }, built: function (id) { return !!COURSES[id]; }, kind: function (id) { var o = COURSES[id]; return o ? courseKind(o) : 'base'; },
-        courseIds: function () { return CAT.map(function (e) { return e.id; }); }, day: dayKey, days: daysWord, ago: agoDays });
+        courseIds: function () { return CAT.map(function (e) { return e.id; }); }, chapter: chapter, day: dayKey, days: daysWord, ago: agoDays });
     }, function () {
       if (!el.isConnected) return;
       el.removeAttribute('aria-busy');
@@ -5308,7 +5315,8 @@
   }
   /* The outline of every course this account sees (a few KB each). Its row is in the catalog, and a course that is a secret of the
      people who have it ("secret" in courses.json) is in no list: its row comes with its outline, which the door gives only to them.
-     Asked again when the account note names a course that was not here (access was given). Answers whether something came. */
+     Asked again when the account note names a course that was not here (access was given), also when the note came while the files
+     were still on their way. */
   var ROWS = [];
   function outlines() {
     var z = cz(), a = !!(hint() || {}).a, want = ROWS.filter(function (e) { return a || !z.s || has(z.s, e.id); }).map(function (e) { return { id: e.id, e: e }; });
@@ -5327,7 +5335,7 @@
     })).then(function () {
       function at(e) { var i = ROWS.indexOf(e); return i < 0 ? 1e3 : i; }
       CAT.sort(function (p, q) { return at(p) - at(q); });
-      return want.some(function (x) { return !!COURSES[x.id]; });
+      if (String(cz().s) !== String(z.s)) return outlines();
     });
   }
   /* ---------- a new version of the site (asked 2026-12-21) ----------

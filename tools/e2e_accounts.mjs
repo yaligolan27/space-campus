@@ -87,11 +87,11 @@ try {
   await pa.getByRole('heading', { name: /שלום, יהלי/ }).waitFor();
   {
     const lines = await pa.locator('details.pnl li').allTextContents();
-    const own = lines.find(t => /^אחראי\/ת של קורס דיגיטלי/.test(t)) || '', cmd = lines.find(t => /^מפקד\/ת בקמפוס/.test(t)) || '';
+    const own = lines.find(t => /^אחראי\/ת של קורס דיגיטלי/.test(t)) || '', cmd = lines.find(t => /^מנהל\/ת/.test(t)) || '';
     const cls = lines.find(t => /^אחרי אישור לקורס פרונטלי/.test(t)) || '';
     const appJs = readFileSync(new URL('../maslul/app.js', import.meta.url), 'utf8');
     ok(own && cmd && appJs.includes("'" + own + "'") && appJs.includes("'" + cmd + "'"),
-      'account page: "מה נשמר עליי" has the lines on the course owner and the campus commander, word for word as in the settings');
+      'account page: "מה נשמר עליי" has the lines on the course owner and the manager, word for word as in the settings');
     const nt = lines.find(t => /^התראה יומית: /.test(t)) || '';
     ok(nt && appJs.includes("'" + nt + "'") && readFileSync(new URL('../campus/legal/privacy.html', import.meta.url), 'utf8').includes('<dt>התראה יומית</dt><dd>' + nt.replace(/^[^:]+: /, '') + '</dd>'),
       'account page: the line on the daily notice, word for word as in the settings and in the privacy policy');
