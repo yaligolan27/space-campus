@@ -1,85 +1,102 @@
 {
  "apollo13": {
+  "say": "הנחתת ששמרה על הצוות של אפולו 13, רגע אחרי שנפרדו ממנה. 17 באפריל 1970.",
   "source": "https://images.nasa.gov/details/AS13-59-8562",
   "id": "AS13-59-8562",
   "by": "NASA"
  },
  "arcjet": {
+  "say": "דגימה ממגן החום של החללית Orion, בניסוי חימום במרכז Ames. 2023.",
   "source": "https://images.nasa.gov/details/jsc2024e078233",
   "id": "jsc2024e078233",
   "by": "NASA"
  },
  "chamber": {
+  "say": "מתקן בדיקה של טלסקופ החלל James Webb יורד אל תא ואקום.",
   "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001748",
   "id": "GSFC_20171208_Archive_e001748",
   "by": "NASA"
  },
  "clouds": {
+  "say": "קרח ים ליד החוף של קמצ'טקה. הזרמים מגלגלים אותו למערבולות. מתחנת החלל, מרץ 2012.",
   "source": "https://images.nasa.gov/details/iss030e162344",
   "id": "iss030e162344",
   "by": "NASA"
  },
  "doors": {
+  "say": "המעבורת Endeavour בדרך לתחנת החלל, ותא המטען שלה פתוח. אוגוסט 2007.",
   "source": "https://images.nasa.gov/details/iss015e21732",
   "id": "iss015e21732",
   "by": "NASA"
  },
  "footpad": {
+  "say": "רגל של הנחתת של אפולו 11 על הירח. 20 ביולי 1969.",
   "source": "https://images.nasa.gov/details/as11-40-5902",
   "id": "as11-40-5902",
   "by": "NASA"
  },
  "hubble-foil": {
+  "say": "הזרוע של המעבורת Atlantis מחזיקה את Hubble, רגע לפני השחרור. מאי 2009.",
   "source": "https://images.nasa.gov/details/s125e011780",
   "id": "s125e011780",
   "by": "NASA"
  },
  "messenger": {
+  "say": "מגן השמש של החללית MESSENGER, כשבועיים לפני השיגור. יולי 2004.",
   "source": "https://images.nasa.gov/details/KSC-04pd1540",
   "id": "KSC-04pd1540",
   "by": "NASA"
  },
  "parasol": {
+  "say": "היריעות שהאסטרונאוטים פרשו מעל תחנת החלל Skylab ב-1973, במקום המגן שנתלש בשיגור.",
   "source": "https://images.nasa.gov/details/7459612",
   "id": "7459612",
   "by": "NASA"
  },
  "rover": {
+  "say": "רכב הירח של אפולו 16. אפריל 1972.",
   "source": "https://images.nasa.gov/details/0102627",
   "id": "0102627",
   "by": "NASA"
  },
  "shuttle-rad": {
+  "say": "המעבורת Discovery עוגנת בתחנת החלל. אפריל 2010.",
   "source": "https://images.nasa.gov/details/s131e010463",
   "id": "s131e010463",
   "by": "NASA"
  },
  "skylab": {
+  "say": "המבט האחרון על תחנת החלל Skylab, כפי שצילם הצוות האחרון שלה בדרך הביתה. פברואר 1974.",
   "source": "https://images.nasa.gov/details/sl4-143-4706",
   "id": "sl4-143-4706",
   "by": "NASA"
  },
  "station": {
+  "say": "תחנת החלל, כפי שנראתה מהמעבורת Atlantis אחרי ההתנתקות. אוקטובר 2002.",
   "source": "https://images.nasa.gov/details/0203032",
   "id": "0203032",
   "by": "NASA"
  },
  "sun-star": {
+  "say": "זריחה מעל האוקיינוס ההודי, מתחנת החלל. יולי 2020.",
   "source": "https://images.nasa.gov/details/iss063e058598",
   "id": "iss063e058598",
   "by": "NASA"
  },
  "sunset": {
+  "say": "הירח כבר עלה, והזריחה מתקרבת. מהמעבורת Columbia, 1992.",
   "source": "https://images.nasa.gov/details/STS052-23-022",
   "id": "STS052-23-022",
   "by": "NASA"
  },
  "truss": {
+  "say": "חלק חדש של תחנת החלל תלוי על הזרוע שלה, לפני ההרכבה. אוקטובר 2002.",
   "source": "https://images.nasa.gov/details/0203030",
   "id": "0203030",
   "by": "NASA"
  },
  "webb-shield": {
+  "say": "דגם של מגן השמש של James Webb, בגודל מלא, פרוש לקראת בדיקות.",
   "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001285",
   "id": "GSFC_20171208_Archive_e001285",
   "by": "NASA"

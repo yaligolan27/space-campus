@@ -1,80 +1,96 @@
 {
  "tdrs-drift": {
+  "say": "לוויין הממסר TDRS מתרחק מהמעבורת Endeavour, מיד אחרי ששוחרר. ינואר 1993.",
   "source": "https://images.nasa.gov/details/sts054-71-077",
   "id": "sts054-71-077",
   "by": "NASA"
  },
  "pivots": {
+  "say": "שדות עגולים בנווה המדבר כופרה שבלוב, מתחנת החלל. בכל אחד מסתובבת זרוע השקיה. אוקטובר 2004.",
   "source": "https://images.nasa.gov/details/iss010e05266",
   "id": "iss010e05266",
   "by": "NASA"
  },
  "streaks": {
+  "say": "אורות הערים בחשיפה ארוכה, ומלפנים חללית Soyuz שעוגנת בתחנת החלל. אוקטובר 2016.",
   "source": "https://images.nasa.gov/details/iss049e031804",
   "id": "iss049e031804",
   "by": "NASA"
  },
  "gyros": {
+  "say": "ג'ירוסקופ של הלוויין Gravity Probe B ושני חצאי הבית שלו. הלוויין בדק את תורת היחסות של איינשטיין.",
   "source": "https://images.nasa.gov/details/0400533",
   "id": "0400533",
   "by": "NASA"
  },
  "cargo": {
+  "say": "חללית האספקה Progress 96 מתקרבת לתחנת החלל. ספטמבר 2026.",
   "source": "https://images.nasa.gov/details/iss075e0120834",
   "id": "iss075e0120834",
   "by": "NASA"
  },
  "stars": {
+  "say": "שביל החלב מעל האוקיינוס האטלנטי, מתחנת החלל. נובמבר 2024.",
   "source": "https://images.nasa.gov/details/iss072e159833",
   "id": "iss072e159833",
   "by": "NASA"
  },
  "sun-limb": {
+  "say": "שקיעה מעל הגבול של סין ורוסיה, מתחנת החלל. יולי 2026.",
   "source": "https://images.nasa.gov/details/iss074e0795348",
   "id": "iss074e0795348",
   "by": "NASA"
  },
  "aurora": {
+  "say": "זוהר הקוטב הדרומי מעל האוקיינוס ההודי, מתחנת החלל. פברואר 2022.",
   "source": "https://images.nasa.gov/details/iss066e146457",
   "id": "iss066e146457",
   "by": "NASA"
  },
  "wheels": {
+  "say": "גלגלי התגובה של Europa Clipper, החללית שטסה אל צדק, בזמן ההרכבה. נובמבר 2022.",
   "source": "https://images.nasa.gov/details/PIA25495",
   "id": "PIA25495",
   "by": "NASA/JPL-Caltech"
  },
  "thrusters": {
+  "say": "הנחירים של חללית Dragon פולטים גז בדרך אל תחנת החלל. נובמבר 2023.",
   "source": "https://images.nasa.gov/details/iss070e022098",
   "id": "iss070e022098",
   "by": "NASA"
  },
  "cmg": {
+  "say": "ג'ירוסקופ חדש לתחנת החלל, במפרץ המטען של המעבורת Discovery. יולי 2005.",
   "source": "https://images.nasa.gov/details/iss011e11356",
   "id": "iss011e11356",
   "by": "NASA"
  },
  "cubesats": {
+  "say": "שני לוויינים קטנים של חברת Planet, רגע אחרי ששוחררו מתחנת החלל. אוגוסט 2014.",
   "source": "https://images.nasa.gov/details/iss040e103545",
   "id": "iss040e103545",
   "by": "NASA"
  },
  "horizon": {
+  "say": "האטמוספרה זוהרת מעל האוקיינוס ההודי, בחשיפה ארוכה מתחנת החלל. מאי 2021.",
   "source": "https://images.nasa.gov/details/iss065e081769",
   "id": "iss065e081769",
   "by": "NASA"
  },
  "star-trails": {
+  "say": "הכוכבים בחשיפה ארוכה מעל מערב אוסטרליה, מתחנת החלל. אוקטובר 2024.",
   "source": "https://images.nasa.gov/details/54054828189_08b2de91bc_o",
   "id": "54054828189_08b2de91bc_o",
   "by": "NASA"
  },
  "spin-test": {
+  "say": "החללית New Horizons מסתובבת בבדיקה, לפני השיגור אל פלוטו. נובמבר 2005.",
   "source": "https://images.nasa.gov/details/KSC-05pd2498",
   "id": "KSC-05pd2498",
   "by": "NASA"
  },
  "ldef": {
+  "say": "הלוויין LDEF על הזרוע של המעבורת Columbia, בדרך הביתה. מעל החוף של נמיביה, ינואר 1990.",
   "source": "https://images.nasa.gov/details/S32-85-029",
   "id": "S32-85-029",
   "by": "NASA"

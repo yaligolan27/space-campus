@@ -1,100 +1,120 @@
 {
  "salt-ponds": {
+  "say": "בריכות מלח בבוטסואנה, מתחנת החלל. מרץ 2007.",
   "source": "https://images.nasa.gov/details/iss014e15732",
   "id": "iss014e15732",
   "by": "NASA"
  },
  "bloom": {
+  "say": "פריחה של אצות זעירות במפרץ ביסקאיה, מהלוויין Terra. 4 במאי 2013.",
   "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001502",
   "id": "GSFC_20171208_Archive_e001502",
   "by": "NASA/Jeff Schmaltz, LANCE/EOSDIS MODIS Rapid Response Team, GSFC"
  },
  "red-fields": {
+  "say": "שדות עגולים באל-ג'וף שבערב הסעודית, מהלוויין Terra. פברואר 2020.",
   "source": "https://images.nasa.gov/details/PIA23955",
   "id": "PIA23955",
   "by": "NASA/METI/AIST/Japan Space Systems, and U.S./Japan ASTER Science Team"
  },
  "rover-dot": {
+  "say": "רכב המחקר Curiosity על מאדים, כפי שצילמה אותו החללית MRO ממסלול. מאי 2019.",
   "source": "https://images.nasa.gov/details/PIA23341",
   "id": "PIA23341",
   "by": "NASA/JPL-Caltech/University of Arizona"
  },
  "hubble-mirror": {
+  "say": "המראה הראשית של Hubble בזמן הליטוש, לפני הציפוי.",
   "source": "https://images.nasa.gov/details/8108126",
   "id": "8108126",
   "by": "NASA/MSFC"
  },
  "sombrero": {
+  "say": "גלקסיית הסומבררו, M104.",
   "source": "https://images.nasa.gov/details/PIA15226",
   "id": "PIA15226",
   "by": "NASA/ESA and The Hubble Heritage Team (STScI/AURA)"
  },
  "atoll": {
+  "say": "האטול Mataiva באוקיינוס השקט, מתחנת החלל. אוגוסט 2010.",
   "source": "https://images.nasa.gov/details/iss024e011914",
   "id": "iss024e011914",
   "by": "NASA"
  },
  "nile-night": {
+  "say": "אורות לאורך הנילוס, ולידו חצי האי סיני. מתחנת החלל, אוגוסט 2011.",
   "source": "https://images.nasa.gov/details/iss028e033124",
   "id": "iss028e033124",
   "by": "NASA"
  },
  "moon-edge": {
+  "say": "הקו שבין היום ללילה על הירח, כפי שצילם הצוות של Artemis II. 6 באפריל 2026.",
   "source": "https://images.nasa.gov/details/art002e009281",
   "id": "art002e009281",
   "by": "NASA"
  },
  "blue-air": {
+  "say": "סהר הירח מעל קצה האטמוספרה, מתחנת החלל. יולי 2011.",
   "source": "https://images.nasa.gov/details/iss028e020073",
   "id": "iss028e020073",
   "by": "NASA"
  },
  "himalaya": {
+  "say": "ההימלאיה המושלגת, ומאחוריה דרום סין. מתחנת החלל, יוני 2022.",
   "source": "https://images.nasa.gov/details/iss067e107529",
   "id": "iss067e107529",
   "by": "NASA"
  },
  "long-shadows": {
+  "say": "צללים של עננים בשקיעה מעל טנזניה, מתחנת החלל. ינואר 2023.",
   "source": "https://images.nasa.gov/details/iss068e040120",
   "id": "iss068e040120",
   "by": "NASA"
  },
  "low-sun": {
+  "say": "עמק קשמיר וההימלאיה, מתחנת החלל. פברואר 2024.",
   "source": "https://images.nasa.gov/details/iss070e091714",
   "id": "iss070e091714",
   "by": "NASA"
  },
  "river-plume": {
+  "say": "הנהר Paraíba do Sul בזמן שיטפון: המים החומים נושאים סחף אל הים. מהמעבורת Endeavour, ינואר 1996.",
   "source": "https://images.nasa.gov/details/sts072-738-019",
   "id": "sts072-738-019",
   "by": "NASA"
  },
  "dust": {
+  "say": "סופת אבק בסהרה, בגבול של אלג'יריה וניז'ר, מהמעבורת Endeavour. מאי 1992.",
   "source": "https://images.nasa.gov/details/s49-92-071",
   "id": "s49-92-071",
   "by": "NASA"
  },
  "volcano": {
+  "say": "הר הגעש Cleveland באלסקה. הראשון שדיווח על ההתפרצות היה אסטרונאוט בתחנת החלל. מאי 2006.",
   "source": "https://images.nasa.gov/details/iss013e24184",
   "id": "iss013e24184",
   "by": "NASA"
  },
  "glacier": {
+  "say": "הקרחון Viedma בארגנטינה נגמר באגם של מי הפשרה. מתחנת החלל, אפריל 2006.",
   "source": "https://images.nasa.gov/details/iss013e06947",
   "id": "iss013e06947",
   "by": "NASA"
  },
  "smoke": {
+  "say": "עשן של שריפת יער ליד הר הוד שבאורגון, מתחנת החלל. יולי 2026.",
   "source": "https://images.nasa.gov/details/iss075e0001471",
   "id": "iss075e0001471",
   "by": "NASA"
  },
  "nile-radar": {
+  "say": "המקום שבו הנילוס מתפצל לשני ענפים, צפונית לקהיר.",
   "source": "https://images.nasa.gov/details/PIA01836",
   "id": "PIA01836",
   "by": "NASA/JPL"
  },
  "delta": {
+  "say": "הדלתא של הנהר ססקצ'ואן בקנדה, מתחנת החלל. מאי 2007.",
   "source": "https://images.nasa.gov/details/iss015e07649",
   "id": "iss015e07649",
   "by": "NASA"
