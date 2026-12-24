@@ -82,12 +82,21 @@
   };
   /* A gauge: its name on the right, its value on the left, and under them a bar that fills from the right. mark: a limit, as a share. */
   L.meter = function (ctx, x, y, w, name, value, u, color, C, mark) {
-    K.text(ctx, name, x + w, y, C.muted, K.SMALL, 'right', true); K.text(ctx, value, x, y, color, K.LABEL, 'left', true);
+    var fit = shrink(ctx, w, [[name, value]]); K.text(ctx, name, x + w, y, C.muted, fit(K.SMALL), 'right', true); K.text(ctx, value, x, y, color, fit(K.LABEL), 'left', true);
     var by = y + 13; L.round(ctx, x, by, w, 7, 3.5, 'rgba(255,255,255,0.1)'); u = K.clamp(u, 0, 1); if (u > 0.005) L.round(ctx, x + w * (1 - u), by, Math.max(7, w * u), 7, 3.5, color);
     if (mark != null) { var mx = x + w * (1 - K.clamp(mark, 0, 1)); K.line(ctx, mx, by - 4, mx, by + 11, C.text, 2); }
   };
+  /* Where a block is too narrow for a name and its value side by side, the letters of the whole block get a little smaller, so that the two never touch.
+     Gives a function that turns a font into the one that fits. */
+  function shrink(ctx, w, rows) {
+    var u = 1; rows.forEach(function (q) { u = Math.min(u, (w - 10) / (L.wide(ctx, q[0], K.SMALL) + L.wide(ctx, q[1], K.LABEL))); }); u = Math.max(0.7, u);
+    return function (f) { return u > 0.99 ? f : f.replace(/[\d.]+px/, function (m) { return (parseFloat(m) * u).toFixed(1) + 'px'; }); };
+  }
   /* Rows of [name, value, colour] in a quiet block, the names on the right. Gives the height used. */
-  L.rows = function (ctx, x, y, w, rows, C, step) { rows.forEach(function (q, i) { var Y = y + i * (step || 22); K.text(ctx, q[0], x + w, Y, C.muted, K.SMALL, 'right', true); K.text(ctx, q[1], x, Y, q[2] || C.text, K.LABEL, 'left', true); }); return rows.length * (step || 22); };
+  L.rows = function (ctx, x, y, w, rows, C, step) {
+    var font = shrink(ctx, w, rows);
+    rows.forEach(function (q, i) { var Y = y + i * (step || 22); K.text(ctx, q[0], x + w, Y, C.muted, font(K.SMALL), 'right', true); K.text(ctx, q[1], x, Y, q[2] || C.text, font(K.LABEL), 'left', true); }); return rows.length * (step || 22);
+  };
   L.legend = function (ctx, rows, x, y, x0, C) {
     var X = x; rows.forEach(function (r) { var tw = L.wide(ctx, r[1], K.SMALL); if (X < x && X - 16 - tw < x0) { X = x; y += 19; } L.round(ctx, X - 12, y - 5, 12, 10, 3, r[0]); K.text(ctx, r[1], X - 17, y, C.muted, K.SMALL, 'right', true); X -= tw + 34; }); return y;
   };

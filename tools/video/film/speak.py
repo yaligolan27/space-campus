@@ -39,12 +39,29 @@ def spoken(s): return re.sub(r"\s+", " ", re.sub(r"\|\w+\|", "", re.sub(r"[א-ת
 
 
 # ---- the text and what was heard, as plain letters: numbers in words, and in Hebrew the spellings of one sound taken as one ----
-NUM = {"he": {"0": "אפס", "1": "אחת", "2": "שתי", "3": "שלוש", "4": "ארבע", "5": "חמש", "10": "עשר", "12": "שניםעשר", "30": "שלושים", "40": "ארבעים", "50": "חמישים", "60": "שישים", "90": "תשעים", "100": "מאה", "700": "שבעמאות", "2016": "אלפייםוששעשרה"},
-       "en": {"1": "one", "2": "two", "3": "three", "4": "four", "10": "ten", "12": "twelve", "30": "thirty", "700": "sevenhundred", "2016": "twentysixteen"}}
+NUM = {"he": {"0": "אפס", "1": "אחת", "2": "שתי", "3": "שלוש", "4": "ארבע", "5": "חמש", "10": "עשר", "12": "שניםעשר", "30": "שלושים", "40": "ארבעים", "50": "חמישים", "60": "שישים", "90": "תשעים", "100": "מאה", "700": "שבעמאות", "2016": "אלפייםוששעשרה"}}
 def letters(s, lang):
-    s = re.sub(r"\d+", lambda m: NUM[lang].get(m[0], m[0]), s.lower())
+    s = re.sub(r"\d+", lambda m: NUM.get(lang, {}).get(m[0], m[0]), s.lower())
     return re.sub(r"[^א-ת0-9]", "", s).translate(str.maketrans("ךםןףץ", "כמנפצ")) if lang == "he" else re.sub(r"[^a-z0-9]", "", s)
 def loose(s, lang): return letters(s, lang) if lang == "en" else re.sub(r"[ויא]", "", letters(s, lang)).replace("כ", "ק").replace("ת", "ט").replace("ס", "ש") or letters(s, lang)
+
+
+# In English the listener writes numbers as digits ("600", "1968"), and the text has them in words. Of all the ways to say a number, the one that stands in the text is taken.
+UNITS = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(); TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
+def cardinal(n, link=""):
+    if n < 20: return UNITS[n]
+    if n < 100: return TENS[n // 10 - 2] + (" " + UNITS[n % 10] if n % 10 else "")
+    for size, name in ((10 ** 9, "billion"), (10 ** 6, "million"), (1000, "thousand"), (100, "hundred")):
+        if n >= size: rest = n % size; return f"{cardinal(n // size, link)} {name}" + (f"{link if rest < 100 else ''} {cardinal(rest, link)}" if rest else "")
+def in_words(word, text):
+    """a heard word with digits in it -> the words that were said. text: the letters of the whole text"""
+    m = re.search(r"\d[\d,]*(\.\d+)?", word)
+    if not m: return word
+    whole, part = m[0].replace(",", "").split(".") if m[1] else (m[0].replace(",", ""), ""); n = int(whole)
+    if n >= 10 ** 12: return word
+    ways = [cardinal(n), cardinal(n, " and")] + ([f"{cardinal(n // 100)} {cardinal(n % 100) if n % 100 > 9 else 'oh ' + UNITS[n % 100] if n % 100 else 'hundred'}"] if 1000 < n < 10000 and n % 1000 else []) + [" ".join(UNITS[int(c)] for c in whole)]
+    ways += ["a" + w[3:] for w in ways if w.startswith("one ")]; tail = "".join(" " + UNITS[int(c)] for c in part); ways = [w + (" point" + tail if part else "") for w in ways]
+    best = max((w for w in ways if letters(w, "en") in text), key=len, default=ways[0]); after = word[m.end():].replace("%", " percent").replace("°", " degrees"); return f"{word[:m.start()]} {best} {after}"
 
 
 def listen(files, lang):
@@ -68,9 +85,11 @@ def match(text, heard, lang):
     want = clean(text).split(" "); A, own = "", []
     for i, w in enumerate(want):
         l = loose(w, lang); A += l; own += [i] * len(l)
-    B, at = "", []
+    B, at = "", []; heard = [list(h) for h in heard]
+    for i in range(len(heard) - 1, 0, -1):               # "6 ,000" is one number
+        if re.match(r",\d{3}", heard[i][0]) and heard[i - 1][0][-1:].isdigit(): heard[i - 1][0] += heard[i][0]; heard[i - 1][2] = heard[i][2]; del heard[i]
     for w, a, b in heard:
-        l = loose(w, lang)
+        l = loose(in_words(w, A) if lang == "en" else w, lang)
         for k in range(len(l)): at.append(a + (b - a) * k / max(1, len(l)))
         B += l
     last = heard[-1][2] if heard else 0; blocks = [b for b in difflib.SequenceMatcher(None, A, B, autojunk=False).get_matching_blocks() if b.size]; got = {i + k: at[j + k] for i, j, n in blocks for k in range(n)}
@@ -162,6 +181,8 @@ def main():
     pick, again = [r for r in o.rows.split(",") if r], [r for r in o.again.split(",") if r]; rows = [r for r in d["rows"] if not pick or r[0] in pick]; book = work / f"takes-{'-'.join(pick) or 'all'}.json"; takes = {}
     for f in sorted(work.glob("takes*.json")): [takes.setdefault(k, []).extend(g for g in v if g["file"] not in [x["file"] for x in takes.get(k, [])]) for k, v in json.loads(f.read_text()).items()]
     said = lambda r: r[2] if he else r[1]; key = lambda r: f"{r[0]}-{o.lang}-{tag}-{hashlib.md5(spoken(said(r)).encode()).hexdigest()[:8]}"; model = None
+    for r in rows:
+        for g in takes.get(key(r), []): fit, g["bad"], *_ = match(said(r), g["words"], o.lang); g["fit"] = round(fit, 4)
     for turn in range(TRIES):                             # everything is recorded, then listened to at once, and what did not fit is recorded again
         need = [r for r in rows if not takes.get(key(r)) or (turn == 0 and r[0] in again) or max(g["fit"] for g in takes[key(r)]) < min(GOOD, 1 - 3 / len(loose(clean(said(r)), o.lang)))]; new = []
         if not need or o.only_clock: break

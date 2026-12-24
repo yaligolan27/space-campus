@@ -4,635 +4,878 @@
  "h": 720,
  "lang": "en",
  "screen": "he",
- "duration": 289.797,
- "voice": "Microsoft neural voice en-US-AndrewMultilingualNeural (Edge read-aloud)",
+ "duration": 398.555,
+ "voice": "VoxCPM2 (OpenBMB, Apache-2.0), a narrator made from a description in words",
  "rows": [
   {
-   "id": "o1",
+   "id": "s0",
    "t": 0.7,
-   "d": 16.344,
-   "off": 0.094,
-   "file": "o1-2dcd82ed53.mp3",
+   "d": 26.05,
+   "off": 0,
+   "file": "s0-en-ef8478-b067f638-7.wav",
    "cues": {
-    "bus": 6.278,
-    "none": 9.732,
-    "plan": 16.278
+    "full": 9.36,
+    "out": 19.0,
+    "know": 22.63
    },
-   "say": "April, nineteen eighty-four. A space shuttle lets go of a cylinder as long as a bus. It weighs almost ten tons. It has no engine, no wheels, and no radio. The plan is simple. In a year, somebody will come and take it home.",
-   "cap": "אפריל 1984. מעבורת חלל משחררת גליל באורך של אוטובוס. הוא שוקל כמעט עשרה טון. אין לו מנוע, אין לו גלגלים ואין לו רדיו. התוכנית פשוטה: בעוד שנה מישהו יבוא וייקח אותו הביתה."
+   "say": "Topic five: emptying a wheel, and other ways to turn. In the last topic we saw that the wheels fill up, and that their rotation has to be taken out of the satellite. To do that, we have to push something that is outside. In this film we will see what there is to push against in space, and what it costs.",
+   "cap": "נושא 5: לרוקן גלגל, ועוד דרכים להסתובב. בנושא הקודם ראינו שהגלגלים מתמלאים, ושצריך להוציא את הסיבוב שלהם אל מחוץ ללוויין. כדי לעשות את זה חייבים לדחוף משהו שנמצא בחוץ. בסרטון הזה נראה את מה אפשר לדחוף בחלל, וכמה זה עולה."
   },
   {
-   "id": "o2",
-   "t": 18.744,
-   "d": 18.965,
-   "off": 0.108,
-   "file": "o2-abb7ec96bc.mp3",
+   "id": "s1",
+   "t": 27.65,
+   "d": 22.65,
+   "off": 0,
+   "file": "s1-en-ef8478-9c2fb866-7.wav",
    "cues": {
-    "stop": 23.18,
-    "back": 30.169,
-    "down": 35.518
+    "one": 30.77,
+    "two": 34.84,
+    "three": 38.87,
+    "four": 42.61,
+    "five": 46.22
    },
-   "say": "But nobody comes. The flight is delayed, and then all the shuttles stop flying. One year passes, two, five. Only in January, nineteen ninety, a shuttle comes back for it. And the cylinder stands exactly as they left it: one end down to the Earth, and the other end up.",
-   "cap": "אבל אף אחד לא בא. הטיסה נדחית, ואז כל המעבורות מפסיקות לטוס. עוברת שנה, שנתיים, חמש. רק בינואר 1990 חוזרת אליו מעבורת. והגליל עומד בדיוק כמו שהשאירו אותו: קצה אחד למטה, אל כדור הארץ, והשני למעלה."
+   "say": "There are five parts. First, how to push against the magnetic field of the Earth. Then, how that empties the wheels without any fuel. After that, what it costs to turn with fuel. Then, a way to make a wheel much stronger. And finally, how gravity can hold a satellite for free.",
+   "cap": "בסרטון יש חמישה חלקים. קודם, איך נשענים על השדה המגנטי של כדור הארץ. אחר כך, איך זה מרוקן את הגלגלים בלי דלק. אחרי זה, כמה עולה להסתובב בעזרת דלק. אחר כך, איך הופכים גלגל לחזק הרבה יותר. ולבסוף, איך הכבידה מחזיקה לוויין בחינם."
   },
   {
-   "id": "o3",
-   "t": 39.409,
-   "d": 5.04,
-   "off": 0.108,
-   "file": "o3-c4f1d8897a.mp3",
+   "id": "a1",
+   "t": 51.5,
+   "d": 28.83,
+   "off": 0,
+   "file": "a1-en-ef8478-0d041bd4-7.wav",
    "cues": {
-    "who": 43.63
+    "needle": 57.043,
+    "rod": 65.635,
+    "on": 70.563,
+    "term": 78.891
    },
-   "say": "Almost six years. No engine, and no wheels. So who was holding it?",
-   "cap": "כמעט שש שנים. בלי מנוע ובלי גלגלים. אז מי החזיק אותו?"
+   "say": "The first thing we can push against is the Earth's magnetic field. It turns the needle of a compass, and nobody touches it. We can turn a whole satellite the same way. We take an iron rod, wrap a wire around it, and switch on a current. Now the rod is a magnet, and the field turns it together with the satellite. This is a magnetic torquer.",
+   "cap": "הדבר הראשון שאפשר להישען עליו הוא השדה המגנטי של כדור הארץ. הוא מסובב מחט של מצפן, בלי שאף אחד נוגע בה. ככה אפשר לסובב גם לוויין שלם. לוקחים מוט ברזל, מלפפים סביבו חוט, ומזרימים חשמל. עכשיו המוט הוא מגנט, והשדה מסובב אותו יחד עם הלוויין. זה מוט מגנטי."
   },
   {
-   "id": "p1",
-   "t": 47.049,
-   "d": 19.839,
-   "off": 0.108,
-   "file": "p1-a6b63e07a2.mp3",
+   "id": "a2",
+   "t": 81.93,
+   "d": 18.36,
+   "off": 0,
+   "file": "a2-en-ef8478-662cbe70-7.wav",
    "cues": {
-    "full": 50.598,
-    "out": 58.864,
-    "three": 65.45
+    "square": 87.022,
+    "never": 92.674,
+    "other": 99.101
    },
-   "say": "Our own satellite has wheels, and in the last topic they were full. Here is the trap. Nothing inside can empty them. What one part loses, another part gets. To take momentum out, you have to push something that is outside. And out there, there is no air, and no ground. Only three things are left.",
-   "cap": "ללוויין שלנו יש גלגלים, ובנושא הקודם הם התמלאו. והנה המלכוד: שום דבר בפנים לא יכול לרוקן אותם. מה שחלק אחד מאבד, חלק אחר מקבל. כדי להוציא תנע חייבים לדחוף משהו שנמצא בחוץ. ובחוץ אין אוויר ואין קרקע. נשארו רק שלושה דברים."
-  },
-  {
-   "id": "m1",
-   "t": 69.088,
-   "d": 21.277,
-   "off": 0.108,
-   "file": "m1-e2fa64813b.mp3",
-   "cues": {
-    "needle": 75.513,
-    "on": 82.61,
-    "term": 89.33
-   },
-   "say": "The first one is the magnetic field of the Earth, the one that guides the polar lights. It turns the needle of a compass, and nobody touches it. So we take a rod of iron, with a wire around it, and switch on a current. Now the rod is a needle too. But this one, we can turn off, or turn around. It is called a magnetorquer.",
-   "cap": "הראשון הוא השדה המגנטי של כדור הארץ, זה שמכוון את הזוהר ליד הקטבים. הוא מסובב מחט של מצפן, ואף אחד לא נוגע בה. אז לוקחים מוט ברזל עם חוט סביבו, ומדליקים זרם. עכשיו גם המוט הוא מחט. אבל את זו אפשר לכבות, או להפוך. קוראים לה מוט מגנטי."
-  },
-  {
-   "id": "m2",
-   "t": 92.365,
-   "d": 23.481,
-   "off": 0.108,
-   "file": "m2-bb7aadc85e.mp3",
-   "cues": {
-    "square": 95.026,
-    "never": 98.722,
-    "turn": 102.956,
-    "empty": 108.79
-   },
-   "say": "It has one catch. The push always comes out square to the field. Around the field itself, it can never turn you. But fly a quarter of an orbit, and the field points another way. What was impossible here, is possible there. So the wheels empty in steps. After about forty minutes, almost nothing is left in them, and it cost only electricity.",
-   "cap": "יש לו מלכוד אחד. הדחיפה יוצאת תמיד בזווית ישרה לשדה. סביב השדה עצמו הוא לא מסובב אף פעם. אבל טסים רבע הקפה, והשדה פונה לכיוון אחר. מה שלא היה אפשר כאן, אפשר שם. לכן הגלגלים מתרוקנים במדרגות. אחרי כארבעים דקות כמעט לא נשאר בהם כלום, וזה עלה רק חשמל."
-  },
-  {
-   "id": "n1",
-   "t": 117.746,
-   "d": 18.575,
-   "off": 0.108,
-   "file": "n1-40f611df44.mp3",
-   "cues": {
-    "push": 124.937,
-    "have": 131.294,
-    "all": 133.875
-   },
-   "say": "Why does it take so long? The rod is thirty units strong, and the field is thirty millionths of a tesla. Together, that is less than one thousandth of a newton metre. A wheel is a hundred times stronger. The wheels hold two units of momentum. Divide, and you get thirty-seven minutes.",
-   "cap": "למה זה לוקח כל כך הרבה זמן? המוט הוא של 30 אמפר-מטר רבוע, והשדה 30 מיליוניות טסלה. יחד זה פחות מאלפית ניוטון-מטר. גלגל חזק פי מאה. בגלגלים יש 2 ניוטון-מטר-שנייה. מחלקים, ומקבלים 37 דקות."
-  },
-  {
-   "id": "g1",
-   "t": 138.721,
-   "d": 24.126,
-   "off": 0.108,
-   "file": "g1-dadc11bbeb.mp3",
-   "cues": {
-    "gram": 147.767,
-    "forty": 152.162,
-    "kg": 156.665,
-    "save": 162.001
-   },
-   "say": "The second thing is gas, that we carry with us and throw out. It is strong, and it works everywhere. One turn costs less than six grams of fuel, like a spoon of sugar. But our satellite turns forty times a day, for seven years. That makes five hundred and eighty-two kilograms, more than the satellite itself. So the gas is kept for emergencies.",
-   "cap": "הדבר השני הוא גז, שאנחנו מביאים איתנו וזורקים החוצה. הוא חזק, ועובד בכל מקום. סיבוב אחד עולה פחות משישה גרם דלק, כמו כפית סוכר. אבל הלוויין שלנו מסתובב ארבעים פעם ביום, במשך שבע שנים. אלה 582 ק\"ג, יותר מהלוויין עצמו. לכן את הגז שומרים למקרי חירום."
-  },
-  {
-   "id": "c1",
-   "t": 164.848,
-   "d": 22.271,
-   "off": 0.081,
-   "file": "c1-acfe82bb77.mp3",
-   "cues": {
-    "tilt": 174.189,
-    "times": 182.442,
-    "term": 185.439
-   },
-   "say": "So the turning stays with the wheels. And for a really heavy body, like the space station, there is a stronger trick. You do not speed the wheel up. You tilt it. All the momentum that is already in it has to change direction, and it pushes back. Even our small wheel would be fourteen times stronger this way. This is a control moment gyroscope.",
-   "cap": "אז הסיבוב נשאר אצל הגלגלים. ולגוף כבד באמת, כמו תחנת החלל, יש טריק חזק יותר. לא מאיצים את הגלגל. מטים אותו. כל התנע שכבר יש בו חייב להחליף כיוון, והוא דוחף בחזרה. אפילו הגלגל הקטן שלנו היה חזק כך פי 14. זה ג'ירוסקופ בקרה."
+   "say": "But it has one limit. The magnet always turns the satellite around an axis at a right angle to the field. Around the line of the field itself, it can do nothing. A stronger current will not help, and neither will a different rod.",
+   "cap": "אבל יש לזה מגבלה אחת. המגנט מסובב את הלוויין תמיד סביב ציר שנמצא בזווית ישרה לשדה. סביב הקו של השדה עצמו הוא לא יכול לעשות כלום. גם זרם חזק יותר לא יעזור, וגם לא מוט אחר."
   },
   {
    "id": "b1",
-   "t": 189.119,
-   "d": 17.876,
-   "off": 0.081,
-   "file": "b1-3a2cb269e9.mp3",
+   "t": 104.89,
+   "d": 31.775,
+   "off": 0,
+   "file": "b1-en-ef8478-40837510-7.wav",
    "cues": {
-    "long": 197.009,
-    "more": 199.643,
-    "up": 203.555
+    "slow": 108.43,
+    "field": 118.82,
+    "fly": 127.36,
+    "later": 134.65
    },
-   "say": "And the third thing is the pull of the Earth. It is a little stronger near the ground, and a little weaker higher up. So when a body is long, its lower end is pulled a little more. This small difference turns it, until it stands upright. It costs nothing, and it never runs out.",
-   "cap": "והדבר השלישי הוא המשיכה של כדור הארץ. היא קצת יותר חזקה קרוב לקרקע, וקצת יותר חלשה גבוה. לכן בגוף ארוך, הקצה התחתון נמשך קצת יותר. ההפרש הקטן הזה מסובב אותו, עד שהוא עומד זקוף. זה לא עולה כלום, וזה לא נגמר."
+   "say": "Now let's empty the wheels. The motors slow them down, and at the same time the magnets hold the satellite, so that it doesn't start to turn. This way the rotation goes out, to the Earth. At every moment one axis is blocked, the axis of the field. But the satellite keeps flying, and the field around it changes direction. What is blocked now will be open a quarter of an orbit later.",
+   "cap": "עכשיו אפשר לרוקן את הגלגלים. המנועים מאטים אותם, ובאותו זמן המגנטים מחזיקים את הלוויין, כדי שלא יתחיל להסתובב. כך הסיבוב עובר החוצה, אל כדור הארץ. בכל רגע יש ציר אחד חסום, הציר של השדה. אבל הלוויין ממשיך לטוס, והשדה סביבו מחליף כיוון. מה שחסום עכשיו ייפתח בעוד רבע הקפה."
   },
   {
    "id": "b2",
-   "t": 208.796,
-   "d": 14.395,
-   "off": 0.108,
-   "file": "b2-f3afb8d59f.mp3",
+   "t": 137.665,
+   "d": 29.785,
+   "off": 0,
+   "file": "b2-en-ef8478-744ab370-7.wav",
    "cues": {
-    "swing": 213.715,
-    "damper": 215.422,
-    "still": 222.68
+    "graph": 138.565,
+    "forty": 143.115,
+    "weak": 152.135,
+    "weaker": 156.735,
+    "ocean": 162.905
    },
-   "say": "But nothing stops it there. It swings past the line, and back again, like a pendulum. So you add a damper, a small device that swallows a little of every swing. After a few hours, it stands almost still.",
-   "cap": "אבל שום דבר לא עוצר אותו שם. הוא חולף על פני הקו וחוזר, כמו מטוטלת. אז מוסיפים משכך, מתקן קטן שבולע קצת מכל תנודה. אחרי כמה שעות הוא עומד כמעט בלי לזוז."
+   "say": "The graph shows how much rotation is left in the wheels. After about forty minutes they are almost empty, and all it took was electricity from the Sun. A magnet is a hundred times weaker than a wheel. But the pushes that fill the wheels are even weaker, so it is enough. Our satellite does it once a day, over the ocean, when there is nothing to photograph.",
+   "cap": "הגרף מראה כמה סיבוב נשאר בגלגלים. אחרי כ-40 דקות הם כמעט ריקים, וכל מה שנדרש הוא חשמל מהשמש. מגנט חלש פי 100 מגלגל. אבל הדחיפות שממלאות את הגלגלים חלשות עוד יותר, ולכן זה מספיק. הלוויין שלנו עושה את זה פעם ביום, מעל האוקיינוס, כשאין מה לצלם."
+  },
+  {
+   "id": "c1",
+   "t": 171.25,
+   "d": 32.865,
+   "off": 0,
+   "file": "c1-en-ef8478-c81a6826-7.wav",
+   "cues": {
+    "fire": 177.43,
+    "gram": 187.89,
+    "forty": 194.31,
+    "kg": 198.99
+   },
+   "say": "The second thing we can push is gas that we bring with us. Two small thrusters throw it out, and the satellite turns. They are strong, and they work everywhere. One turn from field to field costs less than six grams of fuel, like a teaspoon of sugar. But our satellite makes forty turns a day, for seven years. Together that is five hundred and eighty-two kilograms, more than the whole satellite.",
+   "cap": "הדבר השני שאפשר לדחוף הוא גז שהבאנו איתנו. שני נחירים קטנים פולטים אותו, והלוויין מסתובב. הם חזקים, והם עובדים בכל מקום. סיבוב אחד משדה לשדה עולה פחות מ-6 גרם של דלק, כמו כפית סוכר. אבל הלוויין שלנו עושה 40 סיבובים ביום, במשך 7 שנים. ביחד אלה 582 ק\"ג, יותר מהלוויין כולו."
+  },
+  {
+   "id": "c2",
+   "t": 205.315,
+   "d": 24.625,
+   "off": 0,
+   "file": "c2-en-ef8478-97252069-7.wav",
+   "cues": {
+    "back": 212.055,
+    "gone": 216.635,
+    "w": 222.085,
+    "m": 224.245,
+    "g": 226.765
+   },
+   "say": "A wheel does the same work and burns nothing, because when the satellite stops, the wheel gets its rotation back. Gas that flew away never comes back. So each one has its own job. The wheels turn the satellite, the magnets empty the wheels, and the thrusters are kept for the orbit and for emergencies.",
+   "cap": "גלגל עושה את אותה עבודה ולא שורף כלום, כי כשהלוויין נעצר הגלגל חוזר למהירות שלו. גז שנפלט כבר לא חוזר. לכן לכל אחד יש תפקיד משלו. הגלגלים מסובבים את הלוויין, המגנטים מרוקנים את הגלגלים, ואת הנחירים שומרים למסלול ולמקרי חירום."
+  },
+  {
+   "id": "d1",
+   "t": 231.34,
+   "d": 35.205,
+   "off": 0,
+   "file": "d1-en-ef8478-06b615a7-7.wav",
+   "cues": {
+    "iss": 234.867,
+    "tilt": 246.07,
+    "push": 252.402,
+    "times": 260.602,
+    "term": 264.479
+   },
+   "say": "And what if the body is really heavy, like the space station, with its four hundred tons? There, nobody speeds the wheels up. They always spin at the same speed, and a motor tilts them. All the rotation in the wheel has to change direction, and that turns the whole station. Try to tilt a spinning bicycle wheel, and you will feel it. Even our small wheel would be fourteen times stronger this way. It is called a control moment gyroscope.",
+   "cap": "ומה אם הגוף כבד באמת, כמו תחנת החלל, ששוקלת יותר מ-400 טון? שם לא מאיצים את הגלגלים. הם מסתובבים תמיד באותה מהירות, ומנוע מטה אותם. כל הסיבוב שבתוך הגלגל חייב להחליף כיוון, וזה מסובב את כל התחנה. נסו פעם להטות גלגל אופניים מסתובב, ותרגישו את זה. אפילו הגלגל הקטן שלנו היה חזק כך פי 14. למתקן כזה קוראים ג'ירוסקופ בקרה."
   },
   {
    "id": "e1",
-   "t": 225.191,
-   "d": 11.519,
-   "off": 0.108,
-   "file": "e1-41394ac200.mp3",
+   "t": 271.345,
+   "d": 34.55,
+   "off": 0,
+   "file": "e1-en-ef8478-ca534553-7.wav",
    "cues": {
-    "long": 228.753,
-    "earth": 235.07
+    "near": 279.086,
+    "more": 284.445,
+    "up": 289.443,
+    "swing": 294.344,
+    "damper": 298.098,
+    "still": 304.6
    },
-   "say": "And that is the whole secret of the cylinder. Nine metres long, one end down, and one small damper inside. For almost six years, the Earth itself was holding it.",
-   "cap": "וזה כל הסוד של הגליל. תשעה מטרים, קצה אחד למטה, ומשכך אחד קטן בפנים. כמעט שש שנים כדור הארץ עצמו החזיק אותו."
+   "say": "The third thing that works from outside is gravity. The Earth pulls harder on what is closer to it. So in a long body, the lower end is pulled a little more than the upper end, and this turns the body until it stands upright. But there is nothing to stop it, so it swings like a pendulum. That is why we add a damper, which makes every swing a little smaller. After a few hours the body is almost still.",
+   "cap": "הדבר השלישי שפועל מבחוץ הוא הכבידה. כדור הארץ מושך חזק יותר את מה שקרוב אליו. לכן בגוף ארוך, הקצה התחתון נמשך קצת יותר מהקצה העליון, וזה מסובב את הגוף עד שהוא עומד זקוף. אבל אין מה שיעצור אותו, ולכן הוא מתנדנד כמו מטוטלת. בגלל זה מוסיפים משכך, מתקן שמקטין כל תנודה קצת. אחרי כמה שעות הגוף כמעט לא זז."
   },
   {
    "id": "e2",
-   "t": 239.01,
-   "d": 19.839,
-   "off": 0.108,
-   "file": "e2-22ef9aef97.mp3",
+   "t": 307.095,
+   "d": 38.385,
+   "off": 0,
+   "file": "e2-en-ef8478-5c50c6b9-7.wav",
    "cues": {
-    "rough": 242.8,
-    "w": 253.297,
-    "m": 254.587,
-    "g": 256.375
+    "ldef": 313.495,
+    "six": 321.035,
+    "down": 325.335,
+    "rough": 332.105,
+    "need": 338.885
    },
-   "say": "So why do we not do the same? Because gravity holds you only roughly, to a few degrees, and only downward. To photograph a field, we need five hundredths of a degree. So everyone gets the job they are good at. The wheels turn. The magnets empty them. And the gas waits for the day that something goes wrong.",
-   "cap": "אז למה אנחנו לא עושים אותו דבר? כי הכבידה מחזיקה רק בערך, עד כמה מעלות, ורק כלפי מטה. כדי לצלם שדה אנחנו צריכים חמש מאיות המעלה. לכן כל אחד מקבל את התפקיד שהוא טוב בו. הגלגלים מסובבים. המגנטים מרוקנים אותם. והגז מחכה ליום שבו משהו משתבש."
+   "say": "Here is an example. In nineteen eighty-four a space shuttle released this cylinder, almost ten tons, with no engine and no wheels. It stayed up there for almost six years, and all that time one end was facing down, to the Earth. Gravity alone held it. But gravity holds only roughly, to a few degrees, and only straight down. Our camera needs five hundredths of a degree. So for us, gravity is not enough.",
+   "cap": "הנה דוגמה. בשנת 1984 שחררה מעבורת חלל את הגליל הזה, כמעט 10 טון, בלי מנוע ובלי גלגלים. הוא נשאר שם כמעט שש שנים, וכל הזמן הזה קצה אחד שלו פנה למטה, אל כדור הארץ. רק הכבידה החזיקה אותו. אבל הכבידה מחזיקה רק בערך, עד כמה מעלות, ורק ישר למטה. המצלמה שלנו צריכה דיוק של 0.05 מעלות. לכן בשבילנו הכבידה לא מספיקה."
   },
   {
-   "id": "t1",
-   "t": 260.948,
-   "d": 8.051,
-   "off": 0.188,
-   "file": "t1-a089ec77cf.mp3",
+   "id": "r1",
+   "t": 347.08,
+   "d": 27.785,
+   "off": 0,
+   "file": "r1-en-ef8478-2a62b9a8-7.wav",
    "cues": {
-    "one": 262.736
+    "one": 349.99,
+    "two": 356.05,
+    "three": 363.2,
+    "four": 366.68,
+    "five": 370.15
    },
-   "say": "Three things to take with you. To take momentum out, push something outside: the magnetic field, gas, or the pull of the Earth.",
-   "cap": "שלושה דברים לקחת. כדי להוציא תנע דוחפים משהו שנמצא בחוץ: השדה המגנטי, גז, או המשיכה של כדור הארץ."
+   "say": "Let's go over it once more. A magnet pushes against the Earth's field, but never around the field itself. Along the orbit the field changes direction, and so the wheels are emptied without fuel. Gas is strong, but it doesn't come back. Tilting a wheel is much stronger than speeding it up. And gravity holds a long body upright, roughly, for free.",
+   "cap": "נסכם. מגנט נשען על השדה של כדור הארץ, אבל אף פעם לא סביב השדה עצמו. לאורך המסלול השדה מחליף כיוון, וכך הגלגלים מתרוקנים בלי דלק. גז הוא חזק, אבל הוא לא חוזר. להטות גלגל זה חזק הרבה יותר מאשר להאיץ אותו. והכבידה מחזיקה גוף ארוך זקוף, בערך, ובחינם."
   },
   {
-   "id": "t2",
-   "t": 269.799,
-   "d": 5.712,
-   "off": 0.081,
-   "file": "t2-127dbed016.mp3",
+   "id": "r2",
+   "t": 376.365,
+   "d": 20.19,
+   "off": 0,
+   "file": "r2-en-ef8478-2088b5b0-7.wav",
    "cues": {
-    "two": 269.799
+    "turn": 377.065,
+    "sim": 380.205,
+    "guess": 388.955
    },
-   "say": "A magnet works for free, but never around the field itself. So it takes patience.",
-   "cap": "מגנט עובד בחינם, אבל אף פעם לא סביב השדה עצמו. לכן צריך סבלנות."
-  },
-  {
-   "id": "t3",
-   "t": 276.312,
-   "d": 4.852,
-   "off": 0.108,
-   "file": "t3-431331f2cc.mp3",
-   "cues": {
-    "three": 276.312
-   },
-   "say": "And fuel is strong, but it runs out. So the turning belongs to the wheels.",
-   "cap": "והדלק חזק, אבל הוא נגמר. לכן הסיבובים שייכים לגלגלים."
-  },
-  {
-   "id": "t4",
-   "t": 282.364,
-   "d": 5.833,
-   "off": 0.108,
-   "file": "t4-426514cd03.mp3",
-   "cues": {},
-   "say": "Now switch the magnet on yourself, and find the one direction where it does nothing at all.",
-   "cap": "עכשיו הדליקו את המגנט בעצמכם, ומצאו את הכיוון היחיד שבו הוא לא עושה כלום."
+   "say": "And now it's your turn. In the first demonstration there is a magnet inside the satellite, and you turn the field around it. Before you start, try to guess: if the field points straight down, to the ground, around which line can no magnet turn the satellite?",
+   "cap": "ועכשיו תורכם. בהדגמה הראשונה יש מגנט בתוך הלוויין, ואתם מסובבים את השדה סביבו. לפני שמתחילים, נסו לנחש: אם השדה פונה ישר למטה, אל הקרקע, סביב איזה קו שום מגנט לא יצליח לסובב את הלוויין?"
   }
  ],
  "caps": [
   [
-   0.6,
-   5.728,
+   0.62,
+   6.545,
    [
-    "אפריל 1984. מעבורת חלל משחררת",
-    "גליל באורך של אוטובוס."
+    "נושא 5: לרוקן גלגל, ועוד דרכים להסתובב."
    ]
   ],
   [
-   5.728,
-   11.916,
+   6.545,
+   11.02,
    [
-    "הוא שוקל כמעט עשרה טון. אין לו מנוע,",
-    "אין לו גלגלים ואין לו רדיו."
+    "בנושא הקודם ראינו שהגלגלים מתמלאים,"
    ]
   ],
   [
-   11.916,
-   17.394,
+   11.02,
+   15.586,
    [
-    "התוכנית פשוטה: בעוד שנה מישהו",
-    "יבוא וייקח אותו הביתה."
+    "ושצריך להוציא את הסיבוב שלהם אל מחוץ ללוויין."
    ]
   ],
   [
-   18.644,
-   24.608,
+   15.586,
+   20.544,
    [
-    "אבל אף אחד לא בא. הטיסה נדחית,",
-    "ואז כל המעבורות מפסיקות לטוס."
+    "כדי לעשות את זה חייבים לדחוף משהו שנמצא בחוץ."
    ]
   ],
   [
-   24.608,
-   30.3,
+   20.544,
+   27.1,
    [
-    "עוברת שנה, שנתיים, חמש. רק",
-    "בינואר 1990 חוזרת אליו מעבורת."
+    "בסרטון הזה נראה את מה אפשר לדחוף בחלל, וכמה זה עולה."
    ]
   ],
   [
-   30.3,
-   38.059,
+   27.57,
+   30.778,
    [
-    "והגליל עומד בדיוק כמו שהשאירו אותו: קצה",
-    "אחד למטה, אל כדור הארץ, והשני למעלה."
+    "בסרטון יש חמישה חלקים."
    ]
   ],
   [
-   39.309,
-   44.799,
+   30.778,
+   34.858,
    [
-    "כמעט שש שנים. בלי מנוע ובלי",
-    "גלגלים. אז מי החזיק אותו?"
+    "קודם, איך נשענים על השדה המגנטי של כדור הארץ."
    ]
   ],
   [
-   46.949,
-   51.334,
+   34.858,
+   38.891,
    [
-    "ללוויין שלנו יש גלגלים,",
-    "ובנושא הקודם הם התמלאו."
+    "אחר כך, איך זה מרוקן את הגלגלים בלי דלק."
    ]
   ],
   [
-   51.334,
-   55.636,
+   38.891,
+   42.62,
    [
-    "והנה המלכוד: שום דבר בפנים לא יכול לרוקן אותם."
+    "אחרי זה, כמה עולה להסתובב בעזרת דלק."
    ]
   ],
   [
-   55.636,
-   62.42,
+   42.62,
+   46.242,
    [
-    "מה שחלק אחד מאבד, חלק אחר מקבל. כדי להוציא",
-    "תנע חייבים לדחוף משהו שנמצא בחוץ."
+    "אחר כך, איך הופכים גלגל לחזק הרבה יותר."
    ]
   ],
   [
-   62.42,
-   67.238,
+   46.242,
+   50.65,
    [
-    "ובחוץ אין אוויר ואין קרקע.",
-    "נשארו רק שלושה דברים."
+    "ולבסוף, איך הכבידה מחזיקה לוויין בחינם."
    ]
   ],
   [
-   68.988,
-   75.013,
+   51.42,
+   54.151,
    [
-    "הראשון הוא השדה המגנטי של כדור הארץ,",
-    "זה שמכוון את הזוהר ליד הקטבים."
+    "הדבר הראשון שאפשר להישען עליו הוא"
    ]
   ],
   [
-   75.013,
-   78.975,
+   54.151,
+   56.24,
    [
-    "הוא מסובב מחט של מצפן, ואף אחד לא נוגע בה."
+    "השדה המגנטי של כדור הארץ."
    ]
   ],
   [
-   78.975,
-   83.267,
+   56.24,
+   61.662,
    [
-    "אז לוקחים מוט ברזל עם חוט סביבו, ומדליקים זרם."
+    "הוא מסובב מחט של מצפן, בלי שאף אחד נוגע בה."
    ]
   ],
   [
-   83.267,
-   88.219,
+   61.662,
+   65.667,
    [
-    "עכשיו גם המוט הוא מחט. אבל את",
-    "זו אפשר לכבות, או להפוך."
+    "ככה אפשר לסובב גם לוויין שלם."
    ]
   ],
   [
-   88.219,
-   90.715,
+   65.667,
+   71.408,
    [
-    "קוראים לה מוט מגנטי."
+    "לוקחים מוט ברזל, מלפפים סביבו חוט, ומזרימים חשמל."
    ]
   ],
   [
-   92.265,
-   97.349,
+   71.408,
+   74.184,
    [
-    "יש לו מלכוד אחד. הדחיפה יוצאת",
-    "תמיד בזווית ישרה לשדה."
+    "עכשיו המוט הוא מגנט,"
    ]
   ],
   [
-   97.349,
-   104.625,
+   74.184,
+   78.547,
    [
-    "סביב השדה עצמו הוא לא מסובב אף פעם. אבל",
-    "טסים רבע הקפה, והשדה פונה לכיוון אחר."
+    "והשדה מסובב אותו יחד עם הלוויין."
    ]
   ],
   [
-   104.625,
-   110.323,
+   78.547,
+   80.68,
    [
-    "מה שלא היה אפשר כאן, אפשר שם.",
-    "לכן הגלגלים מתרוקנים במדרגות."
+    "זה מוט מגנטי."
    ]
   ],
   [
-   110.323,
-   116.196,
+   81.85,
+   84.136,
    [
-    "אחרי כארבעים דקות כמעט לא נשאר",
-    "בהם כלום, וזה עלה רק חשמל."
+    "אבל יש לזה מגבלה אחת."
    ]
   ],
   [
-   117.646,
-   123.33,
+   84.136,
+   88.072,
    [
-    "למה זה לוקח כל כך הרבה זמן?",
-    "המוט הוא של 30 אמפר-מטר רבוע,"
+    "המגנט מסובב את הלוויין תמיד סביב ציר"
    ]
   ],
   [
-   123.33,
-   128.833,
+   88.072,
+   90.785,
    [
-    "והשדה 30 מיליוניות טסלה. יחד",
-    "זה פחות מאלפית ניוטון-מטר."
+    "שנמצא בזווית ישרה לשדה."
    ]
   ],
   [
-   128.833,
-   133.615,
+   90.785,
+   95.704,
    [
-    "גלגל חזק פי מאה. בגלגלים",
-    "יש 2 ניוטון-מטר-שנייה."
+    "סביב הקו של השדה עצמו הוא לא יכול לעשות כלום."
    ]
   ],
   [
-   133.615,
-   136.671,
+   95.704,
+   100.64,
    [
-    "מחלקים, ומקבלים 37 דקות."
+    "גם זרם חזק יותר לא יעזור, וגם לא מוט אחר."
    ]
   ],
   [
-   138.621,
-   143.864,
+   104.81,
+   108.457,
    [
-    "הדבר השני הוא גז, שאנחנו",
-    "מביאים איתנו וזורקים החוצה."
+    "עכשיו אפשר לרוקן את הגלגלים."
    ]
   ],
   [
-   143.864,
-   151.096,
+   108.457,
+   110.599,
    [
-    "הוא חזק, ועובד בכל מקום. סיבוב אחד עולה",
-    "פחות משישה גרם דלק, כמו כפית סוכר."
+    "המנועים מאטים אותם,"
    ]
   ],
   [
-   151.096,
-   156.61,
+   110.599,
+   114.777,
    [
-    "אבל הלוויין שלנו מסתובב ארבעים",
-    "פעם ביום, במשך שבע שנים."
+    "ובאותו זמן המגנטים מחזיקים את הלוויין,"
    ]
   ],
   [
-   156.61,
-   163.198,
+   114.777,
+   117.24,
    [
-    "אלה 582 ק\"ג, יותר מהלוויין עצמו.",
-    "לכן את הגז שומרים למקרי חירום."
+    "כדי שלא יתחיל להסתובב."
    ]
   ],
   [
-   164.748,
-   172.328,
+   117.24,
+   121.349,
    [
-    "אז הסיבוב נשאר אצל הגלגלים. ולגוף כבד",
-    "באמת, כמו תחנת החלל, יש טריק חזק יותר."
+    "כך הסיבוב עובר החוצה, אל כדור הארץ."
    ]
   ],
   [
-   172.328,
-   179.169,
+   121.349,
+   125.975,
    [
-    "לא מאיצים את הגלגל. מטים אותו. כל",
-    "התנע שכבר יש בו חייב להחליף כיוון,"
+    "בכל רגע יש ציר אחד חסום, הציר של השדה."
    ]
   ],
   [
-   179.169,
-   184.901,
+   125.975,
+   132.056,
    [
-    "והוא דוחף בחזרה. אפילו הגלגל",
-    "הקטן שלנו היה חזק כך פי 14."
+    "אבל הלוויין ממשיך לטוס, והשדה סביבו מחליף כיוון."
    ]
   ],
   [
-   184.901,
-   187.469,
+   132.056,
+   137.015,
    [
-    "זה ג'ירוסקופ בקרה."
+    "מה שחסום עכשיו ייפתח בעוד רבע הקפה."
    ]
   ],
   [
-   189.019,
-   194.8,
+   137.585,
+   142.474,
    [
-    "והדבר השלישי הוא המשיכה של כדור הארץ.",
-    "היא קצת יותר חזקה קרוב לקרקע,"
+    "הגרף מראה כמה סיבוב נשאר בגלגלים."
    ]
   ],
   [
-   194.8,
-   200.185,
+   142.474,
+   146.697,
    [
-    "וקצת יותר חלשה גבוה. לכן בגוף ארוך,",
-    "הקצה התחתון נמשך קצת יותר."
+    "אחרי כ-40 דקות הם כמעט ריקים,"
    ]
   ],
   [
-   200.185,
-   204.224,
+   146.697,
+   150.71,
    [
-    "ההפרש הקטן הזה מסובב אותו, עד שהוא עומד זקוף."
+    "וכל מה שנדרש הוא חשמל מהשמש."
    ]
   ],
   [
-   204.224,
-   207.346,
+   150.71,
+   153.268,
    [
-    "זה לא עולה כלום, וזה לא נגמר."
+    "מגנט חלש פי 100 מגלגל."
    ]
   ],
   [
-   208.696,
-   214.994,
+   153.268,
+   157.704,
    [
-    "אבל שום דבר לא עוצר אותו שם. הוא",
-    "חולף על פני הקו וחוזר, כמו מטוטלת."
+    "אבל הדחיפות שממלאות את הגלגלים חלשות עוד יותר,"
    ]
   ],
   [
-   214.994,
-   219.481,
+   157.704,
+   159.292,
    [
-    "אז מוסיפים משכך, מתקן קטן שבולע קצת מכל תנודה."
+    "ולכן זה מספיק."
    ]
   ],
   [
-   219.481,
-   223.541,
+   159.292,
+   165.222,
    [
-    "אחרי כמה שעות הוא עומד כמעט בלי לזוז."
+    "הלוויין שלנו עושה את זה פעם ביום, מעל האוקיינוס,"
    ]
   ],
   [
-   225.091,
-   232.316,
+   165.222,
+   167.8,
    [
-    "וזה כל הסוד של הגליל. תשעה מטרים,",
-    "קצה אחד למטה, ומשכך אחד קטן בפנים."
+    "כשאין מה לצלם."
    ]
   ],
   [
-   232.316,
-   237.06,
+   171.17,
+   176.256,
    [
-    "כמעט שש שנים כדור הארץ עצמו החזיק אותו."
+    "הדבר השני שאפשר לדחוף הוא גז שהבאנו איתנו."
    ]
   ],
   [
-   238.91,
-   244.86,
+   176.256,
+   182.534,
    [
-    "אז למה אנחנו לא עושים אותו דבר? כי",
-    "הכבידה מחזיקה רק בערך, עד כמה מעלות,"
+    "שני נחירים קטנים פולטים אותו, והלוויין מסתובב."
    ]
   ],
   [
-   244.86,
-   249.652,
+   182.534,
+   186.792,
    [
-    "ורק כלפי מטה. כדי לצלם שדה",
-    "אנחנו צריכים חמש מאיות המעלה."
+    "הם חזקים, והם עובדים בכל מקום."
    ]
   ],
   [
-   249.652,
-   254.366,
+   186.792,
+   192.321,
    [
-    "לכן כל אחד מקבל את התפקיד שהוא",
-    "טוב בו. הגלגלים מסובבים."
+    "סיבוב אחד משדה לשדה עולה פחות מ-6 גרם של דלק,"
    ]
   ],
   [
-   254.366,
-   259.198,
+   192.321,
+   194.075,
    [
-    "המגנטים מרוקנים אותם. והגז",
-    "מחכה ליום שבו משהו משתבש."
+    "כמו כפית סוכר."
    ]
   ],
   [
-   260.848,
-   266.811,
+   194.075,
+   200.07,
    [
-    "שלושה דברים לקחת. כדי להוציא תנע דוחפים",
-    "משהו שנמצא בחוץ: השדה המגנטי, גז,"
+    "אבל הלוויין שלנו עושה 40 סיבובים ביום, במשך 7 שנים."
    ]
   ],
   [
-   266.811,
-   269.349,
+   200.07,
+   204.465,
    [
-    "או המשיכה של כדור הארץ."
+    "ביחד אלה 582 ק\"ג, יותר מהלוויין כולו."
    ]
   ],
   [
-   269.699,
-   273.784,
+   205.235,
+   209.929,
    [
-    "מגנט עובד בחינם, אבל אף פעם לא סביב השדה עצמו."
+    "גלגל עושה את אותה עבודה ולא שורף כלום,"
    ]
   ],
   [
-   273.784,
-   275.862,
+   209.929,
+   215.445,
    [
-    "לכן צריך סבלנות."
+    "כי כשהלוויין נעצר הגלגל חוזר למהירות שלו."
    ]
   ],
   [
-   276.212,
-   281.514,
+   215.445,
+   218.462,
    [
-    "והדלק חזק, אבל הוא נגמר. לכן",
-    "הסיבובים שייכים לגלגלים."
+    "גז שנפלט כבר לא חוזר."
    ]
   ],
   [
-   282.264,
-   288.547,
+   218.462,
+   222.082,
    [
-    "עכשיו הדליקו את המגנט בעצמכם, ומצאו את",
-    "הכיוון היחיד שבו הוא לא עושה כלום."
+    "לכן לכל אחד יש תפקיד משלו."
+   ]
+  ],
+  [
+   222.082,
+   224.228,
+   [
+    "הגלגלים מסובבים את הלוויין,"
+   ]
+  ],
+  [
+   224.228,
+   225.992,
+   [
+    "המגנטים מרוקנים את הגלגלים,"
+   ]
+  ],
+  [
+   225.992,
+   230.29,
+   [
+    "ואת הנחירים שומרים למסלול ולמקרי חירום."
+   ]
+  ],
+  [
+   231.26,
+   236.269,
+   [
+    "ומה אם הגוף כבד באמת, כמו תחנת החלל,"
+   ]
+  ],
+  [
+   236.269,
+   238.881,
+   [
+    "ששוקלת יותר מ-400 טון?"
+   ]
+  ],
+  [
+   238.881,
+   241.72,
+   [
+    "שם לא מאיצים את הגלגלים."
+   ]
+  ],
+  [
+   241.72,
+   247.008,
+   [
+    "הם מסתובבים תמיד באותה מהירות, ומנוע מטה אותם."
+   ]
+  ],
+  [
+   247.008,
+   251.452,
+   [
+    "כל הסיבוב שבתוך הגלגל חייב להחליף כיוון,"
+   ]
+  ],
+  [
+   251.452,
+   253.657,
+   [
+    "וזה מסובב את כל התחנה."
+   ]
+  ],
+  [
+   253.657,
+   258.116,
+   [
+    "נסו פעם להטות גלגל אופניים מסתובב, ותרגישו את זה."
+   ]
+  ],
+  [
+   258.116,
+   262.222,
+   [
+    "אפילו הגלגל הקטן שלנו היה חזק כך פי 14."
+   ]
+  ],
+  [
+   262.222,
+   266.895,
+   [
+    "למתקן כזה קוראים ג'ירוסקופ בקרה."
+   ]
+  ],
+  [
+   271.265,
+   275.552,
+   [
+    "הדבר השלישי שפועל מבחוץ הוא הכבידה."
+   ]
+  ],
+  [
+   275.552,
+   280.589,
+   [
+    "כדור הארץ מושך חזק יותר את מה שקרוב אליו."
+   ]
+  ],
+  [
+   280.589,
+   282.416,
+   [
+    "לכן בגוף ארוך,"
+   ]
+  ],
+  [
+   282.416,
+   286.586,
+   [
+    "הקצה התחתון נמשך קצת יותר מהקצה העליון,"
+   ]
+  ],
+  [
+   286.586,
+   290.109,
+   [
+    "וזה מסובב את הגוף עד שהוא עומד זקוף."
+   ]
+  ],
+  [
+   290.109,
+   296.007,
+   [
+    "אבל אין מה שיעצור אותו, ולכן הוא מתנדנד כמו מטוטלת."
+   ]
+  ],
+  [
+   296.007,
+   302.225,
+   [
+    "בגלל זה מוסיפים משכך, מתקן שמקטין כל תנודה קצת."
+   ]
+  ],
+  [
+   302.225,
+   306.245,
+   [
+    "אחרי כמה שעות הגוף כמעט לא זז."
+   ]
+  ],
+  [
+   307.015,
+   308.347,
+   [
+    "הנה דוגמה."
+   ]
+  ],
+  [
+   308.347,
+   313.314,
+   [
+    "בשנת 1984 שחררה מעבורת חלל את הגליל הזה,"
+   ]
+  ],
+  [
+   313.314,
+   317.765,
+   [
+    "כמעט 10 טון, בלי מנוע ובלי גלגלים."
+   ]
+  ],
+  [
+   317.765,
+   321.059,
+   [
+    "הוא נשאר שם כמעט שש שנים,"
+   ]
+  ],
+  [
+   321.059,
+   326.506,
+   [
+    "וכל הזמן הזה קצה אחד שלו פנה למטה, אל כדור הארץ."
+   ]
+  ],
+  [
+   326.506,
+   329.177,
+   [
+    "רק הכבידה החזיקה אותו."
+   ]
+  ],
+  [
+   329.177,
+   334.176,
+   [
+    "אבל הכבידה מחזיקה רק בערך, עד כמה מעלות,"
+   ]
+  ],
+  [
+   334.176,
+   336.004,
+   [
+    "ורק ישר למטה."
+   ]
+  ],
+  [
+   336.004,
+   341.201,
+   [
+    "המצלמה שלנו צריכה דיוק של 0.05 מעלות."
+   ]
+  ],
+  [
+   341.201,
+   345.83,
+   [
+    "לכן בשבילנו הכבידה לא מספיקה."
+   ]
+  ],
+  [
+   347.0,
+   350.008,
+   [
+    "נסכם."
+   ]
+  ],
+  [
+   350.008,
+   353.135,
+   [
+    "מגנט נשען על השדה של כדור הארץ,"
+   ]
+  ],
+  [
+   353.135,
+   356.087,
+   [
+    "אבל אף פעם לא סביב השדה עצמו."
+   ]
+  ],
+  [
+   356.087,
+   359.721,
+   [
+    "לאורך המסלול השדה מחליף כיוון,"
+   ]
+  ],
+  [
+   359.721,
+   363.24,
+   [
+    "וכך הגלגלים מתרוקנים בלי דלק."
+   ]
+  ],
+  [
+   363.24,
+   366.677,
+   [
+    "גז הוא חזק, אבל הוא לא חוזר."
+   ]
+  ],
+  [
+   366.677,
+   370.177,
+   [
+    "להטות גלגל זה חזק הרבה יותר מאשר להאיץ אותו."
+   ]
+  ],
+  [
+   370.177,
+   375.215,
+   [
+    "והכבידה מחזיקה גוף ארוך זקוף, בערך, ובחינם."
+   ]
+  ],
+  [
+   376.285,
+   378.127,
+   [
+    "ועכשיו תורכם."
+   ]
+  ],
+  [
+   378.127,
+   382.808,
+   [
+    "בהדגמה הראשונה יש מגנט בתוך הלוויין,"
+   ]
+  ],
+  [
+   382.808,
+   386.075,
+   [
+    "ואתם מסובבים את השדה סביבו."
+   ]
+  ],
+  [
+   386.075,
+   391.099,
+   [
+    "לפני שמתחילים, נסו לנחש: אם השדה פונה ישר למטה,"
+   ]
+  ],
+  [
+   391.099,
+   392.026,
+   [
+    "אל הקרקע,"
+   ]
+  ],
+  [
+   392.026,
+   396.905,
+   [
+    "סביב איזה קו שום מגנט לא יצליח לסובב את הלוויין?"
    ]
   ]
  ],
  "clips": {
-  "aurora": 270
+  "ocean": 330
  }
 }

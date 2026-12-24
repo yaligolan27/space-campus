@@ -4,568 +4,862 @@
  "h": 720,
  "lang": "en",
  "screen": "he",
- "duration": 244.249,
- "voice": "Microsoft neural voice en-US-AndrewMultilingualNeural (Edge read-aloud)",
+ "duration": 373.752,
+ "voice": "VoxCPM2 (OpenBMB, Apache-2.0), a narrator made from a description in words",
  "rows": [
   {
-   "id": "o1",
+   "id": "s0",
    "t": 0.7,
-   "d": 14.973,
-   "off": 0.094,
-   "file": "o1-97a89e08c7.mp3",
+   "d": 25.29,
+   "off": 0,
+   "file": "s0-en-ef8478-d6ced9d3-7.wav",
    "cues": {
-    "dim": 9.342
+    "wheel": 9.82,
+    "body": 12.62,
+    "what": 21.52
    },
-   "say": "In two thousand and nine, a telescope called Kepler begins to stare at one patch of sky. It is waiting for a star to become just a little darker, because a planet is passing in front of it. That is how it found thousands of other worlds.",
-   "cap": "בשנת 2009 טלסקופ בשם Kepler מתחיל לבהות בקטע אחד של שמיים. הוא מחכה שכוכב ייחלש קצת, כי כוכב לכת עובר לפניו. כך הוא מצא אלפי עולמות אחרים."
+   "say": "Topic four: the wheels that turn a satellite. In topic two we saw that when a wheel inside the satellite spins one way, the whole satellite turns the other way. Almost every satellite that takes pictures works like this. In this film we will see what these wheels can do, and what problems they bring with them.",
+   "cap": "נושא 4: הגלגלים שמסובבים לוויין. בנושא 2 ראינו שכשגלגל בתוך הלוויין מסתובב לצד אחד, הלוויין כולו מסתובב לצד השני. כמעט כל לוויין צילום עובד כך. בסרטון הזה נראה מה הגלגלים האלה יודעים לעשות, ואילו בעיות הם יוצרים."
   },
   {
-   "id": "o2",
-   "t": 17.273,
-   "d": 19.046,
-   "off": 0.148,
-   "file": "o2-f4e711b875.mp3",
+   "id": "s1",
+   "t": 26.89,
+   "d": 23.61,
+   "off": 0,
+   "file": "s1-en-ef8478-fdd1d5c4-7.wav",
    "cues": {
-    "one": 24.894,
-    "second": 31.534
+    "one": 29.98,
+    "two": 35.56,
+    "three": 40.4,
+    "four": 46.55
    },
-   "say": "For this, it has to stand completely still, and it has four wheels that hold it. In July, twenty twelve, one of them stops. The telescope goes on, as if nothing happened. In May, twenty thirteen, another one stops. And now, it cannot hold its direction any more.",
-   "cap": "בשביל זה הוא צריך לעמוד בלי לזוז בכלל, ויש לו ארבעה גלגלים שמחזיקים אותו. ביולי 2012 אחד מהם נעצר. הטלסקופ ממשיך, כאילו כלום. במאי 2013 נעצר עוד אחד. ועכשיו הוא כבר לא מצליח להחזיק כיוון."
+   "say": "There are four parts. First, how the wheels move the camera from one field to the next. Then, why they spin a little faster every day. After that, why a satellite has four wheels, and not three. And finally, how a wheel can shake the picture.",
+   "cap": "בסרטון יש ארבעה חלקים. קודם, איך הגלגלים מעבירים את המצלמה משדה לשדה. אחר כך, למה הם מסתובבים בכל יום קצת יותר מהר. אחרי זה, למה יש בלוויין ארבעה גלגלים, ולא שלושה. ולבסוף, איך גלגל אחד יכול לנער את התמונה."
   },
   {
-   "id": "o3",
-   "t": 38.019,
-   "d": 6.532,
-   "off": 0.081,
-   "file": "o3-2d95e7ad53.mp3",
+   "id": "a1",
+   "t": 51.7,
+   "d": 20.62,
+   "off": 0,
+   "file": "a1-en-ef8478-1db507ca-7.wav",
    "cues": {
-    "more": 42.118
+    "apart": 53.68,
+    "term": 61.38,
+    "start": 69.65
    },
-   "say": "Nobody can fly there and repair it. And still, Kepler worked for more than four more years. How?",
-   "cap": "אי אפשר לטוס לשם ולתקן. ובכל זאת Kepler עבד עוד יותר מארבע שנים. איך?"
+   "say": "We have to photograph two fields on one pass, with thirty degrees between them. Inside our satellite there are four wheels, four kilograms each. They are called reaction wheels. When the motors speed them up, the satellite begins to turn the other way.",
+   "cap": "צריך לצלם שני שדות במעבר אחד, עם 30 מעלות ביניהם. בתוך הלוויין שלנו יש ארבעה גלגלים, 4 ק\"ג כל אחד. הם נקראים גלגלי תגובה. כשהמנועים מאיצים אותם, הלוויין מתחיל להסתובב לצד השני."
   },
   {
-   "id": "w1",
-   "t": 46.951,
-   "d": 14.758,
-   "off": 0.175,
-   "file": "w1-20559e3658.mp3",
+   "id": "a2",
+   "t": 73.32,
+   "d": 25.065,
+   "off": 0,
+   "file": "a2-en-ef8478-41e8bb9e-7.wav",
    "cues": {
-    "push": 53.134,
-    "term": 60.768
+    "half": 81.15,
+    "brake": 84.62,
+    "zero": 90.78,
+    "free": 96.82
    },
-   "say": "First, what do wheels do in there? Here is our own satellite, with walls made of glass. A motor pushes a wheel one way, and so it pushes the satellite the other way. Four kilograms turn four hundred. This is a reaction wheel.",
-   "cap": "קודם כול, מה גלגלים עושים שם בפנים? זה הלוויין שלנו, עם קירות מזכוכית. מנוע דוחף גלגל לצד אחד, וכך הוא דוחף את הלוויין לצד השני. ארבעה ק\"ג מסובבים 400. זה גלגל תגובה."
+   "say": "But the satellite also has to stop, exactly at the second field. So for half of the way the wheels speed up, and for the other half they slow down. When the satellite stops, the wheels are back at the speed they started with. They are ready for the next turn, and we used no fuel at all.",
+   "cap": "אבל הלוויין גם צריך לעצור, בדיוק מול השדה השני. לכן בחצי הראשון של הדרך הגלגלים מאיצים, ובחצי השני הם מאטים. כשהלוויין נעצר, הגלגלים חוזרים למהירות שבה התחילו. הם מוכנים לסיבוב הבא, ולא השתמשנו אפילו בטיפה אחת של דלק."
   },
   {
-   "id": "w2",
-   "t": 63.609,
-   "d": 16.465,
-   "off": 0.094,
-   "file": "w2-279bf9b3f8.mp3",
+   "id": "a3",
+   "t": 99.485,
+   "d": 21.415,
+   "off": 0,
+   "file": "a3-en-ef8478-d093be93-7.wav",
    "cues": {
-    "up": 70.773,
-    "brake": 72.494,
-    "zero": 76.822
+    "fifty": 101.519,
+    "twice": 109.317,
+    "halftime": 112.059,
+    "four": 118.996
    },
-   "say": "Now there are two fields to photograph in one pass, thirty degrees apart. For half of the way, the wheels speed up. For the other half, they brake. The satellite stops at the second field, and the wheels are back where they started. A turn like this costs them nothing.",
-   "cap": "עכשיו יש שני שדות לצלם במעבר אחד, 30 מעלות ביניהם. חצי מהדרך הגלגלים מאיצים. בחצי השני הם בולמים. הלוויין נעצר בשדה השני, והגלגלים חזרו למה שהיו. סיבוב כזה לא עולה להם כלום."
+   "say": "This turn takes fifty seconds. What if we have to do it in half the time? Then the satellite must turn twice as fast, and it has only half the time to reach that speed. Twice, and twice again: the motors have to be four times as strong.",
+   "cap": "הסיבוב הזה לוקח 50 שניות. ומה אם צריך לסיים אותו בחצי מהזמן? אז הלוויין צריך להסתובב פי שניים יותר מהר, ויש לו רק חצי מהזמן להגיע למהירות הזאת. פי שניים, ועוד פעם פי שניים: המנועים צריכים להיות חזקים פי ארבעה."
   },
   {
-   "id": "n1",
-   "t": 81.874,
-   "d": 17.957,
-   "off": 0.108,
-   "file": "n1-790e05a21e.mp3",
+   "id": "b1",
+   "t": 124.5,
+   "d": 27.235,
+   "off": 0,
+   "file": "b1-en-ef8478-4752b263-7.wav",
    "cues": {
-    "acc": 86.027,
-    "half": 92.6,
-    "whole": 95.087,
-    "all": 97.116
+    "push": 135.56,
+    "same": 138.77,
+    "faster": 145.89,
+    "drip": 150.15
    },
-   "say": "How long does it take? The wheels push with a tenth of a newton metre. Divide by the inertia of the satellite, a hundred and twenty: that is how fast the turn builds up. Twenty-five seconds to the middle. Twenty-five more, to stop. Thirty degrees, in fifty seconds.",
-   "cap": "כמה זמן זה לוקח? הגלגלים דוחפים בעשירית ניוטון-מטר. מחלקים בהתמד של הלוויין, 120: זה הקצב שבו הסיבוב נבנה. 25 שניות עד האמצע. עוד 25 כדי לעצור. 30 מעלות ב-50 שניות."
+   "say": "So turning between fields leaves nothing behind in the wheels. But something else does. The thin air and the sunlight push the satellite a little, always to the same side. To keep it from turning, the wheels take in every push, and so they spin a little faster each day. It is like a bucket under a dripping tap.",
+   "cap": "הסיבובים בין השדות לא משאירים שום דבר בגלגלים. אבל יש משהו אחר שכן משאיר. האוויר הדליל ואור השמש דוחפים את הלוויין מעט, ותמיד לאותו צד. כדי שהלוויין לא יסתובב, הגלגלים סופגים כל דחיפה כזאת, ולכן בכל יום הם מסתובבים קצת יותר מהר. זה כמו דלי שעומד מתחת לברז מטפטף."
   },
   {
-   "id": "f1",
-   "t": 102.131,
-   "d": 12.742,
-   "off": 0.094,
-   "file": "f1-2dae65170f.mp3",
+   "id": "b2",
+   "t": 152.735,
+   "d": 17.525,
+   "off": 0,
+   "file": "b2-en-ef8478-dae316da-7.wav",
    "cues": {
-    "side": 109.376,
-    "faster": 114.134
+    "full": 155.335,
+    "turns": 166.005,
+    "sat": 169.415
    },
-   "say": "But one thing never comes back. The air, the sunlight, and the pull of the Earth all push a little, always to the same side. The wheels swallow it. And every day, they have to turn a little faster.",
-   "cap": "אבל דבר אחד לא חוזר. האוויר, אור השמש והמשיכה של כדור הארץ דוחפים קצת, תמיד לאותו צד. הגלגלים בולעים את זה. ובכל יום הם צריכים להסתובב קצת יותר מהר."
+   "say": "After nine days the bucket is full. The wheels spin six thousand times a minute, and the motors can't make them go any faster. From now on, every small push turns the satellite itself. This is called saturation.",
+   "cap": "אחרי תשעה ימים הדלי מלא. הגלגלים מסתובבים 6,000 סיבובים בדקה, והמנועים כבר לא יכולים להאיץ אותם. מעכשיו כל דחיפה קטנה מסובבת את הלוויין עצמו. לזה קוראים רוויה."
   },
   {
-   "id": "f2",
-   "t": 116.073,
-   "d": 20.202,
-   "off": 0.108,
-   "file": "f2-06bc302aad.mp3",
+   "id": "b3",
+   "t": 173.06,
+   "d": 19.025,
+   "off": 0,
+   "file": "b3-en-ef8478-87cdd45f-7.wav",
    "cues": {
-    "limit": 117.753,
-    "sat": 125.952,
-    "back": 131.14
+    "back": 181.25,
+    "out": 187.72
    },
-   "say": "After nine days they reach their limit, six thousand turns a minute. They can take no more, and the satellite begins to turn by itself. This is saturation. And you cannot simply stop a wheel. Everything it took, would go back into the satellite. Somebody has to empty it, and that is our next topic.",
-   "cap": "אחרי תשעה ימים הם מגיעים לגבול, 6,000 סיבובים בדקה. הם לא יכולים לקחת עוד, והלוויין מתחיל להסתובב לבד. זו רוויה. ואי אפשר פשוט לעצור גלגל. כל מה שהוא לקח יחזור ללוויין. מישהו צריך לרוקן אותו, וזה הנושא הבא."
+   "say": "So why don't we simply stop the wheels? Because the rotation doesn't disappear. It goes back into the body, and the satellite starts to spin. It has to be taken outside, and how to do that is the story of topic five.",
+   "cap": "אז למה לא פשוט לעצור את הגלגלים? כי הסיבוב לא נעלם. הוא חוזר אל הגוף, והלוויין מתחיל להסתובב. צריך להוציא אותו החוצה, ואיך עושים את זה נראה בנושא 5."
+  },
+  {
+   "id": "c1",
+   "t": 196.385,
+   "d": 24.395,
+   "off": 0,
+   "file": "c1-en-ef8478-0ba0aab7-7.wav",
+   "cues": {
+    "axes": 201.275,
+    "shape": 206.985,
+    "dies": 214.245,
+    "none": 219.035
+   },
+   "say": "How many wheels does a satellite need? It can turn around three axes, so three wheels should be enough, one for each. This glass shape shows how much rotation they can take in, in every direction. But when one wheel breaks down, the shape goes flat. One axis is left with nothing to hold it.",
+   "cap": "כמה גלגלים צריך לוויין? הוא יכול להסתובב סביב שלושה צירים, ולכן שלושה גלגלים אמורים להספיק, אחד לכל ציר. הגוף השקוף מראה כמה סיבוב הם יכולים לספוג בכל כיוון. אבל כשגלגל אחד מתקלקל, הגוף נעשה שטוח. נשאר ציר אחד שאף גלגל לא שומר עליו."
+  },
+  {
+   "id": "c2",
+   "t": 221.88,
+   "d": 18.625,
+   "off": 0,
+   "file": "c2-en-ef8478-fdf0182b-7.wav",
+   "cues": {
+    "tilt": 225.56,
+    "die": 235.05,
+    "every": 239.27
+   },
+   "say": "So we take four wheels, and tilt them. Now no wheel belongs to a single axis: each one helps a little with all three. If one of them breaks down, it doesn't matter which, the other three still cover every direction.",
+   "cap": "לכן לוקחים ארבעה גלגלים, ומטים אותם. עכשיו אף גלגל לא שייך לציר אחד: כל גלגל עוזר קצת לשלושת הצירים. אם אחד מהם מתקלקל, לא משנה איזה, שלושת האחרים עדיין שומרים על כל הכיוונים."
+  },
+  {
+   "id": "c3",
+   "t": 244.105,
+   "d": 30.935,
+   "off": 0,
+   "file": "c3-en-ef8478-cb71172f-7.wav",
+   "cues": {
+    "kepler": 246.635,
+    "first": 251.315,
+    "second": 256.795,
+    "light": 265.385,
+    "equal": 269.615,
+    "years": 273.075
+   },
+   "say": "Here is an example. The Kepler space telescope had four wheels. In twenty twelve one of them stopped, and the telescope went on working. A year later another one stopped, and with only two, it could not hold still. Then the engineers found a replacement: sunlight. They turned the telescope so that the light pressed equally on both of its sides, and it worked for more than four more years.",
+   "cap": "הנה דוגמה. לטלסקופ החלל Kepler היו ארבעה גלגלים. בשנת 2012 אחד מהם נעצר, והטלסקופ המשיך לעבוד. כשנה אחר כך נעצר עוד אחד, ועם שני גלגלים בלבד הוא לא הצליח לעמוד יציב. אז המהנדסים מצאו תחליף: אור השמש. הם הפנו את הטלסקופ כך שהאור לחץ על שני הצדדים שלו באותה מידה, והוא עבד עוד יותר מארבע שנים."
+  },
+  {
+   "id": "d1",
+   "t": 276.64,
+   "d": 24.105,
+   "off": 0,
+   "file": "d1-en-ef8478-2995dd66-7.wav",
+   "cues": {
+    "rice": 285.056,
+    "pull": 291.011,
+    "swing": 299.612
+   },
+   "say": "The wheels bring one more problem. No wheel is perfectly balanced. With ours, it is as if half a grain of rice is stuck to its edge, and on every turn it pulls the satellite a little. Usually that does no harm. But every part of the satellite has a rhythm of its own, like a swing.",
+   "cap": "הגלגלים מביאים איתם עוד בעיה אחת. אין גלגל מאוזן לגמרי. בגלגל שלנו זה כאילו חצי גרגר של אורז דבוק לשפה, ובכל סיבוב הוא מושך את הלוויין מעט. בדרך כלל זה לא מפריע. אבל לכל חלק בלוויין יש קצב משלו, כמו לנדנדה."
+  },
+  {
+   "id": "d2",
+   "t": 301.645,
+   "d": 25.015,
+   "off": 0,
+   "file": "d2-en-ef8478-47d1dd57-7.wav",
+   "cues": {
+    "match": 305.548,
+    "res": 310.571,
+    "smear": 317.414,
+    "skip": 323.365
+   },
+   "say": "Push a swing at exactly the right moments, and every small push adds to the one before. This is called resonance. When the wheel pulls in the rhythm of the camera, the camera shakes, and the picture is smeared, twenty meters to each side. So the wheels pass through that speed quickly, and never stay there during a photo.",
+   "cap": "כשדוחפים נדנדה בדיוק ברגעים הנכונים, כל דחיפה קטנה מצטרפת לקודמת. לזה קוראים תהודה. כשהגלגל מושך בקצב של המצלמה, המצלמה רועדת, והתמונה נמרחת, 20 מטר לכל צד. לכן הגלגלים עוברים את המהירות הזאת מהר, ולא נשארים בה בזמן צילום."
   },
   {
    "id": "r1",
-   "t": 138.275,
-   "d": 18.871,
-   "off": 0.108,
-   "file": "r1-305f20c0e8.mp3",
+   "t": 331.46,
+   "d": 23.048,
+   "off": 0,
+   "file": "r1-en-ef8478-6f0d6b98-7.wav",
    "cues": {
-    "dies": 150.291,
-    "none": 156.259
+    "one": 334.763,
+    "two": 341.692,
+    "three": 346.29,
+    "four": 350.91
    },
-   "say": "Now, how many wheels? There are three axes, so three wheels should be enough. This body of glass is everything they can do together, in every direction. And then one wheel dies, and the body becomes a flat page. Around one axis, there is nothing left.",
-   "cap": "ועכשיו, כמה גלגלים? יש שלושה צירים, אז שלושה גלגלים אמורים להספיק. גוף הזכוכית הזה הוא כל מה שהם יכולים לעשות יחד, לכל כיוון. ואז גלגל אחד מת, והגוף נעשה דף שטוח. סביב ציר אחד לא נשאר כלום."
+   "say": "Let's go over it once more. From field to field, the wheels speed up, slow down, and end as they began. Small pushes fill them up, until they have to be emptied. Four tilted wheels keep working even when one breaks down. And at one certain speed, a wheel shakes the whole picture.",
+   "cap": "נסכם. משדה לשדה, הגלגלים מאיצים, מאטים, וחוזרים למהירות שבה התחילו. הדחיפות הקטנות ממלאות אותם, עד שצריך לרוקן אותם. ארבעה גלגלים מוטים ממשיכים לעבוד גם כשאחד מהם מתקלקל. ובמהירות אחת מסוימת, גלגל מנער את כל התמונה."
   },
   {
    "id": "r2",
-   "t": 158.846,
-   "d": 13.28,
-   "off": 0.108,
-   "file": "r2-df6a7a218b.mp3",
+   "t": 356.007,
+   "d": 15.745,
+   "off": 0,
+   "file": "r2-en-ef8478-5d2aad5a-7.wav",
    "cues": {
-    "tilt": 159.881,
-    "die": 166.157
+    "turn": 356.756,
+    "sim": 359.982,
+    "guess": 366.963
    },
-   "say": "So we take four, and tilt them. No wheel belongs to one axis. Each of them helps a little with all three. Now one can die, it does not matter which, and something is still left in every direction.",
-   "cap": "אז לוקחים ארבעה, ומטים אותם. אף גלגל לא שייך לציר אחד. כל אחד עוזר קצת לשלושתם. עכשיו אחד יכול למות, לא משנה איזה, ועדיין נשאר משהו בכל כיוון."
-  },
-  {
-   "id": "e1",
-   "t": 174.125,
-   "d": 13.938,
-   "off": 0.108,
-   "file": "e1-824b516059.mp3",
-   "cues": {
-    "first": 176.088,
-    "second": 178.776,
-    "around": 187.499
-   },
-   "say": "And now you understand Kepler. The first wheel died, and nothing happened. The second one died, and one axis was left with nobody to hold it. And the sunlight, which always pushes a little, began to turn the telescope around.",
-   "cap": "ועכשיו אתם מבינים את Kepler. הגלגל הראשון מת, ולא קרה כלום. השני מת, וציר אחד נשאר בלי אף אחד שיחזיק אותו. ואור השמש, שתמיד דוחף קצת, התחיל לסובב את הטלסקופ."
-  },
-  {
-   "id": "e2",
-   "t": 189.663,
-   "d": 14.113,
-   "off": 0.108,
-   "file": "e2-5946b5fb7a.mp3",
-   "cues": {
-    "equal": 197.956,
-    "third": 201.384
-   },
-   "say": "So the engineers asked the enemy for help. They turned the telescope, until the light pressed on both sides of its panels equally, like a pencil balanced on a finger. The third wheel, was the light of the Sun.",
-   "cap": "אז המהנדסים ביקשו עזרה מהאויב. הם סובבו את הטלסקופ עד שהאור לחץ על שני צידי הלוחות שלו באותה מידה, כמו עיפרון שמאוזן על אצבע. הגלגל השלישי היה אור השמש."
-  },
-  {
-   "id": "e3",
-   "t": 205.676,
-   "d": 9.301,
-   "off": 0.094,
-   "file": "e3-71d9bdfcce.mp3",
-   "cues": {
-    "new": 213.297
-   },
-   "say": "Every few hours, a short puff of gas put it back in its place. And so it went on, for more than four years, and found hundreds of new worlds.",
-   "cap": "כל כמה שעות, נשיפה קצרה של גז החזירה אותו למקום. וכך הוא המשיך עוד יותר מארבע שנים, ומצא מאות עולמות חדשים."
-  },
-  {
-   "id": "t1",
-   "t": 216.977,
-   "d": 7.379,
-   "off": 0.215,
-   "file": "t1-a47ee37d27.mp3",
-   "cues": {
-    "one": 218.698
-   },
-   "say": "Three things to take with you. A turn from target to target is speeding up, and braking. It costs the wheels nothing.",
-   "cap": "שלושה דברים לקחת. סיבוב ממטרה למטרה הוא האצה ובלימה. הוא לא עולה לגלגלים כלום."
-  },
-  {
-   "id": "t2",
-   "t": 225.056,
-   "d": 5.161,
-   "off": 0.108,
-   "file": "t2-1cd774d7f8.mp3",
-   "cues": {
-    "two": 225.056
-   },
-   "say": "The small pushes fill the wheels, day after day, until somebody empties them.",
-   "cap": "הדחיפות הקטנות ממלאות את הגלגלים, יום אחרי יום, עד שמישהו מרוקן אותם."
-  },
-  {
-   "id": "t3",
-   "t": 230.918,
-   "d": 3.884,
-   "off": 0.108,
-   "file": "t3-4b4bb9c8e7.mp3",
-   "cues": {
-    "three": 230.918
-   },
-   "say": "And four tilted wheels can lose any one of them. But not two.",
-   "cap": "וארבעה גלגלים מוטים יכולים לאבד כל אחד מהם. אבל לא שניים."
-  },
-  {
-   "id": "t4",
-   "t": 235.902,
-   "d": 6.747,
-   "off": 0.094,
-   "file": "t4-8c8051f2fd.mp3",
-   "cues": {},
-   "say": "Now turn the satellite yourself. And before you do, guess: with twice the force, will it take half the time?",
-   "cap": "עכשיו סובבו את הלוויין בעצמכם. ולפני כן נחשו: עם כוח כפול, זה ייקח חצי מהזמן?"
+   "say": "And now it's your turn. In the first demonstration you turn the satellite from field to field. Before you start, try to guess: if the motors are twice as strong, how long will the turn take?",
+   "cap": "ועכשיו תורכם. בהדגמה הראשונה אתם מסובבים את הלוויין משדה לשדה. לפני שמתחילים, נסו לנחש: אם המנועים חזקים פי שניים, כמה זמן יימשך הסיבוב?"
   }
  ],
  "caps": [
   [
-   0.6,
-   6.864,
+   0.62,
+   4.821,
    [
-    "בשנת 2009 טלסקופ בשם Kepler",
-    "מתחיל לבהות בקטע אחד של שמיים."
+    "נושא 4: הגלגלים שמסובבים לוויין."
    ]
   ],
   [
-   6.864,
-   12.247,
+   4.821,
+   10.973,
    [
-    "הוא מחכה שכוכב ייחלש קצת,",
-    "כי כוכב לכת עובר לפניו."
+    "בנושא 2 ראינו שכשגלגל בתוך הלוויין מסתובב לצד אחד,"
    ]
   ],
   [
-   12.247,
-   16.023,
+   10.973,
+   14.626,
    [
-    "כך הוא מצא אלפי עולמות אחרים."
+    "הלוויין כולו מסתובב לצד השני."
    ]
   ],
   [
-   17.173,
-   24.624,
+   14.626,
+   19.004,
    [
-    "בשביל זה הוא צריך לעמוד בלי לזוז בכלל,",
-    "ויש לו ארבעה גלגלים שמחזיקים אותו."
+    "כמעט כל לוויין צילום עובד כך."
    ]
   ],
   [
-   24.624,
-   30.0,
+   19.004,
+   23.993,
    [
-    "ביולי 2012 אחד מהם נעצר.",
-    "הטלסקופ ממשיך, כאילו כלום."
+    "בסרטון הזה נראה מה הגלגלים האלה יודעים לעשות,"
    ]
   ],
   [
-   30.0,
-   36.669,
+   23.993,
+   26.34,
    [
-    "במאי 2013 נעצר עוד אחד. ועכשיו",
-    "הוא כבר לא מצליח להחזיק כיוון."
+    "ואילו בעיות הם יוצרים."
    ]
   ],
   [
-   37.919,
-   43.722,
+   26.81,
+   30.019,
    [
-    "אי אפשר לטוס לשם ולתקן. ובכל זאת",
-    "Kepler עבד עוד יותר מארבע שנים."
+    "בסרטון יש ארבעה חלקים."
    ]
   ],
   [
-   43.722,
-   44.901,
+   30.019,
+   35.585,
    [
-    "איך?"
+    "קודם, איך הגלגלים מעבירים את המצלמה משדה לשדה."
    ]
   ],
   [
-   46.851,
-   53.056,
+   35.585,
+   40.446,
    [
-    "קודם כול, מה גלגלים עושים שם בפנים?",
-    "זה הלוויין שלנו, עם קירות מזכוכית."
+    "אחר כך, למה הם מסתובבים בכל יום קצת יותר מהר."
    ]
   ],
   [
-   53.056,
-   58.199,
+   40.446,
+   46.564,
    [
-    "מנוע דוחף גלגל לצד אחד, וכך הוא",
-    "דוחף את הלוויין לצד השני."
+    "אחרי זה, למה יש בלוויין ארבעה גלגלים, ולא שלושה."
    ]
   ],
   [
-   58.199,
-   62.059,
+   46.564,
+   50.85,
    [
-    "ארבעה ק\"ג מסובבים 400. זה גלגל תגובה."
+    "ולבסוף, איך גלגל אחד יכול לנער את התמונה."
    ]
   ],
   [
-   63.509,
-   68.291,
+   51.62,
+   58.928,
    [
-    "עכשיו יש שני שדות לצלם במעבר",
-    "אחד, 30 מעלות ביניהם."
+    "צריך לצלם שני שדות במעבר אחד, עם 30 מעלות ביניהם."
    ]
   ],
   [
-   68.291,
-   72.731,
+   58.928,
+   64.537,
    [
-    "חצי מהדרך הגלגלים מאיצים. בחצי השני הם בולמים."
+    "בתוך הלוויין שלנו יש ארבעה גלגלים, 4 ק\"ג כל אחד."
    ]
   ],
   [
-   72.731,
-   77.256,
+   64.537,
+   66.981,
    [
-    "הלוויין נעצר בשדה השני,",
-    "והגלגלים חזרו למה שהיו."
+    "הם נקראים גלגלי תגובה."
    ]
   ],
   [
-   77.256,
-   80.424,
+   66.981,
+   69.426,
    [
-    "סיבוב כזה לא עולה להם כלום."
+    "כשהמנועים מאיצים אותם,"
    ]
   ],
   [
-   81.774,
-   87.492,
+   69.426,
+   72.67,
    [
-    "כמה זמן זה לוקח? הגלגלים",
-    "דוחפים בעשירית ניוטון-מטר."
+    "הלוויין מתחיל להסתובב לצד השני."
    ]
   ],
   [
-   87.492,
-   93.511,
+   73.24,
+   80.609,
    [
-    "מחלקים בהתמד של הלוויין, 120:",
-    "זה הקצב שבו הסיבוב נבנה."
+    "אבל הלוויין גם צריך לעצור, בדיוק מול השדה השני."
    ]
   ],
   [
-   93.511,
-   100.181,
+   80.609,
+   84.677,
    [
-    "25 שניות עד האמצע. עוד 25 כדי",
-    "לעצור. 30 מעלות ב-50 שניות."
+    "לכן בחצי הראשון של הדרך הגלגלים מאיצים,"
    ]
   ],
   [
-   102.031,
-   108.169,
+   84.677,
+   87.552,
    [
-    "אבל דבר אחד לא חוזר. האוויר, אור השמש",
-    "והמשיכה של כדור הארץ דוחפים קצת,"
+    "ובחצי השני הם מאטים."
    ]
   ],
   [
-   108.169,
-   115.223,
+   87.552,
+   93.472,
    [
-    "תמיד לאותו צד. הגלגלים בולעים את זה.",
-    "ובכל יום הם צריכים להסתובב קצת יותר מהר."
+    "כשהלוויין נעצר, הגלגלים חוזרים למהירות שבה התחילו."
    ]
   ],
   [
-   115.973,
-   121.071,
+   93.472,
+   95.651,
    [
-    "אחרי תשעה ימים הם מגיעים",
-    "לגבול, 6,000 סיבובים בדקה."
+    "הם מוכנים לסיבוב הבא,"
    ]
   ],
   [
-   121.071,
-   126.079,
+   95.651,
+   98.735,
    [
-    "הם לא יכולים לקחת עוד,",
-    "והלוויין מתחיל להסתובב לבד."
+    "ולא השתמשנו אפילו בטיפה אחת של דלק."
    ]
   ],
   [
-   126.079,
-   132.429,
+   99.405,
+   102.667,
    [
-    "זו רוויה. ואי אפשר פשוט לעצור גלגל.",
-    "כל מה שהוא לקח יחזור ללוויין."
+    "הסיבוב הזה לוקח 50 שניות."
    ]
   ],
   [
-   132.429,
-   136.625,
+   102.667,
+   106.478,
    [
-    "מישהו צריך לרוקן אותו, וזה הנושא הבא."
+    "ומה אם צריך לסיים אותו בחצי מהזמן?"
    ]
   ],
   [
-   138.175,
-   144.838,
+   106.478,
+   110.938,
    [
-    "ועכשיו, כמה גלגלים? יש שלושה צירים,",
-    "אז שלושה גלגלים אמורים להספיק."
+    "אז הלוויין צריך להסתובב פי שניים יותר מהר,"
    ]
   ],
   [
-   144.838,
-   150.76,
+   110.938,
+   114.379,
    [
-    "גוף הזכוכית הזה הוא כל מה שהם",
-    "יכולים לעשות יחד, לכל כיוון."
+    "ויש לו רק חצי מהזמן להגיע למהירות הזאת."
    ]
   ],
   [
-   150.76,
-   157.496,
+   114.379,
+   116.763,
    [
-    "ואז גלגל אחד מת, והגוף נעשה דף שטוח.",
-    "סביב ציר אחד לא נשאר כלום."
+    "פי שניים, ועוד פעם פי שניים:"
    ]
   ],
   [
-   158.746,
-   163.827,
+   116.763,
+   121.25,
    [
-    "אז לוקחים ארבעה, ומטים אותם.",
-    "אף גלגל לא שייך לציר אחד."
+    "המנועים צריכים להיות חזקים פי ארבעה."
    ]
   ],
   [
-   163.827,
-   169.331,
+   124.42,
+   129.835,
    [
-    "כל אחד עוזר קצת לשלושתם. עכשיו",
-    "אחד יכול למות, לא משנה איזה,"
+    "הסיבובים בין השדות לא משאירים שום דבר בגלגלים."
    ]
   ],
   [
-   169.331,
-   172.475,
+   129.835,
+   132.945,
    [
-    "ועדיין נשאר משהו בכל כיוון."
+    "אבל יש משהו אחר שכן משאיר."
    ]
   ],
   [
-   174.025,
-   179.3,
+   132.945,
+   138.137,
    [
-    "ועכשיו אתם מבינים את Kepler.",
-    "הגלגל הראשון מת, ולא קרה כלום."
+    "האוויר הדליל ואור השמש דוחפים את הלוויין מעט,"
    ]
   ],
   [
-   179.3,
-   183.519,
+   138.137,
+   139.57,
    [
-    "השני מת, וציר אחד נשאר בלי אף אחד שיחזיק אותו."
+    "ותמיד לאותו צד."
    ]
   ],
   [
-   183.519,
-   188.413,
+   139.57,
+   141.49,
    [
-    "ואור השמש, שתמיד דוחף קצת,",
-    "התחיל לסובב את הטלסקופ."
+    "כדי שהלוויין לא יסתובב,"
    ]
   ],
   [
-   189.563,
-   192.609,
+   141.49,
+   143.89,
    [
-    "אז המהנדסים ביקשו עזרה מהאויב."
+    "הגלגלים סופגים כל דחיפה כזאת,"
    ]
   ],
   [
-   192.609,
-   198.785,
+   143.89,
+   148.366,
    [
-    "הם סובבו את הטלסקופ עד שהאור לחץ על",
-    "שני צידי הלוחות שלו באותה מידה,"
+    "ולכן בכל יום הם מסתובבים קצת יותר מהר."
    ]
   ],
   [
-   198.785,
-   204.126,
+   148.366,
+   152.085,
    [
-    "כמו עיפרון שמאוזן על אצבע.",
-    "הגלגל השלישי היה אור השמש."
+    "זה כמו דלי שעומד מתחת לברז מטפטף."
    ]
   ],
   [
-   205.576,
-   209.878,
+   152.655,
+   155.948,
    [
-    "כל כמה שעות, נשיפה קצרה של",
-    "גז החזירה אותו למקום."
+    "אחרי תשעה ימים הדלי מלא."
    ]
   ],
   [
-   209.878,
-   215.327,
+   155.948,
+   159.916,
    [
-    "וכך הוא המשיך עוד יותר מארבע",
-    "שנים, ומצא מאות עולמות חדשים."
+    "הגלגלים מסתובבים 6,000 סיבובים בדקה,"
    ]
   ],
   [
-   216.877,
-   221.751,
+   159.916,
+   163.67,
    [
-    "שלושה דברים לקחת. סיבוב ממטרה",
-    "למטרה הוא האצה ובלימה."
+    "והמנועים כבר לא יכולים להאיץ אותם."
    ]
   ],
   [
-   221.751,
-   224.706,
+   163.67,
+   168.319,
    [
-    "הוא לא עולה לגלגלים כלום."
+    "מעכשיו כל דחיפה קטנה מסובבת את הלוויין עצמו."
    ]
   ],
   [
-   224.956,
-   230.568,
+   168.319,
+   170.61,
    [
-    "הדחיפות הקטנות ממלאות את הגלגלים,",
-    "יום אחרי יום, עד שמישהו מרוקן אותם."
+    "לזה קוראים רוויה."
    ]
   ],
   [
-   230.818,
-   233.689,
+   172.98,
+   177.96,
    [
-    "וארבעה גלגלים מוטים יכולים לאבד כל אחד מהם."
+    "אז למה לא פשוט לעצור את הגלגלים?"
    ]
   ],
   [
-   233.689,
-   235.152,
+   177.96,
+   180.828,
    [
-    "אבל לא שניים."
+    "כי הסיבוב לא נעלם."
    ]
   ],
   [
-   235.802,
-   242.999,
+   180.828,
+   185.907,
    [
-    "עכשיו סובבו את הלוויין בעצמכם. ולפני כן",
-    "נחשו: עם כוח כפול, זה ייקח חצי מהזמן?"
+    "הוא חוזר אל הגוף, והלוויין מתחיל להסתובב."
+   ]
+  ],
+  [
+   185.907,
+   188.687,
+   [
+    "צריך להוציא אותו החוצה,"
+   ]
+  ],
+  [
+   188.687,
+   192.435,
+   [
+    "ואיך עושים את זה נראה בנושא 5."
+   ]
+  ],
+  [
+   196.305,
+   198.913,
+   [
+    "כמה גלגלים צריך לוויין?"
+   ]
+  ],
+  [
+   198.913,
+   202.55,
+   [
+    "הוא יכול להסתובב סביב שלושה צירים,"
+   ]
+  ],
+  [
+   202.55,
+   207.012,
+   [
+    "ולכן שלושה גלגלים אמורים להספיק, אחד לכל ציר."
+   ]
+  ],
+  [
+   207.012,
+   212.67,
+   [
+    "הגוף השקוף מראה כמה סיבוב הם יכולים לספוג בכל כיוון."
+   ]
+  ],
+  [
+   212.67,
+   217.401,
+   [
+    "אבל כשגלגל אחד מתקלקל, הגוף נעשה שטוח."
+   ]
+  ],
+  [
+   217.401,
+   221.13,
+   [
+    "נשאר ציר אחד שאף גלגל לא שומר עליו."
+   ]
+  ],
+  [
+   221.8,
+   226.898,
+   [
+    "לכן לוקחים ארבעה גלגלים, ומטים אותם."
+   ]
+  ],
+  [
+   226.898,
+   230.389,
+   [
+    "עכשיו אף גלגל לא שייך לציר אחד:"
+   ]
+  ],
+  [
+   230.389,
+   233.879,
+   [
+    "כל גלגל עוזר קצת לשלושת הצירים."
+   ]
+  ],
+  [
+   233.879,
+   236.992,
+   [
+    "אם אחד מהם מתקלקל, לא משנה איזה,"
+   ]
+  ],
+  [
+   236.992,
+   240.855,
+   [
+    "שלושת האחרים עדיין שומרים על כל הכיוונים."
+   ]
+  ],
+  [
+   244.025,
+   245.281,
+   [
+    "הנה דוגמה."
+   ]
+  ],
+  [
+   245.281,
+   249.389,
+   [
+    "לטלסקופ החלל Kepler היו ארבעה גלגלים."
+   ]
+  ],
+  [
+   249.389,
+   254.613,
+   [
+    "בשנת 2012 אחד מהם נעצר, והטלסקופ המשיך לעבוד."
+   ]
+  ],
+  [
+   254.613,
+   257.602,
+   [
+    "כשנה אחר כך נעצר עוד אחד,"
+   ]
+  ],
+  [
+   257.602,
+   262.436,
+   [
+    "ועם שני גלגלים בלבד הוא לא הצליח לעמוד יציב."
+   ]
+  ],
+  [
+   262.436,
+   266.066,
+   [
+    "אז המהנדסים מצאו תחליף: אור השמש."
+   ]
+  ],
+  [
+   266.066,
+   269.702,
+   [
+    "הם הפנו את הטלסקופ כך שהאור לחץ על"
+   ]
+  ],
+  [
+   269.702,
+   272.188,
+   [
+    "שני הצדדים שלו באותה מידה,"
+   ]
+  ],
+  [
+   272.188,
+   275.39,
+   [
+    "והוא עבד עוד יותר מארבע שנים."
+   ]
+  ],
+  [
+   276.56,
+   280.375,
+   [
+    "הגלגלים מביאים איתם עוד בעיה אחת."
+   ]
+  ],
+  [
+   280.375,
+   282.844,
+   [
+    "אין גלגל מאוזן לגמרי."
+   ]
+  ],
+  [
+   282.844,
+   287.903,
+   [
+    "בגלגל שלנו זה כאילו חצי גרגר של אורז דבוק לשפה,"
+   ]
+  ],
+  [
+   287.903,
+   291.791,
+   [
+    "ובכל סיבוב הוא מושך את הלוויין מעט."
+   ]
+  ],
+  [
+   291.791,
+   294.945,
+   [
+    "בדרך כלל זה לא מפריע."
+   ]
+  ],
+  [
+   294.945,
+   301.095,
+   [
+    "אבל לכל חלק בלוויין יש קצב משלו, כמו לנדנדה."
+   ]
+  ],
+  [
+   301.565,
+   305.698,
+   [
+    "כשדוחפים נדנדה בדיוק ברגעים הנכונים,"
+   ]
+  ],
+  [
+   305.698,
+   309.422,
+   [
+    "כל דחיפה קטנה מצטרפת לקודמת."
+   ]
+  ],
+  [
+   309.422,
+   311.658,
+   [
+    "לזה קוראים תהודה."
+   ]
+  ],
+  [
+   311.658,
+   316.846,
+   [
+    "כשהגלגל מושך בקצב של המצלמה, המצלמה רועדת,"
+   ]
+  ],
+  [
+   316.846,
+   319.881,
+   [
+    "והתמונה נמרחת, 20 מטר לכל צד."
+   ]
+  ],
+  [
+   319.881,
+   323.863,
+   [
+    "לכן הגלגלים עוברים את המהירות הזאת מהר,"
+   ]
+  ],
+  [
+   323.863,
+   327.01,
+   [
+    "ולא נשארים בה בזמן צילום."
+   ]
+  ],
+  [
+   331.38,
+   334.795,
+   [
+    "נסכם."
+   ]
+  ],
+  [
+   334.795,
+   338.595,
+   [
+    "משדה לשדה, הגלגלים מאיצים, מאטים,"
+   ]
+  ],
+  [
+   338.595,
+   341.706,
+   [
+    "וחוזרים למהירות שבה התחילו."
+   ]
+  ],
+  [
+   341.706,
+   346.296,
+   [
+    "הדחיפות הקטנות ממלאות אותם, עד שצריך לרוקן אותם."
+   ]
+  ],
+  [
+   346.296,
+   349.119,
+   [
+    "ארבעה גלגלים מוטים ממשיכים לעבוד"
+   ]
+  ],
+  [
+   349.119,
+   350.91,
+   [
+    "גם כשאחד מהם מתקלקל."
+   ]
+  ],
+  [
+   350.91,
+   354.857,
+   [
+    "ובמהירות אחת מסוימת, גלגל מנער את כל התמונה."
+   ]
+  ],
+  [
+   355.927,
+   357.849,
+   [
+    "ועכשיו תורכם."
+   ]
+  ],
+  [
+   357.849,
+   364.043,
+   [
+    "בהדגמה הראשונה אתם מסובבים את הלוויין משדה לשדה."
+   ]
+  ],
+  [
+   364.043,
+   369.62,
+   [
+    "לפני שמתחילים, נסו לנחש: אם המנועים חזקים פי שניים,"
+   ]
+  ],
+  [
+   369.62,
+   372.102,
+   [
+    "כמה זמן יימשך הסיבוב?"
    ]
   ]
  ],
- "clips": {}
+ "clips": {
+  "ocean": 330
+ }
 }

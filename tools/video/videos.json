@@ -800,8 +800,8 @@
  "hn05_sum": {"title": "הנדסת חלל · פרק 5 · סרטון הסיום · איך קובעים את הטמפרטורה, ולמה חתיכת בד הספיקה", "page": "film/film.html?hn05_sum", "timeline": "courses/spaceeng/chapters/05-thermal/videos/summary", "out": "summary", "poster": {"row": "s0", "frac": 0.94}},
  "hn06_opening": {"title": "הנדסת חלל · פרק 6 · פתיחת הפרק · תקשורת ותחנות קרקעיות", "page": "film/film.html?hn06_opening", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/opening", "out": "opening", "poster": {"row": "b2", "frac": 0.42}},
  "hn06_t1": {"title": "הנדסת חלל · פרק 6 · נושא 1 · איך גל נושא מידע", "page": "film/film.html?hn06_t1", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t1", "out": "t1", "poster": {"row": "s0", "frac": 0.8}},
- "hn06_t2": {"title": "הנדסת חלל · פרק 6 · נושא 2 · איך שומעים נורה קטנה מהירח?", "page": "film/film.html?hn06_t2", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t2", "out": "t2", "poster": {"row": "o2", "frac": 0.3}},
- "hn06_t3": {"title": "הנדסת חלל · פרק 6 · נושא 3 · איך מבינים לחישה בתוך רעש?", "page": "film/film.html?hn06_t3", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t3", "out": "t3", "poster": {"row": "q1", "frac": 0.9}},
- "hn06_t4": {"title": "הנדסת חלל · פרק 6 · נושא 4 · תקציב הקשר", "page": "film/film.html?hn06_t4", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t4", "out": "t4", "poster": {"row": "b6", "frac": 0.9}},
+ "hn06_t2": {"title": "הנדסת חלל · פרק 6 · נושא 2 · אנטנה: לרכז במקום לצעוק", "page": "film/film.html?hn06_t2", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t2", "out": "t2", "poster": {"row": "s0", "frac": 0.12}},
+ "hn06_t3": {"title": "הנדסת חלל · פרק 6 · נושא 3 · לשמוע לחישה", "page": "film/film.html?hn06_t3", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t3", "out": "t3", "poster": {"row": "s0", "frac": 0.12}},
+ "hn06_t4": {"title": "הנדסת חלל · פרק 6 · נושא 4 · תקציב הקשר", "page": "film/film.html?hn06_t4", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t4", "out": "t4", "poster": {"row": "s0", "frac": 0.12}},
  "hn06_t5": {"title": "הנדסת חלל · פרק 6 · נושא 5 · התחנה שמחכה ללוויין", "page": "film/film.html?hn06_t5", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t5", "out": "t5", "poster": {"row": "q1", "frac": 0.9}}
 }
