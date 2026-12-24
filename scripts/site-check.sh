@@ -22,7 +22,7 @@ cd "$(dirname "$0")/.."
 MODE="${1:-all}"
 case "$MODE" in fast|browser|all) ;; *) echo "שימוש: scripts/site-check.sh [fast|browser|all]" >&2; exit 2 ;; esac
 # חלקי הדפדפן, בערך שווים באורך. אותה רשימה בדיוק כתובת ב-matrix של site-check.yml (fast בודק ששום חלק לא נשכח שם).
-PARTS="chapters pages maslul-learn maslul-campus maslul-system crawl-learners crawl-course crawl-staff db"
+PARTS="chapters-1 chapters-2 lessons screens pages maslul-learn maslul-campus maslul-system crawl db"
 PART="${2:-}"
 CRAWL_LEARNERS="newcomer,learner,owner"; CRAWL_COURSE="campus_commander,trainee"; CRAWL_STAFF="commander,admin"   # סוגי החשבונות של tools/e2e_crawl.mjs
 MASLUL_LEARN="4,4b,5,5b,5c,5d,5e"; MASLUL_CAMPUS="1,2,2b,3,6,7,8,8b,9,9b,11"; MASLUL_SYSTEM="10,10b,10c,10d,10e"         # הסעיפים של tools/e2e_maslul.mjs
@@ -104,22 +104,36 @@ fresh_db() {   # a brand-new local database with every migration and one made-up
   psql "$E2E_DB" -q -v ON_ERROR_STOP=1 -c "insert into campus.invites (email, role) values ('yahli@example.com','admin')"
 }
 
-part_chapters() {
-  step "בדיקת עשן לכל פרק: כל סימולציה, כל שאלה, כל מבחן נושא"
+# $1: איזה פרק לוקחים מכל זוג (0 או 1). כך שני חצאים שווים, גם כשמצטרף קורס חדש
+smoke() {
+  step "בדיקת עשן לכל פרק: כל סימולציה, כל שאלה, כל מבחן נושא (חצי $(($1 + 1)) מתוך 2)"
   # every chapter of every course (<course>/<slug>); SITE_CHECK_CHAPTERS may name slugs of Apollo alone
   local chapters="${SITE_CHECK_CHAPTERS:-$(cd courses && for d in */chapters/*/; do [ -f "$d/chapter.json" ] && echo "${d%/}"; done | sed 's#/chapters/#/#')}"
+  # shellcheck disable=SC2086
+  chapters="$(printf '%s\n' $chapters | awk -v half="$1" 'NR % 2 == half')"
+  [ -n "$chapters" ] || { echo "(אין פרקים בחצי הזה)"; return; }
   # shellcheck disable=SC2086
   printf '%s\n' $chapters | xargs -P "${SITE_CHECK_JOBS:-3}" -I{} sh -c \
     'case "$1" in */*) c="${1%%/*}"; s="${1#*/}";; *) c=apollo; s="$1";; esac
      if node tools/smoke_test.js "$s" --course "$c" --no-shots > "$0/$c-$s.log" 2>&1; then tail -2 "$0/$c-$s.log" | head -1; else echo "נכשל: $1"; cat "$0/$c-$s.log"; exit 255; fi' "$logs" {}
+}
+part_chapters_1() { smoke 0; }
+part_chapters_2() { smoke 1; }
 
+part_lessons() {
   step "הבחירות של מי שכתב את הפרק: כל אתגר, משימה ומפת מושגים במסך השיעור, במחשב ובטלפון"
   node tools/e2e_guide.mjs --shots "$logs/guide" > "$logs/guide.log" 2>&1 || { cat "$logs/guide.log"; exit 1; }
   tail -1 "$logs/guide.log"
 
+  step "כל הדגמה, בכל מצב שהשיעור מראה אותה, בטלפון קטן ובמחשב: היא מופיעה, ואף מילה לא נחתכת בשוליים"
+  node tools/e2e_sims.mjs --shots "$logs/sims" > "$logs/sims.log" 2>&1 || { cat "$logs/sims.log"; exit 1; }
+  tail -1 "$logs/sims.log"
+
   step "מבחני החלקים"
   node tools/smoke_exam.js | tail -1
+}
 
+part_screens() {
   step "צלילים ואפקטים: מתג ההשתקה, תשובה נכונה ושגויה, סיום נושא, חזרה יומית, מבחן, הפחתת תנועה, כל רוחב"
   node tools/e2e_fx.mjs > "$logs/fx.log" 2>&1 || { cat "$logs/fx.log"; exit 1; }
   tail -1 "$logs/fx.log"
@@ -151,10 +165,6 @@ part_pages() {
   step "ריקי: מי מורשה לדבר עם השירות"
   node tools/e2e_riki_page.mjs --shots "$logs/riki" | tail -1
 
-  step "ריקי וגבאי על המסכים: מתי הם שם ומתי לא, לחיצה תמיד מגיעה לכפתור, והמתג בהגדרות"
-  node tools/e2e_friends.mjs --shots "$logs/friends" > "$logs/friends.log" 2>&1 || { cat "$logs/friends.log"; exit 1; }
-  tail -1 "$logs/friends.log"
-
   step "לוח הזמנים: מה רואה חניך ומה רואה הסגל"
   node tools/e2e_schedule_layers.mjs --shots "$logs/sched" | tail -1
 
@@ -174,8 +184,13 @@ maslul() {
   tail -1 "$logs/maslul.log"
 }
 part_maslul_learn() { maslul "$MASLUL_LEARN" "קורס, ונושא מהשער ועד הבוחן, בכל צעד של כל פרק"; }
-part_maslul_campus() { maslul "$MASLUL_CAMPUS" "הבית, המבחן, התרגול היומי, המראה, טלפון ואייפון, ו-18 רוחבי מסך"; }
-part_maslul_system() { maslul "$MASLUL_SYSTEM" "מערכת הקורס הפרונטלי, לוח הזמנים, הנוכחות, התרגול, ההתקדמות וריקי"; }
+part_maslul_campus() {
+  maslul "$MASLUL_CAMPUS" "הבית, המבחן, התרגול היומי, המראה, טלפון ואייפון, ו-18 רוחבי מסך"
+
+  step "ריקי וגבאי על המסכים: מתי הם שם ומתי לא, לחיצה תמיד מגיעה לכפתור, והמתג בהגדרות"
+  node tools/e2e_friends.mjs --shots "$logs/friends" > "$logs/friends.log" 2>&1 || { cat "$logs/friends.log"; exit 1; }
+  tail -1 "$logs/friends.log"
+}
 
 # $1: סוגי החשבונות
 crawl() {
@@ -184,9 +199,11 @@ crawl() {
   tail -1 "$logs/crawl.log"
 }
 
-part_crawl_learners() { crawl "$CRAWL_LEARNERS"; }
-part_crawl_course() { crawl "$CRAWL_COURSE"; }
-part_crawl_staff() { crawl "$CRAWL_STAFF"; }
+part_maslul_system() {
+  maslul "$MASLUL_SYSTEM" "מערכת הקורס הפרונטלי, לוח הזמנים, הנוכחות, התרגול, ההתקדמות וריקי"
+  crawl "$CRAWL_COURSE"
+}
+part_crawl() { crawl "$CRAWL_LEARNERS"; crawl "$CRAWL_STAFF"; }
 
 part_db() {
   if [ -n "${SITE_CHECK_SKIP_DB:-}" ]; then echo; echo "(הבדיקות מול בסיס נתונים דולגו)"; return; fi

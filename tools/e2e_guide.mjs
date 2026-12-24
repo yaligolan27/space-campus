@@ -101,6 +101,7 @@ async function challenge(d, key, t) {
    upright and with the phone on its side, and the way back leads to the same place */
 async function whole(d) {
   const errors = [], { ctx, page } = await open('#/lesson/' + d.id + '/' + Object.keys(d.topics)[0], PHONE, errors);
+  let solved = false;
   try {
     for (const [key, t] of Object.entries(d.topics).filter((x) => x[1].task).map(([k, x]) => [k, x.task]).concat(d.task ? [['sum', d.task]] : [])) {
       const name = d.id + '/' + key + ', the whole screen of a phone';
@@ -124,6 +125,17 @@ async function whole(d) {
       }
       await page.locator('.les-shut').tap();
       check(name + ': and back', await page.locator('.les-shut').isHidden() && await page.locator('.les-page.full').count() === 0);
+      if (key === 'sum' || solved) continue;
+      /* once in a chapter: the solution is asked for while the passage after the challenge is already the one that is read */
+      solved = true; await page.setViewportSize(PHONE.viewport); await page.waitForTimeout(250);
+      for (let i = 0; i < t.hints.length; i++) await page.locator('.les-p.k-task [data-do="tip"]').first().tap();
+      const button2 = page.locator('.les-p.k-task [data-do="solve"]').first(), before = () => page.evaluate(() => { const n = document.querySelector('.les-p[data-now]'), k = document.querySelector('.les-p.k-task'); return n === k || !!(n.compareDocumentPosition(k) & 4); });
+      await button2.evaluate((e) => { const r = document.querySelector('.les-roll'); r.scrollTop += e.getBoundingClientRect().top - r.clientHeight * 0.75; });
+      await page.waitForTimeout(200); for (let i = 0; i < 90 && await before(); i++) { await page.evaluate(() => { document.querySelector('.les-roll').scrollTop += 10; }); await page.waitForTimeout(40); }
+      const past = !(await before()); await button2.tap();
+      await page.waitForFunction(() => document.querySelector('.les-p.k-task .les-won').textContent.trim(), null, { timeout: 6000 }).catch(() => {});
+      const end = await goals(page.locator('.les-p.k-task').first());
+      check(d.id + '/' + key + ', the solution, asked for from the passage after it', past && end.ok.every(Boolean), past + ' ' + JSON.stringify(end));
     }
   } catch (e) { check(d.id + ', the whole screen of a phone', false, String(e).slice(0, 200)); }
   check(d.id + ', the whole screen of a phone: no errors', !errors.length, errors.join(' | '));
