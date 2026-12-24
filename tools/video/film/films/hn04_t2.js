@@ -174,7 +174,7 @@ FILM({
         /* the two moments of the same footage */
         [0, 1].forEach(function (i) { var im = F.img('clip:arms/' + (i ? '00392' : '00132')), al = F.clamp(i ? (far - 0.35) / 0.3 : 1); if (!im || al <= 0) return; X.save(); X.globalAlpha *= al; F.window(W, function () { var z = 2 * W[2] / im.naturalHeight * 1.12, w = im.naturalWidth * z, h = im.naturalHeight * z; X.drawImage(im, W[0] - w * (i ? 0.40 : 0.37), W[1] - h * 0.47, w, h); }); X.restore(); });
         F.text(far > 0.5 ? 'ידיים רחוקות' : 'ידיים קרובות', W[0], W[1] + W[2] + 72, { s: 48, w: 600, a: 'center', al: F.io('b2.far-0.2', 'b2.area-0.2') });
-        box({ hard: far, x: 1230, y: 810, al: F.io('b2.far-0.5', null, 0.8), glow: F.io('b2.area', 'b2.term'), name: F.io('b2.amount-0.2', null, 0.6) }); F.say('b2.slow-0.1', 'b2.near-0.3', ['קשה לסובב, אז לאט'], { y: 270, s: 62 }); F.say('b2.fast-0.1', 'b2.area-0.3', ['קל לסובב, אז מהר'], { y: 270, s: 62 }); F.say('b2.area', 'b2.term-0.3', ['השטח נשאר אותו שטח'], { y: 270, s: 62, c: C.mint });
+        box({ hard: far, x: 1230, y: 810, al: F.io('b2.far-0.5', null, 0.8), glow: F.io('b2.area', 'b2.term'), name: F.io('b2.amount-0.2', null, 0.6) }); F.say('b2.slow-0.1', 'b2.near-0.3', ['קשה לסובב, אז לאט'], { y: 270, s: 62 }); F.say('b2.fast-0.1', 'b2.area-0.3', ['קל לסובב, אז מהר'], { y: 270, s: 62 }); F.say('b2.area', 'b2.term-0.3', ['השטח לא משתנה'], { y: 270, s: 62, c: C.mint });
         F.say('b2.term-0.1', 999, ['תנע זוויתי = כמות הסיבוב'], { y: 270, s: 66, c: C.mint });
       } },
       { a: 'b3-0.4', fi: 0.8, draw: function () {
