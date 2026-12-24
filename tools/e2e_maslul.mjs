@@ -21,11 +21,13 @@
     5c. a guess, the film of a topic (it plays at once), a phone that is turned in the middle, the opening and the end of a chapter
     5d. the words of a chapter (in the text, in their panel), its contents, the keys, a lesson on a phone
     5e. every screen of every chapter on a phone and in a low window: nothing is wider than its column, no picture is missing
+    5f. the three ways to read a topic (a study page, an article, the whole screen), the list beside the words that closes, and
+        the light mode: whatever is picked, the reader stays at the same words
      6. the practice exam of a chapter: from 70, the result kept, how every topic went, the round on what was missed,
         "מבחן תרגול" and "תוצאה", never "ציון"
      7. the daily practice of the campus: before any topic, with questions waiting, done for today, five more on request
-     8. one look, dark, whatever the device asks for and whatever was chosen before
-    8b. the look each user picks: worlds, colours, skies, fonts; every word can be read in each of them
+     8. dark for whoever picked nothing, whatever the device asks for and whatever was chosen in the earlier design
+    8b. the look each user picks: backgrounds, colours, fonts, the light mode; every word can be read in each of them
      9. on a phone: the tab bar, the course as a list, the lesson
     9b. on an iPhone: the floating glass tab bar, its lens (press, drag, leave), and the ordinary bar on any other phone
     10. the in-person system (#/sys), "a campus of one course" in the same screens: the way in, what someone outside sees, what
@@ -527,12 +529,11 @@ if (on('5', 'a topic, from its film to its quiz')) {
   const p = v.page, step = () => p.getAttribute('.les-prog [aria-current="step"]', 'data-n');
   await inLesson(p);
   check('a topic opens on the step where the learner stopped, and says which one it is', norm(await text(p, LK + ' h2.les-of')) === 'צעד 2 מתוך ' + N + ': ' + T3.parts[1].n && await step() === '2', await text(p, LK));
-  check('the top: the way back says where it leads (the progress is kept), the contents and the words; no other navigation', await href(p, '.les-back') === '#/course/apollo' && norm(await text(p, '.les-back')) === 'לפרק 2' && await p.locator('.les-top .les-tools button:visible').count() === 2 && !(await p.locator('.tabbar, #bar').count()));
+  check('the top: the way back says where it leads (the progress is kept), how to read, the contents and the words; no other navigation', await href(p, '.les-back') === '#/course/apollo' && norm(await text(p, '.les-back')) === 'לפרק 2' && J(await p.locator('.les-top .les-tools button:visible').evaluateAll((b) => b.map((x) => x.textContent.trim()))) === J(['תצוגה', 'תוכן', 'מילון']) && !(await p.locator('.tabbar, #bar').count()));
   const segs = await p.locator('.les-prog button').evaluateAll((a) => a.map((b) => ({ n: b.getAttribute('data-n'), t: b.getAttribute('aria-label'), w: b.innerText.trim(), c: b.className })));
   check('the top: a thin line for the film, for every step and for the end, with no words; the ones behind are full', J(segs.map((s) => s.n)) === J(Array.from({ length: N + 2 }, (_, i) => String(i))) && T3.parts.every((x, i) => segs[i + 1].t === x.n) && segs.every((s) => !s.w) && J(segs.map((s) => s.c)) === J(['d', 'd', 'c'].concat(Array(N - 1).fill(''))), J(segs));
   const all = await kinds(p), own = P3.video ? 'film' : 'cover';
   check('the whole topic is one page to scroll: its film, its steps, what to take, the quiz, the way to the next one; no button between the passages', all[0] === own && J(all.slice(all.indexOf('take'))) === J(['take', 'take', 'take', 'quiz', 'quiz', 'quiz', 'quiz', 'quiz', 'score', 'next']) && !(await p.locator('.k-say .btn, .k-list .btn, .k-table .btn, .k-note .btn, .k-work .btn, .k-think .btn, .k-more .btn, .k-try .btn, .k-see .btn, .k-take .btn').count()), J(all));
-  check('the photograph of the topic fills the screen behind the words', await p.evaluate(() => { const i = document.querySelector('.les-bg img'), r = i && i.getBoundingClientRect(); return !!i && i.naturalWidth > 0 && r.width >= innerWidth && r.height >= innerHeight; }));
   check('the simulations of the chapter live in one frame, from the campus content', (await p.getAttribute('.les-stage', 'src')).startsWith('../hub/apollo-sims/') && /\?stage$/.test(await p.getAttribute('.les-stage', 'src')) && await p.locator('iframe').count() === 1 + await p.locator('.gl-v iframe').count());
   await p.waitForSelector('.les-page.staged', { timeout: 15000 }).catch(() => {});
   const stage = p.frames().find((f) => /\?stage$/.test(f.url()));
@@ -568,8 +569,8 @@ if (on('5', 'a topic, from its film to its quiz')) {
   check('reading on is kept: the step, in the address and in the record, and how far, which never goes back', new URL(p.url()).hash === h3 + '/s3' && await step() === '3' && r.mstep >= 3 && r.parts.pos.maslul >= 0.4 && r.parts.pos.maslul < 1, p.url() + ' ' + J(r));
   const far = r.mstep; await toScreen(p, h3 + '/s1'); r = await kept(1); await p.waitForTimeout(700);
   check('a look back at an earlier step does not move the place', (await record(p)).topics[ch2.id].lessons[L3.id].mstep === far && far === r.mstep, J([far, r.mstep]));
-  await p.click('.les-prog button[data-n="4"]');
-  check('a press on a line of the bar leads to its step', await step() === '4' && norm(await text(p, LK + ' h2.les-of')) === 'צעד 4 מתוך ' + N + ': ' + T3.parts[3].n, await text(p, LK));
+  await p.click('.les-rail button[data-n="4"]');
+  check('a press on a name in the list beside the text leads to its step', await step() === '4' && norm(await text(p, LK + ' h2.les-of')) === 'צעד 4 מתוך ' + N + ': ' + T3.parts[3].n, await text(p, LK));
 
   /* the end of the topic. The quiz (the user, 2026-12-20 and 2026-12-23): five questions, nothing marked or counted until they are sent */
   await toScreen(p, h3 + '/s99');
@@ -797,7 +798,7 @@ if (on('5c', 'a guess, the films, the opening and the end of a chapter')) {
     for (const l of pk.lessons) {
       const T = D.topics[l.id], g = l.deep.blocks.filter((b) => b.t === 'guess' && b.q).map((b) => b.q), film = V[(l.video || {}).id];
       const s = T.parts.findIndex((x) => x.m.some((m) => m.k === 'guess' && m.v && !m.x && m.q === 'guess:0'));
-      if (!G && s >= 0 && g[0] && g[0].type === 'mcq') G = { cid: pk.id, id: l.id, s: s + 1, q: g[0] };
+      if (!G && s >= 0 && g[0] && g[0].type === 'mcq') G = { cid: pk.id, id: l.id, s: s + 1, q: g[0], v: T.parts[s].m.find((m) => m.k === 'guess' && m.v && !m.x && m.q === 'guess:0').v };
       if (!F && film && film.file) F = { cid: pk.id, id: l.id, T, D, film, pk, l };
     }
   }
@@ -805,7 +806,8 @@ if (on('5c', 'a guess, the films, the opening and the end of a chapter')) {
   if (G) {
     const v = await open('/maslul/#/lesson/' + G.cid + '/' + G.id + '/s' + G.s), p = v.page, photo = () => p.locator('.les-page.photo').count(), right = plain(G.q.options[G.q.ok]);
     await inLesson(p); await LS.turnTo(p, 'guess');
-    check('a guess is asked on a photograph', await photo() === 1 && !(await p.locator(LK + ' [data-show]').count()));
+    const beside = () => p.evaluate(() => { const f = document.querySelector('iframe.les-stage'), d = f && f.contentDocument, s = d && d.querySelector('figure.sim.on'); return document.querySelector('.les-page.photo') ? 'photo' : s ? s.dataset.sim : ''; });
+    check('a guess has no "show me", and what shows its answer is not there yet: beside it a photograph, or the simulation of the step before', !(await p.locator(LK + ' [data-show]').count()) && !!(await beside()) && await beside() !== G.v, await beside());
     await p.keyboard.press('ArrowLeft');
     check('whoever reads on without a guess meets the answer all the same', await LS.at(p) === 'see' && norm(await text(p, LK + ' .les-of')) === 'התשובה' && (await text(p, LK)).replace(/\s+/g, ' ').includes(right), await text(p, LK));
     await p.keyboard.press('ArrowRight');
@@ -833,13 +835,13 @@ if (on('5c', 'a guess, the films, the opening and the end of a chapter')) {
     };
     const v = await open('/maslul/'), p = v.page, log = () => p.evaluate(() => window.__film.slice());
     await p.addInitScript(watch); await p.goto(BASE + '/maslul/' + h); await p.reload(); await inLesson(p);
-    check('the film of a topic opens at once, on the whole screen: which topic it is, its question, and the way down to the depth under it', await LS.at(p) === 'film' && await p.getAttribute(LK + ' video', 'src') === F.film.file && await p.getAttribute(LK + ' video', 'controls') !== null && norm(await text(p, LK + ' h1')) === norm(F.T.q || F.l.n) && norm(await text(p, '.les-down')) === 'לגלול להעמקה' && await p.evaluate(() => { const r = document.querySelector('.k-film').getBoundingClientRect(); return r.width >= innerWidth - 20 && r.height >= innerHeight - 90; }), await text(p, LK));
+    check('the film of a topic opens at once, whole, at the head of its page: which topic it is, its question, and the list of what comes after it', await LS.at(p) === 'film' && await p.getAttribute(LK + ' video', 'src') === F.film.file && await p.getAttribute(LK + ' video', 'controls') !== null && norm(await text(p, LK + ' h1')) === norm(F.T.q || F.l.n) && J(await p.locator('.les-rail li').evaluateAll((a) => a.map((e) => e.textContent))) === J(['הסרטון'].concat(F.T.parts.map((x) => x.n), F.T.task ? 'אתגר, סיכום ובוחן' : 'סיכום ובוחן')) && await p.evaluate(() => { const r = document.querySelector('.k-film video').getBoundingClientRect(), h = document.querySelector('.k-film h1').getBoundingClientRect(); return r.width >= 0.6 * innerWidth && h.top >= 60 && h.bottom < r.top && r.bottom <= innerHeight - 16; }), await text(p, LK) + ' ' + J(await p.locator('.les-rail li').evaluateAll((a) => a.map((e) => e.textContent))));
     await p.waitForSelector('.les-un:not([hidden])', { timeout: 4000 }).catch(() => {});
     check('it plays by itself; where the browser lets no sound start, without it, and says so', J((await log()).slice(0, 2)) === J(['sound ' + F.film.file, 'muted ' + F.film.file]) && norm(await text(p, '.les-un')) === 'להפעיל קול', J(await log()));
     await p.click('.les-un');
     check('one press brings the sound', (await log()).pop() === 'sound ' + F.film.file && await p.locator('.les-un').isHidden());
-    await p.click('.les-down');
-    check('the way down leads into the first step, and the film stops', await LS.at(p) !== 'film' && await p.getAttribute('.les-prog [aria-current="step"]', 'data-n') === '1' && (await log()).pop() === 'pause', J(await log()));
+    await p.click('.les-rail button[data-n="1"]');
+    check('the list leads into the first step, and the film stops', await LS.at(p) !== 'film' && await p.getAttribute('.les-prog [aria-current="step"]', 'data-n') === '1' && (await log()).pop() === 'pause', J(await log()));
     await p.waitForFunction(() => !document.querySelector('.k-film video').getAttribute('src'), null, { timeout: 4000 }).catch(() => {});
     check('out of sight it lets its connection go, and it is back in its place for whoever returns', !(await p.getAttribute('.k-film video', 'src')) && await p.evaluate(() => new Promise((ok) => { document.querySelector('.les-prog button[data-n="0"]').click(); setTimeout(() => ok(document.querySelector('.k-film video').getAttribute('src')), 60); })) === F.film.file);
     await LS.takeQuiz(p, formOf(F.pk, F.D, F.id, 0), 'right');
@@ -903,7 +905,7 @@ if (on('5c', 'a guess, the films, the opening and the end of a chapter')) {
   const parts = await sp.locator('.les-prog button').evaluateAll((a) => a.map((b) => b.getAttribute('aria-label')));
   check('the end of a chapter: the summary first and the practice exam last, a line in the bar for each part', parts[0] === 'סיכום' && parts[parts.length - 1] === 'מבחן תרגול' && parts.every((t) => ['סיכום', 'מפת המושגים', 'משימה', 'מבחן תרגול'].includes(t)), J(parts));
   check('the sources stand folded at the end of the summary', !D2.src || await sp.locator('.les-p details.les-more summary', { hasText: 'מקורות להעמקה' }).count() === 1);
-  await sp.click('.les-prog button:last-child');
+  await sp.click('.les-rail li:last-child button');
   const miss = await sp.locator(LK + ' .les-can a').evaluateAll((a) => a.map((e) => e.getAttribute('href')));
   check('the practice exam waits for the quizzes of the topics, with links to the ones left', await LS.at(sp) === 'exam' && norm(await text(sp, LK + ' .les-ask')) === 'נשארו ' + (ch2.lessons.length - 2) + ' נושאים' && /המבחן נפתח אחרי הבוחן של כל נושא/.test(await text(sp, LK)) && J(miss) === J(ch2.lessons.slice(2).map((L) => lessonHash(ch2, L))) && await href(sp, LK + ' .btn') === lessonHash(ch2, ch2.lessons[2]) && norm(await text(sp, LK + ' .btn')) === 'לנושא שנשאר', await text(sp, LK));
   check('the end of a chapter: no errors', sm.errors.length === 0, sm.errors.join(' | '));
@@ -1142,7 +1144,8 @@ if (on('5e', 'every screen of every chapter, on a phone and in a low window')) {
         await document.fonts.ready; await new Promise((ok) => setTimeout(ok));      /* a letter of a formula may still be on its way, and the lesson fits the formula again when it comes */
         const out = [], roll = document.querySelector('.les-roll');
         document.querySelectorAll('.les-p').forEach((e) => {
-          const b = e.firstElementChild, q = e.matches('.wide') ? { left: 0, right: innerWidth } : b.getBoundingClientRect(), k = e.className.replace('les-p ', '');      /* a passage that takes the whole screen has the screen as its column */
+          const b = e.firstElementChild, k = e.className.replace('les-p ', ''), f = b.querySelector('.les-v'), at = [b, f || b].map((x) => x.getBoundingClientRect()),
+            q = e.matches('.wide') ? { left: 0, right: innerWidth } : { left: Math.min(at[0].left, at[1].left), right: Math.max(at[0].right, at[1].right) };      /* a passage that takes the whole screen has the screen as its column, and the name of a film has the width of the film */
           if (b.innerText.trim().length < 3 && !b.querySelector('button')) out.push(k + ' is empty');
           const wide = [...b.querySelectorAll('*')].find((x) => { const z = x.getBoundingClientRect(); return z.width > 1 && (z.left < q.left - 2 || z.right > q.right + 2) && !x.closest('.x-scroll,svg,.les-v,.map') && !/auto|scroll/.test(getComputedStyle(x.parentElement).overflowX); });
           if (wide) out.push(k + ' ' + wide.tagName + '.' + wide.className + ' is wider than its column');
@@ -1157,6 +1160,60 @@ if (on('5e', 'every screen of every chapter, on a phone and in a low window')) {
     check(width + ' on ' + height + ': no errors', !v.errors.length, v.errors.slice(0, 3).join(' | '));
     await v.ctx.close();
   }));
+}
+
+/* ---------- 5f. how a topic is read, and the light mode ---------- */
+/* One lesson, and three ways to read it that each learner picks from (2026-12-24): a study page, which is what somebody who chose
+   nothing has, an article, and the whole screen. On a study page the list of the parts closes with one small button and the words
+   take its room. All of it in the light mode too. Whatever is picked, the reader stays at the words they were reading. */
+if (on('5f', 'how a topic is read, and the light mode')) {
+  const J = JSON.stringify, h = lessonHash(ch2, ch2.lessons[2]) + '/s2', store = (look) => ({ 'etz7-state:solo': partway(), ...(look ? { 'campus:look': J(look) } : {}) });
+  const kept = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('campus:look') || '{}'));
+  /* what is seen, and where it stands: the words that are read, the simulation beside them, the names of the parts, the thin line of
+     the bar; and the ground under all of it. day: the simulation was told to draw on a light ground */
+  const page = (p) => p.evaluate(() => {
+    const box = (q) => { const e = document.querySelector(q), r = e && e.getBoundingClientRect(); return r && r.width && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) ? { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom), w: Math.round(r.width) } : null; };
+    return { now: [...document.querySelectorAll('.les-p')].findIndex((e) => e.hasAttribute('data-now')), text: box('.les-p[data-now]>.les-in'), sim: box('.les-stage'), list: box('.les-rail ol span'), line: box('.les-prog button'), own: document.querySelectorAll('.les-col iframe').length,
+      light: +getComputedStyle(document.body).backgroundColor.match(/\d+/)[0] > 200, day: document.querySelector('.les-stage').contentDocument.documentElement.classList.contains('day'), over: document.documentElement.scrollWidth - innerWidth };
+  });
+  const there = async (p) => { await inLesson(p); await p.waitForSelector('.les-page.staged', { timeout: 15000 }).catch(() => {}); await LS.still(p); await p.waitForTimeout(400); return page(p); };
+  const pick = async (p, what) => { if (await p.locator('#lesViews').isHidden()) await p.click('.les-view'); await p.click('#lesViews [data-pick="' + what + '"]'); await LS.still(p); await p.waitForTimeout(400); return page(p); };
+  {
+    const v = await open('/maslul/' + h, { store: store() }), p = v.page, pm = p.locator('.les-pm'), a = await there(p);
+    check('a study page: the words have most of the room, and beside them stands one small picture that does not touch them, on the same quiet ground', !!a.text && a.text.w >= 560 && !!a.sim && a.sim.w <= 490 && a.sim.r <= a.text.l - 30 && !a.light && !a.day && await p.locator('#bg>*').count() === 0, J(a));
+    check('the names of the parts stand on the other side of the words, with one small button that closes them', !!a.list && a.list.l > a.text.r && !a.line && await pm.getAttribute('aria-expanded') === 'true' && await pm.getAttribute('aria-label') === 'להסתיר את סרגל ההתקדמות', J(a));
+    await pm.click(); await LS.still(p);
+    const b = await page(p);
+    check('closed: the words take the room, the picture does not move, and the reader is where they were', !b.list && b.text.w >= a.text.w + 90 && J(b.sim) === J(a.sim) && b.now === a.now && await pm.getAttribute('aria-expanded') === 'false' && (await kept(p)).l === 1, J([a, b]));
+    await p.reload(); const c = await there(p);
+    check('it is still closed on the next visit', !c.list && c.text.w === b.text.w, J(c));
+    await pm.click(); await LS.still(p);
+    const d = await page(p);
+    check('one press brings it back', !!d.list && d.text.w === a.text.w && !('l' in await kept(p)), J(d));
+    const e = await pick(p, 'r:article');
+    check('an article: the same words, in one column, and each picture in its own place between them', e.now === a.now && !e.sim && e.own > 0 && e.text.w >= 600 && (await kept(p)).r === 'article', J(e));
+    const f = await pick(p, 'r:full'), wall = await p.evaluate(() => { const i = document.querySelector('.les-bg img'), r = i && i.getBoundingClientRect(); return !!i && i.naturalWidth > 0 && r.width >= innerWidth && r.height >= innerHeight; });
+    check('the whole screen: the same words again, a large picture, and the photograph of the topic over the whole screen behind them', f.now === a.now && !!f.sim && f.sim.w > 700 && !f.list && !!f.line && !f.own && wall && (await kept(p)).r === 'full', J([f, wall]));
+    check('the panel marks what is picked', J(await p.locator('#lesViews [aria-pressed="true"]').evaluateAll((x) => x.map((y) => y.getAttribute('data-pick')))) === J(['r:full', 'm:dark']));
+    const g = await pick(p, 'm:light');
+    check('the light mode, from the same panel: at once, and the reader is where they were. On the whole screen the simulation stands in the round window, where it is night', g.light && !g.day && g.now === a.now && (await kept(p)).m === 'light', J(g));
+    const k = await pick(p, 'r:page');
+    check('a study page in the light mode stands exactly as in the dark one, and its simulation is drawn for a light ground', k.light && k.day && J([k.now, k.text, k.sim]) === J([a.now, a.text, a.sim]), J([a, k]));
+    await p.keyboard.press('Escape');
+    check('Escape closes the panel', await p.locator('#lesViews').isHidden());
+    const pale = await faint(p);
+    check('and every word of it can be read', !pale.length, pale.join(' | '));
+    check('how a topic is read: no errors', !v.errors.length, v.errors.join(' | '));
+    await v.ctx.close();
+  }
+  for (const m of ['dark', 'light']) {
+    const v = await open('/maslul/' + h, { width: 390, store: store({ m }) }), p = v.page, a = await there(p), w = 'on a phone, ' + m + ': ';
+    check(w + 'the picture stands under the bar and the words under it, with the thin line of the bar and no list beside them', !!a.sim && !!a.text && a.sim.b <= a.text.t && !a.list && !!a.line && a.light === (m === 'light') && a.day === a.light && a.over <= 0, J(a));
+    const b = await pick(p, 'r:article'), c = await pick(p, 'r:full');
+    check(w + 'an article and the whole screen too, at the same words', !b.sim && b.own > 0 && !!c.sim && !c.own && b.now === a.now && c.now === a.now && b.over <= 0 && c.over <= 0, J([a.now, b, c]));
+    check(w + 'no errors', !v.errors.length, v.errors.join(' | '));
+    await v.ctx.close();
+  }
 }
 
 /* ---------- 6. the practice exam ---------- */
@@ -1387,9 +1444,9 @@ if (on('7', 'the daily practice')) {
   await x.ctx.close();
 }
 
-/* ---------- 8. one look, dark ---------- */
-if (on('8', 'one look, dark')) {
-  /* the campus stands on photographs of space, so it is dark on every device; there is no day and night to choose */
+/* ---------- 8. dark, until the learner picks otherwise ---------- */
+if (on('8', 'dark until picked')) {
+  /* the campus stands on photographs of space, so it is dark on every device; whoever wants it light says so (5f) */
   for (const [name, o] of [['a device set to light', { scheme: 'light' }], ['a device set to dark', { scheme: 'dark' }], ['a choice of day left from before', { scheme: 'light', store: { 'campus:theme': 'light' } }]]) {
     const v = await open('/maslul/', o);
     const s = await v.page.evaluate(() => [document.documentElement.getAttribute('data-theme'), getComputedStyle(document.body).backgroundColor, getComputedStyle(document.body).fontFamily, getComputedStyle(document.documentElement).colorScheme]);
@@ -1400,7 +1457,7 @@ if (on('8', 'one look, dark')) {
   }
 }
 
-/* ---------- 8b. the look: colours, sky and font that each learner picks (settings) ---------- */
+/* ---------- 8b. the look: colours, sky and font that each learner picks (settings). How a topic is read, and the light mode: 5f ---------- */
 /* The words of the screen that is open, against the very pixels behind them: the words are drawn, the screen is photographed
    without them, and each is measured (WCAG: 4.5, large words 3). The ones that are too faint. */
 async function faint(page) {
@@ -1410,7 +1467,7 @@ async function faint(page) {
       const e = t.parentElement, c = getComputedStyle(e), size = parseFloat(c.fontSize);
       if (!t.data.trim() || !e.checkVisibility() || !e.getClientRects().length || c.visibility !== 'visible' || e.closest('.sr,.skip,[hidden],svg,[disabled]')) continue;
       let op = 1, own = false; for (let x = e; x; x = x.parentElement) { const y = getComputedStyle(x); op *= +y.opacity; own = own || /^rect\(0/.test(y.clip); }
-      if (own) continue;                                                       /* a word for a screen reader alone */
+      if (own || op < 0.02) continue;                                          /* a word for a screen reader alone, or one that is not there: in the light mode the chapters far along the rim of the window fade out */
       const g = document.createRange(); g.selectNodeContents(t);
       for (const r of g.getClientRects()) {
         if (r.width < 5 || r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth) continue;
@@ -1456,7 +1513,7 @@ if (on('8b', 'the look')) {
   check('there: every set of colours has its name, the campus\' own first and marked', J(await names('c')) === J([['campus', 'כחול קמפוס']].concat(LOOKS.map((l) => [l.id, l.n]))) && await p.locator('[data-pick="c:campus"]').getAttribute('aria-pressed') === 'true', J(await names('c')));
   check('every background by its name, and first the photographs of the courses', J(await names('b', true)) === J([['none', 'צילומי הקורסים']].concat(SKIES.map((x) => [x.id, x.n]))), J(await names('b', true)));
   check('each sample is in its own colours', new Set(await p.locator('main .lk-s .a').evaluateAll((e) => e.map((x) => getComputedStyle(x).backgroundColor))).size === LOOKS.length + 1);
-  check('one of each kind is marked, and the picture of a course is not a thing to pick', J(await p.locator('main [data-pick][aria-pressed="true"]').evaluateAll((e) => e.map((x) => x.getAttribute('data-pick')).sort())) === J(['b:none', 'c:campus', 'f:rubik']) && await p.locator('main [data-pick^="p:"]').count() === 0);
+  check('one of each kind is marked, and the picture of a course is not a thing to pick', J(await p.locator('main [data-pick][aria-pressed="true"]').evaluateAll((e) => e.map((x) => x.getAttribute('data-pick')).sort())) === J(['b:none', 'c:campus', 'f:rubik', 'm:dark', 'r:page']) && await p.locator('main [data-pick^="p:"]').count() === 0);
   await p.evaluate(() => { window.__h1 = document.querySelector('#main h1'); });
   await p.click('[data-pick="c:green"]');
   const b = await root(p);
@@ -1496,7 +1553,7 @@ if (on('8b', 'the look')) {
     await p.click(`[data-pick="b:${x.id}"]`);
     const on1 = await shows(p, x.id), k = JSON.parse((await root(p)).kept);
     check(`the background "${x.n}": its photograph, its colours, and it is marked`, on1 && k.c === x.c && k.b === x.id &&
-      J(await p.locator('main [data-pick][aria-pressed="true"]').evaluateAll((l) => l.map((o) => o.getAttribute('data-pick')).sort())) === J(['b:' + x.id, 'c:' + x.c, 'f:rubik']), J([on1, k]));
+      J(await p.locator('main [data-pick][aria-pressed="true"]').evaluateAll((l) => l.map((o) => o.getAttribute('data-pick')).sort())) === J(['b:' + x.id, 'c:' + x.c, 'f:rubik', 'm:dark', 'r:page']), J([on1, k]));
   }
   await p.click('[data-pick="b:mars"]'); await shows(p, 'mars'); await p.click('[data-pick="c:navy"]');
   check('colours alone: the background stays', JSON.parse((await root(p)).kept).b === 'mars' && await behind(p) === 'mars' && (await root(p)).look === 'navy');
@@ -1511,9 +1568,9 @@ if (on('8b', 'the look')) {
   check('no errors, nothing from outside', !v.errors.length && !v.outside.length, v.errors.concat(v.outside).join(' | '));
   await v.ctx.close();
   /* the words stand on photographs, also on those a learner picked: every one of them can be read, whatever is behind it (a photograph full of light, and one full of small stars) */
-  for (const width of [1280, 390]) for (const look of [null, { c: 'mint', b: 'jupiter', f: 'book' }, { c: 'sky', b: 'nebula', f: 'hand' }]) {
-    const o = await open('/maslul/', { width, store: { ...(look ? { 'campus:look': J(look) } : {}), 'etz7-state:solo': partway() } }), q = o.page, lost = [], n = width + (look ? ', on "' + SKIES.find((x) => x.id === look.b).n + '"' : '');
-    if (look) check(`${n}: it is there from the first moment, in the shape of the screen`, await shows(q, look.b + (width > 800 ? '' : '-t')), await behind(q));
+  for (const width of [1280, 390]) for (const look of [null, { c: 'mint', b: 'jupiter', f: 'book' }, { c: 'sky', b: 'nebula', f: 'hand' }, { m: 'light' }]) {
+    const o = await open('/maslul/', { width, store: { ...(look ? { 'campus:look': J(look) } : {}), 'etz7-state:solo': partway() } }), q = o.page, lost = [], n = width + (look ? look.b ? ', on "' + SKIES.find((x) => x.id === look.b).n + '"' : ', in the light mode' : '');
+    if (look && look.b) check(`${n}: it is there from the first moment, in the shape of the screen`, await shows(q, look.b + (width > 800 ? '' : '-t')), await behind(q));
     for (const h of ['#/', '#/settings', '#/settings/look', '#/in-person', '#/contact'].concat(look && look.b === 'nebula' ? [] : ['#/course/apollo', '#/courses', '#/practice', '#/me'])) {
       await q.evaluate((x) => { location.hash = x; }, h); await q.waitForTimeout(900);
       for (const x of await faint(q)) lost.push(h + ' ' + x);
@@ -1528,7 +1585,7 @@ if (on('8b', 'the look')) {
   const w = await open('/maslul/#/sys/settings/look', { width: 390, store: { 'campus:look': '{"c":"nosuch","f":"google","b":"orbits","p":"moon"}' } });
   const g = await root(w.page);
   check('what no longer exists: the campus\' own colours and font, and a background that has another name now is still there', g.look === null && g.font === null && g.sky === 'trails', J(g));
-  check('on a phone, in the in-person system: the same screen, nothing scrolls sideways, and what is picked is in view', await w.page.locator('main [data-pick]').count() === LOOKS.length + 1 + SKIES.length + 1 + 5 && await sideways(w.page) <= 0 &&
+  check('on a phone, in the in-person system: the same screen, nothing scrolls sideways, and what is picked is in view', await w.page.locator('main [data-pick]').count() === LOOKS.length + 1 + SKIES.length + 1 + 5 + 3 + 3 && await sideways(w.page) <= 0 &&
     await w.page.locator('main [data-pick][aria-pressed="true"]').evaluateAll((l) => l.every((x) => { const r = x.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })));
   if (SHOTS) await w.page.screenshot({ path: join(SHOTS, 'look-390.png'), fullPage: true });
   await w.ctx.close();

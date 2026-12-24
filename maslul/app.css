@@ -66,6 +66,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .bar-left #bg{left:auto;right:0}
 #bg :is(img,.depth){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}      /* .depth: the same photograph with depth, on top of it (depth.js) */
 #bg .sky-was{position:absolute;opacity:0}      /* the sky of "my progress" on its way out (leaves() in app.js) */
+#bg .paper{position:absolute;inset:0;z-index:2;background:var(--sf);opacity:0}      /* the ground of a page that is read, on the way into it and out of it (onPaper(), keep() in app.js): over the photograph and its shades */
 #bg .on{opacity:1}
 /* straight from the sign-in its picture stands here, as it stood there (.door-v in engine/maslul.css), until the first photograph
    of the campus opens over it (index.html). It is as high as what is seen of the window, and so is the one of the sign-in */
@@ -450,6 +451,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   a.now small{font-size:15px}
   .pick{flex-direction:column;overflow:visible}
   .pick h1{top:calc(74px + env(safe-area-inset-top,0px));text-align:start;font-size:33px}
+  .pick h1 .lnk{margin-inline:0}
   .win{flex:1 0 41svh;padding:0 20px 24px}
   .win::before{background:linear-gradient(0deg,var(--v9),var(--v7) 40%,var(--v5) 62%,transparent 94%),linear-gradient(180deg,var(--v7),transparent 36%)}
   .win:nth-of-type(1){flex-basis:max(41svh + 60px,350px)}      /* the question of the page stands over it */
@@ -1131,7 +1133,7 @@ body.in-player{--foot:0px}
 .rk-choose-h .rk-av{width:72px;flex:none}
 .rk-choose-h h2{font-size:22px;font-weight:600}
 .rk-pers{display:grid}
-.rk-per{display:grid;grid-template-columns:22px minmax(0,1fr);gap:2px 14px;align-items:center;text-align:start;padding:14px 0;border-top:1px solid var(--hair);color:var(--ink)}
+.rk-per{display:grid;grid-template-columns:22px minmax(0,1fr);gap:2px 14px;align-items:center;text-align:start;padding:14px 0;border:0;border-top:1px solid var(--hair);background:none;color:var(--ink)}
 .rk-per b{font-size:17px;font-weight:600}
 .rk-per span{grid-column:2;font-size:15px;color:var(--ink2);line-height:1.5}
 .rk-per::before{content:"";width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink2)}
@@ -1194,7 +1196,7 @@ body.in-player{--foot:0px}
 .rk-back-to .ic{width:18px;height:18px}
 .rk-words{display:flex;flex-direction:column;gap:6px;line-height:1.6}
 .rk-mk{display:flex;gap:6px;flex-wrap:wrap}
-.rk-mk button,.rk-show{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line2);font-weight:600;font-size:15px;align-self:flex-start}
+.rk-mk button,.rk-show{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line2);background:none;font-weight:600;font-size:15px;align-self:flex-start}
 .rk-mk button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
 .rk-fail{display:flex;flex-direction:column;gap:10px}
 @media (prefers-reduced-motion:reduce){.rk-status.wait>i,.rk-thinking i,.rk-mic-dot{animation:none!important;transition:none!important}}
@@ -1609,7 +1611,7 @@ a.mng-c{display:flex;align-items:center;gap:16px 22px}
 .mng-msgr .fold>summary{min-height:50px;font-size:16px;border-top:0}
 .mng-msgr .fold>summary .num{font-size:15px}
 .mng-msgr+.mng-msgr{border-top:1px solid var(--hair)}
-.mng input[type=date].in{min-width:168px;color-scheme:dark}
+.mng input[type=date].in{min-width:168px}
 #ovActs{margin:4px 0 30px}
 .mng-bulk{margin:18px 0 8px}
 .mng-bulk .mng-row{margin-top:0}
@@ -1786,9 +1788,9 @@ a.mng-c{display:flex;align-items:center;gap:16px 22px}
 .lks-r .lk{width:100px}
 .lk>.lk-p{--r:12px;--l:color-mix(in srgb,var(--ink) 62%,transparent);width:96px;height:var(--w);border-radius:var(--r);background:var(--sf2)}
 .lk>.lk-p::after{border-radius:calc(var(--r) + 6px)}
-.lk-p .t{inset:20% 26% 20% auto;width:29%;border-radius:0;background:repeating-linear-gradient(var(--l) 0 2px,transparent 2px 8px)}
-.lk-p .t::before{content:"";position:absolute;inset:0 -62% 0 auto;width:32%;background:repeating-linear-gradient(var(--l) 0 2px,transparent 2px 13px);opacity:.6}
-.lk-p .w{inset:25% auto auto 8%;width:32px;height:32px;border-radius:50%}
+.lk-p .t{inset:20% 24% 20% auto;width:36%;border-radius:0;background:repeating-linear-gradient(var(--l) 0 2px,transparent 2px 8px)}
+.lk-p .t::before{content:"";position:absolute;inset:0 -45% 0 auto;width:26%;background:repeating-linear-gradient(var(--l) 0 2px,transparent 2px 13px);opacity:.6}
+.lk-p .w{inset:32% auto auto 9%;width:25px;height:21px;border-radius:3px;background-size:cover}
 .lk-p[data-r="full"] .w{inset:0;width:auto;height:auto;border-radius:inherit;background-size:auto 128%;background-position:-62px 50%}
 .lk-p[data-r="full"] .t{--l:rgba(255,255,255,.82);inset:26% 9% 26% auto;width:32%;z-index:1}
 .lk-p[data-r="full"] .t::before{display:none}
@@ -1826,10 +1828,9 @@ a.mng-c{display:flex;align-items:center;gap:16px 22px}
   :is(#bg,.shade).look::before{display:none}
   :is(#bg,.shade).look::after{background:linear-gradient(180deg,var(--v7),transparent var(--barh))}
   .lks{gap:24px}
-  .lks-2{gap:18px}
-  .lks-2 .lk-g{align-items:flex-end;gap:2px;margin:0;padding:8px 0 0;overflow:visible}
-  .lks-2 .lk{--w:52px;width:58px}
-  .lks-2 .lk b{min-height:2.5em}
+  .lks-2{flex-direction:column;gap:24px}
+  .lks-2 .lk-g{align-items:flex-end}
+  .lks-2 .lk{width:84px}
   .lks-h{margin-top:-18px}
   .lks-h h1{font-size:30px}
   .lks h2{margin-bottom:8px;font-size:18px}
@@ -1845,7 +1846,7 @@ a.mng-c{display:flex;align-items:center;gap:16px 22px}
   .lk>.lk-p{--r:10px;width:44px;height:62px}
   .lk-p[data-r] .t{inset:48% 15% 13%;width:auto}
   .lk-p .t::before{display:none}
-  .lk-p[data-r="page"] .w{inset:0 0 auto;width:auto;height:40%;border-radius:var(--r) var(--r) 50% 50%/var(--r) var(--r) 26% 26%;background-size:auto 210%;background-position:50% 44%}
+  .lk-p[data-r="page"] .w{inset:12% 15% auto;width:auto;height:30%;border-radius:3px;background-size:cover}
   .lk-p[data-r="full"] .w{background-size:auto 104%;background-position:50% 0}
 }
 /* a colour spreads from the finger over the screen */

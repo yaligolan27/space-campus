@@ -41,7 +41,7 @@
   &.bar-left{--zx:calc(100% - 100vw)}
 
   /* ---- the night places: what stands on the window itself ---- */
-  :where(.win,.lk-w,.sky-s,.sky-me,.sky-was,.full .les-front,.les-page:not(.wide) .les-tools,.les-roll>.rim){color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
+  :where(.win,.lk-w,.sky-s,.sky-me,.sky-was,.les-page.full:not(.doc) .les-front,.les-page:not(.wide,.doc) .les-tools,.les-page:not(.doc) .les-roll>.rim){color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
 
   /* ---- what is there in the dark only for a photograph behind the words ---- */
   .emblems{padding:0;background:none}      /* they are drawn for a white ground */
@@ -66,8 +66,19 @@
   .opt[disabled]:not(.right,.wrong){background:none;box-shadow:inset 0 0 0 1px var(--hair)}
   @media (hover:hover){.opt:hover:not([disabled],.sel){background:var(--fld);box-shadow:inset 0 0 0 1.5px var(--ink)}}
   .own textarea,.in{background:var(--fld)}
+  .iconbtn:not(.sm){background:var(--fld);box-shadow:inset 0 0 0 1.5px var(--line2)}
+  /* the schedule of the in-person course: a lecture is white paper too, and every other kind has a tint of its own */
+  .t-pink{--k:#C22E77;--ks:#FBE3EF;--ki:#9A1F59}
+  .tr-w.on,.ev.t-pri,.ad.t-pri{background:var(--fld);box-shadow:inset 0 0 0 1px var(--edge)}
+  .ev:not(.t-pri,.int,.ghost,.past){background:color-mix(in srgb,var(--k) 18%,var(--bg))}
+  .ev.t-pri.past{background:color-mix(in srgb,var(--fld) 46%,var(--bg))}
+  .ev.t-pri.live{box-shadow:inset 0 0 0 2px var(--sun)}
+  .ev.t-pri.open,.ad.t-pri.open{box-shadow:inset 0 0 0 2px var(--ink)}
+  .sc-legend .t-pri .kd{background:var(--fld);box-shadow:inset 0 0 0 1.5px var(--line2)}
+  @media (hover:hover){.iconbtn:not(.sm,[disabled]):hover,button.ev.t-pri:hover{background:var(--fld);box-shadow:inset 0 0 0 1.5px var(--ink)}}
   .lk[aria-pressed="true"]>span::after{border-color:var(--d-ink)}
-  .menu{box-shadow:0 18px 50px var(--far),inset 0 0 0 1px var(--rim)}
+  .seg button[aria-pressed="true"]:not(.present,.late),.seg button.fx-slide::before{background:var(--fld);box-shadow:0 1px 4px var(--far)}
+  .menu{color-scheme:light;color:var(--ink);box-shadow:0 18px 50px var(--far),inset 0 0 0 1px var(--rim)}      /* also when it opens from the bar over a photograph */
   dialog.dlg::backdrop{background:rgba(16,24,52,.34)}
 
   /* ---- the window ---- */
@@ -79,6 +90,8 @@
       inset:var(--t) auto auto var(--l);width:calc(min(100vw,var(--wx) + var(--wr)) - var(--l));height:calc(min(100vh,var(--wy) + var(--wr)) - var(--t))
     }
     #bg>:is(img,.depth){--open:circle(var(--wr) at calc(var(--wx) - var(--l)) calc(var(--wy) - var(--t)));clip-path:var(--open)}
+    &:has(.player,.plc){--wx:min(min(54vw,100vw - 430px) - var(--wr),27vw + 40px)}      /* their words are 390px wide at least (--col), also on a tablet that stands */
+    &:has(.md){--wx:min(100vw - clamp(420px,50vw,760px) - 34px - var(--wr),27vw + 40px)}      /* a podcast, a notebook: a wider column */
     .trip .moon{width:62%}
     #bg img[src*="walls/dish"]{object-position:7% 50%}      /* the ground station stands at the side of its photograph */
     /* the home: the words beside the window, and the Moon of the daily practice on its rim */
@@ -123,6 +136,7 @@
      the names of the chapters stand inside it (sky.js asks .sky-me where it is). On a narrow screen it opens from above, like that of a phone, down to
      the words (--lb: windowFoot() in app.js, and sky.js) */
   :is(.sky-me,.sky-was)::after{display:none}
+  #bg .paper{background:var(--bg)}
   .sky-me,#bg .sky-was{-webkit-mask-image:none;mask-image:none;clip-path:circle(var(--wr) at calc(var(--wx) + var(--zx)) var(--wy))}
   @media (min-width:1000px){
     &:has(.mp){--room:calc(100vw - var(--e) - 48px);--wr:max(min(var(--room)/2,(100vh - var(--barh))*.72),(100vh - var(--barh))*.58);--wy:calc(var(--barh) + 2px + var(--wr));--wx:min(var(--room)/2,var(--room) - var(--wr))}
@@ -158,7 +172,8 @@
   }
   /* the first visit: the courses are great round windows side by side, with their words inside */
   @media (min-width:761px){
-    .pick{align-items:flex-start;justify-content:center;gap:var(--g);padding:calc(var(--barh) + 104px) var(--pad) 26px;overflow:visible;--g:clamp(20px,3vw,44px);--k:2;--dd:min((100vw - 2*var(--pad) - (var(--k) - 1)*var(--g))/var(--k),100svh - var(--barh) - 130px)}
+    .pick{align-items:flex-start;justify-content:center;gap:var(--g);padding:calc(var(--barh) + var(--hd)) var(--pad) 26px;overflow:visible;--hd:104px;--g:clamp(20px,3vw,44px);--k:2;--dd:min((100vw - 2*var(--pad) - (var(--k) - 1)*var(--g))/var(--k),100svh - var(--barh) - var(--hd) - 26px)}
+    .pick:has(h1 .lnk){--hd:calc(clamp(34px,4.4vw,64px)*1.08 + 72px)}      /* the way to the other courses stands under the question */
     .pick:has(.win:nth-of-type(3)){--k:3}
     .pick h1{top:calc(var(--barh) + 14px);text-shadow:none}
     .pick .win{flex:none;width:var(--dd);height:var(--dd);align-items:center;padding:0 calc(var(--dd)*.15) calc(var(--dd)*.1);border-radius:50%;text-align:center}
@@ -183,17 +198,17 @@
       .win small{font-size:14px}
     }
     .pick{color-scheme:dark;color:var(--ink)}
-    body:has(.pick) header.bar{position:absolute}
     #bg{position:absolute;height:100svh}      /* a screen that is longer than the phone takes its window along */
     #bg>:is(img,.depth){--open:circle(var(--lr) at 50% calc(var(--lb) - var(--lr) - var(--pt)));top:var(--pt);height:calc(max(var(--lb),var(--lw)) - var(--pt));clip-path:var(--open)}
     #bg::before{content:"";display:block;position:absolute;z-index:auto;inset:0;opacity:0;background:#02040B;clip-path:circle(var(--lr) at 50% calc(var(--lb) - var(--lr)))}      /* over the photograph of a film there is night (--pt: where it begins) */
-    #bg::after{content:"";display:block;position:absolute;z-index:1;inset:0 0 auto;height:calc(var(--barh) + 44px);opacity:0;background:linear-gradient(180deg,rgba(2,4,11,.6),rgba(2,4,11,.42) 40%,rgba(2,4,11,0))}      /* for the words of the bar */
+    #bg::after{content:"";display:block;position:absolute;z-index:1;inset:0 0 auto;height:calc(var(--barh) + 44px);opacity:0;background:linear-gradient(180deg,rgba(2,4,11,.6),rgba(2,4,11,.42) 40%,rgba(2,4,11,0));clip-path:circle(var(--lr) at 50% calc(var(--lb) - var(--lr)))}      /* for the words of the bar, and only in the window: a low one ends above it */
     #bg:has(>.on)::before,#bg:has(>.on)::after{opacity:1}
     body:has(.home,.course,.plc,.pick) header.bar{position:relative;background:none;color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
-    &:has(.home,.course,.plc,.pick,.player,.les){--tip:#02040B}      /* the top of the screen is in the window (barColor() in app.js) */
+    body:has(.pick) header.bar{position:absolute}
+    &:has(.home,.course,.plc,.pick,.player:not(.slides),.les>.les-page:not(.doc)){--tip:#02040B}      /* the top of the screen is in the window (barColor() in app.js) */
     /* an exam, the daily practice: the Moon or the film stands in the window, and a photograph is seen as far down as the words begin.
        While there is a question only the bar stands in it, and the words pass under it */
-    .ptop{color-scheme:dark;color:var(--ink)}
+    .player:not(.slides) .ptop{color-scheme:dark;color:var(--ink)}
     .long .ptop::before{display:none}
     .player:has(.trip,.reel,.done-s) .ptop{position:relative}
     &:has(.player .trip){--lb:calc(60px + env(safe-area-inset-top,0px) + clamp(104px,min(27svh,90svh - 470px),250px))}
@@ -201,9 +216,13 @@
     .reel~.stage{padding-top:52px}
     &:has(.player .rim){--lb:calc(56px + env(safe-area-inset-top,0px) + min(46vw,24svh) + 44px)}
     .player .rim{color-scheme:dark;color:var(--ink)}
+    #bg[data-lid]{position:fixed}      /* on its way into its round window it is wider than the phone */
+    body>.beyond{display:block;position:absolute;inset:0 0 auto;height:var(--lb);clip-path:circle(var(--lr) at 50% calc(100% - var(--lr)))}      /* the place they all belong to is seen through the great window */
+    body>.beyond::after{background:rgba(2,4,11,.6)}
     &:has(#bg.list):has(.player){--lb:calc(84px + env(safe-area-inset-top,0px));--lr:150vw;
       #bg{position:fixed;z-index:19}
       .ask{padding-top:calc(var(--top,24px) + 18px)}
+      .md .stage{padding-top:42px}
     }
     .tabbar{background:color-mix(in srgb,var(--sf) 82%,transparent);box-shadow:0 -1px 0 var(--hair)}
     /* the screens of rows: the picked background is seen behind the bar, and the rows pass under it */
@@ -226,6 +245,7 @@
     --drop:light-dark(rgba(16,24,52,.2),rgba(0,0,0,.55));
   }
   body.in-les{background:var(--bg)}
+  @media (min-width:621px) and (min-aspect-ratio:17/10){.les-page.wide[data-k="film"] .les-tools span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}      /* the round window of a film passes there: the icons alone stand beside it */
   :is(.toc-scrim,.gl-scrim){background:rgba(16,24,52,.3)}
   /* where the campus and the topic are not arranged in one way (a phone on its side, a tall window) the photograph of the screen before only goes */
   @media (max-width:760px) and (min-width:621px),(min-width:761px) and (max-aspect-ratio:1/1){&:has(.les:not(.over)) #bg{opacity:0}}

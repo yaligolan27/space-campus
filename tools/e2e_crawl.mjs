@@ -16,6 +16,7 @@
        menu; a focused screen (a lesson, an exam, a practice session) has instead a way out (the button that leads back)
      - it does not redraw by itself once drawn (nothing "jumps" under the hand)
      - nothing scrolls sideways
+     - no button wears the browser's own grey face
      - on a phone, a field to write in has letters of 16 px at least (an iPhone zooms the page into a smaller one)
      - every link stays in the site's one version: the app, the account page, the landing page, the chapter media
        screen of the admins; never a page of the previous version (/apollo/…, /apollo-system/…, /admin/, /old/, /hub/)
@@ -125,6 +126,9 @@ async function walk(role, note, width) {
         /* an iPhone zooms the page into a field with smaller letters, and does not zoom back */
         small: phone ? all('input,select,textarea').filter((x) => vis(x) && !/^(checkbox|radio|range|button|submit|file|color)$/.test(x.type) && parseFloat(getComputedStyle(x).fontSize) < 16)
           .map((x) => (x.id || x.name || x.className || x.type) + ' ' + getComputedStyle(x).fontSize) : [],
+        /* a button that nobody dressed: the grey face and the raised edge of the browser itself */
+        bare: all('button').filter((b) => { if (!vis(b)) return false; const c = getComputedStyle(b);
+          return /outset/.test(c.borderTopStyle + c.borderRightStyle + c.borderLeftStyle) || /^rgb\((239, 239, 239|107, 107, 107)\)$/.test(c.backgroundColor); }).map((b) => b.className || b.textContent.trim().slice(0, 30)),
         links: all('a[href]').filter((a) => vis(a) || a.matches('#whoMenu a, .tps a')).map((a) => a.href)
           /* the topics of a chapter are folded on a phone; and what is picked by a round window has no address of its own on the
              screen: a course of the home, a chapter of the wheel */
@@ -136,6 +140,7 @@ async function walk(role, note, width) {
     if (LIST) console.log('    ' + at + (drawn ? '' : '   NOT DRAWN'));
     check(at + ': drawn', drawn);
     check(at + ': no script errors', errors.length === 0, errors.slice(0, 3).join(' | '));
+    check(at + ': every button is dressed', !s.bare.length, [...new Set(s.bare)].slice(0, 4).join(' | '));
     check(at + ': stays in the app, in the same page', s.path === '/maslul/' && s.same, s.path + (s.same ? '' : ' (the page was loaded again)'));
     if (s.player) check(at + ': a focused screen has a way out', s.close);
     else {

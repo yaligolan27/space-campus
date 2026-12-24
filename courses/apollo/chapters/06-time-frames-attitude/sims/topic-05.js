@@ -52,7 +52,7 @@
       a = att(uu); px = cx + R * Math.cos(uu * D2R); py = cy - R * Math.sin(uu * D2R); n = a.x; m = Math.sqrt(n[0] * n[0] + n[1] * n[1]);
       var col = a.lit ? C.a : C.a + '66', len = L * (big ? 1.25 : 1), th = Math.max(2.5, len * Math.sqrt(Math.max(0, 1 - m * m)));
       if (m > 0.05) { tx = -n[1] / m; ty = n[0] / m; } else { tx = 1; ty = 0; }
-      ctx.save(); ctx.translate(px, py); ctx.rotate(-Math.atan2(ty, tx)); ctx.fillStyle = '#000'; ctx.fillRect(-len / 2, -th / 2, len, th); ctx.fillStyle = col; ctx.fillRect(-len / 2, -th / 2, len, th); ctx.restore();
+      ctx.save(); ctx.translate(px, py); ctx.rotate(-Math.atan2(ty, tx)); ctx.fillStyle = C.bg; ctx.fillRect(-len / 2, -th / 2, len, th); ctx.fillStyle = col; ctx.fillRect(-len / 2, -th / 2, len, th); ctx.restore();
       if (m > 0.05) K.arrow(ctx, px, py, px + n[0] * len * 0.95, py - n[1] * len * 0.95, a.power > 0.01 ? C.you : C.muted, big ? 2.5 : 1.5);
       K.line(ctx, px, py, px + a.z[0] * len * 0.55, py - a.z[1] * len * 0.55, C.c, big ? 3 : 2);
       if (big) K.ring(ctx, px, py, len * 0.95, C.text + '99', 1.5);
@@ -165,7 +165,7 @@
     var a = g * D2R, bh = BUILDING * s, bw = bh * 0.45, sh = g < 89.5 ? Math.min(BUILDING * Math.tan(a), 400) * s : 9999;
     K.line(ctx, cx - bh * 2.6, gy, cx + bh * 3.4, gy, C.muted, 1.5);
     if (g < 90) { K.line(ctx, cx + bw / 2, gy, Math.min(cx + bw / 2 + sh, cx + bh * 3.4), gy, C.e, 5); K.line(ctx, cx + bw / 2, gy - bh, Math.min(cx + bw / 2 + sh, cx + bh * 3.4), gy - bh + (Math.min(sh, bh * 3.4 - bw / 2) / Math.max(sh, 1e-6)) * bh, C.you + '77', 1, [3, 4]); }
-    ctx.save(); ctx.fillStyle = '#000'; ctx.fillRect(cx - bw / 2, gy - bh, bw, bh); ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fillRect(cx - bw / 2, gy - bh, bw, bh); ctx.restore();
+    ctx.save(); ctx.fillStyle = C.bg; ctx.fillRect(cx - bw / 2, gy - bh, bw, bh); ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fillRect(cx - bw / 2, gy - bh, bw, bh); ctx.restore();
     K.line(ctx, cx - bw / 2 - 8, gy, cx - bw / 2 - 8, gy - bh * 2.1, C.text + '77', 1, [3, 3]);                 // the local vertical
     if (g < 90) {
       var sx = cx - bw / 2 - 8 - Math.sin(a) * bh * 1.9, sy = gy - Math.cos(a) * bh * 1.9;

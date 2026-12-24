@@ -160,6 +160,7 @@
     ap13: '<path d="M4 20h16M8 20l2.5-6M16 20l-2.5-6"/><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0z"/><path d="M12 10.5 18.5 4M16 3.5h3v3"/>'
   };
   IC.x = '<path d="M6 6l12 12M18 6 6 18"/>';
+  IC.view = '<path d="m10.5 4.5 10.3 15M20.3 4.5v2.4c0 2.5-1.1 4-3.4 5.3M11 19.5v-2.4c0-2.5 1-4 3-5.4M2.6 11.5l5.5 8M7.8 11.5v1.2c0 1.4-.6 2.2-1.8 2.9M2.9 19.5v-1.2c0-1.4.5-2.2 1.6-3"/>';      /* two letters, a small one and a large one: how the text is shown */
   IC.bulb = '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.3 1.1 2.2h5c0-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3z"/>';
   IC.list = '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>';
   IC.users = '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 20a6.5 6.5 0 0 0-3-5.5"/>';
@@ -702,12 +703,9 @@
   var MODES = [{ id: 'dark', n: 'חשוך' }, { id: 'light', n: 'בהיר' }, { id: 'auto', n: 'כמו במכשיר' }];
   /* how a topic is read (the user, 2026-12-24: "more academic", and more than one way to choose from): data-read, which lesson.js
      and reading.css follow. A study page is what somebody who chose nothing has */
-  var READS = [{ id: 'page', n: 'דף לימוד' }, { id: 'full', n: 'מסך מלא' }];
-  /* Built, and waiting for the user to try them first: the light mode, and the study page. While this is false nobody is offered
-     them: the campus is dark, and a topic is read on the full screen */
-  var DAY_LIVE = false, READS_LIVE = false;
-  if (!READS_LIVE) READS = READS.slice(-1);
-  var BRIGHT = matchMedia('(prefers-color-scheme:light)'), CAN_DAY = DAY_LIVE && !!(window.CSS && CSS.registerProperty && CSS.supports('color', 'light-dark(#000,#fff)'));      /* an old browser stays in the dark, and is not offered the choice */
+  var READS = [{ id: 'page', n: 'דף לימוד' }, { id: 'article', n: 'מאמר' }, { id: 'full', n: 'מסך מלא' }];
+  if (!(window.CSS && CSS.supports('selector(:has(*))') && CSS.supports('selector(&)'))) READS = READS.slice(-1);      /* a browser of before 2023 has the full screen only */
+  var BRIGHT = matchMedia('(prefers-color-scheme:light)'), CAN_DAY = !!(window.CSS && CSS.registerProperty && CSS.supports('color', 'light-dark(#000,#fff)'));      /* an old browser stays in the dark, and is not offered the choice */
   function dayOn(m) { return CAN_DAY && (m === 'light' || (m === 'auto' && BRIGHT.matches)); }
   function isDay() { return R.getAttribute('data-theme') === 'light'; }
   var LOOK_SEEN = null;                                                       /* the value the screen shows now */
@@ -717,16 +715,17 @@
     try { o = JSON.parse(lookRaw() || 'null'); } catch (e) {}
     function known(list, id) { id = WAS[id] || id; return list.some(function (x) { return x.id === id; }) ? id : list[0].id; }
     o = o || {};
-    return { c: known(LOOKS, o.c), b: known(SKIES, o.b), f: known(FONTS, o.f), m: known(MODES, o.m), r: known(READS, o.r) };
+    return { c: known(LOOKS, o.c), b: known(SKIES, o.b), f: known(FONTS, o.f), m: known(MODES, o.m), r: known(READS, o.r), l: o.l ? 1 : undefined };      /* l: the list of the parts beside a study page is closed */
   }
   function lookShow() {
     var k = lookNow(), day = dayOn(k.m), turned = day !== isDay(), read = R.getAttribute('data-read') || READS[0].id, sky = R.getAttribute('data-sky') || 'none'; LOOK_SEEN = lookRaw();
     R.setAttribute('data-theme', day ? 'light' : 'dark');
-    [['data-look', k.c, 'campus'], ['data-sky', k.b, 'none'], ['data-font', k.f, 'rubik'], ['data-read', k.r, 'page']].forEach(function (x) { if (x[1] === x[2]) R.removeAttribute(x[0]); else R.setAttribute(x[0], x[1]); });
-    if (read !== k.r && LES) LES.turn();                                      /* the topic that is open is arranged anew, and the reader stays where they are */
+    [['data-look', k.c, 'campus'], ['data-sky', k.b, 'none'], ['data-font', k.f, 'rubik'], ['data-read', k.r, 'page'], ['data-rail', k.l ? '0' : '1', '1']].forEach(function (x) { if (x[1] === x[2]) R.removeAttribute(x[0]); else R.setAttribute(x[0], x[1]); });
+    if (LES && read !== k.r) LES.turn(); else if (LES && turned) LES.tint();      /* the topic that is open is arranged anew, and the reader stays where they are */
     if (sky !== k.b) { try { localStorage.removeItem('campus-bg'); } catch (e) {} if (OWN) backdrop(OWN.src, OWN.how, null, true); }      /* the open screen has the new background at once, and no place remembers the one before */
     barColor(); lookMark(k);
     if (!turned) return;
+    if (document.getElementById('glBody')) glBody();                          /* the drawings of the glossary, in the colours of this mode */
     BG.style.transition = 'none';                                             /* the window of the light mode is in its place at once: it glides only from one screen to the next (fx.css) */
     window.dispatchEvent(new Event('resize'));                                /* the two modes are arranged differently: what is measured (the wheel, the sky, a topic) is measured again */
     getComputedStyle(BG).getPropertyValue('--wx'); BG.style.transition = '';
@@ -805,6 +804,7 @@
   function modeTiles() { return picks('בהיר או חשוך', MODES, 'm', function (m) { return '<span class="lk-m" data-m="' + m.id + '" aria-hidden="true"><i></i></span>'; }); }
   function fontTiles() { return picks('גופן', FONTS, 'f', function (f) { return '<span class="lk-f" aria-hidden="true">אבג</span>'; }); }
   /* how a topic is read: a small drawing of its page, words and picture where they stand there */
+  function readView() { return (READS[1] ? '<section><h2>איך לקרוא</h2>' + readTiles() + '</section>' : '') + (CAN_DAY ? '<section><h2>בהיר או חשוך</h2>' + modeTiles() + '</section>' : ''); }      /* both, where they are needed most: from the bar of a topic (lesson.js) */
   function readTiles() { return picks('קריאה של נושא', READS, 'r', function (r) { return '<span class="lk-p" data-r="' + r.id + '" aria-hidden="true"><i class="t"></i><i class="w"></i></span>'; }); }
 
   /* ---------- pictures ---------- */
@@ -850,7 +850,7 @@
   function beside(src) { backdrop(matchMedia('(min-width:761px)').matches ? src : '', 'look'); }
   function photo(src, how, from) {
     BG_ASKED = true;
-    var last = [].slice.call(BG.querySelectorAll('img,.sky-was')).pop(), was = [].slice.call(BG.children), out = BG_OUT, im, mine, sh, first = last && last.hasAttribute('data-first') ? last : null;
+    var last = [].slice.call(BG.querySelectorAll('img,.sky-was,.paper')).pop(), was = [].slice.call(BG.children), out = BG_OUT, im, mine, sh, first = last && last.hasAttribute('data-first') ? last : null;
     keepPhoto(src, how);
     if (first) { first.removeAttribute('data-first'); if (first.complete && !first.naturalWidth) last = null; }      /* the one index.html put there; when it did not come it is asked for again */
     if (BGL.at()) {                              /* it stands in its window (toWindow()): it opens again, or makes place for another one */
@@ -876,7 +876,7 @@
     function show() {
       if (mine !== BG_TURN) return;
       if (!im.naturalWidth) {                    /* it did not come: the photograph before stays, and what leaves() put over it goes */
-        im.remove(); was = was.filter(function (o) { return /\b(shade|sky-was)\b/.test(o.className); });
+        im.remove(); was = was.filter(function (o) { return /\b(shade|sky-was|paper)\b/.test(o.className); });
         was.forEach(function (o) { if (/shade/.test(o.className)) o.classList.add('off'); else o.classList.remove('on'); });
         setTimeout(function () { was.forEach(function (o) { o.remove(); }); }, 520); return;
       }
@@ -886,7 +886,7 @@
         [['x', b.left + b.width / 2 - g.left - g.width / 2 + 'px'], ['y', b.top + b.height / 2 - g.top - g.height / 2 + 'px'], ['s', b.width / 2 / r], ['r', r + 'px'], ['e', Math.hypot(g.width, g.height) / 2 + 2 + 'px']]
           .forEach(function (v) { im.style.setProperty('--' + v[0], v[1]); });
       }
-      im.className = b && b.width ? 'on open' : 'on';
+      im.className = b && b.width ? 'on open' : 'on'; was.forEach(function (o) { if (/paper/.test(o.className)) o.classList.remove('on'); });
       setTimeout(function () { was.forEach(function (o) { o.remove(); }); deep(im, mine); }, 760);
     }
     im = new Image(); im.alt = ''; im.src = src; BG.appendChild(im);
@@ -904,17 +904,17 @@
   }
   var FOOT = { of: null, see: window.ResizeObserver ? new ResizeObserver(function () { windowFoot(); }) : null };
   function windowFoot() {
-    var l = isDay() && (matchMedia('(max-width:760px)').matches && APP.querySelector('.home>.lead,.course>.lead,.plc>.lead,.player:not(:has(.trip,.reel,.rim)) .done-s') || matchMedia('(max-width:999px)').matches && APP.querySelector('.mp-say')), w = l && l.firstElementChild, b = w && document.getElementById('bar');
+    var l = isDay() && (matchMedia('(max-width:760px)').matches && APP.querySelector('.home>.lead,.course>.lead,.plc .lead,.player:not(:has(.trip,.reel,.rim)) .done-s') || matchMedia('(max-width:999px)').matches && APP.querySelector('.mp-say')), w = l && l.firstElementChild, b = w && document.getElementById('bar');
     if (FOOT.see && FOOT.of !== (l || null)) { FOOT.see.disconnect(); FOOT.of = l || null; if (l) FOOT.see.observe(l); }      /* another course or chapter was chosen: its words are longer or shorter */
     if (w) BG.style.setProperty('--lb', Math.round(Math.max(w.getBoundingClientRect().top + window.scrollY - 14, (b && b.offsetHeight || 64) + 8)) + 'px');
     else if (isDay()) BG.style.removeProperty('--lb');      /* the screen says by itself how low it comes (light.css) */
   }
   window.addEventListener('resize', windowFoot);
   /* the way into a topic: the window grows to the reader until it is the whole side of the picture (light.css, "a topic"). The picture of
-     the topic (.les-scene) comes inside it, so on the way it is where the window is */
-  function through() {
-    var s = APP.querySelector('.les-scene'), k; if (!s || !isDay()) return;
-    BG.style.removeProperty('--lb'); if (still() || !BG.querySelector('img')) return;
+     the topic (.les-scene) comes inside it, so on the way it is where the window is. paper: into a page that is read, where there is no window */
+  function through(paper) {
+    var s = APP.querySelector('.les-scene'), k; if (isDay()) BG.style.removeProperty('--lb');
+    if (paper || !s || !isDay() || still() || !BG.querySelector('img')) return;
     k = getComputedStyle(BG); s.style.transition = 'none';
     ['--wx', '--wy', '--wr', '--lb', '--lw', '--lr', '--pt'].forEach(function (n) { s.style.setProperty(n, k.getPropertyValue(n)); });
     s.getBoundingClientRect(); s.removeAttribute('style');
@@ -1624,7 +1624,7 @@
       var up = wide.matches, e0 = up && eye(), m = here(), h = (up ? li[0].offsetHeight : li[0].offsetWidth) || 64, R = e0 ? e0.r : !up ? 300 : box.clientWidth < 340 ? 2400 : 880, wider = h * (up ? 0.36 : 0.3), best = 0, near = Infinity;
       items.forEach(function (b, k) {
         var d = mid(k) - m, a = Math.abs(d) / h, n = Math.min(1, a), z = n * n * (3 - 2 * n), e = d + (d < 0 ? -1 : 1) * z * wider, q = Math.min(1.2, Math.abs(e) / R), drop = R * (1 - Math.cos(q)), f;
-        if (e0) { f = Math.min(0.995, 0.36 * a * Math.pow(1.25 / (a + 0.25), 0.33)); e = (d < 0 ? -1 : 1) * R * f; q = Math.asin(f); drop = R * (1 - Math.cos(q)); b.style.opacity = f < 0.82 ? '' : Math.max(0, (0.94 - f) / 0.12).toFixed(2); }      /* in the light mode they stand on the rim of the window itself, closer to one another the farther they are, and go out at its foot */
+        if (e0) { f = Math.min(0.995, 0.36 * a * Math.pow(1.25 / (a + 0.25), 0.33)); e = (d < 0 ? -1 : 1) * R * f; q = Math.asin(f); drop = R * (1 - Math.cos(q)); b.style.opacity = f < 0.82 ? '' : Math.max(0, (0.94 - f) / 0.12).toFixed(2); b.style.pointerEvents = f < 0.93 ? '' : 'none'; }      /* in the light mode they stand on the rim of the window itself, closer to one another the farther they are, and go out at its foot */
         if (a < near) { near = a; best = k; }
         b.style.transform = up ? 'translate(' + (-drop).toFixed(1) + 'px,' + (e - d).toFixed(1) + 'px)' : 'translate(' + (e - d).toFixed(1) + 'px,' + drop.toFixed(1) + 'px)';
         b.style.setProperty('--z', (1 - 0.46 * z).toFixed(3));
@@ -1740,7 +1740,7 @@
         '<div class="ptop-m"><b class="ptop-t">' + esc(o.title) + '</b><div class="steps" aria-hidden="true"></div></div><div class="ptop-e"><span class="left num"></span>' + (window.CampusFx ? CampusFx.control() : '') + '</div></header>' +
         (o.trip ? tripHtml() : o.film ? '<figure class="reel">' + o.film + '</figure>' : '') + '<main class="stage" id="main"></main></div>';
     }
-    photo(o.trip || o.film ? STARS : o.pic || '');
+    photo(o.trip || o.film ? STARS : o.pic || '', o.how);
     APP.onclick = null;
     document.getElementById('main').innerHTML = body;
     if (o.trip) trip(o.trip, at || 0);
@@ -1902,7 +1902,7 @@
     var at0 = location.hash, ch = chapter(cid), CM = window.CampusMedia, k = mdKey(cid), stop = null, host, leave;
     if (!ch || !MD[kind]) { location.replace(SP.sys ? '#/sys/course' : '#/course/' + C.id); return; }
     var close = stageHref(ch, 'open');           /* the way back leads to the chapter, where its podcast and slides are chosen */
-    focus({ close: close, title: MD[kind][0] + ', פרק ' + ch.num, pic: kind === 'slides' ? '' : ch.pic, cls: 'md ' + kind }, '<h1>' + esc(ch.n) + '</h1><div class="md-host"><p class="app-load">טוען…</p></div>');
+    focus({ close: close, title: MD[kind][0] + ', פרק ' + ch.num, pic: kind === 'slides' ? '' : ch.pic, how: kind === 'slides' ? '' : 'list', cls: 'md ' + kind }, '<h1>' + esc(ch.n) + '</h1><div class="md-host"><p class="app-load">טוען…</p></div>');
     leave = LEAVE; LEAVE = function () { leave(); if (stop) stop(); };
     heading();
     host = APP.querySelector('.md-host');
@@ -2129,8 +2129,8 @@
   function glViz() {
     if (glIO) { glIO.disconnect(); glIO = null; }
     var b = document.getElementById('glBody'); if (!b || !GL.pk || !window.IntersectionObserver) return;
-    /* the drawing stands straight on the panel, in the colours of the lesson (?gl=dark, tools/build_hub_apollo.py) */
-    var src = '../hub/' + (GL.pk.domain || C.id) + '-sims/' + GL.pk.slug + '.html?gl=dark#';
+    /* the drawing stands straight on the panel, in the colours of the lesson (?gl=dark or light, tools/build_hub_apollo.py) */
+    var src = '../hub/' + (GL.pk.domain || C.id) + '-sims/' + GL.pk.slug + '.html?gl=' + (isDay() ? 'light&day' : 'dark') + '#';
     glIO = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         var v = e.target, f = v.querySelector('iframe');
@@ -2245,8 +2245,10 @@
     if (!XTERMS[co]) XTERMS[co] = getFile('data/' + co + '-terms.json').then(function (r) { return r.ok ? r.json() : { terms: [] }; }).then(function (d) { return d.terms || []; }).catch(function () { delete XTERMS[co]; return []; });
     return XTERMS[co];
   }
-  function markTerms(root, pk, xt, cid, seen) {    /* seen: the words that this topic has marked already, and the passage each one stands in; a passage that is written again keeps its own */
-    var by = {}, list = [], plain = {}, here = {}, L = 'A-Za-z0-9\u05D0-\u05EA';
+  var VOC = {};
+  function vocabulary(pk, xt, cid) {               /* the words to look for in a chapter: by their names (by), and all of them as one pattern (re). They are the same for every passage of it */
+    if (VOC.pk === pk && VOC.xt === xt && VOC.cid === cid) return VOC;
+    var by = {}, list = [], plain = {}, L = 'A-Za-z0-9\u05D0-\u05EA';
     (pk.terms || []).forEach(function (t) { if (t.p) plain[t.id] = 1; if (!by[t.t]) { by[t.t] = { id: t.id, p: t.p }; list.push(t.t); } });
     var al = aliases(pk);
     Object.keys(al).forEach(function (n) { if (al[n] && !by[n]) { by[n] = { id: al[n], p: plain[al[n]] }; list.push(n); } });
@@ -2255,9 +2257,11 @@
       [t.t].concat(nameAl(t.t)).forEach(function (n) { if (!by[n] && !XNO[n] && !ALNO[n]) { by[n] = { x: i, p: t.p }; list.push(n); } });
     });
     list = list.filter(function (n) { return n.length > 1 && !NOAUTO[n]; }).sort(function (a, b) { return b.length - a.length; });
-    if (!list.length) return;
     var alt = list.map(function (n) { return n.replace(/[.*+?^${}()|[\]\\\/-]/g, '\\$&').replace(/\s+/g, '\\s+'); }).join('|');
-    var re = new RegExp('(^|[^' + L + '])(?:(' + alt + ')|([\u05D5\u05D4\u05D1\u05DC\u05DB\u05DE\u05E9]{1,2})(' + alt + '))(?![' + L + '])', 'g');
+    return (VOC = { pk: pk, xt: xt, cid: cid, by: by, plain: plain, re: list.length ? new RegExp('(^|[^' + L + '])(?:(' + alt + ')|([\u05D5\u05D4\u05D1\u05DC\u05DB\u05DE\u05E9]{1,2})(' + alt + '))(?![' + L + '])', 'g') : null });
+  }
+  function markTerms(root, pk, xt, cid, seen) {    /* seen: the words that this topic has marked already, and the passage each one stands in; a passage that is written again keeps its own */
+    var v = vocabulary(pk, xt, cid), by = v.by, plain = v.plain, re = v.re, here = {}; if (!re) return;
     var jobs = [], SKIP = /^(a|button|h1|h2|h3|h4|math|svg|iframe|script|style|code|kbd|summary|label|select|textarea|input|video|audio)$/i;
     (function walk(el) {
       for (var c = el.firstChild; c; c = c.nextSibling) {
@@ -2440,31 +2444,42 @@
   }
   function widen(im) {                           /* the first visit: the half of the screen that was pressed widens until it is all of it */
     var box = im.parentNode.getBoundingClientRect(), a = lies(im), f, g, W, H, o = BG.getBoundingClientRect();
-    function cut(b, at, k) { return [H / 2 + (b.top - at.y) / k, W / 2 - (b.right - at.x) / k, H / 2 - (b.bottom - at.y) / k, W / 2 + (b.left - at.x) / k].map(function (v) { return v + 'px'; }).join(' '); }
+    function cut(b, at, k) { return 'inset(' + [H / 2 + (b.top - at.y) / k, W / 2 - (b.right - at.x) / k, H / 2 - (b.bottom - at.y) / k, W / 2 + (b.left - at.x) / k].map(function (v) { return v + 'px'; }).join(' ') + ')'; }
     BG_TURN++; clearTimeout(BG_OUT); BG_OUT = 0; bare('on'); im.className = 'on'; BG.appendChild(im);
     f = lies(im); g = im.getBoundingClientRect(); W = im.naturalWidth * f.s; H = im.naturalHeight * f.s;
     [['--x', a.x - f.x + 'px'], ['--y', a.y - f.y + 'px'], ['--s', a.s / f.s], ['--a', cut(box, a, a.s / f.s)], ['--z', cut(g, f, 1)],      /* the whole photograph is laid out while it moves, so it has no edge on the way */
       ['inset', f.y - H / 2 - o.top + 'px auto auto ' + (f.x - W / 2 - o.left) + 'px'], ['width', W + 'px'], ['height', H + 'px']].forEach(function (v) { im.style.setProperty(v[0], v[1]); });
     im.className = 'on widen';
-    setTimeout(function () { im.removeAttribute('style'); im.className = 'on'; }, 540);
+    setTimeout(function () { im.removeAttribute('style'); im.classList.remove('widen'); }, 540);
   }
-  function lesWay(ch, close) {
-    var me = WAY = {}, was = !!document.getElementById('main'), d = door(), ms = !was || still() ? 0 : (d.b || d.im) && !isDay() ? 520 : 160, t;      /* in the light mode the topic itself opens the window on */
+  function lesWay(ch, close, paper) {            /* paper: into a page that is read, which has no photograph behind it: its ground comes over this screen (onPaper()), and no window opens on the way */
+    var me = WAY = {}, was = !!document.getElementById('main'), d = door(), ms = !was || still() ? 0 : (d.b || d.im) && !isDay() && !paper ? 520 : 160, t;      /* in the light mode the topic itself opens the window on */
     BG_ASKED = true; APP.setAttribute('aria-busy', 'true'); if (was) APP.classList.add('leaving');
-    if (d.b) photo(ch.pic, '', d.b); else if (d.im && d.im.naturalWidth) { if (eye() && eye().r < innerHeight) photo(d.im.getAttribute('src'), '', d.im.parentNode); else widen(d.im); }
+    if (paper) onPaper();
+    else if (d.b) photo(ch.pic, '', d.b); else if (d.im && d.im.naturalWidth) { if (eye() && eye().r < innerHeight) photo(d.im.getAttribute('src'), '', d.im.parentNode); else widen(d.im); }
     me.out = new Promise(function (ok) { setTimeout(ok, ms); });      /* the words of the screen before are gone */
-    t = setTimeout(function () { me.slow = true; lesWait(ch, close, '<p class="app-load">טוען…</p>'); }, was ? ms + 200 : 0);
+    t = setTimeout(function () { me.slow = true; lesWait(ch, close, '<p class="app-load">טוען…</p>', '', paper); }, was ? ms + 200 : 0);
     LEAVE = function () { clearTimeout(t); WAY = null; APP.classList.remove('leaving'); document.body.classList.remove('in-player', 'in-les'); barColor(); };
     return me;
   }
-  function lesWait(ch, close, html, foot) {      /* its name in the place of the words, over the photograph of the chapter: it is loading, or it did not come */
-    document.body.classList.add('in-player', 'in-les'); barColor(); photo(ch.pic); APP.classList.remove('leaving');
-    APP.innerHTML = '<div class="les over"><div class="les-page photo"><header class="les-top"><a class="les-back backbtn" href="' + esc(close) + '">' + ic('chev', 'flip') + '<span>לפרק ' + ch.num + '</span></a></header>' +
-      '<div class="les-roll"><main class="les-col" id="main"><section class="les-p pho"><div class="les-in"><p class="les-of">' + esc('פרק ' + ch.num + ': ' + ch.short) + '</p>' + html + (foot || '') + '</div></section></main></div></div></div>';
+  function onPaper() {                           /* the ground of a page that is read comes over the photograph of the screen before, together with its words */
+    var e = document.createElement('div'); BG_TURN++; clearTimeout(BG_OUT); BG_OUT = 0;
+    e.className = 'paper'; BG.appendChild(e); e.getBoundingClientRect(); e.classList.add('on');
   }
-  function keep() {                              /* what is seen behind the words of a topic now: its photograph, or that of the chapter when its own is back in its window; behind a simulation there is none */
-    var p = APP.querySelector('.les:not(.over)>.les-page.photo'), im = p && (p.matches('.shut') ? p.querySelector('.beyond img') : [].slice.call(p.querySelectorAll('.les-bg img.on')).pop());
-    if (!im) return;
+  function lesWait(ch, close, html, foot, paper) {      /* its name in the place of the words, over the photograph of the chapter or on the ground of a page: it is loading, or it did not come */
+    document.body.classList.add('in-player', 'in-les'); if (!paper) photo(ch.pic); APP.classList.remove('leaving');
+    APP.innerHTML = '<div class="les' + (paper ? '"><div class="les-page doc">' : ' over"><div class="les-page photo">') + '<header class="les-top"><a class="les-back backbtn" href="' + esc(close) + '">' + ic('chev', 'flip') + '<span>לפרק ' + ch.num + '</span></a></header>' +
+      '<div class="les-roll"><main class="les-col" id="main"><section class="les-p pho"><div class="les-in"><p class="les-of">' + esc('פרק ' + ch.num + ': ' + ch.short) + '</p>' + html + (foot || '') + '</div></section></main></div></div></div>';
+    barColor();
+  }
+  function keep() {                              /* what is seen behind the words of a topic now: its photograph, or that of the chapter when its own is back in its window. Behind a simulation, and on a page that is read, there is none: there the dark ground of the page stays until the next photograph is over it */
+    var p = APP.querySelector('.les:not(.over)>.les-page'), e = p && eye(), im = p && p.matches('.photo:not(.doc)') && !(e && (e.x + e.r < 1 || e.y + e.r < 1)) && (p.matches('.shut') ? p.querySelector('.beyond img') : [].slice.call(p.querySelectorAll('.les-bg img.on')).pop());
+    if (!im) {
+      if (!p || still()) return;
+      if (isDay()) { BG.setAttribute('data-fresh', ''); setTimeout(function () { BG.removeAttribute('data-fresh'); }, 400); }      /* the window of the next screen is there at once: it has nowhere to come from (fx.css) */
+      else if (p.matches('.doc')) { BG_TURN++; clearTimeout(BG_OUT); BG_OUT = 0; bare('on'); BG.innerHTML = '<div class="paper on"></div>'; }
+      return;
+    }
     BG_TURN++; clearTimeout(BG_OUT); BG_OUT = 0; BG.className = 'on'; BG.textContent = ''; im.className = 'on kept'; BG.appendChild(im); p.parentNode.classList.add('over');
     setTimeout(function () { im.classList.remove('kept'); }, 760);      /* for as long as the next screen comes (fx.css, the light mode) */
     if (window.CampusDepth) CampusDepth.move(BG, im);
@@ -2492,9 +2507,9 @@
     VIEW.back = cid;                              /* closing the lesson comes back to this chapter */
     function rec(lid) { return lessonRec(state(), cid, lid); }
     function place() { var r = Li < 0 ? {} : rec(key); return at || (!r.done && r.mstep) || 0; }      /* 0: from the top, its film */
-    function draw() { LES.go(key, place()); LEAVE = lesLeave; }
+    function draw() { LES.go(key, place()); LEAVE = lesLeave; barColor(); }
     if (LES && LES.base === base) { draw(); return; }
-    var way = lesWay(ch, close);
+    var paper = key !== 'open' && lookNow().r !== 'full', way = lesWay(ch, close, paper);
     Promise.all([pack(cid), courseTerms(cid), lesParts(cid), lesLoad(), way.out, SP.sys && !EXS.d ? exsLoad() : null]).then(function (got) {
       if (WAY !== way || location.hash !== at0) return;
       var pk = got[0], sys = SP.sys, me = { base: base, cid: cid, course: C.id };
@@ -2512,6 +2527,12 @@
         glossary: glHtml, words: glBody, closeWords: function () { if (GL.open) glClose(); }, tipOf: tipOf,
         mark: function (el, seen) { markTerms(el, pk, GL.xt, cid, seen); },
         media: function () { return mdStrip(ch); },
+        views: readView(),
+        rail: function (on) {                     /* the list of the parts beside a study page: open or closed */
+          var k = lookNow(); if (on === undefined) return !k.l;
+          k.l = on ? undefined : 1; try { localStorage.setItem(LOOK_KEY, JSON.stringify(k)); } catch (e) {}
+          if (window.CampusSync && window.CampusSync.flush) window.CampusSync.flush(); lookShow();
+        },
         speed: atSpeed, plays: setting('a'),      /* the films of a lesson, as the learner set them */
         sound: function () { return window.CampusFx ? window.CampusFx.control('lnk') : ''; },
         Question: Question, amount: amount, feedback: feedback, showMe: SHOW_ME, window: porthole, rim: rim, lid: lid, wall: SP.sys ? SYS_WALL : C.cat.wall,
@@ -2548,7 +2569,7 @@
             nextHref: function (c) { return chHref(st, c); } };
         }
       }));
-      draw(); through(); APP.removeAttribute('aria-busy');
+      draw(); through(paper); APP.removeAttribute('aria-busy');
       if (sys) exsLoad().then(function () {      /* a fresher state of the exam into the words at the end of the chapter */
         var el = LES === me && APP.querySelector('[data-exc]'), h = el && exsEnd(ch);
         if (h && el.outerHTML !== h) el.outerHTML = h;
@@ -2558,7 +2579,7 @@
       if (e && e.stack) console.error(e.stack);
       lesEnd(); dropLeave(); APP.removeAttribute('aria-busy');
       LEAVE = function () { document.body.classList.remove('in-player', 'in-les'); barColor(); };
-      lesWait(ch, close, '<h1>הפרק לא נטען</h1><p>אולי החיבור נפל לרגע. כדאי לנסות שוב.</p>', '<div class="les-1"><button type="button" class="btn" data-retry>לנסות שוב</button></div>');
+      lesWait(ch, close, '<h1>הפרק לא נטען</h1><p>אולי החיבור נפל לרגע. כדאי לנסות שוב.</p>', '<div class="les-1"><button type="button" class="btn" data-retry>לנסות שוב</button></div>', paper);
       APP.querySelector('[data-retry]').addEventListener('click', function () { route(); });
     });
   }
@@ -3733,7 +3754,8 @@
       '<li>ניסיון לסמן מחוץ לאזור הבסיס נרשם כניסיון, עם השעה ובלי המיקום, והסגל רואה שהיה כזה.</li>' +
       '<li>המפקדים והסגל הבכיר יכולים לסמן ולתקן נוכחות ידנית.</li></ul>' + off, 'ci-how', CI.ask || CI.how);
   }
-  function paintCheckin() {
+  function paintCheckin() { drawCheckin(); windowFoot(); }
+  function drawCheckin() {
     var box = document.getElementById('ciBody'), at = CI.at, h = hint() || {};
     if (!box) return;
     if (CI.err && !at) { box.innerHTML = ciLead(null, { h: 'הנוכחות לא נטענה', p: CI.err, b: '<button type="button" class="btn" data-ci="retry">לנסות שוב</button>' }); return; }

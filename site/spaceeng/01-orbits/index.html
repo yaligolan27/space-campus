@@ -4377,6 +4377,7 @@ window.Campus = (function () {
           if (w !== W) { z.imageSmoothingQuality = 'high'; z.drawImage(levels[levels.length - 1].c, 0, 0, w, w / 2); }
           levels.push({ w: w, c: c, d: z.getImageData(0, 0, w, w / 2).data });
         }
+        m.ground = 'map';
         GLOBE = { levels: levels, map: m, tables: [], balls: [] };
       } catch (e) { return; }
       allApis.forEach(function (q) { try { q.redraw(); } catch (e) {} });
@@ -4408,6 +4409,7 @@ window.Campus = (function () {
     for (i = 0; i < B.length; i++) if (B[i].D === D && B[i].lat0 === lat0 && B[i].lon0 === lon0) { b = B.splice(i, 1)[0]; B.push(b); return b.c; }
     var t = ballTable(D, lat0), W = t.L.w, mask = W - 1, src = t.L.d, c = sheet(D, D), x = c.getContext('2d'), im = x.createImageData(D, D), out = im.data;
     var turn = Math.round(((lon0 / 360) % 1 + 1) * W * 256), k, u, f, p, q, o, l, h;
+    c.ground = 'ball';      /* what the page of a simulation asks a picture: what stands on it (EMBED_JS) */
     for (k = 0; k < t.n; k++) {
       u = t.lon[k] + turn; f = u & 255; u >>= 8; p = (t.row[k] + (u & mask)) * 4; q = (t.row[k] + ((u + 1) & mask)) * 4; o = t.at[k]; l = t.li[k]; h = t.hz[k];
       out[o] = ((src[p] * (256 - f) + src[q] * f) * l >> 16) + (120 * h >> 8);
@@ -4462,6 +4464,8 @@ window.Campus = (function () {
      is first asked for and then stays as it was left, resting while another one is shown.
        show(id, state, ms, fresh, ask)  id: '' = none. state: null leaves the figure as it is; fresh first takes it back to how it
                                    began; ask: once it stands so, it says what it says, as if a hand had brought it there
+       rest(on)                    it is out of sight for now: it stays as it is, and is not drawn
+       day(on)                     it stands on light paper: the colours of the page are read again (html.day)
        tell(m)                     what the screen should know: {sim, want: the height the picture would like with its controls}
                                    once it is built and when it comes, {sim, touch, say, set} when a hand moves it: what it says then and
                                    what its controls are set to (a challenge is checked by them), and {sim, open} when it is asked for on
@@ -4509,6 +4513,12 @@ window.Campus = (function () {
     return {
       get now() { return now; },
       ready: function (ids) { [].concat(ids).forEach(function (id) { if (simDefs[id]) { make(id); want(id); } }); },      /* built ahead of their turn, so they come at once */
+      rest: function (on) { var f = now && figs[now]; if (f && f._api) f._api.rec.visible = !on; },
+      day: function (on) {
+        var r = document.documentElement; if (r.classList.contains('day') === !!on) return;
+        r.classList.toggle('day', !!on); readColors();
+        Object.keys(figs).forEach(function (k) { if (figs[k]._api) figs[k]._api.redraw(); });
+      },
       show: function (id, s, ms, fresh, ask) {
         var f = id && simDefs[id] ? make(id) : null, api = f && f._api, same = id === now;
         said = '';
@@ -6356,7 +6366,7 @@ window.ApolloCh4Land = [
       var fill = f.fill === 'panel' ? (f.back ? 'rgba(255,255,255,0.26)' : C.a) : f.fill;
       ctx.save(); ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 1; ctx.lineJoin = 'round';
       ctx.beginPath(); f.q.forEach(function (p, k) { if (k) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); }); ctx.closePath();
-      ctx.fillStyle = '#000'; ctx.fill(); ctx.fillStyle = fill; ctx.fill(); ctx.stroke(); ctx.restore();   // black under a shade of white: faces stay opaque
+      ctx.fillStyle = C.bg; ctx.fill(); ctx.fillStyle = fill; ctx.fill(); ctx.stroke(); ctx.restore();   // the ground under a shade of white: faces stay opaque
     });
   };
   /* The unit vector (orbital frame) that points from the scene towards the viewer, for a projection made with the same yaw and pitch. */
@@ -9288,13 +9298,21 @@ window.ApolloCh4Land = [
     function rx() {                                       // where altitude 0 sits on the ruler, and pixels per km, in the current mode
       var w = cv.w, h = cv.h, cy = Math.round(h * 0.44);
       if (zoom) { var kz = (w - 70) / 2100; return { x0: 40, k: kz, cy: cy, max: 2080 }; }
-      var legW = w > 520 ? 150 : 0, k = Math.min((w - 36 - legW) / (K.RE + 40500), (Math.min(cy, h - cy) - 12) / 17960);
+      var legW = w > 520 ? 150 : 0, k = Math.min((w - 42 - legW) / (2 * K.RE + 40000), (Math.min(cy, h - cy) - 12) / 17960);
       return { x0: 18 + 2 * K.RE * k, k: k, cy: cy, max: 40000 };
     }
     var hand = api.grab(cv, [{ off: function () { return zoom && alt.h > 2080; }, at: function () { var g = rx(); return [g.x0 + alt.h * g.k, g.cy]; },
       set: function (x) { var g = rx(), v = K.clamp((x - g.x0) / g.k, 200, g.max); alt.set(v < 2000 ? Math.round(v / 10) * 10 : Math.round(v / 100) * 100); } }],
       { hint: 'גררו את הלוויין לאורך הסרגל' });
 
+    /* the region between LEO and GEO is higher than the picture: it fades towards the edges, and is not cut there */
+    function fades(ctx, w, h) {
+      ctx.save(); ctx.globalCompositeOperation = 'destination-out';
+      [[0, 0, 0, h * 0.26], [0, h, 0, h * 0.68], [0, 0, w * 0.3, 0]].forEach(function (q) {
+        var g = ctx.createLinearGradient(q[0], q[1], q[2], q[3]); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      });
+      ctx.restore();
+    }
     function ticks(ctx, list, X, cy, levels) {
       list.forEach(function (s, k) {
         var x = X(s[1]), y = cy + 40 + (levels[k] || 0) * 22;
@@ -9307,13 +9325,14 @@ window.ApolloCh4Land = [
       var ctx = cv.ctx, w = cv.w, h = cv.h, cy = Math.round(h * 0.44), hs = alt.h, r = K.rOf(hs), v = K.vcirc(r), T = K.period(r), i, x;
       ctx.clearRect(0, 0, w, h);
       if (!zoom) {
-        var legW = w > 520 ? 150 : 0, k = Math.min((w - 36 - legW) / (K.RE + 40500), (Math.min(cy, h - cy) - 12) / 17960);
+        var legW = w > 520 ? 150 : 0, k = Math.min((w - 42 - legW) / (2 * K.RE + 40000), (Math.min(cy, h - cy) - 12) / 17960);
         var cx = 18 + K.RE * k, x0 = cx + K.RE * k, X = function (a) { return x0 + a * k; };
         ctx.save();
-        ctx.beginPath(); ctx.arc(cx, cy, (K.RE + K.H_GEO) * k, 0, 7); ctx.arc(cx, cy, (K.RE + LEO_TOP) * k, 0, 7); ctx.fillStyle = C.a + '14'; ctx.fill('evenodd');
+        ctx.beginPath(); ctx.arc(cx, cy, (K.RE + K.H_GEO) * k, 0, 7); ctx.arc(cx, cy, (K.RE + LEO_TOP) * k, 0, 7); ctx.fillStyle = C.a + '14'; ctx.fill('evenodd'); fades(ctx, w, h);
         ctx.beginPath(); ctx.arc(cx, cy, (K.RE + LEO_TOP) * k, 0, 7); ctx.arc(cx, cy, K.RE * k, 0, 7); ctx.fillStyle = C.c + '55'; ctx.fill('evenodd');
         ctx.restore();
-        K.ring(ctx, cx, cy, (K.RE + K.H_GEO) * k, C.b, 2);
+        var gr = ctx.createLinearGradient(0, 0, 0, h); [[0, '00'], [0.2, 'FF'], [0.76, 'FF'], [1, '00']].forEach(function (q) { gr.addColorStop(q[0], C.b + q[1]); });
+        K.ring(ctx, cx, cy, (K.RE + K.H_GEO) * k, gr, 2);
         /* the HEO example: a Molniya ellipse with one focus at Earth's centre */
         var a = K.RE + (MOL_HP + MOL_HA) / 2, c = a - (K.RE + MOL_HP), b = Math.sqrt(a * a - c * c);
         ctx.save(); ctx.strokeStyle = C.e; ctx.lineWidth = 2; ctx.setLineDash([7, 5]); ctx.beginPath(); ctx.ellipse(cx + c * k, cy, a * k, b * k, 0, 0, 7); ctx.stroke(); ctx.restore();
@@ -9706,11 +9725,11 @@ window.ApolloCh4Land = [
     var out = api.readout();
     api.note('בקנה מידה. זמן המחזור קבוע: 11 שעות ו-58 דקות. המרווח בין נקודה לנקודה הוא חצי שעה. המשולש הצהוב הוא השטח שהקו מכדור הארץ ללוויין כיסה בשעה האחרונה.');
     api.onState(function (s) { if (s.e != null) ecc.set(s.e); });
-    function dk() { return Math.min((cv.h - 34) / (2 * A_MOL), (cv.w - 40) / (2 * A_MOL)); }
+    function dk() { return Math.min((cv.h - 34) / (2 * A_MOL), (cv.w - 108) / (2 * A_MOL)); }
     var hand = api.grab(cv, [{ r: 20, at: function () { return [cv.w / 2 - A_MOL * ecc.value * dk(), cv.h / 2]; },
       set: function (x) { ecc.set(K.clamp(Math.round((cv.w / 2 - x) / (A_MOL * dk()) * 1000) / 1000, 0, 0.75)); } }], { hint: 'גררו את כדור הארץ הצידה' });
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, e = ecc.value, a = A_MOL, k = Math.min((h - 34) / (2 * a), (w - 40) / (2 * a)), cx = w / 2, cy = h / 2, j, p, E;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, e = ecc.value, a = A_MOL, k = Math.min((h - 34) / (2 * a), (w - 108) / (2 * a)), cx = w / 2, cy = h / 2, j, p, E;
       var fx = cx - a * e * k;                                                       // Earth's centre (the focus); perigee to the left, apogee to the right
       function S(q) { return [fx - q[0] * k, cy - q[1] * k]; }
       ctx.clearRect(0, 0, w, h);

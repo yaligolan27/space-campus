@@ -18,7 +18,7 @@
      9. the depth of the photographs (maslul/depth.js): it comes after the photograph and stands exactly on it, the camera goes with
         the mouse and with the scroll, nothing is drawn while nothing moves; none without a graphics card, on a screen with no
         photograph, or with "reduce motion"; a driver that stopped leaves the photograph
-    10. the way between two screens: a photograph is behind it at every moment, into a topic and out of it; the window, the half or
+    10. the way between two screens: a photograph is behind it at every moment, into a topic and out of it (or the ground of a page that is read); the window, the half or
         the Moon that was pressed goes on into the next screen; what a screen leaves goes softly: its shade stays over its photograph
         until that is gone, and the sky of "my progress" comes over the photograph and goes under the next one; a chapter that is
         slow says so and one that did not come can be asked for again; on a phone the film stands at the top and the photograph under it
@@ -276,7 +276,7 @@ if (want(8)) {
   check('a round window that is pressed opens into its photograph', (await moving(p, '#bg img')).includes('fx-open'), J(await moving(p, '#bg img')));
   await tick(p, 900);
   check('and then the photograph simply stands there, alone', !(await moving(p, '#bg img')).length && await p.locator('#bg img').count() === 1, String(await p.locator('#bg img').count()));
-  await p.evaluate(() => { location.hash = '#/courses'; }); await p.waitForSelector('#main .meter i'); await tick(p, 700);
+  await p.evaluate(() => { location.hash = '#/courses'; }); await p.waitForSelector('#main .meter i', { state: 'attached' }); await tick(p, 700);
   const bar = (w) => p.evaluate((x) => { document.querySelector('#main .meter').innerHTML = '<i style="width:' + x + '%"></i>'; }, w);
   await bar(40); await tick(p, 900); await bar(40); await tick(p, 30);
   check('a bar drawn again with the same value stands still', !(await moving(p, '.meter i')).length);
@@ -349,7 +349,8 @@ if (want(9)) {
   const gl = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const st = (p) => p.evaluate(() => window.CampusDepth.state());
   const drawn = (p) => p.waitForSelector('canvas.depth.on', { state: 'attached', timeout: 20000 }).then(() => true, () => false);
-  const rest = async (p) => { let a = await st(p), n = 0; for (let i = 0; i < 120 && n < 4; i++) { await tick(p, 120); const b = await st(p); n = b.frames === a.frames ? n + 1 : 0; a = b; } return n >= 4 ? a : null; };
+  /* at rest: nothing was drawn for a while, and no frame is on its way (a slow machine may need longer than that while for one frame) */
+  const rest = async (p) => { let a = await st(p), n = 0; for (let i = 0; i < 120 && n < 4; i++) { await tick(p, 120); const b = await st(p); n = b.frames === a.frames && !b.go ? n + 1 : 0; a = b; } return n >= 4 ? a : null; };
   const deep = async (hash, o) => { const v = await open(hash, Object.assign({ width: 900, on: gl }, o)); return v; };
   {
     const v = await deep('#/', { force: true }), p = v.page;
@@ -390,13 +391,14 @@ if (want(9)) {
 }
 
 /* 10: the way between two screens (app.js: photo(), underSky(), "the way into a topic", moonGoes()). light: how much of the screen a
-   photograph (or the sky of "my progress", .sk-p) covers, the least of all the frames from a press until the next screen stands: 1 is a photograph at every moment, 0 a dark one */
+   photograph (or the sky of "my progress", .sk-p) covers, the least of all the frames from a press until the next screen stands: 1 is a photograph at every moment, 0 a dark one.
+   A page that is read (a topic, unless the learner picked the whole screen) has a quiet ground and no photograph behind it, so there its ground counts as well: it comes over the photograph (.paper), and only then the photograph goes */
 const light = async (p, press, ms = 1500) => {
   await p.evaluate((ms) => {
     const seen = (e) => { let o = 1; for (let x = e; x && x.nodeType === 1; x = x.parentElement) { const s = getComputedStyle(x); if (s.display === 'none' || s.visibility === 'hidden') return 0; o *= +s.opacity; } return o; };
     const t0 = performance.now(); let low = 1, at = 0;
     window.__light = new Promise((ok) => (function f() {
-      const l = 1 - [...document.querySelectorAll('#bg img,.les-bg img,.win img,.sk-p')].reduce((a, e) => a * (1 - seen(e)), 1), t = performance.now() - t0;
+      const l = 1 - [...document.querySelectorAll('#bg img,.les-bg img,.win img,.sk-p,#bg .paper,.les:not(.over)>.les-page.doc')].reduce((a, e) => a * (1 - seen(e)), 1), t = performance.now() - t0;
       if (l < low) { low = l; at = t; }
       if (t < ms) requestAnimationFrame(f); else ok({ low: +low.toFixed(2), at: Math.round(at) });
     })());
@@ -408,10 +410,10 @@ const inTopic = (p) => p.waitForSelector('.les:not(.over) ' + READ, { state: 'at
 const main = '.lead .btn';
 const skyIn = (p) => p.waitForFunction(() => document.querySelector('.mp.lit') && document.querySelectorAll('.sky-me').length === 1 && +getComputedStyle(document.querySelector('.sky-me')).opacity === 1, null, { timeout: 8000 }).then(() => true, () => false);      /* the sky of "my progress" is all in */
 if (want(10)) {
-  for (const width of [1440, 390]) {
-    const v = await open('#/course/apollo', { width }), p = v.page, w = width + ': '; await p.waitForSelector('#bg img.on', { state: 'attached' }); await tick(p, 900);
+  for (const [width, read] of [[1440, 'page'], [1440, 'full'], [390, 'page'], [390, 'full']]) {
+    const v = await open('#/course/apollo', { width, store: { 'campus:look': J({ r: read }) } }), p = v.page, w = width + ', ' + read + ': '; await p.waitForSelector('#bg img.on', { state: 'attached' }); await tick(p, 900);
     const a = await light(p, () => p.click(main)); await inTopic(p);
-    check(w + 'into a topic: a photograph is there at every moment', a.low > 0.9, J(a));
+    check(w + 'into a topic: a photograph is there at every moment, or the ground of the page over it', a.low > 0.9 && await p.locator('.les-page.doc').count() === (read === 'page' ? 1 : 0), J(a));
     check(w + 'the topic is here, and nothing waits any more', await p.evaluate(() => !document.querySelector('#app').hasAttribute('aria-busy') && !document.querySelector('#app.leaving')));
     await tick(p, 700); check(w + 'the photograph of the screen before is gone behind it', await p.locator('#bg img').count() === 0);
     if (width < 760) {
@@ -423,7 +425,7 @@ if (want(10)) {
       const g = await box(); check(w + 'where the reading begins the photograph is at the top again', await at(p) === 'film' || g.pic[0] === 0, J([await at(p), g]));
     }
     const b = await light(p, () => p.click('.les-back')); await p.waitForSelector('.course ' + main);
-    check(w + 'out of a topic: a photograph is there at every moment', b.low > 0.9, J(b));
+    check(w + 'out of a topic: a photograph is there at every moment' + (read === 'page' ? ', or comes up over the ground of the page that was read' : ''), b.low > (read === 'page' ? 0.7 : 0.9), J(b));      /* the ground goes as the photograph comes: in the middle of it three quarters are covered */
     check(w + 'no errors', !v.errors.length, v.errors.join(' | '));
     await v.ctx.close();
   }
@@ -499,8 +501,8 @@ if (want(10)) {
     await v.ctx.addInitScript(() => Object.defineProperty(navigator, 'connection', { get: () => ({ saveData: true }) }));
     await v.ctx.route('**/lessons/apollo/' + ch2.id + '.json*', async (r) => { if (how === 'down') return r.abort(); if (how === 'slow') await new Promise((ok) => setTimeout(ok, 1800)); return r.continue(); });
     await p.reload(); await p.waitForSelector(main); await tick(p, 900);
-    const a = await light(p, async () => { await p.click(main); await p.waitForSelector('.les.over .app-load', { timeout: 3000 }).catch(() => {}); });
-    check('a chapter that is slow: its name and a word that it is loading, over a photograph', await p.locator('.les.over .app-load').count() === 1 && a.low > 0.9 && await p.getAttribute('#app', 'aria-busy') === 'true', J(a));
+    const a = await light(p, async () => { await p.click(main); await p.waitForSelector('.les .app-load', { timeout: 3000 }).catch(() => {}); });
+    check('a chapter that is slow: its name and a word that it is loading, on the ground of its page', await p.locator('.les>.les-page.doc .app-load').count() === 1 && a.low > 0.9 && await p.getAttribute('#app', 'aria-busy') === 'true', J(a));
     await inTopic(p); check('and then it is here', await p.locator('.app-load').count() === 0 && await p.getAttribute('#app', 'aria-busy') === null);
     how = 'down'; await p.goto(BASE + '/maslul/#/course/apollo'); await p.reload(); await p.waitForSelector(main); await tick(p, 600); await p.click(main); await p.waitForSelector('[data-retry]', { timeout: 8000 }).catch(() => {});
     check('a chapter that did not come says so, with a way to ask again and a way back', await p.locator('[data-retry]').count() === 1 && await p.locator('.les-back').count() === 1 && await p.getAttribute('#app', 'aria-busy') === null);

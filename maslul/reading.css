@@ -1,23 +1,27 @@
 /* How a topic is read (lesson.js, ways()). The user, 2026-12-24: it was hard to read when all of the text stood at the edge of the
    screen, came and went like the words of a song, and the picture behind it changed at every moment; it should be "more academic",
    and every learner picks the way that suits them (campus:look, r; READS in app.js; data-read on the root).
-     page  a study page (.doc on .les-page), what somebody who chose nothing has: the text stands still in the middle of the screen, the
-           parts of the topic are listed at its side, and what is shown stands in one round window at the other side
+     page  a study page (.doc on .les-page), what somebody who chose nothing has: the text stands still on a quiet ground. The parts of the
+           topic are listed at one side of it, and the list closes and opens with one small button (.les-pm; data-rail on the root). What is
+           shown, a simulation or a photograph, stands at the other side: small, with straight edges, on the ground of the page itself
+     article  that text in one column in the middle (.art too), and every picture in its own place in it (lesson.js, figures())
      full  the photograph or the simulation over the whole screen, and the words over it (lesson.css)
-   The opening of a chapter has nothing to read, and is the same in both.
+   The opening of a chapter has nothing to read, and is the same in all of them.
 
-   The window of a topic: in the light mode in every way of reading, and on a study page in the dark mode too. One great arc, of which
-   the middle (--wx, --wy) and the size (--wr), or on a phone the foot (--lb, --lr), are said on the root (light.css explains them).
-   Round a film that has the whole width it is wide open, and where the words need all of the width (the way of the chapter, its map)
-   it is away. The two layers of it, the photograph of the screen before (#bg) and that of the topic (.les-scene), stand in one place. */
+   Where the photograph fills the screen (the full screen, the opening of a chapter) the light mode sees it through one round window. One
+   great arc, of which the middle (--wx, --wy) and the size (--wr), or on a phone the foot (--lb, --lr), are said on the root (light.css
+   explains them). Round a film that has the whole width it is wide open, and where the words need all of the width (the way of the
+   chapter, its map) it is away. The two layers of it, the photograph of the screen before (#bg) and that of the topic (.les-scene), stand
+   in one place. */
 :root{--lc:clamp(350px,40vw,620px)}                         /* how wide the side of the words is, with the room round them (--col in lesson.css) */
 .les-rail,.les-vw .les-sub{display:none}
-:root:is([data-theme="light"],:has(.les>.doc)){
+:root[data-theme="light"]:not(:has(.les>.doc)){
   .les-scene{color-scheme:dark;--bg:#02040B;background:var(--bg)}
   .les.over .les-scene{background:transparent}
   .les-bg::after,.les-page:not(.wide[data-k="film"],.shut) .les-bg::before{display:none}
   .les-edge{position:absolute;inset:0 0 auto;height:130px;background:linear-gradient(180deg,rgba(2,4,11,.66),rgba(2,4,11,.4) 40%,rgba(2,4,11,0))}      /* for the words of the bar that stand on the photograph */
   .k-film.wide{color-scheme:dark;color:var(--ink)}
+  .full .les-front{background:#02040B}
   .les-page:not(.wide) .les-p.wide,.les-page.wide[data-k="film"] .les-p:not(.wide){opacity:0}      /* what stood on the other ground is gone before the window comes over its place, or leaves it */
   @media (min-width:621px) and (min-aspect-ratio:1/1){
     &:has(.les){--e:calc(100vw - var(--lc) - 34px);--wr:150vh;--wy:50vh;--wx:calc(var(--e) - var(--wr))}
@@ -25,10 +29,12 @@
     &:has(.les>:is([data-k="plan"],[data-k="map"])){--wx:calc(-1*var(--wr) - 10px)}
     .les-scene{clip-path:circle(var(--wr) at var(--wx) var(--wy))}
     .wide[data-k="film"]>.les-down,.wide[data-k="film"] .les-prog{color-scheme:dark;color:var(--ink2)}
-    .les-stage{inset-inline-end:14px;width:calc(var(--e) - 72px)}
+    .les-page:not(.full) .les-stage{inset-inline-end:14px;width:calc(var(--e) - max(72px,5.4vh + 36px))}      /* the edge of the window leans in towards its foot, where the controls are */
     .les-top{grid-template-columns:auto minmax(0,1fr) auto;gap:28px;padding-inline-start:clamp(18px,3.4vw,52px)}
     .les-page:not(.wide) .les-prog{margin-inline-end:calc(var(--e) - 190px)}
     .les-page.wide[data-k="film"] .les-prog{max-width:86vh;width:100%;justify-self:center}
+    .k-film.wide .les-vw{max-width:calc(1.62*var(--wr))}      /* the window is narrower where the name of the film stands: a long one takes two lines */
+    .les-page:not(.wide)>.les-down{inset-inline:0 auto;width:calc(100vw - var(--e))}      /* under the words, not on the edge of the window */
   }
   @media (min-width:761px) and (min-aspect-ratio:1/1){      /* a photograph is cut for what is seen of the window */
     .les-bg{
@@ -41,7 +47,7 @@
     .wide[data-k="film"]>.les-top{color-scheme:dark;color:var(--ink)}
   }
   @media (max-width:620px),(max-aspect-ratio:1/1){
-    &:has(.les){--lw:calc(56px + env(safe-area-inset-top,0px) + clamp(230px,41svh,430px) + 34px);--lb:var(--lw);--lr:150vw}      /* --lw: under the bar and the simulation (--barh and --scene in lesson.css). lesson.js reads it, and says when long words need a part of it (foot()) */
+    &:has(.les){--lw:calc(56px + env(safe-area-inset-top,0px) + clamp(230px,41svh,430px) + 34px);--lb:var(--lw);--lr:max(150vw,320vw - 663px)}      /* --lw: under the bar and the simulation (--barh and --scene in lesson.css). lesson.js reads it, and says when long words need a part of it (foot()) */
     &:has(.les>[data-k="film"]){--lb:calc(100svh - 84px - env(safe-area-inset-bottom,0px));--pt:24svh}      /* the photograph under the film */
     &:has(.les>:is([data-k="plan"],[data-k="map"])){--lb:-10px}
     &:has(.les>[data-k="film"]) #bg{transform:none}
@@ -50,8 +56,8 @@
     .shut .les-roll{z-index:auto;-webkit-mask-image:none;mask-image:none}      /* the round windows of the topics stand over the great one, and the words still pass under it */
     .shut .les-roll>.rim{z-index:3}
     .les-page:is(:not(.wide),[data-k="film"]) .les-top{color-scheme:dark;color:var(--ink)}
-    .les-front{background:none}
-    .les-front::before{content:"";position:absolute;inset:0 0 -34px;background:#02040B;clip-path:circle(var(--lr) at 50% calc(100% - var(--lr)))}
+    .les-page:not(.full) .les-front{background:none}
+    .les-page:not(.full) .les-front::before{content:"";position:absolute;inset:0 0 -34px;background:#02040B;clip-path:circle(var(--lr) at 50% calc(100% - var(--lr)))}
     .les-front::after,.les-down::before{display:none!important}
     [data-k="film"] .les-edge{background:linear-gradient(180deg,var(--bg),rgba(2,4,11,0))}
     .les-bg,.les>[data-k="film"] .les-bg:not([data-lid]){inset:var(--pt) 0 auto;width:auto;height:calc(max(var(--lb),var(--lw)) - var(--pt));transform:none}
@@ -60,11 +66,20 @@
 }
 
 /* ================= a study page ================= */
-:root:not([data-theme="light"]) .les:has(>.doc){--bg:#0B1226}      /* its ground in the dark mode: a deep blue, quieter than black beside the window */
+:root[data-theme="light"]:has(.les>.doc){      /* the window of the screen before goes out of the way, under the ground of the page */
+  @media (min-width:621px) and (min-aspect-ratio:1/1){--wr:150vh;--wy:50vh;--wx:calc(-1*var(--wr) - 10px)}
+  @media (max-width:620px),(max-aspect-ratio:1/1){--lb:-10px;--lw:0px}
+}
+:root:not([data-theme="light"]){      /* in the dark mode its ground is the surface of the colours that were picked, quieter than the black of space */
+  .les:has(>.doc){--bg:var(--sf)}
+  body.in-les:has(.les>.doc){background:#0C1122}      /* the same (--sf in lesson.css): past the edge of the page, and the browser's own bar */
+}
 .doc{--txt:color-mix(in srgb,var(--ink) 91%,transparent);
-  .les-col{z-index:3}                                       /* the film may stand over the edge of the window */
+  :is(.les-down,.beyond,.les-edge),:is(.les-bg,.les-vw)::before,.les-bg::after,.pho>.les-in::before{display:none}      /* nothing stands behind its words, so there is nothing to shade */
   .les-in{font-size:clamp(18.5px,1.42vw,21px);line-height:1.72;color:var(--txt)}
-  .les-in :is(h1,h2,h3,b,strong,.q-t,.opt,.btn){color:var(--ink)}
+  .les-in :is(h1,h2,h3,h4,b,strong,.q-t,.opt){color:var(--ink)}
+  .les-in :is(h3,h4){line-height:1.32}
+  .les-in li::marker{color:var(--mut);font-weight:400}      /* a number in a list is a number: yellow is only what waits for the reader */
   .les-in p+p,.les-in p+:is(ol,ul){margin-top:1.05em}
   .les-p+.les-p{margin-top:1.25em}
   .les-p+.les-p.far{margin-top:46px}
@@ -74,47 +89,146 @@
   .les-st>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .les-st::before{content:attr(data-n);position:absolute;inset-inline-end:calc(100% + clamp(12px,1.2vw,20px));font-weight:300;color:var(--mut)}
   /* questions inside the text */
-  .ck .q-t,.k-hook .q-t{font-size:clamp(21px,1.72vw,25px);line-height:1.36;letter-spacing:0}
-  .les-in .les-ans{font-size:clamp(32px,2.9vw,44px)}
-  .les-in .les-ans.long{font-size:clamp(22px,1.8vw,27px);line-height:1.32}
+  .ck .q-t,.k-hook .q-t{font-size:clamp(21px,1.68vw,25px);font-weight:500;line-height:1.38;letter-spacing:0}
+  .les-in :is(.les-ans,.les-ans.long){font-size:clamp(23px,1.9vw,29px);line-height:1.28;letter-spacing:0;margin-bottom:.5em}
   .les-in .les-big{font-size:clamp(21px,1.75vw,26px);line-height:1.5}
-  /* an answer that waits for a guess: its place is kept, and says so */
+  /* an answer that waits for a guess: one line in its place, which opens into the answer */
   .wait{position:relative}
   .wait::before{content:"התשובה תופיע כאן אחרי הניחוש";position:absolute;inset-inline-start:var(--gap);top:.2em;font-size:17px;color:var(--mut)}
+  .wait>.les-in{height:1.7em;overflow:hidden}
 }
+@media (max-width:899px),(max-aspect-ratio:1/1){.doc .les-st::before{position:static;margin-inline-end:.4em}}      /* no margin for the number of a step: it stands before its name */
+/* its picture: the simulation that is spoken about, or a photograph in the same place (.les-scene stands in .les-front here: ways() in lesson.js) */
+.doc .les-scene{overflow:visible;background:none}
+.les>.doc .les-bg{inset:0;width:auto;height:auto;border-radius:14px;overflow:hidden;box-shadow:0 8px 28px var(--drop)}
+.doc:not(.photo,.shut) .les-bg{opacity:0}      /* a simulation that is still on its way: nothing stands in its place */
+.doc.full .les-scene{display:none}
+.doc.full .les-front{z-index:6}                               /* a simulation on the whole screen is over the words and their list */
 @media (min-width:621px) and (min-aspect-ratio:1/1){
+  /* --lg the room before the text, --tw the text, --fx between it and the picture, --fg --fh the picture, --ft its top, --fm the edge of the screen */
+  .les:has(>.doc){
+    --lg:clamp(24px,4vw,40px);--tw:clamp(340px,50vw,620px);--fx:clamp(24px,3.6vw,44px);--fm:clamp(16px,2.4vw,32px);
+    --lc:calc(var(--lg) + var(--tw));--fg:calc(100vw - var(--lc) - var(--fx) - var(--fm));
+    --fh:min(100dvh - var(--barh) - 40px,var(--fg)*1.36);--ft:calc(var(--barh) + (100dvh - var(--barh) - var(--fh))*.42)
+  }
+  .doc:not(.full) .les-stage,.doc:not(.art) .les-scene{inset-inline:calc(var(--lc) + var(--fx)) auto;inset-block:var(--ft) auto;width:var(--fg);height:var(--fh)}
+  .les>.doc .les-bg{height:min(100%,calc(var(--fg)*.8));margin-block:auto}
+  .doc:is([data-k="film"],[data-k="plan"],[data-k="map"]):not(.shut) .les-scene{opacity:0;visibility:hidden}      /* the film and the map have the whole width */
   .doc{
+    .les-col{z-index:3}                                     /* the film passes over the place of the picture */
     .les-p:first-child{display:block;min-height:0;padding-top:calc(var(--barh) + clamp(10px,3.4vh,40px))}
-    .les-down{display:none}                                 /* the text begins under the film, so there is nothing to tell */
     .k-film .les-in{justify-items:stretch;gap:clamp(18px,2.6vh,28px);padding-bottom:0;text-align:start}
     .les-vw{order:-1}
-    .les-vw h1{font-size:clamp(32px,3.15vw,50px);line-height:1.12;letter-spacing:-.012em}
+    .les-vw h1{font-size:var(--fz);line-height:1.12;letter-spacing:-.012em}
     .les-vw .les-sub{display:block;margin-top:.55em!important;font-size:17px;color:var(--mut)}
-    .les-v{width:calc(100% + clamp(30px,6.4vw,104px))}
-    .les-v video{border-radius:14px;box-shadow:0 18px 50px var(--drop)}
+    .k-film .les-in{--fz:clamp(32px,3.15vw,50px);--fw:max(100%,min(100% + var(--fx) + var(--fg),(var(--h,100svh) - var(--barh) - 7vh - 2.24*var(--fz) - 60px)*16/9))}      /* the film and its name are of one width: all of it is on the first screen under a name of two lines, and clear of the edge */
+    .les-v,.les-vw{width:var(--fw)}
+    .les-v video{border-radius:14px;box-shadow:0 8px 28px var(--drop)}
+    .les-roll>.rim{--w:clamp(150px,calc(var(--fg)*.56),260px);--s:calc(var(--w)*.3);--cx:calc(100vw - var(--lc) - var(--fx) - var(--w)/2);--cy:calc(var(--ft) + var(--fh)/2)}      /* at the side of the words, so there is room for the names of the others */
+    .rim .t b{font-size:16px}
+    .rim .t small{font-size:14px}
   }
 }
-@media (min-width:900px) and (min-aspect-ratio:1/1){
-  :root:has(.les>.doc){--lg:clamp(34px,5vw,64px);--lc:calc(var(--lg) + clamp(380px,41vw,480px))}
+@media (min-width:900px) and (min-aspect-ratio:1/1){.les:has(>.doc){--lg:clamp(40px,5.4vw,72px);--tw:clamp(430px,49vw,620px);--fx:clamp(40px,4.4vw,56px)}}
+@media (min-width:621px) and (min-aspect-ratio:1/1) and (max-height:760px){.doc .k-film .les-in{--fz:clamp(26px,2.5vw,36px)}}      /* a low window: a smaller name leaves more of it to the film */
+/* a phone on its side: it was turned for the film, which takes the whole height, and its name waits under it (as in lesson.css) */
+@media (max-height:480px) and (min-aspect-ratio:1/1){
+  .doc{
+    .les-p.k-film:first-child{padding-top:var(--barh)}
+    .les-vw{order:0}
+    .les-v,.les-vw{width:min(100% + var(--fx) + var(--fg),(var(--h,100svh) - var(--barh) - 10px)*16/9)}
+  }
 }
-/* the parts of the topic, beside the text: a line that fills as it is read. One press goes there */
+/* a phone, a tall window: the picture stands under the film, rolls up with the page and stays under the bar (--fo: measure() in lesson.js) */
+@media (max-width:620px),(max-aspect-ratio:1/1){
+  .les:has(>.doc){--scene:clamp(224px,32svh,350px);--m:max(20px,(100vw - 680px)/2)}      /* a tablet that stands is wider than a line of reading */
+  .doc{
+    .les-p:not(.wide){padding-inline:var(--m)}
+    .wait::before{inset-inline-start:var(--m)}
+    .les-p.k-film,.les-p.k-cover{min-height:0;padding-bottom:0}
+    .k-film .les-in{padding-bottom:0}
+    .k-film+.les-p{margin-top:44px!important}
+  }
+  .doc:not(.art){
+    .les-front{margin-top:var(--fo,0px);background:none;opacity:1;visibility:visible}
+    .les-front::before{content:"";position:absolute;z-index:-1;inset:var(--barh) 0 0;background:var(--bg)}      /* the words pass under it. While it rolls up with the page, the name of the topic is over it */
+    &.stuck .les-front::before{top:0}
+    .les-scene{inset:calc(var(--barh) + 6px) var(--m) auto;height:calc(var(--scene) - 18px)}
+    .k-film+.les-p{margin-top:calc(var(--scene) + 40px)!important}
+    .les-p.k-cover{padding-top:calc(var(--barh) + var(--scene) + 24px)}
+    &:is([data-k="quiz"],[data-k="score"],[data-k="exam"],[data-k="plan"],[data-k="map"]):not(.shut,.full) .les-front{opacity:0;visibility:hidden}
+    &.shut .les-front::before,&.shut .les-front::after{display:none}
+    &.full .les-front{margin:0;background:var(--bg)}
+  }
+}
+@media (min-width:621px) and (max-aspect-ratio:1/1){.doc:not(.full) .les-stage{inset-inline:clamp(24px,5vw,44px);width:calc(100% - 2*clamp(24px,5vw,44px))}}
+/* the parts of the topic, beside the text: a line that fills as it is read. One press goes there. The small button closes the list to
+   its line of dots, and the text takes the room (the user, 2026-12-24) */
 @media (min-width:1180px) and (min-aspect-ratio:1/1){
-  :root:has(.les>.doc){--pg:clamp(22px,2.4vw,46px);--rail:clamp(152px,12.6vw,226px);--lg:calc(var(--pg) + var(--rail) + clamp(40px,3.9vw,78px));--lc:calc(var(--lg) + clamp(430px,34.6vw,620px))}
+  .les:has(>.doc){
+    --rail:clamp(164px,13.2vw,236px);--g1:clamp(40px,3.9vw,78px);--fx:clamp(44px,4.8vw,80px);--fm:clamp(28px,2.8vw,44px);--tw:clamp(500px,43vw,700px);
+    --pg:max(clamp(24px,2.5vw,46px),(100vw - 1640px)/2);--lg:calc(var(--pg) + var(--rail) + var(--g1));--lc:calc(var(--pg) + var(--rail) + var(--g1) + var(--tw));
+    --fg:min(520px,100vw - var(--lc) - var(--fx) - var(--fm))
+  }
+  :root[data-rail="0"] .les:has(>.doc:not(.art)){--lg:max(var(--pg) + 26px + clamp(56px,5.6vw,84px),var(--lc) - 780px)}      /* the picture stays where it is: only the edge of the text goes out */
   .doc{
     .les-top{padding-inline-start:var(--pg)}
-    .les-prog{visibility:hidden}
+    &:not(.wide) .les-prog{visibility:hidden}
+    &.wide .les-rail{opacity:0;visibility:hidden}           /* the concept map has the whole width */
     .les-vw .les-of{display:none}
     .les-rail{display:block;position:sticky;top:0;z-index:4;align-self:start;justify-self:start;box-sizing:border-box;width:calc(var(--pg) + var(--rail));height:var(--h,100dvh);padding:calc(var(--barh) + clamp(10px,3.4vh,40px)) var(--pg) 20px 0;pointer-events:none;overflow:hidden}
-    .les-rail p{margin:0;font-size:15px;line-height:1.4;color:var(--mut)}
-    .les-rail h2{margin:3px 0 clamp(14px,2.8vh,26px);font-size:18px;font-weight:600;line-height:1.32;text-wrap:balance}
+    .les-rh{display:grid;grid-template-columns:13px minmax(0,1fr);column-gap:21px;margin-bottom:clamp(14px,2.8vh,26px)}
+    .les-rh p{margin:0;font-size:15px;line-height:1.4;color:var(--mut)}
+    .les-rh h2{margin:3px 0 0;font-size:18px;font-weight:600;line-height:1.32;text-wrap:balance}
+    .les-pm{position:relative;width:30px;height:30px;margin:-3px -8.5px 0;padding:0;border:0;border-radius:50%;background:none;box-shadow:inset 0 0 0 1.5px var(--line2);color:var(--ink2);pointer-events:auto}      /* its middle is on the line of the dots */
+    .les-pm::after{content:"";position:absolute;inset:-7px;border-radius:50%}
+    .les-pm span::before,.les-pm span::after{content:"";position:absolute;inset:0;margin:auto;width:11px;height:1.5px;border-radius:2px;background:currentColor}
+    .les-pm[aria-expanded="false"] span::after{transform:rotate(90deg)}      /* open: the two lines lie on each other, a minus. Closed: a quarter of a turn, a plus */
+    .les-pm:active{transform:scale(.94)}
     .les-rail ol{margin:0;padding:0;list-style:none}
     .les-rail li{position:relative}
-    .les-rail button{display:grid;grid-template-columns:13px minmax(0,1fr);gap:13px;width:100%;padding:0 0 clamp(11px,2.2vh,20px);border:0;background:none;color:var(--mut);font-size:15.5px;line-height:1.35;text-align:start;pointer-events:auto}
+    .les-rail li button{display:grid;grid-template-columns:13px minmax(0,1fr);gap:21px;width:100%;padding:0 0 clamp(11px,2.2vh,20px);border:0;background:none;color:var(--mut);font-size:15.5px;line-height:1.35;text-align:start;pointer-events:auto}
     .les-rail i{position:relative;z-index:1;width:9px;height:9px;margin:.36em 2px 0;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--line2)}
     .les-rail li:not(:last-child)::before{content:"";position:absolute;inset-inline-start:5.5px;top:1em;bottom:-.1em;width:2px;border-radius:2px;background:linear-gradient(180deg,var(--ink2) calc(var(--f,0)*100%),var(--line) 0)}
     .les-rail .d i{background:var(--ink);box-shadow:none}
     .les-rail .c i{background:var(--sun);box-shadow:0 0 0 4px var(--suns)}
     .les-rail .c button{color:var(--ink);font-weight:500}
   }
-  @media (hover:hover){.les-rail button:hover{color:var(--ink)}}
+  .les .les-pm:focus-visible{border-radius:50%}
+  :root[data-rail="0"] .doc{
+    .les-rh>div{opacity:0;visibility:hidden}
+    .les-rail li span{opacity:0}
+    .les-rail li button{pointer-events:none}
+    .les-rail li i::after{content:"";position:absolute;inset:-9px;pointer-events:auto}
+    .les-rail li button:focus-visible>span{opacity:1}
+  }
+  @media (hover:hover){
+    .les-rail li button:hover{color:var(--ink)}
+    .les-pm:hover{background:var(--pris);color:var(--ink)}
+    :root[data-rail="0"] .les-rail li button:hover>span{opacity:1;color:var(--ink);background:var(--sf2);border-radius:6px;box-shadow:0 0 0 8px var(--sf2),0 6px 24px 8px var(--drop)}      /* the name of a dot comes in its own place */
+  }
+}
+
+/* ================= an article ================= */
+.les-fig,.les-ph{display:block;box-sizing:border-box;width:100%;margin:1.5em 0 .4em}
+.les-ph{height:clamp(190px,36vh,300px);margin-block:1.1em;border-radius:14px;object-fit:cover}
+.les-fig{color:var(--ink2)}
+.les-fig>div{height:clamp(300px,56vh,440px)}
+.les-fig iframe{display:block;width:100%;height:100%;border:0;background:transparent;color-scheme:dark;opacity:0}
+.les-fig.on iframe{opacity:1}
+.les-fig figcaption{padding:4px 0 12px;font-size:17px;line-height:1.5}      /* what a narrow simulation says after a touch */
+.art{--wide:40px}
+/* the end of a topic: its round windows stand over the words, on the ground of the page */
+.art>.les-scene{opacity:0;visibility:hidden}
+.art.shut>.les-scene{opacity:1;visibility:visible}
+.les>.art>.les-scene>.les-bg{inset:0;width:100%;height:100%;margin:0;border-radius:0;box-shadow:none}
+@media (max-width:620px){.les-fig>div{height:clamp(240px,38svh,360px)} .les-ph{height:clamp(170px,28svh,260px)}}
+@media (min-width:621px) and (min-aspect-ratio:1/1){
+  .les:has(>.art){--lm:min(680px,100vw - 2*clamp(64px,9vw,130px));--lg:calc((100vw - var(--lm))/2);--lc:calc(var(--lg) + var(--lm))}
+  .art{
+    .les-v{justify-self:center;width:min(100% + 2*var(--wide),(var(--h,100svh) - var(--barh) - 10px)*16/9)}      /* never higher than a phone on its side */
+    .les-vw{width:auto}
+    .les-roll>.rim{--w:min(24vw,26svh,230px);--s:calc(var(--w)*.34);--cx:50vw;--cy:calc(var(--barh) + var(--w)/2 + 8px);--ax:-1;--ay:0;--bx:0;--by:.5;-webkit-mask-image:none;mask-image:none}
+    .rim .t{width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  }
 }

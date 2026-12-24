@@ -17,6 +17,7 @@
     if (ok.test(k.f) && k.f !== 'rubik') r.setAttribute('data-font', k.f);
     if (ok.test(k.b) && k.b !== 'none') r.setAttribute('data-sky', k.b);
     if (ok.test(k.r) && k.r !== 'page') r.setAttribute('data-read', k.r);
+    if (k.l) r.setAttribute('data-rail', '0');
     if ((k.m === 'light' || (k.m === 'auto' && matchMedia('(prefers-color-scheme:light)').matches)) && CSS.registerProperty && CSS.supports('color', 'light-dark(#000,#fff)')) r.setAttribute('data-theme', 'light');
   } catch (e) {}
   if (/iPhone|iPod/.test(navigator.userAgent)) r.classList.add('iphone');   /* the tab bar of an iPhone looks and moves as the system's own (app.css, "the tab bar of an iPhone") */

@@ -136,7 +136,7 @@
       var fill = f.fill === 'panel' ? (f.back ? 'rgba(255,255,255,0.26)' : C.a) : f.fill;
       ctx.save(); ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 1; ctx.lineJoin = 'round';
       ctx.beginPath(); f.q.forEach(function (p, k) { if (k) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); }); ctx.closePath();
-      ctx.fillStyle = '#000'; ctx.fill(); ctx.fillStyle = fill; ctx.fill(); ctx.stroke(); ctx.restore();   // black under a shade of white: faces stay opaque
+      ctx.fillStyle = C.bg; ctx.fill(); ctx.fillStyle = fill; ctx.fill(); ctx.stroke(); ctx.restore();   // the ground under a shade of white: faces stay opaque
     });
   };
   /* The unit vector (orbital frame) that points from the scene towards the viewer, for a projection made with the same yaw and pitch. */

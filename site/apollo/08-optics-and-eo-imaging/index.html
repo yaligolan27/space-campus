@@ -3444,6 +3444,7 @@ window.Campus = (function () {
           if (w !== W) { z.imageSmoothingQuality = 'high'; z.drawImage(levels[levels.length - 1].c, 0, 0, w, w / 2); }
           levels.push({ w: w, c: c, d: z.getImageData(0, 0, w, w / 2).data });
         }
+        m.ground = 'map';
         GLOBE = { levels: levels, map: m, tables: [], balls: [] };
       } catch (e) { return; }
       allApis.forEach(function (q) { try { q.redraw(); } catch (e) {} });
@@ -3475,6 +3476,7 @@ window.Campus = (function () {
     for (i = 0; i < B.length; i++) if (B[i].D === D && B[i].lat0 === lat0 && B[i].lon0 === lon0) { b = B.splice(i, 1)[0]; B.push(b); return b.c; }
     var t = ballTable(D, lat0), W = t.L.w, mask = W - 1, src = t.L.d, c = sheet(D, D), x = c.getContext('2d'), im = x.createImageData(D, D), out = im.data;
     var turn = Math.round(((lon0 / 360) % 1 + 1) * W * 256), k, u, f, p, q, o, l, h;
+    c.ground = 'ball';      /* what the page of a simulation asks a picture: what stands on it (EMBED_JS) */
     for (k = 0; k < t.n; k++) {
       u = t.lon[k] + turn; f = u & 255; u >>= 8; p = (t.row[k] + (u & mask)) * 4; q = (t.row[k] + ((u + 1) & mask)) * 4; o = t.at[k]; l = t.li[k]; h = t.hz[k];
       out[o] = ((src[p] * (256 - f) + src[q] * f) * l >> 16) + (120 * h >> 8);
@@ -3529,6 +3531,8 @@ window.Campus = (function () {
      is first asked for and then stays as it was left, resting while another one is shown.
        show(id, state, ms, fresh, ask)  id: '' = none. state: null leaves the figure as it is; fresh first takes it back to how it
                                    began; ask: once it stands so, it says what it says, as if a hand had brought it there
+       rest(on)                    it is out of sight for now: it stays as it is, and is not drawn
+       day(on)                     it stands on light paper: the colours of the page are read again (html.day)
        tell(m)                     what the screen should know: {sim, want: the height the picture would like with its controls}
                                    once it is built and when it comes, {sim, touch, say, set} when a hand moves it: what it says then and
                                    what its controls are set to (a challenge is checked by them), and {sim, open} when it is asked for on
@@ -3576,6 +3580,12 @@ window.Campus = (function () {
     return {
       get now() { return now; },
       ready: function (ids) { [].concat(ids).forEach(function (id) { if (simDefs[id]) { make(id); want(id); } }); },      /* built ahead of their turn, so they come at once */
+      rest: function (on) { var f = now && figs[now]; if (f && f._api) f._api.rec.visible = !on; },
+      day: function (on) {
+        var r = document.documentElement; if (r.classList.contains('day') === !!on) return;
+        r.classList.toggle('day', !!on); readColors();
+        Object.keys(figs).forEach(function (k) { if (figs[k]._api) figs[k]._api.redraw(); });
+      },
       show: function (id, s, ms, fresh, ask) {
         var f = id && simDefs[id] ? make(id) : null, api = f && f._api, same = id === now;
         said = '';
