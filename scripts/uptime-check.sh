@@ -84,6 +84,12 @@ check() {
 # the way a browser asks for a page (the door tells a page from a file by these)
 BROWSER=(-H 'Accept: text/html,application/xhtml+xml' -H 'Sec-Fetch-Dest: document' -H 'Sec-Fetch-Mode: navigate')
 
+echo "מדיניות הפרטיות ותנאי השימוש: פתוחים לכל אחד, גם כשהאתר סגור"
+for site in $SITES; do
+  check "${site#https://} · מדיניות פרטיות" 200 'id="google"' -- "${BROWSER[@]}" "$site/privacy/"
+  check "${site#https://} · תנאי שימוש" 200 'id="unclassified"' -- "${BROWSER[@]}" "$site/terms/"
+done
+
 # סגור לשיפוצים (server/lock.mjs): מבקר מקבל בכל עמוד את עמוד השיפוצים ותשובה 503, וזה המצב התקין.
 # אחרי פתיחה מחדש (LOCKED = false) הבדיקות הרגילות חוזרות לבד.
 if grep -q '^export const LOCKED = true;' server/lock.mjs; then

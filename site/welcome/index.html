@@ -145,6 +145,7 @@ a{color:inherit}
 .row small{font-size:16px;color:#DDE6FF}
 .named{display:inline-flex;align-items:center;min-height:44px;font-size:17px;color:#FFFFFF;text-underline-offset:4px;animation:fade .4s ease both}
 .credit{position:absolute;left:var(--side);bottom:max(30px,env(safe-area-inset-bottom));direction:rtl;font-size:13px;color:#C3CDE8}
+.legal{display:flex;gap:22px}.legal a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;color:#FFFFFF;text-underline-offset:4px}.legal a:active{opacity:.7}
 
 /* the moving picture */
 .trip .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;overflow:clip;contain:strict}   /* clip: nothing can scroll inside the picture, only the page */
@@ -241,7 +242,7 @@ a{color:inherit}
 <picture class="still"><source media="(max-width:760px)" srcset="../assets/entry/whole-m.webp"><img src="../assets/entry/whole.webp" alt="" loading="lazy" decoding="async"></picture>
 <div class="say up"><h2>אפשר להתחיל עכשיו</h2>
 <div class="row"><a class="go" href="../account/?next=%2F" data-signin data-home="../">כניסה עם Google</a><small>כל התוכן בלתי מסווג.</small></div></div>
-<small class="credit" id="credit">צילומים: NASA. עננים: Solar System Scope, CC BY 4.0</small>
+<small class="credit" id="credit"><span class="legal"><a href="../privacy/">מדיניות פרטיות</a><a href="../terms/">תנאי שימוש</a></span>צילומים: NASA. עננים: Solar System Scope, CC BY 4.0</small>
 </section>
 
 <nav class="dots" id="dots" aria-label="מעבר בין חלקי הדף"></nav>

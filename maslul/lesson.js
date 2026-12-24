@@ -563,11 +563,11 @@
       el.addEventListener('click', function (e) { if (e.target.closest('[data-check]')) answer(p, false); else if (e.target.closest('[data-show]')) answer(p, true); });
     }
     function answer(p, reveal) {
-      var Q = p.Q, ck = p.box.querySelector('.ck'), f, i; if (Q.checked) return;
+      var Q = p.Q, ck = p.box.querySelector('.ck'), f, i, y; if (Q.checked) return;
       Q.check(reveal); p.shown = reveal; f = ck.querySelector('.les-1'); if (f) f.remove();
       if (p.k === 'guess') {
-        ck.classList.add('done'); i = ps.indexOf(p) + 1; seen(ps[i]); settle();
-        setTimeout(function () { if (!gone && ps[cur] === p) glide(i); }, 260); return;
+        ck.classList.add('done'); i = ps.indexOf(p) + 1; seen(ps[i]); settle(); y = roll.scrollTop;
+        setTimeout(function () { if (!gone && (ps[cur] === p || !G && Math.abs(roll.scrollTop - y) < 60)) glide(i); }, 260); return;      /* also when the passage above it was still the nearest one as it was pressed. Whoever scrolled away since then stays where they are */
       }
       f = ck.querySelector('.ck-f'); f.innerHTML = K.feedback(Q.ok, Q.why(), reveal) + (p.more || '');
       ck.classList.add(Q.ok ? 'ok' : 'no'); if (Q.ok) K.knew(p.q);

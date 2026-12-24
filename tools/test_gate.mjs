@@ -65,7 +65,7 @@ const cookie = t => ({ cookie: `theme=dark; ${COOKIE}=${t}; other=1` });
 console.log('the door: what is open and what is closed');
 await test('the sign-in page, the frame files, the system frames and the API are open, and cost no question', async () => {
   _resetAuthCache(); asked = 0; keysAsked = 0;
-  for (const p of ['/account/', '/account', '/account/index.html', '/welcome/', '/welcome', '/welcome/landing.css', '/assets/campus-auth.js', '/assets/fonts/x.woff2', '/campus/assets/fonts/fonts.css',
+  for (const p of ['/account/', '/account', '/account/index.html', '/welcome/', '/welcome', '/welcome/landing.css', '/privacy/', '/privacy', '/terms/', '/terms', '/assets/campus-auth.js', '/assets/fonts/x.woff2', '/campus/assets/fonts/fonts.css',
     '/admin/', '/admin/admin.js', '/apollo-system/', '/apollo-system/schedule/', '/apollo-system/staff/index.html', '/api/apollo-schedule', '/robots.txt', '/favicon.ico']) {
     assert.ok(opened(await ask(p, /^\/(admin|apollo-system)\/(index\.html|schedule\/|staff\/index\.html)?$/.test(p) ? piece : page)), p);   /* their pages move (below) */
   }
@@ -76,7 +76,7 @@ await test('everything that teaches is closed to a visitor: the campus, the chap
     '/hub/apollo-sims/04-orbit-types.html', '/apollo/', '/apollo/index.html', '/apollo/04-orbit-types/', '/apollo/04-orbit-types/v/t1.mp4', '/apollo/exam-p1/',
     '/apollo/practice/', '/apollo/me/', '/apollo/riki/data.json', '/apollo/course-data.js', '/apollo/checks.json', '/apollo/videos/opening.mp4',
     '/courses/courses.json', '/courses/apollo/course.json', '/demos/review/', '/some-new-folder/page.html', '/accounting/', '/assetsx/a.js', '/adminx/',
-    '/welcomex/', '/welcome/../apollo/', '/welcome/..%2Fhub/courses.json']) {
+    '/welcomex/', '/privacyx/', '/privacy/../apollo/', '/terms/..%2Fhub/courses.json', '/welcome/../apollo/', '/welcome/..%2Fhub/courses.json']) {
     assert.equal(isPublic(p), false, p);
     const r = await ask(p, piece);
     assert.equal(r.status, 401, p); assert.equal(r.headers.get('x-middleware-next'), null, p);
@@ -380,6 +380,17 @@ await test('locked: no material to anybody but an admin; the frame files the sig
     assert.ok(opened(await ask(p, Object.assign({}, piece, cookie(jwt({ sub: 'u-admin' }))), shut)), 'admin ' + p);
   }
   for (const p of ['/assets/campus-auth.js', '/admin/vendor/supabase.js', '/robots.txt', '/api/apollo-schedule/']) assert.ok(opened(await ask(p, piece, shut)), p);
+});
+await test('locked: the privacy policy and the terms stay open to everybody, and nothing below them', async () => {
+  _resetAuthCache();
+  for (const p of ['/privacy/', '/privacy', '/terms/', '/terms', '/privacy/?hl=he']) {
+    for (const h of [page, { accept: '*/*' }, Object.assign({}, page, cookie(jwt())), Object.assign({}, page, cookie(jwt({ sub: 'u-blocked' })))]) assert.ok(opened(await ask(p, h, shut)), p);
+  }
+  for (const p of ['/privacy/x', '/terms/apollo/', '/privacyx/']) await isLock(await ask(p, page, shut), p);
+});
+await test('the privacy policy and the terms say who runs the campus and where to write (campus/legal/operator.json)', () => {
+  const who = JSON.parse(readFileSync(new URL('../campus/legal/operator.json', import.meta.url), 'utf8'));
+  assert.ok(who.operator.trim(), 'operator is missing'); assert.match(who.contact, /^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'contact is missing');
 });
 await test('locked: an admin uses the site by the usual rules, and gets in through "כניסת מנהלים"', async () => {
   _resetAuthCache();
