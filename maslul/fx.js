@@ -155,7 +155,8 @@
         { duration: 620 + Math.random() * 200, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = (function (x) { return function () { x.remove(); }; })(p);
     }
   }
-  /* a rain of stars and paper over the whole screen: something was finished. big: from both sides and longer */
+  /* a rain of stars and paper over the whole screen: something was finished. big: from both sides and longer. When what was
+     finished went back into its round window (rim() in app.js), only stars, off the ring that was just closed */
   var RAIN = null;
   function rain(from, big) {
     if (!motion()) return;
@@ -170,7 +171,15 @@
         ps.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, s: 5 + Math.random() * 7, r: Math.random() * 6.3, vr: (Math.random() - 0.5) * 0.4, c: COLORS[(j + ps.length) % COLORS.length], star: j % 3 === 0, w: Math.random() * 6.3 });
       }
     }
-    if (big) { add(0, h * 0.72, -Math.PI / 3.2, 0.9, 19, 60); add(w, h * 0.72, -Math.PI + Math.PI / 3.2, 0.9, 19, 60); add(c.x, c.y, -Math.PI / 2, 6.3, 9, 30); }
+    function ring(r) {
+      for (var j = 0; j < 40; j++) {
+        var a = j / 40 * 6.283, v = 2 + Math.random() * 5;
+        ps.push({ x: c.x + Math.cos(a) * r, y: c.y + Math.sin(a) * r, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.5, g: 0.12, s: 5 + Math.random() * 6, r: a, vr: (Math.random() - 0.5) * 0.2, c: COLORS[j % 3 ? 0 : 1], star: true, w: Math.random() * 6.3 });
+      }
+    }
+    if (big) { add(0, h * 0.72, -Math.PI / 3.2, 0.9, 19, 60); add(w, h * 0.72, -Math.PI + Math.PI / 3.2, 0.9, 19, 60); }
+    if (from && from.classList.contains('pw')) ring(from.offsetWidth / 2);
+    else if (big) add(c.x, c.y, -Math.PI / 2, 6.3, 9, 30);
     else add(c.x, c.y, -Math.PI / 2, 2.6, 12, 46);
     function star(s) {
       g.beginPath();
@@ -183,7 +192,7 @@
       var el = ts - t0, fade = Math.max(0, Math.min(1, (life - el) / 500));
       g.clearRect(0, 0, w, h);
       ps.forEach(function (p) {
-        p.vy += 0.34; p.vx *= 0.985; p.vy *= 0.985; p.x += p.vx + Math.sin(p.w + el / 260) * 0.5; p.y += p.vy; p.r += p.vr;
+        p.vy += p.g || 0.34; p.vx *= 0.985; p.vy *= 0.985; p.x += p.vx + Math.sin(p.w + el / 260) * 0.5; p.y += p.vy; p.r += p.vr;
         g.save(); g.globalAlpha = fade; g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c;
         if (p.star) star(p.s * 0.75); else g.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * 0.66);
         g.restore();
@@ -310,14 +319,24 @@
      sounds only after answers: the same screen that was only opened says nothing */
   function result(el) {
     if (!once(el) || !open) return;
-    var kind = el.getAttribute('data-end') || (el.classList.contains('ok') ? 'done' : 'again'), sky = D.querySelector('.trip .moon'), day;
+    var kind = el.getAttribute('data-end') || (el.classList.contains('ok') ? 'done' : 'again'), sky = D.querySelector('.trip .moon'), day,
+      home = motion() && !D.documentElement.classList.contains('fx-key') && D.querySelector('.rim .now .pw');
     open = 0;
     if (kind === 'streak' && motion()) {          /* the day that was just added to the week */
       day = el.querySelectorAll('.week i')[new Date().getDay()];
       if (day && day.classList.contains('d')) day.animate([{ transform: 'scale(.85)' }, { transform: 'scale(1.12)', offset: 0.5 }, { transform: 'scale(1)' }], { duration: 420, delay: 520, easing: OUT_E });
     }
-    /* the last answer of a quiz sounds first; the result follows it */
-    setTimeout(function () { celebrate(kind, sky || (el.hasAttribute('data-end') ? el.querySelector('h1') : el)); tell(kind); }, Date.now() - answered < 400 ? 520 : 60);
+    function sound() { celebrate(kind, home || sky || (el.hasAttribute('data-end') ? el.querySelector('h1') : el)); tell(kind); }
+    if (home) landed(sound);
+    else setTimeout(sound, Date.now() - answered < 400 ? 520 : 60);      /* the last answer of a quiz sounds first; the result follows it */
+  }
+  /* a photograph that goes back into its round window (lid() in app.js): the result sounds when it is there and the ring round it has
+     almost closed (--t-scene in fx.css), however slow the device is. Its window may still move a little on the way; and if the reader
+     went on before it landed, then at once */
+  function landed(then) {
+    var h = D.querySelector('.les-bg[data-lid]') || D.querySelector('#bg[data-lid]');
+    Promise.all(h && h.getAnimations ? h.getAnimations().map(function (a) { return a.finished; }) : []).then(function () { setTimeout(then, 400); },
+      function () { if (h.getAttribute('data-lid') === 'shut') landed(then); else then(); });
   }
   function scan(n, fbs, ics) {
     if (n.nodeType !== 1) return;

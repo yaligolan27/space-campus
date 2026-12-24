@@ -730,6 +730,10 @@
   function photo(src, how, from) {
     BG_ASKED = true;
     var last = [].slice.call(BG.querySelectorAll('img')).pop(), was = [].slice.call(BG.children), im;
+    if (BGL.at()) {                              /* it stands in its window (toWindow()): it opens again, or makes place for another one */
+      if (src && last && last.getAttribute('src') === src) BGL.out(still(), nothingBeyond);
+      else { BG.textContent = ''; last = null; was = []; BGL.out(true); if (src) setTimeout(nothingBeyond, 760); else nothingBeyond(); }
+    }
     BG.className = src ? 'on' + (how ? ' ' + how : '') : how || '';      /* no picture, 'full': the words fill the width, so the shade is even */
     if (!src) { BG.textContent = ''; if (window.CampusDepth) CampusDepth.hide(); return; }
     if (last && last.getAttribute('src') === src) return;
@@ -746,6 +750,21 @@
     im = new Image(); im.alt = ''; im.src = src; BG.appendChild(im);
     if (im.decode) im.decode().then(show, show); else im.onload = im.onerror = show;
   }
+  /* the end of an exam that was passed: the photograph of the chapter goes back into its window (rim() and lid()), among the
+     chapters of the course, and behind them stands the course itself, far and dark. x: chaptersRim() */
+  var BGL = lid(BG);
+  function nothingBeyond() { [].forEach.call(document.querySelectorAll('body>.beyond'), function (e) { e.remove(); }); }
+  function toWindow(x) {
+    var nav = document.createElement('nav'), here; nothingBeyond();
+    nav.className = 'rim'; nav.setAttribute('aria-label', 'הפרקים של ' + C.name); nav.innerHTML = rim(x.rows, x.i, x.was);
+    APP.firstElementChild.insertBefore(nav, document.getElementById('main'));
+    BG.insertAdjacentHTML('beforebegin', '<div class="beyond"><img src="' + esc(SP.sys ? SYS_WALL : C.cat.wall) + '" alt=""></div>');
+    here = nav.querySelector('.now'); here.classList.add('held');
+    BGL.into(here.querySelector('.pw'), still(), function () {      /* on a phone the windows roll with the words, so there the window has its own picture */
+      if (matchMedia('(max-width:760px)').matches) { here.classList.remove('held'); BG.setAttribute('data-lid', 'away'); }
+    });
+  }
+  window.addEventListener('resize', function () { BGL.again(); });
   /* A round window: the photograph of a course or of a chapter, and round it a ring of how far it is (f, 0 to 1). The same
      window on the home, in the wheel of the chapters and among all the courses, so what is round and has a picture can always
      be pressed and always leads into it. o: {off (in preparation, or closed), ic (an icon in place of the picture), n (words in
@@ -754,6 +773,51 @@
     o = o || {};
     return '<span class="pw' + (o.off ? ' off' : '') + (f >= 1 ? ' full' : '') + '"><i>' + (o.ic ? ic(o.ic) : o.n ? '<b>' + esc(o.n) + '</b>' + (o.u ? '<small>' + esc(o.u) + '</small>' : '') : pic ? '<img src="' + esc(pic) + '" alt="" decoding="async" draggable="false">' : '') + '</i><svg class="rg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/>' +
       (f > 0 ? '<circle class="p" cx="50" cy="50" r="48" pathLength="100" stroke-dasharray="' + (f >= 1 ? '100 0' : (100 * f).toFixed(1) + ' 100') + '"/>' : '') + '</svg></span>';
+  }
+  /* What was finished goes back into its round window. The photograph that filled the screen closes into it, and round it stand the
+     windows of what lies before it and after it on the way, on the same rim as the wheel of a course, so a learner sees what is
+     behind them, where they are, and what comes next. Pressing one of them goes there.
+     rim(rows, at, was): the windows. rows: {pic, f (how full its ring is), u its address, n its name, off, next: a word over its
+     name}, at: the one that was finished, was: how full its ring was before */
+  function rim(rows, at, was) {
+    return '<ol>' + rows.map(function (r, i) {
+      var d = i - at, w = porthole(r.pic, r.f, { off: r.off });
+      return Math.abs(d) > 2 ? '' : '<li' + (d ? '' : ' class="now" aria-hidden="true"') + ' style="--d:' + d + ';--g:' + (d < 0 ? -1 : d ? 1 : 0) + (d ? '' : ';--was:' + Math.round(100 * was)) + '">' + (!d ? w : (r.u ? '<a href="' + esc(r.u) + '">' : '<span class="a">') + w +
+        '<span class="t">' + (d === 1 && r.next ? '<small>' + esc(r.next) + '</small>' : '') + '<b>' + esc(r.n) + '</b></span>' + (r.u ? '</a>' : '</span>')) + '</li>';
+    }).join('') + '</ol>';
+  }
+  /* lid(host): host is the layer of the photograph, #bg here and .les-bg in a topic. into(w) closes it into a window (w: a .pw on
+     the screen, or {x, y, w}: its middle and its width), out() opens it until it fills the screen. Each begins where the other was
+     stopped (fx.css, [data-lid]). now: without the way there; then: what comes when it has arrived, and does not come if it was
+     sent elsewhere on the way */
+  function lid(host) {
+    var at = null, turn = 0;
+    function put(w, now, then) {
+      var im = host.querySelector('img'), p = host.offsetParent, o = p ? p.getBoundingClientRect() : { left: 0, top: 0 }, mine = ++turn, st = host.style, x, y, all, r, b;
+      if (!im || !im.offsetWidth) { at = null; host.removeAttribute('data-lid'); st.clipPath = st.transform = ''; if (then) then(); return; }
+      x = im.offsetLeft + im.offsetWidth / 2; y = im.offsetTop + im.offsetHeight / 2; r = Math.min(im.offsetWidth, im.offsetHeight) / 2;      /* a window shows the round middle of its photograph */
+      all = Math.hypot(Math.max(x, host.offsetWidth - x), Math.max(y, host.offsetHeight - y)) + 2;
+      function set(k, move) { st.clipPath = 'circle(' + k + 'px at ' + x + 'px ' + y + 'px)'; st.transform = move; }
+      st.transformOrigin = x + 'px ' + y + 'px';
+      if (!st.clipPath) { set(all, 'translate(0px,0px) scale(1)'); host.getBoundingClientRect(); }
+      if (now) host.setAttribute('data-now', '');
+      at = w; host.setAttribute('data-lid', w ? 'shut' : 'open');
+      if (w) {
+        b = w.getBoundingClientRect ? w.getBoundingClientRect() : { left: w.x - w.w / 2, top: w.y - w.w / 2, width: w.w, height: w.w };
+        set(r, 'translate(' + (b.left + b.width / 2 - o.left - host.offsetLeft - x) + 'px,' + (b.top + b.height / 2 - o.top - host.offsetTop - y) + 'px) scale(' + 0.44 * b.width / r + ')');
+      } else set(all, 'translate(0px,0px) scale(1)');
+      if (now) { host.getBoundingClientRect(); host.removeAttribute('data-now'); }
+      Promise.all(host.getAnimations ? host.getAnimations().map(function (a) { return a.finished; }) : []).then(function () {
+        if (mine !== turn) return;
+        if (!at) { host.removeAttribute('data-lid'); st.clipPath = st.transform = st.transformOrigin = ''; }
+        if (then) then();
+      }, function () { /* it was sent elsewhere before it arrived */ });
+    }
+    return {
+      into: put, at: function () { return at; },
+      out: function (now, then) { if (at || host.style.clipPath) put(null, now, then); else if (then) then(); },
+      again: function () { if (at && at.getBoundingClientRect) put(at, true); }      /* the window moved: its screen has another size */
+    };
   }
   /* ---------- pieces shared by the screens ---------- */
   /* ---------- the places ----------
@@ -1421,6 +1485,7 @@
   function ended(o, e) {
     focus(o, '<div class="done-s"' + (e.kind ? ' data-end="' + e.kind + '"' : '') + '><h1>' + esc(e.h) + '</h1>' + e.p.filter(Boolean).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + (e.more || '') + (e.week || '') +
       '<div class="acts"><a class="btn" href="' + esc(e.go[0]) + '">' + esc(e.go[1]) + '</a>' + (e.or ? '<a class="lnk" href="' + esc(e.or[0]) + '">' + esc(e.or[1]) + '</a>' : '') + '</div>' + (e.note ? '<p class="note">' + esc(e.note) + '</p>' : '') + '</div>', o.trip);
+    if (e.rim) toWindow(e.rim);
     heading();
   }
   function failed(o, what) { focus(o, '<div class="done-s"><h1>' + esc(what) + '</h1><p>אולי החיבור נפל לרגע. כדאי לנסות שוב.</p><div class="acts"><a class="btn" href="' + esc(location.hash) + '">לנסות שוב</a></div></div>'); }
@@ -2033,7 +2098,8 @@
         mark: function (el, seen) { markTerms(el, pk, GL.xt, cid, seen); },
         media: function () { return mdStrip(ch); },
         sound: function () { return window.CampusFx ? window.CampusFx.control('lnk') : ''; },
-        Question: Question, feedback: feedback, showMe: SHOW_ME, window: porthole,
+        Question: Question, feedback: feedback, showMe: SHOW_ME, window: porthole, rim: rim, lid: lid, wall: SP.sys ? SYS_WALL : C.cat.wall,
+        share: function () { var p = progress(state(), ch); return p.proven ? 1 : p.done / (p.of + 1); },      /* how much of the chapter is behind: its ring */
         knew: function (q) { change(function (st) { addEvidence(st, { topic: cid, kind: 'check', text: 'בדיקה: ' + q.q, ok: true }); }); },      /* the question of a step was answered right */
         arrived: function (k, n, of) {            /* the reader is at part n of topic k; the last one, of, is its end */
           if (k === 'open' && !openSeen()[cid]) openSaw(cid);
@@ -2089,12 +2155,19 @@
     });
     return r;
   }
+  function chaptersRim(ch, was) {                /* the windows of the chapters, for the end of the exam of one of them; was: how much of it was behind before */
+    var s = state(), all = [].concat.apply([], C.parts.map(stations));
+    return { i: all.indexOf(ch), was: was, rows: all.map(function (c) {
+      var p = c.soon ? null : progress(s, c);
+      return { pic: c.win || C.cat.cover, f: !p ? 0 : p.proven ? 1 : p.done / (p.of + 1), u: p ? chHref(s, c) : '', n: c.short, off: c.soon, next: c.soon ? 'הפרק הבא, בהכנה' : 'הפרק הבא' };
+    }) };
+  }
   function tally(ch, pk, list, asked) {
     var by = ch.lessons.map(function () { return []; });
     list.forEach(function (q, i) { var p = learntAt(pk, q.sec); if (p && by[p.i]) by[p.i].push(!!(asked[i] && asked[i].ok)); });
     return '<ul class="tally">' + ch.lessons.map(function (L, i) {
       var ok = by[i].filter(Boolean).length;
-      return !by[i].length ? '' : '<li><span>' + esc(L.n) + '</span><span class="mk" role="img" aria-label="' + ok + ' מתוך ' + by[i].length + '">' + by[i].map(function (x, j) { return j < ok ? '<i class="d"></i>' : '<i></i>'; }).join('') + '</span></li>';
+      return !by[i].length ? '' : '<li' + (ok === by[i].length ? ' class="all"' : '') + '><span>' + esc(L.n) + '</span><span class="mk" role="img" aria-label="' + ok + ' מתוך ' + by[i].length + '">' + by[i].map(function (x, j) { return j < ok ? '<i class="d"></i>' : '<i></i>'; }).join('') + '</span></li>';
     }).join('') + '</ul>';
   }
   function exam(cid) {
@@ -2110,7 +2183,7 @@
       o.open = openWords('מבחן התרגול של הפרק', of + ' שאלות, בערך ' + minText(of) + '. עוברים מ-70, ואפשר לנסות שוב.', 'אחרי כל תשובה רואים מה נכון ולמה. יציאה באמצע לא שומרת את התשובות.');
       o.last = 'לתוצאה';
       o.done = function (mins, asked) {
-        var miss = o.list.filter(function (q, i) { return !(asked[i] && asked[i].ok); }), right = of - miss.length, pct = Math.round(100 * right / of), pass = pct >= 70, back = false;
+        var miss = o.list.filter(function (q, i) { return !(asked[i] && asked[i].ok); }), right = of - miss.length, pct = Math.round(100 * right / of), pass = pct >= 70, back = false, p0 = progress(state(), ch), was = p0.proven ? 1 : p0.done / (p0.of + 1);
         change(function (s) {
           var t = topicOf(s, cid), prev = t.test || {}, due = Date.now() + DAY;
           t.test = { pass: pass || !!prev.pass, score: right, of: of, at: new Date().toISOString() };
@@ -2125,7 +2198,7 @@
         });
         var nx = C.chapters[C.chapters.indexOf(ch) + 1], on = pass && nx ? [chHref(state(), nx), 'לפרק הבא'] : null, home = [o.close, 'לחזור לפרק'];
         VIEW = {};
-        ended(o, { kind: pass ? 'big' : 'again', h: pass ? 'עברת את מבחן התרגול' : 'עוד לא הפעם',
+        ended(o, { rim: pass && chaptersRim(ch, was), kind: pass ? 'big' : 'again', h: pass ? 'עברת את מבחן התרגול' : 'עוד לא הפעם',
           p: [right + ' מתוך ' + of + ' תשובות נכונות.' + (pass ? '' : ' עוברים מ-' + Math.ceil(of * 0.695) + '.'), back ? 'מה שהתפספס יחזור מחר גם בתרגול היומי.' : pass && !miss.length ? 'השאלות של הפרק ממשיכות בתרגול היומי.' : ''],
           more: tally(ch, pk, o.list, asked),
           go: miss.length ? [at + '/gaps', 'להשלים את מה שהתפספס'] : on || home, or: miss.length ? on || home : on ? home : [at, 'לנסות שוב'], note: noteText() });
@@ -2162,7 +2235,7 @@
         VIEW = {};
         ended(o, left ? { kind: 'again', h: left === 1 ? 'נשאר דבר אחד' : 'נשארו ' + left + ' דברים', p: [left === 1 ? 'זה הצעד שמסביר אותו, ואחריו אפשר לנסות שוב:' : 'אלה הצעדים שמסבירים אותם, ואחריהם אפשר לנסות שוב:'],
           more: '<ul class="tally">' + back.map(function (r) { return '<li><a class="link" href="' + esc(stageHref(ch, r.p.key, r.p.n)) + '">' + esc(r.p.name) + '</a></li>'; }).join('') + '</ul>', go: [at, 'לעוד סיבוב'], or: home }
-          : { kind: 'done', h: 'הכול הושלם', p: ['מה שהתפספס במבחן כבר יושב.', SP.sys ? '' : 'מחר הוא יחזור בתרגול היומי, כדי שיישאר.'], go: ok ? nx ? [chHref(st, nx), 'לפרק הבא'] : home : [SP.exam + cid, 'למבחן שוב'], or: ok && !nx ? null : home });
+          : { rim: ok && chaptersRim(ch, 1), kind: 'done', h: 'הכול הושלם', p: ['מה שהתפספס במבחן כבר יושב.', SP.sys ? '' : 'מחר הוא יחזור בתרגול היומי, כדי שיישאר.'], go: ok ? nx ? [chHref(st, nx), 'לפרק הבא'] : home : [SP.exam + cid, 'למבחן שוב'], or: ok && !nx ? null : home });
       };
       player(o);
     }).catch(function (e) { if (e && e.stack) console.error(e.stack); if (location.hash === at) failed(o, 'השאלות לא נטענו'); });

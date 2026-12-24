@@ -96,6 +96,10 @@ const stars = (page) => page.locator('#fx-layer .fx-p').count();
 const rain = (page) => page.locator('#fx-layer canvas.fx-rain').count();
 const L3 = ch2.lessons[2], P3 = PK2.lessons.find((l) => l.id === L3.id);
 const forms = (P3.test && P3.test.forms) || [], allQ = PK2.lessons.flatMap((l) => ((l.test || {}).forms || []).flat()).concat(PK2.sections.map((s) => s.check).filter(Boolean));      /* a quiz brings back a question of an earlier topic too */
+/* until a result sounds. When a photograph first goes back into its round window, the sound waits until it is there */
+const heard = (page, k) => page.waitForFunction((k) => window.CampusFx.log[window.CampusFx.log.length - 1] === k, k, { timeout: 5000 }).catch(() => {});
+/* the photograph of a screen: shut (it is in its window), and whether it is still on its way there */
+const lid = (page, host) => page.evaluate((h) => { const e = document.querySelector(h); return { shut: e.getAttribute('data-lid') === 'shut', moving: e.getAnimations().map((a) => a.transitionProperty).sort() }; }, host);
 const lesson = '#/lesson/' + ch2.id + '/L3', STEPS = JSON.parse(await readFile(join(ROOT, 'maslul/lessons/apollo/' + ch2.id + '.json'), 'utf8')).topics.L3.parts.length;
 /* another step of the topic, as a link in the contents opens it */
 async function toStep(page, n) { await page.evaluate((h) => { location.hash = h; }, lesson + '/s' + n); await page.waitForSelector(READ, { state: 'attached', timeout: 15000 }); await tick(page, 60); await still(page); }
@@ -158,8 +162,12 @@ if (forms.length) {
   await p.click(READ + ' [data-do="again"]'); await still(p);
   check('"other questions" go straight to a new quiz', await at(p) === 'quiz' && !(await p.locator('.les-score').count()), await at(p)); await clear(p);
   await takeQuiz(p, allQ, 'right');
-  await p.waitForSelector('.les-score.ok'); await p.waitForTimeout(700);
+  await p.waitForSelector('.les-score.ok'); await tick(p, 60);
+  const go = await lid(p, '.les-bg');
+  check('the topic is finished: its photograph closes to a circle and moves into its window, and until it is there nothing sounds', go.shut && J(go.moving) === J(['clip-path', 'transform']) && !(await log(p)).includes('done') && await rain(p) === 0, J([go, await log(p)]));
+  await heard(p, 'done');
   const l2 = await log(p);
+  check('it is there when the sound comes', J(await lid(p, '.les-bg')) === J({ shut: true, moving: [] }), J(await lid(p, '.les-bg')));
   check('the topic is finished: the phrase of the end, once', l2[l2.length - 1] === 'done' && l2.filter((x) => x === 'done').length === 1, J(l2));
   check('the topic is finished: a rain of stars over the screen, which takes no press', await rain(p) === 1 && await p.evaluate(() => getComputedStyle(document.getElementById('fx-layer')).pointerEvents) === 'none');
   await p.waitForTimeout(1900);
@@ -203,7 +211,7 @@ if (forms.length) {
     await x.click('#pfoot [data-act="check"]');
     await x.click('#pfoot [data-act="next"]');
   }
-  await x.waitForSelector('.done-s[data-end="big"]'); await x.waitForTimeout(800);
+  await x.waitForSelector('.done-s[data-end="big"]'); await heard(x, 'big');
   const le = await log(x);
   check('a practice exam passed: the fanfare, and stars from both sides', le[le.length - 1] === 'big' && await rain(x) === 1, J(le.slice(-4)));
   check('the exam: no errors', !e.errors.length, e.errors.join(' | '));
@@ -219,6 +227,15 @@ if (forms.length) {
   const l = await log(p);
   check('reduce motion: the sounds stay', l[l.length - 1] === 'done', J(l));
   check('reduce motion: no stars, no rain, nothing animated', await stars(p) === 0 && await rain(p) === 0 && !(await p.evaluate(() => document.getAnimations().length)));
+  check('reduce motion: the photograph is in its window at once', (await lid(p, '.les-bg')).shut);
+  await v.ctx.close();
+}
+/* 6b: whoever works from the keyboard sees where things are, not how they got there */
+if (forms.length) {
+  const v = await open(lesson + '/s99'), p = v.page;
+  for (let j = 0; j < 5; j++) { await turnTo(p, 'quiz', '[data-bq="' + j + '"]'); await answer(p, allQ, 'right'); }
+  await turnTo(p, 'score'); await p.focus(READ + ' [data-do="send"]'); await p.keyboard.press('Enter'); await p.waitForSelector('.les-score.ok'); await tick(p, 60);
+  check('a quiz that was sent from the keyboard: the photograph is in its window at once', J(await lid(p, '.les-bg')) === J({ shut: true, moving: [] }), J(await lid(p, '.les-bg')));
   await v.ctx.close();
 }
 

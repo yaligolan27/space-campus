@@ -195,6 +195,34 @@ body:has(.wrap,.main) header.bar{background:linear-gradient(var(--bg) 62%,transp
 .pw .p{stroke:var(--sun);stroke-width:4.5;stroke-linecap:round}
 .pw.full .p{stroke:var(--ink);stroke-width:3}
 .pw.off img{filter:grayscale(1);opacity:.4}
+/* the windows of what was finished (rim() in app.js): its own is large, in the middle of the room beside the words, and the ones
+   before it and after it stand on the same rim as in the wheel of a course. The photograph itself comes into the large one (lid()),
+   and behind them is the place they all belong to, far and dark (.beyond). On a phone (the rules of .player here, and lesson.css) the
+   rim lies above the words: the way goes to the left, and it leans down */
+.rim{--w:min(44svh,27vw,470px);--s:calc(var(--w)*.3);--cx:calc((100vw - var(--col))/2);--ax:0;--ay:1;--bx:-1;--by:0;pointer-events:none}
+.rim ol{position:absolute;inset:0;margin:0;padding:0;list-style:none}
+.rim li{--n:max(var(--d),-1*var(--d));--on:calc(var(--g)*(var(--w)/2 + var(--s)/2 + 30px) + (var(--d) - var(--g))*(var(--s) + 20px));--off:calc(var(--w)*.055*var(--n)*(1 + var(--n)));
+  position:absolute;left:calc(var(--cx) + var(--on)*var(--ax) + var(--off)*var(--bx));top:calc(var(--cy) + var(--on)*var(--ay) + var(--off)*var(--by));width:var(--s);height:var(--s);margin:calc(var(--s)/-2)}
+.rim .now{width:var(--w);height:var(--w);margin:calc(var(--w)/-2)}
+.rim .pw{width:100%}
+.rim .now circle{stroke-width:.8}
+.rim .now .p{stroke-width:1.7}
+.rim .held .pw>i{visibility:hidden}      /* the photograph itself stands in this one */
+.rim :is(a,.a){position:relative;display:block;border-radius:50%;color:var(--ink);text-decoration:none;pointer-events:auto}
+.rim .t{position:absolute;right:calc(100% + 16px);top:50%;width:max-content;max-width:calc(var(--cx) - var(--off) - var(--s)/2 - 40px);transform:translateY(-50%);text-align:start;line-height:1.28}
+.rim .t b{display:block;font-size:18px;font-weight:500;text-wrap:balance}
+.rim .t small{display:block;margin-bottom:2px;font-size:15px;color:var(--mut)}
+.rim li:not([style*="--g:1"]) .t{color:var(--mut)}
+@media (hover:hover){.rim a:hover .rg circle:first-child{stroke:var(--ink)}.rim a:hover .t{color:var(--ink)}}
+.beyond{position:absolute;inset:0;overflow:hidden}
+.beyond img{width:100%;height:100%;object-fit:cover;display:block}
+.beyond::after{content:"";position:absolute;inset:0}
+/* at the end of an exam (toWindow() in app.js) */
+body>.beyond{position:fixed;z-index:-2}
+body>.beyond::after{background:linear-gradient(270deg,var(--v9),var(--v8) 40%,var(--v7) 66%)}
+#bg[data-lid="shut"]::before,#bg[data-lid="shut"]::after{opacity:0}
+#bg[data-lid="away"]{visibility:hidden}
+.player .rim{--cy:calc(50svh + 38px);position:fixed;inset:0 auto 0 0;width:calc(100vw - var(--col));-webkit-mask-image:linear-gradient(transparent 76px,#000 120px,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(transparent 76px,#000 120px,#000 calc(100% - 44px),transparent)}
 /* the courses at the foot of the home, a window for each, and the daily practice beside them */
 .shelf{display:flex;align-items:flex-end;gap:18px 30px;min-width:0}
 .crss{display:flex;align-items:flex-start;gap:26px;min-width:0;overflow-x:auto;scrollbar-width:none;padding:10px;margin:-10px;scroll-snap-type:x proximity}
@@ -312,6 +340,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .tps::-webkit-scrollbar{display:none}
   .tps a{min-height:36px;font-size:17px}
   .course .acts{margin-top:8px}
+  .rim~.stage .tally .all{display:none}      /* the end of an exam: only what was missed is listed, and the button is in view */
 }
 
 /* ---- a phone: the photograph stands above, the words come under it, and the places are at the foot ---- */
@@ -606,8 +635,12 @@ body.in-player{--foot:0px}
   .stage{padding:0 20px calc(16px + env(safe-area-inset-bottom,0px))}
   .stage:has(>.done-s){justify-content:flex-start;padding-top:24px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
   /* over a photograph the words stand at its foot, as on the home; under the Earth or a film they begin right below it */
-  .player:not(:has(.trip,.reel)) .done-s>h1{margin-top:auto}
-  .player:not(:has(.trip,.reel)) .done-s>.acts{margin-top:4px}
+  .player:not(:has(.trip,.reel,.rim)) .done-s>h1{margin-top:auto}
+  .player:not(:has(.trip,.reel,.rim)) .done-s>.acts{margin-top:4px}
+  .player .rim{--w:min(46vw,24svh);--s:calc(var(--w)*.32);--cx:50vw;--cy:calc(var(--w)/2 + 10px);--ax:-1;--ay:0;--bx:0;--by:1.6;position:relative;inset:auto;flex:none;width:100%;height:calc(var(--w) + 26px);overflow-x:clip;overflow-y:visible;-webkit-mask-image:none;mask-image:none}
+  body>.beyond::after{background:linear-gradient(0deg,var(--bg) 30%,var(--v9) 52%,var(--v7) 80%)}
+  .rim .t{width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .rim~.stage .tally .all{display:none}      /* the windows took their room: only what was missed is listed */
   .ask:has(>.done-s){margin-top:auto;padding-top:24px}
   .ask:has(>.done-s)+.pfoot{margin-top:4px}
   .ask{font-size:19px;padding-top:var(--top,24px)}

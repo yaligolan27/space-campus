@@ -1,7 +1,8 @@
 /* The visual effects of the site (with fx.js): what moves when the learner presses, answers and finishes.
    Everything that moves stands under html.fx-on, which fx.js sets only when the system does not ask for less motion.
-   Only transform and opacity move, so nothing here changes the size of a screen or scrolls it sideways (the one
-   exception is a fold, details, whose height opens).
+   Only transform and opacity move, so nothing here changes the size of a screen or scrolls it sideways. Three exceptions: a
+   fold, details, whose height opens; a photograph that opens out of its round window or closes into it (clip-path); and the
+   ring round a window, when what it counts was just finished (stroke-dasharray).
 
    One set of curves and times for the whole campus. A new motion takes them from here and never writes its own numbers.
    Why these, and when not to animate at all: .claude/skills/animate, .claude/skills/review-animations. */
@@ -14,6 +15,7 @@
   --t-move:.24s;                                 /* a screen, a fold, a question */
   --t-panel:.32s;                                /* a panel */
   --t-scene:.5s;                                 /* the picture that fills a lesson changes behind the words */
+  --t-shut:.75s;                                 /* the photograph of what was finished goes back into its window, over the whole screen */
 }
 
 /* the layer the stars fly in: above the screens, never in the way of a press */
@@ -110,6 +112,20 @@
 .fx-on .les-bg::before{transition:opacity var(--t-scene) var(--ease-out)}
 .fx-on :is(.les-stage,.les-front){transition:opacity var(--t-scene) var(--ease-out),visibility var(--t-scene)}
 .fx-on .les-col{transition:opacity var(--t-pop) var(--ease-out)}
+/* the end of a topic or of an exam (lid() and rim() in app.js). Transitions, so whoever rolls back in the middle turns it round from
+   where it is. The windows beside it come when the photograph is about to land among them, and only then its ring closes */
+.fx-on:not(.fx-key) :is(#bg,.les-bg)[data-lid]:not([data-now]){transition:transform var(--t-shut) var(--ease-in-out),clip-path calc(var(--t-shut)*.5) var(--ease-in-out),opacity var(--t-scene) var(--ease-out)}
+.fx-on:not(.fx-key) :is(#bg,.les-bg)[data-lid="open"]:not([data-now]){transition-delay:0s,calc(var(--t-shut)*.5),0s}      /* round first and then away; back, and only then wide: what moves is always a circle */
+.fx-on:not(.fx-key) :is(#bg,.les-bg)::after{transition:opacity var(--t-move) var(--ease-out)}
+.fx-on:not(.fx-key) :is(#bg,.les-bg)[data-lid="shut"]:not([data-now])::after{transition-delay:calc(var(--t-shut)*.5)}
+.fx-on:not(.fx-key) :is(#bg,.les-bg)[data-lid="open"]:not([data-now])::after{transition-delay:calc(var(--t-shut)*.2)}
+.fx-on:not(.fx-key) .rim{transition:opacity var(--t-pop) var(--ease-out),visibility var(--t-pop)}
+.fx-on:not(.fx-key) .player .rim{animation:fx-in var(--t-panel) var(--ease-out) calc(var(--t-shut)*.55) backwards}
+.fx-on:not(.fx-key) .shut .rim{transition:opacity var(--t-panel) var(--ease-out) calc(var(--t-shut)*.55)}
+.fx-on:not(.fx-key) .beyond{transition:visibility 0s var(--t-shut)}
+.fx-on:not(.fx-key) .shut .beyond{transition-delay:0s}
+.fx-on:not(.fx-key) .rim .now .p{animation:fx-ring var(--t-scene) var(--ease-in-out) var(--t-shut) backwards}
+@keyframes fx-ring{from{stroke-dasharray:var(--was,0) 100}}
 .fx-on .les-top::before{transition:opacity var(--t-move) var(--ease-out)}
 .fx-on .les-prog i::after{transition:transform var(--t-panel) var(--ease-out),background-color var(--t-panel)}
 .fx-on .les-down{transition:opacity var(--t-panel) var(--ease-out),visibility var(--t-panel)}

@@ -37,6 +37,12 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
 .les-bg::after{background:linear-gradient(270deg,var(--veil),var(--veil2) 34%,var(--veil3) 49%,var(--veil4) 62%,var(--veil0) 80%),linear-gradient(180deg,var(--veil3),var(--veil0) 22%)}
 .wide .les-bg::before{opacity:1}
 .photo .les-bg,.les-page:not(.staged) .les-bg{opacity:1}
+/* the end of a topic: its photograph went back into its window (stand() in lesson.js), and behind it is the chapter, far and dark */
+.les-bg[data-lid="shut"]::before,.les-bg[data-lid="shut"]::after{opacity:0}
+.les .beyond{visibility:hidden}
+.shut .beyond{visibility:visible}
+.les-page:not(.photo) .beyond{display:none}
+.les .beyond::after{background:linear-gradient(270deg,var(--veil),var(--veil2) 40%,var(--veil3) 66%),linear-gradient(var(--veil3),var(--veil3))}
 
 /* ---- what rolls ---- */
 .les-roll{position:absolute;inset:0;z-index:1;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr);scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
@@ -46,6 +52,8 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
 .staged:not(.photo) .les-stage{opacity:1;pointer-events:auto}
 .photo .les-stage{visibility:hidden}
 .les-say,.les-shut,.les-mini{display:none}
+.les-roll>.rim{--cy:calc((var(--h,100dvh) + var(--barh))/2);position:sticky;top:0;z-index:0;align-self:start;height:var(--h,100dvh);overflow:hidden;opacity:0;visibility:hidden;-webkit-mask-image:linear-gradient(transparent var(--barh),#000 calc(var(--barh) + 44px),#000 calc(100% - 44px),transparent);mask-image:linear-gradient(transparent var(--barh),#000 calc(var(--barh) + 44px),#000 calc(100% - 44px),transparent)}
+.shut .les-roll>.rim{opacity:1;visibility:visible}
 .les-col{position:relative;z-index:1;pointer-events:none}
 .les-p{box-sizing:border-box;width:var(--col);padding-inline-start:var(--gap)}
 .les-p+.les-p{margin-top:var(--air)}                          /* paragraphs of one text stand close to each other (the user, 2026-12-24) */
@@ -312,6 +320,17 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
   .les-way{--w:clamp(70px,7vw,92px)!important}
 }
 
+/* ---- a phone on its side: it was turned for the film, so the film takes the whole height, and its name waits under it ---- */
+@media (max-height:480px) and (min-aspect-ratio:1/1){
+  .les{--barh:52px}
+  .les-p.k-film{align-content:start;padding-top:var(--barh)}
+  .k-film .les-in{gap:18px;padding-bottom:28px}
+  .les-v{width:min(100%,calc((var(--h,100svh) - var(--barh) - 10px)*16/9))}
+  .les-v video{border-radius:12px}
+  .les-down{inset-inline:auto max(6px,env(safe-area-inset-left,0px));margin:0;padding:0 14px}      /* beside the film, not on its buttons */
+  .les-down span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+}
+
 /* ================= the picture above the words: a phone, a tall window ================= */
 @media (max-width:620px),(max-aspect-ratio:1/1){
   .les{--barh:calc(56px + env(safe-area-inset-top,0px));--col:100%;--gap:0px;--air:32px;--step:80px;
@@ -331,6 +350,10 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
   .les-front{z-index:3;height:calc(var(--barh) + var(--scene));background:var(--bg)}
   .les-front::after{content:"";position:absolute;inset:100% 0 auto;height:30px;background:linear-gradient(180deg,var(--bg),var(--veil0))}
   .photo .les-front{opacity:0;visibility:hidden}
+  .les-roll>.rim{--w:min(48vw,25svh);--s:calc(var(--w)*.32);--cx:50vw;--cy:calc(var(--barh) + var(--w)/2 + 8px);--ax:-1;--ay:0;--bx:0;--by:1.6;-webkit-mask-image:none;mask-image:none}
+  .les-roll>.rim .t{width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .les .beyond{inset:0 0 auto;height:76svh}
+  .les .beyond::after{background:linear-gradient(180deg,var(--veil2),var(--veil3) 34%),linear-gradient(0deg,var(--bg) 4%,var(--veil2) 30%,var(--veil3))}
   .les-stage{inset:var(--barh) 0 auto;width:100%;height:var(--scene)}
   .les-roll{scrollbar-width:none}
   .les-roll::-webkit-scrollbar{display:none}
