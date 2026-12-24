@@ -11,7 +11,7 @@ function videoArgs(argv) {
   const v = Object.assign({ name: name }, reg[name]);
   v.timelineFile = (lang) => path.resolve(__dirname, '../..', v.timeline, `timeline.${lang}.json`);
   v.pageFile = path.join(__dirname, v.page);
-  v.posterTime = (tl) => { const r = tl.rows.find((x) => x.id === v.poster.row); return v.poster.frac !== undefined ? r.t + r.d * v.poster.frac : r.t + r.d + (v.poster.end || 0); };
+  v.posterTime = (tl) => { const r = tl.rows.find((x) => x.id === v.poster.row); if (!r) throw new Error('videos.json: the still of ' + v.name + ' stands on the row ' + v.poster.row + ', and the film has no such row'); return v.poster.frac !== undefined ? r.t + r.d * v.poster.frac : r.t + r.d + (v.poster.end || 0); };
   return { v: v, rest: rest };
 }
 // 3-D videos (chapter 6 on) draw with WebGL on the processor and read their pictures from files next to the page
