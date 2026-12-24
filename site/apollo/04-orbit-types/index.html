@@ -4748,13 +4748,21 @@ window.ApolloCh4Land = [
     function rx() {                                       // where altitude 0 sits on the ruler, and pixels per km, in the current mode
       var w = cv.w, h = cv.h, cy = Math.round(h * 0.44);
       if (zoom) { var kz = (w - 70) / 2100; return { x0: 40, k: kz, cy: cy, max: 2080 }; }
-      var legW = w > 520 ? 150 : 0, k = Math.min((w - 36 - legW) / (K.RE + 40500), (Math.min(cy, h - cy) - 12) / 17960);
+      var legW = w > 520 ? 150 : 0, k = Math.min((w - 42 - legW) / (2 * K.RE + 40000), (Math.min(cy, h - cy) - 12) / 17960);
       return { x0: 18 + 2 * K.RE * k, k: k, cy: cy, max: 40000 };
     }
     var hand = api.grab(cv, [{ off: function () { return zoom && alt.h > 2080; }, at: function () { var g = rx(); return [g.x0 + alt.h * g.k, g.cy]; },
       set: function (x) { var g = rx(), v = K.clamp((x - g.x0) / g.k, 200, g.max); alt.set(v < 2000 ? Math.round(v / 10) * 10 : Math.round(v / 100) * 100); } }],
       { hint: 'גררו את הלוויין לאורך הסרגל' });
 
+    /* the region between LEO and GEO is higher than the picture: it fades towards the edges, and is not cut there */
+    function fades(ctx, w, h) {
+      ctx.save(); ctx.globalCompositeOperation = 'destination-out';
+      [[0, 0, 0, h * 0.26], [0, h, 0, h * 0.68], [0, 0, w * 0.3, 0]].forEach(function (q) {
+        var g = ctx.createLinearGradient(q[0], q[1], q[2], q[3]); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      });
+      ctx.restore();
+    }
     function ticks(ctx, list, X, cy, levels) {
       list.forEach(function (s, k) {
         var x = X(s[1]), y = cy + 40 + (levels[k] || 0) * 22;
@@ -4767,13 +4775,14 @@ window.ApolloCh4Land = [
       var ctx = cv.ctx, w = cv.w, h = cv.h, cy = Math.round(h * 0.44), hs = alt.h, r = K.rOf(hs), v = K.vcirc(r), T = K.period(r), i, x;
       ctx.clearRect(0, 0, w, h);
       if (!zoom) {
-        var legW = w > 520 ? 150 : 0, k = Math.min((w - 36 - legW) / (K.RE + 40500), (Math.min(cy, h - cy) - 12) / 17960);
+        var legW = w > 520 ? 150 : 0, k = Math.min((w - 42 - legW) / (2 * K.RE + 40000), (Math.min(cy, h - cy) - 12) / 17960);
         var cx = 18 + K.RE * k, x0 = cx + K.RE * k, X = function (a) { return x0 + a * k; };
         ctx.save();
-        ctx.beginPath(); ctx.arc(cx, cy, (K.RE + K.H_GEO) * k, 0, 7); ctx.arc(cx, cy, (K.RE + LEO_TOP) * k, 0, 7); ctx.fillStyle = C.a + '14'; ctx.fill('evenodd');
+        ctx.beginPath(); ctx.arc(cx, cy, (K.RE + K.H_GEO) * k, 0, 7); ctx.arc(cx, cy, (K.RE + LEO_TOP) * k, 0, 7); ctx.fillStyle = C.a + '14'; ctx.fill('evenodd'); fades(ctx, w, h);
         ctx.beginPath(); ctx.arc(cx, cy, (K.RE + LEO_TOP) * k, 0, 7); ctx.arc(cx, cy, K.RE * k, 0, 7); ctx.fillStyle = C.c + '55'; ctx.fill('evenodd');
         ctx.restore();
-        K.ring(ctx, cx, cy, (K.RE + K.H_GEO) * k, C.b, 2);
+        var gr = ctx.createLinearGradient(0, 0, 0, h); [[0, '00'], [0.2, 'FF'], [0.76, 'FF'], [1, '00']].forEach(function (q) { gr.addColorStop(q[0], C.b + q[1]); });
+        K.ring(ctx, cx, cy, (K.RE + K.H_GEO) * k, gr, 2);
         /* the HEO example: a Molniya ellipse with one focus at Earth's centre */
         var a = K.RE + (MOL_HP + MOL_HA) / 2, c = a - (K.RE + MOL_HP), b = Math.sqrt(a * a - c * c);
         ctx.save(); ctx.strokeStyle = C.e; ctx.lineWidth = 2; ctx.setLineDash([7, 5]); ctx.beginPath(); ctx.ellipse(cx + c * k, cy, a * k, b * k, 0, 0, 7); ctx.stroke(); ctx.restore();
@@ -5268,11 +5277,11 @@ window.ApolloCh4Land = [
     var out = api.readout();
     api.note('בקנה מידה. זמן המחזור קבוע: 11 שעות ו-58 דקות. המרווח בין נקודה לנקודה הוא חצי שעה. המשולש הצהוב הוא השטח שהקו מכדור הארץ ללוויין כיסה בשעה האחרונה.');
     api.onState(function (s) { if (s.e != null) ecc.set(s.e); });
-    function dk() { return Math.min((cv.h - 34) / (2 * A_MOL), (cv.w - 40) / (2 * A_MOL)); }
+    function dk() { return Math.min((cv.h - 34) / (2 * A_MOL), (cv.w - 108) / (2 * A_MOL)); }
     var hand = api.grab(cv, [{ r: 20, at: function () { return [cv.w / 2 - A_MOL * ecc.value * dk(), cv.h / 2]; },
       set: function (x) { ecc.set(K.clamp(Math.round((cv.w / 2 - x) / (A_MOL * dk()) * 1000) / 1000, 0, 0.75)); } }], { hint: 'גררו את כדור הארץ הצידה' });
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, e = ecc.value, a = A_MOL, k = Math.min((h - 34) / (2 * a), (w - 40) / (2 * a)), cx = w / 2, cy = h / 2, j, p, E;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, e = ecc.value, a = A_MOL, k = Math.min((h - 34) / (2 * a), (w - 108) / (2 * a)), cx = w / 2, cy = h / 2, j, p, E;
       var fx = cx - a * e * k;                                                       // Earth's centre (the focus); perigee to the left, apogee to the right
       function S(q) { return [fx - q[0] * k, cy - q[1] * k]; }
       ctx.clearRect(0, 0, w, h);

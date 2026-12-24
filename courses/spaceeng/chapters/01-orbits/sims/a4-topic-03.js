@@ -20,11 +20,11 @@
     var out = api.readout();
     api.note('בקנה מידה. זמן המחזור קבוע: 11 שעות ו-58 דקות. המרווח בין נקודה לנקודה הוא חצי שעה. המשולש הצהוב הוא השטח שהקו מכדור הארץ ללוויין כיסה בשעה האחרונה.');
     api.onState(function (s) { if (s.e != null) ecc.set(s.e); });
-    function dk() { return Math.min((cv.h - 34) / (2 * A_MOL), (cv.w - 40) / (2 * A_MOL)); }
+    function dk() { return Math.min((cv.h - 34) / (2 * A_MOL), (cv.w - 108) / (2 * A_MOL)); }
     var hand = api.grab(cv, [{ r: 20, at: function () { return [cv.w / 2 - A_MOL * ecc.value * dk(), cv.h / 2]; },
       set: function (x) { ecc.set(K.clamp(Math.round((cv.w / 2 - x) / (A_MOL * dk()) * 1000) / 1000, 0, 0.75)); } }], { hint: 'גררו את כדור הארץ הצידה' });
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, e = ecc.value, a = A_MOL, k = Math.min((h - 34) / (2 * a), (w - 40) / (2 * a)), cx = w / 2, cy = h / 2, j, p, E;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, e = ecc.value, a = A_MOL, k = Math.min((h - 34) / (2 * a), (w - 108) / (2 * a)), cx = w / 2, cy = h / 2, j, p, E;
       var fx = cx - a * e * k;                                                       // Earth's centre (the focus); perigee to the left, apogee to the right
       function S(q) { return [fx - q[0] * k, cy - q[1] * k]; }
       ctx.clearRect(0, 0, w, h);

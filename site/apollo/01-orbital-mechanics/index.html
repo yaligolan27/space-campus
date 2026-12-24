@@ -3734,12 +3734,12 @@ window.Campus = (function () {
     var out = api.readout();
     api.note('החץ הכחול לא זז. משתנים רק שני המספרים שמתארים אותו.');
     api.onState(function (s) { if (s.rot != null) rot.set(s.rot); });
-    function axisTip(f) { var t = rot.value * Math.PI / 180, L = Math.min(cv.w, cv.h) * 0.52 * f; return [cv.w / 2 + Math.cos(t) * L, cv.h * 0.6 - Math.sin(t) * L]; }
+    function axisTip(f) { var t = rot.value * Math.PI / 180, L = Math.min(cv.w / 2 - 28, cv.h * 0.52) * f; return [cv.w / 2 + Math.cos(t) * L, cv.h * 0.6 - Math.sin(t) * L]; }
     var hand = api.grab(cv, [{ at: function () { return axisTip(0.85); }, set: function (x, y) { var d = Math.atan2(cv.h * 0.6 - y, x - cv.w / 2) * 180 / Math.PI; rot.set(Math.max(0, Math.min(90, Math.round(d)))); } }], { hint: 'גררו את ציר x כדי לסובב' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, cx = w / 2, cy = h * 0.6, k = Math.min(w, h) / 1000, t = rot.value * Math.PI / 180;
       ctx.clearRect(0, 0, w, h);
-      var ex = [Math.cos(t), Math.sin(t)], ey = [-Math.sin(t), Math.cos(t)], L = Math.min(w, h) * 0.52;
+      var ex = [Math.cos(t), Math.sin(t)], ey = [-Math.sin(t), Math.cos(t)], L = Math.min(w / 2 - 28, h * 0.52);
       function P(v) { return [cx + v[0] * k, cy - v[1] * k]; }
       arrow(ctx, cx - ex[0] * L * 0.5, cy + ex[1] * L * 0.5, cx + ex[0] * L, cy - ex[1] * L, C.muted, 1.5);
       arrow(ctx, cx - ey[0] * L * 0.4, cy + ey[1] * L * 0.4, cx + ey[0] * L * 0.8, cy - ey[1] * L * 0.8, C.muted, 1.5);

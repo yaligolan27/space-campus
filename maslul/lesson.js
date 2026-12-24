@@ -101,7 +101,7 @@
       if (d.open) full(true, f);
       if (d.key) key(d.key, d.shift);
     }
-    function tells(d, fr) { return fr.clientWidth > 480 || fr.clientHeight >= 400 ? '' : d.say || ''; }      /* what a simulation says after a touch. One that is not small has the room to say it itself (EMBED_CSS in tools/build_hub_apollo.py) */
+    function tells(d, fr) { return fr.clientHeight >= (fr.clientWidth > 480 ? 331 : 400) ? '' : d.say || ''; }      /* what a simulation says after a touch. One that is not small has the room to say it itself (EMBED_CSS in tools/build_hub_apollo.py) */
     window.addEventListener('message', onMsg);
     function ahead() {                                           /* the simulations of this step and of the next are built before they are needed */
       var seen = {}, n = ps[cur] ? ps[cur].n : 0; if (art()) return;

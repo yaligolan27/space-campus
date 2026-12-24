@@ -1144,7 +1144,8 @@ if (on('5e', 'every screen of every chapter, on a phone and in a low window')) {
         await document.fonts.ready; await new Promise((ok) => setTimeout(ok));      /* a letter of a formula may still be on its way, and the lesson fits the formula again when it comes */
         const out = [], roll = document.querySelector('.les-roll');
         document.querySelectorAll('.les-p').forEach((e) => {
-          const b = e.firstElementChild, q = e.matches('.wide') ? { left: 0, right: innerWidth } : b.getBoundingClientRect(), k = e.className.replace('les-p ', '');      /* a passage that takes the whole screen has the screen as its column */
+          const b = e.firstElementChild, k = e.className.replace('les-p ', ''), f = b.querySelector('.les-v'), at = [b, f || b].map((x) => x.getBoundingClientRect()),
+            q = e.matches('.wide') ? { left: 0, right: innerWidth } : { left: Math.min(at[0].left, at[1].left), right: Math.max(at[0].right, at[1].right) };      /* a passage that takes the whole screen has the screen as its column, and the name of a film has the width of the film */
           if (b.innerText.trim().length < 3 && !b.querySelector('button')) out.push(k + ' is empty');
           const wide = [...b.querySelectorAll('*')].find((x) => { const z = x.getBoundingClientRect(); return z.width > 1 && (z.left < q.left - 2 || z.right > q.right + 2) && !x.closest('.x-scroll,svg,.les-v,.map') && !/auto|scroll/.test(getComputedStyle(x.parentElement).overflowX); });
           if (wide) out.push(k + ' ' + wide.tagName + '.' + wide.className + ' is wider than its column');

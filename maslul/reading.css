@@ -213,7 +213,7 @@
 .les-fig,.les-ph{display:block;box-sizing:border-box;width:100%;margin:1.5em 0 .4em}
 .les-ph{height:clamp(190px,36vh,300px);margin-block:1.1em;border-radius:14px;object-fit:cover}
 .les-fig{color:var(--ink2)}
-.les-fig>div{height:clamp(280px,48vh,440px)}
+.les-fig>div{height:clamp(300px,56vh,440px)}
 .les-fig iframe{display:block;width:100%;height:100%;border:0;background:transparent;color-scheme:dark;opacity:0}
 .les-fig.on iframe{opacity:1}
 .les-fig figcaption{padding:4px 0 12px;font-size:17px;line-height:1.5}      /* what a narrow simulation says after a touch */

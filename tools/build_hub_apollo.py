@@ -1162,6 +1162,14 @@ html.stage figure.sim:has(.sim-controls :is(input,.sim-btn)) :is(.grab-hint,.orb
   html.full .sim-stage{flex:1 0 max(190px,42vh)}      /* and the drawing is never less than this: on a low screen the controls under it roll */
   html.full .sim-controls{flex:0 1 auto;min-height:0;padding-bottom:18px}
 }
+/* wide but low, in an article on a phone on its side: one line here too, or nothing is left for the drawing */
+@media(min-width:481px) and (max-height:330px){
+  html.stage:not(.full) .sim-controls{padding:4px 6px 0}
+  html.stage:not(.full) .dk-open{display:grid}
+  html.stage:not(.full) .dk-bar,html.stage:not(.full) .dk-line~.dk-row,html.stage:not(.full) .ctl:not(.on){display:none}
+  html.stage:not(.full) .dk-line>.dk-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  html.stage:not(.full) .dk-line>.dk-row>*{flex:none}
+}
 /* narrow but tall, beside the text of a study page: it says by itself what it shows, under its controls (tells() in maslul/lesson.js) */
 @media(max-width:480px) and (min-height:400px){
   html.stage:not(.full) .dk-bar{display:flex;align-items:flex-start;min-height:4.6em}
