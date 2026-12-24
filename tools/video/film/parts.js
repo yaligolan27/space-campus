@@ -306,6 +306,39 @@ part('sh-win', { c: '#10141c', r: 0.15, metal: 0.5 }, null, null, m);
   };
   P.voyager.tip = [0, 0, -1.0];
 
+  /* New Horizons, after NASA's photographs of it, one unit = 1 metre: a gold triangle of a body, a dish of 2.1 metres that is fixed to it and looks to -z, and the
+     generator at the tip, on +x. The cameras look to -y, so the dish and the cameras never look the same way. o.lit: 0 to 1, how much the dish glows;
+     P.horizons.tip = the point the wave leaves from; P.horizons.eye = where the camera is */
+  P.horizons = function (o) {
+    o = o || {}; var S = window.Sat3, D = Math.PI / 180, out = [], k, a;
+    function part(m, at, turn, size, x) { out.push(Object.assign({ m: m, M: S.mat(at, turn, size), sz: [1, 1, 1] }, x)); }
+    function bar(a, b, r, x) { var d = S.add(b, a, -1); part('rod', S.add(a, d, 0.5), S.toZ(d), [r, r, S.len(d)], x); }
+    var gold = { k: 1, c: '#d8a23a', metal: 0.7, r: 0.32, rep: [3, 2] }, black = { c: '#23262d', r: 0.5, metal: 0.25 }, white = { c: '#dfe3e9', r: 0.6, metal: 0.05 }, grey = { c: '#9aa3b0', r: 0.45, metal: 0.25 };
+    if (!P.horizons.made) {
+      P.horizons.made = true; var B = [[1.22, 0.3], [1.22, -0.3], [-0.42, -1.18], [-0.86, -1.0], [-0.86, 1.0], [-0.42, 1.18]];
+      S.shape('nh-body', function () { return slab(B, 0.66, function (a, b, c) { return [a, b, c]; }); });
+      /* the back of the dish, a little outside its white face */
+      S.shape('nh-back', function () { var R = [], i, j; for (i = 0; i <= 12; i++) { var r = 0.3 + 0.7 * i / 12, row = []; for (j = 0; j <= 48; j++) { var f = j * 7.5 * D, w = 1 + 0.006 * Math.sin(j * 5.3 + i * 2.1); row.push([r * w * Math.cos(f), r * w * Math.sin(f), 0.32 * r * r - 0.02]); } R.push(row); } return skin(R); });
+    }
+    part('nh-body', [0, 0, 0], null, [1, 1, 1], gold); part('nh-body', [0, 0, 0.02], null, [0.985, 0.985, 0.94], { c: '#5d5232', metal: 0.4, r: 0.5 });
+    /* the dish, the ring that carries it, the small mirror above it on its legs, and the small antenna at the very top */
+    part('rod', [0, 0, -0.42], null, [0.5, 0.5, 0.2], black); part('dish', [0, 0, -0.56], S.toZ([0, 0, -1]), [1.05, 1.05, 1.05], { c: '#d5d9df', r: 0.75, metal: 0.02, e: '#8fd0ff', ek: 0.5 * (o.lit || 0) }); part('nh-back', [0, 0, -0.545], S.toZ([0, 0, -1]), [1.05, 1.05, 1.05], gold);
+    part('ring', [0, 0, -0.895], null, [1.052, 1.052, 0.5], gold);
+    for (k = 0; k < 4; k++) { a = (45 + 90 * k) * D; bar([0.46 * Math.cos(a), 0.46 * Math.sin(a), -0.66], [0.17 * Math.cos(a), 0.17 * Math.sin(a), -1.24], 0.016, k % 2 ? white : gold); bar([0.17 * Math.cos(a), 0.17 * Math.sin(a), -1.26], [0.05 * Math.cos(a), 0.05 * Math.sin(a), -1.58], 0.012, gold); }
+    part('rod', [0, 0, -1.25], null, [0.2, 0.2, 0.05], white); part('rod', [0, 0, -1.6], null, [0.055, 0.055, 0.12], grey); part('rod', [0, 0, -1.7], null, [0.03, 0.03, 0.12], grey);
+    /* the generator: a black rod with eight fins */
+    part('rod', [1.3, 0, 0], S.toZ([1, 0, 0]), [0.17, 0.17, 0.2], grey); part('rod', [1.92, 0, 0], S.toZ([1, 0, 0]), [0.12, 0.12, 1.1], black); for (k = 0; k < 4; k++) part('box', [1.92, 0, 0], S.mul(S.toZ([1, 0, 0]), S.turn([0, 0, 1], 45 * k)), [0.014, 0.4, 1.04], black); part('rod', [2.48, 0, 0], S.toZ([1, 0, 0]), [0.15, 0.15, 0.03], grey);
+    /* the cameras: the long telescope that looks out through the side, the colour camera, the star cameras, and what else hangs on the walls */
+    part('rod', [-0.05, -0.98, 0.02], S.toZ([0, 1, 0]), [0.19, 0.19, 0.3], gold); part('rod', [-0.05, -1.135, 0.02], S.toZ([0, 1, 0]), [0.165, 0.165, 0.02], { c: '#10141c', r: 0.15, metal: 0.4 }); part('ring', [-0.05, -1.14, 0.02], S.toZ([0, 1, 0]), [0.18, 0.18, 0.6], white);
+    part('box', [-0.62, -1.18, 0], null, [0.3, 0.24, 0.34], black); part('rod', [-0.62, -1.31, 0.04], S.toZ([0, 1, 0]), [0.08, 0.08, 0.05], { c: '#0c1018', r: 0.12, metal: 0.4 });
+    part('box', [0.52, -0.71, -0.02], S.turn([0, 0, 1], 28.2), [0.42, 0.05, 0.4], white); part('box', [-0.89, 0.35, 0], null, [0.05, 0.5, 0.42], white); part('box', [-0.92, -0.42, 0.06], null, [0.12, 0.3, 0.3], black);
+    [[-0.72, 0.78, -0.42], [-0.72, 0.52, -0.42]].forEach(function (p) { bar(p, S.add(p, [-0.16, 0.05, -0.16]), 0.07, black); }); part('rod', [0.35, 0.95, -0.05], S.toZ([0.4, 1, 0]), [0.1, 0.1, 0.14], white);
+    [[1.05, 0.42, 0.25], [1.05, -0.42, 0.25], [-0.7, 1.12, 0.25], [-0.7, 1.12, -0.25]].forEach(function (p) { part('cone', p, S.toZ([p[0] > 0 ? 0.3 : -0.4, p[1], 0]), [0.04, 0.04, 0.09], grey); });
+    part('rod', [0, 0, 0.38], null, [0.52, 0.52, 0.1], { c: '#aeb6c2', r: 0.4, metal: 0.4 });
+    return out;
+  };
+  P.horizons.tip = [0, 0, -0.95]; P.horizons.eye = [-0.05, -1.15, 0.02];
+
   /* a bath: the higher the water, the more goes out below. u: the height of the water, 1 = the balance; hole: how large, 1 = as at the start; tap: how far it is open, 1 = as at the start */
   P.bath = function (F, u, hole, tap) {
     if (tap == null) tap = 1; var X = F.x;

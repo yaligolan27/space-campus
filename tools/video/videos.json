@@ -801,5 +801,6 @@
  "hn06_opening": {"title": "הנדסת חלל · פרק 6 · פתיחת הפרק · המטרייה שנתקעה בדרך לצדק", "page": "film/film.html?hn06_opening", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/opening", "out": "opening", "poster": {"row": "q1", "frac": 0.9}},
  "hn06_t1": {"title": "הנדסת חלל · פרק 6 · נושא 1 · איך גל נושא תמונה?", "page": "film/film.html?hn06_t1", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t1", "out": "t1", "poster": {"row": "o4", "frac": 0.7}},
  "hn06_t2": {"title": "הנדסת חלל · פרק 6 · נושא 2 · איך שומעים נורה קטנה מהירח?", "page": "film/film.html?hn06_t2", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t2", "out": "t2", "poster": {"row": "o2", "frac": 0.3}},
- "hn06_t3": {"title": "הנדסת חלל · פרק 6 · נושא 3 · איך מבינים לחישה בתוך רעש?", "page": "film/film.html?hn06_t3", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t3", "out": "t3", "poster": {"row": "q1.how", "frac": 0.7}}
+ "hn06_t3": {"title": "הנדסת חלל · פרק 6 · נושא 3 · איך מבינים לחישה בתוך רעש?", "page": "film/film.html?hn06_t3", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t3", "out": "t3", "poster": {"row": "q1.how", "frac": 0.7}},
+ "hn06_t4": {"title": "הנדסת חלל · פרק 6 · נושא 4 · תקציב הקשר", "page": "film/film.html?hn06_t4", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t4", "out": "t4", "poster": {"row": "b6", "frac": 0.9}}
 }
