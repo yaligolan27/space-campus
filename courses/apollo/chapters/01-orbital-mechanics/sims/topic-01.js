@@ -44,7 +44,7 @@
     var C = api.colors, cv = api.canvas(0.62), withDir = false;
     var dist = api.slider({ label: 'מרחק', min: 100, max: 800, step: 10, value: 400, unit: 'ק"מ', digits: 0 });
     var az = api.slider({ label: 'כיוון מהצפון', min: 0, max: 359, step: 1, value: 60, unit: '°', digits: 0 });
-    var tg = api.toggle({ label: 'הוסף כיוון', value: false, onChange: function (v) { withDir = v; } });
+    var tg = api.toggle({ label: 'הוסיפו כיוון', value: false, onChange: function (v) { withDir = v; } });
     var out = api.readout();
     api.note('מבט מלמעלה על מפה שטוחה. טבעות הרקע במרווחים של 200 ק"מ.');
     api.onState(function (s) { if (s.d != null) dist.set(s.d); if (s.az != null) az.set(s.az); if (s.dir != null) tg.set(s.dir); });
@@ -76,7 +76,7 @@
         for (i = 0; i < 12; i++) dot(ctx, cx + r * Math.sin(i * Math.PI / 6 + 0.26), cy - r * Math.cos(i * Math.PI / 6 + 0.26), 4, C.b + '99');
         out.set('ידוע רק המרחק: <b>' + fmt(dist.value) + ' ק"מ</b>. התחנה יכולה להיות בכל נקודה על הטבעת הכחולה. מספר אחד הוא סקלר, והוא לא מספיק.');
       }
-      dot(ctx, cx, cy, 7, C.you); text(ctx, 'אתה', cx, cy + 18, C.you, LABEL, 'center', true);
+      dot(ctx, cx, cy, 7, C.you); text(ctx, 'אתם', cx, cy + 18, C.you, LABEL, 'center', true);
       hand.paint(ctx);
     });
   });
@@ -119,7 +119,7 @@
       var la = Math.hypot(a[0], a[1]), lb = Math.hypot(b[0], b[1]), lc = Math.hypot(c[0], c[1]);
       var ang = lc > 0 ? Math.atan2(c[0], c[1]) * 180 / Math.PI : 0;
       out.set('גודל <span class="c-a">a</span>: <b>' + fmt(la) + '</b> · גודל <span class="c-b">b</span>: <b>' + fmt(lb) + '</b> · גודל <span class="c-c">' + (sub ? 'a − b' : 'a + b') + '</span>: <b>' + fmt(lc) + ' קמ"ש</b>, בכיוון <b>' + fmt(Math.abs(ang)) + '°</b> ' + (Math.abs(ang) < 0.5 ? 'בדיוק צפונה' : ang > 0 ? 'מזרחה מהצפון' : 'מערבה מהצפון') +
-        '. ' + (Math.abs(lc - (sub ? Math.abs(la - lb) : la + lb)) < 1 ? 'כאן הגדלים פשוט ' + (sub ? 'מתחסרים' : 'מתחברים') + ', כי החצים על אותו קו.' : 'שים לב: זה לא ' + fmt(sub ? Math.abs(la - lb) : la + lb) + '.'));
+        '. ' + (Math.abs(lc - (sub ? Math.abs(la - lb) : la + lb)) < 1 ? 'כאן הגדלים פשוט ' + (sub ? 'מתחסרים' : 'מתחברים') + ', כי החצים על אותו קו.' : 'שימו לב: זה לא ' + fmt(sub ? Math.abs(la - lb) : la + lb) + '.'));
     });
   });
 
@@ -159,7 +159,7 @@
   Campus.sim('t1-orbit-normal', function (host, api) {
     var C = api.colors, cv = api.canvas(0.66), dir = 1, ang = -1.25;
     var yaw = api.slider({ label: 'סיבוב המבט', min: -180, max: 180, step: 1, value: 35, unit: '°', digits: 0 });
-    var tg = api.toggle({ label: 'הפוך את כיוון התנועה', value: false, onChange: function (v) { dir = v ? -1 : 1; } });
+    var tg = api.toggle({ label: 'הפכו את כיוון התנועה', value: false, onChange: function (v) { dir = v ? -1 : 1; } });
     var out = api.readout();
     api.note('לא בקנה מידה. המסלול מצויר רחוק מכדור הארץ כדי שיראו את החצים.');
     api.onState(function (s) { if (s.rev != null) tg.set(s.rev); if (s.yaw != null) yaw.set(s.yaw); });
@@ -184,7 +184,7 @@
       q = api.project([r3[0] + v3[0], r3[1] + v3[1], 0], view); arrow(ctx, sat.x, sat.y, q.x, q.y, C.b, 3.5);
       dot(ctx, sat.x, sat.y, 6, C.you);
       text(ctx, 'r', (o.x + sat.x) / 2, (o.y + sat.y) / 2 - 12, C.a, SYM); text(ctx, 'v', q.x + 10, q.y - 8, C.b, SYM); text(ctx, 'h', n.x + 12, n.y, C.c, SYM);
-      out.set('סובב את אצבעות יד ימין מ-<span class="c-a">r</span> אל <span class="c-b">v</span>. האגודל מצביע אל <span class="c-c">h</span>: <b>' + (dir > 0 ? 'מעל מישור המסלול' : 'מתחת למישור המסלול') + '</b>.');
+      out.set('סובבו את אצבעות יד ימין מ-<span class="c-a">r</span> אל <span class="c-b">v</span>. האגודל מצביע אל <span class="c-c">h</span>: <b>' + (dir > 0 ? 'מעל מישור המסלול' : 'מתחת למישור המסלול') + '</b>.');
     }
     api.onDraw(draw);
     api.loop(function (dt) { ang += dir * dt * 0.5; draw(); });

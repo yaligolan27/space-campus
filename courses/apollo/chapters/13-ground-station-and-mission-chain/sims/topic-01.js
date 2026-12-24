@@ -176,7 +176,7 @@
     var C = api.colors, cv = api.canvas(K.narrow() ? 0.95 : 0.5), run = false, t = 10;     // t: minutes into the pass
     var size = api.slider({ label: 'גודל צילום', min: 0.5, max: 8, step: 0.5, value: 1, unit: 'GB', digits: 1 });
     var len = api.slider({ label: 'אורך החליפה', min: 2, max: 14, step: 1, value: 10, unit: 'דקות', digits: 0, onInput: function (v) { t = Math.min(t, v); } });
-    var tg = api.toggle({ label: 'הרץ', value: false, onChange: function (v) { run = v; if (v && t >= len.value) t = 0; } });
+    var tg = api.toggle({ label: 'הריצו', value: false, onChange: function (v) { run = v; if (v && t >= len.value) t = 0; } });
     var out = api.readout();
     api.note('הקצבים של Sentinel-2: ערוץ S יורד ב-2 מגה-ביט בשנייה ועולה ב-64 קילו-ביט בשנייה; ערוץ X יורד ב-560 מגה-ביט בשנייה. כל ריבוע הוא צילום אחד בגודל שנבחר (GB הוא ג\'יגה-בייט, 8 ג\'יגה-ביט).');
     api.onState(function (s) { if (s.size != null) size.set(s.size); if (s.len != null) len.set(s.len); if (s.t != null) t = s.t; if (s.run != null) tg.set(s.run); });

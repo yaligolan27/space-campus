@@ -230,7 +230,7 @@
   Campus.sim('t5-fdoa', function (host, api) {
     var C = api.colors, cv = api.canvas(K.narrow() ? 0.68 : 0.56), W = 100, Hh = 62, VS = 2.2;   // VS: km of arrow per km/s of speed
     var O = { R1: [26, 12], R2: [70, 10], P: [52, 46], V1: [7.4, 0], V2: [6.4, 3.6] };
-    var show = api.choice({ label: 'הצג', value: 'both', options: [{ value: 't', label: 'הפרש זמנים' }, { value: 'f', label: 'הפרש תדרים' }, { value: 'both', label: 'שניהם' }] });
+    var show = api.choice({ label: 'הציגו', value: 'both', options: [{ value: 't', label: 'הפרש זמנים' }, { value: 'f', label: 'הפרש תדרים' }, { value: 'both', label: 'שניהם' }] });
     var out = api.readout();
     api.note('מישור: שני מקלטים נעים, למשל שני לוויינים, במישור של המשדר, ומשדר קבוע ב-406 מגה-הרץ. החצים מראים את כיוון התנועה ואת המהירות (עד כ-8 ק"מ בשנייה). בפועל הלוויינים גבוהים מעל המשדר, והעקומות הן משטחים במרחב.');
     api.onState(function (s) { ['R1', 'R2', 'P', 'V1', 'V2'].forEach(function (k) { if (s[k]) O[k] = s[k].slice(); }); if (s.show) show.set(s.show); });

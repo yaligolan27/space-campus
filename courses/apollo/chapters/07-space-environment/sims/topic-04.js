@@ -196,7 +196,7 @@
     var sv = api.slider({ label: 'מהירות המטען', min: 200, max: 800, step: 50, value: 400, unit: 'ק"מ בשנייה', digits: 0, onInput: function (x) { v = x; trail = []; } });
     var ch = api.choice({ label: 'המטען', options: [{ value: 1, label: 'חיובי' }, { value: -1, label: 'שלילי' }], value: 1, onChange: function (x) { sign = x; trail = []; } });
     var out = api.readout();
-    api.note('פרוטון בשדה אחיד שיוצא מהמסך אליך (הנקודות). התנועה מוצגת בזמן אמת. המטען השלילי כאן הוא בעל אותה מסה, כדי שיהיה אפשר להשוות. אלקטרון אמיתי קל פי 1,836, והמעגל שלו קטן באותו יחס.');
+    api.note('פרוטון בשדה אחיד שיוצא מהמסך אליכם (הנקודות). התנועה מוצגת בזמן אמת. המטען השלילי כאן הוא בעל אותה מסה, כדי שיהיה אפשר להשוות. אלקטרון אמיתי קל פי 1,836, והמעגל שלו קטן באותו יחס.');
     api.onState(function (s) { if (s.sign != null) ch.set(s.sign); if (s.B != null) sb.set(s.B); if (s.v != null) sv.set(s.v); });
     function draw() {
       var ctx = cv.ctx, w = cv.w, hh = cv.h, g = M.gyro(v, B), k, j;
@@ -211,7 +211,7 @@
       K.arrow(ctx, px, py, px + tx * vl, py + ty * vl, C.a, 3);
       K.arrow(ctx, px, py, px + (cx - px) / (R || 1) * fl, py + (cy - py) / (R || 1) * fl, C.d, 3);
       K.sat(ctx, px, py, C, null, 6); K.text(ctx, sign > 0 ? '+' : '−', px, py, '#000', '700 12px sans-serif');
-      K.legend(ctx, [[C.a, 'מהירות'], [C.d, 'כוח'], [C.c, 'שדה (אליך)']], w - 10, 16, C);
+      K.legend(ctx, [[C.a, 'מהירות'], [C.d, 'כוח'], [C.c, 'שדה (אליכם)']], w - 10, 16, C);
       /* scale bar */
       K.line(ctx, 14, hh - 14, 14 + 100 * sc, hh - 14, C.muted, 2); K.text(ctx, '100 ק"מ', 14 + 50 * sc, hh - 26, C.muted, K.SMALL, 'center', true);
       out.set('מטען ' + (sign > 0 ? 'חיובי' : 'שלילי') + ' שנע ב-<b>' + v + ' ק"מ בשנייה</b> בשדה של <b>' + B + ' ננו-טסלה</b>: מעגל ברדיוס <b>' + fmt(g.r) + ' ק"מ</b>, והקפה אחת בכל <b>' + fmt(g.T, 1) + ' שניות</b>, ' +

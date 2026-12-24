@@ -328,9 +328,9 @@
   Campus.sim('t5-advance', function (host, api) {
     var C = api.colors, narrow = (host.clientWidth || 700) < 520, cv = api.canvas(narrow ? 1.08 : 0.6), t = 0, run = false, syncing = false, yawDeg = 30;
     var tS = api.slider({ label: 'שעות מאז ה-epoch', min: 0, max: 24, step: 0.01, value: 0, digits: 2, onInput: function (v) { if (!syncing) t = v; } });
-    var tg = api.toggle({ label: 'הפעל', value: false, onChange: function (on) { run = on; } });
+    var tg = api.toggle({ label: 'הפעילו', value: false, onChange: function (on) { run = on; } });
     var out = api.readout(), say = quiet(out);
-    api.note('המסלול של NOAA 14 לפי ה-TLE, בקנה מידה. מודל של כדור ארץ כדורי בלי אטמוספרה: רק M משתנה. פרופגטור אמיתי מזיז לאט גם את שאר האלמנטים. הזמן מואץ. גרור את התמונה כדי לסובב את המבט.');
+    api.note('המסלול של NOAA 14 לפי ה-TLE, בקנה מידה. מודל של כדור ארץ כדורי בלי אטמוספרה: רק M משתנה. פרופגטור אמיתי מזיז לאט גם את שאר האלמנטים. הזמן מואץ. גררו את התמונה כדי לסובב את המבט.');
     api.onState(function (s) { if (s.t != null) { tg.set(false); tS.set(s.t); } });
     (function () { var x0 = 0, y0 = 0; api.drag(cv, { low: true, start: function (x) { x0 = x; y0 = yawDeg; return true; }, move: function (x) { yawDeg = y0 + (x - x0) * 0.5; } }); })();
     var aR = aOfN(EL.n) / R_EARTH, inc = EL.i * DEG, Om = EL.Om * DEG;
@@ -378,7 +378,7 @@
       });
       /* --- readout --- */
       var rev = EL.rev + Math.floor(norm360(EL.w + EL.M) / 360 + revs + 1e-9);
-      say(t < 0.005 ? 'זה רגע ה-epoch. הלוויין נמצא במקום שה-TLE מתאר: <span class="c-e">M</span> היא <b>' + EL.M.toFixed(1) + '°</b>, והוא בהקפה מספר <b>' + fmt(EL.rev) + '</b>. הזז את הזמן קדימה.' :
+      say(t < 0.005 ? 'זה רגע ה-epoch. הלוויין נמצא במקום שה-TLE מתאר: <span class="c-e">M</span> היא <b>' + EL.M.toFixed(1) + '°</b>, והוא בהקפה מספר <b>' + fmt(EL.rev) + '</b>. הזיזו את הזמן קדימה.' :
         'עברו <b>' + t.toFixed(2) + ' שעות</b> מאז ה-epoch. הלוויין השלים בזמן הזה <b>' + revs.toFixed(2) + ' הקפות</b>: n כפול הזמן שעבר. האנומליה הממוצעת <span class="c-e">M</span> היא עכשיו <b>' + Mnow.toFixed(1) + '°</b>, והלוויין בהקפה מספר <b>' + fmt(rev) + '</b>. חמשת המספרים האחרים לא השתנו.');
     }
     api.onDraw(draw);
