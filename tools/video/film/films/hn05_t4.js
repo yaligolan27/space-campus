@@ -115,7 +115,7 @@ FILM({
       /* ---- two different lights ---- */
       { a: 'b1-0.4', fi: 0.9, draw: function () {
         F.space(); function wave(y, L, amp, col, al, v) { if (al <= 0) return; X.save(); X.globalAlpha *= al; X.strokeStyle = col; X.lineWidth = 9; X.lineJoin = 'round'; X.shadowColor = col; X.shadowBlur = 24; X.beginPath(); for (var i = 0; i <= 600; i++) { var x = 130 + i * 1.75; X[i ? 'lineTo' : 'moveTo'](x, y + amp * Math.sin(2 * Math.PI * (x / L - F.t * v))); } X.stroke(); X.restore(); }
-        var a = F.io('b1.short-1', null, 0.7), b = F.io('b1.longer-2.6', null, 0.7); wave(330, 44, 58, C.sun, a, 0.8); wave(650, 880, 96, C.coral, b, 0.16);
+        var a = F.io('b1.short-1', null, 0.7), b = F.io('b1.longer-2.6', null, 0.7), up = F.io('b1.short-1.2', null, 0.7); wave(330, 44, 58, C.sun, F.io('b1+0.1', null, 0.7), 0.8); wave(650, 880, 96, C.coral, F.io('b1+0.9', null, 0.7) * (1 - 0.6 * up * (1 - b)), 0.16); F.say('b1+0.9', 'b1.short-1.1', ['שני סוגים', 'של אור'], { y: 450, s: 100, cs: [null, C.sun] });
         F.text('אור השמש', 1790, 315, { s: 76, w: 800, c: C.sun, al: a }); F.text('גלים קצרים', 1790, 385, { s: 50, w: 500, c: C.ink, al: a }); F.text('החום של הלוח', 1790, 635, { s: 76, w: 800, c: C.coral, al: b }); F.text('גלים ארוכים פי 20', 1790, 705, { s: 50, w: 500, c: C.ink, al: F.io('b1.longer-0.4', null, 0.6) });
       } },
       { a: 'b1.white-1.6', fi: 0.9, draw: function () { F.space(); F.sim('t4-two', { st: { m: 'white', T: 20 }, a: 'b1.white-1.6', crop: [0, 0, 576, 233], box: [100, 130, 1720, 696] }); F.tag('b1.white-0.2', 'b2-0.4', 'כאן הוא לבן', [540, 520], [620, 370], { c: C.w }); F.tag('b1.black-0.4', 'b2-0.4', 'כאן הוא כמעט שחור', [1330, 262], [1460, 420], { c: C.w }); } },

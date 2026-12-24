@@ -1,0 +1,704 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "screen": "he",
+ "duration": 258.321,
+ "voice": "Microsoft neural voice en-US-AndrewMultilingualNeural (Edge read-aloud)",
+ "rows": [
+  {
+   "id": "o1",
+   "t": 0.7,
+   "d": 8.669,
+   "off": 0.108,
+   "file": "o1-89d527a41e.mp3",
+   "cues": {
+    "fifteen": 2.447,
+    "years": 4.437,
+    "pluto": 8.764
+   },
+   "say": "July fourteenth, twenty fifteen. After nine and a half years in space, the spacecraft New Horizons passes Pluto.",
+   "cap": "14 ביולי 2015. אחרי תשע שנים וחצי בחלל, החללית New Horizons חולפת ליד פלוטו."
+  },
+  {
+   "id": "o2",
+   "t": 11.169,
+   "d": 9.288,
+   "off": 0.108,
+   "file": "o2-ee2e6c9cb2.mp3",
+   "cues": {
+    "silent": 13.79,
+    "fixed": 15.726,
+    "look": 17.473,
+    "home": 18.938
+   },
+   "say": "And in the greatest hour of its life, it goes silent. The dish is fixed to its body. It can look at Pluto, or call home. Not both.",
+   "cap": "ודווקא בשעה הגדולה של חייה, היא משתתקת. הצלחת מקובעת לגוף שלה. היא יכולה להביט בפלוטו, או להתקשר הביתה. לא שניהם."
+  },
+  {
+   "id": "o3",
+   "t": 22.457,
+   "d": 4.167,
+   "off": 0.148,
+   "file": "o3-41f6222159.mp3",
+   "cues": {
+    "day": 23.129,
+    "alive": 25.979
+   },
+   "say": "For almost a whole day, nobody on Earth knows if it is still alive.",
+   "cap": "כמעט יממה שלמה, אף אחד על כדור הארץ לא יודע אם היא עוד בחיים."
+  },
+  {
+   "id": "o4",
+   "t": 28.224,
+   "d": 8.266,
+   "off": 0.108,
+   "file": "o4-14090ba78a.mp3",
+   "cues": {
+    "two": 29.38,
+    "noise": 32.646,
+    "time": 36.06
+   },
+   "say": "Then, at eight fifty- two in the evening, a thin line rises out of the noise. The call has come. And it came exactly on time.",
+   "cap": "ואז, בשעה 20:52, קו דק עולה מתוך הרעש. השיחה הגיעה. והיא הגיעה בדיוק בזמן."
+  },
+  {
+   "id": "o5",
+   "t": 38.69,
+   "d": 9.207,
+   "off": 0.108,
+   "file": "o5-03fe255de5.mp3",
+   "cues": {
+    "billion": 40.733,
+    "watts": 44.779,
+    "bulb": 47.561
+   },
+   "say": "It had travelled almost five billion kilometres. And it came out of a transmitter of twelve watts, about as much as one small light bulb.",
+   "cap": "היא עברה כמעט חמישה מיליארד קילומטר. והיא יצאה ממשדר של 12 ואט, בערך כמו נורה קטנה אחת."
+  },
+  {
+   "id": "q1",
+   "t": 49.897,
+   "d": 11.532,
+   "off": 0.108,
+   "file": "q1-142a866786.mp3",
+   "cues": {
+    "heard": 50.3,
+    "launch": 53.942,
+    "how": 56.886
+   },
+   "say": "That it would be heard, the engineers had worked out long before. Before the launch, in two thousand and six. So how can you know, still on the ground, that such a signal will arrive?",
+   "cap": "שישמעו אותה, המהנדסים חישבו הרבה קודם. עוד לפני השיגור, ב-2006. אז איך אפשר לדעת, עוד על הקרקע, שאות כזה יגיע?"
+  },
+  {
+   "id": "a1",
+   "t": 64.229,
+   "d": 14.677,
+   "off": 0.108,
+   "file": "a1-3c03972e5d.mp3",
+   "cues": {
+    "safe": 66.124,
+    "strongest": 67.549,
+    "thirty": 71.689,
+    "electricity": 74.995,
+    "heat": 78.503
+   },
+   "say": "The first idea is to play it safe, and take the strongest transmitter there is. But on our own satellite, thirty watts of radio need a hundred and fifty watts of electricity. The other hundred and twenty stay inside, as heat.",
+   "cap": "הרעיון הראשון הוא ללכת על בטוח, ולקחת את המשדר החזק ביותר. אבל בלוויין שלנו, 30 ואט של רדיו דורשים 150 ואט של חשמל. 120 האחרים נשארים בפנים, כחום."
+  },
+  {
+   "id": "a2",
+   "t": 80.706,
+   "d": 7.567,
+   "off": 0.108,
+   "file": "a2-068ad1d138.mp3",
+   "cues": {
+    "say": 82.561,
+    "weak": 84.967,
+    "strong": 87.736
+   },
+   "say": "And even then, nobody can say if it is enough. It may be too weak. It may be five hundred times too strong.",
+   "cap": "וגם אז, אף אחד לא יכול לומר אם זה מספיק. אולי זה חלש מדי. ואולי זה חזק פי 500 מהנדרש."
+  },
+  {
+   "id": "b1",
+   "t": 90.474,
+   "d": 9.113,
+   "off": 0.108,
+   "file": "b1-f9fbf6601e.mp3",
+   "cues": {
+    "page": 93.753,
+    "account": 95.595,
+    "adds": 96.629,
+    "takes": 98.552
+   },
+   "say": "So before they choose anything, engineers write one page. It works like a bank account. What adds to the signal goes in. What takes from it goes out.",
+   "cap": "לכן, לפני שבוחרים משהו, המהנדסים כותבים דף אחד. הוא עובד כמו חשבון בנק. מה שמוסיף לאות נכנס. מה שלוקח ממנו יוצא."
+  },
+  {
+   "id": "b2",
+   "t": 101.186,
+   "d": 11.371,
+   "off": 0.121,
+   "file": "b2-d691c3a87f.mp3",
+   "cues": {
+    "ours": 102.477,
+    "ten": 106.16,
+    "beam": 109.251,
+    "six": 111.912
+   },
+   "say": "Here is the page of our satellite, in decibels. The transmitter puts in ten. The dish gathers the radio into a beam, and adds twenty-five point six.",
+   "cap": "הנה הדף של הלוויין שלנו, בדציבלים. המשדר מכניס 10. הצלחת אוספת את הרדיו לאלומה, ומוסיפה 25.6."
+  },
+  {
+   "id": "b3",
+   "t": 113.957,
+   "d": 5.457,
+   "off": 0.081,
+   "file": "b3-9b9d5ef8c2.mp3",
+   "cues": {
+    "distance": 115.974,
+    "seven": 118.944
+   },
+   "say": "Now comes the great expense, the distance. It takes a hundred and seventy- seven.",
+   "cap": "עכשיו באה ההוצאה הגדולה, המרחק. הוא לוקח 177."
+  },
+  {
+   "id": "b4",
+   "t": 121.214,
+   "d": 5.148,
+   "off": 0.108,
+   "file": "b4-42d5861298.mp3",
+   "cues": {
+    "three": 122.276,
+    "fifty": 125.69
+   },
+   "say": "Small losses take three more. And the large dish on the ground gives back fifty.",
+   "cap": "הפסדים קטנים לוקחים עוד 3. והצלחת הגדולה על הקרקע מחזירה 50."
+  },
+  {
+   "id": "b5",
+   "t": 128.162,
+   "d": 10.632,
+   "off": 0.108,
+   "file": "b5-c359298f1a.mp3",
+   "cues": {
+    "watt": 130.407,
+    "nothing": 131.711,
+    "lower": 133.794,
+    "seven": 137.316
+   },
+   "say": "What is left is a third of a billionth of a watt. It sounds like nothing. But the noise is far lower. Every bit stands almost twenty- seven decibels above it.",
+   "cap": "מה שנשאר הוא שליש מיליארדית הוואט. זה נשמע כמו כלום. אבל הרעש נמוך בהרבה. כל ביט עומד כמעט 27 דציבלים מעליו."
+  },
+  {
+   "id": "b6",
+   "t": 140.594,
+   "d": 7.097,
+   "off": 0.108,
+   "file": "b6-46ca69745f.mp3",
+   "cues": {
+    "half": 142.96,
+    "rest": 144.021,
+    "margin": 147.193
+   },
+   "say": "To be understood, it needs four and a half. The rest, twenty-two decibels, is called the link margin.",
+   "cap": "כדי שיבינו אותו, הוא צריך ארבעה וחצי. השאר, 22 דציבלים, נקרא מרווח הקשר."
+  },
+  {
+   "id": "c1",
+   "t": 150.091,
+   "d": 9.099,
+   "off": 0.121,
+   "file": "c1-cea24e5432.mp3",
+   "cues": {
+    "good": 152.134,
+    "worst": 153.921,
+    "far": 156.892,
+    "rain": 158.747
+   },
+   "say": "The page is never written for a good day. It is written for the worst moment. The satellite is low, and far. And then it begins to rain.",
+   "cap": "את הדף אף פעם לא כותבים בשביל יום טוב. כותבים אותו בשביל הרגע הגרוע ביותר. הלוויין נמוך, ורחוק. ואז מתחיל לרדת גשם."
+  },
+  {
+   "id": "c2",
+   "t": 160.59,
+   "d": 11.653,
+   "off": 0.108,
+   "file": "c2-fd4f891f00.mp3",
+   "cues": {
+    "left": 164.703,
+    "holds": 166.088,
+    "same": 168.48,
+    "fiftydb": 170.362,
+    "gone": 171.867
+   },
+   "say": "Heavy rain eats up a part of our margin. Fourteen decibels are left, and the link holds. A shorter wave, in the same rain, loses almost fifty. That link is gone.",
+   "cap": "גשם כבד אוכל חלק מהמרווח שלנו. נשארים 14 דציבלים, והקשר מחזיק. גל קצר יותר, באותו גשם, מאבד כמעט 50. הקשר הזה נותק."
+  },
+  {
+   "id": "d1",
+   "t": 174.243,
+   "d": 8.374,
+   "off": 0.108,
+   "file": "d1-356acbbc33.mp3",
+   "cues": {
+    "watts": 175.91,
+    "one": 177.993,
+    "stuck": 180.09
+   },
+   "say": "And now the page can choose the transmitter. With the dish, one watt would be enough. But dishes get stuck. Galileo taught us that.",
+   "cap": "ועכשיו הדף יכול לבחור את המשדר. עם הצלחת, ואט אחד היה מספיק. אבל צלחות נתקעות. את זה לימדה אותנו Galileo."
+  },
+  {
+   "id": "d2",
+   "t": 184.417,
+   "d": 12.352,
+   "off": 0.108,
+   "file": "d2-bb25d9be77.mp3",
+   "cues": {
+    "wide": 185.99,
+    "sixteenth": 189.31,
+    "tenw": 191.554,
+    "half": 192.508,
+    "final": 195.775
+   },
+   "say": "Then only a small, wide antenna is left. With one watt, it sends a sixteenth of the data. With ten watts, it sends half. That is enough to save the mission. So ten watts it is.",
+   "cap": "ואז נשארת רק אנטנה קטנה ורחבה. עם ואט אחד, היא מעבירה אחד חלקי 16 מהמידע. עם 10 ואט, חצי. זה מספיק כדי להציל את המשימה. אז 10 ואט."
+  },
+  {
+   "id": "e1",
+   "t": 198.969,
+   "d": 11.425,
+   "off": 0.108,
+   "file": "e1-34961a23f9.mp3",
+   "cues": {
+    "too": 200.313,
+    "twelve": 201.899,
+    "dish": 203.687,
+    "way": 206.173,
+    "seventy": 209.225
+   },
+   "say": "New Horizons had such a page too. Twelve watts. A dish of two metres. Almost five billion kilometres. And on Earth, a dish of seventy metres.",
+   "cap": "גם ל-New Horizons היה דף כזה. 12 ואט. צלחת של שני מטרים. כמעט חמישה מיליארד קילומטר. ועל כדור הארץ, צלחת של 70 מטר."
+  },
+  {
+   "id": "e2",
+   "t": 211.794,
+   "d": 9.019,
+   "off": 0.108,
+   "file": "e2-d48207a592.mp3",
+   "cues": {
+    "bits": 214.039,
+    "beyond": 216.471,
+    "slow": 218.245,
+    "above": 219.737
+   },
+   "say": "The last line promised at least six hundred bits every second, even from beyond Pluto. That is slow. But it stands above the noise.",
+   "cap": "השורה האחרונה הבטיחה לפחות 600 ביטים בשנייה, אפילו מעבר לפלוטו. זה לאט. אבל זה מעל הרעש."
+  },
+  {
+   "id": "e3",
+   "t": 222.813,
+   "d": 7.997,
+   "off": 0.121,
+   "file": "e3-04e50bf012.mp3",
+   "cues": {
+    "promise": 224.775,
+    "line": 227.45,
+    "months": 228.821,
+    "home": 230.353
+   },
+   "say": "So on that evening, the page kept its promise. And then, line after line, for fifteen months, Pluto came home.",
+   "cap": "ובאותו ערב, הדף קיים את ההבטחה. ואז, שורה אחרי שורה, במשך 15 חודשים, פלוטו הגיע הביתה."
+  },
+  {
+   "id": "t1",
+   "t": 233.41,
+   "d": 7.11,
+   "off": 0.188,
+   "file": "t1-100e7218ab.mp3",
+   "cues": {
+    "one": 235.157
+   },
+   "say": "Three things to take with you. A link budget adds and subtracts decibels, from the transmitter to the last bit.",
+   "cap": "שלושה דברים לקחת. תקציב הקשר מחבר ומחסר דציבלים, מהמשדר ועד הביט האחרון."
+  },
+  {
+   "id": "t2",
+   "t": 241.32,
+   "d": 5.538,
+   "off": 0.108,
+   "file": "t2-62c1c25b5b.mp3",
+   "cues": {
+    "two": 241.32
+   },
+   "say": "What is left over is the margin. At least three decibels, in the worst moment.",
+   "cap": "מה שנשאר הוא המרווח. לפחות 3 דציבלים, ברגע הגרוע ביותר."
+  },
+  {
+   "id": "t3",
+   "t": 247.658,
+   "d": 1.909,
+   "off": 0.094,
+   "file": "t3-780847d5a5.mp3",
+   "cues": {
+    "three": 247.658
+   },
+   "say": "And the watts are chosen for the bad day.",
+   "cap": "ואת הוואטים בוחרים בשביל היום הרע."
+  },
+  {
+   "id": "t4",
+   "t": 250.766,
+   "d": 5.954,
+   "off": 0.108,
+   "file": "t4-2fc8871172.mp3",
+   "cues": {
+    "wide": 253.683
+   },
+   "say": "Now the page is yours. Change to the wide antenna, and see if the link still holds.",
+   "cap": "עכשיו הדף שלכם. החליפו לאנטנה הרחבה, ובדקו אם הקשר עדיין מחזיק."
+  }
+ ],
+ "caps": [
+  [
+   0.6,
+   9.719,
+   [
+    "14 ביולי 2015. אחרי תשע שנים וחצי בחלל,",
+    "החללית New Horizons חולפת ליד פלוטו."
+   ]
+  ],
+  [
+   11.069,
+   16.217,
+   [
+    "ודווקא בשעה הגדולה של חייה, היא",
+    "משתתקת. הצלחת מקובעת לגוף שלה."
+   ]
+  ],
+  [
+   16.217,
+   20.807,
+   [
+    "היא יכולה להביט בפלוטו, או",
+    "להתקשר הביתה. לא שניהם."
+   ]
+  ],
+  [
+   22.357,
+   26.974,
+   [
+    "כמעט יממה שלמה, אף אחד על כדור",
+    "הארץ לא יודע אם היא עוד בחיים."
+   ]
+  ],
+  [
+   28.124,
+   33.734,
+   [
+    "ואז, בשעה 20:52, קו דק עולה",
+    "מתוך הרעש. השיחה הגיעה."
+   ]
+  ],
+  [
+   33.734,
+   36.84,
+   [
+    "והיא הגיעה בדיוק בזמן."
+   ]
+  ],
+  [
+   38.59,
+   45.143,
+   [
+    "היא עברה כמעט חמישה מיליארד קילומטר.",
+    "והיא יצאה ממשדר של 12 ואט,"
+   ]
+  ],
+  [
+   45.143,
+   48.247,
+   [
+    "בערך כמו נורה קטנה אחת."
+   ]
+  ],
+  [
+   49.797,
+   56.43,
+   [
+    "שישמעו אותה, המהנדסים חישבו הרבה",
+    "קודם. עוד לפני השיגור, ב-2006."
+   ]
+  ],
+  [
+   56.43,
+   61.779,
+   [
+    "אז איך אפשר לדעת, עוד על הקרקע, שאות כזה יגיע?"
+   ]
+  ],
+  [
+   64.129,
+   69.967,
+   [
+    "הרעיון הראשון הוא ללכת על בטוח,",
+    "ולקחת את המשדר החזק ביותר."
+   ]
+  ],
+  [
+   69.967,
+   75.623,
+   [
+    "אבל בלוויין שלנו, 30 ואט של",
+    "רדיו דורשים 150 ואט של חשמל."
+   ]
+  ],
+  [
+   75.623,
+   79.256,
+   [
+    "120 האחרים נשארים בפנים, כחום."
+   ]
+  ],
+  [
+   80.606,
+   85.638,
+   [
+    "וגם אז, אף אחד לא יכול לומר אם",
+    "זה מספיק. אולי זה חלש מדי."
+   ]
+  ],
+  [
+   85.638,
+   88.624,
+   [
+    "ואולי זה חזק פי 500 מהנדרש."
+   ]
+  ],
+  [
+   90.374,
+   94.188,
+   [
+    "לכן, לפני שבוחרים משהו,",
+    "המהנדסים כותבים דף אחד."
+   ]
+  ],
+  [
+   94.188,
+   97.787,
+   [
+    "הוא עובד כמו חשבון בנק. מה שמוסיף לאות נכנס."
+   ]
+  ],
+  [
+   97.787,
+   99.936,
+   [
+    "מה שלוקח ממנו יוצא."
+   ]
+  ],
+  [
+   101.086,
+   107.263,
+   [
+    "הנה הדף של הלוויין שלנו,",
+    "בדציבלים. המשדר מכניס 10."
+   ]
+  ],
+  [
+   107.263,
+   112.907,
+   [
+    "הצלחת אוספת את הרדיו לאלומה, ומוסיפה 25.6."
+   ]
+  ],
+  [
+   113.857,
+   119.764,
+   [
+    "עכשיו באה ההוצאה הגדולה, המרחק. הוא לוקח 177."
+   ]
+  ],
+  [
+   121.114,
+   126.712,
+   [
+    "הפסדים קטנים לוקחים עוד 3. והצלחת",
+    "הגדולה על הקרקע מחזירה 50."
+   ]
+  ],
+  [
+   128.062,
+   133.293,
+   [
+    "מה שנשאר הוא שליש מיליארדית",
+    "הוואט. זה נשמע כמו כלום."
+   ]
+  ],
+  [
+   133.293,
+   139.144,
+   [
+    "אבל הרעש נמוך בהרבה. כל ביט",
+    "עומד כמעט 27 דציבלים מעליו."
+   ]
+  ],
+  [
+   140.494,
+   148.041,
+   [
+    "כדי שיבינו אותו, הוא צריך ארבעה וחצי.",
+    "השאר, 22 דציבלים, נקרא מרווח הקשר."
+   ]
+  ],
+  [
+   149.991,
+   155.832,
+   [
+    "את הדף אף פעם לא כותבים בשביל יום טוב.",
+    "כותבים אותו בשביל הרגע הגרוע ביותר."
+   ]
+  ],
+  [
+   155.832,
+   159.54,
+   [
+    "הלוויין נמוך, ורחוק. ואז מתחיל לרדת גשם."
+   ]
+  ],
+  [
+   160.49,
+   166.833,
+   [
+    "גשם כבד אוכל חלק מהמרווח שלנו.",
+    "נשארים 14 דציבלים, והקשר מחזיק."
+   ]
+  ],
+  [
+   166.833,
+   172.593,
+   [
+    "גל קצר יותר, באותו גשם, מאבד",
+    "כמעט 50. הקשר הזה נותק."
+   ]
+  ],
+  [
+   174.143,
+   178.965,
+   [
+    "ועכשיו הדף יכול לבחור את המשדר.",
+    "עם הצלחת, ואט אחד היה מספיק."
+   ]
+  ],
+  [
+   178.965,
+   182.967,
+   [
+    "אבל צלחות נתקעות. את זה לימדה אותנו Galileo."
+   ]
+  ],
+  [
+   184.317,
+   191.055,
+   [
+    "ואז נשארת רק אנטנה קטנה ורחבה. עם ואט",
+    "אחד, היא מעבירה אחד חלקי 16 מהמידע."
+   ]
+  ],
+  [
+   191.055,
+   195.405,
+   [
+    "עם 10 ואט, חצי. זה מספיק כדי להציל את המשימה."
+   ]
+  ],
+  [
+   195.405,
+   197.119,
+   [
+    "אז 10 ואט."
+   ]
+  ],
+  [
+   198.869,
+   204.54,
+   [
+    "גם ל-New Horizons היה דף כזה.",
+    "12 ואט. צלחת של שני מטרים."
+   ]
+  ],
+  [
+   204.54,
+   210.744,
+   [
+    "כמעט חמישה מיליארד קילומטר.",
+    "ועל כדור הארץ, צלחת של 70 מטר."
+   ]
+  ],
+  [
+   211.694,
+   218.049,
+   [
+    "השורה האחרונה הבטיחה לפחות 600",
+    "ביטים בשנייה, אפילו מעבר לפלוטו."
+   ]
+  ],
+  [
+   218.049,
+   221.163,
+   [
+    "זה לאט. אבל זה מעל הרעש."
+   ]
+  ],
+  [
+   222.713,
+   228.89,
+   [
+    "ובאותו ערב, הדף קיים את ההבטחה. ואז,",
+    "שורה אחרי שורה, במשך 15 חודשים,"
+   ]
+  ],
+  [
+   228.89,
+   231.16,
+   [
+    "פלוטו הגיע הביתה."
+   ]
+  ],
+  [
+   233.31,
+   240.87,
+   [
+    "שלושה דברים לקחת. תקציב הקשר מחבר ומחסר",
+    "דציבלים, מהמשדר ועד הביט האחרון."
+   ]
+  ],
+  [
+   241.22,
+   247.208,
+   [
+    "מה שנשאר הוא המרווח. לפחות 3",
+    "דציבלים, ברגע הגרוע ביותר."
+   ]
+  ],
+  [
+   247.558,
+   249.916,
+   [
+    "ואת הוואטים בוחרים בשביל היום הרע."
+   ]
+  ],
+  [
+   250.666,
+   257.071,
+   [
+    "עכשיו הדף שלכם. החליפו לאנטנה הרחבה,",
+    "ובדקו אם הקשר עדיין מחזיק."
+   ]
+  ]
+ ],
+ "clips": {}
+}

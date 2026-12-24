@@ -28,7 +28,10 @@
     if (r.cues[m[2]] == null) throw new Error('no cue ' + s); return r.cues[m[2]] + k;
   };
   Object.defineProperty(F, 't', { get: function () { return T; } });
-  Object.defineProperty(F, 'x', { get: function () { return x; } });
+  /* F.x: the canvas of this moment. While one scene turns into the next each of them is painted on a canvas of its own, so this is a stand-in that
+     always speaks to the right one, and a film may keep it once: var X = F.x */
+  var pen = new Proxy({}, { get: function (o, k) { var v = x[k], m; if (typeof v !== 'function') return v; m = x === LX ? 'l' : 'm'; k = m + k; return o[k] || (o[k] = v.bind(x)); }, set: function (o, k, v) { x[k] = v; return true; } });
+  Object.defineProperty(F, 'x', { get: function () { return pen; } });
   /* 0 to 1 while the time goes from a to b */
   F.go = function (a, b) { a = at(a); return eio((T - a) / (at(b) - a)); };
   F.lin = function (a, b) { a = at(a); return clamp((T - a) / (at(b) - a)); };
