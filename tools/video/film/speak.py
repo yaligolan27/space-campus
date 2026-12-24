@@ -25,6 +25,7 @@ STYLE = "A calm and friendly teacher. Speaks slowly and very clearly, explains o
 LEAD, TAIL, GAP, SR = 0.7, 2.0, 0.8, 48000
 REST = {".": 0.62, "?": 0.75, "!": 0.62, ":": 0.42, ",": 0.22}      # the shortest rest after a stop, in seconds
 GOOD, TRIES = 0.985, 4
+CALM = 152                                  # English words a minute between rests, at most: a row that came out faster is slowed a little, which is not heard
 LINE = 52                                   # letters in a caption, at most: one large line, so the picture stays free
 
 
@@ -93,8 +94,15 @@ def level(a, w=480): n = len(a) // w; return 20 * np.log10(np.sqrt((a[: n * w].r
 
 def still(a):
     """between words the voice rests in silence, not in the faint noise of the recording"""
-    l = level(a); on = l > np.percentile(l, 90) - 34; k = np.ones(9); on = np.convolve(on, k, "same") > 0.5; on = np.convolve(on, np.ones(13), "same") > 0.5      # 6 hundredths before a sound and after it stay as they are
-    g = np.convolve(np.where(on, 1.0, 0.03), np.hanning(9) / np.hanning(9).sum(), "same"); return a * np.interp(np.arange(len(a)), np.arange(len(g)) * 480 + 240, g).astype(np.float32)
+    l = level(a); top = np.percentile(l, 90); floor = np.clip(np.percentile(l, 5) + 8, top - 40, top - 28)      # just above the noise of this recording, and never as high as a soft consonant next to a vowel
+    on = np.convolve(l > floor, np.ones(5), "same") > 1.5; on = np.convolve(on, np.ones(15), "same") > 0.5      # 7 hundredths before a sound and after it stay as they are
+    g = np.convolve(np.where(on, 1.0, 0.015), np.hanning(9) / np.hanning(9).sum(), "same"); return a * np.interp(np.arange(len(a)), np.arange(len(g)) * 480 + 240, g).astype(np.float32)
+
+
+def slower(a, k):
+    """the same voice, k times its speed"""
+    out = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", f"rubberband=tempo={k:.4f}:pitchq=quality", "-f", "f32le", "-"], input=a.astype(np.float32).tobytes(), capture_output=True, check=True).stdout
+    return np.frombuffer(out, dtype=np.float32).copy()
 
 
 def quietest(lev, a, b):
@@ -174,7 +182,9 @@ def main():
     if pick: return
     T, out, track, caps = LEAD, [], [], []
     for r in d["rows"]:
-        g = max(takes[key(r)], key=lambda g: g["fit"]); fit, bad, t, end = match(said(r), g["words"], o.lang); a, t = shape(still(load(work / g["file"])), said(r), t, end); a *= 10 ** ((-20 - 20 * np.log10(np.sqrt((a[np.abs(a) > 0.01] ** 2).mean()))) / 20)
+        g = max(takes[key(r)], key=lambda g: g["fit"]); fit, bad, t, end = match(said(r), g["words"], o.lang); a = still(load(work / g["file"])); k = 1 if he else max(0.86, min(1, CALM * (end - t[0]) / 60 / len(t)))
+        if k < 0.99: a = slower(a, k); t = [v / k for v in t]; end /= k
+        a, t = shape(a, said(r), t, end); a *= 10 ** ((-20 - 20 * np.log10(np.sqrt((a[np.abs(a) > 0.01] ** 2).mean()))) / 20)
         cues, n = {}, 0
         for w in re.sub(r"\s+", " ", said(r)).strip().split(" "):
             m = re.fullmatch(r"\|(\w+)\|", w)
