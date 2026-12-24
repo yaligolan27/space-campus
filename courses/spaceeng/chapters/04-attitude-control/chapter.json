@@ -38,9 +38,21 @@
    ]
   },
   "t1": {
-   "title": "סרטון סיכום: לאן פונים, וכמה מדויק",
+   "title": "אותו מקום, תמונה אחרת",
    "minutes": 4,
-   "outline": "להזיז או לסובב, שלושה צירים, 611 מטר של טעות, מריחה, ושני כיוונים בבת אחת."
+   "outline": "שלוש פעמים כדור הארץ זרח מעל הירח, ואף אחד באפולו 8 לא ראה. למה? ההבדל בין המקום לכיוון, שלושת הצירים, איך חמש מאיות המעלה נעשות 611 מטר, ושלוש הדרישות: לכוון, לדעת ולא לזוז.",
+   "src": "videos/t1-en.mp4",
+   "poster": "videos/t1-en-poster.jpg",
+   "script": "courses/spaceeng/chapters/04-attitude-control/videos/t1.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/t1-en.mp4",
+     "poster": "videos/t1-en-poster.jpg"
+    }
+   ]
   },
   "t2": {
    "title": "מי הפך את אקספלורר 1?",
