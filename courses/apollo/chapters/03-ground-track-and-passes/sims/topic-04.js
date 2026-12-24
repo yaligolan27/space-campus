@@ -130,7 +130,7 @@
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, delta = dist.value / K.RE, s = RATE * time.value * 60, n;
       var lx = w * 0.26, ly = h * 0.53, rH = Math.min(w * 0.23, h * 0.42), Rg = rH / Math.sin(L0);
-      var rx = w * 0.76, ry = h * 0.53, rs = Math.min(w * 0.19, h * 0.38);
+      var rx = w * 0.76, ry = h * 0.53, rs = Math.min(w * (w < 520 ? 0.165 : 0.19), h * 0.38);
       ctx.clearRect(0, 0, w, h);
       K.text(ctx, 'מבט מלמעלה על התחנה', lx, 12, C.muted, F.sm, 'center', true);
       K.text(ctx, 'השמיים של התחנה', rx, 12, C.muted, F.sm, 'center', true);

@@ -2259,11 +2259,21 @@ window.Campus = (function () {
   /* ---------- simulation API ---------- */
   var ROOM = 390, ZOOM = 1.5;  /* the height the words of a tall one need, and how much smaller than their own size they may get for it */
   var FILL = [0.86, 1.4];      /* a figure that fills a box: how much flatter and how much taller than its own shape it may be drawn */
-  var LOW = 210;               /* and no drawing is laid out on a sheet lower than this: under it there is no room for what it holds */
+  var LOW = 210, MOST = 1.7;   /* and no drawing is laid out on a sheet lower than this: under it there is no room for what it holds. MOST: how much smaller it may get so that its last line is seen */
+  /* how low the words and the small shapes of a drawing reach while it is drawn, on its own sheet. What is far under it is meant to be out of sight */
+  function lowest(ctx, info, draw) {
+    var P = CanvasRenderingContext2D.prototype, low = 0;
+    function at(y) { var T = ctx.getTransform(); if (T.b || T.c || ctx.globalAlpha < 0.05) return; y = (T.f + y * T.d) * info.h / ctx.canvas.height; if (y < info.h + 60) low = Math.max(low, y); }
+    ctx.fillText = function (s, x, y) { at(y + ctx.measureText(s).actualBoundingBoxDescent); return P.fillText.apply(ctx, arguments); };
+    ctx.arcTo = function (a, b, c, e) { at(Math.max(b, e)); return P.arcTo.apply(ctx, arguments); };
+    ctx.fillRect = function (x, y, w, h) { if (h < 40) at(y + h); return P.fillRect.apply(ctx, arguments); };
+    try { draw(); } finally { delete ctx.fillText; delete ctx.arcTo; delete ctx.fillRect; }
+    return low;
+  }
   function makeApi(host) {
     var stage = el('div', { class: 'sim-stage' }), controls = el('div', { class: 'sim-controls' });
     host.insertBefore(controls, host.firstChild); host.insertBefore(stage, host.firstChild);
-    var rec = { visible: true, loops: [], sliders: [], home: [] }, redraw = null, stateFns = [];
+    var rec = { visible: true, loops: [], sliders: [], home: [], rooms: [] }, redraw = null, stateFns = [];
     live.push(rec);
     var api = {
       host: host, colors: colors, fonts: FONTS, rec: rec,
@@ -2278,13 +2288,24 @@ window.Campus = (function () {
            (figures that already ask for a tall canvas, 0.8 and up, are left alone). On a short screen (a phone on its side) the
            picture is never taller than the screen. Three device pixels per CSS pixel cost memory and add nothing here, so two at most.
            A resize that changes nothing (the browser bar sliding away while scrolling) does not clear and redraw the canvas. */
-        var lastKey = '';
+        var lastKey = '', box = [0, 0, 1], fills = host.classList.contains('fill');
+        function sheet(z) { ctx.setTransform(box[2] / z, 0, 0, box[2] / z, 0, 0); info.w = box[0] * z; info.h = box[1] * z; info.z = z; }
+        /* The words of a drawing keep their size, so in a low box its last line may fall under the edge. Then the sheet is as tall
+           as that line needs, and is shown that much smaller. Looked at when the box changes and when the text sets the figure,
+           never under the hand that moves it. */
+        function room() {
+          for (var i = 0, low; redraw && i < 5; i++) {
+            low = lowest(ctx, info, redraw) + 3 - info.h; if (low < 1 || info.z >= MOST) return;
+            sheet(Math.min(MOST, info.z * (1 + 1.5 * (low + 2) / info.h)));
+          }
+          if (redraw) redraw();
+        }
         function fit() {
           var sw = stage.clientWidth || 600, w = sw, z = 1, a = aspect || 0.56, narrow = sw < 520 && (window.innerWidth || 1000) <= 760;   // a phone, not a narrow side panel on a computer
           if (narrow && a < 0.8) a = Math.min(0.8, a * 1.25);
           var h = Math.round(w * a), vh = viewH();
           rec.shape = a;
-          if (host.classList.contains('fill')) {      /* the picture takes the box the page gives it, inside the shapes its drawing was made for */
+          if (fills) {      /* the picture takes the box the page gives it, inside the shapes its drawing was made for */
             var bh = stage.clientHeight || h, lo = Math.min(a, aspect || 0.56) * FILL[0], hi = Math.max(a, Math.min(a * FILL[1], 1));
             h = Math.round(Math.min(bh, sw * hi)); w = Math.min(sw, Math.round(h / lo));
             /* a drawing made tall for a phone, in a window that is not: it is laid out on a larger sheet and shown a little smaller,
@@ -2296,10 +2317,10 @@ window.Campus = (function () {
           var d = window.devicePixelRatio || 1; if (COARSE && d > 2) d = 2;
           var key = w + 'x' + h + '@' + d; if (key === lastKey) return; lastKey = key;
           c.width = w * d; c.height = h * d; c.style.width = w + 'px'; c.style.height = h + 'px';
-          ctx.setTransform(d / z, 0, 0, d / z, 0, 0); info.w = w * z; info.h = h * z; info.z = z; if (redraw) redraw();
+          box = [w, h, d]; sheet(z); if (fills) room(); else if (redraw) redraw();
         }
-        fit(); window.addEventListener('resize', fit); info.fit = fit;
-        if (host.classList.contains('fill') && window.ResizeObserver) new ResizeObserver(fit).observe(stage);      /* the controls came under the picture, and it has less room */
+        fit(); window.addEventListener('resize', fit); info.fit = fit; if (fills) rec.rooms.push(room);
+        if (fills && window.ResizeObserver) new ResizeObserver(fit).observe(stage);      /* the controls came under the picture, and it has less room */
         return info;
       },
       onDraw: function (fn) { redraw = fn; fn(); },
@@ -3401,7 +3422,7 @@ window.Campus = (function () {
   function stage(host, tell) {
     readColors(); tip = $('#tip');
     if (MQ('(prefers-reduced-motion: reduce)')) paused = true;
-    var figs = {}, now = '', said = '', W = 0, held = false;
+    var figs = {}, now = '', said = '', W = 0, held = false, shown = 0;
     requestAnimationFrame(frame); fontsThenRedraw();
     function want(id) {
       var f = figs[id]; if (!f || !f._api) return;
@@ -3449,6 +3470,9 @@ window.Campus = (function () {
         if (!api) return;
         try { if (fresh) api.home(); if (s) api.glide(s, same ? ms : 0); } catch (e) { console.error('bad state for simulation', e); }
         if (!same) { W = host.clientWidth; want(id); }
+        /* room for its last line, as it stands now; and again a little later, for one that waited for its photograph */
+        var n = ++shown;
+        [0, 900, 3000].forEach(function (t) { setTimeout(function () { if (n === shown && !held && !f.classList.contains('said')) api.rec.rooms.forEach(function (r) { r(); }); }, (same && !paused ? (ms || 0) + 60 : 0) + t); });
         if (ask) setTimeout(function () { if (id === now) speak(id, true); }, (same && !paused ? ms || 0 : 0) + 200);
       }
     };
