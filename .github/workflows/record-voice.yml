@@ -1,0 +1,76 @@
+name: הקלטת קריינות
+
+# מקליט את הקריינות של הסרטונים שרשומים ב-tools/video/voice-queue.json, במודל פתוח ובלי עלות (tools/video/film/speak.py), ושומר את ההקלטות
+# להורדה (שבוע). כל כמה פסקאות מוקלטות על מחשב משלהן. רץ רק כשדוחפים לענף עבודה שינוי ברשימה הזאת. לא נוגע באתר ולא כותב לענף:
+# את לוח הזמנים בונים אחר כך מההקלטות (speak.py --only-clock). פירוט: tools/video/film/README.md.
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["tools/video/voice-queue.json"]
+
+concurrency:                 # הקלטה אחת בכל רגע לכל ענף; הבאה של אותו ענף מחכה בתור
+  group: record-voice-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      parts: ${{ steps.q.outputs.parts }}
+    steps:
+      - &checkout
+        uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            /tools/video/
+          sparse-checkout-cone-mode: false
+      # ענף חדש שנדחף עם אותה רשימה שכבר ב-main לא ביקש הקלטה
+      - id: q
+        run: |
+          git fetch -q --depth=1 origin main
+          git show FETCH_HEAD:tools/video/voice-queue.json > "$RUNNER_TEMP/main-queue.json" || true
+          if cmp -s tools/video/voice-queue.json "$RUNNER_TEMP/main-queue.json"; then echo "parts=[]" >> "$GITHUB_OUTPUT"; else echo "parts=$(node tools/video/film/voice_parts.js)" >> "$GITHUB_OUTPUT"; fi
+
+  record:
+    name: record (${{ matrix.p.film }}-${{ matrix.p.lang }}, ${{ matrix.p.rows }})
+    needs: list
+    if: needs.list.outputs.parts != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 14          # משאיר מקום לבדיקות של PR אחרים, שרצות על אותה מכסה
+      matrix:
+        p: ${{ fromJSON(needs.list.outputs.parts) }}
+    steps:
+      - *checkout
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: הכלים
+        run: |
+          pip install -q uv
+          uv pip install -q --system --index-url https://download.pytorch.org/whl/cpu torch==2.16.0 torchaudio==2.11.1
+          uv pip install -q --system voxcpm==2.0.3 torchcodec==1.0.0 transformers==5.27.1 soundfile==0.14.0 faster-whisper==1.2.1 imageio-ffmpeg
+          mkdir -p "$RUNNER_TEMP/bin"; ln -s "$(python -c 'import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())')" "$RUNNER_TEMP/bin/ffmpeg"; echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: הקלטה
+        env:
+          FILM: ${{ matrix.p.film }}
+          VLANG: ${{ matrix.p.lang }}
+          VOICE: ${{ matrix.p.voice }}
+          ROWS: ${{ matrix.p.rows }}
+          TQDM_DISABLE: "1"
+        run: |
+          N="$(nproc)" HEAR=python python tools/video/film/speak.py "$FILM" "$RUNNER_TEMP/voice" --lang "$VLANG" --voice "tools/video/film/voices/$VOICE.wav" --rows "$ROWS"
+          ls -la "$RUNNER_TEMP/voice"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-${{ matrix.p.film }}-${{ matrix.p.lang }}-${{ matrix.p.n }}
+          path: ${{ runner.temp }}/voice/
+          retention-days: 7
+          if-no-files-found: error

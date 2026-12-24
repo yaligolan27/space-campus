@@ -156,6 +156,9 @@ def effects():
             t = clock(d); f0, f1 = (e[4], e[5]) if len(e) > 5 else (60, 180); f = f0 + (f1 - f0) * np.clip(t / d, 0, 1); p = 2 * np.pi * np.cumsum(f) / SR; put(norm(np.sin(p) + .4 * np.sin(2 * p) + .2 * np.sin(3 * p)) * ends(d, .8, .5), a, .035 * g)
         elif k == "radio":                                                                                                                     # a tone that swells and fades, e[4] times a second
             t = clock(d); put(np.sin(2 * np.pi * 880 * t) * (.5 + .5 * np.sin(2 * np.pi * (e[4] if len(e) > 4 else .6) * t)) ** 2 * ends(d, .4, .5) + .12 * norm(filt(noise(d), 600, 4000)) * ends(d, .4, .5), a, .035 * g)
+        elif k == "pass":                                                                                                                      # the beeps of a satellite that flies past: the tone falls as it goes by
+            t = clock(d); x = 2 * t / d - 1; v = -x / np.sqrt(x * x + .11); p = 2 * np.pi * np.cumsum(1000 + 500 * v / np.abs(v).max()) / SR; q = t % .6; put(np.sin(p) * np.clip(q / .02, 0, 1) * np.clip((.3 - q) / .03, 0, 1) * ends(d, .2, .5), a, .05 * g)
+        elif k == "wind": t = clock(d); put(norm(filt(noise(d), 140, 760)) * (.6 + .4 * np.sin(t * 1.18 + .7) * np.sin(t * 2.03)) * ends(d, 1.2, 1.4), a, .05 * g)      # wind over snow
         else: sys.exit(f"no effect {k}")
     h = int(SR * 2.4); ir = RNG.normal(0, 1, (h, 2)) * np.exp(-np.arange(h) / SR * 3.1)[:, None]; n = len(FX) + h; W = np.zeros_like(FX)
     for c in (0, 1): q = filt(ir[:, c], 150, 3800); q /= np.sqrt((q ** 2).sum()); W[:, c] = np.fft.irfft(np.fft.rfft(FX[:, c], n) * np.fft.rfft(q, n), n)[:len(FX)]
