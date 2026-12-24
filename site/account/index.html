@@ -2005,6 +2005,8 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
 :root[data-ui=new] .door .signin .f-help{margin:20px 0 0;font-size:15px;color:#DDE6FF}
 :root[data-ui=new] .door .signin .btn{min-height:56px;padding:0 26px;border-radius:28px;background:#FFFFFF;color:#0B1230;box-shadow:none;font-size:18px}
 @media (hover:hover) and (pointer:fine){:root[data-ui=new] .door .signin .btn:hover{background:#E3EBFF}}
+:root[data-ui=new] .door .agree{margin:14px 0 0;font-size:15px;color:#DDE6FF;animation:door-fade .5s .3s ease both}
+:root[data-ui=new] .door .agree a{color:#FFFFFF;text-underline-offset:4px}
 :root[data-ui=new] .door>details{width:100%;max-width:720px;padding:0;background:none;border:0;box-shadow:none;color:#DDE6FF;font-size:15px}
 :root[data-ui=new] .door>details summary{display:inline-flex;align-items:center;min-height:44px;font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:4px;list-style:none}
 :root[data-ui=new] .door>details summary::-webkit-details-marker{display:none}
@@ -2589,6 +2591,7 @@ var App = (function () {
         footUser: 'נשמרים השם והמייל מחשבון Google, או שם המשתמש. לא כותבים באתר מידע מסווג.',
         onUser: function () { if (!wantsJoin && !readNext()) toCampus(); root.setAttribute('aria-busy', 'true'); return load(true); }
       }),
+      h('p', { class: 'agree' }, ['בכניסה לקמפוס מסכימים ל', legal('terms', 'תנאי השימוש'), ' ול', legal('privacy', 'מדיניות הפרטיות'), '.']),
       privacy(false)
     ]);
   }
@@ -2893,6 +2896,8 @@ var App = (function () {
     return box;
   }
 
+  /* the two documents (campus/legal/): a link, never a box to tick */
+  function legal(name, text) { return h('a', { href: D.root + name + '/' }, text); }
   function privacy(signedIn) {
     return h('details', { class: 'card pnl' }, [
       h('summary', {}, 'מה נשמר עליי, ומי רואה את זה'),
@@ -2908,7 +2913,8 @@ var App = (function () {
         h('li', {}, 'ההתקדמות בלמידה נשמרת בחשבון כדי שתעבור איתך בין מכשירים. השיחות עם ריקי נשארות במכשיר.'),
         h('li', {}, 'אין במערכת מידע מסווג, ואסור להזין כזה.'),
         h('li', {}, signedIn ? 'למחיקת החשבון והמידע שנשמר עליו פונים למנהלי הקמפוס.' : 'אפשר לבקש ממנהלי הקמפוס למחוק את החשבון והמידע בכל רגע.')
-      ])
+      ]),
+      signedIn ? h('p', { class: 'small' }, [legal('privacy', 'מדיניות הפרטיות המלאה'), ' · ', legal('terms', 'תנאי השימוש')]) : null
     ]);
   }
 

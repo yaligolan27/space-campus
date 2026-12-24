@@ -156,6 +156,7 @@
         footUser: 'נשמרים השם והמייל מחשבון Google, או שם המשתמש. לא כותבים באתר מידע מסווג.',
         onUser: function () { if (!wantsJoin && !readNext()) toCampus(); root.setAttribute('aria-busy', 'true'); return load(true); }
       }),
+      h('p', { class: 'agree' }, ['בכניסה לקמפוס מסכימים ל', legal('terms', 'תנאי השימוש'), ' ול', legal('privacy', 'מדיניות הפרטיות'), '.']),
       privacy(false)
     ]);
   }
@@ -460,6 +461,8 @@
     return box;
   }
 
+  /* the two documents (campus/legal/): a link, never a box to tick */
+  function legal(name, text) { return h('a', { href: D.root + name + '/' }, text); }
   function privacy(signedIn) {
     return h('details', { class: 'card pnl' }, [
       h('summary', {}, 'מה נשמר עליי, ומי רואה את זה'),
@@ -475,7 +478,8 @@
         h('li', {}, 'ההתקדמות בלמידה נשמרת בחשבון כדי שתעבור איתך בין מכשירים. השיחות עם ריקי נשארות במכשיר.'),
         h('li', {}, 'אין במערכת מידע מסווג, ואסור להזין כזה.'),
         h('li', {}, signedIn ? 'למחיקת החשבון והמידע שנשמר עליו פונים למנהלי הקמפוס.' : 'אפשר לבקש ממנהלי הקמפוס למחוק את החשבון והמידע בכל רגע.')
-      ])
+      ]),
+      signedIn ? h('p', { class: 'small' }, [legal('privacy', 'מדיניות הפרטיות המלאה'), ' · ', legal('terms', 'תנאי השימוש')]) : null
     ]);
   }
 

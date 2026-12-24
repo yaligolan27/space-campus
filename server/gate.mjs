@@ -14,6 +14,8 @@
      /account/          sign-in and registration
      /welcome/          the landing page: what the campus is, for whoever is not signed in. No course content, and it
                         may load files only from itself and from /assets/ (anything under /hub/ or /apollo/ is closed)
+     /privacy/ /terms/  the privacy policy and the terms of use, words only (docs/legal.md). Open also while the site is closed:
+                        Google and whoever signs in must be able to read them
      /assets/           the site's scripts, fonts and pictures of the frame (no course content)
      /campus/assets/    fonts
      /admin/            the dashboard's empty frame (its numbers come from the database, which checks the role)
@@ -66,7 +68,7 @@ export function membersOnly(pathname) {
   return !FOR_EVERY_ACCOUNT.some(r => r.test(p));
 }
 const OPEN_FILES = new Set(['/robots.txt', '/favicon.ico']);
-const OPEN_DIRS = ['/account/', '/welcome/', '/assets/', '/campus/assets/', '/admin/', '/apollo-system/', '/api/', '/.well-known/'];
+const OPEN_DIRS = ['/account/', '/welcome/', '/privacy/', '/terms/', '/assets/', '/campus/assets/', '/admin/', '/apollo-system/', '/api/', '/.well-known/'];
 
 export function isPublic(pathname) {
   let p;
@@ -203,10 +205,12 @@ function wantsOld(request) { return /(?:^|;\s*)campus_old=1\s*(?:;|$)/.test(Stri
    or it is a file (never a page) that the usual rules open or refuse by themselves, with no material in it for a visitor.
    Anything else gets the renovation page, also when the sign-in service cannot be asked. The one way in is the sign-in
    page, for a browser that pressed "כניסת מנהלים" there. */
+const LEGAL = /^\/(?:privacy|terms)\/?$/;
 const isManager = request => new RegExp('(?:^|;\\s*)' + MANAGER + '=1\\s*(?:;|$)').test(String(request.headers.get('cookie') || ''));
 async function locked(request, url, env) {
   const p = url.pathname, token = tokenFrom(request);
   const file = /\.(?!html?$)[a-z0-9]+$/i.test(p);
+  if (LEGAL.test(p)) return null;
   if (isPublic(p) && (file || p.startsWith('/api/'))) return null;             /* scripts, styles, fonts, robots.txt */
   let who = { ok: false, reason: 'signin' };
   if (token) { try { who = await checkAccount(token, env); } catch { return lockPage(); } }
