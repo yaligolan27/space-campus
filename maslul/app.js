@@ -2033,8 +2033,8 @@
 
      LOCKED since 2026-12-24: the user said they are not ready for the launch. While FRIENDS_LIVE is false nobody gets them, no
      matter what the device remembers from before: nothing of theirs is loaded, the settings have no switch, a topic has no
-     button for them, and Riki's own screens show her picture of before (faces/). Only our automatic check still calls them, so
-     that the work stays whole. When the user says they are ready: true, and nothing else. */
+     button for them. Only our automatic check still calls them, so that the work stays whole. The user also turned down the look
+     of the walking Riki that day: she needs a new one, that the user has seen, before this is ever true. */
   var FRIENDS_LIVE = false;
   var FRIENDS = { api: null, busy: false, failed: false };
   function friendsOpen() { return FRIENDS_LIVE || (navigator.webdriver && ls('campus:friends') !== null); }
@@ -4024,13 +4024,13 @@
   }
 
   /* Riki's face: three still pictures, one for each mood her service answers with (data-emotion). The mood changes which one is
-     seen (app.css), so nothing is loaded in the middle of a talk. Until the walking figure is ready (FRIENDS_LIVE) it is the
-     drawing that was here before her (faces/), and after that photographs of the figure itself (companions/faces/). */
+     seen (app.css), so nothing is loaded in the middle of a talk. It is the drawing of the first Riki, with chestnut hair: the
+     user chose it over the new figure (2026-12-24). */
   function rkFace(host) {
     if (!host) return;
     host.dataset.emotion = host.dataset.emotion || 'curious';
     host.setAttribute('role', 'img'); host.setAttribute('aria-label', 'ריקי, שלומדת ממך');
-    host.innerHTML = ['curious', 'happy', 'confused'].map(function (m) { return '<img src="' + (FRIENDS_LIVE ? 'companions/faces/riki-' + m + '.webp" width="480" height="560"' : 'faces/riki-' + m + '.svg" width="380" height="380" class="whole"') + ' data-m="' + m + '" alt="" decoding="async">'; }).join('');
+    host.innerHTML = ['curious', 'happy', 'confused'].map(function (m) { return '<img src="faces/riki-' + m + '.svg" data-m="' + m + '" alt="" width="380" height="380" decoding="async">'; }).join('');
   }
 
   /* voice: dictation in, by the browser. Riki has one voice (companions/voice.js), so no voice of the browser ever speaks for her */
