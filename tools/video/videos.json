@@ -363,6 +363,13 @@
     "out": "t6",
     "poster": {"row": "c2", "frac": 0.95}
   },
+  "hn04_t2": {
+    "title": "הנדסת חלל · פרק 4 · נושא 2 · איך מסובבים דבר שמרחף",
+    "page": "film/film.html?hn04_t2",
+    "timeline": "courses/spaceeng/chapters/04-attitude-control/videos/t2",
+    "out": "t2",
+    "poster": {"row": "o3", "frac": 0.97}
+  },
   "ch06_opening": {
     "title": "Apollo · סרטון פתיחה: מה השעה, איפה אני ולאן אני מסתכל?",
     "page": "ch06_opening.html",
