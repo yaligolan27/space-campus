@@ -13,6 +13,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# The hidden courses come from a private repository and join the others here (it does nothing without its settings, and nothing in a copy of your own)
+python3 tools/private_courses.py --add
+
 # Rebuild the learner site from source so every newly finished chapter appears.
 if command -v python3 >/dev/null 2>&1; then
   python3 tools/build.py || { echo "build.py failed, using the committed site/" >&2; git checkout -- site 2>/dev/null || true; }
@@ -72,7 +75,8 @@ built = {'at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%
 with open('dist/admin/repo.json', 'w', encoding='utf-8') as f: json.dump(built, f, ensure_ascii=False)
 PY
 mkdir -p dist/courses
-cp courses/courses.json dist/courses/
+# A course marked "secret" is in no list that every account can read (tools/build_maslul.py puts its row with its own outline)
+python3 -c 'import json; r = json.load(open("courses/courses.json")); r["courses"] = [c for c in r["courses"] if not c.get("secret")]; json.dump(r, open("dist/courses/courses.json", "w"), ensure_ascii=False, indent=1)'
 for f in courses/*/course.json; do
   d="dist/courses/$(basename "$(dirname "$f")")"; mkdir -p "$d"; cp "$f" "$d/"
 done
@@ -91,4 +95,5 @@ for bot in WhatsApp facebookexternalhit TelegramBot Slackbot-LinkExpanding Twitt
   printf "\nUser-agent: %s\nAllow: /\n" "$bot" >> dist/robots.txt
 done
 touch dist/.nojekyll
+python3 tools/private_courses.py --check dist      # a secret course is named nowhere outside its own files
 echo "dist/ ready: $(find dist -type f | wc -l) files"

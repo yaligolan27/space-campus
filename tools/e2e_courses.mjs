@@ -15,7 +15,8 @@
      5. one daily practice for all the courses: questions of both are counted and asked, each with its course's name
      6. a draft: only admins see it (with a "טיוטה" chip); its addresses send others to the campus home
      7. the in-person system stays Apollo's: a chapter of another course is not opened there
-     8. no errors, nothing from outside the site, nothing scrolls sideways */
+     8. a hidden course from the private repository (tools/private_courses.py): named nowhere but in its own files
+     9. no errors, nothing from outside the site, nothing scrolls sideways */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { readFile, writeFile, stat, mkdir, rm, symlink } from 'node:fs/promises';
@@ -260,6 +261,39 @@ console.log('7. the in-person system');
   check('a chapter of another course is not opened in the in-person system', await o.page.evaluate(() => location.hash) === '#/sys/course');
   check('its chapters are Apollo\'s', (await o.page.$$eval('.chs button[data-ch]', (a) => a.map((x) => x.getAttribute('data-ch')))).every((x) => /^ap\d\d$/.test(x)) && await o.page.locator('.chs button[data-ch="ap01"]').count() === 1);
   await o.done('sys');
+}
+
+/* ---------- 8. a hidden course from the private repository ---------- */
+console.log('8. a hidden course');
+{
+  const R = join(WORK, 'private'), C2 = join(WORK, 'courses2'), OUT = join(WORK, 'over2'), git = (...x) => execFileSync('git', ['-C', R, '-c', 'user.name=t', '-c', 'user.email=t@example.com', ...x], { stdio: 'ignore' });
+  await mkdir(join(R, 'courses'), { recursive: true }); await mkdir(C2, { recursive: true }); await mkdir(join(OUT, 'hub/packs'), { recursive: true });
+  execFileSync('cp', ['-R', join(CRS, 'demo'), join(R, 'courses/demo')]);
+  await mkdir(join(R, 'courses/demo/photos'));
+  for (const [a, b] of [['covers/hubble', 'cover'], ['walls/hubble', 'wall'], ['walls/hubble-depth', 'wall-depth']]) await writeFile(join(R, 'courses/demo/photos', b + '.webp'), await readFile(join(REPO, 'campus/assets', a + '.webp')));
+  await writeFile(join(R, 'courses.json'), JSON.stringify({ courses: [{ id: 'demo', kind: 'digital', status: 'live', level: 'deep', name: 'קורס לדוגמה', what: 'x' }] }));
+  execFileSync('git', ['init', '-q', R]); git('add', '-A'); git('commit', '-qm', 'x');
+  await writeFile(join(C2, 'courses.json'), JSON.stringify(real, null, 2)); await symlink(join(REPO, 'courses/apollo'), join(C2, 'apollo')); await symlink(join(DIST, 'hub/packs/apollo'), join(OUT, 'hub/packs/apollo'));
+  const env = { ...process.env, CAMPUS_PRIVATE_REPO: 'file://' + R, CAMPUS_PRIVATE_TOKEN: '' }, add = () => py(['tools/private_courses.py', '--add', '--courses', C2], { env });
+  add();
+  check('it joins the courses, marked secret', JSON.parse(await readFile(join(C2, 'courses.json'), 'utf8')).courses.find((c) => c.id === 'demo')?.secret === true);
+  let twice = ''; try { add(); } catch (e) { twice = String(e.stderr); }
+  check('an id that is taken stops the build', /taken/.test(twice), twice);
+  let lost = ''; try { py(['tools/private_courses.py', '--add', '--courses', C2], { env: { ...env, CAMPUS_PRIVATE_REPO: 'file:///nowhere' } }); } catch (e) { lost = String(e.stderr); }
+  check('a repository that cannot be read stops the build, and says nothing of its address', /was not read/.test(lost) && !/nowhere/.test(lost), lost);
+  check('a copy that is not a build machine stays as it is', /left out/.test(py(['tools/private_courses.py', '--add'], { env: { ...env, VERCEL: '', CAMPUS_PRIVATE_LOCAL: '' } })));
+  py(['tools/build_hub_apollo.py', '--course', 'demo', '--courses', C2, '--out', join(OUT, 'hub'), '--quiet']);
+  py(['tools/build_maslul.py', '--courses', C2, '--packs', join(OUT, 'hub/packs'), '--out', join(OUT, 'maslul'), '--only-campus']);
+  const read = (p) => readFile(join(OUT, 'maslul/data', p), 'utf8'), D2 = JSON.parse(await read('demo.json'));
+  check('it is not in the catalog, by id or by name', !/demo|קורס לדוגמה/.test(await read('catalog.json')));
+  check('its row comes with its own outline', D2.row && D2.row.id === 'demo' && D2.row.level === 'deep');
+  check('its photographs stand behind the door of the course', [D2.row.cover, D2.row.wall, D2.chapters[0].pic].every((u) => u.startsWith('data/demo-pics/')) && /[?&]d=/.test(D2.row.wall) && await stat(join(OUT, 'maslul/data/demo-pics/wall-depth.webp')).then(() => true, () => false), D2.row.wall);
+  const { courseOf } = await import(join(REPO, 'server/gate.mjs'));
+  check('and the door knows whose they are', courseOf('/maslul/data/demo-pics/wall.webp') === 'demo' && courseOf('/courses/demo/course.json') === 'demo');
+  const chk = () => { try { py(['tools/private_courses.py', '--check', OUT, '--courses', C2]); return ''; } catch (e) { return String(e.stderr); } };
+  check('the check of the built site passes', chk() === '', chk());
+  await mkdir(join(OUT, 'admin'), { recursive: true }); await writeFile(join(OUT, 'admin/x.json'), '{"t":"קורס לדוגמה"}');
+  check('and fails when an open page names the course', /admin\/x\.json/.test(chk()));
 }
 
 check('no errors, nothing from outside the site, nothing missing, nothing scrolls sideways', !bad.length, bad.join('\n'));
