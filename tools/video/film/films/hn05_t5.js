@@ -69,20 +69,6 @@ FILM({
         } }); return mid;
     }
 
-    /* a bath: the tap gives the same all the time, and the higher the water, the more goes out below. u: the height of the water, 1 = the balance; hole: how large, 1 = as at the start */
-    function bath(u, hole) {
-      var L = 230, R = 1010, T = 330, B = 742, q = 96, lev = B - 10 - 262 * u, tx = 366, hx = 800, w = 9 + 17 * hole, i, g, x;
-      function wall() { X.beginPath(); X.moveTo(L, T); X.lineTo(L, B - q); X.quadraticCurveTo(L, B, L + q, B); X.lineTo(R - q, B); X.quadraticCurveTo(R, B, R, B - q); X.lineTo(R, T); }
-      X.save(); g = X.createLinearGradient(0, 230, 0, lev + 6); g.addColorStop(0, 'rgba(205,238,255,.95)'); g.addColorStop(1, 'rgba(140,205,255,.8)'); X.fillStyle = g; X.fillRect(tx - 14, 226, 28, lev - 220);
-      X.save(); wall(); X.closePath(); X.fillStyle = 'rgba(255,255,255,.05)'; X.fill(); X.clip(); g = X.createLinearGradient(0, lev, 0, B); g.addColorStop(0, 'rgba(120,200,255,.9)'); g.addColorStop(1, 'rgba(36,92,190,.8)'); X.fillStyle = g; X.beginPath(); X.moveTo(L, B);
-      for (i = 0; i <= 90; i++) { x = L + (R - L) * i / 90; X.lineTo(x, lev + 4 * Math.sin(i * 0.42 + F.t * 2.6) + 9 * Math.exp(-Math.pow((x - tx) / 74, 2)) * Math.sin(F.t * 11 + i * 0.9)); } X.lineTo(R, B); X.closePath(); X.fill();
-      for (i = 0; i < 9; i++) { var z = (F.t * 0.8 + i / 9) % 1; F.dot(tx + 40 * Math.sin(i * 2.4) * z, Math.min(B - 20, lev + 18 + 90 * z), 5 * (1 - z) + 1.5, '#e8f7ff', { al: 0.5 * (1 - z) }); } X.restore();
-      /* what goes out: the wider and the faster, the more */
-      var v = Math.sqrt(Math.max(0, u)); g = X.createLinearGradient(0, B, 0, B + 134); g.addColorStop(0, 'rgba(90,160,240,' + (0.35 + 0.6 * v) + ')'); g.addColorStop(1, 'rgba(120,195,255,0)'); X.fillStyle = g; X.fillRect(hx - w * (0.35 + 0.65 * v), B - 4, 2 * w * (0.35 + 0.65 * v), 138);
-      X.lineCap = 'round'; X.lineJoin = 'round'; X.lineWidth = 10; X.strokeStyle = 'rgba(255,255,255,.94)'; X.beginPath(); X.moveTo(L - 26, T); X.lineTo(L, T); X.lineTo(L, B - q); X.quadraticCurveTo(L, B, L + q, B); X.lineTo(hx - w - 7, B); X.stroke(); X.beginPath(); X.moveTo(hx + w + 7, B); X.lineTo(R - q, B); X.quadraticCurveTo(R, B, R, B - q); X.lineTo(R, T); X.lineTo(R + 26, T); X.stroke();
-      /* the tap */
-      X.lineWidth = 38; X.strokeStyle = '#aeb8c8'; X.beginPath(); X.moveTo(120, 150); X.lineTo(tx - 46, 150); X.quadraticCurveTo(tx, 150, tx, 196); X.lineTo(tx, 214); X.stroke(); X.lineWidth = 10; X.strokeStyle = 'rgba(255,255,255,.55)'; X.beginPath(); X.moveTo(120, 141); X.lineTo(tx - 46, 141); X.stroke(); X.lineWidth = 14; X.strokeStyle = '#aeb8c8'; X.beginPath(); X.moveTo(236, 132); X.lineTo(236, 98); X.moveTo(198, 92); X.lineTo(274, 92); X.stroke(); X.restore(); return lev;
-    }
     /* in and out, as two bars that grow from the right */
     function bars(v, al, done) { [['נכנס', 1, C.sun, 290], ['יוצא', v, done > 0.5 ? C.mint : C.coral, 480]].forEach(function (r) { F.text(r[0], 1790, r[3], { s: 72, w: 700, a: 'right', c: r[2], al: al }); X.save(); X.globalAlpha *= al; X.fillStyle = 'rgba(255,255,255,.13)'; X.fillRect(1790 - 480, r[3] + 30, 480, 30); X.fillStyle = r[2]; X.fillRect(1790 - 480 * r[1], r[3] + 30, 480 * r[1], 30); X.restore(); }); }
 
@@ -127,7 +113,7 @@ FILM({
       } },
       /* ---- the bath ---- */
       { a: 'b1-0.4', fi: 0.9, draw: function () {
-        F.space(); var s = F.lin('b1.bath+0.4', 'b1.stops'), rise = 0.12 + 0.88 * (1 - Math.exp(-3.4 * s * s * (1.6 - 0.6 * s))) / (1 - Math.exp(-3.4)), big = F.go('b1.where-0.5', 'b1.where+1.4'), hole = 1 + 0.75 * big, u = rise * (1 - 0.43 * big), al = F.io('b1.rises-0.4', 'b1.temperature-1.5', 0.6), done = F.go('b1.stops-0.5', 'b1.stops'), lev = bath(u, hole);
+        F.space(); var s = F.lin('b1.bath+0.4', 'b1.stops'), rise = 0.12 + 0.88 * (1 - Math.exp(-3.4 * s * s * (1.6 - 0.6 * s))) / (1 - Math.exp(-3.4)), big = F.go('b1.where-0.5', 'b1.where+1.4'), hole = 1 + 0.75 * big, u = rise * (1 - 0.43 * big), al = F.io('b1.rises-0.4', 'b1.temperature-1.5', 0.6), done = F.go('b1.stops-0.5', 'b1.stops'), lev = P.bath(F, u, hole);
         bars(Math.min(1, rise), al, done); F.say('b1.stops-0.1', 'b1.temperature-1.5', ['איזון'], { y: 730, s: 130, cs: [C.mint] });
         var k = F.go('b1.temperature-1', 'b1.temperature'); if (k > 0) { P.thermo(F, 1112, 292, 380, 21 * u, { lo: 0, hi: 40, al: k }); F.say('b1.temperature-0.8', 'b1.where-1.9', ['גובה המים הוא', 'הטמפרטורה'], { y: 410, s: 84, cs: [null, C.sun] }); F.term('b1.where-1.6', 'b2-0.4', 'מאזן חום', ['הוא תמיד מוצא איזון.', 'אנחנו בוחרים איפה.'], { y: 420, s: 108 }); }
       } },

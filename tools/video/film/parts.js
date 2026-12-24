@@ -209,6 +209,57 @@ part('sh-win', { c: '#10141c', r: 0.15, metal: 0.5 }, null, null, m);
     return out;
   };
 
+  /* Skylab, 1973 (one unit is four metres; the side with the hole for the parasol, the one that always faces the Sun, is up: -z; the front, with the
+     telescope and its four wings, is toward +x). Its shield and one wing are gone, as they were. o.shade: 0 to 1, the parasol comes out of its hole
+     and opens; o.heat: 0 to 1, how hot the bare gold wall glows; o.shield: 0 to 1, the painted shield is still around it; o.apollo: false without the ship */
+  P.skylab = function (o) {
+    o = o || {}; var S = window.Sat3, D = Math.PI / 180, Q = 0.25, out = [], k, i, j, h = o.heat || 0, X = S.turn([0, 1, 0], 90), sh = o.shade || 0;
+    function part(m, at, turn, size, x) { out.push(Object.assign({ m: m, M: S.mat(S.scale(at, Q), turn, S.scale(size, Q)), sz: [1, 1, 1] }, x)); }
+    function tube(x0, x1, r, x) { part('rod', [(x0 + x1) / 2, 0, 0], X, [r, r, x1 - x0], x); }
+    var black = { c: '#23262e', r: 0.6, metal: 0.15 }, white = { c: '#d5d9e0', r: 0.7, metal: 0.05 }, grey = { c: '#8b93a1', r: 0.5, metal: 0.3 }, cells = { k: 2, c: '#1b2f57', metal: 0.4, r: 0.28 };
+    /* the workshop: black bands, and between them the gold that was never meant to see the Sun */
+    tube(-7.35, -5.5, 3.3, black); tube(-5.5, 3.6, 3.27, { k: 1, c: S.mixHex('#d9a44c', '#ff6a3a', h), metal: 0.55 - 0.4 * h, r: 0.32, rep: [7, 5], e: '#ff5a2c', ek: 0.85 * h }); tube(3.6, 6.2, 3.3, black); tube(6.2, 7.6, 3.3, { k: 5, c: '#c9ced6', rep: [24, 1], metal: 0.2, r: 0.5 }); tube(7.6, 9.6, 3.28, white);
+    for (k = 0; k < 6; k++) part('ring', [-5.5 + k * 1.82, 0, 0], X, [3.29, 3.29, 0.5], { c: S.mixHex('#8a6a34', '#e0522c', h), metal: 0.4, r: 0.5 }); part('rod', [-7.6, 0, 0], X, [2.5, 2.5, 0.5], grey); part('bell', [-8.3, 0, 0], S.toZ([-1, 0, 0]), [1.3, 1.3, 1.2], grey);
+    if (o.shield) tube(-5.45, 3.55, 3.42, { k: 5, c: '#eceff4', rep: [12, 1], metal: 0.05, r: 0.7, a: o.shield < 0.999 ? o.shield : 1 });
+    /* the airlock, the docking tunnel and the ship of the crew */
+    tube(9.6, 12.4, 1.65, { k: 1, c: '#c9ced8', metal: 0.5, r: 0.4, rep: [3, 2] }); tube(12.2, 17.6, 1.55, { c: '#e6e9ee', r: 0.6, metal: 0.08 }); for (k = 0; k < 4; k++) part('ring', [12.9 + k * 1.35, 0, 0], X, [1.56, 1.56, 0.5], grey);
+    if (o.apollo !== false) { tube(17.6, 18.5, 0.75, grey); part('cone', [18.5, 0, 0], S.toZ([1, 0, 0]), [1.95, 1.95, 3.2], { c: '#b9bfca', metal: 0.45, r: 0.35 }); tube(21.7, 26.4, 1.95, { c: '#dfe3e9', metal: 0.35, r: 0.35 }); part('bell', [26.4, 0, 0], S.toZ([1, 0, 0]), [1.2, 1.2, 2.4], { c: '#5d626c', metal: 0.5, r: 0.4 }); }
+    /* the telescope mount above the tunnel, with its four wings like a windmill */
+    var T = [13.6, 0, -6.4]; part('rod', T, null, [1.75, 1.75, 4.2], { c: '#e3e6eb', r: 0.6, metal: 0.08 }); part('rod', [T[0], 0, T[2] - 2.15], null, [1.8, 1.8, 0.14], { c: '#e9c08a', r: 0.5, metal: 0.15 }); for (k = 0; k < 6; k++) part('rod', [T[0] + 1.05 * Math.cos(k * 60 * D), 1.05 * Math.sin(k * 60 * D), T[2] - 2.24], null, [0.3, 0.3, 0.06], { c: '#14181f', r: 0.4 });
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (c) { var a = [T[0] + c[0] * 1.2, c[1] * 1.2, T[2] + 2], b = [T[0] + c[0] * 1.6, c[1] * 1.45, -0.6], d = S.add(b, a, -1); part('rod', S.add(a, d, 0.5), S.toZ(d), [0.09, 0.09, S.len(d)], grey); });
+    for (k = 0; k < 4; k++) { var q = S.turn([0, 0, 1], 45 + 90 * k), at = function (r) { return S.add([T[0], 0, T[2] - 1.1], S.apply(q, [r, 0, 0])); }; part('box', at(8.1), q, [12.2, 2.5, 0.1], { c: '#c9ccd2', r: 0.7, metal: 0.05 }); for (j = 0; j < 5; j++) part('plate', S.add(at(3.15 + 2.46 * j), [0, 0, -0.07]), S.mul(q, S.turn([1, 0, 0], 180)), [2.34, 2.36, 1], Object.assign({ rep: [4, 4] }, cells)); part('box', at(1.9), q, [0.9, 0.5, 0.3], grey); }
+    /* the last large wing, stuck: a strip of the torn shield holds its beam almost closed */
+    var J = S.turn([0, 0, 1], 180 - 20 * (1 - (o.wing || 0)) - 90 * (o.wing || 0)); part('box', S.add([5.6, 3.55, 0.6], S.apply(J, [4.6, 0, 0])), J, [9.4, 0.7, 0.8], { c: '#d5d9e0', r: 0.6, metal: 0.1 });
+    /* the hole, the pole and the cloth: four arms swing out, and the cloth hangs between them, never quite smooth */
+    part('box', [-0.9, 0, -3.28], null, [1.1, 1.1, 0.12], { c: '#eef1f5', r: 0.6 }); part('box', [-0.9, 0, -3.36], null, [0.42, 0.42, 0.04], { c: '#0e1116', r: 0.5 });
+    if (sh > 0) {
+      var up = Math.min(1, sh / 0.35), open = Math.max(0, Math.min(1, (sh - 0.35) / 0.65)), f = (4 + 87 * open) * D, H = -3.3 - 5.4 * up + 3.6 * Math.max(0, open - 0.55) / 0.45, id = 'sky-' + Math.round(60 * open);
+      part('rod', [-0.9, 0, (H - 3.3) / 2], null, [0.07, 0.07, Math.max(0.02, -3.3 - H)], { c: '#e6e9ee', r: 0.5, metal: 0.2 });
+      if (!P.skylab[id]) { P.skylab[id] = 1; S.shape(id, function () { var rows = [], n = 30; for (i = 0; i <= n; i++) { var row = []; for (j = 0; j <= n; j++) { var a = 2 * i / n - 1, b = 2 * j / n - 1, m = Math.max(Math.abs(a), Math.abs(b)), x = 3.35 * a, y = 3.65 * b, r = Math.sqrt(x * x + y * y), g = Math.atan2(b, a), fold = (0.09 + 0.35 * (1 - open)) * m;
+        row.push([x * Math.sin(f) + fold * 0.6 * Math.cos(g * 9), y * Math.sin(f) + fold * 0.6 * Math.sin(g * 9), -r * Math.cos(f) + fold * Math.sin(g * 14 + 1.3) + 0.09 * m * Math.sin(9 * a + 4 * b) + 0.06 * m * Math.sin(15 * b)]); } rows.push(row); } return skin(rows); }); }
+      part(id, [-0.9, 0, H], null, [1, 1, 1], { c: '#efb47a', metal: 0.3, r: 0.38, e: '#c9803c', ek: 0.12 });
+      [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (c) { var d = [3.35 * c[0] * Math.sin(f), 3.65 * c[1] * Math.sin(f), -4.95 * Math.cos(f)]; part('rod', S.add([-0.9, 0, H + 0.12], d, 0.5), S.toZ(d), [0.05, 0.05, S.len(d)], { c: '#c9ced6', r: 0.5, metal: 0.3 }); });
+    }
+    return out;
+  };
+
+
+  /* a bath: the higher the water, the more goes out below. u: the height of the water, 1 = the balance; hole: how large, 1 = as at the start; tap: how far it is open, 1 = as at the start */
+  P.bath = function (F, u, hole, tap) {
+    if (tap == null) tap = 1; var X = F.x;
+    var L = 230, R = 1010, T = 330, B = 742, q = 96, lev = B - 10 - 262 * u, tx = 366, hx = 800, w = 9 + 17 * hole, i, g, x;
+    function wall() { X.beginPath(); X.moveTo(L, T); X.lineTo(L, B - q); X.quadraticCurveTo(L, B, L + q, B); X.lineTo(R - q, B); X.quadraticCurveTo(R, B, R, B - q); X.lineTo(R, T); }
+    X.save(); g = X.createLinearGradient(0, 230, 0, lev + 6); g.addColorStop(0, 'rgba(205,238,255,.95)'); g.addColorStop(1, 'rgba(140,205,255,.8)'); X.fillStyle = g; X.fillRect(tx - 14 * tap, 226, 28 * tap, lev - 220);
+    X.save(); wall(); X.closePath(); X.fillStyle = 'rgba(255,255,255,.05)'; X.fill(); X.clip(); g = X.createLinearGradient(0, lev, 0, B); g.addColorStop(0, 'rgba(120,200,255,.9)'); g.addColorStop(1, 'rgba(36,92,190,.8)'); X.fillStyle = g; X.beginPath(); X.moveTo(L, B);
+    for (i = 0; i <= 90; i++) { x = L + (R - L) * i / 90; X.lineTo(x, lev + 4 * Math.sin(i * 0.42 + F.t * 2.6) + 9 * Math.exp(-Math.pow((x - tx) / 74, 2)) * Math.sin(F.t * 11 + i * 0.9) * tap); } X.lineTo(R, B); X.closePath(); X.fill();
+    for (i = 0; i < 9; i++) { var z = (F.t * 0.8 + i / 9) % 1; F.dot(tx + 40 * Math.sin(i * 2.4) * z, Math.min(B - 20, lev + 18 + 90 * z), 5 * (1 - z) + 1.5, '#e8f7ff', { al: 0.5 * (1 - z) }); } X.restore();
+    /* what goes out: the wider and the faster, the more */
+    var v = Math.sqrt(Math.max(0, u)); g = X.createLinearGradient(0, B, 0, B + 134); g.addColorStop(0, 'rgba(90,160,240,' + (0.35 + 0.6 * v) + ')'); g.addColorStop(1, 'rgba(120,195,255,0)'); X.fillStyle = g; X.fillRect(hx - w * (0.35 + 0.65 * v), B - 4, 2 * w * (0.35 + 0.65 * v), 138);
+    X.lineCap = 'round'; X.lineJoin = 'round'; X.lineWidth = 10; X.strokeStyle = 'rgba(255,255,255,.94)'; X.beginPath(); X.moveTo(L - 26, T); X.lineTo(L, T); X.lineTo(L, B - q); X.quadraticCurveTo(L, B, L + q, B); X.lineTo(hx - w - 7, B); X.stroke(); X.beginPath(); X.moveTo(hx + w + 7, B); X.lineTo(R - q, B); X.quadraticCurveTo(R, B, R, B - q); X.lineTo(R, T); X.lineTo(R + 26, T); X.stroke();
+    /* the tap */
+    X.lineWidth = 38; X.strokeStyle = '#aeb8c8'; X.beginPath(); X.moveTo(120, 150); X.lineTo(tx - 46, 150); X.quadraticCurveTo(tx, 150, tx, 196); X.lineTo(tx, 214); X.stroke(); X.lineWidth = 10; X.strokeStyle = 'rgba(255,255,255,.55)'; X.beginPath(); X.moveTo(120, 141); X.lineTo(tx - 46, 141); X.stroke(); X.lineWidth = 14; X.strokeStyle = '#aeb8c8'; X.beginPath(); var hd = 38 * Math.cos(2.2 * (1 - tap)); X.moveTo(236, 132); X.lineTo(236, 98); X.moveTo(236 - hd, 92); X.lineTo(236 + hd, 92); X.stroke(); X.restore(); return lev;
+  };
+
   /* a rod of iron along x with a wire around it. on: 0 to 1, how much current flows */
   P.coil = function (on) {
     var S = window.Sat3, out = [], q = S.toZ([1, 0, 0]), k; on = on || 0;
