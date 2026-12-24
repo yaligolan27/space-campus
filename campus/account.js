@@ -45,6 +45,18 @@
       else history.replaceState(null, '', location.pathname + (wantsJoin ? '#join' : ''));
     } catch (e) { /* ignore */ }
   })();
+  /* A link that invites (#/manage/links): /account/?join=<token>. The token is kept for this tab, survives the trip to Google,
+     and after the sign-in the page says who invites, to which courses, and what a manager will see. Nothing happens before the
+     person agrees. A visitor is told only that they were invited: the database answers nothing to who is not signed in. */
+  var JOIN_KEY = 'campus-join', JOIN = null, INFO = null;
+  function joinToken(t) { JOIN = t || null; try { if (t) sessionStorage.setItem(JOIN_KEY, t); else sessionStorage.removeItem(JOIN_KEY); } catch (e) { /* private mode */ } }
+  (function () {
+    var q = /[?&]join=([0-9a-f]{32})(?=&|#|$)/.exec(location.search);
+    if (q) {
+      joinToken(q[1]);
+      try { history.replaceState(null, '', location.pathname + location.search.replace(/([?&])join=[^&#]*&?/, '$1').replace(/[?&]$/, '') + location.hash); } catch (e) { /* ignore */ }
+    } else try { JOIN = sessionStorage.getItem(JOIN_KEY); } catch (e) { /* private mode */ }
+  })();
   /* the sign-in card says why the person is here. The buttons of the entry page ask for the campus itself (/), which is not a page that waits */
   /* The in-person system has its own entrance: the course's own address (vercel.json), and every link to one of its screens.
      There the sign-in carries the name of the system and leads into it. The account is the same one (the user, 2026-12-24). */
@@ -126,6 +138,7 @@
     if (!ME) { App.clear(root); look('door'); root.appendChild(signedOut()); return; }
     var p = ME.profile, next;
     if (p.status === 'blocked') return say(message('הגישה נחסמה', 'הגישה של החשבון ' + mail() + ' לקמפוס נחסמה. לשאלות אפשר לפנות לצוות הקורס.'));
+    if (JOIN) return invited();
     if (!p.registered_at) {
       if (p.status === 'pending' && ME.registration_mode === 'invite') return say(message('ההרשמה בהזמנה בלבד', 'כרגע נרשמים לקמפוס רק בהזמנה. החשבון ' + mail() + ' עוד לא הוזמן. אם זה החשבון שלך בקורס, צוות הקורס יכול להוסיף אותו.'));
       return enter();
@@ -135,6 +148,43 @@
     next = goNext(); if (next === true) return;
     App.clear(root); look(''); if (next) root.appendChild(next);
     home();
+  }
+
+  /* the invitation, read once, and the person's answer to it */
+  function invited() {
+    var t = JOIN;
+    function on(to) { joinToken(null); INFO = null; if (to) saveNext({ to: to, at: Date.now(), tries: 0, last: 0 }); }
+    if (!INFO) {
+      App.clear(root); look(''); root.appendChild(h('p', { class: 'app-load', role: 'status' }, 'פותחים את ההזמנה…'));
+      A.rpc('link_info', { p_token: t }).then(function (r) { INFO = r || { state: 'none' }; draw(); }, function (e) { if (e && e.code === 'PGRST202') { on(); draw(); } else drawError(e); });
+      return;
+    }
+    var i = INFO, names = (i.courses || []).map(function (c) { return c.title; });
+    App.clear(root); look('');
+    if (i.state !== 'open') {
+      if (i.state === 'used') { on(CAMPUS); return draw(); }
+      var go = h('button', { class: 'btn', type: 'button' }, 'להמשיך לקמפוס');
+      go.addEventListener('click', function () { on(CAMPUS); draw(); });
+      root.appendChild(h('section', { class: 'card pnl', id: 'join' }, [h('h2', {}, 'הקישור כבר לא פעיל'), h('p', { class: 'lead' }, 'אפשר לבקש קישור חדש ממי ששלח לך אותו.'), h('div', { class: 'f-actions' }, [go])]));
+      return;
+    }
+    var yes = h('button', { class: 'btn', type: 'button', 'data-join': '' }, 'להצטרף'), no = h('button', { class: 'btn ghost', type: 'button' }, 'לא להצטרף');
+    yes.addEventListener('click', function () {
+      App.run(yes, function () {
+        return A.rpc('link_join', { p_token: t }).then(function (r) {
+          var c = (r && r.courses) || [];
+          on(CAMPUS + (c.length === 1 && typeof c[0] === 'string' ? '#/course/' + c[0] : ''));
+          return load(true);
+        });
+      });
+    });
+    no.addEventListener('click', function () { on(); draw(); });
+    root.appendChild(h('section', { class: 'card pnl', id: 'join' }, [
+      h('h2', {}, i.by ? i.by + ' מזמין/ה אותך לקמפוס' : 'הוזמנת לקמפוס'),
+      names.length ? h('p', { class: 'lead' }, (names.length === 1 ? 'הקורס שייפתח לך: ' : 'הקורסים שייפתחו לך: ') + names.join(', ') + '.') : null,
+      i.manager ? h('p', {}, 'בהצטרפות נכנסים לרשימה של ' + i.manager + ', שיכול/ה לראות את השם, המייל, ההתקדמות והתוצאה הטובה ביותר שלך בכל מבחן תרגול. את התשובות עצמן לא רואים.') : null,
+      h('div', { class: 'f-actions' }, [yes, no]), h('p', { class: 'muted small' }, ['נכנסת עם ', h('bdi', {}, mail()), '.'])
+    ]));
   }
 
   /* The first sign-in: the account is registered by itself and the person goes on to the page that was asked for, or to
@@ -152,13 +202,13 @@
   function signedOut() {
     return h('div', { class: 'door' }, [
       App.signInCard({
-        title: SYSTEM ? 'כניסה למערכת' : WAITING ? 'כדי לפתוח את העמוד צריך להיכנס' : 'כניסה לקמפוס',
+        title: JOIN ? 'הוזמנת לקמפוס חלל' : SYSTEM ? 'כניסה למערכת' : WAITING ? 'כדי לפתוח את העמוד צריך להיכנס' : 'כניסה לקמפוס',
         /* the registration is open (the user, 2026-12-21): who signs in gets in at once. Whoever moves the setting back
            to "approval" changes this line with it (docs/access.md). */
-        text: NOT_IN ? 'הכניסה עם Google לא הושלמה. אפשר לנסות שוב.' : SYSTEM ? 'לחניכים ולסגל של הקורס הפרונטלי. מי שכבר נרשם לקמפוס נכנס עם אותו חשבון.' : 'חומרי הלימוד נפתחים מיד, בלי טופס הרשמה.',
+        text: NOT_IN ? 'הכניסה עם Google לא הושלמה. אפשר לנסות שוב.' : JOIN ? 'אחרי הכניסה רואים מי הזמין אותך ולאילו קורסים, ואז מחליטים.' : SYSTEM ? 'לחניכים ולסגל של הקורס הפרונטלי. מי שכבר נרשם לקמפוס נכנס עם אותו חשבון.' : 'חומרי הלימוד נפתחים מיד, בלי טופס הרשמה.',
         foot: 'נשמרים השם והמייל מחשבון Google. לא כותבים באתר מידע מסווג.',
         footUser: 'נשמרים השם והמייל מחשבון Google, או שם המשתמש. לא כותבים באתר מידע מסווג.',
-        onUser: function () { if (!wantsJoin && !readNext()) toCampus(); root.setAttribute('aria-busy', 'true'); return load(true); }
+        onUser: function () { if (!wantsJoin && !JOIN && !readNext()) toCampus(); root.setAttribute('aria-busy', 'true'); return load(true); }
       }),
       h('p', { class: 'agree' }, [SYSTEM ? 'בכניסה למערכת מסכימים ל' : 'בכניסה לקמפוס מסכימים ל', legal('terms', 'תנאי השימוש'), ' ול', legal('privacy', 'מדיניות הפרטיות'), '.']),
       privacy(false)
@@ -475,7 +525,7 @@
         /* these two lines, and the one on a course in a classroom below, are word for word the lines of the list in the
            settings of the app (PRIVACY in maslul/app.js): keep them alike (tools/e2e_accounts.mjs compares them) */
         h('li', {}, 'אחראי/ת של קורס דיגיטלי רואה את השם, המייל וההתקדמות של מי שרשום לקורס שלו או ביקש גישה אליו, ולא יותר.'),
-        h('li', {}, 'מפקד/ת בקמפוס רואה את השם, המייל וההתקדמות בקורסים הדיגיטליים של האנשים שצורפו אליו: נושאים ופרקים שהושלמו, ימי הלימוד האחרונים והרצף. מי המפקדים שלך כתוב ב"ההתקדמות שלי".'),
+        h('li', {}, 'מנהל/ת שצורפת לרשימה שלו/ה רואה את השם, המייל, ההתקדמות בקורסים הדיגיטליים, ימי הלימוד האחרונים, הרצף, והתוצאה הטובה ביותר בכל מבחן תרגול. את התשובות עצמן לא רואים. מי המנהלים שלך כתוב ב"ההתקדמות שלי".'),
         h('li', {}, 'בקשת הצטרפות לקורס פרונטלי: התפקיד שביקשת' + (asksMore() ? ' ומה שמילאת בה' : '') + '. רואים אותה מפקדי הקורס.'),
         h('li', {}, 'אחרי אישור לקורס פרונטלי: המפקד/ת האישי/ת והסגל הבכיר רואים את כל התוצאות, גם של התרגול היומי, את ההתקדמות ואת הנוכחות, ונעזרים בהן בהערכה. אף תוצאה אינה ציון רשמי בקורס. הם יכולים גם לרשום הערות, כמו פטורים ואישורים.'),
         h('li', {}, 'נוכחות: נשמר רק אם סומנת באזור הבסיס ומתי. המיקום עצמו לא נשמר, ואין מעקב אחרי המיקום שלך.'),

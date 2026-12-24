@@ -198,6 +198,11 @@ def summary(courses: list) -> str:
     return "\n".join(rows)
 
 
+def prefix_of(cid: str) -> str:
+    f = ROOT / "courses" / cid / "course.json"
+    return ((json.loads(f.read_text(encoding="utf-8")).get("campus") or {}).get("prefix") or "") if f.is_file() else ""
+
+
 def write_migration(courses: list, version: str = None) -> Path:
     stamp = version or datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     last = newest_migration()
@@ -219,6 +224,9 @@ def write_migration(courses: list, version: str = None) -> Path:
         while f"${tag}$" in text:
             tag += "x"
         body.append(f"select campus_private.catalog_apply(${tag}${text}${tag}$::jsonb);")
+        pre = prefix_of(c["course"]["id"])
+        if pre:       # the chapters of a learner's record are named by it (ap01): campus_private.dig_chapters()
+            body.append(f"update campus.courses set settings = settings || '{{\"prefix\": \"{pre}\"}}'::jsonb where course_id = '{c['course']['id']}';")
     out.write_text("\n".join(body) + "\n", encoding="utf-8")
     return out
 
