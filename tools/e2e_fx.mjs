@@ -1,5 +1,5 @@
 /* The sounds and the visual effects of the site (maslul/fx.js, fx.css), in a real browser on the built site.
-     node tools/e2e_fx.mjs        after: bash tools/build_web.sh
+     node tools/e2e_fx.mjs [--only 9,10]        after: bash tools/build_web.sh
    The script serves dist/ itself; the sign-in library is replaced by a stand-in, as in tools/e2e_maslul.mjs.
    What it checks:
      1. the sound switch: a row of the settings screen, a button at the top of a run of questions (the practice, an exam)
@@ -17,7 +17,10 @@
         lesson that rolls to the next passage and not with a key, none of it with "reduce motion"
      9. the depth of the photographs (maslul/depth.js): it comes after the photograph and stands exactly on it, the camera goes with
         the mouse and with the scroll, nothing is drawn while nothing moves; none without a graphics card, on a screen with no
-        photograph, or with "reduce motion"; a driver that stopped leaves the photograph */
+        photograph, or with "reduce motion"; a driver that stopped leaves the photograph
+    10. the way between two screens: a photograph is behind it at every moment, into a topic and out of it; the window, the half or
+        the Moon that was pressed goes on into the next screen; a chapter that is slow says so and one that did not come can be
+        asked for again; on a phone the film stands at the top and the photograph under it */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { readFile, stat } from 'node:fs/promises';
@@ -42,6 +45,7 @@ const server = createServer(async (req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const BASE = 'http://127.0.0.1:' + server.address().port;
 
+const only = process.argv.indexOf('--only'), WANT = only > 0 ? process.argv[only + 1].split(',') : null, want = (n) => !WANT || WANT.includes(String(n));
 let pass = 0, fail = 0;
 function check(name, ok, detail) { if (ok) pass++; else { fail++; console.log('  FAIL  ' + name + (detail ? '   ' + detail : '')); } }
 const J = JSON.stringify;
@@ -105,7 +109,7 @@ const lesson = '#/lesson/' + ch2.id + '/L3', STEPS = JSON.parse(await readFile(j
 async function toStep(page, n) { await page.evaluate((h) => { location.hash = h; }, lesson + '/s' + n); await page.waitForSelector(READ, { state: 'attached', timeout: 15000 }); await tick(page, 60); await still(page); }
 
 /* 1 + 2: the switch and the presses, on a wide screen */
-{
+if (want(1)) {
   const v = await open('#/'), p = v.page;
   check('motion allowed: the page is marked for effects', await p.evaluate(() => document.documentElement.classList.contains('fx-on')));
   check('nothing sounds before the first press', J(await log(p)) === '[]');
@@ -132,7 +136,7 @@ async function toStep(page, n) { await page.evaluate((h) => { location.hash = h;
 }
 
 /* 3 + 4: answers in a topic (the question that closes a step, the guess that opens one), and the end of the topic (its short quiz) */
-if (forms.length) {
+if (want(3) && forms.length) {
   const v = await open('#/course/apollo'), p = v.page;
   await p.waitForSelector('.chs .on'); await toStep(p, 1);
   check('a step closes with a question', await turnTo(p, 'ask')); await clear(p);
@@ -181,7 +185,7 @@ if (forms.length) {
 }
 
 /* 5: the daily practice (the flame) and a practice exam passed (the fanfare) */
-{
+if (want(5)) {
   const v = await open('#/practice/go'), p = v.page;
   await p.waitForSelector('#ask .q-t', { timeout: 10000 });
   const n = +await p.getAttribute('.ptop .left', 'aria-valuemax');
@@ -219,7 +223,7 @@ if (forms.length) {
 }
 
 /* 6: "reduce motion" */
-if (forms.length) {
+if (want(6) && forms.length) {
   const v = await open(lesson + '/s99', { still: true }), p = v.page;
   check('reduce motion: the page is not marked for effects', !(await p.evaluate(() => document.documentElement.classList.contains('fx-on'))));
   await takeQuiz(p, allQ, 'right');
@@ -231,7 +235,7 @@ if (forms.length) {
   await v.ctx.close();
 }
 /* 6b: whoever works from the keyboard sees where things are, not how they got there */
-if (forms.length) {
+if (want(6) && forms.length) {
   const v = await open(lesson + '/s99'), p = v.page;
   for (let j = 0; j < 5; j++) { await turnTo(p, 'quiz', '[data-bq="' + j + '"]'); await answer(p, allQ, 'right'); }
   await turnTo(p, 'score'); await p.focus(READ + ' [data-do="send"]'); await p.keyboard.press('Enter'); await p.waitForSelector('.les-score.ok'); await tick(p, 60);
@@ -241,7 +245,7 @@ if (forms.length) {
 
 /* 8: the small motions (fx.css, the top of the file): what moves, which way, and what must stay still */
 const moving = (p, sel) => p.evaluate((q) => document.getAnimations().filter((a) => a.effect.target.matches(q)).map((a) => a.animationName || a.transitionProperty || 'waapi'), sel);
-{
+if (want(8)) {
   const v = await open('#/'), p = v.page;
   check('a screen that opens with the page itself does not animate', !(await moving(p, '#main > *')).length);
   await p.click('#bar a.nav-i[href="#/practice"]'); await p.waitForSelector('#main.plc');      /* the click returns before the new screen is drawn */
@@ -270,7 +274,7 @@ const moving = (p, sel) => p.evaluate((q) => document.getAnimations().filter((a)
   check('no errors', !v.errors.length, v.errors.join(' | '));
   await v.ctx.close();
 }
-{
+if (want(8)) {
   const v = await open(lesson + '/s1', { width: 390 }), p = v.page, top = () => p.evaluate(() => Math.round(document.querySelector('.les-roll').scrollTop));
   await p.waitForSelector(READ, { state: 'attached' }); await tick(p, 900);
   const y0 = await top(), seen = await p.evaluate(() => new Promise((ok) => {
@@ -289,7 +293,7 @@ const moving = (p, sel) => p.evaluate((q) => document.getAnimations().filter((a)
   check('no errors', !v.errors.length, v.errors.join(' | '));
   await v.ctx.close();
 }
-{
+if (want(8)) {
   const v = await open('#/', { still: true }), p = v.page;
   await p.click('.crs[aria-pressed="false"][data-course]'); await tick(p, 40);
   check('reduce motion: another photograph is simply there', !(await moving(p, '#bg img')).length);
@@ -301,7 +305,7 @@ const moving = (p, sel) => p.evaluate((q) => document.getAnimations().filter((a)
 }
 
 /* 7: widths. The widths of one screen are looked at side by side */
-for (const hash of ['#/', '#/course/apollo', lesson, '#/practice', '#/practice/go', '#/exam/' + ch1.id, '#/settings']) {
+if (want(7)) for (const hash of ['#/', '#/course/apollo', lesson, '#/practice', '#/practice/go', '#/exam/' + ch1.id, '#/settings']) {
   await Promise.all([320, 360, 390, 760, 900, 1100, 1440].map(async (width) => {
     const v = await open(hash, { width }), p = v.page;
     await tick(p, 250);
@@ -318,13 +322,13 @@ for (const hash of ['#/', '#/course/apollo', lesson, '#/practice', '#/practice/g
 
 /* 9: the depth of the photographs. A robot has no graphics card, so there the campus keeps the plain photograph; a browser of its
    own draws it in software, slowly, and only when the page is told to (campus:depth) */
-{
+if (want(9)) {
   const v = await open('#/'), p = v.page;
   await tick(p, 1400);
   check('no graphics card: the photograph stands alone', await p.locator('#bg img.on').count() === 1 && !(await p.locator('canvas.depth').count()));
   await v.ctx.close();
 }
-{
+if (want(9)) {
   const gl = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const st = (p) => p.evaluate(() => window.CampusDepth.state());
   const drawn = (p) => p.waitForSelector('canvas.depth.on', { state: 'attached', timeout: 20000 }).then(() => true, () => false);
@@ -365,6 +369,92 @@ for (const hash of ['#/', '#/course/apollo', lesson, '#/practice', '#/practice/g
     await v.ctx.close();
   }
   await gl.close();
+}
+
+/* 10: the way between two screens (app.js: photo(), "the way into a topic", moonGoes()). light: how much of the screen a photograph
+   covers, the least of all the frames from a press until the next screen stands: 1 is a photograph at every moment, 0 a dark one */
+const light = async (p, press, ms = 1500) => {
+  await p.evaluate((ms) => {
+    const seen = (e) => { let o = 1; for (let x = e; x && x.nodeType === 1; x = x.parentElement) { const s = getComputedStyle(x); if (s.display === 'none' || s.visibility === 'hidden') return 0; o *= +s.opacity; } return o; };
+    const t0 = performance.now(); let low = 1, at = 0;
+    window.__light = new Promise((ok) => (function f() {
+      const l = 1 - [...document.querySelectorAll('#bg img,.les-bg img,.win img')].reduce((a, e) => a * (1 - seen(e)), 1), t = performance.now() - t0;
+      if (l < low) { low = l; at = t; }
+      if (t < ms) requestAnimationFrame(f); else ok({ low: +low.toFixed(2), at: Math.round(at) });
+    })());
+  }, ms);
+  await press(); return p.evaluate(() => window.__light);
+};
+const goes = (p) => p.evaluate(() => document.getAnimations().filter((a) => /^fx-(open|wide|widen|fly|rise)$/.test(a.animationName) || /^(transform|clip-path)$/.test(a.transitionProperty)).map((a) => a.animationName || a.transitionProperty));
+const inTopic = (p) => p.waitForSelector('.les:not(.over) ' + READ, { state: 'attached', timeout: 15000 });
+const main = '.lead .btn';
+if (want(10)) {
+  for (const width of [1440, 390]) {
+    const v = await open('#/course/apollo', { width }), p = v.page, w = width + ': '; await p.waitForSelector('#bg img.on', { state: 'attached' }); await tick(p, 900);
+    const a = await light(p, () => p.click(main)); await inTopic(p);
+    check(w + 'into a topic: a photograph is there at every moment', a.low > 0.9, J(a));
+    check(w + 'the topic is here, and nothing waits any more', await p.evaluate(() => !document.querySelector('#app').hasAttribute('aria-busy') && !document.querySelector('#app.leaving')));
+    await tick(p, 700); check(w + 'the photograph of the screen before is gone behind it', await p.locator('#bg img').count() === 0);
+    if (width < 760) {
+      const box = () => p.evaluate(() => { const r = (q) => { const e = document.querySelector(q); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; }; return { film: r('.k-film video'), bar: r('.les-top'), pic: r('.les-bg'), h: innerHeight }; });
+      await p.evaluate((h) => { location.hash = h; }, '#/lesson/' + ch2.id + '/open'); await p.waitForSelector('[data-k="film"] .k-film video', { state: 'attached', timeout: 15000 }); await tick(p, 900);
+      const f = await box();
+      check(w + 'the film stands at the top, right under the bar, and the photograph fills the screen under it', !!f.film && Math.abs(f.film[0] - f.bar[1]) <= 24 && f.pic[0] > 100 && f.pic[0] < f.film[1] && f.pic[1] >= f.h - 1, J(f));
+      await turnTo(p, ''); await p.keyboard.press('ArrowLeft'); await tick(p, 800);
+      const g = await box(); check(w + 'where the reading begins the photograph is at the top again', await at(p) === 'film' || g.pic[0] === 0, J([await at(p), g]));
+    }
+    const b = await light(p, () => p.click('.les-back')); await p.waitForSelector('.course ' + main);
+    check(w + 'out of a topic: a photograph is there at every moment', b.low > 0.9, J(b));
+    check(w + 'no errors', !v.errors.length, v.errors.join(' | '));
+    await v.ctx.close();
+  }
+  {                                              /* a round window, on the way to a chapter; the Moon, on the way to the practice */
+    const v = await open('#/me'), p = v.page; await p.waitForSelector('.mc-l a[data-ch]'); await tick(p, 300);
+    await p.click('.mc-l a[data-ch="' + ch1.id + '"]'); await p.waitForSelector('#bg img.open', { state: 'attached', timeout: 5000 }).catch(() => {});
+    check('a window of a chapter on "my progress" opens into its photograph', (await goes(p)).includes('fx-open'), J(await goes(p)));
+    await p.waitForSelector('.chs .on'); await tick(p, 900);
+    check('and the wheel stands at that chapter', await p.locator('.chs .on').getAttribute('data-ch') === ch1.id);
+    await p.click('#bar a.nav-i[href="#/"]'); await p.waitForSelector('.day .moon'); await tick(p, 900);
+    const far = await p.evaluate(async () => {
+      const a = document.querySelector('.day .moon').getBoundingClientRect(); document.querySelector('#bar a.nav-i[href="#/practice"]').click();
+      for (let i = 0; i < 60 && !document.querySelector('.moon.fly'); i++) await new Promise(requestAnimationFrame);
+      const m = document.querySelector('.moon.fly'); if (!m) return null;
+      const f = m.getAnimations().find((x) => x.animationName === 'fx-fly'); f.pause(); f.currentTime = 0; const b = m.getBoundingClientRect(); f.play();
+      return [a.x - b.x, a.y - b.y, a.width - b.width].map(Math.round);
+    });
+    check('the small Moon of the home goes on to the practice from the place where it stood', !!far && far.every((d) => Math.abs(d) <= 1), J(far));
+    await tick(p, 900); check('and then it simply stands there', !(await goes(p)).length && await p.locator('.moon.fly').count() === 0, J(await goes(p)));
+    check('no errors', !v.errors.length, v.errors.join(' | '));
+    await v.ctx.close();
+  }
+  for (const width of [1440, 390]) {             /* the first press of a new learner */
+    const v = await open('#/', { width, store: { 'etz7-state:solo': '' } }), p = v.page, w = width + ', a first visit: '; await p.waitForSelector('.pick .win .btn'); await tick(p, 600);
+    let name = ''; const a = await light(p, async () => { await p.click('.pick .win:nth-of-type(2) .btn'); await p.waitForSelector('#bg img.widen', { state: 'attached', timeout: 3000 }).catch(() => {}); name = J(await goes(p)); });
+    check(w + 'the half that was pressed widens to the whole screen', name.includes('fx-widen'), name);
+    check(w + 'a photograph is there at every moment', a.low > 0.9, J(a));
+    await inTopic(p); check(w + 'and the chapter opens', /^#\/lesson\/\w+\/open/.test(await p.evaluate(() => location.hash)));
+    check(w + 'no errors', !v.errors.length, v.errors.join(' | '));
+    await v.ctx.close();
+  }
+  {                                              /* nothing is on its way for whoever works from the keyboard, or asked for less motion */
+    const v = await open('#/course/apollo'), p = v.page; await tick(p, 900); await p.focus(main); await p.keyboard.press('Enter'); await inTopic(p);
+    check('from the keyboard a topic is simply there', !(await goes(p)).length, J(await goes(p))); await v.ctx.close();
+    const c = await open('#/course/apollo', { still: true }), q = c.page; await tick(q, 900); await q.click(main); await inTopic(q);
+    check('reduce motion: a topic is simply there', !(await q.evaluate(() => document.getAnimations().length))); await c.ctx.close();
+  }
+  {                                              /* a slow network, and one that fell. Nothing is fetched ahead (saveData), so the press waits for the chapter */
+    const v = await open('#/course/apollo'), p = v.page; let how = 'slow';
+    await v.ctx.addInitScript(() => Object.defineProperty(navigator, 'connection', { get: () => ({ saveData: true }) }));
+    await v.ctx.route('**/lessons/apollo/' + ch2.id + '.json*', async (r) => { if (how === 'down') return r.abort(); if (how === 'slow') await new Promise((ok) => setTimeout(ok, 1800)); return r.continue(); });
+    await p.reload(); await p.waitForSelector(main); await tick(p, 900);
+    const a = await light(p, async () => { await p.click(main); await p.waitForSelector('.les.over .app-load', { timeout: 3000 }).catch(() => {}); });
+    check('a chapter that is slow: its name and a word that it is loading, over a photograph', await p.locator('.les.over .app-load').count() === 1 && a.low > 0.9 && await p.getAttribute('#app', 'aria-busy') === 'true', J(a));
+    await inTopic(p); check('and then it is here', await p.locator('.app-load').count() === 0 && await p.getAttribute('#app', 'aria-busy') === null);
+    how = 'down'; await p.goto(BASE + '/maslul/#/course/apollo'); await p.reload(); await p.waitForSelector(main); await tick(p, 600); await p.click(main); await p.waitForSelector('[data-retry]', { timeout: 8000 }).catch(() => {});
+    check('a chapter that did not come says so, with a way to ask again and a way back', await p.locator('[data-retry]').count() === 1 && await p.locator('.les-back').count() === 1 && await p.getAttribute('#app', 'aria-busy') === null);
+    how = ''; await p.click('[data-retry]'); await inTopic(p); check('asked again, it is here', await p.locator('[data-retry]').count() === 0);
+    await v.ctx.close();
+  }
 }
 
 await browser.close();

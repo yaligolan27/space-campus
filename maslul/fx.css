@@ -39,6 +39,19 @@
 .fx-on #main.fx-enter>:nth-child(n+5){animation-delay:90ms}
 @keyframes fx-rise{from{opacity:0;transform:translateY(8px)}}
 
+/* a topic is on its way: the words of the screen before it go, and its photograph stays behind them (lesWay() in app.js). Then the
+   photograph of the topic comes over it, and only when it is there the ground of the topic closes behind it: never dark between */
+.fx-on:not(.fx-key) #app.leaving>*{opacity:0;transition:opacity var(--t-pop) var(--ease-out)}
+.fx-on .les:not(.over){transition:background-color var(--t-scene) var(--ease-out)}
+.fx-on .les:not(.over):has(>.photo){transition:background-color 0s var(--t-scene)}
+.fx-on:not(.fx-key) .les-top>*{animation:fx-in var(--t-panel) var(--ease-out) backwards}
+.slow .les-back{animation:none!important}      /* it stood there while the topic was coming */
+.fx-on #main.les-col.fx-enter>:not([data-now],[data-now]+*){animation:none}      /* of the many passages only what is seen */
+/* the Moon goes on from screen to screen, from where it stood to its new place (moonGoes() in app.js) */
+.fx-on .fly{animation:fx-fly var(--t-scene) var(--ease-in-out)}
+.fx-on #main.fx-enter>:has(.fly){animation:none}
+@keyframes fx-fly{from{transform:translate(var(--x),var(--y)) scale(var(--s))}}
+
 /* the next step of a lesson, the next question: it comes from the side the reading goes to (left), and back from the other */
 .fx-on .rk-av img{transition:opacity var(--t-move) var(--ease-out)}      /* Riki's mood on her own screens */
 .fx-on .fx-next{animation:fx-side var(--t-move) var(--ease-out);--fx-x:-14px}
@@ -53,11 +66,17 @@
 .fx-on .mc-l>li>:is(a,button):active .pw{transform:scale(.97)}
 
 /* the photograph behind the screen turns into the next one. When a round window was pressed, its photograph opens out of it: the
-   same picture grows from the place and the size of the window until it fills the screen (photo() in app.js measures them) */
+   same picture grows from the place and the size of the window, a circle all the way, and then widens to the sides until it fills
+   the screen (photo() in app.js measures them) */
 .fx-on #bg img{transition:opacity var(--t-scene) var(--ease-out)}
 .fx-on .depth{transition:opacity var(--t-move) var(--ease-out)}
-.fx-on #bg img.open{transition:none;animation:fx-open var(--t-scene) var(--ease-in-out)}
-@keyframes fx-open{from{transform:translate(var(--x),var(--y)) scale(var(--s));clip-path:circle(var(--r))}to{transform:none;clip-path:circle(var(--e))}}
+.fx-on #bg img.open{transition:none;animation:fx-open var(--t-scene) var(--ease-in-out),fx-wide calc(var(--t-scene)*.5) var(--ease-in-out) calc(var(--t-scene)*.5) backwards}
+@keyframes fx-open{from{transform:translate(var(--x),var(--y)) scale(var(--s))}}
+@keyframes fx-wide{from{clip-path:circle(var(--r))}to{clip-path:circle(var(--e))}}
+/* the first visit: the half that was pressed is the photograph of the whole screen (widen() in app.js) */
+.fx-on #bg img.widen{transition:none;animation:fx-widen var(--t-scene) var(--ease-in-out) both}
+.fx-on #bg:has(.widen)::after{animation:fx-in var(--t-scene) var(--ease-in-out)}      /* the shade for the words comes with it */
+@keyframes fx-widen{from{transform:translate(var(--x),var(--y)) scale(var(--s));clip-path:inset(var(--a))}to{transform:none;clip-path:inset(var(--z))}}
 /* the words of a course or a chapter that was picked take the place of the ones before (swap() in app.js) */
 .fx-on .lead{transition:opacity var(--t-pop),transform var(--t-pop) var(--ease-out)}
 .fx-on .lead.swap{opacity:0;transform:translateY(8px)}
@@ -109,6 +128,8 @@
 /* a lesson (lesson.js): the words come in and go out with the scroll itself (paint() there), so nothing here moves them. The
    picture behind them turns slowly into the next one, with light only, and the segment of the bar fills */
 .fx-on :is(.les-bg,.les-bg img){transition:opacity var(--t-scene) var(--ease-out),visibility var(--t-scene)}
+.fx-on:not(.fx-key) :is(.les-bg,.les-edge,#bg){transition:opacity var(--t-scene) var(--ease-out),visibility var(--t-scene),transform var(--t-scene) var(--ease-in-out)}      /* on a phone it stands lower while the film is there */
+.fx-on :is(#bg,.les-bg)[data-now]{transition:none}
 .fx-on .les-bg::before{transition:opacity var(--t-scene) var(--ease-out)}
 .fx-on :is(.les-stage,.les-front){transition:opacity var(--t-scene) var(--ease-out),visibility var(--t-scene)}
 .fx-on .les-col{transition:opacity var(--t-pop) var(--ease-out)}
@@ -117,6 +138,7 @@
 .fx-on:not(.fx-key) :is(#bg,.les-bg)[data-lid]:not([data-now]){transition:transform var(--t-shut) var(--ease-in-out),clip-path calc(var(--t-shut)*.5) var(--ease-in-out),opacity var(--t-scene) var(--ease-out)}
 .fx-on:not(.fx-key) :is(#bg,.les-bg)[data-lid="open"]:not([data-now]){transition-delay:0s,calc(var(--t-shut)*.5),0s}      /* round first and then away; back, and only then wide: what moves is always a circle */
 .fx-on:not(.fx-key) :is(#bg,.les-bg)::after{transition:opacity var(--t-move) var(--ease-out)}
+.fx-on:not(.fx-key) [data-k="film"] :is(#bg,.les-bg)::after{transition:opacity var(--t-scene) var(--ease-out) calc(var(--t-scene)*.6)}      /* it lights up when it is there */
 .fx-on:not(.fx-key) :is(#bg,.les-bg)[data-lid="shut"]:not([data-now])::after{transition-delay:calc(var(--t-shut)*.5)}
 .fx-on:not(.fx-key) :is(#bg,.les-bg)[data-lid="open"]:not([data-now])::after{transition-delay:calc(var(--t-shut)*.2)}
 .fx-on:not(.fx-key) .rim{transition:opacity var(--t-pop) var(--ease-out),visibility var(--t-pop)}
@@ -127,7 +149,7 @@
 .fx-on:not(.fx-key) .rim .now .p{animation:fx-ring var(--t-scene) var(--ease-in-out) var(--t-shut) backwards}
 @keyframes fx-ring{from{stroke-dasharray:var(--was,0) 100}}
 .fx-on .les-top::before{transition:opacity var(--t-move) var(--ease-out)}
-.fx-on .les-prog i::after{transition:transform var(--t-panel) var(--ease-out),background-color var(--t-panel)}
+.fx-on .les-prog:not(.new) i::after{transition:transform var(--t-panel) var(--ease-out),background-color var(--t-panel)}
 .fx-on .les-down{transition:opacity var(--t-panel) var(--ease-out),visibility var(--t-panel)}
 .fx-on:not(.fx-key) .les-down .ic{animation:fx-dip .9s var(--ease-in-out) 1.4s 2}      /* twice, and then it is quiet */
 @keyframes fx-dip{50%{transform:rotate(-90deg) translateX(-6px)}}

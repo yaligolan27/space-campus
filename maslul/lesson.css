@@ -36,7 +36,11 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
 .les-bg::before{background:var(--veil2);opacity:0}
 .les-bg::after{background:linear-gradient(270deg,var(--veil),var(--veil2) 34%,var(--veil3) 49%,var(--veil4) 62%,var(--veil0) 80%),linear-gradient(180deg,var(--veil3),var(--veil0) 22%)}
 .wide .les-bg::before{opacity:1}
+.les-page[data-k="film"] .les-bg::before{opacity:.45}      /* the film has a picture of its own, and round it the photograph of the topic is seen */
 .photo .les-bg,.les-page:not(.staged) .les-bg{opacity:1}
+/* on the way in the photograph of the screen before is still behind everything (#bg), until the first one of the topic is here */
+.les.over{background:transparent}
+.les.over .les-page :is(.les-bg,.les-down){opacity:0}
 /* the end of a topic: its photograph went back into its window (stand() in lesson.js), and behind it is the chapter, far and dark */
 .les-bg[data-lid="shut"]::before,.les-bg[data-lid="shut"]::after{opacity:0}
 .les .beyond{visibility:hidden}
@@ -59,7 +63,7 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
 .les-p+.les-p{margin-top:var(--air)}                          /* paragraphs of one text stand close to each other (the user, 2026-12-24) */
 .les-p+.les-p.far{margin-top:var(--step)}                     /* a new step, a question and its answer, a challenge: lesson.js, TEXT */
 .les-p:is(:first-child,:last-child){min-height:var(--h,100svh);display:grid;grid-template-columns:minmax(0,1fr);align-content:center;padding-top:var(--barh)}
-.les-p:last-child:not(.wide){align-content:start;padding-top:0;min-height:0;padding-bottom:calc((var(--h,100svh) - var(--barh))/2 - 80px)}      /* room to bring the last words to the line, and no hole before them */
+.les-p:last-child:not(.wide,:first-child){align-content:start;padding-top:0;min-height:0;padding-bottom:calc((var(--h,100svh) - var(--barh))/2 - 80px)}      /* room to bring the last words to the line, and no hole before them */
 .les-p.wide{width:auto;min-height:var(--h,100svh);display:grid;grid-template-columns:minmax(0,1fr);align-content:center;padding:calc(var(--barh) + 10px) clamp(16px,2.6vw,40px) 44px}
 .les-p:has(.les-def){position:relative;z-index:5}
 .les-in{position:relative;isolation:isolate;pointer-events:auto;font-size:clamp(19px,1.6vw,25px);line-height:1.58}
@@ -121,7 +125,7 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 .les-in .xt.on{background:var(--pris);text-decoration-color:var(--ink)}
 @media (hover:hover){.les-in a.apx-set:hover{background:var(--suns)}.les-in .xt:hover{background:var(--pris)}.les-top :is(a,button):hover,.les .les-a:hover{color:var(--suni)}}
 /* the meaning of a word that was pressed: a small box at the word itself, over the text, so that nothing moves */
-.les-def{position:absolute;z-index:4;box-sizing:border-box;width:min(360px,100%);padding:16px 20px 10px;border-radius:20px;background:color-mix(in srgb,var(--sf2) calc(var(--glass-a) + 14%),transparent);-webkit-backdrop-filter:var(--glass-f);backdrop-filter:var(--glass-f);box-shadow:0 18px 50px var(--drop),inset 0 0 0 1px var(--line);font-size:17px;line-height:1.55;color:var(--ink2)}
+.les-def{position:absolute;z-index:4;box-sizing:border-box;width:min(360px,100%);padding:16px 20px 10px;border-radius:20px;background:color-mix(in srgb,var(--sf2) calc(var(--glass-a) + 14%),transparent);-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:var(--glass-f);box-shadow:0 18px 50px var(--drop),inset 0 0 0 1px var(--line);font-size:17px;line-height:1.55;color:var(--ink2)}
 .les-def p+p{margin-top:.25em!important}
 .les-def b{font-size:1.12em;font-weight:600;color:var(--ink)}
 .les-def .les-a{display:inline-flex;align-items:center;min-height:44px;margin-top:2px;font-weight:500}
@@ -251,7 +255,7 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 
 /* ---- the two panels: the contents over the words, the glossary from the other side ---- */
 .toc-scrim,.gl-scrim{position:fixed;inset:0;z-index:38;background:var(--veil3)}
-.toc,.gl{position:fixed;z-index:39;inset-block:0;box-sizing:border-box;width:min(460px,92vw);padding:calc(14px + env(safe-area-inset-top,0px)) clamp(18px,2.6vw,40px) calc(30px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;background:var(--glass);-webkit-backdrop-filter:var(--glass-f);backdrop-filter:var(--glass-f);box-shadow:0 0 70px var(--drop),inset var(--side) 0 0 var(--rim)}
+.toc,.gl{position:fixed;z-index:39;inset-block:0;box-sizing:border-box;width:min(460px,92vw);padding:calc(14px + env(safe-area-inset-top,0px)) clamp(18px,2.6vw,40px) calc(30px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;background:var(--glass);-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:var(--glass-f);box-shadow:0 0 70px var(--drop),inset var(--side) 0 0 var(--rim)}
 .toc{--side:1px;inset-inline-start:0}
 .gl{--side:-1px;inset-inline-end:0;display:flex;flex-direction:column;padding-bottom:0;overflow:hidden}
 :is(.toc,.gl,.toc-scrim,.gl-scrim)[hidden]{display:none}
@@ -331,6 +335,9 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
   .les-down span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 }
 
+/* on a phone the photograph of the screen before goes down with it (below: [data-k="film"]) */
+@media (max-width:620px){:root:has(.les:not(.over)>[data-k="film"]) #bg{transform:translateY(24svh)}}
+
 /* ================= the picture above the words: a phone, a tall window ================= */
 @media (max-width:620px),(max-aspect-ratio:1/1){
   .les{--barh:calc(56px + env(safe-area-inset-top,0px));--col:100%;--gap:0px;--air:32px;--step:80px;
@@ -343,8 +350,16 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
   .les-prog{gap:4px}
   .les-prog i{height:3px}
   /* the photograph stands behind the words and is gone into the dark where they are read */
-  .les-bg{inset:0 0 auto;height:76svh}
+  .les-bg{inset:0 0 auto;height:76svh}.les-bg::before,.les-bg::after{inset:0 0 -1px}      /* a part of a pixel at its edge would be left without the shade */
   .les-bg::after{background:linear-gradient(180deg,var(--veil2),var(--veil0) 24%),linear-gradient(0deg,var(--bg) 4%,var(--veil2) 26%,var(--veil0) 62%)}
+  /* the film stands at the top of the screen, its words under it, and below them the photograph is seen as it is: it goes down for
+     the film and comes back up when the reading begins, and so does the soft edge above it (.les-edge) */
+  .les-edge{position:absolute;inset:0 0 auto;height:96px;background:linear-gradient(180deg,var(--bg),var(--veil0))}
+  .shut .les-edge{opacity:0}
+  .les:not(.over)>[data-k="film"] :is(.les-bg:not([data-lid]),.les-edge){transform:translateY(24svh)}
+  .les-page[data-k="film"] .les-bg::before{opacity:.12}
+  .les:not(.over)>[data-k="film"] .les-bg::after{opacity:0}
+  [data-k="film"]>.les-down::before{content:"";position:absolute;z-index:-1;inset:-34px -50vw calc(-8px - env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,var(--veil),var(--veil3) 58%,var(--veil0));pointer-events:none}
   .pho:not(.wide)>.les-in::before{content:"";position:absolute;inset:-54px -20px -40px;z-index:-1;background:linear-gradient(180deg,var(--veil0),var(--veil2) 54px,var(--veil2) calc(100% - 40px),var(--veil0))}
   /* the panel of the simulation: the words pass under it */
   .les-front{z-index:3;height:calc(var(--barh) + var(--scene));background:var(--bg)}
@@ -359,7 +374,7 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
   .les-roll::-webkit-scrollbar{display:none}
   .les-p{padding-inline:20px}
   .les-p:first-child:not(.wide){align-content:end;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
-  .les-p:last-child:not(.wide){min-height:calc(var(--h,100svh)*.62);padding-bottom:0}
+  .les-p:last-child:not(.wide,:first-child){min-height:calc(var(--h,100svh)*.62);padding-bottom:0}
   .les-p.wide{padding:calc(var(--barh) + 8px) 20px 40px}
   .les-in{font-size:19px;line-height:1.5}
   .les-in h1{font-size:35px}
@@ -378,8 +393,10 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
   .les-1 .btn{flex:1 1 100%;min-width:0;white-space:normal}
   .ck .les-1 .btn,.les-1 .les-whole{flex:0 0 auto}
   .les-1 .les-whole{display:inline-flex}
-  .les-p.k-film{align-content:center;padding-top:calc(var(--barh) - 3svh)}
-  .k-film .les-in{gap:22px;padding-bottom:56px}
+  .les-p.k-film{align-content:start;padding-top:var(--barh)}
+  .k-film .les-in{gap:0;padding-bottom:56px}
+  .les-vw{position:relative;justify-self:stretch;padding-top:20px}
+  .les-vw::before{content:"";position:absolute;inset:0 -20px -60px;z-index:-1;background:linear-gradient(180deg,var(--veil),var(--veil2) 52%,var(--veil0))}
   .les-v{width:100vw;margin-inline:-20px}
   .les-v video{border-radius:0}
   .les-vw h1{font-size:27px}

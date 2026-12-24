@@ -22,13 +22,19 @@
 }
 /* a sheet that lies over the photograph (the menu under the letter, the contents and the glossary of a lesson, a box of a word, a
    dialog): the photograph is felt through it, soft, and the words on it are read whatever stands behind. Where less transparency
-   was asked for, or the browser can't, it has its full colour */
+   was asked for, or the browser can't, it has its full colour. In -webkit-backdrop-filter the value itself is written: an older
+   Safari does not read a variable there */
 @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
   @media not ((prefers-reduced-transparency:reduce) or (prefers-contrast:more)){:root{--glass-a:72%;--glass-f:blur(28px) saturate(1.5)}}
 }
 :root,.les{--glass:color-mix(in srgb,var(--sf) var(--glass-a),transparent);--glass2:color-mix(in srgb,var(--sf2) var(--glass-a),transparent);--rim:color-mix(in srgb,var(--ink) 13%,transparent)}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}           /* no ground of its own: the ground of body then lies under the photograph (#bg), which stands behind everything */
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}      /* no ground of its own: the ground of body then lies under the photograph (#bg), which stands behind everything */
+/* a finger: what is pressed answers at once, in the campus's own way and not with the blue box of the browser; a second press does
+   not zoom, and a long one does not mark the words of a button. A term inside a paragraph is part of its text and can be marked */
+a,button,summary,label{touch-action:manipulation}
+.btn,.nav-i,.tab,.opt,.iconbtn,.fx-btn,.av,.pw{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media (hover:none){:is(a,button,summary):active:not([disabled],.tab){opacity:.7}}
 body{margin:0;font-family:var(--m-font);color:var(--ink);background:var(--bg);font-size:17px;line-height:1.55;text-align:start;min-height:100svh;padding-bottom:var(--foot);-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4,p{margin:0}
 h1,h2,h3{text-wrap:balance}
@@ -109,7 +115,7 @@ header.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:
 .nav-i:focus-visible,.menu-i:focus-visible{outline-offset:-3px;border-radius:99px}
 .who{position:relative;flex:none;margin-inline-start:auto}
 #bar .nav + .who{margin-inline-start:0}
-.menu{position:absolute;inset-inline-end:0;top:54px;width:264px;max-height:calc(100svh - 96px);overflow-y:auto;padding:8px;border-radius:18px;background:var(--glass2);-webkit-backdrop-filter:var(--glass-f);backdrop-filter:var(--glass-f);box-shadow:0 18px 50px rgba(0,0,0,.5),inset 0 0 0 1px var(--rim)}
+.menu{position:absolute;inset-inline-end:0;top:54px;width:264px;max-height:calc(100svh - 96px);overflow-y:auto;padding:8px;border-radius:18px;background:var(--glass2);-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:var(--glass-f);box-shadow:0 18px 50px rgba(0,0,0,.5),inset 0 0 0 1px var(--rim)}
 .menu-h{padding:8px 14px 12px;margin-bottom:6px;border-bottom:1px solid var(--hair)}
 .menu-h b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .menu-h small{display:block;font-size:14px;color:var(--mut)}
@@ -180,7 +186,7 @@ body:has(.wrap,.main) header.bar{background:linear-gradient(var(--bg) 62%,transp
 .home .lead,.course .lead,.chw,.shelf{text-shadow:0 0 18px color-mix(in srgb,var(--bg) 55%,transparent)}
 .fml{white-space:nowrap}      /* a short formula inside a sentence: prose() */
 .home .lead,.course .lead{position:relative;z-index:0}
-.home .lead::before,.course .lead::before{content:"";position:absolute;inset:-20px -70px 0 max(-70px,calc(704px + var(--pad) - 100vw));z-index:-1;background:var(--v5);filter:blur(48px);pointer-events:none}      /* a soft shade under the words: on a dark photograph it is not seen, on a bright one they stay easy to read */
+.home .lead::before,.course .lead::before{content:"";position:absolute;inset:-20px -70px 0 max(-170px,calc(704px + var(--pad) - 100vw));z-index:-1;--s:var(--v5);--a:min(620px,100% - 130px);background:linear-gradient(270deg,var(--s) var(--a),color-mix(in srgb,var(--s) 82%,transparent) calc(var(--a) + (100% - var(--a))*.28),color-mix(in srgb,var(--s) 55%,transparent) calc(var(--a) + (100% - var(--a))*.55),color-mix(in srgb,var(--s) 17%,transparent) calc(var(--a) + (100% - var(--a))*.82),transparent);filter:blur(48px);pointer-events:none}      /* a soft shade under the words: on a dark photograph it is not seen, on a bright one they stay easy to read; beyond them it ends slowly, so the light of the photograph has no edge */
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 26px;margin-top:32px;text-shadow:none}
 .acts .btn{min-width:180px}
 /* the round window (porthole() in app.js): a photograph, and round it a ring of how far it is: amber on the way, white when all of
@@ -302,9 +308,9 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 @media (hover:hover){.tps a:hover{color:var(--ink)}}
 /* the wheel of the chapters (wheel() in app.js sets every window on its rim): it stands at the side of a wide screen, from the
    top of the window to its foot, and the chosen chapter is the large window in the middle */
-.chw{position:relative;z-index:0;min-width:0;align-self:stretch;margin-top:calc(-1*var(--barh))}
+.chw{position:relative;z-index:0;min-width:0;align-self:stretch;margin-top:calc(-1*var(--barh));display:grid;grid-template-columns:minmax(0,1fr);align-content:center}
 .chw::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--v7),var(--v7) 44%,var(--v5) 66%,transparent)}      /* the names on the wheel stand on a shade of their own: the photograph under them may be bright */
-.chs{--w:118px;position:relative;list-style:none;margin:0;padding:calc(50svh - 43px) 0;height:100svh;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;scroll-snap-type:y mandatory;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(transparent 60px,#000 24%,#000 78%,transparent 98%);mask-image:linear-gradient(transparent 60px,#000 24%,#000 78%,transparent 98%)}
+.chs{--w:118px;--hh:min(100svh,900px);position:relative;list-style:none;margin:0;padding:calc(var(--hh)/2 - 43px) 0;height:var(--hh);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;scroll-snap-type:y mandatory;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(transparent 60px,#000 24%,#000 78%,transparent 98%);mask-image:linear-gradient(transparent 60px,#000 24%,#000 78%,transparent 98%)}
 .chs::-webkit-scrollbar{display:none}
 .chs li{height:86px;padding-inline-start:12px;scroll-snap-align:center;overflow-x:clip;overflow-y:visible}      /* clip: what the arc carries out of the box must not make a sideways scroll, a press on a far chapter then moved the whole wheel aside and cut it */
 .chs button{display:flex;align-items:center;gap:20px;width:100%;height:86px;padding:0;border:0;background:none;text-align:start;color:var(--ink2);will-change:transform}
@@ -323,8 +329,8 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 @media (hover:hover){.chs button:hover{color:var(--ink)}.chs button:not(.on):hover .rg circle:first-child{stroke:var(--ink)}}
 
 /* ---- a wide screen that is not so wide: the emblems leave the bar, and the names come closer ---- */
-@media (max-width:1240px){#bar .emblems{display:none}#bar .nav-i{padding:0 14px}}
-@media (min-width:761px) and (max-width:980px){header.bar{gap:12px}#bar .nav{gap:0}#bar .nav-i{padding:0 9px;font-size:15.5px;gap:6px}#bar .logo-mark + b{display:none}.course{grid-template-columns:minmax(0,1fr) 300px;gap:20px}.chs{--w:96px}.chs .t b{font-size:16px}.chs .on .t b{font-size:17px}.shelf{flex-wrap:wrap}}
+@media (max-width:1240px){#bar .emblems{display:none}#bar .nav-i{padding:0 14px}.course .lead::before{--s:color-mix(in srgb,var(--bg) 66%,transparent)}}
+@media (min-width:761px) and (max-width:980px){header.bar{gap:12px}#bar .nav{gap:0}#bar .nav-i{padding:0 9px;font-size:15.5px;gap:6px}#bar .logo-mark + b{display:none}.course{grid-template-columns:minmax(0,1fr) 300px;gap:20px}.chs{--w:96px;--hh:min(100svh,760px)}.chs li{padding-inline-end:12px}.course .lead::before{inset-inline-end:-60px;background:var(--v7)}.chs .t b{font-size:16px}.chs .on .t b{font-size:17px}.shelf{flex-wrap:wrap}}
 
 /* ---- a low window (a laptop with the bars of a browser): everything gives a little, and on the page of a course the list of
    topics is the one that rolls, so that the button is always in view ---- */
@@ -371,7 +377,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .cols{gap:26px}
   .col-side{max-width:none}
   .home{padding:0 20px 14px}
-  .home .lead::before,.course .lead::before{inset:-4px -20px 30%;filter:blur(24px)}
+  .home .lead::before,.course .lead::before{inset:-20px -20px 30%;background:var(--v5);filter:blur(24px)}      /* the words fill the width here */
   .home .lead{align-self:end;padding:0 0 22px;max-width:none}
   .home h1{font-size:38px}
   .home .lead p{font-size:18px;margin-top:12px}
@@ -826,7 +832,7 @@ body.in-player{--foot:0px}
 .sc-nowl{position:absolute;inset-inline:0;height:2px;margin-top:-1px;background:var(--sun);pointer-events:none}
 .sc-nowl::before{content:"";position:absolute;z-index:5;inset-inline-start:-6px;top:-5px;width:12px;height:12px;border-radius:50%;background:var(--sun)}
 /* the card of a session, beside it */
-.sc-pop{position:absolute;top:var(--top);z-index:20;width:336px;display:flex;flex-direction:column;gap:4px;padding:12px 18px 14px;border-radius:18px;background:var(--glass2);-webkit-backdrop-filter:var(--glass-f);backdrop-filter:var(--glass-f);box-shadow:0 18px 50px rgba(0,0,0,.5),inset 0 0 0 1px var(--rim);cursor:default;text-align:start}
+.sc-pop{position:absolute;top:var(--top);z-index:20;width:336px;display:flex;flex-direction:column;gap:4px;padding:12px 18px 14px;border-radius:18px;background:var(--glass2);-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:var(--glass-f);box-shadow:0 18px 50px rgba(0,0,0,.5),inset 0 0 0 1px var(--rim);cursor:default;text-align:start}
 .sc-pop.after{inset-inline-start:calc(100% + 6px)}
 .sc-pop.before{inset-inline-end:calc(100% + 6px)}
 .sc-pop.mid{inset-inline-end:12px;width:min(380px,70%)}
@@ -938,7 +944,7 @@ body.in-player{--foot:0px}
 .me-p{grid-column:1/-1;margin:2px 0 6px;padding:22px 0 18px;border-block:1px solid var(--hair);scroll-margin:calc(var(--barh) + 12px) 0 calc(var(--foot) + 16px)}
 .me-p .tps{max-width:none;margin-top:14px}
 .me-p .tps small{margin-inline-start:auto}
-.me-p .tps a[href]:hover{color:var(--ink)}
+@media (hover:hover){.me-p .tps a[href]:hover{color:var(--ink)}}
 .my .my-m h2{font-size:26px;font-weight:600;line-height:1.2}
 .me-gs{margin-top:10px}
 .me-gs li{padding:0}
@@ -1217,7 +1223,7 @@ select.in option{background:var(--sf);color:var(--ink)}
 .mng-tabs{display:flex;gap:4px;border-bottom:1px solid var(--hair);overflow-x:auto;scrollbar-width:none}
 .mng-tabs::-webkit-scrollbar{display:none}
 .mng-tab{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;font-weight:500;font-size:16.5px;color:var(--mut);border-bottom:2px solid transparent;white-space:nowrap}
-.mng-tab:hover{color:var(--ink)}
+@media (hover:hover){.mng-tab:hover{color:var(--ink)}}
 .mng-tab.on{color:var(--ink);border-bottom-color:var(--pri)}
 .mng-tab .badge{margin:0}
 .mng-note{padding:13px 18px;border-radius:18px;background:var(--oks)}
@@ -1227,7 +1233,7 @@ select.in option{background:var(--sf);color:var(--ink)}
 .mng-msg .rv-dim{margin-top:0}
 .mng-list{display:flex;flex-direction:column;gap:20px}
 a.mng-c{display:flex;align-items:center;gap:16px}
-a.mng-c:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+@media (hover:hover){a.mng-c:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}}
 .mng-c b{display:block;font-size:20px;font-weight:600;line-height:1.3}
 .mng-c small{display:block;font-size:15px;color:var(--mut)}
 .mng-chips{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:6px}
@@ -1236,7 +1242,7 @@ a.mng-c:hover b{text-decoration:underline;text-decoration-thickness:1px;text-und
 .mng-nums{display:flex;gap:26px;flex:none}
 .mng-nums span{display:flex;flex-direction:column;align-items:center;font-size:15px;color:var(--mut)}
 .mng-nums b{font-size:30px;font-weight:600;color:var(--ink);line-height:1.15;font-variant-numeric:tabular-nums}
-a.mng-c:hover .mng-nums b{text-decoration:none}
+@media (hover:hover){a.mng-c:hover .mng-nums b{text-decoration:none}}
 .mng-c>.ic{width:18px;height:18px;color:var(--mut);flex:none}
 .mng-acts{display:flex;flex-wrap:wrap;gap:10px}
 .mng-acts .btn .ic{width:18px;height:18px}
@@ -1253,7 +1259,7 @@ a.mng-c:hover .mng-nums b{text-decoration:none}
 .mng-p b{display:block;font-size:17px;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
 .mng-p small{display:block;font-size:15px;line-height:1.45;color:var(--mut);overflow-wrap:anywhere}
 .mng-x{background:none;border:0;min-height:44px;padding:0;font:inherit;font-size:15.5px;font-weight:500;color:var(--mut);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
-.mng-x:hover{color:var(--corali);text-decoration-color:currentColor}
+@media (hover:hover){.mng-x:hover{color:var(--corali);text-decoration-color:currentColor}}
 .mng-x.warn{padding:0 18px;border-radius:99px;background:var(--corals);color:var(--corali);text-decoration:none}
 .btn.ghost.warn{color:var(--corali)}
 .mng-q{margin:4px 0 6px}
@@ -1266,7 +1272,7 @@ a.mng-c:hover .mng-nums b{text-decoration:none}
 .mng-more{flex:none}
 .mng-more>summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;font-size:15.5px;font-weight:500;color:var(--ink2);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px;list-style:none}
 .mng-more>summary::-webkit-details-marker{display:none}
-.mng-more>summary:hover{color:var(--ink);text-decoration-color:currentColor}
+@media (hover:hover){.mng-more>summary:hover{color:var(--ink);text-decoration-color:currentColor}}
 .mng-more[open]{flex:1 1 100%}
 .mng-more-b{display:flex;flex-wrap:wrap;gap:10px;padding:6px 0 8px}
 .card.mng-wait{border-top-color:var(--sun)}

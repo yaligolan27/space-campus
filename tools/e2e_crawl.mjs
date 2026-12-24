@@ -16,6 +16,7 @@
        menu; a focused screen (a lesson, an exam, a practice session) has instead a way out (the button that leads back)
      - it does not redraw by itself once drawn (nothing "jumps" under the hand)
      - nothing scrolls sideways
+     - on a phone, a field to write in has letters of 16 px at least (an iPhone zooms the page into a smaller one)
      - every link stays in the site's one version: the app, the account page, the landing page, the chapter media
        screen of the admins; never a page of the previous version (/apollo/…, /apollo-system/…, /admin/, /old/, /hub/)
    And across screens: the navigation is the same list on every screen of the campus, and on every screen of the system.
@@ -121,6 +122,9 @@ async function walk(role, note, width) {
         marked: all('#bar [aria-current="page"]').length, tabs: all('.tabbar [aria-current="page"]').length,
         list: all('#bar .nav-i, #whoMenu a.menu-i').map((a) => a.getAttribute('href')).join(' '), sys,
         wide: document.documentElement.scrollWidth - (phone ? screen.width : document.documentElement.clientWidth),
+        /* an iPhone zooms the page into a field with smaller letters, and does not zoom back */
+        small: phone ? all('input,select,textarea').filter((x) => vis(x) && !/^(checkbox|radio|range|button|submit|file|color)$/.test(x.type) && parseFloat(getComputedStyle(x).fontSize) < 16)
+          .map((x) => (x.id || x.name || x.className || x.type) + ' ' + getComputedStyle(x).fontSize) : [],
         links: all('a[href]').filter((a) => vis(a) || a.matches('#whoMenu a, .tps a')).map((a) => a.href)
           /* the topics of a chapter are folded on a phone; and what is picked by a round window has no address of its own on the
              screen: a course of the home, a chapter of the wheel */
@@ -145,6 +149,7 @@ async function walk(role, note, width) {
     }
     check(at + ': does not redraw by itself', redraws === 0, redraws + ' redraws');
     check(at + ': nothing scrolls sideways', s.wide <= 1, s.wide + 'px');
+    check(at + ': a field to write in has letters of 16 px at least on a phone', !s.small.length, s.small.slice(0, 4).join(', '));
     if (!s.player && !s.first) {
       const k = who + (s.sys ? ' system' : ' campus');
       if (!navLists[k]) navLists[k] = s.list;

@@ -25,6 +25,11 @@
   'use strict';
   var STACK = '(max-width:620px), (max-aspect-ratio:1/1)';      /* the picture above the words; the same line in lesson.css */
 
+  function face(D, key) {                                        /* the photograph of a topic: the one of its first question */
+    var img = '';
+    ((D.topics[key] || {}).parts || []).some(function (x) { return x.m.some(function (m) { return (img = m.pic || ''); }); });
+    return img;
+  }
   function open(app, K) {
     var esc = K.esc, ic = K.ic, pk = K.pk, ch = K.ch, D = K.data;
     var mq = matchMedia(STACK), at = null, ps = [], els = [], marked = {}, cur = -1, t0 = Date.now(), gone = false, later = [];
@@ -33,8 +38,8 @@
     (pk.videos || []).forEach(function (v) { vids[v.id] = v; });
     (pk.lessons || []).forEach(function (L, i) { ((L.test || {}).forms || []).forEach(function (f) { f.forEach(function (q) { asked[q.id] = { q: q, i: i, key: L.id }; }); }); });
 
-    app.innerHTML = '<div class="les"><div class="les-page photo">' +
-      '<div class="les-scene"><div class="beyond"></div><div class="les-bg"></div></div>' +
+    app.innerHTML = '<div class="les over' + (K.slow ? ' slow' : '') + '"><div class="les-page photo">' +      /* over: it comes in over the photograph of the screen before (lesWay() in app.js), until its own first one is there */
+      '<div class="les-scene"><div class="beyond"></div><div class="les-bg"></div><i class="les-edge"></i></div>' +
       '<header class="les-top"><a class="les-back backbtn" href="' + esc(K.close) + '" title="ההתקדמות נשמרת">' + ic('chev', 'flip') + '<span>' + esc(K.backTo) + '</span></a>' +
         '<nav class="les-prog" aria-label="החלקים של הנושא"></nav>' +
         '<div class="les-tools"><button type="button" class="les-chat" data-friends-talk aria-controls="lvTalk" aria-expanded="false" aria-label="לשאול את ריקי או את גבאי">' + ic('chat') + '<span>לשאול</span></button>' +
@@ -88,7 +93,7 @@
     function photo(src) {
       var last = [].slice.call(bg.querySelectorAll('img')).pop(), was = [].slice.call(bg.children), im;
       if (!src || (last && last.getAttribute('src') === src)) return;
-      function there() { im.className = 'on'; setTimeout(function () { was.forEach(function (o) { o.remove(); }); if (window.CampusDepth && im === bg.lastElementChild) CampusDepth.show(bg, im); }, 700); }
+      function there() { im.className = 'on'; if (root.matches('.over')) { root.classList.remove('over'); K.here(); } setTimeout(function () { was.forEach(function (o) { o.remove(); }); if (window.CampusDepth && im === bg.lastElementChild) CampusDepth.show(bg, im); }, 700); }
       im = new Image(); im.alt = ''; im.src = src; bg.appendChild(im);
       if (!last) im.className = 'on';
       if (im.decode) im.decode().then(there, there); else im.onload = im.onerror = there;
@@ -141,11 +146,7 @@
       return got;
     }
     function filmOf(key) { var v = (lesson(key) || {}).video; v = v && vids[v.id]; return v && v.file ? v : null; }
-    function faceOf(key) {                                       /* the photograph of a topic: the one of its first question */
-      var img = '';
-      ((D.topics[key] || {}).parts || []).some(function (x) { return x.m.some(function (m) { return (img = m.pic || ''); }); });
-      return img;
-    }
+    function faceOf(key) { return face(D, key); }
     function fold(n, h) { return '<details class="les-more"><summary>' + ic('chev') + '<span>' + esc(n) + '</span></summary><div class="les-in-more">' + h + '</div></details>'; }
     /* a remark that waits closed, as one line under the words it belongs to */
     function closed(m) {
@@ -580,13 +581,14 @@
 
     /* ---------- the scroll ----------
        R.line: where the words are read, in the middle of their room (on a phone the room begins under the picture). By its distance
-       from the line a passage comes in and goes out; the nearest one is the one that is read, and its picture is the one shown. */
-    var R = { h: 0, bar: 0, top: 0, room: 1, line: 0 }, G = null, T = {}, V = { y: 0, t: 0, v: 0 }, ticking = false;
+       from the line a passage comes in and goes out (R.fade: on a tablet that stands there is much room, and what was read before
+       must not stay on the picture); the nearest one is the one that is read, and its picture is the one shown. */
+    var R = { h: 0, bar: 0, top: 0, room: 1, fade: 1, line: 0 }, G = null, T = {}, V = { y: 0, t: 0, v: 0 }, ticking = false;
     var TEXT = /^(say|list|table|work|note|think|more|try)$/;      /* what is read as one text: these passages follow each other as paragraphs do, and everything else opens something new and has air above it */
     function measure() {
       var y = roll.scrollTop, base; R.h = roll.clientHeight; page.style.setProperty('--h', R.h + 'px');
       R.bar = topEl.offsetHeight; R.top = stacked() ? front.offsetHeight : R.bar;
-      R.room = R.h - R.top; R.line = R.top + R.room * (stacked() ? 0.45 : 0.5); R.win = W && stacked() ? W.here.getBoundingClientRect().bottom - roll.getBoundingClientRect().top : 0;
+      R.room = R.h - R.top; R.fade = stacked() ? Math.min(R.room, 560) : R.room; R.line = R.top + R.room * (stacked() ? 0.45 : 0.5); R.win = W && stacked() ? W.here.getBoundingClientRect().bottom - roll.getBoundingClientRect().top : 0;
       base = roll.getBoundingClientRect().top - y;
       ps.forEach(function (p, i) { var r = (p.wide ? els[i] : els[i].firstChild).getBoundingClientRect(); p.a = r.top - base; p.z = r.bottom - base; });
     }
@@ -596,7 +598,7 @@
       var line = roll.scrollTop + R.line, best = 0, near = Infinity, under = false;
       var free = R.win && page.classList.contains('shut') ? ramp(ps[cur].a - roll.scrollTop - rests(ps[cur]), 8, R.room * 0.22, 0, 1) : 1;      /* on a phone the windows of the end of a topic stand above its words: what was read before is not seen through them, and comes back as they are rolled away */
       ps.forEach(function (p, i) {
-        var d = line < p.a ? p.a - line : line > p.z ? p.z - line : 0, k = Math.abs(d) / R.room, o = d > 0 ? (hushed(p) ? ramp(d, 8, 60, 1, 0) : ramp(k, 0.08, 0.3, 1, 0.2)) : ramp(k, 0.1, 0.36, 1, 0), e = els[i];
+        var d = line < p.a ? p.a - line : line > p.z ? p.z - line : 0, k = Math.abs(d) / R.fade, o = d > 0 ? (hushed(p) ? ramp(d, 8, 60, 1, 0) : ramp(k, 0.08, 0.3, 1, 0.2)) : ramp(k, 0.1, 0.36, 1, 0), e = els[i];
         if (i < cur) o *= free;
         o = Math.round(o * 50) / 50;
         if (p.o !== o) { p.o = o; e.firstChild.style.opacity = o; e.classList.toggle('off', !o); }
@@ -676,8 +678,9 @@
         b.firstChild.style.setProperty('--f', on ? f.toFixed(3) : s.n < n ? 1 : 0);
         if (on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
       });
+      if (prog.matches('.new')) { prog.getBoundingClientRect(); prog.classList.remove('new'); }      /* how far the reader is stands there from the start; only what is read from here on fills (fx.css) */
     }
-    function drawBar() { prog.innerHTML = at.segs.length > 1 ? at.segs.map(function (s) { return '<button type="button" data-n="' + s.n + '" title="' + esc(s.t) + '" aria-label="' + esc(s.t) + '"><i></i></button>'; }).join('') : ''; }
+    function drawBar() { prog.classList.add('new'); prog.innerHTML = at.segs.length > 1 ? at.segs.map(function (s) { return '<button type="button" data-n="' + s.n + '" title="' + esc(s.t) + '" aria-label="' + esc(s.t) + '"><i></i></button>'; }).join('') : ''; }
     function drawToc() {
       if (!toc.hidden) { toc._old = true; return; }              /* not under the hand that is choosing in it */
       toc._old = false;
@@ -841,5 +844,5 @@
       }
     };
   }
-  window.CampusLesson = { open: open };
+  window.CampusLesson = { open: open, face: face };
 })();

@@ -364,7 +364,7 @@
       progress(app); steps();
       var m = D.getElementById('main');
       if (entering && Date.now() - enterAt > 5000) entering = false;
-      if (entering && m && !m.querySelector('.app-load')) {       /* a screen that is still loading comes in when it is here */
+      if (entering && m && !app.classList.contains('leaving') && !m.querySelector('.app-load')) {       /* a screen that is still loading comes in when it is here */
         entering = false;
         if (motion()) { m.classList.add('fx-enter'); setTimeout(function () { m.classList.remove('fx-enter'); }, 500); }
       }

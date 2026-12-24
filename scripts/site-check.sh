@@ -78,6 +78,9 @@ fast() {
   node tools/test_voice.mjs | tail -1
   node tools/test_account.mjs | tail -1
 
+  step "מגע וזכוכית: גיליונות העיצוב של הקמפוס"
+  node tools/test_touch.mjs | tail -1
+
   step "הפיד הציבורי של פודקאסט הקורס (לספוטיפיי): כתובות, פרקים, XML תקין, הפניה לקובץ"
   node tools/test_podcast_feed.mjs | tail -1
 

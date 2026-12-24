@@ -1100,6 +1100,9 @@ def build_domain(course, packs_meta):
 EMBED_CSS = """
 /* one simulation in a frame inside the Space Campus deep reading */
 html{background:transparent;scroll-behavior:auto;scroll-padding-top:0;margin:0!important;padding:0!important}
+/* a finger on a figure: no flash of the browser and no selected words, as on the screen around it (maslul/app.css) */
+html{-webkit-tap-highlight-color:transparent}
+.sim-btn,[role=button],[role=slider]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{background:transparent;overflow:hidden;font-size:16px;line-height:1.7;display:block!important;margin:0!important;padding:0!important}
 body::before,body::after{display:none}
 figure.sim{margin:0!important}
