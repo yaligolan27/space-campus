@@ -4696,13 +4696,14 @@
     return x.k === 'soon' ? 'בהכנה' : x.k === 'full' ? res || 'הושלם' : x.k === 'none' ? '' : x.dn === x.of && x.of ? res || 'נשאר מבחן התרגול' : x.dn ? x.dn + ' מתוך ' + x.of : 'התחלת';
   }
   function myWords(s, m) {
-    var o = COURSES[m.id], x = inCourse(o, function () { return step(s); }), run = streak(s), f = [], n;
+    var o = COURSES[m.id], x, on, run = streak(s), f = [], n;
+    inCourse(o, function () { x = step(s); on = nowStep(s); on = on.L && stageNow(s, on.ch) === 'open' ? on.ch : null; });      /* on: a chapter that was not opened yet is next: it has the name that stands at its star */
     if (m.avg != null) f.push([m.exams > 1 ? 'ממוצע במבחנים' : 'במבחן התרגול', m.avg]);
     if (m.mem != null) f.push(['נשאר בזיכרון', m.mem + '%']);
     if (m.dn || m.full) f.push([m.wk === 1 ? 'נושא השבוע' : 'נושאים השבוע', m.wk]);
     if (m.dn || m.full || run > 1) f.push([run === 1 ? 'יום ברצף' : 'ימים ברצף', run]);
     n = away(o) ? { s: 'הקורס הפרונטלי שלך', h: 'ההתקדמות שלך נמצאת במערכת הקורס', b: 'למערכת הקורס', u: SYS_LINKS.me } :      /* [Apollo adaptation] learnt in its system: what was learnt here before stays, and the rest is there */
-      !m.on ? { s: 'הפרק הראשון', h: o.chapters[0].short, b: x.b, u: x.u } : x.all ? { h: x.p, b: x.b, u: x.u } : { s: x.p.replace(/\.$/, ''), h: x.h, b: x.b, u: x.u };
+      !m.on || on ? { s: m.on ? 'הפרק הבא' : 'הפרק הראשון', h: (m.on ? on : o.chapters[0]).short, b: x.b, u: x.u } : x.all ? { h: x.p, b: x.b, u: x.u } : { s: x.p.replace(/\.$/, ''), h: x.h, b: x.b, u: x.u };
     return '<h1>' + (!m.on ? 'עוד לא התחלת' : m.dn ? m.dn + ' מתוך ' + topicsText(m.of) : 'התחלת את הקורס') + '</h1><p class="mp-p">' + esc(away(o) ? 'מה שלמדת כאן לפני ההצטרפות למחזור.' : mySay(m)) + '</p>' +
       '<div class="mp-n"><p>' + (n.s ? '<small>' + esc(n.s) + '</small>' : '') + '<b>' + esc(n.h) + '</b></p><a class="btn" href="' + n.u + '">' + esc(n.b) + '</a></div>' +
       (f.length ? '<dl class="mp-f">' + f.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>' : '');
