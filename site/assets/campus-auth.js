@@ -257,7 +257,7 @@
           k: mine.some(function (e) { return e.status === 'approved' && e.attendance_on; }),
           q: mine.some(function (e) { return e.status === 'requested'; }),           /* asked to join the in-person course, not answered yet */
           o: !!(cz && (cz.owner_of || []).length),                    /* responsible for a digital course: the management screens */
-          cm: !!(cz && cz.commander),                                  /* a manager of people in the campus: "האנשים שלי" in the management screens */
+          cm: !!(cz && cz.commander),                                  /* a commander of the campus: "האנשים שלי" in the management screens */
           ib: (cz && +cz.inbox) || 0,                                  /* what waits for an answer: inquiries and accounts (an admin), requests for a course */
           cz: cz ? Object.assign({ o: cz.owner_of || [], h: cz.hidden || [], x: cz.closed || [], e: cz.enrolled || [] },   /* course ids only; what each letter is: maslul/app.js, cz() */
             cz.see ? { s: cz.see, k: cz.can || [], q: cz.by_request || [], w: cz.asked || [], n: cz.refused || [], lv: cz.levels || {} } : {}) : null,
@@ -347,13 +347,6 @@
     [/the course is in use/, 'אי אפשר למחוק קורס שכבר יש בו תוכן, לומדים או מחזור. אפשר להסתיר אותו.'],
     [/course not found/, 'הקורס לא נמצא. ייתכן שנמחק.'],
     [/already joined/, 'האדם הזה כבר נכנס לאתר. את החשבון שלו מנהלים ברשימת האנשים.'],
-    [/link is empty/, 'צריך לבחור קורס, או רשימה של מנהל/ת.'],
-    [/link not found/, 'הקישור לא נמצא. אפשר לבקש קישור חדש.'],
-    [/link is /, 'הקישור כבר לא פעיל. אפשר לבקש קישור חדש.'],
-    [/confirmation does not match/, 'מה שנכתב לא זהה לכתובת או לשם המשתמש של החשבון.'],
-    [/an admin account is not deleted/, 'חשבון של מנהל/ת מערכת לא נמחק מכאן. קודם מסירים את הניהול.'],
-    [/not a commander/, 'הכתובת הזו לא מונתה למנהל/ת.'],
-    [/not in the team/, 'האדם הזה כבר לא ברשימה.'],
     [/invite not found/, 'לא נמצאה הזמנה לכתובת הזו.'],
     [/course is unclassified/, 'כדי לשלוח את הבקשה צריך לאשר שהקורס בלתי מסווג.'],
     [/empty inquiry/, 'הפנייה ריקה. צריך למלא את השדות.'],
