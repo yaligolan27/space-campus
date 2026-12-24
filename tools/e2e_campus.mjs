@@ -72,10 +72,10 @@ function partway({ cards = 'due', today = false } = {}) {
   for (let k = 1; k <= 3; k++) days[new Date(NOW.getTime() - k * DAY + 2 * 36e5).toISOString().slice(0, 10)] = 2;
   if (today) days['2026-12-14'] = 3;
   const cs = {};
-  const mine = CARDS.filter((c) => c.ch === ch1.id);
-  if (cards === 'due') mine.forEach((c, i) => { cs[c.id] = i < 12 ? { due: NOW.getTime() - (i % 3) * 36e5, topic: ch1.id, seeded: NOW.getTime() - 2 * DAY }
-    : { S: 9, D: 5, last: NOW.getTime() - 3 * DAY, due: NOW.getTime() + 6 * DAY, reps: 2, lapses: 0, g: 3, topic: ch1.id }; });
-  if (cards === 'later') mine.forEach((c) => { cs[c.id] = { S: 3, D: 5, last: NOW.getTime() - 2 * DAY, due: NOW.getTime() + 3 * DAY, reps: 1, lapses: 0, g: 3, topic: ch1.id }; });
+  const mine = CARDS.filter((c) => c.ch === ch1.id).concat(CARDS.filter((c) => c.ch === ch2.id && /^t[12]-/.test(c.sec)));      /* the questions of every topic that was finished */
+  if (cards === 'due') mine.forEach((c, i) => { cs[c.id] = i < 12 ? { due: NOW.getTime() - (i % 3) * 36e5, topic: c.ch, seeded: NOW.getTime() - 2 * DAY }
+    : { S: 9, D: 5, last: NOW.getTime() - 3 * DAY, due: NOW.getTime() + 6 * DAY, reps: 2, lapses: 0, g: 3, topic: c.ch }; });
+  if (cards === 'later') mine.forEach((c) => { cs[c.id] = { S: 3, D: 5, last: NOW.getTime() - 2 * DAY, due: NOW.getTime() + 3 * DAY, reps: 1, lapses: 0, g: 3, topic: c.ch }; });
   return { 'etz7-state:solo': JSON.stringify({ v: 1, started: ago(6), course: 'apollo', cur: {}, topic: ch2.id, topics, cards: cs, evidence: [], days, sims: [], prefs: {}, saved: ago(0.1) }) };
 }
 const DONE1 = ch1.lessons.length + 2;
@@ -522,7 +522,7 @@ console.log('3. the daily practice');
 console.log('4. the progress of the learner');
 {
   const { page, done } = await open('/me');
-  const cards1 = CARDS.filter((c) => c.ch === ch1.id).length, mc = 'main .mc[data-my="apollo"]';
+  const cards1 = CARDS.filter((c) => c.ch === ch1.id || (c.ch === ch2.id && /^t[12]-/.test(c.sec))).length, mc = 'main .mc[data-my="apollo"]';
   check('"ההתקדמות שלי" in one sentence: topics, chapters, the questions that come back', await text(page, 'main .hello h1') === 'ההתקדמות שלי' && new RegExp('סיימת ' + DONE1 + ' נושאים ופרק אחד\\. ' + cards1 + ' שאלות').test(await text(page, 'main .hello p')), await text(page, 'main .hello p'));
   check('the days in a row, and the week', /רצף של 3 ימים/.test(await text(page, '#me-week')) && await count(page, '#me-week .week') === 1);
   check('every course of the learner, with how much of it is done and a way to go on', await count(page, 'main .mc[data-my]') === 1 && new RegExp(DONE1 + ' מתוך ' + LESSONS + ' נושאים, פרק אחד הושלם').test(await text(page, mc + ' .mc-h')) && /^#\/lesson\//.test(await page.getAttribute(mc + ' .mc-h a.btn', 'href')), await text(page, mc + ' .mc-h'));
