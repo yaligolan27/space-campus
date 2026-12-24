@@ -2599,6 +2599,7 @@ window.Campus = (function () {
   /* ---------- simulation API ---------- */
   var ROOM = 390, ZOOM = 1.5;  /* the height the words of a tall one need, and how much smaller than their own size they may get for it */
   var FILL = [0.86, 1.4];      /* a figure that fills a box: how much flatter and how much taller than its own shape it may be drawn */
+  var LOW = 210;               /* and no drawing is laid out on a sheet lower than this: under it there is no room for what it holds */
   function makeApi(host) {
     var stage = el('div', { class: 'sim-stage' }), controls = el('div', { class: 'sim-controls' });
     host.insertBefore(controls, host.firstChild); host.insertBefore(stage, host.firstChild);
@@ -2624,11 +2625,12 @@ window.Campus = (function () {
           var h = Math.round(w * a), vh = viewH();
           rec.shape = a;
           if (host.classList.contains('fill')) {      /* the picture takes the box the page gives it, inside the shapes its drawing was made for */
-            var bh = stage.clientHeight || h, lo = a * FILL[0], hi = Math.max(a, Math.min(a * FILL[1], 1));
+            var bh = stage.clientHeight || h, lo = Math.min(a, aspect || 0.56) * FILL[0], hi = Math.max(a, Math.min(a * FILL[1], 1));
             h = Math.round(Math.min(bh, sw * hi)); w = Math.min(sw, Math.round(h / lo));
             /* a drawing made tall for a phone, in a window that is not: it is laid out on a larger sheet and shown a little smaller,
                because its words keep their size and would otherwise stand on one another */
             if (narrow) z = Math.max(1, Math.min(ZOOM, ROOM / h, 0.9 * sw / w));
+            z = Math.max(z, LOW / Math.max(1, h));
           }
           else if (vh < 560 && h > vh - 110) { h = Math.max(200, vh - 110); w = Math.min(sw, Math.round(h / a)); }
           var d = window.devicePixelRatio || 1; if (COARSE && d > 2) d = 2;
