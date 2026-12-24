@@ -61,7 +61,7 @@ const staged = (page, sim) => page.waitForFunction((id) => {
   const f = document.querySelector('iframe.les-stage'), d = f && f.contentDocument, s = d && d.querySelector('figure.sim.on');
   return !!s && s.getAttribute('data-sim') === id && !!s.querySelector('canvas,svg');
 }, sim, { timeout: 12000 }).then(() => true, () => false);
-const goals = (box) => box.evaluate((e) => ({ ok: [...e.querySelectorAll('.les-goals li')].map((l) => l.classList.contains('ok')), won: e.querySelector('.les-won').innerText.trim() }));
+const goals = (box) => box.evaluate((e) => ({ ok: [...e.querySelectorAll('.les-goals li')].map((l) => l.classList.contains('ok')), says: [...e.querySelectorAll('.les-goals li b')].map((b) => b.textContent), won: e.querySelector('.les-won').innerText.trim() }));
 
 async function challenge(d, key, t) {
   const errors = [], name = d.id + '/' + key, { ctx, page } = await open('#/lesson/' + d.id + '/' + (key === 'sum' ? 'sum/s3' : key), COMPUTER, errors);
@@ -69,6 +69,13 @@ async function challenge(d, key, t) {
     const box = page.locator('.les-p.k-task').first();
     await box.locator('.les-goals').evaluate((e) => { const r = document.querySelector('.les-roll'); r.scrollTop += e.getBoundingClientRect().top - r.clientHeight / 2; });
     check(name + ': the simulation of the challenge comes', await staged(page, t.sim), t.sim);
+    check(name + ': a number at the edge of a drawing is not cut', await page.evaluate(() => {
+      const c = document.querySelector('iframe.les-stage').contentDocument.createElement('canvas'), ink = (x) => {
+        c.width = 90; c.height = 24; const g = c.getContext('2d'); g.font = '700 16px Rubik'; g.textBaseline = 'middle'; g.fillText('1,000', x, 12);
+        return g.getImageData(0, 0, 90, 24).data.reduce((s, v, i) => s + (i % 4 === 3 ? v : 0), 0);
+      };
+      return Math.abs(ink(-6) / ink(20) - 1) < 0.03;
+    }));
     await page.waitForTimeout(700);
     const start = await goals(box);
     check(name + ': the start is not the solution', start.ok.includes(false) && !start.won, JSON.stringify(start));
@@ -83,6 +90,7 @@ async function challenge(d, key, t) {
     check(name + ': the solution solves it', end.ok.every(Boolean) && !!end.won, JSON.stringify(end.ok) + ' ' + t.ok.filter((o, i) => !end.ok[i]).map((o) => o.t).join(' | '));
     if (SHOTS) await page.screenshot({ path: join(SHOTS, d.id + '-' + key + '.png') });
     const take = await page.evaluate(() => document.querySelectorAll('.les-p.k-take').length);
+    check(name + ': 25° and 38%, with no space', !end.says.some((x) => /\s[°%]/.test(x)), end.says.join(' | '));
     check(name + ': three things to take', take === 3, String(take));
   } catch (e) { check(name, false, String(e).slice(0, 200)); }
   check(name + ': no errors', !errors.length, errors.join(' | '));

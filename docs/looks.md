@@ -18,12 +18,16 @@
 
 הרקע עומד מאחורי מסכים עם תפריט שאין להם צילום משלהם: ההגדרות, ההתקדמות, לוח הזמנים, מסכי הניהול. הבית, הקורס והתרגול היומי מציגים את הצילום שלהם, ושיעור, מבחן ומפגש תרגול נשארים בלי רקע. מעל הרקע עומד הצל של המסך (`#bg`), והוא מה שמשאיר כל מילה קריאה. לכן אין רשימה של מילים לתחזק, ומסך חדש לא צריך לעשות כלום. סעיף 8b של `tools/e2e_maslul.mjs` מודד את זה. לבדיקה של כל המסכים וכל החשבונות עם רקע: `node tools/e2e_crawl.mjs --quick --look '{"b":"earth"}'`.
 
+## השמיים של הלומד
+
+במסך "ההתקדמות שלי" לא עומד הרקע שנבחר, אלא השמיים של הלומד (`maslul/sky.js`): כל נושא שהושלם מדליק כוכב אמיתי, וקבוצות כוכבים נשלמות אחת אחרי השנייה, אוריון ראשון. כוכב שנדלק מאז הביקור הקודם נדלק מול העיניים, פעם אחת (`campus:sky`, לפי חשבון). הנתונים (`mine.json`, `mine-haze.webp`) נוצרים ב-`tools/sky_chart.py`, ושם גם הסדר של הקבוצות. `tools/test_sky.mjs` נופל כשיש בקמפוס יותר נושאים מכוכבים, ואז מוסיפים קבוצה בסוף הסדר. התנועה נבדקת ב-`node tools/e2e_fx.mjs --only 11`.
+
 ## מקורות
 
 | קובץ | מקור |
 |---|---|
-| `stars` | מיקום, בהירות וצבע אמיתיים של כוכבים וקווי הקבוצות: d3-celestial, © 2015 Olaf Frohn, רישיון BSD 3-Clause (`maslul/media/sky/LICENSE-d3-celestial.txt`) |
-| `milky` | NASA/Goddard Scientific Visualization Studio, Deep Star Maps 2020 |
+| `stars`, `mine` | מיקום, בהירות וצבע אמיתיים של כוכבים וקווי הקבוצות: d3-celestial, © 2015 Olaf Frohn, רישיון BSD 3-Clause (`maslul/media/sky/LICENSE-d3-celestial.txt`) |
+| `milky`, `mine-haze` | NASA/Goddard Scientific Visualization Studio, Deep Star Maps 2020 |
 | `moon` | גובה פני הירח, LRO/LOLA: NASA SVS 4720 |
 | `mars` | קווי גובה של מאדים, MOLA: NASA/JPL/GSFC |
 | `earth` | אורות הלילה 2012, Suomi NPP: NASA Earth Observatory / SVS 30028 |
