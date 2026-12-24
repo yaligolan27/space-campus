@@ -166,7 +166,10 @@
       if (A.max.t != null && A.pts[upto].t >= A.max.t && A.max.h / 1000 < 130) {
         var mx = P.X(A.max.x / 1000), my = P.Y(A.max.h / 1000);
         K.ring(ctx, mx, my, 7, C.text, 2);
-        K.text(ctx, 'לחץ דינמי מרבי: ' + K.fmt(A.max.q / 1000, 0) + ' קילופסקל, אחרי ' + K.fmt(A.max.t, 0) + ' שניות', mx + 12, my - 10, C.text, K.SMALL, 'left', true);
+        /* beside the ring, under the path that goes up from it; and where there is no room there, above the path that led to it */
+        var most = 'לחץ דינמי מרבי: ' + K.fmt(A.max.q / 1000, 0) + ' קילופסקל, אחרי ' + K.fmt(A.max.t, 0) + ' שניות'; ctx.font = K.SMALL;
+        var long = ctx.measureText(most).width, fits = mx + 12 + long < w - 4;
+        K.text(ctx, most, fits ? mx + 14 : Math.max(mx - 4, o.x0 + 4 + long), fits ? my + 2 : my - 18, C.text, K.SMALL, fits ? 'left' : 'right', true);
       }
       var c = A.pts[upto];
       H.rocket(ctx, P.X(c.x / 1000), P.Y(c.h / 1000), 26, C, Math.PI / 2 - c.gam, p < 1 ? 0.8 : 0);
@@ -215,7 +218,7 @@
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 520, S = SITES[si], lat = S[1], lon = S[2], az = sa.value;
       ctx.clearRect(0, 0, w, h);
-      var R = nar ? Math.min(w * 0.42, h * 0.3) : Math.min(h * 0.44, w * 0.24), gx = nar ? w / 2 : w * 0.3, gy = nar ? R + 14 : h / 2;
+      var R = nar ? Math.min(w * 0.42, h * 0.3, Math.max(50, (h - 176) / 2)) : Math.min(h * 0.44, w * 0.24), gx = nar ? w / 2 : w * 0.3, gy = nar ? R + 14 : h / 2;
       var G = K.globe(ctx, gx, gy, R, C, { lat0: lat * 0.6, lon0: lon + 15 });
       var eq = [], k; for (k = -180; k <= 180; k += 3) eq.push([0, k]);
       G.path(eq, C.c + 'aa', 1.5, { dash: [4, 4] });

@@ -1227,13 +1227,17 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
   if (gl) document.documentElement.className = 'gl gl-' + gl[1];
   function post(m) { try { if (window.parent !== window) window.parent.postMessage(m, '*'); } catch (e) {} }
   function mode(n) { return new RegExp('[?&]' + n + '(=|&|$)').test(location.search); }
-  /* a number that stands at the very edge of its drawing moves in by the few pixels that would have been cut off it */
+  /* words that stand at the very edge of a drawing move in by the few pixels that would have been cut off them. Words that follow
+     something out of the picture leave with it: the further out, the weaker the pull, so nothing jumps */
   var pen = CanvasRenderingContext2D.prototype, write = pen.fillText;
+  function pull(out, most) { return out <= 0 ? 0 : out <= most ? out : Math.max(0, 2 * most - out); }
   pen.fillText = function (s, x, y, most) {
     var T = this.getTransform();
-    if (!T.b && !T.c && T.a > 0) {
-      var m = this.measureText(s), a = (T.e + (x - m.actualBoundingBoxLeft) * T.a) / T.a, z = (T.e + (x + m.actualBoundingBoxRight) * T.a - this.canvas.width) / T.a;
-      if (a < 0 && a > -12) x -= a; else if (z > 0 && z < 12) x -= z;
+    if (!T.b && !T.c && T.a > 0 && T.d > 0) {
+      var m = this.measureText(s), X = x + T.e / T.a, Y = y + T.f / T.d;
+      var a = pull(m.actualBoundingBoxLeft - X, 24), z = pull(X + m.actualBoundingBoxRight - this.canvas.width / T.a, 24);
+      if (!a || !z) x += a - z;
+      y += pull(m.actualBoundingBoxAscent - Y, 16) || -pull(Y + m.actualBoundingBoxDescent - this.canvas.height / T.d, 8);
     }
     return most === undefined ? write.call(this, s, x, y) : write.call(this, s, x, y, most);
   };

@@ -340,11 +340,15 @@
       if (won && mini.querySelector('.won')) return;
       mini.style.setProperty('--n', g.children.length); mini.innerHTML = won ? '<li class="ok won"><i>' + ic('check') + '</i>' + p.el.querySelector('.les-won').innerHTML + '</li>' : g.innerHTML;
     }
-    function whole(p) {                                          /* its button may be in sight while what is read is still the passage above it, and what opens is the challenge */
-      var i = ps.indexOf(p); if (i !== cur) { G = null; measure(); roll.scrollTop = target(i); arrive(i, false); paint(true); }
+    /* a button of a challenge may be in sight while what is read is the passage above it or under it. First the challenge is what is
+       read, so that its simulation is on the stage, and what the stage says is said about it */
+    function to(p, now) {
+      var i = ps.indexOf(p);
+      if (i !== cur && !now) glide(i);
+      else if (i !== cur) { G = null; measure(); roll.scrollTop = target(i); arrive(i, false); paint(true); }
       else if (T.scene) { clearTimeout(T.scene); scene(); }      /* pressed while the page was still rolling fast: its picture was waiting for that to end */
-      full(true);
     }
+    function whole(p) { to(p, true); full(true); }
     function tips(p) {
       var t = p.task, b = p.el.querySelector('[data-do="tip"],[data-do="solve"]'); if (!b) return;
       if (p.won) { b.remove(); p.el.querySelector('.les-tips').innerHTML = ''; return; }
@@ -354,7 +358,7 @@
       var t = p.task, b = p.el.querySelector('.les-tips'); if (p.tip >= t.hints.length) return;
       b.insertAdjacentHTML('beforeend', '<p>' + esc(t.hints[p.tip]) + '</p>'); p.tip++; tips(p); settle(); reach(b.lastChild);
     }
-    function solve(p) { p.shown = true; post({ show: p.task.sim, state: p.task.show, ms: 900, ask: true }); S.left[p.task.sim] = JSON.stringify(p.task.show); p.st = p.task.show; }
+    function solve(p) { to(p); p.shown = true; post({ show: p.task.sim, state: p.task.show, ms: 900, ask: true }); S.left[p.task.sim] = JSON.stringify(p.task.show); p.st = p.task.show; }
 
     /* ---------- the short quiz of a topic ----------
        Five questions one under the other. A pick is marked and leads to the next question; it can be changed until the answers are
