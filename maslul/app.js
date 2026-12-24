@@ -907,7 +907,7 @@
   }
   var FOOT = { of: null, see: window.ResizeObserver ? new ResizeObserver(function () { windowFoot(); }) : null };
   function windowFoot() {
-    var l = isDay() && (matchMedia('(max-width:760px)').matches && APP.querySelector('.home>.lead,.course>.lead,.plc>.lead,.player:not(:has(.trip,.reel,.rim)) .done-s') || matchMedia('(max-width:999px)').matches && APP.querySelector('.mp-say')), w = l && l.firstElementChild, b = w && document.getElementById('bar');
+    var l = isDay() && (matchMedia('(max-width:760px)').matches && APP.querySelector('.home>.lead,.course>.lead,.plc .lead,.player:not(:has(.trip,.reel,.rim)) .done-s') || matchMedia('(max-width:999px)').matches && APP.querySelector('.mp-say')), w = l && l.firstElementChild, b = w && document.getElementById('bar');
     if (FOOT.see && FOOT.of !== (l || null)) { FOOT.see.disconnect(); FOOT.of = l || null; if (l) FOOT.see.observe(l); }      /* another course or chapter was chosen: its words are longer or shorter */
     if (w) BG.style.setProperty('--lb', Math.round(Math.max(w.getBoundingClientRect().top + window.scrollY - 14, (b && b.offsetHeight || 64) + 8)) + 'px');
     else if (isDay()) BG.style.removeProperty('--lb');      /* the screen says by itself how low it comes (light.css) */
@@ -1743,7 +1743,7 @@
         '<div class="ptop-m"><b class="ptop-t">' + esc(o.title) + '</b><div class="steps" aria-hidden="true"></div></div><div class="ptop-e"><span class="left num"></span>' + (window.CampusFx ? CampusFx.control() : '') + '</div></header>' +
         (o.trip ? tripHtml() : o.film ? '<figure class="reel">' + o.film + '</figure>' : '') + '<main class="stage" id="main"></main></div>';
     }
-    photo(o.trip || o.film ? STARS : o.pic || '');
+    photo(o.trip || o.film ? STARS : o.pic || '', o.how);
     APP.onclick = null;
     document.getElementById('main').innerHTML = body;
     if (o.trip) trip(o.trip, at || 0);
@@ -1905,7 +1905,7 @@
     var at0 = location.hash, ch = chapter(cid), CM = window.CampusMedia, k = mdKey(cid), stop = null, host, leave;
     if (!ch || !MD[kind]) { location.replace(SP.sys ? '#/sys/course' : '#/course/' + C.id); return; }
     var close = stageHref(ch, 'open');           /* the way back leads to the chapter, where its podcast and slides are chosen */
-    focus({ close: close, title: MD[kind][0] + ', פרק ' + ch.num, pic: kind === 'slides' ? '' : ch.pic, cls: 'md ' + kind }, '<h1>' + esc(ch.n) + '</h1><div class="md-host"><p class="app-load">טוען…</p></div>');
+    focus({ close: close, title: MD[kind][0] + ', פרק ' + ch.num, pic: kind === 'slides' ? '' : ch.pic, how: kind === 'slides' ? '' : 'list', cls: 'md ' + kind }, '<h1>' + esc(ch.n) + '</h1><div class="md-host"><p class="app-load">טוען…</p></div>');
     leave = LEAVE; LEAVE = function () { leave(); if (stop) stop(); };
     heading();
     host = APP.querySelector('.md-host');
@@ -3757,7 +3757,8 @@
       '<li>ניסיון לסמן מחוץ לאזור הבסיס נרשם כניסיון, עם השעה ובלי המיקום, והסגל רואה שהיה כזה.</li>' +
       '<li>המפקדים והסגל הבכיר יכולים לסמן ולתקן נוכחות ידנית.</li></ul>' + off, 'ci-how', CI.ask || CI.how);
   }
-  function paintCheckin() {
+  function paintCheckin() { drawCheckin(); windowFoot(); }
+  function drawCheckin() {
     var box = document.getElementById('ciBody'), at = CI.at, h = hint() || {};
     if (!box) return;
     if (CI.err && !at) { box.innerHTML = ciLead(null, { h: 'הנוכחות לא נטענה', p: CI.err, b: '<button type="button" class="btn" data-ci="retry">לנסות שוב</button>' }); return; }

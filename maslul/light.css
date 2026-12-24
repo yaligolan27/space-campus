@@ -90,6 +90,8 @@
       inset:var(--t) auto auto var(--l);width:calc(min(100vw,var(--wx) + var(--wr)) - var(--l));height:calc(min(100vh,var(--wy) + var(--wr)) - var(--t))
     }
     #bg>:is(img,.depth){--open:circle(var(--wr) at calc(var(--wx) - var(--l)) calc(var(--wy) - var(--t)));clip-path:var(--open)}
+    &:has(.player,.plc){--wx:min(min(54vw,100vw - 430px) - var(--wr),27vw + 40px)}      /* their words are 390px wide at least (--col), also on a tablet that stands */
+    &:has(.md){--wx:min(100vw - clamp(420px,50vw,760px) - 34px - var(--wr),27vw + 40px)}      /* a podcast, a notebook: a wider column */
     .trip .moon{width:62%}
     #bg img[src*="walls/dish"]{object-position:7% 50%}      /* the ground station stands at the side of its photograph */
     /* the home: the words beside the window, and the Moon of the daily practice on its rim */
@@ -199,14 +201,14 @@
     #bg{position:absolute;height:100svh}      /* a screen that is longer than the phone takes its window along */
     #bg>:is(img,.depth){--open:circle(var(--lr) at 50% calc(var(--lb) - var(--lr) - var(--pt)));top:var(--pt);height:calc(max(var(--lb),var(--lw)) - var(--pt));clip-path:var(--open)}
     #bg::before{content:"";display:block;position:absolute;z-index:auto;inset:0;opacity:0;background:#02040B;clip-path:circle(var(--lr) at 50% calc(var(--lb) - var(--lr)))}      /* over the photograph of a film there is night (--pt: where it begins) */
-    #bg::after{content:"";display:block;position:absolute;z-index:1;inset:0 0 auto;height:calc(var(--barh) + 44px);opacity:0;background:linear-gradient(180deg,rgba(2,4,11,.6),rgba(2,4,11,.42) 40%,rgba(2,4,11,0))}      /* for the words of the bar */
+    #bg::after{content:"";display:block;position:absolute;z-index:1;inset:0 0 auto;height:calc(var(--barh) + 44px);opacity:0;background:linear-gradient(180deg,rgba(2,4,11,.6),rgba(2,4,11,.42) 40%,rgba(2,4,11,0));clip-path:circle(var(--lr) at 50% calc(var(--lb) - var(--lr)))}      /* for the words of the bar, and only in the window: a low one ends above it */
     #bg:has(>.on)::before,#bg:has(>.on)::after{opacity:1}
     body:has(.home,.course,.plc,.pick) header.bar{position:relative;background:none;color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
     body:has(.pick) header.bar{position:absolute}
-    &:has(.home,.course,.plc,.pick,.player,.les>.les-page:not(.doc)){--tip:#02040B}      /* the top of the screen is in the window (barColor() in app.js) */
+    &:has(.home,.course,.plc,.pick,.player:not(.slides),.les>.les-page:not(.doc)){--tip:#02040B}      /* the top of the screen is in the window (barColor() in app.js) */
     /* an exam, the daily practice: the Moon or the film stands in the window, and a photograph is seen as far down as the words begin.
        While there is a question only the bar stands in it, and the words pass under it */
-    .ptop{color-scheme:dark;color:var(--ink)}
+    .player:not(.slides) .ptop{color-scheme:dark;color:var(--ink)}
     .long .ptop::before{display:none}
     .player:has(.trip,.reel,.done-s) .ptop{position:relative}
     &:has(.player .trip){--lb:calc(60px + env(safe-area-inset-top,0px) + clamp(104px,min(27svh,90svh - 470px),250px))}
@@ -220,6 +222,7 @@
     &:has(#bg.list):has(.player){--lb:calc(84px + env(safe-area-inset-top,0px));--lr:150vw;
       #bg{position:fixed;z-index:19}
       .ask{padding-top:calc(var(--top,24px) + 18px)}
+      .md .stage{padding-top:42px}
     }
     .tabbar{background:color-mix(in srgb,var(--sf) 82%,transparent);box-shadow:0 -1px 0 var(--hair)}
     /* the screens of rows: the picked background is seen behind the bar, and the rows pass under it */
