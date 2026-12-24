@@ -36,7 +36,7 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
 .les-bg::before{background:var(--veil2);opacity:0}
 .les-bg::after{background:linear-gradient(270deg,var(--veil),var(--veil2) 34%,var(--veil3) 49%,var(--veil4) 62%,var(--veil0) 80%),linear-gradient(180deg,var(--veil3),var(--veil0) 22%)}
 .wide .les-bg::before{opacity:1}
-.les-page[data-k="film"] .les-bg::before{opacity:.45}      /* the film has a picture of its own, and round it the photograph of the topic is seen */
+.les-page[data-k="film"] .les-bg::before{background:linear-gradient(180deg,rgba(2,4,11,.3) 50%,rgba(2,4,11,.7) 76%);opacity:1}      /* the film has a picture of its own, and round it the photograph of the topic is seen; under its name it is darker */
 .photo .les-bg,.les-page:not(.staged) .les-bg{opacity:1}
 /* on the way in the photograph of the screen before is still behind everything (#bg), until the first one of the topic is here */
 .les.over{background:transparent}
@@ -140,8 +140,9 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 .les-in .xt{cursor:pointer;text-decoration:underline dotted 2px var(--line2);text-underline-offset:6px;border-radius:4px}
 .les-in .xt.on{background:var(--pris);text-decoration-color:var(--ink)}
 @media (hover:hover){.les-in a.apx-set:hover{background:var(--suns)}.les-in .xt:hover{background:var(--pris)}.les-top :is(a,button):hover,.les .les-a:hover{color:var(--suni)}}
-/* the meaning of a word that was pressed: a small box at the word itself, over the text, so that nothing moves */
-.les-def{position:absolute;z-index:4;box-sizing:border-box;width:min(360px,100%);padding:16px 20px 10px;border-radius:20px;background:color-mix(in srgb,var(--sf2) calc(var(--glass-a) + 14%),transparent);-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:var(--glass-f);box-shadow:0 18px 50px var(--drop),inset 0 0 0 1px var(--line);font-size:17px;line-height:1.55;color:var(--ink2)}
+/* the meaning of a word that was pressed: a small box at the word itself, over the text, so that nothing moves. Not glass: the
+   text under it is masked at the edges of the screen (.les-roll), and there a browser does not blur what glass stands on */
+.les-def{position:absolute;z-index:4;box-sizing:border-box;width:min(360px,100%);padding:16px 20px 10px;border-radius:20px;background:var(--sf2);box-shadow:0 18px 50px var(--drop),inset 0 0 0 1px var(--line);font-size:17px;line-height:1.55;color:var(--ink2)}
 .les-def p+p{margin-top:.25em!important}
 .les-def b{font-size:1.12em;font-weight:600;color:var(--ink)}
 .les-def .les-a{display:inline-flex;align-items:center;min-height:44px;margin-top:2px;font-weight:500}
@@ -332,6 +333,7 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
   .les{--barh:66px}
   .les-in{font-size:19px;line-height:1.55}
   .les-in h1{font-size:clamp(32px,3.4vw,50px)}
+  .les-vw h1{font-size:clamp(24px,2.3vw,31px)}
   .les-in .les-ans{font-size:clamp(34px,3.4vw,46px)}
   .ck .q-t{font-size:23px;line-height:1.26}
   .ck .opts{gap:8px;margin-top:.8em}

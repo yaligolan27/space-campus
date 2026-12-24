@@ -31,6 +31,8 @@
     .les-top{grid-template-columns:auto minmax(0,1fr) auto;gap:28px;padding-inline-start:clamp(18px,3.4vw,52px)}
     .les-page:not(.wide) .les-prog{margin-inline-end:calc(var(--e) - 190px)}
     .les-page.wide[data-k="film"] .les-prog{max-width:86vh;width:100%;justify-self:center}
+    .k-film.wide .les-vw{max-width:calc(1.62*var(--wr))}      /* the window is narrower where the name of the film stands: a long one takes two lines */
+    .les-page:not(.wide)>.les-down{inset-inline:0 auto;width:calc(100vw - var(--e))}      /* under the words, not on the edge of the window */
   }
   @media (min-width:761px) and (min-aspect-ratio:1/1){      /* a photograph is cut for what is seen of the window */
     .les-bg{
@@ -130,7 +132,7 @@
 
 /* ================= an article ================= */
 .les-fig,.les-ph{display:block;box-sizing:border-box;width:calc(100% + 2*var(--wide));margin:1.5em calc(-1*var(--wide)) .4em;border-radius:14px;overflow:hidden}
-.les-ph{height:clamp(190px,40vh,330px);margin-top:0;margin-bottom:1.1em;object-fit:cover}
+.les-ph{height:clamp(190px,40vh,330px);margin-block:1.1em;object-fit:cover}
 .les-fig{padding:14px 22px 6px;background:#02040B;color-scheme:dark;color:var(--ink2)}
 .les-fig>div{height:clamp(320px,calc(62vh - 20px),540px)}
 .les-fig iframe{display:block;width:100%;height:100%;border:0;background:transparent;color-scheme:dark;opacity:0}

@@ -123,6 +123,7 @@
      the names of the chapters stand inside it (sky.js asks .sky-me where it is). On a narrow screen it opens from above, like that of a phone, down to
      the words (--lb: windowFoot() in app.js, and sky.js) */
   :is(.sky-me,.sky-was)::after{display:none}
+  #bg .paper{background:var(--bg)}
   .sky-me,#bg .sky-was{-webkit-mask-image:none;mask-image:none;clip-path:circle(var(--wr) at calc(var(--wx) + var(--zx)) var(--wy))}
   @media (min-width:1000px){
     &:has(.mp){--room:calc(100vw - var(--e) - 48px);--wr:max(min(var(--room)/2,(100vh - var(--barh))*.72),(100vh - var(--barh))*.58);--wy:calc(var(--barh) + 2px + var(--wr));--wx:min(var(--room)/2,var(--room) - var(--wr))}

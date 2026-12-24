@@ -48,6 +48,8 @@
 .fx-on:not(.fx-key) .les-top>*{animation:fx-in var(--t-panel) var(--ease-out) backwards}
 .slow .les-back{animation:none!important}      /* it stood there while the topic was coming */
 .fx-on #main.les-col.fx-enter>:not([data-now],[data-now]+*){animation:none}      /* of the many passages only what is seen */
+.fx-on .doc #main.les-col.fx-enter{animation:fx-in var(--t-move) var(--ease-out) backwards}      /* and a page that is read comes as one, with all that is written on it */
+.fx-on .doc #main.les-col.fx-enter>.les-p{animation:none}
 /* the Moon goes on from screen to screen, from where it stood to its new place (moonGoes() in app.js) */
 .fx-on .fly{animation:fx-fly var(--t-scene) var(--ease-in-out)}
 .fx-on #main.fx-enter>:has(.fly){animation:none}
@@ -71,7 +73,8 @@
    the screen (photo() in app.js measures them) */
 .fx-on #bg img{transition:opacity var(--t-scene) var(--ease-out)}
 .fx-on .depth{transition:opacity var(--t-move) var(--ease-out)}
-.fx-on #bg .sky-was{transition:opacity var(--t-scene) var(--ease-out)}
+.fx-on #bg :is(.sky-was,.paper){transition:opacity var(--t-scene) var(--ease-out)}
+.fx-on #bg .paper.on{transition-duration:var(--t-pop)}      /* it comes with the words that go (#app.leaving) */
 .fx-on #bg .shade{transition:opacity calc(var(--t-scene)*.5) var(--ease-out) calc(var(--t-scene)*.5)}      /* only when there is nothing bright under it any more */
 .fx-on #bg img.open{transition:none;animation:fx-open var(--t-scene) var(--ease-in-out),fx-wide calc(var(--t-scene)*.5) var(--ease-in-out) calc(var(--t-scene)*.5) backwards}
 @keyframes fx-open{from{transform:translate(var(--x),var(--y)) scale(var(--s))}}
@@ -115,6 +118,7 @@
    stood (skyGoes() in app.js), and on its way out it goes along (.sky-was) */
 .fx-on:not(.fx-key)[data-theme="light"] :is(#bg,.les-scene,body>.beyond){--go:var(--t-scene) var(--ease-in-out);--go-f:var(--t-move) var(--ease-out);--glide:--wx var(--go),--wy var(--go),--wr var(--go),--lr var(--go),--pt var(--go),--lb var(--go-f),--lw var(--go-f);transition:var(--glide),transform var(--go),visibility var(--t-scene),opacity var(--t-scene) var(--ease-out)}
 .fx-on:not(.fx-key)[data-theme="light"]:has(.les) :is(#bg,.les-scene,body>.beyond){--go-f:var(--go)}
+.fx-on:not(.fx-key)[data-theme="light"] #bg[data-fresh]{transition:none}
 .fx-on:not(.fx-key)[data-theme="light"] #bg[data-now]{transition:var(--glide)}      /* another photograph takes the place of the one that had closed into its window (lid()) */
 .fx-on[data-theme="light"] .les:not(.over) .les-scene{transition:var(--glide,opacity 0s),background-color var(--t-scene) var(--ease-out)}
 .fx-on[data-theme="light"]:has(#bg>img) .les:not(.over)>.photo>.les-scene{transition:var(--glide,opacity 0s),background-color 0s var(--t-scene)}      /* its ground closes when its photograph is there */

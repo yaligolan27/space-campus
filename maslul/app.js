@@ -828,7 +828,7 @@
   function beside(src) { backdrop(matchMedia('(min-width:761px)').matches ? src : '', 'look'); }
   function photo(src, how, from) {
     BG_ASKED = true;
-    var last = [].slice.call(BG.querySelectorAll('img,.sky-was')).pop(), was = [].slice.call(BG.children), out = BG_OUT, im, mine, sh, first = last && last.hasAttribute('data-first') ? last : null;
+    var last = [].slice.call(BG.querySelectorAll('img,.sky-was,.paper')).pop(), was = [].slice.call(BG.children), out = BG_OUT, im, mine, sh, first = last && last.hasAttribute('data-first') ? last : null;
     keepPhoto(src, how);
     if (first) { first.removeAttribute('data-first'); if (first.complete && !first.naturalWidth) last = null; }      /* the one index.html put there; when it did not come it is asked for again */
     if (BGL.at()) {                              /* it stands in its window (toWindow()): it opens again, or makes place for another one */
@@ -854,7 +854,7 @@
     function show() {
       if (mine !== BG_TURN) return;
       if (!im.naturalWidth) {                    /* it did not come: the photograph before stays, and what leaves() put over it goes */
-        im.remove(); was = was.filter(function (o) { return /\b(shade|sky-was)\b/.test(o.className); });
+        im.remove(); was = was.filter(function (o) { return /\b(shade|sky-was|paper)\b/.test(o.className); });
         was.forEach(function (o) { if (/shade/.test(o.className)) o.classList.add('off'); else o.classList.remove('on'); });
         setTimeout(function () { was.forEach(function (o) { o.remove(); }); }, 520); return;
       }
@@ -864,7 +864,7 @@
         [['x', b.left + b.width / 2 - g.left - g.width / 2 + 'px'], ['y', b.top + b.height / 2 - g.top - g.height / 2 + 'px'], ['s', b.width / 2 / r], ['r', r + 'px'], ['e', Math.hypot(g.width, g.height) / 2 + 2 + 'px']]
           .forEach(function (v) { im.style.setProperty('--' + v[0], v[1]); });
       }
-      im.className = b && b.width ? 'on open' : 'on';
+      im.className = b && b.width ? 'on open' : 'on'; was.forEach(function (o) { if (/paper/.test(o.className)) o.classList.remove('on'); });
       setTimeout(function () { was.forEach(function (o) { o.remove(); }); deep(im, mine); }, 760);
     }
     im = new Image(); im.alt = ''; im.src = src; BG.appendChild(im);
@@ -889,12 +889,12 @@
   }
   window.addEventListener('resize', windowFoot);
   /* the way into a topic: the window grows to the reader until it is the whole side of the picture (light.css, "a topic"). The picture of
-     the topic (.les-scene) comes inside it, so on the way it is where the window is */
-  function through() {
-    var s = APP.querySelector('.les-scene'), k; if (!s || !isDay()) return;
+     the topic (.les-scene) comes inside it, so on the way it is where the window is. paper: into the middle of an article, where there is no window */
+  function through(paper) {
+    var s = APP.querySelector('.les-scene'), k; if (paper && !still()) onPaper(); if (!s || !isDay()) return;
     BG.style.removeProperty('--lb'); if (still() || !BG.querySelector('img')) return;
     k = getComputedStyle(BG); s.style.transition = 'none';
-    ['--wx', '--wy', '--wr', '--lb', '--lw', '--lr', '--pt'].forEach(function (n) { s.style.setProperty(n, k.getPropertyValue(n)); });
+    if (!paper) ['--wx', '--wy', '--wr', '--lb', '--lw', '--lr', '--pt'].forEach(function (n) { s.style.setProperty(n, k.getPropertyValue(n)); });
     s.getBoundingClientRect(); s.removeAttribute('style');
   }
   /* What the screen before leaves here when another one takes its place (go()). Its photograph stays until the next one is
@@ -2157,8 +2157,10 @@
     if (!XTERMS[co]) XTERMS[co] = getFile('data/' + co + '-terms.json').then(function (r) { return r.ok ? r.json() : { terms: [] }; }).then(function (d) { return d.terms || []; }).catch(function () { delete XTERMS[co]; return []; });
     return XTERMS[co];
   }
-  function markTerms(root, pk, xt, cid, seen) {    /* seen: the words that this topic has marked already, and the passage each one stands in; a passage that is written again keeps its own */
-    var by = {}, list = [], plain = {}, here = {}, L = 'A-Za-z0-9\u05D0-\u05EA';
+  var VOC = {};
+  function vocabulary(pk, xt, cid) {               /* the words to look for in a chapter: by their names (by), and all of them as one pattern (re). They are the same for every passage of it */
+    if (VOC.pk === pk && VOC.xt === xt && VOC.cid === cid) return VOC;
+    var by = {}, list = [], plain = {}, L = 'A-Za-z0-9\u05D0-\u05EA';
     (pk.terms || []).forEach(function (t) { if (t.p) plain[t.id] = 1; if (!by[t.t]) { by[t.t] = { id: t.id, p: t.p }; list.push(t.t); } });
     var al = aliases(pk);
     Object.keys(al).forEach(function (n) { if (al[n] && !by[n]) { by[n] = { id: al[n], p: plain[al[n]] }; list.push(n); } });
@@ -2167,9 +2169,11 @@
       [t.t].concat(nameAl(t.t)).forEach(function (n) { if (!by[n] && !XNO[n] && !ALNO[n]) { by[n] = { x: i, p: t.p }; list.push(n); } });
     });
     list = list.filter(function (n) { return n.length > 1 && !NOAUTO[n]; }).sort(function (a, b) { return b.length - a.length; });
-    if (!list.length) return;
     var alt = list.map(function (n) { return n.replace(/[.*+?^${}()|[\]\\\/-]/g, '\\$&').replace(/\s+/g, '\\s+'); }).join('|');
-    var re = new RegExp('(^|[^' + L + '])(?:(' + alt + ')|([\u05D5\u05D4\u05D1\u05DC\u05DB\u05DE\u05E9]{1,2})(' + alt + '))(?![' + L + '])', 'g');
+    return (VOC = { pk: pk, xt: xt, cid: cid, by: by, plain: plain, re: list.length ? new RegExp('(^|[^' + L + '])(?:(' + alt + ')|([\u05D5\u05D4\u05D1\u05DC\u05DB\u05DE\u05E9]{1,2})(' + alt + '))(?![' + L + '])', 'g') : null });
+  }
+  function markTerms(root, pk, xt, cid, seen) {    /* seen: the words that this topic has marked already, and the passage each one stands in; a passage that is written again keeps its own */
+    var v = vocabulary(pk, xt, cid), by = v.by, plain = v.plain, re = v.re, here = {}; if (!re) return;
     var jobs = [], SKIP = /^(a|button|h1|h2|h3|h4|math|svg|iframe|script|style|code|kbd|summary|label|select|textarea|input|video|audio)$/i;
     (function walk(el) {
       for (var c = el.firstChild; c; c = c.nextSibling) {
@@ -2360,23 +2364,33 @@
     im.className = 'on widen';
     setTimeout(function () { im.removeAttribute('style'); im.classList.remove('widen'); }, 540);
   }
-  function lesWay(ch, close) {
-    var me = WAY = {}, was = !!document.getElementById('main'), d = door(), ms = !was || still() ? 0 : (d.b || d.im) && !isDay() ? 520 : 160, t;      /* in the light mode the topic itself opens the window on */
+  function lesWay(ch, close, paper) {            /* paper: into the middle of an article, which has no photograph behind it (onPaper()): no window opens on the way */
+    var me = WAY = {}, was = !!document.getElementById('main'), d = door(), ms = !was || still() ? 0 : (d.b || d.im) && !isDay() && !paper ? 520 : 160, t;      /* in the light mode the topic itself opens the window on */
     BG_ASKED = true; APP.setAttribute('aria-busy', 'true'); if (was) APP.classList.add('leaving');
-    if (d.b) photo(ch.pic, '', d.b); else if (d.im && d.im.naturalWidth) { if (eye() && eye().r < innerHeight) photo(d.im.getAttribute('src'), '', d.im.parentNode); else widen(d.im); }
+    if (paper) { /* the photograph of this screen stays until the page is here */ }
+    else if (d.b) photo(ch.pic, '', d.b); else if (d.im && d.im.naturalWidth) { if (eye() && eye().r < innerHeight) photo(d.im.getAttribute('src'), '', d.im.parentNode); else widen(d.im); }
     me.out = new Promise(function (ok) { setTimeout(ok, ms); });      /* the words of the screen before are gone */
     t = setTimeout(function () { me.slow = true; lesWait(ch, close, '<p class="app-load">טוען…</p>'); }, was ? ms + 200 : 0);
     LEAVE = function () { clearTimeout(t); WAY = null; APP.classList.remove('leaving'); document.body.classList.remove('in-player', 'in-les'); barColor(); };
     return me;
+  }
+  function onPaper() {                           /* the ground of a page that is read comes over the photograph of the screen before, together with its words */
+    var e = document.createElement('div'); BG_TURN++; clearTimeout(BG_OUT); BG_OUT = 0;
+    e.className = 'paper'; BG.appendChild(e); e.getBoundingClientRect(); e.classList.add('on');
   }
   function lesWait(ch, close, html, foot) {      /* its name in the place of the words, over the photograph of the chapter: it is loading, or it did not come */
     document.body.classList.add('in-player', 'in-les'); barColor(); photo(ch.pic); APP.classList.remove('leaving');
     APP.innerHTML = '<div class="les over"><div class="les-page photo"><header class="les-top"><a class="les-back backbtn" href="' + esc(close) + '">' + ic('chev', 'flip') + '<span>לפרק ' + ch.num + '</span></a></header>' +
       '<div class="les-roll"><main class="les-col" id="main"><section class="les-p pho"><div class="les-in"><p class="les-of">' + esc('פרק ' + ch.num + ': ' + ch.short) + '</p>' + html + (foot || '') + '</div></section></main></div></div></div>';
   }
-  function keep() {                              /* what is seen behind the words of a topic now: its photograph, or that of the chapter when its own is back in its window; behind a simulation there is none */
-    var p = APP.querySelector('.les:not(.over)>.les-page.photo'), im = p && (p.matches('.shut') ? p.querySelector('.beyond img') : [].slice.call(p.querySelectorAll('.les-bg img.on')).pop());
-    if (!im) return;
+  function keep() {                              /* what is seen behind the words of a topic now: its photograph, or that of the chapter when its own is back in its window. Behind a simulation, and in an article, there is none: there the dark paper of the page stays until the next photograph is over it */
+    var p = APP.querySelector('.les:not(.over)>.les-page'), e = p && eye(), im = p && p.matches('.photo') && !(e && (e.x + e.r < 1 || e.y + e.r < 1)) && (p.matches('.shut') ? p.querySelector('.beyond img') : [].slice.call(p.querySelectorAll('.les-bg img.on')).pop());
+    if (!im) {
+      if (!p || still()) return;
+      if (isDay()) { BG.setAttribute('data-fresh', ''); setTimeout(function () { BG.removeAttribute('data-fresh'); }, 400); }      /* the window of the next screen is there at once: it has nowhere to come from (fx.css) */
+      else if (p.matches('.doc')) { BG_TURN++; clearTimeout(BG_OUT); BG_OUT = 0; bare('on'); BG.innerHTML = '<div class="paper on"></div>'; }
+      return;
+    }
     if (p.matches('.doc') && !isDay() && !still()) { widen(im, eye()); p.parentNode.classList.add('over'); return; }      /* the round window of a study page opens until it is the whole screen */
     BG_TURN++; clearTimeout(BG_OUT); BG_OUT = 0; BG.className = 'on'; BG.textContent = ''; im.className = 'on kept'; BG.appendChild(im); p.parentNode.classList.add('over');
     setTimeout(function () { im.classList.remove('kept'); }, 760);      /* for as long as the next screen comes (fx.css, the light mode) */
@@ -2407,7 +2421,7 @@
     function place() { var r = Li < 0 ? {} : rec(key); return at || (!r.done && r.mstep) || 0; }      /* 0: from the top, its film */
     function draw() { LES.go(key, place()); LEAVE = lesLeave; }
     if (LES && LES.base === base) { draw(); return; }
-    var way = lesWay(ch, close);
+    var paper = key !== 'open' && lookNow().r === 'article' && place() > 0, way = lesWay(ch, close, paper);
     Promise.all([pack(cid), courseTerms(cid), lesParts(cid), lesLoad(), way.out]).then(function (got) {
       if (WAY !== way || location.hash !== at0) return;
       var pk = got[0], sys = SP.sys, me = { base: base, cid: cid, course: C.id };
@@ -2462,7 +2476,7 @@
             nextHref: function (c) { return chHref(st, c); } };
         }
       }));
-      draw(); through(); APP.removeAttribute('aria-busy');
+      draw(); through(paper); APP.removeAttribute('aria-busy');
     }).catch(function (e) {
       if (location.hash !== at0) return;
       if (e && e.stack) console.error(e.stack);

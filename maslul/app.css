@@ -66,6 +66,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .bar-left #bg{left:auto;right:0}
 #bg :is(img,.depth){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}      /* .depth: the same photograph with depth, on top of it (depth.js) */
 #bg .sky-was{position:absolute;opacity:0}      /* the sky of "my progress" on its way out (leaves() in app.js) */
+#bg .paper{position:absolute;inset:0;z-index:2;background:var(--sf);opacity:0}      /* the ground of a page that is read, on the way into it and out of it (onPaper(), keep() in app.js): over the photograph and its shades */
 #bg .on{opacity:1}
 /* straight from the sign-in its picture stands here, as it stood there (.door-v in engine/maslul.css), until the first photograph
    of the campus opens over it (index.html). It is as high as what is seen of the window, and so is the one of the sign-in */

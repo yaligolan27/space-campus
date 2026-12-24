@@ -22,7 +22,7 @@ where one moment ends and the next begins, and which picture each moment talks a
                  work    a worked example
                  ask     a question of the chapter (q: "check:<sec>")
                  guess   the question that opens a step (q: "guess:<n>"). pic: its photograph; v and s: the simulation that
-                         answers it and the state in which the answer is seen, when a simulation follows it
+                         answers it and the state in which the answer is seen, when a simulation follows it (without s it stands as it opens)
                  take    the three things to take from the topic, recall  the questions to answer from memory
                  next    the last line, which leads to the next topic
           x: 1    on an ask or a guess: the learner is not stopped by it on the way (chosen()). A guess is then only the question
@@ -190,7 +190,9 @@ def moments(blocks):
                 if st is not None:
                     m["s"] = st
                     if guess and guess.get("v") == sim:      # the first state that the text sets is the answer to the guess, unless the guess names its own
-                        guess.setdefault("s", st)
+                        then = out[next(i for i, x in enumerate(out) if x is guess) + 1:]
+                        if not then or then[0]["k"] == "try":      # a chapter without try lines goes on to tell what the simulation shows when it opens: there it counts only in the first words
+                            guess.setdefault("s", st)
                         guess = None
                 if sim and sim != shown:
                     m["on"] = sim         # it speaks about a simulation that stands elsewhere in the topic
