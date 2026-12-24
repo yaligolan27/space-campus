@@ -4,526 +4,643 @@
  "h": 720,
  "lang": "en",
  "screen": "he",
- "duration": 216.045,
- "voice": "Microsoft neural voice en-US-AndrewMultilingualNeural (Edge read-aloud)",
+ "duration": 257.105,
+ "voice": "VoxCPM2 (OpenBMB, Apache-2.0), a narrator made from a description in words",
  "rows": [
   {
-   "id": "s1",
+   "id": "s0",
    "t": 0.7,
-   "d": 16.048,
-   "off": 0.108,
-   "file": "s1-b5c497f777.mp3",
+   "d": 25.735,
+   "off": 0,
+   "file": "s0-en-5c6fcb-2ec3eeaf-7.wav",
    "cues": {
-    "pieces": 6.09,
-    "day": 14.799
+    "q1": 7.413,
+    "q2": 10.85,
+    "hitomi": 19.996
    },
-   "say": "At the beginning of this chapter, a space telescope corrected itself, until it came to pieces. Nothing had hit it, and nothing in it was broken. Now you know everything you need, to explain it. So let us go through that day together, step by step.",
-   "cap": "בתחילת הפרק טלסקופ חלל תיקן את עצמו, עד שהתפרק. שום דבר לא פגע בו, ושום דבר בו לא היה מקולקל. עכשיו אתם יודעים כל מה שצריך כדי להסביר את זה. אז בואו נעבור על היום ההוא יחד, צעד אחרי צעד."
-  },
-  {
-   "id": "s2",
-   "t": 18.948,
-   "d": 13.616,
-   "off": 0.108,
-   "file": "s2-73d48e3778.mp3",
-   "cues": {
-    "target": 20.4,
-    "wheels": 23.263,
-    "stops": 29.513
-   },
-   "say": "Hitomi turns to a new target. It pushes nothing outside. Its wheels turn one way, so the telescope turns the other. Then the wheels slow down, and the telescope stops. It is standing exactly where it should.",
-   "cap": "Hitomi פונה אל מטרה חדשה. הוא לא דוחף שום דבר בחוץ. הגלגלים שלו מסתובבים לצד אחד, ולכן הטלסקופ מסתובב לצד השני. אחר כך הגלגלים מאטים, והטלסקופ נעצר. הוא עומד בדיוק איפה שצריך."
-  },
-  {
-   "id": "s3",
-   "t": 34.364,
-   "d": 21.828,
-   "off": 0.108,
-   "file": "s3-2c589d0ec6.mp3",
-   "cues": {
-    "stars": 38.195,
-    "gyro": 42.119,
-    "drops": 49.727,
-    "number": 53.114
-   },
-   "say": "To know where it is facing, it has two helpers. The star camera is exact, but it needs quiet, and it needs time. The gyroscope never rests, but it slowly drifts. Each of them covers for the other. But at that moment, the star camera drops out. And the computer stays alone, with a wrong number. Twenty-one point seven degrees an hour.",
-   "cap": "כדי לדעת לאן הוא פונה יש לו שני עוזרים. מצלמת הכוכבים מדויקת, אבל היא צריכה שקט, וצריכה זמן. הג'ירוסקופ לא נח אף פעם, אבל הוא נסחף לאט. כל אחד מהם מכסה על השני. אבל באותו רגע מצלמת הכוכבים מפסיקה לענות. והמחשב נשאר לבד, עם מספר שגוי: 21.7 מעלות בשעה."
-  },
-  {
-   "id": "s4",
-   "t": 58.292,
-   "d": 13.427,
-   "off": 0.108,
-   "file": "s4-ef3af898f9.mp3",
-   "cues": {
-    "push": 63.157,
-    "really": 66.262,
-    "zero": 71.141
-   },
-   "say": "The number says: you are turning. So the loop does what a loop does. It pushes back. And now, the telescope really turns. But the loop is calm. In its own numbers, the error is zero.",
-   "cap": "המספר אומר: אתה מסתובב. אז הלולאה עושה מה שלולאה עושה. היא דוחפת נגד. ועכשיו הטלסקופ באמת מסתובב. אבל הלולאה רגועה. במספרים שלה, הטעות היא אפס."
-  },
-  {
-   "id": "s5",
-   "t": 73.719,
-   "d": 17.984,
-   "off": 0.108,
-   "file": "s5-803dd22cb4.mp3",
-   "cues": {
-    "twist": 78.558,
-    "fill": 84.123,
-    "rods": 85.735
-   },
-   "say": "Hours go by. The telescope is facing the wrong way, so the pull of the Earth twists it a little, all the time. The wheels swallow every small push, and they fill up. The magnetic rods should empty them. But their orders were written for another direction, and they do not help.",
-   "cap": "עוברות שעות. הטלסקופ פונה לכיוון הלא נכון, ולכן המשיכה של כדור הארץ מסובבת אותו קצת, כל הזמן. הגלגלים בולעים כל דחיפה קטנה, ומתמלאים. המוטות המגנטיים היו אמורים לרוקן אותם. אבל הפקודות שלהם נכתבו לכיוון אחר, והם לא עוזרים."
-  },
-  {
-   "id": "s6",
-   "t": 93.603,
-   "d": 19.005,
-   "off": 0.094,
-   "file": "s6-a2ec2589ee.mp3",
-   "cues": {
-    "safe": 94.961,
-    "boom": 100.901,
-    "wrong": 109.033,
-    "faster": 111.883
-   },
-   "say": "So the telescope goes into safe mode, and fires its thrusters, to stop. But a month earlier, a boom of six metres was opened behind it. A longer body is harder to turn, so the settings had to be changed. And the new ones were wrong. Every push that should have stopped it made it turn faster.",
-   "cap": "אז הטלסקופ עובר למצב בטוח, ומפעיל נחירים כדי לעצור. אבל חודש קודם נפתח מאחוריו מוט של שישה מטרים. גוף ארוך יותר קשה יותר לסובב, ולכן היה צריך לשנות את ההגדרות. וההגדרות החדשות היו שגויות. כל דחיפה שהייתה צריכה לעצור אותו סובבה אותו מהר יותר."
-  },
-  {
-   "id": "s7",
-   "t": 114.308,
-   "d": 7.89,
-   "off": 0.108,
-   "file": "s7-8e1af014aa.mp3",
-   "cues": {
-    "out": 116.983,
-    "panels": 120.464
-   },
-   "say": "When a body spins, everything in it pulls outward. The long, thin parts go first. The solar panels, and the boom.",
-   "cap": "כשגוף מסתובב, כל מה שבו נמשך החוצה. החלקים הארוכים והדקים הולכים ראשונים. הלוחות הסולאריים, והמוט."
-  },
-  {
-   "id": "s8",
-   "t": 124.598,
-   "d": 7.621,
-   "off": 0.094,
-   "file": "s8-4770d8fe5c.mp3",
-   "cues": {
-    "failed": 125.042,
-    "question": 130.472,
-    "sun": 131.816
-   },
-   "say": "No part had failed. Each one simply believed the one before it. And nobody asked one small question. Where is the Sun?",
-   "cap": "אף חלק לא התקלקל. כל אחד פשוט האמין לזה שלפניו. ואף אחד לא שאל שאלה אחת קטנה: איפה השמש?"
-  },
-  {
-   "id": "s9",
-   "t": 134.819,
-   "d": 12.366,
-   "off": 0.108,
-   "file": "s9-a9bfa64751.mp3",
-   "cues": {
-    "side": 139.859,
-    "alarm": 143.69,
-    "hours": 146.58
-   },
-   "say": "A simple sun sensor does not know much. But it does know, when the light comes from the wrong side. On our own satellite, this one check raises an alarm after twenty-eight minutes. Hitomi had hours.",
-   "cap": "חיישן שמש פשוט לא יודע הרבה. אבל הוא יודע מתי האור מגיע מהצד הלא נכון. אצל הלוויין שלנו הבדיקה הזאת מעלה אזעקה אחרי 28 דקות. ל-Hitomi היו שעות."
+   "say": "This is the end of chapter four. At the beginning we asked two questions: how does a satellite know which way it is facing, and how does it turn, when there is nothing to push against? Now we can put the answers together. Then we will go back to Hitomi, the telescope that tore itself apart, and see exactly what went wrong.",
+   "cap": "הגענו לסוף פרק 4. בתחילת הפרק שאלנו שתי שאלות: איך לוויין יודע לאן הוא פונה, ואיך הוא מסתובב, כשאין מה לדחוף? עכשיו אפשר לחבר את התשובות. ואחר כך נחזור אל Hitomi, הטלסקופ שהתפרק בחלל, ונראה בדיוק מה השתבש."
   },
   {
    "id": "a1",
-   "t": 149.385,
-   "d": 12.984,
-   "off": 0.108,
-   "file": "a1-124a097771.mp3",
+   "t": 27.435,
+   "d": 28.86,
+   "off": 0,
+   "file": "a1-en-5c6fcb-e62c41f2-7.wav",
    "cues": {
-    "facing": 154.264
+    "look": 30.548,
+    "round": 38.036,
+    "two": 44.148,
+    "stars": 48.44,
+    "gyro": 53.453
    },
-   "say": "And now we can answer the question of this chapter. How does a thing that floats know where it is facing? It looks outside, at two directions at least. And between one look and the next, a gyroscope keeps count.",
-   "cap": "ועכשיו אפשר לענות על השאלה של הפרק. איך דבר שמרחף יודע לאן הוא פונה? הוא מסתכל החוצה, על שני כיוונים לפחות. ובין מבט למבט, ג'ירוסקופ ממשיך לספור."
+   "say": "Let's start with how it knows. It looks outside. One direction is not enough. If the satellite only knows where the Sun is, it can turn around that line, and nothing will seem to change. That is why it compares at least two directions. The most precise ones are the stars. And between one look at the stars and the next, a gyroscope measures every rotation.",
+   "cap": "נתחיל בשאלה איך הוא יודע. הוא מסתכל החוצה. כיוון אחד לא מספיק. אם הלוויין יודע רק איפה השמש, הוא יכול להסתובב סביב הקו שמחבר ביניהם, ושום דבר לא ייראה לו שונה. לכן הוא משווה לפחות שני כיוונים. הכי מדויקים הם הכוכבים. ובין מבט אחד בכוכבים למבט הבא, ג'ירוסקופ מודד כל סיבוב."
   },
   {
    "id": "a2",
-   "t": 163.669,
-   "d": 11.667,
-   "off": 0.121,
-   "file": "a2-6fb9bdba31.mp3",
+   "t": 57.895,
+   "d": 27.32,
+   "off": 0,
+   "file": "a2-en-5c6fcb-ea81ff78-7.wav",
    "cues": {
-    "wheel": 167.459
+    "wheel": 60.501,
+    "other": 67.275,
+    "fill": 74.503,
+    "mag": 81.006
    },
-   "say": "How does it turn, with nothing to push against? It turns a wheel inside, and the body turns the other way. Then it leans on the magnetic field of the Earth, to empty that wheel.",
-   "cap": "איך הוא מסתובב, בלי משהו לדחוף ממנו? הוא מסובב גלגל בפנים, והגוף מסתובב לצד השני. אחר כך הוא נשען על השדה המגנטי של כדור הארץ, כדי לרוקן את הגלגל."
+   "say": "And how does it turn? It spins a small wheel inside its body. The wheel turns one way, and the whole satellite turns the other way. This takes no fuel, only electricity. But small pushes from outside slowly fill the wheels, until they can't spin any faster. So once a day, magnets push against the magnetic field of the Earth, and empty them.",
+   "cap": "ואיך הוא מסתובב? הוא מסובב גלגל קטן בתוך הגוף שלו. הגלגל מסתובב לצד אחד, והלוויין כולו מסתובב לצד השני. בשביל זה לא צריך דלק, רק חשמל. אבל דחיפות קטנות מבחוץ ממלאות לאט את הגלגלים, עד שהם לא יכולים להסתובב מהר יותר. לכן, פעם ביום, מגנטים נשענים על השדה המגנטי של כדור הארץ, ומרוקנים אותם."
   },
   {
    "id": "a3",
-   "t": 176.635,
-   "d": 9.274,
-   "off": 0.094,
-   "file": "a3-5fc5c960da.mp3",
+   "t": 86.815,
+   "d": 18.475,
+   "off": 0,
+   "file": "a3-en-5c6fcb-f4e2a62e-7.wav",
    "cues": {
-    "loop": 178.772,
-    "one": 185.224
+    "loop": 88.636,
+    "comp": 91.613,
+    "corr": 92.644,
+    "stop": 101.794
    },
-   "say": "And between knowing and turning there is a loop. It works ten times every second, for years. And it must never believe only one witness.",
-   "cap": "ובין לדעת לבין להסתובב יש לולאה. היא עובדת עשר פעמים בשנייה, במשך שנים. ואסור לה להאמין לעד אחד בלבד."
+   "say": "What connects the two is the loop. The satellite measures, compares, and corrects, ten times every second. It pushes according to the error, and brakes according to the speed of the turn. That is how it stops exactly in the right place.",
+   "cap": "מה שמחבר בין השתיים הוא הלולאה. הלוויין מודד, משווה, ומתקן, 10 פעמים בשנייה. הוא דוחף לפי הטעות, ובולם לפי מהירות הסיבוב. ככה הוא נעצר בדיוק במקום."
   },
   {
    "id": "b1",
-   "t": 188.21,
-   "d": 15.47,
-   "off": 0.108,
-   "file": "b1-8358d049c3.mp3",
+   "t": 109.69,
+   "d": 23.225,
+   "off": 0,
+   "file": "b1-en-5c6fcb-ed8f8ba6-7.wav",
    "cues": {
-    "problem": 191.771,
-    "hot": 194.782,
-    "cold": 197.779
+    "still": 117.579,
+    "lost": 122.323,
+    "wrong": 128.904
    },
-   "say": "So our satellite can hold still. And that opens a new problem. One side of it is always looking at the Sun. The other side is always looking at the cold, dark sky. The same small box has to live with both. That is the next chapter.",
-   "cap": "אז הלוויין שלנו יודע לעמוד בלי לזוז. וזה פותח בעיה חדשה. צד אחד שלו מביט תמיד אל השמש. הצד השני מביט תמיד אל השמיים הקרים והחשוכים. ואותה קופסה קטנה צריכה לחיות עם שניהם. זה הפרק הבא."
+   "say": "And now we can explain what happened to Hitomi. In March twenty sixteen it turned to a new target, and stopped. It was standing still. But its star camera gave no answer for a while, and the computer was left with only one measurement. And that measurement was wrong. It said that the telescope was turning.",
+   "cap": "ועכשיו אפשר להסביר מה קרה לטלסקופ Hitomi. במרץ 2016 הוא הסתובב אל מטרה חדשה, ונעצר. הוא עמד במקום. אבל מצלמת הכוכבים שלו לא ענתה במשך כמה זמן, והמחשב נשאר עם מדידה אחת בלבד. והמדידה הזאת הייתה שגויה. היא אמרה שהטלסקופ מסתובב."
   },
   {
    "id": "b2",
-   "t": 205.48,
-   "d": 8.965,
-   "off": 0.121,
-   "file": "b2-ffe23f0760.mp3",
+   "t": 133.815,
+   "d": 23.755,
+   "off": 0,
+   "file": "b2-en-5c6fcb-7ab7e470-7.wav",
    "cues": {
-    "map": 207.926,
-    "fields": 212.469
+    "turn": 136.583,
+    "fill": 148.181,
+    "mags": 153.068
    },
-   "say": "But first, it is your turn. Connect the map of this chapter. And then, help a customer who wants three fields, in the time of two.",
-   "cap": "אבל קודם, תורכם. חברו את המפה של הפרק. ואחר כך עזרו ללקוח שרוצה שלושה שדות, בזמן של שניים."
+   "say": "The loop did what it always does: it turned the telescope the other way. Now the telescope really was turning, and slowly it moved away from the right direction. The small pushes from outside filled its wheels. The magnets were supposed to empty them, but their commands were written for another direction, so they did not help.",
+   "cap": "הלולאה עשתה מה שהיא תמיד עושה: היא סובבה את הטלסקופ לצד השני. עכשיו הוא באמת הסתובב, ולאט לאט התרחק מהכיוון הנכון. הדחיפות הקטנות מבחוץ מילאו את הגלגלים שלו. המגנטים היו אמורים לרוקן אותם, אבל הפקודות שלהם נכתבו לכיוון אחר, והם לא עזרו."
+  },
+  {
+   "id": "b3",
+   "t": 158.47,
+   "d": 29.52,
+   "off": 0,
+   "file": "b3-en-5c6fcb-31702df4-7.wav",
+   "cues": {
+    "safe": 160.521,
+    "boom": 167.495,
+    "bad": 177.655,
+    "faster": 183.975,
+    "tore": 186.619
+   },
+   "say": "So the telescope went into safe mode, and fired its thrusters to stop the rotation. But a month earlier, a six-meter boom had opened behind it, and a longer body is harder to turn. Because of that, the settings of the thrusters had been changed, and the change was wrong. Every push that was meant to stop the telescope made it turn faster, until its solar panels were torn off.",
+   "cap": "אז הטלסקופ עבר למצב בטוח, והפעיל נחירים כדי לעצור את הסיבוב. אבל חודש קודם נפתח מאחוריו מוט של 6 מטרים, וגוף ארוך יותר קשה יותר לסובב. בגלל זה שינו את ההגדרות של הנחירים, והשינוי היה שגוי. כל דחיפה שהייתה צריכה לעצור את הטלסקופ סובבה אותו מהר יותר, עד שהלוחות הסולאריים שלו נתלשו."
+  },
+  {
+   "id": "b4",
+   "t": 189.79,
+   "d": 21.265,
+   "off": 0,
+   "file": "b4-en-5c6fcb-21ab8d73-7.wav",
+   "cues": {
+    "ask": 192.702,
+    "side": 202.965,
+    "alarm": 207.067,
+    "hours": 210.371
+   },
+   "say": "Which check would have saved it? One simple question, to another sensor: where is the Sun? A Sun sensor is not very precise, but it knows when the light is coming from the wrong side. On our satellite, this check raises the alarm after twenty-eight minutes. Hitomi had hours.",
+   "cap": "איזו בדיקה הייתה מצילה אותו? שאלה אחת פשוטה, לחיישן אחר: איפה השמש? חיישן שמש הוא לא מדויק במיוחד, אבל הוא יודע מתי האור מגיע מהצד הלא נכון. בלוויין שלנו, הבדיקה הזאת מזהירה אחרי 28 דקות. לטלסקופ Hitomi היו שעות."
+  },
+  {
+   "id": "r1",
+   "t": 214.655,
+   "d": 25.515,
+   "off": 0,
+   "file": "r1-en-5c6fcb-f7ae696b-7.wav",
+   "cues": {
+    "hot": 223.032,
+    "cold": 227.841,
+    "both": 233.082
+   },
+   "say": "So now our satellite can hold its direction. But that creates a new problem. One side of it always faces the Sun, and heats up. The other side always faces the cold, dark sky. How do you keep a satellite from getting too hot on one side, and too cold on the other? That is the next chapter.",
+   "cap": "אז עכשיו הלוויין שלנו יודע לשמור על כיוון. אבל זה יוצר בעיה חדשה. צד אחד שלו פונה תמיד אל השמש, ומתחמם. הצד השני פונה תמיד אל השמיים הקרים והחשוכים. איך שומרים על לוויין שלא יתחמם מדי בצד אחד, ולא יקפא בצד השני? על זה נלמד בפרק הבא."
+  },
+  {
+   "id": "r2",
+   "t": 241.67,
+   "d": 13.435,
+   "off": 0,
+   "file": "r2-en-5c6fcb-d2ecbe2c-7.wav",
+   "cues": {
+    "you": 243.34,
+    "map": 246.15,
+    "three": 251.69
+   },
+   "say": "But before that, it's your turn. First, connect the concept map of this chapter. Then help a customer, who wants to photograph three fields in one pass, instead of two.",
+   "cap": "אבל לפני זה, תורכם. קודם חברו את מפת המושגים של הפרק. ואחר כך עזרו ללקוח, שרוצה לצלם שלושה שדות במעבר אחד, במקום שניים."
   }
  ],
  "caps": [
   [
-   0.6,
-   4.735,
+   0.62,
+   3.122,
    [
-    "בתחילת הפרק טלסקופ חלל",
-    "תיקן את עצמו, עד שהתפרק."
+    "הגענו לסוף פרק 4."
    ]
   ],
   [
-   4.735,
-   8.713,
+   3.122,
+   7.153,
    [
-    "שום דבר לא פגע בו, ושום דבר בו לא היה מקולקל."
+    "בתחילת הפרק שאלנו שתי שאלות:"
    ]
   ],
   [
-   8.713,
-   12.77,
+   7.153,
+   12.69,
    [
-    "עכשיו אתם יודעים כל מה שצריך כדי להסביר את זה."
+    "איך לוויין יודע לאן הוא פונה, ואיך הוא מסתובב,"
    ]
   ],
   [
-   12.77,
-   17.098,
+   12.69,
+   14.594,
    [
-    "אז בואו נעבור על היום ההוא יחד, צעד אחרי צעד."
+    "כשאין מה לדחוף?"
    ]
   ],
   [
-   18.848,
-   22.941,
+   14.594,
+   17.925,
    [
-    "Hitomi פונה אל מטרה חדשה.",
-    "הוא לא דוחף שום דבר בחוץ."
+    "עכשיו אפשר לחבר את התשובות."
    ]
   ],
   [
-   22.941,
-   27.609,
+   17.925,
+   23.665,
    [
-    "הגלגלים שלו מסתובבים לצד אחד,",
-    "ולכן הטלסקופ מסתובב לצד השני."
+    "ואחר כך נחזור אל Hitomi, הטלסקופ שהתפרק בחלל,"
    ]
   ],
   [
-   27.609,
-   32.914,
+   23.665,
+   26.785,
    [
-    "אחר כך הגלגלים מאטים, והטלסקופ נעצר.",
-    "הוא עומד בדיוק איפה שצריך."
+    "ונראה בדיוק מה השתבש."
    ]
   ],
   [
-   34.264,
-   41.223,
+   27.355,
+   30.58,
    [
-    "כדי לדעת לאן הוא פונה יש לו שני עוזרים.",
-    "מצלמת הכוכבים מדויקת, אבל היא צריכה שקט,"
+    "נתחיל בשאלה איך הוא יודע."
    ]
   ],
   [
-   41.223,
-   46.078,
+   30.58,
+   32.48,
    [
-    "וצריכה זמן. הג'ירוסקופ לא נח",
-    "אף פעם, אבל הוא נסחף לאט."
+    "הוא מסתכל החוצה."
    ]
   ],
   [
-   46.078,
-   51.903,
+   32.48,
+   34.715,
    [
-    "כל אחד מהם מכסה על השני. אבל באותו",
-    "רגע מצלמת הכוכבים מפסיקה לענות."
+    "כיוון אחד לא מספיק."
    ]
   ],
   [
-   51.903,
-   56.542,
+   34.715,
+   38.031,
    [
-    "והמחשב נשאר לבד, עם מספר",
-    "שגוי: 21.7 מעלות בשעה."
+    "אם הלוויין יודע רק איפה השמש,"
    ]
   ],
   [
-   58.192,
-   63.297,
+   38.031,
+   41.05,
    [
-    "המספר אומר: אתה מסתובב. אז",
-    "הלולאה עושה מה שלולאה עושה."
+    "הוא יכול להסתובב סביב הקו שמחבר ביניהם,"
    ]
   ],
   [
-   63.297,
-   67.38,
+   41.05,
+   43.087,
    [
-    "היא דוחפת נגד. ועכשיו הטלסקופ באמת מסתובב."
+    "ושום דבר לא ייראה לו שונה."
    ]
   ],
   [
-   67.38,
-   72.069,
+   43.087,
+   46.593,
    [
-    "אבל הלולאה רגועה. במספרים שלה, הטעות היא אפס."
+    "לכן הוא משווה לפחות שני כיוונים."
    ]
   ],
   [
-   73.619,
-   77.191,
+   46.593,
+   49.613,
    [
-    "עוברות שעות. הטלסקופ פונה לכיוון הלא נכון,"
+    "הכי מדויקים הם הכוכבים."
    ]
   ],
   [
-   77.191,
-   81.359,
+   49.613,
+   53.487,
    [
-    "ולכן המשיכה של כדור הארץ",
-    "מסובבת אותו קצת, כל הזמן."
+    "ובין מבט אחד בכוכבים למבט הבא,"
    ]
   ],
   [
-   81.359,
-   87.61,
+   53.487,
+   56.645,
    [
-    "הגלגלים בולעים כל דחיפה קטנה, ומתמלאים.",
-    "המוטות המגנטיים היו אמורים לרוקן אותם."
+    "ג'ירוסקופ מודד כל סיבוב."
    ]
   ],
   [
-   87.61,
-   92.053,
+   57.815,
+   60.509,
    [
-    "אבל הפקודות שלהם נכתבו",
-    "לכיוון אחר, והם לא עוזרים."
+    "ואיך הוא מסתובב?"
    ]
   ],
   [
-   93.503,
-   97.582,
+   60.509,
+   63.5,
    [
-    "אז הטלסקופ עובר למצב בטוח,",
-    "ומפעיל נחירים כדי לעצור."
+    "הוא מסובב גלגל קטן בתוך הגוף שלו."
    ]
   ],
   [
-   97.582,
-   101.231,
+   63.5,
+   68.437,
    [
-    "אבל חודש קודם נפתח מאחוריו מוט של שישה מטרים."
+    "הגלגל מסתובב לצד אחד, והלוויין כולו מסתובב לצד השני."
    ]
   ],
   [
-   101.231,
-   106.025,
+   68.437,
+   71.938,
    [
-    "גוף ארוך יותר קשה יותר לסובב,",
-    "ולכן היה צריך לשנות את ההגדרות."
+    "בשביל זה לא צריך דלק, רק חשמל."
    ]
   ],
   [
-   106.025,
-   108.387,
+   71.938,
+   76.561,
    [
-    "וההגדרות החדשות היו שגויות."
+    "אבל דחיפות קטנות מבחוץ ממלאות לאט את הגלגלים,"
    ]
   ],
   [
-   108.387,
-   112.958,
+   76.561,
+   79.679,
    [
-    "כל דחיפה שהייתה צריכה לעצור",
-    "אותו סובבה אותו מהר יותר."
+    "עד שהם לא יכולים להסתובב מהר יותר."
    ]
   ],
   [
-   114.208,
-   119.999,
+   79.679,
+   80.999,
    [
-    "כשגוף מסתובב, כל מה שבו נמשך החוצה.",
-    "החלקים הארוכים והדקים הולכים ראשונים."
+    "לכן, פעם ביום,"
    ]
   ],
   [
-   119.999,
-   122.548,
+   80.999,
+   84.119,
    [
-    "הלוחות הסולאריים, והמוט."
+    "מגנטים נשענים על השדה המגנטי של כדור הארץ,"
    ]
   ],
   [
-   124.498,
-   128.632,
+   84.119,
+   85.565,
    [
-    "אף חלק לא התקלקל. כל אחד",
-    "פשוט האמין לזה שלפניו."
+    "ומרוקנים אותם."
    ]
   ],
   [
-   128.632,
-   132.569,
+   86.735,
+   89.803,
    [
-    "ואף אחד לא שאל שאלה אחת קטנה: איפה השמש?"
+    "מה שמחבר בין השתיים הוא הלולאה."
    ]
   ],
   [
-   134.719,
-   140.678,
+   89.803,
+   95.9,
    [
-    "חיישן שמש פשוט לא יודע הרבה. אבל הוא",
-    "יודע מתי האור מגיע מהצד הלא נכון."
+    "הלוויין מודד, משווה, ומתקן, 10 פעמים בשנייה."
    ]
   ],
   [
-   140.678,
-   145.303,
+   95.9,
+   101.826,
    [
-    "אצל הלוויין שלנו הבדיקה הזאת",
-    "מעלה אזעקה אחרי 28 דקות."
+    "הוא דוחף לפי הטעות, ובולם לפי מהירות הסיבוב."
    ]
   ],
   [
-   145.303,
-   147.535,
+   101.826,
+   105.64,
    [
-    "ל-Hitomi היו שעות."
+    "ככה הוא נעצר בדיוק במקום."
    ]
   ],
   [
-   149.285,
-   155.491,
+   109.61,
+   113.605,
    [
-    "ועכשיו אפשר לענות על השאלה של הפרק.",
-    "איך דבר שמרחף יודע לאן הוא פונה?"
+    "ועכשיו אפשר להסביר מה קרה לטלסקופ Hitomi."
    ]
   ],
   [
-   155.491,
-   162.719,
+   113.605,
+   117.618,
    [
-    "הוא מסתכל החוצה, על שני כיוונים לפחות.",
-    "ובין מבט למבט, ג'ירוסקופ ממשיך לספור."
+    "במרץ 2016 הוא הסתובב אל מטרה חדשה, ונעצר."
    ]
   ],
   [
-   163.569,
-   168.217,
+   117.618,
+   119.315,
    [
-    "איך הוא מסתובב, בלי משהו לדחוף",
-    "ממנו? הוא מסובב גלגל בפנים,"
+    "הוא עמד במקום."
    ]
   ],
   [
-   168.217,
-   173.519,
+   119.315,
+   124.137,
    [
-    "והגוף מסתובב לצד השני. אחר כך הוא",
-    "נשען על השדה המגנטי של כדור הארץ,"
+    "אבל מצלמת הכוכבים שלו לא ענתה במשך כמה זמן,"
    ]
   ],
   [
-   173.519,
-   175.685,
+   124.137,
+   127.379,
    [
-    "כדי לרוקן את הגלגל."
+    "והמחשב נשאר עם מדידה אחת בלבד."
    ]
   ],
   [
-   176.535,
-   182.98,
+   127.379,
+   130.138,
    [
-    "ובין לדעת לבין להסתובב יש לולאה. היא",
-    "עובדת עשר פעמים בשנייה, במשך שנים."
+    "והמדידה הזאת הייתה שגויה."
    ]
   ],
   [
-   182.98,
-   186.26,
+   130.138,
+   133.265,
    [
-    "ואסור לה להאמין לעד אחד בלבד."
+    "היא אמרה שהטלסקופ מסתובב."
    ]
   ],
   [
-   188.11,
-   192.961,
+   133.735,
+   136.613,
    [
-    "אז הלוויין שלנו יודע לעמוד בלי",
-    "לזוז. וזה פותח בעיה חדשה."
+    "הלולאה עשתה מה שהיא תמיד עושה:"
    ]
   ],
   [
-   192.961,
-   199.22,
+   136.613,
+   140.038,
    [
-    "צד אחד שלו מביט תמיד אל השמש. הצד השני",
-    "מביט תמיד אל השמיים הקרים והחשוכים."
+    "היא סובבה את הטלסקופ לצד השני."
    ]
   ],
   [
-   199.22,
-   204.03,
+   140.038,
+   145.892,
    [
-    "ואותה קופסה קטנה צריכה לחיות",
-    "עם שניהם. זה הפרק הבא."
+    "עכשיו הוא באמת הסתובב, ולאט לאט התרחק מהכיוון הנכון."
    ]
   ],
   [
-   205.38,
-   212.65,
+   145.892,
+   150.073,
    [
-    "אבל קודם, תורכם. חברו את המפה של הפרק.",
-    "ואחר כך עזרו ללקוח שרוצה שלושה שדות,"
+    "הדחיפות הקטנות מבחוץ מילאו את הגלגלים שלו."
    ]
   ],
   [
-   212.65,
-   214.795,
+   150.073,
+   152.731,
    [
-    "בזמן של שניים."
+    "המגנטים היו אמורים לרוקן אותם,"
+   ]
+  ],
+  [
+   152.731,
+   157.92,
+   [
+    "אבל הפקודות שלהם נכתבו לכיוון אחר, והם לא עזרו."
+   ]
+  ],
+  [
+   158.39,
+   161.614,
+   [
+    "אז הטלסקופ עבר למצב בטוח,"
+   ]
+  ],
+  [
+   161.614,
+   164.994,
+   [
+    "והפעיל נחירים כדי לעצור את הסיבוב."
+   ]
+  ],
+  [
+   164.994,
+   169.555,
+   [
+    "אבל חודש קודם נפתח מאחוריו מוט של 6 מטרים,"
+   ]
+  ],
+  [
+   169.555,
+   173.257,
+   [
+    "וגוף ארוך יותר קשה יותר לסובב."
+   ]
+  ],
+  [
+   173.257,
+   177.555,
+   [
+    "בגלל זה שינו את ההגדרות של הנחירים,"
+   ]
+  ],
+  [
+   177.555,
+   179.25,
+   [
+    "והשינוי היה שגוי."
+   ]
+  ],
+  [
+   179.25,
+   182.162,
+   [
+    "כל דחיפה שהייתה צריכה לעצור את"
+   ]
+  ],
+  [
+   182.162,
+   184.701,
+   [
+    "הטלסקופ סובבה אותו מהר יותר,"
+   ]
+  ],
+  [
+   184.701,
+   188.34,
+   [
+    "עד שהלוחות הסולאריים שלו נתלשו."
+   ]
+  ],
+  [
+   189.71,
+   192.873,
+   [
+    "איזו בדיקה הייתה מצילה אותו?"
+   ]
+  ],
+  [
+   192.873,
+   197.194,
+   [
+    "שאלה אחת פשוטה, לחיישן אחר: איפה השמש?"
+   ]
+  ],
+  [
+   197.194,
+   200.628,
+   [
+    "חיישן שמש הוא לא מדויק במיוחד,"
+   ]
+  ],
+  [
+   200.628,
+   205.151,
+   [
+    "אבל הוא יודע מתי האור מגיע מהצד הלא נכון."
+   ]
+  ],
+  [
+   205.151,
+   209.027,
+   [
+    "בלוויין שלנו, הבדיקה הזאת מזהירה אחרי 28 דקות."
+   ]
+  ],
+  [
+   209.027,
+   211.405,
+   [
+    "לטלסקופ Hitomi היו שעות."
+   ]
+  ],
+  [
+   214.575,
+   219.315,
+   [
+    "אז עכשיו הלוויין שלנו יודע לשמור על כיוון."
+   ]
+  ],
+  [
+   219.315,
+   221.85,
+   [
+    "אבל זה יוצר בעיה חדשה."
+   ]
+  ],
+  [
+   221.85,
+   226.692,
+   [
+    "צד אחד שלו פונה תמיד אל השמש, ומתחמם."
+   ]
+  ],
+  [
+   226.692,
+   231.163,
+   [
+    "הצד השני פונה תמיד אל השמיים הקרים והחשוכים."
+   ]
+  ],
+  [
+   231.163,
+   235.702,
+   [
+    "איך שומרים על לוויין שלא יתחמם מדי בצד אחד,"
+   ]
+  ],
+  [
+   235.702,
+   237.84,
+   [
+    "ולא יקפא בצד השני?"
+   ]
+  ],
+  [
+   237.84,
+   240.52,
+   [
+    "על זה נלמד בפרק הבא."
+   ]
+  ],
+  [
+   241.59,
+   244.384,
+   [
+    "אבל לפני זה, תורכם."
+   ]
+  ],
+  [
+   244.384,
+   248.414,
+   [
+    "קודם חברו את מפת המושגים של הפרק."
+   ]
+  ],
+  [
+   248.414,
+   253.854,
+   [
+    "ואחר כך עזרו ללקוח, שרוצה לצלם שלושה שדות במעבר אחד,"
+   ]
+  ],
+  [
+   253.854,
+   255.455,
+   [
+    "במקום שניים."
    ]
   ]
  ],
  "clips": {
-  "night": 408,
-  "ocean": 330
+  "night": 408
  }
 }

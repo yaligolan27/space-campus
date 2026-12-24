@@ -4,678 +4,948 @@
  "h": 720,
  "lang": "en",
  "screen": "he",
- "duration": 299.488,
- "voice": "Microsoft neural voice en-US-AndrewMultilingualNeural (Edge read-aloud)",
+ "duration": 412.455,
+ "voice": "VoxCPM2 (OpenBMB, Apache-2.0), a narrator made from a description in words",
  "rows": [
   {
-   "id": "o1",
+   "id": "s0",
    "t": 0.7,
-   "d": 8.078,
-   "off": 0.108,
-   "file": "o1-c405fcb728.mp3",
+   "d": 23.58,
+   "off": 0,
+   "file": "s0-en-ef8478-2b26eba5-7.wav",
    "cues": {
-    "alarm": 7.676
+    "out": 10.614,
+    "hot": 16.321,
+    "why": 21.748
    },
-   "say": "The last night of July, twenty ten. On the International Space Station, the crew is asleep. And then the alarms go off.",
-   "cap": "הלילה האחרון של יולי 2010. הצוות של תחנת החלל הבינלאומית ישן. ואז נשמעות האזעקות."
+   "say": "Topic one: how heat moves without air. We all know that space is cold. So we would expect a computer out there to freeze. In fact, the opposite happens: it gets hotter than in a room, until it burns out. In this film we will see why, and what we can do about it.",
+   "cap": "נושא 1: איך חום זז בלי אוויר. כולם יודעים שבחלל קר. לכן היינו מצפים שמחשב שעובד שם יקפא. בפועל קורה ההפך. הוא מתחמם יותר מאשר בחדר, עד שהוא נשרף. בסרטון הזה נבין למה זה קורה, ומה אפשר לעשות."
   },
   {
-   "id": "o2",
-   "t": 10.178,
-   "d": 17.823,
-   "off": 0.108,
-   "file": "o2-ad82bf76bf.mp3",
+   "id": "s1",
+   "t": 25.28,
+   "d": 22.56,
+   "off": 0,
+   "file": "s1-en-ef8478-0c0afa37-7.wav",
    "cues": {
-    "pump": 10.245,
-    "off": 17.705,
-    "conv": 19.815,
-    "wheels": 24.062,
-    "hot": 27.49
+    "one": 28.4,
+    "two": 34.28,
+    "three": 39.13,
+    "four": 42.47
    },
-   "say": "A pump has stopped. It is the size of a clothes dryer, and it was doing half of the cooling. From the ground, they start to switch things off. Computers. Power converters. Two of the four big wheels that hold the station steady. None of them is broken. They would simply get too hot.",
-   "cap": "משאבה אחת נעצרה. היא בגודל של מייבש כביסה, והיא עשתה חצי מהקירור. מהקרקע מתחילים לכבות דברים. מחשבים. ממירי חשמל. שניים מארבעת הגלגלים הגדולים שמייצבים את התחנה. אף אחד מהם לא התקלקל. הם פשוט היו מתחממים יותר מדי."
-  },
-  {
-   "id": "o3",
-   "t": 29.901,
-   "d": 7.137,
-   "off": 0.108,
-   "file": "o3-990e4a1bfd.mp3",
-   "cues": {
-    "why": 34.806
-   },
-   "say": "And on the other side of the wall is space, where everybody knows it is cold. So why does a station out there need cooling at all?",
-   "cap": "ומעבר לדופן נמצא החלל, וכולם יודעים שבחלל קר. אז למה תחנה שטסה שם צריכה בכלל קירור?"
-  },
-  {
-   "id": "p1",
-   "t": 39.638,
-   "d": 27.379,
-   "off": 0.108,
-   "file": "p1-497062f44b.mp3",
-   "cues": {
-    "room": 43.912,
-    "space": 56.439,
-    "opposite": 59.96,
-    "burn": 65.78
-   },
-   "say": "Let us start with one small computer, that uses forty watts. In a room, it warms up a little, and that is it. The air around it gets warm, and light, and rises, and cooler air takes its place. Now take the same computer out into space. Most people expect it to freeze. The opposite happens. It gets warmer, hour after hour, and stops only at two hundred and twenty-five degrees.",
-   "cap": "נתחיל ממחשב קטן אחד, של 40 ואט. בחדר הוא מתחמם קצת, וזהו. האוויר שסביבו מתחמם, נעשה קל ועולה, ואוויר קריר בא במקומו. עכשיו הוציאו את אותו מחשב לחלל. רוב האנשים מצפים שהוא יקפא. קורה ההפך. הוא מתחמם שעה אחרי שעה, ונעצר רק ב-225 מעלות."
+   "say": "There are four parts. First, how heat leaves a computer, with air and without it. Then, how to let heat pass, and how to stop it. After that, where to send it. And finally, a blanket that works only where there is no air.",
+   "cap": "בסרטון יש ארבעה חלקים. קודם, איך חום יוצא ממחשב, עם אוויר ובלי אוויר. אחר כך, איך מעבירים חום, ואיך עוצרים אותו. אחרי זה, לאן כדאי לשלוח אותו. ולבסוף, שמיכה שעובדת רק במקום שאין בו אוויר."
   },
   {
    "id": "a1",
-   "t": 69.617,
-   "d": 14.785,
-   "off": 0.108,
-   "file": "a1-642f040aa2.mp3",
+   "t": 49.04,
+   "d": 22.89,
+   "off": 0,
+   "file": "a1-en-ef8478-002c6926-7.wav",
    "cues": {
-    "empty": 73.528,
-    "thermos": 78.81
+    "comp": 50.38,
+    "rise": 58.2,
+    "conv": 64.51,
+    "room": 67.81
    },
-   "say": "Because space is not cold in the way that the sea is cold. It is empty. Nothing touches the computer, so nothing takes its heat away. That is how a thermos works. Between its two walls there is no air, and so the tea stays hot.",
-   "cap": "כי החלל לא קר כמו שהים קר. הוא ריק. שום דבר לא נוגע במחשב, ולכן שום דבר לא לוקח ממנו את החום. כך עובד תרמוס. בין שתי הדפנות שלו אין אוויר, ולכן התה נשאר חם."
+   "say": "This computer uses forty watts, and all of them turn into heat. In a room, the air around it gets warm and rises, and carries off about half of the heat. This is called convection. The computer settles at forty-five degrees, and works without any trouble.",
+   "cap": "המחשב הזה צורך 40 ואט, וכולם הופכים לחום. בחדר, האוויר שסביבו מתחמם ועולה, ולוקח איתו בערך חצי מהחום. לזה קוראים הסעת חום. המחשב מתייצב על 45 מעלות, ועובד בלי בעיה."
   },
   {
    "id": "a2",
-   "t": 86.702,
-   "d": 8.589,
-   "off": 0.134,
-   "file": "a2-de738df0dd.mp3",
+   "t": 72.93,
+   "d": 24.48,
+   "off": 0,
+   "file": "a2-en-ef8478-9373f576-7.wav",
    "cues": {
-    "air": 89.874,
-    "conv": 91.863,
-    "closed": 94.564
+    "space": 74.99,
+    "empty": 80.81,
+    "thermos": 87.42,
+    "left": 95.67
    },
-   "say": "Heat has three roads out of a thing. The first is air that moves. We call it convection, and in space this road is closed.",
-   "cap": "לחום יש שלוש דרכים החוצה. הראשונה היא אוויר שזז. קוראים לזה הסעת חום, ובחלל הדרך הזאת סגורה."
+   "say": "Now we take it out into space. Space doesn't cool things the way cold water does. It is empty: nothing touches the computer, so nothing carries its heat away. A thermos works like that. Between its two walls there is no air, so the tea stays hot. That leaves only two ways out for the heat.",
+   "cap": "עכשיו נוציא אותו לחלל. החלל לא מקרר כמו מים קרים. הוא ריק: שום דבר לא נוגע במחשב, ולכן שום דבר לא לוקח ממנו את החום. ככה עובד תרמוס. בין שתי הדפנות שלו אין אוויר, ולכן התה נשאר חם. לחום נשארו רק שתי דרכים לצאת."
+  },
+  {
+   "id": "a3",
+   "t": 98.51,
+   "d": 31.805,
+   "off": 0,
+   "file": "a3-en-ef8478-35df4515-7.wav",
+   "cues": {
+    "light": 99.59,
+    "hand": 106.14,
+    "rad": 110.17,
+    "black": 113.96,
+    "shiny": 121.76,
+    "burn": 128.649
+   },
+   "say": "The first way is light. Every warm thing sends out light that our eyes can not see, but your hand can feel it next to a hot oven. This is heat radiation. A computer that is painted black sends out a lot of it, and stops at sixty-eight degrees. That is already too hot. Shiny metal sends out very little. So the heat stays inside, and the computer climbs to two hundred and twenty-five degrees.",
+   "cap": "הדרך הראשונה היא אור. כל דבר חם שולח אור שהעין לא רואה, אבל היד מרגישה אותו ליד תנור חם. זו קרינת חום. מחשב שצבוע בשחור שולח ממנה הרבה, ונעצר על 68 מעלות. גם זה כבר חם מדי. מתכת מבריקה שולחת ממנה מעט מאוד. לכן החום נשאר בפנים, והמחשב מגיע ל-225 מעלות."
+  },
+  {
+   "id": "a4",
+   "t": 131.715,
+   "d": 25.235,
+   "off": 0,
+   "file": "a4-en-ef8478-9723c482-18.wav",
+   "cues": {
+    "touch": 133.335,
+    "cond": 143.415,
+    "bolts": 145.245,
+    "fans": 152.605
+   },
+   "say": "The second way is touch. Inside a material, heat moves from the hot side to the cool side, as in the handle of a pot. This is conduction. Four bolts and a cool wall are enough to keep the computer at twenty-three degrees. So satellites have no fans. Every box is bolted to the wall.",
+   "cap": "הדרך השנייה היא מגע. בתוך חומר, חום זז מהצד החם לצד הקר, כמו בידית של סיר. זו הולכת חום. ארבעה ברגים ודופן קרירה מספיקים כדי להשאיר את המחשב על 23 מעלות. לכן אין בלוויינים מאווררים. כל קופסה מחוברת בברגים אל הדופן."
   },
   {
    "id": "b1",
-   "t": 96.89,
-   "d": 24.825,
-   "off": 0.108,
-   "file": "b1-e1fa165fe0.mp3",
+   "t": 161.15,
+   "d": 25.03,
+   "off": 0,
+   "file": "b1-en-ef8478-578c5e4c-7.wav",
    "cues": {
-    "hand": 104.336,
-    "rad": 108.073,
-    "black": 112.495,
-    "shiny": 117.616
+    "star": 166.81,
+    "legs": 174.78,
+    "twenty": 179.19,
+    "three": 185.4
    },
-   "say": "The second road is light. Every warm thing shines, with a light that our eyes can not see. But your hand can feel it, next to an oven. This is heat radiation, and it needs no air at all. A computer that is painted black sends out a lot of it, and stops at sixty-eight degrees. Shiny metal sends out almost nothing. So its heat stays inside.",
-   "cap": "הדרך השנייה היא אור. כל דבר חם זוהר, באור שהעיניים שלנו לא רואות. אבל היד מרגישה אותו, ליד תנור. זו קרינת חום, והיא לא צריכה אוויר בכלל. מחשב שצבוע שחור שולח הרבה ממנה, ונעצר ב-68 מעלות. מתכת מבריקה כמעט לא שולחת, ולכן החום שלה נשאר בפנים."
+   "say": "But heat also travels this way when we don't want it to. The star camera from chapter four must stay cold, at minus ten degrees, and it stands on four aluminum legs, on a wall that is at twenty degrees. Twenty watts climb up through those legs, and the camera can get rid of only three.",
+   "cap": "אבל חום עובר בדרך הזאת גם כשלא רוצים. מצלמת הכוכבים מפרק 4 חייבת להישאר קרה, במינוס 10 מעלות. והיא עומדת על ארבע רגליים מאלומיניום, על דופן של 20 מעלות. דרך הרגליים מטפסים אליה 20 ואט, והיא מצליחה להיפטר רק משלושה."
   },
   {
    "id": "b2",
-   "t": 124.115,
-   "d": 18.844,
-   "off": 0.108,
-   "file": "b2-388086a04e.mp3",
+   "t": 188.38,
+   "d": 22.395,
+   "off": 0,
+   "file": "b2-en-ef8478-076be2ca-7.wav",
    "cues": {
-    "pot": 131.293,
-    "cond": 132.476,
-    "screws": 133.712,
-    "tight": 142.503
+    "thick": 191.65,
+    "thin": 195.56,
+    "mat": 200.75,
+    "none": 206.65
    },
-   "say": "The third road is touch. Inside a material, heat runs from the hot side to the cold side, like in the handle of a pot. This is conduction. Four screws, a cool wall, and our computer stays at twenty-three degrees. So a satellite has no fans. Every box is screwed down tight.",
-   "cap": "הדרך השלישית היא מגע. בתוך חומר, חום זורם מהצד החם לצד הקר, כמו בידית של סיר. זו הולכת חום. ארבעה ברגים, דופן קרירה, והמחשב שלנו נשאר על 23 מעלות. לכן בלוויין אין מאווררים. כל קופסה מוברגת חזק."
+   "say": "What can we change? A short, thick leg lets a lot of heat through. A long, thin one lets through only a little. But what matters most is the material. If legs of the same size are made of glass fiber, almost nothing gets through: a few hundredths of a watt.",
+   "cap": "מה אפשר לשנות? רגל קצרה ועבה מעבירה הרבה חום. רגל ארוכה ודקה מעבירה רק מעט. אבל הכי חשוב החומר. אם בונים רגליים באותו גודל מסיבי זכוכית, כמעט שום דבר לא עובר: כמה מאיות של ואט."
+  },
+  {
+   "id": "b3",
+   "t": 211.875,
+   "d": 21.335,
+   "off": 0,
+   "file": "b3-en-ef8478-afa370cd-7.wav",
+   "cues": {
+    "foam": 214.945,
+    "hand": 222.585,
+    "pass": 230.895,
+    "stop": 232.435
+   },
+   "say": "You can see it here. This is a block of carbon foam. On one side there is the flame of a torch, and on the other, a bare hand. So at every joint in a satellite, engineers ask the same question: should the heat pass here, or stop?",
+   "cap": "הנה איך זה נראה. זה גוש של קצף פחמן. בצד אחד שלו להבה, ובצד השני יד חשופה. לכן בכל חיבור בלוויין שואלים אותה שאלה: האם החום צריך לעבור כאן, או להיעצר?"
   },
   {
    "id": "c1",
-   "t": 145.26,
-   "d": 11.962,
-   "off": 0.108,
-   "file": "c1-fc33ad450f.mp3",
+   "t": 237.91,
+   "d": 21.605,
+   "off": 0,
+   "file": "c1-en-ef8478-f55b3ba0-7.wav",
    "cues": {
-    "star": 148.391,
-    "legs": 153.055
+    "wall": 240.29,
+    "panel": 246.01,
+    "out": 250.319,
+    "back": 258.28
    },
-   "say": "But this road can also do harm. The camera that looks at the stars has to stay cold, ten below zero. And it stands on four legs, on a warm wall. Heat is climbing up to it, all the time.",
-   "cap": "אבל הדרך הזאת יכולה גם להזיק. המצלמה שמביטה בכוכבים צריכה להישאר קרה, 10 מעלות מתחת לאפס. והיא עומדת על ארבע רגליים, על דופן חמה. חום מטפס אליה כל הזמן."
+   "say": "Now the heat has reached the outer wall. From here it can leave only as light. This white panel, at twenty degrees, sends out three hundred and fifty-six watts from every square meter, whichever way it faces. What changes is how much comes back.",
+   "cap": "עכשיו החום הגיע אל הדופן החיצונית. מכאן הוא יכול לצאת רק כאור. הלוח הלבן הזה, ב-20 מעלות, שולח 356 ואט מכל מטר רבוע, ולא משנה לאן הוא פונה. מה שמשתנה הוא כמה חום חוזר אליו."
   },
   {
-   "id": "n1",
-   "t": 158.622,
-   "d": 22.352,
-   "off": 0.094,
-   "file": "n1-31d418cf0f.mp3",
+   "id": "c2",
+   "t": 260.515,
+   "d": 22.06,
+   "off": 0,
+   "file": "c2-en-ef8478-f83c4813-7.wav",
    "cues": {
-    "one": 164.63,
-    "twenty": 168.676,
-    "three": 171.713,
-    "glass": 176.915
+    "earth": 262.155,
+    "side": 272.675,
+    "twice": 280.435
    },
-   "say": "Let us count how much. The legs are aluminium. For every degree of difference, two thirds of a watt goes through. The difference is thirty degrees, so twenty watts climb up. The camera can get rid of only three. Now we change one thing, the material. Through legs of glass fibre, almost nothing passes. A few hundredths of a watt.",
-   "cap": "בואו נחשב כמה. הרגליים מאלומיניום. על כל מעלה של הפרש עוברים שני שלישים של ואט. ההפרש הוא 30 מעלות, ולכן 20 ואט מטפסים למעלה. המצלמה יכולה להיפטר רק מ-3. עכשיו משנים דבר אחד, את החומר. דרך רגליים מסיבי זכוכית כמעט שום דבר לא עובר. כמה מאיות של ואט."
+   "say": "If it faces the Earth, more than half of the heat comes back, because the Earth is warm as well, and it reflects sunlight. If it faces sideways, into the black sky, very little comes back. So the panel loses more than twice as much heat.",
+   "cap": "אם הוא פונה אל כדור הארץ, יותר מחצי מהחום חוזר, כי גם כדור הארץ חם, והוא גם מחזיר אור שמש. אם הוא פונה הצידה, אל השמיים השחורים, חוזר אליו מעט מאוד. לכן הלוח מאבד יותר מפי שניים חום."
+  },
+  {
+   "id": "c3",
+   "t": 283.975,
+   "d": 19.765,
+   "off": 0,
+   "file": "c3-en-ef8478-2a4769c3-7.wav",
+   "cues": {
+    "white": 287.125,
+    "long": 293.695,
+    "edge": 301.865
+   },
+   "say": "Here is an example. These white panels on the International Space Station are its radiators. Each one is twenty-three meters long. They send the heat of the whole station into the black sky, and a motor keeps only their thin edge facing the Sun.",
+   "cap": "הנה דוגמה. הלוחות הלבנים האלה בתחנת החלל הבינלאומית הם המקרנים שלה. כל אחד מהם באורך 23 מטר. הם שולחים את החום של כל התחנה אל השמיים השחורים, ומנוע מסובב אותם כל הזמן, כך שרק הצד הדק שלהם פונה לשמש."
   },
   {
    "id": "d1",
-   "t": 183.574,
-   "d": 22.406,
-   "off": 0.108,
-   "file": "d1-d7d8c319ae.mp3",
+   "t": 308.14,
+   "d": 24.475,
+   "off": 0,
+   "file": "d1-en-ef8478-d410fb77-7.wav",
    "cues": {
-    "sees": 191.249,
-    "back": 194.811,
-    "black": 200.254,
-    "leaves": 205.335
+    "stay": 312.2,
+    "sheet": 316.09,
+    "light": 322.9,
+    "one": 327.84,
+    "seven": 331.92
    },
-   "say": "So now the heat is in the outer wall. From there, only one road is left. Light. And then it matters what the wall can see. If it looks at the Earth, more than half of the heat comes back, because the Earth is warm too, and bright. If it looks to the side, into the black, almost nothing comes back. No cold comes in. The heat simply leaves.",
-   "cap": "אז עכשיו החום בדופן החיצונית. משם נשארה רק דרך אחת. אור. ואז חשוב מה הדופן רואה. אם היא פונה לכדור הארץ, יותר מחצי מהחום חוזר, כי גם כדור הארץ חם, ומאיר. אם היא פונה הצידה, אל השחור, כמעט שום דבר לא חוזר. שום קור לא נכנס. החום פשוט יוצא."
+   "say": "And the other walls? There we want the heat to stay inside. So we cover them with thin, shiny sheets that do not touch each other. With no air between them, heat can cross only as light, and shiny metal sends out very little of it. One sheet brings three hundred and fifty-six watts down to seven.",
+   "cap": "ומה עם שאר הדפנות? שם רוצים שהחום יישאר בפנים. לכן מכסים אותן ביריעות דקות ומבריקות, שלא נוגעות זו בזו. אין ביניהן אוויר, ולכן חום יכול לעבור רק כאור, ומתכת מבריקה שולחת ממנו מעט מאוד. יריעה אחת מספיקה כדי להוריד 356 ואט ל-7."
   },
   {
    "id": "d2",
-   "t": 208.28,
-   "d": 13.387,
-   "off": 0.094,
-   "file": "d2-09807b4137.mp3",
+   "t": 333.815,
+   "d": 29.57,
+   "off": 0,
+   "file": "d2-en-ef8478-948ed00b-7.wav",
    "cues": {
-    "blanket": 210.766,
-    "sheet": 215.565,
-    "seven": 221.237
+    "fifteen": 336.255,
+    "wrap": 344.255,
+    "slow": 351.075,
+    "in": 355.875,
+    "air": 359.885
    },
-   "say": "And where heat must not leave, we put on a blanket. Thin shiny sheets, that do not touch each other. One sheet is enough, to bring three hundred and fifty-six watts from each square metre, down to seven.",
-   "cap": "ובמקום שממנו חום לא צריך לצאת, שמים שמיכה. יריעות דקות ומבריקות, שלא נוגעות זו בזו. מספיקה יריעה אחת כדי להוריד 356 ואט מכל מטר רבוע, ל-7."
+   "say": "In practice we use about fifteen sheets, because a real blanket has seams, and holes for cables. This is the shiny cover you see on almost every satellite. It makes no heat. It only slows heat down, on its way out, and also on its way in. On the ground it would hardly work: the air between the sheets would carry the heat across.",
+   "cap": "בפועל שמים בערך 15 יריעות, כי בשמיכה אמיתית יש תפרים, וחורים לכבלים. זה הכיסוי המבריק שרואים כמעט על כל לוויין. הוא לא מייצר חום. הוא רק מעכב אותו, בדרך החוצה, וגם בדרך פנימה. על הקרקע הוא כמעט לא היה עובד, כי האוויר שבין היריעות היה מעביר את החום."
   },
   {
-   "id": "e1",
-   "t": 224.167,
-   "d": 20.121,
-   "off": 0.108,
-   "file": "e1-0c6b799de7.mp3",
+   "id": "r1",
+   "t": 367.785,
+   "d": 24.74,
+   "off": 0,
+   "file": "r1-en-ef8478-256f3fb5-7.wav",
    "cues": {
-    "homes": 228.011,
-    "ammonia": 234.812,
-    "white": 239.611
+    "one": 371.115,
+    "two": 377.715,
+    "three": 384.925,
+    "four": 388.275
    },
-   "say": "Now look at the station again. It uses enough electricity for forty homes, and all of it turns into heat. It is too big for screws. So a liquid called ammonia runs through pipes. It picks up the heat, and brings it to these white panels. They look into the black, and the heat leaves as light.",
-   "cap": "עכשיו הסתכלו שוב על התחנה. היא צורכת חשמל כמו 40 בתים, וכולו הופך לחום. היא גדולה מדי בשביל ברגים. לכן נוזל בשם אמוניה זורם בצינורות. הוא אוסף את החום ומביא אותו ללוחות הלבנים האלה. הם פונים אל השחור, והחום יוצא כאור."
+   "say": "Let's go over it once more. Without air, heat leaves only as light, or by touch. Short, thick metal lets it pass, and long, thin glass fiber stops it. The best place to send it is the black sky. And where it should stay inside, we put on a blanket.",
+   "cap": "נסכם. בלי אוויר, חום יוצא רק כאור, או דרך מגע. מתכת קצרה ועבה מעבירה אותו, וסיבי זכוכית ארוכים ודקים עוצרים אותו. המקום הכי טוב לשלוח אליו חום הוא השמיים השחורים. ובמקום שבו החום צריך להישאר בפנים, שמים שמיכה."
   },
   {
-   "id": "e2",
-   "t": 245.988,
-   "d": 14.543,
-   "off": 0.108,
-   "file": "e2-32b70a4685.mp3",
+   "id": "r2",
+   "t": 394.025,
+   "d": 16.43,
+   "off": 0,
+   "file": "r2-en-ef8478-dd56b816-7.wav",
    "cues": {
-    "pump": 248.824,
-    "get": 255.464,
-    "walks": 258.636
+    "turn": 394.781,
+    "sim": 398.322,
+    "guess": 405.579
    },
-   "say": "And the thing that moves this liquid is the pump. When it stopped, space was still black, and the panels were still there. But the heat had no way to get to them. It took more than two weeks, and three spacewalks, to put in a new one.",
-   "cap": "ומה שמזיז את הנוזל הזה הוא המשאבה. כשהיא נעצרה, החלל עדיין היה שחור, והלוחות עדיין היו שם. אבל לחום לא הייתה דרך להגיע אליהם. נדרשו יותר משבועיים, ושלוש הליכות חלל, כדי להתקין חדשה."
-  },
-  {
-   "id": "e3",
-   "t": 262.331,
-   "d": 10.336,
-   "off": 0.108,
-   "file": "e3-9abf6ea2f1.mp3",
-   "cues": {
-    "cool": 264.455,
-    "build": 271.793
-   },
-   "say": "So here is the answer. Space does not cool you. It is empty. In an empty place, it is easy to get hot. And to get rid of heat, you have to build it a road.",
-   "cap": "אז זו התשובה. החלל לא מקרר אתכם. הוא ריק. במקום ריק קל להתחמם. וכדי להיפטר מחום, צריך לבנות לו דרך."
-  },
-  {
-   "id": "t1",
-   "t": 274.967,
-   "d": 6.102,
-   "off": 0.175,
-   "file": "t1-974d34617d.mp3",
-   "cues": {
-    "one": 276.674
-   },
-   "say": "Three things to take with you. Without air, two roads are left. Through a material, and by light.",
-   "cap": "שלושה דברים לקחת. בלי אוויר נשארות שתי דרכים. דרך חומר, ובאור."
-  },
-  {
-   "id": "t2",
-   "t": 281.869,
-   "d": 6.021,
-   "off": 0.108,
-   "file": "t2-6006cb4bc5.mp3",
-   "cues": {
-    "two": 281.869
-   },
-   "say": "Short and thick aluminium leads heat. Long and thin glass fibre stops it.",
-   "cap": "אלומיניום קצר ועבה מוביל חום. סיבי זכוכית ארוכים ודקים עוצרים אותו."
-  },
-  {
-   "id": "t3",
-   "t": 288.691,
-   "d": 3.051,
-   "off": 0.108,
-   "file": "t3-e904f15a16.mp3",
-   "cues": {
-    "three": 288.691
-   },
-   "say": "And the best place to send heat, is the black sky.",
-   "cap": "והמקום הטוב ביותר לשלוח אליו חום הוא השמיים השחורים."
-  },
-  {
-   "id": "t4",
-   "t": 292.942,
-   "d": 4.946,
-   "off": 0.094,
-   "file": "t4-636faef493.mp3",
-   "cues": {},
-   "say": "Now take the computer out into space yourself, and find the road that saves it.",
-   "cap": "עכשיו הוציאו את המחשב לחלל בעצמכם, ומצאו את הדרך שמצילה אותו."
+   "say": "And now it's your turn. In the first demonstration you take the computer out of the room and into space. Before you start, try to guess: if the black computer uses only half the power, will it survive?",
+   "cap": "ועכשיו תורכם. בהדגמה הראשונה אתם מוציאים את המחשב מהחדר אל החלל. לפני שמתחילים, נסו לנחש: אם המחשב השחור יצרוך רק חצי מההספק, האם הוא יחזיק מעמד?"
   }
  ],
  "caps": [
   [
-   0.6,
-   6.556,
+   0.62,
+   4.331,
    [
-    "הלילה האחרון של יולי 2010. הצוות",
-    "של תחנת החלל הבינלאומית ישן."
+    "נושא 1: איך חום זז בלי אוויר."
    ]
   ],
   [
-   6.556,
-   9.128,
+   4.331,
+   7.052,
    [
-    "ואז נשמעות האזעקות."
+    "כולם יודעים שבחלל קר."
    ]
   ],
   [
-   10.078,
-   15.516,
+   7.052,
+   12.496,
    [
-    "משאבה אחת נעצרה. היא בגודל של מייבש",
-    "כביסה, והיא עשתה חצי מהקירור."
+    "לכן היינו מצפים שמחשב שעובד שם יקפא."
    ]
   ],
   [
-   15.516,
-   19.575,
+   12.496,
+   16.252,
    [
-    "מהקרקע מתחילים לכבות דברים.",
-    "מחשבים. ממירי חשמל."
+    "בפועל קורה ההפך."
    ]
   ],
   [
-   19.575,
-   23.635,
+   16.252,
+   20.169,
    [
-    "שניים מארבעת הגלגלים הגדולים",
-    "שמייצבים את התחנה."
+    "הוא מתחמם יותר מאשר בחדר, עד שהוא נשרף."
    ]
   ],
   [
-   23.635,
-   28.351,
+   20.169,
+   24.63,
    [
-    "אף אחד מהם לא התקלקל. הם",
-    "פשוט היו מתחממים יותר מדי."
+    "בסרטון הזה נבין למה זה קורה, ומה אפשר לעשות."
    ]
   ],
   [
-   29.801,
-   33.727,
+   25.2,
+   28.445,
    [
-    "ומעבר לדופן נמצא החלל, וכולם יודעים שבחלל קר."
+    "בסרטון יש ארבעה חלקים."
    ]
   ],
   [
-   33.727,
-   37.388,
+   28.445,
+   34.313,
    [
-    "אז למה תחנה שטסה שם צריכה בכלל קירור?"
+    "קודם, איך חום יוצא ממחשב, עם אוויר ובלי אוויר."
    ]
   ],
   [
-   39.538,
-   46.353,
+   34.313,
+   39.161,
    [
-    "נתחיל ממחשב קטן אחד, של 40 ואט.",
-    "בחדר הוא מתחמם קצת, וזהו."
+    "אחר כך, איך מעבירים חום, ואיך עוצרים אותו."
    ]
   ],
   [
-   46.353,
-   53.277,
+   39.161,
+   42.509,
    [
-    "האוויר שסביבו מתחמם, נעשה קל",
-    "ועולה, ואוויר קריר בא במקומו."
+    "אחרי זה, לאן כדאי לשלוח אותו."
    ]
   ],
   [
-   53.277,
-   60.309,
+   42.509,
+   48.19,
    [
-    "עכשיו הוציאו את אותו מחשב לחלל.",
-    "רוב האנשים מצפים שהוא יקפא."
+    "ולבסוף, שמיכה שעובדת רק במקום שאין בו אוויר."
    ]
   ],
   [
-   60.309,
-   67.367,
+   48.96,
+   55.373,
    [
-    "קורה ההפך. הוא מתחמם שעה אחרי",
-    "שעה, ונעצר רק ב-225 מעלות."
+    "המחשב הזה צורך 40 ואט, וכולם הופכים לחום."
    ]
   ],
   [
-   69.517,
-   75.055,
+   55.373,
+   60.093,
    [
-    "כי החלל לא קר כמו שהים קר. הוא",
-    "ריק. שום דבר לא נוגע במחשב,"
+    "בחדר, האוויר שסביבו מתחמם ועולה,"
    ]
   ],
   [
-   75.055,
-   79.815,
+   60.093,
+   63.698,
    [
-    "ולכן שום דבר לא לוקח ממנו",
-    "את החום. כך עובד תרמוס."
+    "ולוקח איתו בערך חצי מהחום."
    ]
   ],
   [
-   79.815,
-   84.752,
+   63.698,
+   66.833,
    [
-    "בין שתי הדפנות שלו אין",
-    "אוויר, ולכן התה נשאר חם."
+    "לזה קוראים הסעת חום."
    ]
   ],
   [
-   86.602,
-   91.157,
+   66.833,
+   72.28,
    [
-    "לחום יש שלוש דרכים החוצה.",
-    "הראשונה היא אוויר שזז."
+    "המחשב מתייצב על 45 מעלות, ועובד בלי בעיה."
    ]
   ],
   [
-   91.157,
-   95.64,
+   72.85,
+   76.145,
    [
-    "קוראים לזה הסעת חום, ובחלל הדרך הזאת סגורה."
+    "עכשיו נוציא אותו לחלל."
    ]
   ],
   [
-   96.79,
-   103.597,
+   76.145,
+   80.817,
    [
-    "הדרך השנייה היא אור. כל דבר חם זוהר,",
-    "באור שהעיניים שלנו לא רואות."
+    "החלל לא מקרר כמו מים קרים."
    ]
   ],
   [
-   103.597,
-   110.883,
+   80.817,
+   83.6,
    [
-    "אבל היד מרגישה אותו, ליד תנור. זו",
-    "קרינת חום, והיא לא צריכה אוויר בכלל."
+    "הוא ריק: שום דבר לא נוגע במחשב,"
    ]
   ],
   [
-   110.883,
-   116.155,
+   83.6,
+   86.644,
    [
-    "מחשב שצבוע שחור שולח הרבה",
-    "ממנה, ונעצר ב-68 מעלות."
+    "ולכן שום דבר לא לוקח ממנו את החום."
    ]
   ],
   [
-   116.155,
-   122.065,
+   86.644,
+   88.34,
    [
-    "מתכת מבריקה כמעט לא שולחת,",
-    "ולכן החום שלה נשאר בפנים."
+    "ככה עובד תרמוס."
    ]
   ],
   [
-   124.015,
-   131.539,
+   88.34,
+   94.34,
    [
-    "הדרך השלישית היא מגע. בתוך חומר, חום זורם",
-    "מהצד החם לצד הקר, כמו בידית של סיר."
+    "בין שתי הדפנות שלו אין אוויר, ולכן התה נשאר חם."
    ]
   ],
   [
-   131.539,
-   138.246,
+   94.34,
+   97.76,
    [
-    "זו הולכת חום. ארבעה ברגים, דופן קרירה,",
-    "והמחשב שלנו נשאר על 23 מעלות."
+    "לחום נשארו רק שתי דרכים לצאת."
    ]
   ],
   [
-   138.246,
-   143.31,
+   98.43,
+   100.856,
    [
-    "לכן בלוויין אין מאווררים. כל קופסה מוברגת חזק."
+    "הדרך הראשונה היא אור."
    ]
   ],
   [
-   145.16,
-   150.545,
+   100.856,
+   106.746,
    [
-    "אבל הדרך הזאת יכולה גם להזיק. המצלמה",
-    "שמביטה בכוכבים צריכה להישאר קרה,"
+    "כל דבר חם שולח אור שהעין לא רואה,"
    ]
   ],
   [
-   150.545,
-   155.211,
+   106.746,
+   111.15,
    [
-    "10 מעלות מתחת לאפס. והיא עומדת",
-    "על ארבע רגליים, על דופן חמה."
+    "אבל היד מרגישה אותו ליד תנור חם."
    ]
   ],
   [
-   155.211,
-   157.572,
+   111.15,
+   113.783,
    [
-    "חום מטפס אליה כל הזמן."
+    "זו קרינת חום."
    ]
   ],
   [
-   158.522,
-   165.487,
+   113.783,
+   120.233,
    [
-    "בואו נחשב כמה. הרגליים מאלומיניום. על כל",
-    "מעלה של הפרש עוברים שני שלישים של ואט."
+    "מחשב שצבוע בשחור שולח ממנה הרבה, ונעצר על 68 מעלות."
    ]
   ],
   [
-   165.487,
-   169.666,
+   120.233,
+   122.395,
    [
-    "ההפרש הוא 30 מעלות, ולכן 20 ואט מטפסים למעלה."
+    "גם זה כבר חם מדי."
    ]
   ],
   [
-   169.666,
-   174.91,
+   122.395,
+   126.155,
    [
-    "המצלמה יכולה להיפטר רק מ-3.",
-    "עכשיו משנים דבר אחד, את החומר."
+    "מתכת מבריקה שולחת ממנה מעט מאוד."
    ]
   ],
   [
-   174.91,
-   179.089,
+   126.155,
+   130.665,
    [
-    "דרך רגליים מסיבי זכוכית כמעט שום דבר לא עובר."
+    "לכן החום נשאר בפנים, והמחשב מגיע ל-225 מעלות."
    ]
   ],
   [
-   179.089,
-   181.324,
+   131.635,
+   134.374,
    [
-    "כמה מאיות של ואט."
+    "הדרך השנייה היא מגע."
    ]
   ],
   [
-   183.474,
-   188.446,
+   134.374,
+   140.473,
    [
-    "אז עכשיו החום בדופן החיצונית.",
-    "משם נשארה רק דרך אחת."
+    "בתוך חומר, חום זז מהצד החם לצד הקר,"
    ]
   ],
   [
-   188.446,
-   195.425,
+   140.473,
+   143.527,
    [
-    "אור. ואז חשוב מה הדופן רואה. אם היא פונה",
-    "לכדור הארץ, יותר מחצי מהחום חוזר,"
+    "כמו בידית של סיר."
    ]
   ],
   [
-   195.425,
-   202.665,
+   143.527,
+   145.544,
    [
-    "כי גם כדור הארץ חם, ומאיר. אם היא פונה",
-    "הצידה, אל השחור, כמעט שום דבר לא חוזר."
+    "זו הולכת חום."
    ]
   ],
   [
-   202.665,
-   206.33,
+   145.544,
+   148.546,
    [
-    "שום קור לא נכנס. החום פשוט יוצא."
+    "ארבעה ברגים ודופן קרירה מספיקים כדי"
    ]
   ],
   [
-   208.18,
-   212.384,
+   148.546,
+   150.963,
    [
-    "ובמקום שממנו חום לא צריך לצאת, שמים שמיכה."
+    "להשאיר את המחשב על 23 מעלות."
    ]
   ],
   [
-   212.384,
-   216.412,
+   150.963,
+   153.5,
    [
-    "יריעות דקות ומבריקות, שלא נוגעות זו בזו."
+    "לכן אין בלוויינים מאווררים."
    ]
   ],
   [
-   216.412,
-   222.017,
+   153.5,
+   157.3,
    [
-    "מספיקה יריעה אחת כדי להוריד",
-    "356 ואט מכל מטר רבוע, ל-7."
+    "כל קופסה מחוברת בברגים אל הדופן."
    ]
   ],
   [
-   224.067,
-   230.609,
+   161.07,
+   167.01,
    [
-    "עכשיו הסתכלו שוב על התחנה. היא צורכת",
-    "חשמל כמו 40 בתים, וכולו הופך לחום."
+    "אבל חום עובר בדרך הזאת גם כשלא רוצים."
    ]
   ],
   [
-   230.609,
-   236.302,
+   167.01,
+   171.128,
    [
-    "היא גדולה מדי בשביל ברגים. לכן",
-    "נוזל בשם אמוניה זורם בצינורות."
+    "מצלמת הכוכבים מפרק 4 חייבת להישאר קרה,"
    ]
   ],
   [
-   236.302,
-   240.805,
+   171.128,
+   172.924,
    [
-    "הוא אוסף את החום ומביא",
-    "אותו ללוחות הלבנים האלה."
+    "במינוס 10 מעלות."
    ]
   ],
   [
-   240.805,
-   244.638,
+   172.924,
+   176.159,
    [
-    "הם פונים אל השחור, והחום יוצא כאור."
+    "והיא עומדת על ארבע רגליים מאלומיניום,"
    ]
   ],
   [
-   245.888,
-   251.388,
+   176.159,
+   177.606,
    [
-    "ומה שמזיז את הנוזל הזה הוא המשאבה.",
-    "כשהיא נעצרה, החלל עדיין היה שחור,"
+    "על דופן של 20 מעלות."
    ]
   ],
   [
-   251.388,
-   255.997,
+   177.606,
+   181.313,
    [
-    "והלוחות עדיין היו שם. אבל לחום",
-    "לא הייתה דרך להגיע אליהם."
+    "דרך הרגליים מטפסים אליה 20 ואט,"
    ]
   ],
   [
-   255.997,
-   260.881,
+   181.313,
+   186.53,
    [
-    "נדרשו יותר משבועיים, ושלוש",
-    "הליכות חלל, כדי להתקין חדשה."
+    "והיא מצליחה להיפטר רק משלושה."
    ]
   ],
   [
-   262.231,
-   268.682,
+   188.3,
+   191.025,
    [
-    "אז זו התשובה. החלל לא מקרר אתכם.",
-    "הוא ריק. במקום ריק קל להתחמם."
+    "מה אפשר לשנות?"
    ]
   ],
   [
-   268.682,
-   273.017,
+   191.025,
+   195.102,
    [
-    "וכדי להיפטר מחום, צריך לבנות לו דרך."
+    "רגל קצרה ועבה מעבירה הרבה חום."
    ]
   ],
   [
-   274.867,
-   279.2,
+   195.102,
+   199.073,
    [
-    "שלושה דברים לקחת. בלי אוויר נשארות שתי דרכים."
+    "רגל ארוכה ודקה מעבירה רק מעט."
    ]
   ],
   [
-   279.2,
-   281.419,
+   199.073,
+   201.561,
    [
-    "דרך חומר, ובאור."
+    "אבל הכי חשוב החומר."
    ]
   ],
   [
-   281.769,
-   288.241,
+   201.561,
+   206.125,
    [
-    "אלומיניום קצר ועבה מוביל חום. סיבי",
-    "זכוכית ארוכים ודקים עוצרים אותו."
+    "אם בונים רגליים באותו גודל מסיבי זכוכית,"
    ]
   ],
   [
-   288.591,
-   292.092,
+   206.125,
+   211.125,
    [
-    "והמקום הטוב ביותר לשלוח אליו",
-    "חום הוא השמיים השחורים."
+    "כמעט שום דבר לא עובר: כמה מאיות של ואט."
    ]
   ],
   [
-   292.842,
-   298.238,
+   211.795,
+   214.542,
    [
-    "עכשיו הוציאו את המחשב לחלל בעצמכם,",
-    "ומצאו את הדרך שמצילה אותו."
+    "הנה איך זה נראה."
+   ]
+  ],
+  [
+   214.542,
+   217.921,
+   [
+    "זה גוש של קצף פחמן."
+   ]
+  ],
+  [
+   217.921,
+   223.933,
+   [
+    "בצד אחד שלו להבה, ובצד השני יד חשופה."
+   ]
+  ],
+  [
+   223.933,
+   229.127,
+   [
+    "לכן בכל חיבור בלוויין שואלים אותה שאלה:"
+   ]
+  ],
+  [
+   229.127,
+   233.56,
+   [
+    "האם החום צריך לעבור כאן, או להיעצר?"
+   ]
+  ],
+  [
+   237.83,
+   242.88,
+   [
+    "עכשיו החום הגיע אל הדופן החיצונית."
+   ]
+  ],
+  [
+   242.88,
+   246.276,
+   [
+    "מכאן הוא יכול לצאת רק כאור."
+   ]
+  ],
+  [
+   246.276,
+   249.114,
+   [
+    "הלוח הלבן הזה, ב-20 מעלות,"
+   ]
+  ],
+  [
+   249.114,
+   255.326,
+   [
+    "שולח 356 ואט מכל מטר רבוע, ולא משנה לאן הוא פונה."
+   ]
+  ],
+  [
+   255.326,
+   259.865,
+   [
+    "מה שמשתנה הוא כמה חום חוזר אליו."
+   ]
+  ],
+  [
+   260.435,
+   266.352,
+   [
+    "אם הוא פונה אל כדור הארץ, יותר מחצי מהחום חוזר,"
+   ]
+  ],
+  [
+   266.352,
+   271.323,
+   [
+    "כי גם כדור הארץ חם, והוא גם מחזיר אור שמש."
+   ]
+  ],
+  [
+   271.323,
+   276.087,
+   [
+    "אם הוא פונה הצידה, אל השמיים השחורים,"
+   ]
+  ],
+  [
+   276.087,
+   278.674,
+   [
+    "חוזר אליו מעט מאוד."
+   ]
+  ],
+  [
+   278.674,
+   282.925,
+   [
+    "לכן הלוח מאבד יותר מפי שניים חום."
+   ]
+  ],
+  [
+   283.895,
+   286.057,
+   [
+    "הנה דוגמה."
+   ]
+  ],
+  [
+   286.057,
+   289.642,
+   [
+    "הלוחות הלבנים האלה בתחנת החלל"
+   ]
+  ],
+  [
+   289.642,
+   292.45,
+   [
+    "הבינלאומית הם המקרנים שלה."
+   ]
+  ],
+  [
+   292.45,
+   294.787,
+   [
+    "כל אחד מהם באורך 23 מטר."
+   ]
+  ],
+  [
+   294.787,
+   298.95,
+   [
+    "הם שולחים את החום של כל התחנה אל השמיים השחורים,"
+   ]
+  ],
+  [
+   298.95,
+   301.159,
+   [
+    "ומנוע מסובב אותם כל הזמן,"
+   ]
+  ],
+  [
+   301.159,
+   304.09,
+   [
+    "כך שרק הצד הדק שלהם פונה לשמש."
+   ]
+  ],
+  [
+   308.06,
+   310.616,
+   [
+    "ומה עם שאר הדפנות?"
+   ]
+  ],
+  [
+   310.616,
+   314.674,
+   [
+    "שם רוצים שהחום יישאר בפנים."
+   ]
+  ],
+  [
+   314.674,
+   318.63,
+   [
+    "לכן מכסים אותן ביריעות דקות ומבריקות,"
+   ]
+  ],
+  [
+   318.63,
+   320.334,
+   [
+    "שלא נוגעות זו בזו."
+   ]
+  ],
+  [
+   320.334,
+   325.425,
+   [
+    "אין ביניהן אוויר, ולכן חום יכול לעבור רק כאור,"
+   ]
+  ],
+  [
+   325.425,
+   329.115,
+   [
+    "ומתכת מבריקה שולחת ממנו מעט מאוד."
+   ]
+  ],
+  [
+   329.115,
+   332.965,
+   [
+    "יריעה אחת מספיקה כדי להוריד 356 ואט ל-7."
+   ]
+  ],
+  [
+   333.735,
+   337.642,
+   [
+    "בפועל שמים בערך 15 יריעות,"
+   ]
+  ],
+  [
+   337.642,
+   342.629,
+   [
+    "כי בשמיכה אמיתית יש תפרים, וחורים לכבלים."
+   ]
+  ],
+  [
+   342.629,
+   347.786,
+   [
+    "זה הכיסוי המבריק שרואים כמעט על כל לוויין."
+   ]
+  ],
+  [
+   347.786,
+   349.954,
+   [
+    "הוא לא מייצר חום."
+   ]
+  ],
+  [
+   349.954,
+   357.097,
+   [
+    "הוא רק מעכב אותו, בדרך החוצה, וגם בדרך פנימה."
+   ]
+  ],
+  [
+   357.097,
+   359.806,
+   [
+    "על הקרקע הוא כמעט לא היה עובד,"
+   ]
+  ],
+  [
+   359.806,
+   363.735,
+   [
+    "כי האוויר שבין היריעות היה מעביר את החום."
+   ]
+  ],
+  [
+   367.705,
+   371.196,
+   [
+    "נסכם."
+   ]
+  ],
+  [
+   371.196,
+   377.743,
+   [
+    "בלי אוויר, חום יוצא רק כאור, או דרך מגע."
+   ]
+  ],
+  [
+   377.743,
+   380.756,
+   [
+    "מתכת קצרה ועבה מעבירה אותו,"
+   ]
+  ],
+  [
+   380.756,
+   384.913,
+   [
+    "וסיבי זכוכית ארוכים ודקים עוצרים אותו."
+   ]
+  ],
+  [
+   384.913,
+   388.285,
+   [
+    "המקום הכי טוב לשלוח אליו חום הוא השמיים השחורים."
+   ]
+  ],
+  [
+   388.285,
+   392.875,
+   [
+    "ובמקום שבו החום צריך להישאר בפנים, שמים שמיכה."
+   ]
+  ],
+  [
+   393.945,
+   395.989,
+   [
+    "ועכשיו תורכם."
+   ]
+  ],
+  [
+   395.989,
+   402.644,
+   [
+    "בהדגמה הראשונה אתם מוציאים את המחשב מהחדר אל החלל."
+   ]
+  ],
+  [
+   402.644,
+   405.586,
+   [
+    "לפני שמתחילים, נסו לנחש:"
+   ]
+  ],
+  [
+   405.586,
+   408.72,
+   [
+    "אם המחשב השחור יצרוך רק חצי מההספק,"
+   ]
+  ],
+  [
+   408.72,
+   410.805,
+   [
+    "האם הוא יחזיק מעמד?"
    ]
   ]
  ],
  "clips": {
-  "night": 408,
+  "torch": 192,
+  "hand": 87,
   "foil": 132
  }
 }

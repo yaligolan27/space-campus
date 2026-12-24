@@ -20,7 +20,7 @@ FILM({
     ['a2', "And how does it turn? |wheel| It spins a small wheel inside its body. The wheel turns one way, and the whole satellite turns |other| the other way. This takes no fuel, only electricity. But small pushes from outside |fill| slowly fill the wheels, until they can't spin any faster. So once a day, |mag| magnets push against the magnetic field of the Earth, and empty them.",
      'ואיך הוא מסתובב? |wheel| הוא מסובב גלגל קטן בתוך הגוף שלו. הגלגל מסתובב לצד אחד, והלוויין כולו מסתובב |other| לצד השני. בשביל זה לא צריך דלק, רק חשמל. אבל דחיפות קטנות מבחוץ |fill| ממלאות לאט את הגלגלים, עד שהם לא יכולים להסתובב מהר יותר. לכן, פעם ביום, |mag| מגנטים נשענים על השדה המגנטי של כדור הארץ, ומרוקנים אותם.', 1.6],
     ['a3', 'What connects the two is |loop| the loop. The satellite measures, |comp| compares, |corr| and corrects, ten times every second. It pushes according to the error, and brakes according to the speed of the turn. |stop| That is how it stops exactly in the right place.',
-     'מה שמחבר בין השתיים הוא |loop| הלולאה. הלוויין מודד, |comp| משווה{mashve}, |corr| ומתקן, עשר פעמים בשנייה. הוא דוחף לפי הטעות, ובולם לפי מהירות הסיבוב. |stop| ככה הוא נעצר בדיוק במקום.', 3.4,
+     'מה שמחבר בין השתיים הוא |loop| הלולאה. הלוויין מודד, |comp| משווה{mashve}, |corr| ומתקן, עשר פעמים בשנייה. הוא דוחף לפי הטעות, ובולם לפי מהירות הסיבוב. |stop| ככה הוא נעצר בדיוק במקום.', 4.4,
      'מה שמחבר בין השתיים הוא הלולאה. הלוויין מודד, משווה, ומתקן, 10 פעמים בשנייה. הוא דוחף לפי הטעות, ובולם לפי מהירות הסיבוב. ככה הוא נעצר בדיוק במקום.'],
     ['b1', 'And now we can explain what happened to Hitomi. In March twenty sixteen it turned to a new target, |still| and stopped. It was standing still. But its star camera |lost| gave no answer for a while, and the computer was left with only one measurement. And that measurement |wrong| was wrong. It said that the telescope was turning.',
      'ועכשיו אפשר להסביר מה קרה לטלסקופ היטומי{Hitomi}. במרץ אלפיים ושש עשרה הוא הסתובב אל מטרה חדשה, |still| ונעצר. הוא עמד במקום. אבל מצלמת הכוכבים שלו |lost| לא ענתה במשך כמה זמן, והמחשב נשאר עם מדידה אחת בלבד. והמדידה הזאת |wrong| הייתה שגויה. היא אמרה שהטלסקופ מסתובב.', 0.9,
@@ -116,12 +116,12 @@ FILM({
       } },
 
       /* ---- the check that was missing ---- */
-      { a: 'b4-0.4', fi: 0.9, draw: function () { F.photo('ch4/sun-limb', { z: [1.5, 1.6], x: 0.98, dim: 0.05 }); F.shade('r', 0.4); F.say('b4+0.6', 'b4.ask-0.6', ['איזו בדיקה', 'הייתה מצילה אותו?'], { y: 440, s: 88 }); F.say('b4.ask+0.2', 999, ['איפה', 'השמש?'], { y: 430, s: 140, cs: [null, C.sun] }); } },
+      { a: 'b4-0.4', fi: 0.9, draw: function () { F.photo('ch4/sun-limb', { z: [1.5, 1.6], x: 0.98, dim: 0.05 }); F.shade('r', 0.4); F.say('b4.ask+0.2', 999, ['איפה', 'השמש?'], { y: 430, s: 140, cs: [null, C.sun] }); } },
       { a: 'b4.side-3.4', fi: 0.9, draw: function () {
         var u = F.lin('b4.side-1.0', 'b4.alarm'), al = u >= 1, sun = eye(90, 34), q = S.mul(S.turn(eye(34, 18), -10.1 * u), S.toZ(S.scale(sun, -1))), no = S.apply(q, [0, 0, -1]), e1, e2, on = F.io('b4.side-3.0', null, 0.7), bx = 1790, p = F.io('b4.side-0.7', null, 0.6); F.space();
         F.sat({ stars: 0.5, sat: { wing: 0, glow: { suns: al ? '#ff7a66' : '#ffe9a8' } }, q: q, cam: { yaw: 34, pitch: 18, dist: 10.2, fov: 34, at: [0, 0, 0], shift: [-0.1, 0.08] }, sun: sun, shine: 0.5, amb: 0.14, over: function (c, cam) { S.arrow(c, cam, S.scale(sun, 1.7), S.scale(sun, 3.1), Y, 4); if (u > 0.03) S.arrow(c, cam, S.scale(no, 1.7), S.scale(no, 3.1), al ? '#ff7a66' : B, 4); e1 = cam.at(S.scale(sun, 3.2)); e2 = cam.at(S.scale(no, 3.2)); } });
         if (e1) F.text('השמש', e1[0] * 2.5 - 24, e1[1] * 2.5 + 14, { s: 46, w: 700, a: 'right', c: C.sun, al: on }); if (e2 && u > 0.3) F.text('לאן הוא פונה', e2[0] * 2.5 - 10, e2[1] * 2.5 - 34, { s: 46, w: 700, a: 'left', c: al ? C.coral : C.ice, al: F.clamp((u - 0.3) * 6) });
-        if (p > 0) { F.text(String(Math.round(28 * u)), bx, 520, { s: 200, w: 800, a: 'right', c: al ? C.coral : C.ink, al: p }); F.text(al ? 'דקות, ואזעקה' : 'דקות', bx, 610, { s: 60, w: 600, a: 'right', c: al ? C.coral : C.ink, al: p }); } F.say('b4.hours-0.7', 'b4.end+0.7', ['ל-Hitomi היו שעות'], { y: 760, s: 62 });
+        if (p > 0) { F.text(String(Math.round(28 * u)), bx, 520, { s: 200, w: 800, a: 'right', c: al ? C.coral : C.ink, al: p }); F.text(al ? 'דקות, ואזעקה' : 'דקות', bx, 610, { s: 60, w: 600, a: 'right', c: al ? C.coral : C.ink, al: p }); } F.say('b4.hours-1.3', 'b4.end+0.7', ['ל-Hitomi היו שעות'], { y: 760, s: 62 });
         F.rule('b4.end+0.5', 999, ['גם לולאה מושלמת לא תעזור,', 'אם המדידה שגויה.'], { cs: [null, C.sun] });
       } },
 
