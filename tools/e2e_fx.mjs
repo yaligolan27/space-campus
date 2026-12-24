@@ -14,7 +14,10 @@
         screen has no sound button of its own, the settings screen has the one switch
      8. the small motions: an entrance only for a move by hand (not on the keyboard, not on load), a round window that opens
         into its photograph, a bar only when it grew, windows and panels that open, close for real and do not open twice, a
-        lesson that rolls to the next passage and not with a key, none of it with "reduce motion" */
+        lesson that rolls to the next passage and not with a key, none of it with "reduce motion"
+     9. the depth of the photographs (maslul/depth.js): it comes after the photograph and stands exactly on it, the camera goes with
+        the mouse and with the scroll, nothing is drawn while nothing moves; none without a graphics card, on a screen with no
+        photograph, or with "reduce motion"; a driver that stopped leaves the photograph */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { readFile, stat } from 'node:fs/promises';
@@ -65,15 +68,16 @@ function standIn(note) {
     signOut() {}, door: () => Promise.resolve(true), rpc: () => Promise.resolve(null) };
 }
 const browser = await chromium.launch();
-async function open(hash, { width = 1440, still = false, store = {} } = {}) {
+async function open(hash, { width = 1440, still = false, store = {}, on = browser, force = false } = {}) {
   const phone = width <= 760;
-  const ctx = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, colorScheme: 'dark',
+  const ctx = await on.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, colorScheme: 'dark',
     reducedMotion: still ? 'reduce' : 'no-preference', locale: 'he-IL', timezoneId: 'Asia/Jerusalem' });
   await ctx.addInitScript((st) => {
     if (sessionStorage.getItem('e2e-seeded')) return;
     sessionStorage.setItem('e2e-seeded', '1');
     for (const k of Object.keys(st)) localStorage.setItem(k, st[k]);
   }, Object.assign({ 'etz7-state:solo': record() }, store));
+  if (force) await ctx.addInitScript(() => sessionStorage.setItem('campus:depth', 'force'));
   await ctx.addInitScript(standIn, { n: 'דנה', r: 1 });
   await ctx.route('**/assets/campus-auth.js', (r) => r.fulfill({ contentType: 'text/javascript', body: '' }));
   await ctx.route('**/assets/campus-sync.js', (r) => r.fulfill({ contentType: 'text/javascript', body: '' }));
@@ -293,6 +297,57 @@ for (const hash of ['#/', '#/course/apollo', lesson, '#/practice', '#/practice/g
     check(width + ' ' + hash + ': no errors', !v.errors.length, v.errors.join(' | '));
     await v.ctx.close();
   }));
+}
+
+/* 9: the depth of the photographs. A robot has no graphics card, so there the campus keeps the plain photograph; a browser of its
+   own draws it in software, slowly, and only when the page is told to (campus:depth) */
+{
+  const v = await open('#/'), p = v.page;
+  await tick(p, 1400);
+  check('no graphics card: the photograph stands alone', await p.locator('#bg img.on').count() === 1 && !(await p.locator('canvas.depth').count()));
+  await v.ctx.close();
+}
+{
+  const gl = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const st = (p) => p.evaluate(() => window.CampusDepth.state());
+  const drawn = (p) => p.waitForSelector('canvas.depth.on', { state: 'attached', timeout: 20000 }).then(() => true, () => false);
+  const rest = async (p) => { let a = await st(p), n = 0; for (let i = 0; i < 120 && n < 4; i++) { await tick(p, 120); const b = await st(p); n = b.frames === a.frames ? n + 1 : 0; a = b; } return n >= 4 ? a : null; };
+  const deep = async (hash, o) => { const v = await open(hash, Object.assign({ width: 900, on: gl }, o)); return v; };
+  {
+    const v = await deep('#/', { force: true }), p = v.page;
+    await p.waitForSelector('#bg img.on', { state: 'attached', timeout: 10000 }).catch(() => {});
+    check('depth: it comes after the photograph', await p.evaluate(() => !!document.querySelector('#bg img.on') && !document.querySelector('canvas.depth')));
+    const same = await drawn(p) && await p.evaluate(() => { const c = document.querySelector('canvas.depth'), i = c.previousElementSibling, a = c.getBoundingClientRect(), b = i.getBoundingClientRect(); return i.matches('#bg img.on') && [a.x - b.x, a.y - b.y, a.width - b.width, a.height - b.height].every((d) => Math.abs(d) < 1); });
+    check('depth: and stands exactly on it', same);
+    const a = await rest(p);
+    check('depth: the camera came closer, and then nothing is drawn while nothing moves', !!a && a.z === 1 && a.x === 0 && a.y === 0, J(a));
+    await p.mouse.move(860, 450); const b = await rest(p);
+    check('depth: the camera goes with the mouse, and rests again', !!a && !!b && b.x > 0.8 && b.frames > a.frames, J(b));
+    await p.evaluate(() => { location.hash = '#/settings'; }); await tick(p, 900);
+    check('depth: none on a screen with no photograph', !(await p.locator('canvas.depth').count()) && !(await st(p)).on);
+    await p.evaluate(() => { location.hash = '#/'; });
+    check('depth: it is there again with the photograph', await drawn(p));
+    await p.evaluate(() => document.querySelector('canvas.depth').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()); await tick(p, 300);
+    check('depth: a driver that stopped leaves the photograph', !(await p.locator('canvas.depth').count()) && await p.locator('#bg img.on').count() === 1);
+    check('depth: no errors', !v.errors.length, v.errors.join(' | '));
+    await v.ctx.close();
+  }
+  {
+    const v = await deep('#/lesson/' + ch1.id + '/open', { force: true, width: 390 }), p = v.page;
+    check('depth: in a topic too', await drawn(p));
+    const a = await rest(p);
+    await p.evaluate(() => { const r = document.querySelector('.les-roll'); r.style.scrollBehavior = 'auto'; r.scrollTop += 0.4 * r.clientHeight; }); await tick(p, 500); const b = await st(p);
+    check('depth: the camera goes along with the scroll', !!a && (!b.on || b.y !== a.y || b.x !== a.x), J([a, b]));
+    check('depth: no errors in a topic', !v.errors.length, v.errors.join(' | '));
+    await v.ctx.close();
+  }
+  {
+    const v = await deep('#/', { force: true, still: true }), p = v.page;
+    await tick(p, 1600);
+    check('reduce motion: the photograph has no depth', await p.locator('#bg img.on').count() === 1 && !(await p.locator('canvas.depth').count()));
+    await v.ctx.close();
+  }
+  await gl.close();
 }
 
 await browser.close();

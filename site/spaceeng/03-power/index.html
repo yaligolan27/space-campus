@@ -1572,6 +1572,7 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
 :root[data-ui=new] .door .signin .si-user .pw .in{padding-right:84px}
 :root[data-ui=new] .door .signin .si-user .f-msg{color:#FFC9C0}
 :root[data-ui=new] .door .signin .si-user .btn{width:100%;min-height:52px;justify-content:center;animation:none}
+:root[data-ui=new] .door .signin:has(.si-user form)>.btn{width:100%;max-width:340px;justify-content:center}      /* two ways in, one under the other: one width */
 :root[data-ui=new] .door .signin .si-turn{justify-self:start;min-height:44px;padding:0;border:0;background:none;color:#FFFFFF;font:inherit;font-size:16px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 :root[data-ui=new] .door .signin .pw-eye{color:#EDF2FF}
 :root[data-ui=new] .pw{position:relative}
@@ -5350,11 +5351,13 @@ window.ApolloKitLand = [
       var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 520, td = 98 - te.value, need = H.pArray(p.value, te.value, td), v = H.S0, rows = [['אור השמש', v, C.you]];
       v *= eff; rows.push(['אחרי היעילות של התאים', v, C.a]); v *= H.PACK; rows.push(['אחרי ההרכבה בלוח', v, C.d]); v *= S.sun; rows.push(['אחרי הזווית אל השמש', v, C.e]); v *= H.life(dg, y.value); rows.push(['אחרי ' + K.fmt(y.value) + ' שנים', v, C.c]);
       ctx.clearRect(0, 0, w, h);
-      var bw = nar ? w - 28 : w * 0.56, bx = w - 14 - bw, rh = nar ? h * 0.115 : (h - 20) / 5;
+      var bw = nar ? w - 28 : w * 0.56, bx = w - 14 - bw, rh = nar ? h * 0.115 : (h - 20) / 5, low = rh < 34;      /* on a small phone the bars are thin: the number stands beside the name, above its bar */
+      if (low) rows[0][0] = 'אור השמש על מטר רבוע';
       rows.forEach(function (r, i) {
         var yy = 12 + i * rh, u = r[1] / H.S0, x = bx + bw * (1 - u);
-        H.bar(ctx, bx, yy + 14, bw, Math.min(18, rh - 20), u, r[2], C); K.text(ctx, r[0], bx + bw, yy + 5, C.muted, K.SMALL, 'right', true);
-        K.text(ctx, K.fmt(r[1]) + ' ואט למ"ר', u > 0.6 ? x + 6 : x - 6, yy + 14 + Math.min(18, rh - 20) / 2, u > 0.6 ? '#10131c' : C.text, K.SMALL, u > 0.6 ? 'left' : 'right', true);
+        H.bar(ctx, bx, yy + 14, bw, Math.max(4, Math.min(18, rh - 20)), u, r[2], C); K.text(ctx, r[0], bx + bw, yy + 5, C.muted, K.SMALL, 'right', true);
+        if (low) K.text(ctx, K.fmt(r[1]) + ' ואט', bx, yy + 5, C.text, K.SMALL, 'left', true);
+        else K.text(ctx, K.fmt(r[1]) + ' ואט למ"ר', u > 0.6 ? x + 6 : x - 6, yy + 14 + Math.min(18, rh - 20) / 2, u > 0.6 ? '#10131c' : C.text, K.SMALL, u > 0.6 ? 'left' : 'right', true);
       });
       /* the wing to scale next to the body of the satellite (0.8 m wide) */
       var A = need / v, cx = nar ? w / 2 : w * 0.19, cy = nar ? h * 0.81 : h * 0.5, W = nar ? w * 0.92 : w * 0.34, hg = 1, sc = Math.min(W / 5.4, (nar ? h * 0.3 : h * 0.6) / 1.6), hgt = A > 4.4 ? A / 4.4 : hg, L = A / 2 / hgt;
