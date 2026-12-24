@@ -2397,12 +2397,22 @@
       '<a class="now" id="tCal" href="' + SYS_LINKS.schedule + '">' + nowIn(calNow(null)) + '</a><a class="now" id="tAtt" href="' + SYS_LINKS.checkin + '" hidden></a>' + dayLink(s, pr) + '</div></main>' + tabbar(pr);
     photo(SYS_WALL); dayMoon(); loadToday();
   }
-  /* someone who is not in the course: what the system is, and how to join */
+  /* the staff approve a request while its sender looks at this screen: it asks now and then, and the answer opens the system */
+  var GATE = 0;
+  function gateWait() {
+    var A = window.CampusAuth;
+    clearTimeout(GATE);
+    if (!(hint() || {}).q || !A || !A.refresh) return;
+    GATE = setTimeout(function () { if (!/^#\/sys/.test(location.hash) || member()) return; if (!document.hidden) A.refresh(15000); gateWait(); }, 20000);
+  }
+  /* someone who is not in the course: what the system is, and how to join; who asked already sees that the request waits */
   function sysGate() {
     var pr = practice(digState());
-    APP.innerHTML = bar(pr) + '<main class="home" id="main"><div class="lead">' + leadHtml({ h: 'מערכת הקורס פתוחה לחניכים ולסגל', p: 'כאן לוח הזמנים, הנוכחות, התרגול וההתקדמות של מחזור י״ח. מי שבקורס מגיש בקשת הצטרפות מהחשבון, והסגל מאשר אותה.',
-      b: 'לבקשת הצטרפות', u: '../account/index.html', more: ['#/in-person', 'לקורסים הפרונטליים'] }) + '</div></main>' + tabbar(pr);
-    photo(SYS_WALL);
+    APP.innerHTML = bar(pr) + '<main class="home" id="main"><div class="lead">' + leadHtml((hint() || {}).q
+      ? { h: 'הבקשה שלך מחכה לאישור', p: 'סגל הקורס עובר על הבקשות. אחרי האישור ייפתחו כאן לוח הזמנים, הנוכחות, התרגול וההתקדמות של מחזור י״ח.', b: 'לבקשה שלי', u: '../account/index.html', more: ['#/', 'לקורסים הדיגיטליים'] }
+      : { h: 'מערכת הקורס פתוחה לחניכים ולסגל', p: 'כאן לוח הזמנים, הנוכחות, התרגול וההתקדמות של מחזור י״ח. מי שבקורס מגיש בקשת הצטרפות מהחשבון, והסגל מאשר אותה.',
+        b: 'לבקשת הצטרפות', u: '../account/index.html#join', more: ['#/in-person', 'לקורסים הפרונטליים'] }) + '</div></main>' + tabbar(pr);
+    photo(SYS_WALL); gateWait();
   }
 
   /* ---------- the course schedule (#/sys/schedule) ----------
@@ -4707,7 +4717,10 @@
         function any(list, not) { var o = list.filter(function (l) { return l.id !== not; }); return o[Math.floor(Math.random() * o.length)].id; }
         lookSet({ c: any(LOOKS, k.c), b: any(SKIES.slice(1), k.b), f: k.f }, x, y);          /* a surprise: colours and a sky */
       });
-      document.addEventListener('campus:acct', function () { if (quiet()) route(); });          /* the account note arrived: the name */
+      /* the account note arrived (the name, a new permission); one that says what the last one said changes nothing on the screen */
+      function noteNow() { var h = hint(); return h ? JSON.stringify(h, function (k, v) { return k === 'at' ? undefined : v; }) : ''; }
+      var note = noteNow();
+      document.addEventListener('campus:acct', function () { var n = noteNow(); if (n === note) return; note = n; if (quiet()) route(); });
       /* the progress of the account arrived on a new device (campus-sync.js): the screen is drawn again from it, never
          reloaded under the hand; a lesson in the middle holds the record it opened with, so it alone starts again from it */
       document.addEventListener('campus:restored', function () { lookShow(); digBind(); if (quiet()) route(); else if (document.body.classList.contains('in-player')) location.reload(); });

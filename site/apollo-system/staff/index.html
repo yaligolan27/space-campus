@@ -2808,7 +2808,7 @@ var App = (function () {
     try { p = r.id ? traineeView(r.id) : VIEWS[r.tab](); } catch (e) { p = Promise.reject(e); }
     return Promise.resolve(p).then(function (node) {
       if (seq !== S.seq) return;
-      App.clear(view).appendChild(node);
+      App.clear(view).appendChild(node); S.touched = false;
       if (soft && S.focus) { var f = view.querySelector('[data-k="' + S.focus + '"]'); if (f) f.focus({ preventScroll: true }); }
       S.focus = '';
     }, function (e) {
@@ -2824,6 +2824,26 @@ var App = (function () {
     if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
     if (S.home && C() && here() && hiddenAt && Date.now() - hiddenAt > 60000 && /^(today|trainees|attendance|requests)$/.test(S.tab) && !document.querySelector('dialog[open]')) again(ALL, true).catch(function () {});
   });
+  /* join requests and check-ins arrive while the screen is open (the first morning of a course): what it shows is asked again
+     every half a minute, and drawn again only when it changed and nobody is in the middle of something here */
+  var LIVE = {
+    requests: ['requests', function () { return A.rpc('staff_requests', { p_cohort: S.cohort }); }],
+    today: ['roster', function () { return A.rpc('staff_roster', { p_cohort: S.cohort }); }],
+    attendance: ['att:', function () { return A.rpc('staff_attendance', { p_cohort: S.cohort, p_from: App.addDays(S.to, -13), p_to: S.to }); }]
+  };
+  document.addEventListener('change', function (e) { if (view && view.contains(e.target)) S.touched = true; });
+  function midway() {
+    var a = document.activeElement;
+    return document.hidden || S.touched || !!document.querySelector('dialog[open]') ||
+      !!(a && view && view.contains(a) && (/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) || a.matches(':focus-visible')));
+  }
+  setInterval(function () {
+    var l = S.home && C() && here() && LIVE[S.tab], seq = S.seq, was = l && S.data[l[0] === 'att:' ? 'att:' + S.to : l[0]];
+    if (!was || parse().id || midway()) return;
+    Promise.all([was, l[1]()]).then(function (r) {
+      if (seq === S.seq && here() && !midway() && JSON.stringify(r[0]) !== JSON.stringify(r[1])) return again(ALL, true);
+    }).catch(function () { /* the next round asks again */ });
+  }, 30000);
 
   /* ================= היום ================= */
   function insights(R, c) {
