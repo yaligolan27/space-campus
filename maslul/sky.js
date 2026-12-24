@@ -36,8 +36,8 @@
     o = o || {};
     return load().then(function (d) {
       if (live) live(); live = null; if (!cv.isConnected) return;
-      var x = cv.getContext('2d'), W, H, S, X, Y, now = n, raf = 0, css = getComputedStyle(document.documentElement), face = getComputedStyle(document.body).fontFamily;
-      var ink = css.getPropertyValue('--ink').trim() || '#fff', sun = css.getPropertyValue('--sun').trim() || '#FFB52E', from = o.still || o.from == null || o.from >= n ? n : Math.max(o.from, n - 12), A, B;
+      var x = cv.getContext('2d'), W, H, S, X, Y, now = n, raf = 0, css = getComputedStyle(cv), face = getComputedStyle(document.body).fontFamily;
+      var ink = css.getPropertyValue('--m-ink').trim() || '#fff', sun = css.getPropertyValue('--m-sun').trim() || '#FFB52E', from = o.still || o.from == null || o.from >= n ? n : Math.max(o.from, n - 12), A, B;
       function view(k, z) {      /* what is seen when k stars are lit: the constellations that are complete, and the one on its way */
         var b = [1e9, 1e9, -1e9, -1e9];
         d.c.slice(0, Math.min(d.c.length, reach(d, k)[0] + 1)).forEach(function (c) { c.p.forEach(function (p) { b = [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])]; }); });

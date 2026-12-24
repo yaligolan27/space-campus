@@ -1500,6 +1500,13 @@ a.mng-c{display:flex;align-items:center;gap:16px 22px}
 .lk-w .sky-s{position:absolute;inset:0;border-radius:50%;filter:brightness(1.75) saturate(1.15)}      /* behind a screen a sky is quiet; in its window it is seen */
 .lk-w svg{position:absolute;inset:0;width:46%;height:46%;margin:auto}
 .lk-w .h{position:absolute;inset-inline-start:0;bottom:0;width:32%;height:32%;border-radius:50%;background:var(--m-pri);box-shadow:0 0 0 4px var(--bg)}
+/* the mode: a photograph on the whole of it, the same one in a window of a light one, and half of each */
+.lk-m i,.lk-m i::before{position:absolute;inset:0;border-radius:50%;background:#000 url(../assets/covers/earthrise.webp) 50% 46%/auto 190%}
+.lk-m i{overflow:hidden}
+.lk-m i::before{content:"";display:none}
+.lk-m[data-m="light"] i{background:var(--d-bg)}
+.lk-m[data-m="light"] i::before{display:block;inset:16% auto auto -8%;width:68%;height:68%}
+.lk-m[data-m="auto"] i::before{display:block;inset:0 0 0 50%;border-radius:0;background:var(--d-bg)}
 .lk-s{background:var(--m-bg)}
 .lk-s .a{position:absolute;inset:0;border-radius:50%;background:var(--m-pri);clip-path:polygon(100% 0,100% 100%,0 0)}
 .lk-s .b{position:absolute;left:24%;bottom:22%;width:22%;height:22%;border-radius:50%;background:var(--m-sun)}

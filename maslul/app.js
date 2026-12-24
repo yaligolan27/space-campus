@@ -630,17 +630,22 @@
   }
 
   /* ---------- the look: what each learner picks for their own campus (settings, "העיצוב שלי") ----------
-     Kept as one JSON value, campus:look = {c: colours, b: the sky behind the screens, f: font},
+     Kept as one JSON value, campus:look = {c: colours, b: the sky behind the screens, f: font, m: light, dark or as the device},
      so campus-sync.js carries it to the account and the look is the same on every device. The colours are looks.css
      (engine/looks.json) under data-look, the sky is a picture there under data-sky, the font is --m-font under data-font
      (app.css): a look never changes a screen, a size or a word, and the logo is one for everybody. The sky stands behind the
      screens that have no photograph of their own. A world is colours and a sky that go together, in one press. The
      photographs of the courses are not a part of it: each course has its own (photo).
+     The mode (the user, 2026-12-24) is data-theme: dark unless the learner picked otherwise; the light one is maslul/light.css.
      index.html sets all of it before the first paint. How to add any of these: docs/looks.md. */
   var LOOK_KEY = 'campus:look';
   var LOOKS = [{ id: 'campus', n: 'כחול קמפוס' }];                              /* and those of data/catalog.json (loadData), as are the next two */
   var SKIES = [{ id: 'none', n: 'חלק' }], WORLDS = [];
   var FONTS = [{ id: 'rubik', n: 'רוביק' }, { id: 'google', n: 'גוגל סאנס' }, { id: 'heebo', n: 'חיבו' }, { id: 'fredoka', n: 'פרדוקה' }];
+  var MODES = [{ id: 'dark', n: 'חשוך' }, { id: 'light', n: 'בהיר' }, { id: 'auto', n: 'כמו במכשיר' }];
+  var DAY = matchMedia('(prefers-color-scheme:light)'), CAN_DAY = !!(window.CSS && CSS.supports && CSS.supports('color', 'light-dark(#000,#fff)'));      /* an old browser stays in the dark, and is not offered the choice */
+  function dayOn(m) { return CAN_DAY && (m === 'light' || (m === 'auto' && DAY.matches)); }
+  function isDay() { return R.getAttribute('data-theme') === 'light'; }
   var LOOK_SEEN = null;                                                       /* the value the screen shows now */
   function lookRaw() { try { return localStorage.getItem(LOOK_KEY) || ''; } catch (e) { return ''; } }
   function lookNow() {
@@ -648,19 +653,23 @@
     try { o = JSON.parse(lookRaw() || 'null'); } catch (e) {}
     function known(list, id) { return list.some(function (x) { return x.id === id; }) ? id : list[0].id; }
     o = o || {};
-    return { c: known(LOOKS, o.c), b: known(SKIES, o.b), f: known(FONTS, o.f) };
+    return { c: known(LOOKS, o.c), b: known(SKIES, o.b), f: known(FONTS, o.f), m: known(MODES, o.m) };
   }
   function lookShow() {
-    var k = lookNow(); LOOK_SEEN = lookRaw();
+    var k = lookNow(), day = dayOn(k.m), turned = day !== isDay(); LOOK_SEEN = lookRaw();
+    R.setAttribute('data-theme', day ? 'light' : 'dark');
     [['data-look', k.c, 'campus'], ['data-sky', k.b, 'none'], ['data-font', k.f, 'rubik']].forEach(function (x) { if (x[1] === x[2]) R.removeAttribute(x[0]); else R.setAttribute(x[0], x[1]); });
     barColor(); lookMark(k);
+    if (turned) window.dispatchEvent(new Event('resize'));                   /* the two modes are arranged differently: what is measured (the wheel, the sky, a topic) is measured again */
   }
+  if (DAY.addEventListener) DAY.addEventListener('change', function () { if (lookNow().m === 'auto') lookShow(); });
   function worldOn(k, w) { return k.c === w.c && k.b === w.b; }
   function lookMark(k) {                                                     /* the samples of what is picked are marked */
     [].forEach.call(document.querySelectorAll('[data-pick]'), function (b) {
       var v = b.getAttribute('data-pick').split(':');
       b.setAttribute('aria-pressed', String(v[0] === 'w' ? WORLDS.some(function (w) { return w.id === v[1] && worldOn(k, w); }) : k[v[0]] === v[1]));
     });
+    [].forEach.call(document.querySelectorAll('[data-mode]'), function (b) { b.textContent = modeWord(); });
   }
   function barColor() {                                                      /* the browser's own bar takes the ground of the screen */
     var m = document.querySelector('meta[name="theme-color"]'), c = getComputedStyle(document.body).backgroundColor, v = (c.match(/[\d.]+/g) || []).slice(0, 3);
@@ -670,7 +679,7 @@
   /* a pick is marked at once and shows spreading from the finger; the screen itself is not drawn again */
   function lookPick(what, id, x, y) {
     var k = lookNow(), w = what === 'w' && WORLDS.filter(function (o) { return o.id === id; })[0];
-    if (w) lookSet({ c: w.c, b: w.b, f: k.f }, x, y);
+    if (w) lookSet({ c: w.c, b: w.b, f: k.f, m: k.m }, x, y);
     else if (what !== 'w' && k[what] !== id) { k[what] = id; lookSet(k, x, y); }
   }
   var LOOK_N = 0;                                                             /* the last pick wins, whichever sky arrives first */
@@ -679,7 +688,7 @@
     try { localStorage.setItem(LOOK_KEY, JSON.stringify(k)); } catch (e) {}
     if (window.CampusSync && window.CampusSync.flush) window.CampusSync.flush();
     lookMark(k);
-    if (was.c === k.c && was.b === k.b) { lookShow(); return; }
+    if (was.c === k.c && was.b === k.b && dayOn(was.m) === dayOn(k.m)) { lookShow(); return; }
     skyReady(k.b, function () { if (n === LOOK_N) spread(lookShow, x, y); });
   }
   /* the picture of the sky is brought before it shows, so it comes in whole; a slow network does not hold the pick */
@@ -721,6 +730,12 @@
   function skyTiles() {
     var k = lookNow();
     return picks('רקע', SKIES, 'b', function (b) { return k.b === b.id; }, function (b) { return '<span class="lk-b sky-s" data-b="' + esc(b.id) + '" aria-hidden="true"></span>'; });
+  }
+  /* the mode: the dark one is all night, the light one is a light room with one round window, and the third is half of each */
+  function modeWord() { return isDay() ? 'מצב חשוך' : 'מצב בהיר'; }
+  function modeTiles() {
+    var k = lookNow();
+    return picks('בהיר או חשוך', MODES, 'm', function (m) { return k.m === m.id; }, function (m) { return '<span class="lk-m" data-m="' + m.id + '" aria-hidden="true"><i></i></span>'; });
   }
   function fontTiles() {
     var k = lookNow();
@@ -921,7 +936,7 @@
       '<div class="who"><button type="button" class="av" data-who aria-expanded="false" aria-controls="whoMenu" aria-label="' + esc(n ? 'החשבון של ' + n : 'החשבון שלי') + '">' + letter() + '</button>' +
       '<div class="menu" id="whoMenu" hidden>' + (n || w ? '<p class="menu-h"><b>' + esc(n || 'החשבון שלי') + '</b>' + (w ? '<small>' + esc(w) + '</small>' : '') + '</p>' : '') +
       '<nav aria-label="עוד">' + M.map(function (r, i) { return row('menu-i', r, i === at); }).join('') + '</nav>' +
-      '<button type="button" class="menu-i" data-out>התנתקות</button></div></div></header>';
+      (CAN_DAY ? '<button type="button" class="menu-i" data-mode>' + modeWord() + '</button>' : '') + '<button type="button" class="menu-i" data-out>התנתקות</button></div></div></header>';
   }
   function inboxBadge() {                        /* an admin: inquiries and accounts that wait (the account note) */
     var h = hint() || {}, n = h.a ? +h.ib || 0 : 0;
@@ -1256,7 +1271,7 @@
   function allCourses() {
     var s = state(), pr = practice(s), list = shownCourses();
     APP.innerHTML = bar(pr) + '<main class="walls" id="main"><h1>כל הקורסים</h1>' + wallOf(list, function (o, w) {
-      var a = courseAt(s, o), in_ = '<img src="' + esc(away(o) ? SYS_WALL : o.cat.wall) + '" alt="" draggable="false"><h2>' + esc(o.name) + '</h2><small>' + esc(a.on || away(o) || locked(o) ? courseSmall(s, o) : sizeOf(o)) + '</small>' + (a.dn ? '<span class="meter" aria-hidden="true"><i style="width:' + Math.round(100 * a.f) + '%"></i></span>' : '');
+      var a = courseAt(s, o), in_ = '<img src="' + esc(away(o) ? SYS_WALL : o.cat.wall) + '" alt="" draggable="false"><h2>' + esc(o.name) + '</h2><small>' + esc(a.on || away(o) || locked(o) ? courseSmall(s, o) : sizeOf(o)) + '</small>' + (a.dn ? '<span class="meter" aria-hidden="true" style="--f:' + a.f.toFixed(3) + '"><i style="width:' + Math.round(100 * a.f) + '%"></i></span>' : '');
       return locked(o) ? '<div class="win lock' + w + '" data-course="' + o.id + '">' + in_ + '</div>' : '<a class="win' + w + '" data-course="' + o.id + '" href="' + courseHref(o) + '">' + in_ + '</a>';
     }) + '</main>' + tabbar(pr);
   }
@@ -1346,6 +1361,8 @@
      mouse and the momentum of the device. It stands at the side of a wide screen and lies at the foot of a phone. Each frame
      sets the windows on the rim: the one in the middle is large and is the chosen one, with a tick for every one that passes
      (the user, 2026-12-21), and the others lean back from it. Nothing here draws the screen again. */
+  /* the one window of the light mode (light.css), {x, y, r}: where it stands on this screen */
+  function eye() { var e = document.getElementById('eye'), b = e && e.offsetWidth && e.getBoundingClientRect(); return b ? { x: b.left + b.width / 2, y: b.top + b.height / 2, r: b.width / 2 } : null; }
   function wheel(box, items, choose, wide) {
     var raf = 0, last = 0, touched = false, was = -1, li = items.map(function (b) { return b.parentNode; }), sum = 0, main = document.getElementById('main');
     function mid(k) { return wide.matches ? li[k].offsetTop + li[k].offsetHeight / 2 : li[k].offsetLeft + li[k].offsetWidth / 2; }
@@ -1357,9 +1374,10 @@
     }
     function draw() {
       raf = 0; if (!box.isConnected) return;      /* the screen was left before its last frame: there is nothing to choose any more */
-      var up = wide.matches, m = here(), h = (up ? li[0].offsetHeight : li[0].offsetWidth) || 64, R = !up ? 300 : box.clientWidth < 340 ? 2400 : 880, wider = h * (up ? 0.36 : 0.3), best = 0, near = Infinity;
+      var up = wide.matches, e0 = up && eye(), m = here(), h = (up ? li[0].offsetHeight : li[0].offsetWidth) || 64, R = e0 ? e0.r : !up ? 300 : box.clientWidth < 340 ? 2400 : 880, wider = h * (up ? 0.36 : 0.3), best = 0, near = Infinity;
       items.forEach(function (b, k) {
-        var d = mid(k) - m, a = Math.abs(d) / h, n = Math.min(1, a), z = n * n * (3 - 2 * n), e = d + (d < 0 ? -1 : 1) * z * wider, q = Math.min(1.2, Math.abs(e) / R), drop = R * (1 - Math.cos(q));
+        var d = mid(k) - m, a = Math.abs(d) / h, n = Math.min(1, a), z = n * n * (3 - 2 * n), e = d + (d < 0 ? -1 : 1) * z * wider, q = Math.min(1.2, Math.abs(e) / R), drop = R * (1 - Math.cos(q)), f;
+        if (e0) { f = Math.min(0.995, 0.36 * a * Math.pow(1.25 / (a + 0.25), 0.33)); e = (d < 0 ? -1 : 1) * R * f; q = Math.asin(f); drop = R * (1 - Math.cos(q)); b.style.opacity = f < 0.82 ? '' : Math.max(0, (0.94 - f) / 0.12).toFixed(2); }      /* in the light mode they stand on the rim of the window itself, closer to one another the farther they are, and go out at its foot */
         if (a < near) { near = a; best = k; }
         b.style.transform = up ? 'translate(' + (-drop).toFixed(1) + 'px,' + (e - d).toFixed(1) + 'px)' : 'translate(' + (e - d).toFixed(1) + 'px,' + drop.toFixed(1) + 'px)';
         b.style.setProperty('--z', (1 - 0.46 * z).toFixed(3));
@@ -4690,7 +4708,7 @@
     /* one press picks a whole world; who wants every part of it alone opens the row under it */
     var own = k.f !== FONTS[0].id || !WORLDS.some(function (w) { return worldOn(k, w); });
     APP.innerHTML = bar(pr) + '<main class="wrap set" id="main"><div class="hello"><h1>הגדרות</h1></div>' +
-      '<section id="mylook" aria-label="העיצוב שלי"><div class="set-h"><h2>העולם שלי</h2><button type="button" class="lnk" data-pick-any>' + ic('mix') + 'הפתעה</button></div>' + worldTiles() +
+      '<section id="mylook" aria-label="העיצוב שלי">' + (CAN_DAY ? '<h2>בהיר או חשוך</h2>' + modeTiles() : '') + '<div class="set-h"><h2>העולם שלי</h2><button type="button" class="lnk" data-pick-any>' + ic('mix') + 'הפתעה</button></div>' + worldTiles() +
         '<details class="fold"' + (own ? ' open' : '') + '><summary><b>לבחור לבד צבעים, רקע וגופן</b>' + ic('chev') + '</summary><div class="fold-in">' +
           '<h3>צבעים</h3>' + lookTiles() + '<h3>רקע</h3><p>מאחורי המסכים שאין להם צילום משלהם.</p>' + skyTiles() + '<h3>גופן</h3>' + fontTiles() + '</div></details>' +
         /* the sounds of the site (maslul/fx.js): its switch lives here; the layer keeps the choice and paints the button */
@@ -4699,7 +4717,7 @@
         (friendsOpen() ? '<div class="set-sw"><span class="grow"><b>ריקי וגבאי</b><small>שתי הדמויות שמטיילות על המסך. בתוך נושא הן באות רק כשקוראים להן, ובמבחן הן לא מופיעות</small></span>' +
           '<button type="button" class="sw" data-friends aria-pressed="' + friendsOn() + '" aria-label="ריקי וגבאי: ' + (friendsOn() ? 'מוצגים' : 'מוסתרים') + '"><i aria-hidden="true"></i></button></div>' : '') +
         '<details class="fold"><summary><b>מה נשמר עליי, ומי רואה את זה</b>' + ic('chev') + '</summary><div class="fold-in"><ul>' + PRIVACY.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div></details></section>' +
-      '<p class="set-src">העולם והגופן נשמרים בחשבון ומופיעים בכל מכשיר, והצלילים במכשיר הזה. הצילומים ונתוני הרקעים: נאס״א. מפת הכוכבים: <bdi>d3-celestial</bdi>. מפת העולם: <bdi>Natural Earth</bdi>.</p>' +
+      '<p class="set-src">המצב, העולם והגופן נשמרים בחשבון ומופיעים בכל מכשיר, והצלילים במכשיר הזה. הצילומים ונתוני הרקעים: נאס״א. מפת הכוכבים: <bdi>d3-celestial</bdi>. מפת העולם: <bdi>Natural Earth</bdi>.</p>' +
       '</main>' + tabbar(pr);
   }
 
@@ -4955,11 +4973,12 @@
       digBind(); use(courseNow(digState())); go();
       window.addEventListener('hashchange', function () { go(); if (!freshApply()) freshCheck(180000); });
       document.addEventListener('click', function (e) {                       /* the settings, "העיצוב שלי" */
-        var b = e.target.closest && e.target.closest('[data-pick],[data-pick-any]'); if (!b) return;
+        var b = e.target.closest && e.target.closest('[data-pick],[data-pick-any],[data-mode]'); if (!b) return;
         var q = b.getBoundingClientRect(), x = e.clientX || q.left + q.width / 2, y = e.clientY || q.top + q.height / 2, v, k = lookNow();
+        if (b.hasAttribute('data-mode')) { whoOpen(false); lookPick('m', isDay() ? 'dark' : 'light', x, y); return; }      /* the row of the menu */
         if (b.hasAttribute('data-pick')) { v = b.getAttribute('data-pick').split(':'); lookPick(v[0], v[1], x, y); return; }
         function any(list, not) { var o = list.filter(function (l) { return l.id !== not; }); return o[Math.floor(Math.random() * o.length)].id; }
-        lookSet({ c: any(LOOKS, k.c), b: any(SKIES.slice(1), k.b), f: k.f }, x, y);          /* a surprise: colours and a sky */
+        lookSet({ c: any(LOOKS, k.c), b: any(SKIES.slice(1), k.b), f: k.f, m: k.m }, x, y);          /* a surprise: colours and a sky */
       });
       /* the account note arrived (the name, a new permission); one that says what the last one said changes nothing on the screen */
       function noteNow() { var h = hint(); return h ? JSON.stringify(h, function (k, v) { return k === 'at' ? undefined : v; }) : ''; }

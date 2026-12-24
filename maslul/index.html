@@ -10,12 +10,13 @@
 <script>
 (function () {
   var r = document.documentElement;
-  r.setAttribute('data-theme', 'dark');                                      /* the campus is always dark: a photograph of space is behind the words */
-  try {                                                                      /* the colours, the font and the sky picked in the settings (campus:look; app.js, "the look") */
+  r.setAttribute('data-theme', 'dark');                                      /* a photograph of space is behind the words; the light mode (light.css) is for who picked it */
+  try {                                                                      /* the colours, the font, the sky and the mode picked in the settings (campus:look; app.js, "the look") */
     var k = JSON.parse(localStorage.getItem('campus:look') || 'null') || {}, ok = /^[a-z]{2,12}$/;
     if (ok.test(k.c) && k.c !== 'campus') r.setAttribute('data-look', k.c);
     if (ok.test(k.f) && k.f !== 'rubik') r.setAttribute('data-font', k.f);
     if (ok.test(k.b) && k.b !== 'none') r.setAttribute('data-sky', k.b);
+    if ((k.m === 'light' || (k.m === 'auto' && matchMedia('(prefers-color-scheme:light)').matches)) && CSS.supports('color', 'light-dark(#000,#fff)')) r.setAttribute('data-theme', 'light');
   } catch (e) {}
   if (/iPhone|iPod/.test(navigator.userAgent)) r.classList.add('iphone');   /* the tab bar of an iPhone looks and moves as the system's own (app.css, "the tab bar of an iPhone") */
 })();
@@ -34,6 +35,7 @@
 <link rel="stylesheet" href="looks.css"><!-- the colour sets a learner can pick, written by tools/build_looks.py -->
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="lesson.css"><!-- the screen of a lesson (lesson.js, which app.js loads when a chapter opens) -->
+<link rel="stylesheet" href="light.css"><!-- the light mode: a light room with one round window to space -->
 <!-- fx: the sounds and the visual effects of the whole site, one layer beside the screens (fx.js, fx.css) -->
 <link rel="stylesheet" href="fx.css">
 </head>
@@ -43,6 +45,7 @@
 <!-- the emblems of the bodies behind the campus (engine/emblems.html) -->
 <template id="emblems">{{EMBLEMS}}</template>
 <div id="bg" aria-hidden="true"></div><!-- the photograph behind the screen (app.js, photo()): it stays when the screen changes, so one picture turns into the next -->
+<i id="eye" aria-hidden="true"></i><!-- the window of the light mode (light.css): its place and its rim -->
 <div id="app" aria-busy="true"></div>
 <script>
 /* What stands on the screen until app.js draws the first one, so that the way in is one picture and never a dark moment.

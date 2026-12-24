@@ -1,0 +1,218 @@
+/* The light mode (the user, 2026-12-24: "both a light mode and a dark mode"). A light room with one great round window to space:
+   the words stand on a light ground, and what is out there, a photograph, a simulation, the Moon, the sky of the learner, is seen
+   through the window and keeps the colours of the night.
+
+   Who turns it on: data-theme="light" on the root (index.html before the first paint, lookShow() in app.js), from what the learner
+   picked in the settings (campus:look, m). A browser without light-dark() stays in the dark mode and is not offered the choice.
+   Every colour here is a pair, day and night: --d-* and --m-* are the two sets of the look (looks.css, tools/build_looks.py). A
+   place inside the window needs only color-scheme:dark ("the night places" below), and all its colours are those of the night.
+   The window: --wx, --wy (its middle) and --wr on a wide screen, --lb (how low it reaches) and --lr (how round its foot is) on a
+   phone. #eye (index.html) is the night behind it, and stands exactly there, so app.js can ask where the window is (eye()).
+   What moves: fx.css, "the light mode". */
+:root[data-theme="light"]{
+  color-scheme:light;--lg-a:#14162B;
+  --paper:var(--d-bg);                                    /* the ground of the room, also inside the window (the rings round the small windows on its rim) */
+  --zx:0px;                                               /* a frame with the scroll bar on the left: what is fixed starts beside it */
+  --hair:light-dark(color-mix(in srgb,var(--d-ink) 15%,transparent),color-mix(in srgb,var(--m-ink) 20%,transparent));
+  --touch:light-dark(color-mix(in srgb,var(--d-ink) 6%,transparent),color-mix(in srgb,var(--m-ink) 9%,transparent));
+  --fld:light-dark(#FFFFFF,color-mix(in srgb,var(--m-ink) 13%,transparent));        /* a field, an answer: white paper on the ground of the room, with a thin edge */
+  --edge:light-dark(color-mix(in srgb,var(--d-ink) 17%,transparent),transparent);
+  --far:light-dark(rgba(16,24,52,.18),rgba(0,0,0,.5));                               /* the shadow of what lies above the screen */
+
+  &,.les{
+    --bg:light-dark(var(--d-bg),var(--m-bg));--sf:light-dark(var(--d-sf),var(--m-sf));--sf2:light-dark(var(--d-sf2),var(--m-sf2));
+    --ink:light-dark(var(--d-ink),var(--m-ink));--ink2:light-dark(var(--d-ink2),var(--m-ink2));--mut:light-dark(var(--d-mut),var(--m-mut));
+    --line:light-dark(var(--d-line),var(--m-line));--line2:light-dark(var(--d-line2),var(--m-line2));
+    --pri:light-dark(var(--d-pri),var(--m-pri));--prid:light-dark(var(--d-prid),var(--m-prid));--pris:light-dark(var(--d-pris),var(--m-pris));--prii:light-dark(var(--d-prii),var(--m-prii));--on-pri:light-dark(var(--d-on-pri),var(--m-on-pri));
+    --sun:light-dark(var(--d-sun),var(--m-sun));--sund:light-dark(var(--d-sund),var(--m-sund));--suns:light-dark(var(--d-suns),var(--m-suns));--suni:light-dark(var(--d-suni),var(--m-suni));--on-sun:light-dark(var(--d-on-sun),var(--m-on-sun));
+    --teal:light-dark(var(--d-teal),var(--m-teal));--teals:light-dark(var(--d-teals),var(--m-teals));--teali:light-dark(var(--d-teali),var(--m-teali));--on-teal:light-dark(var(--d-on-teal),var(--m-on-teal));
+    --coral:light-dark(var(--d-coral),var(--m-coral));--corals:light-dark(var(--d-corals),var(--m-corals));--corali:light-dark(var(--d-corali),var(--m-corali));--on-coral:light-dark(var(--d-on-coral),var(--m-on-coral));
+    --vio:light-dark(var(--d-vio),var(--m-vio));--vios:light-dark(var(--d-vios),var(--m-vios));--vioi:light-dark(var(--d-vioi),var(--m-vioi));--on-vio:light-dark(var(--d-on-vio),var(--m-on-vio));
+    --ok:light-dark(var(--d-ok),var(--m-ok));--okd:light-dark(var(--d-okd),var(--m-okd));--oks:light-dark(var(--d-oks),var(--m-oks));--oki:light-dark(var(--d-oki),var(--m-oki));--on-ok:light-dark(var(--d-on-ok),var(--m-on-ok));
+  }
+  &.bar-left{--zx:calc(100% - 100vw)}
+
+  /* ---- the night places: what stands on the window itself ---- */
+  :where(.win,.lk-w,.lk-b,.sky-s,.les-v .les-un,.les-vx,.full .les-front,.les-page:not(.wide) .les-tools,.les-roll>.rim){color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
+
+  /* ---- what is there in the dark only for a photograph behind the words ---- */
+  .emblems{padding:0;background:none}      /* they are drawn for a white ground */
+  .brand .logo{filter:none}
+  :is(#bg,.shade)::before,:is(#bg,.shade)::after,#bg .shade,body>.beyond,.day::before,:is(.home,.course) .lead::before,.my-sky p::before{display:none}
+  :is(.home .lead,.course .lead,.shelf,.day,.crs){text-shadow:none}
+
+  .nav-i[aria-current]{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+  .av{--l:color-mix(in srgb,var(--ink) 9%,transparent)}
+  /* the samples of the settings: a set of colours shows those of the day */
+  .lk-w .h{background:var(--d-pri);box-shadow:0 0 0 4px var(--paper)}
+  .lk-s{background:var(--d-bg)}
+  .lk-s .a{background:var(--d-pri)}
+  .lk-s .b{background:var(--d-sun)}
+
+  /* ---- white paper on the ground of the room: what is pressed and what is written in ---- */
+  .btn.ghost{background:var(--fld);box-shadow:inset 0 0 0 1.5px var(--line2)}
+  .opt{background:var(--fld);box-shadow:inset 0 0 0 1px var(--edge)}
+  .opt.sel,.guess .opt.wrong{background:var(--fld);box-shadow:inset 0 0 0 2px var(--ink)}
+  .opt.right{background:color-mix(in srgb,var(--ok) 10%,var(--fld));box-shadow:inset 0 0 0 2px var(--ok)}
+  .opt.wrong{background:color-mix(in srgb,var(--coral) 9%,var(--fld));box-shadow:inset 0 0 0 2px var(--coral)}
+  .opt[disabled]:not(.right,.wrong){background:none;box-shadow:inset 0 0 0 1px var(--hair)}
+  @media (hover:hover){.opt:hover:not([disabled],.sel){background:var(--fld);box-shadow:inset 0 0 0 1.5px var(--ink)}}
+  .own textarea,.in{background:var(--fld)}
+  .lk[aria-pressed="true"]>span::after{border-color:var(--d-ink)}
+  .menu{box-shadow:0 18px 50px var(--far),inset 0 0 0 1px var(--rim)}
+  dialog.dlg::backdrop{background:rgba(16,24,52,.34)}
+
+  /* ---- the window ---- */
+  #eye{position:fixed;z-index:-2;display:none;background-color:var(--m-bg);background-position:center;background-size:cover;background-blend-mode:screen;pointer-events:none}
+  &[data-sky] body:has(#bar)::before{display:none}      /* the sky the learner picked is seen in the window as well, and not on the paper (looks.css names its picture for #eye) */
+  #bg[data-lid]+#eye{visibility:hidden}      /* the photograph closed into its small window (lid() in app.js) */
+  @media (min-width:761px){
+    --wr:calc((100vh - var(--barh) - 34px)/2);--wy:calc(var(--barh) + 2px + var(--wr));--wx:min(54vw - var(--wr),27vw + 40px);
+    &:has(:is(.home,.course,.plc,.player)) #eye{display:block}
+    #eye{border-radius:50%}
+    #eye,#bg :is(img,.depth),.trip{inset:calc(var(--wy) - var(--wr)) auto auto calc(var(--wx) - var(--wr) + var(--zx));width:calc(2*var(--wr));height:calc(2*var(--wr))}
+    #bg :is(img,.depth){left:calc(var(--wx) - var(--wr));border-radius:50%}      /* the photograph is cut for the window, not for the screen */
+    .trip .moon{width:62%}
+    #bg img[src*="walls/dish"]{object-position:7% 50%}      /* the ground station stands at the side of its photograph */
+    /* the home: the words beside the window, and the Moon of the daily practice on its rim */
+    .home .lead{max-width:calc(46vw - var(--pad) - 44px)}
+    .home h1{font-size:clamp(34px,4.7vw,72px)}
+    .home .shelf{max-width:calc(46vw - var(--pad) - 30px)}
+    .home .crss:has(.crs:nth-child(4)){padding-left:40px;-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 44px),transparent)}      /* the row goes on under its edge */
+    .home .day{--rx:.5446;--ry:.8387;position:fixed;margin:0;padding:0;gap:16px;flex-direction:row-reverse;left:calc(var(--wx) + var(--rx)*var(--wr) - 42px + var(--zx));top:calc(var(--wy) + var(--ry)*var(--wr) - 42px)}
+    .home:has(.crs:nth-child(3)) .day{--rx:.342;--ry:.94}      /* three windows of courses need the room beside it */
+    .home .day .moon{box-shadow:0 0 0 6px var(--bg)}
+    /* a course: the chapters stand on the rim of the window (wheel() in app.js), and their names inside it */
+    &:has(.course){--wx:calc(46vw - 71px - var(--wr))}
+    .course{grid-template-columns:minmax(0,1fr) 46vw}
+    .chw{color-scheme:dark;color:var(--ink)}
+    .chw::before{display:none}
+    .chs{-webkit-mask-image:none;mask-image:none}
+    .chs .pw{box-shadow:0 0 0 5px var(--paper)}
+    .chs .pw>i{inset:0}
+    .chs .pw .rg{display:none}
+    .chs .on .pw{box-shadow:0 0 0 7px var(--paper)}
+    .chs .on .rg{display:block;inset:-4.5%;width:109%;height:109%}
+    .chs .on .rg circle:first-child{stroke:color-mix(in srgb,var(--d-ink) 16%,transparent);stroke-width:3.4}
+    .chs .on .rg .p{stroke:var(--d-sun);stroke-width:3.8}
+    .chs .on .pw.full .rg .p{stroke:var(--d-ink)}
+    #bg.wide::after{display:block;inset:calc(var(--wy) - var(--wr)) auto auto calc(var(--wx) - var(--wr));width:calc(2*var(--wr));height:calc(2*var(--wr));border-radius:50%;background:linear-gradient(90deg,rgba(2,4,11,.1),rgba(2,4,11,.34) 35%,rgba(2,4,11,.62) 67%,rgba(2,4,11,.7))}
+  }
+  /* the screens of rows (the settings, a message to the team): who picked a sky sees it in the window, at the edge of the screen; the
+     plain sky leaves the plain ground, and so do the tables of the staff. Beside a narrow form stands the window of a photograph */
+  @media (min-width:900px){
+    &:has(.wrap){--w:1080px;--wr:calc((100vh - var(--barh))*.62);--wy:calc(var(--barh) + 2px + var(--wr));--wx:min(100vw - var(--w) - var(--pad) - 36px - var(--wr),27vw + 40px)}
+    &:has(.wrap.set){--w:1010px}
+    &:has(.wrap.narrow){--w:720px;--wr:calc((100vh - var(--barh) - 34px)/2)}
+    &:has(.wrap.narrow):is([data-sky],:has(#bg.on)) #eye{display:block}
+  }
+  @media (min-width:1220px){&[data-sky]:has(.wrap:not(.my.sky,.stf,.adm,.mng)) #eye{display:block}}
+  #bg.full+#eye{display:none!important}
+  @media (min-width:900px){
+    /* the sky of the learner: the same window, nearer: it goes on under the foot of the screen */
+    &:has(.sky-me){--e:max(100vw - 700px - 2*var(--pad),320px + var(--pad));--wr:calc((100vh - var(--barh))*.62);--wy:calc(var(--barh) + 2px + var(--wr));--wx:calc(var(--e) - var(--wr) + 6px)}
+    &:has(.sky-me) #eye{display:block}
+    .sky-me{-webkit-mask-image:none;mask-image:none;clip-path:circle(var(--wr) at calc(var(--wx) + var(--zx)) var(--wy))}
+    .my.sky .my-s{padding-inline-start:clamp(60px,8vw,120px);color-scheme:dark;color:var(--ink)}
+    body:has(.sky-me) header.bar::before{display:none}
+  }
+  @media (max-width:899px){
+    .sky-me{height:calc(var(--barh) + 126px + var(--sk));background:var(--m-bg);-webkit-mask-image:none;mask-image:none;clip-path:circle(var(--lr) at 50% calc(100% - var(--lr)))}
+    .my.sky .hello{color-scheme:dark;color:var(--ink)}
+    body:has(.sky-me) .hello p{color:var(--ink2)}
+    body:has(.sky-me) header.bar{position:relative;background:none;color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
+  }
+  /* all the courses: each one is a window of its own, with the ring of how far it is, and its name under it */
+  .walls{
+    --k:4;--n:1;--g:clamp(18px,2.6vw,38px);--top:112px;--say:96px;--dd:max(140px,min((100vw - 2*var(--pad) - (var(--k) - 1)*var(--g))/var(--k),(100svh - var(--barh) - var(--foot) - var(--top))/var(--n) - var(--say)));      /* how many in a row, how many rows, and so how large */
+    @media (min-width:761px){
+      &:has(.win:only-child){--k:1}
+      &:has(.win:nth-child(2):last-child){--k:2}
+      &:has(.win:nth-child(3):last-child){--k:3}
+      &:has(.win:nth-child(5)){--n:2}
+      &:has(.win:nth-child(9)){--k:6}
+    }
+    .wall{flex:none;grid-template-columns:repeat(var(--k),minmax(0,1fr));grid-auto-rows:auto;gap:26px var(--g);padding:7px var(--pad) 40px}
+    .win{color-scheme:light;grid-column:auto;align-items:center;justify-content:flex-start;padding:0;overflow:visible;text-align:center;color:var(--ink)}
+    .win::before{display:none}
+    .win>img{position:static;width:var(--dd);height:var(--dd);border-radius:50%}
+    .win h2{margin-top:20px;font-size:clamp(18px,8px + var(--dd)*.066,28px)}
+    .meter{inset:-7px auto auto calc(50% - var(--dd)/2 - 7px);width:calc(var(--dd) + 14px);height:calc(var(--dd) + 14px);border-radius:50%;background:conic-gradient(var(--sun) calc(var(--f)*360deg),var(--hair) 0);-webkit-mask-image:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));mask-image:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px))}
+    .meter i{display:none}
+    a.win:focus-visible{outline-offset:8px;border-radius:24px}
+  }
+  /* the first visit: the courses are great round windows side by side, with their words inside */
+  @media (min-width:761px){
+    .pick{align-items:flex-start;justify-content:center;gap:var(--g);padding:calc(var(--barh) + 104px) var(--pad) 26px;overflow:visible;--g:clamp(20px,3vw,44px);--k:2;--dd:min((100vw - 2*var(--pad) - (var(--k) - 1)*var(--g))/var(--k),100svh - var(--barh) - 130px)}
+    .pick:has(.win:nth-of-type(3)){--k:3}
+    .pick h1{top:calc(var(--barh) + 14px);text-shadow:none}
+    .pick .win{flex:none;width:var(--dd);height:var(--dd);align-items:center;padding:0 calc(var(--dd)*.15) calc(var(--dd)*.1);border-radius:50%;text-align:center}
+    .pick .win::before{background:linear-gradient(0deg,rgba(2,4,11,.86),rgba(2,4,11,.62) 34%,rgba(2,4,11,.24) 58%,transparent 76%)}
+    .pick .win h2{font-size:calc(var(--dd)*.082)}
+    .pick .win p{font-size:clamp(16px,var(--dd)*.036,21px)}
+    .pick .win .btn{margin-top:calc(var(--dd)*.036);min-height:calc(var(--dd)*.1)}
+  }
+
+  /* a phone: the window opens from above, and its rim comes down over the words */
+  --lb:38svh;--lr:96vw;
+  @media (max-width:760px){
+    &:has(.course){--lb:42svh}
+    &:has(.plc){--lb:36svh}
+    &:has(.home):not(:has(.shelf)){--lb:54svh}
+    .walls{--k:1;--g:16px;--top:64px;--say:72px;--n:2;
+      &:has(.win:only-child){--n:1}
+      &:has(.win:nth-child(3)){--k:2}
+      .wall{gap:20px var(--g);padding:6px 20px 24px}
+      .win.w2{grid-column:auto}
+      .win h2{margin-top:12px;font-size:19px}
+      .win small{font-size:14px}
+    }
+    .pick{color-scheme:dark;color:var(--ink)}
+    body:has(.pick) header.bar{position:absolute}
+    &:has(:is(.home,.course,.plc)) #eye{display:block}
+    #bg,#eye{position:absolute}      /* a screen that is longer than the phone takes its window along */
+    #bg{height:100svh}
+    #eye{inset:-30svh 0 auto;height:calc(var(--lb) + 30svh);clip-path:circle(var(--lr) at 50% calc(100% - var(--lr)))}
+    #bg :is(img,.depth){height:var(--lb);clip-path:circle(var(--lr) at 50% calc(100% - var(--lr)))}
+    body:has(.home,.course,.plc,.pick) header.bar{position:relative;background:none;color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
+    .tabbar{background:color-mix(in srgb,var(--sf) 82%,transparent);box-shadow:0 -1px 0 var(--hair)}
+    /* the screens of rows: the sky behind the bar, and the rows pass under it */
+    &[data-sky]:has(.wrap:not(.my.sky,.stf,.adm,.mng)){--lb:calc(var(--barh) + 30px);--lr:150vw}
+    &[data-sky]:has(.wrap:not(.my.sky,.stf,.adm,.mng)) #eye{display:block;position:fixed;z-index:19}
+    &[data-sky] body:has(.wrap:not(.my.sky,.stf,.adm,.mng)) header.bar{background:none;color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
+    &[data-sky] .wrap:not(.my.sky,.stf,.adm,.mng){padding-top:46px}
+  }
+
+  /* ---- a topic: the words on the light side, and the whole other side is the window: one great arc ---- */
+  .les{
+    color-scheme:light;
+    --x-blue:light-dark(#1B6E9E,#77C9F3);--x-orange:light-dark(#B4481B,#FF935C);--x-green:light-dark(#0C7A5F,#67DAB2);--x-rose:light-dark(#B93A55,#F89DA8);--x-violet:light-dark(#6B4FD0,#C4ACF2);--x-gold:light-dark(#8F6200,#F4C767);
+    --veil:light-dark(color-mix(in srgb,var(--d-bg) 90%,transparent),rgba(2,4,11,.9));--veil2:light-dark(color-mix(in srgb,var(--d-bg) 78%,transparent),rgba(2,4,11,.78));--veil3:light-dark(color-mix(in srgb,var(--d-bg) 50%,transparent),rgba(2,4,11,.5));--veil4:light-dark(color-mix(in srgb,var(--d-bg) 22%,transparent),rgba(2,4,11,.22));--veil0:light-dark(color-mix(in srgb,var(--d-bg) 0%,transparent),rgba(2,4,11,0));
+    --drop:light-dark(rgba(16,24,52,.2),rgba(0,0,0,.55));
+  }
+  body.in-les{background:var(--bg)}
+  :is(.toc-scrim,.gl-scrim){background:rgba(16,24,52,.3)}
+  .les-scene{background:#02040B}
+  .les-bg::before,.les-bg::after{display:none}
+  .les-page:not(.wide) .les-p.wide{opacity:0}      /* what stood on the whole width is gone before the window comes over its place */
+  @media (min-width:621px) and (min-aspect-ratio:1/1){
+    .les{--e:calc(100vw - var(--col) - 34px);--lr:150vh}
+    .les-scene{clip-path:circle(var(--lr) at calc(var(--e) - var(--lr)) 50vh)}
+    .wide .les-scene{clip-path:circle(var(--lr) at calc(-1*var(--lr) - 10px) 50vh)}
+    .les-stage{inset-inline-end:14px;width:calc(var(--e) - 72px)}
+    .les-top{grid-template-columns:auto minmax(0,1fr) auto;gap:28px;padding-inline-start:clamp(18px,3.4vw,52px)}
+    .les-page:not(.wide) .les-prog{margin-inline-end:calc(var(--e) - 190px)}
+  }
+  @media (max-width:620px),(max-aspect-ratio:1/1){
+    .les{--lb:calc(var(--barh) + var(--scene) + 34px);--lr:150vw}
+    .les-scene{clip-path:circle(var(--lr) at 50% calc(var(--lb) - var(--lr)));pointer-events:none}
+    .photo .les-scene{z-index:2}
+    .wide .les-scene{clip-path:circle(var(--lr) at 50% calc(-1*var(--lr) - 10px))}
+    .les-page:not(.wide) .les-top{color-scheme:dark;color:var(--ink)}
+    .les-front{background:none}
+    .les-front::before{content:"";position:absolute;inset:0 0 -34px;background:#02040B;clip-path:circle(var(--lr) at 50% calc(100% - var(--lr)))}
+    .les-front::after,.les-edge,.les-vw::before{display:none}
+    .les-bg{height:var(--lb)}
+    .pho:not(.wide)>.les-in::before{display:none}
+  }
+}
