@@ -152,7 +152,9 @@ language sql stable security definer set search_path = ''
 as $$
   with r as materialized (
     select x.course_id, x.can, k.status, k.enroll_mode, k.settings ->> 'level' as level
-      from campus_private.course_rights() x join campus.courses k on k.course_id = x.course_id)
+      from campus_private.course_rights() x join campus.courses k on k.course_id = x.course_id
+     -- קורס בהקמה, שעוד אין לו תוכן, לא מוצג לאיש בקמפוס
+     where k.settings ->> 'stage' is distinct from 'planned' or exists (select 1 from campus.course_topics t where t.course_id = x.course_id))
   select case when p_active then jsonb_build_object(
       'owner_of', (
         select coalesce(jsonb_agg(o.course_id order by o.course_id), '[]'::jsonb)

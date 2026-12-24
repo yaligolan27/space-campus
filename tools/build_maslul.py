@@ -246,6 +246,7 @@ def dashboard() -> str:
 
 
 STATUS = ("live", "draft")          # built into the campus; "hidden" (or no status) is not
+LEVELS = ("base", "deep")           # the two kinds of courses ("level"; without it, base)
 
 
 # The photograph on the card of a course: real pictures, never a drawing (the user, 2026-12-22: "אהבתי את התמונות הראליסטיות").
@@ -293,6 +294,8 @@ def digital_courses(courses_dir: Path) -> list:
             raise SystemExit(f"courses/{c['id']}/course.json: campus.prefix must be 2-3 small English letters")
         if pre in seen:
             raise SystemExit(f"courses: '{c['id']}' and '{seen[pre]}' share the chapter prefix '{pre}'")
+        if c.get("level", "base") not in LEVELS:
+            raise SystemExit(f"courses.json: the level of '{c['id']}' is one of {', '.join(LEVELS)}")
         seen[pre] = c["id"]
         out.append(dict(c, prefix=pre))
     return out
@@ -348,22 +351,30 @@ def main():
         for x in (x for p in c["parts"] for x in p.get("soon", [])):
             pid = f"{reg['prefix']}{x['num']:02d}"
             x |= {k: u for k, u in (("pic", photo_url("chapters", pid)), ("win", photo_url("chapters/s", pid))) if u}
-        (out / f"{cid}.json").write_text(json.dumps(c, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         (out / f"{cid}-cards.json").write_text(json.dumps({"course": cid, "cards": cards}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         (out / f"{cid}-terms.json").write_text(json.dumps({"course": cid, "terms": terms}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         n = sum(len(ch["lessons"]) for ch in c["chapters"])
-        catalog.append({"id": cid, "prefix": reg["prefix"], "status": reg["status"], "name": c.get("name") or reg.get("name"),
+        row = {"id": cid, "prefix": reg["prefix"], "status": reg["status"], "name": c.get("name") or reg.get("name"),
                         "add": c.get("add") or reg.get("add", ""), "n": c.get("n"), "what": reg.get("what", ""),
-                        "chapters": len(c["chapters"]), "lessons": n, "cards": len(cards), "cover": cover, "wall": wall})
+                        "chapters": len(c["chapters"]), "lessons": n, "cards": len(cards), "cover": cover, "wall": wall}
         if reg.get("line"):              # the course in one short sentence, where a whole screen speaks of it
-            catalog[-1]["line"] = reg["line"]
+            row["line"] = reg["line"]
         if reg.get("building"):          # open to learners while more chapters are on the way: the card and the map say so
-            catalog[-1]["building"] = True
+            row["building"] = True
         if str(reg.get("spotify", "")).startswith("https://open.spotify.com/"):   # the course podcast is also on Spotify
-            catalog[-1]["spotify"] = reg["spotify"]
+            row["spotify"] = reg["spotify"]
         soon = sum(len(p.get("soon", [])) for p in c["parts"])
         if soon:                         # chapters still in preparation: grey stations on the course map
-            catalog[-1]["soon"] = soon
+            row["soon"] = soon
+        if reg.get("level") == "deep":   # everything about one subject; without it, a first acquaintance with a field
+            row["level"] = "deep"
+        # A course that only who has access may know of is in no list that everybody reads: its row goes with its own outline,
+        # which the door gives to its people alone (server/gate.mjs)
+        if reg.get("secret"):
+            c["row"] = row
+        else:
+            catalog.append(row)
+        (out / f"{cid}.json").write_text(json.dumps(c, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         print(f"maslul: {cid} ({reg['status']}), {len(c['chapters'])} chapters, {n} lessons, {len(cards)} review questions -> {out}")
     looks = build_looks.write(Path(a.out))      # looks.css, beside the app's own styles; the settings list them by name
     (out / "catalog.json").write_text(json.dumps({"courses": catalog, **looks}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

@@ -72,7 +72,8 @@ built = {'at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%
 with open('dist/admin/repo.json', 'w', encoding='utf-8') as f: json.dump(built, f, ensure_ascii=False)
 PY
 mkdir -p dist/courses
-cp courses/courses.json dist/courses/
+# A course marked "secret" is in no list that every account can read (tools/build_maslul.py puts its row with its own outline)
+python3 -c 'import json; r = json.load(open("courses/courses.json")); r["courses"] = [c for c in r["courses"] if not c.get("secret")]; json.dump(r, open("dist/courses/courses.json", "w"), ensure_ascii=False, indent=1)'
 for f in courses/*/course.json; do
   d="dist/courses/$(basename "$(dirname "$f")")"; mkdir -p "$d"; cp "$f" "$d/"
 done
