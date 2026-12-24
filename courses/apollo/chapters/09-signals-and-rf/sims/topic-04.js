@@ -68,7 +68,7 @@
       K.text(ctx, 'הספקטרום: תדר (הרץ)', S.b.x0 + 4, S.b.y0 - 9, C.muted, K.SMALL, 'left', true);     // above the panel, clear of the tallest bar's handle
       hand.paint(ctx);
       out.set('הקו הכחול הוא סכום של <b>' + list2.length + (list2.length === 1 ? ' סינוס' : ' סינוסים') + '</b>' + (list2.length ? ': ' + H.ltr(list2.join(', ')) + ' הרץ.' : '.') +
-        (shape === 'square' ? (n < 9 ? ' הוסף רכיבים, והפינות יתחדדו.' : ' הפינות החדות דורשות את התדרים הגבוהים.') : '') +
+        (shape === 'square' ? (n < 9 ? ' הוסיפו רכיבים, והפינות יתחדדו.' : ' הפינות החדות דורשות את התדרים הגבוהים.') : '') +
         (lastK && lastK <= n ? ' הרכיב של ' + H.ltr(fmt(lastK * F0)) + ' הרץ: אמפליטודה <b>' + H.ltr(sig(amps[lastK], 2)) + '</b>.' : ''));
     });
   });

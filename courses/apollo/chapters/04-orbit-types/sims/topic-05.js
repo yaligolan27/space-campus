@@ -147,7 +147,7 @@
     var A = K.RE_EQ + H_FROZEN, RATE = Math.abs(K.apsRate(A, 0, I_FROZEN)), CYCLE = 360 / RATE;   // deg/day, days
     var U = Math.asin(Math.sin(SITE_LAT * D2R) / Math.sin(I_FROZEN * D2R));              // rad, argument of latitude over the site (northbound pass)
     var ecc = api.slider({ label: 'אקסצנטריות', min: 0, max: 0.004, step: 0.00005, value: 0.003, digits: 4 });
-    api.button('הקפא את המסלול', function () { ecc.set(E_FROZEN); });
+    api.button('הקפיאו את המסלול', function () { ecc.set(E_FROZEN); });
     var out = api.readout();
     api.note('גובה ממוצע של 786 ק"מ. ביום 0 הפריגיאה נמצאת בנקודה הצפונית ביותר של המסלול. הגובה נמדד מעל כדור מושלם; הפחיסות של כדור הארץ מוסיפה שינוי קבוע עם קו הרוחב. תנועת הפריגיאה מקורבת לסיבוב אחיד סביב נקודת הקיפאון.');
     api.onState(function (s) { if (s.e0 != null) ecc.set(s.e0); });

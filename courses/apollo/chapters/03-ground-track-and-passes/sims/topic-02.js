@@ -40,7 +40,7 @@
     var time = api.slider({ label: 'זמן', min: 0, max: 300, step: 1, value: 70, unit: 'דקות', digits: 0 });
     var step = K.stepper(time, 14, 300);
     var tgSpin = api.toggle({ label: 'כדור הארץ מסתובב', value: true, onChange: function (v) { spin = v; } });
-    var tgRun = api.toggle({ label: 'הרץ', value: false, onChange: function (v) { run = v; } });
+    var tgRun = api.toggle({ label: 'הריצו', value: false, onChange: function (v) { run = v; } });
     var out = api.readout();
     api.note('גובה המסלול מוגזם בציור. מישור המסלול מצויר קבוע במרחב; בפועל הוא נודד מעט, ונגיע לכך בהמשך הנושא.');
     var V = window.ApolloView.add(api, cv);
@@ -112,7 +112,7 @@
     function pick(k) { if (!K.SATS[k]) return; key = k; for (var n in btn) btn[n].setAttribute('aria-pressed', String(n === k)); }
     ['iss', 's2', 'gps', 'geo'].forEach(function (k) { btn[k] = api.button(K.SATS[k].name, function () { pick(k); }); });
     pick(key);
-    var tg = api.toggle({ label: 'הרץ', value: false, onChange: function (v) { run = v; } });
+    var tg = api.toggle({ label: 'הריצו', value: false, onChange: function (v) { run = v; } });
     var out = api.readout();
     api.note('מסלולים מעגליים על כדור מושלם, בלי הנדידה האיטית של מישור המסלול. כל העקבות מתחילות מעל קו המשווה, בקו האורך של גריניץ\'. ב-3D הלוויין מצויר מעל העקבה שלו (הגובה מוקטן).');
     var V = window.ApolloView.add(api, cv, { lat0: 22, lon0: 0 });

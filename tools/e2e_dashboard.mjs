@@ -97,7 +97,7 @@ try {
     ['yoav', 'יואב כהן', 'cmdA', 0.9, 0.85, { 0: 1500, 1: 1200 }, 0], ['noa', 'נועה מזרחי', 'cmdA', 0.8, 0.9, { 0: 900, 2: 600 }, 0],
     ['omer', 'עומר פרץ', 'cmdA', 0.6, 0.7, { 1: 1800 }, 1], ['maya', 'מאיה ביטון', 'cmdA', 0.7, 0.75, { 3: 700 }, null],
     ['itay', 'איתי אזולאי', 'cmdB', 0.5, 0.55, { 0: 2400, 9: 600 }, 0], ['tal', 'טל שפירא', 'cmdB', 0.85, 0.8, { 9: 1200 }, 0],
-    ['shir', 'שיר אלון', 'cmdB', null, null, { 10: 300 }, null], ['gil', 'גיל רוזן', null, 0.65, 0.6, { 2: 500 }, null]];
+    ['shir', 'שיר אלון', 'cmdB', null, 0.9, { 10: 300 }, null], ['gil', 'גיל רוזן', null, 0.65, 0.6, { 2: 500 }, null]];
   const sum = (read, last) => ({ v: 1, read, topics: [Math.round(read * 16), 16], ch: { 'apollo-01': { r: Math.min(1, read * 1.6), p: 3, n: 4, q: 0.8 } }, t7: 3000, time: 9000, streak: 2, last, day: last });
   const stateOf = ([, , , p1, c1, days, first]) => {
     const rows = [['campus:course:apollo:sum', sum(0.5, today)], ['campus:course:apollo:time', { days: Object.fromEntries(Object.entries(days).map(([ago, sec]) => [dayN - ago, sec])), by: {} }]];
@@ -146,6 +146,7 @@ try {
   ok(kp.length === 4, 'overview: four numbers');
   ok(/פעילים היום\s*4/.test(kp[0]) && /מתוך 10 לומדים/.test(kp[0]), 'overview: 4 of 10 learners studied today (staff and admins are not counted): ' + kp[0].replace(/\s+/g, ' '));
   ok(/פעילים השבוע\s*7/.test(kp[1]), 'overview: active this week counts only days with study time: ' + kp[1].replace(/\s+/g, ' '));
+  ok(/9 לומדים ניסו/.test(kp[3]), 'overview: who took a chapter exam and not yet the exam of the part counts as well: ' + kp[3].replace(/\s+/g, ' '));
   ok((await pa.locator('.chart svg').count()) === 1, 'overview: one chart');
   ok((await pa.locator('.chart .hit').count()) === 30, 'overview: the chart covers the last 30 days');
   const bars = await pa.locator('.chart .bar').count();

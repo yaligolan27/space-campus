@@ -20,7 +20,7 @@
   Campus.sim('t2-bits', function (host, api) {
     var C = api.colors, N = K.narrow(), cv = api.canvas(N ? 0.78 : 0.42);
     var val = api.slider({ label: 'הערך', min: 0, max: 255, step: 1, value: 41, digits: 0 });
-    var form = api.choice({ label: 'קרא כ', options: [{ value: 'num', label: 'מספר' }, { value: 'ascii', label: 'תו ASCII' }, { value: 'gray', label: 'פיקסל' }], value: 'num' });
+    var form = api.choice({ label: 'קראו כ', options: [{ value: 'num', label: 'מספר' }, { value: 'ascii', label: 'תו ASCII' }, { value: 'gray', label: 'פיקסל' }], value: 'num' });
     var out = api.readout();
     api.note('הביט השמאלי שווה 128 והימני 1, כמו שכותבים מספרים: הספרה השמאלית היא הגדולה. ASCII מגדיר תווים רק עד 127; מעבר לזה כל קובץ בוחר טבלה משלו.');
     api.onState(function (s) { if (s.v != null) val.set(s.v); if (s.fmt) form.set(s.fmt); });
@@ -191,7 +191,7 @@
       var rate = f * n;
       out.set('<b>' + fmt(f) + '</b> דגימות בשנייה כפול <b>' + n + '</b> ביטים לדגימה: <b>' + H.bps(rate) + '</b>. דקה של אות כזה היא <b>' + sig(rate * 60 / 8 / 1000, 3) + ' קילובייט</b>.' +
         (f === CD[0] && n === CD[1] ? ' בתקליטור שני ערוצים, ימין ושמאל, ולכן הקצב כפול: 1,411 קילוביט בשנייה.' : '') +
-        (f < 2 * 2900 ? ' <span class="c-d">שים לב:</span> הקצב נמוך מפעמיים 2,900 הרץ, והצליל הגבוה שבאות יתקפל.' : ''));
+        (f < 2 * 2900 ? ' <span class="c-d">שימו לב:</span> הקצב נמוך מפעמיים 2,900 הרץ, והצליל הגבוה שבאות יתקפל.' : ''));
     });
   });
 

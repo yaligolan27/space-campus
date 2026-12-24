@@ -1106,9 +1106,10 @@ for (const width of [360, 390, 768, 1280]) {
       const mo = new MutationObserver((l) => { n += l.filter((m) => m.type === 'childList').length; });
       mo.observe(app, { childList: true, subtree: true });
       setTimeout(() => { mo.disconnect(); ok({ n, side: document.documentElement.scrollWidth - window.innerWidth, h1: (document.querySelector('main h1') || {}).textContent || '', load: !!app.querySelector('.app-load'),
+        tab: [...document.querySelectorAll('.mng-tabs .on')].every((t) => { const a = t.getBoundingClientRect(), b = t.parentNode.getBoundingClientRect(); return a.left >= b.left - 1 && a.right <= b.right + 1; }),
         nav: (document.querySelector(window.innerWidth > 760 ? '#bar .nav' : '.tabbar') || { offsetWidth: 0 }).offsetWidth > 0 }); }, 700);
     }));
-    check(width + ' #' + h + ': drawn once, with its navigation, nothing sideways', r.n === 0 && r.side <= 1 && r.h1 && !r.load && r.nav, r);
+    check(width + ' #' + h + ': drawn once, with its navigation, the marked tab in sight, nothing sideways', r.n === 0 && r.side <= 1 && r.h1 && !r.load && r.nav && r.tab, r);
     if (SHOTS && (width === 390 || width === 1280)) await page.screenshot({ path: join(SHOTS, 'w' + width + '-' + (h.replace(/\//g, '_').replace(/^_/, '') || 'home') + '.png'), fullPage: true });
   }
   await done('width ' + width);

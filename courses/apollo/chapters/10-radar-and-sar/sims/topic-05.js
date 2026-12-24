@@ -234,7 +234,7 @@
     var lk = api.slider({ label: 'מספר מבטים', min: 0, max: 4, step: 1, value: 0, unit: '', format: function (v) { return String(LOOKS[Math.round(v)]); } });
     var ns = api.slider({ label: 'מפזרים בכל תא', min: 2, max: 20, step: 1, value: 8, unit: '', digits: 0 });
     var seed = 11, turn = 0;
-    api.button('ערבב מחדש', function () { seed = (seed * 7 + 13) % 9973; turn = 0; api.redraw(); });
+    api.button('ערבבו מחדש', function () { seed = (seed * 7 + 13) % 9973; turn = 0; api.redraw(); });
     var out = api.readout();
     api.note('שדה אחיד: לכל התאים אותה בהירות ממוצעת. בכל תא כמה מפזרים באותה עוצמה ובפאזה אקראית. מבט נוסף מדומה כאן בתאים שכנים, ממוצע של בלוק של תאים: כך עובד גם ריבוי מבטים אמיתי, שמחלק את המפתח הסינתטי לחלקים.');
     api.onState(function (s) { if (s.L != null) lk.set(LOOKS.indexOf(s.L) >= 0 ? LOOKS.indexOf(s.L) : 0); if (s.N != null) ns.set(s.N); });

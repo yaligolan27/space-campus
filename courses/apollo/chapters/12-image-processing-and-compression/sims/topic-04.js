@@ -135,7 +135,7 @@
       K.line(ctx, hp[0], hp[1] - A.c / 2 - 2, hp[0], hp[1] + A.c / 2 + 2, C.you, 2.5);
       hand.paint(ctx);
       var total = runs.length * 2 * bOut, raw = n * bIn, txt;
-      if (!head) txt = 'הראש בתחילת השורה: עוד לא נקרא שום ' + (book ? 'אות' : 'ערך') + '. גרור אותו ימינה.';
+      if (!head) txt = 'הראש בתחילת השורה: עוד לא נקרא שום ' + (book ? 'אות' : 'ערך') + '. גררו אותו ימינה.';
       else txt = 'נקראו <b>' + head + '</b> ' + (book ? 'אותיות' : 'ערכים') + ' (' + fmt(head * bIn) + ' ביט), ונכתבו <b>' + done + '</b> זוגות (' + fmt(o * bOut) + ' ביט). ' +
         (cur ? 'הרצף הנוכחי: ' + H.ltr(String(cur.v)) + ', ' + (cur.full ? '' : 'עד כאן ') + (cur.m === 1 ? 'פעם אחת' : cur.m + ' פעמים') + '. ' : '');
       if (head === n) {

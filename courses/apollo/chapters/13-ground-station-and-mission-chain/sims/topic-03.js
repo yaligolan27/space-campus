@@ -33,7 +33,7 @@
     var C = api.colors, cv = api.canvas(K.narrow() ? 1.75 : 0.56), run = false;
     var pk = api.slider({ label: 'גובה שיא', min: 6, max: 90, step: 1, value: 40, unit: '°', digits: 0 });
     var tm = api.slider({ label: 'זמן', min: -7, max: 7, step: 0.1, value: -3, unit: 'דקות', format: function (v) { return H.sgn(v, 1); } });
-    var tg = api.toggle({ label: 'הרץ', value: false, onChange: function (v) { run = v; } });
+    var tg = api.toggle({ label: 'הריצו', value: false, onChange: function (v) { run = v; } });
     var out = api.readout();
     api.note('לוויין בגובה 786 ק"מ. כדור הארץ מצויר עומד במקום במשך החליפה. הזמן נמדד מאמצע החליפה. הקו המקווקו בגרף הקצב הוא מגבלת מהירות לדוגמה של מנוע אזימוט בצלחת גדולה, להמחשה.');
     api.onState(function (s) { if (s.peak != null) pk.set(s.peak); if (s.t != null) tm.set(s.t); if (s.run != null) tg.set(s.run); });
