@@ -206,6 +206,11 @@ body:has(.wrap,.main) header.bar{background:linear-gradient(var(--bg) 62%,transp
 .fml{white-space:nowrap}      /* a short formula inside a sentence: prose() */
 .home .lead,.course .lead{position:relative;z-index:0}
 .home .lead::before,.course .lead::before{content:"";position:absolute;inset:-20px -70px 0 max(-170px,calc(704px + var(--pad) - 100vw));z-index:-1;--s:var(--v5);--a:min(620px,100% - 130px);background:linear-gradient(270deg,var(--s) var(--a),color-mix(in srgb,var(--s) 82%,transparent) calc(var(--a) + (100% - var(--a))*.28),color-mix(in srgb,var(--s) 55%,transparent) calc(var(--a) + (100% - var(--a))*.55),color-mix(in srgb,var(--s) 17%,transparent) calc(var(--a) + (100% - var(--a))*.82),transparent);filter:blur(48px);pointer-events:none}      /* a soft shade under the words: on a dark photograph it is not seen, on a bright one they stay easy to read; beyond them it ends slowly, so the light of the photograph has no edge */
+.home.ask .lead .sz{margin-top:10px;font-size:17px}
+.home.ask .lead .st{display:flex;align-items:center;gap:10px;margin-top:26px;font-size:18px;color:var(--ink)}
+.home.ask .st .ic{flex:none;width:22px;height:22px}
+.walls h1 .lnk,.pick h1 .lnk{font-size:17px;font-weight:400;letter-spacing:0;white-space:nowrap;pointer-events:auto}
+.pick h1 .lnk{display:block;width:max-content;margin:12px auto 0}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 26px;margin-top:32px;text-shadow:none}
 .acts .btn{min-width:180px}
 /* the round window (porthole() in app.js): a photograph, and round it a ring of how far it is: amber on the way, white when all of
@@ -261,6 +266,11 @@ body>.beyond::after{background:linear-gradient(270deg,var(--v9),var(--v8) 40%,va
 .crs[aria-pressed="true"] b{font-weight:600}
 .crs:focus-visible{outline-offset:0;border-radius:18px}
 .crs.lock>.ic{position:absolute;top:35px;width:26px;height:26px}
+a.crs{color:inherit;text-decoration:none}
+/* two kinds of courses in one row (byKind() in app.js): the words of a kind stand over its first window, and a wider space before it */
+.crss.kinds{padding-top:44px}
+.crs>.kindw{position:absolute;top:-34px;inset-inline-start:6px;white-space:nowrap;font-size:16px;line-height:1.3;color:var(--ink2)}
+.crs~.crs:has(>.kindw){margin-inline-start:26px}
 @media (hover:hover){.crs:not([aria-pressed="true"],.lock):hover .rg circle:first-child{stroke:var(--ink)}}
 /* the Moon of the daily practice (moon() in app.js) */
 .moon{display:block;aspect-ratio:1;border-radius:50%}
@@ -306,6 +316,8 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 /* more than three courses are a wall of photographs with no gaps (wallOf() in app.js), under one question or one title */
 .walls{--c0:var(--c);display:flex;flex-direction:column;min-height:calc(100svh - var(--barh) - var(--foot))}
 .walls h1{flex:none;padding:6px var(--pad) 26px;font-size:clamp(34px,3.8vw,54px);font-weight:600;line-height:1.08;letter-spacing:-.012em}
+.walls h2.kindw{flex:none;padding:0 var(--pad) 14px;font-size:21px;font-weight:500;line-height:1.3;color:var(--ink2)}
+.wall+h2.kindw{padding-top:30px}
 .wall{flex:1;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-auto-rows:minmax(236px,1fr)}
 .wall .win{flex:none;padding:0 clamp(18px,1.9vw,30px) 24px;color:var(--ink)}
 .wall .win.w{grid-column:span 2}
@@ -422,6 +434,9 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .crss:has(>:nth-child(3):last-child){gap:0;padding-left:2px}      /* three windows share the width; when there are more, the row goes on under the edge */
   .crss>:nth-child(-n+3):nth-last-child(-n+3):is(:nth-child(3),:has(~:nth-child(3))){flex:1 1 0;width:auto;min-width:0}
   .crss:has(>:nth-child(4)){padding-left:30px;-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 30px),transparent)}
+  .crss.kinds{padding-top:30px}
+  .crs>.kindw{top:-26px;font-size:14px}
+  .crs~.crs:has(>.kindw){margin-inline-start:12px}
   .crs{--w:68px;width:92px;scroll-margin-inline:20px}
   .crs b{margin-top:9px;font-size:15px;line-height:1.25}
   .crs small{margin-top:1px;font-size:13px;line-height:1.3}
@@ -448,6 +463,8 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .win small{font-size:15px}
   .win .btn{margin-top:14px;min-height:50px;font-size:18px}
   .walls h1{padding:4px 20px 16px;font-size:32px}
+  .walls h2.kindw{padding:0 20px 10px;font-size:18px}
+  .wall+h2.kindw{padding-top:22px}
   .wall{grid-template-columns:repeat(var(--c2),minmax(0,1fr));grid-auto-rows:minmax(46vw,1fr)}      /* a few courses fill the screen, many of them scroll */
   .wall .win,.wall .win.w{grid-column:auto;padding:0 14px 14px}
   .wall .win.w2{grid-column:span 2}
@@ -1322,6 +1339,10 @@ select.in option{background:var(--sf);color:var(--ink)}
 .mng-msg>b{font-size:22px;font-weight:600;line-height:1.3}
 .mng-msg .rv-dim{margin-top:0}
 .mng-list{display:flex;flex-direction:column;gap:20px}
+.mng-k{margin:0 0 14px;font-size:19px;font-weight:500;color:var(--ink2)}
+.mng-list+.mng-k{margin-top:36px}
+.mng-out{margin-top:18px;border-top:1px solid var(--hair)}
+.mng-out summary{min-height:48px;display:flex;align-items:center;cursor:pointer;color:var(--mut);font-size:16px}
 a.mng-c{display:flex;align-items:center;gap:16px 22px}
 .mng-c .pw,.mng-ch .pw{--w:76px}
 @media (hover:hover){a.mng-c:hover .rg circle:first-child{stroke:var(--ink)}}

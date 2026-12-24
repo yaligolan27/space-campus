@@ -242,8 +242,9 @@
           q: mine.some(function (e) { return e.status === 'requested'; }),           /* asked to join the in-person course, not answered yet */
           o: !!(cz && (cz.owner_of || []).length),                    /* responsible for a digital course: the management screens */
           cm: !!(cz && cz.commander),                                  /* a commander of the campus: "האנשים שלי" in the management screens */
-          ib: (cz && m.is_admin && +cz.inbox) || 0,                    /* an admin: inquiries and accounts that wait */
-          cz: cz ? { o: cz.owner_of || [], h: cz.hidden || [], x: cz.closed || [], e: cz.enrolled || [] } : null,   /* course ids only */
+          ib: (cz && +cz.inbox) || 0,                                  /* what waits for an answer: inquiries and accounts (an admin), requests for a course */
+          cz: cz ? Object.assign({ o: cz.owner_of || [], h: cz.hidden || [], x: cz.closed || [], e: cz.enrolled || [] },   /* course ids only; what each letter is: maslul/app.js, cz() */
+            cz.see ? { s: cz.see, k: cz.can || [], q: cz.by_request || [], w: cz.asked || [], n: cz.refused || [], lv: cz.levels || {} } : {}) : null,
           at: Date.now()
         }));
         paintEntries();                 /* the account button on this page follows what the database just said */
