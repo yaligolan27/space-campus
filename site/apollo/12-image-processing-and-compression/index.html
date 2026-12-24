@@ -2318,9 +2318,10 @@ window.Campus = (function () {
              smaller each time it is looked at;
            - for any other line the sheet is as tall as it needs, and is shown that much smaller. A small drawing stays small
              (SMALL): past that width a drawing lays itself out anew, as on a wide screen, and would jump in front of the reader.
-           A drawing that still waits for its photograph has nothing on it (empty): it is looked at again as soon as it draws. */
+           A drawing that still waits for its photograph has nothing on it, or a word that says so (waits): it is empty, and is
+           looked at again as soon as it draws. */
         function room() {
-          function low() { var y = lowest(ctx, box[1] * info.z, redraw); rec.empty = !y; return y + 3 - box[1] * info.z; }
+          function low() { c.waits = false; var y = lowest(ctx, box[1] * info.z, redraw); rec.empty = !y || c.waits; return y + 3 - box[1] * info.z; }
           var most = SMALL.reduce(function (m, w) { return box[0] < w ? Math.min(m, (w - 1) / box[0]) : m; }, MOST);
           for (var i = 0, l, z; redraw && i < 6; i++) {
             l = low(); if (l < 1) return;
