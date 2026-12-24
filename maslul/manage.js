@@ -23,7 +23,7 @@
 
   function fresh() {
     return { st: 'load', err: '', admin: false, courses: [], people: null, perr: '', inbox: null, ierr: '', forms: null,
-      cid: '', cp: null, cst: '', cerr: '', note: null, keep: false, res: null, q: '', f: 'open', add: false, qc: 0,
+      cid: '', cp: null, cst: '', cerr: '', note: null, keep: false, res: null, q: '', top: STEP, f: 'open', add: false, qc: 0,
       cmd: false, tkey: null, team: null, tst: '', terr: '', mode: '', typed: {} };      /* typed: the answers of the inbox that were written and not saved yet, by inquiry */
   }
   function esc(v) { return K.esc(v == null ? '' : String(v)); }
@@ -150,7 +150,7 @@
     var admin = ST.st === 'ok' ? ST.admin : !!(K.hint() || {}).a, team = !admin && w.tab === 'team';
     EL.innerHTML = '<div class="hello"><h1>' + (admin ? 'ניהול הקמפוס' : team ? 'האנשים שלי' : 'הקורסים שבאחריותי') + '</h1><p>' +
       (admin ? 'הקורסים, האנשים וההרשאות שלהם, והפניות שהגיעו לצוות.' : team ? 'ההתקדמות של האנשים שלך בקורסים הדיגיטליים של הקמפוס.' : 'הלומדים של כל קורס, והזמנה של לומדים חדשים.') + '</p></div>' + body;
-    if (ST.q) filter();
+    filter();
   }
 
   /* ---------- the courses ---------- */
@@ -493,15 +493,37 @@
   }
   function rePeople() { return Promise.all([readPeople(), readCourses().catch(function () {})]); }
   function unsure() { if (SURE) { SURE.textContent = SURE.getAttribute('data-label') || SURE.textContent; SURE.classList.remove('warn'); SURE = null; } }
+  /* The long list of a screen: what the search lets through, and of that only the first ones. Hundreds of
+     accounts are ninety screens on a phone, with everything else of the page under them. */
+  var STEP = 30;
   function filter() {
-    var q = ST.q.trim().toLowerCase(), box = document.getElementById('mngQ'), list = box && box.parentNode.querySelector('.mng-pl'), shown = 0;
+    var q = ST.q.trim().toLowerCase(), box = document.getElementById('mngQ'), list = box && box.parentNode.querySelector('.mng-pl'), fit = 0;
     if (!list) return;
-    [].forEach.call(list.children, function (li) { var ok = !q || (li.getAttribute('data-s') || '').indexOf(q) >= 0; li.hidden = !ok; if (ok) shown++; });
-    var none = box.parentNode.querySelector('.mng-none'); if (none) none.hidden = shown > 0;
+    [].forEach.call(list.children, function (li) {
+      var ok = !q || (li.getAttribute('data-s') || '').indexOf(q) >= 0;
+      if (ok) fit++;
+      li.hidden = !ok || fit > ST.top;
+    });
+    var none = box.parentNode.querySelector('.mng-none'); if (none) none.hidden = fit > 0;
+    var more = box.parentNode.querySelector('.mng-next'), left = fit - ST.top;
+    if (left <= 0) { if (more) more.remove(); return; }
+    if (!more) {
+      more = document.createElement('button');
+      more.type = 'button'; more.className = 'btn ghost sm mng-next'; more.setAttribute('data-act', 'more-rows');
+      list.insertAdjacentElement('afterend', more);
+    }
+    more.textContent = 'להציג עוד (' + left + ')';
+  }
+  function moreRows(b) {
+    var from = ST.top, list = b.previousElementSibling;
+    ST.top += STEP; filter();
+    /* the button may be gone now: the reader goes on from the first row that was added */
+    var next = [].filter.call(list.children, function (li) { return !li.hidden; })[from];
+    if (next && !b.isConnected) { next.tabIndex = -1; next.focus({ preventScroll: true }); }
   }
   function onInput(e) {
     var f = e.target && e.target.form;
-    if (e.target && e.target.id === 'mngQ') { ST.q = e.target.value; filter(); }
+    if (e.target && e.target.id === 'mngQ') { ST.q = e.target.value; ST.top = STEP; filter(); }
     else if (f && f.getAttribute('data-form') === 'answer') ST.typed[f.getAttribute('data-id')] = { reply: f.elements.reply.value, note: f.elements.note.value };
   }
   function onClick(e) {
@@ -515,6 +537,7 @@
     if (act === 'reload') { ST = fresh(); draw(); load(); }
     else if (act === 'course-again') show();
     else if (act === 'team-again') show();
+    else if (act === 'more-rows') moreRows(b);
     else if (act === 'rm-team') run(row, 'team_remove', { p_email: mail, p_commander: ST.tkey || null }, reTeam, function () { ST.res = null; say('הוסר/ה מהרשימה. החשבון וההתקדמות שלו/ה לא השתנו.'); });
     else if (act === 'cmd-on') run(row, 'admin_set_commander', { p_email: mail, p_on: true }, function () { return reCmd(mail); }, function () { say('מונה/תה למפקד/ת בקמפוס. עכשיו אפשר להוסיף אנשים לרשימה שלו/ה.'); });
     else if (act === 'cmd-off') run(row, 'admin_set_commander', { p_email: mail, p_on: false }, function () { return reCmd(mail); }, function () { say('המינוי הוסר, והרשימה נמחקה. החשבונות של האנשים לא השתנו.'); });
@@ -599,7 +622,7 @@
     if (!/^#\/manage(\/|$)/.test(location.hash)) return;
     var keep = ST.note && ST.keep; ST.keep = false;
     if (!keep) ST.note = null;
-    ST.res = null; ST.q = ''; ST.add = false; ST.qc = 0;
+    ST.res = null; ST.q = ''; ST.top = STEP; ST.add = false; ST.qc = 0;
     show(); window.scrollTo(0, 0);
   }
   function mount(el, kit) {

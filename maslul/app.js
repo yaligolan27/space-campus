@@ -96,6 +96,7 @@
   }
   function inCourse(c, fn) { var was = C; use(c); try { return fn(); } finally { use(was); } }
   var CARDS = null;                               /* id -> review question, for the daily practice */
+  var FITTED = false;                             /* the learner's questions were set against the ones there are now (fitCards) */
   var PACKS = {};                                 /* chapter id -> pack (promise), loaded when a lesson opens */
   var VIEW = {};                                  /* what the course screen shows: the chapter that was chosen on it, or the one the learner came back from */
   var LEAVE = null;                               /* what the open screen must undo when another one opens */
@@ -529,16 +530,20 @@
   }
   function streak(s) {
     if (s.sys) return sysStreak();
-    var days = learnDays(s), n = 0, d = new Date();
+    var days = learnDays(s), d = new Date();
     if (!days[dayKey(d)]) d.setDate(d.getDate() - 1);
-    while (days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
-    return n;
+    return runTo(days, d);
+  }
+  /* learning days in a row, back from a day. Friday and Saturday never break the run, and count when something was learnt
+     (docs/learning-model.md, the same rule in the in-person system) */
+  function restDay(d) { return d.getDay() > 4; }
+  function runTo(days, d) {
+    var n = 0;
+    for (;; d.setDate(d.getDate() - 1)) { if (days[dayKey(d)]) n++; else if (!restDay(d)) return n; }
   }
   function streakOn(s, day) {                    /* the run of learning days that ends on that day (for the summary others are shown) */
     if (!day) return 0;
-    var days = learnDays(s), n = 0, d = new Date(day + 'T12:00:00');
-    while (days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
-    return n;
+    return runTo(learnDays(s), new Date(day + 'T12:00:00'));
   }
   /* the streak of the in-person system: a day counts after the day's full practice session; Friday and Saturday never
      break it; a missed weekday uses a freeze (one to start, one more per 7 counted days, at most 2). As campus/review.js. */
@@ -566,11 +571,15 @@
   function retr(t, S) { return Math.pow(1 + FACTOR * Math.max(t, 0) / S, DECAY); }
   function interval(S) { return Math.min(Math.max(Math.round(S / FACTOR * (Math.pow(0.9, 1 / DECAY) - 1)), 1), 36500); }
   function d0(g) { return W[4] - Math.exp(W[5] * (g - 1)) + 1; }
+  /* The practice counts days as people do: what is due today waits from the morning, whatever the hour it was learnt or
+     answered. By the clock, who studies in the evening would find nothing the next morning. */
+  function dayEnd(ms) { return new Date(ms).setHours(24, 0, 0, 0); }
+  function daysFrom(a, b) { return Math.max(0, Math.round((new Date(b).setHours(12, 0, 0, 0) - new Date(a).setHours(12, 0, 0, 0)) / DAY)); }
   function review(c, g, now) {
     var S, D;
     if (!c || c.S == null) { S = clampS(W[g - 1]); D = clampD(d0(g)); }
     else {
-      var t = Math.floor((now - c.last) / DAY), Rr = retr(t, c.S);
+      var t = daysFrom(c.last, now), Rr = retr(t, c.S);
       if (t < 1) { var inc = Math.exp(W[17] * (g - 3 + W[18])) * Math.pow(c.S, -W[19]); if (g >= 3) inc = Math.max(inc, 1); S = clampS(c.S * inc); }
       else if (g === 1) S = clampS(Math.min(W[11] * Math.pow(c.D, -W[12]) * (Math.pow(c.S + 1, W[13]) - 1) * Math.exp((1 - Rr) * W[14]), c.S / Math.exp(W[17] * W[18])));
       else S = clampS(c.S * (1 + Math.exp(W[8]) * (11 - c.D) * Math.pow(c.S, -W[9]) * (Math.exp((1 - Rr) * W[10]) - 1) * (g === 2 ? W[15] : 1) * (g === 4 ? W[16] : 1)));
@@ -598,7 +607,7 @@
     if (s.sys) return sysPractice();
     var ids = myCards(s), now = Date.now(), today = dayKey(now);
     if (!ids.length) return { k: 'new', n: 0 };
-    var due = ids.filter(function (id) { return s.cards[id].due <= now; });
+    var end = dayEnd(now), due = ids.filter(function (id) { return s.cards[id].due < end; });
     var doneToday = ids.some(function (id) { var c = s.cards[id]; return c.last && dayKey(c.last) === today; });
     if (due.length) return { k: 'due', n: Math.min(due.length, REVIEW_CAP), all: due.length, min: Math.max(1, Math.round(Math.min(due.length, REVIEW_CAP) * 0.5)) };
     return { k: doneToday ? 'done' : 'free', n: 0 };
@@ -960,8 +969,8 @@
       if (stageNow(s, ch) === 'open') return { h: ch.why || ch.short, p: 'פרק ' + ch.num + ', ' + ch.short + '. ' + topicsText(ch.lessons.length) + ', ' + longText(sumMin(ch.lessons)) + '.', b: 'להמשיך', u: stageHref(ch, 'open') };
       return { h: n.L.n, p: n.f > 0 ? 'פרק ' + ch.num + ', עצרת באמצע הנושא. ' + leftText(n.left) + '.' : 'הנושא הבא בפרק ' + ch.num + ', ' + minText(n.left) + '.', b: 'להמשיך', u: lessonHref(ch, n.L) };
     }
-    if (courseDone(s) === C.chapters.length) return { h: C.cat.building && !SP.sys ? 'סיימת את כל מה שכבר כאן' : 'סיימת את הקורס', p: (C.cat.building && !SP.sys ? 'פרקים נוספים בדרך. ' : '') + 'התרגול היומי שומר את החומר טרי.', b: 'לתרגול היומי', u: SP.practice, all: true };
-    if (waitsExam(s, ch)) return { h: 'כל הנושאים שעלו הושלמו', p: 'מבחן התרגול של פרק ' + ch.num + ': ' + exsText(exsOf(sysId(ch.id))) + '. בינתיים התרגול היומי שומר את החומר טרי.', b: 'לתרגול היומי', u: SP.practice };
+    if (courseDone(s) === C.chapters.length) return { h: C.cat.building && !SP.sys ? 'סיימת את כל הפרקים שנפתחו' : 'סיימת את הקורס', p: (C.cat.building && !SP.sys ? 'פרקים נוספים בדרך. ' : '') + 'התרגול היומי שומר את החומר טרי.', b: 'לתרגול היומי', u: SP.practice, all: true };
+    if (waitsExam(s, ch)) return { h: 'כל הנושאים שנפתחו הושלמו', p: 'מבחן התרגול של פרק ' + ch.num + ': ' + exsText(exsOf(sysId(ch.id))) + '. בינתיים התרגול היומי שומר את החומר טרי.', b: 'לתרגול היומי', u: SP.practice };
     return { h: 'סיכום ומבחן תרגול', p: 'הושלמו כל הנושאים של פרק ' + ch.num + '.', b: 'להמשיך', u: stageHref(ch, 'sum') };
   }
   function leadHtml(x) {
@@ -2475,7 +2484,7 @@
     photo(STARS, 'stars'); trip(x && x.n || 5, x && x.at || 0);
   }
   function fold(name, val, body, cls, open) { return '<details class="fold' + (cls ? ' ' + cls : '') + '"' + (open ? ' open' : '') + '><summary><b>' + esc(name) + '</b><span class="num">' + esc(val || '') + '</span>' + ic('chev') + '</summary><div class="fold-in">' + body + '</div></details>'; }
-  function runText(n, today) { return n ? 'רצף של ' + daysWord(n) + (today ? ', והיום כבר נספר.' : ', והתרגול של היום שומר עליו.') : SP.sys ? 'יום עם תרגול שלם מתחיל רצף.' : 'יום עם תרגול או עם נושא חדש מתחיל רצף.'; }
+  function runText(n, today) { return n ? 'רצף של ' + daysWord(n) + (today ? ', והיום כבר נספר.' : restDay(new Date()) ? '. שישי ושבת לא שוברים אותו, ואפשר לתרגל בכל זאת.' : ', והתרגול של היום שומר עליו.') : SP.sys ? 'יום עם תרגול שלם מתחיל רצף.' : 'יום עם תרגול או עם נושא חדש מתחיל רצף.'; }
   function scoreText(n, of) { return of === 1 ? (n ? 'התשובה נכונה.' : 'הפעם זה לא ישב.') : n === of ? 'כל ' + of + ' התשובות נכונות.' : n + ' מתוך ' + of + ' תשובות נכונות.'; }
   function onward(s) {                           /* where the learning goes on from the practice */
     var x = step(s);
@@ -2506,12 +2515,29 @@
     CARDS.catch(function () { CARDS = null; });
     return CARDS;
   }
+  /* The questions change when a chapter is improved. A question that is gone stops waiting (the count on the screens would
+     stay forever: nobody can answer it), and a new question of a topic that was finished joins, from tomorrow. Once in a
+     visit, and only for chapters whose questions are here. */
+  function fitCards(all) {
+    if (FITTED) return false;
+    FITTED = true;
+    var s = state(), now = Date.now(), here = {}, gone, more;
+    Object.keys(all).forEach(function (id) { here[all[id].ch] = 1; });
+    gone = myCards(s).filter(function (id) { return !all[id] && here[s.cards[id].topic]; });
+    more = Object.keys(all).filter(function (id) { var c = all[id], x = s.cards[id]; return !c.need && !(x && x.topic) && !!lessonRec(s, c.ch, 'L' + parseInt(String(c.sec).slice(1), 10)).done; });
+    if (!gone.length && !more.length) return false;
+    change(function (st) {
+      gone.forEach(function (id) { st.cards[id] = { due: now, last: now, topic: '' }; });      /* kept, so that another device does not bring it back (digMerge) */
+      more.forEach(function (id) { st.cards[id] = { due: now + DAY, topic: all[id].ch, seeded: now }; });
+    });
+    return true;
+  }
   function dueWord(ms) {
-    var d = Math.round((new Date(dayKey(ms) + 'T12:00').getTime() - new Date(dayKey(Date.now()) + 'T12:00').getTime()) / DAY);
-    return d <= 0 ? 'בהמשך היום' : d === 1 ? 'מחר' : d === 2 ? 'בעוד יומיים' : 'בעוד ' + d + ' ימים';
+    var d = daysFrom(Date.now(), ms);
+    return d <= 1 ? 'מחר' : d === 2 ? 'בעוד יומיים' : 'בעוד ' + d + ' ימים';
   }
   function nextText(s) {                         /* when questions come back next, and how many */
-    var now = Date.now(), at = myCards(s).map(function (id) { return s.cards[id].due; }).filter(function (d) { return d > now; }).sort(function (a, b) { return a - b; });
+    var end = dayEnd(Date.now()), at = myCards(s).map(function (id) { return s.cards[id].due; }).filter(function (d) { return d >= end; }).sort(function (a, b) { return a - b; });
     if (!at.length) return '';
     var n = Math.min(REVIEW_CAP, at.filter(function (d) { return dayKey(d) === dayKey(at[0]); }).length);
     return dueWord(at[0]) + (n === 1 ? ' מחכה שאלה אחת.' : ' מחכות ' + n + ' שאלות.');
@@ -2523,8 +2549,14 @@
     else if (pr.k === 'due') x = { h: pr.n === 1 ? 'שאלה אחת מחכה להיום' : pr.n + ' שאלות מחכות להיום', p: 'בערך ' + minText(pr.min) + '. ' + runText(n, wk.today), wk: wk, u: '#/practice/go', b: 'להתחיל', more: why, n: pr.n };
     else if (pr.k === 'done') x = { h: 'סיימת להיום', p: (n ? 'רצף של ' + daysWord(n) + '. ' : '') + nextText(s), wk: wk, u: on[0], b: on[1], more: five, at: 5 };
     else if (wk.today) x = { h: 'אין שאלות שמחכות היום', p: runText(n, true) + ' ' + nextText(s), wk: wk, u: on[0], b: on[1], more: five };
-    else x = { h: 'אין שאלות שמחכות היום', p: 'חמש שאלות ממה שלמדת שומרות על הרצף גם היום.', wk: wk, u: five[0], b: 'לחמש שאלות', more: why };
+    else x = { h: 'אין שאלות שמחכות היום', p: restDay(new Date()) ? 'שישי ושבת לא שוברים את הרצף. מי שרוצה מתרגל בכל זאת.' : 'חמש שאלות ממה שלמדת שומרות על הרצף גם היום.', wk: wk, u: five[0], b: 'לחמש שאלות', more: why };
     place(pr, x);
+    /* the questions of the course changed since: the screen is drawn again only when that changes what it says, and not while it is still coming in */
+    function says() { var q = state(), p = practice(q); return p.k + p.n + nextText(q); }
+    if (pr.k !== 'new' && !FITTED) Promise.all([cards(), new Promise(function (ok) { setTimeout(ok, 600); })]).then(function (r) {
+      var was = says();
+      if (fitCards(r[0]) && says() !== was && location.hash === '#/practice' && quiet()) route();
+    }, function () { /* the round asks for them again, and says so */ });
   }
   function practiceRound(more) {                  /* more: five questions of what was learnt, also when nothing waits */
     var s = state(), pr = practice(s), at = location.hash, o;
@@ -2534,9 +2566,10 @@
     waiting(o);
     cards().then(function (all) {
       if (location.hash !== at) return;
-      var st = state(), now = Date.now(), known = Object.keys(st.cards).filter(function (id) { return all[id]; }), ids, many = digCourses().length > 1;
+      fitCards(all);
+      var st = state(), end = dayEnd(Date.now()), known = Object.keys(st.cards).filter(function (id) { return all[id]; }), ids, many = digCourses().length > 1;
       if (pr.k === 'free') ids = shuffled(known.length).map(function (k) { return known[k]; }).slice(0, 5);
-      else ids = known.filter(function (id) { return st.cards[id].due <= now; }).sort(function (a, b) { return st.cards[a].due - st.cards[b].due; }).slice(0, REVIEW_CAP);
+      else ids = known.filter(function (id) { return st.cards[id].due < end; }).sort(function (a, b) { return st.cards[a].due - st.cards[b].due; }).slice(0, REVIEW_CAP);
       if (!ids.length) { ended(o, { h: 'אין שאלות שמחכות היום', p: [nextText(st)], go: onward(st) }); return; }
       o.list = ids.map(function (id) { return all[id]; }); o.trip = ids.length;
       o.kick = function (q) { var c = chapter(q.ch), co = CH_OF[q.ch] || C; return (many || !c ? co.name : '') + (many && c ? ', ' : '') + (c ? 'פרק ' + c.num + ', ' + c.short : ''); };
@@ -4538,7 +4571,7 @@
         return '<section class="mc" data-my="' + C.id + '" data-away><div class="mc-h"><div class="grow"><h2>' + esc(C.name) + '</h2><p>לומדים במערכת הקורס, וההתקדמות שלך נמצאת שם.</p></div>' +
           '<a class="btn ghost" href="' + SYS_LINKS.me + '">להתקדמות במערכת הקורס</a></div>' + (st ? '<p class="rv-dim">מה שלמדת כאן לפני ההצטרפות למחזור נשמר בחשבון שלך:</p><ol class="mc-l">' + rows + '</ol>' : '') + '</section>';
       }
-      return '<section class="mc" data-my="' + C.id + '"><div class="mc-h"><div class="grow"><h2>' + esc(C.name) + '</h2><p>' + (a.dn === a.of && a.of ? 'הקורס הושלם.' : a.dn + ' מתוך ' + topicsText(a.of) + (dn ? ', ' + (dn === 1 ? 'פרק אחד הושלם' : dn + ' פרקים הושלמו') : '') + '.') + '</p></div>' +
+      return '<section class="mc" data-my="' + C.id + '"><div class="mc-h"><div class="grow"><h2>' + esc(C.name) + '</h2><p>' + (a.dn === a.of && a.of ? (C.cat.building && !SP.sys ? 'כל הנושאים שנפתחו הושלמו.' : 'הקורס הושלם.') : a.dn + ' מתוך ' + topicsText(a.of) + (dn ? ', ' + (dn === 1 ? 'פרק אחד הושלם' : dn + ' פרקים הושלמו') : '') + '.') + '</p></div>' +
         '<a class="btn ghost" href="' + (nn.L ? lessonHref(nn.ch, nn.L) : '#/course/' + C.id) + '">' + (nn.L ? 'להמשיך' : 'לקורס') + '</a></div><ol class="mc-l">' + rows + '</ol></section>';
     });
   }
@@ -4628,7 +4661,7 @@
     var n = streak(s), wk = week(s), view = best != null, tag = view ? 'div' : 'a', none = SP.sys && pr.k === 'new';
     return '<aside class="my-s"><section id="me-week"><' + tag + ' class="my-w"' + (view ? '' : ' href="' + SP.practice + '"') + ' data-full="' + (wk.today ? 1 : 0.12) + '">' + moonHtml() + '<span><b>' +
       esc(n ? 'רצף של ' + daysWord(n) : view ? 'אין רצף כרגע' : none ? 'התרגול היומי' : 'הרצף מתחיל היום') + '</b><small>' +
-      esc(view ? (best ? 'השיא: ' + daysWord(best) : 'עוד לא היו ימי תרגול') : wk.today ? 'היום כבר נספר' : none ? 'מתחיל אחרי הנושא הראשון' : n ? (SP.sys ? 'התרגול של היום שומר עליו' : 'נושא או תרגול שומרים עליו היום') : SP.sys ? 'עם תרגול שלם' : 'עם נושא או עם תרגול') + '</small></span></' + tag + '>' +
+      esc(view ? (best ? 'השיא: ' + daysWord(best) : 'עוד לא היו ימי תרגול') : wk.today ? 'היום כבר נספר' : none ? 'מתחיל אחרי הנושא הראשון' : n ? (restDay(new Date()) ? 'שישי ושבת לא שוברים אותו' : SP.sys ? 'התרגול של היום שומר עליו' : 'נושא או תרגול שומרים עליו היום') : SP.sys ? 'עם תרגול שלם' : 'עם נושא או עם תרגול') + '</small></span></' + tag + '>' +
       '<div class="week sm" role="img" aria-label="' + esc(view ? wk.say.replace('תרגלת', 'היה תרגול') : wk.say) + '">' + wk.html + '</div></section>' +
       (view ? '' : '<section id="me-det"><h2>הפרטים שלי</h2><div id="myAcct">' + mySaid() + myAcct() + '</div></section>') + '</aside>';
   }
