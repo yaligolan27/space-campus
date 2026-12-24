@@ -27,6 +27,7 @@ def main():
     ap.add_argument("--name", required=True)
     ap.add_argument("--add", default="")
     ap.add_argument("--what", default="")
+    ap.add_argument("--level", choices=("base", "deep"), default="base", help="base: a first acquaintance with a field; deep: everything about one subject")
     ap.add_argument("--courses", default=str(ROOT / "courses"), help="the folder of the courses (default: courses/)")
     a = ap.parse_args()
     base = Path(a.courses)
@@ -58,7 +59,7 @@ def main():
         "chapters": [],
     }
     (d / "course.json").write_text(json.dumps(course, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    reg["courses"].append({"id": a.id, "kind": "digital", "status": "draft", "name": a.name, "add": a.add, "en": "", "what": a.what})
+    reg["courses"].append({"id": a.id, "kind": "digital", "status": "draft", "name": a.name, "add": a.add, "en": "", "what": a.what, **({"level": "deep"} if a.level == "deep" else {})})
     reg_file.write_text(json.dumps(reg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"courses/{a.id}/ opened (draft, admins only). Next: its chapters, docs/adding-a-course.md")
 

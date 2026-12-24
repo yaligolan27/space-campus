@@ -1286,6 +1286,9 @@
       return '<a class="win' + (locked(o) ? ' lock' : '') + w + '" data-course="' + o.id + '" href="' + courseHref(o) + '">' + in_ + '</a>';
     }); }).join('') + '</main>' + tabbar(pr);
   }
+  /* the answer of the managers may have come since the note was written: a locked course asks for it when it opens and when
+     the learner comes back to it. A note that changed draws the screen again (campus:acct), and the course is open */
+  function askAgain() { if (window.CampusAuth && window.CampusAuth.me) Promise.resolve(window.CampusAuth.me(true)).catch(function () {}); }
   /* A locked course: its own photograph, what it is about, and one button that asks for access. The request goes to the managers
      of the campus and to who is responsible for the course, and the answer changes this same screen (campus:acct) */
   function lockedCourse(o) {
@@ -1295,6 +1298,7 @@
       '<p class="st" role="status">' + ic(has(z.w, id) ? 'soon' : 'lock') + '<span>' + st + '</span></p><div class="acts">' +
       (has(z.w, id) ? '<a class="btn" href="#/">לקורסים שלי</a>' : has(z.n, id) || !has(z.q, id) ? '<a class="btn" href="#/contact">יצירת קשר</a>' : '<button type="button" class="btn" id="askIn">לבקש גישה</button>') + all + '</div></div></main>' + tabbar(pr);
     photo(o.cat.wall, '', door().b);
+    askAgain();
     var b = document.getElementById('askIn'); if (!b) return;
     b.addEventListener('click', function () {
       var say = APP.querySelector('.ask .st span'); b.disabled = true; say.textContent = 'שולח את הבקשה…';
@@ -4728,7 +4732,7 @@
      under the letter of the learner (menuRows). */
   var PRIVACY = [
     'השם וכתובת המייל של חשבון Google, או שם המשתמש, וטלפון אם הוספת. רואים אותם מנהלי הקמפוס. סיסמה נשמרת מוצפנת, ואף אחד לא רואה אותה.',
-    'אחראי/ת של קורס דיגיטלי רואה את השם, המייל וההתקדמות של מי שרשום לקורס שלו, ולא יותר.',
+    'אחראי/ת של קורס דיגיטלי רואה את השם, המייל וההתקדמות של מי שרשום לקורס שלו או ביקש גישה אליו, ולא יותר.',
     'מפקד/ת בקמפוס רואה את השם, המייל וההתקדמות בקורסים הדיגיטליים של האנשים שצורפו אליו: נושאים ופרקים שהושלמו, ימי הלימוד האחרונים והרצף. מי המפקדים שלך כתוב ב"ההתקדמות שלי".',
     'אחרי אישור לקורס פרונטלי: המפקד/ת האישי/ת והסגל הבכיר רואים את כל התוצאות, גם של התרגול היומי, את ההתקדמות ואת הנוכחות, ונעזרים בהן בהערכה. אף תוצאה אינה ציון רשמי בקורס. הם יכולים גם לרשום הערות, כמו פטורים ואישורים.',
     'ההתקדמות, בקורסים הדיגיטליים ובמערכת של קורס פרונטלי, נשמרת בחשבון ועוברת בין מכשירים.',
@@ -5106,6 +5110,7 @@
       /* the progress of the account arrived on a new device (campus-sync.js): the screen is drawn again from it, never
          reloaded under the hand; a lesson in the middle holds the record it opened with, so it alone starts again from it */
       document.addEventListener('campus:restored', function () { lookShow(); digBind(); if (quiet()) route(); else if (document.body.classList.contains('in-player')) location.reload(); });
+      document.addEventListener('visibilitychange', function () { if (!document.hidden && APP.querySelector('.home.ask')) askAgain(); });
       window.addEventListener('pageshow', function (e) { if (e.persisted && quiet()) route(); });
       window.addEventListener('storage', function (e) {
         if (e.key === LOOK_KEY) lookShow();
