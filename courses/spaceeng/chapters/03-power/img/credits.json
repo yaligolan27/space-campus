@@ -1,45 +1,54 @@
 {
  "panels-close": {
+  "say": "לוח שמש של תחנת החלל, מקרוב. אוגוסט 2003.",
   "source": "https://images.nasa.gov/details/iss007e12797",
   "id": "iss007e12797",
   "by": "NASA"
  },
  "iss-array": {
+  "say": "לוחות השמש הגדולים הראשונים של תחנת החלל. דצמבר 2000.",
   "source": "https://images.nasa.gov/details/sts097-376-006",
   "id": "sts097-376-006",
   "by": "NASA"
  },
  "comet": {
+  "say": "השביט 67P, מהחללית Rosetta. 20 בנובמבר 2014.",
   "source": "https://www.esa.int/ESA_Multimedia/Images/2014/11/Comet_on_20_November_NavCam",
   "id": "Comet on 20 November, NavCam",
   "by": "ESA/Rosetta/NAVCAM, CC BY-SA IGO 3.0"
  },
  "shuttle": {
+  "say": "המעבורת Atlantis מתקרבת לתחנת החלל. נובמבר 2009.",
   "source": "https://images.nasa.gov/details/iss021e029818",
   "id": "iss021e029818",
   "by": "NASA"
  },
  "sat-wings": {
+  "say": "חללית האספקה Cygnus ולוחות השמש העגולים שלה, על הזרוע של תחנת החלל. נובמבר 2018.",
   "source": "https://images.nasa.gov/details/iss057e102387",
   "id": "iss057e102387",
   "by": "NASA"
  },
  "jupiter": {
+  "say": "צדק, מתמונות שצילמה החללית Cassini כשחלפה לידו.",
   "source": "https://images.nasa.gov/details/PIA04866",
   "id": "PIA04866",
-  "by": "NASA / JPL / Space Science Institute"
+  "by": "NASA/JPL/Space Science Institute"
  },
  "sunrise": {
+  "say": "זריחה מעל בוליביה, מתחנת החלל. דצמבר 2021.",
   "source": "https://images.nasa.gov/details/iss066e091822",
   "id": "iss066e091822",
   "by": "NASA"
  },
  "hubble": {
+  "say": "פורשים את לוחות השמש של Hubble, כשהוא תלוי על הזרוע של המעבורת Discovery. אפריל 1990.",
   "source": "https://images.nasa.gov/details/s31-10-035",
   "id": "s31-10-035",
   "by": "NASA"
  },
  "lightning": {
+  "say": "ברק מאיר את העננים מול חופי צפון קרוליינה, מתחנת החלל. מאי 2025.",
   "source": "https://images.nasa.gov/details/iss073e0080327",
   "id": "iss073e0080327",
   "by": "NASA"

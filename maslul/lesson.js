@@ -39,7 +39,7 @@
     (pk.lessons || []).forEach(function (L, i) { ((L.test || {}).forms || []).forEach(function (f) { f.forEach(function (q) { asked[q.id] = { q: q, i: i, key: L.id }; }); }); });
 
     app.innerHTML = '<div class="les over' + (K.slow ? ' slow' : '') + '"><div class="les-page photo' + (K.paper ? K.paper === 'article' ? ' doc art' : ' doc' : '') + '">' +      /* over: it comes in over the photograph of the screen before (lesWay() in app.js), until its own first one is there */
-      '<div class="les-scene"><div class="beyond"></div><div class="les-bg"></div><i class="les-edge"></i></div>' +
+      '<div class="les-scene"><div class="beyond"></div><div class="les-bg"></div><p class="les-cap"></p><i class="les-edge"></i></div>' +
       '<header class="les-top"><a class="les-back backbtn" href="' + esc(K.close) + '" title="ההתקדמות נשמרת">' + ic('chev', 'flip') + '<span>' + esc(K.backTo) + '</span></a>' +
         '<nav class="les-prog" aria-label="החלקים של הנושא"></nav>' +
         '<div class="les-tools"><button type="button" class="les-chat" data-friends-talk aria-controls="lvTalk" aria-expanded="false" aria-label="לשאול את ריקי או את גבאי">' + ic('chat') + '<span>לשאול</span></button>' +
@@ -130,6 +130,15 @@
        for it, and no photograph is seen for a moment only; but not for long */
     function come() { if (!gone && root.matches('.over')) { root.classList.remove('over'); K.here(); } }
     setTimeout(come, 900);
+    /* what is seen in a photograph, and who took it (D.photos: img/credits.json of the chapter; ch.cap: the photograph of the chapter
+       itself). Beside a text that is read it stands under the photograph, and it changes with it. all: the whole credit, for the
+       list at the end of the chapter */
+    function tale(src, all) {                                    /* a name in English is a piece of its own, or the number after it would come before it ("Rosetta. 20 בנובמבר"); a year stays with its month */
+      var c = src === ch.pic ? ch.cap : (D.photos || {})[src]; if (!c) return '';
+      return K.held(esc(c[0].replace(/\d*[A-Za-z][\w\u00C0-\u024F-]*(?: [\w\u00C0-\u024F-]+)*/g, '\u2068$&\u2069').replace(/ (?=\d{4}\.)/g, '\u00a0'))) + ' <small>צילום:&nbsp;<bdi>' + esc(all ? c[1] : c[1].split(',')[0]).replace(/\//g, '/<wbr>') + '</bdi></small>';      /* a long name breaks after a slash */
+    }
+    function plate(src, tag, all) { var h = tale(src, all); return '<img alt="" decoding="async" loading="lazy" src="' + esc(src) + '">' + (h && '<' + tag + '>' + h + '</' + tag + '>'); }
+    function credit(src) { var h = tale(src), e = $('.les-cap'); if (e.getAttribute('data-of') !== src) { e.setAttribute('data-of', src); e.innerHTML = h && '<span>' + h + '</span>'; } }
     /* the photograph: the one of the question that is asked, else the one of the topic, else the one of the chapter. One turns
        into the next, and the one before leaves only when the new one is there. One that did not come leaves the one before
        where it is, and where there is none, the photograph of the chapter comes instead */
@@ -138,7 +147,7 @@
       if (!src || (last && last.getAttribute('src') === src)) return;
       function there() {
         if (!im.naturalWidth && (last || src !== ch.pic)) { im.remove(); if (!last) photo(ch.pic); return; }
-        im.className = 'on'; if (!at || !ps[cur] || !ps[cur].as || S.on) come(); setTimeout(function () { was.forEach(function (o) { o.remove(); }); if (window.CampusDepth && im === bg.lastElementChild && !calm()) CampusDepth.show(bg, im); }, 700);
+        im.className = 'on'; credit(src); if (!at || !ps[cur] || !ps[cur].as || S.on) come(); setTimeout(function () { was.forEach(function (o) { o.remove(); }); if (window.CampusDepth && im === bg.lastElementChild && !calm()) CampusDepth.show(bg, im); }, 700);
       }
       im = new Image(); im.alt = ''; im.src = src; bg.appendChild(im);
       if (!last) im.className = 'on';
@@ -164,7 +173,7 @@
     function deep() { var im = bg.querySelector('img:last-of-type'); if (im && window.CampusDepth && !calm()) CampusDepth.show(bg, im); }      /* a small picture beside a text stands still */
     function swap(src) {                                         /* at once: inside a window, where the two are one picture */
       var im = new Image(); im.alt = ''; im.decoding = 'sync'; im.className = 'on'; im.src = src;
-      if (window.CampusDepth) CampusDepth.hide(); bg.textContent = ''; bg.appendChild(im);
+      if (window.CampusDepth) CampusDepth.hide(); bg.textContent = ''; bg.appendChild(im); credit(src);
     }
     function home(p) { return !!W && p.k === 'score' && Z.sent && Z.ok; }
     function stand(p) {                                          /* the photograph behind a passage: over the whole screen, or in its window */
@@ -461,7 +470,7 @@
 
     /* ---------- the end of a chapter ---------- */
     function closing() {
-      var v = (pk.stageVideos || {}).sum, out = [], segs = [], n = 0, own = [], text = [], last;
+      var v = (pk.stageVideos || {}).sum, out = [], segs = [], n = 0, own = [], text = [], shots = Object.keys(D.photos || {}), last;
       /* the task of a chapter: what is asked, the simulation that checks the numbers as they are set, and the list to check oneself against */
       function mine(ms) {
         var i = ms.findIndex(function (m) { return m.k === 'list'; }) + 1, a, live;
@@ -470,6 +479,7 @@
         return a.concat(challenge(D.task, 'בדיקה חיה', live), read(ms.slice(i), 'sum'));
       }
       function part(t, list) { if (!list.length) return; n++; segs.push({ n: n, t: t }); list.forEach(function (p) { p.n = n; out.push(p); }); }
+      if (ch.cap && !shots.some(function (x) { return D.photos[x][0] === ch.cap[0]; })) shots.unshift(ch.pic);      /* the photograph of the chapter may be one of its own too */
       D.sum.forEach(function (x) {
         var its = /^התוצר של/.test(x.n), r = its ? mine(x.m) : read(x.m, 'sum'); if (!r.length) return;
         if (its) { own = r; own.n = x.n.replace(/^התוצר של[^:]*:\s*/, ''); return; }
@@ -478,6 +488,7 @@
       });
       out.push(first(v, K.chapterName, D.open.q || ch.n, 'התשובה, ומה לוקחים מכאן', !K.closed())); out[0].n = 1;
       if (D.src && text.length) { last = text[text.length - 1]; last.more = (last.more || '') + fold('מקורות להעמקה', D.src); }
+      if (shots.length > 1 && text.length) { last = text[text.length - 1]; last.more = (last.more || '') + fold('הצילומים בפרק', '<ul class="les-pics">' + shots.map(function (x) { return '<li>' + plate(x, 'p', true) + '</li>'; }).join('') + '</ul>'); }
       part('סיכום', text);
       if (D.map) part('מפת המושגים', [conceptMap(D.map)]);
       if (own.length) {
@@ -774,6 +785,7 @@
         var s = at.segs[j], on = s.n === n; li.className = on ? 'c' : s.n < n ? 'd' : ''; li.style.setProperty('--f', on ? f.toFixed(3) : s.n < n ? 1 : 0);
         if (on) li.firstChild.setAttribute('aria-current', 'step'); else li.firstChild.removeAttribute('aria-current');
       });
+      if (rail._n !== n) { reel(rail._n ? 'smooth' : 'auto'); rail._n = n; }
       if (prog.matches('.new')) { prog.getBoundingClientRect(); prog.classList.remove('new'); }      /* how far the reader is stands there from the start; only what is read from here on fills (fx.css) */
     }
     function drawBar() { prog.classList.add('new'); prog.innerHTML = at.segs.length > 1 ? at.segs.map(function (s) { return '<button type="button" data-n="' + s.n + '" title="' + esc(s.t) + '" aria-label="' + esc(s.t) + '"><i></i></button>'; }).join('') : ''; drawRail(); }
@@ -781,8 +793,15 @@
       var i = place(at.key);
       rail.innerHTML = at.segs.length < 2 ? '' : '<div class="les-rh"><button type="button" class="les-pm" aria-controls="lesParts"><span></span></button><div><p>' + esc(i < 0 ? K.chapterName : 'נושא ' + (i + 1) + ' מתוך ' + ch.lessons.length) + '</p><h2>' + esc(i < 0 ? 'סיום הפרק' : ch.lessons[i].n) + '</h2></div></div><ol id="lesParts">' +
         at.segs.map(function (s) { return '<li><button type="button" data-n="' + s.n + '"><i></i><span>' + esc(s.t) + '</span></button></li>'; }).join('') + '</ol>';
-      railName(K.rail());
+      rail._n = 0; railName(K.rail());
     }
+    /* in a low window the list may be longer than its room: it rolls by itself to the part that is read, and fades out where it goes on */
+    function reel(how) {
+      var o = rail.querySelector('ol'), c = rail.querySelector('.c'), more = o ? o.scrollHeight - o.clientHeight : 0; rail.classList.toggle('long', more > 1); if (more < 2) return;
+      if (how && c) o.scrollTo({ top: c.offsetTop - (o.clientHeight - c.offsetHeight) / 2, behavior: moves() ? how : 'auto' });
+      o.style.setProperty('--r0', Math.min(1, o.scrollTop / 24)); o.style.setProperty('--r1', Math.min(1, (more - o.scrollTop) / 24));
+    }
+    rail.addEventListener('scroll', function () { reel(); }, true);
     function railName(on) {
       var b = rail.querySelector('.les-pm'), n = on ? 'להסתיר את סרגל ההתקדמות' : 'להציג את סרגל ההתקדמות'; if (!b) return;
       b.setAttribute('aria-expanded', String(on)); b.setAttribute('aria-label', n); b.title = n;
@@ -907,7 +926,7 @@
         if (p.lead) { im.insertAdjacentHTML('beforebegin', K.held(p.lead)); for (hd = im.previousElementSibling; hd && hd.matches('.x-try'); hd = hd.previousElementSibling) hd.classList.add('les-lead'); }
       }
       if (!p.face) return;
-      im = new Image(); im.className = 'les-ph'; im.alt = ''; im.decoding = 'async'; im.loading = 'lazy'; im.src = p.face; hd = p.k === 'cover' ? b.lastElementChild : b.querySelector(':scope>h2');
+      im = document.createElement('figure'); im.className = 'les-ph'; im.innerHTML = plate(p.face, 'figcaption'); hd = p.k === 'cover' ? b.lastElementChild : b.querySelector(':scope>h2');
       if (hd) hd.after(im); else b.prepend(im);
     }
     function live() {                                            /* the ones near the reader come, the ones out of sight rest, and of many the farthest goes. While the page rolls fast they wait */
@@ -1016,7 +1035,7 @@
         if (p) roll.scrollTop = !broad(p) && p.z - p.a > R.room * 0.9 && f > 0 && f < 1 ? p.a + (p.z - p.a) * f - R.line : target(cur);
         opens(p); paint(); if (p) scene();
       }
-      lid.again(); if (p && p.draw) p.draw();
+      lid.again(); reel('auto'); if (p && p.draw) p.draw();
     }
     /* another way to read was picked (lookShow() in app.js): the same words, answers and film, arranged anew round what is read */
     function turn() {

@@ -212,9 +212,11 @@
     });
     return held(h + esc(s.slice(at)));
   }
-  /* as in a printed book, a line does not end between a number and the word it counts ("240 ואט"), or between a name and its number ("פרק 2") */
+  /* as in a printed book, a line does not end between a number and the word it counts ("240 ואט"), between a name and its number ("פרק 2"),
+     or inside a word that begins in Hebrew and goes on in English ("ל-GEO") */
   function held(h) {
-    return h.replace(/(\d(?:<[^>]*>)*) (?=(?:<[^>]*>)*[א-ת])|((?:^|[^א-ת])(?:[ובכלמהש]{0,2}(?:פרק|נושא|צעד)|פי|מינוס)) (?=(?:<[^>]*>)*\d)/g, function (s, a, b) { return (a || b) + '\u00a0'; });
+    return h.replace(/(\d(?:<[^>]*>)*) (?=(?:<[^>]*>)*[א-ת])|((?:^|[^א-ת])(?:[ובכלמהש]{0,2}(?:פרק|נושא|צעד)|פי|מינוס)) (?=(?:<[^>]*>)*\d)/g, function (s, a, b) { return (a || b) + '\u00a0'; })
+      .replace(/([א-ת]-)(?=(?:<[^>]*>)*\u2068?[A-Za-z])/g, '$1\u2060');
   }
   function ls(k) {
     if (PEEK) {                                  /* a commander looks at a trainee's record: read from it, never from this browser */
@@ -2280,14 +2282,14 @@
   }
   function markTerms(root, pk, xt, cid, seen) {    /* seen: the words that this topic has marked already, and the passage each one stands in; a passage that is written again keeps its own */
     var v = vocabulary(pk, xt, cid), by = v.by, plain = v.plain, re = v.re, here = {}; if (!re) return;
-    var jobs = [], SKIP = /^(a|button|h1|h2|h3|h4|math|svg|iframe|script|style|code|kbd|summary|label|select|textarea|input|video|audio)$/i;
+    var jobs = [], SKIP = /^(a|button|h1|h2|h3|h4|math|svg|iframe|script|style|code|kbd|summary|label|select|textarea|input|video|audio|figcaption)$/i;
     (function walk(el) {
       for (var c = el.firstChild; c; c = c.nextSibling) {
         if (c.nodeType === 3) { if (c.nodeValue.length > 1) jobs.push(c); continue; }
         if (c.nodeType !== 1) continue;
         var cl = c.classList;
         if (cl.contains('xt')) { jobs.push(c); continue; }
-        if (SKIP.test(c.tagName) || cl.contains('ck') || cl.contains('les-of') || cl.contains('map-l') || cl.contains('xsim') || cl.contains('ltr') || c.getAttribute('dir') === 'ltr') continue;
+        if (SKIP.test(c.tagName) || cl.contains('ck') || cl.contains('les-of') || cl.contains('map-l') || cl.contains('les-pics') || cl.contains('xsim') || cl.contains('ltr') || c.getAttribute('dir') === 'ltr') continue;
         walk(c);
       }
     })(root);

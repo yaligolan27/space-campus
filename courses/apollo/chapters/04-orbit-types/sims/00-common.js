@@ -149,7 +149,8 @@
   };
   /* The satellite: a gold dot with a soft halo (C.you is "the thing the learner follows"). */
   K.sat = function (ctx, x, y, C, color, r) {
-    var c = color || C.you; K.dot(ctx, x, y, (r || 5) * 2, c + '30'); K.dot(ctx, x, y, r || 5, c);
+    var c = color || C.you, far = c.length > 7;      /* far: a pale colour, #rrggbbaa, is a satellite behind the Earth */
+    K.dot(ctx, x, y, (r || 5) * 2, c.slice(0, 7) + (far ? '1a' : '30')); K.dot(ctx, x, y, r || 5, c);
   };
   /* House-style Earth: a filled circle with a soft radial gradient. */
   K.earthDisc = function (ctx, cx, cy, R, C, view) {

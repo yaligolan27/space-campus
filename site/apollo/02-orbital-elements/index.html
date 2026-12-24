@@ -2384,6 +2384,7 @@ window.Campus = (function () {
   var ROOM = 390, ZOOM = 1.5;  /* the height the words of a tall one need, and how much smaller than their own size they may get for it */
   var FILL = [0.86, 1.4];      /* a figure that fills a box: how much flatter and how much taller than its own shape it may be drawn */
   var LOW = 210, MOST = 1.7;   /* and no drawing is laid out on a sheet lower than this: under it there is no room for what it holds. MOST: how much smaller it may get so that its last line is seen */
+  var NEAR = 8;                /* beside a text that is read: from the last row of a drawing to its controls */
   var SMALL = [480, 560], FOOT = 16;  /* the widths under which the drawings of the courses stand one thing under the other, and the most that a line at the foot of a drawing may need */
   /* how low the words and the small shapes of a drawing reach while it is drawn, on its sheet of this height. What is far under it is meant to be out of sight */
   function lowest(ctx, tall, draw) {
@@ -2439,7 +2440,7 @@ window.Campus = (function () {
         /* what a drawing wrote in its foot last time: the drawing clears only the height it was told */
         rec.feet.push(function () { if (!foot) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, c.height - Math.ceil(foot * box[2] / info.z), c.width, c.height); ctx.restore(); });
         function fit() {
-          var sw = stage.clientWidth || 600, w = sw, z = 1, a = aspect || 0.56, narrow = sw < 520 && (window.innerWidth || 1000) <= 760;   // a phone, not a narrow side panel on a computer
+          var sw = stage.clientWidth || 600, w = sw, z = 1, a = aspect || 0.56, narrow = sw <= 480 && (window.innerWidth || 1000) <= 760;   // a phone, not a narrow side panel on a computer
           if (narrow && a < 0.8) a = Math.min(0.8, a * 1.25);
           var h = Math.round(w * a), vh = viewH();
           rec.shape = a;
@@ -2457,6 +2458,7 @@ window.Campus = (function () {
           c.width = w * d; c.height = h * d; c.style.width = w + 'px'; c.style.height = h + 'px';
           box = [w, h, d]; sheet(z); if (fills) room(); else if (redraw) redraw();
         }
+        rec.low = function () { return redraw ? lowest(ctx, box[1] * info.z, redraw) / info.z : 0; };      /* where its lowest words end, in the pixels of the screen */
         fit(); window.addEventListener('resize', fit); info.fit = fit; if (fills) rec.rooms.push(room);
         if (fills && window.ResizeObserver) new ResizeObserver(fit).observe(stage);      /* the controls came under the picture, and it has less room */
         return info;
@@ -3566,8 +3568,9 @@ window.Campus = (function () {
                                    once it is built and when it comes, {sim, touch, say, set} when a hand moves it: what it says then and
                                    what its controls are set to (a challenge is checked by them), and {sim, open} when it is asked for on
                                    the whole screen
-       caps                        simulation -> its caption, from the text of the chapter */
-  function stage(host, tell, caps) {
+       caps                        simulation -> its caption, from the text of the chapter
+       rooms                       how many rows of its sheet every simulation leaves empty, beside a text that is read (stand) */
+  function stage(host, tell, caps, rooms) {
     readColors(); tip = $('#tip');
     if (MQ('(prefers-reduced-motion: reduce)')) paused = true;
     var figs = {}, now = '', said = '', W = 0, held = false, shown = 0;
@@ -3593,6 +3596,53 @@ window.Campus = (function () {
       if (now !== said) { said = now; tell({ sim: id, touch: true, say: t, set: v }); }
     }
     function soon(id) { requestAnimationFrame(function () { if (id === now) speak(id); }); }
+    /* Beside a text that is read a figure takes the room it needs and no more: the drawing goes down to its controls, and the two
+       stand as one in the middle of the place (EMBED_CSS reads --down, --up and --switch). Most drawings leave rows of their sheet
+       empty, above or below. How many, in all that a drawing can show, was measured (node tools/e2e_sims.mjs --rooms writes
+       sims/rooms.json), so nothing moves when it shows something else. For every width of the place there are six numbers: a low
+       sheet and a high one, and on each the empty rows above and under. What lies between is taken by the way from one to the
+       other. A drawing that is not in the file, and a sheet lower than those, are shown whole */
+    function empty(id, deep, w, h) {
+      var W = rooms && rooms.widths, m = rooms && (deep && rooms[id + ' 3d'] || rooms[id]), i = 1, k, n;
+      if (!m || w < W[0] || w > W[W.length - 1]) return [0, 0];
+      while (W[i] < w) i++;
+      if (w >= SMALL[0] && w < W[i]) return [0, 0];      /* from 480 to 520 px the drawings lay themselves out anew, twice, and a page that is read has no place of such a width (--fg in maslul/reading.css) */
+      k = (w - W[i - 1]) / (W[i] - W[i - 1]); n = m[i - 1].map(function (x, j) { return x + (m[i][j] - x) * k; });
+      if (h < n[0] - 2) return [0, 0];
+      k = Math.max(0, Math.min(1, (h - n[0]) / Math.max(1, n[3] - n[0])));
+      return [1, 2].map(function (j) { return Math.max(0, Math.floor(n[j] + (n[j + 3] - n[j]) * k) - 1); });
+    }
+    function stand(f, glides) {
+      var s = f.querySelector('.sim-stage'), c = s && s.querySelector('canvas'); if (!c || !s.clientHeight) return;
+      var h = c.offsetHeight, at = Math.round((s.clientHeight - h) / 2), b = s.querySelector('.view-toggle'), hint = s.querySelector('.grab-hint, .orbit-hint'), low = f._api.rec.low(), v;
+      /* the map or the globe: its last row, how far it goes down, where its 2D/3D switch stands (above it, where there is room), and the empty rows over them all */
+      function see(deep) {
+        var e = empty(f.dataset.sim, deep, f.offsetWidth, h), foot = Math.max(h - e[1], deep === f._deep && low > h - e[1] + NEAR - 2 ? Math.min(h, Math.ceil(low)) : 0);
+        var down = Math.max(0, s.clientHeight - at - foot - NEAR - (hint ? hint.offsetHeight : 0)), top = b ? Math.max(b.offsetTop, e[0] - b.offsetHeight - NEAR) : e[0];
+        return { foot: foot, down: down, top: top, over: at + down + Math.min(top, e[0]) };
+      }
+      f._deep = s.classList.contains('view-3d'); v = see(f._deep); f._foot = v.foot;
+      f.classList.toggle('glides', !!glides); f.style.setProperty('--down', v.down + 'px'); if (b) f.style.setProperty('--switch', at + v.down + v.top - b.offsetTop + 'px');
+      f.style.setProperty('--up', Math.round((b ? Math.min(v.over, see(!f._deep).over) : v.over) / 2 - v.over) + 'px');      /* the higher of the two is in the middle, and the switch stays under the hand that pressed it */
+    }
+    /* A line of buttons with no room for all of them rolls. What is pressed comes into sight when it is changed, and also when the
+       figure comes back or its room changes (again): all that is pressed if there is room for it, else the group that was changed
+       last. It does not roll at any other time: a hand that looks for another button would lose its place. A side where more of
+       them are hidden fades (EMBED_CSS reads --cl and --cr) */
+    function lines(f, how, again) {
+      function span(L) { L = L.map(function (x) { return x.getBoundingClientRect(); }); return { left: Math.min.apply(0, L.map(function (q) { return q.left; })), right: Math.max.apply(0, L.map(function (q) { return q.right; })) }; }
+      $$('.dk-line>.dk-row,.dk-names', f).forEach(function (r) {
+        var more = r.scrollWidth - r.clientWidth, on = how ? $$('.ctl-choice>[aria-pressed="true"],.dk-name[aria-pressed="true"]', r) : [], b = null, y = Math.abs(r.scrollLeft), z, cr = Math.min(1, y / 24), cl = Math.max(0, Math.min(1, (more - y) / 24));
+        r.classList.toggle('long', more > 1); r.style.setProperty('--cr', cr); r.style.setProperty('--cl', cl);
+        on.forEach(function (x) { var g = x.parentNode; if (x !== g._was && (g._was || !b)) r._at = b = x; g._was = x; });
+        if (again && on.length) b = r._at;
+        if (!b || more < 2) return;
+        z = r.getBoundingClientRect(); y = span(on); if (y.right - y.left > z.width - 48) y = span([b]);
+        if (y.left < z.left + 24 * cl || y.right > z.right - 24 * cr) r.scrollBy({ left: (y.left + y.right - z.left - z.right) / 2, behavior: how });
+      });
+    }
+    /* words that end lower than was measured (a width between two that were measured, or a hand that found something new): it goes up as much as they need */
+    function spill(f) { if (f && f._api && f._api.rec.low() > f._foot + NEAR - 2) stand(f, true); }
     function make(id) {
       if (figs[id]) return figs[id];
       var f = figs[id] = el('figure', { class: 'sim fill', 'data-sim': id }); if (caps && caps[id]) f.appendChild(el('figcaption', { html: caps[id] })); host.appendChild(f);
@@ -3602,9 +3652,15 @@ window.Campus = (function () {
       f.addEventListener('pointerdown', function (e) { if (mine(e)) { held = true; soon(id); } }, true);
       f.addEventListener('pointermove', function () { if (held) soon(id); }, true);
       ['input', 'click'].forEach(function (ev) { f.addEventListener(ev, function (e) { if (e.isTrusted && mine(e)) soon(id); }); });
+      f.addEventListener('change', function () { spill(f); });
+      f.addEventListener('click', function () { lines(f, paused ? 'auto' : 'smooth'); });
+      f.addEventListener('scroll', function () { lines(f); }, true);
+      var s = f.querySelector('.sim-stage'); if (!s || !window.ResizeObserver) return f;
+      new ResizeObserver(function () { stand(f); lines(f, 'auto', true); }).observe(s);
+      new MutationObserver(function () { if (s.classList.contains('view-3d') !== f._deep) stand(f, true); }).observe(s, { attributes: true, attributeFilter: ['class'] });
       return f;
     }
-    window.addEventListener('pointerup', function () { held = false; });
+    window.addEventListener('pointerup', function () { if (held) spill(figs[now]); held = false; });
     window.addEventListener('pointercancel', function () { held = false; });
     window.addEventListener('resize', function () { if (now && host.clientWidth !== W) { W = host.clientWidth; want(now); } });
     return {
@@ -3623,10 +3679,11 @@ window.Campus = (function () {
         now = f ? id : '';
         if (!api) return;
         try { if (fresh) api.home(); if (s) api.glide(s, same ? ms : 0); } catch (e) { console.error('bad state for simulation', e); }
-        if (!same) { W = host.clientWidth; want(id); }
+        if (!same) { W = host.clientWidth; want(id); stand(f); }
+        lines(f, same && !paused ? 'smooth' : 'auto', !same);
         /* room for its last line, as it stands now; and again a little later, for one that waited for its photograph */
         var n = ++shown;
-        [0, 900, 3000].forEach(function (t) { setTimeout(function () { if (n === shown && !held && !f.classList.contains('said')) api.rec.rooms.forEach(function (r) { r(); }); }, (same && !paused ? (ms || 0) + 60 : 0) + t); });
+        [0, 900, 3000].forEach(function (t) { setTimeout(function () { if (n !== shown) return; lines(f, 'auto', !same && !t); if (held || f.classList.contains('said')) return; api.rec.rooms.forEach(function (r) { r(); }); spill(f); }, (same && !paused ? (ms || 0) + 60 : 0) + t); });
         if (ask) setTimeout(function () { if (id === now) speak(id, true); }, (same && !paused ? ms || 0 : 0) + 200);
       }
     };

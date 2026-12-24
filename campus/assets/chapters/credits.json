@@ -1,0 +1,122 @@
+{
+ "ap01": {
+  "say": "חצי ירח מעל קצה האטמוספרה, מתחנת החלל. מאי 2025.",
+  "source": "https://images.nasa.gov/details/iss073e0077872",
+  "id": "iss073e0077872",
+  "by": "NASA"
+ },
+ "ap02": {
+  "say": "הכוכבים במשך 31 דקות, בחשיפה אחת מתחנת החלל. יולי 2025.",
+  "source": "https://images.nasa.gov/details/iss073e0427643",
+  "id": "iss073e0427643",
+  "by": "NASA"
+ },
+ "ap03": {
+  "say": "תשע דקות וחצי בחשיפה אחת מתחנת החלל, מעל המזרח התיכון. פברואר 2026.",
+  "source": "https://images.nasa.gov/details/iss074e0319988",
+  "id": "iss074e0319988",
+  "by": "NASA/Chris Williams"
+ },
+ "ap04": {
+  "say": "כדור הארץ מגובה של כ-36,000 ק\"מ, כפי שצילם אותו לוויין מזג האוויר GOES-13. ינואר 2016.",
+  "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e000429",
+  "id": "GSFC_20171208_Archive_e000429",
+  "by": "NOAA/NASA GOES Project"
+ },
+ "ap05": {
+  "say": "חללית האספקה Cygnus ולוחות השמש העגולים שלה, על הזרוע של תחנת החלל. נובמבר 2018.",
+  "source": "https://images.nasa.gov/details/iss057e102387",
+  "id": "iss057e102387",
+  "by": "NASA"
+ },
+ "ap06": {
+  "say": "השמש מציצה מעל קצה כדור הארץ, מתחנת החלל. יוני 2011.",
+  "source": "https://images.nasa.gov/details/iss028e007274",
+  "id": "iss028e007274",
+  "by": "NASA"
+ },
+ "ap07": {
+  "say": "זוהר הקוטב הדרומי מעל האוקיינוס ההודי, מתחנת החלל. אוגוסט 2021.",
+  "source": "https://images.nasa.gov/details/iss065e214281",
+  "id": "iss065e214281",
+  "by": "NASA"
+ },
+ "ap08": {
+  "say": "חלקים של המראה הראשית של טלסקופ החלל James Webb, לפני בדיקה. פברואר 2008.",
+  "source": "https://images.nasa.gov/details/1000505",
+  "id": "1000505",
+  "by": "NASA/MSFC/Emmett Given"
+ },
+ "ap09": {
+  "say": "שביל החלב מעל אנטנה של 34 מטר ב-Goldstone שבקליפורניה. ספטמבר 2025.",
+  "source": "https://images.nasa.gov/details/PIA26718",
+  "id": "PIA26718",
+  "by": "NASA/JPL-Caltech"
+ },
+ "ap10": {
+  "say": "האי טנריף והר הגעש שבמרכזו, בתמונת מכ\"ם מהמעבורת Endeavour. אוקטובר 1994.",
+  "source": "https://images.nasa.gov/details/PIA01779",
+  "id": "PIA01779",
+  "by": "NASA/JPL"
+ },
+ "ap11": {
+  "say": "סיני, ים סוף והדלתא של הנילוס, מתחנת החלל. אוקטובר 2023.",
+  "source": "https://images.nasa.gov/details/iss070e007599",
+  "id": "iss070e007599",
+  "by": "NASA"
+ },
+ "ap12": {
+  "say": "דיונות ענק בסהרה, במזרח אלג'יריה, מתחנת החלל. אוגוסט 2006.",
+  "source": "https://images.nasa.gov/details/iss013e65526",
+  "id": "iss013e65526",
+  "by": "NASA"
+ },
+ "ap13": {
+  "say": "אנטנה של 70 מטר ב-Goldstone שבקליפורניה, בלילה. ינואר 2012.",
+  "source": "https://images.nasa.gov/details/PIA17790",
+  "id": "PIA17790",
+  "by": "NASA/JPL-Caltech"
+ },
+ "hn01": {
+  "say": "הקרניים הראשונות של הזריחה מעל ארצות הברית, מתחנת החלל. ינואר 2020.",
+  "source": "https://images.nasa.gov/details/iss061e123468",
+  "id": "iss061e123468",
+  "by": "NASA"
+ },
+ "hn02": {
+  "say": "מנוע רקטי מסוג חדש, שבתוכו גל פיצוץ רץ במעגל, בניסוי במרכז Marshall. ספטמבר 2023.",
+  "source": "https://images.nasa.gov/details/09-27-2023-HF-12%20_062",
+  "id": "09-27-2023-HF-12 _062",
+  "by": "NASA/MSFC"
+ },
+ "hn03": {
+  "say": "אחד מלוחות השמש הגדולים של תחנת החלל, בזריחה מעל מזרח סין. יולי 2018.",
+  "source": "https://images.nasa.gov/details/iss056e097867",
+  "id": "iss056e097867",
+  "by": "NASA"
+ },
+ "hn04": {
+  "say": "חללית האספקה Progress 62, במרחק של 25 מטר מתחנת החלל, בניסוי של עגינה ידנית. יולי 2016.",
+  "source": "https://images.nasa.gov/details/iss048e017273",
+  "id": "iss048e017273",
+  "by": "NASA"
+ },
+ "hn05": {
+  "say": "לוח שמש של תחנת החלל, ומעליו אחד המקרנים שלה. יוני 2014.",
+  "source": "https://images.nasa.gov/details/iss040e007073",
+  "id": "iss040e007073",
+  "by": "NASA/Reid Wiseman"
+ },
+ "hn06": {
+  "say": "אנטנה של 34 מטר ליד מדריד, בלילה. 2022.",
+  "source": "https://images.nasa.gov/details/PIA25137",
+  "id": "PIA25137",
+  "by": "NASA/JPL-Caltech"
+ },
+ "hn07": {
+  "say": "הדלתא של נהר הזמבזי במוזמביק, מהלוויין Landsat 8. אוגוסט 2013.",
+  "source": "https://images.nasa.gov/details/PIA18155",
+  "id": "PIA18155",
+  "by": "NASA"
+ }
+}

@@ -1,95 +1,114 @@
 {
  "laser": {
+  "say": "אלומת לייזר בדרך אל החללית Psyche, מהמצפה ב-Table Mountain שבקליפורניה. צולמה בתת-אדום.",
   "source": "https://images.nasa.gov/details/PIA26662",
   "id": "PIA26662",
   "by": "NASA"
  },
  "sea-waves": {
+  "say": "גלים במצר גיברלטר שעוברים כמאה מטר מתחת לפני הים, מתחנת החלל. יוני 2004.",
   "source": "https://images.nasa.gov/details/iss009e09954",
   "id": "iss009e09954",
   "by": "NASA"
  },
  "cities": {
+  "say": "החוף המזרחי של ארצות הברית לפני הזריחה, מתחנת החלל. אוגוסט 2014.",
   "source": "https://images.nasa.gov/details/iss040e089021",
   "id": "iss040e089021",
   "by": "NASA"
  },
  "silhouette": {
+  "say": "אנטנת מעקב באתר השיגור Wallops, שעות אחדות לפני שיגור. נובמבר 2019.",
   "source": "https://images.nasa.gov/details/NHQ201911020001",
   "id": "NHQ201911020001",
   "by": "NASA"
  },
  "umbrella": {
+  "say": "האנטנה של Galileo פתוחה לגמרי, בזמן ההרכבה. נובמבר 1984.",
   "source": "https://images.nasa.gov/details/PIA23616",
   "id": "PIA23616",
   "by": "NASA"
  },
  "night-dish": {
+  "say": "אנטנה של 34 מטר ליד מדריד, בלילה. 2022.",
   "source": "https://images.nasa.gov/details/PIA25137",
   "id": "PIA25137",
   "by": "NASA"
  },
  "day-dish": {
+  "say": "האנטנה של 70 מטר ליד קנברה, היחידה שיכולה לשלוח פקודות אל Voyager 2.",
   "source": "https://images.nasa.gov/details/PIA23682",
   "id": "PIA23682",
   "by": "NASA"
  },
  "pale-dot": {
+  "say": "כדור הארץ הוא הנקודה שבתוך קרן האור. צילמה Voyager 1, ב-14 בפברואר 1990.",
   "source": "https://images.nasa.gov/details/PIA23645",
   "id": "PIA23645",
   "by": "NASA"
  },
  "dusk-dish": {
+  "say": "אנטנה של 34 מטר ב-Goldstone שבקליפורניה, וסהר דק מעל האופק. ספטמבר 2025.",
   "source": "https://images.nasa.gov/details/PIA26717",
   "id": "PIA26717",
   "by": "NASA"
  },
  "anvil": {
+  "say": "ענן סערה מעל אפריקה, מתחנת החלל. פברואר 2008.",
   "source": "https://images.nasa.gov/details/iss016e027426",
   "id": "iss016e027426",
   "by": "NASA"
  },
  "bay": {
+  "say": "החללית Galileo יוצאת ממפרץ המטען של המעבורת Atlantis, בדרך לצדק. 18 באוקטובר 1989.",
   "source": "https://images.nasa.gov/details/S89-48714",
   "id": "S89-48714",
   "by": "NASA"
  },
  "sunset-dish": {
+  "say": "אנטנה של 70 מטר ב-Goldstone שבקליפורניה. היא גם מכ\"ם שעוקב אחרי אסטרואידים.",
   "source": "https://images.nasa.gov/details/PIA26150",
   "id": "PIA26150",
   "by": "NASA"
  },
  "big-dish": {
+  "say": "אנטנה של 34 מטר ליד מדריד. 2021.",
   "source": "https://images.nasa.gov/details/PIA24163",
   "id": "PIA24163",
   "by": "NASA"
  },
  "lone-sat": {
+  "say": "לוויין תקשורת מתרחק מהמעבורת Discovery, מיד אחרי ששוחרר. 1984.",
   "source": "https://images.nasa.gov/details/41d-39-0068",
   "id": "41d-39-0068",
   "by": "NASA"
  },
  "tdrs": {
+  "say": "לוויין ממסר במפרץ המטען של המעבורת Discovery. מרץ 1989.",
   "source": "https://images.nasa.gov/details/S29-71-0AE",
   "id": "S29-71-0AE",
   "by": "NASA"
  },
  "viking": {
+  "say": "הצילום הראשון מפני השטח של מאדים, דקות אחרי הנחיתה של Viking 1. 20 ביולי 1976.",
   "source": "https://images.nasa.gov/details/PIA00381",
   "id": "PIA00381",
   "by": "NASA"
  },
  "six-dishes": {
+  "say": "שש האנטנות ליד מדריד מקשיבות יחד ל-Voyager 1, בפעם הראשונה. 20 באפריל 2024.",
   "source": "https://images.nasa.gov/details/PIA26147",
   "id": "PIA26147",
   "by": "NASA"
  },
  "drum-sat": {
+  "say": "הלוויין Intelsat VI מתרחק מהמעבורת Endeavour, אחרי ששלושה אסטרונאוטים תפסו אותו בידיים והרכיבו לו מנוע חדש. מאי 1992.",
   "source": "https://images.nasa.gov/details/s49-91-056",
   "id": "s49-91-056",
   "by": "NASA"
  },
  "mesh-dish": {
+  "say": "אנטנה ניסיונית ב-Goldstone שבקליפורניה, שקולטת גם רדיו וגם לייזר.",
   "source": "https://images.nasa.gov/details/PIA26148",
   "id": "PIA26148",
   "by": "NASA"

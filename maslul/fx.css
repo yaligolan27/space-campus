@@ -197,6 +197,9 @@
 .fx-on :is(#bg,.les-bg)[data-now]{transition:none}
 .fx-on .les-bg::before{transition:opacity var(--t-scene) var(--ease-out)}
 .fx-on :is(.les-stage,.les-front){transition:opacity var(--t-scene) var(--ease-out),visibility var(--t-scene)}
+.fx-on .les-cap{transition:opacity var(--t-scene) var(--ease-out)}
+.fx-on .doc:not(.photo) .les-cap{transition-duration:var(--t-pop)}      /* the words of a simulation come in its place */
+.fx-on:not(.fx-key) .les-cap>span{animation:fx-in var(--t-scene) var(--ease-out)}
 /* the simulation on the whole screen opens out of its place beside the words, and when it goes back there the words come up again */
 .fx-on:not(.fx-key) .full .les-front{animation:fx-grow var(--t-panel) var(--ease-out)}
 .fx-on:not(.fx-key) .shrunk .les-col{animation:fx-in var(--t-panel) var(--ease-out)}

@@ -119,15 +119,18 @@
   };
 
   /* ---- small drawing helpers ---- */
+  /* Hebrew goes from right to left, also when the drawing did not ask for it (rtl): "15 מ'" is a number and then its unit. In such a line the sign of a number stays on its left */
+  function way(s, rtl) { return rtl || /^[^A-Za-z\u0370-\u03ff]*[\u05d0-\u05ea]/.test(s); }
+  function line(s, rtl) { return rtl ? String(s).replace(/(^|[\s(])([+\u2212-])(?=\d)/g, '$1\u200e$2') : s; }
   K.text = function (ctx, s, x, y, color, font, align, rtl) {
-    ctx.save(); ctx.font = font || K.LABEL; ctx.fillStyle = color; ctx.direction = rtl ? 'rtl' : 'ltr';
-    ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); ctx.restore();
+    rtl = way(s, rtl); ctx.save(); ctx.font = font || K.LABEL; ctx.fillStyle = color; ctx.direction = rtl ? 'rtl' : 'ltr';
+    ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(line(s, rtl), x, y); ctx.restore();
   };
   /* the plate under a label: dark on the night sky; light when the drawing stands on a light card of the glossary (?gl=light) */
   function PLATE() { return document.documentElement.classList.contains('gl-light') ? 'rgba(235,240,250,0.88)' : 'rgba(0,0,0,0.62)'; }
   /* Text on a dark plate, for labels that sit on top of a map or a busy drawing. */
   K.tag = function (ctx, s, x, y, color, font, align, rtl) {
-    ctx.save(); ctx.font = font || K.SMALL; ctx.direction = rtl ? 'rtl' : 'ltr';
+    ctx.save(); ctx.font = font || K.SMALL; ctx.direction = way(s, rtl) ? 'rtl' : 'ltr';
     var tw = ctx.measureText(s).width, a = align || 'center', x0 = a === 'center' ? x - tw / 2 : a === 'right' ? x - tw : x;
     ctx.fillStyle = PLATE(); ctx.fillRect(x0 - 5, y - 10, tw + 10, 20);
     ctx.restore();
@@ -153,7 +156,8 @@
   };
   /* The satellite: a gold dot with a soft halo (C.you is "the thing the learner follows"). */
   K.sat = function (ctx, x, y, C, color, r) {
-    var c = color || C.you; K.dot(ctx, x, y, (r || 5) * 2, c + '30'); K.dot(ctx, x, y, r || 5, c);
+    var c = color || C.you, far = c.length > 7;      /* far: a pale colour, #rrggbbaa, is a satellite behind the Earth */
+    K.dot(ctx, x, y, (r || 5) * 2, c.slice(0, 7) + (far ? '1a' : '30')); K.dot(ctx, x, y, r || 5, c);
   };
   /* House-style Earth: a filled circle with a soft radial gradient. */
   K.earthDisc = function (ctx, cx, cy, R, C, view) {

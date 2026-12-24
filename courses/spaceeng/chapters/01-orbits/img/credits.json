@@ -1,40 +1,48 @@
 {
  "drift": {
+  "say": "השלב השלישי של Saturn V, כפי שנראה מאפולו 8 מיד אחרי שהחללית נפרדה ממנו. 21 בדצמבר 1968.",
   "source": "https://images.nasa.gov/details/as08-16-2583",
   "id": "as08-16-2583",
   "by": "NASA"
  },
  "iss-fall": {
+  "say": "תחנת החלל, כפי שנראתה מהמעבורת Endeavour מיד אחרי ההתנתקות. מאי 2011.",
   "source": "https://images.nasa.gov/details/s134e010658",
   "id": "s134e010658",
   "by": "NASA"
  },
  "stars": {
+  "say": "הכוכבים במשך 31 דקות, בחשיפה אחת מתחנת החלל. יולי 2025.",
   "source": "https://images.nasa.gov/details/iss073e0427643",
   "id": "iss073e0427643",
   "by": "NASA"
  },
  "orbit-plane": {
+  "say": "תשע דקות וחצי בחשיפה אחת מתחנת החלל, מעל המזרח התיכון. פברואר 2026.",
   "source": "https://images.nasa.gov/details/iss074e0319988",
   "id": "iss074e0319988",
-  "by": "NASA / Chris Williams"
+  "by": "NASA/Chris Williams"
  },
  "ground-below": {
+  "say": "הדלתא של הנילוס, סיני וישראל, מתחנת החלל. אפריל 2021.",
   "source": "https://images.nasa.gov/details/iss064e052447",
   "id": "iss064e052447",
   "by": "NASA"
  },
  "dish": {
+  "say": "אנטנה של 70 מטר ב-Goldstone שבקליפורניה. היא גם מכ\"ם שעוקב אחרי אסטרואידים.",
   "source": "https://images.nasa.gov/details/PIA26150",
   "id": "PIA26150",
-  "by": "NASA / JPL-Caltech"
+  "by": "NASA/JPL-Caltech"
  },
  "earth-far": {
+  "say": "כדור הארץ כולו, ממרחק של כמיליון וחצי ק\"מ, מהלוויין DSCOVR. יולי 2015.",
   "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e000676",
   "id": "GSFC_20171208_Archive_e000676",
   "by": "NASA"
  },
  "earth-air": {
+  "say": "השמש מציצה מעל קצה כדור הארץ, מתחנת החלל. יוני 2011.",
   "source": "https://images.nasa.gov/details/iss028e007274",
   "id": "iss028e007274",
   "by": "NASA"
