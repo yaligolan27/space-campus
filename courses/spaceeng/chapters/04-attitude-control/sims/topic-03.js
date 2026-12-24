@@ -67,7 +67,7 @@
       if (seen) { K.line(ctx, cx, base + 22, bx, base + 22, C.c, 3); L.pill(ctx, K.fmt(Math.abs(x), 1) + ' מ"מ', (cx + bx) / 2, base + (sm ? 24 : 36), C.c, { 'in': A }); }
       L.pill(ctx, 'חריץ', cx + (a.value > 0 ? 34 : -34), hy - 18, C.text, { 'in': A }); if (!seen) L.pill(ctx, 'האור פוגע בדופן', cx, base - 14, C.d, { 'in': A });
       var x0 = R.x + 18, W = R.w - 36, y = R.y + (G[2] ? 14 : R.h * 0.22), st = G[2] ? 34 : R.h * 0.28;
-      L.meter(ctx, x0, y, W, 'הבדל הזווית הקטן ביותר', L.num(fine()) + '°', fine() / 0.6, C.a, C); L.meter(ctx, x0, y + st, W, 'שדה הראייה לכל צד', K.fmt(field(), 0) + '°', field() / 75, C.b, C);
+      L.meter(ctx, x0, y, W, 'ההבדל הקטן ביותר', L.num(fine()) + '°', fine() / 0.6, C.a, C); L.meter(ctx, x0, y + st, W, 'שדה הראייה לכל צד', K.fmt(field(), 0) + '°', field() / 75, C.b, C);
       say(seen ? 'קו האור נופל <b>' + K.fmt(Math.abs(x), 1) + ' מ"מ</b> מהמרכז. תא אחד הוא ' + L.num(fine()) + ' מעלות, ושדה הראייה ' + K.fmt(field(), 0) + ' מעלות לכל צד.' : 'השמש מחוץ לשדה הראייה, והחיישן <b>לא רואה כלום</b>. שדה הראייה עכשיו ' + K.fmt(field(), 0) + ' מעלות לכל צד, ותא אחד הוא ' + L.num(fine()) + ' מעלות.');
     });
   });
