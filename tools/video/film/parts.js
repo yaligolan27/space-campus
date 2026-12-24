@@ -50,6 +50,23 @@
     return out;
   };
 
+  /* SOHO, the observatory that watches the Sun: an eight-sided box with an antenna behind it, the instruments in front of it (toward +x, where the Sun
+     is) and two panels on each side. After NASA's published picture, not to scale. fire: 0 to 1, the two small
+     thrusters that roll it */
+  P.soho = function (fire) {
+    var S = window.Sat3, out = [], along = S.toZ([1, 0, 0]), back = S.toZ([-1, 0, 0]), w = 2 * Math.tan(Math.PI / 8), k, grey = { c: '#a3abb8', metal: 0.55, r: 0.45 };
+    function part(m, at, turn, size, x) { out.push(Object.assign({ m: m, M: S.mat(at, turn, size), sz: [1, 1, 1] }, x)); }
+    for (k = 0; k < 8; k++) { var r = k * Math.PI / 4, n = [0, Math.cos(r), Math.sin(r)]; part('box', S.scale(n, 0.98), S.toZ(n), [0.95, w, 0.04], grey); }
+    for (k = 0; k < 4; k++) [1, -1].forEach(function (s) { part('box', [s * (0.46 + k * 0.002), 0, 0], S.turn([1, 0, 0], k * 45), [0.03, w, 1.96], s > 0 ? { c: '#cfd6e2', metal: 0.4, r: 0.5 } : { k: 1, c: '#8a5a2a', metal: 0.75, r: 0.36, rep: [2, 4] }); });
+    part('ring', [-0.56, 0, 0], along, [0.36, 0.36, 2.2], { c: '#d9a441', metal: 0.85, r: 0.3 }); part('dish', [-0.62, 0, 0], back, 0.34, { c: '#e6eaf0', metal: 0.3, r: 0.4 });
+    part('box', [0.95, 0, 0], null, [0.95, 1.05, 1.05], { k: 1, c: '#9fb2d6', metal: 0.7, r: 0.34, rep: [3, 3] });
+    [[0.72, 0.1, 0.16, 1.5, '#d9a441'], [-0.7, 0.2, 0.13, 1.3, '#dfe4ec'], [0.15, 0.72, 0.13, 1.35, '#d9a441'], [-0.2, -0.7, 0.15, 1.2, '#b9c4d6'], [0.45, -0.68, 0.08, 1.5, '#2b2f38']].forEach(function (q) { part('rod', [0.5 + q[3] / 2, q[0], q[1]], along, [q[2], q[2], q[3]], { k: q[4] === '#2b2f38' ? 0 : 1, c: q[4], metal: 0.8, r: 0.32, rep: [3, 4] }); part('rod', [0.505 + q[3], q[0], q[1]], along, [q[2] * 0.8, q[2] * 0.8, 0.02], { c: '#05070c', k: 6, r: 0.2 }); });
+    [1, -1].forEach(function (s) { part('rod', [-0.1, s * 1.12, 0], S.toZ([0, 1, 0]), [0.04, 0.04, 0.35], grey);
+      for (k = 0; k < 2; k++) { var y = s * (1.86 + k * 1.26); part('box', [-0.1, y, 0], null, [0.03, 1.2, 1.3], { c: '#b7a57c', metal: 0.15, r: 0.6 }); part('plate', [-0.08, y, 0], S.turn([0, 1, 0], 90), [1.26, 1.16, 1], { k: 2, c: '#16315f', metal: 0.55, r: 0.2, rep: [8, 7] }); } });
+    [1, -1].forEach(function (s) { var d = S.unit([0, s, -s]), at = [-0.2, s * 0.74, s * 0.74]; part('bell', at, S.toZ(d), [0.07, 0.07, 0.16], { c: '#8d7f74', metal: 0.85, r: 0.35 }); if (fire) part('cone', S.add(at, S.scale(d, 0.14)), S.toZ(d), [0.26, 0.26, 1.7 * fire], { k: 7, c: '#7fb6ff', a: 0.7 * fire, noShadow: true }); });
+    return out;
+  };
+
   /* LDEF, the cylinder of experiments that flew from 1984 to 1990: twelve sides, six trays on each. The long axis is z, the lower end toward +z.
      The colours of the trays are after the photographs, their order is free */
   P.ldef = function () {
