@@ -484,6 +484,13 @@ if (on('4b', 'a low window')) {
   }
   check('a phone held sideways: every chapter of every course has its button in sight', !low.length, low.join(' | '));
   check('a phone held sideways: no errors', !v.errors.length, v.errors.join(' | '));
+  /* the narrowest phone there is (and an iPhone with enlarged display): the week beside the Moon was wider than the screen */
+  await p.setViewportSize({ width: 320, height: 568 }); const side = [];
+  for (const h of ['#/', '#/practice', '#/me', '#/settings', '#/course/apollo']) {
+    await p.evaluate((x) => { location.hash = x; }, h); await p.waitForTimeout(400);
+    const w = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); if (w > 0) side.push(h + ' ' + w);
+  }
+  check('the narrowest phone, 320: no screen of the menu is wider than the window', !side.length, side.join(' | '));
   await v.ctx.close();
 }
 
