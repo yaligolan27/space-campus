@@ -44,6 +44,7 @@ import re
 from pathlib import Path
 
 import build_looks
+import photo_depth
 from build_lessons import topic_minutes
 
 
@@ -258,7 +259,7 @@ def photo_url(folder: str, name: str) -> str:
     """The address of a photograph from the app, with the hash of the file, so a new picture is not hidden by the cache of the
     browser. Empty when there is no such file."""
     f = COVERS.parent / folder / f"{name}.webp"
-    return f"../assets/{folder}/{name}.webp?v={hashlib.sha1(f.read_bytes()).hexdigest()[:8]}" if f.is_file() else ""
+    return photo_depth.marked(f"../assets/{folder}/{name}.webp?v={hashlib.sha1(f.read_bytes()).hexdigest()[:8]}", f) if f.is_file() else ""
 
 
 def covers(regs: list[dict]) -> dict:
@@ -343,6 +344,10 @@ def main():
         for ch in c["chapters"]:
             ch["pic"] = photo_url("chapters", ch["id"]) or wall
             ch["win"] = photo_url("chapters/s", ch["id"]) or cover        # the same photograph, small: its round window in the wheel of the chapters
+        # a chapter in preparation shows its photograph too, under the id it will have when it is built
+        for x in (x for p in c["parts"] for x in p.get("soon", [])):
+            pid = f"{reg['prefix']}{x['num']:02d}"
+            x |= {k: u for k, u in (("pic", photo_url("chapters", pid)), ("win", photo_url("chapters/s", pid))) if u}
         (out / f"{cid}.json").write_text(json.dumps(c, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         (out / f"{cid}-cards.json").write_text(json.dumps({"course": cid, "cards": cards}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         (out / f"{cid}-terms.json").write_text(json.dumps({"course": cid, "terms": terms}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

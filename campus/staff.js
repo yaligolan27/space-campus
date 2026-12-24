@@ -764,7 +764,7 @@
           });
         });
         var inv = T.invites.length ? h('div', { class: 'rows', style: 'margin-top:12px' }, T.invites.map(function (i) {
-          return h('div', { class: 'u-row' }, [h('div', { class: 'u-head' }, [h('div', { class: 'row-t' }, [h('b', {}, h('bdi', {}, i.email)), h('small', {}, 'עוד לא נכנס/ה · ' + App.STAFF[i.role])]),
+          return h('div', { class: 'u-row' }, [h('div', { class: 'u-head' }, [h('div', { class: 'row-t' }, [h('b', {}, h('bdi', {}, A.mail(i.email))), h('small', {}, 'עוד לא נכנס/ה · ' + App.STAFF[i.role])]),
             link('לבטל', function () { return A.rpc('admin_remove_staff', { p_cohort: S.cohort, p_email: i.email }).then(function () { return again(ALL); }); }, 'bad')])]);
         })) : null;
         box.appendChild(panel('הוספת איש/אשת סגל', [add, inv], 'לפי כתובת ה-Gmail או שם המשתמש שאיתם נכנסים. מי שעוד לא נכנס/ה לאתר יקבל/תקבל את ההרשאה אוטומטית בכניסה הראשונה.'));

@@ -149,7 +149,7 @@ console.log('2. the campus home');
   check('the first visit: a window for each digital course, in the order of the catalog', wins.map((x) => x[0]).join(',') === 'apollo,demo', JSON.stringify(wins));
   check('the window says the course name, and its button opens its first chapter', /קורס לדוגמה/.test((wins[1] || [])[1]) && (wins[1] || [])[2] === '#/lesson/dm01/open', JSON.stringify(wins));
   const walls = await o.page.$$eval('.pick .win > img', (a) => a.map((x) => [x.getAttribute('src'), x.complete && x.naturalWidth > 0]));
-  check('each course is a photograph, its own or one that no other course has, and it loads', walls.length === 2 && walls[0][0] !== walls[1][0] && walls.every((x) => /^\.\.\/assets\/(covers|walls)\/[\w-]+\.webp\?v=\w{8}$/.test(x[0]) && x[1]), JSON.stringify(walls));
+  check('each course is a photograph, its own or one that no other course has, and it loads', walls.length === 2 && walls[0][0] !== walls[1][0] && walls.every((x) => /^\.\.\/assets\/(covers|walls)\/[\w-]+\.webp\?v=\w{8}(&d=\w{8})?$/.test(x[0]) && x[1]), JSON.stringify(walls));      /* d: a map of its depth stands beside it (tools/photo_depth.py) */
   await o.done('home, new learner');
   const p = await open('/maslul/#/', { store: record() });
   const n1 = D.chapters[0].lessons.length, of = n1 + D.chapters[1].lessons.length;

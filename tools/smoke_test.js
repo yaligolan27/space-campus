@@ -94,6 +94,7 @@ function answerOne(n) {
   for (const fig of figs) {
     const id = await fig.getAttribute('data-sim');
     await fig.scrollIntoViewIfNeeded(); await page.waitForTimeout(350);
+    await page.waitForFunction(n => n.querySelector('canvas, .sim-missing'), fig, { timeout: 8000 }).catch(() => {});
     const res = await fig.evaluate(exerciseSim);
     if (res.missing) errors.push(`sim ${id}: missing or crashed`);
     if (!res.canvases) warns.push(`sim ${id}: no canvas`);
@@ -110,6 +111,8 @@ function answerOne(n) {
   let vizBad = 0;
   for (const v of viz) {
     await v.scrollIntoViewIfNeeded(); await page.waitForTimeout(150);
+    // it is mounted when it comes into view; a machine without a graphics card, busy with a chapter in three dimensions, needs longer
+    await page.waitForFunction(n => n.querySelector('canvas, .sim-missing'), v, { timeout: 8000 }).catch(() => {});
     const ok = await v.evaluate(n => !!n.querySelector('canvas') && !n.querySelector('.sim-missing'));
     if (!ok) vizBad++;
   }

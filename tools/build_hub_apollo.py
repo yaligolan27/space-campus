@@ -45,6 +45,8 @@ import sys
 from html.parser import HTMLParser
 from pathlib import Path
 
+import photo_depth
+
 ROOT = Path(__file__).resolve().parent.parent
 COURSE = ROOT / "courses" / "apollo"   # the course being built (main() sets it from --course)
 WHOLE_TIME = False                     # course.json, campus.study_time "whole": the minutes of a topic count everything in it
@@ -398,7 +400,7 @@ class Deep:
                     if k.attrs.get("data-pic"):               # the photograph it is asked on: img/<name>.webp of the chapter
                         rel = f'img/{k.attrs["data-pic"]}.webp'
                         if (self.ch / rel).is_file():
-                            b["pic"] = media_url(self.ch, rel, CID, self.slug)
+                            b["pic"] = photo_depth.marked(media_url(self.ch, rel, CID, self.slug), self.ch / rel)
                         else:
                             warn(f"{self.slug}: {rel} is missing")
                     if k.attrs.get("data-state"):             # the state of the simulation in which its answer is seen
@@ -714,9 +716,10 @@ def guide_of(g, pid, ch, slug, topics):
         if out.get("pic"):                # "sunrise", or "01-orbits/earth-air": a photograph of another chapter of the course
             of, _, name = out["pic"].rpartition("/")
             home = ch.parent / of if of else ch
-            if not (home / "img" / f"{name}.webp").is_file():
+            photo = home / "img" / f"{name}.webp"
+            if not photo.is_file():
                 raise SystemExit(f"{slug}: guide: there is no photograph {out['pic']}")
-            out["pic"] = media_url(home, f"img/{name}.webp", CID, of or slug)
+            out["pic"] = photo_depth.marked(media_url(home, f"img/{name}.webp", CID, of or slug), photo)
         return out
     out, at = pics(g), {t["id"]: f"L{j + 1}" for j, t in enumerate(topics)}
     if out.get("topics"):
@@ -1139,6 +1142,7 @@ html.stage figure.sim:has(.sim-controls :is(input,.sim-btn)) :is(.grab-hint,.orb
   html.stage .sim-controls,html.fill .sim-controls{padding-inline:16px 6px}
   html.fill .ctl{flex-wrap:nowrap}
   html.fill .ctl-name{flex:0 1 auto;font-size:14px;line-height:1.25}
+  html.fill .ctl input[type=range]{min-width:96px}      /* a long name breaks into two lines, and the slider keeps a way to go */
   html.fill .sim-readout{font-size:15px}
   /* beside the reading: one line */
   html.fill:not(.full) .sim-controls{padding-top:4px}

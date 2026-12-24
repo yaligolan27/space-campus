@@ -94,14 +94,17 @@ export function tokenFrom(request) {
   return /^[\w-]+\.[\w-]+\.[\w-]+$/.test(out) ? out : (out ? 'x' : '');
 }
 
-/* Is the browser opening a page (send it to sign in), or fetching a piece of one (answer with a status)? */
+/* Is the browser opening a page (send it to sign in), or fetching a piece of one (answer with a status)?
+   An app that draws the preview of a link somebody sent (WhatsApp, Telegram…) opens pages only, and often asks for "anything"
+   and not for a page. It goes where a visitor goes: to the entry page, whose head says what to show. Nothing opens for it. */
+const PREVIEW = /WhatsApp|facebookexternalhit|TelegramBot|Slackbot|Twitterbot|LinkedInBot|Discordbot/i;
 function opensPage(request) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return false;
   const dest = request.headers.get('sec-fetch-dest');
   if (dest) return dest === 'document';
   const mode = request.headers.get('sec-fetch-mode');
   if (mode) return mode === 'navigate';
-  return /text\/html/i.test(request.headers.get('accept') || '');
+  return /text\/html/i.test(request.headers.get('accept') || '') || PREVIEW.test(request.headers.get('user-agent') || '');
 }
 
 const pass = () => new Response(null, { headers: { 'x-middleware-next': '1' } });   // what next() of @vercel/functions returns

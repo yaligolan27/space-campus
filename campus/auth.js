@@ -260,6 +260,13 @@
   }
   function googleReady() { return ways().then(function (w) { return w.google; }); }
   function userReady() { return ways().then(function (w) { return w.user; }); }
+  /* A link that was opened inside another app (Instagram, Facebook, Telegram and the like) is shown in that app's own window,
+     where Google refuses to sign in (its page says 403 disallowed_useragent, in English). The page is told, and says what to do.
+     An iPhone gives such a window no "Safari" in its name; a screen that was saved to the home screen has none either, and is no such app. */
+  function embedded() {
+    var u = navigator.userAgent || '';
+    return /FBAN|FBAV|FB_IAB|Instagram|LinkedInApp|musical_ly|TikTok|Bytedance|Snapchat|MicroMessenger|Telegram|\bLine\/|; wv\)/i.test(u) || (/iPhone|iPad|iPod/.test(u) && !/Safari\//.test(u) && !navigator.standalone);
+  }
 
   var TEXT = [
     [/not signed in|JWT expired|invalid JWT/i, 'פג תוקף הכניסה. צריך להיכנס שוב.'],
@@ -267,7 +274,8 @@
     [/account: name_taken/, 'שם המשתמש הזה כבר תפוס. אפשר לבחור שם אחר.'],
     [/account: name_bad/, 'שם משתמש: 3 עד 30 תווים, אותיות באנגלית, ספרות, נקודה, מקף או קו תחתון.'],
     [/account: name_closed/, 'ההרשמה לקמפוס כרגע בהזמנה בלבד.'],
-    [/account: name_busy|rate limit|too many requests from/i, 'היו עכשיו הרבה ניסיונות. כדאי לנסות שוב בעוד כמה דקות.'],
+    [/account: name_busy/, 'נפתחו עכשיו הרבה חשבונות עם שם משתמש. אפשר להיכנס עם Google, או לנסות שוב בעוד שעה.'],
+    [/rate limit|too many requests from/i, 'היו עכשיו הרבה ניסיונות. כדאי לנסות שוב בעוד כמה דקות.'],
     [/account: password_short|at least \d+ characters/i, 'הסיסמה צריכה להיות באורך 8 תווים לפחות.'],
     [/account: password_long|longer than 72/i, 'הסיסמה ארוכה מדי.'],
     [/account: password_weak|weak.*password|password.*weak/i, 'הסיסמה קלה מדי לניחוש. כדאי לבחור אחרת.'],
@@ -340,7 +348,7 @@
   window.CampusAuth = {
     root: ROOT, ref: REF, tokenKey: TOKEN_KEY,
     wanted: wanted, client: client, session: session, signIn: signIn, signOut: signOut, door: door,
-    rpc: rpc, table: table, me: me, hint: hint, uid: uid, googleReady: googleReady, userReady: userReady, explain: explain, fieldOf: fieldOf, G_ICON: G_ICON,
+    rpc: rpc, table: table, me: me, hint: hint, uid: uid, googleReady: googleReady, userReady: userReady, embedded: embedded, explain: explain, fieldOf: fieldOf, G_ICON: G_ICON,
     signInUser: signInUser, signUpUser: signUpUser, setPassword: setPassword, resetPassword: resetPassword, isUser: isUser, mail: mail, addr: addr
   };
 

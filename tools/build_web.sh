@@ -82,7 +82,11 @@ mkdir -p dist/campus/assets
 cp -R campus/assets/fonts dist/campus/assets/fonts
 mkdir -p dist/demos/review
 cp demos/review/index.html dist/demos/review/index.html
-# Keep search engines out (works on any static host, including GitHub Pages).
+# Keep search engines out (works on any static host, including GitHub Pages). The ones that only draw the preview of a link
+# somebody sent (WhatsApp, Telegram, Slack…) may read the entry page and its picture.
 printf "User-agent: *\nDisallow: /\n" > dist/robots.txt
+for bot in WhatsApp facebookexternalhit TelegramBot Slackbot-LinkExpanding Twitterbot LinkedInBot; do
+  printf "\nUser-agent: %s\nAllow: /\n" "$bot" >> dist/robots.txt
+done
 touch dist/.nojekyll
 echo "dist/ ready: $(find dist -type f | wc -l) files"

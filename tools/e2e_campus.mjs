@@ -72,10 +72,10 @@ function partway({ cards = 'due', today = false } = {}) {
   for (let k = 1; k <= 3; k++) days[new Date(NOW.getTime() - k * DAY + 2 * 36e5).toISOString().slice(0, 10)] = 2;
   if (today) days['2026-12-14'] = 3;
   const cs = {};
-  const mine = CARDS.filter((c) => c.ch === ch1.id);
-  if (cards === 'due') mine.forEach((c, i) => { cs[c.id] = i < 12 ? { due: NOW.getTime() - (i % 3) * 36e5, topic: ch1.id, seeded: NOW.getTime() - 2 * DAY }
-    : { S: 9, D: 5, last: NOW.getTime() - 3 * DAY, due: NOW.getTime() + 6 * DAY, reps: 2, lapses: 0, g: 3, topic: ch1.id }; });
-  if (cards === 'later') mine.forEach((c) => { cs[c.id] = { S: 3, D: 5, last: NOW.getTime() - 2 * DAY, due: NOW.getTime() + 3 * DAY, reps: 1, lapses: 0, g: 3, topic: ch1.id }; });
+  const mine = CARDS.filter((c) => c.ch === ch1.id).concat(CARDS.filter((c) => c.ch === ch2.id && /^t[12]-/.test(c.sec)));      /* the questions of every topic that was finished */
+  if (cards === 'due') mine.forEach((c, i) => { cs[c.id] = i < 12 ? { due: NOW.getTime() - (i % 3) * 36e5, topic: c.ch, seeded: NOW.getTime() - 2 * DAY }
+    : { S: 9, D: 5, last: NOW.getTime() - 3 * DAY, due: NOW.getTime() + 6 * DAY, reps: 2, lapses: 0, g: 3, topic: c.ch }; });
+  if (cards === 'later') mine.forEach((c) => { cs[c.id] = { S: 3, D: 5, last: NOW.getTime() - 2 * DAY, due: NOW.getTime() + 3 * DAY, reps: 1, lapses: 0, g: 3, topic: c.ch }; });
   return { 'etz7-state:solo': JSON.stringify({ v: 1, started: ago(6), course: 'apollo', cur: {}, topic: ch2.id, topics, cards: cs, evidence: [], days, sims: [], prefs: {}, saved: ago(0.1) }) };
 }
 const DONE1 = ch1.lessons.length + 2;
@@ -522,7 +522,7 @@ console.log('3. the daily practice');
 console.log('4. the progress of the learner');
 {
   const { page, done } = await open('/me');
-  const cards1 = CARDS.filter((c) => c.ch === ch1.id).length, mc = 'main .mc[data-my="apollo"]';
+  const cards1 = CARDS.filter((c) => c.ch === ch1.id || (c.ch === ch2.id && /^t[12]-/.test(c.sec))).length, mc = 'main .mc[data-my="apollo"]';
   check('"ההתקדמות שלי" in one sentence: topics, chapters, the questions that come back', await text(page, 'main .hello h1') === 'ההתקדמות שלי' && new RegExp('סיימת ' + DONE1 + ' נושאים ופרק אחד\\. ' + cards1 + ' שאלות').test(await text(page, 'main .hello p')), await text(page, 'main .hello p'));
   check('the days in a row, and the week', /רצף של 3 ימים/.test(await text(page, '#me-week')) && await count(page, '#me-week .week') === 1);
   check('every course of the learner, with how much of it is done and a way to go on', await count(page, 'main .mc[data-my]') === 1 && new RegExp(DONE1 + ' מתוך ' + LESSONS + ' נושאים, פרק אחד הושלם').test(await text(page, mc + ' .mc-h')) && /^#\/lesson\//.test(await page.getAttribute(mc + ' .mc-h a.btn', 'href')), await text(page, mc + ' .mc-h'));
@@ -837,6 +837,20 @@ console.log('9. management of people');
   await done('manage, people');
 }
 {
+  /* a campus that was distributed: hundreds of accounts, and still one short screen with everything else of the page under it */
+  const MANY = { ...PEOPLE, people: PEOPLE.people.concat(Array.from({ length: 70 }, (_, i) => ({ ...PEOPLE.people[2], id: 'm' + i, name: 'לומדת ' + i, email: 'many' + i + '@example.org' }))) };
+  const { page, done } = await open('/manage/people', { note: ADMIN, admin: true, db: { ...DB(), people: MANY } });
+  const rows = () => page.$$eval('#mngAll .mng-p', (l) => l.filter((x) => !x.hidden).length);
+  const more = '#mngAll [data-act="more-rows"]';
+  check('a long list shows its first thirty, and says how many are left', await rows() === 30 && /להציג עוד \(45\)/.test(await text(page, more)), await rows());
+  await page.fill('#mngQ', 'many69');
+  check('the search looks at everybody, also at who is not shown yet', await rows() === 1 && await count(page, more) === 0);
+  await page.fill('#mngQ', '');
+  await page.click(more); await page.click(more);
+  check('and the rest comes in portions, until there is nothing more to show', await rows() === 75 && await count(page, more) === 0 && await page.evaluate(() => (document.activeElement || document.body).getAttribute('data-person') === 'm55'), await rows());
+  await done('manage, many people');
+}
+{
   /* who gets into the campus: the setting of the registration, read from the account and changed by an admin */
   const { page, done } = await open('/manage/people', { note: ADMIN, admin: true, db: DB() });
   const pressed = () => page.$$eval('#mngReg .seg button', (l) => l.filter((x) => x.getAttribute('aria-pressed') === 'true').map((x) => x.getAttribute('data-v')).join());
@@ -881,8 +895,10 @@ console.log('10. the inbox');
   await shot(page, 'manage-inbox');
   await page.fill('.mng-inq[data-q="8"] [name="reply"]', 'אישרנו את החשבון.');
   await page.fill('.mng-inq[data-q="8"] [name="note"]', 'טופל בטלפון');
+  await page.fill('.mng-inq[data-q="9"] [name="reply"]', 'תשובה שעוד לא נשמרה');
   await page.click('.mng-inq[data-q="8"] button[value="done"]'); await drawn(page);
   await page.waitForSelector('.mng-note');
+  check('saving one answer keeps what was typed in another', await page.inputValue('.mng-inq[data-q="9"] [name="reply"]') === 'תשובה שעוד לא נשמרה');
   check('an answer is saved with the state (campus.admin_set_inquiry)', same(await lastRpc(page, 'admin_set_inquiry'), { p_id: 8, p_patch: { status: 'done', reply: 'אישרנו את החשבון.', note: 'טופל בטלפון' } }), await lastRpc(page, 'admin_set_inquiry'));
   check('the inquiry leaves the open list, and the numbers follow', await count(page, '.mng-inq') === 1 && /פתוחות \(1\)/.test(await text(page, '.mng-f')) && /טופלו \(2\)/.test(await text(page, '.mng-f')) && /1/.test(await text(page, '.mng-tabs a[href="#/manage/inbox"] .badge')));
   await page.click('.mng-f [data-v="done"]');

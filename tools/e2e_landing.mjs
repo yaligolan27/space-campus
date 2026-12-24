@@ -48,11 +48,12 @@ function check(name, ok, detail) { if (ok) pass++; else { fail++; console.log(' 
 if (SHOTS) await mkdir(SHOTS, { recursive: true });
 
 /* The stand-in for assets/campus-auth.js (the real file steps aside when window.CampusAuth is already there).
-   mode: 'go' = the sign-in starts and the browser would leave for Google, 'fail' = it is refused. note = the signed-in person. */
+   mode: 'go' = the sign-in starts and the browser would leave for Google, 'fail' = it is refused, 'inside' = the page
+   is open in the window of another app, where Google refuses to sign in. note = the signed-in person. */
 function standIn({ mode, note }) {
   window.__asked = [];
   window.CampusAuth = {
-    hint: function () { return note; },
+    hint: function () { return note; }, embedded: function () { return mode === 'inside'; },
     signIn: function (o) { window.__asked.push(o || {}); return mode === 'fail' ? Promise.reject(new Error('refused')) : new Promise(function () {}); }
   };
 }
@@ -88,6 +89,13 @@ const SAY = ['לומדים חלל מכל מקום', 'בקצב שלך', 'רואי
 
 /* ---------- 1. a visitor: a computer and a phone, the moving picture and the still one ---------- */
 const OPEN = /^\/(welcome\/|assets\/)/;
+
+/* What WhatsApp and the like show under a link to the campus: a title, a sentence and a picture that really is there */
+{
+  const head = await (await fetch(PAGE)).text(), og = (k) => (head.match(new RegExp(`<meta property="og:${k}" content="([^"]+)"`)) || [])[1] || '';
+  const pic = await fetch(BASE + new URL(og('image') || PAGE).pathname), kb = (await pic.arrayBuffer()).byteLength / 1024;
+  check('the preview of a link: title, sentence, full address and a picture of up to 300 KB', og('title') === 'קמפוס חלל' && /לומדים חלל/.test(og('description')) && /^https:\/\/.+\.jpg/.test(og('image')) && pic.ok && /jpeg/.test(pic.headers.get('content-type')) && kb > 20 && kb < 300, [og('title'), og('description'), og('image'), pic.status, pic.headers.get('content-type'), Math.round(kb)].join(' | '));
+}
 for (const [name, width, height, scheme, phone, moving] of [['computer-moving', 1440, 900, 'light', false, true], ['computer-still', 1440, 900, 'dark', false, false], ['phone-moving', 390, 844, 'dark', true, true], ['phone-still', 390, 844, 'light', true, false]]) {
   const v = await open({ width, height, scheme, phone, moving });
   check(name + ': ' + (moving ? 'the picture moves with the scroll' : 'less motion: the parts stand one under the other'), await v.page.evaluate(() => document.documentElement.classList.contains('trip')) === moving);
@@ -238,6 +246,12 @@ for (const [name, width, height, phone] of [['computer', 1000, 620, false], ['ph
   const kept = await f.page.waitForFunction(() => { try { return (JSON.parse(sessionStorage.getItem('campus-next') || 'null') || {}).to; } catch (e) { return null; } }, null, { timeout: 20000 }).then((h) => h.jsonValue(), () => null);
   check('way in: the account page remembers to continue to the campus', kept === '/', String(kept));
   await f.ctx.close();
+
+  /* the page was opened inside another app: Google would refuse there, so the button goes to the account page, which says what to do */
+  const app = await open({ auth: { mode: 'inside', note: null } });
+  const [told] = await Promise.all([app.page.waitForRequest((r) => r.isNavigationRequest() && /\/account\//.test(r.url()), { timeout: 40000 }).then((r) => r.url(), () => 'no request, ' + app.page.url()), app.page.click(HOME)]);
+  check('way in: inside another app the button leads to the account page and does not ask Google', told === WANT, told);
+  await app.ctx.close();
 
   const m = await open({ auth: { mode: 'go', note: { n: 'נועה', r: true, at: Date.now() + 1e9 } } });
   const back = await m.page.evaluate(() => { const a = document.querySelector('.first .go'); return { label: a.textContent.trim(), href: a.href, all: [...document.querySelectorAll('.go,.in')].every((x) => x.href === a.href), left: document.querySelectorAll('[data-signin]').length }; });
