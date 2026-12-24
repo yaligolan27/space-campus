@@ -4,6 +4,7 @@
     {"film": "hn05_t5", "lang": "en", "voice": "woman"},
     {"film": "hn05_t6", "lang": "en", "voice": "woman"},
     {"film": "hn05_sum", "lang": "en", "voice": "man"},
-    {"film": "hn06_opening", "lang": "en", "voice": "man"}
+    {"film": "hn06_opening", "lang": "en", "voice": "man"},
+    {"film": "hn07_t1", "lang": "en", "voice": "woman"}
   ]
 }
