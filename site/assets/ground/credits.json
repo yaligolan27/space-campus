@@ -5,5 +5,15 @@
   "fields-12km.webp": { "km": [12, 12], "by": "Contains modified Copernicus Sentinel data 2023 (Sentinel-2, 2023-07-14)", "license": "Copernicus open licence" },
   "fields-3km.webp": { "km": [3, 3], "by": "USDA NAIP / USGS", "license": "public domain" },
   "farm-1km.webp": { "km": [1, 1], "by": "USDA NAIP / USGS", "license": "public domain" },
-  "heat-march.webp": { "km": "the whole Earth, one point to a degree", "by": "NASA CERES EBAF, March 2018, through NASA GIBS", "license": "public domain", "about": "Red = heat that leaves, W/m2 x 0.6. Green = share of the sunlight that comes back, x 255. Read by courses/spaceeng/chapters/05-thermal/sims/01-heat.js" }
+  "heat-march.webp": { "km": "the whole Earth, one point to a degree", "by": "NASA CERES EBAF, March 2018, through NASA GIBS", "license": "public domain", "about": "Red = heat that leaves, W/m2 x 0.6. Green = share of the sunlight that comes back, x 255. Read by courses/spaceeng/chapters/05-thermal/sims/01-heat.js" },
+  "see-farm.webp": { "km": [5.6, 3.5], "by": "Contains modified Copernicus Sentinel data 2023 (Sentinel-2A, 2023-07-28), farms near Los Banos, California", "license": "Copernicus open licence", "about": "Six bands, one under another. Read by courses/spaceeng/chapters/07-observation/sims/01-eye.js, like every see-* picture" },
+  "see-island.webp": { "km": [1.32, 0.96], "by": "Contains modified Copernicus Sentinel data 2022 (Sentinel-2B, 2022-07-28), Landsat Island, Canada", "license": "Copernicus open licence" },
+  "see-harbor.webp": { "km": [0.33, 0.22], "by": "USDA NAIP / USGS, 2022-05-19, Santa Cruz harbour", "license": "public domain" },
+  "see-fire.webp": { "km": [48, 30], "by": "Contains modified Copernicus Sentinel data 2021 (Sentinel-2B, 2021-07-23), the Dixie Fire, California", "license": "Copernicus open licence" },
+  "see-flood.webp": { "km": [30.8, 22.2], "by": "Contains modified Copernicus Sentinel data 2024 (Sentinel-2 and Sentinel-1), Porto Alegre, Brazil", "license": "Copernicus open licence" },
+  "see-radar.webp": { "km": [30.8, 22.2], "by": "Contains modified Copernicus Sentinel data 2024 and 2025 (Sentinel-1, 2024-05-11 and 2025-05-12), Porto Alegre, Brazil", "license": "Copernicus open licence" },
+  "see-days.webp": { "km": "thirty days of July 2023, four places", "by": "NASA GIBS, MODIS on Terra", "license": "public domain" },
+  "see-shadow.webp": { "km": [0.36, 0.24], "by": "USDA NAIP / USGS, 2022-09-14, San Jacinto Monument, Texas", "license": "public domain" },
+  "see-tower.webp": { "km": [0.36, 0.24], "by": "USDA NAIP / USGS, 2023-09-01, Washington Monument", "license": "public domain" },
+  "see-valley.webp": { "km": "Yosemite valley, California", "by": "Contains modified Copernicus Sentinel data 2024 (Sentinel-2B, 2024-02-25)", "license": "Copernicus open licence" }
 }
