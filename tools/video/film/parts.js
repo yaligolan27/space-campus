@@ -364,6 +364,27 @@ part('sh-win', { c: '#10141c', r: 0.15, metal: 0.5 }, null, null, m);
     X.lineWidth = 38; X.strokeStyle = '#aeb8c8'; X.beginPath(); X.moveTo(120, 150); X.lineTo(tx - 46, 150); X.quadraticCurveTo(tx, 150, tx, 196); X.lineTo(tx, 214); X.stroke(); X.lineWidth = 10; X.strokeStyle = 'rgba(255,255,255,.55)'; X.beginPath(); X.moveTo(120, 141); X.lineTo(tx - 46, 141); X.stroke(); X.lineWidth = 14; X.strokeStyle = '#aeb8c8'; X.beginPath(); var hd = 38 * Math.cos(2.2 * (1 - tap)); X.moveTo(236, 132); X.lineTo(236, 98); X.moveTo(236 - hd, 92); X.lineTo(236 + hd, 92); X.stroke(); X.restore(); return lev;
   };
 
+  /* What the one who listens hears: noise everywhere, like grass that never stands still, and one voice that rises out of it, or drowns in it.
+     box [x, y, w, h]. sig: the height of the voice, noi: the height of the noise, both in parts of h. o: { c: colour of the voice, at: where the voice stands (0 to 1), wide: how wide it is (0 to 1),
+     al, line: 0 to 1 the dashed line on top of the noise, gap: 0 to 1 the arrow that shows by how much the voice stands out, calm: how much the grass moves } -> { x, base, noise, top }, places on the screen */
+  P.level = function (F, box, sig, noi, o) {
+    o = o || {}; if (o.al != null && o.al <= 0) return { x: 0, base: 0, noise: 0, top: 0 }; var X = F.x, C = F.C, x = box[0], y = box[1], w = box[2], h = box[3], b = y + h, n = Math.round(w / 7), at = x + w * (o.at == null ? 0.5 : o.at), sd = w * (o.wide || 0.03), T = F.t * (o.calm || 7), k = Math.floor(T), f = T - k, col = o.c || C.sun, i, g, pts = [], V = b - h * noi;
+    f = f * f * (3 - 2 * f); function raw(j) { var a = F.rnd(j, k), c = F.rnd(j, k + 1); return a + (c - a) * f; }
+    /* the noise of a place is the mean of its neighbours, so that it looks like grass and not like dust; the voice stands on the same ground: [x, height of the noise, height of the voice, of both] */
+    for (i = 0; i <= n; i++) { var q = 0.5 * raw(i) + 0.25 * raw(i - 1) + 0.25 * raw(i + 1), px = x + w * i / n, e = Math.min(1, i / (n * 0.05), (n - i) / (n * 0.05)), v = noi * (0.5 + 0.56 * q) * e, s = Math.exp(-Math.pow((px - at) / sd, 2) / 2) * sig * (0.95 + 0.08 * q); pts.push([px, b - h * v, b - h * s, b - h * Math.pow(Math.pow(v, 6) + Math.pow(s, 6), 1 / 6)]); }
+    function path(c, from, to) { var on = false; X.beginPath(); pts.forEach(function (p) { if (from != null && (p[0] < from || p[0] > to)) return; if (on) X.lineTo(p[0], p[c]); else X.moveTo(p[0], p[c]); on = true; }); }
+    function body(c) { path(c); X.lineTo(x + w, b); X.lineTo(x, b); X.closePath(); }
+    X.save(); X.lineJoin = 'round'; X.lineCap = 'round'; if (o.al != null) X.globalAlpha *= o.al;
+    if (sig > 0.01) { g = X.createLinearGradient(0, b - h * Math.max(sig, noi), 0, b); g.addColorStop(0, col); g.addColorStop(1, col + '66'); body(2); X.fillStyle = g; X.fill(); }
+    g = X.createLinearGradient(0, V, 0, b); g.addColorStop(0, 'rgba(112,138,182,.86)'); g.addColorStop(1, 'rgba(48,66,108,.72)'); body(1); X.fillStyle = g; X.fill(); path(1); X.strokeStyle = 'rgba(186,206,236,.95)'; X.lineWidth = 3; X.stroke();
+    /* the edge of the voice shines only where it stands out of the noise */
+    if (sig > noi * 0.75) { var r = sd * Math.sqrt(2 * Math.log(Math.max(1.02, sig / (noi * 0.72)))); X.save(); X.globalAlpha *= Math.min(1, (sig - noi * 0.75) / (noi * 0.4)); X.shadowColor = col; X.shadowBlur = 22; path(3, at - r, at + r); X.strokeStyle = col; X.lineWidth = 6; X.stroke(); X.restore(); }
+    X.strokeStyle = 'rgba(255,255,255,.28)'; X.lineWidth = 2; X.beginPath(); X.moveTo(x, b); X.lineTo(x + w, b); X.stroke();
+    if (o.line) { X.save(); X.globalAlpha *= o.line; X.setLineDash([12, 12]); X.strokeStyle = 'rgba(222,234,252,.95)'; X.lineWidth = 3; X.beginPath(); X.moveTo(x, V); X.lineTo(x + w, V); X.stroke(); X.restore(); }
+    var top = b - h * Math.max(sig, noi) * 0.98, ax = at + 4.2 * sd; if (o.gap && sig > noi * 1.12) { F.arrow([ax, V], [ax, top], C.w, 6, { al: o.gap }); X.save(); X.globalAlpha *= 0.7 * o.gap; X.setLineDash([4, 10]); X.strokeStyle = C.w; X.lineWidth = 3; X.beginPath(); X.moveTo(at + 0.6 * sd, top); X.lineTo(ax + 26, top); X.stroke(); X.restore(); }
+    X.restore(); return { x: at, base: b, noise: V, top: top, gap: ax };
+  };
+
   /* a rod of iron along x with a wire around it. on: 0 to 1, how much current flows */
   P.coil = function (on) {
     var S = window.Sat3, out = [], q = S.toZ([1, 0, 0]), k; on = on || 0;
