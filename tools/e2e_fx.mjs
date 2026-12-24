@@ -24,7 +24,8 @@
         slow says so and one that did not come can be asked for again; on a phone the film stands at the top and the photograph under it
     11. the sky of the learner on "my progress" (maslul/sky.js): a star whose chapter went on since the last visit grows once, and then
         the sky stands still; nothing moves at another visit, for whoever sees it for the first time, with "reduce motion", or when the
-        screen is drawn again by itself; the names stand apart, beside their stars, also after the window was turned
+        screen is drawn again by itself; the names and the note stand apart, on no star, also after the window was turned, in the light mode
+        too, where the sky is a round window, and for a learner who finished every chapter and has a result at every star
     12. a bar of the scroll that has a width of its own (Windows): nothing moves sideways between a long screen and a short one, and
         a screen that comes in has no such bar for a moment */
 import { createServer } from 'node:http';
@@ -521,17 +522,23 @@ if (want(10)) {
 if (want(11)) {
   const sizes = (p) => p.evaluate(() => [...document.querySelectorAll('.sky-me')].pop() && [...[...document.querySelectorAll('.sky-me')].pop().querySelectorAll('.sk-s')].map((e) => Math.round(e.getBoundingClientRect().width)).join());
   const kept = (p) => p.evaluate(() => (JSON.parse(localStorage.getItem('campus:sky')) || { c: {} }).c.apollo || null);
-  /* every name (on a narrow screen: every number) stands beside its own star, on no other one and on no star, and inside the window */
+  /* every name (on a narrow screen: every number) stands beside its own star, on no other one and on no star, and inside the window; so does the
+     note, what a star says (on a narrow screen: the name of the constellation, and not so near a number that it reads as the name of its chapter) */
   const apart = (p) => p.evaluate(() => {
-    const at = [...document.querySelectorAll('.sky-me .sk-s')].map((e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }), wide = getComputedStyle(document.querySelector('.sky-me')).position === 'fixed';
-    const say = document.querySelector('.mp-say').getBoundingClientRect(), n = [...document.querySelectorAll(wide ? '.mp-map li>*' : '.sky-me .sk-d')].map((e) => e.getBoundingClientRect()), far = (r, q) => Math.hypot(Math.max(r.left - q[0], 0, q[0] - r.right), Math.max(r.top - q[1], 0, q[1] - r.bottom)), bad = [];
+    const box = document.querySelector('.sky-me'), st = getComputedStyle(box), wide = st.position === 'fixed', v = (k) => parseFloat(st.getPropertyValue(k)) || 0, rim = wide && v('--wr'), bad = [];
+    const at = [...box.querySelectorAll('.sk-s')].map((e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }), rect = (e) => e.getBoundingClientRect(), far = (r, q) => Math.hypot(Math.max(r.left - q[0], 0, q[0] - r.right), Math.max(r.top - q[1], 0, q[1] - r.bottom));
+    const say = rect(document.querySelector('.mp-say')), n = [...document.querySelectorAll(wide ? '.mp-map li>*' : '.sky-me .sk-d')].map(rect), key = rect(document.querySelector(wide ? '.sk-n' : '.sk-b')), on = (r, q, x, y) => r.left < q.right - x && q.left < r.right - x && r.top < q.bottom - y && q.top < r.bottom - y;
+    const out = (r) => r.left < 0 || r.top < 0 || (wide ? r.right > say.left : r.bottom > say.top) || (rim && Math.max(...[r.left, r.right].flatMap((x) => [r.top, r.bottom].map((y) => Math.hypot(x - v('--wx'), y - v('--wy'))))) > rim);
     n.forEach((r, i) => {
       if (far(r, at[i]) > 30) bad.push(i + 1 + ' far from its star'); at.forEach((q, j) => { if (far(r, q) < (j === i ? 3 : 1)) bad.push(i + 1 + ' on star ' + (j + 1)); });
-      n.forEach((q, j) => { if (j > i && r.left < q.right - 6 && q.left < r.right - 6 && r.top < q.bottom - 5 && q.top < r.bottom - 5) bad.push(i + 1 + ' on ' + (j + 1)); });
-      if (r.left < 0 || r.top < 0 || (wide ? r.right > say.left : r.bottom > say.top)) bad.push(i + 1 + ' outside');
+      n.forEach((q, j) => { if (j > i && on(r, q, 6, 5)) bad.push(i + 1 + ' on ' + (j + 1)); });
+      if (out(r)) bad.push(i + 1 + ' outside'); if (on(key, r, wide ? 0 : -14, 0)) bad.push('the note on ' + (i + 1));
     });
+    if (!key.width) bad.push('no note'); else { if (out(key)) bad.push('the note outside'); at.forEach((q, i) => { if (far(key, q) < 8) bad.push('the note on star ' + (i + 1)); }); }
     return n.length ? bad : ['none'];
   });
+  /* a learner who finished every chapter: a result at every star */
+  const finished = () => J({ ...JSON.parse(record()), topics: Object.fromEntries(C.chapters.map((c, i) => [c.id, { lessons: Object.fromEntries(c.lessons.map((l) => [l.id, { done: ago(3) }])), test: { pass: true, score: 14 + i % 7, of: 20, at: ago(2) } }])) });
   const sky = async (width, was, o) => {
     const v = await open('#/me', { width, store: was ? { 'campus:sky': J({ acct: '', c: { apollo: was } }) } : {}, ...o }), p = v.page; await p.waitForSelector('.sky-me.on .sk-s', { state: 'attached', timeout: 8000 });
     const a = await sizes(p); await tick(p, 1900); const b = await sizes(p); await tick(p, 400);
@@ -560,9 +567,17 @@ if (want(11)) {
     check(w + 'nothing scrolls sideways, no errors', await sideways(p) <= 0 && !v.errors.length, v.errors.join(' | '));
     await v.ctx.close();
   }
-  for (const [width, height] of [[1000, 740], [1295, 600], [1912, 870]]) {       /* the narrowest wide screen, a low window, a large one */
-    const v = await open('#/me', { width }); await v.page.setViewportSize({ width, height }); await skyIn(v.page); await tick(v.page, 150); const bad = await apart(v.page), over = await v.page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
-    check(width + ' x ' + height + ', the sky: the names stand apart, and all of it is seen without scrolling', !bad.length && over <= 0, J([bad, over])); await v.ctx.close();
+  /* the narrowest wide screen, a low window, a large one, a very low one (there the results may be left out) and from it a phone; a learner on the way
+     and one who finished; dark and light */
+  for (const m of ['dark', 'light']) for (const all of [false, true]) {
+    const v = await open('#/me', { store: { 'campus:look': J({ m }), ...(all ? { 'etz7-state:solo': finished() } : {}) } }), p = v.page; await skyIn(p);
+    for (const [width, height] of [[1000, 740], [1295, 600], [1912, 870], [1100, 520], [390, 844]]) {
+      await p.setViewportSize({ width, height }); await tick(p, 200); const bad = await apart(p), w = width + ' x ' + height + ', ' + m + (all ? ', every chapter finished' : '') + ', the sky: ';
+      check(w + 'the names and the note stand apart', !bad.length, J(bad)); if (height === 520) continue;
+      const results = await p.evaluate(() => [...document.querySelectorAll('.mp-map small')].filter((e) => e.offsetWidth).length), over = width > 760 ? await p.evaluate(() => document.documentElement.scrollHeight - innerHeight) : 0;
+      check(w + 'every result is there, and all of it is seen without scrolling', results === (all ? C.chapters.length : 2) && over <= 0, J([results, over]));
+    }
+    check(m + (all ? ', every chapter finished' : '') + ', the sky: no errors', !v.errors.length, v.errors.join(' | ')); await v.ctx.close();
   }
   const first = await sky(1440); check('the sky, seen for the first time: it is simply there', first.a === first.b && first.kept && first.kept[2] === 30, J([first.a, first.b])); await first.ctx.close();
   const calm = await sky(1440, small, { still: true }); check('the sky with "reduce motion": it is simply there', calm.a === calm.b && calm.b === first.b, J([calm.a, calm.b])); await calm.ctx.close();

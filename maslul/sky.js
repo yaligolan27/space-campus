@@ -44,26 +44,34 @@
      names. Again after every change of the window, and when the font has come */
   function fit() {
     var v = NOW; if (!v || !v.box.isConnected || !v.main.isConnected) return;
-    var f = v.sky, box = v.box, say = v.main.querySelector('.mp-say').getBoundingClientRect(), top = D.getElementById('bar').offsetHeight, W = box.clientWidth, H = window.innerHeight, a, w, q, e, z, cx, cy, k, at, xs, ys, x0, x1, y0, y1, foot;
+    var f = v.sky, box = v.box, say = v.main.querySelector('.mp-say').getBoundingClientRect(), top = D.getElementById('bar').offsetHeight, W = box.clientWidth, H = window.innerHeight, foot = H, w, q, e, k, z, cx, cy, at;
     var head = getComputedStyle(box).position === 'absolute', low = H < 700;      /* head: a narrow screen, and the sky is the head of the page */
-    xs = f.p.map(function (p) { return p[0]; }); ys = f.p.map(function (p) { return p[1]; });
-    x0 = Math.min.apply(0, xs); x1 = Math.max.apply(0, xs); y0 = Math.min.apply(0, ys); y1 = Math.max.apply(0, ys);
-    if (head) { foot = say.top + window.scrollY; a = { l: 34, t: top + 14, r: W - 34, b: foot - 46 }; }
-    else { foot = H; a = { l: Math.max(96, W * .06), t: top + (low ? 40 : 66), r: say.left - 150, b: H - (low ? 74 : 104) }; }
-    if (head) box.style.setProperty('--lb', foot - 14 + 'px');      /* the light mode: how low its window comes (light.css) */
+    if (head) { foot = say.top + window.scrollY; box.style.setProperty('--lb', foot - 14 + 'px'); }      /* the light mode: how low its window comes (light.css) */
     w = glass(box, W);
-    if (w) { q = inside(f.p, w, { l: 24, t: head ? top + 10 : w.y - w.r, r: W - 24, b: head ? foot : H - (low ? 34 : 56) }, head ? 30 : w.r * .2, head ? 99 : 46); z = q[0]; cx = q[1]; cy = q[2]; }
-    else { z = Math.max(4, Math.min((a.r - a.l) / (x1 - x0), (a.b - a.t) / (y1 - y0), head ? 99 : 46)); cx = (a.l + a.r) / 2 - z * (x0 + x1) / 2; cy = (a.t + a.b) / 2 - z * (y0 + y1) / 2; }
+    function stands(m) {      /* [the scale of the constellation, where its middle stands], .at: every star */
+      var q = w ? inside(f.p, w, { l: 24, t: head ? top + 10 : w.y - w.r, r: W - 24, b: head ? foot : H - 96 }, m, head ? 99 : 46) :
+        middle(f.p, head ? { l: 34, t: top + 14, r: W - 34, b: foot - 46 } : { l: Math.max(96, W * .06) + m, t: top + (low ? 40 : 66), r: say.left - 150 - m, b: H - (low ? 74 : 104) }, head ? 99 : 46);
+      q.at = f.p.map(function (p) { return [q[1] + p[0] * q[0], q[2] + p[1] * q[0]]; }); return q;
+    }
+    q = head ? stands(30) : beside(v.main, f, stands, { l: 14, t: top - 4, r: say.left - 14, b: H - 10, w: w }); z = q[0]; cx = q[1]; cy = q[2]; at = q.at;
     /* the photograph reaches every edge of what is seen: where it would not, it is a little larger than its stars */
     e = w ? { l: Math.max(0, w.x - w.r), t: Math.max(0, w.y - w.r), r: Math.min(W, w.x + w.r), b: Math.min(box.clientHeight, w.y + w.r) } : { l: 0, t: 0, r: head ? W : Math.min(W, say.left + 170), b: box.clientHeight };
     k = Math.max(z / f.px, (cx - e.l) / f.at[0], (cy - e.t) / f.at[1], (e.r - cx) / (f.size[0] - f.at[0]), (e.b - cy) / (f.size[1] - f.at[1]));
     box.querySelector('.sk-p').style.cssText += ';width:' + f.size[0] * k + 'px;height:' + f.size[1] * k + 'px;left:' + (cx - f.at[0] * k) + 'px;top:' + (cy - f.at[1] * k) + 'px';
     box.style.setProperty('--z', head ? clamp(W / 620, .62, .9) : clamp(z / f.px, .75, 1.15));
-    at = f.p.map(function (p) { return [cx + p[0] * z, cy + p[1] * z]; });
     box.querySelector('.sk-l').innerHTML = f.l.map(function (l) { return line(at[l[0]], at[l[1]], lit(v.ch[l[0]], v.ch[l[1]], l[1] > l[0]), head ? 10 : 15); }).join('');
-    [].forEach.call(box.querySelectorAll('.sk-s'), function (s, i) { s.style.left = at[i][0] + 'px'; s.style.top = at[i][1] + 'px'; });
-    if (head) { numbers(box.querySelectorAll('.sk-d'), at, f.l, { l: 6, t: top - 12, r: W - 6, b: foot, w: w }); corner(box.querySelector('.sk-b'), at, f.l, { l: 6, t: top - 10, r: W + 6, b: foot + 2, w: w }, 24, 1); [].forEach.call(v.main.querySelectorAll('.mp-map li,.mp-map li>*,.sk-n'), function (e) { e.hidden = false; e.style.cssText = ''; }); }      /* a list again: nothing stays of where the names stood beside their stars */
-    else { k = { l: 14, t: top - 4, r: say.left - 14, b: H - 10, w: w }; names([].slice.call(v.main.querySelectorAll('.mp-map li')), at, f.l, k, corner(v.main.querySelector('.sk-n'), at, f.l, k, 60, 0)); }
+    [].forEach.call(box.querySelectorAll('.sk-s'), function (s, i) { put(s, at[i]); });
+    if (head) {
+      q = numbers(box.querySelectorAll('.sk-d'), at, f.l, { l: 6, t: top - 12, r: W - 6, b: foot, w: w });
+      e = box.querySelector('.sk-b'); k = { l: 6, t: top - 10, r: W + 6, b: foot + 2, w: w }; put(e, corner(e, at, f.l, k, 24, !w, w && q, 34) || corner(e, at, f.l, k, 24, !w));      /* in a round window it stands clear of the numbers: beside one of them it would read as its name */
+      v.main.querySelector('.mp-map').classList.remove('brief'); [].forEach.call(v.main.querySelectorAll('.mp-map li,.mp-map li>*,.sk-n'), function (e) { e.hidden = false; e.style.cssText = ''; });      /* a list again: nothing stays of where the names stood beside their stars */
+    }
+  }
+  function put(el, p) { el.style.left = p[0] + 'px'; el.style.top = p[1] + 'px'; }
+  /* the largest constellation that is inside a, in the middle of it: [its scale, where its middle stands] */
+  function middle(p, a, most) {
+    var xs = p.map(function (q) { return q[0]; }), ys = p.map(function (q) { return q[1]; }), x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs), y0 = Math.min.apply(0, ys), y1 = Math.max.apply(0, ys);
+    var z = Math.max(4, Math.min((a.r - a.l) / (x1 - x0), (a.b - a.t) / (y1 - y0), most)); return [z, (a.l + a.r) / 2 - z * (x0 + x1) / 2, (a.t + a.b) / 2 - z * (y0 + y1) / 2];
   }
   /* the light mode: the sky is seen through a round window (--wx, --wy, --wr of .sky-me, light.css), and what stands in it stays inside it */
   function glass(box, W) {
@@ -94,63 +102,101 @@
     function part(len, cls) { return '<line x1="' + (p[0] + x * gap).toFixed(1) + '" y1="' + (p[1] + y * gap).toFixed(1) + '" x2="' + (p[0] + x * (gap + len)).toFixed(1) + '" y2="' + (p[1] + y * (gap + len)).toFixed(1) + '" class="' + cls + '"/>'; }
     return part(n, 'l0') + (on ? part(n * on, 'l1') : '');
   }
-  /* the name of the constellation (and on a wide screen what a star says) stands in a corner of the sky r where no star and no line is nearer
-     than free. The lower ones first, beginning at the right, or at the left. A round window has no corners: there it is the lowest place inside it */
-  function corner(el, at, lines, r, free, left) {
+  /* the name of the constellation (and on a wide screen what a star says) stands in a corner of the sky r where no star and no line is nearer than
+     free. The lower ones first, beginning at the right, or at the left. A round window has no corners: there it is the lowest place inside it.
+     taken: the names, when they stand already: then it is the lowest place between them, at least gap from each, or none */
+  function corner(el, at, lines, r, free, left, taken, gap) {
     var w = el.offsetWidth, h = el.offsetHeight, x0 = r.l + 14, x1 = r.r - 26 - w, y0 = r.t + 14, y1 = r.b - 14 - h, to = [[left ? x0 : x1, y1], [left ? x1 : x0, y1], [x0, y0], [x1, y0]], best = to[0], far = -1, i, j;
-    if (r.w) for (to = [], j = y1; j > y0; j -= 12) for (i = 0; x0 + i < x1; i += 12) to.push([left ? x0 + i : x1 - i, j]);
+    if (r.w || taken) for (to = [], j = y1; j > y0; j -= 12) for (i = 0; x0 + i < x1; i += 12) to.push([left ? x0 + i : x1 - i, j]);
     to.forEach(function (c) {
-      var d = Infinity; if (far >= free || beyond([c[0], c[1], w, h], r.w, 22)) return;
+      var d = Infinity; if (far >= free || beyond([c[0], c[1], w, h], r.w, 22) || (taken || []).some(function (q) { return c[0] < q[0] + q[2] + gap && c[0] + w > q[0] - gap && c[1] < q[1] + q[3] + 10 && c[1] + h > q[1] - 10; })) return;
       lines.forEach(function (l) { for (var k = 0, x, y; k <= 20; k++) { x = at[l[0]][0] + (at[l[1]][0] - at[l[0]][0]) * k / 20; y = at[l[0]][1] + (at[l[1]][1] - at[l[0]][1]) * k / 20; d = Math.min(d, Math.hypot(Math.max(c[0] - x, 0, x - c[0] - w), Math.max(c[1] - y, 0, y - c[1] - h))); } });
       if (d > far) { far = d; best = c; }
     });
-    el.style.left = best[0] + 'px'; el.style.top = best[1] + 'px'; return el;
+    return taken && far < 24 ? null : best.concat(w, h);
   }
   function wide(e) {                             /* of the words themselves: a name of two lines leaves its box partly empty */
     var r = D.createRange(), w = 0; [].forEach.call(e.querySelectorAll('b,small'), function (x) { r.selectNodeContents(x); w = Math.max(w, r.getBoundingClientRect().width); }); return Math.ceil(w);
   }
-  /* What is written at a star (the name of its chapter, on a narrow screen its number) stands on one of its eight sides: where it covers no other
-     one, no star and no line, and stays inside r. Each looks for its best side while the others stand, a few times round, from every side as a
-     beginning, and the best end is taken. size: [width, height] of each, g: how far from the star [sideways, up and down, at a corner x, y],
-     keep: a place that is taken. It returns [left, top, width, height, side] of each */
-  var AT = ['r', 'l', 'b', 't', 'br', 'bl', 'tr', 'tl'];
+  /* What is written at a star (the name of its chapter, on a narrow screen its number) stands beside it, where it covers no other one, no star and
+     no line, and stays inside r: at one of its sides, in the middle of it or a little along it, or at one of its corners. Every two of them look
+     together for the best places that the others leave them, until none finds a better one: two that stand in each other's way would not find it one
+     by one. size: the shapes that each of them can take, [[width, height, how much less it is liked], ...]. g: how far from the star [sideways, up
+     and down, at a corner x, y]. keep: a place that is taken. It returns [left, top, width, height, how its words are aligned] of each, and .bad:
+     how much is still covered */
   function places(size, at, lines, r, g, keep) {
-    var n = size.length, pick, end, least = Infinity, dots = [];
-    lines.forEach(function (l) { for (var k = 1; k < 40; k++) dots.push([at[l[0]][0] + (at[l[1]][0] - at[l[0]][0]) * k / 40, at[l[0]][1] + (at[l[1]][1] - at[l[0]][1]) * k / 40]); });
-    function rect(i, s) {
-      var w = size[i][0], h = size[i][1], x = at[i][0], y = at[i][1];
-      return s === 'r' ? [x + g[0], y - h / 2, w, h] : s === 'l' ? [x - g[0] - w, y - h / 2, w, h] : s === 'b' ? [x - w / 2, y + g[1], w, h] : s === 't' ? [x - w / 2, y - g[1] - h, w, h] :
-        s === 'br' ? [x + g[2], y + g[3], w, h] : s === 'bl' ? [x - g[2] - w, y + g[3], w, h] : s === 'tr' ? [x + g[2], y - g[3] - h, w, h] : [x - g[2] - w, y - g[3] - h, w, h];
-    }
-    function meet(a, b, p) { return Math.max(0, Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0]) + p) * Math.max(0, Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]) + p); }
-    function cost(i, s) {
-      var q = rect(i, s), v = AT.indexOf(s) * 12, j;
-      v += 400 * (Math.max(0, r.l - q[0]) + Math.max(0, q[0] + q[2] - r.r) + Math.max(0, r.t - q[1]) + Math.max(0, q[1] + q[3] - r.b) + beyond(q, r.w, 10));
-      if (keep) v += 3 * meet(q, keep, 8);
-      for (j = 0; j < n; j++) if (j !== i) v += 3 * meet(q, rect(j, pick[j]), 6);
-      for (j = 0; j < at.length; j++) if (j !== i) v += 2.2 * meet(q, [at[j][0] - 13, at[j][1] - 13, 26, 26], 0);
-      for (j = 0; j < dots.length; j++) if (dots[j][0] > q[0] - 2 && dots[j][0] < q[0] + q[2] + 2 && dots[j][1] > q[1] + 1 && dots[j][1] < q[1] + q[3] - 1) v += 60;
+    var n = size.length, dots = [], all, pick, moved, t, i, j;
+    lines.forEach(function (l) { for (var k = 1; k < 20; k++) dots.push([at[l[0]][0] + (at[l[1]][0] - at[l[0]][0]) * k / 20, at[l[0]][1] + (at[l[1]][1] - at[l[0]][1]) * k / 20]); });
+    function meet(a, b, p) { var x = Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0]) + p, y = Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]) + p; return x > 0 && y > 0 ? 3 * x * y : 0; }
+    function alone(q, i) {
+      var v = 400 * (Math.max(0, r.l - q[0]) + Math.max(0, q[0] + q[2] - r.r) + Math.max(0, r.t - q[1]) + Math.max(0, q[1] + q[3] - r.b) + beyond(q, r.w, 10)) + (keep ? meet(q, keep, 8) : 0);
+      at.forEach(function (p, j) { if (j !== i) v += meet(q, [p[0] - 12, p[1] - 12, 24, 24], 0); });
+      dots.forEach(function (d) { if (d[0] > q[0] - 2 && d[0] < q[0] + q[2] + 2 && d[1] > q[1] + 1 && d[1] < q[1] + q[3] - 1) v += 120; });
       return v;
     }
-    AT.forEach(function (s0) {
-      var sum = 0, t, i, best, w; pick = size.map(function () { return s0; });
-      function look(s) { var v = cost(i, s); if (v < best) { best = v; w = s; } }
-      for (t = 0; t < 6; t++) for (sum = i = 0; i < n; i++) { best = Infinity; w = pick[i]; AT.forEach(look); pick[i] = w; sum += best; }
-      if (sum < least) { least = sum; end = pick; }
+    all = size.map(function (shapes, i) {
+      var to = [], x = at[i][0], y = at[i][1];
+      shapes.forEach(function (s) {
+        var w = s[0], h = s[1];
+        function add(dx, dy, lean, v) { var q = [x + dx, y + dy, w, h, lean]; q.like = v + (s[2] || 0); q.v = alone(q, i) + q.like; to.push(q); }
+        [0, -.2, .2, -.4, .4].forEach(function (k, j) {
+          var lean = k > .3 ? 'left' : k < -.3 ? 'right' : 'center';
+          add(g[0], (k - .5) * h, 'left', 8 * j); add(-g[0] - w, (k - .5) * h, 'right', 12 + 8 * j);
+          add((k - .5) * w, g[1], lean, 24 + 8 * j); add((k - .5) * w, -g[1] - h, lean, 36 + 8 * j);
+        });
+        add(g[2], g[3], 'left', 48); add(-g[2] - w, g[3], 'right', 60); add(g[2], -g[3] - h, 'left', 72); add(-g[2] - w, -g[3] - h, 'right', 84);
+      });
+      return to.sort(function (a, b) { return a.v - b.v; }).slice(0, 36);
     });
-    return end.map(function (s, i) { return rect(i, s).concat(s); });
+    pick = all.map(function (to) { return to[0]; });
+    function sum(i, q, but) { var v = q.v, k; for (k = 0; k < n; k++) if (k !== i && k !== but) v += meet(q, pick[k], 6); return v; }
+    function two(i, j) {
+      var a = all[i].map(function (q) { return sum(i, q, j); }), b = all[j].map(function (q) { return sum(j, q, i); }), x = pick[i], y = pick[j], was = sum(i, x, j) + sum(j, y) - .01, best = was;
+      all[i].forEach(function (p, m) { if (a[m] < best) all[j].forEach(function (q, k) { var v = a[m] + b[k]; if (v < best && (v += meet(p, q, 6)) < best) { best = v; x = p; y = q; } }); });
+      pick[i] = x; pick[j] = y; return best < was;
+    }
+    for (moved = true, t = 0; moved && t < 8; t++) for (moved = false, i = 1; i < n; i++) for (j = 0; j < i; j++) moved = two(i, j) || moved;
+    pick.bad = pick.reduce(function (v, q, i) { return v + sum(i, q) - q.like; }, 0); return pick;
   }
-  function names(li, at, lines, r, key) {
-    var k = key.offsetWidth ? key.getBoundingClientRect() : null, a; li.forEach(function (e, i) { e.hidden = i >= at.length; }); li = li.slice(0, at.length); if (!li.length) return;
-    a = li.map(function (e) { var w = e.firstChild; w.style.width = ''; w.style.width = wide(w) + 12 + 'px'; return [w.offsetWidth, w.offsetHeight]; });
-    places(a, at, lines, r, [17, 14, 7, 9], k && [k.left, k.top, k.width, k.height]).forEach(function (q, i) {
-      li[i].style.left = at[i][0] + 'px'; li[i].style.top = at[i][1] + 'px';
-      li[i].firstChild.style.cssText = 'width:' + q[2] + 'px;--x:' + (q[0] - at[i][0]) + 'px;--y:' + (q[1] - at[i][1]) + 'px;text-align:' + (/r$/.test(q[4]) ? 'left' : /l$/.test(q[4]) ? 'right' : 'center');
+  /* A wide screen: the names beside their stars, and the note, what a star says. In the dark the note has its corner, and the names keep away from it.
+     Where that leaves no room for them, and in a round window, the names stand first and the note finds its place between them, narrower if it has to.
+     Where something is still covered the constellation is a little larger or smaller, and at last the names stand without the results. The first way
+     in which all of it is clean is taken, or the best one. stands(m): the constellation with m more around it. It returns the one that was taken */
+  function beside(main, f, stands, r) {
+    var map = main.querySelector('.mp-map'), li = [].slice.call(map.children), key = main.querySelector('.sk-n'), best = null;
+    li.forEach(function (e, i) { e.hidden = i >= f.p.length; }); li = li.slice(0, f.p.length); key.hidden = false;
+    function note(q, most, taken, gap) { key.style.maxWidth = most; var c = corner(key, q.at, f.l, r, 60, 0, taken, gap); if (c) c.most = most; return c; }
+    [false, true].some(function (brief) {
+      var size = shapes(map, li, brief);
+      (r.w ? [.2, .14, .26, .1].map(function (m) { return r.w.r * m; }) : [0, -36, 30]).some(function (m) {
+        var q = stands(m);
+        return (r.w ? [true] : [false, true]).some(function (after) {
+          var c = after ? null : note(q, ''), n = places(size, q.at, f.l, r, [17, 14, 7, 9], c), bad;
+          c = c || note(q, '', n, 34) || note(q, '200px', n, 34) || note(q, '', n, 14) || note(q, '200px', n, 14); bad = n.bad + (c ? 0 : 400) + (brief ? 900 : 0);
+          if (!best || bad < best.bad) { best = q; best.bad = bad; best.names = n; best.brief = brief; best.note = c; }
+          return c && n.bad < 500;
+        });
+      });
+      return best.names.bad < 500;
     });
+    map.classList.toggle('brief', best.brief);
+    best.names.forEach(function (n, i) {
+      put(li[i], best.at[i]); li[i].firstChild.style.cssText = 'width:' + n[2] + 'px;max-width:none;--x:' + (n[0] - best.at[i][0]) + 'px;--y:' + (n[1] - best.at[i][1]) + 'px;text-align:' + n[4];
+    });
+    key.hidden = !best.note; if (best.note) { key.style.maxWidth = best.note.most; put(key, best.note); } return best;
+  }
+  /* how large each name is: in two lines, and where that finds no room in a long one or in three short ones */
+  function shapes(map, li, brief) {
+    var size = li.map(function () { return []; }); map.classList.toggle('brief', brief);
+    [['', 0], ['250px', 25], ['128px', 70]].forEach(function (most) {
+      li.forEach(function (e) { e.firstChild.style.width = ''; e.firstChild.style.maxWidth = most[0]; });
+      li.map(function (e) { return [wide(e.firstChild) + 12, e.firstChild.offsetHeight, most[1]]; }).forEach(function (s, i) { if (!size[i].some(function (o) { return Math.abs(o[0] - s[0]) < 4; })) size[i].push(s); });
+    });
+    return size;
   }
   function numbers(el, at, lines, r) {
-    el = [].slice.call(el); if (!el.length) return;
-    places(el.map(function (e) { return [e.offsetWidth, e.offsetHeight]; }), at, lines, r, [11, 9, 6, 6]).forEach(function (q, i) { el[i].style.left = q[0] + 'px'; el[i].style.top = q[1] + 'px'; });
+    el = [].slice.call(el); if (!el.length) return [];
+    var q = places(el.map(function (e) { return [[e.offsetWidth, e.offsetHeight]]; }), at, lines, r, [11, 9, 6, 6]); q.forEach(function (p, i) { put(el[i], p); }); return q;
   }
   window.addEventListener('resize', fit);
   if (D.fonts && D.fonts.ready) D.fonts.ready.then(fit);
