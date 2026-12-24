@@ -449,6 +449,11 @@ if (want(10)) {
     await to('#/course/apollo'); await tick(p, 120); await to('#/me'); await tick(p, 60); await to('#/'); await tick(p, 1500);
     check(w + 'three screens in a hurry leave nothing behind', await left() === 0 && await p.locator('#bg img.on').count() === 1, String(await left()));
     check(w + 'no errors', !v.errors.length, v.errors.join(' | '));
+    await v.ctx.route('**/assets/chapters/hn*', (r) => r.abort());                   /* the photograph of the next screen does not come */
+    await to('#/me'); await tick(p, 1300); await to('#/course/spaceeng'); await tick(p, 1300);
+    check(w + 'a photograph that does not come leaves nothing of the sky over the next screen', await left() === 0, String(await left()));
+    await to('#/course/apollo'); await tick(p, 1300); await to('#/course/spaceeng'); await tick(p, 1300);
+    check(w + 'nor the shade of the course before, whose photograph stays', await left() === 0 && /chapters\/ap/.test(await p.locator('#bg img.on').getAttribute('src').catch(() => '')), String(await left()));
     await v.ctx.close();
   }
   for (const width of [1440, 390]) {             /* the first press of a new learner */

@@ -778,7 +778,11 @@
     mine = ++BG_TURN; if (last && (sh = shadeStays())) was.push(sh);
     function show() {
       if (mine !== BG_TURN) return;
-      if (!im.naturalWidth) { im.remove(); return; }      /* it did not come: the one before stays */
+      if (!im.naturalWidth) {                    /* it did not come: the photograph before stays, and what leaves() put over it goes */
+        im.remove(); was = was.filter(function (o) { return /\b(shade|sky-was)\b/.test(o.className); });
+        was.forEach(function (o) { if (/shade/.test(o.className)) o.classList.add('off'); else o.classList.remove('on'); });
+        setTimeout(function () { was.forEach(function (o) { o.remove(); }); }, 520); return;
+      }
       var b = from && !still() && (from.isConnected ? from.getBoundingClientRect() : 'left' in from && from), g, r;
       if (b && b.width) {
         g = im.getBoundingClientRect(); r = Math.min(g.width, g.height) / 2;
@@ -912,7 +916,7 @@
     var P = bare ? [] : places(pr), M = menuRows(), on = hereIn(P), at = on < 0 ? hereIn(M) : -1;
     var n = (hint() || {}).n || '', w = roleWord();
     function row(cls, r, me) { return '<a class="' + cls + '" href="' + r.u + '"' + (r.m ? ' data-m="' + r.m + '"' : '') + (me ? ' aria-current="page"' : '') + '>' + esc(r.n) + (r.b || '') + '</a>'; }
-    return '<header class="bar" id="bar"><a class="brand" href="' + SP.home + '">' + (SP.sys ? MARK + '<b>אפולו</b>' : LOGO) + '</a>' + EMBLEMS +
+    return '<header class="bar" id="bar" data-n="' + P.length + '"><a class="brand" href="' + SP.home + '">' + (SP.sys ? MARK + '<b>אפולו</b>' : LOGO) + '</a>' + EMBLEMS +
       (bare ? '' : '<nav class="nav only-d" aria-label="ניווט ראשי">' + P.map(function (r, i) { return row('nav-i', r, i === on); }).join('') + '</nav>') +
       '<div class="who"><button type="button" class="av" data-who aria-expanded="false" aria-controls="whoMenu" aria-label="' + esc(n ? 'החשבון של ' + n : 'החשבון שלי') + '">' + letter() + '</button>' +
       '<div class="menu" id="whoMenu" hidden>' + (n || w ? '<p class="menu-h"><b>' + esc(n || 'החשבון שלי') + '</b>' + (w ? '<small>' + esc(w) + '</small>' : '') + '</p>' : '') +

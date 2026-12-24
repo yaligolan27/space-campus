@@ -2654,6 +2654,7 @@ if (on('10e', 'Riki')) {
 
 /* ---------- 11. widths ---------- */
 if (on('11', 'widths')) {
+  const J = JSON.stringify;
   const PAGES = ['/maslul/', '/maslul/#/course/apollo', '/maslul/#/in-person', '/maslul/#/sys', '/maslul/#/sys/course', '/maslul/#/sys/schedule', '/maslul/#/sys/practice', '/maslul/#/sys/checkin', '/maslul/#/practice', '/maslul/#/me', '/maslul/#/courses', '/maslul/#/settings',
     '/maslul/#/sys/practice/go', '/maslul/' + lessonHash(ch2, ch2.lessons[2]), '/maslul/#/exam/' + ch1.id, '/maslul/#/sys/me', '/maslul/#/sys/riki', '/maslul/#/sys/riki/apollo-01/t2'];
   /* what a screen shows once it is ready; a screen that never gets there fails here, and not somewhere below */
@@ -2662,6 +2663,12 @@ if (on('11', 'widths')) {
   const CUT = '.btn, .lnk, .link, .nav-i, .tab, .av, .crs, .day, .now, .win, .chs button, .tps a, .opt, .fold > summary, .lk, .mc-l a, .mc-l button, .me-p h2, .me-gs a, .nn, .ch-i, .tr-w, .sc-days button, .sc-bh h2, .ci-now, .hd li, .rk-row, .rk-per, .rk-next, .les-top a, .les-top button, .les-1 button';
   const WIDTHS = [320, 360, 375, 390, 414, 480, 600, 700, 760, 761, 820, 900, 1024, 1100, 1180, 1280, 1440, 1920], ALL = [320, 390, 760, 761, 1024, 1440];
   const jobs = WIDTHS.flatMap((width) => (ALL.includes(width) ? PAGES : PAGES.slice(0, 7)).map((path) => [width, path]));
+  /* the bar at the top: is there air between the name, the emblems, the places and the letter of the learner, and are the emblems there */
+  const topOf = (p) => p.evaluate(() => {
+    const bar = document.getElementById('bar'); if (!bar) return null;
+    const at = ['.brand', '.emblems', '.nav', '.who'].map((q) => bar.querySelector(q)).filter((e) => e && e.offsetWidth), nav = bar.querySelector('.nav');
+    return { emblems: !!bar.querySelector('.emblems').offsetWidth, air: Math.round(Math.min(...at.slice(1).map((e, i) => at[i].getBoundingClientRect().left - e.getBoundingClientRect().right), nav && nav.scrollWidth > nav.clientWidth + 1 ? -1 : 99)), places: +bar.dataset.n };
+  });
   async function one([width, path]) {
     const v = await open(path, { width, store: Object.assign({ 'etz7-state:solo': partway() }, /sys\/practice/.test(path) ? rvRec() : /sys\/me/.test(path) ? meRec() : {}), cal: calendar(), att: HERE, more: { me: ME_ACCT } });
     const sel = READY.find(([re]) => re.test(path))[1];
@@ -2688,12 +2695,22 @@ if (on('11', 'widths')) {
       return out;
     }, CUT);
     check(`${width} ${path}: no button or card is cut`, cut.length === 0, cut.join(' | '));
+    const top = await topOf(v.page);
+    if (top) check(`${width} ${path}: the emblems stand beside the name, and nothing in the bar touches anything`, top.air >= 8 && (top.emblems || (width > 760 && width <= 860)), J(top));
     check(`${width} ${path}: no errors`, v.errors.length === 0, v.errors.join(' | '));
     check(`${width} ${path}: every file comes from the site itself`, v.outside.filter((o) => !(/sys\/riki/.test(path) && o === RIKI_SVC)).length === 0, v.outside.join(' '));
     await v.ctx.close();
   }
   /* three at a time: each opens a browser window of its own */
   await Promise.all([0, 1, 2].map(async () => { while (jobs.length) await one(jobs.shift()); }));
+  /* the bars with the most places: the emblems leave them only where there is no room */
+  for (const [path, places, from] of [['/maslul/', 4, 861], ['/maslul/#/sys', 6, 1131]]) {
+    const v = await open(path, { note: BOSS, store: { 'etz7-state:solo': partway() } }), seen = [];
+    await v.page.waitForSelector('#bar .nav-i');
+    for (const width of [768, 820, 861, 980, 981, 1060, 1131, 1240, 1300]) { await v.page.setViewportSize({ width, height: 900 }); const t = await topOf(v.page); if (t.places !== places || t.air < 8 || t.emblems !== width >= from) seen.push([width, t]); }
+    check(places + ' places in the bar: nothing touches anything, and the emblems are there from ' + from + ' pixels', !seen.length, J(seen));
+    await v.ctx.close();
+  }
 }
 
 

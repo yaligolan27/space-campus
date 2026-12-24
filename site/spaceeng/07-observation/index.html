@@ -1641,7 +1641,6 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   :root[data-ui=new] .door .signin{margin:0 0 auto}
 }
 @media (max-width:374px){:root[data-ui=new].way-in:not(.going) .topbar .brand .logo-word{height:26px}:root[data-ui=new].way-in:not(.going) .topbar .emblems img{height:19px}}
-@media (min-width:761px) and (max-width:1240px){:root[data-ui=new].going .topbar .emblems{display:none}}
 @media (min-width:761px) and (max-height:700px){:root[data-ui=new].going .topbar{height:66px}}
 
 /* ---------- 11. the account page of somebody who is signed in ----------
@@ -3837,7 +3836,8 @@ window.ApolloKitLand = [
   K.clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
   K.narrow = function () { return (window.innerWidth || 1000) < 560; };   // a phone-width page: a few figures then ask for a taller canvas
   K.wrap = function (l) { return ((l + 180) % 360 + 360) % 360 - 180; };
-  K.fmt = function (n, d) { return n.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
+  var FMT = {};                /* one for every number of digits: a picture writes many numbers in every frame, and making the writer costs far more than using it */
+  K.fmt = function (n, d) { d = d || 0; return (FMT[d] || (FMT[d] = new Intl.NumberFormat('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }))).format(n); };
   /* Duration in words, for readouts: minutes up to three hours, hours and minutes above. */
   K.dur = function (sec) {
     if (sec < 3 * 3600) return K.fmt(sec / 60, 1) + ' דקות';
