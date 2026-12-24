@@ -17,6 +17,7 @@
   --touch:color-mix(in srgb,var(--ink) 9%,transparent);   /* under the pointer */
   --pad:clamp(20px,3.4vw,52px);                           /* from the edge of the window to the words */
   --barh:84px;--foot:0px;                                 /* the bar on top; the tab bar at the foot of a phone */
+  --note:#E02B35;                                         /* the red circle of what waits (.badge), the same in every look: white digits on it are easy to read */
   --glass-a:100%;--glass-f:none;
   color-scheme:dark;
 }
@@ -109,8 +110,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .chip.vio{color:var(--vioi)}
 .chip.ok{color:var(--oki)}
 .chip .ic{width:16px;height:16px}
-.badge{min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--sun);color:var(--on-sun);font-weight:600;font-size:13px;line-height:1;display:inline-grid;place-items:center;flex:none}
-.badge.dot{min-width:9px;width:9px;height:9px;padding:0}
+.badge{min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--note);color:#fff;font-weight:600;font-size:13px;line-height:1;display:inline-grid;place-items:center;flex:none}
 .av{--l:color-mix(in srgb,var(--ink) 16%,transparent);width:44px;height:44px;border-radius:50%;background:linear-gradient(var(--l),var(--l)),var(--v5);color:var(--ink);font-weight:600;display:grid;place-items:center;flex:none;border:0;padding:0;font-size:18px}
 .iconbtn{width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--ink) 14%,transparent);border:0;display:grid;place-items:center;color:var(--ink);flex:none;padding:0}
 @media (hover:hover){.iconbtn:hover{background:color-mix(in srgb,var(--ink) 24%,transparent)}.who>.av:hover{--l:color-mix(in srgb,var(--ink) 24%,transparent)}}
@@ -398,7 +398,6 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .tab.on{color:var(--ink);font-weight:500}
   .tab .ic{width:24px;height:24px}
   .tab .badge{position:absolute;top:2px;inset-inline-start:calc(50% + 6px)}
-  .tab .badge.dot{top:6px}
   .wrap,.main{padding:10px 20px 36px}
   .wrap{gap:26px}
   .hello p{font-size:17px}
@@ -1440,7 +1439,6 @@ a.mng-c{display:flex;align-items:center;gap:16px 22px}
   html.iphone .tabbar.lift .tab.near{transform:scale(1.17)}
   html.iphone .tabbar .tab .ic{width:28px;height:28px;animation:none}
   html.iphone .tabbar .tab .badge{top:2px;inset-inline:calc(50% + 4px) auto;min-width:19px;height:19px;padding:0 5px;font-size:12px;font-weight:500;letter-spacing:0;background:var(--tb-red);color:#fff;border:0}
-  html.iphone .tabbar .tab .badge.dot{top:6px;min-width:10px;width:10px;height:10px;padding:0}
   .tab-lens{position:absolute;top:4px;bottom:4px;inset-inline-start:7px;width:calc((100% - 14px)/var(--tabs));pointer-events:none;transform:translateX(calc(var(--at)*-100%));transition:transform .6s cubic-bezier(.3,1.3,.5,1);transition-timing-function:linear(0,0.075,0.237,0.421,0.59,0.73,0.836,0.911,0.96,0.99,1.006,1.013,1.015,1.014,1.012,1.009,1.006,1.004,1.002,1.001,1.001,1,1,1,1)}
   .tab-lens[hidden]{display:none}
   .tab-lens.mv{animation:tab-lens .6s cubic-bezier(.3,1.3,.5,1);animation-timing-function:linear(0,0.075,0.237,0.421,0.59,0.73,0.836,0.911,0.96,0.99,1.006,1.013,1.015,1.014,1.012,1.009,1.006,1.004,1.002,1.001,1.001,1,1,1,1)}
