@@ -3278,6 +3278,7 @@ window.Campus = (function () {
        show(id, state, ms, fresh, ask)  id: '' = none. state: null leaves the figure as it is; fresh first takes it back to how it
                                    began; ask: once it stands so, it says what it says, as if a hand had brought it there
        rest(on)                    it is out of sight for now: it stays as it is, and is not drawn
+       day(on)                     it stands on light paper: the colours of the page are read again (html.day)
        tell(m)                     what the screen should know: {sim, want: the height the picture would like with its controls}
                                    once it is built and when it comes, {sim, touch, say, set} when a hand moves it: what it says then and
                                    what its controls are set to (a challenge is checked by them), and {sim, open} when it is asked for on
@@ -3326,6 +3327,11 @@ window.Campus = (function () {
       get now() { return now; },
       ready: function (ids) { [].concat(ids).forEach(function (id) { if (simDefs[id]) { make(id); want(id); } }); },      /* built ahead of their turn, so they come at once */
       rest: function (on) { var f = now && figs[now]; if (f && f._api) f._api.rec.visible = !on; },
+      day: function (on) {
+        var r = document.documentElement; if (r.classList.contains('day') === !!on) return;
+        r.classList.toggle('day', !!on); readColors();
+        Object.keys(figs).forEach(function (k) { if (figs[k]._api) figs[k]._api.redraw(); });
+      },
       show: function (id, s, ms, fresh, ask) {
         var f = id && simDefs[id] ? make(id) : null, api = f && f._api, same = id === now;
         said = '';

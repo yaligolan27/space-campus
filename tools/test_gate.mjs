@@ -236,7 +236,7 @@ await test('a file of a course opens only to who may learn it; the outline of a 
   // opened as a page: the campus, not the sign-in
   const pg = await get('/hub/apollo-sims/04-orbit-types.html', 'u-none', page);
   assert.equal(pg.status, 302); assert.equal(pg.headers.get('location'), '/maslul/'); assert.equal(pg.headers.get('x-campus-gate'), 'no_course');
-  assert.equal(courseOf('/maslul/data/catalog.json'), null); assert.equal(courseOf('/maslul/app.js'), null); assert.equal(courseOf('/apollo-system/x/y.json'), null); assert.equal(courseOf('/spaceeng/03-power/img/a.webp'), 'spaceeng');
+  assert.equal(courseOf('/maslul/data/catalog.json'), null); assert.equal(courseOf('/maslul/app.js'), null); assert.equal(courseOf('/apollo-system/x/y.json'), null); assert.equal(courseOf('/spaceeng/03-power/img/a.webp'), 'spaceeng'); assert.equal(courseOf('/maslul/data/apollo-exams/apollo-01.json'), 'apollo');      /* the questions of the exams that the staff open */
 });
 await test('an approval works at once: before a course is refused the database is asked again, at most once in ten seconds', async () => {
   _resetAuthCache(); asked = 0;

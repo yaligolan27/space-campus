@@ -21,6 +21,7 @@
 | `campus.course_staff` | סגל המחזור: סגל בכיר או מפקד אישי. |
 | `campus.trainee_notes` | הערות הסגל על חניך: הערה, פטור, אישור, אירוע. |
 | `campus.attendance`, `campus.checkin_attempts` | נוכחות יומית, ותוצאות ניסיונות הסימון (בפנים או בחוץ, בלי מיקום). |
+| `campus_private.notice_devices`, `notice_runs`, `notice_keys` | ההתראה היומית: המכשירים שהדליקו אותה, מתי נשלח וכמה הגיעו, והמפתחות של הקמפוס. סכמה פרטית, לא נכנסות לגיבוי: [notice.md](notice.md). |
 
 הטבלאות מ-`topic_progress` ומטה הן רשומת הלמידה המשותפת לקמפוס ולמערכת אפולו. היא נגזרת בשרת ממה שהאתר מסנכרן ל-`campus.user_state`, והדפדפן לא כותב אליה ישירות: [learning-model.md](learning-model.md).
 

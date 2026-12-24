@@ -12,11 +12,14 @@
         removing a learner; what the database refuses
      5. who was invited to a course: approved and enrolled on the first sign-in
      6. the learner again: the answer of the team under the form; the personal details, edited in the settings
-     7. the commanders of the campus (supabase/migrations/20261220190000_campus_commanders.sql): appointed by email before
+     7. the managers of the campus (supabase/migrations/20261220190000_campus_commanders.sql): appointed by email before
         the first sign-in, "האנשים שלי", people added by email (also who has not signed in yet); the progress of a learner
-        goes from their device to the account through the real campus-sync.js, the commander and the course page show
+        goes from their device to the account through the real campus-sync.js, the manager and the course page show
         its summary, a second device of the learner gets it back and adds to it, another account on the same browser
         neither sees nor inherits it; what the database refuses; the end of an appointment
+
+     9. a link that invites; 10. a goal and a message from a manager (supabase/migrations/20261224180000_campus_insight.sql):
+        the learner sees both, the manager sees that the message was read, and an admin sees the teams and the chapters of a course
 
    Needs, all local (scripts/site-check.sh browser does it):
      - a fresh database with the migrations and the admin invite of yahli@example.com
@@ -73,6 +76,7 @@ async function fits(page, label) {
 /* a button that asks first ("להסיר מהקורס?"): the first press asks, the second does it */
 async function sure(page, sel) { await page.click(sel); await page.click(sel); }
 /* adding to a list stands behind one button when somebody is on the list already */
+const unfold = async (p, m) => { const d = p.locator('#mngTeam li[data-member="' + m + '"] > details'); await d.waitFor(); if (!(await d.evaluate((x) => x.open))) await d.locator('summary').first().click(); };
 async function adder(page) { if (!(await page.locator('.mng-add').evaluate((d) => d.open))) await page.click('.mng-add > summary'); }
 /* fills every field of a form of the inquiries that is still empty: a select takes its first choice */
 async function fillRest(page) {
@@ -172,6 +176,10 @@ try {
   await ap.waitForSelector('#bar a.nav-i[href="#/manage"] .badge');
   ok(await text(ap, '#bar a.nav-i[href="#/manage"] .badge') === '3', 'the management place counts what waits: two inquiries and one account', await text(ap, '#bar a.nav-i[href="#/manage"]'));
   await ap.click('#bar a.nav-i[href="#/manage"]');
+  await ap.waitForSelector('#ovWeek');
+  ok(await ap.locator('#ovAsks li').count() === 2 && await ap.locator('#ovCourses li').count() >= 1 && /גיבוי אחרון/.test(await text(ap, '#ovSys')), 'management: opens on the overview, from the real numbers of the database', await text(ap, '#mng'));
+  await fits(ap, 'management, overview');
+  await ap.click('.mng-tab[href="#/manage/courses"]');
   await ap.waitForSelector('#mng .mng-list a.mng-c');
   ok(await text(ap, '#mng h1') === 'ניהול הקמפוס' && await ap.locator('a.mng-c[data-course="apollo"]').count() === 1, 'management: the courses of the campus, Apollo among them', await text(ap, '#mng .mng-list'));
   ok(/1/.test(await text(ap, '.mng-tab[href="#/manage/people"] .badge')) && /2/.test(await text(ap, '.mng-tab[href="#/manage/inbox"] .badge')), 'management: the tabs say what waits in each');
@@ -198,7 +206,7 @@ try {
   await ap.waitForSelector('article.mng-inq a.link[href="#/manage/course/satdemo"]');
   ok(/בטיפול/.test(norm(await ask.innerText())), 'the request is linked to the course that was opened, and is in work', norm(await ask.innerText()).slice(0, 160));
   await shot(ap, 'db-02-inbox');
-  await ap.click('.mng-tab[href="#/manage"]');
+  await ap.click('.mng-tab[href="#/manage/courses"]');
   await ap.waitForSelector('a.mng-c[data-course="satdemo"]');
   ok(/בהקמה/.test(await text(ap, 'a.mng-c[data-course="satdemo"]')) && /מוסתר/.test(await text(ap, 'a.mng-c[data-course="satdemo"]')), 'the planned course is listed, hidden until its content is built', await text(ap, 'a.mng-c[data-course="satdemo"]'));
 
@@ -209,11 +217,18 @@ try {
   await ap.waitForFunction(() => !document.getElementById('mngWait'));
   ok((await rpc(S.wait, 'me')).profile.status === 'active', 'people: approved in one press');
   const all = await text(ap, '#mngAll');
-  ok(/תמר בדיקה/.test(all) && /דן ממתין/.test(all) && /זה החשבון שלך/.test(all) && /מנהל\/ת מערכת/.test(all), 'people: every account, with its roles', all.slice(0, 200));
+  ok(/תמר בדיקה/.test(all) && /דן ממתין/.test(all) && /החשבון שלך/.test(all) && /מנהל\/ת מערכת/.test(all), 'people: every account, with its roles', all.slice(0, 200));
+  await ap.click('#mngAll li[data-person]:has-text("תמר בדיקה") a.mng-nm');
+  await ap.waitForSelector('#prAcc');
+  ok(/תמר בדיקה/.test(await text(ap, '.mng-ch')) && (await text(ap, '.mng-ch')).includes(M.learner) && /גישה לקורסים/.test(await text(ap, '#prAcc')) && /פניות לצוות/.test(await text(ap, '#prMore')), 'one account: its details, its access and what it wrote', await text(ap, '#mng'));
+  await fits(ap, 'management, one account');
+  await ap.click('.mng-tab[href="#/manage/access"]');
+  await ap.click('#mngAhead summary');
   await ap.fill('#mngAh', M.ahead + '\nnot-an-address');
   await ap.click('form[data-form="ahead"] button[type="submit"]');
   await ap.waitForSelector('#mngAhead .mng-res');
   ok(/1 יאושרו בכניסה הראשונה/.test(await text(ap, '#mngAhead .mng-res')) && /1 לא תקינות/.test(await text(ap, '#mngAhead .mng-res')), 'approval ahead: one address waits for its first sign-in, one is not an address', await text(ap, '#mngAhead .mng-res'));
+  await ap.click('.mng-tab[href="#/manage/people"]'); await ap.waitForSelector('#mngInvited');
   ok((await text(ap, '#mngInvited')).includes(M.ahead), 'approval ahead: listed among who was invited and has not signed in');
   await sure(ap, '#mngInvited button[data-act="cancel-invite"][data-mail="' + M.ahead + '"]');
   await ap.waitForFunction((m) => !(document.getElementById('mngInvited') || { textContent: '' }).textContent.includes(m), M.ahead);
@@ -223,7 +238,7 @@ try {
 
   /* ============ 3. an admin on a course ============ */
   console.log('3. an admin on a course: owner, learners, settings');
-  await ap.click('.mng-tab[href="#/manage"]');
+  await ap.click('.mng-tab[href="#/manage/courses"]');
   await ap.click('a.mng-c[data-course="apollo"]');
   await ap.waitForSelector('#mngLearners');
   ok(await hash(ap) === '#/manage/course/apollo' && await ap.locator('#mngSet').count() === 1, 'the course page, with its settings for an admin');
@@ -292,7 +307,7 @@ try {
   await ap.waitForFunction(() => (document.querySelector('.mng-ch h2') || { textContent: '' }).textContent.trim() === 'תקשורת לוויינית');
   ok(true, 'a planned course: renamed');
   await sure(ap, '[data-act="del-course"]');
-  await ap.waitForFunction(() => location.hash === '#/manage');
+  await ap.waitForFunction(() => location.hash === '#/manage/courses');
   await ap.waitForSelector('a.mng-c[data-course="apollo"]');
   ok(await ap.locator('a.mng-c[data-course="satdemo"]').count() === 0, 'a planned course: deleted after the second press');
   await A.context.close();
@@ -308,7 +323,7 @@ try {
   ok(await op.locator('#bar a[href="#/manage"] .badge').count() === 0, 'an owner: the management place, without the count of the admins');
   await op.click('#bar a.nav-i[href="#/manage"]');
   await op.waitForSelector('#mng .mng-list a.mng-c');
-  ok(await text(op, '#mng h1') === 'הקורסים שבאחריותי' && await op.locator('a.mng-c').count() === 1 && await op.locator('.mng-tabs').count() === 0 && await op.locator('[data-act="add-course"]').count() === 0, 'an owner: only their course; no people, no inbox, no new course');
+  ok(await text(op, '#mng h1') === 'הקורסים שבאחריותי' && await op.locator('a.mng-c').count() === 1 && await op.locator('.mng-tab').count() === 2 && await op.locator('[data-act="add-course"]').count() === 0, 'an owner: only their course, and links to it; no people, no inbox, no new course');
   await op.click('a.mng-c[data-course="apollo"]');
   await op.waitForSelector('#mngLearners');
   ok(await op.locator('#mngSet, form[data-form="owner"], [data-act="rm-owner"]').count() === 0, 'an owner: no settings and no naming of owners');
@@ -387,39 +402,40 @@ try {
   await fits(lp, 'learner, personal area');
   await L.context.close();
 
-  /* ============ 7. the commanders of the campus ============ */
-  console.log('7. the commanders of the campus: the appointment, the people, the progress they are shown');
+  /* ============ 7. the managers of the campus ============ */
+  console.log('7. the managers of the campus: the appointment, the people, the progress they are shown');
   const A2 = await open(browser, { name: 'admin', session: S.admin }), a2 = A2.page;
-  await a2.goto(WEB + '/maslul/#/manage/people');
+  await a2.goto(WEB + '/maslul/#/manage/access');
   await a2.waitForSelector('#mngCmds');
-  ok(/עוד לא מונו מפקדים/.test(await text(a2, '#mngCmds')), 'people: the card of the commanders of the campus, empty at first', await text(a2, '#mngCmds'));
+  ok(/עוד לא מונו מנהלים/.test(await text(a2, '#mngCmds')), 'people: the card of the managers of the campus, empty at first', await text(a2, '#mngCmds'));
   await a2.fill('form[data-form="commander"] input[name="email"]', M.cmd);
   await a2.click('form[data-form="commander"] button[type="submit"]');
   await a2.waitForSelector('#mngCmds li[data-cmd="' + M.cmd + '"]');
-  ok(/עוד בלי אנשים/.test(await text(a2, '#mngCmds li[data-cmd]')) && /עוד לא נכנס\/ה לאתר/.test(await text(a2, '#mngCmds li[data-cmd]')), 'a commander may be appointed before signing in for the first time', await text(a2, '#mngCmds li[data-cmd]'));
-  ok((await text(a2, '#mngInvited')).includes(M.cmd) && /מפקד\/ת בקמפוס/.test(await text(a2, '#mngInvited')), 'the appointment that waits is listed among who was invited and has not signed in', await text(a2, '#mngInvited'));
+  ok(/עוד בלי אנשים/.test(await text(a2, '#mngCmds li[data-cmd]')) && /עוד לא נכנס\/ה לאתר/.test(await text(a2, '#mngCmds li[data-cmd]')), 'a manager may be appointed before signing in for the first time', await text(a2, '#mngCmds li[data-cmd]'));
+  await a2.click('.mng-tab[href="#/manage/people"]'); await a2.waitForSelector('#mngInvited');
+  ok((await text(a2, '#mngInvited')).includes(M.cmd) && /מנהל\/ת/.test(await text(a2, '#mngInvited')), 'the appointment that waits is listed among who was invited and has not signed in', await text(a2, '#mngInvited'));
   S.cmd = await person(M.cmd, 'גל בדיקה', '0500000006');
   const cm = await rpc(S.cmd, 'me');
-  ok(cm.profile.status === 'active' && cm.campus.commander === true && cm.campus.team === 0 && cm.is_admin === false && cm.campus.owner_of.length === 0, 'the first sign-in of the commander: approved (with approval on), a commander, nothing else', JSON.stringify(cm.campus));
+  ok(cm.profile.status === 'active' && cm.campus.commander === true && cm.campus.team === 0 && cm.is_admin === false && cm.campus.owner_of.length === 0, 'the first sign-in of the manager: approved (with approval on), a manager, nothing else', JSON.stringify(cm.campus));
 
-  const CM = await open(browser, { name: 'commander', session: S.cmd }), cp = CM.page;
+  const CM = await open(browser, { name: 'manager', session: S.cmd }), cp = CM.page;
   await cp.goto(WEB + '/maslul/#/');
   await cp.waitForSelector('#bar a.nav-i[href="#/manage"]');
-  ok(/האנשים שלי/.test(await text(cp, '#bar a.nav-i[href="#/manage"]')) && await cp.locator('#bar a[href="#/manage"] .badge').count() === 0, 'a commander: the place "האנשים שלי" in the navigation', await text(cp, '#bar a.nav-i[href="#/manage"]'));
+  ok(/האנשים שלי/.test(await text(cp, '#bar a.nav-i[href="#/manage"]')) && await cp.locator('#bar a[href="#/manage"] .badge').count() === 0, 'a manager: the place "האנשים שלי" in the navigation', await text(cp, '#bar a.nav-i[href="#/manage"]'));
   await cp.click('#bar a.nav-i[href="#/manage"]');
   await cp.waitForSelector('#mngTeam');
-  ok(await text(cp, '#mng h1') === 'האנשים שלי' && await cp.locator('.mng-tabs, a.mng-c, #mngAll, #mngCmds').count() === 0 && /עוד לא הוספת אנשים/.test(await text(cp, '#mngTeam')), 'a commander: only the list of their people; no courses, no accounts, no inbox', await text(cp, '#mng'));
+  ok(await text(cp, '#mng h1') === 'האנשים שלי' && await cp.locator('a.mng-c, #mngAll, #mngCmds').count() === 0 && await cp.locator('.mng-tab').count() === 3 && /עוד לא הוספת אנשים/.test(await text(cp, '#mngTeam')), 'a manager: only the list of their people, the links and the messages; no courses, no accounts, no inbox', await text(cp, '#mng'));
   ok(await cp.locator('.mng-add').evaluate((d) => d.open), 'with nobody on the list the form is open');
   await cp.fill('#mngTm', M.learner + '\n' + M.tnew + ', ' + M.cmd + '\nnot-an-address');
   await cp.click('form[data-form="team"] button[type="submit"]');
   await cp.waitForSelector('#mngTeam .mng-res');
   const tres = await text(cp, '#mngTeam .mng-res');
-  ok(/1 צורפו לרשימה/.test(tres) && /1 הוזמנו ויצורפו בכניסה הראשונה/.test(tres) && /1 היא הכתובת של המפקד\/ת/.test(tres) && /1 לא תקינות/.test(tres), 'people by email: one joins at once, one is invited, the own address and what is not an address are told', tres);
-  ok(/תמר בדיקה/.test(await text(cp, '#mngTeam li[data-member="' + M.learner + '"]')) && /עוד אין התקדמות שמורה בחשבון/.test(await text(cp, '#mngTeam li[data-member="' + M.learner + '"]')) &&
+  ok(/1 צורפו לרשימה/.test(tres) && /1 הוזמנו ויצורפו בכניסה הראשונה/.test(tres) && /1 היא הכתובת של המנהל\/ת/.test(tres) && /1 לא תקינות/.test(tres), 'people by email: one joins at once, one is invited, the own address and what is not an address are told', tres);
+  ok(/תמר בדיקה/.test(await text(cp, '#mngTeam li[data-member="' + M.learner + '"]')) && /עוד לא התחיל\/ה ללמוד/.test(await text(cp, '#mngTeam li[data-member="' + M.learner + '"]')) &&
     /הוזמן\/ה, עוד לא נכנס\/ה/.test(await text(cp, '#mngTeam li[data-member="' + M.tnew + '"]')), 'the list: who learns (nothing kept in the account yet) and who was invited', await text(cp, '#mngTeam .mng-pl'));
-  ok(!(await text(cp, '#mngTeam li[data-member="' + M.learner + '"]')).includes('0500000099'), 'a commander is not shown a phone number');
-  ok((await rpc(S.cmd, 'me')).campus.team === 2, 'the account of the commander counts its people');
-  await fits(cp, 'commander, my people');
+  ok(!(await text(cp, '#mngTeam li[data-member="' + M.learner + '"]')).includes('0500000099'), 'a manager is not shown a phone number');
+  ok((await rpc(S.cmd, 'me')).campus.team === 2, 'the account of the manager counts its people');
+  await fits(cp, 'manager, my people');
 
   /* the learner's first device: a record from before the account kept a copy. The screens give it its owner and its
      copy, and the real campus-sync.js carries the copy and the summary to the account */
@@ -428,7 +444,7 @@ try {
   await D1.context.addInitScript(seedRecord, [REC, CH1, LS1, LS2]);
   await d1.goto(WEB + '/maslul/#/me');
   await d1.waitForSelector('#myCmd:not([hidden])');
-  ok(/^המפקד\/ת שלך בקמפוס, גל בדיקה, רואה /.test(await text(d1, '#myCmd')) && /לא תשובות ולא תוצאות/.test(await text(d1, '#myCmd')), 'the learner is told on "my progress" who their commander is, and what the commander sees', await text(d1, '#myCmd'));
+  ok(/^המנהל\/ת שלך בקמפוס, גל בדיקה, רואה /.test(await text(d1, '#myCmd')) && /התוצאה הטובה ביותר שלך בכל מבחן תרגול\. את התשובות עצמן לא רואים/.test(await text(d1, '#myCmd')), 'the learner is told on "my progress" who their manager is, and what the manager sees', await text(d1, '#myCmd'));
   await sync(d1);
   const rec1 = JSON.parse(await stored(d1, REC) || 'null') || {};
   ok(rec1.acct === uidL && await stored(d1, COPY) === await stored(d1, REC), 'first device: the record gets its owner, and the account\'s copy is the same text', String(rec1.acct));
@@ -440,10 +456,10 @@ try {
   ok(t1.people.every((x) => !('phone' in x) && !('org' in x)) && (t1.people.find((x) => x.email === M.tnew) || {}).state === 'invited', 'the list of the database carries no phone and no registration details');
 
   await cp.reload();
-  await cp.waitForSelector('#mngTeam li[data-member="' + M.learner + '"] .tm-c');
+  await unfold(cp, M.learner);
   const row = await text(cp, '#mngTeam li[data-member="' + M.learner + '"]');
-  ok(row.includes('2 מתוך ' + LESSONS + ' נושאים') && /למידה אחרונה היום/.test(row) && /יום למידה אחד בשבוע האחרון/.test(row), 'the commander is shown the progress: lessons of the course, the last day of learning, the week', row);
-  await fits(cp, 'commander, progress');
+  ok(row.includes('2 מתוך ' + LESSONS + ' נושאים') && /למידה אחרונה היום/.test(row) && /יום למידה אחד בשבוע האחרון/.test(row), 'the manager is shown the progress: lessons of the course, the last day of learning, the week', row);
+  await fits(cp, 'manager, progress');
   await shot(cp, 'db-07-my-people');
 
   /* the second device of the same learner: nothing on it, the same account */
@@ -497,71 +513,77 @@ try {
   ok(String(await lessonsDone(d1)) === String([LS1, LS2, LS3].sort()), 'the learner signs in again there: the progress is back from the account', String(await lessonsDone(d1)));
   await D1.context.close();
 
-  /* an admin: the commanders among the accounts, the list of a commander, and a person added for them */
-  await a2.goto(WEB + '/maslul/#/manage/people');
+  /* an admin: the managers, the list of one, and a person added for them */
+  await a2.goto(WEB + '/maslul/#/manage/access');
   await a2.reload();                                              /* the lists of the management are read when it opens */
   await a2.waitForSelector('#mngCmds li[data-cmd="' + M.cmd + '"]');
-  ok(/גל בדיקה/.test(await text(a2, '#mngCmds li[data-cmd]')) && /2 אנשים/.test(await text(a2, '#mngCmds li[data-cmd]')) && !/עוד לא נכנס/.test(await text(a2, '#mngCmds li[data-cmd]')), 'people: the commander by name, with the number of their people', await text(a2, '#mngCmds li[data-cmd]'));
+  ok(/גל בדיקה/.test(await text(a2, '#mngCmds li[data-cmd]')) && /2 אנשים/.test(await text(a2, '#mngCmds li[data-cmd]')) && !/עוד לא נכנס/.test(await text(a2, '#mngCmds li[data-cmd]')), 'people: the manager by name, with the number of their people', await text(a2, '#mngCmds li[data-cmd]'));
+  await a2.click('.mng-tab[href="#/manage/people"]'); await a2.waitForSelector('#mngAll li[data-person]');
   const accts = await a2.locator('#mngAll li[data-person]').evaluateAll((a) => a.map((x) => x.innerText.replace(/\s+/g, ' ')));
-  ok(accts.some((r) => /גל בדיקה/.test(r) && /מפקד\/ת בקמפוס, 2 אנשים/.test(r)) && accts.some((r) => /תמר בדיקה/.test(r) && /אצל המפקד\/ת גל בדיקה/.test(r)), 'people: the accounts say who is a commander, and whose commander they have', accts.join(' | ').slice(0, 400));
-  ok((await text(a2, '#mngInvited')).includes(M.tnew) && /אצל המפקד\/ת גל בדיקה/.test(await text(a2, '#mngInvited')), 'people: who a commander invited waits among the invited', await text(a2, '#mngInvited'));
+  ok(accts.some((r) => /גל בדיקה/.test(r) && /מנהל\/ת, 2 אנשים/.test(r)) && accts.some((r) => /תמר בדיקה/.test(r) && /אצל גל בדיקה/.test(r)), 'people: the accounts say who is a manager, and whose manager they have', accts.join(' | ').slice(0, 400));
+  ok((await text(a2, '#mngInvited')).includes(M.tnew) && /אצל גל בדיקה/.test(await text(a2, '#mngInvited')), 'people: who a manager invited waits among the invited', await text(a2, '#mngInvited'));
+  await a2.click('.mng-tab[href="#/manage/access"]');
   await a2.click('#mngCmds li[data-cmd="' + M.cmd + '"] a.mng-go');
-  await a2.waitForSelector('#mngTeam');
-  ok(await hash(a2) === '#/manage/team/' + encodeURIComponent(M.cmd) && await text(a2, '.mng-ch h2') === 'האנשים של גל בדיקה' && await a2.locator('a.back[href="#/manage/people"]').count() === 1 &&
-    (await text(a2, '#mngTeam li[data-member="' + M.learner + '"]')).includes('3 מתוך ' + LESSONS + ' נושאים'), 'an admin opens the list of a commander, with the same progress', await text(a2, '#mngTeam'));
+  await a2.waitForSelector('#mngTeam'); await unfold(a2, M.learner);
+  ok(await hash(a2) === '#/manage/team/' + encodeURIComponent(M.cmd) && await text(a2, '.mng-ch h2') === 'האנשים של גל בדיקה' && await a2.locator('a.back[href="#/manage/access"]').count() === 1 &&
+    (await text(a2, '#mngTeam li[data-member="' + M.learner + '"]')).includes('3 מתוך ' + LESSONS + ' נושאים'), 'an admin opens the list of a manager, with the same progress', await text(a2, '#mngTeam'));
   await adder(a2);
   await a2.fill('#mngTm', M.wait);
   await a2.click('form[data-form="team"] button[type="submit"]');
   await a2.waitForSelector('#mngTeam li[data-member="' + M.wait + '"]');
-  ok(/1 צורפו לרשימה/.test(await text(a2, '#mngTeam .mng-res')) && (await rpc(S.wait, 'me')).campus.commanders.some((c) => c.name === 'גל בדיקה'), 'an admin adds a person to the list of a commander, and that person is told', await text(a2, '#mngTeam .mng-res'));
-  await a2.click('a.back[href="#/manage/people"]');
+  ok(/1 צורפו לרשימה/.test(await text(a2, '#mngTeam .mng-res')) && (await rpc(S.wait, 'me')).campus.commanders.some((c) => c.name === 'גל בדיקה'), 'an admin adds a person to the list of a manager, and that person is told', await text(a2, '#mngTeam .mng-res'));
+  await a2.click('a.back[href="#/manage/access"]');
   await a2.waitForSelector('#mngCmds li[data-cmd="' + M.cmd + '"]');
-  ok(/3 אנשים/.test(await text(a2, '#mngCmds li[data-cmd]')) && /אצל המפקד\/ת גל בדיקה/.test(norm(await a2.locator('#mngAll li[data-person]', { hasText: 'דן ממתין' }).innerText())), 'back among the accounts, the numbers and the tags already count the person that was added', await text(a2, '#mngCmds li[data-cmd]'));
+  const three = await text(a2, '#mngCmds li[data-cmd]'); await a2.click('.mng-tab[href="#/manage/people"]'); await a2.waitForSelector('#mngAll li[data-person]');
+  ok(/3 אנשים/.test(three) && /אצל גל בדיקה/.test(norm(await a2.locator('#mngAll li[data-person]', { hasText: 'דן ממתין' }).innerText())), 'back among the accounts, the numbers and the tags already count the person that was added', three);
+  await a2.click('.mng-tab[href="#/manage/access"]');
   await a2.click('#mngCmds li[data-cmd="' + M.cmd + '"] a.mng-go');
   await a2.waitForSelector('#mngTeam li[data-member="' + M.wait + '"]');
+  await unfold(a2, M.wait);
   await sure(a2, '#mngTeam button[data-act="rm-team"][data-mail="' + M.wait + '"]');
   await a2.waitForFunction((m) => !document.querySelector('#mngTeam li[data-member="' + m + '"]'), M.wait);
   ok((await rpc(S.wait, 'me')).campus.commanders.length === 0 && (await rpc(S.wait, 'me')).profile.status === 'active', 'removed from the list after the second press; the account itself is not touched');
-  await fits(a2, 'admin, the list of a commander');
+  await fits(a2, 'admin, the list of a manager');
   await shot(a2, 'db-07-admin-team');
 
-  /* who was invited by a commander: approved on the first sign-in, and on the list */
+  /* who was invited by a manager: approved on the first sign-in, and on the list */
   S.tnew = await person(M.tnew, 'שי בדיקה', '0500000007');
   const tm = await rpc(S.tnew, 'me');
-  ok(tm.profile.status === 'active' && tm.campus.commanders.length === 1 && tm.campus.commanders[0].name === 'גל בדיקה' && tm.campus.commander === false, 'invited by a commander: the account is approved on the first sign-in, and knows its commander', JSON.stringify(tm.campus));
-  ok(Object.keys(tm.campus.commanders[0]).join() === 'name', 'a learner is told the name of the commander, and nothing else about them', JSON.stringify(tm.campus.commanders));
+  ok(tm.profile.status === 'active' && tm.campus.commanders.length === 1 && tm.campus.commanders[0].name === 'גל בדיקה' && tm.campus.commander === false, 'invited by a manager: the account is approved on the first sign-in, and knows its manager', JSON.stringify(tm.campus));
+  ok(Object.keys(tm.campus.commanders[0]).join() === 'name', 'a learner is told the name of the manager, and nothing else about them', JSON.stringify(tm.campus.commanders));
 
   /* what the database refuses */
   ok(await refused(rpc(S.learner, 'my_team')) && await refused(rpc(S.learner, 'my_team', { p_commander: M.cmd })) && await refused(rpc(S.learner, 'team_add', { p_emails: [M.second] })) &&
-    await refused(rpc(S.owner, 'my_team', { p_commander: M.cmd })) && await refused(rpc(S.owner, 'admin_set_commander', { p_email: M.second, p_on: true })), 'the database refuses a learner and a course owner the list of a commander and the appointment');
+    await refused(rpc(S.owner, 'my_team', { p_commander: M.cmd })) && await refused(rpc(S.owner, 'admin_set_commander', { p_email: M.second, p_on: true })), 'the database refuses a learner and a course owner the list of a manager and the appointment');
   ok(await refused(rpc(S.cmd, 'manage_people')) && await refused(rpc(S.cmd, 'course_people', { p_course: 'apollo' })) && await refused(rpc(S.cmd, 'admin_set_commander', { p_email: M.second, p_on: true })) &&
-    await refused(rpc(S.cmd, 'my_team', { p_commander: M.owner })) && await refused(rpc(S.cmd, 'admin_inquiries', { p_status: null })), 'the database refuses a commander the accounts, the courses, the inbox and other lists');
+    await refused(rpc(S.cmd, 'my_team', { p_commander: M.owner })) && await refused(rpc(S.cmd, 'admin_inquiries', { p_status: null })), 'the database refuses a manager the accounts, the courses, the inbox and other lists');
   ok(await refused(rpc(S.cmd, 'team_remove', { p_email: M.second })), 'removing who is not on the list is refused');
 
-  /* a commander on a phone; the commander removes one of their people */
-  const CP = await open(browser, { name: 'commander phone', session: S.cmd, phone: true }), cpp = CP.page;
+  /* a manager on a phone; the manager removes one of their people */
+  const CP = await open(browser, { name: 'manager phone', session: S.cmd, phone: true }), cpp = CP.page;
   await cpp.goto(WEB + '/maslul/#/manage');
   await cpp.waitForSelector('#mngTeam li[data-member="' + M.tnew + '"]');
-  ok(await cpp.locator('.tabbar .tab[href="#/manage"]').count() === 1 && /האנשים שלי/.test(await text(cpp, '.tabbar .tab[href="#/manage"]')) && /שי בדיקה/.test(await text(cpp, '#mngTeam li[data-member="' + M.tnew + '"]')), 'a commander on a phone: the tab "האנשים שלי", and who signed in meanwhile is there by name', await text(cpp, '#mngTeam .mng-pl'));
-  await fits(cpp, 'commander, my people, 390');
+  ok(await cpp.locator('.tabbar .tab[href="#/manage"]').count() === 1 && /האנשים שלי/.test(await text(cpp, '.tabbar .tab[href="#/manage"]')) && /שי בדיקה/.test(await text(cpp, '#mngTeam li[data-member="' + M.tnew + '"]')), 'a manager on a phone: the tab "האנשים שלי", and who signed in meanwhile is there by name', await text(cpp, '#mngTeam .mng-pl'));
+  await fits(cpp, 'manager, my people, 390');
   await shot(cpp, 'db-07-my-people-phone');
+  await unfold(cpp, M.tnew);
   await sure(cpp, '#mngTeam button[data-act="rm-team"][data-mail="' + M.tnew + '"]');
   await cpp.waitForFunction((m) => !document.querySelector('#mngTeam li[data-member="' + m + '"]'), M.tnew);
-  ok((await rpc(S.tnew, 'me')).campus.commanders.length === 0, 'a commander removes a person from the list after the second press');
+  ok((await rpc(S.tnew, 'me')).campus.commanders.length === 0, 'a manager removes a person from the list after the second press');
   await CP.context.close();
 
-  /* the end of an appointment: the list goes with it, the account stays, and the screens of the commander close */
-  await a2.goto(WEB + '/maslul/#/manage/people');
+  /* the end of an appointment: the list goes with it, the account stays, and the screens of the manager close */
+  await a2.goto(WEB + '/maslul/#/manage/access');
   await a2.waitForSelector('#mngCmds li[data-cmd="' + M.cmd + '"]');
   await sure(a2, '#mngCmds button[data-act="cmd-off"][data-mail="' + M.cmd + '"]');
   await a2.waitForFunction(() => !document.querySelector('#mngCmds li[data-cmd]'));
   const after = await rpc(S.cmd, 'me');
   ok(after.campus.commander === false && after.profile.status === 'active' && (await rpc(S.learner, 'me')).campus.commanders.length === 0 && await refused(rpc(S.cmd, 'my_team')), 'the appointment is removed after the second press: the list is gone, the accounts stay', JSON.stringify(after.campus));
-  /* the browser of who was a commander still remembers the row for a few minutes: the screen behind it asks the database */
+  /* the browser of who was a manager still remembers the row for a few minutes: the screen behind it asks the database */
   await cp.goto(WEB + '/maslul/#/manage');
   await cp.reload();
   await cp.waitForSelector('#mng .mng-msg');
-  ok(await cp.locator('#mngTeam').count() === 0 && /עוד לא מונית/.test(await text(cp, '#mng .mng-msg')), 'who is no longer a commander gets no list, and is told why', await text(cp, '#mng'));
+  ok(await cp.locator('#mngTeam').count() === 0 && /עוד לא מונית/.test(await text(cp, '#mng .mng-msg')), 'who is no longer a manager gets no list, and is told why', await text(cp, '#mng'));
   await cp.goto(WEB + '/maslul/#/');
   await cp.waitForSelector('#main');
   ok(await cp.locator('#bar a[href="#/manage"]').count() === 0, 'and the management place is gone from the navigation');
@@ -572,14 +594,17 @@ try {
   S.late = await person(M.late, 'ליה מאחרת', '0500000009');          /* registers while every account still waits for an admin */
   const waits = await rpc(S.late, 'me');
   ok(waits.profile.status === 'pending' && waits.registration_mode === 'approval', 'setup: registered under approval, the account waits');
-  await a2.goto(WEB + '/maslul/#/manage/people');
+  await a2.goto(WEB + '/maslul/#/manage/access');
   await a2.waitForSelector('#mngReg .seg button[data-v="approval"][aria-pressed="true"]');
   ok(/מי שנרשם מחכה/.test(await text(a2, '#mngReg')), 'people: the card says the registration is by approval, as the database holds it', await text(a2, '#mngReg'));
   await a2.click('#mngReg button[data-act="set-reg"][data-v="open"]');
   ok((await rpc(S.late, 'me')).registration_mode === 'approval', 'opening the registration asks first: one press changes nothing');
   await a2.click('#mngReg button[data-act="set-reg"][data-v="open"]');
   await a2.waitForSelector('#mngReg .seg button[data-v="open"][aria-pressed="true"]');
-  ok(/ההרשמה פתוחה: מי שנרשם נכנס מיד/.test(await text(a2, '.mng-note')) && /ההרשמה פתוחה עכשיו/.test(await text(a2, '#mngWait')), 'the second press opens it, and the card of who waits explains what happens to them', await text(a2, '.mng-note'));
+  const said8 = await text(a2, '.mng-note');
+  await fits(a2, 'management, permissions, registration open');
+  await a2.click('.mng-tab[href="#/manage/people"]'); await a2.waitForSelector('#mngWait');
+  ok(/ההרשמה פתוחה: מי שנרשם נכנס מיד/.test(said8) && /ההרשמה פתוחה עכשיו/.test(await text(a2, '#mngWait')), 'the second press opens it, and the card of who waits explains what happens to them', said8);
   await fits(a2, 'management, people, registration open');
   await shot(a2, 'db-08-registration-open');
   const still = await rpc(S.late, 'me');
@@ -589,6 +614,60 @@ try {
   S.open = await person(M.open, 'נועם חדש', '0500000010');
   ok((await rpc(S.open, 'me')).profile.status === 'active', 'a new account that registers now is active at once');
   ok(await refused(rpc(S.open, 'admin_set_setting', { p_key: 'registration_mode', p_value: 'invite' })), 'and only an admin changes who gets in');
+
+  /* ============ 9. a link that invites: to a locked course and to the list of a manager ============ */
+  console.log('9. a link that invites');
+  await rpc(S.admin, 'admin_set_commander', { p_email: M.cmd, p_on: true });
+  await rpc(S.admin, 'admin_save_course', { p_course: 'apollo', p: { status: 'active', enroll_mode: 'request' } });
+  ok(await refused(rpc(S.cmd, 'link_create', { p_courses: ['apollo'], p_manager: M.cmd, p_label: null, p_days: 7, p_max: null })), 'a manager cannot invite to a locked course that was not given to them');
+  await a2.goto(WEB + '/maslul/#/manage/access'); await a2.reload();
+  const row9 = '#mngCmds li[data-cmd="' + M.cmd + '"] '; await a2.waitForSelector(row9);
+  await a2.click(row9 + '.mng-gv summary'); await a2.check(row9 + '[value="apollo"]'); await a2.click(row9 + '.mng-gv button[type="submit"]');
+  await a2.waitForFunction((q) => /יכול\/ה לתת: /.test((document.querySelector(q) || { textContent: '' }).textContent), row9);
+  const CL = await open(browser, { name: 'manager, links', session: S.cmd }), cl = CL.page;
+  await cl.goto(WEB + '/maslul/#/manage/links'); await cl.waitForSelector('#lkForm');
+  await cl.check('#lkForm [value="apollo"]'); await cl.selectOption('#lkX', '1'); await cl.click('#lkForm button[type="submit"]'); await cl.waitForSelector('#lkNew');
+  const url9 = await cl.inputValue('#lkNew input'); await fits(cl, 'manager, links');
+  ok(/\/account\/\?join=[0-9a-f]{32}$/.test(url9), 'the manager makes a link to the course and to their list', url9);
+  const J = await open(browser, { name: 'invited by a link', session: S.open, phone: true }), jp = J.page;
+  await jp.goto(url9); await jp.waitForSelector('[data-join]');
+  const inv9 = await text(jp, '#join');
+  ok(/גל בדיקה/.test(inv9) && /אפולו/.test(inv9) && /התקדמות והתוצאה הטובה ביותר/.test(inv9) && !(await rpc(S.open, 'course_access')).courses.can.includes('apollo'), 'before joining: who invites, to which course and what will be shown; nothing happens before the press', inv9);
+  await fits(jp, 'an invitation by a link, 390');
+  await jp.click('[data-join]'); await jp.waitForURL(/\/maslul\//);
+  ok((await rpc(S.open, 'course_access')).courses.can.includes('apollo') && (await rpc(S.open, 'me')).campus.commanders.some((c) => c.name === 'גל בדיקה') && (await rpc(S.cmd, 'my_team')).people.some((x) => x.email === M.open), 'joined: the course is open, and the person is on the list of the manager');
+  const L9 = await open(browser, { name: 'a full link', session: S.late }), p9 = L9.page;
+  await p9.goto(url9); await p9.waitForSelector('#join');
+  ok(await p9.locator('[data-join]').count() === 0 && !(await rpc(S.late, 'course_access')).courses.can.includes('apollo'), 'a link for one person lets nobody else in', await text(p9, '#join'));
+  await L9.context.close();
+
+  /* ============ 10. a goal and a message, from the manager to the learner, and what an admin sees ============ */
+  console.log('10. a goal and a message');
+  const due = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10), her = '[data-member="' + M.open + '"] ';
+  await cl.goto(WEB + '/maslul/#/manage/team'); await cl.reload(); await cl.waitForSelector(her);
+  await cl.click(her + 'summary'); await cl.selectOption(her + '[data-form="goal"] select', 'apollo'); await cl.fill(her + '[name="due"]', due); await cl.click(her + '[data-form="goal"] [type="submit"]');
+  await cl.waitForSelector(her + '[data-goal]');
+  ok((await rpc(S.open, 'me')).campus.goals.some((g) => g.c === 'apollo' && g.due === due), 'the manager sets a goal, and the account of the learner holds it');
+  ok(await refused(rpc(S.cmd, 'goals_set', { p_emails: [M.learner], p_course: 'apollo', p_due: due, p_commander: null })) && await refused(rpc(S.open, 'goals_set', { p_emails: [M.open], p_course: 'apollo', p_due: due, p_commander: null })), 'not for people outside the list, and a learner sets none');
+  await cl.click(her + '[data-act="write"]'); await cl.waitForSelector('#msgNew');
+  await cl.fill('#msgT', 'בהצלחה בקורס'); await cl.click('#msgNew [type="submit"]'); await cl.waitForSelector('[data-msg]');
+  await fits(cl, 'manager, messages');
+  ok(/קרא|נקרא/.test(await text(cl, '[data-msg]')) && (await rpc(S.cmd, 'messages_sent'))[0].seen === 0, 'the manager writes to one person, and sees that it was not read yet', await text(cl, '[data-msg]'));
+  await jp.goto(WEB + '/maslul/#/'); await jp.reload(); await jp.waitForSelector('#main');
+  await jp.evaluate(() => { CampusAuth.me(true); });           /* what a visit does by itself once the note of the account is five minutes old */
+  await jp.waitForSelector('.lnk.news');
+  ok(/הודעה/.test(await text(jp, '.lnk.news')), 'the learner sees on the first screen that a message waits', await text(jp, '.lnk.news'));
+  await jp.click('.lnk.news'); await jp.waitForSelector('.msg-l');
+  ok(/בהצלחה בקורס/.test(await text(jp, '.msg-l')) && /גל בדיקה/.test(await text(jp, '.msg-l')), 'and reads who wrote and what', await text(jp, '.msg-l'));
+  await fits(jp, 'my messages, 390');
+  ok((await rpc(S.cmd, 'messages_sent'))[0].seen === 1 && (await rpc(S.open, 'me')).campus.messages.n === 0, 'from then on it counts as read, on both sides');
+  await a2.goto(WEB + '/maslul/#/manage'); await a2.reload(); await a2.waitForSelector('#ovNeed');
+  ok((await rpc(S.admin, 'manage_pulse')).teams.some((x) => x.email === M.cmd && x.people >= 1), 'an admin sees the teams beside each other');
+  await fits(a2, 'management, overview with the real numbers');
+  await a2.goto(WEB + '/maslul/#/manage/course/apollo'); await a2.waitForSelector('.mng-ih, #crsIn', { timeout: 15000 });
+  await fits(a2, 'a course by its chapters, real');
+  await shot(a2, 'db-10-course-chapters');
+  await J.context.close(); await CL.context.close();
   await A2.context.close();
 } catch (e) {
   fails.push('stopped: ' + (e && e.message || e).split('\n')[0]);

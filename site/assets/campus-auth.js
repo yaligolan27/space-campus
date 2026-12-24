@@ -185,11 +185,26 @@
   }
   function resetPassword(id) { return service({ action: 'reset', user: id }); }
 
+  /* the daily notice of this device (maslul/notice.js) belongs to the sign-in and stops with it, so that whoever uses this browser
+     next does not get it. A short wait at most: a device whose address is gone is forgotten by the next notice that is sent to it */
+  var NOTICE = 'campus-push';
+  function noticeAt() {
+    if (!lsGet(NOTICE) || !navigator.serviceWorker) return Promise.resolve(null);
+    return navigator.serviceWorker.getRegistration(BASE).then(function (r) { return r ? r.pushManager.getSubscription().then(function (s) { return { reg: r, sub: s }; }) : null; }).catch(function () { return null; });
+  }
+  function noticeOff() {
+    var work = noticeAt().then(function (n) {
+      lsSet(NOTICE, null);
+      return n && Promise.all(n.sub ? [rpc('notice_off', { p_endpoint: n.sub.endpoint }).catch(function () {}), n.sub.unsubscribe().catch(function () {})] : []).then(function () { return n.reg.unregister(); });
+    });
+    return Promise.race([work, new Promise(function (ok) { setTimeout(ok, 3000); })]).catch(function () {});
+  }
+
   function signOut() {
     var done = function () { location.reload(); };
     /* the last progress is saved to the account before leaving it (campus/sync.js), then this browser forgets the sign-in */
     var flush = window.CampusSync && window.CampusSync.flush ? window.CampusSync.flush().catch(function () {}) : Promise.resolve();
-    return flush.then(function () {
+    return flush.then(noticeOff).then(function () {
       lsSet(HINT_KEY, null); meP = null;
       clearTimeout(doorTimer); doorCookie('', 0);
       lsSet('apollo:schedule:seen:calendar:staff', null);   /* what the schedule page remembers of the staff-only layer */
@@ -200,7 +215,8 @@
 
   /* every other device is signed out: it cannot renew its sign-in, so within an hour at most it asks to sign in again */
   function signOutOthers() {
-    return client().then(function (c) { return c.auth.signOut({ scope: 'others' }); }).then(function (r) { if (r && r.error) throw r.error; }).catch(function (e) { throw fail(e); });
+    return client().then(function (c) { return c.auth.signOut({ scope: 'others' }); }).then(function (r) { if (r && r.error) throw r.error; }).catch(function (e) { throw fail(e); })
+      .then(noticeAt).then(function (n) { rpc('notice_off', { p_endpoint: n && n.sub ? n.sub.endpoint : '', p_others: true }).catch(function () { /* their address ends with them */ }); });
   }
 
   function fail(e) {
@@ -241,10 +257,12 @@
           k: mine.some(function (e) { return e.status === 'approved' && e.attendance_on; }),
           q: mine.some(function (e) { return e.status === 'requested'; }),           /* asked to join the in-person course, not answered yet */
           o: !!(cz && (cz.owner_of || []).length),                    /* responsible for a digital course: the management screens */
-          cm: !!(cz && cz.commander),                                  /* a commander of the campus: "האנשים שלי" in the management screens */
+          cm: !!(cz && cz.commander),                                  /* a manager of people in the campus: "האנשים שלי" in the management screens */
           ib: (cz && +cz.inbox) || 0,                                  /* what waits for an answer: inquiries and accounts (an admin), requests for a course */
           cz: cz ? Object.assign({ o: cz.owner_of || [], h: cz.hidden || [], x: cz.closed || [], e: cz.enrolled || [] },   /* course ids only; what each letter is: maslul/app.js, cz() */
             cz.see ? { s: cz.see, k: cz.can || [], q: cz.by_request || [], w: cz.asked || [], n: cz.refused || [], lv: cz.levels || {} } : {}) : null,
+          gl: (cz && cz.goals) || [],                                  /* until when a course is to be finished: [{c: course id, due: day}] */
+          ms: (cz && cz.messages) || null,                             /* messages to this learner: how many, how many are new, who wrote the last new one */
           at: Date.now()
         }));
         paintEntries();                 /* the account button on this page follows what the database just said */
@@ -331,6 +349,18 @@
     [/the course is in use/, 'אי אפשר למחוק קורס שכבר יש בו תוכן, לומדים או מחזור. אפשר להסתיר אותו.'],
     [/course not found/, 'הקורס לא נמצא. ייתכן שנמחק.'],
     [/already joined/, 'האדם הזה כבר נכנס לאתר. את החשבון שלו מנהלים ברשימת האנשים.'],
+    [/date out of range/, 'התאריך צריך להיות ממחר ועד שנתיים קדימה.'],
+    [/message is empty or too long/, 'צריך לכתוב הודעה, עד 2,000 תווים.'],
+    [/nobody to write to/, 'אין ברשימה מי שיש לו חשבון פעיל.'],
+    [/too many messages/, 'נשלחו כבר 30 הודעות ביממה האחרונה. אפשר להמשיך מחר, או לכתוב במייל.'],
+    [/message not found/, 'ההודעה לא נמצאה. ייתכן שנמחקה.'],
+    [/link is empty/, 'צריך לבחור קורס, או רשימה של מנהל/ת.'],
+    [/link not found/, 'הקישור לא נמצא. אפשר לבקש קישור חדש.'],
+    [/link is /, 'הקישור כבר לא פעיל. אפשר לבקש קישור חדש.'],
+    [/confirmation does not match/, 'מה שנכתב לא זהה לכתובת או לשם המשתמש של החשבון.'],
+    [/an admin account is not deleted/, 'חשבון של מנהל/ת מערכת לא נמחק מכאן. קודם מסירים את הניהול.'],
+    [/not a commander/, 'הכתובת הזו לא מונתה למנהל/ת.'],
+    [/not in the team/, 'האדם הזה כבר לא ברשימה.'],
     [/invite not found/, 'לא נמצאה הזמנה לכתובת הזו.'],
     [/course is unclassified/, 'כדי לשלוח את הבקשה צריך לאשר שהקורס בלתי מסווג.'],
     [/empty inquiry/, 'הפנייה ריקה. צריך למלא את השדות.'],
@@ -355,7 +385,7 @@
 
   window.CampusAuth = {
     root: ROOT, ref: REF, tokenKey: TOKEN_KEY,
-    wanted: wanted, client: client, session: session, signIn: signIn, signOut: signOut, signOutOthers: signOutOthers, door: door,
+    wanted: wanted, client: client, session: session, signIn: signIn, signOut: signOut, signOutOthers: signOutOthers, noticeOff: noticeOff, door: door,
     rpc: rpc, table: table, me: me, hint: hint, uid: uid, googleReady: googleReady, userReady: userReady, embedded: embedded, explain: explain, fieldOf: fieldOf, G_ICON: G_ICON,
     signInUser: signInUser, signUpUser: signUpUser, setPassword: setPassword, resetPassword: resetPassword, isUser: isUser, mail: mail, addr: addr
   };

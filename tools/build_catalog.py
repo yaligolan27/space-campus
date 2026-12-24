@@ -11,6 +11,10 @@ loaded by campus_private.catalog_apply() from a data migration, so every environ
                                               migration (CI); a reworded title alone is only a warning
   python3 tools/build_catalog.py --migration  write a new data migration (after chapters, topics or quizzes changed)
   python3 tools/build_catalog.py --json       print the payloads (one JSON object per course)
+  python3 tools/build_catalog.py --secret ID  print the catalog of one hidden course, to keep in the private repository
+
+A hidden course (tools/private_courses.py) is in none of the first four, so no migration of this public repository names it.
+Its own file opens its row as hidden before the catalog is loaded: catalog_apply() alone gives a new course to everyone.
 
 Only structure goes in: ids, titles, counts and pass marks. No question text and no answers.
 The per-topic lists come from tools/build.py me_chapter(), the same function that feeds the personal area,
@@ -30,11 +34,16 @@ import build  # noqa: E402  (tools/build.py: me_chapter, ordered_content, is_bui
 ROOT = build.ROOT
 MIGRATIONS = ROOT / "supabase" / "migrations"
 SUFFIX = "_campus_learning_catalog.sql"
+COURSES = ROOT / "courses"
+
+
+def secret_ids() -> set:
+    return {c["id"] for c in json.loads(build.read(COURSES / "courses.json"))["courses"] if c.get("secret")}
 
 
 def site_course(cid: str, position: int) -> dict:
     """A course of the chapter pages (courses/<id>/): units are chapters."""
-    base = ROOT / "courses" / cid
+    base = COURSES / cid
     course = json.loads(build.read(base / "course.json"))
     part_of = {slug: p for p in course.get("parts", []) for slug in p.get("chapters", [])}
     chapters = []
@@ -112,19 +121,19 @@ def hub_course(entry: dict, position: int) -> dict:
 
 
 def catalog() -> list:
-    """Every digital course of the campus, in the order of the campus home (hub/courses.json)."""
-    out, seen = [], set()
+    """Every digital course of the campus but the hidden ones, in the order of the campus home (hub/courses.json)."""
+    out, seen = [], secret_ids()
     hub = json.loads(build.read(ROOT / "hub" / "courses.json"))
     for i, entry in enumerate(hub.get("courses", []), 1):
         if not entry.get("domain"):
             continue                                              # a link to another system, not a digital course
         cid = entry["id"]
-        if (ROOT / "courses" / cid / "course.json").exists():
+        if (COURSES / cid / "course.json").exists():
             out.append(site_course(cid, i))                       # the hub pack is generated from the same chapters
         else:
             out.append(hub_course(entry, i))
         seen.add(cid)
-    for i, d in enumerate(sorted((ROOT / "courses").glob("*/course.json")), len(out) + 1):
+    for i, d in enumerate(sorted(COURSES.glob("*/course.json")), len(out) + 1):
         if d.parent.name not in seen:
             out.append(site_course(d.parent.name, i))
     return out
@@ -198,6 +207,11 @@ def summary(courses: list) -> str:
     return "\n".join(rows)
 
 
+def prefix_of(cid: str) -> str:
+    f = ROOT / "courses" / cid / "course.json"
+    return ((json.loads(f.read_text(encoding="utf-8")).get("campus") or {}).get("prefix") or "") if f.is_file() else ""
+
+
 def write_migration(courses: list, version: str = None) -> Path:
     stamp = version or datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     last = newest_migration()
@@ -219,19 +233,48 @@ def write_migration(courses: list, version: str = None) -> Path:
         while f"${tag}$" in text:
             tag += "x"
         body.append(f"select campus_private.catalog_apply(${tag}${text}${tag}$::jsonb);")
+        pre = prefix_of(c["course"]["id"])
+        if pre:       # the chapters of a learner's record are named by it (ap01): campus_private.dig_chapters()
+            body.append(f"update campus.courses set settings = settings || '{{\"prefix\": \"{pre}\"}}'::jsonb where course_id = '{c['course']['id']}';")
     out.write_text("\n".join(body) + "\n", encoding="utf-8")
     return out
 
 
+def secret_sql(cid: str, others: list) -> str:
+    """One hidden course: first its row, hidden, and then its catalog. A row that is there keeps the level an admin gave it."""
+    if cid not in secret_ids():
+        sys.exit(f"{cid} is not a secret course of courses.json: --migration writes the others")
+    course = site_course(cid, len(others) + 1)
+    check_ids(others + [course])
+    text, tag = dump(course), "catalog"
+    while f"${tag}$" in text:
+        tag += "x"
+    return "\n".join([
+        f"-- הקטלוג של קורס מוסתר. נוצר אוטומטית: python3 tools/build_catalog.py --secret {cid}. לא לערוך ביד.",
+        "-- נשמר רק במאגר הפרטי ומותקן ישירות בבסיס הנתונים. לא נכנס למיגרציות של המאגר הציבורי.",
+        "-- קודם השורה, מוסתרת: קורס חדש שנכנס רק דרך הקטלוג פתוח לכולם. אם השורה קיימת, רמת הגישה שלה לא משתנה.",
+        "insert into campus.courses (course_id, title, status)",
+        f"values ('{cid}', ${tag}${course['course']['title']}${tag}$, 'hidden')",
+        "on conflict (course_id) do nothing;",
+        f"select campus_private.catalog_apply(${tag}${text}${tag}$::jsonb);"])
+
+
 def main():
+    global COURSES
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--migration", action="store_true")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--secret", metavar="ID")
+    ap.add_argument("--courses", default=str(COURSES), help="another courses/ directory (tests)")
     ap.add_argument("--version", help="14 digits for the new migration file; default: now (UTC)")
     a = ap.parse_args()
+    COURSES = Path(a.courses)
     courses = catalog()
     check_ids(courses)
+    if a.secret:
+        print(secret_sql(a.secret, courses))
+        return
     if a.json:
         print("\n".join(dump(c) for c in courses))
         return

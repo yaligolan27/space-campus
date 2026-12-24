@@ -120,11 +120,17 @@ try {
   await a.goto(WEB + '/maslul/#/manage/people');
   const row = a.locator('.mng-p[data-person]', { hasText: 'noa.levi' }).first(); await row.waitFor();
   ok(!/campus\.invalid/.test(await a.locator('#mng').innerText()), 'the people screen shows the user name, never the inner address');
-  ok(await a.locator('[data-act=pw-reset]').count() === 1, 'only an account with a password can have it reset');
-  await row.locator('summary').click(); await row.locator('[data-act=pw-reset]').click(); await a.waitForTimeout(300); await row.locator('[data-act=pw-reset]').click();
+  /* what is done to an account is on its own screen (#/manage/person/<id>) */
+  const other = a.locator('.mng-p[data-person]', { hasNotText: 'noa.levi' }).first(), reset = a.locator('#prActs [data-act=pw-reset]');
+  await other.click(); await a.locator('#prActs').waitFor(); const google = await reset.count();
+  await a.goBack(); await row.waitFor(); await row.click(); await a.locator('#prActs').waitFor();
+  ok(!google && await reset.count() === 1, 'only an account with a password can have it reset');
+  ok(!/campus\.invalid/.test(await a.locator('#mng').innerText()), 'the screen of the account shows the user name, never the inner address');
+  await reset.click(); await a.waitForTimeout(300); await reset.click();
   const note = a.locator('.mng-note'); await note.waitFor();
   const temp = (/[a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4}/.exec(await note.innerText()) || [])[0];
   ok(!!temp, 'the admin sees a temporary password, once', await note.innerText()); await a.waitForTimeout(500); await shot(a, 'reset-1280');
+  await a.goto(WEB + '/maslul/#/manage/access'); await a.locator('form[data-form=admin]').waitFor();
   await a.fill('form[data-form=admin] [name=email]', 'nobody.here'); await a.click('form[data-form=admin] [type=submit]'); await a.click('form[data-form=admin] [type=submit]');
   await a.waitForFunction(() => /לא קיים/.test(document.querySelector('#mng').innerText)).then(() => ok(true, 'a role for a user name that does not exist is refused'), () => ok(false, 'a role for a user name that does not exist is refused'));
   await a.fill('form[data-form=commander] [name=email]', 'noa.levi'); await a.click('form[data-form=commander] [type=submit]');

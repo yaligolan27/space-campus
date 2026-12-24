@@ -68,8 +68,8 @@ ICONS = {
 
 VIEWPORT = '<meta name="viewport" content="width=device-width, initial-scale=1">'
 # Phones: draw under the notch and the home bar (the page pads itself with env(safe-area-inset-*)), colour the browser's own bars
-# like the page, and give "add to home screen" a proper icon and name. No web-app manifest on purpose: a home-screen shortcut
-# opens in the ordinary browser, so sign-in with Google behaves exactly as it does on a computer.
+# like the page, and give "add to home screen" a proper icon and name. These pages have no web-app manifest: only the campus itself
+# (maslul/index.html) is saved as an app, because an iPhone gives the daily notice only to one.
 PHONE_HEAD = (
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
     '<meta name="theme-color" content="#060a19">\n'

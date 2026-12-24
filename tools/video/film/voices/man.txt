@@ -1,0 +1,1 @@
+In the last three chapters we put a satellite into orbit, gave it an engine, and gave it electricity. Now it is in exactly the right place.

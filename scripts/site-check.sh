@@ -3,7 +3,7 @@
 #
 #   scripts/site-check.sh fast        תחביר, בנייה, מבנה הפרקים ובדיקות הלוגיקה. בלי דפדפן ובלי בסיס נתונים, פחות מדקה.
 #   scripts/site-check.sh browser     בדיקות בדפדפן אמיתי: עשן לכל פרק ומבחן, ניווט, ריקי, לוח הזמנים, עמוד הנחיתה, המתג בין העיצובים,
-#                                     ומול בסיס נתונים מקומי: הרשמה, מערכת המפקדים, נוכחות, לוח הבקרה ותוצרי הפרקים.
+#                                     ומול בסיס נתונים מקומי: הרשמה, מערכת המפקדים, נוכחות, לוח הבקרה, תוצרי הפרקים וההתראה היומית.
 #   scripts/site-check.sh             שניהם.
 #   scripts/site-check.sh browser <חלק>  חלק אחד מבדיקות הדפדפן. ב-PR כל חלק רץ על מחשב אחר, וכולם במקביל. החלקים: PARTS למטה.
 #
@@ -71,13 +71,14 @@ fast() {
   # (docs/learning-model.md). שינוי של כותרת בלבד הוא אזהרה, לא כישלון.
   python3 tools/build_catalog.py --check
 
-  step "לוגיקה: שער הכניסה לחומרי הלימוד, לוח הזמנים וריקי"
+  step "לוגיקה: שער הכניסה לחומרי הלימוד, לוח הזמנים, ריקי וההתראה היומית"
   node tools/test_gate.mjs | last
   node tools/test_schedule.mjs | last
   node tools/test_riki_logic.mjs | last
   node tools/test_riki_auth.mjs | last
   node tools/test_voice.mjs | last
   node tools/test_account.mjs | last
+  node tools/test_notice.mjs | last
 
   step "מגע וזכוכית: גיליונות העיצוב של הקמפוס"
   node tools/test_touch.mjs | last
@@ -147,7 +148,7 @@ part_screens() {
   node tools/e2e_campus.mjs --shots "$logs/campus" > "$logs/campus.log" 2>&1 || { cat "$logs/campus.log"; exit 1; }
   tail -1 "$logs/campus.log"
 
-  step "ההתקדמות בקורסים הדיגיטליים והחשבון: שני מכשירים של לומד אחד, חשבון אחר באותו דפדפן, התקציר שמפקד רואה"
+  step "ההתקדמות בקורסים הדיגיטליים והחשבון: שני מכשירים של לומד אחד, חשבון אחר באותו דפדפן, התקציר שמנהל/ת רואה"
   node tools/e2e_record.mjs > "$logs/record.log" 2>&1 || { cat "$logs/record.log"; exit 1; }
   tail -1 "$logs/record.log"
 
@@ -229,7 +230,7 @@ part_db() {
   node tools/e2e_username.mjs --shots "$logs/username" > "$logs/username.log" 2>&1 || { cat "$logs/username.log"; exit 1; }
   tail -1 "$logs/username.log"
 
-  step "הקמפוס מול בסיס הנתונים: פניות, אישור חשבונות, אחראי קורס, הזמנות לקורס, עריכת הפרטים, מפקדים וההתקדמות שעוברת בין מכשירים"
+  step "הקמפוס מול בסיס הנתונים: פניות, אישור חשבונות, אחראי קורס, הזמנות לקורס, עריכת הפרטים, מנהלים, קישור הזמנה וההתקדמות שעוברת בין מכשירים"
   fresh_db
   node tools/e2e_campus_db.mjs --shots "$logs/campus-db" > "$logs/campus-db.log" 2>&1 || { cat "$logs/campus-db.log"; exit 1; }
   tail -1 "$logs/campus-db.log"
@@ -243,6 +244,16 @@ part_db() {
   fresh_db
   node tools/e2e_media.mjs --shots "$logs/media" > "$logs/media.log" 2>&1 || { cat "$logs/media.log"; exit 1; }
   tail -1 "$logs/media.log"
+
+  step "מבחנים בשליטת הסגל: נעול עד שפותחים, ניסיון אחד, מועד ב מהמפקד, סגירה"
+  fresh_db
+  node tools/e2e_exam_control.mjs --db "$E2E_DB" --shots "$logs/exam-control" > "$logs/exam-control.log" 2>&1 || { cat "$logs/exam-control.log"; exit 1; }
+  tail -1 "$logs/exam-control.log"
+
+  step "ההתראה היומית על התרגול: הדלקה וכיבוי, מה מופיע על המכשיר ולאן הוא מוביל, ומה רואים באייפון ובמי שחסם"
+  fresh_db
+  node tools/e2e_notice.mjs --db "$E2E_DB" --shots "$logs/notice" > "$logs/notice.log" 2>&1 || { cat "$logs/notice.log"; exit 1; }
+  tail -1 "$logs/notice.log"
 
   # האתר נבנה שוב כשכל המבחנים נבדקים בשרת (בלי מפתח תשובות בדף), ואחר כך חוזר למה שבריפו
   step "בדיקה בשרת: מבחן תרגול של נושא, מבחן פרק עם טעינה מחדש באמצע, ומבחן חלק"

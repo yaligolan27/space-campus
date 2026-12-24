@@ -34,6 +34,14 @@ The dashboard (#/sys/admin) is the code of /admin/ the same way (admin/config.js
 
   <out>/dashboard.js                   loaded by app.js the first time a screen of the dashboard opens
 
+When the course checks its chapter and part exams on the server (docs/practice-exams.md), the exam of the in-person system
+asks the server which questions to show (campus.attempt_start: ids like apollo-01/q-t1-z1 and a version of each) and sends
+back the number of the option picked. These files hold every question of the chapter's exam pool in every version, in the
+order of options the server's answer key uses (tools/build.py option_order), without the answers:
+
+  <out>/data/apollo-exams/<chapter>.json   {unit, items: {<id>: [version 0, 1, ...]}, at: {<id>: the step where it was learnt}},
+                                           a version: {t: mcq, q, o} or {t: num, q, u}
+
 Usage: python3 tools/build_maslul.py --packs dist/hub/packs --site dist --out dist/maslul    (tools/build_web.sh runs it)
 """
 import argparse
@@ -41,11 +49,13 @@ import hashlib
 import html
 import json
 import re
+import sys
 from pathlib import Path
 
-import build_looks
-import photo_depth
-from build_lessons import topic_minutes
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_looks  # noqa: E402
+import photo_depth  # noqa: E402
+from build_lessons import topic_minutes  # noqa: E402
 
 
 
@@ -343,6 +353,43 @@ def digital_courses(courses_dir: Path) -> list:
     return out
 
 
+def exam_bank(courses_dir: Path, cid: str) -> dict:
+    """The questions of every chapter's exam pool as the server serves them (see the top of this file). [Apollo adaptation]
+    The same selection and the same versions as tools/build_items.py, so every id and version the server picks is here."""
+    import build                     # tools/build.py: option_order, the order of options in the server's key
+    import build_hub_apollo as hub   # plain(): the same text as the questions of the campus packs
+    base = courses_dir / cid
+    course = json.loads((base / "course.json").read_text(encoding="utf-8"))
+    out = {}
+    for e in course["chapters"]:
+        ch = base / "chapters" / e["slug"]
+        if not (build.is_built(ch) and (ch / "chapter.json").exists()):
+            continue
+        data = json.loads(build.read(ch / "chapter.json"))
+        unit, q, items, at = e["id"], data.get("questions", {}), {}, {}
+        steps = {t["id"]: [s["anchor"] for s in t.get("children", [])] for t in data["map"]["children"]}
+        for qid in (data.get("exam") or {}).get("pool", []):
+            x = q.get(qid)
+            if not x or x.get("type") not in ("mcq", "numeric") or not x.get("topic"):
+                continue
+            forms = []
+            for v in [{}] + list(x.get("variants") or []):
+                f = dict(x)
+                f.update(v)
+                if x["type"] == "mcq":
+                    opts = f.get("options") or []
+                    forms.append({"t": "mcq", "q": hub.plain(f.get("prompt")),
+                                  "o": [hub.plain(opts[i].get("text")) for i in build.option_order(opts, bool(x.get("keepOrder")))]})
+                else:
+                    forms.append({"t": "num", "q": hub.plain(f.get("prompt")), "u": hub.plain(f.get("unit"))})
+            items[unit + "/" + qid] = forms
+            own = steps.get(x["topic"]) or []           # as the questions of the campus packs (build_hub_apollo.py, as_item)
+            at[unit + "/" + qid] = x["anchor"] if x.get("anchor") in sum(steps.values(), []) else own[0] if own else ""
+        if items:
+            out[unit] = {"unit": unit, "items": items, "at": at}
+    return out
+
+
 def logo(page: Path):
     """The logo of the campus goes into the page itself: it is on the first thing a screen draws, and its colours follow day and
     night."""
@@ -438,6 +485,11 @@ def main():
     print(f"maslul: apollo in-person practice, {len(idx['atoms'])} ideas, {sum(len(v) for v in per.values())} review items in {len(per)} chapters")
     md = me(Path(a.site), "apollo")
     (out / "apollo-me.json").write_text(json.dumps(md, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    bank = exam_bank(Path(a.courses), "apollo")
+    (out / "apollo-exams").mkdir(exist_ok=True)
+    for unit, b in bank.items():
+        (out / "apollo-exams" / f"{unit}.json").write_text(json.dumps(b, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"maslul: apollo exams checked on the server, {sum(len(b['items']) for b in bank.values())} questions in {len(bank)} chapters")
     (Path(a.out) / "commanders.js").write_text(commanders(Path(a.site)), encoding="utf-8")
     (Path(a.out) / "dashboard.js").write_text(dashboard(), encoding="utf-8")
     print(f"maslul: apollo personal area, {sum(len(c['t']) for c in md['ch'].values())} topics, {sum(len(t['a']) for c in md['ch'].values() for t in c['t'])} ideas, {len(md['parts'])} parts")

@@ -3,7 +3,7 @@ name: בדיקת מיגרציות
 # בכל PR שמשנה מיגרציה: מריצים את כולן על Postgres נקי כדי לתפוס שגיאות לפני המיזוג.
 on:
   pull_request:
-    paths: ["supabase/**", "scripts/**", "tools/build_items.py", "tools/test_riki_*.mjs", "tools/e2e_riki_service.mjs", "tools/test_db_backup.sh", ".github/workflows/db-*.yml"]
+    paths: ["supabase/**", "scripts/**", "tools/build_items.py", "tools/test_riki_*.mjs", "tools/e2e_riki_service.mjs", "tools/test_notice.mjs", "tools/e2e_notice_service.mjs", "tools/test_db_backup.sh", ".github/workflows/db-*.yml"]
 
 jobs:
   check:
@@ -67,6 +67,12 @@ jobs:
         run: |
           psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -o /dev/null -f supabase/tests/grading_test.sql 2>&1 | tee /tmp/grading.log
           grep -q "ALL GRADING TESTS PASSED" /tmp/grading.log
+      - name: בדיקות המבחנים בשליטת הסגל (פתיחה למחזור בחלון זמן, ניסיון אחד, מועד ב, מי רואה ומי פותח)
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -o /dev/null -f supabase/tests/exam_control_test.sql 2>&1 | tee /tmp/exam_control.log
+          grep -q "ALL EXAM CONTROL TESTS PASSED" /tmp/exam_control.log
       - name: בדיקות הגיבוי היומי (העותק שלם, ההחזרה מחזירה בדיוק את מה שהיה, ואף דפדפן לא מגיע אליו)
         env:
           PGPASSWORD: postgres
@@ -97,12 +103,30 @@ jobs:
         run: |
           psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -o /dev/null -f supabase/tests/commanders_test.sql 2>&1 | tee /tmp/commanders.log
           grep -q "ALL COMMANDERS TESTS PASSED" /tmp/commanders.log
+      - name: בדיקות ניהול הקמפוס (מי רשאי לתת קורס, קישורי הזמנה, תוצאות למנהל/ת, מסכי מנהל המערכת)
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -o /dev/null -f supabase/tests/management_test.sql 2>&1 | tee /tmp/management.log
+          grep -q "ALL MANAGEMENT TESTS PASSED" /tmp/management.log
+      - name: בדיקות השכבה השנייה של הניהול (יעדים, הודעות, מי צריך תשומת לב, תמונת קורס)
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -o /dev/null -f supabase/tests/insight_test.sql 2>&1 | tee /tmp/insight.log
+          grep -q "ALL INSIGHT TESTS PASSED" /tmp/insight.log
       - name: בדיקות חשבון בשם משתמש וסיסמה (מי פותח, מה נחסם, תקרות ואיפוס סיסמה)
         env:
           PGPASSWORD: postgres
         run: |
           psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -o /dev/null -f supabase/tests/username_test.sql 2>&1 | tee /tmp/username.log
           grep -q "ALL USERNAME TESTS PASSED" /tmp/username.log
+      - name: בדיקות ההתראה היומית (מי מדליק, מי מקבל ומתי, מה קורה למכשיר שכבר לא קיים, ומה לא נכנס לגיבוי)
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -o /dev/null -f supabase/tests/daily_notice_test.sql 2>&1 | tee /tmp/notice.log
+          grep -q "ALL DAILY NOTICE TESTS PASSED" /tmp/notice.log
       - name: עדכון מבנה נוסף לוקח קודם עותק גיבוי
         env:
           PGPASSWORD: postgres
@@ -137,3 +161,8 @@ jobs:
           node tools/test_riki_logic.mjs
           node tools/test_riki_auth.mjs
           node tools/e2e_riki_service.mjs --db postgresql://postgres:postgres@localhost:5432/postgres
+      # השירות ששולח את ההתראה היומית (supabase/functions/notice), באותה דרך: שרת מדומה במקום Apple ו-Google
+      - name: בדיקות השירות ששולח את ההתראה היומית (ההצפנה, המפתחות, ומכשיר שלא ענה)
+        run: |
+          node tools/test_notice.mjs
+          node tools/e2e_notice_service.mjs --db postgresql://postgres:postgres@localhost:5432/postgres

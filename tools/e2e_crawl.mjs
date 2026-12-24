@@ -53,7 +53,7 @@ const BASE = 'http://127.0.0.1:' + server.address().port;
 if (SHOTS) await mkdir(SHOTS, { recursive: true });
 
 /* the account kinds (the note's letters: r registered, t trainee, c in the course, k attendance on, s staff, l senior, a admin,
-   o owner of a digital course of the campus with cz.o = its courses, cm a commander of the campus) */
+   o owner of a digital course of the campus with cz.o = its courses, cm a manager of people in the campus) */
 const ROLES = {
   newcomer: { n: 'דנה', r: false },
   learner: { n: 'רון', r: true },
