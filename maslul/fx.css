@@ -190,7 +190,7 @@
 .fx-on .btn.auto::after{content:"";position:absolute;inset:auto 0 0;height:4px;background:color-mix(in srgb,currentColor 55%,transparent);transform-origin:right;animation:fx-auto 1.6s linear forwards}
 @keyframes fx-auto{from{transform:scaleX(0)}}
 
-.fx-on .fold>summary .ic{transition:transform var(--t-move) var(--ease-out)}
+.fx-on :is(.fold,.mng-add)>summary .ic{transition:transform var(--t-move) var(--ease-out)}
 
 /* the photograph behind a question steps back, and clears when the last one is answered */
 .fx-on #bg::before{transition:opacity var(--t-scene) var(--ease-in-out)}
