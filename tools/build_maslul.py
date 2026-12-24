@@ -294,6 +294,29 @@ def covers(regs: list[dict]) -> dict:
     return named | {cid: free[k % len(free)] for k, cid in enumerate(rest)}
 
 
+# The constellation of a course on the screen "ההתקדמות שלי": each of its chapters is a star (tools/sky_figures.py, maslul/sky.js).
+SKY = Path(__file__).resolve().parent.parent / "maslul" / "media" / "sky"
+
+
+def skies(regs: list[dict], stars: dict) -> dict:
+    """course id -> its constellation, from media/sky/figures.json. stars: course id -> how many it needs, one for every chapter, also those
+    in preparation. A course names its own in courses.json ("sky"). One that names none, or has outgrown it, gets one with exactly that many
+    stars, else the next larger, first of all one that no other course has."""
+    figs = json.loads((SKY / "figures.json").read_text(encoding="utf-8"))
+    named = {c["id"]: c["sky"] for c in regs if c.get("sky") and c["id"] in stars}
+    lost = [f"{k}: {v}" for k, v in named.items() if v not in figs]
+    if lost:
+        raise SystemExit(f"maslul: no such constellation in maslul/media/sky/figures.json ({', '.join(lost)}). There are: {', '.join(figs)}")
+    named = {k: v for k, v in named.items() if len(figs[v]["p"]) >= stars[k]}
+    for cid, n in stars.items():
+        fit = sorted((k for k, f in figs.items() if len(f["p"]) >= n), key=lambda k: (k in named.values(), len(figs[k]["p"])))
+        if cid not in named and not fit:
+            raise SystemExit(f"maslul: '{cid}' has {n} chapters, and no constellation has as many stars. Add one to FIG in tools/sky_figures.py")
+        named.setdefault(cid, fit[0] if fit else None)
+    pic = lambda k: f"media/sky/c-{k}.webp?v={hashlib.sha1((SKY / f'c-{k}.webp').read_bytes()).hexdigest()[:8]}"
+    return {cid: {"id": k, **figs[k], "u": pic(k)} for cid, k in named.items()}
+
+
 def digital_courses(courses_dir: Path) -> list:
     """The digital courses to build, in the order of courses/courses.json, after checking what the campus relies on:
     a course.json, a unique id and a unique prefix of its chapter ids (ap01, ...), since one record and one daily practice
@@ -348,7 +371,7 @@ def main():
     logo(Path(a.out) / "index.html")
     out = Path(a.out) / "data"
     out.mkdir(parents=True, exist_ok=True)
-    catalog, photos = [], covers([r for r in regs if not r.get("secret")])
+    catalog, outlines, photos = [], {}, covers([r for r in regs if not r.get("secret")])
     for reg in regs:
         cid = reg["id"]
         if not (Path(a.packs) / cid / "domain.json").is_file():
@@ -396,8 +419,12 @@ def main():
             c["row"] = row
         else:
             catalog.append(row)
-        (out / f"{cid}.json").write_text(json.dumps(c, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        outlines[cid] = (c, row)
         print(f"maslul: {cid} ({reg['status']}), {len(c['chapters'])} chapters, {n} lessons, {len(cards)} review questions -> {out}")
+    sky = skies(regs, {cid: row["chapters"] + row.get("soon", 0) for cid, (_, row) in outlines.items()})
+    for cid, (c, row) in outlines.items():
+        row["sky"] = sky[cid]
+        (out / f"{cid}.json").write_text(json.dumps(c, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     looks = build_looks.write(Path(a.out))      # looks.css, beside the app's own styles; the settings list them by name
     (out / "catalog.json").write_text(json.dumps({"courses": catalog, **looks}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     if a.only_campus or not any(c["id"] == "apollo" for c in regs):

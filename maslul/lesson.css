@@ -17,7 +17,7 @@
   --vio:#C4ACF2;--vios:rgba(196,172,242,.16);--vioi:#D9C9FA;--on-vio:#1A0F38;
   --x-blue:#77C9F3;--x-orange:#FF935C;--x-green:#67DAB2;--x-rose:#F89DA8;--x-violet:#C4ACF2;--x-gold:#F4C767;
   --veil:rgba(2,4,11,.9);--veil2:rgba(2,4,11,.78);--veil3:rgba(2,4,11,.5);--veil4:rgba(2,4,11,.22);--veil0:rgba(2,4,11,0);--drop:rgba(0,0,0,.55);
-  --col:clamp(350px,40vw,620px);--gap:clamp(18px,3.4vw,52px);--barh:76px;--air:clamp(30px,2.7vw,40px);--step:clamp(72px,11vh,104px);
+  --col:var(--lc,clamp(350px,40vw,620px));--gap:var(--lg,clamp(18px,3.4vw,52px));--barh:76px;--air:clamp(30px,2.7vw,40px);--step:clamp(72px,11vh,104px);
   position:fixed;inset:0;overflow:hidden;color-scheme:dark;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;
 }
 html:has(.les){overflow:hidden;overscroll-behavior:none}
@@ -354,7 +354,7 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
   /* the film stands at the top of the screen, its words under it, and below them the photograph is seen as it is: it goes down for
      the film and comes back up when the reading begins, and so does the soft edge above it (.les-edge) */
   .les-edge{position:absolute;inset:-1px 0 auto;height:97px;background:linear-gradient(180deg,var(--bg),var(--veil0))}
-  .shut .les-edge{opacity:0}
+  .shut .les-edge,.les-bg[data-lid]~.les-edge{opacity:0}      /* a photograph on its way out of a round window has no edge */
   .les:not(.over)>[data-k="film"] :is(.les-bg:not([data-lid]),.les-edge){transform:translateY(24svh)}
   .les-page[data-k="film"] .les-bg::before{opacity:.12}
   .les:not(.over)>[data-k="film"] .les-bg::after{opacity:0}

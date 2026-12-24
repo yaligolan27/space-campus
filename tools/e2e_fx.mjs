@@ -20,10 +20,11 @@
         photograph, or with "reduce motion"; a driver that stopped leaves the photograph
     10. the way between two screens: a photograph is behind it at every moment, into a topic and out of it; the window, the half or
         the Moon that was pressed goes on into the next screen; what a screen leaves goes softly: its shade stays over its photograph
-        until that is gone, and the sky of "my progress" fades; a chapter that is slow says so and one that did not come can be
-        asked for again; on a phone the film stands at the top and the photograph under it
-    11. the sky of the learner on "my progress" (maslul/sky.js): a star that is new since the last visit lights up once and then the
-        sky stands still; nothing moves at another visit, for whoever sees it for the first time, or with "reduce motion"
+        until that is gone, and the sky of "my progress" comes over the photograph and goes under the next one; a chapter that is
+        slow says so and one that did not come can be asked for again; on a phone the film stands at the top and the photograph under it
+    11. the sky of the learner on "my progress" (maslul/sky.js): a star whose chapter went on since the last visit grows once, and then
+        the sky stands still; nothing moves at another visit, for whoever sees it for the first time, with "reduce motion", or when the
+        screen is drawn again by itself; the names stand apart, beside their stars, also after the window was turned
     12. a bar of the scroll that has a width of its own (Windows): nothing moves sideways between a long screen and a short one, and
         a screen that comes in has no such bar for a moment */
 import { createServer } from 'node:http';
@@ -271,7 +272,7 @@ if (want(8)) {
   await p.focus('#bar a.nav-i[href="#/"]'); await p.keyboard.press('Enter'); await p.waitForSelector('.home .crs'); await tick(p, 30);
   check('a move made on the keyboard does not animate', !(await moving(p, '#main > *')).length);
   await p.mouse.click(700, 120); await tick(p, 200);                             /* back to the hand */
-  await p.click('.crs[aria-pressed="false"][data-course]'); await tick(p, 60);
+  await p.click('.crs[aria-pressed="false"][data-course]'); await p.waitForSelector('#bg img.open', { state: 'attached', timeout: 4000 }).catch(() => {});      /* once the picture is here */
   check('a round window that is pressed opens into its photograph', (await moving(p, '#bg img')).includes('fx-open'), J(await moving(p, '#bg img')));
   await tick(p, 900);
   check('and then the photograph simply stands there, alone', !(await moving(p, '#bg img')).length && await p.locator('#bg img').count() === 1, String(await p.locator('#bg img').count()));
@@ -361,7 +362,7 @@ if (want(9)) {
     check('depth: the camera came closer, and then nothing is drawn while nothing moves', !!a && a.z === 1 && a.x === 0 && a.y === 0, J(a));
     await p.mouse.move(860, 450); const b = await rest(p);
     check('depth: the camera goes with the mouse, and rests again', !!a && !!b && b.x > 0.8 && b.frames > a.frames, J(b));
-    await p.evaluate(() => { location.hash = '#/settings'; }); await tick(p, 900);
+    await p.evaluate(() => { location.hash = '#/practice/go'; }); await p.waitForSelector('#ask .q-t', { timeout: 10000 }); await tick(p, 900);
     check('depth: none on a screen with no photograph', !(await p.locator('canvas.depth').count()) && !(await st(p)).on);
     await p.evaluate(() => { location.hash = '#/'; });
     check('depth: it is there again with the photograph', await drawn(p));
@@ -388,14 +389,14 @@ if (want(9)) {
   await gl.close();
 }
 
-/* 10: the way between two screens (app.js: photo(), "the way into a topic", moonGoes()). light: how much of the screen a photograph
-   covers, the least of all the frames from a press until the next screen stands: 1 is a photograph at every moment, 0 a dark one */
+/* 10: the way between two screens (app.js: photo(), underSky(), "the way into a topic", moonGoes()). light: how much of the screen a
+   photograph (or the sky of "my progress", .sk-p) covers, the least of all the frames from a press until the next screen stands: 1 is a photograph at every moment, 0 a dark one */
 const light = async (p, press, ms = 1500) => {
   await p.evaluate((ms) => {
     const seen = (e) => { let o = 1; for (let x = e; x && x.nodeType === 1; x = x.parentElement) { const s = getComputedStyle(x); if (s.display === 'none' || s.visibility === 'hidden') return 0; o *= +s.opacity; } return o; };
     const t0 = performance.now(); let low = 1, at = 0;
     window.__light = new Promise((ok) => (function f() {
-      const l = 1 - [...document.querySelectorAll('#bg img,.les-bg img,.win img')].reduce((a, e) => a * (1 - seen(e)), 1), t = performance.now() - t0;
+      const l = 1 - [...document.querySelectorAll('#bg img,.les-bg img,.win img,.sk-p')].reduce((a, e) => a * (1 - seen(e)), 1), t = performance.now() - t0;
       if (l < low) { low = l; at = t; }
       if (t < ms) requestAnimationFrame(f); else ok({ low: +low.toFixed(2), at: Math.round(at) });
     })());
@@ -405,6 +406,7 @@ const light = async (p, press, ms = 1500) => {
 const goes = (p) => p.evaluate(() => document.getAnimations().filter((a) => /^fx-(open|wide|widen|fly|rise)$/.test(a.animationName) || /^(transform|clip-path)$/.test(a.transitionProperty)).map((a) => a.animationName || a.transitionProperty));
 const inTopic = (p) => p.waitForSelector('.les:not(.over) ' + READ, { state: 'attached', timeout: 15000 });
 const main = '.lead .btn';
+const skyIn = (p) => p.waitForFunction(() => document.querySelector('.mp.lit') && document.querySelectorAll('.sky-me').length === 1 && +getComputedStyle(document.querySelector('.sky-me')).opacity === 1, null, { timeout: 8000 }).then(() => true, () => false);      /* the sky of "my progress" is all in */
 if (want(10)) {
   for (const width of [1440, 390]) {
     const v = await open('#/course/apollo', { width }), p = v.page, w = width + ': '; await p.waitForSelector('#bg img.on', { state: 'attached' }); await tick(p, 900);
@@ -425,13 +427,20 @@ if (want(10)) {
     check(w + 'no errors', !v.errors.length, v.errors.join(' | '));
     await v.ctx.close();
   }
-  {                                              /* a round window, on the way to a chapter; the Moon, on the way to the practice */
-    const v = await open('#/me'), p = v.page; await p.waitForSelector('.mc-l a[data-ch]'); await tick(p, 300);
-    await p.click('.mc-l a[data-ch="' + ch1.id + '"]'); await p.waitForSelector('#bg img.open', { state: 'attached', timeout: 5000 }).catch(() => {});
-    check('a window of a chapter on "my progress" opens into its photograph', (await goes(p)).includes('fx-open'), J(await goes(p)));
-    await p.waitForSelector('.chs .on'); await tick(p, 900);
-    check('and the wheel stands at that chapter', await p.locator('.chs .on').getAttribute('data-ch') === ch1.id);
-    await p.click('#bar a.nav-i[href="#/"]'); await p.waitForSelector('.day .moon'); await tick(p, 900);
+  for (const width of [1440, 390]) {             /* into "my progress", and out of it to each of its neighbours */
+    const v = await open('#/', { width }), p = v.page, w = width + ', '; await p.waitForSelector('#bg img.on', { state: 'attached' }); await tick(p, 900);
+    const by = (h) => p.click((width > 760 ? '#bar a.nav-i' : '.tabbar a.tab') + '[href="' + h + '"]');
+    const a = await light(p, () => by('#/me'), 2000); check(w + 'into "my progress": the photograph stays until the sky is over it', a.low > 0.9 && await skyIn(p), J(a));
+    check(w + 'and then it is gone from behind the sky', await p.waitForFunction(() => !document.getElementById('bg').children.length, null, { timeout: 4000 }).then(() => true, () => false));
+    const b = await light(p, () => by('#/practice')); check(w + 'from there to the practice: the sky stays until the next picture is over it', b.low > 0.9, J(b));
+    await by('#/me'); await skyIn(p); await tick(p, 1300);
+    const c = await light(p, () => p.click('.mp-map a[data-ch="' + ch1.id + '"]')); check(w + 'a star opens the course over the sky, with no dark moment', c.low > 0.9 && await p.evaluate(() => location.hash) === '#/course/apollo', J(c));
+    check(w + 'and the wheel stands at its chapter', await p.locator('.chs .on').getAttribute('data-ch') === ch1.id);
+    check(w + 'no errors', !v.errors.length, v.errors.join(' | '));
+    await v.ctx.close();
+  }
+  {                                              /* the Moon, on the way to the practice */
+    const v = await open('#/'), p = v.page; await p.waitForSelector('.day .moon'); await tick(p, 900);
     const far = await p.evaluate(async () => {
       const a = document.querySelector('.day .moon').getBoundingClientRect(); document.querySelector('#bar a.nav-i[href="#/practice"]').click();
       for (let i = 0; i < 60 && !document.querySelector('.moon.fly'); i++) await new Promise(requestAnimationFrame);
@@ -449,20 +458,20 @@ if (want(10)) {
     const to = (h) => p.evaluate(async (h) => {
       location.hash = h; await new Promise((ok) => addEventListener('hashchange', ok, { once: true })); await new Promise(requestAnimationFrame);
       const s = document.querySelector('#bg .shade'), l = s && s.querySelector('.lead'), k = document.querySelector('#bg .sky-was'), on = (e) => !!e && +getComputedStyle(e).opacity > 0.9;
-      return { shade: s && on(s) ? s.className : '', words: l ? l.parentNode.className : '', sky: on(k) && !document.querySelector('#app .sky-was') };
+      return { shade: s && on(s) ? s.className : '', words: l ? l.parentNode.className : '', sky: on(k) && !document.querySelector('#app .sky-was'), pic: on(document.querySelector('#bg img')) };
     }, h);
     const left = () => p.evaluate(() => document.querySelectorAll('#bg .shade,#bg .sky-was,#bg img:not(.on)').length + Math.max(0, document.querySelectorAll('#bg img').length - 1));
     let x = await to('#/'); check(w + 'a course leaves its shade over its photograph, with the one of its words', /\bwide\b/.test(x.shade) && x.words === 'course', J(x));
     await tick(p, 1300); check(w + 'and nothing of it is left when the home stands', await left() === 0, String(await left()));
-    x = await to('#/me'); check(w + 'so does the home', /\bon\b/.test(x.shade) && x.words === 'home', J(x));
-    await tick(p, 1300); check(w + 'nothing is left of the home either', await left() === 0, String(await left()));
+    x = await to('#/me'); check(w + 'the home leaves its photograph under the sky that comes, with the shade of its words', x.pic && x.words === 'home', J(x));
+    await skyIn(p); await tick(p, 1300); check(w + 'nothing is left of the home either', await left() === 0 && await p.locator('#bg img').count() === 0, String(await left()));
     x = await to('#/practice'); check(w + 'the sky of "my progress" goes softly, and is not cut to black', x.sky, J(x));
     await tick(p, 1300); check(w + 'and it is gone when the practice stands', await left() === 0, String(await left()));
     await to('#/course/apollo'); await tick(p, 120); await to('#/me'); await tick(p, 60); await to('#/'); await tick(p, 1500);
     check(w + 'three screens in a hurry leave nothing behind', await left() === 0 && await p.locator('#bg img.on').count() === 1, String(await left()));
     check(w + 'no errors', !v.errors.length, v.errors.join(' | '));
     await v.ctx.route('**/assets/chapters/hn*', (r) => r.abort());                   /* the photograph of the next screen does not come */
-    await to('#/me'); await tick(p, 1300); await to('#/course/spaceeng'); await tick(p, 1300);
+    await to('#/me'); await skyIn(p); await tick(p, 1300); await to('#/course/spaceeng'); await tick(p, 1300);
     check(w + 'a photograph that does not come leaves nothing of the sky over the next screen', await left() === 0, String(await left()));
     await to('#/course/apollo'); await tick(p, 1300); await to('#/course/spaceeng'); await tick(p, 1300);
     check(w + 'nor the shade of the course before, whose photograph stays', await left() === 0 && /chapters\/ap/.test(await p.locator('#bg img.on').getAttribute('src').catch(() => '')), String(await left()));
@@ -480,8 +489,8 @@ if (want(10)) {
   {                                              /* nothing is on its way for whoever works from the keyboard, or asked for less motion */
     const v = await open('#/course/apollo'), p = v.page; await tick(p, 900); await p.focus(main); await p.keyboard.press('Enter'); await inTopic(p);
     check('from the keyboard a topic is simply there', !(await goes(p)).length, J(await goes(p)));
-    await p.focus('.les-back'); await p.keyboard.press('Enter'); await p.waitForSelector('.course ' + main); await p.focus('#bar a.nav-i[href="#/me"]'); await p.keyboard.press('Enter'); await p.waitForSelector('.sky-me', { state: 'attached' });
-    check('and nothing of the screen before stays behind it', await p.locator('#bg .shade,#bg .sky-was').count() === 0); await v.ctx.close();
+    await p.focus('.les-back'); await p.keyboard.press('Enter'); await p.waitForSelector('.course ' + main); await p.focus('#bar a.nav-i[href="#/me"]'); await p.keyboard.press('Enter'); await skyIn(p); await tick(p, 120);
+    check('and nothing of the screen before stays behind it', await p.locator('#bg>*').count() === 0); await v.ctx.close();
     const c = await open('#/course/apollo', { still: true }), q = c.page; await tick(q, 900); await q.click(main); await inTopic(q);
     check('reduce motion: a topic is simply there', !(await q.evaluate(() => document.getAnimations().length))); await c.ctx.close();
   }
@@ -506,29 +515,55 @@ if (want(10)) {
   }
 }
 
-/* 11: the sky of the learner. seen: how many stars were lit when it was last seen on this device */
+/* 11: the sky of the learner. was: how large the stars of the course were when it was last seen on this device */
 if (want(11)) {
-  const lit = ch1.lessons.length + 2;            /* the topics of record() */
-  const sum = (p) => p.evaluate(() => { const c = document.querySelector('.sky-me'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let a = 0, on = 0; for (let i = 0; i < d.length; i += 52) { a = (a * 31 + d[i] + 256 * d[i + 3]) | 0; on += d[i + 3] > 200 ? 1 : 0; } return [a, on]; });
-  const sky = async (width, seen, o) => {
-    const v = await open('#/me', Object.assign({ width, store: seen === undefined ? {} : { 'campus:sky': J({ acct: '', n: seen }) } }, o)), p = v.page;
-    await p.waitForFunction(() => /כוכב/.test(document.getElementById('mySkySay').textContent) && document.querySelector('.sky-me').width > 300, null, { timeout: 8000 });
-    const a = await sum(p); await tick(p, 1900); const b = await sum(p); await tick(p, 500);
-    return Object.assign(v, { a, b, c: await sum(p), kept: await p.evaluate(() => JSON.parse(localStorage.getItem('campus:sky')).n) });
+  const sizes = (p) => p.evaluate(() => [...document.querySelectorAll('.sky-me')].pop() && [...[...document.querySelectorAll('.sky-me')].pop().querySelectorAll('.sk-s')].map((e) => Math.round(e.getBoundingClientRect().width)).join());
+  const kept = (p) => p.evaluate(() => (JSON.parse(localStorage.getItem('campus:sky')) || { c: {} }).c.apollo || null);
+  /* every name (on a narrow screen: every number) stands beside its own star, on no other one and on no star, and inside the window */
+  const apart = (p) => p.evaluate(() => {
+    const at = [...document.querySelectorAll('.sky-me .sk-s')].map((e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }), wide = getComputedStyle(document.querySelector('.sky-me')).position === 'fixed';
+    const say = document.querySelector('.mp-say').getBoundingClientRect(), n = [...document.querySelectorAll(wide ? '.mp-map li>*' : '.sky-me .sk-d')].map((e) => e.getBoundingClientRect()), far = (r, q) => Math.hypot(Math.max(r.left - q[0], 0, q[0] - r.right), Math.max(r.top - q[1], 0, q[1] - r.bottom)), bad = [];
+    n.forEach((r, i) => {
+      if (far(r, at[i]) > 30) bad.push(i + 1 + ' far from its star'); at.forEach((q, j) => { if (far(r, q) < (j === i ? 3 : 1)) bad.push(i + 1 + ' on star ' + (j + 1)); });
+      n.forEach((q, j) => { if (j > i && r.left < q.right - 6 && q.left < r.right - 6 && r.top < q.bottom - 5 && q.top < r.bottom - 5) bad.push(i + 1 + ' on ' + (j + 1)); });
+      if (r.left < 0 || r.top < 0 || (wide ? r.right > say.left : r.bottom > say.top)) bad.push(i + 1 + ' outside');
+    });
+    return n.length ? bad : ['none'];
+  });
+  const sky = async (width, was, o) => {
+    const v = await open('#/me', { width, store: was ? { 'campus:sky': J({ acct: '', c: { apollo: was } }) } : {}, ...o }), p = v.page; await p.waitForSelector('.sky-me.on .sk-s', { state: 'attached', timeout: 8000 });
+    const a = await sizes(p); await tick(p, 1900); const b = await sizes(p); await tick(p, 400);
+    return Object.assign(v, { a, b, c: await sizes(p), kept: await kept(p) });
   };
+  const small = C.chapters.map(() => 30);
   for (const width of [1440, 390]) {
-    const w = width + ', the sky: ', v = await sky(width, lit - 2), p = v.page;
-    check(w + 'the stars that are new since the last visit light up, and then it stands still', v.a[0] !== v.b[0] && v.b[0] === v.c[0] && v.b[1] > 20, J([v.a, v.b, v.c]));
-    check(w + 'what was seen is kept, so that they light up once', v.kept === lit, v.kept);
+    const w = width + ', the sky: ', v = await sky(width, small), p = v.page, big = (x) => x.split(',').map(Number);
+    check(w + 'the stars of the chapters that went on since the last visit grow, and then it stands still', big(v.b)[0] > big(v.a)[0] * 1.5 && big(v.b)[1] > big(v.a)[1] && big(v.b)[2] === big(v.a)[2] && v.b === v.c, J([v.a, v.b, v.c]));
+    check(w + 'what was seen is kept, so that they grow once', v.kept && v.kept[0] > v.kept[1] && v.kept[1] > 30 && v.kept[2] === 30, J(v.kept));
+    check(w + 'the names stand apart, each beside its star', !(await apart(p)).length, J(await apart(p)));
     await p.evaluate(() => { location.hash = '#/settings'; }); await p.waitForSelector('.sky-me', { state: 'detached' }); await p.evaluate(() => { location.hash = '#/me'; });
-    await p.waitForFunction(() => /כוכב/.test((document.getElementById('mySkySay') || {}).textContent || ''), null, { timeout: 8000 });
-    const again = await sum(p); await tick(p, 900); check(w + 'at another visit it is simply there', again[0] === (await sum(p))[0] && again[0] === v.b[0], J([again, v.b]));
-    check(w + 'the words never stand on the figure that is lit, and nothing scrolls sideways', await p.evaluate(() => { const z = document.getElementById('mySky').getBoundingClientRect(); return z.width > 150 && z.height > 120 && ![...document.querySelectorAll('#main h1,#main p,#main .mc-l a,#main .btn')].some((e) => { const r = e.getBoundingClientRect(); return r.width && r.left < z.right - 1 && r.right > z.left + 1 && r.top < z.bottom - 1 && r.bottom > z.top + 1; }); }) && await sideways(p) <= 0);
-    check(w + 'no errors', !v.errors.length, v.errors.join(' | '));
+    await p.waitForSelector('.sky-me.on .sk-s', { state: 'attached', timeout: 8000 }); const again = await sizes(p); await tick(p, 900);
+    check(w + 'at another visit it is simply there', again === v.b && await sizes(p) === v.b, J([again, v.b]));
+    /* drawn again by itself (the progress of another device arrived): every frame shows the same */
+    const seen = await p.evaluate(async () => {
+      const all = new Set(), at = () => { const m = document.querySelector('.mp'), o = (e) => (e ? +(+getComputedStyle(e).opacity).toFixed(2) : -1), r = m.querySelector('h1').getBoundingClientRect(), l = m.querySelector('.mp-map b').getBoundingClientRect(); return [Math.max(...[...document.querySelectorAll('.sky-me')].map(o)), o(m), o(m.querySelector('.mp-map')), o(m.querySelector('.mp-w')), Math.round(r.top), Math.round(l.left), Math.round(l.top)].join(); };
+      const was = document.querySelector('.mp'); all.add(at()); window.dispatchEvent(new StorageEvent('storage', { key: 'campus:dig:solo' })); const fresh = was !== document.querySelector('.mp');
+      for (const t = performance.now(); performance.now() - t < 1200;) { await new Promise(requestAnimationFrame); all.add(at()); } return { fresh, all: [...all] };
+    });
+    check(w + 'drawn again by itself, nothing is seen to move', seen.fresh && seen.all.length === 1 && await skyIn(p), J(seen));
+    if (width > 760) {                           /* the window is made narrow, and wide again */
+      await p.setViewportSize({ width: 820, height: 1100 }); await tick(p, 120); const n = await apart(p), list = await p.evaluate(() => { const l = [...document.querySelectorAll('.mp-map li>*')].map((e) => e.getBoundingClientRect()); return new Set(l.map((r) => Math.round(r.width))).size === 1 && l.every((r, i) => !i || r.top >= l[i - 1].bottom - 1); });
+      await p.setViewportSize({ width: 1440, height: 900 }); await tick(p, 120); const m = await apart(p); check(w + 'turned: numbers and a list, and back again names beside the stars', list && !n.length && !m.length, J({ list, n, m }));
+    }
+    check(w + 'nothing scrolls sideways, no errors', await sideways(p) <= 0 && !v.errors.length, v.errors.join(' | '));
     await v.ctx.close();
   }
-  const first = await sky(1440); check('the sky, seen for the first time: it is simply there', first.a[0] === first.b[0] && first.kept === lit, J([first.a, first.b])); await first.ctx.close();
-  const calm = await sky(1440, lit - 2, { still: true }); check('the sky with "reduce motion": it is simply there', calm.a[0] === calm.b[0] && calm.a[1] > 20, J([calm.a, calm.b])); await calm.ctx.close();
+  for (const [width, height] of [[1000, 740], [1295, 600], [1912, 870]]) {       /* the narrowest wide screen, a low window, a large one */
+    const v = await open('#/me', { width }); await v.page.setViewportSize({ width, height }); await skyIn(v.page); await tick(v.page, 150); const bad = await apart(v.page), over = await v.page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    check(width + ' x ' + height + ', the sky: the names stand apart, and all of it is seen without scrolling', !bad.length && over <= 0, J([bad, over])); await v.ctx.close();
+  }
+  const first = await sky(1440); check('the sky, seen for the first time: it is simply there', first.a === first.b && first.kept && first.kept[2] === 30, J([first.a, first.b])); await first.ctx.close();
+  const calm = await sky(1440, small, { still: true }); check('the sky with "reduce motion": it is simply there', calm.a === calm.b && calm.b === first.b, J([calm.a, calm.b])); await calm.ctx.close();
 }
 
 /* 12: the bar of the scroll as it is on Windows. The other browsers here hide it */
@@ -547,9 +582,10 @@ if (want(12)) {
   const inner = await (await outer.waitForSelector('iframe')).contentFrame(); await inner.waitForSelector('#bar .av'); await outer.mouse.click(700, 300);
   for (const [w, f, on] of [['', p, p], ['inside a frame, where the bar stands on the left: ', inner, outer]]) {
     await on.bringToFront(); await tick(on, 500);
-    const home = await look(f); await go(f, '#/me', '#mySky'); const me = await look(f);
-    check(w + 'the home fits the window, and "my progress" is longer than it', home[0] === 0 && me[0] > 0, J([home, me]));
-    check(w + 'and nothing moves sideways between the two', home[1] === me[1], J([home, me]));
+    const home = await look(f); await go(f, '#/settings', '#mylook'); const set = await look(f);
+    check(w + 'the home fits the window, and the settings are longer than it', home[0] === 0 && set[0] > 0, J([home, set]));
+    check(w + 'and nothing moves sideways between the two', home[1] === set[1], J([home, set]));
+    await go(f, '#/me', '.mp'); const me = await look(f); check(w + '"my progress" fits the window too, and stands in the same place', me[0] === 0 && me[1] === home[1], J([home, me]));
     const back = await go(f, '#/', '.crs'); check(w + 'the home comes in with no bar of the scroll for a moment', back === '0', back);
   }
   check('no errors', !v.errors.length, v.errors.join(' | ')); await win.close();
