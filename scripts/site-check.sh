@@ -188,7 +188,10 @@ maslul() {
   node tools/e2e_maslul.mjs --only "$1" --shots "$logs/maslul" > "$logs/maslul.log" 2>&1 || { cat "$logs/maslul.log"; exit 1; }
   tail -1 "$logs/maslul.log"
 }
-part_maslul_learn() { maslul "$MASLUL_LEARN" "קורס, ונושא מהשער ועד הבוחן, בכל צעד של כל פרק"; }
+part_maslul_learn() {
+  maslul "$MASLUL_LEARN" "קורס, ונושא מהשער ועד הבוחן, בכל צעד של כל פרק"
+  crawl "learner,admin" light
+}
 part_maslul_campus() {
   maslul "$MASLUL_CAMPUS" "הבית, המבחן, התרגול היומי, המראה, טלפון ואייפון, ו-18 רוחבי מסך"
 
@@ -197,16 +200,18 @@ part_maslul_campus() {
   tail -1 "$logs/friends.log"
 }
 
-# $1: סוגי החשבונות
+# $1: סוגי החשבונות, $2: light במצב הבהיר (בלי $2: חשוך, כמו למי שלא בחר)
 crawl() {
-  step "כל האתר כמו משתמש ($1): כל מסך לכל סוג חשבון, במחשב ובטלפון. תפריט בכל מסך, בלי יציאה לגרסה הקודמת, בלי ציור מחדש מעצמו"
-  node tools/e2e_crawl.mjs --quick --roles "$1" --shots "$logs/crawl" > "$logs/crawl.log" 2>&1 || { cat "$logs/crawl.log"; exit 1; }
+  local look=(); [ "${2:-}" != light ] || look=(--look '{"m":"light"}')
+  step "כל האתר כמו משתמש ($1${2:+, במצב הבהיר}): כל מסך לכל סוג חשבון, במחשב ובטלפון. תפריט בכל מסך, כל מילה נקראת, בלי יציאה לגרסה הקודמת, בלי ציור מחדש מעצמו"
+  node tools/e2e_crawl.mjs --quick --roles "$1" ${look[@]+"${look[@]}"} --shots "$logs/crawl" > "$logs/crawl.log" 2>&1 || { cat "$logs/crawl.log"; exit 1; }
   tail -1 "$logs/crawl.log"
 }
 
 part_maslul_system() {
   maslul "$MASLUL_SYSTEM" "מערכת הקורס הפרונטלי, לוח הזמנים, הנוכחות, התרגול, ההתקדמות וריקי"
   crawl "$CRAWL_COURSE"
+  crawl trainee light
 }
 part_crawl() { crawl "$CRAWL_LEARNERS"; crawl "$CRAWL_STAFF"; }
 

@@ -3126,7 +3126,7 @@ var App = (function () {
     return h('div', { class: 'cnt' }, [chip('נוכחות: ' + (n.present || 0), 'ok'), chip('איחורים: ' + (n.late || 0), n.late ? 'warn' : ''), chip('חיסורים: ' + (n.absent || 0), n.absent ? 'bad' : ''),
       chip('מוצדקים: ' + (n.excused || 0), n.excused ? 'info' : ''), unmarked == null ? null : chip('בלי סימון: ' + unmarked), tail ? h('span', { class: 'muted small' }, tail) : null]);
   }
-  function facts(a) { return a.filter(Boolean).map(function (x, i) { return [i ? ', ' : null, h('bdi', {}, x)]; }); }      /* a few facts in one line, each in its own direction: an address and a phone number are written from the left */
+  function facts(a) { return h('small', { class: 'facts' }, a.filter(Boolean).map(function (x) { return h('bdi', {}, x); })); }      /* a few facts in one line, a space between them and each in its own direction: beside an address or a phone number, which are written from the left, a comma lands on the wrong side */
   function sourceText(m) { return m ? (m.source === 'self' ? 'סימון עצמי לפי מיקום' : 'סומן על ידי הסגל') + (m.at ? ', ' + App.fmtTime(m.at) : '') + (m.note ? ', ' + m.note : '') : ''; }
   function attPanel(t) {
     var today = t.today_date, by = {}, c = C(), att = t.att || {};
@@ -3557,7 +3557,7 @@ var App = (function () {
           role.addEventListener('change', function () { App.run(role, function () { return A.rpc('admin_set_staff', { p_cohort: S.cohort, p_email: s.email, p_role: role.value }).then(function () { App.toast('התפקיד עודכן.', 'ok'); return again(ALL, true); }); }); });
         }
         return h('div', { class: 'u-row' }, [
-          h('div', { class: 'u-head' }, [h('div', { class: 'row-t' }, [h('b', {}, s.name || A.mail(s.email)), h('small', {}, facts([A.mail(s.email), s.phone, s.trainees ? s.trainees + ' חניכים מוצמדים' : null, s.registered ? null : 'עוד לא נרשם/ה']))]),
+          h('div', { class: 'u-head' }, [h('div', { class: 'row-t' }, [h('b', {}, s.name || A.mail(s.email)), facts([A.mail(s.email), s.phone, s.trainees ? s.trainees + ' חניכים מוצמדים' : null, s.registered ? null : 'עוד לא נרשם/ה'])]),
             role || chip(App.STAFF[s.role] || s.role, s.role === 'lead' ? 'gold' : s.role === 'lecturer' ? '' : 'info')]),
           adm ? h('div', { class: 'u-acts' }, [link('להסיר מהסגל', function () {
             return App.ask({ title: 'להסיר את ' + (s.name || A.mail(s.email)) + ' מהסגל?', text: s.trainees ? s.trainees + ' החניכים שמוצמדים אליו/ה יישארו בלי מפקד/ת אישי/ת עד שיוצמדו מחדש.' : s.role === 'lecturer' ? 'הגישה ללוח הזמנים ולמערכת הקורס במחזור הזה תיסגר.' : 'הגישה למערכת המפקדים במחזור הזה תיסגר.', ok: 'להסיר' })
@@ -3771,7 +3771,7 @@ var App = (function () {
           /* only what the registration form asks for today: an answer to a field that was taken off the form is not shown */
           var org = ((S.me.forms || {}).profile || []).map(function (f) { return (u.org || {})[f.key]; }).filter(Boolean).join(', ');
           list.appendChild(h('div', { class: 'u-row' }, [
-            h('div', { class: 'u-head' }, [h('div', { class: 'row-t' }, [h('b', {}, (u.name || 'ללא שם') + (me ? ' (אני)' : '')), h('small', {}, facts([A.mail(u.email), u.phone, org]))]),
+            h('div', { class: 'u-head' }, [h('div', { class: 'row-t' }, [h('b', {}, (u.name || 'ללא שם') + (me ? ' (אני)' : '')), facts([A.mail(u.email), u.phone, org])]),
               h('div', { class: 'tc-chips' }, [u.registered_at ? chip(st[0], st[1]) : chip('עוד לא נרשם/ה'), u.role === 'admin' ? chip('מנהל/ת', 'gold') : null]
                 .concat((u.staff || []).map(function (s) { return chip(App.STAFF[s.role], 'info'); }))
                 .concat((u.courses || []).map(function (c) { return chip((App.ENR[c.status] || [c.status])[0] === 'אושרה' ? 'חניך/ה' : 'בקשה: ' + (App.ENR[c.status] || [c.status])[0]); })))]),

@@ -22,6 +22,7 @@
         the Moon that was pressed goes on into the next screen; what a screen leaves goes softly: its shade stays over its photograph
         until that is gone, and the sky of "my progress" comes over the photograph and goes under the next one; a chapter that is
         slow says so and one that did not come can be asked for again; on a phone the film stands at the top and the photograph under it
+        in the light mode the window sets out at once, and leaves a phone upwards, with its picture in it, on the way to a screen of rows
     11. the sky of the learner on "my progress" (maslul/sky.js): a star whose chapter went on since the last visit grows once, and then
         the sky stands still; nothing moves at another visit, for whoever sees it for the first time, with "reduce motion", or when the
         screen is drawn again by itself; the names and the note stand apart, on no star, also after the window was turned, in the light mode
@@ -478,6 +479,25 @@ if (want(10)) {
     check(w + 'a photograph that does not come leaves nothing of the sky over the next screen', await left() === 0, String(await left()));
     await to('#/course/apollo'); await tick(p, 1300); await to('#/course/spaceeng'); await tick(p, 1300);
     check(w + 'nor the shade of the course before, whose photograph stays', await left() === 0 && /chapters\/ap/.test(await p.locator('#bg img.on').getAttribute('src').catch(() => '')), String(await left()));
+    await v.ctx.close();
+  }
+  for (const width of [1440, 390]) {             /* the light mode: the window sets out with the screen it stood in (leaves() in app.js, light.css), and the words of the bar are read on the way */
+    const v = await open('#/course/apollo', { width, store: { 'campus:look': J({ m: 'light' }) } }), p = v.page, w = width + ', light: '; await p.waitForSelector('#bg img.on', { state: 'attached' }); await tick(p, 900);
+    /* where the window is at every frame (on a phone: how low it comes), with the ink of the bar and how much is seen of the picture */
+    const way = (h) => p.evaluate(async (h) => {
+      const bg = document.getElementById('bg'), at = () => Math.round(parseFloat(getComputedStyle(bg).getPropertyValue(innerWidth > 760 ? '--wx' : '--lb'))), pic = () => Math.max(0, ...[...bg.querySelectorAll('img,.sky-was')].map((e) => +getComputedStyle(e).opacity));
+      const was = at(), seen = []; location.hash = h; await new Promise((ok) => addEventListener('hashchange', ok, { once: true }));
+      for (const t = performance.now(); performance.now() - t < 1500;) { await new Promise(requestAnimationFrame); seen.push([performance.now() - t, at(), getComputedStyle(document.querySelector('#bar .brand')).color, pic()]); }
+      const end = seen[seen.length - 1][1];
+      return { was, end, there: Math.round((seen.find((x) => Math.abs(x[1] - end) <= 1) || [9999])[0]), ink: [...new Set(seen.map((x) => x[2]))], grey: seen.filter((x) => Math.abs(x[1] - end) > 60 && x[3] < .98).length };
+    }, h);
+    let x = await way('#/'); if (width > 760) check(w + 'from a course to the home: the window is in its place when the words are', x.was !== x.end && x.there < 760, J(x));
+    if (width < 760) {
+      x = await way('#/settings'); check(w + 'to the settings: the window goes up and out with its picture, and the name in the bar is dark at once', x.end === 0 && x.there < 500 && x.ink.join() === 'rgb(10, 17, 36)' && !x.grey, J(x));
+      x = await way('#/'); check(w + 'and back: it comes down from there', x.was === 0 && x.end > 200 && x.there < 500 && x.ink.join() === 'rgb(255, 255, 255)', J(x));
+      await way('#/me'); x = await way('#/settings'); check(w + 'and so does the sky of "my progress"', x.was > 200 && x.end === 0 && x.there < 500 && !x.grey, J(x));
+    }
+    check(w + 'no errors', !v.errors.length, v.errors.join(' | '));
     await v.ctx.close();
   }
   for (const width of [1440, 390]) {             /* the first press of a new learner */

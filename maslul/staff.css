@@ -86,6 +86,7 @@
 .stf .cnt{display:flex;gap:4px 18px;flex-wrap:wrap;margin-bottom:12px}
 .stf .u-row,.stf .req,.stf .note{display:grid;gap:8px;padding:14px 0;border-top:1px solid var(--hair)}
 .stf .u-row .row-t b,.stf .u-row .row-t small{white-space:normal;overflow-wrap:anywhere}
+.stf .row-t .facts{display:flex;flex-wrap:wrap;gap:0 16px}
 .stf .u-head{display:flex;gap:8px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .stf .u-acts{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:15px}
 .stf .req{gap:14px;padding:18px 0}
@@ -123,10 +124,11 @@
 .stf .seg{display:inline-flex;margin:0}
 .stf .seg button{flex:none;min-width:66px;height:auto;min-height:44px;padding:0 14px;font-size:15.5px}
 @media (hover:hover){.stf .seg button:hover{color:var(--ink)}}
-.stf .seg button[aria-pressed="true"].present{background:var(--ok);color:var(--on-ok)}
-.stf .seg button[aria-pressed="true"].late{background:var(--sun);color:var(--on-sun)}
-.stf .seg button[aria-pressed="true"].absent{background:var(--coral);color:var(--on-coral)}
-.stf .seg button[aria-pressed="true"].excused{background:var(--pri);color:var(--on-pri)}
+.stf .seg button[aria-pressed="true"]:is(.present,.late,.absent,.excused){background:var(--mark)}      /* --mark is also the ground that slides (fx.css), and what the light mode leaves as it is (light.css) */
+.stf .seg button[aria-pressed="true"].present{--mark:var(--ok);color:var(--on-ok)}
+.stf .seg button[aria-pressed="true"].late{--mark:var(--sun);color:var(--on-sun)}
+.stf .seg button[aria-pressed="true"].absent{--mark:var(--coral);color:var(--on-coral)}
+.stf .seg button[aria-pressed="true"].excused{--mark:var(--pri);color:var(--on-pri)}
 .stf .a-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center;padding:14px 0;border-top:1px solid var(--hair)}
 .stf .rows>.a-row:first-child{border-top:0}
 .stf .a-row .row-t b{font-size:17px}
@@ -220,6 +222,7 @@ dialog.dlg h2{margin:0 0 6px;font-size:24px;font-weight:600;line-height:1.25}
 dialog.dlg p{margin:0 0 16px;color:var(--ink2);font-size:16px;line-height:1.6}
 .toast{position:fixed;inset:auto 0 22px 0;margin:auto;width:fit-content;max-width:min(92vw,520px);z-index:90;display:flex;align-items:center;gap:10px;padding:13px 22px;border-radius:26px;font-size:16px;font-weight:500;line-height:1.5;color:var(--ink);background:var(--sf2);box-shadow:0 18px 50px -12px rgba(0,0,0,.6);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .25s,transform .25s}
 .toast.on{opacity:1;transform:none}
+.toast:empty{transition:none}      /* this file comes when the screen already stands: an empty note would fade out before the eyes */
 .toast.ok::before,.toast.bad::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--ok)}
 .toast.bad::before{background:var(--coral)}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}

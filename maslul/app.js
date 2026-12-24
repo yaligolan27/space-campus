@@ -961,7 +961,8 @@
     EYE_WAS = still() ? null : eye();
     LEFT = null; if (still() || /\/lesson\//.test(h + PREV) || BG.querySelector('.way')) return;
     function at(e) { var b = e.getBoundingClientRect(); return 'left:' + b.left + 'px;top:' + b.top + 'px;width:' + b.width + 'px;height:' + b.height + 'px'; }
-    LEFT = { c: BG.className, l: l && l.getBoundingClientRect().bottom > 0 ? '<div class="' + (l.closest('.home') ? 'home' : 'course') + '"><div class="lead" style="' + at(l) + '"></div></div>' : '' };
+    /* the light mode has no shade: its screens find the place of the window by what is on the page (.home, .course in light.css), and a copy of the one that left would hold the window and the bar */
+    if (!isDay()) LEFT = { c: BG.className, l: l && l.getBoundingClientRect().bottom > 0 ? '<div class="' + (l.closest('.home') ? 'home' : 'course') + '"><div class="lead" style="' + at(l) + '"></div></div>' : '' };
     if (sk) {
       k = getComputedStyle(sk); m = k.maskImage || k.webkitMaskImage; o = +k.opacity; if (o > .99) bare('mine');      /* else it was still on its way in, over the photograph of the screen before: that one stays too */
       sk.style.cssText += ';' + at(sk) + ';-webkit-mask-image:' + m + ';mask-image:' + m + (o > .99 ? '' : ';opacity:' + o); sk.className = 'sky-was on'; BG.appendChild(sk);

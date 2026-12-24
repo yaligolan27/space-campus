@@ -134,6 +134,10 @@
 .fx-on[data-theme="light"] .les-page:not(.doc) .k-film.wide>.les-in{animation:fx-in var(--t-move) var(--ease-out) calc(var(--t-scene)*.8) backwards}      /* the film and its name come when the window has opened round their place */
 @media (max-width:760px){.fx-on[data-theme="light"] #bg img.open{animation:fx-open var(--t-panel) var(--ease-in-out),fx-wide var(--t-move) var(--ease-out) var(--t-panel) backwards}}      /* there the window is not round: it is a circle until it is in its place */
 .fx-on[data-theme="light"] #bg:has(>.kept.on)::before{transition:none}
+/* between a place and a screen of rows that has no photograph: the window goes up and out of a phone with its picture in it, and comes back
+   the same way. On a wide screen it comes from the side. A picture that is seen through on paper is grey, so it does not fade on its way */
+@media (max-width:760px){.fx-on:not(.fx-key)[data-theme="light"]:has(.wrap):not(:has(#bg>.on)) #bg>:is(img,.depth,.sky-was){opacity:1;transition:none}}
+.fx-on:not(.fx-key)[data-theme="light"] #bg:not([data-fresh])>img.on:first-child{transition:none}
 /* the way out of a topic (keep() in app.js): the window is still large, and the words of the next screen wait until it is out of their place */
 .fx-on:not(.fx-key)[data-theme="light"]:has(#bg>.kept) :is(#main.fx-enter,#bar .nav){animation:fx-in var(--t-move) var(--ease-out) calc(var(--t-scene)*.46) backwards}
 .fx-on:not(.fx-key)[data-theme="light"] #bg.wide::after{animation:fx-in var(--t-scene) var(--ease-out)}
@@ -240,7 +244,7 @@
 
 /* a choice between two or three: the mark slides to the one that was picked (fx.js moves it) */
 .fx-on .seg button.fx-slide{position:relative;isolation:isolate;background:none!important;box-shadow:none!important}
-.fx-on .seg button.fx-slide::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:color-mix(in srgb,var(--ink) 20%,transparent)}
+.fx-on .seg button.fx-slide::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--mark,color-mix(in srgb,var(--ink) 20%,transparent))}
 
 /* a wait shorter than a blink says nothing: the line of the loading comes only when there is something to wait for */
 .app-load{animation:fx-in .2s .25s backwards}

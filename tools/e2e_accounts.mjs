@@ -14,6 +14,7 @@
    Every name, phone and place in this file is made up. */
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
+import { faintInBothModes } from './faint.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
@@ -61,6 +62,9 @@ const shot = async (page, name, full = false) => {
 async function fits(page, label) {
   const d = await page.evaluate(() => ({ w: document.documentElement.scrollWidth, v: window.innerWidth }));
   ok(d.w <= d.v + 1, `${label}: no sideways scrolling (${d.w} > ${d.v})`);
+  if (!label.startsWith('new ')) return;
+  const faint = await faintInBothModes(page);      /* the new screens have a light mode too */
+  ok(!faint.length, `${label}: every word can be read, and every list to pick from has its arrow, in the dark mode and in the light one   ${faint.slice(0, 6).join(' | ')}`);
 }
 const txt = (page) => page.locator('#app').innerText();
 
