@@ -3,7 +3,6 @@
   "name": "אפולו",
   "add": "לוויינות וחלל",
   "en": "Apollo",
-  "grading": {"topic_quiz": "client", "unit_exam": "server", "part_exam": "server"},
   "goal": "להבין איך לוויין נשאר במסלול, מה הוא רואה משם ואיך המידע שלו מגיע לקרקע. הקורס בנוי על ספר הקורס, מעודכן ומורחב.",
   "hero": "assets/img/israel-night-iss.jpg",
   "heroCredit": "קהיר וישראל בלילה, מתחנת החלל · NASA",

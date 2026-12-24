@@ -403,7 +403,7 @@ try {
   await pc.goto(WEB + '/apollo-system/staff/');
   await pc.locator('.tiles').waitFor();
   ok(/החניכים שלי/.test(await txt(pc)) && !/בקשות ממתינות/.test(await txt(pc)), 'commander: sees "my trainees", not the requests');
-  ok((await pc.locator('.tab').allInnerTexts()).join() === 'היום,חניכים,נוכחות,מבחנים,סטטיסטיקת הקורס', 'commander: only today, trainees, attendance and exams, and the way to the course statistics');
+  ok((await pc.locator('.tab').allInnerTexts()).join() === 'היום,חניכים,נוכחות,סטטיסטיקת הקורס', 'commander: only today, trainees and attendance, and the way to the course statistics');
   await fits(pc, 'staff today, 390');
   await shot(pc, 'phone-08-cmd-today', true);
   await pc.goto(WEB + '/apollo-system/staff/#trainees');
@@ -439,7 +439,7 @@ try {
   const L = await open(browser, { name: 'lead', phone: true, session: S.lead }), pl = L.page;
   await pl.goto(WEB + '/apollo-system/staff/');
   await pl.locator('.tiles').waitFor();
-  ok((await pl.locator('.tab').count()) === 7 && /סטטיסטיקת הקורס/.test(await pl.locator('.tab').last().innerText()), 'senior staff: today, trainees, attendance, exams, requests, team, and the way to the course statistics');
+  ok((await pl.locator('.tab').count()) === 6 && /סטטיסטיקת הקורס/.test(await pl.locator('.tab').last().innerText()), 'senior staff: today, trainees, attendance, requests, team, and the way to the course statistics');
   await pl.goto(WEB + '/apollo-system/staff/#team');
   await pl.getByRole('heading', { name: 'סגל המחזור' }).waitFor();
   ok((await pl.getByRole('heading', { name: 'הוספת איש/אשת סגל' }).count()) === 0, 'senior staff: sees the team but cannot change it');
@@ -664,7 +664,7 @@ try {
   const nT = (await rpc(S.admin, 'staff_roster', { p_cohort: cohort })).trainees.length;
   ok(nT >= 6 && (await pw.locator('.stf .t-row').count()) === nT, 'new: every approved trainee of the cohort, as the database lists them');
   const hrefs = await pw.locator('.stf .tabs .tab').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
-  ok(hrefs.slice(0, -1).every((x) => x.startsWith(B12)) && hrefs.length === 9 && hrefs[hrefs.length - 1] === '#/sys/admin', 'new: all eight screens of an admin live under #/sys/staff/, and the dashboard is in the same screens (#/sys/admin)', hrefs.join(' '));
+  ok(hrefs.slice(0, -1).every((x) => x.startsWith(B12)) && hrefs.length === 8 && hrefs[hrefs.length - 1] === '#/sys/admin', 'new: all seven screens of an admin live under #/sys/staff/, and the dashboard is in the same screens (#/sys/admin)', hrefs.join(' '));
   await pw.getByLabel('חיפוש חניך').fill('ביטון');
   ok((await pw.locator('.stf .t-row').count()) === 1, 'new: the search works here too');
   await pw.getByLabel('חיפוש חניך').fill('');
@@ -756,7 +756,7 @@ try {
   await pnc.goto(WEB + '/maslul/#/sys/staff/attendance');
   await pnc.locator('.stf .a-row').first().waitFor();
   ok((await pnc.locator('.stf .a-row').count()) === 3, 'new, commander: attendance shows only own trainees');
-  ok((await pnc.locator('.stf .tabs .tab').allInnerTexts()).join() === 'היום,חניכים,נוכחות,מבחנים,סטטיסטיקת הקורס', 'new, commander: only today, trainees, attendance and exams, and the course statistics');
+  ok((await pnc.locator('.stf .tabs .tab').allInnerTexts()).join() === 'היום,חניכים,נוכחות,סטטיסטיקת הקורס', 'new, commander: only today, trainees and attendance, and the course statistics');
   await fits(pnc, 'new commander attendance, 390');
   await shot(pnc, 'new-02-cmd-attendance');
   await Nc.context.close();

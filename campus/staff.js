@@ -12,13 +12,13 @@
   function L(x) { return P + x; }                 /* the address of a screen of this system */
   function rest() { var x = location.hash; return x.indexOf(P) === 0 ? x.slice(P.length) : ''; }
   function here() { return !!root && root.isConnected && (P === '#' || location.hash === P0 || location.hash.indexOf(P) === 0); }
-  var S = { me: null, home: null, cohort: null, tab: 'today', seq: 0, homeAt: 0, data: {}, at: {}, q: '', fCmd: '', sort: 'name', day: null, to: null, uq: '', focus: '', more: false };
+  var S = { me: null, home: null, cohort: null, tab: 'today', seq: 0, homeAt: 0, data: {}, at: {}, q: '', fCmd: '', sort: 'name', day: null, to: null, uq: '', focus: '', more: false, ex: null };
   var tabsEl = null, view = null, headP = null, headSel = null, VIEWS = {};
-  var LS_COHORT = 'campus-staff-cohort', SITE = (CFG && CFG.site) || D.root || '../../';
+  var LS_COHORT = 'campus-staff-cohort', LS_EX = 'campus-staff-exams', SITE = (CFG && CFG.site) || D.root || '../../';
   var ROLE_T = { admin: 'הרשאה מלאה', lead: 'סגל בכיר · כל המחזור', commander: 'מפקד/ת אישי/ת · החניכים שלי' };
   var ALL = /./, PEOPLE = /^(roster|requests|t:|att:)/;
   var TABS = [
-    { id: 'today', t: 'היום' }, { id: 'trainees', t: 'חניכים' }, { id: 'attendance', t: 'נוכחות' }, { id: 'exams', t: 'מבחנים' },
+    { id: 'today', t: 'היום' }, { id: 'trainees', t: 'חניכים' }, { id: 'attendance', t: 'נוכחות' }, { id: 'exams', t: 'מבחנים', need: 'server' },
     { id: 'requests', t: 'בקשות', need: 'senior', n: function () { return C().requested; } },
     { id: 'team', t: 'סגל', need: 'senior' },
     { id: 'settings', t: 'הגדרות', need: 'admin' },
@@ -29,7 +29,17 @@
   function C() { return (S.home.cohorts || []).filter(function (c) { return c.id === S.cohort; })[0] || null; }
   function senior() { var c = C(); return !!c && (c.role === 'admin' || c.role === 'lead'); }
   function admin() { return !!S.home.is_admin; }
-  function allowed(t) { return !t.need || (t.need === 'admin' ? admin() : senior()); }
+  function allowed(t) { return !t.need || (t.need === 'admin' ? admin() : t.need === 'server' ? onServer() : senior()); }
+  /* the tab "מבחנים" stands only in a course whose exams are checked on the server (examsReady). The answer is kept on this browser, so the
+     next visit draws the tab at once */
+  function onServer() { var c = C(); if (S.ex == null) try { S.ex = localStorage.getItem(LS_EX) || ''; } catch (e) { S.ex = ''; } return !!c && S.ex === c.course_id; }
+  function askServer(c) {
+    examsReady(c).then(function (on) {
+      if (!C() || C().id !== c.id || on === onServer()) return;
+      S.ex = on ? c.course_id : ''; try { localStorage.setItem(LS_EX, S.ex); } catch (e) { /* only for this visit */ }
+      paintTabs(false);
+    }).catch(function () { /* asked again on the next visit */ });
+  }
   function first(name) { return String(name || '').trim().split(/\s+/)[0] || ''; }
   function avg(list) { return list.length ? list.reduce(function (a, b) { return a + b; }, 0) / list.length : null; }
   function chip(text, kind) { return h('span', { class: 'chip' + (kind ? ' ' + kind : '') }, text); }
@@ -165,10 +175,11 @@
     }
     tabsEl = h('nav', { class: 'tabs', 'aria-label': 'אזורי המערכת' }); view = h('div', { id: 'view' });
     root.appendChild(tabsEl); root.appendChild(view);
+    askServer(c);
   }
   function paintTabs(show) {
     App.clear(tabsEl);
-    TABS.filter(allowed).forEach(function (t) {
+    TABS.filter(function (t) { return allowed(t) || t.id === S.tab; }).forEach(function (t) {
       var n = t.n ? +t.n() || 0 : 0;
       tabsEl.appendChild(h('a', { class: 'tab', href: L(t.id), 'aria-current': t.id === S.tab ? 'page' : null }, [t.t, n ? h('span', { class: 'n', title: n + ' ממתינים' }, n) : null]));
     });
@@ -186,7 +197,7 @@
     m = /^x\/([a-z0-9-]{1,40})$/.exec(rest());          /* one exam: its window and the trainees */
     if (m) return { tab: 'exams', aid: m[1] };
     var t = rest();
-    return { tab: TABS.some(function (x) { return x.id === t && allowed(x); }) ? t : 'today' };
+    return { tab: TABS.some(function (x) { return x.id === t && (allowed(x) || x.need === 'server'); }) ? t : 'today' };
   }
   /* soft: keep what is on the screen until the new data arrives (after an action), so the page does not jump */
   function route(soft) {

@@ -95,7 +95,6 @@ fast() {
 pids=(); logs=""
 # stops only the two local servers this script started; the logs and screenshots are kept when something failed
 cleanup() { local code=$? p; for p in "${pids[@]:-}"; do [ -n "$p" ] && kill "$p" 2>/dev/null || true; done
-  [ -n "${client_build:-}" ] && python3 tools/build.py > /dev/null 2>&1   # smoke tests stopped half way: site/ back to the real build
   if [ "$code" -eq 0 ]; then [ -n "$logs" ] && rm -rf "$logs"; elif [ -n "$logs" ]; then echo "יומנים וצילומי מסך: $logs" >&2; fi; return 0; }
 trap cleanup EXIT
 
@@ -106,11 +105,6 @@ fresh_db() {   # a brand-new local database with every migration and one made-up
   psql "$E2E_DB" -q -v ON_ERROR_STOP=1 -c "insert into campus.invites (email, role) values ('yahli@example.com','admin')"
 }
 
-# בדיקות העשן פותחות את הדפים מקובץ, בלי שרת. לכן הן רצות על בנייה שבה הדפדפן בודק את המבחנים (CAMPUS_GRADING=client),
-# גם בקורס שנבדק בשרת: כך כל שאלה וכל מבחן עדיין נבדקים מקצה לקצה. הבדיקה בשרת עצמה נבדקת ב-e2e_grading למטה.
-client_site() { client_build=1; CAMPUS_GRADING=client python3 tools/build.py > /dev/null; }
-real_site() { python3 tools/build.py > /dev/null; client_build=""; }
-
 # $1: איזה פרק לוקחים מכל זוג (0 או 1). כך שני חצאים שווים, גם כשמצטרף קורס חדש
 smoke() {
   step "בדיקת עשן לכל פרק: כל סימולציה, כל שאלה, כל מבחן נושא (חצי $(($1 + 1)) מתוך 2)"
@@ -119,12 +113,10 @@ smoke() {
   # shellcheck disable=SC2086
   chapters="$(printf '%s\n' $chapters | awk -v half="$1" 'NR % 2 == half')"
   [ -n "$chapters" ] || { echo "(אין פרקים בחצי הזה)"; return; }
-  client_site
   # shellcheck disable=SC2086
   printf '%s\n' $chapters | xargs -P "${SITE_CHECK_JOBS:-3}" -I{} sh -c \
     'case "$1" in */*) c="${1%%/*}"; s="${1#*/}";; *) c=apollo; s="$1";; esac
      if node tools/smoke_test.js "$s" --course "$c" --no-shots > "$0/$c-$s.log" 2>&1; then tail -2 "$0/$c-$s.log" | head -1; else echo "נכשל: $1"; cat "$0/$c-$s.log"; exit 255; fi' "$logs" {}
-  real_site
 }
 part_chapters_1() { smoke 0; }
 part_chapters_2() { smoke 1; }
@@ -139,9 +131,7 @@ part_lessons() {
   tail -1 "$logs/sims.log"
 
   step "מבחני החלקים"
-  client_site
   node tools/smoke_exam.js | tail -1
-  real_site
 }
 
 part_screens() {

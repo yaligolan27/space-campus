@@ -261,6 +261,23 @@ for (const h of ['#/sys/staff/exams', '#/sys/staff/x/apollo-01']) {
 }
 await shot(pp, '07-phone');
 
+/* ---------- 7. a course whose exams are not checked on the server, on a database that does not have the functions yet ---------- */
+console.log('7. כבוי: המבחנים כמו שהיו, ושום קריאה לפונקציה שלא הותקנה');
+sql(`update campus.courses set settings = settings - 'grading' - 'exam_control' where course_id = 'apollo'`);
+sql('alter function campus.my_exams(text) rename to my_exams_off'); sql('alter function campus.staff_exams(uuid) rename to staff_exams_off');
+const calls = [], O = await open('noa'), op = O.page, F = await open('lead'), fp = F.page;
+for (const p of [op, fp]) p.on('request', (r) => { const m = /\/rpc\/(\w+)/.exec(r.url()); if (m) calls.push(m[1]); });
+await op.goto(WEB + '/maslul/#/sys/exam/ap01');
+ok(await until(op, () => /20 שאלות.*אפשר לנסות שוב/.test((document.querySelector('#main') || {}).innerText || '')), 'the exam of the chapter is open at any time and as many times as one likes, as before', await text(op, '#main'));
+await op.goto(WEB + '/maslul/#/sys/lesson/ap01/sum');
+ok(await until(op, () => /מבחן התרגול של הפרק/.test(document.body.textContent)) && await op.locator('[data-exc]').count() === 0, 'the end of a chapter does not speak of the staff');
+await fp.goto(WEB + '/maslul/#/sys/staff');
+await fp.waitForSelector('.stf .tabs .tab', { timeout: 15000 }).catch(() => {});
+ok(await until(fp, () => !document.querySelector('.stf .app-load')) && calls.includes('grading_mode'), 'the commanders\' system asked whether the server checks the exams');
+await fp.waitForTimeout(300);
+ok(!/מבחנים/.test((await fp.locator('.stf .tabs .tab').allInnerTexts()).join()), 'and has no tab "מבחנים"', (await fp.locator('.stf .tabs .tab').allInnerTexts()).join());
+ok(!calls.some((c) => /exams|exam_|retake|attempt_/.test(c)), 'nothing of the new functions was called', calls.join(' '));
+
 await browser.close();
 ok(problems.length === 0, 'no errors in the pages', problems.join(' | '));
 console.log(`\n${pass} עברו, ${fails.length} נכשלו`);
