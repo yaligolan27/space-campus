@@ -21,9 +21,21 @@
  ],
  "videos": {
   "opening": {
-   "title": "סרטון פתיחה: השמשייה שהצילה תחנת חלל",
+   "title": "חתיכת הבד שהצילה תחנת חלל",
    "minutes": 3,
-   "outline": "Skylab, 63 שניות אחרי ההמראה: קליפה דקה נתלשה, ובפנים 54 מעלות. למה חתיכת בד הספיקה, ומה זה מלמד על הלוויין שלנו."
+   "outline": "מאי 1973: תחנת החלל Skylab מאבדת בדרך למעלה את המגן שלה, והופכת לתנור. אחרי עשרה ימים מצילה אותה חתיכת בד. ומשם: השאלה של פרק 5, למה היא חשובה ללוויין שלנו, ומפת הנושאים.",
+   "src": "videos/opening-en.mp4",
+   "poster": "videos/opening-en-poster.jpg",
+   "script": "courses/spaceeng/chapters/05-thermal/videos/opening.script.md",
+   "versions": [
+    {
+     "lang": "en",
+     "label": "English",
+     "note": "קריינות באנגלית, כתוביות בעברית",
+     "src": "videos/opening-en.mp4",
+     "poster": "videos/opening-en-poster.jpg"
+    }
+   ]
   },
   "t1": {
    "title": "סרטון סיכום: איך חום זז בלי אוויר",
