@@ -1,8 +1,13 @@
 {
- "note": "פרק 7, נושא 5",
+ "note": "פרק 7, נושאים 5 ו-6",
  "jobs": [
   {
    "film": "hn07_t5",
+   "lang": "en",
+   "voice": "woman"
+  },
+  {
+   "film": "hn07_t6",
    "lang": "en",
    "voice": "woman"
   }
