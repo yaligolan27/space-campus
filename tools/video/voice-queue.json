@@ -4,7 +4,19 @@
     {
       "film": "hn04_opening",
       "lang": "he",
-      "voice": "man-he"
+      "voice": "man-he",
+      "rows": [
+        "o1",
+        "o2",
+        "w1",
+        "w2",
+        "w3",
+        "h2",
+        "l1",
+        "t1",
+        "e1",
+        "f1"
+      ]
     }
   ]
 }
