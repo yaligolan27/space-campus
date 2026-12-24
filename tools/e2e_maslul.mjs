@@ -1330,7 +1330,7 @@ if (on('7', 'the daily practice')) {
 
   /* the day, not the hour: what is due this evening waits from the morning. And a chapter that was improved: a question that is
      gone stops waiting, one that is new in a finished topic joins from tomorrow */
-  const J = JSON.stringify, mine1 = CARDS.filter((c) => c.ch === ch1.id), rec = JSON.parse(partway({ cards: 'later' }));
+  const J = JSON.stringify, mine1 = CARDS.filter((c) => c.ch === ch1.id), rec = JSON.parse(partway({ cards: 'later', last: 1 }));
   mine1.slice(0, 3).forEach((c) => { rec.cards[c.id] = { due: NOW.getTime() + 9 * 36e5, topic: ch1.id, seeded: NOW.getTime() - 15 * 36e5 }; });
   rec.cards[mine1[3].id] = { S: 2.3065, D: 5, last: NOW.getTime() - 14 * 36e5, due: NOW.getTime() + 10 * 36e5, reps: 1, lapses: 0, g: 3, topic: ch1.id };
   rec.cards['ap01-r-gone-1'] = { due: NOW.getTime() - DAY, topic: ch1.id, seeded: NOW.getTime() - 9 * DAY };
@@ -1350,6 +1350,26 @@ if (on('7', 'the daily practice')) {
   check('and then the day is done', norm(await text(y.page, '#main h1')) === 'סיימת להיום' && !/בהמשך היום/.test(await text(y.page, '#main')), await text(y.page, '#main'));
   check('no errors', y.errors.length === 0, y.errors.join(' | '));
   await y.ctx.close();
+
+  /* more questions wait than the learner chose to answer in a day (the settings): one whole practice is the practice of today,
+     and what is left waits for the next time, with nothing red */
+  const g = await open('/maslul/#/practice/go', { store: { 'etz7-state:solo': partway(), 'campus:set': '{"n":10}' } }), gp = g.page;
+  await gp.waitForSelector('.q-t', { timeout: 8000 }).catch(() => {});
+  check('12 wait and a practice is 10 long: ten are asked', await left(gp) === '10', await left(gp));
+  for (let k = 0; k < 4; k++) { await answer(gp, CARDS, 'right'); await next(gp); }
+  await gp.goto(BASE + '/maslul/#/practice'); await gp.waitForSelector('main.plc', { timeout: 5000 }).catch(() => {});
+  check('stopped in the middle: the rest of the ten still waits, and says so in the name of the tab', norm(await text(gp, '#main h1')) === '6 שאלות מחכות להיום' && await gp.title() === '(1) קמפוס חלל', await text(gp, '#main h1') + ' ' + await gp.title());
+  await gp.click('#main .btn'); await gp.waitForSelector('.q-t', { timeout: 8000 }).catch(() => {});
+  check('and only the rest is asked', await left(gp) === '6', await left(gp));
+  for (let k = 0; k < 6; k++) { await answer(gp, CARDS, 'right'); await next(gp); }
+  await gp.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
+  check('ten were answered: today is done, though two more wait, and they are offered', await gp.title() === 'קמפוס חלל' && norm(await text(gp, '.done-s a.lnk')) === 'לשאלות שנשארו' && /מה שנשאר מחכה לפעם הבאה/.test(await text(gp, '.done-s')), await gp.title() + ' ' + await text(gp, '.done-s'));
+  await gp.goto(BASE + '/maslul/#/practice'); await gp.waitForSelector('main.plc', { timeout: 5000 }).catch(() => {});
+  check('the practice says the same: done, two are left for whoever wants them, and nothing red in the menu', norm(await text(gp, '#main h1')) === 'סיימת להיום' && /נשארו עוד 2 שאלות/.test(await text(gp, '#main')) && norm(await text(gp, '#main a.lnk')) === 'לשאלות שנשארו' && !(await gp.locator('#bar .badge').count()), await text(gp, '#main'));
+  await gp.click('#main a.lnk'); await gp.waitForSelector('.q-t', { timeout: 8000 }).catch(() => {});
+  check('and they open', await left(gp) === '2', await left(gp));
+  check('no errors', g.errors.length === 0, g.errors.join(' | '));
+  await g.ctx.close();
 
   /* Friday and Saturday do not break the days in a row, here as in the in-person system (docs/learning-model.md) */
   const w = JSON.parse(partway({ cards: 'later' })); w.days = { '2026-12-08': 5, '2026-12-09': 5, '2026-12-10': 5 };      /* Tuesday to Thursday */

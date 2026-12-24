@@ -605,15 +605,17 @@
     var mine = {}; digCourses().forEach(function (o) { o.chapters.forEach(function (c) { mine[c.id] = 1; }); });
     return Object.keys(s.cards || {}).filter(function (id) { var c = s.cards[id]; return c && mine[c.topic]; });
   }
-  /* what the daily practice of today looks like: new (nothing learnt yet), due (questions wait), done, or free (nothing due) */
+  /* what the daily practice of today looks like: new (nothing learnt yet), due (questions wait), done, or free (nothing due). It is
+     as long as the learner chose in the settings: once that many were answered today it is done, also when more questions are due,
+     and those (left) wait for the next time */
   function practice(s) {
     if (s.sys) return sysPractice();
-    var ids = myCards(s), now = Date.now(), today = dayKey(now);
+    var ids = myCards(s), now = Date.now(), today = dayKey(now), end = dayEnd(now), due, got, n;
     if (!ids.length) return { k: 'new', n: 0 };
-    var end = dayEnd(now), due = ids.filter(function (id) { return s.cards[id].due < end; });
-    var doneToday = ids.some(function (id) { var c = s.cards[id]; return c.last && dayKey(c.last) === today; });
-    if (due.length) return { k: 'due', n: Math.min(due.length, setting('n')), all: due.length, min: Math.max(1, Math.round(Math.min(due.length, setting('n')) * 0.5)) };
-    return { k: doneToday ? 'done' : 'free', n: 0 };
+    due = ids.filter(function (id) { return s.cards[id].due < end; }).length;
+    got = ids.filter(function (id) { var c = s.cards[id]; return c.last && dayKey(c.last) === today; }).length;
+    n = Math.min(due, setting('n') - got);
+    return n > 0 ? { k: 'due', n: n, min: Math.max(1, Math.round(n * 0.5)) } : { k: got ? 'done' : 'free', n: 0, left: due };
   }
   /* the daily practice of the in-person system (its own session, campus/review.js): open once a topic's quiz is passed;
      today's session waits until it is done (about twelve short questions, about five minutes) */
@@ -2547,24 +2549,24 @@
     return dueWord(at[0]) + (n === 1 ? ' מחכה שאלה אחת.' : ' מחכות ' + n + ' שאלות.');
   }
   function practicePlace() {
-    var s = state(), pr = practice(s), n = streak(s), wk = week(s), on = onward(s), why = ['#/practice/why', WHY], five = ['#/practice/more', 'עוד חמש שאלות'], x;
+    var s = state(), pr = practice(s), n = streak(s), wk = week(s), on = onward(s), why = ['#/practice/why', WHY], five = ['#/practice/more', 'עוד חמש שאלות'], others = ['#/practice/more', 'לשאלות שנשארו'], x;
     if (pr.k === 'new' && away(C)) x = { h: 'התרגול שלך נמצא במערכת הקורס', p: 'את ' + C.name + ' לומדים במערכת הקורס, ושם גם התרגול היומי והרצף.', b: 'לתרגול של הקורס', u: SYS_LINKS.practice };   /* [Apollo adaptation] */
     else if (pr.k === 'new') x = { h: 'התרגול מתחיל אחרי הנושא הראשון', p: 'כל נושא שמסיימים מוסיף לכאן כמה שאלות, והן חוזרות ביום שבו הן עומדות להישכח.', u: on[0], b: on[1], more: why };
     else if (pr.k === 'due') x = { h: pr.n === 1 ? 'שאלה אחת מחכה להיום' : pr.n + ' שאלות מחכות להיום', p: 'בערך ' + minText(pr.min) + '. ' + runText(n, wk.today), wk: wk, u: '#/practice/go', b: 'להתחיל', more: why, n: pr.n };
-    else if (pr.k === 'done') x = { h: 'סיימת להיום', p: (n ? 'רצף של ' + daysWord(n) + '. ' : '') + nextText(s), wk: wk, u: on[0], b: on[1], more: five, at: 5 };
+    else if (pr.k === 'done') x = { h: 'סיימת להיום', p: (n ? 'רצף של ' + daysWord(n) + '. ' : '') + (pr.left ? (pr.left === 1 ? 'נשארה עוד שאלה אחת, והיא תחכה' : 'נשארו עוד ' + pr.left + ' שאלות, והן יחכו') + ' גם מחר.' : nextText(s)), wk: wk, u: on[0], b: on[1], more: pr.left ? others : five, at: 5 };
     else if (wk.today) x = { h: 'אין שאלות שמחכות היום', p: runText(n, true) + ' ' + nextText(s), wk: wk, u: on[0], b: on[1], more: five };
     else x = { h: 'אין שאלות שמחכות היום', p: restDay(new Date()) ? 'שישי ושבת לא שוברים את הרצף. מי שרוצה מתרגל בכל זאת.' : 'חמש שאלות ממה שלמדת שומרות על הרצף גם היום.', wk: wk, u: five[0], b: 'לחמש שאלות', more: why };
     place(pr, x);
     /* the questions of the course changed since: the screen is drawn again only when that changes what it says, and not while it is still coming in */
-    function says() { var q = state(), p = practice(q); return p.k + p.n + nextText(q); }
+    function says() { var q = state(), p = practice(q); return p.k + p.n + (p.left || '') + nextText(q); }
     if (pr.k !== 'new' && !FITTED) Promise.all([cards(), new Promise(function (ok) { setTimeout(ok, 600); })]).then(function (r) {
       var was = says();
       if (fitCards(r[0]) && says() !== was && location.hash === '#/practice' && quiet()) route();
     }, function () { /* the round asks for them again, and says so */ });
   }
-  function practiceRound(more) {                  /* more: five questions of what was learnt, also when nothing waits */
+  function practiceRound(more) {                  /* more: after the practice of today, what is left of the questions that are due; when nothing is, five of what was learnt */
     var s = state(), pr = practice(s), at = location.hash, o;
-    if (more && pr.k !== 'new' && pr.k !== 'due') pr = { k: 'free', n: 5 };
+    if (more && pr.k !== 'new' && pr.k !== 'due') pr = pr.left ? { k: 'due', n: Math.min(pr.left, setting('n')) } : { k: 'free', n: 5 };
     if (pr.k === 'new' || (!more && pr.k !== 'due')) { location.replace('#/practice'); return; }   /* nothing waits now: the screen of the practice says why */
     o = { close: PREV === '#/' ? '#/' : '#/practice', title: 'תרגול יומי', trip: pr.n, tap: true, last: 'לסיום' };
     waiting(o);
@@ -2573,14 +2575,14 @@
       fitCards(all);
       var st = state(), end = dayEnd(Date.now()), known = Object.keys(st.cards).filter(function (id) { return all[id]; }), ids, many = digCourses().length > 1;
       if (pr.k === 'free') ids = shuffled(known.length).map(function (k) { return known[k]; }).slice(0, 5);
-      else ids = known.filter(function (id) { return st.cards[id].due < end; }).sort(function (a, b) { return st.cards[a].due - st.cards[b].due; }).slice(0, setting('n'));
+      else ids = known.filter(function (id) { return st.cards[id].due < end; }).sort(function (a, b) { return st.cards[a].due - st.cards[b].due; }).slice(0, pr.n);
       if (!ids.length) { ended(o, { h: 'אין שאלות שמחכות היום', p: [nextText(st)], go: onward(st) }); return; }
       o.list = ids.map(function (id) { return all[id]; }); o.trip = ids.length;
       o.kick = function (q) { var c = chapter(q.ch), co = CH_OF[q.ch] || C; return (many || !c ? co.name : '') + (many && c ? ', ' : '') + (c ? 'פרק ' + c.num + ', ' + c.short : ''); };
       o.answered = function (Q, i) { rateCard(o.list[i], Q.ok ? 3 : 1, Q.ok); };
       o.done = function (mins, asked) {
-        var s2 = state(), n = streak(s2), left = practice(s2).k === 'due';
-        ended(o, { kind: 'streak', h: 'ירח מלא', p: [scoreText(asked.filter(function (q) { return q.ok; }).length, ids.length), (n ? 'רצף של ' + daysWord(n) + '. ' : '') + (left ? '' : nextText(s2))],
+        var s2 = state(), n = streak(s2), left = practice(s2).left;
+        ended(o, { kind: 'streak', h: 'ירח מלא', p: [scoreText(asked.filter(function (q) { return q.ok; }).length, ids.length), (n ? 'רצף של ' + daysWord(n) + '. ' : '') + (left ? 'מה שנשאר מחכה לפעם הבאה.' : nextText(s2))],
           week: weekHtml(week(s2)), go: onward(s2), or: ['#/practice/more', left ? 'לשאלות שנשארו' : 'עוד חמש שאלות'] });
       };
       player(o);
