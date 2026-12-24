@@ -1497,6 +1497,8 @@ const GOT = [{ id: 7, body: 'שורה אחת\nושורה שנייה', at: '2026-
   await page.evaluate(() => { window.__csv = ''; const B = window.Blob; window.Blob = function (a, o) { window.__csv = a.join(''); return new B(a, o); }; });
   await page.click('[data-act="csv-course"]');
   check('its learners as a table', /"שם","מייל או שם משתמש","מצב"/.test(await page.evaluate(() => window.__csv)) && /dana@example\.org/.test(await page.evaluate(() => window.__csv)));
+  await page.click('#mngIn [data-act="go-people"]'); await drawn(page); await page.waitForSelector('#mngF');
+  check('from the course to who learns it: the list of people, only them', await page.inputValue('#mngF') === 'c:apollo' && /^לומדים ב/.test(await page.$eval('#mngF', (f) => f.selectedOptions[0].textContent)), await page.inputValue('#mngF'));
   await done('management, second layer');
 }
 {
