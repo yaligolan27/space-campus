@@ -797,5 +797,7 @@
  "hn05_t4": {"title": "הנדסת חלל · פרק 5 · נושא 4 · קצת אבק על הירח. למה זה מקרה חירום?", "page": "film/film.html?hn05_t4", "timeline": "courses/spaceeng/chapters/05-thermal/videos/t4", "out": "t4", "poster": {"row": "o3", "frac": 0.92}},
  "hn05_t5": {"title": "הנדסת חלל · פרק 5 · נושא 5 · למה דלת סגורה מסיימת טיסה לחלל?", "page": "film/film.html?hn05_t5", "timeline": "courses/spaceeng/chapters/05-thermal/videos/t5", "out": "t5", "poster": {"row": "o3", "frac": 0.9}},
  "hn05_t6": {"title": "הנדסת חלל · פרק 5 · נושא 6 · איך קופאים ליד השמש, בלי מקרר?", "page": "film/film.html?hn05_t6", "timeline": "courses/spaceeng/chapters/05-thermal/videos/t6", "out": "t6", "poster": {"row": "o3", "frac": 0.9}},
- "hn05_sum": {"title": "הנדסת חלל · פרק 5 · סיום · למה חתיכת הבד עבדה", "page": "film/film.html?hn05_sum", "timeline": "courses/spaceeng/chapters/05-thermal/videos/summary", "out": "summary", "poster": {"row": "s2", "frac": 0.9}}
+ "hn05_sum": {"title": "הנדסת חלל · פרק 5 · סיום · למה חתיכת הבד עבדה", "page": "film/film.html?hn05_sum", "timeline": "courses/spaceeng/chapters/05-thermal/videos/summary", "out": "summary", "poster": {"row": "s2", "frac": 0.9}},
+ "hn06_opening": {"title": "הנדסת חלל · פרק 6 · פתיחת הפרק · המטרייה שנתקעה בדרך לצדק", "page": "film/film.html?hn06_opening", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/opening", "out": "opening", "poster": {"row": "q1", "frac": 0.9}},
+ "hn06_t1": {"title": "הנדסת חלל · פרק 6 · נושא 1 · איך גל נושא תמונה?", "page": "film/film.html?hn06_t1", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t1", "out": "t1", "poster": {"row": "o4", "frac": 0.7}}
 }

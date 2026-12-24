@@ -244,6 +244,37 @@ part('sh-win', { c: '#10141c', r: 0.15, metal: 0.5 }, null, null, m);
   };
 
 
+  /* The Galileo spacecraft after NASA's drawings and photographs, one unit = 2 metres; its big antenna looks to -z. o.open: 0 to 1, how far the eighteen ribs have
+     swung out like an umbrella; o.stuck: three ribs stay near the mast and hold their neighbours; o.lit: 0 to 1, the small antenna at the tip glows;
+     o.boom: 0 to 1, the length of the long boom; P.galileo.tip = where the small antenna is */
+  P.galileo = function (o) {
+    o = o || {}; var S = window.Sat3, D = Math.PI / 180, Q = 0.5, out = [], k, j, N = 18, open = o.open == null ? 1 : o.open, st = o.stuck ? 1 : 0, id = 'gal-' + Math.round(80 * open) + '-' + st, bm = o.boom == null ? 1 : o.boom;
+    function part(m, at, turn, size, x) { out.push(Object.assign({ m: m, M: S.mat(S.scale(at, Q), turn, S.scale(size, Q)), sz: [1, 1, 1] }, x)); }
+    function bar(a, b, r, x) { var d = S.add(b, a, -1); part('rod', S.add(a, d, 0.5), S.toZ(d), [r, r, S.len(d)], x); }
+    var foil = { k: 1, c: '#c99a3c', metal: 0.7, r: 0.3, rep: [3, 1] }, black = { c: '#2b2f39', r: 0.55, metal: 0.2 }, white = { c: '#dfe3e9', r: 0.6, metal: 0.05 }, grey = { c: '#8b93a1', r: 0.5, metal: 0.3 };
+    /* the ribs and the net between them */
+    function way(i) { var d = Math.abs(((i - 5 + N + N / 2) % N) - N / 2); return st ? Math.min(open, [0.05, 0.06, 0.24, 0.42, 0.55, 0.64, 0.7, 0.73, 0.75, 0.75][d]) : open; }
+    function rib(i) { var a = (i % N) * 2 * Math.PI / N, f = (1 - way(i % N)) * 66 * D, pts = []; for (j = 0; j <= 12; j++) { var u = j / 12, r = 2.1 * u, h = 0.92 * Math.pow((0.32 + r) / 2.42, 2), x = r * Math.cos(f) - h * Math.sin(f), z = r * Math.sin(f) + h * Math.cos(f); pts.push([(0.32 + x) * Math.cos(a), (0.32 + x) * Math.sin(a), -0.62 - z]); } return pts; }
+    if (!P.galileo[id]) { P.galileo[id] = 1; var R = []; for (k = 0; k <= N; k++) R.push(rib(k)); S.shape(id, function () { return skin(R); });
+      S.shape(id + 'r', function () { var all = []; for (k = 0; k < N; k++) { var a = k * 2 * Math.PI / N, t = [-Math.sin(a), Math.cos(a), 0], n = [Math.cos(a), Math.sin(a), 0], w = 0.026, ring = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 0]]; all = all.concat(skin(R[k].map(function (p) { return ring.map(function (c) { return [p[0] + w * (c[0] * t[0] + c[1] * n[0]), p[1] + w * (c[0] * t[1] + c[1] * n[1]), p[2] - w * c[1]]; }); }))); } return all; }); }
+    part(id, [0, 0, 0], null, [1, 1, 1], { c: '#c8a560', metal: 0.35, r: 0.42, a: 0.9, noShadow: true }); part(id + 'r', [0, 0, 0], null, [1, 1, 1], { c: '#f0d9a4', metal: 0.3, r: 0.4 });
+    /* the mast, the small shade at its tip and the small antenna above it */
+    bar([0, 0, -0.6], [0, 0, -2.0], 0.13, { k: 5, c: '#4a505d', rep: [6, 1], metal: 0.2, r: 0.5 }); part('rod', [0, 0, -2.25], null, [0.2, 0.2, 0.55], black); part('cone', [0, 0, -2.52], S.toZ([0, 0, -1]), [0.2, 0.2, 0.4], black); part('rod', [0, 0, -3.0], null, [0.34, 0.34, 0.03], { c: '#3b404c', r: 0.6 }); part('cone', [0, 0, -3.0], S.toZ([0, 0, -1]), [0.11, 0.11, 0.34], { c: '#f2f4f8', metal: 0.05, r: 0.5, e: '#7ff0d0', ek: 1.4 * (o.lit || 0) });
+    /* the dark sunshade under the antenna, the ring of the body and the part that does not spin */
+    part('rod', [0, 0, -0.56], null, [1.12, 1.12, 0.05], black); part('rod', [0, 0, -0.28], null, [0.92, 0.92, 0.46], { k: 1, c: '#3c414d', metal: 0.4, r: 0.45, rep: [8, 1] }); for (k = 0; k < 8; k++) { var a = (k * 45 + 22) * D; part('box', [0.93 * Math.cos(a), 0.93 * Math.sin(a), -0.28], S.turn([0, 0, 1], k * 45 + 22), [0.08, 0.46, 0.34], k % 2 ? foil : white); }
+    for (k = 0; k < 4; k++) { var b = (k * 90 + 45) * D; part('ball', [0.55 * Math.cos(b), 0.55 * Math.sin(b), 0.22], null, [0.36, 0.36, 0.36], { k: 1, c: '#d6b05a', metal: 0.6, r: 0.35, rep: [2, 2] }); } part('rod', [0, 0, 0.62], null, [0.5, 0.5, 0.5], { c: '#565d6b', r: 0.5, metal: 0.3 }); part('box', [0, 0, 0.98], null, [1.0, 0.8, 0.34], foil);
+    /* the probe that will fall into Jupiter, the cameras, and the small dish that listens to the probe */
+    part('cone', [0, 0, 1.78], S.toZ([0, 0, -1]), [0.63, 0.63, 0.6], { c: '#c98f55', metal: 0.05, r: 0.8 }); part('ball', [0, 0, 1.2], null, [0.5, 0.5, 0.26], { c: '#e6e2d6', r: 0.7 });
+    bar([0.4, 0, 1.0], [1.15, 0, 1.0], 0.05, grey); part('box', [1.25, 0, 0.98], null, [0.42, 0.5, 0.5], foil); part('rod', [1.3, 0.05, 1.42], null, [0.12, 0.12, 0.5], white); part('rod', [1.3, 0.05, 1.68], null, [0.1, 0.1, 0.03], { k: 6, c: '#0c1016' }); part('box', [1.25, -0.28, 1.25], null, [0.2, 0.12, 0.3], black);
+    bar([-0.4, 0, 1.0], [-1.1, 0, 1.15], 0.05, grey); part('dish', [-1.2, 0, 1.2], S.toZ([-0.3, 0, 1]), [0.42, 0.42, 0.42], white);
+    /* two booms with the plutonium generators, two with small thrusters, and the long one with the magnetometers */
+    [100, 260].forEach(function (g) { var q = [Math.cos(g * D), Math.sin(g * D), 0], at = function (r, z) { return [q[0] * r, q[1] * r, z]; }; bar(at(0.9, -0.2), at(3.5, 0.25), 0.045, grey); bar(at(0.9, -0.45), at(3.5, 0.2), 0.02, grey); part('rod', at(3.55, 0.25), S.toZ(q), [0.36, 0.36, 0.03], white); bar(at(3.6, 0.25), at(4.75, 0.25), 0.2, black); for (k = 0; k < 6; k++) part('box', at(4.18, 0.25), S.mul(S.toZ(q), S.turn([0, 0, 1], 60 * k)), [0.03, 0.62, 1.05], { c: '#454b58', r: 0.5, metal: 0.25 }); });
+    [40, 215].forEach(function (g) { var q = [Math.cos(g * D), Math.sin(g * D), 0]; bar(S.scale(q, 0.8), S.add(S.scale(q, 2.0), [0, 0, 0.1]), 0.04, grey); part('box', S.add(S.scale(q, 2.05), [0, 0, 0.1]), S.turn([0, 0, 1], g), [0.22, 0.3, 0.3], white); });
+    var L = 1 + 9.6 * bm, m = [Math.cos(-20 * D), Math.sin(-20 * D), 0], side = [-m[1], m[0], 0]; if (bm > 0.02) { [[0.09, 0], [-0.05, 0.08], [-0.05, -0.08]].forEach(function (c) { bar(S.add(S.add(S.scale(m, 0.9), [0, 0, c[0]]), side, c[1]), S.add(S.add(S.scale(m, L), [0, 0, c[0]]), side, c[1]), 0.012, { c: '#cfd5de', r: 0.5, metal: 0.2 }); }); for (k = 1; k < L * 2.4; k++) part('ring', S.scale(m, Math.max(0.95, k / 2.4)), S.toZ(m), [0.1, 0.1, 0.1], { c: '#aeb6c2', metal: 0.2, r: 0.5 }); part('box', S.scale(m, L), S.toZ(m), [0.24, 0.24, 0.3], white); part('box', S.scale(m, 1 + (L - 1) * 0.6), S.toZ(m), [0.2, 0.2, 0.2], white); }
+    return out;
+  };
+  P.galileo.tip = [0, 0, -1.67];
+
   /* a bath: the higher the water, the more goes out below. u: the height of the water, 1 = the balance; hole: how large, 1 = as at the start; tap: how far it is open, 1 = as at the start */
   P.bath = function (F, u, hole, tap) {
     if (tap == null) tap = 1; var X = F.x;
