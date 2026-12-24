@@ -296,6 +296,7 @@ export class Stage {
     this.sparks.tick(dt);
     this.r.render(this.scene, this.cam);
     for (const a of this.actors) a.after(dt);
+    for (const a of this.actors) if (a.say) a.placeBubble(this.size); // once both heads are where this frame shows them
     if (real > 0.036) this.slow++;
     else this.slow = Math.max(0, this.slow - 0.5);
     if (this.slow > 50 && this.q > 1) {
@@ -1884,7 +1885,6 @@ export class Actor {
     q.transform = `translate(${this.x - w / 2}px,${my}px)`;
     this.hitBox = [this.x - w / 2, my, this.x + w / 2, my + h];
     this.el.hidden = this.hidden;
-    if (this.say) this.placeBubble(S);
   }
   // the capsule of this pose, relative to (x, y): from the middle of the head along the body to the feet (or to the seat, when sitting)
   shape(S) {
@@ -1948,8 +1948,10 @@ export class Actor {
     if (this.spot === null) this.spot = -1;
     const jump = this.spot !== best;
     this.spot = best;
-    const [X, Y, up] = C[best];
-    if (jump || !this.box) {
+    const [X, Y, up] = C[best],
+      over = (x, y) => [this, o].some((b) => b && b.head2.x > x && b.head2.x < x + w && b.head2.y > y && b.head2.y < y + t);
+    // it glides after them, but not across a face
+    if (jump || !this.box || over(this.bx + (X - this.bx) * 0.35, this.by + (Y - this.by) * 0.35)) {
       this.bx = X;
       this.by = Y;
     }

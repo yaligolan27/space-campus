@@ -1282,6 +1282,39 @@ if (on('7', 'the daily practice')) {
   check('no errors', v.errors.length === 0, v.errors.join(' | '));
   await v.ctx.close();
 
+  /* the day, not the hour: what is due this evening waits from the morning. And a chapter that was improved: a question that is
+     gone stops waiting, one that is new in a finished topic joins from tomorrow */
+  const J = JSON.stringify, mine1 = CARDS.filter((c) => c.ch === ch1.id), rec = JSON.parse(partway({ cards: 'later' }));
+  mine1.slice(0, 3).forEach((c) => { rec.cards[c.id] = { due: NOW.getTime() + 9 * 36e5, topic: ch1.id, seeded: NOW.getTime() - 15 * 36e5 }; });
+  rec.cards[mine1[3].id] = { S: 2.3065, D: 5, last: NOW.getTime() - 14 * 36e5, due: NOW.getTime() + 10 * 36e5, reps: 1, lapses: 0, g: 3, topic: ch1.id };
+  rec.cards['ap01-r-gone-1'] = { due: NOW.getTime() - DAY, topic: ch1.id, seeded: NOW.getTime() - 9 * DAY };
+  const fresh = mine1[mine1.length - 1].id; delete rec.cards[fresh];
+  const y = await open('/maslul/#/practice', { store: { 'etz7-state:solo': JSON.stringify(rec) } });
+  await y.page.waitForFunction(() => /^4 שאלות/.test((document.querySelector('#main h1') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => {});
+  let yr = await record(y.page);
+  check('studied last evening, back in the morning: the questions of today wait already, and one that is gone from the course does not', norm(await text(y.page, '#main h1')) === '4 שאלות מחכות להיום' && yr.cards['ap01-r-gone-1'].topic === '', await text(y.page, '#main h1'));
+  check('a question that is new in a finished topic joins from tomorrow', !!yr.cards[fresh] && yr.cards[fresh].due === NOW.getTime() + DAY && yr.cards[fresh].topic === ch1.id, J(yr.cards[fresh]));
+  await y.page.click('#main .btn'); await y.page.waitForSelector('.q-t', { timeout: 8000 }).catch(() => {});
+  check('the round holds the same four', await left(y.page) === '4', await left(y.page));
+  const seenQ = [];
+  for (let k = 0; k < 4; k++) { const q = await answer(y.page, CARDS, 'right'); if (q.found) seenQ.push(q.q.id); await next(y.page); }
+  yr = await record(y.page);
+  check('answered on two days in a row, also when less than 24 hours passed: a whole day of remembering counts', seenQ.includes(mine1[3].id) && yr.cards[mine1[3].id].due >= NOW.getTime() + 5 * DAY, J(yr.cards[mine1[3].id]));
+  await y.page.goto(BASE + '/maslul/#/practice'); await y.page.waitForSelector('main.plc', { timeout: 5000 }).catch(() => {});
+  check('and then the day is done', norm(await text(y.page, '#main h1')) === 'סיימת להיום' && !/בהמשך היום/.test(await text(y.page, '#main')), await text(y.page, '#main'));
+  check('no errors', y.errors.length === 0, y.errors.join(' | '));
+  await y.ctx.close();
+
+  /* Friday and Saturday do not break the days in a row, here as in the in-person system (docs/learning-model.md) */
+  const w = JSON.parse(partway({ cards: 'later' })); w.days = { '2026-12-08': 5, '2026-12-09': 5, '2026-12-10': 5 };      /* Tuesday to Thursday */
+  const wv = await open('/maslul/#/practice', { store: { 'etz7-state:solo': JSON.stringify(w) } });
+  const onDay = async (iso, at, sel) => { await wv.page.clock.setFixedTime(new Date(iso)); await wv.page.goto(BASE + '/maslul/' + at); await wv.page.reload(); await wv.page.waitForSelector(sel, { timeout: 8000 }).catch(() => {}); return norm(await text(wv.page, sel)); };
+  const sat = await onDay('2026-12-12T09:00:00Z', '#/practice', 'main.plc'), sun = await onDay('2026-12-13T09:00:00Z', '', 'a.day small'), mon = await onDay('2026-12-14T09:00:00Z', '', 'a.day small');
+  check('Saturday: the practice says that the weekend breaks nothing', /שישי ושבת לא שוברים/.test(sat), sat);
+  check('Sunday: the three days of last week still stand', /רצף של 3 ימים/.test(sun), sun);
+  check('Monday, after a Sunday without learning: the run is over', mon.length > 0 && !/רצף/.test(mon), mon);
+  await wv.ctx.close();
+
   const x = await open('/maslul/#/sys/practice');
   await x.page.waitForSelector('main.plc', { timeout: 8000 }).catch(() => {});
   check('the daily practice of the in-person course: the same film, one press away', await x.page.locator('#main a.lnk').evaluateAll((a) => a.some((e) => e.getAttribute('href') === '#/sys/practice/why' || e.getAttribute('href') === '#/practice/why')), await text(x.page, '#main'));

@@ -293,7 +293,7 @@ console.log('6. the summary others are shown');
   const { page, done } = await open({ [P]: JSON.stringify(X), [M]: acct(Y), [META]: meta('u-1') });
   const s = await val(page, SUM), text = await raw(page, SUM);
   check('per course: lessons done out of all, chapters completed out of all, the day of the last one', same(s.c, { apollo: { l: [4, LESSONS], ch: [1, C.chapters.length], at: '2026-12-13' } }), s.c);
-  check('the last learning day, the streak that ended on it, the last learning days', s.day === '2026-12-13' && s.streak === 2 && same(s.days, ['2026-12-10', '2026-12-12', '2026-12-13']), s);
+  check('the last learning day, the streak that ended on it (the Friday in the middle does not break it), the last learning days', s.day === '2026-12-13' && s.streak === 3 && same(s.days, ['2026-12-10', '2026-12-12', '2026-12-13']), s);
   check('counts and days only: no answers, no results, no minutes, no text', same(Object.keys(s).sort(), ['c', 'day', 'days', 'streak', 'v']) && !/score|pass|evidence|cards|בדיקה|text|mstep/.test(text) && text.length < 400, text);
   await done('summary');
 }

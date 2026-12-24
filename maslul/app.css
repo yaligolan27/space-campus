@@ -1263,6 +1263,7 @@ a.mng-c{display:flex;align-items:center;gap:16px}
 .mng-x.warn{padding:0 18px;border-radius:99px;background:var(--corals);color:var(--corali);text-decoration:none}
 .btn.ghost.warn{color:var(--corali)}
 .mng-q{margin:4px 0 6px}
+.mng-next{margin:14px 0 4px}
 .mng-inv{margin-bottom:6px}
 .mng-res{padding:13px 18px;border-radius:18px;background:color-mix(in srgb,var(--ink) 7%,transparent);font-size:16px;margin:8px 0 12px}
 .mng-res ul{margin:6px 0 0;padding-inline-start:18px;font-size:15px;color:var(--ink2)}

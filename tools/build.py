@@ -613,6 +613,9 @@ def landing_film() -> tuple:
             '<source src="../assets/entry/campus-film.mp4" type="video/mp4"></video><button type="button">סגירה</button></dialog>')
 
 
+SITE_AT = "https://space-campus.vercel.app/"          # the address of the live campus
+
+
 def build_landing():
     """The entry page of the campus: site/welcome/index.html. One picture that moves with the scroll, and the way in.
     The one page a visitor sees before signing in (server/gate.mjs keeps it open), so it holds no learning material and
@@ -629,6 +632,9 @@ def build_landing():
         "JS": "\n".join(read(CAMPUS / f) for f in ("landing.js", "landing-earth.js", "landing-trip.js")),
         "FILM": film,
         "FILM_BOX": film_box,
+        # what WhatsApp and the like show under a link to the campus (tools/share_image.mjs): they need the full address
+        "SITE_AT": SITE_AT,
+        "SHARE_V": hashlib.sha256((CAMPUS / "assets" / "img" / "share.jpg").read_bytes()).hexdigest()[:8],
     }
     page = re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: parts.get(m.group(1), m.group(0)), page)
     # The screens of the campus on the page are photographed again whenever its design changes (tools/landing_shots.mjs).

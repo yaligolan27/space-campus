@@ -89,6 +89,13 @@ const SAY = ['לומדים חלל מכל מקום', 'בקצב שלך', 'רואי
 
 /* ---------- 1. a visitor: a computer and a phone, the moving picture and the still one ---------- */
 const OPEN = /^\/(welcome\/|assets\/)/;
+
+/* What WhatsApp and the like show under a link to the campus: a title, a sentence and a picture that really is there */
+{
+  const head = await (await fetch(PAGE)).text(), og = (k) => (head.match(new RegExp(`<meta property="og:${k}" content="([^"]+)"`)) || [])[1] || '';
+  const pic = await fetch(BASE + new URL(og('image') || PAGE).pathname), kb = (await pic.arrayBuffer()).byteLength / 1024;
+  check('the preview of a link: title, sentence, full address and a picture of up to 300 KB', og('title') === 'קמפוס חלל' && /לומדים חלל/.test(og('description')) && /^https:\/\/.+\.jpg/.test(og('image')) && pic.ok && /jpeg/.test(pic.headers.get('content-type')) && kb > 20 && kb < 300, [og('title'), og('description'), og('image'), pic.status, pic.headers.get('content-type'), Math.round(kb)].join(' | '));
+}
 for (const [name, width, height, scheme, phone, moving] of [['computer-moving', 1440, 900, 'light', false, true], ['computer-still', 1440, 900, 'dark', false, false], ['phone-moving', 390, 844, 'dark', true, true], ['phone-still', 390, 844, 'light', true, false]]) {
   const v = await open({ width, height, scheme, phone, moving });
   check(name + ': ' + (moving ? 'the picture moves with the scroll' : 'less motion: the parts stand one under the other'), await v.page.evaluate(() => document.documentElement.classList.contains('trip')) === moving);
