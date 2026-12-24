@@ -36,7 +36,9 @@
       for (k2 = 0; k2 <= 60; k2++) { var v = k2 / 60; pts.push([P.X(v * c.T), P.Y(rp(v))]); if (v <= u) done.push([P.X(v * c.T), P.Y(rp(v))]); } done.push([P.X(u * c.T), P.Y(rp(u))]);
       L.area(ctx, done, P.y1, C.you + '2e'); L.curve(ctx, pts, C.muted, 1.5, [4, 4]); L.curve(ctx, done, C.you, 3); K.dot(ctx, P.X(u * c.T), P.Y(rp(u)), 5, C.you);
       K.line(ctx, P.x0, P.Y(6000), P.x1, P.Y(6000), C.d, 1.5, [5, 5]); L.pill(ctx, 'גבול הגלגל', P.x1 - 4, P.Y(6000) + 14, C.d, { align: 'right', h: 20 });
-      if (!sm) { L.pill(ctx, 'מאיצים', P.X(c.T * 0.25), P.Y(c.rpm) - 14, C.muted, { h: 20 }); L.pill(ctx, 'בולמים', P.X(c.T * 0.75), P.Y(c.rpm) - 14, C.muted, { h: 20 }); }
+      /* two words side by side only where there is room for both; otherwise the word of this moment */
+      if (!sm && P.X(c.T * 0.5) - P.X(0) > 66) { L.pill(ctx, 'מאיצים', P.X(c.T * 0.25), P.Y(c.rpm) - 14, C.muted, { h: 20 }); L.pill(ctx, 'בולמים', P.X(c.T * 0.75), P.Y(c.rpm) - 14, C.muted, { h: 20 }); }
+      else if (!sm && u > 0 && u < 1) L.pill(ctx, u < 0.5 ? 'מאיצים' : 'בולמים', P.X(c.T * 0.5), P.Y(c.rpm) - 14, C.muted, { h: 20 });
       say('הסיבוב נמשך <b>' + K.fmt(c.T, 0) + ' שניות</b>. בשיא הלוויין מסתובב ' + K.fmt(c.w, 1) + ' מעלות בשנייה, והגלגלים מחזיקים ' + K.fmt(c.h, 1) + ' ניוטון-מטר-שנייה.');
     });
   });
