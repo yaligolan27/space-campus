@@ -1,8 +1,5 @@
 {
   "lang": "en",
   "note": "הנדסת חלל, פרקים 4 ו-5: סרטונים בקונספט החדש (tools/video/film)",
-  "videos": [
-    "hn05_t1",
-    "hn05_t2"
-  ]
+  "videos": ["hn05_t1", "hn05_t2", "hn05_t3"]
 }

@@ -792,5 +792,6 @@
  "hn04_sum": {"title": "הנדסת חלל · פרק 4 · סרטון הסיום · השאלה הקטנה שהייתה מצילה את הטלסקופ", "page": "film/film.html?hn04_sum", "timeline": "courses/spaceeng/chapters/04-attitude-control/videos/summary", "out": "summary", "poster": {"row": "s8", "frac": 0.985}},
  "hn05_opening": {"title": "הנדסת חלל · פרק 5 · פתיחת הפרק · חתיכת הבד שהצילה תחנת חלל", "page": "film/film.html?hn05_opening", "timeline": "courses/spaceeng/chapters/05-thermal/videos/opening", "out": "opening", "poster": {"row": "q1", "frac": 0.9}},
  "hn05_t1": {"title": "הנדסת חלל · פרק 5 · נושא 1 · בחלל קר. אז למה צריך לקרר?", "page": "film/film.html?hn05_t1", "timeline": "courses/spaceeng/chapters/05-thermal/videos/t1", "out": "t1", "poster": {"row": "o3", "frac": 0.9}},
- "hn05_t2": {"title": "הנדסת חלל · פרק 5 · נושא 2 · מי האיר את הסופה?", "page": "film/film.html?hn05_t2", "timeline": "courses/spaceeng/chapters/05-thermal/videos/t2", "out": "t2", "poster": {"row": "o2", "frac": 0.92}}
+ "hn05_t2": {"title": "הנדסת חלל · פרק 5 · נושא 2 · מי האיר את הסופה?", "page": "film/film.html?hn05_t2", "timeline": "courses/spaceeng/chapters/05-thermal/videos/t2", "out": "t2", "poster": {"row": "o2", "frac": 0.92}},
+ "hn05_t3": {"title": "הנדסת חלל · פרק 5 · נושא 3 · מיליון מעלות. למה היא לא נמסה?", "page": "film/film.html?hn05_t3", "timeline": "courses/spaceeng/chapters/05-thermal/videos/t3", "out": "t3", "poster": {"row": "o3", "frac": 0.92}}
 }
