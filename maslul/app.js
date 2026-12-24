@@ -753,7 +753,7 @@
   }
   function photo(src, how, from) {
     BG_ASKED = true;
-    var last = [].slice.call(BG.querySelectorAll('img')).pop(), was = [].slice.call(BG.children), out = BG_OUT, im, mine, first = last && last.hasAttribute('data-first') ? last : null;
+    var last = [].slice.call(BG.querySelectorAll('img,.sky-was')).pop(), was = [].slice.call(BG.children), out = BG_OUT, im, mine, sh, first = last && last.hasAttribute('data-first') ? last : null;
     keepPhoto(src, how);
     if (first) { first.removeAttribute('data-first'); if (first.complete && !first.naturalWidth) last = null; }      /* the one index.html put there; when it did not come it is asked for again */
     if (BGL.at()) {                              /* it stands in its window (toWindow()): it opens again, or makes place for another one */
@@ -767,6 +767,7 @@
     if (!src) {                                  /* no picture: the one before goes softly, under a shade that is there until it is gone. 'full': the words fill the width, so the shade is even */
       BG_TURN++; if (!last || still()) { bare(how); return; }
       BG.className = 'on' + (how ? ' ' + how : ''); was.forEach(function (o) { o.classList.remove('on'); });
+      if ((sh = shadeStays())) { sh.getBoundingClientRect(); sh.classList.add('off'); }
       BG_OUT = setTimeout(function () { BG_OUT = 0; bare(how); }, 520); return;
     }
     BG.className = 'on' + (how ? ' ' + how : '');
@@ -774,7 +775,7 @@
       if (first && first.decode) { mine = ++BG_TURN; first.decode().then(function () { setTimeout(deep, 760, first, mine); }, function () { /* the one before it is the dark ground */ }); }
       return;
     }
-    mine = ++BG_TURN;
+    mine = ++BG_TURN; if (last && (sh = shadeStays())) was.push(sh);
     function show() {
       if (mine !== BG_TURN) return;
       if (!im.naturalWidth) { im.remove(); return; }      /* it did not come: the one before stays */
@@ -789,6 +790,22 @@
     }
     im = new Image(); im.alt = ''; im.src = src; BG.appendChild(im);
     if (im.decode) im.decode().then(show, show); else im.onload = im.onerror = show;
+  }
+  /* What the screen before leaves here when another one takes its place (go()). Its photograph stays until the next one is
+     over it, and would flash bright if the shade went with the words at once: so the shade stays over it too, that of the screen
+     and that of its words (.shade in app.css). The sky of "my progress" is a picture like any other here, and goes the same way.
+     A topic leaves by itself (lesWay(), keep()). */
+  var LEFT = null;
+  function leaves(h) {
+    var l = APP.querySelector('.home .lead,.course .lead'), cv = APP.querySelector('.sky-me'), k, m;
+    LEFT = null; if (still() || /\/lesson\//.test(h + PREV) || BG.querySelector('.way')) return;
+    function at(e) { var b = e.getBoundingClientRect(); return 'left:' + b.left + 'px;top:' + b.top + 'px;width:' + b.width + 'px;height:' + b.height + 'px'; }
+    LEFT = { c: BG.className, l: l && l.getBoundingClientRect().bottom > 0 ? '<div class="' + (l.closest('.home') ? 'home' : 'course') + '"><div class="lead" style="' + at(l) + '"></div></div>' : '' };
+    if (cv && cv.width) { k = getComputedStyle(cv); m = k.maskImage || k.webkitMaskImage; cv.style.cssText = at(cv) + ';-webkit-mask-image:' + m + ';mask-image:' + m; cv.className = 'sky-was on'; BG.appendChild(cv); }
+  }
+  function shadeStays() {
+    var x = LEFT, e; LEFT = null; if (!x || !/\bon\b/.test(x.c) || (x.c === BG.className && !x.l)) return null;
+    e = document.createElement('div'); e.className = 'shade ' + x.c; e.innerHTML = x.l; BG.appendChild(e); return e;
   }
   /* the end of an exam that was passed: the photograph of the chapter goes back into its window (rim() and lid()), among the
      chapters of the course, and behind them stands the course itself, far and dark. x: chaptersRim() */
@@ -4847,6 +4864,7 @@
     else if (/^#\/course\/[a-z][a-z0-9]*$/.test(h)) course();
     else campus();
     if (!BG_ASKED) photo('');
+    LEFT = null;
     friends(); if (WAY) return;                  /* a topic is on its way, and the screen before it is still here */
     markNav(); moonGoes(mo);
     APP.removeAttribute('aria-busy');
@@ -4854,7 +4872,7 @@
   }
   var WARM = 0, lastHash = null, PREV = '';                 /* PREV: the screen before this one (a practice session closes back to it) */
   function go() {
-    var h = location.hash; if (h !== lastHash) { PREV = lastHash || ''; lastHash = h; if (!/^#\/(sys\/)?lesson\//.test(h)) window.scrollTo(0, 0); }      /* a topic has a scroll of its own, and the screen before it stays where it is until the topic is here */
+    var h = location.hash; if (h !== lastHash) { PREV = lastHash || ''; lastHash = h; leaves(h); if (!/^#\/(sys\/)?lesson\//.test(h)) window.scrollTo(0, 0); }      /* a topic has a scroll of its own, and the screen before it stays where it is until the topic is here */
     if (lookRaw() !== LOOK_SEEN) lookShow();                                  /* picked on another device, and arrived with the sync */
     route();
   }
