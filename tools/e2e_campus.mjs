@@ -151,7 +151,7 @@ const TEAM = [
   { email: 'wait@example.org', name: null, state: 'invited', added_at: '2026-12-12T10:00:00Z', sum: null, sum_at: null }];
 TEAM.forEach((m) => { m.courses = m.email === 'uri@example.org' ? [{ course_id: 'spaceeng', status: 'requested', mine: false }] : []; m.exams = m.email === 'dana@example.org' ? [{ course_id: 'apollo', ch: ch1.id, pct: 85, last_pct: 70, passed: true }, { course_id: 'apollo', ch: ch2.id, pct: 55, last_pct: 55, passed: false }] : []; });
 const GIVE = [{ course_id: 'apollo', title: 'התהליך המבצעי', open: true }, { course_id: 'spaceeng', title: 'הנדסת חלל', open: false }];
-/* what the overview, one account, the links and the log answer (migration 20261224150000) */
+/* what the overview, one account, the links and the log answer (migration 20261224160000) */
 const OVER = { people: { all: 6, today: 2, week: 4, prev_week: 1, never: 1, quiet: 1, new_7d: 3 }, waiting: { accounts: 1, courses: 0, inquiries: 2 },
   daily: Array.from({ length: 30 }, (_, i) => ({ day: new Date(NOW.getTime() - (29 - i) * DAY).toISOString().slice(0, 10), n: i % 5 })),
   courses: [{ course_id: 'apollo', title: 'התהליך המבצעי', status: 'active', enroll_mode: 'open', started: 3, finished: 1, progress: 41.6, exam: 77.2 }, { course_id: 'satcom', title: 'יסודות תקשורת לוויינית', status: 'hidden', enroll_mode: 'staff', started: 0, finished: 0, progress: null, exam: null }],

@@ -153,7 +153,7 @@
 
 ## למפתחים
 
-מיגרציות: `supabase/migrations/20261220140000_campus_roles_and_inquiries.sql` (אחראי קורס, הזמנות, קורסים בהקמה, פניות) ו-`20261220190000_campus_commanders.sql` (מנהלים, והתקציר שאחרים רואים). בדיקות: `supabase/tests/roles_test.sql` (71) ו-`supabase/tests/commanders_test.sql` (51), ורמות הגישה: `20261224120000_campus_course_access.sql` עם `supabase/tests/course_access_test.sql`, ומסכי הניהול, הקישורים והיומן: `20261224150000_campus_management.sql` עם `supabase/tests/management_test.sql`, רצות בכל PR שנוגע ב-`supabase/`.
+מיגרציות: `supabase/migrations/20261220140000_campus_roles_and_inquiries.sql` (אחראי קורס, הזמנות, קורסים בהקמה, פניות) ו-`20261220190000_campus_commanders.sql` (מנהלים, והתקציר שאחרים רואים). בדיקות: `supabase/tests/roles_test.sql` (71) ו-`supabase/tests/commanders_test.sql` (51), ורמות הגישה: `20261224120000_campus_course_access.sql` עם `supabase/tests/course_access_test.sql`, ומסכי הניהול, הקישורים והיומן: `20261224160000_campus_management.sql` עם `supabase/tests/management_test.sql`, רצות בכל PR שנוגע ב-`supabase/`.
 
 ### טבלאות (כולן נעולות: RLS בלי מדיניות, גישה רק דרך הפונקציות)
 
