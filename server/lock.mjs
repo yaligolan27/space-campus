@@ -5,7 +5,7 @@
 
    The decision is taken in server/gate.mjs (`locked`), in front of everything else it decides. How it works, and how an
    admin gets in: docs/access.md. No page of the site is changed by the lock, so work on the pages goes on as usual. */
-export const LOCKED = true;
+export const LOCKED = false;
 
 /* A browser that pressed "כניסת מנהלים" carries this cookie, and with it the sign-in page opens. It opens nothing else:
    whoever signs in there and is not an admin is back on the page below. */
