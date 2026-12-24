@@ -97,6 +97,51 @@ async function challenge(d, key, t) {
   await ctx.close();
 }
 
+/* on a phone a challenge is solved on the whole screen: its main button opens the simulation there, with what is asked for in sight,
+   upright and with the phone on its side, and the way back leads to the same place */
+async function whole(d) {
+  const errors = [], { ctx, page } = await open('#/lesson/' + d.id + '/' + Object.keys(d.topics)[0], PHONE, errors);
+  let solved = false;
+  try {
+    for (const [key, t] of Object.entries(d.topics).filter((x) => x[1].task).map(([k, x]) => [k, x.task]).concat(d.task ? [['sum', d.task]] : [])) {
+      const name = d.id + '/' + key + ', the whole screen of a phone';
+      await page.setViewportSize(PHONE.viewport);
+      await page.evaluate((h) => { location.hash = h; }, '#/lesson/' + d.id + '/' + (key === 'sum' ? 'sum/s3' : key));
+      await page.waitForFunction((g) => { const e = document.querySelector('.les-p.k-task .les-goals'); return e && e.textContent.includes(g); }, t.ok[0].t);
+      /* rolled to by a hand, so that the button is in sight: what is read then may still be the passage above it, or the page may still be rolling */
+      const button = page.locator('.les-p.k-task .les-whole').first(), far = () => button.evaluate((e) => { const r = document.querySelector('.les-roll'), d = e.getBoundingClientRect().top - r.clientHeight * 0.7; r.scrollTop += d; return Math.abs(d); });
+      for (let i = 0; i < 8 && (await far()) > 40; i++) await page.waitForTimeout(150);
+      await button.tap();
+      check(name + ': its simulation comes', await staged(page, t.sim), t.sim);
+      for (const [how, size] of [['upright', PHONE.viewport], ['a small one', { width: 360, height: 640 }], ['on its side', { width: 844, height: 390 }]]) {
+        await page.setViewportSize(size); await page.waitForTimeout(250);
+        const at = await page.evaluate(() => {
+          const r = (q) => { const b = document.querySelector(q).getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); }, inside = (b) => b[0] >= 0 && b[1] >= 0 && b[2] <= innerWidth && b[3] <= innerHeight && b[2] > b[0] && b[3] > b[1];
+          const li = [...document.querySelectorAll('.les-mini li')], pic = r('.les-stage'), c = document.querySelector('iframe.les-stage').contentDocument.querySelector('figure.sim.on canvas').getBoundingClientRect(), on = (e) => { const b = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)); };
+          return { pic, wide: pic[0] <= 0 && pic[2] >= innerWidth, tall: pic[3] - pic[1], canvas: [c.width, c.height].map(Math.round), back: inside(r('.les-shut')), goals: li.length, seen: li.filter((e) => { const b = e.getBoundingClientRect(); return inside([b.left, b.top, b.right, b.bottom]) && on(e); }).length };
+        });
+        check(name + ', ' + how + ': the simulation, what is asked for, and the way back', at.wide && at.tall >= size.height * 0.5 && at.canvas[1] >= 150 && at.back && at.goals === t.ok.length && at.seen === at.goals, JSON.stringify(at));
+        if (SHOTS) await page.screenshot({ path: join(SHOTS, d.id + '-' + key + '-whole-' + size.width + '.png') });
+      }
+      await page.locator('.les-shut').tap();
+      check(name + ': and back', await page.locator('.les-shut').isHidden() && await page.locator('.les-page.full').count() === 0);
+      if (key === 'sum' || solved) continue;
+      /* once in a chapter: the solution is asked for while the passage after the challenge is already the one that is read */
+      solved = true; await page.setViewportSize(PHONE.viewport); await page.waitForTimeout(250);
+      for (let i = 0; i < t.hints.length; i++) await page.locator('.les-p.k-task [data-do="tip"]').first().tap();
+      const button2 = page.locator('.les-p.k-task [data-do="solve"]').first(), before = () => page.evaluate(() => { const n = document.querySelector('.les-p[data-now]'), k = document.querySelector('.les-p.k-task'); return n === k || !!(n.compareDocumentPosition(k) & 4); });
+      await button2.evaluate((e) => { const r = document.querySelector('.les-roll'); r.scrollTop += e.getBoundingClientRect().top - r.clientHeight * 0.75; });
+      await page.waitForTimeout(200); for (let i = 0; i < 90 && await before(); i++) { await page.evaluate(() => { document.querySelector('.les-roll').scrollTop += 10; }); await page.waitForTimeout(40); }
+      const past = !(await before()); await button2.tap();
+      await page.waitForFunction(() => document.querySelector('.les-p.k-task .les-won').textContent.trim(), null, { timeout: 6000 }).catch(() => {});
+      const end = await goals(page.locator('.les-p.k-task').first());
+      check(d.id + '/' + key + ', the solution, asked for from the passage after it', past && end.ok.every(Boolean), past + ' ' + JSON.stringify(end));
+    }
+  } catch (e) { check(d.id + ', the whole screen of a phone', false, String(e).slice(0, 200)); }
+  check(d.id + ', the whole screen of a phone: no errors', !errors.length, errors.join(' | '));
+  await ctx.close();
+}
+
 async function map(d, size, where) {
   const errors = [], name = d.id + ' map, ' + where, { ctx, page } = await open('#/lesson/' + d.id + '/sum/s2', size, errors);
   try {
@@ -136,6 +181,7 @@ const jobs = [];
 for (const d of all) {
   for (const [key, t] of Object.entries(d.topics)) if (t.task) jobs.push(() => challenge(d, key, t.task));
   if (d.task) jobs.push(() => challenge(d, 'sum', d.task));
+  jobs.push(() => whole(d));
   if (d.map) { jobs.push(() => map(d, COMPUTER, 'computer')); jobs.push(() => map(d, LOW, 'low window')); jobs.push(() => map(d, PHONE, 'phone')); }
 }
 await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) await jobs.shift()(); }));

@@ -19,10 +19,13 @@
         the mouse and with the scroll, nothing is drawn while nothing moves; none without a graphics card, on a screen with no
         photograph, or with "reduce motion"; a driver that stopped leaves the photograph
     10. the way between two screens: a photograph is behind it at every moment, into a topic and out of it; the window, the half or
-        the Moon that was pressed goes on into the next screen; a chapter that is slow says so and one that did not come can be
+        the Moon that was pressed goes on into the next screen; what a screen leaves goes softly: its shade stays over its photograph
+        until that is gone, and the sky of "my progress" fades; a chapter that is slow says so and one that did not come can be
         asked for again; on a phone the film stands at the top and the photograph under it
     11. the sky of the learner on "my progress" (maslul/sky.js): a star that is new since the last visit lights up once and then the
-        sky stands still; nothing moves at another visit, for whoever sees it for the first time, or with "reduce motion" */
+        sky stands still; nothing moves at another visit, for whoever sees it for the first time, or with "reduce motion"
+    12. a bar of the scroll that has a width of its own (Windows): nothing moves sideways between a long screen and a short one, and
+        a screen that comes in has no such bar for a moment */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { readFile, stat } from 'node:fs/promises';
@@ -157,7 +160,7 @@ if (want(3) && forms.length) {
   await toStep(p, 3);
   check('the topic has a guess before a simulation', await turnTo(p, 'guess')); await clear(p);
   await p.locator(READ + ' .ck.guess .opt').first().click(); await tick(p, 60);
-  const g = [J(await log(p)), await stars(p)]; await tick(p, 300); await still(p);
+  const g = [J(await log(p)), await stars(p)]; await p.waitForSelector('.les-p.k-see[data-now]', { state: 'attached', timeout: 5000 }).catch(() => {}); await still(p);      /* it rolls a moment after the press, and later on a busy computer */
   check('a guess only ticks: no chime, no low sound, no stars, and the page rolls to what answers it', J(g) === J([J(['pick']), 0]) && await at(p) === 'see', J([g, await at(p)]));
   await toStep(p, STEPS + 1); await clear(p);
   const asked = await takeQuiz(p, allQ, 'wrong');
@@ -429,6 +432,30 @@ if (want(10)) {
     check('no errors', !v.errors.length, v.errors.join(' | '));
     await v.ctx.close();
   }
+  for (const width of [1440, 390]) {             /* leaves() and shadeStays() in app.js: what lies in #bg right after a press, and what is left of it when the next screen stands */
+    const v = await open('#/course/apollo', { width }), p = v.page, w = width + ', '; await p.waitForSelector('#bg img.on', { state: 'attached' }); await tick(p, 900);
+    const to = (h) => p.evaluate(async (h) => {
+      location.hash = h; await new Promise((ok) => addEventListener('hashchange', ok, { once: true })); await new Promise(requestAnimationFrame);
+      const s = document.querySelector('#bg .shade'), l = s && s.querySelector('.lead'), k = document.querySelector('#bg .sky-was'), on = (e) => !!e && +getComputedStyle(e).opacity > 0.9;
+      return { shade: s && on(s) ? s.className : '', words: l ? l.parentNode.className : '', sky: on(k) && !document.querySelector('#app .sky-was') };
+    }, h);
+    const left = () => p.evaluate(() => document.querySelectorAll('#bg .shade,#bg .sky-was,#bg img:not(.on)').length + Math.max(0, document.querySelectorAll('#bg img').length - 1));
+    let x = await to('#/'); check(w + 'a course leaves its shade over its photograph, with the one of its words', /\bwide\b/.test(x.shade) && x.words === 'course', J(x));
+    await tick(p, 1300); check(w + 'and nothing of it is left when the home stands', await left() === 0, String(await left()));
+    x = await to('#/me'); check(w + 'so does the home', /\bon\b/.test(x.shade) && x.words === 'home', J(x));
+    await tick(p, 1300); check(w + 'nothing is left of the home either', await left() === 0, String(await left()));
+    x = await to('#/practice'); check(w + 'the sky of "my progress" goes softly, and is not cut to black', x.sky, J(x));
+    await tick(p, 1300); check(w + 'and it is gone when the practice stands', await left() === 0, String(await left()));
+    await to('#/course/apollo'); await tick(p, 120); await to('#/me'); await tick(p, 60); await to('#/'); await tick(p, 1500);
+    check(w + 'three screens in a hurry leave nothing behind', await left() === 0 && await p.locator('#bg img.on').count() === 1, String(await left()));
+    check(w + 'no errors', !v.errors.length, v.errors.join(' | '));
+    await v.ctx.route('**/assets/chapters/hn*', (r) => r.abort());                   /* the photograph of the next screen does not come */
+    await to('#/me'); await tick(p, 1300); await to('#/course/spaceeng'); await tick(p, 1300);
+    check(w + 'a photograph that does not come leaves nothing of the sky over the next screen', await left() === 0, String(await left()));
+    await to('#/course/apollo'); await tick(p, 1300); await to('#/course/spaceeng'); await tick(p, 1300);
+    check(w + 'nor the shade of the course before, whose photograph stays', await left() === 0 && /chapters\/ap/.test(await p.locator('#bg img.on').getAttribute('src').catch(() => '')), String(await left()));
+    await v.ctx.close();
+  }
   for (const width of [1440, 390]) {             /* the first press of a new learner */
     const v = await open('#/', { width, store: { 'etz7-state:solo': '' } }), p = v.page, w = width + ', a first visit: '; await p.waitForSelector('.pick .win .btn'); await tick(p, 600);
     let name = ''; const a = await light(p, async () => { await p.click('.pick .win:nth-of-type(2) .btn'); await p.waitForSelector('#bg img.widen', { state: 'attached', timeout: 3000 }).catch(() => {}); name = J(await goes(p)); });
@@ -440,7 +467,9 @@ if (want(10)) {
   }
   {                                              /* nothing is on its way for whoever works from the keyboard, or asked for less motion */
     const v = await open('#/course/apollo'), p = v.page; await tick(p, 900); await p.focus(main); await p.keyboard.press('Enter'); await inTopic(p);
-    check('from the keyboard a topic is simply there', !(await goes(p)).length, J(await goes(p))); await v.ctx.close();
+    check('from the keyboard a topic is simply there', !(await goes(p)).length, J(await goes(p)));
+    await p.focus('.les-back'); await p.keyboard.press('Enter'); await p.waitForSelector('.course ' + main); await p.focus('#bar a.nav-i[href="#/me"]'); await p.keyboard.press('Enter'); await p.waitForSelector('.sky-me', { state: 'attached' });
+    check('and nothing of the screen before stays behind it', await p.locator('#bg .shade,#bg .sky-was').count() === 0); await v.ctx.close();
     const c = await open('#/course/apollo', { still: true }), q = c.page; await tick(q, 900); await q.click(main); await inTopic(q);
     check('reduce motion: a topic is simply there', !(await q.evaluate(() => document.getAnimations().length))); await c.ctx.close();
   }
@@ -488,6 +517,30 @@ if (want(11)) {
   }
   const first = await sky(1440); check('the sky, seen for the first time: it is simply there', first.a[0] === first.b[0] && first.kept === lit, J([first.a, first.b])); await first.ctx.close();
   const calm = await sky(1440, lit - 2, { still: true }); check('the sky with "reduce motion": it is simply there', calm.a[0] === calm.b[0] && calm.a[1] > 20, J([calm.a, calm.b])); await calm.ctx.close();
+}
+
+/* 12: the bar of the scroll as it is on Windows. The other browsers here hide it */
+if (want(12)) {
+  const win = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] }), v = await open('#/', { on: win }), p = v.page;
+  const look = (f) => f.evaluate(() => [innerWidth - document.documentElement.clientWidth, ['#bar .brand', '#bar .av', '#bg'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return Math.round(r.left) + '-' + Math.round(r.right); }).join(' ')]);
+  /* a press in the menu, and every width the bar has from the moment the new screen is there */
+  const go = (f, to, there) => f.evaluate(async ([to, there]) => {
+    const seen = []; document.querySelector('#bar a[href="' + to + '"]').click();
+    for (const t = performance.now(); performance.now() - t < 1100;) { await new Promise(requestAnimationFrame); if (document.querySelector(there)) seen.push(innerWidth - document.documentElement.clientWidth); }
+    return [...new Set(seen)].join();
+  }, [to, there]);
+  await p.setViewportSize({ width: 1342, height: 620 }); await p.mouse.click(700, 300);
+  const outer = await v.ctx.newPage(); await outer.setViewportSize({ width: 1342, height: 620 });
+  await outer.setContent('<iframe style="position:fixed;inset:0;width:100%;height:100%;border:0" src="' + BASE + '/maslul/#/"></iframe>');
+  const inner = await (await outer.waitForSelector('iframe')).contentFrame(); await inner.waitForSelector('#bar .av'); await outer.mouse.click(700, 300);
+  for (const [w, f, on] of [['', p, p], ['inside a frame, where the bar stands on the left: ', inner, outer]]) {
+    await on.bringToFront(); await tick(on, 500);
+    const home = await look(f); await go(f, '#/me', '#mySky'); const me = await look(f);
+    check(w + 'the home fits the window, and "my progress" is longer than it', home[0] === 0 && me[0] > 0, J([home, me]));
+    check(w + 'and nothing moves sideways between the two', home[1] === me[1], J([home, me]));
+    const back = await go(f, '#/', '.crs'); check(w + 'the home comes in with no bar of the scroll for a moment', back === '0', back);
+  }
+  check('no errors', !v.errors.length, v.errors.join(' | ')); await win.close();
 }
 
 await browser.close();

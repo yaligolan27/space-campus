@@ -48,8 +48,10 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
 .les-page:not(.photo) .beyond{display:none}
 .les .beyond::after{background:linear-gradient(270deg,var(--veil),var(--veil2) 40%,var(--veil3) 66%),linear-gradient(var(--veil3),var(--veil3))}
 
-/* ---- what rolls ---- */
-.les-roll{position:absolute;inset:0;z-index:1;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr);scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+/* ---- what rolls ----
+   The words, the film and the pictures are gone before they come under the bar, so nothing mixes with its signs and the photograph
+   stays as it is. The mask stands still while they roll. */
+.les-roll{position:absolute;inset:0;z-index:1;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr);scrollbar-width:thin;scrollbar-color:var(--line2) transparent;-webkit-mask-image:linear-gradient(transparent calc(var(--barh)*.62),#000 var(--barh));mask-image:linear-gradient(transparent calc(var(--barh)*.62),#000 var(--barh))}
 .les-roll>*{grid-area:1/1;min-width:0}
 .les-front{position:sticky;top:0;z-index:2;align-self:start;height:var(--h,100dvh);pointer-events:none}
 .les-stage{position:absolute;inset-block:calc(var(--barh) + 6px) 16px;inset-inline-end:clamp(12px,2vw,30px);width:calc(100% - var(--col) - clamp(24px,4vw,60px));height:calc(100% - var(--barh) - 22px);border:0;background:transparent;color-scheme:dark;opacity:0}
@@ -72,9 +74,6 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
 
 /* ---- the bar: the way back, a segment for every part of the topic, the contents and the glossary ---- */
 .les-top{position:absolute;inset:0 0 auto;z-index:6;box-sizing:border-box;height:var(--barh);display:grid;grid-template-columns:1fr minmax(0,520px) 1fr;align-items:center;gap:22px;padding:0 clamp(16px,2.6vw,40px)}
-/* words that pass under the bar do not mix with it */
-.les-top::before{content:"";position:absolute;inset:0 0 -30px;z-index:-1;background:linear-gradient(180deg,var(--veil) 62%,var(--veil0));opacity:0;pointer-events:none}
-.under .les-top::before{opacity:1}
 .les-top :is(a,button){display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0;border:0;background:none;color:var(--ink);font-size:17px;font-weight:500;text-decoration:none;white-space:nowrap}
 .les-back{justify-self:start}
 .les-back .flip{transform:scaleX(-1)}
@@ -354,7 +353,7 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
   .les-bg::after{background:linear-gradient(180deg,var(--veil2),var(--veil0) 24%),linear-gradient(0deg,var(--bg) 4%,var(--veil2) 26%,var(--veil0) 62%)}
   /* the film stands at the top of the screen, its words under it, and below them the photograph is seen as it is: it goes down for
      the film and comes back up when the reading begins, and so does the soft edge above it (.les-edge) */
-  .les-edge{position:absolute;inset:0 0 auto;height:96px;background:linear-gradient(180deg,var(--bg),var(--veil0))}
+  .les-edge{position:absolute;inset:-1px 0 auto;height:97px;background:linear-gradient(180deg,var(--bg),var(--veil0))}
   .shut .les-edge{opacity:0}
   .les:not(.over)>[data-k="film"] :is(.les-bg:not([data-lid]),.les-edge){transform:translateY(24svh)}
   .les-page[data-k="film"] .les-bg::before{opacity:.12}
@@ -417,15 +416,36 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
   /* what a hand on the simulation did: a line under it, until the page rolls again */
   .les-say{display:block;position:absolute;z-index:1;inset:100% 0 auto;max-height:34svh;overflow:hidden;padding:12px 20px 16px;background:var(--sf2);font-size:17px;line-height:1.5;opacity:0;visibility:hidden}
   .saying .les-say{opacity:1;visibility:visible}
-  /* the simulation on the whole screen, and under it what is asked for */
-  .full .les-roll{z-index:30;overflow:hidden}
-  .full .les-front{position:fixed;inset:0;height:auto;display:flex;flex-direction:column;padding:calc(56px + env(safe-area-inset-top,0px)) 0 env(safe-area-inset-bottom,0px)}
-  .full .les-front::after{display:none}
-  .full .les-stage{position:static;flex:1 1 0;min-height:0;height:auto}
-  .full .les-shut{position:absolute;top:calc(6px + env(safe-area-inset-top,0px));inset-inline-start:12px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;border:0;background:none;color:var(--ink);font-size:17px;font-weight:500;pointer-events:auto}
-  .full .les-mini:not(:empty){flex:none;display:block;margin:0;padding:2px 20px 10px;font-size:17px}
-  .full .les-say{display:none}
 }
 @media (max-width:620px){
   .toc,.gl{width:100vw}
+}
+
+/* ---- the simulation on the whole screen, and under it what is asked for ----
+   The button that asks for it is in the simulation, wherever its picture is narrow: on a phone, on a phone on its side and in a
+   narrow window (html.fill .dk-open, tools/build_hub_apollo.py). So this stands at every size. */
+.full .les-roll{z-index:30;overflow:hidden;-webkit-mask-image:none;mask-image:none}
+.full .les-front{position:fixed;inset:0;align-self:stretch;height:auto;pointer-events:auto;display:flex;flex-direction:column;background:var(--bg);padding:calc(56px + env(safe-area-inset-top,0px)) env(safe-area-inset-right,0px) max(10px,env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px)}
+.full .les-front::after{display:none}
+.full .les-stage{position:static;flex:1 1 0;width:100%;min-height:0;height:auto}
+.full .les-shut{position:absolute;top:calc(6px + env(safe-area-inset-top,0px));inset-inline-start:max(12px,env(safe-area-inset-right,0px));display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;border:0;background:none;color:var(--ink);font-size:17px;font-weight:500}
+html:not(.fx-key) .les-shut:focus-visible{outline:none}      /* opened by hand: the frame round it is for who came with the keys */
+.full .les-mini:not(:empty){flex:none;display:block;min-height:calc(var(--n)*50px + 12px);margin:0;padding:2px 20px 10px;font-size:17px}
+.full .les-mini .won{align-items:flex-start;padding-top:8px;font-size:16px;line-height:1.4}      /* solved: why it is so stands in the room of what was asked, and nothing above it moves */
+.full .les-mini .won p{margin:0}
+.full .les-mini .won b{margin:0;padding:0;font-weight:700;color:var(--ink);white-space:normal}
+.full .les-say{display:none}
+@media (max-height:800px){                                    /* most phones, with the bars of the browser: what is asked for stands in lines, and the drawing keeps the height */
+  .full .les-mini:not(:empty){display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:2px 18px;min-height:84px;padding:6px 20px 8px;font-size:15px}
+  .full .les-mini li{flex:none;max-width:100%;gap:8px;min-height:27px;border:0;font-size:inherit;line-height:1.3}
+  .full .les-mini i{width:20px;height:20px}
+  .les .full .les-mini i .ic{width:13px;height:13px}
+  .full .les-mini li b{margin:0;padding:0}
+  .full .les-mini .won{flex:1 1 0;padding:0;font-size:inherit;line-height:1.4}
+}
+@media (max-height:480px) and (min-aspect-ratio:1/1){      /* a phone on its side: and in the bar, beside the way back */
+  .full .les-mini:not(:empty){order:-1;gap:0 20px;min-height:44px;margin:-50px 0 6px;padding:0 164px 0 16px;font-size:14px}
+  .full .les-mini li{gap:7px;min-height:22px;white-space:nowrap}
+  .full .les-mini i{width:18px;height:18px}
+  .full .les-mini .won{align-items:center;line-height:1.3;white-space:normal}
 }

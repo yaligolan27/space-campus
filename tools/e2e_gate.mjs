@@ -248,6 +248,52 @@ try {
     await V.context.close();
   }
 
+  console.log('2a. the way in is one picture, from the sign-in to the first screen of the campus');
+  const askedBefore = counts.access;       /* section 3 counts what its own walk asked of the database, without the sign-ins made here */
+  for (const [width, height] of [[1280, 800], [390, 844]]) {
+    const V = await open(null, { width, height }), size = width + ': ';
+    /* in every page, frame by frame until its first screen is here: the picture that stands, and where the logo is */
+    await V.context.addInitScript(() => {
+      const w = { at: location.pathname, pics: [], logo: '', words: [] };
+      const add = (list, x) => { if (x && !list.includes(x)) list.push(x); };
+      (function see() {
+        const im = document.querySelector('.door-v img, #bg .way img, #bg img[data-first]'), logo = document.querySelector('.topbar .brand svg, #bar .brand svg'), line = document.querySelector('.app-load');
+        if (document.querySelector('#main > :not(.app-load), .pick, .signin')) w.end = true;
+        if (document.body && document.readyState !== 'loading' && !w.end) {
+          add(w.pics, im ? im.currentSrc.replace(/.*\//, '') : 'none');
+          if (logo) { const r = logo.getBoundingClientRect(); w.logo = [r.right, r.top, r.height].map(Math.round).join(); }
+          if (line && +getComputedStyle(line).opacity > 0) add(w.words, line.textContent);
+        }
+        try { const all = JSON.parse(sessionStorage.getItem('e2e-way') || '[]'); if (!w.i) { all.push(w); w.i = all.length; } else all[w.i - 1] = w; sessionStorage.setItem('e2e-way', JSON.stringify(all)); } catch (e) { /* another site on the way */ }
+        if (!w.end) requestAnimationFrame(see);
+      })();
+    });
+    const way = () => V.page.evaluate(() => JSON.parse(sessionStorage.getItem('e2e-way')));
+    const pic = width > 760 ? 'open.webp' : 'open-m.webp';
+    await V.page.goto(WEB + '/account/?next=%2F'); await V.page.locator('.signin button').first().waitFor();
+    google = PEOPLE.ron;
+    await V.page.evaluate(() => sessionStorage.removeItem('e2e-way'));
+    await V.page.locator('.signin button').first().click();
+    await V.page.waitForURL((u) => u.pathname === '/maslul/'); await V.page.locator('.pick, #main .lead').first().waitFor();
+    const [door, campus, ...more] = await way();
+    ok(door.at === '/account/' && campus.at === '/maslul/' && !more.length, size + 'back from Google: the account page, and from it straight into the campus (' + [door, campus, ...more].map((x) => x && x.at).join(' > ') + ')');
+    ok(door.pics.join() === pic && campus.pics.join() === pic, size + 'the picture of the sign-in stands all the way (' + door.pics + ' | ' + campus.pics + ')');
+    ok(!!door.logo && door.logo === campus.logo, size + 'the logo does not move between the two pages (' + door.logo + ' | ' + campus.logo + ')');
+    ok([...door.words, ...campus.words].every((x) => /נכנסים לקמפוס/.test(x)), size + 'and one line at the most is written on it (' + [...door.words, ...campus.words].join(', ') + ')');
+    ok(await V.page.waitForFunction(() => !document.querySelector('#bg .way') && !document.querySelector('.app-load'), null, { timeout: 8000 }).then(() => true, () => false), size + 'then it gives its place to the photographs of the campus');
+    ok((await V.page.evaluate(() => sessionStorage.getItem('campus-in'))) === null, size + 'and is not kept for the next visit');
+    /* the next visit: the photograph of the last one is there before anything else */
+    await V.page.goto(WEB + '/maslul/#/course/apollo'); await V.page.waitForFunction(() => { const im = document.querySelector('#bg img.on'); return im && im.complete && localStorage.getItem('campus-bg'); });
+    const last = await V.page.evaluate(() => document.querySelector('#bg img.on').currentSrc.replace(/.*\//, ''));
+    const again = async () => { await V.page.evaluate(() => sessionStorage.removeItem('e2e-way')); await V.page.reload(); await V.page.locator('#main .lead').first().waitFor(); return (await way())[0].pics.join(); };
+    ok((await again()) === last, size + 'the next visit opens on the photograph of the last one (' + last + ')');
+    ok(await V.page.waitForFunction(() => document.querySelectorAll('#bg img').length === 1 && !document.querySelector('#bg [data-first]'), null, { timeout: 8000 }).then(() => true, () => false), size + 'and it is the one that stays');
+    await V.page.evaluate(() => { const k = JSON.parse(localStorage.getItem('campus-bg')); k.a = 'someone else'; localStorage.setItem('campus-bg', JSON.stringify(k)); });
+    ok((await again()) === 'none', size + 'but never the one of another account');
+    await V.context.close();
+  }
+  counts.access = askedBefore;
+
   console.log('2b. a registered account outside the in-person course reaches the digital courses only');
   {
     const V = await open(PEOPLE.ron);

@@ -5,6 +5,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>החשבון שלי · קמפוס חלל</title>
+<meta name="description" content="כניסה לקמפוס חלל, קמפוס דיגיטלי ללימוד חלל מכל מקום ובקצב שלך.">
+{{SHARE}}
 <meta name="claude:search" content="החשבון שלי בקמפוס חלל: כניסה עם Google או עם שם משתמש, בקשת הצטרפות לקורס אפולו הפרונטלי ומצב הבקשה. דף בעברית.">
 <link rel="stylesheet" href="{{ROOT}}assets/fonts/fonts.css">
 <style>
@@ -14,9 +16,26 @@
 @keyframes door-rise{from{opacity:0;transform:translateY(12px)}}
 @keyframes door-fade{from{opacity:0}}
 @keyframes door-round{to{transform:rotate(1turn)}}
+@keyframes door-gone{to{opacity:0}}
+@keyframes door-in{to{transform:scale(1.12)}}
 </style>
 </head>
 <body class="app-page">
+<!-- the picture of the way in (.door-v in engine/maslul.css): only there, and from the first moment of the page -->
+<template id="view"><picture class="door-v" aria-hidden="true"><source media="(max-width:760px)" srcset="{{ROOT}}assets/entry/open-m.webp"><img src="{{ROOT}}assets/entry/open.webp" alt="" decoding="sync"></picture></template>
+<script>
+(function () {
+  var r = document.documentElement, v, here = false;
+  if (!r.classList.contains('way-in')) return;
+  document.body.prepend(document.getElementById('view').content.cloneNode(true)); v = document.querySelector('.door-v');
+  if (!r.classList.contains('going') || !v.lastElementChild.decode) return;
+  /* on the way through: nothing is painted before the picture is, so the page before it stays that long. One that is slow comes in softly */
+  function on(c) { r.style.visibility = ''; if (c) v.classList.add(c); }
+  function came() { here = true; on(v.classList.contains('wait') && 'late'); }
+  setTimeout(function () { if (!here) on('wait'); }, 300); r.style.visibility = 'hidden';
+  v.lastElementChild.decode().then(came, came);
+})();
+</script>
 <header class="topbar">
   <a class="brand" href="{{ROOT}}maslul/" aria-label="קמפוס חלל, לדף הבית של הקמפוס">{{LOGO_WORD}}</a>{{EMBLEMS}}
   <span class="tb-spacer"></span>

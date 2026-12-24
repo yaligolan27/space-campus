@@ -796,7 +796,7 @@
             var w = EX_WIN[x.window] || EX_WIN.none;
             return h('a', { class: 'row', href: L('x/' + x.assessment), 'data-k': 'x-' + x.assessment }, [
               h('span', { class: 'row-t' }, [h('b', {}, examTitle(x.assessment) !== x.assessment ? examTitle(x.assessment) : x.title),
-                h('small', {}, [X.control ? winText(x) : null, x.taken ? 'נבחנו ' + x.taken + ' מתוך ' + X.trainees + (x.passed ? ' · עברו ' + x.passed : '') : X.trainees ? 'עוד אף אחד לא נבחן' : null, x.retakes ? 'מועד ב: ' + x.retakes : null].filter(Boolean).join(' · '))]),
+                h('small', {}, [X.control ? winText(x) : null, x.taken ? 'נבחנו ' + x.taken + ' מתוך ' + X.trainees + (x.passed ? ', עברו ' + x.passed : '') : X.trainees ? 'עוד אף אחד לא נבחן' : null, x.retakes ? 'מועד ב: ' + x.retakes : null].filter(Boolean).join(', '))]),
               X.control ? chip(w[0], w[1]) : null]);
           }))], k[0] === 'unit_exam' ? 'לכל מבחן: מתי הוא פתוח למחזור, מי נבחן, ומי קיבל מועד ב.' : null));
         });
@@ -816,7 +816,7 @@
       var box = h('div'), title = examTitle(aid) !== aid ? examTitle(aid) : x.title, w = EX_WIN[x.window] || EX_WIN.none;
       box.appendChild(h('a', { class: 'back', href: L('exams') }, ['→ ', 'לכל המבחנים']));
       var kids = [h('div', { class: 'u-head' }, [h('div', { class: 'row-t' }, [h('b', {}, X.control ? winText(x) : 'פתוח לחניכים בכל זמן (השליטה של הסגל כבויה)'),
-        h('small', {}, [x.items ? x.items + ' שאלות' : null, x.minutes ? x.minutes + ' דקות מרגע שמתחילים' : null, 'עוברים מ-' + App.pct(x.pass_mark || 0.7)].filter(Boolean).join(' · '))]), X.control ? chip(w[0], w[1]) : null])];
+        h('small', {}, [x.items ? x.items + ' שאלות' : null, x.minutes ? x.minutes + ' דקות מרגע שמתחילים' : null, 'עוברים מ-' + App.pct(x.pass_mark || 0.7)].filter(Boolean).join(', '))]), X.control ? chip(w[0], w[1]) : null])];
       if (X.control && X.can_open) {
         var now = Date.now(), o0 = x.window === 'none' || x.window === 'closed' ? Math.floor(now / 60000) * 60000 : new Date(x.opens_at).getTime();   /* from now, for two hours */
         var c0 = x.window === 'none' || x.window === 'closed' ? o0 + 2 * 3600000 : new Date(x.closes_at).getTime();
@@ -841,8 +841,8 @@
 
       var rows = P.map(function (p) {
         var st = p.in_progress ? ['באמצע המבחן', 'info'] : p.state === 'used' && p.last ? (p.last.passed ? ['עבר/ה', 'ok'] : ['לא עבר/ה', 'warn']) : EX_ST[p.state] || [p.state, ''];
-        var info = [p.last && p.last.score != null ? 'תוצאה ' + App.pct(p.last.score) + ' · ' + App.fmtStamp(p.last.at) : null,
-          p.retake ? 'מועד ב ' + (p.state === 'retake_scheduled' ? 'ייפתח ' + App.fmtStamp(p.retake.opens_at) + ', ' : '') + 'עד ' + App.fmtStamp(p.retake.closes_at) + (p.retake.by ? ', נתן/ה ' + p.retake.by : '') : null].filter(Boolean).join(' · ');
+        var info = [p.last && p.last.score != null ? 'תוצאה ' + App.pct(p.last.score) + ', ' + App.fmtStamp(p.last.at) : null,
+          p.retake ? 'מועד ב ' + (p.state === 'retake_scheduled' ? 'ייפתח ' + App.fmtStamp(p.retake.opens_at) + ', ' : '') + 'עד ' + App.fmtStamp(p.retake.closes_at) + (p.retake.by ? ', נתן/ה ' + p.retake.by : '') : null].filter(Boolean).join('. ');
         var acts = [];
         if (X.control && (p.state === 'used' || p.state === 'closed') && !p.in_progress) acts.push(link('לתת מועד ב', function () { return grantRetake(p, aid); }));
         if (X.control && p.retake && (p.state === 'retake' || p.state === 'retake_scheduled') && !p.in_progress) acts.push(link('לבטל את מועד ב', function () {

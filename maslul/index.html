@@ -44,6 +44,41 @@
 <template id="emblems">{{EMBLEMS}}</template>
 <div id="bg" aria-hidden="true"></div><!-- the photograph behind the screen (app.js, photo()): it stays when the screen changes, so one picture turns into the next -->
 <div id="app" aria-busy="true"></div>
+<script>
+/* What stands on the screen until app.js draws the first one, so that the way in is one picture and never a dark moment.
+   Straight from the sign-in (campus/account.js, "campus-in"): its picture goes on here, with the camera where it was. Any other
+   time: the photograph this address had on the last visit of the same account ("campus-bg", keepPhoto() in app.js). A place of the
+   campus has its bar already, and a line only if it takes long. */
+(function () {
+  var r = document.documentElement, bg = document.getElementById('bg'), app = document.getElementById('app'), h = location.hash || '#/', way = null, here = false, kept, me, had, el, im;
+  function on(late) { r.style.visibility = ''; if (late) el.setAttribute('data-late', late); }
+  function came() { here = true; on(el.hasAttribute('data-late') && 'in'); }
+  function get(box, k) { try { return JSON.parse(box.getItem(k)); } catch (e) { return null; } }
+  function html(id) { return document.getElementById(id).innerHTML; }
+  try { way = get(sessionStorage, 'campus-in'); sessionStorage.removeItem('campus-in'); } catch (e) { return; }
+  if (way && !(Date.now() - way.at < 60000)) way = null;
+  me = get(localStorage, 'campus-sync'); kept = get(localStorage, 'campus-bg');
+  had = kept && me && kept.a === me.uid && kept.p && kept.p[h];
+  if (!way && !had) return;
+  if (way) {
+    bg.innerHTML = '<picture class="way on"><source media="(max-width:760px)" srcset="../assets/entry/open-m.webp"><img src="../assets/entry/open.webp" alt="" decoding="sync"></picture>';
+    bg.firstChild.style.setProperty('--k', -(way.k + Date.now() - way.at) + 'ms');
+    if (had) new Image().src = had[0];                                        /* it is on its way while the screen is made */
+  } else {
+    bg.innerHTML = '<img class="on" data-first alt="" decoding="sync">'; bg.firstChild.setAttribute('src', had[0]);
+    bg.className = 'on' + (/^(wide|list|full)$/.test(had[1]) ? ' ' + had[1] : '');
+  }
+  /* nothing is painted before the picture is, so the page before this one stays that long; one that is slow comes in softly */
+  el = bg.firstChild; im = bg.querySelector('img');
+  if (im.decode) {
+    setTimeout(function () { if (!here) on('wait'); }, 300); r.style.visibility = 'hidden';
+    im.decode().then(came, came);
+  }
+  if (/^#\/(sys|lesson|exam|media|practice\/)/.test(h)) return;
+  app.innerHTML = '<header class="bar" id="bar"><span class="brand">' + html('lgWord') + '</span>' + html('emblems') + '</header><p class="app-load on-way" role="status">נכנסים לקמפוס…</p>';
+  app.lastChild.style.setProperty('--w', 1300 - (way ? way.w + Date.now() - way.at : 0) + 'ms');
+})();
+</script>
 <script src="app.js"></script>
 <script src="fx.js"></script>
 <script src="depth.js"></script><!-- the camera moves a little inside the photograph behind the screen -->

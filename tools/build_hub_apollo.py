@@ -1159,7 +1159,26 @@ html.stage figure.sim:has(.sim-controls :is(input,.sim-btn)) :is(.grab-hint,.orb
   html.full .dk-name{flex:none;min-height:44px;padding:0 12px;font-size:15px;color:var(--muted);border-radius:99px;white-space:nowrap}
   html.full .dk-name[aria-pressed=true]{color:var(--text);font-weight:600}
   html.full .dk-many .ctl:not(.on),html.full .dk-many .ctl-name{display:none}
-  html.full .dk-bar>.sim-readout{-webkit-line-clamp:4;visibility:visible}
+  html.full .sim-stage{flex:1 0 max(190px,42vh)}      /* and the drawing is never less than this: on a low screen the controls under it roll */
+  html.full .sim-controls{flex:0 1 auto;min-height:0;padding-bottom:18px}
+}
+/* controls that are more than their room roll, and the last line fades to say so */
+html.full .sim-controls{grid-auto-rows:max-content;align-content:start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(#000 calc(100% - 18px),transparent);mask-image:linear-gradient(#000 calc(100% - 18px),transparent)}
+/* on the whole screen what the simulation says is there in full. Room for four lines is kept, so a slider does not move away from
+   the finger when a line is added */
+html.full .dk-bar{align-items:flex-start}
+html.full .dk-bar>.sim-readout{display:block;min-height:6em;visibility:visible}
+@media(min-width:561px){html.full .sim-controls{padding:10px 20px 18px}}
+/* on the whole screen of a phone on its side the controls stand beside the drawing, which takes the whole height */
+@media(min-width:561px) and (max-height:460px){
+  html.full figure.sim{flex-direction:row-reverse;align-items:stretch}
+  html.full .sim-controls{width:clamp(300px,44%,370px);box-sizing:border-box;padding-block:14px 18px}
+  html.full .dk-slide{display:grid;grid-template-columns:minmax(0,1fr)}
+  html.full .ctl{flex-wrap:nowrap;min-width:0}
+  html.full .ctl-name{flex:0 1 auto;font-size:14px;line-height:1.25}
+  html.full .ctl input[type=range]{min-width:80px}
+  html.full .dk-bar>.sim-readout{min-height:0}
 }
 @media(prefers-reduced-motion:reduce){html.stage figure.sim{transition:none}}
 /* a drawing inside a card of the glossary (the address carries ?gl=light or ?gl=dark, the theme of the screen around it):
@@ -1208,13 +1227,17 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
   if (gl) document.documentElement.className = 'gl gl-' + gl[1];
   function post(m) { try { if (window.parent !== window) window.parent.postMessage(m, '*'); } catch (e) {} }
   function mode(n) { return new RegExp('[?&]' + n + '(=|&|$)').test(location.search); }
-  /* a number that stands at the very edge of its drawing moves in by the few pixels that would have been cut off it */
+  /* words that stand at the very edge of a drawing move in by the few pixels that would have been cut off them. Words that follow
+     something out of the picture leave with it: the further out, the weaker the pull, so nothing jumps */
   var pen = CanvasRenderingContext2D.prototype, write = pen.fillText;
+  function pull(out, most) { return out <= 0 ? 0 : out <= most ? out : Math.max(0, 2 * most - out); }
   pen.fillText = function (s, x, y, most) {
     var T = this.getTransform();
-    if (!T.b && !T.c && T.a > 0) {
-      var m = this.measureText(s), a = (T.e + (x - m.actualBoundingBoxLeft) * T.a) / T.a, z = (T.e + (x + m.actualBoundingBoxRight) * T.a - this.canvas.width) / T.a;
-      if (a < 0 && a > -12) x -= a; else if (z > 0 && z < 12) x -= z;
+    if (!T.b && !T.c && T.a > 0 && T.d > 0) {
+      var m = this.measureText(s), X = x + T.e / T.a, Y = y + T.f / T.d;
+      var a = pull(m.actualBoundingBoxLeft - X, 24), z = pull(X + m.actualBoundingBoxRight - this.canvas.width / T.a, 24);
+      if (!a || !z) x += a - z;
+      y += pull(m.actualBoundingBoxAscent - Y, 16) || -pull(Y + m.actualBoundingBoxDescent - this.canvas.height / T.d, 8);
     }
     return most === undefined ? write.call(this, s, x, y) : write.call(this, s, x, y, most);
   };
@@ -1242,6 +1265,7 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
   if (mode('fill')) { document.documentElement.classList.add('fill'); fig.classList.add('fill'); }
   if (mode('full')) document.documentElement.classList.add('full');
   fig.setAttribute('data-sim', id);
+  if (gl && window.Sat3) window.Sat3.photos('../../assets/entry/globe/');      /* the drawings of the glossary that use photographs of the ground */
   var api = window.Campus.embed(fig), last = 0;
   /* the simulation is built when it comes near the screen; until then the frame keeps the height the campus page gave it */
   function size() { if (!fig.querySelector('.sim-stage, .sim-missing')) return; var h = Math.ceil(fig.getBoundingClientRect().height); if (h && h !== last) { last = h; post({ apolloSim: id, h: h }); } }

@@ -384,7 +384,7 @@
     }
     var idle = t.learners - t.synced_users;
     if (idle > 0) push('info', plural(idle, 'לומד רשום אחד עוד לא התחיל', 'לומדים רשומים עוד לא התחילו') + ' ללמוד', 'יש להם חשבון בקמפוס, אבל עוד לא נשמרה מהם התקדמות בקורס.');
-    if (t.unregistered >= 2) push('info', n(t.unregistered) + ' נכנסו עם Google ולא השלימו הרשמה', 'הם עצרו בטופס הפרטים שבעמוד החשבון.');
+    if (t.unregistered >= 2) push('info', n(t.unregistered) + ' פתחו חשבון ועוד לא נכנסו לקמפוס', 'הכניסה הראשונה שלהם נקטעה באמצע. כשההרשמה פתוחה, הכניסה הבאה תשלים אותה.');
     var order = { bad: 0, warn: 1, good: 2, info: 3 };
     return out.map(function (x, i) { return { x: x, i: i }; }).sort(function (a, b) { return order[a.x.tone] - order[b.x.tone] || a.i - b.i; }).map(function (o) { return o.x; });
   }

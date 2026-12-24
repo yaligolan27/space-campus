@@ -40,6 +40,19 @@
   var MOON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';
   var ENTRY = root.hasAttribute('data-entry');
   function known() { try { return !!(JSON.parse(localStorage.getItem('campus-acct')) || {}).r; } catch (e) { return false; } }
+  /* the account page was opened to go on from it into the campus: a page waits for the sign-in, or Google has just sent the
+     person back. And whether a sign-in is already here, so that no words will stand on the way (campus/account.js) */
+  function onWay() {
+    var q = location.search + location.hash;
+    if (/[?&#]error=/.test(q)) return false;
+    if (/[?&](next|code)=|[&#]access_token=/.test(q)) return true;
+    try { var n = JSON.parse(sessionStorage.getItem('campus-next')); return !!n && !n.tries; } catch (e) { return false; }
+  }
+  function signed() {
+    if (/[?&]code=|[&#]access_token=/.test(location.search + location.hash)) return true;
+    try { for (var i = 0; i < localStorage.length; i++) if (/^sb-.+-auth-token$/.test(localStorage.key(i))) return true; } catch (e) {}
+    return false;
+  }
   function read() { if (ENTRY) return 'dark'; try { return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; } }
   function apply(t) {
     if (t === 'light') root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme');
@@ -64,7 +77,8 @@
     apply(t);
   }
   apply(read());
-  if (ENTRY && !known()) root.classList.add('way-in');                                    /* the dark picture of the way in, from the first moment (engine/maslul.css) */
+  if (ENTRY && (!known() || onWay())) root.classList.add('way-in');                       /* the dark picture of the way in, from the first moment (engine/maslul.css) */
+  if (ENTRY && onWay() && signed()) root.classList.add('going');
   function mount() {
     var bar = document.querySelector('.topbar');
     if (!bar) { apply(read()); return; }
@@ -1540,16 +1554,30 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
    place: the same photograph over the whole window, one line and one button on it. way-in (engine/theme.js) keeps the window
    dark from the first moment, so that nothing flashes white between the two pages */
 :root[data-ui=new].way-in,:root[data-ui=new].way-in body{background:#02040B}
-:root[data-ui=new].way-in .app-load{color:#DDE6FF}
+:root[data-ui=new].way-in body{isolation:isolate}      /* the picture (.door-v) stands behind everything, on the ground of body */
+:root[data-ui=new].way-in body::before,:root[data-ui=new].way-in body::after,:root[data-ui=new].way-in .topbar .ca-btn,:root[data-ui=new]:not(.way-in) .door-v{display:none}
+:root[data-ui=new].way-in .app-load{position:fixed;top:50%;margin:0;padding:0;text-align:start;font-size:20px;line-height:1.4;color:#EDF2FF;animation:door-fade .4s 1.3s ease both}      /* only a wait that is long has words, where the words of the picture stand */
 :root[data-ui=new].way-in .topbar{--lg-a:#FFFFFF;position:absolute;inset:0 0 auto;padding:max(22px,env(safe-area-inset-top)) clamp(22px,6.4vw,124px) 0;background:none;border:0;box-shadow:none;backdrop-filter:none}
 :root[data-ui=new].way-in .topbar .tb-group,:root[data-ui=new].way-in .topbar::before,:root[data-ui=new].way-in .topbar::after{display:none}
 :root[data-ui=new].way-in .topbar .brand .logo-word{height:44px}
 :root[data-ui=new].way-in .topbar .emblems{display:inline-flex;gap:12px;padding:0;padding-inline-start:20px;border-radius:0;border-inline-start:1px solid rgba(255,255,255,.28);background:none}
 :root[data-ui=new].way-in .topbar .emblems img{height:34px}
 :root[data-ui=new].way-in .wrap.app{max-width:none;margin:0;padding:0 clamp(22px,6.4vw,124px)}
-:root[data-ui=new].way-in .app-load{padding-top:46vh}
 :root[data-ui=new] .door-v img{position:fixed;z-index:-1;inset:0;width:100%;height:100%;object-fit:cover}
 :root[data-ui=new] .door-v::after{content:"";position:fixed;z-index:-1;inset:0;background:linear-gradient(to left,rgba(2,4,11,.72),rgba(2,4,11,.5) 34%,rgba(2,4,11,0) 62%)}
+/* the sign-in is here, and what is left is the way to the campus: the camera goes on towards the Earth (Israel stays in its place),
+   and the bar is already the one of the campus (header.bar in maslul/app.css), so nothing jumps when the campus opens and goes on
+   with the same picture from the same place (maslul/index.html) */
+:root[data-ui=new].going .door-v img{transform-origin:62% 46%;animation:door-in 16s cubic-bezier(.2,.6,.3,1) both}
+:root[data-ui=new].going .topbar{align-items:center;gap:20px;height:84px;min-height:0;padding:0 clamp(20px,3.4vw,52px);animation:door-fade .4s ease both}
+:root[data-ui=new].going .topbar .brand .logo-word{height:27px}
+:root[data-ui=new].going .topbar .emblems{gap:9px;padding:0;border:0}
+:root[data-ui=new].going .topbar .emblems img{height:32px}
+:root[data-ui=new].going .wrap.app{padding:0 clamp(20px,3.4vw,52px)}
+:root[data-ui=new].going .door.gone{pointer-events:none;animation:door-gone .24s ease both}
+:root[data-ui=new].going .app-load:not([role]){animation-delay:6s}      /* the page's own line; account.js brings the right one long before that */
+:root[data-ui=new].going .door-v.wait:not(.late){opacity:0}
+:root[data-ui=new].going .door-v.late{animation:door-fade .4s ease both}
 :root[data-ui=new] .door{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:100vh;min-height:100svh;padding:110px 0 40px}
 :root[data-ui=new] .door .signin{display:flex;flex-direction:column;align-items:flex-start;max-width:560px;margin:auto 0;padding:0;text-align:start;background:none;border:0;box-shadow:none;color:#FFFFFF}
 :root[data-ui=new] .door .signin h1{margin:0;font-size:clamp(36px,4.2vw,68px);letter-spacing:-.022em;line-height:1.08;text-wrap:balance;color:#FFFFFF}
@@ -1592,7 +1620,7 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
 :root[data-ui=new] .door .signin .btn[aria-busy=true]::after{content:"";position:absolute;inset:0;width:26px;height:26px;margin:auto;border-radius:50%;background:radial-gradient(circle at 50% 3.4px,#F29A00 3.4px,transparent 4px),radial-gradient(closest-side,transparent calc(100% - 4.8px),rgba(11,18,48,.42) calc(100% - 4.4px) calc(100% - 2.6px),transparent calc(100% - 2.2px));animation:door-round .8s linear infinite}
 :root[data-ui=new] .door>details[open] ul{animation:door-fade .22s ease both}
 @media (prefers-reduced-motion:reduce){
-  :root[data-ui=new] .door-v img{animation:none}
+  :root[data-ui=new] .door-v img,:root[data-ui=new].going .door-v img{animation:none}
   :root[data-ui=new] .door .signin .si-user .btn{animation:none}
   :root[data-ui=new] .door .signin :is(h1,p:not(.f-help),.btn){animation:door-fade .4s ease both}
   :root[data-ui=new] .door .signin .btn:active{transform:none}
@@ -1604,10 +1632,16 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   :root[data-ui=new].way-in .topbar .emblems{gap:7px;padding-inline-start:12px}
   :root[data-ui=new].way-in .topbar .emblems img{height:23px}
   :root[data-ui=new] .door-v::after{background:rgba(2,4,11,.3)}
+  :root[data-ui=new].way-in .app-load{top:calc(104px + env(safe-area-inset-top,0px));font-size:18px}
+  :root[data-ui=new].going .door-v img{transform-origin:70% 56%}
+  :root[data-ui=new].going .topbar{gap:12px;height:calc(64px + env(safe-area-inset-top,0px));padding-block:env(safe-area-inset-top,0px) 0}
+  :root[data-ui=new].going .topbar .brand .logo-word{height:23px}
+  :root[data-ui=new].going .topbar .emblems img{height:26px}
   :root[data-ui=new] .door{padding:104px 0 22px}
   :root[data-ui=new] .door .signin{margin:0 0 auto}
 }
-@media (max-width:374px){:root[data-ui=new].way-in .topbar .brand .logo-word{height:26px}:root[data-ui=new].way-in .topbar .emblems img{height:19px}}
+@media (max-width:374px){:root[data-ui=new].way-in:not(.going) .topbar .brand .logo-word{height:26px}:root[data-ui=new].way-in:not(.going) .topbar .emblems img{height:19px}}
+@media (min-width:761px) and (max-height:700px){:root[data-ui=new].going .topbar{height:66px}}
 
 /* ---------- 11. the account page of somebody who is signed in ----------
    A screen of the campus like the others (maslul/app.css), with the same measures: dark, one photograph behind everything and the
@@ -2260,17 +2294,29 @@ window.Campus = (function () {
   function bump(pts, xp) { var a = cstore.get('act', { days: {}, xp: 0 }), d = today(); a.days[d] = (a.days[d] || 0) + pts; a.xp = (a.xp || 0) + (xp || 0); cstore.set('act', a); }
 
   /* ---------- simulation API ---------- */
+  var ROOM = 390, ZOOM = 1.5;  /* the height the words of a tall one need, and how much smaller than their own size they may get for it */
   var FILL = [0.86, 1.4];      /* a figure that fills a box: how much flatter and how much taller than its own shape it may be drawn */
+  var LOW = 210, MOST = 1.7;   /* and no drawing is laid out on a sheet lower than this: under it there is no room for what it holds. MOST: how much smaller it may get so that its last line is seen */
+  /* how low the words and the small shapes of a drawing reach while it is drawn, on its own sheet. What is far under it is meant to be out of sight */
+  function lowest(ctx, info, draw) {
+    var P = CanvasRenderingContext2D.prototype, low = 0;
+    function at(y) { var T = ctx.getTransform(); if (T.b || T.c || ctx.globalAlpha < 0.05) return; y = (T.f + y * T.d) * info.h / ctx.canvas.height; if (y < info.h + 60) low = Math.max(low, y); }
+    ctx.fillText = function (s, x, y) { at(y + ctx.measureText(s).actualBoundingBoxDescent); return P.fillText.apply(ctx, arguments); };
+    ctx.arcTo = function (a, b, c, e) { at(Math.max(b, e)); return P.arcTo.apply(ctx, arguments); };
+    ctx.fillRect = function (x, y, w, h) { if (h < 40) at(y + h); return P.fillRect.apply(ctx, arguments); };
+    try { draw(); } finally { delete ctx.fillText; delete ctx.arcTo; delete ctx.fillRect; }
+    return low;
+  }
   function makeApi(host) {
     var stage = el('div', { class: 'sim-stage' }), controls = el('div', { class: 'sim-controls' });
     host.insertBefore(controls, host.firstChild); host.insertBefore(stage, host.firstChild);
-    var rec = { visible: true, loops: [], sliders: [], home: [] }, redraw = null, stateFns = [];
+    var rec = { visible: true, loops: [], sliders: [], home: [], rooms: [] }, redraw = null, stateFns = [];
     live.push(rec);
     var api = {
       host: host, colors: colors, fonts: FONTS, rec: rec,
       /* aspect = height / width. Returns {el, ctx, w, h}; w and h are CSS pixels and stay current after resize. */
       canvas: function (aspect) {
-        var c = el('canvas'), ctx = c.getContext('2d'), info = { el: c, ctx: ctx, w: 0, h: 0 };
+        var c = el('canvas'), ctx = c.getContext('2d'), info = { el: c, ctx: ctx, w: 0, h: 0, z: 1 };
         /* a screen reader gets the figure's own caption as the name of the picture (the sliders next to it are real controls) */
         var cap = host.querySelector && host.querySelector('figcaption'), capText = cap ? cap.textContent.replace(/\s+/g, ' ').trim() : '';
         c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'המחשה' + (capText ? ': ' + capText.slice(0, 240) : ''));
@@ -2279,24 +2325,39 @@ window.Campus = (function () {
            (figures that already ask for a tall canvas, 0.8 and up, are left alone). On a short screen (a phone on its side) the
            picture is never taller than the screen. Three device pixels per CSS pixel cost memory and add nothing here, so two at most.
            A resize that changes nothing (the browser bar sliding away while scrolling) does not clear and redraw the canvas. */
-        var lastKey = '';
+        var lastKey = '', box = [0, 0, 1], fills = host.classList.contains('fill');
+        function sheet(z) { ctx.setTransform(box[2] / z, 0, 0, box[2] / z, 0, 0); info.w = box[0] * z; info.h = box[1] * z; info.z = z; }
+        /* The words of a drawing keep their size, so in a low box its last line may fall under the edge. Then the sheet is as tall
+           as that line needs, and is shown that much smaller. Looked at when the box changes and when the text sets the figure,
+           never under the hand that moves it. */
+        function room() {
+          for (var i = 0, low; redraw && i < 5; i++) {
+            low = lowest(ctx, info, redraw) + 3 - info.h; if (low < 1 || info.z >= MOST) return;
+            sheet(Math.min(MOST, info.z * (1 + 1.5 * (low + 2) / info.h)));
+          }
+          if (redraw) redraw();
+        }
         function fit() {
-          var sw = stage.clientWidth || 600, w = sw, a = aspect || 0.56, narrow = sw < 520 && (window.innerWidth || 1000) <= 760;   // a phone, not a narrow side panel on a computer
+          var sw = stage.clientWidth || 600, w = sw, z = 1, a = aspect || 0.56, narrow = sw < 520 && (window.innerWidth || 1000) <= 760;   // a phone, not a narrow side panel on a computer
           if (narrow && a < 0.8) a = Math.min(0.8, a * 1.25);
           var h = Math.round(w * a), vh = viewH();
           rec.shape = a;
-          if (host.classList.contains('fill')) {      /* the picture takes the box the page gives it, inside the shapes its drawing was made for */
-            var bh = stage.clientHeight || h, lo = a * FILL[0], hi = Math.max(a, Math.min(a * FILL[1], 1));
+          if (fills) {      /* the picture takes the box the page gives it, inside the shapes its drawing was made for */
+            var bh = stage.clientHeight || h, lo = Math.min(a, aspect || 0.56) * FILL[0], hi = Math.max(a, Math.min(a * FILL[1], 1));
             h = Math.round(Math.min(bh, sw * hi)); w = Math.min(sw, Math.round(h / lo));
+            /* a drawing made tall for a phone, in a window that is not: it is laid out on a larger sheet and shown a little smaller,
+               because its words keep their size and would otherwise stand on one another */
+            if (narrow) z = Math.max(1, Math.min(ZOOM, ROOM / h, 0.9 * sw / w));
+            z = Math.max(z, LOW / Math.max(1, h));
           }
           else if (vh < 560 && h > vh - 110) { h = Math.max(200, vh - 110); w = Math.min(sw, Math.round(h / a)); }
           var d = window.devicePixelRatio || 1; if (COARSE && d > 2) d = 2;
           var key = w + 'x' + h + '@' + d; if (key === lastKey) return; lastKey = key;
           c.width = w * d; c.height = h * d; c.style.width = w + 'px'; c.style.height = h + 'px';
-          ctx.setTransform(d, 0, 0, d, 0, 0); info.w = w; info.h = h; if (redraw) redraw();
+          box = [w, h, d]; sheet(z); if (fills) room(); else if (redraw) redraw();
         }
-        fit(); window.addEventListener('resize', fit); info.fit = fit;
-        if (host.classList.contains('fill') && window.ResizeObserver) new ResizeObserver(fit).observe(stage);      /* the controls came under the picture, and it has less room */
+        fit(); window.addEventListener('resize', fit); info.fit = fit; if (fills) rec.rooms.push(room);
+        if (fills && window.ResizeObserver) new ResizeObserver(fit).observe(stage);      /* the controls came under the picture, and it has less room */
         return info;
       },
       onDraw: function (fn) { redraw = fn; fn(); },
@@ -2365,7 +2426,7 @@ window.Campus = (function () {
          - a tap (down and up in place) is one press at that point: start, move, end. h.tap = false turns that off. */
       drag: function (cv, h) {
         var active = false, wait = null;
-        function pos(e) { var r = cv.el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+        function pos(e) { var r = cv.el.getBoundingClientRect(), z = cv.z || 1; return [(e.clientX - r.left) * z, (e.clientY - r.top) * z]; }
         function begin(e, p) {
           e._simTaken = true; active = true;
           try { cv.el.setPointerCapture(e.pointerId); } catch (err) {}
@@ -2434,7 +2495,7 @@ window.Campus = (function () {
         });
         cv.el.addEventListener('pointermove', function (e) {
           if (ctl.held || e.pointerType === 'touch') return;
-          var r = cv.el.getBoundingClientRect(), hd = pick(e.clientX - r.left, e.clientY - r.top);
+          var r = cv.el.getBoundingClientRect(), z = cv.z || 1, hd = pick((e.clientX - r.left) * z, (e.clientY - r.top) * z);
           if (hd !== ctl.hover) { ctl.hover = hd; cv.el.classList.toggle('grab-over', !!hd); if (redraw) redraw(); }
         });
         cv.el.addEventListener('pointerleave', function () { if (ctl.hover) { ctl.hover = null; cv.el.classList.remove('grab-over'); if (redraw) redraw(); } });
@@ -3398,7 +3459,7 @@ window.Campus = (function () {
   function stage(host, tell) {
     readColors(); tip = $('#tip');
     if (MQ('(prefers-reduced-motion: reduce)')) paused = true;
-    var figs = {}, now = '', said = '', W = 0, held = false;
+    var figs = {}, now = '', said = '', W = 0, held = false, shown = 0;
     requestAnimationFrame(frame); fontsThenRedraw();
     function want(id) {
       var f = figs[id]; if (!f || !f._api) return;
@@ -3446,6 +3507,9 @@ window.Campus = (function () {
         if (!api) return;
         try { if (fresh) api.home(); if (s) api.glide(s, same ? ms : 0); } catch (e) { console.error('bad state for simulation', e); }
         if (!same) { W = host.clientWidth; want(id); }
+        /* room for its last line, as it stands now; and again a little later, for one that waited for its photograph */
+        var n = ++shown;
+        [0, 900, 3000].forEach(function (t) { setTimeout(function () { if (n === shown && !held && !f.classList.contains('said')) api.rec.rooms.forEach(function (r) { r(); }); }, (same && !paused ? (ms || 0) + 60 : 0) + t); });
         if (ask) setTimeout(function () { if (id === now) speak(id, true); }, (same && !paused ? ms || 0 : 0) + 200);
       }
     };

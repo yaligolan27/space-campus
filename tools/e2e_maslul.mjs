@@ -466,6 +466,32 @@ if (on('4b', 'a low window')) {
     check(at + ': no errors', !v.errors.length, v.errors.join(' | '));
     await v.ctx.close();
   }
+  /* a phone held sideways: the question of the first visit stood on the names of the courses, and the button of a chapter with many
+     topics was under the window, on a page that a finger could not roll (24.12) */
+  const v = await open('/maslul/#/', { width: 844, height: 390 }), p = v.page;
+  await p.waitForSelector('main.pick .win img');
+  const r = await p.evaluate(() => { const top = (e) => e.getBoundingClientRect(); return { under: Math.min(...[...document.querySelectorAll('.pick .win h2')].map((e) => top(e).top)) - top(document.querySelector('.pick h1')).bottom, btn: Math.max(...[...document.querySelectorAll('.pick .win .btn')].map((e) => top(e).bottom)) - innerHeight }; });
+  check('a phone held sideways: the question of the first visit stands above the names of the courses, with their buttons in sight', r.under >= 0 && r.btn <= 0, J(r));
+  const low = [];
+  for (const c of CATALOG.filter((e) => e.status === 'live')) {
+    await p.evaluate((x) => { location.hash = '#/course/' + x; }, c.id); await p.waitForSelector('.chs .on');
+    for (let i = 0, n = await p.locator('.chs button').count(); i < n; i++) {
+      await p.evaluate((k) => { const b = document.querySelectorAll('.chs button')[k]; if (!b.classList.contains('on')) b.click(); }, i);
+      await p.waitForFunction((k) => document.querySelectorAll('.chs button')[k].classList.contains('on'), i, { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(80);
+      const q = await p.evaluate(() => { const b = document.querySelector('.course .acts'); return b ? Math.round(b.getBoundingClientRect().bottom - innerHeight) : 0; });
+      if (q > 0) low.push(c.id + ' ' + (i + 1) + ': ' + q);
+    }
+  }
+  check('a phone held sideways: every chapter of every course has its button in sight', !low.length, low.join(' | '));
+  check('a phone held sideways: no errors', !v.errors.length, v.errors.join(' | '));
+  /* the narrowest phone there is (and an iPhone with enlarged display): the week beside the Moon was wider than the screen */
+  await p.setViewportSize({ width: 320, height: 568 }); const side = [];
+  for (const h of ['#/', '#/practice', '#/me', '#/settings', '#/course/apollo']) {
+    await p.evaluate((x) => { location.hash = x; }, h); await p.waitForTimeout(400);
+    const w = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); if (w > 0) side.push(h + ' ' + w);
+  }
+  check('the narrowest phone, 320: no screen of the menu is wider than the window', !side.length, side.join(' | '));
+  await v.ctx.close();
 }
 
 /* ---------- 5. a topic: one scroll, from its film to its quiz ---------- */
@@ -1066,6 +1092,17 @@ if (on('5d', 'the words of a chapter, its contents, the keys, a phone')) {
     check('on a phone: nothing scrolls sideways, and only the lesson rolls', box.sw <= box.w && box.sh <= box.h + 1, J(box));
     check('on a phone: no bar of the campus over the lesson', !(await tp.locator('.tabbar').count()));
     if (SHOTS) await tp.screenshot({ path: join(SHOTS, 'lesson-390.png') });
+    /* the simulation on the whole screen: the button for it is in the simulation, wherever its picture is narrow */
+    for (const [how, width, height] of [['on a phone on its side', 844, 390], ['on a phone', 390, 844]]) {
+      await tp.setViewportSize({ width, height }); await tp.waitForTimeout(500);
+      const words = () => tp.evaluate(() => { const e = document.querySelector('.les-p[data-now]'); return [e.dataset.k || '', e.textContent.trim().slice(0, 30), Math.round(e.getBoundingClientRect().top)]; }), was = await words(), small = await look();
+      await tp.frameLocator('.les-stage').locator('figure.sim.on .dk-open').tap({ timeout: 4000 }).catch(() => {}); await tp.waitForTimeout(300);
+      const o = await look(), way = await tp.evaluate(() => { const e = document.querySelector('.les-shut'), b = e.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2, at = document.elementFromPoint(x, y); return { t: e.textContent.trim(), in: b.width > 0 && b.left >= 0 && b.right <= innerWidth && b.top >= 0 && !!at && e.contains(at), mid: (document.elementFromPoint(innerWidth / 2, innerHeight / 2) || {}).className }; });
+      if (SHOTS) await tp.screenshot({ path: join(SHOTS, 'lesson-whole-' + width + '.png') });
+      check(how + ': the simulation opens on the whole screen, with a way back', o.pic[0] <= 1 && o.pic[2] >= o.w - 1 && o.pic[1] <= 60 && o.pic[3] >= o.h - 14 && way.mid === 'les-stage' && way.in && /לחזור לקריאה/.test(way.t), J([o.pic, way]));
+      await tp.locator('.les-shut').tap({ timeout: 4000 }).catch(() => {}); await tp.waitForTimeout(300);
+      const back = await look(); check(how + ': and goes back to its place, beside the same words', J(back.pic) === J(small.pic) && J(await words()) === J(was) && await tp.locator('.les-shut').isHidden(), J([small.pic, back.pic, was, await words()]));
+    }
     if (!(await tp.locator(LK + ' .xt[data-term]:visible').count())) { await toScreen(tp, lessonHash(ch2, L1)); await LS.turnTo(tp, '', '.xt[data-term]'); }
     await tp.locator(LK + ' .xt[data-term]:visible').first().tap(); await tp.waitForTimeout(400);
     check('on a phone: a tap on a word opens its meaning in place, whole and in sight', await tp.evaluate(() => { const d = document.querySelector('.les-def'); if (!d) return false; const r = d.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth; }) && await tp.locator('#gl').isHidden());
@@ -1501,6 +1538,16 @@ if (on('9', 'on a phone')) {
   check('the course fits the screen, no errors', await sideways(p) <= 0 && v.errors.length === 0, v.errors.join(' | '));
   if (SHOTS) await p.screenshot({ path: join(SHOTS, 'course-390.png') });
   await v.ctx.close();
+  /* a simulation drawn tall for a phone, in the lower window a topic gives it: its words stood on one another, so it is laid out on a
+     larger sheet and shown a little smaller, and a finger still takes hold of what it touches (24.12) */
+  const t = await open('/hub/apollo-sims/10-radar-and-sar.html?fill#t2-ambig', { width: 390, height: 350 }), q = t.page;
+  await q.waitForSelector('#fig .sim-stage canvas'); await q.waitForTimeout(300);
+  const g = await q.evaluate(() => { const c = document.querySelector('#fig canvas'), r = c.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, z: c.width / r.width / c.getContext('2d').getTransform().a }; });
+  const at = (km) => g.x + g.w - (16 + (g.w * g.z - 32) * km / 600) / g.z, y = g.y + 40 / g.z;
+  await q.mouse.move(at(200), y); await q.mouse.down(); await q.mouse.move(at(300), y, { steps: 3 }); await q.mouse.move(at(400), y, { steps: 3 }); await q.mouse.up();
+  const said = await q.textContent('.sim-readout');
+  check('a tall simulation in a low window: a larger sheet, shown up to a third smaller, and what is dragged stays under the finger', g.z > 1.1 && g.z <= 1.51 && g.h <= 350 && /ב-400 ק"מ/.test(said) && !t.errors.length, JSON.stringify([g, said, t.errors]));
+  await t.ctx.close();
 }
 
 /* ---------- 9b. on an iPhone: the tab bar of the system ---------- */
@@ -2485,11 +2532,13 @@ if (on('10e', 'Riki')) {
   const hp = h.page;
   await hp.waitForSelector('.rk-status.on', { timeout: 5000 }).catch(() => {});
   check('Riki home: connected, after asking the service', /ריקי מחוברת/.test(await text(hp, '.rk-status')) && h.svc.calls.some((c) => c.b.action === 'status'));
+  const face = await hp.evaluate(() => [...document.querySelectorAll('.rk-hero .rk-av img')].filter((i) => getComputedStyle(i).opacity === '1').map((i) => [i.dataset.m, i.complete && i.naturalWidth > 0]));
+  check('Riki home: her picture stands there, one of the three', J(face) === J([['curious', true]]), J(face));
   const st0 = h.svc.calls.find((c) => c.b.action === 'status');
   check('Riki home: the call carries the sign-in token, the course and this device', st0 && st0.auth === 'Bearer test' && st0.b.course === 'apollo' && /^[0-9a-f]{24}$/.test(st0.b.device || ''), J(st0));
   check('Riki home: the next one to teach: the last lesson passed and never taught (2.2)', await href(hp, '.rk-next .btn') === '#/sys/riki/apollo-02/t2' && /עברת את הנושא, ועוד לא לימדת/.test(await text(hp, '.rk-next')), await text(hp, '.rk-next'));
   check('Riki home: its chapter is the one open, with all its lessons', await hp.locator('details.rk-ch[open]').count() === 1 && await hp.locator('details.rk-ch[data-ch="apollo-02"][open] .rk-row').count() === RKD.chapters[1].topics.length);
-  check('Riki home: what was taught, of all the lessons', norm(await text(hp, '.rk-list .card-h small')) === 'לימדת את ריקי 1 מתוך ' + ALL + ' נושאים · ממוצע 90%', await text(hp, '.rk-list .card-h small'));
+  check('Riki home: what was taught, of all the lessons', norm(await text(hp, '.rk-list .card-h small')) === 'לימדת את ריקי 1 מתוך ' + ALL + ' נושאים, ממוצע 90%', await text(hp, '.rk-list .card-h small'));
   await hp.click('details.rk-ch[data-ch="apollo-01"] > summary');
   const r1 = hp.locator('details.rk-ch[data-ch="apollo-01"] .rk-row');
   check('Riki home: a lesson proven, and one checked alone', /ok/.test(await r1.nth(0).getAttribute('class')) && /90%/.test(await r1.nth(0).innerText()) && /הוכח/.test(await r1.nth(0).innerText()) && /60%/.test(await r1.nth(1).innerText()) && /הערכה עצמית/.test(await r1.nth(1).innerText()));
@@ -2618,6 +2667,7 @@ if (on('10e', 'Riki')) {
 
 /* ---------- 11. widths ---------- */
 if (on('11', 'widths')) {
+  const J = JSON.stringify;
   const PAGES = ['/maslul/', '/maslul/#/course/apollo', '/maslul/#/in-person', '/maslul/#/sys', '/maslul/#/sys/course', '/maslul/#/sys/schedule', '/maslul/#/sys/practice', '/maslul/#/sys/checkin', '/maslul/#/practice', '/maslul/#/me', '/maslul/#/courses', '/maslul/#/settings',
     '/maslul/#/sys/practice/go', '/maslul/' + lessonHash(ch2, ch2.lessons[2]), '/maslul/#/exam/' + ch1.id, '/maslul/#/sys/me', '/maslul/#/sys/riki', '/maslul/#/sys/riki/apollo-01/t2'];
   /* what a screen shows once it is ready; a screen that never gets there fails here, and not somewhere below */
@@ -2626,6 +2676,12 @@ if (on('11', 'widths')) {
   const CUT = '.btn, .lnk, .link, .nav-i, .tab, .av, .crs, .day, .now, .win, .chs button, .tps a, .opt, .fold > summary, .lk, .mc-l a, .mc-l button, .me-p h2, .me-gs a, .nn, .ch-i, .tr-w, .sc-days button, .sc-bh h2, .ci-now, .hd li, .rk-row, .rk-per, .rk-next, .les-top a, .les-top button, .les-1 button';
   const WIDTHS = [320, 360, 375, 390, 414, 480, 600, 700, 760, 761, 820, 900, 1024, 1100, 1180, 1280, 1440, 1920], ALL = [320, 390, 760, 761, 1024, 1440];
   const jobs = WIDTHS.flatMap((width) => (ALL.includes(width) ? PAGES : PAGES.slice(0, 7)).map((path) => [width, path]));
+  /* the bar at the top: is there air between the name, the emblems, the places and the letter of the learner, and are the emblems there */
+  const topOf = (p) => p.evaluate(() => {
+    const bar = document.getElementById('bar'); if (!bar) return null;
+    const at = ['.brand', '.emblems', '.nav', '.who'].map((q) => bar.querySelector(q)).filter((e) => e && e.offsetWidth), nav = bar.querySelector('.nav');
+    return { emblems: !!bar.querySelector('.emblems').offsetWidth, air: Math.round(Math.min(...at.slice(1).map((e, i) => at[i].getBoundingClientRect().left - e.getBoundingClientRect().right), nav && nav.scrollWidth > nav.clientWidth + 1 ? -1 : 99)), places: +bar.dataset.n };
+  });
   async function one([width, path]) {
     const v = await open(path, { width, store: Object.assign({ 'etz7-state:solo': partway() }, /sys\/practice/.test(path) ? rvRec() : /sys\/me/.test(path) ? meRec() : {}), cal: calendar(), att: HERE, more: { me: ME_ACCT } });
     const sel = READY.find(([re]) => re.test(path))[1];
@@ -2652,12 +2708,22 @@ if (on('11', 'widths')) {
       return out;
     }, CUT);
     check(`${width} ${path}: no button or card is cut`, cut.length === 0, cut.join(' | '));
+    const top = await topOf(v.page);
+    if (top) check(`${width} ${path}: the emblems stand beside the name, and nothing in the bar touches anything`, top.air >= 8 && (top.emblems || (width > 760 && width <= 860)), J(top));
     check(`${width} ${path}: no errors`, v.errors.length === 0, v.errors.join(' | '));
     check(`${width} ${path}: every file comes from the site itself`, v.outside.filter((o) => !(/sys\/riki/.test(path) && o === RIKI_SVC)).length === 0, v.outside.join(' '));
     await v.ctx.close();
   }
   /* three at a time: each opens a browser window of its own */
   await Promise.all([0, 1, 2].map(async () => { while (jobs.length) await one(jobs.shift()); }));
+  /* the bars with the most places: the emblems leave them only where there is no room */
+  for (const [path, places, from] of [['/maslul/', 4, 861], ['/maslul/#/sys', 6, 1131]]) {
+    const v = await open(path, { note: BOSS, store: { 'etz7-state:solo': partway() } }), seen = [];
+    await v.page.waitForSelector('#bar .nav-i');
+    for (const width of [768, 820, 861, 980, 981, 1060, 1131, 1240, 1300]) { await v.page.setViewportSize({ width, height: 900 }); const t = await topOf(v.page); if (t.places !== places || t.air < 8 || t.emblems !== width >= from) seen.push([width, t]); }
+    check(places + ' places in the bar: nothing touches anything, and the emblems are there from ' + from + ' pixels', !seen.length, J(seen));
+    await v.ctx.close();
+  }
 }
 
 

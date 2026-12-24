@@ -1,0 +1,612 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "screen": "he",
+ "duration": 274.043,
+ "voice": "Microsoft neural voice en-US-AndrewMultilingualNeural (Edge read-aloud)",
+ "rows": [
+  {
+   "id": "o1",
+   "t": 0.7,
+   "d": 14.825,
+   "off": 0.108,
+   "file": "o1-fbc5a0ea74.mp3",
+   "cues": {
+    "away": 3.684,
+    "km": 7.232,
+    "two": 8.926,
+    "gone": 15.122
+   },
+   "say": "This is our Sun, filmed by a telescope that never looks away from it. SOHO stands a million and a half kilometres from us, and for two years it works perfectly. Then, on one night in June, nineteen ninety-eight, its signal is gone.",
+   "cap": "זאת השמש שלנו, דרך טלסקופ שלא מוריד ממנה את המבט. SOHO עומד במרחק של מיליון וחצי ק\"מ מאיתנו, ובמשך שנתיים הוא עובד מצוין. ואז, בלילה אחד ביוני 1998, האות שלו נעלם."
+  },
+  {
+   "id": "o2",
+   "t": 17.525,
+   "d": 12.446,
+   "off": 0.108,
+   "file": "o2-f41e842a0c.mp3",
+   "cues": {
+    "broke": 19.299,
+    "did": 25.751,
+    "how": 27.875
+   },
+   "say": "The investigators look for the part that broke, and they do not find one. Every wheel, every sensor and every computer did exactly what it was told. So how does a healthy satellite get lost?",
+   "cap": "החוקרים מחפשים את החלק שהתקלקל, ולא מוצאים. כל גלגל, כל חיישן וכל מחשב עשו בדיוק מה שנאמר להם. אז איך לוויין תקין הולך לאיבוד?"
+  },
+  {
+   "id": "l1",
+   "t": 32.571,
+   "d": 21.021,
+   "off": 0.108,
+   "file": "l1-74f985a474.mp3",
+   "cues": {
+    "measure": 38.23,
+    "compare": 41.254,
+    "turn": 45.125,
+    "term": 52.773
+   },
+   "say": "The answer is hidden in a small circle, and our own satellite has it too. A sensor measures where the camera is pointing. The computer compares it with the place where it should point. And the wheels turn the satellite a little. Then it starts again, ten times every second, and nobody on the ground takes part. This is a control loop.",
+   "cap": "התשובה מסתתרת במעגל קטן, שיש גם בלוויין שלנו. חיישן מודד לאן המצלמה פונה. המחשב משווה את זה למקום שאליו היא צריכה לפנות. והגלגלים מסובבים את הלוויין קצת. ואז מתחילים מחדש, עשר פעמים בשנייה, ואף אחד בקרקע לא משתתף. זו לולאת בקרה."
+  },
+  {
+   "id": "l2",
+   "t": 55.693,
+   "d": 18.898,
+   "off": 0.108,
+   "file": "l2-a10973a642.mp3",
+   "cues": {
+    "bigger": 58.435,
+    "past": 64.524,
+    "brakes": 70.559
+   },
+   "say": "The first idea is simple: the bigger the error, the harder the wheels push. Watch what happens. The camera comes back to the target, and flies right past it. At the target the error is zero, so nobody pushes. But nobody brakes either. So it swings from side to side, for ever.",
+   "cap": "הרעיון הראשון פשוט: ככל שהטעות גדולה יותר, הגלגלים דוחפים חזק יותר. תראו מה קורה. המצלמה חוזרת אל המטרה, ועוברת אותה. במטרה הטעות היא אפס, ולכן אף אחד לא דוחף. אבל גם אף אחד לא בולם. אז היא מתנדנדת מצד לצד, בלי סוף."
+  },
+  {
+   "id": "l3",
+   "t": 76.491,
+   "d": 18.038,
+   "off": 0.108,
+   "file": "l3-4723edf474.mp3",
+   "cues": {
+    "against": 81.666,
+    "stops": 88.386,
+    "term": 90.268
+   },
+   "say": "What is missing is a brake. So the computer adds a second push, against the turning itself. The faster you turn, the more it holds you back. Now the camera arrives, and stays. This is called damping. It is the arm that closes a heavy door without a bang.",
+   "cap": "מה שחסר הוא בלם. לכן המחשב מוסיף דחיפה שנייה, נגד הסיבוב עצמו. ככל שמסתובבים מהר יותר, היא מחזיקה חזק יותר. עכשיו המצלמה מגיעה, ונשארת. לזה קוראים ריסון. כמו הזרוע שסוגרת דלת כבדה בלי טריקה."
+  },
+  {
+   "id": "n1",
+   "t": 96.528,
+   "d": 23.159,
+   "off": 0.108,
+   "file": "n1-195e298eb8.mp3",
+   "cues": {
+    "resp": 103.155,
+    "div": 105.668,
+    "root": 108.975,
+    "all": 112.926
+   },
+   "say": "We can even calculate how long it takes. Our satellite resists turning with a hundred and twenty units. The loop answers with one point one five. Divide them, and you get a hundred and four. The square root is about ten. Times six point two eight, and it is sixty-four seconds. So after every turn, we wait about a minute, and only then take the picture.",
+   "cap": "אפשר גם לחשב כמה זמן זה לוקח. הלוויין שלנו מתנגד לסיבוב ב-120 יחידות. הלולאה עונה לו ב-1.15. מחלקים, ומקבלים 104. השורש הוא בערך 10. כפול 6.28, ואלה 64 שניות. לכן אחרי כל סיבוב מחכים בערך דקה, ורק אז מצלמים."
+  },
+  {
+   "id": "m1",
+   "t": 121.987,
+   "d": 30.645,
+   "off": 0.108,
+   "file": "m1-d2c86724fc.mp3",
+   "cues": {
+    "tumble": 126.503,
+    "mag": 134.635,
+    "sun": 141.194,
+    "stars": 144.447,
+    "safe": 151.893
+   },
+   "say": "But a loop has to see something. When a satellite leaves the rocket, it tumbles. The stars are smeared, and it does not know where the Sun is. So it begins with the simplest things it has: a magnetometer, and three magnetic rods. In almost four hours, they stop it. Then it looks for the Sun. And only when it has power, it turns on the star cameras. When something goes wrong, it goes back down the same steps, and waits, facing the Sun. This is safe mode.",
+   "cap": "אבל לולאה חייבת לראות משהו. כשלוויין נפרד מהמשגר הוא מתהפך. הכוכבים נמרחים, והוא לא יודע איפה השמש. לכן הוא מתחיל בדברים הפשוטים ביותר שיש לו: מגנטומטר ושלושה מוטות מגנטיים. תוך כמעט ארבע שעות הם עוצרים אותו. אחר כך הוא מחפש את השמש. ורק כשיש לו חשמל, הוא מדליק את מצלמות הכוכבים. וכשמשהו משתבש, הוא יורד חזרה באותן מדרגות ומחכה, עם הפנים לשמש. זה מצב בטוח."
+  },
+  {
+   "id": "e1",
+   "t": 154.932,
+   "d": 27.406,
+   "off": 0.094,
+   "file": "e1-96a94f0a6e.mp3",
+   "cues": {
+    "gyro": 162.822,
+    "off": 165.886,
+    "number": 171.666,
+    "fired": 175.671,
+    "spin": 181.854
+   },
+   "say": "Now, back to that night. SOHO was on its way out of safe mode. To hold still, its loop listened to one small sensor, a gyroscope. But that gyroscope had been switched off, to make it last longer, and nobody noticed. Even switched off, it gave a small number, as if SOHO was turning. The loop believed it, and fired the thrusters, to stop a turn that did not exist. And so, SOHO really began to spin.",
+   "cap": "עכשיו נחזור ללילה ההוא. SOHO היה בדרך החוצה ממצב בטוח. כדי לא לזוז, הלולאה שלו הקשיבה לחיישן קטן אחד, ג'ירוסקופ. אבל את הג'ירוסקופ הזה כיבו, כדי שיחזיק יותר שנים, ואף אחד לא שם לב. גם כבוי, הוא נתן מספר קטן, כאילו SOHO מסתובב. הלולאה האמינה לו, והפעילה נחירים כדי לעצור סיבוב שלא קיים. וכך SOHO באמת התחיל להסתובב."
+  },
+  {
+   "id": "e2",
+   "t": 184.338,
+   "d": 18.199,
+   "off": 0.121,
+   "file": "e2-2f7ddbc3a2.mp3",
+   "cues": {
+    "first": 184.486,
+    "second": 187.497,
+    "wrong": 199.943
+   },
+   "say": "For the first gyroscope, everything was fine. But there was a second one, and it said: we are turning, faster and faster. The two did not agree, and on the ground, people had to decide which one to believe. They switched off the second one. The one that told the truth.",
+   "cap": "מבחינת הג'ירוסקופ הראשון הכול היה בסדר. אבל היה גם שני, והוא אמר: אנחנו מסתובבים, מהר יותר ויותר. השניים לא הסכימו, ובקרקע היו צריכים להחליט למי להאמין. הם כיבו את השני. את זה שאמר אמת."
+  },
+  {
+   "id": "e3",
+   "t": 204.937,
+   "d": 21.21,
+   "off": 0.121,
+   "file": "e3-63b5fb352c.mp3",
+   "cues": {
+    "edge": 206.415,
+    "froze": 210.864,
+    "light": 221.389,
+    "weeks": 224.52
+   },
+   "say": "The solar panels turned their edge to the Sun. No light, no power, and the fuel froze in its tank. But a spinning body keeps its direction, and SOHO travels around the Sun together with us. So, week after week, a little more light fell on the panels. And after almost six weeks, there was a signal.",
+   "cap": "הלוחות הפנו אל השמש את הצד הדק שלהם. אין אור, אין חשמל, והדלק קפא במכל. אבל גוף שמסתובב שומר על הכיוון שלו, ו-SOHO מקיף את השמש יחד איתנו. לכן, משבוע לשבוע, קצת יותר אור נפל על הלוחות. ואחרי כמעט שישה שבועות נקלט אות."
+  },
+  {
+   "id": "e4",
+   "t": 228.347,
+   "d": 16.183,
+   "off": 0.108,
+   "file": "e4-9b053b6c3b.mp3",
+   "cues": {
+    "bat": 230.511,
+    "fuel": 233.562,
+    "last": 235.0,
+    "picture": 240.538
+   },
+   "say": "They did not hurry. First, the battery. Then the fuel: eleven days to melt it. And only then, they turned SOHO back to the Sun. One year later, it sent home this picture. And it went on working for more than twenty-five years.",
+   "cap": "הם לא מיהרו. קודם הסוללה. אחר כך הדלק: אחד עשר ימים כדי להפשיר אותו. ורק אז סובבו את SOHO בחזרה אל השמש. שנה אחר כך הוא שלח הביתה את התמונה הזאת. והוא המשיך לעבוד יותר מ-25 שנה."
+  },
+  {
+   "id": "t1",
+   "t": 247.129,
+   "d": 7.634,
+   "off": 0.175,
+   "file": "t1-1773457b9f.mp3",
+   "cues": {
+    "one": 248.702
+   },
+   "say": "Three things to take with you. A loop measures, corrects, and measures again. Without damping, it swings for ever.",
+   "cap": "שלושה דברים לקחת. לולאה מודדת, מתקנת ומודדת שוב. בלי ריסון היא מתנדנדת בלי סוף."
+  },
+  {
+   "id": "t2",
+   "t": 255.564,
+   "d": 5.148,
+   "off": 0.108,
+   "file": "t2-a14387072f.mp3",
+   "cues": {
+    "two": 255.564
+   },
+   "say": "It knows only what its sensor tells it. So always ask another one, of a different kind.",
+   "cap": "היא יודעת רק מה שהחיישן אומר לה. לכן תמיד שואלים עוד אחד, מסוג אחר."
+  },
+  {
+   "id": "t3",
+   "t": 261.512,
+   "d": 4.341,
+   "off": 0.094,
+   "file": "t3-c2838c7790.mp3",
+   "cues": {
+    "three": 261.512
+   },
+   "say": "And when something goes wrong: first the Sun, and then everything else.",
+   "cap": "וכשמשהו משתבש: קודם השמש, ואחר כך כל השאר."
+  },
+  {
+   "id": "t4",
+   "t": 267.053,
+   "d": 5.39,
+   "off": 0.108,
+   "file": "t4-fe49c55404.mp3",
+   "cues": {},
+   "say": "Now the loop is in your hands. Add damping, until the swing disappears.",
+   "cap": "עכשיו הלולאה בידיים שלכם. הוסיפו ריסון, עד שהתנודה נעלמת."
+  }
+ ],
+ "caps": [
+  [
+   0.6,
+   5.186,
+   [
+    "זאת השמש שלנו, דרך טלסקופ",
+    "שלא מוריד ממנה את המבט."
+   ]
+  ],
+  [
+   5.186,
+   11.606,
+   [
+    "SOHO עומד במרחק של מיליון וחצי ק\"מ",
+    "מאיתנו, ובמשך שנתיים הוא עובד מצוין."
+   ]
+  ],
+  [
+   11.606,
+   15.875,
+   [
+    "ואז, בלילה אחד ביוני 1998, האות שלו נעלם."
+   ]
+  ],
+  [
+   17.425,
+   21.755,
+   [
+    "החוקרים מחפשים את החלק שהתקלקל, ולא מוצאים."
+   ]
+  ],
+  [
+   21.755,
+   26.702,
+   [
+    "כל גלגל, כל חיישן וכל מחשב",
+    "עשו בדיוק מה שנאמר להם."
+   ]
+  ],
+  [
+   26.702,
+   30.321,
+   [
+    "אז איך לוויין תקין הולך לאיבוד?"
+   ]
+  ],
+  [
+   32.471,
+   36.798,
+   [
+    "התשובה מסתתרת במעגל קטן, שיש גם בלוויין שלנו."
+   ]
+  ],
+  [
+   36.798,
+   43.584,
+   [
+    "חיישן מודד לאן המצלמה פונה. המחשב משווה",
+    "את זה למקום שאליו היא צריכה לפנות."
+   ]
+  ],
+  [
+   43.584,
+   49.861,
+   [
+    "והגלגלים מסובבים את הלוויין קצת.",
+    "ואז מתחילים מחדש, עשר פעמים בשנייה,"
+   ]
+  ],
+  [
+   49.861,
+   53.943,
+   [
+    "ואף אחד בקרקע לא משתתף. זו לולאת בקרה."
+   ]
+  ],
+  [
+   55.593,
+   61.469,
+   [
+    "הרעיון הראשון פשוט: ככל שהטעות גדולה",
+    "יותר, הגלגלים דוחפים חזק יותר."
+   ]
+  ],
+  [
+   61.469,
+   65.897,
+   [
+    "תראו מה קורה. המצלמה חוזרת",
+    "אל המטרה, ועוברת אותה."
+   ]
+  ],
+  [
+   65.897,
+   71.532,
+   [
+    "במטרה הטעות היא אפס, ולכן אף אחד",
+    "לא דוחף. אבל גם אף אחד לא בולם."
+   ]
+  ],
+  [
+   71.532,
+   74.941,
+   [
+    "אז היא מתנדנדת מצד לצד, בלי סוף."
+   ]
+  ],
+  [
+   76.391,
+   82.236,
+   [
+    "מה שחסר הוא בלם. לכן המחשב מוסיף",
+    "דחיפה שנייה, נגד הסיבוב עצמו."
+   ]
+  ],
+  [
+   82.236,
+   86.534,
+   [
+    "ככל שמסתובבים מהר יותר, היא מחזיקה חזק יותר."
+   ]
+  ],
+  [
+   86.534,
+   90.918,
+   [
+    "עכשיו המצלמה מגיעה, ונשארת. לזה קוראים ריסון."
+   ]
+  ],
+  [
+   90.918,
+   94.878,
+   [
+    "כמו הזרוע שסוגרת דלת כבדה בלי טריקה."
+   ]
+  ],
+  [
+   96.428,
+   104.079,
+   [
+    "אפשר גם לחשב כמה זמן זה לוקח. הלוויין",
+    "שלנו מתנגד לסיבוב ב-120 יחידות."
+   ]
+  ],
+  [
+   104.079,
+   109.078,
+   [
+    "הלולאה עונה לו ב-1.15. מחלקים, ומקבלים 104."
+   ]
+  ],
+  [
+   109.078,
+   114.178,
+   [
+    "השורש הוא בערך 10. כפול 6.28, ואלה 64 שניות."
+   ]
+  ],
+  [
+   114.178,
+   120.037,
+   [
+    "לכן אחרי כל סיבוב מחכים",
+    "בערך דקה, ורק אז מצלמים."
+   ]
+  ],
+  [
+   121.887,
+   126.972,
+   [
+    "אבל לולאה חייבת לראות משהו.",
+    "כשלוויין נפרד מהמשגר הוא מתהפך."
+   ]
+  ],
+  [
+   126.972,
+   130.493,
+   [
+    "הכוכבים נמרחים, והוא לא יודע איפה השמש."
+   ]
+  ],
+  [
+   130.493,
+   136.673,
+   [
+    "לכן הוא מתחיל בדברים הפשוטים ביותר שיש",
+    "לו: מגנטומטר ושלושה מוטות מגנטיים."
+   ]
+  ],
+  [
+   136.673,
+   141.758,
+   [
+    "תוך כמעט ארבע שעות הם עוצרים אותו.",
+    "אחר כך הוא מחפש את השמש."
+   ]
+  ],
+  [
+   141.758,
+   145.826,
+   [
+    "ורק כשיש לו חשמל, הוא מדליק את מצלמות הכוכבים."
+   ]
+  ],
+  [
+   145.826,
+   151.224,
+   [
+    "וכשמשהו משתבש, הוא יורד חזרה באותן",
+    "מדרגות ומחכה, עם הפנים לשמש."
+   ]
+  ],
+  [
+   151.224,
+   152.982,
+   [
+    "זה מצב בטוח."
+   ]
+  ],
+  [
+   154.832,
+   159.616,
+   [
+    "עכשיו נחזור ללילה ההוא. SOHO",
+    "היה בדרך החוצה ממצב בטוח."
+   ]
+  ],
+  [
+   159.616,
+   164.639,
+   [
+    "כדי לא לזוז, הלולאה שלו הקשיבה",
+    "לחיישן קטן אחד, ג'ירוסקופ."
+   ]
+  ],
+  [
+   164.639,
+   170.459,
+   [
+    "אבל את הג'ירוסקופ הזה כיבו, כדי",
+    "שיחזיק יותר שנים, ואף אחד לא שם לב."
+   ]
+  ],
+  [
+   170.459,
+   174.525,
+   [
+    "גם כבוי, הוא נתן מספר קטן, כאילו SOHO מסתובב."
+   ]
+  ],
+  [
+   174.525,
+   179.627,
+   [
+    "הלולאה האמינה לו, והפעילה נחירים",
+    "כדי לעצור סיבוב שלא קיים."
+   ]
+  ],
+  [
+   179.627,
+   182.688,
+   [
+    "וכך SOHO באמת התחיל להסתובב."
+   ]
+  ],
+  [
+   184.238,
+   190.545,
+   [
+    "מבחינת הג'ירוסקופ הראשון הכול היה",
+    "בסדר. אבל היה גם שני, והוא אמר:"
+   ]
+  ],
+  [
+   190.545,
+   195.431,
+   [
+    "אנחנו מסתובבים, מהר יותר",
+    "ויותר. השניים לא הסכימו,"
+   ]
+  ],
+  [
+   195.431,
+   200.672,
+   [
+    "ובקרקע היו צריכים להחליט למי",
+    "להאמין. הם כיבו את השני."
+   ]
+  ],
+  [
+   200.672,
+   202.887,
+   [
+    "את זה שאמר אמת."
+   ]
+  ],
+  [
+   204.837,
+   211.731,
+   [
+    "הלוחות הפנו אל השמש את הצד הדק שלהם.",
+    "אין אור, אין חשמל, והדלק קפא במכל."
+   ]
+  ],
+  [
+   211.731,
+   218.178,
+   [
+    "אבל גוף שמסתובב שומר על הכיוון שלו,",
+    "ו-SOHO מקיף את השמש יחד איתנו."
+   ]
+  ],
+  [
+   218.178,
+   222.744,
+   [
+    "לכן, משבוע לשבוע, קצת יותר אור נפל על הלוחות."
+   ]
+  ],
+  [
+   222.744,
+   226.497,
+   [
+    "ואחרי כמעט שישה שבועות נקלט אות."
+   ]
+  ],
+  [
+   228.247,
+   234.49,
+   [
+    "הם לא מיהרו. קודם הסוללה. אחר כך הדלק:",
+    "אחד עשר ימים כדי להפשיר אותו."
+   ]
+  ],
+  [
+   234.49,
+   241.408,
+   [
+    "ורק אז סובבו את SOHO בחזרה אל השמש. שנה",
+    "אחר כך הוא שלח הביתה את התמונה הזאת."
+   ]
+  ],
+  [
+   241.408,
+   244.879,
+   [
+    "והוא המשיך לעבוד יותר מ-25 שנה."
+   ]
+  ],
+  [
+   247.029,
+   251.67,
+   [
+    "שלושה דברים לקחת. לולאה",
+    "מודדת, מתקנת ומודדת שוב."
+   ]
+  ],
+  [
+   251.67,
+   255.114,
+   [
+    "בלי ריסון היא מתנדנדת בלי סוף."
+   ]
+  ],
+  [
+   255.464,
+   261.062,
+   [
+    "היא יודעת רק מה שהחיישן אומר לה.",
+    "לכן תמיד שואלים עוד אחד, מסוג אחר."
+   ]
+  ],
+  [
+   261.412,
+   266.203,
+   [
+    "וכשמשהו משתבש: קודם השמש, ואחר כך כל השאר."
+   ]
+  ],
+  [
+   266.953,
+   272.793,
+   [
+    "עכשיו הלולאה בידיים שלכם.",
+    "הוסיפו ריסון, עד שהתנודה נעלמת."
+   ]
+  ]
+ ],
+ "clips": {
+  "corona": 480,
+  "green": 84
+ }
+}

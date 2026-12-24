@@ -29,13 +29,17 @@
 }
 :root,.les{--glass:color-mix(in srgb,var(--sf) var(--glass-a),transparent);--glass2:color-mix(in srgb,var(--sf2) var(--glass-a),transparent);--rim:color-mix(in srgb,var(--ink) 13%,transparent)}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}      /* no ground of its own: the ground of body then lies under the photograph (#bg), which stands behind everything */
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink) 32%,transparent) transparent}      /* no ground of its own: the ground of body then lies under the photograph (#bg), which stands behind everything */
 /* a finger: what is pressed answers at once, in the campus's own way and not with the blue box of the browser; a second press does
    not zoom, and a long one does not mark the words of a button. A term inside a paragraph is part of its text and can be marked */
 a,button,summary,label{touch-action:manipulation}
 .btn,.nav-i,.tab,.opt,.iconbtn,.fx-btn,.av,.pw{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @media (hover:none){:is(a,button,summary):active:not([disabled],.tab){opacity:.7}}
-body{margin:0;font-family:var(--m-font);color:var(--ink);background:var(--bg);font-size:17px;line-height:1.55;text-align:start;min-height:100svh;padding-bottom:var(--foot);-webkit-font-smoothing:antialiased}
+/* a bar of the scroll that has a width of its own (Windows) lies over the edge of the screen: every screen is laid out on the whole
+   width of the window, so nothing moves sideways between a long one and a short one. Inside a frame that bar stands on the left
+   (.bar-left, app.js) */
+body{margin:0 calc(100% - 100vw) 0 0;font-family:var(--m-font);color:var(--ink);background:var(--bg);font-size:17px;line-height:1.55;text-align:start;min-height:100svh;padding-bottom:var(--foot);-webkit-font-smoothing:antialiased}
+.bar-left body{margin:0 0 0 calc(100% - 100vw)}
 h1,h2,h3,h4,p{margin:0}
 h1,h2,h3{text-wrap:balance}
 a{color:inherit;text-decoration:none}
@@ -53,17 +57,32 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 
 /* ---- the photograph behind a screen (#bg in index.html, photo() in app.js) ----
    Over it lies the shade the words stand on, in the colour of the ground: '' a few words at the side, .wide a course (words on
-   both sides), .list a question or a long screen of rows (a second shade over the first), .full a screen that is all tables. */
+   both sides), .list a question or a long screen of rows (a second shade over the first), .full a screen that is all tables.
+   .shade is the shade of the screen before: it lies over the photograph of that screen until the photograph is gone, together with
+   the shade its words had, so nothing flashes bright on the way (shadeStays() in app.js). */
 :root{--v9:color-mix(in srgb,var(--bg) 92%,transparent);--v8:color-mix(in srgb,var(--bg) 82%,transparent);--v7:color-mix(in srgb,var(--bg) 70%,transparent);--v5:color-mix(in srgb,var(--bg) 54%,transparent);--v3:color-mix(in srgb,var(--bg) 30%,transparent);--v1:color-mix(in srgb,var(--bg) 9%,transparent)}
-#bg{position:fixed;inset:0 0 auto;height:100lvh;z-index:-1;overflow:hidden;pointer-events:none}
+#bg{position:fixed;inset:0 auto auto 0;width:100vw;height:100lvh;z-index:-1;overflow:hidden;pointer-events:none}
+.bar-left #bg{left:auto;right:0}
 #bg :is(img,.depth){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}      /* .depth: the same photograph with depth, on top of it (depth.js) */
+#bg .sky-was{position:absolute;opacity:0}      /* the sky of "my progress" on its way out (leaves() in app.js) */
 #bg .on{opacity:1}
-#bg::before,#bg::after{content:"";position:absolute;inset:0}
-#bg::before{z-index:1;opacity:0;background:linear-gradient(270deg,var(--v5),var(--v7) 20%,var(--v8) 36%,var(--v5) 52%,var(--v1) 72%,transparent 84%)}
-#bg.list::before{opacity:1}
-#bg.on::after{background:linear-gradient(270deg,var(--v8),var(--v7) 24%,var(--v5) 46%,var(--v3) 58%,var(--v1) 72%,transparent 86%),linear-gradient(0deg,var(--v8),transparent 34%),linear-gradient(180deg,var(--v5),transparent 20%)}
-#bg.wide::after{background:radial-gradient(ellipse 58% 84% at 47% 46%,transparent 8%,var(--v3) 34%,var(--v5) 58%,var(--v8) 100%),linear-gradient(0deg,var(--v9),var(--v5) 24%,transparent 52%),linear-gradient(180deg,var(--v5),transparent 20%)}
-#bg.full::after{background:var(--v8)}
+/* straight from the sign-in its picture stands here, as it stood there (.door-v in engine/maslul.css), until the first photograph
+   of the campus opens over it (index.html). It is as high as what is seen of the window, and so is the one of the sign-in */
+#bg .way{position:absolute;inset:0 0 auto;height:100vh;height:100dvh;overflow:hidden}
+#bg .way:not(.on){opacity:0}
+#bg .way img{height:100%;opacity:1;transform-origin:62% 46%}
+#bg .way::after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,var(--v7),var(--v5) 34%,transparent 62%)}
+.on-way{position:fixed;top:50%;inset-inline:var(--pad);font-size:20px;line-height:1.4;color:var(--ink2)}
+:is(#bg,.shade)::before,:is(#bg,.shade)::after{content:"";position:absolute;inset:0}
+:is(#bg,.shade)::before{z-index:1;opacity:0;background:linear-gradient(270deg,var(--v5),var(--v7) 20%,var(--v8) 36%,var(--v5) 52%,var(--v1) 72%,transparent 84%)}
+:is(#bg,.shade).list::before{opacity:1}
+:is(#bg,.shade).on::after{background:linear-gradient(270deg,var(--v8),var(--v7) 24%,var(--v5) 46%,var(--v3) 58%,var(--v1) 72%,transparent 86%),linear-gradient(0deg,var(--v8),transparent 34%),linear-gradient(180deg,var(--v5),transparent 20%)}
+:is(#bg,.shade).wide::after{background:radial-gradient(ellipse 58% 84% at 47% 46%,transparent 8%,var(--v3) 34%,var(--v5) 58%,var(--v8) 100%),linear-gradient(0deg,var(--v9),var(--v5) 24%,transparent 52%),linear-gradient(180deg,var(--v5),transparent 20%)}
+:is(#bg,.shade).full::after{background:var(--v8)}
+#bg .shade{position:absolute;inset:0;isolation:isolate}
+#bg .shade.off{opacity:0}
+#bg .shade>*{display:contents}
+#bg .shade .lead{position:absolute;max-width:none;margin:0;padding:0}
 /* ---- the sky: the picture a learner picks to stand behind the screens that have no photograph of their own (settings, "רקע";
    the files are named in looks.css) ---- it lies on the ground of the look: the files are light added to it (screen), so every
    sky goes with every colour. The shade of #bg lies over it, so every word on such a screen stands on it and is easy to read
@@ -71,7 +90,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 :root[data-sky]{--bg:color-mix(in srgb,var(--m-bg) 62%,#000000)}
 :root[data-sky] body:has(#bar):not(:has(.sky-me))::before{content:"";position:fixed;inset:0;height:100lvh;z-index:-1;pointer-events:none}
 :root[data-sky] body:has(#bar)::before,.sky-s{background-color:var(--bg);background-position:center;background-size:cover;background-repeat:no-repeat;background-blend-mode:screen}
-:root[data-sky] body:has(#bar) #bg:not(.on,.full,.mine)::after{background:linear-gradient(270deg,var(--v8),var(--v7) 40%,var(--v5) 58%,var(--v1) 78%,transparent)}
+:root[data-sky] body:has(#bar) #bg:not(.on,.full,.mine,:has(.way.on))::after{background:linear-gradient(270deg,var(--v8),var(--v7) 40%,var(--v5) 58%,var(--v1) 78%,transparent)}
 
 /* ---- buttons, links, chips ---- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 32px;border-radius:99px;border:0;background:var(--pri);color:var(--on-pri);font-weight:600;font-size:19px;line-height:1.2;white-space:nowrap}
@@ -163,7 +182,7 @@ body:has(.wrap,.main) header.bar{background:linear-gradient(var(--bg) 62%,transp
 .week i.t::before{border-color:var(--sun)}
 .week i.t{color:var(--ink)}
 .week i.f::before{border-color:var(--hair)}
-.week.sm{gap:11px}
+.week.sm{gap:0;justify-content:space-between;max-width:206px}      /* 11 px between two days, and less on a very narrow phone */
 .week.sm i{font-size:13px;gap:5px}
 .week.sm i::before{width:16px;height:16px}
 .streak{display:inline-flex;align-items:center;gap:8px;color:var(--ink2);font-weight:500;font-size:17px;white-space:nowrap}
@@ -274,6 +293,15 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 .win small{font-size:17px;color:var(--ink2)}
 .win .btn{margin-top:26px;min-width:160px}
 .pick .btn::after{content:"";position:absolute;inset:-200vh -200vw}      /* the whole window is the button: cut by the window itself */
+/* a phone held sideways: the question stands above the names of the courses, not on them */
+@media (min-width:761px) and (max-height:460px){
+  .pick h1{top:68px;font-size:30px}
+  .pick .win{padding-bottom:22px}
+  .pick .win h2{font-size:28px}
+  .pick .win p{font-size:17px;margin:6px 0 2px}
+  .pick .win small{font-size:15px}
+  .pick .win .btn{margin-top:12px}
+}
 
 /* more than three courses are a wall of photographs with no gaps (wallOf() in app.js), under one question or one title */
 .walls{--c0:var(--c);display:flex;flex-direction:column;min-height:calc(100svh - var(--barh) - var(--foot))}
@@ -296,7 +324,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 .course h1{font-size:clamp(34px,4.3vw,62px);line-height:1.06}
 .course .lead>p:not(.nm){margin-top:18px;font-size:21px;line-height:1.5;color:var(--ink2);max-width:26em}
 .tps{list-style:none;margin:24px 0 0;padding:0;max-width:540px}
-.tps a{display:flex;align-items:center;gap:14px;min-height:clamp(38px,5svh,44px);font-size:18px;line-height:1.3;color:var(--ink2)}
+.tps a{display:flex;align-items:center;gap:14px;min-height:clamp(38px,5svh,44px);padding-block:5px;font-size:18px;line-height:1.3;color:var(--ink2)}
 .tps .m{width:20px;height:20px;flex:none;display:grid;place-items:center}
 .tps .m i{width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--ink) 50%,transparent)}
 .tps .m .ic{width:20px;height:20px;color:var(--ink)}
@@ -328,8 +356,10 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 .chs button:focus-visible .pw{outline:3px solid var(--sun);outline-offset:6px}
 @media (hover:hover){.chs button:hover{color:var(--ink)}.chs button:not(.on):hover .rg circle:first-child{stroke:var(--ink)}}
 
-/* ---- a wide screen that is not so wide: the emblems leave the bar, and the names come closer ---- */
-@media (max-width:1240px){#bar .emblems{display:none}#bar .nav-i{padding:0 14px}.course .lead::before{--s:color-mix(in srgb,var(--bg) 66%,transparent)}}
+/* ---- a wide screen that is not so wide: the names come closer. The emblems leave the bar only where its places need their room (data-n: how many there are) ---- */
+@media (max-width:1240px){#bar .nav-i{padding:0 14px}.course .lead::before{--s:color-mix(in srgb,var(--bg) 66%,transparent)}}
+@media (min-width:761px) and (max-width:1130px){#bar[data-n="6"] .emblems{display:none}}
+@media (min-width:761px) and (max-width:860px){#bar:is([data-n="4"],[data-n="5"]) .emblems{display:none}}
 @media (min-width:761px) and (max-width:980px){header.bar{gap:12px}#bar .nav{gap:0}#bar .nav-i{padding:0 9px;font-size:15.5px;gap:6px}#bar .logo-mark + b{display:none}.course{grid-template-columns:minmax(0,1fr) 300px;gap:20px}.chs{--w:96px;--hh:min(100svh,760px)}.chs li{padding-inline-end:12px}.course .lead::before{inset-inline-end:-60px;background:var(--v7)}.chs .t b{font-size:16px}.chs .on .t b{font-size:17px}.shelf{flex-wrap:wrap}}
 
 /* ---- a low window (a laptop with the bars of a browser): everything gives a little, and on the page of a course the list of
@@ -337,7 +367,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 @media (min-width:761px) and (max-height:700px){
   :root{--barh:66px}
   .home{padding-bottom:16px}.day::before{bottom:-16px}      /* the shade ends with the window: below it, it would make a scroll bar */
-  .course{min-height:0}
+  .course{min-height:0;grid-template-rows:minmax(0,1fr)}      /* the row is the window, not its longest list: only then does the list roll */
   .course .lead{display:flex;flex-direction:column;box-sizing:border-box;max-height:100%;padding-block:2px 16px}
   .course .lead>*{flex:none}
   .course .nm{font-size:18px;margin-bottom:8px}
@@ -360,11 +390,14 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   #bar .emblems{display:inline-flex}
   #bar .emblems img{height:26px}
   #bg :is(img,.depth){height:72%}
+  #bg .way img{transform-origin:70% 56%}
+  #bg .way::after{background:var(--v3)}
+  .on-way{top:calc(104px + env(safe-area-inset-top,0px));font-size:18px}
   #bg img[src*="walls/dish"]{object-position:20% 50%}      /* the ground station stands at the side of its photograph */
-  #bg.on::after,#bg.wide::after{background:linear-gradient(0deg,var(--bg) 28%,var(--v8) 46%,var(--v1) 76%),linear-gradient(180deg,var(--v7),transparent 18%)}
-  #bg::before{background:linear-gradient(0deg,var(--v5) 40%,var(--v8) 56%,var(--v7) 80%,var(--v3))}
+  :is(#bg,.shade).on::after,:is(#bg,.shade).wide::after{background:linear-gradient(0deg,var(--bg) 28%,var(--v8) 46%,var(--v1) 76%),linear-gradient(180deg,var(--v7),transparent 18%)}
+  :is(#bg,.shade)::before{background:linear-gradient(0deg,var(--v5) 40%,var(--v8) 56%,var(--v7) 80%,var(--v3))}
   body:has(.done-s>.tally):not(:has(.rim)) #bg::before{opacity:.8}      /* the topics of an exam reach high over the photograph */
-  :root[data-sky] body:has(#bar) #bg:not(.on,.full,.mine)::after{background:var(--v7)}
+  :root[data-sky] body:has(#bar) #bg:not(.on,.full,.mine,:has(.way.on))::after{background:var(--v7)}
   .tabbar{position:fixed;inset:auto 0 0;z-index:30;display:grid;grid-template-columns:repeat(var(--tabs,4),minmax(0,1fr));padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
   .tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;font-size:13px;line-height:1.2;color:var(--mut);background:none;border:0;white-space:nowrap}
   .tab.on{color:var(--ink);font-weight:500}
@@ -387,6 +420,9 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .acts .lnk{margin-inline:auto}
   .shelf{gap:0;align-items:stretch}
   .crss{--w:68px;flex:1;gap:6px;margin:0 -20px 0 0;padding:6px 20px 0 10px}
+  .crss:has(>:nth-child(3):last-child){gap:0;padding-left:2px}      /* three windows share the width; when there are more, the row goes on under the edge */
+  .crss>:nth-child(-n+3):nth-last-child(-n+3):is(:nth-child(3),:has(~:nth-child(3))){flex:1 1 0;width:auto;min-width:0}
+  .crss:has(>:nth-child(4)){padding-left:30px;-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 30px),transparent)}
   .crs{--w:68px;width:92px;scroll-margin-inline:20px}
   .crs b{margin-top:9px;font-size:15px;line-height:1.25}
   .crs small{margin-top:1px;font-size:13px;line-height:1.3}
@@ -413,7 +449,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .win small{font-size:15px}
   .win .btn{margin-top:14px;min-height:50px;font-size:18px}
   .walls h1{padding:4px 20px 16px;font-size:32px}
-  .wall{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:46vw;flex:none}
+  .wall{grid-template-columns:repeat(var(--c2),minmax(0,1fr));grid-auto-rows:minmax(46vw,1fr)}      /* a few courses fill the screen, many of them scroll */
   .wall .win,.wall .win.w{grid-column:auto;padding:0 14px 14px}
   .wall .win.w2{grid-column:span 2}
   .wall .win:nth-of-type(1){flex-basis:auto}
@@ -1021,10 +1057,11 @@ body.in-player{--foot:0px}
 }
 
 /* ---- Riki: learning by teaching (#/sys/riki) ----
-   Riki stands in a round window, like everything of the campus that lives; the three photographs of her lie one on another. */
+   Riki stands in a round window, like everything of the campus that lives; her three pictures lie one on another. */
 .rk .hello .kick{margin-bottom:4px}
 .rk-av{position:relative;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 34%,#1B2A4A,#070B16 72%);box-shadow:inset 0 0 0 1.5px var(--hair)}
 .rk-av img{position:absolute;inset:7% 0 auto;width:86%;height:auto;margin-inline:auto;opacity:0}
+.rk-av img.whole{inset:0;width:100%;height:100%}      /* the drawing fills the window (faces/) */
 .rk-av[data-emotion="curious"] img[data-m="curious"],.rk-av[data-emotion="happy"] img[data-m="happy"],.rk-av[data-emotion="confused"] img[data-m="confused"]{opacity:1}
 .rk-hero{display:flex;gap:26px;align-items:flex-start}
 .rk-hero .rk-av.big{width:200px;flex:none}
@@ -1294,7 +1331,10 @@ select.in option{background:var(--sf);color:var(--ink)}
 .mng-msg>b{font-size:22px;font-weight:600;line-height:1.3}
 .mng-msg .rv-dim{margin-top:0}
 .mng-list{display:flex;flex-direction:column;gap:20px}
-a.mng-c{display:flex;align-items:center;gap:16px}
+a.mng-c{display:flex;align-items:center;gap:16px 22px}
+.mng-c .pw,.mng-ch .pw{--w:76px}
+@media (hover:hover){a.mng-c:hover .rg circle:first-child{stroke:var(--ink)}}
+.mng-tabs+.mng-list>.card:first-child,.mng-tabs+.cols>*>.card:first-child{border-top:0;padding-top:4px}      /* the line of the tabs is above it */
 @media (hover:hover){a.mng-c:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}}
 .mng-c b{display:block;font-size:20px;font-weight:600;line-height:1.3}
 .mng-c small{display:block;font-size:15px;color:var(--mut)}
@@ -1308,6 +1348,7 @@ a.mng-c{display:flex;align-items:center;gap:16px}
 .mng-c>.ic{width:18px;height:18px;color:var(--mut);flex:none}
 .mng-acts{display:flex;flex-wrap:wrap;gap:10px}
 .mng-acts .btn .ic{width:18px;height:18px}
+.mng-ch{display:flex;align-items:center;gap:22px}
 .mng-ch h2{font-size:30px;font-weight:600;line-height:1.2}
 .mng-ch .rv-dim{margin-top:2px}
 .mng-cols .col-side{max-width:440px;flex-basis:340px}
@@ -1327,6 +1368,12 @@ a.mng-c{display:flex;align-items:center;gap:16px}
 .mng-q{margin:4px 0 6px}
 .mng-next{margin:14px 0 4px}
 .mng-inv{margin-bottom:6px}
+.mng-add{margin:2px 0 10px}
+.mng-add>summary{width:max-content;max-width:100%;list-style:none;cursor:pointer}
+.mng-add>summary::-webkit-details-marker{display:none}
+.mng-add>summary .ic{width:18px;height:18px}
+.mng-add[open]>summary{margin-bottom:14px}
+.mng-add[open]>summary .ic{transform:rotate(45deg)}
 .mng-res{padding:13px 18px;border-radius:18px;background:color-mix(in srgb,var(--ink) 7%,transparent);font-size:16px;margin:8px 0 12px}
 .mng-res ul{margin:6px 0 0;padding-inline-start:18px;font-size:15px;color:var(--ink2)}
 .mng-row{display:flex;align-items:flex-end;gap:12px;margin-top:18px;flex-wrap:wrap}
@@ -1367,7 +1414,10 @@ a.mng-c{display:flex;align-items:center;gap:16px}
 .my-cmd{margin:0 0 4px;font-size:16px;overflow-wrap:anywhere}
 @media (max-width:760px){
   a.mng-c{flex-wrap:wrap}
-  .mng-nums{order:3;width:100%;justify-content:flex-start;gap:24px}
+  .mng-c .pw,.mng-ch .pw{--w:60px}
+  a.mng-c,.mng-ch{gap:12px 16px}
+  .mng-c>.grow{flex:1 1 0;min-width:0}
+  .mng-nums{order:3;width:100%;padding-inline-start:76px;justify-content:flex-start;gap:24px}
   .mng-nums span{flex-direction:row;gap:7px;align-items:baseline}
   .mng-nums b{font-size:26px}
   .mng-c>.ic{display:none}
@@ -1375,7 +1425,6 @@ a.mng-c{display:flex;align-items:center;gap:16px}
   .mng-kv dt{font-size:15px;margin-top:8px}
   .mng-cols .col-side{max-width:none}
   .seg.mng-f{align-self:stretch;min-width:0}
-  .tm-b{padding-inline-start:0}
   .tm-c{grid-template-columns:minmax(0,1fr);gap:2px}
   .tm-c .meter{order:3;margin-top:3px}
   .tm-v{white-space:normal}
@@ -1457,7 +1506,7 @@ a.mng-c{display:flex;align-items:center;gap:16px}
 .lk:focus-visible{outline:none}
 .lk:focus-visible>span{outline:3px solid var(--sun);outline-offset:9px}
 @media (hover:hover){.lk:hover{color:var(--ink)}.lk:not([aria-pressed="true"]):hover>span::after{border-color:var(--line2)}}
-.lk-w .sky-s{position:absolute;inset:0;border-radius:50%}
+.lk-w .sky-s{position:absolute;inset:0;border-radius:50%;filter:brightness(1.75) saturate(1.15)}      /* behind a screen a sky is quiet; in its window it is seen */
 .lk-w svg{position:absolute;inset:0;width:46%;height:46%;margin:auto}
 .lk-w .h{position:absolute;inset-inline-start:0;bottom:0;width:32%;height:32%;border-radius:50%;background:var(--m-pri);box-shadow:0 0 0 4px var(--bg)}
 .lk-s{background:var(--m-bg)}

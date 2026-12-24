@@ -23,7 +23,7 @@
 
   function fresh() {
     return { st: 'load', err: '', admin: false, courses: [], people: null, perr: '', inbox: null, ierr: '', forms: null,
-      cid: '', cp: null, cst: '', cerr: '', note: null, keep: false, res: null, q: '', top: STEP, f: 'open', add: false, qc: 0,
+      cid: '', cp: null, cst: '', cerr: '', note: null, keep: false, res: null, q: '', top: STEP, f: 'open', add: false, adds: false, qc: 0,
       cmd: false, tkey: null, team: null, tst: '', terr: '', mode: '', typed: {} };      /* typed: the answers of the inbox that were written and not saved yet, by inquiry */
   }
   function esc(v) { return K.esc(v == null ? '' : String(v)); }
@@ -166,7 +166,7 @@
   function coursesPage() {
     var rows = ST.courses.map(function (c) {
       var own = (c.owners || []).map(function (o) { return o.name || ml(o.email); });
-      return '<a class="card mng-c" href="#/manage/course/' + esc(c.course_id) + '" data-course="' + esc(c.course_id) + '"><span class="grow"><b>' + esc(c.title || K.courseName(c.course_id) || c.course_id) + '</b>' +
+      return '<a class="card mng-c" href="#/manage/course/' + esc(c.course_id) + '" data-course="' + esc(c.course_id) + '">' + K.win(c.course_id) + '<span class="grow"><b>' + esc(c.title || K.courseName(c.course_id) || c.course_id) + '</b>' +
         (c.subtitle ? '<small>' + esc(c.subtitle) + '</small>' : '') + '<span class="mng-chips">' + chips(c) + '</span>' +
         '<small class="mng-own">' + (own.length ? 'אחראים: ' + esc(own.join(', ')) : 'עוד אין אחראי/ת לקורס') + '</small></span>' +
         '<span class="mng-nums"><span><b class="num">' + (+c.learners || 0) + '</b>לומדים</span><span><b class="num">' + (+c.invited || 0) + '</b>הוזמנו</span></span>' + K.ic('chev') + '</a>';
@@ -213,7 +213,7 @@
   }
   function agoText(ago, day) { return ago < 7 ? K.ago(ago) : 'ב-' + K.dateOf(day + 'T12:00:00'); }
   function inCourseText(x) {
-    return (x.l[1] ? x.l[0] + ' מתוך ' + x.l[1] + ' נושאים' : '') + (x.l[1] && x.ch[1] ? ' · ' : '') + (x.ch[1] ? x.ch[0] + ' מתוך ' + x.ch[1] + ' פרקים' : '');
+    return (x.l[1] ? x.l[0] + ' מתוך ' + x.l[1] + ' נושאים' : '') + (x.l[1] && x.ch[1] ? ', ' : '') + (x.ch[1] ? x.ch[0] + ' מתוך ' + x.ch[1] + ' פרקים' : '');
   }
 
   /* ---------- one course ---------- */
@@ -222,9 +222,13 @@
     var n = {}, bad = [];
     (res || []).forEach(function (r) { n[r.result] = (n[r.result] || 0) + 1; if (r.result === 'invalid' || r.result === 'blocked') bad.push(r); });
     var parts = Object.keys(words).filter(function (k) { return n[k]; }).map(function (k) { return n[k] + ' ' + words[k]; });
-    return '<div class="mng-res" role="status"><b>' + esc(parts.join(' · ') || 'לא נשלחו כתובות') + '</b>' + (bad.length ? '<ul>' + bad.map(function (r) {
-      return '<li><bdi>' + esc(ml(r.email)) + '</bdi> · ' + (r.result === 'blocked' ? 'החשבון חסום' : window.CampusAuth && window.CampusAuth.isUser && window.CampusAuth.isUser(r.email) ? 'אין חשבון עם שם המשתמש הזה' : 'כתובת לא תקינה') + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+    return '<div class="mng-res" role="status"><b>' + esc(parts.join(', ') || 'לא נשלחו כתובות') + '</b>' + (bad.length ? '<ul>' + bad.map(function (r) {
+      return '<li><bdi>' + esc(ml(r.email)) + '</bdi>, ' + (r.result === 'blocked' ? 'החשבון חסום' : window.CampusAuth && window.CampusAuth.isUser && window.CampusAuth.isUser(r.email) ? 'אין חשבון עם שם המשתמש הזה' : 'כתובת לא תקינה') + '</li>'; }).join('') + '</ul>' : '') + '</div>';
   }
+  /* the list is what the screen is for, so adding to it waits behind one button. With nobody on it yet the form is open, and
+     it stays open for who opened it (what was wrong with an address, the next one) */
+  function adder(say, none, form) { return '<details class="mng-add"' + (none || ST.adds ? ' open' : '') + '><summary class="btn ghost sm">' + K.ic('plus') + esc(say) + '</summary>' + form + '</details>'; }
+  function onToggle(e) { if (e.target.classList && e.target.classList.contains('mng-add')) ST.adds = e.target.open; }
   function coursePage(id) {
     var back = '<a class="back" href="#/manage">' + K.ic('chev', 'flip') + 'לכל הקורסים</a>';
     if (ST.cst === 'load' || (!ST.cp && ST.cst !== 'err')) return back + '<p class="app-load">טוען את הקורס…</p>';
@@ -232,23 +236,23 @@
     var p = ST.cp, c = p.course || {}, L = p.learners || [], O = p.owners || [], adm = !!p.can_admin;
     var inv = L.filter(function (l) { return l.state === 'invited'; }).length, act = L.length - inv, anyProg = +c.topics > 0 && L.some(function (l) { return +l.topics_started || +l.topics_read || +l.topics_passed; });
     var anyDig = false;
-    var head = '<div class="mng-ch"><h2>' + esc(c.title || K.courseName(id) || id) + '</h2>' + (c.subtitle ? '<p class="rv-dim">' + esc(c.subtitle) + '</p>' : '') + '<span class="mng-chips">' + chips(c) + '</span></div>';
+    var head = '<div class="mng-ch">' + K.win(id) + '<div><h2>' + esc(c.title || K.courseName(id) || id) + '</h2>' + (c.subtitle ? '<p class="rv-dim">' + esc(c.subtitle) + '</p>' : '') + '<span class="mng-chips">' + chips(c) + '</span></div></div>';
     var rows = L.map(function (l) {
-      var st = LSTATE[l.state] || [l.state, ''], who = l.name || ml(l.email), prog = anyProg && l.state !== 'invited' ? ' · ' + (+l.topics_passed || 0) + ' מתוך ' + c.topics + ' נושאים הושלמו' : '';
+      var st = LSTATE[l.state] || [l.state, ''], who = l.name || ml(l.email), prog = anyProg && l.state !== 'invited' ? (+l.topics_passed || 0) + ' מתוך ' + c.topics + ' נושאים הושלמו' : '';
       /* the learner's own summary for this course, kept in their account (a digital course) */
       var dg = l.state === 'invited' ? null : inCourse(l.dig), dgAgo = dg && dg.at ? daysAgo(dg.at) : -1;
       var dgLine = '';
-      if (dg && (dg.l[1] || dg.ch[1])) { anyDig = true; prog = ''; dgLine = '<small class="tm-act">' + esc(inCourseText(dg) + (dgAgo >= 0 ? ' · למידה אחרונה ' + agoText(dgAgo, dg.at) : '')) + '</small>'; }
-      var when = l.state === 'invited' ? '' : (l.started_at ? 'בקורס מ-' + K.dateOf(l.started_at) : '') + (l.last_activity_at ? ' · פעילות אחרונה ' + K.dateOf(l.last_activity_at) : '');
-      return '<li class="mng-p" data-s="' + esc((who + ' ' + l.email).toLowerCase()) + '"><span class="av" aria-hidden="true">' + esc(String(who).trim().charAt(0) || '·') + '</span><span class="grow"><b>' + esc(who) + '</b>' +
-        '<small><bdi>' + esc(l.name ? ml(l.email) : '') + '</bdi>' + esc((l.name && when ? ' · ' : '') + when + prog) + '</small>' + dgLine + '</span><span class="chip ' + st[1] + '">' + esc(st[0]) + '</span>' +
+      if (dg && (dg.l[1] || dg.ch[1])) { anyDig = true; prog = ''; dgLine = '<small class="tm-act">' + esc(inCourseText(dg) + (dgAgo >= 0 ? ', למידה אחרונה ' + agoText(dgAgo, dg.at) : '')) + '</small>'; }
+      var when = l.state === 'invited' ? '' : [l.started_at && 'בקורס מ-' + K.dateOf(l.started_at), l.last_activity_at && 'פעילות אחרונה ' + K.dateOf(l.last_activity_at), prog].filter(Boolean).join(', ');
+      return '<li class="mng-p" data-s="' + esc((who + ' ' + l.email).toLowerCase()) + '"><span class="av" aria-hidden="true">' + esc(K.first(who) || '·') + '</span><span class="grow"><b>' + esc(who) + '</b>' +
+        '<small><bdi>' + esc(l.name ? ml(l.email) : '') + '</bdi>' + esc((l.name && when ? ', ' : '') + when) + '</small>' + dgLine + '</span><span class="chip ' + st[1] + '">' + esc(st[0]) + '</span>' +
         '<button class="mng-x" type="button" data-act="rm-learner" data-mail="' + esc(l.email) + '" data-sure="' + (l.state === 'invited' ? 'לבטל את ההזמנה?' : 'להסיר מהקורס?') + '">' + (l.state === 'invited' ? 'ביטול ההזמנה' : 'הסרה') + '</button></li>';
     }).join('');
-    var learners = '<section class="card" id="mngLearners"><div class="card-h"><h2>לומדים</h2><small class="num">' + esc(plural(act, 'לומד/ת אחד/ת', 'לומדים') + (inv ? ' · ' + inv + ' הוזמנו ועוד לא נכנסו' : '')) + '</small></div>' +
-      '<form class="cf mng-inv" data-form="invite" novalidate><div class="f-row"><label for="mngInv">הזמנת לומדים לפי מייל או שם משתמש</label>' +
+    var learners = '<section class="card" id="mngLearners"><div class="card-h"><h2>לומדים</h2><small class="num">' + esc(plural(act, 'לומד/ת אחד/ת', 'לומדים') + (inv ? ', ' + inv + ' הוזמנו ועוד לא נכנסו' : '')) + '</small></div>' +
+      adder('להזמין לומדים', !L.length, '<form class="cf mng-inv" data-form="invite" novalidate><div class="f-row"><label for="mngInv">הזמנת לומדים לפי מייל או שם משתמש</label>' +
       '<textarea class="in" id="mngInv" name="emails" rows="3" dir="ltr" spellcheck="false" placeholder="name@example.com" aria-describedby="mngInvH"></textarea>' +
       '<small class="f-help" id="mngInvH">כתובת בכל שורה, או מופרדות בפסיק. עד 200 בפעם אחת. מי שכבר רשום לאתר מצורף מיד; מי שעוד לא, מצורף בכניסה הראשונה שלו עם Google, והחשבון שלו מאושר.</small></div>' +
-      '<p class="f-msg" role="status" hidden></p><div class="f-actions"><button class="btn pri sm" type="submit">להזמין לקורס</button></div></form>' +
+      '<p class="f-msg" role="status" hidden></p><div class="f-actions"><button class="btn pri sm" type="submit">להזמין לקורס</button></div></form>') +
       (ST.res && ST.res.k === 'invite' ? resultLine(ST.res.r, { enrolled: 'צורפו לקורס', invited: 'הוזמנו ויצורפו בכניסה הראשונה', blocked: 'חסומים', invalid: 'לא תקינות' }) : '') +
       (L.length > 8 ? '<input class="in mng-q" id="mngQ" type="search" placeholder="חיפוש לפי שם או מייל" aria-label="חיפוש לומד/ת" value="' + esc(ST.q) + '">' : '') +
       (rows ? '<ul class="mng-pl">' + rows + '</ul>' : '<p class="rv-dim">עוד אין לומדים בקורס הזה.</p>') +
@@ -256,7 +260,7 @@
     var owners = '<section class="card" id="mngOwners"><div class="card-h"><h2>אחראי הקורס</h2></div>' +
       (O.length ? '<ul class="mng-pl">' + O.map(function (o) {
         var who = o.name || ml(o.email);
-        return '<li class="mng-p"><span class="av" aria-hidden="true">' + esc(String(who).trim().charAt(0) || '·') + '</span><span class="grow"><b>' + esc(who) + '</b><small><bdi>' + esc(o.name ? ml(o.email) : '') + '</bdi></small></span>' +
+        return '<li class="mng-p"><span class="av" aria-hidden="true">' + esc(K.first(who) || '·') + '</span><span class="grow"><b>' + esc(who) + '</b><small><bdi>' + esc(o.name ? ml(o.email) : '') + '</bdi></small></span>' +
           (o.joined ? '' : '<span class="chip vio">עוד לא נכנס/ה</span>') + (adm ? '<button class="mng-x" type="button" data-act="rm-owner" data-mail="' + esc(o.email) + '" data-sure="להסיר את האחריות?">הסרה</button>' : '') + '</li>';
       }).join('') + '</ul>' : '<p class="rv-dim">עוד אין אחראי/ת לקורס הזה.</p>') +
       (adm ? '<form class="mng-row" data-form="owner" novalidate><label class="grow"><span class="mng-lb">מינוי אחראי/ת לפי מייל או שם משתמש</span><input class="in" name="email" type="text" inputmode="email" autocapitalize="none" spellcheck="false" dir="ltr" autocomplete="off" placeholder="name@example.com"></label><button class="btn ghost sm" type="submit">למנות</button></form><p class="f-msg" role="status" hidden></p>' +
@@ -288,9 +292,9 @@
     else if (p.status === 'pending') tags += '<span class="chip sun">' + (p.registered ? 'מחכה לאישור' : 'עוד לא נרשם/ה') + '</span>';
     if (p.role === 'admin') tags += '<span class="chip sun">מנהל/ת מערכת</span>';
     (p.owner_of || []).forEach(function (id) { tags += '<span class="chip pri">אחראי/ת: ' + esc(nameOf(id)) + '</span>'; });
-    if (p.commander) tags += '<span class="chip vio">' + esc('מפקד/ת בקמפוס · ' + plural(+p.team || 0, 'אדם אחד', 'אנשים')) + '</span>';
+    if (p.commander) tags += '<span class="chip vio">' + esc('מפקד/ת בקמפוס, ' + plural(+p.team || 0, 'אדם אחד', 'אנשים')) + '</span>';
     (p.commanders || []).forEach(function (e) { tags += '<span class="chip mng-off">' + esc('אצל המפקד/ת ' + cmdName(e)) + '</span>'; });
-    (p.systems || []).forEach(function (s) { tags += '<span class="chip teal">' + esc(s.cohort + ' · ' + (SYS_W[s.role] || s.role)) + '</span>'; });
+    (p.systems || []).forEach(function (s) { tags += '<span class="chip teal">' + esc(s.cohort + ', ' + (SYS_W[s.role] || s.role)) + '</span>'; });
     var n = (p.courses || []).length, acts = '';
     function b(act, label, sure, v) { return '<button class="btn ghost sm" type="button" data-act="' + act + '" data-id="' + esc(p.id) + '" data-mail="' + esc(p.email) + '"' + (v ? ' data-v="' + v + '"' : '') + (sure ? ' data-sure="' + esc(sure) + '"' : '') + '>' + label + '</button>'; }
     if (ST.people.commanders && p.status === 'active') acts += p.commander ? b('cmd-off', 'להסיר את המינוי כמפקד/ת', cmdSure(+p.team || 0)) : b('cmd-on', 'למנות למפקד/ת בקמפוס', '');
@@ -301,8 +305,8 @@
       if (window.CampusAuth && window.CampusAuth.isUser && window.CampusAuth.isUser(p.email)) acts += b('pw-reset', 'לאפס סיסמה', 'לאפס את הסיסמה?');
       if (p.status === 'active') acts += p.role === 'admin' ? b('user-role', 'להסיר ניהול מערכת', 'להסיר את הניהול?', 'student') : b('user-role', 'למנות למנהל/ת מערכת', 'למנות למנהל/ת מערכת?', 'admin');
     }
-    return '<li class="mng-p" data-s="' + esc((who + ' ' + p.email).toLowerCase()) + '" data-person="' + esc(p.id) + '"><span class="av" aria-hidden="true">' + esc(String(who).trim().charAt(0) || '·') + '</span>' +
-      '<span class="grow"><b>' + esc(who) + '</b><small><bdi>' + esc(p.name ? ml(p.email) : '') + '</bdi>' + esc((p.name ? ' · ' : '') + 'נרשם/ה ב-' + K.dateOf(p.created_at) + (n ? ' · ' + plural(n, 'קורס אחד', 'קורסים') : '')) + '</small>' +
+    return '<li class="mng-p" data-s="' + esc((who + ' ' + p.email).toLowerCase()) + '" data-person="' + esc(p.id) + '"><span class="av" aria-hidden="true">' + esc(K.first(who) || '·') + '</span>' +
+      '<span class="grow"><b>' + esc(who) + '</b><small><bdi>' + esc(p.name ? ml(p.email) : '') + '</bdi>' + esc((p.name ? ', ' : '') + 'נרשם/ה ב-' + K.dateOf(p.created_at) + (n ? ', ' + plural(n, 'קורס אחד', 'קורסים') : '')) + '</small>' +
       (tags ? '<span class="mng-chips">' + tags + '</span>' : '') + '</span>' +
       (acts ? '<details class="mng-more"><summary aria-label="' + esc('פעולות על החשבון של ' + who) + '">פעולות</summary><div class="mng-more-b">' + acts + '</div></details>' : '') + '</li>';
   }
@@ -319,8 +323,8 @@
     return '<section class="card" id="mngCmds"><div class="card-h"><h2>מפקדים בקמפוס</h2>' + (C.length ? '<small class="num">' + C.length + '</small>' : '') + '</div>' +
       (C.length ? '<ul class="mng-pl">' + C.map(function (c) {
         var who = c.name || ml(c.email), n = +c.people || 0;
-        return '<li class="mng-p" data-cmd="' + esc(c.email) + '"><span class="av" aria-hidden="true">' + esc(String(who).trim().charAt(0) || '·') + '</span><span class="grow"><b>' + esc(who) + '</b><small><bdi>' + esc(c.name ? ml(c.email) : '') + '</bdi>' +
-          esc((c.name ? ' · ' : '') + (n ? plural(n, 'אדם אחד', 'אנשים') : 'עוד בלי אנשים') + (c.joined ? '' : ' · עוד לא נכנס/ה לאתר')) + '</small></span>' +
+        return '<li class="mng-p" data-cmd="' + esc(c.email) + '"><span class="av" aria-hidden="true">' + esc(K.first(who) || '·') + '</span><span class="grow"><b>' + esc(who) + '</b><small><bdi>' + esc(c.name ? ml(c.email) : '') + '</bdi>' +
+          esc((c.name ? ', ' : '') + (n ? plural(n, 'אדם אחד', 'אנשים') : 'עוד בלי אנשים') + (c.joined ? '' : ', עוד לא נכנס/ה לאתר')) + '</small></span>' +
           '<a class="link mng-go" href="#/manage/team/' + encodeURIComponent(c.email) + '" aria-label="' + esc('האנשים של ' + who) + '">לרשימה</a>' +
           '<button class="mng-x" type="button" data-act="cmd-off" data-mail="' + esc(c.email) + '" data-sure="' + esc(cmdSure(n)) + '">הסרה</button></li>';
       }).join('') + '</ul>' : '<p class="rv-dim">עוד לא מונו מפקדים.</p>') +
@@ -347,7 +351,7 @@
     var P = ST.people.people, I = ST.people.invited, wait = waitingAccounts();
     var waitCard = wait.length ? '<section class="card mng-wait" id="mngWait"><div class="card-h"><h2>מחכים לאישור</h2><small class="num">' + wait.length + '</small></div><ul class="mng-pl">' + wait.map(function (p) {
       var who = p.name || ml(p.email);
-      return '<li class="mng-p" data-person="' + esc(p.id) + '"><span class="av" aria-hidden="true">' + esc(String(who).trim().charAt(0) || '·') + '</span><span class="grow"><b>' + esc(who) + '</b><small><bdi>' + esc(ml(p.email)) + '</bdi>' + esc(' · נרשם/ה ב-' + K.dateOf(p.created_at)) + '</small></span>' +
+      return '<li class="mng-p" data-person="' + esc(p.id) + '"><span class="av" aria-hidden="true">' + esc(K.first(who) || '·') + '</span><span class="grow"><b>' + esc(who) + '</b><small><bdi>' + esc(ml(p.email)) + '</bdi>' + esc(', נרשם/ה ב-' + K.dateOf(p.created_at)) + '</small></span>' +
         '<button class="btn pri sm" type="button" data-act="user-status" data-id="' + esc(p.id) + '" data-v="active">לאשר</button>' +
         '<button class="mng-x" type="button" data-act="user-status" data-id="' + esc(p.id) + '" data-v="blocked" data-sure="לחסום את החשבון?">לחסום</button></li>';
     }).join('') + '</ul>' + (ST.mode === 'open' ? '<p class="rv-dim">ההרשמה פתוחה עכשיו. מי שנרשם לפני כן נכנס בלחיצה אחת מדף החשבון שלו, ואפשר גם לאשר כאן.</p>' : '') + '</section>' : '';
@@ -369,7 +373,7 @@
       (w.team_of || []).forEach(function (e) { what.push('אצל המפקד/ת ' + cmdName(e)); });
       (w.courses || []).forEach(function (id) { what.push('לומד/ת: ' + nameOf(id)); });
       if (!what.length || w.system) what.push('אישור מראש');
-      return '<li class="mng-p"><span class="av" aria-hidden="true">' + K.ic('mail') + '</span><span class="grow"><b><bdi>' + esc(ml(w.email)) + '</bdi></b><small>' + esc(what.join(' · ') + (w.created_at ? ' · מ-' + K.dateOf(w.created_at) : '')) + '</small></span>' +
+      return '<li class="mng-p"><span class="av" aria-hidden="true">' + K.ic('mail') + '</span><span class="grow"><b><bdi>' + esc(ml(w.email)) + '</bdi></b><small>' + esc(what.join(', ') + (w.created_at ? ', מ-' + K.dateOf(w.created_at) : '')) + '</small></span>' +
         '<button class="mng-x" type="button" data-act="cancel-invite" data-mail="' + esc(w.email) + '" data-sure="לבטל את כל מה שמחכה לכתובת?">ביטול</button></li>';
     }).join('') + '</ul></section>' : '';
     return '<div class="cols mng-cols"><div class="col-main">' + waitCard + all + '</div><div class="col-side">' + regCard() + ahead + commandersCard() + inv + '</div></div>';
@@ -389,10 +393,10 @@
       if (S.day) act.push('למידה אחרונה ' + agoText(S.ago, S.day));
       if (S.streak > 1) act.push('רצף של ' + K.days(S.streak));
       if (S.week) act.push(S.week === 1 ? 'יום למידה אחד בשבוע האחרון' : S.week + ' ימי למידה בשבוע האחרון');
-      var actT = act.join(' · ') || (prog ? '' : 'עוד אין התקדמות שמורה בחשבון');
+      var actT = act.join(', ') || (prog ? '' : 'עוד אין התקדמות שמורה בחשבון');
       prog = (prog ? '<div class="tm-cs">' + prog + '</div>' : '') + (actT ? '<small class="tm-act">' + esc(actT) + '</small>' : '');
     }
-    return '<li class="mng-p tm-p" data-s="' + esc((who + ' ' + p.email).toLowerCase()) + '" data-member="' + esc(p.email) + '"><span class="av" aria-hidden="true">' + esc(String(who).trim().charAt(0) || '·') + '</span>' +
+    return '<li class="mng-p tm-p" data-s="' + esc((who + ' ' + p.email).toLowerCase()) + '" data-member="' + esc(p.email) + '"><span class="av" aria-hidden="true">' + esc(K.first(who) || '·') + '</span>' +
       '<span class="grow"><b>' + esc(who) + '</b><small><bdi>' + esc(p.name ? ml(p.email) : '') + '</bdi></small></span>' + (st ? '<span class="chip ' + st[1] + '">' + esc(st[0]) + '</span>' : '') +
       '<button class="mng-x" type="button" data-act="rm-team" data-mail="' + esc(p.email) + '" data-sure="להסיר מהרשימה?">הסרה</button>' +
       (prog ? '<div class="tm-b">' + prog + '</div>' : '') + '</li>';
@@ -404,12 +408,12 @@
     if (ST.tst !== 'ok' || !ST.team) return back + '<p class="app-load">טוען את האנשים…</p>';
     var T = ST.team, P = T.people || [], cm = T.commander || {}, mine = !!T.mine, who = cm.name || ml(cm.email) || ml(mail);
     var inv = P.filter(function (p) { return p.state === 'invited'; }).length, n = P.length - inv;
-    var head = mine ? '' : '<div class="mng-ch"><h2>' + esc('האנשים של ' + who) + '</h2><p class="rv-dim"><bdi>' + esc(cm.name ? ml(cm.email) : '') + '</bdi>' + (cm.joined ? '' : esc((cm.name ? ' · ' : '') + 'עוד לא נכנס/ה לאתר')) + '</p></div>';
-    var list = '<section class="card" id="mngTeam"><div class="card-h"><h2>' + (mine ? 'האנשים שלי' : 'האנשים') + '</h2><small class="num">' + esc((n ? plural(n, 'אדם אחד', 'אנשים') : '') + (n && inv ? ' · ' : '') + (inv ? inv + ' הוזמנו ועוד לא נכנסו' : '')) + '</small></div>' +
-      '<form class="cf mng-inv" data-form="team" novalidate><div class="f-row"><label for="mngTm">הוספת אנשים לפי מייל או שם משתמש</label>' +
+    var head = mine ? '' : '<div class="mng-ch"><div><h2>' + esc('האנשים של ' + who) + '</h2><p class="rv-dim"><bdi>' + esc(cm.name ? ml(cm.email) : '') + '</bdi>' + (cm.joined ? '' : esc((cm.name ? ', ' : '') + 'עוד לא נכנס/ה לאתר')) + '</p></div></div>';
+    var list = '<section class="card" id="mngTeam"><div class="card-h"><h2>' + (mine ? 'האנשים שלי' : 'האנשים') + '</h2><small class="num">' + esc((n ? plural(n, 'אדם אחד', 'אנשים') : '') + (n && inv ? ', ' : '') + (inv ? inv + ' הוזמנו ועוד לא נכנסו' : '')) + '</small></div>' +
+      adder('להוסיף אנשים', !P.length, '<form class="cf mng-inv" data-form="team" novalidate><div class="f-row"><label for="mngTm">הוספת אנשים לפי מייל או שם משתמש</label>' +
       '<textarea class="in" id="mngTm" name="emails" rows="3" dir="ltr" spellcheck="false" placeholder="name@example.com" aria-describedby="mngTmH"></textarea>' +
       '<small class="f-help" id="mngTmH">כתובת בכל שורה, או מופרדות בפסיק. עד 200 בפעם אחת. מי שכבר רשום לאתר מצורף מיד; מי שעוד לא, מצורף בכניסה הראשונה שלו עם Google, והחשבון שלו מאושר.</small></div>' +
-      '<p class="f-msg" role="status" hidden></p><div class="f-actions"><button class="btn pri sm" type="submit">להוסיף לרשימה</button></div></form>' +
+      '<p class="f-msg" role="status" hidden></p><div class="f-actions"><button class="btn pri sm" type="submit">להוסיף לרשימה</button></div></form>') +
       (ST.res && ST.res.k === 'team' ? resultLine(ST.res.r, { added: 'צורפו לרשימה', invited: 'הוזמנו ויצורפו בכניסה הראשונה', self: 'היא הכתובת של המפקד/ת, ולא צורפה', blocked: 'חסומים', invalid: 'לא תקינות' }) : '') +
       (P.length > 8 ? '<input class="in mng-q" id="mngQ" type="search" placeholder="חיפוש לפי שם או מייל" aria-label="חיפוש ברשימה" value="' + esc(ST.q) + '">' : '') +
       (P.length ? '<ul class="mng-pl">' + P.map(teamRow).join('') + '</ul><p class="rv-dim mng-none" hidden>אין ברשימה מי שמתאים לחיפוש.</p>' : '<p class="rv-dim">' + (mine ? 'עוד לא הוספת אנשים. מוסיפים לפי כתובת המייל שאיתה נכנסים לאתר.' : 'עוד אין אנשים ברשימה הזו.') + '</p>') + '</section>';
@@ -436,8 +440,8 @@
     Object.keys(d).forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
     var kv = keys.filter(function (k) { return d[k] != null && d[k] !== '' && !(course ? k === 'title' : k === 'topic'); }).map(function (k) {
       return '<dt>' + esc(labelOf(q.kind, k)) + '</dt><dd>' + esc(d[k]) + '</dd>'; }).join('');
-    var from = '<small class="mng-from">' + esc('מאת ' + (f.name || 'חשבון בלי שם')) + ' · <bdi>' + esc(ml(f.email)) + '</bdi>' + (f.phone ? ' · <bdi>' + esc(f.phone) + '</bdi>' : '') +
-      esc(' · ' + K.dateOf(q.created_at)) + (f.status && f.status !== 'active' ? ' · <span class="chip sun">' + (f.status === 'blocked' ? 'חשבון חסום' : 'החשבון מחכה לאישור') + '</span>' : '') + '</small>';
+    var from = '<small class="mng-from">' + esc('מאת ' + (f.name || 'חשבון בלי שם')) + ', <bdi>' + esc(ml(f.email)) + '</bdi>' + (f.phone ? ', <bdi>' + esc(f.phone) + '</bdi>' : '') +
+      esc(', ' + K.dateOf(q.created_at)) + (f.status && f.status !== 'active' ? ', <span class="chip sun">' + (f.status === 'blocked' ? 'חשבון חסום' : 'החשבון מחכה לאישור') + '</span>' : '') + '</small>';
     var linked = q.course_id ? '<a class="link" href="#/manage/course/' + esc(q.course_id) + '">לקורס שנפתח: ' + esc(nameOf(q.course_id)) + '</a>' : '';
     if (!open) {
       return '<article class="card mng-inq done" data-q="' + (+q.id || 0) + '"><div class="row"><span class="chip ' + (course ? 'vio' : 'teal') + '">' + (course ? 'בקשה לקורס' : 'פנייה') + '</span><b class="grow">' + esc(title) + '</b><span class="chip ' + st[1] + '">' + esc(st[0]) + '</span></div>' + from +
@@ -625,12 +629,12 @@
     if (!/^#\/manage(\/|$)/.test(location.hash)) return;
     var keep = ST.note && ST.keep; ST.keep = false;
     if (!keep) ST.note = null;
-    ST.res = null; ST.q = ''; ST.top = STEP; ST.add = false; ST.qc = 0;
+    ST.res = null; ST.q = ''; ST.top = STEP; ST.add = ST.adds = false; ST.qc = 0;
     show(); window.scrollTo(0, 0);
   }
   function mount(el, kit) {
     K = kit; EL = el; ST = fresh();
-    el.addEventListener('click', onClick); el.addEventListener('submit', onSubmit); el.addEventListener('input', onInput);
+    el.addEventListener('click', onClick); el.addEventListener('submit', onSubmit); el.addEventListener('input', onInput); el.addEventListener('toggle', onToggle, true);
     window.removeEventListener('hashchange', onHash); window.addEventListener('hashchange', onHash);
     draw(); load();
   }

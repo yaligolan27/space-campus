@@ -1,0 +1,607 @@
+{
+ "glossary": [
+  {
+   "id": "remote",
+   "he": "חישה מרחוק",
+   "en": "Remote sensing",
+   "type": "term",
+   "anchor": "t1",
+   "short": "ללמוד על מקום בלי לגעת בו.",
+   "long": "מודדים אור או גלים שחזרו מהמקום או נפלטו ממנו, ומסיקים מהם מה יש שם.",
+   "related": [
+    "reflectance",
+    "active"
+   ],
+   "viz": "g-remote"
+  },
+  {
+   "id": "reflectance",
+   "he": "אחוז ההחזרה",
+   "en": "Reflectance",
+   "type": "term",
+   "anchor": "t1-s1",
+   "short": "איזה חלק מהאור שפגע חזר למעלה.",
+   "long": "המספר שייך לחומר ולא לשעה ביום: מחלקים את האור שחזר באור שהגיע. שדה ירוק מחזיר 6% מהירוק ו-64% מהתת-אדום הקרוב.",
+   "related": [
+    "signature",
+    "band"
+   ],
+   "viz": "g-reflect"
+  },
+  {
+   "id": "band",
+   "he": "פס צבע",
+   "en": "Spectral band",
+   "type": "term",
+   "anchor": "t1-s1",
+   "short": "טווח צר של אורכי גל שהמצלמה מודדת לבד.",
+   "long": "כל פס הוא תמונה נפרדת בשחור-לבן. ללוויין שלנו יש ארבעה: כחול, ירוק, אדום ותת-אדום קרוב.",
+   "related": [
+    "nir",
+    "spectral"
+   ],
+   "viz": "g-band"
+  },
+  {
+   "id": "nir",
+   "he": "תת-אדום קרוב",
+   "en": "Near infrared",
+   "type": "term",
+   "anchor": "t1-s1",
+   "short": "הצבע הראשון שמעבר לאדום, שהעין לא קולטת.",
+   "long": "סביב 0.84 מיקרון. זה אור שמש שחוזר מהקרקע, ולא חום. עלים בריאים מחזירים כמעט חצי ממנו, ומים כמעט כלום.",
+   "related": [
+    "band",
+    "ndvi"
+   ],
+   "viz": "g-nir"
+  },
+  {
+   "id": "signature",
+   "he": "חתימה ספקטרלית",
+   "en": "Spectral signature",
+   "type": "term",
+   "anchor": "t1-s1",
+   "short": "העקומה שמראה כמה אור חומר מחזיר בכל צבע.",
+   "long": "לפי הצורה של העקומה מזהים צמח, מים, אדמה או בטון, גם כשהם נראים לעין באותו צבע.",
+   "related": [
+    "reflectance",
+    "band"
+   ],
+   "viz": "g-signature"
+  },
+  {
+   "id": "chlorophyll",
+   "he": "כלורופיל",
+   "en": "Chlorophyll",
+   "type": "term",
+   "anchor": "t1-s2",
+   "short": "החומר הירוק שבעלים, שבולע אור כדי לבנות סוכר.",
+   "long": "הוא בולע אדום וכחול, ומשאיר יותר ירוק. כשהצמח נחלש הכלורופיל מתפרק, והאדום חוזר למעלה.",
+   "related": [
+    "ndvi",
+    "nir"
+   ],
+   "viz": "g-chlorophyll"
+  },
+  {
+   "id": "swir",
+   "he": "תת-אדום קצר",
+   "en": "Shortwave infrared",
+   "type": "term",
+   "anchor": "t1-s2",
+   "short": "אור סביב 1.6 ו-2.2 מיקרון, שמים בולעים היטב.",
+   "long": "עלה מלא במים כהה בו, ועלה יבש בהיר. הוא גם עובר דרך עשן, ולכן מגלה אש. גלאי מסיליקון לא רואה אותו.",
+   "related": [
+    "nir",
+    "band"
+   ],
+   "viz": "g-swir"
+  },
+  {
+   "id": "falsecolor",
+   "he": "צבעים מדומים",
+   "en": "False color",
+   "type": "term",
+   "anchor": "t1-s3",
+   "short": "תמונה שבה פסי הלוויין נצבעים בצבעים אחרים מהטבעיים.",
+   "long": "המדידה אמיתית, ורק הבחירה באילו צבעים להציג אותה שלנו. במתכון הנפוץ לצמחייה התת-אדום הקרוב נצבע באדום.",
+   "related": [
+    "band",
+    "nir"
+   ],
+   "viz": "g-falsecolor"
+  },
+  {
+   "id": "ndvi",
+   "he": "מדד הצמחייה",
+   "en": "NDVI",
+   "type": "formula",
+   "anchor": "t1-s4",
+   "short": "מספר אחד שאומר כמה עלים ירוקים יש בפיקסל.",
+   "long": "ההפרש בין התת-אדום הקרוב לאדום, חלקי הסכום. צמחייה צפופה מתקרבת ל-0.9, אדמה חשופה סביב 0.1, ומים נקיים לרוב מתחת לאפס.",
+   "related": [
+    "nir",
+    "chlorophyll"
+   ],
+   "formula": "<math><mi>NDVI</mi><mo>=</mo><mfrac><mrow><mi>NIR</mi><mo>−</mo><mi>Red</mi></mrow><mrow><mi>NIR</mi><mo>+</mo><mi>Red</mi></mrow></mfrac></math>",
+   "symbols": [
+    "NIR=החזרה בתת-אדום הקרוב",
+    "Red=החזרה באדום"
+   ],
+   "viz": "g-ndvi"
+  },
+  {
+   "id": "gsd",
+   "he": "פיקסל על הקרקע",
+   "en": "Ground sample distance (GSD)",
+   "type": "term",
+   "anchor": "t2-s1",
+   "short": "האורך על הקרקע של צלע אחת של פיקסל.",
+   "long": "כל מה שבתוך הריבוע הזה הופך למספר אחד בכל צבע. אצלנו 5 מטר. פיקסל קטן יותר נותן תמונה חדה יותר, כל עוד הפתח מספיק לו.",
+   "related": [
+    "limit",
+    "spatial"
+   ],
+   "viz": "g-gsd"
+  },
+  {
+   "id": "diffraction",
+   "he": "עקיפה",
+   "en": "Diffraction",
+   "type": "term",
+   "anchor": "t2-s2",
+   "short": "הנטייה של גל להתפזר אחרי שעבר בפתח.",
+   "long": "בגללה נקודת אור הופכת בתמונה לכתם עם טבעות. ככל שהפתח צר יותר, הכתם רחב יותר.",
+   "related": [
+    "limit",
+    "opening"
+   ],
+   "viz": "g-diffraction"
+  },
+  {
+   "id": "opening",
+   "he": "פתח הטלסקופ",
+   "en": "Aperture",
+   "type": "term",
+   "anchor": "t2-s2",
+   "short": "הקוטר של המראה או העדשה שאוספת את האור.",
+   "long": "הוא קובע שני דברים: כמה קטן הכתם, וכמה אור נכנס. אצלנו 20 ס\"מ.",
+   "related": [
+    "diffraction",
+    "focal"
+   ],
+   "viz": "g-opening"
+  },
+  {
+   "id": "limit",
+   "he": "גבול ההפרדה",
+   "en": "Diffraction limit",
+   "type": "formula",
+   "anchor": "t2-s2",
+   "short": "המרחק הקטן ביותר בין שתי נקודות שעדיין נראות כשתיים.",
+   "long": "גדל עם הגל ועם המרחק, וקטן ככל שהפתח גדול. אצלנו 2.8 מטר באדום.",
+   "related": [
+    "opening",
+    "diffraction"
+   ],
+   "formula": "<math><mi>s</mi><mo>=</mo><mn>1.22</mn><mo>·</mo><mfrac><mrow><mi>λ</mi><mo>·</mo><mi>H</mi></mrow><mi>D</mi></mfrac></math>",
+   "symbols": [
+    "s=הפרט הקטן ביותר",
+    "λ=אורך הגל",
+    "H=המרחק",
+    "D=קוטר הפתח"
+   ],
+   "viz": "g-limit"
+  },
+  {
+   "id": "detector",
+   "he": "גלאי",
+   "en": "Detector",
+   "type": "term",
+   "anchor": "t2-s3",
+   "short": "תא של סיליקון שסופר כמה אור נפל עליו.",
+   "long": "כל תא הופך לפיקסל אחד. אצלנו יש שורות של 12,000 תאים, כל אחד 6.5 מיקרון.",
+   "related": [
+    "focal",
+    "shot"
+   ],
+   "viz": "g-detector"
+  },
+  {
+   "id": "focal",
+   "he": "אורך מוקד",
+   "en": "Focal length",
+   "type": "formula",
+   "anchor": "t2-s3",
+   "short": "המרחק שהאור עובר מהמראה הראשונה ועד הגלאי.",
+   "long": "מוקד ארוך מגדיל את התמונה שעל הגלאי: פיקסל קטן יותר על הקרקע ופס צר יותר. אצלנו 0.91 מטר, מקופל ל-34 ס\"מ.",
+   "related": [
+    "gsd",
+    "detector"
+   ],
+   "formula": "<math><mfrac><mi>GSD</mi><mi>H</mi></mfrac><mo>=</mo><mfrac><mi>p</mi><mi>f</mi></mfrac></math>",
+   "symbols": [
+    "GSD=פיקסל על הקרקע",
+    "H=הגובה",
+    "p=גודל תא בגלאי",
+    "f=אורך המוקד"
+   ],
+   "viz": "g-focal"
+  },
+  {
+   "id": "spatial",
+   "he": "רזולוציה מרחבית",
+   "en": "Spatial resolution",
+   "type": "term",
+   "anchor": "t3-s1",
+   "short": "היכולת להפריד בין שני פרטים סמוכים.",
+   "long": "תלויה בפיקסל על הקרקע ובכתם של הפתח. הגדול מביניהם קובע.",
+   "related": [
+    "gsd",
+    "limit"
+   ],
+   "viz": "g-spatial"
+  },
+  {
+   "id": "snr",
+   "he": "יחס אות לרעש",
+   "en": "Signal-to-noise ratio",
+   "type": "term",
+   "anchor": "t3-s1",
+   "short": "פי כמה האור שנמדד גדול מהסטייה המקרית שלו.",
+   "long": "ביחס של 3 בקושי מגלים, וביחס של 40 ומעלה אפשר למדוד בריאות של שדה.",
+   "related": [
+    "shot",
+    "readnoise"
+   ],
+   "viz": "g-snr"
+  },
+  {
+   "id": "spectral",
+   "he": "רזולוציה ספקטרלית",
+   "en": "Spectral resolution",
+   "type": "term",
+   "anchor": "t3-s1",
+   "short": "בכמה פסי צבע המצלמה מודדת, וכמה כל אחד צר.",
+   "long": "יותר פסים מפרידים יותר חומרים. המחיר הוא פחות אור בכל פס, ויותר ביטים להוריד.",
+   "related": [
+    "band",
+    "signature"
+   ],
+   "viz": "g-spectral"
+  },
+  {
+   "id": "shot",
+   "he": "רעש פוטונים",
+   "en": "Shot noise",
+   "type": "term",
+   "anchor": "t3-s2",
+   "short": "פיזור מקרי במספר הפוטונים שמגיעים.",
+   "long": "הסטייה היא השורש של המספר: מ-2,860 אלקטרונים, כ-53. הרעש הזה שייך לאור עצמו, ורק עוד אור מקטין את חלקו.",
+   "related": [
+    "snr",
+    "readnoise"
+   ],
+   "viz": "g-shot"
+  },
+  {
+   "id": "readnoise",
+   "he": "רעש קריאה",
+   "en": "Read noise",
+   "type": "term",
+   "anchor": "t3-s2",
+   "short": "הסטייה שהמדידה עצמה מוסיפה בכל קריאה של תא.",
+   "long": "אצלנו כ-50 אלקטרונים, גם בחושך. בשדה בהיר הוא נבלע, ובצל הוא קובע.",
+   "related": [
+    "shot",
+    "tdi"
+   ],
+   "viz": "g-readnoise"
+  },
+  {
+   "id": "tdi",
+   "he": "חיבור שורות",
+   "en": "Time delay integration (TDI)",
+   "type": "term",
+   "anchor": "t3-s3",
+   "short": "כמה שורות גלאים מצלמות בתורן את אותו פס קרקע.",
+   "long": "המטען עובר משורה לשורה בקצב שבו הקרקע זזה, ונקרא פעם אחת בסוף. אצלנו 32 שורות.",
+   "related": [
+    "smear",
+    "detector"
+   ],
+   "viz": "g-tdi"
+  },
+  {
+   "id": "smear",
+   "he": "מריחת תנועה",
+   "en": "Motion smear",
+   "type": "term",
+   "anchor": "t3-s3",
+   "short": "תמונה שנמשכת הצידה, כי הלוויין זז בזמן האיסוף.",
+   "long": "סיבוב של 0.01 מעלות בשנייה במשך 24 אלפיות מורח 2.9 מטר. מודדים אותה בפיקסלים: עד אחד מותר.",
+   "related": [
+    "tdi"
+   ],
+   "viz": "g-smear"
+  },
+  {
+   "id": "radiometric",
+   "he": "רזולוציה רדיומטרית",
+   "en": "Radiometric resolution",
+   "type": "term",
+   "anchor": "t3-s4",
+   "short": "כמה דרגות בהירות נשמרות בכל פיקסל.",
+   "long": "8 ביטים הם 256 גוונים, ו-12 הם 4,096. יותר גוונים מגלים פרטים בתוך צל.",
+   "related": [
+    "snr",
+    "spatial"
+   ],
+   "viz": "g-radiometric"
+  },
+  {
+   "id": "temporal",
+   "he": "רזולוציה בזמן",
+   "en": "Temporal resolution",
+   "type": "term",
+   "anchor": "t3-s4",
+   "short": "כל כמה זמן מקבלים תמונה של אותו מקום.",
+   "long": "תלויה במסלול, ברוחב הפס, בהטיה, במספר הלוויינים ובעננים.",
+   "related": [
+    "revisit",
+    "cycle"
+   ],
+   "viz": "g-temporal"
+  },
+  {
+   "id": "rayleigh",
+   "he": "פיזור ריילי",
+   "en": "Rayleigh scattering",
+   "type": "term",
+   "anchor": "t4-s1",
+   "short": "פיזור של אור על מולקולות אוויר, חזק בגלים קצרים.",
+   "long": "בכחול הוא חזק פי 9 מאשר בתת-אדום הקרוב. בגללו השמיים כחולים, ותמונה מהחלל נראית חלבית.",
+   "related": [
+    "aerosol",
+    "atmcorr"
+   ],
+   "viz": "g-rayleigh"
+  },
+  {
+   "id": "aerosol",
+   "he": "אירוסולים",
+   "en": "Aerosols",
+   "type": "term",
+   "anchor": "t4-s1",
+   "short": "חלקיקים זעירים שמרחפים באוויר: אבק, עשן, מלח.",
+   "long": "הם משתנים מיום ליום וממקום למקום, ולכן קשה לתקן אותם במספר קבוע.",
+   "related": [
+    "rayleigh",
+    "atmcorr"
+   ],
+   "viz": "g-aerosol"
+  },
+  {
+   "id": "atmcorr",
+   "he": "תיקון אטמוספרי",
+   "en": "Atmospheric correction",
+   "type": "term",
+   "anchor": "t4-s1",
+   "short": "החסרה של האור שהאוויר הוסיף לתמונה.",
+   "long": "הדרך הפשוטה: מוצאים את הפיקסל הכהה ביותר, ומה שיש בו מורידים מכולם. בזכות זה אפשר להשוות תמונות מימים שונים.",
+   "related": [
+    "aerosol",
+    "reflectance"
+   ],
+   "viz": "g-atmcorr"
+  },
+  {
+   "id": "window",
+   "he": "חלון אטמוספרי",
+   "en": "Atmospheric window",
+   "type": "term",
+   "anchor": "t4-s1",
+   "short": "תחום של אורכי גל שהאוויר מעביר כמעט בלי לבלוע.",
+   "long": "האור שהעין רואה נמצא בחלון כזה. בין החלונות אדי מים ופחמן דו-חמצני בולעים.",
+   "related": [
+    "band",
+    "thermal"
+   ],
+   "viz": "g-window"
+  },
+  {
+   "id": "sunheight",
+   "he": "גובה השמש",
+   "en": "Sun elevation",
+   "type": "term",
+   "anchor": "t4-s3",
+   "short": "הזווית של השמש מעל האופק.",
+   "long": "90 מעלות הן שמש ישר מעל הראש. ככל שהיא נמוכה, הצל ארוך והאור חלש. מחשבים אותה מהתאריך, מהשעה ומהמקום.",
+   "related": [
+    "reflectance"
+   ],
+   "viz": "g-sunheight"
+  },
+  {
+   "id": "pushbroom",
+   "he": "סריקת מטאטא",
+   "en": "Pushbroom scanner",
+   "type": "term",
+   "anchor": "t5-s1",
+   "short": "מצלמה של שורה אחת, שהטיסה דוחפת קדימה.",
+   "long": "כל שורה נרשמת בבת אחת, ושורה אחרי שורה נבנית תמונה. שום חלק לא זז, וכל תא מקבל הרבה זמן לאסוף אור.",
+   "related": [
+    "detector",
+    "swath"
+   ],
+   "viz": "g-pushbroom"
+  },
+  {
+   "id": "swath",
+   "he": "רוחב הפס המצולם",
+   "en": "Swath",
+   "type": "term",
+   "anchor": "t5-s2",
+   "short": "כמה ק\"מ לרוחב המסלול נכנסים בתמונה אחת.",
+   "long": "מספר התאים בשורה כפול הפיקסל על הקרקע. אצלנו 12,000 כפול 5 מטר: 60 ק\"מ.",
+   "related": [
+    "cycle",
+    "gsd"
+   ],
+   "viz": "g-swath"
+  },
+  {
+   "id": "cycle",
+   "he": "מחזור כיסוי",
+   "en": "Repeat cycle",
+   "type": "formula",
+   "anchor": "t5-s2",
+   "short": "כמה ימים עוברים עד שכל מקום צולם פעם אחת.",
+   "long": "היקף כדור הארץ חלקי רוחב הפס וחלקי מספר המעברים ביום. אצלנו 46 ימים בקו המשווה.",
+   "related": [
+    "swath",
+    "revisit"
+   ],
+   "formula": "<math><mi>T</mi><mo>=</mo><mfrac><mi>C</mi><mrow><mi>w</mi><mo>·</mo><mi>n</mi></mrow></mfrac></math>",
+   "symbols": [
+    "T=מספר הימים",
+    "C=היקף כדור הארץ",
+    "w=רוחב הפס",
+    "n=מעברים ביום"
+   ],
+   "viz": "g-cycle"
+  },
+  {
+   "id": "offnadir",
+   "he": "מבט הצידה",
+   "en": "Off-nadir view",
+   "type": "term",
+   "anchor": "t5-s3",
+   "short": "צילום של מקום שלא נמצא ישר מתחת ללוויין.",
+   "long": "הלוויין מסתובב ומביט באלכסון. מגיעים רחוק יותר, אבל הפיקסל נמתח ובניינים נראים נוטים.",
+   "related": [
+    "revisit",
+    "gsd"
+   ],
+   "viz": "g-offnadir"
+  },
+  {
+   "id": "revisit",
+   "he": "זמן ביקור חוזר",
+   "en": "Revisit time",
+   "type": "term",
+   "anchor": "t5-s3",
+   "short": "כל כמה זמן יש הזדמנות לצלם את אותו מקום.",
+   "long": "במבט ישר למטה הוא שווה למחזור הכיסוי. עם הטיה של 30 מעלות הוא יורד אצלנו ל-3.1 ימים.",
+   "related": [
+    "cycle",
+    "offnadir",
+    "temporal"
+   ],
+   "viz": "g-revisit"
+  },
+  {
+   "id": "constellation",
+   "he": "קונסטלציה",
+   "en": "Constellation",
+   "type": "term",
+   "anchor": "t5-s4",
+   "short": "כמה לוויינים שמחלקים ביניהם עבודה אחת.",
+   "long": "עשרה לוויינים מפוזרים מקצרים את ההמתנה פי עשרה. אם אחד מתקלקל, האחרים ממשיכים.",
+   "related": [
+    "revisit",
+    "cycle"
+   ],
+   "viz": "g-constellation"
+  },
+  {
+   "id": "thermal",
+   "he": "תת-אדום תרמי",
+   "en": "Thermal infrared",
+   "type": "term",
+   "anchor": "t6-s1",
+   "short": "קרינת החום של הקרקע עצמה, סביב 10 מיקרון.",
+   "long": "היא נמדדת ביום ובלילה, ונותנת טמפרטורה של ים, עיר או שדה. עננים חוסמים אותה.",
+   "related": [
+    "window",
+    "swir"
+   ],
+   "viz": "g-thermal"
+  },
+  {
+   "id": "active",
+   "he": "חיישן פעיל",
+   "en": "Active sensor",
+   "type": "term",
+   "anchor": "t6-s2",
+   "short": "חיישן ששולח גל משלו ומודד את מה שחזר.",
+   "long": "מכ\"ם הוא חיישן פעיל. מצלמה היא חיישן סביל: היא מחכה לאור השמש או לחום של הקרקע.",
+   "related": [
+    "backscatter",
+    "sar"
+   ],
+   "viz": "g-active"
+  },
+  {
+   "id": "backscatter",
+   "he": "פיזור חוזר",
+   "en": "Backscatter",
+   "type": "term",
+   "anchor": "t6-s2",
+   "short": "החלק מהפולס שחזר אל הלוויין.",
+   "long": "נמדד בדציבל. מים שקטים: סביב מינוס 23. אדמה מחוספסת: סביב מינוס 8. קיר של בית: מעל אפס.",
+   "related": [
+    "active",
+    "corner"
+   ],
+   "viz": "g-backscatter"
+  },
+  {
+   "id": "corner",
+   "he": "קפיצה כפולה",
+   "en": "Double bounce",
+   "type": "term",
+   "anchor": "t6-s2",
+   "short": "פולס שפוגע בקרקע ובקיר וחוזר בדיוק לאן שבא.",
+   "long": "בגללה ערים וספינות בוהקות בתמונות מכ\"ם, וגם רחוב מוצף בין בתים.",
+   "related": [
+    "backscatter"
+   ],
+   "viz": "g-corner"
+  },
+  {
+   "id": "histogram",
+   "he": "היסטוגרמה",
+   "en": "Histogram",
+   "type": "term",
+   "anchor": "t6-s3",
+   "short": "גרף שסופר כמה פיקסלים יש בכל בהירות.",
+   "long": "כשיש בתמונה שני סוגים של שטח רואים שתי גבעות, והעמק שביניהן הוא מקום טוב לסף.",
+   "related": [
+    "backscatter",
+    "radiometric"
+   ],
+   "viz": "g-histogram"
+  },
+  {
+   "id": "sar",
+   "he": "מכ\"ם מפתח סינתטי",
+   "en": "Synthetic aperture radar (SAR)",
+   "type": "formula",
+   "anchor": "t6-s4",
+   "short": "מכ\"ם שמחבר הדים לאורך הטיסה לאנטנה אחת ענקית.",
+   "long": "הפרט הקטן ביותר לאורך הטיסה הוא חצי מאורך האנטנה, ולא תלוי במרחק.",
+   "related": [
+    "active",
+    "limit"
+   ],
+   "formula": "<math><mi>s</mi><mo>=</mo><mfrac><mi>a</mi><mn>2</mn></mfrac></math>",
+   "symbols": [
+    "s=הפרט הקטן ביותר",
+    "a=אורך האנטנה"
+   ],
+   "viz": "g-sar"
+  }
+ ]
+}

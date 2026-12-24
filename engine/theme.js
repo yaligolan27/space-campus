@@ -10,6 +10,19 @@
   var MOON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';
   var ENTRY = root.hasAttribute('data-entry');
   function known() { try { return !!(JSON.parse(localStorage.getItem('campus-acct')) || {}).r; } catch (e) { return false; } }
+  /* the account page was opened to go on from it into the campus: a page waits for the sign-in, or Google has just sent the
+     person back. And whether a sign-in is already here, so that no words will stand on the way (campus/account.js) */
+  function onWay() {
+    var q = location.search + location.hash;
+    if (/[?&#]error=/.test(q)) return false;
+    if (/[?&](next|code)=|[&#]access_token=/.test(q)) return true;
+    try { var n = JSON.parse(sessionStorage.getItem('campus-next')); return !!n && !n.tries; } catch (e) { return false; }
+  }
+  function signed() {
+    if (/[?&]code=|[&#]access_token=/.test(location.search + location.hash)) return true;
+    try { for (var i = 0; i < localStorage.length; i++) if (/^sb-.+-auth-token$/.test(localStorage.key(i))) return true; } catch (e) {}
+    return false;
+  }
   function read() { if (ENTRY) return 'dark'; try { return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; } }
   function apply(t) {
     if (t === 'light') root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme');
@@ -34,7 +47,8 @@
     apply(t);
   }
   apply(read());
-  if (ENTRY && !known()) root.classList.add('way-in');                                    /* the dark picture of the way in, from the first moment (engine/maslul.css) */
+  if (ENTRY && (!known() || onWay())) root.classList.add('way-in');                       /* the dark picture of the way in, from the first moment (engine/maslul.css) */
+  if (ENTRY && onWay() && signed()) root.classList.add('going');
   function mount() {
     var bar = document.querySelector('.topbar');
     if (!bar) { apply(read()); return; }

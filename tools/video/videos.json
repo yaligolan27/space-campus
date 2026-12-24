@@ -363,6 +363,14 @@
     "out": "t6",
     "poster": {"row": "c2", "frac": 0.95}
   },
+  "hn04_opening": {"title": "הנדסת חלל · פרק 4 · פתיחה · הטלסקופ שתיקן את עצמו לגזרים", "page": "film/film.html?hn04_opening", "timeline": "courses/spaceeng/chapters/04-attitude-control/videos/opening", "out": "opening", "poster": {"row": "q1", "frac": 0.42}},
+  "hn04_t2": {
+    "title": "הנדסת חלל · פרק 4 · נושא 2 · איך מסובבים דבר שמרחף",
+    "page": "film/film.html?hn04_t2",
+    "timeline": "courses/spaceeng/chapters/04-attitude-control/videos/t2",
+    "out": "t2",
+    "poster": {"row": "o3", "frac": 0.97}
+  },
   "ch06_opening": {
     "title": "Apollo · סרטון פתיחה: מה השעה, איפה אני ולאן אני מסתכל?",
     "page": "ch06_opening.html",
@@ -775,5 +783,10 @@
     "timeline": "courses/apollo/chapters/13-ground-station-and-mission-chain/videos/summary",
     "out": "summary",
     "poster": {"row": "c3", "frac": 0.9}
-  }
+  },
+ "hn04_t1": {"title": "הנדסת חלל · פרק 4 · נושא 1 · לאן הלוויין פונה, וכמה מדויק", "page": "film/film.html?hn04_t1", "timeline": "courses/spaceeng/chapters/04-attitude-control/videos/t1", "out": "t1", "poster": {"row": "o3", "frac": 0.97}},
+ "hn04_t3": {"title": "הנדסת חלל · פרק 4 · נושא 3 · איך יודעים לאן פונים", "page": "film/film.html?hn04_t3", "timeline": "courses/spaceeng/chapters/04-attitude-control/videos/t3", "out": "t3", "poster": {"row": "o3", "frac": 0.97}},
+ "hn04_t4": {"title": "הנדסת חלל · פרק 4 · נושא 4 · הגלגלים שמסובבים לוויין", "page": "film/film.html?hn04_t4", "timeline": "courses/spaceeng/chapters/04-attitude-control/videos/t4", "out": "t4", "poster": {"row": "o3", "frac": 0.97}},
+ "hn04_t5": {"title": "הנדסת חלל · פרק 4 · נושא 5 · מי החזיק לוויין בלי מנוע", "page": "film/film.html?hn04_t5", "timeline": "courses/spaceeng/chapters/04-attitude-control/videos/t5", "out": "t5", "poster": {"row": "o3", "frac": 0.97}},
+ "hn04_t6": {"title": "הנדסת חלל · פרק 4 · נושא 6 · הלוויין התקין שהלך לאיבוד", "page": "film/film.html?hn04_t6", "timeline": "courses/spaceeng/chapters/04-attitude-control/videos/t6", "out": "t6", "poster": {"row": "o2", "frac": 0.97}}
 }

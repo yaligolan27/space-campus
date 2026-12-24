@@ -84,9 +84,17 @@
       ps.forEach(function (p) { if (p.pic && (p.n === n || p.n === n + 1)) seen[p.pic.v] = 1; });
       if (S.on && Object.keys(seen).length) post({ ready: Object.keys(seen) });
     }
-    function full(on) {                                          /* a phone: the simulation on the whole screen, with everything it has */
-      page.classList.toggle('full', on); post({ full: !!on });
-      var b = on ? $('.les-shut') : null; if (b) b.focus({ preventScroll: true });
+    /* where the simulation is narrow: on the whole screen, with everything it has. It opens out of its place beside the words
+       (fx.css). What lies under it stays as it is until it closes, and is not reached: not by a finger, not with Tab, not by a
+       screen reader. late: what waits for that, because the phone was turned meanwhile, or the challenge was solved */
+    var late = null;
+    function under() { return page.classList.contains('full') && (late = late || true); }
+    function full(on) {
+      var r = frame.getBoundingClientRect(), was = late;
+      if (on) front.style.setProperty('--from', 'inset(' + [r.top, innerWidth - r.right, innerHeight - r.bottom, r.left].map(function (x) { return Math.max(0, Math.round(x)) + 'px'; }).join(' ') + ')');
+      page.classList.toggle('full', on); page.classList.toggle('shrunk', !on); topEl.inert = col.inert = !!on; mini.setAttribute('aria-hidden', String(!on)); post({ full: !!on });
+      if (on) { $('.les-shut').focus({ preventScroll: true }); return; }
+      late = null; if (was) onSize(); if (was && was !== true) reach(was);
     }
     /* the photograph: the one of the question that is asked, else the one of the topic, else the one of the chapter. One turns
        into the next, and the one before leaves only when the new one is there. One that did not come leaves the one before
@@ -324,9 +332,23 @@
       [].forEach.call(p.el.querySelectorAll('.les-goals li'), function (li, j) {
         li.classList.toggle('ok', got[j].ok); li.lastChild.textContent = t.ok[j].u && typeof got[j].v === 'number' ? K.amount(got[j].v.toLocaleString('en-US'), t.ok[j].u) : '';
       });
-      mini.innerHTML = p.el.querySelector('.les-goals').innerHTML; [].forEach.call(mini.children, function (li, j) { li.className = got[j].ok ? 'ok' : ''; });
       if (won && !p.won) { p.won = true; p.el.querySelector('.les-won').innerHTML = '<p><b>' + (p.shown ? 'כך זה עובד.' : 'פתרתם.') + '</b> ' + esc(t.done || '') + '</p>'; tips(p); if (!p.shown && window.CampusFx) window.CampusFx.play('done'); settle(); reach(p.el.querySelector('.les-won')); }
+      if (ps[cur] === p) asks(p);
     }
+    function asks(p) {                                           /* under the simulation on the whole screen: what is asked for, and in its place, once all of it is so, why */
+      var g = p.el.querySelector('.les-goals'), won = p.won && !g.querySelector('li:not(.ok)');
+      if (won && mini.querySelector('.won')) return;
+      mini.style.setProperty('--n', g.children.length); mini.innerHTML = won ? '<li class="ok won"><i>' + ic('check') + '</i>' + p.el.querySelector('.les-won').innerHTML + '</li>' : g.innerHTML;
+    }
+    /* a button of a challenge may be in sight while what is read is the passage above it or under it. First the challenge is what is
+       read, so that its simulation is on the stage, and what the stage says is said about it */
+    function to(p, now) {
+      var i = ps.indexOf(p);
+      if (i !== cur && !now) glide(i);
+      else if (i !== cur) { G = null; measure(); roll.scrollTop = target(i); arrive(i, false); paint(true); }
+      else if (T.scene) { clearTimeout(T.scene); scene(); }      /* pressed while the page was still rolling fast: its picture was waiting for that to end */
+    }
+    function whole(p) { to(p, true); full(true); }
     function tips(p) {
       var t = p.task, b = p.el.querySelector('[data-do="tip"],[data-do="solve"]'); if (!b) return;
       if (p.won) { b.remove(); p.el.querySelector('.les-tips').innerHTML = ''; return; }
@@ -336,7 +358,7 @@
       var t = p.task, b = p.el.querySelector('.les-tips'); if (p.tip >= t.hints.length) return;
       b.insertAdjacentHTML('beforeend', '<p>' + esc(t.hints[p.tip]) + '</p>'); p.tip++; tips(p); settle(); reach(b.lastChild);
     }
-    function solve(p) { p.shown = true; post({ show: p.task.sim, state: p.task.show, ms: 900, ask: true }); S.left[p.task.sim] = JSON.stringify(p.task.show); p.st = p.task.show; }
+    function solve(p) { to(p); p.shown = true; post({ show: p.task.sim, state: p.task.show, ms: 900, ask: true }); S.left[p.task.sim] = JSON.stringify(p.task.show); p.st = p.task.show; }
 
     /* ---------- the short quiz of a topic ----------
        Five questions one under the other. A pick is marked and leads to the next question; it can be changed until the answers are
@@ -600,17 +622,17 @@
     function ramp(k, a, b, from, to) { return k <= a ? from : k >= b ? to : from + (to - from) * (k - a) / (b - a); }
     function hushed(p) { return p.of && !(p.of.Q && p.of.Q.checked); }      /* the answer to a question that was not answered is not seen before it is reached */
     function paint(here) {                                       /* here: only how the words look; the reader stays at the passage they are at */
-      var line = roll.scrollTop + R.line, best = 0, near = Infinity, under = false;
+      if (under()) return;
+      var line = roll.scrollTop + R.line, best = 0, near = Infinity;
       var free = R.win && page.classList.contains('shut') ? ramp(ps[cur].a - roll.scrollTop - rests(ps[cur]), 8, R.room * 0.22, 0, 1) : 1;      /* on a phone the windows of the end of a topic stand above its words: what was read before is not seen through them, and comes back as they are rolled away */
       ps.forEach(function (p, i) {
         var d = line < p.a ? p.a - line : line > p.z ? p.z - line : 0, k = Math.abs(d) / R.fade, o = d > 0 ? (hushed(p) ? ramp(d, 8, 60, 1, 0) : ramp(k, 0.08, 0.3, 1, 0.2)) : ramp(k, 0.1, 0.36, 1, 0), e = els[i];
         if (i < cur) o *= free;
         o = Math.round(o * 50) / 50;
         if (p.o !== o) { p.o = o; e.firstChild.style.opacity = o; e.classList.toggle('off', !o); }
-        if (o && !p.wide && p.a - roll.scrollTop < R.bar + 4) under = true;
         if (Math.abs(d) < near) { near = Math.abs(d); best = i; }
       });
-      page.classList.toggle('under', under); page.classList.toggle('begun', roll.scrollTop > 30);
+      page.classList.toggle('begun', roll.scrollTop > 30);
       if (!here && !G && best !== cur) arrive(best, V.v > 1.4);
     }
     function arrive(i, fast) {                                   /* fast: the reader only passes by, and the picture waits until they slow down */
@@ -626,10 +648,10 @@
       if (f && f.tagName === 'BUTTON' && col.contains(f) && !els[cur].contains(f) && !document.documentElement.classList.contains('fx-key')) roll.focus({ preventScroll: true });
     }
     function scene() {
-      var p = ps[cur]; if (!p) return;
+      var p = ps[cur]; T.scene = 0; if (!p) return;
       page.classList.remove('saying'); page.classList.toggle('photo', !p.pic); page.classList.toggle('wide', !!p.wide); page.setAttribute('data-k', p.k);
       stand(p); if (p.pic) show(p.pic.v, p.st || null, !!p.task); if (p.k === 'quiz') near();
-      if (p.task) mini.innerHTML = p.el.querySelector('.les-goals').innerHTML; else mini.innerHTML = '';
+      mini.innerHTML = ''; if (p.task) asks(p);
       if (p.see) p.see(true);
       if (p.draw) p.draw();
     }
@@ -663,14 +685,15 @@
     }
     function loose() { if (G && G.ms) { G = null; paint(); } }      /* a hand on the page takes the scroll back at any moment */
     function onScroll() {
+      if (under()) return;
       var now = performance.now(), y = roll.scrollTop; V.v = Math.abs(y - V.y) / Math.max(1, now - V.t); V.y = y; V.t = now;
       if (V.v && page.classList.contains('saying')) page.classList.remove('saying');
       if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; if (!gone) paint(); }); }
     }
     /* something on the page became taller or shorter: what is read stays where it is */
-    function settle() { var p = ps[cur], was = p ? p.a - roll.scrollTop : 0; measure(); if (p && !G) { var y = p.a - was; if (Math.abs(y - roll.scrollTop) > 1) roll.scrollTop = y; } paint(); }
+    function settle() { if (under()) return; var p = ps[cur], was = p ? p.a - roll.scrollTop : 0; measure(); if (p && !G) { var y = p.a - was; if (Math.abs(y - roll.scrollTop) > 1) roll.scrollTop = y; } paint(); }
     function reach(el) {                                         /* what was opened just now is seen whole, when there is room */
-      var r, low; if (!el || G) return; r = el.getBoundingClientRect(); low = r.bottom - (roll.getBoundingClientRect().bottom - 28);
+      var r, low; if (!el || G) return; if (under()) { late = el; return; } r = el.getBoundingClientRect(); low = r.bottom - (roll.getBoundingClientRect().bottom - 28);
       if (low > 0) roll.scrollBy({ top: Math.min(low, r.top - R.top - 20), behavior: moves() ? 'smooth' : 'auto' });
     }
     function busy() { return !toc.hidden || page.classList.contains('full') || document.body.classList.contains('gl-open'); }
@@ -766,7 +789,7 @@
     }
 
     var DO = {
-      sound: function (p) { p.sound(); }, film: function (p) { p.again(); }, whole: function () { full(true); }, tip: tip, solve: solve, on: onward, send: send, again: again,
+      sound: function (p) { p.sound(); }, film: function (p) { p.again(); }, whole: whole, tip: tip, solve: solve, on: onward, send: send, again: again,
       left: function () { var m = missing()[0]; if (m) glide(ps.indexOf(m)); },
       over: function () { glide(ps.findIndex(function (p) { return p.k === 'quiz' && !p.Q.ok; })); },
       finish: function (p) { K.finish(Z.i, 0, 0, true); finishOnly(p.el); drawToc(); settle(); glide(ps.indexOf(p) + 1); }
@@ -813,7 +836,7 @@
     }
     var wideNow = innerWidth;
     function onSize() {
-      var p = ps[cur], f; if (gone || !at) return;
+      var p = ps[cur], f; if (gone || !at || under()) return;
       if (innerWidth === wideNow) settle();
       else {                                                     /* a phone that was turned, a window that was pulled. Nothing is built anew: the film goes on, the answers stay, and what is read comes back to its line */
         f = p ? (V.y + R.line - p.a) / Math.max(1, p.z - p.a) : 0; wideNow = innerWidth; G = null; fits(col); measure();

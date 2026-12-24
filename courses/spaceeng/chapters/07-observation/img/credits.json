@@ -1,0 +1,102 @@
+{
+ "salt-ponds": {
+  "source": "https://images.nasa.gov/details/iss014e15732",
+  "id": "iss014e15732",
+  "by": "NASA"
+ },
+ "bloom": {
+  "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001502",
+  "id": "GSFC_20171208_Archive_e001502",
+  "by": "NASA/Jeff Schmaltz, LANCE/EOSDIS MODIS Rapid Response Team, GSFC"
+ },
+ "red-fields": {
+  "source": "https://images.nasa.gov/details/PIA23955",
+  "id": "PIA23955",
+  "by": "NASA/METI/AIST/Japan Space Systems, and U.S./Japan ASTER Science Team"
+ },
+ "rover-dot": {
+  "source": "https://images.nasa.gov/details/PIA23341",
+  "id": "PIA23341",
+  "by": "NASA/JPL-Caltech/University of Arizona"
+ },
+ "hubble-mirror": {
+  "source": "https://images.nasa.gov/details/8108126",
+  "id": "8108126",
+  "by": "NASA/MSFC"
+ },
+ "sombrero": {
+  "source": "https://images.nasa.gov/details/PIA15226",
+  "id": "PIA15226",
+  "by": "NASA/ESA and The Hubble Heritage Team (STScI/AURA)"
+ },
+ "atoll": {
+  "source": "https://images.nasa.gov/details/iss024e011914",
+  "id": "iss024e011914",
+  "by": "NASA"
+ },
+ "nile-night": {
+  "source": "https://images.nasa.gov/details/iss028e033124",
+  "id": "iss028e033124",
+  "by": "NASA"
+ },
+ "moon-edge": {
+  "source": "https://images.nasa.gov/details/art002e009281",
+  "id": "art002e009281",
+  "by": "NASA"
+ },
+ "blue-air": {
+  "source": "https://images.nasa.gov/details/iss028e020073",
+  "id": "iss028e020073",
+  "by": "NASA"
+ },
+ "himalaya": {
+  "source": "https://images.nasa.gov/details/iss067e107529",
+  "id": "iss067e107529",
+  "by": "NASA"
+ },
+ "long-shadows": {
+  "source": "https://images.nasa.gov/details/iss068e040120",
+  "id": "iss068e040120",
+  "by": "NASA"
+ },
+ "low-sun": {
+  "source": "https://images.nasa.gov/details/iss070e091714",
+  "id": "iss070e091714",
+  "by": "NASA"
+ },
+ "river-plume": {
+  "source": "https://images.nasa.gov/details/sts072-738-019",
+  "id": "sts072-738-019",
+  "by": "NASA"
+ },
+ "dust": {
+  "source": "https://images.nasa.gov/details/s49-92-071",
+  "id": "s49-92-071",
+  "by": "NASA"
+ },
+ "volcano": {
+  "source": "https://images.nasa.gov/details/iss013e24184",
+  "id": "iss013e24184",
+  "by": "NASA"
+ },
+ "glacier": {
+  "source": "https://images.nasa.gov/details/iss013e06947",
+  "id": "iss013e06947",
+  "by": "NASA"
+ },
+ "smoke": {
+  "source": "https://images.nasa.gov/details/iss075e0001471",
+  "id": "iss075e0001471",
+  "by": "NASA"
+ },
+ "nile-radar": {
+  "source": "https://images.nasa.gov/details/PIA01836",
+  "id": "PIA01836",
+  "by": "NASA/JPL"
+ },
+ "delta": {
+  "source": "https://images.nasa.gov/details/iss015e07649",
+  "id": "iss015e07649",
+  "by": "NASA"
+ }
+}

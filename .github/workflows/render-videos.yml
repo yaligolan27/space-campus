@@ -67,7 +67,8 @@ jobs:
       matrix:
         c: ${{ fromJSON(needs.list.outputs.chunks) }}
     steps:
-      # רק מה שהציור צריך: הכלים, הגופנים ולוחות הזמנים של הסרטונים (בלי קובצי הסרטונים עצמם)
+      # רק מה שהציור צריך: הכלים, הגופנים ולוחות הזמנים של הסרטונים (בלי קובצי הסרטונים עצמם). הסרטונים של tools/video/film/ מציירים
+      # גם את הסימולציות, הצילומים והמודל התלת-ממדי של הפרק
       - &checkout
         uses: actions/checkout@v4
         with:
@@ -77,6 +78,14 @@ jobs:
             /campus/assets/fonts/
             /courses/**/sims/00-*.js
             /courses/**/videos/**/timeline.*.json
+            /engine/tokens.css
+            /campus/assets/entry/globe/
+            /campus/assets/ground/
+            /campus/assets/chapters/
+            /courses/apollo/shared/
+            /courses/spaceeng/shared
+            /courses/spaceeng/chapters/*/sims/
+            /courses/spaceeng/chapters/*/img/
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
@@ -88,6 +97,10 @@ jobs:
           # המאגר של אובונטו נתקע לפעמים לרבע שעה: מורידים בקטעים של דקה וחצי, וממשיכים מאותו מקום בחיבור חדש
           for i in 1 2 3 4 5 6; do sudo timeout 90 apt-get install -y -q --download-only ffmpeg && break; done
           sudo apt-get install -y -q ffmpeg
+      - name: צילומים אמיתיים (נאס"א)
+        env:
+          VIDEO: ${{ matrix.c.video }}
+        run: if [ -f "tools/video/film/films/$VIDEO.js" ]; then python3 tools/video/film/footage.py "$VIDEO"; fi
       - name: ציור
         shell: bash
         env:
