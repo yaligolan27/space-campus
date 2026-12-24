@@ -28,6 +28,7 @@ CRAWL_LEARNERS="newcomer,learner,owner"; CRAWL_COURSE="campus_commander,trainee"
 MASLUL_LEARN="4,4b,5,5b,5c,5d,5e"; MASLUL_CAMPUS="1,2,2b,3,6,7,8,8b,9,9b,11"; MASLUL_SYSTEM="10,10b,10c,10d,10e"         # הסעיפים של tools/e2e_maslul.mjs
 [ -z "$PART" ] || { [ "$MODE" = browser ] && case " $PARTS " in *" $PART "*) ;; *) false ;; esac; } || { echo "אין חלק כזה: $PART. החלקים: $PARTS" >&2; exit 2; }
 step() { printf '\n== %s ==\n' "$*"; }
+last() { awk '/✗|^ *FAIL /{print; next} {l=$0} END{print l}'; }      # השורה האחרונה, ולפניה כל בדיקה שנכשלה: בלי השם שלה אי אפשר לדעת מהיומן מה קרה
 started=$SECONDS
 
 fast() {
@@ -71,21 +72,21 @@ fast() {
   python3 tools/build_catalog.py --check
 
   step "לוגיקה: שער הכניסה לחומרי הלימוד, לוח הזמנים וריקי"
-  node tools/test_gate.mjs | tail -1
-  node tools/test_schedule.mjs | tail -1
-  node tools/test_riki_logic.mjs | tail -1
-  node tools/test_riki_auth.mjs | tail -1
-  node tools/test_voice.mjs | tail -1
-  node tools/test_account.mjs | tail -1
+  node tools/test_gate.mjs | last
+  node tools/test_schedule.mjs | last
+  node tools/test_riki_logic.mjs | last
+  node tools/test_riki_auth.mjs | last
+  node tools/test_voice.mjs | last
+  node tools/test_account.mjs | last
 
   step "מגע וזכוכית: גיליונות העיצוב של הקמפוס"
-  node tools/test_touch.mjs | tail -1
+  node tools/test_touch.mjs | last
 
   step "השמיים של הלומד: קבוצת כוכבים לכל קורס, וכוכב לכל פרק"
-  node tools/test_sky.mjs | tail -1
+  node tools/test_sky.mjs | last
 
   step "הפיד הציבורי של פודקאסט הקורס (לספוטיפיי): כתובות, פרקים, XML תקין, הפניה לקובץ"
-  node tools/test_podcast_feed.mjs | tail -1
+  node tools/test_podcast_feed.mjs | last
 
   step "שכבת העיצוב החדש (עמוד החשבון): כל כלל שלה חל רק על עמוד בעיצוב החדש, והעמודים הקודמים נשארים כמו שהם"
   python3 tools/maslul_recolor.py --check
@@ -130,7 +131,7 @@ part_lessons() {
   tail -1 "$logs/sims.log"
 
   step "מבחני החלקים"
-  node tools/smoke_exam.js | tail -1
+  node tools/smoke_exam.js | last
 }
 
 part_screens() {
@@ -157,16 +158,16 @@ part_screens() {
 
 part_pages() {
   step "שער הכניסה: מבקר לא רואה חומרי לימוד, ומי שנרשם מגיע לעמוד שביקש"
-  node tools/e2e_gate.mjs --shots "$logs/gate" | tail -1
+  node tools/e2e_gate.mjs --shots "$logs/gate" | last
 
   step "הניווט, לכל סוג חשבון ובכל רוחב מסך"
-  node tools/e2e_nav.mjs --shots "$logs/nav" | tail -1
+  node tools/e2e_nav.mjs --shots "$logs/nav" | last
 
   step "ריקי: מי מורשה לדבר עם השירות"
-  node tools/e2e_riki_page.mjs --shots "$logs/riki" | tail -1
+  node tools/e2e_riki_page.mjs --shots "$logs/riki" | last
 
   step "לוח הזמנים: מה רואה חניך ומה רואה הסגל"
-  node tools/e2e_schedule_layers.mjs --shots "$logs/sched" | tail -1
+  node tools/e2e_schedule_layers.mjs --shots "$logs/sched" | last
 
   step "עמוד הכניסה: מחשב ונייד, התמונה שזזה והתמונה העומדת, בלי קורסים בשמם, וכפתורי הכניסה"
   node tools/e2e_landing.mjs --shots "$logs/landing" > "$logs/landing.log" 2>&1 || { cat "$logs/landing.log"; exit 1; }
