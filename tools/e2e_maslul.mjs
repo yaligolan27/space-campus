@@ -1527,6 +1527,16 @@ if (on('9', 'on a phone')) {
   check('the course fits the screen, no errors', await sideways(p) <= 0 && v.errors.length === 0, v.errors.join(' | '));
   if (SHOTS) await p.screenshot({ path: join(SHOTS, 'course-390.png') });
   await v.ctx.close();
+  /* a simulation drawn tall for a phone, in the lower window a topic gives it: its words stood on one another, so it is laid out on a
+     larger sheet and shown a little smaller, and a finger still takes hold of what it touches (24.12) */
+  const t = await open('/hub/apollo-sims/10-radar-and-sar.html?fill#t2-ambig', { width: 390, height: 350 }), q = t.page;
+  await q.waitForSelector('#fig .sim-stage canvas'); await q.waitForTimeout(300);
+  const g = await q.evaluate(() => { const c = document.querySelector('#fig canvas'), r = c.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, z: c.width / r.width / c.getContext('2d').getTransform().a }; });
+  const at = (km) => g.x + g.w - (16 + (g.w * g.z - 32) * km / 600) / g.z, y = g.y + 40 / g.z;
+  await q.mouse.move(at(200), y); await q.mouse.down(); await q.mouse.move(at(300), y, { steps: 3 }); await q.mouse.move(at(400), y, { steps: 3 }); await q.mouse.up();
+  const said = await q.textContent('.sim-readout');
+  check('a tall simulation in a low window: a larger sheet, shown up to a third smaller, and what is dragged stays under the finger', g.z > 1.1 && g.z <= 1.51 && g.h <= 350 && /ב-400 ק"מ/.test(said) && !t.errors.length, JSON.stringify([g, said, t.errors]));
+  await t.ctx.close();
 }
 
 /* ---------- 9b. on an iPhone: the tab bar of the system ---------- */
