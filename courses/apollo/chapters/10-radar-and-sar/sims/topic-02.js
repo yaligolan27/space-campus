@@ -203,7 +203,7 @@
       hand.paint(ctx);
       var ratio = R / ref, pw = Math.pow(ratio, 4);
       out.set('ב-<b>' + fmt(R) + ' ק"מ</b> חוזרים <b><span dir="ltr">' + H.sci(v, 1) + '</span> וואט</b> מתוך 700,000 ששודרו: חלק אחד מכל <b><span dir="ltr">' + H.sci(NEX.pt / v, 1) + '</span></b>. ' +
-        (Math.abs(ratio - 1) < 0.01 ? 'גרור את הנקודה כדי להשוות לטווח אחר.' :
+        (Math.abs(ratio - 1) < 0.01 ? 'גררו את הנקודה כדי להשוות לטווח אחר.' :
           'לעומת ' + fmt(ref) + ' ק"מ: המרחק גדל <b>' + H.times(ratio > 1 ? ratio : 1 / ratio) + '</b>, וההד ' + (ratio > 1 ? 'נחלש' : 'התחזק') + ' <b>' + H.times(ratio > 1 ? pw : 1 / pw) + '</b>' +
           (one.value ? ' (בדרך אחת בלבד היה ' + H.times(ratio > 1 ? ratio * ratio : 1 / (ratio * ratio)) + ').' : '.')));
     });

@@ -106,7 +106,7 @@
     var C = api.colors, cv = api.canvas(0.56), YMAX = 9;                                 // deg/day, half-range of the vertical axis
     var inc = api.slider({ label: 'נטייה', min: 0, max: 180, step: 0.01, value: 51.6, unit: '°', digits: 1 });
     var alt = api.slider({ label: 'גובה', min: 300, max: 1500, step: 1, value: 700, unit: 'ק"מ', digits: 0 });
-    api.button('קפוץ לנטייה ההליוסינכרונית', function () { inc.set(Math.round(K.ssoInc(alt.value) * 100) / 100); });
+    api.button('קפצו לנטייה ההליוסינכרונית', function () { inc.set(Math.round(K.ssoInc(alt.value) * 100) / 100); });
     var out = api.readout();
     api.note('מסלול מעגלי. מוצגת רק ההשפעה של הפחיסות של כדור הארץ, בקירוב מסדר ראשון. המנגנון שמאחורי העקומה הוא הנושא של פרק 5.');
     api.onState(function (s) { if (s.h != null) alt.set(s.h); if (s.inc != null) inc.set(s.inc); });

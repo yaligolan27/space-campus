@@ -55,7 +55,7 @@
   Campus.sim('t5-eye', function (host, api) {
     var C = api.colors, N = K.narrow(), cv = api.canvas(N ? 0.86 : 0.62), split = 0.5;
     var fac = api.choice({ label: 'ריבועים של', options: [2, 4, 8].map(function (f) { return { value: f, label: f + ' על ' + f }; }), value: 4 });
-    var orig = api.toggle({ label: 'הצג את המקור', value: false });
+    var orig = api.toggle({ label: 'הציגו את המקור', value: false });
     var out = api.readout();
     api.note('כאן הצבעים הם צבעי הנתונים: התמונה בצבעים אמיתיים. בכל צד, אחד משני החלקים של התמונה נשמר גס יותר: כל ריבוע מקבל ערך אחד, הממוצע שלו. הבהירות היא Y, והצבע הוא שני הפרשי הצבע Cb ו-Cr, כמו ב-JPEG.');
     api.onState(function (s) { if (s.f) fac.set(s.f); if (s.split != null) split = s.split; if (s.orig != null) orig.set(s.orig); });
@@ -79,7 +79,7 @@
       }
       hand.paint(ctx);
       var sq = f * f, pc = (1 + 2 / sq) / 3, pb = (1 / sq + 2) / 3;
-      out.set(orig.value ? 'המקור: לכל פיקסל בהירות וצבע מלאים. כבה את המקור והשווה.' :
+      out.set(orig.value ? 'המקור: לכל פיקסל בהירות וצבע מלאים. כבו את המקור והשוו.' :
         'ריבועים של ' + f + ' על ' + f + '. <b>בצד הימני</b> הצבע נשמר גס, והבהירות מלאה: נשארים <b>' + H.pct(pc) + '</b> מהנתונים. <b>בצד השמאלי</b> הבהירות גסה, והצבע מלא: נשארים <b>' + H.pct(pb) + '</b>. ' +
         'בצד הימני נשמרו פחות נתונים, ובכל זאת הוא נראה כמעט כמו המקור: העין רואה פרטים בעיקר דרך הבהירות.');
     });
@@ -257,7 +257,7 @@
     var ratio = api.slider({ label: 'יחס הדחיסה', min: 1, max: 5, step: 0.1, value: 2.9, digits: 1, format: function (v) { return 'פי ' + v.toFixed(1); } });
     var link = api.slider({ label: 'זמן קשר עם הקרקע בהקפה', min: 0, max: 30, step: 1, value: 15, unit: 'דקות', digits: 0 });
     var out = api.readout();
-    api.note('לוויין דמוי Sentinel-2: ‏1.3 גיגה-ביט בשנייה מהמצלמה לפני הדחיסה, הורדה ב-560 מגה-ביט בשנייה, וזיכרון של 2.4 טרה-ביט. בממוצע הוא מצלם כ-17 דקות בכל הקפה של 101 דקות. זמן הקשר בהדמיה הוא הנחה שלך: כמה דקות בכל הקפה הלוויין מוריד נתונים.');
+    api.note('לוויין דמוי Sentinel-2: ‏1.3 גיגה-ביט בשנייה מהמצלמה לפני הדחיסה, הורדה ב-560 מגה-ביט בשנייה, וזיכרון של 2.4 טרה-ביט. בממוצע הוא מצלם כ-17 דקות בכל הקפה של 101 דקות. זמן הקשר בהדמיה הוא הנחה שלכם: כמה דקות בכל הקפה הלוויין מוריד נתונים.');
     api.onState(function (s) { if (s.img != null) img.set(s.img); if (s.r != null) ratio.set(s.r); if (s.link != null) link.set(s.link); });
     function gb(bits) { return fmt(Math.round(bits / 1e9)) + ' גיגה-ביט'; }
     var YMAX = 2800;           // Gbit: a whole 32-minute pass, uncompressed, is 2,496; room above it for its label
@@ -301,7 +301,7 @@
       hand.paint(ctx);
       var need = comp / H.S2_DOWN / 60, needRaw = raw / H.S2_DOWN / 60, msg;
       msg = 'ב-<b>' + T + '</b> דקות צילום נאספים <b>' + gb(raw) + '</b>. אחרי דחיסה פי ' + r.toFixed(1) + ' נשארים <b>' + gb(comp) + '</b>, וכדי להוריד אותם צריך <b>' + H.sig(need, 3) + '</b> דקות קשר (בלי דחיסה: ' + H.sig(needRaw, 3) + '). ';
-      if (!T) msg = 'בלי צילום אין מה להוריד. גרור את ראש העמודה למעלה. ';
+      if (!T) msg = 'בלי צילום אין מה להוריד. גררו את ראש העמודה למעלה. ';
       else if (comp <= cap) msg += 'ב-' + L + ' דקות קשר אפשר להוריד ' + gb(cap) + ': <b>הכול נכנס</b>.';
       else {
         var extra = comp - cap, orbits = H.S2_MEM / extra;

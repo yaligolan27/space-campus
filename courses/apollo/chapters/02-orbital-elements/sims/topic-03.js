@@ -269,7 +269,7 @@
   Campus.sim('t3-inertial', function (host, api) {
     var C = api.colors, cv = api.canvas(0.7), RATE = 360 / T_SID_H, OM = 40, tNow = 0, run = false, syncing = false;
     var ts = api.slider({ label: 'שעות שעברו', min: 0, max: 24, step: 0.1, value: 0, unit: 'שעות', digits: 1, onInput: function (v) { if (!syncing) tNow = v; } });
-    var tg = api.toggle({ label: 'הפעל', value: false, onChange: function (on) { run = on; } });
+    var tg = api.toggle({ label: 'הפעילו', value: false, onChange: function (on) { run = on; } });
     var out = api.readout();
     api.note('לא בקנה מידה. ברגע ההתחלה קו גריניץ\' פונה אל נקודת האביב. מישור המסלול מוצג כאן כקבוע לגמרי; בפועל הוא נסחף לאט, כמה מעלות ביום, ועל כך בפרק 5.');
     api.onState(function (s) { if (s.t != null) { tg.set(false); ts.set(s.t); } });

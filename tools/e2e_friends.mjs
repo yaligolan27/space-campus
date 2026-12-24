@@ -79,6 +79,7 @@ async function open(hash, { phone = false, friends = '1', note = { n: 'רון', 
 }
 /* the service of Riki and the voice, played by the test. talk: { ready, fail, voice, asked, spoken } */
 const PACKS = JSON.parse(await readFile(join(ROOT, 'maslul/companions/voice/b.json'), 'utf8')), LINE = Object.values(PACKS.lines)[0];
+const LONG = Object.entries(PACKS.lines).find(([k, c]) => k.startsWith('riki|') && c.d > 3 && c.d < 5)[0].slice(5);
 const MP3 = (await readFile(join(ROOT, 'maslul/companions/voice', PACKS.packs[LINE.p]))).subarray(LINE.a, LINE.b);
 async function stand(ctx, t) {
   Object.assign(t, { asked: [], spoken: [] });
@@ -228,11 +229,29 @@ if (part('talk')) {
   await p.evaluate(() => { const D = window.__friends.director; D.endScene(); D.gabai.talk('משפט ארוך מאוד '.repeat(12)); });
   await F.fill('למה לוויין לא נופל?'); await F.press('Enter');
   await p.locator('.lv-line.lv-riki').waitFor({ timeout: 8000 });
-  const who = await until(p, sounding); await shot(p, 'talk-answer');
+  const who = await until(p, () => { const w = window.__friends.director.st.actors.filter((a) => a.say?.h?.state === 'on').map((a) => a.name).join(); return w.includes('riki') && w; }); await shot(p, 'talk-answer');
   check('talk: the answer is said aloud, by Riki', who === 'riki', who);
   check('talk: in English, in our server\'s voice', t.spoken[0]?.who === 'riki' && /^It falls/.test(t.spoken[0]?.text), JSON.stringify(t.spoken));
   check('talk: her bubble shows it in Hebrew', (await now(p)).bubbles.join().includes('פשוט מפספס'));
   check('talk: the learner\'s name is not sent', !JSON.stringify(t.asked).includes('רון') && /^הקורסים/.test(t.asked[0].screen), JSON.stringify(t.asked[0]));
+  /* somebody presses Gabai while Riki speaks: she stops, he says his line, and she finishes hers. Never both at once */
+  const one = await p.evaluate((text) => new Promise((done) => {
+    const D = window.__friends.director, R = D.riki, G = D.gabai, on = (a) => a.say?.h?.state === 'on', t0 = performance.now();
+    D.endScene(); G.mind.park(9); G.hush();
+    R.mind.do((function* () { yield* D.speak(R, text, true, true); })(), 6, 'test', 'test');
+    const seen = { together: 0, gabai: false, finished: false, said: [] }; let line, pressed = false;
+    const i = setInterval(() => {
+      if (R.say?.text === text) line ||= R.say;
+      for (const a of [R, G]) if (a.say && seen.said.at(-1) !== a.name + ': ' + a.say.text) seen.said.push(a.name + ': ' + a.say.text);
+      if (!line) return;
+      if (on(R) && on(G)) seen.together++;
+      if (!pressed && on(R) && line.t > 0.8) { pressed = true; G.mind.cutIn('poke2'); }
+      if (pressed && on(G)) seen.gabai = true;
+      seen.finished = seen.gabai && line.t >= line.d - 0.1;
+      if (seen.finished || performance.now() - t0 > 45000) { clearInterval(i); done(seen); }
+    }, 30);
+  }), LONG);
+  check('talk: one voice at a time, and the sentence that was stopped is finished', !one.together && one.gabai && one.finished, JSON.stringify(one));
   await go(p, '#/lesson/ap01/L2');
   check('talk: the panel stays open on the way to a topic', await F.isVisible());
   check('talk: in a topic the button is in the bar, and the corner is free', await p.locator('.les-chat').isVisible() && !(await B.isVisible()));

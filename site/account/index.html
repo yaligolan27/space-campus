@@ -2444,6 +2444,19 @@ var App = (function () {
     return A.me(force).then(function (m) { ME = m; draw(); }, function (e) { drawError(e); });
   }
   function took(m) { ME = Object.assign(m, { email: ME && ME.email }); A.me(true).catch(function () {}); draw(); }
+  /* Someone who asked to join the in-person course often stays here until the staff answer. The page asks now and then, and is
+     drawn again only when the answer came, never over a form that is open. */
+  var WAIT = 0;
+  function answers(m) { return JSON.stringify(((m && m.enrollments) || []).map(function (e) { return [e.id, e.status, e.commander]; })); }
+  function waitAnswer() {
+    clearTimeout(WAIT);
+    if (!(ME.enrollments || []).some(function (e) { return e.status === 'requested'; })) return;
+    WAIT = setTimeout(function () {
+      function busy() { return document.hidden || editing || joining || !!document.querySelector('dialog'); }
+      if (!ME || busy()) return ME && waitAnswer();
+      A.me(true).then(function (m) { if (m && ME && !busy() && answers(m) !== answers(ME)) { ME = m; draw(); } else if (ME) waitAnswer(); }, function () { if (ME) waitAnswer(); });
+    }, 20000);
+  }
   function mail() { return A.mail(ME.email); }          /* the address, or the user name of an account that has one */
   function first(name) { return String(name || '').trim().split(/\s+/)[0] || ''; }
 
@@ -2588,6 +2601,7 @@ var App = (function () {
     root.appendChild(myDetails());
     root.appendChild(privacy(true));
     root.appendChild(h('div', { class: 'leave' }, outRow()));
+    waitAnswer();
   }
 
   /* the cohorts where this person is a commander or senior staff (a lecturer has no commanders' system) */

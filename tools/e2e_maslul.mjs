@@ -362,7 +362,7 @@ if (on('3', 'the in-person courses')) {
   check('who is not in an in-person course reaches it from the letter; the menu under it closes, and its row is marked', new URL(h.page.url()).hash === '#/in-person' && await h.page.locator('#whoMenu').isHidden() && await h.page.getAttribute('#whoMenu a[href="#/in-person"]', 'aria-current') === 'page');
   check('someone outside the course: the button is the way in, and the system says who it is open to', norm(await text(h.page, '#main .btn')) === 'כניסה למערכת ' + C.name);
   await h.page.click('#main .btn'); await went(h.page, '#/sys');
-  check('someone outside the course: its trainees and staff, with the way to ask to join', /פתוחה לחניכים ולסגל/.test(await text(h.page, '#main h1')) && await href(h.page, '#main .btn') === '../account/index.html', await text(h.page, '#main'));
+  check('someone outside the course: its trainees and staff, with the way to ask to join', /פתוחה לחניכים ולסגל/.test(await text(h.page, '#main h1')) && await href(h.page, '#main .btn') === '../account/index.html#join', await text(h.page, '#main'));
   await h.ctx.close();
 }
 
@@ -1594,9 +1594,12 @@ if (on('10', 'the in-person system')) {
 
   /* someone outside the course */
   const g = await sys('/maslul/#/sys', { note: LEARNER, att: null });
-  check('outside the course: who the system is for, and the way to ask to join', /פתוחה לחניכים ולסגל/.test(await text(g.page, '#main h1')) && await href(g.page, '#main .btn') === '../account/index.html');
+  check('outside the course: who the system is for, and the way to ask to join', /פתוחה לחניכים ולסגל/.test(await text(g.page, '#main h1')) && await href(g.page, '#main .btn') === '../account/index.html#join');
   check('outside the course: no schedule, attendance or progress of the course is asked or shown', !g.asked.some((x) => /apollo-schedule/.test(x)) && !(await g.page.locator('#tCal, #tAtt, a.day').count()));
   await g.ctx.close();
+  const asked = await sys('/maslul/#/sys', { note: { ...LEARNER, q: true }, att: null });
+  check('outside the course, asked already: the request waits, and the way to see it', /מחכה לאישור/.test(await text(asked.page, '#main h1')) && await href(asked.page, '#main .btn') === '../account/index.html');
+  await asked.ctx.close();
 
   /* the home of a trainee */
   const v = await sys('/maslul/#/sys');
@@ -1836,7 +1839,7 @@ if (on('10b', 'the schedule and the attendance')) {
   }
 
   const g = await sc({ note: LEARNER });
-  check('the schedule outside the course: the way to ask to join, and the calendar is not asked', /פתוחה לחניכים ולסגל/.test(await text(g.page, 'main h1')) && await href(g.page, 'main .btn') === '../account/index.html' && !g.asked.some((x) => /apollo-schedule/.test(x)));
+  check('the schedule outside the course: the way to ask to join, and the calendar is not asked', /פתוחה לחניכים ולסגל/.test(await text(g.page, 'main h1')) && await href(g.page, 'main .btn') === '../account/index.html#join' && !g.asked.some((x) => /apollo-schedule/.test(x)));
   await g.ctx.close();
 
   /* the schedule of a trainee, on a computer */

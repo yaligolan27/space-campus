@@ -1636,8 +1636,16 @@ export class Actor {
         from: 0,
       });
     if (!c && !en) this.react(s);
+    this.alone(s);
     this.sound(s);
     return s;
+  }
+  // one voice at a time, wherever a sentence comes from: the other one stops, and goes on from the same point after `s`
+  alone(s) {
+    const o = this.st.other(this);
+    if (!o?.speaking && o?.say?.h?.state !== 'on') return;
+    const p = o.pause();
+    if (p) o.on('wait', { p, s });
   }
   // a new sentence that nobody can say today: a short recorded reaction in the character's own voice, and the words in the bubble
   react(s) {
@@ -1800,6 +1808,7 @@ export class Actor {
     s.t = s.from = t;
     s.shown = s.over = false;
     this.say = s;
+    this.alone(s);
     this.sound(s);
     return s;
   }

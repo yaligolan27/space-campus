@@ -120,7 +120,7 @@
   Campus.sim('t3-ber', function (host, api) {
     var C = api.colors, N = K.narrow(), cv = api.canvas(N ? 1.1 : 0.56), seed = 3, NB = N ? 24 : 40, SPB = 8, MC = 100000, mc = null;
     var snr = api.slider({ label: 'יחס אות לרעש', min: 0, max: 14, step: 0.5, value: 7, unit: 'דציבל', digits: 1 });
-    api.button('שלח שוב', function () { seed += 1; mc = null; });
+    api.button('שלחו שוב', function () { seed += 1; mc = null; });
     var out = api.readout();
     api.note('ביטים של פלוס וולט אחד (1) ומינוס וולט אחד (0). המקלט מודד את האות באמצע כל ביט, בנקודה הבהירה, ומחליט לפי הסימן. יחס האות לרעש כאן הוא לכל ביט, Eb/N0, כמו בעקומות של מערכות אמיתיות.');
     api.onState(function (s) { if (s.snr != null) snr.set(s.snr); });
@@ -176,7 +176,7 @@
   Campus.sim('t3-relay', function (host, api) {
     var C = api.colors, N = K.narrow(), cv = api.canvas(N ? 0.95 : 0.52), seed = 11, NB = N ? 16 : 24, SPB = 8, MAXH = 10;
     var hops = api.slider({ label: 'מספר תחנות', min: 1, max: MAXH, step: 1, value: 1, digits: 0 });
-    api.button('שלח שוב', function () { seed += 1; });
+    api.button('שלחו שוב', function () { seed += 1; });
     var out = api.readout();
     api.note('בכל קטע בדרך נוסף רעש באותה עוצמה, 0.3 וולט לעומת ביטים של וולט אחד. הממסר האנלוגי מגביר הכול ושולח הלאה; הממסר הדיגיטלי מחליט מה היה כל ביט ושולח אותו מחדש, נקי.');
     api.onState(function (s) { if (s.n != null) hops.set(s.n); });
@@ -219,7 +219,7 @@
       K.tag(ctx, 'ממסרים דיגיטליים', g.D.b.x1 - 6, g.D.b.y0 + 10, C.c, K.SMALL, 'right', true);
       hand.paint(ctx);
       var berA = H.Q(1 / sA), berD = (1 - Math.pow(1 - 2 * pHop, n)) / 2;
-      out.set(n === 1 ? 'אחרי <b>קטע אחד</b> שתי השרשראות זהות: במקלט, שגיאה אחת בכל ' + sig(1 / berA, 2) + ' ביטים. הוסף תחנות.' :
+      out.set(n === 1 ? 'אחרי <b>קטע אחד</b> שתי השרשראות זהות: במקלט, שגיאה אחת בכל ' + sig(1 / berA, 2) + ' ביטים. הוסיפו תחנות.' :
         'אחרי <b>' + n + ' קטעים</b>: בשרשרת האנלוגית הרעש גדל פי ' + sig(Math.sqrt(n), 2) + ', ובמקלט <span class="c-a">שגיאה אחת בכל ' + sig(1 / berA, 2) + ' ביטים</span>. ' +
         'בשרשרת הדיגיטלית כל ממסר מתחיל מחדש, והשגיאות רק מצטברות: <span class="c-c">שגיאה אחת בכל ' + sig(1 / berD, 2) + ' ביטים</span>.');
     });

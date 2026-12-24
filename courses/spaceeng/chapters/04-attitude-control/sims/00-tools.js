@@ -135,7 +135,7 @@
   /* Runs step(dt) and draws again, at most 30 times a second. */
   L.alive = function (api, step) { var acc = 0; api.loop(function (dt) { acc += dt; if (acc < 0.03) return; var d = acc; acc = 0; if (step(d) !== false) api.redraw(); }); };
   /* The sentence under a figure, written only when its words change. */
-  L.say = function (api) { var out = api.readout(), last = null; return function (html) { if (html !== last) { last = html; out.set(html); } }; };
+  L.say = function (api) { var out = api.readout(), last = null; return function (html) { html = html.replace(/([בלמ])-(<b>)?מינוס/g, '$1$2מינוס'); if (html !== last) { last = html; out.set(html); } }; };
   /* A fixed pseudo-random number, 0 to 1. */
   L.rnd = function (i, k) { var x = Math.sin(i * 127.1 + (k || 0) * 311.7 + 0.5) * 43758.5453; return x - Math.floor(x); };
 

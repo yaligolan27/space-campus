@@ -271,7 +271,7 @@
   S.PLACE = { camera: [0, 0, 0.95], dish: [0.33, -0.3, 0.86], star1: [-0.32, 0.3, -0.78], star2: [-0.32, -0.3, -0.78], mag: [-1.05, 0, -0.52], sun1: [0.5, 0.42, -0.52], sun2: [0.5, -0.42, 0.52], earth: [-0.36, 0.34, 0.68], gps: [0.2, 0, -0.64],
     wingL: [0, 1.5, 0], wingR: [0, -1.5, 0], rad: [0, -0.52, 0], thr: [-0.6, 0.4, 0.4], wheels: [0, 0, -0.24], rods: [0.36, 0, 0.1], tank: [-0.2, 0, 0.22], battery: [0.26, 0.24, 0.32], computer: [0.26, -0.24, 0.32], tube: [0, 0, 0.35], gyro: [-0.28, 0.28, 0.3] };
   /* o: { wing: degrees about y (0 = the cells look up, away from the Earth), open: 0..1 (1 = the box is glass and the inside is seen),
-     spin: four angles of the wheels, dish: [turn, tilt], fire: { id: 0..1 }, glow: { id: colour }, heat: function (id) -> colour or null, hide: { id: 1 }, only: { id: 1 } } */
+     spin: four angles of the wheels, dish: [turn, tilt], fire: { id: 0..1 }, glow: { id: colour }, heat: function (id) -> colour or null, hide: { id: 1 }, only: { id: 1 }, rad: the area of the radiator in m2 (0.6) } */
   S.sat = function (o) {
     o = o || {}; var L = [], op = o.open || 0, wa = o.wing || 0, k;
     var face = { k: 1, c: GOLD, metal: 0.9, r: 0.27, rep: [2, 2] };
@@ -279,7 +279,7 @@
     [['fx+', [0.5, 0, 0], [0.012, 1, 1.2]], ['fx-', [-0.5, 0, 0], [0.012, 1, 1.2]], ['fy+', [0, 0.5, 0], [1, 0.012, 1.2]], ['fy-', [0, -0.5, 0], [1, 0.012, 1.2]], ['fz+', [0, 0, 0.6], [1, 1, 0.012]], ['fz-', [0, 0, -0.6], [1, 1, 0.012]]].forEach(function (f) { part(L, f[0], 'box', f[1], f[2], Object.assign({}, face, { rep: f[0][1] === 'z' ? [2, 2] : f[0][1] === 'x' ? [2, 2] : [2, 2] })); });
     if (op < 0.5) { /* the frame of the box */
       [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (a) { part(L, 'frame', 'box', [a[0] * 0.5, a[1] * 0.5, 0], [0.03, 0.03, 1.22], { c: STEEL, metal: 0.7, r: 0.4 }); });
-      part(L, 'rad', 'box', [0, -0.512, -0.02], [0.8, 0.014, 0.9], { k: 4, c: WHITE, metal: 0.35, r: 0.16, rep: [9, 8] });
+      (function (h) { part(L, 'rad', 'box', [0, -0.512, 0], [0.8, 0.014, h], { k: 4, c: WHITE, metal: 0.35, r: 0.16, rep: [Math.max(1, Math.round(h * 9)), 8] }); })((o.rad || 0.6) / 0.8);
     }
     /* the camera: a dark tube with a rim, and the glass inside */
     part(L, 'camera', 'pipe', [0, 0, 0.78], [0.22, 0.22, 0.36], { c: '#15171c', r: 0.7, metal: 0.1 }); part(L, 'camera', 'ring', [0, 0, 0.96], [0.215, 0.215, 0.2], { c: STEEL, metal: 0.8, r: 0.3 }); part(L, 'camera', 'rod', [0, 0, 0.69], [0.2, 0.2, 0.02], { k: 6 });

@@ -28,7 +28,7 @@
     var C = api.colors, cv = api.canvas(K.narrow() ? 0.9 : 0.52), h = 0, zoom = true;
     var sl = api.slider({ label: 'גובה', min: 0, max: 120, step: 1, value: 0, unit: 'ק"מ', digits: 0, onInput: function (v) { h = v; } });
     /* the toggle changes both the picture and the slider: 0-120 km in steps of 1, or 0-900 km in steps of 5 */
-    var tg = api.toggle({ label: 'הגדל: עד 120 ק"מ', value: true, onChange: function (v) {
+    var tg = api.toggle({ label: 'הגדילו: עד 120 ק"מ', value: true, onChange: function (v) {
       zoom = v; sl.el.max = v ? 120 : 900; sl.el.step = v ? 1 : 5; if (v && h > 120) sl.set(120);
     } });
     var out = api.readout();
@@ -64,13 +64,13 @@
         var r = X.rho(h, 1) / RHO0, px = G.X(r), py = G.Y(h);
         K.line(ctx, G.X(xlo), py, px, py, C.you + '88', 1.5);
         K.sat(ctx, px, py, C);
-      } else K.text(ctx, 'הגובה שבחרת מעל התמונה', w / 2, 14, C.you, K.SMALL, 'center', true);
+      } else K.text(ctx, 'הגובה שבחרתם מעל התמונה', w / 2, 14, C.you, K.SMALL, 'center', true);
       hand.paint(ctx);
       var ratio = RHO0 / X.rho(h, 1), n = X.ncm3(h, 1), ab = X.above(h), below;
       if (ab < 1e-8) below = 'יותר מ-<b>99.999999%</b>';
       else { var d = K.clamp(Math.ceil(-Math.log10(ab)) - 2, 0, 7); below = '<b>' + ((1 - ab) * 100).toFixed(d) + '%</b>'; }
-      out.set(h === 0 ? 'בגובה פני הים יש בכל סמ"ק של אוויר כ-<b>' + X.big(n) + '</b> מולקולות. כל האטמוספרה נמצאת מעליך.' :
-        'בגובה <b>' + fmt(h) + ' ק"מ</b> האוויר דליל <b>פי ' + times(ratio) + '</b> מאשר בגובה פני הים, ובכל סמ"ק נשארו כ-<b>' + X.big(n) + '</b> חלקיקים. ' + below + ' מכל האוויר נמצאים מתחתיך.');
+      out.set(h === 0 ? 'בגובה פני הים יש בכל סמ"ק של אוויר כ-<b>' + X.big(n) + '</b> מולקולות. כל האטמוספרה נמצאת מעליכם.' :
+        'בגובה <b>' + fmt(h) + ' ק"מ</b> האוויר דליל <b>פי ' + times(ratio) + '</b> מאשר בגובה פני הים, ובכל סמ"ק נשארו כ-<b>' + X.big(n) + '</b> חלקיקים. ' + below + ' מכל האוויר נמצאים מתחתיכם.');
     });
   });
 

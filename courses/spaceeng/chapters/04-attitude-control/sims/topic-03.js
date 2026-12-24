@@ -156,7 +156,7 @@
   /* =====================================================================================
      5. What each sensor is worth, in metres on the ground.
      ===================================================================================== */
-  var SENS = { mag: { n: 'מגנטומטר', e: 1, c: '#e97a9b' }, earth: { n: 'חיישן ארץ', e: 0.25, c: '#7ccf9b' }, sun: { n: 'חיישן שמש', e: 0.1, c: '#ffcf6b' }, star: { n: 'מצלמת כוכבים', e: 0.0022, c: '#7ec8ff' } };
+  var SENS = { mag: { n: 'מגנטומטר', e: 1, c: '#e97a9b' }, earth: { n: 'חיישן ארץ', e: 0.25, c: '#7ccf9b' }, sun: { n: 'חיישן שמש', e: 0.1, c: '#ffcf6b' }, star: { n: 'מצלמת כוכבים', e: 0.002, c: '#7ec8ff' } };
   var CASE = { ok: { n: 'שמש, ועומדים יציב', off: [] }, dark: { n: 'בצל כדור הארץ', off: ['sun'] }, spin: { n: 'מסתחררים', off: ['star'] } };
   Campus.sim('t3-ruler', function (host, api) {
     var C = api.colors, cv = api.canvas(0.6), pick = 'sun', when = 'ok', z = null;

@@ -276,9 +276,10 @@
     var want = state.courseId || (stats && stats.course_id);
     var course = courses.filter(function (c) { return c.id === want; })[0] || courses[0] || null;
     var allParts = course ? course.parts : [];
+    // מי שעוד לא עשה את המבחן של החלק נספר לפי מבחני הפרקים שכן עשה, אחרת הלוח אומר "עוד לא ניסו" כשכבר ניסו
     function userAvg(res) {
       var sc = allParts.length
-        ? allParts.map(function (p) { return partScore(res, p); }).filter(Boolean).map(function (x) { return x.score; })
+        ? allParts.map(function (p) { return partScore(res, p) || partScore(res, { chapters: p.chapters }); }).filter(Boolean).map(function (x) { return x.score; })
         : Object.keys(res).map(function (k) { return res[k].best; });
       return mean(sc);
     }

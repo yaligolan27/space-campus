@@ -15,7 +15,7 @@
   var TOKEN_KEY = 'sb-' + REF + '-auth-token';
   var HINT_KEY = 'campus-acct';        /* a tiny, non-sensitive note for menus: first name + which areas to link to. Not a permission. */
   var HINT_FRESH = 5 * 60 * 1000;      /* a page that does not ask who is signed in refreshes the note once it is older than this */
-  var sb = null, ready = null, meP = null, googleP = null;
+  var sb = null, ready = null, meP = null, meAt = 0, googleP = null;
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
@@ -216,6 +216,7 @@
   /* Everything the site needs to know about the signed-in person, in one call (campus.me()). null when signed out. */
   function me(force) {
     if (meP && !force) return meP;
+    meAt = Date.now();
     meP = session().then(function (s) {
       if (!s) return null;
       return rpc('me').then(function (m) {
@@ -233,6 +234,7 @@
           g: staff.some(function (x) { return x.role === 'lecturer'; }),
           t: mine.some(function (e) { return e.status === 'approved'; }),
           k: mine.some(function (e) { return e.status === 'approved' && e.attendance_on; }),
+          q: mine.some(function (e) { return e.status === 'requested'; }),           /* asked to join the in-person course, not answered yet */
           o: !!(cz && (cz.owner_of || []).length),                    /* responsible for a digital course: the management screens */
           cm: !!(cz && cz.commander),                                  /* a commander of the campus: "האנשים שלי" in the management screens */
           ib: (cz && m.is_admin && +cz.inbox) || 0,                    /* an admin: inquiries and accounts that wait */
@@ -612,19 +614,23 @@
   }
   function onEntry(e) { if (!inside()) return; e.preventDefault(); toggle(e.currentTarget); }
   /* Only the account pages ask the database who is signed in. Everywhere else the note is refreshed quietly when it is
-     missing or old, so a new permission (or a removed one) shows up in the menu without a visit to the account page. */
-  function refresh() {
+     missing or old, so a new permission (or a removed one) shows up in the menu without a visit to the account page: when
+     a page opens, and when it comes back to the front (an app on the home screen can stay open for days). Someone who asked
+     to join the in-person course waits for an answer, so their note grows old within seconds. */
+  function refresh(gap) {
     if (!wanted()) return;
-    var h = hint();
-    if (h && h.at && Date.now() - h.at < HINT_FRESH) return;
-    setTimeout(function () { me().catch(function () { /* the page works without it */ }); }, h ? 1200 : 0);
+    var h = hint(), old = +gap || (h && h.q ? 15000 : HINT_FRESH);
+    if (h && h.at && Date.now() - h.at < old) return;
+    setTimeout(function () { if (!meP || Date.now() - meAt >= old) me(true).catch(function () { /* the page works without it */ }); }, h ? 1200 : 0);
   }
   function start() { paintEntries(); refresh(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else { start(); document.addEventListener('DOMContentLoaded', paintEntries); }             /* after the theme switch has taken its place in the bar */
   window.addEventListener('pageshow', function (e) { if (e.persisted) start(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
   window.addEventListener('storage', function (e) { if (e.key === HINT_KEY || e.key === TOKEN_KEY) paintEntries(); });
   window.CampusAuth.paintEntries = paintEntries;
+  window.CampusAuth.refresh = refresh;
   window.CampusAuth.areas = areas;
   window.CampusAuth.menu = { open: openMenu, close: closeMenu };
 })();

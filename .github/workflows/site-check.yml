@@ -72,7 +72,10 @@ jobs:
         if: steps.scope.outputs.chapters != 'none'
         run: |
           npm install --no-save --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
+          # תוספות המערכת (בעיקר גופנים) מגיעות משרת שלפעמים איטי מאוד, ופעם אחת הן לקחו 19 דקות מתוך ה-25.
+          # אחרי 4 דקות ממשיכים בלעדיהן: הבדיקות אותן בדיקות, ואם חסר משהו שהדפדפן צריך הן נכשלות.
+          sudo env "PATH=$PATH" timeout -k 10 240 npx playwright install-deps chromium || echo "::warning::התוספות של הדפדפן לא הותקנו בזמן"
 
       - name: בדיקות בדפדפן
         if: steps.scope.outputs.chapters != 'none'

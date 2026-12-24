@@ -91,7 +91,7 @@
     var T_H = Math.sqrt(2 * DROP_H / G0);                                              // hammer: 1.01 s
     var T_F = (DROP_H + FEATHER_VT * FEATHER_VT / G0 * Math.LN2) / FEATHER_VT;        // feather in air: 5.07 s
     var tg = api.toggle({ label: 'בלי אוויר', value: false, onChange: function (v) { vac = v; t = 0; } });
-    api.button('שחרר שוב', function () { t = 0; });
+    api.button('שחררו שוב', function () { t = 0; });
     var out = api.readout();
     api.note('גובה הנפילה 5 מ\'. סימון כל 0.2 שניות. התנגדות האוויר על הפטיש זניחה ולא מחושבת. לנוצה נקבעה מהירות סופית של 1 מ\'/ש, הערכה לצורך ההמחשה.');
     api.onState(function (s) { if (s.vac != null) tg.set(!!s.vac); });
@@ -230,7 +230,7 @@
   Campus.sim('t3-projectile', function (host, api) {
     var C = api.colors, F = api.fonts, cv = api.canvas(0.48), t = 0, TF = Math.sqrt(2 * TOWER_H / G0);
     var vx = api.slider({ label: 'מהירות אופקית', min: 0, max: 25, step: 1, value: 12, unit: 'מ\'/ש', digits: 0, onInput: function () { t = 0; } });
-    api.button('זרוק שוב', function () { t = 0; });
+    api.button('זרקו שוב', function () { t = 0; });
     var out = api.readout();
     api.note('מגדל בגובה 20 מ\'. סימון כל רבע שנייה. בלי התנגדות אוויר. אותו קנה מידה בשני הצירים.');
     api.onState(function (s) { if (s.v != null) vx.set(s.v); });
@@ -363,8 +363,8 @@
   Campus.sim('t3-elevator', function (host, api) {
     var C = api.colors, F = api.fonts, cv = api.canvas(0.6), t = 0, W = M_LIFT * 9.81;
     var a = api.slider({ label: 'תאוצת המעלית', min: -9.81, max: 5, step: 0.01, value: 0, unit: 'מ\'/ש²', digits: 2 });
-    api.button('קרע את הכבל', function () { a.set(-9.81); });
-    api.button('עצור', function () { a.set(0); });
+    api.button('קרעו את הכבל', function () { a.set(-9.81); });
+    api.button('עצרו', function () { a.set(0); });
     var out = api.readout();
     api.note('ערך חיובי: המעלית מאיצה כלפי מעלה. ערך שלילי: כלפי מטה. אדם של 80 ק"ג. אורך החצים יחסי לגודל הכוח.');
     api.onState(function (s) { if (s.a != null) a.set(s.a); });

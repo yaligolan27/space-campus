@@ -63,10 +63,10 @@
       var rho = H.rho(alt.value, act.value), x = P.X(alt.value), y = P.Y(rho);
       K.line(ctx, x, o.y1, x, y, C.text + '66', 1, [2, 4]); K.line(ctx, o.x0, y, x, y, C.text + '66', 1, [2, 4]);
       K.dot(ctx, x, y, 6, C.you); K.ring(ctx, x, y, 6, C.text, 1.5);
-      K.legend(ctx, [[C.b, 'הצפיפות בפעילות שבחרת'], [C.a + '77', 'הטווח בין שמש שקטה לסוערת']], nar ? w - 10 : o.x1 - 10, nar ? 16 : o.y0 + 38, C);
+      K.legend(ctx, [[C.b, 'הצפיפות בפעילות שבחרתם'], [C.a + '77', 'הטווח בין שמש שקטה לסוערת']], nar ? w - 10 : o.x1 - 10, nar ? 16 : o.y0 + 38, C);
       hand.paint(ctx);
       var lo = H.rho(alt.value, H.F_LOW), hi = H.rho(alt.value, H.F_HIGH);
-      out.set('בגובה <b>' + fmt(alt.value) + ' ק"מ</b>, כשמדד הפעילות של השמש הוא <b>' + fmt(act.value) + '</b> (שמש ' + actWord(act.value) + '), צפיפות האוויר היא <b><span dir=\'ltr\'>' + H.sci(rho, 1) + '</span> ק"ג למ"ק</b>: דלילה פי <b>' + big(RHO_SEA / rho) + '</b> מהאוויר שאתה נושם. בין שמש שקטה לשמש סוערת היא גדלה כאן פי <b>' + big(hi / lo) + '</b>. סביב הגובה הזה הצפיפות נחתכת בחצי בכל <b>' + fmt(halving(alt.value, act.value), 0) + ' ק"מ</b>.');
+      out.set('בגובה <b>' + fmt(alt.value) + ' ק"מ</b>, כשמדד הפעילות של השמש הוא <b>' + fmt(act.value) + '</b> (שמש ' + actWord(act.value) + '), צפיפות האוויר היא <b><span dir=\'ltr\'>' + H.sci(rho, 1) + '</span> ק"ג למ"ק</b>: דלילה פי <b>' + big(RHO_SEA / rho) + '</b> מהאוויר שאתם נושמים. בין שמש שקטה לשמש סוערת היא גדלה כאן פי <b>' + big(hi / lo) + '</b>. סביב הגובה הזה הצפיפות נחתכת בחצי בכל <b>' + fmt(halving(alt.value, act.value), 0) + ' ק"מ</b>.');
     });
   });
 
@@ -143,7 +143,7 @@
       K.legend(ctx, [[C.b, 'גובה האפוגיאה'], [C.c, 'גובה הפריגיאה']], G.x1 - 8, G.y0 + 14, C);
       hand.paint(ctx);
       var T0 = K.period(a0), T1 = K.period(K.RE + (now[0] + now[1]) / 2);
-      if (tim.value === 0) out.set('נקודת ההתחלה: פריגיאה בגובה <b>' + HP_DECAY + ' ק"מ</b>, אפוגיאה בגובה <b>' + fmt(apo.value) + ' ק"מ</b>, זמן מחזור של <b>' + fmt(T0 / 60, 1) + ' דקות</b>. המסלול הזה יחזיק מעמד <b>' + H.span(Q.life) + '</b>. הזז את הזמן וראה מי יורדת ראשונה.');
+      if (tim.value === 0) out.set('נקודת ההתחלה: פריגיאה בגובה <b>' + HP_DECAY + ' ק"מ</b>, אפוגיאה בגובה <b>' + fmt(apo.value) + ' ק"מ</b>, זמן מחזור של <b>' + fmt(T0 / 60, 1) + ' דקות</b>. המסלול הזה יחזיק מעמד <b>' + H.span(Q.life) + '</b>. הזיזו את הזמן וראו מי יורדת ראשונה.');
       else if (tim.value >= 100) out.set('אחרי <b>' + H.span(Q.life) + '</b> המסלול כבר מעגל נמוך, והלוויין נכנס לאטמוספרה. האפוגיאה ירדה <b>' + fmt(apo.value - now[1]) + ' ק"מ</b>, והפריגיאה <b>' + fmt(HP_DECAY - now[0]) + ' ק"מ</b> בלבד.');
       else out.set('אחרי <b>' + H.span(t) + '</b>: האפוגיאה ירדה ל-<b>' + fmt(now[1]) + ' ק"מ</b>, והפריגיאה ל-<b>' + fmt(now[0]) + ' ק"מ</b>. האפוגיאה איבדה <b>' + fmt(apo.value - now[1]) + ' ק"מ</b>, והפריגיאה רק <b>' + fmt(HP_DECAY - now[0]) + '</b>: המסלול מתעגל. זמן המחזור התקצר מ-<b>' + fmt(T0 / 60, 1) + '</b> ל-<b>' + fmt(T1 / 60, 1) + ' דקות</b>.');
     });
@@ -185,7 +185,7 @@
       var L = H.life(alt.value, FS[fk], B), x = P.X(alt.value), y = P.Y(L);
       K.line(ctx, x, o.y1, x, y, C.text + '66', 1, [2, 4]);
       K.dot(ctx, x, y, 6, C.you); K.ring(ctx, x, y, 6, C.text, 1.5);
-      K.legend(ctx, [[C.b, 'זמן החיים בפעילות שבחרת'], [C.a + '77', 'הטווח בין שמש סוערת לשקטה']], nar ? w - 10 : o.x1 - 10, nar ? 16 : o.y1 - 36, C);
+      K.legend(ctx, [[C.b, 'זמן החיים בפעילות שבחרתם'], [C.a + '77', 'הטווח בין שמש סוערת לשקטה']], nar ? w - 10 : o.x1 - 10, nar ? 16 : o.y1 - 36, C);
       hand.paint(ctx);
       var others = ['low', 'mid', 'high'].filter(function (z) { return z !== fk; });
       out.set(BS[bk][1] + ' שנעזב בגובה <b>' + fmt(alt.value) + ' ק"מ</b>, בשמש ' + actWord(FS[fk]) + ', ייכנס לאטמוספרה בתוך <b>' + H.span(L) + '</b>. בשמש ' + actWord(FS[others[0]]) + ': <b>' + H.span(H.life(alt.value, FS[others[0]], B)) + '</b>. בשמש ' + actWord(FS[others[1]]) + ': <b>' + H.span(H.life(alt.value, FS[others[1]], B)) + '</b>. 50 ק"מ גבוה יותר, באותה שמש: <b>' + H.span(H.life(alt.value + 50, FS[fk], B)) + '</b>.');

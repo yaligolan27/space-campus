@@ -178,7 +178,7 @@
     var C = api.colors, N = K.narrow(), cv = api.canvas(N ? 1.35 : 0.72), bits = [1, 0, 1, 1, 0, 0, 1, 0], seed = 4, cache = null;
     var mode = api.choice({ label: 'אפנון', options: MODES, value: 'psk' });
     var snr = api.slider({ label: 'יחס אות לרעש', min: 0, max: 16, step: 0.5, value: 6, unit: 'דציבל', digits: 1 });
-    api.button('שלח שוב', function () { seed += 1; });
+    api.button('שלחו שוב', function () { seed += 1; });
     var out = api.readout();
     api.note('לכל השיטות אותו הספק שיא: גל באמפליטודה 1. ב-AM כאן הגל דולק ל-1 וכבוי ל-0; ב-FM לביט 1 שני מחזורים ולביט 0 מחזור אחד; ב-PSK הפאזה מתהפכת. המקלט כופל כל ביט בצורות הגל הצפויות ומסכם (כמו בקורלציה), ומחליט לפי הסימן.');
     api.onState(function (s) { if (s.mode) mode.set(s.mode); if (s.snr != null) snr.set(s.snr); if (s.bits) bits = s.bits.split('').map(Number); });
@@ -279,7 +279,7 @@
       out.set('<b>' + fmt(Math.round(rate.value)) + ' מגה-ביט בשנייה</b>, ' + bps.value + (+bps.value === 1 ? ' ביט' : ' ביטים') + ' בכל סמל: ' + H.ltr(sig(rs, 3)) + ' מיליון סמלים בשנייה. ' +
         (shp.value ? 'עם פולסים מעוצבים האות תופס כ-' : 'האונה הראשית ברוחב ') + '<b>' + H.ltr(sig(occ, 3)) + ' מגה-הרץ</b>' +
         (fits ? ' <span class="c-c">ונכנסת לערוץ.</span>' : ' <span class="c-d">ולא נכנסת לערוץ של ' + fmt(W) + ' מגה-הרץ.</span>') +
-        (!shp.value && fits ? ' שים לב לאונות הצד: הן ממשיכות מחוץ לערוץ.' : ''));
+        (!shp.value && fits ? ' שימו לב לאונות הצד: הן ממשיכות מחוץ לערוץ.' : ''));
     });
   });
 
