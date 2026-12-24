@@ -2532,6 +2532,8 @@ if (on('10e', 'Riki')) {
   const hp = h.page;
   await hp.waitForSelector('.rk-status.on', { timeout: 5000 }).catch(() => {});
   check('Riki home: connected, after asking the service', /ריקי מחוברת/.test(await text(hp, '.rk-status')) && h.svc.calls.some((c) => c.b.action === 'status'));
+  const face = await hp.evaluate(() => [...document.querySelectorAll('.rk-hero .rk-av img')].filter((i) => getComputedStyle(i).opacity === '1').map((i) => [i.dataset.m, i.complete && i.naturalWidth > 0]));
+  check('Riki home: her picture stands there, one of the three', J(face) === J([['curious', true]]), J(face));
   const st0 = h.svc.calls.find((c) => c.b.action === 'status');
   check('Riki home: the call carries the sign-in token, the course and this device', st0 && st0.auth === 'Bearer test' && st0.b.course === 'apollo' && /^[0-9a-f]{24}$/.test(st0.b.device || ''), J(st0));
   check('Riki home: the next one to teach: the last lesson passed and never taught (2.2)', await href(hp, '.rk-next .btn') === '#/sys/riki/apollo-02/t2' && /עברת את הנושא, ועוד לא לימדת/.test(await text(hp, '.rk-next')), await text(hp, '.rk-next'));
