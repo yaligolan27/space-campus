@@ -2554,6 +2554,7 @@ window.Campus = (function () {
   function bump(pts, xp) { var a = cstore.get('act', { days: {}, xp: 0 }), d = today(); a.days[d] = (a.days[d] || 0) + pts; a.xp = (a.xp || 0) + (xp || 0); cstore.set('act', a); }
 
   /* ---------- simulation API ---------- */
+  var ROOM = 390, ZOOM = 1.5;  /* the height the words of a tall one need, and how much smaller than their own size they may get for it */
   var FILL = [0.86, 1.4];      /* a figure that fills a box: how much flatter and how much taller than its own shape it may be drawn */
   function makeApi(host) {
     var stage = el('div', { class: 'sim-stage' }), controls = el('div', { class: 'sim-controls' });
@@ -2564,7 +2565,7 @@ window.Campus = (function () {
       host: host, colors: colors, fonts: FONTS, rec: rec,
       /* aspect = height / width. Returns {el, ctx, w, h}; w and h are CSS pixels and stay current after resize. */
       canvas: function (aspect) {
-        var c = el('canvas'), ctx = c.getContext('2d'), info = { el: c, ctx: ctx, w: 0, h: 0 };
+        var c = el('canvas'), ctx = c.getContext('2d'), info = { el: c, ctx: ctx, w: 0, h: 0, z: 1 };
         /* a screen reader gets the figure's own caption as the name of the picture (the sliders next to it are real controls) */
         var cap = host.querySelector && host.querySelector('figcaption'), capText = cap ? cap.textContent.replace(/\s+/g, ' ').trim() : '';
         c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'המחשה' + (capText ? ': ' + capText.slice(0, 240) : ''));
@@ -2575,19 +2576,22 @@ window.Campus = (function () {
            A resize that changes nothing (the browser bar sliding away while scrolling) does not clear and redraw the canvas. */
         var lastKey = '';
         function fit() {
-          var sw = stage.clientWidth || 600, w = sw, a = aspect || 0.56, narrow = sw < 520 && (window.innerWidth || 1000) <= 760;   // a phone, not a narrow side panel on a computer
+          var sw = stage.clientWidth || 600, w = sw, z = 1, a = aspect || 0.56, narrow = sw < 520 && (window.innerWidth || 1000) <= 760;   // a phone, not a narrow side panel on a computer
           if (narrow && a < 0.8) a = Math.min(0.8, a * 1.25);
           var h = Math.round(w * a), vh = viewH();
           rec.shape = a;
           if (host.classList.contains('fill')) {      /* the picture takes the box the page gives it, inside the shapes its drawing was made for */
             var bh = stage.clientHeight || h, lo = a * FILL[0], hi = Math.max(a, Math.min(a * FILL[1], 1));
             h = Math.round(Math.min(bh, sw * hi)); w = Math.min(sw, Math.round(h / lo));
+            /* a drawing made tall for a phone, in a window that is not: it is laid out on a larger sheet and shown a little smaller,
+               because its words keep their size and would otherwise stand on one another */
+            if (narrow) z = Math.max(1, Math.min(ZOOM, ROOM / h, 0.9 * sw / w));
           }
           else if (vh < 560 && h > vh - 110) { h = Math.max(200, vh - 110); w = Math.min(sw, Math.round(h / a)); }
           var d = window.devicePixelRatio || 1; if (COARSE && d > 2) d = 2;
           var key = w + 'x' + h + '@' + d; if (key === lastKey) return; lastKey = key;
           c.width = w * d; c.height = h * d; c.style.width = w + 'px'; c.style.height = h + 'px';
-          ctx.setTransform(d, 0, 0, d, 0, 0); info.w = w; info.h = h; if (redraw) redraw();
+          ctx.setTransform(d / z, 0, 0, d / z, 0, 0); info.w = w * z; info.h = h * z; info.z = z; if (redraw) redraw();
         }
         fit(); window.addEventListener('resize', fit); info.fit = fit;
         if (host.classList.contains('fill') && window.ResizeObserver) new ResizeObserver(fit).observe(stage);      /* the controls came under the picture, and it has less room */
@@ -2659,7 +2663,7 @@ window.Campus = (function () {
          - a tap (down and up in place) is one press at that point: start, move, end. h.tap = false turns that off. */
       drag: function (cv, h) {
         var active = false, wait = null;
-        function pos(e) { var r = cv.el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+        function pos(e) { var r = cv.el.getBoundingClientRect(), z = cv.z || 1; return [(e.clientX - r.left) * z, (e.clientY - r.top) * z]; }
         function begin(e, p) {
           e._simTaken = true; active = true;
           try { cv.el.setPointerCapture(e.pointerId); } catch (err) {}
@@ -2728,7 +2732,7 @@ window.Campus = (function () {
         });
         cv.el.addEventListener('pointermove', function (e) {
           if (ctl.held || e.pointerType === 'touch') return;
-          var r = cv.el.getBoundingClientRect(), hd = pick(e.clientX - r.left, e.clientY - r.top);
+          var r = cv.el.getBoundingClientRect(), z = cv.z || 1, hd = pick((e.clientX - r.left) * z, (e.clientY - r.top) * z);
           if (hd !== ctl.hover) { ctl.hover = hd; cv.el.classList.toggle('grab-over', !!hd); if (redraw) redraw(); }
         });
         cv.el.addEventListener('pointerleave', function () { if (ctl.hover) { ctl.hover = null; cv.el.classList.remove('grab-over'); if (redraw) redraw(); } });
