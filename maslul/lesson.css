@@ -354,7 +354,7 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 }
 
 /* on a phone the photograph of the screen before goes down with it (below: [data-k="film"]) */
-@media (max-width:620px){:root:has(.les:not(.over)>[data-k="film"]) #bg{transform:translateY(24svh)}}
+@media (max-width:620px){:root:has(.les:not(.over)>[data-k="film"]:not(.doc)) #bg{transform:translateY(24svh)}}
 
 /* ================= the picture above the words: a phone, a tall window ================= */
 @media (max-width:620px),(max-aspect-ratio:1/1){
@@ -374,7 +374,7 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
      the film and comes back up when the reading begins, and so does the soft edge above it (.les-edge) */
   .les-edge{position:absolute;inset:-1px 0 auto;height:97px;background:linear-gradient(180deg,var(--bg),var(--veil0))}
   .shut .les-edge,.les-bg[data-lid]~.les-edge{opacity:0}      /* a photograph on its way out of a round window has no edge */
-  .les:not(.over)>[data-k="film"] :is(.les-bg:not([data-lid]),.les-edge){transform:translateY(24svh)}
+  .les:not(.over)>[data-k="film"]:not(.doc) :is(.les-bg:not([data-lid]),.les-edge){transform:translateY(24svh)}
   .les-page[data-k="film"] .les-bg::before{opacity:.12}
   .les:not(.over)>[data-k="film"] .les-bg::after{opacity:0}
   [data-k="film"]>.les-down::before{content:"";position:absolute;z-index:-1;inset:-34px -50vw calc(-8px - env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,var(--veil),var(--veil3) 58%,var(--veil0));pointer-events:none}

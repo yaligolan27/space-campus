@@ -41,7 +41,7 @@
   &.bar-left{--zx:calc(100% - 100vw)}
 
   /* ---- the night places: what stands on the window itself ---- */
-  :where(.win,.lk-w,.sky-s,.sky-me,.sky-was,.full .les-front,.les-page:not(.wide,.art) .les-tools,.les-page:not(.art) .les-roll>.rim){color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
+  :where(.win,.lk-w,.sky-s,.sky-me,.sky-was,.les-page.full:not(.doc) .les-front,.les-page:not(.wide,.doc) .les-tools,.les-page:not(.doc) .les-roll>.rim){color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
 
   /* ---- what is there in the dark only for a photograph behind the words ---- */
   .emblems{padding:0;background:none}      /* they are drawn for a white ground */
@@ -191,7 +191,7 @@
     #bg::after{content:"";display:block;position:absolute;z-index:1;inset:0 0 auto;height:calc(var(--barh) + 44px);opacity:0;background:linear-gradient(180deg,rgba(2,4,11,.6),rgba(2,4,11,.42) 40%,rgba(2,4,11,0))}      /* for the words of the bar */
     #bg:has(>.on)::before,#bg:has(>.on)::after{opacity:1}
     body:has(.home,.course,.plc,.pick) header.bar{position:relative;background:none;color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
-    &:has(.home,.course,.plc,.pick,.player,.les){--tip:#02040B}      /* the top of the screen is in the window (barColor() in app.js) */
+    &:has(.home,.course,.plc,.pick,.player,.les>.les-page:not(.doc)){--tip:#02040B}      /* the top of the screen is in the window (barColor() in app.js) */
     /* an exam, the daily practice: the Moon or the film stands in the window, and a photograph is seen as far down as the words begin.
        While there is a question only the bar stands in it, and the words pass under it */
     .ptop{color-scheme:dark;color:var(--ink)}

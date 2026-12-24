@@ -121,9 +121,9 @@
 .fx-on:not(.fx-key)[data-theme="light"] #bg[data-fresh]{transition:none}
 .fx-on:not(.fx-key)[data-theme="light"] #bg[data-now]{transition:var(--glide)}      /* another photograph takes the place of the one that had closed into its window (lid()) */
 .fx-on[data-theme="light"] .les:not(.over) .les-scene{transition:var(--glide,opacity 0s),background-color var(--t-scene) var(--ease-out)}
-.fx-on[data-theme="light"]:has(#bg>img) .les:not(.over)>.photo>.les-scene{transition:var(--glide,opacity 0s),background-color 0s var(--t-scene)}      /* its ground closes when its photograph is there */
+.fx-on[data-theme="light"]:has(#bg>img) .les:not(.over)>.photo:not(.doc)>.les-scene{transition:var(--glide,opacity 0s),background-color 0s var(--t-scene)}      /* its ground closes when its photograph is there */
 .fx-on:not(.fx-key)[data-theme="light"] .les-p{transition:opacity var(--t-pop) var(--ease-out)}
-.fx-on[data-theme="light"] .k-film.wide>.les-in{animation:fx-in var(--t-move) var(--ease-out) calc(var(--t-scene)*.8) backwards}      /* the film and its name come when the window has opened round their place */
+.fx-on[data-theme="light"] .les-page:not(.doc) .k-film.wide>.les-in{animation:fx-in var(--t-move) var(--ease-out) calc(var(--t-scene)*.8) backwards}      /* the film and its name come when the window has opened round their place */
 @media (max-width:760px){.fx-on[data-theme="light"] #bg img.open{animation:fx-open var(--t-panel) var(--ease-in-out),fx-wide var(--t-move) var(--ease-out) var(--t-panel) backwards}}      /* there the window is not round: it is a circle until it is in its place */
 .fx-on[data-theme="light"] #bg:has(>.kept.on)::before{transition:none}
 /* the way out of a topic (keep() in app.js): the window is still large, and the words of the next screen wait until it is out of their place */
@@ -138,8 +138,15 @@
 /* a study page (reading.css): its words and the list of its parts come when its ground is there, not over the photograph of the screen before */
 .over>.doc :is(.les-col,.les-rail){opacity:0}
 .fx-on .doc :is(.les-col,.les-rail){transition:opacity var(--t-move) var(--ease-out)}
-.fx-on .les:not(.over):has(>.doc),.fx-on .les:not(.over)>.doc>.les-scene{transition:background-color var(--t-scene) var(--ease-out)}
-.fx-on .les:not(.over)>.photo.doc>.les-scene{transition:background-color 0s var(--t-scene)}
+.fx-on .les:not(.over):has(>.doc){transition:background-color var(--t-scene) var(--ease-out)}
+.fx-on .les:not(.over)>.les-page.doc .les-scene{transition:opacity var(--t-scene) var(--ease-out),visibility var(--t-scene)}
+.fx-on .les:not(.over)>.les-page.doc:is([data-k="film"],[data-k="plan"],[data-k="map"]) .les-scene{transition-duration:var(--t-pop)}
+@media (max-width:620px),(max-aspect-ratio:1/1){.fx-on .doc:not(.art) .les-front{transition-duration:var(--t-pop)}}      /* its ground is over the words at once, and only the picture on it takes its time */
+/* the list of its parts closes and opens (.les-pm): the minus turns into a plus, the names go, and the text comes in its new measure */
+.fx-on .les-pm{transition:transform var(--t-press) var(--ease-out),background-color var(--t-press),color var(--t-press)}
+.fx-on:not(.fx-key) .les-pm span::after{transition:transform var(--t-move) var(--ease-out)}
+.fx-on:not(.fx-key) :is(.les-rh>div,.les-rail li span){transition:opacity var(--t-pop) var(--ease-out),visibility var(--t-pop)}
+.fx-on:not(.fx-key) .relaid .les-col{animation:fx-in var(--t-move) var(--ease-out)}
 
 /* a fold opens and closes at its own height (a browser that cannot measure it opens at once, as before) */
 @supports (interpolate-size:allow-keywords) and selector(::details-content){

@@ -54,23 +54,29 @@
       '<button type="button" class="les-down" data-down><span>לגלול</span>' + ic('chev') + '</button></div>' +
       '<div class="toc-scrim" data-toc hidden></div><aside class="toc" id="toc" aria-label="תוכן הפרק" hidden></aside>' + (K.views ? '<div class="menu les-vs" id="lesViews" hidden>' + K.views + '</div>' : '') + K.glossary() + '</div>';
     function $(q) { return root.querySelector(q); }
-    var root = app.querySelector('.les'), page = $('.les-page'), roll = $('.les-roll'), col = $('.les-col'), front = $('.les-front'), frame = $('.les-stage'), bg = $('.les-bg');
+    var root = app.querySelector('.les'), page = $('.les-page'), roll = $('.les-roll'), col = $('.les-col'), front = $('.les-front'), frame = $('.les-stage'), bg = $('.les-bg'), pics = $('.les-scene');
     var topEl = $('.les-top'), prog = $('.les-prog'), rail = $('.les-rail'), sayEl = $('.les-say'), mini = $('.les-mini'), toc = $('.toc'), listBtn = $('.les-list'), vs = $('.les-vs');
     function stacked() { return mq.matches; }
     /* the way to read, which every learner picks (READS in app.js): "page" is a study page, a text that stays where it is, with the
-       list of its parts beside it and its picture in a round window (reading.css); "article" is that text in one column, with every
+       list of its parts on one side and one small picture on the other (reading.css); "article" is that text in one column, with every
        picture in its own place in it (figures()); "full" has the picture over the whole screen. The opening of a chapter has nothing to
        read, and is the same in all of them. calm: a study page or an article is open; above: the picture stands above the words */
     function calm() { return page.classList.contains('doc'); }
     function art() { return page.classList.contains('art'); }
     function above() { return stacked() && !art(); }
     function ways() {
-      var r = document.documentElement.getAttribute('data-read'), doc = !!at && at.key !== 'open' && r !== 'full';
+      var r = document.documentElement.getAttribute('data-read'), doc = !!at && at.key !== 'open' && r !== 'full', own = doc && r !== 'article' ? front : page;
       page.classList.toggle('doc', doc); page.classList.toggle('art', doc && r === 'article');
+      if (pics.parentNode !== own) own.prepend(pics);            /* on a study page a photograph stands where the simulation does, and rolls and stays with it */
     }
     function broad(p) { return !!p.wide && !(p.k === 'film' && calm() && !stacked()); }      /* over the whole width: the film of a study page stands in its column */
     function spans() { ps.forEach(function (p, i) { els[i].classList.toggle('wide', broad(p)); }); }
     function moves() { var c = document.documentElement.classList; return c.contains('fx-on') && !c.contains('fx-key'); }      /* nothing glides after a key, or when less motion was asked for */
+
+    /* the simulations of a page that is read stand on its own ground: on light paper in the light mode (html.day: EMBED_CSS in
+       tools/build_hub_apollo.py). On the full screen, and in the opening of a chapter, they stay in the night */
+    function onPaper() { return document.documentElement.getAttribute('data-theme') === 'light' && calm(); }
+    function tint() { var on = onPaper(); post({ day: on }); F.forEach(function (f) { post({ day: on }, f.fr); }); }
 
     /* ---------- the stage: which simulation is seen, and in what state ---------- */
     var S = { on: false, now: '', left: {}, next: null };      /* left: simulation -> the state the text left it in, as a string */
@@ -84,6 +90,7 @@
     }
     function onMsg(e) {
       var d = e.data || {}, f = F.filter(function (x) { return x.fr.contentWindow === e.source; })[0], p = f ? f.p : ps[cur]; if (d.campusStage !== 1 || !(f || e.source === frame.contentWindow)) return;
+      if (d.ready) post({ day: onPaper() }, f && f.fr);
       if (d.ready && f) { f.on = true; f.t = performance.now(); f.left = JSON.stringify(f.s); post({ show: f.v, state: f.s, ms: 0, ask: !!p.task }, f.fr); f.el.classList.add('on'); setTimeout(live, 1300); }
       else if (d.ready) { S.on = true; page.classList.add('staged'); ahead(); if (S.next) { var n = S.next; S.next = null; show(n[0], n[1], n[2]); } come(); }
       if (d.touch) {
@@ -94,7 +101,7 @@
       if (d.open) full(true, f);
       if (d.key) key(d.key, d.shift);
     }
-    function tells(d, fr) { return fr.clientWidth > 480 ? '' : d.say || ''; }      /* what a simulation says after a touch. One that is not narrow has the room to say it itself (EMBED_CSS in tools/build_hub_apollo.py) */
+    function tells(d, fr) { return fr.clientWidth > 480 || fr.clientHeight >= 400 ? '' : d.say || ''; }      /* what a simulation says after a touch. One that is not small has the room to say it itself (EMBED_CSS in tools/build_hub_apollo.py) */
     window.addEventListener('message', onMsg);
     function ahead() {                                           /* the simulations of this step and of the next are built before they are needed */
       var seen = {}, n = ps[cur] ? ps[cur].n : 0; if (art()) return;
@@ -128,7 +135,7 @@
       if (!src || (last && last.getAttribute('src') === src)) return;
       function there() {
         if (!im.naturalWidth && (last || src !== ch.pic)) { im.remove(); if (!last) photo(ch.pic); return; }
-        im.className = 'on'; if (!at || !ps[cur] || !ps[cur].as || S.on) come(); setTimeout(function () { was.forEach(function (o) { o.remove(); }); if (window.CampusDepth && im === bg.lastElementChild && !art()) CampusDepth.show(bg, im); }, 700);
+        im.className = 'on'; if (!at || !ps[cur] || !ps[cur].as || S.on) come(); setTimeout(function () { was.forEach(function (o) { o.remove(); }); if (window.CampusDepth && im === bg.lastElementChild && !calm()) CampusDepth.show(bg, im); }, 700);
       }
       im = new Image(); im.alt = ''; im.src = src; bg.appendChild(im);
       if (!last) im.className = 'on';
@@ -151,14 +158,14 @@
       ch.lessons.slice(Math.max(0, Z.i - 2), Z.i + 3).forEach(function (L) { var im = new Image(); im.src = faceOf(L.id); Z.near.push(im); });
     }
     function hold(li) { [].forEach.call(rimEl.querySelectorAll('li'), function (x) { x.classList.toggle('held', x === li); }); }
-    function deep() { var im = bg.querySelector('img:last-of-type'); if (im && window.CampusDepth && !art()) CampusDepth.show(bg, im); }
+    function deep() { var im = bg.querySelector('img:last-of-type'); if (im && window.CampusDepth && !calm()) CampusDepth.show(bg, im); }      /* a small picture beside a text stands still */
     function swap(src) {                                         /* at once: inside a window, where the two are one picture */
       var im = new Image(); im.alt = ''; im.decoding = 'sync'; im.className = 'on'; im.src = src;
       if (window.CampusDepth) CampusDepth.hide(); bg.textContent = ''; bg.appendChild(im);
     }
     function home(p) { return !!W && p.k === 'score' && Z.sent && Z.ok; }
     function stand(p) {                                          /* the photograph behind a passage: over the whole screen, or in its window */
-      var last = [].slice.call(bg.querySelectorAll('img')).pop(), src = last && last.getAttribute('src'), now = !moves() || art(), from = door, shut = home(p); door = null;      /* in an article there is no photograph behind the words that could close: it stands in its window at once */
+      var last = [].slice.call(bg.querySelectorAll('img')).pop(), src = last && last.getAttribute('src'), now = !moves() || art() || (calm() && stacked()), from = door, shut = home(p); door = null;      /* in an article, and on a phone, there is no photograph beside the last words that could close: it stands in its window at once */
       if (page.classList.contains('shut') !== shut) { page.classList.toggle('shut', shut); paint(true); }
       if (shut) {
         if (src === W.src && src !== p.img) {                    /* back from the next topic: first into its window, and there the photograph is again the one of this topic */
@@ -637,11 +644,14 @@
        from the line a passage comes in and goes out (R.fade: on a tablet that stands there is much room, and what was read before
        must not stay on the picture); the nearest one is the one that is read, and its picture is the one shown. */
     var R = { h: 0, bar: 0, top: 0, room: 1, fade: 1, line: 0 }, G = null, T = {}, V = { y: 0, t: 0, v: 0 }, ticking = false;
+    var BARE = /^(quiz|score|exam|map|plan)$/;      /* on a phone these have the whole height: no picture above them (reading.css) */
     var TEXT = /^(say|list|table|work|note|think|more|try)$/;      /* what is read as one text: these passages follow each other as paragraphs do, and everything else opens something new and has air above it */
     function measure() {
       var y = roll.scrollTop, base; R.h = roll.clientHeight; page.style.setProperty('--h', R.h + 'px');
       R.eye = above() ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lw')) || 0 : 0;
       R.bar = topEl.offsetHeight; R.top = above() ? front.offsetHeight : R.bar;
+      R.film = calm() && ps[0] && ps[0].k === 'film' ? els[0].querySelector('.les-v').getBoundingClientRect().bottom - roll.getBoundingClientRect().top + y : 0;      /* a page that is read: where its film ends. On a phone its picture stands under the film, and rolls up with it (--fo) */
+      R.fo = R.film && above() ? els[0].offsetHeight - R.bar + 14 : 0; front.style.setProperty('--fo', R.fo + 'px');
       R.room = R.h - R.top; R.line = R.top + (above() ? R.room * 0.45 : calm() ? Math.min(R.room * 0.42, 330) : R.room / 2); R.win = W && (stacked() || art()) ? W.here.getBoundingClientRect().bottom - roll.getBoundingClientRect().top : 0;
       base = roll.getBoundingClientRect().top - y;
       ps.forEach(function (p, i) { var r = (broad(p) ? els[i] : els[i].firstChild).getBoundingClientRect(); p.a = r.top - base; p.z = r.bottom - base; });
@@ -658,7 +668,7 @@
         if (p.of) e.classList.toggle('wait', !!hushed(p));
         if (Math.abs(d) < near) { near = Math.abs(d); best = i; }
       });
-      page.classList.toggle('begun', roll.scrollTop > 30);
+      page.classList.toggle('begun', roll.scrollTop > 30); page.classList.toggle('stuck', roll.scrollTop >= R.fo);
       if (!here && !G && best !== cur) arrive(best, V.v > 1.4);
       if (art() && !T.live) T.live = setTimeout(live, 80);
     }
@@ -696,14 +706,16 @@
     function foot(p) { return p.as ? R.eye : Math.round(Math.max(R.bar + R.h * 0.16, Math.min(R.eye, R.h - (p.z - p.a) - 34))); }
     function opens(p) { var e = document.documentElement; if (R.eye && p && !broad(p) && !home(p)) e.style.setProperty('--lb', foot(p) + 'px'); else e.style.removeProperty('--lb'); }
     /* how far under the top of the screen a passage rests: its middle on the line, or its head under the picture when it is long */
-    function rests(p) { return calm() && p.top ? roof(p) : Math.max(roof(p), R.line - (p.z - p.a) / 2); }      /* on a study page a step begins at the top, as a chapter of a book does */
-    function roof(p) { return R.eye && !home(p) ? foot(p) + 12 : (p.as ? R.top : home(p) && R.win || R.bar) + (stacked() ? 22 : 30); }
+    function rests(p) { return calm() && (p.top || (home(p) && R.win)) ? roof(p) : Math.max(roof(p), R.line - (p.z - p.a) / 2); }      /* on a study page a step begins at the top, as a chapter of a book does, and the end of a topic right under its windows */
+    function roof(p) { return R.eye && !home(p) ? foot(p) + 12 : (p.as || above() && calm() && !BARE.test(p.k) ? R.top : home(p) && R.win || R.bar) + (stacked() ? 22 : 30); }
     /* what is on the line when the page is rolled by y. A step of a study page is read from its first words: from the moment its head
        comes to the line until it is in its place at the top. From there the line goes down over the words, FAST times as fast as they
        roll up, until it is where it always is. So a step that was asked for begins with its own picture, however short its first words are */
     var FAST = 2.6, INTO = 40;
     function reads(y) {
-      var l = y + R.line, h = null; if (calm()) ps.forEach(function (p) { if (p.top && p.a <= l) h = p; });
+      var l = y + R.line, h = null; if (!calm()) return l;
+      if (R.film && y < R.film - R.bar - (stacked() ? 40 : 110)) return Math.min(l, ps[0].z);      /* the film is on until it has rolled away: only then the picture of the first step comes, and the film stops */
+      ps.forEach(function (p) { if (p.top && p.a <= l) h = p; });
       return h ? Math.min(l, h.a + INTO + Math.max(0, y - h.a + rests(h)) * FAST) : l;
     }
     function target(i) {                                         /* where the page rolls to for a passage */
@@ -762,8 +774,19 @@
     function drawBar() { prog.classList.add('new'); prog.innerHTML = at.segs.length > 1 ? at.segs.map(function (s) { return '<button type="button" data-n="' + s.n + '" title="' + esc(s.t) + '" aria-label="' + esc(s.t) + '"><i></i></button>'; }).join('') : ''; drawRail(); }
     function drawRail() {                                        /* the same parts, by name, beside a study page */
       var i = place(at.key);
-      rail.innerHTML = at.segs.length < 2 ? '' : '<p>' + esc(i < 0 ? K.chapterName : 'נושא ' + (i + 1) + ' מתוך ' + ch.lessons.length) + '</p><h2>' + esc(i < 0 ? 'סיום הפרק' : ch.lessons[i].n) + '</h2><ol>' +
+      rail.innerHTML = at.segs.length < 2 ? '' : '<div class="les-rh"><button type="button" class="les-pm" aria-controls="lesParts"><span></span></button><div><p>' + esc(i < 0 ? K.chapterName : 'נושא ' + (i + 1) + ' מתוך ' + ch.lessons.length) + '</p><h2>' + esc(i < 0 ? 'סיום הפרק' : ch.lessons[i].n) + '</h2></div></div><ol id="lesParts">' +
         at.segs.map(function (s) { return '<li><button type="button" data-n="' + s.n + '"><i></i><span>' + esc(s.t) + '</span></button></li>'; }).join('') + '</ol>';
+      railName(K.rail());
+    }
+    function railName(on) {
+      var b = rail.querySelector('.les-pm'), n = on ? 'להסתיר את סרגל ההתקדמות' : 'להציג את סרגל ההתקדמות'; if (!b) return;
+      b.setAttribute('aria-expanded', String(on)); b.setAttribute('aria-label', n); b.title = n;
+    }
+    /* the list closes to its line of dots, and the text takes its room; and back. The choice is kept (campus:look, l). What is read stays where it is */
+    function railOpen(on, byHand) {
+      K.rail(on); railName(on); if (art()) return;
+      page.classList.remove('relaid'); if (byHand && moves()) { void page.offsetWidth; page.classList.add('relaid'); }
+      fits(col); settle(); lid.again();
     }
     function drawToc() {
       if (!toc.hidden) { toc._old = true; return; }              /* not under the hand that is choosing in it */
@@ -896,10 +919,13 @@
     function go(key, n) {
       var b; tocOpen(false); viewOpen(false); K.closeWords(); unword(); if (page.classList.contains('full')) full(false);
       if (at && at.key === key) { glide(first1(n || 0)); return; }
-      halt(); W = null; b = build(key); $('.les-down span').textContent = b.ps[0].k === 'film' && key !== 'open' && key !== 'sum' ? 'לגלול להעמקה' : 'לגלול'; at = { key: key, n: n || 0, segs: b.segs, img: b.img, of: b.of }; ps = b.ps; cur = -1; G = null; ways();
+      halt(); W = null; b = build(key); $('.les-down span').textContent = b.ps[0].k === 'film' && key !== 'open' && key !== 'sum' ? 'לגלול להעמקה' : 'לגלול'; at = { key: key, n: n || 0, segs: b.segs, img: b.img, of: b.of }; ps = b.ps; cur = -1; G = null; ways(); tint();
       prog.classList.toggle('many', at.segs.length > 9); drawBar(); draw(); drawToc(); roll.scrollTop = 0; measure();
       b = first1(at.n); if (b) roll.scrollTop = target(b);
-      page.classList.remove('leap'); arrive(b, false); paint(); if (!root.contains(document.activeElement) || document.activeElement === root) roll.focus({ preventScroll: true });
+      front.style.transition = 'none'; page.classList.remove('leap'); arrive(b, false); paint();
+      getComputedStyle(front).opacity; front.style.transition = '';      /* the place beside the words is there with them, it does not come in over them */
+      if (!root.contains(document.activeElement) || document.activeElement === root) roll.focus({ preventScroll: true });
+      if (calm()) come();                                        /* a page that is read does not wait for its picture */
     }
     function halt() { ps.forEach(function (p) { if (p.stop) p.stop(); }); }
     function fits(el) { [].forEach.call(el.querySelectorAll('.xeq'), fit); [].forEach.call(el.querySelectorAll('.xtblw'), lines); }
@@ -935,6 +961,7 @@
         page.classList.remove('photo'); b = a.getAttribute('data-sim'); post({ show: b, state: st, ms: 900 }); S.now = b; if (!(b in S.left)) S.left[b] = '';
         return;
       }
+      if (t.closest('.les-pm')) { railOpen(!K.rail(), !!e.detail); return; }
       if ((b = t.closest('.les-prog button,.les-rail button'))) { glide(first1(+b.getAttribute('data-n'))); if (e.detail) roll.focus({ preventScroll: true }); return; }      /* after a press by hand the keys go on from passage to passage */
       if (t.closest('[data-down]')) { glide(cur + 1); roll.focus({ preventScroll: true }); return; }
       if ((a = t.closest('.toc a[data-go]'))) {                  /* inside the topic that is open the page only rolls */
@@ -973,14 +1000,14 @@
       else {                                                     /* a phone that was turned, a window that was pulled. Nothing is built anew: the film goes on, the answers stay, and what is read comes back to its line */
         f = p ? (V.y + R.line - p.a) / Math.max(1, p.z - p.a) : 0; wideNow = innerWidth; G = null; spans(); fits(col); measure();
         if (p) roll.scrollTop = !broad(p) && p.z - p.a > R.room * 0.9 && f > 0 && f < 1 ? p.a + (p.z - p.a) * f - R.line : target(cur);
-        opens(p); paint();
+        opens(p); paint(); if (p) scene();
       }
       lid.again(); if (p && p.draw) p.draw();
     }
     /* another way to read was picked (lookShow() in app.js): the same words, answers and film, arranged anew round what is read */
     function turn() {
       if (gone || !at) return;
-      G = null; ways(); spans(); beside(); figures(); ps.forEach(dress); if (art()) { hush(); if (window.CampusDepth) CampusDepth.hide(); } else deep();
+      G = null; ways(); spans(); beside(); figures(); ps.forEach(dress); tint(); if (art()) hush(); if (calm() && window.CampusDepth) CampusDepth.hide(); else deep();
       fits(col); measure(); if (ps[cur]) { roll.scrollTop = target(cur); scene(); } paint(); lid.again();
     }
     root.addEventListener('click', onClick);
@@ -1002,7 +1029,7 @@
     K.words();
 
     return {
-      go: go, word: word, turn: turn,
+      go: go, word: word, turn: turn, tint: tint,
       time: function () { var m = Math.min((Date.now() - t0) / 60000, 60); if (m >= 0.5) t0 = Date.now(); return m; },      /* minutes since it was last asked, once there is something to write */
       end: function () {
         gone = true; halt(); opens(); clearTimeout(T.scene); clearTimeout(T.rest); clearTimeout(T.live); if (RO) RO.disconnect();

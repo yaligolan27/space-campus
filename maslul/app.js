@@ -694,16 +694,17 @@
     try { o = JSON.parse(lookRaw() || 'null'); } catch (e) {}
     function known(list, id) { id = WAS[id] || id; return list.some(function (x) { return x.id === id; }) ? id : list[0].id; }
     o = o || {};
-    return { c: known(LOOKS, o.c), b: known(SKIES, o.b), f: known(FONTS, o.f), m: known(MODES, o.m), r: known(READS, o.r) };
+    return { c: known(LOOKS, o.c), b: known(SKIES, o.b), f: known(FONTS, o.f), m: known(MODES, o.m), r: known(READS, o.r), l: o.l ? 1 : undefined };      /* l: the list of the parts beside a study page is closed */
   }
   function lookShow() {
     var k = lookNow(), day = dayOn(k.m), turned = day !== isDay(), read = R.getAttribute('data-read') || READS[0].id, sky = R.getAttribute('data-sky') || 'none'; LOOK_SEEN = lookRaw();
     R.setAttribute('data-theme', day ? 'light' : 'dark');
-    [['data-look', k.c, 'campus'], ['data-sky', k.b, 'none'], ['data-font', k.f, 'rubik'], ['data-read', k.r, 'page']].forEach(function (x) { if (x[1] === x[2]) R.removeAttribute(x[0]); else R.setAttribute(x[0], x[1]); });
-    if (read !== k.r && LES) LES.turn();                                      /* the topic that is open is arranged anew, and the reader stays where they are */
+    [['data-look', k.c, 'campus'], ['data-sky', k.b, 'none'], ['data-font', k.f, 'rubik'], ['data-read', k.r, 'page'], ['data-rail', k.l ? '0' : '1', '1']].forEach(function (x) { if (x[1] === x[2]) R.removeAttribute(x[0]); else R.setAttribute(x[0], x[1]); });
+    if (LES && read !== k.r) LES.turn(); else if (LES && turned) LES.tint();      /* the topic that is open is arranged anew, and the reader stays where they are */
     if (sky !== k.b) { try { localStorage.removeItem('campus-bg'); } catch (e) {} if (OWN) backdrop(OWN.src, OWN.how, null, true); }      /* the open screen has the new background at once, and no place remembers the one before */
     barColor(); lookMark(k);
     if (!turned) return;
+    if (document.getElementById('glBody')) glBody();                          /* the drawings of the glossary, in the colours of this mode */
     BG.style.transition = 'none';                                             /* the window of the light mode is in its place at once: it glides only from one screen to the next (fx.css) */
     window.dispatchEvent(new Event('resize'));                                /* the two modes are arranged differently: what is measured (the wheel, the sky, a topic) is measured again */
     getComputedStyle(BG).getPropertyValue('--wx'); BG.style.transition = '';
@@ -871,11 +872,11 @@
     if (im.decode) im.decode().then(show, show); else im.onload = im.onerror = show;
   }
   /* The light mode (light.css): the photograph is seen through one round window. eye(): its middle and its radius, null in the dark
-     mode, where only a study page has one; on a wide screen the place where it is going to stand, also while it is still on its way there. On a phone the window opens
+     mode; on a wide screen the place where it is going to stand, also while it is still on its way there. On a phone the window opens
      from above, so the circle is a large one that only its foot is seen of; windowFoot(): it comes down to just above the words,
      however many they are */
   function eye() {
-    if (!isDay() && !APP.querySelector('.les>.doc')) return null;
+    if (!isDay()) return null;
     function px(e, n) { return parseFloat(getComputedStyle(e).getPropertyValue(n)) || 0; }
     var r = px(R, '--wr'), f = r ? 0 : px(R, '--lr');
     return r ? { x: px(R, '--wx') + (R.classList.contains('bar-left') ? R.clientWidth - innerWidth : 0), y: px(R, '--wy'), r: r } : { x: innerWidth / 2, y: px(BG, '--lb') - f, r: f };
@@ -889,12 +890,12 @@
   }
   window.addEventListener('resize', windowFoot);
   /* the way into a topic: the window grows to the reader until it is the whole side of the picture (light.css, "a topic"). The picture of
-     the topic (.les-scene) comes inside it, so on the way it is where the window is. paper: into the middle of an article, where there is no window */
+     the topic (.les-scene) comes inside it, so on the way it is where the window is. paper: into a page that is read, where there is no window */
   function through(paper) {
-    var s = APP.querySelector('.les-scene'), k; if (paper && !still()) onPaper(); if (!s || !isDay()) return;
-    BG.style.removeProperty('--lb'); if (still() || !BG.querySelector('img')) return;
+    var s = APP.querySelector('.les-scene'), k; if (isDay()) BG.style.removeProperty('--lb');
+    if (paper || !s || !isDay() || still() || !BG.querySelector('img')) return;
     k = getComputedStyle(BG); s.style.transition = 'none';
-    if (!paper) ['--wx', '--wy', '--wr', '--lb', '--lw', '--lr', '--pt'].forEach(function (n) { s.style.setProperty(n, k.getPropertyValue(n)); });
+    ['--wx', '--wy', '--wr', '--lb', '--lw', '--lr', '--pt'].forEach(function (n) { s.style.setProperty(n, k.getPropertyValue(n)); });
     s.getBoundingClientRect(); s.removeAttribute('style');
   }
   /* What the screen before leaves here when another one takes its place (go()). Its photograph stays until the next one is
@@ -2041,8 +2042,8 @@
   function glViz() {
     if (glIO) { glIO.disconnect(); glIO = null; }
     var b = document.getElementById('glBody'); if (!b || !GL.pk || !window.IntersectionObserver) return;
-    /* the drawing stands straight on the panel, in the colours of the lesson (?gl=dark, tools/build_hub_apollo.py) */
-    var src = '../hub/' + (GL.pk.domain || C.id) + '-sims/' + GL.pk.slug + '.html?gl=dark#';
+    /* the drawing stands straight on the panel, in the colours of the lesson (?gl=dark or light, tools/build_hub_apollo.py) */
+    var src = '../hub/' + (GL.pk.domain || C.id) + '-sims/' + GL.pk.slug + '.html?gl=' + (isDay() ? 'light&day' : 'dark') + '#';
     glIO = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         var v = e.target, f = v.querySelector('iframe');
@@ -2354,23 +2355,23 @@
     var r = im.getBoundingClientRect(), w = im.offsetWidth, h = im.offsetHeight, W = im.naturalWidth, H = im.naturalHeight, z = r.width / w, s = Math.max(w / W, h / H), at = getComputedStyle(im).objectPosition.split(' ').map(parseFloat);
     return { s: s * z, x: r.left + z * ((w - W * s) * at[0] / 100 + W * s / 2), y: r.top + z * ((h - H * s) * at[1] / 100 + H * s / 2) };
   }
-  function widen(im, ring) {                     /* the first visit: the half of the screen that was pressed widens until it is all of it. Out of a study page it is its round window (ring) that opens */
+  function widen(im) {                           /* the first visit: the half of the screen that was pressed widens until it is all of it */
     var box = im.parentNode.getBoundingClientRect(), a = lies(im), f, g, W, H, o = BG.getBoundingClientRect();
-    function cut(b, at, k) { return ring ? 'circle(' + (b.r / k) + 'px at ' + (W / 2 + (b.x - at.x) / k) + 'px ' + (H / 2 + (b.y - at.y) / k) + 'px)' : 'inset(' + [H / 2 + (b.top - at.y) / k, W / 2 - (b.right - at.x) / k, H / 2 - (b.bottom - at.y) / k, W / 2 + (b.left - at.x) / k].map(function (v) { return v + 'px'; }).join(' ') + ')'; }
+    function cut(b, at, k) { return 'inset(' + [H / 2 + (b.top - at.y) / k, W / 2 - (b.right - at.x) / k, H / 2 - (b.bottom - at.y) / k, W / 2 + (b.left - at.x) / k].map(function (v) { return v + 'px'; }).join(' ') + ')'; }
     BG_TURN++; clearTimeout(BG_OUT); BG_OUT = 0; bare('on'); im.className = 'on'; BG.appendChild(im);
     f = lies(im); g = im.getBoundingClientRect(); W = im.naturalWidth * f.s; H = im.naturalHeight * f.s;
-    [['--x', a.x - f.x + 'px'], ['--y', a.y - f.y + 'px'], ['--s', a.s / f.s], ['--a', cut(ring || box, a, a.s / f.s)], ['--z', cut(ring ? { x: innerWidth / 2, y: innerHeight / 2, r: Math.hypot(innerWidth, innerHeight) / 2 + 60 } : g, f, 1)],      /* the whole photograph is laid out while it moves, so it has no edge on the way */
+    [['--x', a.x - f.x + 'px'], ['--y', a.y - f.y + 'px'], ['--s', a.s / f.s], ['--a', cut(box, a, a.s / f.s)], ['--z', cut(g, f, 1)],      /* the whole photograph is laid out while it moves, so it has no edge on the way */
       ['inset', f.y - H / 2 - o.top + 'px auto auto ' + (f.x - W / 2 - o.left) + 'px'], ['width', W + 'px'], ['height', H + 'px']].forEach(function (v) { im.style.setProperty(v[0], v[1]); });
     im.className = 'on widen';
     setTimeout(function () { im.removeAttribute('style'); im.classList.remove('widen'); }, 540);
   }
-  function lesWay(ch, close, paper) {            /* paper: into the middle of an article, which has no photograph behind it (onPaper()): no window opens on the way */
+  function lesWay(ch, close, paper) {            /* paper: into a page that is read, which has no photograph behind it: its ground comes over this screen (onPaper()), and no window opens on the way */
     var me = WAY = {}, was = !!document.getElementById('main'), d = door(), ms = !was || still() ? 0 : (d.b || d.im) && !isDay() && !paper ? 520 : 160, t;      /* in the light mode the topic itself opens the window on */
     BG_ASKED = true; APP.setAttribute('aria-busy', 'true'); if (was) APP.classList.add('leaving');
-    if (paper) { /* the photograph of this screen stays until the page is here */ }
+    if (paper) onPaper();
     else if (d.b) photo(ch.pic, '', d.b); else if (d.im && d.im.naturalWidth) { if (eye() && eye().r < innerHeight) photo(d.im.getAttribute('src'), '', d.im.parentNode); else widen(d.im); }
     me.out = new Promise(function (ok) { setTimeout(ok, ms); });      /* the words of the screen before are gone */
-    t = setTimeout(function () { me.slow = true; lesWait(ch, close, '<p class="app-load">טוען…</p>'); }, was ? ms + 200 : 0);
+    t = setTimeout(function () { me.slow = true; lesWait(ch, close, '<p class="app-load">טוען…</p>', '', paper); }, was ? ms + 200 : 0);
     LEAVE = function () { clearTimeout(t); WAY = null; APP.classList.remove('leaving'); document.body.classList.remove('in-player', 'in-les'); barColor(); };
     return me;
   }
@@ -2378,20 +2379,20 @@
     var e = document.createElement('div'); BG_TURN++; clearTimeout(BG_OUT); BG_OUT = 0;
     e.className = 'paper'; BG.appendChild(e); e.getBoundingClientRect(); e.classList.add('on');
   }
-  function lesWait(ch, close, html, foot) {      /* its name in the place of the words, over the photograph of the chapter: it is loading, or it did not come */
-    document.body.classList.add('in-player', 'in-les'); barColor(); photo(ch.pic); APP.classList.remove('leaving');
-    APP.innerHTML = '<div class="les over"><div class="les-page photo"><header class="les-top"><a class="les-back backbtn" href="' + esc(close) + '">' + ic('chev', 'flip') + '<span>לפרק ' + ch.num + '</span></a></header>' +
+  function lesWait(ch, close, html, foot, paper) {      /* its name in the place of the words, over the photograph of the chapter or on the ground of a page: it is loading, or it did not come */
+    document.body.classList.add('in-player', 'in-les'); if (!paper) photo(ch.pic); APP.classList.remove('leaving');
+    APP.innerHTML = '<div class="les' + (paper ? '"><div class="les-page doc">' : ' over"><div class="les-page photo">') + '<header class="les-top"><a class="les-back backbtn" href="' + esc(close) + '">' + ic('chev', 'flip') + '<span>לפרק ' + ch.num + '</span></a></header>' +
       '<div class="les-roll"><main class="les-col" id="main"><section class="les-p pho"><div class="les-in"><p class="les-of">' + esc('פרק ' + ch.num + ': ' + ch.short) + '</p>' + html + (foot || '') + '</div></section></main></div></div></div>';
+    barColor();
   }
-  function keep() {                              /* what is seen behind the words of a topic now: its photograph, or that of the chapter when its own is back in its window. Behind a simulation, and in an article, there is none: there the dark paper of the page stays until the next photograph is over it */
-    var p = APP.querySelector('.les:not(.over)>.les-page'), e = p && eye(), im = p && p.matches('.photo') && !(e && (e.x + e.r < 1 || e.y + e.r < 1)) && (p.matches('.shut') ? p.querySelector('.beyond img') : [].slice.call(p.querySelectorAll('.les-bg img.on')).pop());
+  function keep() {                              /* what is seen behind the words of a topic now: its photograph, or that of the chapter when its own is back in its window. Behind a simulation, and on a page that is read, there is none: there the dark ground of the page stays until the next photograph is over it */
+    var p = APP.querySelector('.les:not(.over)>.les-page'), e = p && eye(), im = p && p.matches('.photo:not(.doc)') && !(e && (e.x + e.r < 1 || e.y + e.r < 1)) && (p.matches('.shut') ? p.querySelector('.beyond img') : [].slice.call(p.querySelectorAll('.les-bg img.on')).pop());
     if (!im) {
       if (!p || still()) return;
       if (isDay()) { BG.setAttribute('data-fresh', ''); setTimeout(function () { BG.removeAttribute('data-fresh'); }, 400); }      /* the window of the next screen is there at once: it has nowhere to come from (fx.css) */
       else if (p.matches('.doc')) { BG_TURN++; clearTimeout(BG_OUT); BG_OUT = 0; bare('on'); BG.innerHTML = '<div class="paper on"></div>'; }
       return;
     }
-    if (p.matches('.doc') && !isDay() && !still()) { widen(im, eye()); p.parentNode.classList.add('over'); return; }      /* the round window of a study page opens until it is the whole screen */
     BG_TURN++; clearTimeout(BG_OUT); BG_OUT = 0; BG.className = 'on'; BG.textContent = ''; im.className = 'on kept'; BG.appendChild(im); p.parentNode.classList.add('over');
     setTimeout(function () { im.classList.remove('kept'); }, 760);      /* for as long as the next screen comes (fx.css, the light mode) */
     if (window.CampusDepth) CampusDepth.move(BG, im);
@@ -2419,9 +2420,9 @@
     VIEW.back = cid;                              /* closing the lesson comes back to this chapter */
     function rec(lid) { return lessonRec(state(), cid, lid); }
     function place() { var r = Li < 0 ? {} : rec(key); return at || (!r.done && r.mstep) || 0; }      /* 0: from the top, its film */
-    function draw() { LES.go(key, place()); LEAVE = lesLeave; }
+    function draw() { LES.go(key, place()); LEAVE = lesLeave; barColor(); }
     if (LES && LES.base === base) { draw(); return; }
-    var paper = key !== 'open' && lookNow().r === 'article' && place() > 0, way = lesWay(ch, close, paper);
+    var paper = key !== 'open' && lookNow().r !== 'full', way = lesWay(ch, close, paper);
     Promise.all([pack(cid), courseTerms(cid), lesParts(cid), lesLoad(), way.out]).then(function (got) {
       if (WAY !== way || location.hash !== at0) return;
       var pk = got[0], sys = SP.sys, me = { base: base, cid: cid, course: C.id };
@@ -2440,6 +2441,11 @@
         mark: function (el, seen) { markTerms(el, pk, GL.xt, cid, seen); },
         media: function () { return mdStrip(ch); },
         views: readView(),
+        rail: function (on) {                     /* the list of the parts beside a study page: open or closed */
+          var k = lookNow(); if (on === undefined) return !k.l;
+          k.l = on ? undefined : 1; try { localStorage.setItem(LOOK_KEY, JSON.stringify(k)); } catch (e) {}
+          if (window.CampusSync && window.CampusSync.flush) window.CampusSync.flush(); lookShow();
+        },
         speed: atSpeed, plays: setting('a'),      /* the films of a lesson, as the learner set them */
         sound: function () { return window.CampusFx ? window.CampusFx.control('lnk') : ''; },
         Question: Question, amount: amount, feedback: feedback, showMe: SHOW_ME, window: porthole, rim: rim, lid: lid, wall: SP.sys ? SYS_WALL : C.cat.wall,
@@ -2482,7 +2488,7 @@
       if (e && e.stack) console.error(e.stack);
       lesEnd(); dropLeave(); APP.removeAttribute('aria-busy');
       LEAVE = function () { document.body.classList.remove('in-player', 'in-les'); barColor(); };
-      lesWait(ch, close, '<h1>הפרק לא נטען</h1><p>אולי החיבור נפל לרגע. כדאי לנסות שוב.</p>', '<div class="les-1"><button type="button" class="btn" data-retry>לנסות שוב</button></div>');
+      lesWait(ch, close, '<h1>הפרק לא נטען</h1><p>אולי החיבור נפל לרגע. כדאי לנסות שוב.</p>', '<div class="les-1"><button type="button" class="btn" data-retry>לנסות שוב</button></div>', paper);
       APP.querySelector('[data-retry]').addEventListener('click', function () { route(); });
     });
   }

@@ -179,10 +179,10 @@
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(-satA * D2R);
     ctx.fillStyle = C.a + 'bb'; ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 1;
     ctx.fillRect(-2.5 * s, -0.32 * s, 1.45 * s, 0.64 * s); ctx.strokeRect(-2.5 * s, -0.32 * s, 1.45 * s, 0.64 * s); ctx.fillRect(1.05 * s, -0.32 * s, 1.45 * s, 0.64 * s); ctx.strokeRect(1.05 * s, -0.32 * s, 1.45 * s, 0.64 * s);
-    ctx.fillStyle = '#000'; ctx.fillRect(-s, -s, 2 * s, 2 * s); ctx.fillStyle = 'rgba(255,255,255,0.42)'; ctx.fillRect(-s, -s, 2 * s, 2 * s); ctx.strokeRect(-s, -s, 2 * s, 2 * s);
+    ctx.fillStyle = C.bg; ctx.fillRect(-s, -s, 2 * s, 2 * s); ctx.fillStyle = 'rgba(255,255,255,0.42)'; ctx.fillRect(-s, -s, 2 * s, 2 * s); ctx.strokeRect(-s, -s, 2 * s, 2 * s);
     ctx.fillStyle = C.you; ctx.fillRect(-0.16 * s, -1.3 * s, 0.32 * s, 0.3 * s);                                      // a mark on one face, to make the turn visible
     ctx.rotate(-(wheelA - satA) * D2R);
-    ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(0, 0, 0.62 * s, 0, 7); ctx.fill(); ctx.strokeStyle = C.b; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = C.bg; ctx.beginPath(); ctx.arc(0, 0, 0.62 * s, 0, 7); ctx.fill(); ctx.strokeStyle = C.b; ctx.lineWidth = 3; ctx.stroke();
     ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(-0.62 * s, 0); ctx.lineTo(0.62 * s, 0); ctx.moveTo(0, -0.62 * s); ctx.lineTo(0, 0.62 * s); ctx.stroke();
     ctx.fillStyle = C.b; ctx.beginPath(); ctx.arc(0.62 * s, 0, 4, 0, 7); ctx.fill();
     ctx.restore();
@@ -304,7 +304,7 @@
       var ctx = cv.ctx, w = cv.w, h = cv.h, k, cx = w / 2, cy = h / 2, L = Math.min(w * 0.2, h * 0.34), a = 35 * D2R;
       ctx.clearRect(0, 0, w, h);
       for (k = 0; k < 5; k++) K.arrow(ctx, w * 0.08, h * (0.14 + 0.18 * k), w * 0.92, h * (0.14 + 0.18 * k), C.e + '77', 1.5);
-      ctx.save(); ctx.translate(cx, cy); ctx.rotate(-a); ctx.fillStyle = '#000'; ctx.fillRect(-L, -7, 2 * L, 14); ctx.fillStyle = C.b; ctx.fillRect(0, -7, L, 14); ctx.fillStyle = C.a; ctx.fillRect(-L, -7, L, 14); ctx.restore();
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(-a); ctx.fillStyle = C.bg; ctx.fillRect(-L, -7, 2 * L, 14); ctx.fillStyle = C.b; ctx.fillRect(0, -7, L, 14); ctx.fillStyle = C.a; ctx.fillRect(-L, -7, L, 14); ctx.restore();
       ctx.save(); ctx.strokeStyle = C.c; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(cx, cy, L * 1.25, -a + 0.15, -0.12); ctx.stroke(); ctx.restore();
       K.arrow(ctx, cx + L * 1.25 * Math.cos(0.2), cy - L * 1.25 * Math.sin(0.2), cx + L * 1.25, cy - 2, C.c, 2.5);
     });

@@ -1162,6 +1162,11 @@ html.stage figure.sim:has(.sim-controls :is(input,.sim-btn)) :is(.grab-hint,.orb
   html.full .sim-stage{flex:1 0 max(190px,42vh)}      /* and the drawing is never less than this: on a low screen the controls under it roll */
   html.full .sim-controls{flex:0 1 auto;min-height:0;padding-bottom:18px}
 }
+/* narrow but tall, beside the text of a study page: it says by itself what it shows, under its controls (tells() in maslul/lesson.js) */
+@media(max-width:480px) and (min-height:400px){
+  html.stage:not(.full) .dk-bar{display:flex;align-items:flex-start;min-height:4.6em}
+  html.stage:not(.full) .dk-bar>.sim-readout{-webkit-line-clamp:3;font-size:14.5px;color:var(--muted)}
+}
 /* controls that are more than their room roll, and the last line fades to say so */
 html.full .sim-controls{grid-auto-rows:max-content;align-content:start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
   -webkit-mask-image:linear-gradient(#000 calc(100% - 18px),transparent);mask-image:linear-gradient(#000 calc(100% - 18px),transparent)}
@@ -1181,6 +1186,26 @@ html.full .dk-bar>.sim-readout{display:block;min-height:6em;visibility:visible}
   html.full .dk-bar>.sim-readout{min-height:0}
 }
 @media(prefers-reduced-motion:reduce){html.stage figure.sim{transition:none}}
+/* on the light paper of a study page (the screen says so: st.day), and in the glossary beside it (?gl=light&day): the colours of the drawings, dark enough to be read on it. EMBED_JS changes
+   those that a drawing names by itself */
+html.day :is(.theme-dark,figure.sim){color-scheme:light}      /* the page itself keeps the scheme of its frame, else it is painted and not clear */
+html.day,html.day .theme-dark,html.day figure.sim{
+  --bg:#EEF2F7;--bg2:#E2E8F1;--panel:#FFFFFF;--panel-3:#DFE6F0;--line:#B4C0D4;--sky:#EEF2F7;--sky-sunk:#EEF2F7;--sheet:#FFFFFF;
+  --hair:rgba(20,27,61,.12);--hair-2:rgba(20,27,61,.24);--lip:rgba(255,255,255,.8);--shadow:rgba(40,44,70,.22);
+  --text:#141B3D;--ink-2:#353E63;--muted:#56608A;
+  --star:#E0950C;--star-hot:#7A4A00;--star-deep:#C88A00;--on-star:#FFFFFF;--flare:#A9371B;--ice:#1F4BD0;
+  --a:#2580C4;--b:#DE5B22;--c:#12916C;--d:#D9446D;--e:#7E58D6;--you:#E0950C;      /* words in these colours are drawn darker (ink) */
+  --accent:#1F4BD0;--ok:#0F8A50;--bad:#BD2E45
+}
+html.day :is(.ctl-val,.sim-readout b){color:#875000}
+html.day .ctl input[type=range]{accent-color:#B87000}      /* deep enough for the browser to draw the rest of the track light: with a paler one it draws it black */
+@media (pointer:coarse){
+  html.day .ctl input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--star) var(--fill,0%),rgba(20,27,61,.16) var(--fill,0%))}
+  html.day .ctl input[type=range]::-moz-range-track{background:rgba(20,27,61,.16)}
+}
+html.day .dk-note{background:rgba(255,255,255,.96);box-shadow:0 6px 24px rgba(40,44,70,.16)}
+html.day :is(.view-toggle,.orbit-hint,.grab-hint){background:rgba(255,255,255,.88)}
+html.day .view-btn[aria-pressed="true"]{color:#141B3D}
 /* a drawing inside a card of the glossary (the address carries ?gl=light or ?gl=dark, the theme of the screen around it):
    as the chapter pages drew it (.gl-viz in campus.css), straight on the card with no box of its own, small, its controls
    in small type; and in the colours of the screen, so in the light theme its lines are dark on the light card */
@@ -1224,12 +1249,12 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
 (function () {
   var id = decodeURIComponent(location.hash.slice(1)), fig = document.getElementById('fig');
   var gl = /[?&]gl=(light|dark)(&|$)/.exec(location.search);       /* a drawing inside a card of the glossary, in the theme of the screen */
-  if (gl) document.documentElement.className = 'gl gl-' + gl[1];
+  if (gl) document.documentElement.className = 'gl gl-' + gl[1] + (/[?&]day(&|$)/.test(location.search) ? ' day' : '');
   function post(m) { try { if (window.parent !== window) window.parent.postMessage(m, '*'); } catch (e) {} }
   function mode(n) { return new RegExp('[?&]' + n + '(=|&|$)').test(location.search); }
   /* words that stand at the very edge of a drawing move in by the few pixels that would have been cut off them. Words that follow
      something out of the picture leave with it: the further out, the weaker the pull, so nothing jumps */
-  var pen = CanvasRenderingContext2D.prototype, write = pen.fillText;
+  var pen = CanvasRenderingContext2D.prototype, write = pen.fillText, root = document.documentElement;
   function pull(out, most) { return out <= 0 ? 0 : out <= most ? out : Math.max(0, 2 * most - out); }
   pen.fillText = function (s, x, y, most) {
     var T = this.getTransform();
@@ -1239,8 +1264,63 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
       if (!a || !z) x += a - z;
       y += pull(m.actualBoundingBoxAscent - Y, 16) || -pull(Y + m.actualBoundingBoxDescent - this.canvas.height / T.d, 8);
     }
-    return most === undefined ? write.call(this, s, x, y) : write.call(this, s, x, y, most);
+    if (!light(this)) return most === undefined ? write.call(this, s, x, y) : write.call(this, s, x, y, most);
+    var was = this.fillStyle, line = this.strokeStyle, w = this.lineWidth, j = this.lineJoin, dash = this.getLineDash();
+    this.strokeStyle = 'rgba(238,242,247,.8)'; this.lineWidth = 3.5; this.lineJoin = 'round'; this.setLineDash([]); halo.call(this, s, x, y, most === undefined ? 1e4 : most);
+    this.strokeStyle = line; this.lineWidth = w; this.lineJoin = j; this.setLineDash(dash);
+    this.fillStyle = ink(was, 4.5, 1); write.call(this, s, x, y, most === undefined ? 1e4 : most); this.fillStyle = was;
   };
+  /* On the light paper of a study page (html.day). A drawing takes most of its colours from the engine, which has a set of them
+     for paper (EMBED_CSS). What it names by itself was chosen for the night: there white is ink here, a pale colour gets darker
+     until it can be seen, a dark plate under words is a light one, and words have a thin edge of paper, as on a printed map, for
+     those that stand on a photograph. What is dark because the thing itself is dark stays so: the night side of the Earth, a body
+     in the shade, a grey pixel, black paint. */
+  var halo = pen.strokeText, INK = {}, grid, made = {};      /* made: what the path that is being built is made of */
+  [['beginPath'], ['rect', 'box'], ['roundRect', 'box'], ['arcTo', 'box'], ['quadraticCurveTo', 'box'], ['arc', 'round'], ['ellipse', 'round']].forEach(function (q) {
+    var own = pen[q[0]]; if (own) pen[q[0]] = function () { if (q[1]) made[q[1]] = true; else made = {}; return own.apply(this, arguments); };
+  });
+  function light(c) { return root.classList.contains('day') && c.canvas.isConnected; }
+  function lum(r, g, b) { function f(v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); } return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); }
+  function part(s) {      /* a colour as a canvas gives it back: #rrggbb, or rgba(r, g, b, a) */
+    if (s.charAt(0) === '#') return [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16), 1];
+    var m = /rgba?[(]([^)]+)[)]/.exec(s); return m ? m[1].split(',').map(Number).concat(1).slice(0, 4) : null;
+  }
+  function ink(s, need, words) {      /* need: how strongly it has to stand out from the paper */
+    if (typeof s !== 'string') return s;
+    var k = s + need, c, m, i; if (k in INK) return INK[k];
+    if (!grid) grid = getComputedStyle(root).getPropertyValue('--line').trim().toLowerCase();
+    c = part(s); if (!c || !c[3] || s === grid) return (INK[k] = s);      /* the lines of a grid stay as quiet as the engine means them */
+    var grey = Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]) < 46, a = c[3];
+    for (i = 0; i < 24 && 0.93 / (lum(c[0], c[1], c[2]) + 0.05) < need; i++) {
+      if (grey) { c = [20, 27, 61]; break; }
+      m = Math.min(c[0], c[1], c[2]); c = [c[0] * 0.92, c[1] * 0.9, Math.max(0, c[2] - (m > 60 ? 16 : 0)) * 0.92];
+    }
+    if (words) a = Math.max(a, 0.72);
+    return (INK[k] = 'rgba(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ',' + a + ')');
+  }
+  /* the ground of a thing. is: 'box' = a plate, 'high' = a black field higher than a few lines of words, '' = a body or a shade of any other shape */
+  function plate(s, is) {
+    if (typeof s !== 'string') return s;
+    var k = s + '|' + is, c; if (k in INK) return INK[k];
+    c = part(s); if (!c || !c[3]) return (INK[k] = s);
+    var hi = Math.max(c[0], c[1], c[2]), lo = Math.min(c[0], c[1], c[2]), a = c[3], own = c[0] === 20 && c[1] === 27 && c[2] === 61;      /* own: the ink of the engine */
+    if (hi < 66 && a > 0.3 && !own) {
+      if (a >= 0.95) { if (is && hi > 15 && lo > 3 && lo < 48 && hi - lo > 3) s = '#DAE2EE'; }      /* greys, deep reds and black are what a picture shows */
+      else if (is === 'high' && !hi || !is && a < 0.45) s = 'rgba(20,27,61,' + a * 0.26 + ')';      /* a shadow that falls on paper */
+      else if (is || a > 0.8) s = 'rgba(238,242,247,' + (is === 'high' ? a : Math.max(0.82, a)) + ')';
+    } else if (hi - lo < 46 && hi > 170 && a < 0.95) s = 'rgba(20,27,61,' + (a < 0.6 ? a * 0.7 : a) + ')';
+    return (INK[k] = s);
+  }
+  [['stroke', 'strokeStyle', function (s) { return ink(s, 2.4); }], ['strokeRect', 'strokeStyle', function (s) { return ink(s, 2.4); }],
+    ['fill', 'fillStyle', function (s) { return plate(s, made.box && !made.round ? 'box' : ''); }],
+    ['fillRect', 'fillStyle', function (s, q) { return plate(s, Math.abs(q[3]) > 40 ? 'high' : 'box'); }]].forEach(function (q) {
+    var own = pen[q[0]];
+    pen[q[0]] = function () {
+      if (!light(this)) return own.apply(this, arguments);
+      var was = this[q[1]], now = q[2](was, arguments); if (now === was) return own.apply(this, arguments);
+      this[q[1]] = now; own.apply(this, arguments); this[q[1]] = was;
+    };
+  });
   if (mode('stage')) {      /* the stage of a lesson: the screen says which simulation is shown and in what state (Campus.stage) */
     var box = document.createElement('div'); box.id = 'stage'; fig.replaceWith(box);
     document.documentElement.classList.add('fill', 'stage');
@@ -1252,6 +1332,7 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
       if ('ready' in d) st.ready(d.ready);
       if ('show' in d) st.show(d.show, d.state, d.ms, d.fresh, d.ask);
       if ('rest' in d) st.rest(d.rest);
+      if ('day' in d) st.day(!!d.day);
     });
     /* the frame stands inside the text that rolls (maslul/lesson.js), so a wheel or a finger over the simulation rolls the lesson
        by itself. The keys that go from passage to passage are handed over, also when the hand is on the simulation */
