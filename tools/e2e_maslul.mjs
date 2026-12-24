@@ -466,6 +466,32 @@ if (on('4b', 'a low window')) {
     check(at + ': no errors', !v.errors.length, v.errors.join(' | '));
     await v.ctx.close();
   }
+  /* a phone held sideways: the question of the first visit stood on the names of the courses, and the button of a chapter with many
+     topics was under the window, on a page that a finger could not roll (24.12) */
+  const v = await open('/maslul/#/', { width: 844, height: 390 }), p = v.page;
+  await p.waitForSelector('main.pick .win img');
+  const r = await p.evaluate(() => { const top = (e) => e.getBoundingClientRect(); return { under: Math.min(...[...document.querySelectorAll('.pick .win h2')].map((e) => top(e).top)) - top(document.querySelector('.pick h1')).bottom, btn: Math.max(...[...document.querySelectorAll('.pick .win .btn')].map((e) => top(e).bottom)) - innerHeight }; });
+  check('a phone held sideways: the question of the first visit stands above the names of the courses, with their buttons in sight', r.under >= 0 && r.btn <= 0, J(r));
+  const low = [];
+  for (const c of CATALOG.filter((e) => e.status === 'live')) {
+    await p.evaluate((x) => { location.hash = '#/course/' + x; }, c.id); await p.waitForSelector('.chs .on');
+    for (let i = 0, n = await p.locator('.chs button').count(); i < n; i++) {
+      await p.evaluate((k) => { const b = document.querySelectorAll('.chs button')[k]; if (!b.classList.contains('on')) b.click(); }, i);
+      await p.waitForFunction((k) => document.querySelectorAll('.chs button')[k].classList.contains('on'), i, { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(80);
+      const q = await p.evaluate(() => { const b = document.querySelector('.course .acts'); return b ? Math.round(b.getBoundingClientRect().bottom - innerHeight) : 0; });
+      if (q > 0) low.push(c.id + ' ' + (i + 1) + ': ' + q);
+    }
+  }
+  check('a phone held sideways: every chapter of every course has its button in sight', !low.length, low.join(' | '));
+  check('a phone held sideways: no errors', !v.errors.length, v.errors.join(' | '));
+  /* the narrowest phone there is (and an iPhone with enlarged display): the week beside the Moon was wider than the screen */
+  await p.setViewportSize({ width: 320, height: 568 }); const side = [];
+  for (const h of ['#/', '#/practice', '#/me', '#/settings', '#/course/apollo']) {
+    await p.evaluate((x) => { location.hash = x; }, h); await p.waitForTimeout(400);
+    const w = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); if (w > 0) side.push(h + ' ' + w);
+  }
+  check('the narrowest phone, 320: no screen of the menu is wider than the window', !side.length, side.join(' | '));
+  await v.ctx.close();
 }
 
 /* ---------- 5. a topic: one scroll, from its film to its quiz ---------- */
