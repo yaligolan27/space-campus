@@ -35,7 +35,7 @@ def film(name):
 
 
 def clean(s): return re.sub(r"\s+", " ", re.sub(r"\|\w+\||\{[^}]*\}", "", s)).strip()
-def spoken(s): return re.sub(r"\s+", " ", re.sub(r"\|\w+\|", "", re.sub(r"[א-ת\"׳']+\{([^}]*)\}", r"\1", s))).strip()      # word{sound}: a word that the Hebrew voice must be told how to say
+def spoken(s): return re.sub(r"\s+", " ", re.sub(r"\|\w+\|", "", re.sub(r"[א-ת\"׳'A-Za-z0-9]+\{([^}]*)\}", r"\1", s))).strip()      # word{sound}: a word that the Hebrew voice must be told how to say
 
 
 # ---- the text and what was heard, as plain letters: numbers in words, and in Hebrew the spellings of one sound taken as one ----

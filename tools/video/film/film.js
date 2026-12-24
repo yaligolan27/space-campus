@@ -256,7 +256,7 @@
     api.setState = function (s) { if (s.press) { if (!I.press[s.press]) throw new Error('no button ' + s.press + ' in ' + id); I.press[s.press](); } I.states.forEach(function (f) { f(s); }); I.dirty = true; };
     api.glide = api.setState; DEFS[id](api.host, api); return I;
   }
-  /* F.sim(id, { st: keys of the state, rot: keys {yaw, pitch}, w, h: the size it thinks it has, box: [x, y, w, h] where it goes in the frame, crop: [x, y, w, h] the part of it to show, in its own size, a: the moment it starts })
+  /* F.sim(id, { st: keys of the state, rot: keys {yaw, pitch}, w, h: the size it thinks it has, box: [x, y, w, h] where it goes in the frame, crop: [x, y, w, h] the part of it to show, in its own size, fade: [left, right, top, bottom] how many pixels of the box melt into what stands behind it, a: the moment it starts })
      A key's state is given to the simulation as a link in the text would give it; numbers glide. A state that does not change is given once. */
   F.sim = function (id, o) {
     o = o || {}; var w = o.w || 576, h = o.h || 324, box = o.box || [150, 14, 1620, 911], a = at(o.a == null ? cur.a : o.a), k = cur.n + ':' + id + (o.k || ''), I = INS[k], den = box[2] / (o.crop ? o.crop[2] : w) * R, now = Math.round(T * 30), n, was; if (T < a) a = T;
@@ -266,8 +266,18 @@
     /* everything between the last frame and this one happens here too, without the expensive picture, so a film cut into parts has no seams */
     for (n = I.n + 1; n <= now; n++) { give(n / 30); I.loops.forEach(function (f) { f(1 / 30, n / 30); }); if (n < now && I.dirty && I.loops.length) { was = window.Sat3.draw; window.Sat3.draw = none; I.draw(); window.Sat3.draw = was; I.dirty = false; } }
     I.n = now; I.draw(); I.dirty = false; x.save(); x.globalAlpha *= o.al == null ? 1 : o.al; x.imageSmoothingQuality = 'high';
-    if (o.crop) x.drawImage(I.c, o.crop[0] * den, o.crop[1] * den, o.crop[2] * den, o.crop[3] * den, box[0], box[1], box[2], box[3]); else x.drawImage(I.c, box[0], box[1], box[2], h * den / R); x.restore(); return I;
+    if (o.fade) soft(I.c, o.crop.map(function (v) { return v * den; }), box, o.fade); else if (o.crop) x.drawImage(I.c, o.crop[0] * den, o.crop[1] * den, o.crop[2] * den, o.crop[3] * den, box[0], box[1], box[2], box[3]); else x.drawImage(I.c, box[0], box[1], box[2], h * den / R); x.restore(); return I;
   };
+
+  /* a part of a picture whose edges melt into the background */
+  function soft(c, from, box, f) {
+    var q = soft.c || (soft.c = document.createElement('canvas')), y = q.getContext('2d'), w = Math.ceil(box[2] * R), h = Math.ceil(box[3] * R); if (q.width !== w || q.height !== h) { q.width = w; q.height = h; }
+    y.globalCompositeOperation = 'source-over'; y.clearRect(0, 0, w, h); y.imageSmoothingQuality = 'high'; y.drawImage(c, from[0], from[1], from[2], from[3], 0, 0, w, h); y.globalCompositeOperation = 'destination-out';
+    f.forEach(function (d, i) {
+      if (!d) return; var up = i > 1, far = i % 2, n = up ? h : w, a = far ? n : 0, b = far ? n - d * R : d * R, g = up ? y.createLinearGradient(0, a, 0, b) : y.createLinearGradient(a, 0, b, 0);
+      g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); y.fillStyle = g; if (up) y.fillRect(0, Math.min(a, b), w, d * R); else y.fillRect(Math.min(a, b), 0, d * R, h);
+    }); x.drawImage(q, box[0], box[1], box[2], box[3]);
+  }
 
   /* ---- the captions: Hebrew. One line, large, below y = 975, where scenes put nothing (films before 24.12.2026 have two smaller lines) ---- */
   function captions(t) {
