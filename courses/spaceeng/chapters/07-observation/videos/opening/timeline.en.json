@@ -1,0 +1,821 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "screen": "he",
+ "duration": 333.89,
+ "voice": "VoxCPM2 (OpenBMB, Apache-2.0), a narrator made from a description in words",
+ "rows": [
+  {
+   "id": "o1",
+   "t": 0.7,
+   "d": 21.345,
+   "off": 0,
+   "file": "o1-en-5c6fcb-be895c51-7.wav",
+   "cues": {
+    "satellite": 3.548,
+    "moment": 17.218,
+    "telescope": 21.012
+   },
+   "say": "In six chapters we built a whole satellite. It has an orbit, engines and electricity. It knows where it is facing, it does not get too hot, and it can talk to the ground. All of this was for one moment: the moment when light from the ground enters its telescope.",
+   "cap": "בשישה פרקים בנינו לוויין שלם. יש לו מסלול, מנועים וחשמל. הוא יודע לאן הוא פונה, לא מתחמם מדי, ומדבר עם הקרקע. כל זה נועד לרגע אחד: הרגע שבו אור מהקרקע נכנס אל הטלסקופ שלו."
+  },
+  {
+   "id": "o2",
+   "t": 23.345,
+   "d": 16.115,
+   "off": 0,
+   "file": "o2-en-5c6fcb-aba237c1-7.wav",
+   "cues": {
+    "title": 24.283,
+    "sees": 30.666,
+    "decides": 32.633,
+    "clouds": 37.094
+   },
+   "say": "This is chapter seven: satellites that look at the Earth. We will find out what a satellite sees from space, what decides how small a thing it can see, and how it sees through clouds, and even at night.",
+   "cap": "זה פרק 7: לווייני תצפית וחישה מרחוק. נגלה מה לוויין רואה מהחלל, מה קובע כמה קטנים הדברים שהוא יכול לראות, ואיך הוא רואה דרך עננים, ואפילו בלילה."
+  },
+  {
+   "id": "w1",
+   "t": 40.96,
+   "d": 24.45,
+   "off": 0,
+   "file": "w1-en-5c6fcb-daedbaee-7.wav",
+   "cues": {
+    "yet": 47.785,
+    "dry": 50.59,
+    "fire": 52.339,
+    "water": 56.961,
+    "picture": 62.195
+   },
+   "say": "Why does it matter? Because from up there you can see what nobody on the ground has seen yet. Which field is starting to dry out. Where the fire is, behind its own smoke. Which streets are under water, while the clouds are still over the city. And all of it in one picture, without sending anybody there.",
+   "cap": "למה זה חשוב? כי מלמעלה אפשר לראות דברים שאף אחד על הקרקע עוד לא ראה. איזה שדה מתחיל להתייבש. איפה האש, מאחורי העשן שלה. אילו רחובות מוצפים, כשהעננים עדיין מעל העיר. והכול בתמונה אחת, בלי לשלוח לשם אף אחד."
+  },
+  {
+   "id": "h1",
+   "t": 66.81,
+   "d": 14.13,
+   "off": 0,
+   "file": "h1-en-5c6fcb-38a5e9c2-7.wav",
+   "cues": {
+    "kilometres": 71.208,
+    "car": 75.329,
+    "rice": 77.694
+   },
+   "say": "And it is not easy. The satellite is seven hundred kilometres above the ground. From there, a whole car is as small as a grain of rice that lies one kilometre away from you.",
+   "cap": "וזה לא קל. הלוויין נמצא 700 קילומטרים מעל הקרקע. משם, מכונית שלמה נראית קטנה כמו גרגר אורז שמונח במרחק קילומטר מכם."
+  },
+  {
+   "id": "h2",
+   "t": 82.54,
+   "d": 23.625,
+   "off": 0,
+   "file": "h2-en-5c6fcb-d7a572e5-7.wav",
+   "cues": {
+    "still": 85.121,
+    "kilometres": 89.232,
+    "thousandth": 96.782,
+    "air": 102.199,
+    "cloud": 104.908
+   },
+   "say": "And the satellite never stands still. The ground runs under it at almost seven kilometres every second. So every point on the ground is in front of the camera for less than a thousandth of a second. And on the way up, its light has to cross the air. And often, there is a cloud in the way.",
+   "cap": "והלוויין אף פעם לא עומד במקום. הקרקע רצה מתחתיו, כמעט 7 קילומטרים בכל שנייה. לכן כל נקודה על הקרקע נמצאת מול המצלמה פחות מאלפית שנייה. ובדרך למעלה, האור שלה חייב לעבור דרך האוויר. ולא פעם, ענן עומד בדרך."
+  },
+  {
+   "id": "h3",
+   "t": 107.665,
+   "d": 9.965,
+   "off": 0,
+   "file": "h3-en-5c6fcb-0bce0bf6-7.wav",
+   "cues": {
+    "q1": 111.042,
+    "q2": 114.428
+   },
+   "say": "So the chapter has two questions. What does a satellite see from space? And what decides how small a thing it can see?",
+   "cap": "אלה שתי השאלות של הפרק. מה לוויין רואה מהחלל? ומה קובע כמה פרטים הוא יכול לראות?"
+  },
+  {
+   "id": "b1",
+   "t": 119.53,
+   "d": 39.61,
+   "off": 0,
+   "file": "b1-en-5c6fcb-8c2cc6bd-7.wav",
+   "cues": {
+    "train": 125.014,
+    "cows": 128.305,
+    "phone": 131.831,
+    "small": 136.611,
+    "spot": 141.164,
+    "light": 143.164,
+    "smeared": 148.393,
+    "dusty": 150.751,
+    "window": 158.348
+   },
+   "say": "One picture answers both. It is evening, and you are on a train. In a field outside there are some cows, and you want to take a photo of them with your phone. What can go wrong? The lens of the phone is small, so a cow that stands far away becomes a brown spot. There is little light, and the train is moving, so the photo is dark, or smeared. The window is dusty, so everything looks grey. And you can only take a photo of what passes in front of your window.",
+   "cap": "תמונה אחת עונה על שתיהן. ערב, ואתם נוסעים ברכבת. בשדה שבחוץ עומדות כמה פרות, ואתם רוצים לצלם אותן בטלפון. מה יכול להשתבש? העדשה של הטלפון קטנה, ולכן פרה שעומדת רחוק הופכת לכתם חום. יש מעט אור, והרכבת נוסעת, ולכן התמונה חשוכה, או מרוחה. החלון מאובק, ולכן הכול נראה אפור. ואפשר לצלם רק מה שעובר מול החלון שלכם."
+  },
+  {
+   "id": "b2",
+   "t": 160.74,
+   "d": 23.37,
+   "off": 0,
+   "file": "b2-en-5c6fcb-34e38d7c-7.wav",
+   "cues": {
+    "dark": 162.503,
+    "light": 167.367,
+    "dirty": 174.078,
+    "smeared": 179.293,
+    "weakest": 180.786
+   },
+   "say": "And when it is completely dark outside, you see nothing at all, unless you bring your own light. Now notice one more thing. A better lens will not help, if the window is dirty. A clean window will not help, if the photo is smeared. The weakest part decides what you see in the picture.",
+   "cap": "וכשבחוץ חושך מוחלט, לא רואים כלום, אלא אם מביאים אור משלכם. ועכשיו שימו לב לעוד דבר. עדשה טובה יותר לא תעזור, אם החלון מלוכלך. חלון נקי לא יעזור, אם התמונה מרוחה. החלק החלש ביותר קובע מה רואים בתמונה."
+  },
+  {
+   "id": "b3",
+   "t": 186.71,
+   "d": 26.235,
+   "off": 0,
+   "file": "b3-en-5c6fcb-90dcb998-7.wav",
+   "cues": {
+    "same": 188.884,
+    "mirror": 191.666,
+    "orbit": 195.859,
+    "air": 198.445,
+    "strip": 203.092,
+    "radar": 212.111
+   },
+   "say": "A satellite has exactly the same problems. Its lens is a mirror, only twenty centimetres wide. The train is its orbit. The dusty window is the air, and the clouds. What passes in front of the window is one strip of ground, sixty kilometres wide. And in the dark, another kind of satellite brings its own light. It is called radar.",
+   "cap": "ללוויין יש בדיוק אותן בעיות. העדשה שלו היא מראה ברוחב 20 סנטימטרים בלבד. הרכבת היא המסלול שלו. החלון המאובק הוא האוויר, והעננים. מה שעובר מול החלון הוא פס אחד של קרקע, ברוחב 60 קילומטרים. ובחושך, לוויין מסוג אחר מביא איתו אור משלו. קוראים לזה מכ\"ם."
+  },
+  {
+   "id": "t1",
+   "t": 214.745,
+   "d": 39.32,
+   "off": 0,
+   "file": "t1-en-5c6fcb-798bdb84-7.wav",
+   "cues": {
+    "part": 217.757,
+    "n1": 219.627,
+    "n2": 225.466,
+    "n3": 230.267,
+    "n4": 237.321,
+    "n5": 242.097,
+    "n6": 248.676
+   },
+   "say": "Every topic in this chapter is a part of this picture. First, the light itself, and what its colours tell us about a field. Second, the lens: how small a thing we can see. Third, the train that never stops, and how to get a clean picture in such a short moment. Fourth, the window: what the air does to the picture. Fifth, the tracks: how to cover the whole world, strip after strip. And sixth, the light we bring with us, to see at night and through clouds.",
+   "cap": "כל נושא בפרק הוא חלק מהתמונה הזאת. הנושא הראשון הוא האור עצמו, ומה הצבעים שלו מספרים על השדה. השני הוא העדשה: כמה קטנים הדברים שאפשר לראות. השלישי הוא הרכבת שלא עוצרת, ואיך מקבלים תמונה נקייה ברגע כל כך קצר. הרביעי הוא החלון: מה האוויר עושה לתמונה. החמישי הוא המסילה: איך מכסים את כל העולם, פס אחרי פס. והשישי הוא האור שמביאים איתנו, כדי לראות בלילה ודרך עננים."
+  },
+  {
+   "id": "e1",
+   "t": 255.465,
+   "d": 27.655,
+   "off": 0,
+   "file": "e1-en-5c6fcb-f560cff9-7.wav",
+   "cues": {
+    "seventies": 259.471,
+    "fleming": 260.313,
+    "map": 265.487,
+    "landsat": 270.691,
+    "bright": 282.436
+   },
+   "say": "And now, a riddle. In the nineteen seventies, Betty Fleming, a researcher in Canada, was looking for things that are not on any map. She did not go out to sea. She looked at pictures from Landsat one, the first satellite that was built to photograph the continents. And there, in the open sea, twenty kilometres from the coast, a few points were too bright.",
+   "cap": "ועכשיו, חידה. בשנות ה-70 חיפשה Betty Fleming, חוקרת מקנדה, דברים שאין על אף מפה. היא לא יצאה לים. היא עברה על תמונות של Landsat 1, הלוויין הראשון שנבנה כדי לצלם את היבשות. ושם, בלב הים, 20 קילומטרים מהחוף, היו כמה נקודות בהירות מדי."
+  },
+  {
+   "id": "e2",
+   "t": 284.62,
+   "d": 23.53,
+   "off": 0,
+   "file": "e2-en-5c6fcb-991131d1-7.wav",
+   "cues": {
+    "check": 288.24,
+    "rock": 289.56,
+    "island": 295.53,
+    "eighty": 301.14,
+    "smaller": 303.88,
+    "how": 306.21
+   },
+   "say": "In nineteen seventy-six, a team went there to check, and found a rock, forty-five metres long. They named it after the satellite: Landsat Island. But here is the strange part. Every pixel in those pictures was eighty metres wide. The island is smaller than one pixel. So how did the satellite find it?",
+   "cap": "ב-1976 הגיע לשם צוות כדי לבדוק, ומצא סלע שאורכו 45 מטרים. קראו לו על שם הלוויין: האי לנדסאט. אבל יש כאן משהו מוזר. רוחבו של כל פיקסל בתמונות האלה היה 80 מטרים. האי קטן מפיקסל אחד. אז איך הלוויין מצא אותו?"
+  },
+  {
+   "id": "f1",
+   "t": 310.75,
+   "d": 21.14,
+   "off": 0,
+   "file": "f1-en-5c6fcb-f33d96b9-7.wav",
+   "cues": {
+    "back": 312.866,
+    "answer": 316.098,
+    "first": 318.448,
+    "nobody": 330.009
+   },
+   "say": "At the end of the chapter we will come back to this island, and you will have the answer. And now, to the first topic. The light that comes back from a field has more in it than our eyes can see. So what does a field look like, in a colour that nobody has ever seen?",
+   "cap": "בסוף הפרק נחזור אל האי הזה, ותהיה לכם תשובה. ועכשיו לנושא הראשון. באור שחוזר מהשדה יש יותר ממה שהעיניים שלנו רואות. אז איך נראה שדה, בצבע שאף אחד מעולם לא ראה?"
+  }
+ ],
+ "caps": [
+  [
+   0.62,
+   5.193,
+   [
+    "בשישה פרקים בנינו לוויין שלם."
+   ]
+  ],
+  [
+   5.193,
+   8.777,
+   [
+    "יש לו מסלול, מנועים וחשמל."
+   ]
+  ],
+  [
+   8.777,
+   15.811,
+   [
+    "הוא יודע לאן הוא פונה, לא מתחמם מדי, ומדבר עם הקרקע."
+   ]
+  ],
+  [
+   15.811,
+   18.33,
+   [
+    "כל זה נועד לרגע אחד:"
+   ]
+  ],
+  [
+   18.33,
+   22.395,
+   [
+    "הרגע שבו אור מהקרקע נכנס אל הטלסקופ שלו."
+   ]
+  ],
+  [
+   23.265,
+   29.931,
+   [
+    "זה פרק 7: לווייני תצפית וחישה מרחוק."
+   ]
+  ],
+  [
+   29.931,
+   32.633,
+   [
+    "נגלה מה לוויין רואה מהחלל,"
+   ]
+  ],
+  [
+   32.633,
+   35.978,
+   [
+    "מה קובע כמה קטנים הדברים שהוא יכול לראות,"
+   ]
+  ],
+  [
+   35.978,
+   39.81,
+   [
+    "ואיך הוא רואה דרך עננים, ואפילו בלילה."
+   ]
+  ],
+  [
+   40.88,
+   43.155,
+   [
+    "למה זה חשוב?"
+   ]
+  ],
+  [
+   43.155,
+   48.074,
+   [
+    "כי מלמעלה אפשר לראות דברים שאף"
+   ]
+  ],
+  [
+   48.074,
+   49.919,
+   [
+    "אחד על הקרקע עוד לא ראה."
+   ]
+  ],
+  [
+   49.919,
+   51.909,
+   [
+    "איזה שדה מתחיל להתייבש."
+   ]
+  ],
+  [
+   51.909,
+   55.386,
+   [
+    "איפה האש, מאחורי העשן שלה."
+   ]
+  ],
+  [
+   55.386,
+   61.444,
+   [
+    "אילו רחובות מוצפים, כשהעננים עדיין מעל העיר."
+   ]
+  ],
+  [
+   61.444,
+   65.76,
+   [
+    "והכול בתמונה אחת, בלי לשלוח לשם אף אחד."
+   ]
+  ],
+  [
+   66.73,
+   68.833,
+   [
+    "וזה לא קל."
+   ]
+  ],
+  [
+   68.833,
+   74.7,
+   [
+    "הלוויין נמצא 700 קילומטרים מעל הקרקע."
+   ]
+  ],
+  [
+   74.7,
+   75.337,
+   [
+    "משם,"
+   ]
+  ],
+  [
+   75.337,
+   78.634,
+   [
+    "מכונית שלמה נראית קטנה כמו גרגר אורז"
+   ]
+  ],
+  [
+   78.634,
+   81.29,
+   [
+    "שמונח במרחק קילומטר מכם."
+   ]
+  ],
+  [
+   82.46,
+   86.568,
+   [
+    "והלוויין אף פעם לא עומד במקום."
+   ]
+  ],
+  [
+   86.568,
+   92.075,
+   [
+    "הקרקע רצה מתחתיו, כמעט 7 קילומטרים בכל שנייה."
+   ]
+  ],
+  [
+   92.075,
+   95.971,
+   [
+    "לכן כל נקודה על הקרקע נמצאת מול"
+   ]
+  ],
+  [
+   95.971,
+   98.785,
+   [
+    "המצלמה פחות מאלפית שנייה."
+   ]
+  ],
+  [
+   98.785,
+   103.796,
+   [
+    "ובדרך למעלה, האור שלה חייב לעבור דרך האוויר."
+   ]
+  ],
+  [
+   103.796,
+   106.515,
+   [
+    "ולא פעם, ענן עומד בדרך."
+   ]
+  ],
+  [
+   107.585,
+   111.116,
+   [
+    "אלה שתי השאלות של הפרק."
+   ]
+  ],
+  [
+   111.116,
+   114.439,
+   [
+    "מה לוויין רואה מהחלל?"
+   ]
+  ],
+  [
+   114.439,
+   117.98,
+   [
+    "ומה קובע כמה פרטים הוא יכול לראות?"
+   ]
+  ],
+  [
+   119.45,
+   122.794,
+   [
+    "תמונה אחת עונה על שתיהן."
+   ]
+  ],
+  [
+   122.794,
+   125.987,
+   [
+    "ערב, ואתם נוסעים ברכבת."
+   ]
+  ],
+  [
+   125.987,
+   129.476,
+   [
+    "בשדה שבחוץ עומדות כמה פרות,"
+   ]
+  ],
+  [
+   129.476,
+   132.826,
+   [
+    "ואתם רוצים לצלם אותן בטלפון."
+   ]
+  ],
+  [
+   132.826,
+   134.738,
+   [
+    "מה יכול להשתבש?"
+   ]
+  ],
+  [
+   134.738,
+   137.497,
+   [
+    "העדשה של הטלפון קטנה,"
+   ]
+  ],
+  [
+   137.497,
+   142.776,
+   [
+    "ולכן פרה שעומדת רחוק הופכת לכתם חום."
+   ]
+  ],
+  [
+   142.776,
+   148.46,
+   [
+    "יש מעט אור, והרכבת נוסעת, ולכן התמונה חשוכה,"
+   ]
+  ],
+  [
+   148.46,
+   149.934,
+   [
+    "או מרוחה."
+   ]
+  ],
+  [
+   149.934,
+   154.991,
+   [
+    "החלון מאובק, ולכן הכול נראה אפור."
+   ]
+  ],
+  [
+   154.991,
+   159.49,
+   [
+    "ואפשר לצלם רק מה שעובר מול החלון שלכם."
+   ]
+  ],
+  [
+   160.66,
+   165.745,
+   [
+    "וכשבחוץ חושך מוחלט, לא רואים כלום,"
+   ]
+  ],
+  [
+   165.745,
+   168.607,
+   [
+    "אלא אם מביאים אור משלכם."
+   ]
+  ],
+  [
+   168.607,
+   171.358,
+   [
+    "ועכשיו שימו לב לעוד דבר."
+   ]
+  ],
+  [
+   171.358,
+   176.605,
+   [
+    "עדשה טובה יותר לא תעזור, אם החלון מלוכלך."
+   ]
+  ],
+  [
+   176.605,
+   180.435,
+   [
+    "חלון נקי לא יעזור, אם התמונה מרוחה."
+   ]
+  ],
+  [
+   180.435,
+   184.46,
+   [
+    "החלק החלש ביותר קובע מה רואים בתמונה."
+   ]
+  ],
+  [
+   186.63,
+   190.456,
+   [
+    "ללוויין יש בדיוק אותן בעיות."
+   ]
+  ],
+  [
+   190.456,
+   194.836,
+   [
+    "העדשה שלו היא מראה ברוחב 20 סנטימטרים בלבד."
+   ]
+  ],
+  [
+   194.836,
+   196.938,
+   [
+    "הרכבת היא המסלול שלו."
+   ]
+  ],
+  [
+   196.938,
+   200.456,
+   [
+    "החלון המאובק הוא האוויר, והעננים."
+   ]
+  ],
+  [
+   200.456,
+   204.697,
+   [
+    "מה שעובר מול החלון הוא פס אחד של קרקע,"
+   ]
+  ],
+  [
+   204.697,
+   206.679,
+   [
+    "ברוחב 60 קילומטרים."
+   ]
+  ],
+  [
+   206.679,
+   211.04,
+   [
+    "ובחושך, לוויין מסוג אחר מביא איתו אור משלו."
+   ]
+  ],
+  [
+   211.04,
+   213.295,
+   [
+    "קוראים לזה מכ\"ם."
+   ]
+  ],
+  [
+   214.665,
+   219.646,
+   [
+    "כל נושא בפרק הוא חלק מהתמונה הזאת."
+   ]
+  ],
+  [
+   219.646,
+   222.417,
+   [
+    "הנושא הראשון הוא האור עצמו,"
+   ]
+  ],
+  [
+   222.417,
+   225.49,
+   [
+    "ומה הצבעים שלו מספרים על השדה."
+   ]
+  ],
+  [
+   225.49,
+   230.291,
+   [
+    "השני הוא העדשה: כמה קטנים הדברים שאפשר לראות."
+   ]
+  ],
+  [
+   230.291,
+   233.195,
+   [
+    "השלישי הוא הרכבת שלא עוצרת,"
+   ]
+  ],
+  [
+   233.195,
+   237.357,
+   [
+    "ואיך מקבלים תמונה נקייה ברגע כל כך קצר."
+   ]
+  ],
+  [
+   237.357,
+   242.139,
+   [
+    "הרביעי הוא החלון: מה האוויר עושה לתמונה."
+   ]
+  ],
+  [
+   242.139,
+   247.256,
+   [
+    "החמישי הוא המסילה: איך מכסים את כל העולם,"
+   ]
+  ],
+  [
+   247.256,
+   248.687,
+   [
+    "פס אחרי פס."
+   ]
+  ],
+  [
+   248.687,
+   251.519,
+   [
+    "והשישי הוא האור שמביאים איתנו,"
+   ]
+  ],
+  [
+   251.519,
+   254.415,
+   [
+    "כדי לראות בלילה ודרך עננים."
+   ]
+  ],
+  [
+   255.385,
+   258.337,
+   [
+    "ועכשיו, חידה."
+   ]
+  ],
+  [
+   258.337,
+   264.483,
+   [
+    "בשנות ה-70 חיפשה Betty Fleming, חוקרת מקנדה,"
+   ]
+  ],
+  [
+   264.483,
+   267.108,
+   [
+    "דברים שאין על אף מפה."
+   ]
+  ],
+  [
+   267.108,
+   268.81,
+   [
+    "היא לא יצאה לים."
+   ]
+  ],
+  [
+   268.81,
+   272.305,
+   [
+    "היא עברה על תמונות של Landsat 1,"
+   ]
+  ],
+  [
+   272.305,
+   276.935,
+   [
+    "הלוויין הראשון שנבנה כדי לצלם את היבשות."
+   ]
+  ],
+  [
+   276.935,
+   280.775,
+   [
+    "ושם, בלב הים, 20 קילומטרים מהחוף,"
+   ]
+  ],
+  [
+   280.775,
+   283.47,
+   [
+    "היו כמה נקודות בהירות מדי."
+   ]
+  ],
+  [
+   284.54,
+   289.15,
+   [
+    "ב-1976 הגיע לשם צוות כדי לבדוק,"
+   ]
+  ],
+  [
+   289.15,
+   292.465,
+   [
+    "ומצא סלע שאורכו 45 מטרים."
+   ]
+  ],
+  [
+   292.465,
+   296.507,
+   [
+    "קראו לו על שם הלוויין: האי לנדסאט."
+   ]
+  ],
+  [
+   296.507,
+   298.296,
+   [
+    "אבל יש כאן משהו מוזר."
+   ]
+  ],
+  [
+   298.296,
+   303.213,
+   [
+    "רוחבו של כל פיקסל בתמונות האלה היה 80 מטרים."
+   ]
+  ],
+  [
+   303.213,
+   305.885,
+   [
+    "האי קטן מפיקסל אחד."
+   ]
+  ],
+  [
+   305.885,
+   308.5,
+   [
+    "אז איך הלוויין מצא אותו?"
+   ]
+  ],
+  [
+   310.67,
+   317.361,
+   [
+    "בסוף הפרק נחזור אל האי הזה, ותהיה לכם תשובה."
+   ]
+  ],
+  [
+   317.361,
+   320.384,
+   [
+    "ועכשיו לנושא הראשון."
+   ]
+  ],
+  [
+   320.384,
+   327.106,
+   [
+    "באור שחוזר מהשדה יש יותר ממה שהעיניים שלנו רואות."
+   ]
+  ],
+  [
+   327.106,
+   332.24,
+   [
+    "אז איך נראה שדה, בצבע שאף אחד מעולם לא ראה?"
+   ]
+  ]
+ ],
+ "clips": {
+  "over": 420,
+  "erts": 330,
+  "lsat": 192,
+  "cloudy": 270
+ }
+}

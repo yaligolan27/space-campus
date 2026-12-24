@@ -86,8 +86,8 @@ def match(text, heard, lang):
     for i, w in enumerate(want):
         l = loose(w, lang); A += l; own += [i] * len(l)
     B, at = "", []; heard = [list(h) for h in heard]
-    for i in range(len(heard) - 1, 0, -1):               # "6 ,000" is one number
-        if re.match(r",\d{3}", heard[i][0]) and heard[i - 1][0][-1:].isdigit(): heard[i - 1][0] += heard[i][0]; heard[i - 1][2] = heard[i][2]; del heard[i]
+    for i in range(len(heard) - 1, 0, -1):               # "6 ,000" is one number, and "40 %" is one word
+        if re.match(r",\d{3}|[%°]", heard[i][0]) and heard[i - 1][0][-1:].isdigit(): heard[i - 1][0] += heard[i][0]; heard[i - 1][2] = heard[i][2]; del heard[i]
     for w, a, b in heard:
         l = loose(in_words(w, A) if lang == "en" else w, lang)
         for k in range(len(l)): at.append(a + (b - a) * k / max(1, len(l)))

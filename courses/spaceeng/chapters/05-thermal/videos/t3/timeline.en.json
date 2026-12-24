@@ -4,529 +4,958 @@
  "h": 720,
  "lang": "en",
  "screen": "he",
- "duration": 227.325,
- "voice": "Microsoft neural voice en-US-AndrewMultilingualNeural (Edge read-aloud)",
+ "duration": 434.849,
+ "voice": "VoxCPM2 (OpenBMB, Apache-2.0), a narrator made from a description in words",
  "rows": [
   {
-   "id": "o1",
+   "id": "s0",
    "t": 0.7,
-   "d": 11.734,
-   "off": 0.094,
-   "file": "o1-d41ede0aa2.mp3",
+   "d": 22.625,
+   "off": 0,
+   "file": "s0-en-ef8478-62d3cff6-7.wav",
    "cues": {
-    "pictures": 2.111,
-    "inside": 6.56,
-    "million": 11.157
+    "in": 9.745,
+    "out": 12.398,
+    "stop": 14.443,
+    "black": 18.309
    },
-   "say": "This is real. These pictures were taken on the twenty-fifth of December, twenty twenty-four, from inside the atmosphere of the Sun. The gas in these clouds is at about a million degrees.",
-   "cap": "זה אמיתי. התמונות האלה צולמו ב-25 בדצמבר 2024, מתוך האטמוספרה של השמש. הגז בעננים האלה חם בערך מיליון מעלות."
+   "say": "Topic three: a black body, and the temperature where it stops. In topic two we saw where heat comes in. Now we'll see how much goes out, and where the temperature stops. To keep it simple, we start with a black body: a body that takes in all the light that hits it.",
+   "cap": "נושא 3: גוף שחור, והטמפרטורה שבה הוא נעצר. בנושא 2 ראינו מאיפה נכנס חום. עכשיו נראה כמה חום יוצא, ואיפה הטמפרטורה נעצרת. כדי שיהיה פשוט, נתחיל מגוף שחור: גוף שקולט את כל האור שפוגע בו."
   },
   {
-   "id": "o2",
-   "t": 13.934,
-   "d": 16.855,
-   "off": 0.108,
-   "file": "o2-173d9a94b4.mp3",
+   "id": "s1",
+   "t": 24.325,
+   "d": 20.215,
+   "off": 0,
+   "file": "s1-en-ef8478-402c686e-7.wav",
    "cues": {
-    "parker": 16.205,
-    "silence": 25.466,
-    "signal": 29.189
+    "one": 27.585,
+    "two": 31.555,
+    "three": 35.465,
+    "four": 40.445
    },
-   "say": "The camera is on a small spacecraft, Parker Solar Probe. A day earlier it flew six million kilometres from the face of the Sun, closer than anything we ever built. Then came two days of silence. And then, one short signal. All is well.",
-   "cap": "המצלמה נמצאת על חללית קטנה, Parker Solar Probe. יום קודם היא עברה 6 מיליון ק\"מ מפני השמש, קרוב יותר מכל דבר שבנינו. אחר כך באו יומיים של שקט. ואז, אות קצר אחד. הכול בסדר."
-  },
-  {
-   "id": "o3",
-   "t": 32.589,
-   "d": 7.083,
-   "off": 0.108,
-   "file": "o3-9a7dcd5f04.mp3",
-   "cues": {
-    "why": 38.798
-   },
-   "say": "Iron melts at about fifteen hundred degrees. Here, the gas all around is at a million. So why did it not melt?",
-   "cap": "ברזל נמס בערך ב-1,500 מעלות. כאן הגז מסביב חם מיליון מעלות. אז למה היא לא נמסה?"
+   "say": "There are four parts. First, everything that is warm shines. Then, a little hotter means much more radiation. After that, where the temperature stops. And finally, why a heavy body changes slowly.",
+   "cap": "בסרטון יש ארבעה חלקים. קודם, למה כל דבר חם זוהר. אחר כך, למה גוף קצת יותר חם שולח הרבה יותר חום. אחרי זה, איפה הטמפרטורה נעצרת. ולבסוף, למה גוף כבד משתנה לאט."
   },
   {
    "id": "a1",
-   "t": 42.272,
-   "d": 15.323,
-   "off": 0.108,
-   "file": "a1-589ded8af7.mp3",
+   "t": 45.74,
+   "d": 30.92,
+   "off": 0,
+   "file": "a1-en-ef8478-777d2144-7.wav",
    "cues": {
-    "shines": 45.296,
-    "red": 50.229,
-    "shorter": 55.74
+    "lab": 46.98,
+    "red": 56.89,
+    "hotter": 62.94,
+    "shorter": 65.12,
+    "sun": 68.14
    },
-   "say": "Let us start with something simple. Everything that is warm shines. Heat a piece of iron. At six hundred degrees it is dark red. Hotter, orange. Then yellow. The hotter a body is, the shorter the waves of its light.",
-   "cap": "נתחיל במשהו פשוט. כל דבר חם זוהר. חממו חתיכת ברזל. ב-600 מעלות היא אדומה כהה. חם יותר, כתומה. ואז צהובה. ככל שגוף חם יותר, הגלים של האור שלו קצרים יותר."
+   "say": "In this NASA laboratory, a tiny metal ball floats in a chamber without air. A laser heats it until it glows: first dark red, then orange, then yellow. The rule is simple: the hotter a body is, the shorter the waves of its light. On the Sun, at five and a half thousand degrees, the strongest waves are exactly the light that our eyes can see.",
+   "cap": "במעבדה הזאת של נאס\"א, כדור מתכת זעיר מרחף בתא בלי אוויר. לייזר מחמם אותו עד שהוא זוהר: קודם באדום כהה, אחר כך בכתום, ואז בצהוב. הכלל פשוט: ככל שגוף חם יותר, הגלים של האור שלו קצרים יותר. בשמש, ב-5,500 מעלות, הגלים החזקים ביותר הם בדיוק האור שהעין שלנו רואה."
   },
   {
    "id": "a2",
-   "t": 59.495,
-   "d": 8.535,
-   "off": 0.108,
-   "file": "a2-f043950d63.mp3",
+   "t": 77.66,
+   "d": 23.105,
+   "off": 0,
+   "file": "a2-en-ef8478-966c97bb-7.wav",
    "cues": {
-    "you": 60.005,
-    "infrared": 67.357
+    "you": 82.53,
+    "twenty": 87.96,
+    "infrared": 92.94,
+    "sat": 99.85
    },
-   "say": "And you shine too, right now. At thirty-seven degrees, these waves are too long for the eye. This light is called infrared.",
-   "cap": "וגם אתם זוהרים, ממש עכשיו. ב-37 מעלות הגלים ארוכים מדי בשביל העין. לאור הזה קוראים תת-אדום."
+   "say": "But a body doesn't have to be red-hot to shine. You are shining right now. At thirty-seven degrees, your waves are about twenty times longer than the eye can see. This light is called infrared, and everything around us shines in it: the wall, the table, and also the satellite.",
+   "cap": "אבל גוף לא צריך להיות לוהט כדי לזהור. גם אתם זוהרים, ממש עכשיו. ב-37 מעלות, הגלים שלכם ארוכים פי 20 בערך ממה שהעין רואה. לאור הזה קוראים תת-אדום, וכל מה שסביבנו זוהר בו: הקיר, השולחן, וגם הלוויין."
   },
   {
    "id": "b1",
-   "t": 70.029,
-   "d": 22.07,
-   "off": 0.108,
-   "file": "b1-02ac71d9f2.mp3",
+   "t": 104.765,
+   "d": 30.42,
+   "off": 0,
+   "file": "b1-en-ef8478-695b3085-29.wav",
    "cues": {
-    "sixty": 73.739,
-    "zero": 75.917,
-    "more": 85.634,
-    "fourth": 87.664
+    "rad": 108.245,
+    "sounds": 113.125,
+    "zero": 120.135,
+    "percent": 130.405,
+    "kelvin": 134.345
    },
-   "say": "Now, how much of it goes out. Take a radiator from twenty degrees to sixty. Counted from the real zero, the coldest that anything can be, this is only fourteen percent hotter. But the heat that goes out grows by sixty- seven percent. It follows the fourth power of the temperature. A little hotter, much more light.",
-   "cap": "עכשיו, כמה ממנו יוצא. קחו מקרן מ-20 מעלות ל-60. כשסופרים מהאפס האמיתי, הקור הגדול ביותר שיש, זה רק 14 אחוז יותר חם. אבל החום שיוצא גדל ב-67 אחוז. הוא הולך לפי הטמפרטורה בחזקת ארבע. קצת יותר חם, הרבה יותר אור."
+   "say": "Now, how much heat goes out? Let's warm the radiator of our satellite from twenty degrees to sixty. That sounds three times as hot. But zero degrees is not the real zero. The real zero is minus two hundred and seventy-three, and nothing can be colder. When we count from there, the radiator is only fourteen percent hotter. This way of counting is called Kelvin.",
+   "cap": "ועכשיו, כמה חום יוצא? נחמם את המקרן של הלוויין שלנו מ-20 מעלות ל-60. זה נשמע פי שלושה יותר חם. אבל אפס מעלות הוא לא האפס האמיתי. האפס האמיתי הוא מינוס 273, ושום דבר לא יכול להיות קר יותר. כשסופרים משם, המקרן חם יותר רק ב-14 אחוז. לספירה הזאת קוראים קלווין."
+  },
+  {
+   "id": "b2",
+   "t": 136.385,
+   "d": 25.79,
+   "off": 0,
+   "file": "b2-en-ef8478-0f380f9a-7.wav",
+   "cues": {
+    "more": 145.135,
+    "fourth": 149.525,
+    "law": 154.055
+   },
+   "say": "And here's the surprise. Only fourteen percent hotter, but the radiator sends out sixty-seven percent more heat. That's because the radiation grows with the fourth power of the temperature. This is the Stefan-Boltzmann law. You don't have to calculate it by hand, only to remember: a little hotter, much more radiation.",
+   "cap": "וכאן מגיעה ההפתעה. המקרן חם יותר רק ב-14 אחוז, אבל הוא שולח 67 אחוז יותר חום. זה קורה כי הקרינה גדלה לפי הטמפרטורה בחזקת ארבע. זה חוק סטפן-בולצמן. לא צריך לחשב אותו ביד, רק לזכור: קצת יותר חם, והרבה יותר קרינה."
+  },
+  {
+   "id": "b3",
+   "t": 163.175,
+   "d": 17.615,
+   "off": 0,
+   "file": "b3-en-ef8478-01436930-7.wav",
+   "cues": {
+    "small": 166.075,
+    "tx": 167.715,
+    "battery": 174.375
+   },
+   "say": "That's why a hot radiator can be small. The transmitter is allowed to reach sixty degrees, so a small panel is enough. The battery has to stay at about twenty, so it needs a larger panel for about the same heat.",
+   "cap": "לכן מקרן חם יכול להיות קטן. למשדר מותר להגיע ל-60 מעלות, ולכן מספיק לו לוח קטן. הסוללה חייבת להישאר סביב 20, ולכן היא צריכה לוח גדול יותר, בשביל בערך אותו חום."
   },
   {
    "id": "c1",
-   "t": 94.299,
-   "d": 19.745,
-   "off": 0.094,
-   "file": "c1-93a8c0db19.mp3",
+   "t": 185.79,
+   "d": 30.795,
+   "off": 0,
+   "file": "c1-en-ef8478-f8d56c25-7.wav",
    "cues": {
-    "sun": 97.041,
-    "out": 100.67,
-    "stops": 106.893,
-    "five": 109.098,
-    "mercury": 111.262
+    "sun": 191.05,
+    "more": 198.13,
+    "bath": 200.99,
+    "stops": 210.56,
+    "eq": 214.65
    },
-   "say": "And here is the heart of it. Put a black ball in the sunlight. It warms up. And the warmer it is, the more it sends out. Until, at one moment, what goes out is exactly what comes in. And there it stops. Near the Earth, at five degrees. Near the planet Mercury, at a hundred and seventy-three.",
-   "cap": "וזה לב העניין. שימו כדור שחור באור השמש. הוא מתחמם. וככל שהוא חם יותר, הוא שולח יותר החוצה. עד שברגע מסוים יוצא בדיוק מה שנכנס. ושם הוא נעצר. ליד כדור הארץ, על 5 מעלות. ליד כוכב חמה, על 173."
+   "say": "Now let's put the two together. The black ball floats in the sunlight. Light comes in all the time, so it warms up. But the warmer it gets, the more it sends out. It's like the bath from the opening film: the water rises, until as much goes out as comes in. And there the temperature stops, by itself. This is the equilibrium temperature.",
+   "cap": "עכשיו נחבר את השניים. הכדור השחור מרחף באור השמש. אור נכנס כל הזמן, ולכן הכדור מתחמם. אבל ככל שהוא מתחמם, הוא שולח החוצה יותר. זה כמו באמבטיה מסרטון הפתיחה: המים עולים, עד שיוצא בדיוק מה שנכנס. ושם הטמפרטורה נעצרת, מעצמה. זאת טמפרטורת שיווי המשקל."
   },
   {
    "id": "c2",
-   "t": 116.244,
-   "d": 7.917,
-   "off": 0.121,
-   "file": "c2-3314dae9eb.mp3",
+   "t": 217.985,
+   "d": 19.795,
+   "off": 0,
+   "file": "c2-en-ef8478-a2fcfc25-7.wav",
    "cues": {
-    "mass": 118.032,
-    "heavy": 122.507
+    "five": 225.085,
+    "mercury": 227.645,
+    "jupiter": 234.255
    },
-   "say": "How fast it gets there depends on its mass. A thin plate follows every sunset. A heavy one hardly feels it.",
-   "cap": "כמה מהר הוא מגיע לשם, תלוי במסה. לוח דק מרגיש כל שקיעה. לוח כבד כמעט לא שם לב."
+   "say": "Where does it stop? At our distance from the Sun, a black ball stops at five degrees. Near Mercury, where the light is much stronger, at a hundred and seventy-three. Near Jupiter, at minus a hundred and fifty-one.",
+   "cap": "איפה היא נעצרת? במרחק שלנו מהשמש, כדור שחור נעצר על 5 מעלות. ליד כוכב חמה, ששם האור חזק בהרבה, על 173. ליד צדק, על מינוס 151."
   },
   {
-   "id": "n1",
-   "t": 126.161,
-   "d": 21.989,
-   "off": 0.108,
-   "file": "n1-6c2c24f098.mp3",
+   "id": "c3",
+   "t": 238.78,
+   "d": 20.455,
+   "off": 0,
+   "file": "c3-en-ef8478-c405166f-7.wav",
    "cues": {
-    "light": 132.962,
-    "black": 138.728,
-    "white": 143.298,
-    "thousand": 147.585
+    "shape": 238.96,
+    "side": 248.21,
+    "flat": 253.315,
+    "sky": 257.24
    },
-   "say": "With this rule, we can fly to the Sun. Where Parker flies, the sunlight is almost five hundred times stronger than here. Six hundred and fifty thousand watts on every square metre. A black plate would stop at almost sixteen hundred degrees. The shield is painted white, and throws much of this light back. So it stops at about a thousand.",
-   "cap": "עם הכלל הזה אפשר לטוס לשמש. במקום שבו Parker עוברת, האור חזק כמעט פי 500 מאשר כאן. 650,000 ואט על כל מטר רבוע. לוח שחור היה נעצר על כמעט 1,600 מעלות. המגן צבוע בלבן, ומחזיר הרבה מהאור הזה. לכן הוא נעצר בערך על אלף."
+   "say": "The shape matters too. A flat wall that faces the Sun, with insulation behind it, sends heat out to one side only. So it stops much higher, at a hundred and twenty. This is how the bare wall of Skylab got so hot.",
+   "cap": "גם הצורה משנה. דופן שטוחה שפונה אל השמש, עם בידוד מאחור, פולטת חום רק לצד אחד. לכן היא נעצרת הרבה יותר גבוה, על 120. כך התחממה הדופן החשופה של Skylab."
+  },
+  {
+   "id": "c4",
+   "t": 260.235,
+   "d": 30.965,
+   "off": 0,
+   "file": "c4-en-ef8478-ed706292-7.wav",
+   "cues": {
+    "parker": 261.635,
+    "light": 272.255,
+    "thousand": 279.364,
+    "fourth": 282.065
+   },
+   "say": "Here is an example. In December twenty twenty-four, the Parker spacecraft passed six million kilometers from the Sun. The light there is almost five hundred times stronger than here. And still, its shield stopped at about a thousand degrees. That's the fourth power at work: at a thousand degrees the shield glows so strongly, that everything that comes in goes out again.",
+   "cap": "הנה דוגמה. בדצמבר 2024 עברה החללית פארקר במרחק 6 מיליון ק\"מ מהשמש. האור שם חזק כמעט פי 500 מאשר אצלנו. ובכל זאת, המגן שלה נעצר על 1,000 מעלות בערך. זאת החזקה הרביעית: ב-1,000 מעלות המגן זוהר כל כך חזק, שכל מה שנכנס יוצא בחזרה."
   },
   {
    "id": "d1",
-   "t": 150.45,
-   "d": 22.312,
-   "off": 0.094,
-   "file": "d1-8e3976ef84.mp3",
+   "t": 294.8,
+   "d": 34.635,
+   "off": 0,
+   "file": "d1-en-ef8478-243cbb35-7.wav",
    "cues": {
-    "million": 151.337,
-    "oven": 158.38,
-    "water": 163.743,
-    "little": 168.407
+    "fast": 299.27,
+    "thin": 303.23,
+    "eighty": 314.83,
+    "thick": 317.56,
+    "fourteen": 325.16,
+    "cap": 328.35
    },
-   "say": "And the gas of a million degrees? That is only how fast its particles move, and there are almost none of them. Think of an oven, at two hundred degrees. You can put your hand inside, for a moment. Into water at one hundred, never. The air is hotter, but so little of it touches you. And around Parker, there is almost nothing.",
-   "cap": "והגז של מיליון המעלות? זו רק המהירות של החלקיקים שלו, וכמעט אין שם חלקיקים. חשבו על תנור של 200 מעלות. אפשר להכניס אליו יד, לרגע. למים של 100, אף פעם. האוויר חם יותר, אבל כל כך מעט ממנו נוגע בכם. ומסביב ל-Parker אין כמעט כלום."
+   "say": "We know where the temperature stops. How fast it gets there depends on the mass. A thin plate, one millimeter, can hardly store any heat. On every orbit it climbs to sixty-nine degrees in the sunlight, and falls to minus eighty in the shadow. A thick plate, five centimeters, gets the same light and the same shadow, and changes by only fourteen degrees. This is called heat capacity.",
+   "cap": "אנחנו יודעים איפה הטמפרטורה נעצרת. כמה מהר היא מגיעה לשם, תלוי במסה. לוח דק, של מילימטר אחד, כמעט לא יכול לאגור חום. בכל הקפה הוא מגיע בשמש ל-69 מעלות, ובצל הוא יורד למינוס 80. לוח עבה, של 5 סנטימטרים, מקבל אותו אור ואותו צל, ומשתנה רק ב-14 מעלות. לזה קוראים קיבול חום."
   },
   {
-   "id": "e1",
-   "t": 174.962,
-   "d": 17.124,
-   "off": 0.108,
-   "file": "e1-ae577eade8.mp3",
+   "id": "d2",
+   "t": 330.635,
+   "d": 26.22,
+   "off": 0,
+   "file": "d2-en-ef8478-84b2c1ad-7.wav",
    "cues": {
-    "glows": 178.752,
-    "foam": 184.706,
-    "hand": 187.166,
-    "thirty": 191.306
+    "wings": 333.735,
+    "seven": 339.295,
+    "body": 341.885,
+    "stretch": 351.175,
+    "many": 353.515
    },
-   "say": "So the light is the only enemy. The shield takes it, and glows. It sends it all back to space. Inside it there are eleven centimetres of carbon foam. A flame on one side. A hand on the other. Behind the shield, the instruments stay at thirty degrees.",
-   "cap": "אז האור הוא האויב היחיד. המגן סופג אותו, וזוהר. הוא שולח את הכול בחזרה לחלל. בתוכו יש 11 סנטימטרים של קצף פחמן. להבה בצד אחד. יד בצד השני. מאחורי המגן, המכשירים נשארים על 30 מעלות."
+   "say": "Our satellite has both. The wings are thin, so on every orbit they go from forty-nine degrees to minus ninety-seven. The body weighs four hundred kilograms, and hardly notices that the Sun has set. But every time, the thin parts stretch and shrink, and after thousands of orbits, a weak joint breaks.",
+   "cap": "בלוויין שלנו יש גם וגם. הכנפיים דקות, ולכן בכל הקפה הן עוברות מ-49 מעלות למינוס 97. הגוף שוקל 400 ק\"ג, והוא כמעט לא מרגיש שהשמש שקעה. אבל בכל פעם החלקים הדקים מתרחבים ומתכווצים, ואחרי אלפי הקפות, חיבור חלש נשבר."
   },
   {
-   "id": "e2",
-   "t": 194.085,
-   "d": 5.269,
-   "off": 0.094,
-   "file": "e2-29646bc643.mp3",
+   "id": "d3",
+   "t": 357.855,
+   "d": 23.415,
+   "off": 0,
+   "file": "d3-en-ef8478-a5b9a747-7.wav",
    "cues": {
-    "because": 194.972,
-    "light": 198.897
+    "hubble": 358.775,
+    "shadow": 366.535,
+    "shook": 370.845,
+    "three": 377.305
    },
-   "say": "It did not melt, because it shines. All that comes in, goes out again, as light.",
-   "cap": "היא לא נמסה, כי היא זוהרת. כל מה שנכנס יוצא שוב, כאור."
+   "say": "Here is an example. The first wings of the Hubble telescope were thin and light. Every time it came out of the shadow, the wings warmed up quickly, bent, and shook. The telescope shook with them, and sometimes it lost its target. In nineteen ninety-three, astronauts gave it new wings.",
+   "cap": "הנה דוגמה. הכנפיים הראשונות של טלסקופ האבל היו דקות וקלות. בכל פעם שהטלסקופ יצא מהצל, הכנפיים התחממו מהר, התכופפו ורעדו. הטלסקופ רעד איתן, ולפעמים איבד את המטרה שלו. בשנת 1993 האסטרונאוטים החליפו לו כנפיים."
   },
   {
-   "id": "t1",
-   "t": 201.554,
-   "d": 5.981,
-   "off": 0.175,
-   "file": "t1-ccddef16b6.mp3",
+   "id": "r1",
+   "t": 384.87,
+   "d": 23.815,
+   "off": 0,
+   "file": "r1-en-ef8478-d040a2e6-7.wav",
    "cues": {
-    "one": 203.221
+    "one": 388.61,
+    "two": 394.21,
+    "three": 399.03,
+    "four": 405.06
    },
-   "say": "Three things to take with you. Everything shines. And the hotter it is, the shorter its waves.",
-   "cap": "שלושה דברים לקחת. הכול זוהר. וככל שהוא חם יותר, הגלים שלו קצרים יותר."
+   "say": "Let's go over it once more. Everything warm shines, and the hotter it is, the shorter its waves. A little hotter, and much more heat goes out. A body in sunlight warms up, until what goes out is what comes in. And the heavier it is, the slower it changes.",
+   "cap": "נסכם. כל דבר חם זוהר, וככל שהוא חם יותר, הגלים שלו קצרים יותר. קצת יותר חם, והרבה יותר חום יוצא. גוף באור השמש מתחמם, עד שיוצא ממנו מה שנכנס. וככל שהוא כבד יותר, הוא משתנה לאט יותר."
   },
   {
-   "id": "t2",
-   "t": 208.335,
-   "d": 4.167,
-   "off": 0.108,
-   "file": "t2-34307bc11b.mp3",
+   "id": "r2",
+   "t": 410.185,
+   "d": 22.665,
+   "off": 0,
+   "file": "r2-en-ef8478-48596f66-7.wav",
    "cues": {
-    "two": 208.335
+    "turn": 410.942,
+    "sim": 414.204,
+    "guess": 423.039
    },
-   "say": "A little hotter means much more heat going out. The fourth power.",
-   "cap": "קצת יותר חם, והרבה יותר חום יוצא. חזקת ארבע."
-  },
-  {
-   "id": "t3",
-   "t": 213.302,
-   "d": 4.785,
-   "off": 0.108,
-   "file": "t3-f0b91d2217.mp3",
-   "cues": {
-    "three": 213.302
-   },
-   "say": "And in the Sun, a body warms up until what goes out is what comes in.",
-   "cap": "ובשמש, גוף מתחמם עד שיוצא ממנו מה שנכנס."
-  },
-  {
-   "id": "t4",
-   "t": 219.287,
-   "d": 6.438,
-   "off": 0.094,
-   "file": "t4-1fed991fd4.mp3",
-   "cues": {
-    "goes": 225.147
-   },
-   "say": "Now start from the heat of the Sun, go down to the heat of your own body, and watch where the light goes.",
-   "cap": "עכשיו התחילו מהחום של השמש, רדו עד החום של הגוף שלכם, ותראו לאן האור הולך."
+   "say": "And now it's your turn. In the first demonstration you choose the temperature of a ball, and see which light it sends out. Before you start, try to guess: the wire in an old light bulb is at about two and a half thousand degrees. Is most of its light visible, or infrared?",
+   "cap": "ועכשיו תורכם. בהדגמה הראשונה בוחרים טמפרטורה לכדור, ורואים איזה אור הוא שולח. לפני שמתחילים, נסו לנחש: החוט בתוך נורת להט ישנה חם בערך 2,500 מעלות. האם רוב האור שלו נראה לעין, או תת-אדום?"
   }
  ],
  "caps": [
   [
-   0.6,
-   8.158,
+   0.62,
+   6.471,
    [
-    "זה אמיתי. התמונות האלה צולמו ב-25",
-    "בדצמבר 2024, מתוך האטמוספרה של השמש."
+    "נושא 3: גוף שחור, והטמפרטורה שבה הוא נעצר."
    ]
   ],
   [
-   8.158,
-   12.784,
+   6.471,
+   10.285,
    [
-    "הגז בעננים האלה חם בערך מיליון מעלות."
+    "בנושא 2 ראינו מאיפה נכנס חום."
    ]
   ],
   [
-   13.834,
-   18.539,
+   10.285,
+   15.11,
    [
-    "המצלמה נמצאת על חללית קטנה,",
-    "Parker Solar Probe."
+    "עכשיו נראה כמה חום יוצא, ואיפה הטמפרטורה נעצרת."
    ]
   ],
   [
-   18.539,
-   25.019,
+   15.11,
+   19.526,
    [
-    "יום קודם היא עברה 6 מיליון ק\"מ מפני",
-    "השמש, קרוב יותר מכל דבר שבנינו."
+    "כדי שיהיה פשוט, נתחיל מגוף שחור:"
    ]
   ],
   [
-   25.019,
-   29.368,
+   19.526,
+   23.675,
    [
-    "אחר כך באו יומיים של שקט. ואז, אות קצר אחד."
+    "גוף שקולט את כל האור שפוגע בו."
    ]
   ],
   [
-   29.368,
-   31.139,
+   24.245,
+   27.658,
    [
-    "הכול בסדר."
+    "בסרטון יש ארבעה חלקים."
    ]
   ],
   [
-   32.489,
-   37.677,
+   27.658,
+   31.556,
    [
-    "ברזל נמס בערך ב-1,500 מעלות.",
-    "כאן הגז מסביב חם מיליון מעלות."
+    "קודם, למה כל דבר חם זוהר."
    ]
   ],
   [
-   37.677,
-   40.022,
+   31.556,
+   35.546,
    [
-    "אז למה היא לא נמסה?"
+    "אחר כך, למה גוף קצת יותר חם שולח הרבה יותר חום."
    ]
   ],
   [
-   42.172,
-   47.313,
+   35.546,
+   40.497,
    [
-    "נתחיל במשהו פשוט. כל דבר חם",
-    "זוהר. חממו חתיכת ברזל."
+    "אחרי זה, איפה הטמפרטורה נעצרת."
    ]
   ],
   [
-   47.313,
-   51.719,
+   40.497,
+   44.89,
    [
-    "ב-600 מעלות היא אדומה כהה. חם יותר, כתומה."
+    "ולבסוף, למה גוף כבד משתנה לאט."
    ]
   ],
   [
-   51.719,
-   57.945,
+   45.66,
+   48.419,
    [
-    "ואז צהובה. ככל שגוף חם יותר,",
+    "במעבדה הזאת של נאס\"א,"
+   ]
+  ],
+  [
+   48.419,
+   53.032,
+   [
+    "כדור מתכת זעיר מרחף בתא בלי אוויר."
+   ]
+  ],
+  [
+   53.032,
+   59.154,
+   [
+    "לייזר מחמם אותו עד שהוא זוהר: קודם באדום כהה,"
+   ]
+  ],
+  [
+   59.154,
+   62.535,
+   [
+    "אחר כך בכתום, ואז בצהוב."
+   ]
+  ],
+  [
+   62.535,
+   64.552,
+   [
+    "הכלל פשוט: ככל שגוף חם יותר,"
+   ]
+  ],
+  [
+   64.552,
+   68.649,
+   [
     "הגלים של האור שלו קצרים יותר."
    ]
   ],
   [
-   59.395,
-   65.49,
+   68.649,
+   71.028,
    [
-    "וגם אתם זוהרים, ממש עכשיו. ב-37",
-    "מעלות הגלים ארוכים מדי בשביל העין."
+    "בשמש, ב-5,500 מעלות,"
    ]
   ],
   [
-   65.49,
-   68.379,
+   71.028,
+   77.01,
    [
-    "לאור הזה קוראים תת-אדום."
+    "הגלים החזקים ביותר הם בדיוק האור שהעין שלנו רואה."
    ]
   ],
   [
-   69.929,
-   75.06,
+   77.58,
+   82.716,
    [
-    "עכשיו, כמה ממנו יוצא. קחו",
-    "מקרן מ-20 מעלות ל-60."
+    "אבל גוף לא צריך להיות לוהט כדי לזהור."
    ]
   ],
   [
-   75.06,
-   82.128,
+   82.716,
+   85.046,
    [
-    "כשסופרים מהאפס האמיתי, הקור הגדול",
-    "ביותר שיש, זה רק 14 אחוז יותר חם."
+    "גם אתם זוהרים, ממש עכשיו."
    ]
   ],
   [
-   82.128,
-   88.905,
+   85.046,
+   86.121,
    [
-    "אבל החום שיוצא גדל ב-67 אחוז. הוא",
-    "הולך לפי הטמפרטורה בחזקת ארבע."
+    "ב-37 מעלות,"
    ]
   ],
   [
-   88.905,
-   92.449,
+   86.121,
+   90.78,
    [
-    "קצת יותר חם, הרבה יותר אור."
+    "הגלים שלכם ארוכים פי 20 בערך ממה שהעין רואה."
    ]
   ],
   [
-   94.199,
-   99.69,
+   90.78,
+   97.644,
    [
-    "וזה לב העניין. שימו כדור",
-    "שחור באור השמש. הוא מתחמם."
+    "לאור הזה קוראים תת-אדום, וכל מה שסביבנו זוהר בו:"
    ]
   ],
   [
-   99.69,
-   107.493,
+   97.644,
+   101.115,
    [
-    "וככל שהוא חם יותר, הוא שולח יותר החוצה.",
-    "עד שברגע מסוים יוצא בדיוק מה שנכנס."
+    "הקיר, השולחן, וגם הלוויין."
    ]
   ],
   [
-   107.493,
-   114.394,
+   104.685,
+   107.086,
    [
-    "ושם הוא נעצר. ליד כדור הארץ, על",
-    "5 מעלות. ליד כוכב חמה, על 173."
+    "ועכשיו, כמה חום יוצא?"
    ]
   ],
   [
-   116.144,
-   121.639,
+   107.086,
+   113.136,
    [
-    "כמה מהר הוא מגיע לשם, תלוי במסה.",
-    "לוח דק מרגיש כל שקיעה."
+    "נחמם את המקרן של הלוויין שלנו מ-20 מעלות ל-60."
    ]
   ],
   [
-   121.639,
-   124.511,
+   113.136,
+   116.646,
    [
-    "לוח כבד כמעט לא שם לב."
+    "זה נשמע פי שלושה יותר חם."
    ]
   ],
   [
-   126.061,
-   131.418,
+   116.646,
+   121.021,
    [
-    "עם הכלל הזה אפשר לטוס לשמש.",
-    "במקום שבו Parker עוברת,"
+    "אבל אפס מעלות הוא לא האפס האמיתי."
    ]
   ],
   [
-   131.418,
-   137.434,
+   121.021,
+   124.005,
    [
-    "האור חזק כמעט פי 500 מאשר כאן.",
-    "650,000 ואט על כל מטר רבוע."
+    "האפס האמיתי הוא מינוס 273,"
    ]
   ],
   [
-   137.434,
-   145.236,
+   124.005,
+   127.542,
    [
-    "לוח שחור היה נעצר על כמעט 1,600 מעלות.",
-    "המגן צבוע בלבן, ומחזיר הרבה מהאור הזה."
+    "ושום דבר לא יכול להיות קר יותר."
    ]
   ],
   [
-   145.236,
-   148.5,
+   127.542,
+   132.19,
    [
-    "לכן הוא נעצר בערך על אלף."
+    "כשסופרים משם, המקרן חם יותר רק ב-14 אחוז."
    ]
   ],
   [
-   150.35,
-   157.699,
+   132.19,
+   135.535,
    [
-    "והגז של מיליון המעלות? זו רק המהירות של",
-    "החלקיקים שלו, וכמעט אין שם חלקיקים."
+    "לספירה הזאת קוראים קלווין."
    ]
   ],
   [
-   157.699,
-   163.053,
+   136.305,
+   139.045,
    [
-    "חשבו על תנור של 200 מעלות.",
-    "אפשר להכניס אליו יד, לרגע."
+    "וכאן מגיעה ההפתעה."
    ]
   ],
   [
-   163.053,
-   169.495,
+   139.045,
+   143.084,
    [
-    "למים של 100, אף פעם. האוויר חם יותר,",
-    "אבל כל כך מעט ממנו נוגע בכם."
+    "המקרן חם יותר רק ב-14 אחוז,"
    ]
   ],
   [
-   169.495,
-   173.112,
+   143.084,
+   146.329,
    [
-    "ומסביב ל-Parker אין כמעט כלום."
+    "אבל הוא שולח 67 אחוז יותר חום."
    ]
   ],
   [
-   174.862,
-   179.519,
+   146.329,
+   151.581,
    [
-    "אז האור הוא האויב היחיד.",
-    "המגן סופג אותו, וזוהר."
+    "זה קורה כי הקרינה גדלה לפי הטמפרטורה בחזקת ארבע."
    ]
   ],
   [
-   179.519,
-   185.583,
+   151.581,
+   155.328,
    [
-    "הוא שולח את הכול בחזרה לחלל. בתוכו",
-    "יש 11 סנטימטרים של קצף פחמן."
+    "זה חוק סטפן-בולצמן."
    ]
   ],
   [
-   185.583,
-   192.435,
+   155.328,
+   160.269,
    [
-    "להבה בצד אחד. יד בצד השני. מאחורי",
-    "המגן, המכשירים נשארים על 30 מעלות."
+    "לא צריך לחשב אותו ביד, רק לזכור: קצת יותר חם,"
    ]
   ],
   [
-   193.985,
-   199.704,
+   160.269,
+   162.525,
    [
-    "היא לא נמסה, כי היא זוהרת.",
-    "כל מה שנכנס יוצא שוב, כאור."
+    "והרבה יותר קרינה."
    ]
   ],
   [
-   201.454,
-   207.885,
+   163.095,
+   166.7,
    [
-    "שלושה דברים לקחת. הכול זוהר. וככל",
-    "שהוא חם יותר, הגלים שלו קצרים יותר."
+    "לכן מקרן חם יכול להיות קטן."
    ]
   ],
   [
-   208.235,
-   212.852,
+   166.7,
+   173.564,
    [
-    "קצת יותר חם, והרבה יותר חום יוצא. חזקת ארבע."
+    "למשדר מותר להגיע ל-60 מעלות, ולכן מספיק לו לוח קטן."
    ]
   ],
   [
-   213.202,
-   218.437,
+   173.564,
+   176.357,
    [
-    "ובשמש, גוף מתחמם עד שיוצא ממנו מה שנכנס."
+    "הסוללה חייבת להישאר סביב 20,"
    ]
   ],
   [
-   219.187,
-   226.075,
+   176.357,
+   181.14,
    [
-    "עכשיו התחילו מהחום של השמש, רדו עד החום",
-    "של הגוף שלכם, ותראו לאן האור הולך."
+    "ולכן היא צריכה לוח גדול יותר, בשביל בערך אותו חום."
+   ]
+  ],
+  [
+   185.71,
+   188.755,
+   [
+    "עכשיו נחבר את השניים."
+   ]
+  ],
+  [
+   188.755,
+   192.238,
+   [
+    "הכדור השחור מרחף באור השמש."
+   ]
+  ],
+  [
+   192.238,
+   196.042,
+   [
+    "אור נכנס כל הזמן, ולכן הכדור מתחמם."
+   ]
+  ],
+  [
+   196.042,
+   200.297,
+   [
+    "אבל ככל שהוא מתחמם, הוא שולח החוצה יותר."
+   ]
+  ],
+  [
+   200.297,
+   206.293,
+   [
+    "זה כמו באמבטיה מסרטון הפתיחה: המים עולים,"
+   ]
+  ],
+  [
+   206.293,
+   210.031,
+   [
+    "עד שיוצא בדיוק מה שנכנס."
+   ]
+  ],
+  [
+   210.031,
+   214.132,
+   [
+    "ושם הטמפרטורה נעצרת, מעצמה."
+   ]
+  ],
+  [
+   214.132,
+   216.935,
+   [
+    "זאת טמפרטורת שיווי המשקל."
+   ]
+  ],
+  [
+   217.905,
+   220.764,
+   [
+    "איפה היא נעצרת?"
+   ]
+  ],
+  [
+   220.764,
+   228.506,
+   [
+    "במרחק שלנו מהשמש, כדור שחור נעצר על 5 מעלות."
+   ]
+  ],
+  [
+   228.506,
+   234.678,
+   [
+    "ליד כוכב חמה, ששם האור חזק בהרבה, על 173."
+   ]
+  ],
+  [
+   234.678,
+   238.13,
+   [
+    "ליד צדק, על מינוס 151."
+   ]
+  ],
+  [
+   238.7,
+   240.859,
+   [
+    "גם הצורה משנה."
+   ]
+  ],
+  [
+   240.859,
+   246.905,
+   [
+    "דופן שטוחה שפונה אל השמש, עם בידוד מאחור,"
+   ]
+  ],
+  [
+   246.905,
+   249.99,
+   [
+    "פולטת חום רק לצד אחד."
+   ]
+  ],
+  [
+   249.99,
+   255.628,
+   [
+    "לכן היא נעצרת הרבה יותר גבוה, על 120."
+   ]
+  ],
+  [
+   255.628,
+   259.585,
+   [
+    "כך התחממה הדופן החשופה של Skylab."
+   ]
+  ],
+  [
+   260.155,
+   261.84,
+   [
+    "הנה דוגמה."
+   ]
+  ],
+  [
+   261.84,
+   266.283,
+   [
+    "בדצמבר 2024 עברה החללית פארקר"
+   ]
+  ],
+  [
+   266.283,
+   270.134,
+   [
+    "במרחק 6 מיליון ק\"מ מהשמש."
+   ]
+  ],
+  [
+   270.134,
+   274.853,
+   [
+    "האור שם חזק כמעט פי 500 מאשר אצלנו."
+   ]
+  ],
+  [
+   274.853,
+   280.348,
+   [
+    "ובכל זאת, המגן שלה נעצר על 1,000 מעלות בערך."
+   ]
+  ],
+  [
+   280.348,
+   282.873,
+   [
+    "זאת החזקה הרביעית:"
+   ]
+  ],
+  [
+   282.873,
+   287.765,
+   [
+    "ב-1,000 מעלות המגן זוהר כל כך חזק,"
+   ]
+  ],
+  [
+   287.765,
+   291.55,
+   [
+    "שכל מה שנכנס יוצא בחזרה."
+   ]
+  ],
+  [
+   294.72,
+   299.579,
+   [
+    "אנחנו יודעים איפה הטמפרטורה נעצרת."
+   ]
+  ],
+  [
+   299.579,
+   303.427,
+   [
+    "כמה מהר היא מגיעה לשם, תלוי במסה."
+   ]
+  ],
+  [
+   303.427,
+   309.43,
+   [
+    "לוח דק, של מילימטר אחד, כמעט לא יכול לאגור חום."
+   ]
+  ],
+  [
+   309.43,
+   313.806,
+   [
+    "בכל הקפה הוא מגיע בשמש ל-69 מעלות,"
+   ]
+  ],
+  [
+   313.806,
+   317.454,
+   [
+    "ובצל הוא יורד למינוס 80."
+   ]
+  ],
+  [
+   317.454,
+   324.624,
+   [
+    "לוח עבה, של 5 סנטימטרים, מקבל אותו אור ואותו צל,"
+   ]
+  ],
+  [
+   324.624,
+   327.11,
+   [
+    "ומשתנה רק ב-14 מעלות."
+   ]
+  ],
+  [
+   327.11,
+   329.785,
+   [
+    "לזה קוראים קיבול חום."
+   ]
+  ],
+  [
+   330.555,
+   334.041,
+   [
+    "בלוויין שלנו יש גם וגם."
+   ]
+  ],
+  [
+   334.041,
+   335.575,
+   [
+    "הכנפיים דקות,"
+   ]
+  ],
+  [
+   335.575,
+   340.764,
+   [
+    "ולכן בכל הקפה הן עוברות מ-49 מעלות למינוס 97."
+   ]
+  ],
+  [
+   340.764,
+   347.206,
+   [
+    "הגוף שוקל 400 ק\"ג, והוא כמעט לא מרגיש שהשמש שקעה."
+   ]
+  ],
+  [
+   347.206,
+   352.586,
+   [
+    "אבל בכל פעם החלקים הדקים מתרחבים ומתכווצים,"
+   ]
+  ],
+  [
+   352.586,
+   357.205,
+   [
+    "ואחרי אלפי הקפות, חיבור חלש נשבר."
+   ]
+  ],
+  [
+   357.775,
+   358.928,
+   [
+    "הנה דוגמה."
+   ]
+  ],
+  [
+   358.928,
+   364.85,
+   [
+    "הכנפיים הראשונות של טלסקופ האבל היו דקות וקלות."
+   ]
+  ],
+  [
+   364.85,
+   371.174,
+   [
+    "בכל פעם שהטלסקופ יצא מהצל, הכנפיים התחממו מהר,"
+   ]
+  ],
+  [
+   371.174,
+   373.218,
+   [
+    "התכופפו ורעדו."
+   ]
+  ],
+  [
+   373.218,
+   378.337,
+   [
+    "הטלסקופ רעד איתן, ולפעמים איבד את המטרה שלו."
+   ]
+  ],
+  [
+   378.337,
+   381.62,
+   [
+    "בשנת 1993 האסטרונאוטים החליפו לו כנפיים."
+   ]
+  ],
+  [
+   384.79,
+   388.628,
+   [
+    "נסכם."
+   ]
+  ],
+  [
+   388.628,
+   392.067,
+   [
+    "כל דבר חם זוהר, וככל שהוא חם יותר,"
+   ]
+  ],
+  [
+   392.067,
+   394.272,
+   [
+    "הגלים שלו קצרים יותר."
+   ]
+  ],
+  [
+   394.272,
+   399.084,
+   [
+    "קצת יותר חם, והרבה יותר חום יוצא."
+   ]
+  ],
+  [
+   399.084,
+   405.071,
+   [
+    "גוף באור השמש מתחמם, עד שיוצא ממנו מה שנכנס."
+   ]
+  ],
+  [
+   405.071,
+   409.035,
+   [
+    "וככל שהוא כבד יותר, הוא משתנה לאט יותר."
+   ]
+  ],
+  [
+   410.105,
+   412.17,
+   [
+    "ועכשיו תורכם."
+   ]
+  ],
+  [
+   412.17,
+   417.355,
+   [
+    "בהדגמה הראשונה בוחרים טמפרטורה לכדור,"
+   ]
+  ],
+  [
+   417.355,
+   420.641,
+   [
+    "ורואים איזה אור הוא שולח."
+   ]
+  ],
+  [
+   420.641,
+   423.68,
+   [
+    "לפני שמתחילים, נסו לנחש:"
+   ]
+  ],
+  [
+   423.68,
+   428.55,
+   [
+    "החוט בתוך נורת להט ישנה חם בערך 2,500 מעלות."
+   ]
+  ],
+  [
+   428.55,
+   433.199,
+   [
+    "האם רוב האור שלו נראה לעין, או תת-אדום?"
    ]
   ]
  ],
  "clips": {
+  "ocean": 330,
   "wispr": 168,
   "way": 168,
-  "face": 132,
-  "back": 102,
-  "loops": 240,
-  "torch": 192,
-  "glow": 63,
-  "hand": 87
+  "face": 132
  }
 }

@@ -807,5 +807,7 @@
  "hn06_t6": {"title": "הנדסת חלל · פרק 6 · נושא 6 · לנהל לוויין מרחוק", "page": "film/film.html?hn06_t6", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t6", "out": "t6", "poster": {"row": "s0", "frac": 0.12}},
  "hn06_sum": {"title": "הנדסת חלל · פרק 6 · סרטון הסיום · איך מדברים עם לוויין רחוק, ואיך הצילו את Galileo", "page": "film/film.html?hn06_sum", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/summary", "out": "summary", "poster": {"row": "s0", "frac": 0.12}},
  "hn07_opening": {"title": "הנדסת חלל · פרק 7 · פתיחת הפרק · לווייני תצפית וחישה מרחוק", "page": "film/film.html?hn07_opening", "timeline": "courses/spaceeng/chapters/07-observation/videos/opening", "out": "opening", "poster": {"row": "b1", "frac": 0.45}},
- "hn07_t1": {"title": "הנדסת חלל · פרק 7 · נושא 1 · צבע שהעין לא רואה", "page": "film/film.html?hn07_t1", "timeline": "courses/spaceeng/chapters/07-observation/videos/t1", "out": "t1", "poster": {"row": "a3", "frac": 0.62}}
+ "hn07_t1": {"title": "הנדסת חלל · פרק 7 · נושא 1 · צבע שהעין לא רואה", "page": "film/film.html?hn07_t1", "timeline": "courses/spaceeng/chapters/07-observation/videos/t1", "out": "t1", "poster": {"row": "a3", "frac": 0.62}},
+ "hn07_t2": {"title": "הנדסת חלל · פרק 7 · נושא 2 · כמה קטן אפשר לראות", "page": "film/film.html?hn07_t2", "timeline": "courses/spaceeng/chapters/07-observation/videos/t2", "out": "t2", "poster": {"row": "b3", "frac": 0.72}},
+    "hn07_t3": {"title": "הנדסת חלל · פרק 7 · נושא 3 · תמונה טובה, לא רק חדה", "page": "film/film.html?hn07_t3", "timeline": "courses/spaceeng/chapters/07-observation/videos/t3", "out": "t3", "poster": {"row": "c3", "frac": 0.45}}
 }
