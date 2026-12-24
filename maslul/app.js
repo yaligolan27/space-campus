@@ -11,7 +11,7 @@
      #/exam/<chapter>         the practice exam of a chapter ("מבחן תרגול", from 70), and /gaps, the round on what was missed
      #/practice               "תרגול יומי": one daily practice for all the digital courses, a Moon that fills with light;
                               /go runs today's session, /more five more questions
-     #/me                     "ההתקדמות שלי": every course and every chapter, my details (edited here), my roles
+     #/me                     "ההתקדמות שלי": how far I am in every course, a star for every chapter
      #/settings               the look of the campus (docs/looks.md), the daily practice, films and sounds, my account
      #/contact, #/request-course   a message to the campus team, and the request for a new course (a short questionnaire)
      #/manage                 for admins, course owners and commanders: people and permissions, courses, a commander's people, inquiries (maslul/manage.js)
@@ -779,7 +779,7 @@
     clearTimeout(BG_OUT); BG_OUT = 0;
     if (!src) {                                  /* no picture: the one before goes softly, under a shade that is there until it is gone. 'full': the words fill the width, so the shade is even */
       BG_TURN++; if (!last || still()) { bare(how); return; }
-      BG.className = 'on' + (how ? ' ' + how : ''); was.forEach(function (o) { o.classList.remove('on'); });
+      BG.className = 'on' + (how ? ' ' + how : ''); was.forEach(function (o) { o.classList.remove('on'); o.style.opacity = ''; });
       if ((sh = shadeStays())) { sh.getBoundingClientRect(); sh.classList.add('off'); }
       BG_OUT = setTimeout(function () { BG_OUT = 0; bare(how); }, 520); return;
     }
@@ -814,11 +814,27 @@
      A topic leaves by itself (lesWay(), keep()). */
   var LEFT = null;
   function leaves(h) {
-    var l = APP.querySelector('.home .lead,.course .lead'), cv = APP.querySelector('.sky-me'), k, m;
+    var l = APP.querySelector('.home .lead,.course .lead'), sk = APP.querySelector('.sky-me.on'), k, m, o;
     LEFT = null; if (still() || /\/lesson\//.test(h + PREV) || BG.querySelector('.way')) return;
     function at(e) { var b = e.getBoundingClientRect(); return 'left:' + b.left + 'px;top:' + b.top + 'px;width:' + b.width + 'px;height:' + b.height + 'px'; }
     LEFT = { c: BG.className, l: l && l.getBoundingClientRect().bottom > 0 ? '<div class="' + (l.closest('.home') ? 'home' : 'course') + '"><div class="lead" style="' + at(l) + '"></div></div>' : '' };
-    if (cv && cv.width) { k = getComputedStyle(cv); m = k.maskImage || k.webkitMaskImage; cv.style.cssText = at(cv) + ';-webkit-mask-image:' + m + ';mask-image:' + m; cv.className = 'sky-was on'; BG.appendChild(cv); }
+    if (sk) {
+      k = getComputedStyle(sk); m = k.maskImage || k.webkitMaskImage; o = +k.opacity; if (o > .99) bare('mine');      /* else it was still on its way in, over the photograph of the screen before: that one stays too */
+      sk.style.cssText += ';' + at(sk) + ';-webkit-mask-image:' + m + ';mask-image:' + m + (o > .99 ? '' : ';opacity:' + o); sk.className = 'sky-was on'; BG.appendChild(sk);
+    }
+  }
+  /* and on the way there: the sky comes slowly over what stood here, which goes only when it is covered. On a narrow screen the sky is only
+     the head of the page, and the rest of the photograph goes softly after it */
+  function underSky() {
+    var sh, mine, t = Date.now(); if (!BG.children.length || BGL.at()) { photo('', 'mine'); return; }
+    BG_ASKED = true; keepPhoto(''); mine = ++BG_TURN; clearTimeout(BG_OUT); BG_OUT = 0;
+    if (LEFT && LEFT.l) { sh = document.createElement('div'); sh.className = 'shade'; sh.innerHTML = LEFT.l; BG.appendChild(sh); }      /* the shade of the words that stood there: without it their place would flash */
+    LEFT = null;
+    (function wait() {
+      if (mine !== BG_TURN) return;                /* another screen was asked for on the way: the photograph is still here for it */
+      if (!APP.querySelector('.mp.lit') && Date.now() - t < 6000) { setTimeout(wait, 60); return; }
+      setTimeout(function () { if (mine === BG_TURN) photo('', 'mine'); }, still() ? 0 : 520);
+    })();
   }
   function shadeStays() {
     var x = LEFT, e; LEFT = null; if (!x || !/\bon\b/.test(x.c) || (x.c === BG.className && !x.l)) return null;
@@ -4526,38 +4542,9 @@
   function fSay(form, msg, tone) { var n = form.querySelector('.f-msg'); if (n) { n.hidden = !msg; n.textContent = msg || ''; n.className = 'f-msg' + (tone ? ' ' + tone : ''); } }
   function fBusy(form, on) { [].forEach.call(form.querySelectorAll('button'), function (b) { b.disabled = !!on; }); }
 
-  /* ---------- the personal area of the campus (#/me) [core] ----------
-     Everything about the learner in one place (the user, 2026-12-20): the progress in every course, and the personal
-     details with their editing. The progress is read from the campus record of this browser; the details from the
-     account, and saved to it (campus.register, as on the account page). */
-  function myStats(s) {
-    var L = 0, of = 0, X = 0, cards = 0, all = digCourses().filter(function (o) { return !away(o) || mineOf(s, o); }), mine = all.filter(function (o) { return mineOf(s, o); });
-    (mine.length ? mine : all).forEach(function (o) {      /* "your courses": the ones this screen lists as the learner's; all the open ones while none is started */
-      o.chapters.forEach(function (ch) { var p = progress(s, ch); L += p.done; of += p.of; if (p.passed) X++; });
-    });
-    Object.keys(s.cards || {}).forEach(function (id) { if (s.cards[id] && CH_OF[s.cards[id].topic]) cards++; });
-    return { lessons: L, of: of, exams: X, cards: cards };
-  }
-  /* A course on the screen of the progress: how much of it is done, and its chapters as the round windows of the campus, each
-     with its ring and each the way into it. Under a window: how many topics, or the result of its practice exam. */
-  function myCourse(s, o) {
-    return inCourse(o, function () {
-      var a = { of: 0, dn: 0 }, st = anyStarted(s), nn = nowStep(s), dn = courseDone(s);
-      var rows = C.chapters.map(function (c) {
-        var p = progress(s, c), t = (s.topics[c.id] || {}).test, res = t && t.of ? Math.round(100 * t.score / t.of) : t && t.pct != null ? t.pct : null;
-        a.of += p.of; a.dn += p.done;
-        var sm = p.passed ? (res != null ? 'מבחן ' + res : 'הושלם') : p.done ? p.done + ' מתוך ' + p.of : p.started ? 'התחלת' : '';
-        return '<li><a href="#/course/' + C.id + '" data-ch="' + c.id + '" title="' + esc(c.short) + '" aria-label="' + esc('פרק ' + c.num + ', ' + c.short + (p.passed ? ', הושלם' + (res != null ? ', תוצאה במבחן התרגול ' + res : '') : p.done ? ', ' + topicsText(p.done) + ' מתוך ' + p.of : ', עוד לא התחלת')) + '">' +
-          porthole(c.win || C.cat.cover, p.proven ? 1 : p.done / (p.of + 1)) + '<b aria-hidden="true">' + c.num + '</b><small aria-hidden="true">' + esc(sm) + '</small></a></li>';
-      }).join('');
-      if (away(o)) {                               /* [Apollo adaptation] learnt in its system: the progress that counts is there; what was learnt here before stays */
-        return '<section class="mc" data-my="' + C.id + '" data-away><div class="mc-h"><div class="grow"><h2>' + esc(C.name) + '</h2><p>לומדים במערכת הקורס, וההתקדמות שלך נמצאת שם.</p></div>' +
-          '<a class="btn ghost" href="' + SYS_LINKS.me + '">להתקדמות במערכת הקורס</a></div>' + (st ? '<p class="rv-dim">מה שלמדת כאן לפני ההצטרפות למחזור נשמר בחשבון שלך:</p><ol class="mc-l">' + rows + '</ol>' : '') + '</section>';
-      }
-      return '<section class="mc" data-my="' + C.id + '"><div class="mc-h"><div class="grow"><h2>' + esc(C.name) + '</h2><p>' + (a.dn === a.of && a.of ? (C.cat.building && !SP.sys ? 'כל הנושאים שנפתחו הושלמו.' : 'הקורס הושלם.') : a.dn + ' מתוך ' + topicsText(a.of) + (dn ? ', ' + (dn === 1 ? 'פרק אחד הושלם' : dn + ' פרקים הושלמו') : '') + '.') + '</p></div>' +
-        '<a class="btn ghost" href="' + (nn.L ? lessonHref(nn.ch, nn.L) : '#/course/' + C.id) + '">' + (nn.L ? 'להמשיך' : 'לקורס') + '</a></div><ol class="mc-l">' + rows + '</ol></section>';
-    });
-  }
+  /* ---------- the account of the learner: who they are, their roles, and editing it [core] ----------
+     On the screens of the settings, and on the progress in the in-person course. Read from the account, and saved to it
+     (campus.register, as on the account page). */
   var ENR = { requested: ['ממתינה לאישור', 'sun'], approved: ['אושרה', 'ok'], rejected: ['לא אושרה', 'coral'], withdrawn: ['בוטלה', ''], removed: ['הוסרה על ידי סגל הקורס', 'coral'], staff: ['בסגל הקורס', 'ok'] };
   var STAFF_W = { admin: 'מנהל/ת', lead: 'סגל בכיר', commander: 'מפקד/ת אישי/ת', lecturer: 'מרצה' };
   function myRoles(m) {
@@ -4650,10 +4637,13 @@
       '<div class="week sm" role="img" aria-label="' + esc(view ? wk.say.replace('תרגלת', 'היה תרגול') : wk.say) + '">' + wk.html + '</div></section>';
   }
   function mySideMoon() { var w = APP.querySelector('.my-w'); moon(w.querySelector('.moon'), +w.getAttribute('data-full'), true); }
-  /* The sky of the learner (sky.js): every topic that was finished lights a real star, and constellations are completed one after the
-     other, Orion first. It fills the side of the screen that has no words. A star that was lit since it was last seen here lights
-     up in front of the eyes, once. */
-  var SKYJS = null;
+
+  /* ---------- "my progress" (#/me) [core] ----------
+     A mirror (the user, 2026-12-24): how far I am is seen at once, and nothing crowds the eye. One course at a time. It is a real
+     constellation, and every chapter is a star of it, with its name beside it (sky.js). The words at its side say each thing once: how
+     much of the course, how the practice exams went, how much is still remembered, this week and the days in a row, then the next step
+     and the one button. The names of the courses stand above them, and a press on one changes the sky and the words in place. */
+  var SKYJS = null, MINE = {};                   /* MINE: the course that was chosen here, and the one the learner was in then. When they go on to another one, that one is shown */
   function skyJs() {
     if (!SKYJS) {
       SKYJS = new Promise(function (ok, no) {
@@ -4663,32 +4653,125 @@
     }
     return SKYJS;
   }
-  function mySky(n) {
-    var cv = APP.querySelector('.sky-me'), zone = document.getElementById('mySky'), say = document.getElementById('mySkySay'), was = ls('campus:sky') || {}, u = meNow();
-    skyJs().then(function (S) {
-      return S.about(n).then(function (a) {
-        var last = a.names[a.names.length - 1], done = a.names.length > 1 ? a.names.slice(0, -1).join(', ') + ' ו' + last : last;
-        if (!cv.isConnected) return;
-        say.textContent = !n ? 'הנושא הראשון ידליק כאן כוכב.' : 'כל נושא שסיימת מדליק כוכב. ' + (!a.next ? 'כל הכוכבים כאן דולקים.' : a.on ? 'עוד ' + (a.left === 1 ? 'נושא אחד ישלים' : a.left + ' נושאים ישלימו') + ' את קבוצת הכוכבים ' + a.next + '.' : 'השלמת את ' + last + ', והבאה בתור: ' + a.next + '.');
-        zone.setAttribute('aria-label', n ? 'השמיים שלך: ' + (n === 1 ? 'כוכב אחד דולק' : n + ' כוכבים דולקים') + (done ? '. קבוצות הכוכבים שהושלמו: ' + done : '') : 'שמיים שעוד לא נדלק בהם כוכב');
-        return S.show(cv, zone, n, { from: was.acct === u ? was.n : null, still: still() });
+  /* a course as its learner did it. ch: its chapters in order, also those in preparation: k (sky.js), p how much of its topics, res the result of its practice
+     exam, mem how much of its questions is remembered today (three answers at least, else it says nothing), m the same as a light, now: the
+     learner is in it. weak: the one chapter that is most worth a review */
+  function myCourse(s, o) {
+    return inCourse(o, function () {
+      var now = Date.now(), sun = new Date(now), at = !away(o) && anyStarted(s) ? nowStep(s).ch : null, seenOp = openSeen(), kept = {}, all = [0, 0], ex = [], m = { id: o.id, n: o.name, of: 0, dn: 0, full: 0, part: 0, wk: 0, ch: [], weak: null };
+      sun.setHours(0, 0, 0, 0); sun.setDate(sun.getDate() - sun.getDay());
+      Object.keys(s.cards || {}).forEach(function (id) {
+        var c = s.cards[id], r, k; if (!c || !c.last || !c.S || CH_OF[c.topic] !== o) return;
+        r = retr(daysFrom(c.last, now), c.S); k = kept[c.topic] = kept[c.topic] || [0, 0]; k[0] += r; k[1]++; all[0] += r; all[1]++;
       });
-    }).then(function () { lsSet('campus:sky', { acct: u, n: n }); }, function () { /* without its stars the screen is as it is */ });
+      C.parts.forEach(function (P) { m.ch = m.ch.concat(stations(P)); });
+      m.ch = m.ch.sort(function (a, b) { return (+a.num || 0) - (+b.num || 0); }).map(function (c) {
+        if (c.soon) return { num: c.num, n: c.short, k: 'soon', p: 0, m: 0 };
+        var p = progress(s, c), t = s.topics[c.id] || {}, q = t.test, k = kept[c.id], x = { id: c.id, num: c.num, n: c.short, dn: p.done, of: p.of, p: p.of ? p.done / p.of : 0 };
+        x.res = q && q.of ? Math.round(100 * q.score / q.of) : q && q.pct != null ? Math.round(q.pct) : null;
+        x.mem = k && k[1] > 2 ? k[0] / k[1] : null; x.m = x.mem == null ? 1 : Math.max(0, Math.min(1, (x.mem - 0.6) / 0.3));
+        x.k = p.passed ? 'full' : p.done || p.started || seenOp[c.id] ? 'part' : 'none'; x.now = c === at && !p.passed;
+        x.low = x.k === 'none' ? 0 : x.mem != null && x.mem < 0.8 ? 1 - x.mem : x.res != null && x.res < 80 && (t.miss || []).length ? 0.1 - x.res / 1000 : 0;
+        if (x.low && (!m.weak || x.low > m.weak.low)) m.weak = x;
+        m.of += x.of; m.dn += x.dn; if (x.k === 'full') m.full++; if (x.k === 'part') m.part++; if (x.res != null) ex.push(x.res);
+        c.lessons.forEach(function (L) { var d = lessonRec(s, c.id, L.id).done; if (typeof d === 'string' && new Date(d) >= sun) m.wk++; });
+        return x;
+      });
+      m.on = m.dn || m.part || m.full; m.exams = ex.length; m.avg = ex.length ? Math.round(ex.reduce(function (a, b) { return a + b; }) / ex.length) : null; m.mem = all[1] > 2 ? Math.round(100 * all[0] / all[1]) : null;
+      return m;
+    });
+  }
+  function mySay(m) {                            /* the chapters in one sentence */
+    var on = m.ch.filter(function (x) { return x.k !== 'soon'; }).length, a = [];
+    if (!m.dn && !m.full) return 'הנושא הראשון ידליק את הכוכב הראשון.';
+    if (m.full === on) return on < m.ch.length ? 'כל הפרקים שנפתחו הושלמו.' : 'כל הפרקים הושלמו.';
+    if (m.full) a.push(m.full === 1 ? 'פרק אחד הושלם' : m.full + ' פרקים הושלמו');
+    if (m.part) a.push(m.full ? (m.part === 1 ? 'ואחד באמצע' : 'ו-' + m.part + ' באמצע') : m.part === 1 ? 'פרק אחד באמצע' : m.part + ' פרקים באמצע');
+    return a.join(', ') + '.';
+  }
+  /* what stands under the name of a chapter: its exam, how many of its topics, or what is left */
+  function myState(x, weak) {
+    var res = x.res != null ? 'מבחן ' + x.res : '';
+    if (weak) return (res ? res + ', ' : '') + 'כדאי לחזור';
+    return x.k === 'soon' ? 'בהכנה' : x.k === 'full' ? res || 'הושלם' : x.k === 'none' ? '' : x.dn === x.of && x.of ? res || 'נשאר מבחן התרגול' : x.dn ? x.dn + ' מתוך ' + x.of : 'התחלת';
+  }
+  function myWords(s, m) {
+    var o = COURSES[m.id], x = inCourse(o, function () { return step(s); }), run = streak(s), f = [], n;
+    if (m.avg != null) f.push([m.exams > 1 ? 'ממוצע במבחנים' : 'במבחן התרגול', m.avg]);
+    if (m.mem != null) f.push(['נשאר בזיכרון', m.mem + '%']);
+    if (m.dn || m.full) f.push([m.wk === 1 ? 'נושא השבוע' : 'נושאים השבוע', m.wk]);
+    if (m.dn || m.full || run > 1) f.push([run === 1 ? 'יום ברצף' : 'ימים ברצף', run]);
+    n = away(o) ? { s: 'הקורס הפרונטלי שלך', h: 'ההתקדמות שלך נמצאת במערכת הקורס', b: 'למערכת הקורס', u: SYS_LINKS.me } :      /* [Apollo adaptation] learnt in its system: what was learnt here before stays, and the rest is there */
+      !m.on ? { s: 'הפרק הראשון', h: o.chapters[0].short, b: x.b, u: x.u } : x.all ? { h: x.p, b: x.b, u: x.u } : { s: x.p.replace(/\.$/, ''), h: x.h, b: x.b, u: x.u };
+    return '<h1>' + (!m.on ? 'עוד לא התחלת' : m.dn ? m.dn + ' מתוך ' + topicsText(m.of) : 'התחלת את הקורס') + '</h1><p class="mp-p">' + esc(away(o) ? 'מה שלמדת כאן לפני ההצטרפות למחזור.' : mySay(m)) + '</p>' +
+      '<div class="mp-n"><p>' + (n.s ? '<small>' + esc(n.s) + '</small>' : '') + '<b>' + esc(n.h) + '</b></p><a class="btn" href="' + n.u + '">' + esc(n.b) + '</a></div>' +
+      (f.length ? '<dl class="mp-f">' + f.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>' : '');
+  }
+  function myMap(m) {
+    return m.ch.map(function (x) {
+      var weak = m.weak === x, st = myState(x, weak), say = 'פרק ' + x.num + ', ' + x.n + (x.now ? ', כאן עכשיו' : '') + (x.k === 'none' ? ', עוד לא התחלת' : ', ' + (x.k === 'part' && x.dn && !weak ? topicsText(x.dn) + ' מתוך ' + x.of : st.replace('מבחן ', 'תוצאה במבחן התרגול ')));
+      var in_ = '<i aria-hidden="true">' + x.num + '</i><b>' + esc(x.n) + '</b>' + (st ? '<small>' + (x.now && !weak ? '<span>כאן עכשיו, </span>' : '') + esc(st) + '</small>' : '');
+      return '<li class="k-' + x.k + (x.now ? ' k-here' : '') + (weak ? ' k-weak' : '') + '">' + (x.id ? '<a href="' + courseHref(COURSES[m.id]) + '" data-ch="' + x.id + '" aria-label="' + esc(say) + '">' + in_ + '</a>' : '<span>' + in_ + '</span>') + '</li>';
+    }).join('');
+  }
+  /* the names of the courses this learner is in: one is a line, up to three stand side by side, and more open as a list under the name of the
+     one that is shown */
+  function myNames(list, id) {
+    function pct(m) { return m.of ? Math.round(100 * m.dn / m.of) + '%' : ''; }
+    function row(m, cls) { return '<button type="button" class="' + cls + '" data-mine="' + m.id + '" aria-pressed="' + (m.id === id) + '">' + esc(m.n) + ' <span>' + pct(m) + '</span></button>'; }
+    if (list.length < 2) return '<p class="mp-c">' + esc(list.length ? list[0].n : '') + '</p>';
+    if (list.length < 4) return list.map(function (m) { return row(m, 'mp-c'); }).join('');
+    return '<button type="button" class="mp-c" data-mine-open aria-expanded="false" aria-controls="mpMenu" aria-label="' + esc('הקורסים שלי, עכשיו ' + COURSES[id].name) + '">' + esc(COURSES[id].name) + ic('chev') + '</button>' +
+      '<div class="menu" id="mpMenu" hidden>' + list.map(function (m) { return row(m, 'menu-i'); }).join('') + '</div>';
+  }
+  /* who is shown this progress: a learner who has a commander in the campus reads it here */
+  function myWho() {
+    var at = location.hash;
+    acct(false).then(function (a) {
+      var p = document.getElementById('myCmd'), n = (((a && a.campus) || {}).commanders || []).map(function (c) { return String((c && c.name) || '').trim(); }).filter(Boolean);
+      if (!p || location.hash !== at || !n.length) return;
+      p.textContent = (n.length === 1 ? 'המפקד/ת שלך בקמפוס, ' + n[0] + ', רואה' : 'המפקדים שלך בקמפוס, ' + n.join(' ו') + ', רואים') + ' נושאים ופרקים שהושלמו, ימי לימוד ורצף. לא תשובות ולא תוצאות.'; p.hidden = false;
+    });
   }
   function myScreen() {
-    var s = state(), pr = practice(s), st = myStats(s), all = digCourses().filter(function (o) { return !away(o) || mineOf(s, o); });
-    var mine = all.filter(function (o) { return mineOf(s, o); }).sort(function (a, b) { return (b.id === C.id) - (a.id === C.id); }), rest = all.length - mine.length;      /* the course the learner is in comes first */
-    MY.edit = false;
-    APP.innerHTML = bar(pr) + '<canvas class="sky-me" aria-hidden="true"></canvas><main class="wrap my sky" id="main"><div class="my-g"><div class="my-m">' +
-      '<div class="hello"><h1>ההתקדמות שלי</h1><p>' + esc(!st.lessons && !st.exams ? 'אחרי הנושא הראשון רואים כאן כמה התקדמת בכל קורס.' : 'סיימת ' + (st.lessons ? topicsText(st.lessons) : '') + (st.exams ? (st.lessons ? ' ו' : '') + (st.exams === 1 ? 'פרק אחד' : (st.lessons ? '-' : '') + st.exams + ' פרקים') : '') + (st.cards ? '. ' + st.cards + ' שאלות מהם חוזרות אליך בתרגול היומי' : '') + '.') + '</p></div>' +
-      (mine.length ? mine.map(function (o) { return myCourse(s, o); }).join('') : '<section class="mc"><a class="btn" href="#/">לבחור קורס</a></section>') +
-      (mine.length && rest ? '<a class="lnk" href="' + (all.length > ROW ? '#/courses' : '#/') + '">' + (rest === 1 ? 'יש בקמפוס עוד קורס אחד' : 'יש בקמפוס עוד ' + rest + ' קורסים') + '</a>' : '') + myDet() + '</div><aside class="my-s"><div class="my-sky"><div id="mySky" role="img" aria-label="השמיים שלך"></div><p id="mySkySay"></p></div>' + myWeek(s, pr) + '</aside></div></main>' + tabbar(pr);
-    photo('', 'mine'); mySky(st.lessons); mySideMoon(); myLoad();
+    var s = state(), pr = practice(s), stood = APP.querySelector('.mp'), here = stood && APP.querySelector('.sky-me.on'), L = digCourses().filter(function (o) { return mineOf(s, o); }).map(function (o) { return myCourse(s, o); }), m, sky;
+    function has_(id) { return L.filter(function (x) { return x.id === id; })[0]; }
+    m = (MINE.c === C.id && has_(MINE.id)) || has_(C.id) || L[0] || null; sky = (m ? COURSES[m.id] : C).cat.sky;
+    function tall(o) { var x = o.cat.sky.p.map(function (p) { return p[0]; }), y = o.cat.sky.p.map(function (p) { return p[1]; }), M = Math.max, N = Math.min; return (M.apply(0, y) - N.apply(0, y)) / (M.apply(0, x) - N.apply(0, x)); }
+    APP.innerHTML = bar(pr) + '<div class="sky-me" aria-hidden="true"></div><main class="mp" id="main" aria-label="ההתקדמות שלי" style="--r:' + Math.max.apply(0, L.map(function (x) { return tall(COURSES[x.id]); }).concat(L.length ? [] : tall(C))).toFixed(2) + '"><div class="mp-say">' +
+      '<div class="mp-cs" role="group" aria-label="הקורסים שלי">' + myNames(L, m && m.id) + '</div><div class="mp-w" id="mpw" aria-live="polite">' +
+      (m ? myWords(s, m) : '<h1>עוד לא התחלת</h1><p class="mp-p">הנושא הראשון ידליק את הכוכב הראשון.</p><div class="mp-n"><a class="btn" href="#/">לבחור קורס</a></div>') +
+      '</div><p class="mp-who" id="myCmd" hidden></p></div><ol class="mp-map">' + (m ? myMap(m) : '') + '</ol><p class="sk-n"><b>' + esc(sky.n) + '</b>כל כוכב הוא פרק: הוא גדל כשמתקדמים, ומתעמעם כשהחומר נשכח.</p></main>' + tabbar(pr);
+    if (here) { APP.querySelector('.sky-me').replaceWith(here); document.getElementById('main').classList.add('lit'); }      /* drawn again, by itself: nothing moves (sky.js lays the new sky over the one that is here) */
+    paint(!stood); myWho();
+    function paint(first) {
+      var main = document.getElementById('main'), k = 'campus:sky', kept = ls(k) || {}, u = meNow(), was = kept.acct === u && kept.c || {}, id = m && m.id;
+      if (first) underSky(); else BG_ASKED = true;      /* drawn again: what stands behind it stays */
+      skyJs().then(function (S) { return S.show(main, sky, m ? m.ch : [], { was: was[id], still: still() }); }).then(function (now) {
+        if (now && id && JSON.stringify(was[id]) !== JSON.stringify(now)) { was[id] = now; lsSet(k, { acct: u, c: was }); }
+      }, function () { /* without its stars the words are here, and so are the courses */ });
+    }
+    function menu(on) {
+      var b = APP.querySelector('[data-mine-open]'), p = document.getElementById('mpMenu'); if (!b || p.hidden === !on) return;
+      p.hidden = !on; b.setAttribute('aria-expanded', String(on)); if (on) p.setAttribute('data-hold', ''); else p.removeAttribute('data-hold');
+    }
+    function pick(id) {
+      var y = has_(id); menu(false); if (!y || y === m) return;
+      m = y; MINE = { id: id, c: C.id }; sky = COURSES[id].cat.sky; s = state();
+      [].forEach.call(APP.querySelectorAll('[data-mine]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mine') === id)); });
+      var b = APP.querySelector('[data-mine-open]'); if (b) { b.firstChild.nodeValue = y.n; b.setAttribute('aria-label', 'הקורסים שלי, עכשיו ' + y.n); }
+      var main = document.getElementById('main'); main.classList.remove('lit');
+      swap(document.getElementById('mpw'), function () {
+        document.getElementById('mpw').innerHTML = myWords(s, m); main.querySelector('.mp-map').innerHTML = myMap(m); main.querySelector('.sk-n b').textContent = sky.n; paint();
+      });
+    }
     APP.onclick = function (e) {
-      var c = e.target.closest && e.target.closest('.mc-l a[data-ch]');
-      if (c) (VIEW.at = VIEW.at || {})[c.closest('.mc').getAttribute('data-my')] = c.getAttribute('data-ch');      /* the page of the course opens on this chapter */
-      else myPress(e);
+      var t = e.target, c = t.closest && t.closest('.mp-map a[data-ch]'), b = t.closest && t.closest('[data-mine]');
+      if (c) (VIEW.at = VIEW.at || {})[m.id] = c.getAttribute('data-ch');      /* the page of the course opens on this chapter */
+      else if (b) pick(b.getAttribute('data-mine'));
+      else menu(!!(t.closest && t.closest('[data-mine-open]')) && document.getElementById('mpMenu').hidden);
     };
+    APP.onkeydown = function (e) { var p = document.getElementById('mpMenu'); if (e.key === 'Escape' && p && !p.hidden) { menu(false); APP.querySelector('[data-mine-open]').focus(); } };
   }
 
   /* ---------- the settings (#/settings, and #/sys/settings in the in-person system) [core] ----------

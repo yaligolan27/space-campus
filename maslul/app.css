@@ -1224,36 +1224,123 @@ body.in-player{--foot:0px}
 .my-s h2{font-size:22px;margin-bottom:14px}
 .me-acts .btn .ic{width:17px;height:17px}
 @media (max-width:1100px){.my-g{grid-template-columns:minmax(0,1fr) 260px;column-gap:44px}}
-/* the sky of the learner (sky.js, mySky() in app.js): every topic that was finished is a star that is lit. On a wide screen it is the
-   whole side that has no words, and stays while the courses roll; under 900px it is the head of the page, and rolls with it */
-:root:has(.sky-me){--e:calc(100vw - 700px - 2*var(--pad))}      /* where the words begin */
-.sky-me{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--e) - 90px),rgba(0,0,0,.34) calc(var(--e) + 90px));mask-image:linear-gradient(90deg,#000 calc(var(--e) - 90px),rgba(0,0,0,.34) calc(var(--e) + 90px))}
-.my.sky{max-width:none;padding-top:0;padding-bottom:0}
-.my.sky .my-g{grid-template-columns:minmax(0,700px) minmax(320px,1fr);gap:0 64px;margin:0}
-.my.sky .my-m{gap:48px;padding:22px 0 70px}
-.my.sky .my-s{position:sticky;top:var(--barh);height:calc(100svh - var(--barh));display:grid;grid-template-rows:minmax(0,1fr) auto;gap:26px;padding-bottom:36px}
-.my-sky{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:14px;min-height:0}
-@media (min-width:900px){
-  /* the rows pass under the bar only at the side of the words; the sky goes on up to the edge of the window */
-  body:has(.sky-me) header.bar{background:none}
-  body:has(.sky-me) header.bar::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--bg) 62%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent calc(var(--e) - 60px),#000 calc(var(--e) + 40px));mask-image:linear-gradient(90deg,transparent calc(var(--e) - 60px),#000 calc(var(--e) + 40px))}
+/* "my progress" (#/me, myScreen() in app.js): a course is a constellation, and every chapter is a star of it (sky.js). On a wide screen the sky
+   fills it, the words stand at the right and the name of every chapter beside its star. Under 1000px the sky is the head of the page and
+   rolls with it, and the names are a list under the words. Which of the two it is, is written here alone: sky.js asks .sky-me */
+:root:has(.mp){--say:clamp(360px,31vw,470px);--e:calc(var(--pad) + var(--say))}      /* the width of the words, and where they end */
+.sky-me{position:fixed;inset:0;z-index:-1;opacity:0;pointer-events:none}
+.sky-me.on{opacity:1}
+.sky-me,#bg .sky-was{overflow:hidden;isolation:isolate;background:var(--bg)}
+:is(.sky-me,.sky-was)::after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,var(--v9),var(--v8) var(--e,30%),var(--v5) calc(var(--e,30%) + 9vw),transparent calc(var(--e,30%) + 27vw)),linear-gradient(180deg,var(--v5),transparent 18%)}
+.sk-p{position:absolute;background-size:100% 100%}
+.sk-l{position:absolute;inset:0;z-index:1;width:100%;height:100%;stroke:var(--ink)}
+.sk-l .l0{stroke-opacity:.3}
+.sk-l .l1{stroke-opacity:.95;stroke-width:1.8;stroke-linecap:round}
+.sk-s{position:absolute;z-index:1;width:360px;height:360px;margin:-180px 0 0 -180px;background-size:100%;transform:scale(calc(var(--z,1)*var(--k)))}
+.sk-d,.sk-b{display:none}
+.mp{position:relative;display:flex;min-height:calc(100svh - var(--barh) - var(--foot))}
+.mp-say{position:relative;z-index:2;width:var(--say);margin-inline-start:var(--pad);padding:clamp(6px,7vh,76px) 0 30px}
+/* the courses of the learner: words side by side, each with how much of it is done. More than three are a list that opens */
+.mp-cs{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:4px 26px;margin-bottom:18px}
+.mp-c{position:relative;display:inline-flex;align-items:baseline;gap:8px;min-height:44px;padding:9px 0 0;border:0;background:none;font-size:18px;font-weight:500;color:var(--ink2);text-align:start}
+.mp-c span{font-size:15px;font-weight:400;font-variant-numeric:tabular-nums}
+p.mp-c,.mp-c:is([aria-pressed="true"],[aria-expanded]){color:var(--ink)}
+.mp-c[aria-pressed="true"]::after{content:"";position:absolute;inset:auto 0 2px;height:2px;border-radius:2px;background:var(--ink)}
+.mp-c[aria-expanded]{align-items:center;padding:0}
+.mp-c .ic{width:18px;height:18px;margin-top:3px;transform:rotate(-90deg)}
+.mp-c:active{opacity:.7}
+@media (hover:hover){.mp-c:hover{color:var(--ink)}}
+.mp-cs .menu{inset-inline:0 auto;top:50px;width:100%;max-height:min(330px,52svh);transform-origin:right top}
+.mp-cs .menu-i span{flex:none;font-size:15px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.mp-cs .menu-i[aria-pressed="true"]{font-weight:600}
+.mp-w{display:flex;flex-direction:column}
+.mp-cs:has(.menu:not([hidden]))+.mp-w{opacity:.14}      /* while the list of the courses is open only the list is read */
+.mp h1{font-size:clamp(34px,3.35vw,54px);font-weight:600;line-height:1.1;letter-spacing:-.012em}
+.mp-p{margin-top:10px;font-size:19px;line-height:1.45;color:var(--ink2);text-wrap:pretty}
+/* how it goes, a line for each thing */
+.mp-f{order:1;margin:28px 0 0}
+.mp-f>div{display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding:11px 0;border-top:1px solid var(--hair)}
+.mp-f dt{font-size:17px;color:var(--ink2)}
+.mp-f dd{margin:0;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+/* what is next */
+.mp-n{order:2;display:flex;align-items:center;justify-content:space-between;gap:14px 20px;margin-top:26px;padding-top:22px;border-top:1px solid var(--hair)}
+.mp-n p{min-width:0}
+.mp-n small{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink2)}
+.mp-n small::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--sun)}
+.mp-n b{display:block;margin-top:3px;font-size:18px;font-weight:500;line-height:1.35}
+.mp-n .btn{flex:none}
+.mp-n:has(>.btn:first-child){padding-top:0;border:0}      /* no course yet: the way to one, alone */
+.mp-who{margin-top:26px;font-size:15px;line-height:1.5;color:var(--ink2)}
+/* the names of the chapters, each at its star; --x, --y: from the star to its name. The number of the chapter is the place of the star itself, so
+   that a press on the star is a press on its name */
+.mp-map{position:fixed;inset:0;z-index:1;margin:0;padding:0;list-style:none;pointer-events:none}
+.mp-map li{position:absolute;width:0;height:0}
+.mp-map li>*{position:absolute;left:var(--x);top:var(--y);width:max-content;max-width:clamp(128px,11.6vw,168px);padding:3px 5px;line-height:1.3;text-wrap:balance;text-shadow:0 0 3px var(--bg),0 0 8px var(--bg),0 0 14px var(--bg)}
+.mp-map li>*::before{content:"";position:absolute;z-index:-1;inset:-3px -9px;border-radius:14px;background:var(--v5);filter:blur(8px)}      /* no star of the photograph shines through a word */
+.mp-map a{pointer-events:auto}
+.mp-map a::after{content:"";position:absolute;inset:-7px -6px}
+.mp-map a:active{opacity:.7}
+.mp-map i{position:absolute;left:calc(-24px - var(--x));top:calc(-24px - var(--y));width:48px;height:48px;border-radius:50%;font-size:0}
+.mp-map b{display:block;font-size:17px;font-weight:600}
+.mp-map small{display:block;font-size:15px;color:var(--ink2)}
+.mp-map :is(.k-none,.k-soon) b{font-weight:400;color:var(--ink2)}
+.mp-map :is(.k-here,.k-weak) small{color:var(--suni)}
+@media (hover:hover){.mp-map a:hover b{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}}
+.sk-n{position:fixed;z-index:1;width:max-content;max-width:290px;font-size:15px;line-height:1.5;color:var(--ink2);text-wrap:pretty}
+.sk-n b{display:block;font-weight:600;color:var(--ink)}
+@media (min-width:1000px){
+  .mp:not(.lit) :is(.mp-map,.sk-n){opacity:0}      /* they come with their stars */
+  /* in a low window the words pass under the bar at their own side; the sky goes on up to the edge of the window */
+  body:has(.mp) header.bar::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--bg) 62%,transparent);-webkit-mask-image:linear-gradient(270deg,#000 var(--e),transparent calc(var(--e) + 90px));mask-image:linear-gradient(270deg,#000 var(--e),transparent calc(var(--e) + 90px))}
 }
-.my-sky p{position:relative;isolation:isolate;min-height:1.45em;font-size:18px;line-height:1.45;color:var(--ink2);text-wrap:pretty}
-.my-sky p::before{content:"";position:absolute;inset:-4px -16px;z-index:-1;background:var(--v5);filter:blur(14px)}      /* the Milky Way can pass behind it */
-.my.sky #me-week{position:relative;min-height:104px;padding-inline-start:124px}
-.my.sky .my-w{display:block;margin-bottom:12px}
-.my.sky .my-w .moon{position:absolute;top:0;inset-inline-start:0;width:104px}
-@media (max-width:899px){
-  .sky-me{position:absolute;height:calc(var(--barh) + 170px + var(--sk));-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 110px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 110px),transparent)}
-  :root:has(.sky-me){--sk:clamp(210px,35svh,380px)}
-  .my.sky .my-g{grid-template-columns:minmax(0,1fr);gap:40px;padding:22px 0 80px}
-  .my.sky :is(.my-m,.my-s){display:contents}
-  .my.sky .my-sky{order:1;grid-template-rows:var(--sk) auto;margin-top:-22px}
-  .my.sky .mc{order:2}
-  .my.sky .my-g .lnk{order:3;justify-self:start}
-  .my.sky #me-week{order:4}
-  .my.sky #me-det{order:5}
+@media (min-width:1000px) and (max-height:700px){
+  .mp-say{padding-block:4px 12px}
+  .mp-cs{margin-bottom:10px}
+  .mp-f{margin-top:16px}
+  .mp-f>div{padding:8px 0}
+  .mp-n{margin-top:14px;padding-top:14px}
+  .mp-who{margin-top:16px}
 }
+@media (max-width:999px){
+  /* --r: how tall the constellations of this learner are for their width (myScreen()); --sk: the sky over the words */
+  .mp{--sk:clamp(150px,calc((100vw - 68px)*var(--r,.6) + 64px),min(44svh,100svh - var(--barh) - var(--foot) - 282px));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:0 48px;padding:var(--sk) var(--pad) 40px}
+  body:has(.mp) header.bar{position:relative}      /* it goes up together with its sky */
+  .sky-me{position:absolute;inset:0 0 auto;height:calc(var(--barh) + 62svh);-webkit-mask-image:linear-gradient(#000 64%,transparent);mask-image:linear-gradient(#000 64%,transparent)}
+  :is(.sky-me,.sky-was)::after{background:linear-gradient(0deg,var(--v8),transparent 54%),linear-gradient(180deg,var(--v7),transparent 22%)}
+  .sk-d{position:absolute;z-index:2;display:block;font-style:normal;font-size:15px;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink);text-shadow:0 0 6px var(--bg),0 0 10px var(--bg)}
+  .sk-d:is(.k-none,.k-soon){color:var(--ink2)}
+  .sk-d.k-here{color:var(--suni)}
+  .sk-b{position:absolute;z-index:2;display:block;inset-inline-end:var(--pad);font-size:15px;font-weight:400;line-height:1.3;color:var(--ink2);text-shadow:0 0 6px var(--bg),0 0 10px var(--bg)}
+  .mp-say{width:auto;margin:0;padding:0}
+  .mp-cs .menu{max-height:max(210px,min(330px,100svh - var(--sk) - var(--barh) - var(--foot) - 66px))}      /* down to the places at the foot */
+  .mp-n{order:1;margin-top:18px;padding-top:0;border:0}      /* what is next stands right after how far I am, and the numbers under it */
+  .mp-f{order:2}
+  .mp-map{position:static;margin-top:52px}
+  .mp-map li{position:static;width:auto;height:auto}
+  .mp-map li>*{position:relative;left:auto;top:auto;display:flex;align-items:baseline;gap:12px;width:auto;max-width:none;min-height:46px;padding:10px 0;border-top:1px solid var(--hair);text-shadow:none}
+  .mp-map li>*::before,.mp-map a::after{display:none}
+  .mp-map i{position:static;flex:none;width:21px;height:auto;font-style:normal;font-size:15px;color:var(--ink2);font-variant-numeric:tabular-nums}
+  .mp-map b{flex:1 1 auto;min-width:0;font-size:18px;font-weight:500}
+  .mp-map small{flex:none}
+  .mp-map small span{display:none}
+  .sk-n{grid-column:1/-1;position:static;width:auto;max-width:none;margin-top:24px}
+  .sk-n b{display:none}      /* it stands on the sky */
+}
+@media (max-width:760px){
+  /* on a phone the numbers stand side by side, and the chapters under them */
+  .mp{display:block;padding-inline:20px}
+  .mp h1{font-size:33px}
+  .mp-p{margin-top:6px;font-size:17px}
+  .mp-cs{gap:0 22px;margin-bottom:6px}
+  .mp-n{display:block}
+  .mp-n .btn{width:100%;margin-top:16px}
+  .mp-f{display:flex;justify-content:space-between;gap:8px;margin-top:26px;padding-top:18px;border-top:1px solid var(--hair)}
+  .mp-f>div{flex-direction:column-reverse;justify-content:flex-end;align-items:flex-start;gap:1px;padding:0;border:0}
+  .mp-f dt{width:min-content;font-size:15px;line-height:1.3}
+  .mp-f dd{font-size:27px;line-height:1.2}
+  .mp-map{margin-top:30px}
+}
+@media (max-width:760px) and (min-height:780px){.mp{--sk:clamp(236px,100svh - var(--barh) - var(--foot) - 411px,min(44svh,calc((100vw - 68px)*var(--r,.6) + 64px)))}}      /* a tall phone: the numbers are seen at once, with their names */
 @media (max-width:760px){
   /* one column on a phone, in the order of the page: the courses, the week, the details */
   .my-g{grid-template-columns:minmax(0,1fr);gap:44px;margin-top:0}

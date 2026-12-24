@@ -117,9 +117,9 @@ async function go(page, hash) { await page.evaluate((h) => { location.hash = h; 
 const raw = (page, k) => page.evaluate((key) => localStorage.getItem(key), k);
 const val = async (page, k) => { const r = await raw(page, k); try { return JSON.parse(r); } catch (e) { return null; } };
 const put = (page, pairs) => page.evaluate((o) => { for (const k of Object.keys(o)) localStorage.setItem(k, o[k]); }, pairs);
-/* how many topics are done, as the progress page says it, and what it says to somebody who has not started */
-const topicsDone = async (page) => { const t = await page.locator('.my .hello p').innerText().catch(() => ''), m = /סיימת (?:(\d+) נושאים|נושא אחד)/.exec(t); return m ? +(m[1] || 1) : t ? 0 : -1; };
-const asNew = async (page) => await topicsDone(page) === 0 && /אחרי הנושא הראשון/.test(await page.locator('.my .hello p').innerText()) && await page.locator('.my .mc-l').count() === 0;
+/* how many topics are done, as "my progress" says it, and what it says to somebody who has not started */
+const topicsDone = async (page) => { const t = await page.locator('.mp h1').innerText().catch(() => ''), m = /^(\d+) מתוך/.exec(t); return m ? +m[1] : t ? 0 : -1; };
+const asNew = async (page) => await page.locator('.mp h1').innerText().catch(() => '') === 'עוד לא התחלת' && /הנושא הראשון ידליק/.test(await page.locator('.mp-p').innerText()) && await page.locator('.mp-map li:not(.k-none):not(.k-soon)').count() === 0;
 const same = (a, b) => canon(a) === canon(b);
 const lessonsDone = (rec) => Object.keys(rec.topics || {}).reduce((n, c) => n + Object.values(rec.topics[c].lessons || {}).filter((l) => l.done).length, 0);
 

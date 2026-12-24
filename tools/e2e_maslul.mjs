@@ -2671,8 +2671,8 @@ if (on('11', 'widths')) {
     '/maslul/#/sys/practice/go', '/maslul/' + lessonHash(ch2, ch2.lessons[2]), '/maslul/#/exam/' + ch1.id, '/maslul/#/sys/me', '/maslul/#/sys/riki', '/maslul/#/sys/riki/apollo-01/t2'];
   /* what a screen shows once it is ready; a screen that never gets there fails here, and not somewhere below */
   const READY = [[/sys\/schedule$/, '.sc-board'], [/checkin$/, '.ci-hist'], [/sys\/me$/, '.me .mc-l'], [/sys\/riki$/, '.rk-hero'], [/sys\/riki\//, '.rk-choose'], [/lesson\//, '.les-page[data-k]'], [/exam\//, '#ask .done-s'], [/practice\/go$/, '#ask .q-t'],
-    [/practice$/, 'main.plc .lead h1'], [/#\/me$/, 'main.my .mc'], [/courses$/, 'main.walls .win'], [/settings$/, 'main.set #mylook'], [/course(\/|$)/, '.chs button'], [/./, 'main.home .lead h1']];
-  const CUT = '.btn, .lnk, .link, .nav-i, .tab, .av, .crs, .day, .now, .win, .chs button, .tps a, .opt, .fold > summary, .lk, .mc-l a, .mc-l button, .me-p h2, .me-gs a, .nn, .ch-i, .tr-w, .sc-days button, .sc-bh h2, .ci-now, .hd li, .rk-row, .rk-per, .rk-next, .les-top a, .les-top button, .les-1 button';
+    [/practice$/, 'main.plc .lead h1'], [/#\/me$/, 'main.mp.lit .mp-map a'], [/courses$/, 'main.walls .win'], [/settings$/, 'main.set #mylook'], [/course(\/|$)/, '.chs button'], [/./, 'main.home .lead h1']];
+  const CUT = '.btn, .lnk, .link, .nav-i, .tab, .av, .crs, .day, .now, .win, .chs button, .tps a, .mp-c, .mp-map a, .opt, .fold > summary, .lk, .mc-l a, .mc-l button, .me-p h2, .me-gs a, .nn, .ch-i, .tr-w, .sc-days button, .sc-bh h2, .ci-now, .hd li, .rk-row, .rk-per, .rk-next, .les-top a, .les-top button, .les-1 button';
   const WIDTHS = [320, 360, 375, 390, 414, 480, 600, 700, 760, 761, 820, 900, 1024, 1100, 1180, 1280, 1440, 1920], ALL = [320, 390, 760, 761, 1024, 1440];
   const jobs = WIDTHS.flatMap((width) => (ALL.includes(width) ? PAGES : PAGES.slice(0, 7)).map((path) => [width, path]));
   /* the bar at the top: is there air between the name, the emblems, the places and the letter of the learner, are the emblems there,

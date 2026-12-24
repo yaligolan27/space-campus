@@ -90,8 +90,15 @@
 .fx-on :is(#bar.fx-enter :is(.nav,.who),.tabbar.fx-enter){animation:fx-in var(--t-scene) var(--ease-out) backwards}
 @keyframes fx-widen{from{transform:translate(var(--x),var(--y)) scale(var(--s));clip-path:inset(var(--a))}to{transform:none;clip-path:inset(var(--z))}}
 /* the words of a course or a chapter that was picked take the place of the ones before (swap() in app.js) */
-.fx-on .lead{transition:opacity var(--t-pop),transform var(--t-pop) var(--ease-out)}
-.fx-on .lead.swap{opacity:0;transform:translateY(8px)}
+.fx-on :is(.lead,.mp-w){transition:opacity var(--t-pop),transform var(--t-pop) var(--ease-out)}
+.fx-on :is(.lead,.mp-w).swap{opacity:0;transform:translateY(8px)}
+/* "my progress" (sky.js): the sky and the names at its stars come with light only. A star that grew since it was last seen here grows
+   in front of the eyes, once */
+.fx-on .sky-me{transition:opacity var(--t-scene) var(--ease-out)}
+.fx-on .sky-me.grow .sk-s{transition:transform var(--t-shut) var(--ease-in-out)}
+.fx-on :is(.mp-map,.sk-n){transition:opacity var(--t-move) var(--ease-out)}
+.fx-on .mp:has(.mp-w.swap) .mp-map{opacity:0}
+@media (min-width:1000px){.fx-on #main.fx-enter>:is(.mp-map,.sk-n){animation:none}}
 .fx-on .inf .ic{transition:transform var(--t-pop) var(--ease-out)}
 /* the progress in the in-person course: a chapter that was pressed opens its topics under its row (mePanel() in app.js) */
 .fx-on:not(.fx-key) .me-p.on>*{animation:fx-rise var(--t-move) var(--ease-out)}

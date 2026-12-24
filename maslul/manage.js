@@ -575,7 +575,7 @@
     /* there is no mail to send a link to: the admin gets a temporary password once, on this screen only, and passes it on */
     else if (act === 'pw-reset') {
       var tok = EL; busy(row, true);
-      window.CampusAuth.resetPassword(id).then(function (r) { if (alive(tok)) say('הסיסמה של ' + r.username + ' אופסה. אחרי הכניסה מחליפים אותה במסך "ההתקדמות שלי". הסיסמה הזמנית, שמוצגת רק עכשיו: ' + r.password); },
+      window.CampusAuth.resetPassword(id).then(function (r) { if (alive(tok)) say('הסיסמה של ' + r.username + ' אופסה. אחרי הכניסה מחליפים אותה בהגדרות, ב"הפרטים שלי". הסיסמה הזמנית, שמוצגת רק עכשיו: ' + r.password); },
         function (er) { if (alive(tok)) say(K.errText(er), 'bad'); }).then(function () { if (!alive(tok)) return; draw(); var nt = EL.querySelector('.mng-note'); if (nt) nt.scrollIntoView({ block: 'center' }); });
     }
     else if (act === 'cancel-invite') run(row, 'admin_cancel_invite', { p_email: mail }, rePeople, function () { say('ההזמנה בוטלה.'); });
