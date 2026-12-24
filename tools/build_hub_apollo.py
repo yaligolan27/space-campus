@@ -1242,6 +1242,7 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
   if (mode('fill')) { document.documentElement.classList.add('fill'); fig.classList.add('fill'); }
   if (mode('full')) document.documentElement.classList.add('full');
   fig.setAttribute('data-sim', id);
+  if (gl && window.Sat3) window.Sat3.photos('../../assets/entry/globe/');      /* the drawings of the glossary that use photographs of the ground */
   var api = window.Campus.embed(fig), last = 0;
   /* the simulation is built when it comes near the screen; until then the frame keeps the height the campus page gave it */
   function size() { if (!fig.querySelector('.sim-stage, .sim-missing')) return; var h = Math.ceil(fig.getBoundingClientRect().height); if (h && h !== last) { last = h; post({ apolloSim: id, h: h }); } }

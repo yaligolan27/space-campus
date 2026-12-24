@@ -87,7 +87,7 @@
   var CAP = 1000; Campus.sim('t6-plan', function (host, api) {
     var C = api.colors, cv = api.canvas(0.62), mins = 15, st = 1, z = 3, at = 14, memo = {};
     var s = api.slider({ label: 'צילום בכל הקפה', min: 0, max: 35, step: 1, value: 15, digits: 0, unit: ' דקות', onInput: function (v) { mins = v; } });
-    var c = api.choice({ label: 'תחנות', options: [{ value: '1', label: 'סוולברד' }, { value: '2', label: 'שני קטבים' }], value: '1', onChange: function (v) { st = +v; } });
+    var c = api.choice({ label: 'תחנות', options: [{ value: '1', label: 'סבאלברד' }, { value: '2', label: 'שני קטבים' }], value: '1', onChange: function (v) { st = +v; } });
     var d = api.choice({ label: 'דחיסה', options: [{ value: '3', label: 'פי 3' }, { value: '6', label: 'פי 6' }], value: '3', onChange: function (v) { z = +v; } });
     var w = api.slider({ label: 'שעה', min: 0, max: 48, step: 0.1, value: 14, format: function (v) { return K.fmt(v, 1); }, onInput: function (v) { at = v; } });
     var say = L.say(api), view = L.view(api, cv, { yaw: 108, pitch: 25, dist: 52, fov: 40, at: [0, 0, 9], min: 4, max: 75 }); api.note('זיכרון של 1,000 ג\'יגה-ביט, 125 ג\'יגה-בייט. המצלמה מייצרת 778 מגה-ביט בשנייה לפני הדחיסה, והשידור יורד ב-400. הצילום הוא תמיד בצד המואר של ההקפה.');
