@@ -82,7 +82,7 @@ FILM({
       } },
       { a: 'o1.still+1.3', fi: 0.9, open: [260, 470, 134], draw: function () {
         var u = F.t - F.at('o1.still'), v = F.key([['o1.still', { v: 21 }], ['o1.hot-0.5', { v: 21 }], ['o1.hot+0.9', { v: 82 }], ['o1.cold-0.2', { v: 82 }], ['o1.cold+1', { v: -48 }]]).v; F.space();
-        sat(all(v), { yaw: 40 + u * 0.8, dist: 10.4, shift: [-0.17, -0.03] }, { stars: 0.8 }); F.say('o1.hot-0.3', 'o1.cold-0.2', ['חם מדי'], { y: 520, s: 128, c: H.col(82) }); F.say('o1.cold', 999, ['קר מדי'], { y: 520, s: 128, c: H.col(-48) });
+        sat(all(v), { yaw: 40 + u * 0.8, dist: 10.4, shift: [-0.17, -0.03] }, { stars: 0.8 }); F.say('o1.hot-0.3', 999, ['חם מדי'], { y: 450, s: 128, c: H.col(82) }); F.say('o1.cold-0.1', 999, ['קר מדי'], { y: 620, s: 128, c: H.col(-48) });
       } },
       { a: 'o2-0.4', fi: 1, draw: function () {
         F.photo('chapters/hn05', { z: [1.04, 1.12], x: 0.6, dim: 0.3, shade: 'r', deep: 0.86 }); F.title('o2-0.1', 999, 'פרק 5', ['בקרת טמפרטורה', 'בחלל'], { y: 330, s: 118 });
@@ -120,7 +120,7 @@ FILM({
         /* once around, seen from the side, the Sun above: the light part is as long as its words, and so is the dark one */
         var e = 116, p = F.key([['h3-0.4', { p: -96 }], ['h3.day-0.2', { p: -60 }], ['h3.dark-0.3', { p: e }], ['h3.times-0.3', { p: 360 - e }], ['h3.end+1.6', { p: 640 }]], F.t).p, lit = H.sunAt(p).lit, i;
         F.space(); X.save(); X.scale(2.5, 2.5); H.orbit(X, { x: 20, y: 86, w: 400, h: 310 }, p, { k: 0.15, sun: 0, fov: 18.6, lon: 60 + F.t * 1.5 }, { text: C.w, muted: C.dim }); X.restore(); for (i = -2; i <= 2; i++) F.arrow([550 + i * 125, 196], [550 + i * 125, 262], C.sun, 6, { al: lit ? 1 : 0.7 });
-        F.say('h3.fast-0.8', 'h3.day-0.3', ['הלוויין שלנו:', 'מיום ללילה, מהר'], { y: 460, s: 80, cs: [null, C.ink] });
+        F.say('h3.fast-2.4', 'h3.day-0.3', ['הלוויין שלנו:', 'מיום ללילה, מהר'], { y: 460, s: 80, cs: [null, C.ink] });
         F.say('h3.day-0.1', 999, ['63 דקות בשמש'], { y: 440, s: 84, c: C.sun }); F.say('h3.dark-0.1', 999, ['35 דקות בצל'], { y: 570, s: 84, c: C.ice }); F.say('h3.times-0.1', 999, ['כמעט 15 פעמים ביום'], { y: 720, s: 66, w: 600 });
       } },
       { a: 'h4-0.4', fi: 0.9, draw: function () {

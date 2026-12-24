@@ -804,5 +804,6 @@
  "hn06_t3": {"title": "הנדסת חלל · פרק 6 · נושא 3 · לשמוע לחישה", "page": "film/film.html?hn06_t3", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t3", "out": "t3", "poster": {"row": "s0", "frac": 0.12}},
  "hn06_t4": {"title": "הנדסת חלל · פרק 6 · נושא 4 · תקציב הקשר", "page": "film/film.html?hn06_t4", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t4", "out": "t4", "poster": {"row": "s0", "frac": 0.12}},
  "hn06_t5": {"title": "הנדסת חלל · פרק 6 · נושא 5 · התחנה שמחכה ללוויין", "page": "film/film.html?hn06_t5", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t5", "out": "t5", "poster": {"row": "s0", "frac": 0.12}},
- "hn06_t6": {"title": "הנדסת חלל · פרק 6 · נושא 6 · לנהל לוויין מרחוק", "page": "film/film.html?hn06_t6", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t6", "out": "t6", "poster": {"row": "s0", "frac": 0.12}}
+ "hn06_t6": {"title": "הנדסת חלל · פרק 6 · נושא 6 · לנהל לוויין מרחוק", "page": "film/film.html?hn06_t6", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/t6", "out": "t6", "poster": {"row": "s0", "frac": 0.12}},
+ "hn06_sum": {"title": "הנדסת חלל · פרק 6 · סרטון הסיום · איך מדברים עם לוויין רחוק, ואיך הצילו את Galileo", "page": "film/film.html?hn06_sum", "timeline": "courses/spaceeng/chapters/06-comms-ground/videos/summary", "out": "summary", "poster": {"row": "s0", "frac": 0.12}}
 }
