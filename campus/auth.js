@@ -198,6 +198,11 @@
       .then(function (c) { return c.auth.signOut({ scope: 'local' }); }).then(done, done);
   }
 
+  /* every other device is signed out: it cannot renew its sign-in, so within an hour at most it asks to sign in again */
+  function signOutOthers() {
+    return client().then(function (c) { return c.auth.signOut({ scope: 'others' }); }).then(function (r) { if (r && r.error) throw r.error; }).catch(function (e) { throw fail(e); });
+  }
+
   function fail(e) {
     var x = new Error((e && e.message) || 'error');
     x.code = (e && e.code) || '';
@@ -349,7 +354,7 @@
 
   window.CampusAuth = {
     root: ROOT, ref: REF, tokenKey: TOKEN_KEY,
-    wanted: wanted, client: client, session: session, signIn: signIn, signOut: signOut, door: door,
+    wanted: wanted, client: client, session: session, signIn: signIn, signOut: signOut, signOutOthers: signOutOthers, door: door,
     rpc: rpc, table: table, me: me, hint: hint, uid: uid, googleReady: googleReady, userReady: userReady, embedded: embedded, explain: explain, fieldOf: fieldOf, G_ICON: G_ICON,
     signInUser: signInUser, signUpUser: signUpUser, setPassword: setPassword, resetPassword: resetPassword, isUser: isUser, mail: mail, addr: addr
   };
