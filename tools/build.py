@@ -171,7 +171,7 @@ def share() -> str:
 
 
 def fill(page: str, parts: dict) -> str:
-    parts = dict(ICONS, APP_NAME="אפולו", LOGO_WORD=read(ENGINE / "logo-word.svg").strip(), EMBLEMS=emblems(parts.get("ROOT", "")), **parts)
+    parts = dict(ICONS, APP_NAME="אפולו", LOGO_WORD=read(ENGINE / "logo-word.svg").strip(), LOGO_MARK=read(ENGINE / "logo-mark.svg").strip(), EMBLEMS=emblems(parts.get("ROOT", "")), **parts)
     if "NAV" in parts:
         parts["SIDENAV"] = side_nav(parts["NAV"], parts["ROOT"])
     if "CSS" in parts:                                             # every page: light-mode overrides, then the phone layer; theme switch before first paint
@@ -651,6 +651,34 @@ def build_landing():
     (out / "index.html").write_text(page, encoding="utf-8")
 
 
+LEGAL = (("privacy", "מדיניות פרטיות", "מדיניות הפרטיות של קמפוס חלל: איזה מידע נשמר, כולל מידע מחשבון Google, למה, מי רואה אותו ואיך מוחקים אותו."),
+         ("terms", "תנאי שימוש", "תנאי השימוש בקמפוס חלל: החשבון, שימוש הוגן, הזכויות בתוכן והאחריות."))
+
+
+def build_legal():
+    """The privacy policy (/privacy/) and the terms of use (/terms/), from campus/legal/ (docs/legal.md). Who runs the campus and
+    the address to write to are in operator.json alone; while one is missing the page marks its place, and tools/test_gate.mjs fails."""
+    src = CAMPUS / "legal"
+    who = json.loads(read(src / "operator.json"))
+    esc = lambda t: t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+    contact = esc(who["contact"])
+    words = {
+        "OPERATOR": esc(who["operator"]) or "<mark>שם המפעיל, להשלמה</mark>",
+        "CONTACT": f'<a href="mailto:{contact}"><bdi>{contact}</bdi></a>' if contact else "<mark>מייל לפניות, להשלמה</mark>",
+        "UPDATED": who["updated"], "ROOT": "../", "LOGO_WORD": read(ENGINE / "logo-word.svg").strip(),
+        "CSS": read(ENGINE / "maslul-tokens.css") + "\n" + read(src / "legal.css"),
+    }
+    for name, title, desc in LEGAL:
+        nav = "".join(f'<a href="../{n}/"{" aria-current=page" if n == name else ""}>{t}</a>' for n, t, _ in LEGAL)
+        parts = dict(words, TITLE=title, DESC=desc, NAV=nav, BODY=read(src / f"{name}.html").strip())
+        page = read(src / "page.html")
+        for _ in range(2):                                     # the words of the page hold names of their own
+            page = re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: parts.get(m.group(1), m.group(0)), page)
+        out = SITE / name
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "index.html").write_text(page, encoding="utf-8")
+
+
 def backend_config() -> dict:
     """The campus Supabase project for Google sign-in: address + publishable key (both public by design), read from
     admin/config.js so there is one place to change them. `lib` = the vendored supabase-js, served from /admin/vendor/."""
@@ -744,6 +772,8 @@ def main():
     print("built site/apollo-system/index.html")
     build_landing()
     print("built site/welcome/index.html")
+    build_legal()
+    print("built site/privacy/, site/terms/")
     build_schedule(cdatas)
     print("built site/apollo-system/schedule/index.html")
     publish_account_scripts()

@@ -245,7 +245,7 @@
     function first(v, line, big, sub, auto) {
       var words = small(line) + '<h1>' + esc(big) + '</h1>';
       if (!v || !v.file) return { k: 'cover', n: 0, pic: null, h: words + (sub ? '<p class="les-sub">' + esc(sub) + '</p>' : '') };
-      return { k: 'film', n: 0, wide: true, pic: null, auto: auto, h: '<div class="les-v"><video controls playsinline preload="metadata"' + (v.poster ? ' poster="' + esc(v.poster) + '"' : '') + ' src="' + esc(v.file) + '" aria-label="' + esc(v.n || 'סרטון') + '"></video>' +
+      return { k: 'film', n: 0, wide: true, pic: null, auto: auto && K.plays, h: '<div class="les-v"><video controls playsinline preload="metadata"' + (v.poster ? ' poster="' + esc(v.poster) + '"' : '') + ' src="' + esc(v.file) + '" aria-label="' + esc(v.n || 'סרטון') + '"></video>' +
         '<button type="button" class="btn sm les-un" data-do="sound" hidden>' + ic('headphones') + '<span>להפעיל קול</span></button></div><div class="les-vw">' + words + '</div>', wire: film };
     }
 
@@ -563,11 +563,11 @@
       el.addEventListener('click', function (e) { if (e.target.closest('[data-check]')) answer(p, false); else if (e.target.closest('[data-show]')) answer(p, true); });
     }
     function answer(p, reveal) {
-      var Q = p.Q, ck = p.box.querySelector('.ck'), f, i; if (Q.checked) return;
+      var Q = p.Q, ck = p.box.querySelector('.ck'), f, i, y; if (Q.checked) return;
       Q.check(reveal); p.shown = reveal; f = ck.querySelector('.les-1'); if (f) f.remove();
       if (p.k === 'guess') {
-        ck.classList.add('done'); i = ps.indexOf(p) + 1; seen(ps[i]); settle();
-        setTimeout(function () { if (!gone && ps[cur] === p) glide(i); }, 260); return;
+        ck.classList.add('done'); i = ps.indexOf(p) + 1; seen(ps[i]); settle(); y = roll.scrollTop;
+        setTimeout(function () { if (!gone && (ps[cur] === p || !G && Math.abs(roll.scrollTop - y) < 60)) glide(i); }, 260); return;      /* also when the passage above it was still the nearest one as it was pressed. Whoever scrolled away since then stays where they are */
       }
       f = ck.querySelector('.ck-f'); f.innerHTML = K.feedback(Q.ok, Q.why(), reveal) + (p.more || '');
       ck.classList.add(Q.ok ? 'ok' : 'no'); if (Q.ok) K.knew(p.q);
@@ -581,7 +581,7 @@
 
     /* ---------- the film: it plays at once, and stops when the reader scrolls on ---------- */
     function film(el, p) {
-      var v = el.querySelector('video'), un = el.querySelector('.les-un'), away = 0;
+      var v = el.querySelector('video'), un = el.querySelector('.les-un'), away = 0; K.speed(v);
       p.see = function (on) {
         clearTimeout(away);
         if (!on) { v.pause(); away = setTimeout(function () { if (v.getAttribute('src')) { p.t = v.currentTime; p.srcv = v.getAttribute('src'); v.removeAttribute('src'); v.load(); } }, 1500); return; }      /* a video that is only out of sight keeps its connection to the server */

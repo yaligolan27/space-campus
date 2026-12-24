@@ -84,6 +84,12 @@ check() {
 # the way a browser asks for a page (the door tells a page from a file by these)
 BROWSER=(-H 'Accept: text/html,application/xhtml+xml' -H 'Sec-Fetch-Dest: document' -H 'Sec-Fetch-Mode: navigate')
 
+echo "מדיניות הפרטיות ותנאי השימוש: פתוחים לכל אחד, גם כשהאתר סגור"
+for site in $SITES; do
+  check "${site#https://} · מדיניות פרטיות" 200 'id="google"' -- "${BROWSER[@]}" "$site/privacy/"
+  check "${site#https://} · תנאי שימוש" 200 'id="unclassified"' -- "${BROWSER[@]}" "$site/terms/"
+done
+
 # סגור לשיפוצים (server/lock.mjs): מבקר מקבל בכל עמוד את עמוד השיפוצים ותשובה 503, וזה המצב התקין.
 # אחרי פתיחה מחדש (LOCKED = false) הבדיקות הרגילות חוזרות לבד.
 if grep -q '^export const LOCKED = true;' server/lock.mjs; then
@@ -127,17 +133,18 @@ for site in $SITES; do
   # not sent again (vercel.json, "missing"), else the browser goes round in circles. Every other address opens on the campus
   case "$host" in
     apollo-course-il.*) SHUT=1 check "$host · דף הבית מפנה למערכת אפולו" 307 'head:location: /?to=sys' -- "${BROWSER[@]}" "$site/"
-                        SHUT=1 check "$host · מערכת אפולו שולחת מבקר לעמוד הנחיתה (בלי לולאת הפניות)" 302 'head:location: /welcome/?to=sys' -- "${BROWSER[@]}" "$site/?to=sys" ;;
+                        SHUT=1 check "$host · מערכת אפולו שולחת מבקר לכניסה שלה (בלי לולאת הפניות)" 302 'head:location: /account/?next=%2F%3Fto%3Dsys' -- "${BROWSER[@]}" "$site/?to=sys" ;;
     *)                  SHUT=1 check "$host · דף הבית של הקמפוס שולח מבקר לעמוד הנחיתה" 302 'head:location: /welcome/' -- "${BROWSER[@]}" "$site/" ;;
   esac
   check "$host · קישור שנשלח ב-WhatsApp מקבל תצוגה מקדימה" 200 'og:image' -- -A 'WhatsApp/2.23.20.0 A' "$site/"
-  # כתובות של הגרסה הקודמת עוברות למסך המקביל באתר (server/gate.mjs, newScreenFor), ומשם מבקר מגיע לעמוד הנחיתה
+  # כתובות של הגרסה הקודמת עוברות למסך המקביל באתר (server/gate.mjs, newScreenFor), ומשם מבקר מגיע לכניסה של מערכת אפולו
   SHUT=1 check "$host · כתובת ישנה של עמוד הקורס עוברת למסך שלו באתר" 302 'head:location: /maslul/?to=sys/course' -- "${BROWSER[@]}" "$site/apollo/"
   SHUT=1 check "$host · כתובת ישנה של פרק (פרק 4) עוברת לשיעור שלו באתר" 302 'head:location: /maslul/?to=sys/lesson/ap04/L1' -- "${BROWSER[@]}" "$site/apollo/04-orbit-types/"
   SHUT=1 check "$host · כתובת ישנה של מערכת אפולו עוברת למסך שלה באתר" 302 'head:location: /maslul/?to=sys' -- "${BROWSER[@]}" "$site/apollo-system/"
-  SHUT=1 check "$host · מסכי האתר שולחים מבקר לעמוד הנחיתה" 302 'head:location: /welcome/?to=sys/course' -- "${BROWSER[@]}" "$site/maslul/?to=sys/course"
+  SHUT=1 check "$host · מסכי הקמפוס שולחים מבקר לעמוד הנחיתה" 302 'head:location: /welcome/?to=course/apollo' -- "${BROWSER[@]}" "$site/maslul/?to=course/apollo"
+  SHUT=1 check "$host · מסכי מערכת אפולו שולחים מבקר לכניסה שלה" 302 'head:location: /account/?next=%2F%3Fto%3Dsys%2Fcourse' -- "${BROWSER[@]}" "$site/maslul/?to=sys/course"
   SHUT=1 check "$host · נתוני האתר סגורים גם לדפדפן שכתב לעצמו campus_known" 401 'sign_in' -- -H 'Cookie: campus_known=1' "$site/maslul/data/apollo.json"
-  check "$host · מבקר שפותח כתובת ישנה של פרק מגיע לעמוד הנחיתה" 200 'data-signin' -- "${BROWSER[@]}" "$site/apollo/04-orbit-types/"
+  check "$host · מבקר שפותח כתובת ישנה של פרק מגיע לכניסה של מערכת אפולו" 200 'sys-door' -- "${BROWSER[@]}" "$site/apollo/04-orbit-types/"
   SHUT=1 check "$host · פרק, כשמבקשים אותו כקובץ" 401 'sign_in' -- "$site/apollo/04-orbit-types/"
   SHUT=1 check "$host · חבילות הקורס בקמפוס" 401 'sign_in' -- "$site/hub/packs/apollo/domain.json"
   SHUT=1 check "$host · מבחן חלק" 401 'sign_in' -- "$site/apollo/exam-p1/"

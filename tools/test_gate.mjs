@@ -65,7 +65,7 @@ const cookie = t => ({ cookie: `theme=dark; ${COOKIE}=${t}; other=1` });
 console.log('the door: what is open and what is closed');
 await test('the sign-in page, the frame files, the system frames and the API are open, and cost no question', async () => {
   _resetAuthCache(); asked = 0; keysAsked = 0;
-  for (const p of ['/account/', '/account', '/account/index.html', '/welcome/', '/welcome', '/welcome/landing.css', '/assets/campus-auth.js', '/assets/fonts/x.woff2', '/campus/assets/fonts/fonts.css',
+  for (const p of ['/account/', '/account', '/account/index.html', '/welcome/', '/welcome', '/welcome/landing.css', '/privacy/', '/privacy', '/terms/', '/terms', '/assets/campus-auth.js', '/assets/fonts/x.woff2', '/campus/assets/fonts/fonts.css',
     '/admin/', '/admin/admin.js', '/apollo-system/', '/apollo-system/schedule/', '/apollo-system/staff/index.html', '/api/apollo-schedule', '/robots.txt', '/favicon.ico']) {
     assert.ok(opened(await ask(p, /^\/(admin|apollo-system)\/(index\.html|schedule\/|staff\/index\.html)?$/.test(p) ? piece : page)), p);   /* their pages move (below) */
   }
@@ -76,7 +76,7 @@ await test('everything that teaches is closed to a visitor: the campus, the chap
     '/hub/apollo-sims/04-orbit-types.html', '/apollo/', '/apollo/index.html', '/apollo/04-orbit-types/', '/apollo/04-orbit-types/v/t1.mp4', '/apollo/exam-p1/',
     '/apollo/practice/', '/apollo/me/', '/apollo/riki/data.json', '/apollo/course-data.js', '/apollo/checks.json', '/apollo/videos/opening.mp4',
     '/courses/courses.json', '/courses/apollo/course.json', '/demos/review/', '/some-new-folder/page.html', '/accounting/', '/assetsx/a.js', '/adminx/',
-    '/welcomex/', '/welcome/../apollo/', '/welcome/..%2Fhub/courses.json']) {
+    '/welcomex/', '/privacyx/', '/privacy/../apollo/', '/terms/..%2Fhub/courses.json', '/welcome/../apollo/', '/welcome/..%2Fhub/courses.json']) {
     assert.equal(isPublic(p), false, p);
     const r = await ask(p, piece);
     assert.equal(r.status, 401, p); assert.equal(r.headers.get('x-middleware-next'), null, p);
@@ -99,8 +99,10 @@ await test('a visitor who opens a page is sent to sign in, and comes back to the
   const old = await ask('/old/', { accept: 'text/html' });              // a browser that sends no Sec-Fetch headers
   assert.equal(old.status, 302); assert.equal(old.headers.get('x-campus-gate'), 'signin');
 });
-await test('the campus address itself takes a visitor to the landing page; a browser that signed in before goes through sign-in', async () => {
-  for (const [path, to] of [['/', '/welcome/'], ['/index.html', '/welcome/'], ['/?to=sys', '/welcome/?to=sys'], ['/index.html?to=sys', '/welcome/?to=sys']]) {
+/* the in-person system of Apollo has an entrance of its own (the user, 2026-12-24): its sign-in, never the campus's landing page */
+const systemDoor = (to) => '/account/?next=' + encodeURIComponent('/?to=' + to);
+await test('the campus address itself takes a visitor to the landing page, and the system of Apollo to its own sign-in; a browser that signed in before goes through sign-in', async () => {
+  for (const [path, to] of [['/', '/welcome/'], ['/index.html', '/welcome/'], ['/?to=practice', '/welcome/?to=practice'], ['/?to=system', '/welcome/?to=system'], ['/?to=sys', systemDoor('sys')], ['/index.html?to=sys', systemDoor('sys')]]) {
     const r = await ask(path, page);
     assert.equal(r.status, 302, path); assert.equal(r.headers.get('location'), to, path);
     assert.equal(r.headers.get('x-campus-gate'), 'signin');
@@ -132,13 +134,14 @@ await test('the preview of a link in WhatsApp and the like: the entry page, for 
   assert.equal((await ask('/', { accept: '*/*' })).status, 401);                /* a script that says nothing about itself: a status, as before */
 });
 await test('the app\'s screens (/maslul/) are its frame only: a visitor goes to the landing page; campus_known opens no material', async () => {
-  for (const [path, to] of [['/maslul/', '/welcome/'], ['/maslul/index.html', '/welcome/'], ['/maslul/?to=sys', '/welcome/?to=sys'], ['/maslul/?to=sys/schedule', '/welcome/?to=sys/schedule']]) {
+  for (const [path, to] of [['/maslul/', '/welcome/'], ['/maslul/index.html', '/welcome/'], ['/maslul/?to=lesson/ap04/L1', '/welcome/?to=lesson/ap04/L1'], ['/maslul/?to=sys', systemDoor('sys')], ['/maslul/?to=sys/schedule', systemDoor('sys/schedule')]]) {
     const r = await ask(path, page);
     assert.equal(r.status, 302, path); assert.equal(r.headers.get('location'), to, path);
   }
-  // Vercel writes the "/" of the query as %2F: the landing page gets the screen all the same
-  assert.equal((await ask('/maslul/?to=sys%2Fcourse', page)).headers.get('location'), '/welcome/?to=sys/course');
-  assert.equal((await ask('/?to=sys%2Fschedule', page)).headers.get('location'), '/welcome/?to=sys/schedule');
+  // Vercel writes the "/" of the query as %2F: the way in gets the screen all the same
+  assert.equal((await ask('/maslul/?to=course%2Fapollo', page)).headers.get('location'), '/welcome/?to=course/apollo');
+  assert.equal((await ask('/maslul/?to=sys%2Fcourse', page)).headers.get('location'), systemDoor('sys/course'));
+  assert.equal((await ask('/?to=sys%2Fschedule', page)).headers.get('location'), systemDoor('sys/schedule'));
   assert.equal((await ask('/maslul/?to=..%2F%2Fevil', page)).headers.get('location'), '/account/?next=' + encodeURIComponent('/maslul/?to=..%2F%2Fevil'));
   assert.equal((await ask('/maslul/app.js', piece)).status, 401);
   const known = { cookie: 'campus_known=1' };
@@ -166,7 +169,7 @@ await test('a page of the previous version opened in the browser moves to the sa
   for (const p of ['/apollo/riki/data.json', '/apollo/videos/', '/apollo/videos/opening.mp4', '/admin/media.html', '/admin/admin.js', '/apollo/04-orbit-types/v/t1.mp4', '/apollo/course-data.js', '/apollo-system/staff/staff.js'])
     assert.notEqual((await ask(p, page)).headers.get('x-campus-gate'), 'moved', p);
   // the move never opens anything: the new screen still goes through the door
-  assert.equal((await ask('/maslul/?to=sys/course', page)).headers.get('location'), '/welcome/?to=sys/course');
+  assert.equal((await ask('/maslul/?to=sys/course', page)).headers.get('location'), systemDoor('sys/course'));
 });
 await test('a piece of a page gets a status, a frame gets a short note, a form post is never redirected', async () => {
   const j = await ask('/hub/packs/apollo/domain.json', piece);
@@ -380,6 +383,17 @@ await test('locked: no material to anybody but an admin; the frame files the sig
     assert.ok(opened(await ask(p, Object.assign({}, piece, cookie(jwt({ sub: 'u-admin' }))), shut)), 'admin ' + p);
   }
   for (const p of ['/assets/campus-auth.js', '/admin/vendor/supabase.js', '/robots.txt', '/api/apollo-schedule/']) assert.ok(opened(await ask(p, piece, shut)), p);
+});
+await test('locked: the privacy policy and the terms stay open to everybody, and nothing below them', async () => {
+  _resetAuthCache();
+  for (const p of ['/privacy/', '/privacy', '/terms/', '/terms', '/privacy/?hl=he']) {
+    for (const h of [page, { accept: '*/*' }, Object.assign({}, page, cookie(jwt())), Object.assign({}, page, cookie(jwt({ sub: 'u-blocked' })))]) assert.ok(opened(await ask(p, h, shut)), p);
+  }
+  for (const p of ['/privacy/x', '/terms/apollo/', '/privacyx/']) await isLock(await ask(p, page, shut), p);
+});
+await test('the privacy policy and the terms say who runs the campus and where to write (campus/legal/operator.json)', () => {
+  const who = JSON.parse(readFileSync(new URL('../campus/legal/operator.json', import.meta.url), 'utf8'));
+  assert.ok(who.operator.trim(), 'operator is missing'); assert.match(who.contact, /^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'contact is missing');
 });
 await test('locked: an admin uses the site by the usual rules, and gets in through "כניסת מנהלים"', async () => {
   _resetAuthCache();

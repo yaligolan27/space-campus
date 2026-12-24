@@ -14,14 +14,17 @@
      /account/          sign-in and registration
      /welcome/          the landing page: what the campus is, for whoever is not signed in. No course content, and it
                         may load files only from itself and from /assets/ (anything under /hub/ or /apollo/ is closed)
+     /privacy/ /terms/  the privacy policy and the terms of use, words only (docs/legal.md). Open also while the site is closed:
+                        Google and whoever signs in must be able to read them
      /assets/           the site's scripts, fonts and pictures of the frame (no course content)
      /campus/assets/    fonts
      /admin/            the dashboard's empty frame (its numbers come from the database, which checks the role)
      /apollo-system/    the in-person system's frame: entrance, schedule, attendance, staff (each asks the database itself)
      /api/              functions that check the caller themselves
-   Where a visitor is sent: the campus address itself ("/" or "/index.html", with no query or with ?to=sys) leads to the
-   landing page /welcome/, which says what the campus is and has the sign-up and sign-in buttons. Every other closed
-   address leads to the sign-in page, which brings the person back to the address after signing in. Somebody who has
+   Where a visitor is sent: the campus address itself ("/" or "/index.html", with no query or with ?to=<screen>) leads to
+   the landing page /welcome/, which says what the campus is and has the sign-up and sign-in buttons. A screen of the
+   in-person system of Apollo (?to=sys…) leads to the system's own entrance: the sign-in page with the name and the picture
+   of the system, and the same accounts (the user, 2026-12-24). Every other closed address leads to the sign-in page, which brings the person back to the address after signing in. Somebody who has
    signed in on this browser before is not a visitor even when the door's cookie has run out: the account script keeps a
    second cookie, `campus_known` (it holds only "1", and goes at sign-out), and such a browser goes through the sign-in
    page, which renews the door cookie and comes straight back without a stop.
@@ -66,7 +69,7 @@ export function membersOnly(pathname) {
   return !FOR_EVERY_ACCOUNT.some(r => r.test(p));
 }
 const OPEN_FILES = new Set(['/robots.txt', '/favicon.ico']);
-const OPEN_DIRS = ['/account/', '/welcome/', '/assets/', '/campus/assets/', '/admin/', '/apollo-system/', '/api/', '/.well-known/'];
+const OPEN_DIRS = ['/account/', '/welcome/', '/privacy/', '/terms/', '/assets/', '/campus/assets/', '/admin/', '/apollo-system/', '/api/', '/.well-known/'];
 
 export function isPublic(pathname) {
   let p;
@@ -127,6 +130,8 @@ function landingFor(request, url, reason) {
   const keys = [...url.searchParams.keys()], to = url.searchParams.get('to');
   if (keys.length && !(keys.length === 1 && to && /^[\w\/-]+$/.test(to))) return null;
   if (knownBrowser(request)) return null;
+  /* the in-person system has an entrance of its own: its sign-in, not the campus's landing page (the user, 2026-12-24) */
+  if (to && /^sys(?:\/|$)/.test(to)) return SIGN_IN_PAGE + '?next=' + encodeURIComponent('/?to=' + to);
   return LANDING_PAGE + (to ? '?to=' + to : '');
 }
 
@@ -203,10 +208,12 @@ function wantsOld(request) { return /(?:^|;\s*)campus_old=1\s*(?:;|$)/.test(Stri
    or it is a file (never a page) that the usual rules open or refuse by themselves, with no material in it for a visitor.
    Anything else gets the renovation page, also when the sign-in service cannot be asked. The one way in is the sign-in
    page, for a browser that pressed "כניסת מנהלים" there. */
+const LEGAL = /^\/(?:privacy|terms)\/?$/;
 const isManager = request => new RegExp('(?:^|;\\s*)' + MANAGER + '=1\\s*(?:;|$)').test(String(request.headers.get('cookie') || ''));
 async function locked(request, url, env) {
   const p = url.pathname, token = tokenFrom(request);
   const file = /\.(?!html?$)[a-z0-9]+$/i.test(p);
+  if (LEGAL.test(p)) return null;
   if (isPublic(p) && (file || p.startsWith('/api/'))) return null;             /* scripts, styles, fonts, robots.txt */
   let who = { ok: false, reason: 'signin' };
   if (token) { try { who = await checkAccount(token, env); } catch { return lockPage(); } }

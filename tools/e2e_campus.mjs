@@ -15,7 +15,8 @@
         invitation is shown locked, a hidden one only to who runs it; a trainee is led to the system of the course
      3. the daily practice: what waits today, the days in a row; the round runs on its own address and closes back
      4. the progress: one sentence, every course with its chapters, the details of the account and their editing
-     5. the settings: the worlds, the switch of the sounds, what is kept
+     5. the settings: the worlds; the length of the daily practice and its reminder; the speed of the films, whether they
+        begin by themselves, the sounds; the details, the other devices, what is kept, asking to delete the account
      6. writing to the team: the questionnaires come from the database, what is required, the confirmation that the course
         is unclassified, what was sent, the answers of the team; before the database has them, a plain note
      7. management, who sees what: nobody without a role; who is responsible for a course sees that course only
@@ -170,6 +171,7 @@ function standIn(cfg) {
     hint: function () { return cfg.note; },
     me: function () { window.__me = (window.__me || 0) + 1; return cfg.meFails ? Promise.reject(new Error('network')) : Promise.resolve(me ? JSON.parse(JSON.stringify(me)) : null); },
     signOut: function () { window.__out = 1; },
+    signOutOthers: function () { window.__others = (window.__others || 0) + 1; return cfg.othersFail && window.__others === 1 ? Promise.reject(new Error('network')) : Promise.resolve(); },
     explain: function (e) { return (e && e.text) || 'משהו לא עבד.'; },
     fieldOf: function () { return ''; },
     door: function () { return Promise.resolve(true); },
@@ -244,13 +246,13 @@ function standIn(cfg) {
 
 const browser = await chromium.launch();
 const bad = [];
-async function open(hash, { note = LEARNER, me, db = {}, store = partway(), width = 1440, admin = false, failAll = '', fail = '', absent = '', meFails = false } = {}) {
+async function open(hash, { note = LEARNER, me, db = {}, store = partway(), width = 1440, admin = false, failAll = '', fail = '', absent = '', meFails = false, othersFail = false } = {}) {
   const phone = width <= 760;
   const ctx = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce', locale: 'he-IL', timezoneId: 'Asia/Jerusalem' });
   await ctx.addInitScript((st) => {
     if (!sessionStorage.getItem('e2e-seeded')) { sessionStorage.setItem('e2e-seeded', '1'); for (const k of Object.keys(st)) localStorage.setItem(k, st[k]);  }
   }, store);
-  await ctx.addInitScript(standIn, { note, me: me === undefined ? (note ? meOf(note, { admin }) : null) : me, db, admin, failAll, fail, absent, meFails });
+  await ctx.addInitScript(standIn, { note, me: me === undefined ? (note ? meOf(note, { admin }) : null) : me, db, admin, failAll, fail, absent, meFails, othersFail });
   const page = await ctx.newPage();
   await page.clock.setFixedTime(NOW);
   const errors = [], outside = [], missing = [];
@@ -365,7 +367,7 @@ console.log('1. the navigation');
     return [].map.call(document.querySelectorAll('main .crss>*'), (n) => { const r = n.getBoundingClientRect(); return [n.textContent, Math.round(r.left), Math.round(r.right)]; }).concat([['the daily practice', Math.round(day.left), Math.round(day.right)], ['the row', Math.round(box.left), Math.round(box.right)]]);
   });
   const last = out[out.length - 3], day = out[out.length - 2], first = out[0];
-  check('and three windows (the in-person system is the third) stand whole beside the daily practice', out.length === 5 && last[1] >= day[2] && first[2] <= 390 && day[1] >= 0, out);
+  check('and the windows of the digital courses stand whole beside the daily practice, with none for the in-person system', out.length === 4 && last[1] >= day[2] && first[2] <= 390 && day[1] >= 0, out);
   await done('navigation, admin phone');
 }
 {
@@ -400,29 +402,23 @@ console.log('2. the courses');
   await done('the first visit');
 }
 {
-  /* the staff of an in-person course keep the digital course, and its system is one more window beside it */
+  /* the staff of an in-person course keep the digital course. Its system is not a window among the courses: it is reached from the letter (the user, 2026-12-24) */
   const { page, done } = await open('/', { note: STAFF });
   check('the staff of an in-person course keep the digital course: its window and "להמשיך" stay in the campus', new RegExp(DONE1 + ' מתוך ' + LESSONS).test(await text(page, tile('apollo'))) && /^#\/lesson\//.test(await page.getAttribute(LEAD + ' .btn', 'href')));
-  await page.click(tile('sys'));
-  await page.waitForFunction(() => /מערכת/.test(document.querySelector('#lead h1').textContent));
-  check('and its system is one more window, straight into it', await page.getAttribute(LEAD + ' .btn', 'href') === '#/sys' && /הקורס הפרונטלי/.test(await text(page, tile('sys'))) && await count(page, MENU + '[href="#/sys"]') === 1, await text(page, LEAD));
+  check('its system is no window among the digital courses, and one row under the letter leads to it', await count(page, tile('sys')) === 0 && await count(page, 'main a[href="#/sys"]') === 0 && await count(page, MENU + '[href="#/sys"]') === 1, await text(page, 'main .crss'));
   await done('the courses, staff');
 }
 /* A trainee of the in-person course learns its course in the course system only (the user, 2026-12-20: trainees and
-   self-learners are two separate audiences, and the staff see only the record of the system). The campus's copy of that
-   course leads to the system from every place; what the trainee learnt in the campus before stays as it is. */
+   self-learners are two separate audiences, and the staff see only the record of the system). The campus shows such an
+   account the other digital courses only, and every address of its copy of that course leads to the system; what the trainee learnt in the campus before stays as it is. */
 {
   const before = partway();
   const { page, done } = await open('/', { note: TRAINEE, store: before });
-  check('a trainee: the window of the course says that it is learnt in its system, with no progress of the campus on it',
-    /במערכת הקורס/.test(await text(page, tile('apollo'))) && !/\d/.test(await text(page, tile('apollo'))) && await count(page, tile('apollo') + ' .p') === 0, await text(page, tile('apollo')));
-  check('a trainee: "continue" is one step, to the system', await page.getAttribute(LEAD + ' .btn', 'href') === '#/sys' && /לומדים במערכת/.test(await text(page, LEAD)) && /למערכת הקורס/.test(await text(page, LEAD + ' .btn')), await text(page, LEAD));
-  check('a trainee: no link of the home opens the digital copy of the course', await count(page, 'main a[href="#/course/apollo"], main a[href^="#/lesson/"], main a[href^="#/exam/"]') === 0, await hrefs(page, 'main a[href^="#/course/"], main a[href^="#/lesson/"]'));
-  check('a trainee: the window already is the way into the system, so there is no second one for it', await count(page, tile('sys')) === 0);
+  check('a trainee: the course of the class is no window of the campus, and neither is its system', await count(page, tile('apollo')) === 0 && await count(page, tile('sys')) === 0 && await count(page, 'main .crss .crs') >= 1, await text(page, 'main .crss'));
+  check('a trainee: the home says where the course is learnt, with one step into its system', await page.getAttribute(LEAD + ' .btn', 'href') === '#/sys' && /הקורס הפרונטלי שלך/.test(await text(page, LEAD)) && /למערכת הקורס/.test(await text(page, LEAD + ' .btn')), await text(page, LEAD));
+  check('a trainee: no link of the home opens the digital copy of the course', await count(page, 'main a[href="#/course/apollo"], main a[href^="#/lesson/ap"], main a[href^="#/exam/ap"]') === 0, await hrefs(page, 'main a[href^="#/course/"], main a[href^="#/lesson/"]'));
   check('a trainee: what was learnt in the campus before still comes back in the daily practice', await page.getAttribute('main a.day', 'href') === '#/practice/go');
   await shot(page, 'home-trainee');
-  await page.click(tile('apollo')); await drawn(page);
-  check('a trainee: a press on the window opens the system', await where(page) === '#/sys');
   /* every address of the digital copy opens the same screen of the system */
   for (const [from, to] of [['/course/apollo', '#/sys/course'], ['/lesson/' + ch2.id + '/' + ch2.lessons[2].id, '#/sys/lesson/' + ch2.id + '/' + ch2.lessons[2].id],
     ['/lesson/' + ch1.id + '/open', '#/sys/lesson/' + ch1.id + '/open'], ['/exam/' + ch1.id, '#/sys/exam/' + ch1.id], ['/media/' + ch1.id + '/podcast', '#/sys/media/' + ch1.id + '/podcast']]) {
@@ -431,7 +427,7 @@ console.log('2. the courses');
     check('a trainee: ' + from + ' opens ' + to, await where(page) === to, await where(page));
   }
   await go(page, '/courses');
-  check('a trainee: so does the course in the list of all the courses', await page.getAttribute('main a.win[data-course="apollo"]', 'href') === '#/sys' && /במערכת הקורס/.test(await text(page, 'main a.win[data-course="apollo"]')), await page.getAttribute('main a.win[data-course="apollo"]', 'href'));
+  check('a trainee: the list of all the courses holds the digital courses only, without the course of the class', await count(page, 'main a.win[data-course]') >= 1 && await count(page, 'main [data-course="apollo"], main a[href="#/sys"]') === 0, await hrefs(page, 'main a.win'));
   await go(page, '/me');
   const mine = 'main .mc[data-my="apollo"]';
   check('a trainee: the screen of the progress says that the progress of the course is in its system, and keeps what was learnt in the campus',
@@ -447,7 +443,7 @@ console.log('2. the courses');
   await go(page, '/practice');
   check('a new trainee: the daily practice says it is in the course system, and leads there', /התרגול שלך נמצא במערכת הקורס/.test(await text(page, 'main .lead')) && await page.getAttribute('main .lead .btn', 'href') === '#/sys/practice' && await count(page, 'main a[href^="#/lesson/"]') === 0, await text(page, 'main .lead'));
   await go(page, '/me');
-  check('a new trainee: the screen of the progress leads to the progress in the system, and counts no topics of the campus', await page.getAttribute('main .mc[data-my="apollo"] .mc-h a.btn', 'href') === '#/sys/me' && await count(page, 'main .mc[data-my="apollo"] .mc-l') === 0 && !/סיימת/.test(await text(page, 'main .hello')), await text(page, 'main .hello'));
+  check('a new trainee: the screen of the progress is about the campus only', await count(page, 'main .mc[data-my="apollo"]') === 0 && !/סיימת/.test(await text(page, 'main .hello')), await text(page, 'main'));
   await done('the courses, new trainee');
 }
 {
@@ -594,9 +590,11 @@ console.log('4. the progress of the learner');
 
 /* ---------- 5. the settings ---------- */
 console.log('5. the settings');
+const foldOf = (page, name) => page.locator('main details.fold').filter({ has: page.locator('summary b', { hasText: name }) });
+const kept5 = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('campus:set') || 'null'));
 {
   const { page, done } = await open('/settings');
-  check('the settings open on the worlds to choose from; what is chosen alone is folded', await page.locator('#mylook .lk[data-pick]').first().isVisible() && await count(page, '#mylook details.fold[open]') === 0 && /העולם שלי[\s\S]*לבחור לבד צבעים, רקע וגופן[\s\S]*צלילים[\s\S]*מה נשמר עליי/.test(await text(page, 'main')), await text(page, 'main'));
+  check('the settings open on the worlds to choose from; what is chosen alone is folded', await page.locator('#mylook .lk[data-pick]').first().isVisible() && await count(page, '#mylook details.fold[open]') === 0 && /העולם שלי[\s\S]*לבחור לבד צבעים, רקע וגופן[\s\S]*תרגול יומי[\s\S]*סרטונים וצלילים[\s\S]*החשבון שלי[\s\S]*מה נשמר עליי[\s\S]*מחיקת החשבון/.test(await text(page, 'main')), await text(page, 'main'));
   /* the sounds of the site (maslul/fx.js) have their one switch here; a regular screen carries no sound button */
   const sw = page.locator('main button.sw[data-fx-sound]');
   check('the sounds: one switch, on at first', await sw.count() === 1 && await page.locator('[data-fx-sound]').count() === 1 && await sw.getAttribute('aria-pressed') === 'true' && /צלילים: פועלים/.test(await sw.getAttribute('aria-label')));
@@ -604,15 +602,85 @@ console.log('5. the settings');
   check('the sounds: off is kept on the device, and the switch says so', await sw.getAttribute('aria-pressed') === 'false' && /צלילים: כבויים/.test(await sw.getAttribute('aria-label')) && await page.evaluate(() => localStorage.getItem('maslul:sound')) === '0');
   await sw.click();
   check('the sounds: on again', await sw.getAttribute('aria-pressed') === 'true' && await page.evaluate(() => localStorage.getItem('maslul:sound')) === '1');
-  const kept = page.locator('main details.fold').last();
+  const kept = foldOf(page, 'מה נשמר עליי');
   await kept.locator('summary').click();
   check('what is kept about the learner, where, and who sees it', /מה נשמר עליי, ומי רואה את זה/.test(await kept.locator('summary').innerText()) && /מנהלי הקמפוס[\s\S]*נשמרת בחשבון ועוברת בין מכשירים[\s\S]*מידע מסווג/.test(await kept.innerText()), await kept.innerText());
   await shot(page, 'settings');
   await done('settings');
 }
+/* the daily practice: how long it is, and the reminder */
+{
+  const many = partway(), st = JSON.parse(many['etz7-state:solo']);
+  CARDS.slice(0, 26).forEach((c) => { st.cards[c.id] = { due: NOW.getTime() - DAY, topic: c.ch, seeded: NOW.getTime() - 3 * DAY }; });
+  many['etz7-state:solo'] = JSON.stringify(st);
+  const { page, done } = await open('/settings', { store: many });
+  const len = (n) => page.locator('main [data-set="n:' + n + '"]');
+  check('the length of a practice: 5, 10 or 15 minutes, ten at first, with how many questions that is', await page.locator('main [data-set^="n:"]').count() === 3 && await len(20).getAttribute('aria-pressed') === 'true' && /עד 20 שאלות/.test(await text(page, 'main [data-say="n"]')));
+  await go(page, '#/practice'); const was = await text(page, '#lead, .lead');
+  await go(page, '#/settings'); await len(10).click();
+  check('a shorter one is marked, said and kept in the account', await len(10).getAttribute('aria-pressed') === 'true' && await len(20).getAttribute('aria-pressed') === 'false' && /עד 10 שאלות/.test(await text(page, 'main [data-say="n"]')) && same(await kept5(page), { n: 10 }));
+  await go(page, '#/practice'); const now = await text(page, '#lead, .lead');
+  check('and the practice of today is that long', /20 שאלות מחכות להיום[\s\S]*10 דקות/.test(was) && /10 שאלות מחכות להיום[\s\S]*5 דקות/.test(now), [was, now]);
+  await go(page, '#/practice/go');
+  check('also in the round itself', /מתוך 10(?!\d)/.test(await page.evaluate(() => document.getElementById('app').outerHTML)), await page.evaluate(() => (document.getElementById('app').outerHTML.match(/.{0,40}מתוך.{0,12}/g) || []).join(' | ')));
+  await go(page, '#/settings');
+  const rem = foldOf(page, 'תזכורת יומית'); await rem.locator('summary').click(); await page.fill('#rvAt', '07:30'); await page.locator('#rvAt').blur();
+  const g = decodeURIComponent(await page.getAttribute('#rvG', 'href'));
+  check('the reminder: the hour that was chosen, in the calendar of the learner, with the way to the practice of the campus', /T073000\//.test(g) && /קמפוס חלל/.test(g) && /maslul\/#\/practice&/.test(g) && /07:30/.test(await rem.locator('summary').innerText()) && (await kept5(page)).r === '07:30', g);
+  const [ics] = await Promise.all([page.waitForEvent('download'), rem.locator('[data-rv="ics"]').click()]);
+  const file = await readFile(await ics.path(), 'utf8');
+  check('or a file for any other calendar', /DTSTART:\d{8}T073000/.test(file) && /SUMMARY:תרגול יומי · קמפוס חלל/.test(file) && /URL:.*#\/practice\r/.test(file) && !/אפולו/.test(file), file);
+  await done('settings, practice');
+}
+/* a value that is not one of the choices is the ordinary one */
+{
+  const { page, done } = await open('/settings', { store: { ...partway(), 'campus:set': '{"n":"<b>","v":99,"a":"x","r":"25:77"}' } });
+  check('strange values are read as the ordinary ones', same(await page.$$eval('main [data-set][aria-pressed="true"]', (l) => l.map((b) => b.dataset.set)), ['n:20', 'v:1']) && await page.getAttribute('main [data-set-a]', 'aria-pressed') === 'true' && await page.inputValue('#rvAt') === '20:00');
+  await done('settings, strange');
+}
+/* the films: their speed, and whether they begin by themselves */
+{
+  const { page, done } = await open('/settings');
+  await page.evaluate(() => { window.__plays = 0; HTMLMediaElement.prototype.play = function () { window.__plays++; return Promise.resolve(); }; });
+  const film = async (n) => { await go(page, '#/lesson/ap02/L' + n); await page.waitForSelector('.les-v video', { state: 'attached' }); await page.waitForTimeout(700); return page.evaluate(() => { const v = document.querySelector('.les-v video'); return [v.playbackRate, v.defaultPlaybackRate, window.__plays]; }); };
+  const a = await film(3);
+  check('at first a film runs at its own speed and begins by itself', a[0] === 1 && a[1] === 1 && a[2] >= 1, a);
+  await go(page, '#/settings'); await page.click('main [data-set="v:1.5"]'); await page.click('main [data-set-a]');
+  check('the speed and the switch are kept', same(await kept5(page), { v: 1.5, a: 0 }) && await page.getAttribute('main [data-set-a]', 'aria-pressed') === 'false');
+  await page.evaluate(() => { window.__plays = 0; });
+  const b = await film(4);
+  check('the next film runs at the speed that was chosen, and waits for a press', same(b, [1.5, 1.5, 0]), b);
+  await go(page, '#/practice/why');
+  check('and so does the film of the daily practice', await page.evaluate(() => document.querySelector('.reel video').playbackRate) === 1.5);
+  await done('settings, films');
+}
+/* the account: its details, the other devices, and asking to delete it */
+{
+  const { page, done } = await open('/settings', { othersFail: true });
+  const mine = foldOf(page, 'הפרטים שלי'); await mine.locator('summary').click();
+  check('my details open in the settings, the same ones as in the progress', /דנה לוי/.test(await mine.locator('summary').innerText()) && /0501234567/.test(await text(page, '#myAcct')) && await count(page, '#myAcct [data-my="edit"]') === 1);
+  await page.click('#myAcct [data-my="edit"]'); await page.fill('#myForm [name="full_name"]', 'דנה לוי כהן'); await page.click('#myForm [type="submit"]'); await page.waitForSelector('#myAcct .f-msg.ok');
+  check('and are edited there', /הפרטים עודכנו/.test(await text(page, '#myAcct')) && /דנה לוי כהן/.test(await text(page, '#myAcct')) && (await lastRpc(page, 'register')).p_full_name === 'דנה לוי כהן');
+  const oth = page.locator('main [data-others]');
+  await oth.click(); await page.waitForTimeout(60);
+  check('the other devices: when it did not work it says so, and can be pressed again', await oth.isEnabled() && !/בוצע/.test(await text(page, '#othSay')) && !/נשאר מחובר/.test(await text(page, '#othSay')), await text(page, '#othSay'));
+  await oth.click(); await page.waitForTimeout(60);
+  check('the other devices are signed out, and this one stays', await oth.isHidden() && /בוצע/.test(await text(page, '#othSay')) && await page.evaluate(() => window.__others === 2 && !window.__out));
+  const del = foldOf(page, 'מחיקת החשבון'); await del.locator('summary').click(); await page.click('[data-del="ask"]');
+  check('asking to delete the account is asked twice', await count(page, '[data-del="send"]') === 1 && !(await rpcs(page, 'send_inquiry')).length);
+  await page.click('[data-del="no"]');
+  check('and can be left', await count(page, '[data-del="ask"]') === 1 && !(await rpcs(page, 'send_inquiry')).length);
+  await page.click('[data-del="ask"]'); await page.click('[data-del="send"]'); await page.waitForSelector('#delAsk a[href="#/contact"]');
+  const sent = await lastRpc(page, 'send_inquiry');
+  check('the request reaches the team as a message about the account', sent.p_kind === 'contact' && sent.p_answers.topic === 'חשבון והרשאות' && /למחיקת החשבון/.test(sent.p_answers.text) && /הבקשה נשלחה/.test(await text(page, '#delAsk')), sent);
+  await go(page, '#/practice'); await go(page, '#/settings'); await foldOf(page, 'מחיקת החשבון').locator('summary').click(); await page.waitForSelector('#delAsk a[href="#/contact"]');
+  check('and is not sent twice', await count(page, '[data-del="ask"]') === 0 && /14/.test(await text(page, '#delAsk')) && (await rpcs(page, 'send_inquiry')).length === 1);
+  await done('settings, account');
+}
 {
   const { page, done } = await open('/sys/settings', { note: TRAINEE, store: {} });
   check('the in-person system has the same settings, inside its own screens', /הגדרות/.test(await text(page, 'main h1')) && same(await hrefs(page, HERE), ['#/sys/settings']) && await count(page, PLACES + '[href="#/sys/me"]') === 1 && await count(page, PLACES + '[href="#/me"]') === 0);
+  check('its practice has a length of its own, and its reminder leads to it', await count(page, 'main [data-set^="n:"]') === 0 && await count(page, 'main [data-set^="v:"]') === 4 && /#\/sys\/practice\/go/.test(decodeURIComponent(await page.getAttribute('#rvG', 'href'))));
   await done('settings, system');
 }
 
@@ -956,7 +1024,7 @@ const shown = (page) => page.$$eval('#mngTeam .mng-p', (l) => l.filter((x) => !x
   await go(page, '/me'); await page.waitForSelector('#myAcct .me-in');
   check('the screen of the progress lists the role, with the number of people', /קמפוס חלל[\s\S]*מפקד\/ת, 6 אנשים/.test(await text(page, '#myAcct .me-in')), await text(page, '#myAcct'));
   await go(page, '/settings');
-  check('"מה נשמר עליי" says what a commander of the campus is shown', /מפקד\/ת בקמפוס רואה את השם, המייל וההתקדמות בקורסים הדיגיטליים/.test(await page.locator('main details.fold').last().evaluate((n) => n.textContent)));
+  check('"מה נשמר עליי" says what a commander of the campus is shown', /מפקד\/ת בקמפוס רואה את השם, המייל וההתקדמות בקורסים הדיגיטליים/.test(await foldOf(page, 'מה נשמר עליי').evaluate((n) => n.textContent)));
   await done('commander, navigation');
   const ph = await open('/', { note: COMMANDER, me: CMD_ME, db: DBT(), width: 390 });
   check('on a phone the fourth tab is "האנשים שלי"', same(await hrefs(ph.page, '.tabbar a.tab'), ['#/', '#/practice', '#/me', '#/manage']) && /האנשים שלי/.test(await text(ph.page, '.tabbar a.tab[href="#/manage"]')));

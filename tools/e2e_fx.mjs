@@ -162,6 +162,17 @@ if (want(3) && forms.length) {
   await p.locator(READ + ' .ck.guess .opt').first().click(); await tick(p, 60);
   const g = [J(await log(p)), await stars(p)]; await p.waitForSelector('.les-p.k-see[data-now]', { state: 'attached', timeout: 5000 }).catch(() => {}); await still(p);      /* it rolls a moment after the press, and later on a busy computer */
   check('a guess only ticks: no chime, no low sound, no stars, and the page rolls to what answers it', J(g) === J([J(['pick']), 0]) && await at(p) === 'see', J([g, await at(p)]));
+  /* a guess is seen whole while the passage above it is still the nearest one: a pick there leads to the answer too */
+  await p.evaluate((h) => { location.hash = h; }, '#/lesson/' + ch2.id + '/L1/s1'); await tick(p, 600); await still(p);
+  if (check('another topic has a guess', await turnTo(p, 'guess')), await at(p) === 'guess') {
+    const near = await p.evaluate(async () => {
+      const r = document.querySelector('.les-roll'), g = r.querySelector('.les-p[data-now]'), frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      for (let i = 0; i < 60 && g.hasAttribute('data-now'); i++) { r.scrollTop -= 20; await frames(); }
+      const b = g.querySelector('.opt').getBoundingClientRect(), seen = !g.hasAttribute('data-now') && b.bottom < innerHeight; g.querySelector('.opt').click(); return seen;
+    });
+    await tick(p, 500); await still(p);
+    check('a guess that is pressed from the passage above it leads to its answer as well', near && await at(p) === 'see', J([near, await at(p)]));
+  }
   await toStep(p, STEPS + 1); await clear(p);
   const asked = await takeQuiz(p, allQ, 'wrong');
   await p.waitForSelector('.les-score.no'); await p.waitForTimeout(700);
