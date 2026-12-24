@@ -2676,11 +2676,13 @@ if (on('11', 'widths')) {
   const CUT = '.btn, .lnk, .link, .nav-i, .tab, .av, .crs, .day, .now, .win, .chs button, .tps a, .opt, .fold > summary, .lk, .mc-l a, .mc-l button, .me-p h2, .me-gs a, .nn, .ch-i, .tr-w, .sc-days button, .sc-bh h2, .ci-now, .hd li, .rk-row, .rk-per, .rk-next, .les-top a, .les-top button, .les-1 button';
   const WIDTHS = [320, 360, 375, 390, 414, 480, 600, 700, 760, 761, 820, 900, 1024, 1100, 1180, 1280, 1440, 1920], ALL = [320, 390, 760, 761, 1024, 1440];
   const jobs = WIDTHS.flatMap((width) => (ALL.includes(width) ? PAGES : PAGES.slice(0, 7)).map((path) => [width, path]));
-  /* the bar at the top: is there air between the name, the emblems, the places and the letter of the learner, and are the emblems there */
+  /* the bar at the top: is there air between the name, the emblems, the places and the letter of the learner, are the emblems there,
+     and how far is the letter from the end of the bar */
   const topOf = (p) => p.evaluate(() => {
     const bar = document.getElementById('bar'); if (!bar) return null;
     const at = ['.brand', '.emblems', '.nav', '.who'].map((q) => bar.querySelector(q)).filter((e) => e && e.offsetWidth), nav = bar.querySelector('.nav');
-    return { emblems: !!bar.querySelector('.emblems').offsetWidth, air: Math.round(Math.min(...at.slice(1).map((e, i) => at[i].getBoundingClientRect().left - e.getBoundingClientRect().right), nav && nav.scrollWidth > nav.clientWidth + 1 ? -1 : 99)), places: +bar.dataset.n };
+    const end = bar.querySelector('.who').getBoundingClientRect().left - bar.getBoundingClientRect().left - parseFloat(getComputedStyle(bar).paddingLeft);
+    return { end: Math.round(end), emblems: !!bar.querySelector('.emblems').offsetWidth, air: Math.round(Math.min(...at.slice(1).map((e, i) => at[i].getBoundingClientRect().left - e.getBoundingClientRect().right), nav && nav.scrollWidth > nav.clientWidth + 1 ? -1 : 99)), places: +bar.dataset.n };
   });
   async function one([width, path]) {
     const v = await open(path, { width, store: Object.assign({ 'etz7-state:solo': partway() }, /sys\/practice/.test(path) ? rvRec() : /sys\/me/.test(path) ? meRec() : {}), cal: calendar(), att: HERE, more: { me: ME_ACCT } });
@@ -2710,6 +2712,7 @@ if (on('11', 'widths')) {
     check(`${width} ${path}: no button or card is cut`, cut.length === 0, cut.join(' | '));
     const top = await topOf(v.page);
     if (top) check(`${width} ${path}: the emblems stand beside the name, and nothing in the bar touches anything`, top.air >= 8 && (top.emblems || (width > 760 && width <= 860)), J(top));
+    if (top) check(`${width} ${path}: the letter of the learner stands at the end of the bar, in line with the screen under it`, Math.abs(top.end) <= 1, J(top));
     check(`${width} ${path}: no errors`, v.errors.length === 0, v.errors.join(' | '));
     check(`${width} ${path}: every file comes from the site itself`, v.outside.filter((o) => !(/sys\/riki/.test(path) && o === RIKI_SVC)).length === 0, v.outside.join(' '));
     await v.ctx.close();
