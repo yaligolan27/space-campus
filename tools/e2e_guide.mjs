@@ -47,7 +47,7 @@ for (const a of args) check(a + ' has a guide', all.some((d) => d.id === a));
 
 const browser = await chromium.launch();
 async function open(hash, size, seen) {
-  const ctx = await browser.newContext({ ...size, reducedMotion: 'reduce' }), page = await ctx.newPage(); page.setDefaultTimeout(8000);
+  const ctx = await browser.newContext({ ...size, reducedMotion: 'reduce' }), page = await ctx.newPage(); page.setDefaultTimeout(30000);      /* four pages draw at once and a machine without a graphics card is slow: this waits for an answer, it does not measure one */
   await page.addInitScript(() => localStorage.setItem('campus:sound', 'off'));
   page.on('pageerror', (e) => seen.push(String(e).slice(0, 160)));
   await page.goto(BASE + '/maslul/' + hash);
@@ -92,7 +92,7 @@ async function challenge(d, key, t) {
     const take = await page.evaluate(() => document.querySelectorAll('.les-p.k-take').length);
     check(name + ': 25° and 38%, with no space', !end.says.some((x) => /\s[°%]/.test(x)), end.says.join(' | '));
     check(name + ': three things to take', take === 3, String(take));
-  } catch (e) { check(name, false, String(e).slice(0, 200)); }
+  } catch (e) { check(name, false, String(e).slice(0, 900)); }
   check(name + ': no errors', !errors.length, errors.join(' | '));
   await ctx.close();
 }
@@ -137,7 +137,7 @@ async function whole(d) {
       const end = await goals(page.locator('.les-p.k-task').first());
       check(d.id + '/' + key + ', the solution, asked for from the passage after it', past && end.ok.every(Boolean), past + ' ' + JSON.stringify(end));
     }
-  } catch (e) { check(d.id + ', the whole screen of a phone', false, String(e).slice(0, 200)); }
+  } catch (e) { check(d.id + ', the whole screen of a phone', false, String(e).slice(0, 900)); }
   check(d.id + ', the whole screen of a phone: no errors', !errors.length, errors.join(' | '));
   await ctx.close();
 }
@@ -171,7 +171,7 @@ async function map(d, size, where) {
     await page.locator('.map-n').first().click();
     check(name + ': a circle says what to remember, and leads to its step', (await page.locator('.map-s').innerText()).includes(d.map.nodes[0].say.slice(0, 12)) && (await page.locator('.map-s a[href*="/' + d.map.nodes[0].to + '"]').count()) === 1);
     if (SHOTS) await page.screenshot({ path: join(SHOTS, d.id + '-map-' + where.replace(/\W+/g, '') + '.png') });
-  } catch (e) { check(name, false, String(e).slice(0, 200)); }
+  } catch (e) { check(name, false, String(e).slice(0, 900)); }
   check(name + ': no errors', !errors.length, errors.join(' | '));
   await ctx.close();
 }
