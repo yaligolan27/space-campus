@@ -59,6 +59,7 @@
   if (way && !(Date.now() - way.at < 60000)) way = null;
   me = get(localStorage, 'campus-sync'); kept = get(localStorage, 'campus-bg');
   had = kept && me && kept.a === me.uid && kept.p && kept.p[h];
+  if (way && /^#\/sys(\/|$)/.test(h)) { way = null; had = ['../assets/walls/dish.webp?d=1', '']; }      /* from the entrance of the in-person system: its own photograph goes on */
   if (!way && !had) return;
   if (way) {
     bg.innerHTML = '<picture class="way on"><source media="(max-width:760px)" srcset="../assets/entry/open-m.webp"><img src="../assets/entry/open.webp" alt="" decoding="sync"></picture>';

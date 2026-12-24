@@ -23,7 +23,22 @@
 <body class="app-page">
 <!-- the picture of the way in (.door-v in engine/maslul.css): only there, and from the first moment of the page -->
 <template id="view"><picture class="door-v" aria-hidden="true"><source media="(max-width:760px)" srcset="{{ROOT}}assets/entry/open-m.webp"><img src="{{ROOT}}assets/entry/open.webp" alt="" decoding="sync"></picture></template>
+<!-- the entrance of the in-person system: its name and its photograph, the one of its home (#/sys), in place of the campus's -->
+<template id="sysMark">{{LOGO_MARK}}<b>מערכת אפולו</b></template>
 <script>
+/* sysAt(address): the screen of the in-person system (#/sys…) that an address of this site opens, or ''. The page is the system's
+   entrance (sys-door) when such a screen waits for the sign-in, and on the course's own address when nothing else waits */
+function sysAt(to) {
+  var m = /^\/(?:index\.html|maslul\/)?(?:\?to=|#\/)(sys(?:(?:\/|%2F)[\w%\/-]*)?)$/i.exec(to || '');
+  return m ? '#/' + m[1].replace(/%2F/gi, '/') : '';
+}
+(function () {
+  var q = /[?&]next=([^&#]*)/.exec(location.search), to = '';
+  try { to = q ? decodeURIComponent(q[1]) + (/^#\//.test(location.hash) ? location.hash : '') : (JSON.parse(sessionStorage.getItem('campus-next')) || {}).to || ''; } catch (e) { /* no page waits */ }
+  if (!(to ? sysAt(to) : /^apollo-course-il\./.test(location.hostname))) return;
+  document.documentElement.classList.add('sys-door'); document.title = 'כניסה למערכת אפולו';
+  var v = document.getElementById('view').content; v.querySelector('source').remove(); v.querySelector('img').setAttribute('src', '{{ROOT}}assets/walls/dish.webp?d=1');
+})();
 (function () {
   var r = document.documentElement, v, here = false;
   if (!r.classList.contains('way-in')) return;
@@ -44,6 +59,7 @@
     <a class="tb-btn" href="#" aria-current="page">החשבון<span class="tb-x"> שלי</span></a>
   </nav>
 </header>
+<script>if (document.documentElement.classList.contains('way-in') && document.documentElement.classList.contains('sys-door')) document.querySelector('.topbar .brand').replaceChildren(document.getElementById('sysMark').content.cloneNode(true));</script>
 <main class="wrap app" id="app" aria-busy="true"><p class="app-load">טוען…</p></main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="{{ROOT}}assets/campus-auth.js"></script>

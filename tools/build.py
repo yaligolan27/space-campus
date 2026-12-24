@@ -171,7 +171,7 @@ def share() -> str:
 
 
 def fill(page: str, parts: dict) -> str:
-    parts = dict(ICONS, APP_NAME="אפולו", LOGO_WORD=read(ENGINE / "logo-word.svg").strip(), EMBLEMS=emblems(parts.get("ROOT", "")), **parts)
+    parts = dict(ICONS, APP_NAME="אפולו", LOGO_WORD=read(ENGINE / "logo-word.svg").strip(), LOGO_MARK=read(ENGINE / "logo-mark.svg").strip(), EMBLEMS=emblems(parts.get("ROOT", "")), **parts)
     if "NAV" in parts:
         parts["SIDENAV"] = side_nav(parts["NAV"], parts["ROOT"])
     if "CSS" in parts:                                             # every page: light-mode overrides, then the phone layer; theme switch before first paint
