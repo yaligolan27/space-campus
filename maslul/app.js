@@ -878,7 +878,7 @@
   }
   var FOOT = { of: null, see: window.ResizeObserver ? new ResizeObserver(function () { windowFoot(); }) : null };
   function windowFoot() {
-    var l = isDay() && matchMedia('(max-width:760px)').matches && APP.querySelector('.home>.lead,.course>.lead,.plc>.lead,.player:not(:has(.trip,.reel,.rim)) .done-s'), w = l && l.firstElementChild, b = w && document.getElementById('bar');
+    var l = isDay() && (matchMedia('(max-width:760px)').matches && APP.querySelector('.home>.lead,.course>.lead,.plc>.lead,.player:not(:has(.trip,.reel,.rim)) .done-s') || matchMedia('(max-width:999px)').matches && APP.querySelector('.mp-say')), w = l && l.firstElementChild, b = w && document.getElementById('bar');
     if (FOOT.see && FOOT.of !== (l || null)) { FOOT.see.disconnect(); FOOT.of = l || null; if (l) FOOT.see.observe(l); }      /* another course or chapter was chosen: its words are longer or shorter */
     if (w) BG.style.setProperty('--lb', Math.round(Math.max(w.getBoundingClientRect().top + window.scrollY - 14, (b && b.offsetHeight || 64) + 8)) + 'px');
     else if (isDay()) BG.style.removeProperty('--lb');      /* the screen says by itself how low it comes (light.css) */

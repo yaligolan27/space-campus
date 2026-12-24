@@ -124,8 +124,10 @@
 /* the way out of a topic (keep() in app.js): the window is still large, and the words of the next screen wait until it is out of their place */
 .fx-on:not(.fx-key)[data-theme="light"]:has(#bg>.kept) :is(#main.fx-enter,#bar .nav){animation:fx-in var(--t-move) var(--ease-out) calc(var(--t-scene)*.46) backwards}
 .fx-on:not(.fx-key)[data-theme="light"] #bg.wide::after{animation:fx-in var(--t-scene) var(--ease-out)}
-.fx-on[data-theme="light"] .sky-me.goes{animation:fx-in var(--t-scene) var(--ease-out) backwards,fx-glide var(--t-scene) var(--ease-in-out)}
-.fx-on[data-theme="light"]:has(.sky-me.goes) #bg img{transition:none;opacity:1}      /* what was seen stays until the sky is over it: no light comes through on the way */
+.fx-on[data-theme="light"] .sky-me.goes{animation:fx-glide var(--t-scene) var(--ease-in-out)}
+@media (min-width:761px){.fx-on:not(.fx-key)[data-theme="light"]:has(#bg>.sky-was) #main.fx-enter{animation:fx-in var(--t-move) var(--ease-out) calc(var(--t-scene)*.46) backwards}}      /* and on the way out the words wait, as after a topic */
+@media (max-width:760px){.fx-on[data-theme="light"] .sky-me.goes{animation-duration:var(--t-move);animation-timing-function:var(--ease-out)}}
+@media (min-width:1000px){.fx-on[data-theme="light"] .sky-me.goes~.mp :is(.mp-map,.sk-n){opacity:0}}      /* the names come when the window is in its place: on the way some of them would stand outside it */
 @keyframes fx-glide{from{clip-path:circle(var(--r0) at var(--x0) var(--y0))}}
 
 /* a fold opens and closes at its own height (a browser that cannot measure it opens at once, as before) */

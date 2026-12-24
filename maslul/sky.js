@@ -44,23 +44,49 @@
      names. Again after every change of the window, and when the font has come */
   function fit() {
     var v = NOW; if (!v || !v.box.isConnected || !v.main.isConnected) return;
-    var f = v.sky, box = v.box, say = v.main.querySelector('.mp-say').getBoundingClientRect(), top = D.getElementById('bar').offsetHeight, W = box.clientWidth, H = window.innerHeight, a, z, cx, cy, k, at, xs, ys, x0, x1, y0, y1, foot;
+    var f = v.sky, box = v.box, say = v.main.querySelector('.mp-say').getBoundingClientRect(), top = D.getElementById('bar').offsetHeight, W = box.clientWidth, H = window.innerHeight, a, w, q, e, z, cx, cy, k, at, xs, ys, x0, x1, y0, y1, foot;
     var head = getComputedStyle(box).position === 'absolute', low = H < 700;      /* head: a narrow screen, and the sky is the head of the page */
     xs = f.p.map(function (p) { return p[0]; }); ys = f.p.map(function (p) { return p[1]; });
     x0 = Math.min.apply(0, xs); x1 = Math.max.apply(0, xs); y0 = Math.min.apply(0, ys); y1 = Math.max.apply(0, ys);
     if (head) { foot = say.top + window.scrollY; a = { l: 34, t: top + 14, r: W - 34, b: foot - 46 }; }
     else { foot = H; a = { l: Math.max(96, W * .06), t: top + (low ? 40 : 66), r: say.left - 150, b: H - (low ? 74 : 104) }; }
-    z = Math.max(4, Math.min((a.r - a.l) / (x1 - x0), (a.b - a.t) / (y1 - y0), head ? 99 : 46)); cx = (a.l + a.r) / 2 - z * (x0 + x1) / 2; cy = (a.t + a.b) / 2 - z * (y0 + y1) / 2;
-    /* the photograph reaches every edge: where it would not, it is a little larger than its stars */
-    k = Math.max(z / f.px, cx / f.at[0], cy / f.at[1], ((head ? W : Math.min(W, say.left + 170)) - cx) / (f.size[0] - f.at[0]), (box.clientHeight - cy) / (f.size[1] - f.at[1]));
+    if (head) box.style.setProperty('--lb', foot - 14 + 'px');      /* the light mode: how low its window comes (light.css) */
+    w = glass(box, W);
+    if (w) { q = inside(f.p, w, { l: 24, t: head ? top + 10 : w.y - w.r, r: W - 24, b: head ? foot : H - (low ? 34 : 56) }, head ? 30 : w.r * .2, head ? 99 : 46); z = q[0]; cx = q[1]; cy = q[2]; }
+    else { z = Math.max(4, Math.min((a.r - a.l) / (x1 - x0), (a.b - a.t) / (y1 - y0), head ? 99 : 46)); cx = (a.l + a.r) / 2 - z * (x0 + x1) / 2; cy = (a.t + a.b) / 2 - z * (y0 + y1) / 2; }
+    /* the photograph reaches every edge of what is seen: where it would not, it is a little larger than its stars */
+    e = w ? { l: Math.max(0, w.x - w.r), t: Math.max(0, w.y - w.r), r: Math.min(W, w.x + w.r), b: Math.min(box.clientHeight, w.y + w.r) } : { l: 0, t: 0, r: head ? W : Math.min(W, say.left + 170), b: box.clientHeight };
+    k = Math.max(z / f.px, (cx - e.l) / f.at[0], (cy - e.t) / f.at[1], (e.r - cx) / (f.size[0] - f.at[0]), (e.b - cy) / (f.size[1] - f.at[1]));
     box.querySelector('.sk-p').style.cssText += ';width:' + f.size[0] * k + 'px;height:' + f.size[1] * k + 'px;left:' + (cx - f.at[0] * k) + 'px;top:' + (cy - f.at[1] * k) + 'px';
     box.style.setProperty('--z', head ? clamp(W / 620, .62, .9) : clamp(z / f.px, .75, 1.15));
     at = f.p.map(function (p) { return [cx + p[0] * z, cy + p[1] * z]; });
     box.querySelector('.sk-l').innerHTML = f.l.map(function (l) { return line(at[l[0]], at[l[1]], lit(v.ch[l[0]], v.ch[l[1]], l[1] > l[0]), head ? 10 : 15); }).join('');
     [].forEach.call(box.querySelectorAll('.sk-s'), function (s, i) { s.style.left = at[i][0] + 'px'; s.style.top = at[i][1] + 'px'; });
-    if (head) { numbers(box.querySelectorAll('.sk-d'), at, f.l, { l: 6, t: top - 12, r: W - 6, b: foot }); corner(box.querySelector('.sk-b'), at, f.l, { l: 6, t: top - 10, r: W + 6, b: foot + 2 }, 24, 1); [].forEach.call(v.main.querySelectorAll('.mp-map li,.mp-map li>*,.sk-n'), function (e) { e.hidden = false; e.style.cssText = ''; }); }      /* a list again: nothing stays of where the names stood beside their stars */
-    else { k = { l: 14, t: top - 4, r: say.left - 14, b: H - 10 }; names([].slice.call(v.main.querySelectorAll('.mp-map li')), at, f.l, k, corner(v.main.querySelector('.sk-n'), at, f.l, k, 60, 0)); }
+    if (head) { numbers(box.querySelectorAll('.sk-d'), at, f.l, { l: 6, t: top - 12, r: W - 6, b: foot, w: w }); corner(box.querySelector('.sk-b'), at, f.l, { l: 6, t: top - 10, r: W + 6, b: foot + 2, w: w }, 24, 1); [].forEach.call(v.main.querySelectorAll('.mp-map li,.mp-map li>*,.sk-n'), function (e) { e.hidden = false; e.style.cssText = ''; }); }      /* a list again: nothing stays of where the names stood beside their stars */
+    else { k = { l: 14, t: top - 4, r: say.left - 14, b: H - 10, w: w }; names([].slice.call(v.main.querySelectorAll('.mp-map li')), at, f.l, k, corner(v.main.querySelector('.sk-n'), at, f.l, k, 60, 0)); }
   }
+  /* the light mode: the sky is seen through a round window (--wx, --wy, --wr of .sky-me, light.css), and what stands in it stays inside it */
+  function glass(box, W) {
+    var s = getComputedStyle(box), n = function (k) { return parseFloat(s.getPropertyValue(k)) || 0; }, r = n('--wr');
+    return r ? { x: n('--wx') + (D.documentElement.classList.contains('bar-left') ? W - window.innerWidth : 0), y: n('--wy'), r: r } : null;
+  }
+  /* the largest constellation whose stars are all inside a, and further than m from the rim of the window w: [its scale, where its middle stands] */
+  function inside(p, w, a, m, most) {
+    var lo = 4, hi = most, best = null, t, z, k, x, y, ok;
+    function push(q) {
+      var X = x + z * q[0], Y = y + z * q[1], dx = clamp(X, a.l, a.r) - X, dy = clamp(Y, a.t, a.b) - Y, d; x += dx; y += dy;
+      d = Math.hypot(X + dx - w.x, Y + dy - w.y); if (d > w.r - m) { x -= (X + dx - w.x) * (1 - (w.r - m) / d); y -= (Y + dy - w.y) * (1 - (w.r - m) / d); }
+      if (Math.abs(dx) + Math.abs(dy) > .5 || d > w.r - m + .5) ok = false;
+    }
+    for (t = 0; t < 12; t++) {
+      z = t ? (lo + hi) / 2 : lo; x = w.x; y = w.y;
+      for (k = 0, ok = false; k < 80 && !ok; k++) { ok = true; p.forEach(push); }
+      if (ok || !best) best = [z, x, y]; if (ok) lo = z; else hi = z;
+    }
+    return best;
+  }
+  /* how far a place [left, top, width, height] reaches beyond the window */
+  function beyond(q, w, m) { return w ? Math.max(0, Math.hypot(Math.max(Math.abs(q[0] - w.x), Math.abs(q[0] + q[2] - w.x)), Math.max(Math.abs(q[1] - w.y), Math.abs(q[1] + q[3] - w.y))) - w.r + m) : 0; }
   /* how much of a line is lit: with the chapter it sets out from, on the way to the next one; a line that closes a shape, when both are done */
   function lit(a, b, on) { return !a || !b ? 0 : a.k === 'full' ? (on || b.k === 'full' ? 1 : 0) : on && a.k === 'part' ? a.p : 0; }
   function line(p, q, on, gap) {
@@ -69,11 +95,12 @@
     return part(n, 'l0') + (on ? part(n * on, 'l1') : '');
   }
   /* the name of the constellation (and on a wide screen what a star says) stands in a corner of the sky r where no star and no line is nearer
-     than free. The lower ones first, beginning at the right, or at the left */
+     than free. The lower ones first, beginning at the right, or at the left. A round window has no corners: there it is the lowest place inside it */
   function corner(el, at, lines, r, free, left) {
-    var w = el.offsetWidth, h = el.offsetHeight, x0 = r.l + 14, x1 = r.r - 26 - w, y0 = r.t + 14, y1 = r.b - 14 - h, best = null, far = -1;
-    [[left ? x0 : x1, y1], [left ? x1 : x0, y1], [x0, y0], [x1, y0]].forEach(function (c) {
-      var d = Infinity; if (far >= free) return;
+    var w = el.offsetWidth, h = el.offsetHeight, x0 = r.l + 14, x1 = r.r - 26 - w, y0 = r.t + 14, y1 = r.b - 14 - h, to = [[left ? x0 : x1, y1], [left ? x1 : x0, y1], [x0, y0], [x1, y0]], best = to[0], far = -1, i, j;
+    if (r.w) for (to = [], j = y1; j > y0; j -= 12) for (i = 0; x0 + i < x1; i += 12) to.push([left ? x0 + i : x1 - i, j]);
+    to.forEach(function (c) {
+      var d = Infinity; if (far >= free || beyond([c[0], c[1], w, h], r.w, 22)) return;
       lines.forEach(function (l) { for (var k = 0, x, y; k <= 20; k++) { x = at[l[0]][0] + (at[l[1]][0] - at[l[0]][0]) * k / 20; y = at[l[0]][1] + (at[l[1]][1] - at[l[0]][1]) * k / 20; d = Math.min(d, Math.hypot(Math.max(c[0] - x, 0, x - c[0] - w), Math.max(c[1] - y, 0, y - c[1] - h))); } });
       if (d > far) { far = d; best = c; }
     });
@@ -98,7 +125,7 @@
     function meet(a, b, p) { return Math.max(0, Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0]) + p) * Math.max(0, Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]) + p); }
     function cost(i, s) {
       var q = rect(i, s), v = AT.indexOf(s) * 12, j;
-      v += 400 * (Math.max(0, r.l - q[0]) + Math.max(0, q[0] + q[2] - r.r) + Math.max(0, r.t - q[1]) + Math.max(0, q[1] + q[3] - r.b));
+      v += 400 * (Math.max(0, r.l - q[0]) + Math.max(0, q[0] + q[2] - r.r) + Math.max(0, r.t - q[1]) + Math.max(0, q[1] + q[3] - r.b) + beyond(q, r.w, 10));
       if (keep) v += 3 * meet(q, keep, 8);
       for (j = 0; j < n; j++) if (j !== i) v += 3 * meet(q, rect(j, pick[j]), 6);
       for (j = 0; j < at.length; j++) if (j !== i) v += 2.2 * meet(q, [at[j][0] - 13, at[j][1] - 13, 26, 26], 0);

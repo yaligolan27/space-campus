@@ -41,12 +41,12 @@
   &.bar-left{--zx:calc(100% - 100vw)}
 
   /* ---- the night places: what stands on the window itself ---- */
-  :where(.win,.lk-w,.sky-s,.full .les-front,.les-page:not(.wide) .les-tools,.les-roll>.rim){color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
+  :where(.win,.lk-w,.sky-s,.sky-me,.sky-was,.full .les-front,.les-page:not(.wide) .les-tools,.les-roll>.rim){color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
 
   /* ---- what is there in the dark only for a photograph behind the words ---- */
   .emblems{padding:0;background:none}      /* they are drawn for a white ground */
   .brand .logo{filter:none}
-  :is(#bg,.shade)::before,:is(#bg,.shade)::after,#bg .shade,body>.beyond,.day::before,:is(.home,.course) .lead::before,.my-sky p::before{display:none}
+  :is(#bg,.shade)::before,:is(#bg,.shade)::after,#bg .shade,body>.beyond,.day::before,:is(.home,.course) .lead::before{display:none}
   :is(.home .lead,.course .lead,.shelf,.day,.crs){text-shadow:none}
 
   .nav-i[aria-current]{background:color-mix(in srgb,var(--ink) 8%,transparent)}
@@ -119,21 +119,24 @@
     &:has(.reel){--room:calc(100vw - clamp(390px,44vw,660px) - 2.4*var(--pad) - 56px);--wr:calc(.574*min(var(--room),(100vh - 180px)*16/9) + 18px);--wx:calc(var(--pad) + var(--room)/2);--wy:calc(50vh + 38px)}
     .reel{width:var(--room)}
   }
-  .sky-me,#bg .sky-was{background:var(--m-bg)}
-  @media (min-width:900px){
-    /* the sky of the learner: the same window, nearer: it goes on under the foot of the screen */
-    &:has(.sky-me){--e:max(100vw - 700px - 2*var(--pad),320px + var(--pad));--wr:calc((100vh - var(--barh))*.62);--wy:calc(var(--barh) + 2px + var(--wr));--wx:calc(var(--e) - var(--wr) + 6px)}
-    .sky-me,#bg .sky-was{-webkit-mask-image:none;mask-image:none;clip-path:circle(var(--wr) at calc(var(--wx) + var(--zx)) var(--wy))}
-    .my.sky .my-s{padding-inline-start:clamp(60px,8vw,120px);color-scheme:dark;color:var(--ink)}
-    body:has(.sky-me) header.bar::before{display:none}
+  /* the sky of "my progress" (#/me): the window comes as near as the words leave room for, and goes on under the foot of the screen; the stars and
+     the names of the chapters stand inside it (sky.js asks .sky-me where it is). On a narrow screen it opens from above, like that of a phone, down to
+     the words (--lb: windowFoot() in app.js, and sky.js) */
+  :is(.sky-me,.sky-was)::after{display:none}
+  .sky-me,#bg .sky-was{-webkit-mask-image:none;mask-image:none;clip-path:circle(var(--wr) at calc(var(--wx) + var(--zx)) var(--wy))}
+  @media (min-width:1000px){
+    &:has(.mp){--room:calc(100vw - var(--e) - 48px);--wr:max(min(var(--room)/2,(100vh - var(--barh))*.72),(100vh - var(--barh))*.58);--wy:calc(var(--barh) + 2px + var(--wr));--wx:min(var(--room)/2,var(--room) - var(--wr))}
+    :is(.mp-map,.sk-n){color-scheme:dark;color:var(--ink)}
+    .sk-n{color:var(--ink2)}
+    body:has(.mp) header.bar::before{display:none}
   }
-  @media (max-width:899px){
-    .sky-me{height:calc(var(--barh) + 126px + var(--sk))}
-    .sky-me,#bg .sky-was{-webkit-mask-image:none;mask-image:none;clip-path:circle(var(--lr) at 50% calc(100% - var(--lr)))}
-    .my.sky .hello{color-scheme:dark;color:var(--ink)}
-    body:has(.sky-me) .hello p{color:var(--ink2)}
-    body:has(.sky-me) header.bar{position:relative;background:none;color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
+  @media (max-width:999px){
+    &:has(.mp){--tip:#02040B}
+    &:has(.mp) #bg,.sky-me{--wr:var(--lr);--wx:50vw;--wy:calc(var(--lb) - var(--lr))}
+    .sky-me{height:100svh}      /* on the way from another window it is seen lower than where it ends */
+    body:has(.mp) header.bar{background:none;color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
   }
+  @media (max-width:760px){#bg .sky-was{clip-path:circle(var(--lr) at 50% calc(var(--lb) - var(--lr)))}}
   /* all the courses: each one is a window of its own, with the ring of how far it is, and its name under it */
   .walls{
     --k:4;--n:1;--g:clamp(18px,2.6vw,38px);--top:112px;--say:96px;--dd:max(140px,min((100vw - 2*var(--pad) - (var(--k) - 1)*var(--g))/var(--k),(100svh - var(--barh) - var(--foot) - var(--top))/var(--n) - var(--say)));      /* how many in a row, how many rows, and so how large */
@@ -187,7 +190,7 @@
     #bg::after{content:"";display:block;position:absolute;z-index:1;inset:0 0 auto;height:calc(var(--barh) + 44px);opacity:0;background:linear-gradient(180deg,rgba(2,4,11,.6),rgba(2,4,11,.42) 40%,rgba(2,4,11,0))}      /* for the words of the bar */
     #bg:has(>.on)::before,#bg:has(>.on)::after{opacity:1}
     body:has(.home,.course,.plc,.pick) header.bar{position:relative;background:none;color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
-    &:has(.home,.course,.plc,.pick,.player,.sky-me,.les){--tip:#02040B}      /* the top of the screen is in the window (barColor() in app.js) */
+    &:has(.home,.course,.plc,.pick,.player,.les){--tip:#02040B}      /* the top of the screen is in the window (barColor() in app.js) */
     /* an exam, the daily practice: the Moon or the film stands in the window, and a photograph is seen as far down as the words begin.
        While there is a question only the bar stands in it, and the words pass under it */
     .ptop{color-scheme:dark;color:var(--ink)}
@@ -204,7 +207,7 @@
     }
     .tabbar{background:color-mix(in srgb,var(--sf) 82%,transparent);box-shadow:0 -1px 0 var(--hair)}
     /* the screens of rows: the picked background is seen behind the bar, and the rows pass under it */
-    &:has(#bg>.on):has(.wrap:not(.my.sky,.stf,.adm,.mng)){--lb:calc(var(--barh) + 30px);--lr:150vw;--tip:#02040B;
+    &:has(#bg>.on):has(.wrap:not(.stf,.adm,.mng)){--lb:calc(var(--barh) + 30px);--lr:150vw;--tip:#02040B;
       #bg{position:fixed;z-index:19}
       header.bar{background:none;color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
       .wrap{padding-top:46px}
