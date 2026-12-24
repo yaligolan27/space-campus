@@ -20,7 +20,7 @@ const args = process.argv.slice(2);
 const port = args.includes('--port') ? +args[args.indexOf('--port') + 1] : 8787;
 const root = resolve(here, args.find(a => !a.startsWith('--') && !/^\d+$/.test(a)) || 'dist');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.vtt': 'text/vtt', '.ics': 'text/calendar' };
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.vtt': 'text/vtt', '.ics': 'text/calendar', '.mp3': 'audio/mpeg', '.glb': 'model/gltf-binary' };
 
 /* The paths Vercel sends through the door. The patterns in vercel.json are plain regular expressions, so they are read as such. */
 const doors = args.includes('--gate')
@@ -58,7 +58,16 @@ createServer(async (req, res) => {
   try {
     if ((await stat(file)).isDirectory()) file = join(file, 'index.html');
     const body = await readFile(file);
-    res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream' });
+    const headers = { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream', 'Accept-Ranges': 'bytes' };
+    /* a part of a file, as Vercel gives it: without it a film cannot be moved to another place */
+    const part = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
+    if (part && +part[1] < body.length) {
+      const from = +part[1], to = part[2] ? Math.min(+part[2], body.length - 1) : body.length - 1;
+      res.writeHead(206, { ...headers, 'Content-Range': `bytes ${from}-${to}/${body.length}`, 'Content-Length': to - from + 1 });
+      res.end(body.subarray(from, to + 1));
+      return;
+    }
+    res.writeHead(200, headers);
     res.end(body);
   } catch {
     res.writeHead(404, { 'Content-Type': 'text/plain' });

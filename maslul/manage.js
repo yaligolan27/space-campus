@@ -24,7 +24,7 @@
   function fresh() {
     return { st: 'load', err: '', admin: false, courses: [], people: null, perr: '', inbox: null, ierr: '', forms: null,
       cid: '', cp: null, cst: '', cerr: '', note: null, keep: false, res: null, q: '', f: 'open', add: false, qc: 0,
-      cmd: false, tkey: null, team: null, tst: '', terr: '', mode: '' };
+      cmd: false, tkey: null, team: null, tst: '', terr: '', mode: '', typed: {} };      /* typed: the answers of the inbox that were written and not saved yet, by inquiry */
   }
   function esc(v) { return K.esc(v == null ? '' : String(v)); }
   function alive(tok) { return EL === tok && tok.isConnected; }
@@ -427,7 +427,7 @@
     return QKEYS[key] || key;
   }
   function inquiry(q) {
-    var d = q.details || {}, st = QST[q.status] || [q.status, ''], f = q.from || {}, course = q.kind === 'course', open = q.status !== 'done';
+    var d = q.details || {}, st = QST[q.status] || [q.status, ''], f = q.from || {}, course = q.kind === 'course', open = q.status !== 'done', typed = ST.typed[q.id] || q;
     var title = course ? String(d.title || 'בקשה לקורס חדש') : String(d.topic || 'פנייה');
     var defs = (ST.forms && ST.forms[course ? 'course_request' : 'contact']) || [], keys = defs.map(function (x) { return x.key; });
     Object.keys(d).forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
@@ -445,8 +445,8 @@
       (kv ? '<dl class="mng-kv">' + kv + '</dl>' : '') +
       (course ? (linked ? '<div>' + linked + '</div>' : ST.qc === q.id ? newCourseForm(q) : '<div class="mng-acts"><button class="btn ghost sm" type="button" data-act="q-course" data-id="' + (+q.id || 0) + '">' + K.ic('plus') + 'לפתוח קורס בהקמה מהבקשה</button></div>') : '') +
       '<form class="cf mng-ans" data-form="answer" data-id="' + (+q.id || 0) + '" novalidate><div class="f-row"><label for="mngR' + (+q.id || 0) + '">תשובה לפונה</label>' +
-      '<textarea class="in" id="mngR' + (+q.id || 0) + '" name="reply" rows="3" maxlength="2000">' + esc(q.reply || '') + '</textarea><small class="f-help">הפונה רואה את התשובה בעמוד שממנו שלח/ה.</small></div>' +
-      '<div class="f-row"><label for="mngN' + (+q.id || 0) + '">הערה לצוות</label><input class="in" id="mngN' + (+q.id || 0) + '" name="note" maxlength="2000" value="' + esc(q.note || '') + '"><small class="f-help">רק מנהלי הקמפוס רואים אותה.</small></div>' +
+      '<textarea class="in" id="mngR' + (+q.id || 0) + '" name="reply" rows="3" maxlength="2000">' + esc(typed.reply || '') + '</textarea><small class="f-help">הפונה רואה את התשובה בעמוד שממנו שלח/ה.</small></div>' +
+      '<div class="f-row"><label for="mngN' + (+q.id || 0) + '">הערה לצוות</label><input class="in" id="mngN' + (+q.id || 0) + '" name="note" maxlength="2000" value="' + esc(typed.note || '') + '"><small class="f-help">רק מנהלי הקמפוס רואים אותה.</small></div>' +
       '<p class="f-msg" role="status" hidden></p><div class="f-actions"><button class="btn pri sm" type="submit" name="st" value="done">לשמור ולסמן כטופלה</button><button class="btn ghost sm" type="submit" name="st" value="in_work">לשמור, עדיין בטיפול</button></div></form></article>';
   }
   function inboxPage() {
@@ -499,7 +499,11 @@
     [].forEach.call(list.children, function (li) { var ok = !q || (li.getAttribute('data-s') || '').indexOf(q) >= 0; li.hidden = !ok; if (ok) shown++; });
     var none = box.parentNode.querySelector('.mng-none'); if (none) none.hidden = shown > 0;
   }
-  function onInput(e) { if (e.target && e.target.id === 'mngQ') { ST.q = e.target.value; filter(); } }
+  function onInput(e) {
+    var f = e.target && e.target.form;
+    if (e.target && e.target.id === 'mngQ') { ST.q = e.target.value; filter(); }
+    else if (f && f.getAttribute('data-form') === 'answer') ST.typed[f.getAttribute('data-id')] = { reply: f.elements.reply.value, note: f.elements.note.value };
+  }
   function onClick(e) {
     var b = e.target.closest && e.target.closest('[data-act]'), t = e.target.closest && e.target.closest('[data-act],[data-sure]');
     if (SURE && SURE !== t) unsure();           /* a press anywhere else takes the question back */
@@ -587,7 +591,7 @@
     } else if (kind === 'answer') {
       var st = sub && sub.value === 'in_work' ? 'in_work' : 'done';
       run(f, 'admin_set_inquiry', { p_id: +f.getAttribute('data-id'), p_patch: { status: st, reply: String(f.elements.reply.value || '').trim(), note: String(f.elements.note.value || '').trim() } }, readInbox,
-        function () { say(st === 'done' ? 'נשמר. הפנייה סומנה כטופלה, והתשובה מוצגת לפונה.' : 'נשמר. הפנייה בטיפול.'); });
+        function () { delete ST.typed[f.getAttribute('data-id')]; say(st === 'done' ? 'נשמר. הפנייה סומנה כטופלה, והתשובה מוצגת לפונה.' : 'נשמר. הפנייה בטיפול.'); });
     }
   }
   function onHash() {

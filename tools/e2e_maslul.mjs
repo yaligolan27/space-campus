@@ -64,7 +64,13 @@ const server = createServer(async (req, res) => {
     let f = join(ROOT, p);
     if (!f.startsWith(ROOT)) { res.writeHead(403).end(); return; }
     if ((await stat(f)).isDirectory()) f = join(f, 'index.html');
-    res.writeHead(200, { 'content-type': TYPES[extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }).end(await readFile(f));
+    const body = await readFile(f), head = { 'content-type': TYPES[extname(f)] || 'application/octet-stream', 'cache-control': 'no-store', 'accept-ranges': 'bytes' };
+    const part = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || ''), from = part ? +part[1] : 0;      /* a part of a film, as the site gives it: without it a film cannot be moved to another place */
+    if (part && from < body.length) {
+      const to = part[2] ? Math.min(+part[2], body.length - 1) : body.length - 1;
+      res.writeHead(206, { ...head, 'content-range': `bytes ${from}-${to}/${body.length}`, 'content-length': to - from + 1 }).end(body.subarray(from, to + 1)); return;
+    }
+    res.writeHead(200, head).end(body);
   } catch (e) { res.writeHead(404).end('not found'); }
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -257,7 +263,7 @@ if (on('2', 'the campus home')) {
   const v = await open('/maslul/', { store: { 'etz7-state:solo': partway() } });
   const q = v.page;
   const L3 = ch2.lessons[2], left = Math.max(1, Math.round(L3.min * 0.6)), n = 12;                 /* 12 questions wait (partway) */
-  check('partway: the home opens on the topic the learner is in, and how long it still takes', norm(await text(q, '#lead h1')) === L3.n && norm(await text(q, '#lead p')) === 'עצרת באמצע הנושא. נשארו ' + left + ' דקות.', await text(q, '#lead'));
+  check('partway: the home opens on the topic the learner is in, and how long it still takes', norm(await text(q, '#lead h1')) === L3.n && norm(await text(q, '#lead p')) === 'פרק ' + ch2.num + ', עצרת באמצע הנושא. נשארו ' + left + ' דקות.', await text(q, '#lead'));
   check('partway: one main button on the screen, "להמשיך", into that topic', await q.locator('#main .btn').count() === 1 && norm(await text(q, '#lead .btn')) === 'להמשיך' && await href(q, '#lead .btn') === lessonHash(ch2, L3), await href(q, '#lead .btn'));
   check('partway: beside it the way to all the chapters', await href(q, '#lead a.lnk') === '#/course/apollo', await text(q, '#lead a.lnk'));
   const pic = await q.evaluate(() => { const i = document.querySelector('#bg img, #bg [style*="url"]'); return i ? (i.getAttribute('src') || i.getAttribute('style')) : ''; });
@@ -390,6 +396,15 @@ if (on('4', 'the home of a course')) {
   check('a press on the chosen chapter goes in, at its opening', new URL(p.url()).hash === '#/lesson/' + to + '/open' && /^(film|cover)$/.test(await LS.at(p)), p.url());
   await p.click('.les-back'); await p.waitForSelector('.chs', { timeout: 5000 }).catch(() => {});
   check('and the way back returns to that chapter', new URL(p.url()).hash === '#/course/apollo' && await p.getAttribute('.chs .on', 'data-ch') === to, p.url());
+  {                                              /* a topic that was read to its end, and its quiz was not passed */
+    const st = JSON.parse(partway()); st.topics[ch2.id].lessons[ch2.lessons[1].id].test = { pass: false, score: 2, of: 5 };
+    const g = await open('/maslul/#/course/apollo', { store: { 'etz7-state:solo': J(st) } }), said = 'בוחן: 2 מתוך 5';
+    const row = await g.page.locator('.tps li').evaluateAll((a) => a.map((e) => [e.querySelector('small').textContent, !!e.querySelector('.m svg')]));
+    check('a quiz that was not passed is told apart from one that was: its result, and an open ring in place of the mark', row[1][0] === said && !row[1][1] && row[0][1] && !/בוחן/.test(row[0][0]), J(row));
+    await g.page.goto(BASE + '/maslul/' + lessonHash(ch2, ch2.lessons[2])); await g.page.waitForSelector('.les-page[data-k]', { timeout: 15000 }); await g.page.click('.les-tools [data-toc]');
+    check('and in the contents of a topic too', J(await g.page.locator('.toc li.redo small').allTextContents()) === J([said]), J(await g.page.locator('.toc li.redo').allTextContents()));
+    await g.ctx.close();
+  }
   /* a double click on another window: it opens, although the wheel turns under the pointer before the second half of the click */
   await p.waitForTimeout(300);
   const other = await p.evaluate((id) => { const all = [...document.querySelectorAll('.chs button')], b = all[all.findIndex((x) => x.dataset.ch === id) - 2], r = b.querySelector('.pw').getBoundingClientRect(); return { ch: b.dataset.ch, x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, to);
@@ -474,7 +489,7 @@ if (on('5', 'a topic, from its film to its quiz')) {
   const p = v.page, step = () => p.getAttribute('.les-prog [aria-current="step"]', 'data-n');
   await inLesson(p);
   check('a topic opens on the step where the learner stopped, and says which one it is', norm(await text(p, LK + ' h2.les-of')) === 'צעד 2 מתוך ' + N + ': ' + T3.parts[1].n && await step() === '2', await text(p, LK));
-  check('the top: the way back says where it leads (the progress is kept), the contents and the words; no other navigation', await href(p, '.les-back') === '#/course/apollo' && norm(await text(p, '.les-back')) === 'לפרק 2' && await p.locator('.les-top .les-tools button').count() === 2 && !(await p.locator('.tabbar, #bar').count()));
+  check('the top: the way back says where it leads (the progress is kept), the contents and the words; no other navigation', await href(p, '.les-back') === '#/course/apollo' && norm(await text(p, '.les-back')) === 'לפרק 2' && await p.locator('.les-top .les-tools button:visible').count() === 2 && !(await p.locator('.tabbar, #bar').count()));
   const segs = await p.locator('.les-prog button').evaluateAll((a) => a.map((b) => ({ n: b.getAttribute('data-n'), t: b.getAttribute('aria-label'), w: b.innerText.trim(), c: b.className })));
   check('the top: a thin line for the film, for every step and for the end, with no words; the ones behind are full', J(segs.map((s) => s.n)) === J(Array.from({ length: N + 2 }, (_, i) => String(i))) && T3.parts.every((x, i) => segs[i + 1].t === x.n) && segs.every((s) => !s.w) && J(segs.map((s) => s.c)) === J(['d', 'd', 'c'].concat(Array(N - 1).fill(''))), J(segs));
   const all = await kinds(p), own = P3.video ? 'film' : 'cover';
@@ -757,6 +772,11 @@ if (on('5c', 'a guess, the films, the opening and the end of a chapter')) {
     check('a film that did not load says so in its place, with one press to try again, and the topic goes on under it', /הסרטון לא נטען/.test(await text(np, '.les-vx')) && norm(await text(np, '.les-vx .btn')) === 'לנסות שוב' && await np.locator('.les-p').count() > 10, await text(np, LK));
     await np.unroute(gone); await np.click('.les-vx .btn');
     check('and the next try brings it', !(await np.locator('.les-vx').count()));
+    await np.waitForFunction(() => document.querySelector('.k-film video').readyState > 0, null, { timeout: 6000 }).catch(() => {});
+    await np.evaluate(() => { const v = document.querySelector('.k-film video'); v.pause(); v.currentTime = 30; v.dispatchEvent(new Event('error')); });
+    await np.click('.les-vx .btn'); await np.waitForFunction(() => { const v = document.querySelector('.k-film video'); return v.readyState > 0 && !v.seeking; }, null, { timeout: 6000 }).catch(() => {});
+    const at = await np.evaluate(() => document.querySelector('.k-film video').currentTime);
+    check('a film that broke in the middle goes on from there', at >= 29.5, String(at));
     await n.ctx.close();
   }
 
@@ -1026,7 +1046,7 @@ if (on('5e', 'every screen of every chapter, on a phone and in a low window')) {
 
 /* ---------- 6. the practice exam ---------- */
 if (on('6', 'the practice exam')) {
-  const J = JSON.stringify, pk = await pack(ch1.id);
+  const J = JSON.stringify, pk = await pack(ch1.id), marks = [];
   const pool = pk.test.filter((x) => x.type === 'mcq' || x.type === 'num'), half = Math.ceil(pool.length * 0.5);
   const v = await open('/maslul/#/exam/' + ch1.id, { store: { 'etz7-state:solo': partway() } });
   const p = v.page;
@@ -1036,7 +1056,9 @@ if (on('6', 'the practice exam')) {
   check('a focused screen: the way back to the summary of the chapter, its name, the sound switch, no navigation', await href(p, '.ptop a.back') === '#/lesson/' + ch1.id + '/sum' && /מבחן תרגול, פרק 1/.test(await text(p, '.ptop')) && await p.locator('.ptop .fx-snd').count() === 1 && !(await p.locator('.tabbar, #bar').count()), await text(p, '.ptop'));
   await next(p);
   check('a step for every question, and where one is', await p.locator('.ptop .steps i').count() === pool.length && norm(await text(p, '.ptop .left')) === '1 מתוך ' + pool.length, await text(p, '.ptop .left'));
-  for (let k = 0; k < pool.length; k++) { const a = await answer(p, pool, k < half ? 'right' : 'wrong'); if (k === half) check('after an answer: what is right and why', a.found && await p.locator('#ask .fb').count() === 1 && await p.locator('#ask .opt.right, #ask .numin').count() >= 1); await next(p); }
+  for (let k = 0; k < pool.length; k++) { const a = await answer(p, pool, k < half ? 'right' : 'wrong'); if (k === half) check('after an answer: what is right and why', a.found && await p.locator('#ask .fb').count() === 1 && await p.locator('#ask .opt.right, #ask .numin').count() >= 1);
+    if (a.q.type === 'mcq') marks.push(...await p.locator('#ask .opt.right, #ask .opt.wrong').evaluateAll((o) => o.map((e) => { const b = e.getBoundingClientRect(), i = e.querySelector('i').getBoundingClientRect(), w = e.querySelector('span').getBoundingClientRect(); return Math.abs(i.top + i.height / 2 - b.top - b.height / 2) < 3 && i.right <= w.left; }))); await next(p); }
+  check('the mark of an answer stands beside its words, in the middle of their height', marks.length > pool.length / 2 && marks.every(Boolean), J(marks));
   await p.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
   const d = norm(await text(p, '.done-s'));
   const gaps = '#/exam/' + ch1.id + '/gaps', lost1 = pool.length - half, tpc = async () => (await record(p)).topics[ch1.id];
@@ -2035,6 +2057,13 @@ if (on('10c', 'the daily practice of the in-person course')) {
   check('practice: a daily reminder in the calendar, Sunday to Thursday, with a link to today\'s session', /RRULE%3AFREQ%3DDAILY%3BBYDAY%3DSU%2CMO%2CTU%2CWE%2CTH/.test(gl) && decodeURIComponent(gl).includes('/maslul/#/sys/practice/go'), gl);
   await p.fill('#rvAt', '07:45'); await p.dispatchEvent('#rvAt', 'change');
   check('practice: the hour of the reminder is kept, and said on its line', await p.evaluate(() => JSON.parse(localStorage.getItem('campus:course:apollo:remindAt'))) === '07:45' && /T074500/.test(await p.getAttribute('#rvG', 'href')) && await note(p, 'תזכורת יומית') === '07:45');
+  const friday = await p.evaluate(() => {                /* asked on a Friday: the first one waits for Sunday, as every other one is on a day of the course */
+    const Real = Date, at = new Real(2027, 0, 1, 12).getTime();
+    window.Date = class extends Real { constructor(...x) { if (x.length) super(...x); else super(at); } static now() { return at; } };
+    const i = document.getElementById('rvAt'); i.dispatchEvent(new Event('input')); window.Date = Real;
+    return document.getElementById('rvG').href;
+  });
+  check('practice: a reminder that is set on a Friday starts on Sunday', /dates=20270103T074500/.test(friday), friday);
   check('practice: no errors', v.errors.length === 0, v.errors.join(' | '));
   if (SHOTS) await p.screenshot({ path: join(SHOTS, 'system-practice-1440.png'), fullPage: true });
 
@@ -2328,9 +2357,9 @@ if (on('10e', 'Riki')) {
   check('Riki home: connected, after asking the service', /ריקי מחוברת/.test(await text(hp, '.rk-status')) && h.svc.calls.some((c) => c.b.action === 'status'));
   const st0 = h.svc.calls.find((c) => c.b.action === 'status');
   check('Riki home: the call carries the sign-in token, the course and this device', st0 && st0.auth === 'Bearer test' && st0.b.course === 'apollo' && /^[0-9a-f]{24}$/.test(st0.b.device || ''), J(st0));
-  check('Riki home: the next one to teach: the last lesson passed and never taught (2.2)', await href(hp, '.rk-next .btn') === '#/sys/riki/apollo-02/t2' && /עברת את השיעור, ועוד לא לימדת/.test(await text(hp, '.rk-next')), await text(hp, '.rk-next'));
+  check('Riki home: the next one to teach: the last lesson passed and never taught (2.2)', await href(hp, '.rk-next .btn') === '#/sys/riki/apollo-02/t2' && /עברת את הנושא, ועוד לא לימדת/.test(await text(hp, '.rk-next')), await text(hp, '.rk-next'));
   check('Riki home: its chapter is the one open, with all its lessons', await hp.locator('details.rk-ch[open]').count() === 1 && await hp.locator('details.rk-ch[data-ch="apollo-02"][open] .rk-row').count() === RKD.chapters[1].topics.length);
-  check('Riki home: what was taught, of all the lessons', norm(await text(hp, '.rk-list .card-h small')) === 'לימדת את ריקי 1 מתוך ' + ALL + ' שיעורים · ממוצע 90%', await text(hp, '.rk-list .card-h small'));
+  check('Riki home: what was taught, of all the lessons', norm(await text(hp, '.rk-list .card-h small')) === 'לימדת את ריקי 1 מתוך ' + ALL + ' נושאים · ממוצע 90%', await text(hp, '.rk-list .card-h small'));
   await hp.click('details.rk-ch[data-ch="apollo-01"] > summary');
   const r1 = hp.locator('details.rk-ch[data-ch="apollo-01"] .rk-row');
   check('Riki home: a lesson proven, and one checked alone', /ok/.test(await r1.nth(0).getAttribute('class')) && /90%/.test(await r1.nth(0).innerText()) && /הוכח/.test(await r1.nth(0).innerText()) && /60%/.test(await r1.nth(1).innerText()) && /הערכה עצמית/.test(await r1.nth(1).innerText()));
@@ -2369,7 +2398,7 @@ if (on('10e', 'Riki')) {
   await p.waitForSelector('.rk-top', { timeout: 6000 }).catch(() => {});
   const jd = t.svc.calls.find((c) => c.b.action === 'judge');
   check('Riki report: the judge reads the talk and the notebook', jd && jd.b.history.length === 7 && jd.b.notebook.length === 3, J(jd && jd.b).slice(0, 200));
-  check('Riki report: the level, proven, what was fixed and the notebook quiz', /80%/.test(await text(p, '.rk-ring')) && /השיעור הוכח/.test(await text(p, '.rk-verdict')) && await p.locator('.rk-its').first().locator('.rk-it').count() === holes.length && await p.locator('.rk-its').nth(1).locator('.rk-it.no').count() === 1);
+  check('Riki report: the level, proven, what was fixed and the notebook quiz', /80%/.test(await text(p, '.rk-ring')) && /הנושא הוכח/.test(await text(p, '.rk-verdict')) && await p.locator('.rk-its').first().locator('.rk-it').count() === holes.length && await p.locator('.rk-its').nth(1).locator('.rk-it.no').count() === 1);
   const back = await p.$$eval('.rk-back-to a', (a) => a.map((x) => x.getAttribute('href')));
   check('Riki report: where to go back: a step of the lesson', back.length >= 1 && back.every((x) => /^#\/sys\/lesson\/ap01\/L2(\/s\d+)?$/.test(x)), J(back));
   check('Riki report: never "ציון"', noGrade(await text(p, 'main')));

@@ -13,7 +13,7 @@ const ok = (c, what, more) => { if (c) { pass++; console.log('  ✓ ' + what); }
 const dev = async (path, body) => (await fetch(API + path, { method: 'POST', body: JSON.stringify(body) })).json();
 const browser = await chromium.launch();
 async function open(o = {}) {
-  const context = await browser.newContext(Object.assign({ locale: 'he-IL', viewport: o.phone ? { width: o.phone, height: 780 } : { width: 1280, height: 860 }, deviceScaleFactor: SHOTS ? 2 : 1 }, o.phone ? { isMobile: true, hasTouch: true } : {}));
+  const context = await browser.newContext(Object.assign({ locale: 'he-IL', viewport: o.phone ? { width: o.phone, height: 780 } : { width: 1280, height: 860 }, deviceScaleFactor: SHOTS ? 2 : 1 }, o.phone ? { isMobile: true, hasTouch: true } : {}, o.agent ? { userAgent: o.agent } : {}));
   await context.route('https://*.supabase.co/**', async (route) => {
     const q = route.request(), u = new URL(q.url()), h = Object.assign({}, q.headers());
     delete h.host; delete h['content-length'];
@@ -96,6 +96,20 @@ try {
       await m.goto(WEB + '/welcome/'); await m.locator('.first .named').waitFor(); await m.waitForTimeout(700); await fits(m, 'entry ' + w); await shot(m, 'entry-' + w);
     }
     await M.context.close();
+  }
+
+  /* Google refuses to sign in inside the browser of another app (Instagram, Telegram and the like) and shows a page in English. So
+     there the entry page does not go to Google by itself, and the sign-in screen says what to do. Safari and Chrome see no change */
+  const PHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)', DROID = 'Mozilla/5.0 (Linux; Android 15; Pixel 9';
+  for (const [name, agent, inside] of [['Instagram, iPhone', PHONE + ' Mobile/15E148 Instagram 360.0.0.0', true], ['an Android app', DROID + '; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/140.0.0.0 Mobile Safari/537.36', true],
+    ['Safari, iPhone', PHONE + ' Version/18.2 Mobile/15E148 Safari/604.1', false], ['Chrome, Android', DROID + ') AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36', false]]) {
+    const G = await open({ phone: 390, agent }), g = G.page; let google = false;
+    await G.context.route(/\/auth\/v1\/authorize|accounts\.google\.com/, (r) => { google = true; return r.fulfill({ status: 200, contentType: 'text/html', body: 'google' }); });
+    await g.goto(WEB + '/account/'); await g.locator('.si-user form').waitFor();
+    ok(/בדפדפן/.test(await g.locator('.door .signin > p').first().innerText()) === inside, name + ': the sign-in screen ' + (inside ? 'says to open the page in the browser' : 'says nothing about it')); if (inside) { await g.waitForTimeout(800); await fits(g, name); await shot(g, 'inapp-' + name.split(/\W/)[0]); }
+    await g.goto(WEB + '/welcome/'); await g.waitForTimeout(500); await g.click('.first .go'); await g.waitForURL((u) => !/welcome/.test(u.pathname));
+    ok(google !== inside, name + ': the entry page ' + (inside ? 'leads to the sign-in screen, not to Google' : 'goes straight to Google'), g.url());
+    await G.context.close();
   }
 
   console.log('4. an admin');

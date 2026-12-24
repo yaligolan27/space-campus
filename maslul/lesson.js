@@ -37,7 +37,8 @@
       '<div class="les-scene"><div class="les-bg"></div></div>' +
       '<header class="les-top"><a class="les-back backbtn" href="' + esc(K.close) + '" title="ההתקדמות נשמרת">' + ic('chev', 'flip') + '<span>' + esc(K.backTo) + '</span></a>' +
         '<nav class="les-prog" aria-label="החלקים של הנושא"></nav>' +
-        '<div class="les-tools"><button type="button" class="les-list" data-toc aria-expanded="false" aria-controls="toc">' + ic('list') + '<span>תוכן</span></button>' +
+        '<div class="les-tools"><button type="button" class="les-chat" data-friends-talk aria-controls="lvTalk" aria-expanded="false" aria-label="לשאול את ריקי או את גבאי">' + ic('chat') + '<span>לשאול</span></button>' +
+        '<button type="button" class="les-list" data-toc aria-expanded="false" aria-controls="toc">' + ic('list') + '<span>תוכן</span></button>' +
         '<button type="button" class="les-w" data-gl-toggle aria-pressed="false" aria-controls="gl">' + ic('book') + '<span>מילון</span></button></div></header>' +
       '<div class="les-roll" tabindex="-1"><main class="les-col" id="main"></main>' +
         '<div class="les-front"><iframe class="les-stage" title="ההדגמה שמלווה את הקריאה" src="' + esc(K.stage) + '"></iframe>' +
@@ -84,11 +85,12 @@
     /* the photograph: the one of the question that is asked, else the one of the topic, else the one of the chapter. One turns
        into the next, and the one before leaves only when the new one is there */
     function photo(src) {
-      var last = bg.lastElementChild, was = [].slice.call(bg.children), im;
+      var last = [].slice.call(bg.querySelectorAll('img')).pop(), was = [].slice.call(bg.children), im;
       if (!src || (last && last.getAttribute('src') === src)) return;
-      function there() { im.className = 'on'; setTimeout(function () { was.forEach(function (o) { o.remove(); }); }, 700); }
+      function there() { im.className = 'on'; setTimeout(function () { was.forEach(function (o) { o.remove(); }); if (window.CampusDepth && im === bg.lastElementChild) CampusDepth.show(bg, im); }, 700); }
       im = new Image(); im.alt = ''; im.src = src; bg.appendChild(im);
-      if (!last) im.className = 'on'; else if (im.decode) im.decode().then(there, there); else im.onload = im.onerror = there;
+      if (!last) im.className = 'on';
+      if (im.decode) im.decode().then(there, there); else im.onload = im.onerror = there;
     }
 
     /* ---------- the passages ----------
@@ -536,7 +538,7 @@
         if (gone || !v.getAttribute('src') || !v.canPlayType('video/mp4; codecs="avc1.42E01E"') || el.querySelector('.les-vx')) return;
         el.querySelector('.les-v').insertAdjacentHTML('beforeend', '<div class="les-vx" role="status"><p>הסרטון לא נטען</p><button type="button" class="btn sm" data-do="film">לנסות שוב</button></div>');
       });
-      p.again = function () { var x = el.querySelector('.les-vx'); if (x) x.remove(); v.load(); v.play().catch(function () { /* the controls are there */ }); };
+      p.again = function () { var x = el.querySelector('.les-vx'), t = v.currentTime; if (x) x.remove(); v.load(); if (t) v.currentTime = t; v.play().catch(function () { /* the controls are there */ }); };      /* a film that broke in the middle goes on from there */
       p.stop = function () { clearTimeout(away); try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) { /* already gone */ } };
     }
 
@@ -642,8 +644,9 @@
       if (!toc.hidden) { toc._old = true; return; }              /* not under the hand that is choosing in it */
       toc._old = false;
       function line(key, name, sub, done, inner) {
-        var on = at.key === key;
-        return '<li class="' + (on ? 'on' : '') + (done ? ' done' : '') + '"><a href="' + esc(K.href(key)) + '" data-go="' + key + '"' + (on && !inner ? ' aria-current="step"' : '') + '><i>' + (done ? ic('check') : '') + '</i><span>' + esc(name) + '</span>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</a>' + (on && at.segs.length > 1 ? '<ol>' + at.segs.map(function (s) { return '<li><a href="' + esc(K.href(key, s.n)) + '" data-go="' + key + '" data-n="' + s.n + '"' + (at.n === s.n ? ' aria-current="step"' : '') + '>' + esc(s.t) + '</a></li>'; }).join('') + '</ol>' : '') + '</li>';
+        var on = at.key === key, no = done && inner != null && K.missed(key);      /* read to its end, and its quiz not passed yet */
+        if (no) { done = false; sub = no; }
+        return '<li class="' + (on ? 'on' : '') + (done ? ' done' : '') + (no ? ' redo' : '') + '"><a href="' + esc(K.href(key)) + '" data-go="' + key + '"' + (on && !inner ? ' aria-current="step"' : '') + '><i>' + (done ? ic('check') : '') + '</i><span>' + esc(name) + '</span>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</a>' + (on && at.segs.length > 1 ? '<ol>' + at.segs.map(function (s) { return '<li><a href="' + esc(K.href(key, s.n)) + '" data-go="' + key + '" data-n="' + s.n + '"' + (at.n === s.n ? ' aria-current="step"' : '') + '>' + esc(s.t) + '</a></li>'; }).join('') + '</ol>' : '') + '</li>';
       }
       toc.innerHTML = '<button type="button" class="lnk" data-toc>' + ic('x') + '<span>לסגור</span></button><h2>' + esc(K.chapterName) + '</h2><ol>' + line('open', 'פתיחת הפרק', '', K.opened()) +
         ch.lessons.map(function (L) { return line(L.id, L.n, mins(L.min), !!K.rec(L.id).done, at.key === L.id); }).join('') + line('sum', 'סיום הפרק ומבחן תרגול', '', K.closed()) + '</ol>' +

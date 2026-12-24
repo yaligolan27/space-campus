@@ -513,7 +513,7 @@
   /* the stations of a part: its chapters, and the chapters still in preparation (grey, not a link) in the order of their
      numbers. A chapter in preparation lights up by itself when it is built (tools/build_maslul.py, soon_parts). */
   function stations(P) {
-    return P.ids.map(chapter).filter(Boolean).concat((P.soon || []).map(function (x) { return { soon: true, num: x.num, n: x.n, short: x.short, why: x.why }; }))
+    return P.ids.map(chapter).filter(Boolean).concat((P.soon || []).map(function (x) { return { soon: true, num: x.num, n: x.n, short: x.short, why: x.why, pic: x.pic, win: x.win }; }))
       .sort(function (a, b) { return (+a.num || 0) - (+b.num || 0); });
   }
   function courseDone(s) { return C.chapters.filter(function (c) { return progress(s, c).proven; }).length; }
@@ -720,7 +720,7 @@
      tools/build_maslul.py. It fills the screen of the course (walls/) and is its round window (covers/), the same for every learner,
      and nobody changes it (the user, 12-21 and 12-22: always a photograph, never a drawing, and not a thing to choose). The in-person
      system has the ground station. */
-  var SYS_COVER = '../assets/covers/dish.webp', SYS_WALL = '../assets/walls/dish.webp';
+  var SYS_COVER = '../assets/covers/dish.webp', SYS_WALL = '../assets/walls/dish.webp?d=1';
   /* The photograph behind a screen (#bg in index.html). It is one place outside the screen itself, so it stays when a screen is
      drawn again, and one photograph turns into the next. how: '' the words stand at the side of it, 'wide' words on both
      sides (a course), 'list' a long screen of rows. from: the round window that was pressed: the photograph then opens out of
@@ -730,9 +730,9 @@
   function still() { return !(window.CampusFx && CampusFx.motion()) || document.documentElement.classList.contains('fx-key'); }     /* less motion was asked for, or the last press was on the keyboard */
   function photo(src, how, from) {
     BG_ASKED = true;
-    var last = BG.lastElementChild, was = [].slice.call(BG.children), im;
+    var last = [].slice.call(BG.querySelectorAll('img')).pop(), was = [].slice.call(BG.children), im;
     BG.className = src ? 'on' + (how ? ' ' + how : '') : how || '';      /* no picture, 'full': the words fill the width, so the shade is even */
-    if (!src) { BG.textContent = ''; return; }
+    if (!src) { BG.textContent = ''; if (window.CampusDepth) CampusDepth.hide(); return; }
     if (last && last.getAttribute('src') === src) return;
     function show() {
       var b = from && from.isConnected && !still() && from.getBoundingClientRect(), g, r;
@@ -742,7 +742,7 @@
           .forEach(function (v) { im.style.setProperty('--' + v[0], v[1]); });
       }
       im.className = b && b.width ? 'on open' : 'on';
-      setTimeout(function () { was.forEach(function (o) { o.remove(); }); }, 760);
+      setTimeout(function () { was.forEach(function (o) { o.remove(); }); if (window.CampusDepth && im === BG.lastElementChild) CampusDepth.show(BG, im); }, 760);      /* it fills the screen and is alone there: from here it has depth (depth.js) */
     }
     im = new Image(); im.alt = ''; im.src = src; BG.appendChild(im);
     if (im.decode) im.decode().then(show, show); else im.onload = im.onerror = show;
@@ -935,6 +935,8 @@
     m = Math.round(m / 5) * 5; var h = Math.floor(m / 60), r = m % 60;
     return (h === 1 ? 'שעה' : h === 2 ? 'שעתיים' : h + ' שעות') + (r ? ' ו-' + r + ' דקות' : '');
   }
+  /* a topic whose quiz was sent and not passed is not marked as done in a list: its result stands there, and that is where to go back to */
+  function missed(l) { return l.done && l.test && l.test.of && !l.test.pass ? 'בוחן: ' + l.test.score + ' מתוך ' + l.test.of : ''; }
   function topicsText(n) { return n === 1 ? 'נושא אחד' : n + ' נושאים'; }
   function sumMin(list) { return list.reduce(function (a, L) { return a + (+L.min || 0); }, 0); }
   function begun(s) { return digCourses().some(function (o) { return inCourse(o, function () { return anyStarted(s); }); }); }   /* something was learnt already, in some course */
@@ -956,7 +958,7 @@
     var n = nowStep(s), ch = n.ch;
     if (n.L) {
       if (stageNow(s, ch) === 'open') return { h: ch.why || ch.short, p: 'פרק ' + ch.num + ', ' + ch.short + '. ' + topicsText(ch.lessons.length) + ', ' + longText(sumMin(ch.lessons)) + '.', b: 'להמשיך', u: stageHref(ch, 'open') };
-      return { h: n.L.n, p: n.f > 0 ? 'עצרת באמצע הנושא. ' + leftText(n.left) + '.' : 'הנושא הבא בפרק ' + ch.num + ', ' + minText(n.left) + '.', b: 'להמשיך', u: lessonHref(ch, n.L) };
+      return { h: n.L.n, p: n.f > 0 ? 'פרק ' + ch.num + ', עצרת באמצע הנושא. ' + leftText(n.left) + '.' : 'הנושא הבא בפרק ' + ch.num + ', ' + minText(n.left) + '.', b: 'להמשיך', u: lessonHref(ch, n.L) };
     }
     if (courseDone(s) === C.chapters.length) return { h: C.cat.building && !SP.sys ? 'סיימת את כל מה שכבר כאן' : 'סיימת את הקורס', p: (C.cat.building && !SP.sys ? 'פרקים נוספים בדרך. ' : '') + 'התרגול היומי שומר את החומר טרי.', b: 'לתרגול היומי', u: SP.practice, all: true };
     if (waitsExam(s, ch)) return { h: 'כל הנושאים שעלו הושלמו', p: 'מבחן התרגול של פרק ' + ch.num + ': ' + exsText(exsOf(sysId(ch.id))) + '. בינתיים התרגול היומי שומר את החומר טרי.', b: 'לתרגול היומי', u: SP.practice };
@@ -966,38 +968,58 @@
     return '<h1>' + esc(x.h) + '</h1>' + (x.p ? '<p>' + esc(x.p) + '</p>' : '') + (x.wk ? weekHtml(x.wk) : '') + '<div class="acts"><a class="btn" href="' + x.u + '">' + esc(x.b) + '</a>' + (x.more ? '<a class="lnk" href="' + x.more[0] + '">' + esc(x.more[1]) + '</a>' : '') + '</div>';
   }
   /* The Moon of the daily practice: it fills with light with every answer, and a full moon is a day that was done. The real
-     Moon (media/moon.webp: NASA, GSFC, Arizona State University, PIA14011), lit from the right as it grows in our sky: every
-     dot of the photograph is lit like a dot on a ball. moon(canvas, how full it is 0 to 1, at once) */
-  var MOON = null;
+     Moon, from two maps of NASA (tools/moon_map.py): every dot has its colour, how its ground leans and how high the hills
+     between it and the sun stand, so the craters along the edge of the light throw their shadows. It is lit from the right,
+     as it grows in our sky. moon(canvas, how full it is 0 to 1, at once) */
+  var MOONS = {};
   function moonHtml() { return '<canvas class="moon" aria-hidden="true"></canvas>'; }
   function moon(cv, to, now) {
     if (!cv) return;
     var m = cv._moon || (cv._moon = { at: to, raf: 0 });
     m.to = to; if (now || still()) m.at = to;
-    if (!MOON) { MOON = new Image(); MOON.src = 'media/moon.webp'; }
-    if (m.on) { if (!m.raf) m.raf = requestAnimationFrame(tick); return; }
+    if (m.on) { if (!m.raf) { m.t = 0; m.raf = requestAnimationFrame(tick); } return; }
     if (m.asked) return;
     m.asked = true;
-    MOON.decode().then(function () {
-      var n = Math.min(640, Math.round((cv.clientWidth || 80) * Math.min(2, window.devicePixelRatio || 1))), k = 0, i, j, a, b;
-      cv.width = cv.height = n; m.x = cv.getContext('2d', { willReadFrequently: true });
-      m.x.drawImage(MOON, 0, 0, n, n); m.t = m.x.getImageData(0, 0, n, n).data; m.o = m.x.createImageData(n, n); m.X = new Float32Array(n * n); m.Z = new Float32Array(n * n);
-      for (j = 0; j < n; j++) for (i = 0; i < n; i++, k++) { a = (i + 0.5) / n * 2 - 1; b = (j + 0.5) / n * 2 - 1; m.X[k] = a; m.Z[k] = Math.sqrt(Math.max(0, 1 - a * a - b * b)); }
+    var n = Math.min(720, Math.round((cv.clientWidth || 80) * Math.min(2, window.devicePixelRatio || 1))), src = 'media/moon-map' + (n > 260 ? '' : '-m') + '.webp', img = MOONS[src];
+    if (!img) { img = MOONS[src] = new Image(); img.src = src; }
+    img.decode().then(function () {
+      var x = cv.getContext('2d', { willReadFrequently: true }), w = img.naturalHeight, N = n * n, k = 0, i, j, a, b, z, h, e, lean, high;
+      function part(q) { x.clearRect(0, 0, n, n); x.drawImage(img, q * w, 0, w, w, 0, 0, n, n); return x.getImageData(0, 0, n, n).data; }
+      cv.width = cv.height = n; x.imageSmoothingQuality = 'high';
+      m.c = part(0); lean = part(1); high = part(2); m.x = x; m.o = x.createImageData(n, n);
+      ['X', 'Z', 'A', 'B', 'H'].forEach(function (f) { m[f] = new Float32Array(N); });
+      for (j = 0; j < n; j++) for (i = 0; i < n; i++, k++) {
+        a = (i + 0.5) / n * 2 - 1; b = (j + 0.5) / n * 2 - 1; h = Math.sqrt(a * a + b * b);
+        m.o.data[k * 4 + 3] = 255 * Math.max(0, Math.min(1, (1 - h) * n / 2 + 0.5));
+        z = Math.sqrt(Math.max(0, 1 - a * a - b * b)); m.X[k] = a; m.Z[k] = z;
+        e = lean[k * 4] / 127.5 - 1; e *= Math.abs(e) * 0.45; h = Math.sqrt(a * a + z * z) || 1;
+        m.A[k] = a - e * z / h; m.B[k] = z + e * a / h;             /* the ground as it leans: where it looks */
+        h = high[k * 4] / 255; m.H[k] = h * h * 0.4;
+      }
       m.on = true; paint();
       if (m.at !== m.to) m.raf = requestAnimationFrame(tick);
     }, function () {});
     function paint() {
-      var c = Math.acos(1 - 2 * Math.max(0.0001, Math.min(0.9999, m.at))), sx = Math.sin(c), cz = -Math.cos(c), t = m.t, d = m.o.data, X = m.X, Z = m.Z, N = X.length, k, p, l, full = m.at > 0.998;
+      var c = Math.acos(1 - 2 * Math.max(0.0001, Math.min(0.9999, m.at))), sx = Math.sin(c), cz = -Math.cos(c), d = m.o.data, X = m.X, Z = m.Z, A = m.A, B = m.B, H = m.H, t = m.c, N = X.length, k, p, e, l, q, u, z,
+        low = Math.min(1, sx * 1.7),                                /* a full Moon has no shadows to show: the sun is behind who looks */
+        dim = 0.055 + 0.19 * (1 - m.at) * (1 - m.at);               /* a thin Moon stands under a full Earth: then its dark side shows best */
       for (k = 0, p = 0; k < N; k++, p += 4) {
-        d[p + 3] = t[p + 3]; if (!t[p + 3]) continue;
-        l = full ? 1 : (X[k] * sx + Z[k] * cz + 0.05) / 0.24; l = l < 0 ? 0 : l > 1 ? 1 : l * l * (3 - 2 * l); l = 0.13 + 0.87 * l;
-        d[p] = t[p] * l; d[p + 1] = t[p + 1] * l; d[p + 2] = t[p + 2] * l + 9 * (1 - l);
+        if (!d[p + 3]) continue;
+        z = Z[k]; u = X[k] * sx + z * cz; e = u + (A[k] * sx + B[k] * cz - u) * low; l = 0;   /* how much of the sun falls on it */
+        if (e > 0) {
+          l = (u - H[k] * low) / 0.035 + 0.35;                      /* the sun over the hills, with a soft edge */
+          l = l <= 0 ? 0 : (l >= 1 ? 1 : l * l * (3 - 2 * l)) * 1.95 * e / (e + (z > 0.12 ? z : 0.12) + 0.02);
+          l = l > 1.2 ? 1.2 : l; l = l * (1.32 - 0.2 * l);
+        }
+        q = l < 1 ? (1 - l) * dim * (0.55 + 0.45 * z) : 0;          /* and in the dark, the light of the Earth */
+        d[p] = t[p] * (l + 0.72 * q); d[p + 1] = t[p + 1] * (l + 0.82 * q); d[p + 2] = t[p + 2] * (l + 1.08 * q);
       }
       m.x.putImageData(m.o, 0, 0);
     }
-    function tick() {
+    function tick(t) {
       m.raf = 0; if (!cv.isConnected) return;
-      m.at += (m.to - m.at) * 0.1; if (Math.abs(m.to - m.at) < 0.003) m.at = m.to;
+      m.at += (m.to - m.at) * (1 - Math.exp(-Math.min(50, m.t ? t - m.t : 16) / 160)); m.t = t;
+      if (Math.abs(m.to - m.at) < 0.002) { m.at = m.to; m.t = 0; }
       paint(); if (m.at !== m.to) m.raf = requestAnimationFrame(tick);
     }
   }
@@ -1119,7 +1141,7 @@
       return '<li' + (r.top ? ' class="gap"' : '') + '><button type="button" data-i="' + i + '"' + (c && c.soon ? ' class="soon"' : '') + (c && c.id ? ' data-ch="' + c.id + '"' : '') + '>' +
         porthole(c ? c.win || C.cat.cover : '', f, c ? { off: c.soon } : { ic: 'trophy' }) + '<span class="t"><b>' + esc(name) + '</b><small>' + esc(say) + '</small></span>' + (c ? '<span class="k" aria-hidden="true">' + c.num + '</span>' : '') + '</button></li>';
     }
-    function topic(u, n, sm, done, here) { return '<li><a href="' + u + '"' + (here ? ' class="here"' : '') + '><span class="m">' + (done ? ic('check') : '<i></i>') + '</span><span class="t">' + esc(n) + '</span><small>' + esc(sm) + '</small></a></li>'; }
+    function topic(u, n, sm, done, here, redo) { return '<li><a href="' + u + '"' + (here ? ' class="here"' : redo ? ' class="redo"' : '') + '><span class="m">' + (done && !redo ? ic('check') : '<i></i>') + '</span><span class="t">' + esc(n) + '</span><small>' + esc(sm) + '</small></a></li>'; }
     function words(r) {
       if (r.part != null) return partWords(r);
       var c = r.c, nm = '<p class="nm">' + esc((SP.sys ? '' : C.name + ', ') + 'פרק ' + c.num) + '</p><h1>' + esc(c.why || c.short) + '</h1>';
@@ -1127,8 +1149,8 @@
       var p = progress(s, c), now = stageNow(s, c), mine = any && c.id === cur.id;
       return nm + '<button type="button" class="inf only-m" aria-expanded="' + !!VIEW.open + '" aria-controls="tps">' + esc(topicsText(c.lessons.length) + ', ' + longText(sumMin(c.lessons))) + ic('chev') + '</button>' +
         '<ol class="tps" id="tps">' + c.lessons.map(function (L) {
-          var l = lessonRec(s, c.id, L.id), f = lessonF(l), on = mine && now === L.id;
-          return topic(stageHref(c, L.id), L.n, on && f > 0 ? leftText(L.min * (1 - f)) : minText(L.min), l.done, on);
+          var l = lessonRec(s, c.id, L.id), f = lessonF(l), on = mine && now === L.id, no = missed(l);
+          return topic(stageHref(c, L.id), L.n, no || (on && f > 0 ? leftText(L.min * (1 - f)) : minText(L.min)), l.done, on, no);
         }).join('') + topic(stageHref(c, 'sum'), 'סיכום ומבחן תרגול', p.proven ? 'עברת' : SP.sys ? exsBit(exsOf(sysId(c.id))) : '', p.proven, mine && now === 'sum') + '</ol>' +
         '<div class="acts"><a class="btn" href="' + chHref(s, c) + '">' + (p.proven ? 'לחזור לפרק' : p.started ? 'להמשיך' : any || c.num > 1 ? 'להתחיל את הפרק' : 'להתחיל') + '</a></div>';
     }
@@ -1197,6 +1219,7 @@
         if (a < near) { near = a; best = k; }
         b.style.transform = up ? 'translate(' + (-drop).toFixed(1) + 'px,' + (e - d).toFixed(1) + 'px)' : 'translate(' + (e - d).toFixed(1) + 'px,' + drop.toFixed(1) + 'px)';
         b.style.setProperty('--z', (1 - 0.46 * z).toFixed(3));
+        b.style.setProperty('--in', (1 + 0.42 * z).toFixed(3)); b.style.setProperty(up ? '--py' : '--px', (-20 * Math.sin(q) * z).toFixed(1) * (d < 0 ? -1 : 1) + '%');
       });
       if (best === was) return;
       was = best;
@@ -1227,8 +1250,10 @@
   /* ---------- questions: one at a time, the same in a lesson, an exam and the daily practice ---------- */
   function shuffled(n) { var o = []; for (var i = 0; i < n; i++) o.push(i); for (var j = n - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; } return o; }
   function numOf(v) { var x = parseFloat(String(v || '').replace(/[,\s׳']/g, '').replace(/[^\d.eE+-]/g, '')); return isFinite(x) ? x : NaN; }
+  var UNITS = { N: 'ניוטון', 'N·s': 'ניוטון-שנייה' };      /* written in letters in some of the questions, whose words say them in full */
   /* q: {type mcq|num, q, options, ok, why[], a, explain, answer, tol (a share of it) or abs (a distance), unit}. Draws into host */
   function Question(q, opts) {
+    if (UNITS[q.unit]) q.unit = UNITS[q.unit];
     var self = { q: q, picked: null, order: q.type === 'mcq' ? (opts && opts.keep ? q.options.map(function (x, i) { return i; }) : shuffled(q.options.length)) : null, checked: false, ok: null };
     self.html = function () {
       var h = '<h3 class="q-t">' + prose(q.q) + '</h3>';
@@ -1853,6 +1878,83 @@
       if (frag) { frag.appendChild(document.createTextNode(s.slice(last))); node.parentNode.replaceChild(frag, node); }
     });
   }
+  /* ---------- Riki and Gabai, the two who live on the screens ----------
+     The characters are a layer of their own above the screens (maslul/companions/, its README says what is where). It is
+     loaded only after the first screen is drawn, and only when the switch in the settings is on and the browser can draw
+     them. The screens only say where the learner is (friendsAt), and the sounds' layer says what happened there (the event
+     campus:moment, fx.js). A topic has a button of its own for them (data-friends-talk, lesson.js), for who may talk with them. */
+  var FRIENDS = { api: null, busy: false, failed: false };
+  function friendsOn() {                          /* who asked their device for less motion gets them only by choosing them */
+    var v = ls('campus:friends');
+    return v === '1' || (v !== '0' && !matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function friendsCan() {
+    if (FRIENDS.failed) return false;
+    if (navigator.webdriver && ls('campus:friends') !== '1') return false;        /* an automatic check of the site draws them only when it asks to */
+    if (navigator.connection && navigator.connection.saveData) return false;
+    try { var c = document.createElement('canvas'); return !!c.getContext('webgl2'); } catch (e) { return false; }
+  }
+  function friendsAt() {                          /* 'rest': a screen with the menu. 'lesson': a focused one, where they come only when called. 'away': an exam, the staff's work, and the first visit, which asks one question and nothing else */
+    var h = location.hash || '#/', b = document.getElementById('bar');
+    if (!friendsOn() || (b && !b.querySelector('.nav')) || /\/exam\/|^#\/manage|^#\/sys\/(?:checkin|riki|schedule)/.test(h) || stfOpen() || admOpen() || mngOpen() || document.querySelector('.mw, dialog[open], [data-hold]')) return 'away';
+    return document.body.classList.contains('in-player') || /^#\/(?:sys\/)?(?:lesson|media|practice\/)/.test(h) ? 'lesson' : 'rest';
+  }
+  function friendsKey() {                         /* the key of Gabai's figure, from our server, for whoever is signed in */
+    return window.CampusAuth.session().then(function (s) {
+      return fetch('../api/companion-key', { headers: { Authorization: 'Bearer ' + ((s && s.access_token) || '') }, cache: 'no-store' });
+    }).then(function (r) { if (!r.ok) throw new Error('key ' + r.status); return r.json(); }).then(function (d) { return d.key; });
+  }
+  /* what a talk with them needs (companions/talk.js): the service of Riki (rkCall, the same access and the same daily limit),
+     and where the learner is, in words and as a topic whose facts the service knows. Never the learner's name. */
+  function friendsWhere() {
+    var h = location.hash || '#/', m = /^#\/(?:sys\/)?lesson\/([^\/]+)\/([^\/]+)/.exec(h), ch = m && chapter(m[1]), out = { screen: 'הקורסים, המסך הראשי של הקמפוס' };
+    if (ch) {
+      var o = CH_OF[ch.id], i = ch.lessons.map(function (L) { return L.id; }).indexOf(m[2]);
+      out.screen = (i < 0 ? 'פתיחה או סיכום' : 'נושא "' + ch.lessons[i].n + '"') + ', פרק ' + ch.num + ': ' + ch.short + ', בקורס ' + o.name;
+      if (i >= 0 && RK.d && RK.d.course.id === o.id) { out.chapter = mdKey(ch.id).chapter; out.topic = 't' + (i + 1); }
+    } else [[/\/practice/, 'תרגול יומי'], [/\/course\//, 'עמוד של קורס'], [/\/me\b/, 'ההתקדמות שלי'], [/\/settings/, 'הגדרות'], [/^#\/sys/, 'מערכת הקורס']].some(function (x) { return x[0].test(h) && (out.screen = x[1]); });
+    return out;
+  }
+  function friendsSay(who, text) {                /* one new sentence, aloud: an mp3 from our server, null when it has no voice to give */
+    return rkToken().then(function (token) {
+      return token ? fetch('../api/riki-voice', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: JSON.stringify({ who: who, text: text }) }) : null;
+    }).then(function (r) {
+      if (r && r.ok) return r.arrayBuffer();
+      if (!r || [401, 403, 404, 503].indexOf(r.status) >= 0) return null;
+      throw new Error('voice ' + r.status);
+    });
+  }
+  var FRIENDS_TALK = {
+    ready: function () { return rkData().then(rkCheck).then(function () { return RK.be.ready === true; }); },
+    ask: function (body) { return rkCall('talk', Object.assign(body, friendsWhere()), 40000); },
+    why: function (e) {
+      var c = (e && e.code) || '';
+      if (rkIsAccount(c)) return RK_ACCOUNT[c];
+      if (/^quota/.test(c)) return 'השיחות להיום נגמרו. אפשר להמשיך מחר.';
+      if (c === 'refused') return 'על זה אי אפשר לענות כאן. אפשר לנסח אחרת, ולהישאר בנושא.';
+      return 'התשובה לא הגיעה. מה שנכתב נשאר כאן, ואפשר לשלוח שוב.';
+    }
+  };
+  function friends() {
+    document.documentElement.classList.toggle('friends', !!FRIENDS.api && friendsOn());
+    if (FRIENDS.api) { FRIENDS.api.refresh(); return; }
+    if (!friendsOn() || FRIENDS.busy || !friendsCan()) return;
+    FRIENDS.busy = true;
+    setTimeout(function () {
+      import('./companions/index.js').then(function (m) { return m.start({ kind: friendsAt, key: friendsKey, talk: FRIENDS_TALK, voice: friendsSay, sound: !window.CampusFx || CampusFx.sound() }); })
+        .then(function (api) { FRIENDS.api = api; if (navigator.webdriver) window.__friends = api; friends(); }, function () { FRIENDS.failed = true; })
+        .then(function () { FRIENDS.busy = false; });
+    }, 1200);
+  }
+  document.addEventListener('campus:moment', function (e) { if (FRIENDS.api) FRIENDS.api.moment(e.detail); });
+  document.addEventListener('campus:fx', function () { if (FRIENDS.api && window.CampusFx) FRIENDS.api.sound(CampusFx.sound()); });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-friends]'); if (!b) return;
+    var on = !friendsOn(); put('campus:friends', on ? '1' : '0');
+    b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', 'ריקי וגבאי: ' + (on ? 'מוצגים' : 'מוסתרים'));
+    friends();
+  });
+
   /* ---------- a chapter ----------
      The user (2026-12-20): one topic on a screen instead of the whole chapter in one long page: the opening of the chapter,
      its topics, and the summary with the practice exam. Since 2026-12-23 a topic is read in parts of about three minutes
@@ -1931,7 +2033,7 @@
         esc: esc, prose: prose, ic: ic, minText: minText, pk: pk, ch: ch, data: got[2],
         photo: ch.pic, stage: '../hub/' + (pk.domain || C.id) + '-sims/' + pk.slug + '.html?stage',
         close: close, backTo: 'לפרק ' + ch.num, chapterName: 'פרק ' + ch.num + ': ' + ch.short,
-        href: function (k, n) { return stageHref(ch, k, n); }, rec: rec,
+        href: function (k, n) { return stageHref(ch, k, n); }, rec: rec, missed: function (k) { return missed(rec(k)); },
         opened: function () { var p = progress(state(), ch); return !!openSeen()[cid] || p.done > 0 || p.started; },
         closed: function () { return progress(state(), ch).passed; },
         glossary: glHtml, words: glBody, closeWords: function () { if (GL.open) glClose(); }, tipOf: tipOf,
@@ -3384,7 +3486,7 @@
   function ymd(d) { return d.getFullYear() + two(d.getMonth() + 1) + two(d.getDate()); }
   function rvWhen(v) {
     var m = /^(\d{1,2}):(\d{2})/.exec(v || '20:00') || [0, 20, 0], h = +m[1], mi = +m[2], now = new Date(), d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, mi);
-    if (d <= now) d.setDate(d.getDate() + 1);
+    while (d <= now || d.getDay() > 4) d.setDate(d.getDate() + 1);      /* the first one is on a day of the reminder too: a calendar shows the date it starts on whatever the rule says */
     var e = new Date(d.getTime() + 10 * 60000);
     return { s: ymd(d) + 'T' + two(h) + two(mi) + '00', e: ymd(e) + 'T' + two(e.getHours()) + two(e.getMinutes()) + '00' };
   }
@@ -3397,7 +3499,7 @@
   }
   function rvIcs(v) {
     var w = rvWhen(v), stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), title = 'תרגול יומי · אפולו', body = 'כחמש דקות של שליפה מהזיכרון, כדי שהחומר יישאר. לפתוח את המפגש של היום:\n' + rvLink();
-    function e(x) { return x.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\;'); }
+    function e(x) { return x.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;'); }
     var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Campus//Daily practice//HE', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', 'UID:practice-apollo-' + stamp + '@campus', 'DTSTAMP:' + stamp,
       'DTSTART:' + w.s, 'DTEND:' + w.e, 'RRULE:FREQ=DAILY;BYDAY=SU,MO,TU,WE,TH', 'SUMMARY:' + e(title), 'DESCRIPTION:' + e(body), 'URL:' + rvLink(),
       'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + e(title), 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
@@ -3819,7 +3921,7 @@
      Record: campus:course:apollo:riki = { v:1, topics: { "<apollo-NN>/<tk>": { best, self, n, proven, last, hist, gaps } } },
      the key the old page, the personal area and the staff screens read (docs/riki.md). Data: ../apollo/riki/data.json, the
      file the service itself reads. A finished talk counts for the day, as on the old page. */
-  var RK = { d: null, p: null, be: { ready: null, why: '' }, at: 0, chk: null, S: null, open: {}, u: 0 };
+  var RK = { d: null, p: null, be: { ready: null, why: '' }, at: 0, chk: null, S: null, open: {} };
   var RK_KEY = SK + 'riki';
   /* said before the first word is typed: where the text goes, and what not to write */
   var RK_PRIVACY = 'כשריקי מחוברת, מה שכותבים לה נשלח לעיבוד בשירות בינה מלאכותית חיצוני (Claude של Anthropic) כדי שתוכל לענות. השיחה לא נשמרת בשרת של הקורס: היא נשארת במכשיר הזה. אל תכתבו לריקי מידע אישי, מסווג או מבצעי. היא צריכה רק את ההסבר שלכם על חומר הלימוד.';
@@ -3841,7 +3943,7 @@
     timeout: 'ריקי חשבה יותר מדי זמן. נסו שוב.',
     network: 'אין חיבור לשרת של ריקי. בדקו את החיבור ונסו שוב.',
     upstream: 'תקלה זמנית בשירות של ריקי. נסו שוב בעוד רגע.',
-    unknown_topic: 'השרת עוד לא מכיר את השיעור הזה (הוא מתעדכן כמה דקות אחרי כל עדכון של האתר).'
+    unknown_topic: 'השרת עוד לא מכיר את הנושא הזה (הוא מתעדכן כמה דקות אחרי כל עדכון של האתר).'
   };
   function rkIsAccount(code) { return Object.prototype.hasOwnProperty.call(RK_ACCOUNT, code || ''); }
   function rkErr(e) { var c = e && e.code || e; return RK_ACCOUNT[c] || RK_ERR[c] || 'משהו השתבש (' + (c || 'שגיאה') + ').'; }
@@ -3924,37 +4026,16 @@
       .catch(function () { if (b) b.disabled = false; location.href = '../account/index.html'; });
   }
 
-  /* Riki's face: the figure of the original Space Campus, on a night stage in day mode too, so the drawing keeps its colours */
-  function rkFaceSvg(u) {
-    return '<svg viewBox="0 0 320 380" role="img" aria-label="ריקי, הסטודנטית הווירטואלית"><defs><radialGradient id="ng' + u + '"><stop class="sg0" offset="0"/><stop class="sg1" offset=".26"/><stop class="sg2" offset=".6"/><stop class="sg3" offset="1"/></radialGradient><linearGradient id="nf' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".86" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="nm' + u + '" maskUnits="userSpaceOnUse" x="-40" y="0" width="400" height="382"><rect x="-40" y="0" width="400" height="382" fill="url(#nf' + u + ')"/></mask></defs><g class="star"><circle class="star-glow" cx="160" cy="170" r="205" fill="url(#ng' + u + ')"/><path class="star-rays" d="M160 -70 L162 167 L400 170 L162 173 L160 410 L158 173 L-80 170 L158 167 Z"/></g><g><circle class="o-ticks" cx="160" cy="170" r="150"/><circle class="o-track" cx="160" cy="170" r="150"/><g class="sat-arm"><circle class="sat-halo" cx="160" cy="20" r="9"/><circle class="sat" cx="160" cy="20" r="4"/></g></g><g mask="url(#nm' + u + ')"><path class="hair hair-back" d="M84 152 Q80 58 160 54 Q240 58 236 152 L241 236 Q239 262 213 264 L107 264 Q81 262 79 236 Z"/><g class="body-group"><path class="suit" d="M54 380 Q56 304 104 284 Q132 273 160 273 Q188 273 216 284 Q264 304 266 380 Z"/><path class="suit-deep" d="M54 380 Q55 330 76 304 L92 380 Z"/><path class="suit-deep" d="M266 380 Q265 330 244 304 L228 380 Z"/><path class="skin-shade" d="M139 232 L139 282 Q160 298 181 282 L181 232 Z"/><path class="skin" d="M139 252 L139 282 Q160 298 181 282 L181 252 Q160 266 139 252 Z"/><path class="suit-deep" d="M124 279 L160 316 L196 279 L186 271 L160 297 L134 271 Z"/><path class="suit-seam" d="M124 279 L160 316 L196 279"/><path class="suit-stripe" d="M78 300 L98 289 L104 300 L84 312 Z"/><circle class="patch-ring" cx="214" cy="334" r="15"/><ellipse class="patch-orbit" cx="214" cy="334" rx="11" ry="4.5" transform="rotate(-28 214 334)"/><circle class="patch-dot" cx="214" cy="334" r="3.4"/></g><g class="head-tilt"><g class="head-sway"><ellipse class="skin" cx="91" cy="176" rx="9" ry="14"/><ellipse class="skin" cx="229" cy="176" rx="9" ry="14"/><path class="skin" d="M92 152 Q92 96 160 92 Q228 96 228 152 Q228 208 196 234 Q178 248 160 248 Q142 248 124 234 Q92 208 92 152 Z"/><path class="hair" d="M89 160 Q82 70 160 64 Q238 70 231 160 Q226 120 199 103 Q207 122 200 132 Q176 96 138 101 Q106 107 98 142 Q94 150 89 160 Z"/><g><ellipse class="eye-white" cx="132" cy="166" rx="14" ry="15"/><g class="gaze"><circle class="iris" cx="132" cy="167" r="8.6"/><circle class="pupil" cx="132" cy="167" r="4.4"/><circle class="glint" cx="135.4" cy="163.2" r="2.5"/></g><rect class="lid" x="116" y="148" width="32" height="36" rx="13"/><path class="lash" d="M117 159 Q132 146 148 159"/></g><g><ellipse class="eye-white" cx="188" cy="166" rx="14" ry="15"/><g class="gaze"><circle class="iris" cx="188" cy="167" r="8.6"/><circle class="pupil" cx="188" cy="167" r="4.4"/><circle class="glint" cx="191.4" cy="163.2" r="2.5"/></g><rect class="lid" x="172" y="148" width="32" height="36" rx="13"/><path class="lash" d="M172 159 Q188 146 203 159"/></g><path class="brow brow-l" d="M115 141 Q131 132 148 140"/><path class="brow brow-r" d="M172 140 Q189 132 205 141"/><path class="nose" d="M156 186 Q158 197 166 193"/><ellipse class="cheek" cx="115" cy="200" rx="10" ry="6"/><ellipse class="cheek" cx="205" cy="200" rx="10" ry="6"/><path class="mouth-line" d="M145 213 Q160 222 175 213"/><g class="mouth-open"><ellipse class="mouth-inner" cx="160" cy="216" rx="13.5" ry="11"/><ellipse class="mouth-tongue" cx="160" cy="222" rx="8" ry="4.5"/><path class="mouth-teeth" d="M150.5 209.5 Q160 213.5 169.5 209.5"/></g></g></g></g></svg>';
-  }
-  function rkReduced() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  /* Riki's face: three photographs of the same figure that walks on the screens (companions/faces/), one for each mood her
+     service answers with (data-emotion). The mood changes which one is seen (app.css), so nothing is loaded in the middle of a talk. */
   function rkFace(host) {
-    if (!host) return null;
-    host.classList.add('nova'); host.innerHTML = rkFaceSvg(++RK.u); host.dataset.emotion = host.dataset.emotion || 'curious';
-    (function blink() { setTimeout(function () { if (!host.isConnected) return; host.classList.add('blink'); setTimeout(function () { host.classList.remove('blink'); }, 130); blink(); }, 2200 + Math.random() * 3400); })();
-    if (!rkReduced()) (function gaze() {
-      setTimeout(function () {
-        if (!host.isConnected) return;
-        var x = Math.random() < 0.55 ? 0 : Math.random() * 9 - 4.5, y = Math.random() < 0.55 ? 0 : Math.random() * 4.5 - 2.5;
-        host.style.setProperty('--gx', x.toFixed(1) + 'px'); host.style.setProperty('--gy', y.toFixed(1) + 'px'); gaze();
-      }, 1400 + Math.random() * 2200);
-    })();
-    return host;
-  }
-  function rkTalk(host, ms) {
-    if (!host || rkReduced() || !window.requestAnimationFrame) return;
-    var t0 = performance.now(); ms = ms || 1400;
-    (function f(t) { var k = (t - t0) / ms; if (k > 1 || !host.isConnected) { host.style.setProperty('--mouth', 0); return; } host.style.setProperty('--mouth', (Math.abs(Math.sin(t / 90)) * 0.7 * (1 - k * 0.3)).toFixed(2)); requestAnimationFrame(f); })(t0);
+    if (!host) return;
+    host.dataset.emotion = host.dataset.emotion || 'curious';
+    host.setAttribute('role', 'img'); host.setAttribute('aria-label', 'ריקי, שלומדת ממך');
+    host.innerHTML = ['curious', 'happy', 'confused'].map(function (m) { return '<img src="companions/faces/riki-' + m + '.webp" data-m="' + m + '" alt="" width="480" height="560" decoding="async">'; }).join('');
   }
 
-  /* voice: dictation in, and Riki's voice out if the learner turns it on (in the browser only, no cost) */
-  function rkHeVoice() { try { return (speechSynthesis.getVoices() || []).filter(function (v) { return /^he|^iw/i.test(v.lang); })[0] || null; } catch (e) { return null; } }
-  function rkSpeak(text) {
-    if (!ls('campus:riki:voice') || !window.speechSynthesis) return;
-    var v = rkHeVoice(); if (!v) return;
-    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = 1.02; u.pitch = 1.15; speechSynthesis.speak(u); } catch (e) {}
-  }
+  /* voice: dictation in, by the browser. Riki has one voice (companions/voice.js), so no voice of the browser ever speaks for her */
   function rkMic(ta) {
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) return null;
@@ -3973,10 +4054,7 @@
     b._stop = stop;
     return b;
   }
-  function rkStop() {
-    if (RK.S && RK.S.mic && RK.S.mic._stop) RK.S.mic._stop();
-    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
-  }
+  function rkStop() { if (RK.S && RK.S.mic && RK.S.mic._stop) RK.S.mic._stop(); }
 
   /* ---------- the screens ---------- */
   function rkShell(body) {
@@ -4021,18 +4099,18 @@
     pick = pick || low;
     var openCh = pick ? pick.c.id : (chs[0] && chs[0].c.id);
     var next = pick
-      ? '<div class="rk-next"><div class="grow"><span class="chip vio">' + ic('chat') + 'כדאי ללמד עכשיו</span><b>' + esc(pick.t.title) + '</b><small>' + esc('פרק ' + pick.c.n + ', שיעור ' + (pick.i + 1) + ' · ' + (pick.r ? 'ריקי עוד לא עברה את הבוחן מההסבר שלך' : 'עברת את השיעור, ועוד לא לימדת את ריקי')) + '</small></div>' +
+      ? '<div class="rk-next"><div class="grow"><span class="chip vio">' + ic('chat') + 'כדאי ללמד עכשיו</span><b>' + esc(pick.t.title) + '</b><small>' + esc('פרק ' + pick.c.n + ', נושא ' + (pick.i + 1) + ' · ' + (pick.r ? 'ריקי עוד לא עברה את הבוחן מההסבר שלך' : 'עברת את הנושא, ועוד לא לימדת את ריקי')) + '</small></div>' +
         '<a class="btn pri" href="' + rkHref(pick.c.id, pick.t.id) + '">' + (pick.r ? 'ללמד אותה שוב' : 'ללמד את ריקי') + '</a></div>'
-      : '<div class="rk-next"><div class="grow"><b>ריקי לומדת ממך שיעורים שכבר עברת</b><small>אחרי הבדיקה של שיעור, הוא יחכה כאן. אפשר גם לבחור כל שיעור מהרשימה.</small></div><a class="btn ghost" href="#/sys/course">למסלול של הקורס</a></div>';
+      : '<div class="rk-next"><div class="grow"><b>ריקי לומדת ממך נושאים שכבר עברת</b><small>אחרי הבדיקה של נושא, הוא יחכה כאן. אפשר גם לבחור כל נושא מהרשימה.</small></div><a class="btn ghost" href="#/sys/course">למסלול של הקורס</a></div>';
     var list = chs.map(function (g) {
       var c = g.c, n = g.rows.filter(function (x) { return x.r; }).length, pv = g.rows.filter(function (x) { return x.r && x.r.proven; }).length;
       var open = RK.open[c.id] != null ? RK.open[c.id] : c.id === openCh;
       if (!c.built) return '<div class="rk-ch off"><span class="rk-ch-ic">' + ic('ap' + String(c.id).slice(-2)) + '</span><span class="grow"><b>' + esc('פרק ' + c.n + ' · ' + c.title) + '</b><small>הפרק עוד בבנייה</small></span></div>';
       return '<details class="rk-ch" data-ch="' + esc(c.id) + '"' + (open ? ' open' : '') + '><summary><span class="rk-ch-ic">' + ic('ap' + String(c.id).slice(-2)) + '</span>' +
-        '<span class="grow"><b>' + esc('פרק ' + c.n + ' · ' + c.title) + '</b><small>' + esc(n ? 'לימדת ' + n + ' מתוך ' + g.rows.length + (pv ? ' · ' + pv + ' הוכחו' : '') : g.rows.length + ' שיעורים') + '</small></span>' + ic('chev', 'rk-chev') + '</summary>' +
+        '<span class="grow"><b>' + esc('פרק ' + c.n + ' · ' + c.title) + '</b><small>' + esc(n ? 'לימדת ' + n + ' מתוך ' + g.rows.length + (pv ? ' · ' + pv + ' הוכחו' : '') : g.rows.length + ' נושאים') + '</small></span>' + ic('chev', 'rk-chev') + '</summary>' +
         '<div class="rk-rows">' + g.rows.map(function (x) {
           var r = x.r, v = x.v, say = r ? r.n + (r.n === 1 ? ' שיחה' : ' שיחות') + (r.last && r.last.t ? ' · אחרונה ' + rkDate(r.last.t) : '') + (r.best == null && r.self != null ? ' · הערכה עצמית' : '') + (r.proven ? ' · הוכח' : '')
-            : x.done ? 'עברת את השיעור. ' + x.t.holes.length + ' טעויות נפוצות מחכות' : 'עוד לא עברת את השיעור';
+            : x.done ? 'עברת את הנושא. ' + x.t.holes.length + ' טעויות נפוצות מחכות' : 'עוד לא עברת את הנושא';
           return '<a class="rk-row' + (r && r.proven ? ' ok' : '') + (!x.done && !r ? ' later' : '') + '" href="' + rkHref(c.id, x.t.id) + '">' +
             '<span class="rk-n num">' + (r && r.proven ? ic('check') : c.n + '.' + (x.i + 1)) + '</span>' +
             '<span class="rk-t"><b>' + esc(x.t.title) + '</b><small>' + esc(say) + '</small></span>' +
@@ -4041,15 +4119,15 @@
             '<span class="rk-go">' + (r ? 'ללמד שוב' : 'ללמד') + ic('chev') + '</span></a>';
         }).join('') + '</div></details>';
     }).join('');
-    rkShell('<div class="hello"><h1>מלמדים את ' + esc(agent.name) + '</h1><p>מסבירים לה שיעור במילים שלכם, ורואים מה עוד לא יושב.</p></div>' +
+    rkShell('<div class="hello"><h1>מלמדים את ' + esc(agent.name) + '</h1><p>מסבירים לה נושא במילים שלכם, ורואים מה עוד לא יושב.</p></div>' +
       '<section class="card rk-hero" aria-label="איך זה עובד"><div class="rk-av big" data-rk-face></div><div class="rk-hero-t">' +
         '<p class="rk-lead">' + esc(agent.intro) + '</p>' + next +
-        '<ol class="rk-how"><li><span><b>בוחרים שיעור</b> שכבר עברתם, ודמות שתלמד מכם.</span></li>' +
-          '<li><span><b>מסבירים במילים שלכם</b>, בכתב או בקול. ריקי מגיעה עם הטעויות הנפוצות של השיעור, ומתעקשת עליהן עד שההסבר באמת סותר אותן.</span></li>' +
-          '<li><span><b>רואים מה עבר</b>: אילו טעויות תיקנתם, מה ריקי יודעת לענות רק מהמחברת שלה, ולאיזה צעד בשיעור כדאי לחזור.</span></li></ol>' +
+        '<ol class="rk-how"><li><span><b>בוחרים נושא</b> שכבר עברתם, ודמות שתלמד מכם.</span></li>' +
+          '<li><span><b>מסבירים במילים שלכם</b>, בכתב או בקול. ריקי מגיעה עם הטעויות הנפוצות של הנושא, ומתעקשת עליהן עד שההסבר באמת סותר אותן.</span></li>' +
+          '<li><span><b>רואים מה עבר</b>: אילו טעויות תיקנתם, מה ריקי יודעת לענות רק מהמחברת שלה, ולאיזה צעד בנושא כדאי לחזור.</span></li></ol>' +
         rkStatusHtml() + '</div></section>' +
-      '<section class="card rk-list" aria-label="ההבנה לפי שיעור"><div class="card-h"><h2>רמת ההבנה שלך לפי שיעור</h2><small>' +
-        esc(taught ? 'לימדת את ריקי ' + taught + ' מתוך ' + all + ' שיעורים · ממוצע ' + pct(sum / taught) + '%' : 'עוד לא לימדת את ריקי. כדאי להתחיל בשיעור שעברת.') + '</small></div>' + list + '</section>' +
+      '<section class="card rk-list" aria-label="ההבנה לפי נושא"><div class="card-h"><h2>רמת ההבנה שלך לפי נושא</h2><small>' +
+        esc(taught ? 'לימדת את ריקי ' + taught + ' מתוך ' + all + ' נושאים · ממוצע ' + pct(sum / taught) + '%' : 'עוד לא לימדת את ריקי. כדאי להתחיל בנושא שעברת.') + '</small></div>' + list + '</section>' +
       '<p class="rk-foot mut">למה זה עובד: מי שמסביר לאחר לומד לעומק ומגלה לבד איפה לא הבין (אפקט החונך ושיטת פיינמן). ' + esc(RK_PRIVACY) + '</p>');
     Array.prototype.forEach.call(APP.querySelectorAll('details.rk-ch'), function (d) { d.addEventListener('toggle', function () { RK.open[d.getAttribute('data-ch')] = d.open; }); });
     APP.onclick = function (e) { var b = e.target.closest('[data-rk="signin"]'); if (b) rkSignIn(b); };
@@ -4060,16 +4138,16 @@
     if (!pick && last && last.persona) { var i = P.map(function (p) { return p.id; }).indexOf(last.persona); pid = P[(i + 1) % P.length].id; }   /* next time, someone new */
     function note() {
       var n = rkHoles(t, pid).length, min = D.minTurns || 3;
-      return 'ריקי מגיעה עם ' + (n === 1 ? 'טעות אחת' : n + ' טעויות') + ' בשיעור, ולא תגלה לכם מה הן. תסבירו לה עד שההסבר שלכם יסתור אותן. אפשר לסיים אחרי ' + min + ' הסברים, וכדאי להמשיך עד שהיא מבינה.';
+      return 'ריקי מגיעה עם ' + (n === 1 ? 'טעות אחת' : n + ' טעויות') + ' בנושא, ולא תגלה לכם מה הן. תסבירו לה עד שההסבר שלכם יסתור אותן. אפשר לסיים אחרי ' + min + ' הסברים, וכדאי להמשיך עד שהיא מבינה.';
     }
-    rkShell('<a class="back" href="#/sys/riki">' + ic('chev', 'flip') + 'כל השיעורים</a>' +
-      '<div class="hello"><span class="kick">' + esc('פרק ' + c.n + ' · ' + c.title + ' · שיעור ' + k) + '</span><h1>' + esc(t.title) + '</h1>' + (t.summary ? '<p>' + esc(t.summary) + '</p>' : '') + '</div>' +
+    rkShell('<a class="back" href="#/sys/riki">' + ic('chev', 'flip') + 'כל הנושאים</a>' +
+      '<div class="hello"><span class="kick">' + esc('פרק ' + c.n + ' · ' + c.title + ' · נושא ' + k) + '</span><h1>' + esc(t.title) + '</h1>' + (t.summary ? '<p>' + esc(t.summary) + '</p>' : '') + '</div>' +
       '<section class="card rk-choose"><div class="rk-choose-h"><div class="rk-av" data-rk-face></div><h2>מי לומדת ממך היום?</h2></div>' +
         '<div class="rk-pers" role="radiogroup" aria-label="הדמות שלומדת ממך">' + P.map(function (p) {
           return '<button class="rk-per" type="button" role="radio" aria-checked="' + (p.id === pid) + '" data-rk-p="' + esc(p.id) + '"><b>' + esc('ריקי · ' + p.n) + '</b><span>' + esc(p.card || p.who) + '</span></button>';
         }).join('') + '</div>' +
         '<p class="rk-note" data-rk-note>' + esc(note()) + '</p>' + rkStatusHtml() + '<p class="rk-privacy">' + esc(RK_PRIVACY) + '</p>' +
-        '<div class="rk-acts"><button class="btn pri" type="button" data-rk="start">להתחיל ללמד</button><a class="btn ghost" href="' + rkLessonHref(c.id, t.anchor) + '">לקרוא שוב את השיעור</a></div></section>');
+        '<div class="rk-acts"><button class="btn pri" type="button" data-rk="start">להתחיל ללמד</button><a class="btn ghost" href="' + rkLessonHref(c.id, t.anchor) + '">לקרוא שוב את הנושא</a></div></section>');
     APP.onclick = function (e) {
       var p = e.target.closest('[data-rk-p]'), b = e.target.closest('[data-rk]');
       if (p) {
@@ -4093,7 +4171,6 @@
     LEAVE = function () { rkStop(); RK.S = null; };
     /* on a touch keyboard Enter is the only way to start a new line, so there only the button sends */
     var touch = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches && !matchMedia('(hover:hover)').matches);
-    var voiceOk = !!(window.speechSynthesis && rkHeVoice());
     rkShell('<div class="hello rk-th"><span class="kick">' + esc('פרק ' + c.n + ' · מלמדים את ריקי · ' + persona.n) + '</span><h1>' + esc(t.title) + '</h1></div>' +
       (mode === 'self' ? '<div class="rk-status off"><i aria-hidden="true"></i><p><b>מצב תרגול עצמי.</b> ריקי לא קוראת את התשובות שלכם: היא שואלת שאלות קבועות על הטעויות הנפוצות, ובסוף בודקים את עצמכם מול ההסבר הנכון.</p></div>' : '') +
       '<section class="rk-stage"><aside class="rk-side"><div class="rk-av" data-rk-face></div>' +
@@ -4101,7 +4178,7 @@
           (mode === 'self' ? '<p class="rk-nb-note">במצב תרגול ריקי רושמת את מה שכתבתם כמו שהוא.</p>' : '') + '</details></aside>' +
         '<div class="rk-main"><div class="rk-chat" data-rk-chat aria-live="polite"></div>' +
           '<form class="rk-form" data-rk-form><label class="sr" for="rk-in">מה אתם אומרים לריקי</label><textarea id="rk-in" rows="3"' + (touch ? ' enterkeyhint="enter"' : '') + ' placeholder="' + (touch ? 'תסבירו לריקי…' : 'תסבירו לריקי… (Enter שולח, Shift+Enter שורה חדשה)') + '"></textarea>' +
-            '<div class="rk-form-row"><span data-rk-mic></span>' + (voiceOk ? '<button class="rk-voice" type="button" data-rk="voice" aria-pressed="' + !!ls('campus:riki:voice') + '">ריקי מדברת</button>' : '') + '<span class="grow"></span><button class="btn pri sm" type="submit" data-rk-send>שליחה</button></div></form>' +
+            '<div class="rk-form-row"><span data-rk-mic></span>' + '<span class="grow"></span><button class="btn pri sm" type="submit" data-rk-send>שליחה</button></div></form>' +
           '<div class="rk-finish"><p class="rk-hint" data-rk-hint></p><button class="btn ghost sm" type="button" data-rk="finish" disabled>סיימתי ללמד</button></div></div></section>');
     var av = APP.querySelector('[data-rk-face]'), chat = APP.querySelector('[data-rk-chat]'), nb = APP.querySelector('[data-rk-nb]'), nbn = APP.querySelector('[data-rk-nbn]');
     var form = APP.querySelector('[data-rk-form]'), ta = form.querySelector('textarea'), send = form.querySelector('[data-rk-send]'), hint = APP.querySelector('[data-rk-hint]'), finish = APP.querySelector('[data-rk="finish"]');
@@ -4109,8 +4186,7 @@
     function bubble(who, text, cls) {
       var b = document.createElement('div');
       b.className = 'rk-bub ' + (who === 'riki' ? 'n' : 'me') + (cls ? ' ' + cls : ''); b.textContent = text;
-      chat.appendChild(b); b.scrollIntoView({ block: 'nearest', behavior: rkReduced() ? 'auto' : 'smooth' });
-      if (who === 'riki' && !cls) { rkTalk(av, Math.min(2600, text.length * 45)); rkSpeak(text); }
+      chat.appendChild(b); b.scrollIntoView({ block: 'nearest', behavior: smooth() });
       return b;
     }
     function says(text) { bubble('riki', text); S.transcript.push({ who: 'riki', text: text }); }
@@ -4170,7 +4246,6 @@
       var b = e.target.closest('[data-rk]'); if (!b) return;
       var k = b.getAttribute('data-rk');
       if (k === 'finish') { if (mic && mic._stop) mic._stop(); if (S.mode === 'ai') rkReportAI(); else rkReportSelf(); }
-      else if (k === 'voice') { var v = !ls('campus:riki:voice'); put('campus:riki:voice', v); b.setAttribute('aria-pressed', String(v)); if (!v) try { speechSynthesis.cancel(); } catch (x) {} }
       else if (k === 'toself') { RK.be = { ready: false, why: RK.be.why || 'network' }; RK.at = Date.now(); rkTeach(c, t, pid); }
       else if (k === 'signin') rkSignIn(b);
     };
@@ -4185,7 +4260,7 @@
   }
   function rkGauge(score, prev, label) {
     var d = prev != null ? (score > prev ? '<span class="rk-d up">' + esc('▲ ' + (pct(score) - pct(prev)) + ' נקודות מעל השיא הקודם (' + pct(prev) + '%)') + '</span>'
-      : score < prev ? '<span class="rk-d">' + esc('השיא שלך נשאר ' + pct(prev) + '%') + '</span>' : '<span class="rk-d">בדיוק כמו השיא הקודם</span>') : '<span class="rk-d">הפעם הראשונה בשיעור הזה</span>';
+      : score < prev ? '<span class="rk-d">' + esc('השיא שלך נשאר ' + pct(prev) + '%') + '</span>' : '<span class="rk-d">בדיוק כמו השיא הקודם</span>') : '<span class="rk-d">הפעם הראשונה בנושא הזה</span>';
     return '<div class="rk-gauge"><span class="rk-ring" style="--p:' + pct(score) + '" role="img" aria-label="' + esc(label + ' ' + pct(score) + ' אחוז') + '"><b class="num">' + pct(score) + '%</b></span><span class="rk-g"><b>' + esc(label) + '</b>' + d + '</span></div>';
   }
   function rkRecord(res) {
@@ -4201,11 +4276,11 @@
   function rkGapLinks(gaps) {
     var S = RK.S, seen = {}, li = [];
     gaps.forEach(function (g) { if (seen[g.anchor]) return; seen[g.anchor] = 1; li.push('<li><a href="' + rkLessonHref(S.c.id, g.anchor) + '">' + ic('book') + esc('לקרוא שוב: ' + rkSub(S.t, g.anchor)) + '</a></li>'); });
-    return li.length ? '<section class="card rk-back-to"><div class="card-h"><h2>לאן לחזור בשיעור</h2></div><ul>' + li.join('') + '</ul></section>' : '';
+    return li.length ? '<section class="card rk-back-to"><div class="card-h"><h2>לאן לחזור בנושא</h2></div><ul>' + li.join('') + '</ul></section>' : '';
   }
   function rkEnd() {
     var S = RK.S, P = RK.d.personas, i = P.map(function (p) { return p.id; }).indexOf(S.persona.id), other = P[(i + 1) % P.length];
-    return '<div class="rk-acts"><button class="btn pri" type="button" data-rk="again" data-rk-to="' + esc(other.id) + '">' + esc('ללמד שוב (' + other.n + ')') + '</button><a class="btn ghost" href="#/sys/riki">כל השיעורים</a></div>';
+    return '<div class="rk-acts"><button class="btn pri" type="button" data-rk="again" data-rk-to="' + esc(other.id) + '">' + esc('ללמד שוב (' + other.n + ')') + '</button><a class="btn ghost" href="#/sys/riki">כל הנושאים</a></div>';
   }
   function rkEndClicks() {
     var S = RK.S;
@@ -4226,14 +4301,14 @@
         var prev = rkRecord(res);
         var words = [r.worked ? '<p><b>מה עבד: </b>' + esc(r.worked) + '</p>' : '', r.missing ? '<p><b>מה חסר: </b>' + esc(r.missing) + '</p>' : '', r.next ? '<p><b>הצעד הבא: </b>' + esc(r.next) + '</p>' : ''].join('');
         rkReportShell('ריקי נבחנת רק ממה שרשמה במחברת, ושופט נפרד קורא את כל השיחה.',
-          '<section class="card rk-top' + (res.pass ? ' pass' : '') + '">' + rkGauge(res.score, prev, 'רמת ההבנה בשיעור') + '<div class="rk-verdict"><h2>' + (res.pass ? 'השיעור הוכח' : 'עוד לא') + '</h2>' +
+          '<section class="card rk-top' + (res.pass ? ' pass' : '') + '">' + rkGauge(res.score, prev, 'רמת ההבנה בנושא') + '<div class="rk-verdict"><h2>' + (res.pass ? 'הנושא הוכח' : 'עוד לא') + '</h2>' +
             '<p>' + esc(res.holesFixed + ' מתוך ' + res.holesTotal + ' טעויות תוקנו · ' + res.quizOk + ' מתוך ' + res.quizTotal + ' בבוחן המחברת') + '</p>' +
             '<p class="mut">' + esc(res.pass ? 'תיקנתם את רוב הטעויות של ריקי, והיא עברה את הבוחן רק ממה שרשמה מכם.' : 'כדי להוכיח צריך לתקן ' + pct(PASS.holes) + '% מהטעויות לפחות, ושריקי תעבור ' + pct(PASS.quiz) + '% מהבוחן רק מהמחברת שלה.') + '</p></div></section>' +
           '<section class="card"><div class="card-h"><h2>הטעויות של ריקי</h2></div><ul class="rk-its">' + holes.map(function (h) {
-            return rkItem(!!h.closed, h.closed ? '✓' : '·', ['<span>' + esc('ריקי חשבה: ' + h.belief) + '</span>', h.closed ? '<q>' + esc(h.quote) + '</q>' : '<span class="rk-fix">' + esc('לא תוקן. הנכון: ' + h.fix) + ' <a href="' + rkLessonHref(S.c.id, h.anchor) + '">לצעד בשיעור</a></span>']);
+            return rkItem(!!h.closed, h.closed ? '✓' : '·', ['<span>' + esc('ריקי חשבה: ' + h.belief) + '</span>', h.closed ? '<q>' + esc(h.quote) + '</q>' : '<span class="rk-fix">' + esc('לא תוקן. הנכון: ' + h.fix) + ' <a href="' + rkLessonHref(S.c.id, h.anchor) + '">לצעד בנושא</a></span>']);
           }).join('') + '</ul></section>' +
           '<section class="card"><div class="card-h"><h2>ריקי נבחנת מהמחברת שלה</h2></div><ul class="rk-its">' + quiz.map(function (q) {
-            return rkItem(!!q.ok, q.ok ? '✓' : '✗', ['<span>' + esc(q.q) + '</span>', '<span class="mut">' + esc('ריקי: ' + (q.riki || '(אין במחברת)')) + '</span>', q.ok ? '' : '<span class="rk-fix">' + esc('התשובה: ' + q.a) + ' <a href="' + rkLessonHref(S.c.id, q.anchor) + '">לצעד בשיעור</a></span>']);
+            return rkItem(!!q.ok, q.ok ? '✓' : '✗', ['<span>' + esc(q.q) + '</span>', '<span class="mut">' + esc('ריקי: ' + (q.riki || '(אין במחברת)')) + '</span>', q.ok ? '' : '<span class="rk-fix">' + esc('התשובה: ' + q.a) + ' <a href="' + rkLessonHref(S.c.id, q.anchor) + '">לצעד בנושא</a></span>']);
           }).join('') + '</ul></section>' +
           (words ? '<section class="card rk-words">' + words + '</section>' : '') + rkGapLinks(res.gaps) + rkEnd());
         rkEndClicks();
@@ -4260,7 +4335,7 @@
       '<section class="card"><div class="card-h"><h2>הטעויות של ריקי</h2></div><ul class="rk-its">' + S.holes.map(function (h) {
         var a = said(h);
         return rkItem(null, '?', ['<span>' + esc('ריקי חשבה: ' + h.belief) + '</span>', a ? '<q>' + esc(a) + '</q>' : '<span class="mut">(לא עניתם על זה)</span>',
-          '<span class="rk-fix">' + esc('ההסבר הנכון: ' + h.fix) + ' <a href="' + rkLessonHref(S.c.id, h.anchor) + '">לצעד בשיעור</a></span>', '<span class="mut">ההסבר שלכם תיקן את הטעות?</span>', seg('h', h.id, [['כן', 1], ['חלקית', 0.5], ['לא', 0]])]);
+          '<span class="rk-fix">' + esc('ההסבר הנכון: ' + h.fix) + ' <a href="' + rkLessonHref(S.c.id, h.anchor) + '">לצעד בנושא</a></span>', '<span class="mut">ההסבר שלכם תיקן את הטעות?</span>', seg('h', h.id, [['כן', 1], ['חלקית', 0.5], ['לא', 0]])]);
       }).join('') + '</ul></section>' +
       '<section class="card"><div class="card-h"><h2>אם ריקי הייתה נבחנת: מה הייתם עונים לה?</h2></div><ul class="rk-its">' + S.t.quiz.map(function (q) {
         return rkItem(null, '?', ['<span>' + esc(q.q) + '</span>', '<button class="rk-show" type="button" data-rk-show="' + esc(q.id) + '">לחשוב, ואז להציג תשובה</button>',
@@ -4291,7 +4366,7 @@
         var prevSelf = (rkLoad().topics[S.c.id + '/' + S.t.id] || {}).self;
         rkRecord(res);
         rkReportShell('הערכה עצמית. כשריקי תהיה מחוברת, שופט נפרד יבדוק את ההסבר שלכם, והתוצאה תיכנס לרמת ההבנה.',
-          '<section class="card rk-top">' + rkGauge(res.score, prevSelf != null ? +prevSelf : null, 'הערכה עצמית בשיעור') + '<div class="rk-verdict"><h2>' + (res.score >= 0.75 ? 'נראה טוב' : 'יש מה לחזק') + '</h2>' +
+          '<section class="card rk-top">' + rkGauge(res.score, prevSelf != null ? +prevSelf : null, 'הערכה עצמית בנושא') + '<div class="rk-verdict"><h2>' + (res.score >= 0.75 ? 'נראה טוב' : 'יש מה לחזק') + '</h2>' +
             '<p>' + esc(res.holesFixed + ' מתוך ' + res.holesTotal + ' טעויות תוקנו לדעתכם · ' + res.quizOk + ' מתוך ' + res.quizTotal + ' שאלות ידעתם') + '</p></div></section>' +
           rkGapLinks(res.gaps) + rkEnd());
         rkEndClicks();
@@ -4396,7 +4471,7 @@
   function fField(d, v, pre) {
     var id = pre + d.key, a = ' id="' + esc(id) + '" name="' + esc(d.key) + '"' + (d.required ? ' aria-required="true"' : '') + (d.help ? ' aria-describedby="' + esc(id) + 'h"' : '');
     var inp = d.type === 'select'
-      ? '<select class="in"' + a + '><option value="">בחירה…</option>' + (d.options || []).map(function (o) { return '<option' + (String(v) === String(o) ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>'
+      ? '<span class="fsel"><select class="in"' + a + '><option value="">בחירה…</option>' + (d.options || []).map(function (o) { return '<option' + (String(v) === String(o) ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>' + ic('chev') + '</span>'
       : d.type === 'textarea' ? '<textarea class="in" rows="4" maxlength="' + (+d.max || 1000) + '"' + a + '>' + esc(v == null ? '' : v) + '</textarea>'
       : '<input class="in" type="' + (d.type === 'number' ? 'number' : d.input || 'text') + '"' + (d.type === 'number' ? ' inputmode="numeric"' : ' maxlength="' + (+d.max || 120) + '"') +
         (d.dir ? ' dir="' + esc(d.dir) + '"' : '') + (d.autocomplete ? ' autocomplete="' + esc(d.autocomplete) + '"' : '') + (d.placeholder ? ' placeholder="' + esc(d.placeholder) + '"' : '') + ' value="' + esc(v == null ? '' : v) + '"' + a + '>';
@@ -4597,6 +4672,8 @@
         /* the sounds of the site (maslul/fx.js): its switch lives here; the layer keeps the choice and paints the button */
         (fx ? '<div class="set-sw"><span class="grow"><b>צלילים</b><small>צליל קצר בלחיצה, בתשובה ובסיום נושא</small></span>' +
           '<button type="button" class="sw" data-fx-sound aria-pressed="' + !!fx.sound() + '" aria-label="' + (fx.sound() ? 'צלילים: פועלים' : 'צלילים: כבויים') + '"><i aria-hidden="true"></i></button></div>' : '') +
+        '<div class="set-sw"><span class="grow"><b>ריקי וגבאי</b><small>שתי הדמויות שמטיילות על המסך. בתוך נושא הן באות רק כשקוראים להן, ובמבחן הן לא מופיעות</small></span>' +
+          '<button type="button" class="sw" data-friends aria-pressed="' + friendsOn() + '" aria-label="ריקי וגבאי: ' + (friendsOn() ? 'מוצגים' : 'מוסתרים') + '"><i aria-hidden="true"></i></button></div>' +
         '<details class="fold"><summary><b>מה נשמר עליי, ומי רואה את זה</b>' + ic('chev') + '</summary><div class="fold-in"><ul>' + PRIVACY.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div></details></section>' +
       '<p class="set-src">העולם והגופן נשמרים בחשבון ומופיעים בכל מכשיר, והצלילים במכשיר הזה. הצילומים ונתוני הרקעים: נאס״א. מפת הכוכבים: <bdi>d3-celestial</bdi>. מפת העולם: <bdi>Natural Earth</bdi>.</p>' +
       '</main>' + tabbar(pr);
@@ -4629,6 +4706,7 @@
         ? 'קורסים חדשים בקמפוס נבנים יחד עם צוות הקמפוס. כמה שאלות קצרות על הקורס, והצוות חוזר אליך עם תשובה כאן.'
         : 'שאלה, תקלה או רעיון: כותבים כאן לצוות הקמפוס, והתשובה מופיעה בעמוד הזה.') + '</p></div>' +
       '<div id="inq"><p class="mut">טוען את הטופס…</p></div><div id="inqMine"></div></main>' + tabbar(pr);
+    if (matchMedia('(min-width:1100px)').matches) photo(SYS_WALL);      /* beside the form; on a narrow screen its words fill the width */
     var box = document.getElementById('inq'), mineBox = document.getElementById('inqMine');
     function gone() { return location.hash !== at || !box.isConnected; }
     function note(title, text, more) { box.innerHTML = '<section class="card inq-n"><b>' + esc(title) + '</b><p class="rv-dim">' + esc(text) + '</p>' + (more || '') + '</section>'; }
@@ -4777,6 +4855,7 @@
     if (!BG_ASKED) photo('');
     markNav();
     APP.removeAttribute('aria-busy');
+    friends();
   }
   var lastHash = null, PREV = '';                 /* PREV: the screen before this one (a practice session closes back to it) */
   function go() {

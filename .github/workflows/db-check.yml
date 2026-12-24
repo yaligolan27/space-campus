@@ -3,7 +3,7 @@ name: בדיקת מיגרציות
 # בכל PR שמשנה מיגרציה: מריצים את כולן על Postgres נקי כדי לתפוס שגיאות לפני המיזוג.
 on:
   pull_request:
-    paths: ["supabase/**", "scripts/**", "tools/build_items.py", "tools/test_riki_*.mjs", "tools/e2e_riki_service.mjs", "tools/test_db_backup.sh", ".github/workflows/db-*.yml"]
+    paths: ["supabase/**", "scripts/**", "tools/build_items.py", "courses/apollo/chapters/01-orbital-mechanics/data/50-quiz-t1.json", "tools/test_riki_*.mjs", "tools/e2e_riki_service.mjs", "tools/test_db_backup.sh", ".github/workflows/db-*.yml"]
 
 jobs:
   check:
