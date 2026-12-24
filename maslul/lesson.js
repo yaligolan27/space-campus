@@ -88,11 +88,13 @@
       else if (d.ready) { S.on = true; page.classList.add('staged'); ahead(); if (S.next) { var n = S.next; S.next = null; show(n[0], n[1], n[2]); } come(); }
       if (d.touch) {
         if (p && p.task && p.task.sim === d.sim) judge(p, d);
-        else if (!f) { sayEl.innerHTML = d.say || ''; page.classList.toggle('saying', !!d.say); }
+        else if (f) { f.cap.innerHTML = tells(d, f.fr); f.cap.hidden = !f.cap.innerHTML; }
+        else { sayEl.innerHTML = tells(d, frame); page.classList.toggle('saying', !!sayEl.innerHTML); }
       }
       if (d.open) full(true, f);
       if (d.key) key(d.key, d.shift);
     }
+    function tells(d, fr) { return fr.clientWidth > 480 ? '' : d.say || ''; }      /* what a simulation says after a touch. One that is not narrow has the room to say it itself (EMBED_CSS in tools/build_hub_apollo.py) */
     window.addEventListener('message', onMsg);
     function ahead() {                                           /* the simulations of this step and of the next are built before they are needed */
       var seen = {}, n = ps[cur] ? ps[cur].n : 0; if (art()) return;
@@ -645,7 +647,7 @@
       ps.forEach(function (p, i) { var r = (broad(p) ? els[i] : els[i].firstChild).getBoundingClientRect(); p.a = r.top - base; p.z = r.bottom - base; });
     }
     function ramp(k, a, b, from, to) { return k <= a ? from : k >= b ? to : from + (to - from) * (k - a) / (b - a); }
-    function hushed(p) { return p.of && p.of.Q && !p.of.Q.checked && !p.met; }      /* the answer to a guess that was not made is not seen before it is reached */
+    function hushed(p) { return p.of && p.of.Q && !p.of.Q.checked && (art() || !p.met); }      /* the answer to a guess that was not made is not seen before it is reached. In an article nothing opens before there is a guess */
     function paint(here) {                                       /* here: only how the words look; the reader stays at the passage they are at */
       if (under()) return;
       var line = reads(roll.scrollTop), best = 0, near = Infinity;
@@ -836,17 +838,21 @@
        Every simulation stands where the words speak about it, and a photograph under the heading it belongs to, so nothing changes
        beside the words while they are read. In every step the first passage that speaks about a simulation has it. One that brings it to
        another state has a figure of its own when the last one is already far up (AGAIN words); when it is just above, that one moves to
-       the new state as the reader gets here (about). A figure is a frame of its own: made a little before it is reached, resting while it
-       is out of sight, and gone when the reader is far from it. What a hand did to it stays until the words speak about another state.
+       the new state as the reader gets here (about). The answer to a guess stays closed until there is a guess, so nothing opens by
+       itself while the page rolls; its figure stands after the first words that follow it, and what to try stands with the figure (gave, lead).
+       A figure is a frame of its own: made a little before it is reached, resting while it is out of sight, and gone when the reader is
+       far from it. What a hand did to it stays until the words speak about another state.
        F: the figures that are there. fig: {v, s: the simulation and its state, p, el, fr: its frame, on: it answered, left, rest, far} */
     var F = [], ALIVE = 5, AGAIN = 60;
     function figures() {
       var f = null, step = null, was = '', w = 0; F = [];
-      ps.forEach(function (p) {
-        var q = p.pic, s = q && q.s ? JSON.stringify(q.s) : ''; p.fig = p.about = null; p.face = ''; if (!art()) return;
+      ps.forEach(function (p, i) {
+        var q = p.pic, s = q && q.s ? JSON.stringify(q.s) : '', z = ps[i + 1], b = ps[i - 1]; p.fig = p.about = null; p.face = p.lead = ''; p.gave = false; if (!art()) return;
         if (p.n !== step) { step = p.n; f = null; }
         p.face = p.k === 'cover' ? p.img : /^(guess|hook|next)$/.test(p.k) && p.src || ''; w += p.w || 40;
         if (!q || p.k === 'take') return;
+        if (p.of && p.of.q && z && z.n === p.n && z.pic && z.pic.v === q.v && TEXT.test(z.k) && z.k !== 'work') { p.gave = true; return; }
+        if (b && b.gave) { p.lead = b.h; f = null; }
         if (p.task || !f || f.v !== q.v || (s && s !== was && w >= AGAIN && (p.k === 'see' || TEXT.test(p.k) && p.k !== 'work'))) { f = p.fig = { v: q.v, s: p.st || null, p: p }; w = 0; was = ''; }
         p.about = f; was = s || was || (p.st ? JSON.stringify(p.st) : '');
       });
@@ -856,8 +862,13 @@
       f.left = k; set(f, p.st, !!p.task);
     }
     function dress(p) {                                          /* the words of a passage are written, and its pictures come in among them: a photograph under its heading, a simulation after the words that speak of it */
-      var b = p.el, im, hd; [].forEach.call(b.querySelectorAll(':scope>.les-fig,:scope>.les-ph'), function (e) { e.remove(); });
-      if (p.fig) { F = F.filter(function (f) { return f !== p.fig; }); p.fig.fr = null; p.fig.el = document.createElement('figure'); p.fig.el.className = 'les-fig'; b.insertBefore(p.fig.el, b.querySelector(':scope>:is(.les-goals,.les-more)')); }
+      var b = p.el, im, hd; [].forEach.call(b.querySelectorAll(':scope>:is(.les-fig,.les-ph,.les-lead)'), function (e) { e.remove(); });
+      if (p.of) [].forEach.call(b.querySelectorAll(':scope>.x-try'), function (e) { e.hidden = p.gave; });
+      if (p.fig) {
+        F = F.filter(function (f) { return f !== p.fig; }); im = document.createElement('figure'); im.className = 'les-fig'; im.innerHTML = '<div></div><figcaption role="status" hidden></figcaption>';
+        p.fig.fr = null; p.fig.el = im; p.fig.cap = im.lastChild; b.insertBefore(im, b.querySelector(':scope>:is(.les-goals,.les-more)'));
+        if (p.lead) { im.insertAdjacentHTML('beforebegin', p.lead); for (hd = im.previousElementSibling; hd && hd.matches('.x-try'); hd = hd.previousElementSibling) hd.classList.add('les-lead'); }
+      }
       if (!p.face) return;
       im = new Image(); im.className = 'les-ph'; im.alt = ''; im.decoding = 'async'; im.loading = 'lazy'; im.src = p.face; hd = p.k === 'cover' ? b.lastElementChild : b.querySelector(':scope>h2');
       if (hd) hd.after(im); else b.prepend(im);
@@ -868,13 +879,13 @@
       ps.forEach(function (p) {
         var f = p.fig; if (!f || !f.el) return;
         f.far = Math.max(0, p.a - y - R.h, y - p.z) / R.h;
-        if (!f.fr && f.far < 0.8) { f.fr = document.createElement('iframe'); f.fr.title = 'הדגמה'; f.fr.src = K.stage; f.on = f.rest = false; f.el.appendChild(f.fr); F.push(f); }
+        if (!f.fr && f.far < 0.8) { f.fr = document.createElement('iframe'); f.fr.title = 'הדגמה'; f.fr.src = K.stage; f.on = f.rest = false; f.el.firstChild.appendChild(f.fr); F.push(f); }
         if (f.on && f.rest !== f.far > 0.1 && (f.rest || performance.now() - f.t > 1200)) { f.rest = !f.rest; post({ rest: f.rest }, f.fr); }      /* not before it was drawn */
       });
       F.sort(function (a, b) { return a.far - b.far; });
       while (F.length > ALIVE && F[F.length - 1].far > 1.4) { y = F.pop(); y.fr.remove(); y.fr = null; y.on = false; y.el.classList.remove('on'); }
     }
-    function set(f, s, asks) { if (f.on) post({ show: f.v, state: s, ms: 900, ask: !!asks }, f.fr); else f.s = s; }      /* one that is not there yet will come so */
+    function set(f, s, asks) { f.cap.hidden = true; if (f.on) post({ show: f.v, state: s, ms: 900, ask: !!asks }, f.fr); else f.s = s; }      /* one that is not there yet will come so */
     function figOf(v, i) {                                       /* the figure that a word in passage i speaks about: its own, or the nearest one before it, or after it */
       var j, a = ps[i]; if (a.fig && a.fig.v === v) return a.fig;
       for (j = i - 1; j >= 0; j--) if (ps[j].fig && ps[j].fig.v === v) break;

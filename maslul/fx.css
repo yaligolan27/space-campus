@@ -194,6 +194,7 @@
 .fx-on:not(.fx-key) .rim{transition:opacity var(--t-pop) var(--ease-out),visibility var(--t-pop)}
 .fx-on:not(.fx-key) .player .rim{animation:fx-in var(--t-panel) var(--ease-out) calc(var(--t-shut)*.55) backwards}
 .fx-on:not(.fx-key) .shut .rim{transition:opacity var(--t-panel) var(--ease-out) calc(var(--t-shut)*.55)}
+.fx-on:not(.fx-key) .art.shut>.les-scene{animation:fx-in var(--t-panel) var(--ease-out) calc(var(--t-shut)*.55) backwards}      /* an article has no photograph behind it that closes: it comes with its window */
 .fx-on:not(.fx-key) .beyond{transition:visibility 0s var(--t-shut)}
 .fx-on:not(.fx-key) .shut .beyond{transition-delay:0s}
 .fx-on:not(.fx-key) .rim .now .p{animation:fx-ring var(--t-scene) var(--ease-in-out) var(--t-shut) backwards}

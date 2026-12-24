@@ -19,6 +19,7 @@
   .les-bg::after,.les-page:not(.wide[data-k="film"],.shut) .les-bg::before{display:none}
   .les-edge{position:absolute;inset:0 0 auto;height:130px;background:linear-gradient(180deg,rgba(2,4,11,.66),rgba(2,4,11,.4) 40%,rgba(2,4,11,0))}      /* for the words of the bar that stand on the photograph */
   .k-film.wide{color-scheme:dark;color:var(--ink)}
+  .full .les-front{background:#02040B}
   .les-page:not(.wide) .les-p.wide,.les-page.wide[data-k="film"] .les-p:not(.wide){opacity:0}      /* what stood on the other ground is gone before the window comes over its place, or leaves it */
   @media (min-width:621px) and (min-aspect-ratio:1/1){
     &:has(.les){--e:calc(100vw - var(--lc) - 34px);--wr:150vh;--wy:50vh;--wx:calc(var(--e) - var(--wr))}
@@ -44,14 +45,14 @@
   @media (max-width:620px),(max-aspect-ratio:1/1){
     &:has(.les){--lw:calc(56px + env(safe-area-inset-top,0px) + clamp(230px,41svh,430px) + 34px);--lb:var(--lw);--lr:max(150vw,320vw - 663px)}      /* --lw: under the bar and the simulation (--barh and --scene in lesson.css). lesson.js reads it, and says when long words need a part of it (foot()) */
     &:has(.les>[data-k="film"]){--lb:calc(100svh - 84px - env(safe-area-inset-bottom,0px));--pt:24svh}      /* the photograph under the film */
-    &:has(.les>:is([data-k="plan"],[data-k="map"],.art:not([data-k="film"],.shut))){--lb:-10px}
+    &:has(.les>:is([data-k="plan"],[data-k="map"],.art:not([data-k="film"]))){--lb:-10px}
     &:has(.les>[data-k="film"]) #bg{transform:none}
     .les-scene{clip-path:circle(var(--lr) at 50% calc(var(--lb) - var(--lr)));pointer-events:none}
     .photo:not(.wide) .les-scene{z-index:2}
     .shut .les-roll{z-index:auto;-webkit-mask-image:none;mask-image:none}      /* the round windows of the topics stand over the great one, and the words still pass under it */
     .shut .les-roll>.rim{z-index:3}
-    .les-page:is(:not(.wide),[data-k="film"]) .les-top{color-scheme:dark;color:var(--ink)}
-    .les-front{background:none}
+    .les-page:is(:not(.wide,.art),[data-k="film"]) .les-top{color-scheme:dark;color:var(--ink)}
+    .les-page:not(.full) .les-front{background:none}
     .les-page:not(.full) .les-front::before{content:"";position:absolute;inset:0 0 -34px;background:#02040B;clip-path:circle(var(--lr) at 50% calc(100% - var(--lr)))}
     .les-front::after,.les-down::before{display:none!important}
     [data-k="film"] .les-edge{background:linear-gradient(180deg,var(--bg),rgba(2,4,11,0))}
@@ -130,19 +131,29 @@
 /* ================= an article ================= */
 .les-fig,.les-ph{display:block;box-sizing:border-box;width:calc(100% + 2*var(--wide));margin:1.5em calc(-1*var(--wide)) .4em;border-radius:14px;overflow:hidden}
 .les-ph{height:clamp(190px,40vh,330px);margin-top:0;margin-bottom:1.1em;object-fit:cover}
-.les-fig{height:clamp(340px,62vh,560px);padding:14px 22px 6px;background:#02040B;color-scheme:dark}
-.les-fig>iframe{display:block;width:100%;height:100%;border:0;background:transparent;color-scheme:dark;opacity:0}
-.les-fig.on>iframe{opacity:1}
+.les-fig{padding:14px 22px 6px;background:#02040B;color-scheme:dark;color:var(--ink2)}
+.les-fig>div{height:clamp(320px,calc(62vh - 20px),540px)}
+.les-fig iframe{display:block;width:100%;height:100%;border:0;background:transparent;color-scheme:dark;opacity:0}
+.les-fig.on iframe{opacity:1}
+.les-fig figcaption{padding:4px 0 12px;font-size:17px;line-height:1.5}      /* what a narrow simulation says after a touch */
 .art{--wide:40px}
+/* the end of a topic: its round windows stand over the words, on the ground of the page */
+.art:not([data-k="film"]) :is(.les-edge,.beyond),.art>.beyond{display:none}
+.art.shut>.les-scene{clip-path:none!important;background:none!important;transition:none!important}
+@media (max-width:620px){
+  .art{--wide:20px}
+  .les-fig,.les-ph{border-radius:0}
+  .les-fig{padding:8px 16px 4px}
+  .les-fig>div{height:clamp(270px,46svh,430px)}
+  .les-ph{height:clamp(180px,30svh,280px)}
+}
 @media (min-width:621px) and (min-aspect-ratio:1/1){
   :root:has(.les>.art){--lm:min(680px,100vw - 2*clamp(64px,9vw,130px));--lg:calc((100vw - var(--lm))/2);--lc:calc(var(--lg) + var(--lm))}
   .art{
     .les-v{width:calc(100% + 2*var(--wide));margin-inline:calc(-1*var(--wide))}
     .les-prog{margin-inline-end:0!important}
-    /* the end of a topic: its round windows stand over the words, on the ground of the page */
-    .beyond{display:none}
-    .les-roll>.rim{--w:min(24vw,26svh,230px);--s:calc(var(--w)*.34);--cx:50vw;--cy:calc(var(--barh) + var(--w)/2 + 8px);--ax:-1;--ay:0;--bx:0;--by:1.6;-webkit-mask-image:none;mask-image:none}
+    &.les-page>.les-scene>.les-bg{inset:0;width:100%;height:100%}
+    .les-roll>.rim{--w:min(24vw,26svh,230px);--s:calc(var(--w)*.34);--cx:50vw;--cy:calc(var(--barh) + var(--w)/2 + 8px);--ax:-1;--ay:0;--bx:0;--by:.5;-webkit-mask-image:none;mask-image:none}
     .rim .t{width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   }
-  .art.shut>.les-scene{clip-path:none!important;background:none!important;transition:none!important}
 }
