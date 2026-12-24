@@ -3,7 +3,7 @@
 #
 #   scripts/site-check.sh fast        תחביר, בנייה, מבנה הפרקים ובדיקות הלוגיקה. בלי דפדפן ובלי בסיס נתונים, פחות מדקה.
 #   scripts/site-check.sh browser     בדיקות בדפדפן אמיתי: עשן לכל פרק ומבחן, ניווט, ריקי, לוח הזמנים, עמוד הנחיתה, המתג בין העיצובים,
-#                                     ומול בסיס נתונים מקומי: הרשמה, מערכת המפקדים, נוכחות, לוח הבקרה ותוצרי הפרקים.
+#                                     ומול בסיס נתונים מקומי: הרשמה, מערכת המפקדים, נוכחות, לוח הבקרה, תוצרי הפרקים וההתראה היומית.
 #   scripts/site-check.sh             שניהם.
 #   scripts/site-check.sh browser <חלק>  חלק אחד מבדיקות הדפדפן. ב-PR כל חלק רץ על מחשב אחר, וכולם במקביל. החלקים: PARTS למטה.
 #
@@ -70,13 +70,14 @@ fast() {
   # (docs/learning-model.md). שינוי של כותרת בלבד הוא אזהרה, לא כישלון.
   python3 tools/build_catalog.py --check
 
-  step "לוגיקה: שער הכניסה לחומרי הלימוד, לוח הזמנים וריקי"
+  step "לוגיקה: שער הכניסה לחומרי הלימוד, לוח הזמנים, ריקי וההתראה היומית"
   node tools/test_gate.mjs | tail -1
   node tools/test_schedule.mjs | tail -1
   node tools/test_riki_logic.mjs | tail -1
   node tools/test_riki_auth.mjs | tail -1
   node tools/test_voice.mjs | tail -1
   node tools/test_account.mjs | tail -1
+  node tools/test_notice.mjs | tail -1
 
   step "מגע וזכוכית: גיליונות העיצוב של הקמפוס"
   node tools/test_touch.mjs | tail -1
@@ -242,6 +243,11 @@ part_db() {
   fresh_db
   node tools/e2e_media.mjs --shots "$logs/media" > "$logs/media.log" 2>&1 || { cat "$logs/media.log"; exit 1; }
   tail -1 "$logs/media.log"
+
+  step "ההתראה היומית על התרגול: הדלקה וכיבוי, מה מופיע על המכשיר ולאן הוא מוביל, ומה רואים באייפון ובמי שחסם"
+  fresh_db
+  node tools/e2e_notice.mjs --db "$E2E_DB" --shots "$logs/notice" > "$logs/notice.log" 2>&1 || { cat "$logs/notice.log"; exit 1; }
+  tail -1 "$logs/notice.log"
 
   # האתר נבנה שוב כשכל המבחנים נבדקים בשרת (בלי מפתח תשובות בדף), ואחר כך חוזר למה שבריפו
   step "בדיקה בשרת: מבחן תרגול של נושא, מבחן פרק עם טעינה מחדש באמצע, ומבחן חלק"

@@ -55,6 +55,8 @@ insert into campus.user_state (user_id, key, value) values
   ('b2000000-0000-4000-8000-000000000002', 'campus:apollo-01:exam', '{"score": 0.85, "note": "עברית \"במירכאות\""}'),
   ('b2000000-0000-4000-8000-000000000002', 'campus:null-value', 'null');
 insert into campus_private.geofences (cohort_id, lat, lng, radius_m) values ('cb200000-0000-4000-8000-000000000001', 12.3456789, 98.7654321, 300);
+insert into campus_private.notice_devices (user_id, endpoint, p256dh, auth, site) values
+  ('b2000000-0000-4000-8000-000000000002', 'https://web.push.apple.com/backup-test', repeat('A', 87), repeat('B', 22), 'https://space-campus.vercel.app');
 set session_replication_role = origin;
 select campus_private.backup_take('test');
 SQL
@@ -83,17 +85,18 @@ ok "$r" refused "סיסמה שגויה: ההחזרה נעצרת"
 ok "$(q "$DST" "select count(*) from pg_namespace where nspname like 'campus%'")" 0 "ואחרי סיסמה שגויה היעד נשאר ריק"
 RESTORE_DB_URL="$DST" BACKUP_PASSPHRASE="$PASS_OK" scripts/db-restore.sh "$file" > "$tmp/restore.log" 2>&1 || { cat "$tmp/restore.log"; exit 1; }
 
-# כל טבלה: אותו תוכן בדיוק בשני הצדדים (חוץ ממיקום הבסיס ומהעותקים היומיים, שלא יוצאים בכוונה)
+# כל טבלה: אותו תוכן בדיוק בשני הצדדים (חוץ ממיקום הבסיס, מהמכשירים של ההתראה היומית ומהעותקים היומיים, שלא יוצאים בכוונה)
 fp="select coalesce(string_agg(tbl || '=' || h, ' ' order by tbl), '') from (
       select format('%s.%s', n.nspname, c.relname) as tbl,
              md5((xpath('/row/j/text()', query_to_xml(format('select coalesce(jsonb_agg(to_jsonb(x) order by to_jsonb(x)::text), ''[]'')::text as j from %I.%I x', n.nspname, c.relname), false, true, '')))[1]::text) as h
       from pg_class c join pg_namespace n on n.oid = c.relnamespace
       where c.relkind = 'r' and (n.nspname in ('campus', 'campus_private', 'campus_meta') or (n.nspname = 'auth' and c.relname in ('users', 'identities')))
-        and not (n.nspname = 'campus_private' and c.relname = 'geofences')) t"
+        and not (n.nspname = 'campus_private' and (c.relname = 'geofences' or c.relname like 'notice\\_%'))) t"
 ok "$(q "$DST" "$fp")" "$(q "$SRC" "$fp")" "כל הטבלאות חזרו עם אותו תוכן בדיוק"
 ok "$(q "$DST" "select count(*) from campus.user_state")" 2 "ההתקדמות חזרה"
 ok "$(q "$DST" "select value #>> '{note}' from campus.user_state where key = 'campus:apollo-01:exam'")" 'עברית "במירכאות"' "עברית ומירכאות חזרו כמו שהיו"
 ok "$(q "$SRC" "select count(*) from campus_private.geofences")/$(q "$DST" "select count(*) from campus_private.geofences")" "1/0" "מיקום הבסיס נשאר במקור ולא יצא לגיבוי"
+ok "$(q "$SRC" "select count(*) from campus_private.notice_devices")/$(q "$DST" "select count(*) from campus_private.notice_devices")" "1/0" "המכשירים של ההתראה היומית נשארו במקור ולא יצאו לגיבוי"
 ok "$(q "$DST" "select string_agg(reason, ',') from campus_backup.snapshots")" "after-restore" "העותקים היומיים של המקור לא יצאו, ונלקח עותק ראשון ביעד"
 ok "$(q "$DST" "select has_function_privilege('authenticated', 'campus.admin_backup_status()', 'execute')::int || '/' || has_table_privilege('anon', 'campus_backup.snapshots', 'select')::int || '/' || has_table_privilege('authenticated', 'campus.profiles', 'select')::int")" "1/0/1" "ההרשאות חזרו כמו שהיו"
 ok "$(q "$DST" "select string_agg(relrowsecurity::int::text, '' order by relname) from pg_class where relnamespace = 'campus'::regnamespace and relname in ('profiles', 'user_state', 'enrollments')")" "111" "ההגנה על השורות (RLS) חזרה דלוקה"

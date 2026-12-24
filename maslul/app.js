@@ -377,7 +377,7 @@
     var str = JSON.stringify(s);
     rawSet(STATE_KEY, str);
     if (str.length <= DIG_MAX) rawSet(DIG_KEY, str);
-    digSum(s);
+    digSum(s); nextPut(s);
     return s;
   }
   /* when the screens open, and when the account's progress arrives: a record that was kept on this device before the
@@ -392,7 +392,7 @@
       }
       if (m == null && p.length <= DIG_MAX) rawSet(DIG_KEY, p);
     }
-    digSum(s);
+    digSum(s); nextPut(s);
   }
   /* what others are shown of this record (the managers of the campus, who is responsible for a course): per course the
      lessons done and the chapters completed with the day of the last one, the last learning days and the streak that ended
@@ -641,10 +641,26 @@
      today's session waits until it is done (about twelve short questions, about five minutes) */
   function sysPractice() {
     var r = ls(SK + 'srs') || {}, atoms = r.atoms || {}, t = sysDay();
-    var open = Object.keys(atoms).length > 0 || C.chapters.some(function (ch) { return Object.keys(ls('campus:' + sysId(ch.id) + ':done') || {}).length > 0; });
+    var open = Object.keys(atoms).length > 0 || (COURSES[SYS_COURSE] || C).chapters.some(function (ch) { return Object.keys(ls('campus:' + sysId(ch.id) + ':done') || {}).length > 0; });
     if (!open) return { k: 'new', n: 0 };
     if ((r.days || {})[t]) return { k: 'done', n: 0 };
     return { k: 'due', n: 0, min: 5 };
+  }
+  /* The daily notice is sent when the campus is closed (maslul/notice.js), and what waits is decided only here. So this is written down
+     for it in the account, once it was turned on, and only then: campus:next = {h: the hour of the reminder, t: today, w: how many
+     questions wait today, q: [[a day, how many wait from that day on], ...], r: [the streak, its last day], s: for a trainee of the
+     in-person course, the last day whose practice was done there}. The database reads it (notice_state(), docs/notice.md) */
+  var NEXT_KEY = 'campus:next';
+  function nextPut(s, first) {
+    if (PEEK || !CAT.length || (!first && rawGet(NEXT_KEY) == null)) return;
+    s = s || digState();
+    var now = Date.now(), end = dayEnd(now), pr = practice(s), most = setting('n'), at = {}, sum = 0, q = [], days = Object.keys(learnDays(s)).sort(), last = days[days.length - 1] || '', v, cur;
+    myCards(s).forEach(function (id) { var k = dayKey(Math.max(s.cards[id].due, end)); at[k] = (at[k] || 0) + 1; });      /* what is due today and is not answered waits tomorrow too */
+    Object.keys(at).sort().some(function (k) { sum += at[k]; q.push([k, Math.min(most, sum)]); return sum >= most; });
+    v = { v: 1, h: setting('r'), t: dayKey(now), w: pr.k === 'due' ? pr.n : 0, q: q, r: [streakOn(s, last), last] };
+    if ((hint() || {}).t && sysPractice().k !== 'new') { days = Object.keys((ls(SK + 'srs') || {}).days || {}).map(Number); v.s = days.length ? numKey(Math.max.apply(null, days)) : ''; }
+    cur = parseJ(rawGet(NEXT_KEY));
+    if (!cur || canon(cur) !== canon(v)) rawSet(NEXT_KEY, JSON.stringify(v));
   }
   function seedCards(pack, L) {                  /* the review questions of a finished lesson join the practice from tomorrow */
     var ids = (pack.cards || []).filter(function (c) { return L.sections.indexOf(c.sec) >= 0 && !c.need; }).map(function (c) { return c.id; });
@@ -661,7 +677,7 @@
     var o = ls(SET_KEY), v = o && typeof o === 'object' ? o[k] : null;
     return k === 'n' ? (LENGTHS.some(function (x) { return x[0] === v; }) ? v : 20) : k === 'v' ? (SPEEDS.indexOf(v) < 0 ? 1 : v) : k === 'a' ? v !== 0 : /^([01]\d|2[0-3]):[0-5]\d$/.test(v || '') ? v : '20:00';
   }
-  function settingPut(k, v) { var o = ls(SET_KEY); if (!o || typeof o !== 'object') o = {}; o[k] = v; put(SET_KEY, o); }
+  function settingPut(k, v) { var o = ls(SET_KEY); if (!o || typeof o !== 'object') o = {}; o[k] = v; put(SET_KEY, o); if (k === 'n' || k === 'r') nextPut(); }
   function atSpeed(el) { el.defaultPlaybackRate = el.playbackRate = setting('v'); }      /* the default too: a film that is loaded again keeps it */
 
   /* ---------- the look: what each learner picks for their own campus (settings, "עיצוב המערכת") ----------
@@ -1069,6 +1085,7 @@
   function outside() {
     var on = practice(state()).k === 'due', l = document.querySelector('link[rel="icon"]'), N = navigator, p;
     if (on === OUT.on) return;
+    if (OUT.on && !on) ntDone();
     OUT.on = on; badgeAt(SP.practice, on ? 1 : 0, DUE_SAY);
     tabName();
     try { p = on ? N.setAppBadge && N.setAppBadge(1) : N.clearAppBadge && N.clearAppBadge(); if (p) p.catch(function () {}); } catch (e) {}
@@ -1085,6 +1102,31 @@
     im.src = OUT.was;
   }
   setInterval(function () { if (C) outside(); }, 6e5);      /* a tab that stayed open since yesterday says in the morning that a practice waits */
+  /* ---------- the daily notice, also when the campus is closed: maslul/notice.js, loaded only where it is needed ---------- */
+  var NTP = null, NT_ASK = '', FOLD_OPEN = '';
+  function ntLoad() {
+    if (!NTP) NTP = new Promise(function (ok, no) {
+      var sc = document.createElement('script'), A = window.CampusAuth; sc.src = 'notice.js';
+      sc.onload = function () { if (!window.CampusNotice || !A || !A.rpc) { no(new Error('notice')); return; }
+        window.CampusNotice.start({ rpc: A.rpc, uid: meNow, off: function () { return A.noticeOff ? A.noticeOff() : Promise.resolve(); }, inApp: function () { return !!(A.embedded && A.embedded()); }, esc: esc, row: setRow, sw: setSwitch, hour: rvHour,
+          next: function () { settingPut('r', rvHour()); nextPut(null, true); return sent(); }, settings: function () { FOLD_OPEN = 'תזכורת יומית'; location.hash = setHref(); },
+          open: function (to) {                /* a notice was pressed while the campus is open: to the practice, and not out of questions in the middle */
+            var u = to === 'sys/practice' ? SYS.practice : DIG.practice, mid = /^#\/(sys\/)?(exam\/|practice\/(go|more|ch\/))/.test(location.hash) && !document.querySelector('[data-end]');
+            if (mid || document.querySelector('[data-hold]')) return;
+            if (location.hash === u) go(); else location.hash = u;      /* the same screen may stand here since yesterday */
+          } });
+        ok(window.CampusNotice); };
+      sc.onerror = function () { sc.remove(); no(new Error('notice')); };
+      document.head.appendChild(sc);
+    });
+    NTP.catch(function () { NTP = null; });
+    return NTP;
+  }
+  function sent() { var S = window.CampusSync; return S && S.flush ? Promise.resolve(S.flush()).catch(function () {}) : Promise.resolve(); }      /* what is kept here reaches the account now, and not in a minute */
+  function ntHere() { return rawGet('campus-push') != null; }                   /* it is on in this browser */
+  function ntDone() { if (rawGet(NEXT_KEY) == null) return; sent(); if (ntHere()) ntLoad().then(function (N) { N.clear(); }).catch(function () {}); }
+  function ntWarm() { NT_ASK = ''; if (!PEEK && !ntHere() && rawGet('campus-push-asked') == null) ntLoad().then(function (N) { return N.offer().then(function (st) { NT_ASK = st; }); }).catch(function () { /* it is offered another day */ }); }
+  function ntOffer() { var st = NT_ASK; NT_ASK = ''; return st ? window.CampusNotice.offerHtml(st) : ''; }
   function inboxBadge() {                        /* what waits for an answer (the account note): inquiries and accounts, and requests for a course */
     var h = hint() || {}, n = manages() ? +h.ib || 0 : 0;
     return n ? '<span class="badge" aria-label="' + esc(n + ' מחכים לטיפול') + '">' + n + '</span>' : '';
@@ -1756,7 +1798,7 @@
      more html under the lines, week, go [address, words] the button, or [address, words] a second way, note} */
   function ended(o, e) {
     focus(o, '<div class="done-s"' + (e.kind ? ' data-end="' + e.kind + '"' : '') + '><h1>' + esc(e.h) + '</h1>' + e.p.filter(Boolean).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + (e.more || '') + (e.week || '') +
-      '<div class="acts"><a class="btn" href="' + esc(e.go[0]) + '">' + esc(e.go[1]) + '</a>' + (e.or ? '<a class="lnk" href="' + esc(e.or[0]) + '">' + esc(e.or[1]) + '</a>' : '') + '</div>' + (e.note ? '<p class="note">' + esc(e.note) + '</p>' : '') + '</div>', o.trip);
+      '<div class="acts"><a class="btn" href="' + esc(e.go[0]) + '">' + esc(e.go[1]) + '</a>' + (e.or ? '<a class="lnk" href="' + esc(e.or[0]) + '">' + esc(e.or[1]) + '</a>' : '') + '</div>' + (e.note ? '<p class="note">' + esc(e.note) + '</p>' : e.kind === 'streak' ? ntOffer() : '') + '</div>', o.trip);
     if (e.rim) toWindow(e.rim);
     heading(); outside();
   }
@@ -2708,7 +2750,7 @@
     if (more && pr.k !== 'new' && pr.k !== 'due') pr = pr.left ? { k: 'due', n: Math.min(pr.left, setting('n')) } : { k: 'free', n: 5 };
     if (pr.k === 'new' || (!more && pr.k !== 'due')) { location.replace('#/practice'); return; }   /* nothing waits now: the screen of the practice says why */
     o = { close: PREV === '#/' ? '#/' : '#/practice', title: 'תרגול יומי', trip: pr.n, tap: true, last: 'לסיום' };
-    waiting(o);
+    waiting(o); ntWarm();
     cards().then(function (all) {
       if (location.hash !== at) return;
       fitCards(all);
@@ -3490,7 +3532,7 @@
   }
   function rvWd(d) { return ((d + 4) % 7 + 7) % 7; }          /* 0 = Sunday; day 0 (1 Jan 1970) was a Thursday */
   function srs() { var s = ls(SK + 'srs'); if (!s || s.v !== 1) s = { v: 1, atoms: {}, days: {}, log: [] }; s.atoms = s.atoms || {}; s.days = s.days || {}; s.log = s.log || []; return s; }
-  function srsSave(s) { put(SK + 'srs', s); }
+  function srsSave(s) { put(SK + 'srs', s); nextPut(); }
   /* topics whose quiz was passed open their ideas; the day is recorded the first time it is seen */
   function rvSync(s) {
     var t = sysDay(), I = RV.I, done = {}, changed = false;
@@ -3675,7 +3717,7 @@
   function rvLink() { return location.href.split('#')[0] + (SP.sys ? '#/sys/practice/go' : '#/practice'); }
   function rvName() { return 'תרגול יומי · ' + (SP.sys ? 'אפולו' : 'קמפוס חלל'); }
   function rvAsk() { return 'כמה דקות של שליפה מהזיכרון, כדי שהחומר יישאר. לפתוח את התרגול של היום:\n' + rvLink(); }
-  function rvHour() { return SP.sys ? ls(SK + 'remindAt') || '20:00' : setting('r'); }
+  function rvHour() { return SP.sys && ls(SK + 'remindAt') || setting('r'); }
   function rvGcal(v) {
     var w = rvWhen(v), tz = 'Asia/Jerusalem';
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (e) {}
@@ -3693,14 +3735,15 @@
   }
   function rvRemind() {
     var at = rvHour();
-    return '<p>הרגל נבנה מאותה שעה בכל יום. בוחרים שעה, והיומן מזכיר בימים א׳ עד ה׳ עם קישור ישר לתרגול.</p>' +
-      '<div class="rv-rem"><label><span>שעה</span><input type="time" id="rvAt" value="' + esc(at) + '" dir="ltr"></label>' +
-      '<a class="btn ghost sm" id="rvG" target="_blank" rel="noopener" href="' + esc(rvGcal(at)) + '">ליומן גוגל</a><button type="button" class="btn ghost sm" data-rv="ics">ליומן אחר</button></div>';
+    return '<p>הרגל נבנה מאותה שעה בכל יום.</p>' +
+      '<div class="rv-rem"><label><span>שעה</span><input type="time" id="rvAt" value="' + esc(at) + '" dir="ltr"></label></div><div id="rvNt" hidden></div>' +
+      setRow('אירוע ביומן', 'בימים א׳ עד ה׳, עם קישור ישר לתרגול', '<div class="rv-rem"><a class="btn ghost sm" id="rvG" target="_blank" rel="noopener" href="' + esc(rvGcal(at)) + '">ליומן גוגל</a><button type="button" class="btn ghost sm" data-rv="ics">ליומן אחר</button></div>');
   }
   function rvLive() {                              /* the hour is kept as it is chosen, and the link and the row that opened it follow */
-    var inp = document.getElementById('rvAt'), g = document.getElementById('rvG');
+    var inp = document.getElementById('rvAt'), g = document.getElementById('rvG'), nt = document.getElementById('rvNt');
     inp.addEventListener('input', function () { g.href = rvGcal(inp.value); });
-    inp.addEventListener('change', function () { if (!inp.value) return; if (SP.sys) put(SK + 'remindAt', inp.value); else settingPut('r', inp.value); inp.closest('.fold').querySelector('summary .num').textContent = inp.value; });
+    inp.addEventListener('change', function () { if (!inp.value) return; if (SP.sys || ls(SK + 'remindAt')) put(SK + 'remindAt', inp.value); settingPut('r', inp.value); inp.closest('.fold').querySelector('summary .num').textContent = inp.value; });
+    if (!PEEK) ntLoad().then(function (N) { N.row(nt); }).catch(function () { /* the calendar is there */ });
   }
   function rvPress(e) { if (e.target.closest && e.target.closest('[data-rv="ics"]')) rvIcs(document.getElementById('rvAt').value); }
   function rvHow() {
@@ -3740,7 +3783,7 @@
   }
   function practiceRun(cid) {                      /* cid: extra practice of one chapter (apollo-NN); else today's session */
     var o = { close: SYS.practice, title: 'תרגול יומי', trip: 12 }, ci = null, at = location.hash;
-    if (cid) o.title = 'תרגול נוסף, פרק ' + (+cid.slice(-2));
+    if (cid) o.title = 'תרגול נוסף, פרק ' + (+cid.slice(-2)); else ntWarm();
     waiting(o);
     rvIndex().then(function () {
       RV.I.chapters.forEach(function (c, i) { if (c.id === cid) ci = i; });
@@ -4994,6 +5037,7 @@
       var n = d.querySelector('summary>b').textContent;
       if (n === 'מחיקת החשבון') d.addEventListener('toggle', function () { if (d.open) delOpen(); });
       if (was.indexOf(n) >= 0) d.open = true;
+      if (n === FOLD_OPEN) { FOLD_OPEN = ''; d.open = true; d.scrollIntoView({ block: 'center' }); }      /* sent here to see what is in it */
     });
     beside(SP.sys ? SYS_WALL : C.cat.wall); rvLive(); myLoad();
     APP.onclick = function (e) {
@@ -5011,7 +5055,7 @@
   }
   /* the rows of the settings: a group is a heading and thin lines under it. A row holds its name, a few words, and one control */
   function setGroup(name, rows) { return '<section class="set-g" aria-label="' + esc(name) + '"><h2>' + esc(name) + '</h2>' + rows + '</section>'; }
-  function setRow(name, words, ctl) { return '<div class="set-sw' + (/^<div class="seg/.test(ctl) ? ' wide' : '') + '"><span class="grow"><b>' + esc(name) + '</b><small>' + words + '</small></span>' + ctl + '</div>'; }
+  function setRow(name, words, ctl) { return '<div class="set-sw' + (/^<div/.test(ctl) ? ' wide' : '') + '"><span class="grow"><b>' + esc(name) + '</b><small>' + words + '</small></span>' + ctl + '</div>'; }
   function setSeg(k, name, list) {
     return '<div class="seg" role="group" aria-label="' + esc(name) + '">' + list.map(function (x) { return '<button type="button" data-set="' + k + ':' + x[0] + '" aria-pressed="' + (x[0] === setting(k)) + '">' + x[1] + '</button>'; }).join('') + '</div>';
   }
@@ -5168,7 +5212,12 @@
   }
 
   /* the two spaces have two names: on the tab of the browser, and under the icon when the screen is saved on a phone as an app */
-  function spaceName(n) { var m = document.querySelector('meta[name="apple-mobile-web-app-title"]'); OUT.n = n; tabName(); if (m) m.setAttribute('content', n); }
+  function spaceName(n) {
+    var m = document.querySelector('meta[name="apple-mobile-web-app-title"]'), l = document.querySelector('link[rel="manifest"]'), f = '../assets/' + (SP.sys ? 'apollo' : 'campus') + '.webmanifest';
+    OUT.n = n; tabName(); if (m) m.setAttribute('content', n);
+    if (l && l.getAttribute('href') !== f) l.setAttribute('href', f);
+  }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); });      /* the browser does not offer by itself to install the campus: whoever wants to does it from its menu */
   /* ---------- the router ---------- */
   function route() {
     var h = location.hash || '#/', m, sys = /^#\/sys(\/|$)/.test(h), was = SP, wasC = C, ch, shut = null, mo = moonWas();
@@ -5314,6 +5363,7 @@
   function start() {
     loadData().then(function (d) {
       digBind(); use(courseNow(digState())); go();
+      if (ntHere()) setTimeout(function () { ntLoad().then(function (N) { N.refresh(); if (!OUT.on) N.clear(); }).catch(function () { /* the next visit */ }); }, 2500);      /* the practice was done on another device: its notice goes here too */
       window.addEventListener('hashchange', function () { go(); if (!freshApply()) freshCheck(180000); });
       document.addEventListener('click', function (e) {                       /* the settings, "עיצוב המערכת" */
         var b = e.target.closest && e.target.closest('[data-pick],[data-pick-any],[data-mode]'); if (!b) return;

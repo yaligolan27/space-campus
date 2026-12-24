@@ -622,6 +622,9 @@ body.in-player{--foot:0px}
 .rv-bars .now{color:var(--ink)}
 .rv-bars .now i{background:var(--sun)}
 .rv-rem{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.nt-say{display:grid;gap:4px;padding-bottom:16px}
+.nt-say ol{max-width:36em;margin:0;padding-inline-start:1.3em;display:grid;gap:4px;font-size:16.5px;line-height:1.55;color:var(--mut)}
+.nt-say .lnk,.nt-ask .lnk{min-height:0;padding:10px 6px;font-size:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
 .rv-rem label{display:flex;align-items:center;gap:12px;margin-inline-end:8px}
 .rv-rem input{height:44px;padding:0 14px;border:1.5px solid var(--line2);border-radius:14px;background:none;font:inherit;color:var(--ink)}
 
