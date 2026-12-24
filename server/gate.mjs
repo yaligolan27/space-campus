@@ -42,6 +42,11 @@
    Such an account opening one of these pages goes to the campus; a file answers 403 not_member.
    A course that is not in the campus list (courses/courses.json) is not published at all (tools/build_web.sh).
 
+   A file of a course opens only to who may learn that course (`courseOf`, asked by the user on 2026-12-24: open, locked with a
+   request for access, hidden). The database answers which courses those are, in the same question (campus.course_access,
+   `courses`): "can" = learns it, "see" = knows that it exists, and may read its outline (/maslul/data/<course>.json) and
+   nothing else. A course that is in neither list answers like the locked one: the file says 403 no_course.
+
    While the site is closed for renovations (server/lock.mjs) only an admin gets as far as these rules: `locked` below
    answers everybody else first.
 
@@ -66,6 +71,24 @@ export function membersOnly(pathname) {
   if (p.includes('..') || p.includes('\\') || /%2f/i.test(String(pathname))) return true;
   if (!MEMBER_DIRS.some(d => p === d.slice(0, -1) || p.startsWith(d))) return false;
   return !FOR_EVERY_ACCOUNT.some(r => r.test(p));
+}
+/* Which course a file belongs to, or null when it belongs to none. Every folder at the top of the site that is not one of the
+   site's own is a course's folder, so a new course is closed from its first day without a line here. */
+const SITE_DIRS = new Set(['account', 'welcome', 'privacy', 'terms', 'assets', 'campus', 'admin', 'apollo-system', 'api', '.well-known', 'maslul', 'hub', 'old', 'classic', 'demos', 'courses']);
+const OF_COURSE = [/^\/hub\/packs\/([^/]+)\//, /^\/hub\/([^/]+)-sims(?:\/|$)/, /^\/maslul\/lessons\/([^/]+)\//, /^\/maslul\/data\/(?!catalog\.json$)([a-z0-9]+)/i, /^\/courses\/([^/]+)\//];
+export function courseOf(pathname) {
+  let p;
+  try { p = decodeURIComponent(String(pathname || '/')); } catch { return '?'; }
+  if (/\/\/|\\|\/\.{1,2}(\/|$)/.test(p) || /%2f/i.test(String(pathname))) return '?';      /* an address that hides where it leads belongs to a course nobody has */
+  for (const r of OF_COURSE) { const m = r.exec(p); if (m) return m[1]; }
+  const top = /^\/([^/]+)\//.exec(p);
+  return top && !SITE_DIRS.has(top[1]) ? top[1] : null;
+}
+/* who: the answer of checkAccount. Until the database has the levels of access (`courses` is null) every account reads every course, as before. */
+export function mayRead(who, pathname) {
+  const id = courseOf(pathname);
+  if (!id || !who.courses || who.role === 'admin') return true;
+  return who.courses.can.includes(id) || (who.courses.see.includes(id) && pathname === '/maslul/data/' + id + '.json');
 }
 const OPEN_FILES = new Set(['/robots.txt', '/favicon.ico']);
 const OPEN_DIRS = ['/account/', '/welcome/', '/privacy/', '/terms/', '/assets/', '/campus/assets/', '/admin/', '/apollo-system/', '/api/', '/.well-known/'];
@@ -134,7 +157,7 @@ function landingFor(request, url, reason) {
 
 function refuse(request, url, reason) {
   const headers = closedHeaders(reason);
-  if (reason === 'not_member' && opensPage(request)) {
+  if ((reason === 'not_member' || reason === 'no_course') && opensPage(request)) {
     headers.Location = '/maslul/';
     return new Response(null, { status: 302, headers });
   }
@@ -142,8 +165,9 @@ function refuse(request, url, reason) {
     headers.Location = landingFor(request, url, reason) || SIGN_IN_PAGE + '?next=' + encodeURIComponent(url.pathname + url.search);
     return new Response(null, { status: 302, headers });
   }
-  const status = reason === 'register' || reason === 'blocked' || reason === 'not_member' ? 403 : 401;
+  const status = reason === 'register' || reason === 'blocked' || reason === 'not_member' || reason === 'no_course' ? 403 : 401;
   if (request.headers.get('sec-fetch-dest') === 'iframe') {
+    if (reason === 'no_course') return page(status, 'הקורס הזה סגור', 'החלק הזה של העמוד פתוח רק למי שקיבל גישה לקורס.', headers);
     if (reason === 'not_member') return page(status, 'החלק הזה סגור', 'החלק הזה של העמוד פתוח רק לאנשי הקורס הפרונטלי.', headers);
     return page(status, 'צריך להיכנס מחדש', 'החלק הזה של העמוד נפתח רק לחשבון רשום ומחובר.', headers);
   }
@@ -259,5 +283,12 @@ export async function gate(request, env = {}) {
     return new Response(JSON.stringify({ error: 'unavailable' }), { status: 503, headers });
   }
   if (!who.ok) return refuse(request, url, who.reason);
-  return membersOnly(url.pathname) && !who.member ? refuse(request, url, 'not_member') : pass();
+  if (membersOnly(url.pathname) && !who.member) return refuse(request, url, 'not_member');
+  if (!mayRead(who, url.pathname)) {
+    /* the answer that is kept may be older than an approval: ask again before saying no */
+    try { who = await checkAccount(token, env, true); } catch { /* the kept answer stands */ }
+    if (!who.ok) return refuse(request, url, who.reason);
+    if (!mayRead(who, url.pathname)) return refuse(request, url, 'no_course');
+  }
+  return pass();
 }

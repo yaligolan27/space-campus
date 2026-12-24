@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { generateKeyPairSync, sign } from 'node:crypto';
-import { gate, isPublic, tokenFrom, COOKIE } from '../server/gate.mjs';
+import { courseOf, gate, isPublic, tokenFrom, COOKIE } from '../server/gate.mjs';
 import { LOCKED, LOGO, lockOn } from '../server/lock.mjs';
 import { _resetAuthCache } from '../server/supabase-auth.mjs';
 
@@ -210,6 +210,43 @@ await test('a registered account reads the digital courses; the previous version
   assert.equal(old.headers.get('location'), '/maslul/');
   const fr = await ask('/hub/app.js', Object.assign({ 'sec-fetch-dest': 'iframe', 'sec-fetch-mode': 'navigate', accept: 'text/html' }, cookie(jwt({ sub: 'u-active' }))));
   assert.equal(fr.status, 403); assert.match(await fr.text(), /הקורס הפרונטלי/);
+});
+await test('a file of a course opens only to who may learn it; the outline of a locked one also to who sees it (the levels of access)', async () => {
+  const kinds = { 'u-both': { can: ['apollo', 'spaceeng'], see: [] }, 'u-one': { can: ['spaceeng'], see: ['apollo'] }, 'u-none': { can: ['spaceeng'], see: [] } };
+  for (const [sub, courses] of Object.entries(kinds)) ACCESS[sub] = { status: 'active', member: false, role: null, courses };
+  ACCESS['u-chief'] = { status: 'active', member: true, role: 'admin', courses: { can: [], see: [] } };
+  _resetAuthCache();
+  const get = (p, sub, h) => ask(p, Object.assign({}, h || piece, cookie(jwt({ sub }))));
+  const files = ['/hub/packs/apollo/ap04.json', '/hub/apollo-sims/04-orbit-types.html', '/maslul/data/apollo-cards.json', '/maslul/data/apollo-terms.json', '/maslul/data/apollo-review.json',
+    '/maslul/data/apollo-review/ap01.json', '/maslul/lessons/apollo/ap01.json', '/courses/apollo/course.json', '/apollo/04-orbit-types/videos/t1-he.mp4'];
+  const shared = ['/maslul/', '/maslul/data/catalog.json', '/courses/courses.json', '/maslul/data/spaceeng.json', '/hub/packs/spaceeng/se01.json'];
+  for (const sub of ['u-one', 'u-none']) {
+    for (const p of files) { const r = await get(p, sub); assert.equal(r.status, 403, sub + ' ' + p); assert.deepEqual(await r.json(), { error: 'no_course' }, p); }
+    for (const p of shared) assert.ok(opened(await get(p, sub)), sub + ' ' + p);
+  }
+  for (const sub of ['u-both', 'u-chief']) for (const p of [...files, ...shared]) assert.ok(opened(await get(p, sub)), sub + ' ' + p);
+  assert.ok(opened(await get('/maslul/data/apollo.json', 'u-one')), 'locked: its outline is seen');
+  assert.equal((await get('/maslul/data/apollo.json', 'u-none')).status, 403, 'hidden: not even the outline');
+  // a course nobody wrote here yet is closed from its first day, and an address that hides its way is closed too
+  for (const p of ['/newfield/01-x/videos/t1-he.mp4', '/hub/packs/newfield/nf01.json', '/hub/newfield-sims/a.html', '/maslul/data/newfield.json', '/maslul/data/newfield-cards.json', '/maslul/lessons/newfield/nf01.json', '/courses/newfield/course.json',
+    '/hub//packs/apollo/ap04.json', '/hub/packs/%61pollo/ap04.json', '/hub/packs%2Fapollo%2Fap04.json', '/%61pollo/04-orbit-types/videos/t1-he.mp4']) assert.equal((await get(p, 'u-none')).status, 403, p);
+  // opened as a page: the campus, not the sign-in
+  const pg = await get('/hub/apollo-sims/04-orbit-types.html', 'u-none', page);
+  assert.equal(pg.status, 302); assert.equal(pg.headers.get('location'), '/maslul/'); assert.equal(pg.headers.get('x-campus-gate'), 'no_course');
+  assert.equal(courseOf('/maslul/data/catalog.json'), null); assert.equal(courseOf('/maslul/app.js'), null); assert.equal(courseOf('/apollo-system/x/y.json'), null); assert.equal(courseOf('/spaceeng/03-power/img/a.webp'), 'spaceeng');
+});
+await test('an approval works at once: before a course is refused the database is asked again, at most once in ten seconds', async () => {
+  _resetAuthCache(); asked = 0;
+  const t = jwt({ sub: 'u-wait' }), h = Object.assign({}, piece, cookie(t)), realNow = Date.now, t0 = realNow();
+  ACCESS['u-wait'] = { status: 'active', member: false, role: null, courses: { can: [], see: ['apollo'] } };
+  const p = '/hub/packs/apollo/ap04.json';
+  try {
+    assert.equal((await ask(p, h)).status, 403); assert.equal(asked, 1);
+    ACCESS['u-wait'].courses = { can: ['apollo'], see: [] };
+    Date.now = () => t0 + 4000; assert.equal((await ask(p, h)).status, 403); assert.equal(asked, 1);
+    Date.now = () => t0 + 12000; assert.ok(opened(await ask(p, h))); assert.equal(asked, 2);
+    Date.now = () => t0 + 30000; assert.ok(opened(await ask(p, h))); assert.equal(asked, 2);
+  } finally { Date.now = realNow; }
 });
 await test('one page with all its pieces costs one question, also when they arrive together', async () => {
   _resetAuthCache(); asked = 0; keysAsked = 0;
