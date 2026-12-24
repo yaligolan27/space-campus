@@ -68,7 +68,7 @@ const WIDTHS = QUICK ? [1280, 390] : [1440, 900, 390];
    its first topic with the first step of it, its summary), and the first exam, media and Riki talk of a chapter, stand for the others */
 const SAMPLE = /lesson\/ap(0[2-9]|1\d)\/|lesson\/[a-z]+\d\d\/L([2-9]|\d\d)|\/s([2-9]|\d\d)$|riki\/apollo-\d\d\/t([2-9]|\d\d)|exam\/ap(0[2-9]|1\d)|media\/ap(0[2-9]|1\d)|practice\/ch\/apollo-(0[2-9]|1\d)/;
 /* where a link may lead outside the app */
-const ALLOWED_OUT = /^\/(account\/(index\.html)?|welcome\/|admin\/media\.html|)$/;
+const ALLOWED_OUT = /^\/(account\/(index\.html)?|welcome\/|privacy\/|terms\/|admin\/media\.html|)$/;
 const OLD = /^\/(apollo|apollo-system|admin|old|hub)(\/|$)/;
 
 let pass = 0; const fails = [];
