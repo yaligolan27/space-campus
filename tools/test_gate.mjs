@@ -122,6 +122,15 @@ await test('the campus address itself takes a visitor to the landing page; a bro
   assert.ok(opened(await ask('/', Object.assign({}, page, cookie(jwt({ sub: 'u-active', exp: now() - 5 }))))));
   assert.equal(asked, 0);
 });
+await test('the preview of a link in WhatsApp and the like: the entry page, for every address of the campus, and nothing else opens', async () => {
+  for (const ua of ['WhatsApp/2.23.20.0 A', 'facebookexternalhit/1.1', 'TelegramBot (like TwitterBot)', 'Slackbot-LinkExpanding 1.0']) {
+    const bot = { accept: '*/*', 'user-agent': ua };
+    for (const p of ['/', '/maslul/']) { const r = await ask(p, bot); assert.equal(r.status, 302, ua + p); assert.equal(r.headers.get('location'), '/welcome/'); }
+    for (const p of ['/welcome/', '/assets/img/share.jpg']) assert.ok(opened(await ask(p, bot)), p);
+    for (const p of ['/hub/packs/apollo/domain.json', '/maslul/data/apollo.json', '/courses/courses.json']) assert.ok(!opened(await ask(p, bot)), p);
+  }
+  assert.equal((await ask('/', { accept: '*/*' })).status, 401);                /* a script that says nothing about itself: a status, as before */
+});
 await test('the app\'s screens (/maslul/) are its frame only: a visitor goes to the landing page; campus_known opens no material', async () => {
   for (const [path, to] of [['/maslul/', '/welcome/'], ['/maslul/index.html', '/welcome/'], ['/maslul/?to=sys', '/welcome/?to=sys'], ['/maslul/?to=sys/schedule', '/welcome/?to=sys/schedule']]) {
     const r = await ask(path, page);
