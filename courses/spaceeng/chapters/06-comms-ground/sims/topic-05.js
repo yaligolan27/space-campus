@@ -125,7 +125,7 @@
   var GEO = 42164 / 6371, WAYS = { mid: { p: [[20, 32]] }, north: { p: [[15.4, 78.2]] }, two: { p: [[15.4, 78.2], [2.5, -72]] }, geo: { r: [15, 135, -105] } };
   Campus.sim('t5-relay', function (host, api) {
     var C = api.colors, cv = api.canvas(0.62), way = 'mid', t = 0, memo = {};
-    var c = api.choice({ label: 'מי מקשיב', options: [{ value: 'mid', label: 'תחנה בקו רוחב 32' }, { value: 'north', label: 'סוולברד' }, { value: 'two', label: 'שני קטבים' }, { value: 'geo', label: 'לווייני ממסר' }], value: 'mid', onChange: function (v) { way = v; } });
+    var c = api.choice({ label: 'מי מקשיב', options: [{ value: 'mid', label: 'תחנה בקו רוחב 32' }, { value: 'north', label: 'סבאלברד' }, { value: 'two', label: 'שני קטבים' }, { value: 'geo', label: 'לווייני ממסר' }], value: 'mid', onChange: function (v) { way = v; } });
     var s = api.slider({ label: 'שעה', min: 0, max: 24, step: 0.05, value: 0, format: function (v) { return clock(v * 3600); }, onInput: function (v) { t = v * 3600; hold = 2.5; } }), hold = 0;
     var say = L.say(api), view = L.view(api, cv, { yaw: 24, pitch: 26, dist: 5, fov: 36, at: [0, 0, 0], upz: 1, min: -80, max: 88 });
     api.note('שלושה לווייני ממסר במסלול הגיאוסטציונרי, 35,786 ק"מ מעל קו המשווה. ההמתנה הממוצעת היא של פקודה דחופה שנולדה ברגע מקרי. הקצב לממסר חושב עם אותו משדר של 10 ואט, ועם צלחת של 5 מטר בממסר.');
@@ -148,7 +148,7 @@
       L.round(ctx, x, y, W, bh, 3, 'rgba(255,255,255,0.07)'); d.on.forEach(function (v, i) { if (v) L.rect(ctx, x + W * i / d.on.length, y, W / d.on.length + 0.6, bh, C.c); }); K.line(ctx, x + W * t / 86400, y - 4, x + W * t / 86400, y + bh + 4, C.you, 2); if (!sm) [0, 6, 12, 18, 24].forEach(function (k) { K.text(ctx, String(k), x + W * k / 24, y + bh + 13, C.muted, K.NUMS); });
       var rows = [['ביום', d.any > 80000 ? 'כמעט 24 שעות' : N.n(d.any / 60, 0) + ' דקות', C.text], [sm ? 'המתנה: ממוצע, שיא' : 'פקודה דחופה מחכה, בממוצע', sm ? wait(d.mean) + ', ' + wait(d.long) : wait(d.mean), d.mean > 1800 ? C.d : C.c]]; if (!sm) rows.push(['ובמקרה הגרוע', wait(d.long), d.long > 7200 ? C.d : C.c], ['קצב התמונות', '\u2066' + rate + '\u2069 מגה-ביט בשנייה', geo ? C.b : C.c]);
       L.rows(ctx, x, y + bh + (sm ? 20 : 48), W, rows, C, sm ? 22 : 29); if (!sm) L.meter(ctx, x, y + bh + 48 + 4 * 29 + 6, W, 'תמונות שיורדות ביום', N.n(Math.min(999, per / need * 100), 0) + '%', per / need / 1.5, per >= need ? C.c : C.b, C, 1 / 1.5);
-      say(({ mid: 'תחנה אחת בקו רוחב 32', north: 'תחנה אחת בסוולברד', two: 'תחנה בכל קוטב', geo: 'שלושה לווייני ממסר' })[way] + (d.long < 60 ? ': פקודה דחופה <b>לא מחכה</b>.' : ': פקודה דחופה מחכה בממוצע <b>' + wait(d.mean) + '</b> ולכל היותר ' + wait(d.long) + '.') + ' יורדות <b>' + N.n(per / need * 100, 0) + '%</b> מהתמונות של היום.');
+      say(({ mid: 'תחנה אחת בקו רוחב 32', north: 'תחנה אחת בסבאלברד', two: 'תחנה בכל קוטב', geo: 'שלושה לווייני ממסר' })[way] + (d.long < 60 ? ': פקודה דחופה <b>לא מחכה</b>.' : ': פקודה דחופה מחכה בממוצע <b>' + wait(d.mean) + '</b> ולכל היותר ' + wait(d.long) + '.') + ' יורדות <b>' + N.n(per / need * 100, 0) + '%</b> מהתמונות של היום.');
     });
   });
 })();

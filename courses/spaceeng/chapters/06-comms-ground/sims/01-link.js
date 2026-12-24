@@ -116,5 +116,5 @@
     for (t = 0; t < 86400; t += st) { var u = t * N.W, g = N.track(u % 360, (w0 || 0) - 24.65 * Math.floor(u / 360)), see = false; P.forEach(function (p, i) { var d = N.far(p, g); if (d < a) { see = true; if (!on[i]) on[i] = { t: t, len: 0, near: d }; on[i].len += st; on[i].near = Math.min(on[i].near, d); } else if (on[i]) { on[i].top = N.elev(on[i].near); out[i].push(on[i]); on[i] = null; } }); if (see) { any += st; long = Math.max(long, gap); gap = 0; } else gap += st; }
     P.forEach(function (p, i) { if (on[i]) { on[i].top = N.elev(on[i].near); out[i].push(on[i]); } }); return { list: out, any: any, wait: Math.max(long, gap) };
   };
-  N.PLACES = { svalbard: ['סוולברד', 15.4, 78.2], troll: ['אנטארקטיקה', 2.5, -72], inuvik: ['צפון קנדה', -133.5, 68.3], mid: ['קו רוחב 32', 34.8, 32], equator: ['סינגפור', 103.8, 1.4], punta: ['צ\'ילה', -70.9, -53] };
+  N.PLACES = { svalbard: ['סבאלברד', 15.4, 78.2], troll: ['אנטארקטיקה', 2.5, -72], inuvik: ['צפון קנדה', -133.5, 68.3], mid: ['קו רוחב 32', 34.8, 32], equator: ['סינגפור', 103.8, 1.4], punta: ['צ\'ילה', -70.9, -53] };
 })();
