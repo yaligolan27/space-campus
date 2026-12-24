@@ -30,8 +30,8 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
 /* ---- the picture ---- */
 .les-scene{position:absolute;inset:0;overflow:hidden}
 .les-bg{position:absolute;inset:0;opacity:0}
-.les-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0}
-.les-bg img.on{opacity:1}
+.les-bg :is(img,.depth){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0}      /* .depth: the same photograph with depth (depth.js) */
+.les-bg .on{opacity:1}
 .les-bg::before,.les-bg::after{content:"";position:absolute;inset:0;z-index:1}
 .les-bg::before{background:var(--veil2);opacity:0}
 .les-bg::after{background:linear-gradient(270deg,var(--veil),var(--veil2) 34%,var(--veil3) 49%,var(--veil4) 62%,var(--veil0) 80%),linear-gradient(180deg,var(--veil3),var(--veil0) 22%)}
@@ -113,7 +113,7 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 .les-in .xt.on{background:var(--pris);text-decoration-color:var(--ink)}
 @media (hover:hover){.les-in a.apx-set:hover{background:var(--suns)}.les-in .xt:hover{background:var(--pris)}.les-top :is(a,button):hover,.les .les-a:hover{color:var(--suni)}}
 /* the meaning of a word that was pressed: a small box at the word itself, over the text, so that nothing moves */
-.les-def{position:absolute;z-index:4;box-sizing:border-box;width:min(360px,100%);padding:16px 20px 10px;border-radius:20px;background:var(--sf2);box-shadow:0 18px 50px var(--drop),inset 0 0 0 1px var(--line);font-size:17px;line-height:1.55;color:var(--ink2)}
+.les-def{position:absolute;z-index:4;box-sizing:border-box;width:min(360px,100%);padding:16px 20px 10px;border-radius:20px;background:color-mix(in srgb,var(--sf2) calc(var(--glass-a) + 14%),transparent);-webkit-backdrop-filter:var(--glass-f);backdrop-filter:var(--glass-f);box-shadow:0 18px 50px var(--drop),inset 0 0 0 1px var(--line);font-size:17px;line-height:1.55;color:var(--ink2)}
 .les-def p+p{margin-top:.25em!important}
 .les-def b{font-size:1.12em;font-weight:600;color:var(--ink)}
 .les-def .les-a{display:inline-flex;align-items:center;min-height:44px;margin-top:2px;font-weight:500}
@@ -243,9 +243,9 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 
 /* ---- the two panels: the contents over the words, the glossary from the other side ---- */
 .toc-scrim,.gl-scrim{position:fixed;inset:0;z-index:38;background:var(--veil3)}
-.toc,.gl{position:fixed;z-index:39;inset-block:0;box-sizing:border-box;width:min(460px,92vw);padding:calc(14px + env(safe-area-inset-top,0px)) clamp(18px,2.6vw,40px) calc(30px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;background:var(--sf)}
-.toc{inset-inline-start:0}
-.gl{inset-inline-end:0;display:flex;flex-direction:column;padding-bottom:0;overflow:hidden}
+.toc,.gl{position:fixed;z-index:39;inset-block:0;box-sizing:border-box;width:min(460px,92vw);padding:calc(14px + env(safe-area-inset-top,0px)) clamp(18px,2.6vw,40px) calc(30px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;background:var(--glass);-webkit-backdrop-filter:var(--glass-f);backdrop-filter:var(--glass-f);box-shadow:0 0 70px var(--drop),inset var(--side) 0 0 var(--rim)}
+.toc{--side:1px;inset-inline-start:0}
+.gl{--side:-1px;inset-inline-end:0;display:flex;flex-direction:column;padding-bottom:0;overflow:hidden}
 :is(.toc,.gl,.toc-scrim,.gl-scrim)[hidden]{display:none}
 .toc h2,.gl h2{margin:14px 0 10px;font-size:25px;font-weight:600;line-height:1.2}
 .toc ol{list-style:none;margin:0;padding:0}
@@ -255,7 +255,8 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 .toc li>a>i .ic{width:18px;height:18px;color:var(--ink)}
 .toc li>a small{margin-inline-start:auto;padding-inline-start:12px;font-size:15px;white-space:nowrap}
 .toc li.on>a{color:var(--ink);font-weight:500}
-.toc li.on>a>i:empty::before{width:12px;height:12px;background:var(--sun)}
+.toc li.redo>a>i:empty::before{width:12px;height:12px;box-sizing:border-box;background:none;border:1.5px solid var(--ink2)}
+.toc li.on>a>i:empty::before{width:12px;height:12px;border:0;background:var(--sun)}
 .toc li ol{padding-inline-start:30px;padding-bottom:8px}
 .toc li ol a{min-height:44px;font-size:17px}
 .toc [aria-current]{color:var(--ink)!important;font-weight:600}
