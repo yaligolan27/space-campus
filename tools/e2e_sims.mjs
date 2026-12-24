@@ -89,7 +89,9 @@ async function look(ch, [W, H]) {
     await ctx.addInitScript(follow); page.on('pageerror', (e) => errors.push(String(e).slice(0, 160))); page.on('console', (m) => { if (m.type() === 'error' && /simulation/.test(m.text())) errors.push(m.text().slice(0, 160)); });
     await page.goto(BASE + '/none'); await page.setContent(`<meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#02040B"><iframe style="display:block;border:0;width:${W}px;height:${H}px;color-scheme:dark" src="${BASE + ch.page}"></iframe>`);
     const stage = await (await page.waitForSelector('iframe')).contentFrame(); await stage.waitForSelector('html.stage'); await page.waitForTimeout(250);
-    const now = () => stage.evaluate(() => {
+    const now = () => stage.evaluate(async () => {
+      /* the controls take their room and the drawing takes what is left of it with the next frame, and a slow machine is late with its frames */
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r))));
       const f = document.querySelector('figure.sim.on') || document.body, c = f.querySelector('.sim-stage canvas'), g = c && c.getContext('2d'), k = f.querySelector('.dk-words>.dk-cap'), n = f.querySelector('.dk-words>.sim-readout');
       const seen = (e) => !!e && getComputedStyle(e).visibility === 'visible' && e.offsetHeight > 0;
       return { id: f.dataset.sim, drawn: !!f.querySelector('.sim-stage canvas, .sim-stage svg'), late: late(), cut: Object.entries(c && c.cutWords || {}).map(([s, n]) => `"${s}" ${n}`).join(', '),
@@ -101,7 +103,7 @@ async function look(ch, [W, H]) {
     for (const { id, state } of ch.shows) {
       await say({ show: id, state, fresh: true });
       /* a photograph, a font and the height of the last line may still be on their way */
-      let at; for (const wait of [110, 300, 900]) { await page.waitForTimeout(wait); at = await now(); if (at.id === id && at.drawn && !at.late && !at.cut) break; }
+      let at; for (const wait of [70, 300, 900]) { await page.waitForTimeout(wait); at = await now(); if (at.id === id && at.drawn && !at.late && !at.cut) break; }
       if (at.late || at.id !== id) {      /* a slow machine */
         await stage.waitForFunction((id) => document.querySelector('figure.sim.on')?.dataset.sim === id && !late(), id, { timeout: 20000 }).catch(() => {});
         await page.waitForTimeout(110); at = await now();

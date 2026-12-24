@@ -2281,7 +2281,7 @@ window.Campus = (function () {
     function at(y) { var T = ctx.getTransform(); if (T.b || T.c || ctx.globalAlpha < 0.05) return; y = (T.f + y * T.d) * tall / ctx.canvas.height; if (y < tall + 60) low = Math.max(low, y); }
     ctx.fillText = function (s, x, y) { at(y + ctx.measureText(s).actualBoundingBoxDescent); return P.fillText.apply(ctx, arguments); };
     ctx.arcTo = function (a, b, c, e) { at(Math.max(b, e)); return P.arcTo.apply(ctx, arguments); };
-    ctx.fillRect = function (x, y, w, h) { if (h < 40) at(y + h); return P.fillRect.apply(ctx, arguments); };
+    ctx.fillRect = function (x, y, w, h) { if (h < 40 && ctx.globalCompositeOperation === 'source-over') at(y + h); return P.fillRect.apply(ctx, arguments); };      /* what rubs out (melt) is not a mark */
     try { draw(); } finally { delete ctx.fillText; delete ctx.arcTo; delete ctx.fillRect; }
     return low;
   }
