@@ -2,10 +2,12 @@
 python3 -I photos.py places <share>    the places behind the case: writes weigh-<place>.png, with the case of case.py laid over each
 python3 -I photos.py drift             the suit, the bag, the wall of the station, the edge of the Earth
 python3 -I photos.py chamber           the wall of the vacuum chamber
-python3 -I photos.py field             the night field behind the mast of tower.py"""
-import math, os, sys
+python3 -I photos.py field             the night field behind the mast of tower.py
+python3 -I photos.py edge              black space above the edge of the Earth, behind the platform of cart.py
+python3 -I photos.py engines           six real engines at work: engine-<name>"""
+import io, math, os, sys
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageCms, ImageDraw, ImageFilter, ImageOps
 IN = os.path.join(os.environ.get('FIG_IN', '/tmp/figures/in'), ''); OUT = os.path.join(os.environ.get('FIG_OUT', '/tmp/figures/out'), '')
 
 # ---------------------------------------------------------------- places: 1300 x 1000, the horizon at 0.36 of the height, like the camera of case.py
@@ -67,4 +69,18 @@ def chamber():
     a = Image.open(IN + 'GRC-1969-C-02599.jpg').convert('RGB'); w, h = a.size; a = a.crop((int(0.42 * w), int(0.05 * h), int(0.80 * w), int(0.52 * h))).filter(ImageFilter.GaussianBlur(1.3))      # a little out of focus and darker, so that what falls before it stands out
     Image.fromarray(np.clip(np.asarray(a).astype(np.float32) * 0.82 * np.array([0.94, 1.0, 1.10]), 0, 255).astype(np.uint8)).save(OUT + 'chamber.png')
 
-if __name__ == '__main__': {'places': lambda: places(float(sys.argv[2])), 'drift': drift, 'chamber': chamber, 'field': field}[sys.argv[1]]()
+def srgb(a, colours):
+    return ImageCms.profileToProfile(a, io.BytesIO(colours), ImageCms.createProfile('sRGB')) if colours else a
+
+def edge():
+    a = Image.open(IN + 'iss051e039977.jpg'); w, h = a.size; colours = a.info.get('icc_profile'); a = a.convert('RGB').crop((int(0.10 * w), int(0.19 * h), int(0.79 * w), int(0.62 * h))).resize((1700, 707), Image.LANCZOS)      # below the Moon that stands in the photograph: here it would look like a ball
+    srgb(a, colours).save(OUT + 'cart-edge.png')
+
+ENGINES = {'f1': ('6527705', (90, 90, 2910, 2205), 1), 'rs25': ('SSC-20240229-s00310', (390, 0, 1650, 965), 1), 'orion': ('art001e001683', (0, 560, 2500, 2460), 1),      # name: the photograph, the part of it, how much lighter
+           'draco': ('iss073e0814070', (1500, 3050, 4700, 5450), 1.5), 'hall': ('PIA23879', (0, 620, 3024, 2900), 1), 'ion': ('PIA04247', (560, 330, 1870, 1330), 1)}
+def engines():
+    for n, (f, box, light) in ENGINES.items():
+        a = Image.open(IN + f + '.jpg'); colours = a.info.get('icc_profile'); a = a.convert('RGB').crop(box); a = srgb(a.resize((960, round(960 * a.height / a.width)), Image.LANCZOS), colours)
+        (a if light == 1 else a.point(lambda v: min(255, round(255 * (v / 255) ** (1 / light))))).save(OUT + 'engine-' + n + '.png'); print(n, a.size)
+
+if __name__ == '__main__': {'places': lambda: places(float(sys.argv[2])), 'drift': drift, 'chamber': chamber, 'field': field, 'edge': edge, 'engines': engines}[sys.argv[1]]()

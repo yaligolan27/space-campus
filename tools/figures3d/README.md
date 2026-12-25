@@ -14,7 +14,8 @@ The pictures live in `campus/assets/ground/`, each with a row in its `credits.js
 | `lift.py` | the goods lift, with the case and the scale of `case.py`: `lift-cage`, `lift-case`, `lift-wall` |
 | `lake.py` | the frozen lake and the stone on its string: `lake-ice`, `lake-stone` |
 | `desk.py` | the sheet of paper, the pin and the pencil: `desk-*` |
-| `photos.py` | places and bodies out of photographs: `weigh-*`, `drift-*`, `chamber` (NASA), `fall-field` (Poly Haven) |
+| `suit.py`, `cart.py` | NASA's suit for work in space, empty: `suit.py` takes it out of NASA's model without its backpack and bends an arm, `cart.py` puts it on its platform: `cart-suit`, `cart-net`, `cart-arm` (six stages of a throw side by side) |
+| `photos.py` | places and bodies out of photographs: `cart-edge`, `engine-*`, `weigh-*`, `drift-*`, `chamber` (NASA), `fall-field` (Poly Haven) |
 | `fetch.py` | brings free lights, models and surfaces of Poly Haven into `FIG_IN` |
 | `pack.py` | PNG to webp in `campus/assets/ground/` |
 
@@ -37,7 +38,8 @@ What has to be in `FIG_IN`:
       python3 fetch.py model cross_pein_hammer stationery_supplies
       python3 fetch.py texture concrete_wall_007 metal_plate wood_table_001 snow_02 rock_surface
 
-- from [images.nasa.gov](https://images.nasa.gov): `as15-87-11849`, `PIA17760`, `iss012e16907`, `s126e008146`, `iss017e009056`, `GRC-1969-C-02599`.
+- from [images.nasa.gov](https://images.nasa.gov): `as15-87-11849`, `PIA17760`, `iss012e16907`, `s126e008146`, `iss017e009056`, `GRC-1969-C-02599`, `iss051e039977`, `6527705`, `SSC-20240229-s00310`, `art001e001683`, `iss073e0814070`, `PIA23879`, `PIA04247`.
+- from [NASA 3D Resources](https://science.nasa.gov/3d-resources/extravehicular-mobility-unit/): the model of the suit, as `emu/emu.glb`. It is packed with Draco, so `suit.py` also needs `pip install DracoPy`.
 
 ## Rules
 

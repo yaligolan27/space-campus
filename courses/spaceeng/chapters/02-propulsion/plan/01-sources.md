@@ -17,6 +17,8 @@
 | s-sail | JAXA (IKAROS, 2010) ו-The Planetary Society (LightSail 2, 2019) | מפרש השמש הראשון בדרך לנוגה; הגבהת האפוגיאה של מסלול סביב כדור הארץ באור בלבד |
 | s-starlink | SpaceX, פרסומים פומביים על מנועי ההול של Starlink | מעבר מקסנון לקריפטון ואחר כך לארגון |
 | s-nyt | The New York Times, התיקון מ-17 ביולי 1969 למאמר המערכת מ-1920 | הפתיחה: "רקטה לא יכולה לפעול בריק" ותיקון הטעות |
+| s-engines | [L3Harris, דף הנתונים של RS-25](https://l3harris.com/sites/default/files/2024-07/l3harris-ar-rs-25-spec-sheet.pdf); [אוניברסיטת פרדו, F-1](https://engineering.purdue.edu/~propulsi/propulsion/rockets/liquids/f1.html); [ESA, ההנעה של מודול השירות של Orion](https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/Orion/European_Service_Module_Propulsion); [Draco](https://en.wikipedia.org/wiki/SpaceX_Draco); [SPT-140](https://en.wikipedia.org/wiki/SPT-140) | הדחף והדחף הסגולי של המנועים האמיתיים שבגרף של `t1-thrust` |
+| s-pics | images.nasa.gov ו-[NASA 3D Resources](https://science.nasa.gov/3d-resources/extravehicular-mobility-unit/) | הצילומים של ההדגמות וחליפת החלל. הרשימה המלאה: `campus/assets/ground/credits.json` |
 | s-eshed | ספרי חיים אשד | **עדיין לא התקבלו.** כשיגיעו לתיקיית החומרים: להשוות מינוח, סדר ודוגמאות, ולעדכן את הפרק |
 
 ## עובדות ומספרים בפרק
@@ -27,6 +29,10 @@
 |---|---|---|
 | נושא 1 | דחף = זרימת מסה כפול מהירות פליטה, ועוד (pₑ − pₐ)·Aₑ | s-sutton |
 | נושא 1 | מנוע היונים של Dawn: 91 אלפיות ניוטון | s-nasa-dawn |
+| נושא 1 | F-1: 6.77 מיליון ניוטון ו-265 שניות ליד הקרקע, כלומר כ-2,600 ק"ג בשנייה ב-2,600 מטר בשנייה | s-engines, חישוב |
+| נושא 1 | RS-25: 2.28 מיליון ניוטון ו-452.3 שניות בריק, כלומר 514 ק"ג בשנייה ב-4,436 מטר בשנייה | s-engines, חישוב |
+| נושא 1 | המנוע הראשי של Orion: 25,700 ניוטון; הדחף הסגולי, 313 שניות, הוא של אותו מנוע במעבורת החלל | s-engines, s-nasa-sts |
+| נושא 1 | Draco: 400 ניוטון, 300 שניות; SPT-140: 0.28 ניוטון, 1,800 שניות ב-4.5 קילוואט | s-engines |
 | נושא 2 | דחף סגולי = מהירות פליטה אפקטיבית חלקי g₀; 316 שניות הם 3.1 ק"מ בשנייה | חישוב |
 | נושא 2 | ליד הקרקע הלחץ בחוץ מוריד את הדחף, ובריק הוא גדל | s-sutton |
 | נושא 2 | הספק סילון = ½·ṁ·vₑ²; מנוע של שלב ראשון מגיע ליותר מגיגה-ואט | חישוב לפי זרימה ומהירות פליטה טיפוסיות; s-sutton |
