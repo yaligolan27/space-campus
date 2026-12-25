@@ -25,6 +25,7 @@
     var out = api.readout();
     api.note('דחף סגולי בריק, טווחים טיפוסיים, בסולם לוגריתמי. הפס: כמה מלוויין של טון אחד צריך להיות דלק כדי לתת לו את שינוי המהירות שבחרתם. לחצו על שורה.');
     api.onState(function (s) { if (s.sel != null) sel = s.sel; if (s.dv) dv.set(s.dv); });
+    api.keeps(function () { return sel; }, function (v) { sel = v; });
     function box() { var nar = cv.w < 520; return { x0: nar ? 12 : 16, x1: cv.w - (nar ? 118 : 150), y0: 16, y1: cv.h - 74 }; }
     api.drag(cv, { tap: true, start: function (x, y) { var o = box(), k = Math.floor((y - o.y0) / ((o.y1 - o.y0) / FAM.length)); if (k >= 0 && k < FAM.length) { sel = k; api.redraw(); } return false; } });
     api.onDraw(function () {
@@ -63,7 +64,7 @@
     var out = api.readout();
     api.note('הספק הסילון הוא חצי הדחף כפול מהירות הפליטה. כאן 55% מההספק החשמלי הופך להספק סילון. הנקודות: מנועים אמיתיים, כל אחד בהספק שלו.');
     api.onState(function (s) { if (s.p) pw.set(s.p); if (s.isp) isp.set(s.isp); });
-    function box() { return { x0: 54, x1: cv.w - 20, y0: 20, y1: cv.h - 40, xmin: 200, xmax: 10000, xlog: true, ymin: 0.001, ymax: 10, ylog: true }; }
+    function box() { return { x0: 54, x1: cv.w - 24, y0: 20, y1: cv.h - 40, xmin: 200, xmax: 10000, xlog: true, ymin: 0.001, ymax: 20, ylog: true }; }
     var hand = api.grab(cv, [{ at: function () { var P = H.plot(box()); return [P.X(isp.value), P.Y(2 * ETA * pw.value / (isp.value * H.G0))]; },
       set: function (x) { isp.set(H.tidy2(H.plot(box()).XI(x))); } }], { hint: 'גררו את הנקודה לאורך הקו' });
     api.onDraw(function () {

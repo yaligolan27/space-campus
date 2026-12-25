@@ -2,29 +2,39 @@
    and a map also as a globe.
      node tools/e2e_sims.mjs                          every chapter      after: bash tools/build_web.sh
      node tools/e2e_sims.mjs spaceeng/04 apollo/02    only these chapters
-     … --size 400x300                                 another size of the picture, instead of the three below
+     … --size 400x300                                 another size of the picture, instead of the seven below
      … --shots <dir>                                  a picture of every drawing that fails (with --all, of every drawing)
+     … --part 1/2                                     half of the work, and 2/2 the other half: two machines at the same time
      … --rooms                                        no check: measures how many rows of its sheet every drawing of these chapters
                                                       leaves empty and writes it to sims/rooms.json (after it: build again). A few
                                                       minutes for a chapter; with --only t1-find,t2-map only these drawings, in seconds
-   What is checked, beside the words on a small phone, on a wide place of a computer, and beside the text of a study page (400×544,
-   on paper, with its caption under it):
+   What is checked, in the low place above the words of a phone (390×224: the phone lay on its side when the drawings were built, and was
+   turned) and beside them on a phone that lies on its side (359×298), on the whole screen of a small phone behind them (360×262), above
+   the words of a tablet that stands (738×330), in an article on a computer (760×430), and beside the text of a study page, on paper and
+   with its caption under it, in an ordinary window (400×544) and in a low one (400×411):
      1. the drawing comes, and nothing fails in it
      2. no word of it is cut at the edge of its picture. engine/campus.js gives a low picture the height its last line needs (room()),
         and the page of the stage moves in what stands at the very edge (tools/build_hub_apollo.py), so a drawing that fails here
         writes outside its own picture: its layout is wrong at that width
-     3. a drawing that is shown again stays as it is. It may be drawn smaller for the sake of its last line, but once, and never past
-        the width under which it stands one thing under the other: there it would lay itself out anew, in front of the reader
+     3. a drawing that is shown again stays as it is, also after its globe was open. It may be drawn smaller for the sake of its last line, but
+        once, and never past the width under which it stands one thing under the other: there it would lay itself out anew, in front of the reader
      4. the sign of a number (15%, 30°, +7) is on its own side of the number, and its unit in Hebrew comes after it; and what is asked
         for as a colour is one
      5. beside the text its caption is seen, whole. A hand that moves the drawing gets its numbers instead, and with the next
         thing that the text shows the caption is back
      6. beside the text a drawing stands on its controls (stand() in engine/campus.js), and the rows of its sheet that were measured
         as empty are empty. A drawing that was changed since then is measured again, with --rooms
-     7. a line of buttons with no room for all of them rolls by itself to the one that the text has just pressed (lines() there) */
+     7. a line of buttons with no room for all of them rolls by itself to the one that the text has just pressed (lines() there)
+     8. no two words of a drawing stand on each other
+     9. from a low place a drawing that is opened on the whole screen takes the form of that place, higher than it was (turn() in engine/campus.js),
+        and what a hand has set stays as it was set: there, and when it is closed again. What no control holds, a point that is dragged or
+        a step that was reached with a button, the drawing keeps by itself (api.keeps)
+    10. on a small canvas of its own, on paper and at night: a line stops around the letters of a word, whichever of them is drawn first, and what is
+        laid on a word stays on it (EMBED_JS in tools/build_hub_apollo.py) */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { cpus } from 'node:os';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -33,7 +43,8 @@ const { chromium } = require('playwright');
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)), 'dist');
 const args = process.argv.slice(2), take = (name, n) => { const i = args.indexOf(name); return i < 0 ? '' : args.splice(i, n)[n - 1]; };
 const SHOTS = take('--shots', 2), SIZE = take('--size', 2), ALL = !!take('--all', 1), ROOMS = !!take('--rooms', 1), ONLY = take('--only', 2);
-const SIZES = (SIZE ? [SIZE] : ['360x262', '760x430', '400x544']).map((s) => s.split('x').map(Number));
+const [PART, PARTS] = (take('--part', 2) || '1/1').split('/').map(Number);
+const SIZES = (SIZE ? [SIZE] : ['390x224', '359x298', '360x262', '738x330', '760x430', '400x544', '400x411']).map((s) => s.split('x').map(Number));
 if (SHOTS) await mkdir(SHOTS, { recursive: true });
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -79,10 +90,11 @@ const follow = () => {
       const m = this.measureText(s), out = Math.max(T.f / T.d + y + m.actualBoundingBoxDescent - c.height / T.d, m.actualBoundingBoxAscent - y - T.f / T.d,
         T.e / T.a + x + m.actualBoundingBoxRight - c.width / T.a, m.actualBoundingBoxLeft - x - T.e / T.a);
       if (out > 1.5) (c.cutWords = c.cutWords || {})[s.slice(0, 30)] = Math.round(out);
+      if (this.globalAlpha > 0.35 && s.trim()) (c.words = c.words || []).push([s, T.e / T.a + x - m.actualBoundingBoxLeft, T.f / T.d + y - m.actualBoundingBoxAscent, T.e / T.a + x + m.actualBoundingBoxRight, T.f / T.d + y + m.actualBoundingBoxDescent]);
     }
     return most === undefined ? write.call(this, s, x, y) : write.call(this, s, x, y, most);
   };
-  P.clearRect = function (x, y, w, h) { if (w * h > 20000) { this.canvas.cutWords = {}; this.canvas.turned = {}; this.canvas.odd = {}; } return clear.call(this, x, y, w, h); };
+  P.clearRect = function (x, y, w, h) { if (w * h > 20000) { this.canvas.cutWords = {}; this.canvas.turned = {}; this.canvas.odd = {}; this.canvas.words = []; } return clear.call(this, x, y, w, h); };
   /* what is not a colour ("#2580C48830") is passed over by the browser, and the thing comes in the colour before it */
   const known = new Map(), colour = (v) => { if (typeof v !== 'string') return !!v; if (!known.has(v)) known.set(v, CSS.supports('color', v)); return known.get(v); };
   for (const k of ['fillStyle', 'strokeStyle']) {
@@ -95,6 +107,20 @@ const waits = () => {
   window.late = () => {
     const f = document.querySelector('figure.sim.on'), c = f && f.querySelector('.sim-stage canvas'); if (!c || !f._api || !f._api.rec.empty) return false;
     return c.waits || !new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer).some((v) => v >>> 24 > 10);
+  };
+};
+
+/* in the page of a chapter: the words of a drawing that stand on each other. The same word twice in one place is its shade */
+const crowd = () => {
+  window.crowded = (c) => {
+    const L = c && c.words || [], out = {};
+    L.forEach((a, i) => L.slice(i + 1).forEach((b) => {
+      const w = Math.min(a[3], b[3]) - Math.max(a[1], b[1]), h = Math.min(a[4], b[4]) - Math.max(a[2], b[2]); if (w < 3 || h < 2) return;
+      if (a[0] === b[0] && Math.abs(a[1] - b[1]) < 3 && Math.abs(a[2] - b[2]) < 3) return;
+      const part = h / Math.min(a[4] - a[2], b[4] - b[2]), area = w * h / Math.min((a[3] - a[1]) * (a[4] - a[2]), (b[3] - b[1]) * (b[4] - b[2]));
+      if (part > 0.25 && area > 0.06) out[`"${a[0].slice(0, 24)}" and "${b[0].slice(0, 24)}" ${Math.round(w)}×${Math.round(h)}`] = 1;
+    }));
+    return Object.keys(out).slice(0, 4).join(', ');
   };
 };
 
@@ -135,7 +161,7 @@ async function measure(ch) {
   const used = {}, ids = ONLY ? ch.ids.filter((id) => ONLY.split(',').includes(id)) : ch.ids; if (!ids.length) return;
   for (const of of PLACES) {
     const [W, H] = of;
-    const ctx = await browser.newContext({ viewport: { width: W, height: H }, reducedMotion: 'reduce', locale: 'he-IL' }); await ctx.addInitScript(waits); const page = await ctx.newPage();
+    const ctx = await browsers[0].newContext({ viewport: { width: W, height: H }, reducedMotion: 'reduce', locale: 'he-IL' }); await ctx.addInitScript(waits); const page = await ctx.newPage();
     const say = (m) => page.evaluate((m) => document.querySelector('iframe').contentWindow.postMessage(m, '*'), { campusStage: 1, ms: 0, cap: true, ...m });
     await page.goto(BASE + '/none'); await page.setContent(`<body style="margin:0"><iframe style="display:block;border:0;width:${W}px;height:${H}px;color-scheme:dark" src="${BASE + ch.page}"></iframe>`);
     const stage = await (await page.waitForSelector('iframe')).contentFrame(); await stage.waitForSelector('html.stage'); await page.waitForTimeout(250);
@@ -172,26 +198,30 @@ async function measure(ch) {
   await writeFile(file, '{\n' + ['widths', ...list].map((id) => JSON.stringify(id) + ': ' + JSON.stringify(all[id])).join(',\n') + '\n}\n'); console.log(`${ch.name}: ${list.length} of ${ch.ids.length} drawings leave rows empty`);
 }
 
-const browser = await chromium.launch(), started = Date.now(), TURN = [480, 560];      /* TURN: SMALL in engine/campus.js */
+/* a few browsers side by side: one browser puts the frames of all its pages on the screen one after the other, and most of the machine would stand idle */
+const browsers = await Promise.all(Array.from({ length: ROOMS ? 1 : Math.max(1, Math.min(4, cpus().length - 1)) }, () => chromium.launch()));
+const started = Date.now(), TURN = [480, 560];      /* TURN: SMALL in engine/campus.js */
 let count = 0;
 if (ROOMS) {
   const q = chapters.slice(); await Promise.all([0, 1, 2].map(async () => { while (q.length) await measure(q.shift()); }));
-  await browser.close(); server.close(); console.log(Math.round((Date.now() - started) / 1000) + ' seconds. Now: bash tools/build_web.sh'); process.exit(0);
+  await browsers[0].close(); server.close(); console.log(Math.round((Date.now() - started) / 1000) + ' seconds. Now: bash tools/build_web.sh'); process.exit(0);
 }
-async function look(ch, [W, H]) {
-  const study = H > W && H >= 400, phone = W < 700 && !study;
-  const errors = [], ctx = await browser.newContext({ viewport: { width: W, height: H }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce', locale: 'he-IL' }), page = await ctx.newPage(), name = ch.name + ', ' + W + '×' + H;
+async function look(browser, ch, [W, H]) {
+  const study = H > W && H >= 400, phone = W < 700 && !study, low = W >= 300 && W < 560 && H - (H >= 400 ? 140 : W < 375 && H >= 260 ? 72 : 50) < 0.68 * W;      /* low: the places of lies() in engine/campus.js that are narrower than a drawing's sheet: opened, it has another form there */
+  const from = W === 390 ? [844, 390] : [W, H];      /* a phone that is turned: its drawings were built for a wide place, and the low one came later */
+  const errors = [], ctx = await browser.newContext({ viewport: { width: from[0], height: from[1] }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce', locale: 'he-IL' }), page = await ctx.newPage(), name = ch.name + ', ' + W + '×' + H;
   const say = (m) => page.evaluate((m) => document.querySelector('iframe').contentWindow.postMessage(m, '*'), { campusStage: 1, ms: 0, ...(study ? { day: true, cap: true } : {}), ...m });
   try {
-    await ctx.addInitScript(waits); await ctx.addInitScript(follow); page.on('pageerror', (e) => errors.push(String(e).slice(0, 160))); page.on('console', (m) => { if (m.type() === 'error' && /simulation/.test(m.text())) errors.push(m.text().slice(0, 160)); });
-    await page.goto(BASE + '/none'); await page.setContent(`<meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#02040B"><iframe style="display:block;border:0;width:${W}px;height:${H}px;color-scheme:dark" src="${BASE + ch.page}"></iframe>`);
+    await ctx.addInitScript(waits); await ctx.addInitScript(follow); await ctx.addInitScript(crowd); if (low) await ctx.addInitScript(holds); page.on('pageerror', (e) => errors.push(String(e).slice(0, 160))); page.on('console', (m) => { if (m.type() === 'error' && /simulation/.test(m.text())) errors.push(m.text().slice(0, 160)); });
+    await page.goto(BASE + '/none'); await page.setContent(`<meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#02040B"><iframe style="display:block;border:0;width:${from[0]}px;height:${from[1]}px;color-scheme:dark" src="${BASE + ch.page}"></iframe>`);
     const stage = await (await page.waitForSelector('iframe')).contentFrame(); await stage.waitForSelector('html.stage'); await page.waitForTimeout(250);
+    if (from[0] !== W) { await say({ ready: ch.ids }); await page.waitForTimeout(250); await page.setViewportSize({ width: W, height: H }); await page.evaluate(([w, h]) => { const f = document.querySelector('iframe'); f.style.width = w + 'px'; f.style.height = h + 'px'; }, [W, H]); await page.waitForTimeout(250); }
     const now = () => stage.evaluate(async (study) => {
       /* the controls take their room and the drawing takes what is left of it with the next frame, and a slow machine is late with its frames */
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r))));
       const f = document.querySelector('figure.sim.on') || document.body, c = f.querySelector('.sim-stage canvas'), g = c && c.getContext('2d'), k = f.querySelector('.dk-words>.dk-cap'), n = f.querySelector('.dk-words>.sim-readout');
       const seen = (e) => !!e && getComputedStyle(e).visibility === 'visible' && e.offsetHeight > 0;
-      return { id: f.dataset.sim, drawn: !!f.querySelector('.sim-stage canvas, .sim-stage svg'), late: late(), cut: Object.entries(c && c.cutWords || {}).map(([s, n]) => `"${s}" ${n}`).join(', '),
+      return { id: f.dataset.sim, drawn: !!f.querySelector('.sim-stage canvas, .sim-stage svg'), late: late(), cut: Object.entries(c && c.cutWords || {}).map(([s, n]) => `"${s}" ${n}`).join(', '), over: crowded(c),
         w: c ? c.clientWidth : 0, z: g ? c.width / c.clientWidth / g.getTransform().a : 1,      /* z: how much smaller than its own size it is drawn */
         sign: [...f.querySelectorAll('.ctl-val bdi')].filter((b) => b.nextSibling && /^[°%]/.test(b.nextSibling.data)).map((b) => b.textContent).concat(Object.keys(c && c.turned || {})).join(', '), odd: Object.keys(c && c.odd || {}).join(', '),
         cap: !k ? 'it has none' : !seen(k) ? 'it is not seen' : k.getBoundingClientRect().bottom > innerHeight + 1 ? 'it is cut' : '', told: seen(n) && !!n.textContent.trim(), stands: stands(f, c, g), away: away(f) };
@@ -212,9 +242,9 @@ async function look(ch, [W, H]) {
       }
       function paper(f) { if (!f._paper) { const p = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); p.fillStyle = f._api.colors.bg; p.fillRect(0, 0, 1, 1); f._paper = new Uint32Array(p.getImageData(0, 0, 1, 1).data.buffer)[0]; } return f._paper; }
     }, study);
-    const missing = [], cut = [], moves = [], signs = [], odd = [], caps = [], feet = [], gone = [];
+    const missing = [], cut = [], over = [], moves = [], signs = [], odd = [], caps = [], feet = [], gone = [];
     const note = (at, what) => {
-      if (at.cut) cut.push(what + ': ' + at.cut); if (at.sign) signs.push(what + ': ' + at.sign); if (at.odd) odd.push(what + ': ' + at.odd);
+      if (at.cut) cut.push(what + ': ' + at.cut); if (at.over) over.push(what + ': ' + at.over); if (at.sign) signs.push(what + ': ' + at.sign); if (at.odd) odd.push(what + ': ' + at.odd);
       if (study && at.cap) caps.push(what + ': ' + at.cap); if (at.stands) feet.push(what + ': ' + at.stands); if (at.away) gone.push(what + ': ' + at.away);
     };
     for (const { id, state } of ch.shows) {
@@ -227,14 +257,17 @@ async function look(ch, [W, H]) {
       }
       const what = id + (state ? ' ' + JSON.stringify(state) : ''); count++;
       if (at.id !== id || !at.drawn || at.late) missing.push(what); else note(at, what);
-      if (SHOTS && (ALL || at.cut || !at.drawn)) await page.screenshot({ path: join(SHOTS, `${ch.name.replace('/', '-')}-${W}-${what.replace(/[^\w.-]+/g, '_').slice(0, 70)}.jpg`), type: 'jpeg', quality: 80 });
-      if (at.id === id && await stage.evaluate(turned, 1)) { await page.waitForTimeout(30); note(await now(), what + ' as a globe'); await stage.evaluate(turned, 0); }      /* a map that has a 2D/3D switch */
+      if (SHOTS && (ALL || at.cut || at.over || !at.drawn)) await page.screenshot({ path: join(SHOTS, `${ch.name.replace('/', '-')}-${W}-${what.replace(/[^\w.-]+/g, '_').slice(0, 70)}.jpg`), type: 'jpeg', quality: 80 });
+      if (at.id === id && await stage.evaluate(turned, 1)) {      /* a map that has a 2D/3D switch. The globe is looked at too (room()), and if its last line needs a taller sheet, the map comes back smaller than it was */
+        await page.waitForTimeout(30); note(await now(), what + ' as a globe'); if (!state) await stage.evaluate(() => document.querySelector('figure.sim.on')._api.rec.rooms.forEach((r) => r())); await stage.evaluate(turned, 0);
+      }
       if (state || !at.drawn) continue;
       await say({ show: id }); await say({ show: id }); await page.waitForTimeout(40);
-      const z = (await now()).z; if (Math.abs(z - at.z) > 0.01 || TURN.some((w) => at.w < w && at.w * z >= w)) moves.push(`${id}: ${at.w} px wide, drawn ${at.z.toFixed(2)} times smaller, and then ${z.toFixed(2)}`);
+      const z = (await now()).z; if (Math.abs(z - at.z) > 0.01 || !low && TURN.some((w) => at.w < w && at.w * z >= w)) moves.push(`${id}: ${at.w} px wide, drawn ${at.z.toFixed(2)} times smaller, and then ${z.toFixed(2)}`);
     }
     check(name + ': every drawing comes', !missing.length, missing.join(' | '));
     check(name + ': no word is cut at the edge', !cut.length, '\n        ' + cut.join('\n        '));
+    check(name + ': no word stands on another', !over.length, '\n        ' + over.join('\n        '));
     check(name + ': what is shown again stays as it is', !moves.length, moves.join(' | '));
     check(name + ': a number, its sign and its unit are in order', !signs.length, signs.join(' | '));
     check(name + ': every colour is a colour', !odd.length, odd.join(' | '));
@@ -251,14 +284,81 @@ async function look(ch, [W, H]) {
         const z = await now(); check(name + ': a touch brings its numbers, and the next thing shown brings the caption back', a.told && !!a.cap && !z.told && !z.cap, id + ' ' + JSON.stringify([a.told, a.cap, z.told, z.cap])); break;
       }
     }
+    if (low) check(name + ': opened on the whole screen a drawing is higher, and what a hand has set stays', ...await opened(ch, page, stage, say));
   } catch (e) { check(name, false, String(e).slice(0, 200)); }
   check(name + ': nothing fails', !errors.length, [...new Set(errors)].join(' | '));
   await ctx.close();
 }
-/* the longest first, three at a time */
-const jobs = chapters.flatMap((c) => SIZES.map((s) => [c, s])).sort((a, b) => b[0].shows.length - a[0].shows.length);
-await Promise.all([0, 1, 2].map(async () => { while (jobs.length) await look(...jobs.shift()); }));
-await browser.close();
+/* in the page of a chapter: what a hand can take hold of in a drawing is kept beside it, for opened() */
+const holds = () => {
+  let C; Object.defineProperty(window, 'Campus', { configurable: true, get: () => C, set(v) {
+    const sim = v.sim; C = v;
+    v.sim = (id, fn) => sim(id, function (host, api) {
+      const grab = api.grab, drag = api.drag; host._grabs = []; host._drags = [];
+      api.grab = (cv, list, o) => { host._grabs.push(...list); return grab(cv, list, o); }; api.drag = (cv, h) => { if (!h.handle) host._drags.push([cv, h]); return drag(cv, h); };
+      return fn(host, api);
+    });
+  } });
+};
+/* a hand: every slider to seven tenths of its way, every switch turned, every button pressed, every point moved a little and the drawing itself dragged */
+const hand = () => {
+  const f = document.querySelector('figure.sim.on'), press = (b) => b && b.click();
+  f.querySelectorAll('input[type=range]').forEach((x) => { x.value = +x.min + (x.max - x.min) * 0.7; x.dispatchEvent(new Event('input', { bubbles: true })); });
+  f.querySelectorAll('.sim-btn[aria-pressed]').forEach((b) => { if (!b.closest('.ctl-choice')) press(b); }); press(f.querySelector('.ctl-choice [aria-pressed="false"]')); f.querySelectorAll('.sim-controls .sim-btn:not([aria-pressed])').forEach(press);
+  (f._grabs || []).forEach((h) => { const p = !(h.off && h.off()) && h.at(); if (!p) return; if (h.start) h.start(); h.set(p[0] + 21, p[1] - 14); if (h.end) h.end(); });
+  (f._drags || []).forEach(([cv, h]) => { for (const [u, v] of [[0.5, 0.5], [0.3, 0.35], [0.72, 0.62]]) { const x = cv.w * u, y = cv.h * v; if (h.start && h.start(x, y) === false) continue; if (h.move) h.move(x + 34, y - 9); if (h.end) h.end(); } });
+  f._api.redraw();
+};
+/* what the two forms of these say is not the same by design: one names what is outside of its picture, and one has room for fewer bits */
+const OTHER = ['t4-state', 't3-ber'];
+/* a hand sets it; then the place grows to the whole screen, as it does in a lesson, and is low again */
+async function opened(ch, page, stage, say) {
+  const wrong = [], frame = () => stage.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const read = () => stage.evaluate(() => { const f = document.querySelector('figure.sim.on'), c = f.querySelector('.sim-stage canvas'); return { h: c ? c.clientHeight : 0, says: (f.querySelector('.sim-readout') || {}).textContent || '', on: document.querySelectorAll('figure.sim.on').length,
+    set: [...f.querySelectorAll('input[type=range]')].map((x) => (x.value - x.min) / (x.max - x.min)).concat([...f.querySelectorAll('.sim-btn[aria-pressed]')].map((b) => +(b.getAttribute('aria-pressed') === 'true'))) }; });
+  const size = async (full) => {
+    await say({ full }); await page.evaluate((h) => new Promise((r) => requestAnimationFrame(() => { document.querySelector('iframe').style.height = h; r(); })), full ? '600px' : '');      /* within a frame: the drawing meets its new place before the page is told of it */
+    await stage.waitForFunction((full) => innerHeight === 600 === full, full); await frame(); return read();
+  };
+  await page.addStyleTag({ content: 'iframe{height:224px}' }); await page.evaluate(() => { document.querySelector('iframe').style.height = ''; });
+  for (const id of ch.ids) {
+    await say({ show: id, state: null, fresh: true }); await stage.waitForFunction((id) => document.querySelector('figure.sim.on')?.dataset.sim === id, id, { timeout: 20000 });
+    await stage.evaluate(hand);
+    await frame(); const was = await read(), big = await size(true), back = await size(false), same = (a) => a.set.length === was.set.length && a.set.every((v, i) => Math.abs(v - was.set[i]) < 0.01);
+    if (big.on !== 1 || back.on !== 1) wrong.push(id + ': ' + big.on + ' drawings are shown, and then ' + back.on);
+    else if (was.h && big.h < was.h + 20) wrong.push(id + ': ' + was.h + ' px high, and on the whole screen ' + big.h);
+    else if (!same(big) || !same(back)) wrong.push(id + ': ' + [was, big, back].map((x) => x.set.map((v) => +v.toFixed(3)).join(' ')).join(' | '));
+    else if (big.says !== was.says && !OTHER.includes(id)) wrong.push(id + ': it said «' + was.says.slice(0, 90) + '», and on the whole screen «' + big.says.slice(0, 90) + '». Something that a hand moved has no api.keeps');
+  }
+  return [!wrong.length, wrong.join('\n        ')];
+}
+/* no line runs through a word */
+async function crossing(day) {
+  const ctx = await browsers[0].newContext({ viewport: { width: 400, height: 544 }, locale: 'he-IL' }), page = await ctx.newPage(), name = 'a line and a word, ' + (day ? 'on paper' : 'at night');
+  try {
+    await page.goto(BASE + chapters[0].page); await page.waitForSelector('html.stage'); await page.evaluate((day) => window.postMessage({ campusStage: 1, day }, '*'), day); await page.waitForFunction((day) => document.documentElement.classList.contains('day') === day, day);
+    const r = await page.evaluate(async () => {
+      const c = document.createElement('canvas'); c.width = 400; c.height = 120; c.style.cssText = 'position:fixed;left:0;top:0;width:200px;height:60px'; document.body.append(c);
+      const g = c.getContext('2d', { willReadFrequently: true }); g.scale(2, 2); g.font = '700 16px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const word = () => { g.fillStyle = '#808080'; g.fillText('קו ומילה', 100, 30); }, line = () => { g.strokeStyle = '#FF0000'; g.lineWidth = 2; g.beginPath(); g.moveTo(10, 30); g.lineTo(190, 30); g.stroke(); }, plate = () => { g.fillStyle = '#00FF00'; g.fillRect(40, 10, 120, 40); };
+      /* of the row in the middle, between two places: how much of it is still the line, in percents; of the plate: how many pixels are something else */
+      const red = (x, X) => { const D = g.getImageData(x * 2, 60, (X - x) * 2, 1).data; let n = 0; for (let i = 0; i < D.length; i += 4) if (D[i] > 200 && D[i + 1] < 60 && D[i + 2] < 60) n++; return Math.round(n / D.length * 400); };
+      const other = () => { const D = g.getImageData(82, 22, 236, 76).data; let n = 0; for (let i = 0; i < D.length; i += 4) if (D[i] > 9 || D[i + 1] < 246 || D[i + 2] > 9) n++; return n; };
+      const w = g.measureText('קו ומילה').width / 2 - 2, out = {}, scene = async (...parts) => { g.clearRect(0, 0, 200, 60); parts.forEach((f) => f()); await new Promise((r) => setTimeout(r)); };
+      await scene(word, line); out.under = red(100 - w, 100 + w); out.beside = Math.min(red(12, 92 - w), red(108 + w, 188)); await scene(line, word); out.over = red(100 - w, 100 + w);
+      await scene(word, line, plate); out.plate = other(); c.remove(); return out;
+    });
+    check(name + ': the line stops around the letters, and what is laid on them stays', r.under < 35 && r.over < 35 && r.beside > 95 && !r.plate, JSON.stringify(r));
+  } catch (e) { check(name, false, String(e).slice(0, 200)); }
+  await ctx.close();
+}
+await crossing(true); await crossing(false);
+/* the longest first, six at a time in a browser: a page waits more than it works. A part takes every other one of that order, so that all parts are about as long */
+const jobs = chapters.flatMap((c) => SIZES.map((s) => [c, s])).sort((a, b) => b[0].shows.length - a[0].shows.length).filter((_, i) => i % PARTS === PART - 1), all = jobs.length;
+const seconds = () => Math.round((Date.now() - started) / 1000); let done = 0;
+const tell = setInterval(() => console.log(`  ${seconds()} seconds: ${done} of ${all}`), 60000);      /* a run that is stopped in its middle has said how far it came */
+await Promise.all(Array.from({ length: +process.env.HANDS || 6 * browsers.length }, async (_, i) => { while (jobs.length) { await look(browsers[i % browsers.length], ...jobs.shift()); done++; } }));
+clearInterval(tell); await Promise.all(browsers.map((b) => b.close()));
 server.close();
-console.log(`drawings: ${chapters.reduce((n, c) => n + c.ids.length, 0)} of ${chapters.length} chapters, ${count} pictures, ${Math.round((Date.now() - started) / 1000)} seconds. ${pass} passed, ${fail} failed`);
+console.log(`drawings: ${chapters.reduce((n, c) => n + c.ids.length, 0)} of ${chapters.length} chapters${PARTS > 1 ? `, part ${PART} of ${PARTS}` : ''}, ${count} pictures, ${seconds()} seconds. ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

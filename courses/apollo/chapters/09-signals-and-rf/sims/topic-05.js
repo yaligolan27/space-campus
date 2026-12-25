@@ -56,7 +56,7 @@
       return cache;
     }
     function lay() {
-      var w = cv.w, h = cv.h, x0 = N ? 34 : 40, x1 = w - 14, f = h / 300, cy0 = 196 * f;
+      var w = cv.w, h = cv.h, x0 = N ? 34 : 40, x1 = w - 14, f = h / (cv.low ? 380 : 300), cy0 = 196 * f;      /* in a low place the three rows are lower, and the sum keeps its height */
       return { w: w, h: h,
         T: H.axes({ x0: x0, y0: 8 * f, x1: x1, y1: 50 * f }, [0, LEN], [-1.6, 1.6]),
         R: H.axes({ x0: x0, y0: 58 * f, x1: x1, y1: 108 * f }, [0, LEN], [-2.6, 2.6]),
@@ -91,7 +91,7 @@
       /* the sum at every shift seen so far */
       var S = g.S;
       H.frame(ctx, S, C, { yt: [10, 20, 30] });
-      H.ticks(ctx, S, C, N ? [0, 50, 97] : [0, 20, 40, 60, 80, 97], null, [0, 10, 20, 30], null);
+      H.ticks(ctx, S, C, N ? [0, 50, 97] : [0, 20, 40, 60, 80, 97], null, S.b.y1 - S.b.y0 < 90 ? [0, 30] : [0, 10, 20, 30], null);
       for (k = 0; k < SHIFTS; k++) if (seen[k]) {
         var c = d.c[k];
         ctx.save(); ctx.fillStyle = k === s ? C.you : C.a + 'cc'; var ya = S.Y(0), yb = S.Y(K.clamp(c, -14, 36));
@@ -121,6 +121,7 @@
     var out = api.readout();
     api.note('יחס האות לרעש כאן נמדד בכל שבב. הקוד חוזר על עצמו בלי הפסקה, וכל ביט שלו (שבב) נשלח כפלוס או מינוס A. לכל שבב נוסף רעש בעוצמה 1. הקורלציה מחושבת על מחזור אחד של הקוד, וגובהה מוצג ביחידות של עוצמת הרעש שלה.');
     api.onState(function (s) { if (s.n != null) len.set(+s.n); if (s.snr != null) snr.set(s.snr); });
+    api.keeps(function () { return seed; }, function (v) { seed = v; });
     function data() {
       var n = +len.value, key = n + ':' + snr.value + ':' + seed;
       if (cache && cache.key === key) return cache;
@@ -156,7 +157,7 @@
       H.ticks(ctx, S, C, [0, d.n], function (v) { return fmt(v); }, [0, Math.max(5, Math.round(S.yr[1] / 5) * 5 - 5)], null);
       var found = d.best === d.d;
       if (found) { K.dot(ctx, S.X(d.d), S.Y(d.c[d.d]), 5, C.you); K.tag(ctx, 'האות', S.X(d.d) + 10, S.Y(d.c[d.d]) + 2, C.you, K.SMALL, 'left', true); }
-      else { K.line(ctx, S.X(d.d), S.b.y0, S.X(d.d), S.b.y1, C.you + '88', 1, [3, 3]); K.tag(ctx, 'כאן מסתתר האות', S.X(d.d) + 8, S.b.y0 + 12, C.you, K.SMALL, 'left', true); }
+      else { K.line(ctx, S.X(d.d), S.b.y0, S.X(d.d), S.b.y1, C.you + '88', 1, [3, 3]); K.tag(ctx, 'כאן מסתתר האות', S.X(d.d) + 8, S.b.y0 + 30, C.you, K.SMALL, 'left', true); }
       K.text(ctx, 'הקורלציה בכל הזזה (ביחידות של הרעש)', S.b.x1 - 4, S.b.y0 + 10, C.muted, K.SMALL, 'right', true);
       K.text(ctx, 'הזזה (שבבים)', S.b.x0 + 2, S.b.y1 + 24, C.muted, K.SMALL, 'left', true);
       hand.paint(ctx);
@@ -209,7 +210,7 @@
       steps(ctx, R, d.x, 0, C.muted, 1.3);
       K.text(ctx, 'האות שהתקבל', R.b.x0 + 4, R.b.y1 - 8, C.muted, K.SMALL, 'left', true);
       H.frame(ctx, S, C, { yt: [10, 20, 30] });
-      H.ticks(ctx, S, C, N ? [0, 50, 97] : [0, 20, 40, 60, 80, 97], null, [0, 10, 20, 30], null);
+      H.ticks(ctx, S, C, N ? [0, 50, 97] : [0, 20, 40, 60, 80, 97], null, S.b.y1 - S.b.y0 < 90 ? [0, 30] : [0, 10, 20, 30], null);
       K.line(ctx, S.X(dl.value), S.b.y0, S.X(dl.value), S.b.y1, C.you, 1.2, [4, 3]);
       if (two) K.line(ctx, S.X(d2), S.b.y0, S.X(d2), S.b.y1, C.b, 1.2, [4, 3]);
       var xs = []; for (k = 0; k < SHIFTS; k++) xs.push(k);

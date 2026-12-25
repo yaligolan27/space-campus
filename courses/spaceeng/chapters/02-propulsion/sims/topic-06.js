@@ -110,13 +110,19 @@
       ctx.clearRect(0, 0, w, h);
       if (nar) K.text(ctx, 'שינוי מהירות: ' + K.fmt(m.dv) + ' מ/ש, מסה יבשה: ' + K.fmt(m.dry) + ' ק"ג', w - 12, 14, C.text, K.SMALL, 'right', true);
       else K.text(ctx, m.n + ': שינוי מהירות של ' + K.fmt(m.dv) + ' מטר בשנייה, ' + K.fmt(m.dry) + ' ק"ג יבש', w - 10, 14, C.text, K.SMALL, 'right', true);
-      var top = nar ? 30 : 34, rh = (h - top - (nar ? 2 : 8)) / ENG.length, nameW = nar ? 0 : 150, bx0 = 12, bx1 = w - 12 - nameW;
+      var top = nar ? 30 : 34, flat = cv.low, rh = (h - top - (nar ? 2 : 8)) / ENG.length, nameW = nar ? 0 : flat ? 122 : 150, bx0 = 12, bx1 = w - 12 - nameW;
       ENG.forEach(function (e, k) {
         var r = judge(e, m), y = top + k * rh, col = r.ok === 2 ? C.ok || C.c : r.ok === 1 ? C.b : (C.bad || C.d);
         if (!nar) K.text(ctx, e[0], w - 12, y + rh * 0.35, C.text, K.LABEL, 'right', true);
         var pct = r.prop / m.dry * 100, fuel = (r.ok === 2 ? '✓ ' : r.ok === 1 ? '~ ' : '✗ ') + (pct > 300 ? 'דלק: יותר מפי 3 מהמסה היבשה' : 'דלק: ' + H.mass(r.prop) + ' (' + K.fmt(pct, pct < 10 ? 1 : 0) + '%)');
         /* phone: the name and the fuel on one line, a thin bar, and the reason under it */
         var low = rh < 50, by = nar ? y + 17 : y + rh * (low ? 0.1 : 0.18), bh = nar ? 4 : low ? 8 : 12, frac = K.clamp(r.prop / (3 * m.dry), 0, 1), bw = (bx1 - bx0) * frac;
+        if (flat) {
+          var fx = bx1 - 138; bw = (fx - bx0) * frac;
+          H.rect(ctx, bx0, y + 4, fx - bx0, 8, C.line + '33'); H.rect(ctx, fx - bw, y + 4, Math.max(2, bw), 8, col + 'cc');
+          K.text(ctx, fuel, bx1, y + 8, col, K.SMALL, 'right', true); K.text(ctx, r.short || r.why, bx1, y + 22, C.muted, K.NUMS, 'right', true);
+          return;
+        }
         H.rect(ctx, bx0, by, bx1 - bx0, bh, C.line + '33');
         H.rect(ctx, bx1 - bw, by, Math.max(2, bw), bh, col + 'cc');
         if (nar) { K.text(ctx, e[0], bx1, y + 8, C.text, K.SMALL, 'right', true); K.text(ctx, fuel, bx0, y + 8, col, K.SMALL, 'left', true); }

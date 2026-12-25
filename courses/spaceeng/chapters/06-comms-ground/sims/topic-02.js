@@ -11,14 +11,14 @@
      1. The same power over a sheet that grows with the distance.
      ===================================================================================== */
   Campus.sim('t2-spread', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), d = 2155, t = 0;
+    var C = api.colors, cv = L.canvas(api, 0.6), d = 2155, t = 0;
     var s = L.log(api, { label: 'מרחק', min: 700, max: 400000, value: 2155, format: function (v) { return K.fmt(v, 0) + ' ק"מ'; }, onInput: function (v) { d = v; } });
     var say = L.say(api), view = L.view(api, cv, { yaw: -62, pitch: 20, dist: 11.5, fov: 34, at: [2.4, 0, 0], min: -10, max: 70 });
     api.note('האנטנה כאן פולטת שווה לכל הכיוונים, 10 ואט. היריעה מצוירת תמיד באותו גודל, והמשבצות עליה קטנות ככל שמתרחקים: כל משבצת היא השטח שמילא את כל היריעה ב-700 ק"מ.');
     api.onState(function (q) { if (q.d) { d = q.d; s.set(d); } });
     L.alive(api, function (dt) { t += dt; });
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.64, 0.68), A = G[0], R = G[1], sm = L.small(cv), cam = view(A), k = d / 700, F = 10 / (4 * Math.PI * d * d * 1e6), i, j, X = 5.2, h = 1.75;
+      var ctx = cv.ctx, G = L.split(cv, cv.low ? 0.58 : 0.64, 0.68, 100), A = G[0], R = G[1], sm = L.small(cv), cam = view(A), k = d / 700, F = 10 / (4 * Math.PI * d * d * 1e6), i, j, X = 5.2, h = 1.75;
       ctx.clearRect(0, 0, cv.w, cv.h); S.stars(ctx, cam, { a: 0.6 });
       /* shells that leave the satellite */
       for (i = 0; i < 4; i++) { var u = (t * 0.22 + i / 4) % 1, r = 0.8 + u * 4.4; ctx.save(); ctx.globalAlpha = 0.35 * (1 - u); L.ring3(ctx, cam, [0, 0, 0], [1, 0, 0], r * 0.36, 0, 360, C.a, 1.5); ctx.restore(); }
@@ -33,7 +33,7 @@
       var z = p(0, 1.16); L.pill(ctx, 'אותו הספק, על ' + (k < 1.02 ? 'משבצת אחת' : N.times(k * k) + ' משבצות'), A.x + A.w * 0.5, A.y + A.h - (sm ? 12 : 24), C.a, { 'in': A });
       var P = { x: R.x + (sm ? 14 : 20), w: R.w - (sm ? 28 : 40) }, y = R.y + (sm ? 14 : 70);
       if (!sm) { K.text(ctx, K.fmt(d, 0) + ' ק"מ', R.x + R.w / 2, R.y + 34, C.text, 'bold 24px Assistant, Heebo, sans-serif', 'center', true); }
-      L.rows(ctx, P.x, y + (sm ? 0 : 14), P.w, [['לעומת 700 ק"מ', k < 1.05 ? 'אותו דבר' : 'פי ' + N.times(k * k) + ' פחות', C.b], ['על מטר רבוע אחד', tiny(F), C.you], ['זמן מעוף של אות', d / N.C < 1 ? K.fmt(d / N.C * 1000, 0) + ' אלפיות שנייה' : K.fmt(d / N.C, 1) + ' שניות', C.text]], C, sm ? 24 : 34);
+      L.rows(ctx, P.x, y + (sm ? 0 : 14), P.w, [['לעומת 700 ק"מ', k < 1.05 ? 'אותו דבר' : 'פי ' + N.times(k * k) + ' פחות', C.b], ['על מטר רבוע אחד', tiny(F), C.you], ['זמן מעוף של אות', d / N.C < 1 ? K.fmt(d / N.C * 1000, 0) + ' אלפיות שנייה' : K.fmt(d / N.C, 1) + ' שניות', C.text]], C, cv.low ? 34 : sm ? 24 : 34);
       if (!sm) { var g = L.graph(ctx, { x: R.x + 4, y: R.y + R.h * 0.5, w: R.w - 14, h: R.h * 0.44 }, { x: [700, 400000], y: [1e-6, 1], xlog: 1, ylog: 1, xt: [1000, 10000, 100000], yt: [1, 0.01, 0.0001], fx: function (v) { return K.fmt(v); }, fy: function (v) { return v === 1 ? '1' : '1/' + K.fmt(1 / v); }, xn: 'מרחק, ק"מ', yn: 'כמה נשאר', pad: [54, 26, 10, 36] }, C); L.curve(ctx, L.trace(g, function (x) { return Math.pow(700 / x, 2); }, 700, 400000, 2), C.a, 2); K.dot(ctx, g.X(d), g.Y(1 / k / k), 6, C.you); }
       say('במרחק ' + K.fmt(d, 0) + ' ק"מ' + (k < 1.02 ? ', ישר מעל התחנה, על' : ' אותו הספק מתפזר על שטח גדול פי <b>' + N.times(k * k) + '</b>. על') + ' מטר רבוע נופלים <b>' + tiny(F) + '</b>.');
     });
@@ -43,7 +43,7 @@
      2. A dish gathers the power into a beam.
      ===================================================================================== */
   Campus.sim('t2-dish', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), m = 0.3, f = 8.2, t = 0;
+    var C = api.colors, cv = L.canvas(api, 0.62), m = 0.3, f = 8.2, t = 0;
     var s = L.log(api, { label: 'קוטר הצלחת', min: 0.1, max: 1.5, value: 0.3, format: function (v) { return K.fmt(v * 100, 0) + ' ס"מ'; }, onInput: function (v) { m = v; } });
     var c = api.choice({ label: 'תדר', options: [{ value: '2.2', label: '2.2 ג\'יגה-הרץ' }, { value: '8.2', label: '8.2 ג\'יגה-הרץ' }, { value: '26', label: '26 ג\'יגה-הרץ' }], value: '8.2', onChange: function (v) { f = +v; } });
     var say = L.say(api), Z = 3.4, view = L.view(api, cv, { yaw: 62, pitch: 22, dist: 31, fov: 34, at: [0, 0, 5.6], min: 2, max: 70 });
@@ -62,7 +62,7 @@
       }); N.fade(ctx, A, sm ? 14 : 44);
       /* the pattern: how much goes out at every angle */
       var P = L.graph(ctx, { x: R.x + 4, y: R.y + (sm ? 0 : 30), w: R.w - 12, h: sm ? R.h - 2 : R.h * 0.5 }, { x: [-40, 40], y: [-5, 48], xt: sm ? [-30, 0, 30] : [-40, -20, 0, 20, 40], yt: sm ? [0, 20, 40] : [0, 10, 20, 30, 40], fx: function (v) { return N.sgn(v) + '°'; }, fy: function (v) { return v; }, yn: sm ? null : 'הגבר בדציבלים', xn: sm ? null : 'זווית מהמרכז', pad: [30, sm ? 8 : 26, 10, sm ? 20 : 36] }, C);
-      function pat(v) { var u = 3.2 * v / b, j = Math.abs(u) < 0.02 ? 1 : Math.pow(2 * J1(u) / u, 2); return Math.max(-5, g + N.db(Math.max(j, 1e-6))); } var pts = L.trace(P, pat, -40, 40, 260); L.area(ctx, pts, P.y1, 'rgba(120,200,255,0.22)'); L.curve(ctx, pts, C.a, 2); K.line(ctx, P.x0, P.Y(0), P.x1, P.Y(0), C.b, 1.5, [5, 4]); if (!sm) K.text(ctx, 'בלי צלחת', P.x1 - 4, P.Y(0) - 10, C.b, K.SMALL, 'right', true);
+      function pat(v) { var u = 3.2 * v / b, j = Math.abs(u) < 0.02 ? 1 : Math.pow(2 * J1(u) / u, 2); return g + N.db(Math.max(j, 1e-6)); } var pts = L.trace(P, pat, -40, 40, 260); L.area(ctx, pts, P.y1, 'rgba(120,200,255,0.22)'); L.curve(ctx, pts, C.a, 2); K.line(ctx, P.x0, P.Y(0), P.x1, P.Y(0), C.b, 1.5, [5, 4]); if (!sm) K.text(ctx, 'בלי צלחת', P.x1 - 4, P.Y(0) - 10, C.b, K.SMALL, 'right', true);
       if (!sm) L.rows(ctx, R.x + 22, R.y + R.h * 0.66, R.w - 44, [['רוחב האלומה', K.fmt(b, b < 10 ? 1 : 0) + '°', C.text], ['הגבר', 'פי ' + N.times(x) + ' (' + K.fmt(g, 0) + ' דציבלים)', C.a], ['10 ואט נשמעים כמו', K.fmt(10 * x, 0) + ' ואט', C.you], ['כוונון נדרש, בערך', K.fmt(b / 5, b / 5 < 1 ? 1 : 1) + '°', C.b]], C, 27); else L.pill(ctx, 'פי ' + N.times(x) + ', אלומה ' + K.fmt(b, b < 10 ? 1 : 0) + '°', P.x0 + 8, P.y0 + 14, C.you, { align: 'left', h: 20 });
       say('צלחת של ' + K.fmt(m * 100, 0) + ' ס"מ מרכזת את ההספק <b>פי ' + N.times(x) + '</b> לתוך אלומה של <b>' + K.fmt(b, b < 10 ? 1 : 0) + ' מעלות</b>. על הקרקע זה כתם של ' + K.fmt(km, 0) + ' ק"מ.');
     });
@@ -73,7 +73,7 @@
      3. The narrow beam has to be pointed, while the camera looks elsewhere.
      ===================================================================================== */
   Campus.sim('t2-point', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), at = -170, how = 'fix', run = false, MAX = 62;
+    var C = api.colors, cv = L.canvas(api, 0.62), at = -170, how = 'fix', run = false, MAX = 62;
     var s = api.slider({ label: 'זמן במעבר', min: -280, max: 280, step: 2, value: -170, format: function (v) { return N.sgn(v) + ' שניות'; }, onInput: function (v) { at = v; run = false; } });
     var c = api.choice({ label: 'האנטנה', options: [{ value: 'fix', label: 'צלחת קבועה למטה' }, { value: 'turn', label: 'צלחת שמסתובבת' }, { value: 'wide', label: 'אנטנה רחבה' }], value: 'fix', onChange: function (v) { how = v; } });
     api.button('מעבר שלם', function () { if (L.STILL) return; at = -280; run = true; });
@@ -94,8 +94,8 @@
       }); N.fade(ctx, A, sm ? 14 : 44);
       var P = L.graph(ctx, { x: R.x + 2, y: R.y + (sm ? 0 : 34), w: R.w - 10, h: sm ? R.h - 2 : R.h * 0.56 }, { x: [-280, 280], y: [-6, 40], xt: sm ? [-240, 0, 240] : [-240, -120, 0, 120, 240], yt: [0, 10, 20, 30], fx: function (v) { return N.sgn(v); }, yn: sm ? null : 'האות מעל הרעש, בדציבלים', xn: sm ? null : 'שניות מהרגע הקרוב ביותר', pad: [30, sm ? 8 : 26, 10, sm ? 20 : 36] }, C);
       L.rect(ctx, P.x0, P.Y(N.NEED), P.x1 - P.x0, P.y1 - P.Y(N.NEED), 'rgba(255,110,140,0.12)');
-      ['fix', 'turn', 'wide'].forEach(function (h) { L.curve(ctx, curve(h).map(function (q) { return [P.X(q[0]), P.Y(q[1])]; }), h === 'wide' ? C.b : h === 'turn' ? C.c : C.a, h === how ? 3 : 1.4, h === how ? null : [4, 4]); });
-      K.line(ctx, P.X(at), P.y0, P.X(at), P.y1, 'rgba(255,255,255,0.35)', 1); K.dot(ctx, P.X(at), P.Y(lv), 6, C.you); L.pill(ctx, 'מתחת לזה אין קשר', P.x0 + 8, P.Y(N.NEED) + 13, C.d, { align: 'left', h: 19 });
+      ['fix', 'turn', 'wide'].forEach(function (h) { L.curve(ctx, curve(h).map(function (q) { return P.at(q[0], q[1]); }), h === 'wide' ? C.b : h === 'turn' ? C.c : C.a, h === how ? 3 : 1.4, h === how ? null : [4, 4]); });
+      K.line(ctx, P.X(at), P.y0, P.X(at), P.y1, 'rgba(255,255,255,0.35)', 1); K.dot(ctx, P.X(at), P.Y(lv), 6, C.you); if (cv.low) K.text(ctx, 'אין קשר', P.X(0), P.y1 - 10, C.d, K.SMALL, 'center', true); else L.pill(ctx, 'מתחת לזה אין קשר', at > 0 ? P.x0 + 8 : P.x1 - 8, P.Y(N.NEED) + 13, C.d, { align: at > 0 ? 'left' : 'right', h: 19 });
       var sec = curve(how).filter(function (q) { return q[1] >= N.NEED; }).length * 5;
       if (!sm) L.rows(ctx, R.x + 22, R.y + R.h * 0.73, R.w - 44, [['הצלחת צריכה להביט', K.fmt(o.dish[1], 0) + '° הצידה', C.text], ['האות עכשיו', lv < -20 ? 'אין' : N.sgn(lv, 0) + ' דציבלים', ok ? C.c : C.d], ['קשר לאורך המעבר', N.n(sec / 60, 1) + ' דקות', C.you]], C, 27);
       say((how === 'fix' ? 'צלחת קבועה: ' : how === 'turn' ? 'צלחת שמסתובבת: ' : 'אנטנה רחבה: ') + (ok ? 'יש קשר, ' : 'אין קשר, ') + 'והאות ' + (lv < -20 ? 'לא מגיע' : (Math.abs(lv) < 1.5 ? 'דציבל אחד ' : K.fmt(Math.abs(lv), 0) + ' דציבלים ') + (lv < 0 ? 'מתחת לרעש' : 'מעל הרעש')) + '. לאורך כל המעבר: <b>' + N.n(sec / 60, 1) + ' דקות</b> של קשר.');
@@ -106,13 +106,13 @@
      4. Decibels: multiply by adding. Squares inside squares, every twenty steps are a hundred times more.
      ===================================================================================== */
   Campus.sim('t2-db', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), a = 26, b = 0;
+    var C = api.colors, cv = L.canvas(api, 0.6), a = 26, b = 0;
     var s1 = api.slider({ label: 'הגבר ראשון', min: 0, max: 50, step: 1, value: 26, digits: 0, unit: ' דציבלים', onInput: function (v) { a = v; } });
     var s2 = api.slider({ label: 'הגבר שני', min: 0, max: 50, step: 1, value: 0, digits: 0, unit: ' דציבלים', onInput: function (v) { b = v; } });
     var say = L.say(api); api.note('מספר הנקודות הוא פי כמה האות מתחזק. הריבוע הגדול הוא כל הנקודות יחד, והריבועים שבתוכו הם 1, 100, 10,000 וכן הלאה. בכל 10 דציבלים יש פי עשר נקודות.');
     api.onState(function (q) { if (q.a != null) { a = q.a; s1.set(a); } if (q.b != null) { b = q.b; s2.set(b); } });
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.5, 0.6), A = G[0], R = G[1], sm = L.small(cv), t = a + b, n = N.un(t), side = Math.min(A.w, A.h) - (sm ? 16 : 44), x0 = A.x + (A.w - side) / 2, y0 = A.y + (A.h - side) / 2, sq = Math.sqrt(n), cell = side / sq, i, j, k;
+      var ctx = cv.ctx, G = L.split(cv, 0.5, 0.6, 126), A = G[0], R = G[1], sm = L.small(cv), t = a + b, n = N.un(t), side = Math.min(A.w, A.h) - (sm ? 16 : 44), x0 = A.x + (A.w - side) / 2, y0 = A.y + (A.h - side) / 2, sq = Math.sqrt(n), cell = side / sq, i, j, k;
       ctx.clearRect(0, 0, cv.w, cv.h); L.round(ctx, x0, y0, side, side, 6, 'rgba(255,211,107,0.05)');
       if (cell > 3.4) { var m = Math.ceil(sq - 0.001), c0 = 0; ctx.save(); ctx.fillStyle = C.you; for (j = 0; j < m; j++) for (i = 0; i < m; i++) { if (c0++ >= Math.round(n)) break; var u = side / m; ctx.beginPath(); ctx.arc(x0 + (i + 0.5) * u, y0 + side - (j + 0.5) * u, Math.max(0.9, u * 0.3), 0, 7); ctx.fill(); } ctx.restore(); }
       else { ctx.save(); ctx.fillStyle = 'rgba(255,211,107,0.55)'; ctx.fillRect(x0, y0, side, side); ctx.restore(); }
@@ -120,7 +120,7 @@
       if (cell <= 3.4) L.pill(ctx, N.times(n) + ' נקודות', x0 + side / 2, y0 + side * 0.4, '#fff', { font: K.LABEL, h: 26 });
       var X = R.x + (sm ? 14 : 24), W = R.w - (sm ? 28 : 52), y = R.y + (sm ? 12 : 50);
       if (!sm) { K.text(ctx, 'פי ' + N.times(n), R.x + R.w / 2, y, C.you, 'bold 30px Assistant, Heebo, sans-serif', 'center', true); K.text(ctx, K.fmt(t) + ' דציבלים', R.x + R.w / 2, y + 34, C.text, K.LABEL, 'center', true); y += 84; }
-      L.rows(ctx, X, y, W, [['ההגבר הראשון', 'פי ' + N.times(N.un(a)), C.a], ['ההגבר השני', 'פי ' + N.times(N.un(b)), C.a], ['יחד: מכפילים', 'פי ' + N.times(n), C.you], ['או מחברים', K.fmt(a) + ' ועוד ' + K.fmt(b) + ' הם ' + K.fmt(t), C.c]], C, sm ? 22 : 30);
+      L.rows(ctx, X, y, W, [['ההגבר הראשון', 'פי ' + N.times(N.un(a)), C.a], ['ההגבר השני', 'פי ' + N.times(N.un(b)), C.a], ['יחד: מכפילים', 'פי ' + N.times(n), C.you], ['או מחברים', K.fmt(a) + ' ועוד ' + K.fmt(b) + ' הם ' + K.fmt(t), C.c]], C, cv.low ? 34 : sm ? 22 : 30);
       if (!sm) { var yy = y + 150; [[3, 'פי 2'], [10, 'פי 10'], [20, 'פי 100'], [26, 'הצלחת שלנו'], [50, 'התחנה']].forEach(function (q, i) { var bx = X + W - i * (W / 5); K.text(ctx, String(q[0]), bx - W / 10, yy, t === q[0] ? C.you : C.text, K.LABEL); K.text(ctx, q[1], bx - W / 10, yy + 19, C.muted, K.SMALL, 'center', true); }); }
       say('<b>' + K.fmt(t) + ' דציבלים</b> הם פי <b>' + N.times(n) + '</b>. ' + (b ? 'מכפילים ' + N.times(N.un(a)) + ' ב-' + N.times(N.un(b)) + ', או פשוט מחברים ' + a + ' ועוד ' + b + '.' : 'כל עוד 10 דציבלים הם עוד פי עשר.'));
     });

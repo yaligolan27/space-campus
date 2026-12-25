@@ -2384,8 +2384,27 @@ window.Campus = (function () {
   var ROOM = 390, ZOOM = 1.5;  /* the height the words of a tall one need, and how much smaller than their own size they may get for it */
   var FILL = [0.86, 1.4];      /* a figure that fills a box: how much flatter and how much taller than its own shape it may be drawn */
   var LOW = 210, MOST = 1.7;   /* and no drawing is laid out on a sheet lower than this: under it there is no room for what it holds. MOST: how much smaller it may get so that its last line is seen */
+  var LEAST = 330;             /* the narrowest sheet: on a small phone on its side a figure has less than that, and is shown up to a fifth smaller */
+  var TINY = 120;              /* a place as low as this is one that is not laid out yet: a drawing in a few rows of pixels has negative sizes, and stops */
   var NEAR = 8;                /* beside a text that is read: from the last row of a drawing to its controls */
   var SMALL = [480, 560], FOOT = 16;  /* the widths under which the drawings of the courses stand one thing under the other, and the most that a line at the foot of a drawing may need */
+  /* Above the text of a lesson a phone has a low and wide place for a figure (390 by 224 with its controls, in Safari), and on the whole screen
+     of the same phone the place is tall. A drawing that has a wide form, as on a computer, and a tall one chooses as it is built, and asks
+     flat(): K.narrow() of the courses does. One that asked gets there a sheet of WIDE pixels, which is what a wide form needs, shown smaller.
+     When the place turns from low to tall it is built again (Campus.stage). lies(): the place is so low for its width that the words of the
+     wide form come out larger there than those of the tall one. bar: what the controls take of the height. */
+  var WIDE = 522, building = null;
+  /* a tablet that stands and the article have such places too, only larger: there the same sheet of WIDE pixels, or a little more, is shown larger than it is.
+     STRIP: how high the sheet is there at least, as above the text of a phone. Up to 330px of the place the controls are one line (EMBED_CSS) */
+  var STRIP = 240;
+  function lies() {
+    var w = window.innerWidth || 1000, h = window.innerHeight, bar = h >= 400 ? 140 : w < 375 && h >= 260 ? 72 : 50, on = document.documentElement.classList;
+    return on.contains('stage') && (w < SMALL[1] ? w >= 300 && h - bar < 0.68 * w : h <= 450 && h - (h > 330 ? 140 : 50) < 0.5 * w && !on.contains('full'));
+  }
+  function isTall() { return (window.innerWidth || 1000) < 560 && !lies(); }
+  function flat() { if (building) { building.asks = building.wide = true; building.tall = isTall(); } return lies(); }
+  /* it is not measured now: another drawing is seen (Campus.stage, wake), or the place has just turned and this is the form of the place that was. The page is told of it a moment after the drawing feels it */
+  function aside(rec) { return !!rec.off || !!rec.asks && rec.tall !== isTall() && document.documentElement.classList.contains('stage'); }
   /* how low the words and the small shapes of a drawing reach while it is drawn, on its sheet of this height. What is far under it is meant to be out of sight */
   function lowest(ctx, tall, draw) {
     var P = CanvasRenderingContext2D.prototype, low = 0;
@@ -2399,11 +2418,12 @@ window.Campus = (function () {
   function makeApi(host) {
     var stage = el('div', { class: 'sim-stage' }), controls = el('div', { class: 'sim-controls' });
     host.insertBefore(controls, host.firstChild); host.insertBefore(stage, host.firstChild);
-    var rec = { visible: true, loops: [], sliders: [], home: [], rooms: [], feet: [] }, redraw = null, stateFns = [];
+    var rec = { visible: true, loops: [], sliders: [], ctls: [], turns: [], home: [], rooms: [], fits: [], feet: [] }, redraw = null, stateFns = [];
     live.push(rec);
     var api = {
       host: host, colors: colors, fonts: FONTS, rec: rec,
-      /* aspect = height / width. Returns {el, ctx, w, h}; w and h are CSS pixels and stay current after resize. */
+      /* aspect = height / width. Returns {el, ctx, w, h, low}; w and h are CSS pixels and stay current after resize. low: it stands in the low
+         and wide place above the text of a phone, on a sheet that is wider than its place (sheet() below): what is drawn side by side fits there. */
       canvas: function (aspect) {
         var c = el('canvas'), ctx = c.getContext('2d'), info = { el: c, ctx: ctx, w: 0, h: 0, z: 1 };
         /* a screen reader gets the figure's own caption as the name of the picture (the sliders next to it are real controls) */
@@ -2414,8 +2434,9 @@ window.Campus = (function () {
            (figures that already ask for a tall canvas, 0.8 and up, are left alone). On a short screen (a phone on its side) the
            picture is never taller than the screen. Three device pixels per CSS pixel cost memory and add nothing here, so two at most.
            A resize that changes nothing (the browser bar sliding away while scrolling) does not clear and redraw the canvas. */
-        var lastKey = '', box = [0, 0, 1], foot = 0, fills = host.classList.contains('fill');
-        function sheet(z, f) { foot = f || 0; ctx.setTransform(box[2] / z, 0, 0, box[2] / z, 0, 0); info.w = box[0] * z; info.h = box[1] * z - foot; info.z = z; }
+        var lastKey = '', box = [0, 0, 1], foot = 0, fills = host.classList.contains('fill'), full = 0;      /* full: the picture takes the whole width of a low place, on a sheet that may get this wide */
+        function size(w, h, d) { c.width = w * d; c.height = h * d; c.style.width = w + 'px'; c.style.height = h + 'px'; box = [w, h, d]; }
+        function sheet(z, f) { foot = f || 0; ctx.setTransform(box[2] / z, 0, 0, box[2] / z, 0, 0); info.w = box[0] * z; info.h = box[1] * z - foot; info.z = z; c.sheet = info.w; }      /* c.sheet: the width a drawing sees, for the code that is given only its ctx */
         /* The words of a drawing keep their size, so in a low box its last line may fall under the edge. Looked at when the box
            changes and when the text sets the figure, never under the hand that moves it. Two cures:
            - a line that is written at the very foot of the drawing, wherever that is, gets a few pixels there (foot), which the
@@ -2423,43 +2444,48 @@ window.Campus = (function () {
              smaller each time it is looked at;
            - for any other line the sheet is as tall as it needs, and is shown that much smaller. A small drawing stays small
              (SMALL): past that width a drawing lays itself out anew, as on a wide screen, and would jump in front of the reader.
+             A picture that takes the whole width of a low place is already that wide: it gets narrower instead.
            A drawing that still waits for its photograph has nothing on it, or a word that says so (waits): it is empty, and is
            looked at again as soon as it draws. */
         function room() {
           function low() { c.waits = false; var y = lowest(ctx, box[1] * info.z, redraw); rec.empty = !y || c.waits; return y + 3 - box[1] * info.z; }
-          var most = SMALL.reduce(function (m, w) { return box[0] < w ? Math.min(m, (w - 1) / box[0]) : m; }, MOST);
+          var most = full ? full / box[0] : SMALL.reduce(function (m, w) { return box[0] < w ? Math.min(m, (w - 1) / box[0]) : m; }, MOST);
           for (var i = 0, l, z; redraw && i < 6; i++) {
             l = low(); if (l < 1) return;
             z = info.z;
             if (l < FOOT) { sheet(z, foot + Math.ceil(l)); if (low() < 1) return; sheet(z); }
-            if (z >= most) break;
-            sheet(Math.min(most, z * (1 + 1.5 * (l + 2) / (box[1] * z))));
+            if (z >= most && (!full || z >= ZOOM)) break;
+            if (z >= most) { z = Math.min(ZOOM, z * (1 + (l + 2) / (box[1] * z))); size(Math.floor(full / z), box[1], box[2]); most = z; sheet(z); }
+            else sheet(Math.min(most, z * (1 + 1.5 * (l + 2) / (box[1] * z))));
           }
           if (redraw) redraw();
         }
         /* what a drawing wrote in its foot last time: the drawing clears only the height it was told */
         rec.feet.push(function () { if (!foot) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, c.height - Math.ceil(foot * box[2] / info.z), c.width, c.height); ctx.restore(); });
         function fit() {
+          if (aside(rec)) return;
           var sw = stage.clientWidth || 600, w = sw, z = 1, a = aspect || 0.56, narrow = sw <= 480 && (window.innerWidth || 1000) <= 760;   // a phone, not a narrow side panel on a computer
           if (narrow && a < 0.8) a = Math.min(0.8, a * 1.25);
           var h = Math.round(w * a), vh = viewH();
           rec.shape = a;
           if (fills) {      /* the picture takes the box the page gives it, inside the shapes its drawing was made for */
-            var bh = stage.clientHeight || h, lo = Math.min(a, aspect || 0.56) * FILL[0], hi = Math.max(a, Math.min(a * FILL[1], 1));
+            var bh = Math.max(TINY, stage.clientHeight || h), lo = Math.min(a, aspect || 0.56) * FILL[0], hi = Math.max(a, Math.min(a * FILL[1], 1));
             h = Math.round(Math.min(bh, sw * hi)); w = Math.min(sw, Math.round(h / lo));
             /* a drawing made tall for a phone, in a window that is not: it is laid out on a larger sheet and shown a little smaller,
                because its words keep their size and would otherwise stand on one another */
             if (narrow) z = Math.max(1, Math.min(ZOOM, ROOM / h, 0.9 * sw / w));
-            z = Math.max(z, LOW / Math.max(1, h));
+            z = Math.max(z, LOW / Math.max(1, h), narrow && sw < LEAST ? Math.min(1.25, LEAST / w) : 1);
+            /* above the text of a phone the picture takes the whole width of its place, and not a narrow part in the middle of it */
+            full = (narrow || rec.wide && window.innerWidth >= SMALL[1]) && lies() ? SMALL[rec.wide ? 1 : 0] - 1 : 0; info.low = !!full;
+            if (full) { z = sw > WIDE && !narrow ? Math.max(0.8, STRIP / h, WIDE / sw) : rec.wide ? WIDE / sw : Math.min(z, full / sw); w = Math.min(sw, Math.floor(full / z)); }
           }
           else if (vh < 560 && h > vh - 110) { h = Math.max(200, vh - 110); w = Math.min(sw, Math.round(h / a)); }
           var d = window.devicePixelRatio || 1; if (COARSE && d > 2) d = 2;
           var key = w + 'x' + h + '@' + d; if (key === lastKey) return; lastKey = key;
-          c.width = w * d; c.height = h * d; c.style.width = w + 'px'; c.style.height = h + 'px';
-          box = [w, h, d]; sheet(z); if (fills) room(); else if (redraw) redraw();
+          size(w, h, d); sheet(z); if (fills) room(); else if (redraw) redraw();
         }
         rec.low = function () { return redraw ? lowest(ctx, box[1] * info.z, redraw) / info.z : 0; };      /* where its lowest words end, in the pixels of the screen */
-        fit(); window.addEventListener('resize', fit); info.fit = fit; if (fills) rec.rooms.push(room);
+        fit(); window.addEventListener('resize', fit); info.fit = fit; rec.fits.push(fit); if (fills) rec.rooms.push(room);
         if (fills && window.ResizeObserver) new ResizeObserver(fit).observe(stage);      /* the controls came under the picture, and it has less room */
         return info;
       },
@@ -2475,6 +2501,7 @@ window.Campus = (function () {
         var out = el('output', { class: 'ctl-val', for: id });
         function show(v) {
           var s = String(o.format ? o.format(v) : (+v).toFixed(o.digits == null ? 1 : o.digits)), u = o.unit || '';
+          if (u && !o.format) s = s.replace(/^-?\d{4,}/, function (n) { return n.replace(/\B(?=(\d{3})+$)/g, ','); });      /* 36,000 km. A year has no unit, and no comma */
           out.textContent = '';
           if (u && HEB.test(u) && !HEB.test(s)) { var g = /^[°%]/.test(u) ? 1 : 0; out.setAttribute('dir', 'rtl'); out.appendChild(el('bdi', { dir: 'ltr' }, s + u.slice(0, g))); out.appendChild(document.createTextNode((g ? '' : ' ') + u.slice(g))); }      /* a sign goes with its number: 15%, not %15 */
           else { out.setAttribute('dir', HEB.test(s) ? 'rtl' : 'ltr'); out.textContent = s + (u ? (/^[°%]/.test(u) ? '' : ' ') + u : ''); }
@@ -2487,7 +2514,7 @@ window.Campus = (function () {
         controls.appendChild(el('label', { class: 'ctl', for: id }, [el('span', { class: 'ctl-name' }, o.label || ''), input, out]));
         show(cur()); fillTrack();
         var me = { get value() { return cur(); }, set: function (v) { input.value = fromV(v); fire(); }, el: input };
-        rec.sliders.push(me); rec.home.push(function () { if (Math.abs(cur() - o.value) > 1e-9) me.set(o.value); });
+        rec.sliders.push(me); rec.ctls.push(me); rec.home.push(function () { if (Math.abs(cur() - o.value) > 1e-9) me.set(o.value); });
         return me;
       },
       /* One of several: o = { label, options: [{ value, label }], value, onChange }. */
@@ -2502,7 +2529,7 @@ window.Campus = (function () {
         });
         paint(); controls.appendChild(wrap);
         var me = { get value() { return now; }, set: function (v) { now = v; paint(); if (o.onChange) o.onChange(now); if (redraw) redraw(); } };
-        rec.home.push(function () { if (now !== o.value) me.set(o.value); });
+        rec.ctls.push(me); rec.home.push(function () { if (now !== o.value) me.set(o.value); });
         return me;
       },
       toggle: function (o) {
@@ -2510,7 +2537,7 @@ window.Campus = (function () {
         b.addEventListener('click', function () { on = !on; b.setAttribute('aria-pressed', String(on)); if (o.onChange) o.onChange(on); if (redraw) redraw(); });
         controls.appendChild(b);
         var me = { get value() { return on; }, set: function (v) { on = !!v; b.setAttribute('aria-pressed', String(on)); if (o.onChange) o.onChange(on); if (redraw) redraw(); } };
-        rec.home.push(function () { if (on !== !!o.value) me.set(!!o.value); });
+        rec.ctls.push(me); rec.home.push(function () { if (on !== !!o.value) me.set(!!o.value); });
         return me;
       },
       button: function (label, fn) { var b = el('button', { class: 'sim-btn', type: 'button' }, label); b.addEventListener('click', function () { fn(); if (redraw) redraw(); }); controls.appendChild(b); return b; },
@@ -2662,6 +2689,7 @@ window.Campus = (function () {
           move: function (x, y) { if (Math.abs(x - x0) + Math.abs(y - y0) > 2 || s.touched) set(a0 + (x - x0) * 0.6, b0 + (y - y0) * 0.6); },
           end: function () { stage.classList.remove('orbit-held'); }
         });
+        rec.turns.push({ s: s, paint: function () { stage.classList.toggle('orbit-used', s.touched); } });
         cv.el.addEventListener('dblclick', function () { s.yaw = 0; s.pitch = 0; s.touched = false; stage.classList.remove('orbit-used'); if (redraw) redraw(); });
         cv.el.addEventListener('keydown', function (e) {
           var d = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key];
@@ -2671,6 +2699,9 @@ window.Campus = (function () {
       },
       /* Inline links in the text (<a class="sim-set" data-sim="id" data-state='{"v":7.8}'>) call these handlers. */
       onState: function (fn) { stateFns.push(fn); },
+      /* What a hand sets in the drawing itself and no control holds: a point that was dragged, a row that was pressed, the random numbers of
+         this moment. When the drawing is built again in its other form (Campus.stage) it goes over like the sliders do. Written after the controls */
+      keeps: function (get, set) { rec.ctls.push({ get value() { return JSON.stringify(get()); }, set: function (v) { set(JSON.parse(v)); } }); },
       setState: function (s) { stateFns.forEach(function (f) { f(s); }); if (redraw) redraw(); },
       home: function () { rec.home.forEach(function (f) { f(); }); if (redraw) redraw(); },      /* every slider and button as the figure was first shown */
       /* The same state, reached the way a hand would reach it: every slider that the state moves travels to its new place, so
@@ -2724,9 +2755,9 @@ window.Campus = (function () {
   }
   function mountInto(host, def, id) {
     var api = makeApi(host);
-    allApis.push(api);
+    allApis.push(api); building = api.rec;
     try { def(host, api); } catch (e) { console.error('simulation "' + id + '" failed', e); host.insertBefore(el('div', { class: 'sim-missing' }, 'שגיאה בסימולציה: ' + id), host.firstChild); }
-    return api;
+    building = null; return api;
   }
   /* The controls of a figure that fills the box its screen gives it (Campus.stage, or a frame with ?fill). The picture comes
      first. On a wide box: the sliders in a row, the buttons under them, and one last line for the sentence with the numbers of
@@ -2741,7 +2772,7 @@ window.Campus = (function () {
     var rest = [].slice.call(c.children).filter(function (n) { return ctls.indexOf(n) < 0 && note.indexOf(n) < 0 && say.indexOf(n) < 0; });
     ctls.forEach(function (x) { slide.appendChild(x); });
     var names = ctls.length > 1 ? el('div', { class: 'dk-names', role: 'group', 'aria-label': 'מה משנים' }) : null;
-    function pick(i) { ctls.forEach(function (x, k) { x.classList.toggle('on', k === i); }); if (names) [].forEach.call(names.children, function (b, k) { b.setAttribute('aria-pressed', String(k === i)); }); }
+    function pick(i) { if (api) api.rec.at = i; ctls.forEach(function (x, k) { x.classList.toggle('on', k === i); }); if (names) [].forEach.call(names.children, function (b, k) { b.setAttribute('aria-pressed', String(k === i)); }); }
     if (names) ctls.forEach(function (x, i) { var b = el('button', { type: 'button', class: 'dk-name' }, (x.querySelector('.ctl-name') || {}).textContent || ''); b.addEventListener('click', function () { pick(i); }); names.appendChild(b); });
     if (ctls.length) { c.appendChild(slide); if (names) c.insertBefore(names, slide); pick(0); if (api) api.rec.pick = pick; }
     rest.forEach(function (n) { row.appendChild(n); });
@@ -2781,6 +2812,7 @@ window.Campus = (function () {
     io.observe(node);
   }
   function frame(ts) {
+    requestAnimationFrame(frame);      /* first, so a drawing that fails does not stop the others */
     var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0); lastTs = ts;
     if (!paused) clock += dt;
     live.forEach(function (r) {
@@ -2788,7 +2820,6 @@ window.Campus = (function () {
       if (r.own) { if (!r.hold && (!paused || r.play)) step(r, dt); }   /* a drawing whose time the learner holds (timeHold) */
       else if (!paused) r.loops.forEach(function (fn) { fn(dt, clock); });
     });
-    requestAnimationFrame(frame);
   }
   /* Runs the loops of one drawing d seconds on (or back, d < 0), in steps of at most 0.05 s as the frames do, and never back
      before its start, so its own time stays at 0 or more. */
@@ -3551,18 +3582,19 @@ window.Campus = (function () {
      the edges that it crosses. What the figure draws after it, the orbit and the words, stays whole. */
   function melt(ctx, cx, cy, r) {
     if (!ctx.getTransform) return;
-    var m = ctx.getTransform().inverse(), a = m.transformPoint({ x: 0, y: 0 }), b = m.transformPoint({ x: ctx.canvas.width, y: ctx.canvas.height });
-    var x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y), w = Math.max(20, Math.min(72, Math.min(x1 - x0, y1 - y0) * 0.14));
+    /* in the pixels of the picture itself: the globe may be drawn on its side */
+    var m = ctx.getTransform(), p = m.transformPoint({ x: cx, y: cy }), s = Math.sqrt(m.a * m.a + m.b * m.b), W = ctx.canvas.width, H = ctx.canvas.height, w = Math.max(20 * s, Math.min(72 * s, Math.min(W, H) * 0.14));
+    r *= s; ctx.setTransform(1, 0, 0, 1, 0, 0);
     function edge(fx, fy, tx, ty, x, y, ww, hh) {
       var g = ctx.createLinearGradient(fx, fy, tx, ty);
       g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.25, 'rgba(0,0,0,.8)'); g.addColorStop(0.6, 'rgba(0,0,0,.28)'); g.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = g; ctx.fillRect(x, y, ww, hh);
     }
     ctx.globalCompositeOperation = 'destination-out';
-    if (cx - r < x0) edge(x0, 0, x0 + w, 0, x0, y0, w, y1 - y0);
-    if (cx + r > x1) edge(x1, 0, x1 - w, 0, x1 - w, y0, w, y1 - y0);
-    if (cy - r < y0) edge(0, y0, 0, y0 + w, x0, y0, x1 - x0, w);
-    if (cy + r > y1) edge(0, y1, 0, y1 - w, x0, y1 - w, x1 - x0, w);
+    if (p.x - r < 0) edge(0, 0, w, 0, 0, 0, w, H);
+    if (p.x + r > W) edge(W, 0, W - w, 0, W - w, 0, w, H);
+    if (p.y - r < 0) edge(0, 0, 0, w, 0, 0, W, w);
+    if (p.y + r > H) edge(0, H, 0, H - w, 0, H - w, W, w);
   }
   function earthMap(ctx, x, y, w, h) {
     if (!GLOBE) { send(); return false; }
@@ -3586,7 +3618,7 @@ window.Campus = (function () {
   function stage(host, tell, caps, rooms) {
     readColors(); tip = $('#tip');
     if (MQ('(prefers-reduced-motion: reduce)')) paused = true;
-    var figs = {}, now = '', said = '', W = 0, held = false, shown = 0;
+    var figs = {}, other = {}, high = isTall(), now = '', said = '', W = 0, held = false, shown = 0;
     requestAnimationFrame(frame); fontsThenRedraw();
     function want(id) {
       var f = figs[id]; if (!f || !f._api) return;
@@ -3621,7 +3653,7 @@ window.Campus = (function () {
       while (W[i] < w) i++;
       if (w >= SMALL[0] && w < W[i]) return [0, 0];      /* from 480 to 520 px the drawings lay themselves out anew, twice, and a page that is read has no place of such a width (--fg in maslul/reading.css) */
       k = (w - W[i - 1]) / (W[i] - W[i - 1]); n = m[i - 1].map(function (x, j) { return x + (m[i][j] - x) * k; });
-      if (h < n[0] - 2) return [0, 0];
+      if (h < n[0] - 4) return [0, 0];
       k = Math.max(0, Math.min(1, (h - n[0]) / Math.max(1, n[3] - n[0])));
       return [1, 2].map(function (j) { return Math.max(0, Math.floor(n[j] + (n[j + 3] - n[j]) * k) - 1); });
     }
@@ -3656,6 +3688,30 @@ window.Campus = (function () {
     }
     /* words that end lower than was measured (a width between two that were measured, or a hand that found something new): it goes up as much as they need */
     function spill(f) { if (f && f._api && f._api.rec.low() > f._foot + NEAR - 2) stand(f, true); }
+    /* A drawing with two forms (flat(), at the top) is built in the one of its place, and a place can change its kind: a figure above the text of
+       a phone is opened on the whole screen, a phone is turned. Then it is built in the other form too (other holds the ones that wait), and what
+       the text and the hand had set goes over with it. A drawing of one form stays the same one. */
+    /* a place that changes is measured for the drawing that is seen. The others (rec.off) are measured when their turn comes */
+    function wake(f) { var r = f._api && f._api.rec; if (r && r.off) { r.off = false; r.fits.forEach(function (x) { x(); }); } return f; }
+    function each(fn) { Object.keys(figs).forEach(function (k) { fn(figs[k], k); }); Object.keys(other).forEach(function (k) { if (other[k] !== figs[k]) fn(other[k], k); }); }
+    function over(f, g) {
+      var a = f._api, b = g._api, n = 0, more = true; if (!a || !b) return;
+      function put(x, i) { var y = b.rec.ctls[i], v = x.value; if (y && (typeof v === 'number' ? Math.abs(y.value - v) > 1e-9 : y.value !== v)) { y.set(v); more = true; } }
+      g._did = f._did; if (g._did) b.setState(g._did);
+      while (more && n++ < 3) { more = false; a.rec.ctls.forEach(put); }      /* one control may move another: until nothing differs */
+      a.rec.turns.forEach(function (t, i) { var u = b.rec.turns[i]; if (u) { Object.assign(u.s, t.s); u.paint(); } });
+      if (b.rec.pick) b.rec.pick(a.rec.at || 0);
+      b.redraw(); g.classList.toggle('said', f.classList.contains('said'));
+    }
+    function turn(leaves) {      /* leaves: the drawing that is seen is about to go, and nothing is built for it */
+      if (isTall() === high) return;
+      var was = figs, f = was[now], g; high = !high; figs = other; other = was;
+      Object.keys(was).forEach(function (k) { var r = was[k]._api && was[k]._api.rec; if (!r || !r.asks) figs[k] = was[k]; });
+      if (!f || leaves || figs[now] === f) return;
+      f._api.rec.off = true; g = wake(make(now)); over(f, g); g._api.rec.visible = f._api.rec.visible; f._api.rec.visible = false;
+      [f, g].forEach(function (x) { x.classList.add('swap'); x.classList.toggle('on', x === g); requestAnimationFrame(function () { requestAnimationFrame(function () { x.classList.remove('swap'); }); }); });
+      stand(g); lines(g, 'auto', true);
+    }
     function make(id) {
       if (figs[id]) return figs[id];
       var f = figs[id] = el('figure', { class: 'sim fill', 'data-sim': id }); if (caps && caps[id]) f.appendChild(el('figcaption', { html: caps[id] })); host.appendChild(f);
@@ -3669,34 +3725,37 @@ window.Campus = (function () {
       f.addEventListener('click', function () { lines(f, paused ? 'auto' : 'smooth'); });
       f.addEventListener('scroll', function () { lines(f); }, true);
       var s = f.querySelector('.sim-stage'); if (!s || !window.ResizeObserver) return f;
-      new ResizeObserver(function () { stand(f); lines(f, 'auto', true); }).observe(s);
+      new ResizeObserver(function () { if (aside(f._api.rec)) return; stand(f); lines(f, 'auto', true); }).observe(s);
       new MutationObserver(function () { if (s.classList.contains('view-3d') !== f._deep) stand(f, true); }).observe(s, { attributes: true, attributeFilter: ['class'] });
       return f;
     }
     window.addEventListener('pointerup', function () { if (held) spill(figs[now]); held = false; });
     window.addEventListener('pointercancel', function () { held = false; });
-    window.addEventListener('resize', function () { if (now && host.clientWidth !== W) { W = host.clientWidth; want(now); } });
+    window.addEventListener('resize', function () { turn(); if (now && host.clientWidth !== W) { W = host.clientWidth; want(now); } });
     return {
       get now() { return now; },
-      ready: function (ids) { [].concat(ids).forEach(function (id) { if (simDefs[id]) { make(id); want(id); } }); },      /* built ahead of their turn, so they come at once */
+      ready: function (ids) { turn(); [].concat(ids).forEach(function (id) { if (simDefs[id]) { make(id); want(id); } }); },      /* built ahead of their turn, so they come at once */
       rest: function (on) { var f = now && figs[now]; if (f && f._api) f._api.rec.visible = !on; },
       day: function (on) {
         var r = document.documentElement; if (r.classList.contains('day') === !!on) return;
         r.classList.toggle('day', !!on); readColors();
-        Object.keys(figs).forEach(function (k) { if (figs[k]._api) figs[k]._api.redraw(); });
+        each(function (x) { if (x._api) x._api.redraw(); });
       },
       show: function (id, s, ms, fresh, ask) {
+        turn(id !== now);      /* the place may have turned, and the page was not told of it yet */
         var f = id && simDefs[id] ? make(id) : null, api = f && f._api, same = id === now;
         said = '';
-        Object.keys(figs).forEach(function (k) { var x = figs[k]; x.classList.toggle('on', k === id); x.classList.remove('said'); if (x._api) x._api.rec.visible = k === id; });
+        each(function (x) { var r = x._api && x._api.rec; x.classList.toggle('on', x === f); x.classList.remove('said'); if (r) { r.visible = x === f; if (x !== f) r.off = true; } });
         now = f ? id : '';
         if (!api) return;
+        wake(f);
+        if (fresh) f._did = null; if (s) f._did = Object.assign({}, f._did, s);
         try { if (fresh) api.home(); if (s) api.glide(s, same ? ms : 0); } catch (e) { console.error('bad state for simulation', e); }
         if (!same) { W = host.clientWidth; want(id); stand(f); }
         lines(f, same && !paused ? 'smooth' : 'auto', !same);
         /* room for its last line, as it stands now; and again a little later, for one that waited for its photograph */
         var n = ++shown;
-        [0, 900, 3000].forEach(function (t) { setTimeout(function () { if (n !== shown) return; lines(f, 'auto', !same && !t); if (held || f.classList.contains('said')) return; api.rec.rooms.forEach(function (r) { r(); }); spill(f); }, (same && !paused ? (ms || 0) + 60 : 0) + t); });
+        [0, 900, 3000].forEach(function (t) { setTimeout(function () { if (n !== shown) return; f = figs[id]; lines(f, 'auto', !same && !t); if (held || f.classList.contains('said')) return; f._api.rec.rooms.forEach(function (r) { r(); }); spill(f); }, (same && !paused ? (ms || 0) + 60 : 0) + t); });
         if (ask) setTimeout(function () { if (id === now) speak(id, true); }, (same && !paused ? ms || 0 : 0) + 200);
       }
     };
@@ -3754,7 +3813,7 @@ window.Campus = (function () {
   return {
     sim: function (id, fn) { simDefs[id] = fn; },
     gloss: function (id, fn) { glossDefs[id] = fn; },
-    start: start, embed: embed, stage: stage, photos: photos, picture: picture, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
+    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
     boot: boot, renderQuestion: renderQuestion, formOf: formOf, keyText: keyText, graded: graded, serverCall: serverCall, serverTrouble: serverTrouble, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }, view: VIEW ? { name: String(VIEW.name || ''), back: String(VIEW.back || ''), at: VIEW.at || '' } : null,
     study: setStudy
   };
@@ -4189,7 +4248,7 @@ window.Campus = (function () {
      2. Speed along a Molniya-type orbit (500 x 39,880 km), against the local circular speed.
      ===================================================================================== */
   Campus.sim('t2-speed', function (host, api) {
-    var C = api.colors, narrow = (host.clientWidth || 700) < 520, cv = api.canvas(narrow ? 1.3 : 0.54);
+    var C = api.colors, narrow = !Campus.flat() && (host.clientWidth || 700) < 520, cv = api.canvas(narrow ? 1.3 : 0.54);
     var a = A_MOL, e = E_MOL, T = period(a), TH = T / 3600, tNow = 2, run = false, syncing = false, i;
     var ts = api.slider({ label: 'זמן מהפריגיאה', min: 0, max: 11.96, step: 0.02, value: 2, unit: 'שעות', digits: 2, onInput: function (v) { if (!syncing) tNow = v; } });
     var tg = api.toggle({ label: 'הפעילו', value: false, onChange: function (on) { run = on; } });
@@ -4253,7 +4312,7 @@ window.Campus = (function () {
      3. Kepler's third law: period against semi-major axis, with real satellites as landmarks.
      ===================================================================================== */
   Campus.sim('t2-third', function (host, api) {
-    var C = api.colors, narrow = (host.clientWidth || 700) < 520, cv = api.canvas(narrow ? 1.3 : 0.54), ang = 0, showLine = true;
+    var C = api.colors, narrow = !Campus.flat() && (host.clientWidth || 700) < 520, cv = api.canvas(narrow ? 1.3 : 0.54), ang = 0, showLine = true;
     var sa = api.slider({ label: 'חצי ציר ראשי', min: 6600, max: 45000, step: 1, value: A_ISS, unit: 'ק"מ', format: function (v) { return fmt(v); } });
     api.toggle({ label: 'קו יחס ישר', value: true, onChange: function (on) { showLine = on; } });
     var out = api.readout();
@@ -4284,7 +4343,7 @@ window.Campus = (function () {
       if (showLine) {
         var slope = T_ISS / 3600 / (A_ISS / 1000);
         seg(ctx, g.X(0), g.Y(0), g.X(45), g.Y(45 * slope), C.muted, 1.5, [4, 5]);
-        text(ctx, 'אילו היחס היה ישר', g.X(44), g.Y(45 * slope) - 12, C.muted, SMALL, 'right', true);
+        text(ctx, 'אילו היחס היה ישר', g.X(44), g.Y(4.2), C.muted, SMALL, 'right', true);     // under the line: above it the grid runs through the words
       }
       ctx.save(); ctx.strokeStyle = C.text; ctx.lineWidth = 2.5; ctx.beginPath();
       for (i = 0; i <= 120; i++) { x = 6.4 + (45 - 6.4) * i / 120; if (i) ctx.lineTo(g.X(x), g.Y(period(x * 1000) / 3600)); else ctx.moveTo(g.X(x), g.Y(period(x * 1000) / 3600)); }
@@ -4292,7 +4351,8 @@ window.Campus = (function () {
       SATS.forEach(function (s, j) {
         var sx = g.X(s.a / 1000), sy = g.Y(period(s.a) / 3600);
         ring(ctx, sx, sy, 5, C.c, 2);
-        if (j === 0) { seg(ctx, sx + 2, sy - 8, g.X(4.2), g.Y(7.6), C.c + '99', 1); text(ctx, 'תחנת החלל, Sentinel-2', g.X(1), g.Y(8.6), C.c, SMALL, 'left', true); }
+        if (j === 0 && box.w < 320) text(ctx, 'תחנת החלל, Sentinel-2', sx + 26, g.Y(1.25), C.c, SMALL, 'left', true);     // a narrow graph: above it the curve would cross the name
+        else if (j === 0) { seg(ctx, sx + 2, sy - 8, g.X(4.2), g.Y(7.6), C.c + '99', 1); text(ctx, 'תחנת החלל, Sentinel-2', g.X(1), g.Y(8.6), C.c, SMALL, 'left', true); }
         else if (j > 1) text(ctx, s.he, sx - 10, sy - 10, C.c, SMALL, 'right', true);
       });
       var mx = g.X(a / 1000), my = g.Y(T / 3600);
@@ -4333,8 +4393,8 @@ window.Campus = (function () {
       dot(ctx, p1[0], p1[1], 6.5, C.a); ring(ctx, p1[0], p1[1], 6.5, C.text, 1.2);
       dot(ctx, p2[0], p2[1], 6.5, C.you);
       text(ctx, 'הקפות שהושלמו', 14, 20, C.muted, SMALL, 'left', true); text(ctx, String(laps), 14, 42, C.text, NUM, 'left');
-      text(ctx, 'זמן מתחילת ההקפה', 14, 68, C.muted, SMALL, 'left', true);
-      text(ctx, (frac * T / 3600).toFixed(1), 14, 90, C.text, NUM, 'left'); text(ctx, 'שעות', 52, 90, C.muted, SMALL, 'left', true);
+      text(ctx, 'זמן מתחילת ההקפה', 14, h - 42, C.muted, SMALL, 'left', true);      /* in the other corner: the ellipse reaches to the left between them */
+      text(ctx, (frac * T / 3600).toFixed(1), 14, h - 20, C.text, NUM, 'left'); text(ctx, 'שעות', 52, h - 20, C.muted, SMALL, 'left', true);
       var vc = Math.sqrt(MU / a), vp = speed(a * (1 - e), a), va = speed(a * (1 + e), a);
       say('לשני המסלולים אותו <span class="c-a">a</span>, <b>' + fmt(a) + ' ק"מ</b>, ולכן אותו זמן מחזור: <b>' + (T / 3600).toFixed(2) + ' שעות</b>. <span class="c-a">המעגל</span>: גובה קבוע של <b>' + fmt(a - R_EARTH) + ' ק"מ</b> ומהירות קבועה של <b>' + vc.toFixed(2) + ' ק"מ/ש</b>. ' +
         (e < 0.005 ? '<span class="c-you">האליפסה</span> באקסצנטריות 0 היא אותו מעגל בדיוק.' : '<span class="c-you">האליפסה</span>: גובה בין <b>' + fmt(a * (1 - e) - R_EARTH) + '</b> ל-<b>' + fmt(a * (1 + e) - R_EARTH) + ' ק"מ</b>, ומהירות בין <b>' + va.toFixed(2) + '</b> ל-<b>' + vp.toFixed(2) + ' ק"מ/ש</b>. שני הלוויינים חוצים את הקו המקווקו יחד, בכל הקפה.'));
@@ -4526,7 +4586,7 @@ window.Campus = (function () {
     if (o.nodes && o.nodeLabel !== false) {                                              // pushed outward from the Earth, and dropped when it would sit on the star
       q = api.project(pos(o.RO, o.i, o.Om, 0), view); var c = api.project([0, 0, 0], view), dx = q.x - c.x, dy = q.y - c.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
       var lx = q.x + dx / len * 40, ly = q.y + dy / len * 20, st = api.project([o.RD * 0.97, 0, 0], view);
-      if (!o.fixed || Math.abs(lx - st.x) > 70 || Math.abs(ly - st.y) > 34) text(ctx, 'צומת עולה', lx, ly, C.b, SMALL, 'center', true);
+      if (!o.fixed || Math.abs(lx - st.x) > 70 || Math.abs(ly - st.y) > 34) { o.at = [lx, ly]; text(ctx, 'צומת עולה', lx, ly, C.b, SMALL, 'center', true); }
     }
     if (o.omArc && o.Om > 0.25) { q = api.project([(o.ra + 0.2) * Math.cos(o.Om / 2), (o.ra + 0.2) * Math.sin(o.Om / 2), 0], view); text(ctx, 'Ω', q.x, q.y, C.b, SYM); }
   }
@@ -4673,7 +4733,7 @@ window.Campus = (function () {
       ctx.clearRect(0, 0, cv.w, cv.h);
       layer(true); earth3(ctx, api, view, C, 1, th * DEG, true); layer(false);
       labels3(ctx, api, C, view, o);
-      q = api.project([g0[0] * 2.45, g0[1] * 2.45, 0], view); text(ctx, 'גריניץ\'', q.x, q.y - 14, C.d, SMALL, 'center', true);
+      q = api.project([g0[0] * 2.45, g0[1] * 2.45, 0], view); text(ctx, 'גריניץ\'', q.x, q.y + (o.at && Math.abs(o.at[0] - q.x) < 56 && Math.abs(o.at[1] - q.y + 18) < 16 ? 18 : -18), C.d, SMALL, 'center', true);      /* above its line, or under it when the name of the node is there */
       hand.paint(ctx, C.d);
       out.set('עברו <b>' + tNow.toFixed(1) + ' שעות</b>, וכדור הארץ הסתובב <b>' + fmt(RATE * tNow, 0) + '°</b>. הזווית <span class="c-b">Ω</span>, מנקודת האביב אל הצומת העולה, נשארה <b>' + OM + '°</b>. הזווית מ<span class="c-d">קו גריניץ\'</span> אל הצומת העולה היא עכשיו <b>' + fmt(gap, 0) + '°</b>, והיא משתנה כל הזמן.');
     }
@@ -4846,9 +4906,20 @@ window.Campus = (function () {
   function orbPts(a, e, i, Om, w, n) { var p = [], k, nu; for (k = 0; k <= n; k++) { nu = TWO_PI * k / n; p.push(pos(rOf(a, e, nu), i, Om, w + nu)); } return p; }
   function planeArc(r, i, Om, u0, u1, n) { var p = [], k; for (k = 0; k <= n; k++) p.push(pos(r, i, Om, u0 + (u1 - u0) * k / n)); return p; }
   /* Label pushed away from the Earth's centre on the screen. */
-  function tag(ctx, api, view, p, s, color, font, push, rtl, shift) {
+  function tag(ctx, api, view, p, s, color, font, push, rtl, shift, seen) {
     var q = api.project(p, view), c = api.project([0, 0, 0], view), dx = q.x - c.x, dy = q.y - c.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
-    text(ctx, s, q.x + dx / len * (push || 0) * 1.6, q.y + dy / len * (push || 0) + (shift || 0), color, font, 'center', rtl);
+    /* a name never leaves the picture, also in the low frame of a phone */
+    ctx.save(); ctx.font = font || SMALL; var W = ctx.canvas.sheet || 1e4, hw = ctx.measureText(s).width / 2 + 4; ctx.restore();
+    var x = q.x + dx / len * (push || 0) * 1.6, y = q.y + dy / len * (push || 0) + (shift || 0);
+    if (y < 9 || y > 2 * view.cy - 9) { x = q.x + (dx < 0 ? -1 : 1) * (hw + 9); y = Math.max(9, Math.min(2 * view.cy - 9, q.y)); }      /* no room over it: beside it */
+    var in0 = Math.max(hw, Math.min(W - hw, x)); if (Math.abs(in0 - x) > 3 && Math.abs(y - q.y) < 14) y = q.y + (dy < 0 ? -21 : 21); x = in0;      /* pushed back from the edge it would stand on its own point: over it or under it */
+    if (seen) {                                                      // names of points that are near one another: the later one steps aside
+      for (var k = 0; k < 2 * seen.length; k++) { var b = seen[k % seen.length]; if (Math.abs(x - b[0]) < hw + b[2] + 3 && Math.abs(y - b[1]) < 14) y = b[1] + (y < b[1] ? -15 : 15); }
+      seen.push([x, y, hw]);
+    }
+    /* a line of the drawing that passes behind the name stops around its letters */
+    ctx.save(); ctx.font = font || LABEL; ctx.direction = rtl ? 'rtl' : 'ltr'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = api.colors.bg; ctx.strokeText(s, x, y); ctx.restore();
+    text(ctx, s, x, y, color, font, 'center', rtl);
   }
   function close2(api, view, p1, p2) { var q1 = api.project(p1, view), q2 = api.project(p2, view); return Math.abs(q1.x - q2.x) < 80 && Math.abs(q1.y - q2.y) < 22; }
 
@@ -4887,9 +4958,10 @@ window.Campus = (function () {
       var together = close2(api, view, N, P) || close2(api, view, N, A);     // the node sits on the perigee or on the apogee: stack the two labels
       ctx.clearRect(0, 0, cv.w, cv.h);
       layer(true); earth3(ctx, api, view, C, 1, null); layer(false);
-      tag(ctx, api, view, P, 'פריגיאה', C.d, SMALL, 18, true); tag(ctx, api, view, A, 'אפוגיאה', C.e, SMALL, 18, true);
-      tag(ctx, api, view, N, 'צומת עולה', C.b, SMALL, 18, true, together ? 17 : 0);
-      if (wS.value > 25) tag(ctx, api, view, pos(1.75, inc, Om, w / 2), 'ω', C.d, SYM, 12);
+      var seen = [];
+      tag(ctx, api, view, P, 'פריגיאה', C.d, SMALL, 18, true, 0, seen); tag(ctx, api, view, A, 'אפוגיאה', C.e, SMALL, 18, true, 0, seen);
+      tag(ctx, api, view, N, 'צומת עולה', C.b, SMALL, 18, true, together ? 17 : 0, seen);
+      if (wS.value > 25) tag(ctx, api, view, pos(2.1, inc, Om, w / 2), 'ω', C.d, SYM, 12, false, 0, seen);
       hand.paint(ctx);
       var lat = Math.asin(Math.sin(inc) * Math.sin(w)) / DEG, al = Math.abs(lat);
       var where = al < 0.5 ? 'הפריגיאה והאפוגיאה נמצאות שתיהן מעל קו המשווה.' :
@@ -4928,7 +5000,8 @@ window.Campus = (function () {
       seg(ctx, cx - A, cy, cx + A, cy, C.line, 1);
       ctx.save(); ctx.strokeStyle = C.text; ctx.globalAlpha = 0.85; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(cx, cy, A, B, 0, 0, TWO_PI); ctx.stroke(); ctx.restore();
       for (k = 0; k < 12; k++) { Ek = kepE(TWO_PI * k / 12, e); dot(ctx, cx + A * Math.cos(Ek), cy - B * Math.sin(Ek), 3.2, C.muted); }
-      seg(ctx, fx, cy, cx + A, cy, C.d, 2.4); dot(ctx, cx + A, cy, 5, C.d); text(ctx, e < 0.005 ? 'נקודת ההתחלה' : 'פריגיאה', cx + A + 12, cy, C.d, LABEL, 'left', true);
+      seg(ctx, fx, cy, cx + A, cy, C.d, 2.4); dot(ctx, cx + A, cy, 5, C.d);
+      var past = Math.max(0, fx + 58 - (cx + A + 12)); text(ctx, e < 0.005 ? 'נקודת ההתחלה' : 'פריגיאה', cx + A + 12 + past, cy + Math.min(9, past / 2), C.d, LABEL, 'left', true);      /* past: outside the arc of the angle ν */
       /* mean anomaly: a hand that turns at a constant rate */
       var LM = Math.min(A * 0.5, 120);
       seg(ctx, fx, cy, fx + LM * Math.cos(M), cy - LM * Math.sin(M), C.e, 2.2, [6, 5]);
@@ -5045,13 +5118,14 @@ window.Campus = (function () {
      4. State vector: the same information as position and velocity. One point, many orbits.
      ===================================================================================== */
   Campus.sim('t4-state', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.66), R0 = R0_STATE, VC = Math.sqrt(MU / R0), PXV = 14, KM = 26000;     // KM: half the picture's width in km
+    var C = api.colors, cv = api.canvas(0.66), R0 = R0_STATE, VC = Math.sqrt(MU / R0), KM = 26000;     // KM: half the picture's width in km
     var sS = api.slider({ label: 'גודל המהירות', min: 2, max: 11, step: 0.01, value: Math.round(VC * 100) / 100, unit: 'ק"מ/ש', digits: 2 });
     var gS = api.slider({ label: 'כיוון המהירות', min: -75, max: 75, step: 1, value: 0, unit: '°', digits: 0 });
     api.button('מהירות מעגלית', function () { sS.set(Math.round(VC * 100) / 100); gS.set(0); });
     var out = api.readout();
     api.note('כדור הארץ והמסלול בקנה מידה. הלוויין נמצא 8,000 ק"מ ממרכז כדור הארץ. כיוון 0° הוא אופקי, כלומר מאונך לקו אל כדור הארץ. אפשר לגרור את ראש החץ.');
     api.onState(function (s) { if (s.v != null) sS.set(s.v); if (s.g != null) gS.set(s.g); });
+    function pxv() { return Math.min(14, (cv.h / 2 - 16) / 11); }                  // pixels for each km/s: the longest arrow stays in the picture
     var kHold = null;                                     // while the arrow is dragged the scale is frozen, so the arrow does not slip away from the finger
     /* The orbit that follows from the position (R0, 0) and the velocity: eccentricity vector, perigee direction wp, semi-latus rectum p. */
     function orbit() {
@@ -5068,15 +5142,15 @@ window.Campus = (function () {
     }
     function geo() { var k = kHold || fit(orbit()); return { k: k, ox: cv.w / 2, oy: cv.h / 2, sx: cv.w / 2 + R0 * k, sy: cv.h / 2 }; }
     var hand = api.grab(cv, [{ r: 26, color: C.b,
-      at: function () { var g = geo(), s = sS.value, a = gS.value * DEG; return [g.sx + s * Math.sin(a) * PXV, g.sy - s * Math.cos(a) * PXV]; },
+      at: function () { var g = geo(), s = sS.value * pxv(), a = gS.value * DEG; return [g.sx + s * Math.sin(a), g.sy - s * Math.cos(a)]; },
       start: function () { kHold = geo().k; },
       set: function (x, y) {
-        var g = geo(), vx = (x - g.sx) / PXV, vy = (g.sy - y) / PXV, s = Math.sqrt(vx * vx + vy * vy), a = Math.atan2(vx, Math.max(vy, 0.01)) / DEG;
+        var g = geo(), vx = (x - g.sx) / pxv(), vy = (g.sy - y) / pxv(), s = Math.sqrt(vx * vx + vy * vy), a = Math.atan2(vx, Math.max(vy, 0.01)) / DEG;
         sS.set(Math.max(2, Math.min(11, Math.round(s * 100) / 100))); gS.set(Math.max(-75, Math.min(75, Math.round(a))));
       },
       end: function () { kHold = null; draw(); } }], { hint: 'גררו את ראש החץ' });
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, o = orbit(), g = geo(), k = g.k, s = sS.value, vx = o.vx, vy = o.vy;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, o = orbit(), g = geo(), k = g.k, s = sS.value, PXV = pxv(), vx = o.vx, vy = o.vy;
       var e = o.e, wp = o.wp, p = o.p, open = o.open, a = o.a, rp = o.rp, ra = o.ra, hit = rp < R_EARTH + H_ATM;
       var nuNow = norm360(-wp / DEG), i, n0, n1, q, far = !open && !kHold && k <= (w / 2) / KM / 3 * 1.0001;     // far: the picture cannot zoom out any further, so the apogee is outside it
       function Pt(nuu) { var rr = p / (1 + e * Math.cos(nuu)); return [g.ox + rr * Math.cos(nuu + wp) * k, g.oy - rr * Math.sin(nuu + wp) * k]; }
@@ -5366,7 +5440,7 @@ window.Campus = (function () {
      1. A real TLE, field by field.
      ===================================================================================== */
   Campus.sim('t5-tle', function (host, api) {
-    var C = api.colors, narrow = (host.clientWidth || 700) < 520, cv = api.canvas(narrow ? 0.86 : 0.37);
+    var C = api.colors, narrow = !Campus.flat() && (host.clientWidth || 700) < 520, cv = api.canvas(narrow ? 0.86 : 0.37);
     var fS = api.slider({ label: 'השדה המסומן', min: 1, max: FIELDS.length, step: 1, value: 1, digits: 0 });
     var out = api.readout();
     api.note('TLE אמיתי של לוויין מזג האוויר NOAA 14, מנובמבר 1997. אפשר גם ללחוץ על שדה בתמונה. הקווים הצבעוניים מסמנים את האלמנטים המסלוליים ואת ה-epoch.');
@@ -5440,7 +5514,7 @@ window.Campus = (function () {
     { n: 15.5, he: 'כך נעה תחנת החלל.' }
   ];
   Campus.sim('t5-mean-motion', function (host, api) {
-    var C = api.colors, narrow = (host.clientWidth || 700) < 520, cv = api.canvas(narrow ? 1.0 : 0.56), day = 0;
+    var C = api.colors, narrow = !Campus.flat() && (host.clientWidth || 700) < 520, cv = api.canvas(narrow ? 1.0 : 0.56), day = 0;
     var nS = api.slider({ label: 'תנועה ממוצעת n', min: 1, max: 16.4, step: 0.0001, value: EL.n, unit: 'ביממה', digits: 3 });
     var out = api.readout(), say = quiet(out);
     api.note('כדור הארץ והמסלול בקנה מידה, והתמונה מתרחקת כשהמסלול גדל. המסלול מעגלי. הפס שלמטה הוא יממה אחת, ובכל הקפה נצבע בו קטע אחד. הזמן מואץ.');
@@ -5484,29 +5558,32 @@ window.Campus = (function () {
      3. The simplest propagator: a spherical Earth with no air. Only the mean anomaly moves.
      ===================================================================================== */
   Campus.sim('t5-advance', function (host, api) {
-    var C = api.colors, narrow = (host.clientWidth || 700) < 520, cv = api.canvas(narrow ? 1.08 : 0.6), t = 0, run = false, syncing = false, yawDeg = 30;
+    var C = api.colors, narrow = !Campus.flat() && (host.clientWidth || 700) < 520, cv = api.canvas(narrow ? 1.08 : 0.6), t = 0, run = false, syncing = false, yawDeg = 30;
     var tS = api.slider({ label: 'שעות מאז ה-epoch', min: 0, max: 24, step: 0.01, value: 0, digits: 2, onInput: function (v) { if (!syncing) t = v; } });
     var tg = api.toggle({ label: 'הפעילו', value: false, onChange: function (on) { run = on; } });
     var out = api.readout(), say = quiet(out);
     api.note('המסלול של NOAA 14 לפי ה-TLE, בקנה מידה. מודל של כדור ארץ כדורי בלי אטמוספרה: רק M משתנה. פרופגטור אמיתי מזיז לאט גם את שאר האלמנטים. הזמן מואץ. גררו את התמונה כדי לסובב את המבט.');
     api.onState(function (s) { if (s.t != null) { tg.set(false); tS.set(s.t); } });
+    api.keeps(function () { return yawDeg; }, function (v) { yawDeg = v; });
     (function () { var x0 = 0, y0 = 0; api.drag(cv, { low: true, start: function (x) { x0 = x; y0 = yawDeg; return true; }, move: function (x) { yawDeg = y0 + (x - x0) * 0.5; } }); })();
     var aR = aOfN(EL.n) / R_EARTH, inc = EL.i * DEG, Om = EL.Om * DEG;
     function uAt(hours) {                                   // angle from the ascending node to the satellite, radians
       var M = (EL.M + 360 * EL.n * hours / 24) * DEG, E = kepE(M, EL.e);
       return EL.w * DEG + nuOfE(E, EL.e);
     }
-    function satXY(hours) {
-      var w = cv.w, h = cv.h, cols = w < 520 ? 3 : 6, sh = h - ((6 / cols) * 46 + 8);
-      return api.project(pos(aR, inc, Om, uAt(hours)), { yaw: yawDeg * DEG, pitch: 0.36, scale: Math.min(w / 3.9, sh / 2.75), cx: w / 2, cy: sh / 2 });
+    /* the globe, and the six numbers under it. In a low place, or where six in a row are too narrow for their numbers, they stand beside it, two in a row */
+    function lay() {
+      var w = cv.w, h = cv.h, side = cv.low || w >= 520 && w < 680, cols = side ? 2 : w < 520 ? 3 : 6, rows = 6 / cols, cellH = 40, gap = 6, gw = side ? w - 250 : w, sh = side ? h : h - rows * (cellH + gap) - 8;
+      return { cols: cols, cellH: cellH, gap: gap, x: side ? gw : 10, y: side ? (h - rows * (cellH + gap) + gap) / 2 : sh + 4, cw: ((side ? 240 : w - 20) - gap * (cols - 1)) / cols,
+        view: { yaw: yawDeg * DEG, pitch: 0.36, scale: Math.min(gw / 3.9, sh / 2.75), cx: gw / 2, cy: sh / 2 } };
     }
+    function satXY(hours) { return api.project(pos(aR, inc, Om, uAt(hours)), lay().view); }
     var TREV = 24 / EL.n;                                   // hours in one revolution
     var hand = api.grab(cv, [{ at: function () { var q = satXY(t); return [q.x, q.y]; }, start: function () { if (run) tg.set(false); },
       set: function (x, y) { var nt = api.nearest(satXY, Math.max(0, t - TREV / 2), Math.min(24, t + TREV / 2), 90, x, y); t = Math.round(nt * 100) / 100; syncing = true; tS.set(t); syncing = false; } }],
       { hint: 'גררו את הלוויין קדימה או אחורה' });
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, stack = w < 520, cols = stack ? 3 : 6, rows = 6 / cols, cellH = 40, stripH = rows * (cellH + 6) + 8, sh = h - stripH;
-      var view = { yaw: yawDeg * DEG, pitch: 0.36, scale: Math.min(w / 3.9, sh / 2.75), cx: w / 2, cy: sh / 2 }, u = uAt(t), u0 = uAt(0);
+      var ctx = cv.ctx, w = cv.w, h = cv.h, G = lay(), view = G.view, u = uAt(t), u0 = uAt(0);
       var sat = pos(aR, inc, Om, u), was = pos(aR, inc, Om, u0), node = pos(aR, inc, Om, 0);
       function layer(back) {
         disc3(ctx, api, view, 0, 0, 1, 1.62, back, C.a + '1c'); line3(ctx, api, view, ringPts(1.62, 0, 0, 90), back, C.a + '77', 1.2);
@@ -5527,9 +5604,9 @@ window.Campus = (function () {
         { s: 'i', v: EL.i.toFixed(4) + '°', c: C.c }, { s: 'Ω', v: EL.Om.toFixed(4) + '°', c: C.b }, { s: 'e', v: EL.e.toFixed(7), c: C.text },
         { s: 'ω', v: EL.w.toFixed(4) + '°', c: C.d }, { s: 'M', v: Mnow.toFixed(1) + '°', c: C.e, live: true }, { s: 'n', v: EL.n.toFixed(4), c: C.a }
       ];
-      var pad = 10, gap = 6, cw = (w - 2 * pad - gap * (cols - 1)) / cols;
+      var cw = G.cw, cellH = G.cellH;
       cells.forEach(function (q, j) {
-        var x = pad + (j % cols) * (cw + gap), y = sh + 4 + Math.floor(j / cols) * (cellH + 6);
+        var x = G.x + (j % G.cols) * (cw + G.gap), y = G.y + Math.floor(j / G.cols) * (cellH + G.gap);
         box(ctx, x, y, cw, cellH, 8, q.live ? C.e + '2e' : null, q.live ? C.e : C.line, q.live ? 2 : 1.2);
         text(ctx, q.s, x + 18, y + cellH / 2, q.c, SYM);
         text(ctx, q.v, x + cw - 10, y + cellH / 2 + 1, q.live ? C.text : C.muted, NUM, 'right');
@@ -5551,7 +5628,7 @@ window.Campus = (function () {
   var K_ERR = 0.75 * N_ISS * TWO_PI * DECAY_ISS;            // km per day squared: 5.1
   function errKm(days, withDrag) { return BASE_ERR + K_ERR * days * days * (withDrag ? DRAG_MISS : 1); }
   Campus.sim('t5-error', function (host, api) {
-    var C = api.colors, narrow = (host.clientWidth || 700) < 520, cv = api.canvas(narrow ? 1.3 : 0.54), drag = false;
+    var C = api.colors, narrow = !Campus.flat() && (host.clientWidth || 700) < 520, cv = api.canvas(narrow ? 1.3 : 0.54), drag = false;
     var dS = api.slider({ label: 'ימים מאז ה-epoch', min: 0, max: 14, step: 0.1, value: 7, digits: 1 });
     var tg = api.toggle({ label: 'המודל כולל גרר', value: false, onChange: function (on) { drag = on; } });
     var out = api.readout();

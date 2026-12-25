@@ -105,9 +105,14 @@
       if (balanced) { ctx.save(); ctx.strokeStyle = C.c; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(o[0], o[1], 26, 0, 7); ctx.stroke(); ctx.restore(); }
       else arrow(ctx, o[0], o[1], pn[0], pn[1], C.c, 5);
       craft(ctx, o[0], o[1], 11, C);
-      function lab(s, pt, v, col) { var l = Math.hypot(v[0], v[1]) || 1; text(ctx, s, pt[0] + v[0] / l * 18, pt[1] - v[1] / l * 18, col, F.sym); }
-      lab('F₁', p1, f1, C.a); lab('F₂', p2, f2, C.b); if (three) lab('F₃', p3, f3, C.e);
-      if (!balanced) lab('ΣF', pn, net, C.c);
+      /* each name stands past the head of its arrow. Two heads in one place: one name on each side of the arrow */
+      var names = [['F₁', p1, f1, C.a], ['F₂', p2, f2, C.b]]; if (three) names.push(['F₃', p3, f3, C.e]); if (!balanced) names.push(['ΣF', pn, net, C.c]);
+      names = names.map(function (q) { var l = Math.hypot(q[2][0], q[2][1]) || 1, x = q[2][0] / l, y = -q[2][1] / l; return { s: q[0], x: q[1][0] + x * 18, y: q[1][1] + y * 18, nx: y, ny: -x, c: q[3] }; });
+      names.forEach(function (a, i) { names.slice(i + 1).forEach(function (b) {
+        if (Math.abs(a.x - b.x) > 20 || Math.abs(a.y - b.y) > 16) return;
+        a.x += a.nx * 13; a.y += a.ny * 13; b.x -= a.nx * 13; b.y -= a.ny * 13;
+      }); });
+      names.forEach(function (q) { text(ctx, q.s, q.x, q.y, q.c, F.sym); });
       hand.paint(ctx);
       var s = '<span class="c-a">F₁</span>: <b>' + fmt(Math.hypot(f1[0], f1[1])) + ' N</b> · <span class="c-b">F₂</span>: <b>' + fmt(Math.hypot(f2[0], f2[1])) + ' N</b>' +
         (three ? ' · <span class="c-e">F₃</span>: <b>' + fmt(Math.hypot(f3[0], f3[1])) + ' N</b>' : '') + ' · הכוח השקול <span class="c-c">ΣF</span>: <b>' + fmt(ln) + ' N</b>. ';

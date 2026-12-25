@@ -23,6 +23,7 @@
     var out = api.readout();
     api.note('המגדלים במקומות ידועים, והמרחק מכל אחד מהם מדויק. המקלט יודע רק את המרחקים, לא את המקום שלו. איך מודדים מרחק כזה, נראה בהדמיה הבאה.');
     api.onState(function (s) { if (s.n) n.set(s.n); if (s.P) P = s.P.slice(); if (s.T) T = s.T.map(function (t) { return t.slice(); }); });
+    api.keeps(function () { return [P, T]; }, function (v) { P = v[0]; T = v[1]; });
     var F = null;
     function lay() { F = fit(cv, AREA.w, AREA.h, K.narrow() ? 14 : 22); return F; }
     function mover(k) {
@@ -77,6 +78,7 @@
     var out = api.readout();
     api.note('ההנפשה מואטה פי 25. כדור הארץ ומסלול הלוויין בקנה מידה נכון: לווייני GPS נמצאים בגובה 20,200 ק"מ, פי שלושה ויותר מרדיוס כדור הארץ. שעון המקלט מושלם כאן; מה קורה כשהוא לא, נראה בנושא 2.');
     api.onState(function (s) { if (s.el != null) { el.set(s.el); clock = 0; pause = 0; } });
+    api.keeps(function () { return side; }, function (v) { side = v; });
     var rS = K.RE + GPS.h, L = null;
     function lay() {
       var w = cv.w, h = cv.h, nar = w < 480, s = Math.min((w - (nar ? 16 : 40)) / (2 * 25900), (h - (nar ? 70 : 64)) / (GPS.h + 2600));
@@ -160,6 +162,7 @@
     var out = api.readout();
     api.note('לווייני GPS בקונסטלציה נומינלית אחידה (שישה מישורים, ארבעה לוויינים בכל אחד); המקומות האמיתיים שונים במקצת. נקודה כחולה: לוויין מעל האופק של המקלט. כדור הארץ כדור מושלם.');
     api.onState(function (s) { if (s.n) n.set(s.n); if (s.lat != null) { R.lat = s.lat; R.lon = s.lon; } if (s.t != null) tm.set(s.t); });
+    api.keeps(function () { return R; }, function (v) { R = v; });
     var Mlast = null;
     var hand = api.grab(cv, [{ color: C.you, off: function () { return V.is3d; },
       at: function () { if (!Mlast || Mlast.is3d) return null; return [Mlast.X(R.lon), Mlast.Y(R.lat)]; },

@@ -29,6 +29,7 @@
     var out = api.readout();
     api.note('הדחף בציר האופקי והדחף הסגולי בציר האנכי. שני הצירים לוגריתמיים: בציר האופקי כל קו ברשת הוא פי 100. הקווים המקווקווים: הדחף הגדול ביותר שמנוע חשמלי יכול לתת בהספק נתון, ביעילות של 60%. לחצו על משפחה, או עברו ביניהן בכפתורים.');
     api.onState(function (s) { if (s.sel != null) sel = s.sel; });
+    api.keeps(function () { return sel; }, function (v) { sel = v; });
     api.button('המשפחה הקודמת', function () { sel = (sel + FAMS.length - 1) % FAMS.length; api.redraw(); });
     api.button('המשפחה הבאה', function () { sel = (sel + 1) % FAMS.length; api.redraw(); });
     function place() {
@@ -45,8 +46,8 @@
     function ready(f) { return !!S.shot('engine-' + f[9], function () { api.redraw(); }); }
     /* the picture of a family and its words: on the photograph when it is wide enough, else under it. An engine that was cut open is seen whole, with its words beside it or under it. */
     function photo(ctx, r, f, al) {
-      var cut = CUT[f[9]], slim = r.w < 230, on = !cut && !slim, side = cut && r.w > r.h * 1.3, room = side ? r.w - r.h * 4 / 3 - 16 : r.w - (on ? 20 : 4), name = L.wide(ctx, f[0], K.LABEL) > room ? wrap(ctx, f[0], room, K.LABEL) : [f[0]], rows = wrap(ctx, f[slim ? 11 : 10], room, K.SMALL), n = name.length * 19 + rows.length * 16;
-      var q = side ? { x: r.x, y: r.y, w: r.h * 4 / 3, h: r.h } : on ? r : { x: r.x, y: r.y, w: r.w, h: cut ? r.w * 0.75 : r.h - n - 13 }, x = r.x + r.w - (on ? 10 : 2), y = side ? r.y + (r.h - n) / 2 + 9 : r.y + r.h - n + 2;
+      var cut = CUT[f[9]], slim = r.w < 230, on = !cut && !slim, side = cut && r.w > r.h * 1.3, gap = on || cv.low ? 10 : 2, room = side ? r.w - r.h * 4 / 3 - 14 - gap : r.w - (on ? 20 : 2 + gap), name = L.wide(ctx, f[0], K.LABEL) > room ? wrap(ctx, f[0], room, K.LABEL) : [f[0]], rows = wrap(ctx, f[slim ? 11 : 10], room, K.SMALL), n = name.length * 19 + rows.length * 16;
+      var q = side ? { x: r.x, y: r.y, w: r.h * 4 / 3, h: r.h } : on ? r : { x: r.x, y: r.y, w: r.w, h: cut ? r.w * 0.75 : r.h - n - 13 }, x = r.x + r.w - gap, y = side ? r.y + (r.h - n) / 2 + 9 : r.y + r.h - n + 2;
       if (cut && !side) { q.y += (r.h - q.h - n - 8) / 2; y = q.y + q.h + 17; }
       ctx.save(); ctx.globalAlpha *= al;
       R.inside(ctx, q, function () {
@@ -241,6 +242,7 @@
     function cool(v) { if (seen > 0.98) old[key] = true; key = v; delete old[v]; p = seen = 0; run = false; heat = 0; }
     function light() { cool(key); if (H.STILL) { p = 0.45; seen = 1; heat = 1; } else run = true; api.redraw(); }
     api.onState(function (s) { if (s.g) { cool(s.g); ch.set(s.g); } if (s.p != null) { p = seen = s.p; run = false; heat = p > 0 && p < 1 ? 1 : 0; } else light(); api.redraw(); });
+    api.keeps(function () { return { p: p, seen: seen, run: run, old: old }; }, function (v) { p = v.p; seen = v.seen; run = v.run; old = v.old; heat = p > 0 && p < 1 ? 1 : 0; });
     /* the fire moves as long as it burns; without fire nothing is drawn again */
     api.loop(function (dt) {
       var fire = (run || p > 0 && p < 1); if (!fire && heat < 0.01 || H.STILL) return; acc += Math.min(dt, 0.05); if (acc < 0.03) return;

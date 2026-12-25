@@ -32,7 +32,7 @@
 
   /* ---- numbers and words ---- */
   K.clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
-  K.narrow = function () { return (window.innerWidth || 1000) < 560; };   // a phone-width page: a few figures then ask for a taller canvas
+  K.narrow = function () { return !Campus.flat() && (window.innerWidth || 1000) < 560; };   // a phone-width page: a few figures then ask for a taller canvas. Above the text of a lesson the place is low (Campus.flat), and they keep their wide form
   K.wrap = function (l) { return ((l + 180) % 360 + 360) % 360 - 180; };
   var FMT = {};                /* one for every number of digits: a picture writes many numbers in every frame, and making the writer costs far more than using it */
   K.fmt = function (n, d) { d = d || 0; return (FMT[d] || (FMT[d] = new Intl.NumberFormat('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }))).format(n); };
@@ -142,6 +142,22 @@
     ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 2; ctx.lineCap = 'round'; if (dash) ctx.setLineDash(dash);
     ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
   };
+  /* A point of a curve on a chart between the heights top and bottom: [x, y] with y kept on the chart, and `to`, the height at which it would
+     stand if the chart went on beyond its edge. */
+  K.point = function (x, y, top, bottom) { var q = [x, K.clamp(y, top, bottom)]; q.to = y; return q; };
+  /* The path of a curve through points [x, y]; the caller strokes it. Where the points (K.point) are beyond the edge of the chart the pen leaves
+     the paper, so the curve goes out of its chart and comes back to it. Along the edge it would say that the value stopped changing. */
+  K.path = function (ctx, pts) {
+    function out(q) { return q.to == null ? 0 : q.to - q[1]; }
+    function over(a, b) { return a[0] + (b[0] - a[0]) * (b[1] - a[1]) / (b.to - a[1]); }     // where the way from a, inside, to b, outside, crosses the edge
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var k = 1; k < pts.length; k++) {
+      var a = pts[k - 1], b = pts[k], u = out(a), v = out(b);
+      if (u * v > 0) { ctx.moveTo(b[0], b[1]); continue; }
+      if (u) ctx.moveTo(v ? a[0] : over(b, a), a[1]);
+      ctx.lineTo(v && !u ? over(a, b) : b[0], b[1]);
+    }
+  };
   K.arrow = function (ctx, x1, y1, x2, y2, color, w, dash) {
     var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy);
     ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = w || 3; ctx.lineCap = 'round';
@@ -191,7 +207,8 @@
     var s = api.slider({ label: o.label || 'גובה', min: 0, max: N, step: 1, value: exactV, unit: 'ק"מ',
       format: function (v) { return K.fmt(cur(v)); },
       onInput: function (v) { h = cur(v); if (o.onInput) o.onInput(h); } });
-    return { get h() { return h; }, set: function (x) { exact = x; exactV = toV(x); h = x; s.set(exactV); }, el: s.el };
+    var me = { get h() { return h; }, set: function (x) { exact = x; exactV = toV(x); h = x; s.set(exactV); }, el: s.el };
+    api.keeps(function () { return h; }, me.set); return me;
   };
 
   /* ---- coastline and graticule as [lat, lon] polylines, built once on first use ---- */

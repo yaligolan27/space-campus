@@ -729,6 +729,7 @@
     }
     function ramp(k, a, b, from, to) { return k <= a ? from : k >= b ? to : from + (to - from) * (k - a) / (b - a); }
     function hushed(p) { return p.of && p.of.Q && !p.of.Q.checked && (art() || !p.met); }      /* the answer to a guess that was not made is not seen before it is reached. In an article nothing opens before there is a guess */
+    function waits(p, i) { if (p.of) els[i].classList.toggle('wait', !!hushed(p)); }      /* and until then it is one line high, also when the page is measured for the first time: else a place in the page is looked for where it is not */
     function paint(here) {                                       /* here: only how the words look; the reader stays at the passage they are at */
       if (under()) return;
       var line = reads(roll.scrollTop), best = 0, near = Infinity;
@@ -736,7 +737,7 @@
       ps.forEach(function (p, i) {
         var d = line < p.a ? p.a - line : line > p.z ? p.z - line : 0, o = Math.round((hushed(p) ? 0 : i < cur ? free : 1) * 50) / 50, e = els[i];
         if (p.o !== o) { p.o = o; e.firstChild.style.opacity = o; e.classList.toggle('off', !o); }
-        if (p.of) e.classList.toggle('wait', !!hushed(p));
+        waits(p, i);
         if (Math.abs(d) < near) { near = Math.abs(d); best = i; }
       });
       page.classList.toggle('begun', roll.scrollTop > 30); page.classList.toggle('stuck', roll.scrollTop >= R.fo);
@@ -930,7 +931,7 @@
       col.innerHTML = ps.map(function () { return '<section class="les-p"><div class="les-in"></div></section>'; }).join('');
       els = [].slice.call(col.children); marked = {}; ps.forEach(function (p, i) { fill(p, els[i]); });
       if (scoreP()) { if ((Z.T.quiz || {}).forms) score(); }
-      fits(col);
+      ps.forEach(waits); fits(col);
     }
     /* the picture that is seen beside a passage: its own, or, on a study page, the one that stands there already. There a question or a
        remark with no picture of its own changes nothing beside the text (the user, 2026-12-24: what changes at every moment makes it hard to read).
@@ -1106,7 +1107,7 @@
     function turn() {
       if (gone || !at) return;
       G = null; ways(); spans(); beside(); figures(); ps.forEach(dress); tint(); if (art()) hush(); if (calm() && window.CampusDepth) CampusDepth.hide(); else deep();
-      fits(col); measure(); if (ps[cur]) { roll.scrollTop = target(cur); scene(); } paint(); lid.again();
+      ps.forEach(waits); fits(col); measure(); if (ps[cur]) { roll.scrollTop = target(cur); scene(); } paint(); lid.again();
     }
     root.addEventListener('click', onClick);
     if (vs) { root.addEventListener('pointerdown', elsewhere); window.addEventListener('blur', toStage); }

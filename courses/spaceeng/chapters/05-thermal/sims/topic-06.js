@@ -9,7 +9,7 @@
      1. The same heat over the same distance: a bar, and a pipe with a drop of liquid.
      ===================================================================================== */
   Campus.sim('t6-pipe', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.56), t = 0;
+    var C = api.colors, cv = L.canvas(api, 0.56), t = 0;
     var q = api.slider({ label: 'חום שעובר', min: 5, max: 200, step: 5, value: 50, digits: 0, unit: 'ואט' });
     var l = api.slider({ label: 'המרחק', min: 0.2, max: 2, step: 0.1, value: 1, digits: 1, unit: 'מטר' });
     var say = L.say(api);
@@ -40,7 +40,7 @@
      2. Shutters over the radiator, opened by springs of two metals.
      ===================================================================================== */
   Campus.sim('t6-louver', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.58), t = 0;
+    var C = api.colors, cv = L.canvas(api, 0.58), t = 0;
     var q = api.slider({ label: 'חום מבפנים', min: 40, max: 200, step: 5, value: 125, digits: 0, unit: 'ואט' });
     var on = true, tg = api.toggle({ label: 'תריסים', value: true, onChange: function (v) { on = v; } });
     var say = L.say(api), view = L.view(api, cv, { yaw: -58, pitch: 12, dist: 2.7, fov: 34, at: [0, 0, 0] });
@@ -70,7 +70,7 @@
      3. The five sheets of the Webb telescope.
      ===================================================================================== */
   Campus.sim('t6-webb', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), t = 0, wide = true;
+    var C = api.colors, cv = L.canvas(api, 0.62), t = 0, wide = true;
     var n = api.slider({ label: 'מספר היריעות', min: 1, max: 5, step: 1, value: 5, digits: 0, unit: '' });
     var m = api.choice({ label: 'הרווח ביניהן', options: [{ value: 'open', label: 'פתוח לצדדים' }, { value: 'flat', label: 'מקבילות וצמודות' }], value: 'open', onChange: function (v) { wide = v === 'open'; } });
     var say = L.say(api), view = L.view(api, cv, { yaw: 28, pitch: -8, dist: 40, fov: 34, at: [0, 0, 1.2], upz: 1, min: -40, max: 40 });
@@ -106,7 +106,7 @@
      4. The chamber: does the satellite behave like its drawing?
      ===================================================================================== */
   Campus.sim('t6-test', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), t = 0, day = 'cold', bug = 'ok';
+    var C = api.colors, cv = L.canvas(api, 0.62), t = 0, day = 'cold', bug = 'ok';
     var BUG = { ok: 'לוויין א', heater: 'לוויין ב', foil: 'לוויין ג', cover: 'לוויין ד' }, WHY = { ok: 'הכול כמו בחישוב', heater: 'המחמם של הסוללה לא נדלק', foil: 'שמיכת הבידוד נקרעה', cover: 'המקרן נשאר מכוסה' };
     var d = api.choice({ label: 'הניסוי', options: [{ value: 'cold', label: 'היום הקר' }, { value: 'hot', label: 'היום החם' }], value: 'cold', onChange: function (v) { day = v; show = false; } });
     var b = api.choice({ label: 'מה בתא', options: Object.keys(BUG).map(function (k) { return { value: k, label: BUG[k] }; }), value: 'ok', onChange: function (v) { bug = v; show = false; } });

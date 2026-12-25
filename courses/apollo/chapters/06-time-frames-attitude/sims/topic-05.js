@@ -195,7 +195,7 @@
       ctx.clearRect(0, 0, w, h); frame(ctx, x0, y0, x1, y1, C);
       for (k = 0; k <= 90; k += 30) { K.line(ctx, x0, Y(k), x1, Y(k), 'rgba(255,255,255,0.07)', 1); K.text(ctx, k + '°', x0 - 5, Y(k), C.muted, K.NUMS, 'right'); }
       for (k = 6; k <= 18; k += (nar ? 6 : 3)) K.text(ctx, K.hm(k), X(k), y1 + 13, C.muted, K.NUMS);
-      K.text(ctx, 'האופק', x1 - 6, Y(90) - 10, C.muted, K.SMALL, 'right', true); K.text(ctx, 'מעל הראש', x1 - 6, Y(0) + 12, C.muted, K.SMALL, 'right', true);
+      K.text(ctx, 'האופק', X(hour.value < 12 ? 14 : 10), Y(90) - 10, C.muted, K.SMALL, 'center', true); K.text(ctx, 'מעל הראש', x1 - 6, Y(0) + 12, C.muted, K.SMALL, 'right', true);
       ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.clip(); ctx.strokeStyle = C.you; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.beginPath();
       for (t = 4; t <= 20.001; t += 0.1) { g = gammaOf(lat, dec, t); if (first) { ctx.moveTo(X(t), Y(g)); first = false; } else ctx.lineTo(X(t), Y(g)); }
       ctx.stroke(); ctx.restore();
@@ -226,7 +226,7 @@
       ctx.clearRect(0, 0, w, h);
       var gx1 = nar ? w - 12 : w * 0.6, gy1 = nar ? h * 0.44 : h - 30;
       powerGraph(ctx, 44, 14, gx1, gy1, C, b, H_IMG, att, null, [['drag', C.d, [6, 4]], ['power', C.you]]);
-      if (!nar) K.legend(ctx, [[C.you, 'חשמל'], [C.d, 'גרר']], gx1 - 8, 34, C);
+      if (!nar) K.legend(ctx, [[C.you, 'חשמל'], [C.d, 'גרר']], w - 10, 16, C);
       var R = nar ? Math.min(w * 0.24, h * 0.16) : Math.min(w * 0.1, h * 0.3);
       orbitView(ctx, nar ? w * 0.42 : w * 0.79, nar ? h * 0.76 : h * 0.5, R, C, b, H_IMG, att, null);
       var words = { nadir: 'המטע"ד מביט אל הנדיר והפאנלים פונים קדימה, אל כיוון התנועה.', sun: 'הפאנלים פונים אל השמש לאורך כל ההקפה, והמטע"ד מביט אל הנדיר רק לזמן קצר, פעמיים בהקפה.', drag: 'הפאנלים מקבילים לכיוון התנועה, והמטע"ד מביט אל הנדיר.', cruise: 'באור הפאנלים פונים אל השמש; בליקוי הם מקבילים לכיוון התנועה.' };

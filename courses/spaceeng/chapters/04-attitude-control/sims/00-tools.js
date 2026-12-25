@@ -21,10 +21,14 @@
 
   /* ---- places in the figure ---- */
   L.small = function (cv) { return cv.w < 560; };
-  /* Two parts of the figure: side by side (u = share of the first, on the left), or one above the other on a phone (v = share of the first, on top). */
-  L.split = function (cv, u, v) {
-    if (L.small(cv) || cv.w / cv.h < 1.1) return [{ x: 0, y: 0, w: cv.w, h: cv.h * v }, { x: 0, y: cv.h * v, w: cv.w, h: cv.h * (1 - v) }, true];
-    return [{ x: 0, y: 0, w: cv.w * u, h: cv.h }, { x: cv.w * u, y: 0, w: cv.w * (1 - u), h: cv.h }, false];
+  L.canvas = function (api, aspect) { api.rec.wide = true; return api.canvas(aspect); };
+  /* Two parts of the figure: side by side (u = share of the first, on the left), or one above the other on a phone (v = share of the first, on top).
+     The place above the text of a phone is low and wide (cv.low), so there they stand side by side too. need: the height that the second part
+     takes in that place, so that it stands in the middle of it. */
+  L.split = function (cv, u, v, need) {
+    var y = !cv.low ? 0 : need ? Math.max(8, (cv.h - need) / 2) : 8;
+    if (!cv.low && (L.small(cv) || cv.w / cv.h < 1.1)) return [{ x: 0, y: 0, w: cv.w, h: cv.h * v }, { x: 0, y: cv.h * v, w: cv.w, h: cv.h * (1 - v) }, true];
+    return [{ x: 0, y: 0, w: cv.w * u, h: cv.h }, { x: cv.w * u, y: y, w: cv.w * (1 - u), h: cv.h - y }, false];
   };
   L.all = function (cv) { return { x: 0, y: 0, w: cv.w, h: cv.h }; };
 
@@ -38,14 +42,17 @@
 
   /* ---- graphs ---- */
   /* A graph in the box r = { x, y, w, h }. o: { x: [min, max], y: [min, max], xlog, ylog, xt, yt: marks, fx, fy: how a mark is written,
-     xn, yn: names of the axes, pad: [left, top, right, bottom] }. Gives X(v), Y(v), their inverses, and the inner box. */
+     xn, yn: names of the axes, pad: [left, top, right, bottom] }. Gives X(v), Y(v), their inverses, the inner box, and at(x, y): a point of a
+     curve. X and Y keep a value that is out of the range on the edge, which is right for a dot; at also remembers how far out it is, and L.curve
+     then lets the line leave the graph there (K.path). */
   L.graph = function (ctx, r, o, C) {
     var sm = r.w < 420, p = o.pad || [sm ? 40 : 52, o.yn ? 26 : 12, 14, o.xn ? 38 : 24], x0 = r.x + p[0], y0 = r.y + p[1], x1 = r.x + r.w - p[2], y1 = r.y + r.h - p[3];
     function f(v, a, lg) { return lg ? Math.log(Math.max(v, a[0] * 1e-6) / a[0]) / Math.log(a[1] / a[0]) : (v - a[0]) / (a[1] - a[0]); }
     function g(u, a, lg) { u = K.clamp(u, 0, 1); return lg ? a[0] * Math.pow(a[1] / a[0], u) : a[0] + (a[1] - a[0]) * u; }
     var P = { x0: x0, y0: y0, x1: x1, y1: y1,
       X: function (v) { return x0 + K.clamp(f(v, o.x, o.xlog), 0, 1) * (x1 - x0); }, Y: function (v) { return y1 - K.clamp(f(v, o.y, o.ylog), 0, 1) * (y1 - y0); },
-      XI: function (px) { return g((px - x0) / (x1 - x0), o.x, o.xlog); }, YI: function (py) { return g((y1 - py) / (y1 - y0), o.y, o.ylog); } };
+      XI: function (px) { return g((px - x0) / (x1 - x0), o.x, o.xlog); }, YI: function (py) { return g((y1 - py) / (y1 - y0), o.y, o.ylog); },
+      at: function (x, y) { return K.point(P.X(x), y1 - f(y, o.y, o.ylog) * (y1 - y0), y0, y1); } };
     if (!ctx) return P;
     ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.025)'; ctx.fillRect(x0, y0, x1 - x0, y1 - y0); ctx.restore();
     (o.xt || []).forEach(function (v) { var X = P.X(v); K.line(ctx, X, y0, X, y1, 'rgba(255,255,255,0.07)', 1); K.text(ctx, o.fx ? o.fx(v) : K.fmt(v), X, y1 + 12, C.muted, K.NUMS); });
@@ -61,14 +68,14 @@
   L.curve = function (ctx, pts, color, w, dash) {
     if (pts.length < 2) return;
     ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 2.5; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; if (dash) ctx.setLineDash(dash);
-    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (var k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]); ctx.stroke(); ctx.restore();
+    K.path(ctx, pts); ctx.stroke(); ctx.restore();
   };
   L.area = function (ctx, pts, base, color) {
     if (pts.length < 2) return; ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(pts[0][0], base);
     pts.forEach(function (q) { ctx.lineTo(q[0], q[1]); }); ctx.lineTo(pts[pts.length - 1][0], base); ctx.closePath(); ctx.fill(); ctx.restore();
   };
   /* points of y = fn(x) over a graph */
-  L.trace = function (P, fn, a, b, n) { var out = [], k; for (k = 0; k <= (n || 120); k++) { var x = a + (b - a) * k / (n || 120), y = fn(x); if (y != null && isFinite(y)) out.push([P.X(x), P.Y(y)]); } return out; };
+  L.trace = function (P, fn, a, b, n) { var out = [], k; for (k = 0; k <= (n || 120); k++) { var x = a + (b - a) * k / (n || 120), y = fn(x); if (y != null && isFinite(y)) out.push(P.at ? P.at(x, y) : [P.X(x), P.Y(y)]); } return out; };
 
   /* ---- shapes and words ---- */
   L.rect = function (ctx, x, y, w, h, fill, stroke) { ctx.save(); if (fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); } ctx.restore(); };
@@ -158,7 +165,7 @@
   L.onGround = function (deg, h) { return Math.tan(deg * D) * (h || L.SAT.h) * 1000; };      /* metres on the ground for a small angle, straight down */
   /* ---- the small moving pictures of the glossary (chapters 4 to 7) ---- */
   L.label = function (ctx, s, x, y, c, font, align) {     /* always inside the picture: shrinks a little, slides in from an edge */
-    font = font || K.SMALL; align = align || 'center'; var W = ctx.canvas.clientWidth || ctx.canvas.width, m = 6, tw = L.wide(ctx, s, font);
+    font = font || K.SMALL; align = align || 'center'; var W = ctx.canvas.sheet || ctx.canvas.clientWidth || ctx.canvas.width, m = 6, tw = L.wide(ctx, s, font);
     if (tw > W - 2 * m) { var px = parseFloat((/([\d.]+)px/.exec(font) || [0, 12])[1]), f = Math.max(9, px * (W - 2 * m) / tw); font = font.replace(/[\d.]+px/, f.toFixed(1) + 'px'); tw = tw * f / px; }
     var l = align === 'center' ? x - tw / 2 : align === 'right' ? x - tw : x; if (l < m) x += m - l; else if (l + tw > W - m) x -= l + tw - (W - m); K.text(ctx, s, x, y, c, font, align, true);
   };

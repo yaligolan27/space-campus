@@ -9,7 +9,7 @@
      1. The Sun on the six sides, along one orbit.
      ===================================================================================== */
   Campus.sim('t2-sun', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), run = false, b = 22.5, w = 40, left = 0;
+    var C = api.colors, cv = L.canvas(api, 0.62), run = false, b = 22.5, w = 40, left = 0;
     var p = api.slider({ label: 'מקום במסלול', min: 0, max: 360, step: 2, value: 40, digits: 0, unit: '°', onInput: function (v) { w = v; run = false; } });
     var m = api.choice({ label: 'שעת המעבר', options: [{ value: '10', label: '10:30' }, { value: '6', label: '6:00 בבוקר' }], value: '10', onChange: function (v) { b = v === '6' ? 90 : 22.5; } });
     api.button('הקפה שלמה', function () { if (L.STILL) { api.redraw(); return; } run = true; left = 360; });
@@ -18,7 +18,7 @@
     api.onState(function (s) { run = false; if (s.p != null) { w = s.p; p.set(w); } if (s.at) { m.set(s.at); b = s.at === '6' ? 90 : 22.5; } });
     L.alive(api, function (dt) { if (!run) return false; var d = Math.min(left, dt * 60); left -= d; w = (w + d) % 360; p.set(w); if (left <= 0) run = false; });
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.56, 0.56), A = G[0], R = G[1], sm = L.small(cv), cam = view(A), q = H.sunAt(w, b), k, mx = 0;
+      var ctx = cv.ctx, low = cv.low, G = L.split(cv, low ? 0.5 : 0.56, 0.56), A = G[0], R = G[1], sm = L.small(cv), cam = view(A), q = H.sunAt(w, b), k, mx = 0;
       ctx.clearRect(0, 0, cv.w, cv.h); S.stars(ctx, cam, { a: 0.6 });
       var W6 = H.FACES.map(function (f) { return H.onFace(f[1], w, b); }), id = {}; H.FACES.forEach(function (f, i) { id[f[0]] = W6[i]; if (W6[i] > W6[mx]) mx = i; });
       var wing = q.lit ? Math.atan2(-q.s[0], -q.s[2]) / D : 0;
@@ -28,8 +28,9 @@
       S.arrow(ctx, cam, [0.7, 0, 0], [1.35, 0, 0], 'rgba(255,255,255,0.75)', 2.5); z = cam.at([1.45, 0, 0]); if (z) L.pill(ctx, 'הטיסה', z[0], z[1], C.text, { 'in': A, h: 19 });
       H.FACES.forEach(function (f, i) { var n = f[1], c = S.scale(n, n[2] ? 0.62 : 0.52); if (S.dot(n, S.add(cam.eye, c, -1)) < 0.5 || W6[i] < 1) return; var P = cam.at(c); L.pill(ctx, K.fmt(W6[i], 0), P[0], P[1], '#fff', { font: K.LABEL, bg: 'rgba(6,11,20,0.66)' }); });
       /* where we are */
-      var os = sm ? Math.min(R.h, 150) : R.h * 0.42, ox = sm ? R.x + 4 : R.x + R.w / 2 - os / 2; H.orbit(ctx, { x: ox, y: R.y + 4, w: os, h: os }, w, { b: b, k: 0.14, wing: wing }, C);
-      var x = sm ? R.x + os + 14 : R.x + 16, W = R.x + R.w - x - 14, y = sm ? R.y + 12 : R.y + os + 26, st = sm ? (R.h - 18) / 6 : (R.h - os - 34) / 6;
+      var os = low ? 100 : sm ? Math.min(R.h, 150) : R.h * 0.42, ox = sm ? R.x + 4 : R.x + R.w / 2 - os / 2; H.orbit(ctx, { x: ox, y: low ? R.y + (R.h - os) / 2 : R.y + 4, w: os, h: os }, w, { b: b, k: low ? 0.1 : 0.14, wing: wing }, C);
+      var x = sm ? R.x + os + 14 : R.x + 16, W = R.x + R.w - x - 14, y = low ? R.y + 40 : sm ? R.y + 12 : R.y + os + 26, st = low ? (R.h - 48) / 6 : sm ? (R.h - 18) / 6 : (R.h - os - 34) / 6;
+      if (low) K.text(ctx, 'ממוצע', x - 4, y - 24, C.muted, K.SMALL, 'left', true);
       if (!sm) { K.text(ctx, 'עכשיו', x + W * 0.34, y - 6, C.muted, K.SMALL, 'center', true); K.text(ctx, 'ממוצע', x + W * 0.12, y - 6, C.muted, K.SMALL, 'center', true); }
       H.FACES.forEach(function (f, i) { var Y = y + (i + (sm ? 0 : 0.55)) * st, a = H.mean(f[1], b); L.round(ctx, x + W + 2, Y - 6, 8, 12, 3, hue(W6[i])); K.text(ctx, f[2], x + W - 4, Y, i === 5 ? C.c : C.text, K.SMALL, 'right', true); if (!sm) K.text(ctx, K.fmt(W6[i], 0), x + W * 0.34, Y, C.you, K.LABEL, 'center'); K.text(ctx, K.fmt(a, 0), x + (sm ? 0 : W * 0.12), Y, i === 5 ? C.c : C.muted, K.LABEL, sm ? 'left' : 'center'); });
       say(!q.lit ? 'הלוויין בצל, ושום צד לא מקבל אור שמש.' : 'הכי הרבה אור מקבל הצד ש<b>פונה ' + ['למעלה', 'למטה', 'קדימה', 'אחורה', 'אל השמש', 'אל הצל'][mx] + '</b>: ' + K.fmt(W6[mx], 0) + ' ואט לכל מטר רבוע. הצד שבצל מקבל <b>' + K.fmt(W6[5], 0) + '</b>.');
@@ -42,7 +43,7 @@
   var OL = [[110, 238, 244, 255], [170, 150, 176, 232], [215, 104, 84, 176], [250, 190, 70, 120], [280, 240, 120, 66], [305, 255, 178, 76], [330, 255, 236, 150]];
   function pal(v) { var i = 1; if (v <= OL[0][0]) return OL[0].slice(1); while (i < OL.length - 1 && v > OL[i][0]) i++; var a = OL[i - 1], b = OL[i], u = K.clamp((v - a[0]) / (b[0] - a[0]), 0, 1); return [1, 2, 3].map(function (k) { return a[k] + (b[k] - a[k]) * u; }); }
   Campus.sim('t2-earth', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), what = 'heat', node = 170, u = 230, run = false, ball = H.ball(), F = Math.pow(H.RE / (H.RE + 700), 2);
+    var C = api.colors, cv = L.canvas(api, 0.62), what = 'heat', node = 170, u = 230, run = false, ball = H.ball(), F = Math.pow(H.RE / (H.RE + 700), 2);
     var s = api.slider({ label: 'מקום במסלול', min: 0, max: 360, step: 2, value: 230, digits: 0, unit: '°', onInput: function (v) { u = v; run = false; } });
     var m = api.choice({ label: 'מה מציגים', options: [{ value: 'heat', label: 'החום שכדור הארץ פולט' }, { value: 'light', label: 'אור השמש שהוא מחזיר' }], value: 'heat', onChange: function (v) { what = v; } });
     api.button('ההקפה הבאה', function () { node -= 24.7; if (!L.STILL) { u = 0; run = true; } });
@@ -74,7 +75,7 @@
       var P2 = L.graph(ctx, { x: R.x + 4, y: R.y + (sm ? 2 : 26), w: R.w - 10, h: sm ? R.h - 4 : R.h * 0.62 }, { x: [0, 360], y: [0, 400], xt: [0, 90, 180, 270, 360], yt: [0, 100, 200, 300, 400], fx: function (v) { return v + '°'; }, xn: sm ? null : 'מקום במסלול', yn: sm ? null : 'ואט לכל מטר רבוע', pad: [38, sm ? 6 : 26, 10, sm ? 20 : 36] }, C), a1 = [], b1 = [];
       for (k = 0; k <= 360; k += 4) { var w = at(k); a1.push([P2.X(k), P2.Y(w[0])]); b1.push([P2.X(k), P2.Y(w[1])]); }
       L.area(ctx, b1, P2.y1, 'rgba(207,227,255,0.12)'); L.curve(ctx, b1, '#cfe3ff', 2.5); L.curve(ctx, a1, '#f0784a', 2.5); K.line(ctx, P2.X(u), P2.y0, P2.X(u), P2.y1, 'rgba(255,255,255,0.35)', 1); K.dot(ctx, P2.X(u), P2.Y(v[0]), 5, '#f0784a'); K.dot(ctx, P2.X(u), P2.Y(v[1]), 5, '#cfe3ff');
-      if (sm) { K.text(ctx, 'אור שחוזר', P2.x1 - 4, P2.y0 + 10, '#cfe3ff', K.SMALL, 'right', true); K.text(ctx, 'חום', P2.x0 + 6, P2.Y(v[0]) - 12, '#f0784a', K.SMALL, 'left', true); }
+      if (sm) { K.text(ctx, 'אור שחוזר', P2.x1 - 4, P2.y0 + 10, '#cfe3ff', K.SMALL, 'right', true); for (w = 0, k = 0; k <= 40; k += 8) w = Math.max(w, at(k)[0]); K.text(ctx, 'חום', P2.x0 + 6, P2.Y(w) - 11, '#f0784a', K.SMALL, 'left', true); }
       else { var y = R.y + R.h * 0.8, W = R.w - 40; L.meter(ctx, R.x + 20, y, W, 'החום של כדור הארץ', K.fmt(v[0], 0) + ' ואט', v[0] / 400, '#f0784a', C); L.meter(ctx, R.x + 20, y + R.h * 0.1, W, 'אור שמש שחוזר ממנו', K.fmt(v[1], 0) + ' ואט', v[1] / 400, '#cfe3ff', C); }
       say('אל הצד שפונה למטה מגיעים כאן <b>' + K.fmt(v[0], 0) + '</b> ואט לכל מטר רבוע של חום, ועוד <b>' + K.fmt(v[1], 0) + '</b> של אור שמש שחוזר.');
     });
@@ -84,7 +85,7 @@
      3. The Sun through the year.
      ===================================================================================== */
   Campus.sim('t2-year', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.56), MO = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'], ML = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    var C = api.colors, cv = L.canvas(api, 0.56), MO = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'], ML = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
     function date(d) { var m = 0; d = Math.round(d); while (m < 11 && d > ML[m]) { d -= ML[m]; m++; } return d + ' ב' + MO[m]; }
     var s = api.slider({ label: 'היום בשנה', min: 1, max: 365, step: 1, value: 3, format: function (v) { return date(v); } });
     var say = L.say(api);
@@ -115,7 +116,7 @@
      4. What becomes of every watt of the satellite.
      ===================================================================================== */
   Campus.sim('t2-watts', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), t = 0, mode = 'cam';
+    var C = api.colors, cv = L.canvas(api, 0.6), t = 0, mode = 'cam';
     var DEV = { computer: ['המחשב', 40], att: ['בקרת מצב', 60], rx: ['המקלט', 10], pow: ['מערכת החשמל', 15], camera: ['המצלמה', 200], tx: ['המשדר', 150], heat: ['המחממים', 50] }, BASE = ['computer', 'att', 'rx', 'pow'], MODE = { idle: ['רק מקיף', []], cam: ['מצלם', ['camera']], tx: ['משדר תמונות', ['tx']], heat: ['מחמם את עצמו', ['heat']] };
     var PART = { computer: ['computer'], att: ['w1', 'w2', 'w3', 'w4'], rx: ['gyro'], pow: ['battery'], camera: ['tube', 'camera'], tx: ['tx', 'dish'], heat: ['tank'] };
     var m = api.choice({ label: 'מה הלוויין עושה', options: Object.keys(MODE).map(function (k) { return { value: k, label: MODE[k][0] }; }), value: 'cam', onChange: function (v) { mode = v; } });
@@ -131,7 +132,7 @@
       S.draw(ctx, { cam: cam, items: S.sat({ open: 1, wing: 20, glow: glow, dish: [40, 20], spin: [t * 90, t * 80, -t * 85, -t * 95] }), sun: [0.4, 0.5, -0.7], shine: 0.4, amb: 0.3 });
       on.forEach(function (d) { var pl = { computer: [0.3, -0.3, 0.12], att: [0, 0, -0.36], rx: [-0.3, 0.3, 0], pow: [0.3, 0.3, 0.12], camera: [0, 0, 0.8], tx: [0.3, -0.3, 0.38], heat: [-0.22, 0, 0.22] }[d], n = Math.max(1, Math.round(DEV[d][1] / 30)), P = cam.at(pl); for (k = 0; k < n; k++) { var a = k * 2 * Math.PI / n + pl[0] * 5, u = (t * 0.6 + k / n) % 1, r0 = 10 + u * (sm ? 24 : 44); ctx.save(); ctx.globalAlpha = 1 - u; K.dot(ctx, P[0] + r0 * Math.cos(a), P[1] + r0 * Math.sin(a), 3, cols[d]); ctx.restore(); } });
       if (radio) { var o = cam.at([0.33, -0.3, 0.86]), dir = cam.at([1.3, -0.9, 1.9]); for (k = -1; k <= 1; k++) H.ray(ctx, o[0] + k * 8, o[1] + 6, o[0] + (dir[0] - o[0]) * 0.75 + k * 22, o[1] + (dir[1] - o[1]) * 0.75, C.a, 2.4, t * 2, { len: 12 }); }
-      var x = R.x + 16, W = R.w - 32, y = R.y + (sm ? 10 : 24), st = sm ? Math.min(19, (R.h - 40) / (on.length + 1)) : Math.min(34, (R.h * 0.62) / on.length);
+      var x = R.x + 16, W = R.w - 32, y = R.y + (sm ? 10 : 24), st = cv.low ? Math.min(32, (R.h - 64) / on.length) : sm ? Math.min(19, (R.h - 40) / (on.length + 1)) : Math.min(34, (R.h * 0.62) / on.length);
       if (!sm) K.text(ctx, 'חשמל שנצרך עכשיו', x + W, y - 4, C.muted, K.SMALL, 'right', true); y += sm ? 0 : 22;
       on.forEach(function (d, i) { var Y = y + i * st, w = DEV[d][1], bw = W * (sm ? 0.3 : 0.4) * w / 200; K.text(ctx, DEV[d][0], x + W, Y, C.text, K.SMALL, 'right', true); L.round(ctx, x + W * 0.52 - bw, Y - 5, bw, 10, 4, cols[d]); K.text(ctx, w + ' ואט', x + W * 0.52 - bw - 6, Y, C.muted, K.NUMS, 'right', true); });
       var yb = R.y + R.h - (sm ? 24 : R.h * 0.2), wh = W * (tot - radio) / tot; L.round(ctx, x, yb, W, sm ? 16 : 22, 6, '#ff8a4a'); if (radio) L.round(ctx, x, yb, W - wh, sm ? 16 : 22, 6, C.a); K.text(ctx, 'חום בתוך הלוויין: ' + K.fmt(tot - radio, 0) + ' ואט', x + W - 8, yb - 12, '#ff9c66', K.LABEL, 'right', true); if (radio) K.text(ctx, sm ? 'רדיו: ' + K.fmt(radio, 0) : 'יוצא כרדיו: ' + K.fmt(radio, 0) + ' ואט', x, sm ? yb - 12 : yb + 40, C.a, K.LABEL, 'left', true);

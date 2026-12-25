@@ -367,7 +367,7 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 /* ================= the picture above the words: a phone, a tall window ================= */
 @media (max-width:620px),(max-aspect-ratio:1/1){
   .les{--barh:calc(56px + env(safe-area-inset-top,0px));--col:100%;--gap:0px;--air:32px;--step:80px;
-    --scene:clamp(230px,41svh,430px)}
+    --scene:clamp(230px,41svh,430px);--m:max(20px,(100vw - 680px)/2)}      /* --m: a tablet that stands is wider than a line of reading */
   .les-top{grid-template-columns:40px minmax(0,1fr) auto;gap:8px;padding:env(safe-area-inset-top,0px) 10px 0}
   .les-back span,.les-tools span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .les-back,.les-tools button{width:40px;justify-content:center}
@@ -386,7 +386,7 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
   .les-page[data-k="film"] .les-bg::before{opacity:.12}
   .les:not(.over)>[data-k="film"] .les-bg::after{opacity:0}
   [data-k="film"]>.les-down::before{content:"";position:absolute;z-index:-1;inset:-34px -50vw calc(-8px - env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,var(--veil),var(--veil3) 58%,var(--veil0));pointer-events:none}
-  .pho:not(.wide)>.les-in::before{content:"";position:absolute;inset:-54px -20px -40px;z-index:-1;background:linear-gradient(180deg,var(--veil0),var(--veil2) 54px,var(--veil2) calc(100% - 40px),var(--veil0))}
+  .pho:not(.wide)>.les-in::before{content:"";position:absolute;inset:-54px calc(-1*var(--m)) -40px;z-index:-1;background:linear-gradient(180deg,var(--veil0),var(--veil2) 54px,var(--veil2) calc(100% - 40px),var(--veil0))}
   /* the panel of the simulation: the words pass under it */
   .les-front{z-index:3;height:calc(var(--barh) + var(--scene));background:var(--bg)}
   .les-front::after{content:"";position:absolute;inset:100% 0 auto;height:30px;background:linear-gradient(180deg,var(--bg),var(--veil0))}
@@ -398,7 +398,7 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
   .les-stage{inset:var(--barh) 0 auto;width:100%;height:var(--scene)}
   .les-roll{scrollbar-width:none}
   .les-roll::-webkit-scrollbar{display:none}
-  .les-p{padding-inline:20px}
+  .les-p{padding-inline:var(--m)}
   .les-p:first-child:not(.wide){align-content:end;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
   .les-p:last-child:not(.wide,:first-child){min-height:calc(var(--h,100svh)*.62);padding-bottom:0}
   .les-p.wide{padding:calc(var(--barh) + 8px) 20px 40px}
@@ -421,7 +421,7 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
   .les-1 .les-whole{display:inline-flex}
   .les-p.k-film{align-content:start;padding-top:var(--barh)}
   .k-film .les-in{gap:0;padding-bottom:56px}
-  .les-vw{position:relative;justify-self:stretch;padding-top:20px}
+  .les-vw{position:relative;justify-self:stretch;padding:20px calc(var(--m) - 20px) 0}      /* the name of a topic stands on the line of its text */
   .les-vw::before{content:"";position:absolute;inset:0 -20px -60px;z-index:-1;background:linear-gradient(180deg,var(--veil),var(--veil2) 52%,var(--veil0))}
   .les-v{width:100vw;margin-inline:-20px}
   .les-v video{border-radius:0}
@@ -441,8 +441,14 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
   .map-b{position:sticky;bottom:0;z-index:3;gap:8px;margin-inline:-20px;padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,var(--bg) 78%,var(--veil0))}
   .map-w{min-height:46px;padding:0 16px;font-size:16px}
   /* what a hand on the simulation did: a line under it, until the page rolls again */
-  .les-say{display:block;position:absolute;z-index:1;inset:100% 0 auto;max-height:34svh;overflow:hidden;padding:12px 20px 16px;background:var(--sf2);font-size:17px;line-height:1.5;opacity:0;visibility:hidden}
+  .les-say{display:block;position:absolute;z-index:1;inset:100% 0 auto;max-height:34svh;overflow:hidden;padding:12px var(--m) 16px;background:var(--sf2);font-size:17px;line-height:1.5;opacity:0;visibility:hidden}
   .saying .les-say{opacity:1;visibility:visible}
+}
+/* a tablet that stands: its place has the room for a margin, and no word of a drawing and no button under it touches the edge of the screen */
+@media (min-width:621px) and (max-aspect-ratio:1/1){
+  .les .les-page .les-stage{width:calc(100% - 2*clamp(24px,5vw,44px))}
+  .les-page:not(.full) .les-stage{inset-inline:clamp(24px,5vw,44px)}
+  .les-page.full .les-stage{margin-inline:clamp(24px,5vw,44px)}
 }
 @media (max-width:620px){
   .toc,.gl{width:100vw}

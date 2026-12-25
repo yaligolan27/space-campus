@@ -129,8 +129,8 @@
       var sizes = [[1e-10, 'אטום'], [1e-7, 'נגיף'], [7e-5, 'שערה'], [0.22, 'כדורגל'], [1.7, 'אדם'], [100, 'מגרש']];
       sizes.forEach(function (s, j) {
         if (B.nar && j % 2) return;
-        var x = X(B, s[0]); K.line(ctx, x, B.y1 + 24, x, B.y1 + 30, C.muted, 1);
-        K.text(ctx, s[1], x, B.y1 + 42, C.muted, K.SMALL, 'center', true);
+        var x = X(B, s[0]), by = w < 620 ? { 0.22: 7, 1.7: -6 }[s[0]] || 0 : 0; K.line(ctx, x, B.y1 + 24, x, B.y1 + 30, C.muted, 1);      /* a football and a person are near each other: a little apart when the picture is narrow */
+        K.text(ctx, s[1], x + by, B.y1 + 42, C.muted, K.SMALL, 'center', true);
       });
       K.text(ctx, 'גלים ארוכים', B.x0, B.y1 + 64, C.muted, K.SMALL, 'left', true);
       K.text(ctx, 'גלים קצרים', B.x1, B.y1 + 64, C.muted, K.SMALL, 'right', true);
@@ -163,6 +163,7 @@
     var out = api.readout();
     api.note('כל נקודה בהירה היא פוטון שנקלט. מכל מקום מגיעים פוטונים באקראי, בקצב שתלוי בבהירות שלו. זמן החשיפה ביחידות שרירותיות: 1 פירושו פוטון אחד בממוצע לפיקסל של הגג הבהיר. תמונה סינתטית של רחוב מלמעלה.');
     api.onState(function (s) { if (s.e != null) { running = false; exp.set(s.e); } });
+    api.keeps(function () { return [seed, running]; }, function (v) { seed = v[0]; running = v[1]; });
     api.loop(function (dt) { if (!running) return; var v = exp.value * Math.pow(10, dt * 0.9); if (v >= 3000) { v = 3000; running = false; } exp.set(H.tidy2(v)); seed++; });
     var cache = null;
     function image() {

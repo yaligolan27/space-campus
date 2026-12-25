@@ -108,7 +108,7 @@
     function start() { p = H.STILL ? 1 : 0; run = !H.STILL; api.redraw(); }
     api.loop(function (dt) { if (!run) return; p += Math.min(dt, 0.05) / 6; if (p >= 1) { p = 1; run = false; } api.redraw(); });
     /* the picture, and the place of the three gauges: beside it where the drawing is low, else under it */
-    function lay() { var w = cv.w, h = cv.h, side = w / h > 1.2, g = side ? Math.max(118, w * 0.25) : 0; return { side: side, x: 0, y: 0, w: side ? w - g - 14 : w, h: side ? h : h - 58, gx: side ? w - g : 0, gw: side ? g : w }; }
+    function lay() { var w = cv.w, h = cv.h, side = w / h > 1.2, g = side ? Math.max(118, w * 0.25) : 0, e = side ? 9 : 0; return { side: side, x: 0, y: 0, w: side ? w - g - 14 - e : w, h: side ? h : h - 58, gx: side ? w - g - e : 0, gw: side ? g : w }; }      /* e: on a phone the edge of the drawing is the edge of the screen */
     function plane(b) { var gr = 20, kx = (b.w - 14) / (XM + 6), ky = (b.h - gr - 8) / (YM + 4); return { gr: gr, X: function (km) { return b.x + 14 + (km + 3) * kx; }, Y: function (km) { return b.y + b.h - gr - km * ky; }, XI: function (x) { return (x - b.x - 14) / kx - 3; }, YI: function (y) { return (b.y + b.h - gr - y) / ky; } }; }
     function head() { if (!A) A = ascent(sk.value); var P = plane(lay()), c = A.pts[Math.max(1, Math.round((A.pts.length - 1) * p))]; return [P.X(c.x / 1000), P.Y(c.h / 1000)]; }
     var hand = api.grab(cv, [{ at: head, set: function (x, y) {        // the angle of the hand above the pad says which tilt leads there
@@ -116,7 +116,7 @@
       sk.set(Math.round((lo + hi) * 5) / 10); whole(); }, r: 28 }], { hint: 'גררו את המשגר' });
     var stars = []; for (var si = 0; si < 60; si++) stars.push([L.rnd(si, 1), L.rnd(si, 2), L.rnd(si, 3)]);
     api.onDraw(function () {
-      if (!A) A = ascent(sk.value);
+      if (!A) A = ascent(sk.value); V.sheet(api);      /* the small launcher is drawn again when its picture comes */
       var ctx = cv.ctx, w = cv.w, h = cv.h, b = lay(), P = plane(b), n = A.pts.length, upto = Math.max(1, Math.round((n - 1) * p)), k, i, g, y0 = P.Y(0);
       ctx.clearRect(0, 0, w, h); ctx.save(); L.round(ctx, b.x, b.y, b.w, b.h, 10, '#010309'); ctx.beginPath(); ctx.rect(b.x, b.y, b.w, b.h); ctx.clip();
       /* the sky as it is: its light follows the density of the air, on the true scale of heights */

@@ -16,7 +16,7 @@
      1. Everything glows. The color and the amount follow the temperature.
      ===================================================================================== */
   Campus.sim('t3-glow', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), t = 0;
+    var C = api.colors, cv = L.canvas(api, 0.6), t = 0;
     var T = L.log(api, { label: 'הטמפרטורה', min: 80, max: 6500, value: 310, unit: '°', format: function (v) { var c = v - 273; return (c < 0 ? '\u2212' : '') + K.fmt(Math.abs(c), 0); } });
     var say = L.say(api);
     api.note('הפס הצבעוני הוא האור שהעין רואה. בעקומה, גובה השיא קבוע תמיד, כדי שיראו היכן הוא עומד. את העוצמה מראה המספר שליד הכדור.');
@@ -24,15 +24,15 @@
     var KNOWN = [[90, 'צד הלילה של הירח'], [293, 'לוויין'], [310, 'גוף האדם'], [470, 'תנור'], [1400, 'לבה'], [2800, 'נורת להט'], [5772, 'השמש']];
     L.alive(api, function (dt) { t += dt; });
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.42, 0.48), A = G[0], R = G[1], sm = L.small(cv), v = T.value, e = eye(v), peak = 2898 / v, w = H.SB * Math.pow(v, 4), cx = A.x + A.w * (sm ? 0.3 : 0.5), cy = A.y + A.h * (sm ? 0.5 : 0.42), r = Math.min(A.w, A.h) * (sm ? 0.3 : 0.25), k, vis = e.lum > 0.03;
+      var ctx = cv.ctx, G = L.split(cv, 0.42, 0.48), A = G[0], R = G[1], sm = L.small(cv), v = T.value, e = eye(v), peak = 2898 / v, w = H.SB * Math.pow(v, 4), low = cv.low, by = sm && !low, cx = A.x + A.w * (by ? 0.3 : 0.5), cy = A.y + A.h * (low ? 0.38 : sm ? 0.5 : 0.42), r = Math.min(A.w, A.h) * (low ? 0.2 : sm ? 0.3 : 0.25), k, vis = e.lum > 0.03;
       ctx.clearRect(0, 0, cv.w, cv.h);
       /* the body itself, as the eye sees it, and its waves of heat */
       var n = Math.round(K.clamp(3 + 5 * Math.log(v / 80) / Math.LN10 * 2, 3, 18)), heat = vis ? 'rgb(' + e.c.join(',') + ')' : '#b0506e'; for (k = 0; k < n; k++) { var a = 2 * Math.PI * k / n + 0.2, l = sm ? 18 : 34; H.ray(ctx, cx + (r + 7) * Math.cos(a), cy + (r + 7) * Math.sin(a), cx + (r + 7 + l) * Math.cos(a), cy + (r + 7 + l) * Math.sin(a), heat, 1.8, t * 1.5, { len: K.clamp(peak * 1.4, 4, 18), amp: 3 }); }
-      if (vis) { var g = ctx.createRadialGradient(cx, cy, r * 0.9, cx, cy, r * 2.3); g.addColorStop(0, 'rgba(' + e.c.join(',') + ',' + 0.55 * e.lum + ')'); g.addColorStop(1, 'rgba(' + e.c.join(',') + ',0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r * 2.3, 0, 7); ctx.fill(); }
+      if (vis) { var o = Math.max(r * 1.3, Math.min(r * 2.3, cx, cy)), g = ctx.createRadialGradient(cx, cy, r * 0.9, cx, cy, o); g.addColorStop(0, 'rgba(' + e.c.join(',') + ',' + 0.55 * e.lum + ')'); g.addColorStop(1, 'rgba(' + e.c.join(',') + ',0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, o, 0, 7); ctx.fill(); }
       var b = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r), base = [44, 47, 54]; [0, 1].forEach(function (u) { var c = base.map(function (q, i) { return Math.round((q * (1 - u * 0.7)) * (1 - e.lum) + e.c[i] * e.lum * (1 - u * 0.22)); }); b.addColorStop(u, 'rgb(' + c.join(',') + ')'); }); ctx.fillStyle = b; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill();
-      var near = KNOWN.reduce(function (q, x) { return Math.abs(Math.log(x[0] / v)) < Math.abs(Math.log(q[0] / v)) ? x : q; }), tx = sm ? A.x + A.w - 14 : cx, ty = sm ? A.y + A.h * 0.24 : A.y + A.h * 0.8, al = sm ? 'right' : 'center';
+      var near = KNOWN.reduce(function (q, x) { return Math.abs(Math.log(x[0] / v)) < Math.abs(Math.log(q[0] / v)) ? x : q; }), tx = by ? A.x + A.w - 14 : cx, ty = A.y + A.h * (low ? 0.76 : sm ? 0.24 : 0.8), al = by ? 'right' : 'center';
       if (Math.abs(Math.log(near[0] / v)) < 0.09) L.pill(ctx, near[1], cx, cy - r - (sm ? 22 : 48), C.text, { 'in': A });
-      K.text(ctx, w > 1e6 ? K.fmt(w / 1e6, 1) + ' מיליון ואט' : K.fmt(w, w < 10 ? 1 : 0) + ' ואט', tx, ty, C.you, sm ? K.LABEL : BIG, al, true); K.text(ctx, 'מכל מטר רבוע', tx, ty + (sm ? 18 : 26), C.muted, K.SMALL, al, true); K.text(ctx, vis ? e.lum > 0.5 ? 'זוהר בבירור' : 'מתחיל לזהור' : 'לעין הוא חשוך', tx, ty + (sm ? 44 : 50), vis ? heat : C.muted, K.SMALL, al, true);
+      K.text(ctx, w > 1e6 ? K.fmt(w / 1e6, 1) + ' מיליון ואט' : K.fmt(w, w < 10 ? 1 : 0) + ' ואט', tx, ty, C.you, sm ? K.LABEL : BIG, al, true); K.text(ctx, 'מכל מטר רבוע', tx, ty + (sm ? 18 : 26), C.muted, K.SMALL, al, true); K.text(ctx, vis ? e.lum > 0.5 ? 'זוהר בבירור' : 'מתחיל לזהור' : 'לעין הוא חשוך', tx, ty + (low ? 38 : sm ? 44 : 50), vis ? heat : C.muted, K.SMALL, al, true);
       /* the spectrum */
       var P = L.graph(ctx, { x: R.x + 4, y: R.y + (sm ? 0 : 24), w: R.w - 12, h: R.h - (sm ? 2 : 34) }, { x: [0.15, 100], xlog: 1, y: [0, 1.12], xt: [0.2, 0.5, 1, 2, 5, 10, 20, 50], fx: function (x) { return String(x); }, xn: 'אורך הגל, אלפיות המילימטר', pad: [12, 26, 10, 38] }, C), x0 = P.X(0.38), x1 = P.X(0.75);
       ['#6a3df0', '#2f6bff', '#19c3d8', '#33d06a', '#ffe14a', '#ff8a2a', '#e8302a'].forEach(function (c, i) { ctx.save(); ctx.globalAlpha = 0.5; ctx.fillStyle = c; ctx.fillRect(x0 + (x1 - x0) * i / 7, P.y0, (x1 - x0) / 7 + 0.5, P.y1 - P.y0); ctx.restore(); });
@@ -48,7 +48,7 @@
      2. The radiator and the fourth power.
      ===================================================================================== */
   Campus.sim('t3-four', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.58), t = 0;
+    var C = api.colors, cv = L.canvas(api, 0.58), t = 0;
     var T = api.slider({ label: 'טמפרטורת המקרן', min: -80, max: 100, step: 5, value: 20, digits: 0, format: function (v) { return (v < 0 ? '\u2212' : '') + Math.abs(v); }, unit: '°' });
     var A0 = api.slider({ label: 'שטח המקרן', min: 0.2, max: 1.2, step: 0.1, value: 0.6, digits: 1, unit: 'מ"ר' });
     var say = L.say(api), view = L.view(api, cv, { yaw: -52, pitch: 12, dist: 5.0, fov: 34, at: [0, -0.1, 0] });
@@ -60,7 +60,7 @@
       ctx.clearRect(0, 0, cv.w, cv.h); S.stars(ctx, cam, { a: 0.6 });
       S.draw(ctx, { cam: cam, items: S.sat({ wing: 0, rad: a, dim: 0.35, hide: { wingR: 1 }, heat: function (id) { return id === 'rad' ? H.col(T.value) : null; } }), sun: [0.3, 0.8, -0.6], shine: 0.35, amb: 0.3 });
       var n = Math.round(K.clamp(w / 22, 2, 26)), c = H.css(T.value, 0.95); for (k = 0; k < n; k++) { var x = (L.rnd(k, 4) - 0.5) * 0.7, z = (L.rnd(k, 5) - 0.5) * h * 0.85; H.ray3(ctx, cam, [x, -0.54, z], [x * 1.2, -1.25 - 0.25 * L.rnd(k, 6), z * 1.2], c, 2, t * 1.5 + L.rnd(k, 7)); }
-      var P = L.graph(ctx, { x: R.x + 4, y: R.y + (sm ? 2 : 34), w: R.w - 12, h: sm ? R.h - 6 : R.h * 0.62 }, { x: [-80, 100], y: [0, 900], xt: [-80, -40, 0, 20, 60, 100].filter(function (v) { return !sm || v !== 0; }), yt: [0, 300, 600, 900], fx: H.deg, yn: sm ? null : 'ואט שיוצאים מכל המקרן', pad: [40, sm ? 8 : 26, 12, 24] }, C);
+      var P = L.graph(ctx, { x: R.x + 4, y: R.y + (sm ? 2 : 34), w: R.w - 12, h: sm ? R.h - 6 : R.h * 0.62 }, { x: [-80, 100], y: [0, 1080], xt: [-80, -40, 0, 20, 60, 100].filter(function (v) { return !sm || v !== 0; }), yt: [0, 300, 600, 900], fx: H.deg, yn: sm ? null : 'ואט שיוצאים מכל המקרן', pad: [40, sm ? 8 : 26, 12, 24] }, C);
       function f(v) { return H.w(v, 0.8) * a; } function lin(v) { return ref * (v + 273.15) / 293.15; }
       L.curve(ctx, L.trace(P, lin, -80, 100, 20), 'rgba(255,255,255,0.35)', 1.5, [5, 5]); L.curve(ctx, L.trace(P, f, -80, 100, 80), '#ff9447', 3); K.dot(ctx, P.X(T.value), P.Y(w), 7, H.col(T.value)); K.ring(ctx, P.X(T.value), P.Y(w), 7, '#fff', 1.5);
       L.pill(ctx, K.fmt(w, 0) + ' ואט', P.X(T.value), P.Y(w) - 20, '#fff', { font: K.LABEL, 'in': { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 } });
@@ -73,7 +73,7 @@
      3. The temperature that a body settles on, at any distance from the Sun.
      ===================================================================================== */
   Campus.sim('t3-ball', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), t = 0, kind = 'ball', KIND = { ball: ['כדור', 4], two: ['לוח מול השמש', 2], back: ['לוח עם גב מבודד', 1] };
+    var C = api.colors, cv = L.canvas(api, 0.62), t = 0, kind = 'ball', KIND = { ball: ['כדור', 4], two: ['לוח מול השמש', 2], back: ['לוח עם גב מבודד', 1] };
     var PL = [['חמה', 0.39], ['נוגה', 0.72], ['ארץ', 1], ['מאדים', 1.52], ['צדק', 5.2], ['שבתאי', 9.6], ['אורנוס', 19.2], ['נפטון', 30.1]];
     var r = L.log(api, { label: 'המרחק מהשמש', min: 0.25, max: 40, value: 1, unit: 'יחידות', format: function (v) { return K.fmt(v, v < 10 ? 2 : 1); } });
     var m = api.choice({ label: 'הצורה', options: Object.keys(KIND).map(function (k) { return { value: k, label: KIND[k][0] }; }), value: 'ball', onChange: function (v) { kind = v; } });
@@ -85,7 +85,9 @@
     api.onDraw(function () {
       var ctx = cv.ctx, sm = L.small(cv), h1 = cv.h * (sm ? 0.52 : 0.56), A = { x: 0, y: 0, w: cv.w, h: h1 }, B = { x: 0, y: h1, w: cv.w, h: cv.h - h1 }, d = r.value, T = temp(d, kind), col = H.col(T), k, cx = A.w * 0.6, cy = A.h * 0.54, R = Math.min(A.h * 0.24, 62);
       ctx.clearRect(0, 0, cv.w, cv.h); for (k = 0; k < 70; k++) K.dot(ctx, L.rnd(k, 1) * A.w, L.rnd(k, 2) * A.h, 0.5 + L.rnd(k, 3) * 0.8, 'rgba(220,232,255,0.45)');
-      var sr = K.clamp((sm ? 26 : 40) / Math.pow(d, 0.55), 2.5, 90), sx = sm ? 34 : 70, g = ctx.createRadialGradient(sx, cy, sr * 0.4, sx, cy, sr * 2.1 + 10); g.addColorStop(0, '#fffbe8'); g.addColorStop(0.36, '#ffe08a'); g.addColorStop(0.44, 'rgba(255,190,70,0.5)'); g.addColorStop(1, 'rgba(255,160,40,0)'); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, A.w, A.h); ctx.clip(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, cy, sr * 2.1 + 10, 0, 7); ctx.fill(); ctx.restore();
+      var sr = K.clamp((sm ? 26 : 40) / Math.pow(d, 0.55), 2.5, 90), disc = sr * 1.14 + 3, sx = Math.max(sm ? 34 : 70, disc + (sm ? 14 : 24)), o = Math.max(disc + 6, Math.min(sr * 2.1 + 10, sx, cy, A.h - cy)), f = (disc - sr * 0.4) / (o - sr * 0.4), g = ctx.createRadialGradient(sx, cy, sr * 0.4, sx, cy, o);
+      /* the Sun, whole, and its light, which ends inside the picture */
+      g.addColorStop(0, '#fffbe8'); g.addColorStop(f * 0.84, '#ffe08a'); g.addColorStop(f, 'rgba(255,190,70,0.5)'); g.addColorStop(1, 'rgba(255,160,40,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, cy, o, 0, 7); ctx.fill();
       /* sunlight that arrives: the closer, the denser */
       var n = Math.round(K.clamp(9 / Math.pow(d, 0.6), 1, 15)), hit = kind === 'ball' ? R : R * 1.1; for (k = 0; k < n; k++) { var y = cy + (n === 1 ? 0 : (k / (n - 1) - 0.5) * 2 * hit * 0.92), xe = kind === 'ball' ? cx - Math.sqrt(Math.max(0, R * R - (y - cy) * (y - cy))) - 5 : cx - 12; K.arrow(ctx, Math.max(sx + sr + 12, xe - (sm ? 90 : 190)), y, xe, y, 'rgba(255,211,107,0.85)', 2); }
       /* heat that leaves */
@@ -95,7 +97,7 @@
       else { for (k = 0; k < 6; k++) { var yy = cy + (k - 2.5) * R * 0.38; if (kind === 'two') H.ray(ctx, cx + 10, yy, cx + (sm ? 56 : 92), yy, col, q, t * 1.4); H.ray(ctx, cx - 10, yy + 6, cx - (sm ? 46 : 80), yy + 6, col, q, t * 1.4); } L.round(ctx, cx - 6, cy - R * 1.15, 12, R * 2.3, 4, col); if (kind === 'back') { L.round(ctx, cx + 6, cy - R * 1.15, 14, R * 2.3, 4, '#5b6473'); K.text(ctx, 'בידוד', cx + 28, cy, C.muted, K.SMALL, 'left', true); } }
       var tx = A.w - 14; L.pill(ctx, H.deg(T), kind === 'ball' ? cx : cx, cy + (kind === 'ball' ? 0 : -R * 1.15 - 16), '#fff', { font: K.LABEL, bg: 'rgba(6,11,20,0.62)' }); K.text(ctx, 'נכנס: ' + K.fmt(H.SUN / d / d, H.SUN / d / d < 10 ? 1 : 0), tx, A.y + 18, C.you, K.SMALL, 'right', true); K.text(ctx, 'ואט לכל מטר רבוע', tx, A.y + 35, C.muted, K.SMALL, 'right', true);
       /* temperature against distance, with the planets */
-      var P = L.graph(ctx, { x: B.x + 4, y: B.y, w: B.w - 12, h: B.h }, { x: [0.25, 40], xlog: 1, y: [-270, 480], xt: [], yt: sm ? [-200, 0, 200] : [-200, -100, 0, 100, 200, 400], fy: H.deg, pad: [48, 6, 10, sm ? 26 : 30] }, C), c2 = [];
+      var P = L.graph(ctx, { x: B.x + 4, y: B.y, w: B.w - 12, h: B.h }, { x: [0.25, 40], xlog: 1, y: [-270, 530], xt: [], yt: sm ? [-200, 0, 200] : [-200, -100, 0, 100, 200, 400], fy: H.deg, pad: [48, 6, 10, sm ? 26 : 30] }, C), c2 = [];
       for (k = 0; k <= 80; k++) { var x = 0.25 * Math.pow(160, k / 80); c2.push([x, temp(x, kind)]); } for (k = 1; k < c2.length; k++) K.line(ctx, P.X(c2[k - 1][0]), P.Y(c2[k - 1][1]), P.X(c2[k][0]), P.Y(c2[k][1]), H.col(c2[k][1]), 3.5);
       PL.forEach(function (p, i) { var X = P.X(p[1]); K.line(ctx, X, P.y0, X, P.y1, 'rgba(255,255,255,0.09)', 1); if (!sm || i % 2 === 0 || i > 5 && 0) K.text(ctx, p[0], X, P.y1 + 13, p[0] === 'ארץ' ? C.text : C.muted, K.SMALL, 'center', true); K.dot(ctx, X, P.Y(temp(p[1], kind)), 3, '#fff'); });
       K.line(ctx, P.X(d), P.y0, P.X(d), P.y1, 'rgba(255,255,255,0.35)', 1); K.dot(ctx, P.X(d), P.Y(T), 7, col); K.ring(ctx, P.X(d), P.Y(T), 7, '#fff', 1.6);
@@ -107,7 +109,7 @@
      4. Thin things swing, heavy things hardly notice.
      ===================================================================================== */
   Campus.sim('t3-mass', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), PER = 98.6 * 60, w = 0, run = true;
+    var C = api.colors, cv = L.canvas(api, 0.6), PER = 98.6 * 60, w = 0, run = true;
     var d = L.log(api, { label: 'עובי הלוח', min: 0.03, max: 100, value: 1, unit: 'מ"מ', format: function (v) { return v < 1 ? K.fmt(v, 2) : v < 10 ? K.fmt(v, 1) : K.fmt(v, 0); }, onInput: function () { cache = null; } });
     var s = api.slider({ label: 'מקום במסלול', min: 0, max: 360, step: 2, value: 0, digits: 0, unit: '°', onInput: function (v) { w = v; run = false; } });
     var say = L.say(api), cache = null, ghost = [];

@@ -9,7 +9,7 @@
     return { hot: hot, cold: cold, kg: 3.6 * o.a + (o.lv ? 4.5 * o.a : 0) + 0.02 * o.h, W: H.COLD + o.h };
   };
   Campus.sim('sum-card', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), t = 0, lv = false;
+    var C = api.colors, cv = L.canvas(api, 0.62), t = 0, lv = false;
     var q = api.slider({ label: 'חום ביום החם', min: 150, max: 300, step: 5, value: 200, digits: 0, unit: 'ואט' });
     var a = api.slider({ label: 'שטח המקרן', min: 0.3, max: 1.4, step: 0.05, value: 0.6, digits: 2, unit: 'מ"ר' });
     var h = api.slider({ label: 'מחממים ביום הקר', min: 0, max: 100, step: 5, value: 40, digits: 0, unit: 'ואט' });

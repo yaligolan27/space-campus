@@ -114,6 +114,7 @@
     var say = H.say(api.readout());
     api.note('הלוויין שלנו: 240 ואט, 35 דקות צל בכל הקפה. בכתום: מה שהמכשיר הנוסף דורש, לוח נוסף ותאי סוללה נוספים. לחצו על אחד החלקים.');
     api.onState(function (s) { if (s.m) { mode = s.m; mc.set(s.m); } if (s.add != null) add.set(s.add); hi = s.hi || null; });
+    api.keeps(function () { return hi; }, function (v) { hi = v; });
     api.drag(cv, { low: true, start: function (x, y) { var k, b; for (k in box) { b = box[k]; if (Math.abs(x - b[0]) < b[2] / 2 + 8 && Math.abs(y - b[1]) < b[3] / 2 + 8) { hi = hi === k ? null : k; break; } } return false; } });
     H.alive(api, function (dt) { t += dt; u = (u + dt / 14) % 1; }); S.onPhotos(function () { api.redraw(); });
     api.onDraw(function () {
@@ -167,11 +168,12 @@
       function plus(txt, x, y, al) { if (more) K.text(ctx, 'עוד ' + txt, x, y, C.b, K.SMALL, al || 'center', true); }
       var a1 = K.fmt(dA, 1) + ' מ"ר', k1 = K.fmt(dKg, 1) + ' ק"ג', half1 = (2 * st + 0.012) * m, wide1 = cols * st * m, top = P.sto[1] - (H.CELL * bk * H.CO + 0.05) * m;
       if (tall) {
-        name('src', P.src[0] - 12, P.src[1] + m * 0.13, 'right'); plus(a1, P.src[0] + 12, P.src[1] + m * 0.13, 'left'); name('reg', P.reg[0] + m * 0.11, P.reg[1], 'left'); name('dis', P.reg[0] + 14, P.bar - m * 0.05, 'left');
+        name('src', P.src[0] - 12, P.src[1] + m * 0.13, 'right'); plus(a1, P.src[0] + 12, P.src[1] + m * 0.13, 'left'); name('reg', P.reg[0] + m * RW / 2 + 15, P.reg[1], 'left'); name('dis', P.reg[0] + 14, P.bar - m * 0.05, 'left');
         name('sto', P.sto[0] + half1, top - 17, 'right'); plus(k1, P.sto[0] + half1 - 52, top - 17, 'right');
       } else {
-        name('src', P.src[0], P.src[1] + m * 0.135); plus(a1, P.src[0], P.src[1] + m * 0.135 + 17); name('reg', P.reg[0], P.reg[1] - m * 0.125); name('dis', P.bar + 16, h * 0.1, 'left');
-        name('sto', P.sto[0] - half1 - 10, P.sto[1] - m * 0.16, 'right'); plus(k1, P.sto[0] - half1 - 10, P.sto[1] - m * 0.16 + 17, 'right');
+        var under = P.src[1] + Math.max(m * 0.135, m * 0.0725 + 17);      // the names leave room for the ring around a part
+        name('src', P.src[0], under); plus(a1, P.src[0], under + 17); name('reg', P.reg[0], P.reg[1] - m * 0.092 - 19); name('dis', P.bar + 16, h * 0.1, 'left');
+        name('sto', P.sto[0] - half1 - 10, P.sto[1] - m * 0.16, 'right'); plus(k1, P.sto[0] + half1 - 8, top - 17, 'left');
       }
       H.display(ctx, P.reg[0], P.reg[1], m * 0.164, m * 0.083, '28 וולט', '#7ef0bd');
       spots.forEach(function (p, i) { var col = i === 3 ? C.b : C.muted; if (tall) K.text(ctx, names[i], p[0], Math.min(h - 8, P.dev + m * 0.112), col, K.SMALL, 'center', true); else K.text(ctx, names[i], (p[0] + m * 0.08 + P.bar - m * 0.05) / 2, p[1] - 11, col, K.SMALL, 'center', true); });

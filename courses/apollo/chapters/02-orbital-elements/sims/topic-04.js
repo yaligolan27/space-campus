@@ -139,9 +139,20 @@
   function orbPts(a, e, i, Om, w, n) { var p = [], k, nu; for (k = 0; k <= n; k++) { nu = TWO_PI * k / n; p.push(pos(rOf(a, e, nu), i, Om, w + nu)); } return p; }
   function planeArc(r, i, Om, u0, u1, n) { var p = [], k; for (k = 0; k <= n; k++) p.push(pos(r, i, Om, u0 + (u1 - u0) * k / n)); return p; }
   /* Label pushed away from the Earth's centre on the screen. */
-  function tag(ctx, api, view, p, s, color, font, push, rtl, shift) {
+  function tag(ctx, api, view, p, s, color, font, push, rtl, shift, seen) {
     var q = api.project(p, view), c = api.project([0, 0, 0], view), dx = q.x - c.x, dy = q.y - c.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
-    text(ctx, s, q.x + dx / len * (push || 0) * 1.6, q.y + dy / len * (push || 0) + (shift || 0), color, font, 'center', rtl);
+    /* a name never leaves the picture, also in the low frame of a phone */
+    ctx.save(); ctx.font = font || SMALL; var W = ctx.canvas.sheet || 1e4, hw = ctx.measureText(s).width / 2 + 4; ctx.restore();
+    var x = q.x + dx / len * (push || 0) * 1.6, y = q.y + dy / len * (push || 0) + (shift || 0);
+    if (y < 9 || y > 2 * view.cy - 9) { x = q.x + (dx < 0 ? -1 : 1) * (hw + 9); y = Math.max(9, Math.min(2 * view.cy - 9, q.y)); }      /* no room over it: beside it */
+    var in0 = Math.max(hw, Math.min(W - hw, x)); if (Math.abs(in0 - x) > 3 && Math.abs(y - q.y) < 14) y = q.y + (dy < 0 ? -21 : 21); x = in0;      /* pushed back from the edge it would stand on its own point: over it or under it */
+    if (seen) {                                                      // names of points that are near one another: the later one steps aside
+      for (var k = 0; k < 2 * seen.length; k++) { var b = seen[k % seen.length]; if (Math.abs(x - b[0]) < hw + b[2] + 3 && Math.abs(y - b[1]) < 14) y = b[1] + (y < b[1] ? -15 : 15); }
+      seen.push([x, y, hw]);
+    }
+    /* a line of the drawing that passes behind the name stops around its letters */
+    ctx.save(); ctx.font = font || LABEL; ctx.direction = rtl ? 'rtl' : 'ltr'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = api.colors.bg; ctx.strokeText(s, x, y); ctx.restore();
+    text(ctx, s, x, y, color, font, 'center', rtl);
   }
   function close2(api, view, p1, p2) { var q1 = api.project(p1, view), q2 = api.project(p2, view); return Math.abs(q1.x - q2.x) < 80 && Math.abs(q1.y - q2.y) < 22; }
 
@@ -180,9 +191,10 @@
       var together = close2(api, view, N, P) || close2(api, view, N, A);     // the node sits on the perigee or on the apogee: stack the two labels
       ctx.clearRect(0, 0, cv.w, cv.h);
       layer(true); earth3(ctx, api, view, C, 1, null); layer(false);
-      tag(ctx, api, view, P, 'פריגיאה', C.d, SMALL, 18, true); tag(ctx, api, view, A, 'אפוגיאה', C.e, SMALL, 18, true);
-      tag(ctx, api, view, N, 'צומת עולה', C.b, SMALL, 18, true, together ? 17 : 0);
-      if (wS.value > 25) tag(ctx, api, view, pos(1.75, inc, Om, w / 2), 'ω', C.d, SYM, 12);
+      var seen = [];
+      tag(ctx, api, view, P, 'פריגיאה', C.d, SMALL, 18, true, 0, seen); tag(ctx, api, view, A, 'אפוגיאה', C.e, SMALL, 18, true, 0, seen);
+      tag(ctx, api, view, N, 'צומת עולה', C.b, SMALL, 18, true, together ? 17 : 0, seen);
+      if (wS.value > 25) tag(ctx, api, view, pos(2.1, inc, Om, w / 2), 'ω', C.d, SYM, 12, false, 0, seen);
       hand.paint(ctx);
       var lat = Math.asin(Math.sin(inc) * Math.sin(w)) / DEG, al = Math.abs(lat);
       var where = al < 0.5 ? 'הפריגיאה והאפוגיאה נמצאות שתיהן מעל קו המשווה.' :
@@ -221,7 +233,8 @@
       seg(ctx, cx - A, cy, cx + A, cy, C.line, 1);
       ctx.save(); ctx.strokeStyle = C.text; ctx.globalAlpha = 0.85; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(cx, cy, A, B, 0, 0, TWO_PI); ctx.stroke(); ctx.restore();
       for (k = 0; k < 12; k++) { Ek = kepE(TWO_PI * k / 12, e); dot(ctx, cx + A * Math.cos(Ek), cy - B * Math.sin(Ek), 3.2, C.muted); }
-      seg(ctx, fx, cy, cx + A, cy, C.d, 2.4); dot(ctx, cx + A, cy, 5, C.d); text(ctx, e < 0.005 ? 'נקודת ההתחלה' : 'פריגיאה', cx + A + 12, cy, C.d, LABEL, 'left', true);
+      seg(ctx, fx, cy, cx + A, cy, C.d, 2.4); dot(ctx, cx + A, cy, 5, C.d);
+      var past = Math.max(0, fx + 58 - (cx + A + 12)); text(ctx, e < 0.005 ? 'נקודת ההתחלה' : 'פריגיאה', cx + A + 12 + past, cy + Math.min(9, past / 2), C.d, LABEL, 'left', true);      /* past: outside the arc of the angle ν */
       /* mean anomaly: a hand that turns at a constant rate */
       var LM = Math.min(A * 0.5, 120);
       seg(ctx, fx, cy, fx + LM * Math.cos(M), cy - LM * Math.sin(M), C.e, 2.2, [6, 5]);
@@ -338,13 +351,14 @@
      4. State vector: the same information as position and velocity. One point, many orbits.
      ===================================================================================== */
   Campus.sim('t4-state', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.66), R0 = R0_STATE, VC = Math.sqrt(MU / R0), PXV = 14, KM = 26000;     // KM: half the picture's width in km
+    var C = api.colors, cv = api.canvas(0.66), R0 = R0_STATE, VC = Math.sqrt(MU / R0), KM = 26000;     // KM: half the picture's width in km
     var sS = api.slider({ label: 'גודל המהירות', min: 2, max: 11, step: 0.01, value: Math.round(VC * 100) / 100, unit: 'ק"מ/ש', digits: 2 });
     var gS = api.slider({ label: 'כיוון המהירות', min: -75, max: 75, step: 1, value: 0, unit: '°', digits: 0 });
     api.button('מהירות מעגלית', function () { sS.set(Math.round(VC * 100) / 100); gS.set(0); });
     var out = api.readout();
     api.note('כדור הארץ והמסלול בקנה מידה. הלוויין נמצא 8,000 ק"מ ממרכז כדור הארץ. כיוון 0° הוא אופקי, כלומר מאונך לקו אל כדור הארץ. אפשר לגרור את ראש החץ.');
     api.onState(function (s) { if (s.v != null) sS.set(s.v); if (s.g != null) gS.set(s.g); });
+    function pxv() { return Math.min(14, (cv.h / 2 - 16) / 11); }                  // pixels for each km/s: the longest arrow stays in the picture
     var kHold = null;                                     // while the arrow is dragged the scale is frozen, so the arrow does not slip away from the finger
     /* The orbit that follows from the position (R0, 0) and the velocity: eccentricity vector, perigee direction wp, semi-latus rectum p. */
     function orbit() {
@@ -361,15 +375,15 @@
     }
     function geo() { var k = kHold || fit(orbit()); return { k: k, ox: cv.w / 2, oy: cv.h / 2, sx: cv.w / 2 + R0 * k, sy: cv.h / 2 }; }
     var hand = api.grab(cv, [{ r: 26, color: C.b,
-      at: function () { var g = geo(), s = sS.value, a = gS.value * DEG; return [g.sx + s * Math.sin(a) * PXV, g.sy - s * Math.cos(a) * PXV]; },
+      at: function () { var g = geo(), s = sS.value * pxv(), a = gS.value * DEG; return [g.sx + s * Math.sin(a), g.sy - s * Math.cos(a)]; },
       start: function () { kHold = geo().k; },
       set: function (x, y) {
-        var g = geo(), vx = (x - g.sx) / PXV, vy = (g.sy - y) / PXV, s = Math.sqrt(vx * vx + vy * vy), a = Math.atan2(vx, Math.max(vy, 0.01)) / DEG;
+        var g = geo(), vx = (x - g.sx) / pxv(), vy = (g.sy - y) / pxv(), s = Math.sqrt(vx * vx + vy * vy), a = Math.atan2(vx, Math.max(vy, 0.01)) / DEG;
         sS.set(Math.max(2, Math.min(11, Math.round(s * 100) / 100))); gS.set(Math.max(-75, Math.min(75, Math.round(a))));
       },
       end: function () { kHold = null; draw(); } }], { hint: 'גררו את ראש החץ' });
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, o = orbit(), g = geo(), k = g.k, s = sS.value, vx = o.vx, vy = o.vy;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, o = orbit(), g = geo(), k = g.k, s = sS.value, PXV = pxv(), vx = o.vx, vy = o.vy;
       var e = o.e, wp = o.wp, p = o.p, open = o.open, a = o.a, rp = o.rp, ra = o.ra, hit = rp < R_EARTH + H_ATM;
       var nuNow = norm360(-wp / DEG), i, n0, n1, q, far = !open && !kHold && k <= (w / 2) / KM / 3 * 1.0001;     // far: the picture cannot zoom out any further, so the apogee is outside it
       function Pt(nuu) { var rr = p / (1 + e * Math.cos(nuu)); return [g.ox + rr * Math.cos(nuu + wp) * k, g.oy - rr * Math.sin(nuu + wp) * k]; }

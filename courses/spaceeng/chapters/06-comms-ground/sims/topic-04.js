@@ -10,7 +10,7 @@
      1. The ledger: every step of the way adds or takes decibels.
      ===================================================================================== */
   Campus.sim('t4-ledger', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.64), p = 10, el = 10, how = 'dish', wet = false, t = 0;
+    var C = api.colors, cv = L.canvas(api, 0.64), p = 10, el = 10, how = 'dish', wet = false, t = 0;
     var s = L.log(api, { label: 'הספק הרדיו', min: 1, max: 60, value: 10, format: function (v) { return N.n(v) + ' ואט'; }, onInput: function (v) { p = v; } });
     var h = api.slider({ label: 'גובה מעל האופק', min: 5, max: 90, step: 1, value: 10, digits: 0, unit: '°', onInput: function (v) { el = v; } });
     var c = api.choice({ label: 'אנטנת הלוויין', options: [{ value: 'dish', label: 'צלחת 30 ס"מ' }, { value: 'wide', label: 'אנטנה רחבה' }], value: 'dish', onChange: function (v) { how = v; } });
@@ -45,7 +45,7 @@
      ===================================================================================== */
   var MODES = [[400, 6.9, '#8f7bf0'], [573, 9.4, '#4f9bf5'], [763, 11.6, '#3cc7b0'], [954, 14.3, '#a5dd5b']], SPARE = 3, SYM = 229e6;
   Campus.sim('t4-pass', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), max = 60, how = 'wide', rate = 'one', at = -120, run = false;
+    var C = api.colors, cv = L.canvas(api, 0.62), max = 60, how = 'wide', rate = 'one', at = -120, run = false;
     var s = api.slider({ label: 'שיא המעבר', min: 15, max: 90, step: 1, value: 60, digits: 0, unit: '°', onInput: function (v) { max = v; } });
     var r = api.choice({ label: 'הקצב', options: [{ value: 'one', label: 'קבוע' }, { value: 'many', label: 'משתנה' }], value: 'one', onChange: function (v) { rate = v; } });
     var c = api.choice({ label: 'האנטנה', options: [{ value: 'wide', label: 'רחבה' }, { value: 'dish', label: 'צלחת' }], value: 'wide', onChange: function (v) { how = v; } });
@@ -80,7 +80,7 @@
      3. Rain: drops of the size of the wave swallow it.
      ===================================================================================== */
   Campus.sim('t4-rain', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), R0 = 25, f = 8.2, t = 0;
+    var C = api.colors, cv = L.canvas(api, 0.6), R0 = 25, f = 8.2, t = 0;
     var s = api.slider({ label: 'גשם', min: 0, max: 100, step: 1, value: 25, digits: 0, unit: ' מ"מ בשעה', onInput: function (v) { R0 = v; } });
     var c = api.choice({ label: 'תדר', options: [{ value: '2.2', label: '2.2 ג\'יגה-הרץ' }, { value: '8.2', label: '8.2 ג\'יגה-הרץ' }, { value: '26', label: '26 ג\'יגה-הרץ' }], value: '8.2', onChange: function (v) { f = +v; } });
     var say = L.say(api), view = L.view(api, cv, { yaw: -78, pitch: 5, dist: 10.5, fov: 40, at: [1.5, 0, 2.1], upz: 1, min: 1, max: 40 });
@@ -111,7 +111,7 @@
      4. How strong a transmitter? A map of power against rate, for the dish and for the day the dish is stuck.
      ===================================================================================== */
   Campus.sim('t4-cut', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), p = 30, b = 400, how = 'dish';
+    var C = api.colors, cv = L.canvas(api, 0.62), p = 30, b = 400, how = 'dish';
     var s = L.log(api, { label: 'הספק הרדיו', min: 1, max: 60, value: 30, format: function (v) { return N.n(v) + ' ואט'; }, onInput: function (v) { p = v; } });
     var q = L.log(api, { label: 'קצב', min: 25, max: 1000, value: 400, format: function (v) { return K.fmt(v, 0) + ' מגה-ביט בשנייה'; }, onInput: function (v) { b = v; } });
     var c = api.choice({ label: 'האנטנה', options: [{ value: 'dish', label: 'צלחת' }, { value: 'wide', label: 'רחבה (הצלחת תקועה)' }], value: 'dish', onChange: function (v) { how = v; } });
@@ -120,14 +120,14 @@
     api.grab(cv, [{ at: function () { return [grip.x, grip.y]; }, set: function (x, y) { if (!P) return; function two(v) { var m = Math.pow(10, Math.floor(Math.log(v) / Math.LN10 + 1e-9) - 1); return Math.round(v / m) * m; } p = two(P.XI(x)); b = two(P.YI(y)); s.set(p); q.set(b); }, r: 26 }], { hint: 'גררו את הנקודה' });
     function over(pw, br) { return N.link(Object.assign({ p: pw, el: 10, b: br * 1e6 }, anti(how))).over; }
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.62, 0.7), A = G[0], R = G[1], sm = L.small(cv), k, i;
+      var ctx = cv.ctx, low = cv.low, G = L.split(cv, low ? 0.55 : 0.62, 0.7), A = G[0], R = G[1], sm = L.small(cv), k, i;
       ctx.clearRect(0, 0, cv.w, cv.h);
       P = L.graph(ctx, { x: A.x, y: A.y + (sm ? 0 : 26), w: A.w - 4, h: A.h - (sm ? 2 : 34) }, { x: [1, 60], y: [25, 1000], xlog: 1, ylog: 1, xt: [1, 2, 5, 10, 30, 60], yt: [50, 100, 200, 400, 1000], xn: sm ? null : 'הספק הרדיו, בוואט', yn: sm ? null : 'קצב, במגה-ביט בשנייה', pad: sm ? [40, 8, 10, 22] : null }, C);
       var nx = 48, ny = 32, base = over(1, 1), bw = (P.x1 - P.x0) / nx, bh = (P.y1 - P.y0) / ny; for (i = 0; i < nx; i++) for (k = 0; k < ny; k++) { var x = P.x0 + (i + 0.5) * bw, y = P.y0 + (k + 0.5) * bh, m = base + N.db(P.XI(x)) - N.db(P.YI(y)); L.rect(ctx, Math.round(P.x0 + i * bw), Math.round(P.y0 + k * bh), Math.round(P.x0 + (i + 1) * bw) - Math.round(P.x0 + i * bw), Math.round(P.y0 + (k + 1) * bh) - Math.round(P.y0 + k * bh), m < 0 ? 'rgba(255,100,130,0.36)' : m < 3 ? 'rgba(255,190,90,0.42)' : 'rgba(' + Math.round(70 + 30 * Math.max(0, 1 - m / 20)) + ',' + Math.round(200 - 60 * Math.min(1, m / 28)) + ',' + Math.round(150 + 60 * Math.min(1, m / 28)) + ',' + (0.42 - 0.2 * Math.min(1, m / 28)) + ')'); }
-      N.clip(ctx, { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 }, function () { [[0, C.d, 'אין מרווח'], [3, C.you, '3 דציבלים'], [10, C.c, '10 דציבלים'], [20, C.a, '20 דציבלים']].forEach(function (z) { function yb(pw) { return base + N.db(pw) - z[0]; } var e0 = N.un(yb(1)), e1 = N.un(yb(60)), y0 = P.y1 - Math.log(e0 / 25) / Math.log(40) * (P.y1 - P.y0), y1 = P.y1 - Math.log(e1 / 25) / Math.log(40) * (P.y1 - P.y0); K.line(ctx, P.x0, y0, P.x1, y1, z[1], z[0] ? 1.4 : 2.4, z[0] ? [6, 5] : null); var u = K.clamp((P.y1 - 24 - y0) / (y1 - y0), 0.12, 0.8), lx = P.x0 + (P.x1 - P.x0) * u, ly = y0 + (y1 - y0) * u; if (ly > P.y0 + 8 && ly < P.y1 - 8) L.pill(ctx, z[2], lx, ly, z[1], { h: 18 }); }); });
+      N.clip(ctx, { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 }, function () { [[0, C.d, 'אין מרווח'], [3, C.you, '3 דציבלים'], [10, C.c, '10 דציבלים'], [20, C.a, '20 דציבלים']].forEach(function (z) { function yb(pw) { return base + N.db(pw) - z[0]; } var e0 = N.un(yb(1)), e1 = N.un(yb(60)), y0 = P.y1 - Math.log(e0 / 25) / Math.log(40) * (P.y1 - P.y0), y1 = P.y1 - Math.log(e1 / 25) / Math.log(40) * (P.y1 - P.y0); K.line(ctx, P.x0, y0, P.x1, y1, z[1], z[0] ? 1.4 : 2.4, z[0] ? [6, 5] : null); var u = K.clamp((P.y1 - 24 - y0) / (y1 - y0), 0.12, 0.8), lx = P.x0 + (P.x1 - P.x0) * u, ly = y0 + (y1 - y0) * u; if (ly > P.y0 + 8 && ly < P.y1 - 8) L.pill(ctx, z[2], lx, ly, z[1], { h: 18, 'in': { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 } }); }); });
       var m = over(p, b), X = P.X(p), Y = P.Y(b); grip.x = X; grip.y = Y; K.ring(ctx, X, Y, 12, '#fff', 2.5); K.dot(ctx, X, Y, 7, C.you);
-      var el = N.watts(p), per = b * 576 / 1000, w = R.w - (sm ? 24 : 40), x0 = R.x + (sm ? 12 : 18), y0 = R.y + (sm ? 14 : 44), col = m >= 3 ? C.c : m >= 0 ? C.b : C.d;
-      if (sm) L.rows(ctx, x0, y0, w, [['מרווח', m >= 0 ? K.fmt(m, 1) + ' דציבלים' : 'אין קשר', col], ['חשמל בזמן שידור', K.fmt(el, 0) + ' ואט', C.you]], C, 24);
+      var el = N.watts(p), per = b * 576 / 1000, w = R.w - (sm ? 24 : 40), x0 = R.x + (sm ? 12 : 18), y0 = R.y + (low ? 18 : sm ? 14 : 44), col = m >= 3 ? C.c : m >= 0 ? C.b : C.d;
+      if (sm && !low) L.rows(ctx, x0, y0, w, [['מרווח', m >= 0 ? K.fmt(m, 1) + ' דציבלים' : 'אין קשר', col], ['חשמל בזמן שידור', K.fmt(el, 0) + ' ואט', C.you]], C, 24);
       else { L.rows(ctx, x0, y0, w, [['מרווח', m >= 0 ? K.fmt(m, 1) + ' דציבלים' : 'אין קשר', col]], C); L.meter(ctx, x0, y0 + 42, w, 'חשמל בזמן שידור', K.fmt(el, 0) + ' ואט', el / 280, C.you, C); L.meter(ctx, x0, y0 + 90, w, 'מתוכו נשאר חום', K.fmt(el - p, 0) + ' ואט', (el - p) / 280, C.b, C); L.meter(ctx, x0, y0 + 138, w, 'במעבר של 9.6 דקות', K.fmt(per, 0) + ' ג\'יגה-ביט', per / 576, per >= 229 ? C.c : C.d, C, 230 / 576); K.text(ctx, 'הסימון: 230, מה שצריך בכל הקפה', x0 + w, y0 + 176, C.muted, K.SMALL, 'right', true); }
       say((how === 'dish' ? 'עם הצלחת' : 'עם האנטנה הרחבה') + ', ' + N.n(p) + ' ואט ו-' + K.fmt(b, 0) + ' מגה-ביט בשנייה: ' + (m >= 0 ? 'מרווח של <b>' + K.fmt(m, 1) + ' דציבלים</b>' : '<b>אין קשר</b>') + ', ו-<b>' + K.fmt(el, 0) + ' ואט</b> של חשמל.');
     });

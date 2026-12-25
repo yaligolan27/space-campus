@@ -74,6 +74,7 @@
       [200, 500, 1000, 2000, 5000, 10000, 20000, 40000].forEach(function (q) {
         K.line(ctx, P.X(q), o.y1, P.X(q), o.y1 + 4, C.muted, 1);
         if (q === 40000) K.text(ctx, fmt(q), o.x1 + 10, o.y1 + 14, C.muted, K.NUMS, 'right');
+        else if (q === 20000 && o.x1 - P.X(q) < 72) return;                                     // its number would touch the last one
         else if (!nar || q === 200 || q === 1000 || q === 10000) K.text(ctx, fmt(q), P.X(q), o.y1 + 14, C.muted, K.NUMS);
       });
       K.text(ctx, 'גובה המסלול, ק"מ', (o.x0 + o.x1) / 2, o.y1 + 31, C.muted, K.SMALL, 'center', true);

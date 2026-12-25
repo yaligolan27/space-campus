@@ -116,7 +116,8 @@
     .course{grid-template-columns:minmax(0,1fr) 46vw}
     .chw{color-scheme:dark;color:var(--ink)}
     .chw::before{display:none}
-    .chs{-webkit-mask-image:none;mask-image:none}
+    .chs{--hh:100svh;-webkit-mask-image:none;mask-image:none}      /* the whole height of the window: with no mask, a lower wheel is cut in a straight line on a screen that is high */
+    @media (max-aspect-ratio:1/1){.chs button:not(.on) .t{max-width:calc(var(--w)*1.32)}}      /* a tablet that stands: there is less of the window beside the rim (seen, in wheel()) */
     .chs .pw{box-shadow:0 0 0 5px var(--paper)}
     .chs .pw>i{inset:0}
     .chs .pw .rg{display:none}

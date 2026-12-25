@@ -124,6 +124,7 @@
     var out = api.readout();
     api.note('ביטים של פלוס וולט אחד (1) ומינוס וולט אחד (0). המקלט מודד את האות באמצע כל ביט, במקום שבו מופיעה הנקודה, ומחליט לפי הסימן. יחס האות לרעש כאן הוא לכל ביט, Eb/N0, כמו בעקומות של מערכות אמיתיות.');
     api.onState(function (s) { if (s.snr != null) snr.set(s.snr); });
+    api.keeps(function () { return seed; }, function (v) { seed = v; mc = null; });
     function sd() { return 1 / Math.sqrt(2 * H.undb(snr.value)); }               // V, noise spread that gives BPSK's error rate
     function lay() {
       var w = cv.w, h = cv.h, split = h * (N ? 0.42 : 0.44);

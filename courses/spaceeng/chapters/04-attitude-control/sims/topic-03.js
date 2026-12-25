@@ -9,7 +9,7 @@
      1. The Sun alone leaves a whole circle of possible attitudes.
      ===================================================================================== */
   Campus.sim('t3-one', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), two = false, SUN = S.unit([0.55, -0.5, -0.67]);
+    var C = api.colors, cv = L.canvas(api, 0.6), two = false, SUN = S.unit([0.55, -0.5, -0.67]);
     var a = api.slider({ label: 'סיבוב סביב קו השמש', min: -180, max: 180, step: 2, value: 110, digits: 0, unit: '°' });
     var mc = api.choice({ label: 'מה מודדים', options: [{ value: 'sun', label: 'רק את השמש' }, { value: 'two', label: 'שמש וכדור הארץ' }], value: 'sun', onChange: function (v) { two = v === 'two'; } });
     var say = L.say(api), view = L.view(api, cv, { yaw: 118, pitch: 14, dist: 8.6, fov: 34, at: [0, 0, 0.1] });
@@ -43,7 +43,7 @@
      2. A slit over a row of light cells: the angle becomes a place.
      ===================================================================================== */
   Campus.sim('t3-slit', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.56), HALF = 6, PIX = 0.02;      /* half the row of cells and one cell, mm */
+    var C = api.colors, cv = L.canvas(api, 0.56), HALF = 6, PIX = 0.02;      /* half the row of cells and one cell, mm */
     var a = api.slider({ label: 'זווית השמש', min: -70, max: 70, step: 1, value: 25, digits: 0, unit: '°' });
     var h = api.slider({ label: 'גובה החריץ', min: 2, max: 14, step: 0.5, value: 5, digits: 1, unit: 'מ"מ' });
     var say = L.say(api);
@@ -78,7 +78,7 @@
   var NAMES = [[101.3, -16.7, 'סיריוס'], [88.8, 7.4, 'ביטלג׳וז'], [78.6, -8.2, 'ריג׳ל'], [279.2, 38.8, 'וגה'], [213.9, 19.2, 'ארקטורוס'], [79.2, 46, 'קפלה'], [69, 16.5, 'אלדברן'], [247.4, -26.4, 'אנטארס'], [201.3, -11.2, 'ספיקה'], [297.7, 8.9, 'אלטאיר'], [310.4, 45.3, 'דנב'], [152.1, 12, 'רגולוס'], [114.8, 5.2, 'פרוקיון'], [113.6, 31.9, 'קסטור'], [116.3, 28, 'פולוקס'], [344.4, -29.6, 'פומלהוט']];
   function near(st) { for (var i = 0; i < NAMES.length; i++) if (Math.abs(NAMES[i][0] - st[5]) < 0.5 && Math.abs(NAMES[i][1] - st[6]) < 0.5) return NAMES[i][2]; return null; }
   Campus.sim('t3-stars', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), FOV = 24, mark = true, PX = 0.024, EXP = 0.25;     /* degrees in the field, degrees in a pixel, seconds */
+    var C = api.colors, cv = L.canvas(api, 0.6), FOV = 24, mark = true, PX = 0.024, EXP = 0.25;     /* degrees in the field, degrees in a pixel, seconds */
     var v = api.slider({ label: 'לאן המצלמה מביטה', min: 0, max: 360, step: 1, value: 84, digits: 0, unit: '°' });
     var w = api.slider({ label: 'קצב הסיבוב', min: 0, max: 4, step: 0.05, value: 0, digits: 2, format: function (x) { return K.fmt(x, 2) + '°'; }, unit: 'לשנייה' });
     var mt = api.toggle({ label: 'לסמן את הזיהוי', value: true, onChange: function (x) { mark = x; } });
@@ -127,7 +127,7 @@
      4. The gyroscope drifts, the stars put it right.
      ===================================================================================== */
   Campus.sim('t3-fuse', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.56), learn = false, SPAN = 60, NOISE = 0.0011;
+    var C = api.colors, cv = L.canvas(api, 0.56), learn = false, SPAN = 60, NOISE = 0.0011;
     var g = api.slider({ label: 'דקות בין מבט למבט', min: 1, max: 60, step: 1, value: 20, digits: 0, unit: '' });
     var d = L.log(api, { label: 'סחיפת הג׳ירוסקופ', min: 0.01, max: 30, value: 0.15, unit: 'לשעה', format: function (v) { return L.num(v) + '°'; } });
     var lt = api.toggle({ label: 'הכוכבים מכיילים את הג׳ירוסקופ', value: false, onChange: function (v) { learn = v; } });
@@ -144,7 +144,7 @@
       var ctx = cv.ctx, sm = L.small(cv), O = { x: [0, SPAN], y: [1, 1e5], ylog: true, xt: [0, 15, 30, 45, 60], yt: [1, 10, 100, 1000, 10000, 100000], fy: function (v) { return v >= 1000 ? K.fmt(v / 1000) + ' ק"מ' : K.fmt(v) + ' מ׳'; }, xn: 'דקות', yn: 'הטעות על הקרקע', pad: [58, 28, 14, 40] }, P, pts = [], k, W = L.onGround(worst());
       ctx.clearRect(0, 0, cv.w, cv.h); P = L.graph(ctx, L.all(cv), O, C);
       var y12 = P.Y(12); L.rect(ctx, P.x0, y12, P.x1 - P.x0, P.y1 - y12, C.c + '18'); K.line(ctx, P.x0, y12, P.x1, y12, C.c, 1.5, [5, 5]); L.pill(ctx, 'הדרישה שלנו: 12 מטר', P.x0 + 8, y12 + 15, C.c, { align: 'left', 'in': { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 } });
-      for (k = 0; k <= 480; k++) { var T = SPAN * k / 480; pts.push([P.X(T), P.Y(Math.max(1, L.onGround(err(T))))]); }
+      for (k = 0; k <= 480; k++) { var T = SPAN * k / 480; pts.push(P.at(T, Math.max(1, L.onGround(err(T))))); }
       L.area(ctx, pts, P.y1, C.b + '22'); L.curve(ctx, pts, C.b, 2.5);
       for (k = 0; k * g.value <= SPAN; k++) { var X = P.X(k * g.value); K.line(ctx, X, P.y0, X, P.y1, 'rgba(126,200,255,0.35)', 1); if (g.value > 2 || k % 3 === 0) star(ctx, X, P.y0 + 9, sm ? 4 : 5.5); }
       L.pill(ctx, 'מבט לכוכבים', P.x1 - 6, P.y0 + 28, C.a, { align: 'right' }); var yw = P.Y(W); K.line(ctx, P.x0, yw, P.x1, yw, C.d, 1.2, [3, 5]); L.pill(ctx, 'הכי גרוע: ' + L.metres(W), P.x1 - 6, yw - 15, C.d, { align: 'right', font: K.LABEL, h: 24, 'in': { x: P.x0, y: P.y0 + 40, w: P.x1 - P.x0, h: P.y1 - P.y0 - 40 } });
@@ -159,7 +159,7 @@
   var SENS = { mag: { n: 'מגנטומטר', e: 1, c: '#e97a9b' }, earth: { n: 'חיישן ארץ', e: 0.25, c: '#7ccf9b' }, sun: { n: 'חיישן שמש', e: 0.1, c: '#ffcf6b' }, star: { n: 'מצלמת כוכבים', e: 0.002, c: '#7ec8ff' } };
   var CASE = { ok: { n: 'שמש, ועומדים יציב', off: [] }, dark: { n: 'בצל כדור הארץ', off: ['sun'] }, spin: { n: 'מסתחררים', off: ['star'] } };
   Campus.sim('t3-ruler', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), pick = 'sun', when = 'ok', z = null;
+    var C = api.colors, cv = L.canvas(api, 0.6), pick = 'sun', when = 'ok', z = null;
     var pc = api.choice({ label: 'החיישן', options: Object.keys(SENS).map(function (k) { return { value: k, label: SENS[k].n }; }), value: pick, onChange: function (v) { pick = v; } });
     var wc = api.choice({ label: 'המצב', options: Object.keys(CASE).map(function (k) { return { value: k, label: CASE[k].n }; }), value: when, onChange: function (v) { when = v; } });
     var say = L.say(api);
@@ -175,10 +175,10 @@
       else L.pill(ctx, s.n + ' לא רואה כלום', cx, cy, C.d, { font: K.LABEL, h: 28, 'in': A });
       L.bar(ctx, A.x + 12, A.y + A.h - (G[2] ? 40 : 46), mpp, 80, '#fff');
       /* the ruler */
-      var x = R.x + 16, W = R.w - 32, y0 = R.y + (G[2] ? 26 : 56), st = G[2] ? (R.h - 40) / 4 : (R.h - 130) / 4, X = function (e) { return x + W * (1 - K.clamp(Math.log(e / 0.0006) / Math.log(2 / 0.0006), 0, 1)); };
-      [[0.05, 'לכוון: 611 מטר', C.b], [0.001, 'לדעת: 12 מטר', C.c]].forEach(function (q) { K.line(ctx, X(q[0]), y0 - 12, X(q[0]), y0 + st * 4 - 6, q[2], 1.5, [4, 4]); L.pill(ctx, q[1], X(q[0]), y0 - (G[2] ? 14 : 24), q[2], { 'in': R, h: 20 }); });
+      var low = cv.low, x = R.x + 16, W = R.w - 32, y0 = R.y + (low ? 32 : G[2] ? 26 : 56), st = low ? (R.h - 62) / 4 : G[2] ? (R.h - 40) / 4 : (R.h - 130) / 4, X = function (e) { return x + W * (1 - K.clamp(Math.log(e / 0.0006) / Math.log(2 / 0.0006), 0, 1)); };
+      [[0.05, 'לכוון: 611 מטר', C.b], [0.001, 'לדעת: 12 מטר', C.c]].forEach(function (q) { [0, 1, 2, 3].forEach(function (i) { var y = y0 + (i + 0.35) * st; K.line(ctx, X(q[0]), y + 7, X(q[0]), y + 22, q[2], 2.5); }); L.pill(ctx, q[1], X(q[0]), low && q[0] > 0.01 ? y0 + st * 4 + 4 : y0 - (low ? 18 : G[2] ? 14 : 24), q[2], { 'in': R, h: 20 }); });
       Object.keys(SENS).forEach(function (n, i) { var q = SENS[n], dim = CASE[when].off.indexOf(n) >= 0, y = y0 + i * st + st * 0.35, on = n === pick; ctx.save(); ctx.globalAlpha = dim ? 0.3 : on ? 1 : 0.65; K.text(ctx, q.n, x + W, y, on ? q.c : C.text, on ? K.LABEL : K.SMALL, 'right', true); K.text(ctx, dim ? 'לא עובד' : L.metres(L.onGround(q.e)), x, y, q.c, K.SMALL, 'left', true); L.round(ctx, x, y + 11, W, 7, 3.5, 'rgba(255,255,255,0.1)'); if (!dim) L.round(ctx, X(q.e), y + 11, x + W - X(q.e), 7, 3.5, q.c); ctx.restore(); });
-      if (!G[2]) K.text(ctx, 'פס ארוך הוא טעות גדולה. הסרגל קופץ פי עשרה.', x + W, R.y + R.h - 24, C.muted, K.SMALL, 'right', true);
+      if (!G[2] && !low) K.text(ctx, 'פס ארוך הוא טעות גדולה. הסרגל קופץ פי עשרה.', x + W, R.y + R.h - 24, C.muted, K.SMALL, 'right', true);
       say(off ? s.n + ' <b>לא עובד במצב הזה</b>. לכן בלוויין יש כמה סוגים של חיישנים.' : 'עם ' + s.n + ' בלבד, מרכז התמונה נמצא אי שם בתוך <b>' + L.metres(want()) + '</b> מהמטרה (' + L.num(s.e) + '°).');
     });
   });

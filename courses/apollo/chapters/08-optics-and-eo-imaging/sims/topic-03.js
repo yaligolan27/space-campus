@@ -39,8 +39,8 @@
       for (k = -3; k <= 2; k++) { K.line(ctx, o.x0, P.Y(Math.pow(10, k)), o.x1, P.Y(Math.pow(10, k)), 'rgba(255,255,255,0.06)', 1); if (!o.nar || k % 2 === 0) K.text(ctx, H.pow10(k), o.x0 - 6, P.Y(Math.pow(10, k)), C.muted, K.NUMS, 'right'); }
       for (k = 0; k <= n; k++) {
         l = LO * Math.pow(HI / LO, k / n);
-        if (day) pr.push([P.X(l), P.Y(Math.max(1e-4, H.reflRad(l, RHO, SUN_Z)))]);
-        pe.push([P.X(l), P.Y(Math.max(1e-4, H.emitRad(l, EPS, T)))]);
+        if (day) pr.push(P.at(l, H.reflRad(l, RHO, SUN_Z)));
+        pe.push(P.at(l, H.emitRad(l, EPS, T)));
       }
       ctx.save(); ctx.beginPath(); ctx.rect(o.x0, o.y0, o.x1 - o.x0, o.y1 - o.y0); ctx.clip();
       if (day) H.curve(ctx, pr, C.you, 2.6);
@@ -183,6 +183,7 @@
     var out = api.readout();
     api.note('נוף סינתטי בשלושה ערוצים נראים ואחד אינפרה-אדום קרוב, לפי העקומות של ההדגמה הקודמת. בצבע כוזב: האינפרה-אדום הקרוב מוצג באדום, האדום בירוק והירוק בכחול. כאן, ורק כאן, הצבעים בתמונה הם צבעי נתונים ולא צבעי התפקידים של הקורס.');
     api.onState(function (s) { if (s.mode) mc.set(s.mode); });
+    api.keeps(function () { return probe; }, function (v) { probe = v; });
     function lay() { var w = cv.w, h = cv.h, iw = Math.min(w - 16, (h - 42) * NX / NY), ih = iw * NY / NX; return { x: (w - iw) / 2, y: 8, w: iw, h: ih }; }
     var hand = api.grab(cv, [{ color: C.text, at: function () { var L = lay(); return [L.x + probe[0] * L.w, L.y + probe[1] * L.h]; },
       set: function (x, y) { var L = lay(); probe = [K.clamp((x - L.x) / L.w, 0, 0.999), K.clamp((y - L.y) / L.h, 0, 0.999)]; } }], { hint: 'גררו את הכוונת על התמונה' });

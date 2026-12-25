@@ -10,20 +10,21 @@
      1. Two green places: touch them, and see what comes back in each colour.
      ===================================================================================== */
   Campus.sim('t1-point', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), a = SPOTS.field.slice(0, 2), b = SPOTS.pond.slice(0, 2), box = null, two = 'pond';
+    var C = api.colors, cv = L.canvas(api, 0.6), a = SPOTS.field.slice(0, 2), b = SPOTS.pond.slice(0, 2), box = null, two = 'pond';
     var ch = api.choice({ label: 'הנקודה השנייה', options: [{ value: 'pond', label: 'בריכה ירוקה' }, { value: 'soil', label: 'שדה חרוש' }, { value: 'town', label: 'שכונה' }], value: 'pond', onChange: function (v) { two = v; b = SPOTS[v].slice(0, 2); } });
     var say = L.say(api); api.note('ערכים אמיתיים: שישה פסי צבע שמדד הלוויין Sentinel-2 מעל עיירה חקלאית בקליפורניה, ב-28 ביולי 2023. כל פיקסל הוא 10 מטר. הנקודות נמדדו, והקווים רק מחברים ביניהן.');
     api.onState(function (s) { if (s.b) ch.set(s.b); if (s.a) a = SPOTS[s.a].slice(0, 2); });
     function item(p, set) { return { at: function () { return box ? [box.X(p()[0]), box.Y(p()[1])] : null; }, set: function (x, y) { if (!box) return; x = K.clamp(x, box.box.x + 4, box.box.x + box.box.w - 4); y = K.clamp(y, box.box.y + 4, box.box.y + box.box.h - 4); set([box.PX(x), box.PY(y)]); }, r: 24 }; }
     var g = api.grab(cv, [item(function () { return a; }, function (p) { a = p; }), item(function () { return b; }, function (p) { b = p; two = null; })], { hint: 'גררו נקודה' });
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.56, 0.52), sm = G[2], A = G[0], R = G[1], o = E.farm(function () { api.redraw(); }); ctx.clearRect(0, 0, cv.w, cv.h); box = ground(cv, sm ? A : { x: 0, y: 0, w: A.w - 6, h: cv.h });
+      var ctx = cv.ctx, G = L.split(cv, 0.56, 0.52), sm = G[2], low = cv.low, A = G[0], R = G[1], o = E.farm(function () { api.redraw(); }); ctx.clearRect(0, 0, cv.w, cv.h); box = ground(cv, sm ? A : { x: 0, y: 0, w: A.w - 6, h: cv.h });
       if (!o) { E.wait(ctx, A, C); return; } E.show(ctx, E.eye(o, 'farm').c, box);
-      var P = L.graph(ctx, sm ? { x: R.x, y: R.y + 6, w: R.w, h: R.h - 6 } : { x: R.x + 2, y: 40, w: R.w - 6, h: cv.h - 74 }, { x: [440, 1800], xlog: true, y: [0, 0.7], xt: [], yt: sm ? [0, 0.3, 0.6] : [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7], fy: function (v) { return K.fmt(v * 100) + '%'; }, yn: sm ? '' : 'כמה מאור השמש חוזר', pad: sm ? [38, 14, 8, 22] : [42, 26, 10, 46] }, C);
+      var P = L.graph(ctx, sm ? { x: R.x, y: R.y + 6, w: R.w, h: R.h - 6 } : low ? { x: R.x, y: 4, w: R.w - 4, h: cv.h - 10 } : { x: R.x + 2, y: 40, w: R.w - 6, h: cv.h - 74 }, { x: [440, 1800], xlog: true, y: [0, low ? 0.8 : 0.7], xt: [], yt: sm || low ? [0, 0.3, 0.6] : [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7], fy: function (v) { return K.fmt(v * 100) + '%'; }, yn: sm ? '' : 'כמה מאור השמש חוזר', pad: sm ? [38, 14, 8, 22] : [42, 26, 10, low ? 38 : 46] }, C);
       var x7 = P.X(700), gr = ctx.createLinearGradient(P.x0, 0, x7, 0); [['#7b5cff', 0], ['#3f7bff', 0.2], ['#2fd38a', 0.5], ['#f2dd4b', 0.68], ['#ff5247', 0.95]].forEach(function (q) { gr.addColorStop(q[1], q[0]); }); ctx.save(); ctx.globalAlpha = 0.13; ctx.fillStyle = gr; ctx.fillRect(P.x0, P.y0, x7 - P.x0, P.y1 - P.y0); ctx.globalAlpha = 0.9; ctx.fillRect(P.x0, P.y1, x7 - P.x0, 4); ctx.restore();
       K.text(ctx, sm ? 'נראה' : 'העין רואה', (P.x0 + x7) / 2, P.y0 + 11, C.muted, K.SMALL, 'center', true); K.text(ctx, 'העין לא רואה', (x7 + P.x1) / 2, P.y0 + 11, C.muted, K.SMALL, 'center', true);
-      if (!sm) E.BANDS.forEach(function (q, i) { var X = P.X(q[1]); if (i !== 3) K.text(ctx, q[2], X - (i === 5 ? 14 : 0), P.y1 + (i > 3 ? 33 : 17), q[3], K.SMALL, 'center', true); });
+      if (!sm && !low) E.BANDS.forEach(function (q, i) { var X = P.X(q[1]); if (i !== 3) K.text(ctx, q[2], X - (i === 5 ? 14 : 0), P.y1 + (i > 3 ? 33 : 17), q[3], K.SMALL, 'center', true); });
       else [['nir', 'קרוב'], ['swir', 'קצר']].forEach(function (q) { K.text(ctx, q[1], P.X(E.band(q[0])[1]) - (q[0] === 'swir' ? 6 : 0), P.y1 + 12, E.band(q[0])[3], K.SMALL, 'center', true); });
+      if (low) K.text(ctx, 'תת-אדום', (P.X(E.band('nir')[1]) + P.X(E.band('swir')[1])) / 2, P.y1 + 28, C.muted, K.SMALL, 'center', true);
       var V = [a, b].map(function (p) { return E.BANDS.map(function (q) { return E.at(o, q[0], p[0], p[1], 1); }); }), col = [C.you, C.b];
       V.forEach(function (v, k) { L.curve(ctx, v.map(function (y, i) { return [P.X(E.BANDS[i][1]), P.Y(y)]; }), col[k], 2.5); v.forEach(function (y, i) { K.dot(ctx, P.X(E.BANDS[i][1]), P.Y(y), 4.5, col[k]); }); });
       [a, b].forEach(function (p, k) { E.mark(ctx, box.X(p[0]), box.Y(p[1]), col[k], name(p[0], p[1]) || (k ? 'נקודה שנייה' : 'נקודה ראשונה'), g.held); });
@@ -38,7 +39,7 @@
   var MAT = { leaf: ['עלה בריא', { blue: [5, 1], green: [11, 10], red: [5, 3], nir: [48, 45], swir: [30, 30] }], dry: ['עלה יבש', { blue: [10, 1], green: [19, 6], red: [30, 14], nir: [52, 40], swir: [50, 42] }], water: ['מים עמוקים', { blue: [3, 0], green: [3, 0], red: [2, 0], nir: [1, 0], swir: [0, 0] }], soil: ['אדמה', { blue: [8, 0], green: [12, 0], red: [17, 0], nir: [25, 0], swir: [33, 0] }] };
   var LONG = { blue: 26, green: 40, red: 7, nir: 3, swir: 1.5 };      /* how deep the light gets in the drawing of the water, share of 40 */
   Campus.sim('t1-leaf', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), m = 'leaf', c = 'nir', fly = [], old = [], sent = 0, left = 0, acc = 0, cnt = [0, 0, 0], order = [];
+    var C = api.colors, cv = L.canvas(api, 0.6), m = 'leaf', c = 'nir', fly = [], old = [], sent = 0, left = 0, acc = 0, cnt = [0, 0, 0], order = [];
     var cm = api.choice({ label: 'על מה האור פוגע', options: Object.keys(MAT).map(function (k) { return { value: k, label: MAT[k][0] }; }), value: m, onChange: function (v) { m = v; go(); } });
     var cc = api.choice({ label: 'צבע האור', options: [['blue', 'כחול'], ['green', 'ירוק'], ['red', 'אדום'], ['nir', 'תת-אדום קרוב'], ['swir', 'תת-אדום קצר']].map(function (q) { return { value: q[0], label: q[1] }; }), value: c, onChange: function (v) { c = v; go(); } }); api.button('לשלוח שוב', go);
     var say = L.say(api); api.note('ערכים טיפוסיים, כל נקודה היא פוטון אחד מתוך 100. הציור לא בקנה מידה.');
@@ -83,7 +84,7 @@
      ===================================================================================== */
   var SETS = { eye: ['red', 'green', 'blue'], plants: ['nir', 'red', 'green'], damp: ['swir', 'nir', 'red'], one: ['nir', 'nir', 'nir'] }, TOP = { blue: 0.24, green: 0.26, red: 0.28, edge: 0.34, nir: 0.62, swir: 0.44 };
   Campus.sim('t1-mix', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), z = SETS.eye.slice(), sheet = null, was = '', grid = null;
+    var C = api.colors, cv = L.canvas(api, 0.62), z = SETS.eye.slice(), sheet = null, was = '', grid = null;
     var ch = api.choice({ label: 'מתכון', options: [{ value: 'eye', label: 'כמו העין' }, { value: 'plants', label: 'צמחייה' }, { value: 'damp', label: 'לחות' }, { value: 'one', label: 'פס אחד' }], value: 'eye', onChange: function (v) { z = SETS[v].slice(); } });
     var say = L.say(api); api.note('לכל עמודה פס צבע אחד שהלוויין מדד, ולכל שורה צבע אחד של המסך. נגיעה בטבלה מחברת פס לצבע.');
     api.onState(function (s) { if (s.set) { z = SETS[s.set].slice(); ch.set(s.set); } });
@@ -106,23 +107,23 @@
      4. One number for every pixel: the plant index, a threshold, and an area.
      ===================================================================================== */
   Campus.sim('t1-ndvi', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), t = 0.5, nir = false, p = SPOTS.field.slice(0, 2), idx = null, wet = null, sheet = E.sheet(W, H), was = '', hist = null, box = null, area = 0, ponds = 0, gr = null;
+    var C = api.colors, cv = L.canvas(api, 0.62), t = 0.5, nir = false, p = SPOTS.field.slice(0, 2), idx = null, wet = null, sheet = E.sheet(W, H), was = '', hist = null, box = null, area = 0, ponds = 0, gr = null;
     var s = api.slider({ label: 'סף המדד', min: 0, max: 0.95, step: 0.01, value: t, digits: 2, onInput: function (v) { t = v; } }), tg = api.toggle({ label: 'רק בהירים בתת-אדום (מעל 30%)', value: false, onChange: function (v) { nir = v; } });
     var say = L.say(api); api.note('המדד מחושב כאן לכל אחד מ-196,000 הפיקסלים. פיקסל של 10 על 10 מטר הוא עשירית דונם. בריכה מזוהה לפי התת-אדום הקצר, שמים בולעים כמעט כולו.');
     api.onState(function (q) { if (q.t != null) { t = q.t; s.set(q.t); } if (q.nir != null) { nir = q.nir; tg.set(q.nir); } if (q.p) p = SPOTS[q.p].slice(0, 2); });
     api.grab(cv, [{ at: function () { return box ? [box.X(p[0]), box.Y(p[1])] : null; }, set: function (x, y) { if (box) p = [box.PX(K.clamp(x, box.box.x + 4, box.box.x + box.box.w - 4)), box.PY(K.clamp(y, box.box.y + 4, box.box.y + box.box.h - 4))]; api.redraw(); }, r: 24 },
       { at: function () { return gr ? [gr.X(t), gr.y1] : null; }, hit: function (x, y) { return gr && y > gr.y0 - 10 && y < gr.y1 + 20 ? Math.abs(x - gr.X(t)) : 999; }, set: function (x) { if (gr) s.set(+K.clamp(gr.XI(x), 0, 0.95).toFixed(2)); }, r: 24 }], { hint: 'גררו את הנקודה' });
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.62, 0.62), sm = G[2], A = G[0], R = G[1], o = E.farm(function () { api.redraw(); }), i; ctx.clearRect(0, 0, cv.w, cv.h); box = ground(cv, sm ? A : { x: 0, y: 0, w: A.w - 6, h: cv.h }); if (!o) { E.wait(ctx, A, C); return; }
+      var ctx = cv.ctx, G = L.split(cv, 0.62, 0.62), sm = G[2], low = cv.low, A = G[0], R = G[1], o = E.farm(function () { api.redraw(); }), i; ctx.clearRect(0, 0, cv.w, cv.h); box = ground(cv, sm ? A : { x: 0, y: 0, w: A.w - 6, h: cv.h }); if (!o) { E.wait(ctx, A, C); return; }
       if (!idx) { idx = new Float32Array(W * H); wet = new Uint8Array(W * H); hist = new Float32Array(48); for (i = 0; i < W * H; i++) { idx[i] = (o.nir[i] - o.red[i]) / (o.nir[i] + o.red[i] + 1e-6); wet[i] = o.swir[i] < 0.05 ? 1 : 0; hist[K.clamp(Math.floor(idx[i] * 48), 0, 47)]++; } }
       if (was !== t + '/' + nir) { was = t + '/' + nir; area = 0; ponds = 0; var e = E.eye(o, 'farm').d, d = sheet.d; for (i = 0; i < W * H; i++) { var on = idx[i] >= t && (!nir || o.nir[i] > 0.3), y = (e[4 * i] + e[4 * i + 1] + e[4 * i + 2]) / 3; if (on) { area++; if (wet[i]) { ponds++; d[4 * i] = 255; d[4 * i + 1] = 150; d[4 * i + 2] = 60; } else { var v = K.clamp((idx[i] - 0.1) / 0.8, 0, 1); d[4 * i] = 190 - 170 * v; d[4 * i + 1] = 225 - 40 * v; d[4 * i + 2] = 90 - 20 * v; } } else { d[4 * i] = d[4 * i + 1] = d[4 * i + 2] = y * 0.62; } } sheet.done(); }
       E.show(ctx, sheet.c, box); var r = E.at(o, 'red', p[0], p[1], 1), n = E.at(o, 'nir', p[0], p[1], 1), v1 = (n - r) / (n + r), dun = area * 0.1, wat = ponds * 0.1; E.mark(ctx, box.X(p[0]), box.Y(p[1]), '#FFFFFF', 'מדד ' + K.fmt(v1, 2));
-      var x = R.x + (sm ? 8 : 14), w = R.w - (sm ? 16 : 26), y0 = R.y + (sm ? 4 : 20);
-      if (!sm) { K.text(ctx, 'בנקודה שבחרתם', x + w, y0 + 6, C.text, K.LABEL, 'right', true); L.rows(ctx, x, y0 + 34, w, [['תת-אדום קרוב', E.pct(n), E.band('nir')[3]], ['אדום', E.pct(r), E.band('red')[3]]], C, 24); K.text(ctx, '(' + K.fmt(n * 100, 0) + ' \u2212 ' + K.fmt(r * 100, 0) + ') / (' + K.fmt(n * 100, 0) + ' + ' + K.fmt(r * 100, 0) + ') = ' + K.fmt(v1, 2), x + w / 2, y0 + 94, C.you, K.LABEL, 'center'); }
-      var hb = sm ? { x: x, y: y0, w: w * 0.5, h: R.h - 6 } : { x: x - 4, y: y0 + 112, w: w + 8, h: cv.h * 0.38 }, mx = 0; for (i = 0; i < 48; i++) mx = Math.max(mx, Math.sqrt(hist[i])); gr = L.graph(ctx, hb, { x: [0, 1], y: [0, 1], xt: sm ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1], fx: function (q) { return String(q); }, pad: sm ? [6, 4, 6, 18] : [6, 22, 6, 38], xn: sm ? '' : 'מדד הצמחייה', yn: sm ? '' : 'כמה פיקסלים בכל ערך' }, C);
+      var x = R.x + (sm ? 8 : 14), w = R.w - (sm ? 16 : 26), y0 = R.y + (sm ? 4 : low ? -28 : 20);
+      if (!sm) { if (!low) K.text(ctx, 'בנקודה שבחרתם', x + w, y0 + 6, C.text, K.LABEL, 'right', true); L.rows(ctx, x, y0 + 34, w, [['תת-אדום קרוב', E.pct(n), E.band('nir')[3]], ['אדום', E.pct(r), E.band('red')[3]]], C, low ? 20 : 24); K.text(ctx, '(' + K.fmt(n * 100, 0) + ' \u2212 ' + K.fmt(r * 100, 0) + ') / (' + K.fmt(n * 100, 0) + ' + ' + K.fmt(r * 100, 0) + ') = ' + K.fmt(v1, 2), x + w / 2, y0 + (low ? 79 : 94), C.you, K.LABEL, 'center'); }
+      var hb = sm ? { x: x, y: y0, w: w * 0.5, h: R.h - 6 } : { x: x - 4, y: y0 + (low ? 90 : 112), w: w + 8, h: low ? cv.h - 118 : cv.h * 0.38 }, mx = 0; for (i = 0; i < 48; i++) mx = Math.max(mx, Math.sqrt(hist[i])); gr = L.graph(ctx, hb, { x: [0, 1], y: [0, 1], xt: sm ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1], fx: function (q) { return String(q); }, pad: sm ? [6, 4, 6, 18] : [6, 22, 6, low ? 20 : 38], xn: sm || low ? '' : 'מדד הצמחייה', yn: sm ? '' : 'כמה פיקסלים בכל ערך' }, C);
       for (i = 0; i < 48; i++) { var X0 = gr.X(i / 48), X1 = gr.X((i + 1) / 48), h = (gr.y1 - gr.y0) * Math.sqrt(hist[i]) / mx; ctx.fillStyle = (i + 0.5) / 48 >= t ? '#5fd584' : 'rgba(255,255,255,0.22)'; ctx.fillRect(X0 + 0.5, gr.y1 - h, X1 - X0 - 1, h); } K.line(ctx, gr.X(t), gr.y0, gr.X(t), gr.y1, C.you, 2.5); K.dot(ctx, gr.X(t), gr.y1, 6, C.you);
       if (sm) { L.rows(ctx, x + w * 0.54, y0 + 12, w * 0.46, [['מסומן', K.fmt(dun, 0) + ' דונם', C.c], ['מתוכו מים', K.fmt(wat, 0) + ' דונם', wat > 60 ? C.b : C.text], ['בנקודה', E.pct(n) + ' / ' + E.pct(r), C.you]], C, 24); }
-      else { var Y = hb.y + hb.h + 24; L.rows(ctx, x, Y, w, [['שטח מסומן', K.fmt(dun, 0) + ' דונם', C.c], ['מתוכו בריכות', K.fmt(wat, 0) + ' דונם', wat > 60 ? C.b : C.text]], C, 24); }
+      else { var Y = hb.y + hb.h + (low ? 15 : 24); L.rows(ctx, x, Y, w, [['שטח מסומן', K.fmt(dun, 0) + ' דונם', C.c], ['מתוכו בריכות', K.fmt(wat, 0) + ' דונם', wat > 60 ? C.b : C.text]], C, low ? 20 : 24); }
       say('מעל הסף: <b>' + K.fmt(dun - wat, 0) + '</b> דונם של צמחייה, ועוד <b>' + K.fmt(wat, 0) + '</b> דונם של בריכות שהמדד בלבל עם שדות.');
     });
   });

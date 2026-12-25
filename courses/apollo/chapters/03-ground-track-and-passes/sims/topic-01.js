@@ -119,8 +119,10 @@
       K.line(ctx, d.mx, M.Y(la), d.mx + d.mw, M.Y(la), C.b, 2.5);
       K.line(ctx, M.X(lo), d.my, M.X(lo), d.my + d.mh, C.c, 2.5);
       if (d.mw > 380) {
-        K.tag(ctx, 'קו המשווה', d.mx + d.mw - 8, M.Y(0) + 13, C.muted, 'right');
-        K.tag(ctx, "גריניץ'", M.X(0) + 6, d.my + 13, C.muted, 'left');
+        /* each name on the side of its line where the point is not */
+        var left = lo > -3 && lo < 50 ? -1 : 1, up = la < 3 && la > -28 ? -1 : 1;
+        K.tag(ctx, 'קו המשווה', d.mx + d.mw - 8, M.Y(0) + 13 * up, C.muted, 'right');
+        K.tag(ctx, "גריניץ'", M.X(0) + 6 * left, d.my + 13, C.muted, left > 0 ? 'left' : 'right');
       }
       M.dot(la, lo, 9, C.you + '44'); M.dot(la, lo, 5, C.you);
       hand.paint(ctx);
@@ -214,14 +216,16 @@
         K.tag(ctx, ns(-top), d.mx + d.mw - 8, top > 78 ? M.Y(-top) - 13 : M.Y(-top) + 13, C.b, 'right');
       }
       }
-      var R = d.gr * 0.86, G = K.globe(ctx, d.gx, d.gy - 6, R, C, V.view(VIEW));
+      var R = d.gr * 0.86, gy = d.gy - 6;
+      if (d.full) { R = Math.min(R, (h - 38) / 2 / RING); gy = h / 2 - 15; }      /* the globe alone: its arrow and the words of the arrow stand under it, inside the picture */
+      var G = K.globe(ctx, d.gx, gy, R, C, V.view(VIEW));
       G.path(T.pts, C.b, 2.5);
       G.path(T.pts, WHITE, 1.5, { rho: RING, back: WHITE_DIM });
       a = G.P.apply(null, K.sub(T.o, 22).concat(RING)); b = G.P.apply(null, K.sub(T.o, 30).concat(RING));
       K.head(ctx, b.x, b.y, Math.atan2(b.y - a.y, b.x - a.x), C.text, 8);
       /* Earth's own spin, for comparison: eastwards, which is to the right on the near side of the globe */
-      var ay = d.gy - 6 + R * RING + 12;
-      if (ay < (d.stack ? d.my - 8 : h - 6)) {
+      var ay = gy + R * RING + 12;
+      if (!d.low && ay < (d.stack ? d.my - 8 : h - 6)) {
         K.arrow(ctx, d.gx - R * 0.5, ay, d.gx + R * 0.5, ay, C.a, 2.5);
         if (d.gr > 70) K.text(ctx, 'כדור הארץ מסתובב מזרחה', d.gx, ay + 14, C.a, F.sm, 'center', true);
       }

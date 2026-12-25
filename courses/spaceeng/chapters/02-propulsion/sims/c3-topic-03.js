@@ -95,7 +95,7 @@
       });
       /* the thrust coefficient against the height */
       var o = axes(), P = H.plot(o), pts = [], bad = [], best = [], j, v;
-      for (j = 0; j <= 160; j++) { v = j / 2; (p < N.LET_GO * H.pAir(v) ? bad : pts).push([P.X(v), P.Y(cf(e, v))]); best.push([P.X(v), P.Y(cfMom(H.pAir(v) / PC))]); }
+      for (j = 0; j <= 160; j++) { v = j / 2; (p < N.LET_GO * H.pAir(v) ? bad : pts).push(P.at(v, cf(e, v))); best.push([P.X(v), P.Y(cfMom(H.pAir(v) / PC))]); }
       if (bad.length > 1) { v = bad[bad.length - 1][0]; H.rect(ctx, o.x0, o.y0, v - o.x0, o.y1 - o.y0, C.b + '22'); if (v - o.x0 > 74) K.text(ctx, 'הזרם מתנתק', (o.x0 + v) / 2, o.y1 - 14, C.b, K.NUMS, 'center', true); }
       H.frame(ctx, o, C);
       [1.0, 1.2, 1.4, 1.6, 1.8, 2.0, 2.2].forEach(function (q, i) { if (o.y1 - o.y0 > 110 || i % 2 === 0) K.text(ctx, K.fmt(q, 1), o.x0 - 6, P.Y(q), C.muted, K.NUMS, 'right'); });

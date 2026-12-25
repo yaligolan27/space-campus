@@ -25,6 +25,7 @@
     var out = api.readout();
     api.note('בקנה מידה, למסלול שעובר בדיוק מעל התחנה, וזווית הגבהה מינימלית של 5°. כדור הארץ מצויר עומד במקום. שלוש הפקודות המתוזמנות הן צילומים לדוגמה.');
     api.onState(function (s) { if (s.h != null) alt.set(s.h); if (s.run != null) tg.set(s.run); if (s.th != null) th = s.th * D2R; });
+    api.keeps(function () { return th; }, function (v) { th = v; });
     api.loop(function (dt) { if (run) { th = (th + dt * TAU / REV_SECONDS) % TAU; api.redraw(); } });
     function geo() {
       var w = cv.w, h = cv.h, nar = w < 520, side = nar ? 0 : 120, Hh = alt.h, k = (Math.min(w - side, h - (nar ? 90 : 0)) / 2 - 34) / (K.RE + Hh);
@@ -108,6 +109,7 @@
     var out = api.readout();
     api.note('מספרים להמחשה: מערך סולרי של 1,400 וואט, צריכה של 500 וואט ועוד 600 בזמן צילום, סוללה של 1,200 וואט-שעה. לוויין בגובה 786 ק"מ, ליקוי של כ-34 דקות בכל הקפה. ארבע החליפות הן של תחנה בקו רוחב בינוני.');
     api.onState(function (s) { if (s.img != null) img.set(s.img); if (s.tf != null) tf.set(s.tf); if (s.fault != null) fault.set(s.fault); if (s.seen != null) seen.set(s.seen); if (s.t != null) cur = s.t; });
+    api.keeps(function () { return cur; }, function (v) { cur = v; });
     function lay() {
       var w = cv.w, h = cv.h, nar = w < 520;
       return { x: nar ? 40 : 52, y: 36, w: w - (nar ? 52 : 72), h: h - (nar ? 84 : 76) };
@@ -141,9 +143,9 @@
         for (k = 0; k < PASSES.length; k++) {
           var a = PASSES[k], b = a + PASS_MIN / 60, nx = PASSES[k + 1] != null ? PASSES[k + 1] : SPAN;
           H.box(ctx, A.X(b), L.y, A.X(Math.min(nx, SPAN)) - A.X(b), L.h, 'rgba(255,255,255,0.03)');
-          if (nx - b > 1.2) K.text(ctx, 'אין טלמטריה', (A.X(b) + A.X(Math.min(nx, SPAN))) / 2, L.y + L.h * 0.5, C.muted, K.SMALL, 'center', true);
+          if (nx - b > 1.2) K.text(ctx, A.X(Math.min(nx, SPAN)) - A.X(b) > 74 ? 'אין טלמטריה' : '?', (A.X(b) + A.X(Math.min(nx, SPAN))) / 2, L.y + L.h * 0.34, C.muted, K.SMALL, 'center', true);
         }
-        if (PASSES[0] > 0.05) K.text(ctx, '?', A.X(PASSES[0] / 2), L.y + L.h * 0.5, C.muted, K.SMALL);
+        if (PASSES[0] > 0.05) K.text(ctx, '?', A.X(PASSES[0] / 2), L.y + L.h * 0.34, C.muted, K.SMALL);
       }
       /* the fault marker */
       if (fault.value) {
@@ -180,6 +182,7 @@
     var out = api.readout();
     api.note('הקצבים של Sentinel-2: ערוץ S יורד ב-2 מגה-ביט בשנייה ועולה ב-64 קילו-ביט בשנייה; ערוץ X יורד ב-560 מגה-ביט בשנייה. כל ריבוע הוא צילום אחד בגודל שנבחר (GB הוא ג\'יגה-בייט, 8 ג\'יגה-ביט).');
     api.onState(function (s) { if (s.size != null) size.set(s.size); if (s.len != null) len.set(s.len); if (s.t != null) t = s.t; if (s.run != null) tg.set(s.run); });
+    api.keeps(function () { return t; }, function (v) { t = v; });
     api.loop(function (dt) { if (run) { t += dt * 1.2; if (t >= len.value) { t = len.value; tg.set(false); } api.redraw(); } });
     function lay() { var w = cv.w, h = cv.h, nar = w < 520; return { x0: nar ? 16 : 30, x1: w - (nar ? 16 : 30), ty: h - (nar ? 40 : 44), nar: nar }; }
     var hand = api.grab(cv, [{ r: 20, at: function () { var L = lay(); return [L.x1 - (L.x1 - L.x0) * t / len.value, L.ty]; },

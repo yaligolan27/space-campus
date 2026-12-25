@@ -23,7 +23,7 @@
     api.note('מבט מלמעלה, מעל הקוטב הצפוני. לא בקנה מידה, ובלי ההטיה של 23.4° בין קו המשווה למישור שבו כדור הארץ מקיף את השמש.');
     function go(v) { own = true; ds.set(v); own = false; }
     api.onState(function (s) { if (s.ax) { ax = s.ax; cc.set(s.ax); } run = false; if (s.d != null) go(s.d); });
-    function geo() { var L = Math.min(62, cv.w * 0.14), Ro = Math.min(cv.w / 2 - L - 26, cv.h / 2 - 40); return { cx: cv.w / 2, cy: cv.h / 2 + 2, Ro: Ro, L: L }; }
+    function geo() { var L = Math.min(62, cv.w * 0.14, cv.h * 0.19), Ro = Math.min(cv.w / 2 - L - 26, cv.h / 2 - 40); return { cx: cv.w / 2, cy: cv.h / 2 + 2, Ro: Ro, L: L }; }
     function earthAt(d) { var g = geo(), a = Math.PI + 2 * Math.PI * d / YEAR; return [g.cx + g.Ro * Math.cos(a), g.cy - g.Ro * Math.sin(a)]; }
     var hand = api.grab(cv, [{ at: function () { return earthAt(ds.value); }, set: function (x, y) { var g = geo(), a = Math.atan2(g.cy - y, x - g.cx) - Math.PI, d = ((a / (2 * Math.PI)) % 1 + 1) % 1 * YEAR; run = false; if (Math.abs(d - ds.value) > 200) d = d > ds.value ? 0 : 365; go(Math.min(365, d)); }, r: 22 }], { hint: 'גררו את כדור הארץ סביב השמש' });
     alive(api, function (dt) { if (run) go((ds.value + dt * AXIS[ax][1]) % 365); });
@@ -32,11 +32,11 @@
       ctx.clearRect(0, 0, cv.w, cv.h);
       K.ring(ctx, g.cx, g.cy, g.Ro, C.line, 1.5);
       var s = ctx.createRadialGradient(g.cx, g.cy, 4, g.cx, g.cy, 44); s.addColorStop(0, C.you); s.addColorStop(0.35, C.you + '99'); s.addColorStop(1, C.you + '00'); ctx.save(); ctx.fillStyle = s; ctx.beginPath(); ctx.arc(g.cx, g.cy, 44, 0, 7); ctx.fill(); ctx.restore(); K.dot(ctx, g.cx, g.cy, 13, C.you);
-      K.text(ctx, 'השמש', g.cx, g.cy + 30, C.you, K.SMALL, 'center', true);
+      K.text(ctx, 'השמש', g.cx, g.cy - 28, C.you, K.SMALL, 'center', true);
       /* the same axis in the four seasons: parallel arrows */
       if (ax === 'eq') [[0, '20 במרץ'], [92.75, '21 ביוני'], [186.4, '23 בספטמבר'], [276.25, '21 בדצמבר']].forEach(function (z, i) {
         q = earthAt(z[0]); if (Math.hypot(q[0] - E[0], q[1] - E[1]) > 30) { ctx.save(); ctx.globalAlpha = 0.42; K.dot(ctx, q[0], q[1], Re * 0.6, C.a); K.arrow(ctx, q[0], q[1], q[0] + g.L, q[1], col, 2.4); ctx.restore(); }
-        K.text(ctx, z[1], i ? q[0] : q[0] - Re - 8, q[1] + (i === 0 ? 0 : i === 1 ? 26 : i === 3 ? -24 : 32), C.muted, K.SMALL, i ? 'center' : 'right', true);
+        K.text(ctx, z[1], i % 3 ? q[0] : q[0] - Re - 8, q[1] + (i === 1 ? 26 : i === 2 ? 32 : 0), C.muted, K.SMALL, i % 3 ? 'center' : 'right', true);
       });
       /* from the Earth to the Sun: this direction does turn, once a year */
       K.line(ctx, E[0], E[1], g.cx, g.cy, C.you + '88', 1.6, [5, 5]);

@@ -13,7 +13,7 @@
   function air(g) { var i = 1; if (g <= AIR[0][0]) return 0; while (i < AIR.length - 1 && g > AIR[i][0]) i++; var a = AIR[i - 1], b = AIR[i], u = K.clamp((g - a[0]) / (b[0] - a[0]), 0, 1); return a[1] + (b[1] - a[1]) * u; }
   function hz(f) { return f >= 1e12 ? K.fmt(f / 1e12, f < 1e13 ? 1 : 0) + ' טרה-הרץ' : f >= 1e9 ? K.fmt(f / 1e9, f < 1e10 ? 1 : 0) + ' ג\'יגה-הרץ' : K.fmt(f / 1e6, f < 1e7 ? 1 : 0) + ' מגה-הרץ'; }
   Campus.sim('t1-window', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), g = 9.914, t = 0;
+    var C = api.colors, cv = L.canvas(api, 0.62), g = 9.914, t = 0;
     var s = api.slider({ label: 'תדר', min: 6, max: 15, step: 0.002, value: 9.914, format: function (v) { return hz(Math.pow(10, v)); }, onInput: function (v) { g = v; } });
     var say = L.say(api); api.note('השקיפות של האוויר ישר למעלה, ביום בהיר, מעוגלת. הסרגל של התדר לוגריתמי: כל קפיצה היא פי עשר. אורך הגל בציור מוקטן כדי שייכנס למסך.');
     api.onState(function (q) { if (q.g != null) { g = q.g; s.set(g); } });
@@ -50,7 +50,7 @@
   function bitsOf(w) { var o = ''; for (var k = 0; k < w.length; k++) { var c = w.charCodeAt(k) & 255, b = c.toString(2); while (b.length < 8) b = '0' + b; o += b; } return o; }
   function gray(k) { return k ^ (k >> 1); }
   Campus.sim('t1-bits', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), n = 4, W = 'אור', p = 0, run = true;
+    var C = api.colors, cv = L.canvas(api, 0.6), n = 4, W = 'אור', p = 0, run = true;
     var m = api.choice({ label: 'מצבים של הגל', options: [{ value: '2', label: '2' }, { value: '4', label: '4' }, { value: '8', label: '8' }], value: '4', onChange: function (v) { n = +v; p = 0; run = true; } });
     var c = api.choice({ label: 'המילה', options: [{ value: 'אור', label: 'אור' }, { value: 'חלל', label: 'חלל' }, { value: 'קמח', label: 'קמח' }], value: 'אור', onChange: function (v) { W = v; p = 0; run = true; } });
     api.button('לשדר שוב', function () { p = 0; run = true; });
@@ -90,7 +90,7 @@
      3. The channel: how wide the signal is, and the neighbours on both sides.
      ===================================================================================== */
   Campus.sim('t1-band', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), n = 4, r = 229, t = 0;
+    var C = api.colors, cv = L.canvas(api, 0.6), n = 4, r = 229, t = 0;
     var s = api.slider({ label: 'סמלים בשנייה', min: 40, max: 480, step: 1, value: 229, digits: 0, unit: ' מיליון', onInput: function (v) { r = v; } });
     var m = api.choice({ label: 'מצבים של הגל', options: [{ value: '2', label: '2' }, { value: '4', label: '4' }, { value: '8', label: '8' }, { value: '16', label: '16' }], value: '4', onChange: function (v) { n = +v; } });
     var say = L.say(api); api.note('הרוחב שהאות תופס הוא מספר הסמלים בשנייה כפול 1.25. התחום של לווייני תצפית: 8,025 עד 8,400 מגה-הרץ. מיד מעליו מאזינות האנטנות של חלליות רחוקות.');
@@ -134,7 +134,7 @@
     } return out;
   }
   Campus.sim('t1-squeeze', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), k = 3, W = 240, H = 160, ch = null, src = null, pic = null, made = 0, big = null;
+    var C = api.colors, cv = L.canvas(api, 0.6), k = 3, W = 240, H = 160, ch = null, src = null, pic = null, made = 0, big = null;
     var s = api.slider({ label: 'דחיסה', min: 1, max: 40, step: 1, value: 3, format: function (v) { return 'פי ' + v; }, onInput: function (v) { k = v; } });
     var say = L.say(api); api.note('צילום אמיתי של חווה בקנזס מגובה רב (USDA NAIP). הדחיסה מחושבת כאן, על הצילום עצמו, באותו רעיון של קובץ JPEG: כל ריבוע של 8 על 8 פיקסלים מתפרק לגלים, ונשמרים רק החזקים.');
     api.onState(function (q) { if (q.k) { k = q.k; s.set(k); } });

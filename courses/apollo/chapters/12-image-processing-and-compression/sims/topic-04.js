@@ -103,6 +103,7 @@
     var out = api.readout();
     api.note('שורה 23 בתמונה, עמודות 99 עד 134, ליד הבתים של הכפר: חצרות ושבילים. במפה המצוירת כל פיקסל מקבל את הגוון הממוצע של הסוג שלו, ולכן שכנים מאותו סוג שווים בדיוק. כל ערך וכל מונה: 8 ביט. באותיות מהספר: 6 ביט לאות, ו-7 ביט לכל אות או מספר בפלט, כמו בספר.');
     api.onState(function (s) { if (s.kind) kind.set(s.kind); head = s.head != null ? s.head : seq().length; });
+    api.keeps(function () { return head; }, function (v) { head = v; });
     function lay() {
       var w = cv.w, h = cv.h, n = seq().length, inRows = Math.ceil(LEN / PER), outRows = Math.ceil(2 * LEN / PER);
       var c = Math.min((w - 16) / PER, (h - 66) / (inRows + outRows), 34);
@@ -161,6 +162,7 @@
     var out = api.readout();
     api.note('שורה 18 בתמונה, עמודות 99 עד 134: בתים, צללים, חצרות ושבילים. כל שלישייה: כמה צעדים אחורה, כמה ערכים להעתיק, והערך הבא. בהדמיה היא תופסת 17 ביט: 5 למרחק, 4 לאורך ו-8 לערך. החלון הירוק: עד כמה אחורה מחפשים.');
     api.onState(function (s) { if (s.kind) kind.set(s.kind); if (s.win != null) win = s.win; ti = s.t != null ? s.t : -1; });
+    api.keeps(function () { return [win, ti]; }, function (v) { win = v[0]; ti = v[1]; });
     function seq() { return rowOf(kind.value, ROW_LZ, X0, LEN); }
     function toks() { return lz77(seq(), win, 15); }
     function curT() { var T = toks(); return ti < 0 || ti >= T.length ? T.length - 1 : ti; }
@@ -243,6 +245,7 @@
     var out = api.readout();
     api.note('החיזוי: הפיקסל שמשמאל. ההפרש הוא הערך פחות החיזוי. בתמונת ההפרשים אפור בינוני הוא 0, והבדלים קטנים מוגדלים פי 4 כדי שייראו. הביטים לפיקסל הם האנטרופיה: הערכה לכמה ביטים צריך, בממוצע, כדי לכתוב כל מספר בנפרד.');
     api.onState(function (s) { if (s.view) view.set(s.view); if (s.noise != null) noise.set(s.noise); if (s.row != null) row = s.row; });
+    api.keeps(function () { return row; }, function (v) { row = v; });
     function lay() {
       var w = cv.w, h = cv.h, I, Ph, Pp;
       if (N) {

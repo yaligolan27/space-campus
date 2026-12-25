@@ -85,26 +85,28 @@
     api.onState(function (s) { if (s.y) y.set(s.y); });
     function watts(v) { return 470 * Math.exp(-0.01625 * (v - T0)); }
     function au(v) { for (var k = 1; k < FAR.length; k++) if (v <= FAR[k][0]) return FAR[k - 1][1] + (FAR[k][1] - FAR[k - 1][1]) * (v - FAR[k - 1][0]) / (FAR[k][0] - FAR[k - 1][0]); return 172; }
-    function box() { return { x0: 44, x1: cv.w - 14, y0: 14, y1: cv.h * 0.45, xmin: 1977, xmax: 2027, ymin: 0, ymax: 500 }; }
+    function box() { return cv.low ? { x0: cv.w * 0.5 + 36, x1: cv.w - 12, y0: 12, y1: cv.h - 24, xmin: 1977, xmax: 2027, ymin: 0, ymax: 500 } : { x0: 44, x1: cv.w - 14, y0: 14, y1: cv.h * 0.45, xmin: 1977, xmax: 2027, ymin: 0, ymax: 500 }; }
     var g = api.grab(cv, [{ at: function () { var P = H.plot(box()); return [P.X(y.value), P.Y(watts(y.value))]; }, set: function (x) { y.set(K.clamp(H.plot(box()).XI(x), T0, NOW)); }, r: 20 }]);
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, o = box(), P = H.plot(o), v = y.value, X = P.X(v), pts = [], k, on = 0, W = watts(v);
+      var ctx = cv.ctx, w = cv.w, h = cv.h, low = cv.low, o = box(), P = H.plot(o), v = y.value, X = P.X(v), pts = [], k, on = 0, W = watts(v);
+      /* the instruments: under the graph on its own years, or beside it in a low place */
+      var Q = low ? H.plot({ x0: 10, x1: w * 0.5 - 8, y0: 0, y1: h, xmin: 1977, xmax: 2027, ymin: 0, ymax: 1 }) : P, XQ = Q.X(v);
       ctx.clearRect(0, 0, w, h); o.yt = [0, 100, 200, 300, 400, 500]; H.grid(ctx, o, C); H.frame(ctx, o, C); H.ticks(ctx, o, C, null, function (z) { return String(z); });
       for (k = 0; k <= 80; k++) { var yy = T0 + (NOW - T0) * k / 80; pts.push([P.X(yy), P.Y(watts(yy))]); }
       ctx.save(); ctx.beginPath(); ctx.moveTo(pts[0][0], P.Y(200)); pts.forEach(function (z) { if (z[0] <= X + 0.5) ctx.lineTo(z[0], z[1]); }); ctx.lineTo(X, P.Y(W)); ctx.lineTo(X, P.Y(200)); ctx.closePath(); ctx.fillStyle = C.c + '2e'; ctx.fill(); ctx.restore();
       H.rect(ctx, o.x0 + 1, P.Y(200), o.x1 - o.x0 - 2, o.y1 - P.Y(200) - 1, C.line + '55'); K.line(ctx, o.x0, P.Y(200), o.x1, P.Y(200), C.text, 1.4, [6, 5]);
-      K.text(ctx, 'החללית עצמה, בלי אף מכשיר: כ-200 ואט', (o.x0 + o.x1) / 2, P.Y(100), C.muted, K.SMALL, 'center', true); K.text(ctx, 'ההספק, בוואט', o.x1 - 8, o.y0 + 13, C.muted, K.SMALL, 'right', true);
+      K.text(ctx, low ? 'החללית עצמה: כ-200 ואט' : 'החללית עצמה, בלי אף מכשיר: כ-200 ואט', (o.x0 + o.x1) / 2, P.Y(100), C.muted, K.SMALL, 'center', true); K.text(ctx, 'ההספק, בוואט', o.x1 - 8, o.y0 + 13, C.muted, K.SMALL, 'right', true);
       H.curve(ctx, pts, C.you, 3);
       /* one line for each instrument, from the launch to the day it was turned off */
-      var y0 = o.y1 + 8, rh = (h - y0 - 20) / INS.length, bh = Math.min(rh - 3, 15), fs = '600 ' + (rh < 15 ? 10.5 : 12) + 'px "Noto Sans Hebrew", sans-serif';
+      var y0 = low ? 6 : o.y1 + 8, rh = (h - y0 - 20) / INS.length, bh = Math.min(rh - 3, 15), fs = '600 ' + (rh < 15 ? 10.5 : 12) + 'px "Noto Sans Hebrew", sans-serif';
       INS.forEach(function (q, i) {
-        var yy = y0 + rh * i + rh / 2, end = Math.min(q[1], NOW), xa = P.X(T0), xe = P.X(end), live = v < q[1]; if (live) on++;
-        H.round(ctx, xa, yy - bh / 2, Math.max(4, xe - xa), bh, 3, C.line + '88', null); if (v > T0) H.round(ctx, xa, yy - bh / 2, Math.max(4, Math.min(X, xe) - xa), bh, 3, live ? C.c + 'bb' : C.muted + '66', null);
-        if (live) K.dot(ctx, Math.max(xa + 3, X), yy, 3.8, C.c);
+        var yy = y0 + rh * i + rh / 2, end = Math.min(q[1], NOW), xa = Q.X(T0), xe = Q.X(end), live = v < q[1]; if (live) on++;
+        H.round(ctx, xa, yy - bh / 2, Math.max(4, xe - xa), bh, 3, C.line + '88', null); if (v > T0) H.round(ctx, xa, yy - bh / 2, Math.max(4, Math.min(XQ, xe) - xa), bh, 3, live ? C.c + 'bb' : C.muted + '66', null);
+        if (live) K.dot(ctx, Math.max(xa + 3, XQ), yy, 3.8, C.c);
         var inside = xe - xa > 118; K.text(ctx, q[0], inside ? xa + 7 : xe + 7, yy + 0.5, live ? C.text : inside ? 'rgba(255,255,255,0.62)' : C.muted, fs, 'left', true);
       });
-      K.line(ctx, X, o.y0, X, h - 18, C.b, 1.6, [4, 4]); K.dot(ctx, X, P.Y(W), 6.5, C.b); g.paint(ctx, C.b);
-      [1980, 1990, 2000, 2010, 2020].forEach(function (z) { K.text(ctx, String(z), P.X(z), h - 8, C.muted, K.NUMS); });
+      K.line(ctx, X, o.y0, X, low ? o.y1 : h - 18, C.b, 1.6, [4, 4]); if (low) K.line(ctx, XQ, 4, XQ, h - 18, C.b, 1.6, [4, 4]); K.dot(ctx, X, P.Y(W), 6.5, C.b); g.paint(ctx, C.b);
+      [1980, 1990, 2000, 2010, 2020].forEach(function (z) { K.text(ctx, String(z), P.X(z), h - 8, C.muted, K.NUMS); if (low) K.text(ctx, String(z), Q.X(z), h - 8, C.muted, K.NUMS); });
       var d = au(v), weak = d * d;
       say('ב-' + Math.floor(v + 0.06) + ': כ-<b>' + K.fmt(W) + ' ואט</b>, ו-<b>' + on + ' מתוך 10</b> מכשירים פועלים. ' + (d < 1.6 ? 'השמש עוד קרובה.' : 'האור שם חלש פי ' + K.fmt(H.tidy2(weak)) + ' מאשר אצלנו.'));
     });

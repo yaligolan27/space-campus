@@ -19,7 +19,7 @@
      1. Where to stand: the same orbit, seen from every latitude.
      ===================================================================================== */
   Campus.sim('t5-globe', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), lat = 32, two = false, t = 0, memo = {}, lon = 20;
+    var C = api.colors, cv = L.canvas(api, 0.62), lat = 32, two = false, t = 0, memo = {}, lon = 20;
     var s = api.slider({ label: 'קו רוחב', min: 0, max: 85, step: 1, value: 32, digits: 0, unit: '°', onInput: function (v) { lat = v; } });
     var b = api.toggle({ label: 'תחנה שנייה באנטארקטיקה', value: false, onChange: function (v) { two = v; } });
     var say = L.say(api), view = L.view(api, cv, { yaw: 0, pitch: 34, dist: 4.5, fov: 34, at: [0, 0, 0], upz: 1, min: -80, max: 88 });
@@ -37,11 +37,11 @@
         places.forEach(function (p, i) { var c = S.ll(p[0], p[1]), run = []; trk.forEach(function (g, j) { if (N.far(p, g) < a) run.push(P3[j]); else if (run.length) { N.line(ctx, cam, run, cols[i], 3); run = []; } }); N.line(ctx, cam, N.circle(p[0], p[1], a), cols[i], 2.2); if (N.seen(cam, c)) { var q = cam.at(c); if (q) { K.dot(ctx, q[0], q[1], 5, '#fff'); K.ring(ctx, q[0], q[1], 8, cols[i], 2); } } });
         var now = spot(t), n3 = S.ll(now[0], now[1], 1.11), q = cam.at(n3), hot = places.map(function (p) { return N.far(p, now) < a; }); if (q && N.seen(cam, n3)) { places.forEach(function (p, i) { if (hot[i]) { var z = cam.at(S.ll(p[0], p[1])); if (z) K.line(ctx, q[0], q[1], z[0], z[1], cols[i], 2, [4, 3]); } }); K.dot(ctx, q[0], q[1], 9, 'rgba(255,211,107,0.3)'); K.dot(ctx, q[0], q[1], 4.5, C.you); }
       });
-      var mins = day.any / 60, ok = mins >= NEED, x = R.x + (sm ? 14 : 16), W = R.w - (sm ? 28 : 38), y = R.y + (sm ? 6 : 34), n = day.list[0].length;
-      if (sm) { var H0 = strip(ctx, x, y, W, two ? 9 : 14, day.list, cols, t, C, sm); L.rows(ctx, x, y + H0 + 32, W, [['ביום', N.n(mins, 0) + ' דקות מתוך ' + NEED, ok ? C.c : C.b], ['ההמתנה הארוכה', wait(day.wait), day.wait > 7200 ? C.d : C.c]], C, 21); }
+      var mins = day.any / 60, ok = mins >= NEED, low = cv.low, x = R.x + (sm ? 14 : 16), W = R.w - (sm ? 28 : 38), y = R.y + (low ? 20 : sm ? 6 : 34), n = day.list[0].length;
+      if (sm && !low) { var H0 = strip(ctx, x, y, W, two ? 9 : 14, day.list, cols, t, C, sm); L.rows(ctx, x, y + H0 + 32, W, [['ביום', N.n(mins, 0) + ' דקות מתוך ' + NEED, ok ? C.c : C.b], ['ההמתנה הארוכה', wait(day.wait), day.wait > 7200 ? C.d : C.c]], C, 21); }
       else {
-        K.text(ctx, 'הקשר לאורך 24 שעות', x + W, y - 10, C.muted, K.SMALL, 'right', true); var H1 = strip(ctx, x, y + 6, W, two ? 18 : 26, day.list, cols, t, C, sm), y1 = y + H1 + 54;
-        L.rows(ctx, x, y1, W, [[two ? 'מעברים ביום, בשתיהן' : 'מעברים ביום', String(n + (two ? day.list[1].length : 0)), C.text], ['ההמתנה הארוכה ביותר', wait(day.wait), day.wait > 7200 ? C.d : C.c]], C, 30); L.meter(ctx, x, y1 + 70, W, 'דקות קשר ביום', N.n(mins, 0), mins / 200, ok ? C.c : C.b, C, NEED / 200); K.text(ctx, 'הסימון: 140 דקות, מה שהמשימה צריכה', x + W, y1 + 108, C.muted, K.SMALL, 'right', true);
+        K.text(ctx, 'הקשר לאורך 24 שעות', x + W, y - 10, C.muted, K.SMALL, 'right', true); var H1 = strip(ctx, x, y + 6, W, low ? two ? 10 : 16 : two ? 18 : 26, day.list, cols, t, C, sm), y1 = y + H1 + (low ? 46 : 54);
+        L.rows(ctx, x, y1, W, [[two ? 'מעברים ביום, בשתיהן' : 'מעברים ביום', String(n + (two ? day.list[1].length : 0)), C.text], ['ההמתנה הארוכה ביותר', wait(day.wait), day.wait > 7200 ? C.d : C.c]], C, low ? 27 : 30); L.meter(ctx, x, y1 + (low ? 60 : 70), W, 'דקות קשר ביום', N.n(mins, 0), mins / 200, ok ? C.c : C.b, C, NEED / 200); K.text(ctx, 'הסימון: 140 דקות, מה שהמשימה צריכה', x + W, y1 + (low ? 96 : 108), C.muted, K.SMALL, 'right', true);
       }
       say('תחנה בקו רוחב ' + lat + (two ? ' ועוד אחת באנטארקטיקה' : '') + ': <b>' + N.n(mins, 0) + ' דקות</b> של קשר ביום ב-' + (n + (two ? day.list[1].length : 0)) + ' מעברים. ההמתנה הארוכה ביותר: ' + wait(day.wait) + '.');
     });
@@ -51,7 +51,7 @@
      2. The dish that must follow, and the pass that is too good.
      ===================================================================================== */
   Campus.sim('t5-follow', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), max = 50, ax = 'two', at = -60, run = false, LIM = 5, cur = null, key = '';
+    var C = api.colors, cv = L.canvas(api, 0.62), max = 50, ax = 'two', at = -60, run = false, LIM = 5, cur = null, key = '';
     var s = api.slider({ label: 'שיא המעבר', min: 15, max: 90, step: 1, value: 50, digits: 0, unit: '°', onInput: function (v) { max = v; } });
     var c = api.choice({ label: 'הצלחת', options: [{ value: 'two', label: 'שני צירים' }, { value: 'three', label: 'עם ציר שלישי' }], value: 'two', onChange: function (v) { ax = v; } });
     api.button('מעבר שלם', function () { if (L.STILL) { at = 4; return; } at = -70; run = true; });
@@ -88,7 +88,7 @@
      3. Doppler: waves crowd in front of the satellite and spread behind it.
      ===================================================================================== */
   Campus.sim('t5-doppler', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), max = 60, at = -150, run = false, t = 0, ear = null, heard = 0;
+    var C = api.colors, cv = L.canvas(api, 0.62), max = 60, at = -150, run = false, t = 0, ear = null, heard = 0;
     var s = api.slider({ label: 'זמן במעבר', min: -300, max: 300, step: 5, value: -150, digits: 0, unit: ' שניות', onInput: function (v) { at = v; run = false; hush(); } });
     var m = api.slider({ label: 'שיא המעבר', min: 15, max: 90, step: 1, value: 60, digits: 0, unit: '°', onInput: function (v) { max = v; } });
     api.button('לשמוע את Sputnik 1', listen); api.button('מעבר שלם', function () { hush(); if (L.STILL) { at = 0; s.set(0); return; } at = -300; run = true; heard = 0; });
@@ -124,7 +124,7 @@
      ===================================================================================== */
   var GEO = 42164 / 6371, WAYS = { mid: { p: [[20, 32]] }, north: { p: [[15.4, 78.2]] }, two: { p: [[15.4, 78.2], [2.5, -72]] }, geo: { r: [15, 135, -105] } };
   Campus.sim('t5-relay', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), way = 'mid', t = 0, memo = {};
+    var C = api.colors, cv = L.canvas(api, 0.62), way = 'mid', t = 0, memo = {};
     var c = api.choice({ label: 'מי מקשיב', options: [{ value: 'mid', label: 'תחנה בקו רוחב 32' }, { value: 'north', label: 'סבאלברד' }, { value: 'two', label: 'שני קטבים' }, { value: 'geo', label: 'לווייני ממסר' }], value: 'mid', onChange: function (v) { way = v; } });
     var s = api.slider({ label: 'שעה', min: 0, max: 24, step: 0.05, value: 0, format: function (v) { return clock(v * 3600); }, onInput: function (v) { t = v * 3600; hold = 2.5; } }), hold = 0;
     var say = L.say(api), view = L.view(api, cv, { yaw: 24, pitch: 26, dist: 5, fov: 36, at: [0, 0, 0], upz: 1, min: -80, max: 88 });
@@ -144,10 +144,10 @@
         if (b && vis) { K.dot(ctx, b[0], b[1], geo ? 6 : 10, 'rgba(255,211,107,0.3)'); K.dot(ctx, b[0], b[1], geo ? 3.4 : 5, C.you); }
         L.pill(ctx, clock(t) + (any ? ', יש קשר' : ', אין קשר'), A.x + A.w / 2, A.y + A.h - (sm ? 13 : 20), any ? C.c : C.d, { 'in': A });
       });
-      var x = R.x + (sm ? 14 : 18), W = R.w - (sm ? 28 : 40), y = R.y + (sm ? 6 : 42), bh = sm ? 13 : 24, rate = geo ? 20 : 400, per = d.any * rate / 1000, need = 3360; if (!sm) K.text(ctx, 'הקשר לאורך 24 שעות', x + W, y - 16, C.muted, K.SMALL, 'right', true);
-      L.round(ctx, x, y, W, bh, 3, 'rgba(255,255,255,0.07)'); d.on.forEach(function (v, i) { if (v) L.rect(ctx, x + W * i / d.on.length, y, W / d.on.length + 0.6, bh, C.c); }); K.line(ctx, x + W * t / 86400, y - 4, x + W * t / 86400, y + bh + 4, C.you, 2); if (!sm) [0, 6, 12, 18, 24].forEach(function (k) { K.text(ctx, String(k), x + W * k / 24, y + bh + 13, C.muted, K.NUMS); });
-      var rows = [['ביום', d.any > 80000 ? 'כמעט 24 שעות' : N.n(d.any / 60, 0) + ' דקות', C.text], [sm ? 'המתנה: ממוצע, שיא' : 'פקודה דחופה מחכה, בממוצע', sm ? wait(d.mean) + ', ' + wait(d.long) : wait(d.mean), d.mean > 1800 ? C.d : C.c]]; if (!sm) rows.push(['ובמקרה הגרוע', wait(d.long), d.long > 7200 ? C.d : C.c], ['קצב התמונות', '\u2066' + rate + '\u2069 מגה-ביט בשנייה', geo ? C.b : C.c]);
-      L.rows(ctx, x, y + bh + (sm ? 20 : 48), W, rows, C, sm ? 22 : 29); if (!sm) L.meter(ctx, x, y + bh + 48 + 4 * 29 + 6, W, 'תמונות שיורדות ביום', N.n(Math.min(999, per / need * 100), 0) + '%', per / need / 1.5, per >= need ? C.c : C.b, C, 1 / 1.5);
+      var x = R.x + (sm ? 14 : 18), W = R.w - (sm ? 28 : 40), low = cv.low, all = !sm || low, y = R.y + (low ? 22 : sm ? 6 : 42), bh = low ? 14 : sm ? 13 : 24, rate = geo ? 20 : 400, per = d.any * rate / 1000, need = 3360; if (all) K.text(ctx, 'הקשר לאורך 24 שעות', x + W, y - (low ? 14 : 16), C.muted, K.SMALL, 'right', true);
+      L.round(ctx, x, y, W, bh, 3, 'rgba(255,255,255,0.07)'); d.on.forEach(function (v, i) { if (v) L.rect(ctx, x + W * i / d.on.length, y, W / d.on.length + 0.6, bh, C.c); }); K.line(ctx, x + W * t / 86400, y - 4, x + W * t / 86400, y + bh + 4, C.you, 2); if (all) [0, 6, 12, 18, 24].forEach(function (k) { K.text(ctx, String(k), x + W * k / 24, y + bh + 13, C.muted, K.NUMS); });
+      var rows = [['ביום', d.any > 80000 ? 'כמעט 24 שעות' : N.n(d.any / 60, 0) + ' דקות', C.text], [low ? 'פקודה דחופה מחכה' : sm ? 'המתנה: ממוצע, שיא' : 'פקודה דחופה מחכה, בממוצע', all ? wait(d.mean) : wait(d.mean) + ', ' + wait(d.long), d.mean > 1800 ? C.d : C.c]]; if (all) rows.push(['ובמקרה הגרוע', wait(d.long), d.long > 7200 ? C.d : C.c], ['קצב התמונות', '\u2066' + rate + '\u2069 מגה-ביט בשנייה', geo ? C.b : C.c]);
+      var st = low ? 25 : sm ? 22 : 29, y2 = y + bh + (low ? 42 : sm ? 20 : 48); L.rows(ctx, x, y2, W, rows, C, st); if (all) L.meter(ctx, x, y2 + 4 * st + (low ? 2 : 6), W, 'תמונות שיורדות ביום', N.n(Math.min(999, per / need * 100), 0) + '%', per / need / 1.5, per >= need ? C.c : C.b, C, 1 / 1.5);
       say(({ mid: 'תחנה אחת בקו רוחב 32', north: 'תחנה אחת בסבאלברד', two: 'תחנה בכל קוטב', geo: 'שלושה לווייני ממסר' })[way] + (d.long < 60 ? ': פקודה דחופה <b>לא מחכה</b>.' : ': פקודה דחופה מחכה בממוצע <b>' + wait(d.mean) + '</b> ולכל היותר ' + wait(d.long) + '.') + ' יורדות <b>' + N.n(per / need * 100, 0) + '%</b> מהתמונות של היום.');
     });
   });

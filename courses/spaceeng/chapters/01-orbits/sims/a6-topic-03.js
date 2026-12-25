@@ -29,6 +29,7 @@
     var out = api.readout();
     api.note('גררו את הראשית כדי להזיז אותה, או את ציר X כדי לסובב את הצירים. הנקודה הצהובה והרשת האפורה קבועות: הן "המציאות", והצירים הם רק הדרך שלנו לתאר אותה.');
     api.onState(function (s) { if (s.ox != null) O[0] = s.ox; if (s.oy != null) O[1] = s.oy; if (s.rot != null) rot.set(s.rot); });
+    api.keeps(function () { return O; }, function (v) { O = v; });
     function lay() { var w = cv.w, h = cv.h, u = Math.min(w / 12.4, h / 7.6); return { u: u, x0: (w - 12 * u) / 2, y1: h - (h - 7.5 * u) / 2 - 2 }; }
     function scr(g, p) { return [g.x0 + (p[0] + 3) * g.u, g.y1 - (p[1] + 1.5) * g.u]; }
     /* Two handles: the origin (snaps to half units), and the X axis (turns the axes in the slider's steps of 5 degrees). */
@@ -96,7 +97,9 @@
     if (big) K.sat(ctx, cx + Math.cos(geoA) * rg, cy - Math.sin(geoA) * rg, C, C.you, 5);
     if (big) {
       K.tag(ctx, 'נקודת האביב', K.clamp(cx + Math.cos(iA) * r * 4.0, 46, w - 46), K.clamp(cy - Math.sin(iA) * r * 4.0 + (Math.sin(iA) > 0.5 ? -28 : 28), 10, h - 10), C.b, K.SMALL, 'center', true);
-      K.tag(ctx, 'לוויין גאוסטציונרי', K.clamp(cx + Math.cos(geoA) * rg, 60, w - 60), K.clamp(cy - Math.sin(geoA) * rg + (Math.sin(geoA) > 0 ? 18 : -18), 10, h - 10), C.you, K.SMALL, 'center', true);
+      var sx = cx + Math.cos(geoA) * rg, sy = cy - Math.sin(geoA) * rg, side = Math.cos(geoA) < 0 ? -1 : 1;      /* its name stands outside the ring where there is room, away from the axes */
+      if (w - 2 * rg > 280) K.tag(ctx, 'לוויין גאוסטציונרי', sx + side * 70, K.clamp(sy, 10, h - 10), C.you, K.SMALL, 'center', true);
+      else K.tag(ctx, 'לוויין גאוסטציונרי', K.clamp(sx, 60, w - 60), K.clamp(sy + (Math.sin(geoA) > 0 ? 18 : -18), 10, h - 10), C.you, K.SMALL, 'center', true);
     }
     return { th: th, rs: rs };
   }

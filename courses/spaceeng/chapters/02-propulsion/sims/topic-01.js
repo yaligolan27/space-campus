@@ -23,6 +23,7 @@
     var out = api.readout();
     api.note('טווחים טיפוסיים, בסולם לוגריתמי: כל קו בציר גדול פי 10 מהקודם. לחצו על שורה כדי לקרוא עליה.');
     api.onState(function (s) { if (s.mode) mode = s.mode; if (s.sel != null) sel = s.sel; });
+    api.keeps(function () { return sel; }, function (v) { sel = v; });
     function box() { var nar = cv.w < 520; return { x0: nar ? 14 : 20, x1: cv.w - (nar ? 128 : 190), y0: 18, y1: cv.h - 34 }; }
     function rowY(o, k) { return o.y0 + (k + 0.5) * (o.y1 - o.y0) / JOBS.length; }
     api.drag(cv, { tap: true, start: function (x, y) { var o = box(), k = Math.floor((y - o.y0) / ((o.y1 - o.y0) / JOBS.length)); if (k >= 0 && k < JOBS.length) { sel = k; api.redraw(); } return false; } });

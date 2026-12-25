@@ -108,7 +108,10 @@
     for (k = 0; k < 4; k++) {
       a = k * 90 * D2R;                                                                        // the Sun's longitude at the mark: 0, 90, 180, 270
       K.dot(ctx, ix - ri * Math.cos(a), iy + ri * Math.sin(a), 2.5, C.muted);
-      if (!small) K.text(ctx, MARKS[k][2], ix - (ri < 80 && !(k % 2) ? ri + 30 : ri - 30) * Math.cos(a) + (k % 2 ? 36 : 0), iy + (ri + 11) * Math.sin(a), C.muted, K.SMALL, 'center', true);   // a small ring puts March and September outside it
+      if (small) continue;
+      ctx.font = K.SMALL; var far = 18 + ctx.measureText(MARKS[k][2]).width / 2;                // the Earth that passes, with its ring and its axis, does not come on a name: June and December stand under their dots, March and September beside them (outside a small ring)
+      if (k % 2) K.text(ctx, MARKS[k][2], ix, iy + ri * Math.sin(a) + 23, C.muted, K.SMALL, 'center', true);
+      else K.text(ctx, MARKS[k][2], ix - (ri < 80 ? ri + far : ri - far) * Math.cos(a), iy, C.muted, K.SMALL, 'center', true);
     }
     K.earthDisc(ctx, ex, ey, small ? 5 : 7, C);
     K.arrow(ctx, ex, ey, ex, ey - (small ? 16 : 22), C.text, 2);                               // the axis, projected on the orbit plane
@@ -121,19 +124,19 @@
     var out = api.readout();
     api.note('המבט הגדול הוא ממישור המסלול, כשהשמש תמיד משמאל וקרניה מקבילות. אורך היום גיאומטרי: בלי האטמוספרה, שמכופפת את האור ומוסיפה כמה דקות בזריחה ובשקיעה.');
     api.onState(function (s) { if (s.day != null) day.set(s.day); if (s.lat != null) site.set(s.lat); if (s.spin != null) spin.set(s.spin); });
-    function inset() { var w = cv.w, h = cv.h, nar = w < 480; return { ri: nar ? Math.min(w * 0.24, h * 0.14) : Math.min(h * 0.36, w * 0.14), ix: nar ? w / 2 : w * 0.82, iy: nar ? h * 0.82 : h * 0.5 }; }
+    function tall() { return cv.w < 480 && cv.h > cv.w * 0.7; }                                       // the Sun's view over the orbit, and not beside it
+    function inset() { var w = cv.w, h = cv.h, nar = tall(); var ri = nar ? Math.min(w * 0.24, h * 0.14) : Math.min(h * 0.36, w * 0.14); return { ri: ri, ix: nar ? w / 2 : Math.min(w * 0.82, ri < 80 ? w - ri - 66 : w), iy: nar ? h * 0.82 : h * 0.5 }; }
     function earthAt(g, n) { var L = H.sun(H.D2027(n, 12)).L * D2R; return [g.ix - g.ri * Math.cos(L), g.iy + g.ri * Math.sin(L)]; }
     /* Earth in the small orbit view: dragging it round the Sun sets the date. */
     var hand = api.grab(cv, [{ at: function () { return earthAt(inset(), day.value); },
       set: function (x, y) { var g = inset(); day.set(Math.round(api.nearest(function (n) { return earthAt(g, n); }, 1, 365, 182, x, y))); } }],
       { hint: 'גררו את כדור הארץ' });
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, sun = H.sun(H.D2027(day.value, 12)), lat = site.value;
-      var R = nar ? Math.min(w * 0.27, h * 0.24) : Math.min(h * 0.33, w * 0.17), cx = nar ? w * 0.56 : w * 0.4, cy = nar ? h * 0.36 : h * 0.5;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = tall(), sun = H.sun(H.D2027(day.value, 12)), lat = site.value, g = inset(), near = !nar && g.ri < 80;      // near: the names stand outside the ring, and take the room beside the globe
+      var R = nar ? Math.min(w * 0.27, h * 0.24) : Math.min(h * 0.33, w * (near ? 0.16 : 0.17)), cx = nar ? w * 0.56 : near ? R * 1.9 + 14 : w * 0.4, cy = nar ? h * 0.36 : h * 0.5;
       ctx.clearRect(0, 0, w, h);
       seasonGlobe(ctx, cx, cy, R, C, sun.L, lat, -rot, { site: 35 });
       K.text(ctx, 'יום', cx - R * 0.95, cy + R + 16, C.you, K.SMALL, 'center', true); K.text(ctx, 'לילה', cx + R * 0.95, cy + R + 16, C.e, K.SMALL, 'center', true);
-      var g = inset();
       orbitInset(ctx, g.ix, g.iy, g.ri, C, sun.L); hand.paint(ctx);
       return sun;
     }

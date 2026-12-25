@@ -304,10 +304,11 @@
   /* =====================================================================================
      5. A Cassegrain telescope folds a long focal length into a short tube.
      ===================================================================================== */
-  function csGeo(w, h) { var s = (w - 40) / 3.4; return { s: s, xp: w - 20 - 0.8 * s, yc: h * 0.4, R: CS_D / 2 * s }; }
+  /* low: a place that is wide and not high, so the height sets the size of the telescope */
+  function csGeo(w, h, low) { var s = low ? Math.min((w - 40) / 3.4, (h - 84) / 1.12 / CS_D) : (w - 40) / 3.4; return { s: s, xp: w - 20 - 0.8 * s, yc: low ? 26 + CS_D / 2 * s * 1.12 : h * 0.4, R: CS_D / 2 * s }; }
   function efl(d) { return CS_F1 * (d + CS_B) / (CS_F1 - d); }
-  function csDraw(ctx, C, w, h, d, small) {
-    var G = csGeo(w, h), s = G.s, xp = G.xp, yc = G.yc, R = G.R, xs = xp - d * s, xf = xp + CS_B * s, rs = R * (CS_F1 - d) / CS_F1, k, y;
+  function csDraw(ctx, C, w, h, d, small, low) {
+    var G = csGeo(w, h, low), s = G.s, xp = G.xp, yc = G.yc, R = G.R, xs = xp - d * s, xf = xp + CS_B * s, rs = R * (CS_F1 - d) / CS_F1, k, y;
     function sag(yy) { return (yy * yy) / (4 * CS_F1 * s); }
     /* tube */
     ctx.save(); ctx.strokeStyle = C.line; ctx.setLineDash([4, 4]); ctx.strokeRect(xs - 0.12 * s, yc - R * 1.12, xp - xs + 0.12 * s, R * 2.24); ctx.restore();
@@ -339,23 +340,25 @@
   }
   Campus.sim('t2-cassegrain', function (host, api) {
     var C = api.colors, cv = api.canvas(K.narrow() ? 0.8 : 0.52), hold = null;
+    function low() { return cv.low || cv.h < cv.w * 0.5; }      /* less height than the picture and its two bars need: the telescope is drawn a little smaller */
     var sep = api.slider({ label: 'מרחק בין המראות', min: 1, max: 2, step: 0.01, value: 1.6, unit: 'מ\'', digits: 2 });
     var out = api.readout();
     api.note('טלסקופ לדוגמה: מראה ראשית בקוטר 1.1 מ' + "'" + ' ובאורך מוקד של 2.2 מ' + "'" + ', והמוקד הסופי 60 ס"מ מאחוריה. הקרניים מצוירות בקירוב של זוויות קטנות. למטה: אורך הצינור מול אורך המוקד, באותו קנה מידה.');
     api.onState(function (s) { if (s.d != null) sep.set(s.d); });
     var hand = api.grab(cv, [{ color: C.b,
-      at: function () { var G = csGeo(cv.w, cv.h); return [G.xp - sep.value * G.s, G.yc]; },
-      hit: function (x, y) { var G = csGeo(cv.w, cv.h), xs = G.xp - sep.value * G.s; return Math.abs(y - G.yc) > G.R * 0.5 + 10 ? Infinity : Math.abs(x - xs); },
-      set: function (x) { var G = csGeo(cv.w, cv.h); sep.set(H.step((G.xp - x) / G.s, 0.01, 1, 2)); } }], { hint: 'גררו את המראה המשנית' });
+      at: function () { var G = csGeo(cv.w, cv.h, low()); return [G.xp - sep.value * G.s, G.yc]; },
+      hit: function (x, y) { var G = csGeo(cv.w, cv.h, low()), xs = G.xp - sep.value * G.s; return Math.abs(y - G.yc) > G.R * 0.5 + 10 ? Infinity : Math.abs(x - xs); },
+      set: function (x) { var G = csGeo(cv.w, cv.h, low()); sep.set(H.step((G.xp - x) / G.s, 0.01, 1, 2)); } }], { hint: 'גררו את המראה המשנית' });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, d = sep.value, F = efl(d);
       ctx.clearRect(0, 0, w, h);
-      csDraw(ctx, C, w, h, d);
-      /* bars: tube length and focal length on one scale (the longest focal length fills the width) */
-      var by = h - 66, bw = w - 40, maxF = efl(2), tube = d + CS_B + 0.12;
-      ctx.save(); ctx.fillStyle = C.b; ctx.fillRect(20 + bw - bw * tube / maxF, by, bw * tube / maxF, 6); ctx.fillStyle = C.you; ctx.fillRect(20 + bw - bw * F / maxF, by + 14, bw * F / maxF, 6); ctx.restore();
-      K.text(ctx, 'אורך הצינור', w - 20, by - 9, C.b, K.SMALL, 'right', true);
-      K.text(ctx, 'אורך המוקד', 20 + bw - bw * F / maxF - 6, by + 17, C.you, K.SMALL, 'right', true);
+      csDraw(ctx, C, w, h, d, false, low());
+      /* bars: tube length and focal length on one scale. The longest focal length leaves room for its name at the left */
+      var by = h - (low() ? 34 : 62), end = w - 20, bw = (w - 124) / efl(2), tube = d + CS_B + 0.12;
+      [[tube, C.b, 'אורך הצינור', by], [F, C.you, 'אורך המוקד', by + 18]].forEach(function (q) {
+        ctx.save(); ctx.fillStyle = q[1]; ctx.fillRect(end - bw * q[0], q[3], bw * q[0], 6); ctx.restore();
+        K.text(ctx, q[2], end - bw * q[0] - 8, q[3] + 3, q[1], K.SMALL, 'right', true);
+      });
       hand.paint(ctx);
       var carUm = F * CAR_ANG * 1e6;
       out.set('המראה המשנית במרחק <b>' + fmt(d, 2) + ' מ\'</b> מהראשית, ובקוטר של <b>' + fmt(CS_D * (CS_F1 - d) / CS_F1 * 100) + ' ס"מ</b>. אורך המוקד של כל המערכת: <b>' + fmt(F, 1) + ' מ\'</b>, ' +

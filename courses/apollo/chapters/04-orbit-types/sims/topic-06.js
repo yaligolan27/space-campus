@@ -44,10 +44,12 @@
     function current() { var i = inc.value; if (!stat[i]) stat[i] = passStats(i); return stat[i]; }
     var V = window.ApolloView.add(api, cv, { lat0: 30, lon0: SITE.lon });
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, i = inc.value, slim = w < 520, hw = slim ? 64 : 118, mw = Math.min(w - hw - 10, (h - 176) * 2), mh = mw / 2, x0 = Math.max(0, (w - mw - hw - 10) / 2), hx = x0 + mw + 10, k, p;
+      /* in a low place the map stands under the 2D/3D switch, and the graph beside it */
+      var ctx = cv.ctx, w = cv.w, h = cv.h, i = inc.value, low = cv.low, slim = low || w < 520, hw = low ? 46 : slim ? 64 : 118, mw = low ? w * 0.42 : Math.min(w - hw - 10, (h - 176) * 2), mh = mw / 2,
+        x0 = low ? 4 : Math.max(0, (w - mw - hw - 10) / 2), y0 = low ? 64 : 0, hx = x0 + mw + 8, k, p;
       var im = Math.max(i <= 90 ? i : 180 - i, 0.01), st = current(), a = K.RE + H_LEO, lam = K.lam(H_LEO, EL_PASS);
       ctx.clearRect(0, 0, w, h);
-      var M = V.map(K, ctx, x0, 0, mw, mh, C, { dim: true }), o = { a: a, e: 0, inc: i, node: 10, M0: 0 }, sp;
+      var M = V.map(K, ctx, x0, y0, mw, low && V.is3d ? h - 68 : mh, C, { dim: true }), o = { a: a, e: 0, inc: i, node: 10, M0: 0 }, sp;
       if (trkKey !== i) { trk = K.track(o, 0, K.T_SID, 15 * 60); trkKey = i; }
       M.track(trk, C.a + '99', 1.1);
       M.cap(SITE.lat, SITE.lon, lam, C.you + '26', C.you, 1.5);
@@ -59,7 +61,7 @@
         K.sat(ctx, x, y, C, behind ? C.b + '88' : C.b, 4.5);
       });
       /* time spent in each 5-degree band of latitude */
-      function LY(la) { return (90 - la) / 180 * mh; }                                        // the map's latitude scale (also in 3D, for the bars)
+      function LY(la) { return y0 + (90 - la) / 180 * mh; }                                        // the map's latitude scale (also in 3D, for the bars)
       function F(la) { return 0.5 + Math.asin(K.clamp(Math.sin(la * D2R) / Math.sin(im * D2R), -1, 1)) / Math.PI; }
       var fr = [], fmax = 0;
       for (k = -90; k < 90; k += 5) { fr.push(F(k + 5) - F(k)); fmax = Math.max(fmax, fr[fr.length - 1]); }
@@ -68,17 +70,17 @@
         ctx.save(); ctx.fillStyle = mine ? C.you : C.b + 'cc'; ctx.fillRect(hx, LY(la + 5) + 1, Math.max(2, fr[k] / Math.max(fmax, 0.12) * (hw - 8)), LY(la) - LY(la + 5) - 2); ctx.restore();
       }
       if (!M.is3d) K.line(ctx, x0, LY(SITE.lat), hx + hw, LY(SITE.lat), C.you + '88', 1, [4, 4]); else K.line(ctx, hx - 4, LY(SITE.lat), hx + hw, LY(SITE.lat), C.you + '88', 1, [4, 4]);
-      K.text(ctx, 'הזמן בכל קו רוחב', slim ? hx + hw : hx + hw / 2, mh + 12, C.muted, K.SMALL, slim ? 'right' : 'center', true);
+      K.text(ctx, 'הזמן בכל קו רוחב', slim ? hx + hw : hx + hw / 2, y0 + mh + (low ? 16 : 12), C.muted, K.SMALL, slim ? 'right' : 'center', true);
       /* passes per day against inclination */
-      var gx0 = 46, gx1 = w - 14, gy0 = mh + 38, gy1 = h - 32;
+      var gx0 = low ? hx + hw + 34 : 46, gx1 = w - 14, gy0 = low ? 28 : mh + 38, gy1 = h - 32;
       function X(q) { return gx0 + q / 100 * (gx1 - gx0); } function Y(q) { return gy1 - Math.min(q, PMAX) / PMAX * (gy1 - gy0); }
       ctx.save(); ctx.strokeStyle = C.line; ctx.strokeRect(gx0 + 0.5, gy0 + 0.5, gx1 - gx0, gy1 - gy0); ctx.restore();
       for (k = 0; k <= PMAX; k += 2) { K.line(ctx, gx0, Y(k), gx1, Y(k), 'rgba(255,255,255,0.07)', 1); K.text(ctx, k + '', gx0 - 6, Y(k), C.muted, K.NUMS, 'right'); }
       for (k = 0; k <= 100; k += 20) { K.line(ctx, X(k), gy1, X(k), gy1 + 4, C.muted, 1); K.text(ctx, k + '°', X(k), gy1 + 14, C.muted, K.NUMS); }
-      K.text(ctx, 'נטייה', (gx0 + gx1) / 2 + 30, gy1 + 26, C.muted, K.SMALL, 'center', true);
-      K.text(ctx, 'חליפות ביממה מעל האתר', gx1 - 8, gy0 + 12, C.muted, K.SMALL, 'right', true);
+      K.text(ctx, 'נטייה', (gx0 + gx1) / 2 + (low ? 0 : 30), gy1 + 26, C.muted, K.SMALL, 'center', true);
+      K.text(ctx, 'חליפות ביממה מעל האתר', low ? gx1 : gx1 - 8, low ? gy0 - 14 : gy0 + 12, C.muted, K.SMALL, 'right', true);
       K.line(ctx, X(SITE.lat), gy0, X(SITE.lat), gy1, C.you + '88', 1, [4, 4]);
-      K.text(ctx, 'קו הרוחב של האתר', X(SITE.lat) - 6, gy0 + 12, C.you, K.SMALL, 'right', true);
+      K.text(ctx, 'קו הרוחב של האתר', X(SITE.lat) + (low ? 6 : -6), low ? gy1 - 12 : gy0 + 12, C.you, K.SMALL, low ? 'left' : 'right', true);
       ctx.save(); ctx.strokeStyle = C.b; ctx.lineWidth = 2.5; ctx.beginPath();
       for (k = 0; k < curve.length; k++) { if (k) ctx.lineTo(X(k * 2), Y(curve[k])); else ctx.moveTo(X(0), Y(curve[0])); }
       ctx.stroke(); ctx.restore();

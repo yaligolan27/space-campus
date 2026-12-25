@@ -138,6 +138,7 @@
   }
 }
 @media (min-width:900px) and (min-aspect-ratio:1/1){.les:has(>.doc){--lg:clamp(40px,5.4vw,72px);--tw:clamp(430px,49vw,620px);--fx:clamp(40px,4.4vw,56px)}}
+@media (min-width:621px) and (max-height:480px) and (min-aspect-ratio:1/1){.les:has(>.doc){--tw:clamp(300px,47.5vw,620px)}}      /* a phone on its side: the figure needs its part of the width too */
 @media (min-width:621px) and (min-aspect-ratio:1/1) and (max-height:760px){.doc .k-film .les-in{--fz:clamp(26px,2.5vw,36px)}}      /* a low window: a smaller name leaves more of it to the film */
 /* a phone on its side: it was turned for the film, which takes the whole height, and its name waits under it (as in lesson.css) */
 @media (max-height:480px) and (min-aspect-ratio:1/1){
@@ -152,13 +153,11 @@
 }
 /* a phone, a tall window: the picture stands under the film, rolls up with the page and stays under the bar (--fo: measure() in lesson.js) */
 @media (max-width:620px),(max-aspect-ratio:1/1){
-  .les:has(>.doc){--scene:clamp(224px,32svh,350px);--m:max(20px,(100vw - 680px)/2)}      /* a tablet that stands is wider than a line of reading */
+  .les:has(>.doc){--scene:clamp(224px,32svh,330px)}      /* 330px: up to there a simulation has one line of controls (EMBED_CSS), and the drawing gets the rest */
   .doc{
-    .les-p:not(.wide){padding-inline:var(--m)}
     .wait::before{inset-inline-start:var(--m)}
     .les-p.k-film,.les-p.k-cover{min-height:0;padding-bottom:0}
     .k-film .les-in{padding-bottom:0;text-align:start}
-    .les-vw{padding-inline:calc(var(--m) - 20px)}           /* the name of a topic stands on the line of its text */
     .les-p:first-child h1{font-size:clamp(28px,7.9vw,36px);line-height:1.18;letter-spacing:-.01em}
     .les-in .les-st{font-size:clamp(24px,6.2vw,30px)}
     .les-p.soon{min-height:0;padding-block:calc(var(--barh) + 56.25vw + 20px) 0}      /* a topic on its way: its words stand where its name will be, under the film (lesWait() in app.js) */
@@ -176,7 +175,6 @@
     &.full .les-front{margin:0;background:var(--bg)}
   }
 }
-@media (min-width:621px) and (max-aspect-ratio:1/1){.doc:not(.full) .les-stage{inset-inline:clamp(24px,5vw,44px);width:calc(100% - 2*clamp(24px,5vw,44px))}}
 /* the parts of the topic, beside the text: a line that fills as it is read. One press goes there. The small button closes the list to
    its line of dots, and the text takes the room (the user, 2026-12-24) */
 @media (min-width:1180px) and (min-aspect-ratio:1/1){

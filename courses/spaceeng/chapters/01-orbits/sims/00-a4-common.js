@@ -29,7 +29,7 @@
 
   /* ---- numbers and words ---- */
   K.clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
-  K.narrow = function () { return (window.innerWidth || 1000) < 560; };   // a phone-width page: a few figures then ask for a taller canvas
+  K.narrow = function () { return !Campus.flat() && (window.innerWidth || 1000) < 560; };   // a phone-width page: a few figures then ask for a taller canvas, but not in the low place above the text of a lesson (Campus.flat)
   K.wrap = function (l) { return ((l + 180) % 360 + 360) % 360 - 180; };
   K.fmt = function (n, d) { return n.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
   /* Duration in words, for readouts: minutes up to three hours, hours and minutes above. */
@@ -184,7 +184,8 @@
     var s = api.slider({ label: o.label || 'גובה', min: 0, max: N, step: 1, value: exactV, unit: 'ק"מ',
       format: function (v) { return K.fmt(cur(v)); },
       onInput: function (v) { h = cur(v); if (o.onInput) o.onInput(h); } });
-    return { get h() { return h; }, set: function (x) { exact = x; exactV = toV(x); h = x; s.set(exactV); }, el: s.el };
+    var me = { get h() { return h; }, set: function (x) { exact = x; exactV = toV(x); h = x; s.set(exactV); }, el: s.el };
+    api.keeps(function () { return h; }, me.set); return me;
   };
 
   /* ---- coastline and graticule as [lat, lon] polylines, built once on first use ---- */

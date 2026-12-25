@@ -1215,6 +1215,22 @@ if (on('5f', 'how a topic is read, and the light mode')) {
     check('how a topic is read: no errors', !v.errors.length, v.errors.join(' | '));
     await v.ctx.close();
   }
+  /* A topic that opens in its middle, where the reader stopped: the answers above it wait for their guess, each closed to one line, and the
+     page is measured so from the start. It is looked at in its first frame, before the browser says that something changed its height: on a
+     busy machine that came late, and the page rolled away by itself. A font that comes just then moves the words by a line or two, and the
+     page puts that right when it is told; answers that were measured open are 300 px and more */
+  {
+    let at = ''; for (const e of OTHERS) for (const f of (await readdir(join(ROOT, 'maslul/lessons', e.id))).sort()) { const D = await LES(f.replace('.json', '')); for (const [L, T] of Object.entries(D.topics)) if (!at && T.parts.slice(0, -1).filter((x) => x.m.some((y) => y.k === 'guess')).length > 2) at = '#/lesson/' + D.id + '/' + L + '/s' + T.parts.length; }
+    const v = await open('/maslul/' + at, { store: store() }), p = v.page;
+    await v.ctx.addInitScript(() => { if (window === top) requestAnimationFrame(function look() {
+      const e = document.querySelector('.les-p[data-now]'); if (!e) { requestAnimationFrame(look); return; }
+      window.__first = { under: Math.round(e.firstChild.getBoundingClientRect().top - document.querySelector('.les-top').getBoundingClientRect().bottom), fonts: document.fonts.status, closed: document.querySelectorAll('.les-p.wait').length };
+    }); });
+    await p.reload(); await p.waitForFunction(() => window.__first, null, { timeout: 15000 }).catch(() => {});
+    const a = await p.evaluate(() => window.__first);
+    check('a topic that opens in its middle: the first words of its step stand at the top of the page from the first moment', !!a && a.closed > 2 && Math.abs(a.under - 30) < 120, J([at, a]));
+    await v.ctx.close();
+  }
   /* a low window, and a topic with many parts: their list rolls by itself, and the part that is read is always seen in it */
   {
     let most = null; for (const c of C.chapters) for (const L of c.lessons) { const n = (await LES(c.id)).topics[L.id].parts.length; if (!most || n > most[1]) most = [lessonHash(c, L), n]; }
@@ -1274,6 +1290,19 @@ if (on('5g', 'what stands beside the words')) {
       await p.frameLocator('.les-stage').locator('figure.on .dk-open').click(); await p.waitForSelector('.les-page.full'); await p.waitForTimeout(500);
       const z = await caps(p); check(w + 'and on the whole screen the simulation has it', z.beside === 1, J(z));
     }
+    check(w + 'no errors', !v.errors.length, v.errors.slice(0, 3).join(' | '));
+    await v.ctx.close();
+  }
+  /* a tablet that stands: the simulation is above the words, with a margin at its sides, and its drawing is laid out for a low and wide place (sheet: engine/campus.js) */
+  for (const r of ['page', 'full']) {
+    const v = await open('/maslul/' + lessonHash(C.chapters[4], C.chapters[4].lessons[0]) + '/s2', { width: 820, height: 1106, store: store(r) }), p = v.page, w = 'a tablet that stands, ' + r + ': ';
+    await inLesson(p); await p.waitForSelector('.les-page.staged', { timeout: 15000 }).catch(() => {}); await LS.still(p); await p.waitForTimeout(500);
+    const a = await p.evaluate(() => {
+      const f = document.querySelector('.les-stage'), b = f.getBoundingClientRect(), c = f.contentDocument.querySelector('figure.on canvas'), t = document.querySelector('.les-p[data-now]>.les-in').getBoundingClientRect();
+      return { margin: [b.left, innerWidth - b.right].map(Math.round), text: [t.left, t.width].map(Math.round), sheet: Math.round(c.sheet), shown: c.clientWidth };
+    });
+    check(w + 'the simulation keeps away from the edges of the screen, and its drawing is laid out for its place', a.margin.every((x) => x >= 24) && a.sheet >= 520 && a.sheet < 560 && a.shown > a.sheet, J(a));
+    check(w + 'no line of the text is longer than one reads with ease', a.text[1] <= 680 && a.text[0] >= 60, J(a));
     check(w + 'no errors', !v.errors.length, v.errors.slice(0, 3).join(' | '));
     await v.ctx.close();
   }

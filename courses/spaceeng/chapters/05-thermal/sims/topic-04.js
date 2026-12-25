@@ -12,7 +12,7 @@
      1. The map of coatings: a ball in the Sun, near the Earth's distance.
      ===================================================================================== */
   Campus.sim('t4-map', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), t = 0, bg = null, bw = 0;
+    var C = api.colors, cv = L.canvas(api, 0.62), t = 0, bg = null, bw = 0;
     var a = api.slider({ label: 'כמה אור שמש נקלט', min: 0.05, max: 1, step: 0.01, value: 0.95, digits: 2, unit: '' });
     var e = api.slider({ label: 'כמה חום נפלט', min: 0.02, max: 1, step: 0.01, value: 0.87, digits: 2, unit: '' });
     var say = L.say(api), box = null;
@@ -23,13 +23,13 @@
     L.alive(api, function (dt) { t += dt; });
     api.onDraw(function () {
       var ctx = cv.ctx, G = L.split(cv, 0.6, 0.7), A = G[0], R = G[1], sm = L.small(cv), T = ballT(a.value, e.value), k, m = near(), col = m ? MAT[m] : null;
-      ctx.clearRect(0, 0, cv.w, cv.h); var P = box = L.graph(null, { x: A.x + 4, y: A.y + (sm ? 0 : 4), w: A.w - 10, h: A.h - 4 }, { x: [0, 1], y: [0, 1], pad: [40, 26, 8, 40] }, C), w = Math.round(P.x1 - P.x0), h = Math.round(P.y1 - P.y0);
+      ctx.clearRect(0, 0, cv.w, cv.h); var P = box = L.graph(null, { x: A.x + 4, y: A.y + (sm ? 0 : 4), w: A.w - 10, h: A.h - 4 }, { x: [0, 1], y: [0, 1], pad: [40, 26, 38, 40] }, C), w = Math.round(P.x1 - P.x0), h = Math.round(P.y1 - P.y0);
       /* the background: the temperature of every pair */
       if (!bg || bw !== w) { bg = document.createElement('canvas'); bg.width = 80; bg.height = 60; bw = w; var x = bg.getContext('2d'), im = x.createImageData(80, 60), i, j; for (j = 0; j < 60; j++) for (i = 0; i < 80; i++) { var c = H.rgb(ballT(Math.max(0.01, 1 - (j + 0.5) / 60), Math.max(0.008, (i + 0.5) / 80))), o = (j * 80 + i) * 4; im.data[o] = c[0]; im.data[o + 1] = c[1]; im.data[o + 2] = c[2]; im.data[o + 3] = 255; } x.putImageData(im, 0, 0); }
       ctx.save(); ctx.globalAlpha = 0.66; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(bg, P.x0, P.y0, w, h); ctx.restore(); L.rect(ctx, P.x0, P.y0, w, h, null, 'rgba(255,255,255,0.2)');
-      [-100, -50, 0, 50, 100, 200].forEach(function (v) { var r = 4 * H.SB * Math.pow(v + 273.15, 4) / H.SUN, xe = Math.min(1, 1 / r), X = P.X(xe), Y = P.Y(Math.min(1, r * xe)); K.line(ctx, P.x0, P.y1, X, Y, 'rgba(6,11,20,0.45)', 1.2); K.text(ctx, H.deg(v), xe < 1 ? X : X - 16, xe < 1 ? Y + 10 : Y - 8, 'rgba(6,11,20,0.85)', K.NUMS); });
+      [-100, -50, 0, 50, 100, 200].forEach(function (v) { var r = 4 * H.SB * Math.pow(v + 273.15, 4) / H.SUN, xe = Math.min(1, 1 / r), X = P.X(xe), Y = P.Y(Math.min(1, r * xe)); K.line(ctx, P.x0, P.y1, X, Y, 'rgba(6,11,20,0.45)', 1.2); if (xe < 1) K.text(ctx, H.deg(v), X, Y + 10, C.text, K.NUMS); else K.text(ctx, H.deg(v), X + 5, Y, C.muted, K.NUMS, 'left'); });
       [0, 0.5, 1].forEach(function (v) { K.text(ctx, String(v), P.X(v), P.y1 + 12, C.muted, K.NUMS); K.text(ctx, String(v), P.x0 - 8, P.Y(v), C.muted, K.NUMS, 'right'); }); K.text(ctx, 'כמה חום נפלט', (P.x0 + P.x1) / 2, P.y1 + 28, C.muted, K.SMALL, 'center', true); K.text(ctx, 'כמה אור שמש נקלט', P.x0 + 2, P.y0 - 12, C.muted, K.SMALL, 'left', true);
-      for (k in MAT) { var X2 = P.X(MAT[k][2]), Y2 = P.Y(MAT[k][1]), right = MAT[k][2] < 0.5; K.dot(ctx, X2, Y2, 6, MAT[k][3]); K.ring(ctx, X2, Y2, 6, '#0b1220', 1.5); if (!sm || k !== 'kap') K.text(ctx, k === 'kap' ? 'הציפוי הזהוב' : MAT[k][0], X2 + (right ? 11 : -11), Y2 + (k === 'osr' ? 3 : sm && k === 'gold' ? -7 : sm && k === 'al' ? 7 : 0), '#0b1220', K.SMALL, right ? 'left' : 'right', true); }
+      for (k in MAT) { var X2 = P.X(MAT[k][2]), Y2 = P.Y(MAT[k][1]), right = MAT[k][2] < 0.5; K.dot(ctx, X2, Y2, 6, MAT[k][3]); K.ring(ctx, X2, Y2, 6, '#0b1220', 1.5); if (!sm || k !== 'kap') K.text(ctx, k === 'kap' ? 'הציפוי הזהוב' : MAT[k][0], X2 + (right ? 11 : sm && k === 'black' ? -15 : -11), Y2 + (k === 'osr' ? 3 : sm && k === 'black' ? 12 : sm && k === 'gold' ? -7 : sm && k === 'al' ? 7 : 0), C.text, K.SMALL, right ? 'left' : 'right', true); }
       K.ring(ctx, P.X(e.value), P.Y(a.value), 12, '#fff', 3);
       /* the ball itself */
       var cam = S.orbitCam({ x: R.x, y: R.y, w: R.w, h: sm ? R.h : R.h * 0.62, yaw: 60, pitch: 10, dist: 4.6, fov: 34, at: [0, 0, 0] }), sun = S.unit([0.35, 0.75, -0.45]); S.stars(ctx, cam, { a: 0.6 });
@@ -49,7 +49,7 @@
   function planck(um, T) { return 1 / (Math.pow(um, 5) * (Math.exp(Math.min(700, 14387.8 / (um * T))) - 1)); }
   function share(fn, T) { var a = 0, b = 0, k; for (k = 0; k < 240; k++) { var u = 0.2 * Math.pow(400, k / 239), w = planck(u, T) * u; a += w * fn(u); b += w; } return a / b; }
   Campus.sim('t4-two', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.58), m = 'white';
+    var C = api.colors, cv = L.canvas(api, 0.58), m = 'white';
     var c = api.choice({ label: 'הציפוי', options: Object.keys(CN).map(function (k) { return { value: k, label: CN[k] }; }), value: 'white', onChange: function (v) { m = v; } });
     var T = api.slider({ label: 'טמפרטורת הלוח', min: -80, max: 200, step: 10, value: 20, digits: 0, unit: '°', format: function (v) { return (v < 0 ? '\u2212' : '') + Math.abs(v); } });
     var say = L.say(api);
@@ -71,7 +71,7 @@
      3. Years in the sunlight: the white turns yellow.
      ===================================================================================== */
   Campus.sim('t4-age', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.58), m = 'white', FL = [0, 0];
+    var C = api.colors, cv = L.canvas(api, 0.58), m = 'white', FL = [0, 0];
     var c = api.choice({ label: 'ציפוי המקרן', options: [{ value: 'white', label: 'צבע לבן' }, { value: 'osr', label: 'אריחי מראה' }], value: 'white', onChange: function (v) { m = v; } });
     var y = api.slider({ label: 'שנים בחלל', min: 0, max: 15, step: 0.5, value: 0, digits: 1, unit: 'שנים' });
     var g = api.slider({ label: 'זווית השמש מעל המקרן', min: 0, max: 40, step: 2, value: 20, digits: 0, unit: '°' });
@@ -86,10 +86,10 @@
       var yel = K.clamp((al - (m === 'white' ? 0.2 : 0.08)) / 0.35, 0, 1), rc = S.mixHex(m === 'white' ? '#f6f8fb' : '#dfe8f2', '#a5762f', yel);
       S.draw(ctx, { cam: cam, items: S.sat({ wing: 0, rad: 0.8 }).map(function (i) { return i.id === 'rad' ? Object.assign(i, { c: rc, k: m === 'osr' ? 4 : 0, metal: m === 'osr' ? 0.35 : 0, r: m === 'osr' ? 0.16 : 0.8, e: rc, ek: 0.12 }) : i; }), sun: sd, shine: 0.3, amb: 0.26 });
       if (g.value) S.arrow(ctx, cam, S.add([0, -0.5, 0], sd, 1.7), S.add([0, -0.52, 0], sd, 0.12), C.you, 3.5); L.pill(ctx, 'המקרן קולט ' + K.fmt(al * 100, 0) + '% מהאור', A.x + A.w / 2, A.y + A.h - 16, C.text, { 'in': A });
-      var P = L.graph(ctx, { x: R.x + 4, y: R.y + (sm ? 2 : 30), w: R.w - 12, h: sm ? R.h - 4 : R.h * 0.72 }, { x: [0, 15], y: [-20, 60], xt: [0, 5, 10, 15], yt: [-20, 0, 20, 40, 60], fy: H.deg, xn: sm ? null : 'שנים בחלל', yn: sm ? null : 'הטמפרטורה בתוך הלוויין', pad: [46, sm ? 8 : 26, 10, sm ? 22 : 36] }, C);
-      ctx.save(); ctx.fillStyle = 'rgba(124,207,155,0.16)'; ctx.fillRect(P.x0, P.Y(30), P.x1 - P.x0, P.Y(10) - P.Y(30)); ctx.restore(); K.text(ctx, 'התחום המותר', P.x0 + 6, P.Y(30) + 10, C.c, K.SMALL, 'left', true);
+      var P = L.graph(ctx, { x: R.x + 4, y: R.y + (sm ? 2 : 30), w: R.w - 12, h: sm ? R.h - 4 : R.h * 0.72 }, { x: [0, 15], y: [-20, 64], xt: [0, 5, 10, 15], yt: [-20, 0, 20, 40, 60], fy: H.deg, xn: sm ? null : 'שנים בחלל', yn: sm ? null : 'הטמפרטורה בתוך הלוויין', pad: [46, sm ? 8 : 26, 10, sm ? 22 : 36] }, C);
+      ctx.save(); ctx.fillStyle = 'rgba(124,207,155,0.16)'; ctx.fillRect(P.x0, P.Y(30), P.x1 - P.x0, P.Y(10) - P.Y(30)); ctx.restore(); K.text(ctx, 'התחום המותר', P.x1 - 6, P.Y(20), C.c, K.SMALL, 'right', true);
       ['white', 'osr'].forEach(function (q) { L.curve(ctx, L.trace(P, function (v) { return temp(q, v); }, 0, 15, 40), q === m ? '#fff' : 'rgba(255,255,255,0.28)', q === m ? 3 : 1.6, q === m ? null : [5, 5]); }); K.dot(ctx, P.X(y.value), P.Y(T), 7, H.col(T)); K.ring(ctx, P.X(y.value), P.Y(T), 7, '#fff', 1.6);
-      L.pill(ctx, H.deg(T), P.X(y.value), P.Y(T) - 20, H.col(T), { font: K.LABEL, 'in': { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 } });
+      L.pill(ctx, H.deg(T), P.X(y.value), P.Y(T) + (T < 20 ? 20 : -20), H.col(T), { font: K.LABEL, 'in': { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 } });
       say('אחרי ' + K.fmt(y.value, y.value % 1 ? 1 : 0) + ' שנים קולט המקרן <b>' + K.fmt(al * 100, 0) + '%</b> מאור השמש, והלוויין מתייצב על <b>' + H.say(T) + '</b>' + (T > 30 ? ', מעל המותר.' : T < 10 ? ', מתחת למותר.' : ', בתחום המותר.'));
     });
   });
@@ -98,7 +98,7 @@
      4. Turning like a roast.
      ===================================================================================== */
   Campus.sim('t4-roll', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), N = 36, T = [], ang = 0, clock = 0, k, memo = {};
+    var C = api.colors, cv = L.canvas(api, 0.6), N = 36, T = [], ang = 0, clock = 0, k, memo = {};
     var per = api.slider({ label: 'סיבובים בשעה', min: 0, max: 6, step: 0.5, value: 0, digits: 1, unit: '', onInput: function () { go(); } });
     var say = L.say(api), view = L.view(api, cv, { yaw: 40, pitch: 10, dist: 9.2, fov: 34, at: [0, 0, 0] });
     api.note('דופן דקה של חללית גלילית, 6 קילוגרם לכל מטר רבוע, עם ציפוי של 0.4 ו-0.6. השמש מהצד, ואין לידה כוכב לכת. הזמן מואץ פי 600.');

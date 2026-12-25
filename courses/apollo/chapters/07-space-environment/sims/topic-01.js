@@ -56,7 +56,9 @@
         var py = G.Y(p[1]);
         K.line(ctx, G.X(xlo) + 14, py, G.X(3), py, p[0] === 'קו קרמן' ? C.b + 'aa' : C.line, 1, [3, 4]);
         var left = Math.log(X.rho(p[1], 1) / RHO0 / xlo) / Math.log(3 / xlo) > 0.5;   // the label goes on the side away from the curve
-        K.text(ctx, p[0] + ' ' + fmt(p[1], p[1] % 1 ? 1 : 0), left ? G.X(xlo) + 20 : G.X(3) - 4, py + (p[2] || -9), p[0] === 'קו קרמן' ? C.b : C.muted, K.SMALL, left ? 'left' : 'right', true);
+        /* a name that stands below its line needs room above the axis; without it, it stands beside the name above (Everest beside the airliner) */
+        var beside = p[2] && G.Y(0) - py < p[2] + 9;
+        K.text(ctx, p[0] + ' ' + fmt(p[1], p[1] % 1 ? 1 : 0), left ? G.X(xlo) + (beside ? 134 : 20) : G.X(3) - 4, py + (beside ? -12 : p[2] || -9), p[0] === 'קו קרמן' ? C.b : C.muted, K.SMALL, left ? 'left' : 'right', true);
       });
       var pts = []; for (k = 0; k <= 180; k++) { a = top * k / 180; pts.push([X.rho(a, 1) / RHO0, a]); }
       G.pts(pts, C.a, 2.5);
@@ -187,7 +189,7 @@
       var ctx = cv.ctx, w = cv.w, hh = cv.h, q = calc(), nar = w < 480, k;
       ctx.clearRect(0, 0, w, hh);
       /* upper part: the satellite flies to the right; in its own frame the gas streams in from the right */
-      var sy = nar ? hh * 0.3 : hh * 0.36, bw = nar ? 64 : 96, bh = nar ? 56 : 76, bx = w * 0.3 - bw / 2, by = sy - bh / 2, fx = bx + bw;
+      var low = cv.low, sy = low ? 56 : nar ? hh * 0.3 : hh * 0.36, bw = nar ? 64 : 96, bh = low ? 46 : nar ? 56 : 76, bx = w * 0.3 - bw / 2, by = sy - bh / 2, fx = bx + bw, ar = by + bh + (low ? 36 : nar ? 44 : 58);
       ctx.save(); ctx.fillStyle = C.a + '30'; ctx.strokeStyle = C.a; ctx.lineWidth = 1.5; ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh);
       ctx.fillStyle = C.a + '55'; ctx.fillRect(bx + bw * 0.3, by - bh * 0.55, bw * 0.4, bh * 0.5); ctx.fillRect(bx + bw * 0.3, by + bh * 1.05, bw * 0.4, bh * 0.5);
       /* the Kapton sheet on the front face: thinner where it has been eaten */
@@ -198,14 +200,14 @@
       }
       if (coat) { ctx.fillStyle = C.c; ctx.fillRect(fx + 9, by, 2.5, bh); }
       ctx.restore();
-      K.arrow(ctx, bx + bw * 0.2, by + bh + (nar ? 44 : 58), bx + bw * 0.95, by + bh + (nar ? 44 : 58), C.you, 2.5);
-      K.text(ctx, 'כיוון התנועה', bx + bw * 0.55, by + bh + (nar ? 58 : 73), C.you, K.SMALL, 'center', true);
+      K.arrow(ctx, bx + bw * 0.2, ar, bx + bw * 0.95, ar, C.you, 2.5);
+      K.text(ctx, 'כיוון התנועה', bx + bw * 0.55, ar + 15, C.you, K.SMALL, 'center', true);
       K.text(ctx, 'החזית', fx + 4, by + bh + 12, C.b, K.SMALL, 'left', true);
       var want = Math.round(K.clamp(4 + 9 * (Math.log10(q.flux) - 11), 3, 70));
       while (atoms.length < want) atoms.push([fx + 12 + Math.random() * (w - fx - 12), by - 14 + Math.random() * (bh + 28)]);
       atoms.length = want;
       atoms.forEach(function (p) { K.dot(ctx, p[0], p[1], 2.2, C.d); K.line(ctx, p[0] + 3, p[1], p[0] + 12, p[1], C.d + '66', 1.5); });
-      K.text(ctx, 'אטומי חמצן', w - 10, by - 24, C.d, K.SMALL, 'right', true);
+      K.text(ctx, 'אטומי חמצן', w - 10, Math.max(9, by - 24), C.d, K.SMALL, 'right', true);
       /* lower part: thickness lost in a year, on a logarithmic bar */
       var gx = 16, gw = w - 52, gy = hh - (nar ? 62 : 54), lo = -2, hi = 4, Xb = function (um) { return gx + (K.clamp(Math.log10(um), lo, hi) - lo) / (hi - lo) * gw; };
       ctx.save(); ctx.fillStyle = C.line; ctx.fillRect(gx, gy, gw, 14);

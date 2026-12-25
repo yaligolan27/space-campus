@@ -247,12 +247,13 @@
     api.onState(function (s) { if (s.dt != null) dt.set(s.dt); });
     var hand = arcHandle(api, cv, dt, function () { return th0; }, 1, 20, 'גררו את הנקודה השנייה');
     function draw() {
-      var ctx = cv.ctx, g = orbitScene(cv, C), th = 2 * Math.PI * dt.value * 60 / T_ISS, L = 64;
+      var ctx = cv.ctx, g = orbitScene(cv, C), th = 2 * Math.PI * dt.value * 60 / T_ISS, L = Math.min(64, cv.h * 0.26);
       var p1 = g.at(th0), p2 = g.at(th0 + th), t1 = g.tan(th0), t2 = g.tan(th0 + th), pm = g.at(th0 + th / 2);
       arrow(ctx, p1[0], p1[1], p1[0] + t1[0] * L, p1[1] + t1[1] * L, C.b, 3.5);
       arrow(ctx, p2[0], p2[1], p2[0] + t2[0] * L, p2[1] + t2[1] * L, C.b + 'aa', 3.5);
       dot(ctx, p1[0], p1[1], 6, C.you); dot(ctx, p2[0], p2[1], 5, C.you + '88');
-      text(ctx, 'v₁', p1[0] + t1[0] * (L + 14), p1[1] + t1[1] * (L + 14), C.b, SYM); text(ctx, 'v₂', p2[0] + t2[0] * (L + 14), p2[1] + t2[1] * (L + 14), C.b, SYM);
+      /* a short window: the two arrows almost meet, and the first one has its name beside it */
+      var near = th < 0.3; text(ctx, 'v₁', p1[0] + t1[0] * (near ? L * 0.5 : L + 14) + (near ? t1[1] * 16 : 0), p1[1] + t1[1] * (near ? L * 0.5 : L + 14) - (near ? t1[0] * 16 : 0), C.b, SYM); text(ctx, 'v₂', p2[0] + t2[0] * (L + 14), p2[1] + t2[1] * (L + 14), C.b, SYM);
       /* inset: the two velocities tail to tail, and their difference */
       var ix = Math.min(cv.w - 96, g.cx + g.Ro + 96), iy = 74, ia = [ix + t1[0] * L, iy + t1[1] * L], ib = [ix + t2[0] * L, iy + t2[1] * L];
       if (cv.w < 520) { ix = cv.w - 84; }

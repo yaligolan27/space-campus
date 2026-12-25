@@ -141,11 +141,11 @@
       q = api.project([n[0] * o.L, n[1] * o.L, n[2] * o.L], view); text(ctx, 'h', q.x + 14, q.y + (n[2] < 0 ? 12 : -2), C.c, SYM);
       if (o.i > 0.2) { t = o.i / 2; q = api.project([o.L * 0.74 * Math.sin(t) * m[0], o.L * 0.74 * Math.sin(t) * m[1], o.L * 0.74 * Math.cos(t)], view); text(ctx, 'i', q.x, q.y, C.c, SYM); }
     }
-    if (o.fixed) { q = api.project([o.RD * 0.97, 0, 0], view); star(ctx, q.x, q.y, 9, C.text); if (o.fixedLabel !== false) text(ctx, 'נקודת האביב', Math.min(q.x, (ctx.canvas.clientWidth || 1e4) - 40), q.y + 20, C.text, SMALL, 'center', true); }
+    if (o.fixed) { q = api.project([o.RD * 0.97, 0, 0], view); star(ctx, q.x, q.y, 9, C.text); if (o.fixedLabel !== false) text(ctx, 'נקודת האביב', Math.min(q.x, (ctx.canvas.sheet || 1e4) - 40), q.y + 20, C.text, SMALL, 'center', true); }
     if (o.nodes && o.nodeLabel !== false) {                                              // pushed outward from the Earth, and dropped when it would sit on the star
       q = api.project(pos(o.RO, o.i, o.Om, 0), view); var c = api.project([0, 0, 0], view), dx = q.x - c.x, dy = q.y - c.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
       var lx = q.x + dx / len * 40, ly = q.y + dy / len * 20, st = api.project([o.RD * 0.97, 0, 0], view);
-      if (!o.fixed || Math.abs(lx - st.x) > 70 || Math.abs(ly - st.y) > 34) text(ctx, 'צומת עולה', lx, ly, C.b, SMALL, 'center', true);
+      if (!o.fixed || Math.abs(lx - st.x) > 70 || Math.abs(ly - st.y) > 34) { o.at = [lx, ly]; text(ctx, 'צומת עולה', lx, ly, C.b, SMALL, 'center', true); }
     }
     if (o.omArc && o.Om > 0.25) { q = api.project([(o.ra + 0.2) * Math.cos(o.Om / 2), (o.ra + 0.2) * Math.sin(o.Om / 2), 0], view); text(ctx, 'Ω', q.x, q.y, C.b, SYM); }
   }
@@ -292,7 +292,7 @@
       ctx.clearRect(0, 0, cv.w, cv.h);
       layer(true); earth3(ctx, api, view, C, 1, th * DEG, true); layer(false);
       labels3(ctx, api, C, view, o);
-      q = api.project([g0[0] * 2.45, g0[1] * 2.45, 0], view); text(ctx, 'גריניץ\'', q.x, q.y - 14, C.d, SMALL, 'center', true);
+      q = api.project([g0[0] * 2.45, g0[1] * 2.45, 0], view); text(ctx, 'גריניץ\'', q.x, q.y + (o.at && Math.abs(o.at[0] - q.x) < 56 && Math.abs(o.at[1] - q.y + 18) < 16 ? 18 : -18), C.d, SMALL, 'center', true);      /* above its line, or under it when the name of the node is there */
       hand.paint(ctx, C.d);
       out.set('עברו <b>' + tNow.toFixed(1) + ' שעות</b>, וכדור הארץ הסתובב <b>' + fmt(RATE * tNow, 0) + '°</b>. הזווית <span class="c-b">Ω</span>, מנקודת האביב אל הצומת העולה, נשארה <b>' + OM + '°</b>. הזווית מ<span class="c-d">קו גריניץ\'</span> אל הצומת העולה היא עכשיו <b>' + fmt(gap, 0) + '°</b>, והיא משתנה כל הזמן.');
     }

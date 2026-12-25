@@ -72,7 +72,7 @@
       /* the received power against direction */
       var A = H.chart(ctx, L.px, L.py, L.pw, L.ph, C, { x0: -20, x1: 20, y0: -30, y1: 0, xt: [-20, -10, 0, 10, 20], yt: [-30, -20, -10, 0], fx: function (v) { return v + '°'; }, fy: function (v) { return String(v); } });
       var cur = [], n;
-      for (n = 0; n <= 200; n++) { var aa = -20 + 40 * n / 200; cur.push([A.X(aa), A.Y(Math.max(-30, H.db(power(Dl, aa))))]); }
+      for (n = 0; n <= 200; n++) { var aa = -20 + 40 * n / 200; cur.push(K.point(A.X(aa), A.Y(H.db(power(Dl, aa))), L.py, L.py + L.ph)); }
       ctx.save(); ctx.beginPath(); ctx.rect(L.px, L.py, L.pw, L.ph); ctx.clip(); H.curve(ctx, cur, C.c, 2); ctx.restore();
       var pw = power(Dl, ang.value), pd = H.db(pw);
       K.dot(ctx, A.X(ang.value), A.Y(Math.max(-30, pd)), 6, C.you);
@@ -141,6 +141,7 @@
     var out = api.readout();
     api.note('צלחת עגולה בתדר 8.1 ג\'יגה-הרץ. "החלשה בשוליים" היא כמה פחות הספק המזין שולח לשולי הצלחת לעומת המרכז. השבח כולל רק את נצילות ההארה; הפסדים אחרים יורידו אותו עוד.');
     api.onState(function (s) { if (s.dish != null) ch.set(s.dish); if (s.taper != null) tp.set(s.taper); if (s.env != null) env.set(s.env); if (s.cur != null) cur = s.cur; });
+    api.keeps(function () { return cur; }, function (v) { cur = v; });
     function lay() { var w = cv.w, h = cv.h, nar = w < 520; return { x: nar ? 40 : 56, y: 22, w: w - (nar ? 54 : 80), h: h - (nar ? 62 : 58) }; }
     function gainAt(th) { var Dl = dish / H.lamOf(PATTERN_F), g0 = H.db(H.taperEff(tp.value) * Math.pow(Math.PI * Dl, 2)); return g0 + H.db(H.pattern(th * D2R, Dl, tp.value)); }
     var X0 = 0, X1 = 3, Y0 = -10, Y1 = 70;
@@ -151,7 +152,7 @@
       ctx.clearRect(0, 0, w, h);
       var A = H.chart(ctx, L.x, L.y, L.w, L.h, C, { x0: X0, x1: X1, y0: Y0, y1: Y1, xt: [0, 0.5, 1, 1.5, 2, 2.5, 3], yt: [0, 20, 40, 60], fx: function (v) { return v + '°'; } });
       var pts = [];
-      for (n = 0; n <= 900; n++) { th = X1 * n / 900; pts.push([A.X(th), A.Y(Math.max(Y0, gainAt(th)))]); }
+      for (n = 0; n <= 900; n++) { th = X1 * n / 900; pts.push(K.point(A.X(th), A.Y(gainAt(th)), L.y, L.y + L.h)); }
       var fill = pts.slice(); fill.push([A.X(X1), A.Y(Y0)]); fill.push([A.X(0), A.Y(Y0)]);
       H.fill(ctx, fill, C.a + '22'); H.curve(ctx, pts, C.a, 1.8);
       var g0 = gainAt(0), half = 0, lo = 0, hi = 30 / Dl * R2D;          // half-power half-angle by bisection
@@ -193,6 +194,7 @@
     var out = api.readout();
     api.note('הלוויין משדר בקיטוב אנכי (או מעגלי ימני). סיבוב פאראדיי מחושב לתכולת אלקטרונים גבוהה, 10¹⁷ אלקטרונים למ"ר (ITU-R P.531): 108° ב-1 ג\'יגה-הרץ, ביחס הפוך לריבוע התדר. בפועל התכולה משתנה בין יום ללילה ולפי פעילות השמש.');
     api.onState(function (s) { if (s.wave != null) cw.set(s.wave); if (s.ant != null) ca.set(s.ant); if (s.band != null) cb.set(s.band); if (s.phi != null) phi = s.phi; if (s.tec != null) tec.set(s.tec); });
+    api.keeps(function () { return phi; }, function (v) { phi = v; });
     api.loop(function (dt) { t += dt; api.redraw(); });
     function lay() { var w = cv.w, h = cv.h, nar = w < 520; var r = nar ? Math.min(w * 0.3, h * 0.26) : Math.min(w * 0.17, h * 0.34); return { ax: nar ? w / 2 : w * 0.3, ay: nar ? Math.max(h * 0.42, r * 1.1 + 48) : h * 0.54, r: r, nar: nar }; }
     var hand = api.grab(cv, [{ r: 22, off: function () { return ant !== 'lin'; }, at: function () { var L = lay(); return [L.ax + L.r * 1.1 * Math.sin(phi * D2R), L.ay - L.r * 1.1 * Math.cos(phi * D2R)]; },

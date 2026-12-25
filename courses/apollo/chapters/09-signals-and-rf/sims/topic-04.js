@@ -37,6 +37,7 @@
     function fill() { for (var k = 1; k <= NH; k++) amps[k] = SHAPES[shape](k); }
     fill();
     api.onState(function (s) { if (s.shape) pick.set(s.shape); if (s.n != null) nc.set(s.n); });
+    api.keeps(function () { return [shape, lastK, amps]; }, function (v) { shape = v[0]; lastK = v[1]; amps = v[2]; });
     function lay() {
       var w = cv.w, h = cv.h, split = h * 0.52;
       return { w: w, h: h, T: H.axes({ x0: 14, y0: 12, x1: w - 14, y1: split - 10 }, [0, 2], [-1.7, 1.7]),
