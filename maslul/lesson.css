@@ -448,13 +448,14 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 /* a phone that is held upright: the captions at the foot of a film are 8 to 10 pixels high there. The film is shown without its
    foot, where nothing but them stands, and its words are under it, in the size of a text that one reads (spoken() in app.js: the
    films of a topic, and the one of the daily practice). On the whole screen, on its side, and wherever there is room, the film is
-   whole. --cc: two lines of words, --film: all of it */
+   whole. --cc: two lines of words, --film: all of it. --till: the line of the film (of 720) where its foot begins, 650 for a film
+   with one line of captions (tools/film_words.py): more of the picture, and as much less air round the words, so nothing moves */
 @media (max-width:620px) and (max-aspect-ratio:1/1){
   :root{--cc:calc(2.72*min(4.4vw,20px) + 20px);--film:calc(612/1280*100vw + var(--cc))}
   .spoken{background:#000000}      /* no hair of the page between the picture and its words */
-  .spoken video{aspect-ratio:1280/612;object-fit:cover;object-position:50% 0}
+  .spoken video{aspect-ratio:1280/var(--till,612);object-fit:cover;object-position:50% 0}
   .spoken video:fullscreen{object-fit:contain}
-  .spoken .les-cc{display:grid;align-content:center;min-height:var(--cc);padding:0 10px 4px;background:#000000;color:var(--ink);color-scheme:dark;font-size:min(4.4vw,20px);line-height:1.36;text-align:center;text-wrap:balance}
+  .spoken .les-cc{display:grid;align-content:center;min-height:calc(var(--cc) - (var(--till,612) - 612)/1280*100vw);padding:0 10px calc((650 - var(--till,612))/9.5*1px);background:#000000;color:var(--ink);color-scheme:dark;font-size:min(4.4vw,20px);line-height:1.36;text-align:center;text-wrap:balance}
   .reel.spoken{background:none}      /* the film of the daily practice hangs in the sky, and its words with it: only the stars right behind them go out */
   .reel .les-cc{width:100%;background:radial-gradient(closest-side,var(--v9) 60%,transparent)}
   .les-v .les-un{top:8px;inset-inline-start:8px;min-height:36px;gap:7px;padding:0 13px;font-size:14px}      /* it stands on the picture: small for the eye, and for the finger as before */

@@ -236,7 +236,8 @@
 
   /* ---- the simulations of the chapters, driven by the film ---- */
   var DEFS = {}, colors = {}, INS = {};
-  window.Campus = { sim: function (id, fn) { DEFS[id] = fn; }, gloss: function (id, fn) { DEFS[id] = fn; }, photos: function () { }, earth: function () { }, earthMap: function () { } };
+  window.Campus = { sim: function (id, fn) { DEFS[id] = fn; }, gloss: function (id, fn) { DEFS[id] = fn; }, photos: function () { }, earth: function () { }, earthMap: function () { },
+    picture: function (u, fn) { var im = new Image(); im.onload = function () { fn(im); }; im.src = u; } };      /* the engine's own loads a picture in the background: a film waits for it (prepare) */
   function none() { }
   function mount(id, w, h, den) {
     if (!DEFS[id]) throw new Error('no simulation ' + id);
