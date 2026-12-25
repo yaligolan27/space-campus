@@ -89,6 +89,7 @@
   "echo-hills.webp": { "km": "far hills, cut out of the sky", "by": "Poly Haven, \"Champagne Castle 1\"", "license": "CC0" },
   "echo-clouds.webp": { "km": "a bank of clouds, cut out of the sky", "by": "Poly Haven, \"Kloofendal 48d Partly Cloudy (Pure Sky)\"", "license": "CC0" },
   "mirror-round.webp": { "km": "a round mirror of a telescope from its front", "by": "drawn for the course; light: Poly Haven, \"Kloofendal 48d Partly Cloudy (Pure Sky)\"", "license": "CC0" },
+  "webb.bin": { "km": "the James Webb Space Telescope in metres: points and triangles, about twenty thousand, in eleven parts, for Sat3.model()", "by": "NASA, James Webb Space Telescope (A), 3D model (science.nasa.gov/3d-resources/james-webb-space-telescope-a); made lighter by tools/figures3d/webb.py", "license": "public domain" },
   "mirror-webb.webp": { "km": "18 gold hexagons laid out like the mirror of the James Webb Space Telescope", "by": "drawn for the course; light: Poly Haven, \"Kiara 9 Dusk\"", "license": "CC0" },
   "suit-standing.webp": { "km": "an empty suit for work outside a spacecraft, standing", "by": "NASA, 3D Resources, \"Extravehicular Mobility Unit\"; light: Poly Haven, \"Studio Small 09\"", "license": "public domain; CC0" },
   "sar-boats.webp": { "km": "two fishing boats 24 metres apart, from the air", "by": "drawn for the course; light: Poly Haven, \"Kloofendal 48d Partly Cloudy (Pure Sky)\"", "license": "CC0" },

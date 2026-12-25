@@ -202,6 +202,36 @@
     };
   };
   S.lathe = lathe;
+  /* A body that was made elsewhere comes as a file of points and triangles (campus/assets/ground/<name>.bin; tools/figures3d/webb.py writes one). S.model(name, fn)
+     answers true when it has come: each of its parts is then a shape by the name <name>-<part>, in metres. Until then it answers false, and fn is called when it comes. */
+  var bodies = {};
+  S.model = function (n, fn) {
+    var q = bodies[n] || (bodies[n] = { on: [] }); if (q.ok) return true; if (fn && q.on.indexOf(fn) < 0) q.on.push(fn);
+    if (!q.asked && dir && Campus.bytes) { q.asked = true; Campus.bytes(dir + '../../ground/' + n + '.bin', function (b) { parts(n, b); q.ok = true; q.on.forEach(function (f) { f(); }); q.on = []; }); }
+    return false;
+  };
+  function parts(n, buf) {
+    var u = new Uint8Array(buf), at = u.indexOf(10) + 1, head = JSON.parse(String.fromCharCode.apply(null, u.subarray(0, at)));
+    head.forEach(function (p) {
+      var V = new Int16Array(buf, at, p.v * 3), T = new Uint16Array(buf, at + p.v * 6, p.t * 3), a = null; at += p.v * 6 + p.t * 6;
+      SH[n + '-' + p.n] = function () { return a || (a = faces(V, T, p)); };
+    });
+  }
+  /* the normal of a corner is the mean of the faces around its point, of those that turn away from its own face by less than p.soft degrees */
+  function faces(V, T, p) {
+    var k, i, j, m, P = new Float32Array(V.length), A = new Float32Array(T.length), N = new Float32Array(T.length), first = new Uint32Array(p.v + 1), on = new Uint32Array(T.length), c = Math.cos(p.soft * D), o = new Float32Array(T.length * 8);
+    for (k = 0; k < V.length; k++) P[k] = p.lo[k % 3] + (V[k] + 32768) / 65535 * (p.hi[k % 3] - p.lo[k % 3]);
+    for (k = 0; k < T.length; k += 3) {
+      var a = T[k] * 3, b = T[k + 1] * 3, d = T[k + 2] * 3, n = cross([P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]], [P[d] - P[a], P[d + 1] - P[a + 1], P[d + 2] - P[a + 2]]), l = len(n) || 1;
+      for (i = 0; i < 3; i++) { A[k + i] = n[i]; N[k + i] = n[i] / l; first[T[k + i] + 1]++; }
+    }
+    for (k = 0; k < p.v; k++) first[k + 1] += first[k]; var next = first.slice(); for (k = 0; k < T.length; k++) on[next[T[k]]++] = k - k % 3;
+    for (k = 0; k < T.length; k++) {
+      var f = k - k % 3, x = 0, y = 0, z = 0, v = T[k]; for (j = first[v]; j < first[v + 1]; j++) { m = on[j]; if (N[m] * N[f] + N[m + 1] * N[f + 1] + N[m + 2] * N[f + 2] >= c) { x += A[m]; y += A[m + 1]; z += A[m + 2]; } }
+      l = Math.sqrt(x * x + y * y + z * z) || 1; o.set([P[v * 3], P[v * 3 + 1], P[v * 3 + 2], x / l, y / l, z / l, P[v * 3], P[v * 3 + 1]], k * 8);
+    }
+    return o;
+  }
 
   /* ---- the camera ---- */
   /* o: { eye, at, up, fov (degrees, the height of the picture), w, h, x, y, shift: [sx, sy] in shares of the picture } */

@@ -131,40 +131,110 @@
   });
 
   /* =====================================================================================
-     3. The five sheets of the Webb telescope.
+     3. The shield of the Webb telescope: what one more sheet is worth, and why the gaps open
+     NASA's own model of the telescope, which can be turned by hand; the colour of each sheet is its temperature. Beside it the edge of the shield from
+     close by, with its gaps drawn wider than they are, so that one sees where the heat goes: it bounces between two sheets and comes out at the side.
      ===================================================================================== */
   Campus.sim('t6-webb', function (host, api) {
-    var C = api.colors, cv = L.canvas(api, 0.62), t = 0, wide = true;
+    var C = api.colors, cv = L.canvas(api, K.narrow() ? 1 : 0.62), F = 'px "Noto Sans Hebrew", sans-serif', FAR = 70, t = 0, wide = true, now = null, g = null, WAY = {};
     var n = api.slider({ label: 'מספר היריעות', min: 1, max: 5, step: 1, value: 5, digits: 0, unit: '' });
     var m = api.choice({ label: 'הרווח ביניהן', options: [{ value: 'open', label: 'פתוח לצדדים' }, { value: 'flat', label: 'מקבילות וצמודות' }], value: 'open', onChange: function (v) { wide = v === 'open'; } });
-    var say = L.say(api), view = L.view(api, cv, { yaw: 28, pitch: -8, dist: 40, fov: 34, at: [0, 0, 1.2], upz: 1, min: -40, max: 40 });
-    api.note('מידות היריעות כמו בטלסקופ ווב: 21 על 14 מטר. הטמפרטורות מקורבות, בממוצע על היריעה. במציאות הצד החם מגיע עד 110 מעלות, והצד הקר יורד עד מינוס 237.');
+    var say = L.say(api), view = L.view(api, cv, { yaw: 48, pitch: 9, dist: FAR, at: [-0.2, 0, 4.1], upz: 1, min: -35, max: 60 });
+    api.note('הדגם של הטלסקופ הוא של נאס"א, והמגן בו הוא 21 על 14 מטר. הרווח בין היריעות הוא כמה סנטימטרים במרכז וכ-25 בקצה, ומקרוב הוא מצויר גדול פי כמה. הטמפרטורות מקורבות, בממוצע על היריעה. במציאות הצד החם מגיע עד 110 מעלות, והצד הקר יורד עד מינוס 237.');
     api.onState(function (s) { if (s.n) n.set(s.n); if (s.open != null) { wide = !!s.open; m.set(wide ? 'open' : 'flat'); } });
-    /* K: the hot sheet by the Sun; from sheet to sheet most of the heat escapes sideways if the gap opens outward */
-    function temps() { var T = [356], k; for (k = 1; k < n.value; k++) T.push(wide ? T[k - 1] * Math.pow(0.165, 0.25) : 356 * Math.pow(1 - k / (n.value + 0.6), 0.25)); return T.map(function (v) { return v - 273.15; }); }
-    S.shape('kite', function () { var o = [], P = [[-10.5, 0], [-6.5, -6.4], [0, -7.1], [6.5, -6.4], [10.5, 0], [6.5, 6.4], [0, 7.1], [-6.5, 6.4]], k; function put(a, nz) { o.push(a[0], a[1], 0, 0, 0, nz, 0, 0); } for (k = 1; k < P.length - 1; k++) { put(P[0], 1); put(P[k], 1); put(P[k + 1], 1); } return o; });
-    L.alive(api, function (dt) { t += dt; });
+    /* The sheet by the Sun is at 356 kelvin. Through a gap that opens outward a sixth of the heat goes on to the next sheet; between parallel sheets nearly all of it does */
+    function temps() { return [0, 1, 2, 3, 4].map(function (k) { return (wide ? 356 * Math.pow(0.165, k / 4) : 356 * Math.pow(1 - k / (Math.max(n.value, k + 1) + 0.6), 0.25)) - 273.15; }); }
+    /* what is seen now, on its way to what was asked for: how open the gaps are, the temperatures, and which sheets are there */
+    function step(u) {
+      var T = temps(), N = n.value, o = wide ? 1 : 0; if (!now || L.STILL) { now = { open: o, T: T, on: T.map(function (v, k) { return k < N ? 1 : 0; }) }; return; }
+      function to(a, b) { return Math.abs(b - a) < 0.003 ? b : a + (b - a) * u; } now.open = to(now.open, o); now.T = now.T.map(function (v, k) { return now.on[k] < 0.02 ? T[k] : to(v, T[k]); }); now.on = now.on.map(function (v, k) { return to(v, k < N ? 1 : 0); });
+    }
+    L.alive(api, function (dt) { t += dt; step(1 - Math.exp(-dt / 0.22)); });
+
+    /* ---- the telescope ---- */
+    /* what the gold mirrors: a dark room with a few soft lights. In space it would mirror black, and nobody would see that it is a mirror */
+    S.skin('webb-room', 256, 256, function (x, w, h) {
+      var b = x.createLinearGradient(0, 0, w * 0.3, h); b.addColorStop(0, '#fffaf0'); b.addColorStop(0.42, '#d8cfbd'); b.addColorStop(0.62, '#94897a'); b.addColorStop(1, '#4b453d'); x.fillStyle = b; x.fillRect(0, 0, w, h);
+      [[44, 96, 40, 0.95], [150, 70, 60, 0.8], [104, 158, 40, 0.5], [214, 150, 44, 0.6]].forEach(function (p) { var q = x.createRadialGradient(p[0], p[1], 0, p[0], p[1], p[2]); q.addColorStop(0, 'rgba(255,250,238,' + p[3] + ')'); q.addColorStop(1, 'rgba(255,250,238,0)'); x.fillStyle = q; x.fillRect(0, 0, w, h); });
+    });
+    /* the colour of a temperature on a sheet of silvered plastic. It stays a colour: one that is nearly grey would be drawn as ink on paper */
+    function tint(T, u) { var c = H.rgb(T), d = Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]); u = Math.min(u, (d - 49) / (d - 15)); return '#' + S.mixHex(H.col(T), '#dfe6ee', u).map(function (v) { v = Math.round(255 * v); return (v < 16 ? '0' : '') + v.toString(16); }).join(''); }
+    /* open sheets are those of the model. Sheets that are pressed together are its first sheet five times, one close above the other; where the one turns into the other their edges stand in the same place */
+    function sheet(k) {
+      var o = now.open, own = o > 0.85, s = 1 - 0.02 * k, M = own ? S.mat([0, 0, -0.19 * k * (1 - o)]) : [s, 0, 0, 0, 0, s, 0, 0, 0, 0, 1, 0, 0, 0, k * (0.06 + 0.2 * o), 1];
+      return { m: 'webb-sheet' + (own ? k + 1 : 1), M: M, c: tint(now.T[k], 0.25), e: H.col(now.T[k]), ek: 0.22, metal: 0.7, r: 0.25, a: now.on[k] > 0.98 ? null : now.on[k] };
+    }
+    function model(ctx, cam) {
+      var it = [], k, o = S.mat([0, 0, 0]);
+      [[7.4, 2.2, 1.45], [3.7, 4.6, 1.6], [0, 6.5, 1.8], [-3.9, 4.6, 2.9], [-7.4, 2.7, 3.95]].forEach(function (p) { [1, -1].forEach(function (y) { if ((p[0] > 3 ? 0.53 : p[0] < -3 ? -0.5 : 0.03) * cam.eye[0] + 0.85 * y * cam.eye[1] > 8) S.arrow(ctx, cam, [p[0], p[1] * y, p[2] - 3.5], [p[0], p[1] * y, p[2] - 0.5], C.you, 2.6); }); });
+      for (k = 0; k < 5; k++) if (now.on[k] > 0.02) it.push(sheet(k));
+      it.push({ m: 'webb-gold', M: o, k: 12, pic: 'webb-room', pu: [0, 1, 0], pv: [0, 0, -1], c: '#ffc84a', tint: '#ffc34a', metal: 1, r: 0.12 }, { m: 'webb-frame', M: o, c: '#3b414d', metal: 0.25, r: 0.55 }, { m: 'webb-silver', M: o, c: '#c3c9d1', metal: 0.75, r: 0.35 }, { m: 'webb-bus', M: o, c: '#b7a9b2', metal: 0.5, r: 0.45 }, { m: 'webb-boom', M: o, c: '#97919c', metal: 0.5, r: 0.5 }, { m: 'webb-cells', M: o, c: '#26365e', metal: 0.4, r: 0.3 });
+      S.draw(ctx, { cam: cam, items: it, sun: [0.6, 0.6, 0.3], amb: 0.45, earth: [1, 0, 0], shine: 0, shadow: 0 });
+    }
+    /* the place on the edge of the shield that is shown from close by: of its four long sides the one that faces us */
+    function near(cam) {
+      var best = null; [[5, 4, 0.53, 0.85], [5, -4, 0.53, -0.85], [-5, 4, -0.5, 0.86], [-5, -4, -0.5, -0.86]].forEach(function (q) { var e = q[2] * cam.eye[0] + q[3] * cam.eye[1]; if (!best || e > best[0]) best = [e, [q[0], q[1], q[0] > 0 ? 2.05 : 3.75]]; }); return cam.at(best[1]);
+    }
+
+    /* ---- the edge from close by ---- */
+    /* xa: where the sheets come from, near the middle of the shield. xb: their edge. go, gi, gf: the gap at the edge, the gap by the middle, and the gap of sheets that are pressed together */
+    function plan(r, f) {
+      var a = r.y + f * 0.7, b = r.y + r.h - f * 2.9, go = K.clamp((b - a) / 4.2, 9, f * 3.1);
+      return { f: f, xa: r.x + f * 4.6, xb: r.x + r.w - f * 3.4, y: (a + b) / 2, foot: (a + b) / 2 + go * 2.1 + f * 2.4, go: go, gi: go * 0.28, gf: go * 0.36, th: K.clamp(go * 0.17, 2.6, 6), id: [r.x, r.y, r.w, r.h].join() };
+    }
+    function lift(k, u, o) { return g.y - (k - 2) * (o * (g.gi + (g.go - g.gi) * Math.pow(K.clamp(u, 0, 1.3), 1.3)) + (1 - o) * g.gf); }      /* u: 0 by the middle, 1 at the edge */
+    function X(u) { return g.xa + (g.xb - g.xa) * u; }
+    /* one ray of heat in the gap above sheet k: it goes straight, and turns back from a sheet as light does from a mirror. Of those that start near u0 the one that leaves along the gap, close to the place aim (0: at the lower sheet, 1: at the upper one) */
+    function way(k, u0, aim) {
+      var id = [g.id, k, u0].join(), best = WAY[id], j; if (best) return best;
+      for (j = 0; j < 12; j++) { var q = ray(k, u0 + j * 0.011), e = q[q.length - 1], a = lift(k, 1, 1), b = lift(k + 1, 1, 1); q.bad = Math.abs((e[1] - a - (b - a) * aim) / (a - b)) + 1.4 * Math.abs(q.dir[1] - (lift(k, 1.1, 1) + lift(k + 1, 1.1, 1) - a - b) / 0.2 / (g.xb - g.xa)); if (!best || q.bad < best.bad) best = q; }
+      return (WAY[id] = best);
+    }
+    function ray(k, u0) {
+      var p = [X(u0), lift(k, u0, 1) - g.th * 0.7], a = 48 * L.D, v = [Math.cos(a), -Math.sin(a)], out = [p], i, W = g.xb - g.xa;
+      for (i = 0; i < 3000 && p[0] < g.xb; i++) {
+        p = [p[0] + v[0] * 0.5, p[1] + v[1] * 0.5]; var up = v[1] < 0, s = up ? k + 1 : k, u = (p[0] - g.xa) / W, y = lift(s, u, 1) + (up ? 0.7 : -0.7) * g.th;
+        if (up ? p[1] <= y : p[1] >= y) { var d = (lift(s, u + 2 / W, 1) - lift(s, u - 2 / W, 1)) / 4, l = Math.hypot(1, d), q = (-v[0] * d + v[1]) / l; v = [v[0] + 2 * q * d / l, v[1] - 2 * q / l]; p = [p[0], y]; out.push(p); }
+      }
+      out.push(p); out.dir = v; return out;
+    }
+    function heat(ctx, k, u0, aim, al) {
+      var q = way(k, u0, aim), e = q[q.length - 1], w = [2.6, 2.1, 1.7, 1.4][k], c = tint(now.T[k], 0.3), l = g.f * 2.5; ctx.save(); ctx.lineJoin = ctx.lineCap = 'round'; ctx.strokeStyle = c; ctx.lineWidth = w;
+      function line() { ctx.beginPath(); q.forEach(function (p, i) { ctx[i ? 'lineTo' : 'moveTo'](p[0], p[1]); }); ctx.stroke(); }
+      ctx.globalAlpha = al * 0.4; line(); ctx.globalAlpha = al; ctx.setLineDash([6, 12]); ctx.lineDashOffset = -t * 34; line(); ctx.setLineDash([]); H.ray(ctx, e[0], e[1], e[0] + q.dir[0] * l, e[1] + q.dir[1] * l, c, w, t * 1.3 + u0, { amp: 3 - 0.4 * k, len: 11 }); ctx.restore();
+    }
+    function close(ctx) {
+      var f = g.f, N = 0, k, i, o = now.open, top, x, y; for (k = 0; k < 5; k++) if (now.on[k] > 0.5) N = k + 1; top = N - 1;
+      var out = K.clamp((o - 0.75) * 4, 0, 1), rays = g.go > 27 ? [[0, 0.14, 0.3], [0, 0.52, 0.74], [1, 0.2, 0.3], [1, 0.58, 0.74], [2, 0.3, 0.5], [3, 0.38, 0.5]] : [[0, 0.3, 0.5], [1, 0.37, 0.5], [2, 0.44, 0.5], [3, 0.51, 0.5]];
+      /* the Sun from below */
+      for (i = 0; i < 4; i++) { x = X(0.44 + 0.17 * i); K.arrow(ctx, x, g.foot, x, lift(0, 0.44 + 0.17 * i, o) + g.th + 2, C.you, 2.4); }
+      rays.forEach(function (q) { var al = out * now.on[q[0] + 1]; if (al > 0.01) heat(ctx, q[0], q[1], q[2], al); });
+      /* the sheets, and the temperature of each */
+      var gap = Math.max(f * 1.42, o * g.gi + (1 - o) * g.gf);
+      for (k = 0; k < 5; k++) if (now.on[k] > 0.02) {
+        ctx.save(); ctx.globalAlpha = now.on[k]; ctx.lineCap = 'round'; [[0, tint(now.T[k], 0.12), g.th], [-g.th * 0.22, tint(now.T[k], 0.45), g.th * 0.34]].forEach(function (q) { ctx.strokeStyle = q[1]; ctx.lineWidth = q[2]; ctx.beginPath(); for (i = 0; i <= 24; i++) ctx.lineTo(X(i / 24), lift(k, i / 24, o) + q[0]); ctx.stroke(); });
+        y = g.y - (k - 2) * gap; K.line(ctx, g.xa - g.th, lift(k, 0, o), g.xa - f * 0.95, y, tint(now.T[k], 0.12), 1.5); K.text(ctx, H.deg(now.T[k]), g.xa - f * 1.2, y + 0.5, k < top ? C.text : now.T[k] < -205 ? C.ok : C.bad, (k < top ? '600 ' : '800 ') + (k < top ? f : f + 2) + F, 'right'); ctx.restore();
+      }
+      /* what is left of the heat on the side of the telescope. Between parallel sheets it has climbed through all of them */
+      var up = Math.round(5 * Math.sqrt(Math.pow((now.T[top] + 273.15) / 356, 4))), low = o < 0.4 ? 0 : top; for (i = 0; i < up; i++) {
+        var u = 0.66 + (i - (up - 1) / 2) * 0.14, y1 = lift(top, u, o) - g.th - 1; x = X(u); y = low === top ? y1 : lift(0, u, o) - g.th; var c = ctx.createLinearGradient(0, y, 0, y1 - f * 1.9); c.addColorStop(0, H.css(now.T[low])); c.addColorStop(1, H.css(now.T[top])); H.ray(ctx, x, y, x, y1 - f * 1.9, c, 2.6, t * 1.2 + i * 0.27, { amp: 3.2, len: 12 });
+      }
+      K.text(ctx, 'הטלסקופ', X(0.17), lift(4, 0.17, 1) - f * 1.2, C.muted, '600 ' + f + F, 'center', true); K.text(ctx, 'השמש', X(0.17), lift(0, 0.17, 1) + f * 1.5, C.you, '600 ' + f + F, 'center', true);
+    }
+
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.62, 0.64), A = G[0], R = G[1], sm = L.small(cv), cam = view(A), T = temps(), N = n.value, it = [], k, j, gap = wide ? 0.62 : 0.24, top = -0.4 + (N - 1) * gap;
-      ctx.clearRect(0, 0, cv.w, cv.h); S.stars(ctx, cam, { a: 0.8 });
-      for (k = 0; k < N; k++) { var s = 1 - k * 0.022; it.push({ m: 'kite', M: S.mat([0, 0, -0.4 + k * gap], null, [s, s, 1]), c: H.col(T[k]), e: H.col(T[k]), ek: 0.3, metal: 0.35, r: 0.35, noShadow: true }); }
-      /* the telescope on the cold side: eighteen mirrors and the small one on its arms */
-      var mz = top + 3.4, hexa = [[0, 0]]; for (k = 0; k < 6; k++) { hexa.push([Math.cos(k * Math.PI / 3 + Math.PI / 6) * 1.15, Math.sin(k * Math.PI / 3 + Math.PI / 6) * 1.15]); hexa.push([Math.cos(k * Math.PI / 3) * 1.99, Math.sin(k * Math.PI / 3) * 1.99]); hexa.push([Math.cos(k * Math.PI / 3 + Math.PI / 6) * 2.3, Math.sin(k * Math.PI / 3 + Math.PI / 6) * 2.3]); }
-      hexa.slice(1).forEach(function (p) { it.push({ m: 'hex6', M: S.mat([-0.9, p[0] * 1.0, mz + p[1] * 1.0], S.turn([0, 1, 0], 90), [0.62, 0.62, 0.12]), c: '#f3b93f', metal: 0.95, r: 0.12, noShadow: true }); }); it.push({ m: 'box', M: S.mat([-1.5, 0, mz - 0.4], null, [1.0, 2.2, 2.6]), c: '#2a2f38', r: 0.8, noShadow: true }); it.push({ m: 'rod', M: S.mat([-1.1, 0, top + 0.7], null, [0.25, 0.25, 1.4]), c: '#39414d', r: 0.6, noShadow: true });
-      it.push({ m: 'rod', M: S.mat([4.6, 0, mz], S.turn([0, 1, 0], 90), [0.38, 0.38, 0.12]), c: '#f3b93f', metal: 0.9, r: 0.2, noShadow: true }); [[0, 2.7], [2.4, -1.5], [-2.4, -1.5]].forEach(function (p) { var a = [-0.7, p[0], mz + p[1]], b = [4.6, 0, mz], d = S.add(b, a, -1), c = S.add(a, d, 0.5); it.push({ m: 'rod', M: S.mat(c, S.toZ(d), [0.06, 0.06, S.len(d)]), c: '#20242c', r: 0.6, noShadow: true }); });
-      it.push({ m: 'box', M: S.mat([-0.6, 0, -1.7], null, [2.4, 2.4, 1.6]), c: '#f0ae38', k: 1, metal: 0.85, r: 0.3, rep: [2, 2], noShadow: true });
-      S.draw(ctx, { cam: cam, items: it, sun: [0.25, 0.1, -1], shine: 0, amb: 0.5, shadow: 0 });
-      for (k = -2; k <= 2; k++) S.arrow(ctx, cam, [k * 4, 0, -7.4], [k * 4, 0, -1.6], C.you, 3); var z = cam.at([0, 0, -7.6]); L.pill(ctx, 'השמש', z[0], Math.min(z[1] + 4, A.y + A.h - 14), C.you, { 'in': A });
-      if (wide) for (k = 0; k < N - 1; k++) for (j = -1; j <= 1; j += 2) { var a = [j * 9.6, 0, -0.4 + (k + 0.5) * gap], b = [j * 13.2, 0, -0.4 + (k + 0.5) * gap + 0.5 * (k - 1)]; H.ray3(ctx, cam, a, b, H.css(T[k], 0.95), 2, t * 1.4 + k * 0.2, { amp: 3, len: 12 }); }
-      /* the sheets from cold to hot */
-      var x = R.x + 16, W = R.w - 32, y = R.y + (sm ? 8 : R.h * 0.12), st = sm ? (R.h - 12) / 5 : R.h * 0.12;
-      if (!sm) K.text(ctx, 'מהצד הקר אל הצד החם', x + W, R.y + 20, C.muted, K.SMALL, 'right', true);
-      for (k = N - 1; k >= 0; k--) { var Y = y + (N - 1 - k) * st + (sm ? 4 : 14); L.round(ctx, x + W * 0.0, Y - st * 0.32, W * 0.5, st * 0.56, 5, H.col(T[k])); if (st < 26) K.text(ctx, H.deg(T[k]), x + W * 0.5 + 12, Y - st * 0.03, C.text, K.LABEL, 'left'); else K.text(ctx, H.deg(T[k]), x + W * 0.25, Y - st * 0.03, T[k] < -90 ? '#fff' : '#0b1220', K.LABEL); K.text(ctx, 'יריעה ' + (k + 1), x + W, Y, C.text, K.SMALL, 'right', true); }
-      if (!sm) { y = R.y + R.h * 0.8; K.text(ctx, 'ההפרש בין שני הצדדים', x + W, y, C.muted, K.SMALL, 'right', true); K.text(ctx, K.fmt(T[0] - T[N - 1], 0) + '°', x + W, y + 28, C.you, BIG, 'right'); }
-      say('עם <b>' + N + '</b> ' + (N === 1 ? 'יריעה' : 'יריעות') + (wide || N === 1 ? '' : ' צמודות') + ' הצד שמול הטלסקופ מגיע ל-<b>' + H.say(T[N - 1]) + '</b>.' + (T[N - 1] < -205 ? ' מספיק קר לטלסקופ.' : ' חם מדי לטלסקופ שמחפש חום חלש.'));
+      var ctx = cv.ctx, G = L.split(cv, 0.5, 0.53), A = G[0], R = G[1], N = n.value, T = temps(), f = K.clamp(Math.round(Math.min(R.w / 21, R.h / 10.5)), 12, 18), k = Math.min(A.w / 18.6, A.h / 14.9), ready = S.model('webb', api.redraw), cam;
+      ctx.clearRect(0, 0, cv.w, cv.h); if (!now || L.STILL) step(1); cv.el.waits = !ready; g = plan(R, f);
+      cam = view(A, { fov: 2 * Math.atan(A.h / 2 / k / FAR) / L.D, fit: A.w / A.h, near: 30, far: 120 }); S.stars(ctx, cam, { a: 0.8 });
+      /* from the edge of the shield to what is seen from close by */
+      var e = near(cam), r = 1.05 * k, to = G[2] ? [[R.x + f, g.y - 2 * f * 1.42 - f], [g.xb, g.y - 2 * g.go - f * 0.8]] : [[R.x + f, g.y - 2 * f * 1.42 - f], [R.x + f, g.y + 2 * f * 1.42 + f]];
+      to.forEach(function (q) { var a = Math.atan2(q[1] - e[1], q[0] - e[0]); K.line(ctx, e[0] + r * Math.cos(a), e[1] + r * Math.sin(a), q[0], q[1], C.line, 1.2); });
+      if (ready) L.keep(ctx, 'webb', A, [view.rot.yaw, view.rot.pitch, now.open, now.T, now.on], function (p) { model(p, cam); }, '');
+      K.ring(ctx, e[0], e[1], r, C.text, 1.6);
+      close(ctx);
+      say('עם ' + (N === 1 ? '<b>יריעה אחת</b>' : '<b>' + N + '</b> יריעות' + (wide ? '' : ' צמודות')) + ' הצד שמול הטלסקופ ' + (wide || N === 1 ? 'מגיע ל-' : 'נשאר ב-') + '<b>' + H.say(T[N - 1]) + '</b>' + (N === 1 ? '. הטלסקופ צריך פחות ממינוס 220.' : wide ? '. היריעה האחרונה לבדה קיררה ב-<b>' + K.fmt(Math.round(T[N - 2]) - Math.round(T[N - 1]), 0) + '</b> מעלות.' : ': החום עובר מיריעה ליריעה ולא יוצא.') + (wide && N === 5 ? ' זה כבר קרוב למינוס 220 שהטלסקופ צריך.' : ''));
     });
   });
-  S.shape('hex6', function () { return S.lathe([[0, 0.5], [1, 0.5], [1, 0.5], [1, -0.5], [1, -0.5], [0, -0.5]], 6); });
 
   /* =====================================================================================
      4. The chamber: does the satellite behave like its drawing?
