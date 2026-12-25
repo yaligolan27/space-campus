@@ -536,8 +536,8 @@ body.in-player{--foot:0px}
 .ask .q-t{font-size:clamp(25px,2.2vw,34px)}
 .ck .q-t{font-size:clamp(23px,2vw,31px)}
 .opts{display:grid;gap:10px;margin-top:1.05em}
-.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:11px 24px;border:0;border-radius:28px;background:color-mix(in srgb,var(--ink) 13%,transparent);text-align:start;font-size:.95em;line-height:1.32;color:var(--ink)}
-.opt i{order:2;flex:none;width:26px;height:26px;margin-inline-start:auto;border-radius:50%;font-size:0;display:none}      /* the letter of the answer is for a screen reader and the tests */
+.opt{position:relative;display:flex;align-items:center;width:100%;min-height:56px;padding-block:11px;padding-inline:24px 50px;border:0;border-radius:28px;background:color-mix(in srgb,var(--ink) 13%,transparent);text-align:start;font-size:.95em;line-height:1.32;color:var(--ink)}
+.opt i{position:absolute;inset-inline-end:14px;top:calc(50% - 13px);width:26px;height:26px;border-radius:50%;font-size:0;display:none}      /* the mark of an answer. Its room is kept from the start, so no words wrap and nothing jumps when it comes. The letter in it is for a screen reader and the tests */
 .opt.sel{background:color-mix(in srgb,var(--ink) 20%,transparent);box-shadow:inset 0 0 0 2px var(--ink)}
 .opt.right{background:var(--oks);box-shadow:inset 0 0 0 2px var(--ok)}
 .opt.right i{display:block;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2306251A' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center/19px no-repeat}

@@ -580,7 +580,7 @@
         M.nodes.forEach(function (n) {
           var b = el.querySelector('[data-node="' + n.id + '"]'), on = !!done[n.id], small = stacked();
           b.style.left = (small ? n.mx : n.x) + '%'; b.style.top = (small ? n.my : n.y) + '%';
-          b.className = 'map-n' + (on ? '' : ' hole') + (now === n.id ? ' now' : '') + (on && String(n.num || '').length > 4 ? ' long' : '');
+          b.className = 'map-n' + (on ? '' : ' hole') + (now === n.id ? ' now' : '') + (on && String(n.num || '').length > 4 ? ' long' : '') + (on && String(n.unit || '').length > 7 ? ' roomy' : '');
           b.innerHTML = K.window(on ? n.pic || '' : '', 0, on ? (n.num ? { n: n.num, u: n.unit } : {}) : { n: '?' }) + '<b>' + (on ? esc(n.n) : '<span class="sr">עיגול ריק</span>') + '</b>';
         });
         lines(el);

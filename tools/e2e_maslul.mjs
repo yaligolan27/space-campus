@@ -1569,7 +1569,7 @@ if (on('5i', 'the words of a film, on a phone')) {
 
 /* ---------- 6. the practice exam ---------- */
 if (on('6', 'the practice exam')) {
-  const J = JSON.stringify, pk = await pack(ch1.id), marks = [];
+  const J = JSON.stringify, pk = await pack(ch1.id), marks = [], calm = [];
   const pool = pk.test.filter((x) => x.type === 'mcq' || x.type === 'num'), half = Math.ceil(pool.length * 0.5);
   const v = await open('/maslul/#/exam/' + ch1.id, { store: { 'etz7-state:solo': partway() } });
   const p = v.page;
@@ -1580,8 +1580,12 @@ if (on('6', 'the practice exam')) {
   await next(p);
   check('a step for every question, and where one is', await p.locator('.ptop .steps i').count() === pool.length && norm(await text(p, '.ptop .left')) === '1 מתוך ' + pool.length, await text(p, '.ptop .left'));
   for (let k = 0; k < pool.length; k++) { const a = await answer(p, pool, k < half ? 'right' : 'wrong'); if (k === half) check('after an answer: what is right and why', a.found && await p.locator('#ask .fb').count() === 1 && await p.locator('#ask .opt.right, #ask .numin').count() >= 1);
-    if (a.q.type === 'mcq') marks.push(...await p.locator('#ask .opt.right, #ask .opt.wrong').evaluateAll((o) => o.map((e) => { const b = e.getBoundingClientRect(), i = e.querySelector('i').getBoundingClientRect(), w = e.querySelector('span').getBoundingClientRect(); return Math.abs(i.top + i.height / 2 - b.top - b.height / 2) < 3 && i.right <= w.left; }))); await next(p); }
+    if (a.q.type === 'mcq') marks.push(...await p.locator('#ask .opt.right, #ask .opt.wrong').evaluateAll((o) => o.map((e) => { const b = e.getBoundingClientRect(), i = e.querySelector('i').getBoundingClientRect(), w = e.querySelector('span').getBoundingClientRect(); return Math.abs(i.top + i.height / 2 - b.top - b.height / 2) < 3 && i.right <= w.left; })));
+    if (a.q.type === 'mcq') calm.push(await p.evaluate(() => { const q = document.querySelector('#ask .opts'), all = [...q.querySelectorAll('i')], high = () => [...q.children].map((e) => e.offsetHeight).join(' ');
+      q.style.width = '300px'; const after = high(); all.forEach((i) => { i.style.display = 'none'; }); const before = high(); all.forEach((i) => { i.style.display = ''; }); q.style.width = ''; return before === after || before + ' / ' + after; }));
+    await next(p); }
   check('the mark of an answer stands beside its words, in the middle of their height', marks.length > pool.length / 2 && marks.every(Boolean), J(marks));
+  check('nothing jumps when the mark comes: every answer is as high with it as before it, also on a narrow screen', calm.length > pool.length / 2 && calm.every((x) => x === true), J(calm.filter((x) => x !== true)));
   await p.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
   const d = norm(await text(p, '.done-s'));
   check('under 70: the photograph stays as it is, and there are no windows', !(await p.locator('.rim').count()) && (await lidOf(p, '#bg')).open, J(await lidOf(p, '#bg')));
