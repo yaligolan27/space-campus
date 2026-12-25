@@ -2610,7 +2610,7 @@ var App = (function () {
   }
 
   function today() {
-    var w = AT.window || {}, m = AT.mark, kids = [h('p', { class: 'ci-day' }, App.fmtDay(AT.today, true) + ' · ' + AT.cohort)];
+    var w = AT.window || {}, m = AT.mark, kids = [h('p', { class: 'ci-day' }, App.fmtDay(AT.today, true) + ', ' + AT.cohort)];
     function state(text, cls) { kids.push(h('p', { class: 'ci-state ' + (cls || '') }, text)); }
     function say(text) { kids.push(h('p', {}, text)); }
     if (m) {

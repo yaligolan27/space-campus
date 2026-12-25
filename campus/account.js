@@ -405,7 +405,7 @@
     var e = joining.enrollment, open = openCohorts();
     var cohorts = e ? [{ id: e.cohort_id, name: e.cohort }] : open;
     var pick = cohorts.length > 1 ? h('select', { class: 'in', id: 'join-cohort' }, cohorts.map(function (c) {
-      return h('option', { value: c.id, selected: c.id === joining.cohort }, c.name + (c.starts_on ? ' · מתחיל ב-' + App.fmtDay(c.starts_on) : ''));
+      return h('option', { value: c.id, selected: c.id === joining.cohort }, c.name + (c.starts_on ? ', מתחיל ב-' + App.fmtDay(c.starts_on) : ''));
     })) : null;
     /* the role: chosen freely until the request is approved; after that only the course staff change it */
     var role = joining.role || (e && e.requested_role) || 'trainee', locked = !!(e && e.status === 'approved');
@@ -463,7 +463,7 @@
 
   function staffPanel() {
     var rows = [h('a', { class: 'row', href: D.root + 'maslul/#/sys/staff' }, [
-      h('span', { class: 'row-t' }, [h('b', {}, 'מערכת המפקדים'), h('small', {}, ME.is_admin ? 'בקשות, חניכים, נוכחות, סגל והרשאות' : commandStaff().map(function (s) { return s.cohort + ' · ' + (App.STAFF[s.role] || s.role); }).join(' · '))]),
+      h('span', { class: 'row-t' }, [h('b', {}, 'מערכת המפקדים'), h('small', {}, ME.is_admin ? 'בקשות, חניכים, נוכחות, סגל והרשאות' : commandStaff().map(function (s) { return s.cohort + ': ' + (App.STAFF[s.role] || s.role); }).join(', '))]),
       h('span', { class: 'row-go', 'aria-hidden': 'true' })])];
     if (ME.is_admin) rows.push(h('a', { class: 'row', href: D.root + 'maslul/#/sys/admin' }, [
       h('span', { class: 'row-t' }, [h('b', {}, 'לוח הבקרה למפתחים'), h('small', {}, 'מצב המערכת, שימוש ותקלות')]),
@@ -534,7 +534,7 @@
         h('li', {}, 'אין במערכת מידע מסווג, ואסור להזין כזה.'),
         h('li', {}, signedIn ? 'למחיקת החשבון והמידע שנשמר עליו פונים למנהלי הקמפוס.' : 'אפשר לבקש ממנהלי הקמפוס למחוק את החשבון והמידע בכל רגע.')
       ]),
-      signedIn ? h('p', { class: 'small' }, [legal('privacy', 'מדיניות הפרטיות המלאה'), ' · ', legal('terms', 'תנאי השימוש')]) : null
+      signedIn ? h('p', { class: 'small' }, [legal('privacy', 'מדיניות הפרטיות המלאה'), ' ו', legal('terms', 'תנאי השימוש')]) : null
     ]);
   }
 

@@ -14,6 +14,7 @@
    Every name, phone and score in this file is made up. */
 import { createRequire } from 'node:module';
 import { mkdirSync, readdirSync } from 'node:fs';
+import { faintInBothModes } from './faint.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
@@ -71,6 +72,9 @@ const shot = async (page, name, full = true) => {
 async function fits(page, label) {
   const d = await page.evaluate(() => ({ w: document.documentElement.scrollWidth, v: window.innerWidth }));
   ok(d.w <= d.v + 1, `${label}: no sideways scrolling (${d.w} > ${d.v})`);
+  if (!label.startsWith('new ')) return;
+  const faint = await faintInBothModes(page);      /* the new screens have a light mode too */
+  ok(!faint.length, `${label}: every word can be read, and every list to pick from has its arrow, in the dark mode and in the light one   ${faint.slice(0, 6).join(' | ')}`);
 }
 const view = (page) => page.locator('#view').innerText();
 const tabs = (page) => page.locator('#tabs [data-tab]:visible').allInnerTexts().then((a) => a.map((t) => t.trim().split(/\s/)[0]));
@@ -347,7 +351,7 @@ try {
   await pd.goto(WEB + '/admin/?demo#health');
   await pd.locator('.chk').first().waitFor();
   const demoChk = (title) => pd.locator('.chk', { hasText: title });
-  ok(/\bok\b/.test(await demoChk('גיבוי יומי בבסיס הנתונים').getAttribute('class')) && /העותק האחרון נלקח לפני 7 שעות · 17 עותקים שמורים/.test(await demoChk('גיבוי יומי בבסיס הנתונים').innerText()),
+  ok(/\bok\b/.test(await demoChk('גיבוי יומי בבסיס הנתונים').getAttribute('class')) && /העותק האחרון נלקח לפני 7 שעות\. 17 עותקים שמורים/.test(await demoChk('גיבוי יומי בבסיס הנתונים').innerText()),
     'demo health: a fresh nightly copy is shown as fine, with its age and how many copies are kept');
   ok(/\bok\b/.test(await demoChk('גיבוי מחוץ ל-Supabase').getAttribute('class')) && /קובץ מוצפן אחרון נשמר/.test(await demoChk('גיבוי מחוץ ל-Supabase').innerText()),
     'demo health: the backup outside Supabase is shown with the time of the last file');

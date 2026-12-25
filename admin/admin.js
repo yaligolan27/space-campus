@@ -394,8 +394,8 @@
     var bad = health.issues.filter(function (i) { return i.tone === 'bad'; });
     var txt = {
       ok: ['הכול תקין', 'הבאקאנד עונה, אין תקלות חריגות והנתונים עקביים.'],
-      warn: ['דורש תשומת לב', health.issues.map(function (i) { return i.title; }).join(' · ')],
-      bad: ['יש תקלה', bad.map(function (i) { return i.title; }).join(' · ')]
+      warn: ['דורש תשומת לב', health.issues.map(function (i) { return i.title; }).join(', ')],
+      bad: ['יש תקלה', bad.map(function (i) { return i.title; }).join(', ')]
     }[health.level];
     return h('div', { class: 'status ' + health.level }, h('span', { class: 'dot', 'aria-hidden': 'true' }, ICON[health.level]),
       h('div', null, h('b', null, 'מצב המערכת: ' + txt[0]), h('span', null, txt[1])),
@@ -413,10 +413,10 @@
         kpi('פעילים היום', n(t.active_today), 'מתוך ' + n(t.learners) + ' לומדים', null, true),
         kpi('פעילים השבוע', n(t.active_7d), null, delta(t.active_7d, t.active_prev_7d)),
         kpi('זמן לימוד השבוע', st[0], st[1], delta(t.minutes_7d, t.minutes_prev_7d)),
-        kpi('ממוצע במבחני התרגול', grade(M.overall.avg), null, note(M.overall.count ? plural(M.overall.count, 'לומד אחד ניסה', 'לומדים ניסו') + ' · לא ציון רשמי' : 'עוד לא ניסו'))),
+        kpi('ממוצע במבחני התרגול', grade(M.overall.avg), null, note(M.overall.count ? plural(M.overall.count, 'לומד אחד ניסה', 'לומדים ניסו') + '. זה לא ציון רשמי' : 'עוד לא ניסו'))),
       h('div', { class: 'grid g-2' },
         card('לומדים פעילים בכל יום', '30 הימים האחרונים. פעיל הוא לומד מחובר שנרשם לו זמן לימוד באותו יום.',
-          hasActivity ? barChart(d.daily.map(function (r) { return { date: r.date, v: r.active_users, tip: n(r.active_users) + ' לומדים פעילים\n' + dShort(r.date) + ' · ' + studyTime(r.minutes).join(' ') + ' של לימוד' }; }), { color: C.s1, label: 'לומדים פעילים בכל יום', height: 300 }) : empty('עדיין אין פעילות להציג.')),
+          hasActivity ? barChart(d.daily.map(function (r) { return { date: r.date, v: r.active_users, tip: n(r.active_users) + ' לומדים פעילים\n' + dShort(r.date) + ': ' + studyTime(r.minutes).join(' ') + ' של לימוד' }; }), { color: C.s1, label: 'לומדים פעילים בכל יום', height: 300 }) : empty('עדיין אין פעילות להציג.')),
         card('תובנות', 'מה שבולט בנתונים כרגע.',
           h('div', { class: 'insights' }, shown.length ? shown.map(insightRow) : empty('אין כרגע שום דבר חריג.')),
           ins.length > 3 ? h('button', { class: 'more', type: 'button', on: { click: function () { state.moreInsights = !state.moreInsights; render(); } } }, state.moreInsights ? 'פחות' : 'עוד ' + (ins.length - 3) + ' תובנות') : null))
@@ -442,7 +442,7 @@
         [h('th', null, 'שאלה'), h('th', null, 'הצליחו בניסיון ראשון'), thNum('ענו')],
         items.map(function (i) {
           var q = (bank[i.chapter_id] || {})[i.item_id], ch = chById[i.chapter_id];
-          var where = (ch ? 'פרק ' + ch.n : i.chapter_id) + (q && q.t ? ' · ' + q.t : '');
+          var where = (ch ? 'פרק ' + ch.n : i.chapter_id) + (q && q.t ? ': ' + q.t : '');
           var href = q && ch && ch.slug && !DEMO && !MNT ? SITE + stats.course_id + '/' + ch.slug + '/index.html' + (q.a ? '#' + q.a : '') : null;
           return h('tr', null,
             h('td', { class: 'q-cell' }, q ? h('span', { class: 'q-text', dir: 'auto' }, q.p) : h('code', null, i.item_id),
@@ -488,7 +488,7 @@
     var derived = c.parts.some(function (p) { return !p.examId; });
     var rows = [];
     c.parts.forEach(function (p) {
-      rows.push(h('tr', { class: 'group' }, h('td', { colspan: '4' }, p.label + (p.name ? ' · ' + p.name : ''))));
+      rows.push(h('tr', { class: 'group' }, h('td', { colspan: '4' }, p.label + (p.name ? ': ' + p.name : ''))));
       p.chapters.forEach(function (ch) {
         var st = M.chapterStats(ch);
         rows.push(h('tr', null,
@@ -505,7 +505,7 @@
       h('h2', { class: 'sec' }, c.parts.some(function (p) { return p.examId; }) ? 'תוצאה ממוצעת במבחן התרגול של כל חלק' : 'תוצאה ממוצעת בתרגול, בכל חלק של הקורס'),
       h('div', { class: 'grid g-parts' }, c.parts.map(function (p) {
         var st = M.partStats(p);
-        var foot = !st.takers ? 'עוד לא ניסו' : p.examId ? n(st.takers) + ' ניסו · ' + pct(st.passed / st.takers) + ' עברו' : plural(st.takers, 'חניך אחד', 'חניכים') + ' · לפי מבחני התרגול של הפרקים';
+        var foot = !st.takers ? 'עוד לא ניסו' : p.examId ? n(st.takers) + ' ניסו, ' + pct(st.passed / st.takers) + ' עברו' : plural(st.takers, 'חניך אחד', 'חניכים') + ', לפי מבחני התרגול של הפרקים';
         return partTile(p, st.avg, foot);
       })),
       h('p', { class: 'foot-note' }, practiceNote(M) + ' התוצאות בין 0 ל-100, עוברים מ-' + grade(PASS) + ', ולכל חניך נספרת התוצאה הטובה ביותר שלו.' +
@@ -530,14 +530,14 @@
     var share = db ? db.size_bytes / DB_LIMIT : 0;
     var checks = [
       check(P.rpc_ms === undefined ? 'na' : P.rpc_ms > 3000 ? 'warn' : 'ok', 'בסיס הנתונים עונה', 'זמן התשובה לבקשה של הלוח הזה', P.rpc_ms === undefined ? '–' : ltr(n(P.rpc_ms) + ' ms')),
-      check(P.auth_ok === undefined ? 'na' : P.auth_ok ? 'ok' : 'bad', 'שירות ההתחברות', P.auth_ok === false ? 'לא עונה. לומדים לא יוכלו להיכנס.' : H.auth ? n(H.auth.signed_in_24h) + ' כניסות ביממה האחרונה · אחרונה ' + ago(H.auth.last_sign_in) : 'עונה', P.auth_ms === undefined ? '' : ltr(n(P.auth_ms) + ' ms')),
-      check(e.last_1h >= 10 ? 'bad' : e.last_24h >= 5 && e.last_24h >= 2 * (e.prev_24h || 0) ? 'warn' : 'ok', 'תקלות ביממה האחרונה', 'ביממה שלפניה: ' + n(e.prev_24h) + ' · נפגעו ' + plural(e.users_affected_24h || 0, 'משתמש אחד', 'משתמשים'), n(e.last_24h)),
+      check(P.auth_ok === undefined ? 'na' : P.auth_ok ? 'ok' : 'bad', 'שירות ההתחברות', P.auth_ok === false ? 'לא עונה. לומדים לא יוכלו להיכנס.' : H.auth ? n(H.auth.signed_in_24h) + ' כניסות ביממה האחרונה. הכניסה האחרונה: ' + ago(H.auth.last_sign_in) : 'עונה', P.auth_ms === undefined ? '' : ltr(n(P.auth_ms) + ' ms')),
+      check(e.last_1h >= 10 ? 'bad' : e.last_24h >= 5 && e.last_24h >= 2 * (e.prev_24h || 0) ? 'warn' : 'ok', 'תקלות ביממה האחרונה', 'ביממה שלפניה: ' + n(e.prev_24h) + '. נפגעו ' + plural(e.users_affected_24h || 0, 'משתמש אחד', 'משתמשים'), n(e.last_24h)),
       check(cons.some(function (i) { return i[0] === 'bad'; }) ? 'bad' : cons.length ? 'warn' : !t.synced_users ? 'na' : 'ok', 'סנכרון ההתקדמות לחשבונות',
-        cons.length ? cons.map(function (i) { return i[1]; }).join(' · ') : t.synced_users ? 'התקדמות של ' + plural(t.synced_users, 'לומד אחד', 'לומדים') + ' שמורה · עדכון אחרון ' + ago(t.last_sync) : 'עוד אין התקדמות שמורה מלומדים', t.synced_users ? n(t.synced_users) : '–'),
+        cons.length ? cons.map(function (i) { return i[1]; }).join('. ') : t.synced_users ? 'התקדמות של ' + plural(t.synced_users, 'לומד אחד', 'לומדים') + ' שמורה. עדכון אחרון: ' + ago(t.last_sync) : 'עוד אין התקדמות שמורה מלומדים', t.synced_users ? n(t.synced_users) : '–'),
       check(!db ? 'na' : share > 0.85 ? 'bad' : share > 0.7 ? 'warn' : 'ok', 'מקום בבסיס הנתונים', db ? bytes(db.size_bytes) + ' מתוך ' + ltr('500 MB') + ' בתוכנית החינמית' : 'לא זמין', db ? pct(share) : '–'),
       check(!conn ? 'na' : conn.total / conn.max > 0.8 || conn.waiting_on_lock > 0 ? 'warn' : 'ok', 'חיבורים לבסיס הנתונים', conn ? (conn.waiting_on_lock > 0 ? n(conn.waiting_on_lock) + ' ממתינים לנעילה' : 'אין שאילתות תקועות') : 'לא זמין', conn ? ltr(n(conn.total) + ' / ' + n(conn.max)) : '–'),
       check(!B ? 'na' : bi ? bi[0] : 'ok', 'גיבוי יומי בבסיס הנתונים',
-        !B ? 'לא זמין' : bi ? bi[2] : 'העותק האחרון נלקח ' + ago(B.last_at) + ' · ' + plural(B.count, 'עותק אחד שמור', 'עותקים שמורים'),
+        !B ? 'לא זמין' : bi ? bi[2] : 'העותק האחרון נלקח ' + ago(B.last_at) + '. ' + plural(B.count, 'עותק אחד שמור', 'עותקים שמורים'),
         B && B.last_at ? bytes(B.stored_bytes) : '–'),
       check(!B || !B.offsite_last_at ? 'na' : offStale ? 'warn' : 'ok', 'גיבוי מחוץ ל-Supabase',
         !B ? 'לא זמין' : !B.offsite_last_at ? 'עוד לא הוגדר. בלעדיו, אם הפרויקט ב-Supabase יאבד כולו, אין ממה לשחזר.'
@@ -672,18 +672,18 @@
         check(B.google ? 'ok' : 'warn', 'כניסה עם Google', B.google ? 'פעילה' : 'עוד לא הופעלה ב-Supabase', auth ? n(auth.signed_in_24h) : ''),
         check(conn && conn.waiting_on_lock > 0 ? 'warn' : conn ? 'ok' : 'na', 'חיבורים פתוחים לבסיס הנתונים', conn ? 'מתוך ' + n(conn.max) + ' אפשריים' : 'לא זמין', conn ? n(conn.total) : '–'),
         check(e.last_1h >= 10 ? 'bad' : e.last_1h ? 'warn' : 'ok', 'תקלות בשעה האחרונה', 'ביממה האחרונה: ' + n(e.last_24h || 0), n(e.last_1h || 0)),
-        check('ok', 'חשבונות ומחזורים', 'מצב ההרשמה: ' + ({ open: 'פתוחה', approval: 'באישור', invite: 'בהזמנה' }[S.settings.registration_mode] || S.settings.registration_mode) + ' · ' + plural(S.settings.cohorts, 'מחזור אחד', 'מחזורים') + ' · אזור בסיס ' + (S.settings.areas_set ? 'הוגדר' : 'לא הוגדר'), n((byName.profiles || {}).rows || 0))))),
+        check('ok', 'חשבונות ומחזורים', 'מצב ההרשמה: ' + ({ open: 'פתוחה', approval: 'באישור', invite: 'בהזמנה' }[S.settings.registration_mode] || S.settings.registration_mode) + '. ' + plural(S.settings.cohorts, 'מחזור אחד', 'מחזורים') + ', אזור הבסיס ' + (S.settings.areas_set ? 'הוגדר' : 'לא הוגדר'), n((byName.profiles || {}).rows || 0))))),
       h('div', { class: 'grid' }, card('מה בנוי', 'נקרא מבסיס הנתונים עצמו. טבלה חדשה מופיעה כאן לבד.',
         table([h('th', null, 'תחום'), h('th', null, 'טבלאות'), thNum('שורות'), h('th', null, 'מצב')], areas.map(function (a) {
           var ts = a.t.map(function (x) { return byName[x]; }).filter(Boolean);
           if (!ts.length) return null;
           var locked = ts.every(function (t) { return t.rls; });
           return h('tr', null, h('td', null, h('b', { class: 'name' }, a.name), h('div', { class: 'sm area-what' }, a.what)),
-            h('td', null, ts.map(function (t, i) { return [i ? ' ' : null, h('code', { 'data-tip': (t.about || t.name) + '\n' + n(t.rows) + ' שורות · ' + bytes(t.size_bytes) }, t.name)]; })),
+            h('td', null, ts.map(function (t, i) { return [i ? ' ' : null, h('code', { 'data-tip': (t.about || t.name) + '\n' + n(t.rows) + ' שורות, ' + bytes(t.size_bytes) }, t.name)]; })),
             num(n(ts.reduce(function (x, t) { return x + t.rows; }, 0))),
             h('td', null, h('span', { class: 'chip ' + (locked ? 'ok' : 'bad') }, locked ? '✓' : '✕', h('span', { class: 'area-lock' }, locked ? ' נעול' : ' פתוח'))));
         })),
-        h('p', { class: 'foot-note' }, 'פעולות לפי מי שמורשה: ' + FN_GROUPS.map(function (g) { return g[0] + ' ' + api.filter(function (f) { return g[1].test(f.name); }).length; }).join(' · ') + '.'))),
+        h('p', { class: 'foot-note' }, 'פעולות לפי מי שמורשה: ' + FN_GROUPS.map(function (g) { return g[0] + ' ' + api.filter(function (f) { return g[1].test(f.name); }).length; }).join(', ') + '.'))),
       h('div', { class: 'grid g-2e' },
         card('בתהליך בנייה', 'שינויים פתוחים בקוד, ועדכוני מבנה שעוד לא הותקנו בשרת.',
           R.failed ? empty('אין כרגע נתונים על הריפו. "עדכון עכשיו" מנסה שוב.')
@@ -720,7 +720,7 @@
     if (state.tab === 'course') {
       var cs = normCourses(data.structure), want = state.courseId || (data.stats && data.stats.course_id);
       var c = cs.filter(function (x) { return x.id === want; })[0] || cs[0];
-      if (c) title = c.name + (c.add ? ' · ' + c.add : '');
+      if (c) title = c.name + (c.add ? ': ' + c.add : '');
     }
     view.textContent = '';
     add(view, h('h1', { class: 'page-title' }, title));
@@ -818,7 +818,7 @@
       return gate('נדרשת הגדרה', 'הסכמה campus עוד לא נחשפה ל-API של Supabase. צריך להוסיף אותה תחת Project Settings ← Data API ← Exposed schemas.', retryBtn(), msg);
     if (code === 'PGRST202' || /could not find the function/i.test(msg))
       return gate('נדרש עדכון', 'הפונקציות של לוח הבקרה עוד לא הותקנו בבסיס הנתונים. הן מותקנות אוטומטית כשהשינוי ממוזג.', retryBtn(), msg);
-    if (state.data) { render(); $('updated').textContent = 'הרענון נכשל · ' + ((err && err.text) || msg); return; }
+    if (state.data) { render(); $('updated').textContent = 'הרענון נכשל: ' + ((err && err.text) || msg); return; }
     gate('אין חיבור', 'לא הצלחנו לקבל נתונים מהבאקאנד. ייתכן שאין רשת, או שהפרויקט ב-Supabase מושהה.', retryBtn(), msg);
   }
 
@@ -851,7 +851,7 @@
       $('demo-banner').hidden = false;
       $('app').hidden = false;
       enter(state.demo.me);
-      if ($('who')) $('who').textContent = 'מצב הדגמה · ' + ({ admin: 'מנהל', lead: 'סגל בכיר', commander: 'מפקד אישי' })[state.demo.role];
+      if ($('who')) $('who').textContent = 'מצב הדגמה, ' + ({ admin: 'מנהל', lead: 'סגל בכיר', commander: 'מפקד אישי' })[state.demo.role];
       return;
     }
     if ($('signout')) {
@@ -878,7 +878,7 @@
     root.textContent = '';
     add(root, [
       h('div', { class: 'gate', id: 'gate', hidden: true }, h('div', { class: 'gate-card' },
-        h('p', { class: 'gate-kicker' }, 'אפולו · ניהול'), h('h1', { id: 'gate-title' }, 'לוח בקרה'), h('p', { id: 'gate-text' }),
+        h('p', { class: 'gate-kicker' }, 'ניהול אפולו'), h('h1', { id: 'gate-title' }, 'לוח בקרה'), h('p', { id: 'gate-text' }),
         h('div', { class: 'gate-actions', id: 'gate-actions' }), h('p', { class: 'gate-fine', id: 'gate-fine' }))),
       h('div', { id: 'adm-app', hidden: true },
         h('div', { class: 'adm-bar' },

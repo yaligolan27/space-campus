@@ -25,7 +25,7 @@ case "$MODE" in fast|browser|all) ;; *) echo "שימוש: scripts/site-check.sh 
 PARTS="chapters-1 chapters-2 lessons screens pages maslul-learn maslul-campus maslul-system crawl db"
 PART="${2:-}"
 CRAWL_LEARNERS="newcomer,learner,owner"; CRAWL_COURSE="campus_commander,trainee"; CRAWL_STAFF="commander,admin"   # סוגי החשבונות של tools/e2e_crawl.mjs
-MASLUL_LEARN="4,4b,5,5b,5c,5d,5e,5f,5g"; MASLUL_CAMPUS="1,2,2b,3,6,7,8,8b,9,9b,11"; MASLUL_SYSTEM="10,10b,10c,10d,10e"         # הסעיפים של tools/e2e_maslul.mjs
+MASLUL_LEARN="4,4b,5,5b,5c,5d,5e,5f,5g"; MASLUL_CAMPUS="1,2,2b,3,6,7,8,8b,9,9b,11,12"; MASLUL_SYSTEM="10,10b,10c,10d,10e"         # הסעיפים של tools/e2e_maslul.mjs
 [ -z "$PART" ] || { [ "$MODE" = browser ] && case " $PARTS " in *" $PART "*) ;; *) false ;; esac; } || { echo "אין חלק כזה: $PART. החלקים: $PARTS" >&2; exit 2; }
 step() { printf '\n== %s ==\n' "$*"; }
 last() { awk '/✗|^ *FAIL /{print; next} {l=$0} END{print l}'; }      # השורה האחרונה, ולפניה כל בדיקה שנכשלה: בלי השם שלה אי אפשר לדעת מהיומן מה קרה
@@ -188,7 +188,10 @@ maslul() {
   node tools/e2e_maslul.mjs --only "$1" --shots "$logs/maslul" > "$logs/maslul.log" 2>&1 || { cat "$logs/maslul.log"; exit 1; }
   tail -1 "$logs/maslul.log"
 }
-part_maslul_learn() { maslul "$MASLUL_LEARN" "קורס, ונושא מהשער ועד הבוחן, בכל צעד של כל פרק"; }
+part_maslul_learn() {
+  maslul "$MASLUL_LEARN" "קורס, ונושא מהשער ועד הבוחן, בכל צעד של כל פרק"
+  crawl "learner,admin" light
+}
 part_maslul_campus() {
   maslul "$MASLUL_CAMPUS" "הבית, המבחן, התרגול היומי, המראה, טלפון ואייפון, ו-18 רוחבי מסך"
 
@@ -197,16 +200,18 @@ part_maslul_campus() {
   tail -1 "$logs/friends.log"
 }
 
-# $1: סוגי החשבונות
+# $1: סוגי החשבונות, $2: light במצב הבהיר (בלי $2: חשוך, כמו למי שלא בחר)
 crawl() {
-  step "כל האתר כמו משתמש ($1): כל מסך לכל סוג חשבון, במחשב ובטלפון. תפריט בכל מסך, בלי יציאה לגרסה הקודמת, בלי ציור מחדש מעצמו"
-  node tools/e2e_crawl.mjs --quick --roles "$1" --shots "$logs/crawl" > "$logs/crawl.log" 2>&1 || { cat "$logs/crawl.log"; exit 1; }
+  local look=(); [ "${2:-}" != light ] || look=(--look '{"m":"light"}')
+  step "כל האתר כמו משתמש ($1${2:+, במצב הבהיר}): כל מסך לכל סוג חשבון, במחשב ובטלפון. תפריט בכל מסך, כל מילה נקראת, בלי יציאה לגרסה הקודמת, בלי ציור מחדש מעצמו"
+  node tools/e2e_crawl.mjs --quick --roles "$1" ${look[@]+"${look[@]}"} --shots "$logs/crawl" > "$logs/crawl.log" 2>&1 || { cat "$logs/crawl.log"; exit 1; }
   tail -1 "$logs/crawl.log"
 }
 
 part_maslul_system() {
   maslul "$MASLUL_SYSTEM" "מערכת הקורס הפרונטלי, לוח הזמנים, הנוכחות, התרגול, ההתקדמות וריקי"
   crawl "$CRAWL_COURSE"
+  crawl trainee light
 }
 part_crawl() { crawl "$CRAWL_LEARNERS"; crawl "$CRAWL_STAFF"; }
 

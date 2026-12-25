@@ -74,7 +74,8 @@
 | מה | איפה | גודל |
 |---|---|---|
 | הקורס, על כל המסך | `campus/assets/walls/<cover>.webp` | 1920 על 1200 |
-| הקורס, בחלון העגול | `campus/assets/covers/<cover>.webp` | 900 על 412, העיקר באמצע |
+| הקורס, כרטיס (גם הפודקאסט) | `campus/assets/covers/<cover>.webp` | 900 על 412, העיקר באמצע |
+| הקורס, בחלון העגול | `campus/assets/covers/s/<cover>.webp`, הריבוע האמצעי של הכרטיס | 232 על 232 |
 | פרק, על כל המסך | `campus/assets/chapters/<מזהה הפרק>.webp`, למשל `gp01.webp`, ומשפט, מקור וצלם ב-`credits.json` שלידו | 1920 על 1200 |
 | פרק, בחלון העגול של הגלגל | `campus/assets/chapters/s/<מזהה הפרק>.webp` | 232 על 232 |
 | ניחוש, אתגר או דבר לקחת בתוך נושא | `courses/<קורס>/chapters/<פרק>/img/<שם>.webp`, ומשפט, מקור וצלם ב-`img/credits.json` | 1920 על 1200 |

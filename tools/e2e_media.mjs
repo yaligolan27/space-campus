@@ -304,7 +304,7 @@ try {
   await pm.locator('[data-rate="1.5"]').click();
   ok((await pm.evaluate(() => document.querySelector('.md-pod audio').playbackRate)) === 1.5 && (await pm.locator('[data-rate="1.5"]').getAttribute('aria-pressed')) === 'true', 'maslul: the speed changes');
   const ms = await pm.evaluate(() => { const S = navigator.mediaSession, m = S && S.metadata; return m ? { title: m.title, artist: m.artist, album: m.album, art: m.artwork.map((a) => a.sizes + ' ' + a.src), state: S.playbackState } : null; });
-  ok(ms && ms.title === firstTopic && /^פרק 1 · /.test(ms.artist) && ms.album === 'אפולו · התהליך המבצעי' && ms.art.length === 2 && /campus-logo-512\.png$/.test(ms.art[1]) && ms.state === 'paused',
+  ok(ms && ms.title === firstTopic && /^פרק 1: /.test(ms.artist) && ms.album === 'אפולו · התהליך המבצעי' && ms.art.length === 2 && /campus-logo-512\.png$/.test(ms.art[1]) && ms.state === 'paused',
     `maslul: the lock screen and earphones get the topic playing now, the chapter and the course (${ms && ms.title} · ${ms && ms.album} · ${ms && ms.state})`);
   const dl = await pm.locator('.md-pod a[data-dl]').getAttribute('href');
   ok(/\/storage\/v1\/object\/sign\/course-media\/.+token=.+&download=apollo-01-podcast\.m4a$/.test(dl || '') && (await pm.locator('.md-pod a[data-dl]').getAttribute('download')) === 'apollo-01-podcast.m4a', 'maslul: a link downloads the podcast for listening without a network, under an ASCII name');

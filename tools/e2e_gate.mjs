@@ -261,6 +261,7 @@ try {
   const askedBefore = counts.access;       /* section 3 counts what its own walk asked of the database, without the sign-ins made here */
   for (const [width, height] of [[1280, 800], [390, 844]]) {
     const V = await open(null, { width, height }), size = width + ': ';
+    await V.context.route(/\/maslul\/app\.js$/, async (r) => { await new Promise((k) => setTimeout(k, 150)); await r.continue().catch(() => {}); });      /* it takes a moment, as on any real line: else the first screen may be here before anything was seen */
     /* in every page, frame by frame until its first screen is here: the picture that stands, where the logo is, and in the light mode where the round window is */
     await V.context.addInitScript(() => {
       window.e2eEye = () => { const c = getComputedStyle(document.getElementById('bg')); return ['--wx', '--wy', '--wr', '--lb', '--lr'].map((n) => Math.round(parseFloat(c.getPropertyValue(n)) || 0)).join(); };
@@ -269,7 +270,7 @@ try {
       (function see() {
         const im = document.querySelector('.door-v img, #bg .way img, #bg img[data-first]'), logo = document.querySelector('.topbar .brand svg, #bar .brand svg'), line = document.querySelector('.app-load');
         if (document.querySelector('#main > :not(.app-load), .pick, .signin')) w.end = true;
-        if (document.body && document.readyState !== 'loading' && !w.end) {
+        if ((document.querySelector('.on-way') || document.body && document.readyState !== 'loading') && !w.end) {      /* from the first moment that something stands on the page: its scripts may still be on their way */
           add(w.pics, im ? im.currentSrc.replace(/.*\//, '') : 'none');
           if (logo) { const r = logo.getBoundingClientRect(); w.logo = [r.right, r.top, r.height].map(Math.round).join(); }
           if (line && +getComputedStyle(line).opacity > 0) add(w.words, line.textContent);
@@ -296,7 +297,7 @@ try {
     ok(await V.page.waitForFunction(() => !document.querySelector('#bg .way') && !document.querySelector('.app-load'), null, { timeout: 8000 }).then(() => true, () => false), size + 'then it gives its place to the photographs of the campus');
     ok((await V.page.evaluate(() => sessionStorage.getItem('campus-in'))) === null, size + 'and is not kept for the next visit');
     /* the next visit: the photograph of the last one is there before anything else */
-    await V.page.goto(WEB + '/maslul/#/course/apollo'); await V.page.waitForFunction(() => { const im = document.querySelector('#bg img.on'); return im && im.complete && localStorage.getItem('campus-bg'); });
+    await V.page.goto(WEB + '/maslul/#/course/apollo'); await V.page.waitForFunction(() => { const im = document.querySelector('#bg img.on'); return im && im.complete && localStorage.getItem('campus-bg') && localStorage.getItem('campus-sync'); });      /* what it kept, and whose it is */
     const last = await V.page.evaluate(() => document.querySelector('#bg img.on').currentSrc.replace(/.*\//, ''));
     const again = async () => { await anew(); await V.page.reload(); await V.page.locator('#main .lead').first().waitFor(); return (await way())[0].pics.join(); };
     ok((await again()) === last, size + 'the next visit opens on the photograph of the last one (' + last + ')');
@@ -435,6 +436,7 @@ try {
     await V.page.locator('#app:not([aria-busy]) #main').waitFor(); await V.page.waitForTimeout(600);
     ok(V.path() === '/maslul/' && new URL(V.page.url()).hash === '#/course/apollo' && !V.seen.includes('/account/'), 'the course screen opens after a silent renewal, in place (' + V.seen.join(' > ') + ')');
     ok(counts.renewals > was, 'the token was renewed');
+    ok(!V.refused.length, 'and nothing was asked for before the door was open again (' + V.refused.join(', ') + ')');
     /* the page stayed open while the computer slept, and its cookie ran out: the next file of a course is refused once */
     await V.context.clearCookies({ name: COOKIE }); V.refused.length = 0;
     await V.page.evaluate(() => { location.hash = '#/lesson/ap04/L1'; });
@@ -463,6 +465,26 @@ try {
     const c = await V.door();
     ok(!!c && claimsOf(c.value).exp > now + 3000 && counts.renewals === was + 1, 'and renews itself while the page is open, once');
     ok(!!c && c.sameSite === 'Lax' && c.path === '/', 'the cookie is sent only to this site (SameSite=Lax)');
+    await V.context.close();
+  }
+
+  {
+    /* an address that was opened before: what it reads is asked for while the scripts are still on their way, and every file once (CampusFirst in maslul/index.html) */
+    const V = await open(PEOPLE.dana, { cookie: true }), asked = [], own = '/maslul/data/apollo.json', all = '/maslul/data/catalog.json';
+    await V.context.route(/\/maslul\/app\.js$/, async (r) => { await new Promise((k) => setTimeout(k, 500)); asked.push('app.js'); await r.continue().catch(() => {}); });
+    V.page.on('request', (r) => { const u = new URL(r.url()); if (u.origin === WEB && /\.json$/.test(u.pathname)) asked.push(u.pathname); });
+    const visit = async () => { asked.length = V.refused.length = 0; await V.page.goto('about:blank'); await V.page.goto(WEB + '/maslul/#/course/apollo'); await V.page.locator('#app:not([aria-busy]) #main').waitFor(); await V.page.waitForTimeout(500); await V.page.waitForFunction(() => localStorage.getItem('campus-first') && localStorage.getItem('campus-sync')); return asked.slice(0, asked.indexOf('app.js')); };
+    const times = (u) => asked.filter((x) => x === u).length;
+    const one = await visit();
+    ok(one.join() === all, 'the first time at an address: the list of the courses is asked for at once, and nothing else is known yet (' + one.join(', ') + ')');
+    const two = await visit();
+    ok(two.includes(all) && two.includes(own) && times(all) === 1 && times(own) === 1, 'the next time: all that it read, before the campus itself is here, and each file once (' + two.join(', ') + ')');
+    await V.page.goto('about:blank'); await V.context.clearCookies({ name: COOKIE });      /* a page that is still open would write the cookie again */
+    const three = await visit();
+    ok(!three.length && !V.refused.length && times(all) === 1 && times(own) === 1 && !!(await V.door()), 'after the door has shut: it is opened first, and only then the same files, each once (' + [...three, ...V.refused].join(', ') + ')');
+    await V.page.evaluate(() => { const k = JSON.parse(localStorage.getItem('campus-first')); k.a = 'someone else'; localStorage.setItem('campus-first', JSON.stringify(k)); });
+    const four = await visit();
+    ok(four.join() === all, 'and never what another account read (' + four.join(', ') + ')');
     await V.context.close();
   }
 

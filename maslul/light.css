@@ -66,7 +66,8 @@
   .opt.wrong{background:color-mix(in srgb,var(--coral) 9%,var(--fld));box-shadow:inset 0 0 0 2px var(--coral)}
   .opt[disabled]:not(.right,.wrong){background:none;box-shadow:inset 0 0 0 1px var(--hair)}
   @media (hover:hover){.opt:hover:not([disabled],.sel){background:color-mix(in srgb,var(--ink) 5%,var(--fld));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 34%,transparent)}}      /* lighter than a chosen one: the pointer often stands on an answer of the next question */
-  .own textarea,.in{background:var(--fld)}
+  .own textarea,.in{background-color:var(--fld)}      /* only the colour: a list to pick from keeps its arrow, a darker one on paper */
+  :is(.stf,.dlg) select.in{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233C4152' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
   .iconbtn:not(.sm){background:var(--fld);box-shadow:inset 0 0 0 1.5px var(--line2)}
   /* the schedule of the in-person course: a lecture is white paper too, and every other kind has a tint of its own */
   .t-pink{--k:#C22E77;--ks:#FBE3EF;--ki:#9A1F59}
@@ -78,7 +79,11 @@
   .sc-legend .t-pri .kd{background:var(--fld);box-shadow:inset 0 0 0 1.5px var(--line2)}
   @media (hover:hover){.iconbtn:not(.sm,[disabled]):hover,button.ev.t-pri:hover{background:var(--fld);box-shadow:inset 0 0 0 1.5px var(--ink)}}
   .lk[aria-pressed="true"]>span::after{border-color:var(--d-ink)}
-  .seg button[aria-pressed="true"]:not(.present,.late),.seg button.fx-slide::before{background:var(--fld);box-shadow:0 1px 4px var(--far)}
+  .seg button[aria-pressed="true"],.seg button.fx-slide::before{background:var(--mark,var(--fld));box-shadow:0 1px 4px var(--far)}
+  /* on paper words that are held back by being half transparent are not read any more: they are held back by their colour */
+  .map-l:not(.on){opacity:1}
+  .map-l.on{color:var(--ink)}
+  .rk-row.later{opacity:.82}
   .menu{color-scheme:light;color:var(--ink);box-shadow:0 18px 50px var(--far),inset 0 0 0 1px var(--rim)}      /* also when it opens from the bar over a photograph */
   :is(.sc-pop,dialog.dlg){box-shadow:0 18px 50px var(--far),inset 0 0 0 1px var(--rim)}
   :is(.toast,.adm-tip){box-shadow:0 12px 34px -8px var(--far),inset 0 0 0 1px var(--rim)}
@@ -258,7 +263,9 @@
       &:has(.lks){--lb:calc(var(--barh) + 19svh)}
     }
     #bg.look{height:var(--lk-h);-webkit-mask-image:none;mask-image:none}
-    &:has(.wrap:is(.stf,.adm,.mng)) #bg{display:none}
+    &:has(.wrap:is(.stf,.adm,.mng)):has(#bg>.on) #bg{display:none}
+    /* rows with no background behind their bar: the window goes up and out, that of the sky of "my progress" too, and on the way back it comes down from there (fx.css) */
+    &:has(.wrap):not(:has(#bg>.on)){--lb:0px;#bg>.sky-was{--lb:inherit!important;clip-path:circle(var(--lr) at 50% calc(var(--lb) - var(--lr)))}}
   }
 
   /* ---- a topic: its words on the light side, and the whole other side is the window. Where the window stands: reading.css ---- */

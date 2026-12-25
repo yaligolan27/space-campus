@@ -18,6 +18,7 @@
      - nothing scrolls sideways
      - no button wears the browser's own grey face
      - on a phone, a field to write in has letters of 16 px at least (an iPhone zooms the page into a smaller one)
+     - every word can be read on what it stands on, and a list to pick from has its arrow (tools/faint.mjs)
      - every link stays in the site's one version: the app, the account page, the landing page, the chapter media
        screen of the admins; never a page of the previous version (/apollo/…, /apollo-system/…, /admin/, /old/, /hub/)
    And across screens: the navigation is the same list on every screen of the campus, and on every screen of the system.
@@ -27,6 +28,7 @@ import { createRequire } from 'node:module';
 import { readFile, stat, mkdir } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { FAINT } from './faint.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -136,7 +138,7 @@ async function walk(role, note, width) {
             all('.chs button[data-ch]').map((b) => (sys ? '#/sys' : '#') + '/lesson/' + b.dataset.ch + '/open'), step, exam).map((x) => new URL(x, location.href).href),
       };
     }, phone);
-    const at = who + ' ' + h;
+    const at = who + ' ' + h, faint = await page.evaluate(FAINT);
     if (LIST) console.log('    ' + at + (drawn ? '' : '   NOT DRAWN'));
     check(at + ': drawn', drawn);
     check(at + ': no script errors', errors.length === 0, errors.slice(0, 3).join(' | '));
@@ -158,6 +160,7 @@ async function walk(role, note, width) {
     }
     check(at + ': does not redraw by itself', redraws === 0, redraws + ' redraws');
     check(at + ': nothing scrolls sideways', s.wide <= 1, s.wide + 'px');
+    check(at + ': every word can be read on what it stands on, and every list to pick from has its arrow', !faint.length, faint.slice(0, 5).join(' | '));
     check(at + ': a field to write in has letters of 16 px at least on a phone', !s.small.length, s.small.slice(0, 4).join(', '));
     if (!s.player && !s.first) {
       const k = who + (s.sys ? ' system' : ' campus');

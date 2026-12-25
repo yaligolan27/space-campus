@@ -14,6 +14,7 @@
    Every name, phone and place in this file is made up. */
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
+import { faintInBothModes } from './faint.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
@@ -61,6 +62,9 @@ const shot = async (page, name, full = false) => {
 async function fits(page, label) {
   const d = await page.evaluate(() => ({ w: document.documentElement.scrollWidth, v: window.innerWidth }));
   ok(d.w <= d.v + 1, `${label}: no sideways scrolling (${d.w} > ${d.v})`);
+  if (!label.startsWith('new ')) return;
+  const faint = await faintInBothModes(page);      /* the new screens have a light mode too */
+  ok(!faint.length, `${label}: every word can be read, and every list to pick from has its arrow, in the dark mode and in the light one   ${faint.slice(0, 6).join(' | ')}`);
 }
 const txt = (page) => page.locator('#app').innerText();
 
@@ -113,7 +117,7 @@ try {
   await area.getByPlaceholder('קו רוחב').fill(String(BASE.latitude));
   await area.getByPlaceholder('קו אורך').fill(String(BASE.longitude));
   await area.getByRole('button', { name: 'לקבוע לפי הקואורדינטות' }).click();
-  await area.getByText(/הוגדר · רדיוס 400/).waitFor();
+  await area.getByText(/הוגדר, ברדיוס 400/).waitFor();
   ok(!(await pa.content()).includes(String(BASE.latitude)), 'the base point is not kept anywhere on the page after it is set');
 
   await pa.goto(WEB + '/apollo-system/staff/#team');
@@ -532,7 +536,7 @@ try {
   await pa.locator('.req', { hasText: 'רוני גולן' }).getByRole('button', { name: 'לאשר כמפקד/ת' }).click();
   await pa.locator('dialog').getByRole('button', { name: 'לצרף לסגל' }).click();
   await pa.locator('.req', { hasText: 'רוני גולן' }).waitFor({ state: 'detached' });
-  ok(/צורף\/ה לסגל · מפקד\/ת אישי\/ת/.test(await txt(pa)), 'admin: approves a commander; the handled list says the person joined the staff');
+  ok(/צורף\/ה לסגל, מפקד\/ת אישי\/ת/.test(await txt(pa)), 'admin: approves a commander; the handled list says the person joined the staff');
   await pa.locator('.req', { hasText: 'גיל רמון' }).getByRole('button', { name: 'לאשר כמרצה' }).click();
   await pa.locator('dialog').getByRole('button', { name: 'לצרף לסגל' }).click();
   await pa.locator('.req', { hasText: 'גיל רמון' }).waitFor({ state: 'detached' });

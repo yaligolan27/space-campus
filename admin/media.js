@@ -177,7 +177,7 @@
     return h('span', { class: 'chip' + (warn ? ' warn' : has ? ' ok' : '') },
       has ? h('span', { 'aria-hidden': 'true' }, '✓ ') : null, KINDS[kind],
       h('span', { class: 'vh' }, has ? (warn ? ': הועלה, בלי זמני נושאים' : ': הועלה') : ': חסר'),
-      warn ? h('span', { 'aria-hidden': 'true' }, ' · בלי נושאים') : null);
+      warn ? h('span', { 'aria-hidden': 'true' }, ', בלי נושאים') : null);
   }
   function chapterItem(ch) {
     var open = state.open === ch.id, m = state.media[ch.id] || {};
@@ -231,7 +231,7 @@
     return h('div', { class: 'm-copy-box' }, h('div', { class: 'm-copy-head' }, h('b', null, label), b), ta);
   }
   function sheetBox(ch) {
-    var s = state.sheet, p = prompts(ch), name = (s.notebook_name || s.name) + ' · פרק ' + ch.n + ': ' + ch.title;
+    var s = state.sheet, p = prompts(ch), name = (s.notebook_name || s.name) + ', פרק ' + ch.n + ': ' + ch.title;
     var key = 'campus-media-sheet-open', open = false;
     try { open = localStorage.getItem(key) !== '0' && !((state.media[ch.id] || {}).podcast && (state.media[ch.id] || {}).slides && (state.media[ch.id] || {}).notebook); } catch (e) { open = true; }
     var d = h('details', { class: 'm-sheet', open: open, on: { toggle: function () { try { localStorage.setItem(key, d.open ? '1' : '0'); } catch (e) { /* מצב פרטי */ } } } },
@@ -320,7 +320,7 @@
     });
     return b;
   }
-  function meta(parts) { return h('p', { class: 'm-meta' }, parts.filter(Boolean).join(' · ')); }
+  function meta(parts) { return h('p', { class: 'm-meta' }, parts.filter(Boolean).join(', ')); }
 
   // ---------------------------------------------------------------- פודקאסט
   var audio = null;
@@ -610,11 +610,11 @@
     status.textContent = done ? 'עלה ✓' : it.state === 'fail' ? it.msg : p === 'replace' ? '' : p;
     var row = h('li', { class: 'm-bk-row' + (done ? ' done' : '') });
     var info = h('div', { class: 'm-bk-file' }, h('b', { dir: 'auto' }, it.file.name),
-      h('span', null, (it.kind ? KINDS[it.kind] : 'לא יעלה') + (it.file.size ? ' · ' + size(it.file.size) : '')));
+      h('span', null, (it.kind ? KINDS[it.kind] : 'לא יעלה') + (it.file.size ? ', ' + size(it.file.size) : '')));
     var sel = h('select', { class: 'm-in', 'aria-label': 'לאיזה פרק שייך ' + it.file.name, disabled: done || !it.kind,
       on: { change: function () { it.ch = chapter(sel.value); it.replace = false; it.state = ''; drawBulk(); } } },
       h('option', { value: '' }, 'לבחור פרק…'),
-      chapters().map(function (c) { return h('option', { value: c.id, selected: it.ch === c }, 'פרק ' + c.n + ' · ' + c.title); }));
+      chapters().map(function (c) { return h('option', { value: c.id, selected: it.ch === c }, 'פרק ' + c.n + ': ' + c.title); }));
     add(row, [info, sel]);
     if (p === 'replace') {
       var box = h('input', { type: 'checkbox', on: { change: function () { it.replace = box.checked; drawBulk(); } } });

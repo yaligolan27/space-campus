@@ -753,7 +753,7 @@ const kept5 = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('cam
   check('the reminder: the hour that was chosen, in the calendar of the learner, with the way to the practice of the campus', /T073000\//.test(g) && /קמפוס חלל/.test(g) && /maslul\/#\/practice&/.test(g) && /07:30/.test(await rem.locator('summary').innerText()) && (await kept5(page)).r === '07:30', g);
   const [ics] = await Promise.all([page.waitForEvent('download'), rem.locator('[data-rv="ics"]').click()]);
   const file = await readFile(await ics.path(), 'utf8');
-  check('or a file for any other calendar', /DTSTART:\d{8}T073000/.test(file) && /SUMMARY:תרגול יומי · קמפוס חלל/.test(file) && /URL:.*#\/practice\r/.test(file) && !/אפולו/.test(file), file);
+  check('or a file for any other calendar', /DTSTART:\d{8}T073000/.test(file) && /SUMMARY:תרגול יומי בקמפוס חלל/.test(file) && /URL:.*#\/practice\r/.test(file) && !/אפולו/.test(file), file);
   await done('settings, practice');
 }
 /* a value that is not one of the choices is the ordinary one */
