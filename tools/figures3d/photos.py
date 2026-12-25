@@ -13,7 +13,9 @@ python3 -I photos.py limb              the right edge of the Sun, for a drawing 
 python3 -I photos.py planets           the eight planets in one row, in their order from the Sun, which shines from the left: planets
 python3 -I photos.py orbit             everything a mirror in orbit can show: the Earth from 700 km, its edge and dark space: sky-orbit
 python3 -I photos.py bay fetch         two satellite pictures of Monterey Bay from the same day, out of NASA's map service into FIG_IN
-python3 -I photos.py bay               the two joined, the sharp one in the natural colours of the other: see-bay"""
+python3 -I photos.py bay               the two joined, the sharp one in the natural colours of the other: see-bay
+python3 -I photos.py jobs              eight jobs of the engines of a satellite, from the launch to the end: job-<name>
+python3 -I photos.py things            familiar things to measure a speed and a force with, in one row of squares: things"""
 import io, math, os, sys
 import numpy as np
 from PIL import Image, ImageCms, ImageDraw, ImageFilter, ImageOps
@@ -175,4 +177,31 @@ def bay(how=''):
     c = true ** 2.2 * (1 - sea[..., None]) + calm ** 2.2 * sea[..., None]; c = c * fine[..., None] * np.array([1.0, 1.05, 1.13]); c = np.clip(1 - np.exp(-c * 4.0), 0, 1) ** (1 / 2.05)
     Image.fromarray((c * 255).astype(np.uint8)).resize((1000, 1000), Image.LANCZOS).save(OUT + 'see-bay.png')
 
-if __name__ == '__main__': {'orbit': orbit, 'limb': limb, 'planets': planets, 'bay': lambda: bay(*sys.argv[2:3]), 'sky': sky, 'places': lambda: places(float(sys.argv[2])), 'drift': drift, 'chamber': chamber, 'field': field, 'edge': edge, 'engines': engines, 'hills': hills, 'clouds': clouds, 'sun': sun}[sys.argv[1]]()
+# ---------------------------------------------------------------- the eight jobs of propulsion, and familiar things to measure them with
+def part(f, x, y, w, size, colours=True):
+    """a piece of a photograph: its middle (x, y) and its width w, in shares of the photograph"""
+    a = ImageOps.exif_transpose(Image.open(IN + f)); icc = a.info.get('icc_profile'); a = a.convert('RGB'); W = w * a.width; H = W * size[1] / size[0]; l = min(max(0, x * a.width - W / 2), a.width - W); t = min(max(0, y * a.height - H / 2), a.height - H)
+    return srgb(a.resize(size, Image.LANCZOS, (l, t, l + W, t + H)), icc)
+
+JOBS = {'launch': ('NHQ202211160203', .585, .5, .72), 'rise': ('9301572', .50, .5, .876), 'free': ('S83-35764', .5, .40, .90), 'drag': ('iss074e0103137', .444, .5, .888),
+        'dodge': ('s89e5190', .54, .5, .888), 'turn': ('iss070e022098', .625, .5, .748), 'burn': ('iss040e098592', .52, .5, .88)}
+def jobs(size=(1000, 750)):
+    for n, (f, x, y, w) in JOBS.items(): part(f + '.jpg', x, y, w, size).save(OUT + 'job-' + n + '.png'); print(n)
+    # no photograph shows a satellite in the high orbit: the Earth as a satellite there really saw it, and in front of it the relay satellite of craft.py, whose dishes face the Earth
+    k = size[0] / 450; W, H = size[0] * 2, size[1] * 2; a = Image.new('RGB', (W, H), (4, 5, 9)); r = round(158 * k); e = Image.open(IN + 'GSFC_20171208_Archive_e002012.jpg').convert('RGB'); q = e.width / 700
+    e = e.crop([round(v * q) for v in (41.5, 53.5, 658.5, 670.5)]).resize((2 * r, 2 * r), Image.LANCZOS); m = Image.new('L', (2 * r, 2 * r)); ImageDraw.Draw(m).ellipse((3, 3, 2 * r - 4, 2 * r - 4), fill=255)
+    a.paste(e, (round(672 * k) - r, round(228 * k) - r), m.filter(ImageFilter.GaussianBlur(1.6))); g = Image.open(OUT + 'craft-geo.png').convert('RGBA'); w = round(640 * k)
+    g = g.resize((w, round(w * g.height / g.width)), Image.LANCZOS).rotate(-38, Image.BICUBIC, expand=True); a.paste(g, (round(330 * k) - g.width // 2, round(396 * k) - g.height // 2), g); a.resize(size, Image.LANCZOS).save(OUT + 'job-stay.png'); print('stay')
+
+THINGS = [('KSC-2014-2853', .425, .60, .56), ('as11-40-5877', .515, .66, .40), ('2010-3865', .50, .735, .64), ('ED08-0306-131', .50, .50, .76), ('as11-44-6642', .47, .52, .74), ('s82e5937', .60, .47, .50),
+          ('KSC-2014-4339', .513, .475, .17), None, ('iss038e042112', .52, .545, .33)]
+def things(n=176):
+    """a tortoise, a footprint, a car, a jumbo jet, a spacecraft around the Moon, a telescope around the Earth, a bee, a sheet of paper, an apple"""
+    row = Image.new('RGB', (n * len(THINGS), n))
+    for i, t in enumerate(THINGS):
+        if t: b = part(t[0] + '.jpg', t[1], t[2], t[3], (n, n))
+        else: b = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'campus', 'assets', 'ground', 'desk-sheet.webp')).convert('RGB'); c = min(b.size); b = b.crop(((b.width - c) // 2, (b.height - c) // 2, (b.width + c) // 2, (b.height + c) // 2)).resize((n, n), Image.LANCZOS)
+        row.paste(b, (i * n, 0))
+    row.save(OUT + 'things.png'); print(row.size)
+
+if __name__ == '__main__': {'orbit': orbit, 'limb': limb, 'planets': planets, 'bay': lambda: bay(*sys.argv[2:3]), 'sky': sky, 'places': lambda: places(float(sys.argv[2])), 'drift': drift, 'chamber': chamber, 'field': field, 'edge': edge, 'engines': engines, 'hills': hills, 'clouds': clouds, 'sun': sun, 'jobs': jobs, 'things': things}[sys.argv[1]]()
