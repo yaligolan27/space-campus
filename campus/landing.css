@@ -89,6 +89,10 @@ a{color:inherit}
 .first h1{animation:rise .7s var(--out) both}
 .first .row{animation:rise-s .6s .13s var(--out) both}
 .first .iss{animation:arrive 2s .1s var(--out) both}
+/* on a weak line a picture comes whole, not strip after strip: the head of the page marks each one that is here */
+.js .iss:not(.here){animation-play-state:paused}
+.js .still img,.js .lbar .emblems img{transition:opacity .3s var(--out)}
+.js .still img:not(.here),.js .lbar .emblems img:not(.here){opacity:0}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}
 @keyframes rise-s{from{opacity:0;transform:translateY(9px)}}
 @keyframes arrive{from{opacity:0;translate:-54px 40px}}

@@ -455,8 +455,8 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 .full .les-front{position:fixed;inset:0;align-self:stretch;height:auto;pointer-events:auto;display:flex;flex-direction:column;background:var(--bg);padding:calc(56px + env(safe-area-inset-top,0px)) env(safe-area-inset-right,0px) max(10px,env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px)}
 .full .les-front::after{display:none}
 .full .les-stage{position:static;flex:1 1 0;width:100%;min-height:0;height:auto}
-.full .les-shut{position:absolute;top:calc(6px + env(safe-area-inset-top,0px));inset-inline-start:max(12px,env(safe-area-inset-right,0px));display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;border:0;background:none;color:var(--ink);font-size:17px;font-weight:500}
-html:not(.fx-key) .les-shut:focus-visible{outline:none}      /* opened by hand: the frame round it is for who came with the keys */
+.full .les-shut,.zm-x{position:absolute;top:calc(6px + env(safe-area-inset-top,0px));inset-inline-start:max(12px,env(safe-area-inset-right,0px));display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;border:0;background:none;color:var(--ink);font-size:17px;font-weight:500}
+html:not(.fx-key) :is(.les-shut,.zm-x):focus-visible{outline:none}      /* opened by hand: the frame round it is for who came with the keys */
 .full .les-mini:not(:empty){flex:none;display:block;min-height:calc(var(--n)*50px + 12px);margin:0;padding:2px 20px 10px;font-size:17px}
 .full .les-mini .won{align-items:flex-start;padding-top:8px;font-size:16px;line-height:1.4}      /* solved: why it is so stands in the room of what was asked, and nothing above it moves */
 .full .les-mini .won p{margin:0}
@@ -475,4 +475,35 @@ html:not(.fx-key) .les-shut:focus-visible{outline:none}      /* opened by hand: 
   .full .les-mini li{gap:7px;min-height:22px;white-space:nowrap}
   .full .les-mini i{width:18px;height:18px}
   .full .les-mini .won{align-items:center;line-height:1.3;white-space:normal}
+}
+
+/* ---- a photograph on the whole screen (zoom() in lesson.js) ----
+   .les-open is the small one, beside words that are read: all of it is pressed, and the sign in its corner is the one of a simulation.
+   .les-zoom is the large one. It fills the screen, so on a phone the finger goes along it, and a whole globe stands whole on a wide
+   screen. It is always in the night: the words on it stand on its own shade. */
+.les-open{position:relative;display:block;width:100%;padding:0;border:0;border-radius:14px;background:none;color:#EEF2FA;cursor:zoom-in}
+.les-scene>.les-open{display:none}
+.les .les-open .ic{position:absolute;inset-inline-end:8px;bottom:8px;box-sizing:border-box;width:34px;height:34px;padding:8px;border-radius:50%;background:rgba(2,4,11,.58)}
+.les .les-open:active .ic{transform:scale(.9)}
+.les .les-pics .ic{display:none}
+.les-pics .les-open{border-radius:8px}
+@media (hover:hover){.les .les-open:not(:hover,:focus-visible) .ic{opacity:0}}
+.les-zoom{position:fixed;inset:0;z-index:45;overflow:hidden;background:#02040B;color:var(--ink);color-scheme:dark}
+.les-zoom[hidden]{display:none}
+.les-zoom:not(.on){pointer-events:none}
+.les-zoom::before{content:"";position:absolute;inset:0 0 auto;z-index:1;height:calc(104px + env(safe-area-inset-top,0px));background:linear-gradient(rgba(2,4,11,.66),rgba(2,4,11,0));pointer-events:none}
+.les-zoom.whole{background:#000}
+.zm-w{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;direction:ltr;scrollbar-width:none;cursor:zoom-out}
+.zm-w::-webkit-scrollbar{display:none}
+.zm-i{position:relative;width:max(100vw,100dvh*var(--ar,1.6));height:max(100dvh,100vw/var(--ar,1.6));overflow:hidden}
+.zm-i :is(img,.depth){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.zm-i .depth:not(.on){opacity:0}
+.zm-c{position:absolute;inset:auto 0 0;z-index:1;margin:0;padding:88px max(20px,env(safe-area-inset-right,0px)) calc(22px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));background:linear-gradient(rgba(2,4,11,0),rgba(2,4,11,.62) 44%,rgba(2,4,11,.84));font-size:clamp(17px,1.35vw,20px);line-height:1.5;pointer-events:none}
+.zm-c span{display:block;max-width:62ch;text-wrap:pretty}
+.zm-c small{display:inline-block;font-size:.88em;color:var(--ink2)}
+.zm-x{z-index:2}
+@media (min-width:761px) and (min-aspect-ratio:1/1){
+  .zm-c{padding:120px clamp(28px,4vw,60px) 34px}
+  .zm-x{top:18px;inset-inline-start:clamp(22px,3.6vw,54px)}
+  .whole .zm-i{width:min(100vw,100dvh*var(--ar));height:min(100dvh,100vw/var(--ar));margin:auto}
 }

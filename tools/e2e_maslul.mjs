@@ -24,6 +24,7 @@
     5f. the three ways to read a topic (a study page, an article, the whole screen), the list beside the words that closes, and
         the light mode: whatever is picked, the reader stays at the same words
     5g. what stands beside the words: the caption of a simulation, and a step that has no picture of its own
+    5h. on the whole screen and back: a photograph that was pressed, a simulation on a phone, and the way back of the browser
      6. the practice exam of a chapter: from 70, the result kept, how every topic went, the round on what was missed,
         "מבחן תרגול" and "תוצאה", never "ציון"
      7. the daily practice of the campus: before any topic, with questions waiting, done for today, five more on request
@@ -1234,6 +1235,14 @@ if (on('5f', 'how a topic is read, and the light mode')) {
   }
 }
 
+/* the first step that opens with a photograph of its own, and has a simulation after it */
+const firstShot = async () => {
+  for (const e of OTHERS) for (const f of await readdir(join(ROOT, 'maslul/lessons', e.id))) {
+    const D = await LES(f.replace('.json', ''));
+    for (const [L, T] of Object.entries(D.topics)) for (const [i, x] of T.parts.entries()) { const m = x.m[0]; if (D.photos[m.pic] && x.m.some((y) => y.v)) return { D, L, m, at: '#/lesson/' + D.id + '/' + L + '/s' + (i + 1) }; }
+  }
+};
+
 /* ---------- 5g. what stands beside the words ---------- */
 /* Under a simulation that stands beside a text there is its caption: what is seen in it, and what each of its colours is. Where the
    simulation has no room for it, in an article on a phone, the caption stands under it in the text. Beside the words of a study page
@@ -1293,18 +1302,14 @@ if (on('5g', 'what stands beside the words')) {
     await v.ctx.close();
   }
   /* a photograph: what is seen in it, and who took it, under it. On the whole screen, and in the small picture of a phone, there is none */
-  let shot = null;
-  for (const e of OTHERS) for (const f of await readdir(join(ROOT, 'maslul/lessons', e.id))) {
-    const D = await LES(f.replace('.json', '')); if (shot || !Object.keys(D.photos).length) continue;
-    for (const [L, T] of Object.entries(D.topics)) T.parts.forEach((x, i) => { const m = x.m[0]; if (!shot && D.photos[m.pic] && T.parts[i].m.some((y) => y.v)) shot = { D, L, m, at: '#/lesson/' + D.id + '/' + L + '/s' + (i + 1) }; });
-  }
+  const shot = await firstShot();
   for (const [r, width, height, under] of [['page', 1342, 780, 1], ['page', 1295, 600, 1], ['page', 390, 844, 0], ['full', 1342, 780, 0], ['article', 1342, 780, 2], ['article', 390, 844, 2]]) {
     const v = await open('/maslul/' + shot.at, { width, height, store: store(r) }), p = v.page, w = 'a photograph, ' + r + ', ' + width + ' on ' + height + ': ', line = norm(shot.D.photos[shot.m.pic][0]);
     await inLesson(p); await LS.still(p); await p.waitForTimeout(900);
     const o = await p.evaluate(() => {
       const all = { opacityProperty: true, visibilityProperty: true }, q = (s) => document.querySelector(s), box = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); };
       const c = q('.les-cap'), im = q('.les-bg img');
-      return { cap: c.checkVisibility(all) ? c.innerText : '', at: box(c), pic: box(q('.les-bg')), src: im && im.getAttribute('src'), figs: [...document.querySelectorAll('.les-ph')].map((f) => [f.firstChild.getAttribute('src'), (f.querySelector('figcaption') || { innerText: '' }).innerText]) };
+      return { cap: c.checkVisibility(all) ? c.innerText : '', at: box(c), pic: box(q('.les-bg')), src: im && im.getAttribute('src'), figs: [...document.querySelectorAll('.les-ph')].map((f) => [f.querySelector('img').getAttribute('src'), (f.querySelector('figcaption') || { innerText: '' }).innerText]) };
     });
     if (under === 1) check(w + 'its line stands under it, inside the window', o.src === shot.m.pic && norm(o.cap).startsWith(line) && /צילום: \S/.test(norm(o.cap)) && o.at[1] >= o.pic[3] + 6 && o.at[3] <= height - 4 && o.at[0] >= o.pic[0] && o.at[2] <= o.pic[2], J(o));
     else if (under === 2) check(w + 'every photograph has its line', o.figs.some((x) => x[0] === shot.m.pic) && o.figs.every(([src, t]) => !shot.D.photos[src] || norm(t).startsWith(norm(shot.D.photos[src][0]))), J(o.figs));
@@ -1327,6 +1332,72 @@ if (on('5g', 'what stands beside the words')) {
   {
     const heads = []; for (const e of [CATALOG.find((x) => x.id === 'apollo'), ...OTHERS]) for (const f of await readdir(join(ROOT, 'maslul/lessons', e.id))) heads.push(...(await readFile(join(ROOT, 'maslul/lessons', e.id, f), 'utf8')).matchAll(/<b class=\\"xa-l\\">([^<]*)<\/b> <b class=\\"xa-h\\">([^<]*)</g));
     check('the heading of a remark: no full stop, and its name is not said twice', heads.length > 20 && heads.every((x) => !/\.$/.test(x[2]) && x[2].indexOf(x[1]) < 0), J([heads.length, heads.filter((x) => /\.$/.test(x[2]) || x[2].indexOf(x[1]) >= 0).slice(0, 3).map((x) => x[2])]));
+  }
+}
+
+/* ---------- 5h. on the whole screen, and back ---------- */
+/* Beside a text a photograph is small. A press opens it over the whole screen, with its whole credit; another press, Escape or the way
+   back of the browser returns to the words, and they did not move meanwhile. The same way back closes a simulation that a phone shows
+   on the whole screen. Only the next one leaves the topic, and nothing is left behind in the history. */
+if (on('5h', 'on the whole screen, and back')) {
+  const J = JSON.stringify, shot = await firstShot(), credit = shot.D.photos[shot.m.pic], home = '#/course/' + CATALOG.find((x) => shot.D.id.indexOf(x.prefix || '\0') === 0).id;
+  const big = (p) => p.evaluate(() => {
+    const z = document.querySelector('.les-zoom'); if (!z) return { hash: location.hash };      /* the topic was left */
+    const i = z.querySelector('img'), r = i && i.getBoundingClientRect(), w = z.querySelector('.zm-w'), on = z.checkVisibility();
+    return { on, src: on && i ? i.getAttribute('src') : '', all: !!r && r.left <= 0 && r.top <= 0 && r.right >= innerWidth && r.bottom >= innerHeight, goes: [w.scrollLeft, w.scrollWidth - w.clientWidth, w.scrollHeight - w.clientHeight], cap: z.querySelector('.zm-c').textContent, still: document.querySelector('.les-page').inert,
+      at: document.querySelector('.les-roll').scrollTop, hash: location.hash, hand: document.activeElement.className };
+  });
+  const enter = async (hash, o) => { const v = await open('/maslul/' + home, o), p = v.page; await p.evaluate((h) => { location.hash = h; }, hash); await inLesson(p); await LS.still(p); await p.waitForTimeout(900); return v; };
+  const back = async (p) => { await p.goBack(); await p.waitForTimeout(350); };
+  for (const [r, width, height, m] of [['page', 1342, 780, 'light'], ['page', 390, 844, 'dark'], ['article', 1342, 780, 'dark'], ['article', 360, 640, 'light']]) {
+    const v = await enter(shot.at, { width, height, store: { 'etz7-state:solo': partway(), 'campus:look': J({ r, m }) } }), p = v.page, w = 'a photograph, ' + r + ', ' + width + ' on ' + height + ': ', phone = width < 700;
+    const small = p.locator(r === 'page' ? '.les-scene>.les-open' : '.les-ph .les-open').first(), sign = () => small.locator('.ic').evaluate((e) => +getComputedStyle(e).opacity);
+    await small.scrollIntoViewIfNeeded(); await LS.still(p); await p.waitForTimeout(800);
+    const a = await big(p), from = r === 'page' ? shot.m.pic : await small.getAttribute('data-zoom');
+    check(w + (phone ? 'the sign that it opens is on it' : 'the sign that it opens comes with the mouse'), phone ? await sign() === 1 : await sign() === 0 && (await small.hover(), await p.waitForTimeout(300), await sign() === 1));
+    await small.click(); await p.waitForTimeout(300); const b = await big(p);
+    check(w + 'a press opens the same photograph over the whole screen, and the words wait under it', !a.on && b.on && b.src === from && b.all && b.still && b.hash === a.hash && b.hand === 'zm-x', J([a, b]));
+    if (r === 'page') check(w + 'with its line and its whole credit, in the colours of the night', norm(b.cap) === norm(credit[0]) + ' צילום: ' + norm(credit[1]) && !(await faint(p)).length, J([b.cap, credit]));
+    if (phone) {
+      await p.evaluate(() => { document.querySelector('.zm-w').scrollLeft = 1e5; }); const c = await big(p);
+      check(w + 'it opens at its middle, and the finger goes along it to its end', Math.abs(b.goes[0] - b.goes[1] / 2) < 2 && b.goes[1] > width && c.goes[0] >= c.goes[1] - 1 && c.all, J([b.goes, c.goes]));
+    }
+    await p.keyboard.press('Escape'); await p.waitForTimeout(300); const d = await big(p);
+    check(w + 'Escape returns to the words, where they were, and to the photograph that was pressed', !d.on && !d.still && d.at === a.at && d.hash === a.hash && d.hand === 'les-open', J([a, d]));
+    await small.click(); await p.waitForTimeout(300); await p.locator('.zm-w').click({ position: { x: width / 2, y: height / 2 } }); await p.waitForTimeout(300); const e = await big(p);
+    check(w + 'and so does a press on it', !e.on && !e.still && e.at === a.at, J(e));
+    await small.click(); await p.waitForTimeout(300); const f = await big(p); await back(p); const g = await big(p);
+    check(w + 'the way back of the browser closes it, and the topic stays', f.on && !g.on && !g.still && g.at === a.at && g.hash === a.hash, J([f, g]));
+    await small.click(); await p.waitForTimeout(300); await p.reload(); await inLesson(p); await p.waitForTimeout(900); const k = await big(p);
+    check(w + 'loaded again while it was open: the topic, without it', !k.on && !k.still && k.hash === a.hash, J(k));
+    await back(p); check(w + 'and the next way back leaves the topic: nothing was left behind', await p.evaluate(() => location.hash) === home, await p.evaluate(() => location.hash));
+    check(w + 'no errors', !v.errors.length, v.errors.slice(0, 3).join(' | '));
+    await v.ctx.close();
+  }
+  /* over the whole screen as a way to read there is nothing to open: the photograph is large already */
+  {
+    const v = await enter(shot.at, { width: 1342, height: 780, store: { 'etz7-state:solo': partway(), 'campus:look': J({ r: 'full' }) } });
+    check('a photograph, full: there is nothing to press on it', await v.page.locator('.les-open:visible').count() === 0);
+    await v.ctx.close();
+  }
+  /* the list at the end of a chapter */
+  {
+    const v = await enter('#/lesson/' + shot.D.id + '/sum', { width: 1342, height: 780, store: { 'etz7-state:solo': partway(), 'campus:look': J({ r: 'page' }) } }), p = v.page, one = p.locator('.les-pics .les-open').nth(1);
+    await p.evaluate(() => { document.querySelector('.les-pics').closest('details').open = true; }); await one.scrollIntoViewIfNeeded(); await LS.still(p); await p.waitForTimeout(500); await one.click(); await p.waitForTimeout(300);
+    const a = await big(p); check('the photographs of a chapter: each of them opens', a.on && a.all && a.src === await one.getAttribute('data-zoom') && norm(a.cap) === norm(await p.locator('.les-pics li').nth(1).locator('p').textContent()), J(a));
+    await v.ctx.close();
+  }
+  /* a simulation, which a phone shows on the whole screen when it is touched */
+  for (const r of ['page', 'article']) {
+    const v = await enter(lessonHash(ch2, ch2.lessons[2]) + '/s2', { width: 390, store: { 'etz7-state:solo': partway(), 'campus:look': J({ r }) } }), p = v.page, w = 'a simulation on a phone, ' + r + ': ';
+    const full = () => p.locator('.les-page.full').count(), hash = await p.evaluate(() => location.hash);
+    const press = async () => { await p.frameLocator(r === 'page' ? '.les-stage' : '.les-fig.on iframe').first().locator('figure.on .dk-open').first().click(); await p.waitForTimeout(400); return full(); };
+    if (r === 'article') await p.waitForSelector('.les-fig.on', { timeout: 15000 });
+    const a = await press(); await back(p); const b = await full(), c = await press(); await p.locator('.les-shut').click(); await p.waitForTimeout(400); const d = await full();
+    check(w + 'the way back of the browser closes it and the topic stays, and so does its own button', a === 1 && b === 0 && c === 1 && d === 0 && await p.evaluate(() => location.hash) === hash, J([a, b, c, d]));
+    await back(p); check(w + 'and the next way back leaves the topic', await p.evaluate(() => location.hash) === home, await p.evaluate(() => location.hash));
+    check(w + 'no errors', !v.errors.length, v.errors.slice(0, 3).join(' | '));
+    await v.ctx.close();
   }
 }
 

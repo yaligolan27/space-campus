@@ -160,6 +160,7 @@
     ap13: '<path d="M4 20h16M8 20l2.5-6M16 20l-2.5-6"/><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0z"/><path d="M12 10.5 18.5 4M16 3.5h3v3"/>'
   };
   IC.x = '<path d="M6 6l12 12M18 6 6 18"/>';
+  IC.grow = '<path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/>';      /* on the whole screen: the same sign as on a simulation (deck() in engine/campus.js) */
   IC.view = '<path d="m10.5 4.5 10.3 15M20.3 4.5v2.4c0 2.5-1.1 4-3.4 5.3M11 19.5v-2.4c0-2.5 1-4 3-5.4M2.6 11.5l5.5 8M7.8 11.5v1.2c0 1.4-.6 2.2-1.8 2.9M2.9 19.5v-1.2c0-1.4.5-2.2 1.6-3"/>';      /* two letters, a small one and a large one: how the text is shown */
   IC.bulb = '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.3 1.1 2.2h5c0-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3z"/>';
   IC.list = '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>';

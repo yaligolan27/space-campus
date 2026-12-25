@@ -105,6 +105,7 @@
 .doc:not([data-k]) .les-scene{opacity:0;visibility:hidden}      /* until it is known which passage is read: over a film it would only flash */
 .les>.doc .les-bg{inset:0;width:auto;height:auto;border-radius:14px;overflow:hidden;box-shadow:0 8px 28px var(--drop)}
 .doc:not(.photo,.shut) .les-bg{opacity:0}      /* a simulation that is still on its way: nothing stands in its place */
+.doc.photo:not(.art,.shut) .les-scene>.les-open{display:block;position:absolute;inset:0;height:100%;pointer-events:auto}      /* a press opens it on the whole screen */
 .doc.full .les-scene{display:none}
 .les-cap{display:none;position:absolute;margin:0;font-size:14.5px;line-height:1.5;color:var(--mut);text-wrap:pretty}
 .doc:not(.photo) .les-cap,.doc.shut .les-cap{opacity:0}
@@ -118,7 +119,7 @@
   }
   .doc:not(.full) .les-stage,.doc:not(.art) .les-scene{inset-inline:calc(var(--lc) + var(--fx)) auto;inset-block:var(--ft) auto;width:var(--fg);height:var(--fh)}
   .doc .les-scene{--bh:min(100% - 156px,var(--fg)*.8)}      /* the height of a photograph: under it there is room for what it says */
-  .les>.doc .les-bg{height:var(--bh);margin-block:auto}
+  .les>.doc .les-scene>.les-bg,.doc.photo:not(.art,.shut) .les-scene>.les-open{height:var(--bh);margin-block:auto}
   .doc:not(.art) .les-cap{display:block;inset:calc(50% + var(--bh)/2 + 12px) 0 auto}
   .doc:is([data-k="film"],[data-k="plan"],[data-k="map"]):not(.shut) .les-scene{opacity:0;visibility:hidden}      /* the film and the map have the whole width */
   .doc{

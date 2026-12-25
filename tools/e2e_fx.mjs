@@ -14,7 +14,8 @@
         screen has no sound button of its own, the settings screen has the one switch
      8. the small motions: an entrance only for a move by hand (not on the keyboard, not on load), a round window that opens
         into its photograph, a bar only when it grew, windows and panels that open, close for real and do not open twice, a
-        lesson that rolls to the next passage and not with a key, none of it with "reduce motion"
+        lesson that rolls to the next passage and not with a key, a photograph that grows out of its place beside the words and
+        goes back into it, none of it with "reduce motion"
      9. the depth of the photographs (maslul/depth.js): it comes after the photograph and stands exactly on it, the camera goes with
         the mouse and with the scroll, nothing is drawn while nothing moves; none without a graphics card, on a screen with no
         photograph, or with "reduce motion"; a driver that stopped leaves the photograph
@@ -113,6 +114,9 @@ const heard = (page, k) => page.waitForFunction((k) => window.CampusFx.log[windo
 /* the photograph of a screen: shut (it is in its window), and whether it is still on its way there */
 const lid = (page, host) => page.evaluate((h) => { const e = document.querySelector(h); return { shut: e.getAttribute('data-lid') === 'shut', moving: e.getAnimations().map((a) => a.transitionProperty).sort() }; }, host);
 const lesson = '#/lesson/' + ch2.id + '/L3', STEPS = JSON.parse(await readFile(join(ROOT, 'maslul/lessons/apollo/' + ch2.id + '.json'), 'utf8')).topics.L3.parts.length;
+/* a step with no picture of its own: beside its words stands the photograph of the chapter */
+let bare = '';
+for (const c of C.chapters) for (const [k, T] of Object.entries(JSON.parse(await readFile(join(ROOT, 'maslul/lessons/apollo/' + c.id + '.json'), 'utf8')).topics)) { const i = T.parts.findIndex((x) => !x.m.some((m) => m.v || m.on)); if (!bare && i >= 0) bare = '#/lesson/' + c.id + '/' + k + '/s' + (i + 1); }
 /* another step of the topic, as a link in the contents opens it */
 async function toStep(page, n) { await page.evaluate((h) => { location.hash = h; }, lesson + '/s' + n); await page.waitForSelector(READ, { state: 'attached', timeout: 15000 }); await tick(page, 60); await still(page); }
 
@@ -323,6 +327,38 @@ if (want(8)) {
   await v.ctx.close();
 }
 
+/* a small photograph beside the words that was pressed: it grows out of its place, and at the first moment and the last it lies exactly
+   on the small one. far: how far the edges of what is seen, and of the photograph itself, are from it */
+if (want(8)) {
+  const small = '.les-scene>.les-open', v = await open(bare), p = v.page;
+  const ways = async () => (await moving(p, '.les-zoom, .zm-i')).sort().join(), press = (q) => p.locator(q).click(), shown = () => p.locator('.les-zoom').isVisible();
+  const at = (t) => p.evaluate(([q, t]) => {
+    const z = document.querySelector('.les-zoom'), i = z.querySelector('img'), s = document.querySelector(q), a = s.getBoundingClientRect(), b = i.getBoundingClientRect(), l = document.getAnimations().filter((x) => x.effect.target.closest('.les-zoom'));
+    if (t != null) l.forEach((x) => { x.pause(); x.currentTime = t; });
+    const n = getComputedStyle(z).clipPath.split('round')[0].match(/[\d.]+(?=px)/g).map(Number), c = [n[0], n[1] ?? n[0], n[2] ?? n[0], n[3] ?? n[1] ?? n[0]], k = Math.max(a.width / i.naturalWidth, a.height / i.naturalHeight), r = i.getBoundingClientRect();
+    const out = { clip: c.map(Math.round), far: Math.round(Math.max(...[a.top, innerWidth - a.right, innerHeight - a.bottom, a.left].map((x, j) => Math.abs(x - c[j])), Math.abs(r.width - i.naturalWidth * k), Math.abs(r.left + r.width / 2 - a.left - a.width / 2), Math.abs(r.top + r.height / 2 - a.top - a.height / 2))) };
+    if (t != null) l.forEach((x) => x.play()); return out;
+  }, [small, t]);
+  await p.waitForSelector(READ, { state: 'attached', timeout: 15000 }); await p.locator(small).waitFor(); await tick(p, 900);
+  await press(small); const a = await ways(), b = await at(0);
+  check('a photograph beside the words: a press, and it grows out of its place, where it lies exactly on the small one', a === 'clip-path,transform' && b.far <= 2, J([a, b]));
+  await tick(p, 900); const c = await at();
+  check('and then it fills the screen and stands still', !(await ways()) && c.clip.every((n) => !n), J(c));
+  await press('.zm-x'); const d = await ways(), e = await at(319);
+  check('closed, it goes back into its place, and then it is gone', d === 'clip-path,transform' && e.far <= 2 && (await tick(p, 600), !(await shown())), J([d, e]));
+  /* turned round half way: from where it is, with no jump */
+  await press(small); const f = await at(90); await p.evaluate(() => { document.querySelector('.zm-x').click(); }); const g = await at();
+  check('closed half way it turns round from where it is', f.clip[1] > 20 && f.clip.every((n, j) => Math.abs(n - g.clip[j]) < 90), J([f, g])); await tick(p, 600);
+  await press(small); await tick(p, 80); await p.evaluate(() => { document.querySelector('.zm-x').click(); }); await press(small); await tick(p, 900); const h = await at();
+  check('and pressed again on its way back it opens', await shown() && h.clip.every((n) => !n), J(h));
+  await p.keyboard.press('Escape'); await tick(p, 40); check('with a key it is simply gone', !(await shown()));
+  await p.focus(small); await p.keyboard.press('Enter'); await tick(p, 40); check('and simply there', await shown() && !(await ways()), await ways());
+  check('no errors', !v.errors.length, v.errors.join(' | '));
+  await v.ctx.close();
+  const w = await open(bare, { still: true }), q = w.page; await q.waitForSelector(READ, { state: 'attached', timeout: 15000 }); await q.locator(small).waitFor(); await tick(q, 600);
+  await q.locator(small).click(); check('reduce motion: the photograph is simply large', await q.locator('.les-zoom').isVisible() && !(await moving(q, '.les-zoom, .les-zoom *')).length); await w.ctx.close();
+}
+
 /* 7: widths. The widths of one screen are looked at side by side */
 if (want(7)) for (const hash of ['#/', '#/course/apollo', lesson, '#/practice', '#/practice/go', '#/exam/' + ch1.id, '#/settings']) {
   await Promise.all([320, 360, 390, 760, 900, 1100, 1440].map(async (width) => {
@@ -381,6 +417,13 @@ if (want(9)) {
     await p.evaluate(() => { const r = document.querySelector('.les-roll'); r.style.scrollBehavior = 'auto'; r.scrollTop += 0.4 * r.clientHeight; }); await tick(p, 500); const b = await st(p);
     check('depth: the camera goes along with the scroll', !!a && (!b.on || b.y !== a.y || b.x !== a.x), J([a, b]));
     check('depth: no errors in a topic', !v.errors.length, v.errors.join(' | '));
+    await v.ctx.close();
+  }
+  {
+    const v = await deep(bare, { force: true, width: 1200 }), p = v.page; await p.locator('.les-scene>.les-open').click();
+    check('depth: a small photograph that was opened on the whole screen has it there', await p.waitForSelector('.les-zoom canvas.depth.on', { timeout: 20000 }).then(() => true, () => false));
+    await p.locator('.zm-x').click(); await tick(p, 900);
+    check('depth: and it goes with it', !(await p.locator('canvas.depth').count()) && !(await st(p)).on && !v.errors.length, J([await st(p), v.errors]));
     await v.ctx.close();
   }
   {
@@ -453,7 +496,8 @@ if (want(10)) {
       return [a.x - b.x, a.y - b.y, a.width - b.width].map(Math.round);
     });
     check('the small Moon of the home goes on to the practice from the place where it stood', !!far && far.every((d) => Math.abs(d) <= 1), J(far));
-    await tick(p, 900); check('and then it simply stands there', !(await goes(p)).length && await p.locator('.moon.fly').count() === 0, J(await goes(p)));
+    await tick(p, 900); await p.waitForFunction(() => !document.querySelector('.moon.fly'), null, { timeout: 4000 }).catch(() => {});      /* a busy machine starts it late */
+    check('and then it simply stands there', !(await goes(p)).length && await p.locator('.moon.fly').count() === 0, J(await goes(p)));
     check('no errors', !v.errors.length, v.errors.join(' | '));
     await v.ctx.close();
   }

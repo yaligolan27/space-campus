@@ -31,7 +31,12 @@
 <link rel="icon" type="image/png" sizes="192x192" href="../assets/img/campus-logo-192.png">
 <link rel="apple-touch-icon" href="../assets/img/campus-logo-180.png">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
-<script>if (window.WebGL2RenderingContext && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('trip');</script>
+<script>
+document.documentElement.classList.add('js');
+if (window.WebGL2RenderingContext && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('trip');
+/* a picture that is here, so that on a weak line it is shown whole and not strip after strip (landing.css) */
+document.addEventListener('load', function (e) { if (e.target.tagName === 'IMG') e.target.classList.add('here'); }, true);
+</script>
 <style>
 /* The tokens of the campus (2026-12-23): photographs of space fill the screens, and the words stand on their dark side. So the
    campus is always dark. White is the main action and what is done, amber "sun" is where you are now, green = correct, coral =
@@ -174,6 +179,10 @@ a{color:inherit}
 .first h1{animation:rise .7s var(--out) both}
 .first .row{animation:rise-s .6s .13s var(--out) both}
 .first .iss{animation:arrive 2s .1s var(--out) both}
+/* on a weak line a picture comes whole, not strip after strip: the head of the page marks each one that is here */
+.js .iss:not(.here){animation-play-state:paused}
+.js .still img,.js .lbar .emblems img{transition:opacity .3s var(--out)}
+.js .still img:not(.here),.js .lbar .emblems img:not(.here){opacity:0}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}
 @keyframes rise-s{from{opacity:0;transform:translateY(9px)}}
 @keyframes arrive{from{opacity:0;translate:-54px 40px}}
