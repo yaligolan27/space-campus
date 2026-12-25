@@ -12,6 +12,9 @@
 | s-curtis | Curtis, "Orbital Mechanics for Engineering Students" | משוואת הרקטה, שלבים אופטימליים, פנייה בכבידה, GTO ל-GEO |
 | s-nasa-sst | NASA, "State of the Art of Small Spacecraft Technology", פרק ההנעה | טווחי דחף ודחף סגולי של גז קר, הידרזין, דו-רכיבי, הנעה חשמלית ודלקים ירוקים |
 | s-nasa-dawn | NASA/JPL, דפי המשימה Dawn ומנוע NSTAR | דחף מרבי של כ-91 עד 92 אלפיות ניוטון, דחף סגולי של כ-3,100 שניות |
+| s-dawn-craft | NASA, [Dawn: Spacecraft](https://science.nasa.gov/mission/dawn/technology/spacecraft/) ו-[Dawn: Ion Propulsion](https://science.nasa.gov/mission/dawn/technology/ion-propulsion/) | גוף של 1.64 על 1.27 על 1.77 מטר, 19.7 מטר מקצה כנף לקצה כנף, 747 ק"ג, 425 ק"ג קסנון שצפיפותו פי 1.5 ממים, יותר מ-2,000 ימי דחיפה בכוח של דף נייר |
+| s-lm | [Apollo Lunar Module](https://en.wikipedia.org/wiki/Apollo_Lunar_Module) ו-[Descent propulsion system](https://en.wikipedia.org/wiki/Descent_propulsion_system) (ויקיפדיה) | 15.2 טון, מתוכם 8.2 טון דלק לנחיתה; 9.4 מטר מרגל לרגל; מנוע נחיתה של 45 אלף ניוטון שאפשר להחליש עד עשירית |
+| s-nasa-3d | NASA 3D Resources: [Apollo Lunar Module](https://science.nasa.gov/3d-resources/apollo-lunar-module/), [Dawn](https://science.nasa.gov/3d-resources/dawn/) | הגופים שבהדגמה t6-choose |
 | s-nasa-sts | NASA, דפי מעבורת החלל ומאיצי הצד (SRB) | חור בצורת כוכב בעל 11 קודקודים בחלק העליון של המאיץ; הורדת הדחף של המנועים הראשיים סביב Max Q |
 | s-ntr | NASA, תוכנית Rover/NERVA (1955 עד 1973) | מנועים גרעיניים-תרמיים נבדקו על הקרקע ולא טסו; דחף סגולי של 850 עד 1,000 שניות בתכנון |
 | s-sail | JAXA (IKAROS, 2010) ו-The Planetary Society (LightSail 2, 2019) | מפרש השמש הראשון בדרך לנוגה; הגבהת האפוגיאה של מסלול סביב כדור הארץ באור בלבד |
@@ -53,6 +56,8 @@
 | נושא 6 | Rover/NERVA: נבדקו על הקרקע בין 1955 ל-1973, לא טסו | s-ntr |
 | נושא 6 | IKAROS (2010), LightSail 2 (2019) | s-sail |
 | נושא 6 | לוויין של 2,000 ק"ג עם 10 קילוואט להנעה: הספירלה מ-GTO נמשכת חודשים | חישוב בסימולציה t6-electric, לפי הנוסחה למעלה |
+| נושא 6 | t6-choose: מסת הדלק של ארבע משימות (193, 2,250, 2,100 ו-11,000 מ/ש; 400, 2,000, 7,000 ו-750 ק"ג בלי הדלק) בשישה מנועים, וקוטר המכל לפי הצפיפות: קסנון 1,600, דלק ומחמצן 1,160, מוצק 1,600, הידרזין 1,004, חנקן דחוס 270 ק"ג למטר מעוקב | חישוב לפי משוואת הרקטה; s-lm, s-dawn-craft, s-sutton |
+| נושא 6 | הדחף החשמלי מול המשקל של הנחתת על הירח: 0.13 ניוטון מול 12 אלף ניוטון (פי 90 אלף), בהספק של 3 קילוואט | חישוב לפי F = 2ηP/c |
 | סיכום | כרטיס ההנעה של לוויין הצילום מפרק 1 (700 ק"מ, 7 שנים) | חישוב בסימולציה sum-card; התקציב מפרק 1 |
 | נושא 3, הדגמה `t3-box` | בתא סגור הדחיפות על הדפנות מתבטלות; הדחף הוא הכוח על הדופן שמול הפתח, ונחיר מיישר את הזרם ומוסיף כוח על הדפנות שלו | s-sutton (הדחף כסכום הלחץ על הדפנות) |
 | נושא 3, הדגמה `t3-gas` | הרכב הגז שיוצא: מימן וחמצן נותנים 72% אדי מים ו-28% מימן (13.5 גרם למול); נפט, מתאן ודו-רכיבי נותנים תערובת של אדי מים, פחמן חד-חמצני, מימן, פחמן דו-חמצני וחנקן | חישוב: מאזן אטומים ושיווי משקל של אדי מים ופחמן ב-3,500 K, ביחסי תערובת 2.3, 3 ו-1.65; השוואה: [Niemeyer, מימן וחמצן ביחס 6](https://kyleniemeyer.github.io/rocket-propulsion/thermochemistry/thermochemistry/) |

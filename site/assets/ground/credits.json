@@ -101,5 +101,11 @@
   "place-day-m.webp": { "km": "the same picture, smaller, for a phone", "by": "Poly Haven, \"Rogland Moonlit Night\"", "license": "CC0" },
   "place-rain.webp": { "km": "the same place under clouds", "by": "Poly Haven, \"Rogland Overcast\"", "license": "CC0" },
   "place-rain-m.webp": { "km": "the same picture, smaller, for a phone", "by": "Poly Haven, \"Rogland Overcast\"", "license": "CC0" },
-  "place-pad.webp": { "km": "a slab of concrete with sand on its edges, from above", "by": "drawn for the course; surfaces: Poly Haven, \"Concrete Wall 007\", \"Rogland Moonlit Night\"", "license": "CC0" }
+  "place-pad.webp": { "km": "a slab of concrete with sand on its edges, from above", "by": "drawn for the course; surfaces: Poly Haven, \"Concrete Wall 007\", \"Rogland Moonlit Night\"", "license": "CC0" },
+  "craft-moon.webp": { "km": "Apollo's lunar module, cut out, seen from far away; its materials were made again for the course", "by": "NASA, 3D Resources, \"Apollo Lunar Module\"; light: Poly Haven, \"Studio Small 09\"", "license": "public domain; CC0" },
+  "craft-dawn.webp": { "km": "Dawn with its two wings, cut out, seen from far away; its materials were made again for the course", "by": "NASA, 3D Resources, \"Dawn\"; light: Poly Haven, \"Studio Small 09\"", "license": "public domain; CC0" },
+  "craft-geo.webp": { "km": "a satellite that relays television and telephone, cut out, seen from far away", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" },
+  "ball-metal.webp": { "km": "a round tank of metal, cut out", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" },
+  "ball-fibre.webp": { "km": "a round tank wound with carbon threads, cut out", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" },
+  "ball-motor.webp": { "km": "a round solid motor with its nozzle, cut out", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" }
 }
