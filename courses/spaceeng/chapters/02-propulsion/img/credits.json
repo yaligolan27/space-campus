@@ -34,5 +34,149 @@
   "source": "https://images.nasa.gov/details/ACD24-0020-061",
   "id": "ACD24-0020-061",
   "by": "NASA/Brandon Torres"
+ },
+ "free-flyer": {
+  "say": "הרובוט Astrobee מרחף לבדו בתוך תחנת החלל. מאי 2024.",
+  "source": "https://images.nasa.gov/details/iss071e046284",
+  "id": "iss071e046284",
+  "by": "NASA/Tracy C. Dyson"
+ },
+ "fruits": {
+  "say": "תפוח ותפוז מרחפים ליד חלון התצפית של תחנת החלל. אוגוסט 2023.",
+  "source": "https://images.nasa.gov/details/iss069e060591",
+  "id": "iss069e060591",
+  "by": "NASA"
+ },
+ "lift-flames": {
+  "say": "מעבורת החלל Discovery ממריאה עם שני מאיצי צד ושלושה מנועים. אוגוסט 1984.",
+  "source": "https://images.nasa.gov/details/41d-3086",
+  "id": "41d-3086",
+  "by": "NASA"
+ },
+ "jet": {
+  "say": "מנוע קטן של מעבורת החלל Columbia פולט גז, ולפניו צללית של טלסקופים. דצמבר 1990.",
+  "source": "https://images.nasa.gov/details/s35-35-007",
+  "id": "s35-35-007",
+  "by": "NASA"
+ },
+ "mars-engines": {
+  "say": "המנועים שהנחיתו את Perseverance על מאדים, לפני השיגור. אפריל 2020.",
+  "source": "https://images.nasa.gov/details/KSC-20200412-PH-JPL01_0004",
+  "id": "KSC-20200412-PH-JPL01_0004",
+  "by": "NASA/JPL/Christian Mangano"
+ },
+ "cloud-launch": {
+  "say": "מעבורת החלל Endeavour חוצה ענן קטן ומאירה אותו מבפנים. אפריל 2001.",
+  "source": "https://images.nasa.gov/details/KSC01pp0824",
+  "id": "KSC01pp0824",
+  "by": "NASA"
+ },
+ "ion-glow": {
+  "say": "מנוע יונים בתא ריק מאוויר, בניסוי שנמשך יותר משנה. המעבדה להנעה סילונית.",
+  "source": "https://images.nasa.gov/details/PIA04238",
+  "id": "PIA04238",
+  "by": "NASA/JPL"
+ },
+ "psyche": {
+  "say": "החללית Psyche בהרכבה. שניים מהמנועים שלה מתחת למכסים האדומים. יולי 2021.",
+  "source": "https://images.nasa.gov/details/PIA24790",
+  "id": "PIA24790",
+  "by": "NASA/JPL-Caltech"
+ },
+ "hydrogen": {
+  "say": "הצינור שמוביל מימן נוזלי אל כן השיגור 39B בפלורידה. נובמבר 2019.",
+  "source": "https://images.nasa.gov/details/KSC-20191108-PH-JBS01_0088",
+  "id": "KSC-20191108-PH-JBS01_0088",
+  "by": "NASA/Ben Smegelsky"
+ },
+ "four-engines": {
+  "say": "ארבעת המנועים בתחתית המשגר של Artemis II. ספטמבר 2023.",
+  "source": "https://images.nasa.gov/details/MAF_20230921_CS2_4EnginesInstalled_02",
+  "id": "MAF_20230921_CS2_4EnginesInstalled_02",
+  "by": "NASA/Eric Bordelon"
+ },
+ "stand-plume": {
+  "say": "ניסוי של המנוע J-2X על עמוד הניסויים במיסיסיפי. ספטמבר 2012.",
+  "source": "https://images.nasa.gov/details/SSC-20120914-S01521",
+  "id": "SSC-20120914-S01521",
+  "by": "NASA"
+ },
+ "aerospike": {
+  "say": "שני מנועי Aerospike, שאין להם נחיר בצורת פעמון, בניסוי במיסיסיפי. אוגוסט 2001.",
+  "source": "https://images.nasa.gov/details/0103149",
+  "id": "0103149",
+  "by": "NASA"
+ },
+ "spent-stage": {
+  "say": "שלב של משגר שסיים את הדלק שלו, מהחללית אפולו 7. אוקטובר 1968.",
+  "source": "https://images.nasa.gov/details/as07-03-1545",
+  "id": "as07-03-1545",
+  "by": "NASA"
+ },
+ "saturn-night": {
+  "say": "המשגר של אפולו 17 על הכן, באור זרקורים. נובמבר 1972.",
+  "source": "https://images.nasa.gov/details/S72-54813",
+  "id": "S72-54813",
+  "by": "NASA"
+ },
+ "hydrogen-tank": {
+  "say": "מכל המימן של המשגר SLS, באורך 40 מטר, מורם במפעל בניו אורלינס. נובמבר 2025.",
+  "source": "https://images.nasa.gov/details/MAF_20251114_CS4_LH2_VAB-CellA_004",
+  "id": "MAF_20251114_CS4_LH2_VAB-CellA_004",
+  "by": "NASA/Eric Bordelon"
+ },
+ "artemis-lift": {
+  "say": "השיגור של Artemis I, בלילה, בפלורידה. נובמבר 2022.",
+  "source": "https://images.nasa.gov/details/NHQ202211160031",
+  "id": "NHQ202211160031",
+  "by": "NASA/Joel Kowsky"
+ },
+ "night-plume": {
+  "say": "מעבורת החלל Discovery עולה דרך העננים בלילה. דצמבר 2006.",
+  "source": "https://images.nasa.gov/details/KSC-06pd2734",
+  "id": "KSC-06pd2734",
+  "by": "NASA/Amanda Diller"
+ },
+ "saturn-flight": {
+  "say": "Saturn V שניות אחרי ההמראה של אפולו 6, ממטוס שליווה אותו. אפריל 1968.",
+  "source": "https://images.nasa.gov/details/S68-27365",
+  "id": "S68-27365",
+  "by": "NASA"
+ },
+ "pads-sea": {
+  "say": "מעבורת החלל Endeavour על כן השיגור 39B, על שפת האוקיינוס האטלנטי. אפריל 2009.",
+  "source": "https://images.nasa.gov/details/KSC-2009-2763",
+  "id": "KSC-2009-2763",
+  "by": "NASA/Dimitri Gerondidakis"
+ },
+ "booster-test": {
+  "say": "ניסוי קרקע של מאיץ הצד של מעבורת החלל, במדבר של יוטה. ינואר 1989.",
+  "source": "https://images.nasa.gov/details/8903737",
+  "id": "8903737",
+  "by": "NASA"
+ },
+ "hydrogen-sphere": {
+  "say": "הכדור הגדול הוא מכל של מימן נוזלי ליד כן השיגור 39B בפלורידה. נובמבר 2019.",
+  "source": "https://images.nasa.gov/details/KSC-20191108-PH-JBS01_0078",
+  "id": "KSC-20191108-PH-JBS01_0078",
+  "by": "NASA/Ben Smegelsky"
+ },
+ "ion-four": {
+  "say": "ארבעה מנועי יונים NEXT, בהכנה לניסוי במרכז גלן של נאס\"א.",
+  "source": "https://images.nasa.gov/details/GRC-2005-C-00936",
+  "id": "GRC-2005-C-00936",
+  "by": "NASA"
+ },
+ "kiwi": {
+  "say": "הנחיר של Kiwi, מנוע רקטי גרעיני ניסויי, בזמן הייצור. מאי 1964.",
+  "source": "https://images.nasa.gov/details/GRC-1964-C-69680",
+  "id": "GRC-1964-C-69680",
+  "by": "NASA"
+ },
+ "moon-lander": {
+  "say": "רכב הנחיתה של אפולו 14 על הירח, מול השמש. פברואר 1971.",
+  "source": "https://images.nasa.gov/details/as14-66-9306",
+  "id": "as14-66-9306",
+  "by": "NASA"
  }
 }

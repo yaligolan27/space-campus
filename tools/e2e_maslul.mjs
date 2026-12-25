@@ -1357,7 +1357,7 @@ if (on('5h', 'on the whole screen, and back')) {
     check(w + (phone ? 'the sign that it opens is on it' : 'the sign that it opens comes with the mouse'), phone ? await sign() === 1 : await sign() === 0 && (await small.hover(), await p.waitForTimeout(300), await sign() === 1));
     await small.click(); await p.waitForTimeout(300); const b = await big(p);
     check(w + 'a press opens the same photograph over the whole screen, and the words wait under it', !a.on && b.on && b.src === from && b.all && b.still && b.hash === a.hash && b.hand === 'zm-x', J([a, b]));
-    if (r === 'page') check(w + 'with its line and its whole credit, in the colours of the night', norm(b.cap) === norm(credit[0]) + ' צילום: ' + norm(credit[1]) && !(await faint(p)).length, J([b.cap, credit]));
+    if (r === 'page') { const dim = await faint(p); check(w + 'with its line and its whole credit, in the colours of the night', norm(b.cap) === norm(credit[0]) + ' צילום: ' + norm(credit[1]) && !dim.length, J([dim, b.cap, credit])); }
     if (phone) {
       await p.evaluate(() => { document.querySelector('.zm-w').scrollLeft = 1e5; }); const c = await big(p);
       check(w + 'it opens at its middle, and the finger goes along it to its end', Math.abs(b.goes[0] - b.goes[1] / 2) < 2 && b.goes[1] > width && c.goes[0] >= c.goes[1] - 1 && c.all, J([b.goes, c.goes]));
