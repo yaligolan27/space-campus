@@ -1492,6 +1492,30 @@ if (on('5h', 'on the whole screen, and back')) {
     check(w + 'no errors', !v.errors.length, v.errors.slice(0, 3).join(' | '));
     await v.ctx.close();
   }
+  /* and on a computer, from the keyboard: the picture takes the screen and its controls stand beside it. In an article it is the one among
+     the words itself, and no second one is loaded for it */
+  for (const r of ['page', 'article']) {
+    const v = await enter(lessonHash(ch2, ch2.lessons[2]) + '/s2', { width: 1342, height: 780, store: { 'etz7-state:solo': partway(), 'campus:look': J({ r }) } }), p = v.page, w = 'a simulation on a computer, ' + r + ': ';
+    const place = r === 'page' ? '.les-stage' : '.les-fig.on iframe'; if (r === 'article') await p.waitForSelector('.les-fig.on', { timeout: 15000 });
+    await p.evaluate((q) => { window.e2eFrame = document.querySelector(q); }, place); const inside = await (await p.evaluateHandle(() => window.e2eFrame)).contentFrame(), pull = inside.locator('figure.on input[type=range]').first(), button = inside.locator('figure.on .dk-open').first();
+    const was = await pull.inputValue(); await button.focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+    const a = await p.evaluate(() => {
+      const o = window.e2eFrame, big = document.querySelector('.les-page.full .big'), fig = o.contentDocument.querySelector('figure.on'), box = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
+      const meet = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3], out = box(document.querySelector('.les-shut')), c = box(fig.querySelector('.sim-stage canvas'));
+      return { same: !!big && big.contains(o), all: box(o).map(Math.round).join() === [0, 0, innerWidth, innerHeight].join(), wide: Math.round((c[2] - c[0]) / innerWidth * 100), under: [...fig.querySelectorAll('.sim-stage canvas, .ctl, .sim-btn, .dk-i, .dk-cap')].filter((e) => e.offsetParent && meet(out, box(e))).map((e) => e.className || e.tagName),
+        hand: document.activeElement.className, role: big && big.getAttribute('role'), second: r2(o) };
+      function r2(o) { const s = document.querySelector('.les-stage'); return s !== o && s.hasAttribute('src'); }
+    });
+    check(w + 'it takes the screen, and nothing of it lies under the way back', a.same && a.all && a.wide > 45 && !a.under.length && a.hand === 'les-shut' && a.role === 'dialog' && !a.second, J(a));
+    const way = []; for (let i = 0; i < 14; i++) { await p.keyboard.press('Tab'); way.push(await p.evaluate(() => { const e = document.activeElement; return e === window.e2eFrame ? 'in it' : e === document.body ? 'out' : e.className; })); }
+    check(w + 'the keys go round in it, and to nothing that lies behind', way.includes('in it') && way.includes('les-shut') && way.every((x) => ['in it', 'out', 'les-shut'].includes(x)), J(way));
+    await pull.focus(); for (const k of ['ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft']) { await p.keyboard.press(k); if (await pull.inputValue() !== was) break; } const set = await pull.inputValue();
+    await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+    const b = await p.evaluate(() => ({ left: document.querySelectorAll('.full, .big, .holds, [inert], .les-page [role="dialog"]:not(.les-zoom)').length, hand: document.activeElement === window.e2eFrame && window.e2eFrame.contentDocument.activeElement.className, home: document.querySelector('.les-shut').parentNode.className + ' ' + document.querySelector('.les-mini').parentNode.className }));
+    check(w + 'Escape closes it, back to the button that opened it, and what the hand set stays', !b.left && /dk-open/.test(b.hand || '') && b.home === 'les-front les-front' && set !== was && await pull.inputValue() === set, J([b, was, set, await pull.inputValue()]));
+    check(w + 'no errors', !v.errors.length, v.errors.slice(0, 3).join(' | '));
+    await v.ctx.close();
+  }
 }
 
 /* ---------- 5i. the words of a film, on a phone ----------

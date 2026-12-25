@@ -234,11 +234,11 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 .les :is(.les-goals,.les-mini) i .ic{width:17px;height:17px;opacity:0}
 :is(.les-goals,.les-mini) .ok i{background:var(--ok);box-shadow:none;color:var(--on-ok)}
 .les :is(.les-goals,.les-mini) .ok i .ic{opacity:1}
-:is(.les-goals,.les-mini) li b{margin-inline-start:auto;padding-inline-start:10px;font-weight:500;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
-:is(.les-goals,.les-mini) .ok b{color:var(--oki)}
+:is(.les-goals,.les-mini) li b{margin-inline-start:auto;padding-inline-start:10px;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.les .les-page :is(.les-goals,.les-mini) b{color:var(--mut)}      /* more than a bold word of the text has (.doc .les-in b) */
+.les .les-page :is(.les-goals,.les-mini) .ok b,.les .les-page .les-won b{color:var(--oki)}
 .les-won{margin-top:1em}
 .les-won:empty,.les-tips:empty{display:none}
-.les-won b{color:var(--oki)}
 .les-tips{margin-top:.8em;color:var(--suni)}
 .k-task .les-1{margin-top:.4em}
 .les-1 .les-whole{display:none}
@@ -474,29 +474,31 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 }
 /* a tablet that stands: its place has the room for a margin, and no word of a drawing and no button under it touches the edge of the screen */
 @media (min-width:621px) and (max-aspect-ratio:1/1){
-  .les .les-page .les-stage{width:calc(100% - 2*clamp(24px,5vw,44px))}
+  .les .les-page :is(.les-stage,.big>iframe){width:calc(100% - 2*clamp(24px,5vw,44px))}
   .les-page:not(.full) .les-stage{inset-inline:clamp(24px,5vw,44px)}
-  .les-page.full .les-stage{margin-inline:clamp(24px,5vw,44px)}
+  .les-page.full .big>iframe{margin-inline:clamp(24px,5vw,44px)}
 }
 @media (max-width:620px){
   .toc,.gl{width:100vw}
 }
 
 /* ---- the simulation on the whole screen, and under it what is asked for ----
-   The button that asks for it is in the simulation, wherever its picture is narrow: on a phone, on a phone on its side and in a
-   narrow window (html.fill .dk-open, tools/build_hub_apollo.py). So this stands at every size. */
+   The button that asks for it is in the simulation (.dk-open, tools/build_hub_apollo.py), at every size. .big is the place that opens:
+   .les-front, or in an article the place of the figure among the words (full() in lesson.js). */
 .full .les-roll{z-index:30;overflow:hidden;-webkit-mask-image:none;mask-image:none}
-.full .les-front{position:fixed;inset:0;align-self:stretch;height:auto;pointer-events:auto;display:flex;flex-direction:column;background:var(--bg);padding:calc(56px + env(safe-area-inset-top,0px)) env(safe-area-inset-right,0px) max(10px,env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px)}
+.full .big{position:fixed;inset:0;align-self:stretch;box-sizing:border-box;height:auto;pointer-events:auto;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);padding:calc(56px + env(safe-area-inset-top,0px)) env(safe-area-inset-right,0px) max(10px,env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px)}
 .full .les-front::after{display:none}
-.full .les-stage{position:static;flex:1 1 0;width:100%;min-height:0;height:auto}
-.full .les-shut,.zm-x{position:absolute;top:calc(6px + env(safe-area-inset-top,0px));inset-inline-start:max(12px,env(safe-area-inset-right,0px));display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;border:0;background:none;color:var(--ink);font-size:17px;font-weight:500}
+.full .big>iframe{position:static;flex:1 1 0;width:100%;min-height:0;height:auto}
+.art:is(.full,.grows) .les-col{z-index:6}
+.art:is(.full,.grows) .holds{z-index:6}
+.full .les-shut,.zm-x{position:absolute;z-index:1;top:calc(6px + env(safe-area-inset-top,0px));inset-inline-start:max(12px,env(safe-area-inset-right,0px));display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;border:0;background:none;color:var(--ink);font-size:17px;font-weight:500}
 html:not(.fx-key) :is(.les-shut,.zm-x):focus-visible{outline:none}      /* opened by hand: the frame round it is for who came with the keys */
 .full .les-mini:not(:empty){flex:none;display:block;min-height:calc(var(--n)*50px + 12px);margin:0;padding:2px 20px 10px;font-size:17px}
 .full .les-mini .won{align-items:flex-start;padding-top:8px;font-size:16px;line-height:1.4}      /* solved: why it is so stands in the room of what was asked, and nothing above it moves */
 .full .les-mini .won p{margin:0}
 .full .les-mini .won b{margin:0;padding:0;font-weight:700;color:var(--ink);white-space:normal}
 .full .les-say{display:none}
-@media (max-height:800px){                                    /* most phones, with the bars of the browser: what is asked for stands in lines, and the drawing keeps the height */
+@media (max-height:800px),(min-width:900px) and (min-aspect-ratio:3/2){      /* most phones, with the bars of the browser, and a computer: what is asked for stands in lines, and the drawing keeps the height */
   .full .les-mini:not(:empty){display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:2px 18px;min-height:84px;padding:6px 20px 8px;font-size:15px}
   .full .les-mini li{flex:none;max-width:100%;gap:8px;min-height:27px;border:0;font-size:inherit;line-height:1.3}
   .full .les-mini i{width:20px;height:20px}
@@ -509,6 +511,12 @@ html:not(.fx-key) :is(.les-shut,.zm-x):focus-visible{outline:none}      /* opene
   .full .les-mini li{gap:7px;min-height:22px;white-space:nowrap}
   .full .les-mini i{width:18px;height:18px}
   .full .les-mini .won{align-items:center;line-height:1.3;white-space:normal}
+}
+/* a computer: the drawing takes the whole height, and the way back stands over the column of its controls (html.full figure.sim, in the same file) */
+@media (min-width:900px) and (min-aspect-ratio:3/2) and (hover:hover),(min-width:900px) and (min-aspect-ratio:3/2) and (min-height:700px){
+  .full .big{padding-block:0}
+  .full .les-shut{inset-inline-start:22px}
+  .full .les-mini:not(:empty){order:0;min-height:60px;margin:0;padding:8px 28px;border-top:1px solid var(--hair);font-size:15.5px}
 }
 
 /* ---- a photograph on the whole screen (zoom() in lesson.js) ----

@@ -14,8 +14,8 @@
         screen has no sound button of its own, the settings screen has the one switch
      8. the small motions: an entrance only for a move by hand (not on the keyboard, not on load), a round window that opens
         into its photograph, a bar only when it grew, windows and panels that open, close for real and do not open twice, a
-        lesson that rolls to the next passage and not with a key, a photograph that grows out of its place beside the words and
-        goes back into it, none of it with "reduce motion"
+        lesson that rolls to the next passage and not with a key, a photograph and a simulation that grow out of their place beside
+        the words, or among them, and go back into it, none of it with "reduce motion"
      9. the depth of the photographs (maslul/depth.js): it comes after the photograph and stands exactly on it, the camera goes with
         the mouse and with the scroll, nothing is drawn while nothing moves; none without a graphics card, on a screen with no
         photograph, or with "reduce motion"; a driver that stopped leaves the photograph
@@ -358,6 +358,26 @@ if (want(8)) {
   const w = await open(bare, { still: true }), q = w.page; await q.waitForSelector(READ, { state: 'attached', timeout: 15000 }); await q.locator(small).waitFor(); await tick(q, 600);
   await q.locator(small).click(); check('reduce motion: the photograph is simply large', await q.locator('.les-zoom').isVisible() && !(await moving(q, '.les-zoom, .les-zoom *')).length); await w.ctx.close();
 }
+/* a simulation that is opened on the whole screen of a computer: at the first moment its drawing has its middle and its width where they were,
+   and the same on the way back (spot() and grow() in maslul/lesson.js). In an article it is the frame among the words itself */
+if (want(8)) for (const r of ['page', 'article']) {
+  const v = await open(lesson + '/s2', { store: { 'campus:look': J({ r }) } }), p = v.page, q = r === 'page' ? '.les-stage' : '.les-fig.on iframe', f = p.frameLocator(q).first(), w = 'a simulation that is opened, ' + r + ': ';
+  const at = (t) => p.evaluate(([q, t]) => {
+    const f = window.e2eFrame = window.e2eFrame || document.querySelector(q), l = document.getAnimations().filter((x) => x.effect.target === f); if (t != null) l.forEach((x) => { x.pause(); x.currentTime = t; });
+    const o = f.getBoundingClientRect(), k = o.width / f.offsetWidth, c = f.contentDocument.querySelector('figure.on .sim-stage canvas').getBoundingClientRect(), out = { x: o.left + k * (c.left + c.width / 2), y: o.top + k * (c.top + c.height / 2), w: k * c.width, n: l.length, on: document.querySelectorAll('.grows, .unfolds, .shrunk, .flies, .cuts').length };
+    if (t != null) l.forEach((x) => x.play()); return out;
+  }, [q, t]);
+  const same = (a, b) => Math.abs(a.x - b.x) <= 3 && Math.abs(a.y - b.y) <= 3 && Math.abs(a.w - b.w) <= 4, now = async (sel) => { await p.waitForFunction((s) => !!document.querySelector(s), sel, { timeout: 5000 }); return at(0); };
+  await p.waitForSelector(READ, { state: 'attached', timeout: 15000 }); await f.locator('figure.on .dk-open').first().waitFor({ timeout: 15000 }); await tick(p, 1500);
+  const a = await at(); await f.locator('figure.on .dk-open').first().click(); const b = await now('.grows .flies');
+  check(w + 'its drawing sets out from where it stood', b.n === 1 && same(a, b), J([a, b]));
+  await tick(p, 1100); const c = await at(); check(w + 'it grows, and then nothing moves and no sign of the way is left', c.w > a.w * 1.3 && !c.n && !c.on, J([a, c]));
+  await p.locator('.les-shut').click(); const d = await now('.shrunk .flies'); check(w + 'closed, it sets out from there', d.n === 1 && same(c, d), J([c, d]));
+  await tick(p, 1100); const e = await at(); check(w + 'and stands where it stood', same(a, e) && !e.n && !e.on, J([a, e]));
+  await p.keyboard.press('Shift'); await p.mouse.move(5, 5); await p.mouse.down(); await p.mouse.up(); await tick(p, 60); const l = await moving(p, '.les-page, .les-col, .les-front, .les-stage, .les-fig *'); check(w + 'and nothing of it comes again after a key and a press', !l.length, l.join());
+  await f.locator('figure.on .dk-open').first().focus(); await p.keyboard.press('Enter'); await p.waitForSelector('.les-page.full'); const g = await at(); check(w + 'with a key it is simply there', !g.n && !g.on && Math.abs(g.w - c.w) < 2, J([c, g]));
+  check(w + 'no errors', !v.errors.length, v.errors.join(' | ')); await v.ctx.close();
+}
 
 /* 7: widths. The widths of one screen are looked at side by side */
 if (want(7)) for (const hash of ['#/', '#/course/apollo', lesson, '#/practice', '#/practice/go', '#/exam/' + ch1.id, '#/settings']) {
@@ -617,11 +637,12 @@ if (want(11)) {
     await p.evaluate(() => { location.hash = '#/settings'; }); await p.waitForSelector('.sky-me', { state: 'detached' }); await p.evaluate(() => { location.hash = '#/me'; });
     await p.waitForSelector('.sky-me.on .sk-s', { state: 'attached', timeout: 8000 }); const again = await sizes(p); await tick(p, 900);
     check(w + 'at another visit it is simply there', again === v.b && await sizes(p) === v.b, J([again, v.b]));
-    /* drawn again by itself (the progress of another device arrived): every frame shows the same */
+    /* drawn again by itself (the progress of another device arrived), on a computer that is busy just then, so that the new sky sets out late: every frame shows the same */
     const seen = await p.evaluate(async () => {
       const all = new Set(), at = () => { const m = document.querySelector('.mp'), o = (e) => (e ? +(+getComputedStyle(e).opacity).toFixed(2) : -1), r = m.querySelector('h1').getBoundingClientRect(), l = m.querySelector('.mp-map b').getBoundingClientRect(); return [Math.max(...[...document.querySelectorAll('.sky-me')].map(o)), o(m), o(m.querySelector('.mp-map')), o(m.querySelector('.mp-w')), Math.round(r.top), Math.round(l.left), Math.round(l.top)].join(); };
+      new MutationObserver((l, o) => { if (document.querySelectorAll('.sky-me.on').length < 2) return; o.disconnect(); for (const t = performance.now(); performance.now() - t < 350;); }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['class'] });
       const was = document.querySelector('.mp'); all.add(at()); window.dispatchEvent(new StorageEvent('storage', { key: 'campus:dig:solo' })); const fresh = was !== document.querySelector('.mp');
-      for (const t = performance.now(); performance.now() - t < 1200;) { await new Promise(requestAnimationFrame); all.add(at()); } return { fresh, all: [...all] };
+      for (const t = performance.now(); performance.now() - t < 1500;) { await new Promise(requestAnimationFrame); all.add(at()); } return { fresh, all: [...all] };
     });
     check(w + 'drawn again by itself, nothing is seen to move', seen.fresh && seen.all.length === 1 && await skyIn(p), J(seen));
     if (width > 760) {                           /* the window is made narrow, and wide again */

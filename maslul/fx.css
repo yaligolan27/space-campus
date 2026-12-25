@@ -204,9 +204,23 @@
 .fx-on .les-cap{transition:opacity var(--t-scene) var(--ease-out)}
 .fx-on .doc:not(.photo) .les-cap{transition-duration:var(--t-pop)}      /* the words of a simulation come in its place */
 .fx-on:not(.fx-key) .les-cap>span{animation:fx-in var(--t-scene) var(--ease-out)}
-/* the simulation on the whole screen opens out of its place beside the words, and when it goes back there the words come up again */
-.fx-on:not(.fx-key) .full .les-front{animation:fx-grow var(--t-panel) var(--ease-out)}
+/* the simulation on the whole screen (.big) opens out of its place, and when it goes back there the words come up again. On a wide screen
+   the drawing itself grows from its place to the large one and goes back (.flies, by grow() in lesson.js): one drawing all the way, and the ground
+   under it and what stands round it come after it. In an article it stands among the words, so on the way back a sheet of the ground lies
+   between it and them, and goes */
+.fx-on:not(.fx-key) .unfolds:not(.grows) .big{animation:fx-grow var(--t-panel) var(--ease-out)}
+.fx-on:not(.fx-key) .flies{transform-origin:0 0;animation:fx-fly var(--t-scene) var(--ease-drawer)}
+.fx-on:not(.fx-key) .shrunk .flies{animation:fx-open var(--t-panel) var(--ease-drawer)}
+.fx-on:not(.fx-key) .grows.unfolds .big{animation:fx-ground var(--t-pop) var(--ease-out)}
+.cuts{clip-path:inset(var(--cut) -100vw -100vh)}
+.fx-on:not(.fx-key) .grows.unfolds .big>:is(.les-shut,.les-mini){animation:fx-in var(--t-move) var(--ease-out) calc(var(--t-scene)*.4) backwards}
+@keyframes fx-ground{from{background-color:transparent}}
+.fx-on:not(.fx-key) .art.grows.shrunk .holds>.les-fig>div{position:relative;isolation:isolate}
+.fx-on:not(.fx-key) .art.grows.shrunk .holds>.les-fig>div::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--bg);opacity:0;animation:fx-gone var(--t-panel) var(--ease-out) var(--t-press) backwards}
+@keyframes fx-gone{from{opacity:1}}
 .fx-on:not(.fx-key) .shrunk .les-col{animation:fx-in var(--t-panel) var(--ease-out)}
+.fx-on:not(.fx-key) .grows.shrunk :is(.les-col,.les-rail,.les-top){animation:fx-in var(--t-panel) var(--ease-out) var(--t-press) backwards}
+.fx-on:not(.fx-key) .art.grows.shrunk .les-col{animation:none}
 @keyframes fx-grow{from{clip-path:var(--from)}to{clip-path:inset(0)}}
 /* a photograph that was pressed grows out of its place: its edge and what is seen in it go together, so it is one photograph all the way
    (seat() in lesson.js). Transitions, so whoever closes it half way turns it round from where it is. On the way back it is quicker.

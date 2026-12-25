@@ -13,11 +13,13 @@
    is written in app.css alone (.sky-me). */
 (function () {
   'use strict';
-  var D = document, NOW = null, TURN = 0, SCENE = 520;
+  var D = document, NOW = null, TURN = 0;
 
   function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
   function sizeOf(c) { return !c ? .16 : c.k === 'full' ? .74 + .4 * c.m : c.k === 'part' ? .42 + .4 * c.p : c.k === 'none' ? .3 : .22; }
   function lightOf(c) { return !c ? .5 : c.k === 'full' ? .62 + .38 * c.m : c.k === 'part' ? 1 : c.k === 'none' ? .62 : .42; }
+  /* when it is all there. By the clock of its own motion: on a busy computer that sets out later than a timer, and the sky before it would go too early */
+  function covers(box) { return Promise.all(box.getAnimations ? box.getAnimations().map(function (a) { return a.finished; }) : []).catch(function () { /* it was taken away on the way */ }); }
   function comes(u) { return new Promise(function (ok) { var im = new Image(); im.onload = im.onerror = ok; im.src = u; if (im.decode) im.decode().then(ok, ok); }); }
 
   function show(main, sky, ch, o) {
@@ -32,7 +34,7 @@
       if (turn !== TURN || !box.isConnected) return null;
       box.querySelector('.sk-p').style.backgroundImage = 'url("' + sky.u + '")';
       box.getBoundingClientRect(); box.classList.add('on'); main.classList.add('lit');
-      return new Promise(function (ok) { setTimeout(ok, o.still ? 0 : SCENE); }).then(function () {
+      return covers(box).then(function () {
         [].forEach.call(D.querySelectorAll('.sky-me'), function (b) { if (b !== box && turn === TURN) b.remove(); });
         box.classList.add('grow'); [].forEach.call(box.querySelectorAll('.sk-s'), function (s, i) { s.style.setProperty('--k', now[i] / 100); });      /* what was learnt since it was last seen here grows in front of the eyes, once (fx.css) */
         setTimeout(function () { box.classList.remove('grow'); }, 900); return now;

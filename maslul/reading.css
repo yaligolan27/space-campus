@@ -21,7 +21,7 @@
   .les-bg::after,.les-page:not(.wide[data-k="film"],.shut) .les-bg::before{display:none}
   .les-edge{position:absolute;inset:0 0 auto;height:130px;background:linear-gradient(180deg,rgba(2,4,11,.66),rgba(2,4,11,.4) 40%,rgba(2,4,11,0))}      /* for the words of the bar that stand on the photograph */
   .k-film.wide{color-scheme:dark;color:var(--ink)}
-  .full .les-front{background:#02040B}
+  .full .big{background:#02040B}
   .les-page:not(.wide) .les-p.wide,.les-page.wide[data-k="film"] .les-p:not(.wide){opacity:0}      /* what stood on the other ground is gone before the window comes over its place, or leaves it */
   @media (min-width:621px) and (min-aspect-ratio:1/1){
     &:has(.les){--e:calc(100vw - var(--lc) - 34px);--wr:150vh;--wy:50vh;--wx:calc(var(--e) - var(--wr))}
@@ -172,7 +172,7 @@
     .les-p.k-cover{padding-top:calc(var(--barh) + var(--scene) + 24px)}
     &.alone:not(.shut,.full) .les-front{opacity:0;visibility:hidden}      /* the quiz, and a step with no picture of its own: the text has the whole height (p.bare in lesson.js) */
     &.shut .les-front::before,&.shut .les-front::after{display:none}
-    &.full .les-front{margin:0;background:var(--bg)}
+    &.full .big{margin:0;background:var(--bg)}
   }
 }
 /* the parts of the topic, beside the text: a line that fills as it is read. One press goes there. The small button closes the list to

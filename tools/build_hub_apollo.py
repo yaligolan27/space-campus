@@ -1259,6 +1259,17 @@ html.stage figure.sim:has(.sim-controls :is(input,.sim-btn)) :is(.grab-hint,.orb
   html.stage:not(.full) .dk-line>.dk-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   html.stage:not(.full) .dk-line>.dk-row>*{flex:none}
 }
+/* everywhere else it has all its controls under it already, and the button that opens it stands at the corner of the drawing, over the
+   end of the first line; so it does in the sandbox of a mission, which needs no words there */
+@media(min-width:481px) and (min-height:331px){
+  html.stage:not(.full) .dk-open{display:grid;align-self:start}
+  html.stage:not(.full) .sim-controls{position:relative}
+  html.stage:not(.full) .dk-line.all{display:flex;position:absolute;inset-inline-end:0;top:10px}
+  html.stage:not(.full) .dk-all{flex:none;width:44px;margin:0;padding:0;color:var(--ink-2)}
+  html.stage:not(.full) .dk-all::before{content:none}
+  html.stage:not(.full) .dk-all span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  html.stage:not(.full) .all~:is(.dk-slide,.dk-row){margin-inline-end:54px}
+}
 /* a line of buttons that rolls: where more of them are hidden it fades (lines() in engine/campus.js) */
 html.stage:not(.full) .dk-line>.dk-row.long,html.full .dk-names.long{
   -webkit-mask-image:linear-gradient(to right,rgba(0,0,0,calc(1 - var(--cl,1))),#000 30px,#000 calc(100% - 30px),rgba(0,0,0,calc(1 - var(--cr,0))));
@@ -1268,6 +1279,9 @@ html.stage:not(.full) .dk-line>.dk-row.long,html.full .dk-names.long{
   html.stage:not(.full) .dk-bar{display:flex;align-items:flex-start;min-height:4.6em}
   html.stage:not(.full) .dk-words>.sim-readout{-webkit-line-clamp:3;font-size:14.5px;color:var(--muted)}
 }
+/* while the drawing grows to its large place, or goes back to its small one (grow() in maslul/lesson.js), what stands beside it waits, and comes when it is there */
+html.grows .sim-controls{animation:comes .24s cubic-bezier(.23,1,.32,1) .2s backwards}
+@keyframes comes{from{opacity:0}}
 /* controls that are more than their room roll, and the last line fades to say so */
 html.full .sim-controls{grid-auto-rows:max-content;align-content:start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
   -webkit-mask-image:linear-gradient(#000 calc(100% - 18px),transparent);mask-image:linear-gradient(#000 calc(100% - 18px),transparent)}
@@ -1287,6 +1301,37 @@ html.full .dk-words>.sim-readout{display:block;min-height:6em;visibility:visible
   html.full .ctl-name{flex:0 1 auto;font-size:14px;line-height:1.25}
   html.full .ctl input[type=range]{min-width:80px}
   html.full .dk-words>.sim-readout{min-height:0}
+}
+/* and of a computer: the drawing takes the whole height, and in a column beside it stand, one under the other, the way back to the reading
+   (.les-shut in maslul/lesson.css, on the line of the small button), the controls and the words. A phone on its side can be as wide, but it is
+   touched and low. The same question stands in lesson.css, with a higher window: under the frame there may be a line of what is asked for */
+@media(min-width:900px) and (min-aspect-ratio:3/2) and (hover:hover),(min-width:900px) and (min-aspect-ratio:3/2) and (min-height:600px){
+  html.full figure.sim{--col:clamp(330px,28vw,420px);flex-direction:row-reverse;align-items:stretch}
+  html.full .sim-stage{margin:20px 4px 20px 20px}
+  html.full .sim-stage canvas{border-radius:14px}
+  html.full .sim-controls{width:var(--col);box-sizing:border-box;align-content:safe center;gap:14px;padding:58px 28px 20px 24px}
+  html.full .dk-slide{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(4px,1.6vh,18px) 26px}
+  html.full .ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:start}      /* not baseline: there Safari 15 gives each part only the width of its words */
+  html.full .ctl-name{max-width:none;padding-top:4px;font-size:inherit}
+  html.full .ctl-val{grid-area:1/2;min-width:0}
+  html.full .ctl input[type=range]{grid-area:2/1/auto/span 2;width:100%}
+  html.full .dk-bar{margin-top:6px;padding-top:16px;border-top:1px solid var(--hair)}
+  html.full .dk-cap{font-size:15.5px}
+  html.full .dk-words>.sim-readout{min-height:7.5em}
+  html.full .dk-i{position:absolute;top:6px;right:calc(var(--col) - 58px);margin:0}
+  html.full .dk-note{inset:0 0 auto auto;max-width:460px}      /* under the hand that asked for it, at the corner beside the button */
+  @media(min-height:600px){html.full .ctl-choice,html.full .ctl-choice>.ctl-name{flex:0 0 100%;margin:0}}      /* each on lines of its own, and its name over it, as over a slider */
+  /* a low window: less air, and five sliders or more stand two in a line, in a wider column */
+  @media(max-height:740px){
+    html.full .sim-controls{gap:12px;padding-block:52px 14px}
+    html.full .dk-slide{row-gap:clamp(2px,1.1vh,8px)}
+    html.full .dk-bar{margin-top:0;padding-top:12px}
+    html.full .dk-words>.sim-readout{min-height:6em}
+  }
+  @media(max-height:690px){
+    html.full figure.sim:has(.dk-slide>.ctl:nth-child(5)){--col:clamp(440px,38vw,540px)}
+    html.full .dk-slide:has(>.ctl:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
 }
 @media(prefers-reduced-motion:reduce){html.stage figure.sim,html.stage .glides .sim-stage>:is(canvas,.view-toggle){transition:none}}
 /* on the light paper of a study page (the screen says so: st.day), and in the glossary beside it (?gl=light&day): the colours of the drawings, dark enough to be read on it. EMBED_JS changes
@@ -1636,7 +1681,7 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
       if ('ready' in d) st.ready(d.ready);
       if ('show' in d) st.show(d.show, d.state, d.ms, d.fresh, d.ask, d.led);
       if ('rest' in d) st.rest(d.rest);
-      if ('take' in d) st.take();
+      if ('take' in d) st.take(d.take === 'open');
       if ('day' in d) st.day(!!d.day);
       if ('cap' in d) document.documentElement.classList.toggle('cap', !!d.cap);
     });
