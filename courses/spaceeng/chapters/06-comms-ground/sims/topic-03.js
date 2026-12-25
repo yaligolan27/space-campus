@@ -14,22 +14,21 @@
     var s = api.slider({ label: 'גובה מעל האופק', min: 0, max: 90, step: 1, value: 40, digits: 0, unit: '°', onInput: function (v) { el = v; } });
     var c = api.choice({ label: 'המקלט', options: [{ value: 'room', label: 'פשוט' }, { value: 'good', label: 'רגיש' }, { value: 'cold', label: 'מקורר בהליום' }], value: 'good', onChange: function (v) { own = v; } });
     var u = api.toggle({ label: 'השמש מאחורי הלוויין', value: false, onChange: function (v) { sun = v; } });
-    var say = L.say(api), view = L.view(api, cv, { yaw: -74, pitch: 8, dist: 9.2, fov: 36, at: [0.5, 0, 1.75], upz: 1, min: 2, max: 60 });
+    var say = L.say(api), view = N.site(api, cv, { yaw: -74, pitch: -6, dist: 9.2, fov: 46, at: [0.9, 0, 2.9], upz: 1, min: -8, max: 34 });
     api.note('האות בציור קבוע, וחזק כמו הרעש של 100 מעלות קלווין. במציאות גם האות משתנה עם המרחק. הטמפרטורה כאן היא דרך לומר כמה רעש יש, ולא החום של הצלחת.');
     api.onState(function (q) { if (q.el != null) { el = q.el; s.set(el); } if (q.own) { own = q.own; c.set(own); } if (q.sun != null) { sun = q.sun; u.set(sun); } });
     L.alive(api, function (dt) { t += dt; });
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.5, 0.52), A = G[0], R = G[1], sm = L.small(cv), cam = view(A), sky = 3 + 278 * (1 - N.un(-0.05 / Math.sin(Math.max(el, 3) * D))), gr = 30 * Math.exp(-el / 9) + (el < 3 ? 110 : 0), T = OWN[own] + sky + gr + (sun ? 9000 : 0), st = N.station(0, el, 1), k;
+      var ctx = cv.ctx, G = L.split(cv, 0.5, 0.52), A = G[0], R = G[1], sm = L.small(cv), cam = view(A, A.h > A.w ? { fov: 58, at: [1.35, 0, 3.1] } : null), sky = 3 + 278 * (1 - N.un(-0.05 / Math.sin(Math.max(el, 3) * D))), gr = 30 * Math.exp(-el / 9) + (el < 3 ? 110 : 0), T = OWN[own] + sky + gr + (sun ? 9000 : 0), st = N.station(0, el, 1), k;
       ctx.clearRect(0, 0, cv.w, cv.h);
       N.clip(ctx, A, function () {
-        var hz = cam.at([200, 0, 0]), hy = hz ? hz[1] : A.y + A.h * 0.7; N.sky(ctx, { x: A.x, y: A.y, w: A.w, h: A.h }, 0.12, hy); S.stars(ctx, cam, { a: 0.55 }); ctx.fillStyle = '#18221f'; ctx.fillRect(A.x, hy, A.w, A.h); var g = ctx.createLinearGradient(0, hy - 26, 0, hy + 4); g.addColorStop(0, 'rgba(255,150,80,0)'); g.addColorStop(1, 'rgba(255,150,80,0.32)'); ctx.fillStyle = g; ctx.fillRect(A.x, hy - 26, A.w, 30);
+        var hy = N.stand(ctx, A, cam, st, api, { day: sun, sun: sun ? [Math.cos(el * D), -0.45, Math.max(0.22, Math.sin(el * D))] : null, pad: 1.45 });
         /* what it looks at */
-        var dir = [Math.cos(el * D), 0, Math.sin(el * D)], f = st.focus, far = S.add(f, dir, 5.2), a = cam.at(f), b = cam.at(far); if (sun) S.sun(ctx, cam, dir, sm ? 9 : 14);
-        S.draw(ctx, { cam: cam, items: [N.land(150, '#1d2a24')].concat(st), sun: [-0.4, -0.6, 0.62], shine: 0.2, amb: 0.42 });
-        if (a && b) { var side = [], w = 0.17; [-1, 1].forEach(function (z) { side.push(cam.at(S.add(f, S.add(S.scale(dir, 5.6), [-dir[2], 0, dir[0]], z * w * 5.6)))); }); N.cone(ctx, a, [side[0], cam.at(S.add(f, dir, 5.7)), side[1]], sun ? '255,220,120' : '150,210,255', 0.7); if (b[1] < hy - 8) { S.draw(ctx, { cam: cam, items: S.move(S.sat({ wing: 10 }), far, S.turn([0, 1, 0], 90 + el), 0.32), sun: [-0.4, -0.6, 0.62], shine: 0.4, amb: 0.4, shadow: 0 }); } }
+        var dir = [Math.cos(el * D), 0, Math.sin(el * D)], f = st.focus, way = 5.2, far, b, a = cam.at(f); do { far = S.add(f, dir, way); b = cam.at(far); way -= 0.2; } while (way > 2 && b && (b[1] < A.y + (sm ? 22 : 40) || b[0] > A.x + A.w - (sm ? 34 : 56))); var low = !b || b[1] > hy - (sm ? 14 : 24); if (low) way = 13; if (sun && a) { var e1 = cam.at(S.add(f, dir, 4)), xs = A.x + A.w - (sm ? 26 : 40), ps = low && e1 ? [xs, a[1] + (e1[1] - a[1]) * (xs - a[0]) / Math.max(1, e1[0] - a[0])] : b; if (ps) S.sun(ctx, cam, cam.ray(ps[0] + (low ? 0 : sm ? 9 : 16), ps[1] - (low ? 0 : sm ? 8 : 14)), sm ? 11 : 17); }
+        if (a && b) { var side = [], w = 0.17; [-1, 1].forEach(function (z) { side.push(cam.at(S.add(f, S.add(S.scale(dir, way + 0.6), [-dir[2], 0, dir[0]], z * w * (way + 0.6))))); }); N.cone(ctx, a, [side[0], cam.at(S.add(f, dir, way + 0.7)), side[1]], sun ? '255,220,120' : '150,210,255', 0.7); if (!low) { far = S.add(f, dir, way + 0.2); var c0 = cam.at(far), m = cam.px(far, 1.3); if (c0) N.keep(ctx, 'sat', { x: c0[0] - m, y: c0[1] - m, w: 2 * m, h: 2 * m }, [el, way].concat(cam.VP), function (p) { S.draw(p, { cam: cam, items: S.move(S.sat({ wing: 58 }), far, S.mul(S.turn([0, 1, 0], 90 + el), S.turn([0, 0, 1], 62)), 0.36), sun: [-0.4, -0.6, 0.62], shine: 0.4, amb: 0.4, shadow: 0 }); }); } }
         /* waves from the warm ground */
         for (k = 0; k < 4; k++) { var P0 = cam.at([1.6 + k * 0.8, -0.4 + k * 0.25, 0.02]), P1 = cam.at(S.add(f, [0.15, 0, -0.1])), q = K.clamp((26 - el) / 26, 0, 1); if (q && P0 && P1) { ctx.save(); ctx.globalAlpha = q; N.ripple(ctx, P0[0], P0[1], P0[0] + (P1[0] - P0[0]) * 0.72, P0[1] + (P1[1] - P0[1]) * 0.72, C.b, { len: 13, amp: 4, w: 1.8, ph: t * 1.4 + k * 0.3 }); ctx.restore(); } }
-        if (el < 26) L.pill(ctx, 'הקרקע חמה, והיא משדרת', A.x + A.w * 0.62, A.y + A.h - 16, C.b, { 'in': A, h: 20 });
+        if (el < 26) L.pill(ctx, sm ? 'הקרקע חמה ומשדרת' : 'הקרקע חמה, והיא משדרת', A.x + (sm ? 14 : 24), A.y + A.h - (sm ? 14 : 22), C.b, { 'in': A, h: 20, align: 'left' });
       }); N.fade(ctx, A, sm ? 12 : 30);
       /* the trace: a message under the noise */
       var x0 = R.x + (sm ? 12 : 26), W = R.w - (sm ? 24 : 46), y = R.y + (sm ? 60 : R.h * 0.29), H = sm ? 24 : R.h * 0.115, sg = Math.sqrt(T / 100) * 0.62, M = [1, 1, -1, 1, -1, -1, 1, -1], pts = [], n = 260, nf = Math.floor(t * 14);

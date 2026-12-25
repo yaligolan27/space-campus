@@ -89,5 +89,12 @@
   "sar-sea.webp": { "km": "the open sea, seen from low above it", "by": "drawn for the course; light: Poly Haven, \"Kloofendal 48d Partly Cloudy (Pure Sky)\"", "license": "CC0" },
   "village-ground.webp": { "km": "the ground of a village from straight above, 208 metres wide", "by": "drawn for the course; surfaces: Poly Haven, \"Leafy Grass\", \"Aerial Grass Rock\", \"Asphalt 02\", \"Farm Soil\", \"Damp Sand\", \"White Plaster 02\"", "license": "CC0" },
   "village-skins.webp": { "km": "the walls, roofs and leaves of the same village, side by side", "by": "drawn for the course; surfaces: Poly Haven, \"Clay Roof Tiles 03\", \"White Plaster 02\", \"Concrete Wall 007\", \"Leafy Grass\"", "license": "CC0" },
-  "sun-disk.webp": { "km": "the Sun, cut out, its colours lighter and more yellow than in the picture", "by": "NASA/GSFC/SDO, \"Amazing Hi-Def CME [full disk]\", 2012-04-16", "license": "public domain" }
+  "sun-disk.webp": { "km": "the Sun, cut out, its colours lighter and more yellow than in the picture", "by": "NASA/GSFC/SDO, \"Amazing Hi-Def CME [full disk]\", 2012-04-16", "license": "public domain" },
+  "place-night.webp": { "km": "a stony desert near Springbok, South Africa, at night, under the Milky Way: 160 degrees wide, for a scene that stands in it", "by": "Poly Haven, \"Rogland Clear Night\"", "license": "CC0" },
+  "place-night-m.webp": { "km": "the same picture, smaller, for a phone", "by": "Poly Haven, \"Rogland Clear Night\"", "license": "CC0" },
+  "place-day.webp": { "km": "the same place in the light of the Moon, its stars taken out and its sky made as bright as by day", "by": "Poly Haven, \"Rogland Moonlit Night\"", "license": "CC0" },
+  "place-day-m.webp": { "km": "the same picture, smaller, for a phone", "by": "Poly Haven, \"Rogland Moonlit Night\"", "license": "CC0" },
+  "place-rain.webp": { "km": "the same place under clouds", "by": "Poly Haven, \"Rogland Overcast\"", "license": "CC0" },
+  "place-rain-m.webp": { "km": "the same picture, smaller, for a phone", "by": "Poly Haven, \"Rogland Overcast\"", "license": "CC0" },
+  "place-pad.webp": { "km": "a slab of concrete with sand on its edges, from above", "by": "drawn for the course; surfaces: Poly Haven, \"Concrete Wall 007\", \"Rogland Moonlit Night\"", "license": "CC0" }
 }
