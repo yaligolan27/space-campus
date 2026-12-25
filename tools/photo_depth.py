@@ -36,6 +36,15 @@ FIX = {
     "hn01": {"top": 0.34},                                   # the sky above the air of the Earth
     "staging-flame": {"flip": True},
     "lightning": {"flip": True},
+    "fuji": {"flip": True},                                  # straight down on a mountain: its top is the nearest thing
+    "sun-transit": {"flip": True},
+    "moon-air": {"top": 0.52},                               # the Moon above the air of the Earth, and so are the next ones
+    "moon-set": {"top": 0.75},
+    "moon-stars": {"edge": [0.9, 0.9]},
+    "high-clouds": {"top": 0.6},
+    "baltic-lights": {"top": 0.72},
+    "bahamas": {"edge": [0.02, 0.02]},
+    "comet-sky": {"top": 1.1},                               # nothing but sky: all of it is far
 }
 
 

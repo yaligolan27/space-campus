@@ -52,5 +52,113 @@
   "source": "https://images.nasa.gov/details/iss073e0080327",
   "id": "iss073e0080327",
   "by": "NASA"
+ },
+ "rainbow": {
+  "say": "שתי קשתות בענן מעל כן השיגור 39B בפלורידה. נובמבר 2010.",
+  "source": "https://images.nasa.gov/details/KSC-2010-5660",
+  "id": "KSC-2010-5660",
+  "by": "NASA/Troy Cryder"
+ },
+ "glowing-cells": {
+  "say": "תאים של החללית Juno זוהרים באדום בזמן בדיקה חשמלית. מרץ 2011.",
+  "source": "https://images.nasa.gov/details/2011-2442",
+  "id": "2011-2442",
+  "by": "NASA"
+ },
+ "dawn-wing": {
+  "say": "לוח סולרי של תחנת החלל וסהר דק, ברגע שבו השמש עומדת לזרוח. מאי 2019.",
+  "source": "https://images.nasa.gov/details/iss059e059211",
+  "id": "iss059e059211",
+  "by": "NASA"
+ },
+ "mir-wing": {
+  "say": "לוח סולרי פגוע של תחנת החלל מיר, אחרי שחללית אספקה התנגשה בה. ינואר 1998.",
+  "source": "https://images.nasa.gov/details/s89e5190",
+  "id": "s89e5190",
+  "by": "NASA"
+ },
+ "drum-cells": {
+  "say": "לוויין התקשורת Intelsat VI, שתאים סולריים מכסים את כל הגליל שלו. מאי 1992.",
+  "source": "https://images.nasa.gov/details/9301572",
+  "id": "9301572",
+  "by": "NASA"
+ },
+ "dusty-panel": {
+  "say": "לוח סולרי מכוסה אבק של הנחתת InSight על מאדים. אפריל 2022.",
+  "source": "https://images.nasa.gov/details/PIA25286",
+  "id": "PIA25286",
+  "by": "NASA/JPL-Caltech"
+ },
+ "juno-wing": {
+  "say": "אחת משלוש הכנפיים הסולריות של החללית Juno, בבדיקת פריסה.",
+  "source": "https://images.nasa.gov/details/PIA13928",
+  "id": "PIA13928",
+  "by": "NASA/JPL-Caltech/Lockheed Martin"
+ },
+ "old-batteries": {
+  "say": "משטח עם הסוללות הישנות של תחנת החלל, רגע אחרי ששוחרר לחלל. מרץ 2021.",
+  "source": "https://images.nasa.gov/details/iss064e041526",
+  "id": "iss064e041526",
+  "by": "NASA"
+ },
+ "baltic-lights": {
+  "say": "זוהר הקוטב מעל אורות הערים של צפון אירופה, מתחנת החלל. דצמבר 2014.",
+  "source": "https://images.nasa.gov/details/iss042e037793",
+  "id": "iss042e037793",
+  "by": "ESA/NASA/Samantha Cristoforetti"
+ },
+ "eclipse": {
+  "say": "הירח בתוך הצל של כדור הארץ, בליקוי ירח מלא. נובמבר 2022.",
+  "source": "https://images.nasa.gov/details/NHQ202211080005",
+  "id": "NHQ202211080005",
+  "by": "NASA/Joel Kowsky"
+ },
+ "heat-source": {
+  "say": "מקור הכוח הגרעיני של הרובר Perseverance, לפני התדלוק.",
+  "source": "https://images.nasa.gov/details/PIA23306",
+  "id": "PIA23306",
+  "by": "NASA/JPL-Caltech"
+ },
+ "mars-rover": {
+  "say": "הרובר Perseverance מצלם את עצמו על מאדים. יולי 2024.",
+  "source": "https://images.nasa.gov/details/PIA26344",
+  "id": "PIA26344",
+  "by": "NASA/JPL-Caltech/MSSS"
+ },
+ "reactor": {
+  "say": "כור הניסויים של נאס\"א באוהיו, שבו בדקו חומרים למנוע גרעיני. פברואר 1961.",
+  "source": "https://images.nasa.gov/details/GRC-1961-C-55851",
+  "id": "GRC-1961-C-55851",
+  "by": "NASA"
+ },
+ "neptune": {
+  "say": "נפטון, בצילום של החללית Voyager 2. אוגוסט 1989.",
+  "source": "https://images.nasa.gov/details/PIA01492",
+  "id": "PIA01492",
+  "by": "NASA/JPL"
+ },
+ "west-europe": {
+  "say": "מערב אירופה בלילה, בין שתי חלליות שעוגנות בתחנת החלל. ספטמבר 2016.",
+  "source": "https://images.nasa.gov/details/iss049e009356",
+  "id": "iss049e009356",
+  "by": "NASA/JAXA/Takuya Onishi"
+ },
+ "apollo13": {
+  "say": "תא השירות של אפולו 13, אחרי שמכל חמצן התפוצץ בו. אפריל 1970.",
+  "source": "https://images.nasa.gov/details/7010516",
+  "id": "7010516",
+  "by": "NASA"
+ },
+ "moon-launch": {
+  "say": "השיגור של Artemis I אל הירח, מעבר למים. נובמבר 2022.",
+  "source": "https://images.nasa.gov/details/NHQ202211160014",
+  "id": "NHQ202211160014",
+  "by": "NASA/Bill Ingalls"
+ },
+ "landsat-wing": {
+  "say": "הלוויין Landsat 8 לפני השיגור, ומלפנים הלוח הסולרי שלו, מקופל. דצמבר 2012.",
+  "source": "https://images.nasa.gov/details/KSC-2012-6522",
+  "id": "KSC-2012-6522",
+  "by": "NASA"
  }
 }

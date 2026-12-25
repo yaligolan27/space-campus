@@ -46,5 +46,281 @@
   "source": "https://images.nasa.gov/details/iss028e007274",
   "id": "iss028e007274",
   "by": "NASA"
+ },
+ "crawler": {
+  "say": "מגדל השיגור הנייד על נושאת זחלים ענקית. הדרך אל כן השיגור ארכה עשר שעות. יוני 2019.",
+  "source": "https://images.nasa.gov/details/KSC-20190627-PH_JBS01_0087",
+  "id": "KSC-20190627-PH_JBS01_0087",
+  "by": "NASA/Ben Smegelsky"
+ },
+ "tool-bag": {
+  "say": "תיק כלים שנשמט בהליכת חלל ומתרחק מתחנת החלל. נובמבר 2008.",
+  "source": "https://images.nasa.gov/details/s126e008155",
+  "id": "s126e008155",
+  "by": "NASA"
+ },
+ "footprint": {
+  "say": "טביעת מגף באבק של הירח, אפולו 11. יולי 1969.",
+  "source": "https://images.nasa.gov/details/as11-40-5878",
+  "id": "as11-40-5878",
+  "by": "NASA"
+ },
+ "moon-rover": {
+  "say": "רכב הירח של אפולו 15, ומאחוריו הר האדלי. אוגוסט 1971.",
+  "source": "https://images.nasa.gov/details/as15-88-11901",
+  "id": "as15-88-11901",
+  "by": "NASA"
+ },
+ "earth-moon": {
+  "say": "כדור הארץ שוקע מאחורי הירח, בצילום של צוות Artemis II. אפריל 2026.",
+  "source": "https://images.nasa.gov/details/art002e009286",
+  "id": "art002e009286",
+  "by": "NASA"
+ },
+ "apple": {
+  "say": "תפוח מרחף ליד חלון התצפית של תחנת החלל. ינואר 2014.",
+  "source": "https://images.nasa.gov/details/iss038e029073",
+  "id": "iss038e029073",
+  "by": "NASA"
+ },
+ "fuji": {
+  "say": "הר פוג'י שביפן, מתחנת החלל. אפריל 2026.",
+  "source": "https://images.nasa.gov/details/iss074e0459342",
+  "id": "iss074e0459342",
+  "by": "NASA/Chris Williams"
+ },
+ "two-flames": {
+  "say": "שתי להבות של נר: אחת צולמה על הקרקע, והאחרת בחוסר משקל.",
+  "source": "https://images.nasa.gov/details/GRC-1998-C-00486",
+  "id": "GRC-1998-C-00486",
+  "by": "NASA"
+ },
+ "tether": {
+  "say": "שלב של רקטה קשור ברצועה של 30 מטר לחללית Gemini 12, מעל מקסיקו. נובמבר 1966.",
+  "source": "https://images.nasa.gov/details/s66-63517",
+  "id": "s66-63517",
+  "by": "NASA"
+ },
+ "sun-transit": {
+  "say": "תחנת החלל חולפת על פני השמש. שישה צילומים שחוברו לאחד. יוני 2020.",
+  "source": "https://images.nasa.gov/details/NHQ202006240003",
+  "id": "NHQ202006240003",
+  "by": "NASA/Joel Kowsky"
+ },
+ "jupiter-moons": {
+  "say": "צדק ושניים מהירחים שלו, איו ואירופה, מהחללית Voyager 1. פברואר 1979.",
+  "source": "https://images.nasa.gov/details/ARC-1979-AC79-0164-1",
+  "id": "ARC-1979-AC79-0164-1",
+  "by": "NASA"
+ },
+ "chandra": {
+  "say": "טלסקופ החלל Chandra מתרחק ממעבורת החלל. הוא נע במסלול מוארך מאוד. יולי 1999.",
+  "source": "https://images.nasa.gov/details/99e10028",
+  "id": "99e10028",
+  "by": "NASA"
+ },
+ "moon-air": {
+  "say": "ירח כמעט מלא מעל האטמוספרה, מתחנת החלל. מרץ 2015.",
+  "source": "https://images.nasa.gov/details/iss042e307643",
+  "id": "iss042e307643",
+  "by": "NASA/Terry Virts"
+ },
+ "moon-stars": {
+  "say": "הירח ושביל החלב מעל האוקיינוס האטלנטי, מתחנת החלל. אוקטובר 2025.",
+  "source": "https://images.nasa.gov/details/iss073e0982823",
+  "id": "iss073e0982823",
+  "by": "NASA"
+ },
+ "echo": {
+  "say": "הפס הארוך הוא הלוויין Echo 1, שחלף מעל האנטנה של גולדסטון. חשיפה ארוכה, אוגוסט 1960.",
+  "source": "https://images.nasa.gov/details/PIA21114",
+  "id": "PIA21114",
+  "by": "NASA/JPL-Caltech"
+ },
+ "push": {
+  "say": "חללית האספקה Progress 91 דוחפת את תחנת החלל עם המנועים שלה. אוגוסט 2025.",
+  "source": "https://images.nasa.gov/details/iss073e0429326",
+  "id": "iss073e0429326",
+  "by": "NASA"
+ },
+ "comet-sky": {
+  "say": "כוכב השביט NEOWISE, ומעליו הפס שהשאירה תחנת החלל. יולי 2020.",
+  "source": "https://images.nasa.gov/details/NHQ202007180001",
+  "id": "NHQ202007180001",
+  "by": "NASA/Bill Ingalls"
+ },
+ "sun": {
+  "say": "השמש באור על-סגול, מהלוויין SDO. ספטמבר 2025.",
+  "source": "https://images.nasa.gov/details/PIA26681",
+  "id": "PIA26681",
+  "by": "NASA/GSFC/SDO"
+ },
+ "supermoon": {
+  "say": "ירח מלא, קרוב במיוחד, עולה מאחורי משגר Soyuz בקזחסטן. נובמבר 2016.",
+  "source": "https://images.nasa.gov/details/nhq201611140001",
+  "id": "nhq201611140001",
+  "by": "NASA/Bill Ingalls"
+ },
+ "north-lights": {
+  "say": "אירלנד, בריטניה וסקנדינביה בלילה, מתחת לזוהר הקוטב. פברואר 2015.",
+  "source": "https://images.nasa.gov/details/iss042e215971",
+  "id": "iss042e215971",
+  "by": "NASA/Terry Virts"
+ },
+ "city-trails": {
+  "say": "אורות הערים נמרחים לפסים בחשיפה ארוכה מתחנת החלל, מעל אגם מישיגן. אוקטובר 2024.",
+  "source": "https://images.nasa.gov/details/iss072e097446",
+  "id": "iss072e097446",
+  "by": "NASA/Don Pettit"
+ },
+ "singapore": {
+  "say": "סינגפור בלילה, קרוב מאוד לקו המשווה, מתחנת החלל. ספטמבר 2025.",
+  "source": "https://images.nasa.gov/details/iss073e0763866",
+  "id": "iss073e0763866",
+  "by": "NASA"
+ },
+ "aurora-north": {
+  "say": "זוהר הקוטב מעל קנדה, מתחנת החלל. ספטמבר 2017.",
+  "source": "https://images.nasa.gov/details/iss053e023965",
+  "id": "iss053e023965",
+  "by": "NASA"
+ },
+ "apollo4": {
+  "say": "כדור הארץ, מתוך המסלול המוארך של החללית אפולו 4, שטסה בלי צוות. נובמבר 1967.",
+  "source": "https://images.nasa.gov/details/as04-01-200",
+  "id": "as04-01-200",
+  "by": "NASA"
+ },
+ "station": {
+  "say": "תחנת החלל, כפי שנראתה מחללית Dragon שהקיפה אותה. נובמבר 2021.",
+  "source": "https://images.nasa.gov/details/iss066e081189",
+  "id": "iss066e081189",
+  "by": "NASA"
+ },
+ "bahamas": {
+  "say": "המים הרדודים סביב איי בהאמה, מתחנת החלל. יולי 2024.",
+  "source": "https://images.nasa.gov/details/iss071e449837",
+  "id": "iss071e449837",
+  "by": "NASA"
+ },
+ "baltic": {
+  "say": "הים הבלטי בלילה, מתחנת החלל, עם האורות של ברלין, קופנהגן ואוסלו. ינואר 2022.",
+  "source": "https://images.nasa.gov/details/iss066e116300",
+  "id": "iss066e116300",
+  "by": "NASA"
+ },
+ "galapagos": {
+  "say": "איי גלפגוס, שקו המשווה עובר בהם, מתחנת החלל. אפריל 2018.",
+  "source": "https://images.nasa.gov/details/iss055e023500",
+  "id": "iss055e023500",
+  "by": "NASA"
+ },
+ "drum-sat": {
+  "say": "לוויין התקשורת Intelsat VI מעל העננים, ממעבורת החלל Endeavour. מאי 1992.",
+  "source": "https://images.nasa.gov/details/9301573",
+  "id": "9301573",
+  "by": "NASA"
+ },
+ "full-disk": {
+  "say": "כדור הארץ מהלוויין GOES-13, בגובה 35,786 ק\"מ. מאי 2010.",
+  "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e002012",
+  "id": "GSFC_20171208_Archive_e002012",
+  "by": "NOAA/NASA GOES Project"
+ },
+ "vegas": {
+  "say": "לאס וגאס בלילה, מתחנת החלל. נובמבר 2010.",
+  "source": "https://images.nasa.gov/details/iss026e006255",
+  "id": "iss026e006255",
+  "by": "NASA"
+ },
+ "crescent": {
+  "say": "כדור הארץ, כפי שצולם מהחללית אפולו 4, שטסה בלי צוות. נובמבר 1967.",
+  "source": "https://images.nasa.gov/details/as4-01-580",
+  "id": "as4-01-580",
+  "by": "NASA"
+ },
+ "nile-night": {
+  "say": "הדלתא של הנילוס וישראל בלילה, מתחנת החלל. יולי 2014.",
+  "source": "https://images.nasa.gov/details/iss040e073872",
+  "id": "iss040e073872",
+  "by": "NASA/Reid Wiseman"
+ },
+ "sea-ice": {
+  "say": "קרח ים במצר מקלור שבצפון קנדה, מהלוויין Terra. אוגוסט 2010.",
+  "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e002001",
+  "id": "GSFC_20171208_Archive_e002001",
+  "by": "NASA/GSFC/Jeff Schmaltz"
+ },
+ "snow-fields": {
+  "say": "שדות מושלגים בצפון הקווקז, מתחנת החלל. דצמבר 2003.",
+  "source": "https://images.nasa.gov/details/iss008e09603",
+  "id": "iss008e09603",
+  "by": "NASA"
+ },
+ "moscow": {
+  "say": "מוסקבה בלילה, וזוהר הקוטב באופק, מתחנת החלל. אוקטובר 2015.",
+  "source": "https://images.nasa.gov/details/iss045e048653",
+  "id": "iss045e048653",
+  "by": "NASA/JAXA/Kimiya Yui"
+ },
+ "greenland": {
+  "say": "אגם של מי הפשרה שקפא, בחוף הצפון-מזרחי של גרינלנד, ממטוס של נאס\"א. מאי 2012.",
+  "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001753",
+  "id": "GSFC_20171208_Archive_e001753",
+  "by": "NASA/Jim Yungel"
+ },
+ "fuel-tanks": {
+  "say": "אחד ממכלי הדלק הכדוריים של החללית Juno, עטוף ביריעה מבריקה, בזמן ההרכבה.",
+  "source": "https://images.nasa.gov/details/PIA13923",
+  "id": "PIA13923",
+  "by": "NASA/JPL-Caltech/Lockheed Martin"
+ },
+ "upper-stage": {
+  "say": "לוויין הממסר TDRS יוצא ממעבורת החלל, בדרך למסלול הרבה יותר גבוה. אוגוסט 1991.",
+  "source": "https://images.nasa.gov/details/s43-72-059",
+  "id": "s43-72-059",
+  "by": "NASA"
+ },
+ "two-pads": {
+  "say": "Atlantis לפני הטיסה אל Hubble, ו-Endeavour על הכן השני, מוכנה לחלץ את הצוות. אפריל 2009.",
+  "source": "https://images.nasa.gov/details/KSC-2009-2771",
+  "id": "KSC-2009-2771",
+  "by": "NASA/Dimitri Gerondidakis"
+ },
+ "orion-far": {
+  "say": "החללית Orion, ומאחוריה כדור הארץ והירח. משימת Artemis I, נובמבר 2022.",
+  "source": "https://images.nasa.gov/details/art001e000672",
+  "id": "art001e000672",
+  "by": "NASA"
+ },
+ "saturn": {
+  "say": "שבתאי, רחב בקו המשווה יותר מאשר בין הקטבים. מטלסקופ החלל Hubble, 2004.",
+  "source": "https://images.nasa.gov/details/PIA05982",
+  "id": "PIA05982",
+  "by": "NASA, ESA, E. Karkoschka (University of Arizona)"
+ },
+ "high-clouds": {
+  "say": "עננים זוהרים, הגבוהים ביותר באטמוספרה, מעל דרום האוקיינוס השקט. פברואר 2020.",
+  "source": "https://images.nasa.gov/details/iss062e005412",
+  "id": "iss062e005412",
+  "by": "NASA"
+ },
+ "moon-set": {
+  "say": "הירח המלא דרך האטמוספרה, שמעוותת את הצורה שלו. מתחנת החלל, אוגוסט 2012.",
+  "source": "https://images.nasa.gov/details/iss032e011477",
+  "id": "iss032e011477",
+  "by": "NASA/Sunita Williams"
+ },
+ "air-layers": {
+  "say": "צללית של מעבורת החלל Endeavour על רקע שכבות האטמוספרה. פברואר 2010.",
+  "source": "https://images.nasa.gov/details/iss022e062672",
+  "id": "iss022e062672",
+  "by": "NASA"
+ },
+ "last-entry": {
+  "say": "מעבורת החלל Atlantis נכנסת לאטמוספרה בדרך הביתה, מתחנת החלל. יולי 2011.",
+  "source": "https://images.nasa.gov/details/iss028e018218",
+  "id": "iss028e018218",
+  "by": "NASA/Mike Fossum"
  }
 }
