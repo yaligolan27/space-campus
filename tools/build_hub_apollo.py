@@ -281,12 +281,14 @@ def list_html(n, top=True):
 
 
 def table_html(n):
-    def span(c):                            # a heading row over the whole table (the design card groups its rows by chapter)
-        return f' colspan="{int(c.attrs["colspan"])}"' if c.attrs.get("colspan") else ""
-    rows = []
+    def span(c):                            # colspan: a heading row over the whole table (the design card groups its rows by chapter); rowspan: one question with two answers
+        return "".join(f' {k}="{int(c.attrs[k])}"' for k in ("colspan", "rowspan") if c.attrs.get(k))
+    rows, under = [], 0                     # under: how many of the next rows stand under the first cell of a row before them; such a row begins at the second column ("sub")
     for tr in n.find_all(lambda x: x.tag == "tr"):
-        cells = "".join(f"<{c.tag}{span(c)}>{ihtml(c.kids)}</{c.tag}>" for c in tr.els() if c.tag in ("th", "td"))
-        rows.append(f"<tr>{cells}</tr>")
+        own = [c for c in tr.els() if c.tag in ("th", "td")]
+        cells = "".join(f"<{c.tag}{span(c)}>{ihtml(c.kids)}</{c.tag}>" for c in own)
+        rows.append(f'<tr class="sub">{cells}</tr>' if under else f"<tr>{cells}</tr>")
+        under = under - 1 if under else int(own[0].attrs.get("rowspan") or 1) - 1 if own else 0
     cap = next(n.find_all(lambda x: x.tag == "caption"), None)
     return f'<div class="xtblw"><table class="xtbl">{f"<caption>{ihtml(cap.kids)}</caption>" if cap else ""}{"".join(rows)}</table></div>'
 
@@ -1627,7 +1629,7 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
       var d = e.data || {}; if (e.source !== window.parent || d.campusStage !== 1) return;
       if ('full' in d) document.documentElement.classList.toggle('full', !!d.full);
       if ('ready' in d) st.ready(d.ready);
-      if ('show' in d) st.show(d.show, d.state, d.ms, d.fresh, d.ask);
+      if ('show' in d) st.show(d.show, d.state, d.ms, d.fresh, d.ask, d.led);
       if ('rest' in d) st.rest(d.rest);
       if ('day' in d) st.day(!!d.day);
       if ('cap' in d) document.documentElement.classList.toggle('cap', !!d.cap);

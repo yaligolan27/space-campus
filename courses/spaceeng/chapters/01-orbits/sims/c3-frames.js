@@ -89,6 +89,7 @@
     api.note('לא בקנה מידה: השמש והירח רחוקים הרבה יותר, וכדור הארץ קטן הרבה יותר. ציר הסיבוב של כדור הארץ נטוי ב-23.4°, וגם הוא שומר על הכיוון שלו כל השנה. את הסיבוב היומי רואים רק כשהציר מכוון אל קו גריניץ\'.');
     function go(v) { ds.roll(v); }
     api.onState(function (s) { if (s.ax) { ax = s.ax; cc.set(s.ax); } run = false; if (s.d != null) go(s.d); });
+    api.keeps(function () { return run; }, function (v) { run = v; });      /* opened on the whole screen it goes on running, or goes on standing */
     S.onPhotos(function () { four = null; api.redraw(); });
     function where(d) { var a = Math.PI + TAU * d / YEAR; return [Math.cos(a), Math.sin(a), 0]; }
     function ball(p, turn) { return S.earthBall(p, G.re, S.mul(S.turn([1, 0, 0], -TILT), S.turn(Z, turn))); }

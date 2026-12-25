@@ -116,7 +116,7 @@
     var alt = K.altSlider(api, { min: 200, max: 40000, value: 420, label: 'גובה הלוויין' });
     var tg = api.toggle({ label: 'רק מעל 10°', value: false, onChange: function (v) { min10 = v; } });
     var out = api.readout();
-    api.note('שני המבטים בקנה מידה. משמאל: כדור הארץ מלמעלה, והלוויין בדיוק מעל מרכז התמונה. מימין: אותו מצב במבט מהצד.');
+    api.note('שני המבטים בקנה מידה. על הכדור הגדול: מבט מלמעלה, כשהלוויין בדיוק מעל מרכז התמונה. על הכדור הקטן: אותו מצב במבט מהצד.');
     api.onState(function (s) { if (s.min10 != null) tg.set(s.min10); if (s.h != null) alt.set(s.h); });
     function side() { var w = cv.w, h = cv.h, Rg = Math.min(w * 0.25, h / 2 - 12), sx0 = 14 + 2 * Rg + 26, ks = (w - 12 - sx0) / (2 * K.RE + 40400); return { ex: sx0 + K.RE * ks, ey: h * 0.62, ks: ks }; }
     var hand = api.grab(cv, [{ at: function () { var g = side(); return [g.ex + (K.RE + alt.h) * g.ks, g.ey]; },

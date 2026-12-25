@@ -46,7 +46,8 @@
     },
     {
      "text": "אין גלאים כל כך עדינים",
-     "why": "| m-more-pixels"
+     "why": "",
+     "misconception": "m-more-pixels"
     },
     {
      "text": "מראה קטנה מתחממת מהר",

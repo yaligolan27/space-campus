@@ -115,6 +115,7 @@
     var say = L.say(api), cache = null, ghost = [];
     api.note('לוח אלומיניום צבוע שחור שפונה תמיד אל השמש, במסלול של הלוויין שלנו. החישוב רץ כמה הקפות עד שהמחזור חוזר על עצמו.');
     api.onState(function (q) { if (q.d) { d.set(q.d); cache = null; } if (q.w != null) { w = q.w; s.set(w); run = false; } });
+    api.keeps(function () { return run; }, function (v) { run = v; });      /* opened on the whole screen it goes on running, or goes on standing */
     /* the temperature along one orbit, after it repeats itself */
     function orbit(mm) {
       var cap = mm / 1000 * 2700 * 900, A = 0.92 * H.SUN, B = 120, T = Math.pow((A * 0.655 + B) / (2 * 0.88 * H.SB), 0.25), out = [], n, k, N = 360, sub = Math.max(1, Math.ceil(PER / N / Math.max(0.5, cap / 30)));

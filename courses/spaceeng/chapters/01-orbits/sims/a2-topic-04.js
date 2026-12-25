@@ -266,6 +266,7 @@
     api.note('הזוויות והגובה כמו בטבלה. האליפסה מוגזמת מאוד, כדי שהפריגיאה תיראה: המסלול האמיתי כמעט עגול ונמוך בהרבה. גררו את התמונה כדי לסובב אותה.');
     function go(v) { ds.roll(v); }
     api.onState(function (s) { run = false; if (s.d != null) go(s.d); });
+    api.keeps(function () { return run; }, function (v) { run = v; });      /* opened on the whole screen it goes on running, or goes on standing */
     api.keeps(function () { return yawDeg; }, function (v) { yawDeg = v; });
     (function () { var x0 = 0, y0 = 0; api.drag(cv, { low: true, start: function (x) { x0 = x; y0 = yawDeg; return true; }, move: function (x) { yawDeg = y0 + (x - x0) * 0.5; api.redraw(); } }); })();
     api.loop(function (dt) { if (!run) return; if (ds.value >= 30) { run = false; return; } go(Math.min(30, ds.value + dt * 3)); api.redraw(); });

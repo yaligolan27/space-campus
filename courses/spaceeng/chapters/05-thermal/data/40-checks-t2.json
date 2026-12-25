@@ -41,7 +41,8 @@
    "options": [
     {
      "text": "כלום, כי חשוך",
-     "why": "| m-night-zero"
+     "why": "",
+     "misconception": "m-night-zero"
     },
     {
      "text": "כ-20 ואט למטר רבוע",
@@ -73,7 +74,8 @@
     },
     {
      "text": "יולי",
-     "why": "| m-year"
+     "why": "",
+     "misconception": "m-year"
     },
     {
      "text": "בכל החודשים אותו דבר",

@@ -80,6 +80,7 @@
     var say = L.say(api), view = L.view(api, cv, { yaw: 36, pitch: 22, dist: 5.6, fov: 34, at: [0, 0, 0.05] });
     api.note('הקפה אחת, אחרי שהמחזור כבר חוזר על עצמו. הכנפיים והיריעה החיצונית דקות, והגוף שוקל 400 קילוגרם. הצבעים הם הטמפרטורה.');
     api.onState(function (q) { if (q.w != null) { w = q.w; s.set(w); run = false; } if (q.at) { mode = q.at; m.set(mode); } });
+    api.keeps(function () { return run; }, function (v) { run = v; });      /* opened on the whole screen it goes on running, or goes on standing */
     /* watts inside at each place: the camera works on the day side, the transmitter over a station */
     function load(v) { return mode === 'safe' ? 125 + 37 : 125 + (v > 300 || v < 48 ? 200 : 0) + (v > 60 && v < 96 ? 120 : 0) + (v > 130 && v < 235 ? 50 : 0); }
     function orbit() {

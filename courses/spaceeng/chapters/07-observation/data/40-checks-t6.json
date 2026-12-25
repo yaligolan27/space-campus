@@ -68,11 +68,13 @@
    "options": [
     {
      "text": "מחפשים מה שנעשה כחול",
-     "why": "| m-radar-color"
+     "why": "",
+     "misconception": "m-radar-color"
     },
     {
      "text": "מחפשים מה שנעשה בהיר",
-     "why": "| m-water-bright"
+     "why": "",
+     "misconception": "m-water-bright"
     },
     {
      "text": "מחפשים מה שנעשה כהה",

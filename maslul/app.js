@@ -214,10 +214,11 @@
     return held(h + esc(s.slice(at)));
   }
   /* as in a printed book, a line does not end between a number and the word it counts ("240 ואט"), between a name and its number ("פרק 2"),
-     or inside a word that begins in Hebrew and goes on in English ("ל-GEO") */
+     inside a word that begins in Hebrew and goes on in English ("ל-GEO"), or inside a name or a range ("Sentinel-1", "3-5") */
   function held(h) {
     return h.replace(/(\d(?:<[^>]*>)*) (?=(?:<[^>]*>)*[א-ת])|((?:^|[^א-ת])(?:[ובכלמהש]{0,2}(?:פרק|נושא|צעד)|פי|מינוס)) (?=(?:<[^>]*>)*\d)/g, function (s, a, b) { return (a || b) + '\u00a0'; })
-      .replace(/([א-ת]-)(?=(?:<[^>]*>)*\u2068?[A-Za-z])/g, '$1\u2060');
+      .replace(/([א-ת]-)(?=(?:<[^>]*>)*\u2068?[A-Za-z])/g, '$1\u2060')
+      .replace(/(<[^>]*>)|([A-Za-z\d]-)(?=\d)/g, function (s, tag, name) { return tag || name + '\u2060'; });
   }
   function ls(k) {
     if (PEEK) {                                  /* a commander looks at a trainee's record: read from it, never from this browser */

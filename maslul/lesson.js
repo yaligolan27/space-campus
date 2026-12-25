@@ -92,18 +92,18 @@
       l.forEach(function (u) { var im = new Image(); im.onload = im.onerror = function () { if (!--n) board(); }; im.src = u; });
       setTimeout(board, n ? 3000 : 0);
     }
-    function show(v, s, asks) {                                  /* asks: the screen waits to hear what it says there (a challenge) */
-      if (!S.on) { S.next = [v, s, asks]; board(); return; }
+    function show(v, s, asks, led) {                             /* asks: the screen waits to hear what it says there (a challenge). led: the words ask the reader to move something in it */
+      if (!S.on) { S.next = [v, s, asks, led]; board(); return; }
       var k = s ? JSON.stringify(s) : '', was = S.left[v];
       if (S.now === v && was === k) return;                      /* nothing new is said about it: it stays as the learner left it */
-      post({ show: v, state: was === k ? null : s, ms: S.now === v ? 900 : 0, fresh: !s && !!was, ask: !!asks });
+      post({ show: v, state: was === k ? null : s, ms: S.now === v ? 900 : 0, fresh: !s && !!was, ask: !!asks, led: !!led });
       S.now = v; S.left[v] = k;
     }
     function onMsg(e) {
       var d = e.data || {}, f = F.filter(function (x) { return x.fr.contentWindow === e.source; })[0], p = f ? f.p : ps[cur]; if (d.campusStage !== 1 || !(f || e.source === frame.contentWindow)) return;
       if (d.ready) post(where(), f && f.fr);
-      if (d.ready && f) { f.on = true; f.t = performance.now(); f.left = JSON.stringify(f.s); post({ show: f.v, state: f.s, ms: 0, ask: !!p.task }, f.fr); f.el.classList.add('on'); setTimeout(live, 1300); }
-      else if (d.ready) { S.on = true; page.classList.add('staged'); ahead(); if (S.next) { var n = S.next; S.next = null; show(n[0], n[1], n[2]); } come(); }
+      if (d.ready && f) { f.on = true; f.t = performance.now(); f.left = JSON.stringify(f.s); post({ show: f.v, state: f.s, ms: 0, ask: !!p.task, led: !!(f.p.led || f.p.first) }, f.fr); f.el.classList.add('on'); setTimeout(live, 1300); }
+      else if (d.ready) { S.on = true; page.classList.add('staged'); ahead(); if (S.next) { var n = S.next; S.next = null; show(n[0], n[1], n[2], n[3]); } come(); }
       if (d.touch) {
         if (p && p.task && p.task.sim === d.sim) judge(p, d);
         else if (f) told(f, tells(d, f.fr));
@@ -314,7 +314,7 @@
         if (/^\s*<div class="xstop"/.test(m.h || '')) return;      /* "a good place to stop": every step ends with one */
         var c = closed(m), last = out[out.length - 1], q, p;
         if (c && last) { last.more = (last.more || '') + c; return; }
-        if (m.k === 'try' && last && last.k === 'see') { last.h += m.h; return; }
+        if (m.k === 'try' && last && last.k === 'see') { last.h += m.h; last.tried = true; return; }
         if (m.k === 'guess') {
           if (!(q = guessOf(key, m.q))) return;
           p = m.x ? { k: 'hook', q: null, was: q, h: '<h3 class="q-t">' + K.prose(q.q) + '</h3>', src: m.pic || '', pic: null } : { k: 'guess', q: q, src: m.pic || '', pic: null };
@@ -327,7 +327,7 @@
           return;
         }
         if (m.k === 'work' || (m.k === 'list' && out.length && m.w > lim * 1.6)) { out.push.apply(out, dealt(m, lim * 1.9)); return; }
-        p = { k: c ? 'more' : m.k, h: c || m.h, w: (m.w || 0) + (/class="xeq/.test(m.h || '') ? 14 : 0), pic: picOf(m) };
+        p = { k: c ? 'more' : m.k, h: c || m.h, w: (m.w || 0) + (/class="xeq/.test(m.h || '') ? 14 : 0), pic: picOf(m), tried: m.k === 'try' };
         if (leads(last, p)) { last.k = p.k; last.h += p.h; last.w += p.w; last.pic = p.pic || last.pic; return; }
         if (m.k === 'say' && joins(last, p, lim)) { last.h += p.h; last.w += p.w; if (p.pic && p.pic.s) last.pic = p.pic; return; }
         if (m.k === 'try' && joins(last, p, lim + 10)) { last.h += p.h; last.w += p.w; last.tried = true; return; }      /* what to try stands under the words that lead to it */
@@ -759,7 +759,7 @@
     function scene() {
       var p = ps[cur], q = p && p.as; T.scene = 0; if (!p) return;
       page.classList.remove('saying'); page.classList.toggle('photo', !q); page.classList.toggle('wide', broad(p)); page.classList.toggle('alone', !!p.bare); page.setAttribute('data-k', p.k); opens(p);
-      stand(p); if (q) show(q.pic.v, q.st || null, !!p.task); says(p); if (p.k === 'quiz') near();
+      stand(p); if (q) show(q.pic.v, q.st || null, !!p.task, q.led); says(p); if (p.k === 'quiz') near();
       mini.innerHTML = ''; if (p.task) asks(p);
       if (p.see) p.see(true);
       if (p.draw) p.draw();
@@ -926,6 +926,14 @@
         if (p.src) img = p.src; else if (p.k === 'quiz' || p.k === 'score') img = faceOf(at.key) || img;
         p.img = img; p.o = -1; p.far = !!i && (!TEXT.test(p.k) || p.n !== ps[i - 1].n);
         if (p.pic) { if (p.k === 'work') delete left[p.pic.v]; if (p.pic.s) left[p.pic.v] = p.pic.s; p.st = left[p.pic.v] || null; }
+        p.led = false;
+      });
+      /* led: these words ask the reader to move something (try), and so do the words before and after them for as long as the simulation stands in the same state */
+      ps.forEach(function (p, i) {
+        function same(q) { return q && q.n === p.n && (!q.pic || q.pic.v === p.pic.v && JSON.stringify(q.st) === JSON.stringify(p.st)); }
+        if (!p.tried || !p.pic) return;
+        for (var a = i, b = i + 1; same(ps[a]); a--) ps[a].led = true;
+        for (; same(ps[b]); b++) ps[b].led = true;
       });
       beside(); figures();
       col.innerHTML = ps.map(function () { return '<section class="les-p"><div class="les-in"></div></section>'; }).join('');
@@ -953,7 +961,8 @@
        beside the words while they are read. In every step the first passage that speaks about a simulation has it. One that brings it to
        another state has a figure of its own when the last one is already far up (AGAIN words); when it is just above, that one moves to
        the new state as the reader gets here (about). The answer to a guess stays closed until there is a guess, so nothing opens by
-       itself while the page rolls; its figure stands after the first words that follow it, and what to try stands with the figure (gave, lead).
+       itself while the page rolls; its figure stands after the first words that follow it, and what to try stands with the figure (gave, lead),
+       which begins where that asks to begin, also when the words after it already speak about what comes of it (first).
        A figure is a frame of its own: made a little before it is reached, resting while it is out of sight, and gone when the reader is
        far from it. What a hand did to it stays until the words speak about another state.
        F: the figures that are there. fig: {v, s: the simulation and its state, p, el, fr: its frame, on: it answered, left, rest, far} */
@@ -961,19 +970,19 @@
     function figures() {
       var f = null, step = null, was = '', w = 0; F = [];
       ps.forEach(function (p, i) {
-        var q = p.pic, s = q && q.s ? JSON.stringify(q.s) : '', z = ps[i + 1], b = ps[i - 1]; p.fig = p.about = null; p.face = p.lead = ''; p.gave = false; if (!art()) return;
+        var q = p.pic, s = q && q.s ? JSON.stringify(q.s) : '', z = ps[i + 1], b = ps[i - 1]; p.fig = p.about = p.first = null; p.face = p.lead = ''; p.gave = false; if (!art()) return;
         if (p.n !== step) { step = p.n; f = null; }
         p.face = p.k === 'cover' ? p.img : /^(guess|hook|next)$/.test(p.k) && p.src || ''; w += p.w || 40;
         if (!q || p.k === 'take') return;
         if (p.of && p.of.q && z && z.n === p.n && z.pic && z.pic.v === q.v && TEXT.test(z.k) && z.k !== 'work') { p.gave = true; return; }
-        if (b && b.gave) { p.lead = b.h; f = null; }
-        if (p.task || !f || f.v !== q.v || (s && s !== was && w >= AGAIN && (p.k === 'see' || TEXT.test(p.k) && p.k !== 'work'))) { f = p.fig = { v: q.v, s: p.st || null, p: p }; w = 0; was = ''; }
+        if (b && b.gave) { p.lead = b.h; f = null; if (b.tried) p.first = b.st; }
+        if (p.task || !f || f.v !== q.v || (s && s !== was && w >= AGAIN && (p.k === 'see' || TEXT.test(p.k) && p.k !== 'work'))) { f = p.fig = { v: q.v, s: p.first || p.st || null, p: p }; w = 0; was = ''; }
         p.about = f; was = s || was || (p.st ? JSON.stringify(p.st) : '');
       });
     }
     function says(p) {                                           /* the words that are read now are about this state of their figure. While nothing new is said, it stays as the learner left it */
-      var f = p.about, k = f && p.st ? JSON.stringify(p.st) : ''; if (!k || f.left === k) return;
-      f.left = k; set(f, p.st, !!p.task);
+      var f = p.about, s = p.first || p.st, k = f && s ? JSON.stringify(s) : ''; if (!k || f.left === k) return;
+      f.left = k; set(f, s, !!p.task, p.led || p.first);
     }
     function dress(p) {                                          /* the words of a passage are written, and its pictures come in among them: a photograph under its heading, a simulation after the words that speak of it */
       var b = p.el, im, hd; [].forEach.call(b.querySelectorAll(':scope>:is(.les-fig,.les-ph,.les-lead)'), function (e) { e.remove(); });
@@ -999,7 +1008,7 @@
       F.sort(function (a, b) { return a.far - b.far; });
       while (F.length > ALIVE && F[F.length - 1].far > 1.4) { y = F.pop(); y.fr.remove(); y.fr = null; y.on = false; y.el.classList.remove('on'); }
     }
-    function set(f, s, asks) { told(f, ''); if (f.on) post({ show: f.v, state: s, ms: 900, ask: !!asks }, f.fr); else f.s = s; }      /* one that is not there yet will come so */
+    function set(f, s, asks, led) { told(f, ''); if (f.on) post({ show: f.v, state: s, ms: 900, ask: !!asks, led: !!led }, f.fr); else f.s = s; }      /* one that is not there yet will come so */
     function figOf(v, i) {                                       /* the figure that a word in passage i speaks about: its own, or the nearest one before it, or after it */
       var j, a = ps[i]; if (a.fig && a.fig.v === v) return a.fig;
       for (j = i - 1; j >= 0; j--) if (ps[j].fig && ps[j].fig.v === v) break;
@@ -1027,7 +1036,7 @@
       L = L.filter(function (w) { return w.querySelector('table') && w.clientWidth; }); L.forEach(function (w) { w.classList.remove('lines'); });
       L.filter(function (w) { return w.scrollWidth > w.clientWidth + 1; }).forEach(function (w) {
         var t = w.querySelector('table'), hd = [].map.call(t.rows[0].cells, function (c) { return c.textContent.trim(); });
-        [].forEach.call(t.rows, function (r, i) { var at = 0; [].forEach.call(r.cells, function (c) { if (i && at && hd[at]) c.setAttribute('data-h', hd[at]); at += c.colSpan; }); });
+        [].forEach.call(t.rows, function (r, i) { var at = r.className === 'sub' ? 1 : 0; [].forEach.call(r.cells, function (c) { if (i && at && hd[at]) c.setAttribute('data-h', hd[at]); at += c.colSpan; }); });
         w.classList.add('lines');
       });
     }

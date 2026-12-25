@@ -47,6 +47,10 @@ def odd_signs(text):
     return sorted({c for c in inside if ord(c) not in SIGNS and not c.isspace() and not "\u0590" <= c <= "\u05ff"})
 
 
+# the name of a misconception, a question, a term or a drawing, where a learner reads words; or what is left of a table: "| m-..."
+INNER = re.compile(r"(?<![\w./-])(?:m|q|g|t\d|sum)-[a-z][a-z0-9]+(?:-[a-z0-9]+)*|^\s*\|")
+
+
 def stuck(src):
     """The simulations whose time stops as soon as it runs: a loop that moves its slider with set() is taken for a hand
     (onInput, which stops the run), and the step of the slider rounds a small move away. roll() is made for this."""
@@ -376,6 +380,10 @@ def main():
             vt = v.get("type", kind)
             if not v.get("prompt"):
                 E(f"question '{qid}': a variant has no prompt")
+            for text in [v.get("prompt"), v.get("explanation")] + [x for o in v.get("options", []) for x in (o.get("text"), o.get("why"))]:
+                mark = INNER.search(re.sub(r"<[^>]+>", "", text or ""))
+                if mark:
+                    E(f"question '{qid}': a learner reads '{mark.group(0)}', a name that only the files know: {text[:60]}")
             if vt in ("mcq", "predict"):
                 opts = v.get("options", q.get("options", []))
                 right = [o for o in opts if o.get("correct")]

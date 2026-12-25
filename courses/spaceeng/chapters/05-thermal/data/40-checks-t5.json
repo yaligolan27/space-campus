@@ -41,7 +41,8 @@
    "options": [
     {
      "text": "כלום, המקרן יקרר פחות",
-     "why": "| m-hot-only"
+     "why": "",
+     "misconception": "m-hot-only"
     },
     {
      "text": "הוא יתקרר אל מתחת לאפס",
@@ -50,7 +51,8 @@
     },
     {
      "text": "הוא יתחמם, כי גם הקירור כבה",
-     "why": "| m-hot-only"
+     "why": "",
+     "misconception": "m-hot-only"
     }
    ]
   },

@@ -117,7 +117,7 @@
     var a = L.log(api, { label: 'הטעות בכיוון', min: 0.0005, max: 4, value: 0.05, unit: '°', format: function (v) { return K.fmt(v, v >= 1 ? 1 : v >= 0.1 ? 2 : v >= 0.01 ? 3 : 4); } });
     var hc = api.choice({ label: 'גובה הלוויין', options: [{ value: 'low', label: '700 ק"מ' }, { value: 'geo', label: '35,786 ק"מ' }], value: alt, onChange: function (v) { alt = v; } });
     var say = L.say(api);
-    api.note('משמאל: קו הראייה הרצוי וקו הראייה האמיתי, בזווית אמיתית. מימין: תמונות אמיתיות של חווה בקנזס, מהלוויין סנטינל 2 וממטוס צילום. התמונה מתקרבת ומתרחקת לפי גודל הטעות.');
+    api.note('שני הקווים שיוצאים מהלוויין הם קו הראייה הרצוי וקו הראייה האמיתי, בזווית אמיתית. התמונות אמיתיות: חווה בקנזס, מהלוויין סנטינל 2 וממטוס צילום. התמונה מתקרבת ומתרחקת לפי גודל הטעות.');
     api.onState(function (s) { if (s.a) a.set(s.a); if (s.h) { alt = s.h; hc.set(alt); } });
     function miss() { return L.onGround(a.value, HT[alt]); }
     /* metres across the picture so that both marks fit, and no more than the pictures have */
@@ -185,6 +185,7 @@
     var say = L.say(api), view = L.view(api, cv, { yaw: 112, pitch: 25, dist: 13.9, fov: 35, at: [0, 0, 0] });
     api.note('השמש משמאל. הלוויין והמרחק ממנו מוגזמים מאוד: באמת הוא טס 700 ק"מ מעל כדור שרדיוסו 6,371 ק"מ.');
     api.onState(function (s) { told = true; if (s.m) { mode = s.m; mc.set(mode); } told = false; held = s.t != null; if (held) m.set(s.t); });
+    api.keeps(function () { return held; }, function (v) { held = v; });      /* opened on the whole screen it goes on running, or goes on standing */
     L.alive(api, function (dt) { if (held) return false; m.roll((m.value + dt * 7) % 98); });
     api.onDraw(function () {
       var ctx = cv.ctx, sm = L.small(cv), u = m.value / T * 360, r = 3.35, R = 2.15, cam = view(L.all(cv), { shift: [sm ? 0 : 0.02, 0.03] }), pos = function (a) { return [r * Math.sin(a * D), 0, -r * Math.cos(a * D)]; }, p = pos(u);

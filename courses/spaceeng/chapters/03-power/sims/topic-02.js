@@ -52,6 +52,7 @@
     api.note('תא משולש צומת של 30 סנטימטר רבוע, בנקודת העבודה הטובה ביותר. הקו המקווקו: אותו תא במעבדה, ב-28 מעלות. קצב ההתחממות מפושט.');
     function go(v) { m.roll(v); }
     api.onState(function (s) { if (s.min != null) { run = false; go(s.min); } });
+    api.keeps(function () { return run; }, function (v) { run = v; });      /* opened on the whole screen it goes on running, or goes on standing */
     function box() { var nar = cv.w < 520; return { x0: nar ? 44 : cv.w * (cv.low ? 0.54 : 0.47), x1: cv.w - 12, y0: nar ? cv.h * 0.5 : 22, y1: cv.h - 38, xmin: LO, xmax: HI, ymin: 0, ymax: 1.8 }; }
     var g = api.grab(cv, [{ at: function () { var P = H.plot(box()); return [P.X(m.value), P.Y(at(m.value)[0])]; }, set: function (x) { run = false; go(H.plot(box()).XI(x)); }, r: 20 }]);
     H.alive(api, function (dt) { t += dt; if (run) { var v = m.value + dt * 3.2; if (v >= HI) { v = HI; run = false; } go(v); } });

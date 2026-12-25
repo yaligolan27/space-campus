@@ -14,7 +14,8 @@
    "options": [
     {
      "text": "פי 2",
-     "why": "| m-linear-distance"
+     "why": "",
+     "misconception": "m-linear-distance"
     },
     {
      "text": "פי 4",

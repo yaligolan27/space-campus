@@ -126,6 +126,7 @@
     var say = L.say(api), view = L.view(api, cv, { yaw: 25, pitch: 16, dist: 7.4, fov: 34, at: [0, 0, 0] });
     api.note('התנועה חושבה לפי חוקי הסיבוב של גוף קשיח שמאבד מעט אנרגיה ברכיבים גמישים. קצב הסחרור מואט כדי שאפשר יהיה לעקוב. הקו הוא הדרך של קצה הציר.');
     api.onState(function (s) { if (s.k) { kind = s.k; kc.set(kind); } m.set(s.t || 0); held = s.t != null; });
+    api.keeps(function () { return held; }, function (v) { held = v; });      /* opened on the whole screen it goes on running, or goes on standing */
     /* the angle between the long axis and the angular momentum: it grows for a rod, and dies out for a disc */
     function tilt(T) { return kind === 'rod' ? Math.atan(Math.tan(2.2 * D) * Math.exp(T * 0.085)) / D : Math.atan(Math.tan(38 * D) * Math.exp(-T * 0.05)) / D; }
     L.alive(api, function (dt) {
