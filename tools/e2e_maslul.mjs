@@ -91,6 +91,10 @@ if (SHOTS) await mkdir(SHOTS, { recursive: true });
 
 const C = JSON.parse(await readFile(join(ROOT, 'maslul/data/apollo.json'), 'utf8'));
 const CARDS = JSON.parse(await readFile(join(ROOT, 'maslul/data/apollo-cards.json'), 'utf8')).cards;
+/* the other questions of each idea, and with them every question that the daily practice can ask, each under the name of its idea */
+const LATER = {};
+for (const c of C.chapters) LATER[c.id] = JSON.parse(await readFile(join(ROOT, 'maslul/data/apollo-cards/' + c.id + '.json'), 'utf8'));
+const ASKED = CARDS.flatMap((c) => [c, ...(LATER[c.ch][c.id] || []).map((q) => ({ ...c, ...q }))]);
 const PACK = {};
 async function pack(id) { return PACK[id] || (PACK[id] = JSON.parse(await readFile(join(ROOT, 'hub/packs/apollo/' + id + '.json'), 'utf8'))); }
 const NOW = new Date('2026-12-14T08:20:00Z');                                  /* Monday, 10:20 in Israel */
@@ -1730,20 +1734,20 @@ if (on('7', 'the daily practice')) {
   check('the questions: a focused screen under the moon; its way back is the practice, and there is no navigation', new URL(p.url()).hash === '#/practice/go' && await href(p, '.ptop a.back') === '#/practice' && !(await p.locator('.tabbar, #bar').count()) && await p.locator('.moon').count() === 1 && await p.locator('.ptop .fx-snd').count() === 1, p.url());
   check('questions wait: ' + n + ' of them, one on the screen', await left(p) === String(n) && norm(await text(p, '.ptop .left')) === '1 מתוך ' + n && await p.locator('.q-t').count() === 1, await text(p, '.ptop .left'));
   check('each question says where it is from', norm(await text(p, '.kick')) === C.name + ', פרק 1, ' + ch1.short, await text(p, '.kick'));
-  const a1 = await answer(p, CARDS, 'right');
+  const a1 = await answer(p, ASKED, 'right');
   check('the question is a review question of the course', a1.found);
   let r = await record(p);
   const c1 = r.cards[a1.q.id];
   check('a right answer: the next time in 2 days (the same schedule as the campus)', c1.reps === 1 && Math.abs(c1.S - 2.3065) < 1e-6 && c1.due === NOW.getTime() + 2 * DAY && c1.last === NOW.getTime() && c1.okDays === 1, JSON.stringify(c1));
   check('a right answer is evidence of the day', r.evidence.some((e) => e.kind === 'retrieval' && e.ok));
   await next(p);
-  const a2 = await answer(p, CARDS, 'wrong');
+  const a2 = await answer(p, ASKED, 'wrong');
   r = await record(p);
   const c2 = r.cards[a2.q.id];
   check('a wrong answer: back tomorrow, and the right one with why', c2.lapses === 1 && c2.due === NOW.getTime() + DAY && c2.okDays === 0 && await p.locator('#ask .fb').count() === 1, JSON.stringify(c2));
   check('questions of a course not in this campus are not asked or counted', !r.cards['se0-r-1'].last);
   await next(p);
-  for (let k = 2; k < n; k++) { await answer(p, CARDS, 'right'); await next(p); }
+  for (let k = 2; k < n; k++) { await answer(p, ASKED, 'right'); await next(p); }
   await p.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
   const d = norm(await text(p, '.done-s'));
   check('the end: the result, 4 days in a row and the week', d.includes((n - 1) + ' מתוך ' + n + ' תשובות נכונות') && /רצף של 4 ימים/.test(d) && await p.locator('.done-s .week i.d').count() >= 2, d.slice(0, 200));
@@ -1756,7 +1760,7 @@ if (on('7', 'the daily practice')) {
   await p.click('#main a.lnk');
   await p.waitForSelector('.q-t', { timeout: 5000 }).catch(() => {});
   check('five more questions', await left(p) === '5', await left(p));
-  for (let k = 0; k < 5; k++) { await answer(p, CARDS, 'right'); await next(p); }
+  for (let k = 0; k < 5; k++) { await answer(p, ASKED, 'right'); await next(p); }
   await p.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
   check('all of them right: a full moon, and five more again on request', norm(await text(p, '.done-s h1')) === 'ירח מלא' && /כל 5 התשובות נכונות/.test(await text(p, '.done-s')) && norm(await text(p, '.done-s a.lnk')) === 'עוד חמש שאלות', await text(p, '.done-s'));
   await p.click('.done-s a.lnk');
@@ -1780,7 +1784,7 @@ if (on('7', 'the daily practice')) {
   await y.page.click('#main .btn'); await y.page.waitForSelector('.q-t', { timeout: 8000 }).catch(() => {});
   check('the round holds the same four', await left(y.page) === '4', await left(y.page));
   const seenQ = [];
-  for (let k = 0; k < 4; k++) { const q = await answer(y.page, CARDS, 'right'); if (q.found) seenQ.push(q.q.id); await next(y.page); }
+  for (let k = 0; k < 4; k++) { const q = await answer(y.page, ASKED, 'right'); if (q.found) seenQ.push(q.q.id); await next(y.page); }
   yr = await record(y.page);
   check('answered on two days in a row, also when less than 24 hours passed: a whole day of remembering counts', seenQ.includes(mine1[3].id) && yr.cards[mine1[3].id].due >= NOW.getTime() + 5 * DAY, J(yr.cards[mine1[3].id]));
   await y.page.goto(BASE + '/maslul/#/practice'); await y.page.waitForSelector('main.plc', { timeout: 5000 }).catch(() => {});
@@ -1793,12 +1797,12 @@ if (on('7', 'the daily practice')) {
   const g = await open('/maslul/#/practice/go', { store: { 'etz7-state:solo': partway(), 'campus:set': '{"n":10}' } }), gp = g.page;
   await gp.waitForSelector('.q-t', { timeout: 8000 }).catch(() => {});
   check('12 wait and a practice is 10 long: ten are asked', await left(gp) === '10', await left(gp));
-  for (let k = 0; k < 4; k++) { await answer(gp, CARDS, 'right'); await next(gp); }
+  for (let k = 0; k < 4; k++) { await answer(gp, ASKED, 'right'); await next(gp); }
   await gp.goto(BASE + '/maslul/#/practice'); await gp.waitForSelector('main.plc', { timeout: 5000 }).catch(() => {});
   check('stopped in the middle: the rest of the ten still waits, and says so in the name of the tab', norm(await text(gp, '#main h1')) === '6 שאלות מחכות להיום' && await gp.title() === '(1) קמפוס חלל', await text(gp, '#main h1') + ' ' + await gp.title());
   await gp.click('#main .btn'); await gp.waitForSelector('.q-t', { timeout: 8000 }).catch(() => {});
   check('and only the rest is asked', await left(gp) === '6', await left(gp));
-  for (let k = 0; k < 6; k++) { await answer(gp, CARDS, 'right'); await next(gp); }
+  for (let k = 0; k < 6; k++) { await answer(gp, ASKED, 'right'); await next(gp); }
   await gp.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
   check('ten were answered: today is done, though two more wait, and they are offered', await gp.title() === 'קמפוס חלל' && norm(await text(gp, '.done-s a.lnk')) === 'לשאלות שנשארו' && /מה שנשאר מחכה לפעם הבאה/.test(await text(gp, '.done-s')), await gp.title() + ' ' + await text(gp, '.done-s'));
   await gp.goto(BASE + '/maslul/#/practice'); await gp.waitForSelector('main.plc', { timeout: 5000 }).catch(() => {});
@@ -1807,6 +1811,36 @@ if (on('7', 'the daily practice')) {
   check('and they open', await left(gp) === '2', await left(gp));
   check('no errors', g.errors.length === 0, g.errors.join(' | '));
   await g.ctx.close();
+
+  /* an idea that comes back is asked in other words: after a right answer its next question, after a wrong one the same question
+     again, and after the last one the first. The other questions stand in a file of their chapter, read only when one of them is due */
+  const ideas = mine1.filter((c) => c.n > 2).slice(0, 5), many = ideas.map((c) => [c, ...LATER[ch1.id][c.id]].map((q) => norm(q.q)));
+  check('the ideas of this check have questions of their own, no two alike', ideas.length === 5 && new Set(many.flat()).size === many.flat().length, J(many));
+  const turns = [{}, { f: 1 }, { f: 2 }, { f: ideas[3] && ideas[3].n }, { okDays: 1, okDay: '2026-12-11', reps: 1 }], from = [0, 1, 2, 0, 1];      /* never answered, once right, twice, all of them, and a record from before there were turns */
+  const back = { ...JSON.parse(partway({ cards: 'later' })), cards: Object.fromEntries(ideas.map((c, k) => [c.id, { S: 3, D: 5, last: NOW.getTime() - 3 * DAY, due: NOW.getTime() - (9 - k) * 36e5, reps: 1, lapses: 0, g: 3, topic: ch1.id, ...turns[k] }])) };
+  const words = async (page, n, how) => { const l = []; for (let k = 0; k < n; k++) { const q = await answer(page, ASKED, how(k)); l.push(norm(q.found ? q.q.q : q.t)); await next(page); } return l; };
+  const u = await open('/maslul/#/practice', { store: { 'etz7-state:solo': J(back) } });
+  await u.page.waitForFunction((f) => performance.getEntriesByType('resource').some((r) => r.name.endsWith(f)), '/apollo-cards/' + ch1.id + '.json', { timeout: 8000 }).catch(() => {});
+  check('the questions that this practice will need are asked for while its first screen stands, and of no other chapter', J(u.asked.filter((a) => /-cards\//.test(a))) === J(['/maslul/data/apollo-cards/' + ch1.id + '.json']), J(u.asked.filter((a) => /-cards/.test(a))));
+  await u.page.click('#main .btn'); await u.page.waitForSelector('.q-t', { timeout: 8000 }).catch(() => {});
+  const said = await words(u.page, 5, (k) => (k === 1 ? 'wrong' : 'right')), turn = (await record(u.page)).cards;
+  check('an idea that comes back is asked with its next question, and after the last one with the first', J(said) === J(from.map((t, k) => many[k][t])), J(said.map((q, k) => many[k].indexOf(q))));
+  check('a right answer moves the turn, a wrong one keeps it', J(ideas.map((c) => turn[c.id].f)) === J([1, 1, 3, 1, 2]), J(ideas.map((c) => turn[c.id].f)));
+  check('no errors', u.errors.length === 0, u.errors.join(' | '));
+  await u.ctx.close();
+  const again = await open('/maslul/#/practice/go', { store: { 'etz7-state:solo': J({ ...back, cards: { [ideas[1].id]: { ...turn[ideas[1].id], due: NOW.getTime() - 36e5 } } }) } });
+  await again.page.waitForSelector('.q-t', { timeout: 8000 }).catch(() => {});
+  check('the one that was wrong is asked again in the same words when its day comes', await left(again.page) === '1' && norm(await text(again.page, '.q-t')) === many[1][1], await left(again.page) + ' ' + await text(again.page, '.q-t'));
+  await again.ctx.close();
+  for (const [name, act] of [['is lost on the way', (x) => x.abort()], ['does not come, on a weak line', () => {}]]) {
+    const cut = await open('/maslul/', { store: { 'etz7-state:solo': J(back) } });
+    await cut.page.route(/\/apollo-cards\//, act);
+    await cut.page.goto(BASE + '/maslul/#/practice/go'); await cut.page.waitForSelector('.q-t', { timeout: 8000 }).catch(() => {});
+    const plain = await words(cut.page, 5, () => 'right');
+    check('a file that ' + name + ': the practice goes on, with the first question of each idea', J(plain) === J(many.map((l) => l[0])) && await cut.page.locator('.done-s').count() === 1, J(plain));
+    check('no errors', cut.errors.length === 0, cut.errors.join(' | '));
+    await cut.ctx.close();
+  }
 
   /* Friday and Saturday do not break the days in a row, here as in the in-person system (docs/learning-model.md) */
   const w = JSON.parse(partway({ cards: 'later' })); w.days = { '2026-12-08': 5, '2026-12-09': 5, '2026-12-10': 5 };      /* Tuesday to Thursday */

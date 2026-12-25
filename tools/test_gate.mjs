@@ -170,7 +170,7 @@ await test('the app\'s screens (/maslul/) are its frame only: a visitor goes to 
   const known = { cookie: 'campus_known=1' };
   for (const p of ['/maslul/', '/maslul/index.html', '/maslul/app.js', '/maslul/app.css', '/maslul/maslul-tokens.css']) assert.ok(opened(await ask(p, Object.assign({}, p.endsWith('/') || p.endsWith('.html') ? page : piece, known))), p);
   // campus_known is only a hint (anyone can write it): every material stays closed with it
-  for (const p of ['/maslul/data/apollo.json', '/maslul/data/apollo-cards.json', '/maslul/data/apollo-review/apollo-04.json', '/hub/packs/apollo/ap04.json', '/hub/apollo-sims/04-orbit-types.html',
+  for (const p of ['/maslul/data/apollo.json', '/maslul/data/apollo-cards.json', '/maslul/data/apollo-cards/ap04.json', '/maslul/data/apollo-review/apollo-04.json', '/hub/packs/apollo/ap04.json', '/hub/apollo-sims/04-orbit-types.html',
     '/apollo/riki/data.json', '/apollo/04-orbit-types/v/t1.mp4', '/apollo/videos/opening.mp4', '/courses/courses.json', '/old/', '/hub/app.js', '/maslul/data/', '/maslul/x/app.js']) {
     const r = await ask(p, Object.assign({}, piece, known));
     assert.equal(r.status, 401, p); assert.equal(r.headers.get('x-middleware-next'), null, p);
@@ -243,7 +243,7 @@ await test('a file of a course opens only to who may learn it; the outline of a 
   ACCESS['u-chief'] = { status: 'active', member: true, role: 'admin', courses: { can: [], see: [] } };
   _resetAuthCache();
   const get = (p, sub, h) => ask(p, Object.assign({}, h || piece, cookie(jwt({ sub }))));
-  const files = ['/hub/packs/apollo/ap04.json', '/hub/apollo-sims/04-orbit-types.html', '/maslul/data/apollo-cards.json', '/maslul/data/apollo-terms.json', '/maslul/data/apollo-review.json',
+  const files = ['/hub/packs/apollo/ap04.json', '/hub/apollo-sims/04-orbit-types.html', '/maslul/data/apollo-cards.json', '/maslul/data/apollo-cards/ap04.json', '/maslul/data/apollo-terms.json', '/maslul/data/apollo-review.json',
     '/maslul/data/apollo-review/ap01.json', '/maslul/lessons/apollo/ap01.json', '/courses/apollo/course.json', '/apollo/04-orbit-types/videos/t1-he.mp4'];
   const shared = ['/maslul/', '/maslul/data/catalog.json', '/courses/courses.json', '/maslul/data/spaceeng.json', '/hub/packs/spaceeng/se01.json'];
   for (const sub of ['u-one', 'u-none']) {
@@ -254,7 +254,7 @@ await test('a file of a course opens only to who may learn it; the outline of a 
   assert.ok(opened(await get('/maslul/data/apollo.json', 'u-one')), 'locked: its outline is seen');
   assert.equal((await get('/maslul/data/apollo.json', 'u-none')).status, 403, 'hidden: not even the outline');
   // a course nobody wrote here yet is closed from its first day, and an address that hides its way is closed too
-  for (const p of ['/newfield/01-x/videos/t1-he.mp4', '/hub/packs/newfield/nf01.json', '/hub/newfield-sims/a.html', '/maslul/data/newfield.json', '/maslul/data/newfield-cards.json', '/maslul/lessons/newfield/nf01.json', '/courses/newfield/course.json',
+  for (const p of ['/newfield/01-x/videos/t1-he.mp4', '/hub/packs/newfield/nf01.json', '/hub/newfield-sims/a.html', '/maslul/data/newfield.json', '/maslul/data/newfield-cards.json', '/maslul/data/newfield-cards/nf01.json', '/maslul/lessons/newfield/nf01.json', '/courses/newfield/course.json',
     '/hub//packs/apollo/ap04.json', '/hub/packs/%61pollo/ap04.json', '/hub/packs%2Fapollo%2Fap04.json', '/%61pollo/04-orbit-types/videos/t1-he.mp4']) assert.equal((await get(p, 'u-none')).status, 403, p);
   // opened as a page: the campus, not the sign-in
   const pg = await get('/hub/apollo-sims/04-orbit-types.html', 'u-none', page);

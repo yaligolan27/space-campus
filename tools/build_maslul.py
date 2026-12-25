@@ -8,7 +8,9 @@ The campus packs hold all of it (13 packs, about 7 MB), so this reads them once 
                                 status "live" for everybody, "draft" for admins only, "hidden" not built)
   <out>/data/<course>.json      parts -> chapters -> lessons {id, n, min, lead, steps}   (the outline), for every course
   <out>/data/<course>-cards.json  the review questions of every chapter, for the daily practice of the campus (one
-                                practice for all the digital courses)
+                                practice for all the digital courses): the first question of every idea, and how many it has (n)
+  <out>/data/<course>-cards/<chapter>.json  its other questions, idea -> [question]: an idea that comes back is asked
+                                in other words. The practice reads the file of a chapter when one of them is due
                                 and the looks a learner can pick (colours, skies, worlds)
   <out>/looks.css               the colours of those looks (tools/build_looks.py, from engine/looks.json)
 
@@ -102,10 +104,13 @@ def soon_parts(courses_dir: Path, cid: str, parts: list, built: dict) -> list:
     return out
 
 
+ASKED = ("q", "options", "ok", "why", "a", "explain")      # what the practice needs of a question
+
+
 def course(packs: Path, cid: str, courses_dir: Path = None):
     dom = json.loads((packs / cid / "domain.json").read_text(encoding="utf-8"))
     topics = {t["id"]: t for b in dom.get("branches", []) for t in b.get("topics", [])}
-    chapters, cards, terms, built = [], [], [], {}
+    chapters, cards, later, terms, built = [], [], {}, [], {}
     for p in dom.get("parts", []):
         for pid in p["ids"]:
             f = packs / cid / f"{pid}.json"
@@ -131,15 +136,19 @@ def course(packs: Path, cid: str, courses_dir: Path = None):
                 at = next(((L["id"], L["sections"].index(g["a"]) + 1) for L in pk.get("lessons", []) if g.get("a") in (L.get("sections") or [])), None)
                 terms.append({"id": g["id"], "t": g["t"], "d": g.get("d", ""), "ch": pid} | ({"en": g["en"]} if g.get("en") else {}) | ({"p": 1} if g.get("p") else {})
                              | ({"L": at[0], "s": at[1]} if at else {}))
+            later[pid] = {}
             for c in pk.get("cards", []):
-                if c.get("type") != "mcq" or not c.get("options"):
+                qs = [{k: q[k] for k in ASKED if k in q} for q in [c] + c.get("variants", []) if q.get("type") == "mcq" and q.get("options")]
+                if not qs:
                     continue
-                cards.append({k: c[k] for k in ("id", "sec", "q", "options", "ok", "why", "a", "explain") if k in c} | {"ch": pid})
+                cards.append({"id": c["id"], "sec": c["sec"]} | qs[0] | {"ch": pid} | ({"n": len(qs)} if qs[1:] else {}))
+                if qs[1:]:
+                    later[pid][c["id"]] = qs[1:]
     parts = [{"n": p["n"], "short": p["n"].split("·")[-1].strip(), "w": p.get("w", ""), "ids": p["ids"]} for p in dom.get("parts", [])]
     if courses_dir:
         parts = soon_parts(courses_dir, cid, parts, built)
     outline = {"id": cid, "name": dom.get("name"), "add": dom.get("add"), "n": dom.get("n"), "parts": parts, "chapters": chapters}
-    return outline, cards, terms
+    return outline, cards, later, terms
 
 
 LTR = re.compile(r"<span class=['\"]ltr['\"]>(.*?)</span>", re.S)
@@ -430,7 +439,7 @@ def main():
         cid = reg["id"]
         if not (Path(a.packs) / cid / "domain.json").is_file():
             raise SystemExit(f"maslul: no packs for course '{cid}' in {a.packs} (tools/build_hub_apollo.py --course {cid})")
-        c, cards, terms = course(Path(a.packs), cid, Path(a.courses))
+        c, cards, later, terms = course(Path(a.packs), cid, Path(a.courses))
         if not c["chapters"]:
             print(f"maslul: {cid} has no built chapter yet, left out of the campus until it has one")
             continue
@@ -455,6 +464,9 @@ def main():
             pid = f"{reg['prefix']}{x['num']:02d}"
             x |= {k: u for k, u in (("pic", pic("chapters", pid)), ("win", pic("chapters/s", pid))) if u}
         (out / f"{cid}-cards.json").write_text(json.dumps({"course": cid, "cards": cards}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        (out / f"{cid}-cards").mkdir(exist_ok=True)
+        for pid, qs in later.items():
+            (out / f"{cid}-cards" / f"{pid}.json").write_text(json.dumps(qs, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         (out / f"{cid}-terms.json").write_text(json.dumps({"course": cid, "terms": terms}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         n = sum(len(ch["lessons"]) for ch in c["chapters"])
         row = {"id": cid, "prefix": reg["prefix"], "status": reg["status"], "name": c.get("name") or reg.get("name"),
@@ -478,7 +490,7 @@ def main():
         else:
             catalog.append(row)
         outlines[cid] = (c, row)
-        print(f"maslul: {cid} ({reg['status']}), {len(c['chapters'])} chapters, {n} lessons, {len(cards)} review questions -> {out}")
+        print(f"maslul: {cid} ({reg['status']}), {len(c['chapters'])} chapters, {n} lessons, {len(cards)} ideas in the daily practice, {len(cards) + sum(len(q) for x in later.values() for q in x.values())} questions -> {out}")
     sky = skies(regs, {cid: row["chapters"] + row.get("soon", 0) for cid, (_, row) in outlines.items()})
     for cid, (c, row) in outlines.items():
         row["sky"] = sky[cid]

@@ -355,9 +355,9 @@ try {
     ok(V.path() === '/maslul/' && V.refused.length === 0, 'the campus opens, and asks for nothing it may not read: ' + [...new Set(V.refused)].join(', '));
     const at = async (p) => (await V.page.request.get(WEB + p, { maxRedirects: 0 })).status();
     ok((await at('/maslul/data/apollo.json')) === 200, 'the outline of the locked course');
-    for (const p of ['/maslul/data/apollo-cards.json', '/hub/packs/apollo/ap04.json', '/hub/apollo-sims/04-orbit-types.html', '/maslul/data/nosuch.json'])
+    for (const p of ['/maslul/data/apollo-cards.json', '/maslul/data/apollo-cards/ap04.json', '/hub/packs/apollo/ap04.json', '/hub/apollo-sims/04-orbit-types.html', '/maslul/data/nosuch.json'])
       ok((await at(p)) === 403, 'closed: ' + p);
-    for (const p of ['/maslul/data/spaceeng.json', '/maslul/data/spaceeng-cards.json', '/hub/packs/spaceeng/domain.json']) ok((await at(p)) === 200, 'her own course: ' + p);
+    for (const p of ['/maslul/data/spaceeng.json', '/maslul/data/spaceeng-cards.json', '/maslul/data/spaceeng-cards/hn04.json', '/hub/packs/spaceeng/domain.json']) ok((await at(p)) === 200, 'her own course: ' + p);
     await V.context.close();
   }
 
