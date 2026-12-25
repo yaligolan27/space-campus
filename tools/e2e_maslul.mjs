@@ -25,6 +25,7 @@
         the light mode: whatever is picked, the reader stays at the same words
     5g. what stands beside the words: the caption of a simulation, and a step that has no picture of its own
     5h. on the whole screen and back: a photograph that was pressed, a simulation on a phone, and the way back of the browser
+    5i. the words of a film on a phone: large, under it, in two lines at most, and only when they are its own
      6. the practice exam of a chapter: from 70, the result kept, how every topic went, the round on what was missed,
         "מבחן תרגול" and "תוצאה", never "ציון"
      7. the daily practice of the campus: before any topic, with questions waiting, done for today, five more on request
@@ -63,7 +64,7 @@ const ROOT = resolve(here, 'dist');
 const ONLY = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null;
 const on = (part, name) => { const run = !ONLY || ONLY.includes(part); if (run) console.log(part + '. ' + name); return run; };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp4': 'video/mp4' };
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.vtt': 'text/vtt; charset=utf-8' };
 
 const server = createServer(async (req, res) => {
   try {
@@ -1381,7 +1382,7 @@ if (on('5h', 'on the whole screen, and back')) {
   for (const [r, width, height, m] of [['page', 1342, 780, 'light'], ['page', 390, 844, 'dark'], ['article', 1342, 780, 'dark'], ['article', 360, 640, 'light']]) {
     const v = await enter(shot.at, { width, height, store: { 'etz7-state:solo': partway(), 'campus:look': J({ r, m }) } }), p = v.page, w = 'a photograph, ' + r + ', ' + width + ' on ' + height + ': ', phone = width < 700;
     const small = p.locator(r === 'page' ? '.les-scene>.les-open' : '.les-ph .les-open').first(), sign = () => small.locator('.ic').evaluate((e) => +getComputedStyle(e).opacity);
-    await small.scrollIntoViewIfNeeded(); await LS.still(p); await p.waitForTimeout(800);
+    await small.scrollIntoViewIfNeeded(); await LS.still(p); await LS.kept(p);
     const a = await big(p), from = r === 'page' ? shot.m.pic : await small.getAttribute('data-zoom');
     check(w + (phone ? 'the sign that it opens is on it' : 'the sign that it opens comes with the mouse'), phone ? await sign() === 1 : await sign() === 0 && (await small.hover(), await p.waitForTimeout(300), await sign() === 1));
     await small.click(); await p.waitForTimeout(300); const b = await big(p);
@@ -1426,6 +1427,73 @@ if (on('5h', 'on the whole screen, and back')) {
     check(w + 'the way back of the browser closes it and the topic stays, and so does its own button', a === 1 && b === 0 && c === 1 && d === 0 && await p.evaluate(() => location.hash) === hash, J([a, b, c, d]));
     await back(p); check(w + 'and the next way back leaves the topic', await p.evaluate(() => location.hash) === home, await p.evaluate(() => location.hash));
     check(w + 'no errors', !v.errors.length, v.errors.slice(0, 3).join(' | '));
+    await v.ctx.close();
+  }
+}
+
+/* ---------- 5i. the words of a film, on a phone ----------
+   The captions drawn into a film are 8 to 10 pixels high on a phone that is held upright. There it is shown without its foot, where
+   nothing but them stands, and its words are under it, large: spoken() in maslul/app.js, their file from tools/film_words.py */
+if (on('5i', 'the words of a film, on a phone')) {
+  const J = JSON.stringify, films = [], file = (u) => join(ROOT, 'maslul', u), sec = (t) => { const [m, s] = t.split(':'); return m * 60 + +s; };
+  for (const e of [CATALOG.find((x) => x.id === 'apollo'), ...OTHERS]) for (const f of (await readdir(join(ROOT, 'hub/packs', e.id))).filter((x) => x !== 'domain.json' && x.endsWith('.json'))) {
+    const pk = JSON.parse(await readFile(join(ROOT, 'hub/packs', e.id, f), 'utf8')), of = pk.stageVideos || {};
+    for (const [v, at] of [...pk.lessons.map((l) => [(pk.videos || []).find((x) => x.id === (l.video || {}).id), l.id]), [of.open, 'open'], [of.sum, 'sum']]) if (v && v.file) films.push({ v, h: '#/lesson/' + pk.id + '/' + at });
+  }
+  const read = async (u) => (u ? await readFile(file(u), 'utf8').catch(() => '') : '').split('\n\n').slice(2).map((x) => { const l = x.trim().split('\n'); return { t: sec((l[0] || '0:0').split(' ')[0]), s: l.slice(1).join('\n') }; }).filter((x) => x.s);
+  for (const f of films) f.w = await read(f.v.words);
+  check('every film of every course has its words beside it', films.length > 0 && films.every((f) => f.w.length > 5 && f.w[0].t < 3), films.filter((f) => !(f.w.length > 5 && f.w[0].t < 3)).map((f) => f.h).join(' '));
+  const F = films.find((f) => !/\/(open|sum)$/.test(f.h) && f.w.length > 20), O = films.find((f) => /\/open$/.test(f.h));
+  const see = (p) => p.evaluate(() => {
+    const v = document.querySelector('.les-v video,.reel video'), c = document.querySelector('.les-cc'), r = v.getBoundingClientRect(), on = !!c && !!c.offsetParent, w = on && c.getBoundingClientRect(), t = on && getComputedStyle(c);
+    return { w: r.width, tall: Math.round(r.height / r.width * 1280), fit: getComputedStyle(v).objectFit, strip: on, gap: on && w.top - r.bottom, wide: on && w.width, size: on && parseFloat(t.fontSize), ink: on && t.color + ' ' + t.backgroundColor, s: on ? c.innerText.trim() : '' };
+  });
+  const whole = (a) => a.tall === 720 && !a.strip, cut = (a) => a.tall === 612 && a.fit === 'cover' && a.strip && Math.abs(a.gap) < 1 && Math.abs(a.wide - a.w) < 1;
+  const goTo = (p, t) => p.evaluate((t) => { const v = document.querySelector('.les-v video,.reel video'); v.pause(); v.currentTime = t; v.dispatchEvent(new Event('timeupdate')); }, t);
+  const enter = async (f, o, first) => { const v = await open('/maslul/', o); if (first) await first(v.page); await v.page.evaluate((h) => { location.hash = h; }, f.h); await inLesson(v.page); await v.page.waitForTimeout(500); return v; };
+  for (const [f, width, height, look] of [[F, 390, 664, {}], [F, 360, 640, { m: 'light', r: 'article', f: 'hand' }], [O, 320, 568, { m: 'light' }], [F, 430, 932, { r: 'full' }]]) {
+    const v = await enter(f, { width, height, store: { 'etz7-state:solo': partway(), 'campus:look': J(look) } }), p = v.page, name = `${width} on ${height}, ${look.r || 'page'}: `, k = Math.floor(f.w.length / 2), line = f.w[k];
+    const a = await see(p); await goTo(p, line.t + 0.1); const b = await see(p);
+    check(name + 'the film stands without its foot, and under it, as wide, its first words', cut(a) && Math.abs(a.w - width) < 1 && norm(a.s) === norm(f.w[0].s), J(a));
+    check(name + 'they are read as text is, and in the colours of the film in the light mode too', a.size >= Math.min(width * 0.043, 20) && a.ink === 'rgb(255, 255, 255) rgb(0, 0, 0)', J(a));
+    check(name + 'they are the words of the moment', cut(b) && norm(b.s) === norm(line.s), J([line, b]));
+    if (width === 360) {
+      await p.evaluate(() => document.fonts.ready);
+      const long = await p.evaluate((all) => {
+        const c = document.querySelector('.les-cc'), b = c.firstChild, row = parseFloat(getComputedStyle(c).lineHeight), was = b.innerHTML, bad = [];
+        for (const s of all) { b.innerHTML = s.replace('\n', '<br>'); if (b.offsetHeight > 2.2 * row || b.scrollWidth > c.clientWidth) bad.push(s); }
+        b.innerHTML = was; return bad;
+      }, [...new Set(films.flatMap((x) => x.w.map((y) => y.s)))]);
+      check(name + 'no words of any film take more than two lines, in the widest font there is', !long.length, long.length + ': ' + long.slice(0, 3).join(' | '));
+    }
+    if (width === 390) {
+      await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(500); const c = await see(p);
+      await goTo(p, f.w[1].t + 0.1); await p.setViewportSize({ width, height }); await p.waitForTimeout(500); const d = await see(p);
+      check(name + 'turned on its side the film is whole, with the captions that are drawn into it; upright again, its words are those of the moment', whole(c) && cut(d) && norm(d.s) === norm(f.w[1].s), J([c, d]));
+      const fit = await p.evaluate(async () => { const v = document.querySelector('.les-v video'); await v.requestFullscreen(); const s = getComputedStyle(v).objectFit; await document.exitFullscreen(); return s; }).catch(String);
+      check(name + 'and it is whole on the whole screen', fit === 'contain', fit);
+    }
+    check(name + 'no errors', !v.errors.length, v.errors.slice(0, 3).join(' | '));
+    await v.ctx.close();
+  }
+  /* words that do not come, or belong to another cut of the film (the browser may keep an older one for a week): it is shown whole */
+  for (const [name, answer, length] of [['words that do not come', { status: 404, body: '' }, 0], ['the words of another cut', { contentType: 'text/vtt', body: 'WEBVTT\n\nNOTE 10.00\n\n00:00.000 --> 00:10.000\nמילים אחרות\n' }, 99]]) {
+    const v = await enter(F, { width: 390, height: 664 }, async (p) => { await p.route(/\.vtt(\?|$)/, (r) => r.fulfill(answer)); if (length) await p.evaluate((n) => { Object.defineProperty(HTMLMediaElement.prototype, 'duration', { get: () => n }); }, length); });
+    const a = await see(v.page); check(name + ': the film is whole, as it is on a computer', whole(a), J(a)); await v.ctx.close();
+  }
+  {
+    const v = await enter(F, { width: 1342, height: 780 }), a = await see(v.page); await goTo(v.page, 30); await v.page.waitForTimeout(200);
+    check('a computer: the film is whole, and its words are not even asked for', whole(a) && !v.asked.some((u) => /\.vtt$/.test(u)), J(a)); await v.ctx.close();
+  }
+  /* the film about the daily practice: on a small phone the button under it still stands on the screen */
+  const why = await read('media/streak-why.vtt');
+  for (const [width, height, m] of [[360, 640, 'dark'], [360, 640, 'light'], [1342, 780, 'dark']]) {
+    const v = await open('/maslul/', { width, height, store: { 'etz7-state:solo': partway(), 'campus:look': J({ m }) } }), p = v.page, name = `the film of the daily practice, ${width} on ${height}, ${m}: `;
+    await p.evaluate(() => { location.hash = '#/practice/why'; }); await p.waitForSelector('.reel video'); await p.waitForTimeout(700);
+    const a = await see(p); await goTo(p, why[5].t + 0.1); const b = await see(p), go = await p.locator('.done-s .btn').boundingBox();
+    if (width > 700) check(name + 'whole', whole(b) && !v.asked.some((u) => /\.vtt$/.test(u)), J(b));
+    else check(name + 'its words stand under it, and the button is on the screen', cut(a) && cut(b) && norm(a.s) === norm(why[0].s) && norm(b.s) === norm(why[5].s) && b.ink.indexOf('rgb(255, 255, 255)') === 0 && go.y + go.height <= height - 8, J([a, b, go]));
+    check(name + 'no errors', !v.errors.length, v.errors.slice(0, 3).join(' | '));
     await v.ctx.close();
   }
 }

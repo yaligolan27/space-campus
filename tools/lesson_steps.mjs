@@ -22,11 +22,21 @@ export async function intoChapter(page, ch) {
   await page.waitForSelector('.les-page[data-k]', { timeout: 15000 });
 }
 
-/* Until the page stands: where the device allows motion, a press that leads somewhere rolls there. */
+/* Until the page stands: where the device allows motion, a press that leads somewhere rolls there. The page answers a scroll in a frame
+   of its own, and under the clock of the checks (page.clock) that frame is a timer, which a busy machine runs late. So a moment with
+   no change is not enough: the page has also had two frames of its own since the last one, and has answered. */
 export const still = (page) => page.waitForFunction(() => {
   const r = document.querySelector('.les-roll'), w = window, at = r && [r.scrollTop, [...r.querySelectorAll('.les-p')].findIndex((p) => p.hasAttribute('data-now')), document.querySelector('.les-page').classList.contains('leap')].join();
-  if (w.__rollAt !== at) { w.__rollAt = at; w.__rollSince = performance.now(); }
-  return !!r && performance.now() - w.__rollSince > 120;
+  if (w.__rollAt !== at) { w.__rollAt = at; w.__rollSince = performance.now(); w.__rollFrames = 0; }
+  const since = w.__rollSince; requestAnimationFrame(() => { if (w.__rollSince === since) w.__rollFrames++; });
+  return !!r && w.__rollFrames > 1 && performance.now() - since > 120;
+}, null, { polling: 'raf', timeout: 10000 });
+
+/* Until the place of the reader is in the address. The screen writes it a moment after they came to rest (rest() in lesson.js), and on
+   a busy machine that moment is longer: a check that compares addresses waits for it, and not for a number of milliseconds. */
+export const kept = (page) => page.waitForFunction(() => {
+  const part = document.querySelector('.les-prog [aria-current]');
+  return ((/\/s(\d+)$/.exec(location.hash) || [])[1] || '0') === (part ? part.dataset.n : '0');
 }, null, { polling: 'raf', timeout: 10000 });
 
 /* Reads on, passage by passage, with the arrow key, until one of a kind is read (guess, see, ask, task, take, quiz, score, next, plan,

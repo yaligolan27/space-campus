@@ -344,8 +344,8 @@
     function first(v, line, big, sub, auto) {
       var words = small(line) + '<h1>' + esc(big) + '</h1>';
       if (!v || !v.file) return { k: 'cover', n: 0, pic: null, h: words + (sub ? '<p class="les-sub">' + esc(sub) + '</p>' : '') };
-      return { k: 'film', n: 0, wide: true, pic: null, auto: auto && K.plays, h: '<div class="les-v"><video controls playsinline preload="metadata"' + (v.poster ? ' poster="' + esc(v.poster) + '"' : '') + ' src="' + esc(v.file) + '" aria-label="' + esc(v.n || 'סרטון') + '"></video>' +
-        '<button type="button" class="btn sm les-un" data-do="sound" hidden>' + ic('headphones') + '<span>להפעיל קול</span></button></div><div class="les-vw">' + words + (sub ? '<p class="les-sub">' + esc(sub) + '</p>' : '') + '</div>', wire: film };
+      return { k: 'film', n: 0, wide: true, pic: null, auto: auto && K.plays, words: v.words, h: '<div class="les-v' + (v.words ? ' spoken' : '') + '"><video controls playsinline preload="metadata"' + (v.poster ? ' poster="' + esc(v.poster) + '"' : '') + ' src="' + esc(v.file) + '" aria-label="' + esc(v.n || 'סרטון') + '"></video>' +
+        '<button type="button" class="btn sm les-un" data-do="sound" hidden>' + ic('headphones') + '<span>להפעיל קול</span></button>' + (v.words ? K.strip : '') + '</div><div class="les-vw">' + words + (sub ? '<p class="les-sub">' + esc(sub) + '</p>' : '') + '</div>', wire: film };
     }
 
     /* what is on the screen of one address: {ps, segs: the parts in the bar, img: the photograph that opens it} */
@@ -686,9 +686,9 @@
 
     /* ---------- the film: it plays at once, and stops when the reader scrolls on ---------- */
     function film(el, p) {
-      var v = el.querySelector('video'), un = el.querySelector('.les-un'), away = 0; K.speed(v);
+      var v = el.querySelector('video'), un = el.querySelector('.les-un'), say = K.spoken(v, p.words), away = 0; K.speed(v);
       p.see = function (on) {
-        clearTimeout(away);
+        clearTimeout(away); say();
         if (!on) { v.pause(); away = setTimeout(function () { if (v.getAttribute('src')) { p.t = v.currentTime; p.srcv = v.getAttribute('src'); v.removeAttribute('src'); v.load(); } }, 1500); return; }      /* a video that is only out of sight keeps its connection to the server */
         if (!v.getAttribute('src') && p.srcv) { v.src = p.srcv; v.currentTime = p.t || 0; return; }
         if (!p.auto) return;

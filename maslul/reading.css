@@ -160,7 +160,7 @@
     .k-film .les-in{padding-bottom:0;text-align:start}
     .les-p:first-child h1{font-size:clamp(28px,7.9vw,36px);line-height:1.18;letter-spacing:-.01em}
     .les-in .les-st{font-size:clamp(24px,6.2vw,30px)}
-    .les-p.soon{min-height:0;padding-block:calc(var(--barh) + 56.25vw + 20px) 0}      /* a topic on its way: its words stand where its name will be, under the film (lesWait() in app.js) */
+    .les-p.soon{min-height:0;padding-block:calc(var(--barh) + var(--film) + 20px) 0}      /* a topic on its way: its words stand where its name will be, under the film (lesWait() in app.js) */
     .k-film+.les-p{margin-top:44px!important}
   }
   .doc:not(.art){

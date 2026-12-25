@@ -4,7 +4,7 @@
      node tools/e2e_sims.mjs spaceeng/04 apollo/02    only these chapters
      … --size 400x300                                 another size of the picture, instead of the seven below
      … --shots <dir>                                  a picture of every drawing that fails (with --all, of every drawing)
-     … --part 1/2                                     half of the work, and 2/2 the other half: two machines at the same time
+     … --part 1/2                                     half of the work, and 2/2 the other half: two machines at the same time (site-check.sh: four)
      … --rooms                                        no check: measures how many rows of its sheet every drawing of these chapters
                                                       leaves empty and writes it to sims/rooms.json (after it: build again). A few
                                                       minutes for a chapter; with --only t1-find,t2-map only these drawings, in seconds

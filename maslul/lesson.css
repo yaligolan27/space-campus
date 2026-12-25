@@ -211,8 +211,8 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 .k-film .les-in{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:16px;padding-bottom:22px;text-align:center}
 .les-v{position:relative;width:min(100%,calc((var(--h,100svh) - var(--barh) - 196px)*16/9))}
 .les-v video{display:block;width:100%;aspect-ratio:16/9;border-radius:18px;background:#000000}
-.les-v .les-un{position:absolute;top:14px;inset-inline-start:14px}
-.les-un[hidden]{display:none}
+.les-v .les-un{position:absolute;top:14px;inset-inline-start:14px;color-scheme:dark}      /* on a film, which is dark by day too */
+.les-un[hidden],.les-cc{display:none}
 .les-vx{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;border-radius:inherit;background:var(--v8);font-size:19px}
 .les-vx p{margin:0}
 .les-vw .les-of{margin-bottom:4px}
@@ -366,6 +366,7 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 
 /* ================= the picture above the words: a phone, a tall window ================= */
 @media (max-width:620px),(max-aspect-ratio:1/1){
+  :root{--film:56.25vw}
   .les{--barh:calc(56px + env(safe-area-inset-top,0px));--col:100%;--gap:0px;--air:32px;--step:80px;
     --scene:clamp(230px,41svh,430px);--m:max(20px,(100vw - 680px)/2)}      /* --m: a tablet that stands is wider than a line of reading */
   .les-top{grid-template-columns:40px minmax(0,1fr) auto;gap:8px;padding:env(safe-area-inset-top,0px) 10px 0}
@@ -443,6 +444,21 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
   /* what a hand on the simulation did: a line under it, until the page rolls again */
   .les-say{display:block;position:absolute;z-index:1;inset:100% 0 auto;max-height:34svh;overflow:hidden;padding:12px var(--m) 16px;background:var(--sf2);font-size:17px;line-height:1.5;opacity:0;visibility:hidden}
   .saying .les-say{opacity:1;visibility:visible}
+}
+/* a phone that is held upright: the captions at the foot of a film are 8 to 10 pixels high there. The film is shown without its
+   foot, where nothing but them stands, and its words are under it, in the size of a text that one reads (spoken() in app.js: the
+   films of a topic, and the one of the daily practice). On the whole screen, on its side, and wherever there is room, the film is
+   whole. --cc: two lines of words, --film: all of it */
+@media (max-width:620px) and (max-aspect-ratio:1/1){
+  :root{--cc:calc(2.72*min(4.4vw,20px) + 20px);--film:calc(612/1280*100vw + var(--cc))}
+  .spoken{background:#000000}      /* no hair of the page between the picture and its words */
+  .spoken video{aspect-ratio:1280/612;object-fit:cover;object-position:50% 0}
+  .spoken video:fullscreen{object-fit:contain}
+  .spoken .les-cc{display:grid;align-content:center;min-height:var(--cc);padding:0 10px 4px;background:#000000;color:var(--ink);color-scheme:dark;font-size:min(4.4vw,20px);line-height:1.36;text-align:center;text-wrap:balance}
+  .reel.spoken{background:none}      /* the film of the daily practice hangs in the sky, and its words with it: only the stars right behind them go out */
+  .reel .les-cc{width:100%;background:radial-gradient(closest-side,var(--v9) 60%,transparent)}
+  .les-v .les-un{top:8px;inset-inline-start:8px;min-height:36px;gap:7px;padding:0 13px;font-size:14px}      /* it stands on the picture: small for the eye, and for the finger as before */
+  .les-v .les-un::after{content:"";position:absolute;inset:-5px}
 }
 /* a tablet that stands: its place has the room for a margin, and no word of a drawing and no button under it touches the edge of the screen */
 @media (min-width:621px) and (max-aspect-ratio:1/1){

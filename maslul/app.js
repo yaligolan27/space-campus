@@ -689,6 +689,30 @@
   }
   function settingPut(k, v) { var o = ls(SET_KEY); if (!o || typeof o !== 'object') o = {}; o[k] = v; put(SET_KEY, o); if (k === 'n' || k === 'r') nextPut(); }
   function atSpeed(el) { el.defaultPlaybackRate = el.playbackRate = setting('v'); }      /* the default too: a film that is loaded again keeps it */
+  /* The captions that are drawn into a film are 8 to 10 pixels high on a phone that is held upright. There it is shown without its
+     foot (.spoken in lesson.css), and its words stand under it, large (STRIP). Their file is made with the film (tools/film_words.py),
+     and says how long a film it belongs to: a browser may still keep the film from before it was made again. A film whose words did
+     not come, or are not its own, is shown whole. The answer paints the words of this moment, for whoever shows the film again */
+  var STRIP = '<div class="les-cc" aria-hidden="true"><span></span></div>';
+  function spoken(v, u) {
+    var host = v.parentNode, box = host.querySelector('.les-cc span'), L = null, len = 0, i = -1, sent = false;
+    function whole() { host.classList.remove('spoken'); }
+    function say() {
+      if (!box || !box.offsetParent) return;                     /* not on this screen */
+      if (!sent) { sent = true; getText(u).then(function (s) {
+        L = []; len = +(/^NOTE ([\d.]+)/m.exec(s) || [])[1];
+        s.split('\n\n').forEach(function (x) { var m = /^(\d+):(\d\d\.\d+) --> .*\n([^]+)/.exec(x); if (m) L.push([m[1] * 60 + +m[2], held(m[3].trim()).replace('\n', '<br>')]); });
+        say();
+      }).catch(whole); }
+      if (!L) return;
+      if (!L.length || !(Math.abs((v.duration || len) - len) < 0.6)) { whole(); return; }
+      var t = v.currentTime + 0.12, k = L.length; while (--k && L[k][0] > t) { /* the last one that has begun, or the first. The film says where it is four times a second */ }
+      if (k !== i) { i = k; box.innerHTML = L[k][1]; }
+    }
+    function turned() { if (v.isConnected) say(); else window.removeEventListener('resize', turned); }
+    if (box) { ['loadedmetadata', 'timeupdate', 'seeking', 'play'].forEach(function (e) { v.addEventListener(e, say); }); window.addEventListener('resize', turned); }
+    return say;
+  }
 
   /* ---------- the look: what each learner picks for their own campus (settings, "עיצוב המערכת") ----------
      Kept as one JSON value, campus:look = {c: colours, b: the background, f: font, m: light, dark or as the device,
@@ -2115,6 +2139,7 @@
     return authReady().then(function (A) { return A ? A.door() : false; }).then(function (inside) { if (inside) FIRST.ask(); }, function () { /* the door says so when it is asked */ });
   }
   function getJson(u) { return getFile(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  function getText(u) { return getFile(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }); }
   function keepRead() {                          /* the last twelve addresses that the campus was opened at, the newest first */
     var me = meNow(), k = ls('campus-first'), l = READ; READ = null; FIRST.files = {}; if (PEEK || !me || !l) return;
     if (!k || k.a !== me || !Array.isArray(k.p)) k = { a: me, p: [] };
@@ -2576,7 +2601,7 @@
           k.l = on ? undefined : 1; try { localStorage.setItem(LOOK_KEY, JSON.stringify(k)); } catch (e) {}
           if (window.CampusSync && window.CampusSync.flush) window.CampusSync.flush(); lookShow();
         },
-        speed: atSpeed, plays: setting('a'),      /* the films of a lesson, as the learner set them */
+        speed: atSpeed, plays: setting('a'), spoken: spoken, strip: STRIP,      /* the films of a lesson, as the learner set them, and the words of a film on a phone */
         sound: function () { return window.CampusFx ? window.CampusFx.control('lnk') : ''; },
         Question: Question, amount: amount, feedback: feedback, showMe: SHOW_ME, window: porthole, rim: rim, lid: lid, wall: SP.sys ? SYS_WALL : C.cat.wall,
         slow: way.slow, here: function () { setTimeout(function () { if (LES === me) { bare(); BGL.out(true); nothingBeyond(); } }, 600); },      /* its first photograph is on the screen, and the one of the screen before is not needed any more */
@@ -3036,10 +3061,11 @@
      the screen holds still (data-hold, quiet()) */
   function whyScreen() {
     var due = practice(state()).k === 'due';
-    focus({ close: SP.practice, title: 'תרגול יומי', film: '<video controls preload="metadata" playsinline poster="media/streak-why-poster.jpg"><source src="media/streak-why.mp4" type="video/mp4"></video>' },
+    focus({ close: SP.practice, title: 'תרגול יומי', film: '<video controls preload="metadata" playsinline poster="media/streak-why-poster.jpg"><source src="media/streak-why.mp4" type="video/mp4"></video>' + STRIP },
       '<div class="done-s"><h1>' + WHY + '</h1><p>בלי חזרה שוכחים מהר, גם חומר שהובן היטב.</p><p>הניסיון להיזכר הוא מה שמחזק את הזיכרון, יותר מקריאה חוזרת.</p><p>לכן כל שאלה חוזרת ביום שבו היא עומדת להישכח, ובכל פעם מאוחר יותר.</p>' +
       '<div class="acts"><a class="btn" href="' + SP.practice + (due ? '/go">להתחיל' : '">לתרגול') + '</a></div></div>');
     var f = APP.querySelector('.reel'), v = f.firstChild; atSpeed(v);
+    if (!f.classList.contains('spoken')) { f.classList.add('spoken'); spoken(v, 'media/streak-why.vtt')(); }
     v.addEventListener('play', function () { f.setAttribute('data-hold', ''); });
     ['pause', 'ended'].forEach(function (ev) { v.addEventListener(ev, function () { f.removeAttribute('data-hold'); }); });
   }

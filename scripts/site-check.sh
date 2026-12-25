@@ -22,10 +22,10 @@ cd "$(dirname "$0")/.."
 MODE="${1:-all}"
 case "$MODE" in fast|browser|all) ;; *) echo "שימוש: scripts/site-check.sh [fast|browser|all]" >&2; exit 2 ;; esac
 # חלקי הדפדפן, בערך שווים באורך. אותה רשימה בדיוק כתובת ב-matrix של site-check.yml (fast בודק ששום חלק לא נשכח שם).
-PARTS="chapters-1 chapters-2 lessons sims-1 sims-2 screens pages maslul-learn maslul-campus maslul-system crawl db"
+PARTS="chapters-1 chapters-2 lessons sims-1 sims-2 sims-3 sims-4 screens pages maslul-learn maslul-campus maslul-system crawl db"
 PART="${2:-}"
 CRAWL_LEARNERS="newcomer,learner,owner"; CRAWL_COURSE="campus_commander,trainee"; CRAWL_STAFF="commander,admin"   # סוגי החשבונות של tools/e2e_crawl.mjs
-MASLUL_LEARN="4,4b,5,5b,5c,5d,5e,5f,5g,5h"; MASLUL_CAMPUS="1,2,2b,3,6,7,8,8b,9,9b,11,12"; MASLUL_SYSTEM="10,10b,10c,10d,10e"         # הסעיפים של tools/e2e_maslul.mjs
+MASLUL_LEARN="4,4b,5,5b,5c,5d,5e,5f,5g,5h,5i"; MASLUL_CAMPUS="1,2,2b,3,6,7,8,8b,9,9b,11,12"; MASLUL_SYSTEM="10,10b,10c,10d,10e"         # הסעיפים של tools/e2e_maslul.mjs
 [ -z "$PART" ] || { [ "$MODE" = browser ] && case " $PARTS " in *" $PART "*) ;; *) false ;; esac; } || { echo "אין חלק כזה: $PART. החלקים: $PARTS" >&2; exit 2; }
 step() { printf '\n== %s ==\n' "$*"; }
 last() { awk '/✗|^ *FAIL /{print; next} {l=$0} END{print l}'; }      # השורה האחרונה, ולפניה כל בדיקה שנכשלה: בלי השם שלה אי אפשר לדעת מהיומן מה קרה
@@ -65,6 +65,9 @@ fast() {
   local d
   for d in courses/*/chapters/*/; do python3 tools/validate_chapter.py "$d" > /tmp/validate.log 2>&1 || { cat /tmp/validate.log; echo "נכשל: $d"; exit 1; }; done
   echo "$(ls -d courses/*/chapters/*/ | wc -l) פרקים תקינים"
+
+  step "לכל סרטון יש המילים שלו, באורך שלו: שורת הכתוביות בטלפון"
+  python3 tools/film_words.py
 
   step "קטלוג הקורסים שבשרת תואם לתוכן"
   # נושא, שאלה או מבחן שנוספו או נמחקו בתוכן צריכים להגיע גם לשרת: python3 tools/build_catalog.py --migration
@@ -134,13 +137,15 @@ part_lessons() {
   node tools/smoke_exam.js | last
 }
 
-# $1: איזה חצי (1 או 2). הפלט נכתב ליומן תוך כדי הריצה: ריצה שנעצרה באמצע אומרת עד לאן הגיעה
+# $1: איזה רבע (1 עד 4). הפלט נכתב ליומן תוך כדי הריצה: ריצה שנעצרה באמצע אומרת עד לאן הגיעה
 sims() {
-  step "כל הדגמה, בכל מצב שהשיעור מראה אותה, בטלפון, בטלפון ששוכב על הצד, בטאבלט ובמחשב: היא מופיעה, אף מילה לא נחתכת ולא עולה על אחרת (חצי $1 מתוך 2)"
-  node tools/e2e_sims.mjs --part "$1/2" --shots "$logs/sims" 2>&1
+  step "כל הדגמה, בכל מצב שהשיעור מראה אותה, בטלפון, בטלפון ששוכב על הצד, בטאבלט ובמחשב: היא מופיעה, אף מילה לא נחתכת ולא עולה על אחרת (רבע $1 מתוך 4)"
+  node tools/e2e_sims.mjs --part "$1/4" --shots "$logs/sims" 2>&1
 }
 part_sims_1() { sims 1; }
 part_sims_2() { sims 2; }
+part_sims_3() { sims 3; }
+part_sims_4() { sims 4; }
 
 part_screens() {
   step "צלילים ואפקטים: מתג ההשתקה, תשובה נכונה ושגויה, סיום נושא, חזרה יומית, מבחן, הפחתת תנועה, כל רוחב"
