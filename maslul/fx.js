@@ -375,5 +375,5 @@
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', watch); else watch();
 
-  W.CampusFx = { play: play, burst: burst, celebrate: celebrate, sound: function () { return ON; }, setSound: setSound, motion: motion, control: control, buzz: buzz, log: LOG };
+  W.CampusFx = { play: play, burst: burst, celebrate: celebrate, sound: function () { return ON; }, setSound: setSound, motion: motion, hand: hand, control: control, buzz: buzz, log: LOG };
 })();

@@ -2345,6 +2345,9 @@ window.Campus = (function () {
   /* a tablet that stands and the article have such places too, only larger: there the same sheet of WIDE pixels, or a little more, is shown larger than it is.
      STRIP: how high the sheet is there at least, as above the text of a phone. Up to 330px of the place the controls are one line (EMBED_CSS) */
   var STRIP = 240;
+  /* opened on the whole screen of a computer a picture is so large that its words would look small in it: there it is a sheet of BIG
+     pixels that is shown larger, but by no more than POSTER, and then the words in it are as large as those of the lesson */
+  var BIG = 800, POSTER = 1.3;
   function lies() {
     var w = window.innerWidth || 1000, h = window.innerHeight, bar = h >= 400 ? 140 : w < 375 && h >= 260 ? 72 : 50, on = document.documentElement.classList;
     return on.contains('stage') && (w < SMALL[1] ? w >= 300 && h - bar < 0.68 * w : h <= 450 && h - (h > 330 ? 140 : 50) < 0.5 * w && !on.contains('full'));
@@ -2426,7 +2429,7 @@ window.Campus = (function () {
         rec.feet.push(function () { if (!foot) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, c.height - Math.ceil(foot * box[2] / info.z), c.width, c.height); ctx.restore(); });
         function fit() {
           if (aside(rec)) return;
-          var sw = stage.clientWidth || 600, w = sw, z = 1, a = aspect || 0.56, narrow = sw <= 480 && (window.innerWidth || 1000) <= 760;   // a phone, not a narrow side panel on a computer
+          var sw = stage.clientWidth || 600, w = sw, z = 1, a = aspect || 0.56, big = false, narrow = sw <= 480 && (window.innerWidth || 1000) <= 760;   // a phone, not a narrow side panel on a computer
           if (narrow && a < 0.8) a = Math.min(0.8, a * 1.25);
           var h = Math.round(w * a), vh = viewH();
           rec.shape = a;
@@ -2440,10 +2443,11 @@ window.Campus = (function () {
             /* above the text of a phone the picture takes the whole width of its place, and not a narrow part in the middle of it */
             full = (narrow || rec.wide && window.innerWidth >= SMALL[1]) && lies() ? SMALL[rec.wide ? 1 : 0] - 1 : 0; info.low = !!full;
             if (full) { z = sw > WIDE && !narrow ? Math.max(0.8, STRIP / h, WIDE / sw) : rec.wide ? WIDE / sw : Math.min(z, full / sw); w = Math.min(sw, Math.floor(full / z)); }
+            big = w > BIG && document.documentElement.classList.contains('full'); if (big) z = Math.max(1 / POSTER, BIG / w);
           }
           else if (vh < 560 && h > vh - 110) { h = Math.max(200, vh - 110); w = Math.min(sw, Math.round(h / a)); }
           var d = window.devicePixelRatio || 1; if (COARSE && d > 2) d = 2;
-          var key = w + 'x' + h + '@' + d; if (key === lastKey) return; lastKey = key;
+          var key = w + 'x' + h + '@' + d + (big ? '+' : ''); if (key === lastKey) return; lastKey = key;
           size(w, h, d); sheet(z); if (fills) measure(); else redraw();
         }
         rec.low = function () { return drawing ? reach() / info.z : 0; };      /* where its lowest words end, in the pixels of the screen */
@@ -2737,11 +2741,12 @@ window.Campus = (function () {
      first. On a wide box: the sliders in a row, the buttons under them, and one last line for the sentence with the numbers of
      this moment, which speaks once a hand has touched the figure. On a narrow box beside the reading: one line, the control that
      the text asks for (data-ctl on the figure, the name on it: a slider, or a choice or a button, and then the buttons stand in
-     the line), else the first slider, or the buttons when there is no slider; a slider that the text moves takes its place; and
-     a button that opens the figure on the whole screen with everything it has. A drawing that is an exercise of its own, the sandbox
-     of a mission, needs all of them at once (data-ctl="*"): there the line is that button alone, with its words on it. What the
-     drawing simplifies waits behind a small button at the end of the last line. Where that sentence stands there is also the
-     caption of the figure (dk-cap): which of the two is seen, and when, is in EMBED_CSS. */
+     the line), else the first slider, or the buttons when there is no slider; a slider that the text moves takes its place. Beside
+     a text, in a box of any size, a button opens the figure on the whole screen with everything it has. A drawing that is an
+     exercise of its own, the sandbox of a mission, needs all of them at once (data-ctl="*"): there the line is that button alone,
+     with its words on it. What the drawing simplifies waits behind a small button at the end of the last line. Where that sentence
+     stands there is also the caption of the figure (dk-cap): which of the two is seen, and when, is in EMBED_CSS. On the whole
+     screen of a computer all of it stands in a column beside the drawing (EMBED_CSS). */
   function deck(fig, api) {
     var c = fig.querySelector('.sim-controls'), stage = fig.querySelector('.sim-stage'); if (!c || !stage) return;
     var ctls = $$('.ctl', c), note = $$('.sim-note', c), say = $$('.sim-readout', c), row = el('div', { class: 'dk-row' }), slide = el('div', { class: 'dk-slide' }), cap = fig.querySelector('figcaption'), ask = fig.dataset.ctl, all = ask === '*', first = 0, line = null;
@@ -2779,7 +2784,7 @@ window.Campus = (function () {
     if (ctls.length || rest.length) {
       var open = el('button', { type: 'button', class: all ? 'dk-open dk-all' : 'dk-open', 'aria-label': all ? null : 'לפתוח את ההדגמה על כל המסך' });
       open.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg>' + (all ? '<span>לפתוח את ארגז החול</span>' : '');
-      open.addEventListener('click', function () { if (fig._open) fig._open(); });
+      open.addEventListener('click', function (e) { if (fig._open) fig._open(!e.detail); });
       line = el('div', { class: all ? 'dk-line all' : 'dk-line' }); c.insertBefore(line, ctls.length ? slide : row); if (!all) line.appendChild(ctls.length ? slide : row); line.appendChild(open);
       if (ctls.length) pick(null);
       if (first < 0 && api && ctls.length) api.rec.led = function () { return $$('[aria-pressed=true]', row).map(function (b) { return b.textContent; }).join(); };      /* its buttons are what the text asks for: which of them are pressed */
@@ -3596,7 +3601,7 @@ window.Campus = (function () {
        show(id, state, ms, fresh, ask)  id: '' = none. state: null leaves the figure as it is; fresh first takes it back to how it
                                    began; ask: once it stands so, it says what it says, as if a hand had brought it there
        rest(on)                    it is out of sight for now: it stays as it is, and is not drawn
-       take()                      the focus comes from the text to its first control
+       take(back)                  the focus comes from the text to its first control, or back from the whole screen to the button that led there
        day(on)                     it stands on light paper: the colours of the page are read again (html.day)
        tell(m)                     what the screen should know: {sim, want: the height the picture would like with its controls}
                                    once it is built and when it comes, {sim, touch, say, set} when a hand moves it: what it says then and
@@ -3710,7 +3715,7 @@ window.Campus = (function () {
       if (figs[id]) return figs[id];
       var f = figs[id] = el('figure', { class: 'sim fill', 'data-sim': id }); if (asks && asks[id]) f.dataset.ctl = asks[id]; if (caps && caps[id]) f.appendChild(el('figcaption', { html: caps[id] })); host.appendChild(f);
       var api = mountSim(f); if (api) api.rec.visible = false;
-      f._open = function () { tell({ sim: id, open: true }); };
+      f._open = function (typed) { tell({ sim: id, open: true, typed: typed }); };      /* typed: with a key, and then nothing glides */
       function mine(e) { return !e.target.closest('.dk-i, .dk-name, .dk-open'); }
       f.addEventListener('pointerdown', function (e) { if (mine(e)) { held = true; soon(id); } }, true);
       f.addEventListener('pointermove', function () { if (held) soon(id); }, true);
@@ -3730,9 +3735,9 @@ window.Campus = (function () {
       get now() { return now; },
       ready: function (ids) { turn(); [].concat(ids).forEach(function (id) { if (simDefs[id]) { make(id); want(id); } }); },      /* built ahead of their turn, so they come at once */
       rest: function (on) { var f = now && figs[now]; if (f && f._api) f._api.rec.visible = !on; },
-      take: function () {      /* the keys come from the text: to the control it asks for, the one in the line beside it, else to the first there is */
-        var f = figs[now], r = f && f.querySelector('.dk-line>.dk-row'), q = r && r._ask && r._ask.offsetParent ? r._ask : f && ['.dk-line button,.dk-line input', 'button,input,[tabindex="0"]'].reduce(function (x, s) { return x || $$(s, f).filter(function (e) { return e.offsetParent && !e.disabled; })[0]; }, null);
-        if (q) q.focus();
+      take: function (back) {      /* the keys come from the text: to the control it asks for, the one in the line beside it, else to the first there is. back: from the whole screen, to the button that led there */
+        turn(); var f = figs[now], r = f && f.querySelector('.dk-line>.dk-row'), q = back ? f && f.querySelector('.dk-open') : r && r._ask && r._ask.offsetParent ? r._ask : f && ['.dk-line button,.dk-line input', 'button,input,[tabindex="0"]'].reduce(function (x, s) { return x || $$(s, f).filter(function (e) { return e.offsetParent && !e.disabled; })[0]; }, null);
+        if (q) q.focus({ preventScroll: !!back });
       },
       day: function (on) {
         var r = document.documentElement; if (r.classList.contains('day') === !!on) return;

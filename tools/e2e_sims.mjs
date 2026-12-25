@@ -2,7 +2,7 @@
    and a map also as a globe.
      node tools/e2e_sims.mjs                          every chapter      after: bash tools/build_web.sh
      node tools/e2e_sims.mjs spaceeng/04 apollo/02    only these chapters
-     … --size 400x300                                 another size of the picture, instead of the seven below. After a change in a drawing also
+     … --size 400x300                                 another size of the picture, instead of the eight below. After a change in a drawing also
                                                       390x346 (behind the words of a common phone) and 573x670 (a tablet that lies on its side)
      … --shots <dir>                                  a picture of every drawing that fails (with --all, of every drawing)
      … --part 1/2                                     half of the work, and 2/2 the other half: two machines at the same time (site-check.sh: four)
@@ -12,7 +12,8 @@
    What is checked, in the low place above the words of a phone (390×224: the phone lay on its side when the drawings were built, and was
    turned) and beside them on a phone that lies on its side (359×298), on the whole screen of a small phone behind them (360×262), above
    the words of a tablet that stands (738×330), in an article on a computer (760×430), and beside the text of a study page, on paper and
-   with its caption under it, in an ordinary window (400×544) and in a low one (400×411):
+   with its caption under it, in an ordinary window (400×544) and in a low one (400×411); and, only as it stands by itself, opened on the
+   whole screen of a computer (1342×714):
      1. the drawing comes, and nothing fails in it
      2. no word of it is cut at the edge of its picture. engine/campus.js gives a low picture the height its last line needs (room()),
         and the page of the stage moves in what stands at the very edge (tools/build_hub_apollo.py), so a drawing that fails here
@@ -35,7 +36,9 @@
     11. the control that the text beside a drawing asks for (data-ctl on its figure) is there, and it is the one that is seen (deck() in engine/campus.js),
         also in the state in which the drawing stands when the text asks for it, whatever that state moved;
         and the sandbox of a mission (data-ctl="*") shows the button that opens it, or all its controls
-    12. the line of a slider, which the engine draws by itself (engine/campus.css), is full up to its knob */
+    12. the line of a slider, which the engine draws by itself (engine/campus.css), is full up to its knob
+    13. opened on the whole screen of a computer a drawing fills the height or the width of its place, and all its controls and its words
+        stand in the column beside it, whole, and under the way back to the reading (.les-shut in maslul/lesson.css) */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
@@ -49,7 +52,7 @@ const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)), 'dist');
 const args = process.argv.slice(2), take = (name, n) => { const i = args.indexOf(name); return i < 0 ? '' : args.splice(i, n)[n - 1]; };
 const SHOTS = take('--shots', 2), SIZE = take('--size', 2), ALL = !!take('--all', 1), ROOMS = !!take('--rooms', 1), ONLY = take('--only', 2);
 const [PART, PARTS] = (take('--part', 2) || '1/1').split('/').map(Number);
-const SIZES = (SIZE ? [SIZE] : ['390x224', '359x298', '360x262', '738x330', '760x430', '400x544', '400x411']).map((s) => s.split('x').map(Number));
+const SIZES = (SIZE ? [SIZE] : ['390x224', '359x298', '360x262', '738x330', '760x430', '400x544', '400x411', '1342x714']).map((s) => s.split('x').map(Number));
 if (SHOTS) await mkdir(SHOTS, { recursive: true });
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -217,17 +220,17 @@ if (ROOMS) {
   await browsers[0].close(); server.close(); console.log(Math.round((Date.now() - started) / 1000) + ' seconds. Now: bash tools/build_web.sh'); process.exit(0);
 }
 async function look(browser, ch, [W, H]) {
-  const study = H > W && H >= 400, phone = W < 700 && !study, low = W >= 300 && W < 560 && H - (H >= 400 ? 140 : W < 375 && H >= 260 ? 72 : 50) < 0.68 * W;      /* low: the places of lies() in engine/campus.js that are narrower than a drawing's sheet: opened, it has another form there */
+  const open = W >= 900, study = H > W && H >= 400, phone = W < 700 && !study, low = W >= 300 && W < 560 && H - (H >= 400 ? 140 : W < 375 && H >= 260 ? 72 : 50) < 0.68 * W;      /* low: the places of lies() in engine/campus.js that are narrower than a drawing's sheet: opened, it has another form there */
   const from = W === 390 ? [844, 390] : [W, H];      /* a phone that is turned: its drawings were built for a wide place, and the low one came later */
   const errors = [], ctx = await browser.newContext({ viewport: { width: from[0], height: from[1] }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce', locale: 'he-IL' }), page = await ctx.newPage(), name = ch.name + ch.piece + ', ' + W + '×' + H;
-  const say = (m) => page.evaluate((m) => document.querySelector('iframe').contentWindow.postMessage(m, '*'), { campusStage: 1, ms: 0, ...(study ? { day: true, cap: true } : {}), ...m });
+  const say = (m) => page.evaluate((m) => document.querySelector('iframe').contentWindow.postMessage(m, '*'), { campusStage: 1, ms: 0, ...(study ? { day: true, cap: true } : open ? { full: true, cap: true } : {}), ...m });
   try {
     await ctx.addInitScript(waits); await ctx.addInitScript(follow); await ctx.addInitScript(crowd); if (low) await ctx.addInitScript(holds); page.on('pageerror', (e) => errors.push(String(e).slice(0, 160))); page.on('console', (m) => { if (m.type() === 'error' && /simulation/.test(m.text())) errors.push(m.text().slice(0, 160)); });
     await page.goto(BASE + '/none'); await page.setContent(`<meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#02040B"><iframe style="display:block;border:0;width:${from[0]}px;height:${from[1]}px;color-scheme:dark" src="${BASE + ch.page}"></iframe>`);
     const stage = await (await page.waitForSelector('iframe')).contentFrame(); await stage.waitForSelector('html.stage'); await page.waitForTimeout(250);
     if (from[0] !== W) { await say({ ready: ch.ids }); await page.waitForTimeout(250); await page.setViewportSize({ width: W, height: H }); await page.evaluate(([w, h]) => { const f = document.querySelector('iframe'); f.style.width = w + 'px'; f.style.height = h + 'px'; }, [W, H]); await page.waitForTimeout(250); }
     let led = false;      /* the words ask now for a control */
-    const now = () => stage.evaluate(async ([study, led]) => {
+    const now = () => stage.evaluate(async ([study, led, open]) => {
       /* the controls take their room and the drawing takes what is left of it with the next frame, and a slow machine is late with its frames */
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r))));
       const f = document.querySelector('figure.sim.on') || document.body, c = f.querySelector('.sim-stage canvas'), g = c && c.getContext('2d'), k = f.querySelector('.dk-words>.dk-cap'), n = f.querySelector('.dk-words>.sim-readout');
@@ -235,7 +238,14 @@ async function look(browser, ch, [W, H]) {
       return { id: f.dataset.sim, drawn: !!f.querySelector('.sim-stage canvas, .sim-stage svg'), late: late(), cut: Object.entries(c && c.cutWords || {}).map(([s, n]) => `"${s}" ${n}`).join(', '), over: crowded(c),
         w: c ? c.clientWidth : 0, z: g ? c.width / c.clientWidth / g.getTransform().a : 1,      /* z: how much smaller than its own size it is drawn */
         sign: [...f.querySelectorAll('.ctl-val bdi')].filter((b) => b.nextSibling && /^[°%]/.test(b.nextSibling.data)).map((b) => b.textContent).concat(Object.keys(c && c.turned || {})).join(', '), odd: Object.keys(c && c.odd || {}).join(', '),
-        cap: !k ? 'it has none' : !seen(k) ? 'it is not seen' : k.getBoundingClientRect().bottom > innerHeight + 1 ? 'it is cut' : '', told: seen(n) && !!n.textContent.trim(), stands: stands(f, c, g), away: away(f), ask: asked(f), line: line(f) };
+        cap: !k ? 'it has none' : !seen(k) ? 'it is not seen' : k.getBoundingClientRect().bottom > innerHeight + 1 ? 'it is cut' : '', told: seen(n) && !!n.textContent.trim(), stands: stands(f, c, g), away: away(f), ask: asked(f), line: line(f), beside: beside(f, c) };
+      /* opened on a computer: the drawing at the left, and at the right the column with everything else */
+      function beside(f, c) {
+        if (!open || !c) return '';
+        const k = f.querySelector('.sim-controls'), q = k.getBoundingClientRect(), p = c.getBoundingClientRect(), top = Math.min(...[...k.querySelectorAll('.ctl, .sim-btn, .dk-cap')].filter((x) => x.offsetWidth).map((x) => x.getBoundingClientRect().top));
+        return p.right > q.left ? 'its controls do not stand beside it' : p.width < 0.9 * q.left && p.height < 0.9 * innerHeight ? `it is only ${Math.round(p.width)}×${Math.round(p.height)}`
+          : k.scrollHeight > k.clientHeight + 1 ? `its column is ${k.scrollHeight - k.clientHeight} px too long` : top < 50 ? 'a control stands under the way back' : '';
+      }
       /* the line of a slider is drawn by the engine: full up to the knob, wherever the knob was brought from */
       function line(f) { return [...f.querySelectorAll('input[type=range]')].filter((x) => !(Math.abs(parseFloat(x.style.getPropertyValue('--fill')) - (x.value - x.min) / (x.max - x.min) * 100) <= 1)).map((x) => x.closest('.ctl').querySelector('.ctl-name').textContent).join(', '); }
       /* of a choice longer than the line, which rolls, one button is in sight: the one that is pressed (away) */
@@ -267,13 +277,14 @@ async function look(browser, ch, [W, H]) {
         const z = r.getBoundingClientRect(), of = f._last || (r._ask ? [r._ask] : on); return of.some((b) => { const q = b.getBoundingClientRect(); return q.left > z.left - 2 && q.right < z.right + 2; }) ? '' : of.map((b) => b.textContent.trim()).join(', ');
       }
       function paper(f) { if (!f._paper) { const p = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); p.fillStyle = f._api.colors.bg; p.fillRect(0, 0, 1, 1); f._paper = new Uint32Array(p.getImageData(0, 0, 1, 1).data.buffer)[0]; } return f._paper; }
-    }, [study, led]);
-    const missing = [], cut = [], over = [], moves = [], signs = [], odd = [], caps = [], feet = [], gone = [], asks = [], lines = [];
+    }, [study, led, open]);
+    const missing = [], cut = [], over = [], moves = [], signs = [], odd = [], caps = [], feet = [], gone = [], asks = [], lines = [], sides = [];
     const note = (at, what) => {
       if (at.cut) cut.push(what + ': ' + at.cut); if (at.over) over.push(what + ': ' + at.over); if (at.sign) signs.push(what + ': ' + at.sign); if (at.odd) odd.push(what + ': ' + at.odd);
-      if (study && at.cap) caps.push(what + ': ' + at.cap); if (at.stands) feet.push(what + ': ' + at.stands); if (at.away) gone.push(what + ': ' + at.away); if (at.line) lines.push(what + ': ' + at.line);
+      if (study && at.cap) caps.push(what + ': ' + at.cap); if (at.stands) feet.push(what + ': ' + at.stands); if (at.away) gone.push(what + ': ' + at.away); if (at.line) lines.push(what + ': ' + at.line); if (at.beside) sides.push(what + ': ' + at.beside);
     };
     for (const { id, state, led: lead } of ch.shows) {
+      if (open && state) continue;
       led = lead;
       await say({ show: id, state, fresh: true, led });
       /* a photograph, a font and the height of the last line may still be on their way */
@@ -301,6 +312,7 @@ async function look(browser, ch, [W, H]) {
     check(name + ': the button that is pressed is in sight', !gone.length, gone.join(' | '));
     check(name + ': the line of a slider is full up to its knob', !lines.length, lines.join(' | '));
     check(name + ': the control that the text asks for is in sight', !asks.length, asks.join(' | '));
+    if (open) check(name + ': on the whole screen it is large, and all the rest stands beside it', !sides.length, '\n        ' + sides.join('\n        '));
     if (study) {
       check(name + ': the caption is under the drawing', !caps.length, caps.join(' | '));
       check(name + ': a drawing stands on its controls, whole', !feet.length, feet.join(' | ') + (feet.length ? `\n        a drawing was changed? node tools/e2e_sims.mjs --rooms ${ch.name}, and build again` : ''));
