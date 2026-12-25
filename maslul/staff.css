@@ -164,9 +164,10 @@
 .stf table.ex td.x,.stf table.ex th.x{white-space:nowrap}
 .stf table.ex tr:last-child td{border-bottom:0}
 .stf table.wk{border-collapse:collapse;width:100%;font-size:15.5px}
-.stf table.wk th,.stf table.wk td{padding:9px 10px;text-align:center;border-bottom:1px solid var(--hair);white-space:nowrap}
+.stf table.wk th,.stf table.wk td{padding:9px 7px;text-align:center;border-bottom:1px solid var(--hair);white-space:nowrap}
 .stf table.wk th:first-child,.stf table.wk td:first-child{text-align:start;position:sticky;inset-inline-start:0;padding-inline-start:0;background:var(--bg);max-width:150px;overflow:hidden;text-overflow:ellipsis;font-weight:500}
-.stf table.wk thead th{font-size:14.5px;color:var(--mut);font-weight:500}
+.stf table.wk thead th{font-size:14.5px;line-height:1.3;color:var(--mut);font-weight:500;vertical-align:bottom}
+.stf table.wk thead span{display:block}
 .stf table.wk tr:last-child td{border-bottom:0}
 .stf .wk .m{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-size:14px;font-weight:600;color:var(--mut)}
 .stf .wk .m.present{background:var(--oks);color:var(--oki)}
@@ -196,6 +197,7 @@
 .stf .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .stf .tools .in{flex:1 1 150px;width:auto}
 .stf .tools .grow{flex:3 1 220px}
+@media (min-width:621px){.stf .tools>.in:only-child{max-width:340px}}
 /* the window of an exam (מבחנים): when it opens and closes, side by side, one under the other on a phone */
 .stf .ex-f :is(b,small){white-space:normal}
 .stf .ex-win{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px;margin:12px 0}

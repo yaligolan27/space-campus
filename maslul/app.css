@@ -146,6 +146,8 @@ body:has(.wrap,.main) header.bar{background:linear-gradient(var(--bg) 62%,transp
 /* ---- the screens of rows: a large title, and thin lines ---- */
 .wrap,.main{width:100%;max-width:calc(1080px + 2*var(--pad));padding:22px var(--pad) 80px}
 .wrap{display:flex;flex-direction:column;gap:30px}
+.wrap.sched{max-width:calc(1820px + 2*var(--pad))}      /* a calendar takes the window: in a wide one the names of the sessions stand whole. What stands over it keeps its size */
+.sched :is(.sc-nn,.sc-ch){max-width:1080px}
 .wrap.narrow{max-width:calc(720px + 2*var(--pad))}
 .hello h1{font-size:clamp(34px,4vw,58px);font-weight:600;line-height:1.08;letter-spacing:-.012em}
 .hello p{font-size:19px;color:var(--mut);margin-top:10px;max-width:36em}
@@ -793,7 +795,7 @@ body.in-player{--foot:0px}
 .sc-dot.sample{background:var(--sun)}
 .sc-st:has(.sample){color:var(--suni)}
 /* the weeks of the course: a dot for each day, white when it passed, and today */
-.sc-track{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 30px}
+.sc-track{display:flex;flex-wrap:wrap;align-items:center;gap:12px 40px}
 .sc-track p{font-size:19px;color:var(--ink2)}
 .sc-track .tr{display:flex;flex-wrap:wrap;gap:4px;margin-inline-end:-18px}
 .tr-w{display:grid;justify-items:center;align-content:center;gap:9px;min-height:60px;padding:0 18px;border:0;border-radius:18px;background:none;color:var(--mut)}

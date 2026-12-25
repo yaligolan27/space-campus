@@ -716,6 +716,10 @@ try {
     await pw.locator('.stf ' + sel).first().waitFor();
     await pw.waitForTimeout(250);
     await fits(pw, 'new ' + (hsh || 'today') + ', 1280');
+    if (hsh === 'attendance') {
+      const wk = await pw.locator('.stf table.wk').evaluate((t) => [t.offsetWidth, t.parentElement.clientWidth, t.querySelectorAll('thead th').length]);
+      ok(wk[0] <= wk[1] && wk[2] > 10, 'new, 1280: two weeks of attendance stand whole beside each other, with the count at their end', JSON.stringify(wk));
+    }
   }
   await shot(pw, 'new-01-admin-users');   // the view only: a whole long page of the new screens takes too long to draw at twice the pixels
   await pw.locator('#bar .brand').click();

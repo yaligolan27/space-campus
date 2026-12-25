@@ -50,6 +50,7 @@
     var out = api.readout();
     api.note('מישור, והאות נע במהירות האור בלי עיכובים. המקלטים יודעים רק מתי האות הגיע לכל אחד מהם, לא מתי יצא. העקומות האפורות: הפרשים של 40, 80 ו-120 מיקרו-שניות לכל צד.');
     api.onState(function (s) { if (s.P) { O.P = s.P.slice(); sync(); } if (s.dt != null) dt.set(s.dt); });
+    api.keeps(function () { return O; }, function (v) { Object.assign(O, v); });
     function sync() { lock = true; dt.set(K.clamp(Math.round(dOf(O.P) / CKM), -150, 150)); lock = false; }
     var F = null;
     function lay() { F = fitBox(8, 8, cv.w - 16, cv.h - 16, W, Hh); return F; }

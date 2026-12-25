@@ -53,6 +53,7 @@
     var say = L.say(api), view = N.site(api, cv, { yaw: -76, pitch: -5, dist: 14, fov: 42, at: [0, 0, 3.2], upz: 1, min: -7, max: 34 });
     api.note('משדר של 10 ואט, 229 מיליון סמלים בשנייה, ומעל כל סף נשארים 3 דציבלים של רזרבה. הקשר נחשב מעל 10 מעלות.');
     api.onState(function (q) { run = false; if (q.max) { max = q.max; s.set(max); } if (q.rate) { rate = q.rate; r.set(rate); } if (q.how) { how = q.how; c.set(how); } if (q.at != null) at = q.at; });
+    api.keeps(function () { return [at, run]; }, function (v) { at = v[0]; run = v[1]; });
     L.alive(api, function (dt) { if (!run) return false; at += dt * 75; if (at > N.half(max, 10)) { at = N.half(max, 10); run = false; } });
     function level(z) { var q = N.pass(max, z); return N.link(Object.assign({ p: 10, el: q.el, d: q.d }, anti(how))).c - N.db(SYM); }
     function mode(e) { var m = -1, k; for (k = 0; k < (rate === 'one' ? 1 : 4); k++) if (e >= MODES[k][1] + SPARE) m = k; return m; }

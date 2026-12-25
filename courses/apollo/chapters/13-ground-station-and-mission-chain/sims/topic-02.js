@@ -167,7 +167,11 @@
         var ep = [];
         for (n = 0; n <= 60; n++) { th = 1 + (X1 - 1) * n / 60; ep.push([A.X(th), A.Y(29 - 25 * Math.log(th) / Math.LN10)]); }
         H.curve(ctx, ep, C.d, 2, [6, 4]);
-        K.tag(ctx, '29 − 25 log θ', A.X(1.15), A.Y(29) - 14, C.d, K.SMALL, 'left');
+        /* its words stand over the end of the line, clear of the line, of the lobes that rise over it and of the name of the first of them */
+        var wx = A.X(X1) - 96, wy = A.Y(29 - 25 * Math.log(X1 * (wx - A.X(0)) / (A.X(X1) - A.X(0))) / Math.LN10);
+        pts.forEach(function (q) { if (q && q[0] > wx) wy = Math.min(wy, q[1]); });
+        if (sl && sl.th < X1 && A.X(sl.th) + 100 > wx) wy = Math.min(wy, A.Y(sl.g) - 24);
+        K.tag(ctx, '29 − 25 log θ', A.X(X1) - 4, wy - 13, C.d, K.SMALL, 'right');
       }
       K.tag(ctx, 'אונה ראשית', A.X(Math.min(half * 1.2, X1 * 0.4)) + 6, A.Y(g0) + 4, C.a, K.SMALL, 'left', true);
       K.text(ctx, 'שבח, dBi', L.x - 4, L.y - 12, C.muted, K.SMALL, 'left', true);

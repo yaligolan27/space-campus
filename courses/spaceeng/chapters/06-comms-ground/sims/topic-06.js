@@ -55,11 +55,12 @@
     none: { txt: 'TURN 30', turn: 30, out: 'הלוויין הסתובב 30 מעלות, כמו שרצינו' }, bit: { txt: 'TURN 30', got: 'TURN 70', at: 5, gate: 1, turn: 70, out: 'ביט אחד התהפך: 30 הפך ל-70, והלוויין מביט הצידה' },
     typo: { txt: 'TURN 130', gate: 0, turn: 130, out: 'ספרה מיותרת: הכנפיים איבדו את השמש, והסוללה מתרוקנת' }, time: { txt: 'TURN 30', gate: 2, turn: 30, blur: true, out: 'פקודה נכונה ברגע הלא נכון: הלוויין הסתובב באמצע צילום' } };
   Campus.sim('t6-command', function (host, api) {
-    var C = api.colors, cv = L.canvas(api, 0.62), f = 'bit', on = [false, false, false], u = 0, run = true;
+    var C = api.colors, cv = L.canvas(api, 0.62), f = 'bit', on = [false, false, false], u = L.STILL ? 1 : 0, run = !L.STILL;
     var c = api.choice({ label: 'מה השתבש', options: [{ value: 'none', label: 'כלום' }, { value: 'bit', label: 'ביט התהפך בדרך' }, { value: 'typo', label: 'טעות הקלדה' }, { value: 'time', label: 'רגע לא נכון' }], value: 'bit', onChange: function (v) { f = v; go(); } });
     var NAMES = ['הדמיה על הקרקע', 'סכום ביקורת', 'כללי הגנה בלוויין'], T = NAMES.map(function (n, i) { return api.toggle({ label: n, value: false, onChange: function (v) { on[i] = v; go(); } }); }); api.button('לשלוח שוב', go);
     var say = L.say(api); api.note('הפקודה כאן היא מילה קצרה כדי שיהיה אפשר לראות אותה. פקודה אמיתית היא רצף של מספרים, והיא עוברת עוד בדיקות. סכום הביקורת כאן הוא סכום כל האותיות, חלקי 256, השארית.');
     api.onState(function (q) { if (q.f) { f = q.f; c.set(f); } if (q.on) { on = q.on.slice(); T.forEach(function (t, i) { t.set(!!on[i]); }); } go(); if (q.end) u = 1; });
+    api.keeps(function () { return [u, run]; }, function (v) { u = v[0]; run = v[1]; }, true);
     var spot = []; api.drag(cv, { low: true, start: function (x, y) { return spot.some(function (q, i) { if (Math.abs(x - q[0]) > q[2] || Math.abs(y - q[1]) > q[3]) return false; T[i].set(!on[i]); return true; }); } });      /* a press on a gate opens or shuts it */
     function go() { u = L.STILL ? 1 : 0; run = !L.STILL; }
     L.alive(api, function (dt) { if (!run) return false; u += dt / 3.6; if (u >= 1) { u = 1; run = false; } });
@@ -120,6 +121,7 @@
     var c = api.choice({ label: 'האנטנה', options: [{ value: 'dish', label: 'צלחת' }, { value: 'one', label: 'רחבה אחת' }, { value: 'two', label: 'שתי רחבות' }], value: 'dish', onChange: function (v) { how = v; } });
     var say = L.say(api), view = L.view(api, cv, { yaw: 34, pitch: 20, dist: 8.6, fov: 38, at: [0.4, -0.3, 0.3], min: -20, max: 70 }); api.note('הלוויין מתהפך סיבוב שלם ב-90 שניות, 10 מעלות מעל האופק של התחנה, עם משדר של 10 ואט. שתי אנטנות רחבות מביטות לשני צדדים הפוכים, וכל אחת מקבלת חצי מההספק. הגוף עצמו חוסם כל אנטנה מאחור.');
     api.onState(function (q) { if (q.how) { how = q.how; c.set(how); } if (q.b) { b = q.b; s.set(b); } if (q.t != null) t = q.t; }); L.alive(api, function (dt) { t = (t + dt * 5) % 90; });
+    api.keeps(function () { return t; }, function (v) { t = v; }, true);
     var base = N.link({ p: 10, g: 0, el: 10 }).c; function Q(z) { return S.turn(AX, z * SPIN); }
     function gain(z) { var q = Q(z), a = S.dot(S.apply(q, [0, 0, 1]), TO), th = Math.acos(K.clamp(a, -1, 1)) / D; function wide(x) { return 5 - Math.min(15, 12 * Math.pow(x / 80, 2)) - (x > 105 ? 20 : 0); } if (how === 'dish') return N.gain(0.3) - N.off(th, 0.3) - (th > 100 ? 20 : 0); return how === 'one' ? wide(th) : Math.max(wide(th), wide(180 - th)) - 3; }
     function best(z) { return N.un(base + gain(z) - N.NEED - 3); }

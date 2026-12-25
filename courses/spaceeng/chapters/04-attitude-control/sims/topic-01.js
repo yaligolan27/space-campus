@@ -16,6 +16,7 @@
     var say = L.say(api), view = L.view(api, cv, { yaw: 104, pitch: 46, dist: 9.6, fov: 34, at: [0.7, 0, 0.2] });
     api.note('הכוח בכל מצב הוא ניוטון אחד, בערך המשקל של תפוח. הרשת מסמנת מטר, והזמן מואץ. ב"זוג הפוך" הוספנו נחיר בחזית.');
     api.onState(function (s) { if (s.at) { at = s.at; pc.set(at); } if (s.b) b.set(s.b); if (s.go) go(); else { run = false; t = s.t == null ? END : s.t; } });
+    api.keeps(function () { return [t, run]; }, function (v) { t = v[0]; run = v[1]; }, true);
     function go() { t = 0; run = !L.STILL; if (!run) t = END; }
     /* place and angle t seconds after the push began */
     function pos(T) {
@@ -66,6 +67,7 @@
     var say = L.say(api), view = L.view(api, cv, { yaw: 150, pitch: 27, dist: 10.6, fov: 34, at: [0, 0, 1.95], min: 4 });
     api.note('הקרקע היא תמונת לוויין אמיתית של דלתת הנילוס, והזוויות אמיתיות. הלוויין עצמו מצויר גדול פי עשרות אלפים. הוא טס דרומה.');
     api.onState(function (s) { r.set(s.r || 0); p.set(s.p || 0); y.set(s.y || 0); hot = s.hot || null; });
+    api.keeps(function () { return hot; }, function (v) { hot = v; });
     /* yaw first, then pitch, then roll about the axes of the body. A plus: to the right, forward, clockwise */
     function att() { return S.mul(S.turn([0, 0, 1], y.value), S.mul(S.turn([0, 1, 0], p.value), S.turn([1, 0, 0], -r.value))); }
     /* where a line of sight meets the ground: km forward and right */
