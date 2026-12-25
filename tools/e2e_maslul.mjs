@@ -48,12 +48,15 @@
         from the site itself
     12. a weak line: the photograph of the screen comes before what may be needed next, a topic shows its first picture before the
         page of its simulations is asked for, and the line that says it is loading does not move
-    13. a browser of before 2023, which does not mix colours: old.js works every one of them out, and the screen is the same */
+    13. a browser of before 2023, which does not mix colours: old.js works every one of them out, and the screen is the same
+    14. on paper: a topic, its concept map and the glossary print whole, dark on white, the same text from every way of reading, and a
+        week of the schedule on one page */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { readFile, readdir, stat, mkdir } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { FAINT } from './faint.mjs';
 import * as LS from './lesson_steps.mjs';                                      /* how a check walks the screen of a lesson */
 
 const require = createRequire(import.meta.url);
@@ -1322,6 +1325,9 @@ if (on('5g', 'what stands beside the words')) {
     const v = await open('/maslul/' + h, { width, height, store: store(r) }), p = v.page, w = r + ', ' + width + ' on ' + height + ': ';
     await inLesson(p); await p.waitForSelector(r === 'article' ? '.les-fig.on' : '.les-page.staged', { timeout: 15000 }).catch(() => {}); await LS.still(p); await p.waitForTimeout(500);
     const a = await caps(p);
+    /* a photograph or a map inside a simulation has the corners of the photographs of the page where the figure stands free on it, and none where it goes from edge to edge (check 14 of tools/e2e_sims.mjs) */
+    const free = await p.evaluate(() => [...document.querySelectorAll('.les-stage,.les-fig.on iframe')].filter((f) => f.checkVisibility() && f.contentDocument.querySelector('figure.on')).map((f) => f.contentWindow.Campus.free()));
+    const round = r === 'article' || r === 'page' && width > 620; check(w + (round ? 'its pictures have round corners' : 'its pictures go to the edges'), free.length > 0 && free.every((x) => x === round), J(free));
     if (r !== 'article') check(w + (beside ? 'the caption stands under the simulation' : 'no caption beside the words'), a.beside === beside && !a.text.length, J(a));
     else {
       check(w + 'every simulation has its caption, once', a.text.length > 0 && a.text.every((n) => n === 1) && await p.locator('.les-page.brief').count() === (width < 700 ? 1 : 0), J(a));
@@ -1751,7 +1757,7 @@ if (on('7', 'the daily practice')) {
   await p.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
   const d = norm(await text(p, '.done-s'));
   check('the end: the result, 4 days in a row and the week', d.includes((n - 1) + ' מתוך ' + n + ' תשובות נכונות') && /רצף של 4 ימים/.test(d) && await p.locator('.done-s .week i.d').count() >= 2, d.slice(0, 200));
-  check('and at that moment the tab of the browser stops saying that a practice waits', await p.title() === 'קמפוס חלל', await p.title());
+  check('and at that moment the tab of the browser stops saying that a practice waits', await p.title() === 'תרגול יומי | קמפוס חלל', await p.title());
   check('from the end: back to the topic the learner is in', norm(await text(p, '.done-s .btn')) === 'להמשיך ללמוד' && await href(p, '.done-s .btn') === lessonHash(ch2, ch2.lessons[2]), await href(p, '.done-s .btn'));
   await p.goto(BASE + '/maslul/'); await p.waitForSelector('a.day', { timeout: 5000 }).catch(() => {});
   check('back home: the moon is full, 4 days in a row, and nothing red in the menu or in the name of the tab', norm(await text(p, 'a.day small')) === 'הושלם להיום, רצף של 4 ימים' && await p.getAttribute('a.day', 'data-full') === '1' && !(await p.locator('#bar .badge').count()) && await p.title() === 'קמפוס חלל', await text(p, 'a.day'));
@@ -1799,12 +1805,12 @@ if (on('7', 'the daily practice')) {
   check('12 wait and a practice is 10 long: ten are asked', await left(gp) === '10', await left(gp));
   for (let k = 0; k < 4; k++) { await answer(gp, ASKED, 'right'); await next(gp); }
   await gp.goto(BASE + '/maslul/#/practice'); await gp.waitForSelector('main.plc', { timeout: 5000 }).catch(() => {});
-  check('stopped in the middle: the rest of the ten still waits, and says so in the name of the tab', norm(await text(gp, '#main h1')) === '6 שאלות מחכות להיום' && await gp.title() === '(1) קמפוס חלל', await text(gp, '#main h1') + ' ' + await gp.title());
+  check('stopped in the middle: the rest of the ten still waits, and says so in the name of the tab', norm(await text(gp, '#main h1')) === '6 שאלות מחכות להיום' && await gp.title() === '(1) תרגול יומי | קמפוס חלל', await text(gp, '#main h1') + ' ' + await gp.title());
   await gp.click('#main .btn'); await gp.waitForSelector('.q-t', { timeout: 8000 }).catch(() => {});
   check('and only the rest is asked', await left(gp) === '6', await left(gp));
   for (let k = 0; k < 6; k++) { await answer(gp, ASKED, 'right'); await next(gp); }
   await gp.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
-  check('ten were answered: today is done, though two more wait, and they are offered', await gp.title() === 'קמפוס חלל' && norm(await text(gp, '.done-s a.lnk')) === 'לשאלות שנשארו' && /מה שנשאר מחכה לפעם הבאה/.test(await text(gp, '.done-s')), await gp.title() + ' ' + await text(gp, '.done-s'));
+  check('ten were answered: today is done, though two more wait, and they are offered', await gp.title() === 'תרגול יומי | קמפוס חלל' && norm(await text(gp, '.done-s a.lnk')) === 'לשאלות שנשארו' && /מה שנשאר מחכה לפעם הבאה/.test(await text(gp, '.done-s')), await gp.title() + ' ' + await text(gp, '.done-s'));
   await gp.goto(BASE + '/maslul/#/practice'); await gp.waitForSelector('main.plc', { timeout: 5000 }).catch(() => {});
   check('the practice says the same: done, two are left for whoever wants them, and nothing red in the menu', norm(await text(gp, '#main h1')) === 'סיימת להיום' && /נשארו עוד 2 שאלות/.test(await text(gp, '#main')) && norm(await text(gp, '#main a.lnk')) === 'לשאלות שנשארו' && !(await gp.locator('#bar .badge').count()), await text(gp, '#main'));
   await gp.click('#main a.lnk'); await gp.waitForSelector('.q-t', { timeout: 8000 }).catch(() => {});
@@ -3315,6 +3321,72 @@ if (on('13', 'a browser that does not mix colours')) {
     const d = await p.evaluate(() => ['--v9', '--hair', '--bg'].map((n) => getComputedStyle(document.documentElement).getPropertyValue(n)).join(' '));
     check('other colours are worked out as soon as they are picked', c !== d && !/color-mix/.test(c + d), c + ' | ' + d);
     check('no errors', v.errors.length === 0, v.errors.join(' | '));
+    await v.ctx.close();
+  }
+}
+
+/* ---------- 14. on paper ---------- */
+if (on('14', 'on paper')) {
+  const J = JSON.stringify, store = (look) => ({ 'etz7-state:solo': partway(), 'campus:look': J(look || {}) }), topic = lessonHash(ch2, ch2.lessons[2]);
+  /* as the browser prints: the page is told, and takes the media and the width of a sheet (A4 less its margins). And back to the screen */
+  const paper = async (p, width = 658) => { p.was = p.viewportSize(); await p.evaluate(() => dispatchEvent(new Event('beforeprint'))); await p.emulateMedia({ media: 'print' }); await p.setViewportSize({ width, height: 720 }); };
+  const screen = async (p) => { await p.emulateMedia({ media: 'screen' }); await p.setViewportSize(p.was); await p.evaluate(() => dispatchEvent(new Event('afterprint'))); await p.waitForTimeout(300); };
+  /* the sheets that come out of the printer: which of them stand, and which lie on their side */
+  const sheets = async (p) => [...(await p.pdf({ format: 'A4', preferCSSPageSize: true })).toString('latin1').matchAll(/\/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)/g)].map((m) => (+m[1] > +m[2] ? 'lies' : 'stands'));
+  const seen = (p, sel) => p.evaluate((s) => [...document.querySelectorAll(s)].filter((e) => e.checkVisibility() && e.getBoundingClientRect().height > 1).map((e) => e.tagName + '.' + e.className), sel);
+  const words = (p) => p.evaluate(() => [...document.querySelectorAll('#main>.les-p')].filter((e) => e.checkVisibility()).map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.les-ph,.les-fig,.x-try,button,svg').forEach((x) => x.remove()); return c.textContent; }).join(' ')).then(norm);
+  const said = {};
+  for (const [name, look] of [['the study page', {}], ['the study page in the light mode', { m: 'light' }], ['an article', { r: 'article' }], ['the whole screen', { r: 'full' }]]) {
+    const v = await open('/maslul/' + topic + '/s2', { height: 780, store: store(look) }), p = v.page;
+    await p.waitForSelector('.les-p.k-quiz', { state: 'attached' }); await p.waitForTimeout(600); const place = () => p.evaluate(() => Math.round(document.querySelector('.les-roll').scrollTop)), at = await place(), n = await sheets(p), to = await place();
+    check(name + ' on paper: a few sheets, all standing', n.length > 2 && n.length < 12 && !n.includes('lies'), J(n));
+    check(name + ': after the printer the reader is where they were', at > 300 && Math.abs(at - to) < 3 && await p.locator('.les-top').isVisible(), at + ' ' + to);
+    await paper(p);
+    const lost = await p.evaluate(() => [...document.querySelectorAll('#main>.les-p:not(.k-task,.k-score,.k-next,.k-exam)')].filter((e) => { const i = e.firstElementChild; return !i.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || i.getBoundingClientRect().height < 10; }).map((e) => e.className));
+    check(name + ' on paper: every passage of the topic is there', !lost.length, J(lost));
+    check(name + ' on paper: it is called by its topic, and nothing waits on it', await p.title() === ch2.lessons[2].n + ' | קמפוס חלל', await p.title());
+    const extra = await seen(p, '#bg,.bar,.tabbar,.les-scene,.les-top,.les-front,.les-rail,.les-down,.les-1,.x-try,.k-task,.k-next,iframe,video,.les-fig');
+    check(name + ' on paper: without what only a screen can do', !extra.length, J(extra));
+    const pale = await p.evaluate(FAINT); check(name + ' on paper: every word can be read on white', !pale.length, pale.slice(0, 4).join(' | '));
+    const hold = await p.evaluate(() => [...document.querySelectorAll('.les,.les-page,.les-roll,.les-col,.les-in')].filter((e) => { const c = getComputedStyle(e); return c.position !== 'static' || c.overflowY !== 'visible' || c.isolation !== 'auto'; }).map((e) => e.className));
+    check(name + ' on paper: nothing that holds the text would be cut at the foot of a sheet', !hold.length, J([...new Set(hold)]));
+    const shut = await p.evaluate(() => [...document.querySelectorAll('#main details')].filter((d) => !d.querySelector('.les-pics') && d.checkVisibility() && ![...d.children].slice(1).every((x) => x.getBoundingClientRect().height > 5)).map((d) => d.innerText));
+    check(name + ' on paper: what is folded stands open', !shut.length, J(shut));
+    check(name + ' on paper: nothing is wider than the sheet', (await sideways(p)) <= 0, String(await sideways(p)));
+    said[name] = await words(p);
+    await screen(p); check(name + ': and on the tab it says again that a practice waits', await p.title() === '(1) ' + ch2.lessons[2].n + ' | קמפוס חלל', await p.title());
+    check(name + ': no errors', !v.errors.length, v.errors.join(' | '));
+    await v.ctx.close();
+  }
+  const all = Object.entries(said); check('every way of reading prints the same text', all[0][1].length > 3000 && all.every((x) => x[1] === all[0][1]), J(all.map((x) => [x[0], x[1].length])));
+
+  /* the concept map: higher than wide, whole, with the words that are missing in it; and the glossary, printed when it is open */
+  for (const c of OTHERS) for (const ch of JSON.parse(await readFile(join(ROOT, 'maslul/data/' + c.id + '.json'), 'utf8')).chapters.filter((x) => x.lessons && x.lessons.length).slice(0, 1)) {
+    const L = JSON.parse(await readFile(join(ROOT, 'maslul/lessons/' + c.id + '/' + ch.id + '.json'), 'utf8')); if (!L.map) continue;
+    const v = await open('/maslul/#/lesson/' + ch.id + '/sum', { height: 780, store: store() }), p = v.page; await p.waitForSelector('.map-n', { state: 'attached' });
+    const form = () => p.evaluate(() => { const m = document.querySelector('.map'), r = m.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), out: [...m.querySelectorAll('.map-n,.map-l')].filter((e) => { const q = e.getBoundingClientRect(); return q.width && (q.left < r.left - 2 || q.right > r.right + 2 || q.top < r.top - 2 || q.bottom > r.bottom + 2); }).map((e) => e.textContent), ways: [...m.querySelectorAll('svg path,svg line')].map((e) => e.getAttribute('d') || ['x1', 'y1', 'x2', 'y2'].map((k) => e.getAttribute(k)).join()).join(' ') }; });
+    const a = await form(); await paper(p); const b = await form(); await screen(p); const d = await form();
+    check('the concept map on paper: whole on a sheet, higher than wide', b.w <= 567 && b.h > b.w && b.h < 900 && !b.out.length && b.ways !== a.ways, J([b.w, b.h, b.out]));
+    check('the concept map: on the screen it is again as it was', J(a) === J(d), J([[a.w, a.h], [d.w, d.h]]));
+    await p.evaluate(() => document.querySelector('[data-gl-toggle]').click()); await p.waitForSelector('.gl-card'); await paper(p);
+    const g = await p.evaluate(() => [document.querySelectorAll('.gl-card').length, [...document.querySelectorAll('.gl-card')].filter((e) => !e.checkVisibility()).length, document.querySelector('.les-page').checkVisibility()]);
+    check('the glossary, when it is open, is what is printed', g[0] > 10 && !g[1] && !g[2] && !(await seen(p, '.gl-tools,.gl-v')).length, J(g));
+    const pale = await p.evaluate(FAINT); check('the glossary on paper: every word can be read on white', !pale.length, pale.slice(0, 4).join(' | '));
+    check('the glossary on paper: no errors', !v.errors.length, v.errors.join(' | '));
+    await v.ctx.close(); break;
+  }
+
+  /* the schedule of the in-person system: a week on one sheet that lies on its side */
+  for (const [name, look, day] of [['a week of the schedule', {}, false], ['a week of the schedule in the light mode', { m: 'light' }, false], ['a day of the schedule', {}, true]]) {
+    const v = await open('/maslul/#/sys/schedule', { note: COHORT, cal: calendar(), store: { ...store(look), ...(day ? { 'apollo:schedule:view': '"day"' } : {}) } }), p = v.page;
+    await p.waitForSelector('.sc-board'); const n = await sheets(p); await paper(p, day ? 658 : 1040);
+    check(name + ' on paper: one sheet' + (day ? '' : ', lying on its side'), J(n) === J([day ? 'stands' : 'lies']) && await p.locator('.sc-dv').count() === +day, J(n));
+    const cut = await p.evaluate(() => [...document.querySelectorAll('.sc-board .ev')].filter((e) => { const t = e.querySelector('.ev-t'); return t.scrollHeight > t.clientHeight + 2 || t.getBoundingClientRect().bottom > e.getBoundingClientRect().bottom + 1; }).map((e) => e.innerText));
+    check(name + ' on paper: every session with its whole name', !cut.length && await p.locator('.sc-board .ev').count() > (day ? 4 : 20), J(cut));
+    const extra = await seen(p, '.bar,.sc-track,.sc-nn,.sc-ch,.sc-arr,.sc-today,.sc-board .seg,.sc-days,.sc-foot,.sc-nowl'); check(name + ' on paper: without the buttons', !extra.length, J(extra));
+    check(name + ' on paper: when it was printed', norm(await text(p, '.sc-pr')) === 'נכון ליום שני, 14.12, בשעה 10:20', await text(p, '.sc-pr'));
+    const pale = await p.evaluate(FAINT); check(name + ' on paper: every word can be read', !pale.length, pale.slice(0, 4).join(' | '));
+    check(name + ': no errors', !v.errors.length, v.errors.join(' | '));
     await v.ctx.close();
   }
 }

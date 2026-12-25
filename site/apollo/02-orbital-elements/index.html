@@ -2454,7 +2454,7 @@ window.Campus = (function () {
     function soon() { ver++; owed = true; requestAnimationFrame(pay); }      /* with the next frame, if nothing draws it before */
     function measure() { due = true; redraw(); }      /* a picture, with room for its words */
     function once(fn) { busy++; try { fn(); } finally { busy--; } pay(); }
-    rec.once = once; rec.measure = measure;
+    rec.once = once; rec.measure = measure; rec.soon = soon;
     live.push(rec);
     var api = {
       host: host, colors: colors, fonts: FONTS, rec: rec,
@@ -3557,6 +3557,12 @@ window.Campus = (function () {
      the whole world as a flat map. The light is even, with no day and night: a figure about the Sun draws its own shadow. */
   var GLOBE = null, from = '', sent = false;
   function sheet(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+  /* A figure that stands free on a page that is read, with a margin on both its sides (place() of the stage). There the pictures in it end as the photographs
+     of that page do, with round corners: EMBED_JS in tools/build_hub_apollo.py */
+  function free() { var c = document.documentElement.classList; return c.contains('free') && !c.contains('full'); }
+  /* a drawing says that what stands in this box is one view, though it is drawn piece by piece: the ground under a clear sky, a field of pixels. EMBED_JS puts
+     its own in the place of this one, which cuts the corners of the view where the figure stands free, and answers whether it does */
+  function scene(ctx, x, y, w, h) { return false; }
   /* A large picture is opened away from the work of the page, where the browser can do that: on a weak phone it would hold the screen */
   function picture(src, fn) {
     function plain() { var im = new Image(); im.onload = function () { fn(im); }; im.src = src; }
@@ -3645,12 +3651,15 @@ window.Campus = (function () {
     return true;
   }
   /* A ball that is larger than its picture (the horizon seen from an orbit) does not end in a cut: it melts into the dark along
-     the edges that it crosses. What the figure draws after it, the orbit and the words, stays whole. */
+     the edges that it crosses. What the figure draws after it, the orbit and the words, stays whole. In a figure that
+     stands free a piece of the ground that fills its place from corner to corner (ctx.frame, EMBED_JS) is a picture, and ends like one. */
   function melt(ctx, cx, cy, r) {
     if (!ctx.getTransform) return;
     /* in the pixels of the picture itself: the globe may be drawn on its side */
     var m = ctx.getTransform(), p = m.transformPoint({ x: cx, y: cy }), s = Math.sqrt(m.a * m.a + m.b * m.b), W = ctx.canvas.width, H = ctx.canvas.height, w = Math.max(20 * s, Math.min(72 * s, Math.min(W, H) * 0.14));
-    r *= s; ctx.setTransform(1, 0, 0, 1, 0, 0);
+    var f = ctx.frame || { x0: 0, y0: 0, x1: W, y1: H }, far = Math.hypot(Math.max(p.x - Math.max(0, f.x0), Math.min(W, f.x1) - p.x), Math.max(p.y - Math.max(0, f.y0), Math.min(H, f.y1) - p.y));
+    r *= s; if (free() && far < 0.9 * r) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     function edge(fx, fy, tx, ty, x, y, ww, hh) {
       var g = ctx.createLinearGradient(fx, fy, tx, ty);
       g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.25, 'rgba(0,0,0,.8)'); g.addColorStop(0.6, 'rgba(0,0,0,.28)'); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -3676,6 +3685,8 @@ window.Campus = (function () {
        rest(on)                    it is out of sight for now: it stays as it is, and is not drawn
        take(back)                  the focus comes from the text to its first control, or back from the whole screen to the button that led there
        day(on)                     it stands on light paper: the colours of the page are read again (html.day)
+       place(name, on)             how it stands: 'cap' = on a page that is read, 'free' = there, with a margin on both its sides, so the
+                                   pictures in it have the corners of the photographs of that page (EMBED_JS), 'full' = on the whole screen
        tell(m)                     what the screen should know: {sim, want: the height the picture would like with its controls}
                                    once it is built and when it comes, {sim, touch, say, set} when a hand moves it: what it says then and
                                    what its controls are set to (a challenge is checked by them), and {sim, open} when it is asked for on
@@ -3812,6 +3823,10 @@ window.Campus = (function () {
         turn(); var f = figs[now], r = f && f.querySelector('.dk-line>.dk-row'), q = back ? f && f.querySelector('.dk-open') : r && r._ask && r._ask.offsetParent ? r._ask : f && ['.dk-line button,.dk-line input', 'button,input,[tabindex="0"]'].reduce(function (x, s) { return x || $$(s, f).filter(function (e) { return e.offsetParent && !e.disabled; })[0]; }, null);
         if (q) q.focus({ preventScroll: !!back });
       },
+      place: function (name, on) {
+        var r = document.documentElement; if (r.classList.contains(name) === on) return;
+        r.classList.toggle(name, on); each(function (x) { if (x._api) x._api.rec.soon(); });
+      },
       day: function (on) {
         var r = document.documentElement; if (r.classList.contains('day') === !!on) return;
         r.classList.toggle('day', !!on); readColors();
@@ -3896,7 +3911,7 @@ window.Campus = (function () {
   return {
     sim: function (id, fn) { simDefs[id] = fn; },
     gloss: function (id, fn) { glossDefs[id] = fn; },
-    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
+    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, scene: scene, free: free, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
     boot: boot, renderQuestion: renderQuestion, formOf: formOf, keyText: keyText, graded: graded, serverCall: serverCall, serverTrouble: serverTrouble, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }, view: VIEW ? { name: String(VIEW.name || ''), back: String(VIEW.back || ''), at: VIEW.at || '' } : null,
     study: setStudy
   };

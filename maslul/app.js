@@ -1146,7 +1146,16 @@
       if (b.textContent !== String(n)) { b.textContent = n; b.setAttribute('aria-label', say); }
     });
   }
-  function tabName() { document.title = (OUT.on ? '(1) ' : '') + OUT.n; }
+  /* the name of the screen stands before the name of the campus: on the tab, in the history of the browser, and on a page that is printed or kept as a file */
+  function screenName() {
+    var h = location.hash || '#/', m = /^#\/(?:sys\/)?(lesson|exam)\/([a-z]{2,3}\d\d)(?:\/(\w+))?/.exec(h), ch = m && chapter(m[2]), L, R, r, e;
+    if (ch) { L = ch.lessons.filter(function (x) { return x.id === m[3]; })[0]; return L ? L.n : (m[1] === 'exam' ? 'מבחן תרגול, ' : m[3] === 'sum' ? 'סיכום, ' : 'פתיחה, ') + ch.short; }
+    if (h === SP.home) return ''; if ((m = /^#\/course\/(\w+)$/.exec(h)) && COURSES[m[1]]) return COURSES[m[1]].name;
+    R = places().concat(menuRows()); r = R[hereIn(R)]; e = document.querySelector('#main h1');
+    return r && r.u !== SP.home && h !== setHref() + '/look' ? r.n : e ? e.textContent.trim() : '';
+  }
+  function tabName(e) { var s = screenName(); document.title = (OUT.on && !(e && e.type === 'beforeprint') ? '(1) ' : '') + (s ? s + ' | ' : '') + OUT.n; }
+  window.addEventListener('beforeprint', tabName); window.addEventListener('afterprint', tabName);      /* on paper nothing waits */
   function outside() {
     var on = practice(state()).k === 'due', l = document.querySelector('link[rel="icon"]'), N = navigator, p;
     if (on === OUT.on) return;
@@ -1211,7 +1220,7 @@
     return best;
   }
   function markNav() {
-    var b = document.getElementById('bar'); if (!b) return;
+    var b = document.getElementById('bar'); tabName(); if (!b) return;
     function mark(q, off) {
       var a = [].slice.call(b.querySelectorAll(q)), i = off ? -1 : hereIn(a.map(function (x) { return { u: x.getAttribute('href'), m: x.getAttribute('data-m') }; }));
       a.forEach(function (x, k) { if (k === i) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
@@ -3616,7 +3625,7 @@
       items.forEach(function (e) {
         var top = Math.max(0, (e.s - a) / 60000 - lo) * ppm, h = Math.max(17, (Math.min(e.e, a + DAY) - Math.max(e.s, a)) / 60000 * ppm - 2);
         var w = 100 / e.lanes, size = (h < 40 ? ' xs' : h < 84 ? ' sm' : '') + (e.lanes > 1 && !wide ? ' nar' : '');      /* side by side in one day of the week: the name takes the whole width, its hour is on the axis */
-        var pos = 'top:' + Math.round(top) + 'px;height:' + Math.round(h) + 'px;inset-inline-start:calc(' + (e.lane * w).toFixed(3) + '% + 2px);width:calc(' + w.toFixed(3) + '% - 4px)';
+        var pos = 'top:' + Math.round(top) + 'px;height:' + Math.round(h) + 'px;inset-inline-start:calc(' + (e.lane * w).toFixed(3) + '% + 2px);width:calc(' + w.toFixed(3) + '% - 4px);--eh:' + Math.round(h) + 'px;--ln:' + Math.max(1, Math.floor(h < 84 ? (h - 2) / 21 : (h - 36) / 24));      /* --eh, --ln: on paper nobody can press it to read the rest, so its name takes all the lines it has room for (print.css) */
         if (e.ghost) {
           html += '<div class="ev ag-ev ghost' + size + '" style="' + pos + '"><span class="ev-t"><s>' + esc(e.title) + '</s></span><span class="ev-m num">' + hm(e.s) + '–' + hm(e.e) + '</span><span class="ev-x">בוטל</span></div>';
           return;
@@ -3635,7 +3644,7 @@
       }
       return '<div class="sc-col' + (k === today ? ' today' : '') + (k < today ? ' gone' : '') + '">' + head + adh + '<div class="sc-tm">' + html + pop + '</div></div>';
     }).join('');
-    return '<div class="sc-cal ' + (wide ? 'sc-dv' : 'sc-wk') + '" style="--n:' + n + ';--h:' + H + 'px;--hr:' + hr.toFixed(2) + 'px;--adn:' + adN + '">' + ax + cols + '</div>';
+    return '<div class="sc-cal ' + (wide ? 'sc-dv' : 'sc-wk') + '" style="--n:' + n + ';--h:' + H + 'px;--hr:' + hr.toFixed(2) + 'px;--adn:' + adN + ';--pz:' + Math.min(1, 640 / (H + 76 + (adN ? adN * 34 + 10 : 0))).toFixed(3) + '">' + ax + cols + '</div>';      /* --pz: how much smaller it is on paper, so a whole week stands on one page (print.css) */
   }
   function bounds() {
     var t = dayOf(Date.now()), a = SC.ev.length ? dayOf(SC.ev[0].s) : t, z = SC.ev.length ? dayOf(SC.ev[SC.ev.length - 1].s) : t, c = course5();
@@ -3655,7 +3664,7 @@
     var kinds = {}, onWeek = kSun(today) === SC.wk && (v === 'week' || SC.day === today);
     SC.ev.forEach(function (e) { if (shown(e)) kinds[e.kind] = 1; });
     return '<section class="card sc-board" aria-label="הלוח של השבוע"><div class="sc-bh">' +
-      '<h2>' + (wn ? 'שבוע ' + wn + ' ' : 'שבוע ') + '<small>' + esc(rangeText(SC.wk, kAdd(SC.wk, days.length - 1))) + '</small></h2>' +
+      '<h2>' + (wn ? 'שבוע ' + wn + ' ' : 'שבוע ') + '<small>' + esc(rangeText(SC.wk, kAdd(SC.wk, days.length - 1))) + '</small></h2><span class="sc-pr"></span>' +
       '<span class="sc-arr"><button type="button" class="iconbtn" data-sc="wk" data-v="-1" aria-label="השבוע הקודם"' + (SC.wk <= b.a ? ' disabled' : '') + '>' + ic('chev', 'flip') + '</button>' +
       '<button type="button" class="iconbtn" data-sc="wk" data-v="1" aria-label="השבוע הבא"' + (SC.wk >= b.z ? ' disabled' : '') + '>' + ic('chev') + '</button></span>' +
       '<button type="button" class="btn ghost sm sc-today" data-sc="today"' + (onWeek ? ' aria-disabled="true"' : '') + '>היום</button>' +
@@ -3668,6 +3677,9 @@
       '<div class="sc-legend">' + Object.keys(KIND).filter(function (k) { return kinds[k]; }).map(function (k) { return '<span class="t-' + KIND[k][1] + (k === 'breaks' ? ' brk' : k === 'internal' ? ' int' : '') + '"><span class="kd"></span>' + KIND[k][0] + '</span>'; }).join('') +
       (staff ? '<button type="button" class="sc-stf" data-sc="staff" aria-pressed="' + !hideStaff() + '" title="כיבוי מציג את הלוח כפי שחניכים רואים אותו">' + STAFF_TAG + 'מפגשי סגל</button>' : '') + '</div></section>';
   }
+  window.addEventListener('beforeprint', function () {            /* a schedule changes, so the page that hangs on a wall says when it was printed */
+    var e = document.querySelector('.sc-pr'), k = dayOf(Date.now()); if (e) e.textContent = 'נכון ליום ' + DAYN[kWd(k)] + ', ' + kp(k).d + '.' + kp(k).m + ', בשעה ' + hm(Date.now());
+  });
   function scheduleFoot() {
     var b = SC.b, t = [];
     if (b.source === 'sample') t.push('זה לוח לדוגמה באותו קצב של תכנון הקורס, עם נושאי הספר בלבד.' + (b.connected ? '' : ' כשיומן הקורס יחובר, הלוח האמיתי יופיע כאן ויתעדכן מעצמו.'));
@@ -5644,7 +5656,7 @@
   /* the two spaces have two names: on the tab of the browser, and under the icon when the screen is saved on a phone as an app */
   function spaceName(n) {
     var m = document.querySelector('meta[name="apple-mobile-web-app-title"]'), l = document.querySelector('link[rel="manifest"]'), f = '../assets/' + (SP.sys ? 'apollo' : 'campus') + '.webmanifest';
-    OUT.n = n; tabName(); if (m) m.setAttribute('content', n);
+    OUT.n = n; if (m) m.setAttribute('content', n);
     if (l && l.getAttribute('href') !== f) l.setAttribute('href', f);
   }
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); });      /* the browser does not offer by itself to install the campus: whoever wants to does it from its menu */
@@ -5706,7 +5718,7 @@
     else campus();
     if (!BG_ASKED) backdrop('', APP.querySelector('.stf,.adm,.mng') ? 'full' : APP.querySelector('.wrap.narrow') ? 'look' : 'list');      /* a screen of rows, or of tables: the picked background, and with none the plain ground */
     LEFT = null;
-    friends(); outside(); if (WAY) return;       /* a topic is on its way, and the screen before it is still here */
+    friends(); outside(); if (WAY) { tabName(); return; }       /* a topic is on its way, and the screen before it is still here */
     markNav(); windowFoot(); if (isDay()) barColor(); skyGoes(); moonGoes(mo);
     APP.removeAttribute('aria-busy');
     WARM = setTimeout(function () {

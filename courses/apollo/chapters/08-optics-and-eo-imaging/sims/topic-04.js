@@ -215,7 +215,7 @@
         for (i = 0; ox + i * gT < Wm; i++) { var xx = bx + (ox + i * gT) * sc; ctx.beginPath(); ctx.moveTo(xx, by); ctx.lineTo(xx, by + bh); ctx.stroke(); }
         for (j = 0; oy + j * gP < Hmv; j++) { var yy = by + (oy + j * gP) * sc; ctx.beginPath(); ctx.moveTo(bx, yy); ctx.lineTo(bx + bw, yy); ctx.stroke(); }
       }
-      ctx.restore();
+      ctx.restore(); Campus.scene(ctx, bx, by, bw, bh);
       ctx.save(); ctx.strokeStyle = C.b; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.5; ctx.strokeRect(bx + (cx - H.CAR_L / 2) * sc, by + (cy - H.CAR_W / 2) * sc, H.CAR_L * sc, H.CAR_W * sc); ctx.restore();
       ctx.save(); ctx.strokeStyle = C.line; ctx.strokeRect(bx + 0.5, by + 0.5, bw, bh); ctx.restore();
       K.text(ctx, 'מבט מלמעלה', bx + bw, by - 14, C.muted, K.SMALL, 'right', true);

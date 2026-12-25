@@ -215,11 +215,18 @@
   function hex(c) { if (typeof c !== 'string') return c; var n = parseInt(c.slice(1, 7), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
   S.hex = hex;
   function normalOf(M) { var a = [M[0], M[1], M[2]], b = [M[4], M[5], M[6]], c = [M[8], M[9], M[10]], x = dot(a, a) || 1, y = dot(b, b) || 1, z = dot(c, c) || 1; return [a[0] / x, a[1] / x, a[2] / x, b[0] / y, b[1] / y, b[2] / y, c[0] / z, c[1] / z, c[2] / z]; }
+  /* does the Earth go out of the picture at one of its corners? Then it is a view from above, and ends like a photograph */
+  function below(s) {
+    var o = s.cam.o, e = s.cam.eye; return s.items.some(function (i) {
+      if (!i || i.k !== 3) return false; var c = add([i.M[12], i.M[13], i.M[14]], e, -1), R = len([i.M[0], i.M[1], i.M[2]]);
+      return [[1, 1], [o.w - 1, 1], [1, o.h - 1], [o.w - 1, o.h - 1]].some(function (p) { var b = dot(c, s.cam.ray(o.x + p[0], o.y + p[1])); return b > 0 && dot(c, c) - b * b < R * R; });
+    });
+  }
   /* s: { cam, items, sun: direction to the Sun, amb: light without a source (0.1 to 0.3), earth: direction to the Earth, shine: 0..1,
      shadow: half the size of the shadowed area in metres (0 = none), around: its middle. On the Earth: clouds: how far they moved (0..1),
      cover: how thick they are (1 = as they are, 0 = none, where the land has to be read), night: how dark the night side is (0..1) } */
   S.draw = function (ctx, s) {
-    var o = s.cam.o; open(); if (!G) return paint(ctx, s);
+    var o = s.cam.o; if (below(s)) Campus.scene(ctx, o.x, o.y, o.w, o.h); open(); if (!G) return paint(ctx, s);
     var g = G.g, m = ctx.getTransform ? ctx.getTransform() : { a: 1, d: 1 }, z = Math.min(2.5, Math.max(1, Math.abs(m.a) || 1)), W = Math.max(2, Math.round(o.w * z)), H = Math.max(2, Math.round(o.h * z));
     if (G.c.width < W || G.c.height < H) { G.c.width = Math.max(G.c.width, W); G.c.height = Math.max(G.c.height, H); }
     drawnMap();

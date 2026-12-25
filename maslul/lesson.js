@@ -77,7 +77,9 @@
     /* the simulations of a page that is read stand on its own ground: on light paper in the light mode (html.day: EMBED_CSS in
        tools/build_hub_apollo.py). On the full screen, and in the opening of a chapter, they stay in the night */
     function onPaper() { return document.documentElement.getAttribute('data-theme') === 'light' && calm(); }
-    function where() { return { day: onPaper(), cap: calm() }; }      /* cap: beside a text that is read, a simulation has its caption under it */
+    /* cap: beside a text that is read, a simulation has its caption under it. free: it has a margin on both its sides, and the pictures in it have the
+       corners of the photographs of the page; above the words of a phone it goes from side to side of the screen */
+    function where() { return { day: onPaper(), cap: calm(), free: calm() && !(above() && window.innerWidth <= 620) }; }
     function tint() { post(where()); F.forEach(function (f) { post(where(), f.fr); }); }
 
     /* ---------- the stage: which simulation is seen, and in what state ---------- */
@@ -606,14 +608,14 @@
        ready one: docs/lesson.md). nodes: {id, n, pic | num and unit, x, y (percent), mx, my (on a phone), hole: the clue of an
        empty circle, say, to: "L4/s2"}, links: {a, b, t} */
     function conceptMap(M) {
-      var by = {}, holes = M.nodes.filter(function (n) { return n.hole; }), done = {}, now = null, over = K.closed();
+      var by = {}, holes = M.nodes.filter(function (n) { return n.hole; }), done = {}, now = null, sheet = false, over = K.closed();
       M.nodes.forEach(function (n) { by[n.id] = n; if (!n.hole || over) done[n.id] = 1; });
       var P = { k: 'map', wide: true, pic: null, h: '<div class="map-t"><p class="les-of">מפת המושגים: הרעיונות של הפרק והקשר ביניהם</p><h2>' + esc(M.q) + '</h2><p class="map-s" role="status"></p></div><div class="map"><svg aria-hidden="true"></svg>' +
         M.links.map(function (l, j) { return '<span class="map-l" data-link="' + j + '">' + esc(l.t) + '</span>'; }).join('') + M.nodes.map(function (n) { return '<button type="button" class="map-n" data-node="' + n.id + '"></button>'; }).join('') + '</div><div class="map-b" role="group" aria-label="המושגים שחסרים"></div>' };
       function left() { return holes.filter(function (n) { return !done[n.id]; }); }
       function nodes(el) {
         M.nodes.forEach(function (n) {
-          var b = el.querySelector('[data-node="' + n.id + '"]'), on = !!done[n.id], small = stacked();
+          var b = el.querySelector('[data-node="' + n.id + '"]'), on = !!done[n.id], small = sheet || stacked();
           b.style.left = (small ? n.mx : n.x) + '%'; b.style.top = (small ? n.my : n.y) + '%';
           b.className = 'map-n' + (on ? '' : ' hole') + (now === n.id ? ' now' : '') + (on && String(n.num || '').length > 4 ? ' long' : '') + (on && String(n.unit || '').length > 7 ? ' roomy' : '');
           b.innerHTML = K.window(on ? n.pic || '' : '', 0, on ? (n.num ? { n: n.num, u: n.unit } : {}) : { n: '?' }) + '<b>' + (on ? esc(n.n) : '<span class="sr">עיגול ריק</span>') + '</b>';
@@ -670,6 +672,11 @@
       }
       P.order = holes.slice().sort(function (a, b) { return a.n < b.n ? -1 : 1; });
       P.draw = function () { if (P.el) lines(P.el); };
+      P.print = function (on) {                                  /* on paper it stands as on a phone, higher than wide, and the empty circles are filled in by hand */
+        if (!P.el) return;
+        sheet = on; P.el.querySelector('.map').classList.toggle('sheet', on); draw(P.el);
+        if (on) say(P.el, left().length ? '<b>מה חסר בעיגולים הריקים?</b> המושגים כתובים מתחת למפה.' : '');
+      };
       P.wire = function (el) {
         draw(el);
         el.addEventListener('click', function (e) {
@@ -1185,6 +1192,8 @@
     });
     document.addEventListener('keydown', onKey, true);
     window.addEventListener('resize', onSize);
+    window.addEventListener('beforeprint', onPrint); window.addEventListener('afterprint', onPrint);
+    function onPrint(e) { ps.forEach(function (p) { if (p.print) p.print(e.type === 'beforeprint'); }); }
     var RO = window.ResizeObserver ? new ResizeObserver(function () { if (!gone && at && !G) settle(); }) : null; if (RO) RO.observe(col);
     /* the letters of a formula are asked for only when the first one is drawn, and each set of them may come alone: every time some arrive,
        the formulas are measured again (fonts.ready is of no use here: it was over before the first formula) */
@@ -1198,6 +1207,7 @@
       end: function () {
         gone = true; halt(); opens(); clearTimeout(T.scene); clearTimeout(T.rest); clearTimeout(T.live); if (RO) RO.disconnect();
         document.removeEventListener('keydown', onKey, true); window.removeEventListener('message', onMsg); window.removeEventListener('popstate', onPop); window.removeEventListener('resize', onSize); window.removeEventListener('blur', toStage);
+        window.removeEventListener('beforeprint', onPrint); window.removeEventListener('afterprint', onPrint);
         if (document.fonts && document.fonts.removeEventListener) document.fonts.removeEventListener('loadingdone', onFonts);
       }
     };

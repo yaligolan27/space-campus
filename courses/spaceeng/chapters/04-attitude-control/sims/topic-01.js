@@ -135,8 +135,8 @@
       else { K.arrow(ctx, tx + 13, cy, cv.w - 14, cy, C.you, 3); L.pill(ctx, 'מחוץ לתמונה, ' + L.metres(m) + ' מכאן', cv.w - 12, cy + 28, C.you, { align: 'right', 'in': g }); }
       L.bar(ctx, g.x + 16, g.y + g.h - 16, mpp, sm ? 70 : 110, '#ffffff');
       L.pill(ctx, 'הטעות על הקרקע: ' + L.metres(m), cv.w - 12, 20, C.you, { align: 'right', font: sm ? K.LABEL : K.LABEL, h: 26, 'in': g });
-      /* the angle as it really is */
-      L.rect(ctx, 0, 0, sw, cv.h, '#070d18'); var top = sm ? 44 : 62, bot = cv.h - (sm ? 42 : 40), x0 = sw * (sm ? 0.3 : 0.38), dx = Math.tan(a.value * D) * (bot - top);
+      /* the angle as it really is. On a page that is read (html.cap) it stands on the page itself, beside the photograph */
+      if (!document.documentElement.classList.contains('cap')) L.rect(ctx, 0, 0, sw, cv.h, '#070d18'); var top = sm ? 44 : 62, bot = cv.h - (sm ? 42 : 40), x0 = sw * (sm ? 0.3 : 0.38), dx = Math.tan(a.value * D) * (bot - top);
       S.draw(ctx, { cam: S.orbitCam({ x: 0, y: 0, w: sw, h: top * 1.35, dist: sm ? 5.6 : 6.6, yaw: 40, pitch: 16, fov: 34 }), items: S.sat({ wing: 10 }), sun: [0.5, 0.5, -0.7], shine: 0.5, shadow: 0 });
       K.line(ctx, x0, top, x0 + dx, bot, C.you, 2); K.line(ctx, x0, top, x0, bot, '#ffffff', 1.5); K.line(ctx, 8, bot, sw - 8, bot, C.muted, 2);
       (sm ? [K.fmt(HT[alt]), 'ק"מ'] : [K.fmt(HT[alt]) + ' ק"מ']).forEach(function (w, i) { K.text(ctx, w, sm ? sw - 6 : sw - 10, (top + bot) / 2 + i * 15, C.muted, K.SMALL, 'right', true); }); K.text(ctx, a.value < 0.6 ? 'שני קווים,' : 'הטעות', sw / 2, bot + 12, C.muted, K.SMALL, 'center', true); if (a.value < 0.6) K.text(ctx, 'נראים כאחד', sw / 2, bot + 27, C.muted, K.SMALL, 'center', true);
