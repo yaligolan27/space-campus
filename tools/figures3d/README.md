@@ -23,7 +23,11 @@ The pictures live in `campus/assets/ground/`, each with a row in its `credits.js
 | `tap.py` | a chrome tap with its lever in six places, a clear bucket, the water in it and a stream: `tap-*`. The demonstration cuts the picture of the full bucket at the level of the water |
 | `cuts.py`, `glow.py` | three small engines cut open, one body with different insides (grains, a hot coil, an electric arc); `glow.py` adds the dark ground, the light around hot metal and the gas: `engine-mono`, `engine-coil`, `engine-arc` |
 | `dish.py` | a home dish on a wall, cut out, and behind it the southern half of an evening sky, laid out as a map (east, south, west): `sky-dish`, `sky-south` |
-| `photos.py` | places and bodies out of photographs: `cart-edge`, `engine-*`, `weigh-*`, `drift-*`, `chamber` (NASA), `fall-field`, `sky-low` (Poly Haven) |
+| `echo.py` | the ground that a radar meets, cut open along its beam: a calm lake, damp sand, pebbles, ploughed soil, and a house in its yard: `echo-lake`, `echo-sand`, `echo-stones`, `echo-soil`, `echo-house` |
+| `mirror.py` | mirrors of telescopes seen from the front, a round one and the 18 gold hexagons of Webb, and NASA's empty suit standing beside them: `mirror-round`, `mirror-webb`, `suit-standing` |
+| `village.py` | the ground of a village from straight above, and the skins of its walls, roofs and trees: `village-*`. The houses themselves are built by the demonstration (`E.town` in `07-observation/sims/01-eye.js`), so that the camera and the sun can go round them |
+| `sea.py` | two fishing boats 24 metres apart from the air, and the open sea: `sar-boats`, `sar-sea` |
+| `photos.py` | places and bodies out of photographs: `cart-edge`, `engine-*`, `weigh-*`, `drift-*`, `chamber`, `sun-disk` (NASA), `fall-field`, `sky-low`, `echo-hills`, `echo-clouds` (Poly Haven) |
 | `fetch.py` | brings free lights, models and surfaces of Poly Haven into `FIG_IN` |
 | `pack.py` | PNG to webp in `campus/assets/ground/` |
 
@@ -41,13 +45,29 @@ What has to be in `FIG_IN`:
 
 - from [Poly Haven](https://polyhaven.com) (CC0), with `fetch.py`:
 
-      python3 fetch.py light studio_small_09 champagne_castle_1 kloppenheim_02
-      python3 fetch.py panorama champagne_castle_1 kloppenheim_02
+      python3 fetch.py light studio_small_09 champagne_castle_1 kloppenheim_02 kloofendal_48d_partly_cloudy_puresky kiara_9_dusk
+      python3 fetch.py panorama champagne_castle_1 kloppenheim_02 kloofendal_48d_partly_cloudy_puresky
       python3 fetch.py model cross_pein_hammer stationery_supplies
       python3 fetch.py texture concrete_wall_007 metal_plate wood_table_001 snow_02 rock_surface
+      python3 fetch.py texture asphalt_02 white_plaster_02 clay_roof_tiles_03 farm_soil excavated_soil_wall damp_sand ganges_river_pebbles leafy_grass aerial_grass_rock
 
-- from [images.nasa.gov](https://images.nasa.gov): `as15-87-11849`, `PIA17760`, `iss012e16907`, `s126e008146`, `iss017e009056`, `GRC-1969-C-02599`, `iss051e039977`, `6527705`, `SSC-20240229-s00310`, `art001e001683`, `iss073e0814070`, `PIA23879`, `PIA04247`, `s84-27017`, `8903737`, `GRC-1964-C-69680`.
+- from [images.nasa.gov](https://images.nasa.gov): `as15-87-11849`, `PIA17760`, `iss012e16907`, `s126e008146`, `iss017e009056`, `GRC-1969-C-02599`, `iss051e039977`, `6527705`, `SSC-20240229-s00310`, `art001e001683`, `iss073e0814070`, `PIA23879`, `PIA04247`, `s84-27017`, `8903737`, `GRC-1964-C-69680`, `GSFC_20171208_Archive_e001770`.
 - from [NASA 3D Resources](https://science.nasa.gov/3d-resources/extravehicular-mobility-unit/): the model of the suit, as `emu/emu.glb`, and [the model of Voyager](https://science.nasa.gov/3d-resources/voyager-probe-a/), as `voyager/voyager.glb`. They are packed with Draco, so `suit.py` and `voyager.py` also need `pip install DracoPy`.
+
+How the pictures of chapter 7 of space engineering were made and packed. Their drawings know the place of everything in the frame, so they keep it whole:
+
+      python echo.py lake 1 64 4                                                   # and sand, stones, soil, house
+      python mirror.py round 0.75 64 2 kloofendal_48d_partly_cloudy_puresky 0 -30
+      python mirror.py webb 0.75 64 2 kiara_9_dusk 0 -25 0.3
+      python mirror.py suit 1 48 4
+      python sea.py boats 0.75 40 2; python sea.py strip 0.75 40 2
+      python3 village.py; python3 -I photos.py hills; python3 -I photos.py clouds; python3 -I photos.py sun
+      python3 pack.py $FIG_OUT/echo-lake.png echo-lake 74 1300 1 whole 80          # house and hills too; sand and soil 70, stones 66
+      python3 pack.py $FIG_OUT/echo-clouds.png echo-clouds 60 1000 1 whole 60
+      python3 pack.py $FIG_OUT/mirror-round.png mirror-round 82 560 1 whole        # webb 84; suit-standing 84 420
+      python3 pack.py $FIG_OUT/sar-boats.png sar-boats 84; python3 pack.py $FIG_OUT/sar-strip.png sar-sea 82
+      python3 pack.py $FIG_OUT/village-ground.png village-ground 88 1024; python3 pack.py $FIG_OUT/village-skins.png village-skins 80
+      python3 pack.py $FIG_OUT/sun-disk.png sun-disk 88 192 1 whole
 
 ## Rules
 

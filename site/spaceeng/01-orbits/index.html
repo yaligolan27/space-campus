@@ -2776,7 +2776,7 @@ main:focus{outline:none}
 
 <h3 id="t6-s4">מסלול הליוסינכרוני</h3>
 <div class="check guess" data-q="q-t6-p5" data-pic="snow-fields" data-state='{"day":0,"sso":false}'></div>
-<figure class="sim" data-sim="t6-sun" data-locked-by="q-t6-p5"><figcaption>כדור הארץ מקיף את השמש פעם בשנה. הכדורים הקטנים מראים את מצב המישור בכל חודש.</figcaption></figure>
+<figure class="sim" data-sim="t6-sun" data-locked-by="q-t6-p5"><figcaption>שנה אחת במבט מעל הקוטב הצפוני: כדור הארץ מקיף את השמש, והקו הכתום הוא מישור המסלול. הכדור הגדול: כדור הארץ של אותו יום מקרוב, והשעות המקומיות סביבו.</figcaption></figure>
 <p class="try">הזיזו את התאריך. מה משתנה, המישור או כיוון השמש?</p>
 <p>בסימולציה אתם מסתכלים מלמעלה על שנה שלמה. <span class="c-b">הקו הכתום</span> הוא מישור המסלול, שנראה מלמעלה כקו, והנקודה הצהובה מסמנת איפה הלוויין חוצה את קו המשווה. ביום 0 זה קורה בשעה מקומית 10:30.</p>
 <p>לוויין קוטבי רואה את כל כדור הארץ. השאלה היא באיזה אור. חקלאי שמשווה שתי תמונות של אותו שדה רוצה לדעת מה השתנה בשדה. אם תמונה אחת צולמה בעשר בבוקר והשנייה בארבע אחר הצהריים, הצללים נופלים לכיוון אחר, הצבעים שונים, וקשה לדעת מה השתנה באמת.</p>
@@ -6692,6 +6692,7 @@ window.ApolloCh4Land = [
     ' vec3 s=mix(d*1.25,vec3(.95,.97,1.),min(cl*1.25,1.))*(mix(.8,max(nl,0.)*1.15+.02,nite));float wa=smoothstep(.02,.16,d.b-d.r)*(1.-cl);s+=vec3(1.,.9,.72)*pow(max(dot(reflect(v,n),sun),0.),40.)*wa*.5*D;' +
     ' float f=pow(1.-max(dot(n,-v),0.),3.4);vec3 air=vec3(.24,.5,1.)*mix(.75,1.,D)*(.12+.88*D);s=mix(s,air,clamp(f*1.02+.03,0.,1.));s+=em;s=1.-exp(-s*1.35);gl_FragColor=vec4(pow(s,vec3(1./2.2)),1.)*alpha;return;}' +
     'if(pat>7.5&&pat<8.5){vec3 q=vec3(uv,1.);vec2 t=vec2(dot(pu,q),dot(pv,q));float e=1.-smoothstep(.78,1.,length((uv-.5)*2.)*(1.-rough)+rough*max(abs(uv.x-.5),abs(uv.y-.5))*2.);if(t.x<0.||t.x>1.||t.y<0.||t.y>1.)e=0.;gl_FragColor=vec4(texture2D(pic,t).rgb*col,1.)*alpha*e;return;}' +      /* a flat photograph of the ground, its edges fading out */
+    'if(pat>8.5&&pat<9.5){vec3 q=vec3(uv,1.);c=texture2D(pic,vec2(dot(pu,q),dot(pv,q))).rgb*col;}' +      /* a photograph as the colour of a body: it stands in the light and in the shadows like any other */
     'if(pat>.5&&pat<1.5){vec3 g=gr(op*9.)*.4+gr(op*23.)*.34+gr(op*51.)*.14;n=normalize(n+g-n*dot(g,n));k=.92+.22*vn(op*31.);vec2 e=abs(fract(uv*rep)-.5);float ta=smoothstep(.482,.49,max(e.x,e.y));c=mix(c,c*.62,ta);ro=mix(ro,.55,ta);}' +      /* crinkled foil with taped seams */
     'if(pat>1.5&&pat<2.5){vec2 g=uv*rep,f=abs(fract(g)-.5);float li=smoothstep(.455,.475,max(f.x,f.y));vec2 id=floor(g);k=.9+.2*h1(vec3(id,3.));float bus=smoothstep(.47,.5,abs(fract(g.x*2.)-.5))*.35;c=mix(c*k,vec3(.55,.62,.72),max(li*.75,bus*.4));k=1.;ro=mix(.18,.6,li);me=mix(.55,.2,li);}' +      /* solar cells */
     'if(pat>3.5&&pat<4.5){vec2 g=uv*rep,f=abs(fract(g)-.5);float li=smoothstep(.45,.48,max(f.x,f.y));c=mix(c,c*.55,li);k=.95+.1*h1(vec3(floor(g),7.));}' +      /* radiator tiles */
@@ -6820,10 +6821,11 @@ window.ApolloCh4Land = [
     g.uniformMatrix4fv(P.u('V'), false, flat(s.cam.VP)); g.uniformMatrix4fv(P.u('L'), false, flat(L)); g.uniform3fv(P.u('eye'), s.cam.eye); g.uniform3fv(P.u('sun'), sun); g.uniform3fv(P.u('ed'), unit(s.earth || [0, 0, 1]));
     g.uniform1f(P.u('el'), s.shine == null ? 0.35 : s.shine); g.uniform1f(P.u('amb'), s.amb == null ? 0.16 : s.amb); g.uniform1f(P.u('sh'), R ? 1 : 0); g.uniform1f(P.u('cs'), s.clouds || 0); g.uniform1f(P.u('nite'), s.night == null ? 1 : s.night); g.uniform1f(P.u('cov'), s.cover == null ? 1 : s.cover);
     function one(i) {
-      if (i.k === 8) { var tx = shotTex(i.pic); if (!tx) return; g.activeTexture(g.TEXTURE3); g.bindTexture(g.TEXTURE_2D, tx); g.uniform1i(P.u('pic'), 3); g.activeTexture(g.TEXTURE0); g.uniform3fv(P.u('pu'), i.pu || [1, 0, 0]); g.uniform3fv(P.u('pv'), i.pv || [0, 1, 0]); }
+      var photo = i.k === 8 || i.k === 9, tx = photo ? shotTex(i.pic) : null; if (i.k === 8 && !tx) return;      /* until the picture of a body has come, the body has its plain colour c */
+      if (tx) { g.activeTexture(g.TEXTURE3); g.bindTexture(g.TEXTURE_2D, tx); g.uniform1i(P.u('pic'), 3); g.activeTexture(g.TEXTURE0); g.uniform3fv(P.u('pu'), i.pu || [1, 0, 0]); g.uniform3fv(P.u('pv'), i.pv || [0, 1, 0]); }
       var b = mesh(i.m), M = i.M; geo(b); g.uniformMatrix4fv(P.u('M'), false, flat(M)); g.uniformMatrix3fv(P.u('N'), false, flat(normalOf(M))); g.uniform3fv(P.u('sz'), i.sz || [len([M[0], M[1], M[2]]), len([M[4], M[5], M[6]]), len([M[8], M[9], M[10]])]);
-      g.uniform3fv(P.u('col'), hex(i.c || '#cccccc')); g.uniform3fv(P.u('em'), i.e ? hex(i.e).map(function (v) { return Math.pow(v, 2.2) * (i.ek == null ? 0.8 : i.ek); }) : [0, 0, 0]); g.uniform3fv(P.u('rim'), i.rim ? hex(i.rim) : [0, 0, 0]);
-      g.uniform1f(P.u('metal'), i.metal || 0); g.uniform1f(P.u('rough'), i.r == null ? 0.6 : i.r); g.uniform1f(P.u('alpha'), i.a == null ? 1 : i.a); g.uniform1f(P.u('pat'), i.k || 0); g.uniform2fv(P.u('rep'), i.rep || [1, 1]);
+      g.uniform3fv(P.u('col'), hex(i.k === 9 && tx ? i.tint || '#ffffff' : i.c || '#cccccc')); g.uniform3fv(P.u('em'), i.e ? hex(i.e).map(function (v) { return Math.pow(v, 2.2) * (i.ek == null ? 0.8 : i.ek); }) : [0, 0, 0]); g.uniform3fv(P.u('rim'), i.rim ? hex(i.rim) : [0, 0, 0]);
+      g.uniform1f(P.u('metal'), i.metal || 0); g.uniform1f(P.u('rough'), i.r == null ? 0.6 : i.r); g.uniform1f(P.u('alpha'), i.a == null ? 1 : i.a); g.uniform1f(P.u('pat'), i.k === 9 && !tx ? 0 : i.k || 0); g.uniform2fv(P.u('rep'), i.rep || [1, 1]);
       g.drawArrays(g.TRIANGLES, 0, b.n);
     }
     g.disable(g.BLEND); g.depthMask(true); items.forEach(function (i) { if ((i.a == null || i.a >= 1) && i.k !== 7 && i.k !== 8) one(i); });
@@ -7209,6 +7211,13 @@ window.ApolloCh4Land = [
   R.ball = function (ctx, x, y, r, col, al) {
     var g = ctx.createRadialGradient(x - r * 0.38, y - r * 0.42, r * 0.05, x, y, r); g.addColorStop(0, '#ffffff'); g.addColorStop(0.28, col); g.addColorStop(0.72, col); g.addColorStop(1, '#1b2330');
     ctx.save(); if (al != null) ctx.globalAlpha *= al; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore();
+  };
+
+  /* The Sun, as the satellite SDO sees it (campus/assets/ground/sun-disk.webp), with its light around it. */
+  R.sun = function (ctx, x, y, r, api, glow) {
+    var g = ctx.createRadialGradient(x, y, r * 0.7, x, y, r * (glow || 2.6)), c = api.colors.you.slice(0, 7); g.addColorStop(0, c + 'aa'); g.addColorStop(0.4, c + '3a'); g.addColorStop(1, c + '00');
+    ctx.save(); if (glow !== 0) { ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * (glow || 2.6), 0, 7); ctx.fill(); }
+    ctx.imageSmoothingQuality = 'high'; if (!R.pic(ctx, 'sun-disk', { x: x - r, y: y - r, w: 2 * r, h: 2 * r }, api)) { ctx.canvas.waits = true; ctx.fillStyle = '#ffc93c'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); } ctx.restore();
   };
 
   /* ---- a case of 80 kg on a scale, seen from the front (metres, x = to the right, z = up, 0 = the ground). The same camera took the four pictures weigh-… ---- */
@@ -10021,45 +10030,61 @@ window.ApolloCh4Land = [
   });
 
   /* =====================================================================================
-     2. A year seen from above: a plane fixed in space meets the Sun at a changing angle.
+     2. A year seen from above: a plane fixed in space meets the Sun at a changing angle. Beside the year, the Earth of that day from close by,
+     as the face of a clock: the Sun is always at 12, and the plane of the orbit is its hand.
      ===================================================================================== */
   Campus.sim('t6-sun', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62);
+    var S = window.Sat3, R = window.Real, C = api.colors, cv = api.canvas(0.62), kept = {}, NOON = 35;      /* the picture of the Earth is lit with the Sun above this longitude */
     var day = api.slider({ label: 'יום בשנה', min: 0, max: 365, step: 1, value: 0, digits: 0 });
     var sso = api.toggle({ label: 'המישור מסתובב עם השמש', value: false });
     var out = api.readout();
-    api.note('מבט מעל הקוטב הצפוני, לא בקנה מידה. הקו הכתום הוא מישור של מסלול קוטבי, שנראה מלמעלה כקו. הנקודה היא המקום שבו הלוויין חוצה את קו המשווה. ציר הסיבוב של כדור הארץ מוצג בלי נטייה, והמסלול שלו סביב השמש מעגלי.');
+    api.note('מבט מעל הקוטב הצפוני, לא בקנה מידה. הקו הכתום הוא מישור של מסלול קוטבי, שנראה מלמעלה כקו. הנקודה הצהובה היא המקום שבו הלוויין חוצה את קו המשווה. המספרים 0, 6, 12 ו-18 הם השעה המקומית. ציר הסיבוב של כדור הארץ מוצג בלי נטייה, והמסלול שלו סביב השמש מעגלי.');
     api.onState(function (s) { if (s.day != null) day.set(s.day); if (s.sso != null) sso.set(s.sso); });
-    function D0() { return Math.min(cv.w * 0.36, cv.h * 0.37); }
-    var hand = api.grab(cv, [{ r: 26, at: function () { var lam = TAU * day.value / K.YEAR; return [cv.w / 2 + D0() * Math.cos(lam), cv.h / 2 - D0() * Math.sin(lam)]; },
-      set: function (x, y) { var lam = Math.atan2(cv.h / 2 - y, x - cv.w / 2), d = Math.round(((lam / TAU) % 1 + 1) % 1 * K.YEAR); if (day.value > 300 && d < 60) d = 365; else if (day.value < 60 && d > 300) d = 0; day.set(Math.min(365, d)); } }],
+    S.onPhotos(function () { kept = {}; api.redraw(); });
+    function place() {
+      var P = R.split(cv, cv.w < 480 ? 0.46 : 0.5, 0.49), A = P[0], B = P[1], D = (Math.min(A.w, A.h) / 2 - 8) / 1.27, head = 18, r = Math.min(B.w / 2 - 47, (B.h - head) / 2 - 28);
+      return { x: A.x + A.w / 2, y: A.y + A.h / 2, D: D, small: K.clamp(D * 0.1, 6, 15), big: K.clamp(D * 0.17, 11, 26), sun: K.clamp(D * 0.17, 11, 27),
+        bx: B.x + B.w / 2, by: B.y + head + (B.h - head) / 2, R: r, top: B.y + (B.h + head) / 2 - r - 28 - head / 2, len: Math.min(r * 1.34, B.w / 2 - 3) };
+    }
+    var hand = api.grab(cv, [{ r: 26, at: function () { var g = place(), lam = TAU * day.value / K.YEAR; return [g.x + g.D * Math.cos(lam), g.y - g.D * Math.sin(lam)]; },
+      set: function (x, y) { var g = place(), lam = Math.atan2(g.y - y, x - g.x), d = Math.round(((lam / TAU) % 1 + 1) % 1 * K.YEAR); if (day.value > 300 && d < 60) d = 365; else if (day.value < 60 && d > 300) d = 0; day.set(Math.min(365, d)); } }],
       { hint: 'גררו את כדור הארץ סביב השמש' });
     function turn(d) { return sso.value ? 360 * d / K.YEAR : 0; }                       // deg, rotation of the plane since day 0
     function localTime(d) { return ((LT0 + (turn(d) - 360 * d / K.YEAR) / 15) % 24 + 24) % 24; }
-    function earth(ctx, cx, cy, D, d, r, strong) {
-      var lam = TAU * d / K.YEAR, ex = cx + D * Math.cos(lam), ey = cy - D * Math.sin(lam), sun = lam + Math.PI;
-      var nd = Math.PI + (LT0 - 12) * 15 * D2R + turn(d) * D2R, L = r + (strong ? 16 : 9);
-      ctx.save();
-      ctx.fillStyle = strong ? '#10203c' : '#0b1526'; ctx.beginPath(); ctx.arc(ex, ey, r, 0, TAU); ctx.fill();
-      ctx.fillStyle = C.a + (strong ? 'ee' : '66'); ctx.beginPath(); ctx.arc(ex, ey, r, -sun - Math.PI / 2, -sun + Math.PI / 2); ctx.closePath(); ctx.fill();
-      ctx.restore();
-      K.line(ctx, ex - L * Math.cos(nd), ey + L * Math.sin(nd), ex + L * Math.cos(nd), ey - L * Math.sin(nd), C.b + (strong ? '' : '88'), strong ? 3 : 2);
-      K.dot(ctx, ex + r * Math.cos(nd), ey - r * Math.sin(nd), strong ? 4.5 : 2.5, strong ? C.you : C.b + 'aa');
-      return { x: ex, y: ey, nd: nd, sun: sun };
+    /* The Earth from above the north pole with the Sun on its right, r pixels in radius: painted once, and turned with the Sun after that. */
+    function ball(r) {
+      var k = Math.round(r * 10), z = Math.min(2, window.devicePixelRatio || 1), c = kept[k], x, g, n = r + 2; if (c) return c;
+      c = document.createElement('canvas'); c.width = c.height = Math.ceil(2 * n * z); x = c.getContext('2d'); x.setTransform(z, 0, 0, z, 0, 0);
+      S.draw(x, { cam: S.camera({ x: 0, y: 0, w: 2 * n, h: 2 * n, eye: [0, 0, 60], at: [0, 0, 0], up: [0, 1, 0], fov: 2 * Math.atan(n / r / 60) / D2R }), items: [S.earthBall([0, 0, 0], 1, S.turn([0, 0, 1], -NOON))], sun: [0.5, 0, 0.87], shadow: 0, amb: 0.2, shine: 0, cover: 0.3, night: 0 });
+      g = x.createLinearGradient(n - r * 0.16, 0, n + r * 0.16, 0); g.addColorStop(0, 'rgba(2,6,16,0.84)'); g.addColorStop(1, 'rgba(2,6,16,0)'); x.globalCompositeOperation = 'source-atop'; x.fillStyle = g; x.fillRect(0, 0, 2 * n, 2 * n);      /* the half that is turned away from the Sun */
+      c.ground = 'ball'; return kept[k] = c;
+    }
+    /* One Earth: where the Sun stands (sun) and which way the orbit crosses the equator (nd), both as angles on the figure. */
+    function earth(ctx, x, y, r, sun, nd, strong, len) {
+      var p = ball(r), n = r + 2, L = len || r * (strong ? 1.34 : 1.6); ctx.save(); ctx.translate(x, y); ctx.rotate(-sun); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(p, -n, -n, 2 * n, 2 * n); ctx.restore();
+      var M = len ? r + 9 : L; K.line(ctx, x - L * Math.cos(nd), y + L * Math.sin(nd), x + M * Math.cos(nd), y - M * Math.sin(nd), C.b, strong ? 3 : 2);
+      K.dot(ctx, x + r * Math.cos(nd), y - r * Math.sin(nd), strong || 2.6, C.you);
     }
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, d = day.value, cx = w / 2, cy = h / 2, D = Math.min(w * 0.36, h * 0.37), k, e;
-      ctx.clearRect(0, 0, w, h);
-      K.ring(ctx, cx, cy, D, C.muted + '66', 1, [3, 6]);
-      K.dot(ctx, cx, cy, 26, C.you + '22'); K.dot(ctx, cx, cy, 13, C.you);
-      K.text(ctx, 'השמש', cx, cy + 38, C.you, K.SMALL, 'center', true);
-      for (k = 0; k < 12; k++) earth(ctx, cx, cy, D, k * K.YEAR / 12, 9, false);
-      e = earth(ctx, cx, cy, D, d, 21, true); hand.paint(ctx);
-      K.line(ctx, e.x + 24 * Math.cos(e.sun), e.y - 24 * Math.sin(e.sun), cx - 20 * Math.cos(e.sun), cy + 20 * Math.sin(e.sun), C.you + '55', 1, [2, 5]);
-      var lt = localTime(d), tx = e.x + 62 * Math.cos(e.nd), ty = e.y - 62 * Math.sin(e.nd);
-      K.tag(ctx, K.hm(lt), K.clamp(tx, 30, w - 30), K.clamp(ty, 14, h - 14), C.you, K.NUM);
-      K.text(ctx, 'יום ' + d, 14, 18, C.text, K.LABEL, 'left', true);
-      K.legend(ctx, [[C.a, 'צד היום'], [C.b, 'מישור המסלול']], w - 12, 16, C);
+      var ctx = cv.ctx, d = day.value, g = place(), lt = localTime(d), i, k, a, lam, nd, r = g.R, ex, ey;
+      function at(q, l) { return [g.bx + l * Math.cos(q), g.by - l * Math.sin(q)]; }
+      ctx.clearRect(0, 0, cv.w, cv.h); if (S.hasGL() && !S.ready) ctx.canvas.waits = true;
+      /* the whole year */
+      function node(t) { return Math.PI + (LT0 - 12) * 15 * D2R + turn(t) * D2R; }
+      K.ring(ctx, g.x, g.y, g.D, C.muted + '66', 1, [3, 6]); lam = TAU * d / K.YEAR; ex = g.x + g.D * Math.cos(lam); ey = g.y - g.D * Math.sin(lam); nd = node(d);
+      K.line(ctx, g.x + (g.sun + 5) * Math.cos(lam), g.y - (g.sun + 5) * Math.sin(lam), ex - (g.big + 4) * Math.cos(lam), ey + (g.big + 4) * Math.sin(lam), C.you + '88', 1.4, [3, 5]);
+      R.sun(ctx, g.x, g.y, g.sun, api, 2.2);
+      for (k = 0; k < 12; k++) { a = TAU * k / 12; i = [g.x + g.D * Math.cos(a), g.y - g.D * Math.sin(a)]; if (Math.hypot(i[0] - ex, i[1] - ey) > (g.small + g.big) * 1.25) earth(ctx, i[0], i[1], g.small, a + Math.PI, node(k * K.YEAR / 12)); }
+      earth(ctx, ex, ey, g.big, lam + Math.PI, nd, 3.6); hand.paint(ctx);
+      /* the Earth of that day, from close by: a clock whose 12 looks at the Sun */
+      var sun = lam + Math.PI, off = nd - sun, q; K.ring(ctx, g.bx, g.by, r + 5, C.line, 1);
+      for (k = 0; k < 24; k++) { a = sun + k * 15 * D2R; i = at(a, r + 5); q = at(a, r + (k % 6 ? 8 : 11)); K.line(ctx, i[0], i[1], q[0], q[1], k ? C.muted : C.you, k % 6 ? 1 : 2); }
+      earth(ctx, g.bx, g.by, r, sun, nd, 6, g.len);
+      for (k = 0; k < 4; k++) { i = at(sun + k * Math.PI / 2, r * 0.8); R.word(ctx, '' + (12 + 6 * k) % 24, i[0], i[1], k ? C.text : C.you, r > 110 ? K.LABEL : K.NUM); }
+      i = at(sun, r + 21); R.sun(ctx, i[0], i[1], 7.5, api, 1.9);
+      off = Math.atan2(Math.sin(off), Math.cos(off)); q = Math.min(1.2, 40 / (r + 24)); a = Math.abs(off) < q ? sun + (off < 0 ? -q : q) : nd; i = at(a, r + 13 + 17 * Math.abs(Math.cos(a)) + 6 * Math.abs(Math.sin(a)));
+      K.text(ctx, K.hm(lt), i[0], i[1], C.you, K.NUM, 'center');
+      K.text(ctx, 'כדור הארץ ביום ' + d, g.bx, g.top, C.text, K.LABEL, 'center', true);
       if (sso.value) out.set('יום <b>' + d + '</b>: המישור הסתובב <b>' + fmt(turn(d) % 360) + '°</b> מזרחה מאז יום 0, בדיוק כמו הכיוון אל השמש. הלוויין חוצה את קו המשווה בשעה מקומית <b>' + K.hm(lt) + '</b>, כמו בכל יום אחר בשנה.');
       else out.set('יום <b>' + d + '</b>: המישור שומר על הכיוון שלו במרחב' + (d ? ', אבל השמש נמצאת עכשיו בכיוון אחר' : '') + '. הלוויין חוצה את קו המשווה בשעה מקומית <b>' + K.hm(lt) + '</b>' +
         (d ? ', <b>' + fmt(d * 24 / K.YEAR, 1) + ' שעות</b> מוקדם יותר מביום 0.' : '.') + (lt < 6 || lt > 18 ? ' החצייה הזאת נמצאת עכשיו בצד הלילה.' : ''));
@@ -11559,9 +11584,8 @@ window.ApolloCh4Land = [
       ctx.clearRect(0, 0, w, h);
       var pts = []; for (j = 0; j <= 120; j++) pts.push(flat(1, j * 3)); S.path(ctx, cam, pts, C.line, 1.5);
       /* the Sun */
-      var g = ctx.createRadialGradient(O[0], O[1], 6, O[0], O[1], 50); g.addColorStop(0, C.you.slice(0, 7) + 'cc'); g.addColorStop(0.45, C.you.slice(0, 7) + '3a'); g.addColorStop(1, C.you.slice(0, 7) + '00'); ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(O[0], O[1], 50, 0, 7); ctx.fill();
-      g = ctx.createRadialGradient(O[0], O[1], 1, O[0], O[1], 15); g.addColorStop(0, '#fff7d6'); g.addColorStop(0.6, '#ffd75e'); g.addColorStop(1, '#f59a1c'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(O[0], O[1], 15, 0, 7); ctx.fill(); ctx.restore();
-      K.text(ctx, 'השמש', O[0], O[1] - 29, C.you, K.SMALL, 'center', true);
+      window.Real.sun(ctx, O[0], O[1], 17, api, 2.8);
+      K.text(ctx, 'השמש', O[0], O[1] - 31, C.you, K.SMALL, 'center', true);
       function arrow(from, dir, r0, len, color, wd) { return S.arrow(ctx, cam, S.add(from, dir, r0), S.add(from, dir, len), color, wd); }
       /* the same axis in the four seasons: the arrows are parallel */
       if (ax === 'eq') four.forEach(function (s, n) { ctx.save(); if (Math.hypot(s.q[0] - E[0], s.q[1] - E[1]) > re * 1.6) { ctx.globalAlpha = 0.62; ctx.drawImage(s.c, s.q[0] - s.r, s.q[1] - s.r, 2 * s.r, 2 * s.r); ctx.globalAlpha = 0.6; arrow(s.p, [1, 0, 0], G.re, G.len, col, 2.4); } ctx.restore(); var x = s.q[0] + (n > 1 ? -6 : s.r + 7), y = s.q[1] + (n > 1 ? s.r + 11 : n ? -8 : 5); if (Math.abs(x + 36 - E[0]) > re + 40 || Math.abs(y - E[1]) > re + 11) K.text(ctx, SEASON[n][1], x, y, C.muted, K.SMALL, 'left', true); });      /* a date stands beside its Earth, unless the Earth of today passes over it */

@@ -5,7 +5,10 @@ python3 -I photos.py chamber           the wall of the vacuum chamber
 python3 -I photos.py field             the night field behind the mast of tower.py
 python3 -I photos.py edge              black space above the edge of the Earth, behind the platform of cart.py
 python3 -I photos.py engines           nine real engines, most of them at work: engine-<name>
-python3 -I photos.py sky               the sky low above the ground, behind an engine that fires: sky-low"""
+python3 -I photos.py sky               the sky low above the ground, behind an engine that fires: sky-low
+python3 -I photos.py hills             far hills without their sky: echo-hills
+python3 -I photos.py clouds            a bank of clouds without its sky: echo-clouds
+python3 -I photos.py sun               the Sun as a disc with a clean edge: sun-disk"""
 import io, math, os, sys
 import numpy as np
 from PIL import Image, ImageCms, ImageDraw, ImageFilter, ImageOps
@@ -92,4 +95,26 @@ def sky(W=1000, H=1120, az=-6, up=21, tall=60):
     lon = np.arctan2(x, deep) + math.radians(az); lat = np.arctan2(high, np.hypot(x, deep))
     Image.fromarray(px[np.clip((0.5 - lat / math.pi) * h, 0, h - 1).astype(int), ((lon / (2 * math.pi) + 0.5) % 1 * w).astype(int) % w]).save(OUT + 'sky-low.png')
 
-if __name__ == '__main__': {'sky': sky, 'places': lambda: places(float(sys.argv[2])), 'drift': drift, 'chamber': chamber, 'field': field, 'edge': edge, 'engines': engines}[sys.argv[1]]()
+def hills(w=1500, up=230, down=80):
+    """the horizon of a photograph of the whole round: what is as light as the sky above it becomes empty, and the crest takes the colour of the ground beside it"""
+    Image.MAX_IMAGE_PIXELS = None; a = Image.open(IN + 'champagne_castle_1.jpg').convert('RGB'); cx, y = round(a.width * 0.5375), a.height // 2; a = np.asarray(a.crop((cx - w // 2, y - up, cx + w // 2, y + down))).astype(np.float32) / 255
+    grey = np.array([0.3, 0.59, 0.11], np.float32); air = a[:12].mean(0)[None]; m = np.clip((0.97 - (a @ grey) / np.maximum(0.05, air @ grey)) / 0.30, 0, 1)
+    for x in range(w): m[min(len(m) - 1, (int(np.argmax(m[:, x] > 0.9)) if (m[:, x] > 0.9).any() else len(m) - 1) + 14):, x] = 1      # under the crest everything is ground
+    soft = lambda v: np.asarray(Image.fromarray(np.uint8(np.clip(v, 0, 1) * 255)).filter(ImageFilter.GaussianBlur(5))).astype(np.float32) / 255; body = (m > 0.95).astype(np.float32)
+    near = np.dstack([soft(a[..., k] * body) for k in range(3)]) / np.maximum(soft(body), 0.02)[..., None]; c = np.clip(np.where(m[..., None] > 0.95, a, near * 0.8) * 1.18, 0, 1)
+    Image.fromarray((np.dstack([c, m]) * 255).astype(np.uint8), 'RGBA').save(OUT + 'echo-hills.png')
+
+def clouds():
+    """a cloud is grey and the sky behind it is blue: the more red against its blue, the fuller the pixel"""
+    Image.MAX_IMAGE_PIXELS = None; a = Image.open(IN + 'kloofendal_48d_partly_cloudy_puresky.jpg').convert('RGB'); k = a.width / 1600; a = a.crop((int(880 * k), int(62 * k), int(1510 * k), int(222 * k))); a = np.asarray(a.resize((1400, int(1400 * a.height / a.width)), Image.LANCZOS)).astype(np.float32) / 255
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]; step = lambda v: np.clip(v, 0, 1) ** 2 * (3 - 2 * np.clip(v, 0, 1)); h, w = r.shape; y, x = np.linspace(0, 1, h)[:, None], np.linspace(0, 1, w)[None]
+    edge = np.clip(y / 0.12, 0, 1) * np.clip((1 - y) / 0.16, 0, 1) * np.clip(x / 0.05, 0, 1) * np.clip((1 - x) / 0.05, 0, 1); light = np.clip(0.25 * r + 0.35 * g + 0.4 * b, 0, 1)
+    Image.fromarray((np.dstack([light * 0.98, light * 0.99, light, step((r / np.maximum(b, 0.02) - 0.62) / 0.30) * step(edge)]) * 255).astype(np.uint8), 'RGBA').save(OUT + 'echo-clouds.png')
+
+def sun(n=192):
+    """the whole disc of the Sun, lighter and more yellow than in the photograph, whose red is only a colour given to ultraviolet light"""
+    a = Image.open(IN + 'GSFC_20171208_Archive_e001770.jpg').convert('RGB'); x, y, r = 1030, 983, 811; a = np.asarray(a.crop((x - r, y - r, x + r, y + r)).resize((n - 4, n - 4), Image.LANCZOS)).astype(np.float32) / 255; g = a[..., 1] ** 0.45
+    c = np.dstack([a[..., 0] ** 0.68, g, np.clip(g * 0.55 - 0.2, 0, 1) ** 1.3]); c = Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8)); m = Image.new('L', (4 * n, 4 * n), 0); ImageDraw.Draw(m).ellipse((9, 9, 4 * n - 10, 4 * n - 10), fill=255)
+    o = Image.new('RGB', (n, n), (190, 120, 10)); o.paste(c, (2, 2)); o.putalpha(m.resize((n, n), Image.LANCZOS)); o.save(OUT + 'sun-disk.png')
+
+if __name__ == '__main__': {'sky': sky, 'places': lambda: places(float(sys.argv[2])), 'drift': drift, 'chamber': chamber, 'field': field, 'edge': edge, 'engines': engines, 'hills': hills, 'clouds': clouds, 'sun': sun}[sys.argv[1]]()

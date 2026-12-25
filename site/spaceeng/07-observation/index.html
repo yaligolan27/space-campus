@@ -1977,7 +1977,7 @@ main:focus{outline:none}
 
 <h3 id="t2-s4">לוחית רישוי מהחלל?</h3>
 <div class="check guess" data-q="q-t2-p4" data-pic="sombrero"></div>
-<figure class="sim" data-sim="t2-limit" data-locked-by="q-t2-p4"><figcaption>המראה שמפרידה פרט בגודל שבחרתם, מ-700 ק"מ ובאור ירוק. לידה מראות של טלסקופים אמיתיים בחלל, ואדם לקנה מידה.</figcaption></figure>
+<figure class="sim" data-sim="t2-limit" data-locked-by="q-t2-p4"><figcaption>המראה שמפרידה פרט בגודל שבחרתם, מ-700 ק"מ ובאור ירוק. לידה מראות של טלסקופים אמיתיים בחלל, ואסטרונאוט לקנה מידה.</figcaption></figure>
 <p class="try">הקטינו את הפרט עד שהמראה גדולה מכל מראה שיש בחלל.</p>
 <p>עכשיו אפשר לענות לסרט. <a class="sim-set" data-sim="t2-limit" data-state='{"d":1}'>לפרט של מטר אחד</a> מספיקה מראה של 47 ס"מ. <a class="sim-set" data-sim="t2-limit" data-state='{"d":0.3}'>לפרט של 30 ס"מ</a> צריך 1.6 מטר. WorldView-3, אחד מלווייני התצפית המסחריים החדים ביותר, נושא מראה של 1.1 מטר וטס ב-617 ק"מ. הפיקסל שלו 31 ס"מ, בערך כמו הכתם של המראה.</p>
 <p>אות בלוחית רישוי גבוהה כ-7 ס"מ. כדי לקרוא אותה צריך להפריד לפחות <a class="sim-set" data-sim="t2-limit" data-state='{"d":0.03}'>3 ס"מ</a>, וזו מראה של 15.7 מטר. המראה של ג'יימס ווב, הגדולה ביותר ששיגרו אי פעם, היא 6.5 מטר, והיא נשלחה מקופלת. וגם אז האוויר שבדרך היה מטשטש את האותיות.</p>
@@ -2335,7 +2335,7 @@ main:focus{outline:none}
 
 <h3 id="t6-s4">אנטנה של קילומטרים</h3>
 <div class="check guess" data-q="q-t6-p4" data-state='{"n":12,"a":12.3,"h":700}'></div>
-<figure class="sim" data-sim="t6-aperture" data-locked-by="q-t6-p4"><figcaption>לוויין מכ"ם עובר מעל שתי ספינות קטנות, במרחק 24 מטר זו מזו. הזהב הוא הקטע שההדים ממנו חוברו יחד. הגרף: מה יוצא בתמונה.</figcaption></figure>
+<figure class="sim" data-sim="t6-aperture" data-locked-by="q-t6-p4"><figcaption>לוויין מכ"ם עובר מעל שתי ספינות קטנות, במרחק 24 מטר זו מזו. הזהב הוא הקטע שההדים ממנו חוברו יחד. התמונה האפורה: מה שהמכ"ם רואה. הגרף: עוצמת ההד לאורך התמונה.</figcaption></figure>
 <p class="try">האריכו את הקטע שמחברים. מתי הכתם נפרד לשתי ספינות?</p>
 <p>גבול ההפרדה מנושא 2 לא פוסח על מכ"ם. הגל שלו ארוך פי 100 אלף מאור ירוק. אנטנה של 12.3 מטר מאירה מהחלל <a class="sim-set" data-sim="t6-aperture" data-state='{"n":12,"a":12.3,"h":700}'>כתם של 3.8 ק"מ</a>. כדי להפריד 5 מטר, כמו המצלמה שלנו, היינו צריכים אנטנה באורך של כמעט 10 ק"מ.</p>
 <p>אז במקום לבנות אותה, טסים לאורכה. הלוויין שולח אלפי פולסים בדרך, ושומר כל הד במדויק: לא רק כמה חזר, אלא גם באיזה רגע של הגל. אחר כך מחשב מחבר את כולם, כאילו נקלטו יחד באנטנה אחת ענקית. זה <span class="term" data-term="sar">מכ"ם מפתח סינתטי</span> (Synthetic Aperture Radar, SAR).</p>
@@ -4718,6 +4718,7 @@ window.ApolloKitLand = [
     ' vec3 s=mix(d*1.25,vec3(.95,.97,1.),min(cl*1.25,1.))*(mix(.8,max(nl,0.)*1.15+.02,nite));float wa=smoothstep(.02,.16,d.b-d.r)*(1.-cl);s+=vec3(1.,.9,.72)*pow(max(dot(reflect(v,n),sun),0.),40.)*wa*.5*D;' +
     ' float f=pow(1.-max(dot(n,-v),0.),3.4);vec3 air=vec3(.24,.5,1.)*mix(.75,1.,D)*(.12+.88*D);s=mix(s,air,clamp(f*1.02+.03,0.,1.));s+=em;s=1.-exp(-s*1.35);gl_FragColor=vec4(pow(s,vec3(1./2.2)),1.)*alpha;return;}' +
     'if(pat>7.5&&pat<8.5){vec3 q=vec3(uv,1.);vec2 t=vec2(dot(pu,q),dot(pv,q));float e=1.-smoothstep(.78,1.,length((uv-.5)*2.)*(1.-rough)+rough*max(abs(uv.x-.5),abs(uv.y-.5))*2.);if(t.x<0.||t.x>1.||t.y<0.||t.y>1.)e=0.;gl_FragColor=vec4(texture2D(pic,t).rgb*col,1.)*alpha*e;return;}' +      /* a flat photograph of the ground, its edges fading out */
+    'if(pat>8.5&&pat<9.5){vec3 q=vec3(uv,1.);c=texture2D(pic,vec2(dot(pu,q),dot(pv,q))).rgb*col;}' +      /* a photograph as the colour of a body: it stands in the light and in the shadows like any other */
     'if(pat>.5&&pat<1.5){vec3 g=gr(op*9.)*.4+gr(op*23.)*.34+gr(op*51.)*.14;n=normalize(n+g-n*dot(g,n));k=.92+.22*vn(op*31.);vec2 e=abs(fract(uv*rep)-.5);float ta=smoothstep(.482,.49,max(e.x,e.y));c=mix(c,c*.62,ta);ro=mix(ro,.55,ta);}' +      /* crinkled foil with taped seams */
     'if(pat>1.5&&pat<2.5){vec2 g=uv*rep,f=abs(fract(g)-.5);float li=smoothstep(.455,.475,max(f.x,f.y));vec2 id=floor(g);k=.9+.2*h1(vec3(id,3.));float bus=smoothstep(.47,.5,abs(fract(g.x*2.)-.5))*.35;c=mix(c*k,vec3(.55,.62,.72),max(li*.75,bus*.4));k=1.;ro=mix(.18,.6,li);me=mix(.55,.2,li);}' +      /* solar cells */
     'if(pat>3.5&&pat<4.5){vec2 g=uv*rep,f=abs(fract(g)-.5);float li=smoothstep(.45,.48,max(f.x,f.y));c=mix(c,c*.55,li);k=.95+.1*h1(vec3(floor(g),7.));}' +      /* radiator tiles */
@@ -4846,10 +4847,11 @@ window.ApolloKitLand = [
     g.uniformMatrix4fv(P.u('V'), false, flat(s.cam.VP)); g.uniformMatrix4fv(P.u('L'), false, flat(L)); g.uniform3fv(P.u('eye'), s.cam.eye); g.uniform3fv(P.u('sun'), sun); g.uniform3fv(P.u('ed'), unit(s.earth || [0, 0, 1]));
     g.uniform1f(P.u('el'), s.shine == null ? 0.35 : s.shine); g.uniform1f(P.u('amb'), s.amb == null ? 0.16 : s.amb); g.uniform1f(P.u('sh'), R ? 1 : 0); g.uniform1f(P.u('cs'), s.clouds || 0); g.uniform1f(P.u('nite'), s.night == null ? 1 : s.night); g.uniform1f(P.u('cov'), s.cover == null ? 1 : s.cover);
     function one(i) {
-      if (i.k === 8) { var tx = shotTex(i.pic); if (!tx) return; g.activeTexture(g.TEXTURE3); g.bindTexture(g.TEXTURE_2D, tx); g.uniform1i(P.u('pic'), 3); g.activeTexture(g.TEXTURE0); g.uniform3fv(P.u('pu'), i.pu || [1, 0, 0]); g.uniform3fv(P.u('pv'), i.pv || [0, 1, 0]); }
+      var photo = i.k === 8 || i.k === 9, tx = photo ? shotTex(i.pic) : null; if (i.k === 8 && !tx) return;      /* until the picture of a body has come, the body has its plain colour c */
+      if (tx) { g.activeTexture(g.TEXTURE3); g.bindTexture(g.TEXTURE_2D, tx); g.uniform1i(P.u('pic'), 3); g.activeTexture(g.TEXTURE0); g.uniform3fv(P.u('pu'), i.pu || [1, 0, 0]); g.uniform3fv(P.u('pv'), i.pv || [0, 1, 0]); }
       var b = mesh(i.m), M = i.M; geo(b); g.uniformMatrix4fv(P.u('M'), false, flat(M)); g.uniformMatrix3fv(P.u('N'), false, flat(normalOf(M))); g.uniform3fv(P.u('sz'), i.sz || [len([M[0], M[1], M[2]]), len([M[4], M[5], M[6]]), len([M[8], M[9], M[10]])]);
-      g.uniform3fv(P.u('col'), hex(i.c || '#cccccc')); g.uniform3fv(P.u('em'), i.e ? hex(i.e).map(function (v) { return Math.pow(v, 2.2) * (i.ek == null ? 0.8 : i.ek); }) : [0, 0, 0]); g.uniform3fv(P.u('rim'), i.rim ? hex(i.rim) : [0, 0, 0]);
-      g.uniform1f(P.u('metal'), i.metal || 0); g.uniform1f(P.u('rough'), i.r == null ? 0.6 : i.r); g.uniform1f(P.u('alpha'), i.a == null ? 1 : i.a); g.uniform1f(P.u('pat'), i.k || 0); g.uniform2fv(P.u('rep'), i.rep || [1, 1]);
+      g.uniform3fv(P.u('col'), hex(i.k === 9 && tx ? i.tint || '#ffffff' : i.c || '#cccccc')); g.uniform3fv(P.u('em'), i.e ? hex(i.e).map(function (v) { return Math.pow(v, 2.2) * (i.ek == null ? 0.8 : i.ek); }) : [0, 0, 0]); g.uniform3fv(P.u('rim'), i.rim ? hex(i.rim) : [0, 0, 0]);
+      g.uniform1f(P.u('metal'), i.metal || 0); g.uniform1f(P.u('rough'), i.r == null ? 0.6 : i.r); g.uniform1f(P.u('alpha'), i.a == null ? 1 : i.a); g.uniform1f(P.u('pat'), i.k === 9 && !tx ? 0 : i.k || 0); g.uniform2fv(P.u('rep'), i.rep || [1, 1]);
       g.drawArrays(g.TRIANGLES, 0, b.n);
     }
     g.disable(g.BLEND); g.depthMask(true); items.forEach(function (i) { if ((i.a == null || i.a >= 1) && i.k !== 7 && i.k !== 8) one(i); });
@@ -5273,12 +5275,91 @@ window.ApolloKitLand = [
   E.side = function (t, p) { var i = Math.asin(Math.min(1, (RE + H) / RE * Math.sin(t * D))), g = i - t * D, d = g < 1e-6 ? H : RE * Math.sin(g) / Math.sin(t * D); return { reach: RE * g, slant: d, near: 90 - i / D, down: (p || 5) * d / H, side: (p || 5) * d / H / Math.cos(i) }; };
   /* height of the Sun above the horizon. lat; day of the year; local hour of the Sun */
   E.sun = function (lat, day, hour) { var d = 23.44 * Math.sin((day - 80.5) / 365.25 * 2 * Math.PI) * D, a = (hour - 12) * 15 * D; return Math.asin(Math.sin(lat * D) * Math.sin(d) + Math.cos(lat * D) * Math.cos(d) * Math.cos(a)) / D; };
-  /* a village on a round piece of ground, z up, x east, y north; one unit is about 8 metres */
-  var TOWN = null; E.town = function () {
-    if (TOWN) return TOWN; var o = []; function add(m, p, s, c, z) { o.push(Object.assign({ id: 'v', m: m, M: S.mat(p, z && z.q, s), sz: s, c: c, r: 0.9 }, z)); }
-    add('rod', [0, 0, -0.06], [17, 17, 0.12], '#7d8f55', { r: 1 }); add('box', [0, -0.2, 0.012], [17, 1.1, 0.02], '#a9a294', { r: 1 }); add('box', [-1.4, 3, 0.011], [0.9, 7, 0.02], '#a9a294', { r: 1 });
-    [[-4.6, 2, 1.5, 1.1, 0.9, '#d9cfc0'], [-4.4, 4.2, 1.2, 1.5, 0.75, '#c98f6d'], [1.4, 2.2, 1.7, 1.2, 1.1, '#e4ddd0'], [3.9, 2.6, 1.2, 1.2, 0.8, '#c98f6d'], [1.6, 4.7, 1.3, 1.3, 0.8, '#d9cfc0'], [-3.4, -2.6, 1.6, 1.2, 1, '#c98f6d'], [-0.6, -2.8, 1.3, 1.3, 2.2, '#dfe3e8'], [2.4, -2.5, 1.5, 1.3, 0.8, '#d9cfc0'], [4.8, -3.4, 1.2, 1.6, 0.9, '#e4ddd0']].forEach(function (b) { add('box', [b[0], b[1], b[4] / 2], [b[2], b[3], b[4]], b[5]); });
-    [[-6.2, -1.6], [-5.6, -4.2], [-2, -4.9], [0.9, -5.2], [3.6, -5.4], [5.9, 0.9], [6.2, 3.4], [4.6, 5], [-0.2, 6.2], [-6.4, 5]].forEach(function (t, i) { var h = 0.9 + 0.35 * L.rnd(i, 3); add('rod', [t[0], t[1], h * 0.3], [0.13, 0.13, h * 0.6], '#6b5138'); add('ball', [t[0], t[1], h * 0.95], [0.5, 0.5, 0.55], '#3f6f3c'); }); return (TOWN = o);
+  /* The village of the chapter: houses with roofs of clay tiles or flat ones with a water heater, two roads, gardens, trees, cars and fields. One unit is 8 metres, x and y lie on the
+     ground and z points up. The plan is plain JSON because tools/figures3d/village.py reads it from here and paints the two pictures: the ground from straight above, with the soft shade at the
+     foot of everything that stands on it, and the sheet of skins (places in a sheet of 1024: x, y, width, height). Houses: x, y, length along x, along y, height, roof (g = gable, h = hipped,
+     f = flat), colour. Trees: x, y, radius, kind. A thing beyond 8 units is drawn only where the ground has no edge (E.town(true)); there a tower of 40 metres stands in the place of one house. */
+  var PLAN = {"half": 13, "edge": 8.5,
+    "houses": [[-4.4, 1.9, 1.5, 1.1, 0.75, "g", 0], [-4.6, 4.3, 1.1, 1.45, 0.75, "h", 1], [-4.3, 6.8, 1.5, 1.1, 0.8, "f", 0], [1.2, 2.1, 1.6, 1.15, 0.8, "f", 1], [4.2, 2.3, 1.2, 1.3, 0.75, "g", 0], [0.9, 4.8, 1.2, 1.5, 0.75, "h", 0], [4.4, 5.3, 1.5, 1.1, 0.75, "g", 1], [6.9, 2.2, 1.4, 1.1, 0.8, "f", 0],
+      [-3.7, -2.5, 1.5, 1.1, 0.75, "h", 1], [2.3, -2.6, 1.5, 1.2, 0.75, "g", 0], [5.2, -2.9, 1.2, 1.5, 0.75, "g", 1], [-6.4, -2.6, 1.2, 1.4, 0.8, "f", 1], [-3.6, -5.3, 1.5, 1.1, 0.75, "g", 0], [8.9, -2.7, 1.5, 1.1, 0.75, "h", 0], [-7.9, 2.2, 1.3, 1.1, 0.75, "h", 0], [10.2, 2.2, 1.2, 1.4, 0.75, "g", 1], [-10.2, -2.8, 1.5, 1.1, 0.75, "g", 0]],
+    "blocks": [[-0.7, -2.9, 1.35, 1.35, 2.2]], "tower": [2.25, -2.75, 1.65, 1.5, 5.2],
+    "roads": [[-13, -0.75, 13, 0.35], [-1.85, 0.35, -0.95, 13]], "parking": [[0.2, -3.6, 1.19, -3.0]], "zebra": [[-0.45, -0.72, 9, 1], [-1.82, 0.95, 7, 0]],
+    "paths": [[-4.1, 0.35, -3.75, 1.4], [-4.1, 4.1, -1.85, 4.42], [-3.6, 6.65, -1.85, 6.97], [1.0, 0.35, 1.35, 1.6], [4.0, 0.35, 4.35, 1.7], [-0.95, 4.6, 0.4, 4.92], [2.85, 0.35, 3.15, 5.4], [2.85, 5.1, 3.7, 5.4], [6.75, 0.35, 7.1, 1.7], [-3.5, -2.0, -3.15, -0.75], [2.1, -2.1, 2.5, -0.75], [5.0, -2.2, 5.35, -0.75], [-6.6, -2.0, -6.25, -0.75], [-2.3, -5.5, -1.95, -0.75], [-3.0, -5.5, -1.95, -5.15], [0.42, -3.0, 0.95, -0.75], [8.7, -2.2, 9.05, -0.75], [-8.1, 0.35, -7.75, 1.7], [10.0, 0.35, 10.35, 1.6], [-10.4, -2.3, -10.05, -0.75]],
+    "fields": [[-13, 8.4, -2.4, 13, "crop", "x"], [6.7, 4.3, 13, 13, "soil", "y"], [-0.4, 7.1, 6.3, 13, "stubble", "x"], [-13, -13, 1.3, -6.9, "crop", "y"], [1.8, -13, 13, -5.4, "soil", "x"], [-13, 3.6, -7.0, 8.0, "stubble", "y"], [-13, -6.5, -7.9, -4.3, "crop", "x"]],
+    "hedges": [[-5.7, 0.72, -4.35, 0.82], [-3.5, 0.72, -2.2, 0.82], [-2.3, 0.82, -2.2, 3.7], [-5.6, 3.05, -2.6, 3.13], [-2.3, 4.8, -2.2, 6.3], [1.7, 0.72, 2.65, 0.82], [3.35, 0.72, 3.8, 0.82], [4.6, 0.72, 5.9, 0.82], [5.9, 0.82, 6.0, 3.6], [-0.55, 5.3, -0.45, 6.4], [3.4, 3.75, 5.8, 3.83], [-5.0, -1.12, -3.75, -1.02], [-5.1, -4.0, -5.0, -1.12], [3.0, -1.12, 4.7, -1.02], [5.6, -1.12, 6.9, -1.02], [6.9, -4.2, 7.0, -1.12], [3.85, -4.2, 3.95, -1.9]],
+    "trees": [[-6.2, 1.3, 0.5, 0], [-6.0, 3.6, 0.44, 1], [-2.9, 2.5, 0.4, 0], [-2.8, 5.5, 0.42, 2], [-6.2, 5.9, 0.55, 0], [-5.6, 0.2, 0.01, 0], [0.0, 3.3, 0.4, 1], [2.4, 3.6, 0.5, 0], [2.3, 1.15, 0.32, 2], [5.2, 3.35, 0.4, 0], [5.4, 1.25, 0.38, 1], [2.3, 6.3, 0.5, 0], [6.1, 5.0, 0.42, 1], [-0.1, 6.3, 0.42, 0], [3.1, 6.5, 0.36, 2], [8.1, 3.3, 0.42, 0], [-5.4, -1.65, 0.4, 0], [-5.3, -4.3, 0.52, 1], [-1.4, -4.6, 0.46, 0], [0.55, -4.6, 0.5, 1], [1.4, -5.2, 0.36, 0], [3.4, -4.6, 0.42, 2], [4.0, -1.55, 0.36, 0], [4.4, -4.6, 0.5, 0], [6.4, -1.65, 0.36, 2], [6.6, -4.7, 0.46, 1], [-7.7, -1.65, 0.4, 0], [-5.2, -6.1, 0.46, 0], [-1.7, -6.2, 0.4, 2], [-0.6, -1.5, 0.3, 0], [-1.35, -1.55, 0.3, 0], [7.4, -3.4, 0.4, 0], [9.9, 0.95, 0.4, 0], [-9.3, 1.4, 0.45, 1], [10.6, -1.7, 0.42, 0], [-9.0, -1.8, 0.4, 0], [11.6, 3.4, 0.5, 1], [-11.6, -1.9, 0.45, 2]],
+    "cars": [[5.9, 0.08, "x", "red"], [-5.3, -0.47, "x", "white"], [-1.17, 6.1, "y", "blue"], [0.36, -3.3, "y", "silver"], [1.02, -3.3, "y", "white"], [-3.92, 1.0, "y", "silver"], [5.17, -1.5, "y", "blue"], [2.3, -1.45, "y", "red"], [-10.3, 0.08, "x", "silver"], [9.4, -0.47, "x", "white"]],
+    "skins": {"tiles0": [0, 0, 384, 192], "tiles1": [384, 0, 384, 192], "flat": [768, 0, 256, 256], "long0": [0, 192, 384, 192], "short0": [384, 192, 288, 192], "long1": [0, 384, 384, 192], "short1": [384, 384, 288, 192], "block": [672, 256, 176, 282], "tower": [848, 256, 176, 563], "leaf0": [0, 576, 256, 192], "leaf1": [256, 576, 256, 192], "leaf2": [512, 576, 256, 192],
+      "white": [0, 800, 32, 32], "steel": [32, 800, 32, 32], "red": [64, 800, 32, 32], "blue": [96, 800, 32, 32], "silver": [128, 800, 32, 32], "glass": [160, 800, 32, 32], "trunk": [192, 800, 32, 32], "panel": [224, 800, 32, 32], "wall0": [256, 800, 32, 32], "wall1": [288, 800, 32, 32], "cap": [320, 800, 32, 32]},
+    "paint": {"white": [224, 224, 220], "steel": [150, 154, 160], "red": [140, 32, 28], "blue": [36, 66, 116], "silver": [160, 165, 172], "glass": [24, 30, 40], "trunk": [92, 72, 54], "panel": [22, 32, 56], "wall0": [206, 192, 168], "wall1": [193, 165, 132], "cap": [198, 195, 188]}};
+  function village(tall) {
+    var o = [], far = tall ? 99 : 7.9, N = [0, 0, 1];
+    function spot(name, u, v) { var k = PLAN.skins[name], e = k[2] < 40 ? 12 : 2; return [(k[0] + e + u * (k[2] - 2 * e)) / 1024, (k[1] + e + v * (k[3] - 2 * e)) / 1024]; }
+    function put(p, n, t) { o.push(p[0], p[1], p[2], n[0], n[1], n[2], t[0], t[1]); }
+    /* a, b, c, d: the corners from the lower left on, as they are seen from outside; without d it is a triangle whose tip is c */
+    function face(name, a, b, c, d) {
+      var n = S.unit(S.cross(S.add(b, a, -1), S.add(c, a, -1))), A = spot(name, 0, 1), B = spot(name, 1, 1), T = spot(name, d ? 1 : 0.5, 0), E = spot(name, 0, 0);
+      put(a, n, A); put(b, n, B); put(c, n, T); if (d) { put(a, n, A); put(c, n, T); put(d, n, E); }
+    }
+    /* four walls and a lid: x0..x1, y0..y1, z0..z1; the skins of the walls along x, of the walls along y, and of the lid */
+    function block(x0, y0, z0, x1, y1, z1, a, b, lid) {
+      face(a, [x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]); face(a, [x1, y1, z0], [x0, y1, z0], [x0, y1, z1], [x1, y1, z1]);
+      face(b, [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]); face(b, [x0, y1, z0], [x0, y0, z0], [x0, y0, z1], [x0, y1, z1]);
+      if (lid) face(lid, [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]);
+    }
+    /* a tube between two points */
+    function tube(a, b, r0, r1, n, name) {
+      var w = S.unit(S.add(b, a, -1)), u = S.unit(S.cross(Math.abs(w[2]) > 0.9 ? [1, 0, 0] : N, w)), v = S.cross(w, u), k, m = spot(name, 0.5, 0.5);
+      function at(c, r, k) { var t = 2 * Math.PI * k / n; return S.add(S.add(c, u, r * Math.cos(t)), v, r * Math.sin(t)); }
+      for (k = 0; k < n; k++) [[a, r0, k], [a, r0, k + 1], [b, r1, k + 1], [a, r0, k], [b, r1, k + 1], [b, r1, k]].forEach(function (q) { put(at.apply(null, q), S.unit(S.add(at(a, 1, q[2]), a, -1)), m); });
+      for (k = 0; k < n; k++) { put(b, w, m); put(at(b, r1, k), w, m); put(at(b, r1, k + 1), w, m); put(a, S.scale(w, -1), m); put(at(a, r0, k), S.scale(w, -1), m); put(at(a, r0, k + 1), S.scale(w, -1), m); }
+    }
+    /* the water heater of a flat roof: a tank and a panel that leans toward the sun */
+    function heater(x, y, z) { tube([x - 0.08, y, z + 0.11], [x + 0.08, y, z + 0.11], 0.034, 0.034, 10, 'white'); face('panel', [x - 0.11, y - 0.2, z + 0.02], [x + 0.11, y - 0.2, z + 0.02], [x + 0.11, y - 0.05, z + 0.1], [x - 0.11, y - 0.05, z + 0.1]); }
+    PLAN.houses.forEach(function (h, i) {
+      if (Math.sqrt(h[0] * h[0] + h[1] * h[1]) > far || tall && i === 9) return;
+      var lx = h[2] / 2, ly = h[3] / 2, x = h[0], y = h[1], z = h[4], w = 'wall' + h[6], t = 'tiles' + h[6], long = h[2] >= h[3], e = 0.075, up = 0.42 * Math.min(h[2], h[3]) / 2 * 1.35, q = long ? [lx + e, ly + e] : [ly + e, lx + e], g = h[5] === 'h' ? q[1] : 0;
+      block(x - lx, y - ly, 0, x + lx, y + ly, z, (long ? 'long' : 'short') + h[6], (long ? 'short' : 'long') + h[6], h[5] === 'f' ? 'flat' : null);
+      if (h[5] === 'f') { heater(x - lx * 0.35, y + ly * 0.3, z); heater(x + lx * 0.25, y + ly * 0.3, z); block(x + lx * 0.35, y - ly * 0.7, z, x + lx * 0.75, y - ly * 0.25, z + 0.16, w, w, 'cap'); return; }
+      /* a point of the roof: along the ridge, across it, height */
+      function R(a, b, c) { return long ? [x + a, y + b, z - 0.03 + c] : [x - b, y + a, z - 0.03 + c]; }
+      face(t, R(-q[0], -q[1], 0), R(q[0], -q[1], 0), R(q[0] - g, 0, up), R(-q[0] + g, 0, up)); face(t, R(q[0], q[1], 0), R(-q[0], q[1], 0), R(-q[0] + g, 0, up), R(q[0] - g, 0, up));
+      if (g) { face(t, R(q[0], -q[1], 0), R(q[0], q[1], 0), R(q[0] - g, 0, up)); face(t, R(-q[0], q[1], 0), R(-q[0], -q[1], 0), R(-q[0] + g, 0, up)); }
+      else [1, -1].forEach(function (s) { var a = q[0] - e; face(w, R(s * a, -q[1] + e, 0), R(s * a, q[1] - e, 0), R(s * a, 0, up * (1 - e / q[1]))); });
+      var c = R(q[0] * 0.42, q[1] * 0.34, 0); block(c[0] - 0.045, c[1] - 0.045, z, c[0] + 0.045, c[1] + 0.045, z + up + 0.09, w, w, 'cap');
+    });
+    /* houses of many floors: balconies on the two sides along y */
+    function floors(b, skin, n, top) {
+      var x = b[0], y = b[1], lx = b[2] / 2, ly = b[3] / 2, z = b[4], fh = (z - top) / n, f, s; block(x - lx, y - ly, 0, x + lx, y + ly, z, skin, skin, 'flat'); block(x - lx * 0.35, y - ly * 0.4, z, x + lx * 0.3, y + ly * 0.3, z + 0.3, 'wall0', 'wall0', 'cap'); heater(x + lx * 0.6, y + ly * 0.65, z); heater(x + lx * 0.6, y - ly * 0.3, z); heater(x - lx * 0.65, y + ly * 0.65, z);
+      for (f = 1; f < n; f++) for (s = -1; s < 2; s += 2) [-0.62, 0.62].forEach(function (k) { var a = x + s * lx, y0 = y + (k - 0.27) * ly, y1 = y + (k + 0.27) * ly; block(Math.min(a, a + s * 0.13), y0, f * fh, Math.max(a, a + s * 0.13), y1, f * fh + 0.12, 'cap', 'cap', 'steel'); });
+    }
+    PLAN.blocks.forEach(function (b) { floors(b, 'block', 5, 0.12); }); if (tall) floors(PLAN.tower, 'tower', 13, 0.15);
+    PLAN.hedges.forEach(function (h) { block(h[0], h[1], 0, h[2], h[3], 0.15, 'leaf1', 'leaf1', 'leaf0'); });
+    PLAN.cars.forEach(function (c) {
+      if (Math.sqrt(c[0] * c[0] + c[1] * c[1]) > far) return; var a = c[2] === 'x', l = 0.27, w = 0.112; function B(k0, k1, m, z0, z1, side, lid) { block(c[0] + (a ? k0 * l : -m * w), c[1] + (a ? -m * w : k0 * l), z0, c[0] + (a ? k1 * l : m * w), c[1] + (a ? m * w : k1 * l), z1, side, side, lid); }
+      B(-1, 1, 1, 0.03, 0.11, c[3], c[3]); B(-0.72, 0.38, 0.86, 0.11, 0.178, 'glass', c[3]);
+    });
+    /* trees: a trunk and a few lumps of leaves, each a ball that bulges here and there */
+    function lump(p, r, high, name, seed) {
+      var n = 12, m = 8, g = [], i, j;
+      function rad(i, j) { return 1 + 0.3 * (L.rnd((i % n) + 13 * j, seed) - 0.5) * (j > 0 && j < m ? 1 : 0); }
+      for (j = 0; j <= m; j++) { g.push([]); for (i = 0; i <= n; i++) { var la = Math.PI * (0.5 - j / m), lo = 2 * Math.PI * i / n, k = r * rad(i, j); g[j].push([p[0] + k * Math.cos(la) * Math.cos(lo), p[1] + k * Math.cos(la) * Math.sin(lo), p[2] + high * k * Math.sin(la)]); } }
+      function nor(i, j) { var a = g[j][(i + 1) % n], b = g[j][(i + n - 1) % n], c = g[Math.max(0, j - 1)][i % n], d = g[Math.min(m, j + 1)][i % n], q = S.cross(S.add(a, b, -1), S.add(c, d, -1)), l = S.len(q); return j === 0 ? N : j === m ? [0, 0, -1] : l < 1e-9 ? N : S.scale(q, 1 / l); }
+      for (j = 0; j < m; j++) for (i = 0; i < n; i++) [[i, j], [i, j + 1], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i + 1, j]].forEach(function (q) { put(g[q[1]][q[0]], nor(q[0], q[1]), spot(name, q[0] / n, q[1] / m)); });
+    }
+    PLAN.trees.forEach(function (t, i) {
+      var r = t[2], z = t[3] === 1 ? r * 1.5 : r * 1.25, k; if (Math.sqrt(t[0] * t[0] + t[1] * t[1]) > far || r < 0.1) return; tube([t[0], t[1], 0], [t[0], t[1], z], 0.05, 0.035, 6, 'trunk'); lump([t[0], t[1], z], r * 0.78, t[3] === 1 ? 1.25 : 0.92, 'leaf' + t[3], i * 7 + 1);
+      for (k = 0; k < 4; k++) { var a = 1.57 * k + 5 * L.rnd(i, 21), d = r * 0.46; lump([t[0] + d * Math.cos(a), t[1] + d * Math.sin(a), z + r * (0.5 * L.rnd(i * 5 + k, 23) - 0.22)], r * (0.44 + 0.16 * L.rnd(i * 5 + k, 25)), 0.95, 'leaf' + t[3], i * 7 + k + 2); }
+    });
+    return o;
+  }
+  /* the ground: round with an edge of soil, or a square that fills the picture */
+  S.shape('village-disc', function () { var o = [], k, n = 96, R = PLAN.edge, H = 2 * PLAN.half; function P(t) { var x = R * Math.cos(t), y = R * Math.sin(t); o.push(x, y, 0, 0, 0, 1, x / H + 0.5, y / H + 0.5); } for (k = 0; k < n; k++) { o.push(0, 0, 0, 0, 0, 1, 0.5, 0.5); P(2 * Math.PI * k / n); P(2 * Math.PI * (k + 1) / n); } return o; });
+  S.shape('village', function () { return village(false); }); S.shape('village-tall', function () { return village(true); });
+  E.town = function (tall) {
+    var H = 2 * PLAN.half, one = S.mat([0, 0, 0]);
+    return [tall ? { id: 'v', m: 'plate', M: S.mat([0, 0, 0], null, [H, H, 1]), k: 9, pic: 'village-ground', c: '#7d8654', r: 1 } : { id: 'v', m: 'village-disc', M: one, k: 9, pic: 'village-ground', c: '#7d8654', r: 1 },
+      tall ? null : { id: 'v', m: 'rod', M: S.mat([0, 0, -0.27], null, [PLAN.edge, PLAN.edge, 0.5]), sz: [PLAN.edge, PLAN.edge, 0.5], c: '#6a5038', r: 1 }, { id: 'v', m: tall ? 'village-tall' : 'village', M: one, k: 9, pic: 'village-skins', c: '#c9b79c', r: 0.85 }];
   };
 
   /* ---- the globe ---- */
@@ -5291,6 +5372,21 @@ window.ApolloKitLand = [
   /* strips km wide: how many days one satellite needs until the last gap at the equator is closed, and the turn of the Earth in one orbit for
      which the strips fill the gaps one after the other */
   E.cycle = function (km) { var n = Math.max(1, Math.ceil(40075 / 14.6 / km - 1e-6)), b = 1, k, g = function (x, y) { return y ? g(y, x % y) : x; }; if (n < 3) return { days: n, per: 14 + (n === 1 ? 0 : 0.5) + (n === 1 ? 0.6 : 0) }; for (k = 1; k < n; k++) if (g(k, n) === 1 && Math.abs(k / n - 0.604) < Math.abs(b / n - 0.604)) b = k; return { days: n, per: 14 + b / n }; };
+  /* A satellite with a radar: a flat antenna of plates along its flight, long metres long, that looks down and look degrees to the side (toward +y), a box in
+     gold foil and two wings of solar cells. Axes and metres as in Sat3: x = the flight, z = down. wing: how far the cells are turned about y. */
+  E.radar = function (long, look, wing) {
+    var o = [], q = S.turn([1, 0, 0], -(look || 0)), w = S.turn([0, 1, 0], wing || 0), n = Math.max(2, Math.round(long / 2.46)), p = long / n, i, s, k;
+    function add(m, at, size, z) { o.push(Object.assign({ id: 'radar', m: m, M: S.mat(at, z.q, size), sz: size }, z)); }
+    function on(v) { return S.apply(q, v); }
+    add('box', [0, 0, -0.35], [2.9, 1.25, 1.35], { k: 1, c: '#d8a23c', metal: 0.9, r: 0.3, rep: [3, 2] }); add('box', [0, 0, 0.42], [2.2, 0.9, 0.3], { c: '#b9c0ca', metal: 0.6, r: 0.4 });
+    for (i = 0; i < n; i++) { s = (i + 0.5) * p - long / 2; add('box', on([s, 0, 0.86]), [p - 0.07, 0.86, 0.1], { q: q, c: '#e6e9ee', metal: 0.1, r: 0.55 }); for (k = -1; k < 2; k++) add('box', on([s, k * 0.27, 0.917]), [p - 0.16, 0.2, 0.012], { q: q, c: '#b7a98e', metal: 0.35, r: 0.45 }); }
+    [-0.24, 0.24].forEach(function (y) { add('rod', on([0, y, 0.76]), [0.03, 0.03, long * 0.97], { q: S.mul(q, S.turn([0, 1, 0], 90)), c: '#8f98a6', metal: 0.8, r: 0.35 }); });
+    [1, -1].forEach(function (d) {
+      add('rod', [0, d * 1.05, -0.45], [0.05, 0.05, 0.9], { q: S.turn([1, 0, 0], 90), c: '#c3c9d2', metal: 0.8, r: 0.35 });
+      for (k = 0; k < 3; k++) { var c = [0, d * (2.35 + k * 1.72), -0.45]; add('box', S.add(c, S.apply(w, [0, 0, 0.02])), [2.1, 1.64, 0.04], { q: w, c: '#c9ccd2', metal: 0.05, r: 0.6 }); add('plate', S.add(c, S.apply(w, [0, 0, -0.004])), [2.06, 1.6, 1], { q: w, k: 2, c: '#16315f', metal: 0.55, r: 0.2, rep: [10, 8] }); }
+    });
+    return o;
+  };
   E.n = function (v, d) { return (d == null ? L.num(v) : K.fmt(v, d)).replace(/\.0+$/, ''); };
   E.pct = function (v) { return K.fmt(100 * v, v < 0.0995 ? 1 : 0).replace(/\.0$/, '') + '%'; };
 })();
@@ -5626,19 +5722,39 @@ window.ApolloKitLand = [
   var KNOWN = [[0.2, 'הלוויין שלנו'], [1.1, 'WorldView-3'], [2.4, 'האבל'], [6.5, 'ג\'יימס ווב']];
   var WHAT = [[4.6, 'רכב שלם'], [1.6, 'קו חניה, שולחן'], [0.5, 'כתפיים של אדם'], [0.12, 'כדור, כף יד'], [0.03, 'אות בלוחית רישוי']];
   Campus.sim('t2-limit', function (host, api) {
-    var C = api.colors, cv = L.canvas(api, 0.6), d = 1, zoom = 2.4;
+    var C = api.colors, cv = L.canvas(api, 0.6), d = 1, zoom = 2.6;
     var s = L.log(api, { label: 'הפרט הקטן ביותר', min: 0.02, max: 5, value: 1, format: function (v) { return v >= 0.995 ? E.n(v, 1) + ' מטר' : E.n(v * 100, v < 0.0995 ? 1 : 0) + ' ס"מ'; }, onInput: function (v) { d = v; } });
-    var say = L.say(api); api.note('המראה מחושבת לאור ירוק (550 ננומטר), מגובה 700 ק"מ, בלי אוויר. קוטרי המראות של הלוויינים האמיתיים לפי הפרסומים של NASA ו-Maxar.');
+    var say = L.say(api); api.note('המראה מחושבת לאור ירוק (550 ננומטר), מגובה 700 ק"מ, בלי אוויר. קוטרי המראות של הלוויינים האמיתיים לפי הפרסומים של NASA ו-Maxar. המראות מצוירות פשוט: עגולות עם חור באמצע, ומראת ג\'יימס ווב מ-18 משושים.');
     api.onState(function (q) { if (q.d) { d = q.d; s.set(q.d); } });
+    S.onPhotos(function () { api.redraw(); }); function shot(n) { return S.shot(n, function () { api.redraw(); }); }
     function need() { return 1.22 * 550e-9 * 700000 / d; }
-    L.alive(api, function (dt) { var z = Math.max(2.4, need() * 1.35); if (Math.abs(z / zoom - 1) < 0.004) { if (zoom === z) return false; zoom = z; return; } zoom *= Math.pow(z / zoom, Math.min(1, dt * 5)); });
+    function size(v) { return v < 0.995 ? E.n(v * 100, 0) + ' ס"מ' : E.n(v, 1) + ' מטר'; }
+    /* one line on the floor, from the left: the mirror that is asked for, an astronaut, and mirrors that are in space. half = half of the room that each takes */
+    function row(k) {
+      var sm = L.small(cv), m = need(), x = sm ? 8 : 16, out = [{ w: m, n: 'המראה הדרושה', on: true }, { w: 1.08, n: 'אסטרונאוט', suit: true }].concat(KNOWN.map(function (q) { return { w: q[0], n: sm && q[0] === 1.1 ? 'WV-3' : q[1], webb: q[0] > 6 }; }));
+      out.forEach(function (q) { q.r = q.w * k / 2; if (q.on && L.wide(cv.ctx, q.n, K.SMALL) > 2 * q.r + (sm ? 8 : 60)) q.n = 'דרושה'; q.see = q.on || q.suit ? 1 : K.clamp((2 * q.r - 4) / 4, 0, 1); q.t = size(q.w); q.half = Math.max(q.r, L.wide(cv.ctx, q.n, K.SMALL) / 2 + 2, q.suit ? 0 : L.wide(cv.ctx, q.t, K.SMALL) / 2 + 1) * q.see; q.x = x + q.half; x += 2 * q.half + (sm ? 6 : 14) * q.see; q.end = x; });
+      var free = Math.min(60, (cv.w - x) / 5), i = 0; if (free > 0) out.forEach(function (q) { q.x += free * i; i += q.see; }); return out;
+    }
+    function room() { var sm = L.small(cv); return cv.h - (sm ? 30 : 38) - (sm ? 40 : 48); }
+    /* how many metres stand from the floor to the top. A mirror that is close to Webb's, or larger, is seen beside all of Webb's */
+    function high() {
+      var h = room(), m = need(), a = Math.max(L.small(cv) ? 3.4 : 2.6, m * 1.32), t = K.clamp(Math.log(m / 1.1) / Math.log(1.7), 0, 1), b = a, i; if (t > 0) for (i = 0; i < 60 && row(h / b)[5].end > cv.w; i++) b *= 1.03; return a * Math.pow(b / a, t);
+    }
+    L.alive(api, function (dt) { var z = high(); if (Math.abs(z / zoom - 1) < 0.004) { if (zoom === z) return false; zoom = z; return; } zoom *= Math.pow(z / zoom, Math.min(1, dt * 5)); });
     api.onDraw(function () {
-      if (L.STILL) zoom = Math.max(2.4, need() * 1.35); var ctx = cv.ctx, sm = L.small(cv), m = need(), base = cv.h - (sm ? 34 : 40), k = (base - (sm ? 26 : 30)) / zoom, x = cv.w - 16, col = m <= 1.2 ? C.c : m <= 6.6 ? C.you : C.b; ctx.clearRect(0, 0, cv.w, cv.h); K.line(ctx, 0, base, cv.w, base, 'rgba(255,255,255,0.25)', 1.5);
-      function disc(cx, r, on) { ctx.save(); var g = ctx.createRadialGradient(cx - r * 0.3, base - r * 1.4, r * 0.05, cx, base - r, r); g.addColorStop(0, on ? '#fff2cc' : '#cfdceb'); g.addColorStop(1, on ? '#a9782a' : '#3d5169'); ctx.globalAlpha = on ? 1 : 0.9; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, base - r, r, 0, 7); ctx.fill(); ctx.restore(); K.ring(ctx, cx, base - r, r, on ? '#ffe3a1' : 'rgba(255,255,255,0.4)', 1.5); }
-      var rN = m * k / 2, low = cv.low, cN = Math.max(rN + 12, cv.w * (low ? 0.2 : sm ? 0.3 : 0.27)); disc(cN, rN, true); L.pill(ctx, 'המראה הדרושה: ' + (m < 0.995 ? E.n(m * 100, 0) + ' ס"מ' : E.n(m, 1) + ' מטר'), cN, Math.max(15, base - 2 * rN - 14), col, { h: 22, 'in': { x: 0, y: 0, w: cv.w, h: cv.h } });
-      /* a person, 1.75 m */
-      var ph = 1.75 * k, px = Math.max(cN + rN + ph * 0.32 + 12, cN + 40, low ? cv.w * 0.44 : 0); ctx.save(); ctx.fillStyle = ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(px, base - ph * 0.92, ph * 0.07, 0, 7); ctx.fill(); ctx.lineWidth = Math.max(1, ph * 0.13); ctx.beginPath(); ctx.moveTo(px, base - ph * 0.76); ctx.lineTo(px, base - ph * 0.52); ctx.stroke(); ctx.lineWidth = Math.max(0.8, ph * 0.055); ctx.beginPath(); ctx.moveTo(px - ph * 0.045, base - ph * 0.48); ctx.lineTo(px - ph * 0.055, base); ctx.moveTo(px + ph * 0.045, base - ph * 0.48); ctx.lineTo(px + ph * 0.055, base); ctx.moveTo(px - ph * 0.08, base - ph * 0.78); ctx.lineTo(px - ph * 0.12, base - ph * 0.45); ctx.moveTo(px + ph * 0.08, base - ph * 0.78); ctx.lineTo(px + ph * 0.12, base - ph * 0.45); ctx.stroke(); ctx.restore(); K.text(ctx, 'אדם', px, base + 14, C.muted, K.SMALL, 'center', true);
-      KNOWN.slice().reverse().forEach(function (q, i) { var r = q[0] * k / 2, need2 = Math.max(r, sm ? 25 : 38); if (x - 2 * need2 < px + ph * 0.2 + 6) return; x -= need2; disc(x, Math.max(1.5, r), false); K.text(ctx, sm && i === 2 ? 'WV-3' : q[1], x, base + 14, C.muted, K.SMALL, 'center', true); K.text(ctx, q[0] < 1 ? E.n(q[0] * 100, 0) + ' ס"מ' : E.n(q[0], 1) + ' מ\'', x, base - 2 * r - 10, C.text, K.SMALL, 'center', true); x -= need2 + (sm ? 2 : 8); });
+      if (L.STILL) zoom = high(); var ctx = cv.ctx, W = cv.w, sm = L.small(cv), low = cv.low, m = need(), base = cv.h - (sm ? 30 : 38), k = room() / zoom, col = m <= 1.2 ? C.c : m <= 6.6 ? C.you : C.b, round = shot('mirror-round'), webb = shot('mirror-webb'), suit = shot('suit-standing'); ctx.clearRect(0, 0, W, cv.h); if (!round || !webb || !suit) ctx.canvas.waits = true;
+      var fl = ctx.createLinearGradient(0, base, 0, cv.h); fl.addColorStop(0, 'rgba(140,170,215,0.20)'); fl.addColorStop(1, 'rgba(140,170,215,0)'); ctx.fillStyle = fl; ctx.fillRect(0, base, W, cv.h - base); K.line(ctx, 0, base, W, base, C.line, 1.5); ctx.imageSmoothingQuality = 'high';
+      function word(t, x, y, c, a) { var h = L.wide(ctx, t, K.SMALL) / 2; if (a <= 0 || x + h * 0.6 > W) return; ctx.globalAlpha = a; K.text(ctx, t, Math.min(x, W - h - 3), y, c, K.SMALL, 'center', true); ctx.globalAlpha = 1; }
+      row(k).forEach(function (q) {
+        var X = q.x, r = q.r, see = q.see * K.clamp(((W - X + r) / (2 * r) - 0.08) / 0.14, 0, 1), say_ = K.clamp((see - 0.7) / 0.3, 0, 1), top = base - 2 * r - 10, e; if (see <= 0 || X - Math.max(r, q.half) > W) return;
+        ctx.globalAlpha = see; ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.beginPath(); ctx.ellipse(X, base + 1, r * (q.suit ? 0.8 : 0.55), Math.max(1.5, Math.min(7, r * 0.06)), 0, 0, 7); ctx.fill();
+        if (q.suit) { if (suit) { e = 2.1 * k; ctx.drawImage(suit, X - e * suit.width / suit.height / 2, base + 0.042 * k - e, e * suit.width / suit.height, e); } }
+        else if (q.webb) { if (webb) { e = 6.72 * k; ctx.drawImage(webb, X - e / 2, base - 3.33 * k - e / 2, e, e); } }
+        else if (round) { e = Math.max(3, 2.02 * r); ctx.drawImage(round, X - e / 2, base - r - e / 2, e, e); }
+        ctx.globalAlpha = 1; word(q.n, X, base + 15, q.on ? col : C.muted, say_); if (q.suit) return;
+        if (q.on) { K.ring(ctx, X, base - r, r + 1, col, 3); L.pill(ctx, q.t, X, Math.max(low ? 14 : 44, base - 2 * r - 16), col, { h: 22, 'in': { x: 0, y: 0, w: W, h: cv.h } }); }
+        else if (top > 12) word(q.t, X, top, C.text, say_); else if (X + 24 < W) L.pill(ctx, q.t, X, 14, C.text, { h: 20 });
+      });
       var w = WHAT[0][1], b = 1e9; WHAT.forEach(function (q) { var z = Math.abs(Math.log(q[0] / d)); if (z < b) { b = z; w = q[1]; } }); L.pill(ctx, 'בגודל כזה: ' + w, 8, 15, C.text, { align: 'left', h: 22 });
       say('כדי להפריד פרט של ' + (d >= 0.995 ? E.n(d, 1) + ' מטר' : E.n(d * 100, d < 0.0995 ? 1 : 0) + ' ס"מ') + ' מגובה 700 ק"מ צריך מראה בקוטר <b>' + E.n(m, m < 0.995 ? 2 : 1) + '</b> מטר.');
     });
@@ -5825,10 +5941,12 @@ window.ApolloKitLand = [
   Campus.sim('t4-season', function (host, api) {
     var C = api.colors, cv = L.canvas(api, 0.62), la = 32, m = 12, h = 10.5;
     var sm1 = api.slider({ label: 'חודש', min: 1, max: 12, step: 1, value: m, format: function (v) { return MON[Math.round(v) - 1]; }, onInput: function (v) { m = v; } }), sl = api.slider({ label: 'קו רוחב', min: -60, max: 60, step: 1, value: la, format: function (v) { return Math.abs(v) + ' ' + (v >= 0 ? 'צפון' : 'דרום'); }, onInput: function (v) { la = v; } }), chh = api.choice({ label: 'שעה מקומית', options: [{ value: '8', label: '8:00' }, { value: '10.5', label: '10:30' }, { value: '13.5', label: '13:30' }], value: '10.5', onChange: function (v) { h = +v; } });
-    var say = L.say(api), view = L.view(api, cv, { yaw: -70, pitch: 40, dist: 22, fov: 34, at: [0, 0, 0.3], upz: 1, min: 8, max: 88 }); api.note('השעה היא שעת השמש במקום. האור על הקרקע חושב מגובה השמש בלבד, בלי אוויר ובלי עננים. אפשר לסובב את הכפר.');
+    var say = L.say(api), view = L.view(api, cv, { yaw: -70, pitch: 40, dist: 22, fov: 34, at: [0, 0, -1], upz: 1, min: 8, max: 88 }); api.note('השעה היא שעת השמש במקום. האור על הקרקע חושב מגובה השמש בלבד, בלי אוויר ובלי עננים. אפשר לסובב את הכפר.');
     api.onState(function (q) { if (q.m) { m = q.m; sm1.set(q.m); } if (q.la != null) { la = q.la; sl.set(q.la); } if (q.h) { h = q.h; chh.set(String(q.h)); } });
+    S.shot('village-ground', api.redraw); S.shot('village-skins', api.redraw);
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.56, 0.58), sm = G[2], low = cv.low, A = G[0], R = G[1], cam = view(A), day = (m - 0.5) * 30.44, el = E.sun(la, day, h), d = 23.44 * Math.sin((day - 80.5) / 365.25 * 2 * Math.PI) * D, H = (h - 12) * 15 * D, az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(la * D) - Math.tan(d) * Math.cos(la * D)) + Math.PI, up = Math.max(0, Math.sin(el * D)); ctx.clearRect(0, 0, cv.w, cv.h);
+      if (S.hasGL() && (!S.shot('village-ground') || !S.shot('village-skins'))) cv.ctx.canvas.waits = true;
+      var ctx = cv.ctx, G = L.split(cv, 0.56, 0.58), sm = G[2], low = cv.low, A = G[0], R = G[1], cam = view(A, { dist: A.w < A.h ? 30.5 : 25 }), day = (m - 0.5) * 30.44, el = E.sun(la, day, h), d = 23.44 * Math.sin((day - 80.5) / 365.25 * 2 * Math.PI) * D, H = (h - 12) * 15 * D, az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(la * D) - Math.tan(d) * Math.cos(la * D)) + Math.PI, up = Math.max(0, Math.sin(el * D)); ctx.clearRect(0, 0, cv.w, cv.h);
       S.draw(ctx, { cam: cam, items: E.town(), sun: el > 0.5 ? [Math.cos(el * D) * Math.sin(az), Math.cos(el * D) * Math.cos(az), Math.sin(el * D)] : [0, 0, 1], shine: 0.15, amb: el > 0.5 ? 0.3 : 0.12, shadow: el > 0.5 ? 9.5 : 0, around: [0, 0, 0] }); if (!sm) L.pill(ctx, 'קו רוחב ' + Math.abs(la) + ' ' + (la >= 0 ? 'צפון' : 'דרום') + ', ' + MON[m - 1], A.x + A.w / 2, 18, C.text, { h: 22 });
       var P = L.graph(ctx, sm ? { x: R.x, y: R.y, w: R.w, h: R.h } : low ? { x: R.x + 4, y: 0, w: R.w - 8, h: cv.h - 70 } : { x: R.x + 4, y: 34, w: R.w - 12, h: cv.h * 0.54 }, { x: [0.5, 12.5], y: [0, 90], xt: [1, 4, 7, 10], yt: sm || low ? [0, 30, 60, 90] : [0, 15, 30, 45, 60, 75, 90], fx: function (v) { return MON[v - 1]; }, fy: function (v) { return v + '°'; }, yn: sm ? '' : 'גובה השמש מעל האופק', pad: sm ? [36, 8, 12, 20] : [40, 26, 12, 26] }, C);
       [8, 10.5, 13.5].forEach(function (z) { L.curve(ctx, L.trace(P, function (v) { return Math.max(0, E.sun(la, (v - 0.5) * 30.44, z)); }, 0.5, 12.5, 80), z === h ? C.you : 'rgba(255,255,255,0.22)', z === h ? 3 : 1.5, z === h ? null : [4, 4]); }); K.line(ctx, P.x0, P.Y(20), P.x1, P.Y(20), 'rgba(255,141,122,0.6)', 1.5, [6, 4]); if (!sm) K.text(ctx, 'מתחת ל-20 מעלות כמעט לא מצלמים', P.x1 - 4, P.Y(20) + 12, '#ff8d7a', K.SMALL, 'right', true); K.dot(ctx, P.X(m), P.Y(Math.max(0, el)), 6, C.you);
@@ -5916,26 +6034,33 @@ window.ApolloKitLand = [
   /* =====================================================================================
      3. Looking sideways: how far, how often, and what happens to the pixel and to the houses.
      ===================================================================================== */
-  var TALL = E.town().concat([{ id: 'v', m: 'box', M: S.mat([2.1, -2.6, 2.6], null, [1.7, 1.5, 5.2]), sz: [1.7, 1.5, 5.2], c: '#cfd9e6', r: 0.8 }]);      /* the village with a tower of 40 metres */
-  var LATS = { 0: 'קו המשווה', 32: 'קו רוחב 32', 55: 'קו רוחב 55' };
+  var LATS = { 0: 'קו המשווה', 32: 'קו רוחב 32', 55: 'קו רוחב 55' }, LON = { 0: 24, 32: 20, 55: 30 };      /* the field stands on land at every latitude */
+  /* The Earth from the side, to scale: its surface passes through (cx, gy) and it is Rk points in radius. We look north, along the ground; the morning Sun stands to the right. */
+  function limb(ctx, x, y, w, h, cx, gy, Rk, km, lon, lat, day) {
+    var u = S.ll(lon, lat), e = [-Math.sin(lon * D), Math.cos(lon * D), 0], n = S.cross(u, e), d = 14, a = Math.asin(1 / d), g = ctx.createRadialGradient(cx, gy + Rk, Rk - 2, cx, gy + Rk, Rk + 90 * km), sun = S.unit(S.add(S.add(S.scale(u, 0.72), e, 0.5), n, -0.5));
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); g.addColorStop(0, day ? 'rgba(74,140,214,0.75)' : 'rgba(150,200,255,0.85)'); g.addColorStop(0.3, day ? 'rgba(90,155,225,0.32)' : 'rgba(96,158,245,0.32)'); g.addColorStop(1, 'rgba(80,140,240,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, gy + Rk, Rk + 90 * km, 0, 7); ctx.arc(cx, gy + Rk, Rk - 1, 0, 7, true); ctx.fill('evenodd');
+    S.draw(ctx, { cam: S.camera({ x: x, y: y, w: w, h: h, eye: S.scale(n, -d), at: [0, 0, 0], up: u, fov: 2 * Math.atan(h / 2 * Math.tan(a) / Rk) / D, near: d - 1.3, far: d + 1.3, fit: w / h, shift: [(cx - x) / w - 0.5, (gy + Rk - y) / h - 0.5] }), items: [S.earthBall([0, 0, 0], 1)], sun: sun, shadow: 0, amb: 0.3, cover: 0.6, clouds: 0.13 }); ctx.restore();
+  }
   Campus.sim('t5-tilt', function (host, api) {
     var C = api.colors, cv = L.canvas(api, 0.62), t = 20, la = '0';
     var st = api.slider({ label: 'הטיה', min: 0, max: 45, step: 1, value: t, digits: 0, unit: '°', onInput: function (v) { t = v; } }), cl = api.choice({ label: 'מקום השדה', options: Object.keys(LATS).map(function (k) { return { value: LATS[k], label: LATS[k] }; }), value: LATS[0], onChange: function (v) { Object.keys(LATS).forEach(function (k) { if (LATS[k] === v) la = k; }); } });
     var say = L.say(api); api.note('הגובה, המרחקים והעקמומיות של הארץ בקנה מידה. הכפר מצויר חד יותר ממה שמצלמה עם פיקסל של 5 מטר רואה, כדי שייראו הקירות. הזמן הוא ממוצע, בלי עננים.');
     api.onState(function (q) { if (q.t != null) { t = q.t; st.set(q.t); } if (q.la != null) { la = String(q.la); cl.set(LATS[la]); } });
     var geo = null; api.grab(cv, [{ at: function () { return geo ? geo.hit : null; }, set: function (x, y) { if (!geo) return; var a = Math.atan2(Math.abs(x - geo.sat[0]), Math.max(4, y - geo.sat[1])) / D; st.set(K.clamp(Math.round(a), 0, 45)); }, r: 28 }], { hint: 'גררו את המבט' });
+    S.shot('village-ground', api.redraw); S.shot('village-skins', api.redraw); S.onPhotos(api.redraw);
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.56, 0.56), sm = G[2], A = G[0], R = G[1], q = E.side(t), f = Math.sqrt(Math.pow(Math.cos(+la * D), 2) - Math.pow(Math.cos(98.2 * D), 2)) / Math.sin(98.2 * D), per = 14.6, wide = 2 * (q.reach + 30), days = 40075 / per * f / wide, big = 2 * (E.side(45).reach + 160), low = cv.low, gh = sm ? A.h : cv.h * (low ? 0.5 : 0.55); ctx.clearRect(0, 0, cv.w, cv.h);
+      var ctx = cv.ctx, G = L.split(cv, 0.56, 0.56), sm = G[2], A = G[0], R = G[1], q = E.side(t), day = document.documentElement.classList.contains('day'), f = Math.sqrt(Math.pow(Math.cos(+la * D), 2) - Math.pow(Math.cos(98.2 * D), 2)) / Math.sin(98.2 * D), per = 14.6, wide = 2 * (q.reach + 30), days = 40075 / per * f / wide, big = 2 * (E.side(45).reach + 160), low = cv.low, gh = sm ? A.h : cv.h * (low ? 0.5 : 0.55); ctx.clearRect(0, 0, cv.w, cv.h);
       /* the side view, to scale */
-      var k = Math.min((A.w - 20) / big, (gh - (sm ? 46 : 60)) / 770), cx = A.x + A.w / 2, top = sm ? 26 : 34, gy = top + 700 * k, Rk = E.RE * k; function at(s) { var a = s / E.RE; return [cx + Rk * Math.sin(a), gy + Rk * (1 - Math.cos(a))]; }
-      ctx.save(); ctx.beginPath(); ctx.rect(A.x, 0, A.w, gh); ctx.clip(); ctx.fillStyle = '#16324f'; ctx.beginPath(); ctx.arc(cx, gy + Rk, Rk, 0, 7); ctx.fill(); ctx.strokeStyle = '#4f86b8'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+      var z = K.clamp(Math.min(gh * 0.42, A.w * 0.32), 54, 108), top = 0.35 * z + 7, k = Math.min((A.w - 20) / big, (gh - top - 28) / 712), cx = A.x + A.w / 2, gy = top + 700 * k, Rk = E.RE * k; function at(s) { var a = s / E.RE; return [cx + Rk * Math.sin(a), gy + Rk * (1 - Math.cos(a))]; }
+      if (S.hasGL() && (!S.ready || !S.shot('village-ground') || !S.shot('village-skins'))) ctx.canvas.waits = true; limb(ctx, A.x, 0, A.w, gh, cx, gy, Rk, k, LON[la], +la, day);
       var ends = [at(-q.reach - 30), at(q.reach + 30)], sat = [cx, top]; ctx.save(); ctx.fillStyle = 'rgba(255,207,107,0.09)'; ctx.beginPath(); ctx.moveTo(cx, top); ctx.lineTo(ends[0][0], ends[0][1]); ctx.lineTo(ends[1][0], ends[1][1]); ctx.closePath(); ctx.fill(); ctx.restore(); var s, pts = []; for (s = -q.reach - 30; s <= q.reach + 31; s += (q.reach + 30) / 20) pts.push(at(s)); L.curve(ctx, pts, 'rgba(255,207,107,0.55)', 4);
       var h0 = at(q.reach - 30 * q.slant / 700), h1 = at(q.reach + 30 * q.slant / 700), hit = at(q.reach); K.line(ctx, cx, top, cx, gy, 'rgba(255,255,255,0.35)', 1.5, [5, 5]); ctx.save(); ctx.fillStyle = 'rgba(255,207,107,0.35)'; ctx.beginPath(); ctx.moveTo(cx, top); ctx.lineTo(h0[0], h0[1]); ctx.lineTo(h1[0], h1[1]); ctx.closePath(); ctx.fill(); ctx.restore(); K.line(ctx, cx, top, hit[0], hit[1], C.you, 2.5); K.dot(ctx, hit[0], hit[1], 6, C.you); geo = { hit: hit, sat: sat };
-      ctx.save(); ctx.translate(cx, top); ctx.rotate(-t * D); ctx.fillStyle = '#d9b45a'; ctx.fillRect(-6, -7, 12, 14); ctx.fillStyle = '#4f79c9'; ctx.fillRect(-24, -3, 16, 6); ctx.fillRect(8, -3, 16, 6); ctx.restore(); if (t > 0) { ctx.save(); ctx.strokeStyle = C.you; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, top, 34, Math.PI / 2 - t * D, Math.PI / 2); ctx.stroke(); ctx.restore(); }
-      L.pill(ctx, '700 ק"מ', cx - 34, top + 350 * k, C.muted, { h: 18 }); if (t > 3) { L.pill(ctx, L.num(q.slant) + ' ק"מ', (cx + hit[0]) / 2 + 40, top + 350 * k, C.you, { h: 18 }); L.pill(ctx, L.num(q.reach) + ' ק"מ הצידה', K.clamp(hit[0], A.x + 60, A.x + A.w - 62), hit[1] + 18, C.you, { h: 19 }); }
+      if (t > 0) { ctx.save(); ctx.strokeStyle = C.you; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, top, z * 0.43, Math.PI / 2 - t * D, Math.PI / 2); ctx.stroke(); ctx.restore(); }
+      S.draw(ctx, { cam: S.camera({ x: cx - z / 2, y: top - z / 2, w: z, h: z, eye: [-24, 0, 0], at: [0, 0, 0], fov: 12.4, shift: [0, 0] }), items: S.move(S.sat({ wing: 58 }), null, S.turn([1, 0, 0], -t)), sun: S.unit([-0.75, 0.35, -0.75]), amb: 0.3, shine: 0.5 });
+      L.pill(ctx, '700 ק"מ', cx - 34, top + 350 * k, C.muted, { h: 18 }); if (t > 3) { L.pill(ctx, L.num(q.slant) + ' ק"מ', (cx + hit[0]) / 2 + 40, top + 350 * k, C.you, { h: 18 }); L.pill(ctx, L.num(q.reach) + ' ק"מ הצידה', K.clamp(hit[0], A.x + 60, A.x + A.w - 62), Math.min(hit[1] + 18, gh - 11), C.you, { h: 19 }); }
       /* the village through the camera */
-      var B = sm ? { x: R.x + R.w * 0.56, y: R.y + 4, w: R.w * 0.44 - 2, h: R.h - 6 } : { x: R.x + 4, y: low ? 24 : 34, w: R.w - 12, h: gh - (low ? 24 : 34) }, el = q.near * D, cam = S.camera({ x: B.x, y: B.y, w: B.w, h: B.h, eye: [120 * Math.cos(el) + 1e-3, 0, 120 * Math.sin(el)], at: [0, 0, 0.2], up: el > 1.5 ? [-1, 0, 0] : [0, 0, 1], fov: B.w / B.h > 1.2 ? 6.4 : 7.4, far: 400 });
-      ctx.save(); ctx.beginPath(); ctx.rect(B.x, B.y, B.w, B.h); ctx.clip(); L.rect(ctx, B.x, B.y, B.w, B.h, '#0c121b'); S.draw(ctx, { cam: cam, items: TALL, sun: S.unit([0.28, -0.34, 1]), shine: 0.15, amb: 0.36, shadow: 9.5, around: [0, 0, 0] }); ctx.restore(); if (!sm) K.text(ctx, t < 5 ? 'מלמעלה רואים רק גגות' : t < 24 ? 'הקירות מתחילים להופיע' : 'רואים קירות, והבתים מסתירים', B.x + B.w - 4, low ? 12 : 18, C.text, K.SMALL, 'right', true);
+      var B = sm ? { x: R.x + R.w * 0.56, y: R.y + 4, w: R.w * 0.44 - 2, h: R.h - 6 } : { x: R.x + 4, y: low ? 24 : 34, w: R.w - 12, h: gh - (low ? 24 : 34) }, el = q.near * D, cam = S.camera({ x: B.x, y: B.y, w: B.w, h: B.h, eye: [120 * Math.cos(el) + 1e-3, 0, 120 * Math.sin(el)], at: [0, 0, 0.2], up: el > 1.5 ? [-1, 0, 0] : [0, 0, 1], fov: B.w / B.h > 1.7 ? 4.6 : B.w / B.h > 1.2 ? 6 : 7, far: 400 });
+      ctx.save(); ctx.beginPath(); ctx.rect(B.x, B.y, B.w, B.h); ctx.clip(); S.draw(ctx, { cam: cam, items: E.town(true), sun: S.unit([0.62, -0.6, 0.95]), shine: 0.15, amb: 0.34, shadow: 12, around: [0, 0, 0] }); ctx.restore(); if (!sm) K.text(ctx, t < 5 ? 'מלמעלה רואים רק גגות' : t < 24 ? 'הקירות מתחילים להופיע' : 'רואים קירות, והבתים מסתירים', B.x + B.w - 4, low ? 12 : 18, C.text, K.SMALL, 'right', true);
       /* a pixel, straight down and now */
       var dw = days < 1.05 ? 'כל יום' : 'כל ' + K.fmt(days, 1) + ' ימים', okD = days <= 3, okP = q.side <= 8;
       if (sm) L.rows(ctx, R.x + 12, R.y + 22, R.w * 0.56 - 24, [['הזדמנות', dw, okD ? C.c : C.b], ['לאורך הטיסה', K.fmt(q.down, 1) + ' מ\''], ['לרוחב', K.fmt(q.side, 1) + ' מ\'', okP ? C.c : C.b]], C, 27);
@@ -6007,37 +6132,59 @@ window.ApolloKitLand = [
      2. The echo: what a surface does with a pulse that comes from the side.
      ===================================================================================== */
   var WAVES = { '3.1': 3.1, '5.5': 5.5, '24': 24 };
+  /* Real surfaces, cut open along the plane of the beam (tools/figures3d/echo.py): the height of their bumps in millimetres, from which to which. A picture is
+     1.96 metres wide; its beam lands 42% from its left side, and the surface there is 56.5% below its top. The yard with its house is ten times larger. */
+  var LAND = [['echo-lake', 1, 2.3, 'מים שקטים'], ['echo-sand', 3.2, 6, 'חול לח'], ['echo-stones', 8, 17, 'חלוקי נחל'], ['echo-soil', 22, 60, 'אדמה חרושה']], RADAR = null;
   Campus.sim('t6-echo', function (host, api) {
-    var C = api.colors, cv = L.canvas(api, 0.62), g = 2, w = '5.5', house = false, night = false, time = 0.62;
+    var C = api.colors, cv = L.canvas(api, 0.62), g = 2, w = '5.5', house = false, night = false, time = 0.5, GOLD = '#ffcf6b', TEAL = '#7df0d0', back = null, sky = document.createElement('canvas'), air = sky.getContext('2d'); sky.width = 2; sky.height = 256; sky.ground = 'map';
     var sg = L.log(api, { label: 'גובה הבליטות', min: 1, max: 60, value: 2, unit: 'מ"מ', format: function (v) { return E.n(v, v < 9.95 ? 1 : 0); }, onInput: function (v) { g = v; } }), cw = api.choice({ label: 'אורך הגל', options: ['3.1', '5.5', '24'].map(function (k) { return { value: k, label: k + ' ס"מ' }; }), value: w, onChange: function (v) { w = v; } }), th = api.toggle({ label: 'קיר של בית', value: false, onChange: function (v) { house = v; } }), tn = api.toggle({ label: 'לילה ועננים', value: false, onChange: function (v) { night = v; } });
-    var say = L.say(api); api.note('מודל פשוט: פני שטח נחשבים חלקים כשהבליטות קטנות משמינית אורך הגל (חלקי קוסינוס הזווית, 35 מעלות). עוצמת ההד בסולם דציבל, כמו בתמונות של Sentinel-1.');
+    var say = L.say(api); api.note('הגלים והקרקע באותו קנה מידה. ליד הבית הכול קטן פי עשרה, ושם המרחק בין הגלים אינו בקנה מידה. הלוויין רחוק 700 ק"מ. משטח נחשב חלק כשהבליטות שלו קטנות משמינית אורך הגל, חלקי קוסינוס הזווית (35 מעלות). עוצמת ההד בדציבלים, כמו בתמונות של Sentinel-1.');
     api.onState(function (q) { if (q.g) { g = q.g; sg.set(q.g); } if (q.w) { w = String(q.w); cw.set(w); } if (q.house != null) { house = q.house; th.set(q.house); } if (q.night != null) { night = q.night; tn.set(q.night); } });
-    L.alive(api, function (dt) { time = (time + dt * 0.24) % 1; });
+    L.alive(api, function (dt) { time = (time + dt * 0.2) % 1; });
+    S.onPhotos(function () { api.redraw(); }); function shot(n) { return S.shot(n, function () { api.redraw(); }); }
     api.onDraw(function () {
-      var ctx = cv.ctx, sm = L.small(cv), lam = WAVES[w], lim = lam * 10 / 8 / Math.cos(35 * D), r = g / lim, rough = 1 / (1 + Math.pow(1 / r, 2.2)), db = house ? 2 : -24 + 17.5 * rough, W = cv.w, H = cv.h, gy = H * (sm ? 0.66 : 0.7), x0 = W * (sm ? 0.44 : 0.42), sx = W * 0.1, sy = H * 0.12, dx = x0 - sx, dy = gy - sy, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len, u = time; ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = night ? '#070b14' : '#12304d'; ctx.fillRect(0, 0, W, gy); if (night) { for (var q = 0; q < 40; q++) K.dot(ctx, L.rnd(q, 1) * W, L.rnd(q, 2) * gy * 0.42, 0.8, 'rgba(255,255,255,0.6)'); } else { K.dot(ctx, W * (sm ? 0.6 : 0.62), H * 0.12, sm ? 10 : 15, '#ffd66e'); }
-      if (night) { ctx.fillStyle = 'rgba(150,164,186,0.55)'; [[0.3, 0.43, 1], [0.42, 0.4, 1.25], [0.56, 0.44, 1.1], [0.7, 0.41, 1.2], [0.84, 0.44, 1]].forEach(function (c) { [[0, 0, 1], [-0.7, 0.2, 0.7], [0.7, 0.2, 0.75]].forEach(function (b) { ctx.beginPath(); ctx.arc(W * c[0] + b[0] * 30 * c[2], H * c[1] + b[1] * 26, 21 * c[2] * b[2] * (sm ? 0.6 : 1), 0, 7); ctx.fill(); }); }); }
-      /* the ground, its bumps drawn five times larger than the wave beside it */
-      ctx.fillStyle = house ? '#434954' : r < 1 ? '#1d4a6d' : '#5b4c34'; ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, gy); var i, amp = Math.min(sm ? 7 : 11, g * (sm ? 0.3 : 0.5)); for (i = 0; i <= W; i += 4) ctx.lineTo(i, gy - amp * (0.5 + 0.5 * Math.sin(i * 0.19 + 2 * Math.sin(i * 0.043)) * Math.cos(i * 0.071)) + amp * 0.5); ctx.lineTo(W, gy); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
-      if (house) { var hx = x0 + (sm ? 26 : 46), hw = sm ? 44 : 78, hh = sm ? 46 : 84; L.rect(ctx, hx, gy - hh, hw, hh, '#b9a690'); ctx.fillStyle = '#8c5a44'; ctx.beginPath(); ctx.moveTo(hx - 6, gy - hh); ctx.lineTo(hx + hw / 2, gy - hh - (sm ? 16 : 28)); ctx.lineTo(hx + hw + 6, gy - hh); ctx.closePath(); ctx.fill(); }
-      /* the satellite */
-      ctx.save(); ctx.translate(sx, sy); ctx.rotate(-0.5); ctx.fillStyle = '#d9b45a'; ctx.fillRect(-7, -8, 14, 16); ctx.fillStyle = '#4f79c9'; ctx.fillRect(-27, -3, 18, 6); ctx.fillRect(9, -3, 18, 6); ctx.fillStyle = '#dfe6ef'; ctx.fillRect(-15, 9, 30, 4); ctx.restore();
-      var gold = 'rgba(255,207,107,', teal = 'rgba(110,220,190,'; function fronts(ax, ay, vx, vy, from, a, col, wd) { for (var k = 0; k < 4; k++) { var s = from - k * 9; if (s < 0) continue; var cx = ax + vx * s, cy = ay + vy * s, h = wd * (0.4 + 0.6 * Math.min(1, s / 120)); ctx.strokeStyle = col + a * (1 - k * 0.2) + ')'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(cx - vy * h, cy + vx * h); ctx.lineTo(cx + vy * h, cy - vx * h); ctx.stroke(); } }
-      K.line(ctx, sx, sy, x0, gy, gold + '0.25)', 1.5, [5, 5]); var L1 = len, back = Math.pow(10, (db + 24) / 26) / 10; if (u < 0.42) fronts(sx, sy, ux, uy, u / 0.42 * L1, 0.95, gold, sm ? 16 : 26);
-      else {
-        var s = (u - 0.42) / 0.5 * L1, fade = Math.max(0, 1 - (u - 0.42) / 0.58 * 0.6);
-        if (house) fronts(x0, gy, -ux, -uy, Math.min(s, L1), fade, teal, sm ? 15 : 24);      /* two bounces send the pulse back the way it came */
-        else {
-          var away = Math.min(s, (W - x0) / ux * 0.98); if (rough < 0.92) fronts(x0, gy, ux, -uy, away, fade * (1 - rough), gold, sm ? 16 : 26);
-          if (rough > 0.05) { for (var a = -165; a <= -15; a += 15) { var c = Math.cos(a * D), n = Math.sin(a * D), e = 1 - 0.55 * Math.abs(Math.cos(a * D + (90 - 55) * D)); ctx.strokeStyle = teal + fade * rough * 0.75 * e + ')'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x0, gy, Math.min(s, L1) * 0.96, (a - 6) * D, (a + 6) * D); ctx.stroke(); } }
-          K.line(ctx, x0, gy, x0 - ux * L1 * 0.98, gy - uy * L1 * 0.98, teal + 0.6 * rough + ')', 1 + 3 * rough);
-        }
+      var ctx = cv.ctx, sm = L.small(cv), W = cv.w, H = cv.h, lam = WAVES[w], lim = lam * 10 / 8 / Math.cos(35 * D), r = g / lim, rough = house ? 0 : 1 / (1 + Math.pow(1 / r, 2.2)), db = house ? 2 : -24 + 17.5 * rough, ux = Math.sin(35 * D), uy = Math.cos(35 * D);
+      var s = Math.max(W / 1.95, 330), f = s * 1.96 / 1500, foot = K.clamp(H * 0.31, sm ? 92 : 104, Math.min(300 * f, 158)), gy = Math.round(H - foot), x0 = W * (sm ? 0.47 : 0.42), i, k; ctx.clearRect(0, 0, W, H);
+      /* the sky, the far hills and the ground. The sky is a picture of its own, so that what stands on the scene keeps the colours of the night in the light mode too */
+      var hor = gy - 167 * f, hills = shot('echo-hills'), clouds = shot('echo-clouds'), any = false, tone = air.createLinearGradient(0, 0, 0, 256); (night ? ['#02050d', '#0a1424', '#1a2a40'] : ['#2f6cb0', '#6fa4d6', '#c9dff0']).forEach(function (c, k) { tone.addColorStop([0, 0.55 * gy / H, gy / H][k], c); }); air.fillStyle = tone; air.fillRect(0, 0, 2, 256); ctx.drawImage(sky, 0, 0, W, H);
+      if (night) for (i = 0; i < 70; i++) K.dot(ctx, L.rnd(i, 1) * W, L.rnd(i, 2) * gy * 0.7, 0.5 + 0.7 * Math.pow(L.rnd(i, 3), 3), 'rgba(255,255,255,' + (0.35 + 0.5 * L.rnd(i, 4)).toFixed(2) + ')');
+      else { var sx = W * (sm ? 0.8 : 0.7), sy = Math.max(20, H * 0.1), gl = ctx.createRadialGradient(sx, sy, 2, sx, sy, 74); gl.addColorStop(0, 'rgba(255,250,228,1)'); gl.addColorStop(0.12, 'rgba(255,248,220,0.95)'); gl.addColorStop(0.2, 'rgba(255,244,205,0.35)'); gl.addColorStop(1, 'rgba(255,244,205,0)'); ctx.fillStyle = gl; ctx.fillRect(sx - 74, sy - 74, 148, 148); }
+      ctx.imageSmoothingQuality = 'high'; if (hills) ctx.drawImage(hills, x0 - 630 * f, hor - 230 * f, 1500 * f, 310 * f);
+      if (night && clouds) { var cw_ = Math.max(W * 0.98, 460), ch = cw_ * clouds.height / clouds.width, cy = Math.max(sm ? 40 : 60, (hor - 60 * f) * 0.5 - ch * 0.25); if (!back || back.src !== clouds) { back = document.createElement('canvas'); back.src = clouds; back.width = clouds.width; back.height = clouds.height; var b = back.getContext('2d'); b.drawImage(clouds, 0, 0); b.globalCompositeOperation = 'source-atop'; b.fillStyle = 'rgba(14,24,46,0.58)'; b.fillRect(0, 0, back.width, back.height); } ctx.globalAlpha = 0.94; ctx.drawImage(back, (W - cw_) / 2, cy, cw_, ch); ctx.globalAlpha = 1; }
+      function land(n, a, top, rows) { var im = shot(n); if (!im || a <= 0) return; any = true; ctx.globalAlpha = a; ctx.drawImage(im, x0 - 0.42 * 1500 * f, gy - top * f, 1500 * f, rows * f); ctx.globalAlpha = 1; }
+      var name = LAND[LAND.length - 1][3]; if (house) land('echo-house', 1, 695.5, 1000); else for (i = 0; i < LAND.length; i++) { var q = LAND[i], n = LAND[i + 1]; if (g <= q[2] || !n) { land(q[0], 1, 395.5, 700); name = q[3]; break; } if (g < n[1]) { k = Math.log(g / q[2]) / Math.log(n[1] / q[2]); land(q[0], 1, 395.5, 700); land(n[0], k, 395.5, 700); name = k < 0.5 ? q[3] : n[3]; break; } }
+      if (!any || !hills) ctx.canvas.waits = true;
+      if (night) { var dk = ctx.createLinearGradient(0, hor - 270 * f, 0, hor - 170 * f); dk.addColorStop(0, 'rgba(2,6,16,0)'); dk.addColorStop(1, 'rgba(2,6,16,0.62)'); ctx.fillStyle = dk; ctx.fillRect(0, hor - 270 * f, W, H); if (house) { ctx.fillStyle = '#ffd98a'; [[1.6, 0.95, 1.3], [5.4, 3, 1.35]].forEach(function (p) { [-0.225, 0.225].forEach(function (d) { ctx.fillRect(x0 + (p[0] + d - 0.2) * s / 10, gy - (p[1] + p[2] - 0.06) * s / 10, 0.4 * s / 10, (p[2] - 0.12) * s / 10); }); }); } }
+      /* the beam: from the satellite, far away on the left, to the ground */
+      var L1 = Math.min((x0 - (sm ? 46 : 66)) / ux, (gy - (sm ? 40 : 58)) / uy), ax = x0 - ux * L1, ay = gy - uy * L1, wd = Math.min(sm ? 30 : 44, 0.105 * s), gap = house ? (sm ? 13 : 16) : lam / 100 * s, N = Math.max(4, Math.min(8, Math.ceil(130 / gap))), slip = 0.75 * wd, wide = house ? 1.8 * wd : wd;
+      function half(q) { return wd + (wide - wd) * K.clamp(q / L1, 0, 1.4); }      /* half the width of the beam, at a way q from the satellite */
+      function strip(px, py, vx, vy, mx, my, from, to, c0, c1, way, a, col) { ctx.save(); ctx.fillStyle = col; ctx.globalAlpha = a; ctx.beginPath(); [[from, c0], [to, c0], [to, c1], [from, c1]].forEach(function (q, i) { var h = half(way(q[0])) * q[1]; ctx[i ? 'lineTo' : 'moveTo'](px + vx * q[0] + mx * h, py + vy * q[0] + my * h); }); ctx.closePath(); ctx.fill(); ctx.restore(); }
+      function front(px, py, vx, vy, mx, my, q, c0, c1, way, a, col) { if (a <= 0.02) return; var cx = px + vx * q, cy = py + vy * q, h = half(way(q)); ctx.globalAlpha = a; ctx.beginPath(); ctx.moveTo(cx + mx * h * c0, cy + my * h * c0); ctx.lineTo(cx + mx * h * c1, cy + my * h * c1); ctx.strokeStyle = 'rgba(3,8,18,0.5)'; ctx.lineWidth = sm ? 4 : 5; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = sm ? 2 : 2.6; ctx.stroke(); ctx.globalAlpha = 1; }
+      function down(q) { return q; } function back_(q) { return L1 - q; } function there() { return L1; }
+      var out = L1 * 1.02, all = L1 + out + (N - 1) * gap, head = time * all, fold = wide * uy / ux; ctx.lineCap = 'round';
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, house ? x0 : W, gy + 1); ctx.clip();
+      if (house) { strip(ax, ay, ux, uy, uy, -ux, 0, L1 + wide, -1, 0, down, 0.16, GOLD); strip(x0, gy, ux, -uy, -uy, -ux, -wide, fold, 0, 1, there, 0.16, GOLD); strip(x0, gy, -ux, -uy, uy, -ux, -wide, L1, 0, 1, back_, 0.24, TEAL); }
+      else { strip(ax, ay, ux, uy, uy, -ux, 0, L1 + slip, -1, 1, down, 0.13, GOLD); strip(x0, gy, ux, -uy, uy, ux, -slip, L1 * 1.1, -1, 1, there, 0.13 * (1 - rough), GOLD); strip(x0, gy, -ux, -uy, uy, -ux, 0, L1, -1, 1, there, 0.17 * rough, TEAL); }
+      for (k = 0; k < N; k++) {
+        var p = head - k * gap, dim = 1 - 0.07 * k; if (p < 0) continue;
+        if (p < L1 + (house ? wide : slip)) front(ax, ay, ux, uy, uy, -ux, p, -1, house ? 0 : 1, down, 0.95 * dim * Math.min(1, p / 24 + 0.25), GOLD);
+        var o = p - L1; if (o < -wide) continue; var far = Math.max(0, 1 - Math.max(0, o - out * 0.72) / (out * 0.3));
+        if (house) { if (o < fold) front(x0, gy, ux, -uy, -uy, -ux, o, 0, 1, there, 0.95 * dim, GOLD); front(x0, gy, -ux, -uy, uy, -ux, o, 0, 1, back_, dim * far, TEAL); continue; }
+        if (o < -slip) continue; front(x0, gy, ux, -uy, uy, ux, o, -1, 1, there, (1 - rough) * dim * far, GOLD);
+        if (rough > 0.04 && o > 4) for (i = -170; i < -8; i += 6) { var way = Math.abs(i + 125) < 13, e = way ? 1 : 0.5; ctx.globalAlpha = rough * dim * far * e; ctx.beginPath(); ctx.arc(x0, gy, o, i * D, (i + 6.4) * D); ctx.strokeStyle = way ? TEAL : GOLD; ctx.lineWidth = way ? (sm ? 2.6 : 3.4) : 1.6; ctx.stroke(); ctx.globalAlpha = 1; }
       }
-      if (house) { K.line(ctx, x0 - (sm ? 20 : 34), gy - (sm ? 32 : 50) * uy / ux * 0.72, x0, gy, gold + '0.9)', 2); K.line(ctx, x0, gy, hx, gy - (hx - x0) * uy / ux, gold + '0.9)', 2); K.arrow(ctx, hx, gy - (hx - x0) * uy / ux, hx - (sm ? 34 : 60) * ux, gy - (hx - x0) * uy / ux - (sm ? 34 : 60) * uy, '#6edcbe', 2.5); }
-      else { var al = sm ? 46 : 84; K.arrow(ctx, x0, gy, x0 + ux * al * (1.05 - rough * 0.75), gy - uy * al * (1.05 - rough * 0.75), gold + '0.95)', 2.5); if (rough > 0.12) K.arrow(ctx, x0, gy, x0 - ux * al * rough, gy - uy * al * rough, '#6edcbe', 2.5); }
-      /* the pixel */
-      var shade = K.clamp((db + 26) / 30, 0.02, 1), bx = sm ? 48 : 92, px = W - bx - (sm ? 10 : 22), py = sm ? 34 : H * 0.23, v = Math.round(255 * Math.pow(shade, 0.8)); L.rect(ctx, px, py, bx, bx, 'rgb(' + v + ',' + v + ',' + v + ')', 'rgba(255,255,255,0.6)'); K.text(ctx, sm ? 'הפיקסל' : 'הפיקסל בתמונה', px + bx / 2, py - 11, C.text, K.SMALL, 'center', true); K.text(ctx, db < -19 ? 'שחור' : db < -13 ? 'כהה' : db < -4 ? 'אפור' : 'לבן בוהק', px + bx / 2, py + bx + 15, C.you, sm ? K.SMALL : K.LABEL, 'center', true);
-      var ty = gy + (sm ? 20 : 30), name = house ? 'שתי קפיצות: מהקרקע אל הקיר, ומשם ישר בחזרה' : r < 0.7 ? 'חלק בעיני המכ"ם: הפולס קופץ הלאה' : r < 1.6 ? 'בין חלק למחוספס' : 'מחוספס: הפולס מתפזר, וחלק ממנו חוזר'; K.text(ctx, name, W / 2, ty, C.text, sm ? K.SMALL : K.LABEL, 'center', true); K.text(ctx, 'הגבול בין חלק למחוספס: ' + E.n(lim, lim < 9.95 ? 1 : 0) + ' מ"מ', W / 2, ty + (sm ? 21 : 30), C.muted, K.SMALL, 'center', true); if (night) L.pill(ctx, 'לילה, עננים, ושום דבר לא השתנה', W / 2, sm ? 16 : 22, C.c, { h: 21 });
+      ctx.restore();
+      /* where the pulse goes: one arrow on, one back. In the corner of a wall and the ground it turns twice, and goes back the way it came */
+      var al = sm ? 74 : 118; if (house) { var h5 = wide * 0.55, xg = x0 - h5 / uy, yw = gy - h5 / ux, a2 = Math.min(L1 * 0.74, sm ? 120 : 190); ctx.setLineDash([5, 5]); K.line(ctx, xg - ux * a2 * 0.8, gy - uy * a2 * 0.8, xg, gy, GOLD, 2.4); K.line(ctx, xg, gy, x0, yw, GOLD, 2.4); ctx.setLineDash([]); K.arrow(ctx, x0, yw, x0 - ux * a2, yw - uy * a2, TEAL, 3.4); K.dot(ctx, xg, gy, 4, GOLD); K.dot(ctx, x0, yw, 4, TEAL); }
+      else { if (rough < 0.9) K.arrow(ctx, x0, gy, x0 + ux * al * (1.1 - rough * 0.8), gy - uy * al * (1.1 - rough * 0.8), GOLD, 3); if (rough > 0.1) K.arrow(ctx, x0, gy, x0 - ux * al * (0.25 + 0.75 * rough), gy - uy * al * (0.25 + 0.75 * rough), TEAL, 1.5 + 2 * rough); }
+      /* the satellite, and how long the wave is beside the ground that it meets */
+      var bw = sm ? 92 : 132, bh = sm ? 74 : 104; RADAR = RADAR || E.radar(12.3, 35, 40); S.draw(ctx, { cam: S.orbitCam({ x: ax - bw / 2, y: ay - bh / 2, w: bw, h: bh, yaw: 62, pitch: 16, dist: 34, at: [0, 0.2, 0.1], fov: 24 }), items: RADAR, sun: S.unit([0.5, 0.35, -0.9]), amb: night ? 0.3 : 0.42, shine: 0.5, shadow: 0 });
+      if (!house) { var m = L1 * (sm ? 0.42 : 0.5), nx = -uy * (wd + 11), ny = ux * (wd + 11), qx = ax + ux * m + nx, qy = ay + uy * m + ny, g2 = gap / 2; K.line(ctx, qx - ux * g2, qy - uy * g2, qx + ux * g2, qy + uy * g2, '#FFFFFF', 2); [-g2, g2].forEach(function (v) { K.line(ctx, qx + ux * v - uy * 5, qy + uy * v + ux * 5, qx + ux * v + uy * 5, qy + uy * v - ux * 5, '#FFFFFF', 2); }); L.pill(ctx, w + ' ס"מ', qx - 8, qy + 4, '#FFFFFF', { align: 'right', h: 20, 'in': { x: 0, y: 0, w: W, h: gy } }); }
+      /* on the face of the cut: what happened, and the pixel */
+      var sq = Math.min(foot - (sm ? 40 : 46), sm ? 60 : 84), px = W - sq - (sm ? 14 : 24), py = gy + (foot - sq) / 2 + 2, v = Math.round(255 * Math.pow(K.clamp((db + 26) / 30, 0.02, 1), 0.8)), x1 = px - (sm ? 14 : 26); ctx.fillStyle = 'rgba(5,9,17,0.58)'; ctx.fillRect(0, gy + (sm ? 9 : 12), W, foot - (sm ? 9 : 12));
+      L.rect(ctx, px, py, sq, sq, 'rgb(' + v + ',' + v + ',' + v + ')', 'rgba(255,255,255,0.75)'); K.text(ctx, 'הפיקסל', px + sq / 2, py - 10, C.muted, K.SMALL, 'center', true); K.text(ctx, db < -19 ? 'שחור' : db < -13 ? 'כהה' : db < -4 ? 'אפור' : 'לבן בוהק', px + sq / 2, py + sq + 12, C.you, K.SMALL, 'center', true);
+      var ln = house ? ['קיר וקרקע יחד הם פינה', 'שתי קפיצות, והפולס חוזר ללוויין'] : r < 0.7 ? [name + ': חלק בעיני המכ"ם', 'הפולס קופץ הלאה, רחוק מהלוויין'] : r < 1.6 ? [name + ': בין חלק למחוספס', 'רוב הפולס הולך הלאה, ומעט חוזר'] : [name + ': מחוספס בעיני המכ"ם', 'הפולס מתפזר, וחלק ממנו חוזר']; if (!house) ln.push('חלק: בליטות עד ' + E.n(lim, lim < 9.95 ? 1 : 0) + ' מ"מ'); var st = Math.min(26, (foot - 22) / ln.length), y1 = gy + 12 + (foot - 12) / 2 - st * (ln.length - 1) / 2; ln.forEach(function (q, i) { K.text(ctx, q, x1, y1 + i * st, i ? C.muted : C.text, i ? K.SMALL : K.LABEL, 'right', true); });
+      if (night) L.pill(ctx, 'לילה, עננים, ושום דבר לא השתנה', W / 2 + (sm ? 30 : 0), sm ? 16 : 22, TEAL, { h: 21, 'in': { x: 0, y: 0, w: W, h: gy } });
       say((house ? 'הפולס קופץ פעמיים וחוזר ישר אל הלוויין. ' : r < 0.7 ? 'המשטח חלק בשביל גל של ' + w + ' ס"מ, וכמעט כל הפולס קופץ הלאה. ' : 'המשטח מחוספס, והפולס מתפזר לכל הכיוונים. ') + 'עוצמת ההד: ' + (db < 0 ? 'מינוס ' : '') + '<b>' + K.fmt(Math.abs(db), 0) + '</b> דציבל.');
     });
   });
@@ -6068,19 +6215,46 @@ window.ApolloKitLand = [
      4. An antenna that is built by flying.
      ===================================================================================== */
   Campus.sim('t6-aperture', function (host, api) {
-    var C = api.colors, cv = L.canvas(api, 0.62), LAM = 0.0555, a = 12.3, n = 12, h = 700, SEP = 24, cur = [], was = '';
+    var C = api.colors, cv = L.canvas(api, 0.62), LAM = 0.0555, a = 12.3, n = 12, h = 700, SEP = 24, geo = null, pic = document.createElement('canvas');
     var sn = L.log(api, { label: 'קטע שמחברים', min: 12, max: 12000, value: 12, format: function (v) { return v < 995 ? E.n(v, 0) + ' מטר' : K.fmt(v / 1000, 1) + ' ק"מ'; }, onInput: function (v) { n = v; } }), sa = api.slider({ label: 'אורך האנטנה', min: 3, max: 15, step: 0.1, value: a, digits: 1, unit: 'מטר', onInput: function (v) { a = v; } }), ch = api.choice({ label: 'גובה', options: [{ value: '500', label: '500 ק"מ' }, { value: '700', label: '700 ק"מ' }, { value: '1000', label: '1,000 ק"מ' }], value: '700', onChange: function (v) { h = +v; } });
-    var say = L.say(api); api.note('גל של 5.55 ס"מ ואנטנה של 12.3 מטר, כמו ב-Sentinel-1. שתי ספינות קטנות במרחק 24 מטר זו מזו. עיבוד מלא של כל ההדים, בלי רעש ובלי תנועה של הספינות.');
+    var say = L.say(api); S.shot('sar-boats', api.redraw); S.shot('sar-sea', api.redraw); api.note('גל של 5.55 ס"מ ואנטנה של 12.3 מטר, כמו ב-Sentinel-1. שתי ספינות קטנות במרחק 24 מטר זו מזו. עיבוד מלא של כל ההדים, בלי תנועה של הספינות. הלוויין והעיגול עם הספינות מוגדלים, ותמונת המכ"ם מחושבת מההדים שמחברים.');
     api.onState(function (q) { if (q.n) { n = q.n; sn.set(q.n); } if (q.a) { a = q.a; sa.set(q.a); } if (q.h) { h = q.h; ch.set(String(q.h)); } });
+    api.grab(cv, [{ at: function () { return geo && geo.end; }, set: function (x) { if (geo) sn.set(K.clamp(2 * Math.abs(x - geo.x0) / geo.scale, 12, 12000)); }, r: 28 }], { hint: 'גררו את קצה הקטע' });
+    /* what the radar sees: along the flight two ships that are as wide as the finest detail, across it always 5 metres, on a sea whose grain has the same size */
+    function radar(w, high, wide, res, line) {
+      var nx = 220, ny = Math.max(8, Math.round(nx * high / w)), x = pic.getContext('2d'), im, i, j, k = 0, m = wide / nx, u, v, f, g, q, sx, sy; pic.width = nx; pic.height = ny; im = x.createImageData(nx, ny);
+      function rnd(p, r) { return -Math.log(1 - 0.995 * L.rnd(p + 400, r * 7 + 3)); }
+      for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) {
+        u = (i - nx / 2) * m / Math.min(res, 900) + 0.31; v = (j - ny / 2) * m / 5 + 0.5; f = Math.floor(u); g = Math.floor(v); sx = u - f; sy = v - g; sx = sx * sx * (3 - 2 * sx); sy = sy * sy * (3 - 2 * sy);
+        q = (rnd(f, g) * (1 - sx) + rnd(f + 1, g) * sx) * (1 - sy) + (rnd(f, g + 1) * (1 - sx) + rnd(f + 1, g + 1) * sx) * sy; v = (j - ny / 2) * m / 5; v = Math.abs(v) < 1e-3 ? 1 : Math.sin(Math.PI * v) / Math.PI / v;
+        q = Math.round(255 * Math.pow(Math.min(1, 0.05 * q + line((i - nx / 2) * m) * v * v), 0.6)); im.data[k++] = q * 0.97; im.data[k++] = q; im.data[k++] = q; im.data[k++] = 255;
+      }
+      x.putImageData(im, 0, 0); return pic;
+    }
     api.onDraw(function () {
-      var ctx = cv.ctx, sm = L.small(cv), W = cv.w, H = cv.h, far = h * 1000 / Math.cos(33 * D), foot = LAM * far / a, use = Math.min(n, foot), res = use <= a ? foot : Math.max(a / 2, LAM * far / 2 / use), full = n >= foot * 0.999, top = H * (sm ? 0.5 : 0.52), x0 = W / 2; ctx.clearRect(0, 0, W, H);
-      /* the flight: the ship stays inside the beam along the whole gold line */
-      var y1 = sm ? 26 : 40, yg = top - (sm ? 16 : 26), scale = Math.min(W * 0.86 / 8000, W * 0.86 / (foot * 1.15)), half = foot / 2 * scale, hu = Math.max(use / 2 * scale, 1.5), k; ctx.fillStyle = '#123a5c'; ctx.fillRect(0, yg, W, sm ? 12 : 18); K.line(ctx, W * 0.03, y1, W * 0.97, y1, 'rgba(255,255,255,0.25)', 1.5); K.line(ctx, x0 - half, y1, x0 + half, y1, 'rgba(255,207,107,0.35)', 7); K.line(ctx, x0 - hu, y1, x0 + hu, y1, C.you, 7);
-      ctx.save(); ctx.fillStyle = 'rgba(255,207,107,0.10)'; ctx.beginPath(); ctx.moveTo(x0 - hu, y1); ctx.lineTo(x0 + hu, y1); ctx.lineTo(x0, yg); ctx.closePath(); ctx.fill(); ctx.restore(); var m = Math.min(13, Math.max(1, Math.round(hu / 9))); for (k = 0; k < m; k++) { var X = m === 1 ? x0 : x0 - hu + 2 * hu * k / (m - 1); K.line(ctx, X, y1 + 4, x0, yg, 'rgba(255,207,107,0.35)', 1); ctx.fillStyle = '#d9b45a'; ctx.fillRect(X - 4, y1 - 4, 8, 8); ctx.fillStyle = '#4f79c9'; ctx.fillRect(X - 13, y1 - 1.5, 8, 3); ctx.fillRect(X + 5, y1 - 1.5, 8, 3); } K.dot(ctx, x0 - 3, yg, 3.5, '#ffffff'); K.dot(ctx, x0 + 3, yg, 3.5, '#ffffff');
-      L.pill(ctx, 'הספינות בתוך האלומה לאורך ' + (foot < 995 ? E.n(foot, 0) + ' מטר' : K.fmt(foot / 1000, 1) + ' ק"מ') + ' של טיסה', x0, y1 - (sm ? 15 : 22), C.text, { h: 19 }); if (!sm) L.pill(ctx, 'מחברים ' + (use < 995 ? E.n(use, 0) + ' מטר' : K.fmt(use / 1000, 1) + ' ק"מ'), x0, y1 + 24, C.you, { h: 19 });
-      /* what comes out: the line of the picture across the two ships */
-      var P = L.graph(ctx, sm ? { x: 0, y: top + 4, w: W * 0.62, h: H - top - 4 } : { x: 0, y: top + 6, w: W * 0.58, h: H - top - 6 }, { x: [-60, 60], y: [0, 1.25], xt: [-40, -20, 0, 20, 40], fx: function (v) { return E.n(Math.abs(v)); }, xn: sm ? '' : 'מטרים לאורך הטיסה', yn: '', pad: sm ? [8, 6, 8, 20] : [16, 16, 14, 38] }, C), sinc = function (v) { v = v / res; if (Math.abs(v) < 1e-4) return 1; v = Math.sin(Math.PI * v) / Math.PI / v; return v; }, val = function (s) { var p = sinc(s - SEP / 2), q = sinc(s + SEP / 2); return p * p + q * q; }, pts = L.trace(P, val, -60, 60, 240), max = 0, v; for (v = -60; v <= 60; v += 0.5) max = Math.max(max, val(v)); pts = L.trace(P, function (s) { return val(s) / max; }, -60, 60, 240); L.area(ctx, pts, P.y1, 'rgba(110,170,255,0.10)'); L.curve(ctx, pts, C.a, 3); [-SEP / 2, SEP / 2].forEach(function (s) { K.line(ctx, P.X(s), P.y1, P.X(s), P.y1 - 9, '#FFFFFF', 3); });
-      var two = val(0) / max < 0.8, R = sm ? { x: W * 0.64, w: W * 0.36 - 8, y: top + 16 } : { x: W * 0.6, w: W * 0.4 - 16, y: top + 22 }, rs = res < 995 ? E.n(res, res < 99.5 ? 1 : 0) + ' מטר' : K.fmt(res / 1000, 1) + ' ק"מ'; L.pill(ctx, two ? 'שתי ספינות' : 'כתם אחד', (P.x0 + P.x1) / 2, P.y0 + 12, two ? C.c : C.b, { h: 20 });
+      var ctx = cv.ctx, sm = L.small(cv), W = cv.w, H = cv.h, far = h * 1000 / Math.cos(33 * D), foot = LAM * far / a, use = Math.min(n, foot), res = use <= a ? foot : Math.max(a / 2, LAM * far / 2 / use), full = n >= foot * 0.999, top = H * (sm ? 0.5 : 0.52), x0 = W / 2, boats = S.shot('sar-boats'), sea = S.shot('sar-sea'); ctx.clearRect(0, 0, W, H); if (!boats || !sea) ctx.canvas.waits = true;
+      function long(v) { return v < 995 ? E.n(v, 0) + ' מטר' : K.fmt(v / 1000, 1) + ' ק"מ'; }
+      /* the flight: the ships stay inside the beam along the whole pale line, and the gold part of it is joined */
+      var z = K.clamp(top * 0.42, 54, 122), pm = z / 13, rl = K.clamp(top * 0.21, 25, 54), y1 = 25 + z * 0.3, yl = top - rl - 3, scale = Math.min(W * 0.8 / 8000, W * 0.8 / (foot * 1.05)), half = foot / 2 * scale, hu = Math.max(use / 2 * scale, 1.5), k, sh = rl * 0.95; geo = { x0: x0, scale: scale, end: [x0 + hu, y1] };
+      if (sea) { ctx.save(); ctx.beginPath(); ctx.rect(0, top - sh, W, sh); ctx.clip(); var sw = Math.max(W, sh * sea.width / sea.height); ctx.drawImage(sea, x0 - sw / 2, top - sh, sw, Math.max(sh, sw * sea.height / sea.width)); ctx.restore(); }
+      K.line(ctx, W * 0.03, y1, W * 0.97, y1, 'rgba(255,255,255,0.22)', 1.5); K.line(ctx, x0 - half, y1, x0 + half, y1, 'rgba(255,207,107,0.35)', 6);
+      ctx.save(); var g = ctx.createLinearGradient(0, y1, 0, yl); g.addColorStop(0, 'rgba(255,207,107,0.26)'); g.addColorStop(1, 'rgba(255,207,107,0.10)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x0 - hu, y1); ctx.lineTo(x0 + hu, y1); ctx.lineTo(x0 + 2, yl); ctx.lineTo(x0 - 2, yl); ctx.closePath(); ctx.fill(); ctx.restore();
+      var m = Math.min(9, Math.floor(2 * hu / (z * 0.8))), xs = []; for (k = 0; k < m; k++) xs.push(x0 - hu + 2 * hu * k / m); xs.concat([x0 + hu]).forEach(function (x) { K.line(ctx, x, y1, x0, yl, 'rgba(255,207,107,0.4)', 1); }); K.line(ctx, x0 - hu, y1, x0 + hu, y1, C.you, 6);
+      function fleet(list, alpha) {
+        if (!list.length) return; var items = [], d = 700, pit = 14, turn = S.turn([0, 0, 1], -14); list.forEach(function (x) { items = items.concat(S.move(E.radar(a, 33, 25), [(x - W / 2) / pm, 0, 0], turn)); });      /* turned a little, so that its wings are seen */
+        ctx.save(); ctx.globalAlpha = alpha; S.draw(ctx, { cam: S.camera({ x: 0, y: y1 - z * 0.45, w: W, h: z * 0.9, eye: [0, d * Math.cos(pit * D), d * Math.sin(pit * D) + 0.5], at: [0, 0, 0.5], fov: 2 * Math.atan(z * 0.45 / pm / d) / D, near: d - 120, far: d + 120, fit: W / (z * 0.9) }), items: items, sun: S.unit([0.45, 0.75, -0.6]), amb: 0.3, shine: 0.5, shadow: 0 }); ctx.restore();
+      }
+      fleet(xs, 0.34); fleet([x0 + hu], 1);
+      /* the two ships through a round window */
+      ctx.save(); ctx.beginPath(); ctx.arc(x0, yl, rl, 0, 7); ctx.clip(); if (boats) ctx.drawImage(boats, x0 - rl * 1.04, yl - rl * 1.02, rl * 2.08, rl * 2.08); else { ctx.fillStyle = '#0d4456'; ctx.fillRect(x0 - rl, yl - rl, 2 * rl, 2 * rl); } ctx.restore(); ctx.save(); ctx.strokeStyle = C.you; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x0, yl, rl, 0, 7); ctx.stroke(); ctx.restore();
+      L.pill(ctx, SEP + ' מטר ביניהן', x0 + rl + 8, top - 14, '#ffffff', { h: 19, align: 'left', bg: 'rgba(4,14,26,0.72)' });
+      L.pill(ctx, 'הספינות בתוך האלומה לאורך ' + long(foot) + ' של טיסה', x0, 12, C.text, { h: 19 }); if (!sm) L.pill(ctx, 'מחברים ' + long(use), Math.min(W - 70, x0 + hu * 0.5 + 84), y1 + z * 0.42 + 8, C.you, { h: 19 });
+      /* what comes out: the radar picture, and under it the line through the two ships */
+      var sinc = function (v) { v = v / res; if (Math.abs(v) < 1e-4) return 1; v = Math.sin(Math.PI * v) / Math.PI / v; return v; }, val = function (s) { var p = sinc(s - SEP / 2), q = sinc(s + SEP / 2); return p * p + q * q; }, max = 0, v; for (v = -60; v <= 60; v += 0.5) max = Math.max(max, val(v)); var line = function (s) { return val(s) / max; };
+      var pad = sm ? [8, 4, 8, 20] : [16, 6, 14, 38], gw = W * (sm ? 0.62 : 0.58), ih = sm ? (H - top) * 0.36 : K.clamp((H - top) * 0.36, 40, 120), P = L.graph(ctx, { x: 0, y: top + 8 + ih, w: gw, h: H - top - 8 - ih }, { x: [-60, 60], y: [0, 1.12], xt: [-40, -20, 0, 20, 40], fx: function (v) { return E.n(Math.abs(v)); }, xn: sm ? '' : 'מטרים לאורך הטיסה', yn: '', pad: pad }, C), iw = P.x1 - P.x0;
+      ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(radar(iw, ih, 120, res, line), P.x0, top + 8, iw, ih); ctx.restore();
+      var pts = L.trace(P, line, -60, 60, 240); L.area(ctx, pts, P.y1, 'rgba(110,170,255,0.10)'); L.curve(ctx, pts, C.a, 3); [-SEP / 2, SEP / 2].forEach(function (s) { K.line(ctx, P.X(s), P.y1, P.X(s), P.y1 - 9, C.text, 3); });
+      var two = val(0) / max < 0.8, R = sm ? { x: W * 0.64, w: W * 0.36 - 8, y: top + 16 } : { x: W * 0.6, w: W * 0.4 - 16, y: top + 22 }, rs = res < 995 ? E.n(res, res < 99.5 ? 1 : 0) + ' מטר' : K.fmt(res / 1000, 1) + ' ק"מ'; L.pill(ctx, two ? 'שתי ספינות' : 'כתם אחד', P.x1 - 6, top + 8 + 14, two ? C.c : C.b, { h: 20, align: 'right', bg: 'rgba(4,10,20,0.78)' });
       if (sm) { K.text(ctx, 'הפרט הקטן ביותר', R.x + R.w, R.y + 8, C.muted, K.SMALL, 'right', true); K.text(ctx, rs, R.x + R.w, R.y + 31, two ? C.c : C.b, K.LABEL, 'right', true); K.text(ctx, 'חצי אנטנה: ' + K.fmt(a / 2, 1), R.x + R.w, R.y + 62, C.muted, K.SMALL, 'right', true); }
       else { L.rows(ctx, R.x, R.y, R.w, [['כתם האלומה על הקרקע', K.fmt(foot / 1000, 1) + ' ק"מ'], ['הפרט הקטן ביותר', rs, two ? C.c : C.b], ['חצי מאורך האנטנה', K.fmt(a / 2, 1) + ' מטר']], C, 28); K.text(ctx, full ? 'זה המקסימום: חצי מהאנטנה האמיתית,' : 'ככל שמחברים יותר הדים,', R.x + R.w, R.y + 100, C.muted, K.SMALL, 'right', true); K.text(ctx, full ? 'מכל גובה.' : 'רואים פרטים קטנים יותר.', R.x + R.w, R.y + 120, C.muted, K.SMALL, 'right', true); }
       say('האלומה מכסה <b>' + K.fmt(foot / 1000, 1) + '</b> ק"מ על הקרקע. אחרי חיבור ההדים, הפרט הקטן ביותר הוא <b>' + rs.replace(' ', '</b> ') + ', ורואים ' + (two ? 'שתי ספינות.' : 'כתם אחד.'));

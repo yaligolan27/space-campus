@@ -139,6 +139,9 @@
   function near(r, area, down) { var g = H.wingSize(area), half = 0.76 + g.l, f = r.w / r.h > 1.2 ? 30 : 34; return S.orbitCam({ x: r.x, y: r.y, w: r.w, h: r.h, yaw: 207, pitch: 14, at: [0, 0, 0], shift: [0, down || 0], fov: f, near: 0.3, far: 900, dist: Math.max(5.6, half * 1.24 / Math.tan(f * D / 2) / Math.max(1, r.w / r.h)) }); }
   function winged(area, glow) { var it = H.sat(area, { wing: LEAN }); it.forEach(function (i) { if (i.k === 2) { i.e = '#2f7bf0'; i.ek = glow; } }); return it; }
   var LIGHT = S.unit([-0.79, -0.3, -0.62]);
+  /* the gold line: the wings that our satellite has today, on the same plane as the ones that are drawn */
+  function had(ctx, c) { var q = S.turn([0, 1, 0], LEAN); [1, -1].forEach(function (e) { var a = 0.74, b = a + HAVE.l, x = HAVE.w / 2; S.path(ctx, c, [[-x, a], [x, a], [x, b], [-x, b], [-x, a]].map(function (o) { return S.add([0, e * o[1], 0], S.apply(q, [o[0], 0, -0.03])); }), '#ffcf6b', 2.2); }); }
+  H.near = near; H.winged = winged; H.LIGHT = LIGHT; H.had = had;      /* the card at the end of the chapter draws the same satellite */
 
   /* =====================================================================================
      3. From a square metre of light to the wings of the satellite, in their true size
@@ -197,7 +200,7 @@
         else if ((im = S.shot(P[2], api.redraw))) { var H1 = h * P[5], W1 = H1 * im.width / im.height, rings = sel === 4, m = w * (rings ? tall ? 0.64 : 0.9 : 0.52); if (W1 > m) { H1 *= m / W1; W1 = m; } ctx.drawImage(im, w * (rings && tall ? 0.345 : P[3]) - W1 / 2, h * P[4] - H1 / 2, W1, H1); }
         S.draw(ctx, { cam: c, items: winged(area, 0.5 / Math.sqrt(d)), sun: LIGHT, shine: 0.25, amb: 0.17, shadow: Math.max(2.6, 0.6 * H.wingSize(area).l) });
         /* the wings that it has: two square metres */
-        var q = S.turn([0, 1, 0], LEAN); [1, -1].forEach(function (e) { var a = 0.74, b = a + HAVE.l, x = HAVE.w / 2; S.path(ctx, c, [[-x, a], [x, a], [x, b], [-x, b], [-x, a]].map(function (o) { return S.add([0, e * o[1], 0], S.apply(q, [o[0], 0, -0.03])); }), '#ffcf6b', 2.2); });
+        had(ctx, c);
         /* the Sun as it is seen from there: its size goes down with the distance */
         var sx = w - (tall ? 62 : 84), sy = h * 0.13 + 6; H.sun(ctx, sx, sy, Math.max(1.6, h * 0.08 / d), C); R.word(ctx, 'כך נראית השמש משם', sx, sy + (h < 280 ? h * 0.11 + 12 : h * 0.18 + 10), '#dfe7f2', K.SMALL, 'center');
         var yb = h - 17, one = d < 1.02;
