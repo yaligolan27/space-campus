@@ -2,7 +2,7 @@
 
 נוצר 2026-12-21. עברית בלבד, 1:54. מוצג בפעם הראשונה שנכנסים לסטריק (`#/practice`) או לתרגול היומי של הקורס הפרונטלי
 (`#/sys/practice`), ואחר כך בתוך "איך הסטריק עובד" / "איך התרגול עובד" (`whyCard()` / `whyHow()` ב-`maslul/app.js`).
-הקובץ באתר: `maslul/media/streak-why.mp4` + `streak-why-poster.jpg`.
+הקובץ באתר: `maslul/media/streak-why.mp4` + `streak-why-poster.jpg`. המילים שלו, לטלפון, ב-`streak-why.vtt` (מ-`python3 tools/film_words.py --write`, אחרי כל שינוי בסרטון).
 
 - שורות הקריינות והמילים שמזיזות את התמונה: `tools/video/streak_why_script.py`. הציור: `streak_why.js` על `core.js`.
 - קול: ElevenLabs eleven_v4, איתמר. ארבע הקלטות (A-D), כל אחת נבדקה בדיבור-לטקסט אמיתי (Scribe) לפני הבנייה.

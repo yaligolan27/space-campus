@@ -242,8 +242,8 @@
     .long .ptop::before{display:none}
     .player:has(.trip,.reel,.done-s) .ptop{position:relative}
     &:has(.player .trip){--lb:calc(60px + env(safe-area-inset-top,0px) + clamp(104px,min(27svh,90svh - 470px),250px))}
-    &:has(.reel){--lb:calc(56px + env(safe-area-inset-top,0px) + 56.25vw + 34px)}
-    .reel~.stage{padding-top:52px}
+    &:has(.reel){--lb:calc(56px + env(safe-area-inset-top,0px) + var(--film,56.25vw) + 24px)}
+    .reel~.stage{padding-top:36px}
     &:has(.player .rim){--lb:calc(56px + env(safe-area-inset-top,0px) + min(46vw,24svh) + 44px)}
     .player .rim{color-scheme:dark;color:var(--ink)}
     #bg[data-lid]{position:fixed}      /* on its way into its round window it is wider than the phone */

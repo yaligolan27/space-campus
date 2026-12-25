@@ -29,6 +29,13 @@ export const still = (page) => page.waitForFunction(() => {
   return !!r && performance.now() - w.__rollSince > 120;
 }, null, { polling: 'raf', timeout: 10000 });
 
+/* Until the place of the reader is in the address. The screen writes it a moment after they came to rest (rest() in lesson.js), and on
+   a busy machine that moment is longer: a check that compares addresses waits for it, and not for a number of milliseconds. */
+export const kept = (page) => page.waitForFunction(() => {
+  const part = document.querySelector('.les-prog [aria-current]');
+  return ((/\/s(\d+)$/.exec(location.hash) || [])[1] || '0') === (part ? part.dataset.n : '0');
+}, null, { polling: 'raf', timeout: 10000 });
+
 /* Reads on, passage by passage, with the arrow key, until one of a kind is read (guess, see, ask, task, take, quiz, score, next, plan,
    map, exam), or one that shows what is looked for (a selector). Nothing is answered on the way: whoever scrolls on is free to.
    false: the screen came to its end without one. */

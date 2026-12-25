@@ -137,7 +137,8 @@ Better pictures and larger words, asked for by the user on 2026-12-22. Chapters 
 - `hq.js`: the words and surfaces on top of the pictures (`head`, `say`, `rise`, `big`, `glass`, `glowArrow`, `clockFace`, `scene`...).
 - `assets/`: the pictures and their credits; `vendor/`: three.js.
 - Rules: a picture fills the frame and the words sit on it; words 26 px or larger on the 1280 x 720 frame; the captions own
-  everything below y = 612; the words of one scene leave before the next ones come in; at most one new idea on screen at a time;
+  everything below y = 612, and nothing else may stand there: on a phone the lesson cuts it off and writes the words under the film
+  (docs/lesson.md); the words of one scene leave before the next ones come in; at most one new idea on screen at a time;
   what moves is the thing being explained. Axis colours: X orange, Y green, Z blue. The satellite's camera looks along +Z.
 - Check stills in both languages (`snap.js en ...`, `snap.js he ...`) before a render; a 2-minute video renders in 6 to 10 minutes on 4 cores.
 

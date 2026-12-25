@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false      # כשחלק אחד נכשל האחרים ממשיכים, כדי לראות את כל מה שצריך לתקן בבת אחת
       matrix:
-        part: [chapters-1, chapters-2, lessons, sims-1, sims-2, screens, pages, maslul-learn, maslul-campus, maslul-system, crawl, db]
+        part: [chapters-1, chapters-2, lessons, sims-1, sims-2, sims-3, sims-4, screens, pages, maslul-learn, maslul-campus, maslul-system, crawl, db]
     # תקרת זמן נגד ריצה שנתקעה, לא חלק מהבדיקה. כל חלק לוקח בערך 6 עד 9 דקות.
     timeout-minutes: 25
     services:

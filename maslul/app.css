@@ -763,6 +763,7 @@ body.in-player{--foot:0px}
   .wk2 .week{margin-top:10px}
   .reel{position:static;width:100%}
   .reel video{width:100%;border-radius:0}
+  .reel~.stage .acts{padding-top:12px}      /* the film and its words took their room: the button still stands on a small phone */
   .md .stage{padding-top:14px}
   .md h1{font-size:28px}
   .slides h1{font-size:22px}
@@ -1806,7 +1807,7 @@ a.mng-c{display:flex;align-items:center;gap:16px 22px}
   body{--cw:calc(720px + var(--pad))}
   body:has(.set){--cw:calc(760px + var(--pad))}
   body:has(.lks){--cw:calc(640px + var(--pad))}
-  :is(#bg,.shade).look::after{background:linear-gradient(270deg,var(--v8) calc(var(--cw) - 10px),var(--v5) calc(var(--cw) + 80px),transparent calc(var(--cw) + 280px)),linear-gradient(180deg,var(--v5),transparent 20%)}
+  :is(#bg,.shade).look::after{background:linear-gradient(270deg,var(--v8) calc(var(--cw) - 300px),var(--v9) calc(var(--cw) - 120px) var(--cw),var(--v7) calc(var(--cw) + 50px),var(--v5) calc(var(--cw) + 100px),var(--v3) calc(var(--cw) + 170px),transparent calc(var(--cw) + 290px)),linear-gradient(180deg,var(--v5),transparent 20%)}
   body:has(#bg.look) header.bar{background:none}
   body:has(#bg.look) header.bar::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--bg) 62%,transparent);-webkit-mask-image:linear-gradient(270deg,#000 calc(var(--cw) - 60px),transparent calc(var(--cw) + 60px));mask-image:linear-gradient(270deg,#000 calc(var(--cw) - 60px),transparent calc(var(--cw) + 60px))}
 }

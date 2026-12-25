@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Puts a rendered video on its chapter page: copies the MP4 and the poster, fills the video's block in the chapter's
-data/00-meta.json and rewrites the script document.
+"""Puts a rendered video on its chapter page: copies the MP4 and the poster, writes its words beside it (tools/film_words.py),
+fills the video's block in the chapter's data/00-meta.json and rewrites the script document.
 
   publish_video.py <name> <en|he> <folder with <out>-<lang>.mp4> [--outline "<text>"]   (default outline: "Suggested outline" in plan.md, else unchanged)
 
@@ -12,6 +12,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+import film_words  # noqa: E402
 args = sys.argv[1:]
 outline = None
 if '--outline' in args:
@@ -22,6 +24,7 @@ out, vids = reg['out'], (ROOT / reg['timeline']).parent
 NOTE = {'en': ('English', 'קריינות באנגלית, כתוביות בעברית'), 'he': ('עברית', 'קריינות וכתוביות בעברית')}
 for f in (f'{out}-{lang}.mp4', f'{out}-{lang}-poster.jpg'):
     shutil.copyfile(src / f, vids / f)
+film_words.write(vids / f'{out}-{lang}.mp4', json.load(open(vids / out / f'timeline.{lang}.json', encoding='utf-8')))
 meta = vids.parent / 'data' / '00-meta.json'
 raw = meta.read_text(encoding='utf-8')
 m = json.loads(raw)

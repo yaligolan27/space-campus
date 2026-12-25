@@ -45,6 +45,7 @@ import sys
 from html.parser import HTMLParser
 from pathlib import Path
 
+import film_words
 import formulas
 import photo_depth
 
@@ -902,6 +903,8 @@ def build_pack(entry, built):
         vid = {"id": f"v-{pid}-{t['id']}", "n": plain(v.get("title") or t["title"]), "file": media_url(ch, src, CID, slug), "length": clock(media_seconds(ch / src))}
         if ver.get("poster") and (ch / ver["poster"]).is_file():
             vid["poster"] = media_url(ch, ver["poster"], CID, slug)
+        if film_words.of(ch / src, media_seconds(ch / src)):      # what is said in it, for a phone
+            vid["words"] = vid["file"][:-4] + ".vtt"
         videos.append(vid)
         video_of[t["id"]] = vid["id"]
         video_min[t["id"]] = (media_seconds(ch / src) or 0) / 60
@@ -917,6 +920,8 @@ def build_pack(entry, built):
                "file": media_url(ch, src, CID, slug), "length": clock(media_seconds(ch / src))}
         if ver.get("poster") and (ch / ver["poster"]).is_file():
             vid["poster"] = media_url(ch, ver["poster"], CID, slug)
+        if film_words.of(ch / src, media_seconds(ch / src)):
+            vid["words"] = vid["file"][:-4] + ".vtt"
         stage_videos[name] = vid
 
     media = media_slot(pid, title, len(topics))
