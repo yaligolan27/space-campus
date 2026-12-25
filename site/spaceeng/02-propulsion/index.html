@@ -1858,15 +1858,16 @@ main:focus{outline:none}
 <p>לוויין במסלול מוקף בריק כמעט מושלם. במה הוא נשען? בנושא הזה נענה על השאלה, ונגלה שהתשובה נותנת לנו גם נוסחה לכוח של כל מנוע.</p>
 
 <h3 id="t1-s1">מה ההנעה עושה</h3>
-<div class="check guess" data-q="q-t1-p1" data-pic="liftoff"></div>
-<figure class="sim" data-sim="t1-jobs" data-locked-by="q-t1-p1"><figcaption>שמונה עבודות של מערכת הנעה, בשני צירים: כמה שינוי מהירות כל עבודה דורשת, ובאיזה דחף עושים אותה.</figcaption></figure>
-<p class="try">עברו בין שינוי מהירות לדחף. איזו עבודה זזה הכי הרבה?</p>
+<div class="check guess" data-q="q-t1-p1" data-pic="liftoff" data-state='{"sel":0}'></div>
+<figure class="sim" data-sim="t1-jobs" data-locked-by="q-t1-p1"><figcaption>שמונה עבודות של מערכת ההנעה, מהשיגור ועד סוף החיים. בצהוב על הסרגלים: בכמה העבודה משנה את המהירות, וכמה כוח היא צריכה. כל קו קטן גדול פי 10 מהקודם.</figcaption></figure>
+<p class="try">עברו בין העבודות. לאיזו מהן מספיק כוח כמו המשקל של דבורה?</p>
 <p><span class="term" data-term="propulsion">הנעה</span> (Propulsion) היא כל מערכת שמשנה את התנועה של חללית בכוחות עצמה. ברוב החלליות זו <span class="term" data-term="rocket-engine">מנוע רקטי</span>: מנוע שנושא איתו את כל מה שהוא צריך, ולא לוקח דבר מהסביבה.</p>
 <p>לפני שנבין איך הוא עובד, כדאי לראות כמה עבודות שונות הוא עושה במהלך החיים של לוויין אחד.</p>
-<p>הכול מתחיל ב<span class="term" data-term="launcher">משגר</span>, שמרים את הלוויין מהקרקע אל המסלול. אחרי ההפרדה, הלוויין עצמו מתקן את השגיאות של המשגר, ולפעמים משלים לבד את הדרך אל המסלול הסופי.</p>
-<p>במסלול הוא נאבק כל הזמן בהפרעות שהכרנו בפרק 1: גרר במסלול נמוך, השמש והירח במסלול הגאוסטציונרי. מדי פעם הוא מתחמק מפסולת. מנועים קטנים מסובבים אותו כדי שיצביע לכיוון הנכון. ובסוף החיים הוא צריך דלק כדי לפנות את המסלול.</p>
-<p>החליפו את הציר בין <a class="sim-set" data-sim="t1-jobs" data-state='{"mode":"dv","sel":0}'>שינוי מהירות</a> ל<a class="sim-set" data-sim="t1-jobs" data-state='{"mode":"f","sel":0}'>דחף</a>, והסתכלו על הטווחים. השיגור דורש כ-9,400 מטר בשנייה, ותיקון אחרי ההפרדה כמה עשרות. <a class="sim-set" data-sim="t1-jobs" data-state='{"mode":"dv","sel":6}'>בקרת מצב</a> כמעט לא משנה את המסלול בכלל.</p>
-<p>בציר הדחף הפער גדול עוד יותר: עשרות מיליוני ניוטונים בשיגור של משגר כבד, ואלפיות ניוטון במנוע קטן שמסובב לוויין. כל קו בציר גדול פי 10 מהקודם, ובין הקצוות יש עשר מדרגות כאלה.</p>
+<p>הכול מתחיל <a class="sim-set" data-sim="t1-jobs" data-state='{"sel":0}'>בשיגור</a>: <span class="term" data-term="launcher">משגר</span> מרים את הלוויין מהקרקע אל המסלול. אחרי ההפרדה הלוויין עצמו <a class="sim-set" data-sim="t1-jobs" data-state='{"sel":2}'>מתקן את השגיאות של המשגר</a>, ולפעמים משלים לבד את <a class="sim-set" data-sim="t1-jobs" data-state='{"sel":1}'>הדרך אל המסלול הסופי</a>.</p>
+<p>במסלול הוא נאבק כל הזמן בהפרעות שהכרנו בפרק 1: <a class="sim-set" data-sim="t1-jobs" data-state='{"sel":4}'>גרר במסלול נמוך</a>, <a class="sim-set" data-sim="t1-jobs" data-state='{"sel":3}'>השמש והירח במסלול הגאוסטציונרי</a>. מדי פעם הוא <a class="sim-set" data-sim="t1-jobs" data-state='{"sel":5}'>מתחמק מפסולת</a>. מנועים קטנים <a class="sim-set" data-sim="t1-jobs" data-state='{"sel":6}'>מסובבים אותו</a> כדי שיצביע לכיוון הנכון. ובסוף החיים הוא צריך דלק כדי <a class="sim-set" data-sim="t1-jobs" data-state='{"sel":7}'>לפנות את המסלול</a>.</p>
+<p>עכשיו השוו בין שני הקצוות. <a class="sim-set" data-sim="t1-jobs" data-state='{"sel":0}'>השיגור</a> מוסיף כ-9,400 מטר בשנייה, אפילו יותר מהמהירות של לוויין במסלול, כי חלק ממנה הולך לאיבוד בדרך למעלה. ובמשגר כבד הכוח מגיע לעשרות מיליוני ניוטונים, כמו המשקל של עשרה מטוסי ג'מבו עמוסים.</p>
+<p>בקצה השני נמצא <a class="sim-set" data-sim="t1-jobs" data-state='{"sel":6}'>סיבוב הלוויין</a>. הוא כמעט לא משנה את המהירות, ומנוע קטן יכול לעשות אותו באלפיות של ניוטון, כמו המשקל של דבורה.</p>
+<p>שימו לב שמהירות וכוח הם שני דברים שונים. <a class="sim-set" data-sim="t1-jobs" data-state='{"sel":1}'>הדרך אל GEO</a> דורשת יותר מ-1,500 מטר בשנייה, אבל אפשר לעשות אותה לאט: מנוע חשמלי חלש דוחף לאורך חודשים, בכוח כמו המשקל של כמה דפי נייר. רק השיגור צריך גם מהירות עצומה וגם כוח עצום, כי המשגר חייב להרים את המשקל של עצמו.</p>
 <div class="pause">לפני שממשיכים: האם יכול להיות מנוע אחד שעושה את כל העבודות האלה? מה הייתה הבעיה במנוע של משגר שמנסה לסובב לוויין בעדינות?</div>
 <p>אין מנוע כזה. מנוע שדוחף במיליוני ניוטונים לא יכול לתת דחיפה של אלפית ניוטון, כמו שאי אפשר לכוונן שעון עם פטיש. לכן בכל לוויין יש בדרך כלל כמה מנועים מכמה סוגים, ובסוף הפרק נלמד לבחור ביניהם. אבל כולם, מהגדול ועד הקטן, עובדים על אותו עיקרון.</p>
 
@@ -1998,13 +1999,14 @@ main:focus{outline:none}
 
 <h3 id="t2-s4">סולם המנועים</h3>
 <div class="check guess" data-q="q-t2-p3" data-pic="ion-glow"></div>
-<figure class="sim" data-sim="t2-ladder" data-locked-by="q-t2-p3"><figcaption>סולם הדחף הסגולי, בריק, ומה כל מדרגה חוסכת: כמה מלוויין של טון צריך להיות דלק כדי לתת לו את שינוי המהירות שבחרתם.</figcaption></figure>
-<p class="try">עלו בסולם. איפה הקפיצה הגדולה?</p>
+<figure class="sim" data-sim="t2-ladder" data-locked-by="q-t2-p3"><figcaption>כל מנוע עומד בגובה הדחף הסגולי שלו בריק, בשניות. הכוס שמתחתיו היא לוויין של טון, והכתום הוא הדלק שצריך כדי לתת לו את שינוי המהירות שבחרתם.</figcaption></figure>
+<p class="try">עברו בין המנועים. איפה הקפיצה הגדולה?</p>
 <p>עכשיו אפשר להעמיד את כל המנועים על סרגל אחד. הדחף הסגולי של מנועים אמיתיים נע בין כמה עשרות שניות לכמה אלפים, ובכל מדרגה בסולם עומדת טכנולוגיה אחרת.</p>
-<p>בתחתית הסולם <a class="sim-set" data-sim="t2-ladder" data-state='{"sel":0,"dv":100}'>גז קר</a>: גז דחוס שפשוט משתחרר דרך נחיר, בלי שום שריפה. הוא בזבזני מאוד, אבל פשוט, נקי ובטוח.</p>
-<p>מעליו המנועים הכימיים: <a class="sim-set" data-sim="t2-ladder" data-state='{"sel":1,"dv":1000}'>הידרזין</a> של לוויינים בכ-220 שניות, מנועים מוצקים ונוזליים של משגרים ב-260 עד 380, ובראש הכימיה <a class="sim-set" data-sim="t2-ladder" data-state='{"sel":6,"dv":1000}'>מימן וחמצן</a>, כ-450 שניות. כדי לתת 1,000 מטר בשנייה ללוויין של טון, הידרזין צריך כ-360 ק"ג דלק, ומימן וחמצן כ-200.</p>
-<p>ואז יש קפיצה. <a class="sim-set" data-sim="t2-ladder" data-state='{"sel":8,"dv":1000}'>מנועים חשמליים</a> מגיעים ל-1,500 שניות ויותר, ומאותו טון הם צריכים רק כ-60 ק"ג. למה הכימיה נעצרת בסביבות 450 שניות? כי במנוע כימי האנרגיה שמאיצה את הגז שמורה בגז עצמו, בקשרים הכימיים שלו.</p>
-<p>יש גבול לכמה אנרגיה אפשר לאגור בקילוגרם של חומר, ותגובת מימן עם חמצן קרובה לגבול הזה. מנוע חשמלי עוקף את הגבול: את האנרגיה הוא מקבל מבחוץ, מלוחות שמש.</p>
+<p>בתחתית הסולם <a class="sim-set" data-sim="t2-ladder" data-state='{"sel":0,"dv":1000}'>גז קר</a>: גז דחוס שפשוט משתחרר דרך נחיר, בלי שום שריפה. הוא בזבזני מאוד: כדי לשנות מהירות ב-1,000 מטר בשנייה, כמעט 800 ק"ג מתוך כל טון צריכים להיות גז. אבל הוא פשוט, נקי ובטוח, ולכן משתמשים בו כשמספיקות דחיפות קטנות.</p>
+<p>מעליו המנועים הכימיים: <a class="sim-set" data-sim="t2-ladder" data-state='{"sel":1,"dv":1000}'>הידרזין</a> של לוויינים, 220 עד 235 שניות, מנועים מוצקים ונוזליים של משגרים, 260 עד 380, ובראש הכימיה <a class="sim-set" data-sim="t2-ladder" data-state='{"sel":6,"dv":1000}'>מימן וחמצן</a>, כ-450 שניות. לאותם 1,000 מטר בשנייה, הידרזין צריך כ-360 ק"ג דלק מתוך טון, ומימן וחמצן כ-200.</p>
+<p>ואז יש קפיצה. <a class="sim-set" data-sim="t2-ladder" data-state='{"sel":8,"dv":1000}'>מנועים חשמליים</a> מגיעים ל-1,500 שניות ויותר, ומאותו טון הם צריכים רק כ-60 ק"ג. למה הכימיה נעצרת בסביבות 450 שניות? כי במנוע כימי האנרגיה שמאיצה את הגז באה מהדלק עצמו, מהקשרים הכימיים שלו.</p>
+<p>יש גבול לכמה אנרגיה אפשר לאגור בקילוגרם של חומר, ותגובת מימן עם חמצן קרובה לגבול הזה. מנוע חשמלי עוקף את הגבול: את האנרגיה הוא מקבל מבחוץ, מלוחות שמש. <a class="sim-set" data-sim="t2-ladder" data-state='{"sel":7,"dv":1000}'>המנוע הגרעיני-תרמי</a>, שעומד ביניהם בסולם, מקבל אותה מכור. נכיר אותו בנושא 6.</p>
+<p>ככל ששינוי המהירות גדול יותר, כך גדל ההבדל בין המנועים. <a class="sim-set" data-sim="t2-ladder" data-state='{"sel":1,"dv":5000}'>לשינוי של 5,000 מטר בשנייה</a> הידרזין צריך כ-890 ק"ג מתוך הטון, ולכל שאר הלוויין נשארים 110. מנוע יוני צריך כ-140, ונשארים 860 ק"ג למבנה, ללוחות ולמצלמה.</p>
 <div class="callout eng"><b>מבט הנדסי: אחוז אחד של דחף סגולי</b><br>במשגר, כל שנייה של דחף סגולי שווה הרבה כסף. משגר טיפוסי מביא למסלול נמוך רק 2% עד 4% מהמסה שלו, ולכן תוספת קטנה במהירות הפליטה מתרגמת לתוספת גדולה, באחוזים, של מטען. זו הסיבה שמהנדסי מנועים נלחמים על כל שנייה: על צורת הנחיר, על היחס בין הדלק למחמצן, ועל הלחץ בתא השריפה. בלוויין החשבון דומה: דחף סגולי גבוה יותר הוא דלק שלא צריך לשגר, או שנים נוספות של חיים במסלול.</div>
 
 <h3 id="t2-s5">חיסכון מול דחף</h3>
@@ -4825,6 +4827,33 @@ window.ApolloKitLand = [
       onInput: function (t) { v = cur(t); if (o.onInput) o.onInput(v); } });
     var me = { get value() { return v; }, set: function (x) { exact = x; exactT = toT(x); v = x; s.set(exactT); }, el: s.el };
     api.keeps(function () { return v; }, me.set); return me;
+  };
+
+  /* ---- a photograph that turns into the next one ----
+     draw(ctx, P, p, o) paints p = { pic, at } into the box P (pic: the end of its name after `name`-; at: the point of it that stays in the middle when it is cut) and answers which one stands there now: while
+     the next one comes, the old one stays whole beneath it. o.round = its corners are round; o.side = pixels that melt at its two sides; o.dark = pixels at its foot that get dark, for words that stand there.
+     step(dt) belongs in the loop of the drawing and says whether something still moves. */
+  H.album = function (api, cv, name) {
+    var S = window.Sat3, L = window.Lab, R = window.Real, top = null, old = null, slot = 0, mix = 1;
+    function one(ctx, P, p, s, al, o) {
+      ctx.save(); ctx.globalAlpha *= al;
+      L.keep(ctx, name + s, P, [p.pic, o.round, o.side, o.dark], function (c) {
+        var im = S.shot(name + '-' + p.pic), q = R.cover(P, im.width / im.height, p.at[0], p.at[1]), free = Campus.free(), y = P.y + P.h, d;
+        R.inside(c, P, function () {
+          c.drawImage(im, q.x, q.y, q.w, q.h); if (!o.dark) return;
+          d = c.createLinearGradient(0, y - o.dark, 0, y - o.dark * 0.18); d.addColorStop(0, 'rgba(5,7,13,0)'); d.addColorStop(1, 'rgba(5,7,13,0.78)'); c.fillStyle = d; c.fillRect(P.x, y - o.dark, P.w, o.dark);
+        }, o.round && !free ? 12 : 0);
+        if (!o.round || free) L.fade(c, P, o.side || 0, 14);
+      }, 'map'); ctx.restore();
+    }
+    return {
+      step: function (dt) { if (mix >= 1) return false; mix = Math.min(1, mix + dt / 0.35); return true; },
+      draw: function (ctx, P, p, o) {
+        var im = S.shot(name + '-' + p.pic, function () { api.redraw(); }); cv.el.waits = !im; if (L.STILL) mix = 1;
+        if (im && top !== p && mix >= 1) { if (top && !L.STILL) { old = top; slot = 1 - slot; mix = 0; } top = p; }
+        if (mix < 1) one(ctx, P, old, 1 - slot, 1, o); if (top) one(ctx, P, top, slot, mix, o); return top;
+      }
+    };
   };
 
   /* ---- drawing ---- */
@@ -7968,51 +7997,91 @@ window.ApolloKitLand = [
   var K = window.ApolloKit, H = window.HN02;
 
   /* =====================================================================================
-     1. The jobs of propulsion in the life of a satellite: velocity change and thrust, on log scales.
+     1. The jobs of propulsion in the life of a satellite: a real photograph of every job, and under it two rulers. On one stands how much the job changes the speed, beside speeds that everybody knows; on the
+     other the force it needs, beside the weight of things that everybody knows. The pictures: tools/figures3d/photos.py, `jobs` and `things`.
      ===================================================================================== */
-  var JOBS = [   // [name, dv min, dv max (m/s), thrust min, thrust max (N), words]
-    ['שיגור למסלול נמוך', 9300, 9700, 1e6, 3.5e7, 'מנועי המשגר. מיליוני ניוטונים במשך כ-10 דקות. רוב הדלק של כל המשימה נשרף כאן.'],
-    ['ממסלול מעבר ל-GEO', 1500, 1800, 0.2, 500, 'מנוע אפוגיאה של כמה מאות ניוטונים, כמה הדלקות. או מנוע חשמלי זעיר לאורך חודשים.'],
-    ['תיקון אחרי ההפרדה', 5, 50, 1, 25, 'המשגר אף פעם לא מדויק לגמרי. כמה דחיפות קטנות מביאות את הלוויין למסלול המתוכנן.'],
-    ['תחזוקת עמדה ב-GEO, לשנה', 45, 55, 0.05, 25, 'מלחמה בשמש ובירח שמושכים את המסלול (פרק 1). אחרי ההגעה למסלול, רוב הדלק של לוויין תקשורת הולך לכאן.'],
-    ['תחזוקה נגד גרר, לשנה', 1, 100, 0.01, 25, 'תלוי בגובה ובפעילות השמש: כמעט כלום ב-800 ק"מ, הרבה ב-400.'],
-    ['התחמקות מהתנגשות', 0.1, 1, 0.01, 25, 'דחיפה קטנה כמה שעות לפני מפגש מסוכן עם פסולת או לוויין אחר.'],
-    ['בקרת מצב', 0.01, 0.5, 0.001, 10, 'מנועים קטנים מסובבים את הלוויין ופורקים תנע מגלגלי התגובה. כמעט לא משנים את המסלול.'],
-    ['פינוי בסוף החיים', 10, 200, 0.05, 500, 'מ-GEO: כ-11 מ/ש למסלול קברות גבוה יותר. ממסלול נמוך: עד מאות מ/ש כדי להוריד את הלוויין לאטמוספרה.']
+  /* n = the job on its photograph, s = on the slider; v = the change of speed, from and to (m/s); f = the force, from and to (N); y = in one year; say = in words; pic = its photograph, see = what it shows,
+     at = the point of it that stays in the middle when it is cut (shares of its width and height) */
+  var JOBS = [
+    { n: 'שיגור למסלול נמוך', s: 'שיגור', v: [9300, 9700], f: [1e6, 4e7], pic: 'launch', at: [0.5, 0.55], see: 'Artemis I, 2022', say: 'המשגר עושה את זה בכ-10 דקות, ושורף בהן את רוב הדלק של המשימה כולה.' },
+    { n: 'הדרך אל GEO', s: 'הדרך אל GEO', v: [1500, 1800], f: [0.2, 500], pic: 'rise', at: [0.5, 0.43], see: 'Intelsat VI עם מנוע חדש, 1992', say: 'מנוע של כמה מאות ניוטונים מסיים תוך ימים. מנוע חשמלי חלש מגיע לאותו מקום אחרי חודשים.' },
+    { n: 'תיקון אחרי ההפרדה', s: 'תיקון מסלול', v: [5, 50], f: [1, 25], pic: 'free', at: [0.5, 0.3], see: 'Palapa B1 יוצא ממעבורת החלל, 1983', say: 'המשגר אף פעם לא מדויק לגמרי. כמה דחיפות קטנות מביאות את הלוויין למסלול שתכננו.' },
+    { n: 'שמירה על המקום ב-GEO', s: 'שמירה ב-GEO', v: [45, 55], f: [0.05, 25], y: true, pic: 'stay', at: [0.5, 0.41], see: 'הדמיה, מול צילום של כדור הארץ מ-GEO', say: 'השמש והירח מסיטים את המסלול, ולאורך כל השנה מחזירים אותו. לזה הולך רוב הדלק של לוויין תקשורת שכבר הגיע למקומו.' },
+    { n: 'שמירה על הגובה', s: 'שמירה על הגובה', v: [1, 100], f: [0.01, 25], y: true, pic: 'drag', at: [0.52, 0.62], see: 'Dragon מרימה את תחנת החלל, 2025', say: 'האוויר הדליל מאט את הלוויין והוא יורד. בגובה 800 ק"מ כמעט לא מרגישים את זה, ובגובה 400 ק"מ צריך לתקן הרבה.' },
+    { n: 'התחמקות מהתנגשות', s: 'התחמקות', v: [0.1, 1], f: [0.01, 25], pic: 'dodge', at: [0.56, 0.52], see: 'הנזק לתחנת מיר מהתנגשות ב-1997', say: 'דחיפה קטנה כמה שעות מראש. עד המפגש היא מזיזה את הלוויין בקילומטרים.' },
+    { n: 'סיבוב הלוויין', s: 'סיבוב הלוויין', v: [0.01, 0.5], f: [0.001, 10], pic: 'turn', at: [0.5, 0.42], see: 'Dragon ליד תחנת החלל, 2023', say: 'זו בקרת המצב: מנועים קטנים מסובבים את הלוויין ועוצרים אותו. המסלול כמעט לא משתנה.' },
+    { n: 'פינוי בסוף החיים', s: 'פינוי', v: [10, 200], f: [0.05, 500], pic: 'burn', at: [0.55, 0.6], see: 'Cygnus נשרפת באטמוספרה, 2014', say: 'במסלול נמוך מאטים, והלוויין יורד ונשרף באטמוספרה. ב-GEO מספיקים כ-11 מ/ש כדי לעלות אל מסלול קברות.' }
   ];
+  /* a ruler: its name, short and long; its two ends (powers of ten); the unit; what stands on it: how much, which picture of `things`, its name, and its full name for when the job reaches it */
+  var SPEED = { t: ['שינוי המהירות', 'שינוי המהירות, לצד מהירויות מוכרות'], lo: -2, hi: 3.99, u: 'מ/ש', on: [[0.1, 0, 'צב'], [1.4, 1, 'הליכה'], [30, 2, 'מכונית'], [250, 3, 'מטוס', 'מטוס נוסעים'], [1600, 4, 'חללית', 'חללית סביב הירח'], [7600, 5, 'לוויין', 'לוויין במסלול']] },
+      FORCE = { t: ['הכוח', 'הכוח, לצד משקלים מוכרים'], lo: -3, hi: 7.6, u: 'ניוטון', on: [[0.002, 6, 'דבורה'], [0.05, 7, 'דף נייר'], [1, 8, 'תפוח'], [40, 0, 'צב'], [15000, 2, 'מכונית'], [3.5e6, 3, 'מטוס', 'מטוס ג\'מבו']] };
   Campus.sim('t1-jobs', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 1.05 : 0.6), mode = 'dv', sel = 0;
-    var axis = api.choice({ label: 'הציר', options: [{ value: 'dv', label: 'שינוי מהירות' }, { value: 'f', label: 'דחף' }], value: 'dv', onChange: function (v) { mode = v; } });
+    var S = window.Sat3, L = window.Lab, R = window.Real, C = api.colors, cv = L.canvas(api, K.narrow() ? 0.9 : 0.62), F = 'px "Noto Sans Hebrew", sans-serif', sel = 0, next = -1, now = null, hot = null, album = H.album(api, cv, 'job');
+    var sl = api.slider({ label: 'העבודה', min: 0, max: JOBS.length - 1, step: 1, value: 0, format: function (v) { return JOBS[Math.round(v)].s; }, onInput: function (v) { sel = Math.round(v); } });
     var out = api.readout();
-    api.note('טווחים טיפוסיים, בסולם לוגריתמי: כל קו בציר גדול פי 10 מהקודם. לחצו על שורה כדי לקרוא עליה.');
-    api.onState(function (s) { if (s.mode) axis.set(s.mode); if (s.sel != null) sel = s.sel; });
-    api.keeps(function () { return sel; }, function (v) { sel = v; });
-    function box() { var nar = cv.w < 520; return { x0: nar ? 14 : 20, x1: cv.w - (nar ? 128 : 190), y0: 18, y1: cv.h - 34 }; }
-    function rowY(o, k) { return o.y0 + (k + 0.5) * (o.y1 - o.y0) / JOBS.length; }
-    api.drag(cv, { tap: true, start: function (x, y) { var o = box(), k = Math.floor((y - o.y0) / ((o.y1 - o.y0) / JOBS.length)); if (k >= 0 && k < JOBS.length) { sel = k; api.redraw(); } return false; } });
-    api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, o = box(), nar = w < 520;
-      var lo = mode === 'dv' ? 0.01 : 0.001, hi = mode === 'dv' ? 1e5 : 1e8;
-      var P = H.plot({ x0: o.x0, x1: o.x1, y0: o.y0, y1: o.y1, xmin: lo, xmax: hi, xlog: true, ymin: 0, ymax: 1 });
-      ctx.clearRect(0, 0, w, h);
-      for (var e = Math.log10(lo); e <= Math.log10(hi) + 1e-9; e++) {
-        var v = Math.pow(10, e), x = P.X(v);
-        K.line(ctx, x, o.y0, x, o.y1, 'rgba(255,255,255,0.07)', 1);
-        if (!nar || e % 2 === 0) K.text(ctx, v >= 1e6 ? K.fmt(v / 1e6) + 'M' : v >= 1000 ? K.fmt(v / 1000) + 'k' : String(v), x, o.y1 + 13, C.muted, K.NUMS);
-      }
-      K.text(ctx, mode === 'dv' ? 'שינוי מהירות (מ/ש)' : 'דחף (ניוטון)', (o.x0 + o.x1) / 2, o.y1 + 28, C.muted, K.SMALL, 'center', true);
-      JOBS.forEach(function (j, k) {
-        var y = rowY(o, k), a = mode === 'dv' ? j[1] : j[3], b = mode === 'dv' ? j[2] : j[4], on = k === sel;
-        if (on) H.rect(ctx, 0, y - (o.y1 - o.y0) / JOBS.length / 2, w, (o.y1 - o.y0) / JOBS.length, 'rgba(255,255,255,0.05)');
-        var x1 = P.X(a), x2 = Math.max(P.X(b), x1 + 6);
-        H.round(ctx, x1, y - 7, x2 - x1, 14, 6, on ? C.you : (k === 0 ? C.b : C.a) + 'cc');
-        K.text(ctx, j[0], w - 6, y, on ? C.text : C.muted, nar ? K.SMALL : K.LABEL, 'right', true);
-      });
-      var j = JOBS[sel];
-      out.set('<b>' + j[0] + ':</b> ' + 'שינוי מהירות ' + rng(j[1], j[2], 'מ/ש') + ', דחף ' + rng(j[3], j[4], 'ניוטון') + '. ' + j[5]);
+    api.note('אלה טווחים טיפוסיים. כל קו קטן על הסרגל גדול פי 10 מהקודם. המהירויות בקירוב, במטרים לשנייה: צב 0.1, הליכה 1.4, מכונית 30, מטוס נוסעים 250, חללית סביב הירח 1,600, לוויין במסלול נמוך 7,600. המשקלים בקירוב: דבורה 0.2 גרם, דף נייר 5 גרם, תפוח 100 גרם, צב 4 ק"ג, מכונית 1.5 טון, מטוס ג\'מבו עמוס 350 טון.');
+    api.onState(function (s) { if (s.sel != null) sl.set(s.sel); });
+    api.drag(cv, { tap: true, start: function (x, y) { if (hot && x >= hot.x && x <= hot.x + hot.w && y <= hot.y + hot.h) sl.set((sel + 1) % JOBS.length); return false; } });
+    api.loop(function (dt) {
+      if (!now) return; var u = 1 - Math.exp(-Math.min(dt, 0.05) / 0.16), go = false; goal().forEach(function (v, k) { var d = v - now[k]; if (Math.abs(d) > 0.004) { now[k] += d * u; go = true; } else now[k] = v; });
+      if (album.step(dt)) go = true; if (go) api.redraw();
     });
-    function num(v) { return v >= 1e6 ? K.fmt(v / 1e6, v < 1e7 ? 1 : 0) + ' מיליון' : K.fmt(v, v < 1 ? (v < 0.1 ? 2 : 1) : 0); }
-    function rng(a, b, u) { return '<bdi dir="ltr">' + num(a) + '</bdi> עד <bdi dir="ltr">' + num(b) + '</bdi> ' + u; }
+    /* what glides from job to job: the ends of the two ranges, and how bright everything on the rulers is */
+    function goal() {
+      var j = JOBS[sel], out = [], ends = [j.v, j.f]; ends.forEach(function (r) { out.push(Math.log10(r[0]), Math.log10(r[1])); });
+      [SPEED, FORCE].forEach(function (g, i) {
+        var a = Math.log10(ends[i][0]), b = Math.log10(ends[i][1]), far = g.on.map(function (t) { var x = Math.log10(t[0]); return Math.max(a - x, x - b, 0); }), near = Math.min.apply(null, far);
+        far.forEach(function (d) { out.push(d < 0.1 || d === near && near > 0.1 ? 1 : 0); });
+      }); return out;
+    }
+    function num(v) { return v >= 1e6 ? K.fmt(v / 1e6, 0) : K.fmt(v, v < 0.01 ? 3 : v < 0.1 ? 2 : v < 1 ? 1 : 0); }
+    function range(r, u) { return num(r[0]) + ' עד ' + num(r[1]) + (r[1] >= 1e6 ? ' מיליון ' : ' ') + u; }
+    /* Where everything stands: in a wide place the photograph stands beside the rulers, with its words under it; else above them, with its words on it. */
+    function place() {
+      var w = cv.w, h = cv.h, side = w / h >= 1.5, f = K.clamp(Math.round(Math.min(w / 31, h / 23)), 12, 16), t = { side: side, f: f }, P, x0, wr, y0, hr;
+      if (side) { var pw = Math.round(w * (w < 520 ? 0.41 : 0.45)); P = { x: w - pw - 2, y: 2, w: pw, h: Math.min(h - f * 4.2, pw * 1.12) }; x0 = 4; wr = P.x - 16 - x0; hr = h / 2; y0 = 0; }
+      else { hr = K.clamp(h * 0.232, f * 2.55 + 2 * 17, 168); P = { x: 0, y: 0, w: w, h: Math.round(h - 2 * hr - f * 0.5) }; x0 = w > 700 ? 14 : 8; wr = w - 2 * x0; y0 = P.h + f * 0.5; }
+      t.P = P; t.rows = [SPEED, FORCE].map(function (g, i) { return { g: g, x: x0, y: y0 + i * hr, w: wr, h: hr }; });
+      /* the pictures on the rulers are as large as the row and the gaps between them allow */
+      var r = 60; t.rows.forEach(function (q) { var k = 0, i, g = q.g, m; for (; k < 4; k++) { m = unit(q, r); for (i = 1; i < g.on.length; i++) r = Math.min(r, Math.log10(g.on[i][0] / g.on[i - 1][0]) * m * 0.62); } r = Math.min(r, (q.h - f * (wr > 480 ? 4 : 2.95) - 9) / 2); });
+      t.r = Math.max(9, r); t.val = wr > 480;
+      if (side) { var need = 2 * t.r + 9 + f * (t.val ? 4 : 2.95), gap = K.clamp((h - 2 * need) / 3, 6, 60); y0 = Math.max(0, (Math.min(h, P.h + f * 3.4) - 2 * need - gap) / 2); t.rows.forEach(function (q, i) { q.y = y0 + i * (need + gap); q.h = need; }); }
+      t.long = t.rows.every(function (q, i) { return JOBS.every(function (j) { return L.wide(cv.ctx, q.g.t[1], '600 ' + f + F) + L.wide(cv.ctx, words(j, i), '700 ' + f + F) + 14 < q.w; }); }); return t;
+    }
+    function unit(q, r) { var g = q.g, last = Math.log10(g.on[g.on.length - 1][0]); return Math.min((q.w - r - 6) / (g.hi - g.lo), (q.w - 2 * r) / (last - g.lo)); }      /* pixels for every power of ten */
+    function words(j, i) { return range(i ? j.f : j.v, i ? FORCE.u : SPEED.u) + (j.y && !i ? ' בשנה' : ''); }
+    /* one ruler: the range of the job on it, and the familiar things at their places */
+    function ruler(ctx, t, q, i, j) {
+      var g = q.g, f = t.f, r = t.r, one = '600 ' + f + F, bold = '700 ' + f + F, y = q.y + q.h - f * (t.val ? 2.55 : 1.5), m = unit(q, r), X = function (p) { return q.x + r + (p - g.lo) * m; }, a = X(now[2 * i]), b = X(now[2 * i + 1]), lit = now.slice(4 + 6 * i, 10 + 6 * i), end = goal().slice(4 + 6 * i, 10 + 6 * i), k, x;
+      var ty = y - 2 * r - 9 - f * 0.75; K.text(ctx, g.t[t.long ? 1 : 0], q.x + q.w, ty, C.text, one, 'right', true); K.text(ctx, words(j, i), q.x, ty, C.you, bold, 'left', true);
+      for (k = Math.ceil(g.lo); k <= g.hi; k++) K.line(ctx, X(k), y - 3, X(k), y + 3, C.muted + '99', 1); K.line(ctx, X(g.lo), y, X(g.hi), y, C.muted + '99', 1.5);
+      if (b - a < 7) { x = (a + b) / 2; a = x - 3.5; b = x + 3.5; } H.round(ctx, a - 1, y - 3, b - a + 2, 6, 3, C.you);
+      var im = S.shot('things', function () { api.redraw(); }); if (!im) cv.el.waits = true;
+      else g.on.map(function (o, n) { return n; }).sort(function (a, b) { return lit[a] - lit[b] || b - a; }).forEach(function (n) {      /* what is lit stands in front */
+        var o = g.on[n], x = X(Math.log10(o[0])), v = lit[n], z = r * (0.78 + 0.22 * v), c = y - 6 - z, d = im.height;
+        ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.beginPath(); ctx.arc(x, c, z + 1.5, 0, 7); ctx.fill(); ctx.restore(); ctx.save(); ctx.globalAlpha *= 0.6 + 0.4 * v;
+        R.inside(ctx, { x: x - z, y: c - z, w: 2 * z, h: 2 * z }, function () { ctx.drawImage(im, o[1] * d, 0, d, d, x - z, c - z, 2 * z, 2 * z); }, z); ctx.restore();
+        if (v > 0.02) { ctx.save(); ctx.globalAlpha *= v; ctx.strokeStyle = C.you; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, c, z - 0.5, 0, 7); ctx.stroke(); ctx.restore(); }
+      });
+      /* the names: first of what is lit, side by side, and then of the others where there is room between them */
+      var all = g.on.map(function (o, n) { var s = end[n] && o[3] || o[2]; return { s: s, n: o[0], x: X(Math.log10(o[0])), w: L.wide(ctx, s, one), on: end[n] }; }), list = all.filter(function (o) { return o.on; });
+      for (k = 0; k < 12; k++) list.forEach(function (o, n) { o.x = K.clamp(o.x, q.x + o.w / 2, q.x + q.w - o.w / 2); if (n) { var p = list[n - 1], d = (o.w + p.w) / 2 + 7 - (o.x - p.x); if (d > 0) { p.x -= d / 2; o.x += d / 2; } } });
+      all.forEach(function (o) { if (!o.on && o.x - o.w / 2 > q.x - 4 && o.x + o.w / 2 < q.x + q.w + 4 && list.every(function (p) { return Math.abs(p.x - o.x) > (p.w + o.w) / 2 + 6; })) list.push(o); });
+      list.forEach(function (o) { K.text(ctx, o.s, o.x, y + f * 0.98, o.on ? C.text : C.muted, one, 'center', true); if (t.val) K.text(ctx, o.n >= 1e6 ? K.fmt(o.n / 1e6, 1) + ' מיליון' : K.fmt(o.n, o.n < 0.01 ? 3 : o.n < 0.1 ? 2 : o.n < 2 && o.n !== 1 ? 1 : 0), o.x, y + f * 2.05, C.muted, '500 ' + (f - 1) + F, 'center', true); });
+    }
+    api.onDraw(function () {
+      var ctx = cv.ctx, w = cv.w, h = cv.h, j = JOBS[sel], t = place(), P = t.P, f = t.f, there; ctx.clearRect(0, 0, w, h); hot = P;
+      if (!now || L.STILL) now = goal();
+      there = album.draw(ctx, P, j, t.side ? { round: true } : { side: cv.el.parentNode.clientWidth - cv.el.clientWidth > 8 ? 24 : 0, dark: f * 5.5 }) === j;
+      if (there && next !== sel) { next = sel; S.shot('job-' + JOBS[(sel + 1) % JOBS.length].pic, function () {}); }      /* the photograph of the next job comes ahead */
+      var big = '700 ' + Math.round(f * 1.25) + F, small = '500 ' + (f - 0.5) + F, see = there ? j.see : '';
+      if (t.side) { K.text(ctx, j.n, P.x + P.w, P.y + P.h + f * 1.15, C.text, L.wide(ctx, j.n, big) < P.w ? big : '700 ' + f + F, 'right', true); wrap(ctx, see, P.w, small).forEach(function (s, i) { K.text(ctx, s, P.x + P.w, P.y + P.h + f * (2.45 + 1.15 * i), C.muted, small, 'right', true); }); }
+      else { var x = P.w - (w > 700 ? 18 : 10), y = P.h - (Campus.free() ? f * 0.95 : f * 0.7 + 12); R.word(ctx, j.n, x, y - f * 1.35, C.text, big, true, 'right'); if (see) R.word(ctx, see, x, y, C.text, small, true, 'right'); }
+      t.rows.forEach(function (q, i) { ruler(ctx, t, q, i, j); });
+      out.set('<b>' + j.n + ':</b> ' + j.say);
+    });
+    /* a line of words, cut into lines that have room */
+    function wrap(ctx, s, w, font) { var rows = [], row = ''; s.split(' ').forEach(function (a) { var n = row ? row + ' ' + a : a; if (row && L.wide(ctx, n, font) > w) { rows.push(row); row = a; } else row = n; }); return rows.concat(row || []); }
   });
 
   /* =====================================================================================
@@ -8061,47 +8130,91 @@ window.ApolloKitLand = [
   var K = window.ApolloKit, H = window.HN02;
 
   /* =====================================================================================
-     1. The specific-impulse ladder, and what each step saves for one velocity change.
+     1. The ladder of specific impulse. Every engine rides on its own exhaust: the column under it is as high as its specific impulse, so it is as long as the way its gas flies in one moment, and the dots
+     in all the columns come down together. Under every engine stands a satellite of one tonne as a glass: the colour in it is the propellant for the change of speed that was asked.
+     The pictures: tools/figures3d/photos.py, `engines` and `row`.
      ===================================================================================== */
-  var FAM = [   // [name, Isp low, Isp high (s, in vacuum), colour key, note]
-    ['גז קר', 60, 75, 'muted', 'חנקן דחוס שיוצא דרך נחיר קטן. בלי שריפה ובלי חום.'],
-    ['חד-רכיבי (הידרזין)', 220, 235, 'b', 'נוזל אחד שמתפרק על זרז. המנוע הנפוץ בלוויינים.'],
-    ['מוצק', 260, 300, 'd', 'דלק ומחמצן מעורבבים בגוש אחד. מאיצי שיגור ומנועי בעיטה.'],
-    ['דו-רכיבי אגיר', 300, 325, 'b', 'שני נוזלים שנדלקים במגע ונשמרים שנים. מנועי אפוגיאה.'],
-    ['נפט וחמצן נוזלי', 300, 350, 'a', 'המנוע של רוב השלבים הראשונים.'],
-    ['מתאן וחמצן נוזלי', 330, 380, 'a', 'דור חדש של מנועי משגרים.'],
-    ['מימן וחמצן נוזלי', 420, 465, 'c', 'הכימי החסכוני ביותר. מימן קר מאוד ונפחי מאוד.'],
-    ['גרעיני-תרמי', 850, 1000, 'e', 'כור שמחמם מימן. נוסה על הקרקע בשנות ה-60 וה-70, לא טס.'],
-    ['חשמלי, הול', 1200, 2500, 'you', 'יונים שמואצים בשדה חשמלי. לוויינים מודרניים.'],
-    ['חשמלי, יוני', 2500, 4500, 'you', 'רשתות שמאיצות יונים. גשושיות לחלל העמוק.']
+  /* n = the kind of engine, s = on the slider, i = its specific impulse in vacuum, from and to (s); pic = its photograph, see = what it shows, at = the point of it that stays in the middle when it is cut
+     (shares of its width and height); say = in words */
+  var FAM = [
+    { n: 'גז קר', s: 'גז קר', i: [60, 75], pic: 'gas', at: [0.56, 0.40], see: 'ריחוף ליד מעבורת החלל, 1984', say: 'חנקן דחוס שיוצא דרך נחיר קטן, בלי שריפה ובלי חום.' },
+    { n: 'חד-רכיבי (הידרזין)', s: 'הידרזין', i: [220, 235], pic: 'mono', at: [0.45, 0.5], see: 'מנוע של לוויין, חתוך לאורכו', say: 'נוזל אחד שמתפרק ומתחמם כשהוא נוגע בזרז. זה המנוע הנפוץ בלוויינים.' },
+    { n: 'מוצק', s: 'מוצק', i: [260, 300], pic: 'solid', at: [0.54, 0.62], see: 'ניסוי במנוע של מעבורת החלל, 1989', say: 'הדלק והמחמצן מעורבבים מראש בגוש אחד. כך בנויים מאיצים של משגרים.' },
+    { n: 'דו-רכיבי אגיר', s: 'דו-רכיבי אגיר', i: [300, 325], pic: 'draco', at: [0.62, 0.55], see: 'שני מנועי Draco של Dragon, 2025', say: 'שני נוזלים שנדלקים כשהם נפגשים, ואפשר לשמור אותם במכל שנים.' },
+    { n: 'נפט וחמצן נוזלי', s: 'נפט וחמצן', i: [300, 350], pic: 'f1', at: [0.5, 0.62], see: 'ניסוי במנוע F-1 של Saturn V, 1965', say: 'זה המנוע של רוב השלבים הראשונים של משגרים.' },
+    { n: 'מתאן וחמצן נוזלי', s: 'מתאן וחמצן', i: [330, 380], pic: 'methane', at: [0.52, 0.6], see: 'ניסוי במנוע של Morpheus, 2012', say: 'זה הדור החדש של מנועי המשגרים.' },
+    { n: 'מימן וחמצן נוזלי', s: 'מימן וחמצן', i: [420, 465], pic: 'rs25', at: [0.47, 0.6], see: 'ניסוי במנוע RS-25, 2024', say: 'המנוע הכימי החסכוני ביותר. המימן קר מאוד ותופס הרבה מקום.' },
+    { n: 'גרעיני-תרמי', s: 'גרעיני-תרמי', i: [850, 1000], pic: 'nuclear', at: [0.55, 0.4], see: 'הנחיר של Kiwi, מנוע גרעיני, 1964', say: 'כור גרעיני מחמם מימן. המנוע נוסה על הקרקע בשנות ה-60 וה-70, ומעולם לא טס.' },
+    { n: 'חשמלי, הול', s: 'חשמלי, הול', i: [1200, 2500], pic: 'hall', at: [0.5, 0.53], see: 'מנוע כמו של Psyche בתא ריק, 2020', say: 'שדה חשמלי מאיץ יונים. כך מתקדמים היום הרבה לוויינים.' },
+    { n: 'חשמלי, יוני', s: 'חשמלי, יוני', i: [2500, 4500], pic: 'ion', at: [0.5, 0.52], see: 'המנוע של Deep Space 1 בתא ריק', say: 'רשתות טעונות מאיצות את היונים. כך טסות גשושיות אל החלל העמוק.' }
   ];
+  FAM.forEach(function (e) { e.mid = Math.sqrt(e.i[0] * e.i[1]); });
   Campus.sim('t2-ladder', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 1.15 : 0.62), sel = 1;
+    var S = window.Sat3, L = window.Lab, R = window.Real, C = api.colors, cv = L.canvas(api, K.narrow() ? 0.95 : 0.66), F = 'px "Noto Sans Hebrew", sans-serif', sel = 0, now = null, clock = 0, spot = null, top = FAM[9].mid;
+    var album = H.album(api, cv, 'engine');
+    var sl = api.slider({ label: 'המנוע', min: 0, max: FAM.length - 1, step: 1, value: 0, format: function (v) { return FAM[Math.round(v)].s; }, onInput: function (v) { sel = Math.round(v); } });
     var dv = H.logSlider(api, { label: 'שינוי מהירות', min: 10, max: 10000, value: 1000, unit: 'מ/ש', onInput: function () {} });
     var out = api.readout();
-    api.note('דחף סגולי בריק, טווחים טיפוסיים, בסולם לוגריתמי. הפס: כמה מלוויין של טון אחד צריך להיות דלק כדי לתת לו את שינוי המהירות שבחרתם. לחצו על שורה.');
-    api.onState(function (s) { if (s.sel != null) sel = s.sel; if (s.dv) dv.set(s.dv); });
-    api.keeps(function () { return sel; }, function (v) { sel = v; });
-    function box() { var nar = cv.w < 520; return { x0: nar ? 12 : 16, x1: cv.w - (nar ? 118 : 150), y0: 16, y1: cv.h - 74 }; }
-    api.drag(cv, { tap: true, start: function (x, y) { var o = box(), k = Math.floor((y - o.y0) / ((o.y1 - o.y0) / FAM.length)); if (k >= 0 && k < FAM.length) { sel = k; api.redraw(); } return false; } });
+    api.note('גובה כל מנוע הוא הדחף הסגולי שלו בריק, בשניות, באמצע הטווח הטיפוסי של הסוג שלו. הנקודות הן הגז: אצל כל המנועים הן יורדות באותו זמן, ולכן בעמודה גבוהה פי שניים הגז מהיר פי שניים. כל כוס היא לוויין של טון, כולל הדלק. הכתום הוא הדלק שצריך לשינוי המהירות שבחרתם, והמספר שמתחתיו הוא המסה שלו בק"ג.');
+    api.onState(function (s) { if (s.sel != null) sl.set(s.sel); if (s.dv) dv.set(s.dv); });
+    /* a press on a column chooses its engine, a press on the photograph brings the next one */
+    api.drag(cv, { tap: true, start: function (x, y) { var P = spot; if (P && x >= P.x && x <= P.x + P.w && y <= P.y + P.h) sl.set((sel + 1) % FAM.length); else sl.set(K.clamp(Math.floor(x / (cv.w / FAM.length)), 0, FAM.length - 1)); return false; } });
+    L.alive(api, function (dt) {
+      var u = 1 - Math.exp(-dt / 0.13); if (now) goal().forEach(function (v, k) { var d = v - now[k]; now[k] = Math.abs(d) > 0.002 ? now[k] + d * u : v; }); album.step(dt); clock = (clock + dt / 2.4) % 1;
+    });
+    /* what glides: how full each glass is, and how bright each engine */
+    function goal() { return FAM.map(function (e) { return H.propFrac(dv.value, H.cOf(e.mid)); }).concat(FAM.map(function (e, k) { return k === sel ? 1 : 0; })); }
+    /* where everything stands: h1 = the ground of the columns, g0 and g1 = the top and the foot of the glasses, m = pixels for a second, A = the free place above the low columns */
+    function place() {
+      var w = cv.w, h = cv.h, n = FAM.length, f = K.clamp(Math.round(Math.min(w / 31, h / 23)), 12, 15), col = w / n, r = Math.min(col / 2 - 2.5, h * 0.08, 38), t = { f: f, col: col, r: r, names: col > 84 };
+      t.g1 = h - f * 1.5; t.g0 = t.g1 - K.clamp(h * 0.24, 46, 190); t.h1 = t.g0 - (t.names ? f * 2.1 : 9); t.m = (t.h1 - 2 * r - f * 1.75) / top;
+      t.x = function (k) { return col * (k + 0.5); }; t.y = function (k) { return t.h1 - FAM[k].mid * t.m - r; };
+      t.A = { x: 0, y: 0, w: col * 7 - 4, h: t.y(6) - r - f * 1.55 }; return t;
+    }
+    /* a glass: its outline, and the propellant that fills a share of its height */
+    function glass(ctx, x, t, share, v) {
+      var w = Math.min(t.col * 0.58, 46), h = t.g1 - t.g0, l = x - w / 2, q = Math.min(6, w * 0.22), g = 2.5, s = share * (h - g), y = t.g1 - g - s;
+      function cup(g) { ctx.beginPath(); ctx.moveTo(l + g, t.g0); ctx.arcTo(l + g, t.g1 - g, x, t.g1 - g, q); ctx.arcTo(l + w - g, t.g1 - g, l + w - g, t.g0, q); ctx.lineTo(l + w - g, t.g0); }
+      ctx.save(); cup(0); ctx.fillStyle = C.text + '0c'; ctx.fill(); ctx.restore();
+      if (s > 0.4) {
+        ctx.save(); cup(g); ctx.closePath(); ctx.clip(); var d = ctx.createLinearGradient(l, 0, l + w, 0), c = C.b.slice(0, 7), a = Math.round(150 + 105 * v).toString(16); d.addColorStop(0, c + a); d.addColorStop(0.3, c + (v > 0.5 ? 'ff' : 'd0')); d.addColorStop(1, c + '88'); ctx.fillStyle = d; ctx.fillRect(l, y, w, s + g);
+        ctx.fillStyle = C.text + '55'; ctx.fillRect(l, y, w, 1.4); ctx.restore();
+      }
+      ctx.save(); cup(0); ctx.strokeStyle = C.muted + 'aa'; ctx.lineWidth = 1.2; ctx.stroke(); if (v > 0.02) { ctx.globalAlpha *= v; ctx.strokeStyle = C.you; ctx.lineWidth = 2; ctx.stroke(); } ctx.restore();
+    }
+    /* the gas between the engine and the ground: three layers, each softer and wider than the one in it */
+    function jet(ctx, x, y0, y1, r, al) {
+      ctx.save(); ctx.globalAlpha *= al;
+      [[0.85, 0.16], [0.55, 0.26], [0.26, 0.75]].forEach(function (q) {
+        var d = ctx.createLinearGradient(0, y0, 0, y1), c = C.b.slice(0, 7), b = r * q[0]; d.addColorStop(0, c + hex(q[1])); d.addColorStop(1, c + hex(q[1] * 0.45));
+        ctx.fillStyle = d; ctx.beginPath(); ctx.moveTo(x - b * 0.5, y0); ctx.lineTo(x + b * 0.5, y0); ctx.lineTo(x + b, y1); ctx.lineTo(x - b, y1); ctx.closePath(); ctx.fill();
+      }); ctx.restore();
+    }
+    function hex(a) { return ('0' + Math.round(255 * a).toString(16)).slice(-2); }
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, o = box(), nar = w < 520, P = H.plot({ x0: o.x0, x1: o.x1, y0: o.y0, y1: o.y1, xmin: 40, xmax: 6000, xlog: true, ymin: 0, ymax: 1 });
-      ctx.clearRect(0, 0, w, h);
-      var tight = P.X(2000) - P.X(1000) < 44;
-      [50, 100, 200, 500, 1000, 2000, 5000].forEach(function (v, i) { K.line(ctx, P.X(v), o.y0, P.X(v), o.y1, 'rgba(255,255,255,0.07)', 1); if (!tight || i % 2 === 0) K.text(ctx, K.fmt(v), P.X(v), o.y1 + 12, C.muted, K.NUMS); });
-      K.text(ctx, 'דחף סגולי (שניות)', (o.x0 + o.x1) / 2, o.y1 + 26, C.muted, K.SMALL, 'center', true);
-      var rh = (o.y1 - o.y0) / FAM.length;
-      FAM.forEach(function (f, k) {
-        var y = o.y0 + (k + 0.5) * rh, on = k === sel, col = C[f[3]] || C.muted;
-        if (on) H.rect(ctx, 0, y - rh / 2, w, rh, 'rgba(255,255,255,0.05)');
-        H.round(ctx, P.X(f[1]), y - 6, Math.max(8, P.X(f[2]) - P.X(f[1])), 12, 5, on ? C.you : col + 'bb');
-        K.text(ctx, f[0], w - 6, y, on ? C.text : C.muted, nar ? K.SMALL : K.LABEL, 'right', true);
+      var ctx = cv.ctx, w = cv.w, h = cv.h, e = FAM[sel], t = place(), f = t.f, r = t.r, A = t.A, one = '600 ' + (f - 0.5) + F, bold = '700 ' + f + F, big = '700 ' + Math.round(f * 1.25) + F, kg = 1000 * H.propFrac(dv.value, H.cOf(e.mid)); ctx.clearRect(0, 0, w, h);
+      if (!now || L.STILL) now = goal();
+      /* the photograph of the chosen engine, and its words beside it. The widest words of all ten decide how wide it is, so that it does not change from engine to engine. */
+      function mass(v) { return K.fmt(v, v < 10 ? 1 : 0); }
+      function told(e) { return K.fmt(e.i[0]) + ' עד ' + K.fmt(e.i[1]) + ' שניות'; }
+      var need = 0; FAM.forEach(function (o) { need = Math.max(need, L.wide(ctx, o.n, big), L.wide(ctx, told(o), bold), L.wide(ctx, '9,999 ק"ג דלק מתוך טון', bold)); });
+      var P = { y: 0, h: A.h, w: Math.min(A.h * 1.42, A.w - need - 14) }, room; P.x = A.w - P.w; spot = P; room = P.x - 12; album.draw(ctx, P, e, { round: true });
+      var lines = [[e.n, big, C.text], ['דחף סגולי ' + told(e), bold, C.you], [mass(kg) + ' ק"ג דלק מתוך טון', bold, C.b]]; if (L.wide(ctx, 'דחף סגולי ' + told(FAM[9]), bold) > room) lines.splice(1, 1, ['דחף סגולי', bold, C.you], [told(e), bold, C.you]);
+      lines.forEach(function (q, i) { K.text(ctx, q[0], room, A.h / 2 + (i - (lines.length - 1) / 2) * Math.min(f * 1.6, A.h / lines.length), q[2], q[1], 'right', true); });
+      /* the columns of gas, the engines on them, and the numbers above them */
+      K.line(ctx, 0, t.h1, w, t.h1, C.muted + '66', 1);
+      var row = S.shot('engine-row', function () { api.redraw(); }); if (!row) cv.el.waits = true;
+      FAM.forEach(function (o, k) {
+        var x = t.x(k), y = t.y(k), v = now[10 + k];
+        jet(ctx, x, y, t.h1, r, 0.55 + 0.45 * v);
+        if (!L.STILL) for (var i = 0; i < 3; i++) { var u = (clock + i / 3) % 1; K.dot(ctx, x, y + (t.h1 - y) * u, Math.max(1.6, r * 0.13), C.text + (v > 0.5 ? 'ee' : '99')); }
+        if (row) { ctx.save(); ctx.globalAlpha *= 0.8 + 0.2 * v; R.inside(ctx, { x: x - r, y: y - r, w: 2 * r, h: 2 * r }, function () { ctx.drawImage(row, k * row.height, 0, row.height, row.height, x - r, y - r, 2 * r, 2 * r); }, r); ctx.restore(); }
+        if (v > 0.02) { ctx.save(); ctx.globalAlpha *= v; ctx.strokeStyle = C.you; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.restore(); }
+        K.text(ctx, K.fmt(H.tidy2(o.mid)), x, y - r - f * 0.75, k === sel ? C.you : C.muted, k === sel ? bold : one, 'center');
+        if (t.names) K.text(ctx, o.s, x, t.h1 + f * 1.1, k === sel ? C.text : C.muted, one, 'center', true);
+        glass(ctx, x, t, now[k], v); K.text(ctx, mass(1000 * H.propFrac(dv.value, H.cOf(o.mid))), x, t.g1 + f * 0.9, k === sel ? C.you : C.muted, k === sel ? bold : one, 'center');
       });
-      /* the bar: one tonne at the start, the share that is propellant for this velocity change, at the middle of the selected range */
-      var f = FAM[sel], isp = Math.sqrt(f[1] * f[2]), frac = H.propFrac(dv.value, isp * H.G0), by = h - 34, bx0 = 14, bx1 = w - 14, cut = bx1 - (bx1 - bx0) * frac;
-      H.rect(ctx, bx0, by, cut - bx0, 18, C.a + '66'); H.rect(ctx, cut, by, bx1 - cut, 18, C.b + 'dd'); H.rect(ctx, bx0, by, bx1 - bx0, 18, null, C.line);
-      K.text(ctx, 'דלק: ' + K.fmt(frac * 1000, 0) + ' ק"ג מתוך טון', bx1 - 4, by - 9, C.b, K.SMALL, 'right', true);
-      out.set('<b>' + f[0] + '</b>: ' + K.fmt(f[1]) + ' עד ' + K.fmt(f[2]) + ' שניות. ' + f[4] + ' כדי לתת ' + K.fmt(dv.value) + ' מ/ש ללוויין של טון, כ-<b>' + K.fmt(frac * 1000, 0) + ' ק"ג</b> ממנו הם דלק.');
+      out.set('<b>' + e.n + ':</b> ' + e.say + ' לשינוי מהירות של ' + K.fmt(dv.value) + ' מ/ש צריך <b>' + mass(kg) + ' ק"ג</b> דלק מתוך כל טון. בתמונה: ' + e.see + '.');
     });
   });
 

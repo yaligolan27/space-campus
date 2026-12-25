@@ -83,6 +83,33 @@
     api.keeps(function () { return v; }, me.set); return me;
   };
 
+  /* ---- a photograph that turns into the next one ----
+     draw(ctx, P, p, o) paints p = { pic, at } into the box P (pic: the end of its name after `name`-; at: the point of it that stays in the middle when it is cut) and answers which one stands there now: while
+     the next one comes, the old one stays whole beneath it. o.round = its corners are round; o.side = pixels that melt at its two sides; o.dark = pixels at its foot that get dark, for words that stand there.
+     step(dt) belongs in the loop of the drawing and says whether something still moves. */
+  H.album = function (api, cv, name) {
+    var S = window.Sat3, L = window.Lab, R = window.Real, top = null, old = null, slot = 0, mix = 1;
+    function one(ctx, P, p, s, al, o) {
+      ctx.save(); ctx.globalAlpha *= al;
+      L.keep(ctx, name + s, P, [p.pic, o.round, o.side, o.dark], function (c) {
+        var im = S.shot(name + '-' + p.pic), q = R.cover(P, im.width / im.height, p.at[0], p.at[1]), free = Campus.free(), y = P.y + P.h, d;
+        R.inside(c, P, function () {
+          c.drawImage(im, q.x, q.y, q.w, q.h); if (!o.dark) return;
+          d = c.createLinearGradient(0, y - o.dark, 0, y - o.dark * 0.18); d.addColorStop(0, 'rgba(5,7,13,0)'); d.addColorStop(1, 'rgba(5,7,13,0.78)'); c.fillStyle = d; c.fillRect(P.x, y - o.dark, P.w, o.dark);
+        }, o.round && !free ? 12 : 0);
+        if (!o.round || free) L.fade(c, P, o.side || 0, 14);
+      }, 'map'); ctx.restore();
+    }
+    return {
+      step: function (dt) { if (mix >= 1) return false; mix = Math.min(1, mix + dt / 0.35); return true; },
+      draw: function (ctx, P, p, o) {
+        var im = S.shot(name + '-' + p.pic, function () { api.redraw(); }); cv.el.waits = !im; if (L.STILL) mix = 1;
+        if (im && top !== p && mix >= 1) { if (top && !L.STILL) { old = top; slot = 1 - slot; mix = 0; } top = p; }
+        if (mix < 1) one(ctx, P, old, 1 - slot, 1, o); if (top) one(ctx, P, top, slot, mix, o); return top;
+      }
+    };
+  };
+
   /* ---- drawing ---- */
   /* Axes box for a graph: X(v), Y(v) and their inverses XI(px), YI(px). o: { x0, y0, x1, y1, xmin, xmax, ymin, ymax, xlog, ylog } */
   H.plot = function (o) {

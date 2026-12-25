@@ -3379,9 +3379,11 @@ if (on('14', 'on paper')) {
     const L = JSON.parse(await readFile(join(ROOT, 'maslul/lessons/' + c.id + '/' + ch.id + '.json'), 'utf8')); if (!L.map) continue;
     const v = await open('/maslul/#/lesson/' + ch.id + '/sum', { height: 780, store: store() }), p = v.page; await p.waitForSelector('.map-n', { state: 'attached' });
     const form = () => p.evaluate(() => { const m = document.querySelector('.map'), r = m.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), out: [...m.querySelectorAll('.map-n,.map-l')].filter((e) => { const q = e.getBoundingClientRect(); return q.width && (q.left < r.left - 2 || q.right > r.right + 2 || q.top < r.top - 2 || q.bottom > r.bottom + 2); }).map((e) => e.textContent), ways: [...m.querySelectorAll('svg path,svg line')].map((e) => e.getAttribute('d') || ['x1', 'y1', 'x2', 'y2'].map((k) => e.getAttribute(k)).join()).join(' ') }; });
-    const a = await form(); await paper(p); const b = await form(); await screen(p); const d = await form();
+    /* the lines are drawn again when the letters have come and when the sheet changes: what is measured is the map that stands still, and after the paper the map has three seconds to be as before */
+    const still = async (last) => { for (let k = 0; k < 25; k++) { const x = await form(); if (J(x) === last) return x; last = J(x); await p.waitForTimeout(120); } return form(); };
+    await p.evaluate(() => document.fonts.ready.then(() => 1)); const a = await still(); await paper(p); const b = await still(); await screen(p); let d = await form(); for (let k = 0; k < 25 && J(d) !== J(a); k++) { await p.waitForTimeout(120); d = await form(); }
     check('the concept map on paper: whole on a sheet, higher than wide', b.w <= 567 && b.h > b.w && b.h < 900 && !b.out.length && b.ways !== a.ways, J([b.w, b.h, b.out]));
-    check('the concept map: on the screen it is again as it was', J(a) === J(d), J([[a.w, a.h], [d.w, d.h]]));
+    check('the concept map: on the screen it is again as it was', J(a) === J(d), J([[a.w, a.h, a.out], [d.w, d.h, d.out], a.ways === d.ways ? 'the same lines' : 'other lines: ' + a.ways.slice(0, 60) + ' | ' + d.ways.slice(0, 60)]));
     await p.evaluate(() => document.querySelector('[data-gl-toggle]').click()); await p.waitForSelector('.gl-card'); await paper(p);
     const g = await p.evaluate(() => [document.querySelectorAll('.gl-card').length, [...document.querySelectorAll('.gl-card')].filter((e) => !e.checkVisibility()).length, document.querySelector('.les-page').checkVisibility()]);
     check('the glossary, when it is open, is what is printed', g[0] > 10 && !g[1] && !g[2] && !(await seen(p, '.gl-tools,.gl-v')).length, J(g));

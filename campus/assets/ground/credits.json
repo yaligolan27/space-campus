@@ -63,6 +63,8 @@
   "launcher-parts.webp": { "km": "the parts of a launcher side by side: closed and opened body, ends of the tanks, engines, nose, satellite, launch mount, cut out", "by": "drawn for the course; light: Poly Haven, \"Champagne Castle 1\"", "license": "CC0" },
   "engine-gas.webp": { "km": "an astronaut flies without a tether; the backpack moves by jets of nitrogen, STS-41B", "by": "NASA, s84-27017, 1984-02-07", "license": "public domain" },
   "engine-solid.webp": { "km": "the test of a solid motor of the Space Shuttle (QM-8), which lies on its side", "by": "NASA, 8903737, 1989-01-20", "license": "public domain" },
+  "engine-methane.webp": { "km": "the methane and oxygen engine of the lander Morpheus fires on its test stand, Stennis Space Center", "by": "NASA, SSC-20121108-S01645P, 2012-11-08", "license": "public domain" },
+  "engine-row.webp": { "km": "ten engines in one row of squares, in the order of their specific impulse, out of the pictures of this list", "by": "NASA: engine-gas, engine-solid, engine-draco, engine-f1, engine-methane, engine-rs25, engine-nuclear, engine-hall, engine-ion; drawn for the course: engine-mono", "license": "public domain; CC0" },
   "engine-nuclear.webp": { "km": "a nozzle for the nuclear rocket engine Kiwi B-1-B is made, Lewis Research Center", "by": "NASA, GRC-1964-C-69680, 1964", "license": "public domain" },
   "fuel-heat.webp": { "km": "one lump of ceramic nuclear fuel at ten temperatures, from cold to white hot, five in a row", "by": "drawn for the course", "license": "CC0" },
   "engine-mono.webp": { "km": "a small satellite engine cut open: hydrazine meets grains of a catalyst", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" },
@@ -107,5 +109,14 @@
   "craft-geo.webp": { "km": "a satellite that relays television and telephone, cut out, seen from far away", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" },
   "ball-metal.webp": { "km": "a round tank of metal, cut out", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" },
   "ball-fibre.webp": { "km": "a round tank wound with carbon threads, cut out", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" },
-  "ball-motor.webp": { "km": "a round solid motor with its nozzle, cut out", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" }
+  "ball-motor.webp": { "km": "a round solid motor with its nozzle, cut out", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" },
+  "job-launch.webp": { "km": "a large rocket leaves its pad at night, Artemis I, 16.11.2022", "by": "NASA/Bill Ingalls, NHQ202211160203", "license": "public domain" },
+  "job-rise.webp": { "km": "a communications satellite with a new motor is set free from the Space Shuttle, May 1992", "by": "NASA, 9301572 (STS-49, Intelsat VI)", "license": "public domain" },
+  "job-free.webp": { "km": "a communications satellite leaves the Space Shuttle, 19.6.1983", "by": "NASA, S83-35764 (STS-7, Palapa B1)", "license": "public domain" },
+  "job-stay.webp": { "km": "a relay satellite, drawn, in front of the whole Earth as a satellite in the geostationary orbit photographed it, 28.5.2010", "by": "the Earth: NOAA/NASA GOES Project, GSFC_20171208_Archive_e002012; the satellite: made for the course, craft-geo.webp", "license": "public domain; CC0" },
+  "job-drag.webp": { "km": "a cargo ship fires its engines and lifts the Space Station, 29.12.2025", "by": "NASA, iss074e0103137", "license": "public domain" },
+  "job-dodge.webp": { "km": "a solar wing of the station Mir with the hole that a collision of 25.6.1997 left in it, photographed on 25.1.1998", "by": "NASA, s89e5190 (STS-89)", "license": "public domain" },
+  "job-turn.webp": { "km": "a cargo ship fires its small thrusters near the Space Station, 11.11.2023", "by": "NASA, iss070e022098", "license": "public domain" },
+  "job-burn.webp": { "km": "a cargo ship breaks up in the atmosphere, seen from the Space Station, 17.8.2014", "by": "NASA, iss040e098592", "license": "public domain" },
+  "things.webp": { "km": "nine squares in one row: a gopher tortoise, a footprint, a car, a jumbo jet, a spacecraft above the Moon, a telescope above the Earth, a bee, a sheet of paper, an apple", "by": "NASA: KSC-2014-2853, as11-40-5877, 2010-3865, ED08-0306-131 (NASA/Carla Thomas), as11-44-6642, s82e5937, KSC-2014-4339, iss038e042112; the sheet: desk-sheet.webp", "license": "public domain; CC0" }
 }

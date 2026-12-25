@@ -30,7 +30,7 @@ The pictures live in `campus/assets/ground/`, each with a row in its `credits.js
 | `village.py` | the ground of a village from straight above, and the skins of its walls, roofs and trees: `village-*`. The houses themselves are built by the demonstration (`E.town` in `07-observation/sims/01-eye.js`), so that the camera and the sun can go round them |
 | `sea.py` | two fishing boats 24 metres apart from the air, and the open sea: `sar-boats`, `sar-sea` |
 | `place.py` | one photographed desert at night, by day and under clouds, all three cut to the same view, and the slab a ground station stands on: `place-*`. `S.place()` lays them on the ground and the sky around a scene, so that the hand can turn it |
-| `photos.py` | places and bodies out of photographs: `cart-edge`, `engine-*`, `weigh-*`, `drift-*`, `chamber`, `sun-disk` (NASA), `fall-field`, `sky-low`, `echo-hills`, `echo-clouds` (Poly Haven); `sun-limb`, the edge of the Sun; `planets`, the eight planets in a row; `see-bay`, two satellite pictures of one day joined (NASA GIBS); `sky-orbit`, all that a mirror at 700 km can show, for the mirrors of `S.draw` (`k: 12`) |
+| `photos.py` | places and bodies out of photographs: `cart-edge`, `engine-*`, `weigh-*`, `drift-*`, `chamber`, `sun-disk` (NASA), `fall-field`, `sky-low`, `echo-hills`, `echo-clouds` (Poly Haven); `sun-limb`, the edge of the Sun; `planets`, the eight planets in a row; `see-bay`, two satellite pictures of one day joined (NASA GIBS); `sky-orbit`, all that a mirror at 700 km can show, for the mirrors of `S.draw` (`k: 12`); `job-*`, a photograph for each of the eight jobs of propulsion; `things`, familiar things in one row of squares, to measure a speed and a force with; `engine-row`, ten engines in one row of squares, out of `engine-*` |
 | `fetch.py` | brings free lights, models and surfaces of Poly Haven into `FIG_IN` |
 | `pack.py` | PNG to webp in `campus/assets/ground/` |
 
@@ -65,7 +65,7 @@ How the pictures of chapter 7 of space engineering were made and packed. Their d
       python mirror.py webb 0.75 64 2 kiara_9_dusk 0 -25 0.3
       python mirror.py suit 1 48 4
       python sea.py boats 0.75 40 2; python sea.py strip 0.75 40 2
-      python3 village.py; python3 -I photos.py hills; python3 -I photos.py clouds; python3 -I photos.py sun; python3 -I photos.py limb; python3 -I photos.py planets; python3 -I photos.py orbit; python3 -I photos.py bay fetch; python3 -I photos.py bay
+      python3 village.py; python3 -I photos.py hills; python3 -I photos.py clouds; python3 -I photos.py sun; python3 -I photos.py limb; python3 -I photos.py planets; python3 -I photos.py orbit; python3 -I photos.py bay fetch; python3 -I photos.py bay; python3 -I photos.py things; python3 -I photos.py jobs; python3 -I photos.py engines; python3 -I photos.py row      # jobs needs craft-geo.png of craft.py; row reads the engines that are already packed
       python3 pack.py $FIG_OUT/echo-lake.png echo-lake 74 1300 1 whole 80          # house and hills too; sand and soil 70, stones 66
       python3 pack.py $FIG_OUT/echo-clouds.png echo-clouds 60 1000 1 whole 60
       python3 pack.py $FIG_OUT/mirror-round.png mirror-round 82 560 1 whole        # webb 84; suit-standing 84 420
