@@ -263,8 +263,9 @@ FILM({
         F.space(); var n = F.t < F.at('r1.two-0.3') ? 0 : F.t < F.at('r1.three-0.3') ? 1 : F.t < F.at('r1.four-0.3') ? 2 : 3; F.windows(lamps('r1'), { wait: F.io('r1', null, 0.8), lit: n, y: 480, names: [['מחסירים', 'את האוויר'], ['עוברים', 'יותר פעמים'], ['הצל מגלה', 'את הגובה'], ['משווים איזה', 'חלק חזר']] }, parts);
       } },
       { a: 'r2-0.4', draw: function () {
-        F.space(); F.title('r2-0.2', 'r2.sim-0.2', '', ['עכשיו תורכם'], { side: 'c', y: 560, s: 130 }); F.sim('t4-haze', { w: 690, h: 388, a: 'r2.sim-0.1', st: [[0, { t: 0, fix: false }], ['r2.sim+0.6', { t: 0 }], ['r2.guess-1.0', { t: 0.25 }]], box: [200, 90, 1504, 846], al: F.io('r2.sim', 'r2.guess-0.7', 0.6, 0.5) });
-        F.text('באובך הכי כבד, המדד יורד ל...', 960, 420, { s: 78, w: 700, a: 'center', al: F.io('r2.guess', null, 0.6) }); [['0.9', 1480], ['0.7', 960], ['0.5', 440]].forEach(function (q, i) { F.text(q[0], q[1], 660, { s: 150, w: 800, a: 'center', c: C.sun, ltr: true, al: F.io(i === 0 ? 'r2.seven-1.4' : i === 1 ? 'r2.seven-0.2' : 'r2.seven+0.9', null, 0.5) }); });
+        F.space(); F.title('r2-0.2', 'r2.sim-0.2', '', ['עכשיו תורכם'], { side: 'c', y: 560, s: 130 }); F.sim('t4-haze', { w: 690, h: 388, a: 'r2.sim-0.1', st: [[0, { t: 0, fix: false }], ['r2.sim+0.6', { t: 0 }], ['r2.guess-1.0', { t: 0.25 }]], box: [200, 90, 1504, 846], al: F.io('r2.sim', 'r2.guess-0.5', 0.6, 0.4) });
+        var w = [470, 500, 300], on = F.io('r2.guess-0.8', null, 0.5), t = F.lerp(0.3, 1, F.go('r2.guess+0.4', 'r2.guess+3.4')); F.window(w, function () { lens(farm(t), FIELD, 62, w, on); }, { al: on }); plate('?', w[0], w[1] + 46, 130, C.sun, on);
+        F.text('באובך הכי כבד,', 1792, 360, { s: 88, w: 800, al: on }); F.text('לכמה יירד המדד?', 1792, 468, { s: 88, w: 800, al: on }); [['0.9', 1690], ['0.7', 1370], ['0.5', 1050]].forEach(function (q, i) { F.text(q[0], q[1], 730, { s: 150, w: 800, a: 'center', c: C.sun, ltr: true, al: F.io(i === 0 ? 'r2.seven-1.4' : i === 1 ? 'r2.seven-0.2' : 'r2.seven+0.9', null, 0.5) }); });
       } }
     ];
   }

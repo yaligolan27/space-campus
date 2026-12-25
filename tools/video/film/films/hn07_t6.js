@@ -261,7 +261,7 @@ FILM({
       { a: 'c3-0.4', draw: function () {
         var A = [984, 236, 840, 606], B = [96, 236, 840, 606], s = 840 / 480, P = [92, 78], q = F.io('c3.dark-1.2', null, 0.5), blue = F.io('c3.blue-0.8', null, 0.8), two = 1 - blue; F.space();
         alpha(two, function () {
-          alpha(F.io('c3-0.2', null, 0.5), function () { chart('before', A, 1, [0, 0, 1, 1]); }); alpha(F.io('c3.after-0.7', null, 0.6), function () { chart('after', B, 1, [0, 0, 1, 1]); }); F.text('יום רגיל', A[0] + A[2] / 2, 930, { s: 66, w: 700, a: 'center', al: F.io('c3.before-0.6', null, 0.5) }); F.text('יום ההצפה', B[0] + B[2] / 2, 930, { s: 66, w: 700, a: 'center', c: C.ice, al: F.io('c3.after-0.4', null, 0.5) });
+          alpha(F.io('c3-0.2', null, 0.5), function () { chart('before', A, 1, [0, 0, 1, 1]); }); alpha(F.io('c3.new+1.2', null, 0.6), function () { chart('after', B, 1, [0, 0, 1, 1]); }); F.text('יום רגיל', A[0] + A[2] / 2, 930, { s: 66, w: 700, a: 'center', al: F.io('c3.before-0.6', null, 0.5) }); F.text('יום ההצפה', B[0] + B[2] / 2, 930, { s: 66, w: 700, a: 'center', c: C.ice, al: F.io('c3.after-0.4', null, 0.5) });
           [A, B].forEach(function (b, i) { ring([b[0] + P[0] * s, b[1] + P[1] * s], 92, q, i ? C.ice : C.sun, 8); }); plate('בהיר', A[0] + P[0] * s, A[1] + P[1] * s + 158, 54, C.sun, q); plate('כהה', B[0] + P[0] * s, B[1] + P[1] * s + 158, 54, C.ice, F.io('c3.dark-0.3', null, 0.4));
         });
         if (blue > 0) { chart('after', LEFT, blue); chart('fresh', LEFT, F.io('c3.blue-0.3', null, 1.0)); F.num('c3.km-1.6', 'c3.end+0.3', '146', ['קמ"ר של מים חדשים,', 'יותר מכל העיר פריז'], { y: 500, s: 230, us: 50, c: '#4db8ff' }); }

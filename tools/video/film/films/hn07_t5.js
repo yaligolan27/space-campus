@@ -283,8 +283,8 @@ FILM({
       /* the four parts together, and the first demonstration */
       { a: 'r1-0.4', draw: function () { F.space(); F.windows(lamps('r1'), { wait: F.io('r1-0.2', null, 0.5), y: 480, lit: F.t < F.at('r1.two-0.3') ? 0 : F.t < F.at('r1.three-0.3') ? 1 : F.t < F.at('r1.four-0.3') ? 2 : 3, names: [['הטיסה הופכת', 'קו לתמונה'], ['פיקסל קטן:', 'המתנה ארוכה'], ['הצידה: כל שדה,', 'לא כל השדות'], ['צי:', 'גם וגם']] }, parts); } },
       { a: 'r2-0.4', draw: function () { F.space(); F.title('r2-0.2', 'r2.sim-0.2', '', ['עכשיו תורכם'], { side: 'c', y: 560, s: 130 });
-        F.sim('t5-broom', { w: 690, h: 388, a: 'r2.sim-0.1', st: function (t) { return { m: 'line', u: F.clamp((t - F.at('r2.sim+0.4')) / 5.92, 0, 0.62) }; }, box: [200, 90, 1504, 846], al: F.io('r2.sim', 'r2.guess-0.7', 0.6, 0.5) });
-        F.text('כמה זמן לצלם 40 ק"מ של שדות?', 960, 420, { s: 78, w: 700, a: 'center', al: F.io('r2.guess-0.3', null, 0.6) }); [['r2.six-1.6', 'שנייה', 1480], ['r2.six-0.3', '6 שניות', 960], ['r2.six+1.0', 'דקה', 440]].forEach(function (q) { F.text(q[1], q[2], 660, { s: 120, w: 800, a: 'center', c: C.sun, al: F.io(q[0], null, 0.5) }); });
+        F.sim('t5-broom', { w: 690, h: 388, a: 'r2.sim-0.1', st: function (t) { return { m: 'line', u: F.clamp((t - F.at('r2.sim+0.4')) / 5.92, 0, 0.62) }; }, box: [200, 90, 1504, 846], al: F.io('r2.sim', 'r2.guess-0.4', 0.6, 0.4) });
+        F.text('כמה זמן לצלם 40 ק"מ של שדות?', 960, 420, { s: 78, w: 700, a: 'center', al: F.io('r2.guess-0.7', null, 0.5) }); [['r2.six-1.6', 'שנייה', 1480], ['r2.six-0.3', '6 שניות', 960], ['r2.six+1.0', 'דקה', 440]].forEach(function (q) { F.text(q[1], q[2], 660, { s: 120, w: 800, a: 'center', c: C.sun, al: F.io(q[0], null, 0.5) }); });
       } }
     ];
   }
