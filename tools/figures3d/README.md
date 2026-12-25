@@ -22,6 +22,7 @@ The pictures live in `campus/assets/ground/`, each with a row in its `credits.js
 | `solid.py` | a solid motor cut across: its steel case and the block of propellant, joined by `atlas.py`: `solid-motor`. The hole is cut by the demonstration |
 | `tap.py` | a chrome tap with its lever in six places, a clear bucket, the water in it and a stream: `tap-*`. The demonstration cuts the picture of the full bucket at the level of the water |
 | `cuts.py`, `glow.py` | three small engines cut open, one body with different insides (grains, a hot coil, an electric arc); `glow.py` adds the dark ground, the light around hot metal and the gas: `engine-mono`, `engine-coil`, `engine-arc` |
+| `dish.py` | a home dish on a wall, cut out, and behind it the southern half of an evening sky, laid out as a map (east, south, west): `sky-dish`, `sky-south` |
 | `photos.py` | places and bodies out of photographs: `cart-edge`, `engine-*`, `weigh-*`, `drift-*`, `chamber` (NASA), `fall-field`, `sky-low` (Poly Haven) |
 | `fetch.py` | brings free lights, models and surfaces of Poly Haven into `FIG_IN` |
 | `pack.py` | PNG to webp in `campus/assets/ground/` |

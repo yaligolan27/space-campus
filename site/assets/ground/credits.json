@@ -47,6 +47,8 @@
   "cart-net.webp": { "km": "an empty net, cut out", "by": "drawn for the course", "license": "CC0" },
   "cart-edge.webp": { "km": "the edge of the Earth under black space", "by": "NASA, iss051e039977, 2017-05-08", "license": "public domain" },
   "sky-low.webp": { "km": "a clear sky above low hills, from the ground up to the zenith", "by": "Poly Haven, Champagne Castle 1", "license": "CC0" },
+  "sky-south.webp": { "km": "the southern half of an evening sky, from the east to the west and from 20 degrees under the horizon to 80 above it, over the top of a wall", "by": "Poly Haven, Kiara 9 Dusk; the wall drawn for the course", "license": "CC0" },
+  "sky-dish.webp": { "km": "a home satellite dish on its mast, cut out", "by": "drawn for the course", "license": "CC0" },
   "engine-f1.webp": { "km": "the test of an F-1 engine of Saturn V, Marshall Space Flight Center", "by": "NASA, 6527705, 1965", "license": "public domain" },
   "engine-rs25.webp": { "km": "the test of an RS-25 engine, Stennis Space Center", "by": "NASA, SSC-20240229-s00310, 2024-02-29", "license": "public domain" },
   "engine-orion.webp": { "km": "the main engine and the small engines of Orion, Artemis I", "by": "NASA, art001e001683, 2022-11-30", "license": "public domain" },

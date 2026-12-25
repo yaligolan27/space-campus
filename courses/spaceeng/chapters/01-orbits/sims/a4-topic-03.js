@@ -127,51 +127,6 @@
   });
 
   /* =====================================================================================
-     3. Why 63.4 degrees: at any other inclination the apogee wanders away from the north.
-     ===================================================================================== */
-  Campus.sim('t6-critical', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.66), yr = 0, hold = 0, SPAN = 6;
-    var inc = api.slider({ label: 'נטייה', min: 40, max: 90, step: 0.1, value: 50, unit: '°', digits: 1, onInput: function () { yr = 0; hold = 0; } });
-    var out = api.readout();
-    api.note('מבט ניצב על מישור המסלול, בקנה מידה. צורת האליפסה קבועה (מסלול מולניה), ורק הנטייה משתנה. שנייה בסימולציה היא חצי שנה. מוצגת רק ההשפעה של הפחיסות של כדור הארץ.');
-    api.onState(function (s) { if (s.inc != null) inc.set(s.inc); });
-    function ell(ctx, cx, cy, k, rot, color, wd, dash) {
-      var j, q, c = Math.cos(rot), s = Math.sin(rot);
-      ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = wd; if (dash) ctx.setLineDash(dash); ctx.beginPath();
-      for (j = 0; j <= 90; j++) {
-        q = ellipsePoint(A_MOL, E_MOL, TAU * j / 90);                                  // perigee on +x before rotation
-        var X = -(q[0] * c - q[1] * s), Y = -(q[0] * s + q[1] * c);                    // flip: apogee along the direction 'rot'
-        if (j) ctx.lineTo(cx + X * k, cy - Y * k); else ctx.moveTo(cx + X * k, cy - Y * k);
-      }
-      ctx.closePath(); ctx.stroke(); ctx.restore();
-    }
-    function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, i = inc.value, rate = K.apsRate(A_MOL, E_MOL, i), ra = A_MOL * (1 + E_MOL);
-      var k = (Math.min(w, h) / 2 - 14) / ra, cx = w / 2, cy = h / 2, dl = rate * 365.25 * yr, ang = (90 + dl) * D2R;
-      ctx.clearRect(0, 0, w, h);
-      ctx.save(); ctx.fillStyle = C.a + '0d'; ctx.fillRect(0, 0, w, cy); ctx.restore();
-      K.line(ctx, 8, cy, w - 8, cy, C.muted, 1, [4, 5]);
-      K.text(ctx, 'מצפון לקו המשווה', w - 12, cy - 12, C.muted, K.SMALL, 'right', true);
-      K.text(ctx, 'מדרום לקו המשווה', w - 12, cy + 13, C.muted, K.SMALL, 'right', true);
-      ell(ctx, cx, cy, k, Math.PI / 2, C.muted, 1, [3, 5]);
-      ell(ctx, cx, cy, k, ang, C.b, 2.5);
-      K.earthDisc(ctx, cx, cy, K.RE * k, C, { lat0: 0, lon0: 30 });
-      var ax = cx + ra * k * Math.cos(ang), ay = cy - ra * k * Math.sin(ang), lat = Math.asin(Math.sin(i * D2R) * Math.sin(ang)) * R2D;
-      K.sat(ctx, ax, ay, C, C.b, 5);
-      K.tag(ctx, 'אפוגיאה: ' + fmt(Math.abs(lat)) + '° ' + (lat >= 0 ? 'צפון' : 'דרום'), ax + (Math.cos(ang) > 0.3 ? -14 : 14), ay + (Math.sin(ang) > 0 ? 20 : -20), C.b, K.SMALL, Math.cos(ang) > 0.3 ? 'right' : 'left', true);
-      K.text(ctx, 'אחרי ' + fmt(yr, 1) + ' שנים', 14, 18, C.text, K.LABEL, 'left', true);
-      var perYear = rate * 365.25, lat1 = Math.asin(Math.sin(i * D2R) * Math.cos(perYear * D2R)) * R2D;
-      if (Math.abs(rate) < 0.002) out.set('בנטייה של <b>' + fmt(i, 1) + '°</b> האליפסה לא מסתובבת בתוך המישור: האפוגיאה נשארת מעל קו רוחב <b>' + fmt(i, 1) + '° צפון</b>, שנה אחרי שנה. זו הנטייה הקריטית.');
-      else out.set('בנטייה של <b>' + fmt(i, 1) + '°</b> האליפסה מסתובבת בתוך המישור <b>' + fmt(Math.abs(rate), 3) + '°</b> ביום, ' + (rate > 0 ? 'בכיוון התנועה של הלוויין' : 'נגד כיוון התנועה של הלוויין') + ': <b>' + fmt(Math.abs(perYear)) + '°</b> בשנה. אחרי שנה אחת האפוגיאה כבר מעל קו רוחב <b>' + fmt(Math.abs(lat1)) + '° ' + (lat1 >= 0 ? 'צפון' : 'דרום') + '</b>, במקום ' + fmt(i, 1) + '° צפון.');
-    }
-    api.onDraw(draw);
-    api.loop(function (dt) {
-      if (yr >= SPAN) { hold += dt; if (hold > 1.5) { yr = 0; hold = 0; } } else yr = Math.min(SPAN, yr + dt * 0.5);
-      draw();
-    });
-  });
-
-  /* =====================================================================================
      4. The one-day cousins, Tundra and QZSS: the figure-of-eight simulation of topic 2 with two presets.
      ===================================================================================== */
   var TUNDRA = { label: 'טונדרה', inc: 63.4, ecc: 0.27, lon: -96, mark: { name: 'שיקגו', lat: 41.9, lon: -87.6 } };   // deg; Sirius-like orbit over North America
