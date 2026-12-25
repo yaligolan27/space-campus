@@ -1,51 +1,11 @@
 /* Chapter 2, topic 2: exhaust velocity and specific impulse.
-   Two engines with the same thrust, the specific-impulse ladder, thrust against altitude, and thrust against specific impulse at a fixed power. */
+   The specific-impulse ladder, and thrust against specific impulse at a fixed power. The two engines with their tanks and the thrust against altitude are in c2-topic-02.js. */
 (function () {
   'use strict';
   var K = window.ApolloKit, H = window.HN02;
 
   /* =====================================================================================
-     1. Two engines, the same thrust, different exhaust speeds: who empties the tank first?
-     ===================================================================================== */
-  Campus.sim('t2-twins', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 0.85 : 0.48), t = 0, run = false, MP = 100;
-    var F = api.slider({ label: 'דחף (לשניהם)', min: 1, max: 1000, step: 1, value: 400, unit: 'ניוטון', digits: 0, onInput: reset });
-    var ia = api.slider({ label: 'דחף סגולי, מנוע כתום', min: 60, max: 3000, step: 10, value: 220, unit: 'שניות', digits: 0, onInput: reset });
-    var ib = api.slider({ label: 'דחף סגולי, מנוע ירוק', min: 60, max: 3000, step: 10, value: 320, unit: 'שניות', digits: 0, onInput: reset });
-    api.button('הדלקה', function () { reset(); light(); });
-    var out = api.readout();
-    api.note('לכל מנוע מכל של 100 ק"ג. שני המנועים דוחפים באותו כוח, ולכן החללית מקבלת מכל אחד מהם אותו מתקף בכל שנייה. ההבדל הוא כמה מהר המכל מתרוקן.');
-    api.onState(function (s) { if (s.f) F.set(s.f); if (s.a) ia.set(s.a); if (s.b) ib.set(s.b); reset(); if (s.at) t = s.at * Math.max(burn(ia.value), burn(ib.value)); if (s.run) light(); });   // at: a moment, as a part of the longer burn
-    function light() { if (H.STILL) { t = Math.max(burn(ia.value), burn(ib.value)); api.redraw(); } else run = true; }
-    function reset() { t = 0; run = false; api.redraw(); }
-    function burn(isp) { return MP / (F.value / (isp * H.G0)); }       // seconds until the tank is empty
-    api.loop(function (dt) {
-      if (!run) return;
-      var Tmax = Math.max(burn(ia.value), burn(ib.value));
-      t += dt * Tmax / 6;                           // the longer burn plays in six seconds
-      if (t >= Tmax) { t = Tmax; run = false; }
-      api.redraw();
-    });
-    api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 520;
-      ctx.clearRect(0, 0, w, h);
-      [[ia.value, C.b, 0.72], [ib.value, C.c, 0.28]].forEach(function (e) {
-        var isp = e[0], T = burn(isp), left = Math.max(0, 1 - t / T), cx = w * e[2], tw = nar ? 64 : 80, th = h * 0.52, ty = 26;
-        H.round(ctx, cx - tw / 2, ty, tw, th, 10, null, C.line, 2);
-        H.round(ctx, cx - tw / 2 + 4, ty + 4 + (th - 8) * (1 - left), tw - 8, (th - 8) * left, 7, e[1] + 'cc');
-        K.text(ctx, K.fmt(MP * left, 0) + ' ק"ג', cx, ty + th / 2, C.text, K.LABEL, 'center', true);
-        H.rocket(ctx, cx, ty + th + 34, 40, C, 0, left > 0 && t > 0 ? 0.9 : 0);
-        K.text(ctx, 'נגמר אחרי ' + H.span(T), cx, h - 30, e[1], K.SMALL, 'center', true);
-        K.text(ctx, 'מתקף: ' + K.fmt(MP * isp * H.G0 / 1000, 0) + ' אלף ניוטון-שנייה', cx, h - 12, C.muted, K.NUMS, 'center', true);
-      });
-      K.text(ctx, 'זמן: ' + H.span(t), w / 2, 12, C.muted, K.SMALL, 'center', true);
-      var ra = burn(ia.value), rb = burn(ib.value), better = rb > ra ? 'הירוק' : 'הכתום', k = Math.max(ra, rb) / Math.min(ra, rb);
-      out.set(Math.abs(ra - rb) < 1e-6 ? 'שני המנועים זהים.' : 'המנוע ' + better + ' פולט מהר יותר, ולכן שורף פחות דלק בכל שנייה. מאותו מכל הוא נותן מתקף גדול פי <b>' + K.fmt(k, 2) + '</b>, בדיוק היחס בין הדחפים הסגוליים.');
-    });
-  });
-
-  /* =====================================================================================
-     2. The specific-impulse ladder, and what each step saves for one velocity change.
+     1. The specific-impulse ladder, and what each step saves for one velocity change.
      ===================================================================================== */
   var FAM = [   // [name, Isp low, Isp high (s, in vacuum), colour key, note]
     ['גז קר', 60, 75, 'muted', 'חנקן דחוס שיוצא דרך נחיר קטן. בלי שריפה ובלי חום.'],
@@ -88,50 +48,7 @@
   });
 
   /* =====================================================================================
-     3. Thrust against altitude: the momentum term stays, the pressure term grows as the air thins.
-     ===================================================================================== */
-  var ENG = {   // [mass flow kg/s, exhaust speed m/s, exit area m^2, exit pressure Pa]
-    sl: [280, 2980, 0.95, 60000, 'מנוע של שלב ראשון'],
-    vac: [280, 3250, 9.0, 6000, 'מנוע ואקום של שלב עליון']
-  };
-  Campus.sim('t2-altitude', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 1 : 0.56), eng = 'sl';
-    var pick = api.choice({ label: 'המנוע', options: [{ value: 'sl', label: 'נחיר קצר, לשלב ראשון' }, { value: 'vac', label: 'נחיר ענק, לשלב עליון' }], value: 'sl', onChange: function (v) { eng = v; } });
-    var hs = api.slider({ label: 'גובה', min: 0, max: 80, step: 1, value: 0, unit: 'ק"מ', digits: 0 });
-    var out = api.readout();
-    api.note('אותה זרימת מסה בשני המנועים. הלחץ באוויר לפי מודל פשוט, שקטן פי 2.7 בכל 7.2 ק"מ. המנוע הגדול הוא דוגמה: מנוע ואקום אמיתי לא מדליקים ליד הקרקע.');
-    api.onState(function (s) { if (s.eng) pick.set(s.eng); if (s.h != null) hs.set(s.h); });
-    function thrust(e, hk) { return e[0] * e[1] + (e[3] - H.pAir(hk)) * e[2]; }
-    function box() { var nar = cv.w < 520; return { x0: nar ? 46 : 52, x1: nar ? cv.w - 14 : cv.w * 0.6, y0: 20, y1: cv.h - 40, xmin: 0, xmax: 80, ymin: -100, ymax: 1100 }; }
-    api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 520, e = ENG[eng], o = box(), P = H.plot(o), hk = hs.value;
-      ctx.clearRect(0, 0, w, h);
-      [0, 250, 500, 750, 1000].forEach(function (v) { K.line(ctx, o.x0, P.Y(v), o.x1, P.Y(v), 'rgba(255,255,255,0.07)', 1); K.text(ctx, K.fmt(v), o.x0 - 6, P.Y(v), C.muted, K.NUMS, 'right'); });
-      [0, 20, 40, 60, 80].forEach(function (v) { K.text(ctx, String(v), P.X(v), o.y1 + 12, C.muted, K.NUMS); });
-      K.text(ctx, 'גובה (ק"מ)', (o.x0 + o.x1) / 2, o.y1 + 27, C.muted, K.SMALL, 'center', true);
-      K.text(ctx, 'אלף ניוטון', Math.max(o.x0 - 4, 62), 9, C.muted, K.NUMS, 'right', true);
-      H.frame(ctx, o, C);
-      var mom = [], tot = [], k;
-      for (k = 0; k <= 80; k++) { mom.push([P.X(k), P.Y(e[0] * e[1] / 1000)]); tot.push([P.X(k), P.Y(thrust(e, k) / 1000)]); }
-      H.curve(ctx, mom, C.a, 2, [5, 4]); H.curve(ctx, tot, C.b, 3);
-      K.dot(ctx, P.X(hk), P.Y(thrust(e, hk) / 1000), 6, C.you);
-      if (!nar) { K.text(ctx, 'זרימה כפול מהירות', P.X(78), P.Y(e[0] * e[1] / 1000) + 14, C.a, K.SMALL, 'right', true); K.text(ctx, 'הדחף כולו', P.X(78), P.Y(thrust(e, 80) / 1000) - 12, C.b, K.SMALL, 'right', true); }
-      /* the nozzle exit: inside pressure against outside pressure */
-      if (!nar) {
-        var nx = w * 0.8, ny = h * 0.45, ew = 26 + Math.sqrt(e[2]) * 22, pa = H.pAir(hk);
-        ctx.save(); ctx.fillStyle = C.line; ctx.beginPath(); ctx.moveTo(nx - 14, ny - 60); ctx.lineTo(nx + 14, ny - 60); ctx.lineTo(nx + 7, ny - 30); ctx.lineTo(nx + ew / 2, ny + 40); ctx.lineTo(nx - ew / 2, ny + 40); ctx.lineTo(nx - 7, ny - 30); ctx.closePath(); ctx.globalAlpha = 0.6; ctx.fill(); ctx.restore();
-        var inn = Math.min(40, e[3] / 2000 + 4), outv = Math.min(40, pa / 2000 + 2);
-        K.arrow(ctx, nx, ny + 46, nx, ny + 46 + inn, C.b, 3); K.text(ctx, 'לחץ ביציאה ' + K.fmt(e[3] / 1000) + ' kPa', nx, ny + 98, C.b, K.SMALL, 'center', true);
-        K.arrow(ctx, nx + ew / 2 + 26, ny + 70, nx + ew / 2 + 26, ny + 70 - outv, C.a, 3); K.text(ctx, 'לחץ האוויר ' + K.fmt(pa / 1000, pa < 10000 ? 1 : 0) + ' kPa', nx, ny + 116, C.a, K.SMALL, 'center', true);
-      }
-      var Fk = thrust(e, hk), isp = Fk / (e[0] * H.G0), warn = e[3] < 0.35 * H.pAir(hk);
-      out.set(e[4] + ', בגובה ' + hk + ' ק"מ: דחף <b>' + K.fmt(Fk / 1000, 0) + ' אלף ניוטון</b>, דחף סגולי <b>' + K.fmt(isp, 0) + ' שניות</b>. ' +
-        (warn ? 'לחץ היציאה נמוך בהרבה מלחץ האוויר: בפועל הזרם היה מתנתק מדפנות הנחיר, והמנוע עלול להיפגע.' : Fk > e[0] * e[1] ? 'הגז יוצא בלחץ גבוה מהאוויר, והעודף מוסיף דחף.' : 'לחץ האוויר גבוה מהלחץ ביציאה, וההפרש מוריד מהדחף.'));
-    });
-  });
-
-  /* =====================================================================================
-     4. A fixed electric power: faster exhaust means less thrust. F = 2 eta P / ve.
+     2. A fixed electric power: faster exhaust means less thrust. F = 2 eta P / ve.
      ===================================================================================== */
   var REAL = [   // [name, power W, thrust N, Isp s, side of the dot the label stands on, label shift in px, name on a phone]
     ['מנוע הול קטן', 1350, 0.083, 1600, 'left', 14],

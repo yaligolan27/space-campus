@@ -15,6 +15,8 @@ The pictures live in `campus/assets/ground/`, each with a row in its `credits.js
 | `lake.py` | the frozen lake and the stone on its string: `lake-ice`, `lake-stone` |
 | `desk.py` | the sheet of paper, the pin and the pencil: `desk-*` |
 | `suit.py`, `cart.py` | NASA's suit for work in space, empty: `suit.py` takes it out of NASA's model without its backpack and bends an arm, `cart.py` puts it on its platform: `cart-suit`, `cart-net`, `cart-arm` (six stages of a throw side by side) |
+| `engine.py` | a rocket engine from outside, with a short nozzle or a huge one: `engine-sl`, `engine-vac` |
+| `tank.py` | a glass tank on a small satellite engine: `tank-engine` |
 | `photos.py` | places and bodies out of photographs: `cart-edge`, `engine-*`, `weigh-*`, `drift-*`, `chamber` (NASA), `fall-field`, `sky-low` (Poly Haven) |
 | `fetch.py` | brings free lights, models and surfaces of Poly Haven into `FIG_IN` |
 | `pack.py` | PNG to webp in `campus/assets/ground/` |

@@ -3,13 +3,11 @@
 (function () {
   'use strict';
   var K = window.ApolloKit, H = window.HN02, L = window.Lab, R = window.Real, N = window.Nozzle, D = Math.PI / 180;
-  function sheet(api, a) { return L.canvas ? L.canvas(api, a) : api.canvas(a); }
-  /* About 30 pictures a second are enough for a fire, and half the work for a phone. */
-  function beat(api, fn) { var acc = 0; api.loop(function (dt) { acc += Math.min(dt, 0.05); if (acc < 0.03) return; fn(acc); acc = 0; api.redraw(); }); }
+  var sheet = N.sheet, beat = N.beat;
 
   /* ---- the gas along the nozzle: an engine that was cut open, and under it the four quantities at the same places. A line that can be dragged reads them off ---- */
   Campus.sim('t3-nozzle', function (host, api) {
-    var C = api.colors, cv = sheet(api, K.narrow() ? 1.05 : 0.62), TC = 3600, MOL = 0.022, PC = 70, sh = null, fl = null, t = 0, at = 0.74, bits = [], i;
+    var C = api.colors, cv = sheet(api, 1.05, 0.8, 0.62), TC = 3600, MOL = 0.022, PC = 70, sh = null, fl = null, t = 0, at = 0.74, bits = [], i;
     var eps = H.logSlider(api, { label: 'יחס התפשטות', min: 2, max: 150, value: 16, unit: '', onInput: function () {} });
     var out = api.readout();
     api.note('הגז זורם משמאל לימין: מתא השריפה, דרך הצוואר, אל היציאה. הדוגמה: נפט וחמצן בלחץ של 70 אטמוספרות, בלי איבודים. בגרף כל גודל מוצג ביחס לערך שלו בתא, המהירות ביחס למהירות המרבית האפשרית, ומספר מאך מחולק ב-5. צבע הגז מראה את הטמפרטורה.');
@@ -38,11 +36,11 @@
       /* bits of gas: the longer the streak, the faster */
       ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineCap = 'round'; ctx.lineWidth = 1.3;
       bits.forEach(function (p) { var x = -sh.lc + (sh.L + sh.lc) * p.u, v = speed(fl.at(x, 'm')), l = (2 + 24 * v) / q.k, xa = Math.max(-sh.lc + 0.3, x - l); ctx.globalAlpha = 0.25 + 0.6 * v; ctx.beginPath(); ctx.moveTo(X(xa), q.y + p.y * 0.9 * sh.r(xa) * q.k); ctx.lineTo(X(x), q.y + p.y * 0.9 * sh.r(x) * q.k); ctx.stroke(); }); ctx.restore();
-      var up = q.y - Math.max(sh.rc, 1) * q.k - q.wall - 8; K.text(ctx, w < 300 ? 'תא' : 'תא השריפה', (q.a + X(-1.3)) / 2, Math.max(9, up), C.muted, K.SMALL, 'center', true);
-      K.text(ctx, 'צוואר', q.xt, q.y + q.k + q.wall + 10, C.text, K.SMALL, 'center', true);
+      var up = q.y - Math.max(sh.rc, 1) * q.k - q.wall - 8; var room = w < 300 ? 'תא' : 'תא השריפה'; K.text(ctx, room, Math.min((q.a + X(-1.3) + L.wide(ctx, room, K.SMALL)) / 2, X(-0.6)), Math.max(9, up), C.muted, K.SMALL, 'right', true);
+      K.text(ctx, 'צוואר', q.xt, q.y + q.k + q.wall + 15, C.text, K.SMALL, 'center', true);
       /* the graph */
       ctx.save(); ctx.strokeStyle = C.line; ctx.strokeRect(q.a + 0.5, q.gy0 + 0.5, q.b - q.a, q.gy1 - q.gy0); ctx.restore();
-      if (q.y + q.k + q.wall + 22 < q.hn) K.line(ctx, q.xt, q.y + q.k + q.wall + 20, q.xt, q.hn, C.muted, 1, [3, 4]); K.line(ctx, q.xt, q.gy0, q.xt, q.gy1, C.muted, 1, [3, 4]);
+      if (q.y + q.k + q.wall + 27 < q.hn) K.line(ctx, q.xt, q.y + q.k + q.wall + 25, q.xt, q.hn, C.muted, 1, [3, 4]); K.line(ctx, q.xt, q.gy0, q.xt, q.gy1, C.muted, 1, [3, 4]);
       var rows = [['מאך', C.e, function (m) { return Math.min(1, m / 5); }, K.fmt(mp, mp < 10 ? 1 : 0)], ['מהירות', C.c, speed, K.fmt(Math.round(speed(mp) * VMAX / 10) * 10) + ' מ/ש'], ['לחץ', C.a, function (m) { return H.pRatio(m, N.G); }, atm(H.pRatio(mp, N.G) * PC)], ['טמפרטורה', C.b, function (m) { return H.tRatio(m, N.G); }, K.fmt(Math.round((H.tRatio(mp, N.G) * TC - 273) / 10) * 10) + ' מעלות']];
       rows.forEach(function (z) {
         var pts = [], j; for (j = 0; j <= 120; j++) { var x = -sh.lc + (sh.L + sh.lc) * j / 120; pts.push([X(x), Y(z[2](fl.at(x, 'm')))]); } H.curve(ctx, pts, z[1], 2.6);
@@ -62,7 +60,7 @@
 
   /* ---- the plume against the air, and the thrust coefficient with the height ---- */
   Campus.sim('t3-expand', function (host, api) {
-    var C = api.colors, cv = sheet(api, K.narrow() ? 1.05 : 0.56), G = N.G, PC = 7e6, t = 1.7, sh = null, fl = null;
+    var C = api.colors, cv = sheet(api, 1.05, 0.78, 0.56), G = N.G, PC = 7e6, t = 1.7, sh = null, fl = null;
     var eps = H.logSlider(api, { label: 'יחס התפשטות', min: 3, max: 200, value: 16, unit: '', onInput: function () {} });
     var hs = api.slider({ label: 'גובה', min: 0, max: 80, step: 1, value: 0, unit: 'ק"מ', digits: 0 });
     var out = api.readout();
@@ -118,7 +116,7 @@
 
   /* ---- a cone to scale: how long it is, and which way the gas leaves it ---- */
   Campus.sim('t3-cone', function (host, api) {
-    var C = api.colors, cv = sheet(api, K.narrow() ? 0.95 : 0.5), EPS = 25, RE = 5, t = 0, sh = null, fl = null, last = 0;
+    var C = api.colors, cv = sheet(api, 0.95, 0.72, 0.5), EPS = 25, RE = 5, t = 0, sh = null, fl = null, last = 0;
     var al = api.slider({ label: 'חצי זווית הפתיחה', min: 5, max: 35, step: 1, value: 15, unit: '°', digits: 0 });
     var out = api.readout();
     api.note('נחיר חרוטי ביחס התפשטות 25, בקנה מידה. הגז יוצא בכיוון הדופן הקרובה אליו, ולכן רק חלק מהתנע שלו פונה לאחור. מקדם הפיזור: (1 + cos α) / 2. צבע הגז הוא המחשה.');
@@ -146,7 +144,7 @@
       for (q = 0; q <= 40; q++) pts.push([P.X(q), P.Y((1 + Math.cos(q * D)) / 2)]);
       H.frame(ctx, o, C); K.text(ctx, 'כמה מהתנע פונה לאחור', o.x1 - 4, o.y0 - 12, C.c, K.SMALL, 'right', true);
       [0.9, 0.95, 1.0].forEach(function (v) { K.text(ctx, Math.round(v * 100) + '%', o.x0 - 6, P.Y(v), C.muted, K.NUMS, 'right'); K.line(ctx, o.x0, P.Y(v), o.x1, P.Y(v), C.line, 1); });
-      [0, 10, 20, 30, 40].forEach(function (v) { K.text(ctx, '\u2066' + v + '°\u2069', P.X(v), o.y1 + 12, C.muted, K.NUMS); });
+      (o.x1 - o.x0 < 130 ? [0, 20, 40] : [0, 10, 20, 30, 40]).forEach(function (v) { K.text(ctx, '\u2066' + v + '°\u2069', P.X(v), o.y1 + 12, C.muted, K.NUMS); });
       K.text(ctx, 'חצי הזווית', (o.x0 + o.x1) / 2, o.y1 + 26, C.muted, K.NUMS, 'center', true);
       H.curve(ctx, pts, C.c, 3); K.dot(ctx, P.X(al.value), P.Y(lam), 7, C.you); hand.paint(ctx);
       out.set('בחצי זווית של ' + al.value + '°: <b>' + K.fmt(lam * 100, 1) + '%</b> מהתנע של הגז פונה לאחור, אובדן של ' + K.fmt((1 - lam) * 100, 1) + '%. אורך הנחיר: <b>' + K.fmt(len(al.value) / len(15) * 100, 0) + '%</b> מאורכו בזווית של 15°.');
@@ -155,7 +153,7 @@
 
   /* ---- step 1: hot gas in a closed chamber pushes nothing, and what an opening changes. The small arrows are the average push of the molecules on each part of a wall ---- */
   Campus.sim('t3-box', function (host, api) {
-    var C = api.colors, cv = sheet(api, K.narrow() ? 0.86 : 0.5), m = 'closed', inn = [], away = [], hit = {}, last = null, k;
+    var C = api.colors, cv = sheet(api, 0.86, 0.7, 0.5), m = 'closed', inn = [], away = [], hit = {}, last = null, k;
     var HOLE = [0.3, 0.7], CONE = 21 * D, LEN = 0.36;       // the opening in the back wall (share of its height), the half angle of the nozzle and its length (share of the chamber)
     var mc = api.choice({ label: 'התא', options: [{ value: 'closed', label: 'סגור' }, { value: 'open', label: 'עם פתח' }, { value: 'nozzle', label: 'עם פתח ונחיר' }], value: 'closed', onChange: function (v) { m = v; away = []; } });
     var out = api.readout();
@@ -242,7 +240,7 @@
   var MOL = { h2o: ['אדי מים', 18], h2: ['מימן', 2], co: ['פחמן חד-חמצני', 28], co2: ['פחמן דו-חמצני', 44], n2: ['חנקן', 28], nh3: ['אמוניה', 17] };
   var FALL = 5e-4;     // exit pressure / chamber pressure: a nozzle that lets the pressure fall 2,000-fold, typical of an upper stage
   Campus.sim('t3-gas', function (host, api) {
-    var C = api.colors, cv = sheet(api, K.narrow() ? 0.9 : 0.5), g = 1.2, cur = 'h2', t = 0, inn = [], jet = [], k, busy = false;
+    var C = api.colors, cv = sheet(api, 0.9, 0.7, 0.5), g = 1.2, cur = 'h2', t = 0, inn = [], jet = [], k, busy = false;
     var sh = N.bell(6, { rc: 3, lc: 10 }), fl = N.flow(sh), XC = 1.9 * 2 + 0.2, END = 6.5, share = [];      // XC: where the chamber begins to narrow; END: how far the jet is followed behind the exit
     for (k = 0; k <= 60; k++) share.push(Math.sqrt((1 - fl.at(sh.L * k / 60, 'T')) / (1 - fl.at(sh.L, 'T'))));      // the speed along the nozzle, as a part of the speed at the exit
     var pick = api.choice({ label: 'צמד', options: Object.keys(GAS).map(function (key) { return { value: key, label: GAS[key][0] }; }), value: 'h2', onChange: function (v) { if (busy || !GAS[v]) return; var x = GAS[v]; g = x[3]; busy = true; sT.set(x[1]); sM.set(x[2]); busy = false; cur = v; deal(); } });

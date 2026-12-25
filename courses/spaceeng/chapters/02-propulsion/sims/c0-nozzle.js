@@ -4,7 +4,7 @@
    picture: hot is pale yellow, cooler is orange and red, and in thin air the plume turns pale. */
 (function () {
   'use strict';
-  var K = window.ApolloKit, H = window.HN02, R = window.Real, N = window.Nozzle = {}, D = Math.PI / 180;
+  var K = window.ApolloKit, H = window.HN02, R = window.Real, L = window.Lab, N = window.Nozzle = {}, D = Math.PI / 180;
   N.G = 1.2;
 
   function sm(u) { u = u < 0 ? 0 : u > 1 ? 1 : u; return u * u * (3 - 2 * u); }
@@ -44,6 +44,11 @@
     q.pe = q.p[n];
     return q;
   };
+
+  /* The place of a drawing: how high it is for its width where the page gives it a high place, a low one, and a wide one. Lab.canvas knows more about low places, when it is there. */
+  N.sheet = function (api, high, low, wide) { var a = !K.narrow() ? wide : window.innerHeight < window.innerWidth ? low : high; return L.canvas ? L.canvas(api, a) : api.canvas(a); };
+  /* About 30 pictures a second are enough for a fire, and half the work for a phone. */
+  N.beat = function (api, fn) { var acc = 0; api.loop(function (dt) { acc += Math.min(dt, 0.05); if (acc < 0.03) return; fn(acc); acc = 0; api.redraw(); }); };
 
   /* ---- the fire ---- */
   var NO = 128, noise = null, waves = null;      // fine grain, and slow waves for the edge of the plume
