@@ -213,7 +213,7 @@ FILM({
       /* four: one number for every field, computed from the picture itself */
       { a: 'd1-0.4', draw: function () {
         var V = view(290, 178, F.lerp(1.06, 1.12, F.lin('d1-0.4', 'd1.problem'))), o = E.farm(); V.lay(pic('eye')); F.fill('#040814', 0.35 * F.io('d1.number-1.2', null, 0.6)); if (!o) return;
-        [[345, 183], [372, 215], [330, 150], [220, 30], [45, 95], [400, 225], [285, 70], [150, 40], [80, 300], [410, 60], [180, 300], [500, 290], [330, 310]].forEach(function (p, i) { var n = E.at(o, 'nir', p[0], p[1], 3), r = E.at(o, 'red', p[0], p[1], 3), v = (n - r) / (n + r), q = V.at(p); F.text(v.toFixed(1), q[0], q[1] + 22, { s: 70, w: 800, a: 'center', c: v > 0.6 ? FIELD : v > 0.3 ? C.sun : '#e8b48a', ltr: true, al: F.io(F.at('d1.number-0.9') + i * 0.11, null, 0.35) }); });
+        [[351, 191], [349, 135], [395, 191], [312, 137], [380, 236], [427, 238], [284, 156], [91, 93], [151, 101]].forEach(function (p, i) { var n = E.at(o, 'nir', p[0], p[1], 3), r = E.at(o, 'red', p[0], p[1], 3), v = (n - r) / (n + r), q = V.at(p); F.text(v.toFixed(1), q[0], q[1] + 22, { s: 70, w: 800, a: 'center', c: v > 0.6 ? FIELD : v > 0.3 ? C.sun : '#e8b48a', ltr: true, al: F.io(F.at('d1.number-0.9') + i * 0.11, null, 0.35) }); });
         F.text('מספר אחד לכל שדה', 1792, 900, { s: 72, w: 800, al: F.io('d1.number-0.5', null, 0.5) });
       } },
       /* the same field twice: in the sun, and in the shadow of a cloud */
