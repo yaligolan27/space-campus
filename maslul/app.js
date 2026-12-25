@@ -865,7 +865,7 @@
   }
   function keepEye() {                           /* and in the light mode the place of its window, which only the screen itself sets: across on a wide screen, down on a phone */
     var h = location.hash || '#/', k = ls('campus-bg'), o = k && k.a === meNow() && k.p && k.p[h], v; if (PEEK || !o) return;
-    v = innerWidth > 760 ? [innerWidth, innerHeight, '--wx', getComputedStyle(R).getPropertyValue('--wx')] : [innerWidth, 0, '--lb', BG.style.getPropertyValue('--lb')];
+    v = innerWidth > 760 ? [innerWidth, innerHeight, '--wx', getComputedStyle(R).getPropertyValue('--wx')] : [innerWidth, 0, '--lb', BG.style.getPropertyValue('--lb')].concat(BG.style.getPropertyValue('--lr') || []);
     if (v[3] && String(o[2]) !== String(v)) { o[2] = v; lsSet('campus-bg', k); }
   }
   /* The photograph of a place that is not about one course: the background the learner picked, or src, the one the place has of its
@@ -944,28 +944,32 @@
   /* The light mode (light.css): the photograph is seen through one round window. eye(): its middle and its radius, null in the dark
      mode; on a wide screen the place where it is going to stand, also while it is still on its way there. On a phone the window opens
      from above, so the circle is a large one that only its foot is seen of; windowFoot(): it comes down to just above the words,
-     however many they are */
+     however many they are. Where they begin at once under the bar (a phone on its side) the circle is flatter: the logo and the
+     button at the ends of the bar are white, and stand inside it too */
   function eye() {
     if (!isDay()) return null;
     function px(e, n) { return parseFloat(getComputedStyle(e).getPropertyValue(n)) || 0; }
-    var r = px(R, '--wr'), f = r ? 0 : px(R, '--lr');
+    var r = px(R, '--wr'), f = r ? 0 : px(BG, '--lr');
     return r ? { x: px(R, '--wx') + (R.classList.contains('bar-left') ? R.clientWidth - innerWidth : 0), y: px(R, '--wy'), r: r } : { x: innerWidth / 2, y: px(BG, '--lb') - f, r: f };
   }
   var FOOT = { of: null, see: window.ResizeObserver ? new ResizeObserver(function () { windowFoot(); }) : null };
   function topOf(e) { for (var y = 0; e; e = e.offsetParent) y += e.offsetTop; return y; }      /* where it stands in the page, also while it is still coming in (fx.css) */
   function windowFoot() {
     if (lastHash == null) return;                /* a phone says 'resize' while it opens the page, before there is a screen to measure */
-    var l = isDay() && (matchMedia('(max-width:760px)').matches && APP.querySelector('.home>.lead,.course>.lead,.plc .lead,.player:not(:has(.trip,.reel,.rim)) .done-s') || matchMedia('(max-width:999px)').matches && APP.querySelector('.mp-say')), w = l && l.firstElementChild, b = w && document.getElementById('bar');
+    var l = isDay() && (matchMedia('(max-width:760px)').matches && APP.querySelector('.home>.lead,.course>.lead,.plc .lead,.player:not(:has(.trip,.reel,.rim)) .done-s') || matchMedia('(max-width:999px)').matches && APP.querySelector('.mp-say')), w = l && l.firstElementChild, b = w && document.getElementById('bar'), h, y, s, r;
     if (FOOT.see && FOOT.of !== (l || null)) { FOOT.see.disconnect(); FOOT.of = l || null; if (l) FOOT.see.observe(l); }      /* another course or chapter was chosen: its words are longer or shorter */
-    if (w) BG.style.setProperty('--lb', Math.round(Math.max(topOf(w) - 14, (b && b.offsetHeight || 64) + 8)) + 'px');
-    else if (isDay()) BG.style.removeProperty('--lb');      /* the screen says by itself how low it comes (light.css) */
+    if (w) {
+      h = b && b.offsetHeight || 64; y = Math.round(Math.max(topOf(w) - 14, h + 8)); BG.style.setProperty('--lb', y + 'px');
+      s = y - h + 12; r = (Math.pow(innerWidth / 2 - 20, 2) + s * s) / (2 * s);      /* the circle that is s higher over the ends of the bar than in the middle */
+    } else if (isDay()) BG.style.removeProperty('--lb');      /* the screen says by itself how low it comes (light.css) */
+    if (r > innerWidth && !l.matches('.mp-say')) BG.style.setProperty('--lr', Math.round(r) + 'px'); else if (isDay()) BG.style.removeProperty('--lr');
     if (isDay()) { BG.style.removeProperty('--wx'); keepEye(); }      /* the first moment had it from the last visit (index.html) */
   }
   window.addEventListener('resize', windowFoot);
   /* the way into a topic: the window grows to the reader until it is the whole side of the picture (light.css, "a topic"). The picture of
      the topic (.les-scene) comes inside it, so on the way it is where the window is. paper: into a page that is read, where there is no window */
   function through(paper) {
-    var s = APP.querySelector('.les-scene'), k; if (isDay()) BG.style.removeProperty('--lb');
+    var s = APP.querySelector('.les-scene'), k; if (isDay()) ['--lb', '--lr'].forEach(function (n) { BG.style.removeProperty(n); });
     if (paper || !s || !isDay() || still() || !BG.querySelector('img')) return;
     k = getComputedStyle(BG); s.style.transition = 'none';
     ['--wx', '--wy', '--wr', '--lb', '--lw', '--lr', '--pt'].forEach(function (n) { s.style.setProperty(n, k.getPropertyValue(n)); });
@@ -1790,17 +1794,22 @@
     if (!P || P.getAttribute('data-f') !== key) {
       APP.innerHTML = '<div class="player' + (o.cls ? ' ' + o.cls : '') + '" data-f="' + esc(key) + '"><header class="ptop"><a class="back" href="' + o.close + '">' + ic('chev', 'flip') + '<span>' + esc(backName(o.close)) + '</span></a>' +
         '<div class="ptop-m"><b class="ptop-t">' + esc(o.title) + '</b><div class="steps" aria-hidden="true"></div></div><div class="ptop-e"><span class="left num"></span>' + (window.CampusFx ? CampusFx.control() : '') + '</div></header>' +
-        (o.trip ? tripHtml() : o.film ? '<figure class="reel">' + o.film + '</figure>' : '') + '<main class="stage" id="main"></main></div>';
+        (o.trip ? tripHtml() : o.film ? '<figure class="reel" role="region" aria-label="הסרטון">' + o.film + '</figure>' : '') + '<main class="stage" id="main"></main></div>';
     }
     photo(o.trip || o.film ? STARS : o.pic || '', o.how);
     APP.onclick = null;
     document.getElementById('main').innerHTML = body;
+    P = APP.querySelector('.ptop-t'); [['role', 'heading'], ['aria-level', 1]].forEach(function (a) { if (/<h1/.test(body)) P.removeAttribute(a[0]); else P.setAttribute(a[0], a[1]); });      /* a screen with no heading of its own is named by its bar */
     if (o.trip) trip(o.trip, at || 0);
     far(0, 0, '');
     window.scrollTo(0, 0);
     windowFoot(); barColor();
   }
-  function heading() { var h = document.querySelector('#main h1, #main h2, #main .q-t'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
+  function heading() {
+    var h = document.querySelector('#main h1, #main h2, #main .q-t'); if (!h) return;
+    if (h.matches('.q-t')) h.setAttribute('aria-level', 2);      /* here a question stands right under the name of the screen */
+    h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
+  }
   /* how far a run of questions has come: the count in words, and the line on top (an exam) or the Moon (the practice) */
   function far(n, at, say) {
     var c = APP.querySelector('.ptop .left'), l = APP.querySelector('.ptop .steps'), h = '', i;

@@ -490,6 +490,22 @@ if (on('4b', 'a low window')) {
   }
   check('a phone held sideways: every chapter of every course has its button in sight', !low.length, low.join(' | '));
   check('a phone held sideways: no errors', !v.errors.length, v.errors.join(' | '));
+  /* the same in the light mode, on a small phone: the name of the campus and the letter of the learner are white on the photograph, and
+     its round window ended before it came to them (25.12) */
+  {
+    const l = await open('/maslul/#/', { width: 667, height: 375, store: { 'etz7-state:solo': partway(), 'campus:look': J({ m: 'light' }) } }), q = l.page, out = [];
+    for (const h of ['#/', '#/course/apollo', '#/practice']) {
+      await q.evaluate((x) => { location.hash = x; }, h); await q.waitForSelector(h === '#/' ? 'main.home .lead h1' : h === '#/practice' ? 'main.plc .lead h1' : 'main.course .lead h1'); await q.waitForTimeout(400);
+      const r = await q.evaluate(() => {
+        const c = getComputedStyle(document.getElementById('bg')), n = (x) => parseFloat(c.getPropertyValue(x)), lb = n('--lb'), lr = n('--lr'), b = (s) => document.querySelector(s).getBoundingClientRect();
+        const deep = (x, y) => Math.round(lr - Math.hypot(x - innerWidth / 2, y - lb + lr)), a = b('#bar .brand'), e = b('#bar .av'), g = document.createRange(); g.selectNodeContents(document.querySelector('.lead h1')); const w = g.getBoundingClientRect();
+        return { bar: Math.min(deep(a.right, a.bottom), deep(a.left, a.bottom), deep(e.left + e.width / 2, e.top + e.height / 2) - e.width / 2), words: Math.max(deep(w.left, w.top), deep(w.right, w.top), deep(Math.max(w.left, Math.min(w.right, innerWidth / 2)), w.top)) };
+      });
+      if (!(r.bar >= 0 && r.words <= 0)) out.push(h + ' ' + J(r));
+    }
+    check('a small phone held sideways, in the light mode: the whole bar stands on the round window of the photograph, and the words under it', !out.length && !l.errors.length, out.concat(l.errors).join(' | '));
+    await l.ctx.close();
+  }
   /* the narrowest phone there is (and an iPhone with enlarged display): the week beside the Moon was wider than the screen */
   await p.setViewportSize({ width: 320, height: 568 }); const side = [];
   for (const h of ['#/', '#/practice', '#/me', '#/settings', '#/course/apollo']) {
@@ -1087,6 +1103,13 @@ if (on('5d', 'the words of a chapter, its contents, the keys, a phone')) {
     await toScreen(tp, lessonHash(ch2, L1)); const q = await LS.turnTo(tp, 'ask'), at0 = await idx();
     await tp.keyboard.press('Enter'); const at1 = await idx(); await tp.keyboard.press('ArrowLeft'); const at2 = await idx();
     check('the keys: a question is not answered by a key, and holds nobody', q && at1 === at0 && at2 === at0 + 1 && await tp.locator('.k-ask .ck.no, .k-ask .ck.ok').count() === 0, J([q, at0, at1, at2]));
+    /* into the simulation beside the words, and back: its frame stands after all of them, so with Tab alone it is the whole topic away */
+    await tp.waitForSelector('.les-page.staged', { timeout: 15000 }).catch(() => {});
+    const into = tp.locator('.les-to').first(), size = () => into.evaluate((e) => { const r = e.getBoundingClientRect(); return [r.width > 100, r.top >= 0 && r.bottom <= innerHeight]; }), shut = await size(); await into.focus(); await tp.waitForTimeout(300); const wide = await size();
+    const hand = () => tp.evaluate(() => { const e = document.activeElement, f = e.tagName === 'IFRAME' && e.contentDocument.activeElement; return [f ? f.closest('.sim.on .sim-controls') ? 'a control' : f.tagName : e.matches('.les-to') ? 'the words' : e.className || e.tagName, Math.round(document.querySelector('.les-roll').scrollTop)]; });
+    const h0 = await hand(); await tp.keyboard.press('Enter'); await tp.waitForTimeout(300); const h1 = await hand(); for (let i = 0; i < 12 && (await hand())[0] !== 'the words'; i++) await tp.keyboard.press('Tab');
+    const h2 = await hand(); await tp.keyboard.press('Enter'); await tp.waitForTimeout(300); const h3 = await hand(); await tp.keyboard.press('Escape'); await tp.waitForTimeout(300); const h4 = await hand();
+    check('the keys: a passage beside a simulation ends with a way into it, seen only when the focus is on it; Tab out of the simulation and Escape lead back to the same words, and nothing rolls', !shut[0] && wide[0] && wide[1] && J([h0, h1, h2, h3, h4]) === J(['the words', 'a control', 'the words', 'a control', 'the words'].map((x) => [x, h0[1]])), J([shut, wide, h0, h1, h2, h3, h4]));
     check('the contents and the keys: no errors', t.errors.length === 0, t.errors.join(' | '));
     await t.ctx.close();
   }

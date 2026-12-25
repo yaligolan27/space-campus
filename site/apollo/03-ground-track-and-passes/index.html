@@ -3568,6 +3568,7 @@ window.Campus = (function () {
        show(id, state, ms, fresh, ask)  id: '' = none. state: null leaves the figure as it is; fresh first takes it back to how it
                                    began; ask: once it stands so, it says what it says, as if a hand had brought it there
        rest(on)                    it is out of sight for now: it stays as it is, and is not drawn
+       take()                      the focus comes from the text to its first control
        day(on)                     it stands on light paper: the colours of the page are read again (html.day)
        tell(m)                     what the screen should know: {sim, want: the height the picture would like with its controls}
                                    once it is built and when it comes, {sim, touch, say, set} when a hand moves it: what it says then and
@@ -3699,6 +3700,10 @@ window.Campus = (function () {
       get now() { return now; },
       ready: function (ids) { turn(); [].concat(ids).forEach(function (id) { if (simDefs[id]) { make(id); want(id); } }); },      /* built ahead of their turn, so they come at once */
       rest: function (on) { var f = now && figs[now]; if (f && f._api) f._api.rec.visible = !on; },
+      take: function () {      /* the keys come from the text: to the control it asks for, the one in the line beside it, else to the first there is */
+        var f = figs[now], q = f && ['.dk-line button,.dk-line input', 'button,input,[tabindex="0"]'].reduce(function (x, s) { return x || $$(s, f).filter(function (e) { return e.offsetParent && !e.disabled; })[0]; }, null);
+        if (q) q.focus();
+      },
       day: function (on) {
         var r = document.documentElement; if (r.classList.contains('day') === !!on) return;
         r.classList.toggle('day', !!on); readColors();
