@@ -2125,8 +2125,8 @@ main:focus{outline:none}
 
 <h3 id="t4-s1">רקטה שמאבדת מסה</h3>
 <div class="check guess" data-q="q-t4-p1" data-pic="staging-flame"></div>
-<figure class="sim" data-sim="t4-chunks" data-locked-by="q-t4-p1"><figcaption>רקטה שזורקת את הדלק שלה במנות שוות. כל עמודה היא תוספת המהירות של מנה אחת. הקו המקווקו: משוואת הרקטה.</figcaption></figure>
-<p class="try">הוסיפו מנות. איזו עמודה הכי גבוהה?</p>
+<figure class="sim" data-sim="t4-chunks" data-locked-by="q-t4-p1"><figcaption>רקטה שזורקת את הדלק שלה במנות שוות. כל עמודה: כמה מהירות הוסיפה מנה אחת, מהראשונה (ירוק) עד האחרונה (צהוב). הקו המקווקו: משוואת הרקטה.</figcaption></figure>
+<p class="try">לחצו "הדלקה", ואז הוסיפו מנות. איזו מנה מוסיפה הכי הרבה מהירות?</p>
 <p>זוכרים את הזריקה האחרונה של האסטרונאוטית? היא הוסיפה יותר מהזריקה הראשונה, כי בזמן שלה כבר לא היו ברשת כדורים אחרים. אצל רקטה זה מהותי: רוב המסה שלה היא דלק.</p>
 <p>כל קילוגרם דלק שנשרף צריך להאיץ לא רק את המבנה ואת המטען, אלא גם את כל הדלק שעוד לא נשרף. בתחילת השריפה הרקטה כבדה, וכל קילוגרם נותן מעט. בסוף היא קלה, וכל קילוגרם נותן הרבה.</p>
 <p>נניח רקטה ש-80% מהמסה שלה דלק, ומהירות הפליטה שלה 3,000 מטר בשנייה. אם היא <a class="sim-set" data-sim="t4-chunks" data-state='{"n":1,"f":80,"c":3000}'>זורקת את כל הדלק במנה אחת</a>, היא מקבלת 2,400 מטר בשנייה.</p>
@@ -2166,7 +2166,7 @@ main:focus{outline:none}
 <p>בפרק 1 בנינו <span class="term" data-term="dv-budget2">תקציב Δv</span>: רשימה של כל התמרונים שלוויין יבצע בחייו. עכשיו אפשר לתרגם אותו לקילוגרמים. מתחילים מהסוף: בסוף החיים נשארת המסה היבשה של הלוויין. התמרון האחרון צריך דלק כדי להאיץ את המסה היבשה.</p>
 <p>התמרון שלפניו צריך דלק כדי להאיץ את המסה היבשה ואת הדלק של התמרון האחרון. וכך הלאה, עד ההתחלה. בכל צעד הדלק הוא המסה שאחריו כפול e בחזקת Δv חלקי c, פחות 1.</p>
 <math class="formula" display="block"><mrow><msub><mi>m</mi><mi>p</mi></msub><mo>=</mo><msub><mi>m</mi><mi>f</mi></msub><mo>·</mo><mo>(</mo><msup><mi>e</mi><mrow><mi>Δ</mi><mi>v</mi><mo>/</mo><mi>c</mi></mrow></msup><mo>−</mo><mn>1</mn><mo>)</mo></mrow></math>
-<figure class="sim" data-sim="t4-budget"><figcaption>מתקציב Δv למסת שיגור. הפס: המסה היבשה, ומעליה הדלק של כל תמרון. הרשימה: שינוי המהירות והדלק של כל תמרון.</figcaption></figure>
+<figure class="sim" data-sim="t4-budget"><figcaption>המכל של הלוויין, עם שכבת דלק לכל תמרון: הראשון למעלה, האחרון בתחתית. הפס: הלוויין היבש (כחול) והדלק שלו, באותו קנה מידה.</figcaption></figure>
 <p class="try">החליפו משימה ומנוע. איפה הדלק כבד יותר מהלוויין עצמו?</p>
 <p><a class="sim-set" data-sim="t4-budget" data-state='{"mis":"leo","e":0,"dry":400,"y":7}'>לוויין צילום במסלול נמוך</a>, 400 ק"ג יבש, שבע שנים: התקציב כולו פחות מ-200 מטר בשנייה, ומנוע הידרזין צריך כ-33 ק"ג דלק. רוב הדלק הולך לפינוי בסוף החיים.</p>
 <p><a class="sim-set" data-sim="t4-budget" data-state='{"mis":"geo","e":1,"dry":2000,"y":15}'>לוויין תקשורת גאוסטציונרי</a>, שני טונות יבש, 15 שנה: מעבר מ-GTO, ותחזוקת עמדה של 50 מטר בשנייה בכל שנה. עם מנוע דו-רכיבי זה יותר מ-2 טונות דלק, יותר ממחצית מסת השיגור. <a class="sim-set" data-sim="t4-budget" data-state='{"mis":"geo","e":2,"dry":2000,"y":15}'>אותו לוויין עם מנוע חשמלי</a> צריך כ-310 ק"ג.</p>
@@ -2189,7 +2189,7 @@ main:focus{outline:none}
 
 <h3 id="t4-s5">למה קשה כל כך להגיע למסלול</h3>
 <div class="check guess" data-q="q-t4-p4"></div>
-<figure class="sim" data-sim="t4-ssto" data-locked-by="q-t4-p4"><figcaption>משגר של שלב אחד: איזה חלק ממנו דלק, איזה חלק מבנה, ומה נשאר למטען.</figcaption></figure>
+<figure class="sim" data-sim="t4-ssto" data-locked-by="q-t4-p4"><figcaption>משגר של שלב אחד, ששוקל 100 טון בהמראה: כמה מהם דלק (כתום) ומחמצן (כחול), כמה מבנה, ומה נשאר למטען.</figcaption></figure>
 <p class="try">נסו לבנות משגר של שלב אחד שמשאיר מקום למטען.</p>
 <p>מסלול נמוך דורש מהירות של כ-7.8 ק"מ בשנייה, אבל משגר צריך לתת יותר: בדרך הוא נלחם בכבידה ובאוויר, ובנושא הבא נראה שסך הכול צריך כ-9.4 ק"מ בשנייה.</p>
 <p>עם מנוע טוב של נפט וחמצן, מהירות פליטה ממוצעת של כ-3.3 ק"מ בשנייה, זה כמעט שלוש מהירויות פליטה. לפי משוואת הרקטה, 94% מהמשגר צריכים להיות דלק.</p>
@@ -2227,8 +2227,8 @@ main:focus{outline:none}
 
 <h3 id="t5-s1">למה שלבים</h3>
 <div class="check guess" data-q="q-t5-p2" data-pic="separation"></div>
-<figure class="sim" data-sim="t5-stages" data-locked-by="q-t5-p2"><figcaption>אותו שינוי מהירות, באותם מנועים ובאותו מבנה, בשלב אחד, בשניים ובשלושה. הגובה של כל משגר: כמה טונות הוא שוקל בהמראה לכל טון של מטען.</figcaption></figure>
-<p class="try">השוו בין שלב אחד, שניים ושלושה. איפה הקפיצה הגדולה?</p>
+<figure class="sim" data-sim="t5-stages" data-locked-by="q-t5-p2"><figcaption>אותם מנועים ואותו אחוז מבנה, בשלב אחד, בשניים ובשלושה. גובה המכלים: כמה דלק (כתום) ומחמצן (כחול) צריך לכל טון של מטען.</figcaption></figure>
+<p class="try">לחצו "שיגור" והשוו בין שלב אחד, שניים ושלושה. איפה הקפיצה הגדולה?</p>
 <p>מכל ריק הוא משקל מת. אחרי שרוב הדלק נשרף, המכלים הגדולים והמנועים הכבדים ממשיכים לטוס עם המשגר, וכל קילוגרם שלהם צריך לקבל את אותה מהירות כמו המטען.</p>
 <p>הפתרון של המהנדסים: לבנות את המשגר כערימה של רקטות, אחת מעל השנייה. כל רקטה כזאת נקראת <span class="term" data-term="stage">שלב</span>. כשהדלק של שלב נגמר, הוא <span class="term" data-term="stage-sep">נפרד ונופל</span>, והשלב הבא נדלק כשהוא דוחף משגר קל בהרבה.</p>
 <p>בשפה של משוואת הרקטה: לכל שלב יש יחס מסות משלו, ושינויי המהירות של השלבים מצטברים. השלב הראשון לא צריך להביא את עצמו למסלול. הוא רק צריך לתת חלק מהמהירות, ואז להיפרד.</p>
@@ -2259,7 +2259,7 @@ main:focus{outline:none}
 
 <h3 id="t5-s3">מסלול השיגור</h3>
 <div class="check guess" data-q="q-t5-p3"></div>
-<figure class="sim" data-sim="t5-ascent" data-locked-by="q-t5-p3"><figcaption>השלב הראשון של משגר לדוגמה. שנו את זווית ההטיה, והמסלול משתנה. "שיגור" מטיס את המשגר לאורכו. הצבע של המסלול: הלחץ של האוויר על המשגר, מצהוב (נמוך) דרך כתום לאדום (גבוה).</figcaption></figure>
+<figure class="sim" data-sim="t5-ascent" data-locked-by="q-t5-p3"><figcaption>השלב הראשון של משגר לדוגמה. גררו אותו או שנו את זווית ההטיה, ולחצו "שיגור". צבע המסלול: הלחץ של האוויר על המשגר, מצהוב (נמוך) דרך כתום לאדום (גבוה).</figcaption></figure>
 <p class="try">שגרו בלי הטיה, ואז עם 4 מעלות. מה השתבש בכל אחד?</p>
 <p>הרבה אנשים חושבים שמשגר עולה ישר למעלה עד החלל, ורק שם פונה הצידה. זה לא נכון. המשגר מתחיל לנטות כבר בשניות הראשונות.</p>
 <p>הוא צריך מהירות אופקית, וכל שנייה של טיפוס אנכי עולה לו בכבידה. מצד שני, באוויר הצפוף אי אפשר פשוט לטוס הצידה: משגר ארוך ודק שטס בזווית לזרם האוויר סופג כוחות צד שעלולים לשבור אותו.</p>
@@ -2276,7 +2276,7 @@ main:focus{outline:none}
 
 <h3 id="t5-s4">ניהוג: לכוון את הדחף</h3>
 <div class="check guess" data-q="q-t5-p4"></div>
-<figure class="sim" data-sim="t5-gimbal" data-locked-by="q-t5-p4"><figcaption>משגר באוויר. הקו המקווקו הכתום הוא הכיוון של הדחף: כשהוא עובר ליד מרכז הכובד, הוא מסובב את המשגר.</figcaption></figure>
+<figure class="sim" data-sim="t5-gimbal" data-locked-by="q-t5-p4"><figcaption>משגר בתוך האוויר. הקו המקווקו הכתום: כיוון הדחף. כשהוא עובר ליד מרכז הכובד ולא דרכו, הוא מסובב את המשגר. החץ הוורוד: האוויר, שדוחף את החרטום הצידה.</figcaption></figure>
 <p class="try">בחרו "אתם" ונסו לאזן את המשגר בעצמכם. כמה שניות החזקתם?</p>
 <p>משגר לא מתיישר מעצמו. מספיק שהדחף לא עובר בדיוק דרך מרכז הכובד שלו, או שרוח פוגעת בחרטום, והוא מתחיל להסתובב. באוויר זה מחמיר: במשגרים רבים הכוחות האווירודינמיים פועלים קרוב לחרטום, לפני מרכז הכובד, ולכן הם מגדילים כל סטייה.</p>
 <p>בלי שליטה פעילה, משגר עלול להתהפך תוך שניות. לכן <a class="sim-set" data-sim="t5-gimbal" data-state='{"who":"auto"}'>מתקנים את הכיוון כל הזמן</a>, כמו מי שמאזן מטאטא על כף היד.</p>
@@ -5328,7 +5328,7 @@ window.ApolloKitLand = [
    picture: hot is pale yellow, cooler is orange and red, and in thin air the plume turns pale. */
 (function () {
   'use strict';
-  var K = window.ApolloKit, H = window.HN02, R = window.Real, L = window.Lab, N = window.Nozzle = {}, D = Math.PI / 180;
+  var S = window.Sat3, K = window.ApolloKit, H = window.HN02, R = window.Real, L = window.Lab, N = window.Nozzle = {}, D = Math.PI / 180;
   N.G = 1.2;
 
   function sm(u) { u = u < 0 ? 0 : u > 1 ? 1 : u; return u * u * (3 - 2 * u); }
@@ -5373,6 +5373,20 @@ window.ApolloKitLand = [
   N.sheet = function (api, high, low, wide) { var a = !K.narrow() ? wide : window.innerHeight < window.innerWidth ? low : high; return L.canvas ? L.canvas(api, a) : api.canvas(a); };
   /* About 30 pictures a second are enough for a fire, and half the work for a phone. */
   N.beat = function (api, fn) { var acc = 0; api.loop(function (dt) { acc += Math.min(dt, 0.05); if (acc < 0.03) return; fn(acc); acc = 0; api.redraw(); }); };
+
+  /* ---- a round tank of glass on a small engine (campus/assets/ground/tank-engine.webp, rendered by tools/figures3d/tank.py) ---- */
+  /* metres in the picture: its axis from the left edge, its size, the middle of the ball, its radius, the sine of the look from above, the exit; cut = the height without the engine */
+  var TANK = N.TANK = { left: 0.3271, w: 0.6541, h: 1.4757, mid: 0.4141, r: 0.29, tilt: 0.1219, exit: 1.4513, re: 0.15, cut: 0.8344 };
+  /* the height of the liquid in a ball (0 to 1 of its diameter) when the share f of its volume is full */
+  N.level = function (f) { var a = 0, b = 1, i, m; for (i = 0; i < 24; i++) { m = (a + b) / 2; if (m * m * (3 - 2 * m) < f) a = m; else b = m; } return (a + b) / 2; };
+  /* liquid in a ball of radius r around (cx, cy), full to the share f. thick = nothing is seen through it; under = another liquid lies on it, so it has no free surface. */
+  N.liquid = function (ctx, cx, cy, r, f, col, thick, under) {
+    if (f <= 0) return;
+    var u = N.level(f) * 2 - 1, y = cy - u * r, q = r * Math.sqrt(Math.max(0, 1 - u * u)), g = ctx.createLinearGradient(cx - r, 0, cx + r, 0), c = [1, 3, 5].map(function (i) { return parseInt(col.slice(i, i + 2), 16); });
+    [[0, 'aa', 0.62], [0.3, 'e6', 1.06], [0.62, 'c4', 0.84], [1, '80', 0.46]].forEach(function (s) { g.addColorStop(s[0], thick ? 'rgb(' + c.map(function (v) { return Math.min(255, Math.round(v * s[2])); }).join(',') + ')' : col + s[1]); });
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.clip(); ctx.beginPath(); ctx.moveTo(cx - q, y); ctx.ellipse(cx, y, q, q * TANK.tilt, 0, Math.PI, 0, true); ctx.lineTo(cx + r, y + 2); ctx.lineTo(cx + r, cy + r); ctx.lineTo(cx - r, cy + r); ctx.lineTo(cx - r, y + 2); ctx.closePath(); ctx.fillStyle = g; ctx.fill();
+    if (!under) { ctx.beginPath(); ctx.ellipse(cx, y, q, q * TANK.tilt, 0, 0, 2 * Math.PI); ctx.fillStyle = col; ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fill(); } ctx.restore();
+  };
 
   /* ---- the fire ---- */
   var NO = 128, noise = null, waves = null;      // fine grain, and slow waves for the edge of the plume
@@ -5509,6 +5523,13 @@ window.ApolloKitLand = [
     if (up >= 1) return;
     air.width = Math.ceil(r.w * z); air.height = Math.ceil(r.h * z); var c = air.getContext('2d'); c.scale(z, z); low(c, { x: 0, y: 0, w: r.w, h: r.h }, hk, api);
     ctx.save(); ctx.globalAlpha = 1 - up; ctx.drawImage(air, r.x, r.y, air.width / z, air.height / z); ctx.restore();
+  };
+  /* The same for a sky that stays: painted once for its size, then only copied. Below 8 km. */
+  var kept = {};
+  N.stay = function (ctx, r, hk, api) {
+    var z = ctx.getTransform().a, im = S.shot('sky-low', function () { api.redraw(); }), key = [r.w, r.h, hk, z].join(); if (!im) return low(ctx, r, hk, api);
+    if (kept.key !== key) { var c = document.createElement('canvas'), q; c.width = Math.ceil(r.w * z); c.height = Math.ceil(r.h * z); q = c.getContext('2d'); q.scale(z, z); low(q, { x: 0, y: 0, w: r.w, h: r.h }, hk, api); kept = { key: key, c: c }; }
+    ctx.drawImage(kept.c, r.x, r.y, kept.c.width / z, kept.c.height / z);
   };
   function low(ctx, r, hk, api) {
     var dark = 1 - Math.exp(-hk / 11), ph = Math.max(r.h * 1.7, r.w * 851 / 760), g = ctx.createLinearGradient(0, r.y, 0, r.y + r.h); g.addColorStop(0, '#8DB6E8'); g.addColorStop(1, '#D3E3F4'); ctx.fillStyle = g; ctx.fillRect(r.x, r.y, r.w, r.h);
@@ -5682,9 +5703,7 @@ window.ApolloKitLand = [
   var K = window.ApolloKit, H = window.HN02, R = window.Real, N = window.Nozzle, sheet = N.sheet, beat = N.beat;
 
   /* ---- two engines with the same thrust, each with a tank of 100 kg: who empties it first, and what did the spacecraft get from each? ---- */
-  var TANK = { left: 0.3271, w: 0.6541, h: 1.4757, mid: 0.4141, r: 0.29, tilt: 0.1219, exit: 1.4513, re: 0.15 };       // metres in the picture tank-engine: its axis from the left edge, its size, the middle of the ball, its radius, the sine of the look from above, the exit
-  /* the height of the liquid in a ball (0 to 1 of its diameter) when the share f of its volume is full */
-  function level(f) { var a = 0, b = 1, i, m; for (i = 0; i < 24; i++) { m = (a + b) / 2; if (m * m * (3 - 2 * m) < f) a = m; else b = m; } return (a + b) / 2; }
+  var TANK = N.TANK;      // the glass tank of c0-nozzle.js
   Campus.sim('t2-twins', function (host, api) {
     var C = api.colors, cv = sheet(api, 1.15, 0.78, 0.52), t = 0, run = false, MP = 100, clock = 0, sh = N.bell(60), fl = N.flow(sh);
     var F = api.slider({ label: 'דחף (לשניהם)', min: 1, max: 1000, step: 1, value: 400, unit: 'ניוטון', digits: 0, onInput: reset });
@@ -5699,13 +5718,6 @@ window.ApolloKitLand = [
     function reset() { t = 0; run = false; api.redraw(); }
     function burn(isp) { return MP / (F.value / (isp * H.G0)); }       // seconds until the tank is empty
     beat(api, function (dt) { if (!run) return; clock += dt; t += dt * most() / 7; if (t >= most()) { t = most(); run = false; } });      // the longer burn plays in seven seconds
-    function liquid(ctx, cx, cy, r, f, col) {
-      if (f <= 0) return;
-      var u = level(f) * 2 - 1, y = cy - u * r, q = r * Math.sqrt(Math.max(0, 1 - u * u)), g = ctx.createLinearGradient(cx - r, 0, cx + r, 0);
-      g.addColorStop(0, col + 'aa'); g.addColorStop(0.3, col + 'e6'); g.addColorStop(0.62, col + 'c4'); g.addColorStop(1, col + '80');
-      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.clip(); ctx.beginPath(); ctx.moveTo(cx - q, y); ctx.ellipse(cx, y, q, q * TANK.tilt, 0, Math.PI, 0, true); ctx.lineTo(cx + r, y + 2); ctx.lineTo(cx + r, cy + r); ctx.lineTo(cx - r, cy + r); ctx.lineTo(cx - r, y + 2); ctx.closePath(); ctx.fillStyle = g; ctx.fill();
-      ctx.beginPath(); ctx.ellipse(cx, y, q, q * TANK.tilt, 0, 0, 2 * Math.PI); ctx.fillStyle = col; ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fill(); ctx.restore();
-    }
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, two = R.split(cv, 0.62, 0.60), tall = two[2], p = { x: 0, y: 0, w: two[0].w - (tall ? 0 : 8), h: two[0].h - (tall ? 8 : 0) }, b = two[1], both = [[ia.value, C.b, 0.75, 'כתום'], [ib.value, C.c, 0.25, 'ירוק']];
       ctx.clearRect(0, 0, w, h);
@@ -5716,7 +5728,7 @@ window.ApolloKitLand = [
           var T = burn(e[0]), left = Math.max(0, 1 - t / T), cx = p.x + p.w * e[2], cy = top + TANK.mid * s, on = run && left > 0, k = TANK.re * s / sh.re;
           if (on) { ctx.save(); ctx.translate(cx, top + TANK.exit * s - sh.L * k); ctx.rotate(Math.PI / 2); N.gas(ctx, { k: k, sh: sh, fl: fl, pc: 60000 / fl.pe, pa: 12000, t: clock, from: sh.L * k, end: p.y + p.h - (top + TANK.exit * s - sh.L * k), half: p.w * 0.25, tail: p.h - (top + TANK.exit * s) }); ctx.restore(); }
           ctx.fillStyle = 'rgba(8,12,22,0.55)'; ctx.beginPath(); ctx.arc(cx, cy, TANK.r * s, 0, 2 * Math.PI); ctx.fill();
-          liquid(ctx, cx, cy, TANK.r * s, left, e[1]);
+          N.liquid(ctx, cx, cy, TANK.r * s, left, e[1]);
           R.pic(ctx, 'tank-engine', { x: cx - TANK.left * s, y: top, w: TANK.w * s, h: TANK.h * s }, api);
           R.word(ctx, K.fmt(e[0]) + ' שניות', cx, 13, e[1], K.LABEL, true);
           R.word(ctx, K.fmt(MP * left, 0) + ' ק"ג', cx, cy - TANK.r * s * 0.45, '#FFFFFF', K.LABEL, true);
@@ -6100,6 +6112,425 @@ window.ApolloKitLand = [
       [0, 1000, 2000, 3000, 4000, 5000].forEach(function (v) { K.text(ctx, K.fmt(v / 1000), K.clamp(P.X(v), gx0 + 4, gx1 - 4), gy + 17, C.muted, K.NUMS); });
       K.text(ctx, 'ק"מ בשנייה', (gx0 + gx1) / 2, gy + 31, C.muted, K.NUMS, 'center', true);
       out.set('מהירות פליטה אידאלית: <b>' + K.fmt(ve, 0) + ' מ/ש</b>, דחף סגולי של כ-<b>' + K.fmt(ve / H.G0, 0) + ' שניות</b>.' + (cur ? ' במנועים אמיתיים עם ' + GAS[cur][0] + ': ' + GAS[cur][4] + ' שניות בריק.' : ' מהירות הפליטה גדלה כמו השורש של הטמפרטורה חלקי המסה המולקולרית.'));
+    });
+  });
+})();
+
+/* c4-launcher.js */
+/* A launcher made of real parts (campus/assets/ground/launcher-parts.webp, rendered by tools/figures3d/launcher.py): a demonstration makes every stage as high as it needs, looks into its tanks and lets it go.
+   x = the axis of the launcher and y = down, both in pixels as on the canvas; k = pixels in a metre. The body is 3.66 m wide. */
+(function () {
+  'use strict';
+  var K = window.ApolloKit, H = window.HN02, S = window.Sat3, N = window.Nozzle, V = window.Launcher = { R: 1.83, WINDOW: 1.47 };
+  /* where each part stands in the picture (pixels), and what it holds in its own metres: left, right, bottom, top (atlas.py prints this line) */
+  var AT = { skin: [426, 312, 218, 168, -1.95, 1.95, 0.0, 3.0], open: [648, 312, 218, 168, -1.95, 1.95, 0.0, 3.0], dome: [666, 523, 179, 63, -1.6, 1.6, -0.02, 1.1], skirt: [222, 523, 218, 92, -1.95, 1.95, 0.0, 1.65], nine: [444, 523, 218, 76, -1.95, 1.95, -1.25, 0.1], inter: [0, 523, 218, 123, -1.95, 1.95, 0.0, 2.2], big: [271, 312, 151, 179, -1.35, 1.35, -2.65, 0.55], vac: [0, 312, 151, 207, -1.35, 1.35, -3.7, 0.0], nose: [0, 0, 246, 308, -2.2, 2.2, 0.0, 5.5], bay: [250, 0, 246, 308, -2.2, 2.2, 0.0, 5.5], sat: [155, 312, 112, 182, -1.0, 1.0, 0.0, 3.25], pad: [500, 0, 358, 258, -3.2, 3.2, -2.9, 1.7] };
+  /* heights in metres: what stands under the tanks of the first stage, the ring between two stages, the nose; where the satellite stands in the nose */
+  V.FOOT = 1.65; V.BELLS = 1.25; V.RING = 2.2; V.NOSE = 5.42; V.FLOOR = 1.05;
+  V.sheet = function (api) { return S.shot('launcher-parts', function () { api.redraw(); }); };
+  /* one part, its own zero at (x, y) */
+  V.put = function (ctx, im, p, x, y, k) { var a = AT[p]; ctx.drawImage(im, a[0], a[1], a[2], a[3], x + a[4] * k, y - a[7] * k, (a[5] - a[4]) * k, (a[7] - a[6]) * k); };
+  /* the body from yb up to yt, closed ('skin') or opened ('open'): the same piece again and again */
+  V.body = function (ctx, im, p, x, yb, yt, k) {
+    var y, a = AT[p], step = 3 * k; if (yb - yt < 0.5) return; ctx.save(); ctx.beginPath(); ctx.rect(x - 2 * k, yt, 4 * k, yb - yt); ctx.clip();
+    for (y = yb; y > yt; y -= step) ctx.drawImage(im, a[0], a[1] + 1, a[2], a[3] - 2, x + a[4] * k, y - step - 0.4, (a[5] - a[4]) * k, step + 0.8); ctx.restore();
+  };
+  /* liquid behind the window of a tank, from yb up to y: a cylinder that light meets from the left */
+  V.liquid = function (ctx, x, yb, y, k, col) {
+    if (yb - y < 0.4) return; var r = V.WINDOW * k, g = ctx.createLinearGradient(x - r, 0, x + r, 0), c = hex(col);
+    [[0, 0.46], [0.24, 1.0], [0.42, 1.12], [0.74, 0.74], [1, 0.40]].forEach(function (q) { g.addColorStop(q[0], 'rgba(' + c.map(function (v) { return Math.min(255, Math.round(v * q[1])); }).join(',') + ',0.90)'); });
+    ctx.save(); ctx.fillStyle = g; ctx.fillRect(x - r, y, 2 * r, yb - y); ctx.fillStyle = 'rgba(' + c.map(function (v) { return Math.round(v + (255 - v) * 0.6); }).join(',') + ',0.95)'; ctx.fillRect(x - r, y, 2 * r, Math.max(0.8, k * 0.09)); ctx.restore();
+  };
+  function hex(c) { return [1, 3, 5].map(function (i) { return parseInt(c.slice(i, i + 2), 16); }); }
+  /* An opened stage from yb up to yt: below the fuel (the share `low` of the height), above it the oxygen. full = how full both are, 0 to 1. */
+  V.tanks = function (ctx, im, x, yb, yt, k, full, low, cf, co) {
+    var h = yb - yt, cap = 1.06 * k; V.body(ctx, im, 'open', x, yb, yt, k); if (h < 2) return;
+    if (h < 3.4 * cap) { V.liquid(ctx, x, yb, yb - h * low * full, k, cf); V.liquid(ctx, x, yb - h * low, yb - h * (low + (1 - low) * full), k, co); return; }     // too low for the ends of the tanks
+    var ym = yb - (h - cap) * low, top = yt + cap; ctx.save(); ctx.beginPath(); ctx.rect(x - V.WINDOW * k, yt - 1, 2 * V.WINDOW * k, h + 1); ctx.clip();
+    V.liquid(ctx, x, yb, yb - (yb - ym) * full, k, cf); V.liquid(ctx, x, ym, ym - (ym - top) * full, k, co); V.put(ctx, im, 'dome', x, ym, k); V.put(ctx, im, 'dome', x, top, k); ctx.restore();
+  };
+  /* The part of the fuel in the mass that burns: kerosene and oxygen 1 : 2.6, methane 1 : 3.6, hydrogen 1 : 6, by the specific impulse that each of them gives. */
+  V.low = function (isp) { return K.clamp(0.28 - (isp - 340) / 110 * 0.135, 0.145, 0.28); };
+  /* fire that leaves an engine whose exit is `wide` pixels wide at (x, y), straight down (or turned by a); air = the pressure outside in Pa */
+  var SH = null, FL = null;
+  V.fire = function (ctx, x, y, wide, len, t, air, a, glow) {
+    if (!SH) { SH = N.bell(16); FL = N.flow(SH); } var k = wide / 2 / SH.re, pe = Math.max(9000, 0.86 * air), thin = 1 - Math.min(1, air / 30000);     // in thin air the fire opens, up to 2.3 times the exit
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 2 + (a || 0)); ctx.translate(-SH.L * k, 0); N.gas(ctx, { k: k, sh: SH, fl: FL, pc: pe / FL.pe, pa: Math.max(air, 900), t: t, from: SH.L * k - 1, end: SH.L * k + len, tail: len, half: wide * (0.85 + 1.35 * thin), glow: glow == null ? 1 : glow }); ctx.restore();
+  };
+  /* A whole small launcher, len pixels long from the engines to the nose, turned by dir (0 = up): painted once for each size. It takes the place of the flat one of 00-kit.js. */
+  var flat = H.rocket, small = {};
+  /* A closed launcher that stands at (x, y), with tanks of a and b metres. Its engines are apart: nine of them, or one that tilts. */
+  V.ship = function (ctx, im, x, y, k, a, b) {
+    var u = y - V.FOOT * k; V.put(ctx, im, 'skirt', x, y, k); V.body(ctx, im, 'skin', x, u + 0.3, u - a * k, k); u -= a * k; V.put(ctx, im, 'inter', x, u, k); u -= V.RING * k; V.body(ctx, im, 'skin', x, u + 0.3, u - b * k, k); V.put(ctx, im, 'nose', x, u - b * k, k);
+  };
+  V.tall = function (a, b) { return V.FOOT + a + V.RING + b + V.NOSE; };
+  V.LONG = V.BELLS + V.tall(9, 5);
+  V.whole = function (ctx, im, x, y, k) { V.put(ctx, im, 'nine', x, y, k); V.ship(ctx, im, x, y, k, 9, 5); };
+  H.rocket = function (ctx, x, y, len, C, dir, flame) {
+    var im = S.shot('launcher-parts'); if (!im) return flat(ctx, x, y, len, C, dir, flame);
+    var z = 4, n = Math.round(len), c = small[n], w = len * 4.6 / V.LONG, cx, q;
+    if (!c) { c = small[n] = document.createElement('canvas'); c.width = Math.ceil(w * z * 2); c.height = Math.ceil(len * z * 2); cx = c.getContext('2d'); cx.imageSmoothingQuality = 'high'; q = len * z * 2 / V.LONG; V.whole(cx, im, c.width / 2, c.height - V.BELLS * q, q);
+      var c2 = document.createElement('canvas'); c2.width = Math.ceil(w * z); c2.height = Math.ceil(len * z); cx = c2.getContext('2d'); cx.imageSmoothingQuality = 'high'; cx.drawImage(c, 0, 0, c2.width, c2.height); c = small[n] = c2; }
+    ctx.save(); ctx.translate(x, y); ctx.rotate(dir || 0);
+    if (flame) { var fl = len * 0.62 * flame, g = ctx.createLinearGradient(0, len / 2, 0, len / 2 + fl), b = w * 0.34; g.addColorStop(0, '#FFF3D0'); g.addColorStop(0.25, '#FFC766'); g.addColorStop(0.6, 'rgba(240,120,40,0.75)'); g.addColorStop(1, 'rgba(200,60,16,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-b, len / 2 - 1); ctx.lineTo(b, len / 2 - 1); ctx.quadraticCurveTo(b * 1.15, len / 2 + fl * 0.5, 0, len / 2 + fl); ctx.quadraticCurveTo(-b * 1.15, len / 2 + fl * 0.5, -b, len / 2 - 1); ctx.fill(); }
+    ctx.imageSmoothingQuality = 'high'; ctx.drawImage(c, -w / 2, -len / 2, w, len); ctx.restore();
+  };
+})();
+
+/* c4-topic-04.js */
+/* Topic 4 of this chapter with real bodies: a launcher that throws its propellant portion by portion, the tank of a satellite with a layer for every manoeuvre, and what is left of 100 tonnes when the propellant is gone.
+   The launcher is put together from rendered parts (c4-launcher.js), the glass tank is in c0-nozzle.js, the numbers come from 00-kit.js. */
+(function () {
+  'use strict';
+  var K = window.ApolloKit, H = window.HN02, L = window.Lab, R = window.Real, S = window.Sat3, N = window.Nozzle, V = window.Launcher;
+
+  /* ---- a launcher that throws its propellant in equal portions: what does each of them add? ---- */
+  Campus.sim('t4-chunks', function (host, api) {
+    var C = api.colors, cv = N.sheet(api, 0.92, 0.7, 0.5), t = 0, run = false, gone = null;      // gone: how many portions are burnt; null = before the launch, all the bars are shown
+    var sn = api.slider({ label: 'מספר המנות', min: 1, max: 40, step: 1, value: 5, unit: '', digits: 0, onInput: stand });
+    var sf = api.slider({ label: 'חלק הדלק במסה', min: 10, max: 95, step: 5, value: 80, unit: '%', digits: 0, onInput: stand });
+    var sc = api.slider({ label: 'מהירות הפליטה', min: 1000, max: 4500, step: 100, value: 3000, unit: 'מ/ש', digits: 0, onInput: stand });
+    api.button('הדלקה', function () { t = 0; gone = H.STILL ? sn.value : 0; run = !H.STILL; api.redraw(); });
+    var out = api.readout();
+    api.note('הרקטה זורקת את הדלק שלה במנות שוות, כל מנה במהירות הפליטה. כל עמודה: כמה מהירות הוסיפה מנה אחת. הקו המקווקו: הסכום כשהמנות קטנות מאוד, כלומר משוואת הרקטה.');
+    function stand() { t = 0; run = false; gone = null; api.redraw(); }
+    api.onState(function (s) { if (s.n) sn.set(s.n); if (s.f) sf.set(s.f); if (s.c) sc.set(s.c); stand(); if (s.at) { t = s.at * sn.value * beat(); gone = burnt(); } });      // at: a moment, as a part of the whole burn
+    /* one portion: a short burst, then a rest until the next one; all of them take about five seconds */
+    function beat() { return K.clamp(5 / sn.value, 0.12, 0.9); }
+    function burst() { return Math.min(0.42, beat()); }
+    function burnt() { var j = Math.floor(t / beat()), u = Math.min(1, (t - j * beat()) / burst()); return Math.min(sn.value, j + N.smooth(u)); }
+    api.loop(function (dt) { if (!run) return; t += Math.min(dt, 0.05); gone = burnt(); if (gone >= sn.value) run = false; api.redraw(); });
+    var at = { x: 0, k: 6, yb: 1, top: 0 };      // where the tank stands on the page
+    var hand = api.grab(cv, [{ at: function () { return [at.x + V.WINDOW * at.k, at.yb - (at.yb - at.top) * (1 - (gone || 0) / sn.value)]; },
+      set: function (x, y) { run = false; t = 0; gone = sn.value * (1 - K.clamp((at.yb - y) / (at.yb - at.top), 0, 1)); api.redraw(); } }], { hint: 'גררו את מפלס הדלק' });
+    api.onDraw(function () {
+      var ctx = cv.ctx, w = cv.w, h = cv.h, n = sn.value, f = sf.value / 100, c = sc.value, dm = f / n, m = 1, j, tot = 0, gains = [], ideal = c * Math.log(1 / (1 - f)), q = gone == null ? n : gone, im = V.sheet(api);
+      for (j = 0; j < n; j++) { gains.push(c * dm / m); tot += gains[j]; m -= dm; }
+      function col(i) { return i === 0 ? C.c : i === n - 1 ? C.you : C.b; }      // the first portion, the last one, and those between them: in the tank as in the bars
+      ctx.clearRect(0, 0, w, h); ctx.imageSmoothingQuality = 'high';
+      /* the launcher: the higher its tank, the larger the part of the propellant in its mass */
+      var k = K.clamp(h * 0.0245, 5.6, 11), x = Math.max(3.4 * k, w * (w < 520 ? 0.11 : 0.12)), y1 = h - 2.9 * k, base = y1 - V.BELLS * k, yb = base - V.FOOT * k, yt = yb - (yb - V.NOSE * k - 10) * f, top = yt + 1.06 * k, left = n - (gone || 0), down = 46 * k * t * t;
+      at = { x: x, k: k, yb: yb, top: top };
+      if (im) {
+        if (down < h) V.put(ctx, im, 'pad', x, y1 + down, k);
+        if (t > 0 && gone < n && t - Math.floor(t / beat()) * beat() < burst()) V.fire(ctx, x, y1, 3.1 * k, 9 * k, t, 40000);
+        V.put(ctx, im, 'nine', x, base, k); V.put(ctx, im, 'skirt', x, base, k); V.body(ctx, im, 'open', x, yb + 0.3, yt, k);
+        for (j = 0; j < n; j++) { var lo = n - 1 - j, up = Math.min(left, lo + 1); if (up > lo) V.liquid(ctx, x, yb - (yb - top) * lo / n, yb - (yb - top) * up / n, k, col(j)); }
+        ctx.save(); ctx.beginPath(); ctx.rect(x - V.WINDOW * k, yt - 1, 2 * V.WINDOW * k, yb - yt + 1); ctx.clip(); V.put(ctx, im, 'dome', x, top, k); ctx.restore();
+        V.put(ctx, im, 'bay', x, yt + 0.3, k); V.put(ctx, im, 'sat', x, yt - V.FLOOR * k, k);
+      }
+      /* the bars: every one begins where the one before it ended */
+      var o = { x0: x + 2 * k + 26, x1: w - 10, y0: 12, y1: h - 38 }, P = H.plot({ x0: o.x0, x1: o.x1, y0: o.y0, y1: o.y1, xmin: 0, xmax: n, ymin: 0, ymax: Math.max(ideal, tot) * 1.12 }), sum = 0, bw = (o.x1 - o.x0) / n, pad = Math.min(bw * 0.12, 8);
+      K.line(ctx, o.x0, o.y1 + 0.5, o.x1, o.y1 + 0.5, C.line, 1.5);
+      for (j = 0; j < n && j < q; j++) {
+        var g = gains[j] * Math.min(1, q - j), ya = P.Y(sum), yz = P.Y(sum + g);
+        if (n < 13 && j + 1 < q) K.line(ctx, P.X(j + 1) - pad, yz, P.X(j + 1) + pad, yz, C.muted, 1);
+        L.round(ctx, P.X(j) + pad, yz, bw - 2 * pad, Math.max(0.5, ya - yz), Math.min(3, (ya - yz) / 2, bw / 4), col(j)); sum += g;
+      }
+      K.line(ctx, o.x0, P.Y(ideal), o.x1, P.Y(ideal), C.text, 1.5, [5, 4]);
+      K.text(ctx, 'משוואת הרקטה: ' + K.fmt(ideal, 0) + ' מ/ש', o.x1, P.Y(ideal) - 10, C.text, K.SMALL, 'right', true);
+      function plus(v) { return R.lr('+' + K.fmt(v, 0)) + ' מ/ש'; }
+      K.text(ctx, n > 1 ? 'מנה ראשונה' : 'מנה אחת', o.x0, o.y1 + 14, C.c, K.SMALL, 'left', true); if (q > 0) K.text(ctx, plus(gains[0] * Math.min(1, q)), o.x0, o.y1 + 30, C.c, K.SMALL, 'left', true);
+      if (n > 1) { K.text(ctx, 'מנה אחרונה', o.x1, o.y1 + 14, C.you, K.SMALL, 'right', true); if (q > n - 1) K.text(ctx, plus(gains[n - 1] * Math.min(1, q - n + 1)), o.x1, o.y1 + 30, C.you, K.SMALL, 'right', true); }
+      hand.paint(ctx);
+      out.set('סך הכול <b>' + K.fmt(tot, 0) + ' מ/ש</b> ב-' + n + ' מנות' + (n > 1 ? '. המנה הראשונה הוסיפה ' + K.fmt(gains[0], 0) + ' מ/ש והאחרונה ' + K.fmt(gains[n - 1], 0) + ', פי ' + K.fmt(gains[n - 1] / gains[0], 1) : '') + '. משוואת הרקטה נותנת ' + K.fmt(ideal, 0) + ' מ/ש.');
+    });
+  });
+
+  /* ---- the tank of a satellite: a layer of propellant for every manoeuvre of its life, the first one on top ---- */
+  var MISSION = {
+    leo: { name: 'לוויין צילום, 700 ק"מ', items: [['תיקון אחרי ההפרדה', 30, 0], ['שמירה על המסלול', 2, 1], ['התחמקות מפסולת', 1, 1], ['פינוי בסוף החיים', 120, 0]], dry: 400, years: 7 },
+    geo: { name: 'לוויין תקשורת גאוסטציונרי', items: [['מ-GTO ל-GEO', 1500, 0], ['תחזוקת עמדה', 50, 1], ['מסלול קברות', 11, 0]], dry: 2000, years: 15 }
+  };
+  var PROP = [['הידרזין', 220], ['דו-רכיבי', 320], ['חשמלי (הול)', 1600]], FILL = 0.94;      // a little gas stays above the liquid
+  Campus.sim('t4-budget', function (host, api) {
+    var C = api.colors, cv = N.sheet(api, 0.82, 0.72, 0.46), mis = 'leo', eng = 0, T = N.TANK;
+    var pm = api.choice({ label: 'המשימה', options: [{ value: 'leo', label: 'צילום, מסלול נמוך' }, { value: 'geo', label: 'תקשורת, GEO' }], value: 'leo', onChange: function (v) { mis = v; sd.set(MISSION[v].dry); sy.set(MISSION[v].years); } });
+    var pe = api.choice({ label: 'מנוע', options: PROP.map(function (p, k) { return { value: k, label: p[0] }; }), value: 0, onChange: function (v) { eng = v; } });
+    var sd = api.slider({ label: 'מסה יבשה', min: 50, max: 4000, step: 50, value: 400, unit: 'ק"ג', digits: 0 });
+    var sy = api.slider({ label: 'שנות פעולה', min: 1, max: 20, step: 1, value: 7, unit: 'שנים', digits: 0 });
+    var out = api.readout();
+    api.note('מחשבים מהסוף להתחלה: בסוף החיים נשארת המסה היבשה. כל תמרון, מהאחרון לראשון, מוסיף את הדלק שלו, וגם את הדלק שנדרש כדי להאיץ את הדלק של התמרונים שאחריו. המספרים טיפוסיים, לא של לוויין מסוים.');
+    api.onState(function (s) { if (s.mis) pm.set(s.mis); if (s.e != null) pe.set(s.e); if (s.dry) sd.set(s.dry); if (s.y) sy.set(s.y); });
+    api.onDraw(function () {
+      var ctx = cv.ctx, w = cv.w, h = cv.h, M = MISSION[mis], c = H.cOf(PROP[eng][1]), m = sd.value, parts = [], j, dvTot = 0, COL = [C.b, C.c, C.d, C.e];
+      for (j = M.items.length - 1; j >= 0; j--) {
+        var it = M.items[j], dv = it[2] ? it[1] * sy.value : it[1], add = m * (Math.exp(dv / c) - 1);
+        parts.unshift({ name: it[0], dv: dv, kg: add, after: m - sd.value, col: COL[M.items.length - 1 - j] }); m += add; dvTot += dv;      // after: the propellant of the later manoeuvres, which lies below
+      }
+      var prop = m - sd.value, im = S.shot('tank-engine', function () { api.redraw(); });
+      ctx.clearRect(0, 0, w, h); ctx.imageSmoothingQuality = 'high';
+      /* the tank */
+      var yz = h - 58, s = Math.min((yz - 4) / T.cut, w * 0.44 / T.w), r = T.r * s, top = (yz + 4 - T.cut * s) / 2, both = Math.min(w - 8, T.w * s + 330), cx = (w - both) / 2 + T.left * s, cy = top + T.mid * s;
+      ctx.fillStyle = 'rgba(8,12,22,0.55)'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.fill();
+      parts.forEach(function (p, i) { N.liquid(ctx, cx, cy, r, FILL * (p.after + p.kg) / prop, p.col, true, i > 0); });
+      if (im) ctx.drawImage(im, 0, 0, im.width, im.height * T.cut / T.h, cx - T.left * s, top, T.w * s, T.cut * s);
+      /* the names, each with a line to its layer: the first manoeuvre on top */
+      var x1 = (w + both) / 2, big = w >= 520, gap = Math.min(big ? 58 : 44, (yz - 8) / parts.length), ys = parts.map(function (p) { return cy + r * (1 - 2 * N.level(FILL * (p.after + p.kg / 2) / prop)); }), lo = 14, hi = yz - 20;
+      for (j = 0; j < ys.length; j++) ys[j] = Math.max(ys[j], j ? ys[j - 1] + gap : lo);
+      for (j = ys.length - 1; j >= 0; j--) ys[j] = Math.min(ys[j], j < ys.length - 1 ? ys[j + 1] - gap : hi);
+      parts.forEach(function (p, i) {
+        var yl = cy + r * (1 - 2 * N.level(FILL * (p.after + p.kg / 2) / prop)), half = Math.sqrt(Math.max(0, r * r - (yl - cy) * (yl - cy))), xa = cx + half * 0.86, xb = cx + T.left * s + 12, y = ys[i];
+        ctx.font = K.LABEL; var xt = x1 - ctx.measureText(p.name).width - 8;
+        ctx.save(); ctx.strokeStyle = p.col; ctx.fillStyle = p.col; ctx.lineWidth = 1.6; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(xa, yl); ctx.lineTo(Math.min(xb, xt - 6), y); ctx.lineTo(xt, y); ctx.stroke(); ctx.beginPath(); ctx.arc(xa, yl, 2.6, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+        K.text(ctx, p.name, x1, y, C.text, K.LABEL, 'right', true); K.text(ctx, K.fmt(p.dv, 0) + ' מ/ש, ' + H.mass(p.kg) + ' דלק', x1, y + 17, C.muted, K.SMALL, 'right', true);
+      });
+      /* the same propellant beside the satellite itself, on one scale */
+      var yb = h - 18, bh = 12, W = w - 8, d = W * sd.value / m, xr = w - 4 - d;
+      L.round(ctx, xr, yb, d, bh, 3, C.a); parts.slice().reverse().forEach(function (p) { var pw = W * p.kg / m; if (pw > 0.3) H.rect(ctx, xr - pw, yb, pw + 0.4, bh, p.col); xr -= pw; });
+      K.text(ctx, 'הלוויין היבש: ' + H.mass(sd.value), w - 4, yb - 12, C.a, K.SMALL, 'right', true); K.text(ctx, 'כל הדלק: ' + H.mass(prop), 4, yb - 12, C.text, K.SMALL, 'left', true);
+      out.set(M.name + ', ' + sy.value + ' שנים, ' + PROP[eng][0] + ': תקציב של <b>' + K.fmt(dvTot, 0) + ' מ/ש</b> דורש <b>' + H.mass(prop) + '</b> דלק, ' + K.fmt(prop / m * 100, 0) + '% ממסת השיגור.' + (eng === 2 ? ' מנוע חשמלי צריך גם הספק, ותמרונים גדולים לוקחים איתו חודשים.' : ''));
+    });
+  });
+
+  /* ---- one stage alone: what is left of 100 tonnes when the propellant is gone ---- */
+  Campus.sim('t4-ssto', function (host, api) {
+    var C = api.colors, cv = N.sheet(api, 0.9, 0.7, 0.5);
+    var sd = api.slider({ label: 'שינוי מהירות נדרש', min: 6000, max: 12000, step: 100, value: 9400, unit: 'מ/ש', digits: 0 });
+    var si = api.slider({ label: 'דחף סגולי ממוצע', min: 250, max: 470, step: 5, value: 340, unit: 'שניות', digits: 0 });
+    var ss = api.slider({ label: 'מבנה: מכלים ומנועים', min: 3, max: 15, step: 1, value: 8, unit: '%', digits: 0 });
+    var out = api.readout();
+    api.note('המבנה כאן הוא כל מה שאינו דלק ואינו מטען: מכלים, מנועים, צנרת ומחשבים, כאחוז מהדלק והמבנה יחד. גובה המכלים מראה כמה מתוך 100 הטונות הם דלק ומחמצן. מכלי מימן גדולים וכבדים יותר, כי המימן קל ונפחי.');
+    api.onState(function (s) { if (s.dv) sd.set(s.dv); if (s.isp) si.set(s.isp); if (s.s) ss.set(s.s); });
+    function payload(dv, isp, eps) { var R = H.massRatio(dv, H.cOf(isp)), mp = 1 - 1 / R, ms = eps / (1 - eps) * mp; return { mp: mp, ms: ms, pl: 1 / R - ms }; }
+    api.onDraw(function () {
+      var ctx = cv.ctx, w = cv.w, h = cv.h, r = payload(sd.value, si.value, ss.value / 100), im = V.sheet(api), bad = C.bad || C.d, dim = C.text.slice(0, 7) + '66';
+      var k = K.clamp(h * 0.0245, 5.6, 11), x = Math.max(3.4 * k, w * (w < 520 ? 0.12 : 0.15)), y1 = h - 2.9 * k, base = y1 - V.BELLS * k, yb = base - V.FOOT * k, yt = yb - (yb - V.NOSE * k - 10) * r.mp;
+      ctx.clearRect(0, 0, w, h); ctx.imageSmoothingQuality = 'high';
+      if (im) {
+        V.put(ctx, im, 'pad', x, y1, k); V.put(ctx, im, 'nine', x, base, k); V.put(ctx, im, 'skirt', x, base, k); V.tanks(ctx, im, x, yb + 0.3, yt, k, 1, V.low(si.value), C.b, C.a);
+        V.put(ctx, im, 'bay', x, yt + 0.3, k); if (r.pl > 0) V.put(ctx, im, 'sat', x, yt - V.FLOOR * k, k);
+      }
+      /* what the 100 tonnes are made of. The bars grow from the right, both on one scale. */
+      var s = K.clamp(h / 250, 0.9, 1.5), x0 = x + 2 * k + 20, x1 = w - 8, W = x1 - x0, left = 100 * (1 - r.mp), dry = 100 * r.ms, full = Math.max(10, 1.12 * Math.max(left, dry)), y = 14 * s, bx = x + 2 * k + 6, ym = 42 * s;
+      function ton(v) { return K.fmt(v, 1) + ' טון'; }
+      function row(name, value, yy, col) { K.text(ctx, name, x1, yy, C.muted, K.SMALL, 'right', true); K.text(ctx, value, x0, yy, col || C.text, K.LABEL, 'left', true); }
+      K.text(ctx, 'מתוך 100 טון בהמראה', x1, y, C.text, K.LABEL, 'right', true);
+      ctx.save(); ctx.strokeStyle = C.muted; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(bx, yt + 1); ctx.lineTo(bx + 5, yt + 1); ctx.lineTo(bx + 5, yb - 1); ctx.lineTo(bx, yb - 1); ctx.moveTo(bx + 5, Math.max(yt + 1, ym)); ctx.lineTo(x0 - 3, Math.max(yt + 1, ym)); ctx.stroke(); ctx.restore();
+      row('דלק ומחמצן', ton(100 * r.mp), ym);
+      function bar(yy, a, b, col) { var g = x1 - W * a / full, q = x1 - W * b / full; if (g - q > 0.6) L.round(ctx, q, yy, g - q, 13, 3, col); }
+      var ya = 78 * s, yc = 124 * s, m = Math.min(left, dry);
+      row('נשאר לכל השאר', ton(left), ya); bar(ya + 11, 0, m, dim); if (r.pl > 0) bar(ya + 11, m, left, C.you);
+      row('המכלים והמנועים', ton(dry), yc); bar(yc + 11, 0, m, dim); if (r.pl <= 0) bar(yc + 11, m, dry, bad);
+      var xm = x1 - W * m / full; [[ya + 7, yc - 10], [yc + 8, yc + 28]].forEach(function (q) { K.line(ctx, xm, q[0], xm, q[1], C.muted, 1.2, [4, 4]); });      // it leaves the name of the second bar alone
+      K.text(ctx, r.pl > 0 ? 'למטען נשארים ' + ton(100 * r.pl) : 'חסרים ' + ton(-100 * r.pl) + ', גם בלי מטען', x1, yc + 46, r.pl > 0 ? C.you : bad, K.LABEL, 'right', true);
+      out.set(r.pl > 0 ? 'דלק ' + K.fmt(r.mp * 100, 1) + '%, מבנה ' + K.fmt(r.ms * 100, 1) + '%, ונשארים <b>' + K.fmt(r.pl * 100, 1) + '%</b> למטען.' : 'הדלק והמבנה לבדם כבר כבדים מדי: <b>הרקטה לא מגיעה</b>, גם בלי מטען בכלל. חסרים ' + K.fmt(-r.pl * 100, 1) + '% מהמסה.');
+    });
+  });
+})();
+
+/* c5-topic-05.js */
+/* Topic 5 of this chapter with a real launcher: one, two and three stages that carry the same payload into orbit, the way up of a first stage, and an engine that tilts to hold the direction.
+   The launcher is put together from rendered parts (c4-launcher.js), the fire is painted by c0-nozzle.js, the numbers come from 00-kit.js. Fact log: plan/01-sources.md. */
+(function () {
+  'use strict';
+  var K = window.ApolloKit, H = window.HN02, L = window.Lab, R = window.Real, N = window.Nozzle, V = window.Launcher, D2R = Math.PI / 180;
+
+  /* ---- one, two or three stages: launch mass for every tonne of payload, and what happens on the way ---- */
+  /* Payload share of one stage that gives dv with exhaust speed c, when its structure is eps of (structure + propellant). */
+  function share(dv, c, eps) { var R = Math.exp(dv / c); return 1 / R - eps / (1 - eps) * (1 - 1 / R); }
+  /* The stack of n equal stages. Returns null when it cannot reach, else { m0, stages: [{ prop, dry }] } per tonne of payload, bottom stage first. */
+  function stack(n, dv, isp, eps) {
+    var c = H.cOf(isp), x = share(dv / n, c, eps), k, top = 1, st = [];
+    if (x <= 0) return null;
+    for (k = 0; k < n; k++) { var m0 = top / x, R = Math.exp(dv / n / c), prop = m0 * (1 - 1 / R), dry = eps / (1 - eps) * prop; st.unshift({ prop: prop, dry: dry }); top = m0; }
+    return { m0: top, stages: st };
+  }
+  var FULL = 120, TIME = 8, REST = 0.55;      // a heavier launcher is drawn at the full height; seconds of the flight; seconds between two stages
+  Campus.sim('t5-stages', function (host, api) {
+    var C = api.colors, cv = N.sheet(api, 1.02, 0.74, 0.54), t = 0, run = false, clock = 0;
+    var sd = api.slider({ label: 'שינוי מהירות עד המסלול', min: 7000, max: 12000, step: 100, value: 9400, unit: 'מ/ש', digits: 0, onInput: stand });
+    var si = api.slider({ label: 'דחף סגולי ממוצע', min: 250, max: 460, step: 5, value: 340, unit: 'שניות', digits: 0, onInput: stand });
+    var ss = api.slider({ label: 'מבנה: מכלים ומנועים', min: 3, max: 15, step: 1, value: 8, unit: '% מכל שלב', digits: 0, onInput: stand });
+    api.button('שיגור', function () { t = H.STILL ? TIME + 2 : 0.001; run = !H.STILL; api.redraw(); });
+    var out = api.readout();
+    api.note('גובה המכלים מראה כמה דלק (כתום) ומחמצן (כחול) צריך לכל טון של מטען. החרטום והמנועים לא בקנה מידה, ומשגר שלא מגיע למסלול מצויר בגובה המלא. כל השלבים כאן זהים בדחף הסגולי ובאחוז המבנה, וכל אחד נותן חלק שווה משינוי המהירות.');
+    function stand() { t = 0; run = false; api.redraw(); }
+    api.onState(function (s) { if (s.dv) sd.set(s.dv); if (s.isp) si.set(s.isp); if (s.s) ss.set(s.s); stand(); if (s.at) t = s.at; });
+    api.loop(function (dt) { if (!run) return; clock += Math.min(dt, 0.05); if (clock < 0.03) return; t += clock; clock = 0; if (t > TIME + 1.5) run = false; api.redraw(); });
+
+    /* The three launchers as they stand on the page: k = pixels in a metre of the body, every tank as high as its propellant is heavy */
+    function plan() {
+      var h = cv.h, k = K.clamp(h * 0.0245, 5.6, 11), y1 = h - 2.9 * k, base = y1 - V.BELLS * k, eps = ss.value / 100, c = H.cOf(si.value), px = 1e9;
+      var L = [1, 2, 3].map(function (n) {
+        var r = stack(n, sd.value, si.value, eps), sum = 0; if (r) r.stages.forEach(function (s) { sum += s.prop; });
+        return { n: n, r: r, fits: r && r.m0 < FULL, sum: sum, room: base - 46 - (V.FOOT + (n - 1) * V.RING + V.NOSE) * k, each: r ? sd.value / n : c * Math.log(1 / eps), c: c, burn: (TIME - (n - 1) * REST) / n };
+      });
+      L.forEach(function (o) { if (o.fits) px = Math.min(px, o.room / Math.max(9, o.sum)); });
+      L.forEach(function (o) { var g = o.r ? o.r.stages.map(function (s) { return s.prop; }) : [1, 0.24, 0.06].slice(0, o.n), q = 0; g.forEach(function (v) { q += v; }); o.tank = g.map(function (v) { return v * (o.fits ? px : o.room / q); }); });
+      L.k = k; L.y1 = y1; L.base = base; return L;
+    }
+    /* t seconds after the launch: which stage burns, how much of it is gone, and the speed so far */
+    function flight(o) { var a = o.burn + REST, j = Math.min(o.n - 1, Math.floor(t / a)), u = K.clamp((t - j * a) / o.burn, 0, 1); return { j: j, u: u, v: j * o.each + o.c * Math.log(1 / (1 - u * (1 - Math.exp(-o.each / o.c)))) }; }
+    function launcher(ctx, im, o, x, L) {
+      var k = L.k, f = t ? flight(o) : null, i, y = L.base - V.FOOT * k, at = [], low = V.low(si.value), air = f ? H.pAir(70 * Math.pow(f.v / 3000, 1.5)) : 0;
+      for (i = 0; i < o.n; i++) { at.push(y); y -= o.tank[i] + V.RING * k; }
+      for (i = o.n - 1; i >= 0; i--) {
+        var yb = at[i], yt = yb - o.tank[i], gone = f && i < o.n - 1 ? t - (i * (o.burn + REST) + o.burn + 0.12) : 0, full = !f || i > f.j ? 1 : i < f.j ? 0 : 1 - f.u;
+        if (gone > 1.2) continue;
+        ctx.save(); if (gone > 0) { ctx.translate(x, (yb + yt) / 2 + 46 * k * gone * gone); ctx.rotate((i % 2 ? -0.5 : 0.5) * gone * gone); ctx.translate(-x, -(yb + yt) / 2); ctx.globalAlpha = K.clamp((1.2 - gone) / 0.5, 0, 1); }
+        if (f && i === f.j && f.u < 1) V.fire(ctx, x, i ? yb + 1.98 * k : L.y1, (i ? 1.35 : 3.1) * k, (i ? 6 : 9) * k, t, i ? 0 : air);
+        if (i) V.put(ctx, im, 'vac', x, yb + 0.02 * k, k * 0.54); else { V.put(ctx, im, 'nine', x, L.base, k); V.put(ctx, im, 'skirt', x, L.base, k); }
+        V.tanks(ctx, im, x, yb + 0.3, yt, k, full, low, C.b, C.a);
+        if (i < o.n - 1) V.put(ctx, im, 'inter', x, yt + 0.3, k); else { V.put(ctx, im, 'bay', x, yt + 0.3, k); if (o.r) V.put(ctx, im, 'sat', x, yt - V.FLOOR * k, k); }
+        ctx.restore();
+      }
+      return f;
+    }
+    api.onDraw(function () {
+      var ctx = cv.ctx, w = cv.w, h = cv.h, L = plan(), im = V.sheet(api), r2 = L[1].r, r3 = L[2].r, r4 = stack(4, sd.value, si.value, ss.value / 100), txt;
+      ctx.clearRect(0, 0, w, h); ctx.imageSmoothingQuality = 'high'; var nar = w < 400;
+      L.forEach(function (o, i) {
+        var x = w * (0.5 + 0.325 * (i - 1)), f = null, bad = C.bad || C.d, line, col = C.text, down = 46 * L.k * t * t;
+        if (im) { if (down < h) V.put(ctx, im, 'pad', x, L.y1 + down, L.k); f = launcher(ctx, im, o, x, L); }
+        K.text(ctx, ['שלב אחד', 'שני שלבים', 'שלושה שלבים'][i], x, 13, C.text, K.LABEL, 'center', true);
+        if (!t) { line = o.r ? K.fmt(o.r.m0, o.r.m0 < 20 ? 1 : 0) + ' טון לכל טון מטען' : 'לא מגיע למסלול'; if (!o.fits) col = bad; }
+        else { f = f || flight(o); line = K.fmt(f.v / 1000, 1) + ' ק"מ/ש'; if (t >= TIME) { line = o.r ? nar ? 'במסלול' : line + ', במסלול' : nar ? 'חסרים ' + K.fmt((sd.value - f.v) / 1000, 1) + ' ק"מ/ש' : line + ', לא מספיק'; col = o.r ? C.c : bad; } }
+        K.text(ctx, nar ? line.replace(' לכל טון מטען', ' לטון מטען') : line, x, 32, col, K.SMALL, 'center', true);
+      });
+      if (!r2) txt = 'גם בשני שלבים <b>המשגר לא מגיע</b>. צריך מנוע חסכוני יותר, מבנה קל יותר או שלבים נוספים.';
+      else if (!L[0].r) txt = 'שלב אחד לא מגיע בכלל. שני שלבים: <b>' + K.fmt(r2.m0, 0) + ' טון</b> בהמראה לכל טון מטען, כלומר ' + K.fmt(100 / r2.m0, 1) + '% מהמשגר מגיע למסלול.' + (r3 ? ' שלב שלישי מוריד ל-' + K.fmt(r3.m0, 0) + ' טון.' : '');
+      else txt = 'שלב אחד: ' + K.fmt(L[0].r.m0, 0) + ' טון לכל טון מטען. שני שלבים: <b>' + K.fmt(r2.m0, 0) + '</b>.' + (r3 ? ' שלושה: ' + K.fmt(r3.m0, 0) + '.' : '');
+      if (r3 && r4) txt += ' שלב רביעי היה חוסך עוד ' + K.fmt((1 - r4.m0 / r3.m0) * 100, 0) + '% בלבד, ומוסיף מנועים, הפרדה ונקודות כשל.';
+      out.set(txt);
+    });
+  });
+
+  /* ---- the way up of a first stage: straight up, a small tilt, and from there gravity bends the path ---- */
+  var LV = { m0: 550e3, mp: 410e3, tsl: 7.6e6, ispSl: 282, ispVac: 311, area: 10.8, vKick: 60 };   // an example first stage, about the size of today's medium launchers
+  function rhoAir(hm) { return 1.225 * Math.exp(-hm / (H.HS * 1000)); }
+  function sound(hm) { return hm < 11000 ? 340 - 0.0039 * hm : 297; }
+  function cdOf(M) { if (M < 0.8) return 0.3; if (M < 1.1) return 0.3 + (M - 0.8) / 0.3 * 0.22; if (M < 1.5) return 0.52; if (M < 4) return 0.52 - (M - 1.5) / 2.5 * 0.27; return 0.25; }
+  /* Flies the stage with a tilt of `kick` degrees. Returns the samples every half second and the totals. */
+  function ascent(kick) {
+    var RE = K.RE * 1000, tvac = LV.tsl * LV.ispVac / LV.ispSl, mdot = LV.tsl / (LV.ispSl * H.G0);
+    var t = 0, v = 0, gam = Math.PI / 2, x = 0, hm = 0, m = LV.m0, dt = 0.05, lg = 0, ld = 0, q = { q: 0 }, kicked = false, pts = [], next = 0, fell = false;
+    while (m > LV.m0 - LV.mp) {
+      var pr = Math.exp(-hm / (H.HS * 1000)), T = LV.tsl + (tvac - LV.tsl) * (1 - pr), qd = 0.5 * rhoAir(hm) * v * v;
+      var D = qd * cdOf(v / sound(hm)) * LV.area, g = H.G0 * Math.pow(RE / (RE + hm), 2);
+      if (qd > q.q) q = { q: qd, t: t, x: x, h: hm };
+      if (t >= next) { pts.push({ t: t, x: x, h: hm, v: v, gam: gam, q: qd, lg: lg, ld: ld }); next += 0.5; }
+      lg += g * Math.sin(gam) * dt; ld += D / m * dt;
+      if (!kicked && v >= LV.vKick) { gam = Math.PI / 2 - kick * D2R; kicked = true; }
+      if (kicked && v > 1) gam += -(g / v - v / (RE + hm)) * Math.cos(gam) * dt;
+      v += (T / m - D / m - g * Math.sin(gam)) * dt; x += v * Math.cos(gam) * dt; hm += v * Math.sin(gam) * dt; m -= mdot * dt; t += dt;
+      if (hm < 0) { fell = true; hm = 0; break; }
+    }
+    pts.push({ t: t, x: x, h: hm, v: v, gam: gam, q: 0, lg: lg, ld: ld });
+    return { pts: pts, max: q, end: pts[pts.length - 1], fell: fell };
+  }
+  Campus.sim('t5-ascent', function (host, api) {
+    var C = api.colors, cv = N.sheet(api, 1.05, 0.76, 0.56), A = null, p = 1, run = false, bad = C.bad || C.d, XM = 160, YM = 130, own = false;
+    var sk = api.slider({ label: 'זווית ההטיה אחרי ההמראה', min: 0, max: 6, step: 0.1, value: 2.2, unit: 'מעלות', digits: 1, onInput: whole });
+    api.button('שיגור', function () { start(); });
+    var out = api.readout();
+    api.note('שלב ראשון לדוגמה: 550 טון בהמראה, 410 טון דלק, כשתי דקות וחצי של בעירה. הוא עולה ישר עד 60 מטר בשנייה, נוטה מזרחה בזווית שבחרתם, ומשם רק הכבידה מכופפת את המסלול. הבהירות של השמיים מראה כמה אוויר יש בכל גובה. בלי סיבוב כדור הארץ, והמשגר מצויר גדול בהרבה ממה שהוא.');
+    api.onState(function (s) { if (s.k != null) sk.set(s.k); whole(); if (s.at != null) p = s.at; });
+    function whole() { A = null; p = 1; run = false; api.redraw(); }   // the whole path at once, so it bends under the finger; the button flies it
+    function start() { p = H.STILL ? 1 : 0; run = !H.STILL; api.redraw(); }
+    api.loop(function (dt) { if (!run) return; p += Math.min(dt, 0.05) / 6; if (p >= 1) { p = 1; run = false; } api.redraw(); });
+    /* the picture, and the place of the three gauges: beside it where the drawing is low, else under it */
+    function lay() { var w = cv.w, h = cv.h, side = w / h > 1.2, g = side ? Math.max(118, w * 0.25) : 0; return { side: side, x: 0, y: 0, w: side ? w - g - 14 : w, h: side ? h : h - 58, gx: side ? w - g : 0, gw: side ? g : w }; }
+    function plane(b) { var gr = 20, kx = (b.w - 14) / (XM + 6), ky = (b.h - gr - 8) / (YM + 4); return { gr: gr, X: function (km) { return b.x + 14 + (km + 3) * kx; }, Y: function (km) { return b.y + b.h - gr - km * ky; }, XI: function (x) { return (x - b.x - 14) / kx - 3; }, YI: function (y) { return (b.y + b.h - gr - y) / ky; } }; }
+    function head() { if (!A) A = ascent(sk.value); var P = plane(lay()), c = A.pts[Math.max(1, Math.round((A.pts.length - 1) * p))]; return [P.X(c.x / 1000), P.Y(c.h / 1000)]; }
+    var hand = api.grab(cv, [{ at: head, set: function (x, y) {        // the angle of the hand above the pad says which tilt leads there
+      var P = plane(lay()), want = Math.atan2(Math.max(0, P.YI(y)), Math.max(0.01, P.XI(x))), lo = 0, hi = 6, i, m, e; for (i = 0; i < 7; i++) { m = (lo + hi) / 2; e = ascent(m).end; if (Math.atan2(e.h, Math.max(1, e.x)) > want) lo = m; else hi = m; }
+      sk.set(Math.round((lo + hi) * 5) / 10); whole(); }, r: 28 }], { hint: 'גררו את המשגר' });
+    var stars = []; for (var si = 0; si < 60; si++) stars.push([L.rnd(si, 1), L.rnd(si, 2), L.rnd(si, 3)]);
+    api.onDraw(function () {
+      if (!A) A = ascent(sk.value);
+      var ctx = cv.ctx, w = cv.w, h = cv.h, b = lay(), P = plane(b), n = A.pts.length, upto = Math.max(1, Math.round((n - 1) * p)), k, i, g, y0 = P.Y(0);
+      ctx.clearRect(0, 0, w, h); ctx.save(); L.round(ctx, b.x, b.y, b.w, b.h, 10, '#010309'); ctx.beginPath(); ctx.rect(b.x, b.y, b.w, b.h); ctx.clip();
+      /* the sky as it is: its light follows the density of the air, on the true scale of heights */
+      g = ctx.createLinearGradient(0, P.Y(0), 0, P.Y(60)); for (i = 0; i <= 14; i++) { var km = 60 * Math.pow(i / 14, 1.6), u = 1 - Math.exp(-3.4 * Math.exp(-km / H.HS)); g.addColorStop(km / 60, 'rgba(' + [94 + 60 * u * u, 150 + 54 * u * u, 226 + 14 * u].map(Math.round).join(',') + ',' + u.toFixed(3) + ')'); }
+      ctx.fillStyle = g; ctx.fillRect(b.x, P.Y(60), b.w, y0 - P.Y(60));
+      stars.forEach(function (s) { var sy = b.y + s[1] * (P.Y(34) - b.y); ctx.globalAlpha = (0.25 + 0.6 * s[2] * s[2]) * K.clamp((P.Y(26) - sy) / 60, 0, 1); K.dot(ctx, b.x + s[0] * b.w, sy, 0.5 + 0.7 * s[2], '#FFFFFF'); }); ctx.globalAlpha = 1;
+      g = ctx.createLinearGradient(0, y0, 0, b.y + b.h); g.addColorStop(0, '#2E5F86'); g.addColorStop(0.3, '#17405F'); g.addColorStop(1, '#0B2236'); ctx.fillStyle = g; ctx.fillRect(b.x, y0, b.w, b.y + b.h - y0);
+      ctx.fillStyle = '#5C6650'; ctx.beginPath(); ctx.moveTo(b.x, y0 - 1); ctx.lineTo(P.X(3), y0 - 1); ctx.quadraticCurveTo(P.X(7), y0, P.X(8), y0 + 4); ctx.lineTo(P.X(5), b.y + b.h); ctx.lineTo(b.x, b.y + b.h); ctx.closePath(); ctx.fill();
+      [40, 80, 120].forEach(function (q) { K.line(ctx, b.x, P.Y(q), b.x + b.w, P.Y(q), 'rgba(190,212,245,0.16)', 1); R.word(ctx, q === 120 ? 'גובה ' + q + ' ק"מ' : String(q), b.x + b.w - 7, P.Y(q) - 9, '#B9C9E4', K.SMALL, q === 120, 'right'); });
+      [40, 80, 120].forEach(function (q) { K.line(ctx, P.X(q), y0, P.X(q), y0 + 4, 'rgba(210,226,250,0.6)', 1); R.word(ctx, q === 120 ? q + ' ק"מ' : String(q), P.X(q), y0 + 12, '#D6E2F6', K.SMALL, q === 120, 'center'); });
+      /* the path, as a camera with an open shutter sees it */
+      function col(s) { return s > 0.6 ? '#FF6A5C' : s > 0.25 ? '#FFA24A' : '#FFD67A'; }
+      [[13, 0.10], [7, 0.22], [3.4, 1], [1.2, 0.8]].forEach(function (q, j) {
+        ctx.save(); ctx.globalAlpha = q[1]; ctx.lineWidth = q[0]; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; var from = 0;
+        while (from < upto) { var c0 = col(K.clamp(A.pts[from + 1].q / 35000, 0, 1)); k = from + 1; while (k < upto && col(K.clamp(A.pts[k + 1].q / 35000, 0, 1)) === c0) k++; ctx.strokeStyle = j === 3 ? '#FFF6E0' : c0; ctx.beginPath(); for (i = from; i <= k; i++) ctx[i === from ? 'moveTo' : 'lineTo'](P.X(A.pts[i].x / 1000), P.Y(A.pts[i].h / 1000)); ctx.stroke(); from = k; }
+        ctx.restore();
+      });
+      if (A.pts[upto].t >= A.max.t && A.max.h / 1000 < YM) {
+        /* what the ring says: over the sea, under the path; and where the path itself passes there, above it */
+        var mx = P.X(A.max.x / 1000), my = P.Y(A.max.h / 1000), press = K.fmt(A.max.q / 1000, 0) + ' קילופסקל', after = 'אחרי ' + K.fmt(A.max.t, 0) + ' שניות';
+        var say = b.w < 300 ? ['לחץ דינמי מרבי', press, after] : ['לחץ דינמי מרבי: ' + press, after], tx = b.x + b.w - 9, tw = L.wide(ctx, say[0], K.SMALL), tall = say.length * 15, low = 1e9, top = 0, tl = tx - tw - 10;
+        A.pts.forEach(function (q) { if (P.X(q.x / 1000) > tl) { low = Math.min(low, y0 - P.Y(q.h / 1000)); top = Math.max(top, y0 - P.Y(q.h / 1000)); } });
+        var ty = y0 - tall + 5; if (low < tall + 16 || mx > tl) { ty = y0 - top - tall - 12; tx -= 26; } if (ty > y0 - top && mx + 24 < tl) K.line(ctx, mx + 9, my, tl + 4, ty + 7, 'rgba(255,255,255,0.65)', 1.2);
+        K.ring(ctx, mx, my, 7, '#FFFFFF', 2); say.forEach(function (s, j) { R.word(ctx, s, tx, ty + 15 * j, '#FFFFFF', K.SMALL, true, 'right'); });
+      }
+      var c = A.pts[upto]; H.rocket(ctx, P.X(c.x / 1000), P.Y(c.h / 1000), K.clamp(b.w * 0.11, 30, 46), C, Math.PI / 2 - c.gam, p < 1 ? 1 : 0); if (p >= 1) hand.paint(ctx, '#FFFFFF'); ctx.restore();
+      /* what gravity and the air took so far, and what is left */
+      var W = b.side ? b.gw : (b.gw - 28) / 3;
+      [['הכבידה לקחה', c.lg, bad], ['הגרר לקח', c.ld, C.b], ['המהירות עכשיו', c.v, C.you]].forEach(function (r, j) {
+        var gx = b.side ? b.gx : b.gw - (j + 1) * W - j * 14, gy = b.side ? h * (0.2 + 0.27 * j) : b.h + 13;
+        K.text(ctx, r[0], gx + W, gy, C.muted, K.SMALL, 'right', true); K.text(ctx, K.fmt(r[1], 0) + ' מ/ש', gx + W, gy + 18, r[2], K.LABEL, 'right', true);
+        var f = K.clamp(r[1] / 3500, 0, 1); L.round(ctx, gx, gy + 31, W, 6, 3, C.line); if (f > 0.01) L.round(ctx, gx + W * (1 - f), gy + 31, Math.max(6, W * f), 6, 3, r[2]);
+      });
+      var e = A.end, gd = e.gam / D2R, verdict;
+      if (A.fell || e.h < 40000 || gd < 3) verdict = '<b>שטוח מדי:</b> המשגר נשאר באוויר הצפוף, הגרר והחום עולים מאוד' + (A.fell ? ', והוא נופל לפני שהשלב נגמר.' : ', והשלב העליון מקבל אותו נמוך מדי.');
+      else if (gd > 45) verdict = '<b>תלול מדי:</b> המשגר גבוה, אבל רוב המהירות שלו כלפי מעלה. הכבידה לקחה הרבה, ובשביל מסלול צריך מהירות אופקית.';
+      else verdict = '<b>מסלול טוב:</b> גבוה מעל רוב האוויר, עם מהירות שכבר נוטה אל האופק. מכאן השלב העליון ממשיך כמעט אופקית אל המסלול.';
+      out.set('בסוף השלב הראשון, אחרי ' + K.fmt(e.t, 0) + ' שניות: גובה ' + K.fmt(e.h / 1000, 0) + ' ק"מ, ' + K.fmt(e.v, 0) + ' מטר בשנייה, ' + K.fmt(gd, 0) + ' מעלות מעל האופק. ' + verdict);
+    });
+  });
+
+  /* ---- steering: the engine tilts, its thrust passes beside the centre of mass, and the launcher turns ---- */
+  Campus.sim('t5-gimbal', function (host, api) {
+    var C = api.colors, cv = N.sheet(api, 0.98, 0.76, 0.56), AIR = 0.55, ENG = 1.5, MAX = 6, who = 'none', th = 0.6, om = 0, de = 0, gust = 0, side = 1, t = 0, fell = false, acc = 0, last = null, SHOW = 3;
+    var TA = 10, TB = 5, TALL = V.tall(TA, TB), HINGE = 1.2, ARM = 1.6, OUT = ARM + 2.62;      // metres: the two tanks and the whole launcher; the joint of the engine above the foot, and from it down to the throat and to the exit
+    var wc = api.choice({ label: 'מי מטה את המנוע', options: [{ value: 'none', label: 'אף אחד' }, { value: 'you', label: 'אתם' }, { value: 'auto', label: 'מחשב הניווט' }], value: 'none', onChange: function (v) { who = v; again(); } });
+    var ds = api.slider({ label: 'הטיית המנוע', min: -MAX, max: MAX, step: 0.1, value: 0, digits: 0, unit: '°', format: function (v) { return String(Math.round(v) || 0); }, onInput: function () { if (own) return; if (who !== 'you') { var v = ds.value; wc.set('you'); put(v); } } }), own = false;
+    api.button('משב רוח', function () { if (fell) again(); gust = 0.55; side = -side; });
+    api.button('מהתחלה', function () { again(); });
+    var out = api.readout();
+    api.note('הטיית המנוע מצוירת גדולה פי 3 ממה שהיא, כדי שיראו אותה. הקצב נבחר כדי שאפשר יהיה לנסות ביד, והוא לא של משגר מסוים.');
+    function put(v) { own = true; ds.set(v); own = false; }
+    function again() { th = 0.6 * side; om = 0; gust = 0; t = 0; fell = false; de = 0; put(0); api.redraw(); }
+    api.onState(function (s) { if (s.who) wc.set(s.who); if (s.gust) { gust = 0.55; } });
+    function geo() { var h = cv.h, len = Math.min(h * 0.6, 280); return { x: cv.w / 2, y: h * 0.425, len: len, k: len / TALL }; }
+    /* a point of the body: u along it (nose is positive), v across it (right is positive) */
+    function body(u, v) { var g = geo(), a = th * D2R; return [g.x + u * Math.sin(a) + v * Math.cos(a), g.y - u * Math.cos(a) + v * Math.sin(a)]; }
+    function joint() { var g = geo(); return body(-g.len / 2 + HINGE * g.k, 0); }
+    function along(d) { var j = joint(), a = (th - de * SHOW) * D2R; return [j[0] - d * Math.sin(a), j[1] + d * Math.cos(a)]; }      // a point under the joint, on the line of the thrust
+    var hand = api.grab(cv, [{ at: function () { var g = geo(); return along(OUT * g.k + g.len * 0.2); }, set: function (x, y) { var j = joint(), a = Math.atan2(j[0] - x, y - j[1]) / D2R, v = K.clamp((th - a) / SHOW, -MAX, MAX); if (who !== 'you') wc.set('you'); put(v); }, r: 28 }], { hint: 'גררו את הלהבה' });
+    function step(dt) {
+      t += dt; gust = Math.max(0, gust - dt);
+      var want = who === 'auto' ? K.clamp(-(1.5 * th + 1.7 * om), -MAX, MAX) : who === 'you' ? ds.value : 0;
+      de += K.clamp(want - de, -22 * dt, 22 * dt); if (who === 'auto') put(de);
+      /* light air that never stops: this is why the engine moves all the time */
+      om += (AIR * K.clamp(th, -45, 45) + ENG * de + (gust > 0 ? 17 * side : 0) + 1.6 * Math.sin(1.7 * t) + 1.3 * Math.sin(3.1 * t + 1)) * dt; th += om * dt;
+      if (Math.abs(th) > 80) { th = 80 * (th > 0 ? 1 : -1); fell = true; }
+    }
+    api.loop(function (dt) { if (fell) return; acc += Math.min(dt, 0.05); if (acc < 0.03) return; step(acc); acc = 0; api.redraw(); });
+    api.onDraw(function () {
+      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 520, g = geo(), k = g.k, dir = th * D2R, a = dir - de * SHOW * D2R, n = body(g.len * 0.4, 0), im = V.sheet(api), E = along(OUT * k), i, ink = '#FFFFFF', wd = 2 * V.R * k;
+      ctx.clearRect(0, 0, w, h); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip(); N.stay(ctx, { x: 0, y: 0, w: w, h: h * 1.12 }, 8, api); ctx.imageSmoothingQuality = 'high';
+      K.line(ctx, g.x, 10, g.x, h - 10, 'rgba(255,255,255,0.45)', 1.5, [5, 6]); R.word(ctx, 'הכיוון המתוכנן', g.x + (th > 0 ? -9 : 9), 15, ink, K.SMALL, true, th > 0 ? 'right' : 'left');
+      if (gust > 0) for (i = 0; i < 3; i++) { var gx = n[0] - side * (g.len * 0.5 + 34), gy = Math.max(31, n[1] - 18) + i * 17; R.arrow(ctx, gx, gy, gx + side * 46, gy, ink, 2.6); }
+      if (!fell) V.fire(ctx, E[0], E[1] - 0, 2.36 * k, g.len * 0.4, t, H.pAir(9), a);
+      if (im) {
+        var j = joint(); ctx.save(); ctx.translate(j[0], j[1]); ctx.rotate(a); V.put(ctx, im, 'big', 0, ARM * k, k); ctx.restore();
+        ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(dir); V.ship(ctx, im, 0, g.len / 2, k, TA, TB); ctx.restore();
+      }
+      /* the line of the thrust: when it misses the centre of mass it turns the rocket */
+      if (!fell) {
+        var q = along(-g.len * 0.62); K.line(ctx, E[0], E[1], q[0], q[1], 'rgba(20,8,0,0.45)', 4.4, [6, 5]); K.line(ctx, E[0], E[1], q[0], q[1], '#FF8A3C', 2.4, [6, 5]);
+        if (Math.abs(th) > 1.5) { var s = th > 0 ? 1 : -1, al = K.clamp(12 + Math.abs(th) * 3, 12, nar ? 56 : 84), ax = n[0] - s * (wd * 0.5 + 4); R.arrow(ctx, ax - s * al, n[1], ax, n[1], '#FF8FC4', 4); if (gust <= 0) R.word(ctx, 'האוויר', ax - s * (al + 6), n[1], '#FFB7DA', K.SMALL, true, s > 0 ? 'right' : 'left'); }
+      }
+      K.dot(ctx, g.x, g.y, 9, '#0B1020'); K.ring(ctx, g.x, g.y, 9, '#FFC94A', 2.6); K.dot(ctx, g.x, g.y, 3, '#FFC94A');
+      if (fell || Math.abs(th) < 25) R.word(ctx, 'מרכז הכובד', g.x + (fell ? 10 : (th > 0 ? -1 : 1) * (wd / 2 + 14)), g.y - (fell ? wd / 2 + 20 : 0), '#FFD978', K.SMALL, true, th > 0 && !fell ? 'right' : 'left');
+      if (!fell) { var m = along(OUT * k * 0.75); R.word(ctx, 'הדחף', m[0] + (de >= 0 ? -1 : 1) * (wd * 0.62 + 8), m[1], '#FFB27A', K.SMALL, true, de >= 0 ? 'right' : 'left'); hand.paint(ctx, '#FFFFFF'); }
+      ctx.restore();
+      var sec = Math.max(1, Math.round(t)), time = sec === 1 ? 'שנייה' : sec + ' שניות', txt = fell ? (who === 'you' ? 'המשגר התהפך אחרי <b>' + time + '</b>. נסו שוב, עם תיקונים קטנים ומוקדמים.' : 'בלי תיקון המשגר התהפך אחרי <b>' + time + '</b>.')
+        : who === 'none' ? 'המנוע ישר ואף אחד לא מתקן. האוויר <b>מגדיל כל סטייה</b>, גם קטנה.'
+        : who === 'you' ? 'מחזיקים כבר <b>' + time + '</b>. כשהחרטום בורח ימינה, גררו את הלהבה שמאלה.'
+        : 'המחשב מטה את המנוע <b>כל הזמן</b>, מעט לכל צד, והסטייה נשארת קטנה.';
+      if (txt !== last) { last = txt; out.set(txt); }
     });
   });
 })();
@@ -6871,54 +7302,14 @@ window.ApolloKitLand = [
 })();
 
 /* topic-04.js */
-/* Chapter 2, topic 4: the rocket equation.
-   Burning in chunks, propellant share against velocity change, a satellite's propellant budget, and the single-stage rocket. */
+/* Chapter 2, topic 4: the rocket equation. The share of the propellant in the mass against the velocity change.
+   The launcher that burns portion by portion, the tank of a satellite and the single stage are in c4-topic-04.js. */
 (function () {
   'use strict';
   var K = window.ApolloKit, H = window.HN02;
 
   /* =====================================================================================
-     1. Burning in chunks: each chunk gives c * dm / (mass before it). The sum tends to c ln(m0/mf).
-     ===================================================================================== */
-  Campus.sim('t4-chunks', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 1 : 0.58);
-    var sn = api.slider({ label: 'מספר המנות', min: 1, max: 40, step: 1, value: 5, unit: '', digits: 0 });
-    var sf = api.slider({ label: 'חלק הדלק במסה', min: 10, max: 95, step: 5, value: 80, unit: '%', digits: 0 });
-    var sc = api.slider({ label: 'מהירות הפליטה', min: 1000, max: 4500, step: 100, value: 3000, unit: 'מ/ש', digits: 0 });
-    var out = api.readout();
-    api.note('הרקטה זורקת את הדלק שלה במנות שוות, כל מנה במהירות הפליטה. כל עמודה: כמה מהירות הוסיפה מנה אחת. הקו המקווקו: הסכום כשהמנות קטנות מאוד, כלומר משוואת הרקטה.');
-    api.onState(function (s) { if (s.n) sn.set(s.n); if (s.f) sf.set(s.f); if (s.c) sc.set(s.c); });
-    api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 520, N = sn.value, f = sf.value / 100, c = sc.value, mp = f, dm = mp / N, m = 1, k, tot = 0, gains = [];
-      for (k = 0; k < N; k++) { var g = c * dm / m; gains.push(g); tot += g; m -= dm; }
-      var ideal = c * Math.log(1 / (1 - f));
-      ctx.clearRect(0, 0, w, h);
-      /* the rocket's mass, left: full at the start, the chunks still on board */
-      var rx = nar ? w - 40 : w - 70, rtop = 24, rh = h - 70, rw = nar ? 22 : 34, left = Math.round(N * 0.5);
-      H.round(ctx, rx - rw / 2, rtop, rw, rh, 6, null, C.line, 1.5);
-      H.rect(ctx, rx - rw / 2 + 3, rtop + rh * f + 3, rw - 6, rh * (1 - f) - 6, C.a + 'aa');
-      for (k = 0; k < N; k++) H.rect(ctx, rx - rw / 2 + 3, rtop + 3 + rh * f * k / N, rw - 6, Math.max(1, rh * f / N - 2), C.b + 'cc');
-      K.text(ctx, 'דלק', rx, rtop - 10, C.b, K.SMALL, 'center', true);
-      K.text(ctx, 'יבש', rx, rtop + rh + 12, C.a, K.SMALL, 'center', true);
-      /* the bars: chunk by chunk, the velocity each one adds, then the running sum */
-      var o = { x0: nar ? 44 : 60, x1: rx - rw / 2 - (nar ? 16 : 30), y0: 22, y1: h - 40 }, maxG = gains[N - 1], P = H.plot({ x0: o.x0, x1: o.x1, y0: o.y0, y1: o.y1, xmin: 0, xmax: N, ymin: 0, ymax: Math.max(ideal, tot) * 1.08 });
-      H.frame(ctx, o, C);
-      var run = 0, bw = (o.x1 - o.x0) / N;
-      for (k = 0; k < N; k++) {
-        H.rect(ctx, P.X(k) + bw * 0.12, P.Y(run + gains[k]), bw * 0.76, P.Y(run) - P.Y(run + gains[k]), k === 0 ? C.c : k === N - 1 ? C.you : C.b + 'cc');
-        run += gains[k];
-      }
-      K.line(ctx, o.x0, P.Y(ideal), o.x1, P.Y(ideal), C.text, 1.5, [5, 4]);
-      K.text(ctx, 'משוואת הרקטה: ' + K.fmt(ideal, 0) + ' מ/ש', o.x0 + 6, P.Y(ideal) - 10, C.text, K.SMALL, 'left', true);
-      K.text(ctx, 'מנה ראשונה', P.X(0.5), o.y1 + 12, C.c, K.NUMS, 'center', true);
-      if (N > 1) K.text(ctx, 'אחרונה', P.X(N - 0.5), o.y1 + 12, C.you, K.NUMS, 'center', true);
-      K.text(ctx, 'מהירות מצטברת', o.x0 - 4, 10, C.muted, K.NUMS, 'left', true);
-      out.set('סך הכול <b>' + K.fmt(tot, 0) + ' מ/ש</b> ב-' + N + ' מנות' + (N > 1 ? '. המנה הראשונה הוסיפה ' + K.fmt(gains[0], 0) + ' מ/ש והאחרונה ' + K.fmt(maxG, 0) + ', פי ' + K.fmt(maxG / gains[0], 1) : '') + '. משוואת הרקטה נותנת ' + K.fmt(ideal, 0) + ' מ/ש.');
-    });
-  });
-
-  /* =====================================================================================
-     2. The share of propellant against the velocity change, for four engines (linear axes).
+     The share of propellant against the velocity change, for four engines (linear axes).
      ===================================================================================== */
   var ENG = [['הידרזין, 220 ש\'', 220, 'b'], ['דו-רכיבי, 320 ש\'', 320, 'd'], ['נפט וחמצן, 340 ש\'', 340, 'a'], ['מימן וחמצן, 450 ש\'', 450, 'c'], ['חשמלי, 1,600 ש\'', 1600, 'you']];
   Campus.sim('t4-ratio', function (host, api) {
@@ -6937,7 +7328,7 @@ window.ApolloKitLand = [
       [0.25, 0.5, 0.75, 1].forEach(function (v) { K.line(ctx, o.x0, P.Y(v), o.x1, P.Y(v), 'rgba(255,255,255,0.07)', 1); K.text(ctx, Math.round(v * 100) + '%', o.x0 - 6, P.Y(v), C.muted, K.NUMS, 'right'); });
       [0, 2000, 4000, 6000, 8000, 10000, 12000].forEach(function (v) { K.text(ctx, K.fmt(v / 1000), P.X(v), o.y1 + 12, C.muted, K.NUMS); });
       K.text(ctx, 'שינוי מהירות (ק"מ/ש)', (o.x0 + o.x1) / 2, o.y1 + 27, C.muted, K.SMALL, 'center', true);
-      [[9400, 'למסלול נמוך'], [1500, 'GTO ל-GEO']].forEach(function (m) { K.line(ctx, P.X(m[0]), o.y0, P.X(m[0]), o.y1, C.muted, 1, [3, 4]); K.text(ctx, m[1], P.X(m[0]) - 4, o.y1 - 10, C.muted, K.NUMS, 'right', true); });
+      [[9400, 'למסלול נמוך', -5, 'right'], [1500, 'GTO ל-GEO', 5, 'left']].forEach(function (m) { K.line(ctx, P.X(m[0]), o.y0, P.X(m[0]), o.y1, C.muted, 1, [3, 4]); K.text(ctx, m[1], P.X(m[0]) + m[2], o.y1 - 10, C.muted, K.NUMS, m[3], true); });
       H.frame(ctx, o, C);
       ENG.forEach(function (e, j) {
         var pts = [];
@@ -6949,156 +7340,17 @@ window.ApolloKitLand = [
       out.set(ENG[sel][0] + ', ' + K.fmt(dv) + ' מ/ש: יחס מסות <b>' + K.fmt(R, R < 10 ? 2 : 0) + '</b>. <b>' + K.fmt(f * 100, f > 0.99 ? 1 : 0) + '%</b> מהמסה בהתחלה הם דלק, ונשארים ' + K.fmt((1 - f) * 100, f > 0.9 ? 1 : 0) + '% לכל השאר.');
     });
   });
-
-  /* =====================================================================================
-     3. From a delta-v budget to propellant: work backwards from the dry mass at the end of life.
-     ===================================================================================== */
-  var MISSION = {
-    leo: { name: 'לוויין צילום, 700 ק"מ', items: [['תיקון אחרי ההפרדה', 30, 0], ['שמירה על המסלול', 2, 1], ['התחמקות מפסולת', 1, 1], ['פינוי בסוף החיים', 120, 0]], dry: 400, years: 7 },
-    geo: { name: 'לוויין תקשורת גאוסטציונרי', items: [['מ-GTO ל-GEO', 1500, 0], ['תחזוקת עמדה', 50, 1], ['מסלול קברות', 11, 0]], dry: 2000, years: 15 }
-  };
-  var PROP = [['הידרזין', 220, 'b'], ['דו-רכיבי', 320, 'c'], ['חשמלי (הול)', 1600, 'you']];
-  Campus.sim('t4-budget', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 0.9 : 0.42), mis = 'leo', eng = 0;
-    var pm = api.choice({ label: 'המשימה', options: [{ value: 'leo', label: 'צילום, מסלול נמוך' }, { value: 'geo', label: 'תקשורת, GEO' }], value: 'leo', onChange: function (v) { mis = v; sd.set(MISSION[v].dry); sy.set(MISSION[v].years); } });
-    var pe = api.choice({ label: 'מנוע', options: PROP.map(function (p, k) { return { value: k, label: p[0] }; }), value: 0, onChange: function (v) { eng = v; } });
-    var sd = api.slider({ label: 'מסה יבשה', min: 50, max: 4000, step: 50, value: 400, unit: 'ק"ג', digits: 0 });
-    var sy = api.slider({ label: 'שנות פעולה', min: 1, max: 20, step: 1, value: 7, unit: 'שנים', digits: 0 });
-    var out = api.readout();
-    api.note('מחשבים מהסוף להתחלה: בסוף החיים נשארת המסה היבשה. כל תמרון, מהאחרון לראשון, מוסיף את הדלק שלו, וגם את הדלק שנדרש כדי להאיץ את הדלק של התמרונים שאחריו. המספרים טיפוסיים, לא של לוויין מסוים.');
-    api.onState(function (s) { if (s.mis) pm.set(s.mis); if (s.e != null) pe.set(s.e); if (s.dry) sd.set(s.dry); if (s.y) sy.set(s.y); });
-    api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 520, M = MISSION[mis], c = H.cOf(PROP[eng][1]), m = sd.value, parts = [], k, dvTot = 0;
-      for (k = M.items.length - 1; k >= 0; k--) {
-        var it = M.items[k], dv = it[2] ? it[1] * sy.value : it[1], add = m * (Math.exp(dv / c) - 1);
-        parts.unshift([it[0], dv, add]); m += add; dvTot += dv;
-      }
-      var m0 = m, prop = m0 - sd.value;
-      ctx.clearRect(0, 0, w, h);
-      var x0 = 14, x1 = w - 14, y = nar ? 40 : 34, bh = 30, sc = (x1 - x0) / m0, x = x1;
-      H.rect(ctx, x - sd.value * sc, y, sd.value * sc, bh, C.a + 'bb'); K.text(ctx, 'יבש', x - sd.value * sc / 2, y + bh / 2, C.text, K.SMALL, 'center', true); x -= sd.value * sc;
-      var cols = [C.b, C.c, C.d, C.e, C.you];
-      parts.slice().reverse().forEach(function (p, j) { var pw = p[2] * sc; H.rect(ctx, x - pw, y, pw, bh, cols[j % cols.length] + 'cc'); x -= pw; });
-      K.text(ctx, 'מסת השיגור: ' + H.mass(m0), x1, y - 14, C.text, K.LABEL, 'right', true);
-      /* the list: each maneuver, its velocity change and its propellant */
-      var ly = y + bh + 26, rowH = nar ? 22 : 24;
-      parts.forEach(function (p, j) {
-        var col = cols[(parts.length - 1 - j) % cols.length];
-        H.rect(ctx, x1 - 12, ly + j * rowH - 5, 12, 10, col);
-        K.text(ctx, p[0] + ': ' + K.fmt(p[1], 0) + ' מ/ש, ' + H.mass(p[2]) + ' דלק', x1 - 18, ly + j * rowH, C.muted, nar ? K.NUMS : K.SMALL, 'right', true);
-      });
-      out.set(M.name + ', ' + sy.value + ' שנים, ' + PROP[eng][0] + ': תקציב של <b>' + K.fmt(dvTot, 0) + ' מ/ש</b> דורש <b>' + H.mass(prop) + '</b> דלק, ' + K.fmt(prop / m0 * 100, 0) + '% ממסת השיגור.' + (eng === 2 ? ' מנוע חשמלי צריך גם הספק, ותמרונים גדולים לוקחים איתו חודשים.' : ''));
-    });
-  });
-
-  /* =====================================================================================
-     4. A single-stage rocket to orbit: propellant, structure and what is left for the payload.
-     ===================================================================================== */
-  Campus.sim('t4-ssto', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 0.95 : 0.5);
-    var sd = api.slider({ label: 'שינוי מהירות נדרש', min: 6000, max: 12000, step: 100, value: 9400, unit: 'מ/ש', digits: 0 });
-    var si = api.slider({ label: 'דחף סגולי ממוצע', min: 250, max: 470, step: 5, value: 340, unit: 'שניות', digits: 0 });
-    var ss = api.slider({ label: 'מבנה: מכלים, מנועים', min: 3, max: 15, step: 1, value: 8, unit: '% מהדלק והמבנה', digits: 0 });
-    var out = api.readout();
-    api.note('המבנה כאן הוא כל מה שאינו דלק ואינו מטען: מכלים, מנועים, צנרת ומחשבים, כאחוז מהדלק והמבנה יחד. מכלי מימן גדולים וכבדים יותר, כי המימן קל ונפחי.');
-    api.onState(function (s) { if (s.dv) sd.set(s.dv); if (s.isp) si.set(s.isp); if (s.s) ss.set(s.s); });
-    function payload(dv, isp, eps) { var R = H.massRatio(dv, H.cOf(isp)), mp = 1 - 1 / R, ms = eps / (1 - eps) * mp; return { mp: mp, ms: ms, pl: 1 / R - ms }; }
-    api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 520, r = payload(sd.value, si.value, ss.value / 100);
-      ctx.clearRect(0, 0, w, h);
-      /* the rocket as a tall bar: propellant, structure, payload */
-      var bx = nar ? w / 2 - 22 : w * 0.16, bw = 44, by = 20, bh = h - 56, y = by + bh;
-      var segs = [[r.mp, C.b, 'דלק'], [r.ms, C.a, 'מבנה'], [Math.max(0, r.pl), C.you, 'מטען']];
-      segs.forEach(function (s) { var sh = s[0] * bh; H.rect(ctx, bx, y - sh, bw, sh, s[1] + 'cc'); if (sh > 14) K.text(ctx, s[2], bx + bw + 8, y - sh / 2, s[1], K.SMALL, 'left', true); y -= sh; });
-      H.rect(ctx, bx, by, bw, bh, null, C.line);
-      /* the payload share against the velocity change */
-      if (!nar) {
-        var o = { x0: w * 0.42, x1: w - 14, y0: 20, y1: h - 36, xmin: 6000, xmax: 12000, ymin: -0.05, ymax: 0.15 }, P = H.plot(o), pts = [], v;
-        for (v = 6000; v <= 12000; v += 100) pts.push([P.X(v), P.Y(payload(v, si.value, ss.value / 100).pl)]);
-        H.frame(ctx, o, C); K.line(ctx, o.x0, P.Y(0), o.x1, P.Y(0), C.bad || C.d, 1.5);
-        [0, 0.05, 0.1, 0.15].forEach(function (q) { K.text(ctx, Math.round(q * 100) + '%', o.x0 - 6, P.Y(q), C.muted, K.NUMS, 'right'); });
-        [6000, 8000, 10000, 12000].forEach(function (q) { K.text(ctx, K.fmt(q / 1000), P.X(q), o.y1 + 12, C.muted, K.NUMS); });
-        K.text(ctx, 'שינוי מהירות (ק"מ/ש)', (o.x0 + o.x1) / 2, o.y1 + 26, C.muted, K.SMALL, 'center', true);
-        K.text(ctx, 'המטען, כאחוז ממסת השיגור', o.x1 - 4, o.y0 + 12, C.you, K.SMALL, 'right', true);
-        H.curve(ctx, pts, C.you, 3); K.dot(ctx, P.X(sd.value), P.Y(r.pl), 6, C.you);
-      }
-      out.set(r.pl > 0 ? 'דלק ' + K.fmt(r.mp * 100, 1) + '%, מבנה ' + K.fmt(r.ms * 100, 1) + '%, ונשארים <b>' + K.fmt(r.pl * 100, 1) + '%</b> למטען.' : 'הדלק והמבנה לבדם כבר כבדים מדי: <b>הרקטה לא מגיעה</b>, גם בלי מטען בכלל. חסרים ' + K.fmt(-r.pl * 100, 1) + '% מהמסה.');
-    });
-  });
 })();
 
 /* topic-05.js */
-/* Space engineering, chapter 2, topic 5: launchers. Staging, the gravity loss, the launch trajectory and the launch site.
+/* Space engineering, chapter 2, topic 5: launchers. The gravity loss and the launch site; the stages, the way up and the steering are in c5-topic-05.js.
    Needs sims/00-kit.js (window.HN02) and the course kit (window.ApolloKit). Fact log: plan/01-sources.md. */
 (function () {
   'use strict';
   var K = window.ApolloKit, H = window.HN02, D2R = Math.PI / 180;
 
   /* =====================================================================================
-     1. One, two or three stages: launch mass for every tonne of payload.
-     ===================================================================================== */
-  /* Payload share of one stage that gives dv with exhaust speed c, when its structure is eps of (structure + propellant). */
-  function stageShare(dv, c, eps) { var R = Math.exp(dv / c); return 1 / R - eps / (1 - eps) * (1 - 1 / R); }
-  /* The stack of N equal stages. Returns null when it cannot reach, else { m0, stages: [{ prop, dry }] } per tonne of payload, bottom stage first. */
-  function stack(N, dv, isp, eps) {
-    var c = H.cOf(isp), x = stageShare(dv / N, c, eps), k, top = 1, st = [];
-    if (x <= 0) return null;
-    for (k = 0; k < N; k++) {
-      var m0 = top / x, R = Math.exp(dv / N / c), prop = m0 * (1 - 1 / R), dry = eps / (1 - eps) * prop;
-      st.unshift({ prop: prop, dry: dry }); top = m0;
-    }
-    return { m0: top, stages: st };
-  }
-  Campus.sim('t5-stages', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 1.0 : 0.5);
-    var sd = api.slider({ label: 'שינוי מהירות עד המסלול', min: 7000, max: 12000, step: 100, value: 9400, unit: 'מ/ש', digits: 0 });
-    var si = api.slider({ label: 'דחף סגולי ממוצע', min: 250, max: 460, step: 5, value: 340, unit: 'שניות', digits: 0 });
-    var ss = api.slider({ label: 'מבנה: מכלים ומנועים', min: 3, max: 15, step: 1, value: 8, unit: '% מכל שלב', digits: 0 });
-    var out = api.readout();
-    api.note('כל השלבים כאן זהים בדחף הסגולי ובמבנה, וכל אחד נותן חלק שווה משינוי המהירות. הגובה של כל משגר: מסת ההמראה שלו לכל טון של מטען. בכחול הדלק, בכתום המכלים והמנועים, ובזהב המטען.');
-    api.onState(function (s) { if (s.dv) sd.set(s.dv); if (s.isp) si.set(s.isp); if (s.s) ss.set(s.s); });
-    var SC = ['b', 'c', 'e'];
-    api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 520, eps = ss.value / 100;
-      ctx.clearRect(0, 0, w, h);
-      var res = [1, 2, 3].map(function (n) { return stack(n, sd.value, si.value, eps); });
-      var top = 0; res.forEach(function (r) { if (r && r.m0 < 120) top = Math.max(top, r.m0); });
-      top = Math.max(top, 10) * 1.08;
-      var y0 = 46, y1 = h - 44, colW = nar ? 46 : 58;
-      ['שלב אחד', 'שני שלבים', 'שלושה שלבים'].forEach(function (name, k) {
-        var cx = w * (0.2 + 0.3 * k), r = res[k], x = cx - colW / 2;
-        K.text(ctx, name, cx, h - 26, C.text, K.LABEL, 'center', true);
-        if (!r || r.m0 > top) {
-          ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = C.bad || C.d; ctx.lineWidth = 1.5; ctx.strokeRect(x + 0.5, y0, colW - 1, y1 - y0); ctx.restore();
-          K.text(ctx, r ? K.fmt(r.m0, 0) + ' טון' : 'לא מגיע', cx, y0 - 26, C.bad || C.d, K.LABEL, 'center', true);
-          K.text(ctx, r ? 'לכל טון מטען' : 'גם בלי מטען', cx, y0 - 9, C.muted, K.SMALL, 'center', true);
-          return;
-        }
-        var px = (y1 - y0) / top, y = y1;
-        r.stages.forEach(function (s, j) {
-          var col = C[SC[j]];
-          H.rect(ctx, x, y - s.dry * px, colW, s.dry * px, C.a + 'dd'); y -= s.dry * px;
-          H.rect(ctx, x, y - s.prop * px, colW, s.prop * px, col + 'aa'); y -= s.prop * px;
-          if (s.prop * px > 18) K.text(ctx, 'שלב ' + (j + 1), cx, y + s.prop * px / 2, C.text, K.SMALL, 'center', true);
-          K.line(ctx, x - 4, y, x + colW + 4, y, C.bg, 2);
-        });
-        var ph = Math.max(4, px);
-        ctx.save(); ctx.fillStyle = C.you; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + colW, y); ctx.lineTo(cx, y - ph - 10); ctx.closePath(); ctx.fill(); ctx.restore();
-        K.text(ctx, K.fmt(r.m0, r.m0 < 20 ? 1 : 0) + ' טון', cx, y - ph - 36, C.text, K.LABEL, 'center', true);
-        K.text(ctx, 'לכל טון מטען', cx, y - ph - 19, C.muted, K.SMALL, 'center', true);
-      });
-      K.line(ctx, 8, y1 + 0.5, w - 8, y1 + 0.5, C.line, 1);
-      var r4 = stack(4, sd.value, si.value, eps), s2 = res[1], s3 = res[2], txt;
-      if (!s2) txt = 'גם בשני שלבים <b>המשגר לא מגיע</b>. צריך מנוע חסכוני יותר, מבנה קל יותר או שלבים נוספים.';
-      else if (!res[0]) txt = 'שלב אחד לא מגיע בכלל. שני שלבים: <b>' + K.fmt(s2.m0, 0) + ' טון</b> בהמראה לכל טון מטען, כלומר ' + K.fmt(100 / s2.m0, 1) + '% מהמשגר מגיע למסלול.' + (s3 ? ' שלב שלישי מוריד ל-' + K.fmt(s3.m0, 0) + ' טון.' : '');
-      else txt = 'שלב אחד: ' + K.fmt(res[0].m0, 0) + ' טון לכל טון מטען. שני שלבים: <b>' + K.fmt(s2.m0, 0) + '</b>.' + (s3 ? ' שלושה: ' + K.fmt(s3.m0, 0) + '.' : '');
-      if (s3 && r4) txt += ' שלב רביעי היה חוסך עוד ' + K.fmt((1 - r4.m0 / s3.m0) * 100, 0) + '% בלבד, ומוסיף מנועים, הפרדה ונקודות כשל.';
-      out.set(txt);
-    });
-  });
-
-  /* =====================================================================================
-     2. The gravity loss: a stage that climbs straight up, at different thrust-to-weight ratios.
+     1. The gravity loss: a stage that climbs straight up, at different thrust-to-weight ratios.
      ===================================================================================== */
   Campus.sim('t5-gravity', function (host, api) {
     var C = api.colors, cv = api.canvas(K.narrow() ? 0.95 : 0.48), CEX = 3000, RAT = 4, p = 1, run = false, mode = 'f';
@@ -7142,87 +7394,7 @@ window.ApolloKitLand = [
   });
 
   /* =====================================================================================
-     3. The launch trajectory of a first stage: vertical rise, a small pitch kick, then a gravity turn.
-     ===================================================================================== */
-  var LV = { m0: 550e3, mp: 410e3, tsl: 7.6e6, ispSl: 282, ispVac: 311, area: 10.8, vKick: 60 };   // an example first stage, about the size of today's medium launchers
-  function rhoAir(hm) { return 1.225 * Math.exp(-hm / (H.HS * 1000)); }
-  function sound(hm) { return hm < 11000 ? 340 - 0.0039 * hm : 297; }
-  function cdOf(M) { if (M < 0.8) return 0.3; if (M < 1.1) return 0.3 + (M - 0.8) / 0.3 * 0.22; if (M < 1.5) return 0.52; if (M < 4) return 0.52 - (M - 1.5) / 2.5 * 0.27; return 0.25; }
-  /* Flies the stage with a pitch kick of kickDeg degrees. Returns the samples every half second and the totals. */
-  function ascent(kickDeg) {
-    var RE = K.RE * 1000, tvac = LV.tsl * LV.ispVac / LV.ispSl, mdot = LV.tsl / (LV.ispSl * H.G0);
-    var t = 0, v = 0, gam = Math.PI / 2, x = 0, hm = 0, m = LV.m0, dt = 0.05, lg = 0, ld = 0, q = { q: 0 }, kicked = false, pts = [], next = 0, fell = false;
-    while (m > LV.m0 - LV.mp) {
-      var pr = Math.exp(-hm / (H.HS * 1000)), T = LV.tsl + (tvac - LV.tsl) * (1 - pr), qd = 0.5 * rhoAir(hm) * v * v;
-      var D = qd * cdOf(v / sound(hm)) * LV.area, g = H.G0 * Math.pow(RE / (RE + hm), 2);
-      if (qd > q.q) q = { q: qd, t: t, x: x, h: hm };
-      if (t >= next) { pts.push({ t: t, x: x, h: hm, v: v, gam: gam, q: qd }); next += 0.5; }
-      lg += g * Math.sin(gam) * dt; ld += D / m * dt;
-      if (!kicked && v >= LV.vKick) { gam = Math.PI / 2 - kickDeg * D2R; kicked = true; }
-      if (kicked && v > 1) gam += -(g / v - v / (RE + hm)) * Math.cos(gam) * dt;
-      v += (T / m - D / m - g * Math.sin(gam)) * dt; x += v * Math.cos(gam) * dt; hm += v * Math.sin(gam) * dt; m -= mdot * dt; t += dt;
-      if (hm < 0) { fell = true; hm = 0; break; }
-    }
-    pts.push({ t: t, x: x, h: hm, v: v, gam: gam, q: 0 });
-    return { pts: pts, lossG: lg, lossD: ld, max: q, end: pts[pts.length - 1], fell: fell };
-  }
-  Campus.sim('t5-ascent', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 1.05 : 0.5), A = null, p = 1, run = false;
-    var sk = api.slider({ label: 'זווית ההטיה אחרי ההמראה', min: 0, max: 6, step: 0.1, value: 2.2, unit: 'מעלות', digits: 1, onInput: whole });
-    api.button('שיגור', function () { start(); });
-    var out = api.readout();
-    api.note('שלב ראשון לדוגמה: 550 טון בהמראה, 410 טון דלק, כשתי דקות וחצי של בעירה. הוא עולה ישר עד 60 מטר בשנייה, נוטה מזרחה בזווית שבחרתם, ומשם רק הכבידה מכופפת את המסלול. הצבע של המסלול: הלחץ הדינמי. בלי סיבוב כדור הארץ.');
-    api.onState(function (s) { if (s.k != null) sk.set(s.k); whole(); });
-    function whole() { A = null; p = 1; run = false; api.redraw(); }   // the whole path at once, so it bends under the finger; the button flies it
-    function start() { p = H.STILL ? 1 : 0; run = !H.STILL; api.redraw(); }
-    api.loop(function (dt) { if (!run) return; p += dt / 5; if (p >= 1) { p = 1; run = false; } api.redraw(); });
-    api.onDraw(function () {
-      if (!A) A = ascent(sk.value);
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 520, n = A.pts.length;
-      ctx.clearRect(0, 0, w, h);
-      var o = { x0: nar ? 40 : 54, x1: nar ? w - 12 : w * 0.66, y0: 16, y1: nar ? Math.min(h * 0.7, h - 104) : h - 38, xmin: 0, xmax: 160, ymin: 0, ymax: 130, xt: [0, 40, 80, 120, 160], yt: [0, 40, 80, 120] }, P = H.plot(o);
-      var sky = ctx.createLinearGradient(0, o.y1, 0, P.Y(40));
-      sky.addColorStop(0, C.c + '30'); sky.addColorStop(1, C.c + '00');
-      ctx.fillStyle = sky; ctx.fillRect(o.x0, P.Y(40), o.x1 - o.x0, o.y1 - P.Y(40));
-      H.grid(ctx, o, C); H.frame(ctx, o, C);
-      H.ticks(ctx, o, C, function (v) { return K.fmt(v); }, function (v) { return K.fmt(v); });
-      K.text(ctx, 'מרחק אופקי מאתר השיגור (ק"מ)', (o.x0 + o.x1) / 2, o.y1 + 28, C.muted, K.SMALL, 'center', true);
-      K.text(ctx, 'גובה (ק"מ)', o.x0 + 6, o.y0 + 10, C.muted, K.SMALL, 'left', true);
-      var upto = Math.max(1, Math.round((n - 1) * p)), k, qmax = A.max.q || 1;
-      for (k = 1; k <= upto; k++) {
-        var a = A.pts[k - 1], b = A.pts[k], s = K.clamp(b.q / 35000, 0, 1);
-        K.line(ctx, P.X(a.x / 1000), P.Y(a.h / 1000), P.X(b.x / 1000), P.Y(b.h / 1000), s > 0.6 ? (C.bad || C.d) : s > 0.25 ? C.b : C.you, 3);
-      }
-      if (A.max.t != null && A.pts[upto].t >= A.max.t && A.max.h / 1000 < 130) {
-        var mx = P.X(A.max.x / 1000), my = P.Y(A.max.h / 1000);
-        K.ring(ctx, mx, my, 7, C.text, 2);
-        /* beside the ring, under the path that goes up from it; and where there is no room there, above the path that led to it */
-        var most = 'לחץ דינמי מרבי: ' + K.fmt(A.max.q / 1000, 0) + ' קילופסקל, אחרי ' + K.fmt(A.max.t, 0) + ' שניות'; ctx.font = K.SMALL;
-        var long = ctx.measureText(most).width, fits = mx + 12 + long < w - 4;
-        K.text(ctx, most, fits ? mx + 14 : Math.max(mx - 4, o.x0 + 4 + long), fits ? my + 2 : my - 18, C.text, K.SMALL, fits ? 'left' : 'right', true);
-      }
-      var c = A.pts[upto];
-      H.rocket(ctx, P.X(c.x / 1000), P.Y(c.h / 1000), 26, C, Math.PI / 2 - c.gam, p < 1 ? 0.8 : 0);
-      /* the losses so far, as bars */
-      var bx = nar ? o.x0 : w * 0.7, bw = nar ? w - o.x0 - 12 : w * 0.28, by = nar ? o.y1 + 44 : 40, lg = 0, ld = 0, j;
-      for (j = 1; j <= upto; j++) { var dtj = A.pts[j].t - A.pts[j - 1].t, pj = A.pts[j - 1]; lg += H.G0 * Math.sin(pj.gam) * dtj; }
-      ld = A.lossD * (c.t / A.end.t);
-      [['הכבידה לקחה', lg, C.bad || C.d], ['הגרר לקח', ld, C.b], ['המהירות עכשיו', c.v, C.you]].forEach(function (r, i) {
-        var yy = by + i * (nar ? 21 : 44);
-        K.text(ctx, r[0] + ': ' + K.fmt(r[1], 0) + ' מ/ש', bx + bw, yy, r[2], K.SMALL, 'right', true);
-        H.rect(ctx, bx, yy + 8, bw, nar ? 4 : 9, C.line + '55');
-        H.rect(ctx, bx + bw - bw * K.clamp(r[1] / 3500, 0, 1), yy + 8, bw * K.clamp(r[1] / 3500, 0, 1), nar ? 4 : 9, r[2]);
-      });
-      var e = A.end, gd = e.gam / D2R, verdict;
-      if (A.fell || e.h < 40000 || gd < 3) verdict = '<b>שטוח מדי:</b> המשגר נשאר באוויר הצפוף, הגרר והחום עולים מאוד' + (A.fell ? ', והוא נופל לפני שהשלב נגמר.' : ', והשלב העליון מקבל אותו נמוך מדי.');
-      else if (gd > 45) verdict = '<b>תלול מדי:</b> המשגר גבוה, אבל רוב המהירות שלו כלפי מעלה. הכבידה לקחה הרבה, ובשביל מסלול צריך מהירות אופקית.';
-      else verdict = '<b>מסלול טוב:</b> גבוה מעל רוב האוויר, עם מהירות שכבר נוטה אל האופק. מכאן השלב העליון ממשיך כמעט אופקית אל המסלול.';
-      out.set('בסוף השלב הראשון, אחרי ' + K.fmt(e.t, 0) + ' שניות: גובה ' + K.fmt(e.h / 1000, 0) + ' ק"מ, ' + K.fmt(e.v, 0) + ' מטר בשנייה, ' + K.fmt(gd, 0) + ' מעלות מעל האופק. ' + verdict);
-    });
-  });
-
-  /* =====================================================================================
-     4. The launch site: what Earth's rotation gives in the launch direction, and the inclination you get.
+     2. The launch site: what Earth's rotation gives in the launch direction, and the inclination you get.
      ===================================================================================== */
   var SITES = [   // [name, latitude, longitude]
     ['קורו, גיאנה הצרפתית', 5.2, -52.8],
@@ -7276,61 +7448,6 @@ window.ApolloKitLand = [
       else if (help < -5) txt += 'בכיוון הזה הוא צריך קודם לבטל אותה: <b>' + K.fmt(-help, 0) + '</b> מטר בשנייה נוספים, למסלול בנטייה של ' + K.fmt(inc, 1) + '°.';
       else txt += 'בכיוון הזה הסיבוב כמעט לא עוזר ולא מפריע: מסלול קוטבי, בנטייה של ' + K.fmt(inc, 1) + '°.';
       out.set(txt);
-    });
-  });
-
-  /* =====================================================================================
-     5. Step 4: a launcher is unstable. The air pushes its nose further over, and only a tilted engine brings it back.
-     th'' = AIR * th + ENG * tilt + wind, in degrees and seconds: a small rocket for the hand, not a model of a real one.
-     ===================================================================================== */
-  Campus.sim('t5-gimbal', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 0.98 : 0.58), AIR = 0.55, ENG = 1.5, MAX = 6, who = 'none', th = 0.6, om = 0, de = 0, gust = 0, side = 1, t = 0, fell = false, acc = 0, last = null, SHOW = 3;
-    var wc = api.choice({ label: 'מי מטה את המנוע', options: [{ value: 'none', label: 'אף אחד' }, { value: 'you', label: 'אתם' }, { value: 'auto', label: 'מחשב הניווט' }], value: 'none', onChange: function (v) { who = v; again(); } });
-    var ds = api.slider({ label: 'הטיית המנוע', min: -MAX, max: MAX, step: 0.1, value: 0, digits: 0, unit: '°', format: function (v) { return String(Math.round(v) || 0); }, onInput: function () { if (own) return; if (who !== 'you') { var v = ds.value; wc.set('you'); put(v); } } }), own = false;
-    api.button('משב רוח', function () { if (fell) again(); gust = 0.55; side = -side; });
-    api.button('מהתחלה', function () { again(); });
-    var out = api.readout();
-    api.note('הטיית המנוע מצוירת גדולה פי 3 ממה שהיא, כדי שיראו אותה. הקצב נבחר כדי שאפשר יהיה לנסות ביד, והוא לא של משגר מסוים.');
-    function put(v) { own = true; ds.set(v); own = false; }
-    function again() { th = 0.6 * side; om = 0; gust = 0; t = 0; fell = false; de = 0; put(0); api.redraw(); }
-    api.onState(function (s) { if (s.who) wc.set(s.who); if (s.gust) { gust = 0.55; } });
-    function geo() { var h = cv.h, len = Math.min(h * 0.55, 210); return { x: cv.w / 2, y: h * 0.47, len: len }; }
-    /* a point of the body: u along it (nose is positive), v across it (right is positive) */
-    function body(u, v) { var g = geo(), a = th * D2R; return [g.x + u * Math.sin(a) + v * Math.cos(a), g.y - u * Math.cos(a) + v * Math.sin(a)]; }
-    function flame(L) { var g = geo(), b = body(-g.len / 2, 0), a = th * D2R - de * SHOW * D2R; return [b, [b[0] - L * Math.sin(a), b[1] + L * Math.cos(a)]]; }
-    var hand = api.grab(cv, [{ at: function () { return flame(geo().len * 0.33)[1]; }, set: function (x, y) { var g = geo(), b = body(-g.len / 2, 0), a = Math.atan2(b[0] - x, y - b[1]) / D2R, v = K.clamp((th - a) / SHOW, -MAX, MAX); if (who !== 'you') wc.set('you'); put(v); }, r: 24 }], { hint: 'גררו את הלהבה' });
-    function step(dt) {
-      t += dt; gust = Math.max(0, gust - dt);
-      var want = who === 'auto' ? K.clamp(-(1.5 * th + 1.7 * om), -MAX, MAX) : who === 'you' ? ds.value : 0;
-      de += K.clamp(want - de, -22 * dt, 22 * dt); if (who === 'auto') put(de);
-      /* light air that never stops: this is why the engine moves all the time */
-      om += (AIR * K.clamp(th, -45, 45) + ENG * de + (gust > 0 ? 17 * side : 0) + 1.6 * Math.sin(1.7 * t) + 1.3 * Math.sin(3.1 * t + 1)) * dt; th += om * dt;
-      if (Math.abs(th) > 80) { th = 80 * (th > 0 ? 1 : -1); fell = true; }
-    }
-    api.loop(function (dt) { if (fell) return; acc += Math.min(dt, 0.05); if (acc < 0.03) return; step(acc); acc = 0; api.redraw(); });
-    api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 520, g = geo(), F = flame(g.len * 0.33), dir = th * D2R, a = dir - de * SHOW * D2R, n = body(g.len * 0.4, 0), wd = g.len * 0.22, f, i;
-      ctx.clearRect(0, 0, w, h);
-      K.line(ctx, g.x, 12, g.x, h - 12, C.line, 1.5, [5, 6]); K.text(ctx, 'הכיוון המתוכנן', g.x + (th > 0 ? -10 : 10), 16, C.muted, K.SMALL, th > 0 ? 'right' : 'left', true);
-      if (gust > 0) for (i = 0; i < 3; i++) { var gx = n[0] - side * (g.len * 0.5 + 14), gy = n[1] - 18 + i * 18; K.arrow(ctx, gx, gy, gx + side * 46, gy, C.text, 2.4); }
-      /* the flame, tilted with the engine */
-      f = ctx.createLinearGradient(F[0][0], F[0][1], F[1][0], F[1][1]); f.addColorStop(0, C.you); f.addColorStop(0.5, C.b + 'cc'); f.addColorStop(1, C.b + '00');
-      ctx.save(); ctx.fillStyle = f; ctx.beginPath(); ctx.moveTo(F[0][0] - wd * 0.42 * Math.cos(a), F[0][1] - wd * 0.42 * Math.sin(a)); ctx.lineTo(F[0][0] + wd * 0.42 * Math.cos(a), F[0][1] + wd * 0.42 * Math.sin(a)); ctx.lineTo(F[1][0], F[1][1]); ctx.closePath(); if (!fell) ctx.fill(); ctx.restore();
-      H.rocket(ctx, g.x, g.y, g.len, C, dir, 0);
-      /* the line of the thrust: when it misses the centre of mass it turns the rocket */
-      if (!fell) {
-        var up = g.len * 0.66, p = [F[0][0] + up * Math.sin(a), F[0][1] - up * Math.cos(a)]; K.line(ctx, F[0][0], F[0][1], p[0], p[1], C.b, 2, [4, 4]);
-        if (Math.abs(th) > 1.5) { var s = th > 0 ? 1 : -1, al = K.clamp(12 + Math.abs(th) * 3, 12, nar ? 56 : 84); K.arrow(ctx, n[0] - s * (al + 6), n[1], n[0] - s * 6, n[1], C.d, 4); K.text(ctx, 'האוויר', n[0] - s * (al + 12), n[1] - 14, C.d, K.SMALL, s > 0 ? 'right' : 'left', true); }
-      }
-      K.dot(ctx, g.x, g.y, 8, C.bg2 || '#0b1020'); K.ring(ctx, g.x, g.y, 8, C.you, 2.4); K.dot(ctx, g.x, g.y, 3, C.you);
-      if (fell || Math.abs(th) < 25) K.text(ctx, 'מרכז הכובד', g.x + (fell ? 10 : (th > 0 ? -1 : 1) * (wd / 2 + 20)), g.y - (fell ? wd / 2 + 20 : 0), C.you, K.SMALL, th > 0 && !fell ? 'right' : 'left', true);
-      if (!fell) K.text(ctx, 'הדחף', F[0][0] + (de >= 0 ? -1 : 1) * (wd * 0.9 + 8), F[0][1] + 26, C.b, K.SMALL, de >= 0 ? 'right' : 'left', true);
-      if (!fell) hand.paint(ctx, C.b);
-      var sec = Math.max(1, Math.round(t)), time = sec === 1 ? 'שנייה' : sec + ' שניות', txt = fell ? (who === 'you' ? 'המשגר התהפך אחרי <b>' + time + '</b>. נסו שוב, עם תיקונים קטנים ומוקדמים.' : 'בלי תיקון המשגר התהפך אחרי <b>' + time + '</b>.')
-        : who === 'none' ? 'המנוע ישר ואף אחד לא מתקן. האוויר <b>מגדיל כל סטייה</b>, גם קטנה.'
-        : who === 'you' ? 'מחזיקים כבר <b>' + time + '</b>. כשהחרטום בורח ימינה, גררו את הלהבה שמאלה.'
-        : 'המחשב מטה את המנוע <b>כל הזמן</b>, מעט לכל צד, והסטייה נשארת קטנה.';
-      if (txt !== last) { last = txt; out.set(txt); }
     });
   });
 })();

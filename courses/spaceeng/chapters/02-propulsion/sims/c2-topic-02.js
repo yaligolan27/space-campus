@@ -5,9 +5,7 @@
   var K = window.ApolloKit, H = window.HN02, R = window.Real, N = window.Nozzle, sheet = N.sheet, beat = N.beat;
 
   /* ---- two engines with the same thrust, each with a tank of 100 kg: who empties it first, and what did the spacecraft get from each? ---- */
-  var TANK = { left: 0.3271, w: 0.6541, h: 1.4757, mid: 0.4141, r: 0.29, tilt: 0.1219, exit: 1.4513, re: 0.15 };       // metres in the picture tank-engine: its axis from the left edge, its size, the middle of the ball, its radius, the sine of the look from above, the exit
-  /* the height of the liquid in a ball (0 to 1 of its diameter) when the share f of its volume is full */
-  function level(f) { var a = 0, b = 1, i, m; for (i = 0; i < 24; i++) { m = (a + b) / 2; if (m * m * (3 - 2 * m) < f) a = m; else b = m; } return (a + b) / 2; }
+  var TANK = N.TANK;      // the glass tank of c0-nozzle.js
   Campus.sim('t2-twins', function (host, api) {
     var C = api.colors, cv = sheet(api, 1.15, 0.78, 0.52), t = 0, run = false, MP = 100, clock = 0, sh = N.bell(60), fl = N.flow(sh);
     var F = api.slider({ label: 'דחף (לשניהם)', min: 1, max: 1000, step: 1, value: 400, unit: 'ניוטון', digits: 0, onInput: reset });
@@ -22,13 +20,6 @@
     function reset() { t = 0; run = false; api.redraw(); }
     function burn(isp) { return MP / (F.value / (isp * H.G0)); }       // seconds until the tank is empty
     beat(api, function (dt) { if (!run) return; clock += dt; t += dt * most() / 7; if (t >= most()) { t = most(); run = false; } });      // the longer burn plays in seven seconds
-    function liquid(ctx, cx, cy, r, f, col) {
-      if (f <= 0) return;
-      var u = level(f) * 2 - 1, y = cy - u * r, q = r * Math.sqrt(Math.max(0, 1 - u * u)), g = ctx.createLinearGradient(cx - r, 0, cx + r, 0);
-      g.addColorStop(0, col + 'aa'); g.addColorStop(0.3, col + 'e6'); g.addColorStop(0.62, col + 'c4'); g.addColorStop(1, col + '80');
-      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.clip(); ctx.beginPath(); ctx.moveTo(cx - q, y); ctx.ellipse(cx, y, q, q * TANK.tilt, 0, Math.PI, 0, true); ctx.lineTo(cx + r, y + 2); ctx.lineTo(cx + r, cy + r); ctx.lineTo(cx - r, cy + r); ctx.lineTo(cx - r, y + 2); ctx.closePath(); ctx.fillStyle = g; ctx.fill();
-      ctx.beginPath(); ctx.ellipse(cx, y, q, q * TANK.tilt, 0, 0, 2 * Math.PI); ctx.fillStyle = col; ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fill(); ctx.restore();
-    }
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, two = R.split(cv, 0.62, 0.60), tall = two[2], p = { x: 0, y: 0, w: two[0].w - (tall ? 0 : 8), h: two[0].h - (tall ? 8 : 0) }, b = two[1], both = [[ia.value, C.b, 0.75, 'כתום'], [ib.value, C.c, 0.25, 'ירוק']];
       ctx.clearRect(0, 0, w, h);
@@ -39,7 +30,7 @@
           var T = burn(e[0]), left = Math.max(0, 1 - t / T), cx = p.x + p.w * e[2], cy = top + TANK.mid * s, on = run && left > 0, k = TANK.re * s / sh.re;
           if (on) { ctx.save(); ctx.translate(cx, top + TANK.exit * s - sh.L * k); ctx.rotate(Math.PI / 2); N.gas(ctx, { k: k, sh: sh, fl: fl, pc: 60000 / fl.pe, pa: 12000, t: clock, from: sh.L * k, end: p.y + p.h - (top + TANK.exit * s - sh.L * k), half: p.w * 0.25, tail: p.h - (top + TANK.exit * s) }); ctx.restore(); }
           ctx.fillStyle = 'rgba(8,12,22,0.55)'; ctx.beginPath(); ctx.arc(cx, cy, TANK.r * s, 0, 2 * Math.PI); ctx.fill();
-          liquid(ctx, cx, cy, TANK.r * s, left, e[1]);
+          N.liquid(ctx, cx, cy, TANK.r * s, left, e[1]);
           R.pic(ctx, 'tank-engine', { x: cx - TANK.left * s, y: top, w: TANK.w * s, h: TANK.h * s }, api);
           R.word(ctx, K.fmt(e[0]) + ' שניות', cx, 13, e[1], K.LABEL, true);
           R.word(ctx, K.fmt(MP * left, 0) + ' ק"ג', cx, cy - TANK.r * s * 0.45, '#FFFFFF', K.LABEL, true);
