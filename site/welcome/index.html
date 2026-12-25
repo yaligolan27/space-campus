@@ -452,7 +452,7 @@ void main(){
     look(s);
     g.uniform2f(u('res'), gl.width, gl.height); g.uniform2f(u('off'), cam.ox, cam.oy);
     g.uniform3fv(u('ro'), cam.ro); g.uniform3fv(u('F'), cam.F); g.uniform3fv(u('R'), cam.R); g.uniform3fv(u('U'), cam.U); g.uniform3fv(u('sun'), ll(s.sunLon, s.sunLat));
-    g.uniform1f(u('k'), cam.k); g.uniform1f(u('asp'), cam.asp); g.uniform1f(u('cs'), -t * 0.00012 + 0.02); g.uniform1f(u('cl'), s.cl); g.uniform1f(u('exposure'), s.ex); g.uniform1f(u('stars'), s.st);
+    g.uniform1f(u('k'), cam.k); g.uniform1f(u('asp'), cam.asp); g.uniform1f(u('cs'), -t * 0.00012 + 0.02); g.uniform1f(u('cl'), s.cl); g.uniform1f(u('exposure'), s.ex); g.uniform1f(u('stars'), s.st * Math.min(1, Math.pow(gl.height / H, 2)));      /* a star is one pixel of the picture: on a slow computer, where the picture is drawn small, that pixel is large, so it is fainter */
     g.uniform1f(u('sw'), s.sw || 0);
     if (s.sw) { var T = s.track; g.uniform3fv(u('sn'), T.n); g.uniform3fv(u('sa'), T.a); g.uniform3fv(u('sb'), T.b); g.uniform1f(u('sw0'), T.s0); g.uniform1f(u('sw1'), T.s1); g.uniform1f(u('sww'), T.w); }
     g.drawArrays(g.TRIANGLES, 0, 3);
