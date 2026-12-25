@@ -131,7 +131,7 @@
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, delta = dist.value / K.RE, s = RATE * time.value * 60, n;
       var lx = mid(), ly = h * 0.53, rH = Math.min(w * 0.23, h * 0.42), Rg = rH / Math.sin(L0);
-      var rx = w * (w < 520 ? 0.752 : 0.76), ry = h * 0.53, rs = Math.min(w * (w < 520 ? 0.165 : 0.19), h * 0.38);
+      var rx = w * (w < 520 ? 0.752 : 0.76), ry = h * 0.53, rs = Math.min(w * (w < 520 ? 0.155 : 0.19), h * 0.38);
       ctx.clearRect(0, 0, w, h);
       K.text(ctx, 'מבט מלמעלה על התחנה', lx, 12, C.muted, F.sm, 'center', true);
       K.text(ctx, 'השמיים של התחנה', rx, 12, C.muted, F.sm, 'center', true);
@@ -208,7 +208,7 @@
       for (v = -SPAN; v <= SPAN; v += 2) K.text(ctx, (v > 0 ? '+' : '') + v, X(v), yd + 12, C.muted, '600 12px "Handjet", monospace', 'center');
       K.tag(ctx, 'זווית הגבהה', x1 - 4, ya + 11, C.text, 'right', w);
       K.tag(ctx, 'טווח, ק"מ', x1 - 4, yd - 11, C.text, 'right', w);      /* the range grows towards both ends: the free corner is the lower one */
-      K.text(ctx, 'דקות', x0 - 6, yd + 12, C.muted, F.sm, 'right', true);
+      K.text(ctx, 'דקות', X(0) - 8, yd + 12, C.muted, F.sm, 'right', true);      /* the unit is read with the zero: "0 דקות" */
       /* the zenith pass for comparison, then the chosen pass */
       curve(0, YE, elv, WHITE, 1.5, [5, 4]); curve(0, YR, rng, WHITE, 1.5, [5, 4]);
       curve(delta, YE, elv, C.b, 3); curve(delta, YR, rng, C.b, 3);

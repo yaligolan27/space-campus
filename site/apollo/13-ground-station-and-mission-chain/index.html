@@ -1848,7 +1848,7 @@ main:focus{outline:none}
 <p>ומה אם משהו מתקלקל בדממה? הלוויין לא מחכה. בפרק 7 פגשנו את <b>המצב הבטוח</b>: כשהלוויין מזהה סכנה הוא מכבה את המטע"ד, מפנה את הלוחות לשמש ומחכה להוראות. בהדגמה יש <span class="c-d">תקלה</span> במערך הסולרי, שלוש שעות אחרי תחילת התצפית. עקבו אחרי <span class="c-a">הסוללה</span>.</p>
 <figure class="sim" data-sim="t1-power"><figcaption>מצב הסוללה לאורך 14 שעות. הרצועות הסגולות הן ליקויים, והירוקות הן חליפות מעל התחנה. גררו את סמן הזמן או את ברק התקלה.</figcaption></figure>
 <p>בכל ליקוי הסוללה יורדת, ובאור היא נטענת. אחרי התקלה הלוחות נותנים חצי מההספק, והטעינה כבר לא מכסה את הצריכה. אחרי כשש שעות הסוללה חוצה את הסף, והלוויין נכנס לבד למצב בטוח: הצילומים נפסקים והצריכה יורדת. שימו לב שמכאן הסוללה מתחילה להתאושש בלי שאיש נגע בלוויין. זה בדיוק התפקיד של המצב הבטוח: לקנות זמן עד החליפה הבאה. עכשיו <a class="sim-set" data-sim="t1-power" data-state='{"seen":true,"tf":3}'>הסתירו את מה שהתחנה לא רואה</a>. התחנה הזאת רואה את הלוויין בארבע חליפות: שתיים בבוקר, ושתיים בערב אחרי הפסקה של כמעט עשר שעות. התקלה קרתה אחרי החליפה השנייה, ולכן התחנה מגלה אותה רק בחליפה השלישית, כמעט תשע שעות אחר כך. בחליפה הזאת היא לא מצלמת. היא קוראת את הטלמטריה שנשמרה בזיכרון, מאבחנת, עוברת ליחידת הגיבוי, ורק בסוף החליפה, כשהיא בטוחה שהכול תקין, מוציאה את הלוויין ממצב בטוח.</p>
-<p>עכשיו <a class="sim-set" data-sim="t1-power" data-state='{"seen":true,"tf":1}'>הקדם את התקלה לשעה אחת</a>. הפעם החליפה השנייה מגיעה כעבור שעה, התחנה רואה את הזרם הנמוך מהלוחות ומתקנת לפני שהלוויין בכלל מגיע לסף. אותה תקלה, תוצאה אחרת לגמרי, רק בגלל מתי היא קרתה ביחס לחליפות.</p>
+<p>עכשיו <a class="sim-set" data-sim="t1-power" data-state='{"seen":true,"tf":1}'>הקדימו את התקלה לשעה אחת</a>. הפעם החליפה השנייה מגיעה כעבור שעה, התחנה רואה את הזרם הנמוך מהלוחות ומתקנת לפני שהלוויין בכלל מגיע לסף. אותה תקלה, תוצאה אחרת לגמרי, רק בגלל מתי היא קרתה ביחס לחליפות.</p>
 <div class="pause">עצרו רגע. תחנה בקו רוחב בינוני רואה את הלוויין כ-43 דקות ביום מתוך 1,440. מה הייתם רוצים שהלוויין יעשה לבד כשמשהו משתבש, ומה הייתם משאירים להחלטה של בני אדם בקרקע?</div>
 <div class="check" data-q="q-t1-c2"></div>
 
@@ -1928,7 +1928,7 @@ main:focus{outline:none}
 <div class="callout book">הספר מגדיר "יעילות אנטנה" ככמות האנרגיה ש"מתבזבזת" באנטנה ולא הופכת לקרינה. זה הפוך: נצילות היא החלק שכן מנוצל. צלחת בנצילות של 60% מאבדת 40%, לא 60%. כדאי גם להבחין בין שני מושגים: יעילות הקרינה של המזין עצמו, שבדרך כלל קרובה ל-100%, ונצילות הצלחת, שמושפעת בעיקר מהאופן שבו המזין מאיר אותה.</div>
 <p>הדרך לראות את כל זה היא <span class="term" data-term="pattern">עקום קרינה</span> (Radiation Pattern): גרף של השבח בכל כיוון. בפרק 10 ראינו עקום כזה בקנה מידה רגיל. כאן הוא בדציבלים, כי רק כך רואים גם את מה שקורה הרחק מהציר.</p>
 <figure class="sim" data-sim="t2-pattern"><figcaption>עקום הקרינה של צלחת בתחום X, מהציר ועד 3°. גררו את הנקודה לאורך העקום כדי לקרוא את השבח בכל זווית.</figcaption></figure>
-<p>במרכז <b>האונה הראשית</b>, ולצידה <span class="c-b">אונות צד</span> שהולכות ונחלשות. כשהמזין מאיר את כל הצלחת באופן אחיד, אונת הצד הראשונה נמוכה ב-17.6 דציבל מהשיא. היא נראית חלשה, אבל בצלחת של 7.5 מטר, שבהארה אחידה השבח שלה בשיא כ-56 dBi, היא עדיין שבח של כ-38 dBi לכיוון שאיננו רוצים. ממנו נכנסים רעש והפרעות, ודרכו משדר אחר יכול להפריע. <a class="sim-set" data-sim="t2-pattern" data-state='{"dish":7.5,"taper":1}'>החלש את ההארה בשוליים</a>: אונות הצד יורדות ל-24.6 דציבל מתחת לשיא, אבל הנצילות יורדת ל-75%, האלומה מתרחבת והשבח בשיא יורד. זו הפשרה שכל מתכנן מזין עושה. <a class="sim-set" data-sim="t2-pattern" data-state='{"dish":7.5,"taper":0,"env":true}'>הוסיפו את מעטפת ITU</a>: איגוד הטלקומוניקציה הבין-לאומי, שפגשנו בפרק 4, ממליץ שתחנות קרקע לא יעברו את הקו הזה, כדי לא להפריע ללוויינים שכנים. החלשה בשוליים עוזרת לעמוד בו.</p>
+<p>במרכז <b>האונה הראשית</b>, ולצידה <span class="c-b">אונות צד</span> שהולכות ונחלשות. כשהמזין מאיר את כל הצלחת באופן אחיד, אונת הצד הראשונה נמוכה ב-17.6 דציבל מהשיא. היא נראית חלשה, אבל בצלחת של 7.5 מטר, שבהארה אחידה השבח שלה בשיא כ-56 dBi, היא עדיין שבח של כ-38 dBi לכיוון שאיננו רוצים. ממנו נכנסים רעש והפרעות, ודרכו משדר אחר יכול להפריע. <a class="sim-set" data-sim="t2-pattern" data-state='{"dish":7.5,"taper":1}'>החלישו את ההארה בשוליים</a>: אונות הצד יורדות ל-24.6 דציבל מתחת לשיא, אבל הנצילות יורדת ל-75%, האלומה מתרחבת והשבח בשיא יורד. זו הפשרה שכל מתכנן מזין עושה. <a class="sim-set" data-sim="t2-pattern" data-state='{"dish":7.5,"taper":0,"env":true}'>הוסיפו את מעטפת ITU</a>: איגוד הטלקומוניקציה הבין-לאומי, שפגשנו בפרק 4, ממליץ שתחנות קרקע לא יעברו את הקו הזה, כדי לא להפריע ללוויינים שכנים. החלשה בשוליים עוזרת לעמוד בו.</p>
 <div class="check" data-q="q-t2-c3"></div>
 
 <h3 id="t2-s5">קיטוב</h3>
@@ -1987,7 +1987,7 @@ main:focus{outline:none}
 
 <h3 id="t3-s4">דופלר בקליטה</h3>
 <p>גם כשהצלחת מכוונת בדיוק, האות לא מגיע בתדר שבו שודר. בפרק 10 פגשנו את <b>אפקט דופלר</b>: מקור שמתקרב נשמע בתדר גבוה יותר, ומקור שמתרחק בתדר נמוך יותר. בחליפה הלוויין מתקרב לתחנה עד אמצע החליפה, ואז מתרחק, במהירות של עד 6.6 ק"מ בשנייה לאורך קו הראייה.</p>
-<figure class="sim" data-sim="t3-doppler"><figcaption>הסטת התדר שנקלט לאורך חליפה. גררו את הנקודה לאורך החליפה, ושנו את גובה השיא ואת התדר.</figcaption></figure>
+<figure class="sim" data-sim="t3-doppler"><figcaption>הסטת התדר שנקלט לאורך חליפה. גררו את הנקודה לאורך החליפה, ושנו את גובה השיא.</figcaption></figure>
 <p>בתחום X ההסטה מגיעה ל-179 קילו-הרץ לכל כיוון, ובתחום S לכ-50. הקטע הקשה הוא אמצע החליפה: התדר עובר מגבוה לנמוך הכי מהר דווקא שם, <a class="sim-set" data-sim="t3-doppler" data-state='{"peak":89,"band":"X","t":0}'>בחליפת זניט</a> כ-1.7 קילו-הרץ בכל שנייה. המקלט בתחנה עוקב אחרי התדר בלולאה שננעלת על האות, כמו שהצלחת עוקבת אחרי הכיוון. בשידור ללוויין עושים את ההפך: התחנה משנה מראש את התדר שהיא משדרת, כך שהלוויין יקבל בדיוק את התדר שהוא מצפה לו. ויש לדופלר גם צד מועיל: מתוך ההסטה המדויקת אפשר לחשב את מהירות הלוויין לאורך קו הראייה, וזה בדיוק ה-Tracking שב-TT&amp;C. יחד עם מדידת טווח, זה אחד הכלים שבהם מפעילים קובעים את המסלול.</p>
 <div class="check" data-q="q-t3-c3"></div>
 
@@ -2043,7 +2043,7 @@ main:focus{outline:none}
 <p>עכשיו אפשר לחבר הכול. אבל לפני שתראו את החשבון, נחשו:</p>
 <div class="check guess" data-q="q-t4-p1"></div>
 <figure class="sim" data-sim="t4-budget" data-locked-by="q-t4-p1"><figcaption>תקציב הקישור של הדוגמה, בדציבלים, מהמשדר (מימין) עד מה שמגיע לצלחת (משמאל), ומקרוב: האות מול הרעש. גררו את ראש עמודת הצלחת, או את קו הנדרש.</figcaption></figure>
-<p>קראו את העמודות מימין: 20 dBm במשדר, 23 אחרי הכבל והאנטנה, ואז צניחה של 162.5 דציבל במרחק. הצלחת מחזירה 32, ומגיעים ל-107.4 dBm מתחת למיליוואט, כ-<span class="ltr">2 × 10⁻¹⁴</span> וואט. בחלון שמשמאל רואים את מה שחשוב באמת: הרעש שנכנס עם הקצב הזה, הקו המקווקו שמסמן כמה אות צריך מעליו, והאות עצמו. ההפרש בין האות לבין הנדרש הוא <span class="term" data-term="link-margin">מרווח הקישור</span> (Link Margin), וכאן הוא כ-10 דציבל. בדוגמה המקורית, שבה עיגלו כמה ערכים כלפי מטה, יוצא כ-9.</p>
+<p>קראו את העמודות מימין: 20 dBm במשדר, 23 אחרי הכבל והאנטנה, ואז צניחה של 162.5 דציבל במרחק. הצלחת מחזירה 32, ומגיעים ל-107.4 dBm מתחת למיליוואט, כ-<span class="ltr">2 × 10⁻¹⁴</span> וואט. בחלון "מקרוב: אות מול רעש" רואים את מה שחשוב באמת: הרעש שנכנס עם הקצב הזה, הקו המקווקו שמסמן כמה אות צריך מעליו, והאות עצמו. ההפרש בין האות לבין הנדרש הוא <span class="term" data-term="link-margin">מרווח הקישור</span> (Link Margin), וכאן הוא כ-10 דציבל. בדוגמה המקורית, שבה עיגלו כמה ערכים כלפי מטה, יוצא כ-9.</p>
 <p>נסו לשבור את הקישור. <a class="sim-set" data-sim="t4-budget" data-state='{"el":15,"D":2.4,"rate":1000000,"band":"S","extra":false}'>העלו את הקצב פי 10</a>: הרעש עולה ב-10 דציבל, והמרווח נעלם כמעט לגמרי. <a class="sim-set" data-sim="t4-budget" data-state='{"el":5,"D":2.4,"rate":100000,"band":"S","extra":false}'>הורידו את הלוויין ל-5° מעל האופק</a>: הטווח גדל לכ-2,100 ק"מ, ומאבדים עוד כ-3.4 דציבל. <a class="sim-set" data-sim="t4-budget" data-state='{"el":15,"D":2.4,"rate":100000,"band":"X","extra":false}'>עברו לתחום X</a> וראו שהמרווח לא זז.</p>
 <p>למה לא להסתפק במרווח של אפס? כי החשבון מניח שהכול מושלם. <a class="sim-set" data-sim="t4-budget" data-state='{"el":15,"D":2.4,"rate":100000,"band":"S","extra":true}'>הפסדים נוספים</a> מחכים בדרך: שגיאת הצבעה מנושא 3, אי התאמה בקיטוב מנושא 2, האטמוספרה בהגבהה נמוכה, גשם, ומשדר שנחלש עם השנים. מתכננים משאירים לכן כמה דציבלים של רזרבה. מרווח שלילי לא אומר שאין אות; הוא אומר שיותר ביטים יגיעו שגויים מכפי שהמשימה מוכנה לקבל.</p>
 <div class="check" data-q="q-t4-c3"></div>
@@ -2092,7 +2092,7 @@ main:focus{outline:none}
 
 <h3 id="t5-s2">רשתות תחנות</h3>
 <p>תחנה אחת, אפילו קוטבית, משאירה פערים. משימה מחברת כמה תחנות ל<span class="term" data-term="station-network">רשת תחנות</span>, והמדד החשוב הוא לא רק כמה דקות קשר יש ביממה, אלא כמה זמן הלוויין נשאר בלי קשר בפער הארוך ביותר.</p>
-<figure class="sim" data-sim="t5-network"><figcaption>יממה של Sentinel-2 מעל רשת של תחנות אזרחיות. הפעילו וכבו תחנות, וגררו את סמן הזמן לאורך היממה.</figcaption></figure>
+<figure class="sim" data-sim="t5-network" data-ctl="סבאלברד"><figcaption>יממה של Sentinel-2 מעל רשת של תחנות אזרחיות. הפעילו וכבו תחנות, וגררו את סמן הזמן לאורך היממה.</figcaption></figure>
 <p>שלוש תחנות הליבה ש-Sentinel-2 מוריד בהן את הצילומים, מאטרה, מספלומס שבאיים הקנריים וסבאלברד, נותנות יחד כ-230 דקות קשר בכ-19 חלונות, והפער הארוך ביותר הוא כשעה וחצי. ב-560 מגה-ביט בשנייה זה יותר ממה שהלוויין מצלם ביממה. <a class="sim-set" data-sim="t5-network" data-state='{"on":["mt","mp"],"t":6}'>כבו את סבאלברד</a>: זמן הקשר יורד לכ-80 דקות, והפער הארוך מתארך לכמעט שמונה שעות. <a class="sim-set" data-sim="t5-network" data-state='{"on":["sv","tr"],"t":6}'>שתי תחנות קוטביות, אחת בכל קוטב</a>, נותנות יותר זמן קשר משלוש התחנות יחד.</p>
 <p>אף אחד לא בונה רשת כזאת לבד. הרשתות האזרחיות של היום משותפות:</p>
 <ul>
@@ -2104,7 +2104,7 @@ main:focus{outline:none}
 </ul>
 <p>מה שמאפשר לתחנה של סוכנות אחת לשרת לוויין של סוכנות אחרת הם תקני ה-CCSDS מנושא 1: כולם מדברים באותו פורמט, ולכן אנטנה בשוודיה יכולה לקלוט לוויין יפני ולהעביר את הנתונים הלאה.</p>
 <p>ויש דרך שלישית, בלי קרקע בכלל: <b>לוויין ממסר</b> בגובה גאוסטציונרי, שפגשנו בנושא הקודם.</p>
-<figure class="sim" data-sim="t5-relay"><figcaption>יממה של Sentinel-2, ובורוד: הזמן שבו הוא יכול לשלוח דרך ממסר. שנו את מספר הממסרים, או גררו את הממסר לאורך קו המשווה.</figcaption></figure>
+<figure class="sim" data-sim="t5-relay" data-ctl="לווייני ממסר"><figcaption>יממה של Sentinel-2, ובורוד: הזמן שבו הוא יכול לשלוח דרך ממסר. שנו את מספר הממסרים, או גררו את הממסר לאורך קו המשווה.</figcaption></figure>
 <p>ממסר אחד רואה את הלוויין הנמוך כ-70% מהיממה; הוא מוסתר רק כשהלוויין בצד השני של כדור הארץ. <a class="sim-set" data-sim="t5-relay" data-state='{"n":2,"lon":10}'>שני ממסרים</a> מכסים כמעט את כל היממה, <a class="sim-set" data-sim="t5-relay" data-state='{"n":3,"lon":10}'>ושלושה</a> את כולה. המערכת האירופית EDRS מעבירה כך נתונים בקרן לייזר, עד 1.8 ג'יגה-ביט בשנייה ועד 50 טרה-בייט ביום, ו-NASA משתמשת לאותה מטרה בלווייני ה-TDRS. המחיר: ממסר הוא לוויין נוסף, יקר, ובשביל הקישור הזה הלוויין הנמוך צריך מסוף שמכוון בדיוק לנקודה במרחק 40,000 ק"מ.</p>
 <div class="check" data-q="q-t5-c2"></div>
 
@@ -2160,7 +2160,7 @@ main:focus{outline:none}
 
 <h3 id="t6-s1">תכנון משימת צילום: בקשות, הזדמנויות ואילוצים</h3>
 <p>נניח שאיגוד חקלאים בעמק הפו שבצפון איטליה, בקו רוחב 45°, מבקש תמונה של השדות שלו בחודש הקרוב. זו <b>בקשת צילום</b>: איזה אזור, באיזה פרק זמן, באיזו רזולוציה, וכמה עננים מותר שיהיו בתמונה. השאלה הראשונה של המתכנן היא לא "מתי נצלם", אלא "מתי אפשר לצלם בכלל". בפרק 3 ראינו שלוויין מצלם מטרה רק ב<b>יעף</b>, כשהעקבה שלו עוברת קרוב מספיק אליה, ובפרק 4 ראינו שהמטרה צריכה ליפול בתוך רוחב הפס. כל יעף כזה, ביום ובלי שום מניעה, הוא <b>הזדמנות צילום</b>.</p>
-<figure class="sim" data-sim="t6-opportunity"><figcaption>חודש אחד של לוויין במסלול של Sentinel-2 מעל מטרה אחת. גררו את המטרה על המפה, שנו את זווית ההטיה המרבית ואת הסיכוי לעננים.</figcaption></figure>
+<figure class="sim" data-sim="t6-opportunity" data-ctl="זווית הטיה מרבית"><figcaption>חודש אחד של לוויין במסלול של Sentinel-2 מעל מטרה אחת. גררו את המטרה על המפה, ושנו את זווית ההטיה המרבית.</figcaption></figure>
 <p>לוויין שמצלם רק אנכית מתחתיו, כמו Sentinel-2, עובר מעל השדות בעמק הפו שלוש פעמים בחודש, פעם בעשרה ימים: זה מחזור החזרה של 10 ימים מפרק 4. אם הסיכוי לעננים הוא חצי, נשארות בממוצע תמונה וחצי שימושיות בחודש. <a class="sim-set" data-sim="t6-opportunity" data-state='{"lat":45,"lon":10,"eta":0}'>מעלה אחת מערבה</a> ההזדמנויות מוכפלות: שם הרצועות של שני מסלולים סמוכים חופפות, והשדה נראה פעמיים בכל מחזור. <a class="sim-set" data-sim="t6-opportunity" data-state='{"lat":70,"lon":20,"eta":0}'>בצפון נורבגיה, ב-70°</a>, העקבות צפופות יותר, וההזדמנויות עולות ל-12.</p>
 <p>לוויין זריז יכול להטות את עצמו הצידה בגלגול, כמו שראינו בפרק 6, ולצלם מטרה שלא נמצאת ישר מתחתיו. <a class="sim-set" data-sim="t6-opportunity" data-state='{"lat":45,"lon":11,"eta":15}'>בהטיה של עד 15°</a> המטרה בעמק הפו בטווח בתשעה ימים מתוך שלושים, <a class="sim-set" data-sim="t6-opportunity" data-state='{"lat":45,"lon":11,"eta":30}'>ב-30° בעשרים ואחד</a>, <a class="sim-set" data-sim="t6-opportunity" data-state='{"lat":45,"lon":11,"eta":45}'>וב-45° בכל יום</a>. לכן לוויינים מסחריים ברזולוציה גבוהה בנויים להטיה מהירה. המחיר מוכר מפרק 8: בהטיה הקרקע רחוקה יותר ונראית באלכסון, והפיקסל על הקרקע גדל.</p>
 <p>לצד הגאומטריה יש אילוצים נוספים, והמתכנן צריך לעמוד בכולם בבת אחת:</p>
@@ -2174,7 +2174,7 @@ main:focus{outline:none}
 <h3 id="t6-s2">עדיפויות וקונפליקטים</h3>
 <p>מטרה אחת היא המקרה הקל. בפועל, ביעף אחד מעל אזור יש הרבה בקשות, והלוויין לא יכול לצלם את כולן: כל צילום לוקח כמה שניות, ובין מטרה למטרה הלוויין צריך להסתובב לזווית חדשה ולהתייצב. בפרק 6 ראינו שגלגלי תנע מסובבים לוויין בקצב של מעלות בודדות בשנייה. שתי מטרות קרובות בזמן, אחת מימין ואחת משמאל, עלולות להתנגש. מי נכנס לתכנית? נחשו לפני שתנסו.</p>
 <div class="check guess" data-q="q-t6-p1"></div>
-<figure class="sim" data-sim="t6-plan" data-locked-by="q-t6-p1"><figcaption>יעף של שתי דקות ותשע בקשות צילום. כל עיגול הוא מטרה: מתי הלוויין עובר מולה, ובאיזו זווית צריך להטות אליה. שנו את מהירות הסיבוב ואת סדר המילוי, וגררו מטרות.</figcaption></figure>
+<figure class="sim" data-sim="t6-plan" data-locked-by="q-t6-p1"><figcaption>יעף של שתי דקות ותשע בקשות צילום. כל עיגול הוא מטרה: מתי הלוויין עובר מולה, ובאיזו זווית צריך להטות אליה. שנו את מהירות הסיבוב, וגררו מטרות.</figcaption></figure>
 <p>בסיבוב של 1.5° בשנייה נכנסות לתכנית רק חמש מטרות מתוך תשע, ושלוש המטרות בעדיפות גבוהה ביניהן. <a class="sim-set" data-sim="t6-plan" data-state='{"rate":1.5,"policy":"first","reset":true}'>מלאו את התכנית לפי הסדר ביעף</a>: שוב נכנסות חמש, אבל אחת המטרות החשובות יוצאת, ומטרה בעדיפות נמוכה תופסת את מקומה. <a class="sim-set" data-sim="t6-plan" data-state='{"rate":3,"policy":"prio","reset":true}'>לוויין שמסתובב פי שניים מהר</a> מכניס שש, <a class="sim-set" data-sim="t6-plan" data-state='{"rate":0.5,"policy":"prio","reset":true}'>ולוויין איטי</a> רק שלוש.</p>
 <p>זה לב העבודה של <span class="term" data-term="mission-planning">תכנון משימה</span> (Mission Planning): לאסוף את כל הבקשות, למצוא לכל אחת את הזדמנויות הצילום שלה, ולבנות תכנית שעומדת באילוצים ומכניסה קודם את מה שחשוב יותר. מתכנני אמת משתמשים באלגוריתמים חכמים יותר מהמילוי הפשוט בהדגמה, ומעדכנים את התכנית בכל יום לפי תחזית העננים ולפי מה שכבר צולם. Sentinel-2 הוא מקרה פשוט במיוחד: הוא לא מקבל בקשות, אלא מצלם באופן שיטתי כל יבשה שהוא עובר מעליה, לפי תכנית קבועה. לווייני צילום מסחריים, לעומת זאת, עובדים לפי הזמנות, ולכן התכנון אצלם מסובך בהרבה.</p>
 
@@ -2199,7 +2199,7 @@ main:focus{outline:none}
 
 <h3 id="t6-s5">השרשרת המלאה</h3>
 <p>עכשיו אפשר לשים את כל החוליות על ציר זמן אחד, ולשאול כמה זמן עובר מהבקשה ועד שהתמונה אצל הלקוח. ההדגמה משווה שלוש דרכים: הזמנה דרך המפעיל, קליטה ישירה בתחנה של הלקוח, וקנייה מהארכיון.</p>
-<figure class="sim" data-sim="t6-chain"><figcaption>שרשרת המשימה בשלוש דרכים, בשעות מהבקשה. המסגרת מסמנת את החוליה הארוכה בכל שורה. שנו את ההמתנה ליעף, הפעילו וכבו את התחנה הקוטבית, וגררו את סמן הזמן.</figcaption></figure>
+<figure class="sim" data-sim="t6-chain"><figcaption>שרשרת המשימה בשלוש דרכים, בשעות מהבקשה. המסגרת מסמנת את החוליה הארוכה בכל שורה. שנו את ההמתנה ליעף, וגררו את סמן הזמן.</figcaption></figure>
 <p>בדוגמה, היעף הבא מעל המטרה מגיע אחרי 20 שעות, והתמונה מגיעה ללקוח אחרי כ-25 וחצי שעות. מתוכן העיבוד לוקח שעה וחצי, וההמתנה ליעף 20 שעות. <a class="sim-set" data-sim="t6-chain" data-state='{"wait":20,"polar":false,"t":24}'>כבו את התחנה הקוטבית</a>: ההמתנה להעלאה ולהורדה מתארכת, והשרשרת מתארכת בעוד כחמש וחצי שעות. <a class="sim-set" data-sim="t6-chain" data-state='{"wait":0,"polar":true,"t":3}'>אם היעף מגיע מיד</a>, כל השרשרת נמשכת פחות משש שעות, ורק אז החוליות האחרות מתחילות להיות חשובות. ומי שמסתפק בתמונה מהארכיון מקבל אותה בתוך כשעתיים, אבל רק ממה שכבר צולם.</p>
 <p>זה המסר של כל הנושא: <b>החוליה האיטית בשרשרת היא כמעט תמיד המתנה</b>, להזדמנות צילום או לחליפה מעל תחנה, ולא העיבוד. לכן מקצרים את השרשרת בעזרת עוד לוויינים, הטיה מהירה, תחנות קוטביות, לווייני ממסר והזמנה מראש, ולא בעזרת מחשב מהיר יותר.</p>
 <div class="pause">עצרו רגע. חוקר צריך תמונה של שדה מלפני שבוע, וצוות חירום צריך תמונה של אותו שדה מהיום. מי מהם יקבל את שלו מהר יותר, ובאיזו מהדרכים שבהדגמה ישתמש כל אחד?</div>
@@ -2729,11 +2729,13 @@ window.Campus = (function () {
      this moment, which speaks once a hand has touched the figure. On a narrow box beside the reading: one line, the control that
      the text asks for (data-ctl on the figure, the name on it: a slider, or a choice or a button, and then the buttons stand in
      the line), else the first slider, or the buttons when there is no slider; a slider that the text moves takes its place; and
-     a button that opens the figure on the whole screen with everything it has. What the drawing simplifies waits behind a small button at the end of the last line. Where
-     that sentence stands there is also the caption of the figure (dk-cap): which of the two is seen, and when, is in EMBED_CSS. */
+     a button that opens the figure on the whole screen with everything it has. A drawing that is an exercise of its own, the sandbox
+     of a mission, needs all of them at once (data-ctl="*"): there the line is that button alone, with its words on it. What the
+     drawing simplifies waits behind a small button at the end of the last line. Where that sentence stands there is also the
+     caption of the figure (dk-cap): which of the two is seen, and when, is in EMBED_CSS. */
   function deck(fig, api) {
     var c = fig.querySelector('.sim-controls'), stage = fig.querySelector('.sim-stage'); if (!c || !stage) return;
-    var ctls = $$('.ctl', c), note = $$('.sim-note', c), say = $$('.sim-readout', c), row = el('div', { class: 'dk-row' }), slide = el('div', { class: 'dk-slide' }), cap = fig.querySelector('figcaption'), ask = fig.dataset.ctl, first = 0, line = null;
+    var ctls = $$('.ctl', c), note = $$('.sim-note', c), say = $$('.sim-readout', c), row = el('div', { class: 'dk-row' }), slide = el('div', { class: 'dk-slide' }), cap = fig.querySelector('figcaption'), ask = fig.dataset.ctl, all = ask === '*', first = 0, line = null;
     function words() { return el('div', { class: 'dk-cap', html: cap.innerHTML }); }
     var rest = [].slice.call(c.children).filter(function (n) { return ctls.indexOf(n) < 0 && note.indexOf(n) < 0 && say.indexOf(n) < 0; });
     ctls.forEach(function (x) { slide.appendChild(x); });
@@ -2743,7 +2745,7 @@ window.Campus = (function () {
     function pick(i) {
       if (i == null) i = first;
       var x = i < 0 ? row : slide, y = i < 0 ? slide : row; if (api) api.rec.at = i;
-      if (line && x.parentNode !== line) { c.insertBefore(y, i < 0 ? line : line.nextSibling); line.insertBefore(x, line.firstChild); x._back = true; }
+      if (line && !all && x.parentNode !== line) { c.insertBefore(y, i < 0 ? line : line.nextSibling); line.insertBefore(x, line.firstChild); x._back = true; }
       if (i < 0) return;
       ctls.forEach(function (x, k) { x.classList.toggle('on', k === i); }); if (names) [].forEach.call(names.children, function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
     }
@@ -2766,10 +2768,10 @@ window.Campus = (function () {
     if (bar.firstChild) c.appendChild(bar);
     fig.classList.add(ctls.length > 1 ? 'dk-many' : ctls.length ? 'dk-one' : rest.length ? 'dk-btns' : 'dk-none');
     if (ctls.length || rest.length) {
-      var open = el('button', { type: 'button', class: 'dk-open', 'aria-label': 'לפתוח את ההדגמה על כל המסך' });
-      open.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg>';
+      var open = el('button', { type: 'button', class: all ? 'dk-open dk-all' : 'dk-open', 'aria-label': all ? null : 'לפתוח את ההדגמה על כל המסך' });
+      open.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg>' + (all ? '<span>לפתוח את ארגז החול</span>' : '');
       open.addEventListener('click', function () { if (fig._open) fig._open(); });
-      line = el('div', { class: 'dk-line' }); c.insertBefore(line, ctls.length ? slide : row); line.appendChild(ctls.length ? slide : row); line.appendChild(open);
+      line = el('div', { class: all ? 'dk-line all' : 'dk-line' }); c.insertBefore(line, ctls.length ? slide : row); if (!all) line.appendChild(ctls.length ? slide : row); line.appendChild(open);
       if (ctls.length) pick(null);
       if (first < 0 && api && ctls.length) api.rec.led = function () { return $$('[aria-pressed=true]', row).map(function (b) { return b.textContent; }).join(); };      /* its buttons are what the text asks for: which of them are pressed */
     }
@@ -5855,7 +5857,7 @@ window.ApolloKitLand = [
       var pts = []; for (k = 0; k <= 90; k++) pts.push([A.X(k), A.Y(H.latLook(H.LAT_M, k))]);
       H.curve(ctx, pts, C.c, 2.2);
       K.text(ctx, 'דקות קשר ביממה', L.cx + L.cw, L.cy - 12, C.c, K.SMALL, 'right', true);
-      K.text(ctx, 'קו הרוחב של התחנה (צפון או דרום)', L.cx + L.cw / 2, L.cy + L.ch + 26, C.muted, K.SMALL, 'center', true);
+      K.text(ctx, L.cw < 150 ? 'קו רוחב, צפון או דרום' : 'קו הרוחב של התחנה (צפון או דרום)', L.cx + L.cw / 2, L.cy + L.ch + 26, C.muted, K.SMALL, 'center', true);
       hand.paint(ctx);
       var P = H.latLook(H.LAT_P, la.value), Mi = H.latLook(H.LAT_M, la.value), today = runs(f).length;
       out.set((la.value === 0 ? 'תחנה <b>בקו המשווה</b>' : 'תחנה ב-<b>' + fmt(Math.abs(la.value), 0) + '° ' + (la.value > 0 ? 'צפון' : 'דרום') + '</b>') + ' · בממוצע <b>' + fmt(P, 1) + '</b> חליפות ו-<b>' + fmt(Mi, 0) + '</b> דקות קשר ביממה, <b>' + fmt(Mi / 60 / 24 * 100, 1) + '%</b> מהזמן · ביממה שעל המפה: <b>' + today + '</b> חליפות');

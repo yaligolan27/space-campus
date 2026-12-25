@@ -42,7 +42,7 @@
     var C = api.colors, N = K.narrow(), cv = api.canvas(N ? 1.3 : 0.72), seen = new Uint8Array(SHIFTS), cache = null;
     var sh = api.slider({ label: 'הזזה', min: 0, max: SHIFTS - 1, step: 1, value: 0, unit: 'דגימות', digits: 0 });
     var nz = api.toggle({ label: 'עם רעש', value: false });
-    api.button('הראה את כל ההזזות', function () { seen.fill(1); });
+    api.button('הראו את כל ההזזות', function () { seen.fill(1); });
     var out = api.readout();
     api.note('התבנית היא קוד של 31 ביטים, פלוס ומינוס 1. האות שהתקבל: 128 דגימות, ובמקום כלשהו בתוכו עותק של הקוד. בכל הזזה כופלים כל ביט בתבנית בדגימה שמתחתיו, ומחברים את 31 המכפלות.');
     api.onState(function (s) { if (s.noise != null) nz.set(!!s.noise); if (s.s != null) sh.set(s.s); });

@@ -2884,7 +2884,7 @@ main:focus{outline:none}
 <div class="check guess" data-q="q-t7-p2" data-pic="earth-far"></div>
 <figure class="sim" data-sim="t7-speed" data-locked-by="q-t7-p2"><figcaption>מהירות לאורך מסלול מולניה. הקו המקווקו הוא המהירות שהייתה נדרשת למסלול מעגלי באותו מרחק.</figcaption></figure>
 <p class="try">הזיזו את הזמן. איפה הקו הכתום נמצא מתחת לקו המקווקו?</p>
-<p>בצד אחד של הסימולציה נמצא המסלול, בקנה מידה. בצד השני יש גרף עם שני קווים: <span class="c-b">מהירות הלוויין</span> בכל רגע, ו<span class="c-a">המהירות המעגלית</span>, כלומר המהירות שהייתה נדרשת למסלול מעגלי באותו מרחק.</p>
+<p>בסימולציה רואים את המסלול בקנה מידה, ולידו גרף עם שני קווים: <span class="c-b">מהירות הלוויין</span> בכל רגע, ו<span class="c-a">המהירות המעגלית</span>, כלומר המהירות שהייתה נדרשת למסלול מעגלי באותו מרחק.</p>
 <p>מנוע משנה דבר אחד: את המהירות של הלוויין. לכן, לפני שמתכננים תמרון, צריך לדעת מה המהירות של הלוויין בכל נקודה במסלול. במסלול מעגלי היא קבועה. במסלול אליפטי, לפי החוק השני של קפלר, הלוויין מהיר ליד הפריגיאה ואיטי ליד האפוגיאה. כמה גדול ההבדל?</p>
 <p>ניקח את מסלול מולניה מהנושא הקודם: פריגיאה בגובה 500 ק"מ, אפוגיאה בגובה 39,880 ק"מ, הקפה של כמעט 12 שעות.</p>
 <p><a class="sim-set" data-sim="t7-speed" data-state='{"t":0}'>בפריגיאה</a> הלוויין נע ב-10.05 ק"מ בשנייה, יותר מ-36,000 קמ"ש. <a class="sim-set" data-sim="t7-speed" data-state='{"t":5.98}'>באפוגיאה</a>, שש שעות אחר כך, נשארו לו 1.49 ק"מ בשנייה. פי 6.7 פחות.</p>
@@ -3210,7 +3210,7 @@ main:focus{outline:none}
 <li>ההמלצה שלכם: לרדת, להישאר, או גובה אחר באמצע.</li>
 </ol>
 <p>לפני שאתם כותבים, בדקו בארגז החול שהמסלול החדש עדיין ממלא את הדרישות של המשימה. המשימה הראשונה היא שלכם, וכדאי לנסות גם את שלוש האחרות.</p>
-<figure class="sim" data-sim="sum-mission"><figcaption>בחרו גובה, נטייה ואקסצנטריות, וראו אילו דרישות המסלול ממלא. הכפתור עובר למשימה הבאה.</figcaption></figure>
+<figure class="sim" data-sim="sum-mission" data-ctl="*"><figcaption>בחרו גובה, נטייה ואקסצנטריות, וראו אילו דרישות המסלול ממלא. הכפתור עובר למשימה הבאה.</figcaption></figure>
 <p><b>בדקו את עצמכם מול המחוון:</b></p>
 <ul>
 <li>הסברתי שהנטייה נקבעת מהגובה, כי קצב הסיבוב של המישור תלוי בשניהם.</li>
@@ -3686,11 +3686,13 @@ window.Campus = (function () {
      this moment, which speaks once a hand has touched the figure. On a narrow box beside the reading: one line, the control that
      the text asks for (data-ctl on the figure, the name on it: a slider, or a choice or a button, and then the buttons stand in
      the line), else the first slider, or the buttons when there is no slider; a slider that the text moves takes its place; and
-     a button that opens the figure on the whole screen with everything it has. What the drawing simplifies waits behind a small button at the end of the last line. Where
-     that sentence stands there is also the caption of the figure (dk-cap): which of the two is seen, and when, is in EMBED_CSS. */
+     a button that opens the figure on the whole screen with everything it has. A drawing that is an exercise of its own, the sandbox
+     of a mission, needs all of them at once (data-ctl="*"): there the line is that button alone, with its words on it. What the
+     drawing simplifies waits behind a small button at the end of the last line. Where that sentence stands there is also the
+     caption of the figure (dk-cap): which of the two is seen, and when, is in EMBED_CSS. */
   function deck(fig, api) {
     var c = fig.querySelector('.sim-controls'), stage = fig.querySelector('.sim-stage'); if (!c || !stage) return;
-    var ctls = $$('.ctl', c), note = $$('.sim-note', c), say = $$('.sim-readout', c), row = el('div', { class: 'dk-row' }), slide = el('div', { class: 'dk-slide' }), cap = fig.querySelector('figcaption'), ask = fig.dataset.ctl, first = 0, line = null;
+    var ctls = $$('.ctl', c), note = $$('.sim-note', c), say = $$('.sim-readout', c), row = el('div', { class: 'dk-row' }), slide = el('div', { class: 'dk-slide' }), cap = fig.querySelector('figcaption'), ask = fig.dataset.ctl, all = ask === '*', first = 0, line = null;
     function words() { return el('div', { class: 'dk-cap', html: cap.innerHTML }); }
     var rest = [].slice.call(c.children).filter(function (n) { return ctls.indexOf(n) < 0 && note.indexOf(n) < 0 && say.indexOf(n) < 0; });
     ctls.forEach(function (x) { slide.appendChild(x); });
@@ -3700,7 +3702,7 @@ window.Campus = (function () {
     function pick(i) {
       if (i == null) i = first;
       var x = i < 0 ? row : slide, y = i < 0 ? slide : row; if (api) api.rec.at = i;
-      if (line && x.parentNode !== line) { c.insertBefore(y, i < 0 ? line : line.nextSibling); line.insertBefore(x, line.firstChild); x._back = true; }
+      if (line && !all && x.parentNode !== line) { c.insertBefore(y, i < 0 ? line : line.nextSibling); line.insertBefore(x, line.firstChild); x._back = true; }
       if (i < 0) return;
       ctls.forEach(function (x, k) { x.classList.toggle('on', k === i); }); if (names) [].forEach.call(names.children, function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
     }
@@ -3723,10 +3725,10 @@ window.Campus = (function () {
     if (bar.firstChild) c.appendChild(bar);
     fig.classList.add(ctls.length > 1 ? 'dk-many' : ctls.length ? 'dk-one' : rest.length ? 'dk-btns' : 'dk-none');
     if (ctls.length || rest.length) {
-      var open = el('button', { type: 'button', class: 'dk-open', 'aria-label': 'לפתוח את ההדגמה על כל המסך' });
-      open.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg>';
+      var open = el('button', { type: 'button', class: all ? 'dk-open dk-all' : 'dk-open', 'aria-label': all ? null : 'לפתוח את ההדגמה על כל המסך' });
+      open.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg>' + (all ? '<span>לפתוח את ארגז החול</span>' : '');
       open.addEventListener('click', function () { if (fig._open) fig._open(); });
-      line = el('div', { class: 'dk-line' }); c.insertBefore(line, ctls.length ? slide : row); line.appendChild(ctls.length ? slide : row); line.appendChild(open);
+      line = el('div', { class: all ? 'dk-line all' : 'dk-line' }); c.insertBefore(line, ctls.length ? slide : row); if (!all) line.appendChild(ctls.length ? slide : row); line.appendChild(open);
       if (ctls.length) pick(null);
       if (first < 0 && api && ctls.length) api.rec.led = function () { return $$('[aria-pressed=true]', row).map(function (b) { return b.textContent; }).join(); };      /* its buttons are what the text asks for: which of them are pressed */
     }
@@ -8932,7 +8934,7 @@ window.ApolloCh4Land = [
       ctx.save(); ctx.strokeStyle = C.text; ctx.globalAlpha = 0.85; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(cx, cy, A, B, 0, 0, TWO_PI); ctx.stroke(); ctx.restore();
       for (k = 0; k < 12; k++) { Ek = kepE(TWO_PI * k / 12, e); dot(ctx, cx + A * Math.cos(Ek), cy - B * Math.sin(Ek), 3.2, C.muted); }
       seg(ctx, fx, cy, cx + A, cy, C.d, 2.4); dot(ctx, cx + A, cy, 5, C.d);
-      var past = Math.max(0, fx + 58 - (cx + A + 12)); text(ctx, e < 0.005 ? 'נקודת ההתחלה' : 'פריגיאה', cx + A + 12 + past, cy + Math.min(9, past / 2), C.d, LABEL, 'left', true);      /* past: outside the arc of the angle ν */
+      var past = Math.max(0, fx + 58 - (cx + A + 12)); text(ctx, e >= 0.005 ? 'פריגיאה' : w < 430 ? 'ההתחלה' : 'נקודת ההתחלה', cx + A + 12 + past, cy + Math.min(9, past / 2), C.d, LABEL, 'left', true);      /* past: outside the arc of the angle ν */
       /* mean anomaly: a hand that turns at a constant rate */
       var LM = Math.min(A * 0.5, 120);
       seg(ctx, fx, cy, fx + LM * Math.cos(M), cy - LM * Math.sin(M), C.e, 2.2, [6, 5]);
@@ -10942,7 +10944,7 @@ window.ApolloCh4Land = [
     api.button('התחילו מחדש', function () { f1 = [40, 0]; f2 = [0, 40]; f3 = [-30, -20]; });
     var say = L.say(api); api.note('מבט מלמעלה על הלוויין. כל משבצת היא 10 ניוטון. אפשר לגרור את ראשי החצים.');
     api.onState(function (s) { if (s.f1) f1 = s.f1.slice(); if (s.f2) f2 = s.f2.slice(); if (s.f3) f3 = s.f3.slice(); if (s.three != null) tg.set(s.three); });
-    function geom() { return { k: Math.min(cv.w / 190, cv.h / 124), ox: cv.w / 2, oy: cv.h / 2 }; }
+    function geom() { return { k: Math.min(cv.w / 190, (cv.w - 68) / 160, cv.h / 124), ox: cv.w / 2, oy: cv.h / 2 }; }      /* 80 newtons, and the name past the head of the arrow */
     function px(v, g) { return [g.ox + v[0] * g.k, g.oy - v[1] * g.k]; }
     function sum() { return [f1[0] + f2[0] + (three ? f3[0] : 0), f1[1] + f2[1] + (three ? f3[1] : 0)]; }
     /* how far to the side each force is drawn, so that forces along one line do not hide each other */

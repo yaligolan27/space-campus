@@ -15,7 +15,7 @@
     var C = api.colors, cv = api.canvas(K.narrow() ? 1.0 : 0.46);
     var rng = api.slider({ label: 'טווח המטרה', min: 1, max: R_MAX, step: 0.5, value: 75, unit: 'ק"מ', digits: 1 });
     var clock = 0, paused = 0;                     // clock: microseconds since the pulse left; paused: seconds left of the pause between pulses
-    api.button('שדר פולס', function () { clock = 0; paused = 0; });
+    api.button('שדרו פולס', function () { clock = 0; paused = 0; });
     var out = api.readout();
     api.note('ההנפשה מואטה פי 2,500: במציאות הפולס חוזר ממטרה ב-150 ק"מ תוך אלפית שנייה. המטרה נקודתית, וההד לא נחלש בדרך (על כך בנושא 2).');
     api.onState(function (s) { if (s.R != null) { rng.set(s.R); clock = 0; paused = 0; } });

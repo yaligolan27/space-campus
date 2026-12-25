@@ -1869,7 +1869,7 @@ main:focus{outline:none}
 
 <h3 id="t1-s4">סריקה: מטווח וכיוון למיקום</h3>
 <p>בפרק 1 ראינו שמרחק לבד משאיר טבעת שלמה של אפשרויות, ומרחק וכיוון יחד משאירים נקודה אחת. אצל המכ"ם זה בדיוק כך: זמן ההד נותן את הטווח, והכיוון שאליו פנתה האלומה באותו רגע נותן את הכיוון. כדי לראות את כל הסביבה מסובבים את האלומה.</p>
-<p>בהדגמה מסך של מכ"ם מעקב בשדה תעופה. האנטנה מסתובבת פעם ב-4.8 שניות, והמסך מגיע עד 110 ק"מ. כל הד מצויר <span class="c-b">בכתום</span>, במקום שבו המכ"ם חושב שהמטרה נמצאת. <span class="c-c">העיגולים הירוקים</span> הם המקומות האמיתיים: גררו אותם. אחר כך נסו להרחיב את האלומה, ולבסוף לחצו על "אנטנה לא כיוונית".</p>
+<p>בהדגמה מסך של מכ"ם מעקב בשדה תעופה. האנטנה מסתובבת פעם ב-4.8 שניות, והמסך מגיע עד 110 ק"מ. כל הד מצויר <span class="c-b">בכתום</span>, במקום שבו המכ"ם חושב שהמטרה נמצאת. <span class="c-c">העיגולים הירוקים</span> הם המקומות האמיתיים: גררו אותם. אחר כך הרחיבו את האלומה.</p>
 <figure class="sim" data-sim="t1-scan"><figcaption>אלומה צרה שמסתובבת הופכת טווח וכיוון למפה. כל מטרה נמרחת על פני רוחב האלומה.</figcaption></figure>
 <p>שני דברים כדאי לראות כאן. הראשון: עם <a class="sim-set" data-sim="t1-scan" data-state='{"omni":true}'>אנטנה לא כיוונית</a> כל מטרה הופכת לטבעת, בדיוק כמו בפרק 1. השני: גם עם אלומה צרה, כל מטרה מופיעה כקשת ולא כנקודה. מטרה ב-60 ק"מ, עם אלומה של 1.5°, נמרחת על כקילומטר וחצי לרוחב. שתי מטרות שעומדות זו ליד זו בטווח הזה, במרחק של כמה מאות מטרים, ייראו כמטרה אחת. נחזור לבעיה הזאת בנושא 3, והיא תוביל אותנו ישר אל ה-SAR.</p>
 <p>כך עובדים מכ"מי המעקב של שדות התעופה, שמראים לפקח איפה כל מטוס, וכך עובד מכ"ם מזג האוויר. בארצות הברית פועלים כ-160 מכ"מים כאלה. כל אחד מסתובב שוב ושוב בזוויות הגבהה הולכות וגדלות, ובונה בכמה דקות תמונה תלת-ממדית של הגשם בטווח של מאות קילומטרים. ההד שלו מגיע מטיפות הגשם עצמן: הוא בנוי בגל של 10 ס"מ, ארוך מספיק כדי לעבור גשם רחוק וקצר מספיק כדי להחזיר ממנו הד.</p>
@@ -1989,11 +1989,11 @@ main:focus{outline:none}
 <p>במקלט עושים להד את מה שעשינו לאותות בפרק 9: <b>קורלציה</b> עם עותק של הפולס ששודר. ב-chirp, כל עוד העותק מוזז ביחס להד, התדירויות שלהם לא מתאימות, והסכום כמעט מתאפס. רק בהזזה אחת, המדויקת, הכול מתאים. כך פולס ארוך נדחס לפסגה צרה אחת, ברוחב של כ-1/B. התהליך נקרא <span class="term" data-term="pulse-compression">דחיסת פולס</span>.</p>
 <p>ועכשיו ניחוש. רוחב הסרט נשאר כמו שהוא, ומאריכים את ה-chirp פי 2.</p>
 <div class="check guess" data-q="q-t3-p1"></div>
-<p>בהדגמה שלוש קומות: <span class="c-a">הפולס המשודר</span>, ההדים משתי מטרות קרובות, שחופפים כמעט לגמרי, ולמטה התוצאה אחרי הקורלציה. גררו את סוף הפולס, שנו את רוחב הסרט, ונסו גם לכבות את ה-chirp: אותו פולס באותו משך, אבל בתדירות קבועה.</p>
+<p>בהדגמה שלוש קומות: <span class="c-a">הפולס המשודר</span>, ההדים משתי מטרות קרובות, שחופפים כמעט לגמרי, ולמטה התוצאה אחרי הקורלציה. גררו את סוף הפולס, ושנו את רוחב הסרט.</p>
 <figure class="sim" data-sim="t3-chirp" data-locked-by="q-t3-p1"><figcaption>אחרי קורלציה עם עותק, chirp ארוך נדחס לפסגה ברוחב c/(2B). משך הפולס משנה את גובה הפסגה, לא את הרוחב שלה.</figcaption></figure>
 <p>אחרי דחיסה, רזולוציית הטווח תלויה רק ברוחב הסרט:</p>
 <math class="formula" display="block"><mrow><mi>Δ</mi><mi>R</mi><mo>=</mo><mfrac><mi>c</mi><mrow><mn>2</mn><mo>·</mo><mi>B</mi></mrow></mfrac></mrow></math>
-<p>משך הפולס יצא מהנוסחה, והוא חופשי לשרת את האנרגיה. <a class="sim-set" data-sim="t3-chirp" data-state='{"B":5,"T":5,"d":60,"chirp":false}'>אותו פולס בלי chirp</a> נשאר גוש של 750 מטר, בדיוק כמו בהדגמה הקודמת. ב-Sentinel-1 הפולסים נמשכים עד 100 מיקרו-שניות, שהם 30 ק"מ של גל באוויר, ורוחב הסרט מגיע ל-100 מגה-הרץ: רזולוציה של 1.5 מטר. פולס של 50 מיקרו-שניות עם 100 מגה-הרץ נדחס פי 5,000. TerraSAR-X הגרמני סורק עד 300 מגה-הרץ, וזה חצי מטר. ולמטר אחד צריך 150 מגה-הרץ: אותה תשובה כמו 6.7 ננו-שנייה, כי פולס פשוט באורך כזה מכיל בערך את רוחב הסרט הזה.</p>
+<p>משך הפולס יצא מהנוסחה, והוא חופשי לשרת את האנרגיה. <a class="sim-set" data-sim="t3-chirp" data-state='{"B":5,"T":5,"d":60,"chirp":false}'>אותו פולס בלי chirp</a>, כלומר בתדירות קבועה, נשאר גוש של 750 מטר, בדיוק כמו בהדגמה הקודמת. ב-Sentinel-1 הפולסים נמשכים עד 100 מיקרו-שניות, שהם 30 ק"מ של גל באוויר, ורוחב הסרט מגיע ל-100 מגה-הרץ: רזולוציה של 1.5 מטר. פולס של 50 מיקרו-שניות עם 100 מגה-הרץ נדחס פי 5,000. TerraSAR-X הגרמני סורק עד 300 מגה-הרץ, וזה חצי מטר. ולמטר אחד צריך 150 מגה-הרץ: אותה תשובה כמו 6.7 ננו-שנייה, כי פולס פשוט באורך כזה מכיל בערך את רוחב הסרט הזה.</p>
 <p>מה מגביל את רוחב הסרט? בעיקר תקנות. כל לוויין מקבל רצועת תדרים מוקצית, כדי שלא יפריע לאחרים. Biomass האירופי, שמשדר בגל של כ-70 ס"מ, קיבל רק 6 מגה-הרץ, ולכן הרזולוציה שלו בטווח כ-25 מטר. זה לא נורא: הוא מודד יערות, לא מכוניות.</p>
 <div class="check" data-q="q-t3-c2"></div>
 
@@ -2012,7 +2012,7 @@ main:focus{outline:none}
 <h3 id="t3-s4">מערך מופע</h3>
 <p>לפני שנגיע לקיר, עוד דרך לבנות אנטנה גדולה. מכ"ם שדה התעופה מסובב צלחת. אבל אפשר גם להעמיד בשורה הרבה אנטנות קטנות, לשדר מכולן את אותו גל, ולכוון את האלומה בלי להזיז דבר. זה <span class="term" data-term="phased-array">מערך מופע</span> (phased array).</p>
 <p>הסוד הוא הפאזה, מפרק 9. כשכל הרכיבים משדרים באותה פאזה, הגלים שלהם מתחברים לחזית ישרה שמתקדמת ישר קדימה. אם כל רכיב מאחר את הגל שלו קצת יותר מהשכן שלו, החזית נוטה, והאלומה פונה הצידה. גררו את <span class="c-you">קצה האלומה</span>, או שנו את הפרש הפאזה.</p>
-<figure class="sim" data-sim="t3-phased"><figcaption>הפרש פאזה קבוע בין רכיבים שכנים מסובב את האלומה. שום חלק לא זז.</figcaption></figure>
+<figure class="sim" data-sim="t3-phased" data-ctl="הפרש פאזה בין שכנים"><figcaption>הפרש פאזה קבוע בין רכיבים שכנים מסובב את האלומה. שום חלק לא זז.</figcaption></figure>
 <p>מערך מופע מסובב את האלומה במיליוניות שנייה, ויכול לקפוץ בין כיוונים או ליצור כמה אלומות בבת אחת. גם האנטנה של Sentinel-1 היא מערך כזה, והיא מכוונת את האלומה בגובה בטווח של כ-25 מעלות בלי לזוז. כך הלוויין בוחר איזו רצועה על הקרקע לצלם. אבל מערך מופע, מהיר ככל שיהיה, הוא עדיין אנטנה באורך מסוים, והאלומה שלו לא צרה מ-λ/D.</p>
 
 <h3 id="t3-s5">האנטנה של 15 קילומטרים</h3>
@@ -2087,9 +2087,9 @@ main:focus{outline:none}
 <p>עכשיו מחברים. כל נקודה על הקרקע נשארת באלומה כל עוד הלוויין עובר קטע של מסלול שאורכו כרוחב האלומה על הקרקע, λR/D. ב-Sentinel-1, ממרחק 850 ק"מ, זה 3.8 ק"מ: כחצי שנייה של טיסה, ובמהלכה מאות פולסים. המעבד מצרף את ההדים של הנקודה מכל הפולסים האלה, ומתקן לכל אחד את ההיסט ואת הפאזה שלו. התוצאה זהה למה שהייתה קולטת אנטנה באורך 3.8 ק"מ: <span class="term" data-term="synthetic-aperture">מפתח סינתטי</span>.</p>
 <p>ניחוש לפני ההדגמה. מקטינים את האנטנה של הלוויין.</p>
 <div class="check guess" data-q="q-t4-p1"></div>
-<p>בהדגמה, למעלה, הלוויין בכמה מקומות לאורך המפתח הסינתטי, וכולם מביטים באותה נקודה. למטה, התמונה לאורך המסלול: שתי מטרות קרובות, <span class="c-c">ירוקה</span> ו<span class="c-b">כתומה</span>. העקומה <span class="c-you">הצהובה</span> היא SAR, והמקווקוות <span class="c-d">הוורודה</span> היא מה שהייתה רואה אנטנה אמיתית באותו גודל. שנו את אורך האנטנה ואת הטווח, וגררו את המטרה הכתומה.</p>
+<p>בהדגמה, למעלה, הלוויין בכמה מקומות לאורך המפתח הסינתטי, וכולם מביטים באותה נקודה. למטה, התמונה לאורך המסלול: שתי מטרות קרובות, <span class="c-c">ירוקה</span> ו<span class="c-b">כתומה</span>. העקומה <span class="c-you">הצהובה</span> היא SAR, והמקווקוות <span class="c-d">הוורודה</span> היא מה שהייתה רואה אנטנה אמיתית באותו גודל. שנו את אורך האנטנה, וגררו את המטרה הכתומה.</p>
 <figure class="sim" data-sim="t4-synth" data-locked-by="q-t4-p1"><figcaption>אנטנה קטנה יותר, אלומה רחבה יותר, מפתח סינתטי ארוך יותר. הרזולוציה היא כחצי אורך האנטנה, בלי תלות במרחק.</figcaption></figure>
-<p>שתי הפתעות. הראשונה: הרזולוציה לא תלויה בטווח. מרחק גדול מרחיב את האלומה, אבל האלומה הרחבה מאריכה את המפתח הסינתטי באותו יחס, והשניים מתקזזים. השנייה: אנטנה <b>קטנה</b> נותנת תמונה <b>חדה</b> יותר. אלומה רחבה מאירה כל נקודה לאורך קטע ארוך יותר, וכך המפתח הסינתטי גדל. התוצאה פשוטה להפליא:</p>
+<p>שתי הפתעות. הראשונה: הרזולוציה <a class="sim-set" data-sim="t4-synth" data-state='{"D":12.3,"R":1200}'>לא תלויה בטווח</a>. מרחק גדול מרחיב את האלומה, אבל האלומה הרחבה מאריכה את המפתח הסינתטי באותו יחס, והשניים מתקזזים. השנייה: <a class="sim-set" data-sim="t4-synth" data-state='{"D":4,"R":850}'>אנטנה <b>קטנה</b></a> נותנת תמונה <b>חדה</b> יותר. אלומה רחבה מאירה כל נקודה לאורך קטע ארוך יותר, וכך המפתח הסינתטי גדל. התוצאה פשוטה להפליא:</p>
 <math class="formula" display="block"><mrow><msub><mi>δ</mi><mi>az</mi></msub><mo>≈</mo><mfrac><mi>D</mi><mn>2</mn></mfrac></mrow></math>
 <p>ל-Sentinel-1, עם אנטנה של 12.3 מטר, זה כ-6 מטרים, והמפעילים מצהירים על 5 אחרי עיבוד. אז למה לא לבנות אנטנה של סנטימטרים? כי אנטנה קטנה גם אוספת מעט מההד, וזוכרים כמה הוא חלש. ויש עוד מגבלה, בתזמון.</p>
 <details class="deep"><summary>העמקה: זמן מהיר, זמן איטי, ובחירת ה-PRF</summary>
@@ -2144,7 +2144,7 @@ main:focus{outline:none}
 
 <h3 id="t5-s3">קיצור חזיתי</h3>
 <p>עכשיו המדרון הקדמי, שפונה אל המכ"ם. בהתחלה הוא נמשך 2.8 ק"מ על הקרקע, אבל בתמונה הוא תופס פחות מקילומטר. הסיבה: הראש שלו גבוה, ולכן הוא קרוב למכ"ם יותר מהקרקע שמתחתיו. לכן ההפרש במרחק בין התחתית לראש קטן בהרבה מהאורך של המדרון, והמדרון כולו נדחס לרצועה צרה. זה <span class="term" data-term="foreshortening">קיצור חזיתי</span>.</p>
-<p>הרצועה הזאת גם בוהקת. מדרון שפונה אל המכ"ם מקבל את הגל כמעט בניצב, ומחזיר הרבה ממנו, וכל האנרגיה מ-2.8 ק"מ של מדרון נאספת לפיקסלים של פחות מקילומטר. לכן בתמונות SAR של רכסים, הצלעות שפונות אל הלוויין נראות כפסים צרים ובהירים, והצלעות שמאחוריהן ארוכות וכהות. <a class="sim-set" data-sim="t5-relief" data-state='{"mode":"mountain","h":1,"pf":0.7,"inc":40}'>הגבה את ההר ל-2,000 מטר</a>: המדרון נהיה תלול יותר, קרוב לניצב לקרן, וכל 2.8 הקילומטרים נדחסים לפחות מחצי קילומטר.</p>
+<p>הרצועה הזאת גם בוהקת. מדרון שפונה אל המכ"ם מקבל את הגל כמעט בניצב, ומחזיר הרבה ממנו, וכל האנרגיה מ-2.8 ק"מ של מדרון נאספת לפיקסלים של פחות מקילומטר. לכן בתמונות SAR של רכסים, הצלעות שפונות אל הלוויין נראות כפסים צרים ובהירים, והצלעות שמאחוריהן ארוכות וכהות. <a class="sim-set" data-sim="t5-relief" data-state='{"mode":"mountain","h":1,"pf":0.7,"inc":40}'>הגביהו את ההר ל-2,000 מטר</a>: המדרון נהיה תלול יותר, קרוב לניצב לקרן, וכל 2.8 הקילומטרים נדחסים לפחות מחצי קילומטר.</p>
 <p>ומה הקצה? כשהשיפוע של המדרון שווה בדיוק לזווית הפגיעה, הקרן פוגעת בו בניצב. כל הנקודות שלו נמצאות אז באותו מרחק מהמכ"ם, והמדרון כולו נופל לקו אחד בתמונה.</p>
 
 <h3 id="t5-s4">הטלה וזווית המבט</h3>
@@ -2154,8 +2154,8 @@ main:focus{outline:none}
 <div class="check" data-q="q-t5-c3"></div>
 
 <h3 id="t5-s5">מה עושה פיקסל לבהיר</h3>
-<p>עד עכשיו שאלנו <b>איפה</b> כל נקודה מופיעה. עכשיו: <b>כמה בהירה</b> היא. הבהירות של פיקסל בתמונת SAR היא כמה מהגל חזר אל המכ"ם מהתא הזה. השם המקצועי: <span class="term" data-term="backscatter">פיזור לאחור</span>. היא לא קשורה לצבע של המשטח ולא לחום שלו. שלושה דברים קובעים אותה בעיקר: החספוס של המשטח ביחס לאורך הגל, הצורה שלו, והלחות שלו. בחרו משטח, תחום וזווית, וגררו את הקרן.</p>
-<figure class="sim" data-sim="t5-surfaces"><figcaption>החץ הצהוב הוא החלק שחוזר אל המכ"ם. משטח חלק מחזיר כמו מראה, הלאה; משטח מחוספס, יער ועיר מחזירים גם אחורה. הבהירות יחסית.</figcaption></figure>
+<p>עד עכשיו שאלנו <b>איפה</b> כל נקודה מופיעה. עכשיו: <b>כמה בהירה</b> היא. הבהירות של פיקסל בתמונת SAR היא כמה מהגל חזר אל המכ"ם מהתא הזה. השם המקצועי: <span class="term" data-term="backscatter">פיזור לאחור</span>. היא לא קשורה לצבע של המשטח ולא לחום שלו. שלושה דברים קובעים אותה בעיקר: החספוס של המשטח ביחס לאורך הגל, הצורה שלו, והלחות שלו. בחרו משטח, וגררו את הקרן כדי לשנות את הזווית.</p>
+<figure class="sim" data-sim="t5-surfaces" data-ctl="משטח"><figcaption>החץ הצהוב הוא החלק שחוזר אל המכ"ם. משטח חלק מחזיר כמו מראה, הלאה; משטח מחוספס, יער ועיר מחזירים גם אחורה. הבהירות יחסית.</figcaption></figure>
 <p>התחילו ממים שקטים. משטח חלק מחזיר את הגל כמו מראה: בזווית שבה הגיע, הלאה מהמכ"ם. כמעט כלום לא חוזר, והמים שחורים. זה הפוך ממה שמצפים, כי מים מבריקים באור שמש, אבל במכ"ם "מבריק" פירושו "מחזיר הלאה". עברו ל<a class="sim-set" data-sim="t5-surfaces" data-state='{"surf":"wind","band":"C","inc":35}'>מים ברוח</a>: גלים קטנים, בגובה של סנטימטר בערך, מחספסים את המשטח, וחלק מהגל מתפזר חזרה. כך אפשר למדוד מתמונות SAR את הרוח מעל הים.</p>
 <p>מכאן יוצאים שימושים רבים. הצפה נראית כאזור שחור במקום שבו קודם היה שדה בהיר, וזה עובד גם בלילה סוער, בדיוק כשהמצלמות עיוורות. כתם נפט על הים מרסן את הגלים הקטנים, ונראה ככתם כהה על ים מחוספס. כבישים ומסלולי המראה חלקים, ונראים כקווים כהים. שדה חרוש מחוספס, ובהיר.</p>
 <p>אבל "חלק" ו"מחוספס" נמדדים ביחס לאורך הגל. אותו משטח יכול להיות מחוספס לגל קצר וחלק לגל ארוך: <a class="sim-set" data-sim="t5-surfaces" data-state='{"surf":"field","band":"L","inc":35}'>שדה חרוש בתחום L</a>, באורך גל של 24 ס"מ, כהה יותר מאשר בתחום C. ביער קורה משהו אחר: הגל נכנס בין העלים והענפים ומתפזר שוב ושוב, פיזור בנפח. גל קצר נעצר בצמרת, וגל ארוך חודר עד הענפים הגדולים והגזעים.</p>
@@ -2206,8 +2206,8 @@ main:focus{outline:none}
 <p>גל רדיו הוא שדה חשמלי שמתנודד לרוחב הכיוון שבו הגל מתקדם, כמו חבל שמנערים: אפשר לנער אותו למעלה ולמטה, ואפשר מצד לצד. הכיוון שבו השדה מתנודד נקרא <span class="term" data-term="polarization">קיטוב</span> (Polarization). אנטנת מכ"ם משדרת בקיטוב <b>אופקי</b>, שמסומן H, או <b>אנכי</b>, שמסומן V, ויכולה גם לקלוט כל אחד מהם בנפרד.</p>
 <p>מכאן ארבעה צירופים, וכל אחד נכתב בשתי אותיות: הראשונה היא קיטוב השידור, והשנייה קיטוב הקליטה. HV, למשל, פירושו "שידרנו אופקי וקלטנו אנכי". ארבעת הערוצים הם HH, ‏HV, ‏VH ו-VV, ו-HV ו-VH נותנים כמעט תמיד אותו דבר. השיטה שמנצלת את ההבדלים ביניהם נקראת בספר פולרימטריה (Polarimetry).</p>
 <p>בהדמיה, מימין, הגל שהמכ"ם משדר, כפי שהוא נראה כשמביטים לאורך הקרן. משמאל, ההד שחוזר. גררו את כיוון התנודה של השידור, בחרו משטח, ושימו לב לעיגול של ההד ולארבעת הערוצים למטה.</p>
-<figure class="sim" data-sim="t6-pol"><figcaption>אותו שידור, ארבעה משטחים. השאלה היא לא רק כמה חזר, אלא באיזה כיוון ההד מתנודד.</figcaption></figure>
-<p>התחילו מ<a class="sim-set" data-sim="t6-pol" data-state='{"surf":"soil","psi":0}'>קרקע חשופה</a>. הגל מתפזר מהמשטח המחוספס, אבל חוזר כמעט באותו כיוון תנודה: שלחתם H, קיבלתם H, ו-<span class="c-c">HV</span> כהה. עכשיו עבור ל<a class="sim-set" data-sim="t6-pol" data-state='{"surf":"forest","psi":0}'>יער</a>. בין העלים והענפים הגל מתפזר שוב ושוב, כמו בנושא הקודם, ובכל פיזור הכיוון שלו משתנה קצת, כך שחלק גדול מההד חוזר בקיטוב השני. ב<a class="sim-set" data-sim="t6-pol" data-state='{"surf":"city","psi":45}'>בניינים, בשידור של 45°</a>, קורה דבר שלישי: הקיר והקרקע מחזירים את הגל כמו מראה כפולה, והכיוון שלו מתהפך.</p>
+<figure class="sim" data-sim="t6-pol" data-ctl="משטח"><figcaption>אותו שידור, ארבעה משטחים. השאלה היא לא רק כמה חזר, אלא באיזה כיוון ההד מתנודד.</figcaption></figure>
+<p>התחילו מ<a class="sim-set" data-sim="t6-pol" data-state='{"surf":"soil","psi":0}'>קרקע חשופה</a>. הגל מתפזר מהמשטח המחוספס, אבל חוזר כמעט באותו כיוון תנודה: שלחתם H, קיבלתם H, ו-<span class="c-c">HV</span> כהה. עכשיו עברו ל<a class="sim-set" data-sim="t6-pol" data-state='{"surf":"forest","psi":0}'>יער</a>. בין העלים והענפים הגל מתפזר שוב ושוב, כמו בנושא הקודם, ובכל פיזור הכיוון שלו משתנה קצת, כך שחלק גדול מההד חוזר בקיטוב השני. ב<a class="sim-set" data-sim="t6-pol" data-state='{"surf":"city","psi":45}'>בניינים, בשידור של 45°</a>, קורה דבר שלישי: הקיר והקרקע מחזירים את הגל כמו מראה כפולה, והכיוון שלו מתהפך.</p>
 <p>אלה שלושת סוגי הפיזור שמזהים בעזרת הקיטוב. <b>פיזור ממשטח</b>, כמו קרקע חשופה או ים עם גלים, חזק במיוחד ב-<span class="c-a">VV</span>. <b>פיזור בנפח</b>, בצמרת של יער או בשדה גבוה, מחזיר הרבה <span class="c-c">HV</span>. ו<b>החזרה כפולה</b> מקיר וקרקע בולטת ב-<span class="c-d">HH</span>. אותה החזרה כפולה מופיעה גם ביער מוצף: המים מתחת לעצים והגזעים יוצרים פינה, וב-HH היער המוצף בוהק. כך אפשר למפות שיטפון גם מתחת לצמרות.</p>
 <p>ומה עם צבע? כל ערוץ לבדו הוא תמונה בשחור-לבן: מספר אחד, עוצמה, לכל פיקסל. אבל אם שמים ערוץ אחד באדום, שני בירוק ושלישי בכחול, מתקבלת תמונה צבעונית. בהדמיה <span class="c-d">HH</span> הוא האדום, <span class="c-c">HV</span> הירוק ו-<span class="c-a">VV</span> הכחול, ולכן היער יוצא ירוק, הקרקע החשופה כחלחלה והבניינים ורודים. אלה <b>צבעים מדומים</b>: כל צבע הוא ערוץ, והיער ירוק כאן במקרה. בתמונות אחרות הצבעים מייצגים תחומי תדר או תאריכים. Sentinel-1 קולט מעל היבשה בדרך כלל שני ערוצים, VV ו-VH. Biomass קולט את כל הארבעה.</p>
 <div class="check" data-q="q-t6-c1"></div>
@@ -2224,14 +2224,14 @@ main:focus{outline:none}
 <p>מצלמים את אותו שטח פעמיים, מאותו מקום במסלול. Sentinel-1 חוזר לאותו מסלול בדיוק כל 12 ימים, ולכן הוא מושלם לזה. לכל פיקסל מחסרים את הפאזה של הצילום הראשון מהפאזה של השני. אם שום דבר בתא לא השתנה, החלק האקראי זהה בשתי התמונות ומתקזז, ומה שנשאר הוא רק השינוי במרחק. צובעים כל פיקסל לפי ההפרש, וסיבוב שלם של הצבעים הוא חצי אורך גל של תזוזה. זו <span class="term" data-term="interferometry">אינטרפרומטריה</span> (InSAR), וכל סיבוב של הצבעים במפה הוא <span class="term" data-term="fringe">פס</span> (Fringe).</p>
 <p>לפני ההדגמה, ניחוש. הר געש מתנפח מבפנים, והקרקע מעליו עולה.</p>
 <div class="check guess" data-q="q-t6-p1"></div>
-<p>בהדמיה, משמאל, מפה אינטרפרומטרית של שטח של 40 על 40 ק"מ, ובמרכזו קרקע שהתרוממה בין שני הצילומים. מימין, חתך של התזוזה ממערב למזרח, עם קו מקווקו בכל חצי אורך גל. גררו את הפסגה בגרף, ונסו את שלושת התחומים.</p>
-<figure class="sim" data-sim="t6-fringes" data-locked-by="q-t6-p1"><figcaption>כל טבעת של צבעים היא חצי אורך גל של תזוזה לאורך קו הראייה. סופרים טבעות מהשוליים, שלא זזו, ועד המרכז.</figcaption></figure>
+<p>בהדמיה רואים מפה אינטרפרומטרית של שטח של 40 על 40 ק"מ, ובמרכזו קרקע שהתרוממה בין שני הצילומים. הגרף הוא חתך של התזוזה ממערב למזרח, עם קו מקווקו בכל חצי אורך גל. גררו את הפסגה בגרף, ונסו את שלושת התחומים.</p>
+<figure class="sim" data-sim="t6-fringes" data-ctl="תחום" data-locked-by="q-t6-p1"><figcaption>כל טבעת של צבעים היא חצי אורך גל של תזוזה לאורך קו הראייה. סופרים טבעות מהשוליים, שלא זזו, ועד המרכז.</figcaption></figure>
 <p>בתחום C יש קצת פחות משלוש טבעות. כל אחת היא 2.8 ס"מ, ולמה לא 3.6 טבעות, כמו שיוצא מ-10 ס"מ? כי הלוויין לא מביט ישר למטה. בזווית של 35° מהאנך הוא רואה מתוך עלייה של 10 ס"מ רק 8.2 ס"מ לאורך קו הראייה. עברו ל<a class="sim-set" data-sim="t6-fringes" data-state='{"band":"X","U":10,"veg":false}'>תחום X</a>, ויש יותר מחמש טבעות; ב<a class="sim-set" data-sim="t6-fringes" data-state='{"band":"L","U":10,"veg":false}'>תחום L</a> פחות מטבעת אחת. גל קצר רגיש יותר, וגל ארוך רואה בבירור רק תזוזות גדולות.</p>
 <p>המפות האלה שינו את חקר כדור הארץ. ב-1993 הופיעה על שער כתב העת Nature מפה כזאת מצילומים של הלוויין האירופי ERS-1: כל הקרקע שזזה ברעידת האדמה בלנדרס שבקליפורניה, בעוצמה 7.3, ביוני 1992. מאז מכינים מפה כזאת אחרי כל רעידת אדמה גדולה, ו-NASA מפרסמת מפות של הר הגעש Okmok באלסקה, שמתנפח לפני התפרצויות. בוונציה, הדוגמה שבספר, המרכז ההיסטורי שוקע כמילימטר בשנה, ובמקומות מסוימים עד 10 מ"מ. כדי למדוד מילימטר בשנה משלבים עשרות ומאות תמונות לאורך שנים, ומאז 2022 שירות התנועה הקרקעית האירופי (European Ground Motion Service, ‏EGMS) מפרסם מפות כאלה לרוב אירופה מנתוני Sentinel-1, ומעדכן אותן כל שנה.</p>
 <div class="check" data-q="q-t6-c2"></div>
 <p>הפסים לא אומרים לאן בדיוק זזה הקרקע. הם מודדים רק את הרכיב של התזוזה לאורך קו הראייה. קרקע שעלתה וקרקע שזחלה הצידה, לכיוון הלוויין, יכולות לתת אותו פס. לכן משלבים מעבר עולה ומעבר יורד, שמביטים על אותו מקום ממזרח וממערב, ומשני המספרים מפרידים בין תנועה אנכית לתנועה ממזרח למערב. תנועה מצפון לדרום כמעט לא נראית, כי קו הראייה כמעט מזרח-מערב.</p>
 <div class="check" data-q="q-t6-c3"></div>
-<p>ויש תנאי. החלק האקראי של הפאזה מתקזז רק אם המפזרים בתא נשארו אותו דבר בין הצילומים. <a class="sim-set" data-sim="t6-fringes" data-state='{"band":"C","U":10,"veg":true}'>שימו יער על המדרון המזרחי</a>. עלים וענפים זזים ברוח וגדלים, ואחרי 12 ימים הפאזה שלהם אקראית: הפסים שם נמחקים. התכונה הזאת נקראת <span class="term" data-term="coherence">קוהרנטיות</span> (Coherence): עד כמה התא נשאר אותו תא. עכשיו <a class="sim-set" data-sim="t6-fringes" data-state='{"band":"L","U":20,"veg":true}'>עבור לתחום L</a>. הגל הארוך עובר את העלים וחוזר מהגזעים ומהקרקע, שכמעט לא זזו, והפסים חוזרים. זו אחת הסיבות ש-NISAR משדר בתחום L. גם שלג שירד, שדה שנחרש ומים מוחקים את הקוהרנטיות. לכן אי אפשר להשוות כל שתי תמונות: צריך אותה גיאומטריה, ומעט זמן ביניהן.</p>
+<p>ויש תנאי. החלק האקראי של הפאזה מתקזז רק אם המפזרים בתא נשארו אותו דבר בין הצילומים. <a class="sim-set" data-sim="t6-fringes" data-state='{"band":"C","U":10,"veg":true}'>שימו יער על המדרון המזרחי</a>. עלים וענפים זזים ברוח וגדלים, ואחרי 12 ימים הפאזה שלהם אקראית: הפסים שם נמחקים. התכונה הזאת נקראת <span class="term" data-term="coherence">קוהרנטיות</span> (Coherence): עד כמה התא נשאר אותו תא. עכשיו <a class="sim-set" data-sim="t6-fringes" data-state='{"band":"L","U":20,"veg":true}'>עברו לתחום L</a>. הגל הארוך עובר את העלים וחוזר מהגזעים ומהקרקע, שכמעט לא זזו, והפסים חוזרים. זו אחת הסיבות ש-NISAR משדר בתחום L. גם שלג שירד, שדה שנחרש ומים מוחקים את הקוהרנטיות. לכן אי אפשר להשוות כל שתי תמונות: צריך אותה גיאומטריה, ומעט זמן ביניהן.</p>
 
 <div class="pause">עד עכשיו צילמנו מאותו מקום, בשני זמנים, ומדדנו מה זז. מה יקרה אם נצלם באותו רגע משני מקומות קרובים, שתי אנטנות במרחק כמה עשרות מטרים זו מזו? שום דבר לא זז. האם בכל זאת יהיה הפרש פאזה, ומה הוא ימדוד? נסו לענות לפני שתמשיכו.</div>
 
@@ -2773,11 +2773,13 @@ window.Campus = (function () {
      this moment, which speaks once a hand has touched the figure. On a narrow box beside the reading: one line, the control that
      the text asks for (data-ctl on the figure, the name on it: a slider, or a choice or a button, and then the buttons stand in
      the line), else the first slider, or the buttons when there is no slider; a slider that the text moves takes its place; and
-     a button that opens the figure on the whole screen with everything it has. What the drawing simplifies waits behind a small button at the end of the last line. Where
-     that sentence stands there is also the caption of the figure (dk-cap): which of the two is seen, and when, is in EMBED_CSS. */
+     a button that opens the figure on the whole screen with everything it has. A drawing that is an exercise of its own, the sandbox
+     of a mission, needs all of them at once (data-ctl="*"): there the line is that button alone, with its words on it. What the
+     drawing simplifies waits behind a small button at the end of the last line. Where that sentence stands there is also the
+     caption of the figure (dk-cap): which of the two is seen, and when, is in EMBED_CSS. */
   function deck(fig, api) {
     var c = fig.querySelector('.sim-controls'), stage = fig.querySelector('.sim-stage'); if (!c || !stage) return;
-    var ctls = $$('.ctl', c), note = $$('.sim-note', c), say = $$('.sim-readout', c), row = el('div', { class: 'dk-row' }), slide = el('div', { class: 'dk-slide' }), cap = fig.querySelector('figcaption'), ask = fig.dataset.ctl, first = 0, line = null;
+    var ctls = $$('.ctl', c), note = $$('.sim-note', c), say = $$('.sim-readout', c), row = el('div', { class: 'dk-row' }), slide = el('div', { class: 'dk-slide' }), cap = fig.querySelector('figcaption'), ask = fig.dataset.ctl, all = ask === '*', first = 0, line = null;
     function words() { return el('div', { class: 'dk-cap', html: cap.innerHTML }); }
     var rest = [].slice.call(c.children).filter(function (n) { return ctls.indexOf(n) < 0 && note.indexOf(n) < 0 && say.indexOf(n) < 0; });
     ctls.forEach(function (x) { slide.appendChild(x); });
@@ -2787,7 +2789,7 @@ window.Campus = (function () {
     function pick(i) {
       if (i == null) i = first;
       var x = i < 0 ? row : slide, y = i < 0 ? slide : row; if (api) api.rec.at = i;
-      if (line && x.parentNode !== line) { c.insertBefore(y, i < 0 ? line : line.nextSibling); line.insertBefore(x, line.firstChild); x._back = true; }
+      if (line && !all && x.parentNode !== line) { c.insertBefore(y, i < 0 ? line : line.nextSibling); line.insertBefore(x, line.firstChild); x._back = true; }
       if (i < 0) return;
       ctls.forEach(function (x, k) { x.classList.toggle('on', k === i); }); if (names) [].forEach.call(names.children, function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
     }
@@ -2810,10 +2812,10 @@ window.Campus = (function () {
     if (bar.firstChild) c.appendChild(bar);
     fig.classList.add(ctls.length > 1 ? 'dk-many' : ctls.length ? 'dk-one' : rest.length ? 'dk-btns' : 'dk-none');
     if (ctls.length || rest.length) {
-      var open = el('button', { type: 'button', class: 'dk-open', 'aria-label': 'לפתוח את ההדגמה על כל המסך' });
-      open.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg>';
+      var open = el('button', { type: 'button', class: all ? 'dk-open dk-all' : 'dk-open', 'aria-label': all ? null : 'לפתוח את ההדגמה על כל המסך' });
+      open.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg>' + (all ? '<span>לפתוח את ארגז החול</span>' : '');
       open.addEventListener('click', function () { if (fig._open) fig._open(); });
-      line = el('div', { class: 'dk-line' }); c.insertBefore(line, ctls.length ? slide : row); line.appendChild(ctls.length ? slide : row); line.appendChild(open);
+      line = el('div', { class: all ? 'dk-line all' : 'dk-line' }); c.insertBefore(line, ctls.length ? slide : row); if (!all) line.appendChild(ctls.length ? slide : row); line.appendChild(open);
       if (ctls.length) pick(null);
       if (first < 0 && api && ctls.length) api.rec.led = function () { return $$('[aria-pressed=true]', row).map(function (b) { return b.textContent; }).join(); };      /* its buttons are what the text asks for: which of them are pressed */
     }
@@ -4661,7 +4663,7 @@ window.ApolloKitLand = [
     var C = api.colors, cv = api.canvas(K.narrow() ? 1.0 : 0.46);
     var rng = api.slider({ label: 'טווח המטרה', min: 1, max: R_MAX, step: 0.5, value: 75, unit: 'ק"מ', digits: 1 });
     var clock = 0, paused = 0;                     // clock: microseconds since the pulse left; paused: seconds left of the pause between pulses
-    api.button('שדר פולס', function () { clock = 0; paused = 0; });
+    api.button('שדרו פולס', function () { clock = 0; paused = 0; });
     var out = api.readout();
     api.note('ההנפשה מואטה פי 2,500: במציאות הפולס חוזר ממטרה ב-150 ק"מ תוך אלפית שנייה. המטרה נקודתית, וההד לא נחלש בדרך (על כך בנושא 2).');
     api.onState(function (s) { if (s.R != null) { rng.set(s.R); clock = 0; paused = 0; } });
@@ -6536,7 +6538,7 @@ window.ApolloKitLand = [
       render();
       ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(off, L.mx, L.my, L.ms, L.ms); ctx.restore();
       ctx.save(); ctx.strokeStyle = C.line; ctx.strokeRect(L.mx + 0.5, L.my + 0.5, L.ms, L.ms); ctx.restore();
-      K.text(ctx, 'מפה אינטרפרומטרית, ' + MAP_KM + ' על ' + MAP_KM + ' ק"מ', L.mx + L.ms, L.my - 12, C.text, K.SMALL, 'right', true);
+      K.text(ctx, 'מפה אינטרפרומטרית' + (L.mx + L.ms > 205 ? ', ' + MAP_KM + ' על ' + MAP_KM + ' ק"מ' : ''), L.mx + L.ms, L.my - 12, C.text, K.SMALL, 'right', true);
       if (veg.value) K.tag(ctx, 'יער', L.mx + L.ms * 0.86, L.my + L.ms - 18, C.c, K.SMALL, 'center', true);
       /* scale bar and the colour legend under the map */
       var sb = L.ms * 10 / MAP_KM, sy = L.my + L.ms + 14;

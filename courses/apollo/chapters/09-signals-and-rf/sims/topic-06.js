@@ -43,7 +43,7 @@
         K.line(ctx, px, top + 2 * hr, px, g.Y(0.85), col, 2.5);
         K.line(ctx, px, g.Y(0.85), px - 0.18 * g.pxm, g.gy, col, 2.5); K.line(ctx, px, g.Y(0.85), px + 0.18 * g.pxm, g.gy, col, 2.5);
         K.line(ctx, px, g.Y(1.4), px - 0.22 * g.pxm, g.Y(0.95), col, 2.5); K.line(ctx, px, g.Y(1.4), px + 0.22 * g.pxm, g.Y(0.95), col, 2.5);
-        if (g.w < 520) K.text(ctx, '1.75 מ\'', px - 0.3 * g.pxm, g.Y(0.5), C.muted, K.SMALL, 'right', true); else K.text(ctx, '1.75 מ\'', px + 0.3 * g.pxm, g.Y(0.5), C.muted, K.SMALL, 'left', true);
+        if (g.w < 900) K.text(ctx, '1.75 מ\'', px - 0.3 * g.pxm, g.Y(0.5), C.muted, K.SMALL, 'right', true); else K.text(ctx, '1.75 מ\'', px + 0.3 * g.pxm, g.Y(0.5), C.muted, K.SMALL, 'left', true);
       }
       /* the axis of travel */
       var x0 = g.X(g.xa), x1 = g.X(SCENE_M - 0.2);
