@@ -19,6 +19,7 @@ The pictures live in `campus/assets/ground/`, each with a row in its `credits.js
 | `tank.py` | a glass tank on a small satellite engine: `tank-engine` |
 | `launcher.py` | the parts of a launcher (closed and opened body, ends of the tanks, engines, ring between two stages, nose, satellite, launch mount), one picture each; `atlas.py` lays them in one file and prints where each stands: `launcher-parts` |
 | `solid.py` | a solid motor cut across: its steel case and the block of propellant, joined by `atlas.py`: `solid-motor`. The hole is cut by the demonstration |
+| `tap.py` | a chrome tap with its lever in six places, a clear bucket, the water in it and a stream: `tap-*`. The demonstration cuts the picture of the full bucket at the level of the water |
 | `cuts.py`, `glow.py` | three small engines cut open, one body with different insides (grains, a hot coil, an electric arc); `glow.py` adds the dark ground, the light around hot metal and the gas: `engine-mono`, `engine-coil`, `engine-arc` |
 | `photos.py` | places and bodies out of photographs: `cart-edge`, `engine-*`, `weigh-*`, `drift-*`, `chamber` (NASA), `fall-field`, `sky-low` (Poly Haven) |
 | `fetch.py` | brings free lights, models and surfaces of Poly Haven into `FIG_IN` |

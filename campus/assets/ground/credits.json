@@ -67,5 +67,9 @@
   "far-mars.webp": { "km": "Mars, cut out", "by": "NASA, ESA, the Hubble Heritage Team (STScI/AURA), J. Bell (ASU) and M. Wolff (Space Science Institute), GSFC_20171208_Archive_e000332, 2016-05-12", "license": "public domain" },
   "far-asteroid.webp": { "km": "the asteroid Ida, cut out", "by": "NASA/JPL, PIA00136, the spacecraft Galileo, 1993-08-28", "license": "public domain" },
   "far-jupiter.webp": { "km": "Jupiter, cut out", "by": "NASA/JPL/University of Arizona, PIA02873, the spacecraft Cassini, 2000-12-07", "license": "public domain" },
-  "far-saturn.webp": { "km": "Saturn and its rings, cut out", "by": "NASA/JPL/Space Science Institute, PIA06193, the spacecraft Cassini, 2004-10-06", "license": "public domain" }
+  "far-saturn.webp": { "km": "Saturn and its rings, cut out", "by": "NASA/JPL/Space Science Institute, PIA06193, the spacecraft Cassini, 2004-10-06", "license": "public domain" },
+  "tap-bucket.webp": { "km": "a bucket of clear plastic with a wire handle, transparent", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" },
+  "tap-water.webp": { "km": "the water in the full bucket", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" },
+  "tap-stream.webp": { "km": "a stream of water", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" },
+  "tap-valve.webp": { "km": "a chrome tap, its lever in six places side by side", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" }
 }

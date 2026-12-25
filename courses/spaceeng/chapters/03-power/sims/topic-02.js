@@ -173,43 +173,4 @@
       say(dark ? 'בצל אין אור, והתא לא נותן כלום. הלוח קפוא: <b>מינוס 80 מעלות</b>.' : 'הלוח ב-' + (T < -0.5 ? 'מינוס ' : '') + K.fmt(Math.abs(Math.round(T))) + ' מעלות. התא נותן ' + K.fmt(q[1], 2) + ' וולט ו-' + K.fmt(q[0], 2) + ' ואט, ' + (Math.abs(d) < 1 ? 'כמו במעבדה.' : '<b>' + Math.abs(d) + '% ' + (d > 0 ? 'יותר' : 'פחות') + ' מאשר במעבדה</b>.'));
     });
   });
-
-  /* =====================================================================================
-     4. Cells in series, one of them in the shade.
-     ===================================================================================== */
-  Campus.sim('t2-string', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 0.8 : 0.31), T = { hot: 75, mid: 28, cold: -80 }, tm = 'hot', NEED = 34;
-    var n = api.slider({ label: 'תאים בשרשרת', min: 4, max: 24, step: 1, value: 10, digits: 0, unit: '' });
-    var tc = api.choice({ label: 'טמפרטורה', options: [{ value: 'hot', label: 'חם, 75°' }, { value: 'mid', label: 'מעבדה, 28°' }, { value: 'cold', label: 'יוצא מהצל, מינוס 80°' }], value: 'hot', onChange: function (v) { tm = v; } });
-    var sh = api.toggle({ label: 'תא אחד בצל', value: false }), by = api.toggle({ label: 'דיודות מעקף', value: false });
-    var out = { set: H.say(api.readout()) }, mt = 0;
-    api.note('כל תא נותן כ-1.2 ואט. הקו המקווקו: 34 וולט, המתח הדרוש כדי לטעון את הסוללה של הלוויין. תא בצל מקבל כאן 10% מהאור.');
-    api.onState(function (s) { if (s.n) n.set(s.n); if (s.t) { tm = s.t; tc.set(s.t); } if (s.sh != null) sh.set(s.sh); if (s.by != null) by.set(s.by); });
-    H.alive(api, function (dt) { mt += dt; });
-    api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, N = Math.round(n.value), c = H.cell({ t: T[tm] }), dark = Math.floor(N / 2), i;
-      ctx.clearRect(0, 0, w, h);
-      var V = N * c.vmp, I = c.imp;
-      if (sh.value && by.value) V = (N - 1) * c.vmp - 0.7;
-      if (sh.value && !by.value) I = c.imp * 0.1;
-      var full = N * c.pmp, p = V * I;
-      var per = w < 520 ? 12 : 24, rows = Math.ceil(N / per), gap = 4, cw = Math.min(46, (w - 24) / per - gap), ch = Math.min(46, h * 0.19), wire = [];
-      for (i = 0; i < N; i++) {
-        var r = Math.floor(i / per), inRow = Math.min(per, N - r * per), x = (w - inRow * (cw + gap)) / 2 + (i % per) * (cw + gap), y = 16 + r * (ch + 24), d = sh.value && i === dark;
-        H.rect(ctx, x, y, cw, ch, d ? '#0b0e16' : C.a + '99', d ? C.b : C.text + '66'); K.line(ctx, x + cw / 3, y, x + cw / 3, y + ch, 'rgba(255,255,255,0.25)', 1); K.line(ctx, x + 2 * cw / 3, y, x + 2 * cw / 3, y + ch, 'rgba(255,255,255,0.25)', 1);
-        if (i % per) K.line(ctx, x - gap, y + ch / 2, x, y + ch / 2, C.you, 2.5); else wire.push([[x - 8, y + ch / 2]]);
-        var W = wire[r]; if (d && by.value) W.push([x - 1, y + ch / 2], [x - 1, y + ch + 9], [x + cw + 1, y + ch + 9], [x + cw + 1, y + ch / 2]); if (i % per === inRow - 1) W.push([x + cw + 8, y + ch / 2]);
-        if (by.value) { ctx.save(); ctx.strokeStyle = d ? C.you : C.muted; ctx.lineWidth = d ? 2.5 : 1; ctx.beginPath(); ctx.moveTo(x, y + ch); ctx.lineTo(x, y + ch + 9); ctx.lineTo(x + cw, y + ch + 9); ctx.lineTo(x + cw, y + ch); ctx.stroke(); ctx.restore(); }
-      }
-      /* the current: the same through every cell, so one dark cell slows all of them */
-      var weak = sh.value && !by.value; wire.forEach(function (W, q) { var len = W[W.length - 1][0] - W[0][0]; H.flow(ctx, W, (weak ? mt * 0.25 : mt) * 60 / len + q * 0.37, weak ? 1 : Math.max(2, Math.round(len / 58)), C.you, 3.2); });
-      var y1 = 16 + (w < 520 ? 2 : 1) * (ch + 24) + 24, bx = 16, bw = w - 32, VM = 80;
-      K.text(ctx, 'מתח השרשרת: ' + K.fmt(V, 1) + ' וולט', w - 16, y1 - 12, V >= NEED ? C.c : C.b, K.SMALL, 'right', true);
-      H.bar(ctx, bx, y1, bw, 14, V / VM, V >= NEED ? C.c : C.b, C); var nx = bx + bw * (1 - NEED / VM); K.line(ctx, nx, y1 - 5, nx, y1 + 20, C.text, 2, [4, 3]);
-      K.text(ctx, 'ההספק: ' + K.fmt(p, 1) + ' מתוך ' + K.fmt(full, 1) + ' ואט', w - 16, y1 + 36, C.you, K.SMALL, 'right', true);
-      H.bar(ctx, bx, y1 + 48, bw, 14, p / (24 * 1.5), C.you, C);
-      out.set((V < NEED ? 'השרשרת נותנת ' + K.fmt(V, 1) + ' וולט, <b>פחות מהדרוש</b>. צריך לפחות ' + Math.ceil((NEED + (sh.value && by.value ? 0.7 : 0)) / c.vmp + (sh.value && by.value ? 1 : 0)) + ' תאים בטמפרטורה הזאת.' : 'השרשרת מגיעה למתח הדרוש.')
-        + (sh.value ? (by.value ? ' הזרם עוקף את התא המוצל, ו<b>אבד רק החלק שלו</b>.' : ' התא המוצל חוסם את הזרם של כולם: <b>נשאר כ-10% מההספק</b>.') : ''));
-    });
-  });
 })();
