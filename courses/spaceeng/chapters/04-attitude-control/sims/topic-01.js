@@ -9,7 +9,7 @@
      1. The same push through the middle, beside it, and as an opposite pair.
      ===================================================================================== */
   Campus.sim('t1-push', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), at = 'side', t = 60, run = false, END = 60, F = 1, ARM = 0.38;
+    var C = api.colors, cv = L.canvas(api, 0.6), at = 'side', t = 60, run = false, END = 60, F = 1, ARM = 0.38;
     var pc = api.choice({ label: 'איפה דוחפים', options: [{ value: 'mid', label: 'דרך המרכז' }, { value: 'side', label: 'מהצד' }, { value: 'pair', label: 'זוג הפוך' }], value: at, onChange: function (v) { at = v; go(); } });
     var b = api.slider({ label: 'כמה זמן דוחפים', min: 1, max: 10, step: 1, value: 10, digits: 0, unit: 'שניות', onInput: function () { go(); } });
     api.button('לדחוף', function () { go(); });
@@ -58,7 +58,7 @@
      ===================================================================================== */
   var DELTA = { pic: 'delta', km: [477, 444], under: [257.7, 222.4] }, TGT = [-60.0, -127.9];     /* the Fayoum oasis, km east and north of the point below the satellite */
   Campus.sim('t1-axes', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), H = 4.1, k = H / 700, FOV = 30 / 700;     /* half the width of the picture on the ground: 30 km of 700 */
+    var C = api.colors, cv = L.canvas(api, 0.62), H = 4.1, k = H / 700, FOV = 30 / 700;     /* half the width of the picture on the ground: 30 km of 700 */
     var hot = null;
     var r = api.slider({ label: 'גלגול', min: -20, max: 20, step: 0.2, value: 0, digits: 1, unit: '°', onInput: function () { hot = 'x'; } });
     var p = api.slider({ label: 'עלרוד', min: -20, max: 20, step: 0.2, value: 0, digits: 1, unit: '°', onInput: function () { hot = 'y'; } });
@@ -89,7 +89,7 @@
       [['x', [1, 0, 0], C.a, 'גלגול'], ['y', [0, 1, 0], C.c, 'עלרוד'], ['z', [0, 0, 1], C.d, 'סבסוב']].forEach(function (a) {
         var on = hot === a[0], n = S.apply(q, a[1]), far = a[0] === 'y' ? 1.65 : a[0] === 'z' ? 1.25 : 1.35, c = S.scale(n, a[0] === 'z' ? -far : far), w = on ? 3.5 : 2;
         S.path(ctx, cam, [S.scale(n, a[0] === 'z' ? -0.4 : 0.35), c], a[2], w); var e = cam.at(c); L.ring3(ctx, cam, S.scale(c, 0.9), S.scale(n, a[0] === 'x' ? -1 : 1), 0.2, 20, 310, a[2], on ? 3.5 : 2, true);
-        if (e && (!sm || on || !hot)) S.tag(ctx, a[3], e[0] + (a[0] === 'y' ? 16 : 0), e[1] - (a[0] === 'y' ? 24 : 18), a[2], { box: [3, 3, cv.w - 3, cv.h - 3], h: 20 });
+        if (e && (!sm || on || !hot)) S.tag(ctx, a[3], e[0] + (a[0] === 'y' ? cv.low ? 40 : 16 : !cv.low ? 0 : a[0] === 'z' ? -34 : 30), e[1] - (a[0] === 'y' ? cv.low ? -3 : 24 : cv.low && a[0] === 'z' ? -2 : 18), a[2], { box: [3, 3, cv.w - 3, cv.h - 3], h: 20 });
       });
       /* what the camera sees */
       var pw = sm ? Math.min(118, cv.w * 0.31) : Math.min(230, cv.w * 0.27), px = 12, py = sm ? 12 : 16, im = S.shot(DELTA.pic, function () { api.redraw(); });
@@ -103,7 +103,7 @@
       L.rect(ctx, px, py, pw, pw, null, C.you); K.line(ctx, px + pw / 2 - 7, py + pw / 2, px + pw / 2 + 7, py + pw / 2, C.you, 1.5); K.line(ctx, px + pw / 2, py + pw / 2 - 7, px + pw / 2, py + pw / 2 + 7, C.you, 1.5);
       L.pill(ctx, sm ? 'המצלמה רואה' : 'מה שהמצלמה רואה: 60 ק"מ', px + pw / 2, py + pw + 14, C.you, { h: 20 });
       var m = toMap(mid), d = Math.hypot(m[0] - TGT[0], m[1] - TGT[1]);
-      S.tag(ctx, 'נווה המדבר', tg[0] + (sm ? 0 : 74), tg[1] + 26, C.c, { from: tg, box: [4, 4, cv.w - 4, cv.h - 4], h: 20 });
+      S.tag(ctx, 'נווה המדבר', tg[0] + (cv.low ? 66 : sm ? 0 : 74), tg[1] + (cv.low ? 4 : 26), C.c, { from: tg, box: [4, 4, cv.w - 4, cv.h - 4], h: 20 });
       L.pill(ctx, 'המרחק מנווה המדבר: ' + K.fmt(d, 0) + ' ק"מ', cv.w - 10, cv.h - 18, d <= 3 ? C.c : C.text, { align: 'right' });
       say('מרכז התמונה נמצא <b>' + K.fmt(d, 0) + ' ק"מ</b> מנווה המדבר, ו-' + K.fmt(Math.hypot(mid[0], mid[1]), 0) + ' ק"מ מהנקודה שמתחת ללוויין. התמונה מסובבת ב-' + K.fmt(Math.abs(y.value), 0) + '°.');
     });
@@ -113,7 +113,7 @@
      3. A small angle, seen from 700 km. Real pictures of one farm, from 60 km down to 100 metres.
      ===================================================================================== */
   Campus.sim('t1-error', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), alt = 'low', HT = { low: 700, geo: 35786 }, now = null;
+    var C = api.colors, cv = L.canvas(api, 0.6), alt = 'low', HT = { low: 700, geo: 35786 }, now = null;
     var a = L.log(api, { label: 'הטעות בכיוון', min: 0.0005, max: 4, value: 0.05, unit: '°', format: function (v) { return K.fmt(v, v >= 1 ? 1 : v >= 0.1 ? 2 : v >= 0.01 ? 3 : 4); } });
     var hc = api.choice({ label: 'גובה הלוויין', options: [{ value: 'low', label: '700 ק"מ' }, { value: 'geo', label: '35,786 ק"מ' }], value: alt, onChange: function (v) { alt = v; } });
     var say = L.say(api);
@@ -148,7 +148,7 @@
      4. Steady while the shutter is open: a real photograph smeared by a turn.
      ===================================================================================== */
   Campus.sim('t1-smear', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), big = document.createElement('canvas'), fine = document.createElement('canvas'), key = '';
+    var C = api.colors, cv = L.canvas(api, 0.62), big = document.createElement('canvas'), fine = document.createElement('canvas'), key = '';
     var w = L.log(api, { label: 'קצב הסיבוב', min: 0.001, max: 1, value: 0.01, unit: 'לשנייה', format: function (v) { return K.fmt(v, v >= 0.1 ? 2 : 3) + '°'; } });
     var ms = api.slider({ label: 'זמן החשיפה', min: 2, max: 60, step: 1, value: 24, digits: 0, unit: 'אלפיות שנייה' });
     var say = L.say(api);
@@ -179,7 +179,7 @@
      5. Once around the Earth: the body turns with the orbit and the wings turn back.
      ===================================================================================== */
   Campus.sim('t1-orbit', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), mode = 'both', B = 22.5, T = 98.6, held = false, SUN = S.unit([-Math.cos(B * D), Math.sin(B * D), 0]);
+    var C = api.colors, cv = L.canvas(api, 0.62), mode = 'both', B = 22.5, T = 98.6, held = false, SUN = S.unit([-Math.cos(B * D), Math.sin(B * D), 0]);
     var mc = api.choice({ label: 'מה מסתובב', options: [{ value: 'none', label: 'שום דבר' }, { value: 'body', label: 'רק הגוף' }, { value: 'both', label: 'הגוף והכנפיים' }], value: mode, onChange: function (v) { mode = v; } });
     var m = api.slider({ label: 'דקות מתחילת ההקפה', min: 0, max: 98, step: 0.5, value: 86, digits: 0, unit: 'דקות', onInput: function () { held = true; } });
     var say = L.say(api), view = L.view(api, cv, { yaw: 112, pitch: 25, dist: 13.9, fov: 35, at: [0, 0, 0] });

@@ -25,6 +25,7 @@
     var out = api.readout();
     api.note('דחף סגולי בריק, טווחים טיפוסיים, בסולם לוגריתמי. הפס: כמה מלוויין של טון אחד צריך להיות דלק כדי לתת לו את שינוי המהירות שבחרתם. לחצו על שורה.');
     api.onState(function (s) { if (s.sel != null) sel = s.sel; if (s.dv) dv.set(s.dv); });
+    api.keeps(function () { return sel; }, function (v) { sel = v; });
     function box() { var nar = cv.w < 520; return { x0: nar ? 12 : 16, x1: cv.w - (nar ? 118 : 150), y0: 16, y1: cv.h - 74 }; }
     api.drag(cv, { tap: true, start: function (x, y) { var o = box(), k = Math.floor((y - o.y0) / ((o.y1 - o.y0) / FAM.length)); if (k >= 0 && k < FAM.length) { sel = k; api.redraw(); } return false; } });
     api.onDraw(function () {

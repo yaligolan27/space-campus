@@ -41,9 +41,10 @@
     api.loop(function (dt) { if (!run) return; acc += dt * 0.9; if (acc < 0.1) return; var n = Math.floor(acc / 0.1), P = passOf(pk.value), lim = P.tMax / 60, v = tm.value + n * 0.1; acc -= n * 0.1; if (v > lim) v = -lim; tm.set(Math.round(v * 10) / 10); });
     function lay() {
       var w = cv.w, h = cv.h, nar = w < 520;
-      if (nar) { var r = Math.min(w * 0.38, h * 0.2), cy0 = 2 * r + 140; return { sx: w / 2, sy: r + 26, sr: r, dx: w * 0.22, dy: 2 * r + 76, tx: w * 0.62, ty: 2 * r + 72, cx: 44, cy: cy0, cw: w - 58, ch: h - cy0 - 40, nar: true }; }
-      var r2 = Math.min(w * 0.19, h * 0.4), sx = r2 + 40;
-      return { sx: sx, sy: h / 2, sr: r2, dx: sx + r2 + 74, dy: h * 0.58, tx: sx + r2 + 74, ty: h * 0.58 + 48, cx: w * 0.65, cy: 26, cw: w * 0.35 - 14, ch: h - 92, nar: false };
+      /* narrow: the two numbers and the dish stand in the free corners of the round sky, so the charts keep their height */
+      if (nar) { var r = Math.min(w * 0.36, h * 0.21), cy0 = 2 * r + 76; return { sx: w / 2, sy: r + 26, sr: r, dx: 24, dy: 2 * r, tx: w - 6, ty: 22, cx: 44, cy: cy0, cw: w - 58, ch: h - cy0 - 40, nar: true }; }
+      var r2 = Math.min(w * 0.19, h * 0.4), sx = r2 + 40, tight = w < 600, mid = sx + r2 + (tight ? 60 : 74), at = w * (tight ? 0.68 : 0.65);
+      return { sx: sx, sy: h / 2, sr: r2, dx: mid, dy: h * 0.58, tx: mid, ty: h * 0.58 + 48, cx: at, cy: 26, cw: w - at - 14, ch: h - 92, nar: false };
     }
     function satXY(L, P, t) { var q = H.sky(ALT, P.d, t * N_ORB); return H.skyXY(L.sx, L.sy, L.sr, q.az, q.el); }
     var hand = api.grab(cv, [{ r: 22, at: function () { var L = lay(), P = passOf(pk.value); return satXY(L, P, K.clamp(tm.value * 60, -P.tMax, P.tMax)); },
@@ -61,8 +62,8 @@
       K.sat(ctx, sp[0], sp[1], C);
       /* the dish, side view, pointing at the elevation */
       H.dish(ctx, L.dx, L.dy + 30, q.el, 1, C, L.nar ? 0.9 : 1.1, C.text);
-      K.text(ctx, 'הגבהה ' + fmt(q.el, 0) + '°', L.tx, L.ty, C.c, K.LABEL, 'center', true);
-      K.text(ctx, 'אזימוט ' + fmt(q.az, 0) + '°', L.tx, L.ty + 20, C.you, K.LABEL, 'center', true);
+      K.text(ctx, 'הגבהה ' + fmt(q.el, 0) + '°', L.tx, L.ty, C.c, K.LABEL, L.nar ? 'right' : 'center', true);
+      K.text(ctx, 'אזימוט ' + fmt(q.az, 0) + '°', L.tx, L.ty + 20, C.you, K.LABEL, L.nar ? 'right' : 'center', true);
       /* charts: elevation and azimuth rate against time */
       var halfH = (L.ch - 34) / 2, lim = Math.max(1, P.tMax / 60);
       var A1 = H.chart(ctx, L.cx, L.cy, L.cw, halfH, C, { x0: -7, x1: 7, y0: 0, y1: 90, xt: [-6, -3, 0, 3, 6], yt: [0, 45, 90], fx: function () { return ''; }, fy: function (v) { return v + '°'; } });
@@ -137,6 +138,7 @@
     var out = api.readout();
     api.note('לוויין בגובה 786 ק"מ. ההסטה מחושבת מקצב השינוי של הטווח: Δf = −f·(dR/dt)/c. כדור הארץ מצויר עומד במקום במשך החליפה.');
     api.onState(function (s) { if (s.peak != null) pk.set(s.peak); if (s.band != null) cb.set(s.band); if (s.t != null) t = s.t; });
+    api.keeps(function () { return t; }, function (v) { t = v; });
     function rr(P, tt) { var a = H.sky(ALT, P.d, (tt - 0.5) * N_ORB).range, b = H.sky(ALT, P.d, (tt + 0.5) * N_ORB).range; return b - a; }   // km/s
     function lay() { var w = cv.w, h = cv.h, nar = w < 520; return { x: nar ? 50 : 70, y: 24, w: w - (nar ? 64 : 96), h: h - 64 }; }
     var hand = api.grab(cv, [{ r: 20, at: function () { var L = lay(), P = passOf(pk.value), f = H.BANDS[band].f, top = topOf(); var tt = K.clamp(t * 60, -P.tMax, P.tMax); return [L.x + (tt / 60 + 7) / 14 * L.w, L.y + L.h / 2 - (-f * rr(P, tt) / K.C_LIGHT / 1e3) / top * L.h / 2]; },

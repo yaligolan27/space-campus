@@ -107,6 +107,7 @@
     function S() { for (var k = 0; k < POL.length; k++) if (POL[k].id === surf.value) return POL[k]; return POL[0]; }
     function lay() {
       var w = cv.w, h = cv.h, n = w < 480, r = n ? Math.min(w * 0.12, 44) : Math.min(h * 0.17, w * 0.085), cy = n ? 30 + r : 34 + r;
+      if (cv.low) return { w: w, h: h, nar: false, low: true, r: 34, cy: 54, xt: w - 60, xs: w / 2, xe: 60, by: 126 };
       return { w: w, h: h, nar: n, r: r, cy: cy, xt: w - 14 - r * 1.25, xs: w / 2, xe: 14 + r * 1.25, by: n ? cy + r + 58 : cy + r + 52 };
     }
     var hand = api.grab(cv, [{ color: C.a,
@@ -141,14 +142,14 @@
         dblArrow(ctx, L.xe, L.cy, len, s.id === 'city' ? -ea : ea, C.you, 2.6);
       }
       /* received in H and in V */
-      var bw = L.nar ? L.r * 2.4 : L.r * 2.2, bx = L.xe - bw / 2, by = L.cy + L.r + 30;
+      var bw = L.nar ? L.r * 2.4 : L.r * 2.2, bx = L.low ? L.xs - bw : L.xe - bw / 2, by = L.cy + L.r + (L.low ? 20 : 30);
       [['H', pH], ['V', pV]].forEach(function (q, i) {
         var f = K.clamp((H.db(q[1]) - BAR[0]) / (BAR[1] - BAR[0]), 0, 1), yy = by + i * 14;
         ctx.fillStyle = C.line; ctx.fillRect(bx, yy, bw, 8); ctx.fillStyle = C.you; ctx.fillRect(bx, yy, bw * f, 8);
         K.text(ctx, 'קליטה ב-' + q[0], bx + bw + 8, yy + 4, C.muted, K.SMALL, 'left', true);
       });
       /* the four channels of this surface, and its false-colour pixel */
-      var top = L.by + (L.nar ? 26 : 30), bh = L.nar ? 58 : Math.max(50, h - top - 60), chw = L.nar ? 26 : 30, gap = L.nar ? 12 : 16;
+      var top = L.by + (L.nar ? 26 : 30), bh = L.nar ? 58 : L.low ? h - top - 26 : Math.max(50, h - top - 60), chw = L.nar ? 26 : 30, gap = L.nar ? 12 : 16;
       var cx0 = L.nar ? w - 16 - 4 * chw - 3 * gap : w - 30 - 4 * chw - 3 * gap;
       K.text(ctx, 'ארבעת הערוצים', cx0 + 4 * chw + 3 * gap, top - 14, C.text, K.SMALL, 'right', true);
       [['HH', s.hh, C.d], ['HV', s.hv, C.c], ['VH', s.hv, C.c], ['VV', s.vv, C.a]].forEach(function (q, i) {
@@ -156,13 +157,13 @@
         ctx.fillStyle = C.line; ctx.fillRect(x, top, chw, bh); ctx.fillStyle = q[2]; ctx.fillRect(x, top + bh * (1 - f), chw, bh * f);
         K.text(ctx, q[0], x + chw / 2, top + bh + 12, q[2], K.SMALL);
       });
-      var px = L.nar ? 16 : cx0 - 150, pw = L.nar ? 70 : 92, ph = L.nar ? 50 : Math.min(bh, 70);
+      var px = L.nar ? 16 : cx0 - (L.low ? 120 : 150), pw = L.nar ? 70 : 92, ph = L.nar ? 50 : Math.min(bh, 70);
       if (L.nar) { px = cx0 - 22 - pw; }
       ctx.fillStyle = rgbOf(s); ctx.fillRect(px, top + (bh - ph) / 2, pw, ph);
       ctx.save(); ctx.strokeStyle = C.you; ctx.lineWidth = 2; ctx.strokeRect(px - 1, top + (bh - ph) / 2 - 1, pw + 2, ph + 2); ctx.restore();
       K.text(ctx, 'צבע מדומה', px + pw / 2, top + bh + 12, C.muted, K.SMALL, 'center', true);
       /* all four surfaces side by side */
-      var rowY = L.nar ? top + bh + 44 : top, sw = L.nar ? (w - 32 - 3 * 10) / 4 : Math.min(64, (px - 60 - 3 * 14) / 4), sh = L.nar ? 34 : Math.min(bh - 18, 52), sg = L.nar ? 10 : 14;
+      var rowY = L.nar ? top + bh + 44 : top, sw = L.nar ? (w - 32 - 3 * 10) / 4 : Math.min(64, (px - (L.low ? 46 : 60) - 3 * 14) / 4), sh = L.nar ? 34 : Math.min(bh - 18, 52), sg = L.nar ? 10 : 14;
       if (!L.nar) K.text(ctx, 'השוואה', 16 + 4 * sw + 42, rowY - 14, C.text, K.SMALL, 'right', true);
       POL.forEach(function (q, i) {
         var x = L.nar ? w - 16 - (i + 1) * sw - i * sg : 16 + (3 - i) * (sw + sg);

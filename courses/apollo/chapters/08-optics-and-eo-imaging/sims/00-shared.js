@@ -75,7 +75,8 @@
     var s = api.slider({ label: o.label, min: 0, max: N, step: 1, value: exactT, unit: o.unit,
       format: function (t) { var x = cur(t); return o.fmt ? o.fmt(x) : H.n2(x); },
       onInput: function (t) { v = cur(t); if (o.onInput) o.onInput(v); } });
-    return { get value() { return v; }, set: function (x) { x = K.clamp(x, lo, hi); exact = x; exactT = toT(x); v = x; s.set(exactT); }, el: s.el };
+    var me = { get value() { return v; }, set: function (x) { x = K.clamp(x, lo, hi); exact = x; exactT = toT(x); v = x; s.set(exactT); }, el: s.el };
+    api.keeps(function () { return v; }, me.set); return me;
   };
   /* Deterministic random numbers (so an image does not flicker between redraws). */
   H.rng = function (seed) {

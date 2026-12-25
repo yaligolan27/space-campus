@@ -11,7 +11,7 @@
   function seen(n) { return n < 1 ? ['קטן מפיקסל אחד', 0] : n < 3.5 ? ['רק כתם', 1] : n < 9 ? ['אפשר לנחש מה זה', 2] : ['מזהים, ורואים פרטים', 3]; }
   var LIKE = [[0.62, 'צילום ממטוס'], [3.4, 'לוויין של Planet'], [5, 'הלוויין שלנו'], [10, 'Sentinel-2'], [30, 'Landsat 8']];
   Campus.sim('t2-pixel', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), p = 5, src = null, sheet = null, was = 0, W = 720, H = 480, big = null;
+    var C = api.colors, cv = L.canvas(api, 0.6), p = 5, src = null, sheet = null, was = 0, W = 720, H = 480, big = null;
     var s = L.log(api, { label: 'פיקסל על הקרקע', min: 0.5, max: 30, value: 5, unit: 'מטר', format: function (v) { return E.n(v, v < 9.95 ? 1 : 0); }, onInput: function (v) { p = v; } });
     var say = L.say(api); api.note('נמל קטן בקליפורניה בצילום אוויר אמיתי (USDA NAIP, 2022). כאן מחשבים מה לוויין עם פיקסל גדול יותר היה מקבל. הגבול בין "כתם" ל"מזהים" הוא כלל אצבע.');
     api.onState(function (q) { if (q.p) { p = q.p; s.set(q.p); } });
@@ -41,7 +41,7 @@
   var AI = null; function airy(x) { if (!AI) { AI = new Float32Array(4001); AI[0] = 1; for (var i = 1; i <= 4000; i++) { var t = i * 0.02, v = 2 * J1(t) / t; AI[i] = v * v; } } x = Math.abs(x) * 50; var j = Math.floor(x); return j >= 4000 ? 0 : AI[j] + (AI[j + 1] - AI[j]) * (x - j); }
   var LIGHT = { blue: [490, 'כחול', [0.42, 0.62, 1]], red: [665, 'אדום', [1, 0.45, 0.38]], nir: [842, 'תת-אדום קרוב', [0.78, 0.6, 1]] };
   Campus.sim('t2-airy', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), o = 0.2, c = 'red', d = 5, sheet = E.sheet(280, 90), was = '', RAN = 20, box = null, gr = null;
+    var C = api.colors, cv = L.canvas(api, 0.6), o = 0.2, c = 'red', d = 5, sheet = E.sheet(280, 90), was = '', RAN = 20, box = null, gr = null;
     var so = L.log(api, { label: 'פתח הטלסקופ', min: 0.05, max: 1, value: 0.2, unit: 'ס"מ', format: function (v) { return E.n(v * 100, 0); }, onInput: function (v) { o = v; } });
     var sd = api.slider({ label: 'מרחק בין המנורות', min: 1, max: 15, step: 0.5, value: 5, digits: 1, unit: 'מטר', onInput: function (v) { d = v; } }), cc = api.choice({ label: 'צבע', options: Object.keys(LIGHT).map(function (k) { return { value: k, label: LIGHT[k][1] }; }), value: 'red', onChange: function (v) { c = v; } });
     var say = L.say(api); api.note('שתי מנורות זהות על הקרקע, 700 ק"מ מהטלסקופ, בלי אוויר ובלי רעש. התמונה מחושבת מנוסחת העקיפה, והובהרה כדי שייראו גם הטבעות.');
@@ -64,7 +64,7 @@
      3. The focal length: from a few microns in the detector to metres on the ground, and a telescope that folds.
      ===================================================================================== */
   Campus.sim('t2-focus', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), f = 0.91, w = 6.5, t = 0, F1 = 0.3, R1 = 0.1, B = 0.09;
+    var C = api.colors, cv = L.canvas(api, 0.62), f = 0.91, w = 6.5, t = 0, F1 = 0.3, R1 = 0.1, B = 0.09;
     var sf = L.log(api, { label: 'אורך מוקד', min: 0.3, max: 6, value: 0.91, unit: 'מטר', format: function (v) { return K.fmt(v, 2); }, onInput: function (v) { f = v; } }), sw = api.slider({ label: 'פיקסל בגלאי', min: 3, max: 15, step: 0.5, value: 6.5, digits: 1, unit: 'מיקרון', onInput: function (v) { w = v; } });
     var say = L.say(api), view = L.view(api, cv, { yaw: 62, pitch: -24, dist: 1.12, fov: 34, at: [0, 0, 0.13], min: -60, max: 60 }); api.note('טלסקופ עם מראה של 20 ס"מ, כמו בלוויין שלנו. האור מגיע מלמטה, מכדור הארץ. אפשר לסובב אותו באצבע. המשולשים מימין לא בקנה מידה.');
     api.onState(function (q) { if (q.f) { f = q.f; sf.set(q.f); } if (q.w) { w = q.w; sw.set(q.w); } });
@@ -93,7 +93,7 @@
   var KNOWN = [[0.2, 'הלוויין שלנו'], [1.1, 'WorldView-3'], [2.4, 'האבל'], [6.5, 'ג\'יימס ווב']];
   var WHAT = [[4.6, 'רכב שלם'], [1.6, 'קו חניה, שולחן'], [0.5, 'כתפיים של אדם'], [0.12, 'כדור, כף יד'], [0.03, 'אות בלוחית רישוי']];
   Campus.sim('t2-limit', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), d = 1, zoom = 2.4;
+    var C = api.colors, cv = L.canvas(api, 0.6), d = 1, zoom = 2.4;
     var s = L.log(api, { label: 'הפרט הקטן ביותר', min: 0.02, max: 5, value: 1, format: function (v) { return v >= 0.995 ? E.n(v, 1) + ' מטר' : E.n(v * 100, v < 0.0995 ? 1 : 0) + ' ס"מ'; }, onInput: function (v) { d = v; } });
     var say = L.say(api); api.note('המראה מחושבת לאור ירוק (550 ננומטר), מגובה 700 ק"מ, בלי אוויר. קוטרי המראות של הלוויינים האמיתיים לפי הפרסומים של NASA ו-Maxar.');
     api.onState(function (q) { if (q.d) { d = q.d; s.set(q.d); } });
@@ -102,11 +102,11 @@
     api.onDraw(function () {
       if (L.STILL) zoom = Math.max(2.4, need() * 1.35); var ctx = cv.ctx, sm = L.small(cv), m = need(), base = cv.h - (sm ? 34 : 40), k = (base - (sm ? 26 : 30)) / zoom, x = cv.w - 16, col = m <= 1.2 ? C.c : m <= 6.6 ? C.you : C.b; ctx.clearRect(0, 0, cv.w, cv.h); K.line(ctx, 0, base, cv.w, base, 'rgba(255,255,255,0.25)', 1.5);
       function disc(cx, r, on) { ctx.save(); var g = ctx.createRadialGradient(cx - r * 0.3, base - r * 1.4, r * 0.05, cx, base - r, r); g.addColorStop(0, on ? '#fff2cc' : '#cfdceb'); g.addColorStop(1, on ? '#a9782a' : '#3d5169'); ctx.globalAlpha = on ? 1 : 0.9; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, base - r, r, 0, 7); ctx.fill(); ctx.restore(); K.ring(ctx, cx, base - r, r, on ? '#ffe3a1' : 'rgba(255,255,255,0.4)', 1.5); }
-      var rN = m * k / 2, cN = Math.max(rN + 12, cv.w * (sm ? 0.3 : 0.27)); disc(cN, rN, true); L.pill(ctx, 'המראה הדרושה: ' + (m < 0.995 ? E.n(m * 100, 0) + ' ס"מ' : E.n(m, 1) + ' מטר'), cN, Math.max(15, base - 2 * rN - 14), col, { h: 22, 'in': { x: 0, y: 0, w: cv.w, h: cv.h } });
+      var rN = m * k / 2, low = cv.low, cN = Math.max(rN + 12, cv.w * (low ? 0.2 : sm ? 0.3 : 0.27)); disc(cN, rN, true); L.pill(ctx, 'המראה הדרושה: ' + (m < 0.995 ? E.n(m * 100, 0) + ' ס"מ' : E.n(m, 1) + ' מטר'), cN, Math.max(15, base - 2 * rN - 14), col, { h: 22, 'in': { x: 0, y: 0, w: cv.w, h: cv.h } });
       /* a person, 1.75 m */
-      var ph = 1.75 * k, px = Math.max(cN + rN + ph * 0.32 + 12, cN + 40); ctx.save(); ctx.fillStyle = ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(px, base - ph * 0.92, ph * 0.07, 0, 7); ctx.fill(); ctx.lineWidth = Math.max(1, ph * 0.13); ctx.beginPath(); ctx.moveTo(px, base - ph * 0.76); ctx.lineTo(px, base - ph * 0.52); ctx.stroke(); ctx.lineWidth = Math.max(0.8, ph * 0.055); ctx.beginPath(); ctx.moveTo(px - ph * 0.045, base - ph * 0.48); ctx.lineTo(px - ph * 0.055, base); ctx.moveTo(px + ph * 0.045, base - ph * 0.48); ctx.lineTo(px + ph * 0.055, base); ctx.moveTo(px - ph * 0.08, base - ph * 0.78); ctx.lineTo(px - ph * 0.12, base - ph * 0.45); ctx.moveTo(px + ph * 0.08, base - ph * 0.78); ctx.lineTo(px + ph * 0.12, base - ph * 0.45); ctx.stroke(); ctx.restore(); K.text(ctx, 'אדם', px, base + 14, C.muted, K.SMALL, 'center', true);
+      var ph = 1.75 * k, px = Math.max(cN + rN + ph * 0.32 + 12, cN + 40, low ? cv.w * 0.44 : 0); ctx.save(); ctx.fillStyle = ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(px, base - ph * 0.92, ph * 0.07, 0, 7); ctx.fill(); ctx.lineWidth = Math.max(1, ph * 0.13); ctx.beginPath(); ctx.moveTo(px, base - ph * 0.76); ctx.lineTo(px, base - ph * 0.52); ctx.stroke(); ctx.lineWidth = Math.max(0.8, ph * 0.055); ctx.beginPath(); ctx.moveTo(px - ph * 0.045, base - ph * 0.48); ctx.lineTo(px - ph * 0.055, base); ctx.moveTo(px + ph * 0.045, base - ph * 0.48); ctx.lineTo(px + ph * 0.055, base); ctx.moveTo(px - ph * 0.08, base - ph * 0.78); ctx.lineTo(px - ph * 0.12, base - ph * 0.45); ctx.moveTo(px + ph * 0.08, base - ph * 0.78); ctx.lineTo(px + ph * 0.12, base - ph * 0.45); ctx.stroke(); ctx.restore(); K.text(ctx, 'אדם', px, base + 14, C.muted, K.SMALL, 'center', true);
       KNOWN.slice().reverse().forEach(function (q, i) { var r = q[0] * k / 2, need2 = Math.max(r, sm ? 25 : 38); if (x - 2 * need2 < px + ph * 0.2 + 6) return; x -= need2; disc(x, Math.max(1.5, r), false); K.text(ctx, sm && i === 2 ? 'WV-3' : q[1], x, base + 14, C.muted, K.SMALL, 'center', true); K.text(ctx, q[0] < 1 ? E.n(q[0] * 100, 0) + ' ס"מ' : E.n(q[0], 1) + ' מ\'', x, base - 2 * r - 10, C.text, K.SMALL, 'center', true); x -= need2 + (sm ? 2 : 8); });
-      var w = WHAT[0][1], b = 1e9; WHAT.forEach(function (q) { var z = Math.abs(Math.log(q[0] / d)); if (z < b) { b = z; w = q[1]; } }); L.pill(ctx, 'בגודל כזה: ' + w, cv.w - 8, 15, C.text, { align: 'right', h: 22 });
+      var w = WHAT[0][1], b = 1e9; WHAT.forEach(function (q) { var z = Math.abs(Math.log(q[0] / d)); if (z < b) { b = z; w = q[1]; } }); L.pill(ctx, 'בגודל כזה: ' + w, 8, 15, C.text, { align: 'left', h: 22 });
       say('כדי להפריד פרט של ' + (d >= 0.995 ? E.n(d, 1) + ' מטר' : E.n(d * 100, d < 0.0995 ? 1 : 0) + ' ס"מ') + ' מגובה 700 ק"מ צריך מראה בקוטר <b>' + E.n(m, m < 0.995 ? 2 : 1) + '</b> מטר.');
     });
   });

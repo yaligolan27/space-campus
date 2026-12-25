@@ -65,6 +65,11 @@ const staged = (page, sim) => page.waitForFunction((id) => {
     return !!s && s.getAttribute('data-sim') === id && !!s.querySelector('canvas,svg');
   });
 }, sim, { timeout: 30000 }).then(() => true, () => false);      /* the same patience as open(): beside three other pages that draw, the first picture of a simulation once took more than 12 seconds */
+/* and when it does not come: what is there instead, for whoever reads the log */
+const instead = (page) => page.evaluate(() => {
+  const r = document.querySelector('.les-roll'), n = document.querySelector('.les-p[data-now]'), d = document.querySelector('iframe.les-stage').contentDocument, s = d && d.querySelector('figure.sim.on');
+  return 'on the stage: ' + (s ? s.getAttribute('data-sim') : 'nothing') + ', read now: ' + (n ? n.className : 'nothing') + ', rolled to ' + Math.round(r.scrollTop) + ' of ' + (r.scrollHeight - r.clientHeight);
+}).catch(String);
 const goals = (box) => box.evaluate((e) => ({ ok: [...e.querySelectorAll('.les-goals li')].map((l) => l.classList.contains('ok')), says: [...e.querySelectorAll('.les-goals li b')].map((b) => b.textContent), won: e.querySelector('.les-won').innerText.trim() }));
 
 async function challenge(d, key, t) {
@@ -72,7 +77,8 @@ async function challenge(d, key, t) {
   try {
     const box = page.locator('.les-p.k-task').first();
     await box.locator('.les-goals').evaluate((e) => { const r = document.querySelector('.les-roll'); r.scrollTop += e.getBoundingClientRect().top - r.clientHeight / 2; });
-    check(name + ': the simulation of the challenge comes', await staged(page, t.sim), t.sim);
+    const came = await staged(page, t.sim);
+    check(name + ': the simulation of the challenge comes', came, came ? '' : t.sim + ' (' + await instead(page) + ')');
     check(name + ': a number at the edge of a drawing is not cut', await page.evaluate(() => {
       const c = document.querySelector('iframe.les-stage').contentDocument.createElement('canvas'), ink = (x) => {
         c.width = 90; c.height = 24; const g = c.getContext('2d'); g.font = '700 16px Rubik'; g.textBaseline = 'middle'; g.fillText('1,000', x, 12);

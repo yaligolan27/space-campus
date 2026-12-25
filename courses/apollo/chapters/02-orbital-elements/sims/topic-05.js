@@ -208,7 +208,7 @@
      1. A real TLE, field by field.
      ===================================================================================== */
   Campus.sim('t5-tle', function (host, api) {
-    var C = api.colors, narrow = (host.clientWidth || 700) < 520, cv = api.canvas(narrow ? 0.86 : 0.37);
+    var C = api.colors, narrow = !Campus.flat() && (host.clientWidth || 700) < 520, cv = api.canvas(narrow ? 0.86 : 0.37);
     var fS = api.slider({ label: 'השדה המסומן', min: 1, max: FIELDS.length, step: 1, value: 1, digits: 0 });
     var out = api.readout();
     api.note('TLE אמיתי של לוויין מזג האוויר NOAA 14, מנובמבר 1997. אפשר גם ללחוץ על שדה בתמונה. הקווים הצבעוניים מסמנים את האלמנטים המסלוליים ואת ה-epoch.');
@@ -282,7 +282,7 @@
     { n: 15.5, he: 'כך נעה תחנת החלל.' }
   ];
   Campus.sim('t5-mean-motion', function (host, api) {
-    var C = api.colors, narrow = (host.clientWidth || 700) < 520, cv = api.canvas(narrow ? 1.0 : 0.56), day = 0;
+    var C = api.colors, narrow = !Campus.flat() && (host.clientWidth || 700) < 520, cv = api.canvas(narrow ? 1.0 : 0.56), day = 0;
     var nS = api.slider({ label: 'תנועה ממוצעת n', min: 1, max: 16.4, step: 0.0001, value: EL.n, unit: 'ביממה', digits: 3 });
     var out = api.readout(), say = quiet(out);
     api.note('כדור הארץ והמסלול בקנה מידה, והתמונה מתרחקת כשהמסלול גדל. המסלול מעגלי. הפס שלמטה הוא יממה אחת, ובכל הקפה נצבע בו קטע אחד. הזמן מואץ.');
@@ -326,29 +326,32 @@
      3. The simplest propagator: a spherical Earth with no air. Only the mean anomaly moves.
      ===================================================================================== */
   Campus.sim('t5-advance', function (host, api) {
-    var C = api.colors, narrow = (host.clientWidth || 700) < 520, cv = api.canvas(narrow ? 1.08 : 0.6), t = 0, run = false, syncing = false, yawDeg = 30;
+    var C = api.colors, narrow = !Campus.flat() && (host.clientWidth || 700) < 520, cv = api.canvas(narrow ? 1.08 : 0.6), t = 0, run = false, syncing = false, yawDeg = 30;
     var tS = api.slider({ label: 'שעות מאז ה-epoch', min: 0, max: 24, step: 0.01, value: 0, digits: 2, onInput: function (v) { if (!syncing) t = v; } });
     var tg = api.toggle({ label: 'הפעילו', value: false, onChange: function (on) { run = on; } });
     var out = api.readout(), say = quiet(out);
     api.note('המסלול של NOAA 14 לפי ה-TLE, בקנה מידה. מודל של כדור ארץ כדורי בלי אטמוספרה: רק M משתנה. פרופגטור אמיתי מזיז לאט גם את שאר האלמנטים. הזמן מואץ. גררו את התמונה כדי לסובב את המבט.');
     api.onState(function (s) { if (s.t != null) { tg.set(false); tS.set(s.t); } });
+    api.keeps(function () { return yawDeg; }, function (v) { yawDeg = v; });
     (function () { var x0 = 0, y0 = 0; api.drag(cv, { low: true, start: function (x) { x0 = x; y0 = yawDeg; return true; }, move: function (x) { yawDeg = y0 + (x - x0) * 0.5; } }); })();
     var aR = aOfN(EL.n) / R_EARTH, inc = EL.i * DEG, Om = EL.Om * DEG;
     function uAt(hours) {                                   // angle from the ascending node to the satellite, radians
       var M = (EL.M + 360 * EL.n * hours / 24) * DEG, E = kepE(M, EL.e);
       return EL.w * DEG + nuOfE(E, EL.e);
     }
-    function satXY(hours) {
-      var w = cv.w, h = cv.h, cols = w < 520 ? 3 : 6, sh = h - ((6 / cols) * 46 + 8);
-      return api.project(pos(aR, inc, Om, uAt(hours)), { yaw: yawDeg * DEG, pitch: 0.36, scale: Math.min(w / 3.9, sh / 2.75), cx: w / 2, cy: sh / 2 });
+    /* the globe, and the six numbers under it. In a low place, or where six in a row are too narrow for their numbers, they stand beside it, two in a row */
+    function lay() {
+      var w = cv.w, h = cv.h, side = cv.low || w >= 520 && w < 680, cols = side ? 2 : w < 520 ? 3 : 6, rows = 6 / cols, cellH = 40, gap = 6, gw = side ? w - 250 : w, sh = side ? h : h - rows * (cellH + gap) - 8;
+      return { cols: cols, cellH: cellH, gap: gap, x: side ? gw : 10, y: side ? (h - rows * (cellH + gap) + gap) / 2 : sh + 4, cw: ((side ? 240 : w - 20) - gap * (cols - 1)) / cols,
+        view: { yaw: yawDeg * DEG, pitch: 0.36, scale: Math.min(gw / 3.9, sh / 2.75), cx: gw / 2, cy: sh / 2 } };
     }
+    function satXY(hours) { return api.project(pos(aR, inc, Om, uAt(hours)), lay().view); }
     var TREV = 24 / EL.n;                                   // hours in one revolution
     var hand = api.grab(cv, [{ at: function () { var q = satXY(t); return [q.x, q.y]; }, start: function () { if (run) tg.set(false); },
       set: function (x, y) { var nt = api.nearest(satXY, Math.max(0, t - TREV / 2), Math.min(24, t + TREV / 2), 90, x, y); t = Math.round(nt * 100) / 100; syncing = true; tS.set(t); syncing = false; } }],
       { hint: 'גררו את הלוויין קדימה או אחורה' });
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, stack = w < 520, cols = stack ? 3 : 6, rows = 6 / cols, cellH = 40, stripH = rows * (cellH + 6) + 8, sh = h - stripH;
-      var view = { yaw: yawDeg * DEG, pitch: 0.36, scale: Math.min(w / 3.9, sh / 2.75), cx: w / 2, cy: sh / 2 }, u = uAt(t), u0 = uAt(0);
+      var ctx = cv.ctx, w = cv.w, h = cv.h, G = lay(), view = G.view, u = uAt(t), u0 = uAt(0);
       var sat = pos(aR, inc, Om, u), was = pos(aR, inc, Om, u0), node = pos(aR, inc, Om, 0);
       function layer(back) {
         disc3(ctx, api, view, 0, 0, 1, 1.62, back, C.a + '1c'); line3(ctx, api, view, ringPts(1.62, 0, 0, 90), back, C.a + '77', 1.2);
@@ -369,9 +372,9 @@
         { s: 'i', v: EL.i.toFixed(4) + '°', c: C.c }, { s: 'Ω', v: EL.Om.toFixed(4) + '°', c: C.b }, { s: 'e', v: EL.e.toFixed(7), c: C.text },
         { s: 'ω', v: EL.w.toFixed(4) + '°', c: C.d }, { s: 'M', v: Mnow.toFixed(1) + '°', c: C.e, live: true }, { s: 'n', v: EL.n.toFixed(4), c: C.a }
       ];
-      var pad = 10, gap = 6, cw = (w - 2 * pad - gap * (cols - 1)) / cols;
+      var cw = G.cw, cellH = G.cellH;
       cells.forEach(function (q, j) {
-        var x = pad + (j % cols) * (cw + gap), y = sh + 4 + Math.floor(j / cols) * (cellH + 6);
+        var x = G.x + (j % G.cols) * (cw + G.gap), y = G.y + Math.floor(j / G.cols) * (cellH + G.gap);
         box(ctx, x, y, cw, cellH, 8, q.live ? C.e + '2e' : null, q.live ? C.e : C.line, q.live ? 2 : 1.2);
         text(ctx, q.s, x + 18, y + cellH / 2, q.c, SYM);
         text(ctx, q.v, x + cw - 10, y + cellH / 2 + 1, q.live ? C.text : C.muted, NUM, 'right');
@@ -393,7 +396,7 @@
   var K_ERR = 0.75 * N_ISS * TWO_PI * DECAY_ISS;            // km per day squared: 5.1
   function errKm(days, withDrag) { return BASE_ERR + K_ERR * days * days * (withDrag ? DRAG_MISS : 1); }
   Campus.sim('t5-error', function (host, api) {
-    var C = api.colors, narrow = (host.clientWidth || 700) < 520, cv = api.canvas(narrow ? 1.3 : 0.54), drag = false;
+    var C = api.colors, narrow = !Campus.flat() && (host.clientWidth || 700) < 520, cv = api.canvas(narrow ? 1.3 : 0.54), drag = false;
     var dS = api.slider({ label: 'ימים מאז ה-epoch', min: 0, max: 14, step: 0.1, value: 7, digits: 1 });
     var tg = api.toggle({ label: 'המודל כולל גרר', value: false, onChange: function (on) { drag = on; } });
     var out = api.readout();

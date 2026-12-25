@@ -115,6 +115,7 @@
     function flags(id) { var s = NET.filter(function (x) { return x.id === id; })[0]; if (!F[id]) F[id] = seen(s.lat, s.lon); return F[id]; }
     function lay() {
       var w = cv.w, h = cv.h, nar = w < 520, rh = nar ? 15 : 16, top = nar ? 38 : 6, mw = Math.min(w - 16, (h - top - 26 - 7 * rh - 52) * 2), mh = mw / 2;
+      if (cv.low) return { mx: 4, my: V.is3d ? 58 : 76, mw: 204, mh: V.is3d ? h - 62 : 102, tx: 224, ty: 10, tw: w - 224 - 74, rh: 24, nar: false };
       return { mx: (w - mw) / 2, my: top, mw: mw, mh: mh, tx: 12, ty: top + mh + 22, tw: w - (nar ? 86 : 110), rh: rh, nar: nar };
     }
     function TX(L, hr) { return L.tx + hr / 24 * L.tw; }

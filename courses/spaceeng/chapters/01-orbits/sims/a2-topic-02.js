@@ -138,7 +138,7 @@
      2. Speed along a Molniya-type orbit (500 x 39,880 km), against the local circular speed.
      ===================================================================================== */
   Campus.sim('t7-speed', function (host, api) {
-    var C = api.colors, narrow = (host.clientWidth || 700) < 520, cv = api.canvas(narrow ? 1.3 : 0.54);
+    var C = api.colors, narrow = !Campus.flat() && (host.clientWidth || 700) < 520, cv = api.canvas(narrow ? 1.3 : 0.54);
     var a = A_MOL, e = E_MOL, T = period(a), TH = T / 3600, tNow = 2, run = false, syncing = false, i;
     var ts = api.slider({ label: 'זמן מהפריגיאה', min: 0, max: 11.96, step: 0.02, value: 2, unit: 'שעות', digits: 2, onInput: function (v) { if (!syncing) tNow = v; } });
     var tg = api.toggle({ label: 'הפעילו', value: false, onChange: function (on) { run = on; } });
@@ -202,7 +202,7 @@
      3. Kepler's third law: period against semi-major axis, with real satellites as landmarks.
      ===================================================================================== */
   Campus.sim('t2-third', function (host, api) {
-    var C = api.colors, narrow = (host.clientWidth || 700) < 520, cv = api.canvas(narrow ? 1.3 : 0.54), ang = 0, showLine = true;
+    var C = api.colors, narrow = !Campus.flat() && (host.clientWidth || 700) < 520, cv = api.canvas(narrow ? 1.3 : 0.54), ang = 0, showLine = true;
     var sa = api.slider({ label: 'חצי ציר ראשי', min: 6600, max: 45000, step: 1, value: A_ISS, unit: 'ק"מ', format: function (v) { return fmt(v); } });
     api.toggle({ label: 'קו יחס ישר', value: true, onChange: function (on) { showLine = on; } });
     var out = api.readout();

@@ -210,6 +210,7 @@
     var out = api.readout();
     api.note('מפת שמיים: המרכז הוא מעל הראש, השפה היא האופק, הצפון למעלה. שגיאת הטווח של כל לוויין, ' + UERE + ' מ\', היא תקציב מייצג למקלט חד-תדר. האליפסה מראה את השגיאה האופקית בסטיית תקן אחת, והפס את השגיאה האנכית.');
     api.onState(function (s) { if (s.p) pre.set(s.p); if (s.n) n.set(s.n); });
+    api.keeps(function () { return S; }, function (v) { S = v; });
     var L = null, SK = null;
     function lay() {
       var w = cv.w, h = cv.h, nar = w < 480;

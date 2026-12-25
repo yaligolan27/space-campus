@@ -2513,8 +2513,24 @@ window.Campus = (function () {
   var ROOM = 390, ZOOM = 1.5;  /* the height the words of a tall one need, and how much smaller than their own size they may get for it */
   var FILL = [0.86, 1.4];      /* a figure that fills a box: how much flatter and how much taller than its own shape it may be drawn */
   var LOW = 210, MOST = 1.7;   /* and no drawing is laid out on a sheet lower than this: under it there is no room for what it holds. MOST: how much smaller it may get so that its last line is seen */
+  var LEAST = 330;             /* the narrowest sheet: on a small phone on its side a figure has less than that, and is shown up to a fifth smaller */
+  var TINY = 120;              /* a place as low as this is one that is not laid out yet: a drawing in a few rows of pixels has negative sizes, and stops */
   var NEAR = 8;                /* beside a text that is read: from the last row of a drawing to its controls */
   var SMALL = [480, 560], FOOT = 16;  /* the widths under which the drawings of the courses stand one thing under the other, and the most that a line at the foot of a drawing may need */
+  /* Above the text of a lesson a phone has a low and wide place for a figure (390 by 224 with its controls, in Safari), and on the whole screen
+     of the same phone the place is tall. A drawing that has a wide form, as on a computer, and a tall one chooses as it is built, and asks
+     flat(): K.narrow() of the courses does. One that asked gets there a sheet of WIDE pixels, which is what a wide form needs, shown smaller.
+     When the place turns from low to tall it is built again (Campus.stage). lies(): the place is so low for its width that the words of the
+     wide form come out larger there than those of the tall one. bar: what the controls take of the height. */
+  var WIDE = 522, building = null;
+  function lies() {
+    var w = window.innerWidth || 1000, h = window.innerHeight, bar = h >= 400 ? 140 : w < 375 && h >= 260 ? 72 : 50;
+    return document.documentElement.classList.contains('stage') && w >= 300 && w < 560 && h - bar < 0.68 * w;
+  }
+  function isTall() { return (window.innerWidth || 1000) < 560 && !lies(); }
+  function flat() { if (building) { building.asks = building.wide = true; building.tall = isTall(); } return lies(); }
+  /* it is not measured now: another drawing is seen (Campus.stage, wake), or the place has just turned and this is the form of the place that was. The page is told of it a moment after the drawing feels it */
+  function aside(rec) { return !!rec.off || !!rec.asks && rec.tall !== isTall() && document.documentElement.classList.contains('stage'); }
   /* how low the words and the small shapes of a drawing reach while it is drawn, on its sheet of this height. What is far under it is meant to be out of sight */
   function lowest(ctx, tall, draw) {
     var P = CanvasRenderingContext2D.prototype, low = 0;
@@ -2528,11 +2544,12 @@ window.Campus = (function () {
   function makeApi(host) {
     var stage = el('div', { class: 'sim-stage' }), controls = el('div', { class: 'sim-controls' });
     host.insertBefore(controls, host.firstChild); host.insertBefore(stage, host.firstChild);
-    var rec = { visible: true, loops: [], sliders: [], home: [], rooms: [], feet: [] }, redraw = null, stateFns = [];
+    var rec = { visible: true, loops: [], sliders: [], ctls: [], turns: [], home: [], rooms: [], fits: [], feet: [] }, redraw = null, stateFns = [];
     live.push(rec);
     var api = {
       host: host, colors: colors, fonts: FONTS, rec: rec,
-      /* aspect = height / width. Returns {el, ctx, w, h}; w and h are CSS pixels and stay current after resize. */
+      /* aspect = height / width. Returns {el, ctx, w, h, low}; w and h are CSS pixels and stay current after resize. low: it stands in the low
+         and wide place above the text of a phone, on a sheet that is wider than its place (sheet() below): what is drawn side by side fits there. */
       canvas: function (aspect) {
         var c = el('canvas'), ctx = c.getContext('2d'), info = { el: c, ctx: ctx, w: 0, h: 0, z: 1 };
         /* a screen reader gets the figure's own caption as the name of the picture (the sliders next to it are real controls) */
@@ -2543,8 +2560,9 @@ window.Campus = (function () {
            (figures that already ask for a tall canvas, 0.8 and up, are left alone). On a short screen (a phone on its side) the
            picture is never taller than the screen. Three device pixels per CSS pixel cost memory and add nothing here, so two at most.
            A resize that changes nothing (the browser bar sliding away while scrolling) does not clear and redraw the canvas. */
-        var lastKey = '', box = [0, 0, 1], foot = 0, fills = host.classList.contains('fill');
-        function sheet(z, f) { foot = f || 0; ctx.setTransform(box[2] / z, 0, 0, box[2] / z, 0, 0); info.w = box[0] * z; info.h = box[1] * z - foot; info.z = z; }
+        var lastKey = '', box = [0, 0, 1], foot = 0, fills = host.classList.contains('fill'), full = 0;      /* full: the picture takes the whole width of a low place, on a sheet that may get this wide */
+        function size(w, h, d) { c.width = w * d; c.height = h * d; c.style.width = w + 'px'; c.style.height = h + 'px'; box = [w, h, d]; }
+        function sheet(z, f) { foot = f || 0; ctx.setTransform(box[2] / z, 0, 0, box[2] / z, 0, 0); info.w = box[0] * z; info.h = box[1] * z - foot; info.z = z; c.sheet = info.w; }      /* c.sheet: the width a drawing sees, for the code that is given only its ctx */
         /* The words of a drawing keep their size, so in a low box its last line may fall under the edge. Looked at when the box
            changes and when the text sets the figure, never under the hand that moves it. Two cures:
            - a line that is written at the very foot of the drawing, wherever that is, gets a few pixels there (foot), which the
@@ -2552,43 +2570,48 @@ window.Campus = (function () {
              smaller each time it is looked at;
            - for any other line the sheet is as tall as it needs, and is shown that much smaller. A small drawing stays small
              (SMALL): past that width a drawing lays itself out anew, as on a wide screen, and would jump in front of the reader.
+             A picture that takes the whole width of a low place is already that wide: it gets narrower instead.
            A drawing that still waits for its photograph has nothing on it, or a word that says so (waits): it is empty, and is
            looked at again as soon as it draws. */
         function room() {
           function low() { c.waits = false; var y = lowest(ctx, box[1] * info.z, redraw); rec.empty = !y || c.waits; return y + 3 - box[1] * info.z; }
-          var most = SMALL.reduce(function (m, w) { return box[0] < w ? Math.min(m, (w - 1) / box[0]) : m; }, MOST);
+          var most = full ? full / box[0] : SMALL.reduce(function (m, w) { return box[0] < w ? Math.min(m, (w - 1) / box[0]) : m; }, MOST);
           for (var i = 0, l, z; redraw && i < 6; i++) {
             l = low(); if (l < 1) return;
             z = info.z;
             if (l < FOOT) { sheet(z, foot + Math.ceil(l)); if (low() < 1) return; sheet(z); }
-            if (z >= most) break;
-            sheet(Math.min(most, z * (1 + 1.5 * (l + 2) / (box[1] * z))));
+            if (z >= most && (!full || z >= ZOOM)) break;
+            if (z >= most) { z = Math.min(ZOOM, z * (1 + (l + 2) / (box[1] * z))); size(Math.floor(full / z), box[1], box[2]); most = z; sheet(z); }
+            else sheet(Math.min(most, z * (1 + 1.5 * (l + 2) / (box[1] * z))));
           }
           if (redraw) redraw();
         }
         /* what a drawing wrote in its foot last time: the drawing clears only the height it was told */
         rec.feet.push(function () { if (!foot) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, c.height - Math.ceil(foot * box[2] / info.z), c.width, c.height); ctx.restore(); });
         function fit() {
+          if (aside(rec)) return;
           var sw = stage.clientWidth || 600, w = sw, z = 1, a = aspect || 0.56, narrow = sw <= 480 && (window.innerWidth || 1000) <= 760;   // a phone, not a narrow side panel on a computer
           if (narrow && a < 0.8) a = Math.min(0.8, a * 1.25);
           var h = Math.round(w * a), vh = viewH();
           rec.shape = a;
           if (fills) {      /* the picture takes the box the page gives it, inside the shapes its drawing was made for */
-            var bh = stage.clientHeight || h, lo = Math.min(a, aspect || 0.56) * FILL[0], hi = Math.max(a, Math.min(a * FILL[1], 1));
+            var bh = Math.max(TINY, stage.clientHeight || h), lo = Math.min(a, aspect || 0.56) * FILL[0], hi = Math.max(a, Math.min(a * FILL[1], 1));
             h = Math.round(Math.min(bh, sw * hi)); w = Math.min(sw, Math.round(h / lo));
             /* a drawing made tall for a phone, in a window that is not: it is laid out on a larger sheet and shown a little smaller,
                because its words keep their size and would otherwise stand on one another */
             if (narrow) z = Math.max(1, Math.min(ZOOM, ROOM / h, 0.9 * sw / w));
-            z = Math.max(z, LOW / Math.max(1, h));
+            z = Math.max(z, LOW / Math.max(1, h), narrow && sw < LEAST ? Math.min(1.25, LEAST / w) : 1);
+            /* above the text of a phone the picture takes the whole width of its place, and not a narrow part in the middle of it */
+            full = fills && narrow && lies() ? SMALL[rec.wide ? 1 : 0] - 1 : 0; info.low = !!full;
+            if (full) { z = rec.wide ? WIDE / sw : Math.min(z, full / sw); w = Math.min(sw, Math.floor(full / z)); }
           }
           else if (vh < 560 && h > vh - 110) { h = Math.max(200, vh - 110); w = Math.min(sw, Math.round(h / a)); }
           var d = window.devicePixelRatio || 1; if (COARSE && d > 2) d = 2;
           var key = w + 'x' + h + '@' + d; if (key === lastKey) return; lastKey = key;
-          c.width = w * d; c.height = h * d; c.style.width = w + 'px'; c.style.height = h + 'px';
-          box = [w, h, d]; sheet(z); if (fills) room(); else if (redraw) redraw();
+          size(w, h, d); sheet(z); if (fills) room(); else if (redraw) redraw();
         }
         rec.low = function () { return redraw ? lowest(ctx, box[1] * info.z, redraw) / info.z : 0; };      /* where its lowest words end, in the pixels of the screen */
-        fit(); window.addEventListener('resize', fit); info.fit = fit; if (fills) rec.rooms.push(room);
+        fit(); window.addEventListener('resize', fit); info.fit = fit; rec.fits.push(fit); if (fills) rec.rooms.push(room);
         if (fills && window.ResizeObserver) new ResizeObserver(fit).observe(stage);      /* the controls came under the picture, and it has less room */
         return info;
       },
@@ -2604,6 +2627,7 @@ window.Campus = (function () {
         var out = el('output', { class: 'ctl-val', for: id });
         function show(v) {
           var s = String(o.format ? o.format(v) : (+v).toFixed(o.digits == null ? 1 : o.digits)), u = o.unit || '';
+          if (u && !o.format) s = s.replace(/^-?\d{4,}/, function (n) { return n.replace(/\B(?=(\d{3})+$)/g, ','); });      /* 36,000 km. A year has no unit, and no comma */
           out.textContent = '';
           if (u && HEB.test(u) && !HEB.test(s)) { var g = /^[°%]/.test(u) ? 1 : 0; out.setAttribute('dir', 'rtl'); out.appendChild(el('bdi', { dir: 'ltr' }, s + u.slice(0, g))); out.appendChild(document.createTextNode((g ? '' : ' ') + u.slice(g))); }      /* a sign goes with its number: 15%, not %15 */
           else { out.setAttribute('dir', HEB.test(s) ? 'rtl' : 'ltr'); out.textContent = s + (u ? (/^[°%]/.test(u) ? '' : ' ') + u : ''); }
@@ -2616,7 +2640,7 @@ window.Campus = (function () {
         controls.appendChild(el('label', { class: 'ctl', for: id }, [el('span', { class: 'ctl-name' }, o.label || ''), input, out]));
         show(cur()); fillTrack();
         var me = { get value() { return cur(); }, set: function (v) { input.value = fromV(v); fire(); }, el: input };
-        rec.sliders.push(me); rec.home.push(function () { if (Math.abs(cur() - o.value) > 1e-9) me.set(o.value); });
+        rec.sliders.push(me); rec.ctls.push(me); rec.home.push(function () { if (Math.abs(cur() - o.value) > 1e-9) me.set(o.value); });
         return me;
       },
       /* One of several: o = { label, options: [{ value, label }], value, onChange }. */
@@ -2631,7 +2655,7 @@ window.Campus = (function () {
         });
         paint(); controls.appendChild(wrap);
         var me = { get value() { return now; }, set: function (v) { now = v; paint(); if (o.onChange) o.onChange(now); if (redraw) redraw(); } };
-        rec.home.push(function () { if (now !== o.value) me.set(o.value); });
+        rec.ctls.push(me); rec.home.push(function () { if (now !== o.value) me.set(o.value); });
         return me;
       },
       toggle: function (o) {
@@ -2639,7 +2663,7 @@ window.Campus = (function () {
         b.addEventListener('click', function () { on = !on; b.setAttribute('aria-pressed', String(on)); if (o.onChange) o.onChange(on); if (redraw) redraw(); });
         controls.appendChild(b);
         var me = { get value() { return on; }, set: function (v) { on = !!v; b.setAttribute('aria-pressed', String(on)); if (o.onChange) o.onChange(on); if (redraw) redraw(); } };
-        rec.home.push(function () { if (on !== !!o.value) me.set(!!o.value); });
+        rec.ctls.push(me); rec.home.push(function () { if (on !== !!o.value) me.set(!!o.value); });
         return me;
       },
       button: function (label, fn) { var b = el('button', { class: 'sim-btn', type: 'button' }, label); b.addEventListener('click', function () { fn(); if (redraw) redraw(); }); controls.appendChild(b); return b; },
@@ -2791,6 +2815,7 @@ window.Campus = (function () {
           move: function (x, y) { if (Math.abs(x - x0) + Math.abs(y - y0) > 2 || s.touched) set(a0 + (x - x0) * 0.6, b0 + (y - y0) * 0.6); },
           end: function () { stage.classList.remove('orbit-held'); }
         });
+        rec.turns.push({ s: s, paint: function () { stage.classList.toggle('orbit-used', s.touched); } });
         cv.el.addEventListener('dblclick', function () { s.yaw = 0; s.pitch = 0; s.touched = false; stage.classList.remove('orbit-used'); if (redraw) redraw(); });
         cv.el.addEventListener('keydown', function (e) {
           var d = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key];
@@ -2800,6 +2825,9 @@ window.Campus = (function () {
       },
       /* Inline links in the text (<a class="sim-set" data-sim="id" data-state='{"v":7.8}'>) call these handlers. */
       onState: function (fn) { stateFns.push(fn); },
+      /* What a hand sets in the drawing itself and no control holds: a point that was dragged, a row that was pressed, the random numbers of
+         this moment. When the drawing is built again in its other form (Campus.stage) it goes over like the sliders do. Written after the controls */
+      keeps: function (get, set) { rec.ctls.push({ get value() { return JSON.stringify(get()); }, set: function (v) { set(JSON.parse(v)); } }); },
       setState: function (s) { stateFns.forEach(function (f) { f(s); }); if (redraw) redraw(); },
       home: function () { rec.home.forEach(function (f) { f(); }); if (redraw) redraw(); },      /* every slider and button as the figure was first shown */
       /* The same state, reached the way a hand would reach it: every slider that the state moves travels to its new place, so
@@ -2853,9 +2881,9 @@ window.Campus = (function () {
   }
   function mountInto(host, def, id) {
     var api = makeApi(host);
-    allApis.push(api);
+    allApis.push(api); building = api.rec;
     try { def(host, api); } catch (e) { console.error('simulation "' + id + '" failed', e); host.insertBefore(el('div', { class: 'sim-missing' }, 'שגיאה בסימולציה: ' + id), host.firstChild); }
-    return api;
+    building = null; return api;
   }
   /* The controls of a figure that fills the box its screen gives it (Campus.stage, or a frame with ?fill). The picture comes
      first. On a wide box: the sliders in a row, the buttons under them, and one last line for the sentence with the numbers of
@@ -2870,7 +2898,7 @@ window.Campus = (function () {
     var rest = [].slice.call(c.children).filter(function (n) { return ctls.indexOf(n) < 0 && note.indexOf(n) < 0 && say.indexOf(n) < 0; });
     ctls.forEach(function (x) { slide.appendChild(x); });
     var names = ctls.length > 1 ? el('div', { class: 'dk-names', role: 'group', 'aria-label': 'מה משנים' }) : null;
-    function pick(i) { ctls.forEach(function (x, k) { x.classList.toggle('on', k === i); }); if (names) [].forEach.call(names.children, function (b, k) { b.setAttribute('aria-pressed', String(k === i)); }); }
+    function pick(i) { if (api) api.rec.at = i; ctls.forEach(function (x, k) { x.classList.toggle('on', k === i); }); if (names) [].forEach.call(names.children, function (b, k) { b.setAttribute('aria-pressed', String(k === i)); }); }
     if (names) ctls.forEach(function (x, i) { var b = el('button', { type: 'button', class: 'dk-name' }, (x.querySelector('.ctl-name') || {}).textContent || ''); b.addEventListener('click', function () { pick(i); }); names.appendChild(b); });
     if (ctls.length) { c.appendChild(slide); if (names) c.insertBefore(names, slide); pick(0); if (api) api.rec.pick = pick; }
     rest.forEach(function (n) { row.appendChild(n); });
@@ -2910,6 +2938,7 @@ window.Campus = (function () {
     io.observe(node);
   }
   function frame(ts) {
+    requestAnimationFrame(frame);      /* first, so a drawing that fails does not stop the others */
     var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0); lastTs = ts;
     if (!paused) clock += dt;
     live.forEach(function (r) {
@@ -2917,7 +2946,6 @@ window.Campus = (function () {
       if (r.own) { if (!r.hold && (!paused || r.play)) step(r, dt); }   /* a drawing whose time the learner holds (timeHold) */
       else if (!paused) r.loops.forEach(function (fn) { fn(dt, clock); });
     });
-    requestAnimationFrame(frame);
   }
   /* Runs the loops of one drawing d seconds on (or back, d < 0), in steps of at most 0.05 s as the frames do, and never back
      before its start, so its own time stays at 0 or more. */
@@ -3680,18 +3708,19 @@ window.Campus = (function () {
      the edges that it crosses. What the figure draws after it, the orbit and the words, stays whole. */
   function melt(ctx, cx, cy, r) {
     if (!ctx.getTransform) return;
-    var m = ctx.getTransform().inverse(), a = m.transformPoint({ x: 0, y: 0 }), b = m.transformPoint({ x: ctx.canvas.width, y: ctx.canvas.height });
-    var x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y), w = Math.max(20, Math.min(72, Math.min(x1 - x0, y1 - y0) * 0.14));
+    /* in the pixels of the picture itself: the globe may be drawn on its side */
+    var m = ctx.getTransform(), p = m.transformPoint({ x: cx, y: cy }), s = Math.sqrt(m.a * m.a + m.b * m.b), W = ctx.canvas.width, H = ctx.canvas.height, w = Math.max(20 * s, Math.min(72 * s, Math.min(W, H) * 0.14));
+    r *= s; ctx.setTransform(1, 0, 0, 1, 0, 0);
     function edge(fx, fy, tx, ty, x, y, ww, hh) {
       var g = ctx.createLinearGradient(fx, fy, tx, ty);
       g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.25, 'rgba(0,0,0,.8)'); g.addColorStop(0.6, 'rgba(0,0,0,.28)'); g.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = g; ctx.fillRect(x, y, ww, hh);
     }
     ctx.globalCompositeOperation = 'destination-out';
-    if (cx - r < x0) edge(x0, 0, x0 + w, 0, x0, y0, w, y1 - y0);
-    if (cx + r > x1) edge(x1, 0, x1 - w, 0, x1 - w, y0, w, y1 - y0);
-    if (cy - r < y0) edge(0, y0, 0, y0 + w, x0, y0, x1 - x0, w);
-    if (cy + r > y1) edge(0, y1, 0, y1 - w, x0, y1 - w, x1 - x0, w);
+    if (p.x - r < 0) edge(0, 0, w, 0, 0, 0, w, H);
+    if (p.x + r > W) edge(W, 0, W - w, 0, W - w, 0, w, H);
+    if (p.y - r < 0) edge(0, 0, 0, w, 0, 0, W, w);
+    if (p.y + r > H) edge(0, H, 0, H - w, 0, H - w, W, w);
   }
   function earthMap(ctx, x, y, w, h) {
     if (!GLOBE) { send(); return false; }
@@ -3715,7 +3744,7 @@ window.Campus = (function () {
   function stage(host, tell, caps, rooms) {
     readColors(); tip = $('#tip');
     if (MQ('(prefers-reduced-motion: reduce)')) paused = true;
-    var figs = {}, now = '', said = '', W = 0, held = false, shown = 0;
+    var figs = {}, other = {}, high = isTall(), now = '', said = '', W = 0, held = false, shown = 0;
     requestAnimationFrame(frame); fontsThenRedraw();
     function want(id) {
       var f = figs[id]; if (!f || !f._api) return;
@@ -3750,7 +3779,7 @@ window.Campus = (function () {
       while (W[i] < w) i++;
       if (w >= SMALL[0] && w < W[i]) return [0, 0];      /* from 480 to 520 px the drawings lay themselves out anew, twice, and a page that is read has no place of such a width (--fg in maslul/reading.css) */
       k = (w - W[i - 1]) / (W[i] - W[i - 1]); n = m[i - 1].map(function (x, j) { return x + (m[i][j] - x) * k; });
-      if (h < n[0] - 2) return [0, 0];
+      if (h < n[0] - 4) return [0, 0];
       k = Math.max(0, Math.min(1, (h - n[0]) / Math.max(1, n[3] - n[0])));
       return [1, 2].map(function (j) { return Math.max(0, Math.floor(n[j] + (n[j + 3] - n[j]) * k) - 1); });
     }
@@ -3785,6 +3814,30 @@ window.Campus = (function () {
     }
     /* words that end lower than was measured (a width between two that were measured, or a hand that found something new): it goes up as much as they need */
     function spill(f) { if (f && f._api && f._api.rec.low() > f._foot + NEAR - 2) stand(f, true); }
+    /* A drawing with two forms (flat(), at the top) is built in the one of its place, and a place can change its kind: a figure above the text of
+       a phone is opened on the whole screen, a phone is turned. Then it is built in the other form too (other holds the ones that wait), and what
+       the text and the hand had set goes over with it. A drawing of one form stays the same one. */
+    /* a place that changes is measured for the drawing that is seen. The others (rec.off) are measured when their turn comes */
+    function wake(f) { var r = f._api && f._api.rec; if (r && r.off) { r.off = false; r.fits.forEach(function (x) { x(); }); } return f; }
+    function each(fn) { Object.keys(figs).forEach(function (k) { fn(figs[k], k); }); Object.keys(other).forEach(function (k) { if (other[k] !== figs[k]) fn(other[k], k); }); }
+    function over(f, g) {
+      var a = f._api, b = g._api, n = 0, more = true; if (!a || !b) return;
+      function put(x, i) { var y = b.rec.ctls[i], v = x.value; if (y && (typeof v === 'number' ? Math.abs(y.value - v) > 1e-9 : y.value !== v)) { y.set(v); more = true; } }
+      g._did = f._did; if (g._did) b.setState(g._did);
+      while (more && n++ < 3) { more = false; a.rec.ctls.forEach(put); }      /* one control may move another: until nothing differs */
+      a.rec.turns.forEach(function (t, i) { var u = b.rec.turns[i]; if (u) { Object.assign(u.s, t.s); u.paint(); } });
+      if (b.rec.pick) b.rec.pick(a.rec.at || 0);
+      b.redraw(); g.classList.toggle('said', f.classList.contains('said'));
+    }
+    function turn(leaves) {      /* leaves: the drawing that is seen is about to go, and nothing is built for it */
+      if (isTall() === high) return;
+      var was = figs, f = was[now], g; high = !high; figs = other; other = was;
+      Object.keys(was).forEach(function (k) { var r = was[k]._api && was[k]._api.rec; if (!r || !r.asks) figs[k] = was[k]; });
+      if (!f || leaves || figs[now] === f) return;
+      f._api.rec.off = true; g = wake(make(now)); over(f, g); g._api.rec.visible = f._api.rec.visible; f._api.rec.visible = false;
+      [f, g].forEach(function (x) { x.classList.add('swap'); x.classList.toggle('on', x === g); requestAnimationFrame(function () { requestAnimationFrame(function () { x.classList.remove('swap'); }); }); });
+      stand(g); lines(g, 'auto', true);
+    }
     function make(id) {
       if (figs[id]) return figs[id];
       var f = figs[id] = el('figure', { class: 'sim fill', 'data-sim': id }); if (caps && caps[id]) f.appendChild(el('figcaption', { html: caps[id] })); host.appendChild(f);
@@ -3798,34 +3851,37 @@ window.Campus = (function () {
       f.addEventListener('click', function () { lines(f, paused ? 'auto' : 'smooth'); });
       f.addEventListener('scroll', function () { lines(f); }, true);
       var s = f.querySelector('.sim-stage'); if (!s || !window.ResizeObserver) return f;
-      new ResizeObserver(function () { stand(f); lines(f, 'auto', true); }).observe(s);
+      new ResizeObserver(function () { if (aside(f._api.rec)) return; stand(f); lines(f, 'auto', true); }).observe(s);
       new MutationObserver(function () { if (s.classList.contains('view-3d') !== f._deep) stand(f, true); }).observe(s, { attributes: true, attributeFilter: ['class'] });
       return f;
     }
     window.addEventListener('pointerup', function () { if (held) spill(figs[now]); held = false; });
     window.addEventListener('pointercancel', function () { held = false; });
-    window.addEventListener('resize', function () { if (now && host.clientWidth !== W) { W = host.clientWidth; want(now); } });
+    window.addEventListener('resize', function () { turn(); if (now && host.clientWidth !== W) { W = host.clientWidth; want(now); } });
     return {
       get now() { return now; },
-      ready: function (ids) { [].concat(ids).forEach(function (id) { if (simDefs[id]) { make(id); want(id); } }); },      /* built ahead of their turn, so they come at once */
+      ready: function (ids) { turn(); [].concat(ids).forEach(function (id) { if (simDefs[id]) { make(id); want(id); } }); },      /* built ahead of their turn, so they come at once */
       rest: function (on) { var f = now && figs[now]; if (f && f._api) f._api.rec.visible = !on; },
       day: function (on) {
         var r = document.documentElement; if (r.classList.contains('day') === !!on) return;
         r.classList.toggle('day', !!on); readColors();
-        Object.keys(figs).forEach(function (k) { if (figs[k]._api) figs[k]._api.redraw(); });
+        each(function (x) { if (x._api) x._api.redraw(); });
       },
       show: function (id, s, ms, fresh, ask) {
+        turn(id !== now);      /* the place may have turned, and the page was not told of it yet */
         var f = id && simDefs[id] ? make(id) : null, api = f && f._api, same = id === now;
         said = '';
-        Object.keys(figs).forEach(function (k) { var x = figs[k]; x.classList.toggle('on', k === id); x.classList.remove('said'); if (x._api) x._api.rec.visible = k === id; });
+        each(function (x) { var r = x._api && x._api.rec; x.classList.toggle('on', x === f); x.classList.remove('said'); if (r) { r.visible = x === f; if (x !== f) r.off = true; } });
         now = f ? id : '';
         if (!api) return;
+        wake(f);
+        if (fresh) f._did = null; if (s) f._did = Object.assign({}, f._did, s);
         try { if (fresh) api.home(); if (s) api.glide(s, same ? ms : 0); } catch (e) { console.error('bad state for simulation', e); }
         if (!same) { W = host.clientWidth; want(id); stand(f); }
         lines(f, same && !paused ? 'smooth' : 'auto', !same);
         /* room for its last line, as it stands now; and again a little later, for one that waited for its photograph */
         var n = ++shown;
-        [0, 900, 3000].forEach(function (t) { setTimeout(function () { if (n !== shown) return; lines(f, 'auto', !same && !t); if (held || f.classList.contains('said')) return; api.rec.rooms.forEach(function (r) { r(); }); spill(f); }, (same && !paused ? (ms || 0) + 60 : 0) + t); });
+        [0, 900, 3000].forEach(function (t) { setTimeout(function () { if (n !== shown) return; f = figs[id]; lines(f, 'auto', !same && !t); if (held || f.classList.contains('said')) return; f._api.rec.rooms.forEach(function (r) { r(); }); spill(f); }, (same && !paused ? (ms || 0) + 60 : 0) + t); });
         if (ask) setTimeout(function () { if (id === now) speak(id, true); }, (same && !paused ? ms || 0 : 0) + 200);
       }
     };
@@ -3883,7 +3939,7 @@ window.Campus = (function () {
   return {
     sim: function (id, fn) { simDefs[id] = fn; },
     gloss: function (id, fn) { glossDefs[id] = fn; },
-    start: start, embed: embed, stage: stage, photos: photos, picture: picture, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
+    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
     boot: boot, renderQuestion: renderQuestion, formOf: formOf, keyText: keyText, graded: graded, serverCall: serverCall, serverTrouble: serverTrouble, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }, view: VIEW ? { name: String(VIEW.name || ''), back: String(VIEW.back || ''), at: VIEW.at || '' } : null,
     study: setStudy
   };
@@ -3962,7 +4018,7 @@ window.ApolloKitLand = [
 
   /* ---- numbers and words ---- */
   K.clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
-  K.narrow = function () { return (window.innerWidth || 1000) < 560; };   // a phone-width page: a few figures then ask for a taller canvas
+  K.narrow = function () { return !Campus.flat() && (window.innerWidth || 1000) < 560; };   // a phone-width page: a few figures then ask for a taller canvas. Above the text of a lesson the place is low (Campus.flat), and they keep their wide form
   K.wrap = function (l) { return ((l + 180) % 360 + 360) % 360 - 180; };
   var FMT = {};                /* one for every number of digits: a picture writes many numbers in every frame, and making the writer costs far more than using it */
   K.fmt = function (n, d) { d = d || 0; return (FMT[d] || (FMT[d] = new Intl.NumberFormat('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }))).format(n); };
@@ -4121,7 +4177,8 @@ window.ApolloKitLand = [
     var s = api.slider({ label: o.label || 'גובה', min: 0, max: N, step: 1, value: exactV, unit: 'ק"מ',
       format: function (v) { return K.fmt(cur(v)); },
       onInput: function (v) { h = cur(v); if (o.onInput) o.onInput(h); } });
-    return { get h() { return h; }, set: function (x) { exact = x; exactV = toV(x); h = x; s.set(exactV); }, el: s.el };
+    var me = { get h() { return h; }, set: function (x) { exact = x; exactV = toV(x); h = x; s.set(exactV); }, el: s.el };
+    api.keeps(function () { return h; }, me.set); return me;
   };
 
   /* ---- coastline and graticule as [lat, lon] polylines, built once on first use ---- */
@@ -4434,6 +4491,7 @@ window.ApolloKitLand = [
       else { cv.el.removeAttribute('tabindex'); cv.el.removeAttribute('aria-label'); }
     }
     function set3d(v) { if (s.is3d === v) return; s.is3d = v; paint(); api.redraw(); }
+    if (api.rec) api.rec.turns.push({ s: s, paint: paint });      // built again in another form, it comes back as the learner had turned it (Campus.stage)
     b2.addEventListener('click', function () { set3d(false); });
     b3.addEventListener('click', function () { set3d(true); });
     /* Turning the globe. Listens on the stage in the capture phase, so in 3D the figure's own drag (a point on the map) does not fire. */
@@ -4897,10 +4955,14 @@ window.ApolloKitLand = [
 
   /* ---- places in the figure ---- */
   L.small = function (cv) { return cv.w < 560; };
-  /* Two parts of the figure: side by side (u = share of the first, on the left), or one above the other on a phone (v = share of the first, on top). */
-  L.split = function (cv, u, v) {
-    if (L.small(cv) || cv.w / cv.h < 1.1) return [{ x: 0, y: 0, w: cv.w, h: cv.h * v }, { x: 0, y: cv.h * v, w: cv.w, h: cv.h * (1 - v) }, true];
-    return [{ x: 0, y: 0, w: cv.w * u, h: cv.h }, { x: cv.w * u, y: 0, w: cv.w * (1 - u), h: cv.h }, false];
+  L.canvas = function (api, aspect) { api.rec.wide = true; return api.canvas(aspect); };
+  /* Two parts of the figure: side by side (u = share of the first, on the left), or one above the other on a phone (v = share of the first, on top).
+     The place above the text of a phone is low and wide (cv.low), so there they stand side by side too. need: the height that the second part
+     takes in that place, so that it stands in the middle of it. */
+  L.split = function (cv, u, v, need) {
+    var y = !cv.low ? 0 : need ? Math.max(8, (cv.h - need) / 2) : 8;
+    if (!cv.low && (L.small(cv) || cv.w / cv.h < 1.1)) return [{ x: 0, y: 0, w: cv.w, h: cv.h * v }, { x: 0, y: cv.h * v, w: cv.w, h: cv.h * (1 - v) }, true];
+    return [{ x: 0, y: 0, w: cv.w * u, h: cv.h }, { x: cv.w * u, y: y, w: cv.w * (1 - u), h: cv.h - y }, false];
   };
   L.all = function (cv) { return { x: 0, y: 0, w: cv.w, h: cv.h }; };
 
@@ -5034,7 +5096,7 @@ window.ApolloKitLand = [
   L.onGround = function (deg, h) { return Math.tan(deg * D) * (h || L.SAT.h) * 1000; };      /* metres on the ground for a small angle, straight down */
   /* ---- the small moving pictures of the glossary (chapters 4 to 7) ---- */
   L.label = function (ctx, s, x, y, c, font, align) {     /* always inside the picture: shrinks a little, slides in from an edge */
-    font = font || K.SMALL; align = align || 'center'; var W = ctx.canvas.clientWidth || ctx.canvas.width, m = 6, tw = L.wide(ctx, s, font);
+    font = font || K.SMALL; align = align || 'center'; var W = ctx.canvas.sheet || ctx.canvas.clientWidth || ctx.canvas.width, m = 6, tw = L.wide(ctx, s, font);
     if (tw > W - 2 * m) { var px = parseFloat((/([\d.]+)px/.exec(font) || [0, 12])[1]), f = Math.max(9, px * (W - 2 * m) / tw); font = font.replace(/[\d.]+px/, f.toFixed(1) + 'px'); tw = tw * f / px; }
     var l = align === 'center' ? x - tw / 2 : align === 'right' ? x - tw : x; if (l < m) x += m - l; else if (l + tw > W - m) x -= l + tw - (W - m); K.text(ctx, s, x, y, c, font, align, true);
   };
@@ -5240,7 +5302,7 @@ window.ApolloKitLand = [
   'use strict';
   var K = window.ApolloKit, S = window.Sat3, L = window.Lab, N = window.Link;
   Campus.sim('sum-card', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), p = 10, b = 400, how = 'dish', z = 3, st = 2, t = 0, DAY = [null, 0, 0];
+    var C = api.colors, cv = L.canvas(api, 0.62), p = 10, b = 400, how = 'dish', z = 3, st = 2, t = 0, DAY = [null, 0, 0];
     var s = L.log(api, { label: 'הספק הרדיו', min: 1, max: 60, value: 10, format: function (v) { return N.n(v) + ' ואט'; }, onInput: function (v) { p = v; } });
     var q = L.log(api, { label: 'קצב', min: 25, max: 1000, value: 400, format: function (v) { return K.fmt(v, 0) + ' מגה-ביט בשנייה'; }, onInput: function (v) { b = v; } });
     var d = api.choice({ label: 'דחיסה', options: [{ value: '3', label: 'פי 3' }, { value: '6', label: 'פי 6' }, { value: '12', label: 'פי 12' }], value: '3', onChange: function (v) { z = +v; } });
@@ -5279,7 +5341,7 @@ window.ApolloKitLand = [
   function air(g) { var i = 1; if (g <= AIR[0][0]) return 0; while (i < AIR.length - 1 && g > AIR[i][0]) i++; var a = AIR[i - 1], b = AIR[i], u = K.clamp((g - a[0]) / (b[0] - a[0]), 0, 1); return a[1] + (b[1] - a[1]) * u; }
   function hz(f) { return f >= 1e12 ? K.fmt(f / 1e12, f < 1e13 ? 1 : 0) + ' טרה-הרץ' : f >= 1e9 ? K.fmt(f / 1e9, f < 1e10 ? 1 : 0) + ' ג\'יגה-הרץ' : K.fmt(f / 1e6, f < 1e7 ? 1 : 0) + ' מגה-הרץ'; }
   Campus.sim('t1-window', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), g = 9.914, t = 0;
+    var C = api.colors, cv = L.canvas(api, 0.62), g = 9.914, t = 0;
     var s = api.slider({ label: 'תדר', min: 6, max: 15, step: 0.002, value: 9.914, format: function (v) { return hz(Math.pow(10, v)); }, onInput: function (v) { g = v; } });
     var say = L.say(api); api.note('השקיפות של האוויר ישר למעלה, ביום בהיר, מעוגלת. הסרגל של התדר לוגריתמי: כל קפיצה היא פי עשר. אורך הגל בציור מוקטן כדי שייכנס למסך.');
     api.onState(function (q) { if (q.g != null) { g = q.g; s.set(g); } });
@@ -5316,7 +5378,7 @@ window.ApolloKitLand = [
   function bitsOf(w) { var o = ''; for (var k = 0; k < w.length; k++) { var c = w.charCodeAt(k) & 255, b = c.toString(2); while (b.length < 8) b = '0' + b; o += b; } return o; }
   function gray(k) { return k ^ (k >> 1); }
   Campus.sim('t1-bits', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), n = 4, W = 'אור', p = 0, run = true;
+    var C = api.colors, cv = L.canvas(api, 0.6), n = 4, W = 'אור', p = 0, run = true;
     var m = api.choice({ label: 'מצבים של הגל', options: [{ value: '2', label: '2' }, { value: '4', label: '4' }, { value: '8', label: '8' }], value: '4', onChange: function (v) { n = +v; p = 0; run = true; } });
     var c = api.choice({ label: 'המילה', options: [{ value: 'אור', label: 'אור' }, { value: 'חלל', label: 'חלל' }, { value: 'קמח', label: 'קמח' }], value: 'אור', onChange: function (v) { W = v; p = 0; run = true; } });
     api.button('לשדר שוב', function () { p = 0; run = true; });
@@ -5356,7 +5418,7 @@ window.ApolloKitLand = [
      3. The channel: how wide the signal is, and the neighbours on both sides.
      ===================================================================================== */
   Campus.sim('t1-band', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), n = 4, r = 229, t = 0;
+    var C = api.colors, cv = L.canvas(api, 0.6), n = 4, r = 229, t = 0;
     var s = api.slider({ label: 'סמלים בשנייה', min: 40, max: 480, step: 1, value: 229, digits: 0, unit: ' מיליון', onInput: function (v) { r = v; } });
     var m = api.choice({ label: 'מצבים של הגל', options: [{ value: '2', label: '2' }, { value: '4', label: '4' }, { value: '8', label: '8' }, { value: '16', label: '16' }], value: '4', onChange: function (v) { n = +v; } });
     var say = L.say(api); api.note('הרוחב שהאות תופס הוא מספר הסמלים בשנייה כפול 1.25. התחום של לווייני תצפית: 8,025 עד 8,400 מגה-הרץ. מיד מעליו מאזינות האנטנות של חלליות רחוקות.');
@@ -5400,7 +5462,7 @@ window.ApolloKitLand = [
     } return out;
   }
   Campus.sim('t1-squeeze', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), k = 3, W = 240, H = 160, ch = null, src = null, pic = null, made = 0, big = null;
+    var C = api.colors, cv = L.canvas(api, 0.6), k = 3, W = 240, H = 160, ch = null, src = null, pic = null, made = 0, big = null;
     var s = api.slider({ label: 'דחיסה', min: 1, max: 40, step: 1, value: 3, format: function (v) { return 'פי ' + v; }, onInput: function (v) { k = v; } });
     var say = L.say(api); api.note('צילום אמיתי של חווה בקנזס מגובה רב (USDA NAIP). הדחיסה מחושבת כאן, על הצילום עצמו, באותו רעיון של קובץ JPEG: כל ריבוע של 8 על 8 פיקסלים מתפרק לגלים, ונשמרים רק החזקים.');
     api.onState(function (q) { if (q.k) { k = q.k; s.set(k); } });
@@ -5440,14 +5502,14 @@ window.ApolloKitLand = [
      1. The same power over a sheet that grows with the distance.
      ===================================================================================== */
   Campus.sim('t2-spread', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), d = 2155, t = 0;
+    var C = api.colors, cv = L.canvas(api, 0.6), d = 2155, t = 0;
     var s = L.log(api, { label: 'מרחק', min: 700, max: 400000, value: 2155, format: function (v) { return K.fmt(v, 0) + ' ק"מ'; }, onInput: function (v) { d = v; } });
     var say = L.say(api), view = L.view(api, cv, { yaw: -62, pitch: 20, dist: 11.5, fov: 34, at: [2.4, 0, 0], min: -10, max: 70 });
     api.note('האנטנה כאן פולטת שווה לכל הכיוונים, 10 ואט. היריעה מצוירת תמיד באותו גודל, והמשבצות עליה קטנות ככל שמתרחקים: כל משבצת היא השטח שמילא את כל היריעה ב-700 ק"מ.');
     api.onState(function (q) { if (q.d) { d = q.d; s.set(d); } });
     L.alive(api, function (dt) { t += dt; });
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.64, 0.68), A = G[0], R = G[1], sm = L.small(cv), cam = view(A), k = d / 700, F = 10 / (4 * Math.PI * d * d * 1e6), i, j, X = 5.2, h = 1.75;
+      var ctx = cv.ctx, G = L.split(cv, cv.low ? 0.58 : 0.64, 0.68, 100), A = G[0], R = G[1], sm = L.small(cv), cam = view(A), k = d / 700, F = 10 / (4 * Math.PI * d * d * 1e6), i, j, X = 5.2, h = 1.75;
       ctx.clearRect(0, 0, cv.w, cv.h); S.stars(ctx, cam, { a: 0.6 });
       /* shells that leave the satellite */
       for (i = 0; i < 4; i++) { var u = (t * 0.22 + i / 4) % 1, r = 0.8 + u * 4.4; ctx.save(); ctx.globalAlpha = 0.35 * (1 - u); L.ring3(ctx, cam, [0, 0, 0], [1, 0, 0], r * 0.36, 0, 360, C.a, 1.5); ctx.restore(); }
@@ -5462,7 +5524,7 @@ window.ApolloKitLand = [
       var z = p(0, 1.16); L.pill(ctx, 'אותו הספק, על ' + (k < 1.02 ? 'משבצת אחת' : N.times(k * k) + ' משבצות'), A.x + A.w * 0.5, A.y + A.h - (sm ? 12 : 24), C.a, { 'in': A });
       var P = { x: R.x + (sm ? 14 : 20), w: R.w - (sm ? 28 : 40) }, y = R.y + (sm ? 14 : 70);
       if (!sm) { K.text(ctx, K.fmt(d, 0) + ' ק"מ', R.x + R.w / 2, R.y + 34, C.text, 'bold 24px Assistant, Heebo, sans-serif', 'center', true); }
-      L.rows(ctx, P.x, y + (sm ? 0 : 14), P.w, [['לעומת 700 ק"מ', k < 1.05 ? 'אותו דבר' : 'פי ' + N.times(k * k) + ' פחות', C.b], ['על מטר רבוע אחד', tiny(F), C.you], ['זמן מעוף של אות', d / N.C < 1 ? K.fmt(d / N.C * 1000, 0) + ' אלפיות שנייה' : K.fmt(d / N.C, 1) + ' שניות', C.text]], C, sm ? 24 : 34);
+      L.rows(ctx, P.x, y + (sm ? 0 : 14), P.w, [['לעומת 700 ק"מ', k < 1.05 ? 'אותו דבר' : 'פי ' + N.times(k * k) + ' פחות', C.b], ['על מטר רבוע אחד', tiny(F), C.you], ['זמן מעוף של אות', d / N.C < 1 ? K.fmt(d / N.C * 1000, 0) + ' אלפיות שנייה' : K.fmt(d / N.C, 1) + ' שניות', C.text]], C, cv.low ? 34 : sm ? 24 : 34);
       if (!sm) { var g = L.graph(ctx, { x: R.x + 4, y: R.y + R.h * 0.5, w: R.w - 14, h: R.h * 0.44 }, { x: [700, 400000], y: [1e-6, 1], xlog: 1, ylog: 1, xt: [1000, 10000, 100000], yt: [1, 0.01, 0.0001], fx: function (v) { return K.fmt(v); }, fy: function (v) { return v === 1 ? '1' : '1/' + K.fmt(1 / v); }, xn: 'מרחק, ק"מ', yn: 'כמה נשאר', pad: [54, 26, 10, 36] }, C); L.curve(ctx, L.trace(g, function (x) { return Math.pow(700 / x, 2); }, 700, 400000, 2), C.a, 2); K.dot(ctx, g.X(d), g.Y(1 / k / k), 6, C.you); }
       say('במרחק ' + K.fmt(d, 0) + ' ק"מ' + (k < 1.02 ? ', ישר מעל התחנה, על' : ' אותו הספק מתפזר על שטח גדול פי <b>' + N.times(k * k) + '</b>. על') + ' מטר רבוע נופלים <b>' + tiny(F) + '</b>.');
     });
@@ -5472,7 +5534,7 @@ window.ApolloKitLand = [
      2. A dish gathers the power into a beam.
      ===================================================================================== */
   Campus.sim('t2-dish', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), m = 0.3, f = 8.2, t = 0;
+    var C = api.colors, cv = L.canvas(api, 0.62), m = 0.3, f = 8.2, t = 0;
     var s = L.log(api, { label: 'קוטר הצלחת', min: 0.1, max: 1.5, value: 0.3, format: function (v) { return K.fmt(v * 100, 0) + ' ס"מ'; }, onInput: function (v) { m = v; } });
     var c = api.choice({ label: 'תדר', options: [{ value: '2.2', label: '2.2 ג\'יגה-הרץ' }, { value: '8.2', label: '8.2 ג\'יגה-הרץ' }, { value: '26', label: '26 ג\'יגה-הרץ' }], value: '8.2', onChange: function (v) { f = +v; } });
     var say = L.say(api), Z = 3.4, view = L.view(api, cv, { yaw: 62, pitch: 22, dist: 31, fov: 34, at: [0, 0, 5.6], min: 2, max: 70 });
@@ -5502,7 +5564,7 @@ window.ApolloKitLand = [
      3. The narrow beam has to be pointed, while the camera looks elsewhere.
      ===================================================================================== */
   Campus.sim('t2-point', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), at = -170, how = 'fix', run = false, MAX = 62;
+    var C = api.colors, cv = L.canvas(api, 0.62), at = -170, how = 'fix', run = false, MAX = 62;
     var s = api.slider({ label: 'זמן במעבר', min: -280, max: 280, step: 2, value: -170, format: function (v) { return N.sgn(v) + ' שניות'; }, onInput: function (v) { at = v; run = false; } });
     var c = api.choice({ label: 'האנטנה', options: [{ value: 'fix', label: 'צלחת קבועה למטה' }, { value: 'turn', label: 'צלחת שמסתובבת' }, { value: 'wide', label: 'אנטנה רחבה' }], value: 'fix', onChange: function (v) { how = v; } });
     api.button('מעבר שלם', function () { if (L.STILL) return; at = -280; run = true; });
@@ -5524,7 +5586,7 @@ window.ApolloKitLand = [
       var P = L.graph(ctx, { x: R.x + 2, y: R.y + (sm ? 0 : 34), w: R.w - 10, h: sm ? R.h - 2 : R.h * 0.56 }, { x: [-280, 280], y: [-6, 40], xt: sm ? [-240, 0, 240] : [-240, -120, 0, 120, 240], yt: [0, 10, 20, 30], fx: function (v) { return N.sgn(v); }, yn: sm ? null : 'האות מעל הרעש, בדציבלים', xn: sm ? null : 'שניות מהרגע הקרוב ביותר', pad: [30, sm ? 8 : 26, 10, sm ? 20 : 36] }, C);
       L.rect(ctx, P.x0, P.Y(N.NEED), P.x1 - P.x0, P.y1 - P.Y(N.NEED), 'rgba(255,110,140,0.12)');
       ['fix', 'turn', 'wide'].forEach(function (h) { L.curve(ctx, curve(h).map(function (q) { return [P.X(q[0]), P.Y(q[1])]; }), h === 'wide' ? C.b : h === 'turn' ? C.c : C.a, h === how ? 3 : 1.4, h === how ? null : [4, 4]); });
-      K.line(ctx, P.X(at), P.y0, P.X(at), P.y1, 'rgba(255,255,255,0.35)', 1); K.dot(ctx, P.X(at), P.Y(lv), 6, C.you); L.pill(ctx, 'מתחת לזה אין קשר', P.x0 + 8, P.Y(N.NEED) + 13, C.d, { align: 'left', h: 19 });
+      K.line(ctx, P.X(at), P.y0, P.X(at), P.y1, 'rgba(255,255,255,0.35)', 1); K.dot(ctx, P.X(at), P.Y(lv), 6, C.you); if (cv.low) K.text(ctx, 'אין קשר', P.X(0), P.y1 - 10, C.d, K.SMALL, 'center', true); else L.pill(ctx, 'מתחת לזה אין קשר', P.x0 + 8, P.Y(N.NEED) + 13, C.d, { align: 'left', h: 19 });
       var sec = curve(how).filter(function (q) { return q[1] >= N.NEED; }).length * 5;
       if (!sm) L.rows(ctx, R.x + 22, R.y + R.h * 0.73, R.w - 44, [['הצלחת צריכה להביט', K.fmt(o.dish[1], 0) + '° הצידה', C.text], ['האות עכשיו', lv < -20 ? 'אין' : N.sgn(lv, 0) + ' דציבלים', ok ? C.c : C.d], ['קשר לאורך המעבר', N.n(sec / 60, 1) + ' דקות', C.you]], C, 27);
       say((how === 'fix' ? 'צלחת קבועה: ' : how === 'turn' ? 'צלחת שמסתובבת: ' : 'אנטנה רחבה: ') + (ok ? 'יש קשר, ' : 'אין קשר, ') + 'והאות ' + (lv < -20 ? 'לא מגיע' : (Math.abs(lv) < 1.5 ? 'דציבל אחד ' : K.fmt(Math.abs(lv), 0) + ' דציבלים ') + (lv < 0 ? 'מתחת לרעש' : 'מעל הרעש')) + '. לאורך כל המעבר: <b>' + N.n(sec / 60, 1) + ' דקות</b> של קשר.');
@@ -5535,13 +5597,13 @@ window.ApolloKitLand = [
      4. Decibels: multiply by adding. Squares inside squares, every twenty steps are a hundred times more.
      ===================================================================================== */
   Campus.sim('t2-db', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), a = 26, b = 0;
+    var C = api.colors, cv = L.canvas(api, 0.6), a = 26, b = 0;
     var s1 = api.slider({ label: 'הגבר ראשון', min: 0, max: 50, step: 1, value: 26, digits: 0, unit: ' דציבלים', onInput: function (v) { a = v; } });
     var s2 = api.slider({ label: 'הגבר שני', min: 0, max: 50, step: 1, value: 0, digits: 0, unit: ' דציבלים', onInput: function (v) { b = v; } });
     var say = L.say(api); api.note('מספר הנקודות הוא פי כמה האות מתחזק. הריבוע הגדול הוא כל הנקודות יחד, והריבועים שבתוכו הם 1, 100, 10,000 וכן הלאה. בכל 10 דציבלים יש פי עשר נקודות.');
     api.onState(function (q) { if (q.a != null) { a = q.a; s1.set(a); } if (q.b != null) { b = q.b; s2.set(b); } });
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.5, 0.6), A = G[0], R = G[1], sm = L.small(cv), t = a + b, n = N.un(t), side = Math.min(A.w, A.h) - (sm ? 16 : 44), x0 = A.x + (A.w - side) / 2, y0 = A.y + (A.h - side) / 2, sq = Math.sqrt(n), cell = side / sq, i, j, k;
+      var ctx = cv.ctx, G = L.split(cv, 0.5, 0.6, 126), A = G[0], R = G[1], sm = L.small(cv), t = a + b, n = N.un(t), side = Math.min(A.w, A.h) - (sm ? 16 : 44), x0 = A.x + (A.w - side) / 2, y0 = A.y + (A.h - side) / 2, sq = Math.sqrt(n), cell = side / sq, i, j, k;
       ctx.clearRect(0, 0, cv.w, cv.h); L.round(ctx, x0, y0, side, side, 6, 'rgba(255,211,107,0.05)');
       if (cell > 3.4) { var m = Math.ceil(sq - 0.001), c0 = 0; ctx.save(); ctx.fillStyle = C.you; for (j = 0; j < m; j++) for (i = 0; i < m; i++) { if (c0++ >= Math.round(n)) break; var u = side / m; ctx.beginPath(); ctx.arc(x0 + (i + 0.5) * u, y0 + side - (j + 0.5) * u, Math.max(0.9, u * 0.3), 0, 7); ctx.fill(); } ctx.restore(); }
       else { ctx.save(); ctx.fillStyle = 'rgba(255,211,107,0.55)'; ctx.fillRect(x0, y0, side, side); ctx.restore(); }
@@ -5549,7 +5611,7 @@ window.ApolloKitLand = [
       if (cell <= 3.4) L.pill(ctx, N.times(n) + ' נקודות', x0 + side / 2, y0 + side * 0.4, '#fff', { font: K.LABEL, h: 26 });
       var X = R.x + (sm ? 14 : 24), W = R.w - (sm ? 28 : 52), y = R.y + (sm ? 12 : 50);
       if (!sm) { K.text(ctx, 'פי ' + N.times(n), R.x + R.w / 2, y, C.you, 'bold 30px Assistant, Heebo, sans-serif', 'center', true); K.text(ctx, K.fmt(t) + ' דציבלים', R.x + R.w / 2, y + 34, C.text, K.LABEL, 'center', true); y += 84; }
-      L.rows(ctx, X, y, W, [['ההגבר הראשון', 'פי ' + N.times(N.un(a)), C.a], ['ההגבר השני', 'פי ' + N.times(N.un(b)), C.a], ['יחד: מכפילים', 'פי ' + N.times(n), C.you], ['או מחברים', K.fmt(a) + ' ועוד ' + K.fmt(b) + ' הם ' + K.fmt(t), C.c]], C, sm ? 22 : 30);
+      L.rows(ctx, X, y, W, [['ההגבר הראשון', 'פי ' + N.times(N.un(a)), C.a], ['ההגבר השני', 'פי ' + N.times(N.un(b)), C.a], ['יחד: מכפילים', 'פי ' + N.times(n), C.you], ['או מחברים', K.fmt(a) + ' ועוד ' + K.fmt(b) + ' הם ' + K.fmt(t), C.c]], C, cv.low ? 34 : sm ? 22 : 30);
       if (!sm) { var yy = y + 150; [[3, 'פי 2'], [10, 'פי 10'], [20, 'פי 100'], [26, 'הצלחת שלנו'], [50, 'התחנה']].forEach(function (q, i) { var bx = X + W - i * (W / 5); K.text(ctx, String(q[0]), bx - W / 10, yy, t === q[0] ? C.you : C.text, K.LABEL); K.text(ctx, q[1], bx - W / 10, yy + 19, C.muted, K.SMALL, 'center', true); }); }
       say('<b>' + K.fmt(t) + ' דציבלים</b> הם פי <b>' + N.times(n) + '</b>. ' + (b ? 'מכפילים ' + N.times(N.un(a)) + ' ב-' + N.times(N.un(b)) + ', או פשוט מחברים ' + a + ' ועוד ' + b + '.' : 'כל עוד 10 דציבלים הם עוד פי עשר.'));
     });
@@ -5569,7 +5631,7 @@ window.ApolloKitLand = [
      ===================================================================================== */
   var OWN = { room: 290, good: 100, cold: 15 };
   Campus.sim('t3-noise', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), el = 40, own = 'good', t = 0, sun = false;
+    var C = api.colors, cv = L.canvas(api, 0.62), el = 40, own = 'good', t = 0, sun = false;
     var s = api.slider({ label: 'גובה מעל האופק', min: 0, max: 90, step: 1, value: 40, digits: 0, unit: '°', onInput: function (v) { el = v; } });
     var c = api.choice({ label: 'המקלט', options: [{ value: 'room', label: 'פשוט' }, { value: 'good', label: 'רגיש' }, { value: 'cold', label: 'מקורר בהליום' }], value: 'good', onChange: function (v) { own = v; } });
     var u = api.toggle({ label: 'השמש מאחורי הלוויין', value: false, onChange: function (v) { sun = v; } });
@@ -5608,7 +5670,7 @@ window.ApolloKitLand = [
      2. Points that shake: noise turns one symbol into its neighbour.
      ===================================================================================== */
   Campus.sim('t3-dots', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), n = 4, e = 7, dots = [], sent = 0, bad = 0, dice = N.dice(77), acc = 0;
+    var C = api.colors, cv = L.canvas(api, 0.6), n = 4, e = 7, dots = [], sent = 0, bad = 0, dice = N.dice(77), acc = 0;
     var s = api.slider({ label: 'האות מעל הרעש', min: 0, max: 20, step: 0.5, value: 7, digits: 1, unit: ' דציבלים', onInput: function (v) { e = v; zero(); } });
     var c = api.choice({ label: 'מצבים של הגל', options: [{ value: '2', label: '2' }, { value: '4', label: '4' }, { value: '8', label: '8' }, { value: '16', label: '16' }], value: '4', onChange: function (v) { n = +v; zero(); } });
     var say = L.say(api); api.note('כל נקודה היא סמל אחד כמו שהתחנה מדדה אותו. הקווים הם הגבולות: מה שעבר גבול נקרא כסמל אחר. האות מעל הרעש נמדד לכל ביט, ולא לכל סמל.');
@@ -5630,9 +5692,9 @@ window.ApolloKitLand = [
       function one(x) { return x < 1e-9 ? 'כמעט אפס' : '1 מכל ' + N.times(1 / x); }
       var X = R.x + (sm ? 12 : 22), W = R.w - (sm ? 24 : 40), y = R.y + (sm ? 12 : 40);
       if (sm) L.rows(ctx, X, y, W, [['ביט שגוי, בממוצע', one(p), p > 1e-2 ? C.d : p > 1e-5 ? C.b : C.c], ['ביטים בכל סמל', String(N.STATES[n]), C.text]], C, 24);
-      else {
-        L.rows(ctx, X, y, W, [['סמלים ששלחנו', K.fmt(sent), C.text], ['סמלים שנקראו לא נכון', K.fmt(bad), bad ? C.d : C.c], ['ביט שגוי, לפי החישוב', one(p), p > 1e-2 ? C.d : p > 1e-5 ? C.b : C.c]], C, 30);
-        var P = L.graph(ctx, { x: R.x + 2, y: R.y + R.h * 0.36, w: R.w - 14, h: R.h * 0.58 }, { x: [0, 20], y: [1e-7, 0.5], ylog: 1, xt: [0, 5, 10, 15, 20], yt: [1e-1, 1e-3, 1e-5, 1e-7], fy: function (v) { return '1/' + N.times(1 / v).replace(' מיליון', 'M'); }, xn: 'האות מעל הרעש, בדציבלים לביט', yn: 'ביטים שגויים', pad: [58, 26, 12, 38] }, C);
+      if (!sm || cv.low) {
+        if (!sm) L.rows(ctx, X, y, W, [['סמלים ששלחנו', K.fmt(sent), C.text], ['סמלים שנקראו לא נכון', K.fmt(bad), bad ? C.d : C.c], ['ביט שגוי, לפי החישוב', one(p), p > 1e-2 ? C.d : p > 1e-5 ? C.b : C.c]], C, 30);
+        var P = L.graph(ctx, sm ? { x: R.x + 2, y: R.y + 50, w: R.w - 8, h: R.h - 50 } : { x: R.x + 2, y: R.y + R.h * 0.36, w: R.w - 14, h: R.h * 0.58 }, { x: [0, 20], y: [1e-7, 0.5], ylog: 1, xt: [0, 5, 10, 15, 20], yt: [1e-1, 1e-3, 1e-5, 1e-7], fy: function (v) { return '1/' + N.times(1 / v).replace(' מיליון', 'M'); }, xn: 'האות מעל הרעש, בדציבלים לביט', yn: sm ? null : 'ביטים שגויים', pad: [58, sm ? 6 : 26, 12, 38] }, C);
         [2, 8, 16].forEach(function (m) { var on = m === n || (m === 2 && n === 4); L.curve(ctx, L.trace(P, function (x) { return N.wrong(m, x) < 1e-7 ? null : N.wrong(m, x); }, 0, 20, 90), on ? C.you : C.muted, on ? 2.6 : 1.4); }); K.dot(ctx, P.X(e), P.Y(p), 6, C.you);
       }
       say('עם ' + n + ' מצבים ו-' + K.fmt(e, e % 1 ? 1 : 0) + ' דציבלים לביט, שגוי בערך <b>' + (p < 1e-9 ? 'פחות מביט אחד מכל מיליארד' : 'ביט 1 מכל ' + N.times(1 / p)) + '</b>.');
@@ -5644,7 +5706,7 @@ window.ApolloKitLand = [
      ===================================================================================== */
   var SHIPS = { sat: { name: 'הלוויין שלנו', c: 112.7, lo: 1e6, hi: 1e11, b: 4e8 }, voy: { name: 'Voyager 1', c: 27.5, lo: 1, hi: 1e5, b: 160 } };
   Campus.sim('t3-slow', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), who = 'voy', b = 5000, seed = 5;
+    var C = api.colors, cv = L.canvas(api, 0.6), who = 'voy', b = 5000, seed = 5;
     var s = api.slider({ label: 'קצב', min: 0, max: 100, step: 1, value: 74, format: function (v) { return N.rate(bit(v)); }, onInput: function (v) { b = bit(v); } });
     var c = api.choice({ label: 'מי משדר', options: [{ value: 'voy', label: 'Voyager 1' }, { value: 'sat', label: 'הלוויין שלנו' }], value: 'voy', onChange: function (v) { var u = pos(); who = v; b = bit(u); s.set(u); } });
     api.button('ביטים אחרים', function () { seed += 7; });
@@ -5677,7 +5739,7 @@ window.ApolloKitLand = [
   function odd(b) { return [0, 1, 2].map(function (q) { var x = 0; b.forEach(function (v, i) { if (IN[i].indexOf(q) >= 0) x ^= v; }); return x; }); }
   function who(o) { if (!(o[0] | o[1] | o[2])) return -1; for (var i = 0; i < 7; i++) if ([0, 1, 2].every(function (q) { return (IN[i].indexOf(q) >= 0 ? 1 : 0) === o[q]; })) return i; return -1; }
   Campus.sim('t3-code', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), data = [1, 0, 1, 1], flip = [0, 0, 1, 0, 0, 0, 0], fixed = false, p = 0.02, spots = [], raw = null, pic = [null, null], made = -1, W = 132, H = 88;
+    var C = api.colors, cv = L.canvas(api, 0.6), data = [1, 0, 1, 1], flip = [0, 0, 1, 0, 0, 0, 0], fixed = false, p = 0.02, spots = [], raw = null, pic = [null, null], made = -1, W = 132, H = 88;
     var s = api.slider({ label: 'שגיאות בדרך', min: 0, max: 100, step: 1, value: 43, format: function (v) { return 'ביט 1 מכל ' + N.times(1 / prob(v)); }, onInput: function (v) { p = prob(v); } });
     api.button('לתקן', function () { fixed = true; }); api.button('להפוך ביט אקראי', function () { if (fixed) { flip = [0, 0, 0, 0, 0, 0, 0]; fixed = false; } var i = Math.floor(Math.random() * 7); flip[i] ^= 1; }); api.button('מילה חדשה', function () { data = data.map(function () { return Math.random() < 0.5 ? 0 : 1; }); flip = [0, 0, 0, 0, 0, 0, 0]; fixed = false; });
     function prob(v) { return Math.pow(10, -3.5 + 2.7 * v / 100); } function at(q) { return Math.round((Math.log(q) / Math.LN10 + 3.5) / 2.7 * 100); }
@@ -5698,8 +5760,8 @@ window.ApolloKitLand = [
       spots.forEach(function (q, i) { var cul = !fixed && i === sus, was = fixed && i === sus, rr = sm ? 11 : 15; if (cul) K.ring(ctx, q[0], q[1], rr + 6, C.you, 3); if (was) K.ring(ctx, q[0], q[1], rr + 6, C.c, 3); K.dot(ctx, q[0], q[1], rr, i < 4 ? '#24538f' : '#3a4353'); K.ring(ctx, q[0], q[1], rr, after[i] !== good[i] ? C.d : 'rgba(255,255,255,0.5)', after[i] !== good[i] ? 3 : 1.2); K.text(ctx, String(after[i]), q[0], q[1] + 0.5, '#fff', 'bold ' + (sm ? 13 : 17) + 'px Assistant, sans-serif'); });
       var nf = flip.reduce(function (a, v) { return a + v; }, 0), msg = fixed ? (wrong ? 'תוקן הביט הלא נכון' : 'תוקן') : sus < 0 ? (nf ? 'שגיאה שלא נתפסה' : 'הכול זוגי, אין שגיאה') : 'כל החשדות מצביעים על ביט אחד'; L.pill(ctx, msg, A.x + A.w / 2, A.y + A.h - (sm ? 6 : 18), fixed ? (wrong ? C.d : C.c) : sus < 0 ? (nf ? C.d : C.c) : C.you, { 'in': A }); if (!sm) [['ארבעה ביטים של מידע', '#3f7fd0'], ['שלושה ביטים של בדיקה', '#6b7484']].forEach(function (q, i) { K.dot(ctx, A.x + A.w - 14, A.y + 18 + i * 22, 6, q[1]); K.text(ctx, q[0], A.x + A.w - 26, A.y + 18 + i * 22, C.muted, K.SMALL, 'right', true); });
       /* the picture without the code and with it */
-      var gap = 8, pw = sm ? (R.w - 24) / 2 : Math.min(R.w - 24, (R.h - 70) / 2 * W / H), ph = pw * H / W; if (sm && ph > R.h - 8) { ph = R.h - 8; pw = ph * W / H; }
-      [0, 1].forEach(function (m) { var x = sm ? R.x + R.w / 2 + (m ? -pw - gap / 2 : gap / 2) : R.x + (R.w - pw) / 2, y = sm ? R.y + 4 : R.y + 22 + m * (ph + 26); L.rect(ctx, x, y, pw, ph, '#1c2a1c'); ctx.imageSmoothingEnabled = false; if (pic[m]) ctx.drawImage(pic[m], x, y, pw, ph); ctx.imageSmoothingEnabled = true; L.pill(ctx, m ? 'עם הקוד' : 'בלי קוד', x + pw - 6, y + 14, m ? C.c : C.d, { align: 'right', h: 19 }); });
+      var gap = 8, low = cv.low, by = sm && !low, pw = by ? (R.w - 24) / 2 : Math.min(R.w - 24, (R.h - (low ? 16 : 70)) / 2 * W / H), ph = pw * H / W; if (sm && ph > R.h - 8) { ph = R.h - 8; pw = ph * W / H; }
+      [0, 1].forEach(function (m) { var x = by ? R.x + R.w / 2 + (m ? -pw - gap / 2 : gap / 2) : R.x + (R.w - pw) / 2, y = low ? R.y + m * (ph + gap) : sm ? R.y + 4 : R.y + 22 + m * (ph + 26); L.rect(ctx, x, y, pw, ph, '#1c2a1c'); ctx.imageSmoothingEnabled = false; if (pic[m]) ctx.drawImage(pic[m], x, y, pw, ph); ctx.imageSmoothingEnabled = true; L.pill(ctx, m ? 'עם הקוד' : 'בלי קוד', x + pw - 6, y + 14, m ? C.c : C.d, { align: 'right', h: 19 }); });
       var left = 9 * p * p; say((fixed ? (wrong ? 'שתי שגיאות באותה שביעייה הטעו את הקוד. ' : 'הקוד מצא את הביט ותיקן אותו. ') : sus >= 0 ? 'העיגולים האי-זוגיים מצביעים על ביט אחד. ' : '') + 'בערוץ שגוי ביט 1 מכל <b>' + N.times(1 / p) + '</b>. אחרי הקוד נשאר שגוי ביט 1 מכל <b>' + N.times(1 / Math.max(left, 1e-9)) + '</b>.');
     });
   });
@@ -5718,7 +5780,7 @@ window.ApolloKitLand = [
      1. The ledger: every step of the way adds or takes decibels.
      ===================================================================================== */
   Campus.sim('t4-ledger', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.64), p = 10, el = 10, how = 'dish', wet = false, t = 0;
+    var C = api.colors, cv = L.canvas(api, 0.64), p = 10, el = 10, how = 'dish', wet = false, t = 0;
     var s = L.log(api, { label: 'הספק הרדיו', min: 1, max: 60, value: 10, format: function (v) { return N.n(v) + ' ואט'; }, onInput: function (v) { p = v; } });
     var h = api.slider({ label: 'גובה מעל האופק', min: 5, max: 90, step: 1, value: 10, digits: 0, unit: '°', onInput: function (v) { el = v; } });
     var c = api.choice({ label: 'אנטנת הלוויין', options: [{ value: 'dish', label: 'צלחת 30 ס"מ' }, { value: 'wide', label: 'אנטנה רחבה' }], value: 'dish', onChange: function (v) { how = v; } });
@@ -5753,7 +5815,7 @@ window.ApolloKitLand = [
      ===================================================================================== */
   var MODES = [[400, 6.9, '#8f7bf0'], [573, 9.4, '#4f9bf5'], [763, 11.6, '#3cc7b0'], [954, 14.3, '#a5dd5b']], SPARE = 3, SYM = 229e6;
   Campus.sim('t4-pass', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), max = 60, how = 'wide', rate = 'one', at = -120, run = false;
+    var C = api.colors, cv = L.canvas(api, 0.62), max = 60, how = 'wide', rate = 'one', at = -120, run = false;
     var s = api.slider({ label: 'שיא המעבר', min: 15, max: 90, step: 1, value: 60, digits: 0, unit: '°', onInput: function (v) { max = v; } });
     var r = api.choice({ label: 'הקצב', options: [{ value: 'one', label: 'קבוע' }, { value: 'many', label: 'משתנה' }], value: 'one', onChange: function (v) { rate = v; } });
     var c = api.choice({ label: 'האנטנה', options: [{ value: 'wide', label: 'רחבה' }, { value: 'dish', label: 'צלחת' }], value: 'wide', onChange: function (v) { how = v; } });
@@ -5788,7 +5850,7 @@ window.ApolloKitLand = [
      3. Rain: drops of the size of the wave swallow it.
      ===================================================================================== */
   Campus.sim('t4-rain', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), R0 = 25, f = 8.2, t = 0;
+    var C = api.colors, cv = L.canvas(api, 0.6), R0 = 25, f = 8.2, t = 0;
     var s = api.slider({ label: 'גשם', min: 0, max: 100, step: 1, value: 25, digits: 0, unit: ' מ"מ בשעה', onInput: function (v) { R0 = v; } });
     var c = api.choice({ label: 'תדר', options: [{ value: '2.2', label: '2.2 ג\'יגה-הרץ' }, { value: '8.2', label: '8.2 ג\'יגה-הרץ' }, { value: '26', label: '26 ג\'יגה-הרץ' }], value: '8.2', onChange: function (v) { f = +v; } });
     var say = L.say(api), view = L.view(api, cv, { yaw: -78, pitch: 5, dist: 10.5, fov: 40, at: [1.5, 0, 2.1], upz: 1, min: 1, max: 40 });
@@ -5819,7 +5881,7 @@ window.ApolloKitLand = [
      4. How strong a transmitter? A map of power against rate, for the dish and for the day the dish is stuck.
      ===================================================================================== */
   Campus.sim('t4-cut', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), p = 30, b = 400, how = 'dish';
+    var C = api.colors, cv = L.canvas(api, 0.62), p = 30, b = 400, how = 'dish';
     var s = L.log(api, { label: 'הספק הרדיו', min: 1, max: 60, value: 30, format: function (v) { return N.n(v) + ' ואט'; }, onInput: function (v) { p = v; } });
     var q = L.log(api, { label: 'קצב', min: 25, max: 1000, value: 400, format: function (v) { return K.fmt(v, 0) + ' מגה-ביט בשנייה'; }, onInput: function (v) { b = v; } });
     var c = api.choice({ label: 'האנטנה', options: [{ value: 'dish', label: 'צלחת' }, { value: 'wide', label: 'רחבה (הצלחת תקועה)' }], value: 'dish', onChange: function (v) { how = v; } });
@@ -5828,14 +5890,14 @@ window.ApolloKitLand = [
     api.grab(cv, [{ at: function () { return [grip.x, grip.y]; }, set: function (x, y) { if (!P) return; function two(v) { var m = Math.pow(10, Math.floor(Math.log(v) / Math.LN10 + 1e-9) - 1); return Math.round(v / m) * m; } p = two(P.XI(x)); b = two(P.YI(y)); s.set(p); q.set(b); }, r: 26 }], { hint: 'גררו את הנקודה' });
     function over(pw, br) { return N.link(Object.assign({ p: pw, el: 10, b: br * 1e6 }, anti(how))).over; }
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.62, 0.7), A = G[0], R = G[1], sm = L.small(cv), k, i;
+      var ctx = cv.ctx, low = cv.low, G = L.split(cv, low ? 0.55 : 0.62, 0.7), A = G[0], R = G[1], sm = L.small(cv), k, i;
       ctx.clearRect(0, 0, cv.w, cv.h);
       P = L.graph(ctx, { x: A.x, y: A.y + (sm ? 0 : 26), w: A.w - 4, h: A.h - (sm ? 2 : 34) }, { x: [1, 60], y: [25, 1000], xlog: 1, ylog: 1, xt: [1, 2, 5, 10, 30, 60], yt: [50, 100, 200, 400, 1000], xn: sm ? null : 'הספק הרדיו, בוואט', yn: sm ? null : 'קצב, במגה-ביט בשנייה', pad: sm ? [40, 8, 10, 22] : null }, C);
       var nx = 48, ny = 32, base = over(1, 1), bw = (P.x1 - P.x0) / nx, bh = (P.y1 - P.y0) / ny; for (i = 0; i < nx; i++) for (k = 0; k < ny; k++) { var x = P.x0 + (i + 0.5) * bw, y = P.y0 + (k + 0.5) * bh, m = base + N.db(P.XI(x)) - N.db(P.YI(y)); L.rect(ctx, Math.round(P.x0 + i * bw), Math.round(P.y0 + k * bh), Math.round(P.x0 + (i + 1) * bw) - Math.round(P.x0 + i * bw), Math.round(P.y0 + (k + 1) * bh) - Math.round(P.y0 + k * bh), m < 0 ? 'rgba(255,100,130,0.36)' : m < 3 ? 'rgba(255,190,90,0.42)' : 'rgba(' + Math.round(70 + 30 * Math.max(0, 1 - m / 20)) + ',' + Math.round(200 - 60 * Math.min(1, m / 28)) + ',' + Math.round(150 + 60 * Math.min(1, m / 28)) + ',' + (0.42 - 0.2 * Math.min(1, m / 28)) + ')'); }
-      N.clip(ctx, { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 }, function () { [[0, C.d, 'אין מרווח'], [3, C.you, '3 דציבלים'], [10, C.c, '10 דציבלים'], [20, C.a, '20 דציבלים']].forEach(function (z) { function yb(pw) { return base + N.db(pw) - z[0]; } var e0 = N.un(yb(1)), e1 = N.un(yb(60)), y0 = P.y1 - Math.log(e0 / 25) / Math.log(40) * (P.y1 - P.y0), y1 = P.y1 - Math.log(e1 / 25) / Math.log(40) * (P.y1 - P.y0); K.line(ctx, P.x0, y0, P.x1, y1, z[1], z[0] ? 1.4 : 2.4, z[0] ? [6, 5] : null); var u = K.clamp((P.y1 - 24 - y0) / (y1 - y0), 0.12, 0.8), lx = P.x0 + (P.x1 - P.x0) * u, ly = y0 + (y1 - y0) * u; if (ly > P.y0 + 8 && ly < P.y1 - 8) L.pill(ctx, z[2], lx, ly, z[1], { h: 18 }); }); });
+      N.clip(ctx, { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 }, function () { [[0, C.d, 'אין מרווח'], [3, C.you, '3 דציבלים'], [10, C.c, '10 דציבלים'], [20, C.a, '20 דציבלים']].forEach(function (z) { function yb(pw) { return base + N.db(pw) - z[0]; } var e0 = N.un(yb(1)), e1 = N.un(yb(60)), y0 = P.y1 - Math.log(e0 / 25) / Math.log(40) * (P.y1 - P.y0), y1 = P.y1 - Math.log(e1 / 25) / Math.log(40) * (P.y1 - P.y0); K.line(ctx, P.x0, y0, P.x1, y1, z[1], z[0] ? 1.4 : 2.4, z[0] ? [6, 5] : null); var u = K.clamp((P.y1 - 24 - y0) / (y1 - y0), 0.12, 0.8), lx = P.x0 + (P.x1 - P.x0) * u, ly = y0 + (y1 - y0) * u; if (ly > P.y0 + 8 && ly < P.y1 - 8) L.pill(ctx, z[2], lx, ly, z[1], { h: 18, 'in': { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 } }); }); });
       var m = over(p, b), X = P.X(p), Y = P.Y(b); grip.x = X; grip.y = Y; K.ring(ctx, X, Y, 12, '#fff', 2.5); K.dot(ctx, X, Y, 7, C.you);
-      var el = N.watts(p), per = b * 576 / 1000, w = R.w - (sm ? 24 : 40), x0 = R.x + (sm ? 12 : 18), y0 = R.y + (sm ? 14 : 44), col = m >= 3 ? C.c : m >= 0 ? C.b : C.d;
-      if (sm) L.rows(ctx, x0, y0, w, [['מרווח', m >= 0 ? K.fmt(m, 1) + ' דציבלים' : 'אין קשר', col], ['חשמל בזמן שידור', K.fmt(el, 0) + ' ואט', C.you]], C, 24);
+      var el = N.watts(p), per = b * 576 / 1000, w = R.w - (sm ? 24 : 40), x0 = R.x + (sm ? 12 : 18), y0 = R.y + (low ? 18 : sm ? 14 : 44), col = m >= 3 ? C.c : m >= 0 ? C.b : C.d;
+      if (sm && !low) L.rows(ctx, x0, y0, w, [['מרווח', m >= 0 ? K.fmt(m, 1) + ' דציבלים' : 'אין קשר', col], ['חשמל בזמן שידור', K.fmt(el, 0) + ' ואט', C.you]], C, 24);
       else { L.rows(ctx, x0, y0, w, [['מרווח', m >= 0 ? K.fmt(m, 1) + ' דציבלים' : 'אין קשר', col]], C); L.meter(ctx, x0, y0 + 42, w, 'חשמל בזמן שידור', K.fmt(el, 0) + ' ואט', el / 280, C.you, C); L.meter(ctx, x0, y0 + 90, w, 'מתוכו נשאר חום', K.fmt(el - p, 0) + ' ואט', (el - p) / 280, C.b, C); L.meter(ctx, x0, y0 + 138, w, 'במעבר של 9.6 דקות', K.fmt(per, 0) + ' ג\'יגה-ביט', per / 576, per >= 229 ? C.c : C.d, C, 230 / 576); K.text(ctx, 'הסימון: 230, מה שצריך בכל הקפה', x0 + w, y0 + 176, C.muted, K.SMALL, 'right', true); }
       say((how === 'dish' ? 'עם הצלחת' : 'עם האנטנה הרחבה') + ', ' + N.n(p) + ' ואט ו-' + K.fmt(b, 0) + ' מגה-ביט בשנייה: ' + (m >= 0 ? 'מרווח של <b>' + K.fmt(m, 1) + ' דציבלים</b>' : '<b>אין קשר</b>') + ', ו-<b>' + K.fmt(el, 0) + ' ואט</b> של חשמל.');
     });
@@ -5864,7 +5926,7 @@ window.ApolloKitLand = [
      1. Where to stand: the same orbit, seen from every latitude.
      ===================================================================================== */
   Campus.sim('t5-globe', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), lat = 32, two = false, t = 0, memo = {}, lon = 20;
+    var C = api.colors, cv = L.canvas(api, 0.62), lat = 32, two = false, t = 0, memo = {}, lon = 20;
     var s = api.slider({ label: 'קו רוחב', min: 0, max: 85, step: 1, value: 32, digits: 0, unit: '°', onInput: function (v) { lat = v; } });
     var b = api.toggle({ label: 'תחנה שנייה באנטארקטיקה', value: false, onChange: function (v) { two = v; } });
     var say = L.say(api), view = L.view(api, cv, { yaw: 0, pitch: 34, dist: 4.5, fov: 34, at: [0, 0, 0], upz: 1, min: -80, max: 88 });
@@ -5882,11 +5944,11 @@ window.ApolloKitLand = [
         places.forEach(function (p, i) { var c = S.ll(p[0], p[1]), run = []; trk.forEach(function (g, j) { if (N.far(p, g) < a) run.push(P3[j]); else if (run.length) { N.line(ctx, cam, run, cols[i], 3); run = []; } }); N.line(ctx, cam, N.circle(p[0], p[1], a), cols[i], 2.2); if (N.seen(cam, c)) { var q = cam.at(c); if (q) { K.dot(ctx, q[0], q[1], 5, '#fff'); K.ring(ctx, q[0], q[1], 8, cols[i], 2); } } });
         var now = spot(t), n3 = S.ll(now[0], now[1], 1.11), q = cam.at(n3), hot = places.map(function (p) { return N.far(p, now) < a; }); if (q && N.seen(cam, n3)) { places.forEach(function (p, i) { if (hot[i]) { var z = cam.at(S.ll(p[0], p[1])); if (z) K.line(ctx, q[0], q[1], z[0], z[1], cols[i], 2, [4, 3]); } }); K.dot(ctx, q[0], q[1], 9, 'rgba(255,211,107,0.3)'); K.dot(ctx, q[0], q[1], 4.5, C.you); }
       });
-      var mins = day.any / 60, ok = mins >= NEED, x = R.x + (sm ? 14 : 16), W = R.w - (sm ? 28 : 38), y = R.y + (sm ? 6 : 34), n = day.list[0].length;
-      if (sm) { var H0 = strip(ctx, x, y, W, two ? 9 : 14, day.list, cols, t, C, sm); L.rows(ctx, x, y + H0 + 32, W, [['ביום', N.n(mins, 0) + ' דקות מתוך ' + NEED, ok ? C.c : C.b], ['ההמתנה הארוכה', wait(day.wait), day.wait > 7200 ? C.d : C.c]], C, 21); }
+      var mins = day.any / 60, ok = mins >= NEED, low = cv.low, x = R.x + (sm ? 14 : 16), W = R.w - (sm ? 28 : 38), y = R.y + (low ? 20 : sm ? 6 : 34), n = day.list[0].length;
+      if (sm && !low) { var H0 = strip(ctx, x, y, W, two ? 9 : 14, day.list, cols, t, C, sm); L.rows(ctx, x, y + H0 + 32, W, [['ביום', N.n(mins, 0) + ' דקות מתוך ' + NEED, ok ? C.c : C.b], ['ההמתנה הארוכה', wait(day.wait), day.wait > 7200 ? C.d : C.c]], C, 21); }
       else {
-        K.text(ctx, 'הקשר לאורך 24 שעות', x + W, y - 10, C.muted, K.SMALL, 'right', true); var H1 = strip(ctx, x, y + 6, W, two ? 18 : 26, day.list, cols, t, C, sm), y1 = y + H1 + 54;
-        L.rows(ctx, x, y1, W, [[two ? 'מעברים ביום, בשתיהן' : 'מעברים ביום', String(n + (two ? day.list[1].length : 0)), C.text], ['ההמתנה הארוכה ביותר', wait(day.wait), day.wait > 7200 ? C.d : C.c]], C, 30); L.meter(ctx, x, y1 + 70, W, 'דקות קשר ביום', N.n(mins, 0), mins / 200, ok ? C.c : C.b, C, NEED / 200); K.text(ctx, 'הסימון: 140 דקות, מה שהמשימה צריכה', x + W, y1 + 108, C.muted, K.SMALL, 'right', true);
+        K.text(ctx, 'הקשר לאורך 24 שעות', x + W, y - 10, C.muted, K.SMALL, 'right', true); var H1 = strip(ctx, x, y + 6, W, low ? two ? 10 : 16 : two ? 18 : 26, day.list, cols, t, C, sm), y1 = y + H1 + (low ? 46 : 54);
+        L.rows(ctx, x, y1, W, [[two ? 'מעברים ביום, בשתיהן' : 'מעברים ביום', String(n + (two ? day.list[1].length : 0)), C.text], ['ההמתנה הארוכה ביותר', wait(day.wait), day.wait > 7200 ? C.d : C.c]], C, low ? 27 : 30); L.meter(ctx, x, y1 + (low ? 60 : 70), W, 'דקות קשר ביום', N.n(mins, 0), mins / 200, ok ? C.c : C.b, C, NEED / 200); K.text(ctx, 'הסימון: 140 דקות, מה שהמשימה צריכה', x + W, y1 + (low ? 96 : 108), C.muted, K.SMALL, 'right', true);
       }
       say('תחנה בקו רוחב ' + lat + (two ? ' ועוד אחת באנטארקטיקה' : '') + ': <b>' + N.n(mins, 0) + ' דקות</b> של קשר ביום ב-' + (n + (two ? day.list[1].length : 0)) + ' מעברים. ההמתנה הארוכה ביותר: ' + wait(day.wait) + '.');
     });
@@ -5896,7 +5958,7 @@ window.ApolloKitLand = [
      2. The dish that must follow, and the pass that is too good.
      ===================================================================================== */
   Campus.sim('t5-follow', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), max = 50, ax = 'two', at = -60, run = false, LIM = 5, cur = null, key = '';
+    var C = api.colors, cv = L.canvas(api, 0.62), max = 50, ax = 'two', at = -60, run = false, LIM = 5, cur = null, key = '';
     var s = api.slider({ label: 'שיא המעבר', min: 15, max: 90, step: 1, value: 50, digits: 0, unit: '°', onInput: function (v) { max = v; } });
     var c = api.choice({ label: 'הצלחת', options: [{ value: 'two', label: 'שני צירים' }, { value: 'three', label: 'עם ציר שלישי' }], value: 'two', onChange: function (v) { ax = v; } });
     api.button('מעבר שלם', function () { if (L.STILL) { at = 4; return; } at = -70; run = true; });
@@ -5933,7 +5995,7 @@ window.ApolloKitLand = [
      3. Doppler: waves crowd in front of the satellite and spread behind it.
      ===================================================================================== */
   Campus.sim('t5-doppler', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), max = 60, at = -150, run = false, t = 0, ear = null, heard = 0;
+    var C = api.colors, cv = L.canvas(api, 0.62), max = 60, at = -150, run = false, t = 0, ear = null, heard = 0;
     var s = api.slider({ label: 'זמן במעבר', min: -300, max: 300, step: 5, value: -150, digits: 0, unit: ' שניות', onInput: function (v) { at = v; run = false; hush(); } });
     var m = api.slider({ label: 'שיא המעבר', min: 15, max: 90, step: 1, value: 60, digits: 0, unit: '°', onInput: function (v) { max = v; } });
     api.button('לשמוע את Sputnik 1', listen); api.button('מעבר שלם', function () { hush(); if (L.STILL) { at = 0; s.set(0); return; } at = -300; run = true; heard = 0; });
@@ -5969,7 +6031,7 @@ window.ApolloKitLand = [
      ===================================================================================== */
   var GEO = 42164 / 6371, WAYS = { mid: { p: [[20, 32]] }, north: { p: [[15.4, 78.2]] }, two: { p: [[15.4, 78.2], [2.5, -72]] }, geo: { r: [15, 135, -105] } };
   Campus.sim('t5-relay', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), way = 'mid', t = 0, memo = {};
+    var C = api.colors, cv = L.canvas(api, 0.62), way = 'mid', t = 0, memo = {};
     var c = api.choice({ label: 'מי מקשיב', options: [{ value: 'mid', label: 'תחנה בקו רוחב 32' }, { value: 'north', label: 'סבאלברד' }, { value: 'two', label: 'שני קטבים' }, { value: 'geo', label: 'לווייני ממסר' }], value: 'mid', onChange: function (v) { way = v; } });
     var s = api.slider({ label: 'שעה', min: 0, max: 24, step: 0.05, value: 0, format: function (v) { return clock(v * 3600); }, onInput: function (v) { t = v * 3600; hold = 2.5; } }), hold = 0;
     var say = L.say(api), view = L.view(api, cv, { yaw: 24, pitch: 26, dist: 5, fov: 36, at: [0, 0, 0], upz: 1, min: -80, max: 88 });
@@ -5989,10 +6051,10 @@ window.ApolloKitLand = [
         if (b && vis) { K.dot(ctx, b[0], b[1], geo ? 6 : 10, 'rgba(255,211,107,0.3)'); K.dot(ctx, b[0], b[1], geo ? 3.4 : 5, C.you); }
         L.pill(ctx, clock(t) + (any ? ', יש קשר' : ', אין קשר'), A.x + A.w / 2, A.y + A.h - (sm ? 13 : 20), any ? C.c : C.d, { 'in': A });
       });
-      var x = R.x + (sm ? 14 : 18), W = R.w - (sm ? 28 : 40), y = R.y + (sm ? 6 : 42), bh = sm ? 13 : 24, rate = geo ? 20 : 400, per = d.any * rate / 1000, need = 3360; if (!sm) K.text(ctx, 'הקשר לאורך 24 שעות', x + W, y - 16, C.muted, K.SMALL, 'right', true);
-      L.round(ctx, x, y, W, bh, 3, 'rgba(255,255,255,0.07)'); d.on.forEach(function (v, i) { if (v) L.rect(ctx, x + W * i / d.on.length, y, W / d.on.length + 0.6, bh, C.c); }); K.line(ctx, x + W * t / 86400, y - 4, x + W * t / 86400, y + bh + 4, C.you, 2); if (!sm) [0, 6, 12, 18, 24].forEach(function (k) { K.text(ctx, String(k), x + W * k / 24, y + bh + 13, C.muted, K.NUMS); });
-      var rows = [['ביום', d.any > 80000 ? 'כמעט 24 שעות' : N.n(d.any / 60, 0) + ' דקות', C.text], [sm ? 'המתנה: ממוצע, שיא' : 'פקודה דחופה מחכה, בממוצע', sm ? wait(d.mean) + ', ' + wait(d.long) : wait(d.mean), d.mean > 1800 ? C.d : C.c]]; if (!sm) rows.push(['ובמקרה הגרוע', wait(d.long), d.long > 7200 ? C.d : C.c], ['קצב התמונות', '\u2066' + rate + '\u2069 מגה-ביט בשנייה', geo ? C.b : C.c]);
-      L.rows(ctx, x, y + bh + (sm ? 20 : 48), W, rows, C, sm ? 22 : 29); if (!sm) L.meter(ctx, x, y + bh + 48 + 4 * 29 + 6, W, 'תמונות שיורדות ביום', N.n(Math.min(999, per / need * 100), 0) + '%', per / need / 1.5, per >= need ? C.c : C.b, C, 1 / 1.5);
+      var x = R.x + (sm ? 14 : 18), W = R.w - (sm ? 28 : 40), low = cv.low, all = !sm || low, y = R.y + (low ? 22 : sm ? 6 : 42), bh = low ? 14 : sm ? 13 : 24, rate = geo ? 20 : 400, per = d.any * rate / 1000, need = 3360; if (all) K.text(ctx, 'הקשר לאורך 24 שעות', x + W, y - (low ? 14 : 16), C.muted, K.SMALL, 'right', true);
+      L.round(ctx, x, y, W, bh, 3, 'rgba(255,255,255,0.07)'); d.on.forEach(function (v, i) { if (v) L.rect(ctx, x + W * i / d.on.length, y, W / d.on.length + 0.6, bh, C.c); }); K.line(ctx, x + W * t / 86400, y - 4, x + W * t / 86400, y + bh + 4, C.you, 2); if (all) [0, 6, 12, 18, 24].forEach(function (k) { K.text(ctx, String(k), x + W * k / 24, y + bh + 13, C.muted, K.NUMS); });
+      var rows = [['ביום', d.any > 80000 ? 'כמעט 24 שעות' : N.n(d.any / 60, 0) + ' דקות', C.text], [low ? 'פקודה דחופה מחכה' : sm ? 'המתנה: ממוצע, שיא' : 'פקודה דחופה מחכה, בממוצע', all ? wait(d.mean) : wait(d.mean) + ', ' + wait(d.long), d.mean > 1800 ? C.d : C.c]]; if (all) rows.push(['ובמקרה הגרוע', wait(d.long), d.long > 7200 ? C.d : C.c], ['קצב התמונות', '\u2066' + rate + '\u2069 מגה-ביט בשנייה', geo ? C.b : C.c]);
+      var st = low ? 25 : sm ? 22 : 29, y2 = y + bh + (low ? 42 : sm ? 20 : 48); L.rows(ctx, x, y2, W, rows, C, st); if (all) L.meter(ctx, x, y2 + 4 * st + (low ? 2 : 6), W, 'תמונות שיורדות ביום', N.n(Math.min(999, per / need * 100), 0) + '%', per / need / 1.5, per >= need ? C.c : C.b, C, 1 / 1.5);
       say(({ mid: 'תחנה אחת בקו רוחב 32', north: 'תחנה אחת בסבאלברד', two: 'תחנה בכל קוטב', geo: 'שלושה לווייני ממסר' })[way] + (d.long < 60 ? ': פקודה דחופה <b>לא מחכה</b>.' : ': פקודה דחופה מחכה בממוצע <b>' + wait(d.mean) + '</b> ולכל היותר ' + wait(d.long) + '.') + ' יורדות <b>' + N.n(per / need * 100, 0) + '%</b> מהתמונות של היום.');
     });
   });
@@ -6026,7 +6088,7 @@ window.ApolloKitLand = [
     return 0.018 + 0.014 * rnd(i, 7) + (kase === 'a' && dt > 85 ? 0.0006 * (dt - 85) * (1.3 + rnd(i, 8)) : 0);
   }
   Campus.sim('t6-console', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.64), kase = 'a', dx = '', done = {}, now = END, run = false;
+    var C = api.colors, cv = L.canvas(api, 0.64), kase = 'a', dx = '', done = {}, now = END, run = false;
     var c = api.choice({ label: 'מקרה', options: [{ value: 'ok', label: 'יום רגיל' }, { value: 'a', label: '1' }, { value: 'b', label: '2' }, { value: 'c', label: '3' }, { value: 'd', label: '4' }], value: 'a', onChange: function (v) { kase = v; dx = ''; x.set(''); start(); } });
     var x = api.choice({ label: 'האבחון', options: Object.keys(DX).map(function (k) { return { value: k, label: DX[k] }; }), value: '', onChange: function (v) { dx = v; if (kase !== 'ok' && v === CASES[kase].right) done[kase] = 1; } });
     var say = L.say(api); api.note('שלוש הקפות של טלמטריה, 295 דקות. הקווים המקווקווים הם הגבולות: מי שחוצה אותם מדליק נורה במרכז הבקרה. הנתונים כאן נוצרו לתרגיל.');
@@ -6056,7 +6118,7 @@ window.ApolloKitLand = [
     none: { txt: 'TURN 30', turn: 30, out: 'הלוויין הסתובב 30 מעלות, כמו שרצינו' }, bit: { txt: 'TURN 30', got: 'TURN 70', at: 5, gate: 1, turn: 70, out: 'ביט אחד התהפך: 30 הפך ל-70, והלוויין מביט הצידה' },
     typo: { txt: 'TURN 130', gate: 0, turn: 130, out: 'ספרה מיותרת: הכנפיים איבדו את השמש, והסוללה מתרוקנת' }, time: { txt: 'TURN 30', gate: 2, turn: 30, blur: true, out: 'פקודה נכונה ברגע הלא נכון: הלוויין הסתובב באמצע צילום' } };
   Campus.sim('t6-command', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), f = 'bit', on = [false, false, false], u = 0, run = true;
+    var C = api.colors, cv = L.canvas(api, 0.62), f = 'bit', on = [false, false, false], u = 0, run = true;
     var c = api.choice({ label: 'מה השתבש', options: [{ value: 'none', label: 'כלום' }, { value: 'bit', label: 'ביט התהפך בדרך' }, { value: 'typo', label: 'טעות הקלדה' }, { value: 'time', label: 'רגע לא נכון' }], value: 'bit', onChange: function (v) { f = v; go(); } });
     var NAMES = ['הדמיה על הקרקע', 'סכום ביקורת', 'כללי הגנה בלוויין'], T = NAMES.map(function (n, i) { return api.toggle({ label: n, value: false, onChange: function (v) { on[i] = v; go(); } }); }); api.button('לשלוח שוב', go);
     var say = L.say(api); api.note('הפקודה כאן היא מילה קצרה כדי שיהיה אפשר לראות אותה. פקודה אמיתית היא רצף של מספרים, והיא עוברת עוד בדיקות. סכום הביקורת כאן הוא סכום כל האותיות, חלקי 256, השארית.');
@@ -6086,7 +6148,7 @@ window.ApolloKitLand = [
      3. Two days of pictures: what is taken against what comes down.
      ===================================================================================== */
   var CAP = 1000; Campus.sim('t6-plan', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), mins = 15, st = 1, z = 3, at = 14, memo = {};
+    var C = api.colors, cv = L.canvas(api, 0.62), mins = 15, st = 1, z = 3, at = 14, memo = {};
     var s = api.slider({ label: 'צילום בכל הקפה', min: 0, max: 35, step: 1, value: 15, digits: 0, unit: ' דקות', onInput: function (v) { mins = v; } });
     var c = api.choice({ label: 'תחנות', options: [{ value: '1', label: 'סבאלברד' }, { value: '2', label: 'שני קטבים' }], value: '1', onChange: function (v) { st = +v; } });
     var d = api.choice({ label: 'דחיסה', options: [{ value: '3', label: 'פי 3' }, { value: '6', label: 'פי 6' }], value: '3', onChange: function (v) { z = +v; } });
@@ -6115,7 +6177,7 @@ window.ApolloKitLand = [
      4. A satellite that tumbles: which antenna, and how slowly to speak.
      ===================================================================================== */
   Campus.sim('t6-silent', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), how = 'dish', b = 4e8, t = 6, SPIN = 4, AX = S.unit([0.45, 1, 0.3]), TO = S.apply(S.turn(AX, 98), S.apply(S.turn([1, 0, 0], 1.2), [0, 0, 1]));
+    var C = api.colors, cv = L.canvas(api, 0.62), how = 'dish', b = 4e8, t = 6, SPIN = 4, AX = S.unit([0.45, 1, 0.3]), TO = S.apply(S.turn(AX, 98), S.apply(S.turn([1, 0, 0], 1.2), [0, 0, 1]));
     var s = L.log(api, { label: 'קצב', min: 1000, max: 4e8, value: 4e8, format: function (v) { return N.rate(v); }, onInput: function (v) { b = v; } });
     var c = api.choice({ label: 'האנטנה', options: [{ value: 'dish', label: 'צלחת' }, { value: 'one', label: 'רחבה אחת' }, { value: 'two', label: 'שתי רחבות' }], value: 'dish', onChange: function (v) { how = v; } });
     var say = L.say(api), view = L.view(api, cv, { yaw: 34, pitch: 20, dist: 8.6, fov: 38, at: [0.4, -0.3, 0.3], min: -20, max: 70 }); api.note('הלוויין מתהפך סיבוב שלם ב-90 שניות, 10 מעלות מעל האופק של התחנה, עם משדר של 10 ואט. שתי אנטנות רחבות מביטות לשני צדדים הפוכים, וכל אחת מקבלת חצי מההספק. הגוף עצמו חוסם כל אנטנה מאחור.');

@@ -44,6 +44,7 @@
     var out = api.readout();
     api.note('אזור מסוגנן ומודל להמחשה: החלק של היונוספרה, הטרופוספרה והמסלול שהתיקון לא מבטל גדל ליניארית עם המרחק מהתחנה. ריבוי הנתיבים והרעש מקומיים: התיקון לא מבטל אותם, ואף מוסיף להם את החלק של התחנה עצמה. שגיאות של לוויין אחד בהגבהה 45°, מקלט חד-תדר.');
     api.onState(function (s) { if (s.R) R = s.R.slice(); if (s.d != null) dk.set(s.d); });
+    api.keeps(function () { return R; }, function (v) { R = v; });
     var L = null;
     function lay() {
       var w = cv.w, h = cv.h, nar = w < 480;
@@ -129,6 +130,7 @@
     var out = api.readout();
     api.note('חד-ממד: המרחק ללוויין אחד, ביחס למרחק האמיתי (0). הפאזה של הגל נמדדת בדיוק של מילימטרים, אבל היא חוזרת על עצמה בכל אורך גל. בפועל המקלט פותר את כל הלוויינים יחד, ונעזר גם בתנועת הלוויינים לאורך זמן.');
     api.onState(function (s) { if (s.f) fr.set(s.f); if (s.s != null) sg.set(s.s); if (s.e != null) ef = s.e; });
+    api.keeps(function () { return ef; }, function (v) { ef = v; });
     var L = null;
     function lay() {
       var w = cv.w, h = cv.h, nar = w < 480, x0 = nar ? 14 : 30, x1 = w - (nar ? 14 : 30);
@@ -200,6 +202,7 @@
     var out = api.readout();
     api.note('קונסטלציות נומינליות אחידות: 24 לוויינים בכל מערכת, ב-GPS בשישה מישורים ובאחרות בשלושה. בפועל יש יותר לוויינים (ב-GPS כ-31), והמקומות שונים במקצת. מ-BeiDou מוצג רק החלק שבמסלולי MEO. נקודה בהירה: לוויין מעל 10° בשמיים של המקלט. העיגול על המפה: האזור שמעליו לוויין GPS נראה מעל 10°.');
     api.onState(function (s) { if (s.sys) sys.set(s.sys); if (s.t != null) tm.set(s.t); if (s.lat != null) { U.lat = s.lat; U.lon = s.lon; } });
+    api.keeps(function () { return U; }, function (v) { U = v; });
     var Mlast = null;
     var hand = api.grab(cv, [{ color: C.you, off: function () { return V.is3d; },
       at: function () { if (!Mlast || Mlast.is3d) return null; return [Mlast.X(U.lon), Mlast.Y(U.lat)]; },

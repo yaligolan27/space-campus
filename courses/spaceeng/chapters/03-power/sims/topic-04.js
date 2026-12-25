@@ -57,7 +57,7 @@
       [[leo, 'מסלול נמוך, 7 שנים: 37,000', C.you], [geo, 'גאוסטציונרי, 15 שנים: 1,350', C.a]].forEach(function (q, i) { K.line(ctx, o.x0, P.Y(q[0]), o.x1, P.Y(q[0]), q[2], 1.5, [6, 5]); K.text(ctx, q[1], i ? o.x0 + 8 : o.x1 - 6, P.Y(q[0]) + (i ? 11 : -10), q[2], K.SMALL, i ? 'left' : 'right', true); });
       K.text(ctx, 'עומק הפריקה', (o.x0 + o.x1) / 2, o.y1 + 29, C.muted, K.SMALL, 'center', true); K.text(ctx, 'מחזורים', o.x0 + 6, o.y0 + 11, C.muted, K.SMALL, 'left', true);
       /* the same battery, emptied and filled again to the chosen depth */
-      var bs = Math.min(46, (P.Y(leo) - o.y0) * 0.5), bx = o.x1 - bs - 14, by = o.y0 + 18, dn = d.value / 100 * H.breath(mt, 3.2); H.battery(ctx, bx, by, bs, bs * 1.1, 1 - dn, C.c, C); K.line(ctx, bx - 5, by + 4 + (bs * 1.1 - 8) * d.value / 100, bx + bs + 5, by + 4 + (bs * 1.1 - 8) * d.value / 100, C.b, 2);
+      var bs = Math.min(46, (P.Y(leo) - o.y0) * 0.5), bx = o.x1 - bs - (cv.low ? 210 : 14), by = o.y0 + 18, dn = d.value / 100 * H.breath(mt, 3.2); H.battery(ctx, bx, by, bs, bs * 1.1, 1 - dn, C.c, C); K.line(ctx, bx - 5, by + 4 + (bs * 1.1 - 8) * d.value / 100, bx + bs + 5, by + 4 + (bs * 1.1 - 8) * d.value / 100, C.b, 2);
       K.dot(ctx, P.X(d.value), P.Y(n), 7, C.b); g.paint(ctx, C.b);
       function yrs(v) { return v > 40 ? 'יותר מ-40 שנים' : v < 2 ? K.fmt(v * 12) + ' חודשים' : K.fmt(v, v < 10 ? 1 : 0) + ' שנים'; }
       out.set('בפריקה של ' + K.fmt(d.value) + '% הסוללה שורדת כ-<b>' + K.fmt(H.tidy2(n)) + '</b> מחזורים. במסלול נמוך, 14.6 מחזורים ביום: ' + yrs(n / 5332) + '. במסלול גאוסטציונרי, 90 בשנה: ' + yrs(n / 90) + '.');

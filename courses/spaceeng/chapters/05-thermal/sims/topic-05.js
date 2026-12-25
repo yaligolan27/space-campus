@@ -10,7 +10,7 @@
      1. In against out: the temperature is where the two meet.
      ===================================================================================== */
   Campus.sim('t5-balance', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), T = 20, t = 0;
+    var C = api.colors, cv = L.canvas(api, 0.6), T = 20, t = 0;
     var q = api.slider({ label: 'חום מבפנים', min: 50, max: 350, step: 5, value: 200, digits: 0, unit: 'ואט' });
     var a = api.slider({ label: 'שטח המקרן', min: 0.2, max: 1.4, step: 0.1, value: 0.6, digits: 1, unit: 'מ"ר' });
     var say = L.say(api), view = L.view(api, cv, { yaw: -50, pitch: 14, dist: 5.3, fov: 34, at: [0, -0.15, 0] });
@@ -43,7 +43,7 @@
      2. Two days that decide: the hottest and the coldest.
      ===================================================================================== */
   Campus.sim('t5-cases', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), t = 0;
+    var C = api.colors, cv = L.canvas(api, 0.62), t = 0;
     var a = api.slider({ label: 'שטח המקרן', min: 0.3, max: 1.2, step: 0.05, value: 0.4, digits: 2, unit: 'מ"ר' });
     var h = api.slider({ label: 'מחממים ביום הקר', min: 0, max: 80, step: 5, value: 0, digits: 0, unit: 'ואט' });
     var say = L.say(api);
@@ -74,7 +74,7 @@
      3. Around the Earth: each part with a rhythm of its own.
      ===================================================================================== */
   Campus.sim('t5-orbit', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.64), w = 0, run = true, PER = 98.6 * 60, mode = 'day', cache = {};
+    var C = api.colors, cv = L.canvas(api, 0.64), w = 0, run = true, PER = 98.6 * 60, mode = 'day', cache = {};
     var s = api.slider({ label: 'מקום במסלול', min: 0, max: 360, step: 2, value: 0, digits: 0, unit: '°', onInput: function (v) { w = v; run = false; } });
     var m = api.choice({ label: 'מה הוא עושה', options: [{ value: 'day', label: 'מצלם ומשדר' }, { value: 'safe', label: 'מצב בטוח' }], value: 'day', onChange: function (v) { mode = v; } });
     var say = L.say(api), view = L.view(api, cv, { yaw: 36, pitch: 22, dist: 5.6, fov: 34, at: [0, 0, 0.05] });
@@ -104,7 +104,7 @@
       ctx.save(); ctx.fillStyle = 'rgba(80,110,190,0.20)'; ctx.fillRect(P.X(118), P.y0, P.X(242) - P.X(118), P.y1 - P.y0); ctx.restore(); K.text(ctx, 'צל', P.X(180), P.y0 + 11, '#9db8e8', K.SMALL, 'center', true);
       series.forEach(function (r) { L.curve(ctx, o[r[0]].map(function (v, x) { return [P.X(x), P.Y(v)]; }), r[2], r[0] === 'body' ? 3.2 : 2.2); K.dot(ctx, P.X(w), P.Y(o[r[0]][i]), 4.5, r[2]); }); K.line(ctx, P.X(w), P.y0, P.X(w), P.y1, 'rgba(255,255,255,0.3)', 1);
       if (!sm) { var y = R.y + R.h * 0.71; series.reverse().forEach(function (r, j) { var lo = Math.min.apply(null, o[r[0]]), hi = Math.max.apply(null, o[r[0]]), Y = y + j * R.h * 0.095; L.round(ctx, R.x + R.w - 30, Y - 6, 12, 12, 3, r[2]); K.text(ctx, r[1], R.x + R.w - 38, Y, C.text, K.SMALL, 'right', true); K.text(ctx, H.deg(o[r[0]][i], r[0] === 'body' ? 1 : 0), R.x + R.w * 0.42, Y, r[2], K.LABEL, 'center'); K.text(ctx, H.deg(lo, r[0] === 'body' ? 1 : 0) + ' עד ' + H.deg(hi, r[0] === 'body' ? 1 : 0), R.x + 18, Y, C.muted, K.SMALL, 'left', true); }); }
-      else { K.text(ctx, 'הגוף', P.x1 - 4, P.Y(o.body[340]) - 9, '#fff', K.SMALL, 'right', true); K.text(ctx, 'הכנפיים', P.X(215), P.Y(o.wing[215]) + 12, C.a, K.SMALL, 'center', true); }
+      else { K.text(ctx, 'הגוף', P.X(334), P.Y(o.body[334]) + 11, '#fff', K.SMALL, 'center', true); K.text(ctx, 'הכנפיים', P.X(215), P.Y(o.wing[215]) + 17, C.a, K.SMALL, 'center', true); }
       var span = function (r) { return Math.max.apply(null, o[r]) - Math.min.apply(null, o[r]); }; say('עכשיו הכנפיים ב-' + H.say(o.wing[i]) + ' והגוף ב-' + H.say(o.body[i]) + '. בהקפה שלמה הכנפיים משתנות ב-<b>' + K.fmt(span('wing'), 0) + ' מעלות</b> והגוף ב-<b>' + K.fmt(span('body'), 1) + '</b>.');
     });
   });
@@ -113,7 +113,7 @@
      4. A thermostat keeps the battery warm.
      ===================================================================================== */
   Campus.sim('t5-heater', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), CAP = 6 * 900, G0 = 0.42, OUT = -5, t = 0, u = 0;
+    var C = api.colors, cv = L.canvas(api, 0.6), CAP = 6 * 900, G0 = 0.42, OUT = -5, t = 0, u = 0;
     var lo = api.slider({ label: 'נדלק מתחת ל', min: 2, max: 18, step: 1, value: 10, digits: 0, unit: '°', onInput: function () { if (hi.value < lo.value + 1) hi.set(lo.value + 1); } });
     var hi = api.slider({ label: 'נכבה מעל', min: 3, max: 25, step: 1, value: 14, digits: 0, unit: '°', onInput: function () { if (lo.value > hi.value - 1) lo.set(hi.value - 1); } });
     var p = api.slider({ label: 'הספק המחמם', min: 5, max: 30, step: 1, value: 12, digits: 0, unit: 'ואט' });

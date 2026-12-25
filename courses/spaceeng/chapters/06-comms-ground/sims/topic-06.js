@@ -25,7 +25,7 @@
     return 0.018 + 0.014 * rnd(i, 7) + (kase === 'a' && dt > 85 ? 0.0006 * (dt - 85) * (1.3 + rnd(i, 8)) : 0);
   }
   Campus.sim('t6-console', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.64), kase = 'a', dx = '', done = {}, now = END, run = false;
+    var C = api.colors, cv = L.canvas(api, 0.64), kase = 'a', dx = '', done = {}, now = END, run = false;
     var c = api.choice({ label: 'מקרה', options: [{ value: 'ok', label: 'יום רגיל' }, { value: 'a', label: '1' }, { value: 'b', label: '2' }, { value: 'c', label: '3' }, { value: 'd', label: '4' }], value: 'a', onChange: function (v) { kase = v; dx = ''; x.set(''); start(); } });
     var x = api.choice({ label: 'האבחון', options: Object.keys(DX).map(function (k) { return { value: k, label: DX[k] }; }), value: '', onChange: function (v) { dx = v; if (kase !== 'ok' && v === CASES[kase].right) done[kase] = 1; } });
     var say = L.say(api); api.note('שלוש הקפות של טלמטריה, 295 דקות. הקווים המקווקווים הם הגבולות: מי שחוצה אותם מדליק נורה במרכז הבקרה. הנתונים כאן נוצרו לתרגיל.');
@@ -55,7 +55,7 @@
     none: { txt: 'TURN 30', turn: 30, out: 'הלוויין הסתובב 30 מעלות, כמו שרצינו' }, bit: { txt: 'TURN 30', got: 'TURN 70', at: 5, gate: 1, turn: 70, out: 'ביט אחד התהפך: 30 הפך ל-70, והלוויין מביט הצידה' },
     typo: { txt: 'TURN 130', gate: 0, turn: 130, out: 'ספרה מיותרת: הכנפיים איבדו את השמש, והסוללה מתרוקנת' }, time: { txt: 'TURN 30', gate: 2, turn: 30, blur: true, out: 'פקודה נכונה ברגע הלא נכון: הלוויין הסתובב באמצע צילום' } };
   Campus.sim('t6-command', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), f = 'bit', on = [false, false, false], u = 0, run = true;
+    var C = api.colors, cv = L.canvas(api, 0.62), f = 'bit', on = [false, false, false], u = 0, run = true;
     var c = api.choice({ label: 'מה השתבש', options: [{ value: 'none', label: 'כלום' }, { value: 'bit', label: 'ביט התהפך בדרך' }, { value: 'typo', label: 'טעות הקלדה' }, { value: 'time', label: 'רגע לא נכון' }], value: 'bit', onChange: function (v) { f = v; go(); } });
     var NAMES = ['הדמיה על הקרקע', 'סכום ביקורת', 'כללי הגנה בלוויין'], T = NAMES.map(function (n, i) { return api.toggle({ label: n, value: false, onChange: function (v) { on[i] = v; go(); } }); }); api.button('לשלוח שוב', go);
     var say = L.say(api); api.note('הפקודה כאן היא מילה קצרה כדי שיהיה אפשר לראות אותה. פקודה אמיתית היא רצף של מספרים, והיא עוברת עוד בדיקות. סכום הביקורת כאן הוא סכום כל האותיות, חלקי 256, השארית.');
@@ -85,7 +85,7 @@
      3. Two days of pictures: what is taken against what comes down.
      ===================================================================================== */
   var CAP = 1000; Campus.sim('t6-plan', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), mins = 15, st = 1, z = 3, at = 14, memo = {};
+    var C = api.colors, cv = L.canvas(api, 0.62), mins = 15, st = 1, z = 3, at = 14, memo = {};
     var s = api.slider({ label: 'צילום בכל הקפה', min: 0, max: 35, step: 1, value: 15, digits: 0, unit: ' דקות', onInput: function (v) { mins = v; } });
     var c = api.choice({ label: 'תחנות', options: [{ value: '1', label: 'סבאלברד' }, { value: '2', label: 'שני קטבים' }], value: '1', onChange: function (v) { st = +v; } });
     var d = api.choice({ label: 'דחיסה', options: [{ value: '3', label: 'פי 3' }, { value: '6', label: 'פי 6' }], value: '3', onChange: function (v) { z = +v; } });
@@ -114,7 +114,7 @@
      4. A satellite that tumbles: which antenna, and how slowly to speak.
      ===================================================================================== */
   Campus.sim('t6-silent', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), how = 'dish', b = 4e8, t = 6, SPIN = 4, AX = S.unit([0.45, 1, 0.3]), TO = S.apply(S.turn(AX, 98), S.apply(S.turn([1, 0, 0], 1.2), [0, 0, 1]));
+    var C = api.colors, cv = L.canvas(api, 0.62), how = 'dish', b = 4e8, t = 6, SPIN = 4, AX = S.unit([0.45, 1, 0.3]), TO = S.apply(S.turn(AX, 98), S.apply(S.turn([1, 0, 0], 1.2), [0, 0, 1]));
     var s = L.log(api, { label: 'קצב', min: 1000, max: 4e8, value: 4e8, format: function (v) { return N.rate(v); }, onInput: function (v) { b = v; } });
     var c = api.choice({ label: 'האנטנה', options: [{ value: 'dish', label: 'צלחת' }, { value: 'one', label: 'רחבה אחת' }, { value: 'two', label: 'שתי רחבות' }], value: 'dish', onChange: function (v) { how = v; } });
     var say = L.say(api), view = L.view(api, cv, { yaw: 34, pitch: 20, dist: 8.6, fov: 38, at: [0.4, -0.3, 0.3], min: -20, max: 70 }); api.note('הלוויין מתהפך סיבוב שלם ב-90 שניות, 10 מעלות מעל האופק של התחנה, עם משדר של 10 ואט. שתי אנטנות רחבות מביטות לשני צדדים הפוכים, וכל אחת מקבלת חצי מההספק. הגוף עצמו חוסם כל אנטנה מאחור.');

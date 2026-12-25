@@ -57,6 +57,7 @@
     var out = api.readout();
     api.note('הציר של ההיסטוגרמה: מ-0, שחור, משמאל, עד 255, לבן, מימין, כמו הפס האפור שמתחתיו. גובה העמודה: כמה פיקסלים יש בערך הזה. הסמן מסמן בצהוב את הפיקסלים שערכם קרוב לערך שלו, עד 4 לכל כיוון.');
     api.onState(function (s) { if (s.img) kind.set(s.img); if (s.v != null) val = s.v; });
+    api.keeps(function () { return val; }, function (v) { val = v; });
     var hand = api.grab(cv, [{ color: C.you, r: 16,
       at: function () { var P = histLayout(cv, N).P; return [P.X(val + 0.5), P.b.y1 + 5]; },
       hit: function (x, y) { var P = histLayout(cv, N).P; return y > P.b.y0 - 8 && y < P.b.y1 + 22 ? Math.abs(x - P.X(val + 0.5)) : 1e9; },
@@ -167,6 +168,7 @@
     var out = api.readout();
     api.note('הקו הצהוב בגרף העליון הוא ההיסטוגרמה המצטברת: בכל ערך, כמה מהפיקסלים כהים ממנו או שווים לו, מ-0% למטה עד 100% למעלה. ההשוואה משתמשת בה כמיפוי: מי שכהה מ-30% מהפיקסלים מקבל 30% מהדרך ל-255.');
     api.onState(function (s) { if (s.img) kind.set(s.img); if (s.show) show.set(s.show); if (s.v != null) pv = s.v; });
+    api.keeps(function () { return pv; }, function (v) { pv = v; });
     var hand = api.grab(cv, [{ color: C.you,
       at: function () { var M = H.axes(twoPlots(cv, N).P1, [0, 256], [0, 255]); return [M.X(pv + 0.5), M.Y(equalize(kind.value).T[pv])]; },
       set: function (x) { var M = H.axes(twoPlots(cv, N).P1, [0, 256], [0, 255]); pv = K.clamp(Math.floor(M.vx(x)), 0, 255); } }], { hint: 'גררו את הנקודה על העקומה' });

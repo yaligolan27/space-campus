@@ -128,6 +128,7 @@
     function go(k) { var q = MIS[k]; pt.P = q[1]; pt.T = q[2]; d.set(q[3]); api.redraw(); }
     api.note('הצבע הוא המקור הקל ביותר, לפי מסות גסות של מערכת שלמה. שני הצירים בסולם לוגריתמי. המפה לא יודעת מחיר, זמינות ובטיחות: פלוטוניום נדיר, ולכן גם חלליות ליד צדק טסות עם לוחות.');
     api.onState(function (s) { if (s.k) { mc.set(s.k); go(s.k); } if (s.d) d.set(s.d); });
+    api.keeps(function () { return pt; }, function (v) { pt = v; });
     function box() { return { x0: 62, x1: cv.w - 10, y0: 12, y1: cv.h - H.foot(cv.w), xmin: 0.1, xmax: 438300, ymin: 0.01, ymax: 100, xlog: true, ylog: true }; }
     var paint = api.grab(cv, [{ at: function () { var P = H.plot(box()); return [P.X(pt.T), P.Y(pt.P)]; }, set: function (x, y) { var P = H.plot(box()); pt.T = P.XI(x); pt.P = P.YI(y); }, r: 24 }], { hint: 'גררו את המשימה' });
     api.onDraw(function () {
@@ -169,6 +170,7 @@
     var say = H.say(api.readout());
     api.note('מימין הנתונים, משמאל מה שיצא מהם. לחצו על משבצת כדי לראות מה היא קבעה. בפרק עיגלנו את הלוחות ל-2 מ"ר ואת הסוללה ל-800 ואט-שעה.');
     api.onState(function (s) { if (s.c) cc.set(s.c); hi = s.hi || null; });
+    api.keeps(function () { return hi; }, function (v) { hi = v; });
     api.drag(cv, { low: true, start: function (x, y) { for (var k in box) { var b = box[k]; if (x > b[0] && x < b[0] + b[2] && y > b[1] && y < b[1] + b[3]) { hi = hi === k ? null : k; break; } } return false; } });
     H.alive(api, function (dt) { t += dt; var q = design(CASE[cs][1]), k; for (k in q) now[k] += Math.abs(q[k] - now[k]) < 0.002 * q[k] ? q[k] - now[k] : (q[k] - now[k]) * Math.min(1, dt * 4); });
     var TXT = {

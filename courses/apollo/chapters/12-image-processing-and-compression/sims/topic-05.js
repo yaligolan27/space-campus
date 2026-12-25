@@ -59,6 +59,7 @@
     var out = api.readout();
     api.note('כאן הצבעים הם צבעי הנתונים: התמונה בצבעים אמיתיים. בכל צד, אחד משני החלקים של התמונה נשמר גס יותר: כל ריבוע מקבל ערך אחד, הממוצע שלו. הבהירות היא Y, והצבע הוא שני הפרשי הצבע Cb ו-Cr, כמו ב-JPEG.');
     api.onState(function (s) { if (s.f) fac.set(s.f); if (s.split != null) split = s.split; if (s.orig != null) orig.set(s.orig); });
+    api.keeps(function () { return split; }, function (v) { split = v; });
     function lay() { var w = cv.w, h = cv.h; return { w: w, h: h, I: H.fit(8, 26, w - 16, h - 34) }; }
     var hand = api.grab(cv, [{ color: C.you, r: 20,
       at: function () { var I = lay().I; return [I.x + split * I.w, I.y + I.h / 2]; },
@@ -94,6 +95,7 @@
     var out = api.readout();
     api.note('המקדם בפינה השמאלית העליונה הוא הממוצע של הבלוק; ימינה ולמטה, דוגמאות שמשתנות מהר יותר. כחול: מקדם חיובי, ורוד: שלילי, ובהיר יותר: גדול יותר; כשיש מקום, הגודל כתוב במשבצת. המקדמים נשמרים לפי סדר הזיגזג, מהדוגמאות האיטיות למהירות. בגרף: הגודל של 64 המקדמים לפי אותו סדר.');
     api.onState(function (s) { if (s.bx != null) { bx = s.bx; by = s.by; } if (s.n != null) keep.set(s.n); });
+    api.keeps(function () { return [bx, by]; }, function (v) { bx = v[0]; by = v[1]; });
     function lay() {
       var w = cv.w, h = cv.h, I, Bo, Br, Gc, P, gs;
       if (N) {
@@ -280,7 +282,7 @@
       ctx.clearRect(0, 0, g.w, g.h);
       H.frame(ctx, P, C);
       [0, 500, 1000, 1500, 2000, 2500].forEach(function (v) { K.line(ctx, b.x0, P.Y(v), b.x1, P.Y(v), C.line, 1, [2, 4]); K.text(ctx, fmt(v), b.x0 - 6, P.Y(v), C.muted, K.NUMS, 'right'); });
-      K.text(ctx, 'גיגה-ביט בהקפה', b.x0, b.y0 - 14, C.muted, K.SMALL, 'left', true);
+      K.text(ctx, 'גיגה-ביט בהקפה', b.x1, b.y0 - 14, C.muted, K.SMALL, 'right', true);
       var cols = [[raw, C.b, 'מהמצלמה'], [comp, C.you, 'אחרי דחיסה'], [cap, C.c, 'אפשר להוריד']];
       cols.forEach(function (cc, i) {
         var c = colX(P, i), y = P.Y(Math.min(YMAX, cc[0] / 1e9));
@@ -333,9 +335,9 @@
     api.onState(function (s) { if (s.m != null) mc.set(s.m); if (s.link != null) link.set(s.link); });
     var PER = H.S2_DOWN * 60 / 1e9;          // Gbit downlinked in one minute of contact
     function lay() {
-      var w = cv.w, h = cv.h, x0 = N ? 46 : 56, x1 = w - 10, top = N ? 86 : 60, mid = N ? h * 0.56 : h * 0.5;
+      var w = cv.w, h = cv.h, x0 = N ? 46 : 56, x1 = w - 10, low = cv.low, top = N ? 86 : low ? 46 : 60, mid = N ? h * 0.56 : low ? 106 : h * 0.5;
       var A = H.axes({ x0: x0, y0: top, x1: x1, y1: mid }, [0, 14], [0, 1300]);
-      var B = H.axes({ x0: x0, y0: mid + 46, x1: x1, y1: h - (N ? 40 : 52) }, [0, 42], [0, 2700]);
+      var B = H.axes({ x0: x0, y0: mid + (low ? 38 : 46), x1: x1, y1: h - (N ? 40 : low ? 26 : 52) }, [0, 42], [0, 2700]);
       return { w: w, h: h, A: A, B: B };
     }
     function run(r, L) {

@@ -238,6 +238,7 @@
     var out = api.readout();
     api.note('שדה אחיד: לכל התאים אותה בהירות ממוצעת. בכל תא כמה מפזרים באותה עוצמה ובפאזה אקראית. מבט נוסף מדומה כאן בתאים שכנים, ממוצע של בלוק של תאים: כך עובד גם ריבוי מבטים אמיתי, שמחלק את המפתח הסינתטי לחלקים.');
     api.onState(function (s) { if (s.L != null) lk.set(LOOKS.indexOf(s.L) >= 0 ? LOOKS.indexOf(s.L) : 0); if (s.N != null) ns.set(s.N); });
+    api.keeps(function () { return [seed, turn]; }, function (v) { seed = v[0]; turn = v[1]; });
     function phases() {                                  // phases[r][c] = array of N phases, from the seed
       var rnd = H.rng(seed), N = ns.value, P = [], r, c, k;
       for (r = 0; r < FR; r++) { P.push([]); for (c = 0; c < FC; c++) { var a = []; for (k = 0; k < N; k++) a.push(rnd() * TAU); P[r].push(a); } }

@@ -83,8 +83,10 @@
       for (e = lo; e <= hi; e += 2) { K.line(ctx, lx - 4, Y(Math.pow(10, e)), lx, Y(Math.pow(10, e)), C.muted, 1); K.text(ctx, X.pow10(e), lx - 7, Y(Math.pow(10, e)), C.muted, '600 11px "Noto Sans Hebrew", sans-serif', 'right'); }
       K.text(ctx, 'ג\'אול', lx - 16, ly - 10, C.muted, K.SMALL, 'center', true);
       LADDER.forEach(function (r) { K.line(ctx, lx, Y(r[0]), lx + 14, Y(r[0]), C.a, 1.5); K.text(ctx, r[1], lx + 20, Y(r[0]), C.a, K.SMALL, 'left', true); });
-      var ey = Y(E), ex = w - 14;
-      K.line(ctx, lx, ey, ex, ey, C.you + '99', 1.5, [5, 4]); K.sat(ctx, lx, ey, C);
+      var ey = Y(E), ex = w - 14, from = lx;
+      /* the line of the grain never crosses the name of a step it is near: it goes on after it */
+      ctx.font = K.SMALL; LADDER.forEach(function (r) { if (Math.abs(Y(r[0]) - ey) < 10) from = Math.max(from, lx + 28 + ctx.measureText(r[1]).width); });
+      K.line(ctx, from, ey, ex, ey, C.you + '99', 1.5, [5, 4]); K.sat(ctx, lx, ey, C);
       K.tag(ctx, enTxt(E), ex, ey - 13 < ly ? ey + 13 : ey - 13, C.you, K.SMALL, 'right', true);
       hand.paint(ctx);
       out.set('כדור אלומיניום בקוטר <b>' + sizeTxt(d) + '</b> שוקל <b>' + massTxt(M.mass(d)) + '</b>. במהירות של <b>' + v + ' ק"מ בשנייה</b> יש לו אנרגיה של <b>' + enTxt(E) + '</b>: ' + like(E) + '.');
@@ -104,8 +106,8 @@
        main square, from 1 cm up in the enlarged corner, so api.nearest looks for the size whose corner lands under the finger. */
     function boxes() {
       var w = cv.w, hh = cv.h, nar = w < 480, S = nar ? Math.min(w - 24, hh * 0.52) : Math.min(hh - 44, w * 0.42), x0 = nar ? (w - S) / 2 : 14, y0 = 26;
-      var S2 = nar ? Math.min(w * 0.42, hh - S - 96) : Math.min(hh * 0.5, w * 0.24);
-      return { S: S, x0: x0, y0: y0, S2: S2, x2: nar ? 14 : x0 + S + 50, y2: nar ? y0 + S + 46 : hh - S2 - 18 };
+      var S2 = nar ? Math.min(w * 0.42, hh - S - 96) : Math.min(hh * 0.5, w * (cv.low ? 0.19 : 0.24));      /* in a low place the list of colours needs the rest of the width */
+      return { S: S, x0: x0, y0: y0, S2: S2, x2: nar ? 14 : x0 + S + (cv.low ? 24 : 50), y2: nar ? y0 + S + 46 : hh - S2 - 18 };
     }
     function corner(dd) {
       var b = boxes(), N = M.count(dd), s;

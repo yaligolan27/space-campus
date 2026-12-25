@@ -36,6 +36,7 @@
     var out = api.readout();
     api.note('המקלט מודד זמני הגעה בשעון שלו, ששונה מהשעון של המשדרים ב"היסט" שאינו ידוע לו. כאן המשדרים על הקרקע, במישור, וכל השאר מדויק; ההיסט האמיתי מוגרל מחדש בכפתור "שעון חדש".');
     api.onState(function (s) { if (s.bias != null) bias = s.bias; if (s.g != null) g.set(s.g); });
+    api.keeps(function () { return bias; }, function (v) { bias = v; });
     var F = null;
     function lay() { F = fit(cv, AREA.w, AREA.h, K.narrow() ? 12 : 20); return F; }
     function pr(k) { return H.dist(P, T[k]) + bias * KM_US; }                                   // km, what the receiver measures
@@ -83,6 +84,7 @@
     var out = api.readout();
     api.note('כל צעד מניח שהניחוש קרוב, מחשב כמה כל מרחק מחושב שונה מהמדוד, ומתקן את שלושת הנעלמים יחד (שיטת ניוטון, בקירוב של קווים ישרים). המעגלים מצוירים עם היסט השעון של הניחוש הנוכחי.');
     api.onState(function (s) { if (s.g) reset(s.g.concat([0])); });
+    api.keeps(function () { return [G0, trail]; }, function (v) { G0 = v[0]; trail = v[1]; });
     var F = null;
     function lay() { F = fit(cv, AREA.w, AREA.h, K.narrow() ? 12 : 20); return F; }
     var hand = api.grab(cv, [{ color: C.you, r: 18,
@@ -126,7 +128,7 @@
     var Pl = null;
     function lay() {
       var w = cv.w, h = cv.h, nar = w < 480;
-      Pl = H.plot({ x0: nar ? 44 : 64, x1: w - (nar ? 14 : 24), y0: 16, y1: h - (nar ? 46 : 40), xmin: 200, xmax: 40000, ymin: -35, ymax: 55, xlog: true });
+      Pl = H.plot({ x0: nar ? 44 : 64, x1: w - (nar ? 14 : 24), y0: 16, y1: h - (nar ? 46 : 40), xmin: 200, xmax: 40000, ymin: -35, ymax: cv.low ? 68 : 55, xlog: true });      /* in a low place there is room over the curves for the name of the geostationary orbit */
       Pl.o = { x0: nar ? 44 : 64, x1: w - (nar ? 14 : 24), y0: 16, y1: h - (nar ? 46 : 40) }; Pl.nar = nar;
       return Pl;
     }
@@ -151,7 +153,7 @@
       for (k = 0; k <= 200; k++) { x = 200 * Math.pow(200, k / 200); gr.push([P.X(x), P.Y(relGR(x))]); sr.push([P.X(x), P.Y(relSR(x))]); net.push([P.X(x), P.Y(relGR(x) + relSR(x))]); }
       H.curve(ctx, gr, C.c, 1.8, [5, 4]); H.curve(ctx, sr, C.b, 1.8, [5, 4]); H.curve(ctx, net, C.a, 2.8);
       MARKS.forEach(function (m) {
-        var xx = P.X(m.h), yy = P.Y(relGR(m.h) + relSR(m.h)), pos = { 420: [0, -13, 'center'], 20200: [-6, 15, 'right'], 23222: [6, 15, 'left'], 35786: [-8, -2, 'right'] }[m.h];
+        var xx = P.X(m.h), yy = P.Y(relGR(m.h) + relSR(m.h)), pos = { 420: [0, -13, 'center'], 20200: [-6, 15, 'right'], 23222: [6, 15, 'left'], 35786: cv.low ? [4, P.Y(relGR(m.h)) - yy - 13, 'right'] : [-8, -2, 'right'] }[m.h];
         K.dot(ctx, xx, yy, 3.5, C.text);
         if (!nar || m.h !== 23222) K.text(ctx, m.he, xx + pos[0], yy + pos[1], C.muted, K.SMALL, pos[2], true);
       });

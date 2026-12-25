@@ -9,7 +9,7 @@
      1. A rod with current in the field of the Earth: the torque is square to both.
      ===================================================================================== */
   Campus.sim('t5-rod', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), rod = 'y', BF = 30e-6, AX = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
+    var C = api.colors, cv = L.canvas(api, 0.62), rod = 'y', BF = 30e-6, AX = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
     var a = api.slider({ label: 'כיוון השדה', min: 0, max: 180, step: 1, value: 35, digits: 0, unit: '°' });
     var rc = api.choice({ label: 'המוט שעובד', options: [{ value: 'x', label: 'לאורך הטיסה' }, { value: 'y', label: 'לאורך הכנפיים' }, { value: 'z', label: 'אל הקרקע' }], value: rod, onChange: function (v) { rod = v; } });
     var i = api.slider({ label: 'הזרם במוט', min: -100, max: 100, step: 5, value: 100, digits: 0, unit: '%' });
@@ -45,7 +45,7 @@
     } return { h: out, done: done };
   };
   Campus.sim('t5-dump', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), run = false, cache = {}, SPAN = 200;
+    var C = api.colors, cv = L.canvas(api, 0.6), run = false, cache = {}, SPAN = 200;
     var q = api.slider({ label: 'כוח המגנטים', min: 4, max: 40, step: 1, value: 30, digits: 0, unit: 'אמפר·מ²' });
     var t = api.slider({ label: 'דקות', min: 0, max: SPAN, step: 1, value: 25, digits: 0, unit: '', onInput: function () { run = false; } });
     api.button('להריץ', function () { t.set(0); run = !L.STILL; if (!run) t.set(SPAN); });
@@ -78,7 +78,7 @@
      3. The same work with thrusters: a tank that grows.
      ===================================================================================== */
   Campus.sim('t5-fuel', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), who = 'thr', now = null, G0 = 9.81;
+    var C = api.colors, cv = L.canvas(api, 0.6), who = 'thr', now = null, G0 = 9.81;
     var n = api.slider({ label: 'סיבובים ביום', min: 0, max: 60, step: 1, value: 40, digits: 0, unit: '' });
     var y = api.slider({ label: 'שנים', min: 1, max: 10, step: 1, value: 7, digits: 0, unit: '' });
     var wc = api.choice({ label: 'מי מסובב', options: [{ value: 'thr', label: 'רק נחירים' }, { value: 'mix', label: 'גלגלים, ופורקים בנחירים' }, { value: 'mag', label: 'גלגלים, ופורקים במגנטים' }], value: who, onChange: function (v) { who = v; } });
@@ -105,7 +105,7 @@
      4. A wheel at full speed, tilted by a small motor.
      ===================================================================================== */
   Campus.sim('t5-cmg', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), g = 0, dir = 1, spin = 0;
+    var C = api.colors, cv = L.canvas(api, 0.6), g = 0, dir = 1, spin = 0;
     var w = api.slider({ label: 'קצב ההטיה', min: 0, max: 60, step: 1, value: 20, digits: 0, format: function (v) { return K.fmt(v) + '°'; }, unit: 'לשנייה' });
     var say = L.say(api), view = L.view(api, cv, { yaw: 40, pitch: 24, dist: 5.2, fov: 34, at: [0, 0, 0] });
     api.note('הגלגל של הלוויין שלנו, תמיד במהירות המלאה, על מסגרת שמנוע קטן מטה. המומנט הוא התנע הזוויתי של הגלגל כפול קצב ההטיה.');
@@ -132,7 +132,7 @@
      5. A boom, and gravity holds it upright.
      ===================================================================================== */
   Campus.sim('t5-boom', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), damp = false, th = 40, T = 0, N0 = 2 * Math.PI / 98.6, TIP = 5, tr = [];
+    var C = api.colors, cv = L.canvas(api, 0.6), damp = false, th = 40, T = 0, N0 = 2 * Math.PI / 98.6, TIP = 5, tr = [];
     var l = api.slider({ label: 'אורך המוט', min: 0, max: 20, step: 1, value: 10, digits: 0, unit: 'מטר', onInput: reset });
     var dc = api.toggle({ label: 'משכך', value: false, onChange: function (v) { damp = v; reset(); } });
     var say = L.say(api), view = L.view(api, cv, { yaw: 90, pitch: 8, dist: 30, fov: 34, at: [0, 0, 1.2], min: -5, max: 40 });

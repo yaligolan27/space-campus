@@ -18,7 +18,7 @@
      1. A pulse, a wait, and an opposite pulse.
      ===================================================================================== */
   Campus.sim('t2-turn', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.56), F = 1, ARM = 0.38, END = 60, t = END, run = false, shape = 'open';
+    var C = api.colors, cv = L.canvas(api, 0.56), F = 1, ARM = 0.38, END = 60, t = END, run = false, shape = 'open';
     var p = api.slider({ label: 'אורך הפעימה', min: 1, max: 10, step: 0.5, value: 5, digits: 1, unit: 'שניות', onInput: go });
     var b = api.slider({ label: 'מתי בולמים', min: 0, max: 55, step: 1, value: 0, format: function (v) { return v < 1 ? 'לא בולמים' : 'שנייה ' + K.fmt(v); }, onInput: go });
     var wc = api.choice({ label: 'הכנפיים', options: [{ value: 'open', label: 'פרושות' }, { value: 'fold', label: 'מקופלות' }], value: shape, onChange: function (v) { shape = v; go(); } });
@@ -62,7 +62,7 @@
      2. The same angular momentum, another shape.
      ===================================================================================== */
   Campus.sim('t2-skater', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.56), a = 0, W0 = 3 * 6;      /* 3 turns a minute, in degrees a second, with the wings folded */
+    var C = api.colors, cv = L.canvas(api, 0.56), a = 0, W0 = 3 * 6;      /* 3 turns a minute, in degrees a second, with the wings folded */
     var u = api.slider({ label: 'הכנפיים פרושות', min: 0, max: 100, step: 1, value: 0, digits: 0, unit: '%' });
     var say = L.say(api), view = L.view(api, cv, { yaw: 60, pitch: 38, dist: 7.4, fov: 34, at: [0, 0, 0] });
     api.note('הלוויין אחרי ההפרדה מהמשגר, מסתובב שלושה סיבובים בדקה. אין עליו שום כוח מבחוץ. פתיחת הכנפיים מרחיקה מסה מהציר.');
@@ -87,7 +87,7 @@
      3. A wheel turns one way, the body turns the other way.
      ===================================================================================== */
   Campus.sim('t2-wheel', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.56), body = 0, wh = 0;
+    var C = api.colors, cv = L.canvas(api, 0.56), body = 0, wh = 0;
     var w = api.slider({ label: 'מהירות הגלגל', min: -6000, max: 6000, step: 100, value: 3000, digits: 0, unit: 'סל"ד' });
     api.button('לעצור את הגלגל', function () { w.set(0); }); var bz = api.button('לאפס את הזווית', function () { body = 0; });
     var say = L.say(api), view = L.view(api, cv, { yaw: 58, pitch: 40, dist: 5.9, fov: 34, at: [0, 0, 0] });
@@ -120,7 +120,7 @@
      ===================================================================================== */
   var SHAPE = { rod: { ia: 1, it: 9.5, name: 'מוט ארוך' }, disc: { ia: 1.8, it: 1, name: 'דיסק שטוח' } };
   Campus.sim('t2-spin', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), kind = 'rod', ph = 0, ps = 0, trail = [], held = false;
+    var C = api.colors, cv = L.canvas(api, 0.6), kind = 'rod', ph = 0, ps = 0, trail = [], held = false;
     var kc = api.choice({ label: 'הצורה', options: [{ value: 'rod', label: 'מוט ארוך' }, { value: 'disc', label: 'דיסק שטוח' }], value: kind, onChange: function (v) { kind = v; trail = []; held = false; m.set(0); } });
     var m = api.slider({ label: 'זמן מתחילת הסחרור', min: 0, max: 100, step: 1, value: 0, digits: 0, unit: 'דקות', onInput: function () { held = true; trail = []; } });
     var say = L.say(api), view = L.view(api, cv, { yaw: 25, pitch: 16, dist: 7.4, fov: 34, at: [0, 0, 0] });
@@ -170,7 +170,7 @@
     mag: function (h) { return 1 * 46e-6 * Math.pow((6371 + 700) / (6371 + h), 3); }
   };
   Campus.sim('t2-dist', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), N = [['mag', 'מגנטיות שנשארה בגוף', '#e97a9b'], ['air', 'אוויר דליל', '#6aa9e9'], ['sun', 'אור השמש', '#ffcf6b'], ['grav', 'הפרש הכבידה', '#7ccf9b']];
+    var C = api.colors, cv = L.canvas(api, 0.6), N = [['mag', 'מגנטיות שנשארה בגוף', '#e97a9b'], ['air', 'אוויר דליל', '#6aa9e9'], ['sun', 'אור השמש', '#ffcf6b'], ['grav', 'הפרש הכבידה', '#7ccf9b']];
     var h = L.log(api, { label: 'גובה', min: 200, max: 36000, value: 700, unit: 'ק"מ', format: function (v) { return K.fmt(v); } });
     var say = L.say(api);
     api.note('חישוב ללוויין שלנו: שטח של 3 מטר רבוע, מרכז הלחץ במרחק 20 ס"מ ממרכז המסה, ומגנטיות שארית של אמפר-מטר רבוע אחד. שני הצירים קופצים פי עשרה.');

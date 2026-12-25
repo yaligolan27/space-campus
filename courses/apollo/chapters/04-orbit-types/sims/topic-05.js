@@ -55,28 +55,30 @@
       return cache;
     }
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, slim = w < 520, c = compute(), mw = Math.min(w, (h - (slim ? 130 : 92)) * 2), mh = mw / 2, x0 = (w - mw) / 2, k, r, p;
+      /* in a low place the map stands under the 2D/3D switch, and the ruler beside it */
+      var ctx = cv.ctx, w = cv.w, h = cv.h, low = cv.low, slim = low || w < 520, c = compute(), mw = low ? w * 0.47 : Math.min(w, (h - (slim ? 130 : 92)) * 2), mh = mw / 2, x0 = low ? 4 : (w - mw) / 2, k, r, p,
+        my = low ? V.is3d ? 58 : 72 : 0, ly = low ? h - 14 : mh + 13;
       var LEG = [[C.you, 'ההקפה הראשונה'], [C.a, 'יום 1'], [C.c, 'יום 2']];
       ctx.clearRect(0, 0, w, h);
-      var M = V.map(K, ctx, x0, 0, mw, mh, C, { dim: true });
+      var M = V.map(K, ctx, x0, my, mw, low && V.is3d ? h - 86 : mh, C, { dim: true });
       M.track(c.d2, C.c + '77', 1); M.track(c.d1, C.a + 'bb', 1.2); M.track(c.first, C.you, 2.5);
       p = K.sub(c.o, (t % 1) * c.S.Tn); M.sat(p[0], p[1], alt.value, function (x, y, behind) { K.sat(ctx, x, y, C, behind ? C.you + '88' : C.you, 4); });
       if (slim) {                                                                          // a narrow screen: the legend goes under the map, in one row
         var lx = x0 + mw - 2;
         LEG.forEach(function (q) {
-          ctx.save(); ctx.fillStyle = q[0]; ctx.fillRect(lx - 10, mh + 8, 10, 10); ctx.font = K.SMALL; var tw = ctx.measureText(q[1]).width; ctx.restore();
-          K.text(ctx, q[1], lx - 15, mh + 13, C.muted, K.SMALL, 'right', true); lx -= tw + 30;
+          ctx.save(); ctx.fillStyle = q[0]; ctx.fillRect(lx - 10, ly - 5, 10, 10); ctx.font = K.SMALL; var tw = ctx.measureText(q[1]).width; ctx.restore();
+          K.text(ctx, q[1], lx - 15, ly, C.muted, K.SMALL, 'right', true); lx -= tw + 30;
         });
       } else {
         ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(x0 + mw - 132, mh - 64, 128, 60); ctx.restore();
         K.legend(ctx, LEG, x0 + mw - 10, mh - 52, C, K.SMALL);
       }
       /* the ruler: daily returns relative to the first track */
-      var by = mh + (slim ? 82 : 44), bx = x0 + 30, bw = mw - 60, HALF = 1500, last = c.lock ? c.lock.d : MAX_DAYS, LEVELS = slim ? 3 : 2;
+      var by = low ? h * 0.52 : mh + (slim ? 82 : 44), bx = low ? x0 + mw + 28 : x0 + 30, bw = low ? w - bx - 16 : mw - 60, HALF = 1500, last = c.lock ? c.lock.d : MAX_DAYS, LEVELS = slim ? 3 : 2;
       function X(km) { return bx + bw / 2 + km / HALF * bw / 2; }
       K.line(ctx, bx, by, bx + bw, by, C.line, 1.5);
       for (k = -1500; k <= 1500; k += 500) { K.line(ctx, X(k), by, X(k), by + 5, C.muted, 1); if (!slim || k % 1000 === 0) K.text(ctx, (k > 0 ? '+' : '') + fmt(k), X(k), by + 16, C.muted, K.NUMS); }
-      K.text(ctx, slim ? 'כל קו הוא יום. המרחק מהעקבה הראשונה, בק"מ' : 'כל קו הוא יום. המרחק מהעקבה הראשונה לאורך קו המשווה, בק"מ', x0 + mw / 2, by + 34, C.muted, K.SMALL, 'center', true);
+      K.text(ctx, slim ? 'כל קו הוא יום. המרחק מהעקבה הראשונה, בק"מ' : 'כל קו הוא יום. המרחק מהעקבה הראשונה לאורך קו המשווה, בק"מ', bx + bw / 2, by + 34, C.muted, K.SMALL, 'center', true);
       K.line(ctx, X(0), by - 30, X(0), by + 5, C.you, 2.5);
       var shown = c.ret.slice(0, last).filter(function (q) { return Math.abs(q.miss) <= HALF; }).sort(function (q1, q2) { return q1.miss - q2.miss; });
       shown.forEach(function (q, rank) {                                                  // neighbours on the ruler get labels at different heights

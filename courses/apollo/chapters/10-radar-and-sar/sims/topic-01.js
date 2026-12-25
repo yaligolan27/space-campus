@@ -21,6 +21,7 @@
     api.onState(function (s) { if (s.R != null) { rng.set(s.R); clock = 0; paused = 0; } });
     function lay() {
       var w = cv.w, h = cv.h, nar = w < 480;
+      if (cv.low) return { x0: 70, x1: w - 40, gy: 82, ty: 46, t: { x0: 70, x1: w - 40, y: h - 42 } };
       return { x0: nar ? 40 : 70, x1: w - (nar ? 26 : 40), gy: h * (nar ? 0.4 : 0.44), ty: h * (nar ? 0.4 : 0.44) - (nar ? 34 : 40),
         t: { x0: nar ? 40 : 70, x1: w - (nar ? 26 : 40), y: h - (nar ? 76 : 44) } };
     }
@@ -151,6 +152,7 @@
     var tg = [[42, 55], [78, 200], [30, 300]];               // [range km, azimuth deg] of the three targets
     var lit = [0, 0, 0], ang = 0;                           // lit: time (s) since each target was last painted
     api.onState(function (s) { if (s.bw != null) bw.set(s.bw); if (s.omni != null) omni.set(!!s.omni); });
+    api.keeps(function () { return [tg, lit, ang]; }, function (v) { tg = v[0]; lit = v[1]; ang = v[2]; });
     function lay() { var w = cv.w, h = cv.h, nar = w < 480, R = Math.min(w * (nar ? 0.44 : 0.34), h / 2 - 22); return { cx: nar ? w / 2 : w * 0.4, cy: h / 2 + (nar ? 8 : 0), R: R }; }
     function xy(L, r, az) { return [L.cx + L.R * r / SCAN_RANGE * Math.sin(az * D2R), L.cy - L.R * r / SCAN_RANGE * Math.cos(az * D2R)]; }
     var hand = api.grab(cv, tg.map(function (t, i) {

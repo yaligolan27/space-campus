@@ -212,6 +212,7 @@
     var say = H.say(api.readout());
     api.note('הלוויין שלנו: 240 ואט, 35 דקות צל בכל הקפה. הלוח והסוללה גדלים בציור לפי מה שהמכשיר הנוסף דורש. לחצו על אחד החלקים.');
     api.onState(function (s) { if (s.m) { mode = s.m; mc.set(s.m); } if (s.add != null) add.set(s.add); hi = s.hi || null; });
+    api.keeps(function () { return hi; }, function (v) { hi = v; });
     api.drag(cv, { low: true, start: function (x, y) { var k, b; for (k in box) { b = box[k]; if (Math.abs(x - b[0]) < b[2] / 2 + 8 && Math.abs(y - b[1]) < b[3] / 2 + 8) { hi = hi === k ? null : k; break; } } return false; } });
     H.alive(api, function (dt) { t += dt; u = (u + dt / 14) % 1; });
     api.onDraw(function () {

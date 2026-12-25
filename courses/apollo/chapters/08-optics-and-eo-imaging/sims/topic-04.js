@@ -246,17 +246,18 @@
       var spot = H.diffGround(D, H.LAM_V * 1e-6, HREF), sig = H.blurSigma(D, H.LAM_V * 1e-6, HREF);
       var key = g + '|' + D;
       if (cache.k !== key) { cache.img = H.image({ gsd: g, blur: sig, e20: 0 }); cache.k = key; }
-      var img = cache.img, iw = Math.min(w - 16, (h - 84) * H.SCENE_W / H.SCENE_H), ih = iw * H.SCENE_H / H.SCENE_W, ix = (w - iw) / 2, iy = 6;
+      var img = cache.img, low = cv.low, iw = low ? Math.min(w - 138, (h - 12) * H.SCENE_W / H.SCENE_H) : Math.min(w - 16, (h - 84) * H.SCENE_W / H.SCENE_H), ih = iw * H.SCENE_H / H.SCENE_W, ix = low ? w - iw - 6 : (w - iw) / 2, iy = low ? (h - ih) / 2 : 6;
       ctx.clearRect(0, 0, w, h);
       H.drawGrey(ctx, img, ix, iy, iw, ih, 0.6);
-      /* bars: pixel length and spot diameter on the same scale */
-      var y0 = iy + ih + 16, sc = iw / H.SCENE_W, lx = ix;
+      /* bars: pixel length and spot diameter on the same scale. Under the picture, or beside it in a low place, each with its words under it */
+      var y0 = low ? h * 0.3 : iy + ih + 16, sc = iw / H.SCENE_W, lx = low ? 8 : ix;
       function bar(y, m, col, label) {
         ctx.save(); ctx.fillStyle = col; ctx.fillRect(lx, y - 4, Math.max(2, m * sc), 8); ctx.restore();
-        K.text(ctx, label + ': ' + H.len(m), lx + Math.max(2, m * sc) + 8, y, col, K.SMALL, 'left', true);
+        if (low) { K.text(ctx, label, lx, y + 17, col, K.SMALL, 'left', true); K.text(ctx, H.len(m), lx, y + 34, col, K.SMALL, 'left', true); }
+        else K.text(ctx, label + ': ' + H.len(m), lx + Math.max(2, m * sc) + 8, y, col, K.SMALL, 'left', true);
       }
       bar(y0, g, C.you, 'פיקסל');
-      bar(y0 + 20, spot, C.a, 'גבול העקיפה');
+      bar(y0 + (low ? 78 : 20), spot, C.a, 'גבול העקיפה');
       var r = spot / g, coarse = r > 1.6 ? 'spot' : r < 0.6 ? 'pix' : 'both';
       var verdict = coarse === 'spot' ? 'העקיפה גסה מהפיקסל, והיא שקובעת את החדות: פיקסל קטן יותר לא יוסיף פרט. רק מראה גדולה יותר תעזור.' :
         coarse === 'pix' ? 'הפיקסל גס מגבול העקיפה, והוא שקובע את החדות: חלק מהיכולת של המראה מתבזבז.' : 'הפיקסל וגבול העקיפה בערך באותו גודל: זה התכנון המקובל.';

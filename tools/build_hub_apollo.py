@@ -1145,6 +1145,7 @@ html.fill .dk-slide{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;gap:4px 3
 html.fill .dk-names,html.fill .dk-open{display:none}
 html.fill .dk-row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;min-width:0}
 html.fill .dk-line>.dk-row{flex:1 1 0}
+html.fill .ctl-val{flex:none;white-space:nowrap}      /* a number stays with its unit; it is the name beside it that breaks into lines */
 html.fill .dk-bar{display:flex;align-items:center;gap:8px;min-height:50px}
 html.fill .dk-words{flex:1 1 0;min-width:0;display:grid}
 html.fill .dk-words>*{grid-area:1/1;min-width:0}
@@ -1172,6 +1173,7 @@ html.cap:not(.full) .said .dk-note .dk-cap{display:block;color:var(--text);margi
 html.stage #stage{position:absolute;inset:0;overflow:hidden}
 html.stage figure.sim{position:absolute;inset:0;height:auto;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s}
 html.stage figure.sim.on{opacity:1;visibility:visible}
+html.stage figure.sim.swap{transition:none}      /* the other form of the same drawing, in a place that changed: at once */
 /* beside a text that is read a figure takes the room it needs, and no more: the drawing stands on its controls, and the two are one
    figure in the middle of the place (stand() in engine/campus.js) */
 @media(min-height:331px){
@@ -1186,7 +1188,7 @@ html.stage .sim-stage .grab-hint,html.stage .sim-stage .orbit-hint{position:abso
 html.stage figure.sim:has(.sim-controls :is(input,.sim-btn)) :is(.grab-hint,.orbit-hint){display:none}
 @media(max-width:480px){
   html.stage .sim-controls,html.fill .sim-controls{padding-inline:16px 6px}
-  html.fill .ctl{flex-wrap:nowrap}
+  html.fill .ctl{flex-wrap:nowrap;min-width:0}
   html.fill .ctl-name{flex:0 1 auto;font-size:14px;line-height:1.25}
   html.fill .ctl input[type=range]{min-width:96px}      /* a long name breaks into two lines, and the slider keeps a way to go */
   html.fill .sim-readout{font-size:15px}
@@ -1203,6 +1205,19 @@ html.stage figure.sim:has(.sim-controls :is(input,.sim-btn)) :is(.grab-hint,.orb
   html.full .dk-many .ctl:not(.on),html.full .dk-many .ctl-name{display:none}
   html.full .sim-stage{flex:1 0 max(190px,42vh)}      /* and the drawing is never less than this: on a low screen the controls under it roll */
   html.full .sim-controls{flex:0 1 auto;min-height:0;padding-bottom:18px}
+}
+/* the narrow places, a small phone and a phone on its side: a smaller number, and where there is height for it the name and the number
+   stand over the slider, which keeps its whole way */
+@media(max-width:374px){
+  html.stage .ctl{gap:8px}
+  html.stage .ctl-val{font-size:16px;min-width:64px}
+  html.stage .ctl input[type=range]{min-width:76px}
+}
+@media(max-width:330px),(max-width:374px) and (min-height:260px){
+  html.stage .ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px}
+  html.stage .ctl-name{max-width:none}
+  html.stage .ctl-val{grid-area:1/2;min-width:0}
+  html.stage .ctl input[type=range]{grid-area:2/1/auto/span 2;width:100%}
 }
 /* wide but low, in an article on a phone on its side: one line here too, or nothing is left for the drawing */
 @media(min-width:481px) and (max-height:330px){

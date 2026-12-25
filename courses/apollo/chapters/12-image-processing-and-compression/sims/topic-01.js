@@ -26,6 +26,7 @@
     var out = api.readout();
     api.note('הנוף סינתטי: שדות, נהר, כביש וכפר, 160 על 120 פיקסלים, שנבנו בקוד. כשהריבועים גדולים מספיק, המספר של כל פיקסל כתוב בתוכו. הקישו על ריבוע בהגדלה כדי לקרוא אותו.');
     api.onState(function (s) { if (s.x != null) pos.x = s.x; if (s.y != null) pos.y = s.y; sel = null; if (s.n != null) size.set(s.n); });
+    api.keeps(function () { return [pos, sel]; }, function (v) { pos = v[0]; sel = v[1]; });
     function lay() {
       var w = cv.w, h = cv.h, I, Z, zs;
       if (N) { I = H.fit(8, 8, w - 16, h * 0.42); zs = Math.min(w - 16, h - (I.y + I.h) - 26); Z = { x: (w - zs) / 2, y: I.y + I.h + 18, s: zs }; }
@@ -220,6 +221,7 @@
     var out = api.readout();
     api.note('ארבעה ערוצים: כחול, ירוק, אדום ואינפרה-אדום קרוב, כל אחד מטריצה של 160 על 120 מספרים. במצב "ערוץ אחד" הקישו על ערוץ כדי להציג אותו. כאן הצבעים בתמונה הם צבעי נתונים.');
     api.onState(function (s) { if (s.x != null) probe = [s.x, s.y]; if (s.band != null) band = s.band; if (s.view) view.set(s.view); });
+    api.keeps(function () { return [probe, band]; }, function (v) { probe = v[0]; band = v[1]; });
     /* which band goes to the screen's red, green and blue */
     function map() { var m = view.value; return m === 'true' ? [2, 1, 0] : m === 'false' ? [3, 2, 1] : [band, band, band]; }
     function lay() {

@@ -22,7 +22,7 @@ cd "$(dirname "$0")/.."
 MODE="${1:-all}"
 case "$MODE" in fast|browser|all) ;; *) echo "שימוש: scripts/site-check.sh [fast|browser|all]" >&2; exit 2 ;; esac
 # חלקי הדפדפן, בערך שווים באורך. אותה רשימה בדיוק כתובת ב-matrix של site-check.yml (fast בודק ששום חלק לא נשכח שם).
-PARTS="chapters-1 chapters-2 lessons screens pages maslul-learn maslul-campus maslul-system crawl db"
+PARTS="chapters-1 chapters-2 lessons sims screens pages maslul-learn maslul-campus maslul-system crawl db"
 PART="${2:-}"
 CRAWL_LEARNERS="newcomer,learner,owner"; CRAWL_COURSE="campus_commander,trainee"; CRAWL_STAFF="commander,admin"   # סוגי החשבונות של tools/e2e_crawl.mjs
 MASLUL_LEARN="4,4b,5,5b,5c,5d,5e,5f,5g,5h"; MASLUL_CAMPUS="1,2,2b,3,6,7,8,8b,9,9b,11,12"; MASLUL_SYSTEM="10,10b,10c,10d,10e"         # הסעיפים של tools/e2e_maslul.mjs
@@ -130,12 +130,14 @@ part_lessons() {
   node tools/e2e_guide.mjs --shots "$logs/guide" > "$logs/guide.log" 2>&1 || { cat "$logs/guide.log"; exit 1; }
   tail -1 "$logs/guide.log"
 
-  step "כל הדגמה, בכל מצב שהשיעור מראה אותה, בטלפון קטן ובמחשב: היא מופיעה, ואף מילה לא נחתכת בשוליים"
-  node tools/e2e_sims.mjs --shots "$logs/sims" > "$logs/sims.log" 2>&1 || { cat "$logs/sims.log"; exit 1; }
-  tail -1 "$logs/sims.log"
-
   step "מבחני החלקים"
   node tools/smoke_exam.js | last
+}
+
+part_sims() {
+  step "כל הדגמה, בכל מצב שהשיעור מראה אותה, בטלפון, בטלפון ששוכב על הצד ובמחשב: היא מופיעה, אף מילה לא נחתכת ולא עולה על אחרת"
+  node tools/e2e_sims.mjs --shots "$logs/sims" > "$logs/sims.log" 2>&1 || { cat "$logs/sims.log"; exit 1; }
+  tail -1 "$logs/sims.log"
 }
 
 part_screens() {

@@ -102,11 +102,14 @@
       var G = lastG = sky(ctx, cx, cy, R, C, 24, -8, true);
       G.path(K.ring3(inc.value, 0, 120), C.muted, 1.2, { rho: rho, back: C.muted + '55', dash: [4, 5] });
       G.path(Q.pts, C.you, 2, { vary: true, back: C.you + '44' });
-      for (k = 0; k < Q.nodes.length; k++) {
-        p = G.P(0, Q.nodes[k], rho);
+      /* crossings that are close to one another have only their numbers, and when all of them are in one place they have one name */
+      var N = Q.nodes.map(function (lon) { return G.P(0, lon, rho); }), gap = N.length > 2 && !N[0].hid && !N[2].hid ? Math.abs(N[2].x - N[0].x) : 99, num = nar || gap < 62;
+      for (k = 0; k < N.length; k++) {
+        p = N[k];
         if (p.hid) continue;
         K.dot(ctx, p.x, p.y, 5, k ? C.d : C.text);
-        K.tag(ctx, nar ? String(k) : k ? 'חצייה ' + k : 'התחלה', p.x, p.y + (k % 2 ? 19 : -19), k ? C.d : C.text, nar ? K.NUMS : K.SMALL, 'center', !nar);
+        if (gap < 14) { if (!k) K.tag(ctx, 'כל החציות כאן', p.x, p.y + 19, C.d, K.SMALL, 'center', true); }
+        else K.tag(ctx, num ? String(k) : k ? 'חצייה ' + k : 'התחלה', p.x, p.y + (k % 2 ? 19 : -19), k ? C.d : C.text, num ? K.NUMS : K.SMALL, 'center', !num);
       }
       var n = Math.floor((clock * 0.11) % 1 * (Q.pts.length - 1)), s = Q.pts[n]; p = G.P(s[0], s[1], s[2]);
       if (!p.hid) K.sat(ctx, p.x, p.y, C);

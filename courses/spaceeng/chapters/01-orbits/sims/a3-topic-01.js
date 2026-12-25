@@ -167,7 +167,7 @@
       K.head(ctx, b.x, b.y, Math.atan2(b.y - a.y, b.x - a.x), C.text, 8);
       /* Earth's own spin, for comparison: eastwards, which is to the right on the near side of the globe */
       var ay = d.gy - 6 + R * RING + 12;
-      if (ay < (d.stack ? d.my - 8 : h - 6)) {
+      if (!d.low && ay < (d.stack ? d.my - 8 : h - 6)) {
         K.arrow(ctx, d.gx - R * 0.5, ay, d.gx + R * 0.5, ay, C.a, 2.5);
         if (d.gr > 70) K.text(ctx, 'כדור הארץ מסתובב מזרחה', d.gx, ay + 14, C.a, F.sm, 'center', true);
       }

@@ -10,7 +10,7 @@
      ===================================================================================== */
   var OWN = { room: 290, good: 100, cold: 15 };
   Campus.sim('t3-noise', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), el = 40, own = 'good', t = 0, sun = false;
+    var C = api.colors, cv = L.canvas(api, 0.62), el = 40, own = 'good', t = 0, sun = false;
     var s = api.slider({ label: 'גובה מעל האופק', min: 0, max: 90, step: 1, value: 40, digits: 0, unit: '°', onInput: function (v) { el = v; } });
     var c = api.choice({ label: 'המקלט', options: [{ value: 'room', label: 'פשוט' }, { value: 'good', label: 'רגיש' }, { value: 'cold', label: 'מקורר בהליום' }], value: 'good', onChange: function (v) { own = v; } });
     var u = api.toggle({ label: 'השמש מאחורי הלוויין', value: false, onChange: function (v) { sun = v; } });
@@ -49,7 +49,7 @@
      2. Points that shake: noise turns one symbol into its neighbour.
      ===================================================================================== */
   Campus.sim('t3-dots', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), n = 4, e = 7, dots = [], sent = 0, bad = 0, dice = N.dice(77), acc = 0;
+    var C = api.colors, cv = L.canvas(api, 0.6), n = 4, e = 7, dots = [], sent = 0, bad = 0, dice = N.dice(77), acc = 0;
     var s = api.slider({ label: 'האות מעל הרעש', min: 0, max: 20, step: 0.5, value: 7, digits: 1, unit: ' דציבלים', onInput: function (v) { e = v; zero(); } });
     var c = api.choice({ label: 'מצבים של הגל', options: [{ value: '2', label: '2' }, { value: '4', label: '4' }, { value: '8', label: '8' }, { value: '16', label: '16' }], value: '4', onChange: function (v) { n = +v; zero(); } });
     var say = L.say(api); api.note('כל נקודה היא סמל אחד כמו שהתחנה מדדה אותו. הקווים הם הגבולות: מה שעבר גבול נקרא כסמל אחר. האות מעל הרעש נמדד לכל ביט, ולא לכל סמל.');
@@ -71,9 +71,9 @@
       function one(x) { return x < 1e-9 ? 'כמעט אפס' : '1 מכל ' + N.times(1 / x); }
       var X = R.x + (sm ? 12 : 22), W = R.w - (sm ? 24 : 40), y = R.y + (sm ? 12 : 40);
       if (sm) L.rows(ctx, X, y, W, [['ביט שגוי, בממוצע', one(p), p > 1e-2 ? C.d : p > 1e-5 ? C.b : C.c], ['ביטים בכל סמל', String(N.STATES[n]), C.text]], C, 24);
-      else {
-        L.rows(ctx, X, y, W, [['סמלים ששלחנו', K.fmt(sent), C.text], ['סמלים שנקראו לא נכון', K.fmt(bad), bad ? C.d : C.c], ['ביט שגוי, לפי החישוב', one(p), p > 1e-2 ? C.d : p > 1e-5 ? C.b : C.c]], C, 30);
-        var P = L.graph(ctx, { x: R.x + 2, y: R.y + R.h * 0.36, w: R.w - 14, h: R.h * 0.58 }, { x: [0, 20], y: [1e-7, 0.5], ylog: 1, xt: [0, 5, 10, 15, 20], yt: [1e-1, 1e-3, 1e-5, 1e-7], fy: function (v) { return '1/' + N.times(1 / v).replace(' מיליון', 'M'); }, xn: 'האות מעל הרעש, בדציבלים לביט', yn: 'ביטים שגויים', pad: [58, 26, 12, 38] }, C);
+      if (!sm || cv.low) {
+        if (!sm) L.rows(ctx, X, y, W, [['סמלים ששלחנו', K.fmt(sent), C.text], ['סמלים שנקראו לא נכון', K.fmt(bad), bad ? C.d : C.c], ['ביט שגוי, לפי החישוב', one(p), p > 1e-2 ? C.d : p > 1e-5 ? C.b : C.c]], C, 30);
+        var P = L.graph(ctx, sm ? { x: R.x + 2, y: R.y + 50, w: R.w - 8, h: R.h - 50 } : { x: R.x + 2, y: R.y + R.h * 0.36, w: R.w - 14, h: R.h * 0.58 }, { x: [0, 20], y: [1e-7, 0.5], ylog: 1, xt: [0, 5, 10, 15, 20], yt: [1e-1, 1e-3, 1e-5, 1e-7], fy: function (v) { return '1/' + N.times(1 / v).replace(' מיליון', 'M'); }, xn: 'האות מעל הרעש, בדציבלים לביט', yn: sm ? null : 'ביטים שגויים', pad: [58, sm ? 6 : 26, 12, 38] }, C);
         [2, 8, 16].forEach(function (m) { var on = m === n || (m === 2 && n === 4); L.curve(ctx, L.trace(P, function (x) { return N.wrong(m, x) < 1e-7 ? null : N.wrong(m, x); }, 0, 20, 90), on ? C.you : C.muted, on ? 2.6 : 1.4); }); K.dot(ctx, P.X(e), P.Y(p), 6, C.you);
       }
       say('עם ' + n + ' מצבים ו-' + K.fmt(e, e % 1 ? 1 : 0) + ' דציבלים לביט, שגוי בערך <b>' + (p < 1e-9 ? 'פחות מביט אחד מכל מיליארד' : 'ביט 1 מכל ' + N.times(1 / p)) + '</b>.');
@@ -85,7 +85,7 @@
      ===================================================================================== */
   var SHIPS = { sat: { name: 'הלוויין שלנו', c: 112.7, lo: 1e6, hi: 1e11, b: 4e8 }, voy: { name: 'Voyager 1', c: 27.5, lo: 1, hi: 1e5, b: 160 } };
   Campus.sim('t3-slow', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), who = 'voy', b = 5000, seed = 5;
+    var C = api.colors, cv = L.canvas(api, 0.6), who = 'voy', b = 5000, seed = 5;
     var s = api.slider({ label: 'קצב', min: 0, max: 100, step: 1, value: 74, format: function (v) { return N.rate(bit(v)); }, onInput: function (v) { b = bit(v); } });
     var c = api.choice({ label: 'מי משדר', options: [{ value: 'voy', label: 'Voyager 1' }, { value: 'sat', label: 'הלוויין שלנו' }], value: 'voy', onChange: function (v) { var u = pos(); who = v; b = bit(u); s.set(u); } });
     api.button('ביטים אחרים', function () { seed += 7; });
@@ -118,7 +118,7 @@
   function odd(b) { return [0, 1, 2].map(function (q) { var x = 0; b.forEach(function (v, i) { if (IN[i].indexOf(q) >= 0) x ^= v; }); return x; }); }
   function who(o) { if (!(o[0] | o[1] | o[2])) return -1; for (var i = 0; i < 7; i++) if ([0, 1, 2].every(function (q) { return (IN[i].indexOf(q) >= 0 ? 1 : 0) === o[q]; })) return i; return -1; }
   Campus.sim('t3-code', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), data = [1, 0, 1, 1], flip = [0, 0, 1, 0, 0, 0, 0], fixed = false, p = 0.02, spots = [], raw = null, pic = [null, null], made = -1, W = 132, H = 88;
+    var C = api.colors, cv = L.canvas(api, 0.6), data = [1, 0, 1, 1], flip = [0, 0, 1, 0, 0, 0, 0], fixed = false, p = 0.02, spots = [], raw = null, pic = [null, null], made = -1, W = 132, H = 88;
     var s = api.slider({ label: 'שגיאות בדרך', min: 0, max: 100, step: 1, value: 43, format: function (v) { return 'ביט 1 מכל ' + N.times(1 / prob(v)); }, onInput: function (v) { p = prob(v); } });
     api.button('לתקן', function () { fixed = true; }); api.button('להפוך ביט אקראי', function () { if (fixed) { flip = [0, 0, 0, 0, 0, 0, 0]; fixed = false; } var i = Math.floor(Math.random() * 7); flip[i] ^= 1; }); api.button('מילה חדשה', function () { data = data.map(function () { return Math.random() < 0.5 ? 0 : 1; }); flip = [0, 0, 0, 0, 0, 0, 0]; fixed = false; });
     function prob(v) { return Math.pow(10, -3.5 + 2.7 * v / 100); } function at(q) { return Math.round((Math.log(q) / Math.LN10 + 3.5) / 2.7 * 100); }
@@ -139,8 +139,8 @@
       spots.forEach(function (q, i) { var cul = !fixed && i === sus, was = fixed && i === sus, rr = sm ? 11 : 15; if (cul) K.ring(ctx, q[0], q[1], rr + 6, C.you, 3); if (was) K.ring(ctx, q[0], q[1], rr + 6, C.c, 3); K.dot(ctx, q[0], q[1], rr, i < 4 ? '#24538f' : '#3a4353'); K.ring(ctx, q[0], q[1], rr, after[i] !== good[i] ? C.d : 'rgba(255,255,255,0.5)', after[i] !== good[i] ? 3 : 1.2); K.text(ctx, String(after[i]), q[0], q[1] + 0.5, '#fff', 'bold ' + (sm ? 13 : 17) + 'px Assistant, sans-serif'); });
       var nf = flip.reduce(function (a, v) { return a + v; }, 0), msg = fixed ? (wrong ? 'תוקן הביט הלא נכון' : 'תוקן') : sus < 0 ? (nf ? 'שגיאה שלא נתפסה' : 'הכול זוגי, אין שגיאה') : 'כל החשדות מצביעים על ביט אחד'; L.pill(ctx, msg, A.x + A.w / 2, A.y + A.h - (sm ? 6 : 18), fixed ? (wrong ? C.d : C.c) : sus < 0 ? (nf ? C.d : C.c) : C.you, { 'in': A }); if (!sm) [['ארבעה ביטים של מידע', '#3f7fd0'], ['שלושה ביטים של בדיקה', '#6b7484']].forEach(function (q, i) { K.dot(ctx, A.x + A.w - 14, A.y + 18 + i * 22, 6, q[1]); K.text(ctx, q[0], A.x + A.w - 26, A.y + 18 + i * 22, C.muted, K.SMALL, 'right', true); });
       /* the picture without the code and with it */
-      var gap = 8, pw = sm ? (R.w - 24) / 2 : Math.min(R.w - 24, (R.h - 70) / 2 * W / H), ph = pw * H / W; if (sm && ph > R.h - 8) { ph = R.h - 8; pw = ph * W / H; }
-      [0, 1].forEach(function (m) { var x = sm ? R.x + R.w / 2 + (m ? -pw - gap / 2 : gap / 2) : R.x + (R.w - pw) / 2, y = sm ? R.y + 4 : R.y + 22 + m * (ph + 26); L.rect(ctx, x, y, pw, ph, '#1c2a1c'); ctx.imageSmoothingEnabled = false; if (pic[m]) ctx.drawImage(pic[m], x, y, pw, ph); ctx.imageSmoothingEnabled = true; L.pill(ctx, m ? 'עם הקוד' : 'בלי קוד', x + pw - 6, y + 14, m ? C.c : C.d, { align: 'right', h: 19 }); });
+      var gap = 8, low = cv.low, by = sm && !low, pw = by ? (R.w - 24) / 2 : Math.min(R.w - 24, (R.h - (low ? 16 : 70)) / 2 * W / H), ph = pw * H / W; if (sm && ph > R.h - 8) { ph = R.h - 8; pw = ph * W / H; }
+      [0, 1].forEach(function (m) { var x = by ? R.x + R.w / 2 + (m ? -pw - gap / 2 : gap / 2) : R.x + (R.w - pw) / 2, y = low ? R.y + m * (ph + gap) : sm ? R.y + 4 : R.y + 22 + m * (ph + 26); L.rect(ctx, x, y, pw, ph, '#1c2a1c'); ctx.imageSmoothingEnabled = false; if (pic[m]) ctx.drawImage(pic[m], x, y, pw, ph); ctx.imageSmoothingEnabled = true; L.pill(ctx, m ? 'עם הקוד' : 'בלי קוד', x + pw - 6, y + 14, m ? C.c : C.d, { align: 'right', h: 19 }); });
       var left = 9 * p * p; say((fixed ? (wrong ? 'שתי שגיאות באותה שביעייה הטעו את הקוד. ' : 'הקוד מצא את הביט ותיקן אותו. ') : sus >= 0 ? 'העיגולים האי-זוגיים מצביעים על ביט אחד. ' : '') + 'בערוץ שגוי ביט 1 מכל <b>' + N.times(1 / p) + '</b>. אחרי הקוד נשאר שגוי ביט 1 מכל <b>' + N.times(1 / Math.max(left, 1e-9)) + '</b>.');
     });
   });

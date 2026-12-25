@@ -104,9 +104,11 @@
     var out = api.readout();
     api.note('מטרה קרובה קבועה ב-40 ק"מ, ומטרה רחוקה שאפשר להזיז. במצב "PRF מתחלף" המכ"ם משדר לסירוגין שתי רכבות פולסים, השנייה בקצב גבוה פי 1.25, ומציג כל אחת בשורה משלה. ההד לא נחלש עם המרחק בהדמיה הזאת.');
     api.onState(function (s) { if (s.prf != null) prf.set(s.prf); if (s.R != null) { far.R = s.R; api.redraw(); } if (s.stag != null) stag.set(!!s.stag); });
+    api.keeps(function () { return far.R; }, function (v) { far.R = v; });
     function lay() {
       var w = cv.w, h = cv.h, nar = w < 480;
-      return { x0: nar ? 16 : 30, x1: w - (nar ? 16 : 30), yTrue: nar ? 54 : 50, yTime: h * (nar ? 0.37 : 0.4), yA: h * (nar ? 0.63 : 0.66), yB: h * (nar ? 0.87 : 0.9), nar: nar };
+      if (cv.low) return { x0: 16, x1: w - 16, yTrue: 44, yTime: 116, yA: 198, yB: 198, nar: false, low: true };
+      return { x0: nar ? 16 : 30, x1: w - (nar ? 16 : 30), yTrue: nar ? 54 : 50, yTime: h * (nar ? 0.37 : 0.4), yA: h * (nar ? 0.63 : 0.66), yB: h * (nar ? 0.87 : 0.925), nar: nar };
     }
     function xTrue(L, km) { return L.x1 - (L.x1 - L.x0) * km / AMB_VIEW; }           // range grows to the left, like Hebrew text
     var hand = api.grab(cv, [{ at: function () { var L = lay(); return [xTrue(L, far.R), L.yTrue - 14]; },
@@ -132,7 +134,7 @@
       ctx.clearRect(0, 0, w, h);
       var Rua = H.runamb(p) / 1000;
       /* 1. the true ranges, with the unambiguous range marked again and again */
-      K.text(ctx, 'הטווח האמיתי, ק"מ', L.x1, L.yTrue - 38, C.muted, K.SMALL, 'right', true);
+      K.text(ctx, 'הטווח האמיתי, ק"מ', L.x1, L.yTrue - (L.low ? 34 : 38), C.muted, K.SMALL, 'right', true);
       K.line(ctx, L.x0, L.yTrue, L.x1, L.yTrue, C.line, 1.2);
       for (k = 0; k <= AMB_VIEW; k += 100) { K.line(ctx, xTrue(L, k), L.yTrue - 3, xTrue(L, k), L.yTrue + 3, C.muted, 1); if (!nar || k % 200 === 0) K.text(ctx, String(k), xTrue(L, k), L.yTrue + 14, C.muted, K.NUMS); }
       for (k = 1; k * Rua <= AMB_VIEW; k++) K.line(ctx, xTrue(L, k * Rua), L.yTrue - 22, xTrue(L, k * Rua), L.yTrue + 4, C.d, 1.2, [3, 3]);
@@ -154,9 +156,11 @@
       }
       if (nar) K.text(ctx, 'PRI = ' + H.time(pri * 1e-6), (L.x0 + L.x1) / 2, y + 30, C.a, K.NUMS);
       /* 3. what the radar shows */
-      scope(ctx, L, L.yA, p, stag.value ? (nar ? 'רכבת A, ‏' : 'מה המכ"ם מציג: רכבת A, ‏') + fmt(p) + ' הרץ' : 'מה המכ"ם מציג, ק"מ', C);
-      if (stag.value) scope(ctx, L, L.yB, p * STAGGER, 'רכבת B, ‏' + fmt(p * STAGGER) + ' הרץ', C);
-      else K.legend(ctx, [[C.c, 'מטרה קרובה'], [C.b, 'מטרה רחוקה'], [C.a, 'פולס']], w - 8, L.yA + 34, C);
+      /* in a low place the two trains stand side by side, and the names of the colours beside the one line */
+      var low = L.low, LA = low ? { x0: stag.value ? w / 2 + 14 : 150, x1: L.x1 } : L, LB = low ? { x0: L.x0, x1: w / 2 - 14 } : L;
+      scope(ctx, LA, L.yA, p, stag.value ? (nar || low ? 'רכבת A, ‏' : 'מה המכ"ם מציג: רכבת A, ‏') + fmt(p) + ' הרץ' : 'מה המכ"ם מציג, ק"מ', C);
+      if (stag.value) scope(ctx, LB, L.yB, p * STAGGER, 'רכבת B, ‏' + fmt(p * STAGGER) + ' הרץ', C);
+      else K.legend(ctx, [[C.c, 'מטרה קרובה'], [C.b, 'מטרה רחוקה'], [C.a, 'פולס']], low ? 128 : w - 8, low ? L.yA - 38 : L.yA + 34, C);
       hand.paint(ctx);
       var app = far.R % Rua, ghost = far.R >= Rua, n = Math.floor(far.R / Rua);
       var txt = 'PRF של <b>' + fmt(p) + '</b> פולסים בשנייה: פולס כל <b>' + H.time(pri * 1e-6) + '</b>, והטווח החד-משמעי <b>' + fmt(Rua, Rua < 100 ? 1 : 0) + ' ק"מ</b>. ';
@@ -177,6 +181,7 @@
     var out = api.readout();
     api.note('המספרים של מכ"ם מזג אוויר: הספק שיא של 700 קילוואט, צלחת של 8.5 מטר, גל של 10.5 ס"מ. המטרה: שטח חתך של מטר רבוע אחד. בלי הפסדים באוויר ובמכשיר. שני הצירים לוגריתמיים.');
     api.onState(function (s) { if (s.R != null) { rr.set(s.R); ref = s.R; } });
+    api.keeps(function () { return ref; }, function (v) { ref = v; });
     var ref = 50;
     function pr(R) { return H.radarEq(NEX.pt, NEX.gain, AE, 1, R * 1000); }
     function oneWay(R) { return pr(ref) * Math.pow(ref / R, 2); }                       // a 1/R^2 curve through the reference point, for comparison

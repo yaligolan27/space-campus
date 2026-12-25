@@ -7,7 +7,7 @@
     return { T: T, H: H, tq: tq, cap: cap, mT: tq / T, mH: cap / (H + left), dump: left / (o.rod * 30e-6 * 0.75) / 60, kg: 4 * (1.2 + 0.7 * o.h) + 3 * 0.045 * o.rod, W: 4 * (T / W4) * 250 / 0.7, left: left };
   };
   Campus.sim('sum-card', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), u = 0, dir = 1, wait = 0;
+    var C = api.colors, cv = L.canvas(api, 0.62), u = 0, dir = 1, wait = 0;
     var th = api.slider({ label: 'סיבוב', min: 10, max: 60, step: 5, value: 30, format: function (v) { return K.fmt(v) + '°'; }, unit: '' });
     var t = api.slider({ label: 'זמן הסיבוב', min: 15, max: 90, step: 1, value: 50, digits: 0, unit: 'שניות' });
     var q = api.slider({ label: 'מומנט של גלגל', min: 0.02, max: 0.3, step: 0.01, value: 0.1, digits: 2, unit: 'נ·מ' });

@@ -35,7 +35,7 @@
     var out = api.readout();
     api.note('קטע של 1.6 ק"מ רחוק מהמכ"ם, מחוץ לטווח העיוור. כל הד מצויר כמלבן באורך הפולס, בלי הנחתה ובלי רעש, והמקלט מקבל את הסכום של שניהם.');
     api.onState(function (s) { if (s.tau != null) tau.set(s.tau); if (s.d != null) dd.set(s.d); });
-    function lay() { var w = cv.w, h = cv.h, nar = w < 480; return { x0: nar ? 40 : 70, x1: w - (nar ? 14 : 30), gy: h * (nar ? 0.3 : 0.34), ty: h * (nar ? 0.74 : 0.76), hE: nar ? 22 : 26, nar: nar }; }
+    function lay() { var w = cv.w, h = cv.h, nar = w < 480, low = cv.low; return { x0: nar ? 40 : 70, x1: w - (nar ? 14 : 30), gy: low ? 60 : h * (nar ? 0.3 : 0.34), ty: low ? 186 : h * (nar ? 0.74 : 0.76), hE: nar || low ? 22 : 26, nar: nar }; }
     function xr(L, m) { return L.x0 + (L.x1 - L.x0) * m / RV; }
     function mx(L, x) { return (x - L.x0) / (L.x1 - L.x0) * RV; }
     var hand = api.grab(cv, [
@@ -98,6 +98,8 @@
     api.onState(function (s) { if (s.B != null) bw.set(s.B); if (s.T != null) tl.set(s.T); if (s.d != null) dd.set(s.d); if (s.chirp != null) chirp.set(!!s.chirp); });
     function lay() {
       var w = cv.w, h = cv.h, nar = w < 480;
+      /* a low place: the two waves at the left, what is left of them after the compression at the right */
+      if (cv.low || h < 300) return { x0: 14, x1: w * 0.47, y1: 48, y2: 130, amp: 26, b: { x0: w * 0.47 + 34, x1: w - 14, y0: 26, y1: h - 52, xmin: CH_X0, xmax: CH_X1, ymin: 0, ymax: 1.08 }, nar: false, low: true };
       return { x0: nar ? 14 : 30, x1: w - (nar ? 14 : 30), y1: nar ? 50 : h * 0.11, y2: nar ? 132 : h * 0.31, amp: nar ? 18 : 22,
         b: { x0: nar ? 14 : 30, x1: w - (nar ? 14 : 30), y0: nar ? 232 : h * 0.5, y1: h - 76, xmin: CH_X0, xmax: CH_X1, ymin: 0, ymax: 1.08 }, nar: nar };
     }
@@ -134,9 +136,9 @@
       K.text(ctx, 'זמן, מיקרו-שניות', (L.x0 + L.x1) / 2, L.y2 + L.amp + 34, C.muted, K.SMALL, 'center', true);
       /* panel 3: after compression (correlation with a copy of the pulse) */
       var o = L.b, P = H.plot(o), pts = [], x, N = 500;
-      K.text(ctx, 'אחרי דחיסה: קורלציה עם עותק של הפולס', o.x1, o.y0 - 12, C.text, K.SMALL, 'right', true);
+      K.text(ctx, o.x1 - o.x0 < 220 ? 'אחרי דחיסה' : 'אחרי דחיסה: קורלציה עם עותק של הפולס', o.x1, o.y0 - 12, C.text, K.SMALL, 'right', true);
       H.frame(ctx, o, C);
-      for (k = -200; k <= 500; k += 100) { K.line(ctx, P.X(k), o.y1, P.X(k), o.y1 + 4, C.muted, 1); if (!nar || k % 200 === 0) K.text(ctx, String(k), P.X(k), o.y1 + 26, C.muted, K.NUMS); }
+      for (k = -200; k <= 500; k += 100) { K.line(ctx, P.X(k), o.y1, P.X(k), o.y1 + 4, C.muted, 1); if (!(nar || L.low) || k % 200 === 0) K.text(ctx, String(k), P.X(k), o.y1 + 26, C.muted, K.NUMS); }
       K.text(ctx, 'טווח, מטרים', (o.x0 + o.x1) / 2, o.y1 + 40, C.muted, K.SMALL, 'center', true);
       var pa = [], pb = [];
       for (k = 0; k <= N; k++) {

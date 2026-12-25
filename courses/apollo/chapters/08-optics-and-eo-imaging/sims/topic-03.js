@@ -183,6 +183,7 @@
     var out = api.readout();
     api.note('נוף סינתטי בשלושה ערוצים נראים ואחד אינפרה-אדום קרוב, לפי העקומות של ההדגמה הקודמת. בצבע כוזב: האינפרה-אדום הקרוב מוצג באדום, האדום בירוק והירוק בכחול. כאן, ורק כאן, הצבעים בתמונה הם צבעי נתונים ולא צבעי התפקידים של הקורס.');
     api.onState(function (s) { if (s.mode) mc.set(s.mode); });
+    api.keeps(function () { return probe; }, function (v) { probe = v; });
     function lay() { var w = cv.w, h = cv.h, iw = Math.min(w - 16, (h - 42) * NX / NY), ih = iw * NY / NX; return { x: (w - iw) / 2, y: 8, w: iw, h: ih }; }
     var hand = api.grab(cv, [{ color: C.text, at: function () { var L = lay(); return [L.x + probe[0] * L.w, L.y + probe[1] * L.h]; },
       set: function (x, y) { var L = lay(); probe = [K.clamp((x - L.x) / L.w, 0, 0.999), K.clamp((y - L.y) / L.h, 0, 0.999)]; } }], { hint: 'גררו את הכוונת על התמונה' });

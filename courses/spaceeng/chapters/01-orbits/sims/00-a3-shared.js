@@ -159,7 +159,8 @@
     var s = api.slider({ label: o.label || 'גובה המסלול', min: 0, max: 100, step: 0.01, value: toV(h), unit: 'ק"מ',
       format: function (v) { return K.fmt(pending != null ? pending : (Math.abs(toV(h) - v) < 0.006 ? h : toH(v))); },
       onInput: function (v) { h = cur(v); if (o.onInput) o.onInput(h); } });
-    return { get h() { return h; }, set: function (x) { pending = x; h = x; s.set(toV(x)); pending = null; }, el: s.el };
+    var me = { get h() { return h; }, set: function (x) { pending = x; h = x; s.set(toV(x)); pending = null; }, el: s.el };
+    api.keeps(function () { return h; }, me.set); return me;
   };
   /* Advances a slider smoothly from an animation loop. rate is in slider steps per second; unit is the size of one step (default 1). */
   K.stepper = function (slider, rate, wrapAt, unit) {
@@ -346,7 +347,7 @@
   /* Layout shared by the "globe beside flat map" figures: globe on the left, 2:1 map on the right.
      On a phone the two do not fit side by side (the globe would be a button and the map a stamp), so the figure asks for a
      tall canvas (K.duoAspect) and the layout stacks: the globe on top, the map under it across the whole width (stack: true). */
-  K.duoAspect = function () { return (window.innerWidth || 1000) < 560 ? 1.04 : 0.42; };
+  K.duoAspect = function () { return !Campus.flat() && (window.innerWidth || 1000) < 560 ? 1.04 : 0.42; };
   K.duo = function (cv) {
     var w = cv.w, h = cv.h, mw, mh, left;
     if (h > w * 0.8) {
@@ -355,6 +356,8 @@
       return { stack: true, mx: 2, my: my, mw: mw, mh: mh, gx: w / 2, gy: 22 + gr, gr: gr };
     }
     mw = Math.min(w * 0.68, (h - 12) * 2); mh = mw / 2; left = w - mw - 6;
+    /* a low place (a phone): the 2D/3D switch takes the corner above the globe, so the globe moves down and its name stands under it */
+    if (cv.low) { var r = Math.max(20, Math.min(left / 2 - 12, (h - 84) / 2)); return { low: true, mx: left, my: (h - mh) / 2, mw: mw, mh: mh, gx: left / 2, gy: h - 26 - r, gr: r }; }
     return { mx: left, my: (h - mh) / 2, mw: mw, mh: mh, gx: left / 2, gy: h / 2, gr: Math.max(20, Math.min(left / 2 - 12, h / 2 - 10)) };
   };
   /* Titles of the two halves. Side by side: centred above each half. Stacked (a phone): each in its own right corner. */
@@ -366,7 +369,7 @@
       return;
     }
     if (d.my < 20) return;
-    K.text(ctx, globe, d.gx, d.my / 2 + 1, C.muted, K.F.sm, 'center', true);
+    K.text(ctx, globe, d.gx, d.low ? d.gy + d.gr + 14 : d.my / 2 + 1, C.muted, K.F.sm, 'center', true);
     K.text(ctx, map, d.mx + d.mw / 2, d.my / 2 + 1, C.muted, K.F.sm, 'center', true);
   };
 })();

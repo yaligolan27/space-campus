@@ -121,6 +121,7 @@
     var out = api.readout();
     api.note('יעף של שתי דקות מעל אזור אחד. כל מטרה צריכה 8 שניות צילום, ואפשר לצלם אותה עד 10 שניות לפני או אחרי הרגע שבו הלוויין עובר מולה. בין מטרה למטרה הלוויין מסתובב ומתייצב עוד 3 שניות. המספרים להמחשה; המתכנן ממלא את התכנית מטרה אחרי מטרה, לפי הסדר שנבחר.');
     api.onState(function (s) { if (s.rate != null) rt.set(s.rate); if (s.policy != null) pc.set(s.policy); if (s.reset) T = TGT0.map(function (q) { return q.slice(); }); });
+    api.keeps(function () { return T; }, function (v) { T = v; });
     function lay() { var w = cv.w, h = cv.h, nar = w < 520; return { x: nar ? 40 : 56, y: 26, w: w - (nar ? 56 : 80), h: h - (nar ? 96 : 66), nar: nar }; }
     function X(L, t) { return L.x + t / 120 * L.w; }
     function Y(L, a) { return L.y + (30 - a) / 60 * L.h; }
@@ -170,6 +171,7 @@
     var out = api.readout();
     api.note('הזמנים טיפוסיים ולהמחשה, לא של משימה מסוימת. בתחנת קליטה ישירה: בקשה עד כ-45 דקות לפני החליפה, הנתונים יורדים תוך דקות ועיבוד בפחות מחצי שעה, כפי שמפעיל מסחרי אחד מפרסם. ההמתנה לחליפה מעל תחנה נלקחת מהפערים בין החליפות בנושא 5: עם תחנה קוטבית כ-45 דקות, בלעדיה כשלוש וחצי שעות.');
     api.onState(function (s) { if (s.wait != null) wt.set(s.wait); if (s.polar != null) pl.set(s.polar); if (s.t != null) cur = s.t; });
+    api.keeps(function () { return cur; }, function (v) { cur = v; });
     function paths() {
       var st = pl.value ? 0.75 : 3.5, w = wt.value;
       return [

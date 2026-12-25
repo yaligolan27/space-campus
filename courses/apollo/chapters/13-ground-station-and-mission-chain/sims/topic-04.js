@@ -53,6 +53,7 @@
     api.onState(function (s) { if (s.d != null) ds.set(s.d); });
     function lay() {
       var w = cv.w, h = cv.h, nar = w < 520, sh = nar ? h * 0.52 : h * 0.6;
+      if (cv.low) return { x0: 14, x1: w * 0.5, ym: h * 0.52, sh: h * 0.94, cx: w * 0.6, cy: 34, cw: w * 0.4 - 18, ch: h - 80, nar: true };
       return { x0: 34, x1: w - (nar ? 46 : 70), ym: 12 + sh / 2, sh: sh, cx: nar ? 48 : 70, cy: sh + (nar ? 46 : 40), cw: w - (nar ? 62 : 96), ch: h - sh - (nar ? 86 : 76), nar: nar };
     }
     function X(L, d) { return L.x0 + 20 + (d / 3000) * (L.x1 - L.x0 - 20); }
@@ -99,7 +100,7 @@
       K.text(ctx, 'משדר', L.x0 - 4, L.ym + 18, C.a, K.SMALL, 'left', true);
       var a = half(L, d);
       var n2 = n * n, lab = fmt(n2, Math.abs(n2 - Math.round(n2)) < 0.05 || n2 >= 10 ? 0 : 1) + ' משבצות';
-      if (X(L, d) > w * 0.45) K.tag(ctx, lab, X(L, d) - a * 0.42 - 12, L.ym, C.you, K.LABEL, 'right', true);
+      if (X(L, d) > (cv.low ? L.x1 : w) * 0.45) K.tag(ctx, lab, X(L, d) - a * 0.42 - 12, L.ym, C.you, K.LABEL, 'right', true);
       else K.tag(ctx, lab, X(L, d) + a * 0.42 + 12, L.ym, C.you, K.LABEL, 'left', true);
       if (Math.abs(d - D0) > 120) K.text(ctx, 'משבצת אחת', X(L, D0) - 6, L.ym - half(L, D0) * 1.42 - 12, C.muted, K.SMALL, 'center', true);
       /* the loss against distance */
@@ -138,9 +139,9 @@
     function B() { return budget({ el: el.value, D: dd.value, rate: nice(rt.value), f: H.BANDS[band].f, extra: extra ? EXTRA : 0 }); }
     var W0 = 30, W1 = -160, Z0 = -80, Z1 = -150;   // dBm ranges of the waterfall and of the close-up
     function lay() {
-      var w = cv.w, h = cv.h, nar = w < 520;
+      var w = cv.w, h = cv.h, nar = w < 520 && h > w * 0.8, u = w < 640 ? 0.36 : 0.42;   // seven names stand under the waterfall: it gets more of a small place
       if (nar) return { wx: 14, wy: 40, ww: w - 58, wh: h * 0.5 - 70, zx: 46, zy: h * 0.5 + 34, zw: w - 64, zh: h * 0.5 - 62, nar: true };
-      return { wx: w * 0.42, wy: 30, ww: w * 0.58 - 54, wh: h - 84, zx: 48, zy: 30, zw: w * 0.3, zh: h - 84, nar: false };
+      return { wx: w * u, wy: 30, ww: w * (1 - u) - 48, wh: h - 84, zx: 42, zy: 30, zw: w * (u - 0.115), zh: h - 84, nar: false };
     }
     function WY(L, v) { return L.wy + (W0 - v) / (W0 - W1) * L.wh; }
     function ZY(L, v) { return L.zy + (Z0 - v) / (Z0 - Z1) * L.zh; }
@@ -183,7 +184,7 @@
         var y0 = WY(L, Math.max(a, z)), y1 = WY(L, Math.min(a, z));
         H.box(ctx, s.x, y0, s.w, Math.max(2, y1 - y0), col + (st.tot ? 'cc' : 'aa'), null);
         if (k < S.length - 1) { var nx = slot(L, k + 1); K.line(ctx, nx.x + nx.w, WY(L, lvl), s.x, WY(L, lvl), C.muted, 1, [2, 3]); }
-        var vtxt = st.tot ? fmt(st.v, 1) : H.sgn(st.v, 1), ty = st.tot && st.v > 0 ? y0 - 9 : y1 + 10;
+        var vtxt = st.tot ? fmt(st.v, 1) : H.sgn(st.v, 1), ty = st.tot && st.v > 0 && y0 - 9 > L.wy + 4 ? y0 - 9 : y1 + 10;
         K.text(ctx, vtxt.replace('−', '-'), s.x + s.w / 2, ty, col, K.NUMS, 'center');
         K.text(ctx, st.he, s.x + s.w / 2, L.wy + L.wh + 14, C.muted, K.SMALL, 'center', true);
       }
@@ -197,13 +198,14 @@
       var yN = ZY(L, b.N), yR = ZY(L, b.req), yC = ZY(L, b.C);
       H.box(ctx, A.x, yN, A.w, A.y + A.h - yN, 'rgba(255,255,255,0.10)', null);
       K.line(ctx, A.x, yN, A.x + A.w, yN, C.muted, 1.4);
-      H.box(ctx, A.x + A.w * 0.14, yC, A.w * 0.3, A.y + A.h - yC, C.a + 'cc', null);
+      var bu = A.w < 150 ? 0.08 : 0.14, bv = A.w < 150 ? 0.26 : 0.3;            // the bar of the signal: narrower where the words beside it need the place
+      H.box(ctx, A.x + A.w * bu, yC, A.w * bv, A.y + A.h - yC, C.a + 'cc', null);
       K.line(ctx, A.x, yR, A.x + A.w, yR, C.d, 2, [6, 4]);
       ctx.restore();
       var mc = b.margin >= 3 ? C.c : b.margin >= 0 ? C.b : C.d, bx = A.x + A.w * 0.58;
-      if (yC > A.y && yC < A.y + A.h) K.text(ctx, 'האות', A.x + A.w * 0.29, yC - 10, C.a, K.SMALL, 'center', true);
+      if (yC > A.y && yC < A.y + A.h) K.text(ctx, 'האות', A.x + A.w * (bu + bv / 2), yC - 10, C.a, K.SMALL, 'center', true);
       if (yN > A.y + 8 && yN < A.y + A.h - 8) K.text(ctx, 'רעש בקצב הזה', A.x + A.w - 6, Math.min(A.y + A.h - 10, yN + 12), C.muted, K.SMALL, 'right', true);
-      if (yR > A.y + 8 && yR < A.y + A.h) K.text(ctx, 'נדרש', A.x + A.w - 6, yR - 10, C.d, K.SMALL, 'right', true);
+      if (yR > A.y + 8 && yR < A.y + A.h) K.text(ctx, 'נדרש', A.x + A.w - 6, yR + (b.margin >= 0 ? 11 : -10), C.d, K.SMALL, 'right', true);   // on the side of the line that has no margin on it
       /* the margin bracket */
       var m0 = K.clamp(yR, A.y, A.y + A.h), m1 = K.clamp(yC, A.y, A.y + A.h);
       K.line(ctx, bx, m0, bx, m1, mc, 2.4); K.line(ctx, bx - 5, m0, bx + 5, m0, mc, 2); K.line(ctx, bx - 5, m1, bx + 5, m1, mc, 2);

@@ -95,7 +95,8 @@
     var s = api.slider({ label: o.label, min: 0, max: N, step: 1, value: exactT, unit: o.unit,
       format: function (t) { var x = cur(t); return o.format ? o.format(x) : K.fmt(x, x < 1 ? 2 : x < 10 ? 1 : 0); },
       onInput: function (t) { v = cur(t); if (o.onInput) o.onInput(v); } });
-    return { get value() { return v; }, set: function (x) { x = K.clamp(x, lo, hi); exact = x; exactT = toT(x); v = x; s.set(exactT); }, el: s.el };
+    var me = { get value() { return v; }, set: function (x) { x = K.clamp(x, lo, hi); exact = x; exactT = toT(x); v = x; s.set(exactT); }, el: s.el };
+    api.keeps(function () { return v; }, me.set); return me;
   };
   H.tidy2 = function (x) { var m = Math.pow(10, Math.floor(Math.log(x) / Math.LN10 + 1e-9) - 1); return Math.round(x / m) * m; };
   /* Rounds v to the slider's step and keeps it inside [lo, hi]; the result has no floating-point tail. */

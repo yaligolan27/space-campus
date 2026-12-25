@@ -138,6 +138,7 @@
   }
 }
 @media (min-width:900px) and (min-aspect-ratio:1/1){.les:has(>.doc){--lg:clamp(40px,5.4vw,72px);--tw:clamp(430px,49vw,620px);--fx:clamp(40px,4.4vw,56px)}}
+@media (min-width:621px) and (max-height:480px) and (min-aspect-ratio:1/1){.les:has(>.doc){--tw:clamp(300px,47.5vw,620px)}}      /* a phone on its side: the figure needs its part of the width too */
 @media (min-width:621px) and (min-aspect-ratio:1/1) and (max-height:760px){.doc .k-film .les-in{--fz:clamp(26px,2.5vw,36px)}}      /* a low window: a smaller name leaves more of it to the film */
 /* a phone on its side: it was turned for the film, which takes the whole height, and its name waits under it (as in lesson.css) */
 @media (max-height:480px) and (min-aspect-ratio:1/1){

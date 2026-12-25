@@ -68,7 +68,8 @@
       [['A', C.a], ['B', C.b]].forEach(function (r) {
         var q = O[r[0]], qx = f.X(q[0]), qy = f.Y(q[1]);
         K.line(ctx, px, py, qx, qy, r[1] + '99', 1.4, [4, 4]);
-        K.tag(ctx, fmt(H.dist(P, q), 1) + ' ק"מ', (px + qx) / 2, (py + qy) / 2, r[1], K.NUMS, 'center');
+        var by = Math.hypot(px - qx, py - qy) < 86;      /* the transmitter is at the receiver: the distance stands under it */
+        K.tag(ctx, fmt(H.dist(P, q), 1) + ' ק"מ', by ? qx : qx + (px - qx) * 0.56, by ? qy + (py > qy ? -26 : 30) : qy + (py - qy) * 0.56, r[1], K.NUMS, 'center');
       });
       receiver(ctx, f.X(O.A[0]), f.Y(O.A[1]), C.a, 'A', nar); receiver(ctx, f.X(O.B[0]), f.Y(O.B[1]), C.b, 'B', nar);
       beacon(ctx, px, py, C, nar ? 0.85 : 1);
@@ -89,6 +90,7 @@
     var out = api.readout();
     api.note('מישור. שני ההפרשים: A פחות B, ו-A פחות C. ההפרש השלישי, B פחות C, לא מוסיף מידע: הוא ההפרש בין שני הראשונים. שגיאה של מיקרו-שנייה גדולה מאוד; מערכות אמיתיות מתזמנות בעשרות ננו-שניות.');
     api.onState(function (s) { ['A', 'B', 'C', 'P'].forEach(function (k) { if (s[k]) O[k] = s[k].slice(); }); if (s.s != null) sg.set(s.s); });
+    api.keeps(function () { return O; }, function (v) { Object.assign(O, v); });
     var F = null;
     function lay() { F = fitBox(8, 8, cv.w - 16, cv.h - 16, W, Hh); return F; }
     function getF() { return F || lay(); }
@@ -98,19 +100,28 @@
       var d1 = s(p, a, b), d2 = s(p, b, c), d3 = s(p, c, a);
       return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
     }
+    /* km2 inside both bands, counted on a net of its own, so it is the same number on every screen: a cell that may touch both of
+       them is cut into small ones. (The difference of two distances changes by 2 km per km at most, and a corner is 0.71 of a cell away.) */
+    function both(e, D1, D2) {
+      var c = 0.5, n = K.clamp(Math.ceil(3 * c / e), 4, 24), q = c / n, sum = 0, i, j, a, b;
+      function inside(x, y, m) { var p = [x, y], d = H.dist(p, O.A); return Math.abs(d - H.dist(p, O.B) - D1) <= m && Math.abs(d - H.dist(p, O.C) - D2) <= m; }
+      for (j = 0; j < Hh / c; j++) for (i = 0; i < W / c; i++) if (inside((i + 0.5) * c, (j + 0.5) * c, e + 1.42 * c))
+        for (b = 0; b < n; b++) for (a = 0; a < n; a++) if (inside(i * c + (a + 0.5) * q, j * c + (b + 0.5) * q, e)) sum++;
+      return sum * q * q;
+    }
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, f = lay(), i, j;
       ctx.clearRect(0, 0, w, h);
       area(ctx, f, C);
       var e = sg.value * CKM, D1 = H.dist(O.P, O.A) - H.dist(O.P, O.B), D2 = H.dist(O.P, O.A) - H.dist(O.P, O.C);
       /* the bands on a grid of small cells; gold where both bands overlap */
-      var cell = 3, nx = Math.ceil(W * f.s / cell), ny = Math.ceil(Hh * f.s / cell), G = new Uint8Array(nx * ny), cnt = 0;
+      var cell = 3, nx = Math.ceil(W * f.s / cell), ny = Math.ceil(Hh * f.s / cell), G = new Uint8Array(nx * ny);
       ctx.save();
       for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) {
         var q = [(i + 0.5) * cell / f.s, (j + 0.5) * cell / f.s], da = H.dist(q, O.A);
         var in1 = Math.abs(da - H.dist(q, O.B) - D1) <= e, in2 = Math.abs(da - H.dist(q, O.C) - D2) <= e;
         if (!in1 && !in2) continue;
-        if (in1 && in2) { G[j * nx + i] = 1; cnt++; ctx.fillStyle = C.you + 'cc'; }
+        if (in1 && in2) { G[j * nx + i] = 1; ctx.fillStyle = C.you + 'cc'; }
         else ctx.fillStyle = in1 ? C.b + '40' : C.c + '40';
         ctx.fillRect(f.X(0) + i * cell, f.Y(0) + j * cell, cell + 0.3, cell + 0.3);
       }
@@ -133,7 +144,7 @@
       var sx = f.X(W) - 10, sy = f.Y(Hh) - 12;
       K.line(ctx, sx - 5 * f.s, sy, sx, sy, C.muted, 2); K.text(ctx, '5 ק"מ', sx - 2.5 * f.s, sy - 10, C.muted, K.NUMS, 'center', true);
       hand.paint(ctx);
-      var km2 = cnt * cell * cell / (f.s * f.s), inside = inTri(O.P, O.A, O.B, O.C);
+      var km2 = both(e, D1, D2), inside = inTri(O.P, O.A, O.B, O.C);
       function unit(R) { var dx = O.P[0] - R[0], dy = O.P[1] - R[1], d = Math.sqrt(dx * dx + dy * dy) || 1e-6; return [dx / d, dy / d]; }
       var uA = unit(O.A), uB = unit(O.B), uC = unit(O.C), g1 = [uA[0] - uB[0], uA[1] - uB[1]], g2 = [uA[0] - uC[0], uA[1] - uC[1]];
       var cr = Math.abs(g1[0] * g2[1] - g1[1] * g2[0]), dt = g1[0] * g2[0] + g1[1] * g2[1], ang = Math.atan2(cr, Math.abs(dt)) * R2D;
@@ -160,11 +171,12 @@
     var out = api.readout();
     api.note('קרקע שטוחה, לוויין בגובה 850 ק"מ שנע בקו ישר במהירות קבועה של 7.4 ק"מ בשנייה, ומשואה ב-406 מגה-הרץ. הקו המקווקו בגרף: הלוויין מתחת לאופק של המשואה ולא שומע אותה. סיבוב כדור הארץ, שמכריע בפועל בין שני הצדדים, לא מוצג.');
     api.onState(function (s) { if (s.a != null) B.a = s.a; if (s.x != null) { B.x = s.x; lock = true; xs.set(Math.abs(s.x)); lock = false; } });
+    api.keeps(function () { return B; }, function (v) { B = v; });
     var L = null;
     function lay() {
       var w = cv.w, h = cv.h, nar = w < 480, top = nar ? 0.46 : 0.55;
-      L = { nar: nar, M: fitBox(10, 8, w - 20, h * top - 14, 2 * AL, 2 * XL) };
-      var g = { x0: nar ? 44 : 60, x1: w - 14, y0: h * top + 12, y1: h - 28 };
+      L = { nar: nar, M: cv.low ? fitBox(6, 8, w * 0.52, h - 16, 2 * AL, 2 * XL) : fitBox(10, 8, w - 20, h * top - 14, 2 * AL, 2 * XL) };
+      var g = cv.low ? { x0: w * 0.52 + 38, x1: w - 8, y0: 12, y1: h - 34 } : { x0: nar ? 44 : 60, x1: w - 14, y0: h * top + 12, y1: h - 28 };
       L.g = g; L.P = H.plot({ x0: g.x0, y0: g.y0, x1: g.x1, y1: g.y1, xmin: -TM, xmax: TM, ymin: -11000, ymax: 11000 });
       return L;
     }
@@ -201,8 +213,8 @@
       ctx.save(); ctx.strokeStyle = C.line; ctx.strokeRect(g.x0 + 0.5, g.y0 + 0.5, g.x1 - g.x0, g.y1 - g.y0); ctx.restore();
       K.line(ctx, g.x0, P.Y(0), g.x1, P.Y(0), 'rgba(255,255,255,0.2)', 1);
       for (k = -10; k <= 10; k += 5) K.text(ctx, String(k), g.x0 - 6, P.Y(k * 1000), C.muted, K.NUMS, 'right');
-      for (k = -8; k <= (nar ? 8 : 4); k += 4) K.text(ctx, String(k), P.X(k * 60), g.y1 + 10, C.muted, K.NUMS);
-      K.text(ctx, 'דקות', g.x0, g.y1 + 22, C.muted, K.SMALL, 'left', true);
+      for (k = -8; k <= (nar || cv.low ? 8 : 4); k += 4) K.text(ctx, String(k), P.X(k * 60), g.y1 + 10, C.muted, K.NUMS);
+      K.text(ctx, 'דקות', cv.low ? (g.x0 + g.x1) / 2 : g.x0, g.y1 + (cv.low ? 26 : 22), C.muted, K.SMALL, cv.low ? 'center' : 'left', true);
       K.text(ctx, 'דופלר (קילו-הרץ)', g.x1 - 4, g.y0 + 10, C.muted, K.SMALL, 'right', true);
       var pts = [], up = [];
       for (t = -TM; t <= TM; t += 4) { var u = PASS.v * t - B.a; pts.push([P.X(t), P.Y(doppler(t, B.a, B.x))]); up.push(Math.sqrt(u * u + B.x * B.x) <= PASS.reach); }
@@ -211,7 +223,7 @@
       if (t0 > -TM && t0 < TM) {
         K.line(ctx, P.X(t0), g.y0, P.X(t0), g.y1, C.a + '88', 1.2, [4, 3]);
         var dtn = 90; K.line(ctx, P.X(t0 - dtn), P.Y(-slope * dtn), P.X(t0 + dtn), P.Y(slope * dtn), C.b, 2);
-        K.tag(ctx, 'אפס: הגישה הקרובה', P.X(t0) + (t0 > 0 ? -6 : 6), g.y1 - 12, C.a, K.SMALL, t0 > 0 ? 'right' : 'left', true);
+        K.tag(ctx, cv.low ? 'הכי קרוב' : 'אפס: הגישה הקרובה', P.X(t0) + (t0 > 0 ? -6 : 6), g.y1 - 12, C.a, K.SMALL, t0 > 0 ? 'right' : 'left', true);
       }
       hand.paint(ctx);
       out.set('המשואה במרחק <b>' + fmt(Math.abs(B.x)) + ' ק"מ</b> מהעקבה. הדופלר מתאפס בדקה <b>' + fmt(t0 / 60, 1) + '</b>, ברגע שהלוויין הכי קרוב אליה, וזה נותן את מקומה <b>לאורך</b> העקבה. השיפוע באפס, <b>' + fmt(Math.abs(slope), 0) + ' הרץ בשנייה</b>, נותן את המרחק <b>מהעקבה</b>: משואה רחוקה יותר נותנת עקומה מתונה יותר. ' +

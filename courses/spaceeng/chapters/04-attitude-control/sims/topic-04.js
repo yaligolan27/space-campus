@@ -10,7 +10,7 @@
      1. Thirty degrees, from rest to rest.
      ===================================================================================== */
   Campus.sim('t4-slew', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), TH = 30, u = 1, run = false, H = 4.1, k = H / 700, DELTA = { pic: 'delta', km: [477, 444], under: [238, 214] };
+    var C = api.colors, cv = L.canvas(api, 0.6), TH = 30, u = 1, run = false, H = 4.1, k = H / 700, DELTA = { pic: 'delta', km: [477, 444], under: [238, 214] };
     var q = api.slider({ label: 'מומנט הגלגלים', min: 0.02, max: 0.23, step: 0.005, value: 0.1, digits: 3, unit: 'נ·מ', onInput: go });
     api.button('לבצע שוב', go);
     var say = L.say(api), view = L.view(api, cv, { yaw: 152, pitch: 24, dist: 10.8, fov: 34, at: [0, 0, 1.95], min: 4 });
@@ -47,7 +47,7 @@
      2. The wheels fill up.
      ===================================================================================== */
   Campus.sim('t4-fill', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), dump = false, spin = 0, SLEW = 2.5, tilt = 0;
+    var C = api.colors, cv = L.canvas(api, 0.6), dump = false, spin = 0, SLEW = 2.5, tilt = 0;
     var day = api.slider({ label: 'ימים', min: 0, max: 14, step: 0.1, value: 5, digits: 1, unit: '' });
     var add = api.slider({ label: 'הפרעה ביממה', min: 0.2, max: 3, step: 0.1, value: 1, digits: 1, unit: 'נ·מ·ש' });
     var dt0 = api.toggle({ label: 'לפרוק פעם ביממה', value: false, onChange: function (v) { dump = v; } });
@@ -82,7 +82,7 @@
     } return F;
   }
   Campus.sim('t4-four', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), set = 'four', spin = 0, SC = 0.235;
+    var C = api.colors, cv = L.canvas(api, 0.62), set = 'four', spin = 0, SC = 0.235;
     var sc = api.choice({ label: 'הסידור', options: [{ value: 'three', label: 'שלושה, אחד לכל ציר' }, { value: 'four', label: 'ארבעה בפירמידה' }], value: set, onChange: function (v) { set = v; } });
     var br = api.slider({ label: 'גלגלים שנשברו', min: 0, max: 2, step: 1, value: 0, digits: 0, unit: '' });
     var say = L.say(api), view = L.view(api, cv, { yaw: 35, pitch: 24, dist: 8.4, fov: 34, at: [0, 0, 0] });
@@ -116,7 +116,7 @@
      4. A wheel is never perfectly balanced: what its shaking does to a picture.
      ===================================================================================== */
   Campus.sim('t4-jitter', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), soft = false, FN = 62, Z = 0.006, UM = 1.05e-7, ARM = 0.3, PXM = 5, buf = null, small = null, last = '';
+    var C = api.colors, cv = L.canvas(api, 0.6), soft = false, FN = 62, Z = 0.006, UM = 1.05e-7, ARM = 0.3, PXM = 5, buf = null, small = null, last = '';
     var w = api.slider({ label: 'מהירות הגלגל', min: 0, max: 6000, step: 20, value: 3720, digits: 0, unit: 'סל"ד' });
     var tg = api.toggle({ label: 'קפיצים מתחת לגלגלים', value: false, onChange: function (v) { soft = v; } });
     var say = L.say(api);

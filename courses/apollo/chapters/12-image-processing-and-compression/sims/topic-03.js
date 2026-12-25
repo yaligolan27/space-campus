@@ -28,6 +28,7 @@
     var out = api.readout();
     api.note('בגאוסי, σ הוא הפיזור: בכמה רמות אפור זז פיקסל טיפוסי. במלח ופלפל, האחוז הוא החלק מהפיקסלים שקפצו ל-0 או ל-255. בגרף: הערכים לאורך השורה המסומנת, בלי רעש (כחול) ועם רעש (צהוב).');
     api.onState(function (s) { if (s.type) type.set(s.type); if (s.a != null) amt.set(s.a); if (s.row != null) row = s.row; });
+    api.keeps(function () { return row; }, function (v) { row = v; });
     function lay() {
       var w = cv.w, h = cv.h, I, P;
       if (N) { I = H.fit(8, 6, w - 16, h * 0.5); P = H.axes({ x0: 34, y0: I.y + I.h + 26, x1: w - 12, y1: h - 26 }, [0, H.W], [0, 255]); }
@@ -70,6 +71,7 @@
     var out = api.readout();
     api.note('הריבועים: חלקה של 13 על 13 פיקסלים מהתמונה הרועשת, ליד הכביש. הפיקסלים השחורים והלבנים הם הרעש. בגרף: הערכים שבחלון מסודרים מהקטן לגדול; העמודה הירוקה היא החציון, והקו הוורוד הוא הממוצע.');
     api.onState(function (s) { if (s.type) type.set(s.type); if (s.s) size.set(s.s); if (s.x != null) { cx = s.x; cy = s.y; } });
+    api.keeps(function () { return [cx, cy]; }, function (v) { cx = v[0]; cy = v[1]; });
     function lay() {
       var w = cv.w, h = cv.h, G, P;
       if (N) { var gs = Math.min(w - 16, h * 0.62); G = { x: (w - gs) / 2, y: 6, s: gs }; P = H.axes({ x0: 34, y0: G.y + gs + 30, x1: w - 12, y1: h - 22 }, [0, 49], [0, 255]); }
@@ -114,10 +116,10 @@
       [0, 255].forEach(function (v) { K.text(ctx, String(v), P.b.x0 - 6, PP.Y(v), C.muted, K.NUMS, 'right'); });
       K.text(ctx, 'הערכים בחלון, מסודרים', P.b.x1, P.b.y0 - 12, C.muted, K.SMALL, 'right', true);
       if (!N) {
-        var ty = P.b.y1 + 36;
+        var two = P.b.x1 - P.b.x0 < 230, ty = P.b.y1 + (two ? 30 : 36);   // in a narrow place the clean value stands under the other two
         K.text(ctx, 'ממוצע ' + H.sig(mean, 3), P.b.x1, ty, C.d, K.LABEL, 'right', true);
-        K.text(ctx, 'חציון ' + med, (P.b.x0 + P.b.x1) / 2, ty, C.c, K.LABEL, 'center', true);
-        K.text(ctx, 'בלי רעש ' + truth, P.b.x0, ty, C.muted, K.LABEL, 'left', true);
+        K.text(ctx, 'חציון ' + med, two ? P.b.x0 : (P.b.x0 + P.b.x1) / 2, ty, C.c, K.LABEL, two ? 'left' : 'center', true);
+        K.text(ctx, 'בלי רעש ' + truth, two ? P.b.x1 : P.b.x0, ty + (two ? 18 : 0), C.muted, K.LABEL, two ? 'right' : 'left', true);
       }
       hand.paint(ctx);
       var out0 = 0, k; for (k = 0; k < n; k++) if (vals[k] === 0 || vals[k] === 255) out0++;
@@ -141,6 +143,10 @@
     api.onState(function (s) { if (s.type) type.set(s.type); if (s.f) filt.set(s.f); if (s.s) size.set(s.s); });
     function lay() {
       var w = cv.w, h = cv.h, gap = 10, top = 22, iw = (w - 16 - gap) / 2, ih = Math.min(iw * H.H / H.W, h - top - 130);
+      if (cv.low) {
+        iw = (w - 214 - gap) / 2; ih = iw * H.H / H.W;
+        return { w: w, h: h, A: H.fit(w - 6 - iw, 32, iw, ih), B: H.fit(w - 6 - 2 * iw - gap, 32, iw, ih), P: { x0: 46, y0: 32, x1: 194, y1: h - 26 }, low: true };
+      }
       var A = H.fit(8, top, iw, ih), B = H.fit(8 + iw + gap, top, iw, ih);
       /* the chart under the pictures, with a row for its legend; on a desktop the drag hint sits at the bottom right, so the chart stops short of it */
       var P = { x0: 44, y0: top + ih + 44, x1: N ? w - 12 : w - 150, y1: h - 22 };
@@ -184,12 +190,12 @@
         K.text(ctx, sz + '×' + sz, b.x0 + (i + 0.5) * gw, b.y1 + 11, s === sz ? C.you : C.muted, K.NUMS);
       });
       K.line(ctx, b.x0, P.Y(e0), b.x1, P.Y(e0), C.d, 1.5, [5, 4]);
-      K.text(ctx, 'שגיאה', b.x0 - 6, (b.y0 + b.y1) / 2, C.muted, K.SMALL, 'right', true);
-      ctx.save(); ctx.font = K.SMALL; var lx = b.x1;
+      K.text(ctx, 'שגיאה', g.low ? b.x1 : b.x0 - 6, g.low ? b.y0 - 12 : (b.y0 + b.y1) / 2, C.muted, K.SMALL, 'right', true);
+      ctx.save(); ctx.font = K.SMALL; var lx = g.low ? g.w - 6 : b.x1, ly = g.low ? g.A.y + g.A.h + 30 : b.y0 - 12;
       [[C.a, 'ממוצע'], [C.c, 'חציון'], [C.d, 'בלי סינון']].forEach(function (it, i) {
-        if (i === 2) { K.line(ctx, lx - 14, b.y0 - 12, lx, b.y0 - 12, it[0], 1.5, [4, 3]); }
-        else { ctx.fillStyle = it[0]; ctx.fillRect(lx - 10, b.y0 - 17, 10, 10); }
-        K.text(ctx, it[1], lx - 18, b.y0 - 12, C.muted, K.SMALL, 'right', true);
+        if (i === 2) { K.line(ctx, lx - 14, ly, lx, ly, it[0], 1.5, [4, 3]); }
+        else { ctx.fillStyle = it[0]; ctx.fillRect(lx - 10, ly - 5, 10, 10); }
+        K.text(ctx, it[1], lx - 18, ly, C.muted, K.SMALL, 'right', true);
         lx -= ctx.measureText(it[1]).width + 36;
       }); ctx.restore();
       hand.paint(ctx);

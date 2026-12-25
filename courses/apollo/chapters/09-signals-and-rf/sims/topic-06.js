@@ -182,6 +182,7 @@
     var out = api.readout();
     api.note('לכל השיטות אותו הספק שיא: גל באמפליטודה 1. ב-AM כאן הגל דולק ל-1 וכבוי ל-0; ב-FM לביט 1 שני מחזורים ולביט 0 מחזור אחד; ב-PSK הפאזה מתהפכת. המקלט כופל כל ביט בצורות הגל הצפויות ומסכם (כמו בקורלציה), ומחליט לפי הסימן.');
     api.onState(function (s) { if (s.mode) mode.set(s.mode); if (s.snr != null) snr.set(s.snr); if (s.bits) bits = s.bits.split('').map(Number); });
+    api.keeps(function () { return [bits, seed]; }, function (v) { bits = v[0]; seed = v[1]; });
     function data() { var key = mode.value + ':' + snr.value + ':' + seed + ':' + bits.join(''); if (!cache || cache.key !== key) cache = { key: key, r: modRun(mode.value, bits, snr.value, seed) }; return cache.r; }
     function lay() {
       var w = cv.w, h = cv.h, x0 = N ? 30 : 40, x1 = w - 14, f = h / 300;

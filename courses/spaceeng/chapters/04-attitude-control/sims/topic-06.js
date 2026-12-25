@@ -13,7 +13,7 @@
     return { th: out, T: tq, settle: settle >= n * dt - 0.5 ? null : settle, over: -low / 2 };
   };
   Campus.sim('t6-loop', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), SPAN = 120, t = SPAN, run = false, R0 = null, key = '', W = 60, H = 40;
+    var C = api.colors, cv = L.canvas(api, 0.6), SPAN = 120, t = SPAN, run = false, R0 = null, key = '', W = 60, H = 40;
     var p = api.slider({ label: 'עוצמת התגובה', min: 2, max: 60, step: 1, value: 20, digits: 0, unit: '', onInput: go });
     var d = api.slider({ label: 'ריסון', min: 0, max: 800, step: 10, value: 60, digits: 0, unit: '', onInput: go });
     api.button('להריץ', go); var say = L.say(api);
@@ -43,7 +43,7 @@
      2. Stopping a satellite that tumbles: magnets, wheels, thrusters, on one clock.
      ===================================================================================== */
   Campus.sim('t6-tumble', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), who = 'mag', u = 0, run = false, ang = 0, LO = Math.log(1), HI = Math.log(200000), NAME = { mag: 'מגנטים', whl: 'גלגלים', thr: 'נחירים' }, TQ = { mag: 4.5e-4, whl: 0.231, thr: 0.76 };
+    var C = api.colors, cv = L.canvas(api, 0.6), who = 'mag', u = 0, run = false, ang = 0, LO = Math.log(1), HI = Math.log(200000), NAME = { mag: 'מגנטים', whl: 'גלגלים', thr: 'נחירים' }, TQ = { mag: 4.5e-4, whl: 0.231, thr: 0.76 };
     var w = api.slider({ label: 'קצב ההתהפכות', min: 0.5, max: 12, step: 0.5, value: 3, format: function (v) { return K.fmt(v, 1) + '°'; }, unit: 'לשנייה', onInput: function () { u = 0; run = false; } });
     var wc = api.choice({ label: 'מי עוצר', options: [{ value: 'mag', label: 'מגנטים' }, { value: 'whl', label: 'גלגלים' }, { value: 'thr', label: 'נחירים' }], value: who, onChange: function (v) { who = v; go(); } });
     api.button('לעצור אותו', go); var say = L.say(api), view = L.view(api, cv, { yaw: 40, pitch: 18, dist: 7.4, fov: 34, at: [0, 0, 0] });
@@ -79,7 +79,7 @@
     safe: { n: 'מצב בטוח', when: 'משהו השתבש', sees: 'חיישני שמש ומגנטומטר', moves: 'מוטות מגנטיים', acc: 'כמה מעלות', pow: 'מלא, והצריכה קטנה', pic: 'לא, מחכים לקרקע', g: { suns: B1, mag: B1, rodx: Y1, rody: Y1, rodz: Y1 } }
   };
   Campus.sim('t6-modes', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), m = 'norm', t = 0, from = null, mix = 1, cur = [1, 0, 0, 0];
+    var C = api.colors, cv = L.canvas(api, 0.6), m = 'norm', t = 0, from = null, mix = 1, cur = [1, 0, 0, 0];
     var mc = api.choice({ label: 'אופן הפעולה', options: Object.keys(MODE).map(function (k) { return { value: k, label: MODE[k].n }; }), value: m, onChange: function (v) { set(v); } });
     var say = L.say(api), view = L.view(api, cv, { yaw: 62, pitch: 14, dist: 7.2, fov: 36, at: [0, 0, 0.1] });
     api.note('כחול: החיישנים שעובדים עכשיו. זהב: מה שמסובב את הלוויין. התנועה מצוירת מהר מהמציאות.');
@@ -99,7 +99,7 @@
       if (m === 'norm' || m === 'slew') { var a = cam.at(S.apply(cur, [0, 0, 0.95])), b = cam.at(S.apply(cur, [0, 0, 5])); if (a && b) { ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip(); ctx.globalAlpha = 0.5; ctx.strokeStyle = m === 'norm' ? C.c : C.muted; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.restore(); } }
       else { S.arrow(ctx, cam, S.scale(SUN, 1.3), S.scale(SUN, 2.4), '#ffe9a8', 3); var e = cam.at(S.scale(SUN, 2.4)); L.pill(ctx, 'השמש', e[0], e[1] - 14, '#ffe9a8', { 'in': A, h: 20 }); }
       L.pill(ctx, M.n, A.x + A.w / 2, sm ? A.y + A.h - 18 : A.y + 20, C.text, { font: K.LABEL, h: 28, 'in': A });   /* on a phone the Sun's own label stands at the top */
-      var x = R.x + 14, W = R.w - 30, st = G[2] ? (R.h - 16) / 6 : 46, y = R.y + (G[2] ? 14 : R.h * 0.13), rows = [['מתי', M.when, C.text], ['מה רואה', M.sees, B1], ['מה מסובב', M.moves, Y1], ['הדיוק', M.acc, C.text], ['חשמל', M.pow, C.text], ['מצלמים?', M.pic, M.pic === 'כן' ? C.c : C.d]];
+      var x = R.x + 14, W = R.w - 30, st = cv.low ? (R.h - 26) / 5 : G[2] ? (R.h - 16) / 6 : 46, y = R.y + (cv.low || G[2] ? 14 : R.h * 0.13), rows = [['מתי', M.when, C.text], ['מה רואה', M.sees, B1], ['מה מסובב', M.moves, Y1], ['הדיוק', M.acc, C.text], ['חשמל', M.pow, C.text], ['מצלמים?', M.pic, M.pic === 'כן' ? C.c : C.d]];
       rows.forEach(function (q, i) { K.text(ctx, q[0], x + W, y + i * st, C.muted, K.SMALL, 'right', true); K.text(ctx, q[1], x + W - (sm ? 74 : 84), y + i * st, q[2], K.LABEL, 'right', true); if (i) K.line(ctx, x, y + (i - 0.5) * st, x + W, y + (i - 0.5) * st, 'rgba(255,255,255,0.09)', 1); });
       say('<b>' + M.n + '</b>: רואים בעזרת ' + M.sees + ', ומסובבים בעזרת ' + M.moves + '.');
     });
@@ -109,7 +109,7 @@
      4. A gyro that lies: what the satellite believes, and what really happens.
      ===================================================================================== */
   Campus.sim('t6-lie', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.64), chk = false, run = false, sun = S.unit([0.72, 0.5, -0.48]), Q0 = S.toZ(S.scale(sun, -1)), AX = S.unit(S.cross(sun, [0.2, 0.1, 1]));
+    var C = api.colors, cv = L.canvas(api, 0.64), chk = false, run = false, sun = S.unit([0.72, 0.5, -0.48]), Q0 = S.toZ(S.scale(sun, -1)), AX = S.unit(S.cross(sun, [0.2, 0.1, 1]));
     var t = api.slider({ label: 'שעות', min: 0, max: 6, step: 0.05, value: 2, digits: 1, unit: '', onInput: function () { run = false; } });
     var b = api.slider({ label: 'טעות הג׳ירוסקופ', min: 0, max: 30, step: 0.1, value: 21.7, format: function (v) { return K.fmt(v, 1) + '°'; }, unit: 'לשעה' });
     var cc = api.toggle({ label: 'לשאול גם את חיישן השמש', value: false, onChange: function (v) { chk = v; } });
@@ -130,7 +130,7 @@
       K.line(ctx, hw, 8, hw, top - 4, 'rgba(255,255,255,0.18)', 1);
       var P = L.graph(ctx, { x: 0, y: top, w: cv.w, h: cv.h - top }, { x: [0, 6], y: [0, 130], xt: [0, 1, 2, 3, 4, 5, 6], yt: [0, 45, 90], fy: function (v) { return K.fmt(v) + '°'; }, xn: sm ? null : 'שעות', yn: 'הסטייה מהשמש' }, C), all = [], done = [], k;
       for (k = 0; k <= 240; k++) { var x = 6 * k / 240, p = [P.X(x), P.Y(Math.min(130, real(x)))]; all.push(p); if (x <= h) done.push(p); } done.push([P.X(h), P.Y(Math.min(130, a))]);
-      K.line(ctx, P.x0, P.Y(90), P.x1, P.Y(90), C.d, 1.3, [5, 5]); L.pill(ctx, 'אין יותר שמש על הלוחות', P.x1 - 4, P.Y(90) - 12, C.d, { align: 'right', h: 19 });
+      K.line(ctx, P.x0, P.Y(90), P.x1, P.Y(90), C.d, 1.3, [5, 5]); L.pill(ctx, 'אין יותר שמש על הלוחות', P.x0 + 4, P.Y(90) - 12, C.d, { align: 'left', h: 19 });
       K.line(ctx, P.x0, P.Y(0), P.X(h), P.Y(0), C.c, 4); L.curve(ctx, all, C.muted, 1.4, [4, 4]); L.curve(ctx, done, pw < 0.5 ? C.d : C.you, 3); K.dot(ctx, P.X(h), P.Y(Math.min(130, a)), 5, pw < 0.5 ? C.d : C.you);
       if (chk && alarm() < 6) { K.dot(ctx, P.X(alarm()), P.Y(10), 6, C.a); L.pill(ctx, 'אזעקה', P.X(alarm()), P.Y(10) - 18, C.a, { h: 20, 'in': { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 } }); }
       say(late ? 'אחרי <b>' + K.fmt(alarm() * 60, 0) + ' דקות</b> שני החיישנים לא הסכימו. המחשב הפסיק להאמין לג׳ירוסקופ, וחזר אל השמש.' : 'הלוויין בטוח שהוא עומד. באמת הוא סטה ב-<b>' + K.fmt(a, 0) + ' מעלות</b>, והלוחות נותנים ' + K.fmt(pw * 100, 0) + '% מהחשמל.');

@@ -79,7 +79,8 @@
     var s = api.slider({ label: o.label, min: 0, max: N, step: 1, value: exactT, unit: o.unit,
       format: function (t) { var x = cur(t); return o.format ? o.format(x) : K.fmt(x, o.digits != null ? o.digits : x < 10 ? 1 : 0); },
       onInput: function (t) { v = cur(t); if (o.onInput) o.onInput(v); } });
-    return { get value() { return v; }, set: function (x) { exact = x; exactT = toT(x); v = x; s.set(exactT); }, el: s.el };
+    var me = { get value() { return v; }, set: function (x) { exact = x; exactT = toT(x); v = x; s.set(exactT); }, el: s.el };
+    api.keeps(function () { return v; }, me.set); return me;
   };
 
   /* ---- drawing ---- */

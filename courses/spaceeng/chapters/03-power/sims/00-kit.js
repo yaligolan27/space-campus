@@ -66,7 +66,8 @@
     var s = api.slider({ label: o.label, min: 0, max: N, step: 1, value: exactT, unit: o.unit,
       format: function (t) { var x = cur(t); return o.format ? o.format(x) : K.fmt(x, o.digits != null ? o.digits : x < 10 ? 1 : 0); },
       onInput: function (t) { v = cur(t); if (o.onInput) o.onInput(v); } });
-    return { get value() { return v; }, set: function (x) { exact = x; exactT = toT(x); v = x; s.set(exactT); }, el: s.el };
+    var me = { get value() { return v; }, set: function (x) { exact = x; exactT = toT(x); v = x; s.set(exactT); }, el: s.el };
+    api.keeps(function () { return v; }, me.set); return me;
   };
 
   /* ---- drawing ---- */
@@ -195,8 +196,8 @@
   };
   /* The Sun as a soft disc. */
   H.sun = function (ctx, x, y, r, C) {
-    var g = ctx.createRadialGradient(x, y, r * 0.3, x, y, r * 2.2);
+    var o = Math.max(r * 1.2, Math.min(r * 2.2, x, y)), g = ctx.createRadialGradient(x, y, r * 0.3, x, y, o);      /* its light ends inside the picture, and is not cut by its edge */
     g.addColorStop(0, C.you); g.addColorStop(0.4, C.you + 'aa'); g.addColorStop(1, C.you + '00');
-    ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 2.2, 0, 7); ctx.fill(); ctx.restore(); K.dot(ctx, x, y, r, C.you);
+    ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, o, 0, 7); ctx.fill(); ctx.restore(); K.dot(ctx, x, y, r, C.you);
   };
 })();

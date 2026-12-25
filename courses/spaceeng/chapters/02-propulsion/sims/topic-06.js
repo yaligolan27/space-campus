@@ -25,6 +25,7 @@
     var out = api.readout();
     api.note('הדחף בציר האופקי והדחף הסגולי בציר האנכי, שניהם בסולם לוגריתמי: כל קו ברשת הוא פי 10. הקווים המקווקווים: הדחף הגדול ביותר שמנוע חשמלי יכול לתת בהספק חשמלי נתון, ביעילות של 60%. לחצו על משפחה, או עברו ביניהן בכפתורים.');
     api.onState(function (s) { if (s.sel != null) sel = s.sel; });
+    api.keeps(function () { return sel; }, function (v) { sel = v; });
     api.button('המשפחה הקודמת', function () { sel = (sel + FAMS.length - 1) % FAMS.length; api.redraw(); });
     api.button('המשפחה הבאה', function () { sel = (sel + 1) % FAMS.length; api.redraw(); });
     function box() { var nar = cv.w < 520; return { x0: nar ? 44 : 60, x1: cv.w - 20, y0: 30, y1: cv.h - 40, xmin: 1e-4, xmax: 1e8, ymin: 40, ymax: 6000, xlog: true, ylog: true }; }
@@ -42,10 +43,10 @@
       H.ticks(ctx, o, C, function (v) { return v >= 1e6 ? K.fmt(v / 1e6) + 'M' : v >= 1e3 ? K.fmt(v / 1e3) + 'k' : v >= 1 ? K.fmt(v) : v === 0.01 ? '0.01' : '0.0001'; }, function (v) { return K.fmt(v); });
       [50, 200, 500, 2000, 5000].forEach(function (v) { K.text(ctx, K.fmt(v), o.x0 - 7, P.Y(v), C.muted, K.NUMS, 'right'); });
       K.text(ctx, 'דחף (ניוטון)', (o.x0 + o.x1) / 2, o.y1 + 30, C.muted, K.SMALL, 'center', true);
-      K.text(ctx, 'דחף סגולי (שניות)', o.x0 + 6, o.y0 + 10, C.muted, K.SMALL, 'left', true);
+      K.text(ctx, 'דחף סגולי (שניות)', cv.low ? o.x1 : o.x0 + 6, cv.low ? o.y0 - 14 : o.y0 + 10, C.muted, K.SMALL, cv.low ? 'right' : 'left', true);
       /* power lines: F = 2 eta P / (g0 Isp) */
       /* each line ends at its own height, so that the four names stand one above the other and never meet */
-      [[100, '100 ואט', 250], [1e3, '1 קילוואט', 160], [1e4, '10 קילוואט', 100], [1e5, '100 קילוואט', 64]].forEach(function (pw) {
+      [[100, '100 ואט', 170], [1e3, '1 קילוואט', 115], [1e4, '10 קילוואט', 78], [1e5, '100 קילוואט', 54]].forEach(function (pw) {
         var a = [P.X(2 * 0.6 * pw[0] / (H.G0 * 6000)), P.Y(6000)], b = [P.X(2 * 0.6 * pw[0] / (H.G0 * pw[2])), P.Y(pw[2])];
         H.curve(ctx, [a, b], C.you + '66', 1.2, [5, 5]);
         K.text(ctx, pw[1], b[0] + 4, b[1] + 6, C.you + 'bb', K.NUMS, 'left', true);
@@ -240,13 +241,19 @@
       ctx.clearRect(0, 0, w, h);
       if (nar) K.text(ctx, 'שינוי מהירות: ' + K.fmt(m.dv) + ' מ/ש, מסה יבשה: ' + K.fmt(m.dry) + ' ק"ג', w - 12, 14, C.text, K.SMALL, 'right', true);
       else K.text(ctx, m.n + ': שינוי מהירות של ' + K.fmt(m.dv) + ' מטר בשנייה, ' + K.fmt(m.dry) + ' ק"ג יבש', w - 10, 14, C.text, K.SMALL, 'right', true);
-      var top = nar ? 30 : 34, rh = (h - top - (nar ? 2 : 8)) / ENG.length, nameW = nar ? 0 : 150, bx0 = 12, bx1 = w - 12 - nameW;
+      var top = nar ? 30 : 34, flat = cv.low, rh = (h - top - (nar ? 2 : 8)) / ENG.length, nameW = nar ? 0 : flat ? 122 : 150, bx0 = 12, bx1 = w - 12 - nameW;
       ENG.forEach(function (e, k) {
         var r = judge(e, m), y = top + k * rh, col = r.ok === 2 ? C.ok || C.c : r.ok === 1 ? C.b : (C.bad || C.d);
         if (!nar) K.text(ctx, e[0], w - 12, y + rh * 0.35, C.text, K.LABEL, 'right', true);
         var pct = r.prop / m.dry * 100, fuel = (r.ok === 2 ? '✓ ' : r.ok === 1 ? '~ ' : '✗ ') + (pct > 300 ? 'דלק: יותר מפי 3 מהמסה היבשה' : 'דלק: ' + H.mass(r.prop) + ' (' + K.fmt(pct, pct < 10 ? 1 : 0) + '%)');
         /* phone: the name and the fuel on one line, a thin bar, and the reason under it */
         var low = rh < 50, by = nar ? y + 17 : y + rh * (low ? 0.1 : 0.18), bh = nar ? 4 : low ? 8 : 12, frac = K.clamp(r.prop / (3 * m.dry), 0, 1), bw = (bx1 - bx0) * frac;
+        if (flat) {
+          var fx = bx1 - 138; bw = (fx - bx0) * frac;
+          H.rect(ctx, bx0, y + 4, fx - bx0, 8, C.line + '33'); H.rect(ctx, fx - bw, y + 4, Math.max(2, bw), 8, col + 'cc');
+          K.text(ctx, fuel, bx1, y + 8, col, K.SMALL, 'right', true); K.text(ctx, r.short || r.why, bx1, y + 22, C.muted, K.NUMS, 'right', true);
+          return;
+        }
         H.rect(ctx, bx0, by, bx1 - bx0, bh, C.line + '33');
         H.rect(ctx, bx1 - bw, by, Math.max(2, bw), bh, col + 'cc');
         if (nar) { K.text(ctx, e[0], bx1, y + 8, C.text, K.SMALL, 'right', true); K.text(ctx, fuel, bx0, y + 8, col, K.SMALL, 'left', true); }

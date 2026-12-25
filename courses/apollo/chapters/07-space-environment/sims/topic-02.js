@@ -143,7 +143,7 @@
       ctx.restore();
       K.text(ctx, 'אור שמש', nar ? 62 : 84, cy - span - 14 < 12 ? 12 : cy - span - 14, C.you, K.SMALL, 'center', true);
       K.text(ctx, 'קרינת חום', px + nx * 54 - 10, Math.min(hh - 12, cy + L + 18), C.d, K.SMALL, 'center', true);
-      K.text(ctx, 'גב מבודד', Math.min(pw - 4, px + 46), cy - L - 4, C.muted, K.SMALL, 'right', true);
+      K.text(ctx, 'גב מבודד', Math.min(pw - 4, px + 46), cy - L - 14, C.muted, K.SMALL, 'right', true);
       /* thermometer */
       var x0 = w - thW / 2 - 6, y0 = 24, y1 = hh - 30, lo = -150, hi = 300, Y = function (v) { return y1 - (K.clamp(v, lo, hi) - lo) / (hi - lo) * (y1 - y0); }, tc = b.T - KZ;
       ctx.fillStyle = C.line; ctx.fillRect(x0 - 5, y0, 10, y1 - y0);

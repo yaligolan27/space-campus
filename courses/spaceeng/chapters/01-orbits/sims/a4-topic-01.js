@@ -70,7 +70,7 @@
           x = X(i); K.line(ctx, x, cy - (i % 10000 ? 3 : 5), x, cy + (i % 10000 ? 3 : 5), C.muted, 1.5);
           if (i % 10000 === 0 && i) K.text(ctx, fmt(i), x, cy + 16, C.muted, K.NUMS);
         }
-        ticks(ctx, FAR, X, cy, w > 520 ? [0, 0, 1, 0] : [0, 1, 2, 0]);
+        ticks(ctx, FAR, X, cy, w > 620 ? [0, 0, 1, 0] : [0, 1, 2, 0]);
         K.line(ctx, X(1000), cy + 5, X(1000), cy + 52, C.c, 1); K.tag(ctx, 'LEO', X(1000), cy + 62, C.c, K.SMALL);
         if (legW) K.legend(ctx, [[C.c, 'LEO: עד 2,000 ק"מ'], [C.a + '55', 'MEO: בין LEO ל-GEO'], [C.b, 'GEO: 35,786 ק"מ'], [C.e, 'HEO: אליפסה מוארכת']], w - 10, 16, C);
         var ang = v * 600 / r;

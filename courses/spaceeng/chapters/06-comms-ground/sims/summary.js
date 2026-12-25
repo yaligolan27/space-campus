@@ -4,7 +4,7 @@
   'use strict';
   var K = window.ApolloKit, S = window.Sat3, L = window.Lab, N = window.Link;
   Campus.sim('sum-card', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), p = 10, b = 400, how = 'dish', z = 3, st = 2, t = 0, DAY = [null, 0, 0];
+    var C = api.colors, cv = L.canvas(api, 0.62), p = 10, b = 400, how = 'dish', z = 3, st = 2, t = 0, DAY = [null, 0, 0];
     var s = L.log(api, { label: 'הספק הרדיו', min: 1, max: 60, value: 10, format: function (v) { return N.n(v) + ' ואט'; }, onInput: function (v) { p = v; } });
     var q = L.log(api, { label: 'קצב', min: 25, max: 1000, value: 400, format: function (v) { return K.fmt(v, 0) + ' מגה-ביט בשנייה'; }, onInput: function (v) { b = v; } });
     var d = api.choice({ label: 'דחיסה', options: [{ value: '3', label: 'פי 3' }, { value: '6', label: 'פי 6' }, { value: '12', label: 'פי 12' }], value: '3', onChange: function (v) { z = +v; } });

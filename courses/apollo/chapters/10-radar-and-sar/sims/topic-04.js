@@ -206,6 +206,7 @@
     function synL() { return S1.lam * r0.value / dl.value; }                    // km, the synthetic aperture = the beam on the ground
     function lay() {
       var w = cv.w, h = cv.h, nar = w < 480;
+      if (cv.low) return { x0: w * 0.6, x1: w - 12, yT: 48, yP: 152, b: { x0: 14, x1: w * 0.55, y0: 30, y1: h - 52, xmin: -XW, xmax: XW, ymin: 0, ymax: 2.25 }, nar: false, low: true };
       return { x0: nar ? 14 : 30, x1: w - (nar ? 14 : 30), yT: nar ? 34 : 36, yP: h * (nar ? 0.27 : 0.3),
         b: { x0: nar ? 14 : 30, x1: w - (nar ? 14 : 30), y0: h * (nar ? 0.4 : 0.44), y1: h - (nar ? 82 : 62), xmin: -XW, xmax: XW, ymin: 0, ymax: 2.25 }, nar: nar };
     }
@@ -221,7 +222,7 @@
       K.dot(ctx, cx, L.yP, 5, C.you);
       K.line(ctx, cx - lp / 2, L.yT - 16, cx + lp / 2, L.yT - 16, C.you, 1.6); K.line(ctx, cx - lp / 2, L.yT - 21, cx - lp / 2, L.yT - 11, C.you, 1.6); K.line(ctx, cx + lp / 2, L.yT - 21, cx + lp / 2, L.yT - 11, C.you, 1.6);
       K.text(ctx, 'מפתח סינתטי: ' + fmt(Ls, 1) + ' ק"מ', cx, L.yT - 28 < 8 ? 8 : L.yT - 28, C.you, K.SMALL, 'center', true);
-      if (!nar) K.text(ctx, 'שתי מטרות, ' + fmt(r0.value) + ' ק"מ מהמסלול', cx + 10, L.yP + 16, C.muted, K.SMALL, 'left', true);
+      if (!nar) K.text(ctx, 'שתי מטרות, ' + fmt(r0.value) + ' ק"מ מהמסלול', L.low ? cx : cx + 12, L.yP + (L.low ? 20 : 2), C.muted, K.SMALL, L.low ? 'center' : 'left', true);
       /* the image along the track: brightness against position */
       var o = L.b, P = H.plot(o), syn = [], rl = [], x;
       K.text(ctx, 'התמונה לאורך המסלול', o.x1, o.y0 - 12, C.text, K.SMALL, 'right', true);

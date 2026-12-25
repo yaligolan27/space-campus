@@ -256,34 +256,39 @@
       memo = { key: key, H: H, T: T, lam: lam, day: day, track: track, series: series, contact: contact, gap: gap, mean: n / 16 };
       return memo;
     }
-    function mg() { var w = cv.w, h = cv.h, stripH = Math.max(44, h * 0.13), mw = Math.min(w - 8, (h - stripH - 40) * 2); return { mw: mw, mh: mw / 2, mx: (w - mw) / 2, my: 4 }; }
+    /* where the map (m…) and the day under it (s…) stand. In a low place they stand side by side: the map at the right, the day under the 2D/3D switch */
+    function mg() {
+      var w = cv.w, h = cv.h, sh = Math.max(44, h * 0.13), mw = Math.min(w - 8, (h - sh - 40) * 2);
+      if (cv.low) { mw = Math.min(w * 0.6, (h - 16) * 2); return { mw: mw, mh: mw / 2, mx: w - mw - 4, my: (h - mw / 2) / 2, sx: 12, sy: 62, sw: w - mw - 40, sh: h - 102 }; }
+      return { mw: mw, mh: mw / 2, mx: (w - mw) / 2, my: 4, sx: (w - mw) / 2, sy: mw / 2 + 14, sw: mw, sh: sh };
+    }
     var hand = api.grab(cv, [{ color: C.c, off: function () { return V.is3d; },
       at: function () { var g = mg(); return [g.mx + (STATION.lon + 180) / 360 * g.mw, g.my + (90 - lat.value) / 180 * g.mh]; },
       set: function (x, y) { var g = mg(); lat.set(K.clamp(Math.round(90 - (y - g.my) / g.mh * 180), 0, 85)); } }], { hint: 'גררו את התחנה צפונה או דרומה' });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, m = compute(), stripH = Math.max(44, h * 0.13), mw = Math.min(w - 8, (h - stripH - 40) * 2), mh = mw / 2, mx = (w - mw) / 2, my = 4, v;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, m = compute(), g = mg(), up = cv.low && V.is3d, v;
       ctx.clearRect(0, 0, w, h);
-      var M = V.map(K, ctx, mx, my, mw, mh, C, null, { lat0: Math.min(60, lat.value), lon0: STATION.lon });
+      var M = V.map(K, ctx, g.mx, up ? 4 : g.my, g.mw, up ? h - 8 : g.mh, C, null, { lat0: Math.min(60, lat.value), lon0: STATION.lon });
       M.track(m.track, C.b + '70', 1.3);
       M.cap(lat.value, STATION.lon, m.lam, C.c + '30', C.c, 2);
       m.day.forEach(function (p) { M.track(p.pts, C.c, 4); });
       M.dot(lat.value, STATION.lon, 4.5, C.c); if (!V.is3d) hand.paint(ctx, C.c);
       /* the day as a strip: green columns are passes, the rest is silence */
-      var sy = my + mh + 10, sx = mx, sw = mw, base = sy + stripH;
+      var sy = g.sy, sx = g.sx, sw = g.sw, stripH = g.sh, base = sy + stripH, few = sw < 400;
       function X(t) { return sx + t / DAY * sw; }
       ctx.fillStyle = C.d + '26'; ctx.fillRect(sx, sy, sw, stripH);
       ctx.save(); ctx.strokeStyle = WHITE_DIM; ctx.lineWidth = 1;
       for (v = 0; v <= 24; v += 3) { ctx.beginPath(); ctx.moveTo(Math.round(X(v * 3600)) + 0.5, sy); ctx.lineTo(Math.round(X(v * 3600)) + 0.5, base + 4); ctx.stroke(); }
       ctx.restore();
-      for (v = 0; v <= 24; v += 3) K.text(ctx, String(v), X(v * 3600), base + 14, C.muted, '600 12px "Handjet", monospace', 'center');
-      K.text(ctx, 'שעות', sx + sw / 2 + sw / 16, base + 14, C.muted, F.sm, 'center', true);
+      for (v = 0; v <= 24; v += few ? 6 : 3) K.text(ctx, String(v), X(v * 3600), base + 14, C.muted, '600 12px "Handjet", monospace', 'center');
+      K.text(ctx, 'שעות', few ? sx + sw / 2 : sx + sw / 2 + sw / 16, base + (few ? 29 : 14), C.muted, F.sm, 'center', true);
       m.day.forEach(function (p) {
         var bw = Math.max(3.5, (p.t1 - p.t0) / DAY * sw), bh = Math.max(7, (stripH - 4) * Math.min(1, p.el / 90));
         ctx.fillStyle = C.c; ctx.fillRect(X((p.t0 + p.t1) / 2) - bw / 2, base - bh, bw, bh);
       });
-      m.series.forEach(function (g) {
-        if (g.length < 2) return;
-        var a = X(g[0].t0) - 4, b = X(g[g.length - 1].t1) + 4;
+      m.series.forEach(function (q) {
+        if (q.length < 2) return;
+        var a = X(q[0].t0) - 4, b = X(q[q.length - 1].t1) + 4;
         ctx.save(); ctx.strokeStyle = C.c; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(a, sy + 6); ctx.lineTo(a, sy + 2); ctx.lineTo(b, sy + 2); ctx.lineTo(b, sy + 6); ctx.stroke(); ctx.restore();
       });
       var nP = m.day.length, nS = m.series.length;

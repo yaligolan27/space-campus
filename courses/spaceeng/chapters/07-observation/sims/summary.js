@@ -5,7 +5,7 @@
   'use strict';
   var K = window.ApolloKit, L = window.Lab, E = window.Eye, M0 = 330 / 720 * 2, W = 360, H = 240;      /* metres to a pixel, after joining squares of 2 by 2 */
   Campus.sim('sum-card', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), p = 5, o = 0.2, n = 32, z = 3, src = null, sheet = null, was = '', big = 1;
+    var C = api.colors, cv = L.canvas(api, 0.62), p = 5, o = 0.2, n = 32, z = 3, src = null, sheet = null, was = '', big = 1;
     var sp = L.log(api, { label: 'פיקסל', min: 1, max: 10, value: 5, unit: 'מטר', format: function (v) { return K.fmt(v, 1); }, onInput: function (v) { p = v; } }), so = L.log(api, { label: 'פתח הטלסקופ', min: 0.1, max: 0.6, value: 0.2, unit: 'ס"מ', format: function (v) { return E.n(v * 100, 0); }, onInput: function (v) { o = v; } });
     var sn = L.log(api, { label: 'שורות שמחברים', min: 1, max: 128, value: 32, format: function (v) { return String(Math.round(v)); }, onInput: function (v) { n = Math.round(v); } }), sz = api.choice({ label: 'דחיסה', options: [{ value: '3', label: 'פי 3' }, { value: '6', label: 'פי 6' }], value: '3', onChange: function (v) { z = +v; } });
     var say = L.say(api); api.note('הנמל הוא צילום אוויר אמיתי (USDA NAIP). הוא עובר כאן את הטלסקופ, את הסיבוב של הלוויין (0.01 מעלות בשנייה), את הפיקסלים ואת הרעש. מסת הטלסקופ לפי כלל אצבע: 30 ק"ג ב-20 ס"מ, ופי 6 על כל הכפלה של הקוטר. השטח: מה שהקשר של פרק 6 מספיק להוריד.');

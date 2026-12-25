@@ -9,7 +9,7 @@
      1. The same computer, four ways to lose its heat.
      ===================================================================================== */
   Campus.sim('t1-box', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.58), AREA = 0.13, BASE = 0.024, CAP = 3600, mode = 'room', T = 20, clock = 0, tr = [[0, 20]], t = 0;
+    var C = api.colors, cv = L.canvas(api, 0.58), AREA = 0.13, BASE = 0.024, CAP = 3600, mode = 'room', T = 20, clock = 0, tr = [[0, 20]], t = 0;
     var PLACE = { room: 'בחדר, עם אוויר', paint: 'בחלל, צבוע שחור', metal: 'בחלל, מתכת מבריקה', wall: 'בחלל, מוברג לדופן' };
     var w = api.choice({ label: 'איפה המחשב', options: Object.keys(PLACE).map(function (k) { return { value: k, label: PLACE[k] }; }), value: 'room', onChange: function (v) { mode = v; go(); } });
     var q = api.slider({ label: 'הספק המחשב', min: 10, max: 80, step: 5, value: 40, digits: 0, unit: 'ואט', onInput: go });
@@ -61,7 +61,7 @@
      2. A leg that holds the star camera, and the heat that leaks through it.
      ===================================================================================== */
   Campus.sim('t1-rod', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.56), t = 0, DT = 30;
+    var C = api.colors, cv = L.canvas(api, 0.56), t = 0, DT = 30;
     var MAT = { cu: ['נחושת', 390, '#c9713f'], al: ['אלומיניום', 167, '#b8c0cc'], ss: ['פלדת אל-חלד', 16, '#8d95a3'], ti: ['טיטניום', 6.7, '#9d958c'], gf: ['סיבי זכוכית', 0.3, '#d8cfa0'] }, mat = 'al';
     var mc = api.choice({ label: 'החומר', options: Object.keys(MAT).map(function (k) { return { value: k, label: MAT[k][0] }; }), value: 'al', onChange: function (v) { mat = v; } });
     var len = api.slider({ label: 'אורך הרגל', min: 2, max: 30, step: 1, value: 10, digits: 0, unit: 'ס"מ' });
@@ -94,7 +94,7 @@
      3. What a side of the satellite sees, and what it gains or loses there.
      ===================================================================================== */
   Campus.sim('t1-see', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), night = false, t = 0, EPS = 0.85, ABS = 0.2, SUN = S.unit([-0.55, 0.3, -0.78]);
+    var C = api.colors, cv = L.canvas(api, 0.62), night = false, t = 0, EPS = 0.85, ABS = 0.2, SUN = S.unit([-0.55, 0.3, -0.78]);
     var a = api.slider({ label: 'לאן הלוח פונה', min: 0, max: 355, step: 5, value: 180, digits: 0, unit: '°' });
     var n = api.toggle({ label: 'בצל כדור הארץ', value: false, onChange: function (v) { night = v; } });
     var say = L.say(api), view = L.view(api, cv, { yaw: 68, pitch: 14, dist: 9.5, fov: 34, at: [0, 0, 0.3] });
@@ -137,7 +137,7 @@
      4. Sheets that do not touch: each one gives back half of what it gets.
      ===================================================================================== */
   Campus.sim('t1-foil', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.58), t = 0, EPS = 0.05, hot = false;
+    var C = api.colors, cv = L.canvas(api, 0.58), t = 0, EPS = 0.05, hot = false;
     var n = api.slider({ label: 'מספר היריעות', min: 0, max: 20, step: 1, value: 3, digits: 0, unit: '' });
     var m = api.choice({ label: 'מה בחוץ', options: [{ value: 'cold', label: 'חלל קר' }, { value: 'sun', label: 'שמש ישירה' }], value: 'cold', onChange: function (v) { hot = v === 'sun'; } });
     var say = L.say(api);

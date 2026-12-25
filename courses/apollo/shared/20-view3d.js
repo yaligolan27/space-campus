@@ -93,6 +93,7 @@
       else { cv.el.removeAttribute('tabindex'); cv.el.removeAttribute('aria-label'); }
     }
     function set3d(v) { if (s.is3d === v) return; s.is3d = v; paint(); api.redraw(); }
+    if (api.rec) api.rec.turns.push({ s: s, paint: paint });      // built again in another form, it comes back as the learner had turned it (Campus.stage)
     b2.addEventListener('click', function () { set3d(false); });
     b3.addEventListener('click', function () { set3d(true); });
     /* Turning the globe. Listens on the stage in the capture phase, so in 3D the figure's own drag (a point on the map) does not fire. */

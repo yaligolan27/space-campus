@@ -139,11 +139,18 @@
   function orbPts(a, e, i, Om, w, n) { var p = [], k, nu; for (k = 0; k <= n; k++) { nu = TWO_PI * k / n; p.push(pos(rOf(a, e, nu), i, Om, w + nu)); } return p; }
   function planeArc(r, i, Om, u0, u1, n) { var p = [], k; for (k = 0; k <= n; k++) p.push(pos(r, i, Om, u0 + (u1 - u0) * k / n)); return p; }
   /* Label pushed away from the Earth's centre on the screen. */
-  function tag(ctx, api, view, p, s, color, font, push, rtl, shift) {
+  function tag(ctx, api, view, p, s, color, font, push, rtl, shift, seen) {
     var q = api.project(p, view), c = api.project([0, 0, 0], view), dx = q.x - c.x, dy = q.y - c.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
     /* a name never leaves the picture, also in the low frame of a phone */
-    ctx.save(); ctx.font = font || SMALL; var W = ctx.canvas.clientWidth || 1e4, hw = ctx.measureText(s).width / 2 + 4; ctx.restore();
-    text(ctx, s, Math.max(hw, Math.min(W - hw, q.x + dx / len * (push || 0) * 1.6)), Math.max(10, q.y + dy / len * (push || 0) + (shift || 0)), color, font, 'center', rtl);
+    ctx.save(); ctx.font = font || SMALL; var W = ctx.canvas.sheet || 1e4, hw = ctx.measureText(s).width / 2 + 4; ctx.restore();
+    var x = q.x + dx / len * (push || 0) * 1.6, y = q.y + dy / len * (push || 0) + (shift || 0);
+    if (y < 9 || y > 2 * view.cy - 9) { x = q.x + (dx < 0 ? -1 : 1) * (hw + 9); y = Math.max(9, Math.min(2 * view.cy - 9, q.y)); }      /* no room over it: beside it */
+    x = Math.max(hw, Math.min(W - hw, x));
+    if (seen) {                                                      // names of points that are near one another: the later one steps aside
+      for (var k = 0; k < 2 * seen.length; k++) { var b = seen[k % seen.length]; if (Math.abs(x - b[0]) < hw + b[2] + 3 && Math.abs(y - b[1]) < 14) y = b[1] + (y < b[1] ? -15 : 15); }
+      seen.push([x, y, hw]);
+    }
+    text(ctx, s, x, y, color, font, 'center', rtl);
   }
   function close2(api, view, p1, p2) { var q1 = api.project(p1, view), q2 = api.project(p2, view); return Math.abs(q1.x - q2.x) < 80 && Math.abs(q1.y - q2.y) < 22; }
 
@@ -182,9 +189,10 @@
       var together = close2(api, view, N, P) || close2(api, view, N, A);     // the node sits on the perigee or on the apogee: stack the two labels
       ctx.clearRect(0, 0, cv.w, cv.h);
       layer(true); earth3(ctx, api, view, C, 1, null); layer(false);
-      tag(ctx, api, view, P, 'פריגיאה', C.d, SMALL, 18, true); tag(ctx, api, view, A, 'אפוגיאה', C.e, SMALL, 18, true);
-      tag(ctx, api, view, N, 'צומת עולה', C.b, SMALL, 18, true, together ? 17 : 0);
-      if (wS.value > 25) tag(ctx, api, view, pos(1.75, inc, Om, w / 2), 'ω', C.d, SYM, 12);
+      var seen = [];
+      tag(ctx, api, view, P, 'פריגיאה', C.d, SMALL, 18, true, 0, seen); tag(ctx, api, view, A, 'אפוגיאה', C.e, SMALL, 18, true, 0, seen);
+      tag(ctx, api, view, N, 'צומת עולה', C.b, SMALL, 18, true, together ? 17 : 0, seen);
+      if (wS.value > 25) tag(ctx, api, view, pos(2.1, inc, Om, w / 2), 'ω', C.d, SYM, 12, false, 0, seen);
       hand.paint(ctx);
       var lat = Math.asin(Math.sin(inc) * Math.sin(w)) / DEG, al = Math.abs(lat);
       var where = al < 0.5 ? 'הפריגיאה והאפוגיאה נמצאות שתיהן מעל קו המשווה.' :
@@ -248,13 +256,14 @@
      Rates of the space station's orbit: 4.951 deg a day westward, 3.703 deg a day, 70 metres a day. The ellipse is exaggerated so that the perigee can be seen.
      ===================================================================================== */
   Campus.sim('t8-month', function (host, api) {
-    var C = api.colors, cv = api.canvas((window.innerWidth || 1000) < 560 ? 1.02 : 0.62), yawDeg = 18, run = true, own = false, hold = 0, I = 51.6 * DEG, A = 1.72, E = 0.24;
+    var C = api.colors, cv = api.canvas(!Campus.flat() && (window.innerWidth || 1000) < 560 ? 1.02 : 0.62), yawDeg = 18, run = true, own = false, hold = 0, I = 51.6 * DEG, A = 1.72, E = 0.24;
     var ds = api.slider({ label: 'ימים בלי תיקון', min: 0, max: 30, step: 0.1, value: 0, digits: 0, unit: 'ימים', onInput: function () { if (!own) run = false; } });
     api.button('להריץ חודש', function () { go(0); run = true; });
     var say = quiet(api.readout());
     api.note('הזוויות והגובה כמו בטבלה. האליפסה מוגזמת מאוד, כדי שהפריגיאה תיראה: המסלול האמיתי כמעט עגול ונמוך בהרבה. גררו את התמונה כדי לסובב אותה.');
     function go(v) { own = true; ds.set(v); own = false; }
     api.onState(function (s) { run = false; if (s.d != null) go(s.d); });
+    api.keeps(function () { return yawDeg; }, function (v) { yawDeg = v; });
     (function () { var x0 = 0, y0 = 0; api.drag(cv, { low: true, start: function (x) { x0 = x; y0 = yawDeg; return true; }, move: function (x) { yawDeg = y0 + (x - x0) * 0.5; api.redraw(); } }); })();
     api.loop(function (dt) { if (!run) return; if (ds.value >= 30) { run = false; return; } go(Math.min(30, ds.value + dt * 3)); api.redraw(); });
     api.onDraw(function () {

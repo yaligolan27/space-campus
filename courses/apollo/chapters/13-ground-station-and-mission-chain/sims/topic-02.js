@@ -141,6 +141,7 @@
     var out = api.readout();
     api.note('צלחת עגולה בתדר 8.1 ג\'יגה-הרץ. "החלשה בשוליים" היא כמה פחות הספק המזין שולח לשולי הצלחת לעומת המרכז. השבח כולל רק את נצילות ההארה; הפסדים אחרים יורידו אותו עוד.');
     api.onState(function (s) { if (s.dish != null) ch.set(s.dish); if (s.taper != null) tp.set(s.taper); if (s.env != null) env.set(s.env); if (s.cur != null) cur = s.cur; });
+    api.keeps(function () { return cur; }, function (v) { cur = v; });
     function lay() { var w = cv.w, h = cv.h, nar = w < 520; return { x: nar ? 40 : 56, y: 22, w: w - (nar ? 54 : 80), h: h - (nar ? 62 : 58) }; }
     function gainAt(th) { var Dl = dish / H.lamOf(PATTERN_F), g0 = H.db(H.taperEff(tp.value) * Math.pow(Math.PI * Dl, 2)); return g0 + H.db(H.pattern(th * D2R, Dl, tp.value)); }
     var X0 = 0, X1 = 3, Y0 = -10, Y1 = 70;
@@ -193,6 +194,7 @@
     var out = api.readout();
     api.note('הלוויין משדר בקיטוב אנכי (או מעגלי ימני). סיבוב פאראדיי מחושב לתכולת אלקטרונים גבוהה, 10¹⁷ אלקטרונים למ"ר (ITU-R P.531): 108° ב-1 ג\'יגה-הרץ, ביחס הפוך לריבוע התדר. בפועל התכולה משתנה בין יום ללילה ולפי פעילות השמש.');
     api.onState(function (s) { if (s.wave != null) cw.set(s.wave); if (s.ant != null) ca.set(s.ant); if (s.band != null) cb.set(s.band); if (s.phi != null) phi = s.phi; if (s.tec != null) tec.set(s.tec); });
+    api.keeps(function () { return phi; }, function (v) { phi = v; });
     api.loop(function (dt) { t += dt; api.redraw(); });
     function lay() { var w = cv.w, h = cv.h, nar = w < 520; var r = nar ? Math.min(w * 0.3, h * 0.26) : Math.min(w * 0.17, h * 0.34); return { ax: nar ? w / 2 : w * 0.3, ay: nar ? Math.max(h * 0.42, r * 1.1 + 48) : h * 0.54, r: r, nar: nar }; }
     var hand = api.grab(cv, [{ r: 22, off: function () { return ant !== 'lin'; }, at: function () { var L = lay(); return [L.ax + L.r * 1.1 * Math.sin(phi * D2R), L.ay - L.r * 1.1 * Math.cos(phi * D2R)]; },

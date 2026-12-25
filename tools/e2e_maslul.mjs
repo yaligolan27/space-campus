@@ -1215,6 +1215,21 @@ if (on('5f', 'how a topic is read, and the light mode')) {
     check('how a topic is read: no errors', !v.errors.length, v.errors.join(' | '));
     await v.ctx.close();
   }
+  /* A topic that opens in its middle, where the reader stopped: the answers above it wait for their guess, each closed to one line, and the
+     page is measured so from the start. It is looked at in its first frame, before the browser says that something changed its height: on a
+     busy machine that came late, and the page rolled away by itself */
+  {
+    let at = ''; for (const e of OTHERS) for (const f of (await readdir(join(ROOT, 'maslul/lessons', e.id))).sort()) { const D = await LES(f.replace('.json', '')); for (const [L, T] of Object.entries(D.topics)) if (!at && T.parts.slice(0, -1).filter((x) => x.m.some((y) => y.k === 'guess')).length > 2) at = '#/lesson/' + D.id + '/' + L + '/s' + T.parts.length; }
+    const v = await open('/maslul/' + at, { store: store() }), p = v.page;
+    await v.ctx.addInitScript(() => { if (window === top) requestAnimationFrame(function look() {
+      const e = document.querySelector('.les-p[data-now]'); if (!e) { requestAnimationFrame(look); return; }
+      window.__first = { under: Math.round(e.firstChild.getBoundingClientRect().top - document.querySelector('.les-top').getBoundingClientRect().bottom), step: e.innerText.trim().slice(0, 40), closed: document.querySelectorAll('.les-p.wait').length };
+    }); });
+    await p.reload(); await p.waitForFunction(() => window.__first, null, { timeout: 15000 }).catch(() => {});
+    const a = await p.evaluate(() => window.__first);
+    check('a topic that opens in its middle: the first words of its step stand at the top of the page from the first moment', !!a && a.closed > 2 && a.under > 0 && a.under < 60, J([at, a]));
+    await v.ctx.close();
+  }
   /* a low window, and a topic with many parts: their list rolls by itself, and the part that is read is always seen in it */
   {
     let most = null; for (const c of C.chapters) for (const L of c.lessons) { const n = (await LES(c.id)).topics[L.id].parts.length; if (!most || n > most[1]) most = [lessonHash(c, L), n]; }

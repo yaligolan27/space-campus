@@ -17,7 +17,7 @@
     var st = { key: first }, btn = {};
     st.pick = function (k) { if (!btn[k]) return; st.key = k; for (var n in btn) btn[n].setAttribute('aria-pressed', String(n === k)); if (onPick) onPick(k); };
     keys.forEach(function (k) { btn[k] = api.button(K.SATS[k].name, function () { st.pick(k); }); });
-    st.pick(first);
+    st.pick(first); api.keeps(function () { return st.key; }, st.pick);
     return st;
   }
 
