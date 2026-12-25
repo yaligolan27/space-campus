@@ -4663,7 +4663,7 @@ window.ApolloKitLand = [
 
   /* ---- the painter: WebGL ---- */
   var VS = 'attribute vec3 p,n;attribute vec2 t;uniform mat4 M,V,L;uniform mat3 N;uniform vec3 sz;varying vec3 w,nn,lp,op;varying vec2 uv;void main(){vec4 q=M*vec4(p,1.);w=q.xyz;nn=N*n;uv=t;op=p*sz;lp=(L*q).xyz;gl_Position=V*q;}';
-  var FS = 'precision highp float;varying vec3 w,nn,lp,op;varying vec2 uv;uniform vec3 eye,sun,col,em,ed,rim;uniform float metal,rough,alpha,pat,amb,el,sh,cs,nite;uniform vec2 rep;uniform vec3 pu,pv;uniform sampler2D day,cloud,shade,pic;' +
+  var FS = 'precision highp float;varying vec3 w,nn,lp,op;varying vec2 uv;uniform vec3 eye,sun,col,em,ed,rim;uniform float metal,rough,alpha,pat,amb,el,sh,cs,nite,cov;uniform vec2 rep;uniform vec3 pu,pv;uniform sampler2D day,cloud,shade,pic;' +
     'float h1(vec3 p){p=fract(p*.3183099+vec3(.1,.17,.13));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}' +
     'float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z);}' +
     'vec3 gr(vec3 x){float e=.06,a=vn(x);return vec3(vn(x+vec3(e,0,0))-a,vn(x+vec3(0,e,0))-a,vn(x+vec3(0,0,e))-a)/e;}' +
@@ -4673,7 +4673,7 @@ window.ApolloKitLand = [
     'vec3 env(vec3 r,vec3 v){float e=smoothstep(-.35,.95,dot(r,ed))*el;vec3 q=r*2.3;float ha=smoothstep(.45,.8,vn(q+4.))*.5;return vec3(.05,.058,.08)+vec3(.55,.72,1.)*e*.75+vec3(1.,.96,.9)*(pow(max(dot(r,-v),0.),2.)*.5+ha+.5*pow(max(dot(r,sun),0.),4.))*amb*4.5;}' +
     'void main(){vec3 v=normalize(w-eye),n=normalize(nn);if(dot(n,v)>0.)n=-n;vec3 c=col;float me=metal,ro=rough,k=1.,sp=1.;' +
     'if(pat>2.5&&pat<3.5){' +                                                                     /* the Earth: day, clouds, night, air */
-    ' vec3 d=texture2D(day,uv).rgb;d=pow(d,vec3(2.1));float cl=pow(texture2D(cloud,uv+vec2(cs,0.)).r,1.1);float nl=dot(n,sun),D=mix(1.,smoothstep(-.12,.22,nl),nite);' +
+    ' vec3 d=texture2D(day,uv).rgb;d=pow(d,vec3(2.1));float cl=pow(texture2D(cloud,uv+vec2(cs,0.)).r,1.1)*cov;float nl=dot(n,sun),D=mix(1.,smoothstep(-.12,.22,nl),nite);' +
     ' vec3 s=mix(d*1.25,vec3(.95,.97,1.),min(cl*1.25,1.))*(mix(.8,max(nl,0.)*1.15+.02,nite));float wa=smoothstep(.02,.16,d.b-d.r)*(1.-cl);s+=vec3(1.,.9,.72)*pow(max(dot(reflect(v,n),sun),0.),40.)*wa*.5*D;' +
     ' float f=pow(1.-max(dot(n,-v),0.),3.4);vec3 air=vec3(.24,.5,1.)*mix(.75,1.,D)*(.12+.88*D);s=mix(s,air,clamp(f*1.02+.03,0.,1.));s+=em;s=1.-exp(-s*1.35);gl_FragColor=vec4(pow(s,vec3(1./2.2)),1.)*alpha;return;}' +
     'if(pat>7.5&&pat<8.5){vec3 q=vec3(uv,1.);vec2 t=vec2(dot(pu,q),dot(pv,q));float e=1.-smoothstep(.78,1.,length((uv-.5)*2.)*(1.-rough)+rough*max(abs(uv.x-.5),abs(uv.y-.5))*2.);if(t.x<0.||t.x>1.||t.y<0.||t.y>1.)e=0.;gl_FragColor=vec4(texture2D(pic,t).rgb*col,1.)*alpha*e;return;}' +      /* a flat photograph of the ground, its edges fading out */
@@ -4779,7 +4779,8 @@ window.ApolloKitLand = [
   S.hex = hex;
   function normalOf(M) { var a = [M[0], M[1], M[2]], b = [M[4], M[5], M[6]], c = [M[8], M[9], M[10]], x = dot(a, a) || 1, y = dot(b, b) || 1, z = dot(c, c) || 1; return [a[0] / x, a[1] / x, a[2] / x, b[0] / y, b[1] / y, b[2] / y, c[0] / z, c[1] / z, c[2] / z]; }
   /* s: { cam, items, sun: direction to the Sun, amb: light without a source (0.1 to 0.3), earth: direction to the Earth, shine: 0..1,
-     shadow: half the size of the shadowed area in metres (0 = none), around: its middle } */
+     shadow: half the size of the shadowed area in metres (0 = none), around: its middle. On the Earth: clouds: how far they moved (0..1),
+     cover: how thick they are (1 = as they are, 0 = none, where the land has to be read), night: how dark the night side is (0..1) } */
   S.draw = function (ctx, s) {
     var o = s.cam.o; open(); if (!G) return paint(ctx, s);
     var g = G.g, m = ctx.getTransform ? ctx.getTransform() : { a: 1, d: 1 }, z = Math.min(2.5, Math.max(1, Math.abs(m.a) || 1)), W = Math.max(2, Math.round(o.w * z)), H = Math.max(2, Math.round(o.h * z));
@@ -4802,7 +4803,7 @@ window.ApolloKitLand = [
     P = G.main; g.useProgram(P.P); g.viewport(0, 0, W, H); g.enable(g.SCISSOR_TEST); g.scissor(0, 0, W + 2, H + 2); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); g.disable(g.SCISSOR_TEST);
     ['day', 'cloud'].forEach(function (n, k) { g.activeTexture(g.TEXTURE0 + k); g.bindTexture(g.TEXTURE_2D, G.tex[n]); g.uniform1i(P.u(n), k); }); g.activeTexture(g.TEXTURE2); g.bindTexture(g.TEXTURE_2D, G.st); g.uniform1i(P.u('shade'), 2); g.activeTexture(g.TEXTURE0);
     g.uniformMatrix4fv(P.u('V'), false, flat(s.cam.VP)); g.uniformMatrix4fv(P.u('L'), false, flat(L)); g.uniform3fv(P.u('eye'), s.cam.eye); g.uniform3fv(P.u('sun'), sun); g.uniform3fv(P.u('ed'), unit(s.earth || [0, 0, 1]));
-    g.uniform1f(P.u('el'), s.shine == null ? 0.35 : s.shine); g.uniform1f(P.u('amb'), s.amb == null ? 0.16 : s.amb); g.uniform1f(P.u('sh'), R ? 1 : 0); g.uniform1f(P.u('cs'), s.clouds || 0); g.uniform1f(P.u('nite'), s.night == null ? 1 : s.night);
+    g.uniform1f(P.u('el'), s.shine == null ? 0.35 : s.shine); g.uniform1f(P.u('amb'), s.amb == null ? 0.16 : s.amb); g.uniform1f(P.u('sh'), R ? 1 : 0); g.uniform1f(P.u('cs'), s.clouds || 0); g.uniform1f(P.u('nite'), s.night == null ? 1 : s.night); g.uniform1f(P.u('cov'), s.cover == null ? 1 : s.cover);
     function one(i) {
       if (i.k === 8) { var tx = shotTex(i.pic); if (!tx) return; g.activeTexture(g.TEXTURE3); g.bindTexture(g.TEXTURE_2D, tx); g.uniform1i(P.u('pic'), 3); g.activeTexture(g.TEXTURE0); g.uniform3fv(P.u('pu'), i.pu || [1, 0, 0]); g.uniform3fv(P.u('pv'), i.pv || [0, 1, 0]); }
       var b = mesh(i.m), M = i.M; geo(b); g.uniformMatrix4fv(P.u('M'), false, flat(M)); g.uniformMatrix3fv(P.u('N'), false, flat(normalOf(M))); g.uniform3fv(P.u('sz'), i.sz || [len([M[0], M[1], M[2]]), len([M[4], M[5], M[6]]), len([M[8], M[9], M[10]])]);

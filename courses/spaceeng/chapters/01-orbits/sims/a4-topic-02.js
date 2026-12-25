@@ -4,61 +4,7 @@
   var K = window.ApolloCh4, fmt = K.fmt, D2R = K.D2R, R2D = K.R2D, TAU = 2 * Math.PI;
   /* ---- constants (fact log: plan/01-sources.md) ---- */
   var HOME = { lat: 31.5, lon: 35 };            // deg, the learner's station (Israel)
-  var W_E = TAU / K.T_SID;                      // rad/s, Earth's rotation rate
-  var LAT_LIMIT = Math.acos(K.RE / (K.RE + K.H_GEO)) * R2D;   // deg, 81.3: beyond it no geostationary satellite is above the horizon
   var RQ = K.RE_EQ;                             // km: the orbits of this topic lie over the equator, so altitudes are measured from the equatorial radius
-  var STARS = [0.3, 0.9, 1.4, 2.2, 2.6, 3.3, 3.9, 4.4, 5.0, 5.5, 5.9];   // rad, directions of background stars (fixed in space)
-
-  /* =====================================================================================
-     1. Matching Earth's rotation: at one altitude the satellite stays above the station.
-     ===================================================================================== */
-  Campus.sim('t6-sync', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.7), ground = false, th = 0, sat = 0.5;      // th: elapsed hours; sat: satellite angle (rad)
-    var alt = api.slider({ label: 'גובה הלוויין', min: 20000, max: 50000, step: 2, value: 20200, unit: 'ק"מ', format: function (v) { return fmt(v); } });
-    api.button('קפצו ל-35,786', function () { alt.set(K.H_GEO); sat = W_E * th * 3600; });      // and place the satellite above the station
-    var tg = api.toggle({ label: 'מבט מהקרקע', value: false, onChange: function (v) { ground = v; } });
-    var out = api.readout();
-    api.note('מבט מעל הקוטב הצפוני, בקנה מידה. שנייה אחת בסימולציה היא שעתיים. הכוכבים ברקע קבועים במרחב.');
-    api.onState(function (s) { if (s.h != null) { alt.set(s.h); if (s.h === K.H_GEO) sat = W_E * th * 3600; } if (s.ground != null) tg.set(s.ground); });
-    function sk() { return (Math.min(cv.w, cv.h) / 2 - 18) / (RQ + 50000); }
-    function vw() { return ground ? W_E * th * 3600 : 0; }
-    var hand = api.grab(cv, [{ color: C.b, at: function () { var k = sk(), r = (RQ + alt.value) * k; return [cv.w / 2 + r * Math.cos(sat - vw()), cv.h / 2 - r * Math.sin(sat - vw())]; },
-      hit: function (x, y) { return Math.abs(Math.hypot(x - cv.w / 2, y - cv.h / 2) - (RQ + alt.value) * sk()); },
-      set: function (x, y) { var v = Math.hypot(x - cv.w / 2, y - cv.h / 2) / sk() - RQ; alt.set(Math.abs(v - K.H_GEO) < 120 ? K.H_GEO : K.clamp(Math.round(v / 10) * 10, 20000, 50000)); } }],
-      { hint: 'גררו את המסלול פנימה או החוצה' });
-    function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, cx = w / 2, cy = h / 2, k = (Math.min(w, h) / 2 - 18) / (RQ + 50000);
-      var hs = alt.value, r = RQ + hs, T = K.period(r), n = TAU / T, earth = W_E * th * 3600, view = ground ? earth : 0, j;
-      function P(a, rad) { return [cx + rad * k * Math.cos(a - view), cy - rad * k * Math.sin(a - view)]; }
-      ctx.clearRect(0, 0, w, h);
-      STARS.forEach(function (a, q) { var p = P(a, (RQ + 50000) * (0.93 + 0.08 * (q % 3))); K.dot(ctx, p[0], p[1], 1.5, 'rgba(255,255,255,0.55)'); });
-      K.ring(ctx, cx, cy, K.R_GEO * k, C.muted, 1, [3, 5]);
-      K.text(ctx, '35,786', cx, cy + K.R_GEO * k + 11, C.muted, K.NUMS);
-      K.ring(ctx, cx, cy, r * k, C.b + '66', 1.5);
-      var Re = RQ * k, st = P(earth, RQ), far = P(earth, RQ + 50000), ps = P(sat, r);
-      K.line(ctx, st[0], st[1], far[0], far[1], C.you + '88', 1.5, [5, 5]);
-      K.globe(ctx, cx, cy, Re, C, { lat0: 90, lon0: -(earth - view) * R2D - 90 }, { faint: true });
-      /* trail: where the satellite was in the last hours, in the current view */
-      var back = ground ? (n - W_E) * 6 * 3600 : n * 3 * 3600;
-      ctx.save(); ctx.lineWidth = 3; ctx.lineCap = 'round';
-      for (j = 0; j < 24; j++) {
-        var p1 = P(sat - back * j / 24, r), p2 = P(sat - back * (j + 1) / 24, r);
-        ctx.strokeStyle = 'rgba(255,255,255,' + (0.5 * (1 - j / 24)).toFixed(3) + ')'; ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
-      }
-      ctx.restore();
-      K.dot(ctx, st[0], st[1], 5, C.you);
-      K.sat(ctx, ps[0], ps[1], C, C.b, 6); hand.paint(ctx, C.b);
-      var lab = P(earth, RQ + 9500), na = earth - view + Math.PI / 2;
-      K.text(ctx, 'התחנה', lab[0] + 15 * Math.cos(na), lab[1] - 15 * Math.sin(na), C.you, K.SMALL, 'center', true);
-      var d = 360 * (86400 / T - 86400 / K.T_SID);                                    // deg per day relative to the ground, positive = eastward
-      var head = 'בגובה <b>' + fmt(hs) + ' ק"מ</b> הלוויין נע ב-<b>' + fmt(K.vcirc(r), 2) + ' ק"מ בשנייה</b> ומשלים הקפה ב-<b>' + K.dur(T) + '</b>';
-      if (Math.abs(d) < 0.05) out.set(head + ', בדיוק יממה כוכבית. הוא מקיף בקצב שבו כדור הארץ מסתובב, ולכן נשאר מעל התחנה.');
-      else if (d > 0) out.set(head + ', פחות מיממה כוכבית. הוא מקדים את כדור הארץ ונודד <b>' + fmt(d, d < 10 ? 1 : 0) + '°</b> מזרחה בכל יממה.');
-      else out.set(head + ', יותר מיממה כוכבית. הוא מפגר אחרי כדור הארץ ונודד <b>' + fmt(-d, -d < 10 ? 1 : 0) + '°</b> מערבה בכל יממה.');
-    }
-    api.onDraw(draw);
-    api.loop(function (dt) { var n = TAU / K.period(RQ + alt.value); th += dt * 2; sat += n * dt * 7200; draw(); });
-  });
 
   /* =====================================================================================
      2. A one-day orbit that is tilted or elliptical draws a figure of eight on the ground.
