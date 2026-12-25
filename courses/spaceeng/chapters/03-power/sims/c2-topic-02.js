@@ -1,4 +1,4 @@
-/* Chapter 3, topic 2, with real bodies: one photon and one electron in a clear piece of a cell, the layers of a cell beside the spectrum of the Sun, and a string of solar cells on a panel, the shadow of an antenna
+/* Chapter 3, topic 2, with real bodies: one photon and one electron in a clear piece of a cell, the light of the Sun on a cell and what becomes of every colour, and a string of solar cells on a panel, the shadow of an antenna
    on one of them, and the diode that leads the current around it. */
 (function () {
   'use strict';
@@ -187,54 +187,107 @@
   });
 
   /* =====================================================================================
-     2. The share of sunlight that a cell can use: the Sun as a black body of 5,772 K. In the empty corner of the graph stands the cell itself,
-     layer over layer, and four colours of light show which layer stops them.
+     2. The share of sunlight that a cell can use. The light of the Sun stands on the cell like a curtain: every colour in its place, as high as its power (a black body of
+     5,772 K). In the cell each colour fades in the layer that takes it, and under the cell hangs what became of it: as high as the light above it, divided into electricity,
+     heat, and light that went through. A hand moves the gap of a cell with one junction.
      ===================================================================================== */
-  var SETS = { si: ['צורן, צומת אחד', [1.12], 17], gaas: ['גליום ארסניד, צומת אחד', [1.42], 19], tri: ['שלושה צמתים', [1.88, 1.42, 0.67], 30] };
-  var LAYER = { si: [['צורן', '#2f5fa8']], gaas: [['גליום ארסניד', '#7d6aa8']], tri: [['כחול עד כתום', '#3f8fb0'], ['אדום', '#a5566a'], ['תת-אדום', '#8a8f9c']] };      // name of each layer (in the stack: the light that it takes), and its colour
+  var SETS = { si: ['צורן', [1.12], 17], gaas: ['גליום ארסניד', [1.42], 19], tri: ['שלושה צמתים', [1.88, 1.42, 0.67], 30] };
+  var SKIN = { si: [[17, 33, 70]], gaas: [[42, 31, 70]], tri: [[14, 50, 72], [66, 26, 48], [44, 50, 62]] };      // the layers of each cell, from the top
+  var FROM = 160, TO = 2200, STEP = 4, COUNT = (TO - FROM) / STEP + 1, ROWS = 48;
+  /* The colour of light: what the eye sees between 390 and 700 nm, a violet that fades before it, and a deep red that fades after it */
+  var TONE = [[160, 40, 34, 84], [250, 58, 48, 120], [320, 84, 62, 176], [390, 118, 70, 226], [420, 104, 72, 255], [455, 64, 104, 255], [490, 40, 190, 240], [515, 52, 214, 120], [560, 170, 222, 60], [585, 250, 214, 60], [610, 255, 150, 50], [650, 246, 70, 48], [700, 200, 38, 40], [780, 156, 32, 40], [1000, 122, 32, 44], [1400, 94, 34, 48], [1800, 78, 36, 50], [2200, 66, 36, 52]];
+  function tone(nm) { for (var k = 1; k < TONE.length - 1 && nm > TONE[k][0]; k++); var a = TONE[k - 1], b = TONE[k], u = K.clamp((nm - a[0]) / (b[0] - a[0]), 0, 1); return [1, 2, 3].map(function (i) { return a[i] + (b[i] - a[i]) * u; }); }
+  function sheetOf(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; c.ground = 'map'; return c; }
+  var HUES = [], SUN = [], SUMS = 0, STRIP = sheetOf(COUNT, 1), INNER = sheetOf(COUNT, ROWS);
   function planck(nm) { return 1 / Math.pow(nm / 1000, 5) / (Math.exp(14388 / (nm / 1000) / 5772) - 1); }
-  Campus.sim('t2-spectrum', function (host, api) {
-    var C = api.colors, cv = sheet(api, K.narrow() ? 0.95 : 0.46), still = H.still(cv, C), m = 'si', mt = 0, RAYS = [450, 750, 1300, 2000], DEEP = 0.34;
-    var mc = api.choice({ label: 'התא', options: Object.keys(SETS).map(function (k) { return { value: k, label: SETS[k][0].split(',')[0] }; }), value: 'si', onChange: function (v) { m = v; } });
-    var out = { set: H.say(api.readout()) };
-    api.note('הספקטרום של השמש, מפושט לגוף חם ב-5,772 קלווין. "גבול הפער" הוא מה שנשאר אם כל פוטון מתאים נותן אלקטרון אחד. תא אמיתי מפסיד עוד: מתח, החזרה מהפנים והתנגדות. השכבות של התא מצוירות עבות בהרבה ממה שהן.');
-    api.onState(function (s) { if (s.m) { m = s.m; mc.set(s.m); } });
-    /* energy used from light of this wavelength, as a share of the photon's energy, and the layer that takes it */
-    function used(nm, key) { var E = H.HC / nm, gs = SETS[key || m][1], k; for (k = 0; k < gs.length; k++) if (E >= gs[k]) return [gs[k] / E, k]; return [0, -1]; }
-    var tot = {}, mx = planck(502);
-    Object.keys(SETS).forEach(function (key) { var a = 0, b = 0, c = 0, nm; for (nm = 200; nm < 6000; nm += 5) { var p = planck(nm), u = used(nm, key); a += p; b += p * u[0]; if (u[1] < 0) c += p; } tot[key] = [b / a, c / a]; });
-    H.alive(api, function (dt) { mt += dt; });
-    api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, o = { x0: 16, x1: w - 14, y0: 14, y1: h - 62, xmin: 250, xmax: 2200, ymin: 0, ymax: 1.08 }, P = H.plot(o), r = tot[m], cut = [o.xmin].concat(SETS[m][1].map(function (g) { return H.HC / g; }), [o.xmax]), k;
-      ctx.clearRect(0, 0, w, h);
-      function area(a, b, f, color) { var i, n = Math.max(2, Math.ceil((b - a) / 12)); ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(P.X(a), o.y1); for (i = 0; i <= n; i++) { var nm = a + (b - a) * i / n; ctx.lineTo(P.X(nm), P.Y(planck(nm) / mx * f(nm))); } ctx.lineTo(P.X(b), o.y1); ctx.closePath(); ctx.fill(); }
-      function one() { return 1; }
-      for (k = 0; k < cut.length - 1; k++) {
-        if (k === cut.length - 2) { area(cut[k], cut[k + 1], one, C.muted.slice(0, 7) + '44'); break; }
-        area(cut[k], cut[k + 1], one, C.b.slice(0, 7) + '66'); area(cut[k], cut[k + 1] - 0.01, (function (q) { return function (nm) { return SETS[m][1][q] * nm / H.HC; }; })(k), C.a.slice(0, 7) + 'dd');
-      }
-      var pts = [], nm; for (nm = o.xmin; nm <= o.xmax; nm += 12) pts.push([P.X(nm), P.Y(planck(nm) / mx)]); H.curve(ctx, pts, C.you, 2.5); K.line(ctx, o.x0, o.y1, o.x1, o.y1, C.line, 1);
-      for (nm = 400; nm < 700; nm += 10) H.rect(ctx, P.X(nm), o.y1 + 2, P.X(nm + 10) - P.X(nm) + 0.6, 6, H.hue(nm + 5));
-      [500, 1000, 1500, 2000].forEach(function (v) { K.text(ctx, K.fmt(v), P.X(v), o.y1 + 18, C.muted, K.NUMS); });
-      K.text(ctx, 'אורך הגל בננומטר', w / 2, o.y1 + 33, C.muted, K.SMALL, 'center', true);
-      var x = w - 14; [[C.a, 'חשמל ' + K.fmt(r[0] * 100) + '%'], [C.b, 'חום ' + K.fmt((1 - r[0] - r[1]) * 100) + '%'], [C.muted, 'עובר דרך התא ' + K.fmt(r[1] * 100) + '%']].forEach(function (q) { ctx.font = K.SMALL; H.rect(ctx, x - 11, h - 16, 11, 10, q[0]); K.text(ctx, q[1], x - 16, h - 11, C.muted, K.SMALL, 'right', true); x -= ctx.measureText(q[1]).width + 36; });
+  (function () { var x = STRIP.getContext('2d'), im = x.createImageData(COUNT, 1), i; for (i = 0; i < COUNT; i++) { HUES.push(tone(FROM + i * STEP)); SUN.push(planck(FROM + i * STEP) / planck(502)); SUMS += SUN[i]; im.data.set([HUES[i][0], HUES[i][1], HUES[i][2], 255], i * 4); } x.putImageData(im, 0, 0); })();
+  var PICK = (function () { var o = [], s = 0, i; for (i = 0; i < COUNT; i++) { s += SUN[i]; while (o.length < 97 && (o.length + 0.5) / 97 * SUMS <= s) o.push(i); } return o; })();      // colours for photons: more of them where there is more light
+  /* what a cell with these gaps does with light of this wavelength: the share of its energy that becomes electricity, and the layer that takes it (-1: none) */
+  function used(nm, gaps) { var E = H.HC / nm, k; for (k = 0; k < gaps.length; k++) if (E >= gaps[k]) return [gaps[k] / E, k]; return [0, -1]; }
+  function shares(gaps) { var a = 0, b = 0, c = 0, nm, r; for (nm = 200; nm < 6000; nm += 5) { var p = planck(nm), u = used(nm, gaps); a += p; b += p * u[0]; if (u[1] < 0) c += p; } r = [Math.round(b / a * 100), 0, Math.round(c / a * 100)]; r[1] = 100 - r[0] - r[2]; return r; }
 
-      /* the cell itself, seen from the side: its layers, and four colours of light on their way down */
-      var low = P.Y(0.36), top = o.y0 + 4, list = LAYER[m], n = list.length, SW = Math.min(152, w * 0.39), cx = w - (w < 440 ? 8 : 20) - SW / 2, th = Math.min(n > 1 ? 19 : 34, (low - top) * (n > 1 ? 0.16 : 0.3)), gap = 3, tall = n * th + (n - 1) * gap, p = 300, y0 = Math.max(top + 24 + DEEP * H.SI * p, top + (low - top) * 0.52 - tall / 2), c = H.stage(cv, w / 2, h / 2, p);
-      still(m, function (g) {
-        var it = list.map(function (q, i) { return { m: 'box', M: S.mat([c.X(cx), DEEP / 2, c.Z(y0 + i * (th + gap) + th / 2)], [1, 0, 0, 0], [SW / p, DEEP, th / p]), c: q[1], metal: 0.25, r: 0.3, a: 0.66 }; });
-        for (var j = 1; j < 4; j++) it.push({ m: 'box', M: S.mat([c.X(cx - SW / 2 + SW * j / 4), DEEP / 2, c.Z(y0) + 0.004], [1, 0, 0, 0], [0.012, DEEP, 0.008]), c: '#dfe3ea', metal: 0.85, r: 0.3 });
-        S.draw(g, { cam: c, items: it, sun: [-0.35, -0.45, 0.85], shine: 0.7, amb: 0.42, shadow: 0 });
+  Campus.sim('t2-spectrum', function (host, api) {
+    var C = api.colors, cv = sheet(api, K.narrow() ? 0.95 : 0.6), still = H.still(cv, C), m = 'si', gap = 1.12, busy = false, mt = 0, now = null, turn = 0, was = '', q, r;
+    var mc = api.choice({ label: 'התא', options: Object.keys(SETS).map(function (k) { return { value: k, label: SETS[k][0] }; }), value: 'si', onChange: function (v) { if (!v || busy) return; m = v; if (v !== 'tri') { gap = SETS[v][1][0]; busy = true; gs.set(gap); busy = false; } show(); } });
+    var gs = api.slider({ label: 'הפער', min: 0.5, max: 2.3, step: 0.01, value: 1.12, digits: 2, unit: ' אלקטרון-וולט', onInput: function (v) { if (busy) return; gap = v; m = Math.abs(v - 1.12) < 0.005 ? 'si' : Math.abs(v - 1.42) < 0.005 ? 'gaas' : ''; busy = true; mc.set(m || null); busy = false; show(); } });
+    function show() { gs.el.parentNode.style.visibility = m === 'tri' ? 'hidden' : ''; }      // three layers have three gaps of their own
+    var out = { set: H.say(api.readout()) };
+    api.note('הספקטרום של השמש, מפושט לגוף חם ב-5,772 קלווין. "לכל היותר" הוא מה שיוצא אם כל פוטון חזק מספיק נותן אלקטרון אחד עם כל האנרגיה של הפער. תא אמיתי מפסיד עוד: מתח, החזרה מהפנים והתנגדות. התא מצויר עבה בהרבה ממה שהוא.');
+    api.onState(function (s) { if (s.g) gs.set(s.g); if (s.m) mc.set(s.m); });
+
+    function box() {
+      var w = cv.w, h = cv.h, big = h > 420 && w > 560, foot = big ? 28 : 21, top = big ? 24 : 12, face = K.clamp(h * 0.145, 33, 104), lid = face * 0.42, high = (h - top - foot - face - lid / 2 - 4) / 2, x0 = 12, x1 = w - 12;
+      return { w: w, h: h, big: big, x0: x0, x1: x1, top: top, high: high, base: top + high, lid: lid, y0: top + high + lid / 2, face: face, y1: top + high + lid / 2 + face, foot: h - foot, X: function (nm) { return x0 + (nm - FROM) / (TO - FROM) * (x1 - x0); }, NM: function (x) { return FROM + (x - x0) / (x1 - x0) * (TO - FROM); } };
+    }
+    var hand = api.grab(cv, [{ off: function () { return m === 'tri'; }, at: function () { var b = box(); return [b.X(H.HC / gap), b.y0 + b.face / 2]; }, hit: function (x, y) { var b = box(); return y > b.y0 - 10 && y < b.y1 + 10 ? Math.abs(x - b.X(H.HC / gap)) : 999; },
+      set: function (x) { var v = H.HC / K.clamp(box().NM(x), 539, 2150); if (Math.abs(v - 1.12) < 0.03) v = 1.12; if (Math.abs(v - 1.42) < 0.035) v = 1.42; gs.set(v); }, r: 22 }], { hint: 'גררו את הפער' });
+
+    /* for every colour: the share that becomes electricity (e), whether the cell takes it at all (t), where in the cell it starts to fade (a) and how fast (d), in heights of the cell */
+    function goal(gaps) {
+      var n = gaps.length, q = { e: [], t: [], a: [], d: [] }, i;
+      for (i = 0; i < COUNT; i++) { var nm = FROM + i * STEP, u = used(nm, gaps), k = u[1], l0 = k > 0 ? H.HC / gaps[k - 1] : FROM; q.e.push(u[0]); q.t.push(k < 0 ? 0 : 1); q.a.push(k < 0 ? 1 : k / n); q.d.push(k < 0 ? 0.3 : (0.2 + 0.16 * Math.pow((nm - l0) / (H.HC / gaps[k] - l0), 1.6)) / n); }
+      return q;
+    }
+    H.alive(api, function (dt) { mt += dt; if (now) now.dt += dt; });
+
+    api.onDraw(function () {
+      var ctx = cv.ctx, b = box(), w = b.w, h = b.h, gaps = m === 'tri' ? SETS.tri[1] : [gap], skin = SKIN[m || 'si'], n = skin.length, i, far = 0, f = !now || L.STILL ? 1 : 1 - Math.exp(-now.dt / 0.12);
+      if (was !== gaps.join()) { was = gaps.join(); q = goal(gaps); r = shares(gaps); }
+      if (!now) now = { e: q.e.slice(), t: q.t.slice(), a: q.a.slice(), d: q.d.slice(), dt: 0 }; now.dt = 0;
+      ['e', 't', 'a', 'd'].forEach(function (c) { for (var j = 0; j < COUNT; j++) { var g = q[c][j] - now[c][j]; now[c][j] = Math.abs(g) < 0.004 ? q[c][j] : now[c][j] + g * f; far = Math.max(far, Math.abs(g)); } });
+      ctx.clearRect(0, 0, w, h);
+      function X(i) { return b.x0 + i / (COUNT - 1) * (b.x1 - b.x0); }
+      function side(c, fn, back) { var last = null; for (var j = 0; j < COUNT; j++) { var i = back ? COUNT - 1 - j : j, y = fn(i); if (last != null && Math.abs(y - last) > 3) c.lineTo(back ? X(i + 1) : X(i), back ? y : last); c.lineTo(X(i), y); last = y; } }
+      function shape(c, f0, f1) { c.beginPath(); side(c, f0); side(c, f1, true); c.closePath(); }
+      function lit(c, f0, f1, y0, y1, al) { c.save(); shape(c, f0, f1); c.clip(); c.globalAlpha = al; c.drawImage(STRIP, b.x0, y0, b.x1 - b.x0, y1 - y0); c.restore(); }
+      var curve = function (i) { return b.base - SUN[i] * b.high; }, base = function () { return b.base; }, el = function (i) { return b.y1 + SUN[i] * b.high * now.e[i]; }, all = function (i) { return b.y1 + SUN[i] * b.high * now.t[i]; }, end = function (i) { return b.y1 + SUN[i] * b.high; };
+
+      if (far > 0.004) turn++;
+      still([m || 'si', gap, turn].join(), function (c) {
+        var ins = b.lid * 0.62, xL = b.x0 - 4, xR = b.x1 + 4, th = b.face / n, x, im, k, s, g;
+        /* the top of the cell, with its thin lines of metal, and the light that it mirrors */
+        c.save(); c.beginPath(); c.moveTo(xL, b.y0); c.lineTo(xR, b.y0); c.lineTo(xR - ins, b.y0 - b.lid); c.lineTo(xL + ins, b.y0 - b.lid); c.closePath(); c.clip();
+        g = c.createLinearGradient(0, b.y0 - b.lid, 0, b.y0); k = skin[0].map(function (v) { return Math.round(v * 1.1 + 12); }); s = skin[0].map(function (v) { return Math.round(v * 1.8 + 26); }); g.addColorStop(0, 'rgb(' + k + ')'); g.addColorStop(1, 'rgb(' + s + ')'); c.fillStyle = g; c.fillRect(xL, b.y0 - b.lid, xR - xL, b.lid);
+        c.strokeStyle = 'rgba(214,222,236,0.8)'; c.lineWidth = b.big ? 1.6 : 1.1; for (k = 0, s = Math.round((xR - xL) / (b.big ? 40 : 26)); k <= s; k++) { x = k / s; c.beginPath(); c.moveTo(xL + 3 + (xR - xL - 6) * x, b.y0); c.lineTo(xL + ins + 2 + (xR - xL - 2 * ins - 4) * x, b.y0 - b.lid); c.stroke(); }
+        c.restore();
+        lit(c, curve, base, b.top, b.base, 1);
+        c.save(); c.globalCompositeOperation = 'screen'; lit(c, base, function (i) { return b.base + SUN[i] * b.lid * 0.5; }, b.base, b.y0, 0.75); c.restore();
+        /* its front: the light on its way in */
+        x = INNER.getContext('2d'); im = x.createImageData(COUNT, ROWS);
+        for (var row = 0; row < ROWS; row++) for (i = 0; i < COUNT; i++) { var y = (row + 0.5) / ROWS, v = 0.92 * (y < now.a[i] ? 1 : Math.exp(-(y - now.a[i]) / now.d[i])), at = (row * COUNT + i) * 4; s = skin[Math.min(n - 1, Math.floor(y * n))]; for (k = 0; k < 3; k++) im.data[at + k] = s[k] * (1 - v) + HUES[i][k] * v; im.data[at + 3] = 255; }
+        x.putImageData(im, 0, 0); c.drawImage(INNER, b.x0, b.y0, b.x1 - b.x0, b.face); c.drawImage(INNER, 0, 0, 1, ROWS, xL, b.y0, 4.5, b.face); c.drawImage(INNER, COUNT - 1, 0, 1, ROWS, xR - 4.5, b.y0, 4.5, b.face);
+        c.fillStyle = 'rgba(3,6,14,0.55)'; for (k = 1; k < n; k++) c.fillRect(xL, b.y0 + k * th - 0.75, xR - xL, 1.5);
+        c.fillStyle = 'rgba(226,234,248,0.5)'; c.fillRect(xL, b.y0, xR - xL, 1);
+        /* what became of it */
+        var y2 = function (i) { return now.t[i] < 0.01 ? b.y1 : b.y1 - 0.7; }; lit(c, function (i) { return now.t[i] < 0.01 ? b.y1 - 0.7 : all(i); }, end, b.y1 - 1, b.y1 + b.high, 1);
+        c.fillStyle = C.b; shape(c, y2, all); c.fill(); c.fillStyle = C.a; shape(c, y2, el); c.fill();
+        c.save(); c.globalCompositeOperation = 'source-atop'; g = c.createLinearGradient(0, b.y1, 0, b.y1 + b.high); g.addColorStop(0, 'rgba(3,8,22,0)'); g.addColorStop(1, 'rgba(3,8,22,0.3)'); c.fillStyle = g; c.fillRect(0, b.y1, w, b.high + 2); c.restore();
       });
-      list.forEach(function (q, i) { K.text(ctx, q[0], cx - SW / 2 - 9, y0 + i * (th + gap) + th / 2, C.text, K.SMALL, 'right', true); });
-      RAYS.forEach(function (v, i) {
-        var u = used(v), X = cx - SW / 2 + SW * (i + 0.5) / RAYS.length, col = v < 700 ? H.hue(v) : v < 900 ? '#ff5a4c' : v < 1500 ? '#c9685e' : '#a08a88', on = u[1] >= 0, ye = on ? y0 + u[1] * (th + gap) + th * 0.6 : y0 + tall + 20, ys = top + 12;
-        K.line(ctx, X, ys, X, ye, col + '', 2.4); if (!on) { K.line(ctx, X - 4, ye - 5, X, ye, col, 2.4); K.line(ctx, X + 4, ye - 5, X, ye, col, 2.4); }
-        if (!L.STILL) { var z = (mt * 0.5 + i * 0.27) % 1, y = ys + (ye - ys) * Math.min(1, z / 0.8); K.dot(ctx, X, y, 3.4, col); if (on && z > 0.8) K.ring(ctx, X, ye, 3 + 34 * (z - 0.8), C.a, 2); }
-        if (on) K.dot(ctx, X, ye, 3.6, C.a);
-        K.text(ctx, K.fmt(v), X, top + 3, C.muted, K.SMALL, 'center'); K.dot(ctx, P.X(v), P.Y(planck(v) / mx), 4, col);
-      });
-      out.set('גבול הפער: <b>' + K.fmt(r[0] * 100) + '%</b> מהאור. ' + K.fmt(r[1] * 100) + '% חלש מדי ועובר דרך התא, ו-' + K.fmt((1 - r[0] - r[1]) * 100) + '% הופך לחום. תא אמיתי בחלל נותן כ-<b>' + SETS[m][2] + '%</b>.');
+      S.onBox(ctx, b.x0, b.y0, b.x1 - b.x0, b.face);
+      var pts = []; for (i = 0; i < COUNT; i += 3) pts.push([X(i), curve(i)]); H.curve(ctx, pts, C.you, 2);
+      var rs = K.clamp(Math.min(w * 0.07, b.high * 0.23), 13, 62); R.sun(ctx, w - rs * 2.05, rs * 2.05, rs, api, 2);
+
+      /* photons on their way: each one falls to where the cell takes it, and its energy comes out under it, as electricity and as heat; a weak one goes through */
+      function streak(x, a, e, z, c3, al) { var y = a + (e - a + 16) * z; if (e - a < 5) return; ctx.save(); ctx.beginPath(); ctx.rect(x - 3, a, 6, e - a); ctx.clip(); var g = ctx.createLinearGradient(0, y - 16, 0, y); g.addColorStop(0, 'rgba(' + c3 + ',0)'); g.addColorStop(1, 'rgba(' + c3 + ',' + al + ')'); ctx.fillStyle = g; ctx.fillRect(x - 1.1, y - 16, 2.2, 16); ctx.restore(); }
+      if (!L.STILL) for (var j = 0, N = Math.round(w / 24); j < N; j++) {
+        var z = mt / (2.4 + 0.9 * L.rnd(j, 5)) + L.rnd(j, 7), lap = Math.floor(z), dead; z -= lap; i = PICK[Math.floor(L.rnd(j * 7 + lap, 11) * 97)]; dead = now.t[i] > 0.5;
+        var tint = HUES[i].map(function (v) { return Math.round(v * 0.4 + 153); }), px = X(i);
+        if (!dead) streak(px, curve(i), end(i), z, tint, 0.95);
+        else if (z < 0.6) streak(px, curve(i), b.y0 + (now.a[i] + 1.7 * now.d[i]) * b.face, z / 0.6, tint, 0.95);
+        else { streak(px, b.y1, el(i), (z - 0.6) / 0.4, '255,255,255', 0.75); streak(px, el(i) + 1, all(i), (z - 0.6) / 0.4, '255,255,255', 0.75); }
+      }
+
+      /* the axis, and the gap */
+      [500, 1000, 1500, 2000].forEach(function (v) { K.text(ctx, K.fmt(v) + (v === 500 ? ' ננומטר' : ''), b.X(v), b.foot + 12, C.muted, K.SMALL, 'center', v === 500); });
+      K.text(ctx, 'תת-אדום', b.X(1500), curve(Math.round((1290 - FROM) / STEP)) - 10, C.muted, K.SMALL, 'center', true);
+      function name(g, y, off) { var x = b.X(H.HC / g), right = x < w * 0.64, s = 'הפער ' + K.fmt(g, 2), wide = L.wide(ctx, s, K.SMALL); x += right ? off : -off; if (off > 9) L.round(ctx, right ? x - 6 : x - wide - 6, y - 9, wide + 12, 18, 6, 'rgba(6,10,22,0.5)'); K.text(ctx, s, x, y, C.text, K.SMALL, right ? 'left' : 'right', true); }
+      if (m !== 'tri') { var gx = b.X(H.HC / gap), gi = K.clamp(Math.round((H.HC / gap - FROM) / STEP), 0, COUNT - 1); K.line(ctx, gx, curve(gi) - 7, gx, end(gi) + 7, C.you, 1.5, [4, 4]); name(gap, b.y0 + b.face / 2, 30); }
+      else if (b.face / n >= 13) gaps.forEach(function (g, i) { name(g, b.y0 + (i + 0.5) * b.face / n, 9); });
+
+      var st = b.big ? 30 : 19, fn = b.big ? '600 21px "Noto Sans Hebrew", sans-serif' : K.LABEL;
+      [[C.a, 'חשמל', r[0]], [C.b, 'חום', r[1]], [null, 'עובר דרך התא', r[2]]].forEach(function (o, i) { var Y = b.foot - 12 - st * (2 - i), x = b.x1; if (o[0]) H.rect(ctx, x - 11, Y - 6, 11, 11, o[0]); else ctx.drawImage(STRIP, 210, 0, 60, 1, x - 11, Y - 6, 11, 11); K.text(ctx, o[1], x - 17, Y, C.muted, K.SMALL, 'right', true); K.text(ctx, o[2] + '%', x - 24 - L.wide(ctx, o[1], K.SMALL), Y, C.text, fn, 'right'); });
+      hand.paint(ctx, C.you);
+      out.set((m ? 'לכל היותר <b>' : 'פער של ' + K.fmt(gap, 2) + ' אלקטרון-וולט: לכל היותר <b>') + r[0] + '%</b> מהאור הופך לחשמל. ' + r[1] + '% הופך לחום, ו-' + r[2] + '% חלש מדי ועובר דרך התא.' + (m ? ' תא אמיתי בחלל נותן כ-<b>' + SETS[m][2] + '%</b>.' : ''));
     });
   });
 })();
