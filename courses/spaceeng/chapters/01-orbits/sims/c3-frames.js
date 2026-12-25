@@ -115,9 +115,8 @@
       ctx.clearRect(0, 0, w, h);
       var pts = []; for (j = 0; j <= 120; j++) pts.push(flat(1, j * 3)); S.path(ctx, cam, pts, C.line, 1.5);
       /* the Sun */
-      var g = ctx.createRadialGradient(O[0], O[1], 6, O[0], O[1], 50); g.addColorStop(0, C.you.slice(0, 7) + 'cc'); g.addColorStop(0.45, C.you.slice(0, 7) + '3a'); g.addColorStop(1, C.you.slice(0, 7) + '00'); ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(O[0], O[1], 50, 0, 7); ctx.fill();
-      g = ctx.createRadialGradient(O[0], O[1], 1, O[0], O[1], 15); g.addColorStop(0, '#fff7d6'); g.addColorStop(0.6, '#ffd75e'); g.addColorStop(1, '#f59a1c'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(O[0], O[1], 15, 0, 7); ctx.fill(); ctx.restore();
-      K.text(ctx, 'השמש', O[0], O[1] - 29, C.you, K.SMALL, 'center', true);
+      window.Real.sun(ctx, O[0], O[1], 17, api, 2.8);
+      K.text(ctx, 'השמש', O[0], O[1] - 31, C.you, K.SMALL, 'center', true);
       function arrow(from, dir, r0, len, color, wd) { return S.arrow(ctx, cam, S.add(from, dir, r0), S.add(from, dir, len), color, wd); }
       /* the same axis in the four seasons: the arrows are parallel */
       if (ax === 'eq') four.forEach(function (s, n) { ctx.save(); if (Math.hypot(s.q[0] - E[0], s.q[1] - E[1]) > re * 1.6) { ctx.globalAlpha = 0.62; ctx.drawImage(s.c, s.q[0] - s.r, s.q[1] - s.r, 2 * s.r, 2 * s.r); ctx.globalAlpha = 0.6; arrow(s.p, [1, 0, 0], G.re, G.len, col, 2.4); } ctx.restore(); var x = s.q[0] + (n > 1 ? -6 : s.r + 7), y = s.q[1] + (n > 1 ? s.r + 11 : n ? -8 : 5); if (Math.abs(x + 36 - E[0]) > re + 40 || Math.abs(y - E[1]) > re + 11) K.text(ctx, SEASON[n][1], x, y, C.muted, K.SMALL, 'left', true); });      /* a date stands beside its Earth, unless the Earth of today passes over it */

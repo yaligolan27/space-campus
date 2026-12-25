@@ -74,5 +74,20 @@
   "tap-water.webp": { "km": "the water in the full bucket", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" },
   "tap-stream.webp": { "km": "a stream of water", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" },
   "tap-valve.webp": { "km": "a chrome tap, its lever in six places side by side", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" },
-  "voyager.webp": { "km": "Voyager, cut out; its three generators and its two long antennas were drawn again for the course", "by": "NASA, 3D Resources, \"Voyager Probe (A)\"; light: Poly Haven, \"Studio Small 09\"", "license": "public domain; CC0" }
+  "voyager.webp": { "km": "Voyager, cut out; its three generators and its two long antennas were drawn again for the course", "by": "NASA, 3D Resources, \"Voyager Probe (A)\"; light: Poly Haven, \"Studio Small 09\"", "license": "public domain; CC0" },
+  "echo-lake.webp": { "km": "a calm lake cut open along the beam of a radar, transparent above", "by": "drawn for the course; surfaces: Poly Haven, \"Damp Sand\", \"Excavated Soil Wall\"", "license": "CC0" },
+  "echo-sand.webp": { "km": "damp sand, cut open the same way", "by": "drawn for the course; surfaces: Poly Haven, \"Damp Sand\", \"Excavated Soil Wall\"; light: Poly Haven, \"Kloofendal 48d Partly Cloudy (Pure Sky)\"", "license": "CC0" },
+  "echo-stones.webp": { "km": "pebbles of a river bed, cut open the same way", "by": "drawn for the course; surfaces: Poly Haven, \"Ganges River Pebbles\", \"Excavated Soil Wall\"; light: Poly Haven, \"Kloofendal 48d Partly Cloudy (Pure Sky)\"", "license": "CC0" },
+  "echo-soil.webp": { "km": "a ploughed field, cut open the same way", "by": "drawn for the course; surfaces: Poly Haven, \"Farm Soil\", \"Excavated Soil Wall\"; light: Poly Haven, \"Kloofendal 48d Partly Cloudy (Pure Sky)\"", "license": "CC0" },
+  "echo-house.webp": { "km": "a house in a paved yard, the ground before it cut open", "by": "drawn for the course; surfaces: Poly Haven, \"Asphalt 02\", \"Clay Roof Tiles 03\", \"White Plaster 02\", \"Concrete Wall 007\", \"Excavated Soil Wall\"; light: Poly Haven, \"Kloofendal 48d Partly Cloudy (Pure Sky)\"", "license": "CC0" },
+  "echo-hills.webp": { "km": "far hills, cut out of the sky", "by": "Poly Haven, \"Champagne Castle 1\"", "license": "CC0" },
+  "echo-clouds.webp": { "km": "a bank of clouds, cut out of the sky", "by": "Poly Haven, \"Kloofendal 48d Partly Cloudy (Pure Sky)\"", "license": "CC0" },
+  "mirror-round.webp": { "km": "a round mirror of a telescope from its front", "by": "drawn for the course; light: Poly Haven, \"Kloofendal 48d Partly Cloudy (Pure Sky)\"", "license": "CC0" },
+  "mirror-webb.webp": { "km": "18 gold hexagons laid out like the mirror of the James Webb Space Telescope", "by": "drawn for the course; light: Poly Haven, \"Kiara 9 Dusk\"", "license": "CC0" },
+  "suit-standing.webp": { "km": "an empty suit for work outside a spacecraft, standing", "by": "NASA, 3D Resources, \"Extravehicular Mobility Unit\"; light: Poly Haven, \"Studio Small 09\"", "license": "public domain; CC0" },
+  "sar-boats.webp": { "km": "two fishing boats 24 metres apart, from the air", "by": "drawn for the course; light: Poly Haven, \"Kloofendal 48d Partly Cloudy (Pure Sky)\"", "license": "CC0" },
+  "sar-sea.webp": { "km": "the open sea, seen from low above it", "by": "drawn for the course; light: Poly Haven, \"Kloofendal 48d Partly Cloudy (Pure Sky)\"", "license": "CC0" },
+  "village-ground.webp": { "km": "the ground of a village from straight above, 208 metres wide", "by": "drawn for the course; surfaces: Poly Haven, \"Leafy Grass\", \"Aerial Grass Rock\", \"Asphalt 02\", \"Farm Soil\", \"Damp Sand\", \"White Plaster 02\"", "license": "CC0" },
+  "village-skins.webp": { "km": "the walls, roofs and leaves of the same village, side by side", "by": "drawn for the course; surfaces: Poly Haven, \"Clay Roof Tiles 03\", \"White Plaster 02\", \"Concrete Wall 007\", \"Leafy Grass\"", "license": "CC0" },
+  "sun-disk.webp": { "km": "the Sun, cut out, its colours lighter and more yellow than in the picture", "by": "NASA/GSFC/SDO, \"Amazing Hi-Def CME [full disk]\", 2012-04-16", "license": "public domain" }
 }

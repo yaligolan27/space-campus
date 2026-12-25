@@ -2424,7 +2424,7 @@ main:focus{outline:none}
 <li>ההמלצה שלכם: לקבל את הבקשה כמו שהיא, או להציע ללקוח משהו אחר.</li>
 </ol>
 <p>חשבו קודם על דף, ורק אז בדקו בארגז החול. הוא מחשב לוחות וסוללה מהצריכה, מהמרווח ומאורך המשימה.</p>
-<figure class="sim" data-sim="sum-card" data-ctl="*"><figcaption>בחרו צריכה, מרווח, שנים ותאים, וראו את הכרטיס שמתקבל. הלוויין והסוללה מצוירים בקנה מידה.</figcaption></figure>
+<figure class="sim" data-sim="sum-card" data-ctl="*"><figcaption>בחרו צריכה, מרווח, שנים ותאים, וראו איך הלוחות והסוללה גדלים. הקו הזהוב הוא הלוחות של הלוויין שלנו היום, והצהוב בסוללה הוא מה שנפרק בכל צל.</figcaption></figure>
 <p><b>בדקו את עצמכם מול המחוון:</b></p>
 <ul>
 <li>חישבתי את הממוצע מההספק ומהזמן של כל מכשיר, ולא רק הוספתי מכשירים.</li>
@@ -4918,6 +4918,7 @@ window.ApolloKitLand = [
     ' vec3 s=mix(d*1.25,vec3(.95,.97,1.),min(cl*1.25,1.))*(mix(.8,max(nl,0.)*1.15+.02,nite));float wa=smoothstep(.02,.16,d.b-d.r)*(1.-cl);s+=vec3(1.,.9,.72)*pow(max(dot(reflect(v,n),sun),0.),40.)*wa*.5*D;' +
     ' float f=pow(1.-max(dot(n,-v),0.),3.4);vec3 air=vec3(.24,.5,1.)*mix(.75,1.,D)*(.12+.88*D);s=mix(s,air,clamp(f*1.02+.03,0.,1.));s+=em;s=1.-exp(-s*1.35);gl_FragColor=vec4(pow(s,vec3(1./2.2)),1.)*alpha;return;}' +
     'if(pat>7.5&&pat<8.5){vec3 q=vec3(uv,1.);vec2 t=vec2(dot(pu,q),dot(pv,q));float e=1.-smoothstep(.78,1.,length((uv-.5)*2.)*(1.-rough)+rough*max(abs(uv.x-.5),abs(uv.y-.5))*2.);if(t.x<0.||t.x>1.||t.y<0.||t.y>1.)e=0.;gl_FragColor=vec4(texture2D(pic,t).rgb*col,1.)*alpha*e;return;}' +      /* a flat photograph of the ground, its edges fading out */
+    'if(pat>8.5&&pat<9.5){vec3 q=vec3(uv,1.);c=texture2D(pic,vec2(dot(pu,q),dot(pv,q))).rgb*col;}' +      /* a photograph as the colour of a body: it stands in the light and in the shadows like any other */
     'if(pat>.5&&pat<1.5){vec3 g=gr(op*9.)*.4+gr(op*23.)*.34+gr(op*51.)*.14;n=normalize(n+g-n*dot(g,n));k=.92+.22*vn(op*31.);vec2 e=abs(fract(uv*rep)-.5);float ta=smoothstep(.482,.49,max(e.x,e.y));c=mix(c,c*.62,ta);ro=mix(ro,.55,ta);}' +      /* crinkled foil with taped seams */
     'if(pat>1.5&&pat<2.5){vec2 g=uv*rep,f=abs(fract(g)-.5);float li=smoothstep(.455,.475,max(f.x,f.y));vec2 id=floor(g);k=.9+.2*h1(vec3(id,3.));float bus=smoothstep(.47,.5,abs(fract(g.x*2.)-.5))*.35;c=mix(c*k,vec3(.55,.62,.72),max(li*.75,bus*.4));k=1.;ro=mix(.18,.6,li);me=mix(.55,.2,li);}' +      /* solar cells */
     'if(pat>3.5&&pat<4.5){vec2 g=uv*rep,f=abs(fract(g)-.5);float li=smoothstep(.45,.48,max(f.x,f.y));c=mix(c,c*.55,li);k=.95+.1*h1(vec3(floor(g),7.));}' +      /* radiator tiles */
@@ -5046,10 +5047,11 @@ window.ApolloKitLand = [
     g.uniformMatrix4fv(P.u('V'), false, flat(s.cam.VP)); g.uniformMatrix4fv(P.u('L'), false, flat(L)); g.uniform3fv(P.u('eye'), s.cam.eye); g.uniform3fv(P.u('sun'), sun); g.uniform3fv(P.u('ed'), unit(s.earth || [0, 0, 1]));
     g.uniform1f(P.u('el'), s.shine == null ? 0.35 : s.shine); g.uniform1f(P.u('amb'), s.amb == null ? 0.16 : s.amb); g.uniform1f(P.u('sh'), R ? 1 : 0); g.uniform1f(P.u('cs'), s.clouds || 0); g.uniform1f(P.u('nite'), s.night == null ? 1 : s.night); g.uniform1f(P.u('cov'), s.cover == null ? 1 : s.cover);
     function one(i) {
-      if (i.k === 8) { var tx = shotTex(i.pic); if (!tx) return; g.activeTexture(g.TEXTURE3); g.bindTexture(g.TEXTURE_2D, tx); g.uniform1i(P.u('pic'), 3); g.activeTexture(g.TEXTURE0); g.uniform3fv(P.u('pu'), i.pu || [1, 0, 0]); g.uniform3fv(P.u('pv'), i.pv || [0, 1, 0]); }
+      var photo = i.k === 8 || i.k === 9, tx = photo ? shotTex(i.pic) : null; if (i.k === 8 && !tx) return;      /* until the picture of a body has come, the body has its plain colour c */
+      if (tx) { g.activeTexture(g.TEXTURE3); g.bindTexture(g.TEXTURE_2D, tx); g.uniform1i(P.u('pic'), 3); g.activeTexture(g.TEXTURE0); g.uniform3fv(P.u('pu'), i.pu || [1, 0, 0]); g.uniform3fv(P.u('pv'), i.pv || [0, 1, 0]); }
       var b = mesh(i.m), M = i.M; geo(b); g.uniformMatrix4fv(P.u('M'), false, flat(M)); g.uniformMatrix3fv(P.u('N'), false, flat(normalOf(M))); g.uniform3fv(P.u('sz'), i.sz || [len([M[0], M[1], M[2]]), len([M[4], M[5], M[6]]), len([M[8], M[9], M[10]])]);
-      g.uniform3fv(P.u('col'), hex(i.c || '#cccccc')); g.uniform3fv(P.u('em'), i.e ? hex(i.e).map(function (v) { return Math.pow(v, 2.2) * (i.ek == null ? 0.8 : i.ek); }) : [0, 0, 0]); g.uniform3fv(P.u('rim'), i.rim ? hex(i.rim) : [0, 0, 0]);
-      g.uniform1f(P.u('metal'), i.metal || 0); g.uniform1f(P.u('rough'), i.r == null ? 0.6 : i.r); g.uniform1f(P.u('alpha'), i.a == null ? 1 : i.a); g.uniform1f(P.u('pat'), i.k || 0); g.uniform2fv(P.u('rep'), i.rep || [1, 1]);
+      g.uniform3fv(P.u('col'), hex(i.k === 9 && tx ? i.tint || '#ffffff' : i.c || '#cccccc')); g.uniform3fv(P.u('em'), i.e ? hex(i.e).map(function (v) { return Math.pow(v, 2.2) * (i.ek == null ? 0.8 : i.ek); }) : [0, 0, 0]); g.uniform3fv(P.u('rim'), i.rim ? hex(i.rim) : [0, 0, 0]);
+      g.uniform1f(P.u('metal'), i.metal || 0); g.uniform1f(P.u('rough'), i.r == null ? 0.6 : i.r); g.uniform1f(P.u('alpha'), i.a == null ? 1 : i.a); g.uniform1f(P.u('pat'), i.k === 9 && !tx ? 0 : i.k || 0); g.uniform2fv(P.u('rep'), i.rep || [1, 1]);
       g.drawArrays(g.TRIANGLES, 0, b.n);
     }
     g.disable(g.BLEND); g.depthMask(true); items.forEach(function (i) { if ((i.a == null || i.a >= 1) && i.k !== 7 && i.k !== 8) one(i); });
@@ -5435,6 +5437,13 @@ window.ApolloKitLand = [
   R.ball = function (ctx, x, y, r, col, al) {
     var g = ctx.createRadialGradient(x - r * 0.38, y - r * 0.42, r * 0.05, x, y, r); g.addColorStop(0, '#ffffff'); g.addColorStop(0.28, col); g.addColorStop(0.72, col); g.addColorStop(1, '#1b2330');
     ctx.save(); if (al != null) ctx.globalAlpha *= al; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore();
+  };
+
+  /* The Sun, as the satellite SDO sees it (campus/assets/ground/sun-disk.webp), with its light around it. */
+  R.sun = function (ctx, x, y, r, api, glow) {
+    var g = ctx.createRadialGradient(x, y, r * 0.7, x, y, r * (glow || 2.6)), c = api.colors.you.slice(0, 7); g.addColorStop(0, c + 'aa'); g.addColorStop(0.4, c + '3a'); g.addColorStop(1, c + '00');
+    ctx.save(); if (glow !== 0) { ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * (glow || 2.6), 0, 7); ctx.fill(); }
+    ctx.imageSmoothingQuality = 'high'; if (!R.pic(ctx, 'sun-disk', { x: x - r, y: y - r, w: 2 * r, h: 2 * r }, api)) { ctx.canvas.waits = true; ctx.fillStyle = '#ffc93c'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); } ctx.restore();
   };
 
   /* ---- a case of 80 kg on a scale, seen from the front (metres, x = to the right, z = up, 0 = the ground). The same camera took the four pictures weigh-… ---- */
@@ -6307,6 +6316,9 @@ window.ApolloKitLand = [
   function near(r, area, down) { var g = H.wingSize(area), half = 0.76 + g.l, f = r.w / r.h > 1.2 ? 30 : 34; return S.orbitCam({ x: r.x, y: r.y, w: r.w, h: r.h, yaw: 207, pitch: 14, at: [0, 0, 0], shift: [0, down || 0], fov: f, near: 0.3, far: 900, dist: Math.max(5.6, half * 1.24 / Math.tan(f * D / 2) / Math.max(1, r.w / r.h)) }); }
   function winged(area, glow) { var it = H.sat(area, { wing: LEAN }); it.forEach(function (i) { if (i.k === 2) { i.e = '#2f7bf0'; i.ek = glow; } }); return it; }
   var LIGHT = S.unit([-0.79, -0.3, -0.62]);
+  /* the gold line: the wings that our satellite has today, on the same plane as the ones that are drawn */
+  function had(ctx, c) { var q = S.turn([0, 1, 0], LEAN); [1, -1].forEach(function (e) { var a = 0.74, b = a + HAVE.l, x = HAVE.w / 2; S.path(ctx, c, [[-x, a], [x, a], [x, b], [-x, b], [-x, a]].map(function (o) { return S.add([0, e * o[1], 0], S.apply(q, [o[0], 0, -0.03])); }), '#ffcf6b', 2.2); }); }
+  H.near = near; H.winged = winged; H.LIGHT = LIGHT; H.had = had;      /* the card at the end of the chapter draws the same satellite */
 
   /* =====================================================================================
      3. From a square metre of light to the wings of the satellite, in their true size
@@ -6365,7 +6377,7 @@ window.ApolloKitLand = [
         else if ((im = S.shot(P[2], api.redraw))) { var H1 = h * P[5], W1 = H1 * im.width / im.height, rings = sel === 4, m = w * (rings ? tall ? 0.64 : 0.9 : 0.52); if (W1 > m) { H1 *= m / W1; W1 = m; } ctx.drawImage(im, w * (rings && tall ? 0.345 : P[3]) - W1 / 2, h * P[4] - H1 / 2, W1, H1); }
         S.draw(ctx, { cam: c, items: winged(area, 0.5 / Math.sqrt(d)), sun: LIGHT, shine: 0.25, amb: 0.17, shadow: Math.max(2.6, 0.6 * H.wingSize(area).l) });
         /* the wings that it has: two square metres */
-        var q = S.turn([0, 1, 0], LEAN); [1, -1].forEach(function (e) { var a = 0.74, b = a + HAVE.l, x = HAVE.w / 2; S.path(ctx, c, [[-x, a], [x, a], [x, b], [-x, b], [-x, a]].map(function (o) { return S.add([0, e * o[1], 0], S.apply(q, [o[0], 0, -0.03])); }), '#ffcf6b', 2.2); });
+        had(ctx, c);
         /* the Sun as it is seen from there: its size goes down with the distance */
         var sx = w - (tall ? 62 : 84), sy = h * 0.13 + 6; H.sun(ctx, sx, sy, Math.max(1.6, h * 0.08 / d), C); R.word(ctx, 'כך נראית השמש משם', sx, sy + (h < 280 ? h * 0.11 + 12 : h * 0.18 + 10), '#dfe7f2', K.SMALL, 'center');
         var yb = h - 17, one = d < 1.02;
@@ -7419,41 +7431,43 @@ window.ApolloKitLand = [
 })();
 
 /* summary.js */
-/* Space engineering, chapter 3, summary: the power card of our imaging satellite (700 km, 35 minutes of shadow).
-   Needs sims/00-kit.js (window.HN03) and the course kit (window.ApolloKit). */
+/* Space engineering, chapter 3, summary: the power card of our imaging satellite (700 km, 35 minutes of shadow). The wings and the battery grow with what is asked of them.
+   Needs sims/00-kit.js, c0-power.js and c3-topic-03.js (window.HN03), 00-scene.js, 00-tools.js and the course kit (window.ApolloKit). */
 (function () {
   'use strict';
-  var K = window.ApolloKit, H = window.HN03, S = H.SAT;
+  var K = window.ApolloKit, H = window.HN03, S = window.Sat3, L = window.Lab, SAT = H.SAT, ONE = 50;      /* watt-hours in one cell of the drawing, as in topic 4 */
   var CELL = { tri: ['משולש צומת', 0.30, 0.015], si: ['צורן', 0.17, 0.0375] };
   Campus.sim('sum-card', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 0.8 : 0.54), ck = 'tri';
+    var C = api.colors, cv = L.canvas(api, 0.6), ck = 'tri', still = H.still(cv, C);
     var p = api.slider({ label: 'צריכה ממוצעת', min: 100, max: 500, step: 5, value: 200, digits: 0, unit: 'ואט' });
     var mg = api.slider({ label: 'מרווח', min: 0, max: 50, step: 5, value: 20, digits: 0, unit: '%' });
     var y = api.slider({ label: 'שנות משימה', min: 1, max: 15, step: 1, value: 7, digits: 0, unit: '' });
     var cc = api.choice({ label: 'התאים', options: [{ value: 'tri', label: 'משולש צומת' }, { value: 'si', label: 'צורן' }], value: 'tri', onChange: function (v) { ck = v; } });
     var out = api.readout();
-    api.note('המסלול קבוע: 700 ק"מ, 35 דקות צל ו-63 דקות אור. סוללת ליתיום-יון, 130 ואט-שעה לק"ג. עומק הפריקה הוא הגדול ביותר שהסוללה שורדת לאורך כל המשימה.');
+    api.note('המסלול קבוע: 700 ק"מ, 35 דקות צל ו-63 דקות אור. סוללת ליתיום-יון, 130 ואט-שעה לק"ג, וכל גליל בציור הוא ' + ONE + ' ואט-שעה. עומק הפריקה הוא הגדול ביותר שהסוללה שורדת לאורך כל המשימה. הלוויין והלוחות מצוירים באותו קנה מידה, והסוללה מוגדלת.');
     api.onState(function (s) { if (s.p) p.set(s.p); if (s.mg != null) mg.set(s.mg); if (s.y) y.set(s.y); if (s.c) { ck = s.c; cc.set(s.c); } });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 520, c = CELL[ck], P = p.value * (1 + mg.value / 100), Pa = H.pArray(P, S.te, S.td), wm = H.perM2(c[1], S.sun) * H.life(c[2], y.value), A = Pa / wm;
-      var n = y.value * 365.25 * 1440 / S.T, dod = Math.round(H.dodFor(n) * 100) / 100, E = P * S.te / 60 / 0.9, wh = E / dod, kg = wh / 130;
-      ctx.clearRect(0, 0, w, h);
-      /* wide: the card on the right and the satellite beside it. Phone: one low card, with a small satellite in the empty corner beside the short numbers. */
-      var cw = nar ? w - 12 : w * 0.54, cx0 = nar ? 6 : w - 10 - cw, ch = nar ? h - 8 : Math.min(h - 16, 350), cy0 = (h - ch) / 2, x = cx0 + cw - 14, lh = Math.min(nar ? 46 : 39, (ch - (nar ? 26 : 40)) / (nar ? 7.6 : 7.8)), yy = cy0 + (nar ? 20 : 24), off = nar ? Math.min(150, w * 0.4 + 10) : 130;
-      H.round(ctx, cx0, cy0, cw, ch, 12, C.panel || C.bg2, C.line, 1.5);
-      K.text(ctx, 'כרטיס חשמל: לוויין צילום, 700 ק"מ', x, yy, C.you, K.LABEL, 'right', true); yy += lh + (nar ? 2 : 4);
-      var y0 = yy - lh / 2, y1 = y0 + 6 * lh;
-      [['צריכה לתכנון', K.fmt(P) + ' ואט'], ['הלוחות נותנים באור', K.fmt(Pa) + ' ואט'], ['מטר רבוע בסוף החיים', K.fmt(wm) + ' ואט'], ['שטח הלוחות', K.fmt(A, 1) + ' מ"ר'], ['צללים במשימה', K.fmt(H.tidy2(n))], ['עומק פריקה מותר', K.fmt(dod * 100) + '%'], ['סוללה', K.fmt(Math.round(wh / 10) * 10) + ' ואט-שעה, ' + K.fmt(kg, 1) + ' ק"ג']].forEach(function (q) {
-        K.text(ctx, q[0], x, yy, C.muted, K.SMALL, 'right', true); K.text(ctx, q[1], x - off, yy, C.text, K.SMALL, 'right', true); yy += lh;
+      var ctx = cv.ctx, G = L.split(cv, 0.5, 0.44), A = G[0], R = G[1], sm = L.small(cv), c = CELL[ck], P = p.value * (1 + mg.value / 100), Pa = H.pArray(P, SAT.te, SAT.td), wm = H.perM2(c[1], SAT.sun) * H.life(c[2], y.value), area = Pa / wm;
+      var n = y.value * 365.25 * 1440 / SAT.T, dod = Math.round(H.dodFor(n) * 100) / 100, E = P * SAT.te / 60 / 0.9, wh = E / dod, kg = wh / 130, f = K.fmt, up = R.x < A.x + A.w / 2, u = up ? 0.6 : 0.56;
+      /* the satellite with its battery under it, or beside it where the whole pair stands above the numbers */
+      var B1 = up ? { x: A.x + A.w * (1 - u), y: A.y, w: A.w * u, h: A.h - 26 } : { x: A.x, y: A.y, w: A.w, h: A.h * u - 26 }, B2 = up ? { x: A.x + 5, y: A.y, w: A.w * (1 - u) - 8, h: A.h - 26 } : { x: A.x, y: A.y + A.h * u + 12, w: A.w, h: A.h * (1 - u) - 42 };
+      var bat = 'סוללה: ' + f(Math.round(wh / 10) * 10) + ' ואט-שעה' + (sm ? '' : ', ' + f(kg, 1) + ' ק"ג'), N = Math.max(1, Math.round(wh / ONE)), m = Math.max(2, Math.round(Math.sqrt(N / 2.4))), a = Math.ceil(N / m), T = H.STEP / 2, x = Math.max(a, 9) * T, d = Math.max(m, 3) * T, cam = H.near(B1, area);
+      ctx.clearRect(0, 0, cv.w, cv.h);
+      still([N, dod, Math.round(area * 50)].join(), function (g) {
+        S.draw(g, { cam: cam, items: H.winged(area, 0.35), sun: H.LIGHT, shine: 0.35, amb: 0.24, shadow: 2.6 });
+        S.draw(g, { cam: H.eye(B2, [0.9, -4.2, 1.9], [0, 0, 0.1], [[-x, -d, 0], [x, -d, 0], [-x, d, 0.32], [x, d, 0.32]], 0.03, true), items: H.cells([0, 0, 0.012], 1, 1 - dod, C.c, { n: a, m: m, count: N, used: dod, usedColor: C.you }), sun: [-0.45, -0.6, 0.85], shine: 0.35, amb: 0.36, shadow: 0 });
       });
-      var ax0 = nar ? cx0 + 10 : 14, aw = nar ? x - off - 70 - ax0 : w - cw - 40, ax = ax0 + aw / 2, ay = nar ? y0 + (y1 - y0) * 0.3 : cy0 + ch * 0.36, sc = Math.min(aw / 5.8, (nar ? (y1 - y0) * 0.5 : ch * 0.5) / 1.9), hg = A > 4.4 ? A / 4.4 : 1, L = A / 2 / hg, k;
-      H.round(ctx, ax - 0.4 * sc, ay - 0.5 * sc, 0.8 * sc, sc, nar ? 2 : 4, C.you, C.text, 1);
-      [-1, 1].forEach(function (d) { var x0 = d > 0 ? ax + 0.45 * sc : ax - (0.45 + L) * sc; H.rect(ctx, x0, ay - hg * sc / 2, L * sc, hg * sc, C.a + 'cc', C.text); for (k = 1; k < 4; k++) K.line(ctx, x0 + L * sc * k / 4, ay - hg * sc / 2, x0 + L * sc * k / 4, ay + hg * sc / 2, 'rgba(255,255,255,0.35)', 1); });
-      if (!nar) K.text(ctx, 'כנפיים: ' + K.fmt(A, 1) + ' מ"ר', ax, ay - Math.max(1, hg) * sc / 2 - 12, C.text, K.SMALL, 'center', true);
-      var bh = (nar ? (y1 - y0) * 0.22 : ch * 0.27) * Math.sqrt(Math.min(wh, 3500) / 1500), bw = bh * 1.3, by = nar ? y1 - 6 : cy0 + ch - 4, bx = ax - (nar ? 0 : 14); H.battery(ctx, bx - bw / 2, by - bh, bw, bh, 1, C.c + '55', C); H.rect(ctx, bx - bw / 2 + 4, by - bh + 4, bw - 8, (bh - 8) * dod, C.you + 'cc');
-      if (!nar) K.text(ctx, 'סוללה', bx + bw / 2 + 8, by - bh / 2, C.text, K.SMALL, 'left', true);
-      var dA = A - 1.87, dk = kg - 6;
-      out.set('לוחות של <b>' + K.fmt(A, 1) + ' מ"ר</b> וסוללה של <b>' + K.fmt(Math.round(wh / 10) * 10) + ' ואט-שעה</b>.' + (Math.abs(dA) < 0.06 && Math.abs(dk) < 0.15 ? ' זה הלוויין שתכננו בפרק.' : ' לעומת הלוויין שלנו: ' + (dA >= 0 ? 'עוד ' : 'פחות ') + K.fmt(Math.abs(dA), 1) + ' מ"ר, ' + (dk >= 0 ? 'עוד ' : 'פחות ') + K.fmt(Math.abs(dk), 1) + ' ק"ג סוללה.'));
+      H.had(ctx, cam);
+      L.pill(ctx, 'לוחות: ' + f(area, 1) + ' מ"ר', B1.x + B1.w / 2, B1.y + B1.h + 12, C.a, { font: K.LABEL, 'in': cv }); L.pill(ctx, bat, B2.x + B2.w / 2, B2.y + B2.h + 12, C.c, { font: L.wide(ctx, bat, K.LABEL) + 18 > B2.w ? K.SMALL : K.LABEL, 'in': cv });
+      /* what each of the two comes from */
+      var X = R.x + 12, W = R.w - 26, one = [['צריכה לתכנון', f(P) + ' ואט'], ['הלוחות נותנים באור', f(Pa) + ' ואט'], ['מטר רבוע של לוחות, בסוף החיים', f(wm) + ' ואט']], two = [['צללים במשימה', f(H.tidy2(n))], ['עומק פריקה מותר', f(dod * 100) + '%', C.you]];
+      if (sm) L.rows(ctx, X, R.y + 14, W, one.concat(two, [['מסת הסוללה', f(kg, 1) + ' ק"ג']]), C, Math.min(34, (R.h - 8) / 6));
+      else {
+        K.text(ctx, 'כרטיס החשמל: לוויין צילום, 700 ק"מ', X + W, R.y + 20, C.you, K.LABEL, 'right', true);
+        var st = Math.min(36, (B1.h - 30) / 3); L.rows(ctx, X, Math.max(R.y + 52, B1.y + B1.h / 2 - st + 8), W, one, C, st); K.line(ctx, X, B2.y - 9, X + W, B2.y - 9, C.line, 1); L.rows(ctx, X, B2.y + B2.h / 2 - st / 2 + 4, W, two, C, st);
+      }
+      var dA = area - 1.87, dk = kg - 6;
+      out.set('לוחות של <b>' + f(area, 1) + ' מ"ר</b> וסוללה של <b>' + f(Math.round(wh / 10) * 10) + ' ואט-שעה</b>.' + (Math.abs(dA) < 0.06 && Math.abs(dk) < 0.15 ? ' זה הלוויין שתכננו בפרק.' : ' לעומת הלוויין שלנו: ' + (dA >= 0 ? 'עוד ' : 'פחות ') + f(Math.abs(dA), 1) + ' מ"ר, ' + (dk >= 0 ? 'עוד ' : 'פחות ') + f(Math.abs(dk), 1) + ' ק"ג סוללה.'));
     });
   });
 })();

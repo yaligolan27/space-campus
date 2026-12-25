@@ -93,19 +93,39 @@
   var KNOWN = [[0.2, 'הלוויין שלנו'], [1.1, 'WorldView-3'], [2.4, 'האבל'], [6.5, 'ג\'יימס ווב']];
   var WHAT = [[4.6, 'רכב שלם'], [1.6, 'קו חניה, שולחן'], [0.5, 'כתפיים של אדם'], [0.12, 'כדור, כף יד'], [0.03, 'אות בלוחית רישוי']];
   Campus.sim('t2-limit', function (host, api) {
-    var C = api.colors, cv = L.canvas(api, 0.6), d = 1, zoom = 2.4;
+    var C = api.colors, cv = L.canvas(api, 0.6), d = 1, zoom = 2.6;
     var s = L.log(api, { label: 'הפרט הקטן ביותר', min: 0.02, max: 5, value: 1, format: function (v) { return v >= 0.995 ? E.n(v, 1) + ' מטר' : E.n(v * 100, v < 0.0995 ? 1 : 0) + ' ס"מ'; }, onInput: function (v) { d = v; } });
-    var say = L.say(api); api.note('המראה מחושבת לאור ירוק (550 ננומטר), מגובה 700 ק"מ, בלי אוויר. קוטרי המראות של הלוויינים האמיתיים לפי הפרסומים של NASA ו-Maxar.');
+    var say = L.say(api); api.note('המראה מחושבת לאור ירוק (550 ננומטר), מגובה 700 ק"מ, בלי אוויר. קוטרי המראות של הלוויינים האמיתיים לפי הפרסומים של NASA ו-Maxar. המראות מצוירות פשוט: עגולות עם חור באמצע, ומראת ג\'יימס ווב מ-18 משושים.');
     api.onState(function (q) { if (q.d) { d = q.d; s.set(q.d); } });
+    S.onPhotos(function () { api.redraw(); }); function shot(n) { return S.shot(n, function () { api.redraw(); }); }
     function need() { return 1.22 * 550e-9 * 700000 / d; }
-    L.alive(api, function (dt) { var z = Math.max(2.4, need() * 1.35); if (Math.abs(z / zoom - 1) < 0.004) { if (zoom === z) return false; zoom = z; return; } zoom *= Math.pow(z / zoom, Math.min(1, dt * 5)); });
+    function size(v) { return v < 0.995 ? E.n(v * 100, 0) + ' ס"מ' : E.n(v, 1) + ' מטר'; }
+    /* one line on the floor, from the left: the mirror that is asked for, an astronaut, and mirrors that are in space. half = half of the room that each takes */
+    function row(k) {
+      var sm = L.small(cv), m = need(), x = sm ? 8 : 16, out = [{ w: m, n: 'המראה הדרושה', on: true }, { w: 1.08, n: 'אסטרונאוט', suit: true }].concat(KNOWN.map(function (q) { return { w: q[0], n: sm && q[0] === 1.1 ? 'WV-3' : q[1], webb: q[0] > 6 }; }));
+      out.forEach(function (q) { q.r = q.w * k / 2; if (q.on && L.wide(cv.ctx, q.n, K.SMALL) > 2 * q.r + (sm ? 8 : 60)) q.n = 'דרושה'; q.see = q.on || q.suit ? 1 : K.clamp((2 * q.r - 4) / 4, 0, 1); q.t = size(q.w); q.half = Math.max(q.r, L.wide(cv.ctx, q.n, K.SMALL) / 2 + 2, q.suit ? 0 : L.wide(cv.ctx, q.t, K.SMALL) / 2 + 1) * q.see; q.x = x + q.half; x += 2 * q.half + (sm ? 6 : 14) * q.see; q.end = x; });
+      var free = Math.min(60, (cv.w - x) / 5), i = 0; if (free > 0) out.forEach(function (q) { q.x += free * i; i += q.see; }); return out;
+    }
+    function room() { var sm = L.small(cv); return cv.h - (sm ? 30 : 38) - (sm ? 40 : 48); }
+    /* how many metres stand from the floor to the top. A mirror that is close to Webb's, or larger, is seen beside all of Webb's */
+    function high() {
+      var h = room(), m = need(), a = Math.max(L.small(cv) ? 3.4 : 2.6, m * 1.32), t = K.clamp(Math.log(m / 1.1) / Math.log(1.7), 0, 1), b = a, i; if (t > 0) for (i = 0; i < 60 && row(h / b)[5].end > cv.w; i++) b *= 1.03; return a * Math.pow(b / a, t);
+    }
+    L.alive(api, function (dt) { var z = high(); if (Math.abs(z / zoom - 1) < 0.004) { if (zoom === z) return false; zoom = z; return; } zoom *= Math.pow(z / zoom, Math.min(1, dt * 5)); });
     api.onDraw(function () {
-      if (L.STILL) zoom = Math.max(2.4, need() * 1.35); var ctx = cv.ctx, sm = L.small(cv), m = need(), base = cv.h - (sm ? 34 : 40), k = (base - (sm ? 26 : 30)) / zoom, x = cv.w - 16, col = m <= 1.2 ? C.c : m <= 6.6 ? C.you : C.b; ctx.clearRect(0, 0, cv.w, cv.h); K.line(ctx, 0, base, cv.w, base, 'rgba(255,255,255,0.25)', 1.5);
-      function disc(cx, r, on) { ctx.save(); var g = ctx.createRadialGradient(cx - r * 0.3, base - r * 1.4, r * 0.05, cx, base - r, r); g.addColorStop(0, on ? '#fff2cc' : '#cfdceb'); g.addColorStop(1, on ? '#a9782a' : '#3d5169'); ctx.globalAlpha = on ? 1 : 0.9; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, base - r, r, 0, 7); ctx.fill(); ctx.restore(); K.ring(ctx, cx, base - r, r, on ? '#ffe3a1' : 'rgba(255,255,255,0.4)', 1.5); }
-      var rN = m * k / 2, low = cv.low, cN = Math.max(rN + 12, cv.w * (low ? 0.2 : sm ? 0.3 : 0.27)); disc(cN, rN, true); L.pill(ctx, 'המראה הדרושה: ' + (m < 0.995 ? E.n(m * 100, 0) + ' ס"מ' : E.n(m, 1) + ' מטר'), cN, Math.max(15, base - 2 * rN - 14), col, { h: 22, 'in': { x: 0, y: 0, w: cv.w, h: cv.h } });
-      /* a person, 1.75 m */
-      var ph = 1.75 * k, px = Math.max(cN + rN + ph * 0.32 + 12, cN + 40, low ? cv.w * 0.44 : 0); ctx.save(); ctx.fillStyle = ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(px, base - ph * 0.92, ph * 0.07, 0, 7); ctx.fill(); ctx.lineWidth = Math.max(1, ph * 0.13); ctx.beginPath(); ctx.moveTo(px, base - ph * 0.76); ctx.lineTo(px, base - ph * 0.52); ctx.stroke(); ctx.lineWidth = Math.max(0.8, ph * 0.055); ctx.beginPath(); ctx.moveTo(px - ph * 0.045, base - ph * 0.48); ctx.lineTo(px - ph * 0.055, base); ctx.moveTo(px + ph * 0.045, base - ph * 0.48); ctx.lineTo(px + ph * 0.055, base); ctx.moveTo(px - ph * 0.08, base - ph * 0.78); ctx.lineTo(px - ph * 0.12, base - ph * 0.45); ctx.moveTo(px + ph * 0.08, base - ph * 0.78); ctx.lineTo(px + ph * 0.12, base - ph * 0.45); ctx.stroke(); ctx.restore(); K.text(ctx, 'אדם', px, base + 14, C.muted, K.SMALL, 'center', true);
-      KNOWN.slice().reverse().forEach(function (q, i) { var r = q[0] * k / 2, need2 = Math.max(r, sm ? 25 : 38); if (x - 2 * need2 < px + ph * 0.2 + 6) return; x -= need2; disc(x, Math.max(1.5, r), false); K.text(ctx, sm && i === 2 ? 'WV-3' : q[1], x, base + 14, C.muted, K.SMALL, 'center', true); K.text(ctx, q[0] < 1 ? E.n(q[0] * 100, 0) + ' ס"מ' : E.n(q[0], 1) + ' מ\'', x, base - 2 * r - 10, C.text, K.SMALL, 'center', true); x -= need2 + (sm ? 2 : 8); });
+      if (L.STILL) zoom = high(); var ctx = cv.ctx, W = cv.w, sm = L.small(cv), low = cv.low, m = need(), base = cv.h - (sm ? 30 : 38), k = room() / zoom, col = m <= 1.2 ? C.c : m <= 6.6 ? C.you : C.b, round = shot('mirror-round'), webb = shot('mirror-webb'), suit = shot('suit-standing'); ctx.clearRect(0, 0, W, cv.h); if (!round || !webb || !suit) ctx.canvas.waits = true;
+      var fl = ctx.createLinearGradient(0, base, 0, cv.h); fl.addColorStop(0, 'rgba(140,170,215,0.20)'); fl.addColorStop(1, 'rgba(140,170,215,0)'); ctx.fillStyle = fl; ctx.fillRect(0, base, W, cv.h - base); K.line(ctx, 0, base, W, base, C.line, 1.5); ctx.imageSmoothingQuality = 'high';
+      function word(t, x, y, c, a) { var h = L.wide(ctx, t, K.SMALL) / 2; if (a <= 0 || x + h * 0.6 > W) return; ctx.globalAlpha = a; K.text(ctx, t, Math.min(x, W - h - 3), y, c, K.SMALL, 'center', true); ctx.globalAlpha = 1; }
+      row(k).forEach(function (q) {
+        var X = q.x, r = q.r, see = q.see * K.clamp(((W - X + r) / (2 * r) - 0.08) / 0.14, 0, 1), say_ = K.clamp((see - 0.7) / 0.3, 0, 1), top = base - 2 * r - 10, e; if (see <= 0 || X - Math.max(r, q.half) > W) return;
+        ctx.globalAlpha = see; ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.beginPath(); ctx.ellipse(X, base + 1, r * (q.suit ? 0.8 : 0.55), Math.max(1.5, Math.min(7, r * 0.06)), 0, 0, 7); ctx.fill();
+        if (q.suit) { if (suit) { e = 2.1 * k; ctx.drawImage(suit, X - e * suit.width / suit.height / 2, base + 0.042 * k - e, e * suit.width / suit.height, e); } }
+        else if (q.webb) { if (webb) { e = 6.72 * k; ctx.drawImage(webb, X - e / 2, base - 3.33 * k - e / 2, e, e); } }
+        else if (round) { e = Math.max(3, 2.02 * r); ctx.drawImage(round, X - e / 2, base - r - e / 2, e, e); }
+        ctx.globalAlpha = 1; word(q.n, X, base + 15, q.on ? col : C.muted, say_); if (q.suit) return;
+        if (q.on) { K.ring(ctx, X, base - r, r + 1, col, 3); L.pill(ctx, q.t, X, Math.max(low ? 14 : 44, base - 2 * r - 16), col, { h: 22, 'in': { x: 0, y: 0, w: W, h: cv.h } }); }
+        else if (top > 12) word(q.t, X, top, C.text, say_); else if (X + 24 < W) L.pill(ctx, q.t, X, 14, C.text, { h: 20 });
+      });
       var w = WHAT[0][1], b = 1e9; WHAT.forEach(function (q) { var z = Math.abs(Math.log(q[0] / d)); if (z < b) { b = z; w = q[1]; } }); L.pill(ctx, 'בגודל כזה: ' + w, 8, 15, C.text, { align: 'left', h: 22 });
       say('כדי להפריד פרט של ' + (d >= 0.995 ? E.n(d, 1) + ' מטר' : E.n(d * 100, d < 0.0995 ? 1 : 0) + ' ס"מ') + ' מגובה 700 ק"מ צריך מראה בקוטר <b>' + E.n(m, m < 0.995 ? 2 : 1) + '</b> מטר.');
     });
