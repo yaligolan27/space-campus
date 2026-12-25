@@ -4,8 +4,7 @@
   /* ---- constants (fact log: plan/01-sources.md) ---- */
   var MU = 398600.4418;           // km^3/s^2, G times the mass of the Earth
   var R_E = 6371;                 // km, mean radius of the Earth
-  var H_ISS = 420, H_GPS = 20200, H_GEO = 35786;   // km, altitudes above the ground
-  var R_GEO = 42164;              // km, geostationary radius: 35,786 km is quoted above the equatorial radius (conventions, section 7)
+  var H_ISS = 420, H_GPS = 20200;   // km, altitudes above the ground
   var R0 = R_E + H_ISS;           // km, radius of the space station's orbit
   var VC = Math.sqrt(MU / R0);    // km/s, circular speed at 420 km (7.66)
   var PUSH_V0 = 5, PUSH_A = 5;    // m/s and m/s^2, start speed and acceleration in the force-angle demo (illustrative)
