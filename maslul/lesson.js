@@ -39,7 +39,7 @@
     (pk.lessons || []).forEach(function (L, i) { ((L.test || {}).forms || []).forEach(function (f) { f.forEach(function (q) { asked[q.id] = { q: q, i: i, key: L.id }; }); }); });
 
     app.innerHTML = '<div class="les over' + (K.slow ? ' slow' : '') + '"><div class="les-page photo' + (K.paper ? K.paper === 'article' ? ' doc art' : ' doc' : '') + '">' +      /* over: it comes in over the photograph of the screen before (lesWay() in app.js), until its own first one is there */
-      '<div class="les-scene"><div class="beyond"></div><div class="les-bg"></div><button type="button" class="les-open" data-zoom="" aria-label="לפתוח את הצילום על כל המסך">' + ic('grow') + '</button><p class="les-cap"></p><i class="les-edge"></i></div>' +
+      '<div class="les-scene" role="region" aria-label="הצילום"><div class="beyond"></div><div class="les-bg"></div><button type="button" class="les-open" data-zoom="" aria-label="לפתוח את הצילום על כל המסך">' + ic('grow') + '</button><p class="les-cap"></p><i class="les-edge"></i></div>' +
       '<header class="les-top"><a class="les-back backbtn" href="' + esc(K.close) + '" title="ההתקדמות נשמרת">' + ic('chev', 'flip') + '<span>' + esc(K.backTo) + '</span></a>' +
         '<nav class="les-prog" aria-label="החלקים של הנושא"></nav>' +
         '<div class="les-tools"><button type="button" class="les-chat" data-friends-talk aria-controls="lvTalk" aria-expanded="false" aria-label="לשאול את ריקי או את גבאי">' + ic('chat') + '<span>לשאול</span></button>' +
@@ -53,7 +53,7 @@
         '<nav class="rim" aria-label="הנושאים של הפרק"></nav><nav class="les-rail" aria-label="החלקים של הנושא"></nav></div>' +
       '<button type="button" class="les-down" data-down><span>לגלול</span>' + ic('chev') + '</button></div>' +
       '<div class="les-zoom" role="dialog" aria-modal="true" aria-label="הצילום על כל המסך" hidden><div class="zm-w"><div class="zm-i"></div></div><p class="zm-c"></p><button type="button" class="zm-x">' + ic('x') + '<span>לחזור לקריאה</span></button></div>' +
-      '<div class="toc-scrim" data-toc hidden></div><aside class="toc" id="toc" aria-label="תוכן הפרק" hidden></aside>' + (K.views ? '<div class="menu les-vs" id="lesViews" hidden>' + K.views + '</div>' : '') + K.glossary() + '</div>';
+      '<div class="toc-scrim" data-toc hidden></div><aside class="toc" id="toc" aria-label="תוכן הפרק" hidden></aside>' + (K.views ? '<div class="menu les-vs" id="lesViews" role="region" aria-label="תצוגה" hidden>' + K.views + '</div>' : '') + K.glossary() + '</div>';
     function $(q) { return root.querySelector(q); }
     var root = app.querySelector('.les'), page = $('.les-page'), roll = $('.les-roll'), col = $('.les-col'), front = $('.les-front'), frame = $('.les-stage'), bg = $('.les-bg'), pics = $('.les-scene');
     var topEl = $('.les-top'), prog = $('.les-prog'), rail = $('.les-rail'), sayEl = $('.les-say'), mini = $('.les-mini'), toc = $('.toc'), listBtn = $('.les-list'), vs = $('.les-vs');
@@ -103,7 +103,7 @@
       var d = e.data || {}, f = F.filter(function (x) { return x.fr.contentWindow === e.source; })[0], p = f ? f.p : ps[cur]; if (d.campusStage !== 1 || !(f || e.source === frame.contentWindow)) return;
       if (d.ready) post(where(), f && f.fr);
       if (d.ready && f) { f.on = true; f.t = performance.now(); f.left = JSON.stringify(f.s); post({ show: f.v, state: f.s, ms: 0, ask: !!p.task, led: !!(f.p.led || f.p.first) }, f.fr); f.el.classList.add('on'); setTimeout(live, 1300); }
-      else if (d.ready) { S.on = true; page.classList.add('staged'); ahead(); if (S.next) { var n = S.next; S.next = null; show(n[0], n[1], n[2], n[3]); } come(); }
+      else if (d.ready) { S.on = true; page.classList.add('staged'); ahead(); if (S.next) { var n = S.next; S.next = null; show(n[0], n[1], n[2], n[3]); } if (S.take) post({ take: true }); come(); }
       if (d.touch) {
         if (p && p.task && p.task.sim === d.sim) judge(p, d);
         else if (f) told(f, tells(d, f.fr));
@@ -147,7 +147,7 @@
       if (on) front.style.setProperty('--from', 'inset(' + [r.top, innerWidth - r.right, innerHeight - r.bottom, r.left].map(function (x) { return Math.max(0, Math.round(x)) + 'px'; }).join(' ') + ')');
       page.classList.toggle('full', on); page.classList.toggle('shrunk', !on && !now); topEl.inert = col.inert = !!on; mini.setAttribute('aria-hidden', String(!on)); post({ full: !!on });
       if (on) { $('.les-shut').focus({ preventScroll: true }); return; }
-      late = null; if (was) onSize(); if (was && was !== true) reach(was);
+      late = null; if (was) onSize(); if (was && was !== true) reach(was); leave();
       if (art()) { hush(); scene(); }
     }
     function hush() { S.next = null; S.now = ''; post({ show: '' }); }      /* nothing is on the stage */
@@ -984,9 +984,29 @@
       var f = p.about, s = p.first || p.st, k = f && s ? JSON.stringify(s) : ''; if (!k || f.left === k) return;
       f.left = k; set(f, s, !!p.task, p.led || p.first);
     }
+    /* Who works with the keys, or hears the page, meets the simulation only after all the words, where its frame stands. So the first
+       passage beside a simulation, and one that asks to do something in it, end with a way there: a button that is seen only while it has
+       the focus. It leads to the control that the text asks for, and Escape, or a step out of the simulation, leads back (ENTRY: the
+       button that was pressed). In an article the simulation stands among the words anyway */
+    var ENTRY = null;
+    function gate(p) {
+      var b = ps[ps.indexOf(p) - 1]; if (art() || !p.pic || p.wide || p.k === 'guess') return false;
+      return !!p.task || /x-try/.test(p.h) || !b || b.n !== p.n || !b.pic || b.k === 'guess' || b.pic.v !== p.pic.v;
+    }
+    function enter(p) {
+      var i = ps.indexOf(p); ENTRY = p.el.querySelector('.les-to'); if (i !== cur) glide(i); else scene();
+      frame.focus({ preventScroll: true }); S.take = !S.on; post({ take: true });
+    }
+    function leave() { var b = ENTRY; ENTRY = null; if (b && b.isConnected) b.focus(); }
+    root.addEventListener('focusin', function (e) {
+      if (!ENTRY || e.target === frame || page.classList.contains('full')) return;
+      if (e.target === ENTRY || !document.documentElement.classList.contains('fx-key')) { ENTRY = null; return; }
+      roll.scrollTop = V.y; leave();                              /* the browser has just rolled to what stands after the simulation */
+    });
     function dress(p) {                                          /* the words of a passage are written, and its pictures come in among them: a photograph under its heading, a simulation after the words that speak of it */
-      var b = p.el, im, hd; [].forEach.call(b.querySelectorAll(':scope>:is(.les-fig,.les-ph,.les-lead)'), function (e) { e.remove(); });
+      var b = p.el, im, hd; [].forEach.call(b.querySelectorAll(':scope>:is(.les-fig,.les-ph,.les-lead,.les-to)'), function (e) { e.remove(); });
       if (p.of) [].forEach.call(b.querySelectorAll(':scope>.x-try'), function (e) { e.hidden = p.gave; });
+      if (gate(p)) b.insertAdjacentHTML('beforeend', '<button type="button" class="les-to" data-do="to" aria-label="לעבור להדגמה. Esc מחזיר לטקסט"></button>');
       if (p.fig) {
         F = F.filter(function (f) { return f !== p.fig; }); im = document.createElement('figure'); im.className = 'les-fig'; im.innerHTML = '<div></div><figcaption><div>' + K.held((D.caps || {})[p.fig.v] || '') + '</div><div role="status"></div></figcaption>';
         p.fig.fr = null; p.fig.el = im; p.fig.cap = im.lastChild; b.insertBefore(im, b.querySelector(':scope>:is(.les-goals,.les-more)'));
@@ -996,13 +1016,14 @@
       im = document.createElement('figure'); im.className = 'les-ph'; im.innerHTML = plate(p.face, 'figcaption'); hd = p.k === 'cover' ? b.lastElementChild : b.querySelector(':scope>h2');
       if (hd) hd.after(im); else b.prepend(im);
     }
+    function named(v) { var d = document.createElement('i'); d.innerHTML = (D.caps || {})[v] || ''; return ('הדגמה: ' + d.textContent.split(/[.?] /)[0]).replace(/(: |\.)$/, ''); }      /* what is seen in it, in its first words */
     function live() {                                            /* the ones near the reader come, the ones out of sight rest, and of many the farthest goes. While the page rolls fast they wait */
       var y = roll.scrollTop; clearTimeout(T.live); T.live = 0; if (gone || !art() || !R.h) return;
       if (V.v > 2.6 && performance.now() - V.t < 120) { T.live = setTimeout(live, 120); return; }
       ps.forEach(function (p) {
         var f = p.fig; if (!f || !f.el) return;
         f.far = Math.max(0, p.a - y - R.h, y - p.z) / R.h;
-        if (!f.fr && f.far < 0.8) { f.fr = document.createElement('iframe'); f.fr.title = 'הדגמה'; f.fr.src = K.stage; f.on = f.rest = false; f.el.firstChild.appendChild(f.fr); F.push(f); }
+        if (!f.fr && f.far < 0.8) { f.fr = document.createElement('iframe'); f.fr.title = named(f.v); f.fr.src = K.stage; f.on = f.rest = false; f.el.firstChild.appendChild(f.fr); F.push(f); }
         if (f.on && f.rest !== f.far > 0.1 && (f.rest || performance.now() - f.t > 1200)) { f.rest = !f.rest; post({ rest: f.rest }, f.fr); }      /* not before it was drawn */
       });
       F.sort(function (a, b) { return a.far - b.far; });
@@ -1050,7 +1071,7 @@
     }
 
     var DO = {
-      sound: function (p) { p.sound(); }, film: function (p) { p.again(); }, whole: whole, tip: tip, solve: solve, on: onward, send: send, again: again,
+      sound: function (p) { p.sound(); }, film: function (p) { p.again(); }, whole: whole, tip: tip, solve: solve, on: onward, send: send, again: again, to: enter,
       left: function () { var m = missing()[0]; if (m) glide(ps.indexOf(m)); },
       over: function () { glide(ps.findIndex(function (p) { return p.k === 'quiz' && !p.Q.ok; })); },
       finish: function (p) { K.finish(Z.i, 0, 0, true); finishOnly(p.el); drawToc(); settle(); glide(ps.indexOf(p) + 1); }
@@ -1092,7 +1113,7 @@
     /* the space bar, the page keys and the arrows to the sides go to the next passage and back, and the other two roll; also when
        the hand is on the simulation (the stage sends them) */
     function key(k, shift) {
-      if (k === 'Escape') { if (page.classList.contains('full')) full(false); else if (!viewOpen(false) && !unword()) tocOpen(false); return false; }
+      if (k === 'Escape') { if (page.classList.contains('full')) full(false); else if (ENTRY && document.activeElement === frame) leave(); else if (!viewOpen(false) && !unword()) tocOpen(false); return false; }
       if (cur < 0 || busy()) return false;
       if (k === 'ArrowDown' || k === 'ArrowUp') { roll.scrollBy({ top: k === 'ArrowDown' ? 90 : -90 }); return true; }
       var d = k === 'ArrowLeft' || k === 'PageDown' || (k === ' ' && !shift) ? 1 : k === 'ArrowRight' || k === 'PageUp' || (k === ' ' && shift) ? -1 : 0, p = ps[cur];
@@ -1125,7 +1146,7 @@
     topEl.addEventListener('wheel', function (e) { roll.scrollBy({ top: e.deltaMode ? e.deltaY * 30 : e.deltaY }); }, { passive: true });
     col.addEventListener('toggle', function (e) { fits(e.target); settle(); }, true);
     col.addEventListener('focusin', function (e) {               /* a key that walked to a passage out of sight brings it */
-      var i = els.indexOf(e.target.closest('.les-p')); if (i >= 0 && i !== cur && document.documentElement.classList.contains('fx-key')) glide(i);
+      var i = els.indexOf(e.target.closest('.les-p')); if (i >= 0 && i !== cur && !ENTRY && document.documentElement.classList.contains('fx-key')) glide(i);
     });
     document.addEventListener('keydown', onKey, true);
     window.addEventListener('resize', onSize);

@@ -350,7 +350,7 @@
       (diff ? (diff > 0 ? diff + ' יותר' : -diff + ' פחות') + ' מבשבוע שלפניו' : 'כמו בשבוע שלפניו') + '</small></span></p>' +
       '<dl class="mng-kpi"><div><dt>למדו היום</dt><dd class="num">' + (+P.today || 0) + '</dd></div>' +
       (u.week ? '<div><dt>נושאים השבוע</dt><dd class="num">' + (+U.topics || 0) + '</dd></div><div><dt>שעות למידה השבוע</dt><dd class="num">' + hours(U.minutes) + '</dd></div>' : '') +
-      '<div><dt>חשבונות פעילים</dt><dd class="num">' + (+P.all || 0) + '</dd>' + (+P.new_7d ? '<small>' + P.new_7d + ' חדשים השבוע</small>' : '') + '</div></dl></section>' +
+      '<div><dt>חשבונות פעילים</dt><dd class="num">' + (+P.all || 0) + '</dd>' + (+P.new_7d ? '<dd class="sub">' + P.new_7d + ' חדשים השבוע</dd>' : '') + '</div></dl></section>' +
       '<div class="mng-acts" id="ovActs"><a class="btn ghost sm" href="#/manage/links">להזמין אנשים</a><a class="btn ghost sm" href="#/manage/messages">לכתוב ללומדים</a>' + (wk ? '<button class="btn ghost sm" type="button" data-act="go-people" data-v="week">מי למדו השבוע</button>' : '') + '</div>';
     var top = D.reduce(function (m, d) { return Math.max(m, +d.n || 0); }, 0);
     function dm(day) { var x = String(day).split('-'); return +x[2] + '.' + +x[1]; }
@@ -565,7 +565,7 @@
       mailForm('admin', 'מינוי לפי מייל או שם משתמש', 'למנות', 'למנות למנהל/ת מערכת?') + '</section>';
     var own = '<section class="card" id="acOwners"><div class="card-h"><h2>אחראי קורסים</h2></div><ul class="mng-pl">' + ST.courses.map(function (c) {
       var o = (c.owners || []).map(function (x) { return x.name || ml(x.email); });
-      return '<li class="mng-kvl"><span class="grow"><b>' + esc(nameOf(c.course_id)) + '</b><small>' + esc(o.join(', ') || 'עוד אין אחראי/ת') + '</small></span><a class="link" href="#/manage/course/' + esc(c.course_id) + '" aria-label="' + esc('אחראי הקורס ' + nameOf(c.course_id)) + '">לשנות</a></li>'; }).join('') + '</ul></section>';
+      return '<li class="mng-kvl"><span class="grow"><b>' + esc(nameOf(c.course_id)) + '</b><small>' + esc(o.join(', ') || 'עוד אין אחראי/ת') + '</small></span><a class="link" href="#/manage/course/' + esc(c.course_id) + '" aria-label="' + esc('לשנות את האחראים על הקורס ' + nameOf(c.course_id)) + '">לשנות</a></li>'; }).join('') + '</ul></section>';
     var ahead = '<form class="cf" data-form="ahead" novalidate><div class="f-row"><label for="mngAh">כתובות מייל</label><textarea class="in" id="mngAh" name="emails" rows="3" dir="ltr" spellcheck="false" placeholder="name@example.com" aria-describedby="mngAhH"></textarea>' +
       '<small class="f-help" id="mngAhH">כתובת בכל שורה, עד 200 בפעם אחת. ' + (ST.mode === 'open' ? 'כל עוד ההרשמה פתוחה אין בזה צורך: כל מי שנרשם נכנס מיד.' : 'מי שברשימה נכנס מיד, בלי לחכות לאישור.') + '</small></div>' +
       '<p class="f-msg" role="status" hidden></p><div class="f-actions"><button class="btn ghost sm" type="submit">לאשר מראש</button></div></form>' +

@@ -122,7 +122,8 @@ export function tokenFrom(request) {
 
 /* Is the browser opening a page (send it to sign in), or fetching a piece of one (answer with a status)?
    An app that draws the preview of a link somebody sent (WhatsApp, Telegram…) opens pages only, and often asks for "anything"
-   and not for a page. It goes where a visitor goes: to the entry page, whose head says what to show. Nothing opens for it. */
+   and not for a page. It goes where a visitor goes: to the entry page, whose head says what to show (a link to the in-person system:
+   systemPreview, below). Nothing opens for it. */
 const PREVIEW = /WhatsApp|facebookexternalhit|TelegramBot|Slackbot|Twitterbot|LinkedInBot|Discordbot/i;
 function opensPage(request) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return false;
@@ -176,6 +177,27 @@ function refuse(request, url, reason) {
   }
   headers['Content-Type'] = 'application/json; charset=utf-8';
   return new Response(JSON.stringify({ error: reason === 'signin' || reason === 'expired' || reason === 'bad_token' ? 'sign_in' : reason }), { status, headers });
+}
+
+/* The preview of a link to the in-person system carries the system's own name and photograph (it stands apart from the campus: the user,
+   2026-12-24). Its entrance is the page of the campus's sign-in, whose head speaks of the campus (engine/share.html), so here the door
+   answers by itself, and only to an app that draws a preview: a few words and a picture, nothing of the material.
+   The system is what the address opens (?to=sys…, also when it waits behind the sign-in), or the course's own address when nothing else waits. */
+const COURSE_AT = 'https://apollo-course-il.vercel.app/', SYSTEM_PICTURE = 'assets/img/share-apollo.jpg?v=9a5fb564';      /* tools/share_image.mjs */
+function systemPreview(request, url) {
+  if (!/^(?:GET|HEAD)$/.test(request.method) || request.headers.get('sec-fetch-dest') || !PREVIEW.test(request.headers.get('user-agent') || '')) return null;
+  const door = /^\/account\/?(?:index\.html)?$/.test(url.pathname);
+  if ((!door && !/^\/(?:maslul\/)?(?:index\.html)?$/.test(url.pathname)) || url.searchParams.has('join')) return null;      /* join: an invitation, and it is to the campus */
+  const to = door ? (/[?&]to=([^&#]*)/.exec(url.searchParams.get('next') || '') || [])[1] : url.searchParams.get('to');
+  if (to ? !/^sys(?:\/|%2F|$)/i.test(to) : url.host !== new URL(COURSE_AT).host) return null;
+  const is = { 'og:type': 'website', 'og:locale': 'he_IL', 'og:site_name': 'מערכת אפולו', 'og:title': 'מערכת אפולו',
+    'og:description': 'לחניכים ולסגל של הקורס הפרונטלי: לוח הזמנים, חומרי הלימוד והתרגול.', 'og:url': COURSE_AT,
+    'og:image': COURSE_AT + SYSTEM_PICTURE, 'og:image:type': 'image/jpeg', 'og:image:width': '1200', 'og:image:height': '630',
+    'og:image:alt': 'אנטנה גדולה לתקשורת עם חלליות, בשעת דמדומים, והכיתוב: מערכת אפולו' };
+  const html = '<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><title>מערכת אפולו</title>'
+    + Object.keys(is).map((k) => `<meta property="${k}" content="${is[k]}">`).join('') + '<meta name="twitter:card" content="summary_large_image">'
+    + `<p><a href="${SIGN_IN_PAGE}?next=${encodeURIComponent('/?to=sys')}">כניסה למערכת אפולו</a></p></html>`;
+  return new Response(request.method === 'HEAD' ? null : html, { headers: Object.assign(closedHeaders('preview'), { 'Content-Type': 'text/html; charset=utf-8' }) });
 }
 
 /* Is the door in force for this request?
@@ -264,6 +286,8 @@ export async function gate(request, env = {}) {
     const closed = await locked(request, url, env);
     if (closed) return closed;
   }
+  const card = systemPreview(request, url);
+  if (card) return card;
   if (opensPage(request) && !wantsOld(request)) {
     const to = newScreenFor(url.pathname);
     if (to) return new Response(null, { status: 302, headers: { Location: to, 'Cache-Control': 'no-store', 'X-Campus-Gate': 'moved' } });

@@ -126,6 +126,14 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 .les-in .les-ans.long{font-size:clamp(25px,2.3vw,36px);line-height:1.18;margin-bottom:.45em}
 .les-in .x-try{font-weight:500;color:var(--suni)}
 .les-in p+p,.les-in p+:is(ol,ul){margin-top:.75em}
+/* the way from the words to the simulation beside them, for who works with the keys (gate() in lesson.js). It is seen only while it
+   has the focus, in the gap under its passage, so no word moves for it */
+.les-to{position:absolute;top:calc(100% - 1px);inset-inline-start:0;overflow:hidden;white-space:nowrap;border:0;font-size:15.5px;font-weight:500;line-height:1.35;color:var(--ink);background:var(--glass2)}
+.les-to::before{content:attr(aria-label)}
+.les-to:not(:focus){width:1px;height:1px;padding:0;clip:rect(0 0 0 0)}
+.les .les-to:focus{padding:1px 12px;-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:var(--glass-f);outline-offset:0}
+.les-to:active{background:var(--sf2)}
+.les-in:has(>.les-to:focus){z-index:1}
 .les-in :is(ol,ul){padding-inline-start:1.25em;display:grid;gap:.6em}
 .les-in li::marker{color:var(--sun);font-weight:600}
 .les-in bdi{color:var(--mut)}

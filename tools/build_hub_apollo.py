@@ -1631,6 +1631,7 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
       if ('ready' in d) st.ready(d.ready);
       if ('show' in d) st.show(d.show, d.state, d.ms, d.fresh, d.ask, d.led);
       if ('rest' in d) st.rest(d.rest);
+      if ('take' in d) st.take();
       if ('day' in d) st.day(!!d.day);
       if ('cap' in d) document.documentElement.classList.toggle('cap', !!d.cap);
     });

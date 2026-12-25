@@ -136,7 +136,9 @@ for site in $SITES; do
                         SHUT=1 check "$host · מערכת אפולו שולחת מבקר לכניסה שלה (בלי לולאת הפניות)" 302 'head:location: /account/?next=%2F%3Fto%3Dsys' -- "${BROWSER[@]}" "$site/?to=sys" ;;
     *)                  SHUT=1 check "$host · דף הבית של הקמפוס שולח מבקר לעמוד הנחיתה" 302 'head:location: /welcome/' -- "${BROWSER[@]}" "$site/" ;;
   esac
-  check "$host · קישור שנשלח ב-WhatsApp מקבל תצוגה מקדימה" 200 'og:image' -- -A 'WhatsApp/2.23.20.0 A' "$site/"
+  # the preview of a link: the campus and the Apollo system each with its own picture (server/gate.mjs, systemPreview)
+  case "$host" in apollo-course-il.*) picture='img/share-apollo.jpg' ;; *) picture='img/share.jpg' ;; esac
+  check "$host · קישור שנשלח ב-WhatsApp מקבל תצוגה מקדימה" 200 "$picture" -- -A 'WhatsApp/2.23.20.0 A' "$site/"
   # כתובות של הגרסה הקודמת עוברות למסך המקביל באתר (server/gate.mjs, newScreenFor), ומשם מבקר מגיע לכניסה של מערכת אפולו
   SHUT=1 check "$host · כתובת ישנה של עמוד הקורס עוברת למסך שלו באתר" 302 'head:location: /maslul/?to=sys/course' -- "${BROWSER[@]}" "$site/apollo/"
   SHUT=1 check "$host · כתובת ישנה של פרק (פרק 4) עוברת לשיעור שלו באתר" 302 'head:location: /maslul/?to=sys/lesson/ap04/L1' -- "${BROWSER[@]}" "$site/apollo/04-orbit-types/"

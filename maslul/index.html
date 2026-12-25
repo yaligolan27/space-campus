@@ -93,7 +93,7 @@ window.CampusFirst = (function () {
   } else if (had) {
     bg.innerHTML = '<img class="on" data-first alt="" decoding="sync" fetchpriority="high">'; bg.firstChild.setAttribute('src', had[0]);
     bg.className = 'on' + (/^(wide|list|full)$/.test(had[1]) ? ' ' + had[1] : '');
-    if ((el = had[2]) && el[0] === innerWidth && (!el[1] || el[1] === innerHeight)) { bg.style.setProperty(el[2], el[3]); getComputedStyle(bg).getPropertyValue(el[2]); }      /* the light mode: its round window begins where it stood. It is read here, before fx.js lets it glide: else it would come from the place it has with no screen */
+    if ((el = had[2]) && el[0] === innerWidth && (!el[1] || el[1] === innerHeight)) { bg.style.setProperty(el[2], el[3]); if (el[4]) bg.style.setProperty('--lr', el[4]); getComputedStyle(bg).getPropertyValue(el[2]); }      /* the light mode: its round window begins where it stood. It is read here, before fx.js lets it glide: else it would come from the place it has with no screen */
   }
   /* nothing is painted before the picture is, so the page before this one stays that long; one that is slow comes in softly */
   el = bg.firstChild; im = bg.querySelector('img');

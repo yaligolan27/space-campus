@@ -6,7 +6,7 @@
    of opening it; and the pattern in vercel.json sends every closed path through the door. */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { generateKeyPairSync, sign } from 'node:crypto';
+import { createHash, generateKeyPairSync, sign } from 'node:crypto';
 import { courseOf, gate, isPublic, tokenFrom, COOKIE } from '../server/gate.mjs';
 import { LOCKED, LOGO, lockOn } from '../server/lock.mjs';
 import { _resetAuthCache } from '../server/supabase-auth.mjs';
@@ -132,6 +132,29 @@ await test('the preview of a link in WhatsApp and the like: the entry page, for 
     for (const p of ['/hub/packs/apollo/domain.json', '/maslul/data/apollo.json', '/courses/courses.json']) assert.ok(!opened(await ask(p, bot)), p);
   }
   assert.equal((await ask('/', { accept: '*/*' })).status, 401);                /* a script that says nothing about itself: a status, as before */
+});
+await test('the preview of a link to the in-person system: its own name and photograph; the campus keeps its own, and a browser never sees this answer', async () => {
+  const COURSE = 'https://apollo-course-il.vercel.app', bot = { accept: '*/*', 'user-agent': 'WhatsApp/2.24.6 A' };
+  const at = (address, headers = bot, method = 'GET') => gate(new Request(address, { method, headers }), env), here = 'https://campus.example';
+  for (const a of [COURSE + '/', COURSE + '/?to=sys', COURSE + '/maslul/', COURSE + '/account/', COURSE + '/account/?next=%2F%3Fto%3Dsys', here + '/?to=sys', here + '/maslul/?to=sys%2Fschedule',
+    here + systemDoor('sys/schedule'), here + '/account/?next=%2F%3Fto%3Dsys%252Fschedule']) {
+    const r = await at(a), text = await r.text();
+    assert.equal(r.status, 200, a); assert.equal(r.headers.get('x-middleware-next'), null, a); assert.match(r.headers.get('content-type'), /text\/html/);
+    assert.match(text, /property="og:title" content="מערכת אפולו"/, a); assert.ok(!/קמפוס/.test(text), a);
+    const u = new URL(/property="og:image" content="([^"]+)"/.exec(text)[1]), file = readFileSync(new URL('../campus' + u.pathname, import.meta.url));
+    assert.equal(u.origin, COURSE); assert.equal(u.searchParams.get('v'), createHash('sha256').update(file).digest('hex').slice(0, 8), 'SYSTEM_PICTURE in server/gate.mjs carries the mark of the file');
+    assert.ok(file.length < 300e3 && file[0] === 0xFF && file[1] === 0xD8, 'WhatsApp shows a JPEG, and not a heavy one');
+  }
+  assert.equal(await (await at(COURSE + '/', bot, 'HEAD')).text(), '');
+  /* a link to the campus, also one that is sent from the course's address; an invitation to the campus; a page that is not of the two */
+  for (const a of [here + '/', here + '/?to=system', here + '/maslul/?to=course/apollo', here + '/account/', here + '/account/?next=%2F', here + '/account/?next=%2F%3Fto%3Dsystem', COURSE + '/?to=course/apollo',
+    COURSE + '/account/?join=0123456789abcdef0123456789abcdef', COURSE + '/account/?next=%2Fmaslul%2F%3Fto%3Dcourse%2Fapollo', COURSE + '/welcome/', COURSE + '/privacy/', COURSE + '/assets/img/share-apollo.jpg', COURSE + '/hub/packs/apollo/ap04.json']) {
+    assert.ok(!/מערכת אפולו/.test(await (await at(a)).text()), a);
+  }
+  /* whoever opens the page itself gets the page, whatever the browser calls itself */
+  for (const a of [COURSE + '/?to=sys', here + '/?to=sys']) assert.equal((await at(a, Object.assign({}, page, { 'user-agent': 'Mozilla/5.0 (iPhone) WhatsApp/2.24.6' }))).headers.get('location'), systemDoor('sys'));
+  assert.ok(opened(await at(COURSE + '/account/?next=%2F%3Fto%3Dsys', Object.assign({}, page, { 'user-agent': 'Mozilla/5.0 (iPhone) WhatsApp/2.24.6' }))));
+  assert.equal((await at(COURSE + '/?to=sys', { accept: '*/*', 'user-agent': 'curl/8' })).status, 401);
 });
 await test('the app\'s screens (/maslul/) are its frame only: a visitor goes to the landing page; campus_known opens no material', async () => {
   for (const [path, to] of [['/maslul/', '/welcome/'], ['/maslul/index.html', '/welcome/'], ['/maslul/?to=lesson/ap04/L1', '/welcome/?to=lesson/ap04/L1'], ['/maslul/?to=sys', systemDoor('sys')], ['/maslul/?to=sys/schedule', systemDoor('sys/schedule')]]) {
