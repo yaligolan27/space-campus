@@ -921,8 +921,9 @@
     }
     function draw() {
       var img = at.img || K.photo, left = {};
-      ps.forEach(function (p, i) {                               /* what stands behind each passage: the state the text left its simulation in, or the photograph of the last question */
-        if (p.src) img = p.src; p.img = img; p.o = -1; p.far = !!i && (!TEXT.test(p.k) || p.n !== ps[i - 1].n);
+      ps.forEach(function (p, i) {                               /* what stands behind each passage: the state the text left its simulation in, or the photograph of the last question. From the quiz on it is again the one of the topic itself: it is the one that goes back into its window */
+        if (p.src) img = p.src; else if (p.k === 'quiz' || p.k === 'score') img = faceOf(at.key) || img;
+        p.img = img; p.o = -1; p.far = !!i && (!TEXT.test(p.k) || p.n !== ps[i - 1].n);
         if (p.pic) { if (p.k === 'work') delete left[p.pic.v]; if (p.pic.s) left[p.pic.v] = p.pic.s; p.st = left[p.pic.v] || null; }
       });
       beside(); figures();
