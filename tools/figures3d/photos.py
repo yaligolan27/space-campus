@@ -4,7 +4,8 @@ python3 -I photos.py drift             the suit, the bag, the wall of the statio
 python3 -I photos.py chamber           the wall of the vacuum chamber
 python3 -I photos.py field             the night field behind the mast of tower.py
 python3 -I photos.py edge              black space above the edge of the Earth, behind the platform of cart.py
-python3 -I photos.py engines           six real engines at work: engine-<name>"""
+python3 -I photos.py engines           six real engines at work: engine-<name>
+python3 -I photos.py sky               the sky low above the ground, behind an engine that fires: sky-low"""
 import io, math, os, sys
 import numpy as np
 from PIL import Image, ImageCms, ImageDraw, ImageFilter, ImageOps
@@ -83,4 +84,11 @@ def engines():
         a = Image.open(IN + f + '.jpg'); colours = a.info.get('icc_profile'); a = a.convert('RGB').crop(box); a = srgb(a.resize((960, round(960 * a.height / a.width)), Image.LANCZOS), colours)
         (a if light == 1 else a.point(lambda v: min(255, round(255 * (v / 255) ** (1 / light))))).save(OUT + 'engine-' + n + '.png'); print(n, a.size)
 
-if __name__ == '__main__': {'places': lambda: places(float(sys.argv[2])), 'drift': drift, 'chamber': chamber, 'field': field, 'edge': edge, 'engines': engines}[sys.argv[1]]()
+def sky(W=1000, H=1120, az=-6, up=21, tall=60):
+    """a camera that looks 21 degrees up, out of a photograph of the whole round (equirectangular); az = where it looks, in degrees from the middle of the photograph"""
+    Image.MAX_IMAGE_PIXELS = None; px = np.asarray(Image.open(IN + 'champagne_castle_1.jpg').convert('RGB')); h, w = px.shape[:2]; F = H / 2 / math.tan(math.radians(tall / 2)); p = math.radians(up)
+    x, y = np.meshgrid((np.arange(W) + 0.5 - W / 2) / F, (H / 2 - np.arange(H) - 0.5) / F); high = y * math.cos(p) + math.sin(p); deep = math.cos(p) - y * math.sin(p)
+    lon = np.arctan2(x, deep) + math.radians(az); lat = np.arctan2(high, np.hypot(x, deep))
+    Image.fromarray(px[np.clip((0.5 - lat / math.pi) * h, 0, h - 1).astype(int), ((lon / (2 * math.pi) + 0.5) % 1 * w).astype(int) % w]).save(OUT + 'sky-low.png')
+
+if __name__ == '__main__': {'sky': sky, 'places': lambda: places(float(sys.argv[2])), 'drift': drift, 'chamber': chamber, 'field': field, 'edge': edge, 'engines': engines}[sys.argv[1]]()
