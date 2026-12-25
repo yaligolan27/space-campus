@@ -1018,19 +1018,23 @@
       early();
     }
     function halt() { ps.forEach(function (p) { if (p.stop) p.stop(); }); }
-    function fits(el) { [].forEach.call(el.querySelectorAll('.xeq'), fit); [].forEach.call(el.querySelectorAll('.xtblw'), lines); }
-    function lines(w) {                                          /* a table that is wider than its column (a phone) is read from top to bottom: the first cell is a heading, and every other one says which column it is */
-      var t = w.querySelector('table'), hd; if (!t || !w.clientWidth) return; w.classList.remove('lines');
-      if (w.scrollWidth <= w.clientWidth + 1) return;
-      hd = [].map.call(t.rows[0].cells, function (c) { return c.textContent.trim(); });
-      [].forEach.call(t.rows, function (r, i) { var at = 0; [].forEach.call(r.cells, function (c) { if (i && at && hd[at]) c.setAttribute('data-h', hd[at]); at += c.colSpan; }); });
-      w.classList.add('lines');
+    /* Formulas and tables take the width of their column. All are read together and then all are written, one round after another:
+       one by one, the page would be laid out anew for each of them, and on a weak phone that is felt when a topic opens */
+    function fits(el) { formulas([].slice.call(el.querySelectorAll('.xeq'))); tables([].slice.call(el.querySelectorAll('.xtblw'))); }
+    function tables(L) {                                         /* a table that is wider than its column (a phone) is read from top to bottom: the first cell is a heading, and every other one says which column it is */
+      L = L.filter(function (w) { return w.querySelector('table') && w.clientWidth; }); L.forEach(function (w) { w.classList.remove('lines'); });
+      L.filter(function (w) { return w.scrollWidth > w.clientWidth + 1; }).forEach(function (w) {
+        var t = w.querySelector('table'), hd = [].map.call(t.rows[0].cells, function (c) { return c.textContent.trim(); });
+        [].forEach.call(t.rows, function (r, i) { var at = 0; [].forEach.call(r.cells, function (c) { if (i && at && hd[at]) c.setAttribute('data-h', hd[at]); at += c.colSpan; }); });
+        w.classList.add('lines');
+      });
     }
-    function fit(e) {                                            /* a formula is large, and as wide as the column at most */
-      var m = e.querySelector('math'), em = 1, i, k; if (!m || !e.clientWidth) return; m.style.fontSize = '';
-      for (i = 0; i < 4 && em > 0.5; i++) {                      /* roots, brackets and fractions do not shrink in step with the letters, so the result is measured again */
-        k = (e.clientWidth - 4) / (m.firstElementChild || m).getBoundingClientRect().width; if (k >= 1) return;
-        em = Math.max(0.5, em * k * 0.98); m.style.fontSize = em + 'em';
+    function formulas(L) {                                       /* a formula is large, and as wide as the column at most */
+      L = L.map(function (e) { return { e: e, m: e.querySelector('math'), em: 1 }; }).filter(function (q) { return q.m && q.e.clientWidth; }); L.forEach(function (q) { q.m.style.fontSize = ''; });
+      for (var i = 0; i < 4 && L.length; i++) {                  /* roots, brackets and fractions do not shrink in step with the letters, so the result is measured again */
+        L.forEach(function (q) { q.k = (q.e.clientWidth - 4) / (q.m.firstElementChild || q.m).getBoundingClientRect().width; });
+        L = L.filter(function (q) { return q.k < 1; }); L.forEach(function (q) { q.em = Math.max(0.5, q.em * q.k * 0.98); q.m.style.fontSize = q.em + 'em'; });
+        L = L.filter(function (q) { return q.em > 0.5; });
       }
     }
 

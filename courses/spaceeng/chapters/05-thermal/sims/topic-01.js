@@ -28,7 +28,7 @@
     L.alive(api, function (dt) { t += dt; if (clock < 6 * 3600) for (var k = 0; k < 40; k++) step(dt * 2400 / 40); });
     go();
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.52, 0.54), A = G[0], R = G[1], sm = L.small(cv), cam = view(A), col = H.col(T), o = out(T), cx, cy, k, fin = end();
+      var ctx = cv.ctx, low = cv.h < 270, G = L.split(cv, 0.52, low ? 0.45 : 0.54), A = G[0], R = G[1], sm = L.small(cv), cam = view(A), col = H.col(T), o = out(T), cx, cy, k, fin = end();
       ctx.clearRect(0, 0, cv.w, cv.h); var g = ctx.createLinearGradient(0, A.y, 0, A.y + A.h); g.addColorStop(0, mode === 'room' ? '#1b2a38' : '#0b1018'); g.addColorStop(1, mode === 'room' ? '#111b26' : '#060a10'); ctx.fillStyle = g; ctx.fillRect(A.x, A.y, A.w, A.h);
       var items = [{ m: 'box', M: S.mat([0, 0, 0], null, [0.3, 0.28, 0.24]), sz: [0.3, 0.28, 0.24], c: mode === 'metal' ? S.mixHex('#c9d0da', col, 0.35) : S.mixHex('#20242c', col, 0.55), metal: mode === 'metal' ? 0.95 : 0.1, r: mode === 'metal' ? 0.18 : 0.75, e: col, ek: 0.18 }];
       for (k = -2; k <= 2; k++) items.push({ m: 'box', M: S.mat([0.153, k * 0.05, 0], null, [0.006, 0.02, 0.16]), sz: [0.006, 0.02, 0.16], c: '#0f1319', r: 0.6 });
@@ -48,7 +48,7 @@
       if (mode === 'wall') for (k = 0; k < 18; k++) { var u2 = (t * 0.55 + k / 18) % 1, a2 = k * 2.4, rr = u2 * 0.52, P = cam.at([0.1 * Math.cos(a2) + rr * Math.cos(a2), 0.1 * Math.sin(a2) + rr * Math.sin(a2), 0.12]); if (P) { ctx.save(); ctx.globalAlpha = (1 - u2) * Math.min(1, u2 * 8); K.dot(ctx, P[0], P[1], 3.4, '#ff9447'); ctx.restore(); } }
       L.pill(ctx, H.deg(T), cx, cy + (sm ? 0 : 0), '#ffffff', { font: K.LABEL, bg: 'rgba(6,11,20,0.6)' }); L.pill(ctx, PLACE[mode], A.x + A.w / 2, A.y + 18, C.text, { 'in': A });
       /* the climb of the temperature */
-      var P2 = L.graph(ctx, { x: R.x + 6, y: R.y + (sm ? 4 : 14), w: R.w - 12, h: sm ? R.h - 48 : R.h * 0.6 }, { x: [0, 6 * 3600], y: [0, 240], xt: [0, 7200, 14400, 21600], yt: sm ? [20, 120, 240] : [20, 60, 120, 180, 240], fx: function (v) { return K.fmt(v / 3600); }, fy: H.deg, xn: 'שעות מההפעלה', pad: [44, sm ? 8 : 26, 10, 34] }, C);
+      var P2 = L.graph(ctx, { x: R.x + 6, y: R.y + (sm ? 4 : 14), w: R.w - 12, h: sm ? R.h - 48 : R.h * 0.6 }, { x: [0, 6 * 3600], y: [0, 240], xt: [0, 7200, 14400, 21600], yt: sm ? [20, 120, 240] : [20, 60, 120, 180, 240], fx: function (v) { return K.fmt(v / 3600) + (low && v === 21600 ? ' שעות' : ''); }, fy: H.deg, xn: low ? '' : 'שעות מההפעלה', pad: [44, sm ? 8 : 26, low ? 24 : 10, low ? 20 : 34] }, C);
       K.line(ctx, P2.x0, P2.Y(60), P2.x1, P2.Y(60), C.d, 1.5, [5, 4]); K.text(ctx, 'מכאן המחשב ניזוק', P2.x1 - 4, P2.Y(60) - 10, C.d, K.SMALL, 'right', true);
       L.curve(ctx, tr.map(function (p) { return [P2.X(p[0]), P2.Y(p[1])]; }), col, 3); K.dot(ctx, P2.X(clock), P2.Y(T), 5, col);
       var rows = [['קרינה', o.rad, '#ff9447'], ['אוויר שעולה', o.air, C.a], ['דרך הברגים', o.wall, C.c]].filter(function (r) { return sm ? r[1] > 0.5 : true; }), y = sm ? R.y + R.h - 30 : R.y + R.h * 0.7, W = (sm ? R.w / Math.max(1, rows.length) : R.w) - 30;
