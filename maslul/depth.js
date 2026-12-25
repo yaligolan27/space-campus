@@ -115,9 +115,10 @@
   function show(host, img) {
     var src = /^(.+)\.webp\?(?:.*&)?d=(\w+)/.exec(img.getAttribute('src') || ''), mine, map;
     hide(); mine = turn;
-    if (dead || less.matches || !src || !W.createImageBitmap || !img.naturalWidth || (navigator.connection || {}).saveData) return;
+    if (dead || less.matches || !src || !W.createImageBitmap || !W.fetch || !img.naturalWidth || (navigator.connection || {}).saveData) return;
     map = new Image(); map.src = src[1] + '-depth.webp?v=' + src[2];
-    Promise.all([createImageBitmap(img), map.decode()]).then(function (got) {
+    /* the photograph is read once more from the browser's own copy, as a file: so it is decoded beside the page. From the picture on the screen the page itself would decode it, and a weak phone stops for a moment */
+    Promise.all([fetch(img.currentSrc || img.src, { cache: 'force-cache' }).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (f) { return createImageBitmap(f); }).catch(function () { return createImageBitmap(img); }), map.decode()]).then(function (got) {
       var b = got[0];
       if (mine !== turn || !img.isConnected || less.matches || dead) { b.close(); return; }
       if (!gl && !start()) { dead = true; b.close(); return; }

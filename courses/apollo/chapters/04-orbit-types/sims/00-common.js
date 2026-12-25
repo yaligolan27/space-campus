@@ -31,7 +31,7 @@
   K.clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
   K.narrow = function () { return !Campus.flat() && (window.innerWidth || 1000) < 560; };   // a phone-width page: a few figures then ask for a taller canvas, but not in the low place above the text of a lesson (Campus.flat)
   K.wrap = function (l) { return ((l + 180) % 360 + 360) % 360 - 180; };
-  K.fmt = function (n, d) { return n.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
+  K.fmt = function (n, d) { return Campus.number(n, d); };
   /* Duration in words, for readouts: minutes up to three hours, hours and minutes above. */
   K.dur = function (sec) {
     if (sec < 3 * 3600) return K.fmt(sec / 60, 1) + ' דקות';
