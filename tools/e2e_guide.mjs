@@ -64,7 +64,7 @@ const staged = (page, sim) => page.waitForFunction((id) => {
     const s = f.contentDocument && f.contentDocument.querySelector('figure.sim.on');
     return !!s && s.getAttribute('data-sim') === id && !!s.querySelector('canvas,svg');
   });
-}, sim, { timeout: 12000 }).then(() => true, () => false);
+}, sim, { timeout: 30000 }).then(() => true, () => false);      /* the same patience as open(): beside three other pages that draw, the first picture of a simulation once took more than 12 seconds */
 const goals = (box) => box.evaluate((e) => ({ ok: [...e.querySelectorAll('.les-goals li')].map((l) => l.classList.contains('ok')), says: [...e.querySelectorAll('.les-goals li b')].map((b) => b.textContent), won: e.querySelector('.les-won').innerText.trim() }));
 
 async function challenge(d, key, t) {
