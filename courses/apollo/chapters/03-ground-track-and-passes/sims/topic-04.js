@@ -207,7 +207,7 @@
       for (v = 0; v <= RMAX; v += 1000) K.text(ctx, K.fmt(v), x0 - 6, YR(v), C.muted, '600 12px "Handjet", monospace', 'right');
       for (v = -SPAN; v <= SPAN; v += 2) K.text(ctx, (v > 0 ? '+' : '') + v, X(v), yd + 12, C.muted, '600 12px "Handjet", monospace', 'center');
       K.tag(ctx, 'זווית הגבהה', x1 - 4, ya + 11, C.text, 'right', w);
-      K.tag(ctx, 'טווח, ק"מ', x1 - 4, yc + 11, C.text, 'right', w);
+      K.tag(ctx, 'טווח, ק"מ', x1 - 4, yd - 11, C.text, 'right', w);      /* the range grows towards both ends: the free corner is the lower one */
       K.text(ctx, 'דקות', x0 - 6, yd + 12, C.muted, F.sm, 'right', true);
       /* the zenith pass for comparison, then the chosen pass */
       curve(0, YE, elv, WHITE, 1.5, [5, 4]); curve(0, YR, rng, WHITE, 1.5, [5, 4]);

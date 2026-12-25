@@ -233,7 +233,7 @@
       if (showLine) {
         var slope = T_ISS / 3600 / (A_ISS / 1000);
         seg(ctx, g.X(0), g.Y(0), g.X(45), g.Y(45 * slope), C.muted, 1.5, [4, 5]);
-        text(ctx, 'אילו היחס היה ישר', g.X(44), g.Y(45 * slope) - 12, C.muted, SMALL, 'right', true);
+        text(ctx, 'אילו היחס היה ישר', g.X(44), g.Y(4.2), C.muted, SMALL, 'right', true);     // under the line: above it the grid runs through the words
       }
       ctx.save(); ctx.strokeStyle = C.text; ctx.lineWidth = 2.5; ctx.beginPath();
       for (i = 0; i <= 120; i++) { x = 6.4 + (45 - 6.4) * i / 120; if (i) ctx.lineTo(g.X(x), g.Y(period(x * 1000) / 3600)); else ctx.moveTo(g.X(x), g.Y(period(x * 1000) / 3600)); }
@@ -241,7 +241,8 @@
       SATS.forEach(function (s, j) {
         var sx = g.X(s.a / 1000), sy = g.Y(period(s.a) / 3600);
         ring(ctx, sx, sy, 5, C.c, 2);
-        if (j === 0) { seg(ctx, sx + 2, sy - 8, g.X(4.2), g.Y(7.6), C.c + '99', 1); text(ctx, 'תחנת החלל, Sentinel-2', g.X(1), g.Y(8.6), C.c, SMALL, 'left', true); }
+        if (j === 0 && box.w < 320) text(ctx, 'תחנת החלל, Sentinel-2', sx + 26, g.Y(1.25), C.c, SMALL, 'left', true);     // a narrow graph: above it the curve would cross the name
+        else if (j === 0) { seg(ctx, sx + 2, sy - 8, g.X(4.2), g.Y(7.6), C.c + '99', 1); text(ctx, 'תחנת החלל, Sentinel-2', g.X(1), g.Y(8.6), C.c, SMALL, 'left', true); }
         else if (j > 1) text(ctx, s.he, sx - 10, sy - 10, C.c, SMALL, 'right', true);
       });
       var mx = g.X(a / 1000), my = g.Y(T / 3600);

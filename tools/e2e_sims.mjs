@@ -2,15 +2,15 @@
    and a map also as a globe.
      node tools/e2e_sims.mjs                          every chapter      after: bash tools/build_web.sh
      node tools/e2e_sims.mjs spaceeng/04 apollo/02    only these chapters
-     … --size 400x300                                 another size of the picture, instead of the six below
+     … --size 400x300                                 another size of the picture, instead of the seven below
      … --shots <dir>                                  a picture of every drawing that fails (with --all, of every drawing)
      … --rooms                                        no check: measures how many rows of its sheet every drawing of these chapters
                                                       leaves empty and writes it to sims/rooms.json (after it: build again). A few
                                                       minutes for a chapter; with --only t1-find,t2-map only these drawings, in seconds
    What is checked, in the low place above the words of a phone (390×224: the phone lay on its side when the drawings were built, and was
-   turned) and beside them on a phone that lies on its side (359×298), on the whole screen of a small phone behind them (360×262), on a
-   wide place of a computer (760×430), and beside the text of a study page, on paper and with its caption under it, in an ordinary window
-   (400×544) and in a low one (400×411):
+   turned) and beside them on a phone that lies on its side (359×298), on the whole screen of a small phone behind them (360×262), above
+   the words of a tablet that stands (738×330), in an article on a computer (760×430), and beside the text of a study page, on paper and
+   with its caption under it, in an ordinary window (400×544) and in a low one (400×411):
      1. the drawing comes, and nothing fails in it
      2. no word of it is cut at the edge of its picture. engine/campus.js gives a low picture the height its last line needs (room()),
         and the page of the stage moves in what stands at the very edge (tools/build_hub_apollo.py), so a drawing that fails here
@@ -40,7 +40,7 @@ const { chromium } = require('playwright');
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)), 'dist');
 const args = process.argv.slice(2), take = (name, n) => { const i = args.indexOf(name); return i < 0 ? '' : args.splice(i, n)[n - 1]; };
 const SHOTS = take('--shots', 2), SIZE = take('--size', 2), ALL = !!take('--all', 1), ROOMS = !!take('--rooms', 1), ONLY = take('--only', 2);
-const SIZES = (SIZE ? [SIZE] : ['390x224', '359x298', '360x262', '760x430', '400x544', '400x411']).map((s) => s.split('x').map(Number));
+const SIZES = (SIZE ? [SIZE] : ['390x224', '359x298', '360x262', '738x330', '760x430', '400x544', '400x411']).map((s) => s.split('x').map(Number));
 if (SHOTS) await mkdir(SHOTS, { recursive: true });
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -157,7 +157,7 @@ async function measure(ch) {
   const used = {}, ids = ONLY ? ch.ids.filter((id) => ONLY.split(',').includes(id)) : ch.ids; if (!ids.length) return;
   for (const of of PLACES) {
     const [W, H] = of;
-    const ctx = await browser.newContext({ viewport: { width: W, height: H }, reducedMotion: 'reduce', locale: 'he-IL' }); await ctx.addInitScript(waits); const page = await ctx.newPage();
+    const ctx = await browsers[0].newContext({ viewport: { width: W, height: H }, reducedMotion: 'reduce', locale: 'he-IL' }); await ctx.addInitScript(waits); const page = await ctx.newPage();
     const say = (m) => page.evaluate((m) => document.querySelector('iframe').contentWindow.postMessage(m, '*'), { campusStage: 1, ms: 0, cap: true, ...m });
     await page.goto(BASE + '/none'); await page.setContent(`<body style="margin:0"><iframe style="display:block;border:0;width:${W}px;height:${H}px;color-scheme:dark" src="${BASE + ch.page}"></iframe>`);
     const stage = await (await page.waitForSelector('iframe')).contentFrame(); await stage.waitForSelector('html.stage'); await page.waitForTimeout(250);
@@ -194,14 +194,16 @@ async function measure(ch) {
   await writeFile(file, '{\n' + ['widths', ...list].map((id) => JSON.stringify(id) + ': ' + JSON.stringify(all[id])).join(',\n') + '\n}\n'); console.log(`${ch.name}: ${list.length} of ${ch.ids.length} drawings leave rows empty`);
 }
 
-const browser = await chromium.launch(), started = Date.now(), TURN = [480, 560];      /* TURN: SMALL in engine/campus.js */
+/* a few browsers side by side: one browser puts the frames of all its pages on the screen one after the other, and most of the machine would stand idle */
+const browsers = await Promise.all(Array.from({ length: ROOMS ? 1 : Math.max(1, Math.min(4, cpus().length - 1)) }, () => chromium.launch()));
+const started = Date.now(), TURN = [480, 560];      /* TURN: SMALL in engine/campus.js */
 let count = 0;
 if (ROOMS) {
   const q = chapters.slice(); await Promise.all([0, 1, 2].map(async () => { while (q.length) await measure(q.shift()); }));
-  await browser.close(); server.close(); console.log(Math.round((Date.now() - started) / 1000) + ' seconds. Now: bash tools/build_web.sh'); process.exit(0);
+  await browsers[0].close(); server.close(); console.log(Math.round((Date.now() - started) / 1000) + ' seconds. Now: bash tools/build_web.sh'); process.exit(0);
 }
-async function look(ch, [W, H]) {
-  const study = H > W && H >= 400, phone = W < 700 && !study, low = W >= 300 && W < 560 && H - (H >= 400 ? 140 : W < 375 && H >= 260 ? 72 : 50) < 0.68 * W;      /* low: lies() in engine/campus.js */
+async function look(browser, ch, [W, H]) {
+  const study = H > W && H >= 400, phone = W < 700 && !study, low = W >= 300 && W < 560 && H - (H >= 400 ? 140 : W < 375 && H >= 260 ? 72 : 50) < 0.68 * W;      /* low: the places of lies() in engine/campus.js that are narrower than a drawing's sheet: opened, it has another form there */
   const from = W === 390 ? [844, 390] : [W, H];      /* a phone that is turned: its drawings were built for a wide place, and the low one came later */
   const errors = [], ctx = await browser.newContext({ viewport: { width: from[0], height: from[1] }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce', locale: 'he-IL' }), page = await ctx.newPage(), name = ch.name + ', ' + W + '×' + H;
   const say = (m) => page.evaluate((m) => document.querySelector('iframe').contentWindow.postMessage(m, '*'), { campusStage: 1, ms: 0, ...(study ? { day: true, cap: true } : {}), ...m });
@@ -324,10 +326,10 @@ async function opened(ch, page, stage, say) {
   }
   return [!wrong.length, wrong.join('\n        ')];
 }
-/* the longest first, a few at a time: a page waits more than it works */
+/* the longest first, six at a time in a browser: a page waits more than it works */
 const jobs = chapters.flatMap((c) => SIZES.map((s) => [c, s])).sort((a, b) => b[0].shows.length - a[0].shows.length);
-await Promise.all(Array.from({ length: +process.env.HANDS || cpus().length + 2 }, async () => { while (jobs.length) await look(...jobs.shift()); }));
-await browser.close();
+await Promise.all(Array.from({ length: +process.env.HANDS || 6 * browsers.length }, async (_, i) => { while (jobs.length) await look(browsers[i % browsers.length], ...jobs.shift()); }));
+await Promise.all(browsers.map((b) => b.close()));
 server.close();
 console.log(`drawings: ${chapters.reduce((n, c) => n + c.ids.length, 0)} of ${chapters.length} chapters, ${count} pictures, ${Math.round((Date.now() - started) / 1000)} seconds. ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

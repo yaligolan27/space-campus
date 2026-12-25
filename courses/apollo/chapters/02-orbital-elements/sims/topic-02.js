@@ -233,7 +233,7 @@
       if (showLine) {
         var slope = T_ISS / 3600 / (A_ISS / 1000);
         seg(ctx, g.X(0), g.Y(0), g.X(45), g.Y(45 * slope), C.muted, 1.5, [4, 5]);
-        text(ctx, 'אילו היחס היה ישר', g.X(44), g.Y(45 * slope) - 12, C.muted, SMALL, 'right', true);
+        text(ctx, 'אילו היחס היה ישר', g.X(44), g.Y(4.2), C.muted, SMALL, 'right', true);     // under the line: above it the grid runs through the words
       }
       ctx.save(); ctx.strokeStyle = C.text; ctx.lineWidth = 2.5; ctx.beginPath();
       for (i = 0; i <= 120; i++) { x = 6.4 + (45 - 6.4) * i / 120; if (i) ctx.lineTo(g.X(x), g.Y(period(x * 1000) / 3600)); else ctx.moveTo(g.X(x), g.Y(period(x * 1000) / 3600)); }
@@ -241,7 +241,8 @@
       SATS.forEach(function (s, j) {
         var sx = g.X(s.a / 1000), sy = g.Y(period(s.a) / 3600);
         ring(ctx, sx, sy, 5, C.c, 2);
-        if (j === 0) { seg(ctx, sx + 2, sy - 8, g.X(4.2), g.Y(7.6), C.c + '99', 1); text(ctx, 'תחנת החלל, Sentinel-2', g.X(1), g.Y(8.6), C.c, SMALL, 'left', true); }
+        if (j === 0 && box.w < 320) text(ctx, 'תחנת החלל, Sentinel-2', sx + 26, g.Y(1.25), C.c, SMALL, 'left', true);     // a narrow graph: above it the curve would cross the name
+        else if (j === 0) { seg(ctx, sx + 2, sy - 8, g.X(4.2), g.Y(7.6), C.c + '99', 1); text(ctx, 'תחנת החלל, Sentinel-2', g.X(1), g.Y(8.6), C.c, SMALL, 'left', true); }
         else if (j > 1) text(ctx, s.he, sx - 10, sy - 10, C.c, SMALL, 'right', true);
       });
       var mx = g.X(a / 1000), my = g.Y(T / 3600);
@@ -282,8 +283,8 @@
       dot(ctx, p1[0], p1[1], 6.5, C.a); ring(ctx, p1[0], p1[1], 6.5, C.text, 1.2);
       dot(ctx, p2[0], p2[1], 6.5, C.you);
       text(ctx, 'הקפות שהושלמו', 14, 20, C.muted, SMALL, 'left', true); text(ctx, String(laps), 14, 42, C.text, NUM, 'left');
-      text(ctx, 'זמן מתחילת ההקפה', 14, 68, C.muted, SMALL, 'left', true);
-      text(ctx, (frac * T / 3600).toFixed(1), 14, 90, C.text, NUM, 'left'); text(ctx, 'שעות', 52, 90, C.muted, SMALL, 'left', true);
+      text(ctx, 'זמן מתחילת ההקפה', 14, h - 42, C.muted, SMALL, 'left', true);      /* in the other corner: the ellipse reaches to the left between them */
+      text(ctx, (frac * T / 3600).toFixed(1), 14, h - 20, C.text, NUM, 'left'); text(ctx, 'שעות', 52, h - 20, C.muted, SMALL, 'left', true);
       var vc = Math.sqrt(MU / a), vp = speed(a * (1 - e), a), va = speed(a * (1 + e), a);
       say('לשני המסלולים אותו <span class="c-a">a</span>, <b>' + fmt(a) + ' ק"מ</b>, ולכן אותו זמן מחזור: <b>' + (T / 3600).toFixed(2) + ' שעות</b>. <span class="c-a">המעגל</span>: גובה קבוע של <b>' + fmt(a - R_EARTH) + ' ק"מ</b> ומהירות קבועה של <b>' + vc.toFixed(2) + ' ק"מ/ש</b>. ' +
         (e < 0.005 ? '<span class="c-you">האליפסה</span> באקסצנטריות 0 היא אותו מעגל בדיוק.' : '<span class="c-you">האליפסה</span>: גובה בין <b>' + fmt(a * (1 - e) - R_EARTH) + '</b> ל-<b>' + fmt(a * (1 + e) - R_EARTH) + ' ק"מ</b>, ומהירות בין <b>' + va.toFixed(2) + '</b> ל-<b>' + vp.toFixed(2) + ' ק"מ/ש</b>. שני הלוויינים חוצים את הקו המקווקו יחד, בכל הקפה.'));

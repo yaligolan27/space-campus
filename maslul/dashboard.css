@@ -24,6 +24,10 @@
 .adm .tb-badge.warn{background:var(--sun);color:var(--on-sun)}
 .adm .adm-upd{flex:none;display:flex;align-items:center;gap:12px;margin-inline-start:auto}
 .adm .updated{font-size:15px;color:var(--mut);white-space:nowrap}
+@media (max-width:980px){      /* one line has no room for all of it: the tabs stand on the line, and the time of the data under it */
+  .adm .adm-bar{gap:10px;border-bottom:0}
+  .adm .tb-group{flex-basis:100%;border-bottom:1px solid var(--hair)}
+}
 .adm .demo-banner{margin:0 0 20px;padding:14px 18px;border-radius:18px;font-size:16px;line-height:1.6;color:var(--ink2);background:var(--suns)}
 .adm .demo-banner b{color:var(--ink);font-weight:600}
 
@@ -36,7 +40,7 @@
 .adm .foot-note{font-size:15px;line-height:1.6;color:var(--mut);margin:-6px 0 26px;max-width:44em}
 .adm .card .foot-note{margin:14px 0 0}
 .adm .grid{display:grid;gap:34px 40px;margin-bottom:34px}
-.adm .g-kpi{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.adm .g-kpi{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .adm .g-parts{grid-template-columns:repeat(4,minmax(0,1fr))}
 .adm .g-2{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}
 .adm .g-2e{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -177,10 +181,9 @@
 
 /* ---- phones ---- */
 @media (max-width:760px){
-  .adm .tb-group{flex-basis:100%}
   .adm .tb-btn,.adm .tb-link{padding:0 12px;font-size:16px}
   .adm #to-staff{margin-inline-start:0}
-  .adm .adm-upd{margin-inline-start:0;width:100%;justify-content:space-between;order:2;padding:4px 0}
+  .adm .adm-upd{margin-inline-start:0;width:100%;justify-content:space-between}
   .adm .grid{gap:28px}
   .adm .g-kpi,.adm .g-parts{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 24px}
   .adm .kpi .val,.adm .part .val{font-size:40px}

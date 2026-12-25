@@ -107,7 +107,7 @@
     api.keeps(function () { return far.R; }, function (v) { far.R = v; });
     function lay() {
       var w = cv.w, h = cv.h, nar = w < 480;
-      if (cv.low) return { x0: 16, x1: w - 16, yTrue: 44, yTime: 116, yA: 198, yB: 198, nar: false, low: true };
+      if (cv.low || (!nar && h < 300)) return { x0: 16, x1: w - 16, yTrue: 44, yTime: 116, yA: 198, yB: 198, nar: false, low: true };
       return { x0: nar ? 16 : 30, x1: w - (nar ? 16 : 30), yTrue: nar ? 54 : 50, yTime: h * (nar ? 0.37 : 0.4), yA: h * (nar ? 0.63 : 0.66), yB: h * (nar ? 0.87 : 0.925), nar: nar };
     }
     function xTrue(L, km) { return L.x1 - (L.x1 - L.x0) * km / AMB_VIEW; }           // range grows to the left, like Hebrew text

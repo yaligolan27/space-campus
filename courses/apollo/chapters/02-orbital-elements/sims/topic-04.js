@@ -141,13 +141,17 @@
   /* Label pushed away from the Earth's centre on the screen. */
   function tag(ctx, api, view, p, s, color, font, push, rtl, shift, seen) {
     var q = api.project(p, view), c = api.project([0, 0, 0], view), dx = q.x - c.x, dy = q.y - c.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
-    var x = q.x + dx / len * (push || 0) * 1.6, y = q.y + dy / len * (push || 0) + (shift || 0), hw;
-    ctx.save(); ctx.font = font || LABEL; hw = ctx.measureText(s).width / 2; ctx.restore();
-    if (y < 9 || y > 2 * view.cy - 9) { x = q.x + (dx < 0 ? -1 : 1) * (hw + 13); y = Math.max(9, Math.min(2 * view.cy - 9, q.y)); }      /* no room over it: beside it */
+    /* a name never leaves the picture, also in the low frame of a phone */
+    ctx.save(); ctx.font = font || SMALL; var W = ctx.canvas.sheet || 1e4, hw = ctx.measureText(s).width / 2 + 4; ctx.restore();
+    var x = q.x + dx / len * (push || 0) * 1.6, y = q.y + dy / len * (push || 0) + (shift || 0);
+    if (y < 9 || y > 2 * view.cy - 9) { x = q.x + (dx < 0 ? -1 : 1) * (hw + 9); y = Math.max(9, Math.min(2 * view.cy - 9, q.y)); }      /* no room over it: beside it */
+    var in0 = Math.max(hw, Math.min(W - hw, x)); if (Math.abs(in0 - x) > 3 && Math.abs(y - q.y) < 14) y = q.y + (dy < 0 ? -21 : 21); x = in0;      /* pushed back from the edge it would stand on its own point: over it or under it */
     if (seen) {                                                      // names of points that are near one another: the later one steps aside
       for (var k = 0; k < 2 * seen.length; k++) { var b = seen[k % seen.length]; if (Math.abs(x - b[0]) < hw + b[2] + 3 && Math.abs(y - b[1]) < 14) y = b[1] + (y < b[1] ? -15 : 15); }
       seen.push([x, y, hw]);
     }
+    /* a line of the drawing that passes behind the name stops around its letters */
+    ctx.save(); ctx.font = font || LABEL; ctx.direction = rtl ? 'rtl' : 'ltr'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = api.colors.bg; ctx.strokeText(s, x, y); ctx.restore();
     text(ctx, s, x, y, color, font, 'center', rtl);
   }
   function close2(api, view, p1, p2) { var q1 = api.project(p1, view), q2 = api.project(p2, view); return Math.abs(q1.x - q2.x) < 80 && Math.abs(q1.y - q2.y) < 22; }
@@ -229,7 +233,8 @@
       seg(ctx, cx - A, cy, cx + A, cy, C.line, 1);
       ctx.save(); ctx.strokeStyle = C.text; ctx.globalAlpha = 0.85; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(cx, cy, A, B, 0, 0, TWO_PI); ctx.stroke(); ctx.restore();
       for (k = 0; k < 12; k++) { Ek = kepE(TWO_PI * k / 12, e); dot(ctx, cx + A * Math.cos(Ek), cy - B * Math.sin(Ek), 3.2, C.muted); }
-      seg(ctx, fx, cy, cx + A, cy, C.d, 2.4); dot(ctx, cx + A, cy, 5, C.d); text(ctx, e < 0.005 ? 'נקודת ההתחלה' : 'פריגיאה', cx + A + 12, cy, C.d, LABEL, 'left', true);
+      seg(ctx, fx, cy, cx + A, cy, C.d, 2.4); dot(ctx, cx + A, cy, 5, C.d);
+      var past = Math.max(0, fx + 58 - (cx + A + 12)); text(ctx, e < 0.005 ? 'נקודת ההתחלה' : 'פריגיאה', cx + A + 12 + past, cy + Math.min(9, past / 2), C.d, LABEL, 'left', true);      /* past: outside the arc of the angle ν */
       /* mean anomaly: a hand that turns at a constant rate */
       var LM = Math.min(A * 0.5, 120);
       seg(ctx, fx, cy, fx + LM * Math.cos(M), cy - LM * Math.sin(M), C.e, 2.2, [6, 5]);

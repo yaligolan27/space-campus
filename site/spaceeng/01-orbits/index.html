@@ -3316,9 +3316,12 @@ window.Campus = (function () {
      When the place turns from low to tall it is built again (Campus.stage). lies(): the place is so low for its width that the words of the
      wide form come out larger there than those of the tall one. bar: what the controls take of the height. */
   var WIDE = 522, building = null;
+  /* a tablet that stands and the article have such places too, only larger: there the same sheet of WIDE pixels, or a little more, is shown larger than it is.
+     STRIP: how high the sheet is there at least, as above the text of a phone. Up to 330px of the place the controls are one line (EMBED_CSS) */
+  var STRIP = 240;
   function lies() {
-    var w = window.innerWidth || 1000, h = window.innerHeight, bar = h >= 400 ? 140 : w < 375 && h >= 260 ? 72 : 50;
-    return document.documentElement.classList.contains('stage') && w >= 300 && w < 560 && h - bar < 0.68 * w;
+    var w = window.innerWidth || 1000, h = window.innerHeight, bar = h >= 400 ? 140 : w < 375 && h >= 260 ? 72 : 50, on = document.documentElement.classList;
+    return on.contains('stage') && (w < SMALL[1] ? w >= 300 && h - bar < 0.68 * w : h <= 450 && h - (h > 330 ? 140 : 50) < 0.5 * w && !on.contains('full'));
   }
   function isTall() { return (window.innerWidth || 1000) < 560 && !lies(); }
   function flat() { if (building) { building.asks = building.wide = true; building.tall = isTall(); } return lies(); }
@@ -3395,8 +3398,8 @@ window.Campus = (function () {
             if (narrow) z = Math.max(1, Math.min(ZOOM, ROOM / h, 0.9 * sw / w));
             z = Math.max(z, LOW / Math.max(1, h), narrow && sw < LEAST ? Math.min(1.25, LEAST / w) : 1);
             /* above the text of a phone the picture takes the whole width of its place, and not a narrow part in the middle of it */
-            full = fills && narrow && lies() ? SMALL[rec.wide ? 1 : 0] - 1 : 0; info.low = !!full;
-            if (full) { z = rec.wide ? WIDE / sw : Math.min(z, full / sw); w = Math.min(sw, Math.floor(full / z)); }
+            full = (narrow || rec.wide && window.innerWidth >= SMALL[1]) && lies() ? SMALL[rec.wide ? 1 : 0] - 1 : 0; info.low = !!full;
+            if (full) { z = sw > WIDE && !narrow ? Math.max(0.8, STRIP / h, WIDE / sw) : rec.wide ? WIDE / sw : Math.min(z, full / sw); w = Math.min(sw, Math.floor(full / z)); }
           }
           else if (vh < 560 && h > vh - 110) { h = Math.max(200, vh - 110); w = Math.min(sw, Math.round(h / a)); }
           var d = window.devicePixelRatio || 1; if (COARSE && d > 2) d = 2;
@@ -8327,7 +8330,7 @@ window.ApolloCh4Land = [
       if (showLine) {
         var slope = T_ISS / 3600 / (A_ISS / 1000);
         seg(ctx, g.X(0), g.Y(0), g.X(45), g.Y(45 * slope), C.muted, 1.5, [4, 5]);
-        text(ctx, 'אילו היחס היה ישר', g.X(44), g.Y(45 * slope) - 12, C.muted, SMALL, 'right', true);
+        text(ctx, 'אילו היחס היה ישר', g.X(44), g.Y(4.2), C.muted, SMALL, 'right', true);     // under the line: above it the grid runs through the words
       }
       ctx.save(); ctx.strokeStyle = C.text; ctx.lineWidth = 2.5; ctx.beginPath();
       for (i = 0; i <= 120; i++) { x = 6.4 + (45 - 6.4) * i / 120; if (i) ctx.lineTo(g.X(x), g.Y(period(x * 1000) / 3600)); else ctx.moveTo(g.X(x), g.Y(period(x * 1000) / 3600)); }
@@ -8335,7 +8338,8 @@ window.ApolloCh4Land = [
       SATS.forEach(function (s, j) {
         var sx = g.X(s.a / 1000), sy = g.Y(period(s.a) / 3600);
         ring(ctx, sx, sy, 5, C.c, 2);
-        if (j === 0) { seg(ctx, sx + 2, sy - 8, g.X(4.2), g.Y(7.6), C.c + '99', 1); text(ctx, 'תחנת החלל, Sentinel-2', g.X(1), g.Y(8.6), C.c, SMALL, 'left', true); }
+        if (j === 0 && box.w < 320) text(ctx, 'תחנת החלל, Sentinel-2', sx + 26, g.Y(1.25), C.c, SMALL, 'left', true);     // a narrow graph: above it the curve would cross the name
+        else if (j === 0) { seg(ctx, sx + 2, sy - 8, g.X(4.2), g.Y(7.6), C.c + '99', 1); text(ctx, 'תחנת החלל, Sentinel-2', g.X(1), g.Y(8.6), C.c, SMALL, 'left', true); }
         else if (j > 1) text(ctx, s.he, sx - 10, sy - 10, C.c, SMALL, 'right', true);
       });
       var mx = g.X(a / 1000), my = g.Y(T / 3600);
@@ -8864,11 +8868,13 @@ window.ApolloCh4Land = [
     ctx.save(); ctx.font = font || SMALL; var W = ctx.canvas.sheet || 1e4, hw = ctx.measureText(s).width / 2 + 4; ctx.restore();
     var x = q.x + dx / len * (push || 0) * 1.6, y = q.y + dy / len * (push || 0) + (shift || 0);
     if (y < 9 || y > 2 * view.cy - 9) { x = q.x + (dx < 0 ? -1 : 1) * (hw + 9); y = Math.max(9, Math.min(2 * view.cy - 9, q.y)); }      /* no room over it: beside it */
-    x = Math.max(hw, Math.min(W - hw, x));
+    var in0 = Math.max(hw, Math.min(W - hw, x)); if (Math.abs(in0 - x) > 3 && Math.abs(y - q.y) < 14) y = q.y + (dy < 0 ? -21 : 21); x = in0;      /* pushed back from the edge it would stand on its own point: over it or under it */
     if (seen) {                                                      // names of points that are near one another: the later one steps aside
       for (var k = 0; k < 2 * seen.length; k++) { var b = seen[k % seen.length]; if (Math.abs(x - b[0]) < hw + b[2] + 3 && Math.abs(y - b[1]) < 14) y = b[1] + (y < b[1] ? -15 : 15); }
       seen.push([x, y, hw]);
     }
+    /* a line of the drawing that passes behind the name stops around its letters */
+    ctx.save(); ctx.font = font || LABEL; ctx.direction = rtl ? 'rtl' : 'ltr'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = api.colors.bg; ctx.strokeText(s, x, y); ctx.restore();
     text(ctx, s, x, y, color, font, 'center', rtl);
   }
   function close2(api, view, p1, p2) { var q1 = api.project(p1, view), q2 = api.project(p2, view); return Math.abs(q1.x - q2.x) < 80 && Math.abs(q1.y - q2.y) < 22; }
@@ -8950,7 +8956,8 @@ window.ApolloCh4Land = [
       seg(ctx, cx - A, cy, cx + A, cy, C.line, 1);
       ctx.save(); ctx.strokeStyle = C.text; ctx.globalAlpha = 0.85; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(cx, cy, A, B, 0, 0, TWO_PI); ctx.stroke(); ctx.restore();
       for (k = 0; k < 12; k++) { Ek = kepE(TWO_PI * k / 12, e); dot(ctx, cx + A * Math.cos(Ek), cy - B * Math.sin(Ek), 3.2, C.muted); }
-      seg(ctx, fx, cy, cx + A, cy, C.d, 2.4); dot(ctx, cx + A, cy, 5, C.d); text(ctx, e < 0.005 ? 'נקודת ההתחלה' : 'פריגיאה', cx + A + 12, cy, C.d, LABEL, 'left', true);
+      seg(ctx, fx, cy, cx + A, cy, C.d, 2.4); dot(ctx, cx + A, cy, 5, C.d);
+      var past = Math.max(0, fx + 58 - (cx + A + 12)); text(ctx, e < 0.005 ? 'נקודת ההתחלה' : 'פריגיאה', cx + A + 12 + past, cy + Math.min(9, past / 2), C.d, LABEL, 'left', true);      /* past: outside the arc of the angle ν */
       /* mean anomaly: a hand that turns at a constant rate */
       var LM = Math.min(A * 0.5, 120);
       seg(ctx, fx, cy, fx + LM * Math.cos(M), cy - LM * Math.sin(M), C.e, 2.2, [6, 5]);
@@ -10646,6 +10653,7 @@ window.ApolloCh4Land = [
       [200, 500, 1000, 2000, 5000, 10000, 20000, 40000].forEach(function (q) {
         K.line(ctx, P.X(q), o.y1, P.X(q), o.y1 + 4, C.muted, 1);
         if (q === 40000) K.text(ctx, fmt(q), o.x1 + 10, o.y1 + 14, C.muted, K.NUMS, 'right');
+        else if (q === 20000 && o.x1 - P.X(q) < 72) return;                                     // its number would touch the last one
         else if (!nar || q === 200 || q === 1000 || q === 10000) K.text(ctx, fmt(q), P.X(q), o.y1 + 14, C.muted, K.NUMS);
       });
       K.text(ctx, 'גובה המסלול, ק"מ', (o.x0 + o.x1) / 2, o.y1 + 31, C.muted, K.SMALL, 'center', true);
