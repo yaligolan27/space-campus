@@ -2,7 +2,7 @@
    direction is not enough, three simple sensors, a camera that finds a shape in the stars, a gyroscope between one look and the next, and which
    sensor works when. The idea always comes first; Apollo 13 is an example of it. Voice alone: no music and no effects under words. */
 FILM({
-  name: 'hn04_t3',
+  name: 'איך יודעים לאן פונים',
   about: 'איך לוויין יודע לאן הוא פונה: למה כיוון ידוע אחד לא מספיק, שלושה חיישנים פשוטים, מצלמה שמזהה צורה של כוכבים, ג\'ירוסקופ ששומר על הכיוון בין מבט למבט, ואיזה חיישן עובד מתי',
   sources: ['NASA Apollo Flight Journal: Apollo 13, Day 5', 'NASA: צילומים AS13-59-8500 ו-AS13-59-8484', 'Yale Bright Star Catalogue, 5th edition', 'NASA State-of-the-Art of Small Spacecraft Technology: Guidance, Navigation, and Control'],
   clips: {

@@ -2,7 +2,7 @@
    behind it: first how a thing is different, only then how big it is. After that the whole satellite of the course, as one chain of causes, and seven questions for every satellite.
    Voice alone: no music and no effects under words. */
 FILM({
-  name: 'hn07_sum',
+  name: 'סיום הפרק והקורס: מה קובע כמה רואים, ואיך הכול מתחבר',
   about: 'סיום פרק 7, וסיום הקורס: מה לוויין רואה מהחלל, מה קובע כמה פרטים הוא רואה, איך מגלים אי שקטן מפיקסל אחד, ואיך כל החלטה בלוויין שלנו נשענת על אחרת',
   sources: ['NASA Earth Observatory: Landsat Island', 'Copernicus Sentinel-1, Sentinel-2', 'NASA, Earth in 4K (jsc2023m000111)', 'NASA GIBS: Terra MODIS, 7.2023', 'USDA NAIP / USGS'],
   clips: {
@@ -200,7 +200,7 @@ FILM({
       { a: 'b2.clouds-0.9', fi: 0.6, draw: function () { F.space(0.95); wipe(LEFT, F.go('b2.clouds-0.1', 'b2.clouds+1.2'), function () { pic('ground/see-flood', LEFT, 1, CLOUDS); }, function () { put(flood(), LEFT, 1, [0, 13, 480, 320]); }); F.say('b2.clouds-0.6', 'b2.ask-1.4', ['מים', 'מתחת לעננים'], { y: 470, s: 96, cs: ['#6cc6ff'] }); } },
       { a: 'b2.ask-1.2', fi: 0.8, draw: function () {
         F.space(); F.text('כל אחד שונה ממה שסביבו', 960, 262, { s: 68, w: 800, a: 'center', al: F.io('b2.ask-0.7', 'b2.end+1', 0.6) });
-        F.windows([F.io('b2.ask-0.5', null, 0.6), F.io('b2.ask+0.7', null, 0.6), F.io('b2.ask+1.9', null, 0.6)], { wait: 0, y: 520, names: [['האי', 'בהיר מהים'], ['האש', 'חמה מהיער'], ['המים', 'חלקים מהשדות']] }, function (i, x, y, r) { var b = [x - r * 1.5, y - r, 3 * r, 2 * r]; if (i === 0) sea([x - r, y - r, 2 * r, 2 * r], r / 13); if (i === 1) pic('ground/see-fire', b, 1, [0.55, 0.6, 0.34, 0.1813], 0); if (i === 2) put(flood(), b, 1, [150, 110, 240, 160], false, 0); });
+        F.windows([F.io('b2.ask-0.5', 'b2.end+1.5', 0.6, 0.6), F.io('b2.ask+0.7', 'b2.end+1.5', 0.6, 0.6), F.io('b2.ask+1.9', 'b2.end+1.5', 0.6, 0.6)], { wait: 0, y: 520, names: [['האי', 'בהיר מהים'], ['האש', 'חמה מהיער'], ['המים', 'חלקים מהשדות']] }, function (i, x, y, r) { var b = [x - r * 1.5, y - r, 3 * r, 2 * r]; if (i === 0) sea([x - r, y - r, 2 * r, 2 * r], r / 13); if (i === 1) pic('ground/see-fire', b, 1, [0.55, 0.6, 0.34, 0.1813], 0); if (i === 2) put(flood(), b, 1, [150, 110, 240, 160], false, 0); });
         F.rule('b2.end+1.3', 999, ['קודם: במה זה שונה מהרקע?', 'רק אחר כך: כמה זה גדול?'], { s: 88, cs: [C.sun] });
       } },
       /* ---- what is not up to us ---- */
@@ -236,7 +236,7 @@ FILM({
         var M = { sun: ['low-sun', 91, 13], field: ['red-fields', 91, 50], radar: ['', 91, 87], air: ['blue-air', 64, 13], open: ['', 64, 50, 'הפתח', '20 ס"מ'], pix: ['', 37, 50, 'הפיקסל', '5 מטר'], light: ['nile-night', 64, 87], still: ['moon-edge', 37, 87], strip: ['', 37, 13, 'הפס', '60 ק"מ'], days: ['glacier', 9, 31], map: ['river-plume', 9, 69] }, T = [['sun', 'field'], ['field', 'open'], ['air', 'open'], ['open', 'pix'], ['open', 'light'], ['pix', 'light'], ['still', 'light'], ['pix', 'strip'], ['strip', 'days'], ['pix', 'map'], ['radar', 'light']], at = function (n) { return [140 + 9.5 * n[1], 190 + 7.3 * n[2]]; }, t0 = F.at('r2.you-0.5'); F.space();
         T.forEach(function (e, i) { var p = F.eio(F.clamp((F.t - t0 - 0.5 - i * 0.16) / 0.5)), a = at(M[e[0]]), b = at(M[e[1]]); if (p > 0) F.poly([a, [F.lerp(a[0], b[0], p), F.lerp(a[1], b[1], p)]], 'rgba(170,205,255,.6)', 5); });
         Object.keys(M).forEach(function (k, i) { var p = F.eo(F.clamp((F.t - t0 - i * 0.08) / 0.5)), c = at(M[k]), r = 78 * p, m = M[k]; if (r < 2) return; if (m[0]) F.port('ch7/' + m[0], [c[0], c[1], r], { c: 'rgba(255,255,255,.85)' }); else F.window([c[0], c[1], r], function () { F.fill('#101f42'); if (k === 'radar') put(flood(), [c[0] - 1.5 * r, c[1] - r, 3 * r, 2 * r], 1, [150, 110, 240, 160], false, 0); }); if (m[3]) { F.text(m[3], c[0], c[1] - 6, { s: 34, w: 600, a: 'center', al: p }); F.text(m[4], c[0], c[1] + 36, { s: 36, w: 800, a: 'center', c: C.sun, al: p }); } });
-        F.say('r2.you-0.1', 'r2.map-0.4', ['עכשיו תורכם'], { y: 480, s: 108 }); F.say('r2.map', 'r2.want-2.1', ['מפת', 'המושגים'], { y: 440, s: 92 });
+        F.say('r2.you-0.1', 'r2.map-0.8', ['עכשיו תורכם'], { y: 480, s: 108 }); F.say('r2.map-0.4', 'r2.want-2.1', ['מפת', 'המושגים'], { y: 440, s: 92 });
       } },
       { a: 'r2.want-1.9', fi: 0.9, draw: function () {
         var u = F.go('r2.trees-0.7', 'r2.trees+0.8'); F.space(0.95); wipe(LEFT, u, function () { put(orchard(5, 1.2), LEFT, 1, null, true); }, function () { put(orchard(2.5, 0.8), LEFT, 1, null, true); });

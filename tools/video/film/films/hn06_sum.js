@@ -2,7 +2,7 @@
    area, the rate times the time. Only then Galileo again, as two chains of causes: what the stuck antenna did, and what put it right, each link with the topic that explains it.
    Voice alone: no music and no effects under words. */
 FILM({
-  name: 'hn06_sum',
+  name: 'סיום הפרק: התשובות, ואיך הצילו את Galileo',
   about: 'סיום פרק 6: איך מדברים עם לוויין רחוק, מה קובע כמה מידע עובר, ואיך הצילו את החללית Galileo בלי לתקן את האנטנה שלה',
   sources: ['Taylor, Cheung, Seo: Galileo Telecommunications (JPL DESCANSO, 2002)', 'NASA/JPL: The Galileo Mission to Jupiter', 'NASA, Earth in 4K (jsc2023m000111)', 'USDA NAIP / USGS, 2022 (the harbour town)', 'NASA/METI/AIST/Japan Space Systems, and U.S./Japan ASTER Science Team, PIA23955 (the fields in infrared)'],
   clips: {

@@ -2,7 +2,7 @@
    corrects, stopping a satellite that tumbles, what a satellite does at every moment, and the loop that believed a wrong sensor. The idea always comes
    first; SOHO is an example of the third part and Hitomi of the fourth. Voice alone: no music and no effects under words. */
 FILM({
-  name: 'hn04_t6',
+  name: 'הלולאה שמחזיקה את הכיוון',
   about: 'הלולאה שמחזיקה את הכיוון: איך מחשב מודד ומתקן עשר פעמים בשנייה, למה בלי ריסון המצלמה מתנדנדת בלי סוף, איך עוצרים לוויין שמתהפך, למה בתקלה פונים קודם אל השמש, ומה קורה כשהמחשב מאמין לחיישן שטועה',
   sources: ['NASA/ESA: SOHO Mission Interruption Joint Investigation Board, Final Report, 1998', 'ESA Bulletin 97: SOHO\'s Recovery, an Unprecedented Success Story, 1999', 'JAXA: Hitomi Experience Report, Investigation of Anomalies, 2016', 'NASA Goddard: SOHO at 20 (m12052), PIA18170, PIA03149'],
   clips: {

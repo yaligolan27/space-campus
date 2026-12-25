@@ -2,7 +2,7 @@
    field, a wheel that fills day after day, why there are four of them, and the one speed at which a wheel shakes the picture. The idea always comes
    first; Kepler is an example of the third part. Voice alone: no music and no effects under words. */
 FILM({
-  name: 'hn04_t4',
+  name: 'הגלגלים שמסובבים לוויין',
   about: 'הגלגלים שמסובבים לוויין: איך הם מעבירים את המצלמה משדה לשדה ב-50 שניות, למה הם מתמלאים בתשעה ימים, למה יש ארבעה גלגלים מוטים ולא שלושה, ואיך גלגל אחד יכול לנער את התמונה',
   sources: ['NASA: Kepler and K2 mission overview', 'NASA Ames: K2, Kepler\'s Second Light, 2013', 'NASA: הדמיה PIA20698', 'NASA State-of-the-Art of Small Spacecraft Technology: Guidance, Navigation, and Control'],
   clips: {

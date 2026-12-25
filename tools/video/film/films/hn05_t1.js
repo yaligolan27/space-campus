@@ -2,7 +2,7 @@
    the legs under the star camera, the white panel and what it faces, and a blanket of sheets that do not touch. The idea always comes first; the radiators of
    the space station are an example of the third part. Voice alone: no music and no effects under words. */
 FILM({
-  name: 'hn05_t1',
+  name: 'איך חום זז בלי אוויר',
   about: 'איך חום זז בלי אוויר: למה מחשב מתחמם בחלל יותר מאשר בחדר, איך מעבירים חום ואיך עוצרים אותו, לאן כדאי לשלוח אותו, ושמיכה שעובדת רק במקום שאין בו אוויר',
   sources: ['NASA: International Space Station, Active Thermal Control System Overview', 'NASA Goddard: Parker Solar Probe heat shield torch test, 2018', 'NASA State-of-the-Art of Small Spacecraft Technology: Thermal Control', 'NASA/JPL-Caltech: Spacecraft Makers, Episode 3 (thermal blankets)'],
   clips: {

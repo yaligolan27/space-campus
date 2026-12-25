@@ -1,7 +1,7 @@
 /* Chapter 4, the opening: what the chapter is about, why it matters, why it is hard, the one loop that solves it, where each topic stands
    in that loop, and only then a real case, Hitomi, in which the loop went wrong. Voice alone: no music and no effects under words. */
 FILM({
-  name: 'hn04_opening',
+  name: 'למה חשוב לאן הלוויין פונה',
   about: 'פתיחת פרק 4: מה זה מצב הלוויין, למה הוא חשוב, למה קשה לשנות אותו, והלולאה שכל נושאי הפרק הם חלק ממנה',
   sources: ['https://global.jaxa.jp/projects/sas/astro_h/topics.html', 'https://global.jaxa.jp/projects/sas/astro_h/files/topics_20160524.pdf'],
   clips: {

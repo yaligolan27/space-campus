@@ -1,7 +1,7 @@
 /* Chapter 5, the closing film: the two questions of the opening get their answers, one after the other. Only then Skylab again, as two chains of causes: what went
    wrong (less heat went out) and what put it right (less heat came in), each link with the topic that explains it. Voice alone: no music and no effects under words. */
 FILM({
-  name: 'hn05_sum',
+  name: 'סיום הפרק: התשובות, ואיך הצילו את Skylab',
   about: 'סיום פרק 5: איך חום נכנס ויוצא בלי אוויר, איך קובעים את הטמפרטורה של לוויין, מה קרה לתחנת החלל Skylab, ולמה חתיכת בד דקה הספיקה',
   sources: ['NASA SP-4208: Living and Working in Space, A History of Skylab, chapter 14', 'NASA SP-400: Skylab, Our First Space Station', 'NASA, Earth in 4K (jsc2023m000111)'],
   clips: {

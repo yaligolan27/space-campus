@@ -21,8 +21,8 @@ for f in (mp4, jpg): shutil.copyfile(f, videos / f.name)
 def clock(t): return f"{int(t // 60)}:{int(t % 60):02d}"
 
 
-doc = [f"# {film['name']}", "", f"{reg['title']}. אורך: {clock(tl['duration'])} דקות. קריינות באנגלית (קול Edge, `en-US-AndrewMultilingualNeural`), כל הכתוב על המסך בעברית.", "",
-       f"הסרטון נכתב ב-`tools/video/film/films/{name}.js` ומצויר בקוד (`tools/video/film/README.md`): הצילומים, הלוויין והסימולציות הם אלה של הפרק עצמו. המוזיקה נוצרה בקוד.", ""]
+doc = [f"# {film['name']}", "", f"{reg['title']}. אורך: {clock(tl['duration'])} דקות. קריינות באנגלית, בקול שיצר המודל הפתוח VoxCPM2 (`tools/video/film/voices/`), וכל הכתוב על המסך בעברית.", "",
+       f"הסרטון נכתב ב-`tools/video/film/films/{name}.js` ומצויר בקוד (`tools/video/film/README.md`): הצילומים, הלוויין והסימולציות הם אלה של הפרק עצמו. יש בו רק קול, בלי מוזיקה ובלי אפקטים.", ""]
 if film.get("clips"): doc += ["## צילומים אמיתיים", ""] + [f"- {c['credit']}: {c['url'].split('/')[-2]} (משנייה {c['a']:g}, {c['d']:g} שניות)" for c in film["clips"].values()] + [""]
 if film.get("sources"): doc += ["## מקורות", ""] + [f"- {s}" for s in film["sources"]] + [""]
 doc += ["## המילים", "", "| זמן | קריינות | כתובית |", "|---|---|---|"] + [f"| {clock(r['t'])} | {r['say']} | {r['cap']} |" for r in tl["rows"]] + [""]
