@@ -46,31 +46,66 @@
     var C = api.colors, cv = L.canvas(api, 0.56), HALF = 6, PIX = 0.02;      /* half the row of cells and one cell, mm */
     var a = api.slider({ label: 'זווית השמש', min: -70, max: 70, step: 1, value: 25, digits: 0, unit: '°' });
     var h = api.slider({ label: 'גובה החריץ', min: 2, max: 14, step: 0.5, value: 5, digits: 1, unit: 'מ"מ' });
-    var say = L.say(api);
-    api.note('חתך דרך חיישן שמש דיגיטלי. שורת התאים באורך 12 מילימטר, וכל תא ברוחב 20 אלפיות המילימטר. בציור התאים גדולים יותר.');
+    var say = L.say(api), geo = null;
+    api.note('חיישן שמש דיגיטלי שהדופן הקדמית שלו הוסרה. שורת התאים באורך 12 מילימטר, וכל תא ברוחב 20 אלפיות המילימטר. בציור התאים והחריץ רחבים יותר.');
     api.onState(function (s) { if (s.a != null) a.set(s.a); if (s.h) h.set(s.h); });
+    api.grab(cv, [
+      { at: function () { return geo && geo.sun; }, set: function (x, y) { if (geo) a.set(K.clamp(Math.round(Math.atan2(geo.slit[0] - x, Math.max(1, geo.slit[1] - y) / geo.cos) / D), -70, 70)); }, r: 30 },
+      { at: function () { return geo && geo.lid; }, set: function (x, y) { if (geo) h.set(K.clamp((geo.zero - y) / geo.up, 2, 14)); }, r: 24 }
+    ], { hint: 'גררו את השמש או את המכסה' });
     function field() { return Math.atan(HALF / h.value) / D; }
     function fine() { return Math.atan(PIX / h.value) / D; }
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.66, 0.7), A = G[0], R = G[1], sm = L.small(cv), u = Math.min(A.w / 19, A.h / 21), cx = A.x + A.w / 2, base = A.y + A.h - (sm ? 34 : 54), t = Math.tan(a.value * D), x = h.value * t, seen = Math.abs(x) <= HALF, k;
-      ctx.clearRect(0, 0, cv.w, cv.h); var hy = base - h.value * u;
-      /* light coming down at this angle */
-      ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, hy - A.y); ctx.clip(); for (k = -9; k <= 9; k++) { var X = cx + k * u * 1.7, L0 = hy - A.y + 10; K.line(ctx, X - t * L0, hy - L0, X, hy, 'rgba(255,211,107,0.22)', 2); } ctx.restore();
-      /* the lid with its slit */
-      L.rect(ctx, cx - 9 * u, hy - 5, 9 * u - 3, 8, '#8f99a8'); L.rect(ctx, cx + 3, hy - 5, 9 * u - 3, 8, '#8f99a8'); L.rect(ctx, cx - 9 * u, hy - 5, 5, base - hy + 22, '#5b6473'); L.rect(ctx, cx + 9 * u - 5, hy - 5, 5, base - hy + 22, '#5b6473');
-      /* the ray that gets in */
-      var bx = cx + K.clamp(x, -8.7, 8.7) * u, by = seen ? base : hy + (Math.min(8.7, Math.abs(x)) / Math.abs(x)) * (base - hy);
-      ctx.save(); ctx.strokeStyle = C.you; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx - t * (hy - A.y), A.y); ctx.lineTo(cx, hy); ctx.lineTo(bx, by); ctx.stroke(); ctx.restore();
-      /* the cells */
-      for (k = -12; k < 12; k++) { var on = seen && Math.abs((k + 0.5) * 0.5 - x) < 0.3; L.rect(ctx, cx + k * 0.5 * u + 0.7, base, 0.5 * u - 1.4, 12, on ? C.you : '#2b3f63'); }
-      K.line(ctx, cx, hy, cx, base, C.muted, 1, [3, 4]); if (Math.abs(a.value) > 3 && seen) { ctx.save(); ctx.strokeStyle = C.c; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, hy, Math.min(34, (base - hy) * 0.6), Math.PI / 2, Math.PI / 2 - a.value * D, a.value > 0); ctx.stroke(); ctx.restore(); }
-      if (seen) { K.line(ctx, cx, base + 22, bx, base + 22, C.c, 3); L.pill(ctx, K.fmt(Math.abs(x), 1) + ' מ"מ', (cx + bx) / 2, base + (sm ? 24 : 36), C.c, { 'in': A }); }
-      L.pill(ctx, 'חריץ', cx + (a.value > 0 ? 34 : -34), hy - 18, C.text, { 'in': A }); if (!seen) L.pill(ctx, 'האור פוגע בדופן', cx, base - 14, C.d, { 'in': A });
-      var x0 = R.x + 18, W = R.w - 36, y = R.y + (G[2] ? 14 : R.h * 0.22), st = G[2] ? 34 : R.h * 0.28;
-      L.meter(ctx, x0, y, W, 'ההבדל הקטן ביותר', L.num(fine()) + '°', fine() / 0.6, C.a, C); L.meter(ctx, x0, y + st, W, 'שדה הראייה לכל צד', K.fmt(field(), 0) + '°', field() / 75, C.b, C);
+      var ctx = cv.ctx, near = L.small(cv) && cv.w > cv.h * 1.2 && !cv.low, G = near ? [{ x: 0, y: 0, w: cv.w * 0.6, h: cv.h }, { x: cv.w * 0.6, y: 0, w: cv.w * 0.4, h: cv.h }, false] : L.split(cv, 0.66, 0.76), A = G[0], R = G[1];
+      var H = h.value, t = Math.tan(a.value * D), x = H * t, seen = Math.abs(x) <= HALF, wall = Math.abs(x) > 8.7, PI = 17 * D, u = Math.min(A.w / 21, (A.h - 34) / 22), foot = 34 + Math.max(0, A.h - 34 - 22 * u) * 0.4, far = 170, cos = Math.cos(PI), y0 = -3.4, span = A.h / u, az = (span / 2 - foot / u + y0 * Math.sin(PI)) / cos - 2.2, yaw = 9 * D;
+      var cam = S.camera({ x: A.x, y: A.y, w: A.w, h: A.h, eye: [far * Math.sin(yaw) * cos, -far * Math.cos(yaw) * cos, az + far * Math.sin(PI)], at: [0, 0, az], up: [0, 0, 1], fov: 2 * Math.atan(span / 2 / far) / D, fit: A.w / A.h, near: 100, far: 260 });
+      ctx.clearRect(0, 0, cv.w, cv.h);
+      function P(X, z, y) { return cam.at([X, y == null ? y0 : y, z]); }
+      function shape(list, color) { ctx.fillStyle = color; ctx.beginPath(); list.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.fill(); }
+      var top = H + 0.1, s = P(0, top), sn = Math.sin(a.value * D), cs = Math.cos(a.value * D), f = field() * D, k, list = [], bx = K.clamp(x, -8.64, 8.64), bz = seen || !wall ? 0.02 : H - Math.abs(bx / t), from = P(-sn * 5.4, top + cs * 5.4);
+      S.draw(ctx, { cam: cam, items: body(H, seen ? x : null, [bx, bz, wall]), sun: [-sn, 0, cs], shadow: 12, around: [0, 0, H / 2], amb: 0.27, shine: 0.25, earth: [0.3, -0.8, 0.5] });
+      /* the directions that it sees, and the light that comes down on the lid */
+      ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip();
+      list.push(s); for (k = -20; k <= 20; k++) list.push(P(4.5 * Math.sin(f * k / 20), top + 4.5 * Math.cos(f * k / 20))); shape(list, C.a + '2e');
+      K.line(ctx, s[0], s[1], list[1][0], list[1][1], C.a, 1.5); K.line(ctx, s[0], s[1], list[41][0], list[41][1], C.a, 1.5);
+      for (k = -5; k <= 5; k++) if (k) { var z0 = H + (Math.abs(k) > 1 ? 0.7 : 0.1), b0 = P(k * 1.6, z0, 0.6), b1 = P(k * 1.6 - sn * 5, z0 + cs * 5, 0.6), g = ctx.createLinearGradient(b0[0], b0[1], b1[0], b1[1]); g.addColorStop(0, 'rgba(255,211,107,0.55)'); g.addColorStop(1, 'rgba(255,211,107,0)'); K.line(ctx, b0[0], b0[1], b1[0], b1[1], g, 1.5); }
+      ctx.restore();
+      /* the sheet of light that gets in */
+      var q0 = P(0, H), q1 = P(0, H, 1.6), e0 = P(bx, bz), e1 = P(bx, bz, 1.6);
+      shape([q0, q1, e1, e0], 'rgba(255,211,107,0.3)');
+      var in0 = P(-8.6, H), in1 = P(8.6, 0); S.onBox(ctx, in0[0], in0[1], in1[0] - in0[0], in1[1] - in0[1]); K.line(ctx, q0[0], q0[1], P(0, 0)[0], P(0, 0)[1], 'rgba(255,255,255,0.45)', 1, [3, 4]);
+      ctx.save(); ctx.strokeStyle = C.you; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(from[0], from[1]); ctx.lineTo(s[0], s[1]); ctx.lineTo(e0[0], e0[1]); ctx.stroke(); ctx.restore(); K.dot(ctx, from[0], from[1], 7, C.you);
+      /* how far from the middle it falls, under the body */
+      var lid = P(9.3, H + 0.3), low = P(0, -2.2)[1] + 9; geo = { sun: from, slit: s, cos: cos, lid: lid, zero: P(9.3, 0.3)[1], up: (P(9.3, 0.3)[1] - lid[1]) / H }; K.dot(ctx, lid[0], lid[1], 5, C.a);
+      if (seen) { if (Math.abs(x) > 0.05) { K.line(ctx, P(0, 0)[0], P(0, 0)[1] + 4, P(0, 0)[0], low + 4, C.c + '88', 1); K.line(ctx, e0[0], e0[1] + 4, e0[0], low + 4, C.c + '88', 1); K.line(ctx, P(0, 0)[0], low, e0[0], low, C.c, 3); } L.pill(ctx, K.fmt(Math.abs(x), 1) + ' מ"מ', (P(0, 0)[0] + e0[0]) / 2, low + 15, C.c, { 'in': A, h: 20 }); }
+      else L.pill(ctx, wall ? 'האור פוגע בדופן' : 'האור נופל ליד השורה', P(0, 0)[0], low + 13, C.d, { 'in': A, h: 20 });
+      L.pill(ctx, K.fmt(Math.abs(a.value), 0) + '°', from[0] + (a.value > 0 ? -1 : 1) * 30, from[1] + 2, C.you, { 'in': A, h: 20 });
+      var m = near ? 10 : 18, x0 = R.x + m, W = R.w - 2 * m, y = R.y + (G[2] ? 14 : R.h * (near ? 0.3 : 0.22)), st = G[2] ? 32 : R.h * 0.28;
+      L.meter(ctx, x0, y, W, 'ההבדל הקטן ביותר', L.num(fine()) + '°', fine() / 0.6, C.c, C); L.meter(ctx, x0, y + st, W, 'שדה הראייה לכל צד', K.fmt(field(), 0) + '°', field() / 75, C.a, C);
       say(seen ? 'קו האור נופל <b>' + K.fmt(Math.abs(x), 1) + ' מ"מ</b> מהמרכז. תא אחד הוא ' + L.num(fine()) + ' מעלות, ושדה הראייה ' + K.fmt(field(), 0) + ' מעלות לכל צד.' : 'השמש מחוץ לשדה הראייה, והחיישן <b>לא רואה כלום</b>. שדה הראייה עכשיו ' + K.fmt(field(), 0) + ' מעלות לכל צד, ותא אחד הוא ' + L.num(fine()) + ' מעלות.');
     });
   });
+  /* The sensor without its front wall, in millimetres: x along the row of cells, y away from us, z up from the cells. H: how high the slit stands, on: where the light falls on the row,
+     spot: [x, z, is it on the wall] = where the line of light stands. */
+  function body(H, on, spot) {
+    var o = [], W = 9.3, F = -3.4, B = 3.4, METAL = { c: '#aab3c1', metal: 0.4, r: 0.46 }, DARK = { c: '#14171d', r: 0.9 }, GOLD = { c: '#e3b355', metal: 0.9, r: 0.28 }, k;
+    function box(x0, x1, y0, y1, z0, z1, look) { o.push(Object.assign({ m: 'box', M: S.mat([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], null, [x1 - x0, y1 - y0, z1 - z0]) }, look)); }
+    if (!body.made) {
+      body.made = true; var P = [], Q = [], i; for (i = 0; i < 24; i++) {
+        var X = (i + 0.5) * 0.5 - 6, p = [X * 1.16, 0.75, -0.25], q = [X, -0.75, 0], m = [X * 1.08, 0, 0.5]; P.push({ m: 'box', M: S.mat(p, null, [0.34, 0.8, 0.1]) });
+        [[p, m], [m, q]].forEach(function (g) { var d = S.add(g[1], g[0], -1); Q.push({ m: 'box', M: S.mat(S.scale(S.add(g[0], g[1]), 0.5), S.toZ(d), [0.07, 0.07, S.len(d)]) }); });
+      }
+      S.join('slit-pads', P); S.join('slit-wires', Q);
+      S.skin('slit-cells', 1024, 256, function (x, w, h) { x.fillStyle = '#17223e'; x.fillRect(0, 0, w, h); for (var k = 0; k < 24; k++) { x.fillStyle = k % 2 ? '#4a76c2' : '#4068b0'; x.fillRect(k * w / 24 + 3, 0, w / 24 - 6, h * 0.84); x.fillStyle = '#c9a45a'; x.fillRect(k * w / 24 + w / 48 - 3, h * 0.84, 6, h * 0.16); } });
+    }
+    box(-W, W, F, B, -2.2, -1, METAL); box(-7.6, 7.6, F, 2, -1, -0.3, { c: '#e9e5da', r: 0.6 }); box(-6.6, 6.6, F, -0.5, -0.3, 0, { c: '#22335a', metal: 0.5, r: 0.25 });
+    o.push({ m: 'plate', k: 9, pic: 'slit-cells', c: '#3a5f9f', metal: 0.3, r: 0.3, M: S.mat([0, (F - 1) / 2, 0.01], null, [12, -1 - F, 1]) }, Object.assign({ m: 'slit-pads', M: S.mat([0, 0, 0]) }, GOLD), Object.assign({ m: 'slit-wires', M: S.mat([0, 0, 0]) }, GOLD));
+    if (on != null) for (k = -12; k < 12; k++) if (Math.abs((k + 0.5) * 0.5 - on) < 0.3) box(k * 0.5 + 0.03, k * 0.5 + 0.47, F - 0.02, -1.4, 0, 0.06, { c: '#ffd36b', e: '#ffd36b', ek: 1.1, noShadow: true });
+    box(spot[0] - (spot[2] ? 0.05 : 0.11), spot[0] + (spot[2] ? 0.05 : 0.11), F - 0.03, 1.6, spot[1] - (spot[2] ? 0.14 : 0), spot[1] + (spot[2] ? 0.14 : 0.1), { c: '#fff1c9', e: '#fff1c9', ek: 1.6, noShadow: true });
+    [-1, 1].forEach(function (s) { box(s > 0 ? W - 0.6 : -W, s > 0 ? W : 0.6 - W, F, B, -1, H, METAL); box(s > 0 ? W - 0.66 : 0.6 - W, s > 0 ? W - 0.6 : 0.66 - W, F + 0.02, B - 0.6, -1, H, DARK);
+      box(s > 0 ? 2.6 : -W, s > 0 ? W : -2.6, F, B, H, H + 0.7, METAL); box(s > 0 ? 0.25 : -2.6, s > 0 ? 2.6 : -0.25, F, B, H, H + 0.1, METAL); o.push(Object.assign({ m: 'rod', M: S.mat([s * 7.9, 2.2, H + 0.8], null, [0.62, 0.62, 0.3]) }, GOLD)); });
+    box(-W, W, B - 0.6, B, -1, H, METAL); box(0.6 - W, W - 0.6, B - 0.66, B - 0.6, -1, H, DARK); box(-0.25, 0.25, 1.6, B, H, H + 0.1, METAL); return o;
+  }
 
   /* =====================================================================================
      3. The star camera, over the real sky.

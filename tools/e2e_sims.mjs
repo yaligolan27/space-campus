@@ -354,7 +354,9 @@ const hand = () => {
 };
 /* what the two forms of these say is not the same by design: one names what is outside of its picture, and one has room for fewer bits */
 const OTHER = ['t4-state', 't3-ber'];
-/* a hand sets it; then the place grows to the whole screen, as it does in a lesson, and is low again */
+/* a hand sets it; then the place grows to the whole screen, as it does in a lesson, and is low again. A drawing that works out its graph
+   point after point (t3-filters of Apollo) says its last sentence only at the end, on a busy machine after it was opened: one that fails is
+   given a moment, and is looked at once more from the start. What a hand has set and is lost, is lost the second time too */
 async function opened(ch, page, stage, say) {
   const wrong = [], frame = () => stage.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   const read = () => stage.evaluate(() => { const f = document.querySelector('figure.sim.on'), c = f.querySelector('.sim-stage canvas'); return { h: c ? c.clientHeight : 0, says: (f.querySelector('.sim-readout') || {}).textContent || '', on: document.querySelectorAll('figure.sim.on').length,
@@ -364,7 +366,7 @@ async function opened(ch, page, stage, say) {
     await stage.waitForFunction((full) => innerHeight === 600 === full, full, SLOW); await frame(); return read();
   };
   await page.addStyleTag({ content: 'iframe{height:224px}' }); await page.evaluate(() => { document.querySelector('iframe').style.height = ''; });
-  for (const id of ch.ids) {
+  const look = async (id) => {
     await say({ show: id, state: null, fresh: true }); await stage.waitForFunction((id) => document.querySelector('figure.sim.on')?.dataset.sim === id, id, SLOW);
     await stage.evaluate(hand);
     await frame(); const was = await read(), big = await size(true), back = await size(false), same = (a) => a.set.length === was.set.length && a.set.every((v, i) => Math.abs(v - was.set[i]) < 0.01);

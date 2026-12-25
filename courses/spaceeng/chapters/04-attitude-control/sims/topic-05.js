@@ -137,24 +137,41 @@
      5. A boom, and gravity holds it upright.
      ===================================================================================== */
   Campus.sim('t5-boom', function (host, api) {
-    var C = api.colors, cv = L.canvas(api, 0.6), damp = false, th = 40, T = 0, N0 = 2 * Math.PI / 98.6, TIP = 5, tr = [];
+    var C = api.colors, cv = L.canvas(api, 0.6), damp = false, T = 0, N0 = 2 * Math.PI / 98.6, TIP = 5, SUN = [0.25, 0.75, -0.6];
     var l = api.slider({ label: 'אורך המוט', min: 0, max: 20, step: 1, value: 10, digits: 0, unit: 'מטר', onInput: reset });
     var dc = api.toggle({ label: 'משכך', value: false, onChange: function (v) { damp = v; reset(); } });
-    var say = L.say(api), view = L.view(api, cv, { yaw: 90, pitch: 8, dist: 30, fov: 34, at: [0, 0, 1.2], min: -5, max: 40 });
-    api.note('בקצה המוט משקולת של 5 ק"ג. ההפרעות הקטנות של נושא 2 מטות אותו לצד. המשכך הוא מוט מגנטי שמבזבז מעט מהתנודה בכל הקפה.');
+    var say = L.say(api), view = L.view(api, cv, { yaw: 74, pitch: 19, dist: 30, fov: 34, at: [0, 0, 0], min: 12, max: 45 });
+    api.note('בקצה המוט משקולת של 5 ק"ג. ההפרעות הקטנות של נושא 2 מטות אותו לצד. המשכך הוא מוט מגנטי שמבזבז מעט מהתנודה בכל הקפה. ההפרש בין שני החצים הכחולים מוגזם מאוד: במציאות הוא קטן בהרבה.');
     api.onState(function (s) { if (s.l != null) l.set(s.l); if (s.damp != null) { damp = s.damp; dc.set(damp); } reset(); if (s.t) { T = s.t; } });
     function reset() { T = L.STILL ? 480 : 0; }
     function dI() { return 40 + TIP * l.value * l.value; } function off() { return 1.1e-5 / (3 * Math.pow(N0 / 60, 2) * dI()) / D; }
-    function ang(t) { var w = N0 * Math.sqrt(3 * dI() / (dI() + 90)); return off() + (40 - off()) * Math.exp(damp ? -t / 130 : 0) * Math.cos(w * t); }
+    function left(t) { return (40 - off()) * Math.exp(damp ? -t / 130 : 0); }      /* how far it still swings to each side, degrees */
+    function ang(t) { return off() + left(t) * Math.cos(N0 * Math.sqrt(3 * dI() / (dI() + 90)) * t); }
     L.alive(api, function (dt) { T += dt * 22; if (T > 600) T = 0; });
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.5, 0.56), A = G[0], R = G[1], sm = L.small(cv), cam = view(A, { dist: 11 + l.value * 1.75, at: [0, 0, -l.value * 0.42] }), a = ang(T), q = S.turn([0, 1, 0], a), k, end = damp ? Math.abs(off()) : 40;
-      ctx.clearRect(0, 0, cv.w, cv.h); S.stars(ctx, cam, { a: 0.5 }); var it = S.sat({ wing: 0, hide: { mag: 1 } });
-      if (l.value > 0) { it.push({ id: 'boom', m: 'rod', M: S.mat([0, 0, -0.6 - l.value / 2], null, [0.07 + l.value * 0.006, 0.07 + l.value * 0.006, l.value]), c: '#cfd5de', metal: 0.7, r: 0.35 }, { id: 'tip', m: 'ball', M: S.mat([0, 0, -0.6 - l.value], null, [0.3 + l.value * 0.02, 0.3 + l.value * 0.02, 0.3 + l.value * 0.02]), c: '#ffcf6b', metal: 0.7, r: 0.3 }); }
-      S.path(ctx, cam, [[0, 0, -l.value - 2.5], [0, 0, 3.2 + l.value * 0.3]], 'rgba(255,255,255,0.35)', 1.2, [5, 5]);
-      S.draw(ctx, { cam: cam, items: S.move(it, [0, 0, 0], q), sun: [0.2, 0.8, -0.55], shine: 0.6, amb: 0.22 });
-      var d = cam.at([0, 0, 3.2 + l.value * 0.3]); L.pill(ctx, 'אל כדור הארץ', d[0], d[1] + 12, C.c, { 'in': A }); L.pill(ctx, 'נטייה ' + K.fmt(Math.abs(a), Math.abs(a) < 10 ? 1 : 0) + '°', A.x + A.w - 10, A.y + 18, C.you, { align: 'right', font: K.LABEL, h: 26, 'in': A });
-      var P = L.graph(ctx, R, { x: [0, 600], y: [-50, 50], xt: [0, 200, 400, 600], yt: [-40, -20, 0, 20, 40], xn: sm ? null : 'דקות', yn: 'הנטייה מהאנך, מעלות' }, C), all = [], done = []; for (k = 0; k <= 300; k++) { var x = 2 * k, p = [P.X(x), P.Y(ang(x))]; all.push(p); if (x <= T) done.push(p); }
+      var ctx = cv.ctx, G = L.small(cv) && !cv.low && cv.w > cv.h * 1.2 ? [{ x: 0, y: 0, w: cv.w / 2, h: cv.h }, { x: cv.w / 2, y: 0, w: cv.w / 2, h: cv.h }, true] : L.split(cv, 0.5, 0.58), A = G[0], R = G[1], len = l.value, a = ang(T), q = S.turn([0, 1, 0], a), k, end = damp ? Math.abs(off()) : 40;
+      /* m: points to a metre, so that the whole swing has room; the boom begins in the upper part and the Earth lies at the foot */
+      var m = Math.min(A.h * 0.66 / (len + 2.2), (A.w - 20) / 2 / (0.65 * len + 1.9)), cam = view(A, { dist: A.h / m / 2 / Math.tan(17 * D), at: [0, 0, A.h * 0.4 / m - len - 0.9], fit: A.w / A.h }), day = document.documentElement.classList.contains('day');
+      ctx.clearRect(0, 0, cv.w, cv.h); if (S.hasGL() && !S.ready) ctx.canvas.waits = true;
+      L.keep(ctx, 'earth', A, [view.rot.yaw, view.rot.pitch, S.ready, day, len ? 1 : 0], function (p) {
+        p.clearRect(A.x, A.y, A.w, A.h); S.stars(p, cam, { a: 0.6 }); S.draw(p, { cam: S.camera(Object.assign({}, cam.o, { near: 2, far: 160 })), items: S.move([S.earthUnder(20, 24, 188, 700)], cam.eye), sun: SUN, shadow: 0, amb: 0.2, cover: 0.8 }); L.fade(p, A, cv.w < 480 ? 14 : 30, G[2] && A.h < cv.h ? 26 : 0);
+      });
+      function low(x, r) { return [-r * Math.sin(x * D), 0, -r * Math.cos(x * D)]; }      /* a point on the circle that an end of the boom goes along */
+      var it = S.sat({ wing: 0, hide: { mag: 1 } }), tip = S.apply(q, [0, 0, -0.6 - len]), arc = [], turn = [];
+      if (len > 0) it.push({ id: 'boom', m: 'rod', M: S.mat([0, 0, -0.6 - len / 2], null, [0.07 + len * 0.006, 0.07 + len * 0.006, len]), c: '#cfd5de', metal: 0.7, r: 0.35 }, { id: 'tip', m: 'ball', M: S.mat([0, 0, -0.6 - len], null, 0.3 + len * 0.02), c: '#ffcf6b', metal: 0.7, r: 0.3 });
+      ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip();
+      S.path(ctx, cam, [[0, 0, -len - 3], [0, 0, A.h / m]], 'rgba(255,255,255,0.4)', 1.2, [5, 5]);
+      for (k = -20; k <= 20; k++) { turn.push(low(off() + left(T) * k / 20, len + 0.6)); arc.push(low(a * (k + 20) / 40, (len + 0.6) * 0.5)); }
+      if (len > 0) { S.path(ctx, cam, turn, C.you + '88', 1.5, [2, 5]); S.path(ctx, cam, arc, C.you, 2); }
+      S.draw(ctx, { cam: cam, items: S.move(it, [0, 0, 0], q), sun: SUN, shine: 0.6, amb: 0.22 });
+      /* the Earth pulls the near end a little more than the far end */
+      if (len > 0) {
+        var c0 = S.apply(q, [0, 0, 0.7]), big = 40 / m, less = 22 / m; S.arrow(ctx, cam, c0, S.add(c0, [0, 0, big]), C.a, 3.5); S.arrow(ctx, cam, tip, S.add(tip, [0, 0, less]), C.a, 3.5);
+        if (A.w > 230) { var e0 = cam.at(S.add(c0, [0, 0, big * 0.6])), e1 = cam.at(tip); L.pill(ctx, 'נמשך יותר', e0[0] + 48, e0[1], C.a, { 'in': A, h: 20 }); L.pill(ctx, 'נמשך פחות', e1[0] + 52 * (e1[0] > A.x + A.w / 2 ? 1 : -1), e1[1], C.a, { 'in': A, h: 20 }); }
+      }
+      ctx.restore();
+      L.pill(ctx, 'נטייה ' + K.fmt(Math.abs(a), Math.abs(a) < 10 ? 1 : 0) + '°', A.x + A.w - 10, A.y + A.h - 20, C.you, { align: 'right', font: K.LABEL, h: 26, 'in': A });
+      var sm = L.small(cv), P = L.graph(ctx, R, { x: [0, 600], y: [-50, 50], xt: R.w < 230 ? [0, 300, 600] : [0, 200, 400, 600], yt: [-40, -20, 0, 20, 40], xn: sm ? null : 'דקות', yn: 'הנטייה מהאנך, מעלות' }, C), all = [], done = []; for (k = 0; k <= 300; k++) { var x = 2 * k, p = [P.X(x), P.Y(ang(x))]; all.push(p); if (x <= T) done.push(p); }
       L.curve(ctx, all, C.muted, 1.2, [3, 4]); L.curve(ctx, done, C.you, 2.5); K.dot(ctx, P.X(T), P.Y(a), 5, C.you);
       say(damp ? 'המשכך הרגיע את התנודה, והלוויין נשאר מוטה בערך <b>' + K.fmt(end, 1) + ' מעלות</b> מהאנך. בלי מנוע ובלי דלק.' : 'הכבידה מחזירה את הלוויין אל האנך, אבל בלי משכך הוא מתנדנד עד <b>40 מעלות</b> לכל צד, בלי סוף.');
     });

@@ -115,8 +115,9 @@
     ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 2; ctx.lineCap = 'round'; if (dash) ctx.setLineDash(dash);
     ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
   }
-  function earth(ctx, cx, cy, R, C) {
+  function earth(ctx, cx, cy, R, C, api) {
     if (window.Campus && Campus.earth && Campus.earth(ctx, cx, cy, R)) return;      /* the photograph, in a lesson */
+    if (api && window.Sat3 && Sat3.globe(ctx, cx, cy, R, { api: api })) return;      /* and a small one */
     var g = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R);
     g.addColorStop(0, C.a + 'cc'); g.addColorStop(1, C.a + '33');
     ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
@@ -217,7 +218,8 @@
     var out = api.readout();
     api.note('לא בקנה מידה: כדור הארץ מוקטן. הזמן נמדד באחוזים מזמן המחזור. הנקודות האפורות מסמנות את מקום הלוויין ב-12 רגעים במרווחי זמן שווים.');
     api.onState(function (s) { if (s.e != null) ecc.set(s.e); if (s.f != null) { tg.set(false); fs.set(s.f); } });
-    function geo() { var e = ecc.value, A = Math.min((cv.w - 200) / 2, (cv.h - 60) / 2); return { e: e, A: A, B: A * Math.sqrt(1 - e * e), cx: cv.w / 2, cy: cv.h / 2 }; }
+    /* the word at the perigee stands on the right, so the orbit stands a little to the left. k: the Earth and the arcs of the two angles grow with the picture */
+    function geo() { var e = ecc.value, A = Math.min((cv.w - 122) / 2, (cv.h - 30) / 2), k = Math.max(1, Math.min(1.7, A / 120)); return { e: e, A: A, B: A * Math.sqrt(1 - e * e), cx: Math.max(14 + A, cv.w / 2 - Math.max(0, A + 110 - cv.w / 2)), cy: cv.h / 2, k: k }; }
     var hand = api.grab(cv, [{ at: function () { var g = geo(), E = kepE(TWO_PI * f / 100, g.e); return [g.cx + g.A * Math.cos(E), g.cy - g.B * Math.sin(E)]; },
       start: function () { if (run) tg.set(false); },
       set: function (x, y) {
@@ -226,7 +228,7 @@
         f = Math.round(nf * 2) / 2; syncing = true; fs.set(f); syncing = false;
       } }], { hint: 'גררו את הלוויין לאורך המסלול' });
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, e = ecc.value, A = Math.min((w - 200) / 2, (h - 60) / 2), B = A * Math.sqrt(1 - e * e), cx = w / 2, cy = h / 2, fx = cx + A * e;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, g = geo(), e = g.e, A = g.A, B = g.B, cx = g.cx, cy = g.cy, fx = cx + A * e, rM = 25 * g.k, rN = 54 * g.k;
       var M = TWO_PI * f / 100, E = kepE(M, e), nu = nuOfE(E, e), k, Ek, p = [cx + A * Math.cos(E), cy - B * Math.sin(E)];
       if (f >= 100) nu = TWO_PI;
       ctx.clearRect(0, 0, w, h);
@@ -234,18 +236,21 @@
       ctx.save(); ctx.strokeStyle = C.text; ctx.globalAlpha = 0.85; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(cx, cy, A, B, 0, 0, TWO_PI); ctx.stroke(); ctx.restore();
       for (k = 0; k < 12; k++) { Ek = kepE(TWO_PI * k / 12, e); dot(ctx, cx + A * Math.cos(Ek), cy - B * Math.sin(Ek), 3.2, C.muted); }
       seg(ctx, fx, cy, cx + A, cy, C.d, 2.4); dot(ctx, cx + A, cy, 5, C.d);
-      var past = Math.max(0, fx + 58 - (cx + A + 12)); text(ctx, e >= 0.005 ? 'פריגיאה' : w < 430 ? 'ההתחלה' : 'נקודת ההתחלה', cx + A + 12 + past, cy + Math.min(9, past / 2), C.d, LABEL, 'left', true);      /* past: outside the arc of the angle ν */
+      var past = Math.max(0, fx + rN + 10 - (cx + A + 12)); text(ctx, e >= 0.005 ? 'פריגיאה' : w < 430 ? 'ההתחלה' : 'נקודת ההתחלה', cx + A + 12 + past, cy + Math.min(9, past / 2), C.d, LABEL, 'left', true);      /* past: outside the arc of the angle ν */
       /* mean anomaly: a hand that turns at a constant rate */
       var LM = Math.min(A * 0.5, 120);
       seg(ctx, fx, cy, fx + LM * Math.cos(M), cy - LM * Math.sin(M), C.e, 2.2, [6, 5]);
-      if (M > 0.02) { ctx.save(); ctx.strokeStyle = C.e; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(fx, cy, 30, 0, -M, true); ctx.stroke(); ctx.restore(); }
+      if (M > 0.02) { ctx.save(); ctx.strokeStyle = C.e; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(fx, cy, rM, 0, -M, true); ctx.stroke(); ctx.restore(); }
       /* true anomaly: the real direction of the satellite */
       seg(ctx, fx, cy, p[0], p[1], C.you, 2.2);
-      if (nu > 0.02) { ctx.save(); ctx.strokeStyle = C.you; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(fx, cy, 48, 0, -nu, true); ctx.stroke(); ctx.restore(); }
-      earth(ctx, fx, cy, 9, C);
+      if (nu > 0.02) { ctx.save(); ctx.strokeStyle = C.you; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(fx, cy, rN, 0, -nu, true); ctx.stroke(); ctx.restore(); }
+      earth(ctx, fx, cy, 13 * g.k, C, api);
       dot(ctx, p[0], p[1], 6.5, C.you); hand.paint(ctx);
-      if (M > 0.3) text(ctx, 'M', fx + 17 * Math.cos(M / 2), cy - 17 * Math.sin(M / 2), C.e, SYM);
-      if (nu > 0.3) text(ctx, 'ν', fx + 64 * Math.cos(nu / 2), cy - 64 * Math.sin(nu / 2), C.you, SYM);
+      /* the letters: M between the two arcs, and while its arc is still too short for it, at the end of its hand; ν outside of its own arc. A line that passes there stops around them */
+      var near = Math.max(0, Math.min(1, (M - 0.7) / 0.35)), q = M * (1 - near / 2), l = rN + 14 + ((rM + rN) / 2 - rN - 14) * near;
+      function letter(s, r, a, color) { var x = fx + r * Math.cos(a), y = cy - r * Math.sin(a); ctx.save(); ctx.font = SYM; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = C.bg; ctx.strokeText(s, x, y); ctx.restore(); text(ctx, s, x, y, color, SYM); }
+      if (nu > 0.3) letter('ν', rN + 14, nu / 2, C.you);
+      if (M > 0.3) letter('M', l, q, C.e);
       var Md = 360 * f / 100, nd = f >= 100 ? 360 : nu / DEG;
       out.set('עבר <b>' + f.toFixed(1) + '%</b> מזמן המחזור. האנומליה הממוצעת <span class="c-e">M</span> היא <b>' + Md.toFixed(0) + '°</b>: היא גדלה בקצב קבוע, כמו מחוג של שעון. האנומליה האמיתית <span class="c-you">ν</span> היא <b>' + nd.toFixed(0) + '°</b>: זה הכיוון שבו הלוויין נמצא באמת.' +
         (e < 0.005 ? ' במסלול מעגלי שתי הזוויות זהות.' : Math.abs(nd - Md) < 0.6 ? ' ברגע הזה שתיהן שוות.' : nd > Md ? ' הלוויין מקדים את השעון ב-<b>' + (nd - Md).toFixed(0) + '°</b>.' : ' הלוויין מפגר אחרי השעון ב-<b>' + (Md - nd).toFixed(0) + '°</b>.'));

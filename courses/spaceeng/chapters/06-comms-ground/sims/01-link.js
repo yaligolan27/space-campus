@@ -100,13 +100,7 @@
     items.focus = S.add(up, S.apply(q, [0, 0, k])); items.dir = S.apply(q, [0, 0, 1]); return items;
   };
   N.land = function (size, c, z) { return { id: 'land', m: 'rod', M: S.mat([0, 0, (z || 0) - 0.02 * size], null, [size, size, 0.04 * size]), sz: [size, size, 0.04 * size], c: c || '#3c4636', r: 1, noShadow: false }; };
-  /* Waves and rain move all the time, and most of a drawing stands still: fn(pen) paints the rectangle r only when the key is another one than before, and
-     its picture is laid down in every frame. name: which of the pictures of this drawing it is; ground: 'map' when it fills its rectangle (docs/lesson.md) */
-  N.keep = function (ctx, name, r, key, fn, ground) {
-    var z = ctx.getTransform ? Math.min(2.5, Math.max(1, ctx.getTransform().a)) : 1, all = ctx.canvas.kept || (ctx.canvas.kept = {}), p = all[name] || (all[name] = { c: document.createElement('canvas') }); key = [r.w, r.h, z].concat(key).join();
-    if (p.key !== key) { p.key = key; p.c.width = Math.ceil(r.w * z); p.c.height = Math.ceil(r.h * z); if (ground) p.c.ground = ground; var x = p.c.getContext('2d'); x.setTransform(z, 0, 0, z, -r.x * z, -r.y * z); fn(x); }
-    ctx.drawImage(p.c, r.x, r.y, p.c.width / z, p.c.height / z);
-  };
+  N.keep = L.keep;
   /* The place where the station stands: a stony desert, photographed all around on a night of stars, by day and under clouds (campus/assets/ground/place-night.webp,
      place-day.webp and place-rain.webp). N.site is the L.view of such a scene, z up. At first its camera stands where the photographer stood, so the ground, the hills and
      the sky are the photograph itself; it can be turned only as far as the photograph goes. o.look: which part of it is behind the station, in degrees. */
@@ -133,7 +127,7 @@
     if (kind === 'night') S.stars(ctx, cam, { a: 0.5 }); scene(ctx); return hy;
   };
   /* the part r of the figure is a view: where it stands free on a page it ends like a photograph, and elsewhere its two sides are soft */
-  N.fade = function (ctx, r, w) { if (Campus.scene(ctx, r.x, r.y, r.w, r.h)) return; ctx.save(); ctx.globalCompositeOperation = 'destination-out'; [[r.x, r.x + w], [r.x + r.w, r.x + r.w - w]].forEach(function (a) { var g = ctx.createLinearGradient(a[0], 0, a[1], 0); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(Math.min(a[0], a[1]), r.y, w, r.h); }); ctx.restore(); };
+  N.fade = L.fade;
   /* draws only inside the part r of the figure */
   N.clip = function (ctx, r, fn) { ctx.save(); ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip(); fn(); ctx.restore(); };
   /* a beam: from the point a to a ring of points, both on the figure */
