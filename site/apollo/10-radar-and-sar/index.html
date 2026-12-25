@@ -2524,8 +2524,9 @@ window.Campus = (function () {
         controls.appendChild(el('label', { class: 'ctl', for: id }, [el('span', { class: 'ctl-name' }, o.label || ''), input, out]));
         show(cur()); fillTrack();
         var me = { get value() { return exact == null ? cur() : exact; }, set: function (v) { input.value = fromV(v); fire(); }, el: input,
-          /* Time that runs by itself moves the slider with roll(), not with set(): the exact value is kept, because the step would round each small move away, and onInput, which says that a hand has moved it, is not called. */
-          roll: function (v) { input.value = fromV(v); exact = v; fillTrack(); show(v); },
+          /* Time that runs by itself moves the slider with roll(), not with set(): the exact value is kept, because the step would round each small move away, and onInput, which says that a hand has moved it, is not called.
+             Never past the end of the slider: another control may be about to make it longer, and then put() has to see that the value is not there yet. */
+          roll: function (v) { input.value = fromV(v); exact = Math.max(toV(+input.min), Math.min(toV(+input.max), v)); fillTrack(); show(exact); },
           /* The value of the other form of the drawing (put(), in the stage), to the last digit: time may have stopped between two steps. */
           take: function (v) { me.roll(v); if (o.onInput) o.onInput(v); if (redraw) redraw(); } };
         rec.sliders.push(me); rec.ctls.push(me); rec.home.push(function () { if (Math.abs(me.value - o.value) > 1e-9) me.set(o.value); });
