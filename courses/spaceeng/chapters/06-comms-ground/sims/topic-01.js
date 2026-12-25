@@ -15,24 +15,32 @@
   Campus.sim('t1-window', function (host, api) {
     var C = api.colors, cv = L.canvas(api, 0.62), g = 9.914, t = 0;
     var s = api.slider({ label: 'תדר', min: 6, max: 15, step: 0.002, value: 9.914, format: function (v) { return hz(Math.pow(10, v)); }, onInput: function (v) { g = v; } });
-    var say = L.say(api); api.note('השקיפות של האוויר ישר למעלה, ביום בהיר, מעוגלת. הסרגל של התדר לוגריתמי: כל קפיצה היא פי עשר. אורך הגל בציור מוקטן כדי שייכנס למסך.');
+    var say = L.say(api), view = N.site(api, cv, { yaw: -76, pitch: -5, dist: 15, fov: 42, at: [0, 0, 4.5], upz: 1, min: -7, max: 30 }); api.note('השקיפות של האוויר ישר למעלה, ביום בהיר, מעוגלת. הסרגל של התדר לוגריתמי: כל קפיצה היא פי עשר. הגובה של האוויר ואורך הגל לא בקנה מידה: הוקטנו כדי שייכנסו לציור.');
     api.onState(function (q) { if (q.g != null) { g = q.g; s.set(g); } });
     L.alive(api, function (dt) { t += dt; });
+    /* a wave along a way of points [x, y]; much(u) is how much of it is left there (u: the share of the way), and at the point number bend it is calm */
+    function wave(ctx, way, much, col, len, ph, w, bend) {
+      var l = [0], k, i; for (k = 1; k < way.length; k++) l.push(l[k - 1] + Math.hypot(way[k][0] - way[k - 1][0], way[k][1] - way[k - 1][1])); var all = l[l.length - 1], n = Math.round(all / Math.min(2.4, len / 7)), pts = [];
+      for (i = 0, k = 1; i <= n; i++) { var d = all * i / n; while (k < way.length - 1 && l[k] < d) k++; var p = way[k - 1], q = way[k], v = (d - l[k - 1]) / (l[k] - l[k - 1] || 1), x = (q[0] - p[0]) / (l[k] - l[k - 1] || 1), y = (q[1] - p[1]) / (l[k] - l[k - 1] || 1), m = much(d / all), A = w * 4 * m * Math.min(1, d / 14, (all - d) / 10) * (bend ? 1 - 0.85 * Math.exp(-Math.pow((d - l[bend]) / (5 * w), 2)) : 1) * Math.sin((d / len - ph) * 2 * Math.PI); pts.push([p[0] + (q[0] - p[0]) * v - y * A, p[1] + (q[1] - p[1]) * v + x * A, m]); }
+      ctx.save(); ctx.lineJoin = ctx.lineCap = 'round'; [['rgba(6,11,20,0.55)', w + 3], [col, w]].forEach(function (z) { ctx.strokeStyle = z[0]; ctx.lineWidth = z[1]; for (i = 0; i < n; i += 6) { m = pts[i][2]; if (m < 0.02) continue; ctx.globalAlpha = Math.min(1, 0.15 + m); ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); for (k = 1; k <= 6 && i + k <= n; k++) ctx.lineTo(pts[i + k][0], pts[i + k][1]); ctx.stroke(); } }); ctx.restore();
+    }
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.42, 0.5), A = G[0], R = G[1], sm = L.small(cv), a = air(g), f = Math.pow(10, g), wl = N.C / f * 1e5, y0 = A.y + (sm ? 40 : 96), y1 = A.y + A.h - (sm ? 22 : 54), x = A.x + A.w * 0.5, top = A.y + A.h * (sm ? 0.36 : 0.42);
-      ctx.clearRect(0, 0, cv.w, cv.h); ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip();
-      var cam = S.orbitCam({ x: A.x, y: A.y, w: A.w, h: A.h, dist: 11, yaw: 55, pitch: 6, fov: 34, at: [0, 0, sm ? 2.6 : 2.3] }); S.stars(ctx, cam, { a: 0.6 });
-      var q = ctx.createLinearGradient(0, top, 0, y1); q.addColorStop(0, 'rgba(70,130,220,0)'); q.addColorStop(1, 'rgba(110,170,240,0.55)'); ctx.fillStyle = q; ctx.fillRect(A.x, top, A.w, y1 - top); ctx.fillStyle = '#26402c'; ctx.fillRect(A.x, y1, A.w, A.h);
-      S.draw(ctx, { cam: cam, items: S.sat({ wing: 20, dish: [60, 30] }), sun: [0.35, 0.55, -0.75], shine: 0.5, amb: 0.25 });
-      var len = K.clamp(6 + 30 * (15 - g) / 9, 7, 34), col = g < 9 ? C.d : g < 12 ? C.a : g < 14.55 ? C.b : '#fff3b0', mid = top + (y1 - top) * 0.5, low = g < 7.4;
-      N.ripple(ctx, x, y0, x, low ? top + 14 : mid, col, { len: len, amp: 12, ph: t * 1.1, w: 3 });
-      if (low) { L.pill(ctx, 'חוזר מהאטמוספרה', x, top + 30, C.d, { 'in': A }); }
-      else if (a > 0.03) { ctx.save(); ctx.globalAlpha = 0.15 + 0.85 * a; N.ripple(ctx, x, mid, x, y1, col, { len: len, amp: 12 * a, ph: t * 1.1 - (mid - y0) / len, w: 3 * Math.max(0.3, a) }); ctx.restore(); }
-      else L.pill(ctx, 'נבלע באוויר', x, mid + 16, C.d, { 'in': A });
-      if (!sm) K.text(ctx, 'הקרקע', x, y1 + 26, '#b8d6b0', K.SMALL, 'center', true);
-      /* the station */
-      if (a > 0.03 && !low) { ctx.save(); ctx.strokeStyle = '#e8ebf0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y1 - 12, 17, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke(); ctx.restore(); K.line(ctx, x, y1 + 5, x, y1 + 12, '#e8ebf0', 3); }
-      ctx.restore(); N.fade(ctx, A, sm ? 18 : 40);
+      var ctx = cv.ctx, G = L.split(cv, 0.42, 0.5), A = G[0], R = G[1], sm = L.small(cv), a = air(g), f = Math.pow(10, g), wl = N.C / f * 1e5, low = g < 7.4, k;
+      ctx.clearRect(0, 0, cv.w, cv.h); N.clip(ctx, A, function () {
+        /* the station stands left of the middle, and the words in one column at the right: space, the air, the ground */
+        var tall = A.h > A.w * 1.1, half = 15 * Math.tan((tall ? 46 : 42) * D / 2) * (tall ? 1 : A.w / A.h), aside = half * (A.w < 220 ? 0.44 : A.w < 300 ? 0.34 : 0.24), cam = view(A, { fov: tall ? 46 : 42, at: [aside * Math.cos(14 * D), aside * Math.sin(14 * D), tall ? 5.6 : 4.5] }), st = N.station(14, 90, 1.25), hy = N.stand(ctx, A, cam, st, api, { day: true, pad: 1.7 }), foc = cam.at(st.focus), x = foc ? foc[0] : A.x + A.w / 2, y1 = foc ? foc[1] : hy, sky = hy - A.y, top = A.y + sky * 0.42, y0 = A.y + (sm ? 25 : 58);
+        /* above the air the sky is black, by day too */
+        var q = ctx.createLinearGradient(0, A.y, 0, A.y + sky * 0.86); q.addColorStop(0, 'rgba(2,4,11,1)'); q.addColorStop(0.36, 'rgba(3,7,20,0.96)'); q.addColorStop(0.6, 'rgba(8,24,62,0.62)'); q.addColorStop(1, 'rgba(20,60,130,0)'); ctx.fillStyle = q; ctx.fillRect(A.x, A.y, A.w, sky * 0.86);
+        ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, sky * 0.42); ctx.clip(); S.stars(ctx, cam, { a: 0.7 }); ctx.restore();
+        var len = K.clamp(6 + 30 * (15 - g) / 9, 7, 34) * (sm ? 0.62 : 1), col = g < 9 ? C.d : g < 12 ? C.a : g < 14.55 ? C.b : '#fff3b0', b = sm ? 104 : 190, from = y0 + b * 0.09, back = top + (hy - top) * (sm ? 0.42 : 0.16);
+        /* a long wave is turned back in the high air, as by a mirror: up at the angle it came down; the rest goes on to the ground */
+        if (low) { var h0 = back - from, h1 = back - A.y - 6, v = Math.min(1, (x - A.x - 16) / (h0 + h1)), r = Math.min(h0, h1) * 0.4, x0 = x - h0 * v, way = [[x, from]]; for (k = 0; k <= 8; k++) { var w = k / 8, p = (1 - w) * (1 - w), n = w * w; way.push([x0 + r * v * (p - n), back - r * (p + n)]); } way.push([x0 - h1 * v, back - h1]); wave(ctx, way, function (u) { return (1 - a) * (u < 0.6 ? 1 : 1.45 - u * 0.75); }, col, len, t * 1.1, sm ? 2.2 : 3, 5); }
+        if (!low || a > 0.03) wave(ctx, [[x, from], [x, y1]], function (u) { var y = (from + u * (y1 - from) - top) / (y1 - top); return low ? a : y <= 0 ? 1 : Math.pow(Math.max(a, 1e-4), y * y * (3 - 2 * y)); }, col, len, t * 1.1, sm ? 2.2 : 3);
+        N.keep(ctx, 'sat', { x: x - b / 2, y: y0 - b / 2, w: b, h: b }, [], function (p) { S.draw(p, { cam: S.orbitCam({ x: x - b / 2, y: y0 - b / 2, w: b, h: b, dist: 9.5, yaw: 24, pitch: 6, fov: 34, at: [0, 0, 0] }), items: S.sat({ wing: -62, dish: [60, 30] }), sun: [0.75, 0.25, -0.6], shine: 0.5, amb: 0.3, shadow: 0 }); });
+        var rx = A.x + A.w - (A.w < 300 ? 8 : sm ? 22 : 44), lost = a <= 0.03;
+        L.pill(ctx, 'החלל', rx, A.y + (sm ? 20 : 58), C.text, { align: 'right' }); L.pill(ctx, low ? (lost ? 'חוזר מהאטמוספרה' : 'חלק חוזר מהאטמוספרה') : lost ? 'נבלע באוויר' : 'האוויר', rx, low ? back : top + (hy - top) * 0.42, low || lost ? C.d : C.a, { align: 'right' });
+        if (!lost) L.pill(ctx, 'מגיע לקרקע: ' + K.fmt(a * 100, 0) + '%', rx, Math.max(hy + 16, y1), a > 0.6 ? C.c : C.b, { align: 'right', 'in': A });
+      }); N.fade(ctx, A, sm ? 14 : 30);
       var P = L.graph(ctx, { x: R.x + 4, y: R.y + (sm ? 2 : 34), w: R.w - 14, h: sm ? R.h - 4 : R.h * 0.58 }, { x: [6, 15], y: [0, 1], xt: sm ? [6, 9, 12, 15] : [6, 7, 8, 9, 10, 11, 12, 13, 14, 15], yt: [0, 0.5, 1], fx: function (v) { return { 6: '1 MHz', 7: '10', 8: '100', 9: '1 GHz', 10: '10', 11: '100', 12: '1 THz', 13: '10', 14: '100', 15: '1000' }[v]; }, fy: function (v) { return v * 100 + '%'; }, yn: sm ? null : 'כמה מהגל מגיע לקרקע', xn: sm ? null : 'תדר', pad: [44, sm ? 8 : 26, 12, sm ? 20 : 38] }, C);
       var pts = L.trace(P, air, 6, 15, 300); L.area(ctx, pts, P.y1, 'rgba(120,184,250,0.22)'); L.curve(ctx, pts, C.a, 2);
       [[8.75, 'חלון הרדיו', C.a], [14.62, 'האור', '#fff3b0'], [12.5, 'אדי מים בולעים', C.muted]].forEach(function (z, i) { if (sm && i === 2) return; L.pill(ctx, z[1], P.X(z[0]), i === 2 ? P.Y(0.2) : P.Y(sm ? 0.35 : 0.5), z[2], { 'in': { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 }, h: 20 }); });

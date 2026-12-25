@@ -4744,15 +4744,20 @@ window.ApolloKitLand = [
 
   /* ---- the painter: WebGL ---- */
   var VS = 'attribute vec3 p,n;attribute vec2 t;uniform mat4 M,V,L;uniform mat3 N;uniform vec3 sz;varying vec3 w,nn,lp,op;varying vec2 uv;void main(){vec4 q=M*vec4(p,1.);w=q.xyz;nn=N*n;uv=t;op=p*sz;lp=(L*q).xyz;gl_Position=V*q;}';
-  var FS = 'precision highp float;varying vec3 w,nn,lp,op;varying vec2 uv;uniform vec3 eye,sun,col,em,ed,rim;uniform float metal,rough,alpha,pat,amb,el,sh,cs,nite,cov;uniform vec2 rep;uniform vec3 pu,pv;uniform sampler2D day,cloud,shade,pic;' +
+  var FS = 'precision highp float;varying vec3 w,nn,lp,op;varying vec2 uv;uniform vec3 eye,sun,col,em,ed,rim;uniform float metal,rough,alpha,pat,amb,el,sh,cs,nite,cov;uniform vec2 rep;uniform vec3 pu,pv;uniform mat4 L;uniform sampler2D day,cloud,shade,pic;' +
     'float h1(vec3 p){p=fract(p*.3183099+vec3(.1,.17,.13));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}' +
     'float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z);}' +
     'vec3 gr(vec3 x){float e=.06,a=vn(x);return vec3(vn(x+vec3(e,0,0))-a,vn(x+vec3(0,e,0))-a,vn(x+vec3(0,0,e))-a)/e;}' +
     'float un(vec4 c){return dot(c,vec4(1.,1./255.,1./65025.,1./16581375.));}' +
-    'float lit(){if(sh<.5)return 1.;vec3 q=lp*.5+.5;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)return 1.;float s=0.;for(int i=0;i<4;i++){vec2 o=vec2(i==0||i==2?-.7:.7,i<2?-.7:.7)/1024.;s+=step(q.z-.004,un(texture2D(shade,q.xy+o)));}return s*.25;}' +
+    'float lit(vec3 p){if(sh<.5)return 1.;vec3 q=p*.5+.5;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)return 1.;float s=0.;for(int i=0;i<4;i++){vec2 o=vec2(i==0||i==2?-.7:.7,i<2?-.7:.7)/1024.;s+=step(q.z-.004,un(texture2D(shade,q.xy+o)));}return s*.25;}' +
     /* what a shiny part mirrors: dark space, the bright Earth on one side, and a faint light from behind the viewer */
     'vec3 env(vec3 r,vec3 v){float e=smoothstep(-.35,.95,dot(r,ed))*el;vec3 q=r*2.3;float ha=smoothstep(.45,.8,vn(q+4.))*.5;return vec3(.05,.058,.08)+vec3(.55,.72,1.)*e*.75+vec3(1.,.96,.9)*(pow(max(dot(r,-v),0.),2.)*.5+ha+.5*pow(max(dot(r,sun),0.),4.))*amb*4.5;}' +
     'void main(){vec3 v=normalize(w-eye),n=normalize(nn);if(dot(n,v)>0.)n=-n;vec3 c=col;float me=metal,ro=rough,k=1.,sp=1.;' +
+    /* a photographed place all around (S.place): a direction that meets the ground takes the colour of that spot of the ground, as it was seen from where
+       the photograph was taken, and any other one the colour of the sky or the hills in that direction */
+    'if(pat>9.5){vec3 d=v,g=vec3(1.);if(v.z<-.0005){vec3 P=eye-v*(eye.z/v.z);d=P-pu;float q=dot(P.xy,P.xy)/(rep.y*rep.y);g=mix(vec3(rough),vec3(1.),lit((L*vec4(P,1.)).xyz))*(1.+em*pow(1.+q,-1.5));}' +
+    ' float a=atan(d.y,d.x)-pv.x;a-=6.2831853*floor(a/6.2831853+.5);float e=asin(clamp(d.z/length(d),-1.,1.));' +
+    ' gl_FragColor=vec4(min(texture2D(pic,clamp(vec2(.5-a/(2.*rep.x),(pv.y-e)/(pv.y-pv.z)),.001,.999)).rgb*col*g,1.),1.)*alpha;return;}' +
     'if(pat>2.5&&pat<3.5){' +                                                                     /* the Earth: day, clouds, night, air */
     ' vec3 d=texture2D(day,uv).rgb;d=pow(d,vec3(2.1));float cl=pow(texture2D(cloud,uv+vec2(cs,0.)).r,1.1)*cov;float nl=dot(n,sun),D=mix(1.,smoothstep(-.12,.22,nl),nite);' +
     ' vec3 s=mix(d*1.25,vec3(.95,.97,1.),min(cl*1.25,1.))*(mix(.8,max(nl,0.)*1.15+.02,nite));float wa=smoothstep(.02,.16,d.b-d.r)*(1.-cl);s+=vec3(1.,.9,.72)*pow(max(dot(reflect(v,n),sun),0.),40.)*wa*.5*D;' +
@@ -4765,7 +4770,7 @@ window.ApolloKitLand = [
     'if(pat>4.5&&pat<5.5){float a=fract(uv.x*rep.x);c=mix(c,c*.35,step(.5,a));}' +                /* sectors, to see a wheel turn */
     'if(pat>5.5&&pat<6.5){float r=clamp(1.-max(dot(n,-v),0.),0.,1.);c=mix(vec3(.02,.03,.07),vec3(.32,.16,.55),r);me=.9;ro=.06;}' +        /* glass */
     'if(pat>6.5&&pat<7.5){float f=pow(max(dot(n,-v),0.),1.4);gl_FragColor=vec4(pow(col+em,vec3(1./2.2)),1.)*alpha*f*(1.-clamp(uv.y*rep.y,0.,1.));return;}' +        /* a plume or a beam: fades out along its length */
-    'c=pow(c,vec3(2.2))*k;float nl=max(dot(n,sun),0.),s=lit();vec3 hv=normalize(sun-v);float gl=2./(ro*ro*ro*ro+.0008)-2.;float bp=pow(max(dot(n,hv),0.),gl)*(gl+8.)/32.;' +
+    'c=pow(c,vec3(2.2))*k;float nl=max(dot(n,sun),0.),s=lit(lp);vec3 hv=normalize(sun-v);float gl=2./(ro*ro*ro*ro+.0008)-2.;float bp=pow(max(dot(n,hv),0.),gl)*(gl+8.)/32.;' +
     'vec3 f0=mix(vec3(.045),c,me),fr=f0+(1.-f0)*pow(1.-max(dot(n,-v),0.),5.)*(1.-ro);vec3 di=c*(1.-me);' +
     'vec3 o=di*nl*s*2.6+min(bp,14.)*fr*nl*s*2.2;o+=di*(amb+el*.55*max(dot(n,ed),0.)*vec3(.7,.85,1.));o+=env(reflect(v,n),v)*fr*(1.-ro*.6)*1.7+c*me*amb*.5;' +
     'o+=rim*pow(1.-max(dot(n,-v),0.),2.2);o+=em;o=1.-exp(-o*1.25);gl_FragColor=vec4(pow(o,vec3(1./2.2)),1.)*alpha;}';
@@ -4816,9 +4821,17 @@ window.ApolloKitLand = [
     q.im = new Image(); q.im.onload = function () { q.ok = true; q.on.forEach(function (f) { f(); }); q.on = []; }; q.im.src = dir + '../../ground/' + n + '.webp';
   }
   S.shot = function (n, fn) { var q = shots[n] || (shots[n] = { on: [] }); if (!q.ok && fn && q.on.indexOf(fn) < 0) q.on.push(fn); fetchShot(n); return q.ok ? q.im : null; };
+  /* a picture for k: 9 that the code paints by itself: fn(pen, width, height) */
+  S.skin = function (n, w, h, fn) { var c = document.createElement('canvas'); c.width = w; c.height = h; c.ground = 'map'; fn(c.getContext('2d'), w, h); shots[n] = { ok: true, im: c, on: [] }; };
   function shotTex(n) {
     var q = shots[n]; if (!q || !q.ok) return null; if (G.tex['shot-' + n]) return G.tex['shot-' + n];
     var c = document.createElement('canvas'); c.width = c.height = 1024; var x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(q.im, 0, 0, 1024, 1024); set('shot-' + n, c); return G.tex['shot-' + n];
+  }
+  /* the picture of a place is wide, and it is seen about as large as it is: it keeps its own size and needs no smaller copies of itself */
+  function wideTex(n) {
+    var q = shots[n], g = G.g, t = G.tex['shot-' + n]; if (t || !q || !q.ok) return t || null;
+    t = G.tex['shot-' + n] = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, q.im);
+    [g.TEXTURE_MIN_FILTER, g.TEXTURE_MAG_FILTER].forEach(function (k) { g.texParameteri(g.TEXTURE_2D, k, g.LINEAR); }); [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T].forEach(function (k) { g.texParameteri(g.TEXTURE_2D, k, g.CLAMP_TO_EDGE); }); return t;
   }
   S.onPhotos = function (f) { waiting.push(f); };
   if (window.Campus && Campus.photos) { var was = Campus.photos; Campus.photos = function (d) { S.photos(d); return was(d); }; }
@@ -4834,6 +4847,12 @@ window.ApolloKitLand = [
     return (buf[name] = b);
   }
   S.shape = function (name, fn) { SH[name] = fn; };
+  /* one shape of many parts, so that all of them are one step of the painter: list = [{ m: a shape, M: its place, turn and size }] */
+  S.join = function (name, list) {
+    SH[name] = function () {
+      var o = []; list.forEach(function (i) { var a = SH[i.m](), N = normalOf(i.M), k; for (k = 0; k < a.length; k += 8) { var p = mv(i.M, [a[k], a[k + 1], a[k + 2]]), n = unit([0, 1, 2].map(function (j) { return N[j] * a[k + 3] + N[3 + j] * a[k + 4] + N[6 + j] * a[k + 5]; })); o.push(p[0], p[1], p[2], n[0], n[1], n[2], a[k + 6], a[k + 7]); } }); return o;
+    };
+  };
   S.lathe = lathe;
 
   /* ---- the camera ---- */
@@ -4887,7 +4906,7 @@ window.ApolloKitLand = [
     g.uniformMatrix4fv(P.u('V'), false, flat(s.cam.VP)); g.uniformMatrix4fv(P.u('L'), false, flat(L)); g.uniform3fv(P.u('eye'), s.cam.eye); g.uniform3fv(P.u('sun'), sun); g.uniform3fv(P.u('ed'), unit(s.earth || [0, 0, 1]));
     g.uniform1f(P.u('el'), s.shine == null ? 0.35 : s.shine); g.uniform1f(P.u('amb'), s.amb == null ? 0.16 : s.amb); g.uniform1f(P.u('sh'), R ? 1 : 0); g.uniform1f(P.u('cs'), s.clouds || 0); g.uniform1f(P.u('nite'), s.night == null ? 1 : s.night); g.uniform1f(P.u('cov'), s.cover == null ? 1 : s.cover);
     function one(i) {
-      var photo = i.k === 8 || i.k === 9, tx = photo ? shotTex(i.pic) : null; if (i.k === 8 && !tx) return;      /* until the picture of a body has come, the body has its plain colour c */
+      var photo = i.k > 7, tx = photo ? i.k === 10 ? wideTex(i.pic) : shotTex(i.pic) : null; if ((i.k === 8 || i.k === 10) && !tx) return;      /* until the picture of a body has come, the body has its plain colour c */
       if (tx) { g.activeTexture(g.TEXTURE3); g.bindTexture(g.TEXTURE_2D, tx); g.uniform1i(P.u('pic'), 3); g.activeTexture(g.TEXTURE0); g.uniform3fv(P.u('pu'), i.pu || [1, 0, 0]); g.uniform3fv(P.u('pv'), i.pv || [0, 1, 0]); }
       var b = mesh(i.m), M = i.M; geo(b); g.uniformMatrix4fv(P.u('M'), false, flat(M)); g.uniformMatrix3fv(P.u('N'), false, flat(normalOf(M))); g.uniform3fv(P.u('sz'), i.sz || [len([M[0], M[1], M[2]]), len([M[4], M[5], M[6]]), len([M[8], M[9], M[10]])]);
       g.uniform3fv(P.u('col'), hex(i.k === 9 && tx ? i.tint || '#ffffff' : i.c || '#cccccc')); g.uniform3fv(P.u('em'), i.e ? hex(i.e).map(function (v) { return Math.pow(v, 2.2) * (i.ek == null ? 0.8 : i.ek); }) : [0, 0, 0]); g.uniform3fv(P.u('rim'), i.rim ? hex(i.rim) : [0, 0, 0]);
@@ -4904,7 +4923,7 @@ window.ApolloKitLand = [
   function paint(ctx, s) {
     var faces = [], sun = unit(s.sun || [0.4, 0.5, -0.8]), cam = s.cam;
     s.items.forEach(function (i) {
-      if (!i || i.a != null && i.a < 0.02) return; var a = mesh(i.m).a, c = hex(i.c || '#cccccc'), N = normalOf(i.M), step = i.m === 'ball' ? 48 : 24, k;
+      if (!i || i.k === 10 || i.a != null && i.a < 0.02) return; var a = mesh(i.m).a, c = hex(i.c || '#cccccc'), N = normalOf(i.M), step = i.m === 'ball' ? 48 : 24, k;
       if (i.k === 3) { var ce = [i.M[12], i.M[13], i.M[14]], pc = cam.at(ce), rr = len([i.M[0], i.M[1], i.M[2]]); if (pc) { var dd = len(add(ce, cam.eye, -1)), rp = cam.px(ce, rr) * dd / Math.sqrt(Math.max(1e-6, dd * dd - rr * rr)); faces.push([1e9, null, function () { ctx.beginPath(); ctx.arc(pc[0], pc[1], rp, 0, 7); var gr = ctx.createRadialGradient(pc[0], pc[1], rp * 0.2, pc[0], pc[1], rp); gr.addColorStop(0, '#2c6cab'); gr.addColorStop(1, '#0e2a4c'); ctx.fillStyle = gr; ctx.fill(); }]); } return; }
       for (k = 0; k < a.length; k += step) {
         var p = [0, 8, 16].map(function (j) { return cam.at(mv(i.M, [a[k + j], a[k + j + 1], a[k + j + 2]])); }); if (!p[0] || !p[1] || !p[2]) continue;
@@ -4927,6 +4946,14 @@ window.ApolloKitLand = [
     /* plate coordinates (0..1) grow along x (flight) and y (right): from there to km on the photograph, and to its own 0..1 */
     var pu = [fe * W / o.km[0], re * W / o.km[0], (u[0] - (fe + re) * half) / o.km[0]], pv = [fs * W / o.km[1], rs * W / o.km[1], (u[1] - (fs + rs) * half) / o.km[1]];
     return { id: 'ground', m: 'plate', k: 8, pic: o.pic, M: mat([0, 0, o.h], null, [W * k, W * k, 1]), pu: pu, pv: pv, c: o.c || '#ffffff', r: o.square ? 1 : 0, noShadow: true, a: o.a };
+  };
+
+  /* A place on the ground that was photographed all around (z is up, and the ground is z = 0), for S.draw. The picture is a part of a panorama: o.half
+     degrees to each side of the direction o.turn (degrees from x toward y), from o.hi degrees above the horizon down to o.lo. It was taken from the
+     point o.from: a camera that stands there sees the photograph itself, and when it moves, the ground stays where it is and the sky stays far.
+     o.lamp: { c: colour, k: how strong, r: how far } = a lamp over the middle of the scene; o.shade: how dark a shadow is (0..1); o.c: a tint. */
+  S.place = function (cam, o) {
+    var l = o.lamp || {}; return { id: 'place', m: 'ball', k: 10, pic: o.pic, M: mat(cam.eye, null, 250), pu: o.from, pv: [o.turn * D, o.hi * D, o.lo * D], rep: [o.half * D, l.r || 4], e: l.c, ek: l.k || 0, r: o.shade == null ? 0.5 : o.shade, c: o.c || '#ffffff', noShadow: true };
   };
 
   /* ---- the satellite ---- */
@@ -5290,15 +5317,72 @@ window.ApolloKitLand = [
     ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = o.w || 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath();
     for (k = 0; k <= n; k++) { var s = l * k / n, e = Math.min(1, s / 14, (l - s) / 14 + 0.02) * (o.fade ? 1 - (1 - o.fade) * s / l : 1), a = A * e * Math.sin((s / W - (o.ph || 0)) * 2 * Math.PI); if (k) ctx.lineTo(x0 + ux * s - uy * a, y0 + uy * s + ux * a); else ctx.moveTo(x0, y0); } ctx.stroke(); ctx.restore();
   };
-  /* a ground station: a dish of radius k on its turning tower, z up. az, el: where it looks (az from the x axis toward y) */
+  /* a ground station: a dish of radius k on its turning tower, z up. az, el: where it looks (az from the x axis toward y). Its parts are joined into a few
+     shapes: the tower, what turns on it, and the head with its ribs, its weights, the three legs and the receiver. The face is made of panels. */
+  function parts() {
+    function P(m, p, z, q) { return { m: m, M: S.mat(p, q, z) }; } function F(r) { return 0.16 + 0.32 * r * r; }
+    S.shape('st-tower', function () { return S.lathe([[0.36, 0], [0.36, 0.05], [0.27, 0.06], [0.19, 0.6], [0.24, 0.66], [0.24, 0.74]], 40); });
+    S.shape('st-ring', function () { return S.lathe([[0.24, 0.735], [0.27, 0.745], [0.27, 0.79], [0.2, 0.8]], 40); });
+    var bolts = [], k; for (k = 0; k < 12; k++) bolts.push(P('rod', [0.315 * Math.cos(k * 30 * D), 0.315 * Math.sin(k * 30 * D), 0.055], [0.014, 0.014, 0.04]));
+    S.join('st-bolts', bolts.concat([P('box', [0, -0.232, 0.29], [0.14, 0.03, 0.34], S.turn([1, 0, 0], -7)), P('box', [0.13, 0.14, 0.46], [0.09, 0.09, 0.16], S.turn([0, 0, 1], 47))]));
+    S.join('st-fork', [P('box', [0, 0, 0.85], [0.34, 0.36, 0.13]), P('box', [0, 0.215, 0.96], [0.2, 0.07, 0.3]), P('box', [0, -0.215, 0.96], [0.2, 0.07, 0.3]), P('rod', [0, 0.215, 1.05], [0.115, 0.115, 0.08], S.turn([1, 0, 0], 90)), P('rod', [0, -0.215, 1.05], [0.115, 0.115, 0.08], S.turn([1, 0, 0], 90))]);
+    S.shape('st-face', function () { var p = [], k; for (k = 0; k <= 10; k++) p.push([k / 10, F(k / 10)]); return S.lathe(p, 72); });
+    /* sixteen ribs behind the face, two rings and the rim */
+    S.shape('st-ribs', function () {
+      var o = S.lathe([[0.985, F(1) - 0.035], [1.012, F(1) - 0.02], [1.012, F(1) + 0.012], [0.99, F(1) + 0.012]], 72).concat(S.lathe([[0.62, F(0.62) - 0.1], [0.65, F(0.65) - 0.1], [0.65, F(0.65) - 0.03]], 48)), k, j;
+      function deep(r) { return F(r) - 0.02 - 0.15 * Math.pow(1 - r, 0.8); }
+      for (k = 0; k < 16; k++) { var c = Math.cos(k * 22.5 * D), n = Math.sin(k * 22.5 * D), v = [-n, c, 0]; for (j = 0; j < 5; j++) { var a = 0.2 + 0.78 * j / 5, b = 0.2 + 0.78 * (j + 1) / 5, q = [[a, deep(a)], [b, deep(b)], [b, F(b) - 0.004], [a, F(a) - 0.004]].map(function (t) { return [t[0] * c, t[0] * n, t[1]]; }); [[0, 1, 2], [0, 2, 3]].forEach(function (t) { t.forEach(function (i) { o.push(q[i][0], q[i][1], q[i][2], v[0], v[1], 0, 0, 0); }); }); } }
+      return o;
+    });
+    var back = [P('rod', [0, 0, 0.02], [0.2, 0.2, 0.16]), P('box', [0, 0, -0.02], [0.24, 0.34, 0.1])], legs = [];
+    [-1, 1].forEach(function (y) { back.push(P('box', [0, 0.3 * y, -0.12], [0.07, 0.05, 0.36]), P('box', [0, 0.3 * y, -0.33], [0.16, 0.1, 0.17])); }); S.join('st-back', back);
+    [0, 120, 240].forEach(function (g) { var A = [0.74 * Math.cos(g * D), 0.74 * Math.sin(g * D), F(0.74)], B = [0.05 * Math.cos(g * D), 0.05 * Math.sin(g * D), 0.97], d = S.add(B, A, -1); legs.push(P('rod', S.scale(S.add(A, B), 0.5), [0.012, 0.012, S.len(d)], S.toZ(d))); }); S.join('st-legs', legs);
+    S.shape('st-ear', function () { return S.lathe([[0, 0.86], [0.075, 0.86], [0.05, 0.93], [0.085, 0.95], [0.085, 1.07], [0.06, 1.09], [0, 1.09]], 24); });
+    /* the panels: tones a little apart, seams, and the screws at their corners */
+    S.skin('st-panels', 1024, 512, function (x, w, h) {
+      var R = [0, 0.3, 0.64, 1], M = [12, 24, 24], i, j; for (j = 0; j < 3; j++) for (i = 0; i < M[j]; i++) { var t = 226 + 14 * L.rnd(i + j * 31, 7), X = i / M[j] * w, Y = R[j] * h, W = w / M[j], Z = (R[j + 1] - R[j]) * h; x.fillStyle = 'rgb(' + [t, t + 2, t + 5].map(Math.round).join(',') + ')'; x.fillRect(X, Y, W + 1, Z + 1); x.fillStyle = 'rgb(150,157,167)'; x.fillRect(X - 1, Y, 2.4, Z); x.fillRect(X, Y - 1, W, 2.2); x.fillStyle = 'rgb(176,182,190)'; [[6, 7], [W - 7, 7], [6, Z - 8], [W - 7, Z - 8]].forEach(function (p) { x.fillRect(X + p[0], Y + p[1], 2, 2); }); }
+    });
+  }
   N.station = function (az, el, k, o) {
-    o = o || {}; k = k || 1; var q1 = S.turn([0, 0, 1], az), q = S.mul(q1, S.turn([0, 1, 0], 90 - el)), up = [0, 0, 1.05 * k], items = [], c = o.c || '#eef1f5', steel = '#9aa3b0'; function add(m, p, s, z) { items.push(Object.assign({ id: 'st', m: m, M: S.mat(S.add(o.at || [0, 0, 0], p), z && z.q, s), sz: typeof s === 'number' ? [s, s, s] : s }, z)); }
-    add('rod', [0, 0, 0.36 * k], [0.24 * k, 0.24 * k, 0.72 * k], { c: '#cfd5de', r: 0.6 }); add('box', [0, 0, 0.82 * k], [0.4 * k, 0.56 * k, 0.34 * k], { q: q1, c: steel, metal: 0.4, r: 0.5 });
-    var v = function (p) { return S.add(up, S.apply(q, p)); }, r = k; add('dish', v([0, 0, 0.16 * k]), [r, r, r], { q: q, c: c, r: 0.5, metal: 0.05 }); add('box', v([0, 0, 0.06 * k]), [0.3 * k, 0.3 * k, 0.2 * k], { q: q, c: steel, metal: 0.4, r: 0.5 });
-    [0, 120, 240].forEach(function (a) { var A = [r * 0.72 * Math.cos(a * D), r * 0.72 * Math.sin(a * D), 0.32 * k], B = [0, 0, 0.98 * k], m = S.scale(S.add(A, B), 0.5), d = S.add(B, A, -1); add('rod', v(m), [0.014 * k, 0.014 * k, S.len(d)], { q: S.mul(q, S.toZ(d)), c: steel, metal: 0.6, r: 0.4 }); });
-    add('rod', v([0, 0, 0.98 * k]), [0.1 * k, 0.1 * k, 0.1 * k], { q: q, c: '#5a6472', r: 0.5 }); items.focus = v([0, 0, 1.0 * k]).map(function (x, i) { return x + (o.at || [0, 0, 0])[i]; }); items.dir = S.apply(q, [0, 0, 1]); return items;
+    if (!N.station.made) { N.station.made = true; parts(); }
+    o = o || {}; k = k || 1; var q1 = S.turn([0, 0, 1], az), q = S.mul(q1, S.turn([0, 1, 0], 90 - el)), at = o.at || [0, 0, 0], up = S.add(at, [0, 0, 1.05 * k]), items = [], steel = '#9aa3b0'; function add(m, p, t, z) { items.push(Object.assign({ id: 'st', m: m, M: S.mat(p, t, k), sz: [k, k, k] }, z)); }
+    add('st-tower', at, null, { c: '#dfe3e8', r: 0.6 }); add('st-ring', at, null, { c: '#59616d', metal: 0.5, r: 0.5 }); add('st-bolts', at, null, { c: '#8f98a5', metal: 0.4, r: 0.5 }); add('st-fork', at, q1, { c: '#d3d8df', r: 0.55 });
+    add('st-face', up, q, { k: 9, pic: 'st-panels', c: o.c || '#eef1f5', tint: o.c || '#ffffff', pv: [0, 0.1, 0], r: 0.45, metal: 0.05 }); add('st-ribs', up, q, { c: '#c3cad3', r: 0.6 }); add('st-back', up, q, { c: steel, metal: 0.3, r: 0.55 }); add('st-legs', up, q, { c: '#c9d0d9', metal: 0.4, r: 0.4 }); add('st-ear', up, q, { c: '#5a6472', r: 0.45, metal: 0.2 });
+    items.focus = S.add(up, S.apply(q, [0, 0, k])); items.dir = S.apply(q, [0, 0, 1]); return items;
   };
   N.land = function (size, c, z) { return { id: 'land', m: 'rod', M: S.mat([0, 0, (z || 0) - 0.02 * size], null, [size, size, 0.04 * size]), sz: [size, size, 0.04 * size], c: c || '#3c4636', r: 1, noShadow: false }; };
+  /* Waves and rain move all the time, and most of a drawing stands still: fn(pen) paints the rectangle r only when the key is another one than before, and
+     its picture is laid down in every frame. name: which of the pictures of this drawing it is; ground: 'map' when it fills its rectangle (docs/lesson.md) */
+  N.keep = function (ctx, name, r, key, fn, ground) {
+    var z = ctx.getTransform ? Math.min(2.5, Math.max(1, ctx.getTransform().a)) : 1, all = ctx.canvas.kept || (ctx.canvas.kept = {}), p = all[name] || (all[name] = { c: document.createElement('canvas') }); key = [r.w, r.h, z].concat(key).join();
+    if (p.key !== key) { p.key = key; p.c.width = Math.ceil(r.w * z); p.c.height = Math.ceil(r.h * z); if (ground) p.c.ground = ground; var x = p.c.getContext('2d'); x.setTransform(z, 0, 0, z, -r.x * z, -r.y * z); fn(x); }
+    ctx.drawImage(p.c, r.x, r.y, p.c.width / z, p.c.height / z);
+  };
+  /* The place where the station stands: a stony desert, photographed all around on a night of stars, by day and under clouds (campus/assets/ground/place-night.webp,
+     place-day.webp and place-rain.webp). N.site is the L.view of such a scene, z up. At first its camera stands where the photographer stood, so the ground, the hills and
+     the sky are the photograph itself; it can be turned only as far as the photograph goes. o.look: which part of it is behind the station, in degrees. */
+  var HALF = 80, HI = 62, LO = -42, SITE = {};
+  N.site = function (api, cv, o) {
+    var v = L.view(api, cv, o), from = S.orbitCam({ yaw: o.yaw, pitch: o.pitch, at: o.at, dist: o.dist, upz: 1, x: 0, y: 0, w: 1, h: 1 }).eye;
+    return function (r, m) { var t = Math.tan((m && m.fov || o.fov) * D / 2), lim = Math.max(8, HALF - 1 - Math.abs(o.look || 0) - Math.atan(t * Math.max(1, r.w / r.h)) / D); v.rot.yaw = K.clamp(v.rot.yaw, -lim, lim); var cam = v(r, m); cam.from = from; cam.turn = o.yaw + 180 - (o.look || 0); return cam; };
+  };
+  /* Draws the place and what stands in it, with its shadow, and gives the height of the horizon in the figure. o: { day: by day, rain: under clouds, lamp: how
+     strong the lamp over the station is, pad: half the width of the slab under it, shadow: half the size of the area that has shadows }. Until the photograph
+     comes, and where there is no WebGL, there is a plain sky over a plain ground. */
+  N.stand = function (ctx, r, cam, items, api, o) {
+    o = o || {}; var kind = o.rain ? 'rain' : o.day ? 'day' : 'night', pic = 'place-' + kind + (Math.min(screen.width, screen.height) > 620 ? '' : '-m'), ok = S.shot(pic, api.redraw) && S.hasGL(), f = cam.at(S.add(cam.eye, [cam.f[0] * 500, cam.f[1] * 500, 0])), hy = f ? f[1] : r.y + r.h * 0.7, slab = S.shot('place-pad', api.redraw), cv = ctx.canvas;
+    if (!ok && S.hasGL()) cv.waits = true;
+    var pad = o.pad == null ? 1.7 : o.pad, L0 = ok ? [S.place(cam, { pic: pic, from: cam.from, turn: cam.turn, half: HALF, hi: HI, lo: LO, c: o.tint || { rain: '#e6e6e6', day: '#f2f0ec', night: '#dcdce6' }[kind], lamp: kind !== 'night' ? null : { c: '#ffe9cc', k: o.lamp == null ? 2.2 : o.lamp, r: 3.4 }, shade: o.rain ? 0.72 : o.day ? 0.5 : 0.35 })] : [];
+    if (pad) L0.push({ id: 'pad', m: 'box', M: S.mat([0, 0, 0], S.turn([0, 0, 1], 12), [2 * pad, 2 * pad, 0.1]), k: 9, pic: 'place-pad', c: '#80807c', tint: { night: '#c9c4bb', day: '#ffffff', rain: '#bfc8d2' }[kind], r: 0.95 });
+    function scene(x) { S.draw(x, { cam: cam, items: L0.concat(items), sun: o.sun || (o.rain ? [-0.25, -0.35, 0.9] : [-0.4, -0.6, 0.62]), shine: 0.2, amb: kind === 'night' ? 0.36 : 0.44, shadow: o.shadow || 5 }); }
+    if (ok) {
+      N.keep(ctx, 'place-' + kind, r, [!!slab, o.sun, o.lamp, o.tint, pad].concat(cam.VP, items.map(function (i) { return i.m + i.M; })), scene, 'map'); return hy;
+    }
+    /* until the photograph has come, and without WebGL: a plain sky and ground. It is a picture too, so that words here keep the colours of the night in the light mode (docs/lesson.md) */
+    var c = SITE[kind]; if (!c) { c = SITE[kind] = document.createElement('canvas'); c.width = 8; c.height = 256; c.ground = 'map'; }
+    var x = c.getContext('2d'), h = K.clamp((hy - r.y) / r.h, 0, 1) * 256; N.sky(x, { x: 0, y: 0, w: 8, h: 256 }, o.day ? 1 : o.rain ? 0.62 : 0.1, Math.max(1, h)); x.fillStyle = o.day ? '#b08d63' : o.rain ? '#4a4038' : '#221c14'; x.fillRect(0, h, 8, 256 - h); ctx.drawImage(c, r.x, r.y, r.w, r.h);
+    if (kind === 'night') S.stars(ctx, cam, { a: 0.5 }); scene(ctx); return hy;
+  };
   /* softens the two sides of the part r of the figure */
   N.fade = function (ctx, r, w) { ctx.save(); ctx.globalCompositeOperation = 'destination-out'; [[r.x, r.x + w], [r.x + r.w, r.x + r.w - w]].forEach(function (a) { var g = ctx.createLinearGradient(a[0], 0, a[1], 0); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(Math.min(a[0], a[1]), r.y, w, r.h); }); ctx.restore(); };
   /* draws only inside the part r of the figure */
@@ -5453,24 +5537,32 @@ window.ApolloKitLand = [
   Campus.sim('t1-window', function (host, api) {
     var C = api.colors, cv = L.canvas(api, 0.62), g = 9.914, t = 0;
     var s = api.slider({ label: 'תדר', min: 6, max: 15, step: 0.002, value: 9.914, format: function (v) { return hz(Math.pow(10, v)); }, onInput: function (v) { g = v; } });
-    var say = L.say(api); api.note('השקיפות של האוויר ישר למעלה, ביום בהיר, מעוגלת. הסרגל של התדר לוגריתמי: כל קפיצה היא פי עשר. אורך הגל בציור מוקטן כדי שייכנס למסך.');
+    var say = L.say(api), view = N.site(api, cv, { yaw: -76, pitch: -5, dist: 15, fov: 42, at: [0, 0, 4.5], upz: 1, min: -7, max: 30 }); api.note('השקיפות של האוויר ישר למעלה, ביום בהיר, מעוגלת. הסרגל של התדר לוגריתמי: כל קפיצה היא פי עשר. הגובה של האוויר ואורך הגל לא בקנה מידה: הוקטנו כדי שייכנסו לציור.');
     api.onState(function (q) { if (q.g != null) { g = q.g; s.set(g); } });
     L.alive(api, function (dt) { t += dt; });
+    /* a wave along a way of points [x, y]; much(u) is how much of it is left there (u: the share of the way), and at the point number bend it is calm */
+    function wave(ctx, way, much, col, len, ph, w, bend) {
+      var l = [0], k, i; for (k = 1; k < way.length; k++) l.push(l[k - 1] + Math.hypot(way[k][0] - way[k - 1][0], way[k][1] - way[k - 1][1])); var all = l[l.length - 1], n = Math.round(all / Math.min(2.4, len / 7)), pts = [];
+      for (i = 0, k = 1; i <= n; i++) { var d = all * i / n; while (k < way.length - 1 && l[k] < d) k++; var p = way[k - 1], q = way[k], v = (d - l[k - 1]) / (l[k] - l[k - 1] || 1), x = (q[0] - p[0]) / (l[k] - l[k - 1] || 1), y = (q[1] - p[1]) / (l[k] - l[k - 1] || 1), m = much(d / all), A = w * 4 * m * Math.min(1, d / 14, (all - d) / 10) * (bend ? 1 - 0.85 * Math.exp(-Math.pow((d - l[bend]) / (5 * w), 2)) : 1) * Math.sin((d / len - ph) * 2 * Math.PI); pts.push([p[0] + (q[0] - p[0]) * v - y * A, p[1] + (q[1] - p[1]) * v + x * A, m]); }
+      ctx.save(); ctx.lineJoin = ctx.lineCap = 'round'; [['rgba(6,11,20,0.55)', w + 3], [col, w]].forEach(function (z) { ctx.strokeStyle = z[0]; ctx.lineWidth = z[1]; for (i = 0; i < n; i += 6) { m = pts[i][2]; if (m < 0.02) continue; ctx.globalAlpha = Math.min(1, 0.15 + m); ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); for (k = 1; k <= 6 && i + k <= n; k++) ctx.lineTo(pts[i + k][0], pts[i + k][1]); ctx.stroke(); } }); ctx.restore();
+    }
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.42, 0.5), A = G[0], R = G[1], sm = L.small(cv), a = air(g), f = Math.pow(10, g), wl = N.C / f * 1e5, y0 = A.y + (sm ? 40 : 96), y1 = A.y + A.h - (sm ? 22 : 54), x = A.x + A.w * 0.5, top = A.y + A.h * (sm ? 0.36 : 0.42);
-      ctx.clearRect(0, 0, cv.w, cv.h); ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip();
-      var cam = S.orbitCam({ x: A.x, y: A.y, w: A.w, h: A.h, dist: 11, yaw: 55, pitch: 6, fov: 34, at: [0, 0, sm ? 2.6 : 2.3] }); S.stars(ctx, cam, { a: 0.6 });
-      var q = ctx.createLinearGradient(0, top, 0, y1); q.addColorStop(0, 'rgba(70,130,220,0)'); q.addColorStop(1, 'rgba(110,170,240,0.55)'); ctx.fillStyle = q; ctx.fillRect(A.x, top, A.w, y1 - top); ctx.fillStyle = '#26402c'; ctx.fillRect(A.x, y1, A.w, A.h);
-      S.draw(ctx, { cam: cam, items: S.sat({ wing: 20, dish: [60, 30] }), sun: [0.35, 0.55, -0.75], shine: 0.5, amb: 0.25 });
-      var len = K.clamp(6 + 30 * (15 - g) / 9, 7, 34), col = g < 9 ? C.d : g < 12 ? C.a : g < 14.55 ? C.b : '#fff3b0', mid = top + (y1 - top) * 0.5, low = g < 7.4;
-      N.ripple(ctx, x, y0, x, low ? top + 14 : mid, col, { len: len, amp: 12, ph: t * 1.1, w: 3 });
-      if (low) { L.pill(ctx, 'חוזר מהאטמוספרה', x, top + 30, C.d, { 'in': A }); }
-      else if (a > 0.03) { ctx.save(); ctx.globalAlpha = 0.15 + 0.85 * a; N.ripple(ctx, x, mid, x, y1, col, { len: len, amp: 12 * a, ph: t * 1.1 - (mid - y0) / len, w: 3 * Math.max(0.3, a) }); ctx.restore(); }
-      else L.pill(ctx, 'נבלע באוויר', x, mid + 16, C.d, { 'in': A });
-      if (!sm) K.text(ctx, 'הקרקע', x, y1 + 26, '#b8d6b0', K.SMALL, 'center', true);
-      /* the station */
-      if (a > 0.03 && !low) { ctx.save(); ctx.strokeStyle = '#e8ebf0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y1 - 12, 17, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke(); ctx.restore(); K.line(ctx, x, y1 + 5, x, y1 + 12, '#e8ebf0', 3); }
-      ctx.restore(); N.fade(ctx, A, sm ? 18 : 40);
+      var ctx = cv.ctx, G = L.split(cv, 0.42, 0.5), A = G[0], R = G[1], sm = L.small(cv), a = air(g), f = Math.pow(10, g), wl = N.C / f * 1e5, low = g < 7.4, k;
+      ctx.clearRect(0, 0, cv.w, cv.h); N.clip(ctx, A, function () {
+        /* the station stands left of the middle, and the words in one column at the right: space, the air, the ground */
+        var tall = A.h > A.w * 1.1, half = 15 * Math.tan((tall ? 46 : 42) * D / 2) * (tall ? 1 : A.w / A.h), aside = half * (A.w < 220 ? 0.44 : A.w < 300 ? 0.34 : 0.24), cam = view(A, { fov: tall ? 46 : 42, at: [aside * Math.cos(14 * D), aside * Math.sin(14 * D), tall ? 5.6 : 4.5] }), st = N.station(14, 90, 1.25), hy = N.stand(ctx, A, cam, st, api, { day: true, pad: 1.7 }), foc = cam.at(st.focus), x = foc ? foc[0] : A.x + A.w / 2, y1 = foc ? foc[1] : hy, sky = hy - A.y, top = A.y + sky * 0.42, y0 = A.y + (sm ? 25 : 58);
+        /* above the air the sky is black, by day too */
+        var q = ctx.createLinearGradient(0, A.y, 0, A.y + sky * 0.86); q.addColorStop(0, 'rgba(2,4,11,1)'); q.addColorStop(0.36, 'rgba(3,7,20,0.96)'); q.addColorStop(0.6, 'rgba(8,24,62,0.62)'); q.addColorStop(1, 'rgba(20,60,130,0)'); ctx.fillStyle = q; ctx.fillRect(A.x, A.y, A.w, sky * 0.86);
+        ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, sky * 0.42); ctx.clip(); S.stars(ctx, cam, { a: 0.7 }); ctx.restore();
+        var len = K.clamp(6 + 30 * (15 - g) / 9, 7, 34) * (sm ? 0.62 : 1), col = g < 9 ? C.d : g < 12 ? C.a : g < 14.55 ? C.b : '#fff3b0', b = sm ? 104 : 190, from = y0 + b * 0.09, back = top + (hy - top) * (sm ? 0.42 : 0.16);
+        /* a long wave is turned back in the high air, as by a mirror: up at the angle it came down; the rest goes on to the ground */
+        if (low) { var h0 = back - from, h1 = back - A.y - 6, v = Math.min(1, (x - A.x - 16) / (h0 + h1)), r = Math.min(h0, h1) * 0.4, x0 = x - h0 * v, way = [[x, from]]; for (k = 0; k <= 8; k++) { var w = k / 8, p = (1 - w) * (1 - w), n = w * w; way.push([x0 + r * v * (p - n), back - r * (p + n)]); } way.push([x0 - h1 * v, back - h1]); wave(ctx, way, function (u) { return (1 - a) * (u < 0.6 ? 1 : 1.45 - u * 0.75); }, col, len, t * 1.1, sm ? 2.2 : 3, 5); }
+        if (!low || a > 0.03) wave(ctx, [[x, from], [x, y1]], function (u) { var y = (from + u * (y1 - from) - top) / (y1 - top); return low ? a : y <= 0 ? 1 : Math.pow(Math.max(a, 1e-4), y * y * (3 - 2 * y)); }, col, len, t * 1.1, sm ? 2.2 : 3);
+        N.keep(ctx, 'sat', { x: x - b / 2, y: y0 - b / 2, w: b, h: b }, [], function (p) { S.draw(p, { cam: S.orbitCam({ x: x - b / 2, y: y0 - b / 2, w: b, h: b, dist: 9.5, yaw: 24, pitch: 6, fov: 34, at: [0, 0, 0] }), items: S.sat({ wing: -62, dish: [60, 30] }), sun: [0.75, 0.25, -0.6], shine: 0.5, amb: 0.3, shadow: 0 }); });
+        var rx = A.x + A.w - (A.w < 300 ? 8 : sm ? 22 : 44), lost = a <= 0.03;
+        L.pill(ctx, 'החלל', rx, A.y + (sm ? 20 : 58), C.text, { align: 'right' }); L.pill(ctx, low ? (lost ? 'חוזר מהאטמוספרה' : 'חלק חוזר מהאטמוספרה') : lost ? 'נבלע באוויר' : 'האוויר', rx, low ? back : top + (hy - top) * 0.42, low || lost ? C.d : C.a, { align: 'right' });
+        if (!lost) L.pill(ctx, 'מגיע לקרקע: ' + K.fmt(a * 100, 0) + '%', rx, Math.max(hy + 16, y1), a > 0.6 ? C.c : C.b, { align: 'right', 'in': A });
+      }); N.fade(ctx, A, sm ? 14 : 30);
       var P = L.graph(ctx, { x: R.x + 4, y: R.y + (sm ? 2 : 34), w: R.w - 14, h: sm ? R.h - 4 : R.h * 0.58 }, { x: [6, 15], y: [0, 1], xt: sm ? [6, 9, 12, 15] : [6, 7, 8, 9, 10, 11, 12, 13, 14, 15], yt: [0, 0.5, 1], fx: function (v) { return { 6: '1 MHz', 7: '10', 8: '100', 9: '1 GHz', 10: '10', 11: '100', 12: '1 THz', 13: '10', 14: '100', 15: '1000' }[v]; }, fy: function (v) { return v * 100 + '%'; }, yn: sm ? null : 'כמה מהגל מגיע לקרקע', xn: sm ? null : 'תדר', pad: [44, sm ? 8 : 26, 12, sm ? 20 : 38] }, C);
       var pts = L.trace(P, air, 6, 15, 300); L.area(ctx, pts, P.y1, 'rgba(120,184,250,0.22)'); L.curve(ctx, pts, C.a, 2);
       [[8.75, 'חלון הרדיו', C.a], [14.62, 'האור', '#fff3b0'], [12.5, 'אדי מים בולעים', C.muted]].forEach(function (z, i) { if (sm && i === 2) return; L.pill(ctx, z[1], P.X(z[0]), i === 2 ? P.Y(0.2) : P.Y(sm ? 0.35 : 0.5), z[2], { 'in': { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 }, h: 20 }); });
@@ -5745,22 +5837,21 @@ window.ApolloKitLand = [
     var s = api.slider({ label: 'גובה מעל האופק', min: 0, max: 90, step: 1, value: 40, digits: 0, unit: '°', onInput: function (v) { el = v; } });
     var c = api.choice({ label: 'המקלט', options: [{ value: 'room', label: 'פשוט' }, { value: 'good', label: 'רגיש' }, { value: 'cold', label: 'מקורר בהליום' }], value: 'good', onChange: function (v) { own = v; } });
     var u = api.toggle({ label: 'השמש מאחורי הלוויין', value: false, onChange: function (v) { sun = v; } });
-    var say = L.say(api), view = L.view(api, cv, { yaw: -74, pitch: 8, dist: 9.2, fov: 36, at: [0.5, 0, 1.75], upz: 1, min: 2, max: 60 });
+    var say = L.say(api), view = N.site(api, cv, { yaw: -74, pitch: -6, dist: 9.2, fov: 46, at: [0.9, 0, 2.9], upz: 1, min: -8, max: 34 });
     api.note('האות בציור קבוע, וחזק כמו הרעש של 100 מעלות קלווין. במציאות גם האות משתנה עם המרחק. הטמפרטורה כאן היא דרך לומר כמה רעש יש, ולא החום של הצלחת.');
     api.onState(function (q) { if (q.el != null) { el = q.el; s.set(el); } if (q.own) { own = q.own; c.set(own); } if (q.sun != null) { sun = q.sun; u.set(sun); } });
     L.alive(api, function (dt) { t += dt; });
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.5, 0.52), A = G[0], R = G[1], sm = L.small(cv), cam = view(A), sky = 3 + 278 * (1 - N.un(-0.05 / Math.sin(Math.max(el, 3) * D))), gr = 30 * Math.exp(-el / 9) + (el < 3 ? 110 : 0), T = OWN[own] + sky + gr + (sun ? 9000 : 0), st = N.station(0, el, 1), k;
+      var ctx = cv.ctx, G = L.split(cv, 0.5, 0.52), A = G[0], R = G[1], sm = L.small(cv), cam = view(A, A.h > A.w ? { fov: 58, at: [1.35, 0, 3.1] } : null), sky = 3 + 278 * (1 - N.un(-0.05 / Math.sin(Math.max(el, 3) * D))), gr = 30 * Math.exp(-el / 9) + (el < 3 ? 110 : 0), T = OWN[own] + sky + gr + (sun ? 9000 : 0), st = N.station(0, el, 1), k;
       ctx.clearRect(0, 0, cv.w, cv.h);
       N.clip(ctx, A, function () {
-        var hz = cam.at([200, 0, 0]), hy = hz ? hz[1] : A.y + A.h * 0.7; N.sky(ctx, { x: A.x, y: A.y, w: A.w, h: A.h }, 0.12, hy); S.stars(ctx, cam, { a: 0.55 }); ctx.fillStyle = '#18221f'; ctx.fillRect(A.x, hy, A.w, A.h); var g = ctx.createLinearGradient(0, hy - 26, 0, hy + 4); g.addColorStop(0, 'rgba(255,150,80,0)'); g.addColorStop(1, 'rgba(255,150,80,0.32)'); ctx.fillStyle = g; ctx.fillRect(A.x, hy - 26, A.w, 30);
+        var hy = N.stand(ctx, A, cam, st, api, { day: sun, sun: sun ? [Math.cos(el * D), -0.45, Math.max(0.22, Math.sin(el * D))] : null, pad: 1.45 });
         /* what it looks at */
-        var dir = [Math.cos(el * D), 0, Math.sin(el * D)], f = st.focus, far = S.add(f, dir, 5.2), a = cam.at(f), b = cam.at(far); if (sun) S.sun(ctx, cam, dir, sm ? 9 : 14);
-        S.draw(ctx, { cam: cam, items: [N.land(150, '#1d2a24')].concat(st), sun: [-0.4, -0.6, 0.62], shine: 0.2, amb: 0.42 });
-        if (a && b) { var side = [], w = 0.17; [-1, 1].forEach(function (z) { side.push(cam.at(S.add(f, S.add(S.scale(dir, 5.6), [-dir[2], 0, dir[0]], z * w * 5.6)))); }); N.cone(ctx, a, [side[0], cam.at(S.add(f, dir, 5.7)), side[1]], sun ? '255,220,120' : '150,210,255', 0.7); if (b[1] < hy - 8) { S.draw(ctx, { cam: cam, items: S.move(S.sat({ wing: 10 }), far, S.turn([0, 1, 0], 90 + el), 0.32), sun: [-0.4, -0.6, 0.62], shine: 0.4, amb: 0.4, shadow: 0 }); } }
+        var dir = [Math.cos(el * D), 0, Math.sin(el * D)], f = st.focus, way = 5.2, far, b, a = cam.at(f); do { far = S.add(f, dir, way); b = cam.at(far); way -= 0.2; } while (way > 2 && b && (b[1] < A.y + (sm ? 22 : 40) || b[0] > A.x + A.w - (sm ? 34 : 56))); var low = !b || b[1] > hy - (sm ? 14 : 24); if (low) way = 13; if (sun && a) { var e1 = cam.at(S.add(f, dir, 4)), xs = A.x + A.w - (sm ? 26 : 40), ps = low && e1 ? [xs, a[1] + (e1[1] - a[1]) * (xs - a[0]) / Math.max(1, e1[0] - a[0])] : b; if (ps) S.sun(ctx, cam, cam.ray(ps[0] + (low ? 0 : sm ? 9 : 16), ps[1] - (low ? 0 : sm ? 8 : 14)), sm ? 11 : 17); }
+        if (a && b) { var side = [], w = 0.17; [-1, 1].forEach(function (z) { side.push(cam.at(S.add(f, S.add(S.scale(dir, way + 0.6), [-dir[2], 0, dir[0]], z * w * (way + 0.6))))); }); N.cone(ctx, a, [side[0], cam.at(S.add(f, dir, way + 0.7)), side[1]], sun ? '255,220,120' : '150,210,255', 0.7); if (!low) { far = S.add(f, dir, way + 0.2); var c0 = cam.at(far), m = cam.px(far, 1.3); if (c0) N.keep(ctx, 'sat', { x: c0[0] - m, y: c0[1] - m, w: 2 * m, h: 2 * m }, [el, way].concat(cam.VP), function (p) { S.draw(p, { cam: cam, items: S.move(S.sat({ wing: 58 }), far, S.mul(S.turn([0, 1, 0], 90 + el), S.turn([0, 0, 1], 62)), 0.36), sun: [-0.4, -0.6, 0.62], shine: 0.4, amb: 0.4, shadow: 0 }); }); } }
         /* waves from the warm ground */
         for (k = 0; k < 4; k++) { var P0 = cam.at([1.6 + k * 0.8, -0.4 + k * 0.25, 0.02]), P1 = cam.at(S.add(f, [0.15, 0, -0.1])), q = K.clamp((26 - el) / 26, 0, 1); if (q && P0 && P1) { ctx.save(); ctx.globalAlpha = q; N.ripple(ctx, P0[0], P0[1], P0[0] + (P1[0] - P0[0]) * 0.72, P0[1] + (P1[1] - P0[1]) * 0.72, C.b, { len: 13, amp: 4, w: 1.8, ph: t * 1.4 + k * 0.3 }); ctx.restore(); } }
-        if (el < 26) L.pill(ctx, 'הקרקע חמה, והיא משדרת', A.x + A.w * 0.62, A.y + A.h - 16, C.b, { 'in': A, h: 20 });
+        if (el < 26) L.pill(ctx, sm ? 'הקרקע חמה ומשדרת' : 'הקרקע חמה, והיא משדרת', A.x + (sm ? 14 : 24), A.y + A.h - (sm ? 14 : 22), C.b, { 'in': A, h: 20, align: 'left' });
       }); N.fade(ctx, A, sm ? 12 : 30);
       /* the trace: a message under the noise */
       var x0 = R.x + (sm ? 12 : 26), W = R.w - (sm ? 24 : 46), y = R.y + (sm ? 60 : R.h * 0.29), H = sm ? 24 : R.h * 0.115, sg = Math.sqrt(T / 100) * 0.62, M = [1, 1, -1, 1, -1, -1, 1, -1], pts = [], n = 260, nf = Math.floor(t * 14);
@@ -5907,7 +5998,7 @@ window.ApolloKitLand = [
       S.stars(ctx, S.orbitCam({ x: 0, y: 0, w: W * 0.6, h: top, yaw: 20, pitch: 5, dist: 5, fov: 40, at: [0, 0, 0] }), { a: 0.5 });
       if (wet) { ctx.save(); ctx.strokeStyle = 'rgba(200,220,245,0.5)'; ctx.lineWidth = 1; ctx.beginPath(); for (k = 0; k < 60; k++) { var rx = W * 0.72 + L.rnd(k, 1) * W * 0.28, ry = ((L.rnd(k, 2) + t * 1.8) % 1) * top; ctx.moveTo(rx, ry); ctx.lineTo(rx - 3, ry + 11); } ctx.stroke(); ctx.restore(); }
       var x0 = bw * 0.62, x1 = W - bw * 0.62, yy = top * 0.46; for (k = 0; k < 3; k++) N.ripple(ctx, x0, yy + (k - 1) * top * 0.1, x1, yy + (k - 1) * top * 0.1 + top * 0.04, how === 'wide' ? C.b : C.a, { len: sm ? 16 : 24, amp: (sm ? 5 : 8) * K.clamp(0.45 + q.out / 60, 0.4, 1.1), w: 2, ph: t * 1.3, fade: 0.12 });
-      S.draw(ctx, { cam: ca, items: S.sat({ wing: 20, dish: [0, 78], hide: how === 'wide' ? { dish: 1 } : null }), sun: [0.35, 0.55, 0.3], shine: 0.5, amb: 0.35 }); S.draw(ctx, { cam: cb, items: st, sun: [-0.4, -0.7, 0.6], shine: 0.2, amb: 0.5 });
+      N.keep(ctx, 'sat', { x: 0, y: 0, w: bw, h: top }, [how], function (p) { S.draw(p, { cam: ca, items: S.sat({ wing: 20, dish: [0, 78], hide: how === 'wide' ? { dish: 1 } : null }), sun: [0.35, 0.55, 0.3], shine: 0.5, amb: 0.35 }); }); N.keep(ctx, 'station', { x: W - bw, y: 0, w: bw, h: top }, [Math.min(el, 40)], function (p) { S.draw(p, { cam: cb, items: st, sun: [-0.4, -0.7, 0.6], shine: 0.2, amb: 0.5 }); });
       /* the ledger */
       var P = L.graph(ctx, { x: 0, y: top + (sm ? 2 : 8), w: W, h: cv.h - top - (sm ? 2 : 8) }, { x: [0, 1], y: [-178, 45], yt: [0, -50, -100, -150], fy: function (v) { return { 0: '1 W', '-50': '10 µW', '-100': '0.1 nW', '-150': '1 fW' }[v]; }, pad: [sm ? 50 : 62, 8, 8, sm ? 34 : 44] }, C);
       var n = 7.6, cw = (P.x1 - P.x0) / n, tight = sm || cw < 80, steps = [['משדר', q.p, 0], ['אנטנה', q.g, 1], ['המרחק', -q.path, 2], ['גשם', -q.rain, 3], [tight ? 'הפסדים' : 'הפסדים קטנים', -q.small, 4], [tight ? 'תחנה' : 'צלחת התחנה', q.G, 5]], lv = 0, nb = q.n0 + N.db(400e6), need = nb + N.NEED;
@@ -5930,27 +6021,26 @@ window.ApolloKitLand = [
     var r = api.choice({ label: 'הקצב', options: [{ value: 'one', label: 'קבוע' }, { value: 'many', label: 'משתנה' }], value: 'one', onChange: function (v) { rate = v; } });
     var c = api.choice({ label: 'האנטנה', options: [{ value: 'wide', label: 'רחבה' }, { value: 'dish', label: 'צלחת' }], value: 'wide', onChange: function (v) { how = v; } });
     api.button('מעבר שלם', function () { if (L.STILL) { at = 0; return; } at = -N.half(max, 10); run = true; });
-    var say = L.say(api), view = L.view(api, cv, { yaw: -60, pitch: 12, dist: 21, fov: 44, at: [0, 0, 3.8], upz: 1, min: 2, max: 60 });
+    var say = L.say(api), view = N.site(api, cv, { yaw: -76, pitch: -5, dist: 14, fov: 42, at: [0, 0, 3.2], upz: 1, min: -7, max: 34 });
     api.note('משדר של 10 ואט, 229 מיליון סמלים בשנייה, ומעל כל סף נשארים 3 דציבלים של רזרבה. הקשר נחשב מעל 10 מעלות.');
     api.onState(function (q) { run = false; if (q.max) { max = q.max; s.set(max); } if (q.rate) { rate = q.rate; r.set(rate); } if (q.how) { how = q.how; c.set(how); } if (q.at != null) at = q.at; });
     L.alive(api, function (dt) { if (!run) return false; at += dt * 75; if (at > N.half(max, 10)) { at = N.half(max, 10); run = false; } });
     function level(z) { var q = N.pass(max, z); return N.link(Object.assign({ p: 10, el: q.el, d: q.d }, anti(how))).c - N.db(SYM); }
     function mode(e) { var m = -1, k; for (k = 0; k < (rate === 'one' ? 1 : 4); k++) if (e >= MODES[k][1] + SPARE) m = k; return m; }
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.44, 0.46), A = G[0], R = G[1], sm = L.small(cv), cam = view(A), H = N.half(max, 10), z, k, sum = 0, on = 0; at = K.clamp(at, -H, H);
+      var ctx = cv.ctx, G = L.split(cv, 0.44, 0.46), A = G[0], R = G[1], sm = L.small(cv), cam = view(A, { fov: A.h > A.w ? 66 : Math.max(42, 2 * Math.atan(0.65 * A.h / A.w) / D) }), H = N.half(max, 10), z, k, sum = 0, on = 0; at = K.clamp(at, -H, H);
       for (z = -H; z < H; z += 2) { k = mode(level(z)); if (k >= 0) { sum += MODES[k][0] * 2; on += 2; } }
       ctx.clearRect(0, 0, cv.w, cv.h); var now = N.pass(max, at), e = level(at), m = mode(e);
       N.clip(ctx, A, function () {
-        var hz = cam.at([400, 0, 0]), hy = hz ? hz[1] : A.y + A.h * 0.8; N.sky(ctx, A, 0.1, hy); S.stars(ctx, cam, { a: 0.6 }); ctx.fillStyle = '#141d1c'; ctx.fillRect(A.x, hy, A.w, A.h);
-        S.draw(ctx, { cam: cam, items: [N.land(300, '#1a2622')].concat(N.station(now.az, now.el, 1.15)), sun: [-0.4, -0.6, 0.62], shine: 0.2, amb: 0.42 });
+        N.stand(ctx, A, cam, N.station(now.az, now.el, 1.15), api, { pad: 1.7 });
         var RR = 7.6, last = null; for (z = -H; z <= H; z += 8) { var q = N.pass(max, z), p3 = cam.at(S.scale(q.p, RR)), mm = mode(level(z)); if (last && p3) K.line(ctx, last[0], last[1], p3[0], p3[1], mm < 0 ? 'rgba(255,130,150,0.55)' : MODES[mm][2], mm < 0 ? 2 : 4); last = p3; }
-        var a = cam.at([0, 0, 1.5]), b = cam.at(S.scale(now.p, RR)); if (a && b) { K.line(ctx, a[0], a[1], b[0], b[1], m < 0 ? 'rgba(255,130,150,0.6)' : MODES[m][2], 1.6, [5, 5]); S.draw(ctx, { cam: cam, items: S.move(S.sat({ wing: 15 }), S.scale(now.p, RR), S.turn([0, 1, 0], 180), 0.36), sun: [-0.4, -0.6, 0.62], shine: 0.4, amb: 0.45, shadow: 0 }); }
+        var a = cam.at([0, 0, 1.5]), b = cam.at(S.scale(now.p, RR)); if (a && b) { K.line(ctx, a[0], a[1], b[0], b[1], m < 0 ? 'rgba(255,130,150,0.6)' : MODES[m][2], 1.6, [5, 5]); S.draw(ctx, { cam: cam, items: S.move(S.sat({ wing: 58 }), S.scale(now.p, RR), S.mul(S.turn([0, 0, 1], 62), S.turn([1, 0, 0], 180)), sm ? 0.6 : 0.52), sun: [-0.4, -0.6, 0.62], shine: 0.4, amb: 0.45, shadow: 0 }); }
       }); N.fade(ctx, A, sm ? 12 : 30);
       var P = L.graph(ctx, { x: R.x, y: R.y + (sm ? 2 : 24), w: R.w - 6, h: R.h * (sm ? 1 : 0.7) - (sm ? 4 : 24) }, { x: [-300, 300], y: [0, 40], xt: sm ? [-240, 0, 240] : [-240, -120, 0, 120, 240], yt: [0, 10, 20, 30], xn: sm ? null : 'שניות מהרגע הגבוה ביותר', yn: sm ? null : 'האות מעל הרעש לכל סמל, בדציבלים', pad: sm ? [30, 8, 10, 22] : null }, C);
       for (z = -H; z < H; z += 2) { k = mode(level(z)); if (k >= 0) L.rect(ctx, P.X(z), P.Y(0) - (P.Y(0) - P.y0) * MODES[k][0] / 1700, P.X(z + 2) - P.X(z) + 0.7, (P.Y(0) - P.y0) * MODES[k][0] / 1700, MODES[k][2] + '88'); }
       MODES.forEach(function (q, i) { if (rate === 'one' && i) return; var y = P.Y(q[1] + SPARE); K.line(ctx, P.x0, y, P.x1, y, q[2], 1.2, [5, 4]); if (!sm) K.text(ctx, String(q[0]), P.x1 - 3, y - 7, q[2], K.NUMS, 'right'); });
       var pts = []; for (z = -H; z <= H; z += 6) pts.push([P.X(z), P.Y(level(z))]); L.curve(ctx, pts, C.text, 2.6); K.line(ctx, P.X(at), P.y0, P.X(at), P.y1, 'rgba(255,255,255,0.4)', 1); K.dot(ctx, P.X(at), P.Y(e), 6, C.you);
-      var txt = 'במעבר: ' + K.fmt(sum / 1000, 0) + ' ג\'יגה-ביט'; if (sm) L.pill(ctx, txt, P.x0 + 6, P.y0 + 13, C.you, { align: 'left', h: 21 });
+      var txt = 'במעבר: ' + K.fmt(sum / 1000, 0) + ' ג\'יגה-ביט'; if (sm) L.pill(ctx, txt, (P.x0 + P.x1) / 2, P.y1 - 15, C.you, { h: 21 });
       else { var y0 = R.y + R.h * 0.7 + 22; L.rows(ctx, R.x + 30, y0, R.w - 62, [['הקצב עכשיו', m < 0 ? 'אין קשר' : N.rate(MODES[m][0] * 1e6), m < 0 ? C.d : MODES[m][2]], ['דקות של שידור', K.fmt(on / 60, 1), C.text], ['סך הכול במעבר', K.fmt(sum / 1000, 0) + ' ג\'יגה-ביט', C.you]], C, 27); }
       say('מעבר שמגיע עד ' + max + ' מעלות, קצב ' + (rate === 'one' ? 'קבוע' : 'משתנה') + ': <b>' + K.fmt(sum / 1000, 0) + ' ג\'יגה-ביט</b> ב-' + K.fmt(on / 60, 1) + ' דקות של שידור.');
     });
@@ -5963,7 +6053,7 @@ window.ApolloKitLand = [
     var C = api.colors, cv = L.canvas(api, 0.6), R0 = 25, f = 8.2, t = 0;
     var s = api.slider({ label: 'גשם', min: 0, max: 100, step: 1, value: 25, digits: 0, unit: ' מ"מ בשעה', onInput: function (v) { R0 = v; } });
     var c = api.choice({ label: 'תדר', options: [{ value: '2.2', label: '2.2 ג\'יגה-הרץ' }, { value: '8.2', label: '8.2 ג\'יגה-הרץ' }, { value: '26', label: '26 ג\'יגה-הרץ' }], value: '8.2', onChange: function (v) { f = +v; } });
-    var say = L.say(api), view = L.view(api, cv, { yaw: -78, pitch: 5, dist: 10.5, fov: 40, at: [1.5, 0, 2.1], upz: 1, min: 1, max: 40 });
+    var say = L.say(api), view = N.site(api, cv, { yaw: -76, pitch: -5, dist: 10.5, fov: 42, at: [1.5, 0, 2.9], upz: 1, min: -7, max: 34 });
     api.note('הלוויין 10 מעלות מעל האופק, והגובה של ענן הגשם כ-4 ק"מ. צלחת של 30 ס"מ בלוויין, 10 ואט, 400 מגה-ביט בשנייה. לפי מודל הגשם של איגוד הטלקומוניקציה הבין-לאומי. 25 מ"מ בשעה הוא גשם כבד.');
     api.onState(function (q) { if (q.R != null) { R0 = q.R; s.set(R0); } if (q.f) { f = q.f; c.set(String(f)); } });
     L.alive(api, function (dt) { t += dt; });
@@ -5971,13 +6061,13 @@ window.ApolloKitLand = [
       var ctx = cv.ctx, G = L.split(cv, 0.5, 0.5), A = G[0], R = G[1], sm = L.small(cv), cam = view(A), loss = N.rain(R0, 10, f), q = N.link({ p: 10, m: 0.3, el: 10, f: f, R: R0 }), k, wet = K.clamp(R0 / 60, 0, 1);
       ctx.clearRect(0, 0, cv.w, cv.h);
       N.clip(ctx, A, function () {
-        var hz = cam.at([600, 0, 0]), hy = hz ? hz[1] : A.y + A.h * 0.8, g = ctx.createLinearGradient(0, A.y, 0, hy); g.addColorStop(0, wet > 0.02 ? '#39434f' : '#335f9b'); g.addColorStop(1, wet > 0.02 ? '#77838f' : '#a9c8e6'); ctx.fillStyle = g; ctx.fillRect(A.x, A.y, A.w, A.h); ctx.fillStyle = '#2c3a2c'; ctx.fillRect(A.x, hy, A.w, A.h);
-        S.draw(ctx, { cam: cam, items: [N.land(400, '#33442f')], sun: [-0.4, -0.6, 0.62], shine: 0.1, amb: 0.5 });
-        var st = N.station(0, 22, 1.2), a = cam.at(st.focus), far = S.add(st.focus, st.dir, 9), side = [[-1, 1], [1, 1]].map(function (z) { return cam.at(S.add(far, [-st.dir[2], 0, st.dir[0]], z[0] * 0.75)); });
+        /* the same place, dry and under clouds; the first rain covers the sky little by little */
+        var st = N.station(0, 22, 1.2), cl = K.clamp(R0 / 8, 0, 1); if (cl < 1) N.stand(ctx, A, cam, st, api, { day: true }); if (cl) { ctx.save(); ctx.globalAlpha = cl; N.stand(ctx, A, cam, st, api, { rain: true }); ctx.restore(); }
+        var a = cam.at(st.focus), far = S.add(st.focus, st.dir, 9), side = [[-1, 1], [1, 1]].map(function (z) { return cam.at(S.add(far, [-st.dir[2], 0, st.dir[0]], z[0] * 0.75)); });
         var bright = K.clamp(1 - loss / 26, 0.05, 1); if (a && side[0] && side[1]) { ctx.save(); var gb = ctx.createLinearGradient(a[0], a[1], (side[0][0] + side[1][0]) / 2, (side[0][1] + side[1][1]) / 2); gb.addColorStop(0, 'rgba(255,236,170,' + 0.75 * bright + ')'); gb.addColorStop(0.45, 'rgba(255,236,170,' + 0.5 * Math.sqrt(bright) + ')'); gb.addColorStop(0.8, 'rgba(255,236,170,0.42)'); ctx.fillStyle = gb; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(side[0][0], side[0][1]); ctx.lineTo(side[1][0], side[1][1]); ctx.fill(); ctx.restore(); }
-        if (R0 > 0) { ctx.save(); for (k = 0; k < 34; k++) { var X = A.x + L.rnd(k, 3) * A.w, Y = A.y + A.h * (0.02 + 0.13 * L.rnd(k, 4)), r = A.w * (0.09 + 0.09 * L.rnd(k, 5)), gg = ctx.createRadialGradient(X, Y, 0, X, Y, r); gg.addColorStop(0, 'rgba(' + (120 - 50 * wet) + ',' + (130 - 50 * wet) + ',' + (145 - 50 * wet) + ',0.55)'); gg.addColorStop(1, 'rgba(90,100,115,0)'); ctx.fillStyle = gg; ctx.fillRect(X - r, Y - r, 2 * r, 2 * r); } ctx.strokeStyle = 'rgba(215,228,245,' + (0.25 + 0.35 * wet) + ')'; ctx.lineWidth = 1 + wet * 0.6; ctx.beginPath(); var n = Math.round(30 + 330 * wet); for (k = 0; k < n; k++) { var x = A.x + L.rnd(k, 1) * (A.w + 40), u = (L.rnd(k, 2) + t * (1.1 + 0.5 * L.rnd(k, 6))) % 1, y = A.y + A.h * (0.1 + 0.9 * u); ctx.moveTo(x, y); ctx.lineTo(x - 4 - 3 * wet, y + 10 + 10 * wet); } ctx.stroke(); ctx.restore(); }
-        S.draw(ctx, { cam: cam, items: st, sun: [-0.4, -0.6, 0.62], shine: 0.2, amb: 0.5, shadow: 0 });
-        L.pill(ctx, !R0 ? 'שמיים יבשים' : loss < 0.05 ? 'הגשם כמעט לא מורגש' : 'מגיע פי ' + N.times(N.un(loss)) + ' פחות', A.x + A.w / 2, A.y + A.h - (sm ? 14 : 22), loss < 3 ? C.c : loss < 15 ? C.b : C.d, { 'in': A, font: K.LABEL, h: 25 });
+        if (R0 > 0) { ctx.save(); ctx.fillStyle = 'rgba(150,160,172,' + 0.42 * wet + ')'; ctx.fillRect(A.x, A.y, A.w, A.h); /* three curtains of drops: the far ones are short, slow and faint */
+          [[0.55, 7, 0.9, 0.24, 1.5], [0.3, 14, 1.1, 0.34, 2.1], [0.12, 26, 1.5, 0.42, 3]].forEach(function (z, j) { var n = Math.round((24 + 420 * wet) * z[0]), l = z[1] * (0.75 + 0.5 * wet) * (sm ? 0.75 : 1); ctx.strokeStyle = 'rgba(222,232,246,' + z[3] * (0.7 + 0.5 * wet) + ')'; ctx.lineWidth = z[2]; ctx.beginPath(); for (k = 0; k < n; k++) { var x = A.x + L.rnd(k, 1 + j * 9) * (A.w + 40), y = A.y - l + (A.h + 2 * l) * ((L.rnd(k, 2 + j * 9) + t * z[4] * (0.55 + 0.1 * L.rnd(k, 6))) % 1); ctx.moveTo(x, y); ctx.lineTo(x - l * 0.26, y + l); } ctx.stroke(); }); ctx.restore(); }
+        L.pill(ctx, !R0 ? 'שמיים יבשים' : loss < 0.05 ? 'הגשם כמעט לא מורגש' : 'מגיע פי ' + N.times(N.un(loss)) + ' פחות', sm ? A.x + 10 : A.x + A.w / 2, sm ? A.y + 18 : A.y + A.h - 22, loss < 3 ? C.c : loss < 15 ? C.b : C.d, { 'in': A, font: K.LABEL, h: 25, align: sm ? 'left' : 'center' });
       }); N.fade(ctx, A, sm ? 10 : 26);
       var P = L.graph(ctx, { x: R.x + 2, y: R.y + (sm ? 2 : 26), w: R.w - 12, h: R.h * (sm ? 1 : 0.62) - (sm ? 4 : 26) }, { x: [1, 40], y: [0, 60], xt: [2.2, 8.2, 20, 26, 40].filter(function (v) { return !sm || v !== 20; }), yt: [0, 20, 40, 60], fx: function (v) { return String(v); }, xn: sm ? null : 'תדר, בג\'יגה-הרץ', yn: sm ? null : 'דציבלים שהגשם לוקח', pad: sm ? [32, 8, 10, 22] : null }, C);
       if (R0 > 0) { var pts = L.trace(P, function (x) { var v = N.rain(R0, 10, x); return v > 60 ? null : v; }, 1, 40, 160); L.area(ctx, pts, P.Y(0), 'rgba(120,184,250,0.16)'); L.curve(ctx, pts, C.a, 2.6); } K.line(ctx, P.X(f), P.y0, P.X(f), P.y1, 'rgba(255,255,255,0.35)', 1, [4, 4]); K.dot(ctx, P.X(f), P.Y(Math.min(60, loss)), 6, C.you);
@@ -6072,7 +6162,7 @@ window.ApolloKitLand = [
     var s = api.slider({ label: 'שיא המעבר', min: 15, max: 90, step: 1, value: 50, digits: 0, unit: '°', onInput: function (v) { max = v; } });
     var c = api.choice({ label: 'הצלחת', options: [{ value: 'two', label: 'שני צירים' }, { value: 'three', label: 'עם ציר שלישי' }], value: 'two', onChange: function (v) { ax = v; } });
     api.button('מעבר שלם', function () { if (L.STILL) { at = 4; return; } at = -70; run = true; });
-    var say = L.say(api), view = L.view(api, cv, { yaw: -52, pitch: 13, dist: 11.5, fov: 40, at: [0, 0, 2.2], upz: 1, min: 2, max: 60 });
+    var say = L.say(api), view = N.site(api, cv, { yaw: -76, pitch: -6, dist: 11.5, fov: 42, at: [0, 0, 3.1], upz: 1, min: -8, max: 34 });
     api.note('מנוע הסיבוב של הצלחת מגיע עד 5 מעלות בשנייה. הציר השלישי מטה את כל המגדל ב-7 מעלות הצידה לפני שהמעבר מתחיל. צלחת של 5 מטר מאבדת את האות כשהיא מחמיצה ברבע מעלה.');
     api.onState(function (q) { run = false; if (q.max) { max = q.max; s.set(max); } if (q.ax) { ax = q.ax; c.set(ax); } if (q.at != null) at = q.at; });
     L.alive(api, function (dt) { if (!run) return false; at += dt * 16; if (at > 70) { at = 70; run = false; } });
@@ -6082,16 +6172,15 @@ window.ApolloKitLand = [
       o.at = function (z) { return o.p[K.clamp(Math.round((z + H) / dt), 0, o.p.length - 1)]; }; return cur = o;
     }
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.5, 0.56), A = G[0], R = G[1], sm = L.small(cv), cam = view(A), o = plan(), now = o.at(at), p = N.pass(max, at), RR = 5.6, z, tilt = ax === 'three' ? 7 : 0;
+      var ctx = cv.ctx, G = L.split(cv, 0.5, 0.56), A = G[0], R = G[1], sm = L.small(cv), cam = view(A, { fov: A.h > A.w ? 60 : Math.max(42, 2 * Math.atan(0.56 * A.h / A.w) / D) }), o = plan(), now = o.at(at), p = N.pass(max, at), RR = 5.6, z, tilt = ax === 'three' ? 7 : 0;
       ctx.clearRect(0, 0, cv.w, cv.h);
       N.clip(ctx, A, function () {
-        var hz = cam.at([600, 0, 0]), hy = hz ? hz[1] : A.y + A.h * 0.8; N.sky(ctx, A, 0.14, hy); S.stars(ctx, cam, { a: 0.6 }); ctx.fillStyle = '#18221f'; ctx.fillRect(A.x, hy, A.w, A.h);
         var Q = S.turn([1, 0, 0], tilt), st = N.station(now.az, now.el, 1.5); if (tilt) st = S.move(st, [0, 0, 0], Q); var dir = S.apply(Q, [Math.cos(now.el * D) * Math.cos(now.az * D), Math.cos(now.el * D) * Math.sin(now.az * D), Math.sin(now.el * D)]);
-        S.draw(ctx, { cam: cam, items: [N.land(300, '#1a2622')].concat(st), sun: [-0.4, -0.6, 0.62], shine: 0.2, amb: 0.42 });
+        N.stand(ctx, A, cam, st, api, { pad: 2.1 });
         var last = null; for (z = -o.H; z <= o.H; z += 3) { var P = cam.at(S.scale(N.pass(max, z).p, RR)); if (last && P) K.line(ctx, last[0], last[1], P[0], P[1], o.at(z).ok ? 'rgba(110,230,170,0.75)' : C.d, o.at(z).ok ? 2 : 4); last = P; }
         var a = cam.at([0, 0, 2.2]), b = cam.at(S.scale(p.p, RR)), f = cam.at(S.scale(dir, RR)); if (a && f) { ctx.save(); ctx.globalAlpha = 0.5; K.line(ctx, a[0], a[1], f[0], f[1], now.ok ? C.c : C.d, 7); ctx.restore(); }
-        S.draw(ctx, { cam: cam, items: S.move(S.sat({ wing: 15 }), S.scale(p.p, RR), S.turn([0, 1, 0], 180), 0.3), sun: [-0.4, -0.6, 0.62], shine: 0.4, amb: 0.45, shadow: 0 });
-        L.pill(ctx, now.ok ? 'הצלחת עוקבת' : 'הצלחת מפגרת ב-' + N.n(now.er, 0) + ' מעלות', A.x + A.w / 2, A.y + A.h - (sm ? 14 : 22), now.ok ? C.c : C.d, { 'in': A });
+        S.draw(ctx, { cam: cam, items: S.move(S.sat({ wing: 58 }), S.scale(p.p, RR), S.mul(S.turn([0, 0, 1], 62), S.turn([1, 0, 0], 180)), sm ? 0.42 : 0.36), sun: [-0.4, -0.6, 0.62], shine: 0.4, amb: 0.45, shadow: 0 });
+        L.pill(ctx, now.ok ? 'הצלחת עוקבת' : 'הצלחת מפגרת ' + (now.er < 0.95 ? 'בפחות ממעלה' : now.er < 1.5 ? 'במעלה אחת' : 'ב-' + N.n(now.er, 0) + ' מעלות'), sm ? A.x + 10 : A.x + A.w / 2, sm ? A.y + 16 : A.y + A.h - 22, now.ok ? C.c : C.d, { 'in': A, align: sm ? 'left' : 'center' });
       }); N.fade(ctx, A, sm ? 10 : 26);
       var P = L.graph(ctx, { x: R.x, y: R.y + (sm ? 2 : 26), w: R.w - 8, h: R.h * (sm ? 1 : 0.6) - (sm ? 4 : 26) }, { x: [-70, 70], y: [0, 20], xt: [-60, -30, 0, 30, 60], yt: [0, 5, 10, 15, 20], xn: sm ? null : 'שניות מהרגע הגבוה ביותר', yn: sm ? null : 'כמה מעלות בשנייה צריך להסתובב', pad: sm ? [30, 8, 10, 22] : null }, C), pts = L.trace(P, function (x) { return Math.min(20, o.at(x).v); }, -70, 70, 280);
       for (z = -70; z < 70; z += 0.5) if (!o.at(z).ok) L.rect(ctx, P.X(z), P.y0, P.X(z + 0.5) - P.X(z) + 0.6, P.y1 - P.y0, 'rgba(255,100,130,0.22)'); L.curve(ctx, pts, C.a, 2.6); K.line(ctx, P.x0, P.Y(LIM), P.x1, P.Y(LIM), C.d, 1.6, [6, 5]); L.pill(ctx, 'המנוע: עד 5', P.x0 + 6, P.Y(LIM) - 14, C.d, { align: 'left', h: 19 }); if (Math.abs(at) <= 70) { K.line(ctx, P.X(at), P.y0, P.X(at), P.y1, 'rgba(255,255,255,0.35)', 1); K.dot(ctx, P.X(at), P.Y(Math.min(20, now.v)), 6, C.you); }
@@ -6109,7 +6198,7 @@ window.ApolloKitLand = [
     var s = api.slider({ label: 'זמן במעבר', min: -300, max: 300, step: 5, value: -150, digits: 0, unit: ' שניות', onInput: function (v) { at = v; run = false; hush(); } });
     var m = api.slider({ label: 'שיא המעבר', min: 15, max: 90, step: 1, value: 60, digits: 0, unit: '°', onInput: function (v) { max = v; } });
     api.button('לשמוע את Sputnik 1', listen); api.button('מעבר שלם', function () { hush(); if (L.STILL) { at = 0; s.set(0); return; } at = -300; run = true; heard = 0; });
-    var say = L.say(api); api.note('הגלים בציור הואטו פי עשרות אלפים: במציאות הלוויין איטי מהאור פי 45,000, והשינוי בתדר הוא 22 חלקים ממיליון. הצליל הוא שחזור של מה ששמעו בשנת 1957: 1,500 הרץ בהתחלת המעבר, 500 בסופו.');
+    var say = L.say(api), view = N.site(api, cv, { yaw: -76, pitch: -5, dist: 15, fov: 42, at: [0, 0, 3.7], upz: 1, min: -7, max: 34 }), TO = S.mul(S.turn([0, 0, 1], 62), S.turn([1, 0, 0], 180)); api.note('המרחקים והגלים בציור לא בקנה מידה, והגלים הואטו פי עשרות אלפים: במציאות הלוויין איטי מהאור פי 45,000, והשינוי בתדר הוא 22 חלקים ממיליון. הצליל הוא שחזור של מה ששמעו בשנת 1957: 1,500 הרץ בהתחלת המעבר, 500 בסופו.');
     api.onState(function (q) { hush(); run = false; if (q.at != null) { at = q.at; s.set(at); } if (q.max) { max = q.max; m.set(max); } });
     function hush() { if (ear) { try { ear.o.stop(); } catch (e) { /* it has ended by itself */ } ear = null; } }
     function listen() {
@@ -6119,16 +6208,18 @@ window.ApolloKitLand = [
     }
     L.alive(api, function (dt) { t += dt; if (run) { at += dt * 600 / 9; if (at >= 300) { at = 300; run = false; } s.roll(at); } });
     api.onDraw(function () {
-      var ctx = cv.ctx, sm = L.small(cv), A = { x: 0, y: 0, w: cv.w, h: cv.h * (sm ? 0.56 : 0.54) }, B = { x: 0, y: A.h, w: cv.w, h: cv.h - A.h }, q = N.pass(max, at), kHz = q.v / N.C * N.F * 1e6, k, X = A.x + A.w * (0.5 + at / 300 * 0.4), Y = A.y + A.h * (0.3 + 0.12 * Math.pow(at / 300, 2)), sx = A.x + A.w * 0.5, sy = A.y + A.h * 0.86, lam = sm ? 17 : 23, mv = 0.42;
+      var ctx = cv.ctx, sm = L.small(cv), A = { x: 0, y: 0, w: cv.w, h: cv.h * (sm ? 0.56 : 0.54) }, B = { x: 0, y: A.h, w: cv.w, h: cv.h - A.h }, q = N.pass(max, at), kHz = q.v / N.C * N.F * 1e6, k, cam = view(A), wide = 4.6 * A.w / A.h, lam = 1.05, mv = 0.42;
+      function spot(z) { var u = z / 300, h = 6.1 - 1.9 * u * u; return [wide * u * Math.cos(14 * D), wide * u * Math.sin(14 * D), h]; }
       ctx.clearRect(0, 0, cv.w, cv.h);
       N.clip(ctx, A, function () {
-        N.sky(ctx, A, 0.1, A.y + A.h); var gr = ctx.createRadialGradient(sx, A.y + A.h * 3.9, A.h * 2.9, sx, A.y + A.h * 3.9, A.h * 3.12); gr.addColorStop(0, '#16325c'); gr.addColorStop(0.6, 'rgba(70,130,210,0.35)'); gr.addColorStop(1, 'rgba(70,130,210,0)'); ctx.fillStyle = gr; ctx.fillRect(A.x, A.y, A.w, A.h); ctx.fillStyle = '#1b2b28'; ctx.beginPath(); ctx.arc(sx, A.y + A.h * 3.9, A.h * 2.95, 0, 7); ctx.fill();
-        var dx = 1, n = Math.ceil(A.w * 1.1 / lam), ph = (t * 1.6) % 1; for (k = 0; k < n; k++) { var a = k + ph; if (a < 0.15) continue; ctx.save(); ctx.globalAlpha = 0.75 * Math.pow(1 - a / n, 0.8); K.ring(ctx, X - dx * a * lam * mv, Y, a * lam, C.a, 1.6); ctx.restore(); }
-        var v = q.v / 7, col = v > 0.05 ? '#7fd0ff' : v < -0.05 ? '#ff9a6a' : C.text; K.line(ctx, X, Y, sx, sy, 'rgba(255,255,255,0.25)', 1, [4, 5]);
-        var cam = S.orbitCam({ x: X - 60, y: Y - 60, w: 120, h: 120, yaw: 90, pitch: 10, dist: 9.5, fov: 34, at: [0, 0, 0] }); S.draw(ctx, { cam: cam, items: S.sat({ wing: 20 }), sun: [0.35, 0.7, -0.4], shine: 0.4, amb: 0.4, shadow: 0 }); K.arrow(ctx, X + 26, Y, X + 58, Y, C.you, 2.5);
-        var cs = S.orbitCam({ x: sx - 45, y: sy - 62, w: 90, h: 90, yaw: 90, pitch: 6, dist: 5.8, fov: 34, at: [0, 0, 1], upz: 1 }), ang = Math.atan2(sy - Y, X - sx) / D; S.draw(ctx, { cam: cs, items: N.station(ang > 90 ? 180 : 0, ang > 90 ? 180 - ang : ang, 1), sun: [-0.4, -0.7, 0.6], shine: 0.2, amb: 0.5, shadow: 0 });
+        var p = spot(at), el = Math.atan2(p[2] - 2, Math.hypot(p[0], p[1])) / D, st = N.station(at < 0 ? 194 : 14, el, 1.25); N.stand(ctx, A, cam, st, api, { pad: 1.7 });
+        var c = cam.at(p) || [A.x + A.w / 2, A.y + 40], X = c[0], Y = c[1], foc = cam.at(st.focus) || cam.at([0, 0, 1.5]), foot = cam.at([0, 0, 0]), n = Math.ceil(A.w * 1.1 / cam.px(p, lam)), ph = (t * 1.6) % 1, gap = lam * mv * 300 / wide;
+        ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, (foot ? foot[1] : A.y + A.h) - A.y); ctx.clip();
+        for (k = 0; k < n; k++) { var a = k + ph, o = cam.at(spot(at - a * gap)); if (a < 0.15 || !o) continue; ctx.save(); ctx.globalAlpha = 0.85 * Math.pow(1 - a / n, 0.8); K.ring(ctx, o[0], o[1], cam.px(p, a * lam), C.a, 1.6); ctx.restore(); } ctx.restore();
+        var v = q.v / 7, col = v > 0.05 ? '#7fd0ff' : v < -0.05 ? '#ff9a6a' : C.text; K.line(ctx, X, Y, foc[0], foc[1], 'rgba(255,255,255,0.4)', 1, [4, 5]);
+        var m = cam.px(p, sm ? 3.6 : 2.6); N.keep(ctx, 'sat', { x: X - m, y: Y - m, w: 2 * m, h: 2 * m }, p.concat(cam.VP), function (pen) { S.draw(pen, { cam: cam, items: S.move(S.sat({ wing: 58 }), p, TO, sm ? 1.1 : 0.8), sun: [-0.4, -0.6, 0.62], shine: 0.4, amb: 0.45, shadow: 0 }); }); var to = cam.at(spot(at + 12)); if (to) { var ax = to[0] - X, ay = to[1] - Y, al = Math.hypot(ax, ay) || 1; K.arrow(ctx, X + ax / al * 28, Y + ay / al * 28, X + ax / al * 60, Y + ay / al * 60, C.you, 2.5); }
         L.pill(ctx, v > 0.05 ? 'מתקרב: הגלים צפופים' : v < -0.05 ? 'מתרחק: הגלים מרווחים' : 'לא מתקרב ולא מתרחק', A.x + A.w / 2, A.y + 16, col, { 'in': A }); if (heard === 2) L.pill(ctx, 'הצלילים כבויים. אפשר להדליק אותם בהגדרות.', A.x + A.w / 2, A.y + A.h - 14, C.b, { 'in': A });
-      });
+      }); N.fade(ctx, A, sm ? 12 : 30);
       var P = L.graph(ctx, { x: B.x + (sm ? 0 : B.w * 0.02), y: B.y + (sm ? 4 : 26), w: B.w * (sm ? 1 : 0.6), h: B.h - (sm ? 6 : 26) }, { x: [-300, 300], y: [-200, 200], xt: [-300, -150, 0, 150, 300], yt: [-180, 0, 180], fy: function (x) { return (x > 0 ? '+' : x < 0 ? '\u2212' : '') + Math.abs(x); }, xn: sm ? null : 'שניות מהרגע הגבוה ביותר', yn: sm ? null : 'השינוי בתדר, בקילו-הרץ', pad: sm ? [42, 8, 10, 22] : null }, C);
       K.line(ctx, P.x0, P.Y(0), P.x1, P.Y(0), 'rgba(255,255,255,0.35)', 1); L.curve(ctx, L.trace(P, function (x) { return N.pass(max, x).v / N.C * N.F * 1e6; }, -300, 300, 120), C.a, 2.6); K.line(ctx, P.X(at), P.y0, P.X(at), P.y1, 'rgba(255,255,255,0.3)', 1); K.dot(ctx, P.X(at), P.Y(kHz), 6, C.you);
       if (!sm) L.rows(ctx, B.x + B.w * 0.67, B.y + 42, B.w * 0.31, [['מתקרב בקצב', N.sgn(q.v, 1) + ' ק"מ בשנייה', C.text], ['השינוי בתדר', N.sgn(kHz, 0) + ' קילו-הרץ', C.you], ['המרחק', K.fmt(q.d, 0) + ' ק"מ', C.text]], C, 30);

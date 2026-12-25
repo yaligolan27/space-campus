@@ -55,7 +55,7 @@
     var s = api.slider({ label: 'שיא המעבר', min: 15, max: 90, step: 1, value: 50, digits: 0, unit: '°', onInput: function (v) { max = v; } });
     var c = api.choice({ label: 'הצלחת', options: [{ value: 'two', label: 'שני צירים' }, { value: 'three', label: 'עם ציר שלישי' }], value: 'two', onChange: function (v) { ax = v; } });
     api.button('מעבר שלם', function () { if (L.STILL) { at = 4; return; } at = -70; run = true; });
-    var say = L.say(api), view = L.view(api, cv, { yaw: -52, pitch: 13, dist: 11.5, fov: 40, at: [0, 0, 2.2], upz: 1, min: 2, max: 60 });
+    var say = L.say(api), view = N.site(api, cv, { yaw: -76, pitch: -6, dist: 11.5, fov: 42, at: [0, 0, 3.1], upz: 1, min: -8, max: 34 });
     api.note('מנוע הסיבוב של הצלחת מגיע עד 5 מעלות בשנייה. הציר השלישי מטה את כל המגדל ב-7 מעלות הצידה לפני שהמעבר מתחיל. צלחת של 5 מטר מאבדת את האות כשהיא מחמיצה ברבע מעלה.');
     api.onState(function (q) { run = false; if (q.max) { max = q.max; s.set(max); } if (q.ax) { ax = q.ax; c.set(ax); } if (q.at != null) at = q.at; });
     L.alive(api, function (dt) { if (!run) return false; at += dt * 16; if (at > 70) { at = 70; run = false; } });
@@ -65,16 +65,15 @@
       o.at = function (z) { return o.p[K.clamp(Math.round((z + H) / dt), 0, o.p.length - 1)]; }; return cur = o;
     }
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.5, 0.56), A = G[0], R = G[1], sm = L.small(cv), cam = view(A), o = plan(), now = o.at(at), p = N.pass(max, at), RR = 5.6, z, tilt = ax === 'three' ? 7 : 0;
+      var ctx = cv.ctx, G = L.split(cv, 0.5, 0.56), A = G[0], R = G[1], sm = L.small(cv), cam = view(A, { fov: A.h > A.w ? 60 : Math.max(42, 2 * Math.atan(0.56 * A.h / A.w) / D) }), o = plan(), now = o.at(at), p = N.pass(max, at), RR = 5.6, z, tilt = ax === 'three' ? 7 : 0;
       ctx.clearRect(0, 0, cv.w, cv.h);
       N.clip(ctx, A, function () {
-        var hz = cam.at([600, 0, 0]), hy = hz ? hz[1] : A.y + A.h * 0.8; N.sky(ctx, A, 0.14, hy); S.stars(ctx, cam, { a: 0.6 }); ctx.fillStyle = '#18221f'; ctx.fillRect(A.x, hy, A.w, A.h);
         var Q = S.turn([1, 0, 0], tilt), st = N.station(now.az, now.el, 1.5); if (tilt) st = S.move(st, [0, 0, 0], Q); var dir = S.apply(Q, [Math.cos(now.el * D) * Math.cos(now.az * D), Math.cos(now.el * D) * Math.sin(now.az * D), Math.sin(now.el * D)]);
-        S.draw(ctx, { cam: cam, items: [N.land(300, '#1a2622')].concat(st), sun: [-0.4, -0.6, 0.62], shine: 0.2, amb: 0.42 });
+        N.stand(ctx, A, cam, st, api, { pad: 2.1 });
         var last = null; for (z = -o.H; z <= o.H; z += 3) { var P = cam.at(S.scale(N.pass(max, z).p, RR)); if (last && P) K.line(ctx, last[0], last[1], P[0], P[1], o.at(z).ok ? 'rgba(110,230,170,0.75)' : C.d, o.at(z).ok ? 2 : 4); last = P; }
         var a = cam.at([0, 0, 2.2]), b = cam.at(S.scale(p.p, RR)), f = cam.at(S.scale(dir, RR)); if (a && f) { ctx.save(); ctx.globalAlpha = 0.5; K.line(ctx, a[0], a[1], f[0], f[1], now.ok ? C.c : C.d, 7); ctx.restore(); }
-        S.draw(ctx, { cam: cam, items: S.move(S.sat({ wing: 15 }), S.scale(p.p, RR), S.turn([0, 1, 0], 180), 0.3), sun: [-0.4, -0.6, 0.62], shine: 0.4, amb: 0.45, shadow: 0 });
-        L.pill(ctx, now.ok ? 'הצלחת עוקבת' : 'הצלחת מפגרת ב-' + N.n(now.er, 0) + ' מעלות', A.x + A.w / 2, A.y + A.h - (sm ? 14 : 22), now.ok ? C.c : C.d, { 'in': A });
+        S.draw(ctx, { cam: cam, items: S.move(S.sat({ wing: 58 }), S.scale(p.p, RR), S.mul(S.turn([0, 0, 1], 62), S.turn([1, 0, 0], 180)), sm ? 0.42 : 0.36), sun: [-0.4, -0.6, 0.62], shine: 0.4, amb: 0.45, shadow: 0 });
+        L.pill(ctx, now.ok ? 'הצלחת עוקבת' : 'הצלחת מפגרת ' + (now.er < 0.95 ? 'בפחות ממעלה' : now.er < 1.5 ? 'במעלה אחת' : 'ב-' + N.n(now.er, 0) + ' מעלות'), sm ? A.x + 10 : A.x + A.w / 2, sm ? A.y + 16 : A.y + A.h - 22, now.ok ? C.c : C.d, { 'in': A, align: sm ? 'left' : 'center' });
       }); N.fade(ctx, A, sm ? 10 : 26);
       var P = L.graph(ctx, { x: R.x, y: R.y + (sm ? 2 : 26), w: R.w - 8, h: R.h * (sm ? 1 : 0.6) - (sm ? 4 : 26) }, { x: [-70, 70], y: [0, 20], xt: [-60, -30, 0, 30, 60], yt: [0, 5, 10, 15, 20], xn: sm ? null : 'שניות מהרגע הגבוה ביותר', yn: sm ? null : 'כמה מעלות בשנייה צריך להסתובב', pad: sm ? [30, 8, 10, 22] : null }, C), pts = L.trace(P, function (x) { return Math.min(20, o.at(x).v); }, -70, 70, 280);
       for (z = -70; z < 70; z += 0.5) if (!o.at(z).ok) L.rect(ctx, P.X(z), P.y0, P.X(z + 0.5) - P.X(z) + 0.6, P.y1 - P.y0, 'rgba(255,100,130,0.22)'); L.curve(ctx, pts, C.a, 2.6); K.line(ctx, P.x0, P.Y(LIM), P.x1, P.Y(LIM), C.d, 1.6, [6, 5]); L.pill(ctx, 'המנוע: עד 5', P.x0 + 6, P.Y(LIM) - 14, C.d, { align: 'left', h: 19 }); if (Math.abs(at) <= 70) { K.line(ctx, P.X(at), P.y0, P.X(at), P.y1, 'rgba(255,255,255,0.35)', 1); K.dot(ctx, P.X(at), P.Y(Math.min(20, now.v)), 6, C.you); }
@@ -92,7 +91,7 @@
     var s = api.slider({ label: 'זמן במעבר', min: -300, max: 300, step: 5, value: -150, digits: 0, unit: ' שניות', onInput: function (v) { at = v; run = false; hush(); } });
     var m = api.slider({ label: 'שיא המעבר', min: 15, max: 90, step: 1, value: 60, digits: 0, unit: '°', onInput: function (v) { max = v; } });
     api.button('לשמוע את Sputnik 1', listen); api.button('מעבר שלם', function () { hush(); if (L.STILL) { at = 0; s.set(0); return; } at = -300; run = true; heard = 0; });
-    var say = L.say(api); api.note('הגלים בציור הואטו פי עשרות אלפים: במציאות הלוויין איטי מהאור פי 45,000, והשינוי בתדר הוא 22 חלקים ממיליון. הצליל הוא שחזור של מה ששמעו בשנת 1957: 1,500 הרץ בהתחלת המעבר, 500 בסופו.');
+    var say = L.say(api), view = N.site(api, cv, { yaw: -76, pitch: -5, dist: 15, fov: 42, at: [0, 0, 3.7], upz: 1, min: -7, max: 34 }), TO = S.mul(S.turn([0, 0, 1], 62), S.turn([1, 0, 0], 180)); api.note('המרחקים והגלים בציור לא בקנה מידה, והגלים הואטו פי עשרות אלפים: במציאות הלוויין איטי מהאור פי 45,000, והשינוי בתדר הוא 22 חלקים ממיליון. הצליל הוא שחזור של מה ששמעו בשנת 1957: 1,500 הרץ בהתחלת המעבר, 500 בסופו.');
     api.onState(function (q) { hush(); run = false; if (q.at != null) { at = q.at; s.set(at); } if (q.max) { max = q.max; m.set(max); } });
     function hush() { if (ear) { try { ear.o.stop(); } catch (e) { /* it has ended by itself */ } ear = null; } }
     function listen() {
@@ -102,16 +101,18 @@
     }
     L.alive(api, function (dt) { t += dt; if (run) { at += dt * 600 / 9; if (at >= 300) { at = 300; run = false; } s.roll(at); } });
     api.onDraw(function () {
-      var ctx = cv.ctx, sm = L.small(cv), A = { x: 0, y: 0, w: cv.w, h: cv.h * (sm ? 0.56 : 0.54) }, B = { x: 0, y: A.h, w: cv.w, h: cv.h - A.h }, q = N.pass(max, at), kHz = q.v / N.C * N.F * 1e6, k, X = A.x + A.w * (0.5 + at / 300 * 0.4), Y = A.y + A.h * (0.3 + 0.12 * Math.pow(at / 300, 2)), sx = A.x + A.w * 0.5, sy = A.y + A.h * 0.86, lam = sm ? 17 : 23, mv = 0.42;
+      var ctx = cv.ctx, sm = L.small(cv), A = { x: 0, y: 0, w: cv.w, h: cv.h * (sm ? 0.56 : 0.54) }, B = { x: 0, y: A.h, w: cv.w, h: cv.h - A.h }, q = N.pass(max, at), kHz = q.v / N.C * N.F * 1e6, k, cam = view(A), wide = 4.6 * A.w / A.h, lam = 1.05, mv = 0.42;
+      function spot(z) { var u = z / 300, h = 6.1 - 1.9 * u * u; return [wide * u * Math.cos(14 * D), wide * u * Math.sin(14 * D), h]; }
       ctx.clearRect(0, 0, cv.w, cv.h);
       N.clip(ctx, A, function () {
-        N.sky(ctx, A, 0.1, A.y + A.h); var gr = ctx.createRadialGradient(sx, A.y + A.h * 3.9, A.h * 2.9, sx, A.y + A.h * 3.9, A.h * 3.12); gr.addColorStop(0, '#16325c'); gr.addColorStop(0.6, 'rgba(70,130,210,0.35)'); gr.addColorStop(1, 'rgba(70,130,210,0)'); ctx.fillStyle = gr; ctx.fillRect(A.x, A.y, A.w, A.h); ctx.fillStyle = '#1b2b28'; ctx.beginPath(); ctx.arc(sx, A.y + A.h * 3.9, A.h * 2.95, 0, 7); ctx.fill();
-        var dx = 1, n = Math.ceil(A.w * 1.1 / lam), ph = (t * 1.6) % 1; for (k = 0; k < n; k++) { var a = k + ph; if (a < 0.15) continue; ctx.save(); ctx.globalAlpha = 0.75 * Math.pow(1 - a / n, 0.8); K.ring(ctx, X - dx * a * lam * mv, Y, a * lam, C.a, 1.6); ctx.restore(); }
-        var v = q.v / 7, col = v > 0.05 ? '#7fd0ff' : v < -0.05 ? '#ff9a6a' : C.text; K.line(ctx, X, Y, sx, sy, 'rgba(255,255,255,0.25)', 1, [4, 5]);
-        var cam = S.orbitCam({ x: X - 60, y: Y - 60, w: 120, h: 120, yaw: 90, pitch: 10, dist: 9.5, fov: 34, at: [0, 0, 0] }); S.draw(ctx, { cam: cam, items: S.sat({ wing: 20 }), sun: [0.35, 0.7, -0.4], shine: 0.4, amb: 0.4, shadow: 0 }); K.arrow(ctx, X + 26, Y, X + 58, Y, C.you, 2.5);
-        var cs = S.orbitCam({ x: sx - 45, y: sy - 62, w: 90, h: 90, yaw: 90, pitch: 6, dist: 5.8, fov: 34, at: [0, 0, 1], upz: 1 }), ang = Math.atan2(sy - Y, X - sx) / D; S.draw(ctx, { cam: cs, items: N.station(ang > 90 ? 180 : 0, ang > 90 ? 180 - ang : ang, 1), sun: [-0.4, -0.7, 0.6], shine: 0.2, amb: 0.5, shadow: 0 });
+        var p = spot(at), el = Math.atan2(p[2] - 2, Math.hypot(p[0], p[1])) / D, st = N.station(at < 0 ? 194 : 14, el, 1.25); N.stand(ctx, A, cam, st, api, { pad: 1.7 });
+        var c = cam.at(p) || [A.x + A.w / 2, A.y + 40], X = c[0], Y = c[1], foc = cam.at(st.focus) || cam.at([0, 0, 1.5]), foot = cam.at([0, 0, 0]), n = Math.ceil(A.w * 1.1 / cam.px(p, lam)), ph = (t * 1.6) % 1, gap = lam * mv * 300 / wide;
+        ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, (foot ? foot[1] : A.y + A.h) - A.y); ctx.clip();
+        for (k = 0; k < n; k++) { var a = k + ph, o = cam.at(spot(at - a * gap)); if (a < 0.15 || !o) continue; ctx.save(); ctx.globalAlpha = 0.85 * Math.pow(1 - a / n, 0.8); K.ring(ctx, o[0], o[1], cam.px(p, a * lam), C.a, 1.6); ctx.restore(); } ctx.restore();
+        var v = q.v / 7, col = v > 0.05 ? '#7fd0ff' : v < -0.05 ? '#ff9a6a' : C.text; K.line(ctx, X, Y, foc[0], foc[1], 'rgba(255,255,255,0.4)', 1, [4, 5]);
+        var m = cam.px(p, sm ? 3.6 : 2.6); N.keep(ctx, 'sat', { x: X - m, y: Y - m, w: 2 * m, h: 2 * m }, p.concat(cam.VP), function (pen) { S.draw(pen, { cam: cam, items: S.move(S.sat({ wing: 58 }), p, TO, sm ? 1.1 : 0.8), sun: [-0.4, -0.6, 0.62], shine: 0.4, amb: 0.45, shadow: 0 }); }); var to = cam.at(spot(at + 12)); if (to) { var ax = to[0] - X, ay = to[1] - Y, al = Math.hypot(ax, ay) || 1; K.arrow(ctx, X + ax / al * 28, Y + ay / al * 28, X + ax / al * 60, Y + ay / al * 60, C.you, 2.5); }
         L.pill(ctx, v > 0.05 ? 'מתקרב: הגלים צפופים' : v < -0.05 ? 'מתרחק: הגלים מרווחים' : 'לא מתקרב ולא מתרחק', A.x + A.w / 2, A.y + 16, col, { 'in': A }); if (heard === 2) L.pill(ctx, 'הצלילים כבויים. אפשר להדליק אותם בהגדרות.', A.x + A.w / 2, A.y + A.h - 14, C.b, { 'in': A });
-      });
+      }); N.fade(ctx, A, sm ? 12 : 30);
       var P = L.graph(ctx, { x: B.x + (sm ? 0 : B.w * 0.02), y: B.y + (sm ? 4 : 26), w: B.w * (sm ? 1 : 0.6), h: B.h - (sm ? 6 : 26) }, { x: [-300, 300], y: [-200, 200], xt: [-300, -150, 0, 150, 300], yt: [-180, 0, 180], fy: function (x) { return (x > 0 ? '+' : x < 0 ? '\u2212' : '') + Math.abs(x); }, xn: sm ? null : 'שניות מהרגע הגבוה ביותר', yn: sm ? null : 'השינוי בתדר, בקילו-הרץ', pad: sm ? [42, 8, 10, 22] : null }, C);
       K.line(ctx, P.x0, P.Y(0), P.x1, P.Y(0), 'rgba(255,255,255,0.35)', 1); L.curve(ctx, L.trace(P, function (x) { return N.pass(max, x).v / N.C * N.F * 1e6; }, -300, 300, 120), C.a, 2.6); K.line(ctx, P.X(at), P.y0, P.X(at), P.y1, 'rgba(255,255,255,0.3)', 1); K.dot(ctx, P.X(at), P.Y(kHz), 6, C.you);
       if (!sm) L.rows(ctx, B.x + B.w * 0.67, B.y + 42, B.w * 0.31, [['מתקרב בקצב', N.sgn(q.v, 1) + ' ק"מ בשנייה', C.text], ['השינוי בתדר', N.sgn(kHz, 0) + ' קילו-הרץ', C.you], ['המרחק', K.fmt(q.d, 0) + ' ק"מ', C.text]], C, 30);

@@ -4949,15 +4949,20 @@ window.ApolloKitLand = [
 
   /* ---- the painter: WebGL ---- */
   var VS = 'attribute vec3 p,n;attribute vec2 t;uniform mat4 M,V,L;uniform mat3 N;uniform vec3 sz;varying vec3 w,nn,lp,op;varying vec2 uv;void main(){vec4 q=M*vec4(p,1.);w=q.xyz;nn=N*n;uv=t;op=p*sz;lp=(L*q).xyz;gl_Position=V*q;}';
-  var FS = 'precision highp float;varying vec3 w,nn,lp,op;varying vec2 uv;uniform vec3 eye,sun,col,em,ed,rim;uniform float metal,rough,alpha,pat,amb,el,sh,cs,nite,cov;uniform vec2 rep;uniform vec3 pu,pv;uniform sampler2D day,cloud,shade,pic;' +
+  var FS = 'precision highp float;varying vec3 w,nn,lp,op;varying vec2 uv;uniform vec3 eye,sun,col,em,ed,rim;uniform float metal,rough,alpha,pat,amb,el,sh,cs,nite,cov;uniform vec2 rep;uniform vec3 pu,pv;uniform mat4 L;uniform sampler2D day,cloud,shade,pic;' +
     'float h1(vec3 p){p=fract(p*.3183099+vec3(.1,.17,.13));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}' +
     'float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z);}' +
     'vec3 gr(vec3 x){float e=.06,a=vn(x);return vec3(vn(x+vec3(e,0,0))-a,vn(x+vec3(0,e,0))-a,vn(x+vec3(0,0,e))-a)/e;}' +
     'float un(vec4 c){return dot(c,vec4(1.,1./255.,1./65025.,1./16581375.));}' +
-    'float lit(){if(sh<.5)return 1.;vec3 q=lp*.5+.5;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)return 1.;float s=0.;for(int i=0;i<4;i++){vec2 o=vec2(i==0||i==2?-.7:.7,i<2?-.7:.7)/1024.;s+=step(q.z-.004,un(texture2D(shade,q.xy+o)));}return s*.25;}' +
+    'float lit(vec3 p){if(sh<.5)return 1.;vec3 q=p*.5+.5;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)return 1.;float s=0.;for(int i=0;i<4;i++){vec2 o=vec2(i==0||i==2?-.7:.7,i<2?-.7:.7)/1024.;s+=step(q.z-.004,un(texture2D(shade,q.xy+o)));}return s*.25;}' +
     /* what a shiny part mirrors: dark space, the bright Earth on one side, and a faint light from behind the viewer */
     'vec3 env(vec3 r,vec3 v){float e=smoothstep(-.35,.95,dot(r,ed))*el;vec3 q=r*2.3;float ha=smoothstep(.45,.8,vn(q+4.))*.5;return vec3(.05,.058,.08)+vec3(.55,.72,1.)*e*.75+vec3(1.,.96,.9)*(pow(max(dot(r,-v),0.),2.)*.5+ha+.5*pow(max(dot(r,sun),0.),4.))*amb*4.5;}' +
     'void main(){vec3 v=normalize(w-eye),n=normalize(nn);if(dot(n,v)>0.)n=-n;vec3 c=col;float me=metal,ro=rough,k=1.,sp=1.;' +
+    /* a photographed place all around (S.place): a direction that meets the ground takes the colour of that spot of the ground, as it was seen from where
+       the photograph was taken, and any other one the colour of the sky or the hills in that direction */
+    'if(pat>9.5){vec3 d=v,g=vec3(1.);if(v.z<-.0005){vec3 P=eye-v*(eye.z/v.z);d=P-pu;float q=dot(P.xy,P.xy)/(rep.y*rep.y);g=mix(vec3(rough),vec3(1.),lit((L*vec4(P,1.)).xyz))*(1.+em*pow(1.+q,-1.5));}' +
+    ' float a=atan(d.y,d.x)-pv.x;a-=6.2831853*floor(a/6.2831853+.5);float e=asin(clamp(d.z/length(d),-1.,1.));' +
+    ' gl_FragColor=vec4(min(texture2D(pic,clamp(vec2(.5-a/(2.*rep.x),(pv.y-e)/(pv.y-pv.z)),.001,.999)).rgb*col*g,1.),1.)*alpha;return;}' +
     'if(pat>2.5&&pat<3.5){' +                                                                     /* the Earth: day, clouds, night, air */
     ' vec3 d=texture2D(day,uv).rgb;d=pow(d,vec3(2.1));float cl=pow(texture2D(cloud,uv+vec2(cs,0.)).r,1.1)*cov;float nl=dot(n,sun),D=mix(1.,smoothstep(-.12,.22,nl),nite);' +
     ' vec3 s=mix(d*1.25,vec3(.95,.97,1.),min(cl*1.25,1.))*(mix(.8,max(nl,0.)*1.15+.02,nite));float wa=smoothstep(.02,.16,d.b-d.r)*(1.-cl);s+=vec3(1.,.9,.72)*pow(max(dot(reflect(v,n),sun),0.),40.)*wa*.5*D;' +
@@ -4970,7 +4975,7 @@ window.ApolloKitLand = [
     'if(pat>4.5&&pat<5.5){float a=fract(uv.x*rep.x);c=mix(c,c*.35,step(.5,a));}' +                /* sectors, to see a wheel turn */
     'if(pat>5.5&&pat<6.5){float r=clamp(1.-max(dot(n,-v),0.),0.,1.);c=mix(vec3(.02,.03,.07),vec3(.32,.16,.55),r);me=.9;ro=.06;}' +        /* glass */
     'if(pat>6.5&&pat<7.5){float f=pow(max(dot(n,-v),0.),1.4);gl_FragColor=vec4(pow(col+em,vec3(1./2.2)),1.)*alpha*f*(1.-clamp(uv.y*rep.y,0.,1.));return;}' +        /* a plume or a beam: fades out along its length */
-    'c=pow(c,vec3(2.2))*k;float nl=max(dot(n,sun),0.),s=lit();vec3 hv=normalize(sun-v);float gl=2./(ro*ro*ro*ro+.0008)-2.;float bp=pow(max(dot(n,hv),0.),gl)*(gl+8.)/32.;' +
+    'c=pow(c,vec3(2.2))*k;float nl=max(dot(n,sun),0.),s=lit(lp);vec3 hv=normalize(sun-v);float gl=2./(ro*ro*ro*ro+.0008)-2.;float bp=pow(max(dot(n,hv),0.),gl)*(gl+8.)/32.;' +
     'vec3 f0=mix(vec3(.045),c,me),fr=f0+(1.-f0)*pow(1.-max(dot(n,-v),0.),5.)*(1.-ro);vec3 di=c*(1.-me);' +
     'vec3 o=di*nl*s*2.6+min(bp,14.)*fr*nl*s*2.2;o+=di*(amb+el*.55*max(dot(n,ed),0.)*vec3(.7,.85,1.));o+=env(reflect(v,n),v)*fr*(1.-ro*.6)*1.7+c*me*amb*.5;' +
     'o+=rim*pow(1.-max(dot(n,-v),0.),2.2);o+=em;o=1.-exp(-o*1.25);gl_FragColor=vec4(pow(o,vec3(1./2.2)),1.)*alpha;}';
@@ -5021,9 +5026,17 @@ window.ApolloKitLand = [
     q.im = new Image(); q.im.onload = function () { q.ok = true; q.on.forEach(function (f) { f(); }); q.on = []; }; q.im.src = dir + '../../ground/' + n + '.webp';
   }
   S.shot = function (n, fn) { var q = shots[n] || (shots[n] = { on: [] }); if (!q.ok && fn && q.on.indexOf(fn) < 0) q.on.push(fn); fetchShot(n); return q.ok ? q.im : null; };
+  /* a picture for k: 9 that the code paints by itself: fn(pen, width, height) */
+  S.skin = function (n, w, h, fn) { var c = document.createElement('canvas'); c.width = w; c.height = h; c.ground = 'map'; fn(c.getContext('2d'), w, h); shots[n] = { ok: true, im: c, on: [] }; };
   function shotTex(n) {
     var q = shots[n]; if (!q || !q.ok) return null; if (G.tex['shot-' + n]) return G.tex['shot-' + n];
     var c = document.createElement('canvas'); c.width = c.height = 1024; var x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(q.im, 0, 0, 1024, 1024); set('shot-' + n, c); return G.tex['shot-' + n];
+  }
+  /* the picture of a place is wide, and it is seen about as large as it is: it keeps its own size and needs no smaller copies of itself */
+  function wideTex(n) {
+    var q = shots[n], g = G.g, t = G.tex['shot-' + n]; if (t || !q || !q.ok) return t || null;
+    t = G.tex['shot-' + n] = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, q.im);
+    [g.TEXTURE_MIN_FILTER, g.TEXTURE_MAG_FILTER].forEach(function (k) { g.texParameteri(g.TEXTURE_2D, k, g.LINEAR); }); [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T].forEach(function (k) { g.texParameteri(g.TEXTURE_2D, k, g.CLAMP_TO_EDGE); }); return t;
   }
   S.onPhotos = function (f) { waiting.push(f); };
   if (window.Campus && Campus.photos) { var was = Campus.photos; Campus.photos = function (d) { S.photos(d); return was(d); }; }
@@ -5039,6 +5052,12 @@ window.ApolloKitLand = [
     return (buf[name] = b);
   }
   S.shape = function (name, fn) { SH[name] = fn; };
+  /* one shape of many parts, so that all of them are one step of the painter: list = [{ m: a shape, M: its place, turn and size }] */
+  S.join = function (name, list) {
+    SH[name] = function () {
+      var o = []; list.forEach(function (i) { var a = SH[i.m](), N = normalOf(i.M), k; for (k = 0; k < a.length; k += 8) { var p = mv(i.M, [a[k], a[k + 1], a[k + 2]]), n = unit([0, 1, 2].map(function (j) { return N[j] * a[k + 3] + N[3 + j] * a[k + 4] + N[6 + j] * a[k + 5]; })); o.push(p[0], p[1], p[2], n[0], n[1], n[2], a[k + 6], a[k + 7]); } }); return o;
+    };
+  };
   S.lathe = lathe;
 
   /* ---- the camera ---- */
@@ -5092,7 +5111,7 @@ window.ApolloKitLand = [
     g.uniformMatrix4fv(P.u('V'), false, flat(s.cam.VP)); g.uniformMatrix4fv(P.u('L'), false, flat(L)); g.uniform3fv(P.u('eye'), s.cam.eye); g.uniform3fv(P.u('sun'), sun); g.uniform3fv(P.u('ed'), unit(s.earth || [0, 0, 1]));
     g.uniform1f(P.u('el'), s.shine == null ? 0.35 : s.shine); g.uniform1f(P.u('amb'), s.amb == null ? 0.16 : s.amb); g.uniform1f(P.u('sh'), R ? 1 : 0); g.uniform1f(P.u('cs'), s.clouds || 0); g.uniform1f(P.u('nite'), s.night == null ? 1 : s.night); g.uniform1f(P.u('cov'), s.cover == null ? 1 : s.cover);
     function one(i) {
-      var photo = i.k === 8 || i.k === 9, tx = photo ? shotTex(i.pic) : null; if (i.k === 8 && !tx) return;      /* until the picture of a body has come, the body has its plain colour c */
+      var photo = i.k > 7, tx = photo ? i.k === 10 ? wideTex(i.pic) : shotTex(i.pic) : null; if ((i.k === 8 || i.k === 10) && !tx) return;      /* until the picture of a body has come, the body has its plain colour c */
       if (tx) { g.activeTexture(g.TEXTURE3); g.bindTexture(g.TEXTURE_2D, tx); g.uniform1i(P.u('pic'), 3); g.activeTexture(g.TEXTURE0); g.uniform3fv(P.u('pu'), i.pu || [1, 0, 0]); g.uniform3fv(P.u('pv'), i.pv || [0, 1, 0]); }
       var b = mesh(i.m), M = i.M; geo(b); g.uniformMatrix4fv(P.u('M'), false, flat(M)); g.uniformMatrix3fv(P.u('N'), false, flat(normalOf(M))); g.uniform3fv(P.u('sz'), i.sz || [len([M[0], M[1], M[2]]), len([M[4], M[5], M[6]]), len([M[8], M[9], M[10]])]);
       g.uniform3fv(P.u('col'), hex(i.k === 9 && tx ? i.tint || '#ffffff' : i.c || '#cccccc')); g.uniform3fv(P.u('em'), i.e ? hex(i.e).map(function (v) { return Math.pow(v, 2.2) * (i.ek == null ? 0.8 : i.ek); }) : [0, 0, 0]); g.uniform3fv(P.u('rim'), i.rim ? hex(i.rim) : [0, 0, 0]);
@@ -5109,7 +5128,7 @@ window.ApolloKitLand = [
   function paint(ctx, s) {
     var faces = [], sun = unit(s.sun || [0.4, 0.5, -0.8]), cam = s.cam;
     s.items.forEach(function (i) {
-      if (!i || i.a != null && i.a < 0.02) return; var a = mesh(i.m).a, c = hex(i.c || '#cccccc'), N = normalOf(i.M), step = i.m === 'ball' ? 48 : 24, k;
+      if (!i || i.k === 10 || i.a != null && i.a < 0.02) return; var a = mesh(i.m).a, c = hex(i.c || '#cccccc'), N = normalOf(i.M), step = i.m === 'ball' ? 48 : 24, k;
       if (i.k === 3) { var ce = [i.M[12], i.M[13], i.M[14]], pc = cam.at(ce), rr = len([i.M[0], i.M[1], i.M[2]]); if (pc) { var dd = len(add(ce, cam.eye, -1)), rp = cam.px(ce, rr) * dd / Math.sqrt(Math.max(1e-6, dd * dd - rr * rr)); faces.push([1e9, null, function () { ctx.beginPath(); ctx.arc(pc[0], pc[1], rp, 0, 7); var gr = ctx.createRadialGradient(pc[0], pc[1], rp * 0.2, pc[0], pc[1], rp); gr.addColorStop(0, '#2c6cab'); gr.addColorStop(1, '#0e2a4c'); ctx.fillStyle = gr; ctx.fill(); }]); } return; }
       for (k = 0; k < a.length; k += step) {
         var p = [0, 8, 16].map(function (j) { return cam.at(mv(i.M, [a[k + j], a[k + j + 1], a[k + j + 2]])); }); if (!p[0] || !p[1] || !p[2]) continue;
@@ -5132,6 +5151,14 @@ window.ApolloKitLand = [
     /* plate coordinates (0..1) grow along x (flight) and y (right): from there to km on the photograph, and to its own 0..1 */
     var pu = [fe * W / o.km[0], re * W / o.km[0], (u[0] - (fe + re) * half) / o.km[0]], pv = [fs * W / o.km[1], rs * W / o.km[1], (u[1] - (fs + rs) * half) / o.km[1]];
     return { id: 'ground', m: 'plate', k: 8, pic: o.pic, M: mat([0, 0, o.h], null, [W * k, W * k, 1]), pu: pu, pv: pv, c: o.c || '#ffffff', r: o.square ? 1 : 0, noShadow: true, a: o.a };
+  };
+
+  /* A place on the ground that was photographed all around (z is up, and the ground is z = 0), for S.draw. The picture is a part of a panorama: o.half
+     degrees to each side of the direction o.turn (degrees from x toward y), from o.hi degrees above the horizon down to o.lo. It was taken from the
+     point o.from: a camera that stands there sees the photograph itself, and when it moves, the ground stays where it is and the sky stays far.
+     o.lamp: { c: colour, k: how strong, r: how far } = a lamp over the middle of the scene; o.shade: how dark a shadow is (0..1); o.c: a tint. */
+  S.place = function (cam, o) {
+    var l = o.lamp || {}; return { id: 'place', m: 'ball', k: 10, pic: o.pic, M: mat(cam.eye, null, 250), pu: o.from, pv: [o.turn * D, o.hi * D, o.lo * D], rep: [o.half * D, l.r || 4], e: l.c, ek: l.k || 0, r: o.shade == null ? 0.5 : o.shade, c: o.c || '#ffffff', noShadow: true };
   };
 
   /* ---- the satellite ---- */

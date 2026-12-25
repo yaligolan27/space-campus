@@ -27,6 +27,7 @@ The pictures live in `campus/assets/ground/`, each with a row in its `credits.js
 | `mirror.py` | mirrors of telescopes seen from the front, a round one and the 18 gold hexagons of Webb, and NASA's empty suit standing beside them: `mirror-round`, `mirror-webb`, `suit-standing` |
 | `village.py` | the ground of a village from straight above, and the skins of its walls, roofs and trees: `village-*`. The houses themselves are built by the demonstration (`E.town` in `07-observation/sims/01-eye.js`), so that the camera and the sun can go round them |
 | `sea.py` | two fishing boats 24 metres apart from the air, and the open sea: `sar-boats`, `sar-sea` |
+| `place.py` | one photographed desert at night, by day and under clouds, all three cut to the same view, and the slab a ground station stands on: `place-*`. `S.place()` lays them on the ground and the sky around a scene, so that the hand can turn it |
 | `photos.py` | places and bodies out of photographs: `cart-edge`, `engine-*`, `weigh-*`, `drift-*`, `chamber`, `sun-disk` (NASA), `fall-field`, `sky-low`, `echo-hills`, `echo-clouds` (Poly Haven) |
 | `fetch.py` | brings free lights, models and surfaces of Poly Haven into `FIG_IN` |
 | `pack.py` | PNG to webp in `campus/assets/ground/` |
@@ -47,6 +48,7 @@ What has to be in `FIG_IN`:
 
       python3 fetch.py light studio_small_09 champagne_castle_1 kloppenheim_02 kloofendal_48d_partly_cloudy_puresky kiara_9_dusk
       python3 fetch.py panorama champagne_castle_1 kloppenheim_02 kloofendal_48d_partly_cloudy_puresky
+      python3 fetch.py panorama rogland_clear_night rogland_moonlit_night rogland_overcast
       python3 fetch.py model cross_pein_hammer stationery_supplies
       python3 fetch.py texture concrete_wall_007 metal_plate wood_table_001 snow_02 rock_surface
       python3 fetch.py texture asphalt_02 white_plaster_02 clay_roof_tiles_03 farm_soil excavated_soil_wall damp_sand ganges_river_pebbles leafy_grass aerial_grass_rock

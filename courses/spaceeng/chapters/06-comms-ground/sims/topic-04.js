@@ -27,7 +27,7 @@
       S.stars(ctx, S.orbitCam({ x: 0, y: 0, w: W * 0.6, h: top, yaw: 20, pitch: 5, dist: 5, fov: 40, at: [0, 0, 0] }), { a: 0.5 });
       if (wet) { ctx.save(); ctx.strokeStyle = 'rgba(200,220,245,0.5)'; ctx.lineWidth = 1; ctx.beginPath(); for (k = 0; k < 60; k++) { var rx = W * 0.72 + L.rnd(k, 1) * W * 0.28, ry = ((L.rnd(k, 2) + t * 1.8) % 1) * top; ctx.moveTo(rx, ry); ctx.lineTo(rx - 3, ry + 11); } ctx.stroke(); ctx.restore(); }
       var x0 = bw * 0.62, x1 = W - bw * 0.62, yy = top * 0.46; for (k = 0; k < 3; k++) N.ripple(ctx, x0, yy + (k - 1) * top * 0.1, x1, yy + (k - 1) * top * 0.1 + top * 0.04, how === 'wide' ? C.b : C.a, { len: sm ? 16 : 24, amp: (sm ? 5 : 8) * K.clamp(0.45 + q.out / 60, 0.4, 1.1), w: 2, ph: t * 1.3, fade: 0.12 });
-      S.draw(ctx, { cam: ca, items: S.sat({ wing: 20, dish: [0, 78], hide: how === 'wide' ? { dish: 1 } : null }), sun: [0.35, 0.55, 0.3], shine: 0.5, amb: 0.35 }); S.draw(ctx, { cam: cb, items: st, sun: [-0.4, -0.7, 0.6], shine: 0.2, amb: 0.5 });
+      N.keep(ctx, 'sat', { x: 0, y: 0, w: bw, h: top }, [how], function (p) { S.draw(p, { cam: ca, items: S.sat({ wing: 20, dish: [0, 78], hide: how === 'wide' ? { dish: 1 } : null }), sun: [0.35, 0.55, 0.3], shine: 0.5, amb: 0.35 }); }); N.keep(ctx, 'station', { x: W - bw, y: 0, w: bw, h: top }, [Math.min(el, 40)], function (p) { S.draw(p, { cam: cb, items: st, sun: [-0.4, -0.7, 0.6], shine: 0.2, amb: 0.5 }); });
       /* the ledger */
       var P = L.graph(ctx, { x: 0, y: top + (sm ? 2 : 8), w: W, h: cv.h - top - (sm ? 2 : 8) }, { x: [0, 1], y: [-178, 45], yt: [0, -50, -100, -150], fy: function (v) { return { 0: '1 W', '-50': '10 µW', '-100': '0.1 nW', '-150': '1 fW' }[v]; }, pad: [sm ? 50 : 62, 8, 8, sm ? 34 : 44] }, C);
       var n = 7.6, cw = (P.x1 - P.x0) / n, tight = sm || cw < 80, steps = [['משדר', q.p, 0], ['אנטנה', q.g, 1], ['המרחק', -q.path, 2], ['גשם', -q.rain, 3], [tight ? 'הפסדים' : 'הפסדים קטנים', -q.small, 4], [tight ? 'תחנה' : 'צלחת התחנה', q.G, 5]], lv = 0, nb = q.n0 + N.db(400e6), need = nb + N.NEED;
@@ -50,27 +50,26 @@
     var r = api.choice({ label: 'הקצב', options: [{ value: 'one', label: 'קבוע' }, { value: 'many', label: 'משתנה' }], value: 'one', onChange: function (v) { rate = v; } });
     var c = api.choice({ label: 'האנטנה', options: [{ value: 'wide', label: 'רחבה' }, { value: 'dish', label: 'צלחת' }], value: 'wide', onChange: function (v) { how = v; } });
     api.button('מעבר שלם', function () { if (L.STILL) { at = 0; return; } at = -N.half(max, 10); run = true; });
-    var say = L.say(api), view = L.view(api, cv, { yaw: -60, pitch: 12, dist: 21, fov: 44, at: [0, 0, 3.8], upz: 1, min: 2, max: 60 });
+    var say = L.say(api), view = N.site(api, cv, { yaw: -76, pitch: -5, dist: 14, fov: 42, at: [0, 0, 3.2], upz: 1, min: -7, max: 34 });
     api.note('משדר של 10 ואט, 229 מיליון סמלים בשנייה, ומעל כל סף נשארים 3 דציבלים של רזרבה. הקשר נחשב מעל 10 מעלות.');
     api.onState(function (q) { run = false; if (q.max) { max = q.max; s.set(max); } if (q.rate) { rate = q.rate; r.set(rate); } if (q.how) { how = q.how; c.set(how); } if (q.at != null) at = q.at; });
     L.alive(api, function (dt) { if (!run) return false; at += dt * 75; if (at > N.half(max, 10)) { at = N.half(max, 10); run = false; } });
     function level(z) { var q = N.pass(max, z); return N.link(Object.assign({ p: 10, el: q.el, d: q.d }, anti(how))).c - N.db(SYM); }
     function mode(e) { var m = -1, k; for (k = 0; k < (rate === 'one' ? 1 : 4); k++) if (e >= MODES[k][1] + SPARE) m = k; return m; }
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.44, 0.46), A = G[0], R = G[1], sm = L.small(cv), cam = view(A), H = N.half(max, 10), z, k, sum = 0, on = 0; at = K.clamp(at, -H, H);
+      var ctx = cv.ctx, G = L.split(cv, 0.44, 0.46), A = G[0], R = G[1], sm = L.small(cv), cam = view(A, { fov: A.h > A.w ? 66 : Math.max(42, 2 * Math.atan(0.65 * A.h / A.w) / D) }), H = N.half(max, 10), z, k, sum = 0, on = 0; at = K.clamp(at, -H, H);
       for (z = -H; z < H; z += 2) { k = mode(level(z)); if (k >= 0) { sum += MODES[k][0] * 2; on += 2; } }
       ctx.clearRect(0, 0, cv.w, cv.h); var now = N.pass(max, at), e = level(at), m = mode(e);
       N.clip(ctx, A, function () {
-        var hz = cam.at([400, 0, 0]), hy = hz ? hz[1] : A.y + A.h * 0.8; N.sky(ctx, A, 0.1, hy); S.stars(ctx, cam, { a: 0.6 }); ctx.fillStyle = '#141d1c'; ctx.fillRect(A.x, hy, A.w, A.h);
-        S.draw(ctx, { cam: cam, items: [N.land(300, '#1a2622')].concat(N.station(now.az, now.el, 1.15)), sun: [-0.4, -0.6, 0.62], shine: 0.2, amb: 0.42 });
+        N.stand(ctx, A, cam, N.station(now.az, now.el, 1.15), api, { pad: 1.7 });
         var RR = 7.6, last = null; for (z = -H; z <= H; z += 8) { var q = N.pass(max, z), p3 = cam.at(S.scale(q.p, RR)), mm = mode(level(z)); if (last && p3) K.line(ctx, last[0], last[1], p3[0], p3[1], mm < 0 ? 'rgba(255,130,150,0.55)' : MODES[mm][2], mm < 0 ? 2 : 4); last = p3; }
-        var a = cam.at([0, 0, 1.5]), b = cam.at(S.scale(now.p, RR)); if (a && b) { K.line(ctx, a[0], a[1], b[0], b[1], m < 0 ? 'rgba(255,130,150,0.6)' : MODES[m][2], 1.6, [5, 5]); S.draw(ctx, { cam: cam, items: S.move(S.sat({ wing: 15 }), S.scale(now.p, RR), S.turn([0, 1, 0], 180), 0.36), sun: [-0.4, -0.6, 0.62], shine: 0.4, amb: 0.45, shadow: 0 }); }
+        var a = cam.at([0, 0, 1.5]), b = cam.at(S.scale(now.p, RR)); if (a && b) { K.line(ctx, a[0], a[1], b[0], b[1], m < 0 ? 'rgba(255,130,150,0.6)' : MODES[m][2], 1.6, [5, 5]); S.draw(ctx, { cam: cam, items: S.move(S.sat({ wing: 58 }), S.scale(now.p, RR), S.mul(S.turn([0, 0, 1], 62), S.turn([1, 0, 0], 180)), sm ? 0.6 : 0.52), sun: [-0.4, -0.6, 0.62], shine: 0.4, amb: 0.45, shadow: 0 }); }
       }); N.fade(ctx, A, sm ? 12 : 30);
       var P = L.graph(ctx, { x: R.x, y: R.y + (sm ? 2 : 24), w: R.w - 6, h: R.h * (sm ? 1 : 0.7) - (sm ? 4 : 24) }, { x: [-300, 300], y: [0, 40], xt: sm ? [-240, 0, 240] : [-240, -120, 0, 120, 240], yt: [0, 10, 20, 30], xn: sm ? null : 'שניות מהרגע הגבוה ביותר', yn: sm ? null : 'האות מעל הרעש לכל סמל, בדציבלים', pad: sm ? [30, 8, 10, 22] : null }, C);
       for (z = -H; z < H; z += 2) { k = mode(level(z)); if (k >= 0) L.rect(ctx, P.X(z), P.Y(0) - (P.Y(0) - P.y0) * MODES[k][0] / 1700, P.X(z + 2) - P.X(z) + 0.7, (P.Y(0) - P.y0) * MODES[k][0] / 1700, MODES[k][2] + '88'); }
       MODES.forEach(function (q, i) { if (rate === 'one' && i) return; var y = P.Y(q[1] + SPARE); K.line(ctx, P.x0, y, P.x1, y, q[2], 1.2, [5, 4]); if (!sm) K.text(ctx, String(q[0]), P.x1 - 3, y - 7, q[2], K.NUMS, 'right'); });
       var pts = []; for (z = -H; z <= H; z += 6) pts.push([P.X(z), P.Y(level(z))]); L.curve(ctx, pts, C.text, 2.6); K.line(ctx, P.X(at), P.y0, P.X(at), P.y1, 'rgba(255,255,255,0.4)', 1); K.dot(ctx, P.X(at), P.Y(e), 6, C.you);
-      var txt = 'במעבר: ' + K.fmt(sum / 1000, 0) + ' ג\'יגה-ביט'; if (sm) L.pill(ctx, txt, P.x0 + 6, P.y0 + 13, C.you, { align: 'left', h: 21 });
+      var txt = 'במעבר: ' + K.fmt(sum / 1000, 0) + ' ג\'יגה-ביט'; if (sm) L.pill(ctx, txt, (P.x0 + P.x1) / 2, P.y1 - 15, C.you, { h: 21 });
       else { var y0 = R.y + R.h * 0.7 + 22; L.rows(ctx, R.x + 30, y0, R.w - 62, [['הקצב עכשיו', m < 0 ? 'אין קשר' : N.rate(MODES[m][0] * 1e6), m < 0 ? C.d : MODES[m][2]], ['דקות של שידור', K.fmt(on / 60, 1), C.text], ['סך הכול במעבר', K.fmt(sum / 1000, 0) + ' ג\'יגה-ביט', C.you]], C, 27); }
       say('מעבר שמגיע עד ' + max + ' מעלות, קצב ' + (rate === 'one' ? 'קבוע' : 'משתנה') + ': <b>' + K.fmt(sum / 1000, 0) + ' ג\'יגה-ביט</b> ב-' + K.fmt(on / 60, 1) + ' דקות של שידור.');
     });
@@ -83,7 +82,7 @@
     var C = api.colors, cv = L.canvas(api, 0.6), R0 = 25, f = 8.2, t = 0;
     var s = api.slider({ label: 'גשם', min: 0, max: 100, step: 1, value: 25, digits: 0, unit: ' מ"מ בשעה', onInput: function (v) { R0 = v; } });
     var c = api.choice({ label: 'תדר', options: [{ value: '2.2', label: '2.2 ג\'יגה-הרץ' }, { value: '8.2', label: '8.2 ג\'יגה-הרץ' }, { value: '26', label: '26 ג\'יגה-הרץ' }], value: '8.2', onChange: function (v) { f = +v; } });
-    var say = L.say(api), view = L.view(api, cv, { yaw: -78, pitch: 5, dist: 10.5, fov: 40, at: [1.5, 0, 2.1], upz: 1, min: 1, max: 40 });
+    var say = L.say(api), view = N.site(api, cv, { yaw: -76, pitch: -5, dist: 10.5, fov: 42, at: [1.5, 0, 2.9], upz: 1, min: -7, max: 34 });
     api.note('הלוויין 10 מעלות מעל האופק, והגובה של ענן הגשם כ-4 ק"מ. צלחת של 30 ס"מ בלוויין, 10 ואט, 400 מגה-ביט בשנייה. לפי מודל הגשם של איגוד הטלקומוניקציה הבין-לאומי. 25 מ"מ בשעה הוא גשם כבד.');
     api.onState(function (q) { if (q.R != null) { R0 = q.R; s.set(R0); } if (q.f) { f = q.f; c.set(String(f)); } });
     L.alive(api, function (dt) { t += dt; });
@@ -91,13 +90,13 @@
       var ctx = cv.ctx, G = L.split(cv, 0.5, 0.5), A = G[0], R = G[1], sm = L.small(cv), cam = view(A), loss = N.rain(R0, 10, f), q = N.link({ p: 10, m: 0.3, el: 10, f: f, R: R0 }), k, wet = K.clamp(R0 / 60, 0, 1);
       ctx.clearRect(0, 0, cv.w, cv.h);
       N.clip(ctx, A, function () {
-        var hz = cam.at([600, 0, 0]), hy = hz ? hz[1] : A.y + A.h * 0.8, g = ctx.createLinearGradient(0, A.y, 0, hy); g.addColorStop(0, wet > 0.02 ? '#39434f' : '#335f9b'); g.addColorStop(1, wet > 0.02 ? '#77838f' : '#a9c8e6'); ctx.fillStyle = g; ctx.fillRect(A.x, A.y, A.w, A.h); ctx.fillStyle = '#2c3a2c'; ctx.fillRect(A.x, hy, A.w, A.h);
-        S.draw(ctx, { cam: cam, items: [N.land(400, '#33442f')], sun: [-0.4, -0.6, 0.62], shine: 0.1, amb: 0.5 });
-        var st = N.station(0, 22, 1.2), a = cam.at(st.focus), far = S.add(st.focus, st.dir, 9), side = [[-1, 1], [1, 1]].map(function (z) { return cam.at(S.add(far, [-st.dir[2], 0, st.dir[0]], z[0] * 0.75)); });
+        /* the same place, dry and under clouds; the first rain covers the sky little by little */
+        var st = N.station(0, 22, 1.2), cl = K.clamp(R0 / 8, 0, 1); if (cl < 1) N.stand(ctx, A, cam, st, api, { day: true }); if (cl) { ctx.save(); ctx.globalAlpha = cl; N.stand(ctx, A, cam, st, api, { rain: true }); ctx.restore(); }
+        var a = cam.at(st.focus), far = S.add(st.focus, st.dir, 9), side = [[-1, 1], [1, 1]].map(function (z) { return cam.at(S.add(far, [-st.dir[2], 0, st.dir[0]], z[0] * 0.75)); });
         var bright = K.clamp(1 - loss / 26, 0.05, 1); if (a && side[0] && side[1]) { ctx.save(); var gb = ctx.createLinearGradient(a[0], a[1], (side[0][0] + side[1][0]) / 2, (side[0][1] + side[1][1]) / 2); gb.addColorStop(0, 'rgba(255,236,170,' + 0.75 * bright + ')'); gb.addColorStop(0.45, 'rgba(255,236,170,' + 0.5 * Math.sqrt(bright) + ')'); gb.addColorStop(0.8, 'rgba(255,236,170,0.42)'); ctx.fillStyle = gb; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(side[0][0], side[0][1]); ctx.lineTo(side[1][0], side[1][1]); ctx.fill(); ctx.restore(); }
-        if (R0 > 0) { ctx.save(); for (k = 0; k < 34; k++) { var X = A.x + L.rnd(k, 3) * A.w, Y = A.y + A.h * (0.02 + 0.13 * L.rnd(k, 4)), r = A.w * (0.09 + 0.09 * L.rnd(k, 5)), gg = ctx.createRadialGradient(X, Y, 0, X, Y, r); gg.addColorStop(0, 'rgba(' + (120 - 50 * wet) + ',' + (130 - 50 * wet) + ',' + (145 - 50 * wet) + ',0.55)'); gg.addColorStop(1, 'rgba(90,100,115,0)'); ctx.fillStyle = gg; ctx.fillRect(X - r, Y - r, 2 * r, 2 * r); } ctx.strokeStyle = 'rgba(215,228,245,' + (0.25 + 0.35 * wet) + ')'; ctx.lineWidth = 1 + wet * 0.6; ctx.beginPath(); var n = Math.round(30 + 330 * wet); for (k = 0; k < n; k++) { var x = A.x + L.rnd(k, 1) * (A.w + 40), u = (L.rnd(k, 2) + t * (1.1 + 0.5 * L.rnd(k, 6))) % 1, y = A.y + A.h * (0.1 + 0.9 * u); ctx.moveTo(x, y); ctx.lineTo(x - 4 - 3 * wet, y + 10 + 10 * wet); } ctx.stroke(); ctx.restore(); }
-        S.draw(ctx, { cam: cam, items: st, sun: [-0.4, -0.6, 0.62], shine: 0.2, amb: 0.5, shadow: 0 });
-        L.pill(ctx, !R0 ? 'שמיים יבשים' : loss < 0.05 ? 'הגשם כמעט לא מורגש' : 'מגיע פי ' + N.times(N.un(loss)) + ' פחות', A.x + A.w / 2, A.y + A.h - (sm ? 14 : 22), loss < 3 ? C.c : loss < 15 ? C.b : C.d, { 'in': A, font: K.LABEL, h: 25 });
+        if (R0 > 0) { ctx.save(); ctx.fillStyle = 'rgba(150,160,172,' + 0.42 * wet + ')'; ctx.fillRect(A.x, A.y, A.w, A.h); /* three curtains of drops: the far ones are short, slow and faint */
+          [[0.55, 7, 0.9, 0.24, 1.5], [0.3, 14, 1.1, 0.34, 2.1], [0.12, 26, 1.5, 0.42, 3]].forEach(function (z, j) { var n = Math.round((24 + 420 * wet) * z[0]), l = z[1] * (0.75 + 0.5 * wet) * (sm ? 0.75 : 1); ctx.strokeStyle = 'rgba(222,232,246,' + z[3] * (0.7 + 0.5 * wet) + ')'; ctx.lineWidth = z[2]; ctx.beginPath(); for (k = 0; k < n; k++) { var x = A.x + L.rnd(k, 1 + j * 9) * (A.w + 40), y = A.y - l + (A.h + 2 * l) * ((L.rnd(k, 2 + j * 9) + t * z[4] * (0.55 + 0.1 * L.rnd(k, 6))) % 1); ctx.moveTo(x, y); ctx.lineTo(x - l * 0.26, y + l); } ctx.stroke(); }); ctx.restore(); }
+        L.pill(ctx, !R0 ? 'שמיים יבשים' : loss < 0.05 ? 'הגשם כמעט לא מורגש' : 'מגיע פי ' + N.times(N.un(loss)) + ' פחות', sm ? A.x + 10 : A.x + A.w / 2, sm ? A.y + 18 : A.y + A.h - 22, loss < 3 ? C.c : loss < 15 ? C.b : C.d, { 'in': A, font: K.LABEL, h: 25, align: sm ? 'left' : 'center' });
       }); N.fade(ctx, A, sm ? 10 : 26);
       var P = L.graph(ctx, { x: R.x + 2, y: R.y + (sm ? 2 : 26), w: R.w - 12, h: R.h * (sm ? 1 : 0.62) - (sm ? 4 : 26) }, { x: [1, 40], y: [0, 60], xt: [2.2, 8.2, 20, 26, 40].filter(function (v) { return !sm || v !== 20; }), yt: [0, 20, 40, 60], fx: function (v) { return String(v); }, xn: sm ? null : 'תדר, בג\'יגה-הרץ', yn: sm ? null : 'דציבלים שהגשם לוקח', pad: sm ? [32, 8, 10, 22] : null }, C);
       if (R0 > 0) { var pts = L.trace(P, function (x) { var v = N.rain(R0, 10, x); return v > 60 ? null : v; }, 1, 40, 160); L.area(ctx, pts, P.Y(0), 'rgba(120,184,250,0.16)'); L.curve(ctx, pts, C.a, 2.6); } K.line(ctx, P.X(f), P.y0, P.X(f), P.y1, 'rgba(255,255,255,0.35)', 1, [4, 4]); K.dot(ctx, P.X(f), P.Y(Math.min(60, loss)), 6, C.you);
