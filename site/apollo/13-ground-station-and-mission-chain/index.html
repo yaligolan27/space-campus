@@ -3967,6 +3967,22 @@ window.ApolloKitLand = [
     ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 2; ctx.lineCap = 'round'; if (dash) ctx.setLineDash(dash);
     ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
   };
+  /* A point of a curve on a chart between the heights top and bottom: [x, y] with y kept on the chart, and `to`, the height at which it would
+     stand if the chart went on beyond its edge. */
+  K.point = function (x, y, top, bottom) { var q = [x, K.clamp(y, top, bottom)]; q.to = y; return q; };
+  /* The path of a curve through points [x, y]; the caller strokes it. Where the points (K.point) are beyond the edge of the chart the pen leaves
+     the paper, so the curve goes out of its chart and comes back to it. Along the edge it would say that the value stopped changing. */
+  K.path = function (ctx, pts) {
+    function out(q) { return q.to == null ? 0 : q.to - q[1]; }
+    function over(a, b) { return a[0] + (b[0] - a[0]) * (b[1] - a[1]) / (b.to - a[1]); }     // where the way from a, inside, to b, outside, crosses the edge
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var k = 1; k < pts.length; k++) {
+      var a = pts[k - 1], b = pts[k], u = out(a), v = out(b);
+      if (u * v > 0) { ctx.moveTo(b[0], b[1]); continue; }
+      if (u) ctx.moveTo(v ? a[0] : over(b, a), a[1]);
+      ctx.lineTo(v && !u ? over(a, b) : b[0], b[1]);
+    }
+  };
   K.arrow = function (ctx, x1, y1, x2, y2, color, w, dash) {
     var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy);
     ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = w || 3; ctx.lineCap = 'round';
@@ -4521,9 +4537,7 @@ window.ApolloKitLand = [
   H.curve = function (ctx, pts, color, w, dash) {
     if (pts.length < 2) return;
     ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 2; ctx.lineJoin = 'round'; if (dash) ctx.setLineDash(dash);
-    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
-    for (var k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]);
-    ctx.stroke(); ctx.restore();
+    K.path(ctx, pts); ctx.stroke(); ctx.restore();
   };
   H.fill = function (ctx, pts, color) {
     if (pts.length < 3) return;
@@ -4931,7 +4945,7 @@ window.ApolloKitLand = [
       /* the received power against direction */
       var A = H.chart(ctx, L.px, L.py, L.pw, L.ph, C, { x0: -20, x1: 20, y0: -30, y1: 0, xt: [-20, -10, 0, 10, 20], yt: [-30, -20, -10, 0], fx: function (v) { return v + '°'; }, fy: function (v) { return String(v); } });
       var cur = [], n;
-      for (n = 0; n <= 200; n++) { var aa = -20 + 40 * n / 200; cur.push([A.X(aa), A.Y(Math.max(-30, H.db(power(Dl, aa))))]); }
+      for (n = 0; n <= 200; n++) { var aa = -20 + 40 * n / 200; cur.push(K.point(A.X(aa), A.Y(H.db(power(Dl, aa))), L.py, L.py + L.ph)); }
       ctx.save(); ctx.beginPath(); ctx.rect(L.px, L.py, L.pw, L.ph); ctx.clip(); H.curve(ctx, cur, C.c, 2); ctx.restore();
       var pw = power(Dl, ang.value), pd = H.db(pw);
       K.dot(ctx, A.X(ang.value), A.Y(Math.max(-30, pd)), 6, C.you);
@@ -5011,7 +5025,7 @@ window.ApolloKitLand = [
       ctx.clearRect(0, 0, w, h);
       var A = H.chart(ctx, L.x, L.y, L.w, L.h, C, { x0: X0, x1: X1, y0: Y0, y1: Y1, xt: [0, 0.5, 1, 1.5, 2, 2.5, 3], yt: [0, 20, 40, 60], fx: function (v) { return v + '°'; } });
       var pts = [];
-      for (n = 0; n <= 900; n++) { th = X1 * n / 900; pts.push([A.X(th), A.Y(Math.max(Y0, gainAt(th)))]); }
+      for (n = 0; n <= 900; n++) { th = X1 * n / 900; pts.push(K.point(A.X(th), A.Y(gainAt(th)), L.y, L.y + L.h)); }
       var fill = pts.slice(); fill.push([A.X(X1), A.Y(Y0)]); fill.push([A.X(0), A.Y(Y0)]);
       H.fill(ctx, fill, C.a + '22'); H.curve(ctx, pts, C.a, 1.8);
       var g0 = gainAt(0), half = 0, lo = 0, hi = 30 / Dl * R2D;          // half-power half-angle by bisection

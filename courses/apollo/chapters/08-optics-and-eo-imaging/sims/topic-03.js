@@ -39,8 +39,8 @@
       for (k = -3; k <= 2; k++) { K.line(ctx, o.x0, P.Y(Math.pow(10, k)), o.x1, P.Y(Math.pow(10, k)), 'rgba(255,255,255,0.06)', 1); if (!o.nar || k % 2 === 0) K.text(ctx, H.pow10(k), o.x0 - 6, P.Y(Math.pow(10, k)), C.muted, K.NUMS, 'right'); }
       for (k = 0; k <= n; k++) {
         l = LO * Math.pow(HI / LO, k / n);
-        if (day) pr.push([P.X(l), P.Y(Math.max(1e-4, H.reflRad(l, RHO, SUN_Z)))]);
-        pe.push([P.X(l), P.Y(Math.max(1e-4, H.emitRad(l, EPS, T)))]);
+        if (day) pr.push(P.at(l, H.reflRad(l, RHO, SUN_Z)));
+        pe.push(P.at(l, H.emitRad(l, EPS, T)));
       }
       ctx.save(); ctx.beginPath(); ctx.rect(o.x0, o.y0, o.x1 - o.x0, o.y1 - o.y0); ctx.clip();
       if (day) H.curve(ctx, pr, C.you, 2.6);

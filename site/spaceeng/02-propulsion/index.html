@@ -4187,6 +4187,22 @@ window.ApolloKitLand = [
     ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 2; ctx.lineCap = 'round'; if (dash) ctx.setLineDash(dash);
     ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
   };
+  /* A point of a curve on a chart between the heights top and bottom: [x, y] with y kept on the chart, and `to`, the height at which it would
+     stand if the chart went on beyond its edge. */
+  K.point = function (x, y, top, bottom) { var q = [x, K.clamp(y, top, bottom)]; q.to = y; return q; };
+  /* The path of a curve through points [x, y]; the caller strokes it. Where the points (K.point) are beyond the edge of the chart the pen leaves
+     the paper, so the curve goes out of its chart and comes back to it. Along the edge it would say that the value stopped changing. */
+  K.path = function (ctx, pts) {
+    function out(q) { return q.to == null ? 0 : q.to - q[1]; }
+    function over(a, b) { return a[0] + (b[0] - a[0]) * (b[1] - a[1]) / (b.to - a[1]); }     // where the way from a, inside, to b, outside, crosses the edge
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var k = 1; k < pts.length; k++) {
+      var a = pts[k - 1], b = pts[k], u = out(a), v = out(b);
+      if (u * v > 0) { ctx.moveTo(b[0], b[1]); continue; }
+      if (u) ctx.moveTo(v ? a[0] : over(b, a), a[1]);
+      ctx.lineTo(v && !u ? over(a, b) : b[0], b[1]);
+    }
+  };
   K.arrow = function (ctx, x1, y1, x2, y2, color, w, dash) {
     var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy);
     ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = w || 3; ctx.lineCap = 'round';
@@ -4713,7 +4729,8 @@ window.ApolloKitLand = [
       X: function (v) { return o.x0 + K.clamp(f(v, o.xmin, o.xmax, o.xlog), 0, 1) * (o.x1 - o.x0); },
       Y: function (v) { return o.y1 - K.clamp(f(v, o.ymin, o.ymax, o.ylog), 0, 1) * (o.y1 - o.y0); },
       XI: function (px) { return g((px - o.x0) / (o.x1 - o.x0), o.xmin, o.xmax, o.xlog); },
-      YI: function (py) { return g((o.y1 - py) / (o.y1 - o.y0), o.ymin, o.ymax, o.ylog); }
+      YI: function (py) { return g((o.y1 - py) / (o.y1 - o.y0), o.ymin, o.ymax, o.ylog); },
+      at: function (x, y) { return K.point(this.X(x), o.y1 - f(y, o.ymin, o.ymax, o.ylog) * (o.y1 - o.y0), o.y0, o.y1); }     // a point of a curve that may leave the axes (K.path)
     };
   };
   H.frame = function (ctx, o, C) { ctx.save(); ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.strokeRect(o.x0 + 0.5, o.y0 + 0.5, o.x1 - o.x0, o.y1 - o.y0); ctx.restore(); };
@@ -4725,9 +4742,7 @@ window.ApolloKitLand = [
   H.curve = function (ctx, pts, color, w, dash) {
     if (pts.length < 2) return;
     ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 2.5; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; if (dash) ctx.setLineDash(dash);
-    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
-    for (var k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]);
-    ctx.stroke(); ctx.restore();
+    K.path(ctx, pts); ctx.stroke(); ctx.restore();
   };
   H.rect = function (ctx, x, y, w, h, fill, stroke) {
     ctx.save();
@@ -5185,14 +5200,17 @@ window.ApolloKitLand = [
 
   /* ---- graphs ---- */
   /* A graph in the box r = { x, y, w, h }. o: { x: [min, max], y: [min, max], xlog, ylog, xt, yt: marks, fx, fy: how a mark is written,
-     xn, yn: names of the axes, pad: [left, top, right, bottom] }. Gives X(v), Y(v), their inverses, and the inner box. */
+     xn, yn: names of the axes, pad: [left, top, right, bottom] }. Gives X(v), Y(v), their inverses, the inner box, and at(x, y): a point of a
+     curve. X and Y keep a value that is out of the range on the edge, which is right for a dot; at also remembers how far out it is, and L.curve
+     then lets the line leave the graph there (K.path). */
   L.graph = function (ctx, r, o, C) {
     var sm = r.w < 420, p = o.pad || [sm ? 40 : 52, o.yn ? 26 : 12, 14, o.xn ? 38 : 24], x0 = r.x + p[0], y0 = r.y + p[1], x1 = r.x + r.w - p[2], y1 = r.y + r.h - p[3];
     function f(v, a, lg) { return lg ? Math.log(Math.max(v, a[0] * 1e-6) / a[0]) / Math.log(a[1] / a[0]) : (v - a[0]) / (a[1] - a[0]); }
     function g(u, a, lg) { u = K.clamp(u, 0, 1); return lg ? a[0] * Math.pow(a[1] / a[0], u) : a[0] + (a[1] - a[0]) * u; }
     var P = { x0: x0, y0: y0, x1: x1, y1: y1,
       X: function (v) { return x0 + K.clamp(f(v, o.x, o.xlog), 0, 1) * (x1 - x0); }, Y: function (v) { return y1 - K.clamp(f(v, o.y, o.ylog), 0, 1) * (y1 - y0); },
-      XI: function (px) { return g((px - x0) / (x1 - x0), o.x, o.xlog); }, YI: function (py) { return g((y1 - py) / (y1 - y0), o.y, o.ylog); } };
+      XI: function (px) { return g((px - x0) / (x1 - x0), o.x, o.xlog); }, YI: function (py) { return g((y1 - py) / (y1 - y0), o.y, o.ylog); },
+      at: function (x, y) { return K.point(P.X(x), y1 - f(y, o.y, o.ylog) * (y1 - y0), y0, y1); } };
     if (!ctx) return P;
     ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.025)'; ctx.fillRect(x0, y0, x1 - x0, y1 - y0); ctx.restore();
     (o.xt || []).forEach(function (v) { var X = P.X(v); K.line(ctx, X, y0, X, y1, 'rgba(255,255,255,0.07)', 1); K.text(ctx, o.fx ? o.fx(v) : K.fmt(v), X, y1 + 12, C.muted, K.NUMS); });
@@ -5208,14 +5226,14 @@ window.ApolloKitLand = [
   L.curve = function (ctx, pts, color, w, dash) {
     if (pts.length < 2) return;
     ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 2.5; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; if (dash) ctx.setLineDash(dash);
-    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (var k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]); ctx.stroke(); ctx.restore();
+    K.path(ctx, pts); ctx.stroke(); ctx.restore();
   };
   L.area = function (ctx, pts, base, color) {
     if (pts.length < 2) return; ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(pts[0][0], base);
     pts.forEach(function (q) { ctx.lineTo(q[0], q[1]); }); ctx.lineTo(pts[pts.length - 1][0], base); ctx.closePath(); ctx.fill(); ctx.restore();
   };
   /* points of y = fn(x) over a graph */
-  L.trace = function (P, fn, a, b, n) { var out = [], k; for (k = 0; k <= (n || 120); k++) { var x = a + (b - a) * k / (n || 120), y = fn(x); if (y != null && isFinite(y)) out.push([P.X(x), P.Y(y)]); } return out; };
+  L.trace = function (P, fn, a, b, n) { var out = [], k; for (k = 0; k <= (n || 120); k++) { var x = a + (b - a) * k / (n || 120), y = fn(x); if (y != null && isFinite(y)) out.push(P.at ? P.at(x, y) : [P.X(x), P.Y(y)]); } return out; };
 
   /* ---- shapes and words ---- */
   L.rect = function (ctx, x, y, w, h, fill, stroke) { ctx.save(); if (fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); } ctx.restore(); };
@@ -5973,7 +5991,7 @@ window.ApolloKitLand = [
       });
       /* the thrust coefficient against the height */
       var o = axes(), P = H.plot(o), pts = [], bad = [], best = [], j, v;
-      for (j = 0; j <= 160; j++) { v = j / 2; (p < N.LET_GO * H.pAir(v) ? bad : pts).push([P.X(v), P.Y(cf(e, v))]); best.push([P.X(v), P.Y(cfMom(H.pAir(v) / PC))]); }
+      for (j = 0; j <= 160; j++) { v = j / 2; (p < N.LET_GO * H.pAir(v) ? bad : pts).push(P.at(v, cf(e, v))); best.push([P.X(v), P.Y(cfMom(H.pAir(v) / PC))]); }
       if (bad.length > 1) { v = bad[bad.length - 1][0]; H.rect(ctx, o.x0, o.y0, v - o.x0, o.y1 - o.y0, C.b + '22'); if (v - o.x0 > 74) K.text(ctx, 'הזרם מתנתק', (o.x0 + v) / 2, o.y1 - 14, C.b, K.NUMS, 'center', true); }
       H.frame(ctx, o, C);
       [1.0, 1.2, 1.4, 1.6, 1.8, 2.0, 2.2].forEach(function (q, i) { if (o.y1 - o.y0 > 110 || i % 2 === 0) K.text(ctx, K.fmt(q, 1), o.x0 - 6, P.Y(q), C.muted, K.NUMS, 'right'); });
@@ -7628,7 +7646,7 @@ window.ApolloKitLand = [
     var out = api.readout();
     api.note('הספק הסילון הוא חצי הדחף כפול מהירות הפליטה. כאן 55% מההספק החשמלי הופך להספק סילון. הנקודות: מנועים אמיתיים, כל אחד בהספק שלו.');
     api.onState(function (s) { if (s.p) pw.set(s.p); if (s.isp) isp.set(s.isp); });
-    function box() { return { x0: 54, x1: cv.w - 20, y0: 20, y1: cv.h - 40, xmin: 200, xmax: 10000, xlog: true, ymin: 0.001, ymax: 10, ylog: true }; }
+    function box() { return { x0: 54, x1: cv.w - 24, y0: 20, y1: cv.h - 40, xmin: 200, xmax: 10000, xlog: true, ymin: 0.001, ymax: 20, ylog: true }; }
     var hand = api.grab(cv, [{ at: function () { var P = H.plot(box()); return [P.X(isp.value), P.Y(2 * ETA * pw.value / (isp.value * H.G0))]; },
       set: function (x) { isp.set(H.tidy2(H.plot(box()).XI(x))); } }], { hint: 'גררו את הנקודה לאורך הקו' });
     api.onDraw(function () {

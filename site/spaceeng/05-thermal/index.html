@@ -4118,6 +4118,22 @@ window.ApolloKitLand = [
     ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 2; ctx.lineCap = 'round'; if (dash) ctx.setLineDash(dash);
     ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
   };
+  /* A point of a curve on a chart between the heights top and bottom: [x, y] with y kept on the chart, and `to`, the height at which it would
+     stand if the chart went on beyond its edge. */
+  K.point = function (x, y, top, bottom) { var q = [x, K.clamp(y, top, bottom)]; q.to = y; return q; };
+  /* The path of a curve through points [x, y]; the caller strokes it. Where the points (K.point) are beyond the edge of the chart the pen leaves
+     the paper, so the curve goes out of its chart and comes back to it. Along the edge it would say that the value stopped changing. */
+  K.path = function (ctx, pts) {
+    function out(q) { return q.to == null ? 0 : q.to - q[1]; }
+    function over(a, b) { return a[0] + (b[0] - a[0]) * (b[1] - a[1]) / (b.to - a[1]); }     // where the way from a, inside, to b, outside, crosses the edge
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var k = 1; k < pts.length; k++) {
+      var a = pts[k - 1], b = pts[k], u = out(a), v = out(b);
+      if (u * v > 0) { ctx.moveTo(b[0], b[1]); continue; }
+      if (u) ctx.moveTo(v ? a[0] : over(b, a), a[1]);
+      ctx.lineTo(v && !u ? over(a, b) : b[0], b[1]);
+    }
+  };
   K.arrow = function (ctx, x1, y1, x2, y2, color, w, dash) {
     var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy);
     ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = w || 3; ctx.lineCap = 'round';
@@ -4966,14 +4982,17 @@ window.ApolloKitLand = [
 
   /* ---- graphs ---- */
   /* A graph in the box r = { x, y, w, h }. o: { x: [min, max], y: [min, max], xlog, ylog, xt, yt: marks, fx, fy: how a mark is written,
-     xn, yn: names of the axes, pad: [left, top, right, bottom] }. Gives X(v), Y(v), their inverses, and the inner box. */
+     xn, yn: names of the axes, pad: [left, top, right, bottom] }. Gives X(v), Y(v), their inverses, the inner box, and at(x, y): a point of a
+     curve. X and Y keep a value that is out of the range on the edge, which is right for a dot; at also remembers how far out it is, and L.curve
+     then lets the line leave the graph there (K.path). */
   L.graph = function (ctx, r, o, C) {
     var sm = r.w < 420, p = o.pad || [sm ? 40 : 52, o.yn ? 26 : 12, 14, o.xn ? 38 : 24], x0 = r.x + p[0], y0 = r.y + p[1], x1 = r.x + r.w - p[2], y1 = r.y + r.h - p[3];
     function f(v, a, lg) { return lg ? Math.log(Math.max(v, a[0] * 1e-6) / a[0]) / Math.log(a[1] / a[0]) : (v - a[0]) / (a[1] - a[0]); }
     function g(u, a, lg) { u = K.clamp(u, 0, 1); return lg ? a[0] * Math.pow(a[1] / a[0], u) : a[0] + (a[1] - a[0]) * u; }
     var P = { x0: x0, y0: y0, x1: x1, y1: y1,
       X: function (v) { return x0 + K.clamp(f(v, o.x, o.xlog), 0, 1) * (x1 - x0); }, Y: function (v) { return y1 - K.clamp(f(v, o.y, o.ylog), 0, 1) * (y1 - y0); },
-      XI: function (px) { return g((px - x0) / (x1 - x0), o.x, o.xlog); }, YI: function (py) { return g((y1 - py) / (y1 - y0), o.y, o.ylog); } };
+      XI: function (px) { return g((px - x0) / (x1 - x0), o.x, o.xlog); }, YI: function (py) { return g((y1 - py) / (y1 - y0), o.y, o.ylog); },
+      at: function (x, y) { return K.point(P.X(x), y1 - f(y, o.y, o.ylog) * (y1 - y0), y0, y1); } };
     if (!ctx) return P;
     ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.025)'; ctx.fillRect(x0, y0, x1 - x0, y1 - y0); ctx.restore();
     (o.xt || []).forEach(function (v) { var X = P.X(v); K.line(ctx, X, y0, X, y1, 'rgba(255,255,255,0.07)', 1); K.text(ctx, o.fx ? o.fx(v) : K.fmt(v), X, y1 + 12, C.muted, K.NUMS); });
@@ -4989,14 +5008,14 @@ window.ApolloKitLand = [
   L.curve = function (ctx, pts, color, w, dash) {
     if (pts.length < 2) return;
     ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 2.5; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; if (dash) ctx.setLineDash(dash);
-    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (var k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]); ctx.stroke(); ctx.restore();
+    K.path(ctx, pts); ctx.stroke(); ctx.restore();
   };
   L.area = function (ctx, pts, base, color) {
     if (pts.length < 2) return; ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(pts[0][0], base);
     pts.forEach(function (q) { ctx.lineTo(q[0], q[1]); }); ctx.lineTo(pts[pts.length - 1][0], base); ctx.closePath(); ctx.fill(); ctx.restore();
   };
   /* points of y = fn(x) over a graph */
-  L.trace = function (P, fn, a, b, n) { var out = [], k; for (k = 0; k <= (n || 120); k++) { var x = a + (b - a) * k / (n || 120), y = fn(x); if (y != null && isFinite(y)) out.push([P.X(x), P.Y(y)]); } return out; };
+  L.trace = function (P, fn, a, b, n) { var out = [], k; for (k = 0; k <= (n || 120); k++) { var x = a + (b - a) * k / (n || 120), y = fn(x); if (y != null && isFinite(y)) out.push(P.at ? P.at(x, y) : [P.X(x), P.Y(y)]); } return out; };
 
   /* ---- shapes and words ---- */
   L.rect = function (ctx, x, y, w, h, fill, stroke) { ctx.save(); if (fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); } ctx.restore(); };
@@ -5365,7 +5384,7 @@ window.ApolloKitLand = [
     }
     function sum(x) { var o = out(x); return o.rad + o.air + o.wall; }
     function end() { var a = 20, b = 900, k; for (k = 0; k < 60; k++) { var m = (a + b) / 2; if (sum(m) < q.value) a = m; else b = m; } return a; }
-    function go() { T = 20; clock = 0; tr = [[0, 20]]; if (L.STILL) for (var k = 0; k < 4000; k++) step(20); api.redraw(); }
+    function go() { T = 20; clock = 0; tr = [[0, 20]]; if (L.STILL) while (clock < 6 * 3600) step(20); api.redraw(); }
     function step(s) { T += (q.value - sum(T)) * s / CAP; clock += s; if (clock - tr[tr.length - 1][0] > 60) tr.push([clock, T]); }
     L.alive(api, function (dt) { t += dt; if (clock < 6 * 3600) for (var k = 0; k < 40; k++) step(dt * 2400 / 40); });
     go();
@@ -5391,8 +5410,8 @@ window.ApolloKitLand = [
       L.pill(ctx, H.deg(T), cx, cy + (sm ? 0 : 0), '#ffffff', { font: K.LABEL, bg: 'rgba(6,11,20,0.6)' }); L.pill(ctx, PLACE[mode], A.x + A.w / 2, A.y + 18, C.text, { 'in': A });
       /* the climb of the temperature */
       var P2 = L.graph(ctx, { x: R.x + 6, y: R.y + (sm ? 4 : 14), w: R.w - 12, h: sm ? R.h - 48 : R.h * 0.6 }, { x: [0, 6 * 3600], y: [0, 240], xt: [0, 7200, 14400, 21600], yt: sm ? [20, 120, 240] : [20, 60, 120, 180, 240], fx: function (v) { return K.fmt(v / 3600) + (low && v === 21600 ? ' שעות' : ''); }, fy: H.deg, xn: low ? '' : 'שעות מההפעלה', pad: [44, sm ? 8 : 26, low ? 24 : 10, low ? 20 : 34] }, C);
-      K.line(ctx, P2.x0, P2.Y(60), P2.x1, P2.Y(60), C.d, 1.5, [5, 4]); K.text(ctx, 'מכאן המחשב ניזוק', P2.x1 - 4, P2.Y(60) - 10, C.d, K.SMALL, 'right', true);
-      L.curve(ctx, tr.map(function (p) { return [P2.X(p[0]), P2.Y(p[1])]; }), col, 3); K.dot(ctx, P2.X(clock), P2.Y(T), 5, col);
+      K.line(ctx, P2.x0, P2.Y(60), P2.x1, P2.Y(60), C.d, 1.5, [5, 4]); K.text(ctx, 'מכאן המחשב ניזוק', P2.x1 - 4, (fin > 60 && P2.Y(60) - P2.Y(fin) < 26 ? P2.Y(fin) - 2 : P2.Y(60)) - 11, C.d, K.SMALL, 'right', true);
+      L.curve(ctx, tr.map(function (p) { return P2.at(p[0], p[1]); }), col, 3); K.dot(ctx, P2.X(clock), P2.Y(T), 5, col);
       var rows = [['קרינה', o.rad, '#ff9447'], ['אוויר שעולה', o.air, C.a], ['דרך הברגים', o.wall, C.c]].filter(function (r) { return sm ? r[1] > 0.5 : true; }), y = sm ? R.y + R.h - 30 : R.y + R.h * 0.7, W = (sm ? R.w / Math.max(1, rows.length) : R.w) - 30;
       rows.forEach(function (r, i) { L.meter(ctx, sm ? R.x + 15 + (rows.length - 1 - i) * (R.w / rows.length) : R.x + 15, sm ? y : y + i * R.h * 0.095, W, r[0], K.fmt(r[1], 0) + ' ואט', r[1] / q.value, r[2], C); });
       say(PLACE[mode] + ', המחשב מתייצב על <b>' + H.say(fin) + '</b>. ' + (mode === 'room' ? 'רוב החום יוצא עם האוויר שעולה.' : mode === 'paint' ? 'בלי אוויר נשארה רק הקרינה.' : mode === 'metal' ? 'מתכת מבריקה כמעט לא קורנת, והחום נתקע בפנים.' : 'הברגים מעבירים כמעט את כל החום לדופן.'));
@@ -5724,7 +5743,7 @@ window.ApolloKitLand = [
       ctx.clearRect(0, 0, cv.w, cv.h); S.stars(ctx, cam, { a: 0.6 });
       S.draw(ctx, { cam: cam, items: S.sat({ wing: 0, rad: a, dim: 0.35, hide: { wingR: 1 }, heat: function (id) { return id === 'rad' ? H.col(T.value) : null; } }), sun: [0.3, 0.8, -0.6], shine: 0.35, amb: 0.3 });
       var n = Math.round(K.clamp(w / 22, 2, 26)), c = H.css(T.value, 0.95); for (k = 0; k < n; k++) { var x = (L.rnd(k, 4) - 0.5) * 0.7, z = (L.rnd(k, 5) - 0.5) * h * 0.85; H.ray3(ctx, cam, [x, -0.54, z], [x * 1.2, -1.25 - 0.25 * L.rnd(k, 6), z * 1.2], c, 2, t * 1.5 + L.rnd(k, 7)); }
-      var P = L.graph(ctx, { x: R.x + 4, y: R.y + (sm ? 2 : 34), w: R.w - 12, h: sm ? R.h - 6 : R.h * 0.62 }, { x: [-80, 100], y: [0, 900], xt: [-80, -40, 0, 20, 60, 100].filter(function (v) { return !sm || v !== 0; }), yt: [0, 300, 600, 900], fx: H.deg, yn: sm ? null : 'ואט שיוצאים מכל המקרן', pad: [40, sm ? 8 : 26, 12, 24] }, C);
+      var P = L.graph(ctx, { x: R.x + 4, y: R.y + (sm ? 2 : 34), w: R.w - 12, h: sm ? R.h - 6 : R.h * 0.62 }, { x: [-80, 100], y: [0, 1080], xt: [-80, -40, 0, 20, 60, 100].filter(function (v) { return !sm || v !== 0; }), yt: [0, 300, 600, 900], fx: H.deg, yn: sm ? null : 'ואט שיוצאים מכל המקרן', pad: [40, sm ? 8 : 26, 12, 24] }, C);
       function f(v) { return H.w(v, 0.8) * a; } function lin(v) { return ref * (v + 273.15) / 293.15; }
       L.curve(ctx, L.trace(P, lin, -80, 100, 20), 'rgba(255,255,255,0.35)', 1.5, [5, 5]); L.curve(ctx, L.trace(P, f, -80, 100, 80), '#ff9447', 3); K.dot(ctx, P.X(T.value), P.Y(w), 7, H.col(T.value)); K.ring(ctx, P.X(T.value), P.Y(w), 7, '#fff', 1.5);
       L.pill(ctx, K.fmt(w, 0) + ' ואט', P.X(T.value), P.Y(w) - 20, '#fff', { font: K.LABEL, 'in': { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 } });
@@ -5761,7 +5780,7 @@ window.ApolloKitLand = [
       else { for (k = 0; k < 6; k++) { var yy = cy + (k - 2.5) * R * 0.38; if (kind === 'two') H.ray(ctx, cx + 10, yy, cx + (sm ? 56 : 92), yy, col, q, t * 1.4); H.ray(ctx, cx - 10, yy + 6, cx - (sm ? 46 : 80), yy + 6, col, q, t * 1.4); } L.round(ctx, cx - 6, cy - R * 1.15, 12, R * 2.3, 4, col); if (kind === 'back') { L.round(ctx, cx + 6, cy - R * 1.15, 14, R * 2.3, 4, '#5b6473'); K.text(ctx, 'בידוד', cx + 28, cy, C.muted, K.SMALL, 'left', true); } }
       var tx = A.w - 14; L.pill(ctx, H.deg(T), kind === 'ball' ? cx : cx, cy + (kind === 'ball' ? 0 : -R * 1.15 - 16), '#fff', { font: K.LABEL, bg: 'rgba(6,11,20,0.62)' }); K.text(ctx, 'נכנס: ' + K.fmt(H.SUN / d / d, H.SUN / d / d < 10 ? 1 : 0), tx, A.y + 18, C.you, K.SMALL, 'right', true); K.text(ctx, 'ואט לכל מטר רבוע', tx, A.y + 35, C.muted, K.SMALL, 'right', true);
       /* temperature against distance, with the planets */
-      var P = L.graph(ctx, { x: B.x + 4, y: B.y, w: B.w - 12, h: B.h }, { x: [0.25, 40], xlog: 1, y: [-270, 480], xt: [], yt: sm ? [-200, 0, 200] : [-200, -100, 0, 100, 200, 400], fy: H.deg, pad: [48, 6, 10, sm ? 26 : 30] }, C), c2 = [];
+      var P = L.graph(ctx, { x: B.x + 4, y: B.y, w: B.w - 12, h: B.h }, { x: [0.25, 40], xlog: 1, y: [-270, 530], xt: [], yt: sm ? [-200, 0, 200] : [-200, -100, 0, 100, 200, 400], fy: H.deg, pad: [48, 6, 10, sm ? 26 : 30] }, C), c2 = [];
       for (k = 0; k <= 80; k++) { var x = 0.25 * Math.pow(160, k / 80); c2.push([x, temp(x, kind)]); } for (k = 1; k < c2.length; k++) K.line(ctx, P.X(c2[k - 1][0]), P.Y(c2[k - 1][1]), P.X(c2[k][0]), P.Y(c2[k][1]), H.col(c2[k][1]), 3.5);
       PL.forEach(function (p, i) { var X = P.X(p[1]); K.line(ctx, X, P.y0, X, P.y1, 'rgba(255,255,255,0.09)', 1); if (!sm || i % 2 === 0 || i > 5 && 0) K.text(ctx, p[0], X, P.y1 + 13, p[0] === 'ארץ' ? C.text : C.muted, K.SMALL, 'center', true); K.dot(ctx, X, P.Y(temp(p[1], kind)), 3, '#fff'); });
       K.line(ctx, P.X(d), P.y0, P.X(d), P.y1, 'rgba(255,255,255,0.35)', 1); K.dot(ctx, P.X(d), P.Y(T), 7, col); K.ring(ctx, P.X(d), P.Y(T), 7, '#fff', 1.6);
@@ -5888,7 +5907,7 @@ window.ApolloKitLand = [
       var yel = K.clamp((al - (m === 'white' ? 0.2 : 0.08)) / 0.35, 0, 1), rc = S.mixHex(m === 'white' ? '#f6f8fb' : '#dfe8f2', '#a5762f', yel);
       S.draw(ctx, { cam: cam, items: S.sat({ wing: 0, rad: 0.8 }).map(function (i) { return i.id === 'rad' ? Object.assign(i, { c: rc, k: m === 'osr' ? 4 : 0, metal: m === 'osr' ? 0.35 : 0, r: m === 'osr' ? 0.16 : 0.8, e: rc, ek: 0.12 }) : i; }), sun: sd, shine: 0.3, amb: 0.26 });
       if (g.value) S.arrow(ctx, cam, S.add([0, -0.5, 0], sd, 1.7), S.add([0, -0.52, 0], sd, 0.12), C.you, 3.5); L.pill(ctx, 'המקרן קולט ' + K.fmt(al * 100, 0) + '% מהאור', A.x + A.w / 2, A.y + A.h - 16, C.text, { 'in': A });
-      var P = L.graph(ctx, { x: R.x + 4, y: R.y + (sm ? 2 : 30), w: R.w - 12, h: sm ? R.h - 4 : R.h * 0.72 }, { x: [0, 15], y: [-20, 60], xt: [0, 5, 10, 15], yt: [-20, 0, 20, 40, 60], fy: H.deg, xn: sm ? null : 'שנים בחלל', yn: sm ? null : 'הטמפרטורה בתוך הלוויין', pad: [46, sm ? 8 : 26, 10, sm ? 22 : 36] }, C);
+      var P = L.graph(ctx, { x: R.x + 4, y: R.y + (sm ? 2 : 30), w: R.w - 12, h: sm ? R.h - 4 : R.h * 0.72 }, { x: [0, 15], y: [-20, 64], xt: [0, 5, 10, 15], yt: [-20, 0, 20, 40, 60], fy: H.deg, xn: sm ? null : 'שנים בחלל', yn: sm ? null : 'הטמפרטורה בתוך הלוויין', pad: [46, sm ? 8 : 26, 10, sm ? 22 : 36] }, C);
       ctx.save(); ctx.fillStyle = 'rgba(124,207,155,0.16)'; ctx.fillRect(P.x0, P.Y(30), P.x1 - P.x0, P.Y(10) - P.Y(30)); ctx.restore(); K.text(ctx, 'התחום המותר', P.x1 - 6, P.Y(20), C.c, K.SMALL, 'right', true);
       ['white', 'osr'].forEach(function (q) { L.curve(ctx, L.trace(P, function (v) { return temp(q, v); }, 0, 15, 40), q === m ? '#fff' : 'rgba(255,255,255,0.28)', q === m ? 3 : 1.6, q === m ? null : [5, 5]); }); K.dot(ctx, P.X(y.value), P.Y(T), 7, H.col(T)); K.ring(ctx, P.X(y.value), P.Y(T), 7, '#fff', 1.6);
       L.pill(ctx, H.deg(T), P.X(y.value), P.Y(T) + (T < 20 ? 20 : -20), H.col(T), { font: K.LABEL, 'in': { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 } });

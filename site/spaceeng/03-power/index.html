@@ -4138,6 +4138,22 @@ window.ApolloKitLand = [
     ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 2; ctx.lineCap = 'round'; if (dash) ctx.setLineDash(dash);
     ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
   };
+  /* A point of a curve on a chart between the heights top and bottom: [x, y] with y kept on the chart, and `to`, the height at which it would
+     stand if the chart went on beyond its edge. */
+  K.point = function (x, y, top, bottom) { var q = [x, K.clamp(y, top, bottom)]; q.to = y; return q; };
+  /* The path of a curve through points [x, y]; the caller strokes it. Where the points (K.point) are beyond the edge of the chart the pen leaves
+     the paper, so the curve goes out of its chart and comes back to it. Along the edge it would say that the value stopped changing. */
+  K.path = function (ctx, pts) {
+    function out(q) { return q.to == null ? 0 : q.to - q[1]; }
+    function over(a, b) { return a[0] + (b[0] - a[0]) * (b[1] - a[1]) / (b.to - a[1]); }     // where the way from a, inside, to b, outside, crosses the edge
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var k = 1; k < pts.length; k++) {
+      var a = pts[k - 1], b = pts[k], u = out(a), v = out(b);
+      if (u * v > 0) { ctx.moveTo(b[0], b[1]); continue; }
+      if (u) ctx.moveTo(v ? a[0] : over(b, a), a[1]);
+      ctx.lineTo(v && !u ? over(a, b) : b[0], b[1]);
+    }
+  };
   K.arrow = function (ctx, x1, y1, x2, y2, color, w, dash) {
     var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy);
     ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = w || 3; ctx.lineCap = 'round';
@@ -5191,14 +5207,17 @@ window.ApolloKitLand = [
 
   /* ---- graphs ---- */
   /* A graph in the box r = { x, y, w, h }. o: { x: [min, max], y: [min, max], xlog, ylog, xt, yt: marks, fx, fy: how a mark is written,
-     xn, yn: names of the axes, pad: [left, top, right, bottom] }. Gives X(v), Y(v), their inverses, and the inner box. */
+     xn, yn: names of the axes, pad: [left, top, right, bottom] }. Gives X(v), Y(v), their inverses, the inner box, and at(x, y): a point of a
+     curve. X and Y keep a value that is out of the range on the edge, which is right for a dot; at also remembers how far out it is, and L.curve
+     then lets the line leave the graph there (K.path). */
   L.graph = function (ctx, r, o, C) {
     var sm = r.w < 420, p = o.pad || [sm ? 40 : 52, o.yn ? 26 : 12, 14, o.xn ? 38 : 24], x0 = r.x + p[0], y0 = r.y + p[1], x1 = r.x + r.w - p[2], y1 = r.y + r.h - p[3];
     function f(v, a, lg) { return lg ? Math.log(Math.max(v, a[0] * 1e-6) / a[0]) / Math.log(a[1] / a[0]) : (v - a[0]) / (a[1] - a[0]); }
     function g(u, a, lg) { u = K.clamp(u, 0, 1); return lg ? a[0] * Math.pow(a[1] / a[0], u) : a[0] + (a[1] - a[0]) * u; }
     var P = { x0: x0, y0: y0, x1: x1, y1: y1,
       X: function (v) { return x0 + K.clamp(f(v, o.x, o.xlog), 0, 1) * (x1 - x0); }, Y: function (v) { return y1 - K.clamp(f(v, o.y, o.ylog), 0, 1) * (y1 - y0); },
-      XI: function (px) { return g((px - x0) / (x1 - x0), o.x, o.xlog); }, YI: function (py) { return g((y1 - py) / (y1 - y0), o.y, o.ylog); } };
+      XI: function (px) { return g((px - x0) / (x1 - x0), o.x, o.xlog); }, YI: function (py) { return g((y1 - py) / (y1 - y0), o.y, o.ylog); },
+      at: function (x, y) { return K.point(P.X(x), y1 - f(y, o.y, o.ylog) * (y1 - y0), y0, y1); } };
     if (!ctx) return P;
     ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.025)'; ctx.fillRect(x0, y0, x1 - x0, y1 - y0); ctx.restore();
     (o.xt || []).forEach(function (v) { var X = P.X(v); K.line(ctx, X, y0, X, y1, 'rgba(255,255,255,0.07)', 1); K.text(ctx, o.fx ? o.fx(v) : K.fmt(v), X, y1 + 12, C.muted, K.NUMS); });
@@ -5214,14 +5233,14 @@ window.ApolloKitLand = [
   L.curve = function (ctx, pts, color, w, dash) {
     if (pts.length < 2) return;
     ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 2.5; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; if (dash) ctx.setLineDash(dash);
-    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (var k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]); ctx.stroke(); ctx.restore();
+    K.path(ctx, pts); ctx.stroke(); ctx.restore();
   };
   L.area = function (ctx, pts, base, color) {
     if (pts.length < 2) return; ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(pts[0][0], base);
     pts.forEach(function (q) { ctx.lineTo(q[0], q[1]); }); ctx.lineTo(pts[pts.length - 1][0], base); ctx.closePath(); ctx.fill(); ctx.restore();
   };
   /* points of y = fn(x) over a graph */
-  L.trace = function (P, fn, a, b, n) { var out = [], k; for (k = 0; k <= (n || 120); k++) { var x = a + (b - a) * k / (n || 120), y = fn(x); if (y != null && isFinite(y)) out.push([P.X(x), P.Y(y)]); } return out; };
+  L.trace = function (P, fn, a, b, n) { var out = [], k; for (k = 0; k <= (n || 120); k++) { var x = a + (b - a) * k / (n || 120), y = fn(x); if (y != null && isFinite(y)) out.push(P.at ? P.at(x, y) : [P.X(x), P.Y(y)]); } return out; };
 
   /* ---- shapes and words ---- */
   L.rect = function (ctx, x, y, w, h, fill, stroke) { ctx.save(); if (fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); } ctx.restore(); };
@@ -5660,11 +5679,12 @@ window.ApolloKitLand = [
       function plus(txt, x, y, al) { if (more) K.text(ctx, 'עוד ' + txt, x, y, C.b, K.SMALL, al || 'center', true); }
       var a1 = K.fmt(dA, 1) + ' מ"ר', k1 = K.fmt(dKg, 1) + ' ק"ג', half1 = (2 * st + 0.012) * m, wide1 = cols * st * m, top = P.sto[1] - (H.CELL * bk * H.CO + 0.05) * m;
       if (tall) {
-        name('src', P.src[0] - 12, P.src[1] + m * 0.13, 'right'); plus(a1, P.src[0] + 12, P.src[1] + m * 0.13, 'left'); name('reg', P.reg[0] + m * 0.11, P.reg[1], 'left'); name('dis', P.reg[0] + 14, P.bar - m * 0.05, 'left');
+        name('src', P.src[0] - 12, P.src[1] + m * 0.13, 'right'); plus(a1, P.src[0] + 12, P.src[1] + m * 0.13, 'left'); name('reg', P.reg[0] + m * RW / 2 + 15, P.reg[1], 'left'); name('dis', P.reg[0] + 14, P.bar - m * 0.05, 'left');
         name('sto', P.sto[0] + half1, top - 17, 'right'); plus(k1, P.sto[0] + half1 - 52, top - 17, 'right');
       } else {
-        name('src', P.src[0], P.src[1] + m * 0.135); plus(a1, P.src[0], P.src[1] + m * 0.135 + 17); name('reg', P.reg[0], P.reg[1] - m * 0.125); name('dis', P.bar + 16, h * 0.1, 'left');
-        name('sto', P.sto[0] - half1 - 10, P.sto[1] - m * 0.16, 'right'); plus(k1, P.sto[0] - half1 - 10, P.sto[1] - m * 0.16 + 17, 'right');
+        var under = P.src[1] + Math.max(m * 0.135, m * 0.0725 + 17);      // the names leave room for the ring around a part
+        name('src', P.src[0], under); plus(a1, P.src[0], under + 17); name('reg', P.reg[0], P.reg[1] - m * 0.092 - 19); name('dis', P.bar + 16, h * 0.1, 'left');
+        name('sto', P.sto[0] - half1 - 10, P.sto[1] - m * 0.16, 'right'); plus(k1, P.sto[0] + half1 - 8, top - 17, 'left');
       }
       H.display(ctx, P.reg[0], P.reg[1], m * 0.164, m * 0.083, '28 וולט', '#7ef0bd');
       spots.forEach(function (p, i) { var col = i === 3 ? C.b : C.muted; if (tall) K.text(ctx, names[i], p[0], Math.min(h - 8, P.dev + m * 0.112), col, K.SMALL, 'center', true); else K.text(ctx, names[i], (p[0] + m * 0.08 + P.bar - m * 0.05) / 2, p[1] - 11, col, K.SMALL, 'center', true); });
@@ -7153,8 +7173,13 @@ window.ApolloKitLand = [
       H.frame(ctx, o, C); o.yt = [0.01, 0.1, 1, 10, 100]; H.ticks(ctx, o, C, null, function (v) { return K.fmt(v, v < 0.1 ? 2 : v < 1 ? 1 : 0); });
       [[1, 'שעה'], [24, 'יום'], [730, 'חודש'], [8766, 'שנה'], [87660, '10 שנים']].forEach(function (q) { K.line(ctx, P.X(q[0]), o.y1, P.X(q[0]), o.y1 + 4, C.muted, 1); K.text(ctx, q[1], P.X(q[0]), o.y1 + 15, C.muted, K.SMALL, 'center', true); });
       K.text(ctx, 'קילוואט', o.x0 + 6, o.y0 + 12, C.text, K.SMALL, 'left', true); K.text(ctx, 'משך המשימה', (o.x0 + o.x1) / 2, o.y1 + 32, C.muted, K.SMALL, 'center', true);
-      Object.keys(cache.cen).forEach(function (b) { var q = cache.cen[b]; if (q[2] / cache.cells.length < 0.035) return; K.tag(ctx, SRC[b][0], o.x0 + q[0] / q[2] * sx, o.y1 - q[1] / q[2] * sy, C[SRC[b][1]], K.SMALL, 'center', true); });
-      paint.paint(ctx, C.text); var X = P.X(pt.T), Y = P.Y(pt.P); K.dot(ctx, X, Y, 9, C.bg2); K.dot(ctx, X, Y, 6.5, C.text);
+      var X = P.X(pt.T), Y = P.Y(pt.P);
+      Object.keys(cache.cen).forEach(function (b) {      /* a name makes way for the point that is dragged */
+        var q = cache.cen[b], x = o.x0 + q[0] / q[2] * sx, y = o.y1 - q[1] / q[2] * sy; if (q[2] / cache.cells.length < 0.035) return;
+        if (Math.abs(x - X) < 50 && Math.abs(y - Y) < 28) y = Y + (y < Y ? -28 : 28);
+        K.tag(ctx, SRC[b][0], x, y, C[SRC[b][1]], K.SMALL, 'center', true);
+      });
+      paint.paint(ctx, C.text); K.dot(ctx, X, Y, 9, C.bg2); K.dot(ctx, X, Y, 6.5, C.text);
       var w0 = best(pt.P, pt.T, d.value), list = Object.keys(SRC).map(function (b) { return [b, SRC[b][2](pt.P, pt.T, d.value)]; }).filter(function (q) { return isFinite(q[1]); }).sort(function (a, b) { return a[1] - b[1]; });
       function kg(v) { return v < 1 ? 'פחות מק"ג' : v >= 1e4 ? K.fmt(v / 1000) + ' טון' : K.fmt(H.tidy2(v)) + ' ק"ג'; }
       out.set(H.watt(pt.P * 1000) + ' במשך ' + H.span(pt.T) + ': הקל ביותר הוא <b>' + SRC[w0][0] + ', כ-' + kg(list[0][1]) + '</b>. אחריו ' + SRC[list[1][0]][0] + ', ' + kg(list[1][1]) + '.');

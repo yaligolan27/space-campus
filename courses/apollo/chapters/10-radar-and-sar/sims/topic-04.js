@@ -170,7 +170,7 @@
       H.frame(ctx, o, C);
       K.line(ctx, o.x0, P.Y(0), o.x1, P.Y(0), C.line, 1);
       ctx.save(); ctx.fillStyle = C.a + '14'; ctx.fillRect(P.X(-F / 2), o.y0, P.X(F / 2) - P.X(-F / 2), o.y1 - o.y0); ctx.restore();
-      for (k = 0; k <= 240; k++) { q = -XV + 2 * XV * k / 240; var pt = [P.X(q), P.Y(K.clamp(fd(q), -2000, 2000))]; if (q < -F / 2) pout1.push(pt); else if (q > F / 2) pout2.push(pt); else pin.push(pt); }
+      for (k = 0; k <= 240; k++) { q = -XV + 2 * XV * k / 240; var pt = P.at(q, fd(q)); if (q < -F / 2) pout1.push(pt); else if (q > F / 2) pout2.push(pt); else pin.push(pt); }
       H.curve(ctx, pout1, C.muted, 1.2, [4, 4]); H.curve(ctx, pout2, C.muted, 1.2, [4, 4]); H.curve(ctx, pin, C.b, 2.6);
       [-2000, -1000, 0, 1000, 2000].forEach(function (v) { if (!nar || v % 2000 === 0) K.text(ctx, (v > 0 ? '+' : '') + fmt(v), o.x0 - 6, P.Y(v), C.muted, K.NUMS, 'right'); });
       for (k = -XV; k <= XV; k += 2) K.text(ctx, String(k), P.X(k), o.y1 + 13, C.muted, K.NUMS);

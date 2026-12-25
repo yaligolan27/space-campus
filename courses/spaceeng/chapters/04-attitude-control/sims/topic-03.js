@@ -144,7 +144,7 @@
       var ctx = cv.ctx, sm = L.small(cv), O = { x: [0, SPAN], y: [1, 1e5], ylog: true, xt: [0, 15, 30, 45, 60], yt: [1, 10, 100, 1000, 10000, 100000], fy: function (v) { return v >= 1000 ? K.fmt(v / 1000) + ' ק"מ' : K.fmt(v) + ' מ׳'; }, xn: 'דקות', yn: 'הטעות על הקרקע', pad: [58, 28, 14, 40] }, P, pts = [], k, W = L.onGround(worst());
       ctx.clearRect(0, 0, cv.w, cv.h); P = L.graph(ctx, L.all(cv), O, C);
       var y12 = P.Y(12); L.rect(ctx, P.x0, y12, P.x1 - P.x0, P.y1 - y12, C.c + '18'); K.line(ctx, P.x0, y12, P.x1, y12, C.c, 1.5, [5, 5]); L.pill(ctx, 'הדרישה שלנו: 12 מטר', P.x0 + 8, y12 + 15, C.c, { align: 'left', 'in': { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 } });
-      for (k = 0; k <= 480; k++) { var T = SPAN * k / 480; pts.push([P.X(T), P.Y(Math.max(1, L.onGround(err(T))))]); }
+      for (k = 0; k <= 480; k++) { var T = SPAN * k / 480; pts.push(P.at(T, Math.max(1, L.onGround(err(T))))); }
       L.area(ctx, pts, P.y1, C.b + '22'); L.curve(ctx, pts, C.b, 2.5);
       for (k = 0; k * g.value <= SPAN; k++) { var X = P.X(k * g.value); K.line(ctx, X, P.y0, X, P.y1, 'rgba(126,200,255,0.35)', 1); if (g.value > 2 || k % 3 === 0) star(ctx, X, P.y0 + 9, sm ? 4 : 5.5); }
       L.pill(ctx, 'מבט לכוכבים', P.x1 - 6, P.y0 + 28, C.a, { align: 'right' }); var yw = P.Y(W); K.line(ctx, P.x0, yw, P.x1, yw, C.d, 1.2, [3, 5]); L.pill(ctx, 'הכי גרוע: ' + L.metres(W), P.x1 - 6, yw - 15, C.d, { align: 'right', font: K.LABEL, h: 24, 'in': { x: P.x0, y: P.y0 + 40, w: P.x1 - P.x0, h: P.y1 - P.y0 - 40 } });

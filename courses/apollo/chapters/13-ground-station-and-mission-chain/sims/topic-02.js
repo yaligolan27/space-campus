@@ -72,7 +72,7 @@
       /* the received power against direction */
       var A = H.chart(ctx, L.px, L.py, L.pw, L.ph, C, { x0: -20, x1: 20, y0: -30, y1: 0, xt: [-20, -10, 0, 10, 20], yt: [-30, -20, -10, 0], fx: function (v) { return v + '°'; }, fy: function (v) { return String(v); } });
       var cur = [], n;
-      for (n = 0; n <= 200; n++) { var aa = -20 + 40 * n / 200; cur.push([A.X(aa), A.Y(Math.max(-30, H.db(power(Dl, aa))))]); }
+      for (n = 0; n <= 200; n++) { var aa = -20 + 40 * n / 200; cur.push(K.point(A.X(aa), A.Y(H.db(power(Dl, aa))), L.py, L.py + L.ph)); }
       ctx.save(); ctx.beginPath(); ctx.rect(L.px, L.py, L.pw, L.ph); ctx.clip(); H.curve(ctx, cur, C.c, 2); ctx.restore();
       var pw = power(Dl, ang.value), pd = H.db(pw);
       K.dot(ctx, A.X(ang.value), A.Y(Math.max(-30, pd)), 6, C.you);
@@ -152,7 +152,7 @@
       ctx.clearRect(0, 0, w, h);
       var A = H.chart(ctx, L.x, L.y, L.w, L.h, C, { x0: X0, x1: X1, y0: Y0, y1: Y1, xt: [0, 0.5, 1, 1.5, 2, 2.5, 3], yt: [0, 20, 40, 60], fx: function (v) { return v + '°'; } });
       var pts = [];
-      for (n = 0; n <= 900; n++) { th = X1 * n / 900; pts.push([A.X(th), A.Y(Math.max(Y0, gainAt(th)))]); }
+      for (n = 0; n <= 900; n++) { th = X1 * n / 900; pts.push(K.point(A.X(th), A.Y(gainAt(th)), L.y, L.y + L.h)); }
       var fill = pts.slice(); fill.push([A.X(X1), A.Y(Y0)]); fill.push([A.X(0), A.Y(Y0)]);
       H.fill(ctx, fill, C.a + '22'); H.curve(ctx, pts, C.a, 1.8);
       var g0 = gainAt(0), half = 0, lo = 0, hi = 30 / Dl * R2D;          // half-power half-angle by bisection

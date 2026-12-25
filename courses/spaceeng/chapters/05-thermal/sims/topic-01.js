@@ -23,7 +23,7 @@
     }
     function sum(x) { var o = out(x); return o.rad + o.air + o.wall; }
     function end() { var a = 20, b = 900, k; for (k = 0; k < 60; k++) { var m = (a + b) / 2; if (sum(m) < q.value) a = m; else b = m; } return a; }
-    function go() { T = 20; clock = 0; tr = [[0, 20]]; if (L.STILL) for (var k = 0; k < 4000; k++) step(20); api.redraw(); }
+    function go() { T = 20; clock = 0; tr = [[0, 20]]; if (L.STILL) while (clock < 6 * 3600) step(20); api.redraw(); }
     function step(s) { T += (q.value - sum(T)) * s / CAP; clock += s; if (clock - tr[tr.length - 1][0] > 60) tr.push([clock, T]); }
     L.alive(api, function (dt) { t += dt; if (clock < 6 * 3600) for (var k = 0; k < 40; k++) step(dt * 2400 / 40); });
     go();
@@ -49,8 +49,8 @@
       L.pill(ctx, H.deg(T), cx, cy + (sm ? 0 : 0), '#ffffff', { font: K.LABEL, bg: 'rgba(6,11,20,0.6)' }); L.pill(ctx, PLACE[mode], A.x + A.w / 2, A.y + 18, C.text, { 'in': A });
       /* the climb of the temperature */
       var P2 = L.graph(ctx, { x: R.x + 6, y: R.y + (sm ? 4 : 14), w: R.w - 12, h: sm ? R.h - 48 : R.h * 0.6 }, { x: [0, 6 * 3600], y: [0, 240], xt: [0, 7200, 14400, 21600], yt: sm ? [20, 120, 240] : [20, 60, 120, 180, 240], fx: function (v) { return K.fmt(v / 3600) + (low && v === 21600 ? ' שעות' : ''); }, fy: H.deg, xn: low ? '' : 'שעות מההפעלה', pad: [44, sm ? 8 : 26, low ? 24 : 10, low ? 20 : 34] }, C);
-      K.line(ctx, P2.x0, P2.Y(60), P2.x1, P2.Y(60), C.d, 1.5, [5, 4]); K.text(ctx, 'מכאן המחשב ניזוק', P2.x1 - 4, P2.Y(60) - 10, C.d, K.SMALL, 'right', true);
-      L.curve(ctx, tr.map(function (p) { return [P2.X(p[0]), P2.Y(p[1])]; }), col, 3); K.dot(ctx, P2.X(clock), P2.Y(T), 5, col);
+      K.line(ctx, P2.x0, P2.Y(60), P2.x1, P2.Y(60), C.d, 1.5, [5, 4]); K.text(ctx, 'מכאן המחשב ניזוק', P2.x1 - 4, (fin > 60 && P2.Y(60) - P2.Y(fin) < 26 ? P2.Y(fin) - 2 : P2.Y(60)) - 11, C.d, K.SMALL, 'right', true);
+      L.curve(ctx, tr.map(function (p) { return P2.at(p[0], p[1]); }), col, 3); K.dot(ctx, P2.X(clock), P2.Y(T), 5, col);
       var rows = [['קרינה', o.rad, '#ff9447'], ['אוויר שעולה', o.air, C.a], ['דרך הברגים', o.wall, C.c]].filter(function (r) { return sm ? r[1] > 0.5 : true; }), y = sm ? R.y + R.h - 30 : R.y + R.h * 0.7, W = (sm ? R.w / Math.max(1, rows.length) : R.w) - 30;
       rows.forEach(function (r, i) { L.meter(ctx, sm ? R.x + 15 + (rows.length - 1 - i) * (R.w / rows.length) : R.x + 15, sm ? y : y + i * R.h * 0.095, W, r[0], K.fmt(r[1], 0) + ' ואט', r[1] / q.value, r[2], C); });
       say(PLACE[mode] + ', המחשב מתייצב על <b>' + H.say(fin) + '</b>. ' + (mode === 'room' ? 'רוב החום יוצא עם האוויר שעולה.' : mode === 'paint' ? 'בלי אוויר נשארה רק הקרינה.' : mode === 'metal' ? 'מתכת מבריקה כמעט לא קורנת, והחום נתקע בפנים.' : 'הברגים מעבירים כמעט את כל החום לדופן.'));

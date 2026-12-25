@@ -144,8 +144,13 @@
       H.frame(ctx, o, C); o.yt = [0.01, 0.1, 1, 10, 100]; H.ticks(ctx, o, C, null, function (v) { return K.fmt(v, v < 0.1 ? 2 : v < 1 ? 1 : 0); });
       [[1, 'שעה'], [24, 'יום'], [730, 'חודש'], [8766, 'שנה'], [87660, '10 שנים']].forEach(function (q) { K.line(ctx, P.X(q[0]), o.y1, P.X(q[0]), o.y1 + 4, C.muted, 1); K.text(ctx, q[1], P.X(q[0]), o.y1 + 15, C.muted, K.SMALL, 'center', true); });
       K.text(ctx, 'קילוואט', o.x0 + 6, o.y0 + 12, C.text, K.SMALL, 'left', true); K.text(ctx, 'משך המשימה', (o.x0 + o.x1) / 2, o.y1 + 32, C.muted, K.SMALL, 'center', true);
-      Object.keys(cache.cen).forEach(function (b) { var q = cache.cen[b]; if (q[2] / cache.cells.length < 0.035) return; K.tag(ctx, SRC[b][0], o.x0 + q[0] / q[2] * sx, o.y1 - q[1] / q[2] * sy, C[SRC[b][1]], K.SMALL, 'center', true); });
-      paint.paint(ctx, C.text); var X = P.X(pt.T), Y = P.Y(pt.P); K.dot(ctx, X, Y, 9, C.bg2); K.dot(ctx, X, Y, 6.5, C.text);
+      var X = P.X(pt.T), Y = P.Y(pt.P);
+      Object.keys(cache.cen).forEach(function (b) {      /* a name makes way for the point that is dragged */
+        var q = cache.cen[b], x = o.x0 + q[0] / q[2] * sx, y = o.y1 - q[1] / q[2] * sy; if (q[2] / cache.cells.length < 0.035) return;
+        if (Math.abs(x - X) < 50 && Math.abs(y - Y) < 28) y = Y + (y < Y ? -28 : 28);
+        K.tag(ctx, SRC[b][0], x, y, C[SRC[b][1]], K.SMALL, 'center', true);
+      });
+      paint.paint(ctx, C.text); K.dot(ctx, X, Y, 9, C.bg2); K.dot(ctx, X, Y, 6.5, C.text);
       var w0 = best(pt.P, pt.T, d.value), list = Object.keys(SRC).map(function (b) { return [b, SRC[b][2](pt.P, pt.T, d.value)]; }).filter(function (q) { return isFinite(q[1]); }).sort(function (a, b) { return a[1] - b[1]; });
       function kg(v) { return v < 1 ? 'פחות מק"ג' : v >= 1e4 ? K.fmt(v / 1000) + ' טון' : K.fmt(H.tidy2(v)) + ' ק"ג'; }
       out.set(H.watt(pt.P * 1000) + ' במשך ' + H.span(pt.T) + ': הקל ביותר הוא <b>' + SRC[w0][0] + ', כ-' + kg(list[0][1]) + '</b>. אחריו ' + SRC[list[1][0]][0] + ', ' + kg(list[1][1]) + '.');

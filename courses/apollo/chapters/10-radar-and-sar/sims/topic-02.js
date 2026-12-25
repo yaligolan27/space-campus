@@ -286,7 +286,7 @@
       [-60, -30, 0, 30, 60].forEach(function (v) { K.text(ctx, v + '°', P.X(v), o.y1 + 13, C.muted, K.NUMS); });
       K.text(ctx, 'שטח חתך, מ"ר, לפי זווית הסיבוב', (o.x0 + o.x1) / 2, o.y0 - 16, C.muted, K.SMALL, 'center', true);
       ['sphere', 'plate', 'corner'].forEach(function (kd) {
-        pts = []; for (k = 0; k <= 240; k++) { q = -60 + k / 2; pts.push([P.X(q), P.Y(Math.max(1e-4, sigma(kd, a, q)))]); }
+        pts = []; for (k = 0; k <= 240; k++) { q = -60 + k / 2; pts.push(P.at(q, sigma(kd, a, q))); }
         H.curve(ctx, pts, kd === kind ? C.b : 'rgba(255,255,255,0.18)', kd === kind ? 2.2 : 1.2);
       });
       var sg = sigma(kind, a, ang.value);

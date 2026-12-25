@@ -64,7 +64,7 @@
     var out = api.readout();
     api.note('הספק הסילון הוא חצי הדחף כפול מהירות הפליטה. כאן 55% מההספק החשמלי הופך להספק סילון. הנקודות: מנועים אמיתיים, כל אחד בהספק שלו.');
     api.onState(function (s) { if (s.p) pw.set(s.p); if (s.isp) isp.set(s.isp); });
-    function box() { return { x0: 54, x1: cv.w - 20, y0: 20, y1: cv.h - 40, xmin: 200, xmax: 10000, xlog: true, ymin: 0.001, ymax: 10, ylog: true }; }
+    function box() { return { x0: 54, x1: cv.w - 24, y0: 20, y1: cv.h - 40, xmin: 200, xmax: 10000, xlog: true, ymin: 0.001, ymax: 20, ylog: true }; }
     var hand = api.grab(cv, [{ at: function () { var P = H.plot(box()); return [P.X(isp.value), P.Y(2 * ETA * pw.value / (isp.value * H.G0))]; },
       set: function (x) { isp.set(H.tidy2(H.plot(box()).XI(x))); } }], { hint: 'גררו את הנקודה לאורך הקו' });
     api.onDraw(function () {

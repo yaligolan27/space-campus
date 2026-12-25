@@ -23,8 +23,13 @@
       var glow = {}; glow['rod' + rod] = i.value ? '#ffd36b' : null;
       S.draw(ctx, { cam: cam, items: S.sat({ wing: 0, open: 1, dim: 1, glow: glow, hide: { tank: 1, tube: 1, battery: 1, computer: 1, tx: 1, gyro: 1 } }), sun: [0.35, 0.55, -0.75], shine: 0.5, amb: 0.26 });
       S.arrow(ctx, cam, [0, 0, 0], S.scale(b, 2), C.a, 3.5); if (Math.abs(i.value) > 2) S.arrow(ctx, cam, [0, 0, 0], S.scale(m, 1.75), C.you, 3.5);
-      var e = cam.at(S.scale(b, 2)), box = A; L.pill(ctx, 'השדה', e[0], e[1] - 14, C.a, { 'in': box }); if (Math.abs(i.value) > 2) { e = cam.at(S.scale(m, 1.75)); L.pill(ctx, 'המגנט', e[0], e[1] + 16, C.you, { 'in': box }); }
-      if (S.len(t) > 0.06) { S.arrow(ctx, cam, [0, 0, 0], S.scale(t, 1.9), C.d, 4.5); var n = S.unit(t); L.ring3(ctx, cam, S.scale(n, 1.9 * S.len(t) * 0.72), n, 0.3, 0, 290, C.d, 3, true); e = cam.at(S.scale(t, 1.9)); L.pill(ctx, 'ציר הסיבוב', e[0], e[1] - 16, C.d, { 'in': box }); }
+      /* each name stands past the tip of its arrow, above the number in the corner; the magnet's stands beside its arrow when both point the same way */
+      var e = cam.at([0, 0, 0]), tip = function (v, word, c, near) {
+        var p = cam.at(v), x = p[0] - e[0], y = p[1] - e[1], d = Math.hypot(x, y) || 1, X = near ? e[0] + x * 0.62 + 42 : p[0] + x / d * (L.wide(ctx, word, K.SMALL) / 2 + 13), Y = near ? e[1] + y * 0.62 : p[1] + y / d * 17;
+        L.pill(ctx, word, X, Y, c, { 'in': { x: A.x, y: A.y, w: A.w, h: A.h - (X > cv.w - 200 ? 38 : 0) } }); return [x / d, y / d];
+      };
+      var f = tip(S.scale(b, 2), 'השדה', C.a); if (Math.abs(i.value) > 2) { var g = cam.at(m), gx = g[0] - e[0], gy = g[1] - e[1]; tip(S.scale(m, 1.75), 'המגנט', C.you, (gx * f[0] + gy * f[1]) / (Math.hypot(gx, gy) || 1) > 0.8); }
+      if (S.len(t) > 0.06) { S.arrow(ctx, cam, [0, 0, 0], S.scale(t, 1.9), C.d, 4.5); var n = S.unit(t); L.ring3(ctx, cam, S.scale(n, 1.9 * S.len(t) * 0.72), n, 0.3, 0, 290, C.d, 3, true); tip(S.scale(t, 1.9), 'ציר הסיבוב', C.d); }
       L.pill(ctx, K.fmt(T * 1e6, 0) + ' מיליוניות נ·מ', cv.w - 12, cv.h - 20, S.len(t) > 0.06 ? C.d : C.muted, { align: 'right', font: K.LABEL, h: 26, 'in': A });
       say(S.len(t) < 0.06 ? (Math.abs(i.value) < 3 ? 'בלי זרם אין מגנט, ואין מומנט.' : 'המגנט מקביל לשדה, ולכן <b>אין מומנט</b>.') : 'המומנט הוא <b>' + K.fmt(T * 1e6, 0) + ' מיליוניות ניוטון-מטר</b>, והציר שלו תמיד בזווית ישרה לשדה. סביב השדה עצמו אי אפשר לסובב.');
     });

@@ -135,7 +135,7 @@
       var ctx = cv.ctx, G = L.split(cv, 0.54, 0.54), A = G[0], R = G[1], sm = L.small(cv), a = shake(w.value), mpp = sm ? 1.25 : 1.1, key = [A.w, A.h, a.toFixed(2)].join(); ctx.clearRect(0, 0, cv.w, cv.h);
       if (key !== last) { shot(A, mpp, a); last = key; } ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip(); ctx.imageSmoothingEnabled = false; ctx.drawImage(small, A.x, A.y, small.width * PXM / mpp, small.height * PXM / mpp); ctx.restore();
       var bad = a > 2.5; L.pill(ctx, bad ? 'מרוח: ' + K.fmt(a / PXM * 2, 1) + ' פיקסלים' : 'חד', A.x + A.w / 2, A.y + A.h - 18, bad ? C.d : C.c, { font: K.LABEL, h: 26, 'in': A }); L.bar(ctx, A.x + 12, A.y + 34, mpp, 70, '#fff');
-      var P = L.graph(ctx, R, O, C), pts = [], k; for (k = 1; k <= 400; k++) { var x = 6000 * k / 400; pts.push([P.X(x), P.Y(shake(x))]); }
+      var P = L.graph(ctx, R, O, C), pts = [], k; for (k = 1; k <= 400; k++) { var x = 6000 * k / 400; pts.push(P.at(x, shake(x))); }
       var yb = P.Y(2.5); L.rect(ctx, P.x0, P.y0, P.x1 - P.x0, yb - P.y0, C.d + '14'); K.line(ctx, P.x0, yb, P.x1, yb, C.d, 1.2, [4, 4]); L.pill(ctx, 'פיקסל אחד', P.x0 + 6, yb - 12, C.d, { align: 'left', h: 19 });
       L.curve(ctx, pts, C.a, 2.5); K.line(ctx, P.X(w.value), P.y0, P.X(w.value), P.y1, C.you, 1.2, [3, 4]); K.dot(ctx, P.X(w.value), P.Y(a), 6, C.you);
       say('ב-' + K.fmt(w.value) + ' סיבובים בדקה הגלגל מנער ' + K.fmt(w.value / 60, 0) + ' פעמים בשנייה, וקו הראייה רועד <b>' + (a < 0.05 ? 'פחות מ-0.1' : L.num(a)) + ' מטר</b> לכל צד על הקרקע.');

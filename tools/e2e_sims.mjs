@@ -16,8 +16,8 @@
      2. no word of it is cut at the edge of its picture. engine/campus.js gives a low picture the height its last line needs (room()),
         and the page of the stage moves in what stands at the very edge (tools/build_hub_apollo.py), so a drawing that fails here
         writes outside its own picture: its layout is wrong at that width
-     3. a drawing that is shown again stays as it is. It may be drawn smaller for the sake of its last line, but once, and never past
-        the width under which it stands one thing under the other: there it would lay itself out anew, in front of the reader
+     3. a drawing that is shown again stays as it is, also after its globe was open. It may be drawn smaller for the sake of its last line, but
+        once, and never past the width under which it stands one thing under the other: there it would lay itself out anew, in front of the reader
      4. the sign of a number (15%, 30°, +7) is on its own side of the number, and its unit in Hebrew comes after it; and what is asked
         for as a colour is one
      5. beside the text its caption is seen, whole. A hand that moves the drawing gets its numbers instead, and with the next
@@ -28,7 +28,9 @@
      8. no two words of a drawing stand on each other
      9. from a low place a drawing that is opened on the whole screen takes the form of that place, higher than it was (turn() in engine/campus.js),
         and what a hand has set stays as it was set: there, and when it is closed again. What no control holds, a point that is dragged or
-        a step that was reached with a button, the drawing keeps by itself (api.keeps) */
+        a step that was reached with a button, the drawing keeps by itself (api.keeps)
+    10. on a small canvas of its own, on paper and at night: a line stops around the letters of a word, whichever of them is drawn first, and what is
+        laid on a word stays on it (EMBED_JS in tools/build_hub_apollo.py) */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
@@ -256,7 +258,9 @@ async function look(browser, ch, [W, H]) {
       const what = id + (state ? ' ' + JSON.stringify(state) : ''); count++;
       if (at.id !== id || !at.drawn || at.late) missing.push(what); else note(at, what);
       if (SHOTS && (ALL || at.cut || at.over || !at.drawn)) await page.screenshot({ path: join(SHOTS, `${ch.name.replace('/', '-')}-${W}-${what.replace(/[^\w.-]+/g, '_').slice(0, 70)}.jpg`), type: 'jpeg', quality: 80 });
-      if (at.id === id && await stage.evaluate(turned, 1)) { await page.waitForTimeout(30); note(await now(), what + ' as a globe'); await stage.evaluate(turned, 0); }      /* a map that has a 2D/3D switch */
+      if (at.id === id && await stage.evaluate(turned, 1)) {      /* a map that has a 2D/3D switch. The globe is looked at too (room()), and if its last line needs a taller sheet, the map comes back smaller than it was */
+        await page.waitForTimeout(30); note(await now(), what + ' as a globe'); if (!state) await stage.evaluate(() => document.querySelector('figure.sim.on')._api.rec.rooms.forEach((r) => r())); await stage.evaluate(turned, 0);
+      }
       if (state || !at.drawn) continue;
       await say({ show: id }); await say({ show: id }); await page.waitForTimeout(40);
       const z = (await now()).z; if (Math.abs(z - at.z) > 0.01 || !low && TURN.some((w) => at.w < w && at.w * z >= w)) moves.push(`${id}: ${at.w} px wide, drawn ${at.z.toFixed(2)} times smaller, and then ${z.toFixed(2)}`);
@@ -328,6 +332,27 @@ async function opened(ch, page, stage, say) {
   }
   return [!wrong.length, wrong.join('\n        ')];
 }
+/* no line runs through a word */
+async function crossing(day) {
+  const ctx = await browsers[0].newContext({ viewport: { width: 400, height: 544 }, locale: 'he-IL' }), page = await ctx.newPage(), name = 'a line and a word, ' + (day ? 'on paper' : 'at night');
+  try {
+    await page.goto(BASE + chapters[0].page); await page.waitForSelector('html.stage'); await page.evaluate((day) => window.postMessage({ campusStage: 1, day }, '*'), day); await page.waitForFunction((day) => document.documentElement.classList.contains('day') === day, day);
+    const r = await page.evaluate(async () => {
+      const c = document.createElement('canvas'); c.width = 400; c.height = 120; c.style.cssText = 'position:fixed;left:0;top:0;width:200px;height:60px'; document.body.append(c);
+      const g = c.getContext('2d', { willReadFrequently: true }); g.scale(2, 2); g.font = '700 16px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const word = () => { g.fillStyle = '#808080'; g.fillText('קו ומילה', 100, 30); }, line = () => { g.strokeStyle = '#FF0000'; g.lineWidth = 2; g.beginPath(); g.moveTo(10, 30); g.lineTo(190, 30); g.stroke(); }, plate = () => { g.fillStyle = '#00FF00'; g.fillRect(40, 10, 120, 40); };
+      /* of the row in the middle, between two places: how much of it is still the line, in percents; of the plate: how many pixels are something else */
+      const red = (x, X) => { const D = g.getImageData(x * 2, 60, (X - x) * 2, 1).data; let n = 0; for (let i = 0; i < D.length; i += 4) if (D[i] > 200 && D[i + 1] < 60 && D[i + 2] < 60) n++; return Math.round(n / D.length * 400); };
+      const other = () => { const D = g.getImageData(82, 22, 236, 76).data; let n = 0; for (let i = 0; i < D.length; i += 4) if (D[i] > 9 || D[i + 1] < 246 || D[i + 2] > 9) n++; return n; };
+      const w = g.measureText('קו ומילה').width / 2 - 2, out = {}, scene = async (...parts) => { g.clearRect(0, 0, 200, 60); parts.forEach((f) => f()); await new Promise((r) => setTimeout(r)); };
+      await scene(word, line); out.under = red(100 - w, 100 + w); out.beside = Math.min(red(12, 92 - w), red(108 + w, 188)); await scene(line, word); out.over = red(100 - w, 100 + w);
+      await scene(word, line, plate); out.plate = other(); c.remove(); return out;
+    });
+    check(name + ': the line stops around the letters, and what is laid on them stays', r.under < 35 && r.over < 35 && r.beside > 95 && !r.plate, JSON.stringify(r));
+  } catch (e) { check(name, false, String(e).slice(0, 200)); }
+  await ctx.close();
+}
+await crossing(true); await crossing(false);
 /* the longest first, six at a time in a browser: a page waits more than it works. A part takes every other one of that order, so that all parts are about as long */
 const jobs = chapters.flatMap((c) => SIZES.map((s) => [c, s])).sort((a, b) => b[0].shows.length - a[0].shows.length).filter((_, i) => i % PARTS === PART - 1), all = jobs.length;
 const seconds = () => Math.round((Date.now() - started) / 1000); let done = 0;
