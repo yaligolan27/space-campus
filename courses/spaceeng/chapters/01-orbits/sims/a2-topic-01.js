@@ -34,8 +34,9 @@
     ctx.save(); ctx.font = font || LABEL; ctx.fillStyle = color; ctx.direction = rtl ? 'rtl' : 'ltr';
     ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); ctx.restore();
   }
-  function earth(ctx, cx, cy, R, C) {
+  function earth(ctx, cx, cy, R, C, api) {
     if (window.Campus && Campus.earth && Campus.earth(ctx, cx, cy, R)) return;      /* the photograph, in a lesson */
+    if (api && window.Sat3 && Sat3.globe(ctx, cx, cy, R, { api: api })) return;      /* and a small one */
     var g = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R);
     g.addColorStop(0, C.a + 'cc'); g.addColorStop(1, C.a + '33');
     ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
@@ -127,19 +128,19 @@
   /* =====================================================================================
      3. Eccentricity: the focus leaves the centre long before the shape looks squashed.
      ===================================================================================== */
-  function ellipseParts(ctx, C, cx, cy, A, e, labels) {
-    var B = A * Math.sqrt(1 - e * e), c = A * e;
+  function ellipseParts(ctx, C, cx, cy, A, e, labels, api) {
+    var B = A * Math.sqrt(1 - e * e), c = A * e, r = api ? Math.max(5, Math.min(A * 0.8 * (1 - e), A * 0.12)) : Math.max(6, A * 0.045);      /* in the lesson the Earth is as large as fits inside the orbit */
     ctx.save(); ctx.strokeStyle = C.muted + '66'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.arc(cx, cy, A, 0, 7); ctx.stroke(); ctx.restore();
     seg(ctx, cx - A, cy, cx + A, cy, C.line, 1); seg(ctx, cx, cy - B, cx, cy + B, C.line, 1);
     ctx.save(); ctx.strokeStyle = C.text; ctx.globalAlpha = 0.85; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(cx, cy, A, Math.max(B, 0.5), 0, 0, TWO_PI); ctx.stroke(); ctx.restore();
     seg(ctx, cx, cy, cx - A, cy, C.a, 4); seg(ctx, cx, cy, cx, cy - B, C.c, 4); seg(ctx, cx, cy, cx + c, cy, C.b, 4);
     ring(ctx, cx - c, cy, 5, C.muted, 1.5);
-    earth(ctx, cx + c, cy, Math.max(6, A * 0.045), C);
+    earth(ctx, cx + c, cy, r, C, api);
     dot(ctx, cx, cy, 3, C.text);
     if (labels) {
       text(ctx, 'a', cx - A / 2, cy - 14, C.a, SYM);
       if (B > 30) text(ctx, 'b', cx - 12, cy - B / 2, C.c, SYM);
-      if (c > 26) text(ctx, 'c', cx + c / 2, cy + 16, C.b, SYM);
+      if (c - r > 14) text(ctx, 'c', cx + (c - r) / 2, cy + 16, C.b, SYM);
     }
   }
   Campus.sim('t3-ecc', function (host, api) {
@@ -153,7 +154,7 @@
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, e = ecc.value, A = Math.min(w * 0.4, h * 0.44);
       ctx.clearRect(0, 0, w, h);
-      ellipseParts(ctx, C, w / 2, h / 2, A, e, true); hand.paint(ctx);
+      ellipseParts(ctx, C, w / 2, h / 2, A, e, true, api); hand.paint(ctx);
       var tail = e === 0 ? ' מעגל מושלם: שני המוקדים במרכז.' : e < 0.06 ? ' לעין זה עדיין מעגל.' : e < 0.25 ? ' הצורה כמעט עגולה, אבל כדור הארץ כבר לא במרכז.' : e > 0.9 ? ' מסלול מוארך מאוד.' : '';
       out.set('אקסצנטריות <b>' + e.toFixed(3) + '</b>: המוקד מוזז מהמרכז ב-<b>' + fmt(e * 100, 1) + '%</b> מ-<span class="c-a">a</span>. הרוחב <span class="c-c">2b</span> הוא <b>' + fmt(Math.sqrt(1 - e * e) * 100, 1) + '%</b> מהאורך <span class="c-a">2a</span>.' + tail);
     });

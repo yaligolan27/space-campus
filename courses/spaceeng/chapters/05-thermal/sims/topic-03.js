@@ -70,39 +70,84 @@
   });
 
   /* =====================================================================================
-     3. The temperature that a body settles on, at any distance from the Sun.
+     3. The temperature that a body settles on, at any distance from the Sun. The body is itself the point of the graph: it hangs over its
+        distance and as high as its temperature, and it rises or sinks until as much heat leaves it as light comes in.
      ===================================================================================== */
   Campus.sim('t3-ball', function (host, api) {
-    var C = api.colors, cv = L.canvas(api, 0.62), t = 0, kind = 'ball', KIND = { ball: ['כדור', 4], two: ['לוח מול השמש', 2], back: ['לוח עם גב מבודד', 1] };
-    var PL = [['חמה', 0.39], ['נוגה', 0.72], ['ארץ', 1], ['מאדים', 1.52], ['צדק', 5.2], ['שבתאי', 9.6], ['אורנוס', 19.2], ['נפטון', 30.1]];
+    var C = api.colors, cv = L.canvas(api, 0.7), t = 0, kind = 'ball', now = null, KIND = { ball: ['כדור', 4], two: ['לוח מול השמש', 2], back: ['לוח עם גב מבודד', 1] };
+    /* the planets in the order of their picture (campus/assets/ground/planets.webp): name, distance, size in the row (not to scale) */
+    var PL = [['כוכב חמה', 0.387, 0.78], ['נוגה', 0.723, 0.94], ['כדור הארץ', 1, 0.98], ['מאדים', 1.524, 0.82], ['צדק', 5.2, 1.4], ['שבתאי', 9.58, 2], ['אורנוס', 19.2, 1.12], ['נפטון', 30.1, 1.12]], FIRST = [2, 4, 0, 7, 5, 3, 1, 6], LIGHT = S.unit([-0.87, -0.48, 0.14]);
     var r = L.log(api, { label: 'המרחק מהשמש', min: 0.25, max: 40, value: 1, unit: 'יחידות', format: function (v) { return K.fmt(v, v < 10 ? 2 : 1); } });
     var m = api.choice({ label: 'הצורה', options: Object.keys(KIND).map(function (k) { return { value: k, label: KIND[k][0] }; }), value: 'ball', onChange: function (v) { kind = v; } });
     var say = L.say(api);
-    api.note('יחידה אחת היא המרחק של כדור הארץ מהשמש, 150 מיליון קילומטר. הגוף שחור, ואין לידו כוכב לכת. גודל השמש מצויר כפי שנראה משם, מוגדל.');
+    api.note('יחידה אחת היא המרחק של כדור הארץ מהשמש, 150 מיליון קילומטר. ימינה המרחקים גדלים פי כמה, ולכן נכנסת כל מערכת השמש. הגוף שחור, החזית שלו מטר רבוע אחד, ואין לידו כוכב לכת. הקווים הדקים הם שתי הצורות האחרות. הגדלים אינם בקנה מידה, והזמן מואץ. הצילומים: NASA (SDO, MESSENGER, Mariner 10, DSCOVR, Hubble, Cassini, Voyager 2).');
     api.onState(function (s) { if (s.r) r.set(s.r); if (s.kind) { kind = s.kind; m.set(kind); } });
     function temp(d, k) { return Math.pow(H.SUN / (d * d) / (KIND[k][1] * H.SB), 0.25) - 273.15; }
-    L.alive(api, function (dt) { t += dt; });
+    /* where everything stands: s = how much of the Sun is seen, R = half of the body, P = distance across and temperature upward */
+    function plan() {
+      var w = cv.w, h = cv.h, s = K.clamp(h * 0.15, 34, w * 0.15), R = K.clamp(Math.min(h * 0.082, w * 0.068), 15, 58), z = K.clamp(R * 0.62, 14, 34), foot = z * 0.7 + 30, out = K.clamp(R * 0.95, 17, 44);
+      return { s: s, R: R, z: z, out: out, row: h - foot + z * 0.7, P: L.graph(null, { x: 0, y: 0, w: w, h: h }, { x: [0.25, 40], xlog: 1, y: [-345, 530], pad: [s + R + 8, R + out * 0.8 + 6, R + 10, foot] }, C) };
+    }
+    function sunEdge(p, y) { var q = cv.h * 1.1, a = y - cv.h / 2; return p.s - q + Math.sqrt(Math.max(0, q * q - a * a)); }
+    api.grab(cv, [{ at: function () { var p = plan(); return [p.P.X(r.value), p.P.Y(now == null ? temp(r.value, kind) : now)]; }, set: function (x) { r.set(plan().P.XI(x)); }, r: 34 }], { hint: 'גררו את הגוף' });
+    api.drag(cv, { low: true, start: function (x, y) { var p = plan(), hit = PL.filter(function (q) { return Math.abs(p.P.X(q[1]) - x) < Math.max(9, p.z * 0.5 * q[2]) && Math.abs(p.row - y) < 26; })[0]; if (hit) r.set(hit[1]); return false; } });
+    S.onPhotos(function () { api.redraw(); });
+    L.alive(api, function (dt) { t += dt; var to = temp(r.value, kind); if (now != null) now = Math.abs(to - now) < 0.4 ? to : to + (now - to) * Math.exp(-dt / 0.42); });
     api.onDraw(function () {
-      var ctx = cv.ctx, sm = L.small(cv), h1 = cv.h * (sm ? 0.52 : 0.56), A = { x: 0, y: 0, w: cv.w, h: h1 }, B = { x: 0, y: h1, w: cv.w, h: cv.h - h1 }, d = r.value, T = temp(d, kind), col = H.col(T), k, cx = A.w * 0.6, cy = A.h * 0.54, R = Math.min(A.h * 0.24, 62);
-      ctx.clearRect(0, 0, cv.w, cv.h); for (k = 0; k < 70; k++) K.dot(ctx, L.rnd(k, 1) * A.w, L.rnd(k, 2) * A.h, 0.5 + L.rnd(k, 3) * 0.8, 'rgba(220,232,255,0.45)');
-      var sr = K.clamp((sm ? 26 : 40) / Math.pow(d, 0.55), 2.5, 90), disc = sr * 1.14 + 3, sx = Math.max(sm ? 34 : 70, disc + (sm ? 14 : 24)), o = Math.max(disc + 6, Math.min(sr * 2.1 + 10, sx, cy, A.h - cy)), f = (disc - sr * 0.4) / (o - sr * 0.4), g = ctx.createRadialGradient(sx, cy, sr * 0.4, sx, cy, o);
-      /* the Sun, whole, and its light, which ends inside the picture */
-      g.addColorStop(0, '#fffbe8'); g.addColorStop(f * 0.84, '#ffe08a'); g.addColorStop(f, 'rgba(255,190,70,0.5)'); g.addColorStop(1, 'rgba(255,160,40,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, cy, o, 0, 7); ctx.fill();
-      /* sunlight that arrives: the closer, the denser */
-      var n = Math.round(K.clamp(9 / Math.pow(d, 0.6), 1, 15)), hit = kind === 'ball' ? R : R * 1.1; for (k = 0; k < n; k++) { var y = cy + (n === 1 ? 0 : (k / (n - 1) - 0.5) * 2 * hit * 0.92), xe = kind === 'ball' ? cx - Math.sqrt(Math.max(0, R * R - (y - cy) * (y - cy))) - 5 : cx - 12; K.arrow(ctx, Math.max(sx + sr + 12, xe - (sm ? 90 : 190)), y, xe, y, 'rgba(255,211,107,0.85)', 2); }
-      /* heat that leaves */
-      var W = H.SUN / (d * d) / KIND[kind][1], q = K.clamp(1 + Math.log(W / 0.2) / Math.LN10 * 0.55, 0.9, 3.2);
-      if (kind === 'ball') { for (k = 0; k < 12; k++) { var a = 2 * Math.PI * k / 12 + 0.26; H.ray(ctx, cx + (R + 5) * Math.cos(a), cy + (R + 5) * Math.sin(a), cx + (R + (sm ? 26 : 46)) * Math.cos(a), cy + (R + (sm ? 26 : 46)) * Math.sin(a), col, q, t * 1.4); }
-        var b = ctx.createRadialGradient(cx - R * 0.4, cy - R * 0.3, R * 0.1, cx, cy, R); b.addColorStop(0, S.mixHex('#ffffff', col, 0.65).reduce(function (s, v, i) { return s + (i ? ',' : '') + Math.round(v * 255); }, 'rgb(') + ')'); b.addColorStop(1, col); ctx.fillStyle = b; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill(); }
-      else { for (k = 0; k < 6; k++) { var yy = cy + (k - 2.5) * R * 0.38; if (kind === 'two') H.ray(ctx, cx + 10, yy, cx + (sm ? 56 : 92), yy, col, q, t * 1.4); H.ray(ctx, cx - 10, yy + 6, cx - (sm ? 46 : 80), yy + 6, col, q, t * 1.4); } L.round(ctx, cx - 6, cy - R * 1.15, 12, R * 2.3, 4, col); if (kind === 'back') { L.round(ctx, cx + 6, cy - R * 1.15, 14, R * 2.3, 4, '#5b6473'); K.text(ctx, 'בידוד', cx + 28, cy, C.muted, K.SMALL, 'left', true); } }
-      var tx = A.w - 14; L.pill(ctx, H.deg(T), kind === 'ball' ? cx : cx, cy + (kind === 'ball' ? 0 : -R * 1.15 - 16), '#fff', { font: K.LABEL, bg: 'rgba(6,11,20,0.62)' }); K.text(ctx, 'נכנס: ' + K.fmt(H.SUN / d / d, H.SUN / d / d < 10 ? 1 : 0), tx, A.y + 18, C.you, K.SMALL, 'right', true); K.text(ctx, 'ואט לכל מטר רבוע', tx, A.y + 35, C.muted, K.SMALL, 'right', true);
-      /* temperature against distance, with the planets */
-      var P = L.graph(ctx, { x: B.x + 4, y: B.y, w: B.w - 12, h: B.h }, { x: [0.25, 40], xlog: 1, y: [-270, 530], xt: [], yt: sm ? [-200, 0, 200] : [-200, -100, 0, 100, 200, 400], fy: H.deg, pad: [48, 6, 10, sm ? 26 : 30] }, C), c2 = [];
-      for (k = 0; k <= 80; k++) { var x = 0.25 * Math.pow(160, k / 80); c2.push([x, temp(x, kind)]); } for (k = 1; k < c2.length; k++) K.line(ctx, P.X(c2[k - 1][0]), P.Y(c2[k - 1][1]), P.X(c2[k][0]), P.Y(c2[k][1]), H.col(c2[k][1]), 3.5);
-      PL.forEach(function (p, i) { var X = P.X(p[1]); K.line(ctx, X, P.y0, X, P.y1, 'rgba(255,255,255,0.09)', 1); if (!sm || i % 2 === 0 || i > 5 && 0) K.text(ctx, p[0], X, P.y1 + 13, p[0] === 'ארץ' ? C.text : C.muted, K.SMALL, 'center', true); K.dot(ctx, X, P.Y(temp(p[1], kind)), 3, '#fff'); });
-      K.line(ctx, P.X(d), P.y0, P.X(d), P.y1, 'rgba(255,255,255,0.35)', 1); K.dot(ctx, P.X(d), P.Y(T), 7, col); K.ring(ctx, P.X(d), P.Y(T), 7, '#fff', 1.6);
-      say(KIND[kind][0] + ' במרחק של ' + K.fmt(d, d < 10 ? 2 : 1) + ' יחידות מהשמש מתייצב על <b>' + H.say(T) + '</b>.');
+      var ctx = cv.ctx, w = cv.w, h = cv.h, sm = L.small(cv), d = r.value, to = temp(d, kind), p = plan(), P = p.P, R = p.R, k, x, y;
+      if (now == null || L.STILL) now = to; ctx.clearRect(0, 0, w, h);
+      var T = now, col = H.col(T), cx = P.X(d), cy = P.Y(T), inn = H.SUN / (d * d), out = KIND[kind][1] * H.w(T);
+      var sun = S.shot('sun-limb', api.redraw), row = S.shot('planets', api.redraw), here = PL.reduce(function (b, q, i) { return Math.abs(Math.log(d / q[1])) < 0.05 ? i : b; }, -1), marks = sm && h < 260 ? [200, 0, -200] : [400, 200, 0, -200]; if (!sun || !row) ctx.canvas.waits = true;
+      marks.concat(null).forEach(function (v) { y = v == null ? p.row : P.Y(v); K.line(ctx, sunEdge(p, y) + 5, y, v == null ? w : w - 42, y, 'rgba(255,255,255,' + (v ? 0.09 : 0.17) + ')', 1); });      /* the scale of temperatures, and the line of the planets */
+      /* the pictures, which stand still: the edge of the Sun, its light, and the planets */
+      L.keep(ctx, 'still', { x: 0, y: 0, w: w, h: h }, [!!sun, !!row], function (x2) {
+        S.stars(x2, S.camera({ x: 0, y: 0, w: w, h: h, eye: [0, 0, 0], at: [0, 1, 0], up: [0, 0, 1], fov: 50 }), { a: 0.55 });
+        var q = h * 1.1, g = x2.createRadialGradient(p.s - q, h / 2, q * 0.985, p.s - q, h / 2, q + w * 0.34); g.addColorStop(0, 'rgba(255,205,110,0.62)'); g.addColorStop(0.12, 'rgba(255,186,80,0.3)'); g.addColorStop(0.4, 'rgba(255,170,60,0.09)'); g.addColorStop(1, 'rgba(255,160,50,0)'); x2.fillStyle = g; x2.fillRect(0, 0, w, h);
+        x2.imageSmoothingQuality = 'high'; if (sun) x2.drawImage(sun, p.s - 0.22 * h, 0, h * sun.width / sun.height, h);
+        if (Campus.free() || cv.el.parentNode.clientWidth - cv.el.clientWidth > 8) L.fade(x2, { x: 0, y: 0, w: w, h: h }, p.s * 0.8);      /* on a page that is read, and in a low and wide place that the drawing does not fill, the Sun is cut inside the page: no hard edge */
+        PL.forEach(function (q, i) { var z = p.z * q[2], X = P.X(q[1]); if (row) x2.drawImage(row, i * row.height, 0, row.height, row.height, X - z / 2, p.row - z / 2, z, z); });
+      });
+      /* its temperature stands beside it, where the line has already gone down */
+      var a0 = R + 4, a1 = R + p.out, font = '800 ' + (sm ? 19 : 26) + 'px "Noto Sans Hebrew", sans-serif', tw = L.wide(ctx, H.deg(T), font), side = kind === 'ball' ? a1 * 0.72 : R * 0.7 + 5, right = cx + side + tw + 8 < w, tx = right ? cx + side : cx - side - tw, ty = Math.max(13, cy - (kind === 'ball' ? a1 * 0.86 : R + 8));
+      /* the numbers of the scale */
+      marks.forEach(function (v) {
+        y = P.Y(v) - 8; if ((cx + R + 24 < w - 44 || Math.abs(cy - y) > R + 10) && (tx + tw < w - 48 || Math.abs(ty - y) > 20)) K.text(ctx, H.deg(v), w - 8, y, C.muted, K.NUMS, 'right');
+      });
+      /* where each of the three shapes settles, at every distance; the one that was chosen has the colours of its temperatures */
+      function line(k) { var o = [], i, a; for (i = 0; i <= 48; i++) { a = 0.25 * Math.pow(160, i / 48); o.push([P.X(a), P.Y(temp(a, k)), a]); } return o; }
+      Object.keys(KIND).forEach(function (k) { if (k !== kind) L.curve(ctx, line(k), 'rgba(255,255,255,0.22)', 1.2); }); line(kind).forEach(function (q, i, all) { if (i) K.line(ctx, all[i - 1][0], all[i - 1][1], q[0] + 0.4, q[1], hue(temp(q[2], kind)), 3.5); });
+      /* the names of the planets, as many as have room: the one where the body hangs comes first, and a name may slide sideways as long as it stays under its planet */
+      var put = []; (here < 0 ? FIRST : [here].concat(FIRST)).forEach(function (i, j) {
+        if (j && i === here) return; var n = L.wide(ctx, PL[i][0], K.SMALL) / 2 + 4, a = P.X(PL[i][1]), at = [0, 11 - n, n - 11].map(function (q) { return K.clamp(a + q, n, w - n); }).filter(function (q) { return !put.some(function (b) { return q - n < b[1] && q + n > b[0]; }); })[0];
+        if (at != null) { put.push([at - n, at + n]); K.text(ctx, PL[i][0], at, h - 11, i === here ? C.text : C.muted, K.SMALL, 'center', true); }
+      });
+      K.line(ctx, cx, cy + R, cx, p.row - 4, 'rgba(255,255,255,0.32)', 1, [3, 4]);
+      /* the light that hits the body: the nearer the Sun, the more */
+      var hit = kind === 'ball' ? R * 0.94 : R * 0.86, n = Math.min(Math.round(K.clamp(9 / Math.pow(d, 0.6), 1, 13)), Math.floor(hit / 2.1) + 1), gold = C.you.slice(0, 7), way = 40;
+      for (k = 0; k < n; k++) {
+        var v = n === 1 ? 0 : (k / (n - 1) - 0.5) * 2 * hit * 0.92, xe = cx - (kind === 'ball' ? Math.sqrt(Math.max(0, R * R - v * v)) : R * 0.36) - 2, xs = sunEdge(p, cy + v) + 4; y = cy + v; if (xe - xs < 4) continue;
+        K.line(ctx, xs, y, xe, y, gold + '70', 1.2); for (x = xs + (t * 90 + 40 * L.rnd(k, 3)) % way; x < xe - 2; x += way) K.dot(ctx, x, y, sm ? 1.5 : 2, C.you);
+      }
+      /* the heat that leaves it: a ball sends it out on every side, a plate from its two faces, an insulated back lets nothing through */
+      var W = out / KIND[kind][1], th = K.clamp(1.1 + Math.log(W / 0.2) / Math.LN10 * 0.32, 1, 2.6), wave = { amp: sm ? 2.4 : 4, len: sm ? 9 : 15 }, hot = hue(T);
+      if (kind === 'ball') for (k = 0; k < 12; k++) { var a = 2 * Math.PI * k / 12; H.ray(ctx, cx + a0 * Math.cos(a), cy + a0 * Math.sin(a), cx + a1 * Math.cos(a), cy + a1 * Math.sin(a), hot, th, t * 1.4, wave); }
+      else for (k = 0; k < 4; k++) { y = cy + (k - 1.5) * R * 0.46; H.ray(ctx, cx - R * 0.52, y + 3, cx - R * 0.52 - p.out, y + 3, hot, th, t * 1.4, wave); if (kind === 'two') H.ray(ctx, cx + R * 0.6, y, cx + R * 0.6 + p.out, y, hot, th, t * 1.4, wave); }
+      body(ctx, cx, cy, R, T);
+      if (kind === 'back' && !sm) K.text(ctx, 'בידוד', cx + R * 0.92 + 7, cy + R * 0.5, C.muted, K.SMALL, 'left', true);
+      K.text(ctx, H.deg(T), tx, ty, C.text, font, 'left');
+      /* the account: what comes in and what goes out */
+      var b = sm ? Math.min(184, w * 0.5) : 240, areas = KIND[kind][1]; L.rows(ctx, w - b - 8, sm ? 14 : 20, b, [['אור נכנס על מ"ר אחד', watts(inn), C.you], ['חום יוצא מ' + (areas === 1 ? 'מ"ר אחד' : '-' + areas + ' מ"ר'), watts(out), C.text]], C, sm ? 18 : 24);
+      say(KIND[kind][0] + ' במרחק של ' + K.fmt(d, d < 10 ? 2 : 1) + ' יחידות מהשמש מתייצב על <b>' + H.say(to) + '</b>.');
     });
+    function watts(v) { return K.fmt(v, v < 10 ? 1 : 0) + ' ואט'; }
+    function hue(T) { return 'rgb(' + S.mixHex(H.col(T), '#ffffff', 0.22 * K.clamp((-20 - T) / 80, 0, 1)).map(function (v) { return Math.round(v * 255); }).join(',') + ')'; }
+    /* the body, lit by the Sun on its left: black paint that has the colour of its temperature */
+    function body(ctx, x, y, R, T) {
+      var z = R * 1.6, cam = S.camera({ x: x - z, y: y - z, w: 2 * z, h: 2 * z, eye: [0, -9, 0.9], at: [0, 0, 0], up: [0, 0, 1], fov: 2 * Math.atan(1.6 / 9.05) / D }), c = S.mixHex('#1a1c21', H.col(T), 0.62), q = S.turn([0, 0, 1], 29), items;
+      if (kind === 'ball') items = [{ m: 'ball', M: S.mat([0, 0, 0]), c: c, r: 0.62, rim: H.col(T) }];
+      else { items = [{ m: 'box', M: S.mat([0, 0, 0], q, [0.1, 1.9, 1.9]), c: c, r: 0.7, rim: H.col(T) }]; if (kind === 'back') items.push({ m: 'box', M: S.mat(S.apply(q, [0.27, 0, 0]), q, [0.42, 1.98, 1.98]), k: 1, c: '#d8a24a', metal: 0.8, r: 0.35 }); }
+      S.draw(ctx, { cam: cam, items: items, sun: LIGHT, shine: 0, amb: 0.34, shadow: 2.4 });
+    }
   });
 
   /* =====================================================================================

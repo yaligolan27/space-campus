@@ -157,6 +157,23 @@
   };
   /* Runs step(dt) and draws again, at most 30 times a second. */
   L.alive = function (api, step) { var acc = 0; api.loop(function (dt) { acc += dt; if (acc < 0.03) return; var d = acc; acc = 0; if (step(d) !== false) api.redraw(); }); };
+  /* Most of a drawing stands still while something in it moves: fn(pen) paints the rectangle r only when the key is another one than before, and its picture is laid down in every
+     frame. name: which of the pictures of this drawing it is; ground: 'map' when it fills its rectangle with a photograph (docs/lesson.md). A view that was softened there
+     (L.fade) has round corners where the figure stands free. */
+  L.keep = function (ctx, name, r, key, fn, ground) {
+    var z = ctx.getTransform ? Math.min(2.5, Math.max(1, ctx.getTransform().a)) : 1, all = ctx.canvas.kept || (ctx.canvas.kept = {}), p = all[name] || (all[name] = { c: document.createElement('canvas') }); key = [r.w, r.h, z, Campus.free()].concat(key).join();
+    if (p.key !== key) { p.key = key; p.c.width = Math.ceil(r.w * z); p.c.height = Math.ceil(r.h * z); if (ground) p.c.ground = ground; var x = p.c.getContext('2d'); x.setTransform(z, 0, 0, z, -r.x * z, -r.y * z); fn(x); }
+    ctx.drawImage(p.c, r.x, r.y, p.c.width / z, p.c.height / z); if (p.c.view) Campus.scene.apply(null, [ctx].concat(p.c.view));
+  };
+  /* A picture that fills the box r melts into the page: over w points at its two sides, and over low points at its foot. Where the figure stands free on a page that is
+     read (Campus.free) it ends like the photographs of that page instead, with round corners, and does not melt. glow: what is cut there is no view but a light or a body, and
+     it melts everywhere. */
+  L.fade = function (ctx, r, w, low, glow) {
+    ctx.canvas.view = null; if (!glow && Campus.free()) { if (!Campus.scene(ctx, r.x, r.y, r.w, r.h)) ctx.canvas.view = [r.x, r.y, r.w, r.h]; return; } ctx.save(); ctx.globalCompositeOperation = 'destination-out';
+    [[r.x, 0, r.x + w, 0, r.x, r.y, w, r.h], [r.x + r.w, 0, r.x + r.w - w, 0, r.x + r.w - w, r.y, w, r.h], [0, r.y + r.h, 0, r.y + r.h - (low || 0), r.x, r.y + r.h - (low || 0), r.w, low || 0]].forEach(function (a) {
+      if (!a[6] || !a[7]) return; var g = ctx.createLinearGradient(a[0], a[1], a[2], a[3]); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(a[4], a[5], a[6], a[7]);
+    }); ctx.restore();
+  };
   /* The sentence under a figure, written only when its words change. */
   L.say = function (api) { var out = api.readout(), last = null; return function (html) { html = html.replace(/([בלמ])-(<b>)?מינוס/g, '$1$2מינוס'); if (html !== last) { last = html; out.set(html); } }; };
   /* A fixed pseudo-random number, 0 to 1. */

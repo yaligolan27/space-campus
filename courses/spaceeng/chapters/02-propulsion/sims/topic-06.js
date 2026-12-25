@@ -5,62 +5,76 @@
   var K = window.ApolloKit, H = window.HN02;
 
   /* =====================================================================================
-     3. Electric against chemical: from a low orbit to the geostationary orbit.
+     3. Electric against chemical: from a low orbit to the geostationary orbit, on one clock. The chemical engine arrives after a few hours, and
+     then the clock runs faster and the electric one climbs for months. The scene is in radii of the Earth.
      ===================================================================================== */
   var R1 = K.RE + 500, R2 = K.R_GEO, V1 = K.vcirc(R1) * 1000, V2 = K.vcirc(R2) * 1000;
   var AT = (R1 + R2) / 2, DV_HOH = (K.vis(R1, AT) - K.vcirc(R1) + K.vcirc(R2) - K.vis(R2, AT)) * 1000, DV_LOW = V1 - V2;
   var T_HOH = Math.PI * Math.sqrt(AT * AT * AT / K.MU);
   Campus.sim('t6-electric', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 1.15 : 0.5), p = 1, run = false;
+    var S = window.Sat3, L = window.Lab, R = window.Real, C = api.colors, cv = L.canvas(api, K.narrow() ? 1.06 : 0.52), p = 1, run = false, FIRST = 0.3, YAW = 38, LOOPS = 14, D = Math.PI / 180;
     var sp = H.logSlider(api, { label: 'הספק חשמלי להנעה', min: 1, max: 30, value: 10, unit: 'קילוואט', format: function (v) { return K.fmt(v, v < 10 ? 1 : 0); }, onInput: function () { api.redraw(); } });
     var sm = api.slider({ label: 'מסת הלוויין בהתחלה', min: 500, max: 5000, step: 100, value: 2000, unit: 'ק"ג', digits: 0 });
     var si = api.slider({ label: 'דחף סגולי של המנוע החשמלי', min: 1200, max: 3500, step: 50, value: 1800, unit: 'שניות', digits: 0 });
     function go() { p = H.STILL ? 1 : 0; run = !H.STILL; api.redraw(); }
-    api.button('יוצאים לדרך', go);
-    var out = api.readout();
-    api.note('ממסלול נמוך של 500 ק"מ למסלול הגאוסטציונרי. בכחול: מנוע כימי דו-רכיבי (320 שניות), בשתי פעימות במעבר הוהמן. בזהב: מנוע חשמלי שדוחף כל הזמן, ביעילות של 55%. הספירלה מצוירת בסכמה: במציאות היא מקיפה את כדור הארץ מאות פעמים.');
+    api.button('יוצאים לדרך', go); api.keeps(function () { return p; }, function (v) { p = v; run = v < 1 && !H.STILL; });
+    var out = api.readout(), view = L.view(api, cv, { yaw: YAW, pitch: 40, dist: 40, at: [0, 0, 0], upz: 1, min: 8, max: 88 });
+    api.note('ממסלול נמוך של 500 ק"מ למסלול הגאוסטציונרי. בכתום: מנוע כימי דו-רכיבי (320 שניות), בשתי פעימות במעבר הוהמן. בזהב: מנוע חשמלי שדוחף כל הזמן, ביעילות של 55%. הספירלה מצוירת עם מעט הקפות: במציאות היא מקיפה את כדור הארץ מאות פעמים. בצילומים: מנועים כימיים קטנים בפעולה מעל הצד הלילי של כדור הארץ, ומנוע הול בפעולה בתא ריק.');
     api.onState(function (s) { if (s.p) sp.set(s.p); if (s.m) sm.set(s.m); if (s.isp) si.set(s.isp); go(); });
-    api.loop(function (dt) { if (!run) return; p += dt / 4; if (p >= 1) { p = 1; run = false; } api.redraw(); });
+    api.loop(function (dt) { if (!run) return; p += Math.min(dt, 0.1) / 8; if (p >= 1) { p = 1; run = false; } api.redraw(); });
     function calc() {
       var m0 = sm.value, cc = H.cOf(320), ce = H.cOf(si.value), F = 2 * 0.55 * sp.value * 1000 / ce;
       var mpc = m0 * H.propFrac(DV_HOH, cc), mpe = m0 * H.propFrac(DV_LOW, ce);
       return { m0: m0, mpc: mpc, mpe: mpe, F: F, te: mpe * ce / F };
     }
+    function at(r, a) { return [r / K.RE * Math.cos(a), r / K.RE * Math.sin(a), 0]; }
+    /* the way of the chemical engine: half an ellipse, from the left side of the picture through its front to the right side */
+    var A0 = (YAW - 90) * D, e = (R2 - R1) / (R2 + R1), HOH = [], SPI = [], n = 900, tot = 0, cum = [0], k, s, v;
+    for (k = 0; k <= 120; k++) { v = Math.PI * k / 120; HOH.push(at(AT * (1 - e * e) / (1 + e * Math.cos(v)), A0 + v)); }
+    /* the way of the electric engine: its speed falls evenly, and the turns are denser near the Earth */
+    for (k = 1; k <= n; k++) { v = V1 - (k - 0.5) / n * DV_LOW; tot += v * v * v; cum.push(tot); }
+    for (k = 0; k <= n; k++) { v = V1 - k / n * DV_LOW; SPI.push(at(K.MU / (v * v / 1e6), A0 + 2 * Math.PI * LOOPS * cum[k] / tot - 0.5)); }
+    /* a line in space, first the part behind the Earth and later the part before it */
+    function part(ctx, c, pts, front, color, w) {
+      var f = pts.map(function (q) { return S.dot(q, c.eye) > 0 === front; });
+      S.path(ctx, c, pts.map(function (q, i) { return f[i] || f[i - 1] || f[i + 1] ? q : null; }), color, w);
+    }
+    function craft(ctx, c, q, color, glow, hot) {
+      var a = c.at(q), g; if (!a) return; g = ctx.createRadialGradient(a[0], a[1], 1, a[0], a[1], hot); g.addColorStop(0, glow + 'cc'); g.addColorStop(1, glow + '00');
+      ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(a[0], a[1], hot, 0, 7); ctx.fill(); ctx.restore(); K.dot(ctx, a[0], a[1], 5, color);
+    }
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 520, r = calc(), k;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = L.small(cv) && !cv.low, r = calc(), row = nar ? 44 : Math.min(84, h * 0.33), th = 24 + 2 * row, A = nar ? { x: 0, y: 0, w: w, h: h - th - 4 } : { x: 0, y: 0, w: w * 0.5, h: h };
       ctx.clearRect(0, 0, w, h);
-      var by = nar ? Math.min(h * 0.56, h - 132) : h * 0.12, step = nar ? 21 : 26, cx = nar ? w / 2 : w * 0.27, cy = nar ? by * 0.48 : h / 2, Rg = nar ? Math.min(w * 0.44, by * 0.44) : Math.min(h * 0.46, w * 0.25), sc = Rg / R2;
-      K.ring(ctx, cx, cy, Rg, C.line, 1, [3, 5]); K.ring(ctx, cx, cy, R1 * sc, C.line, 1, [3, 5]);
-      K.earthDisc(ctx, cx, cy, K.RE * sc, C);
-      /* Hohmann half-ellipse */
-      var e = (R2 - R1) / (R2 + R1), hp = [], th;
-      for (k = 0; k <= 90; k++) { th = Math.PI * Math.min(p, 1) * k / 90; var rr = AT * (1 - e * e) / (1 + e * Math.cos(th)); hp.push([cx + rr * sc * Math.cos(th), cy - rr * sc * Math.sin(th)]); }
-      H.curve(ctx, hp, C.b, 2.5);
-      /* the electric spiral: v drops linearly with the velocity change; revolutions are denser near Earth */
-      var sp2 = [], n = 600, tot = 0, cum = [0], s;
-      for (k = 1; k <= n; k++) { s = (k - 0.5) / n; var v = V1 - s * DV_LOW; tot += v * v * v; cum.push(tot); }
-      for (k = 0; k <= Math.round(n * p); k++) {
-        s = k / n; var vv = V1 - s * DV_LOW, rs = K.MU / (vv * vv / 1e6), ang = -2 * Math.PI * 16 * cum[k] / tot;
-        sp2.push([cx + rs * sc * Math.cos(ang), cy - rs * sc * Math.sin(ang)]);
-      }
-      H.curve(ctx, sp2, C.you, 1.6);
-      /* bars: propellant and time */
-      var bx = nar ? 18 : w * 0.56, bw = nar ? w - 36 : w * 0.41, row = nar ? 36 : 54;
-      /* the words stand left of the bar, or on it when it is long */
-      function word(str, ww, y, color) { var on = ww > bw * 0.55; K.text(ctx, str, on ? bx + bw - 8 : bx + bw - ww - 6, y, on ? '#0b1020' : color, K.SMALL, 'right', true); }
-      K.text(ctx, 'דלק, מתוך ' + K.fmt(r.m0) + ' ק"ג', bx + bw, by, C.muted, K.SMALL, 'right', true);
-      [[r.mpc, C.b, 'כימי'], [r.mpe, C.you, 'חשמלי']].forEach(function (q, i) {
-        var y = by + 12 + i * step, ww = bw * q[0] / r.m0;
-        H.rect(ctx, bx, y, bw, 14, C.line + '44'); H.rect(ctx, bx + bw - ww, y, ww, 14, q[1]);
-        word(q[2] + ': ' + K.fmt(q[0], 0) + ' ק"ג (' + K.fmt(q[0] / r.m0 * 100, 0) + '%)', ww, y + 7, q[1]);
+      /* the orbits fill the box: the lower the box, the lower the camera stands */
+      var G = R2 / K.RE, rg = Math.min(A.w * 0.452, A.h * 1.1), pitch = Math.asin(K.clamp(A.h * 0.45 / rg, 0.36, 0.94)) / D, tall = A.w < A.h, c = view(A, { pitch: pitch, fov: 2 * Math.atan((tall ? A.w : A.h) / 2 / rg * G / 40) / D, near: 1, far: 200 });
+      var a = Math.min(1, p / FIRST), b = K.clamp((p - FIRST) / (1 - FIRST), 0, 1), now = p < FIRST ? T_HOH * a : T_HOH + (r.te - T_HOH) * b;
+      /* the chemical one flies half an ellipse by the law of the areas; the electric one meanwhile goes round and has hardly climbed */
+      var M = Math.PI * a, E = M, i; for (i = 0; i < 8; i++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E)); var nu = 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(E / 2), Math.sqrt(1 - e) * Math.cos(E / 2)), ih = Math.round(120 * (a >= 1 ? 1 : nu / Math.PI)), ie = Math.round(n * b);
+      var one = HOH.slice(0, ih + 1), two = SPI.slice(0, ie + 1), spot = b > 0 ? SPI[ie] : at(R1, A0 - 0.5 + 6 * Math.PI * a), ring = [], geo = []; for (i = 0; i <= 120; i++) { ring.push(at(R1, i / 60 * Math.PI)); geo.push(at(R2, i / 60 * Math.PI)); }
+      [false, true].forEach(function (front) {
+        if (front) S.draw(ctx, { cam: c, items: [S.earthBall([0, 0, 0], 1)], sun: S.unit([Math.cos((YAW - 42) * D), Math.sin((YAW - 42) * D), 0.5]), shadow: 0, amb: 0.05, night: 0.85, clouds: 0, cover: 0.55 });
+        part(ctx, c, geo, front, C.muted + '88', 1); part(ctx, c, ring, front, C.you + (b > 0 ? '55' : 'aa'), 1.2); part(ctx, c, two, front, C.you + 'cc', 1.1); part(ctx, c, one, front, C.b, 2.6);
       });
-      var ty = by + 12 + 2 * step + row - 20;
-      K.text(ctx, 'זמן הדרך', bx + bw, ty, C.muted, K.SMALL, 'right', true);
-      var lmin = Math.log(3600), lmax = Math.log(3e8), L = function (t) { return bw * K.clamp((Math.log(t) - lmin) / (lmax - lmin), 0.02, 1); };
-      [[T_HOH, C.b, 'כימי'], [r.te, C.you, 'חשמלי']].forEach(function (q, i) {
-        var y = ty + 12 + i * step, ww = L(q[0]);
-        H.rect(ctx, bx, y, bw, 14, C.line + '44'); H.rect(ctx, bx + bw - ww, y, ww, 14, q[1]);
-        word(q[2] + ': ' + H.span(q[0]), ww, y + 7, q[1]);
+      var burn = a < 0.08 || a > 0.97 && b < 0.06, box = [A.x + 4, A.y + 4, A.x + A.w - 4, A.y + A.h - 4], qc = one[one.length - 1], ac = c.at(qc), ae = c.at(spot);
+      if (S.dot(spot, c.eye) > 0 || Math.hypot(ae[0] - A.x - A.w / 2, ae[1] - A.y - A.h / 2) > rg / G) craft(ctx, c, spot, C.you, '#6fb7ff', p < 1 ? 14 : 9);
+      craft(ctx, c, qc, C.b, '#ff9a4a', burn ? 19 : 7);
+      if (p > 0.1) S.tag(ctx, 'כימי', ac[0], ac[1] + 20, C.b, { box: box, line: false }); if (b > 0.5) S.tag(ctx, 'חשמלי', ae[0], ae[1] - 20, C.you, { box: box, line: false });
+      L.pill(ctx, 'עברו ' + H.span(now), A.x + A.w - 6, A.y + 14, C.text, { align: 'right' });
+      /* the price of each way: how much propellant, and how long. The engines are real photographs */
+      var T = nar ? { x: 8, y: A.h + 4, w: w - 16 } : { x: A.w + 16, y: Math.max(6, (h - th) / 2), w: w - A.w - 28 }, pr = nar ? 18 : Math.min(30, row * 0.36), right = T.x + T.w, bx1 = right - 2 * pr - (nar ? 60 : 16), gap = nar ? 16 : 20, cw = (bx1 - T.x - gap) / 2, wide = cw > 104;
+      [[bx1, 'דלק', K.fmt(r.m0) + ' ק"ג'], [bx1 - cw - gap, 'זמן הדרך', 'שנה']].forEach(function (q) { K.text(ctx, q[1], q[0], T.y + 8, C.muted, K.SMALL, 'right', true); if (cw > 96) K.text(ctx, q[2], q[0] - cw, T.y + 8, C.muted, K.SMALL, 'left', true); });
+      [['כימי', C.b, 'engine-draco', [0.43, 0.19, 0.42], r.mpc, T_HOH], ['חשמלי', C.you, 'engine-hall', [0.29, 0.15, 0.51], r.mpe, r.te]].forEach(function (q, j) {
+        var y = T.y + 24 + row * (j + 0.5), z = 2 * pr / q[3][2], cx = right - pr, py = nar ? y : y - 8, u = q[4] / r.m0, year = q[5] / (365.25 * 86400), by = y + 5;
+        R.inside(ctx, { x: cx - pr, y: py - pr, w: 2 * pr, h: 2 * pr }, function () { L.rect(ctx, cx - pr, py - pr, 2 * pr, 2 * pr, '#05070d'); R.pic(ctx, q[2], { x: cx - pr - q[3][0] * z, y: py - pr - q[3][1] * z, w: z, h: z * 0.754 }, api); }, pr);
+        ctx.save(); ctx.strokeStyle = q[1]; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, py, pr, 0, 7); ctx.stroke(); ctx.restore();
+        K.text(ctx, q[0], nar ? right - 2 * pr - 8 : cx, nar ? y : py + pr + 11, q[1], '700 13px "Noto Sans Hebrew", sans-serif', nar ? 'right' : 'center', true);
+        K.text(ctx, K.fmt(q[4], 0) + ' ק"ג' + (wide ? ' (' + K.fmt(u * 100, 0) + '%)' : ''), bx1, y - 7, C.text, K.LABEL, 'right', true); K.text(ctx, H.span(q[5]), bx1 - cw - gap, y - 7, C.text, K.LABEL, 'right', true);
+        bar(bx1, by, u); bar(bx1 - cw - gap, by, Math.min(1, year), year > 1);
+        function bar(x1, yy, v, more) {
+          L.round(ctx, x1 - cw, yy, cw, 8, 4, 'rgba(255,255,255,0.10)'); var ww = Math.max(3, cw * v); L.round(ctx, x1 - ww, yy, ww, 8, Math.min(4, ww / 2), q[1]);
+          if (more) [0, 5].forEach(function (d) { K.line(ctx, x1 - cw + 12 + d, yy + 11, x1 - cw + 17 + d, yy - 3, C.bg, 2.4); });      /* longer than a year: the bar is cut */
+        }
       });
       out.set('המנוע החשמלי דוחף ב-<b>' + K.fmt(r.F, 2) + ' ניוטון</b>, בערך המשקל של ' + K.fmt(r.F / 9.81 * 1000, 0) + ' גרם. הוא צריך יותר שינוי מהירות (' + K.fmt(DV_LOW / 1000, 1) + ' ק"מ בשנייה מול ' + K.fmt(DV_HOH / 1000, 1) + '), אבל חוסך ' + K.fmt(r.mpc - r.mpe, 0) + ' ק"ג של דלק, ומשלם בזמן: ' + H.span(r.te) + ' במקום ' + H.span(T_HOH) + '.');
     });

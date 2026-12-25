@@ -25,61 +25,55 @@
      1. Nadir, zenith and the sub-satellite point: a to-scale cut through the Earth
      ===================================================================================== */
   Campus.sim('t5-nadir', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.58);
+    var S = window.Sat3, L = window.Lab, C = api.colors, cv = api.canvas(0.58);
     var RHO = Math.asin(K.RE / (K.RE + H_S2));          // rad, angle between the nadir and the horizon as seen from the satellite (62.9 deg)
     var eta = api.slider({ label: 'זווית מהנדיר', min: -55, max: 55, step: 1, value: 25, unit: '°', digits: 0 });
     var out = api.readout();
-    api.note('החתך בקנה מידה: גובה 786 ק"מ, כמו לוויין הצילום Sentinel-2. כדור הארץ מצויר ככדור מושלם.');
+    api.note('מבט מהצד, בקנה מידה: גובה 786 ק"מ, כמו לוויין הצילום Sentinel-2. רק הלוויין עצמו מוגדל. כדור הארץ מצויר ככדור מושלם.');
     api.onState(function (s) { if (s.eta != null) eta.set(s.eta); });
-    function target(d) {                                                       // screen point of the observer for an angle from the nadir of d degrees
-      var k = Math.min(cv.w / 3300, (cv.h - 120) / (H_S2 + 160)), cx = cv.w / 2, Rk = K.RE * k, ey = 46 + H_S2 * k + Rk, ae = Math.abs(d) * D2R;
-      var L = (Math.PI / 2 - ae - Math.acos(K.clamp(Math.sin(ae) / Math.sin(RHO), -1, 1))) * (d < 0 ? -1 : 1);
-      return [cx + Rk * Math.sin(L), ey - Rk * Math.cos(L)];
+    S.onPhotos(api.redraw);
+    function plan() {                                                          // z: the box of the satellite, k: px per km, (cx, gy): the sub-satellite point, (cx, ey): the centre of the Earth
+      var w = cv.w, h = cv.h, z = K.clamp(Math.min(h * 0.32, w * 0.26), 64, 124), k = Math.min(w / 3300, (h - (cv.low ? 72 : 120)) / (H_S2 + 160)), sy = Math.max(0.36 * z + 8, h * 0.42 - H_S2 * k), gy = sy + H_S2 * k;
+      return { z: z, k: k, cx: w / 2, sy: sy, gy: gy, R: K.RE * k, ey: gy + K.RE * k };
+    }
+    function target(d) {                                                       // the observer for an angle from the nadir of d degrees: its point on the screen, and its place on the Earth (rad from the sub-satellite point)
+      var g = plan(), ae = Math.abs(d) * D2R, l = (Math.PI / 2 - ae - Math.acos(K.clamp(Math.sin(ae) / Math.sin(RHO), -1, 1))) * (d < 0 ? -1 : 1);
+      return [g.cx + g.R * Math.sin(l), g.ey - g.R * Math.cos(l), l];
     }
     var hand = api.grab(cv, [{ color: C.c, at: function () { return target(eta.value); }, set: function (x, y) { eta.set(Math.round(api.nearest(target, -55, 55, 110, x, y))); } }],
       { hint: 'גררו את הצופה על פני כדור הארץ' });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h;
-      ctx.clearRect(0, 0, w, h);
-      var k = Math.min(w / 3300, (h - 120) / (H_S2 + 160));                   // px per km
-      var cx = w / 2, sy = 46, gy = sy + H_S2 * k, Rk = K.RE * k, ey = gy + Rk;
-      var e = eta.value * D2R, ae = Math.abs(e), sgn = e < 0 ? -1 : 1;
-      var el = Math.acos(K.clamp(Math.sin(ae) / Math.sin(RHO), -1, 1));       // elevation of the satellite as seen from the target
-      var lam = Math.PI / 2 - ae - el, L = lam * sgn;                          // Earth central angle from the sub-satellite point to the target
-      var tx = cx + Rk * Math.sin(L), ty = ey - Rk * Math.cos(L), near = ae < 2 * D2R;
-      /* Earth */
-      ctx.save(); ctx.beginPath(); ctx.arc(cx, ey, Rk, 0, 7); ctx.fillStyle = C.a + '2e'; ctx.fill(); ctx.strokeStyle = C.a; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
-      /* ground distance from the sub-satellite point to the target */
-      if (!near) {
-        ctx.save(); ctx.strokeStyle = C.text; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath();
-        ctx.arc(cx, ey, Rk, -Math.PI / 2 + Math.min(0, L), -Math.PI / 2 + Math.max(0, L)); ctx.stroke(); ctx.restore();
-      }
+      var ctx = cv.ctx, w = cv.w, h = cv.h, g = plan(), cx = g.cx, sy = g.sy, gy = g.gy, box = { x: 0, y: 0, w: w, h: h }, low = cv.low;
+      var e = eta.value * D2R, ae = Math.abs(e), sgn = e < 0 ? -1 : 1, t = target(eta.value), l = t[2], tx = t[0], ty = t[1], near = ae < 2 * D2R, arm = Math.min(K.clamp(gy * 0.62, 66, 130), gy - sy - g.z * 0.3 + Math.max(0, Math.abs(tx - cx) - g.z * 0.3) * 1.3);
+      function word(s, x, y, col, side) { L.pill(ctx, s, x, y, col, { 'in': box, h: 20, align: side > 0 ? 'left' : side < 0 ? 'right' : 'center' }); }
+      ctx.clearRect(0, 0, w, h); if (S.hasGL() && !S.ready) ctx.canvas.waits = true;
+      /* the sky and the Earth, looking north above Cyprus */
+      L.keep(ctx, 'earth', box, [S.ready, document.documentElement.className], function (p) {
+        p.save(); p.beginPath(); p.rect(0, 0, w, gy); p.clip(); S.stars(p, S.camera({ x: 0, y: 0, w: w, h: h, eye: [0, 0, 0], at: [1, 0, 0.1], fov: 50 }), { a: 0.6 }); p.restore();
+        S.limb(p, box, { cx: cx, gy: gy, r: g.R, km: g.k, lon: 33, lat: 35, cover: 0.3 }); L.fade(p, box, w < 480 ? 12 : 32, w < 480 ? 12 : 32);
+      }); S.onBall(ctx, cx, g.ey, g.R);
+      /* the way on the ground from the sub-satellite point to the observer */
+      if (!near) { ctx.save(); ctx.strokeStyle = C.you; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(cx, g.ey, g.R, -Math.PI / 2 + Math.min(0, l), -Math.PI / 2 + Math.max(0, l)); ctx.stroke(); ctx.restore(); }
       /* nadir: from the satellite straight down, and on towards Earth's centre */
-      K.line(ctx, cx, gy, cx, h - 6, C.a + '99', 1.5, [4, 5]);
-      K.arrow(ctx, cx, sy + 9, cx, gy - 3, C.a, 3);
+      K.line(ctx, cx, gy + 5, cx, h - 4, C.a, 1.5, [4, 5]); K.arrow(ctx, cx, sy + g.z * 0.16, cx, gy - 5, C.a, 3);
       /* line of sight and the angle from the nadir */
       if (!near) {
-        K.line(ctx, cx, sy, tx, ty, C.b, 2.5);
-        ctx.save(); ctx.strokeStyle = C.b; ctx.lineWidth = 2; ctx.beginPath();
-        ctx.arc(cx, sy, 50, Math.PI / 2 - Math.max(0, e), Math.PI / 2 - Math.min(0, e)); ctx.stroke(); ctx.restore();
-        K.text(ctx, Math.abs(eta.value) + '°', cx + 70 * Math.sin(e / 2), sy + 70 * Math.cos(e / 2), C.b, F.num);
+        var a0 = Math.min(g.z * 0.62, (gy - sy) * 0.6); K.line(ctx, cx, sy, tx, ty, C.b, 2.5);
+        ctx.save(); ctx.strokeStyle = C.b; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, sy, a0, Math.PI / 2 - Math.max(0, e), Math.PI / 2 - Math.min(0, e)); ctx.stroke(); ctx.restore();
+        if ((a0 + 15) * Math.tan(ae / 2) > 14.5) K.text(ctx, Math.abs(eta.value) + '°', cx + (a0 + 15) * Math.sin(e * 0.56), sy + (a0 + 15) * Math.cos(e * 0.56), C.b, F.num);
       }
-      /* the observer at the target and their zenith */
-      var ox = near ? tx + 8 : tx, zx = ox + 84 * Math.sin(L), zy = ty - 84 * Math.cos(L);
-      K.arrow(ctx, ox, ty - 4, zx, zy, C.c, 3);
-      K.dot(ctx, tx, ty, 5, C.c); hand.paint(ctx);
-      K.tag(ctx, 'הזניט של הצופה', zx + sgn * 10, zy + 8, C.c, sgn > 0 ? 'left' : 'right', w);
-      K.tag(ctx, 'צופה', tx + sgn * 2, ty + 17, C.c, sgn > 0 ? 'left' : 'right', w);
-      /* the sub-satellite point and the satellite */
-      K.dot(ctx, cx, gy, 5, C.you);
-      K.tag(ctx, 'נקודת תת-הלוויין', cx - sgn * 12, gy + 17, C.you, sgn > 0 ? 'right' : 'left', w);
-      K.tag(ctx, 'נדיר', cx - sgn * 10, sy + (gy - sy) * 0.62, C.a, sgn > 0 ? 'right' : 'left', w);
-      K.tag(ctx, 'אל מרכז כדור הארץ', cx - sgn * 10, h - 18, C.muted, sgn > 0 ? 'right' : 'left', w);
-      K.sat(ctx, cx, sy, C);
-      K.tag(ctx, 'הלוויין', cx, sy - 24, C.you, 'center', w);
-      var dist = lam * K.RE;
-      out.set('זווית מהנדיר <b>' + Math.abs(eta.value) + '°</b> · מרחק על הקרקע מנקודת תת-הלוויין <b>' + K.fmt(dist) + ' ק"מ</b> · הצופה רואה את הלוויין <b>' +
-        K.fmt((ae + lam) * R2D, 1) + '°</b> הצידה מ<span class="c-c">הזניט</span> שלו');
+      /* the observer and their zenith */
+      var ox = near ? tx + 9 : tx, zx = ox + arm * Math.sin(l), zy = ty - arm * Math.cos(l), s = 'הזניט של הצופה', wide = L.wide(ctx, s) + 16, fits = zx * sgn + 12 + wide < (sgn > 0 ? w - 4 : -4);
+      K.arrow(ctx, ox, ty - 5, zx, zy, C.c, 3); K.dot(ctx, tx, ty, 6, C.c); hand.paint(ctx);
+      word(s, fits ? zx + sgn * 12 : zx, fits ? zy + 8 : zy - 13, C.c, fits ? sgn : 0); word('צופה', tx + sgn * 9, ty + 20, C.c, sgn);
+      /* the sub-satellite point and the satellite, which turns to look at the observer */
+      if (!near) K.dot(ctx, cx, gy, 6, C.you); word('נקודת תת-הלוויין', cx - sgn * 10, gy + 20, C.you, -sgn); word('נדיר', cx - sgn * 10, sy + (gy - sy) * 0.68, C.a, -sgn); if (h - gy > 62) word('אל מרכז כדור הארץ', cx - sgn * 10, h - 16, C.muted, -sgn);
+      L.keep(ctx, 'sat', { x: cx - g.z / 2, y: sy - g.z / 2, w: g.z, h: g.z }, [eta.value], function (p) {
+        S.draw(p, { cam: S.camera({ x: cx - g.z / 2, y: sy - g.z / 2, w: g.z, h: g.z, eye: [-24, 0, 0], at: [0, 0, 0], fov: 12.4 }), items: S.move(S.sat({ wing: 58 }), null, S.turn([1, 0, 0], -eta.value)), sun: S.unit([-0.75, 0.35, -0.75]), amb: 0.3, shine: 0.5 });
+      });
+      word('הלוויין', cx - sgn * (g.z * 0.42 + 4), sy - g.z * 0.16, C.you, -sgn);
+      out.set('זווית מהנדיר <b>' + Math.abs(eta.value) + '°</b> · מרחק על הקרקע מנקודת תת-הלוויין <b>' + K.fmt(Math.abs(l) * K.RE) + ' ק"מ</b> · הצופה רואה את הלוויין <b>' +
+        K.fmt((ae + Math.abs(l)) * R2D, 1) + '°</b> הצידה מ<span class="c-c">הזניט</span> שלו');
     });
   });
 

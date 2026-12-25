@@ -8,7 +8,12 @@ python3 -I photos.py engines           nine real engines, most of them at work: 
 python3 -I photos.py sky               the sky low above the ground, behind an engine that fires: sky-low
 python3 -I photos.py hills             far hills without their sky: echo-hills
 python3 -I photos.py clouds            a bank of clouds without its sky: echo-clouds
-python3 -I photos.py sun               the Sun as a disc with a clean edge: sun-disk"""
+python3 -I photos.py sun               the Sun as a disc with a clean edge: sun-disk
+python3 -I photos.py limb              the right edge of the Sun, for a drawing that has the Sun at its side: sun-limb
+python3 -I photos.py planets           the eight planets in one row, in their order from the Sun, which shines from the left: planets
+python3 -I photos.py orbit             everything a mirror in orbit can show: the Earth from 700 km, its edge and dark space: sky-orbit
+python3 -I photos.py bay fetch         two satellite pictures of Monterey Bay from the same day, out of NASA's map service into FIG_IN
+python3 -I photos.py bay               the two joined, the sharp one in the natural colours of the other: see-bay"""
 import io, math, os, sys
 import numpy as np
 from PIL import Image, ImageCms, ImageDraw, ImageFilter, ImageOps
@@ -117,4 +122,57 @@ def sun(n=192):
     c = np.dstack([a[..., 0] ** 0.68, g, np.clip(g * 0.55 - 0.2, 0, 1) ** 1.3]); c = Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8)); m = Image.new('L', (4 * n, 4 * n), 0); ImageDraw.Draw(m).ellipse((9, 9, 4 * n - 10, 4 * n - 10), fill=255)
     o = Image.new('RGB', (n, n), (190, 120, 10)); o.paste(c, (2, 2)); o.putalpha(m.resize((n, n), Image.LANCZOS)); o.save(OUT + 'sun-disk.png')
 
-if __name__ == '__main__': {'sky': sky, 'places': lambda: places(float(sys.argv[2])), 'drift': drift, 'chamber': chamber, 'field': field, 'edge': edge, 'engines': engines, 'hills': hills, 'clouds': clouds, 'sun': sun}[sys.argv[1]]()
+def limb(h=900):
+    """the same photograph: the right edge of the Sun, 1/1.1 of its radius high and 0.24 wide, whose right side is 1.04 radii from the middle"""
+    a = Image.open(IN + 'GSFC_20171208_Archive_e001770.jpg').convert('RGB'); x, y, r = 1030, 983, 811; b = (x + 0.80 * r, y - r / 2.2, x + 1.04 * r, y + r / 2.2); w = round(h * 0.24 * 1.1)
+    c = np.asarray(a.resize((w, h), Image.LANCZOS, box=b)).astype(np.float32) / 255; g = c[..., 1] ** 0.45; c = np.dstack([c[..., 0] ** 0.68, g, np.clip(g * 0.55 - 0.2, 0, 1) ** 1.3])
+    v, u = np.mgrid[0:h, 0:w]; d = np.hypot(0.80 + 0.24 * (u + 0.5) / w, ((v + 0.5) / h - 0.5) / 1.1); m = np.clip((0.999 - d) * h * 1.1 + 0.5, 0, 1); hot = np.clip((d - 0.90) / 0.1, 0, 1)[..., None] ** 2 * 0.35
+    c = c * (1 - hot) + np.array([1.0, 0.95, 0.72]) * hot; Image.fromarray((np.clip(np.dstack([c, m]), 0, 1) * 255).astype(np.uint8), 'RGBA').save(OUT + 'sun-limb.png')
+
+def planets(n=128):
+    """tiles of n x n. Mercury, Venus, the Earth, Uranus and Neptune from their photographs, Mars, Jupiter and Saturn from the ones that are cut out already"""
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'campus', 'assets', 'ground', ''); row = Image.new('RGBA', (8 * n, n), (0, 0, 0, 0)); q = 4 * n
+    def disc(f, box=None, light=1.0, night=0.0):
+        a = Image.open(IN + f).convert('RGB'); a = a.crop((0, 0, int(a.width * box), a.height)) if box else a; g = np.asarray(a.convert('L')).astype(np.float32); on = g > max(14, g.max() * 0.09); ys = np.where(on.sum(1) > 6)[0]; xs = np.where(on.sum(0) > 6)[0]
+        r = (ys[-1] - ys[0] + 1) / 2; cy = (ys[-1] + ys[0]) / 2; cx = xs[0] + r; a = np.asarray(a.resize((q, q), Image.LANCZOS, box=(max(0, cx - r), max(0, cy - r), min(a.width, cx + r), min(a.height, cy + r)))).astype(np.float32) / 255
+        v, u = np.mgrid[0:q, 0:q]; u = (u + 0.5) / q * 2 - 1; v = (v + 0.5) / q * 2 - 1; z = np.sqrt(np.clip(1 - u * u - v * v, 0, 1)); lit = np.clip((-0.72 * u - 0.2 * v + 0.66 * z) * 1.25, 0, 1) ** 0.7; a = np.clip(a * light * (1 - night + night * lit)[..., None], 0, 1)
+        return Image.fromarray((np.dstack([a, np.clip((0.995 - np.hypot(u, v)) * q / 2 + 0.5, 0, 1)]) * 255).astype(np.uint8), 'RGBA')
+    for i, (name, make) in enumerate([('mercury', lambda: disc('PIA15163.jpg', None, 1.35, 0.85)), ('venus', lambda: disc('PIA23791.jpg', 0.42, 1.0, 0.25)), ('earth', lambda: disc('GSFC_20171208_Archive_e000676.jpg', None, 1.25, 0.6)), ('mars', None), ('jupiter', None), ('saturn', None), ('uranus', lambda: disc('PIA18182.jpg', None, 1.0, 0.45)), ('neptune', lambda: disc('PIA00046.jpg', None, 1.2, 0.0))]):
+        a = make() if make else Image.open(here + 'far-' + name + '.webp').convert('RGBA'); k = (n - 4) / max(a.size); b = a.resize((round(a.width * k), round(a.height * k)), Image.LANCZOS); row.paste(b, (i * n + (n - b.width) // 2, (n - b.height) // 2))
+    row.save(OUT + 'planets.png')
+
+def orbit(n=384, h=700.0, lat=33.0, lon=-119.0):
+    """the sky around a satellite as a map: its middle is straight down to the Earth, its edge a quarter of a turn away from there. S.draw lays it on a mirror (k: 12)"""
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'campus', 'assets', 'entry', 'globe', ''); R = 6371.0; D = math.pi / 180
+    y, x = np.mgrid[0:2 * n, 0:2 * n]; x = (x + 0.5) / n - 1; y = (y + 0.5) / n - 1; r = np.hypot(x, y); a = np.minimum(r, 1) * math.pi / 2; b = np.arctan2(x, -y)      # b: from north, clockwise
+    q = np.sin(a) * (R + h) / R; on = q < 1; g = np.where(on, np.arcsin(np.minimum(q, 1)) - a, 0); la = np.arcsin(math.sin(lat * D) * np.cos(g) + math.cos(lat * D) * np.sin(g) * np.cos(b)); lo = lon * D + np.arctan2(np.sin(b) * np.sin(g) * math.cos(lat * D), np.cos(g) - math.sin(lat * D) * np.sin(la))
+    def look(f):
+        p = np.asarray(Image.open(here + f).convert('RGB')).astype(np.float32) / 255; H, W = p.shape[:2]; v, u = (0.5 - la / math.pi) * H - 0.5, (lo / (2 * math.pi) + 0.5) % 1 * W - 0.5; j, i = np.floor(v).astype(int), np.floor(u).astype(int); fv, fu = (v - j)[..., None], (u - i)[..., None]
+        at = lambda j, i: p[np.clip(j, 0, H - 1), i % W]; return (at(j, i) * (1 - fu) + at(j, i + 1) * fu) * (1 - fv) + (at(j + 1, i) * (1 - fu) + at(j + 1, i + 1) * fu) * fv
+    day, cloud = look('day.webp') ** 2.1, look('cloud.webp')[..., :1] ** 1.1; c = day * 1.25 * (1 - np.minimum(cloud * 1.25, 1)) + np.array([0.95, 0.97, 1.0]) * np.minimum(cloud * 1.25, 1)
+    f = np.clip(q, 0, 1)[..., None] ** 9; c = c * (1 - f * 0.8) + np.array([0.24, 0.5, 1.0]) * f * 0.8; edge = math.asin(R / (R + h)); air = np.exp(-np.maximum(a - edge, 0) / 0.022)[..., None] * np.array([0.24, 0.5, 1.0]) * 0.9
+    c = np.where(on[..., None], c, air + np.array([0.0004, 0.0006, 0.0014])); c = np.clip((1 - np.exp(-c * 1.35)), 0, 1) ** (1 / 2.2)
+    Image.fromarray((c * 255).astype(np.uint8)).resize((n, n), Image.LANCZOS).save(OUT + 'sky-orbit.png')
+
+BAY = (36.965, -122.002, 80.0, '2022-05-19')      # the harbour of see-harbor, half of the width in km, the day on which it was photographed
+def bay(how=''):
+    lat, lon, half, day = BAY
+    if how == 'fetch':
+        import urllib.request
+        dy, dx = half / 111.2, half / (111.2 * math.cos(math.radians(lat)))
+        for f, layer in (('landsat', 'HLS_L30_Nadir_BRDF_Adjusted_Reflectance'), ('modis', 'MODIS_Terra_CorrectedReflectance_TrueColor')):
+            u = 'https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&CRS=EPSG:4326&WIDTH=1600&HEIGHT=1600&FORMAT=image/png&LAYERS=%s&TIME=%s&BBOX=%.4f,%.4f,%.4f,%.4f' % (layer, day, lat - dy, lon - dx, lat + dy, lon + dx)
+            open(IN + 'bay-' + f + '.png', 'wb').write(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (course builder)'}), timeout=60).read())
+        return
+    def soft(a, r):
+        def one(c):
+            p = np.pad(c, 3 * r, mode='edge'); k = lambda n, f: np.exp(-2 * (math.pi * r * f(n)) ** 2); return np.fft.irfft2(np.fft.rfft2(p) * k(p.shape[0], np.fft.fftfreq)[:, None] * k(p.shape[1], np.fft.rfftfreq)[None], s=p.shape)[3 * r:-3 * r, 3 * r:-3 * r]
+        return one(a) if a.ndim == 2 else np.dstack([one(a[..., i]) for i in range(3)])
+    sharp, true = [np.asarray(Image.open(IN + 'bay-' + f + '.png').convert('RGB')).astype(np.float32) / 255 for f in ('landsat', 'modis')]; calm = soft(true, 5)
+    empty = np.clip(soft((sharp.max(2) < 0.02).astype(np.float32), 6) * 3, 0, 1); flat = true.mean(2); rough = np.sqrt(np.maximum(soft(flat * flat, 9) - soft(flat, 9) ** 2, 0))
+    sea = np.clip(soft(((rough < 0.016) & (calm.mean(2) < 0.4) & (calm[..., 1] - calm[..., 2] < 0.028)).astype(np.float32), 6) * 2.2 - 0.4, 0, 1)      # there the sharp one has nothing, or only noise
+    grey = sharp ** 2.2 @ np.array([0.3, 0.5, 0.2], np.float32); fine = 1 + (np.clip((grey + 0.004) / (soft(grey, 5) + 0.004), 0.35, 2.6) - 1) * np.clip(1 - empty - sea, 0, 1)
+    c = true ** 2.2 * (1 - sea[..., None]) + calm ** 2.2 * sea[..., None]; c = c * fine[..., None] * np.array([1.0, 1.05, 1.13]); c = np.clip(1 - np.exp(-c * 4.0), 0, 1) ** (1 / 2.05)
+    Image.fromarray((c * 255).astype(np.uint8)).resize((1000, 1000), Image.LANCZOS).save(OUT + 'see-bay.png')
+
+if __name__ == '__main__': {'orbit': orbit, 'limb': limb, 'planets': planets, 'bay': lambda: bay(*sys.argv[2:3]), 'sky': sky, 'places': lambda: places(float(sys.argv[2])), 'drift': drift, 'chamber': chamber, 'field': field, 'edge': edge, 'engines': engines, 'hills': hills, 'clouds': clouds, 'sun': sun}[sys.argv[1]]()

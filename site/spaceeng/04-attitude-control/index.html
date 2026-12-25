@@ -2076,7 +2076,7 @@ main:focus{outline:none}
 
 <h3 id="t3-s2">למדוד לפי השמש והשדה המגנטי</h3>
 <div class="check guess" data-q="q-t3-p2"></div>
-<figure class="sim" data-sim="t3-slit" data-ctl="גובה החריץ" data-locked-by="q-t3-p2"><figcaption>חתך דרך חיישן שמש. האור נכנס בחריץ ונופל על שורה של תאים, והמקום שבו הוא נופל מגלה את הזווית.</figcaption></figure>
+<figure class="sim" data-sim="t3-slit" data-ctl="גובה החריץ" data-locked-by="q-t3-p2"><figcaption>חיישן שמש בלי הדופן הקדמית. האור נכנס בחריץ ונופל על שורה של תאים, והמקום שבו הוא נופל מגלה את הזווית. המניפה שמעל החריץ: הכיוונים שהחיישן רואה.</figcaption></figure>
 <p class="try">הגביהו את החריץ. מה קורה לקו האור?</p>
 <p><span class="term" data-term="sun-sensor">חיישן שמש</span> הוא בעצם שעון שמש הפוך. בשעון שמש יודעים איפה השמש מהמקום של הצל. כאן <a class="sim-set" data-sim="t3-slit" data-state='{"a":25,"h":5}'>קו של אור</a> עובר בחריץ ונופל על שורת תאים, והמרחק שלו מהמרכז הוא גובה החריץ כפול הטנגנס של הזווית.</p>
 <p>ככל שהחריץ <a class="sim-set" data-sim="t3-slit" data-state='{"a":25,"h":12}'>גבוה יותר מעל התאים</a>, אותה זווית מזיזה את הקו רחוק יותר, והמדידה עדינה יותר. אבל אז די בזווית קטנה כדי שהאור <a class="sim-set" data-sim="t3-slit" data-state='{"a":40,"h":12}'>יצא מהשורה</a>. מדויק או רחב: אי אפשר לקבל את שניהם באותו חיישן. נפגוש את הפשרה הזאת שוב במצלמות ובאנטנות.</p>
@@ -2312,7 +2312,7 @@ main:focus{outline:none}
 
 <h3 id="t5-s5">כשהכבידה עושה את העבודה</h3>
 <div class="check guess" data-q="q-t5-p5" data-pic="ldef"></div>
-<figure class="sim" data-sim="t5-boom" data-ctl="משכך" data-locked-by="q-t5-p5"><figcaption>לוויין עם מוט ומשקולת קטנה בקצה. הוא מתחיל מוטה 40 מעלות מהאנך, בלי גלגלים ובלי נחירים.</figcaption></figure>
+<figure class="sim" data-sim="t5-boom" data-ctl="משכך" data-locked-by="q-t5-p5"><figcaption>לוויין עם מוט ומשקולת קטנה בקצה, בלי גלגלים ובלי נחירים. הוא מתחיל מוטה 40 מעלות מהאנך. החצים: הקצה הקרוב לכדור הארץ נמשך מעט יותר.</figcaption></figure>
 <p class="try">הפעילו את המשכך. אחרי כמה זמן התנודה כמעט נעלמת?</p>
 <p>כדור הארץ מושך חזק יותר את מה שקרוב אליו. בלוויין ארוך, הקצה הקרוב נמשך קצת יותר מהקצה הרחוק, וההפרש מיישר אותו אל האנך. זה <span class="term" data-term="gravity-hold">ייצוב בכבידה</span> (Gravity-Gradient Stabilization), והוא לא נגמר אף פעם.</p>
 <p>יש רק בעיה אחת: אין מה שעוצר. הלוויין חוזר אל האנך, חולף על פניו <a class="sim-set" data-sim="t5-boom" data-state='{"l":10,"damp":false}'>ומתנדנד כמו מטוטלת</a>, הלוך ושוב בלי סוף. לכן מוסיפים <span class="term" data-term="damper">משכך</span> (Damper), מתקן שמבזבז מעט מהתנודה בכל הקפה. <a class="sim-set" data-sim="t5-boom" data-state='{"l":10,"damp":true}'>אחרי כמה שעות</a> הלוויין עומד כמעט זקוף.</p>
@@ -4804,15 +4804,17 @@ window.ApolloKitLand = [
   SH.bell = function () { var p = [], k; for (k = 0; k <= 8; k++) { var u = k / 8; p.push([0.28 + 0.72 * Math.sqrt(u), u]); } return lathe(p); };
   SH.dish = function () { var p = [], k; for (k = 0; k <= 8; k++) { var r = k / 8; p.push([r, 0.32 * r * r]); } return lathe(p); };
   SH.ring = function () { var p = [], k; for (k = 0; k <= 10; k++) { var t = 2 * Math.PI * k / 10; p.push([1 + 0.06 * Math.cos(t), 0.06 * Math.sin(t)]); } return lathe(p, 60); };
-  SH.ball = function () {
-    var o = [], N = 72, M = 36, i, j;
+  function ball(N, M) {
+    var o = [], i, j;
     function P(i, j) { var lo = (i / N - 0.5) * 2 * Math.PI, la = (0.5 - j / M) * Math.PI; return [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)]; }
     for (i = 0; i < N; i++) for (j = 0; j < M; j++) {
       var a = P(i, j), b = P(i + 1, j), c = P(i + 1, j + 1), d = P(i, j + 1);
       tri(o, a, d, c, a, d, c, [i / N, j / M], [i / N, (j + 1) / M], [(i + 1) / N, (j + 1) / M]); tri(o, a, c, b, a, c, b, [i / N, j / M], [(i + 1) / N, (j + 1) / M], [(i + 1) / N, j / M]);
     }
     return o;
-  };
+  }
+  SH.ball = function () { return ball(72, 36); };
+  SH.globe = function () { return ball(180, 90); };                                                         /* the Earth: so fine that its horizon is round */
 
   /* ---- the painter: WebGL ---- */
   var VS = 'attribute vec3 p,n;attribute vec2 t;uniform mat4 M,V,L;uniform mat3 N;uniform vec3 sz;varying vec3 w,nn,lp,op;varying vec2 uv;void main(){vec4 q=M*vec4(p,1.);w=q.xyz;nn=N*n;uv=t;op=p*sz;lp=(L*q).xyz;gl_Position=V*q;}';
@@ -4825,15 +4827,20 @@ window.ApolloKitLand = [
     /* what a shiny part mirrors: dark space, the bright Earth on one side, and a faint light from behind the viewer */
     'vec3 env(vec3 r,vec3 v){float e=smoothstep(-.35,.95,dot(r,ed))*el;vec3 q=r*2.3;float ha=smoothstep(.45,.8,vn(q+4.))*.5;return vec3(.05,.058,.08)+vec3(.55,.72,1.)*e*.75+vec3(1.,.96,.9)*(pow(max(dot(r,-v),0.),2.)*.5+ha+.5*pow(max(dot(r,sun),0.),4.))*amb*4.5;}' +
     'void main(){vec3 v=normalize(w-eye),n=normalize(nn);if(dot(n,v)>0.)n=-n;vec3 c=col;float me=metal,ro=rough,k=1.,sp=1.;' +
+    /* a mirror: it shows what lies in the direction from which the light comes to it. pic is a map of all directions around ed: its middle is ed itself, its edge a quarter of a turn away */
+    'if(pat>11.5){vec3 r=reflect(v,n),q=r-ed*dot(r,ed);float a=acos(clamp(dot(r,ed),-1.,1.));vec2 t=.5+.5*min(a/1.5708,1.)*vec2(dot(q,pu),dot(q,pv))/max(length(q),1e-4);gl_FragColor=vec4(min(texture2D(pic,t).rgb*col+.02+vec3(1.,.96,.9)*pow(max(dot(r,sun),0.),rough),1.),1.)*alpha;return;}' +
+    /* the air above the edge of the Earth: h = how far the ray passes from its middle, rep.x = its radius */
+    'if(pat>10.5){vec3 d=normalize(w-eye),q=pu-eye;float b=dot(q,d),h=sqrt(max(dot(q,q)-b*b,0.)),D=mix(1.,smoothstep(-.12,.22,dot(normalize(d*b-q),sun)),nite);if(h<rep.x-rep.y||dot(w-eye,d)>b)discard;' +
+    ' float a=min(exp((1.-h/rep.x)*230.),clamp((h-rep.x)/rep.y+1.,0.,1.))*alpha;vec3 s=vec3(.24,.5,1.)*mix(.75,1.,D)*(.12+.88*D);gl_FragColor=vec4(pow(1.-exp(-s*1.35),vec3(1./2.2)),1.)*a*mix(.35,1.,D);return;}' +
     /* a photographed place all around (S.place): a direction that meets the ground takes the colour of that spot of the ground, as it was seen from where
        the photograph was taken, and any other one the colour of the sky or the hills in that direction */
     'if(pat>9.5){vec3 d=v,g=vec3(1.);if(v.z<-.0005){vec3 P=eye-v*(eye.z/v.z);d=P-pu;float q=dot(P.xy,P.xy)/(rep.y*rep.y);g=mix(vec3(rough),vec3(1.),lit((L*vec4(P,1.)).xyz))*(1.+em*pow(1.+q,-1.5));}' +
     ' float a=atan(d.y,d.x)-pv.x;a-=6.2831853*floor(a/6.2831853+.5);float e=asin(clamp(d.z/length(d),-1.,1.));' +
     ' gl_FragColor=vec4(min(texture2D(pic,clamp(vec2(.5-a/(2.*rep.x),(pv.y-e)/(pv.y-pv.z)),.001,.999)).rgb*col*g,1.),1.)*alpha;return;}' +
     'if(pat>2.5&&pat<3.5){' +                                                                     /* the Earth: day, clouds, night, air */
-    ' vec3 d=texture2D(day,uv).rgb;d=pow(d,vec3(2.1));float cl=pow(texture2D(cloud,uv+vec2(cs,0.)).r,1.1)*cov;float nl=dot(n,sun),D=mix(1.,smoothstep(-.12,.22,nl),nite);' +
+    ' vec3 q=pu-eye;float b=dot(q,v),h=sqrt(max(dot(q,q)-b*b,0.)),rim1=rep.y>0.?clamp((rep.x-h)/rep.y+.5,0.,1.):step(h,rep.x-rep.y*.5);if(rim1<=0.)discard;vec3 d=texture2D(day,uv).rgb;d=pow(d,vec3(2.1));float cl=pow(texture2D(cloud,uv+vec2(cs,0.)).r,1.1)*cov;float nl=dot(n,sun),D=mix(1.,smoothstep(-.12,.22,nl),nite);' +
     ' vec3 s=mix(d*1.25,vec3(.95,.97,1.),min(cl*1.25,1.))*(mix(.8,max(nl,0.)*1.15+.02,nite));float wa=smoothstep(.02,.16,d.b-d.r)*(1.-cl);s+=vec3(1.,.9,.72)*pow(max(dot(reflect(v,n),sun),0.),40.)*wa*.5*D;' +
-    ' float f=pow(1.-max(dot(n,-v),0.),3.4);vec3 air=vec3(.24,.5,1.)*mix(.75,1.,D)*(.12+.88*D);s=mix(s,air,clamp(f*1.02+.03,0.,1.));s+=em;s=1.-exp(-s*1.35);gl_FragColor=vec4(pow(s,vec3(1./2.2)),1.)*alpha;return;}' +
+    ' float f=pow(1.-max(dot(n,-v),0.),3.4);vec3 air=vec3(.24,.5,1.)*mix(.75,1.,D)*(.12+.88*D);s=mix(s,air,clamp(f*1.02+.03,0.,1.));s+=em;s=1.-exp(-s*1.35);gl_FragColor=vec4(pow(s,vec3(1./2.2)),1.)*alpha*rim1;return;}' +
     'if(pat>7.5&&pat<8.5){vec3 q=vec3(uv,1.);vec2 t=vec2(dot(pu,q),dot(pv,q));float e=1.-smoothstep(.78,1.,length((uv-.5)*2.)*(1.-rough)+rough*max(abs(uv.x-.5),abs(uv.y-.5))*2.);if(t.x<0.||t.x>1.||t.y<0.||t.y>1.)e=0.;gl_FragColor=vec4(texture2D(pic,t).rgb*col,1.)*alpha*e;return;}' +      /* a flat photograph of the ground, its edges fading out */
     'if(pat>8.5&&pat<9.5){vec3 q=vec3(uv,1.);c=texture2D(pic,vec2(dot(pu,q),dot(pv,q))).rgb*col;}' +      /* a photograph as the colour of a body: it stands in the light and in the shadows like any other */
     'if(pat>.5&&pat<1.5){vec3 g=gr(op*9.)*.4+gr(op*23.)*.34+gr(op*51.)*.14;n=normalize(n+g-n*dot(g,n));k=.92+.22*vn(op*31.);vec2 e=abs(fract(uv*rep)-.5);float ta=smoothstep(.482,.49,max(e.x,e.y));c=mix(c,c*.62,ta);ro=mix(ro,.55,ta);}' +      /* crinkled foil with taped seams */
@@ -4934,7 +4941,7 @@ window.ApolloKitLand = [
     if (as < 1) t = t / as * (o.fit == null ? 1 : o.fit);      /* on a tall picture the width decides */
     var e = o.eye, V = [r[0], u[0], -f[0], 0, r[1], u[1], -f[1], 0, r[2], u[2], -f[2], 0, -dot(r, e), -dot(u, e), dot(f, e), 1];
     var P = [1 / (t * as), 0, 0, 0, 0, 1 / t, 0, 0, -2 * sx, 2 * sy, -(far + n) / (far - n), -1, 0, 0, -2 * far * n / (far - n), 0];
-    var cam = { eye: e, f: f, r: r, u: u, VP: mm(P, V), o: o };
+    var cam = { eye: e, f: f, r: r, u: u, t: t, VP: mm(P, V), o: o };
     /* where a point of the scene is in the figure: [x, y, distance], or null behind the camera */
     cam.at = function (p) { var q = add(p, e, -1), z = dot(q, f); if (z < 0.01) return null; return [o.x + o.w * (0.5 + sx + dot(q, r) / z / t / as / 2), o.y + o.h * (0.5 + sy - dot(q, u) / z / t / 2), z]; };
     cam.px = function (p, m) { var z = dot(add(p, e, -1), f); return m / z / t * o.h / 2; };      /* how many pixels m metres take at that point */
@@ -4966,7 +4973,12 @@ window.ApolloKitLand = [
     var g = G.g, m = ctx.getTransform ? ctx.getTransform() : { a: 1, d: 1 }, z = Math.min(2.5, Math.max(1, Math.abs(m.a) || 1)), W = Math.max(2, Math.round(o.w * z)), H = Math.max(2, Math.round(o.h * z));
     if (G.c.width < W || G.c.height < H) { G.c.width = Math.max(G.c.width, W); G.c.height = Math.max(G.c.height, H); }
     drawnMap();
-    var sun = unit(s.sun || [0.4, 0.5, -0.8]), items = s.items.filter(function (i) { return i && (i.a == null || i.a > 0.003); }), R = s.shadow == null ? 2.6 : s.shadow, L = mat([0, 0, 0]);
+    var sun = unit(s.sun || [0.4, 0.5, -0.8]), items = [], R = s.shadow == null ? 2.6 : s.shadow, L = mat([0, 0, 0]);
+    s.items.forEach(function (i) {      /* the Earth: its ball is a hair larger than it is, so that its flat faces reach the edge everywhere, and the edge itself is painted as a circle, with a thin layer of air above it (air: 0 = without) */
+      if (!i || i.a != null && i.a <= 0.003) return; if (i.k !== 3) { items.push(i); return; }
+      var mid = [i.M[12], i.M[13], i.M[14]], r = len([i.M[0], i.M[1], i.M[2]]), to = add(mid, s.cam.eye, -1), px = Math.sqrt(Math.max(1e-9, dot(to, to) - r * r)) * 2 * s.cam.t / H, air = i.air !== 0;
+      items.push(Object.assign({}, i, { m: 'globe', M: mm(i.M, mat([0, 0, 0], null, 1.0004 + 2 * px / r)), pu: mid, rep: [r, air ? -px : px] })); if (air) items.push({ m: 'ball', k: 11, M: mm(i.M, mat([0, 0, 0], null, 1.03 + 2 * px / r)), pu: mid, rep: [r, px], a: i.a, noShadow: true });
+    });
     if (R) {
       var c0 = s.around || [0, 0, 0], q = Math.abs(sun[2]) > 0.95 ? [1, 0, 0] : [0, 0, 1], lx = unit(cross(q, sun)), ly = cross(sun, lx), F = R * 4;
       L = [lx[0] / R, ly[0] / R, -sun[0] / F, 0, lx[1] / R, ly[1] / R, -sun[1] / F, 0, lx[2] / R, ly[2] / R, -sun[2] / F, 0, -dot(lx, c0) / R, -dot(ly, c0) / R, dot(sun, c0) / F, 1];
@@ -4985,15 +4997,16 @@ window.ApolloKitLand = [
     g.uniformMatrix4fv(P.u('V'), false, flat(s.cam.VP)); g.uniformMatrix4fv(P.u('L'), false, flat(L)); g.uniform3fv(P.u('eye'), s.cam.eye); g.uniform3fv(P.u('sun'), sun); g.uniform3fv(P.u('ed'), unit(s.earth || [0, 0, 1]));
     g.uniform1f(P.u('el'), s.shine == null ? 0.35 : s.shine); g.uniform1f(P.u('amb'), s.amb == null ? 0.16 : s.amb); g.uniform1f(P.u('sh'), R ? 1 : 0); g.uniform1f(P.u('cs'), s.clouds || 0); g.uniform1f(P.u('nite'), s.night == null ? 1 : s.night); g.uniform1f(P.u('cov'), s.cover == null ? 1 : s.cover);
     function one(i) {
-      var photo = i.k > 7, tx = photo ? i.k === 10 ? wideTex(i.pic) : shotTex(i.pic) : null; if ((i.k === 8 || i.k === 10) && !tx) return;      /* until the picture of a body has come, the body has its plain colour c */
+      var photo = i.k > 7 && i.k !== 11, tx = photo ? i.k === 10 ? wideTex(i.pic) : shotTex(i.pic) : null; if ((i.k === 8 || i.k === 10) && !tx) return;      /* until the picture of a body has come, the body has its plain colour c */
       if (tx) { g.activeTexture(g.TEXTURE3); g.bindTexture(g.TEXTURE_2D, tx); g.uniform1i(P.u('pic'), 3); g.activeTexture(g.TEXTURE0); g.uniform3fv(P.u('pu'), i.pu || [1, 0, 0]); g.uniform3fv(P.u('pv'), i.pv || [0, 1, 0]); }
+      if (i.k === 3 || i.k === 11) g.uniform3fv(P.u('pu'), i.pu);
       var b = mesh(i.m), M = i.M; geo(b); g.uniformMatrix4fv(P.u('M'), false, flat(M)); g.uniformMatrix3fv(P.u('N'), false, flat(normalOf(M))); g.uniform3fv(P.u('sz'), i.sz || [len([M[0], M[1], M[2]]), len([M[4], M[5], M[6]]), len([M[8], M[9], M[10]])]);
-      g.uniform3fv(P.u('col'), hex(i.k === 9 && tx ? i.tint || '#ffffff' : i.c || '#cccccc')); g.uniform3fv(P.u('em'), i.e ? hex(i.e).map(function (v) { return Math.pow(v, 2.2) * (i.ek == null ? 0.8 : i.ek); }) : [0, 0, 0]); g.uniform3fv(P.u('rim'), i.rim ? hex(i.rim) : [0, 0, 0]);
-      g.uniform1f(P.u('metal'), i.metal || 0); g.uniform1f(P.u('rough'), i.r == null ? 0.6 : i.r); g.uniform1f(P.u('alpha'), i.a == null ? 1 : i.a); g.uniform1f(P.u('pat'), i.k === 9 && !tx ? 0 : i.k || 0); g.uniform2fv(P.u('rep'), i.rep || [1, 1]);
+      g.uniform3fv(P.u('col'), hex((i.k === 9 || i.k === 12) && tx ? i.tint || '#ffffff' : i.c || '#cccccc')); g.uniform3fv(P.u('em'), i.e ? hex(i.e).map(function (v) { return Math.pow(v, 2.2) * (i.ek == null ? 0.8 : i.ek); }) : [0, 0, 0]); g.uniform3fv(P.u('rim'), i.rim ? hex(i.rim) : [0, 0, 0]);
+      g.uniform1f(P.u('metal'), i.metal || 0); g.uniform1f(P.u('rough'), i.k === 12 && tx ? i.glint || 300 : i.r == null ? 0.6 : i.r); g.uniform1f(P.u('alpha'), i.a == null ? 1 : i.a); g.uniform1f(P.u('pat'), (i.k === 9 || i.k === 12) && !tx ? 0 : i.k || 0); g.uniform2fv(P.u('rep'), i.rep || [1, 1]);
       g.drawArrays(g.TRIANGLES, 0, b.n);
     }
-    g.disable(g.BLEND); g.depthMask(true); items.forEach(function (i) { if ((i.a == null || i.a >= 1) && i.k !== 7 && i.k !== 8) one(i); });
-    var glass = items.filter(function (i) { return i.a != null && i.a < 1 || i.k === 7 || i.k === 8; }).map(function (i) { return [dot(add([i.M[12], i.M[13], i.M[14]], s.cam.eye, -1), s.cam.f), i]; }).sort(function (a, b) { return b[0] - a[0]; });
+    g.disable(g.BLEND); g.depthMask(true); items.forEach(function (i) { if ((i.a == null || i.a >= 1) && i.k !== 7 && i.k !== 8 && i.k !== 11) one(i); });
+    var glass = items.filter(function (i) { return i.a != null && i.a < 1 || i.k === 7 || i.k === 8 || i.k === 11; }).map(function (i) { return [dot(add([i.M[12], i.M[13], i.M[14]], s.cam.eye, -1), s.cam.f), i]; }).sort(function (a, b) { return b[0] - a[0]; });
     if (glass.length) { g.enable(g.BLEND); g.depthMask(false); glass.forEach(function (q) { g.blendFunc(g.ONE, q[1].k === 7 ? g.ONE : g.ONE_MINUS_SRC_ALPHA); one(q[1]); }); g.depthMask(true); g.disable(g.BLEND); }
     ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(G.c, 0, G.c.height - H, W, H, o.x, o.y, o.w, o.h); ctx.restore();
     return true;
@@ -5119,6 +5132,37 @@ window.ApolloKitLand = [
     var M = [x[0] * R, y[0] * R, z[0] * R, 0, x[1] * R, y[1] * R, z[1] * R, 0, x[2] * R, y[2] * R, z[2] * R, 0, 0, 0, d, 1];
     return { id: 'earth-ball', m: 'ball', k: 3, M: M, noShadow: true };
   };
+  /* The Earth from the side, to scale, in the box q: its ground passes through (o.cx, o.gy), it is o.r points in radius and o.km points are a kilometre (for the air above it). We look north,
+     along the ground at o.lon, o.lat, with the Sun on the right; o.cover: how thick the clouds are. What a drawing sets wholly on it, inside the box, keeps its night colours in the light mode. */
+  S.limb = function (ctx, q, o) {
+    var day = document.documentElement.classList.contains('day'), u = S.ll(o.lon, o.lat), e = [-Math.sin(o.lon * D), Math.cos(o.lon * D), 0], n = cross(u, e), d = 14, a = Math.asin(1 / d), y = o.gy + o.r, air = 90 * o.km, g = ctx.createRadialGradient(o.cx, y, o.r - 2, o.cx, y, o.r + air);
+    ctx.save(); ctx.beginPath(); ctx.rect(q.x, q.y, q.w, q.h); ctx.clip(); g.addColorStop(0, day ? 'rgba(74,140,214,0.75)' : 'rgba(150,200,255,0.85)'); g.addColorStop(0.3, day ? 'rgba(90,155,225,0.32)' : 'rgba(96,158,245,0.32)'); g.addColorStop(1, 'rgba(80,140,240,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(o.cx, y, o.r + air, 0, 7); ctx.arc(o.cx, y, o.r - 5, 0, 7, true); ctx.fill('evenodd');
+    S.draw(ctx, { cam: S.camera({ x: q.x, y: q.y, w: q.w, h: q.h, eye: S.scale(n, -d), at: [0, 0, 0], up: u, fov: 2 * Math.atan(q.h / 2 * Math.tan(a) / o.r) / D, near: d - 1.3, far: d - 1 / d + 0.004, fit: q.w / q.h, shift: [(o.cx - q.x) / q.w - 0.5, (y - q.y) / q.h - 0.5] }), items: [Object.assign(S.earthBall([0, 0, 0], 1), { air: 0 })],
+      sun: S.unit(add(add(S.scale(u, 0.72), e, 0.5), n, -0.5)), shadow: 0, amb: 0.3, cover: o.cover == null ? 0.6 : o.cover, clouds: 0.13 });
+    ctx.strokeStyle = day ? '#8fc0ee' : '#a9d3ff'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(o.cx, y, o.r - 0.4, 0, 7); ctx.stroke(); S.onBall(ctx, o.cx, y, o.r); ctx.restore();
+  };
+  /* A small photographed Earth, r points in radius, for a drawing where the Earth is one thing among others (the photograph of the engine, Campus.earth, begins at 13 points). It is
+     painted once for each size and then only laid down. o.api: the drawing, which is drawn again when the photographs come; o.lon, o.lat: the point that looks at us; o.sun: where the
+     light comes from, on the picture (to the right, up, towards us). Answers false without WebGL: then the drawing has its own ball. */
+  var GLOBES = {};
+  S.globe = function (ctx, x, y, r, o) {
+    o = o || {}; if (!S.hasGL()) return false; if (o.api && !o.api.globe) { o.api.globe = 1; S.onPhotos(function () { o.api.redraw(); }); }
+    var lon = o.lon == null ? 30 : o.lon, lat = o.lat == null ? 22 : o.lat, s = o.sun || [-0.5, 0.45, 0.74], day = document.documentElement.classList.contains('day'), key = [Math.round(r * 5), lon, lat, s, day].join(), c = S.ready && GLOBES[key], n = r * 1.3 + 1, p, g, u, e, m;
+    if (!c) {
+      c = document.createElement('canvas'); c.width = c.height = Math.ceil(5 * n); p = c.getContext('2d'); p.setTransform(2.5, 0, 0, 2.5, 0, 0); u = S.ll(lon, lat); e = [-Math.sin(lon * D), Math.cos(lon * D), 0]; m = cross(u, e);
+      g = p.createRadialGradient(n, n, r * 0.94, n, n, r * 1.28); g.addColorStop(0, day ? 'rgba(74,140,214,0.6)' : 'rgba(140,195,255,0.7)'); g.addColorStop(0.35, 'rgba(96,158,245,0.24)'); g.addColorStop(1, 'rgba(80,140,240,0)'); p.fillStyle = g; p.fillRect(0, 0, 2 * n, 2 * n);
+      S.draw(p, { cam: S.camera({ x: 0, y: 0, w: 2 * n, h: 2 * n, eye: S.scale(u, 60), at: [0, 0, 0], up: m, fov: 2 * Math.atan(n / r / 60) / D, near: 58, far: 62 }), items: [Object.assign(S.earthBall([0, 0, 0], 1), { air: 0 })],
+        sun: unit(add(add(S.scale(e, s[0]), m, s[1]), u, s[2])), shadow: 0, amb: 0.2, shine: 0, cover: 0.4, night: 0.8 });
+      c.ground = 'ball'; if (S.ready) GLOBES[key] = c; else ctx.canvas.waits = true;
+    }
+    ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(c, x - n, y - n, 2 * n, 2 * n); ctx.restore(); return true;
+  };
+  /* This round body is a photograph: what is drawn wholly on it from now on keeps its night colours (docs/lesson.md). Call it in every draw. */
+  var SEALS = {}; function seal(g) { var c = SEALS[g]; if (!c) { c = SEALS[g] = document.createElement('canvas'); c.width = c.height = 2; c.ground = g; } return c; }
+  S.onBall = function (ctx, x, y, r) { ctx.drawImage(seal('ball'), x - r, y - r, 2 * r, 2 * r); };
+  /* the same for a dark rectangle of a scene, such as the inside of an open box */
+  S.onBox = function (ctx, x, y, w, h) { ctx.drawImage(seal('map'), x, y, w, h); };
   /* stars that stand still in space while the camera turns; q turns the sky */
   var SKY = null;
   S.stars = function (ctx, cam, o) {
@@ -5320,6 +5364,23 @@ window.ApolloKitLand = [
   };
   /* Runs step(dt) and draws again, at most 30 times a second. */
   L.alive = function (api, step) { var acc = 0; api.loop(function (dt) { acc += dt; if (acc < 0.03) return; var d = acc; acc = 0; if (step(d) !== false) api.redraw(); }); };
+  /* Most of a drawing stands still while something in it moves: fn(pen) paints the rectangle r only when the key is another one than before, and its picture is laid down in every
+     frame. name: which of the pictures of this drawing it is; ground: 'map' when it fills its rectangle with a photograph (docs/lesson.md). A view that was softened there
+     (L.fade) has round corners where the figure stands free. */
+  L.keep = function (ctx, name, r, key, fn, ground) {
+    var z = ctx.getTransform ? Math.min(2.5, Math.max(1, ctx.getTransform().a)) : 1, all = ctx.canvas.kept || (ctx.canvas.kept = {}), p = all[name] || (all[name] = { c: document.createElement('canvas') }); key = [r.w, r.h, z, Campus.free()].concat(key).join();
+    if (p.key !== key) { p.key = key; p.c.width = Math.ceil(r.w * z); p.c.height = Math.ceil(r.h * z); if (ground) p.c.ground = ground; var x = p.c.getContext('2d'); x.setTransform(z, 0, 0, z, -r.x * z, -r.y * z); fn(x); }
+    ctx.drawImage(p.c, r.x, r.y, p.c.width / z, p.c.height / z); if (p.c.view) Campus.scene.apply(null, [ctx].concat(p.c.view));
+  };
+  /* A picture that fills the box r melts into the page: over w points at its two sides, and over low points at its foot. Where the figure stands free on a page that is
+     read (Campus.free) it ends like the photographs of that page instead, with round corners, and does not melt. glow: what is cut there is no view but a light or a body, and
+     it melts everywhere. */
+  L.fade = function (ctx, r, w, low, glow) {
+    ctx.canvas.view = null; if (!glow && Campus.free()) { if (!Campus.scene(ctx, r.x, r.y, r.w, r.h)) ctx.canvas.view = [r.x, r.y, r.w, r.h]; return; } ctx.save(); ctx.globalCompositeOperation = 'destination-out';
+    [[r.x, 0, r.x + w, 0, r.x, r.y, w, r.h], [r.x + r.w, 0, r.x + r.w - w, 0, r.x + r.w - w, r.y, w, r.h], [0, r.y + r.h, 0, r.y + r.h - (low || 0), r.x, r.y + r.h - (low || 0), r.w, low || 0]].forEach(function (a) {
+      if (!a[6] || !a[7]) return; var g = ctx.createLinearGradient(a[0], a[1], a[2], a[3]); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(a[4], a[5], a[6], a[7]);
+    }); ctx.restore();
+  };
   /* The sentence under a figure, written only when its words change. */
   L.say = function (api) { var out = api.readout(), last = null; return function (html) { html = html.replace(/([בלמ])-(<b>)?מינוס/g, '$1$2מינוס'); if (html !== last) { last = html; out.set(html); } }; };
   /* A fixed pseudo-random number, 0 to 1. */
@@ -5903,31 +5964,66 @@ window.ApolloKitLand = [
     var C = api.colors, cv = L.canvas(api, 0.56), HALF = 6, PIX = 0.02;      /* half the row of cells and one cell, mm */
     var a = api.slider({ label: 'זווית השמש', min: -70, max: 70, step: 1, value: 25, digits: 0, unit: '°' });
     var h = api.slider({ label: 'גובה החריץ', min: 2, max: 14, step: 0.5, value: 5, digits: 1, unit: 'מ"מ' });
-    var say = L.say(api);
-    api.note('חתך דרך חיישן שמש דיגיטלי. שורת התאים באורך 12 מילימטר, וכל תא ברוחב 20 אלפיות המילימטר. בציור התאים גדולים יותר.');
+    var say = L.say(api), geo = null;
+    api.note('חיישן שמש דיגיטלי שהדופן הקדמית שלו הוסרה. שורת התאים באורך 12 מילימטר, וכל תא ברוחב 20 אלפיות המילימטר. בציור התאים והחריץ רחבים יותר.');
     api.onState(function (s) { if (s.a != null) a.set(s.a); if (s.h) h.set(s.h); });
+    api.grab(cv, [
+      { at: function () { return geo && geo.sun; }, set: function (x, y) { if (geo) a.set(K.clamp(Math.round(Math.atan2(geo.slit[0] - x, Math.max(1, geo.slit[1] - y) / geo.cos) / D), -70, 70)); }, r: 30 },
+      { at: function () { return geo && geo.lid; }, set: function (x, y) { if (geo) h.set(K.clamp((geo.zero - y) / geo.up, 2, 14)); }, r: 24 }
+    ], { hint: 'גררו את השמש או את המכסה' });
     function field() { return Math.atan(HALF / h.value) / D; }
     function fine() { return Math.atan(PIX / h.value) / D; }
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.66, 0.7), A = G[0], R = G[1], sm = L.small(cv), u = Math.min(A.w / 19, A.h / 21), cx = A.x + A.w / 2, base = A.y + A.h - (sm ? 34 : 54), t = Math.tan(a.value * D), x = h.value * t, seen = Math.abs(x) <= HALF, k;
-      ctx.clearRect(0, 0, cv.w, cv.h); var hy = base - h.value * u;
-      /* light coming down at this angle */
-      ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, hy - A.y); ctx.clip(); for (k = -9; k <= 9; k++) { var X = cx + k * u * 1.7, L0 = hy - A.y + 10; K.line(ctx, X - t * L0, hy - L0, X, hy, 'rgba(255,211,107,0.22)', 2); } ctx.restore();
-      /* the lid with its slit */
-      L.rect(ctx, cx - 9 * u, hy - 5, 9 * u - 3, 8, '#8f99a8'); L.rect(ctx, cx + 3, hy - 5, 9 * u - 3, 8, '#8f99a8'); L.rect(ctx, cx - 9 * u, hy - 5, 5, base - hy + 22, '#5b6473'); L.rect(ctx, cx + 9 * u - 5, hy - 5, 5, base - hy + 22, '#5b6473');
-      /* the ray that gets in */
-      var bx = cx + K.clamp(x, -8.7, 8.7) * u, by = seen ? base : hy + (Math.min(8.7, Math.abs(x)) / Math.abs(x)) * (base - hy);
-      ctx.save(); ctx.strokeStyle = C.you; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx - t * (hy - A.y), A.y); ctx.lineTo(cx, hy); ctx.lineTo(bx, by); ctx.stroke(); ctx.restore();
-      /* the cells */
-      for (k = -12; k < 12; k++) { var on = seen && Math.abs((k + 0.5) * 0.5 - x) < 0.3; L.rect(ctx, cx + k * 0.5 * u + 0.7, base, 0.5 * u - 1.4, 12, on ? C.you : '#2b3f63'); }
-      K.line(ctx, cx, hy, cx, base, C.muted, 1, [3, 4]); if (Math.abs(a.value) > 3 && seen) { ctx.save(); ctx.strokeStyle = C.c; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, hy, Math.min(34, (base - hy) * 0.6), Math.PI / 2, Math.PI / 2 - a.value * D, a.value > 0); ctx.stroke(); ctx.restore(); }
-      if (seen) { K.line(ctx, cx, base + 22, bx, base + 22, C.c, 3); L.pill(ctx, K.fmt(Math.abs(x), 1) + ' מ"מ', (cx + bx) / 2, base + (sm ? 24 : 36), C.c, { 'in': A }); }
-      L.pill(ctx, 'חריץ', cx + (a.value > 0 ? 34 : -34), hy - 18, C.text, { 'in': A }); if (!seen) L.pill(ctx, 'האור פוגע בדופן', cx, base - 14, C.d, { 'in': A });
-      var x0 = R.x + 18, W = R.w - 36, y = R.y + (G[2] ? 14 : R.h * 0.22), st = G[2] ? 34 : R.h * 0.28;
-      L.meter(ctx, x0, y, W, 'ההבדל הקטן ביותר', L.num(fine()) + '°', fine() / 0.6, C.a, C); L.meter(ctx, x0, y + st, W, 'שדה הראייה לכל צד', K.fmt(field(), 0) + '°', field() / 75, C.b, C);
+      var ctx = cv.ctx, near = L.small(cv) && cv.w > cv.h * 1.2 && !cv.low, G = near ? [{ x: 0, y: 0, w: cv.w * 0.6, h: cv.h }, { x: cv.w * 0.6, y: 0, w: cv.w * 0.4, h: cv.h }, false] : L.split(cv, 0.66, 0.76), A = G[0], R = G[1];
+      var H = h.value, t = Math.tan(a.value * D), x = H * t, seen = Math.abs(x) <= HALF, wall = Math.abs(x) > 8.7, PI = 17 * D, u = Math.min(A.w / 21, (A.h - 34) / 22), foot = 34 + Math.max(0, A.h - 34 - 22 * u) * 0.4, far = 170, cos = Math.cos(PI), y0 = -3.4, span = A.h / u, az = (span / 2 - foot / u + y0 * Math.sin(PI)) / cos - 2.2, yaw = 9 * D;
+      var cam = S.camera({ x: A.x, y: A.y, w: A.w, h: A.h, eye: [far * Math.sin(yaw) * cos, -far * Math.cos(yaw) * cos, az + far * Math.sin(PI)], at: [0, 0, az], up: [0, 0, 1], fov: 2 * Math.atan(span / 2 / far) / D, fit: A.w / A.h, near: 100, far: 260 });
+      ctx.clearRect(0, 0, cv.w, cv.h);
+      function P(X, z, y) { return cam.at([X, y == null ? y0 : y, z]); }
+      function shape(list, color) { ctx.fillStyle = color; ctx.beginPath(); list.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.fill(); }
+      var top = H + 0.1, s = P(0, top), sn = Math.sin(a.value * D), cs = Math.cos(a.value * D), f = field() * D, k, list = [], bx = K.clamp(x, -8.64, 8.64), bz = seen || !wall ? 0.02 : H - Math.abs(bx / t), from = P(-sn * 5.4, top + cs * 5.4);
+      S.draw(ctx, { cam: cam, items: body(H, seen ? x : null, [bx, bz, wall]), sun: [-sn, 0, cs], shadow: 12, around: [0, 0, H / 2], amb: 0.27, shine: 0.25, earth: [0.3, -0.8, 0.5] });
+      /* the directions that it sees, and the light that comes down on the lid */
+      ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip();
+      list.push(s); for (k = -20; k <= 20; k++) list.push(P(4.5 * Math.sin(f * k / 20), top + 4.5 * Math.cos(f * k / 20))); shape(list, C.a + '2e');
+      K.line(ctx, s[0], s[1], list[1][0], list[1][1], C.a, 1.5); K.line(ctx, s[0], s[1], list[41][0], list[41][1], C.a, 1.5);
+      for (k = -5; k <= 5; k++) if (k) { var z0 = H + (Math.abs(k) > 1 ? 0.7 : 0.1), b0 = P(k * 1.6, z0, 0.6), b1 = P(k * 1.6 - sn * 5, z0 + cs * 5, 0.6), g = ctx.createLinearGradient(b0[0], b0[1], b1[0], b1[1]); g.addColorStop(0, 'rgba(255,211,107,0.55)'); g.addColorStop(1, 'rgba(255,211,107,0)'); K.line(ctx, b0[0], b0[1], b1[0], b1[1], g, 1.5); }
+      ctx.restore();
+      /* the sheet of light that gets in */
+      var q0 = P(0, H), q1 = P(0, H, 1.6), e0 = P(bx, bz), e1 = P(bx, bz, 1.6);
+      shape([q0, q1, e1, e0], 'rgba(255,211,107,0.3)');
+      var in0 = P(-8.6, H), in1 = P(8.6, 0); S.onBox(ctx, in0[0], in0[1], in1[0] - in0[0], in1[1] - in0[1]); K.line(ctx, q0[0], q0[1], P(0, 0)[0], P(0, 0)[1], 'rgba(255,255,255,0.45)', 1, [3, 4]);
+      ctx.save(); ctx.strokeStyle = C.you; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(from[0], from[1]); ctx.lineTo(s[0], s[1]); ctx.lineTo(e0[0], e0[1]); ctx.stroke(); ctx.restore(); K.dot(ctx, from[0], from[1], 7, C.you);
+      /* how far from the middle it falls, under the body */
+      var lid = P(9.3, H + 0.3), low = P(0, -2.2)[1] + 9; geo = { sun: from, slit: s, cos: cos, lid: lid, zero: P(9.3, 0.3)[1], up: (P(9.3, 0.3)[1] - lid[1]) / H }; K.dot(ctx, lid[0], lid[1], 5, C.a);
+      if (seen) { if (Math.abs(x) > 0.05) { K.line(ctx, P(0, 0)[0], P(0, 0)[1] + 4, P(0, 0)[0], low + 4, C.c + '88', 1); K.line(ctx, e0[0], e0[1] + 4, e0[0], low + 4, C.c + '88', 1); K.line(ctx, P(0, 0)[0], low, e0[0], low, C.c, 3); } L.pill(ctx, K.fmt(Math.abs(x), 1) + ' מ"מ', (P(0, 0)[0] + e0[0]) / 2, low + 15, C.c, { 'in': A, h: 20 }); }
+      else L.pill(ctx, wall ? 'האור פוגע בדופן' : 'האור נופל ליד השורה', P(0, 0)[0], low + 13, C.d, { 'in': A, h: 20 });
+      L.pill(ctx, K.fmt(Math.abs(a.value), 0) + '°', from[0] + (a.value > 0 ? -1 : 1) * 30, from[1] + 2, C.you, { 'in': A, h: 20 });
+      var m = near ? 10 : 18, x0 = R.x + m, W = R.w - 2 * m, y = R.y + (G[2] ? 14 : R.h * (near ? 0.3 : 0.22)), st = G[2] ? 32 : R.h * 0.28;
+      L.meter(ctx, x0, y, W, 'ההבדל הקטן ביותר', L.num(fine()) + '°', fine() / 0.6, C.c, C); L.meter(ctx, x0, y + st, W, 'שדה הראייה לכל צד', K.fmt(field(), 0) + '°', field() / 75, C.a, C);
       say(seen ? 'קו האור נופל <b>' + K.fmt(Math.abs(x), 1) + ' מ"מ</b> מהמרכז. תא אחד הוא ' + L.num(fine()) + ' מעלות, ושדה הראייה ' + K.fmt(field(), 0) + ' מעלות לכל צד.' : 'השמש מחוץ לשדה הראייה, והחיישן <b>לא רואה כלום</b>. שדה הראייה עכשיו ' + K.fmt(field(), 0) + ' מעלות לכל צד, ותא אחד הוא ' + L.num(fine()) + ' מעלות.');
     });
   });
+  /* The sensor without its front wall, in millimetres: x along the row of cells, y away from us, z up from the cells. H: how high the slit stands, on: where the light falls on the row,
+     spot: [x, z, is it on the wall] = where the line of light stands. */
+  function body(H, on, spot) {
+    var o = [], W = 9.3, F = -3.4, B = 3.4, METAL = { c: '#aab3c1', metal: 0.4, r: 0.46 }, DARK = { c: '#14171d', r: 0.9 }, GOLD = { c: '#e3b355', metal: 0.9, r: 0.28 }, k;
+    function box(x0, x1, y0, y1, z0, z1, look) { o.push(Object.assign({ m: 'box', M: S.mat([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], null, [x1 - x0, y1 - y0, z1 - z0]) }, look)); }
+    if (!body.made) {
+      body.made = true; var P = [], Q = [], i; for (i = 0; i < 24; i++) {
+        var X = (i + 0.5) * 0.5 - 6, p = [X * 1.16, 0.75, -0.25], q = [X, -0.75, 0], m = [X * 1.08, 0, 0.5]; P.push({ m: 'box', M: S.mat(p, null, [0.34, 0.8, 0.1]) });
+        [[p, m], [m, q]].forEach(function (g) { var d = S.add(g[1], g[0], -1); Q.push({ m: 'box', M: S.mat(S.scale(S.add(g[0], g[1]), 0.5), S.toZ(d), [0.07, 0.07, S.len(d)]) }); });
+      }
+      S.join('slit-pads', P); S.join('slit-wires', Q);
+      S.skin('slit-cells', 1024, 256, function (x, w, h) { x.fillStyle = '#17223e'; x.fillRect(0, 0, w, h); for (var k = 0; k < 24; k++) { x.fillStyle = k % 2 ? '#4a76c2' : '#4068b0'; x.fillRect(k * w / 24 + 3, 0, w / 24 - 6, h * 0.84); x.fillStyle = '#c9a45a'; x.fillRect(k * w / 24 + w / 48 - 3, h * 0.84, 6, h * 0.16); } });
+    }
+    box(-W, W, F, B, -2.2, -1, METAL); box(-7.6, 7.6, F, 2, -1, -0.3, { c: '#e9e5da', r: 0.6 }); box(-6.6, 6.6, F, -0.5, -0.3, 0, { c: '#22335a', metal: 0.5, r: 0.25 });
+    o.push({ m: 'plate', k: 9, pic: 'slit-cells', c: '#3a5f9f', metal: 0.3, r: 0.3, M: S.mat([0, (F - 1) / 2, 0.01], null, [12, -1 - F, 1]) }, Object.assign({ m: 'slit-pads', M: S.mat([0, 0, 0]) }, GOLD), Object.assign({ m: 'slit-wires', M: S.mat([0, 0, 0]) }, GOLD));
+    if (on != null) for (k = -12; k < 12; k++) if (Math.abs((k + 0.5) * 0.5 - on) < 0.3) box(k * 0.5 + 0.03, k * 0.5 + 0.47, F - 0.02, -1.4, 0, 0.06, { c: '#ffd36b', e: '#ffd36b', ek: 1.1, noShadow: true });
+    box(spot[0] - (spot[2] ? 0.05 : 0.11), spot[0] + (spot[2] ? 0.05 : 0.11), F - 0.03, 1.6, spot[1] - (spot[2] ? 0.14 : 0), spot[1] + (spot[2] ? 0.14 : 0.1), { c: '#fff1c9', e: '#fff1c9', ek: 1.6, noShadow: true });
+    [-1, 1].forEach(function (s) { box(s > 0 ? W - 0.6 : -W, s > 0 ? W : 0.6 - W, F, B, -1, H, METAL); box(s > 0 ? W - 0.66 : 0.6 - W, s > 0 ? W - 0.6 : 0.66 - W, F + 0.02, B - 0.6, -1, H, DARK);
+      box(s > 0 ? 2.6 : -W, s > 0 ? W : -2.6, F, B, H, H + 0.7, METAL); box(s > 0 ? 0.25 : -2.6, s > 0 ? 2.6 : -0.25, F, B, H, H + 0.1, METAL); o.push(Object.assign({ m: 'rod', M: S.mat([s * 7.9, 2.2, H + 0.8], null, [0.62, 0.62, 0.3]) }, GOLD)); });
+    box(-W, W, B - 0.6, B, -1, H, METAL); box(0.6 - W, W - 0.6, B - 0.66, B - 0.6, -1, H, DARK); box(-0.25, 0.25, 1.6, B, H, H + 0.1, METAL); return o;
+  }
 
   /* =====================================================================================
      3. The star camera, over the real sky.
@@ -6327,24 +6423,41 @@ window.ApolloKitLand = [
      5. A boom, and gravity holds it upright.
      ===================================================================================== */
   Campus.sim('t5-boom', function (host, api) {
-    var C = api.colors, cv = L.canvas(api, 0.6), damp = false, th = 40, T = 0, N0 = 2 * Math.PI / 98.6, TIP = 5, tr = [];
+    var C = api.colors, cv = L.canvas(api, 0.6), damp = false, T = 0, N0 = 2 * Math.PI / 98.6, TIP = 5, SUN = [0.25, 0.75, -0.6];
     var l = api.slider({ label: 'אורך המוט', min: 0, max: 20, step: 1, value: 10, digits: 0, unit: 'מטר', onInput: reset });
     var dc = api.toggle({ label: 'משכך', value: false, onChange: function (v) { damp = v; reset(); } });
-    var say = L.say(api), view = L.view(api, cv, { yaw: 90, pitch: 8, dist: 30, fov: 34, at: [0, 0, 1.2], min: -5, max: 40 });
-    api.note('בקצה המוט משקולת של 5 ק"ג. ההפרעות הקטנות של נושא 2 מטות אותו לצד. המשכך הוא מוט מגנטי שמבזבז מעט מהתנודה בכל הקפה.');
+    var say = L.say(api), view = L.view(api, cv, { yaw: 74, pitch: 19, dist: 30, fov: 34, at: [0, 0, 0], min: 12, max: 45 });
+    api.note('בקצה המוט משקולת של 5 ק"ג. ההפרעות הקטנות של נושא 2 מטות אותו לצד. המשכך הוא מוט מגנטי שמבזבז מעט מהתנודה בכל הקפה. ההפרש בין שני החצים הכחולים מוגזם מאוד: במציאות הוא קטן בהרבה.');
     api.onState(function (s) { if (s.l != null) l.set(s.l); if (s.damp != null) { damp = s.damp; dc.set(damp); } reset(); if (s.t) { T = s.t; } });
     function reset() { T = L.STILL ? 480 : 0; }
     function dI() { return 40 + TIP * l.value * l.value; } function off() { return 1.1e-5 / (3 * Math.pow(N0 / 60, 2) * dI()) / D; }
-    function ang(t) { var w = N0 * Math.sqrt(3 * dI() / (dI() + 90)); return off() + (40 - off()) * Math.exp(damp ? -t / 130 : 0) * Math.cos(w * t); }
+    function left(t) { return (40 - off()) * Math.exp(damp ? -t / 130 : 0); }      /* how far it still swings to each side, degrees */
+    function ang(t) { return off() + left(t) * Math.cos(N0 * Math.sqrt(3 * dI() / (dI() + 90)) * t); }
     L.alive(api, function (dt) { T += dt * 22; if (T > 600) T = 0; });
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.5, 0.56), A = G[0], R = G[1], sm = L.small(cv), cam = view(A, { dist: 11 + l.value * 1.75, at: [0, 0, -l.value * 0.42] }), a = ang(T), q = S.turn([0, 1, 0], a), k, end = damp ? Math.abs(off()) : 40;
-      ctx.clearRect(0, 0, cv.w, cv.h); S.stars(ctx, cam, { a: 0.5 }); var it = S.sat({ wing: 0, hide: { mag: 1 } });
-      if (l.value > 0) { it.push({ id: 'boom', m: 'rod', M: S.mat([0, 0, -0.6 - l.value / 2], null, [0.07 + l.value * 0.006, 0.07 + l.value * 0.006, l.value]), c: '#cfd5de', metal: 0.7, r: 0.35 }, { id: 'tip', m: 'ball', M: S.mat([0, 0, -0.6 - l.value], null, [0.3 + l.value * 0.02, 0.3 + l.value * 0.02, 0.3 + l.value * 0.02]), c: '#ffcf6b', metal: 0.7, r: 0.3 }); }
-      S.path(ctx, cam, [[0, 0, -l.value - 2.5], [0, 0, 3.2 + l.value * 0.3]], 'rgba(255,255,255,0.35)', 1.2, [5, 5]);
-      S.draw(ctx, { cam: cam, items: S.move(it, [0, 0, 0], q), sun: [0.2, 0.8, -0.55], shine: 0.6, amb: 0.22 });
-      var d = cam.at([0, 0, 3.2 + l.value * 0.3]); L.pill(ctx, 'אל כדור הארץ', d[0], d[1] + 12, C.c, { 'in': A }); L.pill(ctx, 'נטייה ' + K.fmt(Math.abs(a), Math.abs(a) < 10 ? 1 : 0) + '°', A.x + A.w - 10, A.y + 18, C.you, { align: 'right', font: K.LABEL, h: 26, 'in': A });
-      var P = L.graph(ctx, R, { x: [0, 600], y: [-50, 50], xt: [0, 200, 400, 600], yt: [-40, -20, 0, 20, 40], xn: sm ? null : 'דקות', yn: 'הנטייה מהאנך, מעלות' }, C), all = [], done = []; for (k = 0; k <= 300; k++) { var x = 2 * k, p = [P.X(x), P.Y(ang(x))]; all.push(p); if (x <= T) done.push(p); }
+      var ctx = cv.ctx, G = L.small(cv) && !cv.low && cv.w > cv.h * 1.2 ? [{ x: 0, y: 0, w: cv.w / 2, h: cv.h }, { x: cv.w / 2, y: 0, w: cv.w / 2, h: cv.h }, true] : L.split(cv, 0.5, 0.58), A = G[0], R = G[1], len = l.value, a = ang(T), q = S.turn([0, 1, 0], a), k, end = damp ? Math.abs(off()) : 40;
+      /* m: points to a metre, so that the whole swing has room; the boom begins in the upper part and the Earth lies at the foot */
+      var m = Math.min(A.h * 0.66 / (len + 2.2), (A.w - 20) / 2 / (0.65 * len + 1.9)), cam = view(A, { dist: A.h / m / 2 / Math.tan(17 * D), at: [0, 0, A.h * 0.4 / m - len - 0.9], fit: A.w / A.h }), day = document.documentElement.classList.contains('day');
+      ctx.clearRect(0, 0, cv.w, cv.h); if (S.hasGL() && !S.ready) ctx.canvas.waits = true;
+      L.keep(ctx, 'earth', A, [view.rot.yaw, view.rot.pitch, S.ready, day, len ? 1 : 0], function (p) {
+        p.clearRect(A.x, A.y, A.w, A.h); S.stars(p, cam, { a: 0.6 }); S.draw(p, { cam: S.camera(Object.assign({}, cam.o, { near: 2, far: 160 })), items: S.move([S.earthUnder(20, 24, 188, 700)], cam.eye), sun: SUN, shadow: 0, amb: 0.2, cover: 0.8 }); L.fade(p, A, cv.w < 480 ? 14 : 30, G[2] && A.h < cv.h ? 26 : 0);
+      });
+      function low(x, r) { return [-r * Math.sin(x * D), 0, -r * Math.cos(x * D)]; }      /* a point on the circle that an end of the boom goes along */
+      var it = S.sat({ wing: 0, hide: { mag: 1 } }), tip = S.apply(q, [0, 0, -0.6 - len]), arc = [], turn = [];
+      if (len > 0) it.push({ id: 'boom', m: 'rod', M: S.mat([0, 0, -0.6 - len / 2], null, [0.07 + len * 0.006, 0.07 + len * 0.006, len]), c: '#cfd5de', metal: 0.7, r: 0.35 }, { id: 'tip', m: 'ball', M: S.mat([0, 0, -0.6 - len], null, 0.3 + len * 0.02), c: '#ffcf6b', metal: 0.7, r: 0.3 });
+      ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip();
+      S.path(ctx, cam, [[0, 0, -len - 3], [0, 0, A.h / m]], 'rgba(255,255,255,0.4)', 1.2, [5, 5]);
+      for (k = -20; k <= 20; k++) { turn.push(low(off() + left(T) * k / 20, len + 0.6)); arc.push(low(a * (k + 20) / 40, (len + 0.6) * 0.5)); }
+      if (len > 0) { S.path(ctx, cam, turn, C.you + '88', 1.5, [2, 5]); S.path(ctx, cam, arc, C.you, 2); }
+      S.draw(ctx, { cam: cam, items: S.move(it, [0, 0, 0], q), sun: SUN, shine: 0.6, amb: 0.22 });
+      /* the Earth pulls the near end a little more than the far end */
+      if (len > 0) {
+        var c0 = S.apply(q, [0, 0, 0.7]), big = 40 / m, less = 22 / m; S.arrow(ctx, cam, c0, S.add(c0, [0, 0, big]), C.a, 3.5); S.arrow(ctx, cam, tip, S.add(tip, [0, 0, less]), C.a, 3.5);
+        if (A.w > 230) { var e0 = cam.at(S.add(c0, [0, 0, big * 0.6])), e1 = cam.at(tip); L.pill(ctx, 'נמשך יותר', e0[0] + 48, e0[1], C.a, { 'in': A, h: 20 }); L.pill(ctx, 'נמשך פחות', e1[0] + 52 * (e1[0] > A.x + A.w / 2 ? 1 : -1), e1[1], C.a, { 'in': A, h: 20 }); }
+      }
+      ctx.restore();
+      L.pill(ctx, 'נטייה ' + K.fmt(Math.abs(a), Math.abs(a) < 10 ? 1 : 0) + '°', A.x + A.w - 10, A.y + A.h - 20, C.you, { align: 'right', font: K.LABEL, h: 26, 'in': A });
+      var sm = L.small(cv), P = L.graph(ctx, R, { x: [0, 600], y: [-50, 50], xt: R.w < 230 ? [0, 300, 600] : [0, 200, 400, 600], yt: [-40, -20, 0, 20, 40], xn: sm ? null : 'דקות', yn: 'הנטייה מהאנך, מעלות' }, C), all = [], done = []; for (k = 0; k <= 300; k++) { var x = 2 * k, p = [P.X(x), P.Y(ang(x))]; all.push(p); if (x <= T) done.push(p); }
       L.curve(ctx, all, C.muted, 1.2, [3, 4]); L.curve(ctx, done, C.you, 2.5); K.dot(ctx, P.X(T), P.Y(a), 5, C.you);
       say(damp ? 'המשכך הרגיע את התנודה, והלוויין נשאר מוטה בערך <b>' + K.fmt(end, 1) + ' מעלות</b> מהאנך. בלי מנוע ובלי דלק.' : 'הכבידה מחזירה את הלוויין אל האנך, אבל בלי משכך הוא מתנדנד עד <b>40 מעלות</b> לכל צד, בלי סוף.');
     });

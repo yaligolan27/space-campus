@@ -61,29 +61,94 @@
   });
 
   /* =====================================================================================
-     3. The focal length: from a few microns in the detector to metres on the ground, and a telescope that folds.
+     3. The focal length: a telescope that folds the way of the light, what one pixel gets of a pier, and the strip that the whole row
+        sees. The telescope is cut open and lies on its side, x of the scene is its axis and the Earth is at +x; its own parts are built
+        about z. The strip lies on a picture of the bay around the harbour of step 1, from the same day (tools/figures3d/photos.py bay).
      ===================================================================================== */
+  /* a profile of [radius, height] points turned about z from the angle a0 to a1 */
+  function arc(pts, a0, a1, n) {
+    var o = [], k, j; function put(p, q, t, u, v) { var l = Math.hypot(q[0], q[1]), c = Math.cos(t), s = Math.sin(t); o.push(p[0] * c, p[0] * s, p[1], q[1] / l * c, q[1] / l * s, -q[0] / l, u, v); }
+    for (k = 0; k < pts.length - 1; k++) for (j = 0; j < n; j++) { var a = pts[k], b = pts[k + 1], q = [b[0] - a[0], b[1] - a[1]], t = a0 + (a1 - a0) * j / n, w = a0 + (a1 - a0) * (j + 1) / n; put(a, q, t, j / n, 0); put(a, q, w, (j + 1) / n, 0); put(b, q, w, (j + 1) / n, 1); put(a, q, t, j / n, 0); put(b, q, w, (j + 1) / n, 1); put(b, q, t, j / n, 1); }
+    return o;
+  }
+  /* the face of a mirror: height = radius squared, with a hole of the radius r0 */
+  function bowl(r0, n, m) {
+    var o = [], i, j; function put(i, j) { var r = r0 + (1 - r0) * i / m, t = 2 * Math.PI * j / n, x = r * Math.cos(t), y = r * Math.sin(t), l = Math.sqrt(1 + 4 * r * r); o.push(x, y, r * r, -2 * x / l, -2 * y / l, 1 / l, i / m, j / n); }
+    for (i = 0; i < m; i++) for (j = 0; j < n; j++) [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]].forEach(function (q) { put(i + q[0], j + q[1]); }); return o;
+  }
+  var OPEN = [-31 * D, 183 * D], WALL = 0.955;      /* the part of the tube that was left standing, on the far side */
+  S.shape('tel-out', function () { return arc([[1, 0], [1, 1]], OPEN[0], OPEN[1], 56); }); S.shape('tel-in', function () { return arc([[WALL, 0], [WALL, 1]], OPEN[0], OPEN[1], 56); });
+  S.shape('tel-cut', function () { var o = arc([[WALL, 1], [1, 1]], OPEN[0], OPEN[1], 56).concat(arc([[WALL, 0], [1, 0]], OPEN[0], OPEN[1], 56)); OPEN.forEach(function (a) { var c = Math.cos(a), s = Math.sin(a); [[WALL, 0], [1, 0], [1, 1], [WALL, 0], [1, 1], [WALL, 1]].forEach(function (p) { o.push(p[0] * c, p[0] * s, p[1], -s, c, 0, 0, 0); }); }); return o; });
+  S.shape('tel-rib', function () { return arc([[0.9, 0], [WALL, 0], [WALL, 1], [0.9, 1], [0.9, 0]], OPEN[0], OPEN[1], 56); });
+  S.shape('tel-disc', function () { return arc([[0.001, 0], [1, 0], [1, 1], [0.001, 1]], 0, 2 * Math.PI, 72); }); S.shape('tel-hoop', function () { return arc([[0.93, 0], [1, 0], [1, 1], [0.93, 1], [0.93, 0]], 0, 2 * Math.PI, 72); });
+  S.shape('tel-glass', function () { return arc([[0.34, 1], [0.34, 0], [1, 0], [1, 1]], 0, 2 * Math.PI, 72); }); S.shape('tel-bowl', function () { return bowl(0.35, 72, 10); }); S.shape('tel-cap', function () { return bowl(0, 48, 8); });
   Campus.sim('t2-focus', function (host, api) {
-    var C = api.colors, cv = L.canvas(api, 0.62), f = 0.91, w = 6.5, t = 0, F1 = 0.3, R1 = 0.1, B = 0.09;
+    var C = api.colors, cv = L.canvas(api, 0.62), f = 0.91, w = 6.5, t = 0, F1 = 0.3, R1 = 0.1, B = 0.09, PIER = { x: 440, y: 190, w: 240, h: 150, cx: 112, cy: 76 }, soft = null, sheet = null, was = 0, real = null;
     var sf = L.log(api, { label: 'אורך מוקד', min: 0.3, max: 6, value: 0.91, unit: 'מטר', format: function (v) { return K.fmt(v, 2); }, onInput: function (v) { f = v; } }), sw = api.slider({ label: 'פיקסל בגלאי', min: 3, max: 15, step: 0.5, value: 6.5, digits: 1, unit: 'מיקרון', onInput: function (v) { w = v; } });
-    var say = L.say(api), view = L.view(api, cv, { yaw: 62, pitch: -24, dist: 1.12, fov: 34, at: [0, 0, 0.13], min: -60, max: 60 }); api.note('טלסקופ עם מראה של 20 ס"מ, כמו בלוויין שלנו. האור מגיע מלמטה, מכדור הארץ. אפשר לסובב אותו באצבע. המשולשים לא בקנה מידה.');
+    var say = L.say(api), view = L.view(api, cv, { yaw: -69, pitch: 13, dist: 1.6, at: [0.133, 0, 0], upz: 1, min: -30, max: 50 }); api.note('טלסקופ עם מראה של 20 ס"מ, כמו בלוויין שלנו, פתוח מצידו כדי שיראו את דרך האור. המפרץ צולם מלוויינים של NASA והנמל ממטוס, שניהם ב-19 במאי 2022. מה שהפיקסלים מקבלים מהנמל מחושב כאן.');
     api.onState(function (q) { if (q.f) { f = q.f; sf.set(q.f); } if (q.w) { w = q.w; sw.set(q.w); } });
     L.alive(api, function (dt) { t += dt; });
+    /* the pier as the telescope records it: the mirror smears it, and every pixel takes the average of its own square */
+    function record(p) {
+      if (!soft) { var r = E.read('see-harbor', function () { api.redraw(); }); if (!r) return false; real = r.im; soft = [0, 1, 2].map(function (k) { var a = new Float32Array(PIER.w * PIER.h), i, j, v; for (j = 0; j < PIER.h; j++) for (i = 0; i < PIER.w; i++) { v = r.d[4 * ((j + PIER.y) * r.w + i + PIER.x) + k] / 255; a[j * PIER.w + i] = v * v; } return E.soft(a, PIER.w, PIER.h, 1.02 / M0); }); }
+      if (was === p) return true; was = p; var c = soft.map(function (a) { return p <= 1 ? { a: a, w: PIER.w, h: PIER.h } : E.coarse(a, PIER.w, PIER.h, p); }); sheet = E.fill(E.sheet(c[0].w, c[0].h), function (i, o) { o[0] = Math.sqrt(c[0].a[i]); o[1] = Math.sqrt(c[1].a[i]); o[2] = Math.sqrt(c[2].a[i]); }); return true;
+    }
+    function telescope(ctx, A, d, r2, cam, sm) {
+      var flat = S.turn([0, 1, 0], 90), sky = S.shot('sky-orbit', function () { api.redraw(); }), end = d + 0.04, row = Math.min(0.19, 12000 * w * 1e-6), key = [d.toFixed(4), row.toFixed(3), cam.eye.map(function (v) { return v.toFixed(3); }).join(), !!sky], k; if (!sky) ctx.canvas.waits = true;
+      function layer(name, list) { L.keep(ctx, name, A, key, function (x) { S.draw(x, { cam: cam, items: S.move(list.map(function (q) { return Object.assign({ m: q[0], M: S.mat(q[1], q[3] && q[3].q, q[2]), sz: q[2] }, q[3]); }), null, flat), sun: [0.5, -0.62, 0.62], earth: [1, 0, 0], shine: 0.5, amb: 0.3, shadow: 0.3, around: [0.1, 0, 0] }); }); }
+      var MIRROR = { k: 12, pic: 'sky-orbit', pu: [0, -1, 0], pv: [0, 0, -1], c: '#dbe6f2', metal: 0.9, r: 0.1 }, back = [
+        ['tel-out', [0, 0, -B - 0.01], [0.112, 0.112, end + B + 0.01], { c: '#3a414c', metal: 0.4, r: 0.4 }], ['tel-in', [0, 0, -B - 0.01], [0.112, 0.112, end + B + 0.01], { c: '#0b0d11', r: 0.75 }], ['tel-cut', [0, 0, -B - 0.01], [0.112, 0.112, end + B + 0.01], { c: '#cdd6e0', metal: 0.35, r: 0.45 }],
+        ['tel-disc', [0, 0, -B - 0.012], [0.112, 0.112, 0.004], { c: '#12151b', r: 0.7 }], ['box', [0, 0, -B - 0.005], [row * 1.12, 0.034, 0.006], { c: '#a9b3bf', metal: 0.7, r: 0.35 }], ['box', [0, 0, -B - 0.001], [row * 1.05, 0.02, 0.003], { c: '#2c2438', r: 0.4 }], ['box', [0, 0, -B + 0.001], [row, 0.008, 0.002], { c: '#5fb0ff', e: '#3f9bff', ek: 0.7, r: 0.2 }]];
+      for (k = 0; k < 3; k++) back.push(['tel-rib', [0, 0, 0.03 + (d - 0.03) * (k + 0.5) / 3], [0.112, 0.112, 0.0022], { c: '#1d222b', r: 0.7 }]);
+      layer('tel-back', back); return function () {
+        layer('tel-mirror', [['tel-disc', [0, 0, -0.027], [0.107, 0.107, 0.005], { c: '#454d59', metal: 0.5, r: 0.4 }], ['tel-glass', [0, 0, -0.021], [0.102, 0.102, 0.0293], { c: '#a8c0cf', r: 0.25, metal: 0.1 }], ['tel-bowl', [0, 0, 0], [0.1, 0.1, 0.00833], MIRROR]]);
+        return function () {
+          var front = [['tel-hoop', [0, 0, d + 0.003], [0.112, 0.112, 0.013], { c: '#b9c2cd', metal: 0.8, r: 0.3 }], ['tel-disc', [0, 0, d + 0.001], [r2 + 0.004, r2 + 0.004, 0.017], { c: '#4d5663', metal: 0.5, r: 0.35 }], ['tel-cap', [0, 0, d], [r2, r2, -r2 * r2 / 0.577], MIRROR]];
+          for (k = 0; k < 4; k++) { var a = (45 + 90 * k) * D, m = (r2 + 0.106) / 2; front.push(['box', [m * Math.cos(a), m * Math.sin(a), d + 0.0095], [0.106 - r2, 0.0018, 0.011], { q: S.turn([0, 0, 1], 45 + 90 * k), c: '#8f99a6', metal: 0.7, r: 0.35 }]); }
+          layer('tel-front', front);
+        };
+      };
+    }
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.5, 0.52), sm = G[2], A = G[0], R = G[1], cam = view(A), d = K.clamp((f - B) / (1 + f / F1), 0.06, 0.285), r2 = Math.max(0.012, R1 * (F1 - d) / F1), sag = function (r) { return -r * r / 4 / F1; }, items = [], k; ctx.clearRect(0, 0, cv.w, cv.h); S.stars(ctx, cam, { a: 0.35 });
-      function add(m, p, s, z) { items.push(Object.assign({ id: 'tel', m: m, M: S.mat(p, z && z.q, s), sz: s }, z)); }      /* z grows toward the Earth */
-      add('dish', [0, 0, -0.004], [R1 * 1.02, R1 * 1.02, R1 * 0.34], { c: '#dbe6f2', metal: 0.85, r: 0.12 }); add('rod', [0, 0, -0.025], [0.235, 0.235, 0.02], { c: '#3a4454', r: 0.6 }); add('rod', [0, 0, d + 0.012], [2 * r2 + 0.016, 2 * r2 + 0.016, 0.012], { c: '#3a4454', r: 0.6 }); add('dish', [0, 0, d + 0.004], [r2, r2, r2 * 0.3], { q: S.turn([1, 0, 0], 180), c: '#dbe6f2', metal: 0.85, r: 0.12 });
-      for (k = 0; k < 4; k++) { var a = (45 + 90 * k) * D, p = [0.114 * Math.cos(a), 0.114 * Math.sin(a), -0.02], q = [(r2 + 0.01) * Math.cos(a), (r2 + 0.01) * Math.sin(a), d + 0.012], v = S.add(q, p, -1), mm = S.scale(S.add(p, q), 0.5); add('rod', mm, [0.007, 0.007, S.len(v)], { q: S.toZ(v), c: '#8a95a5', metal: 0.5, r: 0.4 }); }
-      add('box', [0, 0, -B - 0.012], [0.03, 0.13, 0.016], { c: '#1a2230', r: 0.5 }); add('box', [0, 0, -B - 0.002], [0.004, 0.11, 0.004], { c: '#ffd166', e: '#ffd166', ek: 0.8 }); S.draw(ctx, { cam: cam, items: items, sun: [0.55, 0.3, 0.6], shine: 0.7, amb: 0.42 });
-      for (k = 0; k < 10; k++) { var th = k * 36 * D, x = R1 * 0.94 * Math.cos(th), y = R1 * 0.94 * Math.sin(th), u = r2 / R1 * 0.94, pts = [[x, y, 0.42], [x, y, -sag(R1 * 0.94) - 0.004], [x * u, y * u, d], [0, 0, -B]], len = [], tot = 0, j; for (j = 0; j < 3; j++) { len.push(S.len(S.add(pts[j + 1], pts[j], -1))); tot += len[j]; } S.path(ctx, cam, pts, 'rgba(244,199,103,0.42)', 1.4);
-        if (!L.STILL) { var g = ((t * 0.35 + k * 0.1) % 1) * tot; for (j = 0; j < 3; j++) { if (g <= len[j]) { var P3 = cam.at(S.add(S.scale(pts[j], 1 - g / len[j]), pts[j + 1], g / len[j])); if (P3) K.dot(ctx, P3[0], P3[1], 3, C.you); break; } g -= len[j]; } } }
-      var gp = 700000 * w * 1e-6 / f, wide = gp * 12000 / 1000, sp = E.spread(0.2, 665), tube = d + B + 0.05; K.text(ctx, 'אורך הטלסקופ כ-' + E.n(tube * 100, 0) + ' ס"מ', A.x + A.w / 2, A.y + (sm ? 10 : 16), C.text, K.SMALL, 'center', true); K.text(ctx, 'אור מכדור הארץ', A.x + A.w / 2, A.y + A.h - (sm ? 6 : 14), C.muted, K.SMALL, 'center', true);
-      /* the two triangles: what the detector sees, and what is on the ground */
-      var cx = R.x + R.w * (sm ? 0.74 : 0.62), y0 = R.y + (sm ? 12 : 34), y1 = R.y + R.h * (sm ? 0.36 : 0.36), y2 = R.y + R.h * (sm ? 0.86 : 0.72), hw = K.clamp(w * 1.7, 5, 26), gw = K.clamp(hw * Math.pow(gp / 5 * 6.5 / w, 0.5) * 1.6, 8, 58), fy = y1 - (y1 - y0) * K.clamp(0.35 + 0.65 * Math.log(f / 0.3) / Math.log(20), 0.35, 1);
-      ctx.save(); ctx.fillStyle = 'rgba(244,199,103,0.16)'; ctx.beginPath(); ctx.moveTo(cx - hw, fy); ctx.lineTo(cx + hw, fy); ctx.lineTo(cx, y1); ctx.fill(); ctx.beginPath(); ctx.moveTo(cx, y1); ctx.lineTo(cx - gw, y2); ctx.lineTo(cx + gw, y2); ctx.fill(); ctx.restore(); [[-hw, fy, gw], [hw, fy, -gw]].forEach(function (q) { K.line(ctx, cx + q[0], q[1], cx, y1, C.you, 1.5); K.line(ctx, cx, y1, cx + q[2], y2, C.you, 1.5); }); K.line(ctx, cx - hw, fy, cx + hw, fy, C.a, 4); K.line(ctx, cx - gw, y2, cx + gw, y2, C.c, 4); ctx.save(); ctx.fillStyle = 'rgba(170,200,235,0.8)'; ctx.beginPath(); ctx.ellipse(cx, y1, sm ? 26 : 34, 4, 0, 0, 7); ctx.fill(); ctx.restore();
-      var xl = cx - (sm ? 34 : 62); K.text(ctx, 'פיקסל בגלאי: ' + K.fmt(w, 1) + ' מיקרון', xl - 6, fy + 2, C.a, K.SMALL, 'right', true); K.text(ctx, 'אורך מוקד: ' + K.fmt(f, 2) + ' מטר', xl - 6, (fy + y1) / 2 + (sm ? 8 : 6), C.text, K.SMALL, 'right', true); K.text(ctx, 'גובה: 700 ק"מ', xl - 6, (y1 + y2) / 2, C.text, K.SMALL, 'right', true); K.text(ctx, 'על הקרקע: ' + E.n(gp, 1) + ' מטר', xl - 6, y2, C.c, K.LABEL, 'right', true);
-      if (!sm) { var Y = R.y + R.h * 0.86; K.text(ctx, '12,000 פיקסלים בשורה: פס ברוחב ' + E.n(wide, 0) + ' ק"מ', R.x + R.w - 16, Y, C.text, K.SMALL, 'right', true); K.text(ctx, gp < sp * 0.7 ? 'הפיקסל קטן מהמריחה (' + E.n(sp, 1) + ' מטר): אין עוד פרטים' : 'המריחה של המראה: ' + E.n(sp, 1) + ' מטר באדום', R.x + R.w - 16, Y + 22, gp < sp * 0.7 ? C.b : C.muted, K.SMALL, 'right', true); }
-      say('פיקסל אחד מכסה <b>' + E.n(gp, 1) + '</b> מטר על הקרקע, והשורה כולה רוחבה <b>' + E.n(wide, 0) + '</b> ק"מ.' + (gp < sp * 0.7 ? ' המריחה של המראה גדולה יותר, ולכן כמעט לא נוספים פרטים.' : ''));
+      var ctx = cv.ctx, W = cv.w, H = cv.h, sm = !cv.low && (L.small(cv) || W / H < 1.1), A = sm ? { x: 0, y: 0, w: W, h: Math.round(H * 0.45) } : { x: 0, y: 0, w: Math.round(W * 0.47), h: H }, R = sm ? { x: 0, y: A.h, w: W, h: H - A.h } : { x: A.w + 10, y: 0, w: W - A.w - 10, h: H }, gap = 10, top = 22, up = !sm && R.h / R.w > 0.95, pw = up ? R.w : (R.w - gap) / 2, ph = up ? (R.h - 2 * top) / 2 : Math.min(R.h - top, pw * 1.5), y0 = up || sm ? R.y : R.y + (R.h - top - ph) / 2;
+      var P = { x: up ? R.x : R.x + pw + gap, y: y0 + top, w: pw, h: ph }, Q = { x: R.x, y: up ? P.y + ph + top : P.y, w: pw, h: ph }, d = K.clamp((f - B) / (1 + f / F1), 0.06, 0.285), r2 = Math.max(0.012, R1 * (F1 - d) / F1), gp = 700000 * w * 1e-6 / f, wide = gp * 12000 / 1000, sp = E.spread(0.2, 665), few = gp < sp * 0.7; ctx.clearRect(0, 0, W, H);
+      /* the telescope and the light in it */
+      var hh = Math.max(0.164, 0.27 * A.h / A.w), cam = view(A, { fit: A.w / A.h, fov: 2 * Math.atan(hh / 1.6) / D, at: [0.133, 0, 0.008] }), flat = A.w * hh / A.h > 0.33, long = d + B + 0.05, r0 = Math.max(r2 + 0.006, 0.036), r1 = 0.094, one = r2 / R1, X1 = 0.133 + A.w * hh / A.h / 0.93 * 0.98, gold = C.you.slice(0, 7);
+      function at(x, z) { return cam.at([x, 0, z]); }
+      function dish(r) { return r * r / 4 / F1; }
+      function fade(a) { var g = ctx.createLinearGradient(at(X1, 0)[0], 0, at(X1 - 0.12, 0)[0], 0); g.addColorStop(0, gold + '00'); g.addColorStop(1, gold + a); return g; }
+      function way(pts) { ctx.beginPath(); pts.forEach(function (q, i) { var p = at(q[0], q[1]); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); }
+      /* the way of one ray that comes in at the height r: from the Earth to the mirror, to the second mirror, to the cells. part 1 = up to the hole of the mirror, part 0 = behind it */
+      function ray(r, part) { var u = r * one / (1 + d / B) / 1, m = [0, u]; return part ? [[X1, r], [dish(r), r], [d, r * one], m] : [m, [-B, 0]]; }
+      function light(part) {
+        [1, -1].forEach(function (v) {
+          var a = ray(v * r0, part), b = ray(v * r1, part), i; for (i = 0; i < a.length - 1; i++) { ctx.fillStyle = part && !i ? fade('2e') : gold + '3a'; way([a[i], b[i], b[i + 1], a[i + 1]]); ctx.fill(); }
+          [a, b].forEach(function (p, e) { ctx.lineWidth = 1.2; for (i = 0; i < p.length - 1; i++) { ctx.strokeStyle = part && !i ? fade('b8') : gold + 'b8'; way([p[i], p[i + 1]]); ctx.stroke(); } });
+          [r0, r1].forEach(function (r, e) {
+            var all = ray(v * r, 1).concat([[-B, 0]]), len = [], sum = 0, n; for (i = 0; i < 4; i++) { len.push(Math.hypot(all[i + 1][0] - all[i][0], all[i + 1][1] - all[i][1])); sum += len[i]; }
+            if (L.STILL) { if (part && e) { var p = at(d + 0.16, v * r), q = at(d + 0.12, v * r); K.arrow(ctx, p[0], p[1], q[0], q[1], C.you, 1.5); } return; }
+            for (n = 0; n < 5; n++) { var g = ((t * 0.16 / sum + n / 5 + e * 0.1) % 1) * sum; for (i = 0; i < 3 && g > len[i]; i++) g -= len[i]; if ((i === 3) === !!part) continue; g /= len[i]; var o = at(all[i][0] + (all[i + 1][0] - all[i][0]) * g, all[i][1] + (all[i + 1][1] - all[i][1]) * g); if (i || g > 0.12) K.dot(ctx, o[0], o[1], 2.2, C.you); }
+          });
+        });
+      }
+      var next = telescope(ctx, A, d, r2, cam, sm); light(0); next = next(); light(1); next();
+      function name(s, p, x, y, al, c) { K.line(ctx, p[0], p[1], x + (al === 'right' ? 4 : al === 'left' ? -4 : 0), y + (al === 'center' ? y > p[1] ? -9 : 9 : 0), C.muted, 1); K.text(ctx, s, x, y, c || C.text, K.SMALL, al, true); }
+      var m0 = at(0, 0.112), low = at(0.05, -0.135)[1], x0 = at(-B - 0.01, 0)[0], x1 = at(d + 0.04, 0)[0], ce = at(-B, 0), yl = low + (flat ? 8 : 34);
+      K.text(ctx, 'מראה', at(0.004, 0)[0], m0[1] - 13, C.text, K.SMALL, 'center', true); K.text(ctx, 'אור מכדור הארץ', A.x + A.w - 4, (flat ? at(X1 - 0.04, r1)[1] : at(d + 0.04, 0.112)[1]) - 13, C.you, K.SMALL, 'right', true);
+      if (flat) { name('גלאים', [ce[0] - 3, ce[1]], cam.at([-B - 0.012, -0.112, 0])[0] - 10, ce[1], 'right', C.a); K.text(ctx, 'מראה שנייה', x1 + 14, at(d, 0)[1], C.text, K.SMALL, 'left', true); } else { name('גלאים', at(-B, -Math.min(0.095, 6000 * w * 1e-6)), ce[0], low + 10, 'center', C.a); name('מראה שנייה', at(d + 0.01, -r2), at(d + 0.01, 0)[0], low + 10, 'center'); }
+      K.line(ctx, x0, yl, x1, yl, C.muted, 1.5); K.line(ctx, x0, yl - 4, x0, yl + 4, C.muted, 1.5); K.line(ctx, x1, yl - 4, x1, yl + 4, C.muted, 1.5); L.pill(ctx, E.n(long * 100, 0) + ' ס"מ', (x0 + x1) / 2, yl, C.text, { h: 18, bg: C.bg });
+      /* the pier, as it is recorded */
+      var k = Math.sqrt(P.w * P.h) / 45 * M0, n = gp / M0; if (!record(n)) E.wait(ctx, P, C); else L.keep(ctx, 'pier', P, [n.toFixed(4)], function (x) {
+        var X = P.x + P.w / 2 - PIER.cx * k, Y = P.y + P.h / 2 - PIER.cy * k, s = n <= 1 ? 1 : n; x.save(); x.beginPath(); x.rect(P.x, P.y, P.w, P.h); x.clip(); x.imageSmoothingQuality = 'high'; x.drawImage(real, PIER.x, PIER.y, PIER.w, PIER.h, X, Y, PIER.w * k, PIER.h * k); x.beginPath(); x.rect(P.x, P.y, P.w / 2, P.h); x.clip(); x.imageSmoothingEnabled = n <= 1; x.drawImage(sheet.c, X, Y, sheet.w * s * k, sheet.h * s * k); x.restore(); K.line(x, P.x + P.w / 2, P.y, P.x + P.w / 2, P.y + P.h, '#FFFFFF', 1.5);
+      }, 'map');
+      var u = PIER.cx - P.w / 4 / k, cx = P.x + P.w / 2 + ((Math.floor(u / n) + 0.5) * n - PIER.cx) * k, cy = P.y + P.h / 2 + ((Math.floor(PIER.cy / n) + 0.5) * n - PIER.cy) * k, h = n * k / 2; ctx.save(); ctx.beginPath(); ctx.rect(P.x, P.y, P.w / 2 - 1, P.h); ctx.clip(); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(6,11,20,0.6)'; ctx.strokeRect(cx - h, cy - h, 2 * h, 2 * h); ctx.lineWidth = 2; ctx.strokeStyle = C.c; ctx.strokeRect(cx - h, cy - h, 2 * h, 2 * h); K.ring(ctx, cx, cy, sp / 2 / M0 * k, 'rgba(6,11,20,0.6)', 4); K.ring(ctx, cx, cy, sp / 2 / M0 * k, C.b, 2); ctx.restore();
+      /* the strip */
+      var bay = S.shot('see-bay', function () { api.redraw(); }), q = Math.max(Q.w / 130, Q.h / 158), half = Math.min(wide * q / 2, Q.w / 2), mx = Q.x + Q.w / 2, my = Q.y + Q.h / 2; if (!bay) E.wait(ctx, Q, C); else {
+        L.keep(ctx, 'strip', Q, [half.toFixed(1)], function (x) { var e = 160 * q; x.save(); x.beginPath(); x.rect(Q.x, Q.y, Q.w, Q.h); x.clip(); x.imageSmoothingQuality = 'high'; x.drawImage(bay, mx - e / 2, my - e / 2, e, e); x.fillStyle = 'rgba(5,9,17,0.62)'; x.fillRect(Q.x, Q.y, mx - half - Q.x, Q.h); x.fillRect(mx + half, Q.y, Q.w, Q.h); x.restore(); }, 'map');
+        var go = L.STILL ? 0.4 : (t * E.V * q / Q.h) % 1, ly = Q.y + 3 + (Q.h - 6) * go; K.line(ctx, mx - half, ly, mx + half, ly, C.c, 3); K.ring(ctx, mx, my, 5, '#FFFFFF', 2); K.text(ctx, 'הנמל', mx - 11, my + 9, '#FFFFFF', K.SMALL, 'right', true);
+      }
+      K.text(ctx, 'פיקסל: ' + E.n(gp, 1) + ' מטר', P.x + P.w / 2, P.y - top / 2, C.c, K.LABEL, 'center', true); K.text(ctx, 'רוחב השורה: ' + E.n(wide, 0) + ' ק"מ', Q.x + Q.w / 2, Q.y - top / 2, C.c, K.LABEL, 'center', true); L.pill(ctx, 'מריחה: ' + E.n(sp, 1) + ' מטר', P.x + P.w / 2, P.y + P.h - 14, C.b, { h: 20, 'in': P });
+      say('פיקסל אחד מכסה <b>' + E.n(gp, 1) + '</b> מטר על הקרקע, והשורה כולה רוחבה <b>' + E.n(wide, 0) + '</b> ק"מ.' + (few ? ' המריחה של המראה גדולה יותר, ולכן כמעט לא נוספים פרטים.' : ''));
     });
   });
 

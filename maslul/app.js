@@ -4553,7 +4553,7 @@
     function draw(say, body, h) {
       var pr = practice(state()), when = view && Date.parse(view.at);
       APP.innerHTML = bar(pr) + '<main class="wrap my me" id="main">' + (view ? '<a class="back" href="' + esc(view.back) + '">' + ic('chev', 'flip') + 'למערכת המפקדים</a>' : '') + '<div class="hello"><h1>' + esc(h || (view ? 'ההתקדמות של ' + (view.name || 'החניך/ה') : 'ההתקדמות שלי')) + '</h1>' +
-        '<p>' + esc(say) + (view ? '<small>' + esc('לצפייה בלבד, מהחשבון' + (when ? '. עודכן ' + whenOf(when) : '') + '.') + '</small>' : '') + '</p></div>' + body + '</main>' + tabbar(pr);
+        '<p' + (body ? '' : ' class="app-load"') + '>' + esc(say) + (view ? '<small>' + esc('לצפייה בלבד, מהחשבון' + (when ? '. עודכן ' + whenOf(when) : '') + '.') + '</small>' : '') + '</p></div>' + body + '</main>' + tabbar(pr);
       backdrop(STARS, 'list');
     }
     draw('טוען את ההתקדמות…', '');
@@ -4739,7 +4739,7 @@
   }
   function rkScreen(cid, tk) {
     RK.S = null;
-    rkShell('<div class="hello"><h1>מלמדים את ריקי</h1></div><p class="mut">טוען את ריקי…</p>');
+    rkShell('<div class="hello"><h1>מלמדים את ריקי</h1></div><p class="mut app-load">טוען את ריקי…</p>');
     var at = location.hash;
     rkData().then(function () {
       if (location.hash !== at) return;
