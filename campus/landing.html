@@ -20,7 +20,12 @@
 <link rel="icon" type="image/png" sizes="192x192" href="{{ROOT}}assets/img/campus-logo-192.png">
 <link rel="apple-touch-icon" href="{{ROOT}}assets/img/campus-logo-180.png">
 <link rel="stylesheet" href="{{ROOT}}assets/fonts/fonts.css">
-<script>if (window.WebGL2RenderingContext && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('trip');</script>
+<script>
+document.documentElement.classList.add('js');
+if (window.WebGL2RenderingContext && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('trip');
+/* a picture that is here, so that on a weak line it is shown whole and not strip after strip (landing.css) */
+document.addEventListener('load', function (e) { if (e.target.tagName === 'IMG') e.target.classList.add('here'); }, true);
+</script>
 <style>
 {{CSS}}
 </style>

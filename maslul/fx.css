@@ -208,6 +208,19 @@
 .fx-on:not(.fx-key) .full .les-front{animation:fx-grow var(--t-panel) var(--ease-out)}
 .fx-on:not(.fx-key) .shrunk .les-col{animation:fx-in var(--t-panel) var(--ease-out)}
 @keyframes fx-grow{from{clip-path:var(--from)}to{clip-path:inset(0)}}
+/* a photograph that was pressed grows out of its place: its edge and what is seen in it go together, so it is one photograph all the way
+   (seat() in lesson.js). Transitions, so whoever closes it half way turns it round from where it is. On the way back it is quicker.
+   They run only with .go, which comes after the photograph was laid on its place */
+.fx-on:not(.fx-key) .les-zoom{clip-path:inset(0 round 0px)}
+.fx-on:not(.fx-key) .les-zoom:not(.on){clip-path:var(--zc)}
+.fx-on:not(.fx-key) .les-zoom:not(.on) .zm-i{transform:var(--zt)}
+.fx-on:not(.fx-key) .les-zoom:not(.on)>:is(.zm-c,.zm-x){opacity:0}
+.fx-on:not(.fx-key) .les-zoom.go{transition:clip-path var(--t-panel) var(--ease-drawer)}
+.fx-on:not(.fx-key) .les-zoom.go .zm-i{transition:transform var(--t-panel) var(--ease-drawer)}
+.fx-on:not(.fx-key) .les-zoom.go>:is(.zm-c,.zm-x){transition:opacity var(--t-press) var(--ease-out)}
+.fx-on:not(.fx-key) .les-zoom.on,.fx-on:not(.fx-key) .les-zoom.on .zm-i{transition-duration:var(--t-scene)}
+.fx-on:not(.fx-key) .les-zoom.on>:is(.zm-c,.zm-x){transition:opacity var(--t-move) var(--ease-out) calc(var(--t-scene)*.4)}
+.fx-on .les-open .ic{transition:opacity var(--t-pop) var(--ease-out),transform var(--t-press) var(--ease-out)}
 .fx-on .les-col{transition:opacity var(--t-pop) var(--ease-out)}
 /* the end of a topic or of an exam (lid() and rim() in app.js). Transitions, so whoever rolls back in the middle turns it round from
    where it is. The windows beside it come when the photograph is about to land among them, and only then its ring closes */

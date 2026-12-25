@@ -39,7 +39,7 @@
     (pk.lessons || []).forEach(function (L, i) { ((L.test || {}).forms || []).forEach(function (f) { f.forEach(function (q) { asked[q.id] = { q: q, i: i, key: L.id }; }); }); });
 
     app.innerHTML = '<div class="les over' + (K.slow ? ' slow' : '') + '"><div class="les-page photo' + (K.paper ? K.paper === 'article' ? ' doc art' : ' doc' : '') + '">' +      /* over: it comes in over the photograph of the screen before (lesWay() in app.js), until its own first one is there */
-      '<div class="les-scene"><div class="beyond"></div><div class="les-bg"></div><p class="les-cap"></p><i class="les-edge"></i></div>' +
+      '<div class="les-scene"><div class="beyond"></div><div class="les-bg"></div><button type="button" class="les-open" data-zoom="" aria-label="לפתוח את הצילום על כל המסך">' + ic('grow') + '</button><p class="les-cap"></p><i class="les-edge"></i></div>' +
       '<header class="les-top"><a class="les-back backbtn" href="' + esc(K.close) + '" title="ההתקדמות נשמרת">' + ic('chev', 'flip') + '<span>' + esc(K.backTo) + '</span></a>' +
         '<nav class="les-prog" aria-label="החלקים של הנושא"></nav>' +
         '<div class="les-tools"><button type="button" class="les-chat" data-friends-talk aria-controls="lvTalk" aria-expanded="false" aria-label="לשאול את ריקי או את גבאי">' + ic('chat') + '<span>לשאול</span></button>' +
@@ -52,6 +52,7 @@
           '<button type="button" class="les-shut" data-full="0">' + ic('x') + '<span>לחזור לקריאה</span></button></div>' +
         '<nav class="rim" aria-label="הנושאים של הפרק"></nav><nav class="les-rail" aria-label="החלקים של הנושא"></nav></div>' +
       '<button type="button" class="les-down" data-down><span>לגלול</span>' + ic('chev') + '</button></div>' +
+      '<div class="les-zoom" role="dialog" aria-modal="true" aria-label="הצילום על כל המסך" hidden><div class="zm-w"><div class="zm-i"></div></div><p class="zm-c"></p><button type="button" class="zm-x">' + ic('x') + '<span>לחזור לקריאה</span></button></div>' +
       '<div class="toc-scrim" data-toc hidden></div><aside class="toc" id="toc" aria-label="תוכן הפרק" hidden></aside>' + (K.views ? '<div class="menu les-vs" id="lesViews" hidden>' + K.views + '</div>' : '') + K.glossary() + '</div>';
     function $(q) { return root.querySelector(q); }
     var root = app.querySelector('.les'), page = $('.les-page'), roll = $('.les-roll'), col = $('.les-col'), front = $('.les-front'), frame = $('.les-stage'), bg = $('.les-bg'), pics = $('.les-scene');
@@ -120,16 +121,31 @@
       ps.forEach(function (p) { if (p.pic && (p.n === n || p.n === n + 1)) seen[p.pic.v] = 1; });
       if (S.on && Object.keys(seen).length) post({ ready: Object.keys(seen) });
     }
+    /* What stands over the words on the whole screen (a simulation, a photograph) has a place of its own in the history of the browser,
+       so the way back, the one of a phone too, closes it and the topic stays open. Closed by hand, its place goes with it. Until
+       then the address is not written (rest()). veil: how it closes; lag: its place is on the way out */
+    var veil = null, lag = false;
+    function laid() { return !!(history.state && history.state.veil); }
+    function mark() { try { history.pushState({ veil: 1 }, ''); } catch (e) { /* a frame without an address */ } }
+    function raise(close) { veil = close; if (!lag && !laid()) mark(); }
+    function lift() { if (!veil) return; veil = null; if (laid()) { lag = true; history.back(); } }
+    function onPop(e) {
+      var f = veil;
+      if (lag) { lag = false; if (f) mark(); }                   /* it was opened again meanwhile */
+      else if (f && !laid()) { veil = null; f(e.hasUAVisualTransition); }      /* true: the browser itself has just shown it going */
+    }
+    window.addEventListener('popstate', onPop);
+    if (laid()) { lag = true; history.back(); }                  /* the page was loaded again while it was open */
     /* where the simulation is narrow: on the whole screen, with everything it has. It opens out of its place beside the words
        (fx.css). What lies under it stays as it is until it closes, and is not reached: not by a finger, not with Tab, not by a
        screen reader. late: what waits for that, because the phone was turned meanwhile, or the challenge was solved */
     var late = null;
     function under() { return page.classList.contains('full') && (late = late || true); }
-    function full(on, f) {                                       /* f: the figure of an article that asked for it. The stage shows the same */
-      var r = (f ? f.fr : frame).getBoundingClientRect(), was = late;
+    function full(on, f, now) {                                  /* f: the figure of an article that asked for it. The stage shows the same. now: with no motion */
+      var r = (f ? f.fr : frame).getBoundingClientRect(), was = late; if (on) raise(function (now) { full(false, null, now); }); else lift();
       if (f && on) { page.classList.remove('photo'); show(f.v, f.s, !!f.p.task); if (f.p.task) asks(f.p); }
       if (on) front.style.setProperty('--from', 'inset(' + [r.top, innerWidth - r.right, innerHeight - r.bottom, r.left].map(function (x) { return Math.max(0, Math.round(x)) + 'px'; }).join(' ') + ')');
-      page.classList.toggle('full', on); page.classList.toggle('shrunk', !on); topEl.inert = col.inert = !!on; mini.setAttribute('aria-hidden', String(!on)); post({ full: !!on });
+      page.classList.toggle('full', on); page.classList.toggle('shrunk', !on && !now); topEl.inert = col.inert = !!on; mini.setAttribute('aria-hidden', String(!on)); post({ full: !!on });
       if (on) { $('.les-shut').focus({ preventScroll: true }); return; }
       late = null; if (was) onSize(); if (was && was !== true) reach(was);
       if (art()) { hush(); scene(); }
@@ -146,7 +162,7 @@
       var c = src === ch.pic ? ch.cap : (D.photos || {})[src]; if (!c) return '';
       return K.held(esc(c[0].replace(/\d*[A-Za-z][\w\u00C0-\u024F-]*(?: [\w\u00C0-\u024F-]+)*/g, '\u2068$&\u2069').replace(/ (?=\d{4}\.)/g, '\u00a0'))) + ' <small>צילום:&nbsp;<bdi>' + esc(all ? c[1] : c[1].split(',')[0]).replace(/\//g, '/<wbr>') + '</bdi></small>';      /* a long name breaks after a slash */
     }
-    function plate(src, tag, all) { var h = tale(src, all); return '<img alt="" decoding="async" loading="lazy" src="' + esc(src) + '">' + (h && '<' + tag + '>' + h + '</' + tag + '>'); }
+    function plate(src, tag, all) { var h = tale(src, all); return '<button type="button" class="les-open" data-zoom="' + esc(src) + '" aria-label="לפתוח את הצילום על כל המסך"><img alt="" decoding="async" loading="lazy" src="' + esc(src) + '">' + ic('grow') + '</button>' + (h && '<' + tag + '>' + h + '</' + tag + '>'); }
     function credit(src) { var h = tale(src), e = $('.les-cap'); if (e.getAttribute('data-of') !== src) { e.setAttribute('data-of', src); e.innerHTML = h && '<span>' + h + '</span>'; } }
     /* the photograph: the one of the question that is asked, else the one of the topic, else the one of the chapter. One turns
        into the next, and the one before leaves only when the new one is there. One that did not come leaves the one before
@@ -161,6 +177,37 @@
       im = new Image(); im.alt = ''; im.src = src; bg.appendChild(im);
       if (!last) { im.className = 'on'; setTimeout(function () { if (!im.complete) im.className = ''; }, 120); }      /* one that is still on its way comes in whole and softly, not strip after strip */
       if (im.decode) im.decode().then(there, there); else im.onload = im.onerror = there;
+    }
+
+    /* ---------- a photograph on the whole screen ----------
+       Beside a text that is read a photograph is small. A press on it, and it grows out of its place over the whole screen: there it has
+       its depth (depth.js), and its whole credit stands under what is seen. Another press, Escape or the way back of the browser, and it
+       returns to its place. It is as high as the screen and as wide, so on a phone the finger goes along it.
+       zoomed: the small one that was pressed */
+    var zm = $('.les-zoom'), zw = zm.querySelector('.zm-w'), zi = zm.querySelector('.zm-i'), zoomed = null;
+    function seat(el) {                                          /* how the big one looks when it lies exactly on the small one (fx.css goes from there and back) */
+      var r = el.getBoundingClientRect(), im = zi.firstChild, k = Math.max(r.width / im.naturalWidth, r.height / im.naturalHeight), w = zi.offsetWidth;
+      zm.style.setProperty('--zc', 'inset(' + [r.top, innerWidth - r.right, innerHeight - r.bottom, r.left].map(function (x) { return x.toFixed(1) + 'px'; }).join(' ') + ' round ' + getComputedStyle(el).borderTopLeftRadius + ')');
+      zi.style.setProperty('--zt', 'translate(' + (r.left + r.width / 2 - zi.offsetLeft + zw.scrollLeft - w / 2).toFixed(1) + 'px,' + (r.top + r.height / 2 - zi.offsetTop + zw.scrollTop - zi.offsetHeight / 2).toFixed(1) + 'px) scale(' + (im.naturalWidth * k / w).toFixed(4) + ')');
+    }
+    function zoom(el) {
+      var on = [].slice.call(bg.querySelectorAll('img.on')).pop(), src = el.getAttribute('data-zoom') || on && on.getAttribute('src'), im = new Image(), ar; if (!src) return;
+      clearTimeout(T.zoom); im.alt = ''; im.decoding = 'sync'; im.src = src; zoomed = el;
+      function go() {
+        if (gone || zoomed !== el || !im.naturalWidth) return; ar = im.naturalWidth / im.naturalHeight;
+        zi.textContent = ''; zi.appendChild(im); zi.style.setProperty('--ar', ar); zm.classList.toggle('whole', ar < 1.3); zm.querySelector('.zm-c').innerHTML = '<span>' + tale(src, true) + '</span>'; zm.classList.remove('on', 'go'); zm.hidden = false;
+        zw.scrollLeft = (zw.scrollWidth - zw.clientWidth) / 2; zw.scrollTop = (zw.scrollHeight - zw.clientHeight) / 2;
+        seat(el); void zm.offsetWidth; zm.classList.add('go', 'on'); page.inert = true; raise(unzoom); zm.querySelector('.zm-x').focus({ preventScroll: true });
+        if (window.CampusDepth && matchMedia('(hover:hover)').matches) T.zoom = setTimeout(function () { CampusDepth.show(zi, im); }, moves() ? 520 : 0);
+      }
+      if (im.complete) go(); else { im.onload = go; im.onerror = function () { if (zoomed === el) zoomed = null; }; }
+    }
+    function unzoom(now) {
+      var el = zoomed, back; if (!el) return; zoomed = null; lift(); clearTimeout(T.zoom); page.inert = false;
+      back = moves() && !now && zi.firstChild && el.getBoundingClientRect().width > 0; if (back) seat(el);      /* no place to go back to: the phone was turned meanwhile, and there the words are alone */
+      zm.classList.remove('on'); (moves() ? roll : el).focus({ preventScroll: true });      /* after a press by hand the keys go on from passage to passage */
+      function done() { zm.hidden = true; if (window.CampusDepth) CampusDepth.leave(zi); zi.textContent = ''; }
+      if (back) T.zoom = setTimeout(done, 340); else done();
     }
 
     /* ---------- the end of a topic: its photograph goes back into its window ----------
@@ -717,7 +764,7 @@
       if (p.draw) p.draw();
     }
     function rest() {                                            /* the reader stays here: the place is kept, in the address and in the record */
-      var p = ps[cur], n; if (!p) return; n = p.n; ahead();
+      var p = ps[cur], n; if (!p) return; if (veil || lag) { T.rest = setTimeout(rest, 300); return; } n = p.n; ahead();
       if (at.n === n && at.told) return;
       at.n = n; at.told = true;
       /* only while the address is still of this topic: a link to another screen changes it a moment before the screen itself, and
@@ -1016,11 +1063,14 @@
       if (t.closest('[data-toc]')) { tocOpen(toc.hidden); return; }
       if (t.closest('[data-view]')) { viewOpen(vs.hidden); return; }
       if ((b = t.closest('[data-full]'))) { full(b.getAttribute('data-full') === '1'); return; }
+      if (t.closest('.les-zoom')) { unzoom(); return; }
+      if ((b = t.closest('[data-zoom]'))) { zoom(b); return; }
       i = els.indexOf(t.closest('.les-p')); p = ps[i];
       if ((b = t.closest('[data-do]')) && p) { DO[b.getAttribute('data-do')](p); return; }
       if (p && i !== cur && p.o < 0.6) glide(i);                 /* a press on the place of an answer that waits */
     }
     function onKey(e) {
+      if (zoomed) { if (e.key === 'Escape') unzoom(); else if (/^Arrow/.test(e.key)) zw.scrollBy({ left: e.key === 'ArrowLeft' ? -120 : e.key === 'ArrowRight' ? 120 : 0, top: e.key === 'ArrowUp' ? -90 : e.key === 'ArrowDown' ? 90 : 0 }); return; }      /* the page under it stays where it is */
       if (e.key !== 'Escape' && (e.altKey || e.ctrlKey || e.metaKey || (e.target.closest && e.target.closest('input,textarea,button,a,summary,select,video,[role="button"],[role="radio"],.gl,.toc')))) return;
       if (key(e.key, e.shiftKey)) e.preventDefault();
     }
@@ -1076,7 +1126,7 @@
       time: function () { var m = Math.min((Date.now() - t0) / 60000, 60); if (m >= 0.5) t0 = Date.now(); return m; },      /* minutes since it was last asked, once there is something to write */
       end: function () {
         gone = true; halt(); opens(); clearTimeout(T.scene); clearTimeout(T.rest); clearTimeout(T.live); if (RO) RO.disconnect();
-        document.removeEventListener('keydown', onKey, true); window.removeEventListener('message', onMsg); window.removeEventListener('resize', onSize); window.removeEventListener('blur', toStage);
+        document.removeEventListener('keydown', onKey, true); window.removeEventListener('message', onMsg); window.removeEventListener('popstate', onPop); window.removeEventListener('resize', onSize); window.removeEventListener('blur', toStage);
         if (document.fonts && document.fonts.removeEventListener) document.fonts.removeEventListener('loadingdone', onFonts);
       }
     };

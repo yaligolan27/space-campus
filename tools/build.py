@@ -739,10 +739,10 @@ def build_account_pages(cdatas: dict):
     app_page("account.html", SITE / "account", "../", ["account.js"], {}, new_look=True)   # the way into the site: its one design
     app_page("checkin.html", SITE / "apollo-system" / "checkin", "../../", ["checkin.js"], {}, nav="checkin")
     cd = cdatas.get("apollo") or {}
-    exams = {c["id"]: f"פרק {c['n']} · {c['title']}" for c in cd.get("chapters", [])}
+    exams = {c["id"]: f"פרק {c['n']}, {c['title'].split(':')[0]}" for c in cd.get("chapters", [])}      # inside a line, so the short name
     for part in cd.get("parts", []):
         if part.get("exam") and part["exam"].get("id"):
-            exams[part["exam"]["id"]] = part["exam"].get("title") or part.get("title")
+            exams[part["exam"]["id"]] = (part["exam"].get("title") or part.get("title")).replace(" · ", ", ")
     chapters = [{"id": c["id"], "n": c["n"], "title": c["title"], "built": bool(c.get("built"))} for c in cd.get("chapters", [])]
     app_page("staff.html", SITE / "apollo-system" / "staff", "../../", ["staff.js"], {"exams": exams, "chapters": chapters},
              extra_css=[CAMPUS / "staff.css"], nav="staff")
