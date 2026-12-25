@@ -2583,7 +2583,7 @@ window.Campus = (function () {
     function soon() { ver++; owed = true; requestAnimationFrame(pay); }      /* with the next frame, if nothing draws it before */
     function measure() { due = true; redraw(); }      /* a picture, with room for its words */
     function once(fn) { busy++; try { fn(); } finally { busy--; } pay(); }
-    rec.once = once; rec.measure = measure;
+    rec.once = once; rec.measure = measure; rec.soon = soon;
     live.push(rec);
     var api = {
       host: host, colors: colors, fonts: FONTS, rec: rec,
@@ -3686,6 +3686,12 @@ window.Campus = (function () {
      the whole world as a flat map. The light is even, with no day and night: a figure about the Sun draws its own shadow. */
   var GLOBE = null, from = '', sent = false;
   function sheet(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+  /* A figure that stands free on a page that is read, with a margin on both its sides (place() of the stage). There the pictures in it end as the photographs
+     of that page do, with round corners: EMBED_JS in tools/build_hub_apollo.py */
+  function free() { var c = document.documentElement.classList; return c.contains('free') && !c.contains('full'); }
+  /* a drawing says that what stands in this box is one view, though it is drawn piece by piece: the ground under a clear sky, a field of pixels. EMBED_JS puts
+     its own in the place of this one, which cuts the corners of the view where the figure stands free, and answers whether it does */
+  function scene(ctx, x, y, w, h) { return false; }
   /* A large picture is opened away from the work of the page, where the browser can do that: on a weak phone it would hold the screen */
   function picture(src, fn) {
     function plain() { var im = new Image(); im.onload = function () { fn(im); }; im.src = src; }
@@ -3774,12 +3780,15 @@ window.Campus = (function () {
     return true;
   }
   /* A ball that is larger than its picture (the horizon seen from an orbit) does not end in a cut: it melts into the dark along
-     the edges that it crosses. What the figure draws after it, the orbit and the words, stays whole. */
+     the edges that it crosses. What the figure draws after it, the orbit and the words, stays whole. In a figure that
+     stands free a piece of the ground that fills its place from corner to corner (ctx.frame, EMBED_JS) is a picture, and ends like one. */
   function melt(ctx, cx, cy, r) {
     if (!ctx.getTransform) return;
     /* in the pixels of the picture itself: the globe may be drawn on its side */
     var m = ctx.getTransform(), p = m.transformPoint({ x: cx, y: cy }), s = Math.sqrt(m.a * m.a + m.b * m.b), W = ctx.canvas.width, H = ctx.canvas.height, w = Math.max(20 * s, Math.min(72 * s, Math.min(W, H) * 0.14));
-    r *= s; ctx.setTransform(1, 0, 0, 1, 0, 0);
+    var f = ctx.frame || { x0: 0, y0: 0, x1: W, y1: H }, far = Math.hypot(Math.max(p.x - Math.max(0, f.x0), Math.min(W, f.x1) - p.x), Math.max(p.y - Math.max(0, f.y0), Math.min(H, f.y1) - p.y));
+    r *= s; if (free() && far < 0.9 * r) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     function edge(fx, fy, tx, ty, x, y, ww, hh) {
       var g = ctx.createLinearGradient(fx, fy, tx, ty);
       g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.25, 'rgba(0,0,0,.8)'); g.addColorStop(0.6, 'rgba(0,0,0,.28)'); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -3805,6 +3814,8 @@ window.Campus = (function () {
        rest(on)                    it is out of sight for now: it stays as it is, and is not drawn
        take(back)                  the focus comes from the text to its first control, or back from the whole screen to the button that led there
        day(on)                     it stands on light paper: the colours of the page are read again (html.day)
+       place(name, on)             how it stands: 'cap' = on a page that is read, 'free' = there, with a margin on both its sides, so the
+                                   pictures in it have the corners of the photographs of that page (EMBED_JS), 'full' = on the whole screen
        tell(m)                     what the screen should know: {sim, want: the height the picture would like with its controls}
                                    once it is built and when it comes, {sim, touch, say, set} when a hand moves it: what it says then and
                                    what its controls are set to (a challenge is checked by them), and {sim, open} when it is asked for on
@@ -3941,6 +3952,10 @@ window.Campus = (function () {
         turn(); var f = figs[now], r = f && f.querySelector('.dk-line>.dk-row'), q = back ? f && f.querySelector('.dk-open') : r && r._ask && r._ask.offsetParent ? r._ask : f && ['.dk-line button,.dk-line input', 'button,input,[tabindex="0"]'].reduce(function (x, s) { return x || $$(s, f).filter(function (e) { return e.offsetParent && !e.disabled; })[0]; }, null);
         if (q) q.focus({ preventScroll: !!back });
       },
+      place: function (name, on) {
+        var r = document.documentElement; if (r.classList.contains(name) === on) return;
+        r.classList.toggle(name, on); each(function (x) { if (x._api) x._api.rec.soon(); });
+      },
       day: function (on) {
         var r = document.documentElement; if (r.classList.contains('day') === !!on) return;
         r.classList.toggle('day', !!on); readColors();
@@ -4025,7 +4040,7 @@ window.Campus = (function () {
   return {
     sim: function (id, fn) { simDefs[id] = fn; },
     gloss: function (id, fn) { glossDefs[id] = fn; },
-    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
+    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, scene: scene, free: free, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
     boot: boot, renderQuestion: renderQuestion, formOf: formOf, keyText: keyText, graded: graded, serverCall: serverCall, serverTrouble: serverTrouble, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }, view: VIEW ? { name: String(VIEW.name || ''), back: String(VIEW.back || ''), at: VIEW.at || '' } : null,
     study: setStudy
   };
@@ -4879,11 +4894,18 @@ window.ApolloKitLand = [
   function hex(c) { if (typeof c !== 'string') return c; var n = parseInt(c.slice(1, 7), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
   S.hex = hex;
   function normalOf(M) { var a = [M[0], M[1], M[2]], b = [M[4], M[5], M[6]], c = [M[8], M[9], M[10]], x = dot(a, a) || 1, y = dot(b, b) || 1, z = dot(c, c) || 1; return [a[0] / x, a[1] / x, a[2] / x, b[0] / y, b[1] / y, b[2] / y, c[0] / z, c[1] / z, c[2] / z]; }
+  /* does the Earth go out of the picture at one of its corners? Then it is a view from above, and ends like a photograph */
+  function below(s) {
+    var o = s.cam.o, e = s.cam.eye; return s.items.some(function (i) {
+      if (!i || i.k !== 3) return false; var c = add([i.M[12], i.M[13], i.M[14]], e, -1), R = len([i.M[0], i.M[1], i.M[2]]);
+      return [[1, 1], [o.w - 1, 1], [1, o.h - 1], [o.w - 1, o.h - 1]].some(function (p) { var b = dot(c, s.cam.ray(o.x + p[0], o.y + p[1])); return b > 0 && dot(c, c) - b * b < R * R; });
+    });
+  }
   /* s: { cam, items, sun: direction to the Sun, amb: light without a source (0.1 to 0.3), earth: direction to the Earth, shine: 0..1,
      shadow: half the size of the shadowed area in metres (0 = none), around: its middle. On the Earth: clouds: how far they moved (0..1),
      cover: how thick they are (1 = as they are, 0 = none, where the land has to be read), night: how dark the night side is (0..1) } */
   S.draw = function (ctx, s) {
-    var o = s.cam.o; open(); if (!G) return paint(ctx, s);
+    var o = s.cam.o; if (below(s)) Campus.scene(ctx, o.x, o.y, o.w, o.h); open(); if (!G) return paint(ctx, s);
     var g = G.g, m = ctx.getTransform ? ctx.getTransform() : { a: 1, d: 1 }, z = Math.min(2.5, Math.max(1, Math.abs(m.a) || 1)), W = Math.max(2, Math.round(o.w * z)), H = Math.max(2, Math.round(o.h * z));
     if (G.c.width < W || G.c.height < H) { G.c.width = Math.max(G.c.width, W); G.c.height = Math.max(G.c.height, H); }
     drawnMap();
@@ -5383,8 +5405,8 @@ window.ApolloKitLand = [
     var x = c.getContext('2d'), h = K.clamp((hy - r.y) / r.h, 0, 1) * 256; N.sky(x, { x: 0, y: 0, w: 8, h: 256 }, o.day ? 1 : o.rain ? 0.62 : 0.1, Math.max(1, h)); x.fillStyle = o.day ? '#b08d63' : o.rain ? '#4a4038' : '#221c14'; x.fillRect(0, h, 8, 256 - h); ctx.drawImage(c, r.x, r.y, r.w, r.h);
     if (kind === 'night') S.stars(ctx, cam, { a: 0.5 }); scene(ctx); return hy;
   };
-  /* softens the two sides of the part r of the figure */
-  N.fade = function (ctx, r, w) { ctx.save(); ctx.globalCompositeOperation = 'destination-out'; [[r.x, r.x + w], [r.x + r.w, r.x + r.w - w]].forEach(function (a) { var g = ctx.createLinearGradient(a[0], 0, a[1], 0); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(Math.min(a[0], a[1]), r.y, w, r.h); }); ctx.restore(); };
+  /* the part r of the figure is a view: where it stands free on a page it ends like a photograph, and elsewhere its two sides are soft */
+  N.fade = function (ctx, r, w) { if (Campus.scene(ctx, r.x, r.y, r.w, r.h)) return; ctx.save(); ctx.globalCompositeOperation = 'destination-out'; [[r.x, r.x + w], [r.x + r.w, r.x + r.w - w]].forEach(function (a) { var g = ctx.createLinearGradient(a[0], 0, a[1], 0); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(Math.min(a[0], a[1]), r.y, w, r.h); }); ctx.restore(); };
   /* draws only inside the part r of the figure */
   N.clip = function (ctx, r, fn) { ctx.save(); ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip(); fn(); ctx.restore(); };
   /* a beam: from the point a to a ring of points, both on the figure */
@@ -6332,10 +6354,10 @@ window.ApolloKitLand = [
       var ctx = cv.ctx, sm = L.small(cv), F = FAULT[f], stop = F.gate != null && on[F.gate] ? F.gate : -1, gx = sm ? [0.2, 0.42, 0.62] : [0.17, 0.4, 0.58], W = cv.w, H = cv.h, y = H * (sm ? 0.56 : 0.54), xs = W * 0.8, end = stop < 0 ? xs - (sm ? 34 : 70) : W * gx[stop] - 16, x0 = W * 0.06, X = x0 + (end - x0) * L.ease(Math.min(1, u / 0.72)), past = X > W * 0.31, arrived = u > 0.72, k, txt = past && F.got ? F.got : F.txt;
       ctx.clearRect(0, 0, W, H); var g = ctx.createLinearGradient(0, 0, W, 0); g.addColorStop(0, '#18283a'); g.addColorStop(0.3, '#0e1a33'); g.addColorStop(0.6, '#070b17'); g.addColorStop(1, '#05070e'); ctx.fillStyle = g; ctx.fillRect(0, y - H * 0.2, W, H * 0.4);
       /* the satellite at the end of the way */
-      var hit = arrived && stop < 0, turn = hit ? F.turn * L.ease((u - 0.72) / 0.28) : 0, bw = sm ? W * 0.36 : W * 0.34, cam = S.orbitCam({ x: xs - bw / 2, y: y - H * 0.24, w: bw, h: H * 0.48, yaw: 62, pitch: 16, dist: sm ? 5.6 : 5, fov: 34, at: [0, 0, 0.1] }); S.stars(ctx, cam, { a: 0.5 });
+      var hit = arrived && stop < 0, turn = hit ? F.turn * L.ease((u - 0.72) / 0.28) : 0, bw = sm ? W * 0.36 : W * 0.34, cam = S.orbitCam({ x: xs - bw / 2, y: y - H * 0.24, w: bw, h: H * 0.48, yaw: 62, pitch: 16, dist: sm ? 5.6 : 5, fov: 34, at: [0, 0, 0.1] }); N.clip(ctx, { x: 0, y: y - H * 0.2, w: W, h: H * 0.4 }, function () { S.stars(ctx, cam, { a: 0.5 }); });
       S.draw(ctx, { cam: cam, items: S.move(S.sat({ wing: 0 }), [0, 0, 0], S.turn([1, 0, 0], turn)), sun: [0.3, 0.2, -0.93], shine: 0.5, amb: 0.24 });
       /* the gates */
-      gx.forEach(function (v, i) { var gxp = W * v, a = on[i], hot = stop === i && arrived; spot[i] = [gxp, y + 8, Math.min(W * 0.1, 44), H * 0.17 + 18]; ctx.save(); ctx.globalAlpha = a ? 1 : 0.32; ctx.setLineDash(a ? [] : [4, 5]); K.line(ctx, gxp, y - H * 0.17, gxp, y + H * 0.17, hot ? C.you : a ? C.c : '#9aa6b8', a ? 4 : 2, a ? null : [4, 5]); ctx.restore(); var nm = sm ? ['הדמיה', 'סכום', 'כללים'][i] : NAMES[i]; K.text(ctx, nm, gxp, y + H * 0.17 + 14, a ? C.c : C.muted, K.SMALL, 'center', true); });
+      gx.forEach(function (v, i) { var gxp = W * v, a = on[i], hot = stop === i && arrived; spot[i] = [gxp, y + 8, Math.min(W * 0.1, 44), H * 0.17 + 18]; ctx.save(); ctx.globalAlpha = a ? 1 : 0.7; ctx.setLineDash(a ? [] : [4, 5]); K.line(ctx, gxp, y - H * 0.17, gxp, y + H * 0.17, hot ? C.you : a ? C.c : '#9aa6b8', a ? 4 : 2, a ? null : [4, 5]); ctx.restore(); var nm = sm ? ['הדמיה', 'סכום', 'כללים'][i] : NAMES[i]; K.text(ctx, nm, gxp, y + Math.max(H * 0.17 + 14, H * 0.2 + 11), a ? C.c : C.muted, K.SMALL, 'center', true); });      /* its name under the dark band, not on its edge */
       N.ripple(ctx, W * 0.24, y, Math.max(W * 0.24 + 10, Math.min(X, end)), y, 'rgba(120,184,250,0.35)', { len: 22, amp: 5, w: 1.5 }); L.round(ctx, X - 17, y - 12, 34, 24, 6, stop >= 0 && arrived ? C.you : past && F.got ? C.d : f === 'typo' ? C.d : C.a); K.text(ctx, 'CMD', X, y + 0.5, '#0a111e', K.NUMS);
       /* the letters, with their bits */
       var L0 = txt.split(''), n = L0.length, cw = Math.min(sm ? 27 : 44, (W - 20) / (n + 3)), bx = (W - cw * (n + 2.6)) / 2, by = sm ? 6 : 18; L0.forEach(function (ch, i) { var x = bx + i * cw, bad = (F.got && past && i === F.at) || (f === 'typo' && i === 5); L.round(ctx, x + 2, by, cw - 4, sm ? 24 : 34, 4, bad ? 'rgba(255,110,140,0.32)' : 'rgba(120,184,250,0.16)', bad ? C.d : 'rgba(255,255,255,0.18)', 1); K.text(ctx, ch, x + cw / 2, by + (sm ? 12.5 : 17.5), bad ? '#ffd0d8' : '#fff', 'bold ' + (sm ? 14 : 19) + 'px Assistant, sans-serif'); var code = ch.charCodeAt(0), was = F.txt.charCodeAt(i); for (k = 0; k < 8; k++) { var b = code >> (7 - k) & 1, fl = F.got && past && i === F.at && (was >> (7 - k) & 1) !== b; K.dot(ctx, x + cw / 2 + (k - 3.5) * (sm ? 2.9 : 4.5), by + (sm ? 31 : 44), fl ? (sm ? 2.6 : 3.6) : (sm ? 1.3 : 1.9), fl ? C.d : b ? '#9cc4ff' : 'rgba(255,255,255,0.2)'); } });

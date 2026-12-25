@@ -376,7 +376,7 @@ console.log('1. the navigation');
   check('so does a press anywhere else', await page.locator('#whoMenu').isHidden() && await where(page) === '#/');
   await page.click(LETTER); await page.click(MENU + '[href="#/settings"]'); await drawn(page);
   check('a row of the menu opens its screen, and the menu closes', await where(page) === '#/settings' && /הגדרות/.test(await text(page, 'main h1')) && await page.locator('#whoMenu').isHidden());
-  check('the tab of the browser still says that a practice waits, on every screen', await page.title() === '(1) קמפוס חלל', await page.title());
+  check('the tab of the browser still says that a practice waits, on every screen, after its name', await page.title() === '(1) הגדרות | קמפוס חלל', await page.title());
   check('on the settings screen their row is the marked one, and no place is', same(await hrefs(page, HERE), ['#/settings']));
   for (const [h, row] of [['/practice', '#/practice'], ['/me', '#/me'], ['/contact', '#/contact'], ['/request-course', '#/request-course'], ['/in-person', '#/in-person'], ['/course/apollo', '#/'], ['/courses', '#/']]) {
     await go(page, h);
@@ -641,7 +641,7 @@ console.log('3. the daily practice');
 }
 {
   const { page, done } = await open('/practice', { store: partway({ cards: 'later' }) });
-  check('nothing waits today: five questions keep the days in a row', /אין שאלות שמחכות היום/.test(await text(page, 'main .lead h1')) && await page.getAttribute('main .lead .btn', 'href') === '#/practice/more' && await count(page, '#bar .badge') === 0 && await page.title() === 'קמפוס חלל' && await page.evaluate(() => window.__icon) === 0, await text(page, 'main .lead'));
+  check('nothing waits today: five questions keep the days in a row', /אין שאלות שמחכות היום/.test(await text(page, 'main .lead h1')) && await page.getAttribute('main .lead .btn', 'href') === '#/practice/more' && await count(page, '#bar .badge') === 0 && await page.title() === 'תרגול יומי | קמפוס חלל' && await page.evaluate(() => window.__icon) === 0, await text(page, 'main .lead'));
   await go(page, '/practice/go');
   check('the address of a round with nothing waiting opens the practice', await where(page) === '#/practice');
   await done('practice, free');

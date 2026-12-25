@@ -180,11 +180,11 @@
         ctx.fillStyle = 'rgb(' + col.join(',') + ')';
         ctx.fillRect(Q.x + i * c + k * c / 3 + c * 0.04, Q.y + j * c + c * 0.08, c / 3 - c * 0.08, c * 0.84);
       }
-      ctx.strokeStyle = C.line; ctx.strokeRect(Q.x - 0.5, Q.y - 0.5, Q.s + 1, Q.s + 1); ctx.restore();
+      Campus.scene(ctx, Q.x, Q.y, Q.s, Q.s); ctx.strokeStyle = C.line; ctx.strokeRect(Q.x - 0.5, Q.y - 0.5, Q.s + 1, Q.s + 1); ctx.restore();
       if (!o.small) K.text(ctx, 'מקרוב: תת-פיקסלים', Q.x + Q.s / 2, Q.y + Q.s + 14, C.muted, K.SMALL, 'center', true);
       /* from afar: one colour */
       var S = g.S;
-      ctx.save(); ctx.fillStyle = 'rgb(' + v.join(',') + ')'; ctx.fillRect(S.x, S.y, S.s, S.s); ctx.strokeStyle = C.line; ctx.strokeRect(S.x - 0.5, S.y - 0.5, S.s + 1, S.s + 1); ctx.restore();
+      ctx.save(); ctx.fillStyle = 'rgb(' + v.join(',') + ')'; ctx.fillRect(S.x, S.y, S.s, S.s); Campus.scene(ctx, S.x, S.y, S.s, S.s); ctx.strokeStyle = C.line; ctx.strokeRect(S.x - 0.5, S.y - 0.5, S.s + 1, S.s + 1); ctx.restore();
       if (!o.small) K.text(ctx, 'מרחוק: צבע אחד', S.x + S.s / 2, S.y + S.s + 14, C.muted, K.SMALL, 'center', true);
       K.text(ctx, '(' + v.join(', ') + ')', S.x + S.s / 2, S.y + S.s + (o.small ? 12 : 32), C.text, K.NUMS);
       return g;

@@ -38,7 +38,9 @@
         and the sandbox of a mission (data-ctl="*") shows the button that opens it, or all its controls
     12. the line of a slider, which the engine draws by itself (engine/campus.css), is full up to its knob
     13. opened on the whole screen of a computer a drawing fills the height or the width of its place, and all its controls and its words
-        stand in the column beside it, whole, and under the way back to the reading (.les-shut in maslul/lesson.css) */
+        stand in the column beside it, whole, and under the way back to the reading (.les-shut in maslul/lesson.css)
+    14. where a figure stands free on a page (a study page, an article) the photographs, maps and views in it have the round corners of the
+        photographs of that page, and only there: on a canvas of its own (corners() in EMBED_JS) */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
@@ -223,7 +225,7 @@ async function look(browser, ch, [W, H]) {
   const open = W >= 900, study = H > W && H >= 400, phone = W < 700 && !study, low = W >= 300 && W < 560 && H - (H >= 400 ? 140 : W < 375 && H >= 260 ? 72 : 50) < 0.68 * W;      /* low: the places of lies() in engine/campus.js that are narrower than a drawing's sheet: opened, it has another form there */
   const from = W === 390 ? [844, 390] : [W, H];      /* a phone that is turned: its drawings were built for a wide place, and the low one came later */
   const errors = [], ctx = await browser.newContext({ viewport: { width: from[0], height: from[1] }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce', locale: 'he-IL' }), page = await ctx.newPage(), name = ch.name + ch.piece + ', ' + W + '×' + H;
-  const say = (m) => page.evaluate((m) => document.querySelector('iframe').contentWindow.postMessage(m, '*'), { campusStage: 1, ms: 0, ...(study ? { day: true, cap: true } : open ? { full: true, cap: true } : {}), ...m });
+  const say = (m) => page.evaluate((m) => document.querySelector('iframe').contentWindow.postMessage(m, '*'), { campusStage: 1, ms: 0, ...(study ? { day: true, cap: true, free: true } : open ? { full: true, cap: true } : {}), ...m });
   try {
     await ctx.addInitScript(waits); await ctx.addInitScript(follow); await ctx.addInitScript(crowd); if (low) await ctx.addInitScript(holds); page.on('pageerror', (e) => errors.push(String(e).slice(0, 160))); page.on('console', (m) => { if (m.type() === 'error' && /simulation/.test(m.text())) errors.push(m.text().slice(0, 160)); });
     await page.goto(BASE + '/none'); await page.setContent(`<meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#02040B"><iframe style="display:block;border:0;width:${from[0]}px;height:${from[1]}px;color-scheme:dark" src="${BASE + ch.page}"></iframe>`);
@@ -366,6 +368,8 @@ async function opened(ch, page, stage, say) {
     await say({ show: id, state: null, fresh: true }); await stage.waitForFunction((id) => document.querySelector('figure.sim.on')?.dataset.sim === id, id, SLOW);
     await stage.evaluate(hand);
     await frame(); const was = await read(), big = await size(true), back = await size(false), same = (a) => a.set.length === was.set.length && a.set.every((v, i) => Math.abs(v - was.set[i]) < 0.01);
+    /* a drawing that works out its numbers one after the other (apollo/12 t3-filters) says the end of its sentence when it is done, and on a busy computer that is after it was read */
+    if (big.says !== was.says) await stage.waitForFunction((t) => document.querySelector('figure.sim.on .sim-readout')?.textContent === t, big.says, { timeout: 4000, polling: 100 }).then(() => { was.says = big.says; }, () => {});
     if (big.on !== 1 || back.on !== 1) wrong.push(id + ': ' + big.on + ' drawings are shown, and then ' + back.on);
     else if (was.h && big.h < was.h + 20) wrong.push(id + ': ' + was.h + ' px high, and on the whole screen ' + big.h);
     else if (!same(big) || !same(back)) wrong.push(id + ': ' + [was, big, back].map((x) => x.set.map((v) => +v.toFixed(3)).join(' ')).join(' | '));
@@ -394,6 +398,35 @@ async function crossing(day) {
   await ctx.close();
 }
 await crossing(true); await crossing(false);
+/* a picture ends in round corners where the figure stands free on a page, at each corner that is its own */
+async function rounded() {
+  const ctx = await browsers[0].newContext({ viewport: { width: 400, height: 544 }, locale: 'he-IL' }), page = await ctx.newPage(), name = 'the corners of a picture';
+  try {
+    await page.goto(BASE + chapters[0].page); await page.waitForSelector('html.stage');
+    const r = await page.evaluate(async () => {
+      const c = document.createElement('canvas'), im = document.createElement('canvas'), glass = document.createElement('canvas'), out = {}; c.width = 800; c.height = 400; c.style.cssText = 'position:fixed;left:0;top:0;width:400px;height:200px'; document.body.append(c);
+      for (const x of [im, glass]) { x.width = x.height = 40; x.getContext('2d').fillStyle = '#2F5F3A'; x.getContext('2d').fillRect(0, 0, 40, 40); } glass.getContext('2d').clearRect(15, 15, 10, 10);      /* glass: a thing with holes in it, no ground */
+      const g = c.getContext('2d', { willReadFrequently: true }), photo = (x, y, w, h) => g.drawImage(im, x, y, w, h), flat = (color, ...box) => { g.fillStyle = color; g.fillRect(...box); }; g.scale(2, 2);
+      /* the corners of a box that are there: right after left, the upper ones first */
+      const seen = (x, y, w, h) => [[x + 1, y + 1], [x + w - 2, y + 1], [x + 1, y + h - 2], [x + w - 2, y + h - 2]].map(([a, b]) => +(g.getImageData(a * 2, b * 2, 1, 1).data[3] > 128)).join('');
+      const stand = async (free, full) => { postMessage({ campusStage: 1, cap: true, free, full }, '*'); await new Promise((r) => { const i = setInterval(() => { const l = document.documentElement.classList; if (l.contains('free') === free && l.contains('full') === full) { clearInterval(i); r(); } }, 5); }); };
+      const draw = async (what, wanted, fn, ...boxes) => { g.clearRect(0, 0, 400, 200); const said = fn(); await new Promise((r) => setTimeout(r)); const has = boxes.map((b) => seen(...b)).join(' ') + (said === undefined ? '' : ' ' + said); if (has !== wanted) out[what] = has + ', not ' + wanted; };
+      const A = [20, 20, 160, 100], view = () => { flat('#BFD9EE', 20, 20, 160, 60); flat('#2F5F3A', 20, 80, 160, 40); return Campus.scene(g, ...A); };
+      await stand(true, false);
+      await draw('a photograph', '0000', () => photo(...A), A);
+      await draw('two that go on into each other', '0101 1010', () => { photo(20, 20, 100, 100); photo(120, 20, 100, 100); }, [20, 20, 100, 100], [120, 20, 100, 100]);
+      await draw('a small one on a large one', '0000 1111', () => { photo(20, 20, 300, 160); photo(60, 60, 80, 60); }, [20, 20, 300, 160], [60, 60, 80, 60]);
+      await draw('a view that is drawn piece by piece', '0000 true', view, A);
+      await draw('the ground of a chart', '1111', () => flat('#BFD9EE', 20, 20, 300, 100), [20, 20, 300, 100]);
+      await draw('a photograph in a round window, behind it a thing', '1111', () => { g.drawImage(glass, ...A); g.save(); g.beginPath(); g.ellipse(100, 70, 80, 50, 0, Math.PI, 0); g.lineTo(180, 100); g.closePath(); g.clip(); photo(...A); g.restore(); }, A);
+      await stand(false, false); await draw('a phone, from edge to edge', '1111', () => photo(...A), A); await draw('a view on a phone', '1111 false', view, A);
+      await stand(true, true); await draw('opened on the whole screen', '1111', () => photo(...A), A); c.remove(); return out;
+    });
+    check(name + ' are round where they are its own, on a page only', !Object.keys(r).length, JSON.stringify(r));
+  } catch (e) { check(name, false, String(e).slice(0, 200)); }
+  await ctx.close();
+}
+await rounded();
 /* a long chapter is looked at in pieces of about 50 pictures, side by side (spaceeng/01.2 is its second piece): else its page is still at work long after all the others */
 function pieces(ch) {
   const all = Array.from({ length: Math.ceil(ch.shows.length / 60) }, () => ({ ...ch, ids: [], shows: [] }));

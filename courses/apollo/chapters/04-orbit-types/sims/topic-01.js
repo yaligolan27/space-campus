@@ -215,7 +215,7 @@
       var dpr = cv.el.width / w, S = Math.round(Math.min(h - 8, w * 0.46)), x0 = 4, y0 = Math.round((h - S) / 2), P = Math.round(S * dpr);
       ctx.clearRect(0, 0, w, h);
       render(P, g);
-      ctx.putImageData(img, Math.round(x0 * dpr), Math.round(y0 * dpr));
+      ctx.putImageData(img, Math.round(x0 * dpr), Math.round(y0 * dpr)); Campus.scene(ctx, x0, y0, S, S);
       ctx.save(); ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.strokeRect(x0 + 0.5, y0 + 0.5, S - 1, S - 1); ctx.restore();
       var mpx = S / SCENE_M;
       K.line(ctx, x0 + 10, y0 + S - 12, x0 + 10 + 20 * mpx, y0 + S - 12, C.you, 3);

@@ -841,6 +841,7 @@ body.in-player{--foot:0px}
 .sc-bh h2 small{margin-inline-start:6px;font-size:18px;font-weight:400;color:var(--mut)}
 .sc-bh .seg{width:180px;flex:none;margin-inline-start:auto}
 .sc-today[aria-disabled="true"]{opacity:.5}
+.sc-pr{display:none}                                             /* only on paper: print.css */
 .sc-arr{display:flex;gap:6px}
 .sc-arr .iconbtn[disabled]{opacity:.4;cursor:default}
 .iconbtn.sm{width:36px;height:36px;background:none}

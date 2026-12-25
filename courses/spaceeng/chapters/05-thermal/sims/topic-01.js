@@ -119,8 +119,9 @@
       if (p.earth > 12) for (k = -1; k <= 1; k++) { var side = [k * 0.32 + d[0] * 0.98, 0.1, 0]; H.ray3(ctx, cam, S.add(side, [0, 0, 2.7]), S.add(side, [0, 0, d[2] * 0.98 + 0.25]), '#e0645a', 2.2, t * 1.5); }
       /* the view from the plate itself, 120 degrees wide */
       var iw = sm ? A.w * 0.36 : A.w * 0.36, ih = iw * 0.8, ix = A.x + 12, iy = A.y + A.h - ih - 12, eye = S.scale(d, 1.02), c2 = S.camera({ x: ix, y: iy, w: iw, h: ih, eye: eye, at: S.scale(d, 2), up: Math.abs(d[2]) > 0.9 ? [1, 0, 0] : [0, 0, -1], fov: 104, near: 0.02 });
-      ctx.save(); ctx.beginPath(); ctx.rect(ix, iy, iw, ih); ctx.clip(); ctx.fillStyle = '#04070d'; ctx.fillRect(ix, iy, iw, ih); S.stars(ctx, c2, { a: 0.9 }); S.draw(ctx, { cam: c2, items: [ball], sun: night ? [0.2, 0, 1] : SUN, shadow: 0, amb: 0.05 }); if (!night && S.dot(d, SUN) > 0.35) S.sun(ctx, c2, SUN, sm ? 5 : 8); ctx.restore();
-      ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1.5; ctx.strokeRect(ix, iy, iw, ih); ctx.restore(); L.pill(ctx, 'מה שהלוח רואה', ix + iw / 2, iy + 14, C.text, { h: 19 });
+      function pane() { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(ix, iy, iw, ih, 10); else ctx.rect(ix, iy, iw, ih); }
+      ctx.save(); pane(); ctx.clip(); ctx.fillStyle = '#04070d'; ctx.fillRect(ix, iy, iw, ih); S.stars(ctx, c2, { a: 0.9 }); S.draw(ctx, { cam: c2, items: [ball], sun: night ? [0.2, 0, 1] : SUN, shadow: 0, amb: 0.05 }); if (!night && S.dot(d, SUN) > 0.35) S.sun(ctx, c2, SUN, sm ? 5 : 8); ctx.restore();
+      ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1.5; pane(); ctx.stroke(); ctx.restore(); L.pill(ctx, 'מה שהלוח רואה', ix + iw / 2, iy + 14, C.text, { h: 19 });
       var x = R.x + 16, W = R.w - 32, y = R.y + (sm ? 12 : R.h * 0.12), st = sm ? (R.h - 14) / 5 : R.h * 0.155, U = 420;
       [['נכנס: אור שמש ישיר', p.sun, C.you], ['נכנס: אור שחוזר מכדור הארץ', p.back, '#cfe3ff'], ['נכנס: החום של כדור הארץ', p.earth, '#e0645a'], ['יוצא: מה שהלוח פולט', p.out, '#ff9447']].forEach(function (q, j) {
         if (sm) { K.text(ctx, q[0], x + W, y + j * st, C.muted, K.SMALL, 'right', true); K.text(ctx, K.fmt(q[1], 0), x, y + j * st, q[2], K.LABEL, 'left', true); } else L.meter(ctx, x, y + j * st, W, q[0], K.fmt(q[1], 0), q[1] / U, q[2], C);

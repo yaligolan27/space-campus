@@ -1420,7 +1420,7 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
     if (paper) edge(this, PAPER, [s, x, y, most]);
     write.call(this, s, x, y, most); if (now !== was) this.fillStyle = was;
   };
-  var PAPER = 'rgba(238,242,247,.8)', halo = pen.strokeText, save = pen.save, restore = pen.restore, place = pen.setTransform;
+  var PAPER = 'rgba(238,242,247,.8)', halo = pen.strokeText, save = pen.save, restore = pen.restore, place = pen.setTransform, fill = pen.fill, stroke = pen.stroke;
   function edge(c, colour, what) {      /* a thin edge around the letters, in the colour of the page */
     var line = c.strokeStyle, w = c.lineWidth, j = c.lineJoin, dash = c.getLineDash();
     c.strokeStyle = colour; c.lineWidth = 3.5; c.lineJoin = 'round'; c.setLineDash([]); halo.apply(c, what);
@@ -1431,7 +1431,7 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
      (a plate, a point that is dragged) stays on it. */
   function marked(c) {
     var v = c.canvas, f = v.marks; if (f) return f;
-    f = v.marks = { words: [], lines: [], grounds: [] }; Promise.resolve().then(function () { v.marks = null; if (f.lines.length) f.words.forEach(function (o) { if (f.lines.some(function (q) { return meets(q, o); })) again(c, f, o); }); }); return f;
+    f = v.marks = { words: [], lines: [], grounds: [] }; Promise.resolve().then(function () { v.marks = null; if (f.lines.length) f.words.forEach(function (o) { if (f.lines.some(function (q) { return meets(q, o); })) again(c, f, o); }); if (free()) corners(c, f.grounds); }); return f;
   }
   function word(c, T, m, what, fill, paper) {
     if (!c.canvas.isConnected || c.globalAlpha < 0.35 || !(m.width > 1)) return;
@@ -1448,10 +1448,50 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
   function laid(c, x0, y0, x1, y1, picture, m) {      /* something is laid on what was drawn until now */
     if (x0 > x1) { var x = x0; x0 = x1; x1 = x; } if (y0 > y1) { var y = y0; y0 = y1; y1 = y; } if (x1 - x0 < 10 || y1 - y0 < 10 || !c.canvas.isConnected) return;
     var f = marked(c), k = (picture ? 1 : strong(c.fillStyle)) * c.globalAlpha, b; if (k < 0.04) return;
-    b = bounds(c, x0, y0, x1, y1); if (c.frame) b = cut(b, c.frame);
-    if (f.grounds.length < 400) f.grounds.push({ x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1, P: m && m.P, A: m && m.A, k: k, is: !picture && typeof c.fillStyle === 'string' && c.fillStyle });
+    var whole = b = bounds(c, x0, y0, x1, y1); if (c.frame) b = cut(b, c.frame);
+    if (f.grounds.length < 400) f.grounds.push({ x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1, P: m && m.P, A: m && m.A, k: k, is: !picture && typeof c.fillStyle === 'string' && c.fillStyle, im: picture, of: whole, round: b.round, by: c.frame && c.frame.by });
     if (k >= 0.45 && f.words.length) f.words = f.words.filter(function (o) { return o.b.x1 < b.x0 || o.b.x0 > b.x1 || o.b.y1 < b.y0 || o.b.y0 > b.y1; });
   }
+  /* A figure that stands free on a page that is read (html.free, said by maslul/lesson.js) has the corners of the photographs of that page: every photograph, map
+     and dark scene that a drawing lays is cut to them, when the frame is done, and a frame around a photograph goes round them with it. A corner is cut only where
+     the picture ends: not where the ground goes on under the sky, and not on a small picture that lies on a larger one. A view that is drawn piece by piece is
+     not known by itself: the drawing says where it stands (Campus.scene, which answers whether its corners are cut). */
+  var CORNER = 14, SCENE = { ground: 'map' }, free = window.Campus.free || function () { return false; };      /* an engine that a browser kept from before */
+  window.Campus.scene = function (c, x, y, w, h) {
+    if (!free() || !c.canvas.isConnected) return false; var b = bounds(c, x, y, x + w, y + h); if (c.frame) b = cut(b, c.frame);
+    marked(c).grounds.push({ x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1, k: 1, im: SCENE, of: b, by: c.frame && c.frame.by }); return true;
+  };
+  function ends(c, all, g) {      /* the picture g as it is seen, how round it is (r), and which of its corners are its own (at) */
+    var v = c.canvas, s = v.width / v.clientWidth, x0 = Math.max(0, g.x0), y0 = Math.max(0, g.y0), x1 = Math.min(v.width, g.x1), y1 = Math.min(v.height, g.y1), w = (x1 - x0) / s, h = (y1 - y0) / s, e = 3 * s;
+    if (g.round || !(g.im ? g.k > 0.2 && w > 40 && h > (w > 0.6 * v.clientWidth ? 30 : 40) && g.im.width !== 1 && (picture(g.im) === 'map' || picture(g.im) && full(x0, y0) && full(x1, y0) && full(x1, y1) && full(x0, y1)) : g.k > 0.6 && w > 0.6 * v.clientWidth && h > 56 && deep(g.is))) return null;
+    function full(x, y) { var o = g.of; return Math.hypot(x - (o.x0 + o.x1) / 2, y - (o.y0 + o.y1) / 2) < 0.48 * (o.x1 - o.x0); }      /* a globe so large that it fills its place is a picture of the ground */
+    function on(x, y) { return all.some(function (o) { return o !== g && o.k > 0.6 && !o.round && !(o.im && !picture(o.im)) && x > o.x0 && x < o.x1 && y > o.y0 && y < o.y1 && (!o.P || holds(o, x, y)); }); }
+    return { r: Math.min(CORNER, 0.16 * Math.min(w, h)) * s, at: [[x0, y0, 1, 1], [x1, y0, -1, 1], [x1, y1, -1, -1], [x0, y1, 1, -1]].map(function (q) {
+      var x = q[0], y = q[1], X = x - q[2] * e, Y = y - q[3] * e, i = x + q[2] * e, j = y + q[3] * e;
+      return (g.P && !holds(g, i, j) || g.by && !g.by.every(function (o) { return holds(o, i, j); }) || X > 0 && X < v.width && on(X, j) || Y > 0 && Y < v.height && on(i, Y)) ? null : q;
+    }) };
+  }
+  function corners(c, all) {
+    var p = null;
+    all.forEach(function (g) {
+      var E = ends(c, all, g), r = E && E.r;
+      if (E) E.at.forEach(function (q) { if (!q) return; var x = q[0], y = q[1], a = q[2], b = q[3]; p = p || new Path2D(); p.moveTo(x - a, y - b); p.lineTo(x + a * r, y - b); p.lineTo(x + a * r, y); p.arcTo(x, y, x, y + b * r, r); p.lineTo(x - a, y + b * r); p.closePath(); });
+    });
+    if (!p) return;
+    save.call(c); place.call(c, 1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'destination-out'; c.shadowColor = 'transparent'; c.fillStyle = '#000'; fill.call(c, p); restore.call(c);
+  }
+  function framed(c, x, y, w, h) {      /* the way of a frame around a photograph, or around two that share it */
+    var f = c.canvas.marks, r = [0, 0, 0, 0], b, e, k, p; if (!f || !free()) return null;
+    b = bounds(c, x, y, x + w, y + h); e = 5 * c.canvas.width / c.canvas.clientWidth; k = 1 / Math.abs(turn(c).a || 1);
+    f.grounds.forEach(function (g) {
+      var E; if (g.im) [['x0', 'y0'], ['x1', 'y0'], ['x1', 'y1'], ['x0', 'y1']].forEach(function (q, i) { if (Math.abs(g[q[0]] - b[q[0]]) < e && Math.abs(g[q[1]] - b[q[1]]) < e && (E = E || ends(c, f.grounds, g)) && E.at[i]) r[i] = E.r * k; });
+    });
+    if (!Math.max.apply(null, r)) return null;
+    p = new Path2D();
+    p.moveTo(x + r[0], y); p.lineTo(x + w - r[1], y); p.arcTo(x + w, y, x + w, y + r[1], r[1]); p.lineTo(x + w, y + h - r[2]); p.arcTo(x + w, y + h, x + w - r[2], y + h, r[2]); p.lineTo(x + r[3], y + h); p.arcTo(x, y + h, x, y + h - r[3], r[3]); p.lineTo(x, y + r[0]); p.arcTo(x, y, x + r[0], y, r[0]); p.closePath();
+    return p;
+  }
+  function deep(s) { var t = s ? tone(s) : [0, 0, 0]; return t && lum(t[0], t[1], t[2]) < 0.15; }      /* a scene: dark, or in more than one colour */
   function meets(q, o) {      /* the line goes into the letters, and does not only touch them */
     var e = o.T.a * 1.2, x0 = o.b.x0 + e, y0 = o.b.y0 + e, x1 = o.b.x1 - e, y1 = o.b.y1 - e, A = q.A, i, a, near, far, in_ = function (P) { for (var k = 0; k < P.length; k += 4) if (cuts(P[k], P[k + 1], P[k + 2], P[k + 3], x0, y0, x1, y1)) return true; return false; };
     if (x1 <= x0 || y1 <= y0 || q.x1 < x0 || q.x0 > x1 || q.y1 < y0 || q.y0 > y1) return false;
@@ -1540,7 +1580,7 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
     ellipse: function (x, y, a, b, way, from, to, back) { var r = Math.max(a, b); made.round = true; grow(x - r, y - r); grow(x + r, y + r); round(this, x, y, a, b, way, from, to, back); },
     save: function () { (this.kept = this.kept || []).push(this.frame); },
     restore: function () { this.turn = null; if (this.kept && this.kept.length) this.frame = this.kept.pop(); },
-    clip: function () { if (lit && made.x1 > made.x0) { var b = bounds(this, made.x0, made.y0, made.x1, made.y1), f = this.frame; b.round = made.round && !made.box; this.frame = f ? cut(b, f) : b; } },
+    clip: function () { if (lit && made.x1 > made.x0) { var b = bounds(this, made.x0, made.y0, made.x1, made.y1), f = this.frame; b.round = made.round && !made.box; this.frame = f ? cut(b, f) : b; this.frame.by = (f && f.by || []).concat({ P: made.P, A: made.A }); } },
     clearRect: function (x, y, w, h) {
       var v = this.canvas, L = v.land, f = v.marks, b; this.turn = null; if (!L && !f) return;
       b = bounds(this, x, y, x + w, y + h);
@@ -1599,7 +1639,7 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
     if (im.ground === undefined) {
       im.ground = '';
       try {
-        if ((im.naturalWidth || im.width) > 24 && !(im instanceof HTMLCanvasElement && !im.getContext('2d'))) {
+        if ((im.naturalWidth || im.width) > 3 && !(im instanceof HTMLCanvasElement && !im.getContext('2d'))) {
           var c = document.createElement('canvas'), x, d, i, full = true; c.width = c.height = 9; x = c.getContext('2d', { willReadFrequently: true });
           x.drawImage(im, 0, 0, 9, 9); d = x.getImageData(0, 0, 9, 9).data; for (i = 3; i < d.length; i += 4) if (d[i] < 250) full = false;
           if (full) im.ground = 'map';
@@ -1611,7 +1651,7 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
   var paint = pen.drawImage;
   pen.drawImage = function (im) {
     var a = arguments, n = a.length > 5 ? 5 : 1; paint.apply(this, a);
-    laid(this, a[n], a[n + 1], a[n] + (a[n + 2] || im.width), a[n + 1] + (a[n + 3] || im.height), true);
+    laid(this, a[n], a[n + 1], a[n] + (a[n + 2] || im.width), a[n + 1] + (a[n + 3] || im.height), im);
     if (light(this) && this.globalAlpha > 0.85 && picture(im)) lay(this, a[n], a[n + 1], a[n] + (a[n + 2] || im.width), a[n + 1] + (a[n + 3] || im.height), true, im.ground === 'ball');
   };
   function light(c) { return root.classList.contains('day') && c.canvas.isConnected; }
@@ -1652,22 +1692,25 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
     if (box) { made = { P: [] }; plain.apply(c, a); }
     line(c, made); made = was;
   }
+  var shade = CanvasGradient.prototype, stop = shade.addColorStop;      /* a field that is dark from end to end (space around a satellite) is a dark field too: how light its lightest colour is */
+  shade.addColorStop = function (at, s) { var c = tone(s); this.lit = Math.max(this.lit || 0, c && c[3] > 0.97 ? lum(c[0], c[1], c[2]) : 1); stop.call(this, at, s); };
   ['stroke', 'strokeRect', 'fill', 'fillRect'].forEach(function (k) {
     var draw = pen[k], style = k.slice(0, 4) === 'fill' ? 'fillStyle' : 'strokeStyle', full = style === 'fillStyle';
     pen[k] = function (x, y, w, h) {
+      var p = k === 'strokeRect' ? framed(this, x, y, w, h) : null;
       if (this.canvas.isConnected && !(x instanceof Path2D)) mark(this, full, arguments);
-      if (!light(this)) return draw.apply(this, arguments);
+      if (!light(this)) return p ? stroke.call(this, p) : draw.apply(this, arguments);
       var was = this[style], rect = arguments.length > 3, x0 = made.x0, y0 = made.y0, x1 = made.x1, y1 = made.y1, now, is = '', c;
       if (rect) { x0 = Math.min(x, x + w); x1 = Math.max(x, x + w); y0 = Math.min(y, y + h); y1 = Math.max(y, y + h); }
       if (full) is = rect ? y1 - y0 > 40 ? 'high' : 'box' : made.box && !made.round ? 'box' : '';
       if (this.canvas.land && (x instanceof Path2D || x1 >= x0 && over(this, x0, y0, x1, y1))) now = night(was);
       else now = full ? plate(was, is) : ink(was, 2.4);
-      if (now !== was) this[style] = now; draw.apply(this, arguments);
+      if (now !== was) this[style] = now; if (p) stroke.call(this, p); else draw.apply(this, arguments);
       if (now !== was) this[style] = was;
       /* a dark field of the drawing itself (the sea, the picture of a camera, a large pixel) is a ground too, and so is a light plate on it */
-      if (!full || x1 - x0 < 8 || y1 - y0 < 8 || typeof now !== 'string') return;
+      if (!full || x1 - x0 < 8 || y1 - y0 < 8 || typeof now !== 'string' && !(now.lit < 0.09)) return;
       if (!is && (made.round || Math.abs(made.area + made.x * made.y2 - made.x2 * made.y) / 2 < 0.85 * (x1 - x0) * (y1 - y0))) return;      /* a line that goes round nearly all of its box: the sea under a low wave */
-      if (this.globalCompositeOperation === 'source-over' && (c = part(now)) && c[3] * this.globalAlpha > 0.7) lay(this, x0, y0, x1, y1, lum(c[0], c[1], c[2]) < 0.09);
+      if (this.globalCompositeOperation === 'source-over' && (c = typeof now === 'string' ? part(now) : [0, 0, 0, 1]) && c[3] * this.globalAlpha > 0.7) lay(this, x0, y0, x1, y1, lum(c[0], c[1], c[2]) < 0.09);
     };
   });
   if (mode('stage')) {      /* the stage of a lesson: the screen says which simulation is shown and in what state (Campus.stage) */
@@ -1677,13 +1720,14 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
     window.Campus.photos('../../assets/entry/globe/');      /* the Earth of the figures is a photograph here */
     window.addEventListener('message', function (e) {
       var d = e.data || {}; if (e.source !== window.parent || d.campusStage !== 1) return;
-      if ('full' in d) document.documentElement.classList.toggle('full', !!d.full);
+      if ('full' in d) st.place('full', !!d.full);
+      if ('free' in d) st.place('free', !!d.free);
       if ('ready' in d) st.ready(d.ready);
       if ('show' in d) st.show(d.show, d.state, d.ms, d.fresh, d.ask, d.led);
       if ('rest' in d) st.rest(d.rest);
       if ('take' in d) st.take(d.take === 'open');
       if ('day' in d) st.day(!!d.day);
-      if ('cap' in d) document.documentElement.classList.toggle('cap', !!d.cap);
+      if ('cap' in d) st.place('cap', !!d.cap);
     });
     /* the frame stands inside the text that rolls (maslul/lesson.js), so a wheel or a finger over the simulation rolls the lesson
        by itself. The keys that go from passage to passage are handed over, also when the hand is on the simulation */

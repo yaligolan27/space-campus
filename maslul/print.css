@@ -1,0 +1,97 @@
+/* What comes out of the printer, or of "save as PDF" (linked with media="print"): the words of the screen, dark on white paper, from the first to the last.
+   What only a screen can do stays on the screen: the photograph behind the words, the bars, films, simulations and buttons. Both modes print the same, and every
+   way of reading prints the same text. Test: section 14 of tools/e2e_maslul.mjs. */
+@page{margin:16mm 18mm}
+:root,:root[data-theme="light"],.les{
+  color-scheme:light!important;
+  --bg:#FFFFFF!important;--sf:#FFFFFF!important;--sf2:#FFFFFF!important;--ink:#000000!important;--ink2:var(--d-ink2)!important;--mut:var(--d-mut)!important;--txt:#000000!important;
+  --line:var(--d-line)!important;--line2:var(--d-line2)!important;--hair:var(--d-line2)!important;--edge:var(--d-line2)!important;--fld:#FFFFFF!important;--touch:transparent!important;
+  --pri:var(--d-pri)!important;--prid:var(--d-prid)!important;--pris:var(--d-pris)!important;--prii:var(--d-prii)!important;--on-pri:var(--d-on-pri)!important;
+  --sun:var(--d-sun)!important;--sund:var(--d-sund)!important;--suns:var(--d-suns)!important;--suni:var(--d-suni)!important;--on-sun:var(--d-on-sun)!important;
+  --ok:var(--d-ok)!important;--okd:var(--d-okd)!important;--oks:var(--d-oks)!important;--oki:var(--d-oki)!important;--on-ok:var(--d-on-ok)!important;
+  --teal:var(--d-teal)!important;--teals:var(--d-teals)!important;--teali:var(--d-teali)!important;--on-teal:var(--d-on-teal)!important;
+  --coral:var(--d-coral)!important;--corals:var(--d-corals)!important;--corali:var(--d-corali)!important;--on-coral:var(--d-on-coral)!important;
+  --vio:var(--d-vio)!important;--vios:var(--d-vios)!important;--vioi:var(--d-vioi)!important;--on-vio:var(--d-on-vio)!important;
+  --x-blue:#1B6E9E!important;--x-orange:#B4481B!important;--x-green:#0C7A5F!important;--x-rose:#B93A55!important;--x-violet:#6B4FD0!important;--x-gold:#8F6200!important;
+}
+html,body,#app{position:static!important;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;background:#FFFFFF!important}
+*,*::before,*::after{animation:none!important;transition:none!important;text-shadow:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#bg,.bar,.tabbar,.app-foot,video,iframe,audio,.menu,.toc,.toc-scrim,.gl,.gl-scrim{display:none!important}
+a{color:inherit!important;text-decoration:none!important}
+h1,h2,h3{break-after:avoid}
+p,li{orphans:3;widows:3}
+table,tr,img,li,.q,.opt{break-inside:avoid}
+
+/* a topic: its text stands in a box that rolls, and here it is a page like any other. A simulation is not printed, and the last line says where it is.
+   (.les-in is static: a box with a place of its own that goes over two pages is cut in the middle of a line by Chrome.) */
+.les,.les-page,.les-roll,.les-col{position:static!important;inset:auto!important;width:auto!important;height:auto!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;opacity:1!important}
+.les-scene,.les-top,.les-front,.les-rail,.les-down,.les-zoom,.les-to,.rim,.les-v,.les-1,.les-fig,.x-try,.les-open>:not(img),.wait::before,.les-in::before{display:none!important}
+.les-col{max-width:150mm;margin:0 auto!important}
+#main>.les-p{display:block!important;width:auto!important;min-height:0!important;margin:0 0 3.2mm!important;padding:0!important}
+#main>:is(.k-task,.k-score,.k-next,.k-exam){display:none!important}
+.les-in{display:block!important;position:static!important;isolation:auto!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;overflow:visible!important;font-size:11.5pt!important;line-height:1.6!important;text-align:start!important;opacity:1!important;transform:none!important}
+.les-in>*{max-width:none!important}
+.les-in h1{font-size:22pt!important;line-height:1.2!important;margin:0 0 3mm!important}
+.les-in :is(h2:not(.les-of),.les-st){font-size:15pt!important;line-height:1.3!important;margin:7mm 0 3mm!important}
+.les-in :is(.les-of:not(.les-st),.les-sub){font-size:9.5pt!important;margin:0 0 1mm!important}
+.les-in :is(h3,.q-t,.les-ans,.les-ask,.les-big){font-size:12pt!important;line-height:1.45!important;margin:0 0 1.5mm!important}
+.les-st::before{position:static!important;margin-inline-end:.45em}
+.les-of,.les-ask,.les-ans,.q-t{break-after:avoid}
+p:has(+ul){break-after:avoid}
+.les-in .ck{break-inside:avoid;margin-top:5mm!important}
+/* the answers of a question, with their letters: on paper one of them is marked by hand */
+.opts{display:block!important;margin:0!important}
+.opt{display:block!important;min-height:0!important;padding:.6mm 0!important;border-radius:0!important;background:none!important;font-size:11pt!important}
+.opt i{display:inline!important;position:static!important;background:none!important;font-size:11pt!important;font-style:normal;color:inherit!important}
+.opt i::after{content:". "}
+.numin input{font-size:12pt!important}
+/* what is folded on the screen stands open */
+summary{list-style:none;font-weight:600;break-after:avoid;min-height:0!important;padding:0!important;margin:4mm 0 1.5mm!important}
+summary svg,.les-pics{display:none!important}
+.les-more:has(.les-pics){display:none!important}                /* the photographs of the chapter in a row: three pages of ink */
+.les-in-more{display:block!important;padding:0!important}
+.les-in-more>*{margin-top:0!important;margin-bottom:2mm!important}
+details::details-content{display:block!important;height:auto!important;opacity:1!important;content-visibility:visible!important}
+.les-col::after{content:"הסרטונים, ההדגמות והבחנים נמצאים באתר.";display:block;margin-top:8mm;padding-top:2.5mm;border-top:.3mm solid var(--d-line2);font-size:9.5pt;color:var(--d-mut)}
+/* the concept map: whole on one page, its empty circles alike, and the ideas that are missing in one line under it */
+.k-map,.map{break-inside:avoid}
+.map-l{background:#FFFFFF!important;opacity:1!important}
+.map-n.now .pw circle{stroke:var(--line2)!important;stroke-width:3!important;stroke-dasharray:7 7!important}
+.map-n.now .pw i>b{color:var(--mut)!important}
+.map-w{min-height:0!important;padding:0 4mm!important;background:none!important;font-size:11pt!important}
+
+/* the glossary, when it is open: it is printed, and not the topic behind it */
+.gl-open .les-page{display:none!important}
+.gl-open .gl{display:block!important;position:static!important;width:auto!important;max-width:150mm;margin:0 auto!important;padding:0!important;overflow:visible!important;background:none!important;transform:none!important}
+.gl-body{margin:0!important;padding:0!important;overflow:visible!important}
+.gl-top .lnk,.gl-tools,.gl-v,.gl-l{display:none!important}
+.gl-card{break-inside:avoid;padding:2.5mm 0!important;font-size:10.5pt!important;line-height:1.5!important}
+.gl-he{font-size:12pt!important}
+.gl-f{margin:1mm 0!important;font-size:12pt!important;overflow:visible!important}
+
+/* the schedule: a week stands whole on one page that lies on its side, with the colours of its sessions, ready for a wall */
+@page week{size:A4 landscape;margin:9mm 11mm}
+body:has(.sc-wk){page:week}                                     /* the whole paper: a page takes its width from the first one */
+#main:has(.sc-board)>.hello,.sc:has(>.sc-board)>:not(.sc-board){display:none!important}
+.sc-bh>:not(h2,.sc-pr),.sc-pop,.sc-nowl,.sc-ax-t .now,.sc-stf,.sc-days{display:none!important}
+#main:has(.sc-wk),#main:has(.sc-wk) .sc{margin:0!important;padding:0!important}
+.sc-board{display:block!important;margin:0!important;padding:0!important;border:0!important}
+.sc-bh{margin:0 0 3mm!important;justify-content:space-between}
+.sc-bh h2{font-size:17pt!important}
+.sc-bh h2 small{font-size:13pt!important}
+.sc-pr{display:block;font-size:9.5pt;color:var(--d-mut)}
+.sc-cal{break-inside:avoid;zoom:var(--pz)}
+.sc-cal :is(.sc-tm,.ev,.ad,.sc-brk),.sc-legend .kd{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sc-cal .ev{padding:6px 12px!important;color:#000000!important;box-shadow:none!important}
+.sc-cal .ev:not(.int,.ghost){background:color-mix(in srgb,var(--k) 22%,#FFFFFF)!important}
+.sc-cal .ev .ev-t{-webkit-line-clamp:var(--ln)!important;font-size:20px!important;line-height:1.2}
+.sc-cal :is(.ev-m,.ev-l){flex:none;white-space:nowrap;font-size:17px!important;color:var(--d-ink2)!important}
+.sc-cal .ev.sm:not(.nar){flex-direction:row!important;align-items:center;justify-content:space-between;gap:14px}
+.sc-cal .ev.xs{padding-block:0!important}
+.sc-cal .ev:is(.sm,.xs) :is(.ev-t,.ev-m){font-size:min(18px,var(--eh) - 3px)!important;line-height:min(21px,var(--eh))}      /* a quarter of an hour is low */
+.sc-cal :is(.sc-brk span,.sc-ax-t span,.sc-ax-ad){font-size:17px!important}
+.sc-cal .sc-col>h3 small{font-size:20px!important;color:#000000!important}
+.sc-cal .sc-col>h3 b{font-size:24px!important;color:#000000!important}
+.sc-legend .t-pri .kd{background:color-mix(in srgb,var(--k) 60%,#FFFFFF)!important;box-shadow:none!important}
+.sc-legend{margin-top:3mm;gap:0 5mm!important}
+.sc-legend>span{font-size:9.5pt!important}

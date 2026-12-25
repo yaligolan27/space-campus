@@ -132,8 +132,8 @@
     var x = c.getContext('2d'), h = K.clamp((hy - r.y) / r.h, 0, 1) * 256; N.sky(x, { x: 0, y: 0, w: 8, h: 256 }, o.day ? 1 : o.rain ? 0.62 : 0.1, Math.max(1, h)); x.fillStyle = o.day ? '#b08d63' : o.rain ? '#4a4038' : '#221c14'; x.fillRect(0, h, 8, 256 - h); ctx.drawImage(c, r.x, r.y, r.w, r.h);
     if (kind === 'night') S.stars(ctx, cam, { a: 0.5 }); scene(ctx); return hy;
   };
-  /* softens the two sides of the part r of the figure */
-  N.fade = function (ctx, r, w) { ctx.save(); ctx.globalCompositeOperation = 'destination-out'; [[r.x, r.x + w], [r.x + r.w, r.x + r.w - w]].forEach(function (a) { var g = ctx.createLinearGradient(a[0], 0, a[1], 0); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(Math.min(a[0], a[1]), r.y, w, r.h); }); ctx.restore(); };
+  /* the part r of the figure is a view: where it stands free on a page it ends like a photograph, and elsewhere its two sides are soft */
+  N.fade = function (ctx, r, w) { if (Campus.scene(ctx, r.x, r.y, r.w, r.h)) return; ctx.save(); ctx.globalCompositeOperation = 'destination-out'; [[r.x, r.x + w], [r.x + r.w, r.x + r.w - w]].forEach(function (a) { var g = ctx.createLinearGradient(a[0], 0, a[1], 0); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(Math.min(a[0], a[1]), r.y, w, r.h); }); ctx.restore(); };
   /* draws only inside the part r of the figure */
   N.clip = function (ctx, r, fn) { ctx.save(); ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip(); fn(); ctx.restore(); };
   /* a beam: from the point a to a ring of points, both on the figure */

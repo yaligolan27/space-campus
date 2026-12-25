@@ -264,6 +264,7 @@
         var g = Math.round(255 * Math.min(1, Math.sqrt(v * 0.3)));
         ctx.fillStyle = 'rgb(' + g + ',' + g + ',' + g + ')'; ctx.fillRect(L.gx + c * L.cs, L.gy + r * L.cs, bl[0] * L.cs + 0.5, bl[1] * L.cs + 0.5);
       }
+      Campus.scene(ctx, L.gx, L.gy, FC * L.cs, FR * L.cs);
       var mean = sum / nB, sd = Math.sqrt(Math.max(0, sum2 / nB - mean * mean));
       ctx.save(); ctx.strokeStyle = C.you; ctx.lineWidth = 2; var br = Math.floor(SEL[0] / bl[1]) * bl[1], bc = Math.floor(SEL[1] / bl[0]) * bl[0];
       ctx.strokeRect(L.gx + bc * L.cs, L.gy + br * L.cs, bl[0] * L.cs, bl[1] * L.cs); ctx.restore();
