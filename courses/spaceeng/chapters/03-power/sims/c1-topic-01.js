@@ -228,8 +228,9 @@
       /* the satellite: its camera to the Earth, its wings to the Sun */
       var th = half + TAU * u, p = on(th, r), inD = te > 0 && u > 1 - te / T, q = S.mul(S.mul(S.turn([0, 0, 1], th / D), S.mul(S.turn([0, 0, 1], 90), S.turn([1, 0, 0], -90))), S.turn([0, 0, 1], be.value)), sb = S.apply([q[0], -q[1], -q[2], -q[3]], SUN), wing = Math.atan2(-sb[0], -sb[2]) / D, size = 0.088 * r;
       var sat = S.move(S.sat({ wing: wing }), p, q, size), back = S.dot(p, e) < 0;
-      S.draw(ctx, { cam: c, items: [S.earthBall([0, 0, 0], 1, S.mul(S.turn([1, 0, 0], -52), S.turn([0, 0, 1], -60)))].concat(back && !inD ? sat : []), sun: SUN, shadow: 0, amb: 0.1, shine: 0.3, earth: S.scale(p, -1) });
-      if (back && inD && !hid(p)) S.draw(ctx, { cam: c, items: sat, sun: c.f, shadow: 0, amb: 0.12, shine: 0.1, earth: S.scale(p, -1) });
+      if (back) S.draw(ctx, { cam: c, items: sat, sun: inD ? c.f : SUN, shadow: 0, amb: inD ? 0.12 : 0.1, shine: inD ? 0.1 : 0.3, earth: S.scale(p, -1) });
+      /* the Earth stands still, so it is painted once: over a satellite that is behind it, under one that is before it */
+      L.keep(ctx, 'earth', g.B, [S.ready, be.value, alt.h, view.rot.yaw, view.rot.pitch], function (x) { S.draw(x, { cam: c, items: [S.earthBall([0, 0, 0], 1, S.mul(S.turn([1, 0, 0], -52), S.turn([0, 0, 1], -60)))], sun: SUN, shadow: 0, amb: 0.1, shine: 0.3 }); });
       /* the half of the table that is nearer than the Earth lies over it */
       ctx.save(); ctx.beginPath(); ctx.arc(g.o[0], g.o[1], R0, 0, TAU); ctx.clip(); ctx.beginPath();
       var near = []; for (k = 0; k <= 48; k++) near.push(on(face - Math.PI / 2 + k / 48 * Math.PI, Rp)); for (k = 48; k >= 0; k--) near.push(on(face - Math.PI / 2 + k / 48 * Math.PI, 1)); trace(near); ctx.clip(); table(); ctx.restore();

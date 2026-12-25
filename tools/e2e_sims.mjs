@@ -44,7 +44,8 @@
     15. a browser that refuses WebGL shows the same picture: of every kind of body that the three-dimensional drawings of a chapter are made of,
         one drawing is laid beside what it is with WebGL (soft in courses/spaceeng/chapters/04-attitude-control/sims/00-scene.js)
     16. a passage that asks for no state finds the drawing as it was first shown, whatever the one before it had set: what no control holds goes back
-        too (api.keeps in engine/campus.js); and in every state the button that stands pressed is the one of what is drawn */
+        too (api.keeps in engine/campus.js); and in every state the button that stands pressed is the one of what is drawn
+    17. a scene that takes long to paint, on a computer without a graphics card, leaves the page half of the time (frame() in engine/campus.js) */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
@@ -513,6 +514,17 @@ async function rounded() {
   await ctx.close();
 }
 await rounded();
+/* a drawing that moves by itself and takes 60 thousandths of a second for a picture: 20 pictures in 1.2 seconds without a rest between them, 10 with it */
+async function rests() {
+  const ctx = await browsers[0].newContext({ viewport: { width: 400, height: 544 }, reducedMotion: 'no-preference', locale: 'he-IL' }), page = await ctx.newPage(), name = 'a drawing that takes long';
+  try {
+    await page.goto(BASE + chapters[0].page); await page.waitForSelector('html.stage'); await page.evaluate((show) => window.postMessage({ campusStage: 1, show, state: null, fresh: true }, '*'), chapters[0].ids[0]); await page.waitForSelector('figure.sim.on canvas');
+    const n = await page.evaluate(() => new Promise((done) => { let n = 0; document.querySelector('figure.sim.on')._api.rec.loops.push(() => { const t = performance.now(); while (performance.now() - t < 60); n++; }); setTimeout(() => done(n), 1200); }));
+    check(name + ' leaves the page as much time as it takes', n > 1 && n < 14, n + ' pictures in 1.2 seconds');
+  } catch (e) { check(name, false, String(e).slice(0, 200)); }
+  await ctx.close();
+}
+await rests();
 /* a long chapter is looked at in pieces of about 50 pictures, side by side (spaceeng/01.2 is its second piece): else its page is still at work long after all the others */
 function pieces(ch) {
   const all = Array.from({ length: Math.ceil(ch.shows.length / 60) }, () => ({ ...ch, ids: [], shows: [] }));

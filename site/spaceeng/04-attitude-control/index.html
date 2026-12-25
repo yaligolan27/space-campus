@@ -3071,8 +3071,12 @@ window.Campus = (function () {
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) onShow(e.target); if (e.target._api) e.target._api.rec.visible = e.isIntersecting; }); }, { rootMargin: '250px' });
     io.observe(node);
   }
+  /* A computer without a graphics card paints one picture of a three-dimensional scene for a tenth of a second, and meanwhile the page answers nobody. So after a
+     picture that took long the page has as much time to itself: the scene moves in fewer pictures, and a finger, the wheel and a button go on working. */
+  var rest = 0;
   function frame(ts) {
     requestAnimationFrame(frame);      /* first, so a drawing that fails does not stop the others */
+    var t0 = performance.now(), took; if (t0 < rest) return;
     var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0); lastTs = ts;
     if (!paused) clock += dt;
     live.forEach(function (r) {
@@ -3080,6 +3084,7 @@ window.Campus = (function () {
       if (r.own) { if (!r.hold && (!paused || r.play)) step(r, dt); }   /* a drawing whose time the learner holds (timeHold) */
       else if (!paused) r.once(function () { r.loops.forEach(function (fn) { fn(dt, clock); }); });
     });
+    took = performance.now() - t0; rest = took > 32 ? t0 + 2 * took : 0;
   }
   /* Runs the loops of one drawing d seconds on (or back, d < 0), in steps of at most 0.05 s as the frames do, and never back
      before its start, so its own time stays at 0 or more. */
@@ -5077,7 +5082,7 @@ window.ApolloKitLand = [
       var b = mesh(i.m), M = i.M; geo(b); g.uniformMatrix4fv(P.u('M'), false, flat(M)); g.uniformMatrix3fv(P.u('N'), false, flat(normalOf(M))); g.uniform3fv(P.u('sz'), i.sz || [len([M[0], M[1], M[2]]), len([M[4], M[5], M[6]]), len([M[8], M[9], M[10]])]);
       g.uniform3fv(P.u('col'), hex((i.k === 9 || i.k === 12) && tx ? i.tint || '#ffffff' : i.c || '#cccccc')); g.uniform3fv(P.u('em'), i.e ? hex(i.e).map(function (v) { return Math.pow(v, 2.2) * (i.ek == null ? 0.8 : i.ek); }) : [0, 0, 0]); g.uniform3fv(P.u('rim'), i.rim ? hex(i.rim) : [0, 0, 0]);
       g.uniform1f(P.u('metal'), i.metal || 0); g.uniform1f(P.u('rough'), i.k === 12 && tx ? i.glint || 300 : i.r == null ? 0.6 : i.r); g.uniform1f(P.u('alpha'), i.a == null ? 1 : i.a); g.uniform1f(P.u('pat'), (i.k === 9 || i.k === 12) && !tx ? 0 : i.k || 0); g.uniform2fv(P.u('rep'), i.rep || [1, 1]);
-      g.drawArrays(g.TRIANGLES, 0, b.n);
+      if (i.k === 3 || i.k === 11) g.enable(g.CULL_FACE); g.drawArrays(g.TRIANGLES, 0, b.n); g.disable(g.CULL_FACE);
     }
     g.disable(g.BLEND); g.depthMask(true); items.forEach(function (i) { if ((i.a == null || i.a >= 1) && i.k !== 7 && i.k !== 8 && i.k !== 11) one(i); });
     var glass = items.filter(function (i) { return i.a != null && i.a < 1 || i.k === 7 || i.k === 8 || i.k === 11; }).map(function (i) { return [dot(add([i.M[12], i.M[13], i.M[14]], s.cam.eye, -1), s.cam.f), i]; }).sort(function (a, b) { return b[0] - a[0]; });
@@ -6003,25 +6008,31 @@ window.ApolloKitLand = [
     api.keeps(function () { return held; }, function (v) { held = v; });      /* opened on the whole screen it goes on running, or goes on standing */
     L.alive(api, function (dt) { if (held) return false; m.roll((m.value + dt * 7) % 98); });
     api.onDraw(function () {
-      var ctx = cv.ctx, sm = L.small(cv), u = m.value / T * 360, r = 3.35, R = 2.15, cam = view(L.all(cv), { shift: [sm ? 0 : 0.02, 0.03] }), pos = function (a) { return [r * Math.sin(a * D), 0, -r * Math.cos(a * D)]; }, p = pos(u);
+      var ctx = cv.ctx, sm = L.small(cv), u = m.value / T * 360, r = 3.35, R = 2.15, A = { x: 0, y: 0, w: cv.w, h: cv.h - 36 }, tall = A.w < A.h * 1.2, cam = view(A, { dist: tall ? 15.4 : 13.9, shift: [tall ? 0.08 : 0.05, 0.01] }), pos = function (a) { return [r * Math.sin(a * D), 0, -r * Math.cos(a * D)]; }, p = pos(u);
       ctx.clearRect(0, 0, cv.w, cv.h); S.stars(ctx, cam, { a: 0.8 });
+      /* the Sun, on the side from which its light comes, in the corner that the satellite does not reach */
+      var sx = 36, sy = A.h - 46, gl = ctx.createRadialGradient(sx, sy, 5, sx, sy, 30); gl.addColorStop(0, C.you); gl.addColorStop(0.35, C.you + '77'); gl.addColorStop(1, C.you + '00');
+      ctx.save(); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(sx, sy, 30, 0, 7); ctx.fill(); ctx.restore(); K.dot(ctx, sx, sy, 10, C.you); K.text(ctx, 'השמש', sx, A.h - 10, C.you, K.SMALL, 'center', true);
       var body = mode === 'none' ? 0 : -u, wing = mode === 'body' ? 90 - 270 + 0 : 90 - body, q = S.turn([0, 1, 0], body); if (mode === 'body') wing = 90 + 270;       /* the wings stand as they faced the Sun at the noon side of the orbit */
       /* the shadow of the Earth, drawn as a dark tube away from the Sun, and where the orbit is inside it */
       var away = S.scale(SUN, -1), al = S.dot(p, away), dark = al > 0 && S.len(S.add(p, S.scale(away, al), -1)) < R, arc = [], drk = [], a;
       for (a = 0; a <= 360; a += 3) { var c = pos(a), d = S.dot(c, away), inD = d > 0 && S.len(S.add(c, S.scale(away, d), -1)) < R; arc.push(inD ? null : c); drk.push(inD ? c : null); }
       var back = arc.map(function (v) { return v; });
       S.path(ctx, cam, back, 'rgba(255,214,120,0.55)', 2); S.path(ctx, cam, drk, 'rgba(120,140,180,0.6)', 2, [4, 5]);
-      var items = [S.earthBall([0, 0, 0], R, S.mul(S.turn([1, 0, 0], 172), S.turn([0, 0, 1], 60)))];
-      S.draw(ctx, { cam: cam, items: items.concat(S.move(S.sat({ wing: wing }), p, q, 0.72)), sun: SUN, earth: S.scale(p, -1), shine: dark ? 0.12 : 0.45, amb: dark ? 0.05 : 0.14, shadow: dark ? 0 : 1.7, around: p });
+      /* the Earth stands still, so it is painted once: over the satellite while it is behind it, and under it while it is before it */
+      function sat() { S.draw(ctx, { cam: cam, items: S.move(S.sat({ wing: wing }), p, q, 0.72), sun: SUN, earth: S.scale(p, -1), shine: dark ? 0.12 : 0.45, amb: dark ? 0.05 : 0.14, shadow: dark ? 0 : 1.7, around: p }); }
+      var behind = S.dot(p, cam.eye) < 0; if (behind) sat();
+      L.keep(ctx, 'earth', A, [S.ready, view.rot.yaw, view.rot.pitch], function (x) { S.draw(x, { cam: cam, items: [S.earthBall([0, 0, 0], R, S.mul(S.turn([1, 0, 0], 172), S.turn([0, 0, 1], 60)))], sun: SUN, shine: 0.45, amb: 0.14, shadow: 0 }); });
+      if (!behind) sat();
       /* the line of sight of the camera */
       var z = S.apply(q, [0, 0, 1]), off = Math.acos(K.clamp(S.dot(z, S.scale(S.unit(p), -1)), -1, 1)) / D, e0 = S.add(p, z, 0.72), gone = off > Math.asin(R / r) / D, tEnd = gone ? 1.5 : r * Math.cos(off * D) - Math.sqrt(Math.max(0, R * R - Math.pow(r * Math.sin(off * D), 2)));
       S.arrow(ctx, cam, e0, S.add(p, z, tEnd), gone ? C.b : C.c, 3);
       var nC = S.apply(S.mul(q, S.turn([0, 1, 0], wing)), [0, 0, -1]), sh = Math.max(0, S.dot(nC, SUN)), pow = dark ? 0 : sh;
-      for (a = -1; a <= 1; a++) { var s0 = S.add(S.add(p, SUN, 2.6), [0, 0, a * 0.5]), s1 = S.add(S.add(p, SUN, 1.5), [0, 0, a * 0.5]); if (!dark) S.arrow(ctx, cam, s0, s1, 'rgba(255,214,120,0.9)', 2); }
-      var R0 = L.all(cv), f = sm ? K.SMALL : K.LABEL;
-      L.pill(ctx, gone ? 'המצלמה לא רואה את הקרקע' : off < 1 ? 'המצלמה: ישר לקרקע' : 'המצלמה: ' + K.fmt(off, 0) + '° מהקרקע', cv.w - 12, 20, gone ? C.b : C.c, { align: 'right', font: f, h: 24, 'in': R0 });
-      L.pill(ctx, dark ? 'הלוויין בצל, אין חשמל מהלוחות' : 'השמש על הלוחות: ' + K.fmt(pow * 100, 0) + '%', cv.w - 12, 49, dark ? C.muted : pow > 0.7 ? C.you : C.b, { align: 'right', font: f, h: 24, 'in': R0 });
-      S.tag(ctx, 'השמש', 34, cv.h * 0.5, C.you, { box: [4, 4, cv.w, cv.h] });
+      for (a = -1; a <= 1; a++) { var s0 = S.add(S.add(p, SUN, 2.4), [0, 0, a * 0.5]), s1 = S.add(S.add(p, SUN, 1.4), [0, 0, a * 0.5]); if (!dark) S.arrow(ctx, cam, s0, s1, 'rgba(255,214,120,0.9)', 2); }
+      /* what the camera and the panels get: a row under the orbit, where the satellite never comes. The two meet in the middle, so that neither moves when the words of the other change */
+      var R0 = L.all(cv), f = sm ? K.SMALL : K.LABEL, mid = Math.round(cv.w / 2), yb = cv.h - 18;
+      L.pill(ctx, gone ? 'המצלמה לא רואה את הקרקע' : off < 1 ? 'המצלמה: ישר לקרקע' : 'המצלמה: ' + K.fmt(off, 0) + '° מהקרקע', mid + 4, yb, gone ? C.b : C.c, { align: 'left', font: f, h: 24, 'in': R0 });
+      L.pill(ctx, dark ? 'הלוויין בצל, אין שמש' : 'השמש על הלוחות: ' + K.fmt(pow * 100, 0) + '%', mid - 4, yb, dark ? C.muted : pow > 0.7 ? C.you : C.b, { align: 'right', font: f, h: 24, 'in': R0 });
       say(mode === 'none' ? 'הלוויין שומר על כיוון קבוע ביחס לכוכבים. אחרי ' + K.fmt(m.value, 0) + ' דקות המצלמה סוטה <b>' + K.fmt(off, 0) + '°</b> מהקרקע.' : mode === 'body' ? 'הגוף מסתובב יחד עם המסלול, 3.65 מעלות בדקה, והמצלמה רואה את הקרקע. הכנפיים מסתובבות איתו, ועל הלוחות מגיע עכשיו <b>' + K.fmt(pow * 100, 0) + '%</b> מהאור.' : 'הגוף מסתובב עם המסלול, והכנפיים מסתובבות בקצב הפוך על הציר שלהן. המצלמה רואה את הקרקע, ועל הלוחות מגיע <b>' + K.fmt(pow * 100, 0) + '%</b> מהאור.');
     });
   });
