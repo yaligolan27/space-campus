@@ -44,7 +44,7 @@
   }
   function dot(ctx, x, y, r, color) { ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore(); }
   function ring(ctx, x, y, r, color, w) { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 1.5; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.restore(); }
-  function fmt(n, d) { return n.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+  function fmt(n, d) { return Campus.number(n, d); }
   function fmtT(sec) { return sec < 7200 ? fmt(sec / 60, 1) + ' דקות' : fmt(sec / 3600, 1) + ' שעות'; }
 
   /* ---- orbit helpers ---- */

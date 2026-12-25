@@ -2260,20 +2260,33 @@
         rel.map(function (r) { return '<button type="button" data-gl="' + esc(r.id) + '">' + esc(r.t) + '</button>'; }).join('') + '</div>' : '') +
       '</article>';
   }
-  function glList() {
-    var q = GL.q.trim().toLowerCase();
-    var hit = ((GL.pk && GL.pk.terms) || []).filter(function (t) {
+  /* the list is written when the glossary is opened: closed it is hundreds of lines that nobody sees, and a weak phone feels them each time a topic opens.
+     First what fills the panel (for a word: up to its card, and what fills the panel after it), so that the press is answered at once;
+     the rest a few cards at a time, when the panel stands. glRest(true) writes all that is missing now */
+  var glRest = null, glClock = 0;
+  function glList(id) {
+    var b = document.getElementById('glBody'); clearTimeout(glClock); glRest = null; if (!b) return;
+    var q = GL.q.trim().toLowerCase(), few = Math.ceil(innerHeight / 100) + 2, n = few;
+    var hit = !GL.open ? [] : ((GL.pk && GL.pk.terms) || []).filter(function (t) {
       return (GL.f === 'all' || (GL.f === 'formula') === (t.k === 'formula')) && (!q || (t.t + ' ' + (t.en || '') + ' ' + t.d).toLowerCase().indexOf(q) >= 0);
     });
-    return hit.length ? hit.map(glCard).join('') : '<p class="gl-none">לא נמצא מונח כזה בפרק</p>';
+    if (id) hit.some(function (t, i) { n = i + few; return t.id === id; });
+    b.innerHTML = hit.slice(0, n).map(glCard).join('') || (GL.open ? '<p class="gl-none">לא נמצא מונח כזה בפרק</p>' : ''); b.scrollTop = 0; glViz();
+    if (n >= hit.length) return;
+    glRest = function (all) {
+      clearTimeout(glClock); b.insertAdjacentHTML('beforeend', hit.slice(n, n = all === true ? hit.length : n + few).map(glCard).join('')); glWatch(b);
+      if (n < hit.length) glClock = setTimeout(glRest, 40); else glRest = null;
+    };
+    glClock = setTimeout(glRest, 500);
   }
+  window.addEventListener('beforeprint', function () { if (glRest) glRest(true); });
   function glHtml() {
     if (!GL.pk) return '';
     return '<div class="gl-scrim" data-gl-x hidden></div><aside class="gl" id="gl" aria-label="המילון של הפרק" hidden>' +
       '<div class="gl-top"><button type="button" class="lnk" data-gl-x>' + ic('x') + '<span>לסגור</span></button><h2>המילון של הפרק</h2></div>' +
       '<div class="gl-tools"><label class="gl-search">' + ic('search') + '<span class="sr">חיפוש מונח</span><input type="search" placeholder="חיפוש" value="' + esc(GL.q) + '" data-gl-q></label>' +
       '<div class="gl-chips" role="group" aria-label="סוג">' + [['all', 'הכול'], ['term', 'מונחים'], ['formula', 'נוסחאות']].map(function (x) { return '<button type="button" data-gl-f="' + x[0] + '" aria-pressed="' + (GL.f === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>' +
-      '<div class="gl-body" id="glBody">' + glList() + '</div></aside>';
+      '<div class="gl-body" id="glBody"></div></aside>';
   }
   /* the drawing of a word is a frame of the simulations page: it is put in when its card comes near the part of the
      glossary on the screen and taken out when it goes far, so a long glossary never runs dozens of drawings at once */
@@ -2293,28 +2306,29 @@
         else if (!e.isIntersecting && f) { v.style.minHeight = v.offsetHeight + 'px'; v.classList.remove('on'); v.innerHTML = ''; }
       });
     }, { root: b, rootMargin: '400px 0px' });
-    [].forEach.call(b.querySelectorAll('.gl-v[data-v]'), function (v) { glIO.observe(v); });
+    glWatch(b);
   }
+  function glWatch(b) { if (glIO) [].forEach.call(b.querySelectorAll('.gl-v[data-v]'), function (v) { glIO.observe(v); }); }
   function glSync() {                              /* the panel and its button agree */
     var g = document.getElementById('gl'), sc = document.querySelector('.gl-scrim'), b = document.querySelector('[data-gl-toggle]');
     if (g) g.hidden = !GL.open; if (sc) sc.hidden = !GL.open;
     if (b) b.setAttribute('aria-pressed', String(GL.open));
     document.body.classList.toggle('gl-open', !!GL.open && !!g);
   }
-  function glBody() { var b = document.getElementById('glBody'); if (b) { b.innerHTML = glList(); b.scrollTop = 0; } glViz(); glSync(); }
+  function glBody(id) { glList(id); glSync(); }
   function glOpen(id) {                            /* the glossary; with a word: rolled to its card, which is lit */
-    var t = id && glTerm(id), g = document.getElementById('gl'), was = GL.open;
+    var t = id && glTerm(id), g = document.getElementById('gl'), b = document.getElementById('glBody'), was = GL.open;
     GL.open = true;
     if (t) {
       GL.sel = id;
       if (GL.q || GL.f !== 'all') {                /* the card must be in the list */
         GL.q = ''; GL.f = 'all';
         if (g) { var q = g.querySelector('[data-gl-q]'); if (q) q.value = ''; [].forEach.call(g.querySelectorAll('[data-gl-f]'), function (c) { c.setAttribute('aria-pressed', String(c.getAttribute('data-gl-f') === 'all')); }); }
-        glBody();
+        glBody(id);
       }
     }
-    glSync();
-    var b = document.getElementById('glBody'); if (!b || !t) return;
+    if (b && !b.firstChild) glBody(id); else { if (t && glRest) glRest(true); glSync(); }
+    if (!b || !t) return;
     [].forEach.call(b.querySelectorAll('.gl-card'), function (c) {
       var on = c.getAttribute('data-gl-id') === id; c.classList.toggle('hit', on);
       if (on) { var top = Math.max(0, c.offsetTop - 8); if (b.scrollTo) b.scrollTo({ top: top, behavior: was ? smooth() : 'auto' }); else b.scrollTop = top; }
@@ -2336,7 +2350,7 @@
     else if (t.hasAttribute('data-gl-toggle')) { if (GL.open) glClose(); else { glOpen(null); var q = document.querySelector('#gl [data-gl-q]'); if (q && innerWidth > 760) q.focus(); } }
     else { GL.f = t.getAttribute('data-gl-f'); [].forEach.call(document.querySelectorAll('#gl [data-gl-f]'), function (b) { b.setAttribute('aria-pressed', String(b === t)); }); glBody(); }
   });
-  document.addEventListener('input', function (e) { if (GL.pk && e.target.matches && e.target.matches('[data-gl-q]')) { GL.q = e.target.value; var b = document.getElementById('glBody'); if (b) { b.innerHTML = glList(); glViz(); } } });
+  document.addEventListener('input', function (e) { if (GL.pk && e.target.matches && e.target.matches('[data-gl-q]')) { GL.q = e.target.value; glList(); } });
   document.addEventListener('keydown', function (e) {
     if (!GL.pk) return;
     if (e.key === 'Escape' && GL.open) { glClose(); return; }
@@ -2400,10 +2414,14 @@
     if (!XTERMS[co]) XTERMS[co] = getFile('data/' + co + '-terms.json').then(function (r) { return r.ok ? r.json() : { terms: [] }; }).then(function (d) { return d.terms || []; }).catch(function () { delete XTERMS[co]; return []; });
     return XTERMS[co];
   }
+  /* The names are looked up by the first word of each, for every word of the text. One pattern of all of them did the same, and took a weak phone a tenth
+     of a second to make ready each time a topic was opened: a chapter has five hundred names */
+  function isLetter(c) { return c > 1487 && c < 1515 || c > 96 && c < 123 || c > 64 && c < 91 || c > 47 && c < 58; }      /* of a Hebrew or an English word, or a digit */
+  function wordAt(s, i) { for (var j = i; isLetter(s.charCodeAt(j));) j++; return s.slice(i, j); }
   var VOC = {};
-  function vocabulary(pk, xt, cid) {               /* the words to look for in a chapter: by their names (by), and all of them as one pattern (re). They are the same for every passage of it */
+  function vocabulary(pk, xt, cid) {               /* the words to look for in a chapter: by their names (by), and by the first word of the name, the longest name first (heads). They are the same for every passage of it */
     if (VOC.pk === pk && VOC.xt === xt && VOC.cid === cid) return VOC;
-    var by = {}, list = [], plain = {}, L = 'A-Za-z0-9\u05D0-\u05EA';
+    var by = {}, list = [], plain = {}, heads = Object.create(null);
     (pk.terms || []).forEach(function (t) { if (t.p) plain[t.id] = 1; if (!by[t.t]) { by[t.t] = { id: t.id, p: t.p }; list.push(t.t); } });
     var al = aliases(pk);
     Object.keys(al).forEach(function (n) { if (al[n] && !by[n]) { by[n] = { id: al[n], p: plain[al[n]] }; list.push(n); } });
@@ -2412,11 +2430,32 @@
       [t.t].concat(nameAl(t.t)).forEach(function (n) { if (!by[n] && !XNO[n] && !ALNO[n]) { by[n] = { x: i, p: t.p }; list.push(n); } });
     });
     list = list.filter(function (n) { return n.length > 1 && !NOAUTO[n]; }).sort(function (a, b) { return b.length - a.length; });
-    var alt = list.map(function (n) { return n.replace(/[.*+?^${}()|[\]\\\/-]/g, '\\$&').replace(/\s+/g, '\\s+'); }).join('|');
-    return (VOC = { pk: pk, xt: xt, cid: cid, by: by, plain: plain, re: list.length ? new RegExp('(^|[^' + L + '])(?:(' + alt + ')|([\u05D5\u05D4\u05D1\u05DC\u05DB\u05DE\u05E9]{1,2})(' + alt + '))(?![' + L + '])', 'g') : null });
+    list.forEach(function (n) { var w = wordAt(n, 0); (heads[w] || (heads[w] = [])).push(n.split(/\s+/)); });
+    return (VOC = { pk: pk, xt: xt, cid: cid, by: by, plain: plain, heads: heads });
+  }
+  function nextTerm(heads, s, i) {                 /* the first name in s from i on, at the beginning of a word, as written or after one or two short prefixes: where the word begins (at), the prefix (pf), the name, and where it ends (to) */
+    function end(w, p) {                           /* w: a name in its words. Between them any space is as good as another */
+      for (var j = 0, q; j < w.length; p += w[j++].length) {
+        if (j) { for (q = p; /\s/.test(s.charAt(p));) p++; if (p === q) return 0; }
+        if (!s.startsWith(w[j], p)) return 0;
+      }
+      return isLetter(s.charCodeAt(p)) ? 0 : p;
+    }
+    function find(at, k, first) {                  /* k: how many letters of the word are a prefix */
+      for (var L = heads[first] || [], j = 0, to; j < L.length; j++) if ((to = end(L[j], at + k))) return { at: at, pf: s.slice(at, at + k), name: s.slice(at + k, to), to: to };
+      return null;
+    }
+    for (var at = i, w, pf, m; at <= s.length; at++) {
+      if (at && (at === i || isLetter(s.charCodeAt(at - 1)))) continue;
+      w = wordAt(s, at); pf = /^[\u05D5\u05D4\u05D1\u05DC\u05DB\u05DE\u05E9]{0,2}/.exec(w)[0].length;
+      for (m = find(at, 0, w); !m && pf; pf--) m = find(at, pf, w.slice(pf));
+      if (m) return m;
+      at += w.length;
+    }
+    return null;
   }
   function markTerms(root, pk, xt, cid, seen) {    /* seen: the words that this topic has marked already, and the passage each one stands in; a passage that is written again keeps its own */
-    var v = vocabulary(pk, xt, cid), by = v.by, plain = v.plain, re = v.re, here = {}; if (!re) return;
+    var v = vocabulary(pk, xt, cid), by = v.by, plain = v.plain, here = {};
     var jobs = [], SKIP = /^(a|button|h1|h2|h3|h4|math|svg|iframe|script|style|code|kbd|summary|label|select|textarea|input|video|audio|figcaption)$/i;
     (function walk(el) {
       for (var c = el.firstChild; c; c = c.nextSibling) {
@@ -2435,13 +2474,12 @@
         if (id && (plain[id] || !first('o' + id))) { while (node.firstChild) node.parentNode.insertBefore(node.firstChild, node); node.remove(); }
         return;
       }
-      var s = node.nodeValue, m, last = 0, frag = null;
-      re.lastIndex = 0;
-      while ((m = re.exec(s))) {
-        var name = m[2] || m[4], pf = m[2] ? '' : m[3], b = by[name.replace(/\s+/g, ' ')];
-        if (!b || (pf && (/^[A-Za-z0-9]/.test(name) || /\u05DE$/.test(pf) || (name.length <= 3 && !/^(\u05D4|\u05D5|\u05D5\u05D4)$/.test(pf))))) { re.lastIndex = m.index + m[1].length + 1; continue; }
-        if (b.p || !first(b.id != null ? 'o' + b.id : 'x' + b.x)) continue;
-        var from = m.index + m[1].length, to = m.index + m[0].length, sp = document.createElement('span');
+      var s = node.nodeValue, m, i = 0, last = 0, frag = null;
+      while ((m = nextTerm(v.heads, s, i))) {
+        var name = m.name, pf = m.pf, b = by[name.replace(/\s+/g, ' ')];
+        if (!b || (pf && (/^[A-Za-z0-9]/.test(name) || /\u05DE$/.test(pf) || (name.length <= 3 && !/^(\u05D4|\u05D5|\u05D5\u05D4)$/.test(pf))))) { i = m.at + 1; continue; }
+        i = m.to; if (b.p || !first(b.id != null ? 'o' + b.id : 'x' + b.x)) continue;
+        var from = m.at, to = m.to, sp = document.createElement('span');
         if (!frag) frag = document.createDocumentFragment();
         frag.appendChild(document.createTextNode(s.slice(last, from)));
         sp.className = b.id != null ? 'xt' : 'xt xx'; sp.setAttribute(b.id != null ? 'data-term' : 'data-xt', b.id != null ? b.id : b.x);
@@ -2669,7 +2707,7 @@
       if (WAY !== way || location.hash !== at0) return;
       var pk = got[0], sys = SP.sys, me = { base: base, cid: cid, course: C.id };
       dropLeave();
-      document.body.classList.add('in-player', 'in-les'); barColor();
+      document.body.classList.add('in-player', 'in-les');
       GL.pk = pk; GL.cid = cid; GL.xt = got[1]; GL.open = false; if (GL.sel && !glTerm(GL.sel)) GL.sel = null;
       LES = me;                                   /* before it is drawn: the glossary asks whether a lesson is open */
       Object.assign(me, got[3].open(APP, {
@@ -2679,7 +2717,7 @@
         href: function (k, n) { return stageHref(ch, k, n); }, rec: rec, missed: function (k) { return missed(rec(k)); },
         opened: function () { var p = progress(state(), ch); return !!openSeen()[cid] || p.done > 0 || p.started; },
         closed: function () { return progress(state(), ch).passed; },
-        glossary: glHtml, words: glBody, closeWords: function () { if (GL.open) glClose(); }, tipOf: tipOf,
+        glossary: glHtml, closeWords: function () { if (GL.open) glClose(); }, tipOf: tipOf,
         mark: function (el, seen) { markTerms(el, pk, GL.xt, cid, seen); },
         media: function () { return mdStrip(ch); },
         views: readView(), paper: paper,
@@ -3273,9 +3311,10 @@
      [Apollo adaptation] the in-person system of Apollo. */
   var TZ = 'Asia/Jerusalem', TODAY = { at: 0, cal: null, att: null };
   var BREAK = /^\s*(הפסקה|הפסקת|ארוחת|ארוחה|צהריים|זמן פנוי)/;
-  function fmtT(ms, o) { o.timeZone = TZ; return new Intl.DateTimeFormat('he-IL', o).format(ms); }
+  var CLOCKS = {};                                 /* one writer for every form of a time: to make one costs far more than to use it, and a week of the schedule writes hundreds */
+  function fmtT(ms, o, l) { var k = (l || '') + JSON.stringify(o); return (CLOCKS[k] || (CLOCKS[k] = new Intl.DateTimeFormat(l || 'he-IL', Object.assign({ timeZone: TZ }, o)))).format(ms); }
   function hm(ms) { return fmtT(ms, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); }
-  function dayOf(ms) { return new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(ms); }
+  function dayOf(ms) { return fmtT(ms, {}, 'en-CA'); }
   function whenOf(ms) {
     var d = dayOf(ms), now = Date.now();
     if (d === dayOf(now)) return 'היום ב-' + hm(ms);

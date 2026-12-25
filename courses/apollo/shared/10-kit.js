@@ -34,8 +34,7 @@
   K.clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
   K.narrow = function () { return !Campus.flat() && (window.innerWidth || 1000) < 560; };   // a phone-width page: a few figures then ask for a taller canvas. Above the text of a lesson the place is low (Campus.flat), and they keep their wide form
   K.wrap = function (l) { return ((l + 180) % 360 + 360) % 360 - 180; };
-  var FMT = {};                /* one for every number of digits: a picture writes many numbers in every frame, and making the writer costs far more than using it */
-  K.fmt = function (n, d) { d = d || 0; return (FMT[d] || (FMT[d] = new Intl.NumberFormat('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }))).format(n); };
+  K.fmt = Campus.number;       /* 35,786.5: d digits after the point */
   /* Duration in words, for readouts: minutes up to three hours, hours and minutes above. */
   K.dur = function (sec) {
     if (sec < 3 * 3600) return K.fmt(sec / 60, 1) + ' דקות';

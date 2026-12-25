@@ -86,7 +86,7 @@
   };
 
   /* ---- small drawing helpers ---- */
-  K.fmt = function (n, d) { return n.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
+  K.fmt = function (n, d) { return Campus.number(n, d); };
   /* Duration in words, for readouts: minutes up to three hours, hours and minutes above. */
   K.dur = function (sec) {
     if (sec < 3 * 3600) return K.fmt(sec / 60, 1) + ' דקות';

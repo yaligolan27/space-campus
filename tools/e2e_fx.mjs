@@ -331,7 +331,8 @@ if (want(8)) {
    on the small one. far: how far the edges of what is seen, and of the photograph itself, are from it */
 if (want(8)) {
   const small = '.les-scene>.les-open', v = await open(bare), p = v.page;
-  const ways = async () => (await moving(p, '.les-zoom, .zm-i')).sort().join(), press = (q) => p.locator(q).click(), shown = () => p.locator('.les-zoom').isVisible();
+  const ways = async () => (await moving(p, '.les-zoom, .zm-i')).sort().join(), shown = () => p.locator('.les-zoom').isVisible();
+  const press = async (q) => { await p.locator(q).click(); if (q === small) await p.waitForSelector('.les-zoom img', { state: 'attached', timeout: 5000 }); };      /* the browser may read the photograph from its files again, and then it comes a moment after the press */
   const at = (t) => p.evaluate(([q, t]) => {
     const z = document.querySelector('.les-zoom'), i = z.querySelector('img'), s = document.querySelector(q), a = s.getBoundingClientRect(), b = i.getBoundingClientRect(), l = document.getAnimations().filter((x) => x.effect.target.closest('.les-zoom'));
     if (t != null) l.forEach((x) => { x.pause(); x.currentTime = t; });
@@ -352,7 +353,7 @@ if (want(8)) {
   await press(small); await tick(p, 80); await p.evaluate(() => { document.querySelector('.zm-x').click(); }); await press(small); await tick(p, 900); const h = await at();
   check('and pressed again on its way back it opens', await shown() && h.clip.every((n) => !n), J(h));
   await p.keyboard.press('Escape'); await tick(p, 40); check('with a key it is simply gone', !(await shown()));
-  await p.focus(small); await p.keyboard.press('Enter'); await tick(p, 40); check('and simply there', await shown() && !(await ways()), await ways());
+  await p.focus(small); await p.keyboard.press('Enter'); await p.waitForSelector('.les-zoom img', { state: 'attached', timeout: 5000 }); await tick(p, 40); check('and simply there', await shown() && !(await ways()), await ways());
   check('no errors', !v.errors.length, v.errors.join(' | '));
   await v.ctx.close();
   const w = await open(bare, { still: true }), q = w.page; await q.waitForSelector(READ, { state: 'attached', timeout: 15000 }); await q.locator(small).waitFor(); await tick(q, 600);
@@ -375,7 +376,9 @@ if (want(8)) for (const r of ['page', 'article']) {
   await p.locator('.les-shut').click(); const d = await now('.shrunk .flies'); check(w + 'closed, it sets out from there', d.n === 1 && same(c, d), J([c, d]));
   await tick(p, 1100); const e = await at(); check(w + 'and stands where it stood', same(a, e) && !e.n && !e.on, J([a, e]));
   await p.keyboard.press('Shift'); await p.mouse.move(5, 5); await p.mouse.down(); await p.mouse.up(); await tick(p, 60); const l = await moving(p, '.les-page, .les-col, .les-front, .les-stage, .les-fig *'); check(w + 'and nothing of it comes again after a key and a press', !l.length, l.join());
-  await f.locator('figure.on .dk-open').first().focus(); await p.keyboard.press('Enter'); await p.waitForSelector('.les-page.full'); const g = await at(); check(w + 'with a key it is simply there', !g.n && !g.on && Math.abs(g.w - c.w) < 2, J([c, g]));
+  await f.locator('figure.on .dk-open').first().focus(); await p.keyboard.press('Enter'); await p.waitForSelector('.les-page.full');
+  let g = await at(), ran = g.n || g.on; for (let i = 0; i < 40 && Math.abs(g.w - c.w) >= 2; i++) { await tick(p, 50); g = await at(); ran = ran || g.n || g.on; }      /* the drawing takes the new width in its own frame, a moment after the page */
+  check(w + 'with a key it is simply there', !ran && Math.abs(g.w - c.w) < 2, J([c, g]));
   check(w + 'no errors', !v.errors.length, v.errors.join(' | ')); await v.ctx.close();
 }
 
