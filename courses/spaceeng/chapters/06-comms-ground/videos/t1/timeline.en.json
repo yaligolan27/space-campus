@@ -4,595 +4,985 @@
  "h": 720,
  "lang": "en",
  "screen": "he",
- "duration": 239.804,
- "voice": "Microsoft neural voice en-US-AndrewMultilingualNeural (Edge read-aloud)",
+ "duration": 417.084,
+ "voice": "VoxCPM2 (OpenBMB, Apache-2.0), a narrator made from a description in words",
  "rows": [
   {
-   "id": "o1",
+   "id": "s0",
    "t": 0.7,
-   "d": 11.949,
-   "off": 0.108,
-   "file": "o1-e1d530d4bc.mp3",
+   "d": 25.88,
+   "off": 0,
+   "file": "s0-en-ef8478-6a86153a-7.wav",
    "cues": {
-    "four": 5.377,
-    "first": 8.308,
-    "pictures": 10.377
+    "row": 8.74,
+    "wire": 12.344,
+    "wave": 17.162,
+    "write": 20.568,
+    "much": 24.563
    },
-   "say": "July, nineteen sixty-five. A small spacecraft, Mariner Four, flies past Mars. It is the first one to succeed. It takes twenty-two pictures, and flies on.",
-   "cap": "יולי 1965. חללית קטנה, Mariner 4, חולפת ליד מאדים. היא הראשונה שמצליחה. היא מצלמת 22 תמונות, וממשיכה הלאה."
+   "say": "Topic one: how a wave carries information. The pictures of our satellite are already a long row of zeros and ones. But there is no wire between the satellite and the ground. There is only a radio wave. In this film we will see how to write zeros and ones on a wave, and what limits how much one wave can carry.",
+   "cap": "נושא 1: איך גל נושא מידע. התמונות של הלוויין שלנו כבר שמורות כשורה ארוכה של אפסים ואחדות. אבל אין חוט בין הלוויין לקרקע. יש רק גל רדיו. בסרטון הזה נראה איך כותבים אפסים ואחדות על גל, ומה קובע כמה מידע גל אחד יכול לשאת."
   },
   {
-   "id": "o2",
-   "t": 14.149,
-   "d": 7.755,
-   "off": 0.108,
-   "file": "o2-dc902674cf.mp3",
+   "id": "s1",
+   "t": 27.58,
+   "d": 19.58,
+   "off": 0,
+   "file": "s1-en-ef8478-8ad029fc-7.wav",
    "cues": {
-    "picture": 16.851,
-    "printer": 18.907,
-    "numbers": 21.192
+    "one": 30.7,
+    "two": 35.25,
+    "three": 37.97,
+    "four": 42.85
    },
-   "say": "Now everybody is waiting for a picture. But no picture arrives. What comes out of the printer is paper, covered with numbers.",
-   "cap": "עכשיו כולם מחכים לתמונה. אבל לא מגיעה תמונה. מה שיוצא מהמדפסת הוא נייר, מכוסה במספרים."
-  },
-  {
-   "id": "o3",
-   "t": 23.404,
-   "d": 14.839,
-   "off": 0.121,
-   "file": "o3-1e8dda5083.mp3",
-   "cues": {
-    "hours": 24.775,
-    "cut": 29.345,
-    "staple": 31.173,
-    "pastels": 33.109,
-    "one": 36.899
-   },
-   "say": "The computers will need hours to turn them into a picture, and the engineers cannot wait. They cut the paper into strips, and staple them to a wall. They buy pastels in an art shop. And they colour the numbers, one by one, by hand.",
-   "cap": "המחשבים יצטרכו שעות כדי להפוך אותם לתמונה, והמהנדסים לא מסוגלים לחכות. הם גוזרים את הנייר לרצועות, ומצמידים אותן לקיר. קונים גירי פסטל בחנות לציוד אמנות. וצובעים את המספרים, אחד אחד, ביד."
-  },
-  {
-   "id": "o4",
-   "t": 39.643,
-   "d": 6.102,
-   "off": 0.094,
-   "file": "o4-c790e59158.mp3",
-   "cues": {
-    "is": 39.979,
-    "mars": 41.242
-   },
-   "say": "And there it is. The edge of Mars. The first picture of another planet, taken from close by.",
-   "cap": "והנה היא. השוליים של מאדים. התמונה הראשונה של כוכב לכת אחר, שצולמה מקרוב."
-  },
-  {
-   "id": "q1",
-   "t": 47.945,
-   "d": 6.398,
-   "off": 0.108,
-   "file": "q1-1cbdb3cb23.mp3",
-   "cues": {
-    "wire": 50.203,
-    "how": 52.744
-   },
-   "say": "Between Mars and that wall, there was no wire. There was only a wave. So how does a wave carry a picture?",
-   "cap": "בין מאדים לקיר הזה לא היה חוט. היה רק גל. אז איך גל נושא תמונה?"
+   "say": "There are four parts. First, we choose a wave that passes through the air. Then we write bits on it. After that, we see how much room the broadcast takes. And finally, we check that there is time for all the pictures.",
+   "cap": "בסרטון יש ארבעה חלקים. קודם בוחרים גל שעובר את האוויר. אחר כך כותבים עליו ביטים. אחרי זה רואים כמה מקום השידור תופס. ולבסוף בודקים אם יש זמן לכל התמונות."
   },
   {
    "id": "a1",
-   "t": 56.943,
-   "d": 15.524,
-   "off": 0.108,
-   "file": "a1-df0fe00b17.mp3",
+   "t": 48.36,
+   "d": 22.585,
+   "off": 0,
+   "file": "a1-en-ef8478-d11f9e62-7.wav",
    "cues": {
-    "enough": 59.282,
-    "down": 63.448,
-    "stronger": 66.567,
-    "year": 68.932,
-    "here": 72.064
+    "same": 50.298,
+    "diff": 54.736,
+    "freq": 60.201,
+    "up": 62.381,
+    "metre": 65.072,
+    "mm": 69.205
    },
-   "say": "It is easy to think that a strong wave is enough. So here is one, from our own satellite. Up and down, eight billion times in a second. We can make it stronger. We can let it run for a whole year. It will say only one thing: I am here.",
-   "cap": "קל לחשוב שמספיק גל חזק. אז הנה אחד, מהלוויין שלנו. למעלה ולמטה, שמונה מיליארד פעם בשנייה. אפשר לחזק אותו. אפשר לתת לו לרוץ שנה שלמה. הוא יגיד רק דבר אחד: אני כאן."
+   "say": "Radio and light are the same thing: waves that move at the speed of light. The difference is how many of them pass in one second. This number is called the frequency. When it goes up, each wave is shorter: from metres, in radio, to less than a thousandth of a millimetre, in light.",
+   "cap": "רדיו ואור הם אותו דבר: גלים שנעים במהירות האור. ההבדל הוא כמה גלים חולפים בכל שנייה. למספר הזה קוראים תדר. כשהתדר עולה, כל גל מתקצר: ממטרים ברדיו, ועד פחות מאלפית המילימטר באור."
   },
   {
    "id": "a2",
-   "t": 73.767,
-   "d": 4.57,
-   "off": 0.108,
-   "file": "a2-6d52c93fe1.mp3",
+   "t": 72.145,
+   "d": 32.565,
+   "off": 0,
+   "file": "a2-en-ef8478-1c72d30b-7.wav",
    "cues": {
-    "carrier": 74.547,
-    "empty": 77.84
+    "reach": 74.485,
+    "layer": 80.785,
+    "oxygen": 88.935,
+    "vapor": 94.895,
+    "windows": 98.535,
+    "wide": 101.185,
+    "narrow": 103.415
    },
-   "say": "Engineers call it a carrier. It can carry a message. But now, it is empty.",
-   "cap": "המהנדסים קוראים לו גל נושא. הוא יכול לשאת הודעה. אבל עכשיו הוא ריק."
+   "say": "But not every wave can reach the ground. On its way there is air. Very long waves hit a layer with an electric charge, high above us, and go back to space. At sixty gigahertz, the oxygen swallows almost the whole wave. At higher frequencies, water vapor does the same. So only two windows stay open: a wide one for radio, and a narrow one for light.",
+   "cap": "אבל לא כל גל מגיע לקרקע. בדרך יש אוויר. גלים ארוכים מאוד פוגעים בשכבה טעונה בחשמל, גבוה מעלינו, וחוזרים לחלל. בתדר של 60 ג'יגה-הרץ החמצן בולע כמעט את כל הגל. בתדרים גבוהים יותר אדי המים עושים אותו דבר. נשארים רק שני חלונות פתוחים: חלון רחב לרדיו, וחלון צר לאור."
+  },
+  {
+   "id": "a3",
+   "t": 106.11,
+   "d": 20.655,
+   "off": 0,
+   "file": "a3-en-ef8478-100e2642-7.wav",
+   "cues": {
+    "lot": 108.17,
+    "cloud": 111.0,
+    "through": 114.38,
+    "ours": 118.45,
+    "cm": 125.17
+   },
+   "say": "Light could carry a lot of information. But one cloud is enough to stop it. Radio goes through the clouds. So our satellite sends radio: eight point two billion waves in a second, each of them three point seven centimetres long.",
+   "cap": "אור יכול לשאת המון מידע. אבל ענן אחד מספיק כדי לעצור אותו. רדיו עובר דרך העננים. לכן הלוויין שלנו משדר ברדיו: 8.2 מיליארד גלים בשנייה, וכל אחד מהם באורך 3.7 ס\"מ."
   },
   {
    "id": "b1",
-   "t": 80.337,
-   "d": 16.599,
-   "off": 0.108,
-   "file": "b1-223b77c77e.mp3",
+   "t": 130.365,
+   "d": 22.28,
+   "off": 0,
+   "file": "b1-en-ef8478-41bd0f07-7.wav",
    "cues": {
-    "change": 82.568,
-    "up": 87.017,
-    "down": 90.176,
-    "talking": 96.372
+    "here": 135.751,
+    "aah": 141.109,
+    "words": 145.855,
+    "change": 149.722
    },
-   "say": "To say something, the wave must change. So we agree on two shapes. A piece of wave that goes up first, means zero. A piece that goes down first, means one. Now look at the same wave, with the same power. It is talking.",
-   "cap": "כדי לומר משהו, הגל חייב להשתנות. אז מסכימים על שתי צורות. קטע של גל שעולה קודם אומר אפס. קטע שיורד קודם אומר אחד. עכשיו הסתכלו על אותו גל, באותה עוצמה. הוא מדבר."
+   "say": "Now we have a wave. But a wave that never changes says only one thing: I am here. It is like a person who says ah, and never stops. We hear a voice, but there are no words. To say something, the voice must change. And so must the wave.",
+   "cap": "עכשיו יש לנו גל. אבל גל שלא משתנה אומר רק דבר אחד: אני כאן. זה כמו אדם שאומר \"אההה\", ולא מפסיק. שומעים קול, אבל אין מילים. כדי לומר משהו, הקול חייב להשתנות. וגם הגל."
   },
   {
    "id": "b2",
-   "t": 98.736,
-   "d": 9.247,
-   "off": 0.108,
-   "file": "b2-354f74ad4f.mp3",
+   "t": 153.845,
+   "d": 26.285,
+   "off": 0,
+   "file": "b2-en-ef8478-bf1804b8-7.wav",
    "cues": {
-    "four": 101.572,
-    "bits": 104.677,
-    "speaks": 107.245
+    "shapes": 156.785,
+    "zero": 158.405,
+    "flip": 161.495,
+    "compare": 168.195,
+    "symbol": 177.035,
+    "speak": 179.475
    },
-   "say": "And two shapes are only the beginning. With four, every piece of the wave says two bits at once. That is how our satellite speaks.",
-   "cap": "ושתי צורות הן רק ההתחלה. עם ארבע, כל קטע של הגל אומר שני ביטים בבת אחת. כך מדבר הלוויין שלנו."
+   "say": "So we agree with the station on two shapes. An ordinary wave means zero. A flipped wave means one. The receiver knows what an ordinary wave looks like, so it only compares. The same? Zero. Flipped? One. Each piece of the wave like this is called a symbol. And now the wave can speak.",
+   "cap": "לכן מסכימים עם התחנה על שתי צורות. גל רגיל אומר 0. גל הפוך אומר 1. המקלט יודע איך נראה גל רגיל, ורק משווה. אותו דבר? 0. הפוך? 1. לכל קטע כזה של הגל קוראים סמל. ועכשיו הגל מדבר."
+  },
+  {
+   "id": "b3",
+   "t": 181.53,
+   "d": 29.435,
+   "off": 0,
+   "file": "b3-en-ef8478-d0554e5e-7.wav",
+   "cues": {
+    "word": 184.27,
+    "four": 189.0,
+    "half": 194.03,
+    "eight": 197.05,
+    "thousand": 200.48,
+    "alike": 204.03,
+    "ours": 210.04
+   },
+   "say": "With two shapes, this word takes twenty-four symbols. But we can agree on four shapes. Then every symbol says two bits, and half of the symbols are enough. With eight shapes, a third. So why not a thousand shapes? Because they look almost the same, and a little noise would confuse the receiver. Our satellite uses four.",
+   "cap": "בשתי צורות, המילה הזו דורשת 24 סמלים. אבל אפשר להסכים על ארבע צורות. אז כל סמל אומר שני ביטים, ומספיקים חצי מהסמלים. בשמונה צורות, שליש. אז למה לא אלף צורות? כי הן נראות כמעט אותו דבר, ורעש קטן היה מבלבל את המקלט. הלוויין שלנו משתמש בארבע."
+  },
+  {
+   "id": "b4",
+   "t": 214.965,
+   "d": 23.21,
+   "off": 0,
+   "file": "b4-en-ef8478-5a79c07d-7.wav",
+   "cues": {
+    "mars": 218.365,
+    "mariner": 223.895,
+    "numbers": 225.175,
+    "colour": 231.085,
+    "planet": 236.045
+   },
+   "say": "This is how the first close picture of Mars came home. In nineteen sixty-five, the spacecraft Mariner Four sent only numbers. The engineers could not wait for the computer. So they coloured the numbers by hand, one by one. And the edge of a planet appeared on the wall.",
+   "cap": "כך הגיע לכדור הארץ הצילום הראשון של מאדים מקרוב. ב-1965 החללית Mariner 4 שלחה רק מספרים. המהנדסים לא יכלו לחכות למחשב. לכן הם צבעו את המספרים ביד, אחד אחד. ועל הקיר הופיע הקצה של כוכב לכת."
   },
   {
    "id": "c1",
-   "t": 110.184,
-   "d": 22.581,
-   "off": 0.121,
-   "file": "c1-3d1c392181.mp3",
+   "t": 239.775,
+   "d": 25.67,
+   "off": 0,
+   "file": "c1-en-ef8478-c25492ea-7.wav",
    "cues": {
-    "trip": 111.837,
-    "bounce": 116.676,
-    "swallowed": 119.082,
-    "light": 125.52,
-    "radio": 130.09,
-    "clouds": 132.039
+    "faster": 241.895,
+    "price": 246.705,
+    "single": 251.025,
+    "spreads": 255.455,
+    "wider": 260.795,
+    "bw": 264.535
    },
-   "say": "But not every wave can make the trip. Between the satellite and the ground there is air. The longest waves bounce back to space. Others are swallowed, by oxygen, and by water. Two windows stay open. A narrow one, for light, and every cloud closes it. And a wide one, for radio. Ours goes right through the clouds.",
-   "cap": "אבל לא כל גל יכול לעשות את הדרך. בין הלוויין לקרקע יש אוויר. הגלים הארוכים ביותר חוזרים לחלל. אחרים נבלעים, בחמצן ובמים. שני חלונות נשארים פתוחים. אחד צר, לאור, וכל ענן סוגר אותו. ואחד רחב, לרדיו. הגל שלנו עובר ישר דרך העננים."
+   "say": "So can we change the wave faster, and send more? Yes, but it has a price. A wave that never changes takes one exact frequency. When it starts to change, it spreads to the frequencies around it. The faster it changes, the wider it gets. The room it takes is called bandwidth.",
+   "cap": "אז אפשר לשנות את הגל מהר יותר, ולשלוח יותר? כן, אבל יש לזה מחיר. גל שלא משתנה תופס תדר אחד מדויק. כשהוא מתחיל להשתנות, הוא נפרש גם על התדרים שלידו. ככל שהוא משתנה מהר יותר, הוא תופס יותר מקום. למקום הזה קוראים רוחב פס."
   },
   {
-   "id": "n1",
-   "t": 134.764,
-   "d": 23.804,
-   "off": 0.108,
-   "file": "n1-e5efa709fe.mp3",
+   "id": "c2",
+   "t": 266.845,
+   "d": 26.425,
+   "off": 0,
+   "file": "c2-en-ef8478-bf5e7581-7.wav",
    "cues": {
-    "wide": 137.99,
-    "dots": 142.345,
-    "colours": 146.256,
-    "billion": 149.133,
-    "third": 151.35,
-    "second": 154.912,
-    "six": 157.547
+    "ours": 268.025,
+    "green": 273.665,
+    "twice": 280.825,
+    "neighbours": 284.205,
+    "dishes": 286.745,
+    "drown": 292.345
    },
-   "say": "Now let us send one real picture. Sixty kilometres wide, and sixty long. A hundred and forty-four million dots. Four colours in every dot, and twelve bits for every colour. Almost seven billion bits. We squeeze them to a third. And the wave carries four hundred million in a second. The whole picture is on the ground in six seconds.",
-   "cap": "עכשיו נשלח תמונה אחת אמיתית. רוחב 60 קילומטר, ואורך 60. 144 מיליון נקודות. ארבעה צבעים בכל נקודה, ו-12 ביטים לכל צבע. כמעט 7 מיליארד ביטים. דוחסים אותם לשליש. והגל נושא 400 מיליון בשנייה. התמונה כולה על הקרקע בשש שניות."
+   "say": "This is our satellite: two hundred and twenty-nine million symbols in a second. The green area is the room for observation satellites, and we fit inside it. Now let's go twice as fast. We enter the room of our neighbours. Here, giant dishes listen to spacecraft far away in the solar system, and our broadcast would drown them out.",
+   "cap": "זה הלוויין שלנו: 229 מיליון סמלים בשנייה. השטח הירוק הוא המקום של לווייני התצפית, ואנחנו נכנסים בו. עכשיו נשדר מהר פי שניים. נכנסנו למקום של השכנים. כאן, צלחות ענק מקשיבות לחלליות רחוקות במערכת השמש, והשידור שלנו היה מחריש אותן."
   },
   {
    "id": "d1",
-   "t": 161.168,
-   "d": 18.239,
-   "off": 0.108,
-   "file": "d1-5d59644c08.mp3",
+   "t": 296.87,
+   "d": 20.585,
+   "off": 0,
+   "file": "d1-en-ef8478-def1ffe1-7.wav",
    "cues": {
-    "faster": 162.19,
-    "spreads": 165.59,
-    "neighbours": 169.878,
-    "solar": 175.778,
-    "cover": 178.776
+    "pics": 299.65,
+    "billion": 305.12,
+    "million": 308.25,
+    "long": 311.83,
+    "ten": 316.87
    },
-   "say": "We cannot simply go faster. When a wave changes faster, it spreads. It takes more room among the other waves. And there are neighbours. Right beside us, giant dishes are listening to spacecraft at the edge of the solar system. If we are too wide, we drown them.",
-   "cap": "אי אפשר פשוט להאיץ. כשגל משתנה מהר יותר, הוא מתרחב. הוא תופס יותר מקום בין הגלים האחרים. ויש שכנים. ממש לידנו, צלחות ענק מקשיבות לחלליות בקצה מערכת השמש. אם נהיה רחבים מדי, נחריש אותן."
+   "say": "So is there enough time for all the pictures? In one orbit, the camera makes almost seven hundred billion bits. We send four hundred million in a second. So it takes twenty-nine minutes. But the satellite passes over our station in less than ten.",
+   "cap": "אז יש מספיק זמן לכל התמונות? בהקפה אחת המצלמה מייצרת כמעט 700 מיליארד ביטים. אנחנו משדרים 400 מיליון בשנייה. לכן השידור נמשך 29 דקות. אבל הלוויין חולף מעל התחנה שלנו בפחות מעשר."
   },
   {
-   "id": "e1",
-   "t": 181.407,
-   "d": 18.589,
-   "off": 0.108,
-   "file": "e1-d1e1bc1c5c.mp3",
+   "id": "d2",
+   "t": 318.855,
+   "d": 27.085,
+   "off": 0,
+   "file": "d2-en-ef8478-83fb97b7-7.wav",
    "cues": {
-    "wall": 182.375,
-    "each": 188.087,
-    "eight": 192.819,
-    "hours": 195.144,
-    "colour": 199.472
+    "less": 322.835,
+    "fields": 324.735,
+    "beside": 328.605,
+    "first": 330.905,
+    "diff": 334.665,
+    "comp": 336.545,
+    "same": 341.795,
+    "fits": 345.175
    },
-   "say": "And now, back to that wall. Every picture of Mariner Four was two hundred lines, with two hundred dots in each. A number for every dot. The wave brought them home at eight bits in a second. More than eight hours, for one picture. And then somebody gave every number a colour.",
-   "cap": "ועכשיו, בחזרה לקיר ההוא. כל תמונה של Mariner 4 הייתה 200 שורות, ו-200 נקודות בכל שורה. מספר לכל נקודה. הגל הביא אותם הביתה בקצב של שמונה ביטים בשנייה. יותר משמונה שעות, לתמונה אחת. ואז מישהו נתן לכל מספר צבע."
+   "say": "We cannot send faster, so we send less. Look at the fields. One pixel is almost the same as the pixel beside it. So we send the first one, and then only how much the next one is different. This is called compression. With a third of the bits, the picture looks almost the same, and everything fits into less than ten minutes.",
+   "cap": "אי אפשר לשדר מהר יותר, אז שולחים פחות. הסתכלו על השדות. פיקסל אחד כמעט זהה לפיקסל שלידו. לכן שולחים את הראשון, ואחריו רק כמה הבא שונה ממנו. לזה קוראים דחיסה. עם שליש מהביטים, התמונה נראית כמעט אותו דבר, והכול נכנס בפחות מעשר דקות."
   },
   {
-   "id": "e2",
-   "t": 201.996,
-   "d": 9.073,
-   "off": 0.108,
-   "file": "e2-0237561cb8.mp3",
+   "id": "d3",
+   "t": 347.14,
+   "d": 13.965,
+   "off": 0,
+   "file": "d3-en-ef8478-81e30fba-7.wav",
    "cues": {
-    "changes": 205.249,
-    "planets": 208.448,
-    "since": 210.343
+    "press": 347.9,
+    "lines": 350.91,
+    "small": 356.52,
+    "here": 359.25
    },
-   "say": "So a wave does not carry a picture. It carries changes. And this is how every picture of the planets has come home, ever since.",
-   "cap": "אז גל לא נושא תמונה. הוא נושא שינויים. וכך הגיעה הביתה כל תמונה של כוכבי הלכת, מאז ועד היום."
+   "say": "And if we press harder? The thin irrigation lines disappear. But we launched a camera to see exactly such small things. So we stop here, at a third.",
+   "cap": "ואם דוחסים עוד? קווי ההשקיה הדקים נעלמים. אבל את המצלמה שיגרנו בדיוק כדי לראות פרטים קטנים כאלה. לכן עוצרים כאן, בשליש."
   },
   {
-   "id": "t1",
-   "t": 213.469,
-   "d": 5.968,
-   "off": 0.188,
-   "file": "t1-85379ebed0.mp3",
+   "id": "r1",
+   "t": 364.705,
+   "d": 22.235,
+   "off": 0,
+   "file": "r1-en-ef8478-dfa73bf1-7.wav",
    "cues": {
-    "one": 215.149
+    "one": 368.171,
+    "two": 371.766,
+    "three": 376.74,
+    "four": 381.79
    },
-   "say": "Three things to take with you. A steady wave says nothing. Every change in it is a message.",
-   "cap": "שלושה דברים לקחת. גל קבוע לא אומר כלום. כל שינוי בו הוא הודעה."
+   "say": "Let's go over it once more. Radio reaches the ground, even through clouds. We agree on shapes of the wave, and each shape says bits. A faster broadcast takes more room, and the room is limited. So first we compress the pictures, and all of them arrive in time.",
+   "cap": "נסכם. רדיו מגיע לקרקע גם דרך עננים. מסכימים על צורות של הגל, וכל צורה אומרת ביטים. שידור מהיר תופס יותר מקום, והמקום מוגבל. לכן קודם דוחסים את התמונות, וכולן מגיעות בזמן."
   },
   {
-   "id": "t2",
-   "t": 220.236,
-   "d": 6.505,
-   "off": 0.108,
-   "file": "t2-7be60220eb.mp3",
+   "id": "r2",
+   "t": 388.439,
+   "d": 26.645,
+   "off": 0,
+   "file": "r2-en-ef8478-64c9f934-40.wav",
    "cues": {
-    "two": 220.236
+    "turn": 389.379,
+    "sim": 393.299,
+    "guess": 401.479,
+    "ground": 410.239
    },
-   "say": "The air leaves a wide window for radio. Our satellite speaks inside it, through the clouds.",
-   "cap": "האוויר משאיר חלון רחב לרדיו. הלוויין שלנו מדבר בתוכו, דרך העננים."
-  },
-  {
-   "id": "t3",
-   "t": 227.542,
-   "d": 4.933,
-   "off": 0.094,
-   "file": "t3-8998ed5b72.mp3",
-   "cues": {
-    "three": 227.542
-   },
-   "say": "A faster wave takes more room. So first, we squeeze the picture.",
-   "cap": "גל מהיר יותר תופס יותר מקום. לכן קודם דוחסים את התמונה."
-  },
-  {
-   "id": "t4",
-   "t": 233.674,
-   "d": 4.53,
-   "off": 0.108,
-   "file": "t4-ba44ff1020.mp3",
-   "cues": {
-    "stops": 237.465
-   },
-   "say": "Now look for a wave that never reaches the ground, and find what stops it.",
-   "cap": "עכשיו חפשו גל שלא מגיע לקרקע בכלל, וגלו מה עוצר אותו."
+   "say": "And now it's your turn. In the first demonstration you change the frequency of the wave, and see how much of it reaches the ground. Before you start, try to guess: the wireless network at home works at two point four gigahertz. If a satellite sent this wave, how much of it would reach the ground: almost nothing, about half, or almost everything?",
+   "cap": "ועכשיו תורכם. בהדגמה הראשונה משנים את התדר של הגל, ורואים כמה ממנו מגיע לקרקע. לפני שמתחילים, נסו לנחש: הרשת האלחוטית בבית עובדת בתדר של 2.4 ג'יגה-הרץ. אם לוויין היה משדר גל כזה, כמה ממנו היה מגיע לקרקע: כמעט כלום, בערך חצי, או כמעט הכול?"
   }
  ],
  "caps": [
   [
-   0.6,
-   6.367,
+   0.62,
+   3.471,
    [
-    "יולי 1965. חללית קטנה,",
-    "Mariner 4, חולפת ליד מאדים."
+    "נושא 1: איך גל נושא מידע."
    ]
   ],
   [
-   6.367,
-   12.999,
+   3.471,
+   7.308,
    [
-    "היא הראשונה שמצליחה. היא מצלמת",
-    "22 תמונות, וממשיכה הלאה."
+    "התמונות של הלוויין שלנו כבר שמורות"
    ]
   ],
   [
-   14.049,
-   18.098,
+   7.308,
+   11.086,
    [
-    "עכשיו כולם מחכים לתמונה. אבל לא מגיעה תמונה."
+    "כשורה ארוכה של אפסים ואחדות."
    ]
   ],
   [
-   18.098,
-   22.254,
+   11.086,
+   15.744,
    [
-    "מה שיוצא מהמדפסת הוא נייר, מכוסה במספרים."
+    "אבל אין חוט בין הלוויין לקרקע."
    ]
   ],
   [
-   23.304,
-   28.897,
+   15.744,
+   17.727,
    [
-    "המחשבים יצטרכו שעות כדי להפוך אותם",
-    "לתמונה, והמהנדסים לא מסוגלים לחכות."
+    "יש רק גל רדיו."
    ]
   ],
   [
-   28.897,
-   32.797,
+   17.727,
+   22.991,
    [
-    "הם גוזרים את הנייר לרצועות,",
-    "ומצמידים אותן לקיר."
+    "בסרטון הזה נראה איך כותבים אפסים ואחדות על גל,"
    ]
   ],
   [
-   32.797,
-   38.593,
+   22.991,
+   26.93,
    [
-    "קונים גירי פסטל בחנות לציוד אמנות.",
-    "וצובעים את המספרים, אחד אחד, ביד."
+    "ומה קובע כמה מידע גל אחד יכול לשאת."
    ]
   ],
   [
-   39.543,
-   46.095,
+   27.5,
+   30.762,
    [
-    "והנה היא. השוליים של מאדים. התמונה",
-    "הראשונה של כוכב לכת אחר, שצולמה מקרוב."
+    "בסרטון יש ארבעה חלקים."
    ]
   ],
   [
-   47.845,
-   54.693,
+   30.762,
+   35.275,
    [
-    "בין מאדים לקיר הזה לא היה חוט.",
-    "היה רק גל. אז איך גל נושא תמונה?"
+    "קודם בוחרים גל שעובר את האוויר."
    ]
   ],
   [
-   56.843,
-   61.758,
+   35.275,
+   38.026,
    [
-    "קל לחשוב שמספיק גל חזק. אז",
-    "הנה אחד, מהלוויין שלנו."
+    "אחר כך כותבים עליו ביטים."
    ]
   ],
   [
-   61.758,
-   67.025,
+   38.026,
+   42.886,
    [
-    "למעלה ולמטה, שמונה מיליארד",
-    "פעם בשנייה. אפשר לחזק אותו."
+    "אחרי זה רואים כמה מקום השידור תופס."
    ]
   ],
   [
-   67.025,
-   72.817,
+   42.886,
+   47.51,
    [
-    "אפשר לתת לו לרוץ שנה שלמה.",
-    "הוא יגיד רק דבר אחד: אני כאן."
+    "ולבסוף בודקים אם יש זמן לכל התמונות."
    ]
   ],
   [
-   73.667,
-   76.9,
+   48.28,
+   54.115,
    [
-    "המהנדסים קוראים לו גל נושא.",
-    "הוא יכול לשאת הודעה."
+    "רדיו ואור הם אותו דבר: גלים שנעים במהירות האור."
    ]
   ],
   [
-   76.9,
-   78.687,
+   54.115,
+   58.299,
    [
-    "אבל עכשיו הוא ריק."
+    "ההבדל הוא כמה גלים חולפים בכל שנייה."
    ]
   ],
   [
-   80.237,
-   86.181,
+   58.299,
+   61.211,
    [
-    "כדי לומר משהו, הגל חייב להשתנות.",
-    "אז מסכימים על שתי צורות."
+    "למספר הזה קוראים תדר."
    ]
   ],
   [
-   86.181,
-   91.936,
+   61.211,
+   66.43,
    [
-    "קטע של גל שעולה קודם אומר אפס.",
-    "קטע שיורד קודם אומר אחד."
+    "כשהתדר עולה, כל גל מתקצר: ממטרים ברדיו,"
    ]
   ],
   [
-   91.936,
-   97.286,
+   66.43,
+   71.295,
    [
-    "עכשיו הסתכלו על אותו גל,",
-    "באותה עוצמה. הוא מדבר."
+    "ועד פחות מאלפית המילימטר באור."
    ]
   ],
   [
-   98.636,
-   105.557,
+   72.065,
+   75.874,
    [
-    "ושתי צורות הן רק ההתחלה. עם ארבע, כל",
-    "קטע של הגל אומר שני ביטים בבת אחת."
+    "אבל לא כל גל מגיע לקרקע."
    ]
   ],
   [
-   105.557,
-   108.334,
+   75.874,
+   77.551,
    [
-    "כך מדבר הלוויין שלנו."
+    "בדרך יש אוויר."
    ]
   ],
   [
-   110.084,
-   116.144,
+   77.551,
+   82.446,
    [
-    "אבל לא כל גל יכול לעשות את הדרך.",
-    "בין הלוויין לקרקע יש אוויר."
+    "גלים ארוכים מאוד פוגעים בשכבה טעונה בחשמל,"
    ]
   ],
   [
-   116.144,
-   122.113,
+   82.446,
+   85.626,
    [
-    "הגלים הארוכים ביותר חוזרים לחלל.",
-    "אחרים נבלעים, בחמצן ובמים."
+    "גבוה מעלינו, וחוזרים לחלל."
    ]
   ],
   [
-   122.113,
-   127.99,
+   85.626,
+   91.387,
    [
-    "שני חלונות נשארים פתוחים. אחד",
-    "צר, לאור, וכל ענן סוגר אותו."
+    "בתדר של 60 ג'יגה-הרץ החמצן בולע כמעט את כל הגל."
    ]
   ],
   [
-   127.99,
-   133.114,
+   91.387,
+   96.421,
    [
-    "ואחד רחב, לרדיו. הגל שלנו עובר ישר דרך העננים."
+    "בתדרים גבוהים יותר אדי המים עושים אותו דבר."
    ]
   ],
   [
-   134.664,
-   140.74,
+   96.421,
+   102.198,
    [
-    "עכשיו נשלח תמונה אחת אמיתית.",
-    "רוחב 60 קילומטר, ואורך 60."
+    "נשארים רק שני חלונות פתוחים: חלון רחב לרדיו,"
    ]
   ],
   [
-   140.74,
-   147.413,
+   102.198,
+   105.06,
    [
-    "144 מיליון נקודות. ארבעה צבעים",
-    "בכל נקודה, ו-12 ביטים לכל צבע."
+    "וחלון צר לאור."
    ]
   ],
   [
-   147.413,
-   154.883,
+   106.03,
+   110.594,
    [
-    "כמעט 7 מיליארד ביטים. דוחסים אותם",
-    "לשליש. והגל נושא 400 מיליון בשנייה."
+    "אור יכול לשאת המון מידע."
    ]
   ],
   [
-   154.883,
-   158.918,
+   110.594,
+   114.583,
    [
-    "התמונה כולה על הקרקע בשש שניות."
+    "אבל ענן אחד מספיק כדי לעצור אותו."
    ]
   ],
   [
-   161.068,
-   166.167,
+   114.583,
+   117.723,
    [
-    "אי אפשר פשוט להאיץ. כשגל",
-    "משתנה מהר יותר, הוא מתרחב."
+    "רדיו עובר דרך העננים."
    ]
   ],
   [
-   166.167,
-   170.909,
+   117.723,
+   120.852,
    [
-    "הוא תופס יותר מקום בין",
-    "הגלים האחרים. ויש שכנים."
+    "לכן הלוויין שלנו משדר ברדיו:"
    ]
   ],
   [
-   170.909,
-   176.187,
+   120.852,
+   127.115,
    [
-    "ממש לידנו, צלחות ענק מקשיבות",
-    "לחלליות בקצה מערכת השמש."
+    "8.2 מיליארד גלים בשנייה, וכל אחד מהם באורך 3.7 ס\"מ."
    ]
   ],
   [
-   176.187,
-   179.757,
+   130.285,
+   132.464,
    [
-    "אם נהיה רחבים מדי, נחריש אותן."
+    "עכשיו יש לנו גל."
    ]
   ],
   [
-   181.307,
-   186.938,
+   132.464,
+   138.357,
    [
-    "ועכשיו, בחזרה לקיר ההוא. כל תמונה",
-    "של Mariner 4 הייתה 200 שורות,"
+    "אבל גל שלא משתנה אומר רק דבר אחד: אני כאן."
    ]
   ],
   [
-   186.938,
-   190.529,
+   138.357,
+   143.425,
    [
-    "ו-200 נקודות בכל שורה. מספר לכל נקודה."
+    "זה כמו אדם שאומר \"אההה\", ולא מפסיק."
    ]
   ],
   [
-   190.529,
-   194.855,
+   143.425,
+   146.865,
    [
-    "הגל הביא אותם הביתה בקצב",
-    "של שמונה ביטים בשנייה."
+    "שומעים קול, אבל אין מילים."
    ]
   ],
   [
-   194.855,
-   200.346,
+   146.865,
+   151.297,
    [
-    "יותר משמונה שעות, לתמונה אחת.",
-    "ואז מישהו נתן לכל מספר צבע."
+    "כדי לומר משהו, הקול חייב להשתנות."
    ]
   ],
   [
-   201.896,
-   209.377,
+   151.297,
+   152.995,
    [
-    "אז גל לא נושא תמונה. הוא נושא שינויים.",
-    "וכך הגיעה הביתה כל תמונה של כוכבי הלכת,"
+    "וגם הגל."
    ]
   ],
   [
-   209.377,
-   211.419,
+   153.765,
+   158.259,
    [
-    "מאז ועד היום."
+    "לכן מסכימים עם התחנה על שתי צורות."
    ]
   ],
   [
-   213.369,
-   219.786,
+   158.259,
+   161.126,
    [
-    "שלושה דברים לקחת. גל קבוע לא אומר",
-    "כלום. כל שינוי בו הוא הודעה."
+    "גל רגיל אומר 0."
    ]
   ],
   [
-   220.136,
-   227.092,
+   161.126,
+   163.515,
    [
-    "האוויר משאיר חלון רחב לרדיו. הלוויין",
-    "שלנו מדבר בתוכו, דרך העננים."
+    "גל הפוך אומר 1."
    ]
   ],
   [
-   227.442,
-   232.824,
+   163.515,
+   169.443,
    [
-    "גל מהיר יותר תופס יותר מקום.",
-    "לכן קודם דוחסים את התמונה."
+    "המקלט יודע איך נראה גל רגיל, ורק משווה."
    ]
   ],
   [
-   233.574,
-   238.554,
+   169.443,
+   171.009,
    [
-    "עכשיו חפשו גל שלא מגיע לקרקע",
-    "בכלל, וגלו מה עוצר אותו."
+    "אותו דבר?"
+   ]
+  ],
+  [
+   171.009,
+   171.479,
+   [
+    "0."
+   ]
+  ],
+  [
+   171.479,
+   172.419,
+   [
+    "הפוך?"
+   ]
+  ],
+  [
+   172.419,
+   172.889,
+   [
+    "1."
+   ]
+  ],
+  [
+   172.889,
+   177.759,
+   [
+    "לכל קטע כזה של הגל קוראים סמל."
+   ]
+  ],
+  [
+   177.759,
+   180.48,
+   [
+    "ועכשיו הגל מדבר."
+   ]
+  ],
+  [
+   181.45,
+   186.169,
+   [
+    "בשתי צורות, המילה הזו דורשת 24 סמלים."
+   ]
+  ],
+  [
+   186.169,
+   189.026,
+   [
+    "אבל אפשר להסכים על ארבע צורות."
+   ]
+  ],
+  [
+   189.026,
+   195.293,
+   [
+    "אז כל סמל אומר שני ביטים, ומספיקים חצי מהסמלים."
+   ]
+  ],
+  [
+   195.293,
+   198.206,
+   [
+    "בשמונה צורות, שליש."
+   ]
+  ],
+  [
+   198.206,
+   201.082,
+   [
+    "אז למה לא אלף צורות?"
+   ]
+  ],
+  [
+   201.082,
+   204.856,
+   [
+    "כי הן נראות כמעט אותו דבר,"
+   ]
+  ],
+  [
+   204.856,
+   207.986,
+   [
+    "ורעש קטן היה מבלבל את המקלט."
+   ]
+  ],
+  [
+   207.986,
+   211.315,
+   [
+    "הלוויין שלנו משתמש בארבע."
+   ]
+  ],
+  [
+   214.885,
+   220.285,
+   [
+    "כך הגיע לכדור הארץ הצילום הראשון של מאדים מקרוב."
+   ]
+  ],
+  [
+   220.285,
+   224.737,
+   [
+    "ב-1965 החללית Mariner 4 שלחה רק מספרים."
+   ]
+  ],
+  [
+   224.737,
+   229.06,
+   [
+    "המהנדסים לא יכלו לחכות למחשב."
+   ]
+  ],
+  [
+   229.06,
+   233.524,
+   [
+    "לכן הם צבעו את המספרים ביד, אחד אחד."
+   ]
+  ],
+  [
+   233.524,
+   238.525,
+   [
+    "ועל הקיר הופיע הקצה של כוכב לכת."
+   ]
+  ],
+  [
+   239.695,
+   244.644,
+   [
+    "אז אפשר לשנות את הגל מהר יותר, ולשלוח יותר?"
+   ]
+  ],
+  [
+   244.644,
+   247.705,
+   [
+    "כן, אבל יש לזה מחיר."
+   ]
+  ],
+  [
+   247.705,
+   252.422,
+   [
+    "גל שלא משתנה תופס תדר אחד מדויק."
+   ]
+  ],
+  [
+   252.422,
+   257.946,
+   [
+    "כשהוא מתחיל להשתנות, הוא נפרש גם על התדרים שלידו."
+   ]
+  ],
+  [
+   257.946,
+   262.642,
+   [
+    "ככל שהוא משתנה מהר יותר, הוא תופס יותר מקום."
+   ]
+  ],
+  [
+   262.642,
+   265.795,
+   [
+    "למקום הזה קוראים רוחב פס."
+   ]
+  ],
+  [
+   266.765,
+   272.033,
+   [
+    "זה הלוויין שלנו: 229 מיליון סמלים בשנייה."
+   ]
+  ],
+  [
+   272.033,
+   276.364,
+   [
+    "השטח הירוק הוא המקום של לווייני התצפית,"
+   ]
+  ],
+  [
+   276.364,
+   278.384,
+   [
+    "ואנחנו נכנסים בו."
+   ]
+  ],
+  [
+   278.384,
+   281.294,
+   [
+    "עכשיו נשדר מהר פי שניים."
+   ]
+  ],
+  [
+   281.294,
+   284.633,
+   [
+    "נכנסנו למקום של השכנים."
+   ]
+  ],
+  [
+   284.633,
+   290.512,
+   [
+    "כאן, צלחות ענק מקשיבות לחלליות רחוקות במערכת השמש,"
+   ]
+  ],
+  [
+   290.512,
+   293.62,
+   [
+    "והשידור שלנו היה מחריש אותן."
+   ]
+  ],
+  [
+   296.79,
+   301.096,
+   [
+    "אז יש מספיק זמן לכל התמונות?"
+   ]
+  ],
+  [
+   301.096,
+   306.627,
+   [
+    "בהקפה אחת המצלמה מייצרת כמעט 700 מיליארד ביטים."
+   ]
+  ],
+  [
+   306.627,
+   309.594,
+   [
+    "אנחנו משדרים 400 מיליון בשנייה."
+   ]
+  ],
+  [
+   309.594,
+   312.023,
+   [
+    "לכן השידור נמשך 29 דקות."
+   ]
+  ],
+  [
+   312.023,
+   317.805,
+   [
+    "אבל הלוויין חולף מעל התחנה שלנו בפחות מעשר."
+   ]
+  ],
+  [
+   318.775,
+   323.586,
+   [
+    "אי אפשר לשדר מהר יותר, אז שולחים פחות."
+   ]
+  ],
+  [
+   323.586,
+   325.593,
+   [
+    "הסתכלו על השדות."
+   ]
+  ],
+  [
+   325.593,
+   329.401,
+   [
+    "פיקסל אחד כמעט זהה לפיקסל שלידו."
+   ]
+  ],
+  [
+   329.401,
+   335.61,
+   [
+    "לכן שולחים את הראשון, ואחריו רק כמה הבא שונה ממנו."
+   ]
+  ],
+  [
+   335.61,
+   337.465,
+   [
+    "לזה קוראים דחיסה."
+   ]
+  ],
+  [
+   337.465,
+   342.877,
+   [
+    "עם שליש מהביטים, התמונה נראית כמעט אותו דבר,"
+   ]
+  ],
+  [
+   342.877,
+   346.29,
+   [
+    "והכול נכנס בפחות מעשר דקות."
+   ]
+  ],
+  [
+   347.06,
+   348.605,
+   [
+    "ואם דוחסים עוד?"
+   ]
+  ],
+  [
+   348.605,
+   351.82,
+   [
+    "קווי ההשקיה הדקים נעלמים."
+   ]
+  ],
+  [
+   351.82,
+   355.23,
+   [
+    "אבל את המצלמה שיגרנו בדיוק כדי"
+   ]
+  ],
+  [
+   355.23,
+   357.983,
+   [
+    "לראות פרטים קטנים כאלה."
+   ]
+  ],
+  [
+   357.983,
+   361.455,
+   [
+    "לכן עוצרים כאן, בשליש."
+   ]
+  ],
+  [
+   364.625,
+   368.211,
+   [
+    "נסכם."
+   ]
+  ],
+  [
+   368.211,
+   371.792,
+   [
+    "רדיו מגיע לקרקע גם דרך עננים."
+   ]
+  ],
+  [
+   371.792,
+   376.783,
+   [
+    "מסכימים על צורות של הגל, וכל צורה אומרת ביטים."
+   ]
+  ],
+  [
+   376.783,
+   381.82,
+   [
+    "שידור מהיר תופס יותר מקום, והמקום מוגבל."
+   ]
+  ],
+  [
+   381.82,
+   387.289,
+   [
+    "לכן קודם דוחסים את התמונות, וכולן מגיעות בזמן."
+   ]
+  ],
+  [
+   388.359,
+   390.861,
+   [
+    "ועכשיו תורכם."
+   ]
+  ],
+  [
+   390.861,
+   396.031,
+   [
+    "בהדגמה הראשונה משנים את התדר של הגל,"
+   ]
+  ],
+  [
+   396.031,
+   399.252,
+   [
+    "ורואים כמה ממנו מגיע לקרקע."
+   ]
+  ],
+  [
+   399.252,
+   401.951,
+   [
+    "לפני שמתחילים, נסו לנחש:"
+   ]
+  ],
+  [
+   401.951,
+   406.135,
+   [
+    "הרשת האלחוטית בבית עובדת בתדר של 2.4 ג'יגה-הרץ."
+   ]
+  ],
+  [
+   406.135,
+   410.868,
+   [
+    "אם לוויין היה משדר גל כזה, כמה ממנו היה מגיע לקרקע:"
+   ]
+  ],
+  [
+   410.868,
+   415.434,
+   [
+    "כמעט כלום, בערך חצי, או כמעט הכול?"
    ]
   ]
  ],
  "clips": {
+  "ocean": 330,
   "fly": 576,
   "print": 306,
-  "cut": 135,
-  "pin": 102,
-  "chalk": 294,
-  "arm": 189,
-  "pencil": 141
+  "chalk": 294
  }
 }

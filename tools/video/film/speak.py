@@ -53,6 +53,7 @@ def cardinal(n, link=""):
     if n < 100: return TENS[n // 10 - 2] + (" " + UNITS[n % 10] if n % 10 else "")
     for size, name in ((10 ** 9, "billion"), (10 ** 6, "million"), (1000, "thousand"), (100, "hundred")):
         if n >= size: rest = n % size; return f"{cardinal(n // size, link)} {name}" + (f"{link if rest < 100 else ''} {cardinal(rest, link)}" if rest else "")
+SHORT = {"ghz": "gigahertz", "mhz": "megahertz", "km": "kilometers", "cm": "centimeters", "mm": "millimeters", "kg": "kilograms", "kw": "kilowatts"}      # and units as signs
 def in_words(word, text):
     """a heard word with digits in it -> the words that were said. text: the letters of the whole text"""
     m = re.search(r"\d[\d,]*(\.\d+)?", word)
@@ -86,10 +87,10 @@ def match(text, heard, lang):
     for i, w in enumerate(want):
         l = loose(w, lang); A += l; own += [i] * len(l)
     B, at = "", []; heard = [list(h) for h in heard]
-    for i in range(len(heard) - 1, 0, -1):               # "6 ,000" is one number, and "40 %" is one word
-        if re.match(r",\d{3}|[%°]", heard[i][0]) and heard[i - 1][0][-1:].isdigit(): heard[i - 1][0] += heard[i][0]; heard[i - 1][2] = heard[i][2]; del heard[i]
+    for i in range(len(heard) - 1, 0, -1):               # "6 ,000" and "8 .2" are one number, and "40 %" is one word
+        if re.match(r",\d{3}|\.\d|[%°]", heard[i][0]) and heard[i - 1][0][-1:].isdigit(): heard[i - 1][0] += heard[i][0]; heard[i - 1][2] = heard[i][2]; del heard[i]
     for w, a, b in heard:
-        l = loose(in_words(w, A) if lang == "en" else w, lang)
+        l = loose(SHORT.get(letters(w, "en")) or in_words(w, A) if lang == "en" else w, lang)
         for k in range(len(l)): at.append(a + (b - a) * k / max(1, len(l)))
         B += l
     last = heard[-1][2] if heard else 0; blocks = [b for b in difflib.SequenceMatcher(None, A, B, autojunk=False).get_matching_blocks() if b.size]; got = {i + k: at[j + k] for i, j, n in blocks for k in range(n)}

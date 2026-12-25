@@ -1,0 +1,605 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "screen": "he",
+ "duration": 261.98,
+ "voice": "VoxCPM2 (OpenBMB, Apache-2.0), a narrator made from a description in words",
+ "rows": [
+  {
+   "id": "s0",
+   "t": 0.7,
+   "d": 24.82,
+   "off": 0,
+   "file": "s0-en-5c6fcb-799a5c75-7.wav",
+   "cues": {
+    "q1": 7.236,
+    "q2": 11.294,
+    "gal": 19.656
+   },
+   "say": "This is the end of chapter six. At the beginning we asked two questions: how do you talk to a satellite that is so far away? And what decides how much information gets through? Now we can put the answers together. Then we will go back to Galileo, and see how it was saved, although nobody could repair its antenna.",
+   "cap": "הגענו לסוף פרק 6. בתחילת הפרק שאלנו שתי שאלות: איך מדברים עם לוויין כל כך רחוק? ומה קובע כמה מידע עובר? עכשיו אפשר לחבר את התשובות. ואחר כך נחזור אל Galileo, ונבין איך הצילו את המשימה, אף שאי אפשר היה לתקן את האנטנה."
+  },
+  {
+   "id": "a1",
+   "t": 26.52,
+   "d": 32.265,
+   "off": 0,
+   "file": "a1-en-5c6fcb-40c3a8bc-7.wav",
+   "cues": {
+    "wave": 33.461,
+    "bits": 39.022,
+    "spreads": 41.612,
+    "one": 50.023,
+    "big": 55.596
+   },
+   "say": "Let's start with the first question. Between us and the satellite there is nothing but a wave. We change it again and again, and every change carries a few bits. But on the way the wave spreads out, until almost nothing of it is left. So we don't shout. The satellite sends the wave in one direction only, with a small dish. And on the ground, a very big dish catches as much of it as it can.",
+   "cap": "נתחיל בשאלה הראשונה. בינינו לבין הלוויין יש רק גל. משנים אותו שוב ושוב, וכל שינוי נושא כמה ביטים. אבל בדרך הגל מתפזר, עד שכמעט לא נשאר ממנו כלום. לכן לא צועקים. הלוויין שולח את הגל רק לכיוון אחד, עם צלחת קטנה. ועל הקרקע, צלחת גדולה מאוד אוספת ממנו כמה שאפשר."
+  },
+  {
+   "id": "a2",
+   "t": 59.985,
+   "d": 24.295,
+   "off": 0,
+   "file": "a2-en-5c6fcb-8bba815c-7.wav",
+   "cues": {
+    "billionth": 63.341,
+    "strong": 68.928,
+    "above": 73.706,
+    "stadium": 76.152,
+    "over": 83.043
+   },
+   "say": "What finally reaches the station is about a billionth of a watt. And that is enough. Because it doesn't matter how strong the signal is. What matters is how far it stands above the noise. Think of the stadium again: your friend doesn't need you to be loud. Your friend only needs to hear you over the crowd.",
+   "cap": "בסוף מגיעה לתחנה בערך מיליארדית הוואט. וזה מספיק. כי לא חשוב כמה האות חזק. חשוב כמה הוא בולט מעל הרעש. נחזור לרגע אל האצטדיון: החבר לא צריך שתדברו בקול רם. הוא רק צריך לשמוע אתכם מעל הקהל."
+  },
+  {
+   "id": "a3",
+   "t": 89.08,
+   "d": 28.13,
+   "off": 0,
+   "file": "a3-en-5c6fcb-29cde263-7.wav",
+   "cues": {
+    "rate": 96.55,
+    "time": 97.47,
+    "faster": 105.03,
+    "station": 111.82,
+    "where": 115.5
+   },
+   "say": "This also answers the second question. The amount of information depends on two things: the rate, and the time. The rate is how fast we can send. The further the signal stands above the noise, the faster we can send, and still understand every bit. The time is how many minutes a day a station can see the satellite. And that depends on where the stations stand.",
+   "cap": "מכאן באה גם התשובה לשאלה השנייה. כמות המידע תלויה בשני דברים: בקצב ובזמן. הקצב הוא כמה מהר אפשר לשדר. ככל שהאות בולט יותר מעל הרעש, אפשר לשדר מהר יותר ועדיין להבין כל ביט. והזמן הוא כמה דקות ביממה תחנה רואה את הלוויין. זה תלוי במקום שבו התחנות עומדות."
+  },
+  {
+   "id": "b1",
+   "t": 121.61,
+   "d": 19.72,
+   "off": 0,
+   "file": "b1-en-5c6fcb-9488b239-7.wav",
+   "cues": {
+    "gal": 124.35,
+    "stuck": 127.09,
+    "one": 131.8,
+    "thousand": 138.08
+   },
+   "say": "And now we can explain what happened to Galileo. Its big antenna got stuck, half closed. So it could no longer gather the wave in one direction. The transmitter had not changed, and neither had the distance. But ten thousand times less energy reached the Earth.",
+   "cap": "עכשיו אפשר להסביר מה קרה ל-Galileo. האנטנה הגדולה שלה נתקעה חצי סגורה. לכן היא כבר לא יכלה לרכז את הגל לכיוון אחד. המשדר לא השתנה, וגם המרחק לא. אבל לכדור הארץ הגיעה פי 10,000 פחות אנרגיה."
+  },
+  {
+   "id": "b2",
+   "t": 142.33,
+   "d": 14.82,
+   "off": 0,
+   "file": "b2-en-5c6fcb-49de95fb-7.wav",
+   "cues": {
+    "slowly": 147.308,
+    "picture": 155.066
+   },
+   "say": "There was only one way left to stand out above the noise: to send slowly, so that every bit gets more energy. Ten bits a second. At that rate, a single picture takes six days.",
+   "cap": "נשארה רק דרך אחת לבלוט מעל הרעש: לשדר לאט, כדי שכל ביט יקבל יותר אנרגיה. 10 ביטים בשנייה. בקצב כזה, תמונה אחת יורדת במשך 6 ימים."
+  },
+  {
+   "id": "b3",
+   "t": 158.95,
+   "d": 35.11,
+   "off": 0,
+   "file": "b3-en-5c6fcb-23188dff-7.wav",
+   "cues": {
+    "else": 163.57,
+    "fewer": 165.53,
+    "code": 172.57,
+    "ear": 182.8,
+    "multiply": 188.53,
+    "hundred": 192.03
+   },
+   "say": "Nobody could reach the antenna. So the team improved everything else. First, fewer bits: a new program on board compressed every picture before sending it. Then, a better code: with extra check bits, the ground could correct more mistakes by itself, so each bit needed less energy. And finally, a bigger ear: several giant dishes on the ground, listening together. These gains multiply. Together, they brought down a hundred times more information.",
+   "cap": "אל האנטנה אי אפשר היה להגיע. לכן הצוות שיפר את כל השאר. קודם, פחות ביטים: תוכנה חדשה בחללית דחסה כל תמונה לפני השידור. אחר כך, קוד טוב יותר: בעזרת ביטי בדיקה נוספים, על הקרקע תיקנו יותר טעויות, ולכן הספיקה פחות אנרגיה לכל ביט. ולבסוף, אוזן גדולה יותר: כמה צלחות ענק על הקרקע, שמקשיבות יחד. השיפורים מכפילים זה את זה. ביחד ירד פי 100 יותר מידע."
+  },
+  {
+   "id": "b4",
+   "t": 195.86,
+   "d": 14.995,
+   "off": 0,
+   "file": "b4-en-5c6fcb-a97b60d7-7.wav",
+   "cues": {
+    "closed": 198.418,
+    "from": 205.362,
+    "lose": 206.987
+   },
+   "say": "The antenna itself stayed half closed until the end of the mission. But in a link budget it doesn't matter where the help comes from. What you lose in one place, you can win back in others.",
+   "cap": "האנטנה עצמה נשארה חצי סגורה עד סוף המשימה. אבל בתקציב הקשר לא משנה מאיפה באה העזרה. מה שמפסידים במקום אחד, אפשר להשלים במקומות אחרים."
+  },
+  {
+   "id": "r1",
+   "t": 215.255,
+   "d": 25.865,
+   "off": 0,
+   "file": "r1-en-5c6fcb-0e2f268b-7.wav",
+   "cues": {
+    "second": 220.451,
+    "hours": 222.504,
+    "see": 225.871,
+    "car": 231.166,
+    "tree": 232.114,
+    "sick": 234.417,
+    "last": 240.283
+   },
+   "say": "So now the pictures reach the ground: four hundred million bits every second, for almost three hours a day. But what can we really see in them, from seven hundred kilometres up? A car? A tree? A field that is sick, before the farmer notices? That is the next chapter, and the last one.",
+   "cap": "אז עכשיו התמונות מגיעות אל הקרקע: 400 מיליון ביטים בכל שנייה, כמעט 3 שעות ביממה. אבל מה באמת אפשר לראות בהן, מגובה של 700 ק\"מ? מכונית? עץ? או שדה חולה, עוד לפני שהחקלאי שם לב? על זה הפרק הבא, והאחרון."
+  },
+  {
+   "id": "r2",
+   "t": 242.32,
+   "d": 17.66,
+   "off": 0,
+   "file": "r2-en-5c6fcb-5999be14-7.wav",
+   "cues": {
+    "you": 244.28,
+    "map": 247.58,
+    "stuck": 251.94,
+    "wide": 255.16,
+    "all": 258.82
+   },
+   "say": "But before that, it's your turn. First, connect the concept map of this chapter. Then the dish of our own satellite gets stuck, just like Galileo's, and only the small antenna is left. Can you still bring down all the pictures?",
+   "cap": "אבל לפני זה, תורכם. קודם חברו את מפת המושגים של הפרק. ואז הצלחת של הלוויין שלנו נתקעת, בדיוק כמו ב-Galileo, ונשארת רק האנטנה הקטנה. האם תצליחו להוריד את כל התמונות בכל זאת?"
+  }
+ ],
+ "caps": [
+  [
+   0.62,
+   3.178,
+   [
+    "הגענו לסוף פרק 6."
+   ]
+  ],
+  [
+   3.178,
+   7.279,
+   [
+    "בתחילת הפרק שאלנו שתי שאלות:"
+   ]
+  ],
+  [
+   7.279,
+   11.335,
+   [
+    "איך מדברים עם לוויין כל כך רחוק?"
+   ]
+  ],
+  [
+   11.335,
+   14.244,
+   [
+    "ומה קובע כמה מידע עובר?"
+   ]
+  ],
+  [
+   14.244,
+   17.637,
+   [
+    "עכשיו אפשר לחבר את התשובות."
+   ]
+  ],
+  [
+   17.637,
+   22.767,
+   [
+    "ואחר כך נחזור אל Galileo, ונבין איך הצילו את המשימה,"
+   ]
+  ],
+  [
+   22.767,
+   25.87,
+   [
+    "אף שאי אפשר היה לתקן את האנטנה."
+   ]
+  ],
+  [
+   26.44,
+   29.609,
+   [
+    "נתחיל בשאלה הראשונה."
+   ]
+  ],
+  [
+   29.609,
+   34.076,
+   [
+    "בינינו לבין הלוויין יש רק גל."
+   ]
+  ],
+  [
+   34.076,
+   40.237,
+   [
+    "משנים אותו שוב ושוב, וכל שינוי נושא כמה ביטים."
+   ]
+  ],
+  [
+   40.237,
+   45.858,
+   [
+    "אבל בדרך הגל מתפזר, עד שכמעט לא נשאר ממנו כלום."
+   ]
+  ],
+  [
+   45.858,
+   47.66,
+   [
+    "לכן לא צועקים."
+   ]
+  ],
+  [
+   47.66,
+   53.658,
+   [
+    "הלוויין שולח את הגל רק לכיוון אחד, עם צלחת קטנה."
+   ]
+  ],
+  [
+   53.658,
+   59.135,
+   [
+    "ועל הקרקע, צלחת גדולה מאוד אוספת ממנו כמה שאפשר."
+   ]
+  ],
+  [
+   59.905,
+   65.356,
+   [
+    "בסוף מגיעה לתחנה בערך מיליארדית הוואט."
+   ]
+  ],
+  [
+   65.356,
+   66.636,
+   [
+    "וזה מספיק."
+   ]
+  ],
+  [
+   66.636,
+   70.094,
+   [
+    "כי לא חשוב כמה האות חזק."
+   ]
+  ],
+  [
+   70.094,
+   74.747,
+   [
+    "חשוב כמה הוא בולט מעל הרעש."
+   ]
+  ],
+  [
+   74.747,
+   80.518,
+   [
+    "נחזור לרגע אל האצטדיון: החבר לא צריך שתדברו בקול רם."
+   ]
+  ],
+  [
+   80.518,
+   84.63,
+   [
+    "הוא רק צריך לשמוע אתכם מעל הקהל."
+   ]
+  ],
+  [
+   89.0,
+   93.041,
+   [
+    "מכאן באה גם התשובה לשאלה השנייה."
+   ]
+  ],
+  [
+   93.041,
+   98.196,
+   [
+    "כמות המידע תלויה בשני דברים: בקצב ובזמן."
+   ]
+  ],
+  [
+   98.196,
+   101.019,
+   [
+    "הקצב הוא כמה מהר אפשר לשדר."
+   ]
+  ],
+  [
+   101.019,
+   104.043,
+   [
+    "ככל שהאות בולט יותר מעל הרעש,"
+   ]
+  ],
+  [
+   104.043,
+   108.777,
+   [
+    "אפשר לשדר מהר יותר ועדיין להבין כל ביט."
+   ]
+  ],
+  [
+   108.777,
+   114.561,
+   [
+    "והזמן הוא כמה דקות ביממה תחנה רואה את הלוויין."
+   ]
+  ],
+  [
+   114.561,
+   117.56,
+   [
+    "זה תלוי במקום שבו התחנות עומדות."
+   ]
+  ],
+  [
+   121.53,
+   125.404,
+   [
+    "עכשיו אפשר להסביר מה קרה ל-Galileo."
+   ]
+  ],
+  [
+   125.404,
+   128.74,
+   [
+    "האנטנה הגדולה שלה נתקעה חצי סגורה."
+   ]
+  ],
+  [
+   128.74,
+   133.016,
+   [
+    "לכן היא כבר לא יכלה לרכז את הגל לכיוון אחד."
+   ]
+  ],
+  [
+   133.016,
+   136.006,
+   [
+    "המשדר לא השתנה, וגם המרחק לא."
+   ]
+  ],
+  [
+   136.006,
+   141.68,
+   [
+    "אבל לכדור הארץ הגיעה פי 10,000 פחות אנרגיה."
+   ]
+  ],
+  [
+   142.25,
+   147.913,
+   [
+    "נשארה רק דרך אחת לבלוט מעל הרעש: לשדר לאט,"
+   ]
+  ],
+  [
+   147.913,
+   151.335,
+   [
+    "כדי שכל ביט יקבל יותר אנרגיה."
+   ]
+  ],
+  [
+   151.335,
+   153.275,
+   [
+    "10 ביטים בשנייה."
+   ]
+  ],
+  [
+   153.275,
+   157.5,
+   [
+    "בקצב כזה, תמונה אחת יורדת במשך 6 ימים."
+   ]
+  ],
+  [
+   158.87,
+   161.604,
+   [
+    "אל האנטנה אי אפשר היה להגיע."
+   ]
+  ],
+  [
+   161.604,
+   164.633,
+   [
+    "לכן הצוות שיפר את כל השאר."
+   ]
+  ],
+  [
+   164.633,
+   166.858,
+   [
+    "קודם, פחות ביטים:"
+   ]
+  ],
+  [
+   166.858,
+   171.732,
+   [
+    "תוכנה חדשה בחללית דחסה כל תמונה לפני השידור."
+   ]
+  ],
+  [
+   171.732,
+   176.279,
+   [
+    "אחר כך, קוד טוב יותר: בעזרת ביטי בדיקה נוספים,"
+   ]
+  ],
+  [
+   176.279,
+   178.931,
+   [
+    "על הקרקע תיקנו יותר טעויות,"
+   ]
+  ],
+  [
+   178.931,
+   182.057,
+   [
+    "ולכן הספיקה פחות אנרגיה לכל ביט."
+   ]
+  ],
+  [
+   182.057,
+   186.48,
+   [
+    "ולבסוף, אוזן גדולה יותר: כמה צלחות ענק על הקרקע,"
+   ]
+  ],
+  [
+   186.48,
+   187.734,
+   [
+    "שמקשיבות יחד."
+   ]
+  ],
+  [
+   187.734,
+   190.913,
+   [
+    "השיפורים מכפילים זה את זה."
+   ]
+  ],
+  [
+   190.913,
+   194.41,
+   [
+    "ביחד ירד פי 100 יותר מידע."
+   ]
+  ],
+  [
+   195.78,
+   201.733,
+   [
+    "האנטנה עצמה נשארה חצי סגורה עד סוף המשימה."
+   ]
+  ],
+  [
+   201.733,
+   206.744,
+   [
+    "אבל בתקציב הקשר לא משנה מאיפה באה העזרה."
+   ]
+  ],
+  [
+   206.744,
+   211.205,
+   [
+    "מה שמפסידים במקום אחד, אפשר להשלים במקומות אחרים."
+   ]
+  ],
+  [
+   215.175,
+   218.708,
+   [
+    "אז עכשיו התמונות מגיעות אל הקרקע:"
+   ]
+  ],
+  [
+   218.708,
+   223.933,
+   [
+    "400 מיליון ביטים בכל שנייה, כמעט 3 שעות ביממה."
+   ]
+  ],
+  [
+   223.933,
+   231.204,
+   [
+    "אבל מה באמת אפשר לראות בהן, מגובה של 700 ק\"מ?"
+   ]
+  ],
+  [
+   231.204,
+   232.243,
+   [
+    "מכונית?"
+   ]
+  ],
+  [
+   232.243,
+   233.081,
+   [
+    "עץ?"
+   ]
+  ],
+  [
+   233.081,
+   238.29,
+   [
+    "או שדה חולה, עוד לפני שהחקלאי שם לב?"
+   ]
+  ],
+  [
+   238.29,
+   241.47,
+   [
+    "על זה הפרק הבא, והאחרון."
+   ]
+  ],
+  [
+   242.24,
+   245.52,
+   [
+    "אבל לפני זה, תורכם."
+   ]
+  ],
+  [
+   245.52,
+   249.541,
+   [
+    "קודם חברו את מפת המושגים של הפרק."
+   ]
+  ],
+  [
+   249.541,
+   252.538,
+   [
+    "ואז הצלחת של הלוויין שלנו נתקעת,"
+   ]
+  ],
+  [
+   252.538,
+   256.796,
+   [
+    "בדיוק כמו ב-Galileo, ונשארת רק האנטנה הקטנה."
+   ]
+  ],
+  [
+   256.796,
+   260.33,
+   [
+    "האם תצליחו להוריד את כל התמונות בכל זאת?"
+   ]
+  ]
+ ],
+ "clips": {
+  "ocean": 330
+ }
+}

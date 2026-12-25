@@ -4,757 +4,948 @@
  "h": 720,
  "lang": "en",
  "screen": "he",
- "duration": 263.636,
- "voice": "Microsoft neural voice en-US-AndrewMultilingualNeural (Edge read-aloud)",
+ "duration": 419.47,
+ "voice": "VoxCPM2 (OpenBMB, Apache-2.0), a narrator made from a description in words",
  "rows": [
   {
-   "id": "o1",
+   "id": "s0",
    "t": 0.7,
-   "d": 5.202,
-   "off": 0.108,
-   "file": "o1-722a0c857b.mp3",
+   "d": 15.98,
+   "off": 0,
+   "file": "s0-en-ef8478-ad3384c3-7.wav",
    "cues": {
-    "lights": 2.394
+    "back": 9.889,
+    "where": 12.665,
+    "follow": 14.862
    },
-   "say": "This is the Earth at night. The lights are our cities, our towns, our roads.",
-   "cap": "זה כדור הארץ בלילה. האורות הם הערים, העיירות והכבישים שלנו."
+   "say": "Topic five: the station that waits for a satellite. A satellite never stops for us, and it never turns back. So we have to know where to wait for it, and how to follow it while it passes.",
+   "cap": "נושא 5: התחנה שמחכה ללוויין. לוויין לא עוצר בשבילנו, ולא חוזר אחורה. לכן צריך לדעת איפה לחכות לו, ואיך לעקוב אחריו כשהוא עובר."
   },
   {
-   "id": "o2",
-   "t": 7.002,
-   "d": 6.29,
-   "off": 0.108,
-   "file": "o2-d4c765952b.mp3",
+   "id": "s1",
+   "t": 17.68,
+   "d": 22.075,
+   "off": 0,
+   "file": "s1-en-ef8478-fa1d9e74-7.wav",
    "cues": {
-    "strip": 9.488,
-    "trips": 11.155
+    "one": 20.69,
+    "two": 23.79,
+    "three": 29.06,
+    "four": 35.07
    },
-   "say": "One satellite photographed all of it, strip after strip, in three hundred and twelve trips around the world.",
-   "cap": "לוויין אחד צילם את כל זה, רצועה אחרי רצועה, ב-312 הקפות סביב העולם."
-  },
-  {
-   "id": "o3",
-   "t": 15.092,
-   "d": 4.005,
-   "off": 0.108,
-   "file": "o3-183ee2fbbb.mp3",
-   "cues": {
-    "same": 17.955
-   },
-   "say": "And from every trip, the pictures came down to the same place.",
-   "cap": "ומכל הקפה, התמונות ירדו לאותו מקום."
-  },
-  {
-   "id": "y1",
-   "t": 19.997,
-   "d": 0.78,
-   "off": 0.094,
-   "file": "y1-a5d717e318.mp3",
-   "cues": {},
-   "say": "Not to New York.",
-   "cap": "לא לניו יורק."
-  },
-  {
-   "id": "y2",
-   "t": 21.877,
-   "d": 0.847,
-   "off": 0.108,
-   "file": "y2-aa836f9316.mp3",
-   "cues": {},
-   "say": "Not to Tokyo.",
-   "cap": "לא לטוקיו."
-  },
-  {
-   "id": "y3",
-   "t": 23.824,
-   "d": 0.43,
-   "off": 0.108,
-   "file": "y3-4c6bef8928.mp3",
-   "cues": {},
-   "say": "To here.",
-   "cap": "לכאן."
-  },
-  {
-   "id": "o4",
-   "t": 25.954,
-   "d": 5.363,
-   "off": 0.094,
-   "file": "o4-24fd0afcc5.mp3",
-   "cues": {
-    "svalbard": 27.365,
-    "km": 28.938
-   },
-   "say": "A frozen mountain in Svalbard, about thirteen hundred kilometres from the North Pole.",
-   "cap": "הר קפוא בסבאלברד, כ-1,300 קילומטר מהקוטב הצפוני."
-  },
-  {
-   "id": "o5",
-   "t": 33.017,
-   "d": 7.702,
-   "off": 0.081,
-   "file": "o5-24cb3ab3e9.mp3",
-   "cues": {
-    "dark": 35.933,
-    "dishes": 39.267
-   },
-   "say": "In winter, the Sun does not rise here for almost four months. And in that long night stand more than a hundred dishes, listening.",
-   "cap": "בחורף השמש לא זורחת כאן כמעט ארבעה חודשים. ובלילה הארוך הזה עומדות יותר ממאה צלחות, ומקשיבות."
-  },
-  {
-   "id": "q1",
-   "t": 42.518,
-   "d": 4.032,
-   "off": 0.108,
-   "file": "q1-0fde338329.mp3",
-   "cues": {
-    "frozen": 45.771
-   },
-   "say": "So why do pictures of the whole world come down on a frozen mountain?",
-   "cap": "אז למה תמונות של כל העולם יורדות על הר קפוא?"
+   "say": "There are four parts. First, where to put the station. Then, how a dish follows a point that moves fast. After that, why the frequency changes while the satellite passes. And at the end, a relay satellite instead of a station.",
+   "cap": "בסרטון יש ארבעה חלקים. קודם נבחר איפה להציב את התחנה. אחר כך נראה איך צלחת עוקבת אחרי נקודה מהירה. אחרי זה, למה התדר משתנה כשהלוויין חולף. ובסוף, לוויין ממסר במקום תחנה."
   },
   {
    "id": "a1",
-   "t": 49.15,
-   "d": 6.183,
-   "off": 0.108,
-   "file": "a1-3592baf6dc.mp3",
+   "t": 41.155,
+   "d": 18.61,
+   "off": 0,
+   "file": "a1-en-ef8478-9e060a68-7.wav",
    "cues": {
-    "home": 51.314,
-    "engineers": 52.336,
-    "road": 53.774,
-    "weather": 54.836
+    "horizon": 46.675,
+    "circle": 49.665,
+    "ends": 58.895
    },
-   "say": "The natural place for a dish is close to home. Near the engineers, near the road, in good weather.",
-   "cap": "המקום הטבעי לצלחת הוא קרוב לבית. ליד המהנדסים, ליד הכביש, במזג אוויר נוח."
+   "say": "A station can talk to a satellite only when it stands high enough above the horizon. On a map, this is a circle around the station, about sixteen hundred kilometres in every direction. When the satellite leaves the circle, the link ends.",
+   "cap": "תחנה יכולה לדבר עם לוויין רק כשהוא מספיק גבוה מעל האופק. על המפה זה עיגול סביב התחנה, בערך 1,600 קילומטר לכל כיוון. כשהלוויין יוצא מהעיגול, הקשר נגמר."
   },
   {
    "id": "a2",
-   "t": 56.633,
-   "d": 9.341,
-   "off": 0.108,
-   "file": "a2-5404445b46.mp3",
+   "t": 60.965,
+   "d": 21.785,
+   "off": 0,
+   "file": "a2-en-ef8478-d432a4db-7.wav",
    "cues": {
-    "orbits": 59.335,
-    "four": 63.622,
-    "thirty": 65.074
+    "turns": 65.865,
+    "four": 75.235,
+    "half": 78.205,
+    "need": 81.625
    },
-   "say": "Our satellite goes around the Earth more than fourteen times a day. But over a dish at home it passes only four times. Thirty minutes in all.",
-   "cap": "הלוויין שלנו מקיף את כדור הארץ יותר מ-14 פעמים ביום. אבל מעל צלחת ליד הבית הוא עובר רק ארבע פעמים. 30 דקות בסך הכול."
+   "say": "Our satellite flies from pole to pole, and under it the Earth turns. So most of its trips pass over other places. A station at our latitude meets it only four times a day, and together that is half an hour. But our pictures need more than two hours.",
+   "cap": "הלוויין שלנו טס מקוטב לקוטב, ומתחתיו כדור הארץ מסתובב. לכן רוב ההקפות עוברות מעל מקומות אחרים. תחנה בקו הרוחב שלנו פוגשת אותו רק ארבע פעמים ביממה, וביחד זה חצי שעה. אבל התמונות שלנו צריכות יותר משעתיים."
   },
   {
    "id": "a3",
-   "t": 67.475,
-   "d": 7.271,
-   "off": 0.108,
-   "file": "a3-140071b211.mp3",
+   "t": 84.15,
+   "d": 19.325,
+   "off": 0,
+   "file": "a3-en-ef8478-fb41f230-7.wav",
    "cues": {
-    "gap": 67.864,
-    "need": 73.133
+    "every": 87.49,
+    "ninety": 92.83,
+    "seventy": 99.333,
+    "enough": 101.63
    },
-   "say": "Then come more than ten hours of silence. And to send down all its pictures, it needs a hundred and forty minutes a day.",
-   "cap": "אחר כך באות יותר מעשר שעות של שקט. וכדי להוריד את כל התמונות שלו, הוא צריך 140 דקות ביום."
+   "say": "Near the pole it is different. Almost every trip passes there. One station in the far north gives us ninety-seven minutes a day. With a second one, near the south pole, we have a hundred and seventy-two. That is enough for all the pictures.",
+   "cap": "ליד הקוטב זה אחרת. כמעט כל הקפה עוברת שם. תחנה אחת בצפון הרחוק נותנת לנו 97 דקות ביממה. עם תחנה שנייה, ליד הקוטב הדרומי, יש לנו 172 דקות. זה מספיק לכל התמונות."
+  },
+  {
+   "id": "a4",
+   "t": 104.875,
+   "d": 14.495,
+   "off": 0,
+   "file": "a4-en-ef8478-0688abe7-7.wav",
+   "cues": {
+    "svalbard": 107.74,
+    "hundred": 110.652,
+    "down": 118.131
+   },
+   "say": "And this is really done. On the islands of Svalbard, north of Norway, about a hundred dishes stand on one frozen mountain. Satellites from all over the world send their pictures down to them.",
+   "cap": "וככה באמת עושים. באיי סבאלברד, מצפון לנורווגיה, עומדות בערך מאה צלחות על הר קפוא אחד. לוויינים מכל העולם מורידים אליהן את התמונות שלהם."
   },
   {
    "id": "b1",
-   "t": 76.546,
-   "d": 7.675,
-   "off": 0.094,
-   "file": "b1-ecb8784e3a.mp3",
+   "t": 124.17,
+   "d": 23.505,
+   "off": 0,
+   "file": "b1-en-ef8478-6785a893-7.wav",
    "cues": {
-    "ring": 79.409,
-    "turns": 83.159
+    "wide": 128.16,
+    "moon": 130.647,
+    "turning": 134.763,
+    "tracking": 146.683
    },
-   "say": "Look at it from outside. The path of the satellite stands still, like a hoop. And inside the hoop, the Earth turns.",
-   "cap": "נביט על זה מבחוץ. המסלול של הלוויין עומד במקום, כמו חישוק. ובתוך החישוק, כדור הארץ מסתובב."
+   "say": "The beam of a five metre dish is only half a degree wide, just as wide as the Moon looks in the sky. So the dish has to keep turning, and point at the satellite all along the pass. The station knows the orbit in advance, so it knows where to look. This is called tracking.",
+   "cap": "האלומה של צלחת בקוטר 5 מטרים רחבה רק חצי מעלה, בדיוק כמו הרוחב של הירח בשמיים. לכן הצלחת צריכה להסתובב כל הזמן, ולכוון אל הלוויין לאורך כל המעבר. התחנה מכירה את המסלול מראש, ולכן היא יודעת לאן להסתכל. לזה קוראים עקיבה."
   },
   {
    "id": "b2",
-   "t": 85.821,
-   "d": 8.374,
-   "off": 0.094,
-   "file": "b2-95497d555f.mp3",
+   "t": 150.275,
+   "d": 26.575,
+   "off": 0,
+   "file": "b2-en-ef8478-595a44cb-7.wav",
    "cues": {
-    "town": 85.888,
-    "carried": 92.971
+    "best": 151.155,
+    "bird": 159.825,
+    "around": 166.125,
+    "dish": 168.655,
+    "seconds": 174.675
    },
-   "say": "A town stands under the hoop, and the satellite passes over it. By the time it comes around again, the Earth has carried the town away.",
-   "cap": "עיר עומדת מתחת לחישוק, והלוויין עובר מעליה. עד שהוא חוזר, כדור הארץ כבר נשא את העיר הלאה."
+   "say": "The best pass is also the hardest to follow: when the satellite flies straight over our heads. Think of a bird that flies above you. When it is exactly over your head, you have to turn around all at once. The dish has to do the same, but its motor is too slow. For twenty-six seconds, the link is lost.",
+   "cap": "דווקא המעבר הטוב ביותר הוא הקשה ביותר למעקב: כשהלוויין עובר בדיוק מעל הראש. חשבו על ציפור שעפה מעליכם. כשהיא בדיוק מעל הראש, צריך להסתובב אליה בבת אחת. גם הצלחת צריכה לעשות את זה, אבל המנוע שלה איטי מדי. למשך 26 שניות הקשר נקטע."
   },
   {
    "id": "b3",
-   "t": 96.094,
-   "d": 9.879,
-   "off": 0.108,
-   "file": "b3-06a8a627a3.mp3",
+   "t": 178.05,
+   "d": 17.255,
+   "off": 0,
+   "file": "b3-en-ef8478-2808cf7d-7.wav",
    "cues": {
-    "two": 96.31,
-    "poles": 98.783,
-    "every": 104.912
+    "axis": 180.11,
+    "degrees": 186.22,
+    "calmly": 194.47
    },
-   "say": "Only two places are never carried away: the poles. The Earth turns around them. And the satellite passes close to both, on every single trip.",
-   "cap": "רק שני מקומות לא נישאים הלאה: הקטבים. כדור הארץ מסתובב סביבם, והלוויין עובר ליד שניהם, בכל הקפה והקפה."
-  },
-  {
-   "id": "b4",
-   "t": 107.873,
-   "d": 11.626,
-   "off": 0.108,
-   "file": "b4-40f9353b2c.mp3",
-   "cues": {
-    "twelve": 110.441,
-    "ninety": 112.121,
-    "second": 114.11,
-    "total": 117.282,
-    "enough": 119.016
-   },
-   "say": "So from Svalbard, our satellite is seen twelve times a day, for ninety-seven minutes. With a second dish, in Antarctica, for a hundred and seventy-two. And that is enough.",
-   "cap": "לכן מסבאלברד רואים את הלוויין שלנו 12 פעמים ביום, במשך 97 דקות. עם צלחת שנייה, באנטארקטיקה: 172 דקות. וזה מספיק."
+   "say": "The solution is one more axis. Before such a pass, it tilts the whole dish a few degrees to the side. Now the satellite no longer passes exactly over the middle, and the dish follows it calmly.",
+   "cap": "הפתרון הוא ציר נוסף. לפני מעבר כזה הוא מטה את כל הצלחת כמה מעלות הצידה. עכשיו הלוויין כבר לא עובר בדיוק מעל המרכז, והצלחת עוקבת אחריו בלי למהר."
   },
   {
    "id": "c1",
-   "t": 121.3,
-   "d": 11.492,
-   "off": 0.094,
-   "file": "c1-4ee927cf9a.mp3",
+   "t": 200.505,
+   "d": 27.745,
+   "off": 0,
+   "file": "c1-en-ef8478-aa711914-7.wav",
    "cues": {
-    "follow": 124.566,
-    "beam": 127.402,
-    "moon": 132.402
+    "ambulance": 201.545,
+    "lower": 209.175,
+    "closer": 215.085,
+    "away": 222.115,
+    "doppler": 226.985
    },
-   "say": "Every one of those minutes is hard work. The dish must follow the satellite across the sky, and its beam is only half a degree wide. That is the width of the full Moon.",
-   "cap": "כל דקה כזאת היא עבודה קשה. הצלחת חייבת לעקוב אחרי הלוויין בשמיים, והאלומה שלה ברוחב חצי מעלה בלבד. זה הרוחב של הירח המלא."
+   "say": "When an ambulance comes closer, its siren sounds higher. When it drives away, the siren sounds lower. The same happens to radio waves. As the satellite comes closer, the waves are squeezed, and we receive a higher frequency. As it moves away, they are stretched, and the frequency is lower. This is the Doppler effect.",
+   "cap": "כשאמבולנס מתקרב, הסירנה שלו נשמעת גבוהה יותר. כשהוא מתרחק, היא נשמעת נמוכה יותר. אותו דבר קורה לגלי רדיו. כשהלוויין מתקרב, הגלים נדחסים, ואנחנו קולטים תדר גבוה יותר. כשהוא מתרחק, הם נמתחים, והתדר נמוך יותר. לזה קוראים אפקט דופלר."
   },
   {
    "id": "c2",
-   "t": 134.392,
-   "d": 16.492,
-   "off": 0.094,
-   "file": "c2-47f0ef14b4.mp3",
+   "t": 231.05,
+   "d": 24.935,
+   "off": 0,
+   "file": "c2-en-ef8478-9cd9cff9-7.wav",
    "cues": {
-    "best": 134.459,
-    "half": 141.314,
-    "eighteen": 144.822,
-    "lost": 150.239
+    "start": 231.05,
+    "closest": 242.53,
+    "low": 249.09,
+    "time": 253.37
    },
-   "say": "The best pass also looks like the easiest: straight overhead. But there, at the top, the dish must swing half a turn, almost at once. It needs almost eighteen degrees a second. The motor gives five. For twenty-six seconds, the link is lost.",
-   "cap": "המעבר הטוב ביותר נראה גם הקל ביותר: בדיוק מעל הראש. אבל שם, בשיא, הצלחת צריכה להסתובב חצי סיבוב, כמעט בבת אחת. דרושות כמעט 18 מעלות בשנייה. המנוע נותן 5. ל-26 שניות, הקשר אובד."
+   "say": "At the start of a pass, our satellite comes closer at almost seven kilometres a second, and the frequency is a little too high. When it is closest to us, the frequency is exactly right. After that, it is too low. The receiver has to follow this change all the time, or it loses the signal.",
+   "cap": "בתחילת המעבר הלוויין שלנו מתקרב כמעט ב-7 קילומטר בשנייה, והתדר קצת גבוה מדי. כשהוא הכי קרוב אלינו, התדר מדויק. אחר כך הוא נמוך מדי. המקלט צריך לעקוב אחרי השינוי כל הזמן, אחרת הוא מאבד את האות."
   },
   {
    "id": "c3",
-   "t": 152.684,
-   "d": 8.481,
-   "off": 0.108,
-   "file": "c3-8043417367.mp3",
+   "t": 257.385,
+   "d": 25.32,
+   "off": 0,
+   "file": "c3-en-ef8478-239ff4d5-7.wav",
    "cues": {
-    "tilt": 155.936,
-    "way": 160.735
+    "tell": 259.545,
+    "another": 268.505,
+    "image": 272.985,
+    "twelve": 276.945,
+    "alive": 281.895
    },
-   "say": "So before the pass begins, the whole tower is tilted seven degrees to the side. And the dish holds the satellite all the way.",
-   "cap": "לכן, לפני שהמעבר מתחיל, מטים את כל המגדל 7 מעלות הצידה. והצלחת מחזיקה בלוויין לאורך כל הדרך."
+   "say": "This change can also tell us which satellite we hear. In twenty eighteen, a small station at home was looking for one satellite, and picked up another. The change in the frequency fitted the orbit of IMAGE, a NASA satellite that had been silent for twelve years. Everybody had given up on it, and it was still alive.",
+   "cap": "השינוי הזה גם מגלה לנו איזה לוויין אנחנו שומעים. ב-2018 חיפשו מתחנה ביתית קטנה לוויין אחד, וקלטו לוויין אחר. השינוי בתדר התאים למסלול של IMAGE, לוויין של נאס\"א ששתק 12 שנה. כולם כבר ויתרו עליו, והוא עדיין היה חי."
   },
   {
    "id": "d1",
-   "t": 162.865,
-   "d": 12.836,
-   "off": 0.108,
-   "file": "d1-6d9c3d39d6.mp3",
+   "t": 287.105,
+   "d": 23.48,
+   "off": 0,
+   "file": "d1-en-ef8478-bbc53666-7.wav",
    "cues": {
-    "tone": 163.429,
-    "closer": 165.405,
-    "away": 171.05
+    "relay": 292.935,
+    "equator": 297.615,
+    "time": 303.245,
+    "station": 308.675
    },
-   "say": "There is also the tone. A satellite that comes closer squeezes its waves together, and the tone is higher. As it flies away, the waves spread out, and the tone falls. Listen.",
-   "cap": "ויש גם הצליל. לוויין שמתקרב דוחס את הגלים שלו, והצליל גבוה יותר. כשהוא מתרחק, הגלים מתרווחים והצליל יורד. הקשיבו."
+   "say": "There is also another way: not to wait on the ground at all. A relay satellite stands thirty-six thousand kilometres above the equator. A few of these around the Earth see our satellite almost all the time, and pass the signal on to the ground. This is how the space station stays in touch.",
+   "cap": "יש גם דרך אחרת: בכלל לא לחכות על הקרקע. לוויין ממסר עומד 36 אלף קילומטר מעל קו המשווה. כמה כאלה סביב כדור הארץ רואים את הלוויין שלנו כמעט כל הזמן, ומעבירים את האות הלאה, אל הקרקע. כך תחנת החלל שומרת על קשר רצוף."
   },
   {
    "id": "d2",
-   "t": 181.901,
-   "d": 9.919,
-   "off": 0.081,
-   "file": "d2-f70bde3d90.mp3",
+   "t": 311.985,
+   "d": 27.38,
+   "off": 0,
+   "file": "d2-en-ef8478-faac33c4-7.wav",
    "cues": {
-    "sputnik": 186.027,
-    "curve": 189.253,
-    "orbit": 191.363
+    "everything": 313.845,
+    "far": 316.105,
+    "weaker": 324.195,
+    "slowly": 327.655,
+    "memory": 331.135,
+    "urgent": 334.685
    },
-   "say": "In nineteen fifty-seven, two young physicists listened like this to Sputnik, the first satellite. From that falling curve alone, they worked out its whole orbit.",
-   "cap": "בשנת 1957 שני פיזיקאים צעירים האזינו כך ל-Sputnik, הלוויין הראשון. רק מהעקומה היורדת הזאת, הם חישבו את כל המסלול שלו."
+   "say": "So why not use it for everything? Because it is far away: forty thousand kilometres, and not two thousand. The signal is hundreds of times weaker. Our small dish could only send slowly, and half of the pictures would stay in the satellite. So a relay is good for urgent commands, and ground stations are better for pictures.",
+   "cap": "אז למה לא להעביר דרכו הכול? כי הוא רחוק: 40 אלף קילומטר, ולא אלפיים. האות חלש פי מאות. עם הצלחת הקטנה שלנו אפשר לשדר אליו רק לאט, וחצי מהתמונות יישארו בלוויין. לכן לוויין ממסר טוב לפקודות דחופות, ותחנות על הקרקע טובות יותר לתמונות."
   },
   {
-   "id": "e1",
-   "t": 193.82,
-   "d": 12.487,
-   "off": 0.121,
-   "file": "e1-1dd3b8dd9e.mp3",
+   "id": "d3",
+   "t": 340.965,
+   "d": 22.625,
+   "off": 0,
+   "file": "d3-en-ef8478-05f41cff-7.wav",
    "cues": {
-    "above": 195.971,
-    "three": 196.925,
-    "half": 204.479
+    "curiosity": 345.305,
+    "kilometres": 352.815,
+    "above": 360.095,
+    "big": 362.775
    },
-   "say": "There is another way to listen: from far above. Three relay satellites over the equator see ours almost all day long. But they are so far away that only half of the pictures can come down.",
-   "cap": "יש עוד דרך להקשיב: מלמעלה, מרחוק. שלושה לווייני ממסר מעל קו המשווה רואים את הלוויין שלנו כמעט כל היום. אבל הם כל כך רחוקים, שרק חצי מהתמונות מצליחות לרדת."
+   "say": "On Mars it is the other way around. The rover Curiosity has little electricity and a small antenna, and the Earth is hundreds of millions of kilometres away. So it sends almost everything to satellites that pass a few hundred kilometres above it, and they send it on with a big dish.",
+   "cap": "במאדים זה הפוך. לרובר Curiosity יש מעט חשמל ואנטנה קטנה, וכדור הארץ רחוק ממנו מאות מיליוני קילומטרים. לכן הוא משדר כמעט הכול ללוויינים שעוברים כמה מאות קילומטרים מעליו, והם שולחים את זה הלאה עם צלחת גדולה."
   },
   {
-   "id": "e2",
-   "t": 207.907,
-   "d": 4.046,
-   "off": 0.108,
-   "file": "e2-30ab3dc110.mp3",
+   "id": "r1",
+   "t": 368.99,
+   "d": 25.125,
+   "off": 0,
+   "file": "r1-en-ef8478-0e3ce089-7.wav",
    "cues": {
-    "ground": 209.399
+    "one": 372.17,
+    "two": 377.16,
+    "three": 383.81,
+    "four": 389.84
    },
-   "say": "So our satellite speaks to the ground: one dish near each pole.",
-   "cap": "לכן הלוויין שלנו מדבר עם הקרקע: צלחת אחת ליד כל קוטב."
+   "say": "Let's go over it once more. We wait near the poles, because almost every trip passes there. The dish follows the satellite all along the pass, and straight above is the hardest place. The frequency is higher when it comes closer, and lower when it moves away. And relay satellites are almost always in touch, but slow.",
+   "cap": "נסכם. מחכים ליד הקטבים, כי כמעט כל הקפה עוברת שם. הצלחת עוקבת אחרי הלוויין לאורך כל המעבר, והכי קשה כשהוא בדיוק מעליה. התדר גבוה יותר כשהוא מתקרב, ונמוך יותר כשהוא מתרחק. ולווייני ממסר נמצאים בקשר כמעט תמיד, אבל הקצב איטי."
   },
   {
-   "id": "f1",
-   "t": 213.752,
-   "d": 12.675,
-   "off": 0.108,
-   "file": "f1-cda2b6ab91.mp3",
+   "id": "r2",
+   "t": 395.915,
+   "d": 21.555,
+   "off": 0,
+   "file": "r2-en-ef8478-036f23b6-7.wav",
    "cues": {
-    "fourteen": 215.554,
-    "turning": 225.527
+    "turn": 397.115,
+    "sim": 399.035,
+    "guess": 406.575,
+    "equator": 414.115
    },
-   "say": "And now, back to the mountain. Fourteen times a day, the satellite that photographed our lights flies past the pole. And each time, in the dark, a dish is already turning toward it.",
-   "cap": "ועכשיו בחזרה להר. 14 פעמים ביום, הלוויין שצילם את האורות שלנו חולף ליד הקוטב. ובכל פעם, בחושך, צלחת אחת כבר פונה אליו."
-  },
-  {
-   "id": "f2",
-   "t": 228.027,
-   "d": 3.239,
-   "off": 0.108,
-   "file": "f2-3941fd32d4.mp3",
-   "cues": {
-    "stays": 230.621
-   },
-   "say": "The whole world is carried around. The pole stays.",
-   "cap": "כל העולם נישא סביב. הקוטב נשאר."
-  },
-  {
-   "id": "t1",
-   "t": 233.466,
-   "d": 8.562,
-   "off": 0.108,
-   "file": "t1-089913f947.mp3",
-   "cues": {
-    "poles": 237.109
-   },
-   "say": "Take three things with you. A satellite that flies over the poles passes them on every trip, so that is where its dishes stand.",
-   "cap": "שלושה דברים לקחת. לוויין שטס מעל הקטבים חולף לידם בכל הקפה, ולכן שם עומדות הצלחות שלו."
-  },
-  {
-   "id": "t2",
-   "t": 243.228,
-   "d": 4.207,
-   "off": 0.121,
-   "file": "t2-f5cb1409e1.mp3",
-   "cues": {
-    "over": 246.844
-   },
-   "say": "The hardest moment for a dish is when the satellite is right overhead.",
-   "cap": "הרגע הקשה ביותר לצלחת הוא כשהלוויין בדיוק מעליה."
-  },
-  {
-   "id": "t3",
-   "t": 248.635,
-   "d": 3.226,
-   "off": 0.108,
-   "file": "t3-f467999dd3.mp3",
-   "cues": {
-    "fall": 248.756
-   },
-   "say": "And a falling tone tells how a satellite moves.",
-   "cap": "וצליל שיורד מספר איך הלוויין נע."
-  },
-  {
-   "id": "t4",
-   "t": 253.461,
-   "d": 8.575,
-   "off": 0.108,
-   "file": "t4-4659adc840.mp3",
-   "cues": {
-    "move": 258.891
-   },
-   "say": "Now it is your turn. Here is the Earth, and one dish, on the equator. Move it toward the pole, and see where the minutes are enough.",
-   "cap": "עכשיו תורכם. הנה כדור הארץ, וצלחת אחת, על קו המשווה. הזיזו אותה לכיוון הקוטב, וראו איפה הדקות מספיקות."
+   "say": "And now it's your turn. In the first demonstration, you move one station between the equator and the pole. First, try to guess. A station at our latitude meets the satellite four times a day. On the equator, will it be more, or less?",
+   "cap": "עכשיו תורכם. בהדגמה הראשונה אתם מזיזים תחנה אחת בין קו המשווה לקוטב. קודם נסו לנחש. תחנה בקו הרוחב שלנו פוגשת את הלוויין 4 פעמים ביממה. על קו המשווה זה יהיה יותר, או פחות?"
   }
  ],
  "caps": [
   [
-   0.6,
-   6.252,
+   0.62,
+   5.379,
    [
-    "זה כדור הארץ בלילה. האורות הם",
-    "הערים, העיירות והכבישים שלנו."
+    "נושא 5: התחנה שמחכה ללוויין."
    ]
   ],
   [
-   6.902,
-   13.642,
+   5.379,
+   11.197,
    [
-    "לוויין אחד צילם את כל זה, רצועה אחרי",
-    "רצועה, ב-312 הקפות סביב העולם."
+    "לוויין לא עוצר בשבילנו, ולא חוזר אחורה."
    ]
   ],
   [
-   14.992,
-   19.447,
+   11.197,
+   14.343,
    [
-    "ומכל הקפה, התמונות ירדו לאותו מקום."
+    "לכן צריך לדעת איפה לחכות לו,"
    ]
   ],
   [
-   19.897,
-   21.127,
+   14.343,
+   17.03,
    [
-    "לא לניו יורק."
+    "ואיך לעקוב אחריו כשהוא עובר."
    ]
   ],
   [
-   21.777,
-   23.074,
+   17.6,
+   20.71,
    [
-    "לא לטוקיו."
+    "בסרטון יש ארבעה חלקים."
    ]
   ],
   [
-   23.724,
-   24.604,
+   20.71,
+   23.827,
    [
-    "לכאן."
+    "קודם נבחר איפה להציב את התחנה."
    ]
   ],
   [
-   25.854,
-   31.667,
+   23.827,
+   29.13,
    [
-    "הר קפוא בסבאלברד, כ-1,300",
-    "קילומטר מהקוטב הצפוני."
+    "אחר כך נראה איך צלחת עוקבת אחרי נקודה מהירה."
    ]
   ],
   [
-   32.917,
-   36.517,
+   29.13,
+   35.141,
    [
-    "בחורף השמש לא זורחת כאן כמעט ארבעה חודשים."
+    "אחרי זה, למה התדר משתנה כשהלוויין חולף."
    ]
   ],
   [
-   36.517,
-   41.068,
+   35.141,
+   40.105,
    [
-    "ובלילה הארוך הזה עומדות יותר",
-    "ממאה צלחות, ומקשיבות."
+    "ובסוף, לוויין ממסר במקום תחנה."
    ]
   ],
   [
-   42.418,
-   46.9,
+   41.075,
+   45.368,
    [
-    "אז למה תמונות של כל העולם יורדות על הר קפוא?"
+    "תחנה יכולה לדבר עם לוויין רק כשהוא"
    ]
   ],
   [
-   49.05,
-   55.683,
+   45.368,
+   48.226,
    [
-    "המקום הטבעי לצלחת הוא קרוב לבית. ליד",
-    "המהנדסים, ליד הכביש, במזג אוויר נוח."
+    "מספיק גבוה מעל האופק."
    ]
   ],
   [
-   56.533,
-   60.682,
+   48.226,
+   51.863,
    [
-    "הלוויין שלנו מקיף את כדור",
-    "הארץ יותר מ-14 פעמים ביום."
+    "על המפה זה עיגול סביב התחנה,"
    ]
   ],
   [
-   60.682,
-   64.33,
+   51.863,
+   55.459,
    [
-    "אבל מעל צלחת ליד הבית הוא עובר רק ארבע פעמים."
+    "בערך 1,600 קילומטר לכל כיוון."
    ]
   ],
   [
-   64.33,
-   66.325,
+   55.459,
+   60.115,
    [
-    "30 דקות בסך הכול."
+    "כשהלוויין יוצא מהעיגול, הקשר נגמר."
    ]
   ],
   [
-   67.375,
-   72.608,
+   60.885,
+   63.974,
    [
-    "אחר כך באות יותר מעשר שעות של שקט.",
-    "וכדי להוריד את כל התמונות שלו,"
+    "הלוויין שלנו טס מקוטב לקוטב,"
    ]
   ],
   [
-   72.608,
-   75.096,
+   63.974,
+   66.813,
    [
-    "הוא צריך 140 דקות ביום."
+    "ומתחתיו כדור הארץ מסתובב."
    ]
   ],
   [
-   76.446,
-   81.373,
+   66.813,
+   71.384,
    [
-    "נביט על זה מבחוץ. המסלול של",
-    "הלוויין עומד במקום, כמו חישוק."
+    "לכן רוב ההקפות עוברות מעל מקומות אחרים."
    ]
   ],
   [
-   81.373,
-   84.571,
+   71.384,
+   77.245,
    [
-    "ובתוך החישוק, כדור הארץ מסתובב."
+    "תחנה בקו הרוחב שלנו פוגשת אותו רק ארבע פעמים ביממה,"
    ]
   ],
   [
-   85.721,
-   89.873,
+   77.245,
+   79.161,
    [
-    "עיר עומדת מתחת לחישוק, והלוויין עובר מעליה."
+    "וביחד זה חצי שעה."
    ]
   ],
   [
-   89.873,
-   94.544,
+   79.161,
+   83.1,
    [
-    "עד שהוא חוזר, כדור הארץ כבר נשא את העיר הלאה."
+    "אבל התמונות שלנו צריכות יותר משעתיים."
    ]
   ],
   [
-   95.994,
-   101.911,
+   84.07,
+   86.829,
    [
-    "רק שני מקומות לא נישאים הלאה:",
-    "הקטבים. כדור הארץ מסתובב סביבם,"
+    "ליד הקוטב זה אחרת."
    ]
   ],
   [
-   101.911,
-   106.323,
+   86.829,
+   89.481,
    [
-    "והלוויין עובר ליד שניהם, בכל הקפה והקפה."
+    "כמעט כל הקפה עוברת שם."
    ]
   ],
   [
-   107.773,
-   114.352,
+   89.481,
+   94.642,
    [
-    "לכן מסבאלברד רואים את הלוויין שלנו",
-    "12 פעמים ביום, במשך 97 דקות."
+    "תחנה אחת בצפון הרחוק נותנת לנו 97 דקות ביממה."
    ]
   ],
   [
-   114.352,
-   119.85,
+   94.642,
+   101.197,
    [
-    "עם צלחת שנייה, באנטארקטיקה:",
-    "172 דקות. וזה מספיק."
+    "עם תחנה שנייה, ליד הקוטב הדרומי, יש לנו 172 דקות."
    ]
   ],
   [
-   121.2,
-   127.435,
+   101.197,
+   103.825,
    [
-    "כל דקה כזאת היא עבודה קשה. הצלחת",
-    "חייבת לעקוב אחרי הלוויין בשמיים,"
+    "זה מספיק לכל התמונות."
    ]
   ],
   [
-   127.435,
-   133.142,
+   104.795,
+   107.114,
    [
-    "והאלומה שלה ברוחב חצי מעלה בלבד.",
-    "זה הרוחב של הירח המלא."
+    "וככה באמת עושים."
    ]
   ],
   [
-   134.292,
-   139.093,
+   107.114,
+   109.729,
    [
-    "המעבר הטוב ביותר נראה גם הקל",
-    "ביותר: בדיוק מעל הראש."
+    "באיי סבאלברד, מצפון לנורווגיה,"
    ]
   ],
   [
-   139.093,
-   144.483,
+   109.729,
+   114.382,
    [
-    "אבל שם, בשיא, הצלחת צריכה להסתובב",
-    "חצי סיבוב, כמעט בבת אחת."
+    "עומדות בערך מאה צלחות על הר קפוא אחד."
    ]
   ],
   [
-   144.483,
-   148.525,
+   114.382,
+   119.72,
    [
-    "דרושות כמעט 18 מעלות בשנייה. המנוע נותן 5."
+    "לוויינים מכל העולם מורידים אליהן את התמונות שלהם."
    ]
   ],
   [
-   148.525,
-   151.234,
+   124.09,
+   129.023,
    [
-    "ל-26 שניות, הקשר אובד."
+    "האלומה של צלחת בקוטר 5 מטרים רחבה רק חצי מעלה,"
    ]
   ],
   [
-   152.584,
-   157.666,
+   129.023,
+   132.554,
    [
-    "לכן, לפני שהמעבר מתחיל, מטים",
-    "את כל המגדל 7 מעלות הצידה."
+    "בדיוק כמו הרוחב של הירח בשמיים."
    ]
   ],
   [
-   157.666,
-   161.515,
+   132.554,
+   136.517,
    [
-    "והצלחת מחזיקה בלוויין לאורך כל הדרך."
+    "לכן הצלחת צריכה להסתובב כל הזמן,"
    ]
   ],
   [
-   162.765,
-   170.067,
+   136.517,
+   139.981,
    [
-    "ויש גם הצליל. לוויין שמתקרב דוחס",
-    "את הגלים שלו, והצליל גבוה יותר."
+    "ולכוון אל הלוויין לאורך כל המעבר."
    ]
   ],
   [
-   170.067,
-   176.051,
+   139.981,
+   142.833,
    [
-    "כשהוא מתרחק, הגלים מתרווחים",
-    "והצליל יורד. הקשיבו."
+    "התחנה מכירה את המסלול מראש,"
    ]
   ],
   [
-   181.801,
-   187.437,
+   142.833,
+   145.584,
    [
-    "בשנת 1957 שני פיזיקאים צעירים האזינו",
-    "כך ל-Sputnik, הלוויין הראשון."
+    "ולכן היא יודעת לאן להסתכל."
    ]
   ],
   [
-   187.437,
-   192.17,
+   145.584,
+   148.025,
    [
-    "רק מהעקומה היורדת הזאת, הם",
-    "חישבו את כל המסלול שלו."
+    "לזה קוראים עקיבה."
    ]
   ],
   [
-   193.72,
-   196.608,
+   150.195,
+   155.521,
    [
-    "יש עוד דרך להקשיב: מלמעלה, מרחוק."
+    "דווקא המעבר הטוב ביותר הוא הקשה ביותר למעקב:"
    ]
   ],
   [
-   196.608,
-   202.087,
+   155.521,
+   158.967,
    [
-    "שלושה לווייני ממסר מעל קו המשווה",
-    "רואים את הלוויין שלנו כמעט כל היום."
+    "כשהלוויין עובר בדיוק מעל הראש."
    ]
   ],
   [
-   202.087,
-   206.657,
+   158.967,
+   162.484,
    [
-    "אבל הם כל כך רחוקים, שרק חצי",
-    "מהתמונות מצליחות לרדת."
+    "חשבו על ציפור שעפה מעליכם."
    ]
   ],
   [
-   207.807,
-   212.302,
+   162.484,
+   168.373,
    [
-    "לכן הלוויין שלנו מדבר עם הקרקע:",
-    "צלחת אחת ליד כל קוטב."
+    "כשהיא בדיוק מעל הראש, צריך להסתובב אליה בבת אחת."
    ]
   ],
   [
-   213.652,
-   221.872,
+   168.373,
+   173.856,
    [
-    "ועכשיו בחזרה להר. 14 פעמים ביום, הלוויין",
-    "שצילם את האורות שלנו חולף ליד הקוטב."
+    "גם הצלחת צריכה לעשות את זה, אבל המנוע שלה איטי מדי."
    ]
   ],
   [
-   221.872,
-   226.777,
+   173.856,
+   177.2,
    [
-    "ובכל פעם, בחושך, צלחת אחת כבר פונה אליו."
+    "למשך 26 שניות הקשר נקטע."
    ]
   ],
   [
-   227.927,
-   231.616,
+   177.97,
+   181.558,
    [
-    "כל העולם נישא סביב. הקוטב נשאר."
+    "הפתרון הוא ציר נוסף."
    ]
   ],
   [
-   233.366,
-   239.171,
+   181.558,
+   188.02,
    [
-    "שלושה דברים לקחת. לוויין שטס מעל",
-    "הקטבים חולף לידם בכל הקפה,"
+    "לפני מעבר כזה הוא מטה את כל הצלחת כמה מעלות הצידה."
    ]
   ],
   [
-   239.171,
-   242.378,
+   188.02,
+   192.51,
    [
-    "ולכן שם עומדות הצלחות שלו."
+    "עכשיו הלוויין כבר לא עובר בדיוק מעל המרכז,"
    ]
   ],
   [
-   243.128,
-   247.785,
+   192.51,
+   195.655,
    [
-    "הרגע הקשה ביותר לצלחת הוא",
-    "כשהלוויין בדיוק מעליה."
+    "והצלחת עוקבת אחריו בלי למהר."
    ]
   ],
   [
-   248.535,
-   252.211,
+   200.425,
+   206.25,
    [
-    "וצליל שיורד מספר איך הלוויין נע."
+    "כשאמבולנס מתקרב, הסירנה שלו נשמעת גבוהה יותר."
    ]
   ],
   [
-   253.361,
-   257.814,
+   206.25,
+   210.73,
    [
-    "עכשיו תורכם. הנה כדור הארץ,",
-    "וצלחת אחת, על קו המשווה."
+    "כשהוא מתרחק, היא נשמעת נמוכה יותר."
    ]
   ],
   [
-   257.814,
-   262.386,
+   210.73,
+   213.873,
    [
-    "הזיזו אותה לכיוון הקוטב,",
-    "וראו איפה הדקות מספיקות."
+    "אותו דבר קורה לגלי רדיו."
+   ]
+  ],
+  [
+   213.873,
+   217.767,
+   [
+    "כשהלוויין מתקרב, הגלים נדחסים,"
+   ]
+  ],
+  [
+   217.767,
+   221.407,
+   [
+    "ואנחנו קולטים תדר גבוה יותר."
+   ]
+  ],
+  [
+   221.407,
+   225.846,
+   [
+    "כשהוא מתרחק, הם נמתחים, והתדר נמוך יותר."
+   ]
+  ],
+  [
+   225.846,
+   228.6,
+   [
+    "לזה קוראים אפקט דופלר."
+   ]
+  ],
+  [
+   230.97,
+   235.45,
+   [
+    "בתחילת המעבר הלוויין שלנו מתקרב"
+   ]
+  ],
+  [
+   235.45,
+   238.95,
+   [
+    "כמעט ב-7 קילומטר בשנייה,"
+   ]
+  ],
+  [
+   238.95,
+   241.75,
+   [
+    "והתדר קצת גבוה מדי."
+   ]
+  ],
+  [
+   241.75,
+   247.328,
+   [
+    "כשהוא הכי קרוב אלינו, התדר מדויק."
+   ]
+  ],
+  [
+   247.328,
+   250.217,
+   [
+    "אחר כך הוא נמוך מדי."
+   ]
+  ],
+  [
+   250.217,
+   254.107,
+   [
+    "המקלט צריך לעקוב אחרי השינוי כל הזמן,"
+   ]
+  ],
+  [
+   254.107,
+   256.335,
+   [
+    "אחרת הוא מאבד את האות."
+   ]
+  ],
+  [
+   257.305,
+   263.351,
+   [
+    "השינוי הזה גם מגלה לנו איזה לוויין אנחנו שומעים."
+   ]
+  ],
+  [
+   263.351,
+   267.885,
+   [
+    "ב-2018 חיפשו מתחנה ביתית קטנה לוויין אחד,"
+   ]
+  ],
+  [
+   267.885,
+   269.881,
+   [
+    "וקלטו לוויין אחר."
+   ]
+  ],
+  [
+   269.881,
+   274.036,
+   [
+    "השינוי בתדר התאים למסלול של IMAGE,"
+   ]
+  ],
+  [
+   274.036,
+   277.877,
+   [
+    "לוויין של נאס\"א ששתק 12 שנה."
+   ]
+  ],
+  [
+   277.877,
+   283.055,
+   [
+    "כולם כבר ויתרו עליו, והוא עדיין היה חי."
+   ]
+  ],
+  [
+   287.025,
+   292.985,
+   [
+    "יש גם דרך אחרת: בכלל לא לחכות על הקרקע."
+   ]
+  ],
+  [
+   292.985,
+   298.625,
+   [
+    "לוויין ממסר עומד 36 אלף קילומטר מעל קו המשווה."
+   ]
+  ],
+  [
+   298.625,
+   301.621,
+   [
+    "כמה כאלה סביב כדור הארץ רואים את"
+   ]
+  ],
+  [
+   301.621,
+   304.372,
+   [
+    "הלוויין שלנו כמעט כל הזמן,"
+   ]
+  ],
+  [
+   304.372,
+   308.354,
+   [
+    "ומעבירים את האות הלאה, אל הקרקע."
+   ]
+  ],
+  [
+   308.354,
+   310.935,
+   [
+    "כך תחנת החלל שומרת על קשר רצוף."
+   ]
+  ],
+  [
+   311.905,
+   314.982,
+   [
+    "אז למה לא להעביר דרכו הכול?"
+   ]
+  ],
+  [
+   314.982,
+   322.61,
+   [
+    "כי הוא רחוק: 40 אלף קילומטר, ולא אלפיים."
+   ]
+  ],
+  [
+   322.61,
+   324.851,
+   [
+    "האות חלש פי מאות."
+   ]
+  ],
+  [
+   324.851,
+   328.378,
+   [
+    "עם הצלחת הקטנה שלנו אפשר לשדר אליו רק לאט,"
+   ]
+  ],
+  [
+   328.378,
+   332.279,
+   [
+    "וחצי מהתמונות יישארו בלוויין."
+   ]
+  ],
+  [
+   332.279,
+   336.135,
+   [
+    "לכן לוויין ממסר טוב לפקודות דחופות,"
+   ]
+  ],
+  [
+   336.135,
+   339.715,
+   [
+    "ותחנות על הקרקע טובות יותר לתמונות."
+   ]
+  ],
+  [
+   340.885,
+   344.192,
+   [
+    "במאדים זה הפוך."
+   ]
+  ],
+  [
+   344.192,
+   349.143,
+   [
+    "לרובר Curiosity יש מעט חשמל ואנטנה קטנה,"
+   ]
+  ],
+  [
+   349.143,
+   353.965,
+   [
+    "וכדור הארץ רחוק ממנו מאות מיליוני קילומטרים."
+   ]
+  ],
+  [
+   353.965,
+   357.349,
+   [
+    "לכן הוא משדר כמעט הכול ללוויינים"
+   ]
+  ],
+  [
+   357.349,
+   360.685,
+   [
+    "שעוברים כמה מאות קילומטרים מעליו,"
+   ]
+  ],
+  [
+   360.685,
+   363.94,
+   [
+    "והם שולחים את זה הלאה עם צלחת גדולה."
+   ]
+  ],
+  [
+   368.91,
+   372.203,
+   [
+    "נסכם."
+   ]
+  ],
+  [
+   372.203,
+   377.176,
+   [
+    "מחכים ליד הקטבים, כי כמעט כל הקפה עוברת שם."
+   ]
+  ],
+  [
+   377.176,
+   381.128,
+   [
+    "הצלחת עוקבת אחרי הלוויין לאורך כל המעבר,"
+   ]
+  ],
+  [
+   381.128,
+   383.846,
+   [
+    "והכי קשה כשהוא בדיוק מעליה."
+   ]
+  ],
+  [
+   383.846,
+   389.842,
+   [
+    "התדר גבוה יותר כשהוא מתקרב, ונמוך יותר כשהוא מתרחק."
+   ]
+  ],
+  [
+   389.842,
+   394.465,
+   [
+    "ולווייני ממסר נמצאים בקשר כמעט תמיד, אבל הקצב איטי."
+   ]
+  ],
+  [
+   395.835,
+   398.132,
+   [
+    "עכשיו תורכם."
+   ]
+  ],
+  [
+   398.132,
+   402.205,
+   [
+    "בהדגמה הראשונה אתם מזיזים תחנה"
+   ]
+  ],
+  [
+   402.205,
+   405.455,
+   [
+    "אחת בין קו המשווה לקוטב."
+   ]
+  ],
+  [
+   405.455,
+   407.36,
+   [
+    "קודם נסו לנחש."
+   ]
+  ],
+  [
+   407.36,
+   413.788,
+   [
+    "תחנה בקו הרוחב שלנו פוגשת את הלוויין 4 פעמים ביממה."
+   ]
+  ],
+  [
+   413.788,
+   417.82,
+   [
+    "על קו המשווה זה יהיה יותר, או פחות?"
    ]
   ]
  ],
  "clips": {
-  "peaks": 318,
-  "sunrise": 420
+  "relay": 336
  }
 }

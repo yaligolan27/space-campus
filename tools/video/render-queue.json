@@ -1,5 +1,14 @@
 {
   "lang": "en",
-  "note": "הנדסת חלל: פרק 5 נושאים 5 ו-6 וסרטון הסיום, סרטון הפתיחה של פרק 6, ופרק 7 נושא 1, בקריינות החדשה",
-  "videos": ["hn05_t5", "hn05_t6", "hn05_sum", "hn06_opening", "hn07_t1"]
+  "note": "Chapter 6 topics 2 to 6 and its closing film, chapter 7 topics 2 and 3, with the recorded voice",
+  "videos": [
+    "hn06_t2",
+    "hn06_t3",
+    "hn06_t4",
+    "hn06_t5",
+    "hn06_t6",
+    "hn06_sum",
+    "hn07_t2",
+    "hn07_t3"
+  ]
 }

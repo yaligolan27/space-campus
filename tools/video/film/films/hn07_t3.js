@@ -158,7 +158,7 @@ FILM({
         F.space(0.5); var g = F.go('a1.higher-2.4', 'a1.higher-0.9'), s = F.lerp(680, 200, g), x = F.lerp(470, 600, g), y = 556, q = s * 1.06, i, j, n = 0, m = F.go('a1.mixes-0.1', 'a1.mixes+1.0'), p = F.io('a1.pixel-0.5', null, 0.6);
         for (j = -1; j <= 1; j++) for (i = -2; i <= 2; i++) { if (!i && !j) continue; var b = [x + i * q - s / 2, y + j * q - s / 2, s, s], z = n++ % 8; if (g <= 0 && p >= 1 && s > 500) continue; box(b, 0, SEA[z], g); F.text(SHARE[z] + '%', b[0] + s / 2, b[1] + s / 2 + 18, { s: 52, w: 600, a: 'center', c: C.dim, al: F.io('a1.higher-1.1', null, 0.5), ltr: true }); }
         pixel([x - s / 2, y - s / 2, s, s], 0, m, p); frame([x - s / 2, y - s / 2, s, s], C.sun, 7, p); F.text('3.2%', x, y + 24, { s: 74, w: 800, a: 'center', c: C.sun, al: F.io('a1.higher-1.1', null, 0.5), ltr: true });
-        F.say('a1-0.1', 'a1.pixel-0.6', ['אפשר לגלות משהו', 'שקטן מפיקסל?'], { side: 'c', y: 520, s: 96, cs: [null, C.sun] }); F.say('a1.pixel-0.2', 'a1.rock-0.4', ['פיקסל', 'אחד'], { y: 480, s: 110, cs: [null, C.sun] });
+        F.say('a1-0.1', 'a1.pixel-1.1', ['אפשר לגלות משהו', 'שקטן מפיקסל?'], { side: 'c', y: 520, s: 96, cs: [null, C.sun] }); F.say('a1.pixel-0.8', 'a1.rock-0.4', ['פיקסל', 'אחד'], { y: 480, s: 110, cs: [null, C.sun] });
         F.say('a1.rock-0.1', 'a1.mixes-0.5', ['סלע: שביעית', 'ים: כל השאר'], { y: 480, s: 88, cs: ['#e6dfcf', '#8fc4ff'] }); F.say('a1.mixes-0.2', 'a1.higher-1.9', ['מתערבבים', 'למספר אחד'], { y: 480, s: 92, cs: [null, C.sun] }); F.say('a1.higher-1.5', null, ['לא רואים אי.', 'רואים מספר', 'גבוה יותר'], { y: 430, s: 80, cs: [null, null, C.sun] });
       } },
       { a: 'a2-0.4', draw: function () {
@@ -174,7 +174,7 @@ FILM({
         frame([x0 + 7 * w, 800, w, w], C.sun, 7); F.text('הרעש', x0 - 10, y0 - 62, { s: 58, w: 800, a: 'left', c: RED, al: p }); F.text('האי', x0 + 7.5 * w, y0 - 27 * u - 26, { s: 60, w: 800, a: 'center', c: C.sun, al: g }); F.num('a2.noise-1.7', null, '27', ['פעמים', 'יותר מהרעש'], { y: 540, s: 250, us: 62, c: C.sun });
       } },
       { a: 'a3-0.4', draw: function () {
-        F.space(0.5); var w = 330; [[1, 1500, 'סלע ארוך', 'a3.long-0.3'], [0, 960, 'סלע עגול', 'a3.round-0.3'], [2, 420, 'כמה סלעים קטנים', 'a3.several-0.3']].forEach(function (q) {
+        F.space(0.5); var w = 330, un = F.io('a3-0.1', 'a3.long-0.5', 0.5, 0.35); box([760, 340, 400, 400], 0, MIX, un); frame([760, 340, 400, 400], C.sun, 7, un); F.text('?', 960, 640, { s: 280, w: 800, a: 'center', al: un, ltr: true }); [[1, 1500, 'סלע ארוך', 'a3.long-0.3'], [0, 960, 'סלע עגול', 'a3.round-0.3'], [2, 420, 'כמה סלעים קטנים', 'a3.several-0.3']].forEach(function (q) {
           var p = F.io(q[3], null, 0.5), z = F.io('a3.several+0.9', null, 0.6), y = 200; pixel([q[1] - w / 2, y, w, w], q[0], 0, p); frame([q[1] - w / 2, y, w, w], 'rgba(255,255,255,.7)', 4, p); F.text(q[2], q[1], y + w + 66, { s: 54, w: 700, a: 'center', al: p }); F.arrow([q[1], y + w + 92], [q[1], y + w + 166], C.sun, 6, { al: z }); box([q[1] - 84, y + w + 184, 168, 168], 0, MIX, z); frame([q[1] - 84, y + w + 184, 168, 168], C.sun, 5, z);
         });
         F.text('אותו פיקסל', 1190 + 40, 800, { s: 56, w: 800, a: 'center', c: C.sun, al: F.io('a3.several+1.5', 'a3.end+0.4', 0.5, 0.3) }); F.rule('a3.end+0.6', 999, ['לגלות משהו', 'זה עוד לא לזהות אותו'], { s: 104, cs: [null, C.sun] });
@@ -258,8 +258,8 @@ FILM({
 
       { a: 'r1-0.4', draw: function () { F.space(); F.windows(lamps('r1'), { wait: F.io('r1-0.3', null, 0.5), y: 500, names: [['שונה מהרקע?', 'אפשר לגלות'], ['פיקסל קטן:', 'פחות אור'], ['עוד שורות,', 'אם יציבים'], ['גוונים:', 'עד גודל הרעש']], lit: F.t < F.at('r1.two-0.3') ? 0 : F.t < F.at('r1.three-0.3') ? 1 : F.t < F.at('r1.four-0.3') ? 2 : 3 }, parts); } },
       { a: 'r2-0.4', draw: function () {
-        F.space(); F.title('r2-0.2', 'r2.sim-0.2', '', ['עכשיו תורכם'], { side: 'c', y: 560, s: 130 });
-        F.sim('t3-island', { w: 690, h: 388, a: 'r2.sim-0.1', st: [[0, { p: 40, b: 'red' }]], box: [200, 90, 1504, 846], al: F.io('r2.sim', 'r2.guess-0.7', 0.6, 0.5) });
+        F.space(); F.title('r2-0.2', 'r2.sim-0.8', '', ['עכשיו תורכם'], { side: 'c', y: 560, s: 130 });
+        F.sim('t3-island', { w: 690, h: 388, a: 'r2.sim-0.9', st: [[0, { p: 40, b: 'red' }]], box: [200, 90, 1504, 846], al: F.io('r2.sim-0.8', 'r2.guess-0.7', 0.6, 0.5) });
         F.text('באיזה צבע האי בולט הכי הרבה?', 960, 330, { s: 84, w: 800, a: 'center', c: C.sun, al: F.io('r2.guess-0.4', null, 0.6) }); [['כחול', '#6ea0ff', 1440], ['אדום', '#ff6f66', 960], ['תת-אדום קרוב', '#c39bff', 480]].forEach(function (q, i) { var p = F.io(F.at('r2.guess+0.2') + 0.35 * i, null, 0.5); alpha(p, function () { X.fillStyle = q[1]; X.beginPath(); X.arc(q[2], 590, 104, 0, 7); X.fill(); }); F.text(q[0], q[2], 790, { s: 62, w: 800, a: 'center', al: p }); });
       } }
     ];
