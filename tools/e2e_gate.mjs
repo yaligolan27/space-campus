@@ -443,6 +443,12 @@ try {
     await V.page.locator('.les-p').nth(5).waitFor({ state: 'attached', timeout: 8000 }).catch(() => {});
     ok(V.refused.length > 0 && await V.page.locator('.les-p').count() > 5 && !/לא נטען/.test(await V.page.locator('.les').innerText()), 'a cookie that ran out while the page was open: the topic opens all the same (' + V.refused.length + ' refused, then renewed)');
     ok(!!(await V.door()) && !V.seen.includes('/account/'), 'and the cookie is back, with no trip through the account page');
+    /* it ran out again, just as the page of the simulations is asked for: the frame is refused, and a moment later it is asked for again, with a new cookie */
+    const frames = []; V.page.on('response', (r) => { if (r.request().isNavigationRequest() && r.frame() !== V.page.mainFrame()) frames.push(r.status() + ' ' + new URL(r.url()).pathname); });
+    let first = true; await V.context.route(/-sims\/[^/]+\.html/, async (r) => { if (first) { first = false; await V.context.clearCookies({ name: COOKIE }); } await r.continue(); });
+    await V.page.evaluate(() => { document.querySelector('.les-page').setAttribute('data-was', ''); location.hash = '#/lesson/ap05/L1'; });
+    const on = await V.page.waitForSelector('.les-page.staged:not([data-was])', { state: 'attached', timeout: 9000 }).then(() => true, () => false);
+    ok(on && frames.length > 1 && !/^200/.test(frames[0]) && !V.seen.includes('/account/'), 'and when it runs out just as the simulations are asked for, they come a moment later (' + frames.join(' > ') + ')');
     await V.context.close();
   }
   {

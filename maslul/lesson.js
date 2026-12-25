@@ -87,7 +87,13 @@
     function post(m, to) { m.campusStage = 1; try { (to || frame).contentWindow.postMessage(m, '*'); } catch (e) { /* not loaded yet */ } }
     /* The page of the simulations is the heaviest thing here. A topic that opens on a simulation asks for it at once; else it comes
        after what is seen first, the photograph and the still of the film, and not later than it takes to begin to read */
-    function board() { if (!frame.getAttribute('src')) frame.src = K.stage; }
+    function board() { if (!frame.getAttribute('src')) bring(frame, front, function () { return S.on; }); }
+    function bring(fr, host, on) { K.bring(fr, K.stage, function () { return gone || on(); }, function () { amiss(host, fr); }); }
+    function amiss(host, fr) {                                   /* the simulations did not come into this frame, and their place says so; without fr: they are there now */
+      var x = host.querySelector(':scope>.les-vx'); if (x && !fr) x.remove(); if (x || !fr) return;
+      host.insertAdjacentHTML('beforeend', '<div class="les-vx les-sx" role="status"><div><p>ההדגמה לא נטענה</p><button type="button" class="btn sm">לנסות שוב</button></div></div>');
+      host.lastChild.querySelector('button').addEventListener('click', function () { host.lastChild.remove(); K.tryNow(fr); });
+    }
     function early() {
       if (art() || frame.getAttribute('src')) return;            /* in an article every simulation has a frame of its own */
       var l = [ps[cur].img, (els[cur].querySelector('video') || {}).poster].filter(Boolean), n = l.length;
@@ -103,7 +109,7 @@
     }
     function onMsg(e) {
       var d = e.data || {}, f = F.filter(function (x) { return x.fr.contentWindow === e.source; })[0], p = f ? f.p : ps[cur]; if (d.campusStage !== 1 || !(f || e.source === frame.contentWindow)) return;
-      if (d.ready) post(Object.assign(where(), { full: !!OPEN && OPEN.fr === (f ? f.fr : frame) }), f && f.fr);
+      if (d.ready) { K.gotIt(f ? f.fr : frame); amiss(f ? f.el.firstChild : front); post(Object.assign(where(), { full: !!OPEN && OPEN.fr === (f ? f.fr : frame) }), f && f.fr); }
       if (d.ready && f) { f.on = true; f.t = performance.now(); f.left = JSON.stringify(f.s); post({ show: f.v, state: f.s, ms: 0, ask: !!p.task, led: !!(f.p.led || f.p.first) }, f.fr); f.el.classList.add('on'); setTimeout(live, 1300); }
       else if (d.ready) { S.on = true; page.classList.add('staged'); ahead(); if (S.next) { var n = S.next; S.next = null; show(n[0], n[1], n[2], n[3]); } if (S.take) post({ take: true }); come(); }
       if (d.touch) {
@@ -204,11 +210,16 @@
     /* the photograph: the one of the question that is asked, else the one of the topic, else the one of the chapter. One turns
        into the next, and the one before leaves only when the new one is there. One that did not come leaves the one before
        where it is, and where there is none, the photograph of the chapter comes instead */
-    function photo(src) {
-      var last = [].slice.call(bg.querySelectorAll('img')).pop(), was = [].slice.call(bg.children), im;
+    var wish = '';                                               /* the photograph that this place asks for. One that did not come is asked for again (K.tryAgain), as long as it is wished for */
+    function photo(src, instead) {
+      var last = [].slice.call(bg.querySelectorAll('img')).pop(), was = [].slice.call(bg.children), im; if (src && !instead) wish = src;
       if (!src || (last && last.getAttribute('src') === src)) return;
       function there() {
-        if (!im.naturalWidth && (last || src !== ch.pic)) { im.remove(); if (!last) photo(ch.pic); return; }
+        if (!im.naturalWidth && (last || src !== ch.pic)) {
+          im.remove(); if (!instead) K.tryAgain('scene ' + src, function () { if (!gone && wish === src) photo(src); else K.gotIt('scene ' + src); });
+          if (!last) photo(ch.pic, true); return;
+        }
+        K.gotIt('scene ' + src);
         im.className = 'on'; credit(src); if (!at || !ps[cur] || !ps[cur].as || S.on) come(); setTimeout(function () { was.forEach(function (o) { o.remove(); }); if (window.CampusDepth && im === bg.lastElementChild && !calm()) CampusDepth.show(bg, im); }, 700);
       }
       im = new Image(); im.alt = ''; im.src = src; bg.appendChild(im);
@@ -728,27 +739,34 @@
 
     /* ---------- the film: it plays at once, and stops when the reader scrolls on ---------- */
     function film(el, p) {
-      var v = el.querySelector('video'), un = el.querySelector('.les-un'), say = K.spoken(v, p.words), away = 0; K.speed(v);
+      var v = el.querySelector('video'), un = el.querySelector('.les-un'), say = K.spoken(v, p.words), away = 0, ran = false; K.speed(v);      /* ran: it plays, or was just asked to */
       p.see = function (on) {
         clearTimeout(away); say();
         if (!on) { v.pause(); away = setTimeout(function () { if (v.getAttribute('src')) { p.t = v.currentTime; p.srcv = v.getAttribute('src'); v.removeAttribute('src'); v.load(); } }, 1500); return; }      /* a video that is only out of sight keeps its connection to the server */
         if (!v.getAttribute('src') && p.srcv) { v.src = p.srcv; v.currentTime = p.t || 0; return; }
-        if (!p.auto) return;
-        p.auto = false;
-        var r = v.play(); if (!r || !r.catch) return;
+        if (p.auto) { p.auto = false; start(); }
+      };
+      function start() {
+        var r = v.play(); ran = true; if (!r || !r.catch) return;
         r.catch(function (e) {                                   /* a browser that lets no sound start by itself: without it, and one press brings it */
-          if (gone || !e || e.name === 'AbortError') return;
+          if (gone || !e || e.name === 'AbortError' || v.error) return;
           v.muted = true; v.play().then(function () { un.hidden = false; }, function () { v.muted = false; });
         });
-      };
+      }
+      v.addEventListener('play', function () { ran = true; });
+      v.addEventListener('pause', function () { ran = false; });
       p.sound = function () { v.muted = false; if (v.currentTime < 8) v.currentTime = 0; un.hidden = true; v.play().catch(function () { /* the controls are there */ }); };
       v.addEventListener('volumechange', function () { if (!v.muted) un.hidden = true; });
       v.addEventListener('ended', function () { setTimeout(function () { if (!gone && ps[cur] === p && Math.abs(roll.scrollTop) < 60 && !busy()) glide(cur + 1); }, 1200); });
+      function fell() { return el.querySelector('.les-vx'); }
+      function load(run) { var t = v.currentTime; v.load(); if (t) v.currentTime = t; if (run) start(); }      /* a film that broke in the middle goes on from there */
       v.addEventListener('error', function () {                    /* it did not come: said in its place, and the depth under it goes on without it */
-        if (gone || !v.getAttribute('src') || !v.canPlayType('video/mp4; codecs="avc1.42E01E"') || el.querySelector('.les-vx')) return;
-        el.querySelector('.les-v').insertAdjacentHTML('beforeend', '<div class="les-vx" role="status"><p>הסרטון לא נטען</p><button type="button" class="btn sm" data-do="film">לנסות שוב</button></div>');
+        if (gone || !v.getAttribute('src') || !v.canPlayType('video/mp4; codecs="avc1.42E01E"')) return;
+        if (!fell()) el.querySelector('.les-v').insertAdjacentHTML('beforeend', '<div class="les-vx" role="status"><p>הסרטון לא נטען</p><button type="button" class="btn sm" data-do="film">לנסות שוב</button></div>');
+        var on = ran; K.tryAgain(v, function () { if (gone || !fell()) K.gotIt(v); else if (ps[cur] === p) load(on); }, !on);      /* one that was running is asked for again and goes on; any other only when the line is back, and it waits for a press as before */
       });
-      p.again = function () { var x = el.querySelector('.les-vx'), t = v.currentTime; if (x) x.remove(); v.load(); if (t) v.currentTime = t; v.play().catch(function () { /* the controls are there */ }); };      /* a film that broke in the middle goes on from there */
+      v.addEventListener('loadedmetadata', function () { K.gotIt(v); if (fell()) fell().remove(); });
+      p.again = function () { if (fell()) fell().remove(); load(true); };
       p.stop = function () { clearTimeout(away); try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) { /* already gone */ } };
     }
 
@@ -1065,11 +1083,11 @@
       ps.forEach(function (p) {
         var f = p.fig; if (!f || !f.el) return;
         f.far = Math.max(0, p.a - y - R.h, y - p.z) / R.h;
-        if (!f.fr && f.far < 0.8) { f.fr = document.createElement('iframe'); f.fr.title = named(f.v); f.fr.src = K.stage; f.on = f.rest = false; f.el.firstChild.appendChild(f.fr); F.push(f); }
+        if (!f.fr && f.far < 0.8) { f.fr = document.createElement('iframe'); f.fr.title = named(f.v); f.on = f.rest = false; f.el.firstChild.appendChild(f.fr); F.push(f); bring(f.fr, f.el.firstChild, function () { return f.on; }); }
         if (f.on && f.rest !== f.far > 0.1 && (f.rest || performance.now() - f.t > 1200)) { f.rest = !f.rest; post({ rest: f.rest }, f.fr); }      /* not before it was drawn */
       });
       F.sort(function (a, b) { return a.far - b.far; });
-      while (F.length > ALIVE && F[F.length - 1].far > 1.4) { y = F.pop(); y.fr.remove(); y.fr = null; y.on = false; y.el.classList.remove('on'); }
+      while (F.length > ALIVE && F[F.length - 1].far > 1.4) { y = F.pop(); y.fr.remove(); y.fr = null; y.on = false; y.el.classList.remove('on'); amiss(y.el.firstChild); }
     }
     function set(f, s, asks, led) { told(f, ''); if (f.on) post({ show: f.v, state: s, ms: 900, ask: !!asks, led: !!led }, f.fr); else f.s = s; }      /* one that is not there yet will come so */
     function figOf(v, i) {                                       /* the figure that a word in passage i speaks about: its own, or the nearest one before it, or after it */
@@ -1126,7 +1144,8 @@
       if (a && col.contains(a)) {
         e.preventDefault(); var st = null; try { st = JSON.parse(a.getAttribute('data-state')); } catch (er) { return; }
         if (art()) { b = figOf(a.getAttribute('data-sim'), els.indexOf(a.closest('.les-p'))); if (b) { set(b, st); inSight(b.el); } return; }
-        page.classList.remove('photo'); b = a.getAttribute('data-sim'); post({ show: b, state: st, ms: 900 }); S.now = b; if (!(b in S.left)) S.left[b] = '';
+        page.classList.remove('photo'); b = a.getAttribute('data-sim'); if (!S.on) { S.next = [b, st]; return; }
+        post({ show: b, state: st, ms: 900 }); S.now = b; if (!(b in S.left)) S.left[b] = '';
         return;
       }
       if (t.closest('.les-pm')) { railOpen(!K.rail(), !!e.detail); return; }

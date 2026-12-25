@@ -898,6 +898,10 @@ if (on('5c', 'a guess, the films, the opening and the end of a chapter')) {
     await np.click('.les-vx .btn'); await np.waitForFunction(() => { const v = document.querySelector('.k-film video'); return v.readyState > 0 && !v.seeking; }, null, { timeout: 6000 }).catch(() => {});
     const at = await np.evaluate(() => document.querySelector('.k-film video').currentTime);
     check('a film that broke in the middle goes on from there', at >= 29.5, String(at));
+    await np.route(gone, (r) => r.abort('connectionfailed')); await np.evaluate(() => document.querySelector('.k-film video').load());
+    const fell = await np.waitForSelector('.les-vx', { timeout: 6000 }).then(() => true, () => false);
+    await np.unroute(gone); await n.ctx.setOffline(true); await n.ctx.setOffline(false);
+    check('and when the line is back it comes without a press', fell && await np.waitForSelector('.les-vx', { state: 'detached', timeout: 6000 }).then(() => true, () => false));
     await n.ctx.close();
   }
 
@@ -3264,7 +3268,7 @@ if (on('12', 'a weak line')) {
     const has = (re) => asked.some((u) => re.test(u));
     return { v, page, has, go: (i) => go[i](), comes: async (re) => { for (let k = 0; k < 80 && !has(re); k++) await page.waitForTimeout(50); return has(re); } };
   }
-  const topic = lessonHash(ch2, ch2.lessons[0]), PICTURE = /\.(webp|jpe?g)(\?|$)/, SIMS = /-sims\/[^/]+\.html/, NEXT = /\/(lessons|packs)\//;
+  const J = JSON.stringify, topic = lessonHash(ch2, ch2.lessons[0]), PICTURE = /\.(webp|jpe?g)(\?|$)/, SIMS = /-sims\/[^/]+\.html/, NEXT = /\/(lessons|packs)\//;
   {
     const t = await slow('#/', 390, [/\/assets\/walls\//]);
     await t.page.waitForSelector('.lead a.btn'); await t.page.waitForTimeout(1100);
@@ -3287,6 +3291,52 @@ if (on('12', 'a weak line')) {
     const wait = await top('.les-of:not(.on-way)'), says = await text(t.page, '.les-col'); t.go(1);
     const name = await top(width > 760 ? '.les-page[data-k] h1' : '.les-page[data-k] .les-of');
     check(`${width}: the line that says a topic is loading stands where the name of the topic will be, and does not move`, Math.abs(first - wait) <= 2 && Math.abs(wait - name) <= 2 && says.includes(ch2.short), [first, wait, name, says].join(' | '));
+    await t.v.ctx.close();
+  }
+  /* the line falls: what did not come is asked for again by itself, and at once when the line is back (tryAgain() in maslul/app.js) */
+  const fell = async (hash, re, width = 1440, look = {}) => {
+    const v = await open('/maslul/#/settings', { width, store: { 'etz7-state:solo': partway(), 'campus:look': J(look) } }), page = await v.ctx.newPage(), lost = [], came = []; let down = true;
+    await page.clock.setFixedTime(NOW);
+    await page.route(re, (r) => { (down ? lost : came).push(new URL(r.request().url()).pathname); return down ? r.abort('connectionfailed') : r.continue(); });
+    await page.goto(BASE + '/maslul/' + hash, { waitUntil: 'commit' });
+    return { v, page, lost, came, back: async () => { down = false; await v.ctx.setOffline(true); await v.ctx.setOffline(false); } };
+  };
+  const comes = (page, sel) => page.waitForSelector(sel, { state: 'attached', timeout: 9000 }).then(() => true, () => false);
+  for (const [name, r, on] of [['a page', 'page', '.les-page.staged'], ['an article', 'article', '.les-fig.on']]) {
+    const t = await fell(topic, SIMS, 1440, { r }), p = t.page, way = () => p.evaluate(() => history.length);
+    await p.waitForSelector('.les-page[data-k]');
+    await p.evaluate(() => { const l = document.querySelector('.les-roll'), e = l.querySelector('.les-fig') || l.querySelector('.les-p a[data-sim]'); l.scrollTop += e.getBoundingClientRect().top - innerHeight * 0.4; });
+    await comes(p, '.les-sx button');
+    const said = await p.evaluate(() => { const x = document.querySelector('.les-sx'), box = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(Math.round).join(); }; return x ? [x.innerText.replace(/\s+/g, ' ').trim(), box(x), box(x.parentNode.querySelector('iframe'))] : []; }), n = await way();
+    await t.back(); const here = await comes(p, on);
+    check('a topic that is read as ' + name + ': simulations that did not come say so in their own place, and come by themselves when the line is back, with no new step in the history', said[0] === 'ההדגמה לא נטענה לנסות שוב' && said[1] === said[2] && here && !(await p.locator('.les-sx').count()) && await way() === n, [...said, here, n, await way()].join(' | '));
+    await t.v.ctx.close();
+  }
+  {
+    const t = await fell(topic, SIMS), p = t.page, one = '#gl .gl-v[data-v]'; await p.waitForSelector('.les-page[data-k]'); await p.click('[data-gl-toggle]');
+    await p.locator(one).first().evaluate((e) => { const b = document.getElementById('glBody'); b.scrollTop += e.getBoundingClientRect().top - innerHeight * 0.4; });
+    await comes(p, one + ' .les-vx'); const said = await p.locator(one).first().evaluate((e) => [e.innerText.trim(), getComputedStyle(e.querySelector('iframe')).opacity].join());
+    await t.back(); const here = await comes(p, one + '.on');
+    check('a drawing of the glossary too: words in its place and not the page of the browser, until it comes', said === 'הציור לא נטען,0' && here && !(await p.locator(one + '.on .les-vx').count()), [said, here].join(' | '));
+    await t.v.ctx.close();
+  }
+  {
+    const t = await fell(topic, /\/(day|day-m|cloud)\.webp$/), p = t.page;
+    await p.waitForSelector('.les-page[data-k]'); for (let k = 0; k < 100 && !t.lost.length; k++) await p.waitForTimeout(50);
+    const n = t.lost.length; await p.waitForTimeout(200); await t.back(); for (let k = 0; k < 60 && !t.came.length; k++) await p.waitForTimeout(50);
+    check('and so does a photograph inside a simulation', n > 0 && t.came.some((u) => t.lost.includes(u)), n + ' did not come; then ' + t.came.join(' '));
+    await t.v.ctx.close();
+  }
+  {
+    const t = await fell('#/', PICTURE, 390), p = t.page, empty = (seen) => p.evaluate((seen) => [...document.images].filter((i) => i.getAttribute('src') && i.complete && !i.naturalWidth && (!seen || getComputedStyle(i).visibility !== 'hidden')).length, seen);
+    await p.waitForSelector('.lead a.btn'); await p.waitForTimeout(500);
+    const n = await empty(), signs = await empty(true); await t.back(); const here = await comes(p, '#bg img.on'); for (let k = 0; k < 60 && await empty(); k++) await p.waitForTimeout(50);
+    check('photographs that did not come leave no sign of a broken picture, and come when the line is back', n > 0 && !signs && here && !(await empty()), [n, signs, here, await empty()].join(' | '));
+    await t.v.ctx.close();
+  }
+  {
+    const t = await fell(topic, NEXT), p = t.page, shut = await comes(p, '[data-retry]'), says = await text(p, '.les'); await t.back();
+    check('a topic that could not be opened says so, and opens by itself when the line is back', shut && /לא נטען/.test(says) && await comes(p, '.les-page[data-k]'), says);
     await t.v.ctx.close();
   }
 }

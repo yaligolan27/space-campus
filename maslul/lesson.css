@@ -54,9 +54,12 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
 .les-roll{overflow-anchor:none;position:absolute;inset:0;z-index:1;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr);scrollbar-width:thin;scrollbar-color:var(--line2) transparent;-webkit-mask-image:linear-gradient(transparent calc(var(--barh)*.62),#000 var(--barh));mask-image:linear-gradient(transparent calc(var(--barh)*.62),#000 var(--barh))}
 .les-roll>*{grid-area:1/1;min-width:0}
 .les-front{position:sticky;top:0;z-index:2;align-self:start;height:var(--h,100dvh);pointer-events:none}
-.les-stage{position:absolute;inset-block:calc(var(--barh) + 6px) 16px;inset-inline-end:clamp(12px,2vw,30px);width:calc(100% - var(--col) - clamp(24px,4vw,60px));height:calc(100% - var(--barh) - 22px);border:0;background:transparent;color-scheme:dark;opacity:0}
+.les-stage,.les-front>.les-vx{position:absolute;inset-block:calc(var(--barh) + 6px) 16px;inset-inline:auto clamp(12px,2vw,30px);width:calc(100% - var(--col) - clamp(24px,4vw,60px));height:calc(100% - var(--barh) - 22px)}
+.les-stage{border:0;background:transparent;color-scheme:dark;opacity:0}
 .staged:not(.photo) .les-stage{opacity:1;pointer-events:auto}
 .photo .les-stage{visibility:hidden}
+.les-front>.les-vx{pointer-events:auto}
+.photo .les-front>.les-vx{display:none}
 .les-say,.les-shut,.les-mini{display:none}
 .les-roll>.rim{--cy:calc((var(--h,100dvh) + var(--barh))/2);position:sticky;top:0;z-index:0;align-self:start;height:var(--h,100dvh);overflow:hidden;opacity:0;visibility:hidden;-webkit-mask-image:linear-gradient(transparent var(--barh),#000 calc(var(--barh) + 44px),#000 calc(100% - 44px),transparent);mask-image:linear-gradient(transparent var(--barh),#000 calc(var(--barh) + 44px),#000 calc(100% - 44px),transparent)}
 .shut .les-roll>.rim{opacity:1;visibility:visible}
@@ -223,6 +226,9 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 .les-un[hidden],.les-cc{display:none}
 .les-vx{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;border-radius:inherit;background:var(--v8);font-size:19px}
 .les-vx p{margin:0}
+.les-sx{background:none}                                      /* the page of the simulations did not come (amiss() in lesson.js): the words stand in its place, on the page itself */
+.les-sx>div{display:grid;justify-items:center;gap:14px}
+.les-page:not(.doc) .les-sx>div{padding:22px 32px 24px;border-radius:18px;background:var(--glass);-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:var(--glass-f)}      /* and over the photograph that still stands there */
 .les-vw .les-of{margin-bottom:4px}
 .les-vw h1{font-size:clamp(24px,2.3vw,36px);line-height:1.2}
 
@@ -339,9 +345,11 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 .gl-en{font-size:16px;font-weight:400;color:var(--mut)}
 .gl-f{margin:.8em 0;text-align:center;font-size:21px;color:var(--ink);overflow-x:auto}
 .gl-s{list-style:none;padding:0;font-size:16px;color:var(--mut)}
-.gl-v{margin:12px 0 4px}
+.gl-v{position:relative;margin:12px 0 4px}
 .gl-v iframe{display:block;width:100%;height:190px;border:0;background:transparent}
 .gl-v:empty{min-height:190px}
+.gl-v:not(.on)>iframe{opacity:0}                             /* not the page of the browser that says it did not come */
+.gl-v>.les-vx{color:var(--mut);font-size:16px}
 .gl-l{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:4px}
 .gl-l :is(a,button){display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font-size:16px;font-weight:400;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--line2);text-underline-offset:5px}
 .gl-none{padding-block:18px;color:var(--mut)}
@@ -408,7 +416,7 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
   .les-roll>.rim .t{width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .les .beyond{inset:0 0 auto;height:76svh}
   .les .beyond::after{background:linear-gradient(180deg,var(--veil2),var(--veil3) 34%),linear-gradient(0deg,var(--bg) 4%,var(--veil2) 30%,var(--veil3))}
-  .les-stage{inset:var(--barh) 0 auto;width:100%;height:var(--scene)}
+  .les-stage,.les-front>.les-vx{inset:var(--barh) 0 auto;width:100%;height:var(--scene)}
   .les-roll{scrollbar-width:none}
   .les-roll::-webkit-scrollbar{display:none}
   .les-p{padding-inline:var(--m)}
@@ -477,8 +485,8 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 }
 /* a tablet that stands: its place has the room for a margin, and no word of a drawing and no button under it touches the edge of the screen */
 @media (min-width:621px) and (max-aspect-ratio:1/1){
-  .les .les-page :is(.les-stage,.big>iframe){width:calc(100% - 2*clamp(24px,5vw,44px))}
-  .les-page:not(.full) .les-stage{inset-inline:clamp(24px,5vw,44px)}
+  .les .les-page :is(.les-stage,.big>iframe,.les-front>.les-vx){width:calc(100% - 2*clamp(24px,5vw,44px))}
+  .les-page:not(.full) :is(.les-stage,.les-front>.les-vx){inset-inline:clamp(24px,5vw,44px)}
   .les-page.full .big>iframe{margin-inline:clamp(24px,5vw,44px)}
 }
 @media (max-width:620px){

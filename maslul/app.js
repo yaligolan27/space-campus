@@ -919,10 +919,11 @@
       if (mine !== BG_TURN) return;
       var way = closes();
       if (!im.naturalWidth) {                    /* it did not come: the photograph before stays, and what leaves() put over it goes */
-        im.remove(); was = was.filter(function (o) { return /\b(shade|sky-was|paper)\b/.test(o.className); });
+        tryAgain('bg ' + src, function () { if (mine === BG_TURN) photo(src, how); else gotIt('bg ' + src); }); im.remove(); was = was.filter(function (o) { return /\b(shade|sky-was|paper)\b/.test(o.className); });
         was.forEach(function (o) { if (/shade/.test(o.className)) o.classList.add('off'); else o.classList.remove('on'); });
         setTimeout(function () { was.forEach(function (o) { o.remove(); }); }, 520); return;
       }
+      gotIt('bg ' + src);
       var b = from && !still() && (from.isConnected ? from.getBoundingClientRect() : 'left' in from && from), g, r;
       if (b && b.width) {
         g = im.getBoundingClientRect(); r = Math.min(g.width, g.height) / 2;
@@ -1920,7 +1921,11 @@
     if (e.rim) toWindow(e.rim);
     heading(); outside();
   }
-  function failed(o, what, why) { focus(o, '<div class="done-s"><h1>' + esc(what) + '</h1><p>' + esc(why || 'אולי החיבור נפל לרגע. כדאי לנסות שוב.') + '</p><div class="acts"><a class="btn" href="' + esc(location.hash) + '">לנסות שוב</a></div></div>'); }
+  function failed(o, what, why) {
+    focus(o, '<div class="done-s"><h1>' + esc(what) + '</h1><p>' + esc(why || 'אולי החיבור נפל לרגע. כדאי לנסות שוב.') + '</p><div class="acts"><a class="btn" href="' + esc(location.hash) + '">לנסות שוב</a></div></div>');
+    if (!why) reopen(APP.querySelector('.done-s'));
+  }
+  function reopen(el) { tryAgain('screen', function () { if (el.isConnected) route(); else gotIt('screen'); }, true); }      /* the line is back: the screen that did not open opens by itself */
   function waiting(o) { focus(o, '<p class="app-load">טוען…</p>'); }
   function weekHtml(wk) { return '<div class="week" role="img" aria-label="' + esc(wk.say) + '">' + wk.html + '</div>'; }
   /* a link to the screen that is already open (another try, five more questions) draws it again */
@@ -2170,6 +2175,61 @@
     k.p = [[READ_AT, l.slice(0, 12)]].concat(k.p.filter(function (x) { return x[0] !== READ_AT; })).slice(0, 12); lsSet('campus-first', k);
   }
 
+  /* ---------- what did not come ----------
+     The line of a phone drops in the middle of a topic, and a computer that slept for an hour has no sign-in for a moment: a photograph
+     or the page of the simulations is refused then, and nobody would ask for it again. So it is asked for after 2, 5, 12 and 30
+     seconds, and at once when the line is back or the reader comes back to this tab, each time after the sign-in was renewed.
+     key: what is missing (its element, or a name); go: asks for it once more, or forgets it when nobody needs it now (gotIt). line: only
+     when the line is back, and not by the clock: a whole screen or a film does not begin by itself in the middle of something else */
+  var AMISS = new Map(), AFTER = [2, 5, 12, 30], back = 0;      /* back: when the line came back. It is not always there from the first moment */
+  function tryAgain(key, go, line) {
+    AMISS.forEach(function (m, k) { if (k.isConnected === false) gotIt(k); });      /* what left the page is not needed any more */
+    var m = AMISS.get(key) || { n: 0 }; clearTimeout(m.t); m.go = go; AMISS.set(key, m);
+    if (m.n < AFTER.length && (!line || Date.now() - back < 15000)) m.t = setTimeout(tryNow, AFTER[m.n++] * 1000, key);
+  }
+  function tryNow(key) {
+    var m = AMISS.get(key), A = window.CampusAuth, turn; if (!m) return; clearTimeout(m.t); turn = m.turn = {};
+    function go() { if (AMISS.get(key) === m && m.turn === turn) m.go(); }
+    Promise.resolve(A && A.door && A.door()).then(go, go);      /* no line to renew it: the file says so itself */
+  }
+  function gotIt(key) { var m = AMISS.get(key); if (m) { clearTimeout(m.t); AMISS.delete(key); } }
+  function lineBack() { back = Date.now(); AMISS.forEach(function (m, key) { m.n = 0; tryNow(key); }); }
+  window.addEventListener('online', lineBack);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) lineBack(); });
+  /* The page of the simulations comes into a frame: the one of a topic, those of an article, the drawings of the glossary. When it did not
+     come a browser says that a page was loaded, the one of the error (Chrome), or puts that page there without a word (Firefox), or leaves
+     the frame blank (Safari). So whoever asks for it looks after it, and asks for it again; and when there is no line, or that did not
+     help either, amiss() lets its place say so. on(): it answered, or nobody needs it now. It is asked for again without a new place in
+     the history: the way back stays the way out */
+  function bring(fr, src, on, amiss) {
+    var t = 0, n = 0, BLANK = 'about:blank';
+    function where() { try { return fr.contentWindow.location.href; } catch (e) { return ''; } }      /* '': the page of an error, which may not be asked where it is */
+    function done() { return !fr.isConnected || on(); }
+    function watch(k) {                            /* k: seconds since it was asked for */
+      clearTimeout(t); t = setTimeout(function () {
+        var w = where(), late = k >= 8 * (n + 1); if (done() || w && w !== BLANK) return;
+        if (!w || late) miss(late); else watch(k + 1);
+      }, 1000);
+    }
+    function miss(now) { if (++n > 1 || now || navigator.onLine === false) amiss(); tryAgain(fr, ask); }
+    function ask() {
+      if (done()) { gotIt(fr); return; }
+      if (!fr.getAttribute('src')) fr.src = src; else if (where() === fr.src) fr.contentWindow.location.reload(); else fr.contentWindow.location.replace(fr.src);
+      watch(1);
+    }
+    fr.addEventListener('load', function () {
+      if (!fr.getAttribute('src') || where() === BLANK) return;
+      clearTimeout(t); t = setTimeout(function () { if (!done()) miss(); }, 900);
+    });
+    ask(); tryAgain(fr, function () { if (done()) gotIt(fr); else if (!where() || where() === BLANK) ask(); }, true);
+  }
+  /* every photograph of every screen: until it comes its place is empty, without the sign of a broken picture */
+  document.addEventListener('error', function (e) {
+    var im = e.target; if (im.tagName !== 'IMG' || !im.getAttribute('src')) return;
+    if (!im.hasAttribute('data-amiss')) im.addEventListener('load', function () { im.removeAttribute('data-amiss'); gotIt(im); }, { once: true });
+    im.setAttribute('data-amiss', ''); tryAgain(im, function () { if (im.isConnected) im.src = im.getAttribute('src'); else gotIt(im); });
+  }, true);
+
   /* ---------- the content of a lesson, from the campus pack ---------- */
   function pack(cid) {
     if (!PACKS[cid]) PACKS[cid] = getJson('../hub/packs/' + (CH_OF[cid] || C).id + '/' + cid + '.json');
@@ -2226,7 +2286,10 @@
     glIO = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         var v = e.target, f = v.querySelector('iframe');
-        if (e.isIntersecting && !f) v.innerHTML = '<iframe title="' + esc('ציור: ' + v.getAttribute('data-n')) + '" scrolling="no" src="' + esc(src + v.getAttribute('data-v')) + '"></iframe>';
+        if (e.isIntersecting && !f) {
+          v.innerHTML = '<iframe title="' + esc('ציור: ' + v.getAttribute('data-n')) + '" scrolling="no"></iframe>';
+          bring(v.firstChild, src + v.getAttribute('data-v'), function () { return v.classList.contains('on'); }, function () { if (!v.children[1]) v.insertAdjacentHTML('beforeend', '<div class="les-vx les-sx"><p>הציור לא נטען</p></div>'); });
+        }
         else if (!e.isIntersecting && f) { v.style.minHeight = v.offsetHeight + 'px'; v.classList.remove('on'); v.innerHTML = ''; }
       });
     }, { root: b, rootMargin: '400px 0px' });
@@ -2285,7 +2348,7 @@
     [].forEach.call(document.querySelectorAll('#gl .gl-v iframe'), function (f) {
       if (e.source !== f.contentWindow) return;
       if (d.h > 0) { f.style.height = Math.ceil(d.h) + 'px'; f.parentNode.style.minHeight = ''; }
-      if (d.ready) f.parentNode.classList.add('on');
+      if (d.ready) { f.parentNode.classList.add('on'); gotIt(f); if (f.nextSibling) f.nextSibling.remove(); }
     });
   });
   /* what a marked word says: a word of this chapter, or of another chapter of the course */
@@ -2625,6 +2688,7 @@
           k.l = on ? undefined : 1; try { localStorage.setItem(LOOK_KEY, JSON.stringify(k)); } catch (e) {}
           if (window.CampusSync && window.CampusSync.flush) window.CampusSync.flush(); lookShow();
         },
+        bring: bring, tryAgain: tryAgain, tryNow: tryNow, gotIt: gotIt,
         speed: atSpeed, plays: setting('a'), spoken: spoken, strip: STRIP,      /* the films of a lesson, as the learner set them, and the words of a film on a phone */
         sound: function () { return window.CampusFx ? window.CampusFx.control('lnk') : ''; },
         Question: Question, amount: amount, feedback: feedback, showMe: SHOW_ME, window: porthole, rim: rim, lid: lid, wall: SP.sys ? SYS_WALL : C.cat.wall,
@@ -2672,7 +2736,7 @@
       lesEnd(); dropLeave(); APP.removeAttribute('aria-busy');
       LEAVE = function () { document.body.classList.remove('in-player', 'in-les'); barColor(); };
       lesWait(ch, close, '<h1>הפרק לא נטען</h1><p>אולי החיבור נפל לרגע. כדאי לנסות שוב.</p>', '<div class="les-1"><button type="button" class="btn" data-retry>לנסות שוב</button></div>', paper);
-      APP.querySelector('[data-retry]').addEventListener('click', function () { route(); });
+      APP.querySelector('[data-retry]').addEventListener('click', function () { route(); }); reopen(APP.querySelector('[data-retry]'));
     });
   }
 
@@ -4213,7 +4277,7 @@
       place(pr, x, (k ? fold('הזיכרון לפי פרק', open ? Math.round(100 * w / open) + '%' : '', rvBoard(s, infos, t)) + fold('הרצף וההקפאות', st.freezes ? st.freezes === 1 ? 'הקפאה אחת' : 'שתי הקפאות' : 'אין הקפאות', rvWeeks(s, st, t)) +
         fold('עשרת הימים הקרובים', tm ? 'מחר ' + tm : '', rvForecast(s, t)) + (s.log.length ? fold('התרגולים האחרונים', s.log[0].ok + ' מתוך ' + s.log[0].n, rvRecent(s, t)) : '') : '') + fold('תזכורת יומית', rvHour(), rvRemind()) + fold('איך התרגול עובד', '', rvHow()));
       rvLive(); APP.onclick = rvPress;
-    }).catch(function (e) { if (e && e.stack) console.error(e.stack); if (location.hash === at) place(pr, { h: 'התרגול לא נטען', p: 'אולי החיבור נפל לרגע. כדאי לנסות שוב.', u: at, b: 'לנסות שוב' }); });
+    }).catch(function (e) { if (e && e.stack) console.error(e.stack); if (location.hash === at) { place(pr, { h: 'התרגול לא נטען', p: 'אולי החיבור נפל לרגע. כדאי לנסות שוב.', u: at, b: 'לנסות שוב' }); reopen(document.getElementById('main')); } });
   }
 
   /* ---- a session: one question per screen, in the frame of every run of questions (focus()); the rules of the old page ---- */
@@ -5841,7 +5905,7 @@
       });
     }).catch(function (e) { console.error(e && e.stack); photo('');
       APP.innerHTML = '<main class="wrap"><div class="empty"><h1>הקמפוס לא נטען</h1><p>כדאי לרענן את העמוד בעוד רגע.</p><button class="btn pri" type="button" data-again>לרענן</button></div></main>';
-      APP.removeAttribute('aria-busy');
+      APP.removeAttribute('aria-busy'); tryAgain('screen', function () { location.reload(); }, true);
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
