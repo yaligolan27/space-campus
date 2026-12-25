@@ -12,7 +12,7 @@
   "by": "NASA"
  },
  "chamber": {
-  "say": "מתקן בדיקה של טלסקופ החלל James Webb יורד אל תא ואקום.",
+  "say": "מתקן בדיקה של טלסקופ החלל ג'יימס ווב יורד אל תא ואקום.",
   "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001748",
   "id": "GSFC_20171208_Archive_e001748",
   "by": "NASA"
@@ -36,7 +36,7 @@
   "by": "NASA"
  },
  "hubble-foil": {
-  "say": "הזרוע של המעבורת Atlantis מחזיקה את Hubble, רגע לפני השחרור. מאי 2009.",
+  "say": "הזרוע של המעבורת Atlantis מחזיקה את טלסקופ האבל, רגע לפני השחרור. מאי 2009.",
   "source": "https://images.nasa.gov/details/s125e011780",
   "id": "s125e011780",
   "by": "NASA"
@@ -96,7 +96,7 @@
   "by": "NASA"
  },
  "webb-shield": {
-  "say": "דגם של מגן השמש של James Webb, בגודל מלא, פרוש לקראת בדיקות.",
+  "say": "דגם של מגן השמש של ג'יימס ווב, בגודל מלא, פרוש לקראת בדיקות.",
   "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001285",
   "id": "GSFC_20171208_Archive_e001285",
   "by": "NASA"
