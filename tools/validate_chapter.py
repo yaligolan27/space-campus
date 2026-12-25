@@ -79,7 +79,7 @@ class Scan(HTMLParser):
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.ids, self.terms, self.sims, self.checks, self.guesses = [], [], [], [], []
+        self.ids, self.terms, self.sims, self.asks, self.checks, self.guesses = [], [], [], [], [], []
         self.quizzes, self.videos, self.locked, self.sim_links = [], [], [], []
         self.external, self.text, self.classes = [], [], []
         self.pics, self.guess_states, self.tries, self._try = [], [], [], False
@@ -100,6 +100,8 @@ class Scan(HTMLParser):
             self.order.append(("term", a["data-term"]))
         if tag == "figure" and "data-sim" in a:
             self.sims.append(a["data-sim"])
+            if "data-ctl" in a:
+                self.asks.append((a["data-sim"], a["data-ctl"]))
             if "data-locked-by" in a:
                 self.locked.append(a["data-locked-by"])
         if tag == "a" and "sim-set" in cls:
@@ -290,6 +292,9 @@ def main():
         for sim in s.sims:
             if sim not in sim_defs:
                 E(f"{name}: figure data-sim='{sim}' has no Campus.sim('{sim}', ...) in sims/")
+        for sim, ctl in s.asks:      # which of its controls stands beside the text; that it is seen there: tools/e2e_sims.mjs
+            if f"'{ctl}'" not in sims_src:
+                E(f"{name}: figure data-sim='{sim}' has data-ctl='{ctl}', and no control of the simulations is called so")
         for sim, state in s.sim_links:
             if sim not in used_sims:
                 E(f"{name}: sim-set link points to simulation '{sim}' that is not on the page")

@@ -30,7 +30,8 @@
         and what a hand has set stays as it was set: there, and when it is closed again. What no control holds, a point that is dragged or
         a step that was reached with a button, the drawing keeps by itself (api.keeps)
     10. on a small canvas of its own, on paper and at night: a line stops around the letters of a word, whichever of them is drawn first, and what is
-        laid on a word stays on it (EMBED_JS in tools/build_hub_apollo.py) */
+        laid on a word stays on it (EMBED_JS in tools/build_hub_apollo.py)
+    11. the control that the text beside a drawing asks for (data-ctl on its figure) is there, and it is the one that is seen (deck() in engine/campus.js) */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
@@ -224,7 +225,14 @@ async function look(browser, ch, [W, H]) {
       return { id: f.dataset.sim, drawn: !!f.querySelector('.sim-stage canvas, .sim-stage svg'), late: late(), cut: Object.entries(c && c.cutWords || {}).map(([s, n]) => `"${s}" ${n}`).join(', '), over: crowded(c),
         w: c ? c.clientWidth : 0, z: g ? c.width / c.clientWidth / g.getTransform().a : 1,      /* z: how much smaller than its own size it is drawn */
         sign: [...f.querySelectorAll('.ctl-val bdi')].filter((b) => b.nextSibling && /^[°%]/.test(b.nextSibling.data)).map((b) => b.textContent).concat(Object.keys(c && c.turned || {})).join(', '), odd: Object.keys(c && c.odd || {}).join(', '),
-        cap: !k ? 'it has none' : !seen(k) ? 'it is not seen' : k.getBoundingClientRect().bottom > innerHeight + 1 ? 'it is cut' : '', told: seen(n) && !!n.textContent.trim(), stands: stands(f, c, g), away: away(f) };
+        cap: !k ? 'it has none' : !seen(k) ? 'it is not seen' : k.getBoundingClientRect().bottom > innerHeight + 1 ? 'it is cut' : '', told: seen(n) && !!n.textContent.trim(), stands: stands(f, c, g), away: away(f), ask: asked(f) };
+      /* of a choice longer than the line, which rolls, one button is in sight: the one that is pressed (away) */
+      function asked(f) {
+        const name = f.dataset.ctl; if (!name) return '';
+        const b = [...f.querySelectorAll('.ctl, .ctl-choice, .sim-btn')].find((x) => (x.matches('.sim-btn') ? x : x.querySelector('.ctl-name') || x).textContent === name); if (!b) return 'no control is called ' + name;
+        const z = (b.closest('.dk-row') || b).getBoundingClientRect();
+        return (b.matches('.ctl-choice') ? [...b.querySelectorAll('.sim-btn')] : [b]).some((x) => { const q = x.getBoundingClientRect(); return q.width && q.bottom < innerHeight + 1 && q.left > z.left - 2 && q.right < z.right + 2; }) ? '' : name;
+      }
       /* its last row (f._foot: as it was measured, or where its words end now) is just above the controls, and nothing is drawn on them */
       function stands(f, c, g) {
         if (!study || !g) return '';
@@ -234,15 +242,15 @@ async function look(browser, ch, [W, H]) {
         for (let i = D.length - 1; i >= 0; i--) if (D[i] >>> 24 > 10 && D[i] !== paper(f)) return `it ends in row ${Math.ceil((c.height - h + Math.floor(i / c.width) + 1) / k)}, and in rooms.json in row ${foot}`;
         return '';
       }
-      /* a line of buttons with no room for all of them: of those that are pressed, one of the group that was changed last is in sight */
+      /* a line of buttons with no room for all of them: of those that are pressed, one of the group that was changed last is in sight; before any was changed, the button that the text asks for */
       function away(f) {
         const r = f.querySelector('.dk-line>.dk-row'), on = r && r.offsetWidth ? [...r.querySelectorAll('.ctl-choice>[aria-pressed="true"]')] : [], fresh = on.filter((b) => f._on && !f._on.includes(b)); f._on = on; if (fresh.length) f._last = fresh;
         if (!on.length || r.scrollWidth < r.clientWidth + 2) return '';
-        const z = r.getBoundingClientRect(), of = f._last || on; return of.some((b) => { const q = b.getBoundingClientRect(); return q.left > z.left - 1 && q.right < z.right + 1; }) ? '' : of.map((b) => b.textContent.trim()).join(', ');
+        const z = r.getBoundingClientRect(), of = f._last || (r._ask ? [r._ask] : on); return of.some((b) => { const q = b.getBoundingClientRect(); return q.left > z.left - 2 && q.right < z.right + 2; }) ? '' : of.map((b) => b.textContent.trim()).join(', ');
       }
       function paper(f) { if (!f._paper) { const p = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); p.fillStyle = f._api.colors.bg; p.fillRect(0, 0, 1, 1); f._paper = new Uint32Array(p.getImageData(0, 0, 1, 1).data.buffer)[0]; } return f._paper; }
     }, study);
-    const missing = [], cut = [], over = [], moves = [], signs = [], odd = [], caps = [], feet = [], gone = [];
+    const missing = [], cut = [], over = [], moves = [], signs = [], odd = [], caps = [], feet = [], gone = [], asks = [];
     const note = (at, what) => {
       if (at.cut) cut.push(what + ': ' + at.cut); if (at.over) over.push(what + ': ' + at.over); if (at.sign) signs.push(what + ': ' + at.sign); if (at.odd) odd.push(what + ': ' + at.odd);
       if (study && at.cap) caps.push(what + ': ' + at.cap); if (at.stands) feet.push(what + ': ' + at.stands); if (at.away) gone.push(what + ': ' + at.away);
@@ -255,7 +263,7 @@ async function look(browser, ch, [W, H]) {
         await stage.waitForFunction((id) => document.querySelector('figure.sim.on')?.dataset.sim === id && !late(), id, { timeout: 20000 }).catch(() => {});
         await page.waitForTimeout(110); at = await now();
       }
-      const what = id + (state ? ' ' + JSON.stringify(state) : ''); count++;
+      const what = id + (state ? ' ' + JSON.stringify(state) : ''); count++; if (!state && at.ask) asks.push(id + ': ' + at.ask);
       if (at.id !== id || !at.drawn || at.late) missing.push(what); else note(at, what);
       if (SHOTS && (ALL || at.cut || at.over || !at.drawn)) await page.screenshot({ path: join(SHOTS, `${ch.name.replace('/', '-')}-${W}-${what.replace(/[^\w.-]+/g, '_').slice(0, 70)}.jpg`), type: 'jpeg', quality: 80 });
       if (at.id === id && await stage.evaluate(turned, 1)) {      /* a map that has a 2D/3D switch. The globe is looked at too (room()), and if its last line needs a taller sheet, the map comes back smaller than it was */
@@ -272,6 +280,7 @@ async function look(browser, ch, [W, H]) {
     check(name + ': a number, its sign and its unit are in order', !signs.length, signs.join(' | '));
     check(name + ': every colour is a colour', !odd.length, odd.join(' | '));
     check(name + ': the button that is pressed is in sight', !gone.length, gone.join(' | '));
+    check(name + ': the control that the text asks for is in sight', !asks.length, asks.join(' | '));
     if (study) {
       check(name + ': the caption is under the drawing', !caps.length, caps.join(' | '));
       check(name + ': a drawing stands on its controls, whole', !feet.length, feet.join(' | ') + (feet.length ? `\n        a drawing was changed? node tools/e2e_sims.mjs --rooms ${ch.name}, and build again` : ''));

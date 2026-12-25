@@ -44,6 +44,58 @@
     return [{ m: 'box', M: S.mat(at, q, [a, b, t]), sz: [a, b, t], c: o.c || '#c9ccd2', r: 0.5, metal: 0.2 },
       { m: 'plate', M: S.mat(S.add(at, up, t * 0.6), q, [a * 0.975, b * 0.96, 1]), sz: [a * 0.975, b * 0.96, 1], k: 2, c: o.face || '#16315f', metal: 0.4, r: 0.34, rep: [Math.max(3, Math.round(a / cell)), Math.max(2, Math.round(b / cell * 0.7))], e: o.glow ? '#2f6fd0' : null, ek: 0.3 * (o.glow || 0) }];
   };
+  /* The devices of our satellite, about 13 cm wide each: H.DEV.camera(p, k) gives the items of one that stands at p, k times that size. H.item makes one
+     body of it, and H.dim gives the same bodies with their lights out. */
+  H.item = function (p, m, o, sz, look) { return Object.assign({ m: m, M: S.mat(S.add(p, o), look.q, sz), sz: sz }, look); };
+  H.DEV = {
+    computer: function (p, k) {
+      var it = [H.item(p, 'box', [0, 0, 0], [0.13 * k, 0.1 * k, 0.085 * k], { c: '#4a5568', metal: 0.45, r: 0.4 })], i;
+      for (i = 0; i < 6; i++) it.push(H.item(p, 'box', [(i - 2.5) * 0.021 * k, 0, 0.054 * k], [0.007 * k, 0.096 * k, 0.024 * k], { c: '#8d97a6', metal: 0.7, r: 0.35 }));
+      it.push(H.item(p, 'box', [0, -0.051 * k, 0], [0.104 * k, 0.002, 0.05 * k], { c: '#141a24', r: 0.6 }));
+      for (i = 0; i < 4; i++) it.push(H.item(p, 'box', [(i - 1.5) * 0.022 * k, -0.053 * k, 0.008 * k], [0.012 * k, 0.002, 0.012 * k], { c: '#57d8a4', e: '#57d8a4', ek: 0.8 }));
+      return it;
+    },
+    camera: function (p, k) {
+      var d = S.unit([-0.62, -0.72, -0.18]), q = S.toZ(d), g = function (l) { return S.scale(d, l * k); };
+      return [H.item(p, 'box', [0.03 * k, 0.03 * k, 0], [0.075 * k, 0.09 * k, 0.095 * k], { c: '#566072', metal: 0.45, r: 0.4 }), H.item(p, 'pipe', g(0.045), [0.047 * k, 0.047 * k, 0.09 * k], { q: q, c: '#1b1f27', r: 0.6, metal: 0.2 }),
+        H.item(p, 'ring', g(0.09), [0.049 * k, 0.049 * k, 0.045 * k], { q: q, c: '#c3cad4', metal: 0.85, r: 0.25 }), H.item(p, 'rod', g(0.07), [0.043 * k, 0.043 * k, 0.004 * k], { q: q, k: 6 })];
+    },
+    radio: function (p, k) {
+      var d = S.unit([-0.5, -0.72, 0.42]), q = S.toZ(d), g = function (l) { return S.scale(d, l * k); };
+      return [H.item(p, 'box', [0.012 * k, 0.03 * k, -0.045 * k], [0.05 * k, 0.05 * k, 0.03 * k], { c: '#566072', metal: 0.45, r: 0.4 }), H.item(p, 'rod', [0.008 * k, 0.02 * k, -0.02 * k], [0.008 * k, 0.008 * k, 0.05 * k], { c: '#aab3bf', metal: 0.8, r: 0.3 }),
+        H.item(p, 'dish', g(0.0), [0.068 * k, 0.068 * k, 0.068 * k], { q: q, c: '#eef1f5', r: 0.45, metal: 0.1 }), H.item(p, 'rod', g(0.035), [0.003 * k, 0.003 * k, 0.06 * k], { q: q, c: '#aab3bf', metal: 0.8, r: 0.3 }), H.item(p, 'rod', g(0.066), [0.009 * k, 0.009 * k, 0.014 * k], { q: q, c: '#1b1f27' })];
+    },
+    extra: function (p, k, color) {
+      return [H.item(p, 'box', [0, 0, 0], [0.115 * k, 0.095 * k, 0.095 * k], { c: color, r: 0.45, metal: 0.1 }), H.item(p, 'rod', [-0.02 * k, -0.05 * k, 0.006 * k], [0.026 * k, 0.026 * k, 0.02 * k], { q: S.toZ([0, -1, 0]), c: '#20242c', r: 0.4, metal: 0.4 }),
+        H.item(p, 'box', [0.034 * k, -0.049 * k, 0.018 * k], [0.016 * k, 0.004 * k, 0.016 * k], { c: '#fff2dd', e: '#fff2dd', ek: 0.8 })];
+    }
+  };
+  H.DEV.receiver = function (p, k) {
+    var it = [H.item(p, 'box', [0, 0, -0.03 * k], [0.09 * k, 0.07 * k, 0.045 * k], { c: '#566072', metal: 0.45, r: 0.4 }), H.item(p, 'rod', [0, 0, 0.025 * k], [0.0045 * k, 0.0045 * k, 0.07 * k], { c: '#aab3bf', metal: 0.8, r: 0.3 }),
+      H.item(p, 'box', [0.026 * k, -0.036 * k, -0.03 * k], [0.011 * k, 0.002, 0.011 * k], { c: '#57d8a4', e: '#57d8a4', ek: 0.8 })], i;
+    for (i = 0; i < 5; i++) it.push(H.item(p, 'ring', [0, 0, (0.006 + i * 0.013) * k], [0.021 * k, 0.021 * k, 0.03 * k], { q: S.turn([1, 0, 0], 9), c: '#d8a466', metal: 0.85, r: 0.3 }));
+    return it;
+  };
+  /* a reaction wheel in its open case. The disc apart, because it turns: turn in degrees */
+  H.DEV.AXIS = S.unit([-0.3, -0.78, 0.5]);
+  H.DEV.wheel = function (p, k) {
+    var q = S.toZ(H.DEV.AXIS);
+    return [H.item(p, 'box', [0, 0.012 * k, -0.052 * k], [0.09 * k, 0.07 * k, 0.018 * k], { c: '#566072', metal: 0.45, r: 0.4 }), H.item(p, 'ring', [0, 0, 0.004 * k], [0.057 * k, 0.057 * k, 0.09 * k], { q: q, c: '#8d97a6', metal: 0.8, r: 0.3 })].concat(H.DEV.disc(p, k, 20));
+  };
+  H.DEV.disc = function (p, k, turn) { return [H.item(p, 'rod', [0, 0, 0.004 * k], [0.05 * k, 0.05 * k, 0.026 * k], { q: S.mul(S.toZ(H.DEV.AXIS), S.turn([0, 0, 1], turn)), k: 5, rep: [6, 1], c: '#cfd5de', metal: 0.75, r: 0.32 })]; };
+  /* a film heater: a thin orange sheet with a copper line that runs back and forth */
+  H.DEV.heater = function (p, k) {
+    var q = S.turn([1, 0, 0], -14), it = [H.item(p, 'box', [0, 0, 0], [0.112 * k, 0.005 * k, 0.092 * k], { q: q, c: '#a8551c', r: 0.45, metal: 0.05 })], i, hot = { q: q, c: '#ffb070', e: '#ff7a2a', ek: 0.9, r: 0.5 };
+    function put(x, z, a, b) { it.push(H.item(p, 'box', S.apply(q, [x * k, -0.004 * k, z * k]), [a * k, 0.004 * k, b * k], hot)); }
+    for (i = 0; i < 6; i++) { put((i - 2.5) * 0.0165, 0, 0.0055, 0.066); if (i < 5) put((i - 2) * 0.0165, i % 2 ? 0.0305 : -0.0305, 0.022, 0.0055); }
+    return it;
+  };
+  H.dim = function (items, k) {
+    return items.map(function (o) {
+      var n = parseInt(String(o.c || '#808080').slice(1, 7), 16), f = k == null ? 0.42 : k, v = [n >> 16, n >> 8 & 255, n & 255].map(function (x) { return Math.round(x * f); });
+      return Object.assign({}, o, { e: null, ek: 0, k: o.k === 6 ? 0 : o.k, c: '#' + ((1 << 24) + (v[0] << 16) + (v[1] << 8) + v[2]).toString(16).slice(1) });
+    });
+  };
   /* A shape of my own: a closed profile of [radius, height] points (counter-clockwise, radius to the right) turned about z from a0 to a1 degrees, with its two cut faces */
   H.turned = function (name, pts, a0, a1, n) {
     S.shape(name, function () {
@@ -66,7 +118,7 @@
     var own = document.createElement('canvas'), last = null;
     return function (key, fn) {
       var c = cv.ctx.canvas, x; key = [c.width, c.height, cv.w, C.text, S.ready ? 1 : 0, key].join('|');
-      if (key !== last) { last = key; own.width = c.width; own.height = c.height; x = own.getContext('2d'); x.setTransform(cv.ctx.getTransform()); fn(x); }
+      if (key !== last) { last = key; own.width = c.width; own.height = c.height; own.sheet = cv.w; x = own.getContext('2d'); x.setTransform(cv.ctx.getTransform()); fn(x); }
       cv.ctx.save(); cv.ctx.setTransform(1, 0, 0, 1, 0, 0); cv.ctx.drawImage(own, 0, 0); cv.ctx.restore();
     };
   };
@@ -77,11 +129,12 @@
     ctx.drawImage(FACE, x - w / 2, y - h / 2, w, h);
     ctx.save(); ctx.font = window.ApolloKit.SMALL; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl'; ctx.fillStyle = color; ctx.fillText(s, x, y + 0.5); ctx.restore();
   };
-  /* A camera that looks from eye towards at and opens just as much as it takes to hold all the points pts in the rectangle q, with the share pad free around them */
-  H.eye = function (q, eye, at, pts, pad) {
+  /* A camera that looks from eye towards at and opens just as much as it takes to hold all the points pts in the rectangle q, with the share pad free around
+     them. They stand in its middle, or on its lower side (low) */
+  H.eye = function (q, eye, at, pts, pad, low, far) {
     var c = S.camera({ x: 0, y: 0, w: 2, h: 2, eye: eye, at: at, up: [0, 0, 1], fov: 90 }), x = [], y = []; pts.forEach(function (p) { var v = c.at(p); x.push(v[0] - 1); y.push(1 - v[1]); });
     var x0 = Math.min.apply(null, x), x1 = Math.max.apply(null, x), y0 = Math.min.apply(null, y), y1 = Math.max.apply(null, y), as = q.w / q.h, t = Math.max((y1 - y0) / 2, (x1 - x0) / 2 / as) * (1 + (pad == null ? 0.05 : pad));
-    return S.camera({ x: q.x, y: q.y, w: q.w, h: q.h, eye: eye, at: at, up: [0, 0, 1], fov: 2 * Math.atan(as < 1 ? t * as : t) * 180 / Math.PI, shift: [-(x0 + x1) / 4 / t / as, (y0 + y1) / 4 / t], far: 60 });
+    return S.camera({ x: q.x, y: q.y, w: q.w, h: q.h, eye: eye, at: at, up: [0, 0, 1], fov: 2 * Math.atan(as < 1 ? t * as : t) * 180 / Math.PI, shift: [-(x0 + x1) / 4 / t / as, low ? (y0 + t) / 2 / t : (y0 + y1) / 4 / t], far: far || 60 });
   };
   /* A scene that stands on the page, seen from far away and a little from above: p pixels to a metre, its point 0 at (cx, yf). With this camera
      a height z stands z * cos(H.LOOK) above the floor, and a round level is an ellipse sin(H.LOOK) as high as wide. */

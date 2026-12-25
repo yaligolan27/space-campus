@@ -83,30 +83,7 @@
      ===================================================================================== */
   var PARTS = { src: 'מקור', reg: 'ויסות', sto: 'אגירה', dis: 'חלוקה' };
   /* the devices, each about 0.13 wide, standing around the point p */
-  function item(p, m, o, sz, look) { return Object.assign({ m: m, M: S.mat(S.add(p, o), look.q, sz), sz: sz }, look); }
-  var DEV = {
-    computer: function (p, k) {
-      var it = [item(p, 'box', [0, 0, 0], [0.13 * k, 0.1 * k, 0.085 * k], { c: '#4a5568', metal: 0.45, r: 0.4 })], i;
-      for (i = 0; i < 6; i++) it.push(item(p, 'box', [(i - 2.5) * 0.021 * k, 0, 0.054 * k], [0.007 * k, 0.096 * k, 0.024 * k], { c: '#8d97a6', metal: 0.7, r: 0.35 }));
-      it.push(item(p, 'box', [0, -0.051 * k, 0], [0.104 * k, 0.002, 0.05 * k], { c: '#141a24', r: 0.6 }));
-      for (i = 0; i < 4; i++) it.push(item(p, 'box', [(i - 1.5) * 0.022 * k, -0.053 * k, 0.008 * k], [0.012 * k, 0.002, 0.012 * k], { c: '#57d8a4', e: '#57d8a4', ek: 0.8 }));
-      return it;
-    },
-    camera: function (p, k) {
-      var d = S.unit([-0.62, -0.72, -0.18]), q = S.toZ(d), g = function (l) { return S.scale(d, l * k); };
-      return [item(p, 'box', [0.03 * k, 0.03 * k, 0], [0.075 * k, 0.09 * k, 0.095 * k], { c: '#566072', metal: 0.45, r: 0.4 }), item(p, 'pipe', g(0.045), [0.047 * k, 0.047 * k, 0.09 * k], { q: q, c: '#1b1f27', r: 0.6, metal: 0.2 }),
-        item(p, 'ring', g(0.09), [0.049 * k, 0.049 * k, 0.045 * k], { q: q, c: '#c3cad4', metal: 0.85, r: 0.25 }), item(p, 'rod', g(0.07), [0.043 * k, 0.043 * k, 0.004 * k], { q: q, k: 6 })];
-    },
-    radio: function (p, k) {
-      var d = S.unit([-0.5, -0.72, 0.42]), q = S.toZ(d), g = function (l) { return S.scale(d, l * k); };
-      return [item(p, 'box', [0.012 * k, 0.03 * k, -0.045 * k], [0.05 * k, 0.05 * k, 0.03 * k], { c: '#566072', metal: 0.45, r: 0.4 }), item(p, 'rod', [0.008 * k, 0.02 * k, -0.02 * k], [0.008 * k, 0.008 * k, 0.05 * k], { c: '#aab3bf', metal: 0.8, r: 0.3 }),
-        item(p, 'dish', g(0.0), [0.068 * k, 0.068 * k, 0.068 * k], { q: q, c: '#eef1f5', r: 0.45, metal: 0.1 }), item(p, 'rod', g(0.035), [0.003 * k, 0.003 * k, 0.06 * k], { q: q, c: '#aab3bf', metal: 0.8, r: 0.3 }), item(p, 'rod', g(0.066), [0.009 * k, 0.009 * k, 0.014 * k], { q: q, c: '#1b1f27' })];
-    },
-    extra: function (p, k, color) {
-      return [item(p, 'box', [0, 0, 0], [0.115 * k, 0.095 * k, 0.095 * k], { c: color, r: 0.45, metal: 0.1 }), item(p, 'rod', [-0.02 * k, -0.05 * k, 0.006 * k], [0.026 * k, 0.026 * k, 0.02 * k], { q: S.toZ([0, -1, 0]), c: '#20242c', r: 0.4, metal: 0.4 }),
-        item(p, 'box', [0.034 * k, -0.049 * k, 0.018 * k], [0.016 * k, 0.004 * k, 0.016 * k], { c: '#fff2dd', e: '#fff2dd', ek: 0.8 })];
-    }
-  };
+  var item = H.item, DEV = H.DEV;
   Campus.sim('t1-parts', function (host, api) {
     var C = api.colors, cv = sheet(api, K.narrow() ? 1.04 : 0.56), mode = 'all', hi = null, u = 0.1, t = 0, box = {}, still = H.still(cv, C);
     var mc = api.choice({ label: 'איפה הלוויין', options: [{ value: 'all', label: 'הקפה שלמה' }, { value: 'sun', label: 'באור' }, { value: 'dark', label: 'בצל' }], value: 'all', onChange: function (v) { mode = v; } });

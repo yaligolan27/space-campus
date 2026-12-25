@@ -71,5 +71,6 @@
   "tap-bucket.webp": { "km": "a bucket of clear plastic with a wire handle, transparent", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" },
   "tap-water.webp": { "km": "the water in the full bucket", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" },
   "tap-stream.webp": { "km": "a stream of water", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" },
-  "tap-valve.webp": { "km": "a chrome tap, its lever in six places side by side", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" }
+  "tap-valve.webp": { "km": "a chrome tap, its lever in six places side by side", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" },
+  "voyager.webp": { "km": "Voyager, cut out; its three generators and its two long antennas were drawn again for the course", "by": "NASA, 3D Resources, \"Voyager Probe (A)\"; light: Poly Haven, \"Studio Small 09\"", "license": "public domain; CC0" }
 }

@@ -38,8 +38,8 @@
     var C = api.colors, cv = api.canvas(K.narrow() ? 0.85 : 0.42), chem = 'li', orb = 'leo';
     var oc = api.choice({ label: 'המסלול', options: [{ value: 'leo', label: 'נמוך: 35 דקות צל, 7 שנים' }, { value: 'geo', label: 'גאוסטציונרי: 70 דקות, 15 שנים' }], value: 'leo', onChange: function (v) { orb = v; } });
     var cc = api.choice({ label: 'סוג הסוללה', options: Object.keys(CH).map(function (k) { return { value: k, label: CH[k][0] }; }), value: 'li', onChange: function (v) { chem = v; } });
-    var p = api.slider({ label: 'צריכה בצל', min: 50, max: 600, step: 10, value: 240, digits: 0, unit: 'ואט' });
     var d = api.slider({ label: 'עומק פריקה', min: 10, max: 90, step: 1, value: 50, digits: 0, unit: '%' });
+    var p = api.slider({ label: 'צריכה בצל', min: 50, max: 600, step: 10, value: 240, digits: 0, unit: 'ואט' });
     var out = api.readout();
     api.note('החלק הצבוע הוא מה שמרוקנים בכל צל. החלק הריק נשאר תמיד טעון, והוא מה ששומר על הסוללה. יעילות הפריקה: 90%.');
     api.onState(function (s) { if (s.o) { orb = s.o; oc.set(s.o); } if (s.c) { chem = s.c; cc.set(s.c); } if (s.p) p.set(s.p); if (s.d) d.set(s.d); });
@@ -63,8 +63,8 @@
      ===================================================================================== */
   Campus.sim('t4-orbit', function (host, api) {
     var C = api.colors, cv = api.canvas(K.narrow() ? 0.85 : 0.44), N = 15;
-    var pa = api.slider({ label: 'הלוחות נותנים באור', min: 200, max: 700, step: 1, value: 487, digits: 0, unit: 'ואט' });
     var p = api.slider({ label: 'הלוויין צורך', min: 100, max: 400, step: 5, value: 240, digits: 0, unit: 'ואט' });
+    var pa = api.slider({ label: 'הלוחות נותנים באור', min: 200, max: 700, step: 1, value: 487, digits: 0, unit: 'ואט' });
     var out = api.readout();
     api.note('הסוללה של הלוויין שלנו, 800 ואט-שעה, לאורך 15 הקפות, קצת יותר מיממה. הפסים הכהים הם הצל. הקו המקווקו: 80%, הרצפה שתכננו לה.');
     api.onState(function (s) { if (s.pa) pa.set(s.pa); if (s.p) p.set(s.p); });

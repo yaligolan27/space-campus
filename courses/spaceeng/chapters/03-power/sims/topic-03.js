@@ -9,9 +9,9 @@
      ===================================================================================== */
   Campus.sim('t3-life', function (host, api) {
     var C = api.colors, cv = api.canvas(K.narrow() ? 0.9 : 0.46);
+    var a = api.slider({ label: 'שטח הלוחות', min: 1, max: 4, step: 0.05, value: 1.9, digits: 2, unit: 'מ"ר' });
     var deg = api.slider({ label: 'ירידה בכל שנה', min: 0.5, max: 5, step: 0.25, value: 1.5, digits: 2, unit: '%' });
     var y = api.slider({ label: 'אורך המשימה', min: 1, max: 15, step: 1, value: 7, digits: 0, unit: 'שנים' });
-    var a = api.slider({ label: 'שטח הלוחות', min: 1, max: 4, step: 0.05, value: 1.9, digits: 2, unit: 'מ"ר' });
     var out = api.readout();
     api.note('הלוויין שלנו: תאים משולשי צומת. הקו המקווקו הוא 487 ואט, מה שהלוחות צריכים לתת באור כדי שההקפה תיסגר. ירידה של 0.5% עד 1.5% בשנה אופיינית למשולש צומת, וכ-3.75% לצורן ישן.');
     api.onState(function (s) { if (s.d) deg.set(s.d); if (s.y) y.set(s.y); if (s.a) a.set(s.a); });

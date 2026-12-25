@@ -7,7 +7,7 @@
 
 <h3 id="t6-s1">מה עושים עם העודף</h3>
 <div class="check guess" data-q="q-t6-p2" data-pic="sat-wings"></div>
-<figure class="sim" data-sim="t6-balance" data-locked-by="q-t6-p2"><figcaption>63 דקות של אור: מה הולך לצרכנים, מה לסוללה, ומה נשאר עודף.</figcaption></figure>
+<figure class="sim" data-sim="t6-balance" data-locked-by="q-t6-p2"><figcaption>לאן הולך ההספק של הלוחות במשך 63 דקות של אור: לצרכנים (בכחול), לסוללה (בירוק), והעודף (בכתום).</figcaption></figure>
 <p class="try">השוו בין היום הראשון לשנה השביעית. מתי הסוללה מתמלאת?</p>
 <p>הלוחות תוכננו ליום האחרון של המשימה, ולכן ביום הראשון הם נותנים יותר. חשמל שנוצר ולא נצרך לא נעלם. הוא חייב להגיע למקום כלשהו, ואם זו סוללה מלאה, היא נפגעת. המכשיר שמנהל את זה נקרא <span class="term" data-term="regulator">מווסת</span>, ויש שתי דרכים מקובלות לבנות אותו.</p>
 <p>הדרך הפשוטה: מחברים את הלוחות ישר לסוללה, והיא קובעת את המתח של התאים. כשהסוללה מלאה, <span class="term" data-term="shunt">מווסת מקבילי</span> (Shunt) פותח לעודף נתיב צדדי, אל נגדים שפולטים אותו כחום לחלל.</p>
@@ -18,8 +18,8 @@
 
 <h3 id="t6-s2">איזה מתח</h3>
 <div class="check guess" data-q="q-t6-p1" data-pic="west-europe"></div>
-<figure class="sim" data-sim="t6-bus" data-locked-by="q-t6-p1"><figcaption>אותו הספק במתחים שונים. בחרו כבל קבוע וראו את ההפסד, או הפסד קבוע וראו את המסה.</figcaption></figure>
-<p class="try">העלו את המתח. מה קורה לזרם, ומה קורה לחום?</p>
+<figure class="sim" data-sim="t6-bus" data-locked-by="q-t6-p1"><figcaption>אותו הספק עובר בארבעה מתחים. בכחול: הזרם. בכתום: כמה מההספק הופך לחום בכבל.</figcaption></figure>
+<p class="try">השוו בין ארבעת המתחים. מה קורה לזרם, ומה קורה לחום? אחר כך הגדילו את ההספק.</p>
 <p>כל המכשירים מחוברים לאותו זוג מוליכים, <span class="term" data-term="bus">פס החשמל</span> (Bus). איזה מתח לבחור לו? אותו הספק אפשר להעביר במתח נמוך וזרם גדול, או במתח גבוה וזרם קטן. לכל כבל יש <span class="term" data-term="resistance">התנגדות חשמלית</span>, וזרם שעובר בה הופך חלק מהאנרגיה לחום.</p>
 <p>החום תלוי בריבוע של הזרם. <a class="sim-set" data-sim="t6-bus" data-state='{"m":"loss","v":28,"p":1000}'>1,000 ואט ב-28 וולט</a> הם 36 אמפר, ובכבל לדוגמה אובדים 64 ואט. <a class="sim-set" data-sim="t6-bus" data-state='{"m":"loss","v":100,"p":1000}'>ב-100 וולט</a> הזרם הוא 10 אמפר, וההפסד רק 5 ואט.</p>
 <p>אפשר להסתכל על זה הפוך: כדי לאבד רק 2% <a class="sim-set" data-sim="t6-bus" data-state='{"m":"mass","v":28,"p":10000}'>מ-10 קילוואט ב-28 וולט</a>, צריך 39 ק"ג של נחושת לעשרה מטרים. <a class="sim-set" data-sim="t6-bus" data-state='{"m":"mass","v":100,"p":10000}'>ב-100 וולט</a> מספיקים שלושה.</p>
@@ -42,7 +42,7 @@
 
 <h3 id="t6-s3">כשמשהו נשבר</h3>
 <div class="check guess" data-q="q-t6-p3" data-pic="apollo13"></div>
-<figure class="sim" data-sim="t6-fault" data-locked-by="q-t6-p3"><figcaption>מערכת החשמל של הלוויין שלנו. בחרו תקלה, ואז כבו את ההגנות.</figcaption></figure>
+<figure class="sim" data-sim="t6-fault" data-locked-by="q-t6-p3"><figcaption>שתי כנפיים ושתי סוללות מזינות פס אחד, וממנו יוצא קו לכל מכשיר. המתגים הם ההגנות.</figcaption></figure>
 <p class="try">בחרו תקלה, ואז כבו את ההגנות. מה נכבה ראשון?</p>
 <p>הסימולציה מראה שלוש תקלות, עם ההגנות ובלעדיהן.</p>
 <p>אין טכנאי במסלול. לכן מערכת החשמל מתוכננת לפי כלל אחד: תקלה אחת, לא משנה איזו, לא משביתה את הלוויין.</p>
@@ -66,7 +66,7 @@
 
 <h3 id="t6-s5">מערכת החשמל של הלוויין שלנו</h3>
 <div class="check guess" data-q="q-t6-p5" data-pic="landsat-wing"></div>
-<figure class="sim" data-sim="t6-chain" data-locked-by="q-t6-p5"><figcaption>מערכת החשמל של הלוויין שלנו כשרשרת של החלטות: מה קבע כל מספר.</figcaption></figure>
+<figure class="sim" data-sim="t6-chain" data-locked-by="q-t6-p5"><figcaption>מה קבע את גודל הלוחות, ומה קבע את גודל הסוללה. בכתום: מה השתנה.</figcaption></figure>
 <p class="try">האריכו את המשימה ל-12 שנים. מה גדל יותר, הלוחות או הסוללה?</p>
 <p>נחבר את כל ההחלטות. הצרכנים ביקשו 200 ואט בממוצע, והוספנו מרווח עד 240. הצל של 35 דקות קבע שהלוחות צריכים לתת 487 ואט באור גם אחרי שבע שנים, ומזה יצאו 2 מטר רבוע של תאים משולשי צומת על כנף שמסתובבת בציר אחד.</p>
 <p><a class="sim-set" data-sim="t6-chain" data-state='{"c":"base","hi":"cyc"}'>מספר ההקפות, 37,000,</a> קבע שמותר לרוקן את הסוללה רק ב-20%, ומזה יצאו 800 ואט-שעה. ההספק הקטן השאיר אותנו ב-28 וולט, ומאחר שהאור קבוע הסתפקנו בחיבור ישיר עם מווסת מקבילי.</p>
