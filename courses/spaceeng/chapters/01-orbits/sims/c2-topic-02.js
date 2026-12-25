@@ -1,4 +1,4 @@
-/* Chapter 1, topic 2: two falling balls, the lift, and the stone on a string, shown on real bodies. */
+/* Chapter 1, topic 2: two falling balls, the lift, the stone on a string, and a spacecraft that pushes all the time, shown on real bodies. */
 (function () {
   'use strict';
   var K = window.ApolloKit, S = window.Sat3, L = window.Lab, R = window.Real, f = K.fmt;
@@ -156,5 +156,74 @@
     }
     api.onDraw(draw);
     api.loop(function (dt) { dt = Math.min(dt, 0.05) * SLOW; if (cut) tc += dt; else th += v.value / r.value * dt; draw(); });
+  });
+
+  /* =====================================================================================
+     6. A spacecraft far from every planet, whose engine pushes all the time with the same force and at the same angle to the velocity. Seen from above,
+     so that the angle on the page is the true one. Units: 100 m and 100 s; 25 N on 500 kg give 0.05 m/s^2, so at 90 degrees and 5 m/s the circle is 500 m.
+     ===================================================================================== */
+  Campus.sim('t2-force-angle', function (host, api) {
+    var C = api.colors, F = api.fonts, cv = L.canvas(api, K.narrow() ? 0.92 : 0.6), V0 = 5, A0 = 5, st, trail, hold, big = 1, FAR = 40;
+    function reset() { st = { x: 5, y: 0, s: V0, phi: Math.PI / 2 }; trail = [[5, 0]]; hold = 0; big = 1; }
+    var ang = api.slider({ label: 'זווית הכוח', min: 60, max: 120, step: 1, value: 90, unit: '°', digits: 0, onInput: reset });
+    api.button('התחילו מחדש', reset);
+    var say = L.say(api);
+    api.note('חללית של 500 ק"ג, רחוקה מכל כוכב לכת, במבט מלמעלה. המנועים דוחפים כל הזמן בכוח של 25 ניוטון, ולכן בזווית של 90° היא נעה במעגל ברדיוס של 500 מטר, המעגל המקווקו. החללית מוגדלת, והתנועה מוצגת מהר פי 100.');
+    api.onState(function (s) { if (s.ang != null) { ang.set(s.ang); reset(); } });
+    S.onPhotos(function () { api.redraw(); });
+    /* the page: the middle of the circle, pixels to 100 m (less when the way goes far out), pixels to a metre of the spacecraft */
+    function page() { var w = cv.w, h = cv.h, top = cv.low ? 0 : 34, k = Math.min((h - top) * 0.33, w * 0.32) / 5; return { x: w / 2 - (cv.low ? w * 0.08 : 0), y: top + (h - top) / 2, k: k * big, q: K.clamp(Math.min(w, h) * 0.066, 16, 27) }; }
+    function dir() { return st.phi + ang.value * Math.PI / 180; }
+    function at(p) { return [p.x + st.x * p.k, p.y - st.y * p.k]; }
+    var FL = 58, hand = api.grab(cv, [{ color: C.e, r: 22, at: function () { var p = page(), a = at(p), d = dir(), l = p.q * 0.75 + FL; return [a[0] + Math.cos(d) * l, a[1] - Math.sin(d) * l]; }, set: function (x, y) {
+      var a = at(page()), d = Math.round((((Math.atan2(a[1] - y, x - a[0]) - st.phi) * 180 / Math.PI) % 360 + 540) % 360 - 180), v = K.clamp(d, 60, 120); if (v !== ang.value) ang.set(v);
+    } }], { hint: 'גררו את החץ F כדי לשנות את הזווית' });
+    reset();
+    function step(dt) {
+      var th = ang.value * Math.PI / 180, n = 8, i, h = dt / n, dphi;
+      for (i = 0; i < n; i++) {
+        dphi = A0 * Math.sin(th) / st.s * h;
+        st.x += st.s * Math.cos(st.phi + dphi / 2) * h; st.y += st.s * Math.sin(st.phi + dphi / 2) * h;
+        st.phi += dphi; st.s = Math.max(0.3, st.s + A0 * Math.cos(th) * h);
+      }
+      trail.push([st.x, st.y]); if (trail.length > 700) trail.shift();
+    }
+    function draw() {
+      var ctx = cv.ctx, w = cv.w, h = cv.h, p = page(), a = at(p), d = dir(), th = ang.value * Math.PI / 180, on = hold <= 0, i, n = trail.length;
+      ctx.clearRect(0, 0, w, h); S.stars(ctx, S.orbitCam({ x: 0, y: 0, w: w, h: h, yaw: 200, pitch: 12, dist: 5, fov: 50 }), { a: 0.6 });
+      K.ring(ctx, p.x, p.y, 5 * p.k, C.muted, 1.4, [4, 6]);
+      ctx.save(); ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.strokeStyle = C.you;
+      for (i = Math.max(1, n - 420); i < n; i += 6) { ctx.globalAlpha = 0.12 + 0.75 * (1 - (n - i) / 420); ctx.beginPath(); ctx.moveTo(p.x + trail[i - 1][0] * p.k, p.y - trail[i - 1][1] * p.k); for (var j = i; j < Math.min(n, i + 7); j++) ctx.lineTo(p.x + trail[j][0] * p.k, p.y - trail[j][1] * p.k); ctx.stroke(); }
+      ctx.restore();
+      /* the spacecraft: its nose points where the force does, and the flames come out behind it */
+      var cam = S.camera({ x: 0, y: 0, w: w, h: h, eye: [0, 0, -FAR], at: [0, 0, 0], up: [0, -1, 0], fov: 2 * Math.atan(h / 2 / p.q / FAR) * 180 / Math.PI, fit: w / h, far: 120 }), fire = {}, z = on ? (L.STILL ? 1.5 : 1.4 + 0.2 * Math.sin(st.x * 40 + st.y * 31)) : 0;
+      if (on) ['t1', 't2', 't3', 't4'].forEach(function (q) { fire[q] = z; });
+      S.draw(ctx, { cam: cam, items: S.move(S.sat({ wing: 0, fire: fire }), [(a[0] - w / 2) / p.q, (a[1] - h / 2) / p.q, 0], S.turn([0, 0, 1], -d * 180 / Math.PI)), sun: [-0.5, -0.55, -0.67], shine: 0.5, amb: 0.34, shadow: 0 });
+      /* the arrows: the velocity, the force, and the two parts of the force */
+      var ux = Math.cos(st.phi), uy = -Math.sin(st.phi), nx = Math.cos(d), ny = -Math.sin(d), r0 = p.q * 0.75, vl = 10 + st.s * 9, bx = a[0] + nx * r0, by = a[1] + ny * r0, ex = bx + nx * FL, ey = by + ny * FL, co = Math.cos(th) * FL, vx = a[0] + ux * p.q * 1.95, vy = a[1] + uy * p.q * 1.95;
+      K.arrow(ctx, vx, vy, vx + ux * vl, vy + uy * vl, C.b, 4); K.text(ctx, 'v', vx + ux * (vl + 13), vy + uy * (vl + 13), C.b, F.sym);
+      if (on) {
+        if (Math.abs(co) > 3) { K.line(ctx, bx, by, ex - ux * co, ey - uy * co, C.a, 2.5, [5, 4]); K.arrow(ctx, ex - ux * co, ey - uy * co, ex, ey, C.c, 4); }
+        K.arrow(ctx, bx, by, ex, ey, C.e, 4); K.text(ctx, 'F', ex + nx * 14, ey + ny * 14, C.e, F.sym);
+        ctx.save(); ctx.strokeStyle = C.text; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.8; ctx.beginPath(); ctx.arc(a[0], a[1], p.q * 1.5, -st.phi, -d, true); ctx.stroke(); ctx.restore();
+        var mid = st.phi + th / 2; K.text(ctx, '\u2066' + ang.value + '°\u2069', a[0] + Math.cos(mid) * (p.q * 1.5 + 17), a[1] - Math.sin(mid) * (p.q * 1.5 + 17), C.text, K.LABEL);
+      }
+      hand.paint(ctx);
+      var mw = Math.min(180, w * 0.42); L.meter(ctx, w - 14 - mw, 16, mw, 'גודל המהירות', K.fmt(st.s, 1) + ' מ\'/ש', st.s / 10, C.b, C, 0.5);
+      if (ang.value === 90) say('ב-<b>90°</b> הכוח מאונך למהירות בכל רגע. הוא משנה רק את כיוון המהירות: גודלה נשאר <b>' + V0.toFixed(1) + ' מ\'/ש</b>, והחללית נעה במעגל.');
+      else if (ang.value < 90) say('ב-<b>' + ang.value.toFixed(0) + '°</b> לכוח יש <span class="c-c">רכיב בכיוון התנועה</span>. הרכיב הזה מגדיל את גודל המהירות, והמעגל נפתח לספירלה. <span class="c-a">הרכיב המאונך</span> ממשיך לסובב את הכיוון.');
+      else say('ב-<b>' + ang.value.toFixed(0) + '°</b> לכוח יש <span class="c-c">רכיב נגד כיוון התנועה</span>. הרכיב הזה מקטין את גודל המהירות, והחללית נעה בספירלה פנימה. <span class="c-a">הרכיב המאונך</span> ממשיך לסובב את הכיוון.');
+    }
+    api.onDraw(draw);
+    api.loop(function (dt) {
+      dt = Math.min(dt, 0.05);
+      if (hold > 0) { hold -= dt; if (hold <= 0) reset(); }
+      else {
+        step(dt); var p = page(), l = p.q * 1.95 + 10 + st.s * 9 + 22, X = st.x * p.k, Y = -st.y * p.k, ox = Math.cos(st.phi) * l, oy = -Math.sin(st.phi) * l;      /* the page draws back before the spacecraft or the head of v reaches its edge */
+        function fits(c, a, o, lo, hi) { var m = p.q * 2, out = a > 0 ? Math.max(m, o) : Math.max(m, -o); return Math.abs(a) < 1 ? 1 : ((a > 0 ? hi - c : c - lo) - out) / Math.abs(a); }
+        var e = Math.min(1, fits(p.x, X, ox, 4, cv.w - 4), fits(p.y, Y, oy, 4, cv.h - 4)); if (e < 1) big = Math.max(0.2, big * Math.max(0.5, e)); if (st.s <= 0.45 || big <= 0.2) hold = 1.2;
+      }
+      draw();
+    });
   });
 })();
