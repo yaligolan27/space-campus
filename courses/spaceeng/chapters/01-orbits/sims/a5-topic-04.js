@@ -10,18 +10,6 @@
     bi: [320, 'מנוע כימי דו-רכיבי', 'c'],
     el: [1600, 'מנוע חשמלי', 'e']
   };
-  var WHERE = {
-    leo: [V0, 'במסלול נמוך, בגובה 420 ק"מ'],
-    geo: [K.vcirc(K.R_GEO), 'במסלול הגאוסטציונרי'],
-    apo: [K.vis(K.R_GEO, (R0 + K.R_GEO) / 2), 'באפוגיאה של מסלול מעבר, בגובה הגאוסטציונרי']
-  };
-  /* Altitude (km) that the same delta-v (m/s) would buy as a two-burn climb from H0. */
-  function climbFor(dv) {
-    var lo = H0, hi = 400000, k, m;
-    for (k = 0; k < 50; k++) { m = (lo + hi) / 2; if (H.hohmann(R0, K.RE + m).dv * 1000 < dv) lo = m; else hi = m; }
-    return lo;
-  }
-
   /* =====================================================================================
      1. What a velocity change costs in propellant: the rocket equation.
      ===================================================================================== */
@@ -123,39 +111,6 @@
     }
     api.onDraw(draw);
     api.loop(function (dt) { clock += dt; draw(); });
-  });
-
-  /* =====================================================================================
-     3. Turning the plane: the triangle of velocities.
-     ===================================================================================== */
-  Campus.sim('t7-plane', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 0.9 : 0.5), where = 'leo';
-    var di = api.slider({ label: 'שינוי נטייה', min: 0, max: 90, step: 0.5, value: 10, unit: '°', digits: 1 });
-    var wh = api.choice({ label: 'איפה', options: [{ value: 'leo', label: 'מסלול נמוך' }, { value: 'geo', label: 'גאוסטציונרי' }, { value: 'apo', label: 'אפוגיאה גבוהה' }], value: 'leo', onChange: function (v) { where = v; } });
-    var out = api.readout();
-    api.note('מבט מלמעלה על נקודת התמרון: שני החצים הם המהירות לפני הסיבוב ואחריו, באותו גודל, והחץ הכתום הוא מה שהמנוע צריך להוסיף. האורכים בקנה מידה, ביחס למהירות במסלול נמוך. התמרון מחושב כפעימה אחת שמשנה רק את הכיוון.');
-    api.onState(function (s) { if (s.where != null && WHERE[s.where]) wh.set(s.where); if (s.di != null) di.set(s.di); });
-    function geo() { var w = cv.w, h = cv.h, L0 = Math.min(w - 70, h - (w < 480 ? 78 : 14) - 34); return { L0: L0, L: L0 * WHERE[where][0] / V0, ox: (w - L0) / 2, oy: h - 22 }; }
-    /* The head of the green arrow (the velocity after the turn) is a handle: turning it sets the change of inclination. */
-    var hand = api.grab(cv, [{ color: C.c, at: function () { var g = geo(), a = di.value * D2R; return [g.ox + g.L * Math.cos(a), g.oy - g.L * Math.sin(a)]; },
-      set: function (x, y) { var g = geo(); di.set(H.step(Math.atan2(g.oy - y, Math.max(0, x - g.ox)) * K.R2D, 0.5, 0, 90)); } }], { hint: 'גררו את ראש החץ הירוק' });
-    api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, v = WHERE[where][0], a = di.value * D2R, g = geo();
-      var L0 = g.L0, L = g.L;
-      var ox = g.ox, oy = g.oy, x1 = ox + L, y1 = oy, x2 = ox + L * Math.cos(a), y2 = oy - L * Math.sin(a);
-      ctx.clearRect(0, 0, w, h);
-      K.line(ctx, ox, oy, ox + L0, oy, C.muted + '55', 1, [2, 5]);
-      if (a > 0.02) { ctx.save(); ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(ox, oy, Math.min(46, L * 0.4), -a, 0); ctx.stroke(); ctx.restore(); K.text(ctx, fmt(di.value, 1) + '°', ox + Math.min(46, L * 0.4) + 6, oy + 14, C.muted, K.NUMS, 'center'); }   // under the 'before' arrow, clear of the 'after' arrow at any angle
-      K.arrow(ctx, ox, oy, x1, y1, C.a, 3.5);
-      K.arrow(ctx, ox, oy, x2, y2, C.c, 3.5);
-      if (a > 0.004) K.arrow(ctx, x1, y1, x2, y2, C.b, 3.5);
-      K.dot(ctx, ox, oy, 4, C.text);
-      K.legend(ctx, [[C.a, 'המהירות לפני'], [C.c, 'המהירות אחרי'], [C.b, 'מה שהמנוע מוסיף']], w - 10, 16, C);
-      hand.paint(ctx);
-      var dv = H.planeDv(v, di.value) * 1000;
-      if (di.value === 0) out.set(WHERE[where][1] + ' המהירות היא <b>' + fmt(v, 2) + ' ק"מ בשנייה</b>. הזיזו את המחוון כדי לסובב את מישור המסלול.');
-      else out.set('סיבוב של <b>' + fmt(di.value, 1) + '°</b> ' + WHERE[where][1] + ', שם המהירות היא <b>' + fmt(v, 2) + ' ק"מ בשנייה</b>, עולה <b>' + fmt(dv, 0) + ' מ/ש</b>: <b>' + fmt(dv / (v * 10), 0) + '%</b> מהמהירות עצמה. במחיר הזה לוויין נמוך יכול להעלות את המסלול שלו מ-420 ק"מ ל-<b>' + fmt(Math.round(climbFor(dv) / 10) * 10) + ' ק"מ</b>.');
-    });
   });
 
   /* =====================================================================================

@@ -39,5 +39,7 @@
   "lake-stone.webp": { "km": "a round stone with a cord tied around it, from above, cut out", "by": "drawn for the course; surface: Poly Haven, \"Rock Surface\"", "license": "CC0" },
   "desk-sheet.webp": { "km": "a sheet of paper on a wooden table, 44 by 40 cm, from above", "by": "drawn for the course; wood: Poly Haven, \"Wood Table 001\"", "license": "CC0" },
   "desk-pin.webp": { "km": "a drawing pin, from above, cut out", "by": "drawn for the course", "license": "CC0" },
-  "desk-pencil.webp": { "km": "a pencil, from above, cut out", "by": "Poly Haven, \"Stationery Supplies\"", "license": "CC0" }
+  "desk-pencil.webp": { "km": "a pencil, from above, cut out", "by": "Poly Haven, \"Stationery Supplies\"", "license": "CC0" },
+  "cost-airport.webp": { "km": [0.27, 0.18], "by": "USDA NAIP / USGS, 2023-09-15, Phoenix airport, Arizona", "license": "public domain" },
+  "pull-moon.webp": { "km": "the near side of the Moon, cut out", "by": "NASA Goddard Space Flight Center, GSFC_20171208_Archive_e001861", "license": "public domain" }
 }

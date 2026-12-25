@@ -1,4 +1,4 @@
-/* Chapter 1, two pictures of the sky around us: where the fixed axis points (topic 3), and what the Moon really does to an orbit (topic 8).
+/* Chapter 1, a picture of the sky around us: where the fixed axis points (topic 3).
    Seen from above the North Pole. Uses the course kit (window.ApolloKit). */
 (function () {
   'use strict';
@@ -53,43 +53,6 @@
       say(ax === 'eq' ? (off < 1 ? 'ב-20 במרץ הציר מצביע <b>ישר אל השמש</b>. מכאן הכיוון שנבחר.' : 'ב-' + dateOf(d) + ' השמש כבר ' + off + '° משם, והציר <b>עדיין פונה לאותו כיוון</b>.')
         : ax === 'moon' ? 'אחרי ' + n + ' ימים הציר הסתובב <b>' + K.fmt(turn) + '°</b>. הירח מקיף אותנו בכל 27.3 ימים, והציר מסתובב איתו.'
         : 'אחרי ' + K.fmt(Math.floor(d * 24)) + ' שעות הציר הסתובב <b>' + K.fmt(turn) + '°</b>. קו גריניץ\' מסתובב עם כדור הארץ, פעם ביממה.');
-    });
-  });
-
-  /* =====================================================================================
-     2. The Moon pulls the satellite and the Earth. Only the difference between the two pulls changes the orbit.
-     The Earth and the orbit are to scale with each other; every arrow is computed with the Moon at its true distance.
-     ===================================================================================== */
-  var GM_MOON = 4902.8, D_MOON = 384400, PE = GM_MOON / (D_MOON * D_MOON);        // km^3/s^2, km, km/s^2: the pull of the Moon at the centre of the Earth
-  Campus.sim('t8-moon', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 0.95 : 0.5), t = 0.6, m = 'pull';
-    var mc = api.choice({ label: 'מה רואים', options: [{ value: 'pull', label: 'המשיכה של הירח' }, { value: 'diff', label: 'רק ההפרש' }], value: 'pull', onChange: function (v) { m = v; } });
-    var hs = api.slider({ label: 'גובה הלוויין', min: 420, max: K.H_GEO, step: 10, log: true, value: K.H_GEO, digits: 0, unit: 'ק"מ', format: function (v) { return K.fmt(v > 35700 ? K.H_GEO : v < 1000 ? v : Math.round(v / 100) * 100); } });
-    var say = quiet(api.readout());
-    api.note('כדור הארץ והמסלול בקנה מידה. הירח רחוק פי 9 מהמסלול הגאוסטציונרי, ולכן לא נכנס לציור. חיצי ההפרש מוגדלים פי 5 לעומת חיצי המשיכה.');
-    api.onState(function (s) { if (s.m) { m = s.m; mc.set(s.m); } if (s.h) hs.set(s.h); });
-    alive(api, function (dt) { t += dt * 0.42; });
-    /* the pull at a point (km from the centre of the Earth, x towards the Moon), in units of the pull at the centre */
-    function pull(x, y) { var dx = D_MOON - x, r = Math.hypot(dx, y), f = GM_MOON / (r * r * r) / PE; return [f * dx, -f * y]; }
-    api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 520, r = hs.value > 35700 ? K.R_GEO : K.RE + hs.value, Rg = Math.min(h * 0.36, w * (nar ? 0.3 : 0.24)), sc = Rg / K.R_GEO, cx = nar ? w * 0.46 : w * 0.38, cy = h * 0.52, L = nar ? 50 : 62, k, p, x, y;
-      ctx.clearRect(0, 0, w, h);
-      K.ring(ctx, cx, cy, r * sc, C.line, 1.6); K.earthDisc(ctx, cx, cy, K.RE * sc, C);
-      K.arrow(ctx, w - 62, 34, w - 14, 34, '#d9dee8', 2); K.text(ctx, 'אל הירח', w - 12, 16, '#d9dee8', K.SMALL, 'right', true);
-      function draw(ang, color, lw) {
-        x = r * Math.cos(ang); y = r * Math.sin(ang); p = pull(x, y); var X = cx + x * sc, Y = cy - y * sc, f = m === 'diff' ? L * 5 : L, dx = (m === 'diff' ? p[0] - 1 : p[0]) * f, dy = p[1] * f;
-        if (Math.hypot(dx, dy) < 5) { var z = 5 / Math.hypot(dx, dy); K.line(ctx, X, Y, X + dx * z, Y - dy * z, color, lw); } else K.arrow(ctx, X, Y, X + dx, Y - dy, color, lw);
-        return [X, Y];
-      }
-      if (m === 'diff') for (k = 0; k < 12; k++) draw(k * Math.PI / 6, C.e + '66', 1.8);
-      else { K.arrow(ctx, cx, cy, cx + L, cy, C.a, 3.4); }
-      var S = draw(t, C.e, 3.4); K.sat(ctx, S[0], S[1], C, C.you, 5);
-      var rows = m === 'diff' ? [[C.e, 'מה שנשאר אחרי שמורידים את המשיכה של כדור הארץ']] : [[C.a, 'הירח מושך את כדור הארץ'], [C.e, 'הירח מושך את הלוויין']];
-      if (nar && m === 'diff') rows = [[C.e, 'ההפרש בין שתי המשיכות']];
-      rows.forEach(function (q, i) { K.dot(ctx, w - 16, h - 14 - 19 * (rows.length - 1 - i), 5, q[0]); K.text(ctx, q[1], w - 28, h - 14 - 19 * (rows.length - 1 - i), C.muted, K.SMALL, 'right', true); });
-      var up = (Math.pow(D_MOON / (D_MOON - r), 2) - 1) * 100, ratio = (K.MU / (r * r)) / (2 * GM_MOON * r / Math.pow(D_MOON, 3)), one = Math.pow(10, Math.floor(Math.log(ratio) / Math.LN10)), R1 = Math.round(ratio / one) * one;
-      say(m === 'pull' ? 'הירח מושך את שניהם כמעט באותה מידה. ההבדל הוא עד <b>' + K.fmt(up, up < 10 ? 1 : 0) + '%</b> בלבד, לפי מקום הלוויין.'
-        : 'ההפרש חלש מהכבידה של כדור הארץ בערך <b>פי ' + (R1 >= 1e6 ? K.fmt(R1 / 1e6) + ' מיליון' : K.fmt(R1)) + '</b>. ' + (hs.value > 20000 ? 'רחוק מאיתנו הוא כבר מורגש.' : 'ככל שעולים הוא גדל.'));
     });
   });
 })();
