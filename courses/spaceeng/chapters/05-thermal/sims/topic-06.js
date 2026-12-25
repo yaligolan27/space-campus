@@ -6,34 +6,98 @@
   var K = window.ApolloKit, S = window.Sat3, L = window.Lab, H = window.Heat, D = L.D, BIG = '800 24px "Noto Sans Hebrew", sans-serif';
 
   /* =====================================================================================
-     1. The same heat over the same distance: a bar, and a pipe with a drop of liquid.
+     1. The same heat over the same distance: a bar of aluminium, and a pipe with a little liquid. The transmitter stands at the right, the radiator at
+     the left. Their colour is their temperature, their thickness is drawn larger than it is, and the way between them grows with the distance.
+     The pictures (tools/figures3d/pipe.py) stand one under the other on one sheet: the bar, the pipe cut open, the same with a dry wick, and the two
+     ends alone with a drop of metal between them. What lies between the ends does not change along the way, so it is drawn as long as is needed.
      ===================================================================================== */
+  var CM = 70, HIGH = 455, TOP = 3.72, LOW = -2.02, CUT = [5.1, 9.8], WIDE = 14, MELT = 660;      /* pixels a centimetre; the height of one picture; the rows that are shown, in centimetres over the middle of the bar; where the middle part begins and ends; the width; aluminium melts at so many degrees */
   Campus.sim('t6-pipe', function (host, api) {
-    var C = api.colors, cv = L.canvas(api, 0.56), t = 0;
+    var C = api.colors, cv = L.canvas(api, K.narrow() ? 0.9 : 0.62), F = 'px "Noto Sans Hebrew", sans-serif', t = 0, g = null, drop = document.createElement('canvas');
     var q = api.slider({ label: 'חום שעובר', min: 5, max: 200, step: 5, value: 50, digits: 0, unit: 'ואט' });
     var l = api.slider({ label: 'המרחק', min: 0.2, max: 2, step: 0.1, value: 1, digits: 1, unit: 'מטר' });
     var say = L.say(api);
-    api.note('המוט מאלומיניום, בשטח חתך של 4 סנטימטרים רבועים. צינור החום באותו עובי, עם מעט אמוניה. הקצה הקר מוחזק ב-10 מעלות. הציור אינו לפי המידה.');
+    api.note('למוט ולצינור אותו שטח חתך, 4 סנטימטרים רבועים, והעובי שלהם מצויר גדול מהמידה. בצינור יש מעט אמוניה. המקרן מוחזק ב-10 מעלות. למוט חישבנו לאיזו טמפרטורה היה צריך להגיע הצד החם, גם מעל 660 מעלות, שם אלומיניום כבר נמס. בחלל אין משקל, ולכן מתכת נוזלית מתכנסת לכדורים.');
     api.onState(function (s) { if (s.q) q.set(s.q); if (s.l) l.set(s.l); });
-    function bar() { return q.value * l.value / (167 * 4e-4); } function pipe() { return 0.8 + q.value * 0.025; } function room() { return 260 / l.value; }      /* 260 watt-meters: more dries the wick */
+    function bar() { return q.value * l.value / (167 * 4e-4); } function room() { return 260 / l.value; }      /* 260 watt-meters: more dries the wick */
+    function far() { return K.fmt(l.value, Math.abs(l.value - Math.round(l.value)) < 0.01 ? 0 : 1); }
+    function pipe() { return 0.8 + q.value * 0.025 + Math.max(0, q.value - room()) * 2.5; }
+    /* Where everything stands. m: pixels a centimetre. full: how long the middle part is at the largest distance. In a wide place the names stand in a column at the right, else over their rows */
+    function plan() {
+      var w = cv.w, h = cv.h, f = K.clamp(Math.round(Math.min(w / 29, h / 24)), 12, 17), tall = TOP - LOW, ends = WIDE - CUT[1] + CUT[0], side = f * 7.4, ray = f * 2.6, foot = f * 1.9;
+      function fit(c, r) { return Math.min((w - c - ray - 5) / (ends + 7), (h - foot - 2 * r) / 2 / tall); }
+      var a = fit(side, 0), b = fit(0, f * 1.9), wide = a >= b, m = Math.min(wide ? a : b, 50), full = K.clamp((w - (wide ? side : 0) - ray - 5) / m - ends, 7, 13), r = m * tall, head = wide ? 0 : f * 1.9, free = Math.max(0, h - foot - 2 * (r + head)) / 4;
+      var G = { f: f, m: m, r: r, wide: wide, x1: Math.round(w - (wide ? side : 5)), y: [free + head, h - free - r], mid: 0, dots: K.clamp(m * 0.62, 13, 26) }; G.mid = (G.y[0] + r + G.y[1] - head) / 2; G.full = full; G.gap = 2 + (full - 2) * (l.value - 0.2) / 1.8;
+      G.B = Math.round(G.x1 - (13.8 - CUT[1]) * m); G.A = Math.round(G.B - G.gap * m); return G;
+    }
+    function X(u) { return u >= CUT[1] ? g.B + (u - CUT[1]) * g.m : u <= CUT[0] ? g.A + (u - CUT[0]) * g.m : g.A + (u - CUT[0]) / (CUT[1] - CUT[0]) * (g.B - g.A); }      /* u: centimetres on the picture, from its left side */
+    function Y(row, v) { return g.y[row] + (TOP - v) * g.m; }
+    /* picture n of the sheet in a row; ends: without its middle part */
+    function strip(p, im, n, row, ends) {
+      var sy = n * HIGH + (3.75 - TOP) * CM, sh = (TOP - LOW) * CM; [[0, CUT[0]], CUT, [CUT[1], WIDE]].forEach(function (c, k) { if (k === 1 && ends) return; p.drawImage(im, c[0] * CM, sy, (c[1] - c[0]) * CM, sh, X(c[0]), g.y[row], X(c[1]) - X(c[0]), g.r); });
+    }
+    function box(row, u0, v1, u1, v0) { return [X(u0), Y(row, v1), X(u1) - X(u0), Y(row, v0) - Y(row, v1)]; }
+    function tint(p, how, fill, r) { p.save(); p.globalCompositeOperation = how; p.fillStyle = fill; p.fillRect(r[0], r[1], r[2], r[3]); p.restore(); }
+    function warm(T) { return 'rgb(' + S.mixHex('#ffffff', H.col(T), K.clamp((T + 5) / 130, 0.1, 0.95)).map(function (v) { return Math.round(255 * v); }).join() + ')'; }      /* metal looks like metal while it is cool */
+    function hot(p, row, T) { if (T < 45) return; var r = box(row, 9.96, 3.52, 13.75, -1.78), a = K.clamp((T - 45) / 300, 0, 1); tint(p, 'color', H.css(T, 0.75 * a), r); tint(p, 'screen', H.css(T, 0.2 * a), r); }
+    function whole(T) { return T > MELT ? X(9.957) - (X(9.957) - X(4.957)) * (T - MELT) / (T - 10) : 1e4; }      /* up to where the bar did not melt */
+    function theBar(p, im, T) {
+      var a = X(4.957), b = X(9.957), cut = whole(T), end = Math.min(cut, X(12.3)), c = p.createLinearGradient(a, 0, b, 0), k; for (k = 0; k <= 16; k++) c.addColorStop(k / 16, warm(10 + (T - 10) * k / 16));
+      if (cut < 1e4) strip(p, im, 3, 0, true); p.save(); p.beginPath(); p.rect(0, 0, cut, cv.h); p.clip(); strip(p, im, 0, 0); p.restore();
+      tint(p, 'multiply', c, [X(1.71), Y(0, 1.262), end - X(1.71), Y(0, -1.262) - Y(0, 1.262)]); hot(p, 0, T);
+    }
+    function thePipe(p, im, T, dry) {
+      strip(p, im, 1, 1); var c = warm(T);
+      if (dry) { c = p.createLinearGradient(edge(dry), 0, X(11.4), 0); [0, 0.25, 0.5, 0.75, 1].forEach(function (k) { c.addColorStop(k, warm(16 + (T - 16) * k)); }); }
+      if (dry > 0) L.keep(p, 'dry', { x: 0, y: g.y[1], w: cv.w, h: g.r }, [dry, g.A], function (d) {
+        d.save(); d.beginPath(); d.rect.apply(d, box(1, 2.6, 0.62, 11.42, -0.78)); d.clip(); strip(d, im, 2, 1); d.restore(); var e = edge(dry), s = d.createLinearGradient(e - 0.9 * g.m, 0, e + 0.9 * g.m, 0); s.addColorStop(0, 'rgba(0,0,0,0)'); s.addColorStop(1, 'rgba(0,0,0,1)'); tint(d, 'destination-in', s, [0, 0, cv.w, cv.h]);
+      }, '');
+      [[1.71, 1.262, 12.29, 0.5], [1.71, 0.5, 2.56, -1.262], [11.44, 0.5, 12.29, -1.262], [2.56, -0.75, 11.44, -0.93]].forEach(function (r) { tint(p, 'multiply', c, box(1, r[0], r[1], r[2], r[3])); }); hot(p, 1, T);
+    }
+    function edge(dry) { return X(11.4) - (X(11.4) - X(2.6)) * dry; }      /* where the dry part of the wick ends */
+    function metal(im, T) { var k = Math.round(T / 40); if (drop.key !== k) { drop.key = k; drop.width = drop.height = 154; var p = drop.getContext('2d'); p.drawImage(im, 7.45 * CM - 77, 3 * HIGH + (HIGH - 154) / 2, 154, 154, 0, 0, 154, 154); tint(p, 'source-atop', H.css(T, 0.45), [0, 0, 154, 154]); } return drop; }
+    /* what a thermometer shows on a body */
+    function shows(ctx, row, u, T, color) { var s = H.deg(T), font = '800 ' + g.dots + F, w = Math.max(L.wide(ctx, s, font) + g.dots * 0.8, 2.7 * g.m), h = Math.max(g.dots * 1.34, 1.02 * g.m), x = X(u) - w / 2, y = Y(row, 2.06) - h / 2; S.onBox(ctx, x - 1, y - 1, w + 2, h + 2); L.round(ctx, x, y, w, h, 4, '#0a0f1a'); K.text(ctx, s, x + w / 2, y + h / 2 + 1, color, font, 'center'); }
+    function names(ctx, row, name, state, color) {
+      var f = g.f, w = cv.w, b = '700 ' + (f + 1) + F, y = g.y[row]; if (!g.wide) { K.text(ctx, name, w - 5, y - f * 0.85, C.text, b, 'right', true); K.text(ctx, state.join(' '), w - 5 - L.wide(ctx, name, b) - f, y - f * 0.85, color, '600 ' + f + F, 'right', true); return; }
+      y = Y(row, 0) - f * 0.7 * state.length; K.text(ctx, name, w - 4, y, C.text, b, 'right', true); state.forEach(function (s, k) { K.text(ctx, s, w - 4, y + f * 1.45 * (k + 1), color, '600 ' + f + F, 'right', true); });
+    }
+    var hand = api.grab(cv, [{ at: function () { return g && [X(4.957), g.mid]; }, set: function (x) { l.set(K.clamp(0.2 + ((X(9.957) - x) / g.m - 0.3 - 2) * 1.8 / (g.full - 2), 0.2, 2)); }, r: 24 }], { hint: 'גררו את המקרן' });
     L.alive(api, function (dt) { t += dt; });
     api.onDraw(function () {
-      var ctx = cv.ctx, sm = L.small(cv), W = cv.w, h = cv.h, dB = bar(), dP = pipe(), use = Math.round(q.value / room() * 100), dry = use > 100, k, x0 = sm ? 14 : 40, x1 = W - (sm ? 14 : 40), hb = h * 0.15, yb = h * 0.22, yp = h * 0.62, hp = h * (sm ? 0.25 : 0.24);
-      ctx.clearRect(0, 0, W, h); if (dry) dP = pipe() + (q.value - room()) * 2.5;
-      /* the bar, colored by the temperature along it */
-      var g = ctx.createLinearGradient(x0, 0, x1, 0); for (k = 0; k <= 12; k++) g.addColorStop(k / 12, H.col(10 + dB * (1 - k / 12))); L.round(ctx, x0, yb, x1 - x0, hb, 6, g); K.text(ctx, 'מוט אלומיניום', x1, yb - 14, C.text, K.LABEL, 'right', true);
-      for (k = 0; k < 16; k++) { var u = (t * 0.1 + k / 16) % 1; K.dot(ctx, x0 + (x1 - x0) * u, yb + hb * (0.25 + 0.5 * L.rnd(k, 1)), 2.6, 'rgba(255,255,255,0.55)'); }
-      L.pill(ctx, H.deg(10 + dB), x0 + 34, yb + hb / 2, '#fff', { font: K.LABEL }); L.pill(ctx, H.deg(10), x1 - 26, yb + hb / 2, '#fff', { font: K.LABEL });
-      /* the pipe, cut open */
-      K.text(ctx, 'צינור חום', x1, yp - 14, C.text, K.LABEL, 'right', true); K.text(ctx, 'הפתיל מנוצל ב-' + use + '%', (x0 + x1) / 2, yp - 14, dry ? '#ff9c66' : '#9fd0ff', K.LABEL, 'center', true); L.round(ctx, x0, yp, x1 - x0, hp, 14, '#8f99a8'); L.round(ctx, x0 + 5, yp + 5, x1 - x0 - 10, hp - 10, 10, '#101722'); var wk = Math.max(9, hp * 0.17);
-      g = ctx.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, dry ? '#5a4a3a' : '#2f6fb5'); g.addColorStop(0.35, '#2f6fb5'); g.addColorStop(1, '#4f9fe8'); [yp + 5, yp + hp - 5 - wk].forEach(function (y) { L.rect(ctx, x0 + 10, y, x1 - x0 - 20, wk, g); for (k = 0; k < 40; k++) L.rect(ctx, x0 + 12 + (x1 - x0 - 26) * k / 40, y, 1, wk, 'rgba(255,255,255,0.13)'); });
-      var n = Math.round(K.clamp(q.value / 5, 5, 34)), mid0 = yp + 5 + wk + 4, mid1 = yp + hp - 9 - wk; for (k = 0; k < n; k++) { u = (t * 0.42 + k / n) % 1; K.dot(ctx, x0 + 18 + (x1 - x0 - 36) * u, mid0 + (mid1 - mid0) * L.rnd(k, 2), 3, H.css(10 + dP * (1 - u) + 25, 0.95)); }
-      for (k = 0; k < 12; k++) { u = (t * 0.13 + k / 12) % 1; if (dry && u > 0.68) continue; [yp + 5 + wk / 2, yp + hp - 5 - wk / 2].forEach(function (y) { K.dot(ctx, x1 - 14 - (x1 - x0 - 28) * u, y, 2.6, '#bfe3ff'); }); }
-      if (!dry) L.pill(ctx, 'אדים אל הצד הקר', (x0 + x1) / 2, (mid0 + mid1) / 2, '#ffd9b0', { h: 19 }); else L.pill(ctx, 'הפתיל מתייבש, הנוזל לא חוזר', (x0 + x1) / 2, (mid0 + mid1) / 2, '#ff9c66', { h: 19 }); if (!sm) K.text(ctx, 'הנוזל חוזר לבד בפתיל, דרך הדפנות', (x0 + x1) / 2, yp + hp + 14, '#9fd0ff', K.SMALL, 'center', true);
-      L.pill(ctx, H.deg(10 + dP), x0 + 34, yp + hp / 2, '#fff', { font: K.LABEL }); L.pill(ctx, H.deg(10), x1 - 26, yp + hp / 2, '#fff', { font: K.LABEL });
-      for (k = -1; k <= 1; k++) { K.arrow(ctx, x0 + 14 + (k + 1) * 14, yp - 26, x0 + 14 + (k + 1) * 14, yp - 5, '#ff7a4a', 2.4); K.arrow(ctx, x0 + 14 + (k + 1) * 14, yb - 24, x0 + 14 + (k + 1) * 14, yb - 4, '#ff7a4a', 2.4); }
-      say('כדי להעביר ' + K.fmt(q.value, 0) + ' ואט למרחק ' + K.fmt(l.value, 1) + ' מטר צריך מוט אלומיניום הפרש של <b>' + K.fmt(dB, 0) + ' מעלות</b>, וצינור חום <b>' + K.fmt(dP, 1) + '</b>.' + ' הפתיל מנוצל ב-<b>' + use + '%</b>' + (dry ? ', וזה כבר לא מספיק להחזיר את הנוזל.' : '.'));
+      var ctx = cv.ctx, W = cv.w, im = S.shot('pipe-parts', api.redraw), TB = 10 + bar(), TP = 10 + pipe(), use = Math.round(q.value / room() * 100), dry = use > 100 ? K.clamp((use - 80) / 170, 0.12, 0.6) : 0, cut;
+      ctx.clearRect(0, 0, W, cv.h); g = plan(); cut = whole(TB); cv.el.waits = !im; var key = [q.value, l.value, g.A, g.B, g.m];
+      if (im) {
+        L.keep(ctx, 'bar', { x: 0, y: g.y[0], w: W, h: g.r }, key, function (p) { theBar(p, im, TB); }, ''); L.keep(ctx, 'pipe', { x: 0, y: g.y[1], w: W, h: g.r }, key, function (p) { thePipe(p, im, TP, dry); }, '');
+        if (cut < 1e4) melted(ctx, metal(im, 800), cut);
+      }
+      inside(ctx, dry);
+      /* the heat that the radiators send out */
+      [0, 1].forEach(function (row) { if (row === 0 && cut < 1e4) return; [2.3, 0.6, -1.1].forEach(function (v, k) { var x = X(0.36) - 4; H.ray(ctx, x, Y(row, v), Math.max(3, x - g.f * 3.4), Y(row, v), H.css(12, 0.95), 2, t * 1.1 + k * 0.3 + row * 0.4, { amp: 3, len: 11 }); }); });
+      shows(ctx, 0, 11.86, TB, TB > 50 ? '#ff9a7c' : '#9fe6c4'); shows(ctx, 1, 11.86, TP, TP > 50 ? '#ff9a7c' : '#9fe6c4'); shows(ctx, 0, 2.65, 10, '#cfe0ff'); shows(ctx, 1, 2.65, 10, '#cfe0ff');
+      names(ctx, 0, 'מוט אלומיניום', TB > MELT ? ['נמס כבר', 'ב-' + H.deg(MELT)] : TB > 50 ? ['חם מדי', 'למשדר'] : ['מתאים', 'למשדר'], TB > 50 ? C.bad : C.ok); names(ctx, 1, 'צינור חום', dry ? ['הפתיל', 'מתייבש'] : use > 49 ? ['הפתיל מנוצל', 'ב-' + use + '%'] : ['מתאים', 'למשדר'], dry ? C.bad : use > 49 ? C.you : C.ok);
+      /* the distance */
+      var a = X(4.957), b = X(9.957), y = g.mid, s = far() + ' מטר', font = '700 ' + g.f + F, w = L.wide(ctx, s, font) / 2 + 7, c = (a + b) / 2, inn = b - a > 2 * w + 24;
+      K.line(ctx, b, y - 6, b, y + 6, C.muted, 1.5); if (inn) { K.line(ctx, a + 7, y, c - w, y, C.muted, 1.5); K.line(ctx, c + w, y, b, y, C.muted, 1.5); } else K.line(ctx, a + 7, y, b, y, C.muted, 1.5);
+      K.text(ctx, s, inn ? c : b + 8 + w, y + 1, C.text, font, 'center', true); K.dot(ctx, a, y, 6, C.you); hand.paint(ctx, C.you); s = L.wide(ctx, 'המקרן', '600 ' + g.f + F) / 2;
+      K.text(ctx, 'המקרן', Math.min(X(2.65), a - 24 - s), y + 1, C.muted, '600 ' + g.f + F, 'center', true); if (inn) K.text(ctx, 'המשדר', Math.max(X(11.86), b + 8 + s), y + 1, C.muted, '600 ' + g.f + F, 'center', true);
+      say('המשדר מפזר ' + K.fmt(q.value, 0) + ' ואט, והמקרן במרחק ' + far() + ' מטר. עם מוט אלומיניום המשדר היה מגיע ל-<b>' + K.fmt(TB, 0) + ' מעלות</b>' + (TB > MELT ? ', והמוט נמס כבר ב-660' : '') + '. עם צינור חום, ל-<b>' + K.fmt(TP, 0) + '</b>. הפתיל מנוצל ב-<b>' + use + '%</b>' + (dry ? ', והנוזל כבר לא מספיק לחזור.' : '.'));
     });
+    /* metal that melted: one drop hangs on the end that is left, the others float */
+    function melted(ctx, im, cut) {
+      var m = g.m, end = X(12.3), way = (end - cut) / m, n = K.clamp(Math.round(way / 1.15), 2, 11), k, r = 1.04 * m; ctx.drawImage(im, cut - r * 0.8, Y(0, -0.3) - r, 2 * r, 2 * r);
+      for (k = 0; k < n; k++) { var u = cut + r + (end - cut - r) * (k + 0.3 + 0.5 * L.rnd(k, 1)) / n, d = m * (0.24 + 0.34 * L.rnd(k, 2)), v = -0.2 + (L.rnd(k, 3) - 0.5) * 2.1 + 0.12 * Math.sin(t * 0.7 + 6.3 * L.rnd(k, 4)); ctx.drawImage(im, u - d + 1.4 * Math.cos(t * 0.5 + 9 * L.rnd(k, 5)), Y(0, v) - d, 2 * d, 2 * d); }
+    }
+    /* in the pipe: vapour to the cold side, liquid back in the grooves */
+    function inside(ctx, dry) {
+      var r = box(1, 2.58, 0.62, 11.42, -0.78), m = g.m, a = X(2.9), b = X(11.1), e = dry ? edge(dry) : b, n = Math.round(K.clamp(q.value / 7, 3, 24)), k, u, x, d, al, s; S.onBox(ctx, r[0], r[1], r[2], r[3]); ctx.save(); ctx.beginPath(); ctx.rect(r[0], r[1], r[2], r[3]); ctx.clip();
+      for (k = 0; k < 14; k++) { u = (t * 0.07 + k / 14 + 0.05 * L.rnd(k, 6)) % 1; x = a + (e - a) * u; al = Math.min(1, u * 8, (1 - u) * 8); s = ctx.createLinearGradient(x, 0, x + 0.8 * m, 0); s.addColorStop(0, 'rgba(214,240,255,0)'); s.addColorStop(1, 'rgba(236,248,255,' + (0.95 * al).toFixed(2) + ')'); ctx.fillStyle = s; ctx.fillRect(x, Y(1, [0.42, 0.16, -0.26, -0.62][k % 4]) - 0.03 * m, 0.8 * m, Math.max(1.3, 0.055 * m)); }
+      for (k = 0; k < n; k++) {
+        u = (t * 0.2 + k / n + 0.03 * L.rnd(k, 7)) % 1; x = e + (a - e) * u; al = Math.min(1, u * 7, (1 - u) * 7); d = m * (0.34 + 0.16 * L.rnd(k, 8)) * (0.5 + 0.5 * al); var y = Y(1, -0.06 + (L.rnd(k, 9) - 0.5) * 0.7 * al); s = ctx.createRadialGradient(x, y, 0, x, y, d);
+        s.addColorStop(0, 'rgba(255,244,226,' + (0.85 * al).toFixed(2) + ')'); s.addColorStop(0.5, 'rgba(255,240,218,' + (0.42 * al).toFixed(2) + ')'); s.addColorStop(1, 'rgba(255,238,214,0)'); ctx.fillStyle = s; ctx.fillRect(x - d, y - d, 2 * d, 2 * d);
+      }
+      ctx.restore();
+    }
   });
 
   /* =====================================================================================

@@ -19,6 +19,7 @@ The pictures live in `campus/assets/ground/`, each with a row in its `credits.js
 | `engine.py` | a rocket engine from outside, with a short nozzle or a huge one: `engine-sl`, `engine-vac` |
 | `tank.py` | a glass tank on a small satellite engine: `tank-engine` |
 | `craft.py` | three spacecraft and the tanks of six engines, seen from so far away that a metre has the same length everywhere, so that a drawing can put them side by side at one scale: `craft-moon` (Apollo's lunar module), `craft-dawn`, `craft-geo`, `ball-metal`, `ball-fibre`, `ball-motor` |
+| `pipe.py` | a hot box and a radiator, joined by a bar of aluminium or by a heat pipe that is cut open, with and without liquid in its grooves; what stands between the two does not change along the way, so the demonstration draws it as long as it needs. `photos.py pipes` lays them on one sheet: `pipe-parts` |
 | `launcher.py` | the parts of a launcher (closed and opened body, ends of the tanks, engines, ring between two stages, nose, satellite, launch mount), one picture each; `atlas.py` lays them in one file and prints where each stands: `launcher-parts` |
 | `solid.py` | a solid motor cut across: its steel case and the block of propellant, joined by `atlas.py`: `solid-motor`. The hole is cut by the demonstration |
 | `tap.py` | a chrome tap with its lever in six places, a clear bucket, the water in it and a stream: `tap-*`. The demonstration cuts the picture of the full bucket at the level of the water |
@@ -70,6 +71,7 @@ How the pictures of chapter 7 of space engineering were made and packed. Their d
       python3 pack.py $FIG_OUT/echo-clouds.png echo-clouds 60 1000 1 whole 60
       python3 pack.py $FIG_OUT/mirror-round.png mirror-round 82 560 1 whole        # webb 84; suit-standing 84 420
       python craft.py moon 1 110 4                                                 # and dawn, geo, metal, fibre, motor; then, for each: python3 pack.py $FIG_OUT/craft-moon.png craft-moon 88 0 1 whole 100
+      python pipe.py bar 1 72 3                                                    # and wet, dry, none, bead; then: python3 -I photos.py pipes; python3 pack.py $FIG_OUT/pipe-parts.png pipe-parts 86 0 1 whole 100
       python3 pack.py $FIG_OUT/sar-boats.png sar-boats 84; python3 pack.py $FIG_OUT/sar-strip.png sar-sea 82
       python3 pack.py $FIG_OUT/village-ground.png village-ground 88 1024; python3 pack.py $FIG_OUT/village-skins.png village-skins 80
       python3 pack.py $FIG_OUT/sun-disk.png sun-disk 88 192 1 whole; python3 pack.py $FIG_OUT/sun-limb.png sun-limb 80 238 1 whole 92; python3 pack.py $FIG_OUT/planets.png planets 84 1024 1 whole 92

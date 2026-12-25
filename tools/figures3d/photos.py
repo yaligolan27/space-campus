@@ -6,6 +6,7 @@ python3 -I photos.py field             the night field behind the mast of tower.
 python3 -I photos.py edge              black space above the edge of the Earth, behind the platform of cart.py
 python3 -I photos.py engines [names]   ten real engines, most of them at work: engine-<name>
 python3 -I photos.py row               ten engines in the order of their specific impulse, in one row of squares: engine-row
+python3 -I photos.py pipes             the pictures of pipe.py on one sheet: pipe-parts
 python3 -I photos.py sky               the sky low above the ground, behind an engine that fires: sky-low
 python3 -I photos.py hills             far hills without their sky: echo-hills
 python3 -I photos.py clouds            a bank of clouds without its sky: echo-clouds
@@ -105,6 +106,12 @@ def row(s=176):
     for k, (n, (x, y, w)) in enumerate(ROUND.items()):
         a = Image.open(ground + n + '.webp').convert('RGB'); out.paste(a.crop([round(v * a.width) for v in (x, y, x + w, y + w)]).resize((s, s), Image.LANCZOS), (k * s, 0))
     out.save(OUT + 'engine-row.png'); print('engine-row', out.size)
+
+def pipes():
+    """the four pictures of pipe.py on one sheet, one under the other, turned over so that the heat goes to the left as Hebrew is read; the drop of metal lies in the empty place of the last one"""
+    a = [Image.open(OUT + 'pipe-' + n + '.png').convert('RGBA').transpose(Image.FLIP_LEFT_RIGHT) for n in ('bar', 'wet', 'dry', 'none')]; w, h = a[0].size; out = Image.new('RGBA', (w, 4 * h))
+    for k, b in enumerate(a): out.paste(b, (0, k * h))
+    d = Image.open(OUT + 'pipe-bead.png').convert('RGBA'); out.paste(d, (round(w * 7.45 / 14) - d.width // 2, 3 * h + (h - d.height) // 2)); out.save(OUT + 'pipe-parts.png'); print('pipe-parts', out.size)
 
 def sky(W=1000, H=1120, az=-6, up=21, tall=60):
     """a camera that looks 21 degrees up, out of a photograph of the whole round (equirectangular); az = where it looks, in degrees from the middle of the photograph"""
@@ -215,4 +222,4 @@ def things(n=176):
         row.paste(b, (i * n, 0))
     row.save(OUT + 'things.png'); print(row.size)
 
-if __name__ == '__main__': {'orbit': orbit, 'limb': limb, 'planets': planets, 'bay': lambda: bay(*sys.argv[2:3]), 'sky': sky, 'places': lambda: places(float(sys.argv[2])), 'drift': drift, 'chamber': chamber, 'field': field, 'edge': edge, 'engines': lambda: engines(*sys.argv[2:]), 'row': row, 'hills': hills, 'clouds': clouds, 'sun': sun, 'jobs': jobs, 'things': things}[sys.argv[1]]()
+if __name__ == '__main__': {'orbit': orbit, 'limb': limb, 'planets': planets, 'bay': lambda: bay(*sys.argv[2:3]), 'sky': sky, 'places': lambda: places(float(sys.argv[2])), 'drift': drift, 'chamber': chamber, 'field': field, 'edge': edge, 'engines': lambda: engines(*sys.argv[2:]), 'row': row, 'pipes': pipes, 'hills': hills, 'clouds': clouds, 'sun': sun, 'jobs': jobs, 'things': things}[sys.argv[1]]()
