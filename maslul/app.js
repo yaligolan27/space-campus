@@ -29,8 +29,9 @@
      #/sys/riki               Riki: teach a topic to a virtual student and see what is still missing; /<apollo-NN>/<tk>
                               opens one topic
      #/sys/staff, #/sys/admin   the commanders' system and the dashboard (campus/staff.js, admin/admin.js, mounted here)
-   Content: data/<course>.json and data/<course>-cards.json (tools/build_maslul.py), the campus pack of a chapter
-   (hub/packs/<course>/<chapter>.json) and its lessons (lessons/<course>/<chapter>.json, tools/build_lessons.py).
+   Content: data/<course>.json, and the questions of the daily practice: data/<course>-cards.json and data/<course>-cards/<chapter>.json
+   (tools/build_maslul.py), the campus pack of a chapter (hub/packs/<course>/<chapter>.json) and its lessons
+   (lessons/<course>/<chapter>.json, tools/build_lessons.py).
    Progress: one record (localStorage etz7-state:solo: topics, cards with their spaced repetition, evidence, days), read and
    written only through state() and change().
    [core] the campus screens are the method of every digital course; nothing there belongs to one course but its data.
@@ -113,6 +114,7 @@
   }
   function inCourse(c, fn) { var was = C; use(c); try { return fn(); } finally { use(was); } }
   var CARDS = null;                               /* id -> review question, for the daily practice */
+  var LATER = {};                                 /* chapter -> the other questions of its ideas (promise): later() */
   var FITTED = false;                             /* the learner's questions were set against the ones there are now (fitCards) */
   var PACKS = {};                                 /* chapter id -> pack (promise), loaded when a lesson opens */
   var VIEW = {};                                  /* what the course screen shows: the chapter that was chosen on it, or the one the learner came back from */
@@ -629,6 +631,7 @@
       next.topic = card.ch;
       next.okDays = !correct ? 0 : prev && prev.okDay === day ? prev.okDays || 1 : ((prev && prev.okDays) || 0) + 1;
       next.okDay = correct ? day : prev && prev.okDay;
+      next.f = (card.f || 0) + (correct ? 1 : 0);      /* which question of the idea comes next time: dealt() */
       s.cards[card.id] = next;
       if (correct) addEvidence(s, { topic: card.ch, kind: 'retrieval', text: 'שלף: ' + card.q, ok: true });
       addMinutes(s, 0.4);
@@ -3095,6 +3098,28 @@
     CARDS.catch(function () { CARDS = null; });
     return CARDS;
   }
+  /* An idea that comes back is asked in other words. The first question of every idea stands in the file of its course, with how
+     many the idea has (n); the others are in a file of the chapter, which is read when one of them is due. f in the record of the
+     idea is whose turn it is: after a right answer the next question, after a wrong one the same question again, and after the
+     last one the first. In a record from before there were turns, a right answer was given to the first one. */
+  function turnOf(r) { return !r ? 0 : r.f != null ? r.f : r.okDays ? 1 : 0; }
+  function later(ch) {
+    if (!LATER[ch]) LATER[ch] = getJson('data/' + CH_OF[ch].id + '-cards/' + ch + '.json').catch(function () { delete LATER[ch]; return {}; });      /* without it the first question is asked again */
+    return LATER[ch];
+  }
+  function dueNow(s, n) {                        /* the ideas that wait today, the longest waiting first */
+    var end = dayEnd(Date.now());
+    return myCards(s).filter(function (id) { return s.cards[id].due < end; }).sort(function (a, b) { return s.cards[a].due - s.cards[b].due; }).slice(0, n);
+  }
+  function ahead(s, n) { dueNow(s, n).forEach(function (id) { if (turnOf(s.cards[id])) later(s.cards[id].topic); }); }      /* what this practice will read is asked for before it is needed */
+  function dealt(ids, all, s) {                  /* the ideas of a round -> their questions, each the one whose turn it is */
+    var from = {}, at = ids.map(function (id) { var t = turnOf(s.cards[id]) % (all[id].n || 1); if (t) from[all[id].ch] = 1; return t; });
+    return Promise.all(Object.keys(from).map(function (ch) {      /* a file that is slow to come does not hold the practice: its ideas are asked with their first question */
+      return Promise.race([later(ch), new Promise(function (ok) { setTimeout(function () { ok({}); }, 4000); })]).then(function (m) { from[ch] = m; });
+    })).then(function () {
+      return ids.map(function (id, k) { var c = all[id], q = at[k] ? (from[c.ch][id] || [])[at[k] - 1] : null; return Object.assign({}, c, q || {}, { f: at[k] }); });
+    });
+  }
   /* The questions change when a chapter is improved. A question that is gone stops waiting (the count on the screens would
      stay forever: nobody can answer it), and a new question of a topic that was finished joins, from tomorrow. Once in a
      visit, and only for chapters whose questions are here. */
@@ -3131,6 +3156,7 @@
     else if (wk.today) x = { h: 'אין שאלות שמחכות היום', p: runText(n, true) + ' ' + nextText(s), wk: wk, u: on[0], b: on[1], more: five };
     else x = { h: 'אין שאלות שמחכות היום', p: restDay(new Date()) ? 'שישי ושבת לא שוברים את הרצף. מי שרוצה מתרגל בכל זאת.' : 'חמש שאלות ממה שלמדת שומרות על הרצף גם היום.', wk: wk, u: five[0], b: 'לחמש שאלות', more: why };
     place(pr, x);
+    if (pr.k === 'due') afterPhoto(function () { ahead(s, pr.n); });
     /* the questions of the course changed since: the screen is drawn again only when that changes what it says, and not while it is still coming in */
     function says() { var q = state(), p = practice(q); return p.k + p.n + (p.left || '') + nextText(q); }
     if (pr.k !== 'new' && !FITTED) Promise.all([cards(), new Promise(function (ok) { setTimeout(ok, 600); })]).then(function (r) {
@@ -3143,20 +3169,23 @@
     if (more && pr.k !== 'new' && pr.k !== 'due') pr = pr.left ? { k: 'due', n: Math.min(pr.left, setting('n')) } : { k: 'free', n: 5 };
     if (pr.k === 'new' || (!more && pr.k !== 'due')) { location.replace('#/practice'); return; }   /* nothing waits now: the screen of the practice says why */
     o = { close: PREV === '#/' ? '#/' : '#/practice', title: 'תרגול יומי', trip: pr.n, tap: true, last: 'לסיום' };
-    waiting(o); ntWarm();
+    waiting(o); ntWarm(); if (pr.k === 'due') ahead(s, pr.n);
     cards().then(function (all) {
-      if (location.hash !== at) return;
+      if (location.hash !== at) return null;
       fitCards(all);
-      var st = state(), end = dayEnd(Date.now()), known = Object.keys(st.cards).filter(function (id) { return all[id]; }), ids, many = digCourses().length > 1;
-      if (pr.k === 'free') ids = shuffled(known.length).map(function (k) { return known[k]; }).slice(0, 5);
-      else ids = known.filter(function (id) { return st.cards[id].due < end; }).sort(function (a, b) { return st.cards[a].due - st.cards[b].due; }).slice(0, pr.n);
-      if (!ids.length) { ended(o, { h: 'אין שאלות שמחכות היום', p: [nextText(st)], go: onward(st) }); return; }
-      o.list = ids.map(function (id) { return all[id]; }); o.trip = ids.length;
+      var st = state(), known = myCards(st).filter(function (id) { return all[id]; });
+      var ids = pr.k === 'free' ? shuffled(known.length).map(function (k) { return known[k]; }).slice(0, 5) : dueNow(st).filter(function (id) { return all[id]; }).slice(0, pr.n);
+      if (!ids.length) { ended(o, { h: 'אין שאלות שמחכות היום', p: [nextText(st)], go: onward(st) }); return null; }
+      return dealt(ids, all, st);
+    }).then(function (list) {
+      if (!list || location.hash !== at) return;
+      var many = digCourses().length > 1;
+      o.list = list; o.trip = list.length;
       o.kick = function (q) { var c = chapter(q.ch), co = CH_OF[q.ch] || C; return (many || !c ? co.name : '') + (many && c ? ', ' : '') + (c ? 'פרק ' + c.num + ', ' + c.short : ''); };
       o.answered = function (Q, i) { rateCard(o.list[i], Q.ok ? 3 : 1, Q.ok); };
       o.done = function (mins, asked) {
         var s2 = state(), n = streak(s2), left = practice(s2).left;
-        ended(o, { kind: 'streak', h: 'ירח מלא', p: [scoreText(asked.filter(function (q) { return q.ok; }).length, ids.length), (n ? 'רצף של ' + daysWord(n) + '. ' : '') + (left ? 'מה שנשאר מחכה לפעם הבאה.' : nextText(s2))],
+        ended(o, { kind: 'streak', h: 'ירח מלא', p: [scoreText(asked.filter(function (q) { return q.ok; }).length, list.length), (n ? 'רצף של ' + daysWord(n) + '. ' : '') + (left ? 'מה שנשאר מחכה לפעם הבאה.' : nextText(s2))],
           week: weekHtml(week(s2)), go: onward(s2), or: ['#/practice/more', left ? 'לשאלות שנשארו' : 'עוד חמש שאלות'] });
       };
       player(o);
