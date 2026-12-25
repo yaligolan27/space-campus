@@ -4,6 +4,7 @@
      node tools/e2e_sims.mjs spaceeng/04 apollo/02    only these chapters
      … --size 400x300                                 another size of the picture, instead of the seven below
      … --shots <dir>                                  a picture of every drawing that fails (with --all, of every drawing)
+     … --part 1/2                                     half of the work, and 2/2 the other half: two machines at the same time
      … --rooms                                        no check: measures how many rows of its sheet every drawing of these chapters
                                                       leaves empty and writes it to sims/rooms.json (after it: build again). A few
                                                       minutes for a chapter; with --only t1-find,t2-map only these drawings, in seconds
@@ -40,6 +41,7 @@ const { chromium } = require('playwright');
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)), 'dist');
 const args = process.argv.slice(2), take = (name, n) => { const i = args.indexOf(name); return i < 0 ? '' : args.splice(i, n)[n - 1]; };
 const SHOTS = take('--shots', 2), SIZE = take('--size', 2), ALL = !!take('--all', 1), ROOMS = !!take('--rooms', 1), ONLY = take('--only', 2);
+const [PART, PARTS] = (take('--part', 2) || '1/1').split('/').map(Number);
 const SIZES = (SIZE ? [SIZE] : ['390x224', '359x298', '360x262', '738x330', '760x430', '400x544', '400x411']).map((s) => s.split('x').map(Number));
 if (SHOTS) await mkdir(SHOTS, { recursive: true });
 
@@ -326,10 +328,12 @@ async function opened(ch, page, stage, say) {
   }
   return [!wrong.length, wrong.join('\n        ')];
 }
-/* the longest first, six at a time in a browser: a page waits more than it works */
-const jobs = chapters.flatMap((c) => SIZES.map((s) => [c, s])).sort((a, b) => b[0].shows.length - a[0].shows.length);
-await Promise.all(Array.from({ length: +process.env.HANDS || 6 * browsers.length }, async (_, i) => { while (jobs.length) await look(browsers[i % browsers.length], ...jobs.shift()); }));
-await Promise.all(browsers.map((b) => b.close()));
+/* the longest first, six at a time in a browser: a page waits more than it works. A part takes every other one of that order, so that all parts are about as long */
+const jobs = chapters.flatMap((c) => SIZES.map((s) => [c, s])).sort((a, b) => b[0].shows.length - a[0].shows.length).filter((_, i) => i % PARTS === PART - 1), all = jobs.length;
+const seconds = () => Math.round((Date.now() - started) / 1000); let done = 0;
+const tell = setInterval(() => console.log(`  ${seconds()} seconds: ${done} of ${all}`), 60000);      /* a run that is stopped in its middle has said how far it came */
+await Promise.all(Array.from({ length: +process.env.HANDS || 6 * browsers.length }, async (_, i) => { while (jobs.length) { await look(browsers[i % browsers.length], ...jobs.shift()); done++; } }));
+clearInterval(tell); await Promise.all(browsers.map((b) => b.close()));
 server.close();
-console.log(`drawings: ${chapters.reduce((n, c) => n + c.ids.length, 0)} of ${chapters.length} chapters, ${count} pictures, ${Math.round((Date.now() - started) / 1000)} seconds. ${pass} passed, ${fail} failed`);
+console.log(`drawings: ${chapters.reduce((n, c) => n + c.ids.length, 0)} of ${chapters.length} chapters${PARTS > 1 ? `, part ${PART} of ${PARTS}` : ''}, ${count} pictures, ${seconds()} seconds. ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
