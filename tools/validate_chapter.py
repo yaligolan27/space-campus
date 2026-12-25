@@ -306,8 +306,8 @@ def main():
         for sim in s.sims:
             if sim not in sim_defs:
                 E(f"{name}: figure data-sim='{sim}' has no Campus.sim('{sim}', ...) in sims/")
-        for sim, ctl in s.asks:      # which of its controls stands beside the text; that it is seen there: tools/e2e_sims.mjs
-            if f"'{ctl}'" not in sims_src:
+        for sim, ctl in s.asks:      # which of its controls stands beside the text ("*": a button that opens it with all of them); that it is seen there: tools/e2e_sims.mjs
+            if ctl != "*" and f"'{ctl}'" not in sims_src:
                 E(f"{name}: figure data-sim='{sim}' has data-ctl='{ctl}', and no control of the simulations is called so")
         for sim, state in s.sim_links:
             if sim not in used_sims:

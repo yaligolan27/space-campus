@@ -234,7 +234,7 @@
       ctx.save(); ctx.strokeStyle = C.text; ctx.globalAlpha = 0.85; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(cx, cy, A, B, 0, 0, TWO_PI); ctx.stroke(); ctx.restore();
       for (k = 0; k < 12; k++) { Ek = kepE(TWO_PI * k / 12, e); dot(ctx, cx + A * Math.cos(Ek), cy - B * Math.sin(Ek), 3.2, C.muted); }
       seg(ctx, fx, cy, cx + A, cy, C.d, 2.4); dot(ctx, cx + A, cy, 5, C.d);
-      var past = Math.max(0, fx + 58 - (cx + A + 12)); text(ctx, e < 0.005 ? 'נקודת ההתחלה' : 'פריגיאה', cx + A + 12 + past, cy + Math.min(9, past / 2), C.d, LABEL, 'left', true);      /* past: outside the arc of the angle ν */
+      var past = Math.max(0, fx + 58 - (cx + A + 12)); text(ctx, e >= 0.005 ? 'פריגיאה' : w < 430 ? 'ההתחלה' : 'נקודת ההתחלה', cx + A + 12 + past, cy + Math.min(9, past / 2), C.d, LABEL, 'left', true);      /* past: outside the arc of the angle ν */
       /* mean anomaly: a hand that turns at a constant rate */
       var LM = Math.min(A * 0.5, 120);
       seg(ctx, fx, cy, fx + LM * Math.cos(M), cy - LM * Math.sin(M), C.e, 2.2, [6, 5]);

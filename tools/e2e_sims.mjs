@@ -31,7 +31,8 @@
         a step that was reached with a button, the drawing keeps by itself (api.keeps)
     10. on a small canvas of its own, on paper and at night: a line stops around the letters of a word, whichever of them is drawn first, and what is
         laid on a word stays on it (EMBED_JS in tools/build_hub_apollo.py)
-    11. the control that the text beside a drawing asks for (data-ctl on its figure) is there, and it is the one that is seen (deck() in engine/campus.js) */
+    11. the control that the text beside a drawing asks for (data-ctl on its figure) is there, and it is the one that is seen (deck() in engine/campus.js);
+        and the sandbox of a mission (data-ctl="*") shows the button that opens it, or all its controls */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
@@ -210,7 +211,7 @@ if (ROOMS) {
 async function look(browser, ch, [W, H]) {
   const study = H > W && H >= 400, phone = W < 700 && !study, low = W >= 300 && W < 560 && H - (H >= 400 ? 140 : W < 375 && H >= 260 ? 72 : 50) < 0.68 * W;      /* low: the places of lies() in engine/campus.js that are narrower than a drawing's sheet: opened, it has another form there */
   const from = W === 390 ? [844, 390] : [W, H];      /* a phone that is turned: its drawings were built for a wide place, and the low one came later */
-  const errors = [], ctx = await browser.newContext({ viewport: { width: from[0], height: from[1] }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce', locale: 'he-IL' }), page = await ctx.newPage(), name = ch.name + ', ' + W + '×' + H;
+  const errors = [], ctx = await browser.newContext({ viewport: { width: from[0], height: from[1] }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce', locale: 'he-IL' }), page = await ctx.newPage(), name = ch.name + ch.piece + ', ' + W + '×' + H;
   const say = (m) => page.evaluate((m) => document.querySelector('iframe').contentWindow.postMessage(m, '*'), { campusStage: 1, ms: 0, ...(study ? { day: true, cap: true } : {}), ...m });
   try {
     await ctx.addInitScript(waits); await ctx.addInitScript(follow); await ctx.addInitScript(crowd); if (low) await ctx.addInitScript(holds); page.on('pageerror', (e) => errors.push(String(e).slice(0, 160))); page.on('console', (m) => { if (m.type() === 'error' && /simulation/.test(m.text())) errors.push(m.text().slice(0, 160)); });
@@ -229,6 +230,10 @@ async function look(browser, ch, [W, H]) {
       /* of a choice longer than the line, which rolls, one button is in sight: the one that is pressed (away) */
       function asked(f) {
         const name = f.dataset.ctl; if (!name) return '';
+        if (name === '*') {      /* a sandbox: one button that opens it with all its controls, or, where there is room, all of them */
+          const all = f.querySelector('.dk-all'), L = all && all.offsetWidth ? [all] : [...f.querySelectorAll('.ctl, .dk-row .sim-btn')];
+          return L.length && L.every((x) => { const q = x.getBoundingClientRect(); return q.width && q.bottom < innerHeight + 1; }) ? '' : 'neither its controls nor the button that opens them';
+        }
         const b = [...f.querySelectorAll('.ctl, .ctl-choice, .sim-btn')].find((x) => (x.matches('.sim-btn') ? x : x.querySelector('.ctl-name') || x).textContent === name); if (!b) return 'no control is called ' + name;
         const z = (b.closest('.dk-row') || b).getBoundingClientRect();
         return (b.matches('.ctl-choice') ? [...b.querySelectorAll('.sim-btn')] : [b]).some((x) => { const q = x.getBoundingClientRect(); return q.width && q.bottom < innerHeight + 1 && q.left > z.left - 2 && q.right < z.right + 2; }) ? '' : name;
@@ -362,12 +367,18 @@ async function crossing(day) {
   await ctx.close();
 }
 await crossing(true); await crossing(false);
+/* a long chapter is looked at in pieces of about 50 pictures, side by side (spaceeng/01.2 is its second piece): else its page is still at work long after all the others */
+function pieces(ch) {
+  const all = Array.from({ length: Math.ceil(ch.shows.length / 60) }, () => ({ ...ch, ids: [], shows: [] }));
+  for (const id of new Set(ch.shows.map((x) => x.id))) { const p = all.reduce((a, b) => b.shows.length < a.shows.length ? b : a); p.ids.push(...ch.ids.filter((x) => x === id)); p.shows.push(...ch.shows.filter((x) => x.id === id)); }
+  return all.map((p, i) => ({ ...p, piece: all.length > 1 ? '.' + (i + 1) : '' }));
+}
 /* the longest first, six at a time in a browser: a page waits more than it works. A part takes every other one of that order, so that all parts are about as long */
-const jobs = chapters.flatMap((c) => SIZES.map((s) => [c, s])).sort((a, b) => b[0].shows.length - a[0].shows.length).filter((_, i) => i % PARTS === PART - 1), all = jobs.length;
+const jobs = chapters.flatMap(pieces).flatMap((c) => SIZES.map((s) => [c, s])).sort((a, b) => b[0].shows.length - a[0].shows.length).filter((_, i) => i % PARTS === PART - 1), all = jobs.length;
 const seconds = () => Math.round((Date.now() - started) / 1000); let done = 0;
 const tell = setInterval(() => console.log(`  ${seconds()} seconds: ${done} of ${all}`), 60000);      /* a run that is stopped in its middle has said how far it came */
 await Promise.all(Array.from({ length: +process.env.HANDS || 6 * browsers.length }, async (_, i) => { while (jobs.length) { await look(browsers[i % browsers.length], ...jobs.shift()); done++; } }));
 clearInterval(tell); await Promise.all(browsers.map((b) => b.close()));
 server.close();
-console.log(`drawings: ${chapters.reduce((n, c) => n + c.ids.length, 0)} of ${chapters.length} chapters${PARTS > 1 ? `, part ${PART} of ${PARTS}` : ''}, ${count} pictures, ${seconds()} seconds. ${pass} passed, ${fail} failed`);
+console.log(`drawings: ${chapters.reduce((n, c) => n + c.ids.length, 0)} of ${chapters.length} chapters${PARTS > 1 ? `, part ${PART} of ${PARTS}` : ''}, ${count} pictures, ${seconds()} seconds on ${cpus().length} × ${cpus()[0].model}. ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

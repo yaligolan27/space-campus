@@ -89,7 +89,7 @@
     var r = api.slider({ label: 'אורך החוט', min: 0.6, max: 1.4, step: 0.05, value: 1, unit: 'מ\'', digits: 2 });
     function doCut() { if (!cut) { cut = { x: r.value * Math.cos(th), y: r.value * Math.sin(th), ux: -Math.sin(th), uy: Math.cos(th), v: v.value }; tc = 0; } }
     api.button('חתכו את החוט', doCut);
-    api.button('חבר מחדש', function () { cut = null; });
+    api.button('חברו מחדש', function () { cut = null; });
     var out = api.readout();
     api.note('מבט מלמעלה: אבן של 200 גרם מחליקה על משטח קרח חלק, קשורה בחוט לנקודה קבועה. אין חיכוך.');
     api.onState(function (s) { if (s.v != null) v.set(s.v); if (s.r != null) r.set(s.r); if (s.cut === true) doCut(); if (s.cut === false) cut = null; });

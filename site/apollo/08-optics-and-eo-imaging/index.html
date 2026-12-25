@@ -1874,7 +1874,7 @@ main:focus{outline:none}
 
 <h3 id="t1-s4">גל וגם חלקיקים: הפוטון</h3>
 <p>אם אור הוא גל, היינו מצפים שבאור חלש התמונה פשוט תהיה חלשה וחלקה. אבל צלמו בטלפון בחדר כמעט חשוך, ותקבלו תמונה "גרעינית", מנומרת בנקודות אקראיות. המקור העיקרי של הגרעיניות הוא האור עצמו: הוא לא נבלע ברציפות, אלא במנות. כל מנה נקראת <span class="term" data-term="photon">פוטון</span> (Photon).</p>
-<figure class="sim" data-sim="t1-photons"><figcaption>רחוב מלמעלה, נבנה מפוטונים. כל נקודה בהירה היא פוטון שנקלט. האריכו את זמן החשיפה, או לחצו על "חשיפה מתחילה".</figcaption></figure>
+<figure class="sim" data-sim="t1-photons"><figcaption>רחוב מלמעלה, נבנה מפוטונים. כל נקודה בהירה היא פוטון שנקלט. האריכו את זמן החשיפה.</figcaption></figure>
 <p>ב<a class="sim-set" data-sim="t1-photons" data-state='{"e":0.05}'>חשיפה קצרה מאוד</a> רואים נקודות בודדות, ואי אפשר לנחש מה בתמונה. כל פוטון נוחת במקום אקראי, ורק הסיכוי לנחות תלוי בבהירות המקום. ככל שנאספים יותר פוטונים, <a class="sim-set" data-sim="t1-photons" data-state='{"e":20}'>התמונה מתגבשת</a>, ו<a class="sim-set" data-sim="t1-photons" data-state='{"e":2000}'>באלפי פוטונים לפיקסל</a> היא חלקה. זה בדיוק מה שקורה בגלאי של מצלמה: הוא סופר מנות. בנושא 5 נראה שבמצלמה של לוויין, שחולף ב-7 ק"מ בשנייה, מספר המנות לכל פיקסל קטן להפתיע, ושזו אחת המגבלות הקשות של הצילום מהחלל.</p>
 <p>לכל פוטון אנרגיה קבועה, שתלויה רק בתדירות שלו:</p>
 <math class="formula" display="block"><mrow><mi>E</mi><mo>=</mo><mi>h</mi><mo>·</mo><mi>f</mi></mrow></math>
@@ -1895,8 +1895,8 @@ main:focus{outline:none}
 <p>לשלוש האלה נוסיף רביעית, שנחזור אליה באטמוספרה: <b>פיזור</b> (Scattering), החזרה לכל הכיוונים על ידי חלקיקים קטנים, כמו מולקולות אוויר או טיפות של ענן. יחד הן נקראות <span class="term" data-term="interactions">האינטראקציות של אור עם חומר</span>.</p>
 <p>החלוקה בין האפשרויות תלויה בחומר, ותלויה גם באורך הגל. זה העיקר. ניחוש לפני ההדגמה:</p>
 <div class="check guess" data-q="q-t1-p2"></div>
-<figure class="sim" data-sim="t1-matter" data-locked-by="q-t1-p2"><figcaption>כמה מהאור מוחזר (כחול), עובר (ירוק) ונבלע (כתום), לפי אורך הגל. בחרו חומר וגררו את הקו הצהוב.</figcaption></figure>
-<p>הביטו ב<a class="sim-set" data-sim="t1-matter" data-state='{"mat":"leaf","lam":0.55}'>עלה באור ירוק</a>: הוא מחזיר רק 12% ובולע את רוב השאר. העלה "ירוק" כי מבין הצבעים הוא מחזיר ירוק יותר מכחול ומאדום, ולא כי יש בו משהו ירוק. <a class="sim-set" data-sim="t1-matter" data-state='{"mat":"leaf","lam":0.85}'>עכשיו עבור לאינפרה-אדום הקרוב</a>: העלה מחזיר כמחצית מהאור. לו ראינו באינפרה-אדום, עצים היו בוהקים, בהירים בהרבה מאדמה ומכביש. בנושא 3 נשתמש בעובדה הזאת כדי לזהות צמחייה מהחלל.</p>
+<figure class="sim" data-sim="t1-matter" data-ctl="החומר" data-locked-by="q-t1-p2"><figcaption>כמה מהאור מוחזר (כחול), עובר (ירוק) ונבלע (כתום), לפי אורך הגל. בחרו חומר וגררו את הקו הצהוב.</figcaption></figure>
+<p>הביטו ב<a class="sim-set" data-sim="t1-matter" data-state='{"mat":"leaf","lam":0.55}'>עלה באור ירוק</a>: הוא מחזיר רק 12% ובולע את רוב השאר. העלה "ירוק" כי מבין הצבעים הוא מחזיר ירוק יותר מכחול ומאדום, ולא כי יש בו משהו ירוק. <a class="sim-set" data-sim="t1-matter" data-state='{"mat":"leaf","lam":0.85}'>עכשיו עברו לאינפרה-אדום הקרוב</a>: העלה מחזיר כמחצית מהאור. לו ראינו באינפרה-אדום, עצים היו בוהקים, בהירים בהרבה מאדמה ומכביש. בנושא 3 נשתמש בעובדה הזאת כדי לזהות צמחייה מהחלל.</p>
 <p>כך נולד צבע: עצם נראה בצבע של מה שהוא מחזיר מתוך האור שמאיר אותו. כשהאור לבן, כל הצבעים זמינים, והעצם בוחר מה להחזיר. <a class="sim-set" data-sim="t1-matter" data-state='{"mat":"glass","lam":10}'>וזכוכית באינפרה-אדום התרמי</a> מראה את אותו רעיון מהכיוון השני: שקופה לעין, ואטומה לגמרי לחום.</p>
 <div class="pause">המכונית מתחילת הנושא אדומה. היא נמצאת בחניון תת-קרקעי שמואר רק בנורות ירוקות. איך היא תיראה? חשבו לפני שאתם ממשיכים.</div>
 <p>היא תיראה כהה, כמעט שחורה. הפח האדום מחזיר אדום ובולע ירוק, ובאור ירוק אין לו מה להחזיר. הצבע אינו תכונה של העצם לבדו, אלא של העצם ושל האור שמאיר אותו יחד.</p>
@@ -1936,7 +1936,7 @@ main:focus{outline:none}
 <p>יש שתי דרכים לכופף קרן אור. הראשונה היא להחזיר אותה. במשטח חלק מתקיים <span class="term" data-term="reflection-law">חוק ההחזרה</span>: זווית ההחזרה שווה לזווית הפגיעה, ושתיהן נמדדות מהאנך למשטח. כשאתם מסתכלים במראה מישורית, הקרניים המוחזרות נראות כאילו הן יוצאות מנקודה שמאחורי המראה. שם אתם רואים את עצמכם, אבל אין שם כלום. לכן זו נקראת דמות מדומה.</p>
 <p>הדרך השנייה היא לשבור אותה. בתוך חומר האור איטי יותר מבריק: במים הוא נע כ-225,000 ק"מ בשנייה, ובזכוכית כ-200,000. היחס בין מהירות האור בריק למהירותו בחומר נקרא <span class="term" data-term="refractive-index">מקדם השבירה</span> (Refractive index), ומסמנים אותו n. לאוויר 1.0003, כמעט 1; למים 1.33; לזכוכית 1.5; ליהלום 2.42. כשקרן חוצה גבול בין שני חומרים בזווית, הצד שלה שנכנס ראשון לחומר האיטי מואט ראשון, והקרן כולה מסתובבת, כמו עגלה שגלגל אחד שלה עולה על חול. זו שבירה. לפני שנראה אותה, ניחוש.</p>
 <div class="check guess" data-q="q-t2-p1"></div>
-<figure class="sim" data-sim="t2-snell" data-locked-by="q-t2-p1"><figcaption>קרן אור פוגעת בגבול בין שני חומרים. גררו את הקרן הצהובה, החליפו חומר והפכו את הכיוון.</figcaption></figure>
+<figure class="sim" data-sim="t2-snell" data-ctl="החומר" data-locked-by="q-t2-p1"><figcaption>קרן אור פוגעת בגבול בין שני חומרים. גררו את הקרן הצהובה, החליפו חומר והפכו את הכיוון.</figcaption></figure>
 <p>ב<a class="sim-set" data-sim="t2-snell" data-state='{"a":30,"mat":"water","dir":"in"}'>מעבר מאוויר למים בזווית של 30°</a>, הקרן הנשברת יוצאת ב-22°: היא מתקרבת לאנך. <a class="sim-set" data-sim="t2-snell" data-state='{"a":30,"mat":"glass","dir":"in"}'>בזכוכית</a> היא מתקרבת עוד יותר, ל-19.5°. הכלל מנוסח ב<span class="term" data-term="f-snell">חוק סנל</span> (Snell's law):</p>
 <math class="formula" display="block"><mrow><msub><mi>n</mi><mn>1</mn></msub><mo>·</mo><mi>sin</mi><msub><mi>θ</mi><mn>1</mn></msub><mo>=</mo><msub><mi>n</mi><mn>2</mn></msub><mo>·</mo><mi>sin</mi><msub><mi>θ</mi><mn>2</mn></msub></mrow></math>
 <p>θ₁ היא זווית הפגיעה ו-θ₂ זווית השבירה, ושתיהן נמדדות מהאנך. במעבר לחומר צפוף יותר, כלומר בעל מקדם שבירה גבוה יותר, הקרן מתקרבת לאנך. במעבר לחומר דליל יותר היא מתרחקת ממנו. ושימו לב לקרן הכתומה: תמיד יש גם החזרה חלקית. בפגיעה ישירה בזכוכית מוחזרים כ-4% מהאור, ובפגיעה כמעט משיקה למשטח הרבה יותר.</p>
@@ -1958,7 +1958,7 @@ main:focus{outline:none}
 <p>עצם רחוק מאוד, כמו כוכב או מכונית מגובה 500 ק"מ, שולח אל העדשה קרניים כמעט מקבילות. כשהן מגיעות ישר, הן נפגשות במוקד. כשהן מגיעות בזווית, <a class="sim-set" data-sim="t2-lens" data-state='{"f":20,"a":5}'>הן נפגשות בנקודה אחרת באותו מישור</a>, הצידה. כל כיוון בעולם מקבל נקודה משלו במישור המוקד, וזו התמונה. מכאן הכלל החשוב ביותר בנושא:</p>
 <p><b>גודל הדמות = אורך המוקד × הזווית.</b></p>
 <p>הזווית נמדדת כאן ביחידה שנקראת רדיאן, שנכיר היטב בנושא 4. לעת עתה מספיק לדעת שזו זווית שמחושבת כגודל חלקי מרחק. מכונית ברוחב 1.8 מ' מגובה 500 ק"מ נראית בזווית של 1.8 חלקי 500,000, כלומר 3.6 מיליוניות. אחרי עדשה עם אורך מוקד של 20 ס"מ, הדמות שלה רחבה 0.72 מיקרומטר, קטנה פי עשרה מגלאי אחד של מצלמה. כדי שהמכונית תתפרש על כמה גלאים, צריך אורך מוקד של מטרים רבים. זכרו את המסקנה הזאת.</p>
-<p>ויש עוד בעיה: עדשה אמיתית אינה מושלמת. עדשה שהמשטחים שלה כדוריים, הצורה הקלה ביותר ללטש, שוברת את הקרניים שבשוליים חזק מדי, והן נפגשות קרוב מדי. זו <span class="term" data-term="aberration">סטייה כדורית</span> (Spherical aberration). <a class="sim-set" data-sim="t2-lens" data-state='{"f":20,"a":0,"sph":true,"chr":false}'>הדלק אותה</a>: במקום נקודה יש כתם. והנפיצה מוסיפה <b>סטייה כרומטית</b> (Chromatic aberration): כחול נשבר יותר, ולכן <a class="sim-set" data-sim="t2-lens" data-state='{"f":20,"a":0,"sph":false,"chr":true}'>המוקד שלו קרוב יותר</a> מזה של האדום. כשהתמונה חדה בירוק, היא מטושטשת בכחול ובאדום. אפשר לתקן את שתי הסטיות בצירוף של כמה עדשות מחומרים שונים, וכך בנויות עדשות של מצלמות, אבל אי אפשר לבטל אותן לגמרי.</p>
+<p>ויש עוד בעיה: עדשה אמיתית אינה מושלמת. עדשה שהמשטחים שלה כדוריים, הצורה הקלה ביותר ללטש, שוברת את הקרניים שבשוליים חזק מדי, והן נפגשות קרוב מדי. זו <span class="term" data-term="aberration">סטייה כדורית</span> (Spherical aberration). <a class="sim-set" data-sim="t2-lens" data-state='{"f":20,"a":0,"sph":true,"chr":false}'>הדליקו אותה</a>: במקום נקודה יש כתם. והנפיצה מוסיפה <b>סטייה כרומטית</b> (Chromatic aberration): כחול נשבר יותר, ולכן <a class="sim-set" data-sim="t2-lens" data-state='{"f":20,"a":0,"sph":false,"chr":true}'>המוקד שלו קרוב יותר</a> מזה של האדום. כשהתמונה חדה בירוק, היא מטושטשת בכחול ובאדום. אפשר לתקן את שתי הסטיות בצירוף של כמה עדשות מחומרים שונים, וכך בנויות עדשות של מצלמות, אבל אי אפשר לבטל אותן לגמרי.</p>
 <div class="check" data-q="q-t2-c3"></div>
 
 <h3 id="t2-s5">מראות, ולמה טלסקופ לווייני בנוי מהן</h3>
@@ -2007,7 +2007,7 @@ main:focus{outline:none}
 <p><span class="term" data-term="remote-sensing">חישה מרחוק</span> (Remote sensing) היא השגת מידע על עצם, על אזור או על תופעה בעזרת מכשיר שלא נוגע בהם. אפשר לחוש מרחוק כל הפרעה שיוצרת גלים: מד-רעידות קולט רעידות אדמה ממרחק אלפי קילומטרים, וסונאר שומע הדים מתחת למים. מלוויין חשים בעזרת גלים אלקטרומגנטיים, כי מבין הגלים האלה רק הם חוצים את הריק.</p>
 <p>מאיפה מגיעה הקרינה? בפרק 7 ראינו, ובנושא 1 חזרנו על כך, שכל גוף פולט קרינה לפי הטמפרטורה שלו. לכן יש לה שני מקורות. הראשון הוא השמש: היא מאירה את הקרקע, והקרקע מחזירה חלק מהאור כלפי מעלה. השני הוא כדור הארץ עצמו: הקרקע, הים והגגות חמים, והם פולטים חום. השמש חמה מאוד, ולכן היא קורנת הכי חזק באור הנראה. כדור הארץ קר בהרבה, ולכן הוא קורן באינפרה-אדום התרמי, סביב 10 מיקרומטר.</p>
 <figure class="sim" data-sim="t3-sources"><figcaption>מה עולה מהקרקע בכל אורך גל: אור שמש שהקרקע החזירה (צהוב) וחום שהקרקע עצמה פולטת (כתום). שני הצירים לוגריתמיים. גררו את הקו לאורך הספקטרום.</figcaption></figure>
-<p><a class="sim-set" data-sim="t3-sources" data-state='{"lam":0.55,"day":true}'>באור הנראה</a> כמעט כל מה שעולה הוא אור שמש מוחזר, והחום של הקרקע זניח לגמרי. <a class="sim-set" data-sim="t3-sources" data-state='{"lam":10,"day":true}'>ב-10 מיקרומטר</a> המצב הפוך: מה שמגיע הוא כמעט רק חום, פי כ-500 מאור השמש המוחזר. <a class="sim-set" data-sim="t3-sources" data-state='{"lam":4,"day":true}'>סביב 4 מיקרומטר</a> שני המקורות דומים. הכלל: עד כ-3 מיקרומטר רואים אור שמש מוחזר, ומעל כ-5 מיקרומטר רואים את החום של כדור הארץ. עכשיו <a class="sim-set" data-sim="t3-sources" data-state='{"lam":10,"day":false}'>עבור ללילה</a>. האור המוחזר נעלם, והחום נשאר כמו שהיה. לכן מצלמה תרמית מצלמת גם בחושך.</p>
+<p><a class="sim-set" data-sim="t3-sources" data-state='{"lam":0.55,"day":true}'>באור הנראה</a> כמעט כל מה שעולה הוא אור שמש מוחזר, והחום של הקרקע זניח לגמרי. <a class="sim-set" data-sim="t3-sources" data-state='{"lam":10,"day":true}'>ב-10 מיקרומטר</a> המצב הפוך: מה שמגיע הוא כמעט רק חום, פי כ-500 מאור השמש המוחזר. <a class="sim-set" data-sim="t3-sources" data-state='{"lam":4,"day":true}'>סביב 4 מיקרומטר</a> שני המקורות דומים. הכלל: עד כ-3 מיקרומטר רואים אור שמש מוחזר, ומעל כ-5 מיקרומטר רואים את החום של כדור הארץ. עכשיו <a class="sim-set" data-sim="t3-sources" data-state='{"lam":10,"day":false}'>עברו ללילה</a>. האור המוחזר נעלם, והחום נשאר כמו שהיה. לכן מצלמה תרמית מצלמת גם בחושך.</p>
 <details class="deep"><summary>העמקה: איפה נמצא השיא</summary>
 <p>אורך הגל שבו גוף קורן הכי חזק יורד ככל שהגוף חם יותר. הכלל נקרא חוק וין:</p>
 <math class="formula" display="block"><mrow><msub><mi>λ</mi><mi>max</mi></msub><mo>≈</mo><mfrac><mrow><mn>2898</mn></mrow><mi>T</mi></mfrac></mrow></math>
@@ -2277,7 +2277,7 @@ main:focus{outline:none}
 <h4>התוצר שלכם: מצלמה שסופרת מכוניות</h4>
 <p>חברה אזרחית רוצה לספק לרשויות מקומיות ספירה של מכוניות בחניונים ובצירי תנועה. היא מבקשת מכם הצעה למצלמה של לוויין, עם שלוש דרישות. ראשונה, להבחין בצורת המכונית, כלומר בפרטים של 40 ס"מ לכל היותר. שנייה, תמונה נקייה מספיק כדי להבדיל מכונית כהה מאספלט, כלומר יחס אות לרעש של 50 לפחות על קרקע רגילה. ושלישית, לוויין קל ככל האפשר, כי כל קילוגרם מייקר את השיגור. כתבו הצעה של חמישה עד שבעה משפטים: באיזה גובה, איזו מראה, איזה פיקסל ואיזה אורך מוקד, כמה שלבי TDI, ועל מה אתם מוותרים.</p>
 <p>לפני שאתם כותבים, נסו את ההצעה בארגז החול. הוא מחשב באיזה פרט המצלמה שלכם מבחינה ומה יחס האות לרעש שלה, ומסמן כל אחת משתי הדרישות הראשונות ב-✓ או ב-✗. את הדרישה השלישית תצטרכו לשקול בעצמכם.</p>
-<figure class="sim" data-sim="t5-design"><figcaption>בחרו גובה, קוטר מראה, גודל פיקסל ושלבי TDI, וראו את הרחוב כפי שהמצלמה שלכם תצלם אותו. אפשר גם לגרור על התמונה כדי לשנות את גודל הפיקסל.</figcaption></figure>
+<figure class="sim" data-sim="t5-design" data-ctl="*"><figcaption>בחרו גובה, קוטר מראה, גודל פיקסל ושלבי TDI, וראו את הרחוב כפי שהמצלמה שלכם תצלם אותו. אפשר גם לגרור על התמונה כדי לשנות את גודל הפיקסל.</figcaption></figure>
 <p><b>בדקו את עצמכם מול המחוון:</b></p>
 <ul>
 <li>קבעתי את קוטר המראה לפי גבול העקיפה בגובה שבחרתי, ולא לפי גודל הפיקסל, ושקלתי כמה מרווח להשאיר מעל הקוטר המזערי.</li>
@@ -2754,11 +2754,13 @@ window.Campus = (function () {
      this moment, which speaks once a hand has touched the figure. On a narrow box beside the reading: one line, the control that
      the text asks for (data-ctl on the figure, the name on it: a slider, or a choice or a button, and then the buttons stand in
      the line), else the first slider, or the buttons when there is no slider; a slider that the text moves takes its place; and
-     a button that opens the figure on the whole screen with everything it has. What the drawing simplifies waits behind a small button at the end of the last line. Where
-     that sentence stands there is also the caption of the figure (dk-cap): which of the two is seen, and when, is in EMBED_CSS. */
+     a button that opens the figure on the whole screen with everything it has. A drawing that is an exercise of its own, the sandbox
+     of a mission, needs all of them at once (data-ctl="*"): there the line is that button alone, with its words on it. What the
+     drawing simplifies waits behind a small button at the end of the last line. Where that sentence stands there is also the
+     caption of the figure (dk-cap): which of the two is seen, and when, is in EMBED_CSS. */
   function deck(fig, api) {
     var c = fig.querySelector('.sim-controls'), stage = fig.querySelector('.sim-stage'); if (!c || !stage) return;
-    var ctls = $$('.ctl', c), note = $$('.sim-note', c), say = $$('.sim-readout', c), row = el('div', { class: 'dk-row' }), slide = el('div', { class: 'dk-slide' }), cap = fig.querySelector('figcaption'), ask = fig.dataset.ctl, first = 0, line = null;
+    var ctls = $$('.ctl', c), note = $$('.sim-note', c), say = $$('.sim-readout', c), row = el('div', { class: 'dk-row' }), slide = el('div', { class: 'dk-slide' }), cap = fig.querySelector('figcaption'), ask = fig.dataset.ctl, all = ask === '*', first = 0, line = null;
     function words() { return el('div', { class: 'dk-cap', html: cap.innerHTML }); }
     var rest = [].slice.call(c.children).filter(function (n) { return ctls.indexOf(n) < 0 && note.indexOf(n) < 0 && say.indexOf(n) < 0; });
     ctls.forEach(function (x) { slide.appendChild(x); });
@@ -2768,7 +2770,7 @@ window.Campus = (function () {
     function pick(i) {
       if (i == null) i = first;
       var x = i < 0 ? row : slide, y = i < 0 ? slide : row; if (api) api.rec.at = i;
-      if (line && x.parentNode !== line) { c.insertBefore(y, i < 0 ? line : line.nextSibling); line.insertBefore(x, line.firstChild); x._back = true; }
+      if (line && !all && x.parentNode !== line) { c.insertBefore(y, i < 0 ? line : line.nextSibling); line.insertBefore(x, line.firstChild); x._back = true; }
       if (i < 0) return;
       ctls.forEach(function (x, k) { x.classList.toggle('on', k === i); }); if (names) [].forEach.call(names.children, function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
     }
@@ -2791,10 +2793,10 @@ window.Campus = (function () {
     if (bar.firstChild) c.appendChild(bar);
     fig.classList.add(ctls.length > 1 ? 'dk-many' : ctls.length ? 'dk-one' : rest.length ? 'dk-btns' : 'dk-none');
     if (ctls.length || rest.length) {
-      var open = el('button', { type: 'button', class: 'dk-open', 'aria-label': 'לפתוח את ההדגמה על כל המסך' });
-      open.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg>';
+      var open = el('button', { type: 'button', class: all ? 'dk-open dk-all' : 'dk-open', 'aria-label': all ? null : 'לפתוח את ההדגמה על כל המסך' });
+      open.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg>' + (all ? '<span>לפתוח את ארגז החול</span>' : '');
       open.addEventListener('click', function () { if (fig._open) fig._open(); });
-      line = el('div', { class: 'dk-line' }); c.insertBefore(line, ctls.length ? slide : row); line.appendChild(ctls.length ? slide : row); line.appendChild(open);
+      line = el('div', { class: all ? 'dk-line all' : 'dk-line' }); c.insertBefore(line, ctls.length ? slide : row); if (!all) line.appendChild(ctls.length ? slide : row); line.appendChild(open);
       if (ctls.length) pick(null);
       if (first < 0 && api && ctls.length) api.rec.led = function () { return $$('[aria-pressed=true]', row).map(function (b) { return b.textContent; }).join(); };      /* its buttons are what the text asks for: which of them are pressed */
     }
