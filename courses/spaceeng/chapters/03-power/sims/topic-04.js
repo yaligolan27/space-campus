@@ -1,62 +1,7 @@
-/* Space engineering, chapter 3, topic 4: batteries. What moves inside a cell, depth of discharge against cycles, sizing,
-   and the energy balance orbit after orbit. Needs sims/00-kit.js (window.HN03) and the course kit. Fact log: plan/01-sources.md. */
+/* Space engineering, chapter 3, topic 4: batteries. The energy balance orbit after orbit, and the shadows of a whole year. Needs sims/00-kit.js (window.HN03) and the course kit. Fact log: plan/01-sources.md. */
 (function () {
   'use strict';
   var K = window.ApolloKit, H = window.HN03, S = H.SAT;
-
-  /* =====================================================================================
-     2. Depth of discharge against the number of cycles.
-     ===================================================================================== */
-  Campus.sim('t4-dod', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 0.95 : 0.49);
-    var d = api.slider({ label: 'עומק הפריקה בכל מחזור', min: 5, max: 100, step: 1, value: 60, digits: 0, unit: '%' });
-    var out = { set: H.say(api.readout()) }, mt = 0;
-    api.note('עקומה מפושטת לתאי ליתיום-יון לחלל, לפי ערכים מעוגלים שפורסמו. סוללה אמיתית נבחרת לפי ניסוי של שנים. ציר המחזורים בסולם לוגריתמי. גררו את הנקודה.');
-    api.onState(function (s) { if (s.d) d.set(s.d); });
-    function box() { return { x0: 62, x1: cv.w - 20, y0: 16, y1: cv.h - H.foot(cv.w), xmin: 5, xmax: 100, ymin: 500, ymax: 1e6, ylog: true }; }
-    var g = api.grab(cv, [{ at: function () { var P = H.plot(box()); return [P.X(d.value), P.Y(H.cycles(d.value / 100))]; }, set: function (x) { d.set(H.plot(box()).XI(x)); }, r: 20 }], { hint: 'גררו לאורך העקומה' });
-    H.alive(api, function (dt) { mt += dt; });
-    api.onDraw(function () {
-      var ctx = cv.ctx, o = box(), P = H.plot(o), k, pts = [], n = H.cycles(d.value / 100), leo = 37300, geo = 1350;
-      ctx.clearRect(0, 0, cv.w, cv.h); o.xt = [20, 40, 60, 80, 100]; o.yt = [1000, 10000, 100000, 1000000]; H.grid(ctx, o, C); H.frame(ctx, o, C); H.ticks(ctx, o, C, function (v) { return v + '%'; }, function (v) { return K.fmt(v); });
-      for (k = 5; k <= 100; k++) pts.push([P.X(k), P.Y(H.cycles(k / 100))]); H.curve(ctx, pts, C.c, 3);
-      [[leo, 'מסלול נמוך, 7 שנים: 37,000', C.you], [geo, 'גאוסטציונרי, 15 שנים: 1,350', C.a]].forEach(function (q, i) { K.line(ctx, o.x0, P.Y(q[0]), o.x1, P.Y(q[0]), q[2], 1.5, [6, 5]); K.text(ctx, q[1], i ? o.x0 + 8 : o.x1 - 6, P.Y(q[0]) + (i ? 11 : -10), q[2], K.SMALL, i ? 'left' : 'right', true); });
-      K.text(ctx, 'עומק הפריקה', (o.x0 + o.x1) / 2, o.y1 + 29, C.muted, K.SMALL, 'center', true); K.text(ctx, 'מחזורים', o.x0 + 6, o.y0 + 11, C.muted, K.SMALL, 'left', true);
-      /* the same battery, emptied and filled again to the chosen depth */
-      var bs = Math.min(46, (P.Y(leo) - o.y0) * 0.5), bx = o.x1 - bs - (cv.low ? 210 : 14), by = o.y0 + 18, dn = d.value / 100 * H.breath(mt, 3.2); H.battery(ctx, bx, by, bs, bs * 1.1, 1 - dn, C.c, C); K.line(ctx, bx - 5, by + 4 + (bs * 1.1 - 8) * d.value / 100, bx + bs + 5, by + 4 + (bs * 1.1 - 8) * d.value / 100, C.b, 2);
-      K.dot(ctx, P.X(d.value), P.Y(n), 7, C.b); g.paint(ctx, C.b);
-      function yrs(v) { return v > 40 ? 'יותר מ-40 שנים' : v < 2 ? K.fmt(v * 12) + ' חודשים' : K.fmt(v, v < 10 ? 1 : 0) + ' שנים'; }
-      out.set('בפריקה של ' + K.fmt(d.value) + '% הסוללה שורדת כ-<b>' + K.fmt(H.tidy2(n)) + '</b> מחזורים. במסלול נמוך, 14.6 מחזורים ביום: ' + yrs(n / 5332) + '. במסלול גאוסטציונרי, 90 בשנה: ' + yrs(n / 90) + '.');
-    });
-  });
-
-  /* =====================================================================================
-     3. Sizing the battery.
-     ===================================================================================== */
-  var CH = { li: ['ליתיום-יון', 130, function (d) { return H.cycles(d); }], nih: ['ניקל-מימן', 35, function (d) { return 40000 * Math.pow(0.35 / d, 2.3); }], nicd: ['ניקל-קדמיום', 30, function (d) { return 38000 * Math.pow(0.2 / d, 2.3); }] };
-  Campus.sim('t4-size', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 0.85 : 0.42), chem = 'li', orb = 'leo';
-    var oc = api.choice({ label: 'המסלול', options: [{ value: 'leo', label: 'נמוך: 35 דקות צל, 7 שנים' }, { value: 'geo', label: 'גאוסטציונרי: 70 דקות, 15 שנים' }], value: 'leo', onChange: function (v) { orb = v; } });
-    var cc = api.choice({ label: 'סוג הסוללה', options: Object.keys(CH).map(function (k) { return { value: k, label: CH[k][0] }; }), value: 'li', onChange: function (v) { chem = v; } });
-    var d = api.slider({ label: 'עומק פריקה', min: 10, max: 90, step: 1, value: 50, digits: 0, unit: '%' });
-    var p = api.slider({ label: 'צריכה בצל', min: 50, max: 600, step: 10, value: 240, digits: 0, unit: 'ואט' });
-    var out = api.readout();
-    api.note('החלק הצבוע הוא מה שמרוקנים בכל צל. החלק הריק נשאר תמיד טעון, והוא מה ששומר על הסוללה. יעילות הפריקה: 90%.');
-    api.onState(function (s) { if (s.o) { orb = s.o; oc.set(s.o); } if (s.c) { chem = s.c; cc.set(s.c); } if (s.p) p.set(s.p); if (s.d) d.set(s.d); });
-    api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, te = orb === 'leo' ? 35 : 70, need = orb === 'leo' ? 37300 : 1350, E = p.value * te / 60 / 0.9, cap = E / (d.value / 100), kg = cap / CH[chem][1], n = CH[chem][2](d.value / 100), ok = n >= need * 0.985;
-      ctx.clearRect(0, 0, w, h);
-      var mx = 2400, side = Math.min(h - 60, w * 0.42), bh = side * Math.sqrt(Math.min(cap, mx) / mx), bw = bh * 0.8, cx = w * 0.27, y0 = h - 34;
-      H.battery(ctx, cx - bw / 2, y0 - bh, bw, bh, 1, C.c + '55', C); H.rect(ctx, cx - bw / 2 + 4, y0 - bh + 4, bw - 8, (bh - 8) * d.value / 100, C.you + 'cc');
-      K.text(ctx, K.fmt(H.tidy2(cap)) + ' ואט-שעה' + (cap > mx ? ' (גדולה מהציור)' : ''), cx, y0 + 16, C.text, K.LABEL, 'center', true);
-      var X = w - 14, Bw = w * 0.42, bx = X - Bw, y = h * 0.16;
-      K.text(ctx, 'מסה: ' + K.fmt(kg, 1) + ' ק"ג', X, y, C.text, K.SMALL, 'right', true); H.bar(ctx, bx, y + 10, Bw, 14, kg / 40, C.d, C);
-      K.text(ctx, 'מחזורים שהסוללה שורדת: ' + K.fmt(H.tidy2(n)), X, y + h * 0.27, ok ? C.c : C.b, K.SMALL, 'right', true);
-      var lg = function (v) { return Math.log(v / 300) / Math.log(4e5 / 300); }; H.bar(ctx, bx, y + h * 0.27 + 10, Bw, 14, lg(n), ok ? C.c : C.b, C);
-      var nx = bx + Bw * (1 - lg(need)); K.line(ctx, nx, y + h * 0.27 + 10, nx, y + h * 0.27 + 29, C.text, 2, [4, 3]); K.text(ctx, 'דרושים ' + K.fmt(need), nx, y + h * 0.27 + 39, C.text, K.SMALL, 'center', true);
-      out.set('בכל צל נפרקים ' + K.fmt(E) + ' ואט-שעה. הסוללה: <b>' + K.fmt(H.tidy2(cap)) + ' ואט-שעה, ' + K.fmt(kg, 1) + ' ק"ג</b>. ' + (ok ? 'היא שורדת את המשימה.' : '<b>היא לא תשרוד:</b> צריך פריקה רדודה יותר, כלומר סוללה גדולה יותר.'));
-    });
-  });
 
   /* =====================================================================================
      4. State of charge over a day: the balance has to close on every orbit.

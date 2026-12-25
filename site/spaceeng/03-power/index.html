@@ -1850,7 +1850,7 @@ main:focus{outline:none}
 <h3 id="t1-s2">תקציב ההספק</h3>
 <p>הלוויין שלנו מצלם שדות חקלאיים מגובה 700 ק"מ. יש בו שבעה <span class="term" data-term="load">צרכנים</span>, כלומר מכשירים שמקבלים חשמל. חלקם עובדים תמיד: המחשב, בקרת המצב והמקלט.</p>
 <p>אחרים עובדים רק חלק מהזמן. המצלמה צורכת 200 ואט, אבל היא פועלת רק 15% מההקפה. החלק הזה מההקפה נקרא <span class="term" data-term="duty-cycle">מקדם פעולה</span> (Duty cycle), והוא חשוב לא פחות מההספק עצמו.</p>
-<figure class="sim" data-sim="t1-loads"><figcaption>הקפה אחת של הלוויין שלנו: מי צורך חשמל, כמה ומתי. הקו המקווקו הוא הממוצע.</figcaption></figure>
+<figure class="sim" data-sim="t1-loads"><figcaption>הקפה אחת של הלוויין שלנו. כל צבע בגרף הוא מכשיר, והקו המקווקו הוא הממוצע. המכשירים המוארים עובדים ברגע הזה.</figcaption></figure>
 <p class="try">הגדילו פי שניים את זמן הצילום. בכמה עולה הממוצע?</p>
 <p>ב<a class="sim-set" data-sim="t1-loads" data-state='{"cam":15,"tx":10}'>יום עבודה רגיל</a> הממוצע הוא 200 ואט. המצלמה היא המכשיר הרעב ביותר בלוויין, אבל היא תורמת לממוצע 30 ואט בלבד, חצי ממה שתורמת בקרת המצב, שעובדת תמיד.</p>
 <p>כש<a class="sim-set" data-sim="t1-loads" data-state='{"cam":30,"tx":10}'>מכפילים את זמן הצילום</a> הממוצע עולה ב-30 ואט. ו<a class="sim-set" data-sim="t1-loads" data-state='{"cam":30,"tx":25}'>אם גם משדרים יותר</a>, כי הרי יש יותר תמונות להוריד, הוא עולה שוב.</p>
@@ -1883,7 +1883,7 @@ main:focus{outline:none}
 
 <h3 id="t1-s4">הצל של כדור הארץ</h3>
 <div class="check guess" data-q="q-t1-p1" data-pic="sunrise"></div>
-<figure class="sim" data-sim="t1-eclipse" data-ctl="זווית השמש מעל מישור המסלול" data-locked-by="q-t1-p1"><figcaption>הצל של כדור הארץ והמסלול. החלק הכתום של המסלול נמצא בצל, והפס למטה מראה כמה זמן מכל הקפה.</figcaption></figure>
+<figure class="sim" data-sim="t1-eclipse" data-ctl="זווית השמש מעל מישור המסלול" data-locked-by="q-t1-p1"><figcaption>הצל של כדור הארץ על מישור המסלול. זהב: הלוויין באור. סגול: הלוויין בצל. הפס למטה מראה כמה זמן מכל הקפה.</figcaption></figure>
 <p class="try">העלו את השמש מעל מישור המסלול. מתי הצל נעלם?</p>
 <p>כדור הארץ מטיל צל, ולוויין נמוך חוצה אותו כמעט בכל הקפה. ברגע שהוא נכנס, הלוחות מפסיקים לתת חשמל, והוא חי מהסוללה עד שהוא יוצא. לכן השאלה כמה זמן הוא <span class="term" data-term="eclipse">בצל של כדור הארץ</span> (Eclipse) היא אחת הראשונות בתכנון.</p>
 <p>בגובה 700 ק"מ, כשהשמש נמצאת <a class="sim-set" data-sim="t1-eclipse" data-state='{"h":700,"b":0}'>בתוך מישור המסלול</a>, הצל נמשך 35 דקות מתוך 99. הזווית בין השמש לבין מישור המסלול נקראת <span class="term" data-term="beta-angle">זווית בטא</span> (Beta angle), ובלוויין שלנו היא <a class="sim-set" data-sim="t1-eclipse" data-state='{"h":700,"b":22.5}'>כ-22 מעלות</a>, כי הוא עובר מעל הקרקע בסביבות 10:30 בבוקר.</p>
@@ -1932,7 +1932,7 @@ main:focus{outline:none}
 
 <h3 id="t2-s1">פוטון אחד, אלקטרון אחד</h3>
 <div class="check guess" data-q="q-t2-p1" data-pic="panels-close"></div>
-<figure class="sim" data-sim="t2-photon" data-locked-by="q-t2-p1"><figcaption>פוטון אחד פוגע בתא. שנו את אורך הגל ואת החומר, ובדקו מתי משתחרר אלקטרון.</figcaption></figure>
+<figure class="sim" data-sim="t2-photon" data-locked-by="q-t2-p1"><figcaption>חתיכה זעירה של תא, שקופה. כחול: אלקטרונים. הפס: האנרגיה של הפוטון, בכחול מה שהופך לחשמל ובכתום מה שהופך לחום.</figcaption></figure>
 <p class="try">שנו את הצבע של האור. מתי האלקטרון מפסיק להשתחרר?</p>
 <p>אור מגיע במנות שנקראות <span class="term" data-term="photon">פוטונים</span>. כל פוטון נושא אנרגיה שתלויה רק בצבע שלו: אור כחול נושא יותר מאדום, ואדום יותר מתת-אדום. האנרגיה הזאת זעירה, ולכן מודדים אותה ביחידה זעירה, <span class="term" data-term="electron-volt">אלקטרון-וולט</span>.</p>
 <p>בתוך התא האלקטרונים קשורים לאטומים שלהם. כדי להשתחרר ולזרום במעגל, אלקטרון צריך לקבל לפחות מנה מסוימת של אנרגיה. המנה הזאת נקראת <span class="term" data-term="band-gap">פער האנרגיה</span> (Band gap), והיא תכונה של החומר. בצורן, החומר של רוב הלוחות על גגות הבתים, היא 1.12 אלקטרון-וולט.</p>
@@ -1943,7 +1943,7 @@ main:focus{outline:none}
 
 <h3 id="t2-s2">למה תא מנצל רק חלק מהאור</h3>
 <div class="check guess" data-q="q-t2-p2" data-pic="rainbow"></div>
-<figure class="sim" data-sim="t2-spectrum" data-locked-by="q-t2-p2"><figcaption>האור של השמש לפי אורך גל, ומה קורה לכל חלק ממנו: חשמל, חום, או מעבר דרך התא.</figcaption></figure>
+<figure class="sim" data-sim="t2-spectrum" data-locked-by="q-t2-p2"><figcaption>האור של השמש לפי אורך הגל, ומה קורה לו בתא: חשמל בכחול, חום בכתום. בצד עומד התא עצמו: ארבעה צבעים של אור, והשכבה שבה כל אחד נעצר.</figcaption></figure>
 <p class="try">עברו מצורן לשלושה צמתים. מה קרה לחלק שהופך לחום?</p>
 <p>השמש שולחת את כל הצבעים יחד, וכל תא חייב לבחור פער אחד. פער קטן תופס כמעט את כל הפוטונים, אבל מכל אחד לוקח מעט. פער גדול לוקח הרבה מכל פוטון, אבל מפספס את רוב התת-אדום. אי אפשר להרוויח בשני הדברים יחד.</p>
 <p>ב<a class="sim-set" data-sim="t2-spectrum" data-state='{"m":"si"}'>תא צורן</a> רבע מהאור חלש מדי, ושליש הופך לחום. נשארים 44% לכל היותר, ותא אמיתי בחלל נותן כ-17%, כי גם המתח נמוך מהפער וחלק מהאור מוחזר. הפתרון הוא לא לבחור.</p>
@@ -2128,7 +2128,7 @@ main:focus{outline:none}
 
 <h3 id="t4-s2">עומק הפריקה קובע את החיים</h3>
 <div class="check guess" data-q="q-t4-p1" data-pic="old-batteries"></div>
-<figure class="sim" data-sim="t4-dod" data-locked-by="q-t4-p1"><figcaption>כמה מחזורים סוללה שורדת לפי עומק הפריקה, ומה זה אומר בשני מסלולים.</figcaption></figure>
+<figure class="sim" data-sim="t4-dod" data-locked-by="q-t4-p1"><figcaption>כמה מחזורים סוללה שורדת לפי עומק הפריקה. בתאים, צהוב: מה שמתרוקן ומתמלא בכל מחזור. ירוק: מה שנשאר תמיד טעון.</figcaption></figure>
 <p class="try">הקטינו את עומק הפריקה, עד שהסוללה מחזיקה שבע שנים.</p>
 <p>כל מי שיש לו טלפון מכיר את זה: אחרי שנתיים הסוללה כבר לא מחזיקה כמו פעם. כל מחזור של טעינה ופריקה שוחק מעט את האלקטרודות. החלק מהסוללה שמרוקנים בכל מחזור נקרא <span class="term" data-term="dod">עומק הפריקה</span> (Depth of Discharge, בקיצור DoD), והוא קובע כמה השחיקה מהירה.</p>
 <p>הלוויין שלנו עובר צל בכל הקפה: 14.6 פעמים ביממה, 5,300 בשנה, 37,000 בשבע שנים. טלפון עובר בשבע שנים פחות מ-3,000.</p>
@@ -2139,7 +2139,7 @@ main:focus{outline:none}
 <h3 id="t4-s3">חישוב הסוללה</h3>
 <p>הגודל של הסוללה, <span class="term" data-term="capacity">הקיבולת</span> שלה, נקבע בשלוש פעולות. כמה אנרגיה הלוויין צורך בצל, חלקי יעילות הפריקה, כי גם בדרך החוצה הולכת לאיבוד כעשירית, חלקי עומק הפריקה המותר.</p>
 <math class="formula" display="block"><mrow><mi>C</mi><mo>=</mo><mfrac><mrow><mi>P</mi><mo>·</mo><msub><mi>T</mi><mi>צל</mi></msub></mrow><mrow><mn>0.9</mn><mo>·</mo><mi>DoD</mi></mrow></mfrac></mrow></math>
-<figure class="sim" data-sim="t4-size"><figcaption>הסוללה של הלוויין. החלק הצבוע הוא מה שמרוקנים בכל צל. בחרו עומק פריקה שיחזיק את כל המשימה.</figcaption></figure>
+<figure class="sim" data-sim="t4-size"><figcaption>הסוללה של הלוויין על המשקל. צהוב: מה שמתרוקן בכל צל. ירוק: מה שנשאר תמיד טעון. הפס למטה: כמה שנים היא מחזיקה.</figcaption></figure>
 <p class="try">נסו להקטין את הסוללה. מה קורה לאורך החיים שלה?</p>
 <p>נסו קודם <a class="sim-set" data-sim="t4-size" data-state='{"o":"leo","c":"li","p":240,"d":50}'>להתחמק עם 50%</a>. הסוללה קלה, ומתה לפני סוף השנה הראשונה. ב-<a class="sim-set" data-sim="t4-size" data-state='{"o":"leo","c":"li","p":240,"d":20}'>20%</a> היא שוקלת כ-6 ק"ג ומחזיקה את המשימה. לפני הליתיום-יון השתמשו בלוויינים ב<a class="sim-set" data-sim="t4-size" data-state='{"o":"leo","c":"nih","p":240,"d":35}'>סוללות ניקל-מימן</a>.</p>
 <p>הן סיבולות יותר, ומרשות פריקה עמוקה יותר, אבל כל קילוגרם שלהן אוגר פחות משליש. האנרגיה בכל קילוגרם נקראת <span class="term" data-term="specific-energy">צפיפות אנרגיה</span>, ובגללה <span class="term" data-term="li-ion">ליתיום-יון</span> ניצח: בתחנת החלל הבינלאומית 24 סוללות ליתיום-יון החליפו 48 של ניקל-מימן.</p>
@@ -5453,7 +5453,8 @@ window.ApolloKitLand = [
   };
 
   /* A battery of round cells in glass tubes, so that one sees how full it is (the case of a real cell is closed).
-     at: the middle of its floor, k: metres of the scene to one of its own, lev: 0 to 1, o: { n, m: cells across and in depth, count: how many of them there are, strip: colour of the strips } */
+     at: the middle of its floor, k: metres of the scene to one of its own, lev: 0 to 1, o: { n, m: cells across and in depth, count: how many of them there are, strip: colour of the strips,
+     used, usedColor: a second part of the filling that stands on the first one } */
   H.CELL = 0.30; H.STEP = 0.068;                             // the height of a tube, and from one to the next
   H.cells = function (at, k, lev, color, o) {
     o = o || {}; var n = o.n || 4, m = o.m || 2, N = o.count || n * m, P = H.STEP, r = 0.0305, h = H.CELL, it = [], i, j;
@@ -5463,6 +5464,7 @@ window.ApolloKitLand = [
       var x = (i - (n - 1) / 2) * P, y = (j - (m - 1) / 2) * P;
       put('rod', [x, y, h / 2], [r, r, h], { c: '#cfe3f5', a: 0.15, r: 0.12, metal: 0.1, noShadow: true });
       if (lev > 0.004) put('rod', [x, y, h * lev / 2], [r * 0.86, r * 0.86, h * lev], { c: color, e: color, ek: 0.12, r: 0.45 });
+      if (o.used > 0.004) put('rod', [x, y, h * (lev + o.used / 2)], [r * 0.86, r * 0.86, h * o.used], { c: o.usedColor, e: o.usedColor, ek: 0.12, r: 0.45 });
       put('rod', [x, y, h + 0.006], [r, r, 0.012], { c: '#aab3bf', metal: 0.85, r: 0.3 }); put('rod', [x, y, h + 0.016], [r * 0.36, r * 0.36, 0.012], { c: '#d9dee6', metal: 0.85, r: 0.25 });
     }
     for (j = 0; j < m; j++) { var q = Math.ceil((N - j) / m); if (q > 0) put('box', [(q - n) / 2 * P, (j - (m - 1) / 2) * P, h + 0.024], [q * P - 0.02, 0.018, 0.006], { c: o.strip || '#c98a4b', metal: 0.9, r: 0.3 }); }
@@ -5504,6 +5506,13 @@ window.ApolloKitLand = [
     var it = [H.item(p, 'box', [0, 0, -0.03 * k], [0.09 * k, 0.07 * k, 0.045 * k], { c: '#566072', metal: 0.45, r: 0.4 }), H.item(p, 'rod', [0, 0, 0.025 * k], [0.0045 * k, 0.0045 * k, 0.07 * k], { c: '#aab3bf', metal: 0.8, r: 0.3 }),
       H.item(p, 'box', [0.026 * k, -0.036 * k, -0.03 * k], [0.011 * k, 0.002, 0.011 * k], { c: '#57d8a4', e: '#57d8a4', ek: 0.8 })], i;
     for (i = 0; i < 5; i++) it.push(H.item(p, 'ring', [0, 0, (0.006 + i * 0.013) * k], [0.021 * k, 0.021 * k, 0.03 * k], { q: S.turn([1, 0, 0], 9), c: '#d8a466', metal: 0.85, r: 0.3 }));
+    return it;
+  };
+  /* the box that divides the electricity between the devices: round sockets in front, two copper bars above */
+  H.DEV.power = function (p, k) {
+    var it = [H.item(p, 'box', [0, 0, -0.012 * k], [0.12 * k, 0.085 * k, 0.082 * k], { c: '#566072', metal: 0.45, r: 0.4 })], i, q = S.toZ([0, -1, 0]);
+    for (i = 0; i < 3; i++) it.push(H.item(p, 'rod', [(i - 1) * 0.034 * k, -0.047 * k, -0.026 * k], [0.0125 * k, 0.0125 * k, 0.014 * k], { q: q, c: '#c3cad4', metal: 0.85, r: 0.28 }), H.item(p, 'rod', [(i - 1) * 0.034 * k, -0.055 * k, -0.026 * k], [0.0075 * k, 0.0075 * k, 0.004 * k], { q: q, c: '#1b1f27', r: 0.6 }), H.item(p, 'box', [(i - 1) * 0.034 * k, -0.0435 * k, 0.008 * k], [0.011 * k, 0.002, 0.011 * k], { c: '#57d8a4', e: '#57d8a4', ek: 0.8 }));
+    for (i = 0; i < 2; i++) it.push(H.item(p, 'box', [0, (i - 0.5) * 0.036 * k, 0.036 * k], [0.104 * k, 0.013 * k, 0.014 * k], { c: '#c98a4b', metal: 0.88, r: 0.3 }));
     return it;
   };
   /* a reaction wheel in its open case. The disc apart, because it turns: turn in degrees */
@@ -5577,8 +5586,8 @@ window.ApolloKitLand = [
 })();
 
 /* c1-topic-01.js */
-/* Chapter 3, topic 1, with real bodies: a tap over a clear bucket and a panel over a battery (power and energy), and the four parts of the
-   electrical system around our satellite. The pictures of the tap and of the bucket: tools/figures3d/tap.py. */
+/* Chapter 3, topic 1, with real bodies: a tap over a clear bucket and a panel over a battery (power and energy), the budget of the devices along
+   one orbit, the shadow of the Earth on the plane of the orbit, and the four parts of the electrical system around our satellite. The pictures of the tap and of the bucket: tools/figures3d/tap.py. */
 (function () {
   'use strict';
   var K = window.ApolloKit, H = window.HN03, S = window.Sat3, L = window.Lab, R = window.Real, SAT = H.SAT, D = Math.PI / 180, TAU = Math.PI * 2;
@@ -5749,14 +5758,158 @@ window.ApolloKitLand = [
         : mode === 'dark' ? '<b>בצל:</b> הסוללה מזינה את כל המכשירים.' : mode === 'sun' ? '<b>באור:</b> הלוחות מזינים את המכשירים, וגם ממלאים את הסוללה.' : 'באור הלוחות מזינים את המכשירים וממלאים את הסוללה. בצל הסוללה מזינה לבד.');
     });
   });
+
+  /* =====================================================================================
+     3. The shadow of the Earth. The plane of the orbit lies flat like a glass table and the Sun climbs above it: the shadow on the table gets
+     shorter, until it no longer reaches the orbit. Lengths in radii of the Earth; x points away from the Sun, z up from the plane.
+     ===================================================================================== */
+  Campus.sim('t1-eclipse', function (host, api) {
+    var C = api.colors, cv = sheet(api, K.narrow() ? 0.9 : 0.5), u = 0.3, WIDE = 1.32;
+    var alt = K.altSlider(api, { min: 400, max: 36000, value: 700 });
+    var be = api.slider({ label: 'זווית השמש מעל מישור המסלול', min: 0, max: 90, step: 0.5, value: 22.5, unit: '°', format: deg });
+    var say = H.say(api.readout()), view = L.view(api, cv, { yaw: -102, pitch: 25, min: 6, max: 74, fov: 26, upz: 1, at: [0, 0, 0], dist: 6 });
+    api.note('כדור הארץ, גובה המסלול והצל באותו קנה מידה. הלוויין מוגדל מאוד, והתנועה שלו מהירה מאוד. הצל מפושט לגליל ברוחב של כדור הארץ.');
+    api.onState(function (s) { if (s.h) alt.set(s.h); if (s.b != null) be.set(s.b); });
+    H.alive(api, function (dt) { u = (u + dt / 13) % 1; });
+
+    function deg(v) { return K.fmt(v, v % 1 ? 1 : 0); }
+    /* The camera. Its distance: as near as the glass table, the Earth and the Sun beside the orbit let it come. When the Sun climbs, the Earth goes down a little, and
+       the Sun finds its place above it */
+    function cam() {
+      var tall = cv.w / cv.h < 1.35, B = { x: 0, y: 0, w: Math.round(cv.w), h: Math.round(cv.h - (tall ? 64 : 50)) }, r = K.rOf(alt.h) / K.RE, Rp = r * WIDE, pit = K.clamp(25 + view.rot.pitch, 6, 74) * D;
+      var f = (B.w < B.h ? B.w : B.h) / 2 / Math.tan(13 * D), R = Math.min((B.h - 48) / 2, B.w / 2 - 40), low = B.h / 2 - 8, d = Math.max(Math.hypot(1, f / R), r * f / (B.w / 2 - 62), Rp * (f * Math.sin(pit) / low + Math.cos(pit)));
+      var R0 = f / Math.sqrt(d * d - 1), edge = f * Rp * Math.sin(pit) / (d - Rp * Math.cos(pit)), sink = Math.max(0, B.h / 2 - 6 - Math.max(R0, edge)) * Math.sin(be.value * D), c = view(B, { dist: d, shift: [0, sink / B.h] });
+      return { c: c, B: B, r: r, R0: R0, tall: tall, o: [B.w / 2, B.h / 2 + sink] };
+    }
+    function toSun(b) { return [-Math.cos(b * D), 0, Math.sin(b * D)]; }
+    function sunAt(b, g) { g = g || cam(); var p = g.c.at(S.scale(toSun(b), 0.4)), x = p[0] - g.o[0], y = p[1] - g.o[1], k = 1 / (Math.hypot(x / (g.B.w / 2 - 30), y / ((y < 0 ? g.o[1] : g.B.h - g.o[1]) - 18)) || 1); return [g.o[0] + x * k, g.o[1] + y * k]; }
+    var hand = api.grab(cv, [{ at: function () { return sunAt(be.value); }, set: function (x, y) { var g = cam(); be.set(Math.round(api.nearest(function (b) { return sunAt(b, g); }, 0, 90, 180, x, y) * 2) / 2); }, r: 32 }], { hint: 'גררו את השמש למעלה' });
+
+    api.onDraw(function () {
+      var ctx = cv.ctx, w = cv.w, h = cv.h, g = cam(), c = g.c, r = g.r, b = be.value * D, SUN = toSun(be.value), T = K.period(K.rOf(alt.h)) / 60, te = H.shadowMin(alt.h, be.value), half = Math.PI * te / T, Rp = r * WIDE, e = c.eye, k;
+      ctx.clearRect(0, 0, w, h);
+      function on(a, q) { return [q * Math.cos(a), q * Math.sin(a), 0]; }
+      function trace(pts) { pts.forEach(function (p, i) { var q = c.at(p); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.closePath(); }
+      /* the Earth stands between a point and the eye */
+      function hid(p) { var v = S.add(p, e, -1), A = S.dot(v, v), Q = S.dot(e, v), q = Q * Q - A * (S.dot(e, e) - 1); return q > 0 && Q < 0 && (-Q - Math.sqrt(q)) / A < 0.999; }
+      var disc = [], dark = [], face = Math.atan2(e[1], e[0]), R0 = g.R0;
+      for (k = 0; k < 120; k++) disc.push(on(k / 120 * TAU, Rp));
+      for (k = 0; k <= 60; k++) { var y = Math.sin((k / 30 - 1) * Math.PI / 2), xe = Math.sqrt(1 - y * y); dark.push([Math.max(xe, Math.min(xe / Math.max(1e-6, Math.sin(b)), Math.sqrt(Rp * Rp - y * y))), y, 0]); }
+      for (k = 60; k >= 0; k--) { y = Math.sin((k / 30 - 1) * Math.PI / 2); dark.push([Math.sqrt(1 - y * y), y, 0]); }
+      function table() {
+        ctx.fillStyle = C.a + '1e'; ctx.beginPath(); trace(disc); ctx.fill();
+        ctx.fillStyle = C.e + '66'; ctx.beginPath(); trace(dark); ctx.fill();
+      }
+      /* the orbit in pieces: gold in the light, violet in the shadow; dotted where the Earth hides it */
+      function ring(front) {
+        var pts = [], was = null, n = 240;
+        function flush() { if (pts.length > 1 && was) S.path(ctx, c, pts, (was[0] ? C.e : C.you) + (was[1] ? '99' : ''), was[1] ? 1.6 : was[0] ? 4.5 : 3, was[1] ? [2, 5] : null); }
+        for (var i = 0; i <= n; i++) {
+          var a = i / n * TAU, p = on(a, r), ds = Math.abs(a > Math.PI ? a - TAU : a) < half, hh = hid(p), near = S.dot(p, e) > 0, key = near === front ? [ds, hh] : null;
+          if (String(key) !== String(was)) { if (was) pts.push(p); flush(); pts = []; was = key; }
+          if (key) pts.push(p);
+        }
+        flush();
+      }
+      table(); ctx.save(); ctx.strokeStyle = C.a + '55'; ctx.lineWidth = 1.2; ctx.beginPath(); trace(disc); ctx.stroke(); ctx.restore(); ring(false);
+
+      /* the satellite: its camera to the Earth, its wings to the Sun */
+      var th = half + TAU * u, p = on(th, r), inD = te > 0 && u > 1 - te / T, q = S.mul(S.mul(S.turn([0, 0, 1], th / D), S.mul(S.turn([0, 0, 1], 90), S.turn([1, 0, 0], -90))), S.turn([0, 0, 1], be.value)), sb = S.apply([q[0], -q[1], -q[2], -q[3]], SUN), wing = Math.atan2(-sb[0], -sb[2]) / D, size = 0.088 * r;
+      var sat = S.move(S.sat({ wing: wing }), p, q, size), back = S.dot(p, e) < 0;
+      S.draw(ctx, { cam: c, items: [S.earthBall([0, 0, 0], 1, S.mul(S.turn([1, 0, 0], -52), S.turn([0, 0, 1], -60)))].concat(back && !inD ? sat : []), sun: SUN, shadow: 0, amb: 0.1, shine: 0.3, earth: S.scale(p, -1) });
+      if (back && inD && !hid(p)) S.draw(ctx, { cam: c, items: sat, sun: c.f, shadow: 0, amb: 0.12, shine: 0.1, earth: S.scale(p, -1) });
+      /* the half of the table that is nearer than the Earth lies over it */
+      ctx.save(); ctx.beginPath(); ctx.arc(g.o[0], g.o[1], R0, 0, TAU); ctx.clip(); ctx.beginPath();
+      var near = []; for (k = 0; k <= 48; k++) near.push(on(face - Math.PI / 2 + k / 48 * Math.PI, Rp)); for (k = 48; k >= 0; k--) near.push(on(face - Math.PI / 2 + k / 48 * Math.PI, 1)); trace(near); ctx.clip(); table(); ctx.restore();
+      ring(true);
+      if (!back) S.draw(ctx, { cam: c, items: sat, sun: inD ? c.f : SUN, shadow: inD ? 0 : 2.6 * size, around: p, amb: inD ? 0.12 : 0.2, shine: inD ? 0.1 : 0.45, earth: S.scale(p, -1) });
+
+      /* the Sun, its height above the table, and its light: three rays that stay inside the picture */
+      var s = sunAt(be.value, g), vx = g.o[0] - s[0], vy = g.o[1] - s[1], l = Math.hypot(vx, vy); vx /= l; vy /= l;
+      [-0.42, 0, 0.42].forEach(function (f) { f -= 0.42 * Math.min(1, be.value / 20); var a0 = 32, a1 = Math.min(l - R0 - 9, a0 + 80), X = s[0] - vy * f * R0, Y = s[1] + vx * f * R0; if (a1 - a0 < 24 || Y + vy * a0 < 6) return; K.arrow(ctx, X + vx * a0, Y + vy * a0, X + vx * a1, Y + vy * a1, C.you + 'cc', 2); });
+      if (be.value >= 4) {
+        var arc = [], ra = r * 1.07; for (k = 0; k <= 24; k++) arc.push([-ra * Math.cos(b * k / 24), 0, ra * Math.sin(b * k / 24)]);
+        S.path(ctx, c, [[-1, 0, 0], [-Rp, 0, 0]], C.text, 1.2, [4, 4]); S.path(ctx, c, arc, C.text, 1.6); var lb = c.at([-ra * 1.13 * Math.cos(b / 2), 0, ra * 1.13 * Math.sin(b / 2)]);
+        K.text(ctx, '\u2066' + deg(be.value) + '°\u2069', lb[0] - 6, lb[1], C.text, K.LABEL, 'center');
+      }
+      var gl = ctx.createRadialGradient(s[0], s[1], 5, s[0], s[1], 30); gl.addColorStop(0, C.you); gl.addColorStop(0.35, C.you + '77'); gl.addColorStop(1, C.you + '00');
+      ctx.save(); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(s[0], s[1], 30, 0, TAU); ctx.fill(); ctx.restore(); K.dot(ctx, s[0], s[1], 11, C.you);
+      var nm = c.at(on(face + 0.85, Rp)), nw = (ctx.font = K.SMALL, ctx.measureText('מישור המסלול').width);
+      K.text(ctx, 'מישור המסלול', Math.min(nm[0] + 6, w - nw - 6), Math.min(nm[1] + 10, g.B.h - 6), C.a, K.SMALL, 'left', true);
+      hand.paint(ctx, C.you);
+
+      /* one time round as a strip: light, and then shadow */
+      function mins(m) { return m < 119 ? K.fmt(m) + ' דקות' : K.fmt(m / 60, 1) + ' שעות'; }
+      var x0 = 14, x1 = w - 14, y1 = h - (g.tall ? 20 : 14), xs = x1 - (x1 - x0) * te / T, xm = x0 + (x1 - x0) * u;
+      H.rect(ctx, x0, y1 - 6, xs - x0, 12, C.you + 'cc'); if (te > 0) H.rect(ctx, xs, y1 - 6, x1 - xs, 12, C.e);
+      K.text(ctx, 'באור: ' + mins(T - te), x0, y1 - 20, C.you, K.LABEL, 'left', true); K.text(ctx, te > 0 ? 'בצל: ' + mins(te) : 'אין צל', x1, y1 - 20, te > 0 ? C.e : C.muted, K.LABEL, 'right', true);
+      K.dot(ctx, xm, y1, 8, C.text); K.dot(ctx, xm, y1, 5, inD ? C.e : C.you);
+      say('הקפה: ' + mins(T) + '. ' + (te > 0 ? 'בצל: <b>' + mins(te) + '</b>, ' + K.fmt(te / T * 100) + '% מההקפה. באור: ' + mins(T - te) + '.' : '<b>אין צל בכלל:</b> המסלול כולו עובר לצד הצל.'));
+    });
+  });
+
+  /* =====================================================================================
+     2. The power budget of our satellite along one orbit: who takes how much, and when. Under the graph stand the devices themselves, and the ones that
+     work at this moment are lit.
+     ===================================================================================== */
+  var LOADS = [   // name, watts when on, share of the orbit it is on, colour key, device
+    ['מחשב', 40, 1, 'a', 'computer'], ['בקרת מצב', 60, 1, 'd', 'wheel'], ['מקלט', 10, 1, 'e', 'receiver'], ['מערכת החשמל', 15, 1, 'muted', 'power'], ['חימום', 50, 0.6, 'b', 'heater'], ['מצלמה', 200, 0.15, 'you', 'camera'], ['משדר תמונות', 150, 0.1, 'c', 'radio']
+  ];
+  Campus.sim('t1-loads', function (host, api) {
+    var C = api.colors, cv = sheet(api, K.narrow() ? 1.05 : 0.5), still = H.still(cv, C), DARK = 1 - SAT.te / SAT.T;
+    var cam = api.slider({ label: 'המצלמה עובדת', min: 0, max: 40, step: 1, value: 15, digits: 0, unit: '% מההקפה' });
+    var tx = api.slider({ label: 'המשדר עובד', min: 0, max: 40, step: 1, value: 10, digits: 0, unit: '% מההקפה' });
+    var out = { set: H.say(api.readout()) }, u = 0.3;
+    api.note('הקפה אחת של הלוויין שלנו, 98.6 דקות. כל פס הוא מכשיר, והגובה שלו הוא ההספק. המצלמה עובדת רק באור, והחימום בעיקר בצל.');
+    api.onState(function (s) { if (s.cam != null) cam.set(s.cam); if (s.tx != null) tx.set(s.tx); });
+    /* when each load is on, as an interval of the orbit (0 to 1). The shadow is the last 35 minutes */
+    function span(k) { var a = tx.value / 100, b = cam.value / 100, s = Math.min(0.62, 0.98 - a); return k === 4 ? [0.4, 1] : k === 5 ? [0.32 - b / 2, 0.32 + b / 2] : k === 6 ? [s, s + a] : [0, 1]; }
+    function on(k, x) { var s = span(k); return x >= s[0] && x < s[1]; }
+    function total(x) { return LOADS.reduce(function (a, L, k) { return a + (on(k, x) ? L[1] : 0); }, 0); }
+    function box() { var nar = cv.w < 520; return { x0: 44, x1: cv.w - 10, y0: 20, y1: cv.h - (nar ? 176 : 74), xmin: 0, xmax: 1, ymin: 0, ymax: 560, rows: nar ? [4, 3] : [7], big: nar ? 1.28 : 1 }; }
+    var hand = api.grab(cv, [{ at: function () { var P = H.plot(box()); return [P.X(u), P.Y(total(u))]; }, set: function (x) { u = K.clamp(H.plot(box()).XI(x), 0, 0.999); }, r: 22 }], { hint: 'גררו את הנקודה לאורך ההקפה' });
+    api.keeps(function () { return hand.used ? u : null; }, function (v) { if (v != null) { u = v; hand.used = true; } });
+    H.alive(api, function (dt) { if (!hand.held && !hand.used) u = (u + dt / 16) % 1; });
+    api.onDraw(function () {
+      var ctx = cv.ctx, w = cv.w, h = cv.h, o = box(), P = H.plot(o), cut = [0, 1], avg = 0, peak = 0, k;
+      ctx.clearRect(0, 0, w, h);
+      H.rect(ctx, P.X(DARK), o.y0, o.x1 - P.X(DARK), o.y1 - o.y0, C.e + '26');
+      K.text(ctx, 'באור', (o.x0 + P.X(DARK)) / 2, o.y0 + 12, C.you, K.SMALL, 'center', true); K.text(ctx, 'בצל', (P.X(DARK) + o.x1) / 2, o.y0 + 12, C.e, K.SMALL, 'center', true);
+      /* the loads one on another, from one change to the next */
+      LOADS.forEach(function (L, i) { cut = cut.concat(span(i)); avg += L[1] * (i === 5 ? cam.value / 100 : i === 6 ? tx.value / 100 : L[2]); });
+      cut = cut.sort(function (a, b) { return a - b; }).filter(function (v, i, a) { return !i || v - a[i - 1] > 1e-6; });
+      for (k = 0; k < cut.length - 1; k++) { var mid = (cut[k] + cut[k + 1]) / 2, base = 0; LOADS.forEach(function (L, i) { if (!on(i, mid)) return; H.col(ctx, P.X(cut[k]), P.X(cut[k + 1]), P.Y(base + L[1]), P.Y(base), C[L[3]] + 'cc'); base += L[1]; }); peak = Math.max(peak, base); }
+      H.frame(ctx, o, C); o.yt = [0, 100, 200, 300, 400, 500]; H.ticks(ctx, o, C, null, function (v) { return K.fmt(v); });
+      K.text(ctx, 'ואט', o.x0 - 8, o.y0 - 9, C.muted, K.SMALL, 'right', true);
+      K.line(ctx, o.x0, P.Y(avg), o.x1, P.Y(avg), C.text, 2, [7, 5]); K.tag(ctx, 'ממוצע ' + K.fmt(avg) + ' ואט', o.x0 + 8, P.Y(avg) - 14, C.text, K.SMALL, 'left', true);
+
+      /* the devices: lit while they work */
+      var cells = [], y = o.y1 + 10, p = 262 * o.big, z = 44 * o.big, c = H.stage(cv, w / 2, h / 2, p), i = 0;
+      o.rows.forEach(function (n) { var cw = (w - 8) / n; for (k = 0; k < n; k++, i++) cells.push({ L: LOADS[i], x: w - 4 - (k + 0.5) * cw, y: y, w: cw, on: on(i, u) }); y += z + 28; });
+      still(cells.map(function (q) { return q.on ? 1 : 0; }).join(''), function (g) {
+        var it = []; cells.forEach(function (q) { var b = H.DEV[q.L[4]]([c.X(q.x), 0, c.Z(q.y + z / 2 - (q.L[4] === 'camera' ? 3 : 0))], q.L[4] === 'camera' ? 0.88 : 1); it = it.concat(q.on ? b : H.dim(b, 0.34)); });
+        S.draw(g, { cam: c, items: it, sun: [-0.45, -0.75, 0.6], shine: 0.35, amb: 0.34, shadow: 0 });
+      });
+      cells.forEach(function (q) {
+        var col = C[q.L[3]]; H.rect(ctx, q.x - q.w / 2 + 3, q.y - 4, q.w - 6, 4, q.on ? col : col.slice(0, 7) + '44');
+        K.text(ctx, q.L[0], q.x, q.y + z + 2, q.on ? C.text : C.muted, K.SMALL, 'center', true); K.text(ctx, q.L[1] + ' ואט', q.x, q.y + z + 16, q.on ? C.text : C.muted, K.SMALL, 'center', true);
+      });
+
+      /* this moment */
+      var X = P.X(u), now = total(u), Y = P.Y(now);
+      K.line(ctx, X, o.y0 + 24, X, o.y1, C.text + '88', 1.4, [3, 4]); K.dot(ctx, X, Y, 9, C.text + '33'); K.dot(ctx, X, Y, 5, C.text); hand.paint(ctx, C.you);
+      K.tag(ctx, 'עכשיו ' + K.fmt(now) + ' ואט', K.clamp(X, o.x0 + 48, o.x1 - 48), Y - 22, C.you, K.SMALL, 'center', true);
+      out.set('ממוצע: <b>' + K.fmt(avg) + ' ואט</b>. עם מרווח של 20%: <b>' + K.fmt(avg * 1.2) + ' ואט</b>. הרגע העמוס ביותר: ' + K.fmt(peak) + ' ואט. אנרגיה בהקפה אחת: ' + K.fmt(avg * SAT.T / 60) + ' ואט-שעה.');
+    });
+  });
 })();
 
 /* c2-topic-02.js */
-/* Chapter 3, topic 2, with real bodies: a string of solar cells on a panel, the shadow of an antenna on one of them, and the diode that leads
-   the current around it. */
+/* Chapter 3, topic 2, with real bodies: one photon and one electron in a clear piece of a cell, the layers of a cell beside the spectrum of the Sun, and a string of solar cells on a panel, the shadow of an antenna
+   on one of them, and the diode that leads the current around it. */
 (function () {
   'use strict';
-  var K = window.ApolloKit, H = window.HN03, S = window.Sat3, L = window.Lab, D = Math.PI / 180;
+  var K = window.ApolloKit, H = window.HN03, S = window.Sat3, L = window.Lab, R = window.Real, D = Math.PI / 180, TAU = Math.PI * 2;
   var sheet = L.canvas || function (api, a) { return api.canvas(a); };
   /* a solar cell for space: a thin plate with two corners cut off, 1 by 1, its face up */
   S.shape('cell-cut', function () {
@@ -5832,6 +5985,163 @@ window.ApolloKitLand = [
 
       out.set((V < NEED ? 'השרשרת נותנת ' + K.fmt(V, 1) + ' וולט, <b>פחות מהדרוש</b>. צריך לפחות ' + Math.ceil((NEED + (sh.value && by.value ? 0.7 : 0)) / c.vmp + (sh.value && by.value ? 1 : 0)) + ' תאים בטמפרטורה הזאת.' : 'השרשרת מגיעה למתח הדרוש.')
         + (sh.value ? (by.value ? ' הזרם עוקף את התא המוצל, ו<b>אבד רק החלק שלו</b>.' : ' התא המוצל חוסם את הזרם של כולם: <b>נשאר כ-10% מההספק</b>.') : ''));
+    });
+  });
+
+  /* =====================================================================================
+     1. One photon, one electron. A piece of the cell, clear as glass: its atoms, the metal lines above and below it, and a wire with a lamp between them. A photon with
+     enough energy frees one electron, which goes round through the lamp; what is left of the energy shakes the atoms. A photon that is too weak goes out below, as it came.
+     ===================================================================================== */
+  var GAPS = { ge: ['גרמניום', 0.67, ['#a4abb4']], si: ['צורן', 1.12, ['#8da1ba']], gaas: ['גליום ארסניד', 1.42, ['#a9a188', '#9b93b2']], ingap: ['אינדיום גליום פוספיד', 1.88, ['#b2947f', '#a9a188', '#8fad9d']] };
+  var PX = 0.68, PY = 0.86, PZ = 0.56, ZL = 0.93, HIT = 1.05, ROUND = 3, MAX = 4.3;
+  /* the atoms: three layers, two rows in depth; the middle layer stands between the atoms of the others. bonds: pairs of neighbours */
+  var ATOMS = [], BONDS = [];
+  [1, 0].forEach(function (j) { [0, 2, 1].forEach(function (k) { for (var i = 0; i < (k === 1 ? 5 : 6); i++) ATOMS.push({ p: [(i - (k === 1 ? 2 : 2.5)) * PX, (j - 0.5) * PY, (k - 1) * PZ], n: i + j + k, hit: j === 0 && k === 1 && i === 2 }); }); });
+  ATOMS.forEach(function (a, i) { ATOMS.forEach(function (b, n) { if (n <= i) return; var d = S.add(a.p, b.p, -1), l = S.len(d); if (Math.abs(d[1]) < 0.01 ? Math.abs(d[2]) > 0.01 && l < 0.7 : l < PY + 0.01) BONDS.push([i, n]); }); });
+  /* The colour of a wavelength in nm as the eye sees it: H.hue(nm). What the eye does not see gets a stand-in */
+  var SEEN = [[400, 268], [450, 236], [480, 205], [500, 160], [530, 125], [560, 82], [580, 54], [600, 32], [620, 14], [650, 2], [720, 0]];
+  H.hue = function (nm) {
+    if (nm < 400) return '#9a7bff'; if (nm > 720) return '#d46f64';
+    for (var k = 1; k < SEEN.length - 1 && nm > SEEN[k][0]; k++); var a = SEEN[k - 1], b = SEEN[k]; return 'hsl(' + Math.round(a[1] + (b[1] - a[1]) * (nm - a[0]) / (b[0] - a[0])) + ',90%,62%)';
+  };
+  function light(nm) { return nm < 400 ? 'אור על-סגול' : nm < 450 ? 'אור סגול' : nm < 495 ? 'אור כחול' : nm < 570 ? 'אור ירוק' : nm < 590 ? 'אור צהוב' : nm < 625 ? 'אור כתום' : nm <= 720 ? 'אור אדום' : 'תת-אדום'; }
+
+  Campus.sim('t2-photon', function (host, api) {
+    var C = api.colors, cv = sheet(api, K.narrow() ? 0.84 : 0.46), m = 'si', t = 1.95, still = H.still(cv, C);
+    function again() { t = L.STILL ? 1.95 : 0; }
+    var mc = api.choice({ label: 'חומר התא', options: Object.keys(GAPS).map(function (k) { return { value: k, label: GAPS[k][0] }; }), value: 'si', onChange: function (v) { m = v; again(); } });
+    var l = api.slider({ label: 'אורך הגל', min: 300, max: 2000, step: 10, value: 600, digits: 0, unit: 'ננומטר', onInput: again });
+    var say = H.say(api.readout());
+    api.note('חתיכה זעירה של תא. הכדורים: אטומים, ועל כל אחד מהם אלקטרון אחד מסומן בכחול. האפור שמעל ומתחת: קווי מתכת שאוספים את הזרם. מספר האטומים, הגודל והסידור שלהם להמחשה בלבד, וגם הנורה: אלקטרון אחד לא היה מדליק אותה.');
+    api.onState(function (s) { if (s.m) { m = s.m; mc.set(s.m); } if (s.l) l.set(s.l); again(); });
+    H.alive(api, function (dt) { t += dt; if (t > (H.HC / l.value >= GAPS[m][1] ? HIT + ROUND + 0.7 : 3.1)) t = 0; });
+
+    /* the bar of the photon's energy: a column beside the piece of the cell, or a row under it on a tall picture */
+    function bar() { var tall = cv.w / cv.h < 1.35; return tall ? { tall: true, x: 16, y: cv.h - 42, len: cv.w - 32 } : { x: cv.w - 86, y: cv.h - 12, len: cv.h - 30 }; }
+    function end(b, e) { return b.tall ? [b.x + e / MAX * b.len, b.y + 8] : [b.x + 8, b.y - e / MAX * b.len]; }
+    var hand = api.grab(cv, [{ at: function () { return end(bar(), H.HC / l.value); }, set: function (x, y) { var b = bar(), e = b.tall ? (x - b.x) / b.len * MAX : (b.y - y) / b.len * MAX; l.set(Math.round(K.clamp(H.HC / Math.max(e, 0.1), 300, 2000) / 10) * 10); again(); }, r: 28 }], { hint: 'גררו את קצה הפס: פוטון חזק או חלש' });
+
+    api.onDraw(function () {
+      var ctx = cv.ctx, w = cv.w, h = cv.h, gap = GAPS[m][1], E = H.HC / l.value, ok = E >= gap, col = H.hue(l.value), b = bar(), k;
+      var A = [0, -PY / 2, 0], dir = S.unit([0.42, 0.1, -0.9]), from = S.add(A, dir, -2.5), to = S.add(A, dir, 2.05), q = b.tall ? { x: 4, y: 2, w: w - 8, h: h - 92 } : { x: 6, y: 2, w: w - 136, h: h - 6 };
+      var cam = H.eye(q, [-2.1, -9, 3.5], [0.3, 0, 0], [from, to, [-2.1, -0.9, -ZL], [-2.1, 0.9, ZL], [3.2, 0.8, ZL], [3.2, 0.8, -ZL], [1.6, -0.9, -ZL]], 0.03);
+      ctx.clearRect(0, 0, w, h);
+      still(m, function (g) {
+        var it = [];
+        function put(mesh, p, sz, look) { it.push(Object.assign({ m: mesh, M: S.mat(p, look.q, sz), sz: sz }, look)); }
+        var METAL = { c: '#c3cad4', metal: 0.85, r: 0.3 }, WIRE = { c: '#c98a4b', metal: 0.85, r: 0.3 };
+        [1, -1].forEach(function (s) {
+          for (k = -1; k <= 1; k++) put('box', [k * 1.36, -0.04, s * 0.84], [0.15, 1.72, 0.07], METAL);
+          put('box', [0, 0.8, s * 0.88], [3.7, 0.12, 0.12], METAL); put('rod', [2.3, 0.8, s * ZL], [0.035, 0.035, 0.96], Object.assign({ q: S.turn([0, 1, 0], 90) }, WIRE));
+          put('rod', [2.78, 0.8, s * 0.6], [0.035, 0.035, 0.68], WIRE); put('ball', [2.78, 0.8, s * ZL], [0.035, 0.035, 0.035], WIRE);
+        });
+        /* the lamp */
+        put('rod', [2.78, 0.8, -0.24], [0.13, 0.13, 0.16], { c: '#8d97a6', metal: 0.8, r: 0.35 }); put('ball', [2.78, 0.8, 0.06], [0.27, 0.27, 0.27], { c: '#e8eef6', a: 0.3, r: 0.12, metal: 0, noShadow: true });
+        put('box', [0, 0, 0], [3.96, 1.72, 1.6], { c: '#7fb0e0', a: 0.13, r: 0.15, metal: 0, noShadow: true });
+        S.draw(g, { cam: cam, items: it, sun: [-0.35, -0.5, 0.8], shine: 0.3, amb: 0.32, shadow: 0 });
+        /* the edges of the piece */
+        g.save(); g.strokeStyle = C.text + '40'; g.lineWidth = 1; g.beginPath();
+        [[-1, -1, -1, 1, -1, -1], [-1, -1, 1, 1, -1, 1], [-1, -1, -1, -1, -1, 1], [1, -1, -1, 1, -1, 1], [-1, 1, 1, 1, 1, 1], [-1, -1, 1, -1, 1, 1], [1, -1, 1, 1, 1, 1]].forEach(function (e) { var a = cam.at([e[0] * 1.98, e[1] * 0.86, e[2] * 0.8]), c = cam.at([e[3] * 1.98, e[4] * 0.86, e[5] * 0.8]); g.moveTo(a[0], a[1]); g.lineTo(c[0], c[1]); }); g.stroke(); g.restore();
+      });
+
+      /* the atoms. What the electron did not need shakes the ones around it */
+      var over = ok ? E - gap : 0, heat = over > 0.05 && t > HIT ? Math.exp(-(t - HIT) / 1.7) : 0, at = ATOMS.map(function (a, i) {
+        var v = cam.at(a.p), near = Math.exp(-Math.pow(S.len(S.add(a.p, A, -1)) / 0.8, 2)), sh = heat * near * Math.min(5.5, 1.4 + 2 * over); return { x: v[0] + sh * Math.sin(t * 47 + i * 2.1), y: v[1] + sh * Math.cos(t * 41 + i * 1.3), r: cam.px(a.p, 0.17), a: a, hot: heat * near };
+      });
+      ctx.save(); ctx.strokeStyle = C.text + '33'; ctx.lineWidth = 1.6; ctx.beginPath(); BONDS.forEach(function (p) { ctx.moveTo(at[p[0]].x, at[p[0]].y); ctx.lineTo(at[p[1]].x, at[p[1]].y); }); ctx.stroke(); ctx.restore();
+      if (heat > 0.02) { var gl = cam.at(A), rr = cam.px(A, 1.25), gr = ctx.createRadialGradient(gl[0], gl[1], 2, gl[0], gl[1], rr); gr.addColorStop(0, C.b); gr.addColorStop(1, C.b.slice(0, 7) + '00'); ctx.save(); ctx.globalAlpha = heat * Math.min(0.95, 0.35 + 0.35 * over); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(gl[0], gl[1], rr, 0, TAU); ctx.fill(); ctx.restore(); }
+      var free = ok && t > HIT, u = free ? K.clamp((t - HIT - 0.12) / ROUND, 0, 1) : 0, gone = free && u < 1;
+      at.forEach(function (o) {
+        var c = GAPS[m][2], back = o.a.p[1] > 0; R.ball(ctx, o.x, o.y, back ? o.r * 0.9 : o.r, c[o.a.n % c.length], back ? 0.38 : 1); if (o.hot > 0.05) { ctx.save(); ctx.globalAlpha = Math.min(0.8, o.hot * (0.5 + 0.4 * over)); K.dot(ctx, o.x, o.y, o.r, C.b); ctx.restore(); }
+        if (back) return;
+        if (o.a.hit && gone) K.ring(ctx, o.x + o.r * 0.8, o.y - o.r * 0.8, o.r * 0.42, C.a, 1.4); else R.ball(ctx, o.x + o.r * 0.8, o.y - o.r * 0.8, o.r * (o.a.hit ? 0.5 : 0.36), C.a);
+      });
+
+      /* the photon: a short packet of waves on its line */
+      var a = cam.at(from), z = cam.at(A), e = cam.at(to), d1 = Math.hypot(z[0] - a[0], z[1] - a[1]), d2 = Math.hypot(e[0] - z[0], e[1] - z[1]), ux = (z[0] - a[0]) / d1, uy = (z[1] - a[1]) / d1, len = Math.min(84, d1 * 0.72), head = len + (d1 - len) * Math.min(1, t / HIT) + (ok ? 0 : Math.max(0, t - HIT) * d1 / HIT * 0.8);
+      var tail = Math.max(head - len, ok ? (t - HIT) / 0.12 * len + d1 - len : 0), fade = ok ? 1 : K.clamp((d1 + d2 + len * 0.6 - head) / (len * 0.6), 0, 1), wave = K.clamp(l.value / 2000 * 36, 6, 36), amp = K.clamp(h * 0.035, 6, 10);
+      if (tail < Math.min(head, ok ? d1 : 1e9) && fade > 0) {
+        ctx.save(); ctx.globalAlpha = fade; ctx.strokeStyle = col; ctx.lineWidth = 2.8; ctx.lineJoin = 'round'; ctx.beginPath(); var first = true;
+        for (k = 0; k <= 90; k++) { var s = head - len + len * k / 90; if (s < tail || (ok && s > d1)) continue; var f = Math.sin(Math.PI * k / 90) * amp * Math.sin(s / wave * TAU), X = a[0] + ux * s - uy * f, Y = a[1] + uy * s + ux * f; if (first) ctx.moveTo(X, Y); else ctx.lineTo(X, Y); first = false; }
+        ctx.stroke(); ctx.restore();
+      }
+      if (ok && t > HIT && t < HIT + 0.35) { var o = (t - HIT) / 0.35; ctx.save(); ctx.globalAlpha = 1 - o; K.ring(ctx, z[0], z[1], 8 + 26 * o, col, 2.5); ctx.restore(); }
+      K.text(ctx, light(l.value), a[0] + ux * len * 0.5 + 18, Math.max(12, a[1] + uy * len * 0.5 - 6), col, K.LABEL, 'left', true);
+
+      /* the free electron goes round: to the metal line, through the lamp, and back to an atom that misses one */
+      if (gone) {
+        var way = [S.add(A, [0.1, 0, 0.12]), [0, -PY / 2, 0.8], [0, 0.8, 0.95], [2.78, 0.8, ZL], [2.78, 0.8, 0.06], [2.78, 0.8, -ZL], [0, 0.8, -0.95], [0, -PY / 2, -0.8], S.add(A, [0.1, 0, 0.12])].map(cam.at), p = H.along(way)(u), lamp = way[4], lit = Math.exp(-Math.pow(Math.hypot(p[0] - lamp[0], p[1] - lamp[1]) / cam.px([2.78, 0.8, 0], 0.55), 2)), re = Math.max(4, cam.px(A, 0.085));
+        if (lit > 0.03) { var rl = cam.px([2.78, 0.8, 0], 0.75), gg = ctx.createRadialGradient(lamp[0], lamp[1], 1, lamp[0], lamp[1], rl); gg.addColorStop(0, C.you); gg.addColorStop(1, C.you.slice(0, 7) + '00'); ctx.save(); ctx.globalAlpha = lit; ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(lamp[0], lamp[1], rl, 0, TAU); ctx.fill(); ctx.restore(); }
+        K.dot(ctx, p[0], p[1], re * 2, C.a.slice(0, 7) + '44'); R.ball(ctx, p[0], p[1], re, C.a);
+      }
+
+      /* its energy: what the electron takes along, and what becomes heat */
+      function part(e0, e1, c) { if (e1 <= e0) return; var p0 = end(b, e0), p1 = end(b, e1); if (b.tall) H.rect(ctx, p0[0], b.y, p1[0] - p0[0], 16, c); else H.rect(ctx, b.x, p1[1], 16, p0[1] - p1[1], c); }
+      part(0, MAX, C.text + '14'); part(0, Math.min(E, gap), ok ? C.a : C.muted + '99'); if (ok) part(gap, E, C.b);
+      var g0 = end(b, gap), g1 = end(b, E), tight;
+      if (b.tall) {
+        K.line(ctx, g0[0], b.y - 7, g0[0], b.y + 23, C.text, 2); tight = Math.abs(g1[0] - g0[0]) < 44; K.text(ctx, 'הפער: ' + K.fmt(gap, 2), K.clamp(g0[0], 44, w - 44), b.y + 33, C.text, K.SMALL, 'center', true);
+        if (ok) { K.text(ctx, 'חשמל', g0[0] / 2 + b.x / 2, b.y - 12, C.a, K.SMALL, 'center', true); if (E - gap > 0.45) K.text(ctx, 'חום', (g0[0] + g1[0]) / 2, b.y - 12, C.b, K.SMALL, 'center', true); } else K.text(ctx, 'חלש מדי', g1[0] / 2 + b.x / 2, b.y - 12, C.muted, K.SMALL, 'center', true);
+        if (E < 3.1) K.text(ctx, 'הפוטון: ' + K.fmt(E, 2) + ' אלקטרון-וולט', w - 16, b.y - 12, C.text, K.SMALL, 'right', true); else K.text(ctx, 'הפוטון: ' + K.fmt(E, 2) + ' אלקטרון-וולט', w - 16, b.y + 33, C.text, K.SMALL, 'right', true);
+      } else {
+        K.line(ctx, b.x - 7, g0[1], b.x + 23, g0[1], C.text, 2); tight = Math.abs(g1[1] - g0[1]) < 15;
+        K.text(ctx, 'הפער ' + K.fmt(gap, 2), b.x + 26, g0[1], C.text, K.SMALL, 'left', true); K.text(ctx, 'פוטון ' + K.fmt(E, 2), b.x + 26, tight ? g0[1] + (ok ? -15 : 15) : g1[1], C.text, K.SMALL, 'left', true);
+        if (ok) { K.text(ctx, 'חשמל', b.x - 10, (b.y + g0[1]) / 2, C.a, K.SMALL, 'right', true); if (g0[1] - g1[1] > 12) K.text(ctx, 'חום', b.x - 10, (g0[1] + g1[1]) / 2 - 3, C.b, K.SMALL, 'right', true); } else K.text(ctx, 'חלש מדי', b.x - 10, Math.min(b.y - 6, (b.y + g1[1]) / 2 + 4), C.muted, K.SMALL, 'right', true);
+      }
+      hand.paint(ctx, C.you);
+      say(ok ? 'הפוטון נושא ' + K.fmt(E, 2) + ' אלקטרון-וולט, יותר מהפער. הוא משחרר <b>אלקטרון אחד</b>. ' + K.fmt(gap / E * 100) + '% מהאנרגיה שלו נשארת בחשמל, והשאר הופך לחום.' : 'הפוטון נושא ' + K.fmt(E, 2) + ' אלקטרון-וולט, פחות מהפער של ' + K.fmt(gap, 2) + '. <b>שום אלקטרון לא משתחרר.</b>');
+    });
+  });
+
+  /* =====================================================================================
+     2. The share of sunlight that a cell can use: the Sun as a black body of 5,772 K. In the empty corner of the graph stands the cell itself,
+     layer over layer, and four colours of light show which layer stops them.
+     ===================================================================================== */
+  var SETS = { si: ['צורן, צומת אחד', [1.12], 17], gaas: ['גליום ארסניד, צומת אחד', [1.42], 19], tri: ['שלושה צמתים', [1.88, 1.42, 0.67], 30] };
+  var LAYER = { si: [['צורן', '#2f5fa8']], gaas: [['גליום ארסניד', '#7d6aa8']], tri: [['כחול עד כתום', '#3f8fb0'], ['אדום', '#a5566a'], ['תת-אדום', '#8a8f9c']] };      // name of each layer (in the stack: the light that it takes), and its colour
+  function planck(nm) { return 1 / Math.pow(nm / 1000, 5) / (Math.exp(14388 / (nm / 1000) / 5772) - 1); }
+  Campus.sim('t2-spectrum', function (host, api) {
+    var C = api.colors, cv = sheet(api, K.narrow() ? 0.95 : 0.46), still = H.still(cv, C), m = 'si', mt = 0, RAYS = [450, 750, 1300, 2000], DEEP = 0.34;
+    var mc = api.choice({ label: 'התא', options: Object.keys(SETS).map(function (k) { return { value: k, label: SETS[k][0] }; }), value: 'si', onChange: function (v) { m = v; } });
+    var out = { set: H.say(api.readout()) };
+    api.note('הספקטרום של השמש, מפושט לגוף חם ב-5,772 קלווין. "גבול הפער" הוא מה שנשאר אם כל פוטון מתאים נותן אלקטרון אחד. תא אמיתי מפסיד עוד: מתח, החזרה מהפנים והתנגדות. השכבות של התא מצוירות עבות בהרבה ממה שהן.');
+    api.onState(function (s) { if (s.m) { m = s.m; mc.set(s.m); } });
+    /* energy used from light of this wavelength, as a share of the photon's energy, and the layer that takes it */
+    function used(nm, key) { var E = H.HC / nm, gs = SETS[key || m][1], k; for (k = 0; k < gs.length; k++) if (E >= gs[k]) return [gs[k] / E, k]; return [0, -1]; }
+    var tot = {}, mx = planck(502);
+    Object.keys(SETS).forEach(function (key) { var a = 0, b = 0, c = 0, nm; for (nm = 200; nm < 6000; nm += 5) { var p = planck(nm), u = used(nm, key); a += p; b += p * u[0]; if (u[1] < 0) c += p; } tot[key] = [b / a, c / a]; });
+    H.alive(api, function (dt) { mt += dt; });
+    api.onDraw(function () {
+      var ctx = cv.ctx, w = cv.w, h = cv.h, o = { x0: 16, x1: w - 14, y0: 14, y1: h - 62, xmin: 250, xmax: 2200, ymin: 0, ymax: 1.08 }, P = H.plot(o), r = tot[m], cut = [o.xmin].concat(SETS[m][1].map(function (g) { return H.HC / g; }), [o.xmax]), k;
+      ctx.clearRect(0, 0, w, h);
+      function area(a, b, f, color) { var i, n = Math.max(2, Math.ceil((b - a) / 12)); ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(P.X(a), o.y1); for (i = 0; i <= n; i++) { var nm = a + (b - a) * i / n; ctx.lineTo(P.X(nm), P.Y(planck(nm) / mx * f(nm))); } ctx.lineTo(P.X(b), o.y1); ctx.closePath(); ctx.fill(); }
+      function one() { return 1; }
+      for (k = 0; k < cut.length - 1; k++) {
+        if (k === cut.length - 2) { area(cut[k], cut[k + 1], one, C.muted.slice(0, 7) + '44'); break; }
+        area(cut[k], cut[k + 1], one, C.b.slice(0, 7) + '66'); area(cut[k], cut[k + 1] - 0.01, (function (q) { return function (nm) { return SETS[m][1][q] * nm / H.HC; }; })(k), C.a.slice(0, 7) + 'dd');
+      }
+      var pts = [], nm; for (nm = o.xmin; nm <= o.xmax; nm += 12) pts.push([P.X(nm), P.Y(planck(nm) / mx)]); H.curve(ctx, pts, C.you, 2.5); K.line(ctx, o.x0, o.y1, o.x1, o.y1, C.line, 1);
+      for (nm = 400; nm < 700; nm += 10) H.rect(ctx, P.X(nm), o.y1 + 2, P.X(nm + 10) - P.X(nm) + 0.6, 6, H.hue(nm + 5));
+      [500, 1000, 1500, 2000].forEach(function (v) { K.text(ctx, K.fmt(v), P.X(v), o.y1 + 18, C.muted, K.NUMS); });
+      K.text(ctx, 'אורך הגל בננומטר', w / 2, o.y1 + 33, C.muted, K.SMALL, 'center', true);
+      var x = w - 14; [[C.a, 'חשמל ' + K.fmt(r[0] * 100) + '%'], [C.b, 'חום ' + K.fmt((1 - r[0] - r[1]) * 100) + '%'], [C.muted, 'עובר דרך התא ' + K.fmt(r[1] * 100) + '%']].forEach(function (q) { ctx.font = K.SMALL; H.rect(ctx, x - 11, h - 16, 11, 10, q[0]); K.text(ctx, q[1], x - 16, h - 11, C.muted, K.SMALL, 'right', true); x -= ctx.measureText(q[1]).width + 36; });
+
+      /* the cell itself, seen from the side: its layers, and four colours of light on their way down */
+      var low = P.Y(0.36), top = o.y0 + 4, list = LAYER[m], n = list.length, SW = Math.min(152, w * 0.36), cx = w - 14 - SW / 2 - 6, th = Math.min(n > 1 ? 19 : 34, (low - top) * (n > 1 ? 0.16 : 0.3)), gap = 3, tall = n * th + (n - 1) * gap, p = 300, y0 = Math.max(top + 24 + DEEP * H.SI * p, top + (low - top) * 0.52 - tall / 2), c = H.stage(cv, w / 2, h / 2, p);
+      still(m, function (g) {
+        var it = list.map(function (q, i) { return { m: 'box', M: S.mat([c.X(cx), DEEP / 2, c.Z(y0 + i * (th + gap) + th / 2)], [1, 0, 0, 0], [SW / p, DEEP, th / p]), c: q[1], metal: 0.25, r: 0.3, a: 0.66 }; });
+        for (var j = 1; j < 4; j++) it.push({ m: 'box', M: S.mat([c.X(cx - SW / 2 + SW * j / 4), DEEP / 2, c.Z(y0) + 0.004], [1, 0, 0, 0], [0.012, DEEP, 0.008]), c: '#dfe3ea', metal: 0.85, r: 0.3 });
+        S.draw(g, { cam: c, items: it, sun: [-0.35, -0.45, 0.85], shine: 0.7, amb: 0.42, shadow: 0 });
+      });
+      list.forEach(function (q, i) { K.text(ctx, q[0], cx - SW / 2 - 9, y0 + i * (th + gap) + th / 2, C.text, K.SMALL, 'right', true); });
+      RAYS.forEach(function (v, i) {
+        var u = used(v), X = cx - SW / 2 + SW * (i + 0.5) / RAYS.length, col = v < 700 ? H.hue(v) : v < 900 ? '#ff5a4c' : v < 1500 ? '#c9685e' : '#a08a88', on = u[1] >= 0, ye = on ? y0 + u[1] * (th + gap) + th * 0.6 : y0 + tall + 20, ys = top + 12;
+        K.line(ctx, X, ys, X, ye, col + '', 2.4); if (!on) { K.line(ctx, X - 4, ye - 5, X, ye, col, 2.4); K.line(ctx, X + 4, ye - 5, X, ye, col, 2.4); }
+        if (!L.STILL) { var z = (mt * 0.5 + i * 0.27) % 1, y = ys + (ye - ys) * Math.min(1, z / 0.8); K.dot(ctx, X, y, 3.4, col); if (on && z > 0.8) K.ring(ctx, X, ye, 3 + 34 * (z - 0.8), C.a, 2); }
+        if (on) K.dot(ctx, X, ye, 3.6, C.a);
+        K.text(ctx, K.fmt(v), X, top + 3, C.muted, K.SMALL, 'center'); K.dot(ctx, P.X(v), P.Y(planck(v) / mx), 4, col);
+      });
+      out.set('גבול הפער: <b>' + K.fmt(r[0] * 100) + '%</b> מהאור. ' + K.fmt(r[1] * 100) + '% חלש מדי ועובר דרך התא, ו-' + K.fmt((1 - r[0] - r[1]) * 100) + '% הופך לחום. תא אמיתי בחלל נותן כ-<b>' + SETS[m][2] + '%</b>.');
     });
   });
 })();
@@ -6048,7 +6358,8 @@ window.ApolloKitLand = [
 })();
 
 /* c4-topic-04.js */
-/* Chapter 3, topic 4, with real bodies: inside a lithium-ion cell. The bodies stand still and are painted once; the ions and the electrons move over them. */
+/* Chapter 3, topic 4, with real bodies: inside a lithium-ion cell, how deep three glass cells are emptied, and the battery of a mission on a scale.
+   The bodies stand still and are painted once; the ions and the electrons move over them. */
 (function () {
   'use strict';
   var K = window.ApolloKit, H = window.HN03, S = window.Sat3, L = window.Lab, R = window.Real;
@@ -6107,6 +6418,77 @@ window.ApolloKitLand = [
 
       var V = 3.0 + 1.1 * soc - 0.35 * Math.pow(1 - soc, 6);
       out.set('התא טעון ל-<b>' + K.fmt(soc * 100) + '%</b> ונותן ' + K.fmt(V, 1) + ' וולט. ' + (moving ? (dis ? 'היונים עוברים לצד החיובי, והאלקטרונים מפעילים בדרך את המכשיר.' : 'הלוח דוחף את האלקטרונים ואת היונים חזרה לצד השלילי.') : dis ? 'המתח נמוך מדי, ופריקה נוספת תפגע בתא. כאן מנתקים.' : 'התא מלא. טעינה נוספת תפגע בו, ולכן מפסיקים.'));
+    });
+  });
+
+  /* =====================================================================================
+     2. Depth of discharge against the number of cycles, with three cells that are emptied to the chosen depth and filled again.
+     ===================================================================================== */
+  Campus.sim('t4-dod', function (host, api) {
+    var C = api.colors, cv = sheet(api, K.narrow() ? 0.95 : 0.49), still = H.still(cv, C);
+    var d = api.slider({ label: 'עומק הפריקה בכל מחזור', min: 5, max: 100, step: 1, value: 60, digits: 0, unit: '%' });
+    var out = { set: H.say(api.readout()) }, mt = 0;
+    api.note('עקומה מפושטת לתאי ליתיום-יון לחלל, לפי ערכים מעוגלים שפורסמו. סוללה אמיתית נבחרת לפי ניסוי של שנים. ציר המחזורים בסולם לוגריתמי. גררו את הנקודה.');
+    api.onState(function (s) { if (s.d) d.set(s.d); });
+    function box() { return { x0: 70, x1: cv.w - 20, y0: 16, y1: cv.h - H.foot(cv.w), xmin: 5, xmax: 100, ymin: 500, ymax: 1e6, ylog: true }; }
+    var g = api.grab(cv, [{ at: function () { var P = H.plot(box()); return [P.X(d.value), P.Y(H.cycles(d.value / 100))]; }, set: function (x) { d.set(H.plot(box()).XI(x)); }, r: 20 }], { hint: 'גררו לאורך העקומה' });
+    H.alive(api, function (dt) { mt += dt; });
+    api.onDraw(function () {
+      var ctx = cv.ctx, o = box(), P = H.plot(o), k, pts = [], n = H.cycles(d.value / 100), leo = 37300, geo = 1350, share = d.value / 100;
+      ctx.clearRect(0, 0, cv.w, cv.h); o.xt = [20, 40, 60, 80, 100]; o.yt = [1000, 10000, 100000, 1000000]; H.grid(ctx, o, C); H.frame(ctx, o, C); H.ticks(ctx, o, C, function (v) { return v + '%'; }, function (v) { return K.fmt(v); });
+      /* the cells: what is emptied in every cycle is yellow, what always stays is green */
+      var left = Math.round(share * H.breath(mt, 3.2) * 24) / 24, bh = Math.min(120, P.Y(leo) - o.y0 - 22), bw = bh * 0.82, q = { x: Math.round(o.x1 - bw - (cv.low ? 206 : 8)), y: Math.round(o.y0 + 4), w: Math.round(bw), h: Math.round(bh) };
+      still([d.value, left].join(), function (x) {
+        var c = H.eye(q, [0.5, -3, 1.1], [0, 0, 0.15], [[-0.11, -0.04, -0.02], [0.11, -0.04, -0.02], [-0.11, 0.04, 0.34], [0.11, 0.04, 0.34]], 0.02, true);
+        S.draw(x, { cam: c, items: H.cells([0, 0, 0], 1, 1 - share, C.c, { n: 3, m: 1, used: Math.max(0, share - left), usedColor: C.you }), sun: [-0.4, -0.6, 0.7], shine: 0.35, amb: 0.38, shadow: 0 });
+      });
+      for (k = 5; k <= 100; k++) pts.push([P.X(k), P.Y(H.cycles(k / 100))]); H.curve(ctx, pts, C.c, 3);
+      [[leo, 'מסלול נמוך, 7 שנים: 37,000', C.you], [geo, 'גאוסטציונרי, 15 שנים: 1,350', C.a]].forEach(function (q, i) { K.line(ctx, o.x0, P.Y(q[0]), o.x1, P.Y(q[0]), q[2], 1.5, [6, 5]); K.text(ctx, q[1], i ? o.x0 + 8 : o.x1 - 6, P.Y(q[0]) + (i ? 11 : -10), q[2], K.SMALL, i ? 'left' : 'right', true); });
+      K.text(ctx, 'עומק הפריקה', (o.x0 + o.x1) / 2, o.y1 + 29, C.muted, K.SMALL, 'center', true); K.text(ctx, 'מחזורים', o.x0 + 6, o.y0 + 11, C.muted, K.SMALL, 'left', true);
+      K.dot(ctx, P.X(d.value), P.Y(n), 7, C.b); g.paint(ctx, C.b);
+      out.set('בפריקה של ' + K.fmt(d.value) + '% הסוללה שורדת כ-<b>' + K.fmt(H.tidy2(n)) + '</b> מחזורים. במסלול נמוך, 14.6 מחזורים ביום: ' + years(n / 5332) + '. במסלול גאוסטציונרי, 90 בשנה: ' + years(n / 90) + '.');
+    });
+  });
+  function years(v) { var x = Math.round(v * 10) / 10; return v > 40 ? 'יותר מ-40 שנים' : v < 2 ? K.fmt(v * 12) + ' חודשים' : K.fmt(x, x < 10 && x % 1 ? 1 : 0) + ' שנים'; }
+
+  /* =====================================================================================
+     3. How large a battery, for a mission and for a depth of discharge: it stands on a scale, and under it is the time of the mission, year after year,
+     with the part that the battery lasts.
+     ===================================================================================== */
+  var CH = { li: ['ליתיום-יון', 130, function (d) { return H.cycles(d); }], nih: ['ניקל-מימן', 35, function (d) { return 40000 * Math.pow(0.35 / d, 2.3); }], nicd: ['ניקל-קדמיום', 30, function (d) { return 38000 * Math.pow(0.2 / d, 2.3); }] }, ONE = 50;
+  Campus.sim('t4-size', function (host, api) {
+    var C = api.colors, cv = sheet(api, K.narrow() ? 0.88 : 0.46), chem = 'li', orb = 'leo', t = 0, still = H.still(cv, C);
+    var oc = api.choice({ label: 'המסלול', options: [{ value: 'leo', label: 'נמוך: 35 דקות צל, 7 שנים' }, { value: 'geo', label: 'גאוסטציונרי: 70 דקות, 15 שנים' }], value: 'leo', onChange: function (v) { orb = v; } });
+    var cc = api.choice({ label: 'סוג הסוללה', options: Object.keys(CH).map(function (k) { return { value: k, label: CH[k][0] }; }), value: 'li', onChange: function (v) { chem = v; } });
+    var d = api.slider({ label: 'עומק פריקה', min: 10, max: 90, step: 1, value: 50, digits: 0, unit: '%' });
+    var p = api.slider({ label: 'צריכה בצל', min: 50, max: 600, step: 10, value: 240, digits: 0, unit: 'ואט' });
+    var out = { set: H.say(api.readout()) };
+    api.note('כל גליל בציור הוא ' + ONE + ' ואט-שעה. בסוללות ניקל אותה אנרגיה תופסת יותר מקום ושוקלת יותר. יעילות הפריקה: 90%.');
+    api.onState(function (s) { if (s.o) { orb = s.o; oc.set(s.o); } if (s.c) { chem = s.c; cc.set(s.c); } if (s.p) p.set(s.p); if (s.d) d.set(s.d); });
+    H.alive(api, function (dt) { t += dt; });
+    api.onDraw(function () {
+      var ctx = cv.ctx, w = cv.w, h = cv.h, leo = orb === 'leo', te = leo ? 35 : 70, need = leo ? 37300 : 1350, span = leo ? 7 : 15, share = d.value / 100, E = p.value * te / 60 / 0.9, cap = E / share, kg = cap / CH[chem][1], n = CH[chem][2](share), ok = n >= need * 0.985, live = n / (leo ? 5332 : 90), i;
+      ctx.clearRect(0, 0, w, h);
+      /* the battery on the scale. Yellow: what one shadow empties, and the light fills again */
+      var N = K.clamp(Math.round(cap / ONE), 1, 170), k = Math.pow(130 / CH[chem][1], 1 / 3), m = Math.max(2, Math.round(Math.sqrt(N / 2.4))), a = Math.ceil(N / m), foot = 62, q = { x: 0, y: 20, w: Math.round(w), h: Math.round(h - foot - 22) };
+      var PW = Math.max(w / h < 1.35 ? 0.62 : 0.74, a * H.STEP * k + 0.12), PD = Math.max(0.42, m * H.STEP * k + 0.1), top = 0.33 * k, c = H.eye(q, [0.9, -4.2, 1.9], [0, 0, 0.1], [[-PW / 2, -PD / 2, -0.12], [PW / 2, -PD / 2, -0.12], [-PW / 2, PD / 2, 0], [PW / 2, PD / 2, 0], [0, m * H.STEP * k / 2, Math.max(top, 0.4)]], 0.03, true);
+      var fill = N <= 60 ? Math.round((1 - H.breath(t, 4)) * 12) / 12 : 1;
+      still([N, k, d.value, fill].join(), function (g) {
+        var it = [], PL = { c: '#c3cad4', metal: 0.8, r: 0.32 };
+        function put(mesh, at, sz, look) { it.push(Object.assign({ m: mesh, M: S.mat(at, null, sz), sz: sz }, look)); }
+        put('box', [0, 0, -0.022], [PW, PD, 0.022], PL); put('box', [0, 0, -0.07], [PW * 0.94, PD * 0.94, 0.074], { c: '#3a4352', metal: 0.4, r: 0.5 });
+        S.draw(g, { cam: c, items: it.concat(H.cells([0, 0, 0.012], k, 1 - share, C.c, { n: a, m: m, count: N, used: share * fill, usedColor: C.you })), sun: [-0.45, -0.6, 0.85], shine: 0.35, amb: 0.36, shadow: Math.max(PW, PD) * 0.9, around: [0, 0, 0.1] });
+      });
+      var f = c.at([0, -PD * 0.47, -0.07]); H.display(ctx, f[0], f[1], 74, Math.max(17, Math.min(26, c.px([0, -PD / 2, 0], 0.07))), K.fmt(kg, 1) + ' ק"ג', C.c);
+      var tp = c.at([0, m * H.STEP * k / 2, top + 0.01]); K.text(ctx, K.fmt(H.tidy2(cap)) + ' ואט-שעה', tp[0], Math.max(12, Math.min(tp[1], c.at([0, -m * H.STEP * k / 2, top + 0.01])[1]) - 14), C.text, K.LABEL, 'center', true);
+
+      /* the mission, year after year, and how much of it the battery lasts */
+      var x0 = 14, x1 = w - 14, y = h - 22, part = ok ? 1 : Math.min(1, live / span), X = function (v) { return x0 + (x1 - x0) * v; };
+      H.rect(ctx, x0, y - 7, x1 - x0, 14, C.b + '40'); H.rect(ctx, x0, y - 7, X(part) - x0, 14, C.c);
+      for (i = 1; i < span; i++) K.line(ctx, X(i / span), y - 7, X(i / span), y + 7, C.bg, 1.5);
+      if (!ok) K.line(ctx, X(part), y - 11, X(part), y + 11, C.b, 3);
+      K.text(ctx, 'הסוללה מחזיקה ' + years(ok ? Math.max(live, span) : live), x0, y - 21, ok ? C.c : C.b, K.LABEL, 'left', true); K.text(ctx, 'המשימה: ' + span + ' שנים', x1, y - 21, C.text, K.LABEL, 'right', true);
+      out.set('בכל צל נפרקים ' + K.fmt(E) + ' ואט-שעה. הסוללה: <b>' + K.fmt(H.tidy2(cap)) + ' ואט-שעה, ' + K.fmt(kg, 1) + ' ק"ג</b>. ' + (ok ? 'היא שורדת את המשימה.' : '<b>היא לא תשרוד:</b> צריך פריקה רדודה יותר, כלומר סוללה גדולה יותר.'));
     });
   });
 })();
@@ -7058,64 +7440,11 @@ window.ApolloKitLand = [
 })();
 
 /* topic-01.js */
-/* Space engineering, chapter 3, topic 1: how much power a satellite needs, how strong sunlight is, and the shadow of the Earth.
+/* Space engineering, chapter 3, topic 1: how strong sunlight is, near the Sun and far from it.
    Needs sims/00-kit.js (window.HN03) and the course kit (window.ApolloKit). Fact log: plan/01-sources.md. */
 (function () {
   'use strict';
-  var K = window.ApolloKit, H = window.HN03, S = H.SAT, D2R = Math.PI / 180, TAU = Math.PI * 2;
-
-  /* =====================================================================================
-     1. The power budget of our satellite along one orbit.
-     ===================================================================================== */
-  var LOADS = [   // name, watts when on, share of the orbit it is on, colour key
-    ['מחשב', 40, 1, 'a'], ['בקרת מצב', 60, 1, 'd'], ['מקלט', 10, 1, 'e'], ['מערכת החשמל', 15, 1, 'muted'], ['חימום', 50, 0.6, 'b'], ['מצלמה', 200, 0.15, 'you'], ['משדר תמונות', 150, 0.1, 'c']
-  ];
-  Campus.sim('t1-loads', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 1.05 : 0.5);
-    var cam = api.slider({ label: 'המצלמה עובדת', min: 0, max: 40, step: 1, value: 15, digits: 0, unit: '% מההקפה' });
-    var tx = api.slider({ label: 'המשדר עובד', min: 0, max: 40, step: 1, value: 10, digits: 0, unit: '% מההקפה' });
-    var out = { set: H.say(api.readout()) }, mt = 0;
-    api.note('הקפה אחת של הלוויין שלנו, 98.6 דקות. כל פס הוא מכשיר, והגובה שלו הוא ההספק. האזור הכהה הוא הצל. המצלמה עובדת רק באור, והחימום בעיקר בצל.');
-    api.onState(function (s) { if (s.cam != null) cam.set(s.cam); if (s.tx != null) tx.set(s.tx); });
-    /* When each load is on, as intervals of the orbit (0 to 1). The shadow is the last 35 minutes. */
-    function spans(k) {
-      var sh = 1 - S.te / S.T, u;
-      if (k === 4) return [[1 - 0.6, 1]];
-      if (k === 5) { u = cam.value / 100; return [[0.32 - u / 2, 0.32 + u / 2]]; }
-      if (k === 6) { u = tx.value / 100; return [[Math.min(0.62, 0.98 - u), Math.min(0.62, 0.98 - u) + u]]; }
-      return [[0, 1]];
-    }
-    H.alive(api, function (dt) { mt += dt; });
-    api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 520, o = { x0: 44, x1: w - 10, y0: 16, y1: h - (nar ? 78 : 58), xmin: 0, xmax: 1, ymin: 0, ymax: 560 }, P = H.plot(o), n = 200, base = [], k, j;
-      ctx.clearRect(0, 0, w, h);
-      for (j = 0; j < n; j++) base.push(0);
-      H.rect(ctx, P.X(1 - S.te / S.T), o.y0, o.x1 - P.X(1 - S.te / S.T), o.y1 - o.y0, C.line + '55');
-      K.text(ctx, 'צל', (P.X(1 - S.te / S.T) + o.x1) / 2, o.y0 + 12, C.muted, K.SMALL, 'center', true);
-      K.text(ctx, 'אור', (o.x0 + P.X(1 - S.te / S.T)) / 2, o.y0 + 12, C.muted, K.SMALL, 'center', true);
-      var avg = 0, peak = 0;
-      LOADS.forEach(function (L, i) {
-        var sp = spans(i), on;
-        for (j = 0; j < n; j++) {
-          var x = (j + 0.5) / n; on = sp.some(function (s) { return x >= s[0] && x < s[1]; });
-          if (!on) continue;
-          H.col(ctx, P.X(j / n), P.X((j + 1) / n), P.Y(base[j] + L[1]), P.Y(base[j]), C[L[3]] + 'bb'); base[j] += L[1];
-        }
-        avg += L[1] * (i === 5 ? cam.value / 100 : i === 6 ? tx.value / 100 : L[2]);
-      });
-      base.forEach(function (b) { if (b > peak) peak = b; });
-      H.frame(ctx, o, C); o.yt = [0, 100, 200, 300, 400, 500]; H.ticks(ctx, o, C, null, function (v) { return K.fmt(v); });
-      K.text(ctx, 'ואט', o.x0 - 8, o.y0 - 6, C.muted, K.SMALL, 'right', true);
-      K.line(ctx, o.x0, P.Y(avg), o.x1, P.Y(avg), C.text, 2, [7, 5]);
-      K.tag(ctx, 'ממוצע ' + K.fmt(avg) + ' ואט', o.x0 + 8, P.Y(avg) - 14, C.text, K.SMALL, 'left', true);
-      /* the satellite on its way around: where it is now, and how much it takes at this moment */
-      var u = (mt / 14) % 1, X = P.X(u), now = base[Math.min(n - 1, Math.floor(u * n))];
-      K.line(ctx, X, o.y0 + 46, X, o.y1, C.text + '66', 1.4, [3, 4]); K.dot(ctx, X, P.Y(now), 9, C.text + '33'); K.dot(ctx, X, P.Y(now), 4.5, C.text);
-      H.craft(ctx, K.clamp(X, o.x0 + 18, o.x1 - 18), o.y0 + 34, 17, C, 1, u < 1 - S.te / S.T);
-      H.legend(ctx, LOADS.map(function (L) { return [C[L[3]] + 'dd', L[0] + ' ' + L[1]]; }), w - 8, o.y1 + 20, 6, C);
-      out.set('ממוצע: <b>' + K.fmt(avg) + ' ואט</b>. עם מרווח של 20%: <b>' + K.fmt(avg * 1.2) + ' ואט</b>. הרגע העמוס ביותר: ' + K.fmt(peak) + ' ואט. אנרגיה בהקפה אחת: ' + K.fmt(avg * S.T / 60) + ' ואט-שעה.');
-    });
-  });
+  var K = window.ApolloKit, H = window.HN03, S = H.SAT;
 
   /* =====================================================================================
      2. Sunlight on one square metre, at every distance from the Sun.
@@ -7150,151 +7479,13 @@ window.ApolloKitLand = [
       out.set('על כל מטר רבוע שפונה לשמש נופלים <b>' + (f < 10 ? K.fmt(f, 1) : K.fmt(f)) + ' ואט</b> של אור' + (Math.abs(d.value - 1) < 0.02 ? '.' : ', ' + (f < H.S0 ? 'פי ' + K.fmt(H.S0 / f, H.S0 / f < 10 ? 1 : 0) + ' פחות' : 'פי ' + K.fmt(f / H.S0, 1) + ' יותר') + ' מאשר ליד כדור הארץ.'));
     });
   });
-
-  /* =====================================================================================
-     3. The shadow of the Earth, for any altitude and any angle between the orbit and the Sun.
-     ===================================================================================== */
-  Campus.sim('t1-eclipse', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 0.95 : 0.52), u = 0.2;
-    var alt = K.altSlider(api, { min: 400, max: 36000, value: 700 });
-    var be = api.slider({ label: 'זווית השמש מעל מישור המסלול', min: 0, max: 90, step: 0.5, value: 22.5, digits: 0, unit: '°' });
-    var out = api.readout();
-    api.note('השמש משמאל. הרצועה הכהה היא הצל, מפושט לגליל ברוחב של כדור הארץ. בזווית 0 המסלול חוצה את אמצע הצל. ב-90 מעלות הלוויין רוכב על קו הזריחה.');
-    api.onState(function (s) { if (s.h) alt.set(s.h); if (s.b != null) be.set(s.b); });
-    var YAW = 24 * D2R, PIT = 26 * D2R;
-    /* x points away from the Sun, z up. Returns [screen x, screen y, depth]. */
-    function proj(p, sc, cx, cy) {
-      var x = p[0] * Math.cos(YAW) - p[1] * Math.sin(YAW), y = p[0] * Math.sin(YAW) + p[1] * Math.cos(YAW);
-      return [cx + x * sc, cy - (p[2] * Math.cos(PIT) - y * Math.sin(PIT) * -1) * sc, y * Math.cos(PIT) - p[2] * Math.sin(PIT)];
-    }
-    function pos(r, th, b) { return [r * Math.cos(th) * Math.cos(b), r * Math.sin(th), r * Math.cos(th) * Math.sin(b)]; }
-    function dark(p) { return p[0] > 0 && p[1] * p[1] + p[2] * p[2] < K.RE * K.RE; }
-    api.loop(function (dt) { u = (u + dt / 9) % 1; api.redraw(); });
-    api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, r = K.rOf(alt.h), b = be.value * D2R, cx = w * 0.5, cy = h * 0.46, sc = Math.min(w * 0.4, h * 0.4) / r, R = K.RE * sc, k, n = 180;
-      ctx.clearRect(0, 0, w, h);
-      var dx = Math.cos(YAW), dy = -Math.sin(YAW) * Math.sin(PIT), al = w * 0.1;                // the direction of sunlight on the screen
-      for (k = 0; k < 5; k++) { var yy = h * (0.17 + k * 0.16); K.arrow(ctx, 8, yy, 8 + al * dx, yy + al * dy, C.you + '99', 2); }
-      K.text(ctx, 'אור השמש', 10, h * 0.05, C.you, K.SMALL, 'left', true);
-      var far = proj([r * 2.2, 0, 0], sc, cx, cy), sg = ctx.createLinearGradient(cx + R * 0.8, 0, w, 0); sg.addColorStop(0, C.line + 'aa'); sg.addColorStop(1, C.line + '00');   // the shadow goes on behind the Earth: it fades, it is not cut by the edge of the drawing
-      ctx.save(); ctx.strokeStyle = sg; ctx.lineWidth = 2 * R; ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(far[0], far[1]); ctx.stroke(); ctx.restore();
-      function seg(back) {
-        for (var k = 0; k < n; k++) {
-          var p = pos(r, 2 * Math.PI * k / n, b), q = pos(r, 2 * Math.PI * (k + 1) / n, b), a = proj(p, sc, cx, cy), c = proj(q, sc, cx, cy);
-          if ((a[2] > 0) !== back) continue;
-          K.line(ctx, a[0], a[1], c[0], c[1], dark(p) ? C.b : C.a, dark(p) ? 4 : 2.5);
-        }
-      }
-      seg(true); K.earthDisc(ctx, cx, cy, R, C); seg(false);
-      var s = pos(r, 2 * Math.PI * u + 0.4, b), sp = proj(s, sc, cx, cy), hid = sp[2] > 0 && Math.hypot(sp[0] - cx, sp[1] - cy) < R;
-      if (!hid) K.sat(ctx, sp[0], sp[1], C, dark(s) ? C.muted : C.you, 5);
-      /* the orbit as a strip of time */
-      var T = K.period(r) / 60, te = H.shadowMin(alt.h, be.value), y0 = h - 30, bx = 14, bw = w - 28;
-      H.rect(ctx, bx, y0, bw, 14, C.you + '88'); H.rect(ctx, bx, y0, bw * te / T, 14, C.b);
-      K.text(ctx, 'אור', bx + bw - 4, y0 - 10, C.you, K.SMALL, 'right', true); if (te > 0) K.text(ctx, 'צל', bx + 2, y0 - 10, C.b, K.SMALL, 'left', true);
-      function mins(m) { return m < 119 ? K.fmt(m) + ' דקות' : K.fmt(m / 60, 1) + ' שעות'; }
-      out.set('הקפה: ' + mins(T) + '. ' + (te > 0 ? 'בצל: <b>' + mins(te) + '</b>, ' + K.fmt(te / T * 100) + '% מההקפה. באור: ' + mins(T - te) + '.' : '<b>אין צל בכלל:</b> המסלול כולו עובר לצד הצל.'));
-    });
-  });
 })();
 
 /* topic-02.js */
-/* Space engineering, chapter 3, topic 2: the solar cell. Photon against gap, the spectrum a cell uses, the current-voltage
-   curve, and a string of cells. Needs sims/00-kit.js (window.HN03) and the course kit. Fact log: plan/01-sources.md. */
+/* Space engineering, chapter 3, topic 2: the solar cell. Its current-voltage curve, and what the cold does to it. Needs sims/00-kit.js (window.HN03) and the course kit. Fact log: plan/01-sources.md. */
 (function () {
   'use strict';
   var K = window.ApolloKit, H = window.HN03;
-  var MAT = { ge: ['גרמניום', 0.67], si: ['צורן', 1.12], gaas: ['גליום ארסניד', 1.42], ingap: ['אינדיום גליום פוספיד', 1.88] };
-  /* The colour of light of a wavelength in nm, as it looks to the eye; ultraviolet and infrared get a dim stand-in. */
-  function hue(nm) {
-    if (nm < 400) return '#9a7bff'; if (nm > 720) return '#b5534a';
-    return 'hsl(' + Math.round(K.clamp(270 - (nm - 400) / 300 * 270, 0, 270)) + ',90%,62%)';
-  }
-
-  /* =====================================================================================
-     1. One photon, one electron.
-     ===================================================================================== */
-  Campus.sim('t2-photon', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 0.9 : 0.46), m = 'si', t = 0;
-    var mc = api.choice({ label: 'חומר התא', options: Object.keys(MAT).map(function (k) { return { value: k, label: MAT[k][0] }; }), value: 'si', onChange: function (v) { m = v; t = 0; } });
-    var l = api.slider({ label: 'אורך הגל', min: 300, max: 2000, step: 10, value: 600, digits: 0, unit: 'ננומטר', onInput: function () { t = 0; } });
-    var out = api.readout();
-    api.note('משמאל מגיע פוטון אחד. הפס התחתון: אלקטרונים קשורים. הפס העליון: אלקטרונים חופשיים, שיכולים לזרום במעגל. הרווח ביניהם הוא הפער.');
-    api.onState(function (s) { if (s.m) { m = s.m; mc.set(s.m); } if (s.l) l.set(s.l); t = 0; });
-    api.loop(function (dt) { t = (t + dt) % 4.2; api.redraw(); });
-    api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, gap = MAT[m][1], E = H.HC / l.value, ok = E >= gap, col = hue(l.value), sc = h * 0.17, x0 = w * 0.36, x1 = w - 12;
-      ctx.clearRect(0, 0, w, h);
-      var yv = h * 0.8, yc = yv - gap * sc;
-      H.rect(ctx, x0, yv, x1 - x0, h * 0.13, C.a + '55', C.a); H.rect(ctx, x0, yc - h * 0.12, x1 - x0, h * 0.12, C.c + '33', C.c);
-      for (var k = 0; k < 9; k++) K.dot(ctx, x0 + 14 + (x1 - x0 - 28) * k / 8, yv + h * 0.065, 4, C.a);
-      K.text(ctx, 'קשורים', x1 - 6, yv + h * 0.165, C.a, K.SMALL, 'right', true); K.text(ctx, 'חופשיים', x1 - 6, yc - h * 0.12 - 11, C.c, K.SMALL, 'right', true);
-      K.arrow(ctx, x1 - 30, yv, x1 - 30, yc, C.muted, 1.5); K.text(ctx, 'פער ' + K.fmt(gap, 2), x1 - 38, (yv + yc) / 2, C.muted, K.SMALL, 'right', true);
-      /* the photon: a short wave packet flying right */
-      var hit = x0 + (x1 - x0) * 0.42, ph = Math.min(1, t / 1.3), px = 10 + (hit - 10) * ph, py = yv + h * 0.065, gone = ok ? t > 1.3 : false, off = ok ? 0 : Math.max(0, t - 1.3) * w * 0.4;
-      if (!gone) {
-        ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath();
-        var len = w * 0.15, wl = K.clamp(l.value / 2000 * 34, 6, 34);
-        for (k = 0; k <= 60; k++) { var xx = px + off - len + len * k / 60, a = Math.sin(Math.PI * k / 60) * 10; if (k) ctx.lineTo(xx, py + a * Math.sin(xx / wl * 6.28)); else ctx.moveTo(xx, py); }
-        ctx.stroke(); ctx.restore();
-      }
-      if (ok && t > 1.3) {
-        var yTop = Math.max(12, yv - E * sc), u = K.clamp((t - 1.3) / 0.5, 0, 1), y;
-        if (t < 1.8) y = py + (yTop - py) * u; else { var d = K.clamp((t - 2.1) / 0.8, 0, 1); y = yTop + (yc - 8 - yTop) * d; if (d > 0 && d < 1 && E - gap > 0.05) for (k = 0; k < 4; k++) K.dot(ctx, hit - 26 + 17 * k, y - 12 - 8 * Math.sin(t * 9 + k), 3, C.b); }
-        K.dot(ctx, hit, py, 5, C.bg2); K.ring(ctx, hit, py, 5, C.a, 1.5); K.dot(ctx, hit, y, 6, C.you);
-        if (E - gap > 0.05) { K.line(ctx, hit + 16, yTop, hit + 16, yc - 8, C.b, 2, [3, 3]); K.text(ctx, 'חום ' + K.fmt(E - gap, 2), hit + 24, (yTop + yc - 8) / 2, C.b, K.SMALL, 'left', true); }
-      }
-      if (!ok && t > 1.3) K.text(ctx, 'הפוטון עבר דרך התא', hit, h * 0.1, C.b, K.LABEL, 'center', true);
-      var kind = l.value < 400 ? 'על-סגול' : l.value > 720 ? 'תת-אדום' : 'אור נראה';
-      K.text(ctx, kind, 10, h * 0.62, col, K.LABEL, 'left', true); K.text(ctx, K.fmt(E, 2) + ' אלקטרון-וולט', 10, h * 0.62 + 18, C.muted, K.SMALL, 'left', true);
-      out.set(ok ? 'הפוטון נושא ' + K.fmt(E, 2) + ' אלקטרון-וולט, יותר מהפער. הוא משחרר <b>אלקטרון אחד</b>. ' + K.fmt(gap / E * 100) + '% מהאנרגיה שלו נשארת בחשמל, והשאר הופך לחום.' : 'הפוטון נושא ' + K.fmt(E, 2) + ' אלקטרון-וולט, פחות מהפער של ' + K.fmt(gap, 2) + '. <b>שום אלקטרון לא משתחרר.</b>');
-    });
-  });
-
-  /* =====================================================================================
-     2. The share of sunlight that a cell can use: the Sun as a black body of 5,772 K.
-     ===================================================================================== */
-  var SETS = { si: ['צורן, צומת אחד', [1.12], 17], gaas: ['גליום ארסניד, צומת אחד', [1.42], 19], tri: ['שלושה צמתים', [1.88, 1.42, 0.67], 30] };
-  function planck(nm) { return 1 / Math.pow(nm / 1000, 5) / (Math.exp(14388 / (nm / 1000) / 5772) - 1); }
-  Campus.sim('t2-spectrum', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 0.95 : 0.46), m = 'si';
-    var mc = api.choice({ label: 'התא', options: Object.keys(SETS).map(function (k) { return { value: k, label: SETS[k][0] }; }), value: 'si', onChange: function (v) { m = v; } });
-    var out = { set: H.say(api.readout()) }, mt = 0;
-    api.note('הספקטרום של השמש, מפושט לגוף חם ב-5,772 קלווין. "גבול הפער" הוא מה שנשאר אם כל פוטון מתאים נותן אלקטרון אחד. תא אמיתי מפסיד עוד: מתח, החזרה מהפנים והתנגדות.');
-    api.onState(function (s) { if (s.m) { m = s.m; mc.set(s.m); } });
-    /* energy used from light of this wavelength, as a share of the photon's energy */
-    function used(nm) { var E = H.HC / nm, gs = SETS[m][1], k; for (k = 0; k < gs.length; k++) if (E >= gs[k]) return [gs[k] / E, k]; return [0, -1]; }
-    var tot = {};
-    Object.keys(SETS).forEach(function (key) { var old = m, a = 0, b = 0, c = 0, nm; m = key; for (nm = 200; nm < 6000; nm += 5) { var p = planck(nm), u = used(nm); a += p; b += p * u[0]; if (u[1] < 0) c += p; } tot[key] = [b / a, c / a]; m = old; });
-    H.alive(api, function (dt) { mt += dt; });
-    api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, o = { x0: 16, x1: w - 14, y0: 14, y1: h - 62, xmin: 250, xmax: 2200, ymin: 0, ymax: 1.08 }, P = H.plot(o), nm, mx = planck(502), pts = [], J = [C.d, C.c, C.b];
-      ctx.clearRect(0, 0, w, h);
-      var step = Math.max(6, 1950 / (o.x1 - o.x0));
-      for (nm = 250; nm < 2200; nm += step) {
-        var y = planck(nm) / mx, u = used(nm), X = P.X(nm), X2 = P.X(nm + step);
-        H.col(ctx, X, X2, P.Y(y), o.y1, u[1] < 0 ? C.line : C.b + '40');
-        if (u[1] >= 0) H.col(ctx, X, X2, P.Y(y * u[0]), o.y1, (SETS[m][1].length > 1 ? J[u[1]] : C.c) + 'cc');
-        pts.push([X, P.Y(y)]);
-      }
-      H.curve(ctx, pts, C.you, 2.5); K.line(ctx, o.x0, o.y1, o.x1, o.y1, C.line, 1);
-      for (nm = 400; nm < 700; nm += 10) H.rect(ctx, P.X(nm), o.y1 + 2, P.X(nm + 10) - P.X(nm) + 0.6, 6, hue(nm + 5));
-      [500, 1000, 1500, 2000].forEach(function (v) { K.text(ctx, K.fmt(v), P.X(v), o.y1 + 18, C.muted, K.NUMS); });
-      K.text(ctx, 'אורך הגל בננומטר', w / 2, o.y1 + 33, C.muted, K.SMALL, 'center', true);
-      var L = [[C.c, 'חשמל'], [C.b, 'חום'], [C.muted, 'עובר דרך התא']], x = w - 14; L.forEach(function (q) { H.rect(ctx, x - 11, h - 16, 11, 10, q[0]); K.text(ctx, q[1], x - 16, h - 11, C.muted, K.SMALL, 'right', true); x -= q[1].length * 7 + 42; });
-      /* photons on their way into the cell: a strong enough one ends as electricity, a weak one goes through */
-      for (var q0 = 0; q0 < 8; q0++) {
-        var z = mt * 0.3 + q0 * 0.618, uu = z % 1, rr = Math.floor(z) + q0 * 5, wl = 330 + 1750 * Math.pow((rr * 0.7549) % 1, 1.5), hit = used(wl), yt = P.Y(planck(wl) / mx * hit[0]), yb = hit[1] < 0 ? o.y1 : yt, px = P.X(wl), py, col = wl < 700 ? hue(Math.max(405, wl)) : '#c98a8a';
-        ctx.save();
-        if (hit[1] < 0) { py = o.y0 + (o.y1 - o.y0) * uu; ctx.globalAlpha = Math.min(1, 6 * uu, 6 * (1 - uu)) * 0.8; K.line(ctx, px, py - 10, px, py, C.text, 2); K.dot(ctx, px, py, 2.4, C.text); }
-        else if (uu < 0.62) { py = o.y0 + (yb - o.y0) * uu / 0.62; ctx.globalAlpha = Math.min(1, 8 * uu); K.line(ctx, px, py - 10, px, py, '#ffffff', 3.4); K.line(ctx, px, py - 10, px, py, col, 2.2); K.dot(ctx, px, py, 3, '#ffffff'); }
-        else { var ee = (uu - 0.62) / 0.38; ctx.globalAlpha = 1 - ee; K.ring(ctx, px, yb, 3 + 9 * ee, '#ffffff', 2); K.dot(ctx, px, yb, 3 * (1 - ee), '#ffffff'); }
-        ctx.restore();
-      }
-      var r = tot[m];
-      out.set('גבול הפער: <b>' + K.fmt(r[0] * 100) + '%</b> מהאור. ' + K.fmt(r[1] * 100) + '% חלש מדי ועובר דרך התא, ו-' + K.fmt((1 - r[0] - r[1]) * 100) + '% הופך לחום. תא אמיתי בחלל נותן כ-<b>' + SETS[m][2] + '%</b>.');
-    });
-  });
 
   /* =====================================================================================
      3. The current-voltage curve and the best working point.
@@ -7410,65 +7601,10 @@ window.ApolloKitLand = [
 })();
 
 /* topic-04.js */
-/* Space engineering, chapter 3, topic 4: batteries. What moves inside a cell, depth of discharge against cycles, sizing,
-   and the energy balance orbit after orbit. Needs sims/00-kit.js (window.HN03) and the course kit. Fact log: plan/01-sources.md. */
+/* Space engineering, chapter 3, topic 4: batteries. The energy balance orbit after orbit, and the shadows of a whole year. Needs sims/00-kit.js (window.HN03) and the course kit. Fact log: plan/01-sources.md. */
 (function () {
   'use strict';
   var K = window.ApolloKit, H = window.HN03, S = H.SAT;
-
-  /* =====================================================================================
-     2. Depth of discharge against the number of cycles.
-     ===================================================================================== */
-  Campus.sim('t4-dod', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 0.95 : 0.49);
-    var d = api.slider({ label: 'עומק הפריקה בכל מחזור', min: 5, max: 100, step: 1, value: 60, digits: 0, unit: '%' });
-    var out = { set: H.say(api.readout()) }, mt = 0;
-    api.note('עקומה מפושטת לתאי ליתיום-יון לחלל, לפי ערכים מעוגלים שפורסמו. סוללה אמיתית נבחרת לפי ניסוי של שנים. ציר המחזורים בסולם לוגריתמי. גררו את הנקודה.');
-    api.onState(function (s) { if (s.d) d.set(s.d); });
-    function box() { return { x0: 62, x1: cv.w - 20, y0: 16, y1: cv.h - H.foot(cv.w), xmin: 5, xmax: 100, ymin: 500, ymax: 1e6, ylog: true }; }
-    var g = api.grab(cv, [{ at: function () { var P = H.plot(box()); return [P.X(d.value), P.Y(H.cycles(d.value / 100))]; }, set: function (x) { d.set(H.plot(box()).XI(x)); }, r: 20 }], { hint: 'גררו לאורך העקומה' });
-    H.alive(api, function (dt) { mt += dt; });
-    api.onDraw(function () {
-      var ctx = cv.ctx, o = box(), P = H.plot(o), k, pts = [], n = H.cycles(d.value / 100), leo = 37300, geo = 1350;
-      ctx.clearRect(0, 0, cv.w, cv.h); o.xt = [20, 40, 60, 80, 100]; o.yt = [1000, 10000, 100000, 1000000]; H.grid(ctx, o, C); H.frame(ctx, o, C); H.ticks(ctx, o, C, function (v) { return v + '%'; }, function (v) { return K.fmt(v); });
-      for (k = 5; k <= 100; k++) pts.push([P.X(k), P.Y(H.cycles(k / 100))]); H.curve(ctx, pts, C.c, 3);
-      [[leo, 'מסלול נמוך, 7 שנים: 37,000', C.you], [geo, 'גאוסטציונרי, 15 שנים: 1,350', C.a]].forEach(function (q, i) { K.line(ctx, o.x0, P.Y(q[0]), o.x1, P.Y(q[0]), q[2], 1.5, [6, 5]); K.text(ctx, q[1], i ? o.x0 + 8 : o.x1 - 6, P.Y(q[0]) + (i ? 11 : -10), q[2], K.SMALL, i ? 'left' : 'right', true); });
-      K.text(ctx, 'עומק הפריקה', (o.x0 + o.x1) / 2, o.y1 + 29, C.muted, K.SMALL, 'center', true); K.text(ctx, 'מחזורים', o.x0 + 6, o.y0 + 11, C.muted, K.SMALL, 'left', true);
-      /* the same battery, emptied and filled again to the chosen depth */
-      var bs = Math.min(46, (P.Y(leo) - o.y0) * 0.5), bx = o.x1 - bs - (cv.low ? 210 : 14), by = o.y0 + 18, dn = d.value / 100 * H.breath(mt, 3.2); H.battery(ctx, bx, by, bs, bs * 1.1, 1 - dn, C.c, C); K.line(ctx, bx - 5, by + 4 + (bs * 1.1 - 8) * d.value / 100, bx + bs + 5, by + 4 + (bs * 1.1 - 8) * d.value / 100, C.b, 2);
-      K.dot(ctx, P.X(d.value), P.Y(n), 7, C.b); g.paint(ctx, C.b);
-      function yrs(v) { return v > 40 ? 'יותר מ-40 שנים' : v < 2 ? K.fmt(v * 12) + ' חודשים' : K.fmt(v, v < 10 ? 1 : 0) + ' שנים'; }
-      out.set('בפריקה של ' + K.fmt(d.value) + '% הסוללה שורדת כ-<b>' + K.fmt(H.tidy2(n)) + '</b> מחזורים. במסלול נמוך, 14.6 מחזורים ביום: ' + yrs(n / 5332) + '. במסלול גאוסטציונרי, 90 בשנה: ' + yrs(n / 90) + '.');
-    });
-  });
-
-  /* =====================================================================================
-     3. Sizing the battery.
-     ===================================================================================== */
-  var CH = { li: ['ליתיום-יון', 130, function (d) { return H.cycles(d); }], nih: ['ניקל-מימן', 35, function (d) { return 40000 * Math.pow(0.35 / d, 2.3); }], nicd: ['ניקל-קדמיום', 30, function (d) { return 38000 * Math.pow(0.2 / d, 2.3); }] };
-  Campus.sim('t4-size', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 0.85 : 0.42), chem = 'li', orb = 'leo';
-    var oc = api.choice({ label: 'המסלול', options: [{ value: 'leo', label: 'נמוך: 35 דקות צל, 7 שנים' }, { value: 'geo', label: 'גאוסטציונרי: 70 דקות, 15 שנים' }], value: 'leo', onChange: function (v) { orb = v; } });
-    var cc = api.choice({ label: 'סוג הסוללה', options: Object.keys(CH).map(function (k) { return { value: k, label: CH[k][0] }; }), value: 'li', onChange: function (v) { chem = v; } });
-    var d = api.slider({ label: 'עומק פריקה', min: 10, max: 90, step: 1, value: 50, digits: 0, unit: '%' });
-    var p = api.slider({ label: 'צריכה בצל', min: 50, max: 600, step: 10, value: 240, digits: 0, unit: 'ואט' });
-    var out = api.readout();
-    api.note('החלק הצבוע הוא מה שמרוקנים בכל צל. החלק הריק נשאר תמיד טעון, והוא מה ששומר על הסוללה. יעילות הפריקה: 90%.');
-    api.onState(function (s) { if (s.o) { orb = s.o; oc.set(s.o); } if (s.c) { chem = s.c; cc.set(s.c); } if (s.p) p.set(s.p); if (s.d) d.set(s.d); });
-    api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, te = orb === 'leo' ? 35 : 70, need = orb === 'leo' ? 37300 : 1350, E = p.value * te / 60 / 0.9, cap = E / (d.value / 100), kg = cap / CH[chem][1], n = CH[chem][2](d.value / 100), ok = n >= need * 0.985;
-      ctx.clearRect(0, 0, w, h);
-      var mx = 2400, side = Math.min(h - 60, w * 0.42), bh = side * Math.sqrt(Math.min(cap, mx) / mx), bw = bh * 0.8, cx = w * 0.27, y0 = h - 34;
-      H.battery(ctx, cx - bw / 2, y0 - bh, bw, bh, 1, C.c + '55', C); H.rect(ctx, cx - bw / 2 + 4, y0 - bh + 4, bw - 8, (bh - 8) * d.value / 100, C.you + 'cc');
-      K.text(ctx, K.fmt(H.tidy2(cap)) + ' ואט-שעה' + (cap > mx ? ' (גדולה מהציור)' : ''), cx, y0 + 16, C.text, K.LABEL, 'center', true);
-      var X = w - 14, Bw = w * 0.42, bx = X - Bw, y = h * 0.16;
-      K.text(ctx, 'מסה: ' + K.fmt(kg, 1) + ' ק"ג', X, y, C.text, K.SMALL, 'right', true); H.bar(ctx, bx, y + 10, Bw, 14, kg / 40, C.d, C);
-      K.text(ctx, 'מחזורים שהסוללה שורדת: ' + K.fmt(H.tidy2(n)), X, y + h * 0.27, ok ? C.c : C.b, K.SMALL, 'right', true);
-      var lg = function (v) { return Math.log(v / 300) / Math.log(4e5 / 300); }; H.bar(ctx, bx, y + h * 0.27 + 10, Bw, 14, lg(n), ok ? C.c : C.b, C);
-      var nx = bx + Bw * (1 - lg(need)); K.line(ctx, nx, y + h * 0.27 + 10, nx, y + h * 0.27 + 29, C.text, 2, [4, 3]); K.text(ctx, 'דרושים ' + K.fmt(need), nx, y + h * 0.27 + 39, C.text, K.SMALL, 'center', true);
-      out.set('בכל צל נפרקים ' + K.fmt(E) + ' ואט-שעה. הסוללה: <b>' + K.fmt(H.tidy2(cap)) + ' ואט-שעה, ' + K.fmt(kg, 1) + ' ק"ג</b>. ' + (ok ? 'היא שורדת את המשימה.' : '<b>היא לא תשרוד:</b> צריך פריקה רדודה יותר, כלומר סוללה גדולה יותר.'));
-    });
-  });
 
   /* =====================================================================================
      4. State of charge over a day: the balance has to close on every orbit.

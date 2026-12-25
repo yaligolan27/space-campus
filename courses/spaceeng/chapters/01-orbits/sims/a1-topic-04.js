@@ -7,7 +7,6 @@
   var H_ISS = 420, H_GPS = 20200;   // km, altitudes above the ground
   var R0 = R_E + H_ISS;           // km, radius of the space station's orbit
   var VC = Math.sqrt(MU / R0);    // km/s, circular speed at 420 km (7.66)
-  var PUSH_V0 = 5, PUSH_A = 5;    // m/s and m/s^2, start speed and acceleration in the force-angle demo (illustrative)
 
   /* ---- drawing helpers ---- */
   function arrow(ctx, x1, y1, x2, y2, color, w, dash) {
@@ -75,65 +74,6 @@
       s: function (hKm) { return Math.sqrt(Math.max(0, Math.min(hi, hKm) - lo) / (hi - lo)); }
     };
   }
-
-  /* =====================================================================================
-     2. The angle between force and velocity: 90 degrees turns, anything else also changes the speed.
-     ===================================================================================== */
-  Campus.sim('t2-force-angle', function (host, api) {
-    var C = api.colors, F = api.fonts, cv = api.canvas(0.62), st, trail, hold;
-    function reset() { st = { x: 5, y: 0, s: PUSH_V0, phi: Math.PI / 2 }; trail = []; hold = 0; }
-    var ang = api.slider({ label: 'זווית הכוח', min: 75, max: 105, step: 1, value: 90, unit: '°', digits: 0, onInput: reset });
-    api.button('התחילו מחדש', reset);
-    var out = api.readout();
-    api.note('כוח בגודל קבוע, שהזווית בינו לבין המהירות נשמרת כל הזמן. המעגל המקווקו הוא המסלול בזווית של 90°. המספרים להמחשה בלבד.');
-    api.onState(function (s) { if (s.ang != null) ang.set(s.ang); });
-    function fTip() {
-      var k = Math.min(cv.w / 46, cv.h / 28), bx = cv.w / 2 + st.x * k, by = cv.h / 2 - st.y * k, th = ang.value * Math.PI / 180, ux = Math.cos(st.phi), uy = Math.sin(st.phi);
-      return [bx + (-uy * Math.sin(th) + ux * Math.cos(th)) * 62, by - (ux * Math.sin(th) + uy * Math.cos(th)) * 62, bx, by];
-    }
-    var hand = api.grab(cv, [{ color: C.e, at: function () { return fTip(); }, set: function (x, y) {
-      var p = fTip(), a = Math.atan2(p[3] - y, x - p[2]) - st.phi, d = Math.round(((a * 180 / Math.PI) % 360 + 540) % 360 - 180);
-      if (Math.abs(d - ang.value) > 0) ang.set(Math.max(75, Math.min(105, d)));
-    } }], { hint: 'גררו את החץ F כדי לשנות את הזווית' });
-    reset();
-    function step(dt) {
-      var th = ang.value * Math.PI / 180, n = 8, i, h = dt / n, dphi;
-      for (i = 0; i < n; i++) {
-        dphi = PUSH_A * Math.sin(th) / st.s * h;
-        st.x += st.s * Math.cos(st.phi + dphi / 2) * h; st.y += st.s * Math.sin(st.phi + dphi / 2) * h;
-        st.phi += dphi; st.s = Math.max(0.3, st.s + PUSH_A * Math.cos(th) * h);
-      }
-      trail.push([st.x, st.y]); if (trail.length > 520) trail.shift();
-    }
-    function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, k = Math.min(w / 46, h / 28), xc = w / 2, yc = h / 2, i, th = ang.value * Math.PI / 180;
-      ctx.clearRect(0, 0, w, h);
-      ring(ctx, xc, yc, 5 * k, C.line, 1.5, [4, 5]);
-      ctx.save(); ctx.strokeStyle = C.you + '99'; ctx.lineWidth = 2; ctx.beginPath();
-      for (i = 0; i < trail.length; i++) { if (i) ctx.lineTo(xc + trail[i][0] * k, yc - trail[i][1] * k); else ctx.moveTo(xc + trail[i][0] * k, yc - trail[i][1] * k); }
-      ctx.stroke(); ctx.restore();
-      var bx = xc + st.x * k, by = yc - st.y * k, ux = Math.cos(st.phi), uy = Math.sin(st.phi), nx = -uy, ny = ux, L = 62, fc = L * Math.cos(th), fs = L * Math.sin(th);
-      arrow(ctx, bx, by, bx + ux * st.s * 10, by - uy * st.s * 10, C.b, 3.5); text(ctx, 'v', bx + ux * (st.s * 10 + 12), by - uy * (st.s * 10 + 12), C.b, F.sym);
-      if (Math.abs(fc) > 3) { arrow(ctx, bx, by, bx + nx * fs, by - ny * fs, C.a, 2.5); arrow(ctx, bx + nx * fs, by - ny * fs, bx + nx * fs + ux * fc, by - ny * fs - uy * fc, C.c, 2.5); }
-      arrow(ctx, bx, by, bx + nx * fs + ux * fc, by - ny * fs - uy * fc, C.e, 4); text(ctx, 'F', bx + (nx * fs + ux * fc) * 1.2, by - (ny * fs + uy * fc) * 1.2, C.e, F.sym);
-      dot(ctx, bx, by, 7, C.you); hand.paint(ctx);
-      /* speed gauge */
-      var bw = fitBar(ctx, F, Math.min(170, w * 0.3), 'גודל המהירות', '10.0 m/s'), gx = w - 16 - bw;
-      text(ctx, 'גודל המהירות', w - 16, 16, C.b, F.label, 'right', true); text(ctx, st.s.toFixed(1) + ' m/s', gx, 16, C.b, F.num, 'left');
-      box(ctx, gx, 28, bw, 9, 4, C.line, null); box(ctx, gx, 28, Math.max(9, bw * Math.min(1, st.s / 10)), 9, 4, C.b, null);
-      line(ctx, gx + bw / 2, 24, gx + bw / 2, 41, C.text, 1.5);
-      if (ang.value === 90) out.set('ב-<b>90°</b> הכוח מאונך למהירות בכל רגע. הוא משנה רק את כיוון המהירות: גודלה נשאר <b>' + PUSH_V0.toFixed(1) + ' מ\'/ש</b>, והגוף נע במעגל.');
-      else if (ang.value < 90) out.set('ב-<b>' + ang.value.toFixed(0) + '°</b> לכוח יש <span class="c-c">רכיב בכיוון התנועה</span>. הרכיב הזה מגדיל את גודל המהירות, והמעגל נפתח לספירלה. <span class="c-a">הרכיב המאונך</span> ממשיך לסובב את הכיוון.');
-      else out.set('ב-<b>' + ang.value.toFixed(0) + '°</b> לכוח יש <span class="c-c">רכיב נגד כיוון התנועה</span>. הרכיב הזה מקטין את גודל המהירות, והגוף נע בספירלה פנימה. <span class="c-a">הרכיב המאונך</span> ממשיך לסובב את הכיוון.');
-    }
-    api.onDraw(draw);
-    api.loop(function (dt) {
-      dt = Math.min(dt, 0.05);
-      if (hold > 0) { hold -= dt; if (hold <= 0) reset(); }
-      else { step(dt); if (st.s <= 0.45 || Math.abs(st.x) > 24 || Math.abs(st.y) > 15) hold = 0.9; }
-      draw();
-    });
-  });
 
   /* integrate a flight that starts horizontally at the station's height (RK4, 2 s step), up to an angle or the ground */
   function fly(v, maxAng) {
