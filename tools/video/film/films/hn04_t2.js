@@ -2,7 +2,7 @@
    that follows it in the topic: a push sets a rate, nothing inside makes or erases a turn, and so a wheel turns the body the other way.
    Voice alone: no music and no effects under words. */
 FILM({
-  name: 'hn04_t2',
+  name: 'איך מסובבים דבר שמרחף',
   about: 'איך מסובבים לוויין שמרחף: דחיפה קובעת קצב ולכן צריך גם בלימה, כמות הסיבוב לא משתנה מבפנים, ולכן גלגל בפנים מסובב את הלוויין לצד השני',
   sources: ['NASA STEMonstrations: Moment of Inertia (תחנת החלל)', 'NASA: Explorer 1 (המעבר מסיבוב סביב הציר הארוך לסיבוב מקצה לקצה)'],
   clips: {

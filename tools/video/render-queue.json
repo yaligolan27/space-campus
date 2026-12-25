@@ -1,14 +1,10 @@
 {
   "lang": "en",
-  "note": "Chapter 6 topics 2 to 6 and its closing film, chapter 7 topics 2 and 3, with the recorded voice",
+  "note": "Chapter 7, topics 4 to 6 and the closing film of the course, with the recorded voice",
   "videos": [
-    "hn06_t2",
-    "hn06_t3",
-    "hn06_t4",
-    "hn06_t5",
-    "hn06_t6",
-    "hn06_sum",
-    "hn07_t2",
-    "hn07_t3"
+    "hn07_t4",
+    "hn07_t5",
+    "hn07_t6",
+    "hn07_sum"
   ]
 }

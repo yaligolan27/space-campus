@@ -2,7 +2,7 @@
    Hitomi again, as a chain of causes, each link with the topic that explains it, and the one simple check that would have stopped the chain.
    Voice alone: no music and no effects under words. */
 FILM({
-  name: 'hn04_sum',
+  name: 'סיום הפרק: התשובות, ומה השתבש ב-Hitomi',
   about: 'סיום פרק 4: איך לוויין יודע לאן הוא פונה, איך הוא מסתובב כשאין מה לדחוף, הלולאה שמחברת ביניהם, מה בדיוק השתבש ב-Hitomi, ואיזו בדיקה פשוטה הייתה מצילה אותו',
   sources: ['JAXA: Hitomi Experience Report, Investigation of Anomalies, 2016', 'NASA, Earth in 4K (jsc2023m000111)'],
   clips: {

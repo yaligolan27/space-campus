@@ -1,0 +1,937 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "screen": "he",
+ "duration": 433.92,
+ "voice": "VoxCPM2 (OpenBMB, Apache-2.0), a narrator made from a description in words",
+ "rows": [
+  {
+   "id": "s0",
+   "t": 0.7,
+   "d": 20.8,
+   "off": 0,
+   "file": "s0-en-ef8478-d4250c3d-7.wav",
+   "cues": {
+    "sun": 7.2,
+    "fires": 11.19,
+    "floods": 13.71,
+    "how": 16.27
+   },
+   "say": "Topic six: seeing without the Sun. Until now, our camera needed sunlight and a clear sky. But fires burn at night too, and floods come with clouds. So how can a satellite photograph a flooded city through clouds, at night?",
+   "cap": "נושא 6: לראות בלי שמש. עד עכשיו המצלמה שלנו הייתה צריכה אור שמש ושמיים נקיים. אבל שריפות בוערות גם בלילה, והצפות באות עם עננים. אז איך לוויין יכול לצלם עיר מוצפת דרך עננים, בלילה?"
+  },
+  {
+   "id": "s1",
+   "t": 22.7,
+   "d": 21.305,
+   "off": 0,
+   "file": "s1-en-ef8478-2483d11e-7.wav",
+   "cues": {
+    "one": 25.66,
+    "two": 29.87,
+    "three": 34.3,
+    "four": 39.07
+   },
+   "say": "There are four parts. First, fire, which shines by itself. Then radar, a satellite that brings its own light. Then a map of a real flood, under the clouds. And last, how a satellite gets an antenna kilometers long.",
+   "cap": "בסרטון ארבעה חלקים. הראשון: אש, שמאירה לבד. השני: מכ\"ם, לוויין שמביא איתו את האור שלו. השלישי: מפה של הצפה אמיתית, מתחת לעננים. והאחרון: איך ללוויין יש אנטנה באורך של קילומטרים."
+  },
+  {
+   "id": "a1",
+   "t": 45.005,
+   "d": 19.96,
+   "off": 0,
+   "file": "a1-en-ef8478-ea301b4d-7.wav",
+   "cues": {
+    "photo": 48.745,
+    "grain": 55.025,
+    "bounce": 59.745,
+    "wall": 63.545
+   },
+   "say": "This is a forest fire in California, photographed from space. Our eyes see only smoke. A grain of smoke is about the size of a wave of visible light. So the light bounces off the grains in every direction, and the smoke hides everything.",
+   "cap": "זו שריפת יער בקליפורניה, בצילום מהחלל. העין רואה רק עשן. גרגר של עשן קטן בערך כמו גל של אור שהעין רואה. לכן האור ניתז מהגרגרים לכל הכיוונים, והעשן מסתיר הכול."
+  },
+  {
+   "id": "a2",
+   "t": 65.865,
+   "d": 20.645,
+   "off": 0,
+   "file": "a2-en-ef8478-080e540e-7.wav",
+   "cues": {
+    "longer": 71.425,
+    "pass": 74.395,
+    "same": 79.035,
+    "line": 85.795
+   },
+   "say": "Short-wave infrared, from topic one, has waves several times longer than a grain of smoke. They pass almost as if the smoke were not there. This is the same fire, at the same moment, in short-wave infrared. And now we see where it is burning.",
+   "cap": "לתת-אדום הקצר, שהכרנו בנושא 1, יש גלים ארוכים פי כמה מגרגר של עשן. הם עוברים כמעט כאילו העשן לא שם. זו אותה שריפה, באותו רגע, בתת-אדום קצר. ועכשיו רואים איפה היא בוערת."
+  },
+  {
+   "id": "a3",
+   "t": 88.11,
+   "d": 24.61,
+   "off": 0,
+   "file": "a3-en-ef8478-27d80179-7.wav",
+   "cues": {
+    "need": 91.54,
+    "warm": 96.54,
+    "flame": 102.59,
+    "pixel": 110.3
+   },
+   "say": "Fire has another advantage: it does not need the Sun. In chapter five we saw that everything warm shines, and the hotter it is, the shorter its waves. A flame shines strongly right there, in short-wave infrared. So even a fire much smaller than one pixel stands out, day and night.",
+   "cap": "לאש יש עוד יתרון: היא לא צריכה שמש. בפרק 5 ראינו שכל דבר חם זורח, וככל שהוא חם יותר, הגלים שלו קצרים יותר. להבה זורחת חזק בדיוק שם, בתת-אדום הקצר. לכן גם אש קטנה בהרבה מפיקסל אחד בולטת, ביום ובלילה."
+  },
+  {
+   "id": "b1",
+   "t": 117.52,
+   "d": 26.7,
+   "off": 0,
+   "file": "b1-en-ef8478-1cdc48df-7.wav",
+   "cues": {
+    "cloud": 118.88,
+    "radar": 123.84,
+    "sun": 127.37,
+    "own": 130.63,
+    "echo": 136.08,
+    "name": 139.12
+   },
+   "say": "But a thick cloud stops this light too. So for a flooded city, we need radar. A camera waits for light from the Sun. A radar satellite brings its own: it sends a short pulse of radio waves, and listens for the echo. This is called an active sensor. It works at midnight just as it does at noon.",
+   "cap": "אבל ענן עבה עוצר גם את האור הזה. לכן בשביל עיר מוצפת צריך מכ\"ם. מצלמה מחכה לאור מהשמש. לוויין מכ\"ם מביא אור משלו: הוא שולח פולס קצר של גלי רדיו, ומקשיב להד. זה נקרא חיישן פעיל. הוא עובד בחצות בדיוק כמו בצהריים."
+  },
+  {
+   "id": "b2",
+   "t": 145.62,
+   "d": 19.155,
+   "off": 0,
+   "file": "b2-en-ef8478-e65f352c-7.wav",
+   "cues": {
+    "clouds": 147.68,
+    "wave": 151.07,
+    "drop": 155.37,
+    "shape": 162.0
+   },
+   "say": "Clouds do not stop it. Its wave is five and a half centimeters long, thousands of times larger than a drop in a cloud. But such a wave cannot tell green from red. It tells us whether the ground is smooth or rough.",
+   "cap": "עננים לא עוצרים אותו. הגל שלו באורך 5.5 סנטימטרים, גדול פי אלפים מטיפה של ענן. אבל גל כזה לא מבחין בין ירוק לאדום. הוא מגלה אם השטח חלק או מחוספס."
+  },
+  {
+   "id": "b3",
+   "t": 165.975,
+   "d": 27.415,
+   "off": 0,
+   "file": "b3-en-ef8478-913af1a8-7.wav",
+   "cues": {
+    "water": 166.835,
+    "away": 172.915,
+    "field": 179.445,
+    "corner": 187.665
+   },
+   "say": "Calm water is smooth, like a mirror. The pulse comes at an angle, and jumps away. Almost nothing comes back, so water looks black. A ploughed field is rough: it scatters the wave, and part of it comes back. And the ground with a wall makes a corner: the wave bounces twice, and returns straight to the satellite.",
+   "cap": "מים שקטים חלקים כמו מראה. הפולס מגיע באלכסון, וקופץ הלאה. כמעט שום דבר לא חוזר, ולכן מים נראים שחורים. שדה חרוש מחוספס: הוא מפזר את הגל, וחלק ממנו חוזר. והקרקע עם קיר של בית הן פינה: הגל קופץ פעמיים, וחוזר ישר אל הלוויין."
+  },
+  {
+   "id": "b4",
+   "t": 194.79,
+   "d": 11.305,
+   "off": 0,
+   "file": "b4-en-ef8478-485fdb09-7.wav",
+   "cues": {
+    "city": 195.37,
+    "river": 202.92,
+    "houses": 205.42
+   },
+   "say": "This is Porto Alegre, a city in the south of Brazil, in a radar picture. The river is black, and the houses beside it shine.",
+   "cap": "זו פורטו אלגרה, עיר בדרום ברזיל, בתמונת מכ\"ם. הנהר שחור, והבתים שלידו בוהקים."
+  },
+  {
+   "id": "c1",
+   "t": 211.295,
+   "d": 16.4,
+   "off": 0,
+   "file": "c1-en-ef8478-3744e2ea-7.wav",
+   "cues": {
+    "april": 212.495,
+    "river": 218.695,
+    "closed": 221.825,
+    "people": 225.485
+   },
+   "say": "At the end of April twenty twenty-four, storms stood over this region for days. The river rose over its banks, the airport was closed, and more than a hundred and sixty thousand people had to leave their homes.",
+   "cap": "בסוף אפריל 2024 עמדו מעל האזור הזה סערות, במשך ימים. הנהר עלה על גדותיו, שדה התעופה נסגר, ויותר מ-160 אלף אנשים נאלצו לעזוב את הבית."
+  },
+  {
+   "id": "c2",
+   "t": 228.895,
+   "d": 20.65,
+   "off": 0,
+   "file": "c2-en-ef8478-3e4a78e4-7.wav",
+   "cues": {
+    "where": 233.085,
+    "may": 235.465,
+    "saw": 240.565,
+    "radar": 246.555
+   },
+   "say": "The rescue teams needed one map: where is the water? On the eleventh of May, a satellite with an excellent camera passed above the city, and this is what it saw. On the same day Sentinel One passed too, the European radar satellite. It saw everything.",
+   "cap": "צוותי החילוץ היו צריכים מפה אחת: איפה המים? ב-11 במאי עבר מעל העיר לוויין עם מצלמה מצוינת, וזה מה שהוא ראה. באותו יום עבר גם Sentinel-1, לוויין המכ\"ם האירופי. הוא ראה הכול."
+  },
+  {
+   "id": "c3",
+   "t": 251.145,
+   "d": 21.305,
+   "off": 0,
+   "file": "c3-en-ef8478-835994b8-7.wav",
+   "cues": {
+    "new": 252.185,
+    "before": 257.235,
+    "after": 259.175,
+    "dark": 261.975,
+    "blue": 265.445,
+    "km": 268.605
+   },
+   "say": "To find the new water, we compare two radar pictures: an ordinary day, and the day of the flood. What was bright and turned dark is new water. Here it is, in blue: a hundred and forty-six square kilometers, more than the whole city of Paris.",
+   "cap": "כדי למצוא את המים החדשים, משווים שתי תמונות מכ\"ם: יום רגיל, ויום ההצפה. מה שהיה בהיר ונעשה כהה הוא מים חדשים. הנה הם, בכחול: 146 קילומטרים רבועים, יותר מכל העיר פריז."
+  },
+  {
+   "id": "c4",
+   "t": 277.05,
+   "d": 18.475,
+   "off": 0,
+   "file": "c4-en-ef8478-61d01cd8-7.wav",
+   "cues": {
+    "not": 278.93,
+    "runway": 282.54,
+    "street": 287.01,
+    "person": 293.21
+   },
+   "say": "The map is not perfect. A runway is as smooth as water, so it is black too. And a flooded street between houses shines, because water and a wall make a corner. So a person checks the final map.",
+   "cap": "המפה לא מושלמת. מסלול המראה חלק כמו מים, ולכן גם הוא שחור. ורחוב מוצף בין בתים דווקא בוהק, כי מים וקיר הם פינה. לכן אדם בודק את המפה הסופית."
+  },
+  {
+   "id": "d1",
+   "t": 296.925,
+   "d": 21.6,
+   "off": 0,
+   "file": "d1-en-ef8478-54be1513-7.wav",
+   "cues": {
+    "open": 299.325,
+    "wider": 304.645,
+    "green": 310.015,
+    "ten": 316.895
+   },
+   "say": "One question is still open. In topic two we saw that a longer wave needs a wider opening. The radar wave is a hundred thousand times longer than green light. So to see details of five meters, we would need an antenna almost ten kilometers long.",
+   "cap": "נשארה שאלה אחת. בנושא 2 ראינו שגל ארוך יותר צריך פתח רחב יותר. הגל של המכ\"ם ארוך פי 100 אלף מאור ירוק. לכן, כדי לראות פרטים של 5 מטרים, היינו צריכים אנטנה באורך של כמעט 10 קילומטרים."
+  },
+  {
+   "id": "d2",
+   "t": 320.125,
+   "d": 21.755,
+   "off": 0,
+   "file": "d2-en-ef8478-0fd15c1f-7.wav",
+   "cues": {
+    "along": 322.685,
+    "pulses": 326.365,
+    "join": 332.725,
+    "name": 340.395
+   },
+   "say": "So the satellite builds it by flying. On the way it sends thousands of pulses, and keeps every echo exactly. Then a computer joins them all, as if one giant antenna had heard them together. This is called synthetic aperture radar.",
+   "cap": "לכן הלוויין בונה אותה תוך כדי טיסה. בדרך הוא שולח אלפי פולסים, ושומר כל הד במדויק. אחר כך מחשב מחבר את כולם, כאילו אנטנה ענקית אחת שמעה אותם יחד. זה נקרא מכ\"ם מפתח סינתטי."
+  },
+  {
+   "id": "d3",
+   "t": 344.48,
+   "d": 18.35,
+   "off": 0,
+   "file": "d3-en-ef8478-290e071d-7.wav",
+   "cues": {
+    "ships": 346.16,
+    "blur": 351.83,
+    "apart": 355.52,
+    "six": 361.95
+   },
+   "say": "Here are two small ships, twenty-four meters apart. From one point, they are one blur. After one kilometer of flight, they begin to separate. After almost four kilometers, we see details of six meters.",
+   "cap": "הנה שתי ספינות קטנות, במרחק 24 מטרים זו מזו. מנקודה אחת הן כתם אחד. אחרי קילומטר אחד של טיסה הן מתחילות להיפרד. ואחרי כמעט 4 קילומטרים רואים פרטים של 6 מטרים."
+  },
+  {
+   "id": "d4",
+   "t": 368.03,
+   "d": 14.265,
+   "off": 0,
+   "file": "d4-en-ef8478-2d9a35df-7.wav",
+   "cues": {
+    "none": 369.79,
+    "five": 372.71,
+    "power": 376.04,
+    "color": 381.67
+   },
+   "say": "Our satellite has no radar. Sentinel One is five times heavier, and uses twelve times the power. And the question of our customer, is the field healthy, needs color.",
+   "cap": "ללוויין שלנו אין מכ\"ם. הלוויין Sentinel-1 כבד ממנו פי 5, וצורך פי 12 חשמל. והשאלה של הלקוח שלנו, האם השדה בריא, צריכה צבע."
+  },
+  {
+   "id": "r1",
+   "t": 383.895,
+   "d": 25.91,
+   "off": 0,
+   "file": "r1-en-ef8478-7279040d-7.wav",
+   "cues": {
+    "one": 387.835,
+    "two": 394.245,
+    "three": 400.565,
+    "four": 405.645
+   },
+   "say": "Let us go over it once more. One: what is hot shines by itself, and short infrared passes through smoke. Two: radar brings its own wave, and sees through clouds, at night. Three: what was bright and turned dark is new water. Four: the flight itself builds a giant antenna.",
+   "cap": "נסכם. הראשון: מה שחם זורח לבד, ותת-אדום קצר עובר דרך עשן. השני: מכ\"ם מביא גל משלו, ורואה דרך עננים, בלילה. השלישי: מה שהיה בהיר ונעשה כהה הוא מים חדשים. הרביעי: הטיסה עצמה בונה אנטנה ענקית."
+  },
+  {
+   "id": "r2",
+   "t": 411.205,
+   "d": 20.715,
+   "off": 0,
+   "file": "r2-en-ef8478-1690bda5-7.wav",
+   "cues": {
+    "turn": 412.745,
+    "sim": 414.885,
+    "guess": 421.125,
+    "double": 426.825
+   },
+   "say": "And now it is your turn. In the first demonstration, you find the fire under the smoke. But first, guess. One pixel is twenty by twenty meters. How much of it must burn to double its light: a third of a square meter, ten, or a hundred?",
+   "cap": "ועכשיו תורכם. בהדגמה הראשונה מגלים את האש שמתחת לעשן. אבל קודם נחשו. פיקסל אחד הוא 20 על 20 מטרים. כמה ממנו צריך לבעור כדי להכפיל את האור שלו: שליש מטר רבוע, עשרה או מאה?"
+  }
+ ],
+ "caps": [
+  [
+   0.62,
+   3.338,
+   [
+    "נושא 6: לראות בלי שמש."
+   ]
+  ],
+  [
+   3.338,
+   7.241,
+   [
+    "עד עכשיו המצלמה שלנו הייתה צריכה"
+   ]
+  ],
+  [
+   7.241,
+   9.901,
+   [
+    "אור שמש ושמיים נקיים."
+   ]
+  ],
+  [
+   9.901,
+   15.492,
+   [
+    "אבל שריפות בוערות גם בלילה, והצפות באות עם עננים."
+   ]
+  ],
+  [
+   15.492,
+   21.85,
+   [
+    "אז איך לוויין יכול לצלם עיר מוצפת דרך עננים, בלילה?"
+   ]
+  ],
+  [
+   22.62,
+   25.755,
+   [
+    "בסרטון ארבעה חלקים."
+   ]
+  ],
+  [
+   25.755,
+   29.893,
+   [
+    "הראשון: אש, שמאירה לבד."
+   ]
+  ],
+  [
+   29.893,
+   34.336,
+   [
+    "השני: מכ\"ם, לוויין שמביא איתו את האור שלו."
+   ]
+  ],
+  [
+   34.336,
+   39.089,
+   [
+    "השלישי: מפה של הצפה אמיתית, מתחת לעננים."
+   ]
+  ],
+  [
+   39.089,
+   44.355,
+   [
+    "והאחרון: איך ללוויין יש אנטנה באורך של קילומטרים."
+   ]
+  ],
+  [
+   44.925,
+   50.806,
+   [
+    "זו שריפת יער בקליפורניה, בצילום מהחלל."
+   ]
+  ],
+  [
+   50.806,
+   53.375,
+   [
+    "העין רואה רק עשן."
+   ]
+  ],
+  [
+   53.375,
+   58.807,
+   [
+    "גרגר של עשן קטן בערך כמו גל של אור שהעין רואה."
+   ]
+  ],
+  [
+   58.807,
+   62.906,
+   [
+    "לכן האור ניתז מהגרגרים לכל הכיוונים,"
+   ]
+  ],
+  [
+   62.906,
+   65.315,
+   [
+    "והעשן מסתיר הכול."
+   ]
+  ],
+  [
+   65.785,
+   69.615,
+   [
+    "לתת-אדום הקצר, שהכרנו בנושא 1,"
+   ]
+  ],
+  [
+   69.615,
+   73.453,
+   [
+    "יש גלים ארוכים פי כמה מגרגר של עשן."
+   ]
+  ],
+  [
+   73.453,
+   77.907,
+   [
+    "הם עוברים כמעט כאילו העשן לא שם."
+   ]
+  ],
+  [
+   77.907,
+   83.912,
+   [
+    "זו אותה שריפה, באותו רגע, בתת-אדום קצר."
+   ]
+  ],
+  [
+   83.912,
+   86.86,
+   [
+    "ועכשיו רואים איפה היא בוערת."
+   ]
+  ],
+  [
+   88.03,
+   93.174,
+   [
+    "לאש יש עוד יתרון: היא לא צריכה שמש."
+   ]
+  ],
+  [
+   93.174,
+   99.485,
+   [
+    "בפרק 5 ראינו שכל דבר חם זורח, וככל שהוא חם יותר,"
+   ]
+  ],
+  [
+   99.485,
+   102.045,
+   [
+    "הגלים שלו קצרים יותר."
+   ]
+  ],
+  [
+   102.045,
+   107.466,
+   [
+    "להבה זורחת חזק בדיוק שם, בתת-אדום הקצר."
+   ]
+  ],
+  [
+   107.466,
+   113.07,
+   [
+    "לכן גם אש קטנה בהרבה מפיקסל אחד בולטת, ביום ובלילה."
+   ]
+  ],
+  [
+   117.44,
+   121.172,
+   [
+    "אבל ענן עבה עוצר גם את האור הזה."
+   ]
+  ],
+  [
+   121.172,
+   124.883,
+   [
+    "לכן בשביל עיר מוצפת צריך מכ\"ם."
+   ]
+  ],
+  [
+   124.883,
+   128.221,
+   [
+    "מצלמה מחכה לאור מהשמש."
+   ]
+  ],
+  [
+   128.221,
+   131.417,
+   [
+    "לוויין מכ\"ם מביא אור משלו:"
+   ]
+  ],
+  [
+   131.417,
+   136.96,
+   [
+    "הוא שולח פולס קצר של גלי רדיו, ומקשיב להד."
+   ]
+  ],
+  [
+   136.96,
+   139.932,
+   [
+    "זה נקרא חיישן פעיל."
+   ]
+  ],
+  [
+   139.932,
+   144.57,
+   [
+    "הוא עובד בחצות בדיוק כמו בצהריים."
+   ]
+  ],
+  [
+   145.54,
+   149.131,
+   [
+    "עננים לא עוצרים אותו."
+   ]
+  ],
+  [
+   149.131,
+   153.054,
+   [
+    "הגל שלו באורך 5.5 סנטימטרים,"
+   ]
+  ],
+  [
+   153.054,
+   156.976,
+   [
+    "גדול פי אלפים מטיפה של ענן."
+   ]
+  ],
+  [
+   156.976,
+   161.021,
+   [
+    "אבל גל כזה לא מבחין בין ירוק לאדום."
+   ]
+  ],
+  [
+   161.021,
+   165.125,
+   [
+    "הוא מגלה אם השטח חלק או מחוספס."
+   ]
+  ],
+  [
+   165.895,
+   169.216,
+   [
+    "מים שקטים חלקים כמו מראה."
+   ]
+  ],
+  [
+   169.216,
+   173.597,
+   [
+    "הפולס מגיע באלכסון, וקופץ הלאה."
+   ]
+  ],
+  [
+   173.597,
+   178.494,
+   [
+    "כמעט שום דבר לא חוזר, ולכן מים נראים שחורים."
+   ]
+  ],
+  [
+   178.494,
+   184.676,
+   [
+    "שדה חרוש מחוספס: הוא מפזר את הגל, וחלק ממנו חוזר."
+   ]
+  ],
+  [
+   184.676,
+   190.638,
+   [
+    "והקרקע עם קיר של בית הן פינה: הגל קופץ פעמיים,"
+   ]
+  ],
+  [
+   190.638,
+   193.74,
+   [
+    "וחוזר ישר אל הלוויין."
+   ]
+  ],
+  [
+   194.71,
+   202.211,
+   [
+    "זו פורטו אלגרה, עיר בדרום ברזיל, בתמונת מכ\"ם."
+   ]
+  ],
+  [
+   202.211,
+   206.445,
+   [
+    "הנהר שחור, והבתים שלידו בוהקים."
+   ]
+  ],
+  [
+   211.215,
+   218.147,
+   [
+    "בסוף אפריל 2024 עמדו מעל האזור הזה סערות, במשך ימים."
+   ]
+  ],
+  [
+   218.147,
+   222.91,
+   [
+    "הנהר עלה על גדותיו, שדה התעופה נסגר,"
+   ]
+  ],
+  [
+   222.91,
+   228.045,
+   [
+    "ויותר מ-160 אלף אנשים נאלצו לעזוב את הבית."
+   ]
+  ],
+  [
+   228.815,
+   234.52,
+   [
+    "צוותי החילוץ היו צריכים מפה אחת: איפה המים?"
+   ]
+  ],
+  [
+   234.52,
+   240.598,
+   [
+    "ב-11 במאי עבר מעל העיר לוויין עם מצלמה מצוינת,"
+   ]
+  ],
+  [
+   240.598,
+   242.519,
+   [
+    "וזה מה שהוא ראה."
+   ]
+  ],
+  [
+   242.519,
+   248.125,
+   [
+    "באותו יום עבר גם Sentinel-1, לוויין המכ\"ם האירופי."
+   ]
+  ],
+  [
+   248.125,
+   249.895,
+   [
+    "הוא ראה הכול."
+   ]
+  ],
+  [
+   251.065,
+   256.734,
+   [
+    "כדי למצוא את המים החדשים, משווים שתי תמונות מכ\"ם:"
+   ]
+  ],
+  [
+   256.734,
+   259.957,
+   [
+    "יום רגיל, ויום ההצפה."
+   ]
+  ],
+  [
+   259.957,
+   264.465,
+   [
+    "מה שהיה בהיר ונעשה כהה הוא מים חדשים."
+   ]
+  ],
+  [
+   264.465,
+   270.447,
+   [
+    "הנה הם, בכחול: 146 קילומטרים רבועים,"
+   ]
+  ],
+  [
+   270.447,
+   272.8,
+   [
+    "יותר מכל העיר פריז."
+   ]
+  ],
+  [
+   276.97,
+   280.01,
+   [
+    "המפה לא מושלמת."
+   ]
+  ],
+  [
+   280.01,
+   285.615,
+   [
+    "מסלול המראה חלק כמו מים, ולכן גם הוא שחור."
+   ]
+  ],
+  [
+   285.615,
+   292.726,
+   [
+    "ורחוב מוצף בין בתים דווקא בוהק, כי מים וקיר הם פינה."
+   ]
+  ],
+  [
+   292.726,
+   295.875,
+   [
+    "לכן אדם בודק את המפה הסופית."
+   ]
+  ],
+  [
+   296.845,
+   300.005,
+   [
+    "נשארה שאלה אחת."
+   ]
+  ],
+  [
+   300.005,
+   306.08,
+   [
+    "בנושא 2 ראינו שגל ארוך יותר צריך פתח רחב יותר."
+   ]
+  ],
+  [
+   306.08,
+   311.007,
+   [
+    "הגל של המכ\"ם ארוך פי 100 אלף מאור ירוק."
+   ]
+  ],
+  [
+   311.007,
+   313.956,
+   [
+    "לכן, כדי לראות פרטים של 5 מטרים,"
+   ]
+  ],
+  [
+   313.956,
+   318.875,
+   [
+    "היינו צריכים אנטנה באורך של כמעט 10 קילומטרים."
+   ]
+  ],
+  [
+   320.045,
+   324.278,
+   [
+    "לכן הלוויין בונה אותה תוך כדי טיסה."
+   ]
+  ],
+  [
+   324.278,
+   330.896,
+   [
+    "בדרך הוא שולח אלפי פולסים, ושומר כל הד במדויק."
+   ]
+  ],
+  [
+   330.896,
+   334.312,
+   [
+    "אחר כך מחשב מחבר את כולם,"
+   ]
+  ],
+  [
+   334.312,
+   338.425,
+   [
+    "כאילו אנטנה ענקית אחת שמעה אותם יחד."
+   ]
+  ],
+  [
+   338.425,
+   342.23,
+   [
+    "זה נקרא מכ\"ם מפתח סינתטי."
+   ]
+  ],
+  [
+   344.4,
+   350.305,
+   [
+    "הנה שתי ספינות קטנות, במרחק 24 מטרים זו מזו."
+   ]
+  ],
+  [
+   350.305,
+   352.747,
+   [
+    "מנקודה אחת הן כתם אחד."
+   ]
+  ],
+  [
+   352.747,
+   357.464,
+   [
+    "אחרי קילומטר אחד של טיסה הן מתחילות להיפרד."
+   ]
+  ],
+  [
+   357.464,
+   363.18,
+   [
+    "ואחרי כמעט 4 קילומטרים רואים פרטים של 6 מטרים."
+   ]
+  ],
+  [
+   367.95,
+   370.311,
+   [
+    "ללוויין שלנו אין מכ\"ם."
+   ]
+  ],
+  [
+   370.311,
+   376.764,
+   [
+    "הלוויין Sentinel-1 כבד ממנו פי 5, וצורך פי 12 חשמל."
+   ]
+  ],
+  [
+   376.764,
+   382.645,
+   [
+    "והשאלה של הלקוח שלנו, האם השדה בריא, צריכה צבע."
+   ]
+  ],
+  [
+   383.815,
+   387.878,
+   [
+    "נסכם."
+   ]
+  ],
+  [
+   387.878,
+   394.294,
+   [
+    "הראשון: מה שחם זורח לבד, ותת-אדום קצר עובר דרך עשן."
+   ]
+  ],
+  [
+   394.294,
+   400.595,
+   [
+    "השני: מכ\"ם מביא גל משלו, ורואה דרך עננים, בלילה."
+   ]
+  ],
+  [
+   400.595,
+   405.677,
+   [
+    "השלישי: מה שהיה בהיר ונעשה כהה הוא מים חדשים."
+   ]
+  ],
+  [
+   405.677,
+   410.155,
+   [
+    "הרביעי: הטיסה עצמה בונה אנטנה ענקית."
+   ]
+  ],
+  [
+   411.125,
+   413.888,
+   [
+    "ועכשיו תורכם."
+   ]
+  ],
+  [
+   413.888,
+   419.856,
+   [
+    "בהדגמה הראשונה מגלים את האש שמתחת לעשן."
+   ]
+  ],
+  [
+   419.856,
+   421.71,
+   [
+    "אבל קודם נחשו."
+   ]
+  ],
+  [
+   421.71,
+   424.56,
+   [
+    "פיקסל אחד הוא 20 על 20 מטרים."
+   ]
+  ],
+  [
+   424.56,
+   428.974,
+   [
+    "כמה ממנו צריך לבעור כדי להכפיל את האור שלו:"
+   ]
+  ],
+  [
+   428.974,
+   432.27,
+   [
+    "שליש מטר רבוע, עשרה או מאה?"
+   ]
+  ]
+ ],
+ "clips": {
+  "night76": 330,
+  "day76": 330,
+  "flame76": 276,
+  "dish76": 540
+ }
+}

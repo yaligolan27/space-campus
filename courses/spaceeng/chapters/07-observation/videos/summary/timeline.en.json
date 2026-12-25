@@ -1,0 +1,590 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "screen": "he",
+ "duration": 245.855,
+ "voice": "VoxCPM2 (OpenBMB, Apache-2.0), a narrator made from a description in words",
+ "rows": [
+  {
+   "id": "s0",
+   "t": 0.7,
+   "d": 30.135,
+   "off": 0,
+   "file": "s0-en-5c6fcb-86aa195c-7.wav",
+   "cues": {
+    "q1": 10.677,
+    "q2": 14.12,
+    "isle": 23.116,
+    "whole": 29.174
+   },
+   "say": "This is the end of chapter seven, and of the whole course. At the beginning of the chapter we asked two questions. What does a satellite see from space? And what decides how small a thing it can see? Now we can put the answers together. Then we will go back to the island that was found from space. And at the end, we will look once more at the satellite we have built.",
+   "cap": "הגענו לסוף פרק 7, ולסוף הקורס. בתחילת הפרק שאלנו שתי שאלות. מה לוויין רואה מהחלל? ומה קובע כמה פרטים הוא יכול לראות? עכשיו אפשר לחבר את התשובות. אחר כך נחזור אל האי שהתגלה מהחלל. ובסוף נסתכל עוד פעם אחת על הלוויין שבנינו."
+  },
+  {
+   "id": "a1",
+   "t": 31.835,
+   "d": 28.125,
+   "off": 0,
+   "file": "a1-en-5c6fcb-fb3fcdb0-7.wav",
+   "cues": {
+    "ground": 38.373,
+    "pixels": 41.977,
+    "colors": 43.992,
+    "eyes": 52.256,
+    "alike": 56.706,
+    "sat": 58.967
+   },
+   "say": "Let's start with the first question. A satellite sees light that came back from the ground. Its camera divides the ground into pixels, and the light into colours. Every material sends the colours back in its own way, and much of the difference is in a colour that our eyes cannot see. So a pond and a field look the same to us, but not to the satellite.",
+   "cap": "נתחיל בשאלה הראשונה. לוויין רואה אור שחזר מהקרקע. המצלמה שלו מחלקת את הקרקע לפיקסלים, ואת האור לצבעים. כל חומר מחזיר את הצבעים בדרך משלו, וחלק גדול מההבדל נמצא בצבע שהעין לא רואה. לכן בריכה ושדה נראים לנו אותו דבר, אבל לא ללוויין."
+  },
+  {
+   "id": "a2",
+   "t": 61.36,
+   "d": 29.555,
+   "off": 0,
+   "file": "a2-en-5c6fcb-7795a0ad-7.wav",
+   "cues": {
+    "smear": 68.98,
+    "mix": 71.203,
+    "hide": 74.75,
+    "drag": 79.741,
+    "weak": 82.633
+   },
+   "say": "And how small a thing can it see? Four things compete. The mirror is small, so it smears the light. The pixel mixes everything that is inside it. The noise hides small differences. And when the satellite turns a little, it drags the picture sideways. The weakest of the four decides. So if we improve only one of them, we pay a lot, and gain almost nothing.",
+   "cap": "וכמה פרטים הוא רואה? ארבעה דברים מתחרים על התשובה. המראה קטנה, ולכן היא מורחת את האור. הפיקסל מערבב את כל מה שבתוכו. הרעש מסתיר הבדלים קטנים. וכשהלוויין מסתובב קצת, התמונה נמרחת הצידה. החלש מבין הארבעה קובע. לכן מי שמשפר רק אחד מהם משלם הרבה, ולא מרוויח כמעט כלום."
+  },
+  {
+   "id": "b1",
+   "t": 95.715,
+   "d": 19.77,
+   "off": 0,
+   "file": "b1-en-5c6fcb-4756be6f-7.wav",
+   "cues": {
+    "isle": 97.955,
+    "eighty": 100.855,
+    "rock": 102.795,
+    "diff": 111.335,
+    "sea": 114.895
+   },
+   "say": "Now back to Betty Fleming's island. One pixel of that picture was eighty metres wide, and the rock was only twenty-five by forty-five. So how was it found? Not because it was big, but because it was different: a bright rock, in an almost black sea.",
+   "cap": "עכשיו נחזור לאי של Betty Fleming. רוחבו של פיקסל אחד בתמונה ההיא היה 80 מטרים, והסלע היה רק 25 על 45. אז איך הוא התגלה? לא כי היה גדול, אלא כי היה שונה: סלע בהיר, בתוך ים כמעט שחור."
+  },
+  {
+   "id": "b2",
+   "t": 116.885,
+   "d": 13.705,
+   "off": 0,
+   "file": "b2-en-5c6fcb-f265fdf1-7.wav",
+   "cues": {
+    "smoke": 119.807,
+    "clouds": 121.703,
+    "ask": 125.064,
+    "big": 129.57
+   },
+   "say": "The same idea finds a fire under smoke, and water under clouds. First we ask how a thing is different from everything around it. Only then do we ask how big it is.",
+   "cap": "אותו רעיון מגלה אש מתחת לעשן, ומים מתחת לעננים. קודם שואלים במה הדבר שונה מכל מה שסביבו. ורק אחר כך שואלים כמה הוא גדול."
+  },
+  {
+   "id": "b3",
+   "t": 135.59,
+   "d": 19.48,
+   "off": 0,
+   "file": "b3-en-5c6fcb-3889cfa8-7.wav",
+   "cues": {
+    "air": 140.816,
+    "wait": 146.395,
+    "night": 151.074
+   },
+   "say": "And some things are not up to us. The air adds light of its own, so we take it away. Clouds cover the ground, so we come back again and again. And at night we have to bring our own wave. But that is already another satellite.",
+   "cap": "ויש דברים שלא תלויים בנו. האוויר מוסיף אור משלו, ולכן מחסירים אותו. עננים מכסים את הקרקע, ולכן חוזרים שוב ושוב. ובלילה צריך להביא גל משלנו. אבל זה כבר לוויין אחר."
+  },
+  {
+   "id": "c1",
+   "t": 156.67,
+   "d": 28.085,
+   "off": 0,
+   "file": "c1-en-5c6fcb-111a6dbb-7.wav",
+   "cues": {
+    "customer": 159.86,
+    "sat": 163.392,
+    "height": 167.893,
+    "pixel": 171.934,
+    "bits": 176.561,
+    "tx": 181.268
+   },
+   "say": "Seven chapters ago, all we had was a customer with fields. Today we have a whole satellite, and every choice in it leans on another. The height of the orbit decided the size of a pixel. The pixel decided how many bits there are in a picture. The bits decided how strong the transmitter must be. And the transmitter decided how much heat has to get out.",
+   "cap": "לפני שבעה פרקים היה לנו רק לקוח עם שדות. היום יש לנו לוויין שלם, וכל החלטה בו נשענת על אחרת. גובה המסלול קבע מה גודל הפיקסל. הפיקסל קבע כמה ביטים יש בתמונה. הביטים קבעו כמה חזק המשדר צריך להיות. והמשדר קבע כמה חום צריך להוציא."
+  },
+  {
+   "id": "c2",
+   "t": 186.155,
+   "d": 8.55,
+   "off": 0,
+   "file": "c2-en-5c6fcb-9dc40244-7.wav",
+   "cues": {
+    "eng": 187.318,
+    "part": 191.392,
+    "works": 193.945
+   },
+   "say": "This is space engineering. You do not choose the best of every part. You build a whole that works.",
+   "cap": "זו הנדסת חלל. לא בוחרים את כל חלק הכי טוב לבדו. בונים שלם שעובד."
+  },
+  {
+   "id": "c3",
+   "t": 199.705,
+   "d": 23.32,
+   "off": 0,
+   "file": "c3-en-5c6fcb-d7e128c7-7.wav",
+   "cues": {
+    "ask": 203.636,
+    "q1": 206.291,
+    "q2": 207.835,
+    "q3": 210.099,
+    "q4": 213.483,
+    "q5": 215.049,
+    "q6": 217.22,
+    "q7": 219.33,
+    "end": 222.245
+   },
+   "say": "So take any satellite you read about, and ask it seven questions. Where does it fly? What pushes it? Where does its electricity come from? Which way does it face? How hot is it? How does it talk? And what does it see? Now you will understand the answers.",
+   "cap": "קחו כל לוויין שתקראו עליו, ושאלו אותו שבע שאלות. איפה הוא טס? מה דוחף אותו? מאיפה החשמל שלו? לאן הוא פונה? כמה חם לו? איך הוא מדבר? ומה הוא רואה? עכשיו תבינו גם את התשובות."
+  },
+  {
+   "id": "r2",
+   "t": 224.825,
+   "d": 19.03,
+   "off": 0,
+   "file": "r2-en-5c6fcb-bfacbc3a-7.wav",
+   "cues": {
+    "you": 226.267,
+    "map": 229.816,
+    "want": 233.914,
+    "trees": 238.568,
+    "give": 242.511
+   },
+   "say": "And now it is your turn. First, connect the concept map of the chapter. Then our customer has a new request: a picture that is twice as sharp, to see the rows of trees in an orchard. What will you have to give up for it?",
+   "cap": "ועכשיו תורכם. קודם חברו את מפת המושגים של הפרק. אחר כך ללקוח שלנו יש בקשה חדשה: תמונה חדה פי שניים, כדי לראות שורות של עצים בפרדס. על מה תצטרכו לוותר בשבילה?"
+  }
+ ],
+ "caps": [
+  [
+   0.62,
+   5.862,
+   [
+    "הגענו לסוף פרק 7, ולסוף הקורס."
+   ]
+  ],
+  [
+   5.862,
+   10.753,
+   [
+    "בתחילת הפרק שאלנו שתי שאלות."
+   ]
+  ],
+  [
+   10.753,
+   14.154,
+   [
+    "מה לוויין רואה מהחלל?"
+   ]
+  ],
+  [
+   14.154,
+   18.139,
+   [
+    "ומה קובע כמה פרטים הוא יכול לראות?"
+   ]
+  ],
+  [
+   18.139,
+   21.328,
+   [
+    "עכשיו אפשר לחבר את התשובות."
+   ]
+  ],
+  [
+   21.328,
+   25.594,
+   [
+    "אחר כך נחזור אל האי שהתגלה מהחלל."
+   ]
+  ],
+  [
+   25.594,
+   31.185,
+   [
+    "ובסוף נסתכל עוד פעם אחת על הלוויין שבנינו."
+   ]
+  ],
+  [
+   31.755,
+   35.104,
+   [
+    "נתחיל בשאלה הראשונה."
+   ]
+  ],
+  [
+   35.104,
+   39.247,
+   [
+    "לוויין רואה אור שחזר מהקרקע."
+   ]
+  ],
+  [
+   39.247,
+   44.975,
+   [
+    "המצלמה שלו מחלקת את הקרקע לפיקסלים, ואת האור לצבעים."
+   ]
+  ],
+  [
+   44.975,
+   49.107,
+   [
+    "כל חומר מחזיר את הצבעים בדרך משלו,"
+   ]
+  ],
+  [
+   49.107,
+   53.956,
+   [
+    "וחלק גדול מההבדל נמצא בצבע שהעין לא רואה."
+   ]
+  ],
+  [
+   53.956,
+   60.31,
+   [
+    "לכן בריכה ושדה נראים לנו אותו דבר, אבל לא ללוויין."
+   ]
+  ],
+  [
+   61.28,
+   63.534,
+   [
+    "וכמה פרטים הוא רואה?"
+   ]
+  ],
+  [
+   63.534,
+   66.754,
+   [
+    "ארבעה דברים מתחרים על התשובה."
+   ]
+  ],
+  [
+   66.754,
+   70.517,
+   [
+    "המראה קטנה, ולכן היא מורחת את האור."
+   ]
+  ],
+  [
+   70.517,
+   74.163,
+   [
+    "הפיקסל מערבב את כל מה שבתוכו."
+   ]
+  ],
+  [
+   74.163,
+   77.107,
+   [
+    "הרעש מסתיר הבדלים קטנים."
+   ]
+  ],
+  [
+   77.107,
+   82.657,
+   [
+    "וכשהלוויין מסתובב קצת, התמונה נמרחת הצידה."
+   ]
+  ],
+  [
+   82.657,
+   85.038,
+   [
+    "החלש מבין הארבעה קובע."
+   ]
+  ],
+  [
+   85.038,
+   88.661,
+   [
+    "לכן מי שמשפר רק אחד מהם משלם הרבה,"
+   ]
+  ],
+  [
+   88.661,
+   91.265,
+   [
+    "ולא מרוויח כמעט כלום."
+   ]
+  ],
+  [
+   95.635,
+   99.045,
+   [
+    "עכשיו נחזור לאי של Betty Fleming."
+   ]
+  ],
+  [
+   99.045,
+   102.841,
+   [
+    "רוחבו של פיקסל אחד בתמונה ההיא היה 80 מטרים,"
+   ]
+  ],
+  [
+   102.841,
+   105.729,
+   [
+    "והסלע היה רק 25 על 45."
+   ]
+  ],
+  [
+   105.729,
+   107.99,
+   [
+    "אז איך הוא התגלה?"
+   ]
+  ],
+  [
+   107.99,
+   114.137,
+   [
+    "לא כי היה גדול, אלא כי היה שונה: סלע בהיר,"
+   ]
+  ],
+  [
+   114.137,
+   115.835,
+   [
+    "בתוך ים כמעט שחור."
+   ]
+  ],
+  [
+   116.805,
+   122.666,
+   [
+    "אותו רעיון מגלה אש מתחת לעשן, ומים מתחת לעננים."
+   ]
+  ],
+  [
+   122.666,
+   127.041,
+   [
+    "קודם שואלים במה הדבר שונה מכל מה שסביבו."
+   ]
+  ],
+  [
+   127.041,
+   130.94,
+   [
+    "ורק אחר כך שואלים כמה הוא גדול."
+   ]
+  ],
+  [
+   135.51,
+   138.745,
+   [
+    "ויש דברים שלא תלויים בנו."
+   ]
+  ],
+  [
+   138.745,
+   143.525,
+   [
+    "האוויר מוסיף אור משלו, ולכן מחסירים אותו."
+   ]
+  ],
+  [
+   143.525,
+   148.721,
+   [
+    "עננים מכסים את הקרקע, ולכן חוזרים שוב ושוב."
+   ]
+  ],
+  [
+   148.721,
+   152.326,
+   [
+    "ובלילה צריך להביא גל משלנו."
+   ]
+  ],
+  [
+   152.326,
+   155.42,
+   [
+    "אבל זה כבר לוויין אחר."
+   ]
+  ],
+  [
+   156.59,
+   161.818,
+   [
+    "לפני שבעה פרקים היה לנו רק לקוח עם שדות."
+   ]
+  ],
+  [
+   161.818,
+   167.939,
+   [
+    "היום יש לנו לוויין שלם, וכל החלטה בו נשענת על אחרת."
+   ]
+  ],
+  [
+   167.939,
+   171.999,
+   [
+    "גובה המסלול קבע מה גודל הפיקסל."
+   ]
+  ],
+  [
+   171.999,
+   176.605,
+   [
+    "הפיקסל קבע כמה ביטים יש בתמונה."
+   ]
+  ],
+  [
+   176.605,
+   181.297,
+   [
+    "הביטים קבעו כמה חזק המשדר צריך להיות."
+   ]
+  ],
+  [
+   181.297,
+   185.105,
+   [
+    "והמשדר קבע כמה חום צריך להוציא."
+   ]
+  ],
+  [
+   186.075,
+   189.275,
+   [
+    "זו הנדסת חלל."
+   ]
+  ],
+  [
+   189.275,
+   193.124,
+   [
+    "לא בוחרים את כל חלק הכי טוב לבדו."
+   ]
+  ],
+  [
+   193.124,
+   195.055,
+   [
+    "בונים שלם שעובד."
+   ]
+  ],
+  [
+   199.625,
+   205.149,
+   [
+    "קחו כל לוויין שתקראו עליו, ושאלו אותו שבע שאלות."
+   ]
+  ],
+  [
+   205.149,
+   207.314,
+   [
+    "איפה הוא טס?"
+   ]
+  ],
+  [
+   207.314,
+   209.353,
+   [
+    "מה דוחף אותו?"
+   ]
+  ],
+  [
+   209.353,
+   212.156,
+   [
+    "מאיפה החשמל שלו?"
+   ]
+  ],
+  [
+   212.156,
+   214.499,
+   [
+    "לאן הוא פונה?"
+   ]
+  ],
+  [
+   214.499,
+   216.127,
+   [
+    "כמה חם לו?"
+   ]
+  ],
+  [
+   216.127,
+   218.195,
+   [
+    "איך הוא מדבר?"
+   ]
+  ],
+  [
+   218.195,
+   220.1,
+   [
+    "ומה הוא רואה?"
+   ]
+  ],
+  [
+   220.1,
+   223.375,
+   [
+    "עכשיו תבינו גם את התשובות."
+   ]
+  ],
+  [
+   224.745,
+   227.607,
+   [
+    "ועכשיו תורכם."
+   ]
+  ],
+  [
+   227.607,
+   232.956,
+   [
+    "קודם חברו את מפת המושגים של הפרק."
+   ]
+  ],
+  [
+   232.956,
+   237.726,
+   [
+    "אחר כך ללקוח שלנו יש בקשה חדשה: תמונה חדה פי שניים,"
+   ]
+  ],
+  [
+   237.726,
+   241.039,
+   [
+    "כדי לראות שורות של עצים בפרדס."
+   ]
+  ],
+  [
+   241.039,
+   244.205,
+   [
+    "על מה תצטרכו לוותר בשבילה?"
+   ]
+  ]
+ ],
+ "clips": {
+  "city7s": 345,
+  "dawn7s": 402
+ }
+}

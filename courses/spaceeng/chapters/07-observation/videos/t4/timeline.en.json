@@ -1,0 +1,944 @@
+{
+ "fps": 30,
+ "w": 1280,
+ "h": 720,
+ "lang": "en",
+ "screen": "he",
+ "duration": 425.82,
+ "voice": "VoxCPM2 (OpenBMB, Apache-2.0), a narrator made from a description in words",
+ "rows": [
+  {
+   "id": "s0",
+   "t": 0.7,
+   "d": 20.77,
+   "off": 0,
+   "file": "s0-en-ef8478-2788614f-7.wav",
+   "cues": {
+    "air": 2.892,
+    "between": 9.267,
+    "hides": 14.241,
+    "month": 18.185
+   },
+   "say": "Topic four: the air on the way. Our camera passes right above the field. But there is air between them. It adds light of its own, and some days it hides the field. So on how many days in a month does the satellite really see the field?",
+   "cap": "נושא 4: האוויר שבדרך. המצלמה שלנו עוברת בדיוק מעל השדה. אבל ביניהם יש אוויר. הוא מוסיף אור משלו, ויש ימים שבהם הוא מסתיר את השדה. אז בכמה ימים בחודש הלוויין באמת רואה את השדה?"
+  },
+  {
+   "id": "s1",
+   "t": 22.47,
+   "d": 20.485,
+   "off": 0,
+   "file": "s1-en-ef8478-a85079d4-7.wav",
+   "cues": {
+    "one": 25.73,
+    "two": 29.28,
+    "three": 34.65,
+    "four": 38.8
+   },
+   "say": "There are four parts. One: light that never touched the field. Two: how many days in a month have no clouds. Three: measuring height with a shadow. Four: the same field, in a different light.",
+   "cap": "יש ארבעה חלקים. הראשון: אור שלא היה בשדה. השני: כמה ימים בחודש אין עננים. השלישי: למדוד גובה בעזרת הצל. הרביעי: אותו שדה, אור אחר."
+  },
+  {
+   "id": "a1",
+   "t": 44.155,
+   "d": 26.245,
+   "off": 0,
+   "file": "a1-en-ef8478-3a5d10d9-7.wav",
+   "cues": {
+    "twice": 46.515,
+    "scatter": 55.815,
+    "blue": 59.725,
+    "sky": 65.925,
+    "name": 68.785
+   },
+   "say": "Light goes through the air twice: down from the Sun to the field, and up from the field to the camera. On the way, the molecules of the air scatter part of it in all directions. Blue light is scattered nine times more than near infrared. That is why the sky is blue. This is called Rayleigh scattering.",
+   "cap": "האור עובר דרך האוויר פעמיים: למטה, מהשמש אל השדה, ולמעלה, מהשדה אל המצלמה. המולקולות של האוויר מפזרות חלק ממנו בדרך, לכל הכיוונים. אור כחול מתפזר פי 9 יותר מתת-אדום קרוב. לכן השמיים כחולים. לזה קוראים פיזור ריילי."
+  },
+  {
+   "id": "a2",
+   "t": 73.0,
+   "d": 21.395,
+   "off": 0,
+   "file": "a2-en-ef8478-c2cb597c-7.wav",
+   "cues": {
+    "same": 75.639,
+    "up": 79.963,
+    "ground": 83.562,
+    "most": 87.245,
+    "air": 93.774
+   },
+   "say": "The camera sees the field through that same blue sky. So part of the scattered light goes straight up into the camera, without ever touching the ground. Even with a little haze, eighty-three percent of the blue light in this pixel is not from the field. It is from the air.",
+   "cap": "המצלמה רואה את השדה דרך אותם שמיים כחולים. לכן חלק מהאור שהתפזר עולה ישר אליה, בלי שנגע אי פעם בקרקע. אפילו כשיש רק מעט אובך, 83 אחוזים מהאור הכחול בפיקסל הזה לא באים מהשדה. הם באים מהאוויר."
+  },
+  {
+   "id": "a3",
+   "t": 95.595,
+   "d": 24.615,
+   "off": 0,
+   "file": "a3-en-ef8478-8c8020ee-7.wav",
+   "cues": {
+    "day": 98.055,
+    "dust": 101.595,
+    "high": 108.555,
+    "low": 114.013,
+    "sick": 119.375
+   },
+   "say": "This light changes from day to day, because the air also carries dust, smoke and sea salt. This field is healthy: its vegetation index is zero point nine two. But through this air, the camera measures zero point eight three. So on a hazy day, a healthy field seems sick.",
+   "cap": "האור הזה משתנה מיום ליום, כי באוויר יש גם אבק, עשן ומלח מהים. השדה הזה בריא: מדד הצמחייה שלו הוא 0.92. אבל דרך האוויר הזה, המצלמה מודדת 0.83. לכן ביום מאובך, שדה בריא נראה חולה."
+  },
+  {
+   "id": "a4",
+   "t": 121.21,
+   "d": 27.42,
+   "off": 0,
+   "file": "a4-en-ef8478-b9cc9eb5-7.wav",
+   "cues": {
+    "away": 125.87,
+    "dark": 129.289,
+    "there": 137.165,
+    "name": 143.284,
+    "back": 146.658
+   },
+   "say": "So before we calculate anything, we take the air away. To know how much, we look for the darkest place in the picture, like a deep lake. It should be almost black, so the light that we measure there belongs to the air. We subtract it from every pixel. This is called atmospheric correction, and it brings the index back close to the truth.",
+   "cap": "לכן, לפני שמחשבים משהו, מורידים את האוויר. כדי לדעת כמה, מחפשים בתמונה את המקום הכי כהה, למשל אגם עמוק. הוא אמור להיות כמעט שחור, ולכן האור שנמדד שם הוא של האוויר. מחסירים אותו מכל הפיקסלים. לזה קוראים תיקון אטמוספרי, והוא מחזיר את המדד קרוב לאמת."
+  },
+  {
+   "id": "b1",
+   "t": 154.03,
+   "d": 17.355,
+   "off": 0,
+   "file": "b1-en-ef8478-838b6141-7.wav",
+   "cues": {
+    "cloud": 156.7,
+    "reached": 160.14,
+    "many": 165.97,
+    "earth": 170.78
+   },
+   "say": "Haze can be corrected. A cloud can't. The light of the field never reached the camera, so there is nothing to calculate from. And there are many clouds: at any moment, they cover two thirds of the Earth.",
+   "cap": "אובך אפשר לתקן. ענן אי אפשר. האור של השדה לא הגיע אל המצלמה, ולכן אין ממה לחשב. ויש הרבה עננים: בכל רגע הם מכסים שני שלישים מכדור הארץ."
+  },
+  {
+   "id": "b2",
+   "t": 172.785,
+   "d": 26.245,
+   "off": 0,
+   "file": "b2-en-ef8478-6179ed9d-7.wav",
+   "cues": {
+    "july": 174.985,
+    "nile": 179.665,
+    "paris": 183.855,
+    "three": 190.575,
+    "delhi": 194.135,
+    "none": 198.315
+   },
+   "say": "Here is one real month, July 2023, a picture for every day. Over the Nile delta, twenty-nine days were clear. Near Paris, only four. A satellite that passed on July first, and then every three days, missed them all. In Delhi, in the rainy season, there wasn't a single clear day.",
+   "cap": "הנה חודש אמיתי אחד, יולי 2023, תמונה לכל יום. מעל הדלתא של הנילוס, 29 ימים היו נקיים. ליד פריז, רק ארבעה. לוויין שעבר שם ב-1 ביולי, ואז כל שלושה ימים, פספס את כולם. בדלהי, בעונת הגשמים, לא היה אפילו יום נקי אחד."
+  },
+  {
+   "id": "b3",
+   "t": 200.23,
+   "d": 23.285,
+   "off": 0,
+   "file": "b3-en-ef8478-aa7db613-7.wav",
+   "cues": {
+    "rule": 202.19,
+    "kansas": 208.7,
+    "five": 215.1,
+    "eight": 218.38,
+    "often": 222.76
+   },
+   "say": "So there is a simple rule: divide the time between passes by the share of clear days. In Kansas, sixty-three percent of the days were clear. So a pass every five days gives a good picture about every eight days. To get more, you have to pass more often.",
+   "cap": "מכאן כלל פשוט: מחלקים את הזמן בין שני מעברים בחלק של הימים הנקיים. בקנזס 63 אחוזים מהימים היו נקיים. לכן מעבר כל חמישה ימים נותן תמונה טובה בערך כל שמונה ימים. מי שרוצה יותר, צריך לעבור יותר פעמים."
+  },
+  {
+   "id": "c1",
+   "t": 227.915,
+   "d": 19.52,
+   "off": 0,
+   "file": "c1-en-ef8478-f915dc70-7.wav",
+   "cues": {
+    "helps": 231.295,
+    "shadow": 233.855,
+    "square": 239.715,
+    "tall": 244.265,
+    "rest": 246.975
+   },
+   "say": "Light that comes from the side also helps us, because it makes shadows. Seen straight from above, a tower is just a small square. We see how wide it is, but not how tall. The shadow tells us the rest.",
+   "cap": "אור שמגיע מהצד גם עוזר לנו, כי הוא עושה צללים. כשמסתכלים על מגדל ישר מלמעלה, רואים רק ריבוע קטן. רואים את הרוחב שלו, אבל לא את הגובה. את הגובה מגלה הצל."
+  },
+  {
+   "id": "c2",
+   "t": 248.435,
+   "d": 27.765,
+   "off": 0,
+   "file": "c2-en-ef8478-2e35ad26-7.wav",
+   "cues": {
+    "base": 250.436,
+    "triangle": 253.419,
+    "elevation": 257.601,
+    "know": 262.984,
+    "same": 267.462,
+    "longer": 274.951
+   },
+   "say": "The top of the tower, its base, and the tip of the shadow make a triangle. The angle at the tip is the Sun's elevation: how high the Sun is above the horizon. We calculate it from the date, the time and the place. At forty-five degrees, the shadow is as long as the tower is tall. A lower Sun makes a longer shadow.",
+   "cap": "ראש המגדל, הבסיס שלו וקצה הצל יוצרים משולש. הזווית שבקצה הצל היא גובה השמש: כמה מעלות השמש נמצאת מעל האופק. מחשבים אותה לפי התאריך, השעה והמקום. כשהשמש בגובה 45 מעלות, אורך הצל שווה לגובה המגדל. שמש נמוכה יותר עושה צל ארוך יותר."
+  },
+  {
+   "id": "c3",
+   "t": 277.4,
+   "d": 26.105,
+   "off": 0,
+   "file": "c3-en-ef8478-2317de08-18.wav",
+   "cues": {
+    "houston": 280.66,
+    "long": 285.03,
+    "height": 293.26,
+    "official": 298.32,
+    "percent": 302.482
+   },
+   "say": "Here is a real one: a monument near Houston, photographed from an airplane. The shadow is one hundred and sixty-eight meters long, and the Sun was at forty-five and a half degrees. So the monument should be one hundred and seventy-one meters tall. Its official height is one hundred and seventy-two point nine: a difference of one percent.",
+   "cap": "הנה מגדל אמיתי: אנדרטה ליד יוסטון, בצילום ממטוס. הצל באורך 168 מטרים, והשמש הייתה בגובה 45.5 מעלות. לכן האנדרטה אמורה להיות בגובה 171 מטרים. הגובה הרשמי שלה הוא 172.9: הבדל של אחוז אחד."
+  },
+  {
+   "id": "d1",
+   "t": 307.505,
+   "d": 25.02,
+   "off": 0,
+   "file": "d1-en-ef8478-7fed304b-7.wav",
+   "cues": {
+    "season": 310.845,
+    "spreads": 315.395,
+    "aviv": 321.535,
+    "december": 327.305,
+    "half": 330.935
+   },
+   "say": "The Sun's elevation also changes with the seasons. When the Sun is low, the same beam of light spreads over more ground, so every meter gets less. When we pass over Tel Aviv, the Sun is at sixty-eight degrees in June, but only at thirty-one in December. So every meter gets a little more than half of June's light.",
+   "cap": "גובה השמש משתנה גם עם העונות. כשהשמש נמוכה, אותה אלומה של אור מתפרסת על שטח גדול יותר, וכל מטר מקבל פחות. כשאנחנו עוברים מעל תל אביב, השמש נמצאת ביוני בגובה 68 מעלות, ובדצמבר רק ב-31. לכן כל מטר מקבל קצת יותר מחצי מהאור של יוני."
+  },
+  {
+   "id": "d2",
+   "t": 333.525,
+   "d": 19.225,
+   "off": 0,
+   "file": "d2-en-ef8478-c3e86fc9-7.wav",
+   "cues": {
+    "dark": 338.05,
+    "back": 343.407,
+    "arrived": 344.839,
+    "one": 348.667,
+    "share": 350.448
+   },
+   "say": "So the same field, with nothing changed in it, looks darker in December. To compare, we divide the light that came back by the light that arrived. This is the reflectance from topic one, and it is the same in June and in December.",
+   "cap": "לכן אותו שדה, בלי ששום דבר השתנה בו, נראה בדצמבר כהה יותר. כדי להשוות, מחלקים את האור שחזר באור שהגיע. זה אחוז ההחזרה מנושא 1, והוא שווה ביוני ובדצמבר."
+  },
+  {
+   "id": "d3",
+   "t": 354.15,
+   "d": 17.3,
+   "off": 0,
+   "file": "d3-en-ef8478-21872d16-7.wav",
+   "cues": {
+    "raw": 355.73,
+    "place": 361.85,
+    "air": 364.59,
+    "shadow": 366.93,
+    "field": 370.72
+   },
+   "say": "Computers on the ground do all this before anyone sees the picture. They put every pixel in its place on the map, take away the air, and mark every cloud and its shadow. Otherwise, a cloud looks like a dead field.",
+   "cap": "את כל זה עושים מחשבים על הקרקע, לפני שמישהו רואה את התמונה. הם שמים כל פיקסל במקום שלו על המפה, מורידים את האוויר, ומסמנים כל ענן וכל צל של ענן. אחרת, ענן נראה כמו שדה מת."
+  },
+  {
+   "id": "r1",
+   "t": 376.25,
+   "d": 25.43,
+   "off": 0,
+   "file": "r1-en-ef8478-22161d60-7.wav",
+   "cues": {
+    "one": 380.19,
+    "two": 385.71,
+    "three": 391.36,
+    "four": 394.87
+   },
+   "say": "Let us go over it once more. One: the air adds light, mostly blue, and we subtract it. Two: a cloud can't be corrected, so we pass more often. Three: the shadow tells us the height. Four: the light changes with the seasons, so we compare the share that came back.",
+   "cap": "נסכם. הראשון: האוויר מוסיף אור, בעיקר כחול, ומחסירים אותו. השני: ענן אי אפשר לתקן, ולכן עוברים יותר פעמים. השלישי: הצל מגלה את הגובה. הרביעי: האור משתנה עם העונות, ולכן משווים איזה חלק ממנו חזר."
+  },
+  {
+   "id": "r2",
+   "t": 402.88,
+   "d": 20.94,
+   "off": 0,
+   "file": "r2-en-ef8478-039d3951-7.wav",
+   "cues": {
+    "turn": 404.2,
+    "sim": 406.5,
+    "guess": 411.2,
+    "seven": 421.447
+   },
+   "say": "And now it is your turn. In the first demonstration, you add haze above the field. But first, guess: in the thickest haze, how low will the index of this healthy field go? To zero point nine, zero point seven, or zero point five?",
+   "cap": "ועכשיו תורכם. בהדגמה הראשונה מוסיפים אובך מעל השדה. אבל קודם נחשו: באובך הכי כבד, לכמה יירד המדד של השדה הבריא הזה? ל-0.9, ל-0.7 או ל-0.5?"
+  }
+ ],
+ "caps": [
+  [
+   0.62,
+   3.793,
+   [
+    "נושא 4: האוויר שבדרך."
+   ]
+  ],
+  [
+   3.793,
+   7.961,
+   [
+    "המצלמה שלנו עוברת בדיוק מעל השדה."
+   ]
+  ],
+  [
+   7.961,
+   10.327,
+   [
+    "אבל ביניהם יש אוויר."
+   ]
+  ],
+  [
+   10.327,
+   16.415,
+   [
+    "הוא מוסיף אור משלו, ויש ימים שבהם הוא מסתיר את השדה."
+   ]
+  ],
+  [
+   16.415,
+   21.82,
+   [
+    "אז בכמה ימים בחודש הלוויין באמת רואה את השדה?"
+   ]
+  ],
+  [
+   22.39,
+   25.787,
+   [
+    "יש ארבעה חלקים."
+   ]
+  ],
+  [
+   25.787,
+   29.368,
+   [
+    "הראשון: אור שלא היה בשדה."
+   ]
+  ],
+  [
+   29.368,
+   34.708,
+   [
+    "השני: כמה ימים בחודש אין עננים."
+   ]
+  ],
+  [
+   34.708,
+   38.874,
+   [
+    "השלישי: למדוד גובה בעזרת הצל."
+   ]
+  ],
+  [
+   38.874,
+   43.305,
+   [
+    "הרביעי: אותו שדה, אור אחר."
+   ]
+  ],
+  [
+   44.075,
+   50.205,
+   [
+    "האור עובר דרך האוויר פעמיים: למטה, מהשמש אל השדה,"
+   ]
+  ],
+  [
+   50.205,
+   53.347,
+   [
+    "ולמעלה, מהשדה אל המצלמה."
+   ]
+  ],
+  [
+   53.347,
+   58.233,
+   [
+    "המולקולות של האוויר מפזרות חלק ממנו בדרך,"
+   ]
+  ],
+  [
+   58.233,
+   59.767,
+   [
+    "לכל הכיוונים."
+   ]
+  ],
+  [
+   59.767,
+   64.629,
+   [
+    "אור כחול מתפזר פי 9 יותר מתת-אדום קרוב."
+   ]
+  ],
+  [
+   64.629,
+   67.2,
+   [
+    "לכן השמיים כחולים."
+   ]
+  ],
+  [
+   67.2,
+   70.75,
+   [
+    "לזה קוראים פיזור ריילי."
+   ]
+  ],
+  [
+   72.92,
+   77.677,
+   [
+    "המצלמה רואה את השדה דרך אותם שמיים כחולים."
+   ]
+  ],
+  [
+   77.677,
+   81.406,
+   [
+    "לכן חלק מהאור שהתפזר עולה ישר אליה,"
+   ]
+  ],
+  [
+   81.406,
+   84.432,
+   [
+    "בלי שנגע אי פעם בקרקע."
+   ]
+  ],
+  [
+   84.432,
+   87.282,
+   [
+    "אפילו כשיש רק מעט אובך,"
+   ]
+  ],
+  [
+   87.282,
+   92.878,
+   [
+    "83 אחוזים מהאור הכחול בפיקסל הזה לא באים מהשדה."
+   ]
+  ],
+  [
+   92.878,
+   94.745,
+   [
+    "הם באים מהאוויר."
+   ]
+  ],
+  [
+   95.515,
+   102.274,
+   [
+    "האור הזה משתנה מיום ליום, כי באוויר יש גם אבק,"
+   ]
+  ],
+  [
+   102.274,
+   104.172,
+   [
+    "עשן ומלח מהים."
+   ]
+  ],
+  [
+   104.172,
+   109.455,
+   [
+    "השדה הזה בריא: מדד הצמחייה שלו הוא 0.92."
+   ]
+  ],
+  [
+   109.455,
+   114.976,
+   [
+    "אבל דרך האוויר הזה, המצלמה מודדת 0.83."
+   ]
+  ],
+  [
+   114.976,
+   120.56,
+   [
+    "לכן ביום מאובך, שדה בריא נראה חולה."
+   ]
+  ],
+  [
+   121.13,
+   127.011,
+   [
+    "לכן, לפני שמחשבים משהו, מורידים את האוויר."
+   ]
+  ],
+  [
+   127.011,
+   130.402,
+   [
+    "כדי לדעת כמה, מחפשים בתמונה את המקום הכי כהה,"
+   ]
+  ],
+  [
+   130.402,
+   132.192,
+   [
+    "למשל אגם עמוק."
+   ]
+  ],
+  [
+   132.192,
+   135.295,
+   [
+    "הוא אמור להיות כמעט שחור,"
+   ]
+  ],
+  [
+   135.295,
+   139.161,
+   [
+    "ולכן האור שנמדד שם הוא של האוויר."
+   ]
+  ],
+  [
+   139.161,
+   142.111,
+   [
+    "מחסירים אותו מכל הפיקסלים."
+   ]
+  ],
+  [
+   142.111,
+   145.328,
+   [
+    "לזה קוראים תיקון אטמוספרי,"
+   ]
+  ],
+  [
+   145.328,
+   148.98,
+   [
+    "והוא מחזיר את המדד קרוב לאמת."
+   ]
+  ],
+  [
+   153.95,
+   156.739,
+   [
+    "אובך אפשר לתקן."
+   ]
+  ],
+  [
+   156.739,
+   158.281,
+   [
+    "ענן אי אפשר."
+   ]
+  ],
+  [
+   158.281,
+   165.442,
+   [
+    "האור של השדה לא הגיע אל המצלמה, ולכן אין ממה לחשב."
+   ]
+  ],
+  [
+   165.442,
+   167.453,
+   [
+    "ויש הרבה עננים:"
+   ]
+  ],
+  [
+   167.453,
+   171.735,
+   [
+    "בכל רגע הם מכסים שני שלישים מכדור הארץ."
+   ]
+  ],
+  [
+   172.705,
+   178.415,
+   [
+    "הנה חודש אמיתי אחד, יולי 2023, תמונה לכל יום."
+   ]
+  ],
+  [
+   178.415,
+   183.405,
+   [
+    "מעל הדלתא של הנילוס, 29 ימים היו נקיים."
+   ]
+  ],
+  [
+   183.405,
+   186.258,
+   [
+    "ליד פריז, רק ארבעה."
+   ]
+  ],
+  [
+   186.258,
+   192.077,
+   [
+    "לוויין שעבר שם ב-1 ביולי, ואז כל שלושה ימים,"
+   ]
+  ],
+  [
+   192.077,
+   193.462,
+   [
+    "פספס את כולם."
+   ]
+  ],
+  [
+   193.462,
+   199.38,
+   [
+    "בדלהי, בעונת הגשמים, לא היה אפילו יום נקי אחד."
+   ]
+  ],
+  [
+   200.15,
+   202.896,
+   [
+    "מכאן כלל פשוט:"
+   ]
+  ],
+  [
+   202.896,
+   208.769,
+   [
+    "מחלקים את הזמן בין שני מעברים בחלק של הימים הנקיים."
+   ]
+  ],
+  [
+   208.769,
+   213.829,
+   [
+    "בקנזס 63 אחוזים מהימים היו נקיים."
+   ]
+  ],
+  [
+   213.829,
+   217.863,
+   [
+    "לכן מעבר כל חמישה ימים נותן תמונה"
+   ]
+  ],
+  [
+   217.863,
+   220.3,
+   [
+    "טובה בערך כל שמונה ימים."
+   ]
+  ],
+  [
+   220.3,
+   223.865,
+   [
+    "מי שרוצה יותר, צריך לעבור יותר פעמים."
+   ]
+  ],
+  [
+   227.835,
+   234.794,
+   [
+    "אור שמגיע מהצד גם עוזר לנו, כי הוא עושה צללים."
+   ]
+  ],
+  [
+   234.794,
+   241.072,
+   [
+    "כשמסתכלים על מגדל ישר מלמעלה, רואים רק ריבוע קטן."
+   ]
+  ],
+  [
+   241.072,
+   245.754,
+   [
+    "רואים את הרוחב שלו, אבל לא את הגובה."
+   ]
+  ],
+  [
+   245.754,
+   247.785,
+   [
+    "את הגובה מגלה הצל."
+   ]
+  ],
+  [
+   248.355,
+   254.534,
+   [
+    "ראש המגדל, הבסיס שלו וקצה הצל יוצרים משולש."
+   ]
+  ],
+  [
+   254.534,
+   259.023,
+   [
+    "הזווית שבקצה הצל היא גובה השמש:"
+   ]
+  ],
+  [
+   259.023,
+   262.994,
+   [
+    "כמה מעלות השמש נמצאת מעל האופק."
+   ]
+  ],
+  [
+   262.994,
+   266.307,
+   [
+    "מחשבים אותה לפי התאריך, השעה והמקום."
+   ]
+  ],
+  [
+   266.307,
+   272.125,
+   [
+    "כשהשמש בגובה 45 מעלות, אורך הצל שווה לגובה המגדל."
+   ]
+  ],
+  [
+   272.125,
+   276.55,
+   [
+    "שמש נמוכה יותר עושה צל ארוך יותר."
+   ]
+  ],
+  [
+   277.32,
+   283.721,
+   [
+    "הנה מגדל אמיתי: אנדרטה ליד יוסטון, בצילום ממטוס."
+   ]
+  ],
+  [
+   283.721,
+   289.818,
+   [
+    "הצל באורך 168 מטרים, והשמש הייתה בגובה 45.5 מעלות."
+   ]
+  ],
+  [
+   289.818,
+   295.139,
+   [
+    "לכן האנדרטה אמורה להיות בגובה 171 מטרים."
+   ]
+  ],
+  [
+   295.139,
+   303.855,
+   [
+    "הגובה הרשמי שלה הוא 172.9: הבדל של אחוז אחד."
+   ]
+  ],
+  [
+   307.425,
+   312.035,
+   [
+    "גובה השמש משתנה גם עם העונות."
+   ]
+  ],
+  [
+   312.035,
+   313.516,
+   [
+    "כשהשמש נמוכה,"
+   ]
+  ],
+  [
+   313.516,
+   317.849,
+   [
+    "אותה אלומה של אור מתפרסת על שטח גדול יותר,"
+   ]
+  ],
+  [
+   317.849,
+   319.701,
+   [
+    "וכל מטר מקבל פחות."
+   ]
+  ],
+  [
+   319.701,
+   322.609,
+   [
+    "כשאנחנו עוברים מעל תל אביב,"
+   ]
+  ],
+  [
+   322.609,
+   328.293,
+   [
+    "השמש נמצאת ביוני בגובה 68 מעלות, ובדצמבר רק ב-31."
+   ]
+  ],
+  [
+   328.293,
+   332.875,
+   [
+    "לכן כל מטר מקבל קצת יותר מחצי מהאור של יוני."
+   ]
+  ],
+  [
+   333.445,
+   336.933,
+   [
+    "לכן אותו שדה, בלי ששום דבר השתנה בו,"
+   ]
+  ],
+  [
+   336.933,
+   339.373,
+   [
+    "נראה בדצמבר כהה יותר."
+   ]
+  ],
+  [
+   339.373,
+   346.151,
+   [
+    "כדי להשוות, מחלקים את האור שחזר באור שהגיע."
+   ]
+  ],
+  [
+   346.151,
+   353.1,
+   [
+    "זה אחוז ההחזרה מנושא 1, והוא שווה ביוני ובדצמבר."
+   ]
+  ],
+  [
+   354.07,
+   356.874,
+   [
+    "את כל זה עושים מחשבים על הקרקע,"
+   ]
+  ],
+  [
+   356.874,
+   359.99,
+   [
+    "לפני שמישהו רואה את התמונה."
+   ]
+  ],
+  [
+   359.99,
+   363.8,
+   [
+    "הם שמים כל פיקסל במקום שלו על המפה,"
+   ]
+  ],
+  [
+   363.8,
+   368.366,
+   [
+    "מורידים את האוויר, ומסמנים כל ענן וכל צל של ענן."
+   ]
+  ],
+  [
+   368.366,
+   371.8,
+   [
+    "אחרת, ענן נראה כמו שדה מת."
+   ]
+  ],
+  [
+   376.17,
+   380.214,
+   [
+    "נסכם."
+   ]
+  ],
+  [
+   380.214,
+   385.748,
+   [
+    "הראשון: האוויר מוסיף אור, בעיקר כחול, ומחסירים אותו."
+   ]
+  ],
+  [
+   385.748,
+   391.41,
+   [
+    "השני: ענן אי אפשר לתקן, ולכן עוברים יותר פעמים."
+   ]
+  ],
+  [
+   391.41,
+   394.902,
+   [
+    "השלישי: הצל מגלה את הגובה."
+   ]
+  ],
+  [
+   394.902,
+   398.251,
+   [
+    "הרביעי: האור משתנה עם העונות,"
+   ]
+  ],
+  [
+   398.251,
+   402.03,
+   [
+    "ולכן משווים איזה חלק ממנו חזר."
+   ]
+  ],
+  [
+   402.8,
+   405.434,
+   [
+    "ועכשיו תורכם."
+   ]
+  ],
+  [
+   405.434,
+   410.18,
+   [
+    "בהדגמה הראשונה מוסיפים אובך מעל השדה."
+   ]
+  ],
+  [
+   410.18,
+   415.219,
+   [
+    "אבל קודם נחשו: באובך הכי כבד,"
+   ]
+  ],
+  [
+   415.219,
+   421.47,
+   [
+    "לכמה יירד המדד של השדה הבריא הזה?"
+   ]
+  ],
+  [
+   421.47,
+   424.17,
+   [
+    "ל-0.9, ל-0.7 או ל-0.5?"
+   ]
+  ]
+ ],
+ "clips": {
+  "land74": 240,
+  "cover74": 300
+ }
+}

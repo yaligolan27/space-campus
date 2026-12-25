@@ -2,7 +2,7 @@
    the magnetic field, the wheels that empty along the orbit, what fuel costs, a wheel that is tilted, and gravity. The idea always comes first; the
    cylinder LDEF is an example of the last part. Voice alone: no music and no effects under words. */
 FILM({
-  name: 'hn04_t5',
+  name: 'לרוקן גלגל, ועוד דרכים להסתובב',
   about: 'לרוקן גלגל, ועוד דרכים להסתובב: איך מוט מגנטי נשען על השדה של כדור הארץ ומרוקן את הגלגלים בלי דלק, כמה דלק עולה כל סיבוב, למה גלגל שמטים אותו חזק פי 14, ואיך הכבידה מחזיקה גוף ארוך זקוף',
   sources: ['NASA State-of-the-Art of Small Spacecraft Technology: Guidance, Navigation, and Control', 'NASA: International Space Station, control moment gyroscopes', 'NASA: STS-41-C ו-STS-32, שחרור ואיסוף של LDEF, 1984 ו-1990', 'NASA Langley: Long Duration Exposure Facility, ייצוב בכבידה ומשכך', 'NASA: צילומים 41C-36-1618, STS32-541-008, 8898994, 9001337'],
   clips: {

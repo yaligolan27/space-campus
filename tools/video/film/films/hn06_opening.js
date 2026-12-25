@@ -2,7 +2,7 @@
    has to reach a friend across a noisy stadium: everything that helps makes the voice stand out above the noise, and the more it stands out, the faster one can speak), the same
    picture with a satellite, where each topic stands in it, and only then a real case, Galileo. Voice alone: no music and no effects under words. */
 FILM({
-  name: 'hn06_opening',
+  name: 'למה קשה לדבר עם לוויין',
   about: 'פתיחת פרק 6: למה חשוב שתמונה מהחלל תגיע אל הקרקע, למה זה קשה, והתמונה שכל נושאי הפרק הם חלק ממנה: לדבר עם חבר בצד השני של אצטדיון רועש',
   sources: ['NASA/JPL: The Galileo Mission to Jupiter', 'Taylor, Cheung, Seo: Galileo Telecommunications (JPL DESCANSO, 2002)', 'NASA, Earth in 4K (jsc2023m000111)', 'NASA, Black Marble (Suomi NPP)', 'NASA/Jillian Gutierrez, NHQ20261024'],
   clips: {

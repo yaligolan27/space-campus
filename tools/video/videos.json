@@ -812,5 +812,6 @@
     "hn07_t3": {"title": "הנדסת חלל · פרק 7 · נושא 3 · תמונה טובה, לא רק חדה", "page": "film/film.html?hn07_t3", "timeline": "courses/spaceeng/chapters/07-observation/videos/t3", "out": "t3", "poster": {"row": "c3", "frac": 0.45}},
     "hn07_t4": {"title": "הנדסת חלל · פרק 7 · נושא 4 · האוויר שבדרך", "page": "film/film.html?hn07_t4", "timeline": "courses/spaceeng/chapters/07-observation/videos/t4", "out": "t4", "poster": {"row": "c3", "frac": 0.4}},
     "hn07_t5": {"title": "הנדסת חלל · פרק 7 · נושא 5 · לכסות את כל העולם", "page": "film/film.html?hn07_t5", "timeline": "courses/spaceeng/chapters/07-observation/videos/t5", "out": "t5", "poster": {"row": "b1", "frac": 0.7}},
-    "hn07_t6": {"title": "הנדסת חלל · פרק 7 · נושא 6 · לראות בלי שמש", "page": "film/film.html?hn07_t6", "timeline": "courses/spaceeng/chapters/07-observation/videos/t6", "out": "t6", "poster": {"row": "b1", "frac": 0.72}}
+    "hn07_t6": {"title": "הנדסת חלל · פרק 7 · נושא 6 · לראות בלי שמש", "page": "film/film.html?hn07_t6", "timeline": "courses/spaceeng/chapters/07-observation/videos/t6", "out": "t6", "poster": {"row": "b1", "frac": 0.72}},
+    "hn07_sum": {"title": "הנדסת חלל · פרק 7 · סרטון הסיום · מה קובע כמה פרטים רואים, ואיך כל הלוויין מתחבר", "page": "film/film.html?hn07_sum", "timeline": "courses/spaceeng/chapters/07-observation/videos/summary", "out": "summary", "poster": {"row": "c1", "frac": 0.5}}
 }

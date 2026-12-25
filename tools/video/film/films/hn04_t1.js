@@ -2,7 +2,7 @@
    to move is not to turn, three turns say every direction, a long line makes a tiny angle large, and one body has to face two ways.
    The idea always comes first; Apollo 8 is an example of it. Voice alone: no music and no effects under words. */
 FILM({
-  name: 'hn04_t1',
+  name: 'לאן הלוויין פונה, וכמה מדויק',
   about: 'לאן הלוויין פונה, וכמה מדויק: ההבדל בין לזוז לבין להסתובב, שלושת הסיבובים שמתארים כל כיוון, למה זווית זעירה היא טעות גדולה מגובה 700 ק"מ, ואיך פונים לשני כיוונים בבת אחת',
   sources: ['NASA Earth Observatory: Earthrise Revisited', 'NASA Apollo Flight Journal: Apollo 8, Day 4', 'NASA: צילומים AS08-14-2383 ו-AS08-12-2193'],
   clips: {

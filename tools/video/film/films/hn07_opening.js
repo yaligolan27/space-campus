@@ -2,7 +2,7 @@
    of a moving train in the evening: small lens, little light, a train that does not stop, a dusty window, and only what passes in front of it), the same five things with a satellite,
    where each topic stands in it, and only then a real riddle: an island that is smaller than a pixel. Voice alone: no music and no effects under words. */
 FILM({
-  name: 'hn07_opening',
+  name: 'למה קשה לצלם את כדור הארץ מהחלל',
   about: 'פתיחת פרק 7: למה חשוב לראות את כדור הארץ מהחלל, למה זה קשה, והתמונה שכל נושאי הפרק הם חלק ממנה: לצלם פרות בשדה מחלון של רכבת נוסעת, בערב',
   sources: ['Fleming, Lelievre: The Use of Landsat Imagery to Locate Uncharted Coastal Features on the Labrador Coast (1977)', 'NASA Landsat Science: Landsat Island', 'NASA, Earth in 4K (jsc2023m000111)', 'NASA jsc2000-04815 (Longhorn cattle, Rocket Park, Johnson Space Center)', 'NASA/Kim Shiflett, KSC-2014-1046 (a car on the runway of the Shuttle Landing Facility)', 'Contains modified Copernicus Sentinel data 2021 to 2024', 'USDA NAIP / USGS'],
   clips: {

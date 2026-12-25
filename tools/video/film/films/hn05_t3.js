@@ -2,7 +2,7 @@
    topic: everything shines, a little hotter is much more radiation, where the temperature stops, and heavy or thin. The idea always comes first; the shield
    of Parker near the Sun and the first wings of Hubble are examples. Voice alone: no music and no effects under words. */
 FILM({
-  name: 'hn05_t3',
+  name: 'גוף שחור, והטמפרטורה שבה הוא נעצר',
   about: 'גוף שחור, והטמפרטורה שבה הוא נעצר: למה הכול זוהר, למה קצת יותר חם הוא הרבה יותר קרינה, איפה הטמפרטורה נעצרת, ולמה דבר דק מתחמם מהר ודבר כבד לאט',
   sources: ['NASA MSFC: Electrostatic Levitator (0004411)', 'Johns Hopkins APL: Parker Solar Probe Makes History With Closest Pass to the Sun, 27.12.2024', 'NASA SVS 14865: תמונות מתוך האטמוספרה של השמש', 'NASA: Hubble Servicing Mission 1', 'NASA NTRS 19970004940: Solar-Array-Induced Disturbance of the Hubble Space Telescope Pointing System', 'NASA/Johns Hopkins APL/Carnegie Institution of Washington: Mercury (PIA15162)'],
   clips: {
