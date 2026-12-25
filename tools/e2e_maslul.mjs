@@ -1321,7 +1321,7 @@ if (on('5g', 'what stands beside the words')) {
     const own = (f) => [...f.contentDocument.querySelectorAll('figure.on .dk-words>.dk-cap')].filter(seen).length, st = document.querySelector('.les-stage');
     return { beside: st && st.checkVisibility(all) ? own(st) : 0, text: [...document.querySelectorAll('.les-fig.on')].map((f) => own(f.querySelector('iframe')) + [...f.querySelectorAll('figcaption>:first-child')].filter(seen).length) };
   });
-  for (const [r, width, height, beside] of [['page', 1342, 780, 1], ['page', 1295, 600, 1], ['page', 390, 844, 0], ['full', 1342, 780, 0], ['full', 390, 844, 0], ['article', 1342, 780, 0], ['article', 390, 844, 0]]) {
+  for (const [r, width, height, beside] of [['page', 1342, 780, 1], ['page', 1295, 600, 1], ['page', 1920, 940, 1], ['page', 390, 844, 0], ['full', 1342, 780, 0], ['full', 390, 844, 0], ['article', 1342, 780, 0], ['article', 390, 844, 0]]) {
     const v = await open('/maslul/' + h, { width, height, store: store(r) }), p = v.page, w = r + ', ' + width + ' on ' + height + ': ';
     await inLesson(p); await p.waitForSelector(r === 'article' ? '.les-fig.on' : '.les-page.staged', { timeout: 15000 }).catch(() => {}); await LS.still(p); await p.waitForTimeout(500);
     const a = await caps(p);
@@ -1337,6 +1337,11 @@ if (on('5g', 'what stands beside the words')) {
       await k.focus(); await k.press('ArrowRight'); await p.waitForTimeout(200);
       const said = await f.evaluate((e) => { const c = e.querySelector('figcaption'), n = c.checkVisibility() ? c.lastChild : e.querySelector('iframe').contentDocument.querySelector('figure.on .sim-readout'); return !!n && getComputedStyle(n).visibility === 'visible' && n.textContent.trim().length > 3; }), now = await caps(p);
       check(w + 'a hand on it brings its numbers in the place of the caption, and nothing under it goes up', said && now.text[0] === 0 && await high() >= was, J([said, now, was, await high()]));
+    }
+    /* the top line belongs to the page: its tools end where the page ends, over the figure, also in a window much wider than the page */
+    if (r !== 'full' && width >= 1180) {
+      const e = await p.evaluate(() => ['.les-tools', '.les-stage', '.les-back'].map((q) => { const b = document.querySelector(q)?.getBoundingClientRect(); return b && [Math.round(b.left), Math.round(innerWidth - b.right)]; }));
+      check(w + 'the tools of the top line stand in line with the page', Math.abs(e[0][0] - (r === 'page' ? e[1][0] : e[2][1])) <= 1, J(e));
     }
     if (r === 'page' && width < 700) {
       await p.frameLocator('.les-stage').locator('figure.on .dk-open').click(); await p.waitForSelector('.les-page.full'); await p.waitForTimeout(500);
@@ -2429,6 +2434,15 @@ if (on('10b', 'the schedule and the attendance')) {
   check('the now line, on today only, at 10:20', await p.locator('.sc-wk .sc-nowl').count() === 1 && await p.locator('.sc-wk .sc-col.today .sc-nowl').count() === 1 && /10:20/.test(await text(p, '.sc-wk .sc-ax .now')));
   check('the sessions changed are marked in the week', await p.locator('.sc-wk .ag-ev.chg').count() === 3);
   check('a trainee sees no staff layer', !(await p.locator('.sc-stf, .st-tag').count()));
+  /* a calendar takes the window (.wrap.sched): in a wide one it ends under the letter of the learner, and the names of the sessions stand whole */
+  const wide = [];
+  for (const width of [1536, 1920]) {
+    await p.setViewportSize({ width, height: 900 });
+    wide.push(await p.evaluate(() => [Math.round(document.querySelector('.sc-cal').getBoundingClientRect().left - document.querySelector('#bar .who').getBoundingClientRect().left),
+      [...document.querySelectorAll('.sc-wk .ev-t')].filter((e) => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent)]));
+  }
+  await p.setViewportSize({ width: 1440, height: 900 });
+  check('in a wide window the week goes from side to side, and no name of a session is cut', wide.every(([end, cut]) => Math.abs(end) <= 1 && !cut.length), J(wide));
   check('the first week: no earlier week', await p.locator('[data-sc="wk"][data-v="-1"]').isDisabled());
   await p.click('.sc-ch button[data-v="k14-6"]');
   check('a change opens its session in the board', await p.locator('.sc-board button[data-v="k14-6"][aria-expanded="true"]').count() === 1 && await p.evaluate(() => document.activeElement?.getAttribute('data-v')) === 'k14-6');

@@ -51,10 +51,10 @@
     var C = api.colors, cv = api.canvas(K.narrow() ? 0.82 : 0.46), t = 0, mode = 'trans', paused = false;
     var lam = api.slider({ label: 'אורך גל', min: 0.4, max: 2, step: 0.1, value: 1, unit: 'מ\'', digits: 1 });
     var amp = api.slider({ label: 'משרעת', min: 5, max: 40, step: 1, value: 20, unit: 'ס"מ', digits: 0 });
-    api.choice({ label: 'סוג הגל', options: [{ value: 'trans', label: 'רוחבי' }, { value: 'long', label: 'אורכי' }], value: 'trans', onChange: function (v) { mode = v; } });
+    var kind = api.choice({ label: 'סוג הגל', options: [{ value: 'trans', label: 'רוחבי' }, { value: 'long', label: 'אורכי' }], value: 'trans', onChange: function (v) { mode = v; } });
     var out = api.readout();
     api.note('גל בחבל מתוח שנע במהירות של מטר בשנייה. בגל האורכי ההזזה של כל נקודה מצוירת לאורך החבל, כמו בקפיץ או בגל קול.');
-    api.onState(function (s) { if (s.lam != null) lam.set(s.lam); if (s.amp != null) amp.set(s.amp); if (s.mode) { mode = s.mode; } });
+    api.onState(function (s) { if (s.lam != null) lam.set(s.lam); if (s.amp != null) amp.set(s.amp); if (s.mode) kind.set(s.mode); });
     function lay() {
       var w = cv.w, h = cv.h, sc = (w - 60) / ROPE_L;
       return { x0: 30, sc: sc, y: h * 0.58, rulerY: h * 0.17 };
@@ -199,11 +199,11 @@
     var C = api.colors, cv = api.canvas(K.narrow() ? 0.95 : 0.5), mat = 'leaf';
     var LO = 0.3, HI = 15;
     var lam = H.logSlider(api, { label: 'אורך גל', min: LO, max: HI, value: 0.55, unit: 'מיקרומטר', fmt: function (x) { return H.n2(x); } });
-    api.choice({ label: 'החומר', options: [{ value: 'leaf', label: 'עלה' }, { value: 'water', label: 'מים' }, { value: 'glass', label: 'זכוכית' }, { value: 'paint', label: 'פח אדום' }], value: 'leaf',
+    var what = api.choice({ label: 'החומר', options: [{ value: 'leaf', label: 'עלה' }, { value: 'water', label: 'מים' }, { value: 'glass', label: 'זכוכית' }, { value: 'paint', label: 'פח אדום' }], value: 'leaf',
       onChange: function (v) { mat = v; } });
     var out = api.readout();
     api.note('ערכים טיפוסיים ומפושטים. הציר האופקי לוגריתמי, מ-0.3 עד 15 מיקרומטר. הפס הצבעוני מסמן את האור הנראה.');
-    api.onState(function (s) { if (s.lam != null) lam.set(s.lam); if (s.mat) { mat = s.mat; } });
+    api.onState(function (s) { if (s.lam != null) lam.set(s.lam); if (s.mat) what.set(s.mat); });
     function box() { var w = cv.w, h = cv.h, nar = w < 480; return { x0: 46, y0: nar ? 70 : 40, x1: w - 14, y1: h - (nar ? 72 : 50), xmin: LO, xmax: HI, xlog: true, ymin: 0, ymax: 1, nar: nar }; }
     var hand = api.grab(cv, [{ color: C.you, at: function () { var o = box(), P = H.plot(o); return [P.X(lam.value), (o.y0 + o.y1) / 2]; },
       hit: function (x, y) { var o = box(); return y < o.y0 || y > o.y1 ? Infinity : Math.abs(x - H.plot(o).X(lam.value)); },

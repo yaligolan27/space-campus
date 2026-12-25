@@ -672,7 +672,8 @@
   function periodTable(R, rows) {
     var days = R.days || [];
     if (!days.length) return null;
-    var head = h('tr', {}, [h('th', {}, 'חניך/ה')].concat(days.map(function (d) { return h('th', {}, App.fmtDay(d)); })).concat([h('th', {}, 'חיסורים')]));
+    /* the letter of a day stands over its date (maslul/staff.css): two weeks fit beside each other, and the count at their end is seen without rolling */
+    var head = h('tr', {}, [h('th', {}, 'חניך/ה')].concat(days.map(function (d) { var w = App.fmtDay(d).split(' '); return h('th', {}, [h('span', {}, w[0] + ' '), w[1]]); })).concat([h('th', {}, 'חיסורים')]));
     var body = rows.map(function (x) {
       var abs = 0;
       var cells = days.map(function (d) { var m = x.marks[d]; if (m && m.status === 'absent') abs++; return h('td', {}, h('span', { class: 'm ' + (m ? m.status : ''), title: m ? App.ATT[m.status] : 'בלי סימון' }, m ? LETTER[m.status] : '·')); });

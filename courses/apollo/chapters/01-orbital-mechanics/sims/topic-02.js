@@ -76,6 +76,7 @@
     var out = api.readout();
     api.note('כל משבצת היא 10 ניוטון. אפשר לגרור את ראשי החצים.');
     api.onState(function (s) { if (s.f1) f1 = s.f1.slice(); if (s.f2) f2 = s.f2.slice(); if (s.f3) f3 = s.f3.slice(); if (s.three != null) tg.set(s.three); });
+    api.keeps(function () { return [f1, f2, f3]; }, function (v) { f1 = v[0]; f2 = v[1]; f3 = v[2]; });
     function geom() { return { k: Math.min(cv.w / 190, (cv.w - 68) / 160, cv.h / 124), ox: cv.w / 2, oy: cv.h / 2 }; }      /* 80 newtons, and the name past the head of the arrow */
     function toPx(v, g) { return [g.ox + v[0] * g.k, g.oy - v[1] * g.k]; }
     function put(f, x, y) {

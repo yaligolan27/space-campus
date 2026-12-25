@@ -52,7 +52,7 @@
     var s = api.slider({ label: 'האות מעל הרעש', min: 0, max: 20, step: 0.5, value: 7, digits: 1, unit: ' דציבלים', onInput: function (v) { e = v; zero(); } });
     var c = api.choice({ label: 'מצבים של הגל', options: [{ value: '2', label: '2' }, { value: '4', label: '4' }, { value: '8', label: '8' }, { value: '16', label: '16' }], value: '4', onChange: function (v) { n = +v; zero(); } });
     var say = L.say(api); api.note('כל נקודה היא סמל אחד כמו שהתחנה מדדה אותו. הקווים הם הגבולות: מה שעבר גבול נקרא כסמל אחר. האות מעל הרעש נמדד לכל ביט, ולא לכל סמל.');
-    function zero() { dots = []; sent = 0; bad = 0; fill(260); }
+    function zero() { dots = []; sent = 0; bad = 0; dice = N.dice(77); fill(260); }
     function fill(k) { var P = N.dots(n), g = N.un(e) * N.STATES[n], sd = Math.sqrt(1 / (2 * g)), i, j; for (i = 0; i < k; i++) { var w = Math.floor(dice() * n), x = P[w][0] + sd * dice.bell(), y = P[w][1] + sd * dice.bell(), best = 0, bd = 9; for (j = 0; j < n; j++) { var d = Math.hypot(P[j][0] - x, P[j][1] - y); if (d < bd) { bd = d; best = j; } } sent++; if (best !== w) bad++; dots.push([x, y, best !== w]); } if (dots.length > 420) dots.splice(0, dots.length - 420); }
     api.onState(function (q) { if (q.n) { n = q.n; c.set(String(n)); } if (q.e != null) { e = q.e; s.set(e); } zero(); });
     L.alive(api, function (dt) { acc += dt; if (acc < 0.06) return false; acc = 0; fill(9); });

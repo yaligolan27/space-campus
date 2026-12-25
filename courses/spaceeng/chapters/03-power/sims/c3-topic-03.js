@@ -72,7 +72,7 @@
     var out = api.readout();
     api.note('כאן עומדים ליד הלוויין וטסים איתו. בכל המקרים אותו שטח של תאים, והמצלמה תמיד פונה לכדור הארץ. על הגוף השטח מתחלק בין חמש הפאות שאינן פונות לקרקע. השמש מצוירת קרוב רק כדי שיראו מאיפה האור מגיע. גובה 700 ק"מ.');
     api.onState(function (s) { if (s.m) { m = s.m; mc.set(s.m); } if (s.b != null) be.set(s.b); if (s.u != null) u = s.u * D; });
-    api.keeps(function () { return u; }, function (v) { u = v; wait = 2.5; });
+    api.keeps(function () { return u; }, function (v) { u = v; wait = 2.5; }, true);
     function sun(a) { var b = be.value * D; return [-Math.cos(b) * Math.sin(a), -Math.sin(b), -Math.cos(b) * Math.cos(a)]; }
     function dark() { return K.eclipse(SAT.h, be.value) * Math.PI; }                    /* half of the shadow, as an angle along the orbit */
     function lit(a) { return Math.abs(a) <= Math.PI - dark(); }

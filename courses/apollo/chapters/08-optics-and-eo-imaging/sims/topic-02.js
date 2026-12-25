@@ -149,11 +149,11 @@
   Campus.sim('t2-snell', function (host, api) {
     var C = api.colors, cv = api.canvas(K.narrow() ? 0.95 : 0.52), mat = 'water', dir = 'in';
     var ang = api.slider({ label: 'זווית הפגיעה', min: 0, max: 89, step: 1, value: 30, unit: '°', digits: 0 });
-    api.choice({ label: 'החומר', options: [{ value: 'water', label: 'מים' }, { value: 'glass', label: 'זכוכית' }, { value: 'diamond', label: 'יהלום' }], value: 'water', onChange: function (v) { mat = v; } });
+    var matC = api.choice({ label: 'החומר', options: [{ value: 'water', label: 'מים' }, { value: 'glass', label: 'זכוכית' }, { value: 'diamond', label: 'יהלום' }], value: 'water', onChange: function (v) { mat = v; } });
     var dirC = api.choice({ label: 'הכיוון', options: [{ value: 'in', label: 'מאוויר לחומר' }, { value: 'out', label: 'מהחומר לאוויר' }], value: 'in', onChange: function (v) { dir = v; } });
     var out = api.readout();
     api.note('הקרן הצהובה פוגעת בגבול, הקרן הירוקה נשברת והקרן הכתומה מוחזרת. עובי הקרן הכתומה גדל עם החלק המוחזר. הזוויות נמדדות מהאנך המקווקו. מקדם השבירה של אוויר: 1.0003, כאן 1.');
-    api.onState(function (s) { if (s.a != null) ang.set(s.a); if (s.mat) mat = s.mat; if (s.dir) dirC.set(s.dir); });
+    api.onState(function (s) { if (s.a != null) ang.set(s.a); if (s.mat) matC.set(s.mat); if (s.dir) dirC.set(s.dir); });
     var hand = api.grab(cv, [{ color: C.you,
       at: function () { var G = snellGeo(cv.w, cv.h), i = ang.value * D2R; return [G.ox - G.R * Math.sin(i), G.oy - G.R * Math.cos(i)]; },
       set: function (x, y) { var G = snellGeo(cv.w, cv.h); ang.set(H.step(Math.atan2(G.ox - x, Math.max(1, G.oy - y)) * R2D, 1, 0, 89)); } }], { hint: 'גררו את הקרן הצהובה' });

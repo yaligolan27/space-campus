@@ -58,6 +58,7 @@
     var say = L.say(api), view = N.site(api, cv, { yaw: -76, pitch: -6, dist: 11.5, fov: 42, at: [0, 0, 3.1], upz: 1, min: -8, max: 34 });
     api.note('מנוע הסיבוב של הצלחת מגיע עד 5 מעלות בשנייה. הציר השלישי מטה את כל המגדל ב-7 מעלות הצידה לפני שהמעבר מתחיל. צלחת של 5 מטר מאבדת את האות כשהיא מחמיצה ברבע מעלה.');
     api.onState(function (q) { run = false; if (q.max) { max = q.max; s.set(max); } if (q.ax) { ax = q.ax; c.set(ax); } if (q.at != null) at = q.at; });
+    api.keeps(function () { return [at, run]; }, function (v) { at = v[0]; run = v[1]; });
     L.alive(api, function (dt) { if (!run) return false; at += dt * 16; if (at > 70) { at = 70; run = false; } });
     function plan() {
       var kk = max + ax; if (kk === key) return cur; key = kk; var tilt = ax === 'three' ? 7 * D : 0, H = Math.min(280, N.half(max, 8)), dt = 0.25, o = { H: H, dt: dt, p: [], lost: 0, top: 0 }, az = null, last = null, z;

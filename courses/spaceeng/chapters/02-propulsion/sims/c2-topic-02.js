@@ -15,6 +15,7 @@
     var out = api.readout();
     api.note('לכל מנוע מכל של 100 ק"ג. שני המנועים דוחפים באותו כוח, ולכן החללית מקבלת מכל אחד מהם אותו מתקף בכל שנייה. ההבדל הוא כמה מהר המכל מתרוקן. הזמן כאן רץ מהר מהמציאות, ובריק הלהבה כמעט לא נראית.');
     api.onState(function (s) { if (s.f) F.set(s.f); if (s.a) ia.set(s.a); if (s.b) ib.set(s.b); reset(); if (s.at) t = s.at * most(); if (s.run) light(); });   // at: a moment, as a part of the longer burn
+    api.keeps(function () { return [t, run]; }, function (v) { t = v[0]; run = v[1]; });
     function most() { return Math.max(burn(ia.value), burn(ib.value)); }
     function light() { if (H.STILL) { t = most(); api.redraw(); } else run = true; }
     function reset() { t = 0; run = false; api.redraw(); }

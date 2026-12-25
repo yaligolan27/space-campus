@@ -111,7 +111,7 @@
   };
   /* Draws the place and what stands in it, with its shadow, and gives the height of the horizon in the figure. o: { day: by day, rain: under clouds, lamp: how
      strong the lamp over the station is, pad: half the width of the slab under it, shadow: half the size of the area that has shadows }. Until the photograph
-     comes, and where there is no WebGL, there is a plain sky over a plain ground. */
+     comes there is a plain sky over a plain ground. */
   N.stand = function (ctx, r, cam, items, api, o) {
     o = o || {}; var kind = o.rain ? 'rain' : o.day ? 'day' : 'night', pic = 'place-' + kind + (Math.min(screen.width, screen.height) > 620 ? '' : '-m'), ok = S.shot(pic, api.redraw) && S.hasGL(), f = cam.at(S.add(cam.eye, [cam.f[0] * 500, cam.f[1] * 500, 0])), hy = f ? f[1] : r.y + r.h * 0.7, slab = S.shot('place-pad', api.redraw), cv = ctx.canvas;
     if (!ok && S.hasGL()) cv.waits = true;
@@ -121,7 +121,7 @@
     if (ok) {
       N.keep(ctx, 'place-' + kind, r, [!!slab, o.sun, o.lamp, o.tint, pad].concat(cam.VP, items.map(function (i) { return i.m + i.M; })), scene, 'map'); return hy;
     }
-    /* until the photograph has come, and without WebGL: a plain sky and ground. It is a picture too, so that words here keep the colours of the night in the light mode (docs/lesson.md) */
+    /* until the photograph has come: a plain sky and ground. It is a picture too, so that words here keep the colours of the night in the light mode (docs/lesson.md) */
     var c = SITE[kind]; if (!c) { c = SITE[kind] = document.createElement('canvas'); c.width = 8; c.height = 256; c.ground = 'map'; }
     var x = c.getContext('2d'), h = K.clamp((hy - r.y) / r.h, 0, 1) * 256; N.sky(x, { x: 0, y: 0, w: 8, h: 256 }, o.day ? 1 : o.rain ? 0.62 : 0.1, Math.max(1, h)); x.fillStyle = o.day ? '#b08d63' : o.rain ? '#4a4038' : '#221c14'; x.fillRect(0, h, 8, 256 - h); ctx.drawImage(c, r.x, r.y, r.w, r.h);
     if (kind === 'night') S.stars(ctx, cam, { a: 0.5 }); scene(ctx); return hy;

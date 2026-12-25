@@ -20,6 +20,7 @@
     var out = api.readout();
     api.note('מבט מעל הקוטב הצפוני, בקנה מידה. שנייה אחת בהדגמה היא שעתיים. הכוכבים ברקע קבועים במרחב.');
     api.onState(function (s) { if (s.h != null) { alt.set(s.h); if (s.h === K.H_GEO) sat = W_E * th * 3600; } if (s.ground != null) tg.set(s.ground); });
+    api.keeps(function () { return [th, sat]; }, function (v) { th = v[0]; sat = v[1]; }, true);
     function sk() { return (Math.min(cv.w, cv.h) / 2 - 18) / (RQ + 50000); }
     function vw() { return ground ? W_E * th * 3600 : 0; }
     var hand = api.grab(cv, [{ color: C.b, at: function () { var k = sk(), r = (RQ + alt.value) * k; return [cv.w / 2 + r * Math.cos(sat - vw()), cv.h / 2 - r * Math.sin(sat - vw())]; },
@@ -76,6 +77,7 @@
       if (s.preset != null && opt.presets) s = opt.presets[s.preset];
       if (s.mark) mark = s.mark; if (s.lon != null) lon = s.lon; if (s.inc != null) inc.set(s.inc); if (s.ecc != null) ecc.set(s.ecc);
     });
+    api.keeps(function () { return [lon, mark]; }, function (v) { lon = v[0]; mark = v[1]; }); api.keeps(function () { return t; }, function (v) { t = v; }, true);
     function compute() {
       var kk = inc.value + '|' + ecc.value + '|' + lon; if (kk === key) return cache; key = kk;
       var o = { a: K.R_GEO, e: ecc.value, inc: inc.value, node: lon + 90, argp: 270, M0: 0 }, pts = K.track(o, 0, K.T_SID, 288), north = 0, maxLat = 0, ew = 0, i;

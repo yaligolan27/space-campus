@@ -25,7 +25,7 @@
     var out = api.readout();
     api.note('בקנה מידה, למסלול שעובר בדיוק מעל התחנה, וזווית הגבהה מינימלית של 5°. כדור הארץ מצויר עומד במקום. שלוש הפקודות המתוזמנות הן צילומים לדוגמה.');
     api.onState(function (s) { if (s.h != null) alt.set(s.h); if (s.run != null) tg.set(s.run); if (s.th != null) th = s.th * D2R; });
-    api.keeps(function () { return th; }, function (v) { th = v; });
+    api.keeps(function () { return th; }, function (v) { th = v; }, true);
     api.loop(function (dt) { if (run) { th = (th + dt * TAU / REV_SECONDS) % TAU; api.redraw(); } });
     function geo() {
       var w = cv.w, h = cv.h, nar = w < 520, side = nar ? 0 : 120, Hh = alt.h, k = (Math.min(w - side, h - (nar ? 90 : 0)) / 2 - 34) / (K.RE + Hh);

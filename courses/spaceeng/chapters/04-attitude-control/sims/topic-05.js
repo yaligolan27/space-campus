@@ -137,12 +137,13 @@
      5. A boom, and gravity holds it upright.
      ===================================================================================== */
   Campus.sim('t5-boom', function (host, api) {
-    var C = api.colors, cv = L.canvas(api, 0.6), damp = false, T = 0, N0 = 2 * Math.PI / 98.6, TIP = 5, SUN = [0.25, 0.75, -0.6];
+    var C = api.colors, cv = L.canvas(api, 0.6), damp = false, T = L.STILL ? 480 : 0, N0 = 2 * Math.PI / 98.6, TIP = 5, SUN = [0.25, 0.75, -0.6];
     var l = api.slider({ label: 'אורך המוט', min: 0, max: 20, step: 1, value: 10, digits: 0, unit: 'מטר', onInput: reset });
     var dc = api.toggle({ label: 'משכך', value: false, onChange: function (v) { damp = v; reset(); } });
     var say = L.say(api), view = L.view(api, cv, { yaw: 74, pitch: 19, dist: 30, fov: 34, at: [0, 0, 0], min: 12, max: 45 });
     api.note('בקצה המוט משקולת של 5 ק"ג. ההפרעות הקטנות של נושא 2 מטות אותו לצד. המשכך הוא מוט מגנטי שמבזבז מעט מהתנודה בכל הקפה. ההפרש בין שני החצים הכחולים מוגזם מאוד: במציאות הוא קטן בהרבה.');
     api.onState(function (s) { if (s.l != null) l.set(s.l); if (s.damp != null) { damp = s.damp; dc.set(damp); } reset(); if (s.t) { T = s.t; } });
+    api.keeps(function () { return T; }, function (v) { T = v; }, true);
     function reset() { T = L.STILL ? 480 : 0; }
     function dI() { return 40 + TIP * l.value * l.value; } function off() { return 1.1e-5 / (3 * Math.pow(N0 / 60, 2) * dI()) / D; }
     function left(t) { return (40 - off()) * Math.exp(damp ? -t / 130 : 0); }      /* how far it still swings to each side, degrees */

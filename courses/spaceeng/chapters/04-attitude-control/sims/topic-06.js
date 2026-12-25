@@ -49,6 +49,7 @@
     api.button('לעצור אותו', go); var say = L.say(api), view = L.view(api, cv, { yaw: 40, pitch: 18, dist: 7.4, fov: 34, at: [0, 0, 0] });
     api.note('הלוויין שלנו מיד אחרי ההפרדה מהמשגר. ציר הזמן מכווץ: כל קו הוא פי 60 מהקו שלפניו, בערך. הסיבוב מצויר מהר פי חמישה.');
     api.onState(function (s) { if (s.w) w.set(s.w); if (s.who) { who = s.who; wc.set(who); } u = s.u != null ? s.u : 0; run = false; if (s.go) go(); });
+    api.keeps(function () { return [u, run]; }, function (v) { u = v[0]; run = v[1]; });
     function go() { u = 0; run = !L.STILL; if (!run) u = 1; }
     function calc(k) { var h = SAT.I * w.value * D, full = k === 'whl' && h > 9.24, T = (full ? 9.24 : h) / TQ[k]; return { T: T, left: full ? (h - 9.24) / SAT.I / D : 0, kg: k === 'thr' ? h / SAT.arm / (SAT.isp * 9.81) : 0, h: h }; }
     function rate(k, t) { var c = calc(k); return Math.max(c.left, w.value - (w.value - c.left) * Math.min(1, t / c.T)); }

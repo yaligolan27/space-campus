@@ -157,11 +157,13 @@
      4. The four steps of the course book, and the data rate.
      ===================================================================================== */
   Campus.sim('t2-adc', function (host, api) {
-    var C = api.colors, N = K.narrow(), cv = api.canvas(N ? 0.9 : 0.5), WIN = 3;    // ms
-    var fs = api.slider({ label: 'קצב דגימה', min: 2000, max: 48000, step: 100, value: TEL[0], unit: 'בשנייה', digits: 0, format: function (v) { return fmt(v); } });
-    var bits = api.slider({ label: 'ביטים לדגימה', min: 1, max: 16, step: 1, value: TEL[1], digits: 0 });
-    api.choice({ label: 'דוגמה', options: [{ value: 'tel', label: 'טלפון' }, { value: 'cd', label: 'תקליטור' }], value: 'tel',
-      onChange: function (v) { var p = v === 'cd' ? CD : TEL; fs.set(p[0]); bits.set(p[1]); } });
+    var C = api.colors, N = K.narrow(), cv = api.canvas(N ? 0.9 : 0.5), WIN = 3, busy = false;    // ms
+    var fs = api.slider({ label: 'קצב דגימה', min: 2000, max: 48000, step: 100, value: TEL[0], unit: 'בשנייה', digits: 0, format: function (v) { return fmt(v); }, onInput: name });
+    var bits = api.slider({ label: 'ביטים לדגימה', min: 1, max: 16, step: 1, value: TEL[1], digits: 0, onInput: name });
+    var ex = api.choice({ label: 'דוגמה', options: [{ value: 'tel', label: 'טלפון' }, { value: 'cd', label: 'תקליטור' }], value: 'tel',
+      onChange: function (v) { if (busy || !v) return; var p = v === 'cd' ? CD : TEL; busy = true; fs.set(p[0]); bits.set(p[1]); busy = false; } });
+    /* the button of the example whose numbers stand on the sliders, or none */
+    function name() { if (busy || !ex) return; var v = [['tel', TEL], ['cd', CD]].filter(function (p) { return p[1][0] === fs.value && p[1][1] === bits.value; })[0]; busy = true; ex.set(v ? v[0] : null); busy = false; }
     var out = api.readout();
     api.note('קטע של 3 אלפיות שנייה מאות שדומה לדיבור: שלושה צלילים, עד 2,900 הרץ. בשורה התחתונה: הקוד הבינארי של הדגימות הראשונות, כפי שהוא נשמר.');
     api.onState(function (s) { if (s.fs != null) fs.set(s.fs); if (s.n != null) bits.set(s.n); });
