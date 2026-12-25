@@ -51,15 +51,13 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   /* a text field under 16px makes an iPhone zoom the whole page in when it takes focus */
   html input[type=search],html input[type=text],html input[type=number],html input[type=time],html input[type=email],html input:not([type]),html textarea,html select{font-size:16px}
   .ctl{min-height:44px}
-  /* the slider: a thumb that a finger can take, on a track that shows how far it is (campus.js keeps --fill in step) */
-  .ctl input[type=range]{-webkit-appearance:none;appearance:none;height:40px;margin:0;background:transparent}
-  .ctl input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--star) var(--fill,0%),rgba(255,255,255,.2) var(--fill,0%))}
-  .ctl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:var(--star);border:4px solid var(--sky-sunk);box-shadow:0 0 0 1.5px var(--star),0 3px 10px rgba(0,0,0,.5)}
-  .ctl input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:rgba(255,255,255,.2)}
-  .ctl input[type=range]::-moz-range-progress{height:6px;border-radius:6px;background:var(--star)}
-  .ctl input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--star);border:4px solid var(--sky-sunk);box-shadow:0 0 0 1.5px var(--star)}
-  .ctl input[type=range]:focus-visible{outline:none}
-  .ctl input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--star-hot),0 3px 10px rgba(0,0,0,.5)}
+  /* the slider (its look: campus.css) with a window that a finger can take */
+  .ctl input[type=range]{height:40px;margin:0}
+  .ctl input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px}
+  .ctl input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-11px;border-width:4px}
+  .ctl input[type=range]::-moz-range-track{height:6px;border-radius:6px}
+  .ctl input[type=range]::-moz-range-progress{height:6px;border-radius:6px}
+  .ctl input[type=range]::-moz-range-thumb{width:28px;height:28px;border-width:4px}
   /* a press answers on the way down (fast, no waiting for the finger to lift) and springs back on release (soft spring) */
   .btn,.tb-btn,.sim-btn,.chip,.q-opt,.view-btn,.panel-x,.tb-theme,.vlang button,.rs-idk,.sc-arrow,.lg,
   .riki-cta,.chapter-nav a,.gate-go,.today a.btn{
@@ -70,8 +68,10 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   .q-opt:not(:disabled):active,.riki-cta:active,.chapter-nav a:active,.gate-go:active{scale:.975;transition-duration:.09s,.2s,.2s,.2s,.2s;transition-timing-function:ease-out}
   .btn:disabled,.sim-btn:disabled{scale:1}
   /* the thumb swells a little under the finger */
-  .ctl input[type=range]::-webkit-slider-thumb{transition:transform .25s cubic-bezier(.32,.72,0,1)}
+  .ctl input[type=range]::-webkit-slider-thumb{transition:transform .25s cubic-bezier(.32,.72,0,1),border-width .16s cubic-bezier(.23,1,.32,1)}
+  .ctl input[type=range]::-moz-range-thumb{transition:transform .25s cubic-bezier(.32,.72,0,1),border-width .16s cubic-bezier(.23,1,.32,1)}
   .ctl input[type=range]:active::-webkit-slider-thumb{transform:scale(1.16)}
+  .ctl input[type=range]:active::-moz-range-thumb{transform:scale(1.16)}
   /* small text links get a larger place to press, without moving anything */
   .gate-alt,.gate-campus,.gl-links a,.site-foot a{position:relative}
   .gate-alt::after,.gate-campus::after,.gl-links a::after,.site-foot a::after{content:"";position:absolute;inset:-11px -8px}

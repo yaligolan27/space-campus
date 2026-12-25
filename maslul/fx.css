@@ -277,7 +277,7 @@
 @keyframes fx-mark{from{opacity:.4;transform:scale(.6)}}
 /* the next question of the practice comes by itself: the line under the button says when (player() in app.js) */
 .btn.auto{position:relative;overflow:hidden}
-.fx-on .btn.auto::after{content:"";position:absolute;inset:auto 0 0;height:4px;background:color-mix(in srgb,currentColor 55%,transparent);transform-origin:right;animation:fx-auto 1.6s linear forwards}
+.fx-on .btn.auto::after{content:"";position:absolute;inset:auto 0 0;height:4px;background:currentColor;opacity:.55;transform-origin:right;animation:fx-auto 1.6s linear forwards}
 @keyframes fx-auto{from{transform:scaleX(0)}}
 
 .fx-on :is(.fold,.mng-add)>summary .ic{transition:transform var(--t-move) var(--ease-out)}

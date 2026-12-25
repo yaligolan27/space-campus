@@ -57,6 +57,7 @@ build_id="${VERCEL_GIT_COMMIT_SHA:-$(git rev-parse HEAD 2>/dev/null || date -u +
 sed -i "s#<meta name=\"campus-build\" content=\"dev\">#<meta name=\"campus-build\" content=\"${build_id:0:12}\">#" dist/maslul/index.html
 ! grep -q '<meta name="campus-build" content="dev">' dist/maslul/index.html || { echo "dist/maslul/index.html: the build id was not set" >&2; exit 1; }
 cp engine/ui.js engine/maslul-tokens.css dist/maslul/
+python3 tools/flat_css.py maslul/reading.css dist/maslul/reading.css   # its nested rules written out, for browsers of before 2024
 python3 tools/build_maslul.py --packs dist/hub/packs --site dist --out dist/maslul
 # The lessons themselves, cut into parts of about three minutes and into moments (maslul/lesson.js reads them).
 python3 tools/build_lessons.py --packs dist/hub/packs --out dist/maslul

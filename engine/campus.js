@@ -86,7 +86,19 @@ window.Campus = (function () {
   function makeApi(host) {
     var stage = el('div', { class: 'sim-stage' }), controls = el('div', { class: 'sim-controls' });
     host.insertBefore(controls, host.firstChild); host.insertBefore(stage, host.firstChild);
-    var rec = { visible: true, loops: [], sliders: [], ctls: [], turns: [], home: [], rooms: [], fits: [], feet: [] }, redraw = null, stateFns = [];
+    var rec = { visible: true, loops: [], sliders: [], ctls: [], turns: [], home: [], rooms: [], fits: [], feet: [] }, drawing = null, stateFns = [];
+    /* A picture takes time, on a weak phone up to some frames, and what a text sets or a hand does often moves several controls. So whoever changes
+       something only asks for a picture (redraw), and once(fn) draws one for all that was asked for while fn ran. A figure that is not seen (rec.off)
+       is drawn when its turn comes. ver grows with whatever may change the picture, also when a drawing calls its own function and not this one
+       (clearRect, in canvas below): while it stands, what was measured on the picture still holds (reach). */
+    var ver = 0, busy = 0, owed = false, due = false;
+    function draw() { owed = false; ver++; if (drawing) drawing(); }
+    function pay() { if (busy || rec.off || !owed) return; if (due || rec.empty) { owed = due = false; rec.rooms.forEach(function (r) { r(); }); } else draw(); }
+    function redraw() { ver++; owed = true; pay(); }
+    function soon() { ver++; owed = true; requestAnimationFrame(pay); }      /* with the next frame, if nothing draws it before */
+    function measure() { due = true; redraw(); }      /* a picture, with room for its words */
+    function once(fn) { busy++; try { fn(); } finally { busy--; } pay(); }
+    rec.once = once; rec.measure = measure;
     live.push(rec);
     var api = {
       host: host, colors: colors, fonts: FONTS, rec: rec,
@@ -102,9 +114,10 @@ window.Campus = (function () {
            (figures that already ask for a tall canvas, 0.8 and up, are left alone). On a short screen (a phone on its side) the
            picture is never taller than the screen. Three device pixels per CSS pixel cost memory and add nothing here, so two at most.
            A resize that changes nothing (the browser bar sliding away while scrolling) does not clear and redraw the canvas. */
-        var lastKey = '', box = [0, 0, 1], foot = 0, fills = host.classList.contains('fill'), full = 0;      /* full: the picture takes the whole width of a low place, on a sheet that may get this wide */
+        ctx.clearRect = function () { ver++; return CanvasRenderingContext2D.prototype.clearRect.apply(ctx, arguments); };      /* the first thing that every drawing does */
+        var lastKey = '', box = [0, 0, 1], foot = 0, mark = -1, deep = 0, fills = host.classList.contains('fill'), full = 0;      /* full: the picture takes the whole width of a low place, on a sheet that may get this wide */
         function size(w, h, d) { c.width = w * d; c.height = h * d; c.style.width = w + 'px'; c.style.height = h + 'px'; box = [w, h, d]; }
-        function sheet(z, f) { foot = f || 0; ctx.setTransform(box[2] / z, 0, 0, box[2] / z, 0, 0); info.w = box[0] * z; info.h = box[1] * z - foot; info.z = z; c.sheet = info.w; }      /* c.sheet: the width a drawing sees, for the code that is given only its ctx */
+        function sheet(z, f) { ver++; foot = f || 0; ctx.setTransform(box[2] / z, 0, 0, box[2] / z, 0, 0); info.w = box[0] * z; info.h = box[1] * z - foot; info.z = z; c.sheet = info.w; }      /* c.sheet: the width a drawing sees, for the code that is given only its ctx */
         /* The words of a drawing keep their size, so in a low box its last line may fall under the edge. Looked at when the box
            changes and when the text sets the figure, never under the hand that moves it. Two cures:
            - a line that is written at the very foot of the drawing, wherever that is, gets a few pixels there (foot), which the
@@ -115,10 +128,11 @@ window.Campus = (function () {
              A picture that takes the whole width of a low place is already that wide: it gets narrower instead.
            A drawing that still waits for its photograph has nothing on it, or a word that says so (waits): it is empty, and is
            looked at again as soon as it draws. */
+        function reach() { if (mark !== ver) { c.waits = false; deep = lowest(ctx, box[1] * info.z, draw); rec.empty = !deep || c.waits; mark = ver; } return deep; }
         function room() {
-          function low() { c.waits = false; var y = lowest(ctx, box[1] * info.z, redraw); rec.empty = !y || c.waits; return y + 3 - box[1] * info.z; }
+          function low() { return reach() + 3 - box[1] * info.z; }
           var most = full ? full / box[0] : SMALL.reduce(function (m, w) { return box[0] < w ? Math.min(m, (w - 1) / box[0]) : m; }, MOST);
-          for (var i = 0, l, z; redraw && i < 6; i++) {
+          for (var i = 0, l, z; drawing && i < 6; i++) {
             l = low(); if (l < 1) return;
             z = info.z;
             if (l < FOOT) { sheet(z, foot + Math.ceil(l)); if (low() < 1) return; sheet(z); }
@@ -126,7 +140,7 @@ window.Campus = (function () {
             if (z >= most) { z = Math.min(ZOOM, z * (1 + (l + 2) / (box[1] * z))); size(Math.floor(full / z), box[1], box[2]); most = z; sheet(z); }
             else sheet(Math.min(most, z * (1 + 1.5 * (l + 2) / (box[1] * z))));
           }
-          if (redraw) redraw();
+          if (drawing) reach();
         }
         /* what a drawing wrote in its foot last time: the drawing clears only the height it was told */
         rec.feet.push(function () { if (!foot) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, c.height - Math.ceil(foot * box[2] / info.z), c.width, c.height); ctx.restore(); });
@@ -150,15 +164,15 @@ window.Campus = (function () {
           else if (vh < 560 && h > vh - 110) { h = Math.max(200, vh - 110); w = Math.min(sw, Math.round(h / a)); }
           var d = window.devicePixelRatio || 1; if (COARSE && d > 2) d = 2;
           var key = w + 'x' + h + '@' + d; if (key === lastKey) return; lastKey = key;
-          size(w, h, d); sheet(z); if (fills) room(); else if (redraw) redraw();
+          size(w, h, d); sheet(z); if (fills) measure(); else redraw();
         }
-        rec.low = function () { return redraw ? lowest(ctx, box[1] * info.z, redraw) / info.z : 0; };      /* where its lowest words end, in the pixels of the screen */
+        rec.low = function () { return drawing ? reach() / info.z : 0; };      /* where its lowest words end, in the pixels of the screen */
         fit(); window.addEventListener('resize', fit); info.fit = fit; rec.fits.push(fit); if (fills) rec.rooms.push(room);
         if (fills && window.ResizeObserver) new ResizeObserver(fit).observe(stage);      /* the controls came under the picture, and it has less room */
         return info;
       },
-      onDraw: function (fn) { redraw = function () { rec.feet.forEach(function (f) { f(); }); fn(); }; fn(); },
-      redraw: function () { if (rec.empty) rec.rooms.forEach(function (r) { r(); }); else if (redraw) redraw(); },
+      onDraw: function (fn) { drawing = function () { rec.feet.forEach(function (f) { f(); }); fn(); }; redraw(); },
+      redraw: redraw,
       slider: function (o) {
         var id = 'ctl' + (++uid);
         /* log: true spreads a wide range (say 200 to 400,000 km) evenly over the track. value, set() and onInput still speak real units. */
@@ -178,7 +192,7 @@ window.Campus = (function () {
         var exact = null;      /* what roll() has set */
         /* how full the track is, for the finger-sized slider on touch screens (engine/mobile.css draws the track itself) */
         function fillTrack() { var lo = +input.min, hi = +input.max; input.style.setProperty('--fill', (hi > lo ? (+input.value - lo) / (hi - lo) * 100 : 0).toFixed(1) + '%'); }
-        function fire() { exact = null; fillTrack(); show(cur()); if (o.onInput) o.onInput(cur()); if (redraw) redraw(); }
+        function fire() { exact = null; fillTrack(); show(cur()); once(function () { if (o.onInput) o.onInput(cur()); redraw(); }); }
         input.addEventListener('input', fire);
         controls.appendChild(el('label', { class: 'ctl', for: id }, [el('span', { class: 'ctl-name' }, o.label || ''), input, out]));
         show(cur()); fillTrack();
@@ -187,7 +201,7 @@ window.Campus = (function () {
              Never past the end of the slider: another control may be about to make it longer, and then put() has to see that the value is not there yet. */
           roll: function (v) { input.value = fromV(v); exact = Math.max(toV(+input.min), Math.min(toV(+input.max), v)); fillTrack(); show(exact); },
           /* The value of the other form of the drawing (put(), in the stage), to the last digit: time may have stopped between two steps. */
-          take: function (v) { me.roll(v); if (o.onInput) o.onInput(v); if (redraw) redraw(); } };
+          take: function (v) { me.roll(v); once(function () { if (o.onInput) o.onInput(v); redraw(); }); } };
         rec.sliders.push(me); rec.ctls.push(me); rec.home.push(function () { if (Math.abs(me.value - o.value) > 1e-9) me.set(o.value); });
         return me;
       },
@@ -196,25 +210,27 @@ window.Campus = (function () {
         var wrap = el('div', { class: 'ctl-choice', role: 'group', 'aria-label': o.label || '' }), now = o.value, btns = [];
         if (o.label) wrap.appendChild(el('span', { class: 'ctl-name' }, o.label));
         function paint() { btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b._v === now)); }); }
+        function set(v) { now = v; paint(); once(function () { if (o.onChange) o.onChange(now); redraw(); }); }
         (o.options || []).forEach(function (op) {
           var b = el('button', { class: 'sim-btn', type: 'button' }, op.label); b._v = op.value;
-          b.addEventListener('click', function () { now = op.value; paint(); if (o.onChange) o.onChange(now); if (redraw) redraw(); });
+          b.addEventListener('click', function () { set(op.value); });
           btns.push(b); wrap.appendChild(b);
         });
         paint(); controls.appendChild(wrap);
-        var me = { get value() { return now; }, set: function (v) { now = v; paint(); if (o.onChange) o.onChange(now); if (redraw) redraw(); } };
+        var me = { get value() { return now; }, set: set };
         rec.ctls.push(me); rec.home.push(function () { if (now !== o.value) me.set(o.value); });
         return me;
       },
       toggle: function (o) {
         var on = !!o.value, b = el('button', { class: 'sim-btn', type: 'button', 'aria-pressed': String(on) }, o.label);
-        b.addEventListener('click', function () { on = !on; b.setAttribute('aria-pressed', String(on)); if (o.onChange) o.onChange(on); if (redraw) redraw(); });
+        function set(v) { on = !!v; b.setAttribute('aria-pressed', String(on)); once(function () { if (o.onChange) o.onChange(on); redraw(); }); }
+        b.addEventListener('click', function () { set(!on); });
         controls.appendChild(b);
-        var me = { get value() { return on; }, set: function (v) { on = !!v; b.setAttribute('aria-pressed', String(on)); if (o.onChange) o.onChange(on); if (redraw) redraw(); } };
+        var me = { get value() { return on; }, set: set };
         rec.ctls.push(me); rec.home.push(function () { if (on !== !!o.value) me.set(!!o.value); });
         return me;
       },
-      button: function (label, fn) { var b = el('button', { class: 'sim-btn', type: 'button' }, label); b.addEventListener('click', function () { fn(); if (redraw) redraw(); }); controls.appendChild(b); return b; },
+      button: function (label, fn) { var b = el('button', { class: 'sim-btn', type: 'button' }, label); b.addEventListener('click', function () { once(function () { fn(); redraw(); }); }); controls.appendChild(b); return b; },
       readout: function () { var r = el('div', { class: 'sim-readout', 'aria-live': 'polite' }); controls.appendChild(r); return { set: function (html) { r.innerHTML = html; } }; },
       note: function (text) { controls.appendChild(el('div', { class: 'sim-note' }, text)); },
       /* fn(dt, t) runs every frame while the simulation is on screen and animations are not paused. */
@@ -231,16 +247,17 @@ window.Campus = (function () {
       drag: function (cv, h) {
         var active = false, wait = null;
         function pos(e) { var r = cv.el.getBoundingClientRect(), z = cv.z || 1; return [(e.clientX - r.left) * z, (e.clientY - r.top) * z]; }
+        function takes(x, y) { if (!h.start || h.start(x, y)) return true; soon(); return false; }      /* a press that drags nothing may have chosen a part of the drawing */
         function begin(e, p) {
           e._simTaken = true; active = true;
           try { cv.el.setPointerCapture(e.pointerId); } catch (err) {}
-          if (h.move) h.move(p[0], p[1]); if (redraw) redraw();
+          if (h.move) h.move(p[0], p[1]); redraw();
         }
         function down(e) {
           if (e.target !== cv.el || e._simTaken || (e.button && e.button !== 0)) return;
           var p = pos(e); cv._touch = e.pointerType === 'touch';
           if (cv._touch && !h.handle) { wait = { id: e.pointerId, x: p[0], y: p[1] }; return; }
-          if (!h.start || h.start(p[0], p[1])) begin(e, p);
+          once(function () { if (takes(p[0], p[1])) begin(e, p); });
         }
         (h.low ? stage : cv.el).addEventListener('pointerdown', down);
         cv.el.addEventListener('pointermove', function (e) {
@@ -249,17 +266,19 @@ window.Campus = (function () {
             if (dx < 7 && dy < 7) return;
             var w0 = wait; wait = null;
             if (dy > dx) return;                                    // up or down: the page scrolls
-            if (!h.start || h.start(w0.x, w0.y)) begin(e, [w0.x, w0.y]);
+            once(function () { if (takes(w0.x, w0.y)) begin(e, [w0.x, w0.y]); });
           }
-          if (!active) return; var p = pos(e); if (h.move) h.move(p[0], p[1]); if (redraw) redraw();
+          if (!active) return; var p = pos(e); once(function () { if (h.move) h.move(p[0], p[1]); redraw(); });
         });
         ['pointerup', 'pointercancel'].forEach(function (t) {
           cv.el.addEventListener(t, function (e) {
             var w0 = wait; wait = null;
-            if (w0 && t === 'pointerup' && w0.id === e.pointerId && !active && h.tap !== false && (!h.start || h.start(w0.x, w0.y))) {
-              active = true; if (h.move) h.move(w0.x, w0.y);
-            }
-            if (active) { active = false; if (h.end) h.end(); if (redraw) redraw(); }
+            once(function () {
+              if (w0 && t === 'pointerup' && w0.id === e.pointerId && !active && h.tap !== false && takes(w0.x, w0.y)) {
+                active = true; if (h.move) h.move(w0.x, w0.y);
+              }
+              if (active) { active = false; if (h.end) h.end(); redraw(); }
+            });
           });
         });
         if (h.handle) cv.el.addEventListener('touchstart', function (e) { if (active && e.cancelable) e.preventDefault(); }, { passive: false });
@@ -300,9 +319,9 @@ window.Campus = (function () {
         cv.el.addEventListener('pointermove', function (e) {
           if (ctl.held || e.pointerType === 'touch') return;
           var r = cv.el.getBoundingClientRect(), z = cv.z || 1, hd = pick((e.clientX - r.left) * z, (e.clientY - r.top) * z);
-          if (hd !== ctl.hover) { ctl.hover = hd; cv.el.classList.toggle('grab-over', !!hd); if (redraw) redraw(); }
+          if (hd !== ctl.hover) { ctl.hover = hd; cv.el.classList.toggle('grab-over', !!hd); redraw(); }
         });
-        cv.el.addEventListener('pointerleave', function () { if (ctl.hover) { ctl.hover = null; cv.el.classList.remove('grab-over'); if (redraw) redraw(); } });
+        cv.el.addEventListener('pointerleave', function () { if (ctl.hover) { ctl.hover = null; cv.el.classList.remove('grab-over'); redraw(); } });
         ctl.paint = function (ctx, color) {
           list.forEach(function (hd) {
             if (hd.off && hd.off()) return;
@@ -364,10 +383,10 @@ window.Campus = (function () {
           end: function () { stage.classList.remove('orbit-held'); }
         });
         rec.turns.push({ s: s, paint: function () { stage.classList.toggle('orbit-used', s.touched); } });
-        cv.el.addEventListener('dblclick', function () { s.yaw = 0; s.pitch = 0; s.touched = false; stage.classList.remove('orbit-used'); if (redraw) redraw(); });
+        cv.el.addEventListener('dblclick', function () { s.yaw = 0; s.pitch = 0; s.touched = false; stage.classList.remove('orbit-used'); redraw(); });
         cv.el.addEventListener('keydown', function (e) {
           var d = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key];
-          if (!d) return; e.preventDefault(); set(s.yaw + d[0], s.pitch + d[1]); if (redraw) redraw();
+          if (!d) return; e.preventDefault(); set(s.yaw + d[0], s.pitch + d[1]); redraw();
         });
         return s;
       },
@@ -376,11 +395,11 @@ window.Campus = (function () {
       /* What a hand sets in the drawing itself and no control holds: a point that was dragged, a row that was pressed, the random numbers of
          this moment. When the drawing is built again in its other form (Campus.stage) it goes over like the sliders do. Written after the controls */
       keeps: function (get, set) { rec.ctls.push({ get value() { return JSON.stringify(get()); }, set: function (v) { set(JSON.parse(v)); } }); },
-      setState: function (s) { stateFns.forEach(function (f) { f(s); }); if (redraw) redraw(); },
-      home: function () { rec.home.forEach(function (f) { f(); }); if (redraw) redraw(); },      /* every slider and button as the figure was first shown */
+      setState: function (s) { once(function () { stateFns.forEach(function (f) { f(s); }); redraw(); }); },
+      home: function () { once(function () { rec.home.forEach(function (f) { f(); }); redraw(); }); },      /* every slider and button as the figure was first shown */
       /* The same state, reached the way a hand would reach it: every slider that the state moves travels to its new place, so
          the eye sees what changed. A hand on the figure stops it. ms: how long (0: at once). */
-      glide: function (s, ms) {
+      glide: function (s, ms) { once(function () {
         var sl = rec.sliders, a = sl.map(function (x) { return x.value; }), t0 = 0;
         if (rec.gl) cancelAnimationFrame(rec.gl);
         rec.gl = 0;
@@ -394,13 +413,13 @@ window.Campus = (function () {
           if (!t0) t0 = t;
           var k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3);
           if (k >= 1) { stop(); api.setState(s); return; }
-          go.forEach(function (i) { sl[i].set(a[i] + (b[i] - a[i]) * e); });
+          once(function () { go.forEach(function (i) { sl[i].set(a[i] + (b[i] - a[i]) * e); }); });
           rec.gl = requestAnimationFrame(step);
         }
         go.forEach(function (i) { sl[i].set(a[i]); });
         host.addEventListener('pointerdown', stop, true);
         rec.gl = requestAnimationFrame(step);
-      },
+      }); },
       /* Orthographic 3D helper. p=[x,y,z] with z up; view={yaw,pitch,scale,cx,cy}. Returns screen x,y and depth d (larger = farther). */
       project: function (p, v) {
         var cy = Math.cos(v.yaw), sy = Math.sin(v.yaw), cp = Math.cos(v.pitch), sp = Math.sin(v.pitch);
@@ -427,10 +446,11 @@ window.Campus = (function () {
     var jobs = [FONTS.label, FONTS.num, FONTS.sym].map(function (f) { return document.fonts.load(f, 'aא1Δ').catch(function () {}); });
     Promise.all(jobs).then(function () { allApis.forEach(function (a) { try { a.redraw(); } catch (e) {} }); });
   }
-  function mountInto(host, def, id) {
+  function mountInto(host, def, id, then) {      /* then: what is done with its controls before its first picture */
     var api = makeApi(host);
+    function failed(e) { console.error('simulation "' + id + '" failed', e); host.insertBefore(el('div', { class: 'sim-missing' }, 'שגיאה בסימולציה: ' + id), host.firstChild); }
     allApis.push(api); building = api.rec;
-    try { def(host, api); } catch (e) { console.error('simulation "' + id + '" failed', e); host.insertBefore(el('div', { class: 'sim-missing' }, 'שגיאה בסימולציה: ' + id), host.firstChild); }
+    try { api.rec.once(function () { try { def(host, api); } catch (e) { failed(e); } if (then) then(api); }); } catch (e) { failed(e); }
     building = null; return api;
   }
   /* The controls of a figure that fills the box its screen gives it (Campus.stage, or a frame with ?fill). The picture comes
@@ -491,8 +511,8 @@ window.Campus = (function () {
     fig._tried = true;
     var id = fig.dataset.sim, def = simDefs[id] || glossDefs[id];       /* a glossary drawing can stand alone too (the glossary of the new screens) */
     if (!def) { fig.insertBefore(el('div', { class: 'sim-missing' }, 'סימולציה חסרה: ' + id), fig.firstChild); return null; }
-    fig._api = simApis[id] = mountInto(fig, def, id);
-    if (fig.classList.contains('fill')) deck(fig, fig._api);
+    /* a figure that fills its box: when its controls stand in their places the picture knows its size */
+    fig._api = simApis[id] = mountInto(fig, def, id, fig.classList.contains('fill') && function (api) { deck(fig, api); api.rec.fits.forEach(function (f) { f(); }); });
     return fig._api;
   }
   function watch(node, onShow) {
@@ -506,7 +526,7 @@ window.Campus = (function () {
     live.forEach(function (r) {
       if (!r.visible) return;
       if (r.own) { if (!r.hold && (!paused || r.play)) step(r, dt); }   /* a drawing whose time the learner holds (timeHold) */
-      else if (!paused) r.loops.forEach(function (fn) { fn(dt, clock); });
+      else if (!paused) r.once(function () { r.loops.forEach(function (fn) { fn(dt, clock); }); });
     });
   }
   /* Runs the loops of one drawing d seconds on (or back, d < 0), in steps of at most 0.05 s as the frames do, and never back
@@ -514,7 +534,7 @@ window.Campus = (function () {
   function step(r, d) {
     if (d < 0) d = Math.max(d, -r.T);
     var n = Math.ceil(Math.abs(d) / 0.05), s = n ? d / n : 0;
-    for (var i = 0; i < n; i++) { r.T += s; r.loops.forEach(function (fn) { fn(s, r.T); }); }
+    r.once(function () { for (var i = 0; i < n; i++) { r.T += s; r.loops.forEach(function (fn) { fn(s, r.T); }); } });
   }
   /* A drawing of the glossary in a frame of the new screens (?gl=): its time is in the learner's hands (the user, 2026-12-21:
      "smaller, and interactive like the old version"). A drawing that moves gets a small pause button in a row under it
@@ -1386,7 +1406,7 @@ window.Campus = (function () {
        a phone is opened on the whole screen, a phone is turned. Then it is built in the other form too (other holds the ones that wait), and what
        the text and the hand had set goes over with it. A drawing of one form stays the same one. */
     /* a place that changes is measured for the drawing that is seen. The others (rec.off) are measured when their turn comes */
-    function wake(f) { var r = f._api && f._api.rec; if (r && r.off) { r.off = false; r.fits.forEach(function (x) { x(); }); } return f; }
+    function wake(f) { var r = f._api && f._api.rec; if (r && r.off) { r.off = false; r.once(function () { r.fits.forEach(function (x) { x(); }); }); } return f; }
     function each(fn) { Object.keys(figs).forEach(function (k) { fn(figs[k], k); }); Object.keys(other).forEach(function (k) { if (other[k] !== figs[k]) fn(other[k], k); }); }
     function over(f, g) {
       var a = f._api, b = g._api, n = 0, more = true; if (!a || !b) return;
@@ -1402,7 +1422,7 @@ window.Campus = (function () {
       var was = figs, f = was[now], g; high = !high; figs = other; other = was;
       Object.keys(was).forEach(function (k) { var r = was[k]._api && was[k]._api.rec; if (!r || !r.asks) figs[k] = was[k]; });
       if (!f || leaves || figs[now] === f) return;
-      f._api.rec.off = true; g = wake(make(now)); over(f, g); g._api.rec.visible = f._api.rec.visible; f._api.rec.visible = false;
+      f._api.rec.off = true; g = make(now); g._api.rec.once(function () { wake(g); over(f, g); }); g._api.rec.visible = f._api.rec.visible; f._api.rec.visible = false;
       [f, g].forEach(function (x) { x.classList.add('swap'); x.classList.toggle('on', x === g); requestAnimationFrame(function () { requestAnimationFrame(function () { x.classList.remove('swap'); }); }); });
       stand(g); lines(g, 'auto', true);
     }
@@ -1446,9 +1466,15 @@ window.Campus = (function () {
         each(function (x) { var r = x._api && x._api.rec; x.classList.toggle('on', x === f); x.classList.remove('said'); if (r) { r.visible = x === f; if (x !== f) r.off = true; } });
         now = f ? id : '';
         if (!api) return;
-        wake(f);
         if (fresh) f._did = null; if (s) f._did = Object.assign({}, f._did, s);
-        try { if (fresh) { api.home(); if (api.rec.pick) api.rec.pick(null); } if (s) api.glide(s, same ? ms : 0); if (led && api.rec.pick) api.rec.pick(null); } catch (e) { console.error('bad state for simulation', e); }
+        try {
+          api.rec.once(function () {      /* its place, its state and its controls, and then one picture */
+            wake(f); if (!same) api.rec.measure();
+            if (fresh) { api.home(); if (api.rec.pick) api.rec.pick(null); }
+            if (s) api.glide(s, same ? ms : 0);
+            if (led && api.rec.pick) api.rec.pick(null);
+          });
+        } catch (e) { console.error('bad state for simulation', e); }
         if (!same) { W = host.clientWidth; want(id); stand(f); $$('.dk-line>.dk-row', f).forEach(function (r) { r._at = r._ask || r._at; }); }
         if (led) $$('.dk-line>.dk-row', f).forEach(function (r) { r._led = !!r._want; });
         lines(f, same && !paused ? 'smooth' : 'auto', !same);

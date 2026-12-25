@@ -288,6 +288,7 @@ a.now.hot small:first-child{color:var(--suni)}
 @media (hover:hover){a.now:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}}
 /* ---- the first visit asks one question: every course is a window to its own photograph ---- */
 .pick{display:flex;min-height:100svh;overflow-x:auto;scrollbar-width:none}
+.pick::-webkit-scrollbar{display:none}
 body:has(.pick){--foot:0px}
 body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 .pick h1{position:absolute;z-index:3;top:112px;inset-inline:0;padding:0 var(--pad);text-align:center;font-size:clamp(34px,4.4vw,64px);line-height:1.08;pointer-events:none;text-shadow:0 0 24px color-mix(in srgb,var(--bg) 60%,transparent)}
@@ -1399,9 +1400,10 @@ p.mp-c,.mp-c:is([aria-pressed="true"],[aria-expanded]){color:var(--ink)}
 .req{color:var(--corali)}
 .in{width:100%;min-height:52px;font:inherit;font-size:17px;line-height:1.45;color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent);border:1.5px solid var(--line2);border-radius:16px;padding:11px 16px}
 .in::placeholder{color:var(--mut);opacity:1}
+.in[type=search]{-webkit-appearance:none;appearance:none}      /* an older Safari draws its own grey field there */
 textarea.in{resize:vertical;min-height:120px;line-height:1.55}
 .fsel{position:relative;display:block}
-.fsel .in{appearance:none;padding-inline-end:50px}
+.fsel .in{-webkit-appearance:none;appearance:none;padding-inline-end:50px}
 .fsel .ic{position:absolute;inset-inline-end:18px;top:50%;width:18px;height:18px;margin-top:-9px;transform:rotate(-90deg);pointer-events:none;color:var(--ink2)}
 select.in option{background:var(--sf);color:var(--ink)}
 .in:focus{border-color:var(--pri);outline:none}
@@ -1840,6 +1842,7 @@ a.mng-c{display:flex;align-items:center;gap:16px 22px}
   .lks-h h1{font-size:30px}
   .lks h2{margin-bottom:8px;font-size:18px}
   .lk-g{flex-wrap:nowrap;gap:12px;margin:0 -20px;padding:8px 20px 6px;overflow:auto hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+  .lk-g::-webkit-scrollbar{display:none}
   .lk{--w:60px;gap:11px;width:72px}
   .lk b{font-size:14px}
   .lks-b{display:flex}

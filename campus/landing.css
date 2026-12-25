@@ -2,7 +2,7 @@
    First the page as it is without the moving picture: every part is one screen with its own photograph. Then html.trip:
    the parts share one screen that stays in place, and campus/landing-trip.js moves them with the scroll. */
 *{box-sizing:border-box}
-html{background:#02040B;-webkit-text-size-adjust:100%}
+html{background:#02040B;-webkit-text-size-adjust:100%;color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.34) transparent}      /* on Windows the bar of the scroll has a place of its own: dark as the page, and thin as in the campus */
 body{margin:0;overflow-x:hidden;background:#02040B;color:#FFFFFF;font-family:var(--m-font);--side:clamp(22px,6.4vw,124px);--out:cubic-bezier(.23,1,.32,1)}
 a{color:inherit}
 :focus-visible{outline:3px solid #FFB81C;outline-offset:4px;border-radius:8px}
