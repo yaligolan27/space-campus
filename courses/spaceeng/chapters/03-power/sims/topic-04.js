@@ -5,40 +5,6 @@
   var K = window.ApolloKit, H = window.HN03, S = H.SAT;
 
   /* =====================================================================================
-     1. Inside a lithium-ion cell: ions cross inside, electrons go round outside.
-     ===================================================================================== */
-  Campus.sim('t4-cell', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 0.9 : 0.46), soc = 0.9, mode = 'dis', t = 0;
-    var mc = api.choice({ label: 'מה קורה', options: [{ value: 'dis', label: 'פריקה, בצל' }, { value: 'chg', label: 'טעינה, באור' }], value: 'dis', onChange: function (v) { mode = v; } });
-    var out = api.readout();
-    api.note('תא ליתיום-יון בסכמה. היונים (בזהב) עוברים בתוך התא, והאלקטרונים (בכחול) מקיפים דרך המעגל. מספר החלקיקים להמחשה בלבד.');
-    api.onState(function (s) { if (s.mode) { mode = s.mode; mc.set(s.mode); } if (s.soc != null) soc = s.soc; });
-    api.loop(function (dt) { t += dt; soc = K.clamp(soc + (mode === 'dis' ? -1 : 1) * dt / 9, 0.05, 1); api.redraw(); });
-    api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, bx = w * 0.18, bw = w * 0.64, by = h * 0.42, bh = h * 0.42, ew = bw * 0.2, k, n = 16, moving = mode === 'dis' ? soc > 0.051 : soc < 0.999, dir = mode === 'dis' ? 1 : -1;
-      ctx.clearRect(0, 0, w, h);
-      H.round(ctx, bx, by, bw, bh, 8, C.bg2, C.text, 2); H.rect(ctx, bx + 2, by + 2, ew, bh - 4, C.muted + '55'); H.rect(ctx, bx + bw - ew - 2, by + 2, ew, bh - 4, C.d + '55');
-      K.line(ctx, bx + bw / 2, by + 6, bx + bw / 2, by + bh - 6, C.line, 3, [4, 5]);
-      K.text(ctx, 'אלקטרודה שלילית', bx + ew / 2, by + bh + 14, C.muted, K.SMALL, 'center', true); K.text(ctx, 'אלקטרודה חיובית', bx + bw - ew / 2, by + bh + 14, C.d, K.SMALL, 'center', true);
-      /* wire with the lamp or the panel */
-      var wy = h * 0.17, xa = bx + ew / 2, xb = bx + bw - ew / 2; ctx.save(); ctx.strokeStyle = C.text; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(xa, by); ctx.lineTo(xa, wy); ctx.lineTo(xb, wy); ctx.lineTo(xb, by); ctx.stroke(); ctx.restore();
-      if (mode === 'dis') { K.dot(ctx, w / 2, wy, 26, moving ? C.you + '33' : C.bg2); K.dot(ctx, w / 2, wy, 13, moving ? C.you : C.line); K.text(ctx, 'מכשיר', w / 2, wy + 30, C.muted, K.SMALL, 'center', true); }
-      else { H.rect(ctx, w / 2 - 34, wy - 10, 68, 20, C.a, C.text); for (k = 1; k < 4; k++) K.line(ctx, w / 2 - 34 + 17 * k, wy - 10, w / 2 - 34 + 17 * k, wy + 10, 'rgba(255,255,255,0.4)', 1); K.text(ctx, 'לוח סולרי', w / 2, wy + 30, C.muted, K.SMALL, 'center', true); }
-      /* ions stored on each side */
-      var left = Math.round(n * soc);
-      for (k = 0; k < n; k++) { var L = k < left, i = L ? k : k - left, col = i % 3, row = Math.floor(i / 3), x = (L ? bx + 8 : bx + bw - ew + 2) + (col + 0.5) * (ew - 8) / 3, y = by + bh - 12 - row * (bh - 20) / 6; K.dot(ctx, x, y, 4.5, C.you); }
-      if (moving) for (k = 0; k < 4; k++) {
-        var u = (t * 0.55 + k / 4) % 1; if (dir < 0) u = 1 - u; K.dot(ctx, bx + ew + 6 + (bw - 2 * ew - 12) * u, by + bh * (0.25 + 0.17 * k), 4.5, C.you);
-        var p = (t * 0.55 + k / 4) % 1; if (dir < 0) p = 1 - p; var len = (by - wy) * 2 + (xb - xa), d = p * len, ex, ey;
-        if (d < by - wy) { ex = xa; ey = by - d; } else if (d < by - wy + xb - xa) { ex = xa + d - (by - wy); ey = wy; } else { ex = xb; ey = wy + d - (by - wy) - (xb - xa); }
-        K.dot(ctx, ex, ey, 4, C.a);
-      }
-      var V = 3.0 + 1.1 * soc - 0.35 * Math.pow(1 - soc, 6);
-      out.set('התא טעון ל-<b>' + K.fmt(soc * 100) + '%</b> ונותן ' + K.fmt(V, 1) + ' וולט. ' + (moving ? (mode === 'dis' ? 'היונים עוברים לצד החיובי, והאלקטרונים מפעילים בדרך את המכשיר.' : 'הלוח דוחף את האלקטרונים ואת היונים חזרה לצד השלילי.') : mode === 'dis' ? 'המתח נמוך מדי, ופריקה נוספת תפגע בתא. כאן מנתקים.' : 'התא מלא. טעינה נוספת תפגע בו, ולכן מפסיקים.'));
-    });
-  });
-
-  /* =====================================================================================
      2. Depth of discharge against the number of cycles.
      ===================================================================================== */
   Campus.sim('t4-dod', function (host, api) {
