@@ -491,7 +491,8 @@ html:not(.fx-key) :is(.les-shut,.zm-x):focus-visible{outline:none}      /* opene
 .les-zoom{position:fixed;inset:0;z-index:45;overflow:hidden;background:#02040B;color:var(--ink);color-scheme:dark}
 .les-zoom[hidden]{display:none}
 .les-zoom:not(.on){pointer-events:none}
-.les-zoom::before{content:"";position:absolute;inset:0 0 auto;z-index:1;height:calc(104px + env(safe-area-inset-top,0px));background:linear-gradient(rgba(2,4,11,.66),rgba(2,4,11,0));pointer-events:none}
+/* the shade under the way back: strong enough for a photograph whose sky is white, and only in its corner */
+.les-zoom::before{content:"";position:absolute;inset:0 0 auto;z-index:1;height:calc(216px + env(safe-area-inset-top,0px));background:radial-gradient(ellipse 660px 100% at 100% 0,rgba(2,4,11,.84),rgba(2,4,11,.78) 20%,rgba(2,4,11,.63) 40%,rgba(2,4,11,.36) 60%,rgba(2,4,11,.12) 80%,rgba(2,4,11,0));pointer-events:none}
 .les-zoom.whole{background:#000}
 .zm-w{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;direction:ltr;scrollbar-width:none;cursor:zoom-out}
 .zm-w::-webkit-scrollbar{display:none}
