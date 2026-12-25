@@ -2700,10 +2700,10 @@ window.Campus = (function () {
         var sl = rec.sliders, a = sl.map(function (x) { return x.value; }), t0 = 0;
         if (rec.gl) cancelAnimationFrame(rec.gl);
         rec.gl = 0;
-        api.setState(s);
+        var L = rec.led && rec.led(); api.setState(s);
         var b = sl.map(function (x) { return x.value; }), go = [];
         a.forEach(function (v, i) { if (isFinite(v) && isFinite(b[i]) && Math.abs(v - b[i]) > 1e-9) go.push(i); });
-        if (go.length && rec.pick) rec.pick(go[0]);
+        if (rec.led && (!go.length || rec.led() !== L)) rec.pick(null); else if (go.length && rec.pick) rec.pick(go[0]);      /* what the text moved stands in the line beside it (deck) */
         if (!go.length || !ms || paused) return;
         function stop() { if (rec.gl) cancelAnimationFrame(rec.gl); rec.gl = 0; host.removeEventListener('pointerdown', stop, true); }
         function step(t) {
@@ -2751,21 +2751,31 @@ window.Campus = (function () {
   }
   /* The controls of a figure that fills the box its screen gives it (Campus.stage, or a frame with ?fill). The picture comes
      first. On a wide box: the sliders in a row, the buttons under them, and one last line for the sentence with the numbers of
-     this moment, which speaks once a hand has touched the figure. On a narrow box beside the reading: one line, the slider
-     that the text moved last (or the buttons, when there is no slider), and a button that opens the figure on the whole
-     screen with everything it has. What the drawing simplifies waits behind a small button at the end of the last line. Where
+     this moment, which speaks once a hand has touched the figure. On a narrow box beside the reading: one line, the control that
+     the text asks for (data-ctl on the figure, the name on it: a slider, or a choice or a button, and then the buttons stand in
+     the line), else the first slider, or the buttons when there is no slider; a slider that the text moves takes its place; and
+     a button that opens the figure on the whole screen with everything it has. What the drawing simplifies waits behind a small button at the end of the last line. Where
      that sentence stands there is also the caption of the figure (dk-cap): which of the two is seen, and when, is in EMBED_CSS. */
   function deck(fig, api) {
     var c = fig.querySelector('.sim-controls'), stage = fig.querySelector('.sim-stage'); if (!c || !stage) return;
-    var ctls = $$('.ctl', c), note = $$('.sim-note', c), say = $$('.sim-readout', c), row = el('div', { class: 'dk-row' }), slide = el('div', { class: 'dk-slide' }), cap = fig.querySelector('figcaption');
+    var ctls = $$('.ctl', c), note = $$('.sim-note', c), say = $$('.sim-readout', c), row = el('div', { class: 'dk-row' }), slide = el('div', { class: 'dk-slide' }), cap = fig.querySelector('figcaption'), ask = fig.dataset.ctl, first = 0, line = null;
     function words() { return el('div', { class: 'dk-cap', html: cap.innerHTML }); }
     var rest = [].slice.call(c.children).filter(function (n) { return ctls.indexOf(n) < 0 && note.indexOf(n) < 0 && say.indexOf(n) < 0; });
     ctls.forEach(function (x) { slide.appendChild(x); });
     var names = ctls.length > 1 ? el('div', { class: 'dk-names', role: 'group', 'aria-label': 'מה משנים' }) : null;
-    function pick(i) { if (api) api.rec.at = i; ctls.forEach(function (x, k) { x.classList.toggle('on', k === i); }); if (names) [].forEach.call(names.children, function (b, k) { b.setAttribute('aria-pressed', String(k === i)); }); }
+    function named(x) { return (x.matches('.sim-btn') ? x : x.querySelector('.ctl-name') || x).textContent === ask; }
+    /* which slider stands in the line beside the reading; -1: the buttons; null: what it began with */
+    function pick(i) {
+      if (i == null) i = first;
+      var x = i < 0 ? row : slide, y = i < 0 ? slide : row; if (api) api.rec.at = i;
+      if (line && x.parentNode !== line) { c.insertBefore(y, i < 0 ? line : line.nextSibling); line.insertBefore(x, line.firstChild); x._back = true; }
+      if (i < 0) return;
+      ctls.forEach(function (x, k) { x.classList.toggle('on', k === i); }); if (names) [].forEach.call(names.children, function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
+    }
     if (names) ctls.forEach(function (x, i) { var b = el('button', { type: 'button', class: 'dk-name' }, (x.querySelector('.ctl-name') || {}).textContent || ''); b.addEventListener('click', function () { pick(i); }); names.appendChild(b); });
     if (ctls.length) { c.appendChild(slide); if (names) c.insertBefore(names, slide); pick(0); if (api) api.rec.pick = pick; }
     rest.forEach(function (n) { row.appendChild(n); });
+    if (ask) { ctls.forEach(function (x, i) { if (named(x)) first = i; }); rest.forEach(function (n) { if (named(n)) { first = -1; row.insertBefore(n, row.firstChild); if (n.matches('.sim-btn')) row._at = row._ask = n; } }); }
     var bar = el('div', { class: 'dk-bar' }), told = el('div', { class: 'dk-words' });
     if (rest.length) c.appendChild(row);
     if (cap) told.appendChild(words());
@@ -2781,10 +2791,12 @@ window.Campus = (function () {
     if (bar.firstChild) c.appendChild(bar);
     fig.classList.add(ctls.length > 1 ? 'dk-many' : ctls.length ? 'dk-one' : rest.length ? 'dk-btns' : 'dk-none');
     if (ctls.length || rest.length) {
-      var line = el('div', { class: 'dk-line' }), open = el('button', { type: 'button', class: 'dk-open', 'aria-label': 'לפתוח את ההדגמה על כל המסך' });
+      var open = el('button', { type: 'button', class: 'dk-open', 'aria-label': 'לפתוח את ההדגמה על כל המסך' });
       open.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg>';
       open.addEventListener('click', function () { if (fig._open) fig._open(); });
-      c.insertBefore(line, ctls.length ? slide : row); line.appendChild(ctls.length ? slide : row); line.appendChild(open);
+      line = el('div', { class: 'dk-line' }); c.insertBefore(line, ctls.length ? slide : row); line.appendChild(ctls.length ? slide : row); line.appendChild(open);
+      if (ctls.length) pick(null);
+      if (first < 0 && api && ctls.length) api.rec.led = function () { return $$('[aria-pressed=true]', row).map(function (b) { return b.textContent; }).join(); };      /* its buttons are what the text asks for: which of them are pressed */
     }
     if (say.length) fig._say = say[0];
   }
@@ -3604,8 +3616,9 @@ window.Campus = (function () {
                                    what its controls are set to (a challenge is checked by them), and {sim, open} when it is asked for on
                                    the whole screen
        caps                        simulation -> its caption, from the text of the chapter
-       rooms                       how many rows of its sheet every simulation leaves empty, beside a text that is read (stand) */
-  function stage(host, tell, caps, rooms) {
+       rooms                       how many rows of its sheet every simulation leaves empty, beside a text that is read (stand)
+       asks                        simulation -> the name on the control that the text beside it asks for (deck) */
+  function stage(host, tell, caps, rooms, asks) {
     readColors(); tip = $('#tip');
     if (MQ('(prefers-reduced-motion: reduce)')) paused = true;
     var figs = {}, other = {}, high = isTall(), now = '', said = '', W = 0, held = false, shown = 0;
@@ -3661,16 +3674,18 @@ window.Campus = (function () {
       f.style.setProperty('--up', Math.round((b ? Math.min(v.over, see(!f._deep).over) : v.over) / 2 - v.over) + 'px');      /* the higher of the two is in the middle, and the switch stays under the hand that pressed it */
     }
     /* A line of buttons with no room for all of them rolls. What is pressed comes into sight when it is changed, and also when the
-       figure comes back or its room changes (again): all that is pressed if there is room for it, else the group that was changed
-       last. It does not roll at any other time: a hand that looks for another button would lose its place. A side where more of
+       figure comes back or its room changes (again), or the buttons come back into the line (_back, from deck): all that is pressed if there is room for it, else the group that was changed
+       last. A button that the text asks for (_ask, from deck) comes first, until something is changed. It does not roll at any other time: a hand that looks for another button would lose its place. A side where more of
        them are hidden fades (EMBED_CSS reads --cl and --cr) */
     function lines(f, how, again) {
       function span(L) { L = L.map(function (x) { return x.getBoundingClientRect(); }); return { left: Math.min.apply(0, L.map(function (q) { return q.left; })), right: Math.max.apply(0, L.map(function (q) { return q.right; })) }; }
       $$('.dk-line>.dk-row,.dk-names', f).forEach(function (r) {
         var more = r.scrollWidth - r.clientWidth, on = how ? $$('.ctl-choice>[aria-pressed="true"],.dk-name[aria-pressed="true"]', r) : [], b = null, y = Math.abs(r.scrollLeft), z, cr = Math.min(1, y / 24), cl = Math.max(0, Math.min(1, (more - y) / 24));
         r.classList.toggle('long', more > 1); r.style.setProperty('--cr', cr); r.style.setProperty('--cl', cl);
-        on.forEach(function (x) { var g = x.parentNode; if (x !== g._was && (g._was || !b)) r._at = b = x; g._was = x; });
-        if (again && on.length) b = r._at;
+        on.forEach(function (x) { var g = x.parentNode; if (x !== g._was && (g._was || !b && !r._ask)) r._at = b = x; g._was = x; });
+        if (how && (again || r._back) && (on.length || r._ask)) b = r._at;
+        if (how) r._back = false;
+        if (b && b === r._ask) on = [b];
         if (!b || more < 2) return;
         z = r.getBoundingClientRect(); y = span(on); if (y.right - y.left > z.width - 48) y = span([b]);
         if (y.left < z.left + 24 * cl || y.right > z.right - 24 * cr) r.scrollBy({ left: (y.left + y.right - z.left - z.right) / 2, behavior: how });
@@ -3690,7 +3705,7 @@ window.Campus = (function () {
       g._did = f._did; if (g._did) b.setState(g._did);
       while (more && n++ < 3) { more = false; a.rec.ctls.forEach(put); }      /* one control may move another: until nothing differs */
       a.rec.turns.forEach(function (t, i) { var u = b.rec.turns[i]; if (u) { Object.assign(u.s, t.s); u.paint(); } });
-      if (b.rec.pick) b.rec.pick(a.rec.at || 0);
+      if (b.rec.pick) b.rec.pick(a.rec.at);
       b.redraw(); g.classList.toggle('said', f.classList.contains('said'));
     }
     function turn(leaves) {      /* leaves: the drawing that is seen is about to go, and nothing is built for it */
@@ -3704,7 +3719,7 @@ window.Campus = (function () {
     }
     function make(id) {
       if (figs[id]) return figs[id];
-      var f = figs[id] = el('figure', { class: 'sim fill', 'data-sim': id }); if (caps && caps[id]) f.appendChild(el('figcaption', { html: caps[id] })); host.appendChild(f);
+      var f = figs[id] = el('figure', { class: 'sim fill', 'data-sim': id }); if (asks && asks[id]) f.dataset.ctl = asks[id]; if (caps && caps[id]) f.appendChild(el('figcaption', { html: caps[id] })); host.appendChild(f);
       var api = mountSim(f); if (api) api.rec.visible = false;
       f._open = function () { tell({ sim: id, open: true }); };
       function mine(e) { return !e.target.closest('.dk-i, .dk-name, .dk-open'); }
@@ -3740,8 +3755,8 @@ window.Campus = (function () {
         if (!api) return;
         wake(f);
         if (fresh) f._did = null; if (s) f._did = Object.assign({}, f._did, s);
-        try { if (fresh) api.home(); if (s) api.glide(s, same ? ms : 0); } catch (e) { console.error('bad state for simulation', e); }
-        if (!same) { W = host.clientWidth; want(id); stand(f); }
+        try { if (fresh) { api.home(); if (api.rec.pick) api.rec.pick(null); } if (s) api.glide(s, same ? ms : 0); } catch (e) { console.error('bad state for simulation', e); }
+        if (!same) { W = host.clientWidth; want(id); stand(f); $$('.dk-line>.dk-row', f).forEach(function (r) { r._at = r._ask || r._at; }); }
         lines(f, same && !paused ? 'smooth' : 'auto', !same);
         /* room for its last line, as it stands now; and again a little later, for one that waited for its photograph */
         var n = ++shown;

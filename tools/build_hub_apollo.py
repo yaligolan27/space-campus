@@ -373,7 +373,7 @@ class Deep:
 
     def __init__(self, ch, slug, secs, check_sec, guesses=None):
         self.ch, self.slug, self.secs, self.check_sec, self.guesses = ch, slug, secs, check_sec, guesses or {}
-        self.blocks, self.sims, self.placed = [], {}, set()      # sims: simulation -> its caption
+        self.blocks, self.sims, self.placed, self.asks = [], {}, set(), {}      # sims: simulation -> its caption; asks: -> the control that the text asks for (data-ctl)
 
     def add(self, b):
         self.blocks.append(b)
@@ -463,6 +463,8 @@ class Deep:
         cap = next((x for x in fig.els() if x.tag == "figcaption"), None)
         title = ptext(cap)[:110] if cap else sid
         self.sims[sid] = ihtml(cap.kids).strip() if cap else ""
+        if fig.attrs.get("data-ctl"):
+            self.asks[sid] = fig.attrs["data-ctl"]
         self.add(hblock(
             f'<figure class="xsim" data-sim="{esc(sid)}"><div class="xsim-frame"><iframe loading="lazy" scrolling="no" '
             f'title="סימולציה: {esc(title)}" src="{SIMS}/{esc(self.slug)}.html#{esc(sid)}"></iframe></div>'
@@ -924,7 +926,7 @@ def build_pack(entry, built):
     summary = topic_root((ch / "content" / "summary.html").read_text(encoding="utf-8")) if (ch / "content" / "summary.html").is_file() else None
     # the guesses of the text (<div class="check guess">): asked before a simulation, never graded or recorded
     guesses = {k: {"id": f"{pid}-{k}", **item(q)} for k, q in Q.items() if q.get("type") == "predict" and item(q)}
-    lessons, problems, all_sims = [], [], {}
+    lessons, problems, all_sims, asks = [], [], {}, {}
     for j, t in enumerate(topics):
         tid = t["id"]
         f = ch / "content" / f"topic-{j + 1:02d}.html"
@@ -954,6 +956,7 @@ def build_pack(entry, built):
                 deep.blocks.insert(end, {"t": "check", "sec": a})
                 deep.placed.add(a)
         all_sims.update(deep.sims)
+        asks.update(deep.asks)
 
         quiz = [(k, Q[k]) for k in (data.get("quizzes", {}).get(tid, {}).get("questions") or []) if k in Q]
         form_a, form_b = [], []
@@ -1069,7 +1072,7 @@ def build_pack(entry, built):
     stats = {"lessons": len(lessons), "sections": len(sections), "checks": sum(1 for s in sections if "check" in s), "sims": len(all_sims),
              "problems": len(problems), "test": len(test), "cards": len(cards), "videos": len(videos),
              "deep_words": sum(b.get("w", 0) for L in lessons for b in L["deep"]["blocks"])}
-    return pack, all_sims, stats, hours, cans
+    return pack, all_sims, asks, stats, hours, cans
 
 
 # ---------------------------------------------------------------- the course (domain)
@@ -1195,7 +1198,7 @@ html.stage figure.sim:has(.sim-controls :is(input,.sim-btn)) :is(.grab-hint,.orb
   /* beside the reading: one line */
   html.fill:not(.full) .sim-controls{padding-top:4px}
   html.fill:not(.full) .dk-open{display:grid}
-  html.fill:not(.full) .dk-bar,html.fill:not(.full) .dk-line~.dk-row,html.fill:not(.full) .ctl:not(.on){display:none}
+  html.fill:not(.full) .dk-bar,html.fill:not(.full) :is(.dk-line~.dk-row,.sim-controls>.dk-slide),html.fill:not(.full) .ctl:not(.on){display:none}
   html.fill:not(.full) .dk-line>.dk-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   html.fill:not(.full) .dk-line>.dk-row>*{flex:none}
   /* on the whole screen: everything, one slider at a time chosen by its name */
@@ -1223,7 +1226,7 @@ html.stage figure.sim:has(.sim-controls :is(input,.sim-btn)) :is(.grab-hint,.orb
 @media(min-width:481px) and (max-height:330px){
   html.stage:not(.full) .sim-controls{padding:4px 6px 0}
   html.stage:not(.full) .dk-open{display:grid}
-  html.stage:not(.full) .dk-bar,html.stage:not(.full) .dk-line~.dk-row,html.stage:not(.full) .ctl:not(.on){display:none}
+  html.stage:not(.full) .dk-bar,html.stage:not(.full) :is(.dk-line~.dk-row,.sim-controls>.dk-slide),html.stage:not(.full) .ctl:not(.on){display:none}
   html.stage:not(.full) .dk-line>.dk-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   html.stage:not(.full) .dk-line>.dk-row>*{flex:none}
 }
@@ -1598,7 +1601,7 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
   if (mode('stage')) {      /* the stage of a lesson: the screen says which simulation is shown and in what state (Campus.stage) */
     var box = document.createElement('div'); box.id = 'stage'; fig.replaceWith(box);
     document.documentElement.classList.add('fill', 'stage');
-    var st = window.Campus.stage(box, function (m) { m.campusStage = 1; post(m); }, JSON.parse(document.getElementById('caps').textContent), JSON.parse(document.getElementById('rooms').textContent));
+    var st = window.Campus.stage(box, function (m) { m.campusStage = 1; post(m); }, JSON.parse(document.getElementById('caps').textContent), JSON.parse(document.getElementById('rooms').textContent), JSON.parse(document.getElementById('asks').textContent));
     window.Campus.photos('../../assets/entry/globe/');      /* the Earth of the figures is a photograph here */
     window.addEventListener('message', function (e) {
       var d = e.data || {}; if (e.source !== window.parent || d.campusStage !== 1) return;
@@ -1651,7 +1654,7 @@ def sims_fonts():
     return "\n".join(out).replace("url(", "url(../../assets/fonts/") + "\n"
 
 
-def build_sims(out, course, sims_by_slug):
+def build_sims(out, course, sims_by_slug, asks_by_slug):
     d = out / SIMS
     d.mkdir(parents=True, exist_ok=True)
     (d / "fonts.css").write_text(sims_fonts(), encoding="utf-8")
@@ -1677,12 +1680,14 @@ def build_sims(out, course, sims_by_slug):
         caps = json.dumps({k: held(v) for k, v in sims_by_slug[slug].items() if v}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
         rooms = sd / "rooms.json"      # the rows of its sheet that every drawing leaves empty (written by tools/e2e_sims.mjs --rooms)
         rooms = json.dumps(json.loads(rooms.read_text(encoding="utf-8")), separators=(",", ":")) if rooms.is_file() else "{}"
+        asks = json.dumps(asks_by_slug[slug], ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
         (d / f"{slug}.html").write_text(
             '<!doctype html>\n<html lang="he" dir="rtl" class="theme-dark">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="robots" content="noindex">\n'
             f'<title>סימולציה · {esc(course["name"])}</title>\n<link rel="stylesheet" href="fonts.css">\n'
             '<link rel="stylesheet" href="engine.css">\n</head>\n<body>\n<figure class="sim" id="fig"></figure>\n<div id="tip" class="tip" role="tooltip"></div>\n'
             f'<script type="application/json" id="caps">{caps}</script>\n<script type="application/json" id="rooms">{rooms}</script>\n'
+            f'<script type="application/json" id="asks">{asks}</script>\n'
             f'<script src="engine.js"></script>\n<script src="{esc(slug)}.js"></script>\n<script src="embed.js"></script>\n</body>\n</html>\n', encoding="utf-8")
 
 
@@ -1707,17 +1712,17 @@ def main():
     SIMS = f"{CID}-sims"
     built = datetime.date.today().isoformat()
     (out / "packs" / CID).mkdir(parents=True, exist_ok=True)
-    meta, sims_by_slug, total = {}, {}, 0
+    meta, sims_by_slug, asks_by_slug, total = {}, {}, {}, 0
     for e in course["chapters"]:
         ch = COURSE / "chapters" / e["slug"]
         if not (ch / "chapter.json").is_file() or not (ch / "content").is_dir():
             continue
-        pack, sims, st, hours, cans = build_pack(e, built)
+        pack, sims, asks, st, hours, cans = build_pack(e, built)
         text = json.dumps(pack, ensure_ascii=False, separators=(",", ":"))
         (out / "packs" / CID / f"{pack['id']}.json").write_text(text, encoding="utf-8")
         total += len(text.encode("utf-8"))
         meta[e["slug"]] = {"id": pack["id"], "hours": hours, "cans": cans}
-        sims_by_slug[e["slug"]] = sims
+        sims_by_slug[e["slug"]], asks_by_slug[e["slug"]] = sims, asks
         nlm = out / "media" / pack["id"] / "nlm" / "nlm.json"
         if not nlm.is_file():
             nlm.parent.mkdir(parents=True, exist_ok=True)
@@ -1725,7 +1730,7 @@ def main():
         if not args.quiet:
             print(f"  {pack['id']} {e['slug']}: {len(text) // 1024} KB · " + " · ".join(f"{k} {v}" for k, v in st.items()))
     (out / "packs" / CID / "domain.json").write_text(json.dumps(build_domain(course, meta), ensure_ascii=False, indent=1), encoding="utf-8")
-    build_sims(out, course, sims_by_slug)
+    build_sims(out, course, sims_by_slug, asks_by_slug)
     for w in sorted(set(WARN)):
         print("  ! " + w, file=sys.stderr)
     print(f"{CID} in the campus: {len(meta)} chapters, {total // 1024} KB of packs, {sum(len(v) for v in sims_by_slug.values())} simulations -> {out}")
