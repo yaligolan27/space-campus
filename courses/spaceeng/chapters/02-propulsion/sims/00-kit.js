@@ -59,7 +59,7 @@
   H.span = function (sec) {
     if (sec < 120) return K.fmt(sec, sec < 10 ? 1 : 0) + ' שניות';
     if (sec < 7200) return K.fmt(sec / 60, 0) + ' דקות';
-    if (sec < 172800) return K.fmt(sec / 3600, sec < 36000 ? 1 : 0) + ' שעות';
+    if (sec < 172800) return K.fmt(sec / 3600, sec < 36000 ? 1 : 0).replace('.0', '') + ' שעות';
     var d = sec / 86400;
     if (d < 60) return K.fmt(d, 0) + ' ימים';
     return K.fmt(d / 30.44, d < 300 ? 1 : 0) + ' חודשים';
