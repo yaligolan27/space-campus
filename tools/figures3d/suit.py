@@ -39,7 +39,7 @@ def pieces_of(path):
             m = DracoPy.decode(view(p['extensions']['KHR_draco_mesh_compression']['bufferView'])); P = np.asarray(m.points, float) @ A[:3, :3].T + A[:3, 3]; F = np.asarray(m.faces, int); uv = getattr(m, 'tex_coord', None)
             if uv is not None and len(uv): uv = np.asarray(uv, float)[F]; uv[..., 1] = 1 - uv[..., 1]
             else: uv = None
-            cut(P, F, uv, mats[p['material']])
+            cut(P, F, uv, mats[p['material']] if 'material' in p else mat('plain'))
         for c in d.get('children', []): node(c, W)
     for i in j['scenes'][j.get('scene', 0)]['nodes']: node(i, Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1))))
     return out
