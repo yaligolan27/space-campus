@@ -31,7 +31,8 @@
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, o = box(), nar = w < 520, P = H.plot({ x0: o.x0, x1: o.x1, y0: o.y0, y1: o.y1, xmin: 40, xmax: 6000, xlog: true, ymin: 0, ymax: 1 });
       ctx.clearRect(0, 0, w, h);
-      [50, 100, 200, 500, 1000, 2000, 5000].forEach(function (v) { K.line(ctx, P.X(v), o.y0, P.X(v), o.y1, 'rgba(255,255,255,0.07)', 1); K.text(ctx, K.fmt(v), P.X(v), o.y1 + 12, C.muted, K.NUMS); });
+      var tight = P.X(2000) - P.X(1000) < 44;
+      [50, 100, 200, 500, 1000, 2000, 5000].forEach(function (v, i) { K.line(ctx, P.X(v), o.y0, P.X(v), o.y1, 'rgba(255,255,255,0.07)', 1); if (!tight || i % 2 === 0) K.text(ctx, K.fmt(v), P.X(v), o.y1 + 12, C.muted, K.NUMS); });
       K.text(ctx, 'דחף סגולי (שניות)', (o.x0 + o.x1) / 2, o.y1 + 26, C.muted, K.SMALL, 'center', true);
       var rh = (o.y1 - o.y0) / FAM.length;
       FAM.forEach(function (f, k) {

@@ -220,7 +220,7 @@
       var x = w - 14; [[C.a, 'חשמל ' + K.fmt(r[0] * 100) + '%'], [C.b, 'חום ' + K.fmt((1 - r[0] - r[1]) * 100) + '%'], [C.muted, 'עובר דרך התא ' + K.fmt(r[1] * 100) + '%']].forEach(function (q) { ctx.font = K.SMALL; H.rect(ctx, x - 11, h - 16, 11, 10, q[0]); K.text(ctx, q[1], x - 16, h - 11, C.muted, K.SMALL, 'right', true); x -= ctx.measureText(q[1]).width + 36; });
 
       /* the cell itself, seen from the side: its layers, and four colours of light on their way down */
-      var low = P.Y(0.36), top = o.y0 + 4, list = LAYER[m], n = list.length, SW = Math.min(152, w * 0.36), cx = w - 14 - SW / 2 - 6, th = Math.min(n > 1 ? 19 : 34, (low - top) * (n > 1 ? 0.16 : 0.3)), gap = 3, tall = n * th + (n - 1) * gap, p = 300, y0 = Math.max(top + 24 + DEEP * H.SI * p, top + (low - top) * 0.52 - tall / 2), c = H.stage(cv, w / 2, h / 2, p);
+      var low = P.Y(0.36), top = o.y0 + 4, list = LAYER[m], n = list.length, SW = Math.min(152, w * 0.39), cx = w - (w < 440 ? 8 : 20) - SW / 2, th = Math.min(n > 1 ? 19 : 34, (low - top) * (n > 1 ? 0.16 : 0.3)), gap = 3, tall = n * th + (n - 1) * gap, p = 300, y0 = Math.max(top + 24 + DEEP * H.SI * p, top + (low - top) * 0.52 - tall / 2), c = H.stage(cv, w / 2, h / 2, p);
       still(m, function (g) {
         var it = list.map(function (q, i) { return { m: 'box', M: S.mat([c.X(cx), DEEP / 2, c.Z(y0 + i * (th + gap) + th / 2)], [1, 0, 0, 0], [SW / p, DEEP, th / p]), c: q[1], metal: 0.25, r: 0.3, a: 0.66 }; });
         for (var j = 1; j < 4; j++) it.push({ m: 'box', M: S.mat([c.X(cx - SW / 2 + SW * j / 4), DEEP / 2, c.Z(y0) + 0.004], [1, 0, 0, 0], [0.012, DEEP, 0.008]), c: '#dfe3ea', metal: 0.85, r: 0.3 });

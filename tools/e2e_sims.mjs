@@ -2,7 +2,8 @@
    and a map also as a globe.
      node tools/e2e_sims.mjs                          every chapter      after: bash tools/build_web.sh
      node tools/e2e_sims.mjs spaceeng/04 apollo/02    only these chapters
-     … --size 400x300                                 another size of the picture, instead of the seven below
+     … --size 400x300                                 another size of the picture, instead of the seven below. After a change in a drawing also
+                                                      390x346 (behind the words of a common phone) and 573x670 (a tablet that lies on its side)
      … --shots <dir>                                  a picture of every drawing that fails (with --all, of every drawing)
      … --part 1/2                                     half of the work, and 2/2 the other half: two machines at the same time (site-check.sh: four)
      … --rooms                                        no check: measures how many rows of its sheet every drawing of these chapters
@@ -204,6 +205,8 @@ async function measure(ch) {
   await writeFile(file, '{\n' + ['widths', ...list].map((id) => JSON.stringify(id) + ': ' + JSON.stringify(all[id])).join(',\n') + '\n}\n'); console.log(`${ch.name}: ${list.length} of ${ch.ids.length} drawings leave rows empty`);
 }
 
+/* a wait for a drawing. Eighteen pages draw at once on four cores without a graphics card, and there one frame of a heavy drawing may take seconds: it is asked for by the clock and not with every frame, and it is given time */
+const SLOW = { timeout: 120000, polling: 100 };
 /* a few browsers side by side: one browser puts the frames of all its pages on the screen one after the other, and most of the machine would stand idle */
 const browsers = await Promise.all(Array.from({ length: ROOMS ? 1 : Math.max(1, Math.min(4, cpus().length - 1)) }, () => chromium.launch()));
 const started = Date.now(), TURN = [480, 560];      /* TURN: SMALL in engine/campus.js */
@@ -273,7 +276,7 @@ async function look(browser, ch, [W, H]) {
       /* a photograph, a font and the height of the last line may still be on their way */
       let at; for (const wait of [70, 300, 900]) { await page.waitForTimeout(wait); at = await now(); if (at.id === id && at.drawn && !at.late && !at.cut) break; }
       if (at.late || at.id !== id) {      /* a slow machine */
-        await stage.waitForFunction((id) => document.querySelector('figure.sim.on')?.dataset.sim === id && !late(), id, { timeout: 20000 }).catch(() => {});
+        await stage.waitForFunction((id) => document.querySelector('figure.sim.on')?.dataset.sim === id && !late(), id, SLOW).catch(() => {});
         await page.waitForTimeout(110); at = await now();
       }
       const what = id + (state ? ' ' + JSON.stringify(state) : ''); count++; if ((!state || led) && at.ask) asks.push(what + ': ' + at.ask);
@@ -340,11 +343,11 @@ async function opened(ch, page, stage, say) {
     set: [...f.querySelectorAll('input[type=range]')].map((x) => (x.value - x.min) / (x.max - x.min)).concat([...f.querySelectorAll('.sim-btn[aria-pressed]')].map((b) => +(b.getAttribute('aria-pressed') === 'true'))) }; });
   const size = async (full) => {
     await say({ full }); await page.evaluate((h) => new Promise((r) => requestAnimationFrame(() => { document.querySelector('iframe').style.height = h; r(); })), full ? '600px' : '');      /* within a frame: the drawing meets its new place before the page is told of it */
-    await stage.waitForFunction((full) => innerHeight === 600 === full, full); await frame(); return read();
+    await stage.waitForFunction((full) => innerHeight === 600 === full, full, SLOW); await frame(); return read();
   };
   await page.addStyleTag({ content: 'iframe{height:224px}' }); await page.evaluate(() => { document.querySelector('iframe').style.height = ''; });
   for (const id of ch.ids) {
-    await say({ show: id, state: null, fresh: true }); await stage.waitForFunction((id) => document.querySelector('figure.sim.on')?.dataset.sim === id, id, { timeout: 20000 });
+    await say({ show: id, state: null, fresh: true }); await stage.waitForFunction((id) => document.querySelector('figure.sim.on')?.dataset.sim === id, id, SLOW);
     await stage.evaluate(hand);
     await frame(); const was = await read(), big = await size(true), back = await size(false), same = (a) => a.set.length === was.set.length && a.set.every((v, i) => Math.abs(v - was.set[i]) < 0.01);
     if (big.on !== 1 || back.on !== 1) wrong.push(id + ': ' + big.on + ' drawings are shown, and then ' + back.on);

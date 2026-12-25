@@ -17,14 +17,14 @@
     function item(p, set) { return { at: function () { return box ? [box.X(p()[0]), box.Y(p()[1])] : null; }, set: function (x, y) { if (!box) return; x = K.clamp(x, box.box.x + 4, box.box.x + box.box.w - 4); y = K.clamp(y, box.box.y + 4, box.box.y + box.box.h - 4); set([box.PX(x), box.PY(y)]); }, r: 24 }; }
     var g = api.grab(cv, [item(function () { return a; }, function (p) { a = p; }), item(function () { return b; }, function (p) { b = p; two = null; })], { hint: 'גררו נקודה' });
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.56, 0.52), sm = G[2], low = cv.low, A = G[0], R = G[1], o = E.farm(function () { api.redraw(); }); ctx.clearRect(0, 0, cv.w, cv.h); box = ground(cv, sm ? A : { x: 0, y: 0, w: A.w - 6, h: cv.h });
+      var ctx = cv.ctx, G = L.split(cv, 0.56, 0.52), sm = G[2], low = cv.low, A = G[0], R = G[1], few = low || !sm && R.w < 300, o = E.farm(function () { api.redraw(); }); ctx.clearRect(0, 0, cv.w, cv.h); box = ground(cv, sm ? A : { x: 0, y: 0, w: A.w - 6, h: cv.h });
       if (!o) { E.wait(ctx, A, C); return; } E.show(ctx, E.eye(o, 'farm').c, box);
       var P = L.graph(ctx, sm ? { x: R.x, y: R.y + 6, w: R.w, h: R.h - 6 } : low ? { x: R.x, y: 4, w: R.w - 4, h: cv.h - 10 } : { x: R.x + 2, y: 40, w: R.w - 6, h: cv.h - 74 }, { x: [440, 1800], xlog: true, y: [0, low ? 0.8 : 0.7], xt: [], yt: sm || low ? [0, 0.3, 0.6] : [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7], fy: function (v) { return K.fmt(v * 100) + '%'; }, yn: sm ? '' : 'כמה מאור השמש חוזר', pad: sm ? [38, 14, 8, 22] : [42, 26, 10, low ? 38 : 46] }, C);
       var x7 = P.X(700), gr = ctx.createLinearGradient(P.x0, 0, x7, 0); [['#7b5cff', 0], ['#3f7bff', 0.2], ['#2fd38a', 0.5], ['#f2dd4b', 0.68], ['#ff5247', 0.95]].forEach(function (q) { gr.addColorStop(q[1], q[0]); }); ctx.save(); ctx.globalAlpha = 0.13; ctx.fillStyle = gr; ctx.fillRect(P.x0, P.y0, x7 - P.x0, P.y1 - P.y0); ctx.globalAlpha = 0.9; ctx.fillRect(P.x0, P.y1, x7 - P.x0, 4); ctx.restore();
       K.text(ctx, sm ? 'נראה' : 'העין רואה', (P.x0 + x7) / 2, P.y0 + 11, C.muted, K.SMALL, 'center', true); K.text(ctx, 'העין לא רואה', (x7 + P.x1) / 2, P.y0 + 11, C.muted, K.SMALL, 'center', true);
-      if (!sm && !low) E.BANDS.forEach(function (q, i) { var X = P.X(q[1]); if (i !== 3) K.text(ctx, q[2], X - (i === 5 ? 14 : 0), P.y1 + (i > 3 ? 33 : 17), q[3], K.SMALL, 'center', true); });
+      if (!sm && !few) E.BANDS.forEach(function (q, i) { var X = P.X(q[1]); if (i !== 3) K.text(ctx, q[2], X - (i === 5 ? 14 : 0), P.y1 + (i > 3 ? 33 : 17), q[3], K.SMALL, 'center', true); });
       else [['nir', 'קרוב'], ['swir', 'קצר']].forEach(function (q) { K.text(ctx, q[1], P.X(E.band(q[0])[1]) - (q[0] === 'swir' ? 6 : 0), P.y1 + 12, E.band(q[0])[3], K.SMALL, 'center', true); });
-      if (low) K.text(ctx, 'תת-אדום', (P.X(E.band('nir')[1]) + P.X(E.band('swir')[1])) / 2, P.y1 + 28, C.muted, K.SMALL, 'center', true);
+      if (few) K.text(ctx, 'תת-אדום', (P.X(E.band('nir')[1]) + P.X(E.band('swir')[1])) / 2, P.y1 + 28, C.muted, K.SMALL, 'center', true);
       var V = [a, b].map(function (p) { return E.BANDS.map(function (q) { return E.at(o, q[0], p[0], p[1], 1); }); }), col = [C.you, C.b];
       V.forEach(function (v, k) { L.curve(ctx, v.map(function (y, i) { return [P.X(E.BANDS[i][1]), P.Y(y)]; }), col[k], 2.5); v.forEach(function (y, i) { K.dot(ctx, P.X(E.BANDS[i][1]), P.Y(y), 4.5, col[k]); }); });
       [a, b].forEach(function (p, k) { E.mark(ctx, box.X(p[0]), box.Y(p[1]), col[k], name(p[0], p[1]) || (k ? 'נקודה שנייה' : 'נקודה ראשונה'), g.held); });

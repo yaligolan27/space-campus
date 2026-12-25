@@ -95,7 +95,7 @@
       /* the sheets from cold to hot */
       var x = R.x + 16, W = R.w - 32, y = R.y + (sm ? 8 : R.h * 0.12), st = sm ? (R.h - 12) / 5 : R.h * 0.12;
       if (!sm) K.text(ctx, 'מהצד הקר אל הצד החם', x + W, R.y + 20, C.muted, K.SMALL, 'right', true);
-      for (k = N - 1; k >= 0; k--) { var Y = y + (N - 1 - k) * st + (sm ? 4 : 14); L.round(ctx, x + W * 0.0, Y - st * 0.32, W * 0.5, st * 0.56, 5, H.col(T[k])); K.text(ctx, H.deg(T[k]), x + W * 0.25, Y - st * 0.03, T[k] < -90 ? '#fff' : '#0b1220', K.LABEL); K.text(ctx, 'יריעה ' + (k + 1), x + W, Y, C.text, K.SMALL, 'right', true); }
+      for (k = N - 1; k >= 0; k--) { var Y = y + (N - 1 - k) * st + (sm ? 4 : 14); L.round(ctx, x + W * 0.0, Y - st * 0.32, W * 0.5, st * 0.56, 5, H.col(T[k])); if (st < 26) K.text(ctx, H.deg(T[k]), x + W * 0.5 + 12, Y - st * 0.03, C.text, K.LABEL, 'left'); else K.text(ctx, H.deg(T[k]), x + W * 0.25, Y - st * 0.03, T[k] < -90 ? '#fff' : '#0b1220', K.LABEL); K.text(ctx, 'יריעה ' + (k + 1), x + W, Y, C.text, K.SMALL, 'right', true); }
       if (!sm) { y = R.y + R.h * 0.8; K.text(ctx, 'ההפרש בין שני הצדדים', x + W, y, C.muted, K.SMALL, 'right', true); K.text(ctx, K.fmt(T[0] - T[N - 1], 0) + '°', x + W, y + 28, C.you, BIG, 'right'); }
       say('עם <b>' + N + '</b> ' + (N === 1 ? 'יריעה' : 'יריעות') + (wide || N === 1 ? '' : ' צמודות') + ' הצד שמול הטלסקופ מגיע ל-<b>' + H.say(T[N - 1]) + '</b>.' + (T[N - 1] < -205 ? ' מספיק קר לטלסקופ.' : ' חם מדי לטלסקופ שמחפש חום חלש.'));
     });

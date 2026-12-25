@@ -4996,8 +4996,10 @@ window.ApolloKitLand = [
   L.canvas = function (api, aspect) { api.rec.wide = true; return api.canvas(aspect); };
   /* Two parts of the figure: side by side (u = share of the first, on the left), or one above the other on a phone (v = share of the first, on top).
      The place above the text of a phone is low and wide (cv.low), so there they stand side by side too. need: the height that the second part
-     takes in that place, so that it stands in the middle of it. */
-  L.split = function (cv, u, v, need) {
+     takes in that place, so that it stands in the middle of it. least: the height that the second part needs when it stands below, also when its
+     share would be less (the place behind the text of a phone is between the two, 390 x 293). */
+  L.split = function (cv, u, v, need, least) {
+    if (least) v = Math.min(v, 1 - least / cv.h);
     var y = !cv.low ? 0 : need ? Math.max(8, (cv.h - need) / 2) : 8;
     if (!cv.low && (L.small(cv) || cv.w / cv.h < 1.1)) return [{ x: 0, y: 0, w: cv.w, h: cv.h * v }, { x: 0, y: cv.h * v, w: cv.w, h: cv.h * (1 - v) }, true];
     return [{ x: 0, y: 0, w: cv.w * u, h: cv.h }, { x: cv.w * u, y: y, w: cv.w * (1 - u), h: cv.h - y }, false];
@@ -6083,7 +6085,7 @@ window.ApolloKitLand = [
       S.draw(ctx, { cam: cam, items: H.sat(T, { wing: wing }), sun: q.lit ? q.s : [0.2, -0.4, -0.7], shine: 0.2, amb: q.lit ? 0.35 : 0.2 }); if (q.lit) S.arrow(ctx, cam, S.scale(q.s, 2.5), S.scale(q.s, 1.3), C.you, 3.5);
       L.pill(ctx, q.lit ? 'באור השמש' : 'בצל כדור הארץ', A.x + A.w / 2, A.y + 18, q.lit ? C.you : '#9db8e8', { 'in': A });
       var os = sm ? 92 : Math.min(150, A.h * 0.36); H.orbit(ctx, { x: A.x + 4, y: A.y + A.h - os - 4, w: os, h: os }, w, { k: 0.15, T: T, wing: wing, sun: 0 }, C);
-      if (!sm) H.ruler(ctx, A.x + os + 26, A.y + A.h - 34, A.w - os - 60, -110, 90, [-100, -50, 0, 50], C);
+      if (!sm) H.ruler(ctx, A.x + os + 26, A.y + A.h - 34, A.w - os - 60, -110, 90, A.w - os < 230 ? [-100, 0] : [-100, -50, 0, 50], C);
       var P = L.graph(ctx, { x: R.x + 4, y: R.y + (sm ? 2 : 20), w: R.w - 12, h: sm ? R.h - 4 : R.h * 0.6 }, { x: [0, 360], y: [-160, 80], xt: [0, 90, 180, 270, 360], yt: [-150, -100, -50, 0, 50], fx: function (v) { return v + '°'; }, fy: H.deg, pad: [48, 8, 10, 22] }, C), series = [['foil', 'היריעה החיצונית', '#d99a2b'], ['wing', 'הכנפיים', C.a], ['body', 'הגוף', '#fff']];
       ctx.save(); ctx.fillStyle = 'rgba(80,110,190,0.20)'; ctx.fillRect(P.X(118), P.y0, P.X(242) - P.X(118), P.y1 - P.y0); ctx.restore(); K.text(ctx, 'צל', P.X(180), P.y0 + 11, '#9db8e8', K.SMALL, 'center', true);
       series.forEach(function (r) { L.curve(ctx, o[r[0]].map(function (v, x) { return [P.X(x), P.Y(v)]; }), r[2], r[0] === 'body' ? 3.2 : 2.2); K.dot(ctx, P.X(w), P.Y(o[r[0]][i]), 4.5, r[2]); }); K.line(ctx, P.X(w), P.y0, P.X(w), P.y1, 'rgba(255,255,255,0.3)', 1);
@@ -6222,7 +6224,7 @@ window.ApolloKitLand = [
       /* the sheets from cold to hot */
       var x = R.x + 16, W = R.w - 32, y = R.y + (sm ? 8 : R.h * 0.12), st = sm ? (R.h - 12) / 5 : R.h * 0.12;
       if (!sm) K.text(ctx, 'מהצד הקר אל הצד החם', x + W, R.y + 20, C.muted, K.SMALL, 'right', true);
-      for (k = N - 1; k >= 0; k--) { var Y = y + (N - 1 - k) * st + (sm ? 4 : 14); L.round(ctx, x + W * 0.0, Y - st * 0.32, W * 0.5, st * 0.56, 5, H.col(T[k])); K.text(ctx, H.deg(T[k]), x + W * 0.25, Y - st * 0.03, T[k] < -90 ? '#fff' : '#0b1220', K.LABEL); K.text(ctx, 'יריעה ' + (k + 1), x + W, Y, C.text, K.SMALL, 'right', true); }
+      for (k = N - 1; k >= 0; k--) { var Y = y + (N - 1 - k) * st + (sm ? 4 : 14); L.round(ctx, x + W * 0.0, Y - st * 0.32, W * 0.5, st * 0.56, 5, H.col(T[k])); if (st < 26) K.text(ctx, H.deg(T[k]), x + W * 0.5 + 12, Y - st * 0.03, C.text, K.LABEL, 'left'); else K.text(ctx, H.deg(T[k]), x + W * 0.25, Y - st * 0.03, T[k] < -90 ? '#fff' : '#0b1220', K.LABEL); K.text(ctx, 'יריעה ' + (k + 1), x + W, Y, C.text, K.SMALL, 'right', true); }
       if (!sm) { y = R.y + R.h * 0.8; K.text(ctx, 'ההפרש בין שני הצדדים', x + W, y, C.muted, K.SMALL, 'right', true); K.text(ctx, K.fmt(T[0] - T[N - 1], 0) + '°', x + W, y + 28, C.you, BIG, 'right'); }
       say('עם <b>' + N + '</b> ' + (N === 1 ? 'יריעה' : 'יריעות') + (wide || N === 1 ? '' : ' צמודות') + ' הצד שמול הטלסקופ מגיע ל-<b>' + H.say(T[N - 1]) + '</b>.' + (T[N - 1] < -205 ? ' מספיק קר לטלסקופ.' : ' חם מדי לטלסקופ שמחפש חום חלש.'));
     });

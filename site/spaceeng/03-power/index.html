@@ -5221,8 +5221,10 @@ window.ApolloKitLand = [
   L.canvas = function (api, aspect) { api.rec.wide = true; return api.canvas(aspect); };
   /* Two parts of the figure: side by side (u = share of the first, on the left), or one above the other on a phone (v = share of the first, on top).
      The place above the text of a phone is low and wide (cv.low), so there they stand side by side too. need: the height that the second part
-     takes in that place, so that it stands in the middle of it. */
-  L.split = function (cv, u, v, need) {
+     takes in that place, so that it stands in the middle of it. least: the height that the second part needs when it stands below, also when its
+     share would be less (the place behind the text of a phone is between the two, 390 x 293). */
+  L.split = function (cv, u, v, need, least) {
+    if (least) v = Math.min(v, 1 - least / cv.h);
     var y = !cv.low ? 0 : need ? Math.max(8, (cv.h - need) / 2) : 8;
     if (!cv.low && (L.small(cv) || cv.w / cv.h < 1.1)) return [{ x: 0, y: 0, w: cv.w, h: cv.h * v }, { x: 0, y: cv.h * v, w: cv.w, h: cv.h * (1 - v) }, true];
     return [{ x: 0, y: 0, w: cv.w * u, h: cv.h }, { x: cv.w * u, y: y, w: cv.w * (1 - u), h: cv.h - y }, false];
@@ -6144,7 +6146,7 @@ window.ApolloKitLand = [
       var x = w - 14; [[C.a, 'חשמל ' + K.fmt(r[0] * 100) + '%'], [C.b, 'חום ' + K.fmt((1 - r[0] - r[1]) * 100) + '%'], [C.muted, 'עובר דרך התא ' + K.fmt(r[1] * 100) + '%']].forEach(function (q) { ctx.font = K.SMALL; H.rect(ctx, x - 11, h - 16, 11, 10, q[0]); K.text(ctx, q[1], x - 16, h - 11, C.muted, K.SMALL, 'right', true); x -= ctx.measureText(q[1]).width + 36; });
 
       /* the cell itself, seen from the side: its layers, and four colours of light on their way down */
-      var low = P.Y(0.36), top = o.y0 + 4, list = LAYER[m], n = list.length, SW = Math.min(152, w * 0.36), cx = w - 14 - SW / 2 - 6, th = Math.min(n > 1 ? 19 : 34, (low - top) * (n > 1 ? 0.16 : 0.3)), gap = 3, tall = n * th + (n - 1) * gap, p = 300, y0 = Math.max(top + 24 + DEEP * H.SI * p, top + (low - top) * 0.52 - tall / 2), c = H.stage(cv, w / 2, h / 2, p);
+      var low = P.Y(0.36), top = o.y0 + 4, list = LAYER[m], n = list.length, SW = Math.min(152, w * 0.39), cx = w - (w < 440 ? 8 : 20) - SW / 2, th = Math.min(n > 1 ? 19 : 34, (low - top) * (n > 1 ? 0.16 : 0.3)), gap = 3, tall = n * th + (n - 1) * gap, p = 300, y0 = Math.max(top + 24 + DEEP * H.SI * p, top + (low - top) * 0.52 - tall / 2), c = H.stage(cv, w / 2, h / 2, p);
       still(m, function (g) {
         var it = list.map(function (q, i) { return { m: 'box', M: S.mat([c.X(cx), DEEP / 2, c.Z(y0 + i * (th + gap) + th / 2)], [1, 0, 0, 0], [SW / p, DEEP, th / p]), c: q[1], metal: 0.25, r: 0.3, a: 0.66 }; });
         for (var j = 1; j < 4; j++) it.push({ m: 'box', M: S.mat([c.X(cx - SW / 2 + SW * j / 4), DEEP / 2, c.Z(y0) + 0.004], [1, 0, 0, 0], [0.012, DEEP, 0.008]), c: '#dfe3ea', metal: 0.85, r: 0.3 });
@@ -7214,10 +7216,10 @@ window.ApolloKitLand = [
     };
     function down(k) { var set = {}, go = [k]; while (go.length) { var a = go.pop(); set[a] = 1; (TO[a] || []).forEach(function (b) { if (!set[b]) go.push(b); }); } return set; }
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, small = w < 520, q = design(CASE[cs][1]), lit = {}, k, any = hi || cs !== 'base', dot = { use: C.a, dark: C.e, yrs: C.you }, F = '700 ' + (small ? 14 : 16) + 'px "Noto Sans Hebrew", sans-serif', FN = '600 ' + (small ? 12 : 14) + 'px "Noto Sans Hebrew", sans-serif';
+      var ctx = cv.ctx, w = cv.w, h = cv.h, small = w < 520, q = design(CASE[cs][1]), lit = {}, k, any = hi || cs !== 'base', dot = { use: C.a, dark: C.e, yrs: C.you }, F = '700 ' + (w < 380 ? 13 : small ? 14 : 16) + 'px "Noto Sans Hebrew", sans-serif', FN = '600 ' + (w < 380 ? 11 : small ? 12 : 14) + 'px "Noto Sans Hebrew", sans-serif';
       if (hi) lit = down(hi); else for (k in NAME) lit[k] = TXT[k](q[k]) !== TXT[k](B[k]) || (k === 'use' && q.hall > 0);
       ctx.clearRect(0, 0, w, h); spots = [];
-      var cut = Math.round(w * (small ? 0.44 : 0.42)), rh = Math.min(small ? 26 : 30, h * 0.085), y0 = rh * 0.6, yb = Math.round(y0 + rh * 4.5), col = [[cut + 6, w - 6], [6, cut - (small ? 8 : 24)]];
+      var cut = Math.round(w * (small ? 0.5 : 0.42)), rh = Math.min(small ? 26 : 30, h * 0.085), y0 = rh * 0.6, yb = Math.round(y0 + rh * 4.5), col = [[cut + 6, w - 6], [6, cut - (small ? 8 : 24)]];
 
       /* the two bodies: the satellite with its wings, and its battery, cell by cell. What was added stands in orange */
       var W = Math.floor(w), left = Math.floor(h) - yb, up = h > w, mid = Math.round(left * 0.42);                      // in a tall place the battery stands under its own chain, and the satellite has the whole width under both
@@ -7242,7 +7244,7 @@ window.ApolloKitLand = [
         if (up && !i) way = tip[0] < xd - 10 ? [[xd, y0], [xd, tip[1] - 8], [xd - 2, tip[1] - 2], [xd - 8, tip[1]], [tip[0], tip[1]]] : [[xd, y0], [xd, tip[1] - ca.px([0, 0, 0], 0.36)]];      // on to the wing itself
         H.curve(ctx, way, C.line, 2); if (!L.STILL) H.flow(ctx, way, t * 0.16 + i * 0.4, 2, any ? C.b : C.muted, 2);
         L0.forEach(function (key, n) {
-          var y = y0 + rh * n, on = any && lit[key], v = TXT[key](now[key]) + (key === 'use' && q.hall ? ', ובאור עוד 400' : ''), end = n === 4, was = end && cs !== 'base' && TXT[key](q[key]) !== TXT[key](B[key]);
+          var y = y0 + rh * n, on = any && lit[key], v = TXT[key](now[key]) + (key === 'use' && q.hall ? small ? ', באור ' + K.fmt(q.use + q.hall) : ', ובאור עוד ' + K.fmt(q.hall) : ''), end = n === 4, was = end && cs !== 'base' && TXT[key](q[key]) !== TXT[key](B[key]);
           ink(on); K.dot(ctx, xd, y, end ? 5.5 : 5, C.bg2); if (dot[key]) K.dot(ctx, xd, y, 4.5, dot[key]); else { ctx.save(); ctx.beginPath(); ctx.arc(xd, y, 4, 0, 6.3); ctx.fillStyle = C.bg2; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = end ? C.text : C.muted; ctx.stroke(); ctx.restore(); }
           K.text(ctx, NAME[key], xt, y, C.muted, FN, 'right', true); ctx.font = FN; var nw = ctx.measureText(NAME[key]).width; K.text(ctx, v, xt - nw - 8, y, on ? C.b : C.text, F, 'right', true);
           if (was) { ctx.font = F; var vw = ctx.measureText(v).width; if (!small) K.text(ctx, 'במקום ' + K.fmt(key === 'area' ? B.area : Math.round(B.bat / 10) * 10, key === 'area' ? 1 : 0), xt - nw - vw - 18, y, C.muted, FN, 'right', true); }

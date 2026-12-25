@@ -5009,8 +5009,10 @@ window.ApolloKitLand = [
   L.canvas = function (api, aspect) { api.rec.wide = true; return api.canvas(aspect); };
   /* Two parts of the figure: side by side (u = share of the first, on the left), or one above the other on a phone (v = share of the first, on top).
      The place above the text of a phone is low and wide (cv.low), so there they stand side by side too. need: the height that the second part
-     takes in that place, so that it stands in the middle of it. */
-  L.split = function (cv, u, v, need) {
+     takes in that place, so that it stands in the middle of it. least: the height that the second part needs when it stands below, also when its
+     share would be less (the place behind the text of a phone is between the two, 390 x 293). */
+  L.split = function (cv, u, v, need, least) {
+    if (least) v = Math.min(v, 1 - least / cv.h);
     var y = !cv.low ? 0 : need ? Math.max(8, (cv.h - need) / 2) : 8;
     if (!cv.low && (L.small(cv) || cv.w / cv.h < 1.1)) return [{ x: 0, y: 0, w: cv.w, h: cv.h * v }, { x: 0, y: cv.h * v, w: cv.w, h: cv.h * (1 - v) }, true];
     return [{ x: 0, y: 0, w: cv.w * u, h: cv.h }, { x: cv.w * u, y: y, w: cv.w * (1 - u), h: cv.h - y }, false];

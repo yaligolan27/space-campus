@@ -5214,8 +5214,10 @@ window.ApolloKitLand = [
   L.canvas = function (api, aspect) { api.rec.wide = true; return api.canvas(aspect); };
   /* Two parts of the figure: side by side (u = share of the first, on the left), or one above the other on a phone (v = share of the first, on top).
      The place above the text of a phone is low and wide (cv.low), so there they stand side by side too. need: the height that the second part
-     takes in that place, so that it stands in the middle of it. */
-  L.split = function (cv, u, v, need) {
+     takes in that place, so that it stands in the middle of it. least: the height that the second part needs when it stands below, also when its
+     share would be less (the place behind the text of a phone is between the two, 390 x 293). */
+  L.split = function (cv, u, v, need, least) {
+    if (least) v = Math.min(v, 1 - least / cv.h);
     var y = !cv.low ? 0 : need ? Math.max(8, (cv.h - need) / 2) : 8;
     if (!cv.low && (L.small(cv) || cv.w / cv.h < 1.1)) return [{ x: 0, y: 0, w: cv.w, h: cv.h * v }, { x: 0, y: cv.h * v, w: cv.w, h: cv.h * (1 - v) }, true];
     return [{ x: 0, y: 0, w: cv.w * u, h: cv.h }, { x: cv.w * u, y: y, w: cv.w * (1 - u), h: cv.h - y }, false];
@@ -7645,7 +7647,8 @@ window.ApolloKitLand = [
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, o = box(), nar = w < 520, P = H.plot({ x0: o.x0, x1: o.x1, y0: o.y0, y1: o.y1, xmin: 40, xmax: 6000, xlog: true, ymin: 0, ymax: 1 });
       ctx.clearRect(0, 0, w, h);
-      [50, 100, 200, 500, 1000, 2000, 5000].forEach(function (v) { K.line(ctx, P.X(v), o.y0, P.X(v), o.y1, 'rgba(255,255,255,0.07)', 1); K.text(ctx, K.fmt(v), P.X(v), o.y1 + 12, C.muted, K.NUMS); });
+      var tight = P.X(2000) - P.X(1000) < 44;
+      [50, 100, 200, 500, 1000, 2000, 5000].forEach(function (v, i) { K.line(ctx, P.X(v), o.y0, P.X(v), o.y1, 'rgba(255,255,255,0.07)', 1); if (!tight || i % 2 === 0) K.text(ctx, K.fmt(v), P.X(v), o.y1 + 12, C.muted, K.NUMS); });
       K.text(ctx, 'דחף סגולי (שניות)', (o.x0 + o.x1) / 2, o.y1 + 26, C.muted, K.SMALL, 'center', true);
       var rh = (o.y1 - o.y0) / FAM.length;
       FAM.forEach(function (f, k) {

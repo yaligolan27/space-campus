@@ -5021,8 +5021,10 @@ window.ApolloKitLand = [
   L.canvas = function (api, aspect) { api.rec.wide = true; return api.canvas(aspect); };
   /* Two parts of the figure: side by side (u = share of the first, on the left), or one above the other on a phone (v = share of the first, on top).
      The place above the text of a phone is low and wide (cv.low), so there they stand side by side too. need: the height that the second part
-     takes in that place, so that it stands in the middle of it. */
-  L.split = function (cv, u, v, need) {
+     takes in that place, so that it stands in the middle of it. least: the height that the second part needs when it stands below, also when its
+     share would be less (the place behind the text of a phone is between the two, 390 x 293). */
+  L.split = function (cv, u, v, need, least) {
+    if (least) v = Math.min(v, 1 - least / cv.h);
     var y = !cv.low ? 0 : need ? Math.max(8, (cv.h - need) / 2) : 8;
     if (!cv.low && (L.small(cv) || cv.w / cv.h < 1.1)) return [{ x: 0, y: 0, w: cv.w, h: cv.h * v }, { x: 0, y: cv.h * v, w: cv.w, h: cv.h * (1 - v) }, true];
     return [{ x: 0, y: 0, w: cv.w * u, h: cv.h }, { x: cv.w * u, y: y, w: cv.w * (1 - u), h: cv.h - y }, false];
@@ -5416,14 +5418,14 @@ window.ApolloKitLand = [
     function item(p, set) { return { at: function () { return box ? [box.X(p()[0]), box.Y(p()[1])] : null; }, set: function (x, y) { if (!box) return; x = K.clamp(x, box.box.x + 4, box.box.x + box.box.w - 4); y = K.clamp(y, box.box.y + 4, box.box.y + box.box.h - 4); set([box.PX(x), box.PY(y)]); }, r: 24 }; }
     var g = api.grab(cv, [item(function () { return a; }, function (p) { a = p; }), item(function () { return b; }, function (p) { b = p; two = null; })], { hint: 'גררו נקודה' });
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.56, 0.52), sm = G[2], low = cv.low, A = G[0], R = G[1], o = E.farm(function () { api.redraw(); }); ctx.clearRect(0, 0, cv.w, cv.h); box = ground(cv, sm ? A : { x: 0, y: 0, w: A.w - 6, h: cv.h });
+      var ctx = cv.ctx, G = L.split(cv, 0.56, 0.52), sm = G[2], low = cv.low, A = G[0], R = G[1], few = low || !sm && R.w < 300, o = E.farm(function () { api.redraw(); }); ctx.clearRect(0, 0, cv.w, cv.h); box = ground(cv, sm ? A : { x: 0, y: 0, w: A.w - 6, h: cv.h });
       if (!o) { E.wait(ctx, A, C); return; } E.show(ctx, E.eye(o, 'farm').c, box);
       var P = L.graph(ctx, sm ? { x: R.x, y: R.y + 6, w: R.w, h: R.h - 6 } : low ? { x: R.x, y: 4, w: R.w - 4, h: cv.h - 10 } : { x: R.x + 2, y: 40, w: R.w - 6, h: cv.h - 74 }, { x: [440, 1800], xlog: true, y: [0, low ? 0.8 : 0.7], xt: [], yt: sm || low ? [0, 0.3, 0.6] : [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7], fy: function (v) { return K.fmt(v * 100) + '%'; }, yn: sm ? '' : 'כמה מאור השמש חוזר', pad: sm ? [38, 14, 8, 22] : [42, 26, 10, low ? 38 : 46] }, C);
       var x7 = P.X(700), gr = ctx.createLinearGradient(P.x0, 0, x7, 0); [['#7b5cff', 0], ['#3f7bff', 0.2], ['#2fd38a', 0.5], ['#f2dd4b', 0.68], ['#ff5247', 0.95]].forEach(function (q) { gr.addColorStop(q[1], q[0]); }); ctx.save(); ctx.globalAlpha = 0.13; ctx.fillStyle = gr; ctx.fillRect(P.x0, P.y0, x7 - P.x0, P.y1 - P.y0); ctx.globalAlpha = 0.9; ctx.fillRect(P.x0, P.y1, x7 - P.x0, 4); ctx.restore();
       K.text(ctx, sm ? 'נראה' : 'העין רואה', (P.x0 + x7) / 2, P.y0 + 11, C.muted, K.SMALL, 'center', true); K.text(ctx, 'העין לא רואה', (x7 + P.x1) / 2, P.y0 + 11, C.muted, K.SMALL, 'center', true);
-      if (!sm && !low) E.BANDS.forEach(function (q, i) { var X = P.X(q[1]); if (i !== 3) K.text(ctx, q[2], X - (i === 5 ? 14 : 0), P.y1 + (i > 3 ? 33 : 17), q[3], K.SMALL, 'center', true); });
+      if (!sm && !few) E.BANDS.forEach(function (q, i) { var X = P.X(q[1]); if (i !== 3) K.text(ctx, q[2], X - (i === 5 ? 14 : 0), P.y1 + (i > 3 ? 33 : 17), q[3], K.SMALL, 'center', true); });
       else [['nir', 'קרוב'], ['swir', 'קצר']].forEach(function (q) { K.text(ctx, q[1], P.X(E.band(q[0])[1]) - (q[0] === 'swir' ? 6 : 0), P.y1 + 12, E.band(q[0])[3], K.SMALL, 'center', true); });
-      if (low) K.text(ctx, 'תת-אדום', (P.X(E.band('nir')[1]) + P.X(E.band('swir')[1])) / 2, P.y1 + 28, C.muted, K.SMALL, 'center', true);
+      if (few) K.text(ctx, 'תת-אדום', (P.X(E.band('nir')[1]) + P.X(E.band('swir')[1])) / 2, P.y1 + 28, C.muted, K.SMALL, 'center', true);
       var V = [a, b].map(function (p) { return E.BANDS.map(function (q) { return E.at(o, q[0], p[0], p[1], 1); }); }), col = [C.you, C.b];
       V.forEach(function (v, k) { L.curve(ctx, v.map(function (y, i) { return [P.X(E.BANDS[i][1]), P.Y(y)]; }), col[k], 2.5); v.forEach(function (y, i) { K.dot(ctx, P.X(E.BANDS[i][1]), P.Y(y), 4.5, col[k]); }); });
       [a, b].forEach(function (p, k) { E.mark(ctx, box.X(p[0]), box.Y(p[1]), col[k], name(p[0], p[1]) || (k ? 'נקודה שנייה' : 'נקודה ראשונה'), g.held); });
@@ -5956,12 +5958,12 @@ window.ApolloKitLand = [
     api.onState(function (q) { if (q.p) { p = q.p; sp.set(q.p); } if (q.n) { n = q.n; sn.set(q.n); } if (q.side != null) { side = q.side; tg.set(q.side); } });
     function days(p, n, side) { return 40075 / 14.6 / (side ? 2 * (412 + 6 * p) : 12 * p) / n; }
     api.onDraw(function () {
-      var ctx = cv.ctx, sm = L.small(cv), d = days(p, n, side), P; ctx.clearRect(0, 0, cv.w, cv.h);
+      var ctx = cv.ctx, sm = L.small(cv), top = cv.w < 640, d = days(p, n, side), P; ctx.clearRect(0, 0, cv.w, cv.h);
       P = L.graph(ctx, { x: 0, y: 0, w: cv.w, h: cv.h }, { x: [0.2, 1500], y: [0.004, 400], xlog: true, ylog: true, xt: sm ? [1, 10, 100, 1000] : [0.3, 1, 3, 10, 30, 100, 300, 1000], yt: [10 / 1440, 1 / 24, 1, 7, 30, 365], fx: function (v) { return v >= 1000 ? '1,000' : String(v); }, fy: function (v) { return v < 0.01 ? '10 דקות' : v < 0.1 ? 'שעה' : v === 1 ? 'יום' : v === 7 ? 'שבוע' : v === 30 ? 'חודש' : 'שנה'; }, xn: 'פיקסל על הקרקע, מטרים', yn: 'זמן בין שתי תמונות', pad: sm ? [54, 22, 10, 36] : [64, 26, 14, 42] }, C);
       ctx.save(); ctx.beginPath(); ctx.rect(P.x0, P.y0, P.x1 - P.x0, P.y1 - P.y0); ctx.clip(); function path(N, w) { var o = [], x, y; for (x = 0.2; x < 1500; x *= 1.06) { y = days(x, N, w); if (y < 400 && y > 0.004) o.push([P.X(x), P.Y(y)]); } return o; } [1, 10, 100].forEach(function (N) { L.curve(ctx, path(N, false), 'rgba(255,255,255,0.25)', 1.5, [5, 5]); }); L.curve(ctx, path(n, side), 'rgba(255,207,107,0.7)', 2.5); ctx.restore();
       [1, 10, 100].forEach(function (N) { var xx = sm ? 90 : 160, yy = days(xx, N, false), under = sm && N > 1; K.text(ctx, N === 1 ? 'לוויין אחד' : N + ' לוויינים', P.X(xx) + (under ? -6 : 6), P.Y(yy) + (under ? 10 : -10), C.muted, K.SMALL, under ? 'right' : 'left', true); });
       FLEET.forEach(function (q) { var X = P.X(q[1]), Y = P.Y(q[2]), s = sm ? q[0].replace(', יותר מ-100 לוויינים', '').replace(', זוג', '').replace('לוויין מזג אוויר גאוסטציונרי', 'מזג אוויר') : q[0]; K.dot(ctx, X, Y, sm ? 4 : 6, C.a); K.text(ctx, s, q[1] > 200 ? X - 10 : Math.max(X, P.x0 + 5 + L.wide(ctx, s, K.SMALL) / 2), Math.min(P.y1 - 9, Y + (q[1] > 200 ? 4 : q[1] === 30 ? -13 : 18)), C.a, K.SMALL, q[1] > 200 ? 'right' : 'center', true); });
-      var X = P.X(p), Y = P.Y(K.clamp(d, 0.0045, 390)); K.line(ctx, X, Y, X, P.y1, 'rgba(255,207,107,0.4)', 1.5, [3, 4]); K.line(ctx, P.x0, Y, X, Y, 'rgba(255,207,107,0.4)', 1.5, [3, 4]); K.dot(ctx, X, Y, 8, C.you); L.pill(ctx, 'שלנו: ' + (d >= 1.05 ? 'כל ' + (d < 9.95 ? K.fmt(d, 1) : L.num(d)) + ' ימים' : d * 24 >= 1.5 ? 'כל ' + E.n(d * 24, 0) + ' שעות' : 'כל ' + E.n(d * 1440, 0) + ' דקות'), sm ? P.x1 - 6 : X, sm ? P.y0 + 15 : Y - 22, C.you, { h: 21, align: sm ? 'right' : 'center', 'in': { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 } });
+      var X = P.X(p), Y = P.Y(K.clamp(d, 0.0045, 390)); K.line(ctx, X, Y, X, P.y1, 'rgba(255,207,107,0.4)', 1.5, [3, 4]); K.line(ctx, P.x0, Y, X, Y, 'rgba(255,207,107,0.4)', 1.5, [3, 4]); K.dot(ctx, X, Y, 8, C.you); L.pill(ctx, 'שלנו: ' + (d >= 1.05 ? 'כל ' + (d < 9.95 ? K.fmt(d, 1) : L.num(d)) + ' ימים' : d * 24 >= 1.5 ? 'כל ' + E.n(d * 24, 0) + ' שעות' : 'כל ' + E.n(d * 1440, 0) + ' דקות'), top ? P.x1 - 6 : X, top ? P.y0 + 15 : Y - 22, C.you, { h: 21, align: top ? 'right' : 'center', 'in': { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 } });
       say((n === 1 ? 'לוויין אחד' : n + ' לוויינים') + ' עם פיקסל של ' + E.n(p, p < 9.95 ? 1 : 0) + ' מטר: הזדמנות לצלם אותו מקום כל <b>' + (d < 9.95 ? K.fmt(d, 1) : L.num(d)) + '</b> ימים.');
     });
   });
