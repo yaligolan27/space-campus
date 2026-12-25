@@ -23,7 +23,8 @@
   };
 
   /* A battery of round cells in glass tubes, so that one sees how full it is (the case of a real cell is closed).
-     at: the middle of its floor, k: metres of the scene to one of its own, lev: 0 to 1, o: { n, m: cells across and in depth, count: how many of them there are, strip: colour of the strips } */
+     at: the middle of its floor, k: metres of the scene to one of its own, lev: 0 to 1, o: { n, m: cells across and in depth, count: how many of them there are, strip: colour of the strips,
+     used, usedColor: a second part of the filling that stands on the first one } */
   H.CELL = 0.30; H.STEP = 0.068;                             // the height of a tube, and from one to the next
   H.cells = function (at, k, lev, color, o) {
     o = o || {}; var n = o.n || 4, m = o.m || 2, N = o.count || n * m, P = H.STEP, r = 0.0305, h = H.CELL, it = [], i, j;
@@ -33,6 +34,7 @@
       var x = (i - (n - 1) / 2) * P, y = (j - (m - 1) / 2) * P;
       put('rod', [x, y, h / 2], [r, r, h], { c: '#cfe3f5', a: 0.15, r: 0.12, metal: 0.1, noShadow: true });
       if (lev > 0.004) put('rod', [x, y, h * lev / 2], [r * 0.86, r * 0.86, h * lev], { c: color, e: color, ek: 0.12, r: 0.45 });
+      if (o.used > 0.004) put('rod', [x, y, h * (lev + o.used / 2)], [r * 0.86, r * 0.86, h * o.used], { c: o.usedColor, e: o.usedColor, ek: 0.12, r: 0.45 });
       put('rod', [x, y, h + 0.006], [r, r, 0.012], { c: '#aab3bf', metal: 0.85, r: 0.3 }); put('rod', [x, y, h + 0.016], [r * 0.36, r * 0.36, 0.012], { c: '#d9dee6', metal: 0.85, r: 0.25 });
     }
     for (j = 0; j < m; j++) { var q = Math.ceil((N - j) / m); if (q > 0) put('box', [(q - n) / 2 * P, (j - (m - 1) / 2) * P, h + 0.024], [q * P - 0.02, 0.018, 0.006], { c: o.strip || '#c98a4b', metal: 0.9, r: 0.3 }); }
@@ -74,6 +76,13 @@
     var it = [H.item(p, 'box', [0, 0, -0.03 * k], [0.09 * k, 0.07 * k, 0.045 * k], { c: '#566072', metal: 0.45, r: 0.4 }), H.item(p, 'rod', [0, 0, 0.025 * k], [0.0045 * k, 0.0045 * k, 0.07 * k], { c: '#aab3bf', metal: 0.8, r: 0.3 }),
       H.item(p, 'box', [0.026 * k, -0.036 * k, -0.03 * k], [0.011 * k, 0.002, 0.011 * k], { c: '#57d8a4', e: '#57d8a4', ek: 0.8 })], i;
     for (i = 0; i < 5; i++) it.push(H.item(p, 'ring', [0, 0, (0.006 + i * 0.013) * k], [0.021 * k, 0.021 * k, 0.03 * k], { q: S.turn([1, 0, 0], 9), c: '#d8a466', metal: 0.85, r: 0.3 }));
+    return it;
+  };
+  /* the box that divides the electricity between the devices: round sockets in front, two copper bars above */
+  H.DEV.power = function (p, k) {
+    var it = [H.item(p, 'box', [0, 0, -0.012 * k], [0.12 * k, 0.085 * k, 0.082 * k], { c: '#566072', metal: 0.45, r: 0.4 })], i, q = S.toZ([0, -1, 0]);
+    for (i = 0; i < 3; i++) it.push(H.item(p, 'rod', [(i - 1) * 0.034 * k, -0.047 * k, -0.026 * k], [0.0125 * k, 0.0125 * k, 0.014 * k], { q: q, c: '#c3cad4', metal: 0.85, r: 0.28 }), H.item(p, 'rod', [(i - 1) * 0.034 * k, -0.055 * k, -0.026 * k], [0.0075 * k, 0.0075 * k, 0.004 * k], { q: q, c: '#1b1f27', r: 0.6 }), H.item(p, 'box', [(i - 1) * 0.034 * k, -0.0435 * k, 0.008 * k], [0.011 * k, 0.002, 0.011 * k], { c: '#57d8a4', e: '#57d8a4', ek: 0.8 }));
+    for (i = 0; i < 2; i++) it.push(H.item(p, 'box', [0, (i - 0.5) * 0.036 * k, 0.036 * k], [0.104 * k, 0.013 * k, 0.014 * k], { c: '#c98a4b', metal: 0.88, r: 0.3 }));
     return it;
   };
   /* a reaction wheel in its open case. The disc apart, because it turns: turn in degrees */

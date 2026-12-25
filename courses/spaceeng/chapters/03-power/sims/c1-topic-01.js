@@ -1,5 +1,5 @@
-/* Chapter 3, topic 1, with real bodies: a tap over a clear bucket and a panel over a battery (power and energy), and the four parts of the
-   electrical system around our satellite. The pictures of the tap and of the bucket: tools/figures3d/tap.py. */
+/* Chapter 3, topic 1, with real bodies: a tap over a clear bucket and a panel over a battery (power and energy), the budget of the devices along
+   one orbit, the shadow of the Earth on the plane of the orbit, and the four parts of the electrical system around our satellite. The pictures of the tap and of the bucket: tools/figures3d/tap.py. */
 (function () {
   'use strict';
   var K = window.ApolloKit, H = window.HN03, S = window.Sat3, L = window.Lab, R = window.Real, SAT = H.SAT, D = Math.PI / 180, TAU = Math.PI * 2;
@@ -168,6 +168,150 @@
         : hi === 'dis' ? '<b>חלוקה:</b> קו משלו לכל מכשיר, עם מתג והגנה.'
         : mo ? 'בשביל' + mo + ' הלוויין צריך <b>עוד ' + a1 + '</b> של לוח <b>ועוד ' + k1 + '</b> של סוללה.'
         : mode === 'dark' ? '<b>בצל:</b> הסוללה מזינה את כל המכשירים.' : mode === 'sun' ? '<b>באור:</b> הלוחות מזינים את המכשירים, וגם ממלאים את הסוללה.' : 'באור הלוחות מזינים את המכשירים וממלאים את הסוללה. בצל הסוללה מזינה לבד.');
+    });
+  });
+
+  /* =====================================================================================
+     3. The shadow of the Earth. The plane of the orbit lies flat like a glass table and the Sun climbs above it: the shadow on the table gets
+     shorter, until it no longer reaches the orbit. Lengths in radii of the Earth; x points away from the Sun, z up from the plane.
+     ===================================================================================== */
+  Campus.sim('t1-eclipse', function (host, api) {
+    var C = api.colors, cv = sheet(api, K.narrow() ? 0.9 : 0.5), u = 0.3, WIDE = 1.32;
+    var alt = K.altSlider(api, { min: 400, max: 36000, value: 700 });
+    var be = api.slider({ label: 'זווית השמש מעל מישור המסלול', min: 0, max: 90, step: 0.5, value: 22.5, unit: '°', format: deg });
+    var say = H.say(api.readout()), view = L.view(api, cv, { yaw: -102, pitch: 25, min: 6, max: 74, fov: 26, upz: 1, at: [0, 0, 0], dist: 6 });
+    api.note('כדור הארץ, גובה המסלול והצל באותו קנה מידה. הלוויין מוגדל מאוד, והתנועה שלו מהירה מאוד. הצל מפושט לגליל ברוחב של כדור הארץ.');
+    api.onState(function (s) { if (s.h) alt.set(s.h); if (s.b != null) be.set(s.b); });
+    H.alive(api, function (dt) { u = (u + dt / 13) % 1; });
+
+    function deg(v) { return K.fmt(v, v % 1 ? 1 : 0); }
+    /* The camera. Its distance: as near as the glass table, the Earth and the Sun beside the orbit let it come. When the Sun climbs, the Earth goes down a little, and
+       the Sun finds its place above it */
+    function cam() {
+      var tall = cv.w / cv.h < 1.35, B = { x: 0, y: 0, w: Math.round(cv.w), h: Math.round(cv.h - (tall ? 64 : 50)) }, r = K.rOf(alt.h) / K.RE, Rp = r * WIDE, pit = K.clamp(25 + view.rot.pitch, 6, 74) * D;
+      var f = (B.w < B.h ? B.w : B.h) / 2 / Math.tan(13 * D), R = Math.min((B.h - 48) / 2, B.w / 2 - 40), low = B.h / 2 - 8, d = Math.max(Math.hypot(1, f / R), r * f / (B.w / 2 - 62), Rp * (f * Math.sin(pit) / low + Math.cos(pit)));
+      var R0 = f / Math.sqrt(d * d - 1), edge = f * Rp * Math.sin(pit) / (d - Rp * Math.cos(pit)), sink = Math.max(0, B.h / 2 - 6 - Math.max(R0, edge)) * Math.sin(be.value * D), c = view(B, { dist: d, shift: [0, sink / B.h] });
+      return { c: c, B: B, r: r, R0: R0, tall: tall, o: [B.w / 2, B.h / 2 + sink] };
+    }
+    function toSun(b) { return [-Math.cos(b * D), 0, Math.sin(b * D)]; }
+    function sunAt(b, g) { g = g || cam(); var p = g.c.at(S.scale(toSun(b), 0.4)), x = p[0] - g.o[0], y = p[1] - g.o[1], k = 1 / (Math.hypot(x / (g.B.w / 2 - 30), y / ((y < 0 ? g.o[1] : g.B.h - g.o[1]) - 18)) || 1); return [g.o[0] + x * k, g.o[1] + y * k]; }
+    var hand = api.grab(cv, [{ at: function () { return sunAt(be.value); }, set: function (x, y) { var g = cam(); be.set(Math.round(api.nearest(function (b) { return sunAt(b, g); }, 0, 90, 180, x, y) * 2) / 2); }, r: 32 }], { hint: 'גררו את השמש למעלה' });
+
+    api.onDraw(function () {
+      var ctx = cv.ctx, w = cv.w, h = cv.h, g = cam(), c = g.c, r = g.r, b = be.value * D, SUN = toSun(be.value), T = K.period(K.rOf(alt.h)) / 60, te = H.shadowMin(alt.h, be.value), half = Math.PI * te / T, Rp = r * WIDE, e = c.eye, k;
+      ctx.clearRect(0, 0, w, h);
+      function on(a, q) { return [q * Math.cos(a), q * Math.sin(a), 0]; }
+      function trace(pts) { pts.forEach(function (p, i) { var q = c.at(p); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.closePath(); }
+      /* the Earth stands between a point and the eye */
+      function hid(p) { var v = S.add(p, e, -1), A = S.dot(v, v), Q = S.dot(e, v), q = Q * Q - A * (S.dot(e, e) - 1); return q > 0 && Q < 0 && (-Q - Math.sqrt(q)) / A < 0.999; }
+      var disc = [], dark = [], face = Math.atan2(e[1], e[0]), R0 = g.R0;
+      for (k = 0; k < 120; k++) disc.push(on(k / 120 * TAU, Rp));
+      for (k = 0; k <= 60; k++) { var y = Math.sin((k / 30 - 1) * Math.PI / 2), xe = Math.sqrt(1 - y * y); dark.push([Math.max(xe, Math.min(xe / Math.max(1e-6, Math.sin(b)), Math.sqrt(Rp * Rp - y * y))), y, 0]); }
+      for (k = 60; k >= 0; k--) { y = Math.sin((k / 30 - 1) * Math.PI / 2); dark.push([Math.sqrt(1 - y * y), y, 0]); }
+      function table() {
+        ctx.fillStyle = C.a + '1e'; ctx.beginPath(); trace(disc); ctx.fill();
+        ctx.fillStyle = C.e + '66'; ctx.beginPath(); trace(dark); ctx.fill();
+      }
+      /* the orbit in pieces: gold in the light, violet in the shadow; dotted where the Earth hides it */
+      function ring(front) {
+        var pts = [], was = null, n = 240;
+        function flush() { if (pts.length > 1 && was) S.path(ctx, c, pts, (was[0] ? C.e : C.you) + (was[1] ? '99' : ''), was[1] ? 1.6 : was[0] ? 4.5 : 3, was[1] ? [2, 5] : null); }
+        for (var i = 0; i <= n; i++) {
+          var a = i / n * TAU, p = on(a, r), ds = Math.abs(a > Math.PI ? a - TAU : a) < half, hh = hid(p), near = S.dot(p, e) > 0, key = near === front ? [ds, hh] : null;
+          if (String(key) !== String(was)) { if (was) pts.push(p); flush(); pts = []; was = key; }
+          if (key) pts.push(p);
+        }
+        flush();
+      }
+      table(); ctx.save(); ctx.strokeStyle = C.a + '55'; ctx.lineWidth = 1.2; ctx.beginPath(); trace(disc); ctx.stroke(); ctx.restore(); ring(false);
+
+      /* the satellite: its camera to the Earth, its wings to the Sun */
+      var th = half + TAU * u, p = on(th, r), inD = te > 0 && u > 1 - te / T, q = S.mul(S.mul(S.turn([0, 0, 1], th / D), S.mul(S.turn([0, 0, 1], 90), S.turn([1, 0, 0], -90))), S.turn([0, 0, 1], be.value)), sb = S.apply([q[0], -q[1], -q[2], -q[3]], SUN), wing = Math.atan2(-sb[0], -sb[2]) / D, size = 0.088 * r;
+      var sat = S.move(S.sat({ wing: wing }), p, q, size), back = S.dot(p, e) < 0;
+      S.draw(ctx, { cam: c, items: [S.earthBall([0, 0, 0], 1, S.mul(S.turn([1, 0, 0], -52), S.turn([0, 0, 1], -60)))].concat(back && !inD ? sat : []), sun: SUN, shadow: 0, amb: 0.1, shine: 0.3, earth: S.scale(p, -1) });
+      if (back && inD && !hid(p)) S.draw(ctx, { cam: c, items: sat, sun: c.f, shadow: 0, amb: 0.12, shine: 0.1, earth: S.scale(p, -1) });
+      /* the half of the table that is nearer than the Earth lies over it */
+      ctx.save(); ctx.beginPath(); ctx.arc(g.o[0], g.o[1], R0, 0, TAU); ctx.clip(); ctx.beginPath();
+      var near = []; for (k = 0; k <= 48; k++) near.push(on(face - Math.PI / 2 + k / 48 * Math.PI, Rp)); for (k = 48; k >= 0; k--) near.push(on(face - Math.PI / 2 + k / 48 * Math.PI, 1)); trace(near); ctx.clip(); table(); ctx.restore();
+      ring(true);
+      if (!back) S.draw(ctx, { cam: c, items: sat, sun: inD ? c.f : SUN, shadow: inD ? 0 : 2.6 * size, around: p, amb: inD ? 0.12 : 0.2, shine: inD ? 0.1 : 0.45, earth: S.scale(p, -1) });
+
+      /* the Sun, its height above the table, and its light: three rays that stay inside the picture */
+      var s = sunAt(be.value, g), vx = g.o[0] - s[0], vy = g.o[1] - s[1], l = Math.hypot(vx, vy); vx /= l; vy /= l;
+      [-0.42, 0, 0.42].forEach(function (f) { f -= 0.42 * Math.min(1, be.value / 20); var a0 = 32, a1 = Math.min(l - R0 - 9, a0 + 80), X = s[0] - vy * f * R0, Y = s[1] + vx * f * R0; if (a1 - a0 < 24 || Y + vy * a0 < 6) return; K.arrow(ctx, X + vx * a0, Y + vy * a0, X + vx * a1, Y + vy * a1, C.you + 'cc', 2); });
+      if (be.value >= 4) {
+        var arc = [], ra = r * 1.07; for (k = 0; k <= 24; k++) arc.push([-ra * Math.cos(b * k / 24), 0, ra * Math.sin(b * k / 24)]);
+        S.path(ctx, c, [[-1, 0, 0], [-Rp, 0, 0]], C.text, 1.2, [4, 4]); S.path(ctx, c, arc, C.text, 1.6); var lb = c.at([-ra * 1.13 * Math.cos(b / 2), 0, ra * 1.13 * Math.sin(b / 2)]);
+        K.text(ctx, '\u2066' + deg(be.value) + '°\u2069', lb[0] - 6, lb[1], C.text, K.LABEL, 'center');
+      }
+      var gl = ctx.createRadialGradient(s[0], s[1], 5, s[0], s[1], 30); gl.addColorStop(0, C.you); gl.addColorStop(0.35, C.you + '77'); gl.addColorStop(1, C.you + '00');
+      ctx.save(); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(s[0], s[1], 30, 0, TAU); ctx.fill(); ctx.restore(); K.dot(ctx, s[0], s[1], 11, C.you);
+      var nm = c.at(on(face + 0.85, Rp)), nw = (ctx.font = K.SMALL, ctx.measureText('מישור המסלול').width);
+      K.text(ctx, 'מישור המסלול', Math.min(nm[0] + 6, w - nw - 6), Math.min(nm[1] + 10, g.B.h - 6), C.a, K.SMALL, 'left', true);
+      hand.paint(ctx, C.you);
+
+      /* one time round as a strip: light, and then shadow */
+      function mins(m) { return m < 119 ? K.fmt(m) + ' דקות' : K.fmt(m / 60, 1) + ' שעות'; }
+      var x0 = 14, x1 = w - 14, y1 = h - (g.tall ? 20 : 14), xs = x1 - (x1 - x0) * te / T, xm = x0 + (x1 - x0) * u;
+      H.rect(ctx, x0, y1 - 6, xs - x0, 12, C.you + 'cc'); if (te > 0) H.rect(ctx, xs, y1 - 6, x1 - xs, 12, C.e);
+      K.text(ctx, 'באור: ' + mins(T - te), x0, y1 - 20, C.you, K.LABEL, 'left', true); K.text(ctx, te > 0 ? 'בצל: ' + mins(te) : 'אין צל', x1, y1 - 20, te > 0 ? C.e : C.muted, K.LABEL, 'right', true);
+      K.dot(ctx, xm, y1, 8, C.text); K.dot(ctx, xm, y1, 5, inD ? C.e : C.you);
+      say('הקפה: ' + mins(T) + '. ' + (te > 0 ? 'בצל: <b>' + mins(te) + '</b>, ' + K.fmt(te / T * 100) + '% מההקפה. באור: ' + mins(T - te) + '.' : '<b>אין צל בכלל:</b> המסלול כולו עובר לצד הצל.'));
+    });
+  });
+
+  /* =====================================================================================
+     2. The power budget of our satellite along one orbit: who takes how much, and when. Under the graph stand the devices themselves, and the ones that
+     work at this moment are lit.
+     ===================================================================================== */
+  var LOADS = [   // name, watts when on, share of the orbit it is on, colour key, device
+    ['מחשב', 40, 1, 'a', 'computer'], ['בקרת מצב', 60, 1, 'd', 'wheel'], ['מקלט', 10, 1, 'e', 'receiver'], ['מערכת החשמל', 15, 1, 'muted', 'power'], ['חימום', 50, 0.6, 'b', 'heater'], ['מצלמה', 200, 0.15, 'you', 'camera'], ['משדר תמונות', 150, 0.1, 'c', 'radio']
+  ];
+  Campus.sim('t1-loads', function (host, api) {
+    var C = api.colors, cv = sheet(api, K.narrow() ? 1.05 : 0.5), still = H.still(cv, C), DARK = 1 - SAT.te / SAT.T;
+    var cam = api.slider({ label: 'המצלמה עובדת', min: 0, max: 40, step: 1, value: 15, digits: 0, unit: '% מההקפה' });
+    var tx = api.slider({ label: 'המשדר עובד', min: 0, max: 40, step: 1, value: 10, digits: 0, unit: '% מההקפה' });
+    var out = { set: H.say(api.readout()) }, u = 0.3;
+    api.note('הקפה אחת של הלוויין שלנו, 98.6 דקות. כל פס הוא מכשיר, והגובה שלו הוא ההספק. המצלמה עובדת רק באור, והחימום בעיקר בצל.');
+    api.onState(function (s) { if (s.cam != null) cam.set(s.cam); if (s.tx != null) tx.set(s.tx); });
+    /* when each load is on, as an interval of the orbit (0 to 1). The shadow is the last 35 minutes */
+    function span(k) { var a = tx.value / 100, b = cam.value / 100, s = Math.min(0.62, 0.98 - a); return k === 4 ? [0.4, 1] : k === 5 ? [0.32 - b / 2, 0.32 + b / 2] : k === 6 ? [s, s + a] : [0, 1]; }
+    function on(k, x) { var s = span(k); return x >= s[0] && x < s[1]; }
+    function total(x) { return LOADS.reduce(function (a, L, k) { return a + (on(k, x) ? L[1] : 0); }, 0); }
+    function box() { var nar = cv.w < 520; return { x0: 44, x1: cv.w - 10, y0: 20, y1: cv.h - (nar ? 176 : 74), xmin: 0, xmax: 1, ymin: 0, ymax: 560, rows: nar ? [4, 3] : [7], big: nar ? 1.28 : 1 }; }
+    var hand = api.grab(cv, [{ at: function () { var P = H.plot(box()); return [P.X(u), P.Y(total(u))]; }, set: function (x) { u = K.clamp(H.plot(box()).XI(x), 0, 0.999); }, r: 22 }], { hint: 'גררו את הנקודה לאורך ההקפה' });
+    api.keeps(function () { return hand.used ? u : null; }, function (v) { if (v != null) { u = v; hand.used = true; } });
+    H.alive(api, function (dt) { if (!hand.held && !hand.used) u = (u + dt / 16) % 1; });
+    api.onDraw(function () {
+      var ctx = cv.ctx, w = cv.w, h = cv.h, o = box(), P = H.plot(o), cut = [0, 1], avg = 0, peak = 0, k;
+      ctx.clearRect(0, 0, w, h);
+      H.rect(ctx, P.X(DARK), o.y0, o.x1 - P.X(DARK), o.y1 - o.y0, C.e + '26');
+      K.text(ctx, 'באור', (o.x0 + P.X(DARK)) / 2, o.y0 + 12, C.you, K.SMALL, 'center', true); K.text(ctx, 'בצל', (P.X(DARK) + o.x1) / 2, o.y0 + 12, C.e, K.SMALL, 'center', true);
+      /* the loads one on another, from one change to the next */
+      LOADS.forEach(function (L, i) { cut = cut.concat(span(i)); avg += L[1] * (i === 5 ? cam.value / 100 : i === 6 ? tx.value / 100 : L[2]); });
+      cut = cut.sort(function (a, b) { return a - b; }).filter(function (v, i, a) { return !i || v - a[i - 1] > 1e-6; });
+      for (k = 0; k < cut.length - 1; k++) { var mid = (cut[k] + cut[k + 1]) / 2, base = 0; LOADS.forEach(function (L, i) { if (!on(i, mid)) return; H.col(ctx, P.X(cut[k]), P.X(cut[k + 1]), P.Y(base + L[1]), P.Y(base), C[L[3]] + 'cc'); base += L[1]; }); peak = Math.max(peak, base); }
+      H.frame(ctx, o, C); o.yt = [0, 100, 200, 300, 400, 500]; H.ticks(ctx, o, C, null, function (v) { return K.fmt(v); });
+      K.text(ctx, 'ואט', o.x0 - 8, o.y0 - 9, C.muted, K.SMALL, 'right', true);
+      K.line(ctx, o.x0, P.Y(avg), o.x1, P.Y(avg), C.text, 2, [7, 5]); K.tag(ctx, 'ממוצע ' + K.fmt(avg) + ' ואט', o.x0 + 8, P.Y(avg) - 14, C.text, K.SMALL, 'left', true);
+
+      /* the devices: lit while they work */
+      var cells = [], y = o.y1 + 10, p = 262 * o.big, z = 44 * o.big, c = H.stage(cv, w / 2, h / 2, p), i = 0;
+      o.rows.forEach(function (n) { var cw = (w - 8) / n; for (k = 0; k < n; k++, i++) cells.push({ L: LOADS[i], x: w - 4 - (k + 0.5) * cw, y: y, w: cw, on: on(i, u) }); y += z + 28; });
+      still(cells.map(function (q) { return q.on ? 1 : 0; }).join(''), function (g) {
+        var it = []; cells.forEach(function (q) { var b = H.DEV[q.L[4]]([c.X(q.x), 0, c.Z(q.y + z / 2 - (q.L[4] === 'camera' ? 3 : 0))], q.L[4] === 'camera' ? 0.88 : 1); it = it.concat(q.on ? b : H.dim(b, 0.34)); });
+        S.draw(g, { cam: c, items: it, sun: [-0.45, -0.75, 0.6], shine: 0.35, amb: 0.34, shadow: 0 });
+      });
+      cells.forEach(function (q) {
+        var col = C[q.L[3]]; H.rect(ctx, q.x - q.w / 2 + 3, q.y - 4, q.w - 6, 4, q.on ? col : col.slice(0, 7) + '44');
+        K.text(ctx, q.L[0], q.x, q.y + z + 2, q.on ? C.text : C.muted, K.SMALL, 'center', true); K.text(ctx, q.L[1] + ' ואט', q.x, q.y + z + 16, q.on ? C.text : C.muted, K.SMALL, 'center', true);
+      });
+
+      /* this moment */
+      var X = P.X(u), now = total(u), Y = P.Y(now);
+      K.line(ctx, X, o.y0 + 24, X, o.y1, C.text + '88', 1.4, [3, 4]); K.dot(ctx, X, Y, 9, C.text + '33'); K.dot(ctx, X, Y, 5, C.text); hand.paint(ctx, C.you);
+      K.tag(ctx, 'עכשיו ' + K.fmt(now) + ' ואט', K.clamp(X, o.x0 + 48, o.x1 - 48), Y - 22, C.you, K.SMALL, 'center', true);
+      out.set('ממוצע: <b>' + K.fmt(avg) + ' ואט</b>. עם מרווח של 20%: <b>' + K.fmt(avg * 1.2) + ' ואט</b>. הרגע העמוס ביותר: ' + K.fmt(peak) + ' ואט. אנרגיה בהקפה אחת: ' + K.fmt(avg * SAT.T / 60) + ' ואט-שעה.');
     });
   });
 })();
