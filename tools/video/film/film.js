@@ -238,10 +238,11 @@
 
   /* ---- the simulations of the chapters, driven by the film ---- */
   var DEFS = {}, colors = {}, INS = {}, LEFT = 0;      /* LEFT: photographs and bodies that were asked for and did not come yet */
-  window.Campus = { sim: function (id, fn) { DEFS[id] = fn; }, gloss: function (id, fn) { DEFS[id] = fn; }, photos: function () { }, earth: function () { }, earthMap: function () { }, scene: function () { return false; }, free: function () { return false; }, flat: function () { return false; },
+  /* What a simulation asks of the engine is answered by the engine of the site itself (film.html loads it), such as Campus.number(). Here stands only what a film does in its own way */
+  window.Campus = Object.assign({}, window.Campus, { sim: function (id, fn) { DEFS[id] = fn; }, gloss: function (id, fn) { DEFS[id] = fn; }, photos: function () { }, earth: function () { }, earthMap: function () { }, scene: function () { return false; }, free: function () { return false; }, flat: function () { return false; },
     picture: function (u, fn) { var im = new Image(); im.onload = function () { fn(im); }; im.src = u; },      /* the engine's own loads a picture in the background: a film waits for it (prepare) */
     insist: function (ask) { ask(none); },      /* the files stand beside the page, so nothing has to be asked for twice */
-    bytes: function (u, fn) { var q = new XMLHttpRequest(); LEFT++; q.open('GET', u); q.responseType = 'arraybuffer'; q.onload = function () { LEFT--; fn(q.response); }; q.send(); } };
+    bytes: function (u, fn) { var q = new XMLHttpRequest(); LEFT++; q.open('GET', u); q.responseType = 'arraybuffer'; q.onload = function () { LEFT--; fn(q.response); }; q.send(); } });
   function none() { }
   function mount(id, w, h, den) {
     if (!DEFS[id]) throw new Error('no simulation ' + id);
@@ -266,10 +267,11 @@
   F.sim = function (id, o) {
     o = o || {}; var w = o.w || 576, h = o.h || 324, box = o.box || [150, 14, 1620, 911], a = at(o.a == null ? cur.a : o.a), k = cur.n + ':' + id + (o.k || ''), I = INS[k], den = box[2] / (o.crop ? o.crop[2] : w) * R, now = Math.round(T * 30), n, was; if (T < a) a = T;
     function give(t) { if (o.st) { var s = Array.isArray(o.st) ? keyed(o.st, t) : typeof o.st === 'function' ? o.st(t) : o.st, j = JSON.stringify(s); if (j !== I.last) { I.last = j; I.api.setState(s); } } if (o.rot) Object.assign(I.rot, keyed(o.rot, t)); }
-    if (!I || now < I.n || now > I.n + 40) { was = window.Sat3.draw; window.Sat3.draw = none; I = INS[k] = mount(id, w, h, den); window.Sat3.draw = was; I.n = Math.round(a * 30); give(a); if (dry) { I.draw(); return I; } }
+    if (!I || now < I.n || now > I.n + 40) { was = window.Sat3.draw; window.Sat3.draw = none; I = INS[k] = mount(id, w, h, den); window.Sat3.draw = was; I.c.kept = null; I.n = Math.round(a * 30); give(a); if (dry) { I.draw(); return I; } }
     if (dry) return I;
-    /* everything between the last frame and this one happens here too, without the expensive picture, so a film cut into parts has no seams */
-    for (n = I.n + 1; n <= now; n++) { give(n / 30); I.loops.forEach(function (f) { f(1 / 30, n / 30); }); if (n < now && I.dirty && I.loops.length) { was = window.Sat3.draw; window.Sat3.draw = none; I.draw(); window.Sat3.draw = was; I.dirty = false; } }
+    /* everything between the last frame and this one happens here too, without the expensive picture, so a film cut into parts has no seams. What a drawing keeps
+       of such a picture (L.keep in 00-tools.js) would stay without its bodies, so it is thrown away */
+    for (n = I.n + 1; n <= now; n++) { give(n / 30); I.loops.forEach(function (f) { f(1 / 30, n / 30); }); if (n < now && I.dirty && I.loops.length) { was = window.Sat3.draw; window.Sat3.draw = none; I.draw(); window.Sat3.draw = was; I.c.kept = null; I.dirty = false; } }
     I.n = now; I.draw(); I.dirty = false; x.save(); x.globalAlpha *= o.al == null ? 1 : o.al; x.imageSmoothingQuality = 'high';
     if (o.fade) soft(I.c, o.crop.map(function (v) { return v * den; }), box, o.fade); else if (o.crop) x.drawImage(I.c, o.crop[0] * den, o.crop[1] * den, o.crop[2] * den, o.crop[3] * den, box[0], box[1], box[2], box[3]); else x.drawImage(I.c, box[0], box[1], box[2], h * den / R); x.restore(); return I;
   };
