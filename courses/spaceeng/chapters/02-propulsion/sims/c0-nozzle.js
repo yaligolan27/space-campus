@@ -4,7 +4,7 @@
    picture: hot is pale yellow, cooler is orange and red, and in thin air the plume turns pale. */
 (function () {
   'use strict';
-  var K = window.ApolloKit, H = window.HN02, R = window.Real, L = window.Lab, N = window.Nozzle = {}, D = Math.PI / 180;
+  var S = window.Sat3, K = window.ApolloKit, H = window.HN02, R = window.Real, L = window.Lab, N = window.Nozzle = {}, D = Math.PI / 180;
   N.G = 1.2;
 
   function sm(u) { u = u < 0 ? 0 : u > 1 ? 1 : u; return u * u * (3 - 2 * u); }
@@ -49,6 +49,20 @@
   N.sheet = function (api, high, low, wide) { var a = !K.narrow() ? wide : window.innerHeight < window.innerWidth ? low : high; return L.canvas ? L.canvas(api, a) : api.canvas(a); };
   /* About 30 pictures a second are enough for a fire, and half the work for a phone. */
   N.beat = function (api, fn) { var acc = 0; api.loop(function (dt) { acc += Math.min(dt, 0.05); if (acc < 0.03) return; fn(acc); acc = 0; api.redraw(); }); };
+
+  /* ---- a round tank of glass on a small engine (campus/assets/ground/tank-engine.webp, rendered by tools/figures3d/tank.py) ---- */
+  /* metres in the picture: its axis from the left edge, its size, the middle of the ball, its radius, the sine of the look from above, the exit; cut = the height without the engine */
+  var TANK = N.TANK = { left: 0.3271, w: 0.6541, h: 1.4757, mid: 0.4141, r: 0.29, tilt: 0.1219, exit: 1.4513, re: 0.15, cut: 0.8344 };
+  /* the height of the liquid in a ball (0 to 1 of its diameter) when the share f of its volume is full */
+  N.level = function (f) { var a = 0, b = 1, i, m; for (i = 0; i < 24; i++) { m = (a + b) / 2; if (m * m * (3 - 2 * m) < f) a = m; else b = m; } return (a + b) / 2; };
+  /* liquid in a ball of radius r around (cx, cy), full to the share f. thick = nothing is seen through it; under = another liquid lies on it, so it has no free surface. */
+  N.liquid = function (ctx, cx, cy, r, f, col, thick, under) {
+    if (f <= 0) return;
+    var u = N.level(f) * 2 - 1, y = cy - u * r, q = r * Math.sqrt(Math.max(0, 1 - u * u)), g = ctx.createLinearGradient(cx - r, 0, cx + r, 0), c = [1, 3, 5].map(function (i) { return parseInt(col.slice(i, i + 2), 16); });
+    [[0, 'aa', 0.62], [0.3, 'e6', 1.06], [0.62, 'c4', 0.84], [1, '80', 0.46]].forEach(function (s) { g.addColorStop(s[0], thick ? 'rgb(' + c.map(function (v) { return Math.min(255, Math.round(v * s[2])); }).join(',') + ')' : col + s[1]); });
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.clip(); ctx.beginPath(); ctx.moveTo(cx - q, y); ctx.ellipse(cx, y, q, q * TANK.tilt, 0, Math.PI, 0, true); ctx.lineTo(cx + r, y + 2); ctx.lineTo(cx + r, cy + r); ctx.lineTo(cx - r, cy + r); ctx.lineTo(cx - r, y + 2); ctx.closePath(); ctx.fillStyle = g; ctx.fill();
+    if (!under) { ctx.beginPath(); ctx.ellipse(cx, y, q, q * TANK.tilt, 0, 0, 2 * Math.PI); ctx.fillStyle = col; ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fill(); } ctx.restore();
+  };
 
   /* ---- the fire ---- */
   var NO = 128, noise = null, waves = null;      // fine grain, and slow waves for the edge of the plume
@@ -185,6 +199,13 @@
     if (up >= 1) return;
     air.width = Math.ceil(r.w * z); air.height = Math.ceil(r.h * z); var c = air.getContext('2d'); c.scale(z, z); low(c, { x: 0, y: 0, w: r.w, h: r.h }, hk, api);
     ctx.save(); ctx.globalAlpha = 1 - up; ctx.drawImage(air, r.x, r.y, air.width / z, air.height / z); ctx.restore();
+  };
+  /* The same for a sky that stays: painted once for its size, then only copied. Below 8 km. */
+  var kept = {};
+  N.stay = function (ctx, r, hk, api) {
+    var z = ctx.getTransform().a, im = S.shot('sky-low', function () { api.redraw(); }), key = [r.w, r.h, hk, z].join(); if (!im) return low(ctx, r, hk, api);
+    if (kept.key !== key) { var c = document.createElement('canvas'), q; c.width = Math.ceil(r.w * z); c.height = Math.ceil(r.h * z); q = c.getContext('2d'); q.scale(z, z); low(q, { x: 0, y: 0, w: r.w, h: r.h }, hk, api); kept = { key: key, c: c }; }
+    ctx.drawImage(kept.c, r.x, r.y, kept.c.width / z, kept.c.height / z);
   };
   function low(ctx, r, hk, api) {
     var dark = 1 - Math.exp(-hk / 11), ph = Math.max(r.h * 1.7, r.w * 851 / 760), g = ctx.createLinearGradient(0, r.y, 0, r.y + r.h); g.addColorStop(0, '#8DB6E8'); g.addColorStop(1, '#D3E3F4'); ctx.fillStyle = g; ctx.fillRect(r.x, r.y, r.w, r.h);

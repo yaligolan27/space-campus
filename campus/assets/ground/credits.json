@@ -55,5 +55,6 @@
   "engine-ion.webp": { "km": "the ion engine of Deep Space 1 at work in a vacuum chamber", "by": "NASA/JPL, PIA04247", "license": "public domain" },
   "engine-sl.webp": { "km": "a rocket engine with a short nozzle, for the ground, cut out", "by": "drawn for the course; light: Poly Haven, \"Champagne Castle 1\"", "license": "CC0" },
   "engine-vac.webp": { "km": "the same engine with a huge nozzle, for vacuum, cut out", "by": "drawn for the course; light: Poly Haven, \"Champagne Castle 1\"", "license": "CC0" },
-  "tank-engine.webp": { "km": "a round tank of glass on a small satellite engine, cut out", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" }
+  "tank-engine.webp": { "km": "a round tank of glass on a small satellite engine, cut out", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" },
+  "launcher-parts.webp": { "km": "the parts of a launcher side by side: closed and opened body, ends of the tanks, engines, nose, satellite, launch mount, cut out", "by": "drawn for the course; light: Poly Haven, \"Champagne Castle 1\"", "license": "CC0" }
 }
