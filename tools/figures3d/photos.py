@@ -4,7 +4,8 @@ python3 -I photos.py drift             the suit, the bag, the wall of the statio
 python3 -I photos.py chamber           the wall of the vacuum chamber
 python3 -I photos.py field             the night field behind the mast of tower.py
 python3 -I photos.py edge              black space above the edge of the Earth, behind the platform of cart.py
-python3 -I photos.py engines           nine real engines, most of them at work: engine-<name>
+python3 -I photos.py engines [names]   ten real engines, most of them at work: engine-<name>
+python3 -I photos.py row               ten engines in the order of their specific impulse, in one row of squares: engine-row
 python3 -I photos.py sky               the sky low above the ground, behind an engine that fires: sky-low
 python3 -I photos.py hills             far hills without their sky: echo-hills
 python3 -I photos.py clouds            a bank of clouds without its sky: echo-clouds
@@ -89,11 +90,21 @@ def edge():
 
 ENGINES = {'f1': ('6527705', (90, 90, 2910, 2205), 1), 'rs25': ('SSC-20240229-s00310', (390, 0, 1650, 965), 1), 'orion': ('art001e001683', (0, 560, 2500, 2460), 1),      # name: the photograph, the part of it, how much lighter
            'draco': ('iss073e0814070', (1500, 3050, 4700, 5450), 1.5), 'hall': ('PIA23879', (0, 620, 3024, 2900), 1), 'ion': ('PIA04247', (560, 330, 1870, 1330), 1),
-           'gas': ('s84-27017', (0, 40, 1905, 1469), 1), 'solid': ('8903737', (0, 200, 1534, 1350), 1), 'nuclear': ('GRC-1964-C-69680', (0, 0, 2048, 1536), 1)}
-def engines():
-    for n, (f, box, light) in ENGINES.items():
-        a = Image.open(IN + f + '.jpg'); colours = a.info.get('icc_profile'); a = a.convert('RGB').crop(box); a = srgb(a.resize((960, round(960 * a.height / a.width)), Image.LANCZOS), colours)
+           'gas': ('s84-27017', (0, 40, 1905, 1469), 1), 'solid': ('8903737', (0, 200, 1534, 1350), 1), 'nuclear': ('GRC-1964-C-69680', (0, 0, 2048, 1536), 1),
+           'methane': ('SSC-20121108-S01645P', (180, 690, 1944, 2013), 1)}
+def engines(*only):
+    for n in only or ENGINES:
+        f, box, light = ENGINES[n]; a = Image.open(IN + f + '.jpg'); colours = a.info.get('icc_profile'); a = a.convert('RGB').crop(box); a = srgb(a.resize((960, round(960 * a.height / a.width)), Image.LANCZOS), colours)
         (a if light == 1 else a.point(lambda v: min(255, round(255 * (v / 255) ** (1 / light))))).save(OUT + 'engine-' + n + '.png'); print(n, a.size)
+
+ROUND = {'gas': (.32, .03, .50), 'mono': (.13, .09, .58), 'solid': (.27, .21, .54), 'draco': (.44, .22, .42), 'f1': (.30, .27, .44),      # the part of each engine that a round window shows: left, top and width, in shares of the width
+         'methane': (.29, .21, .52), 'rs25': (.24, .03, .52), 'nuclear': (.38, .00, .52), 'hall': (.28, .15, .52), 'ion': (.27, .13, .48)}
+def row(s=176):
+    """ten engines in the order of their specific impulse, out of the pictures that are already in campus/assets/ground"""
+    out = Image.new('RGB', (s * len(ROUND), s)); ground = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'campus', 'assets', 'ground', 'engine-')
+    for k, (n, (x, y, w)) in enumerate(ROUND.items()):
+        a = Image.open(ground + n + '.webp').convert('RGB'); out.paste(a.crop([round(v * a.width) for v in (x, y, x + w, y + w)]).resize((s, s), Image.LANCZOS), (k * s, 0))
+    out.save(OUT + 'engine-row.png'); print('engine-row', out.size)
 
 def sky(W=1000, H=1120, az=-6, up=21, tall=60):
     """a camera that looks 21 degrees up, out of a photograph of the whole round (equirectangular); az = where it looks, in degrees from the middle of the photograph"""
@@ -204,4 +215,4 @@ def things(n=176):
         row.paste(b, (i * n, 0))
     row.save(OUT + 'things.png'); print(row.size)
 
-if __name__ == '__main__': {'orbit': orbit, 'limb': limb, 'planets': planets, 'bay': lambda: bay(*sys.argv[2:3]), 'sky': sky, 'places': lambda: places(float(sys.argv[2])), 'drift': drift, 'chamber': chamber, 'field': field, 'edge': edge, 'engines': engines, 'hills': hills, 'clouds': clouds, 'sun': sun, 'jobs': jobs, 'things': things}[sys.argv[1]]()
+if __name__ == '__main__': {'orbit': orbit, 'limb': limb, 'planets': planets, 'bay': lambda: bay(*sys.argv[2:3]), 'sky': sky, 'places': lambda: places(float(sys.argv[2])), 'drift': drift, 'chamber': chamber, 'field': field, 'edge': edge, 'engines': lambda: engines(*sys.argv[2:]), 'row': row, 'hills': hills, 'clouds': clouds, 'sun': sun, 'jobs': jobs, 'things': things}[sys.argv[1]]()

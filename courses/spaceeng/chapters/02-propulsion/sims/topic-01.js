@@ -24,16 +24,15 @@
   var SPEED = { t: ['שינוי המהירות', 'שינוי המהירות, לצד מהירויות מוכרות'], lo: -2, hi: 3.99, u: 'מ/ש', on: [[0.1, 0, 'צב'], [1.4, 1, 'הליכה'], [30, 2, 'מכונית'], [250, 3, 'מטוס', 'מטוס נוסעים'], [1600, 4, 'חללית', 'חללית סביב הירח'], [7600, 5, 'לוויין', 'לוויין במסלול']] },
       FORCE = { t: ['הכוח', 'הכוח, לצד משקלים מוכרים'], lo: -3, hi: 7.6, u: 'ניוטון', on: [[0.002, 6, 'דבורה'], [0.05, 7, 'דף נייר'], [1, 8, 'תפוח'], [40, 0, 'צב'], [15000, 2, 'מכונית'], [3.5e6, 3, 'מטוס', 'מטוס ג\'מבו']] };
   Campus.sim('t1-jobs', function (host, api) {
-    var S = window.Sat3, L = window.Lab, R = window.Real, C = api.colors, cv = L.canvas(api, K.narrow() ? 0.9 : 0.62), F = 'px "Noto Sans Hebrew", sans-serif', sel = 0, top = -1, from = 0, slot = 0, mix = 1, now = null, hot = null;
+    var S = window.Sat3, L = window.Lab, R = window.Real, C = api.colors, cv = L.canvas(api, K.narrow() ? 0.9 : 0.62), F = 'px "Noto Sans Hebrew", sans-serif', sel = 0, next = -1, now = null, hot = null, album = H.album(api, cv, 'job');
     var sl = api.slider({ label: 'העבודה', min: 0, max: JOBS.length - 1, step: 1, value: 0, format: function (v) { return JOBS[Math.round(v)].s; }, onInput: function (v) { sel = Math.round(v); } });
     var out = api.readout();
     api.note('אלה טווחים טיפוסיים. כל קו קטן על הסרגל גדול פי 10 מהקודם. המהירויות בקירוב, במטרים לשנייה: צב 0.1, הליכה 1.4, מכונית 30, מטוס נוסעים 250, חללית סביב הירח 1,600, לוויין במסלול נמוך 7,600. המשקלים בקירוב: דבורה 0.2 גרם, דף נייר 5 גרם, תפוח 100 גרם, צב 4 ק"ג, מכונית 1.5 טון, מטוס ג\'מבו עמוס 350 טון.');
     api.onState(function (s) { if (s.sel != null) sl.set(s.sel); });
-    api.keeps(function () { return sel; }, function (v) { sl.set(v); });
     api.drag(cv, { tap: true, start: function (x, y) { if (hot && x >= hot.x && x <= hot.x + hot.w && y <= hot.y + hot.h) sl.set((sel + 1) % JOBS.length); return false; } });
     api.loop(function (dt) {
       if (!now) return; var u = 1 - Math.exp(-Math.min(dt, 0.05) / 0.16), go = false; goal().forEach(function (v, k) { var d = v - now[k]; if (Math.abs(d) > 0.004) { now[k] += d * u; go = true; } else now[k] = v; });
-      if (mix < 1) { mix = Math.min(1, mix + dt / 0.35); go = true; } if (go) api.redraw();
+      if (album.step(dt)) go = true; if (go) api.redraw();
     });
     /* what glides from job to job: the ends of the two ranges, and how bright everything on the rulers is */
     function goal() {
@@ -59,17 +58,6 @@
     }
     function unit(q, r) { var g = q.g, last = Math.log10(g.on[g.on.length - 1][0]); return Math.min((q.w - r - 6) / (g.hi - g.lo), (q.w - 2 * r) / (last - g.lo)); }      /* pixels for every power of ten */
     function words(j, i) { return range(i ? j.f : j.v, i ? FORCE.u : SPEED.u) + (j.y && !i ? ' בשנה' : ''); }
-    function photo(ctx, t, k, s, al) {
-      var P = t.P, j = JOBS[k]; ctx.save(); ctx.globalAlpha *= al;
-      L.keep(ctx, 'job' + s, P, [k, t.side], function (p) {
-        var im = S.shot('job-' + j.pic), q = R.cover(P, im.width / im.height, j.at[0], j.at[1]), free = Campus.free();
-        R.inside(p, P, function () {
-          p.drawImage(im, q.x, q.y, q.w, q.h); if (t.side) return;
-          var d = p.createLinearGradient(0, P.y + P.h - t.f * 5.5, 0, P.y + P.h - t.f); d.addColorStop(0, 'rgba(5,7,13,0)'); d.addColorStop(1, 'rgba(5,7,13,0.78)'); p.fillStyle = d; p.fillRect(P.x, P.y + P.h - t.f * 5.5, P.w, t.f * 5.5);
-        }, t.side && !free ? 12 : 0);
-        if (!t.side || free) L.fade(p, P, cv.el.parentNode.clientWidth - cv.el.clientWidth > 8 ? 24 : 0, 14);
-      }, 'map'); ctx.restore();
-    }
     /* one ruler: the range of the job on it, and the familiar things at their places */
     function ruler(ctx, t, q, i, j) {
       var g = q.g, f = t.f, r = t.r, one = '600 ' + f + F, bold = '700 ' + f + F, y = q.y + q.h - f * (t.val ? 2.55 : 1.5), m = unit(q, r), X = function (p) { return q.x + r + (p - g.lo) * m; }, a = X(now[2 * i]), b = X(now[2 * i + 1]), lit = now.slice(4 + 6 * i, 10 + 6 * i), end = goal().slice(4 + 6 * i, 10 + 6 * i), k, x;
@@ -90,11 +78,11 @@
       list.forEach(function (o) { K.text(ctx, o.s, o.x, y + f * 0.98, o.on ? C.text : C.muted, one, 'center', true); if (t.val) K.text(ctx, o.n >= 1e6 ? K.fmt(o.n / 1e6, 1) + ' מיליון' : K.fmt(o.n, o.n < 0.01 ? 3 : o.n < 0.1 ? 2 : o.n < 2 && o.n !== 1 ? 1 : 0), o.x, y + f * 2.05, C.muted, '500 ' + (f - 1) + F, 'center', true); });
     }
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, j = JOBS[sel], t = place(), P = t.P, f = t.f, im = S.shot('job-' + j.pic, function () { api.redraw(); }); ctx.clearRect(0, 0, w, h); cv.el.waits = !im; hot = P;
-      if (!now || L.STILL) { now = goal(); mix = 1; }
-      if (im && top !== sel && mix >= 1) { if (top >= 0 && !L.STILL) { from = top; slot = 1 - slot; mix = 0; } top = sel; S.shot('job-' + JOBS[(sel + 1) % JOBS.length].pic, function () {}); }
-      if (mix < 1) photo(ctx, t, from, 1 - slot, 1); if (top >= 0) photo(ctx, t, top, slot, mix);
-      var big = '700 ' + Math.round(f * 1.25) + F, small = '500 ' + (f - 0.5) + F, see = top === sel ? j.see : '';
+      var ctx = cv.ctx, w = cv.w, h = cv.h, j = JOBS[sel], t = place(), P = t.P, f = t.f, there; ctx.clearRect(0, 0, w, h); hot = P;
+      if (!now || L.STILL) now = goal();
+      there = album.draw(ctx, P, j, t.side ? { round: true } : { side: cv.el.parentNode.clientWidth - cv.el.clientWidth > 8 ? 24 : 0, dark: f * 5.5 }) === j;
+      if (there && next !== sel) { next = sel; S.shot('job-' + JOBS[(sel + 1) % JOBS.length].pic, function () {}); }      /* the photograph of the next job comes ahead */
+      var big = '700 ' + Math.round(f * 1.25) + F, small = '500 ' + (f - 0.5) + F, see = there ? j.see : '';
       if (t.side) { K.text(ctx, j.n, P.x + P.w, P.y + P.h + f * 1.15, C.text, L.wide(ctx, j.n, big) < P.w ? big : '700 ' + f + F, 'right', true); wrap(ctx, see, P.w, small).forEach(function (s, i) { K.text(ctx, s, P.x + P.w, P.y + P.h + f * (2.45 + 1.15 * i), C.muted, small, 'right', true); }); }
       else { var x = P.w - (w > 700 ? 18 : 10), y = P.h - (Campus.free() ? f * 0.95 : f * 0.7 + 12); R.word(ctx, j.n, x, y - f * 1.35, C.text, big, true, 'right'); if (see) R.word(ctx, see, x, y, C.text, small, true, 'right'); }
       t.rows.forEach(function (q, i) { ruler(ctx, t, q, i, j); });
