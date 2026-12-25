@@ -7088,7 +7088,7 @@ window.ApolloCh4Land = [
     ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(c, x - n, y - n, 2 * n, 2 * n); ctx.restore(); return true;
   };
   /* This round body is a photograph: what is drawn wholly on it from now on keeps its night colours (docs/lesson.md). Call it in every draw. */
-  var SEALS = {}; function seal(g) { var c = SEALS[g]; if (!c) { c = SEALS[g] = document.createElement('canvas'); c.width = c.height = 2; c.ground = g; } return c; }
+  var SEALS = {}; function seal(g) { var c = SEALS[g]; if (!c) { c = SEALS[g] = document.createElement('canvas'); c.width = c.height = 1; c.ground = g; } return c; }      /* one pixel: it only marks, and no corner of it is cut on a page (corners() in EMBED_JS) */
   S.onBall = function (ctx, x, y, r) { ctx.drawImage(seal('ball'), x - r, y - r, 2 * r, 2 * r); };
   /* the same for a dark rectangle of a scene, such as the inside of an open box */
   S.onBox = function (ctx, x, y, w, h) { ctx.drawImage(seal('map'), x, y, w, h); };

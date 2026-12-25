@@ -170,30 +170,10 @@
       var q = at(u); ctx.save(); ctx.globalAlpha = Math.min(1, 6 * u, 6 * (1 - u)); K.dot(ctx, q[0], q[1], (r || 3) * 2.1, color + '2e'); K.dot(ctx, q[0], q[1], r || 3, color); ctx.restore();
     }
   };
-  /* Photons that reach a surface seen from the front: n of them, each a short streak from above that ends in a small ring. */
-  H.hits = function (ctx, x, y, w, h, t, n, color) {
-    for (var k = 0; k < n; k++) {
-      var c = t * 0.5 + k * 0.618, u = c % 1, r = Math.floor(c) + k * 7, X = x + w * (0.06 + 0.88 * ((r * 0.7549) % 1)), Y = y + h * (0.12 + 0.76 * ((r * 0.5698) % 1)), f = u / 0.6, e = (u - 0.6) / 0.4;
-      ctx.save();
-      if (u < 0.6) { var q = (1 - f) * 34; ctx.globalAlpha = Math.min(1, 3 * f); K.line(ctx, X - q * 0.45 - 4, Y - q - 9, X - q * 0.45, Y - q, color, 2.2); }
-      else { ctx.globalAlpha = 0.9 * (1 - e); K.ring(ctx, X, Y, 2 + 6 * e, color, 1.6); }
-      ctx.restore();
-    }
-  };
   /* 0 to 1 and back, once in every sec seconds, resting a little at both ends. */
   H.breath = function (t, sec) { var u = 0.5 - 0.5 * Math.cos(2 * Math.PI * t / sec); return u * u * (3 - 2 * u); };
 
   /* ---- objects ---- */
-  /* A solar panel seen from the front, centred on x, y: dark blue cells in a light frame. lit: 0 (shadow) to 1 (sunlight). */
-  H.panel = function (ctx, x, y, w, h, C, lit, nx, ny) {
-    var g = ctx.createLinearGradient(x - w / 2, y - h / 2, x + w / 2, y + h / 2), k;
-    if (lit > 0.5) { g.addColorStop(0, '#2f6fb0'); g.addColorStop(0.5, '#4d97d6'); g.addColorStop(1, '#23568f'); } else { g.addColorStop(0, '#182a45'); g.addColorStop(1, '#101c30'); }
-    ctx.save(); ctx.fillStyle = g; ctx.fillRect(x - w / 2, y - h / 2, w, h);
-    ctx.strokeStyle = 'rgba(255,255,255,' + (lit > 0.5 ? 0.3 : 0.14) + ')'; ctx.lineWidth = 1; ctx.beginPath();
-    for (k = 1; k < (nx || 4); k++) { ctx.moveTo(x - w / 2 + w * k / (nx || 4), y - h / 2); ctx.lineTo(x - w / 2 + w * k / (nx || 4), y + h / 2); }
-    for (k = 1; k < (ny || 2); k++) { ctx.moveTo(x - w / 2, y - h / 2 + h * k / (ny || 2)); ctx.lineTo(x + w / 2, y - h / 2 + h * k / (ny || 2)); }
-    ctx.stroke(); ctx.strokeStyle = lit > 0.5 ? C.text : C.muted; ctx.lineWidth = 1.5; ctx.strokeRect(x - w / 2, y - h / 2, w, h); ctx.restore();
-  };
   /* The Sun as a soft disc. */
   H.sun = function (ctx, x, y, r, C) {
     var o = Math.max(r * 1.2, Math.min(r * 2.2, x, y)), g = ctx.createRadialGradient(x, y, r * 0.3, x, y, o);      /* its light ends inside the picture, and is not cut by its edge */
