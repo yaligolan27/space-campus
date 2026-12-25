@@ -184,6 +184,8 @@
   /* the one sentence of a part, alone on the screen and quiet for a moment: the picture behind it goes dark. lines: 1 or 2 */
   F.rule = function (a, b, lines, o) {
     o = o || {}; var p = F.io(a, b, 0.7, 0.5), s = o.s || 92, y = o.y || 500; if (p <= 0) return; lines = [].concat(lines); F.fill('#040814', 0.74 * p); y -= (lines.length - 1) * s * 0.6;
+    var y0 = y - s * 2.1, y1 = y + (lines.length - 1) * s * 1.24 + s * 1.6, g = x.createLinearGradient(0, y0, 0, y1); [0, 0.9, 0.9, 0].forEach(function (v, i) { g.addColorStop([0, 0.3, 0.72, 1][i], 'rgba(4,8,20,' + v + ')'); });
+    x.save(); x.globalAlpha *= p; x.fillStyle = g; x.fillRect(0, y0, W, y1 - y0); x.restore();      /* right behind the words nothing of the picture is left: a name under a sentence is only a smudge */
     lines.forEach(function (l, i) { var u = clamp(p * 1.4 - i * 0.25); F.text(l, W / 2, y + i * s * 1.24 + rise(u), { s: s, w: 800, a: 'center', c: (o.cs || [])[i], al: eo(u) }); });
     var lw = 170 * eo((p - 0.3) / 0.7); x.save(); x.globalAlpha *= eo(p); x.fillStyle = C.sun; x.fillRect(W / 2 - lw / 2, y + (lines.length - 1) * s * 1.24 + 52, lw, 7); x.restore();
   };

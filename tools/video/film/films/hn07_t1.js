@@ -232,7 +232,7 @@ FILM({
       } },
       { a: 'd2.index-0.7', draw: function () {
         F.space(); var x0 = 250, x1 = 1670, y = 760, u = F.lin('d2.index-0.2', 'd2.index+1.2'), px = function (v) { return x0 + (x1 - x0) * v; }, g = X.createLinearGradient(x0, 0, x1, 0); [[0, '#8a6238'], [0.25, '#b99a55'], [0.5, '#a9c25c'], [0.75, '#4fb457'], [1, '#0f7a3a']].forEach(function (q) { g.addColorStop(q[0], q[1]); });
-        F.term('d2.index-0.5', 999, 'מדד הצמחייה', ['בלועזית: NDVI'], { side: 'c', y: 400, s: 128, ss: 54 }); X.save(); X.fillStyle = g; X.beginPath(); X.roundRect(x0, y, (x1 - x0) * F.eio(u), 46, 23); X.fill(); X.restore(); F.text('0', x0, y + 110, { s: 48, w: 700, a: 'center', c: C.dim, ltr: true, al: u }); F.text('1', x1, y + 110, { s: 48, w: 700, a: 'center', c: C.dim, ltr: true, al: u });
+        F.term('d2.index-0.5', 999, 'מדד הצמחייה', ['בלועזית: NDVI'], { side: 'c', y: 400, s: 128, ss: 54 }); X.save(); X.fillStyle = g; X.beginPath(); X.roundRect(x0, y, (x1 - x0) * F.eio(u), 46, 23); X.fill(); X.restore(); F.text('0', x0 - 52, y + 41, { s: 52, w: 700, a: 'center', c: C.dim, ltr: true, al: u }); F.text('1', x1 + 52, y + 41, { s: 52, w: 700, a: 'center', c: C.dim, ltr: true, al: u });
         [['d2.high', 0.93, 'שדה בריא', FIELD, 'יותר מ-0.8'], ['d2.low', 0.1, 'אדמה חשופה', '#e8b48a', '0.1']].forEach(function (q) { var p = F.io(q[0] + '-0.5', null, 0.5), m = px(q[1]); alpha(p, function () { F.dot(m, y + 23, 24, '#ffffff', { glow: 16 }); F.poly([[m, y - 10], [m, y - 46]], '#ffffff', 4); F.text(q[2], m, y - 64, { s: 58, w: 800, a: 'center', c: q[3] }); F.text(q[4], m, y + 116, { s: 58, w: 800, a: 'center' }); }); });
       } },
       /* where the number is wrong: ponds with algae */
