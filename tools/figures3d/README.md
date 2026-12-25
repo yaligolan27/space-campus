@@ -18,6 +18,8 @@ The pictures live in `campus/assets/ground/`, each with a row in its `credits.js
 | `engine.py` | a rocket engine from outside, with a short nozzle or a huge one: `engine-sl`, `engine-vac` |
 | `tank.py` | a glass tank on a small satellite engine: `tank-engine` |
 | `launcher.py` | the parts of a launcher (closed and opened body, ends of the tanks, engines, ring between two stages, nose, satellite, launch mount), one picture each; `atlas.py` lays them in one file and prints where each stands: `launcher-parts` |
+| `solid.py` | a solid motor cut across: its steel case and the block of propellant, joined by `atlas.py`: `solid-motor`. The hole is cut by the demonstration |
+| `cuts.py`, `glow.py` | three small engines cut open, one body with different insides (grains, a hot coil, an electric arc); `glow.py` adds the dark ground, the light around hot metal and the gas: `engine-mono`, `engine-coil`, `engine-arc` |
 | `photos.py` | places and bodies out of photographs: `cart-edge`, `engine-*`, `weigh-*`, `drift-*`, `chamber` (NASA), `fall-field`, `sky-low` (Poly Haven) |
 | `fetch.py` | brings free lights, models and surfaces of Poly Haven into `FIG_IN` |
 | `pack.py` | PNG to webp in `campus/assets/ground/` |
@@ -41,7 +43,7 @@ What has to be in `FIG_IN`:
       python3 fetch.py model cross_pein_hammer stationery_supplies
       python3 fetch.py texture concrete_wall_007 metal_plate wood_table_001 snow_02 rock_surface
 
-- from [images.nasa.gov](https://images.nasa.gov): `as15-87-11849`, `PIA17760`, `iss012e16907`, `s126e008146`, `iss017e009056`, `GRC-1969-C-02599`, `iss051e039977`, `6527705`, `SSC-20240229-s00310`, `art001e001683`, `iss073e0814070`, `PIA23879`, `PIA04247`.
+- from [images.nasa.gov](https://images.nasa.gov): `as15-87-11849`, `PIA17760`, `iss012e16907`, `s126e008146`, `iss017e009056`, `GRC-1969-C-02599`, `iss051e039977`, `6527705`, `SSC-20240229-s00310`, `art001e001683`, `iss073e0814070`, `PIA23879`, `PIA04247`, `s84-27017`, `8903737`, `GRC-1964-C-69680`.
 - from [NASA 3D Resources](https://science.nasa.gov/3d-resources/extravehicular-mobility-unit/): the model of the suit, as `emu/emu.glb`. It is packed with Draco, so `suit.py` also needs `pip install DracoPy`.
 
 ## Rules
