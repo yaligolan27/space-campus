@@ -10,7 +10,8 @@ moment, large, from this file (spoken() in maslul/app.js, .spoken in maslul/less
 
 The timeline (videos/<name>/timeline.<lang>.json) may run ahead of its film: it was recorded again, and the film was not drawn
 yet. So the words are written when a film is put in its place (publish.py and publish_video.py in tools/video call write()),
-and a line at the head of the file says for how long a film they are. Words of another length are never shown.
+and a line at the head of the file says for how long a film they are. Words of another length are never shown. The same line says
+where the foot of the film begins, when that is not at FOOT: a film whose captions all take one line shows more of its picture.
 Standard library only.
 """
 import html
@@ -20,6 +21,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+FOOT, LOW = 612, 650      # the line (of 720) under which nothing but the captions stands: when they take two lines, and when they take one
 MOST = 74          # letters at one time: two lines of .les-cc on every phone (measured in section 5i of tools/e2e_maslul.mjs)
 LINE = 38          # letters that stand in one line there with room to spare
 THINK = "זמן לחשוב. אפשר גם לעצור את הסרטון."      # what the film itself writes at its foot while it waits for an answer
@@ -129,15 +131,22 @@ def write(mp4, tl):
     """The words of a film beside it. tl: the timeline it was drawn by."""
     rows = words(tl)
     body = [f"{stamp(a)} --> {stamp(b)}\n{html.escape(lines(x), quote=False)}\n" for a, b, x in rows]
+    low = f" {LOW}" if tl.get("caps") and all(len(x) == 1 for _, _, x in tl["caps"]) else ""
     f = mp4.with_suffix(".vtt")
-    f.write_text("\n".join(["WEBVTT\n", f"NOTE {tl['duration']:.2f}\n"] + body), encoding="utf-8")
+    f.write_text("\n".join(["WEBVTT\n", f"NOTE {tl['duration']:.2f}{low}\n"] + body), encoding="utf-8")
     return f
+
+
+def foot(vtt):
+    """The line of a film where its foot begins, by the file of its words."""
+    m = re.search(r"^NOTE [\d.]+ (\d+)$", vtt.read_text(encoding="utf-8"), re.M)
+    return int(m[1]) if m else FOOT
 
 
 def of(mp4, seconds):
     """The words of a film that is so many seconds long, or None: when there are none, or they are those of another cut of it."""
     f = mp4.resolve().with_suffix(".vtt")
-    m = f.is_file() and re.search(r"^NOTE ([\d.]+)$", f.read_text(encoding="utf-8"), re.M)
+    m = f.is_file() and re.search(r"^NOTE ([\d.]+)(?: \d+)?$", f.read_text(encoding="utf-8"), re.M)
     return f if m and seconds and abs(float(m[1]) - seconds) < 0.5 else None
 
 

@@ -344,7 +344,7 @@
     function first(v, line, big, sub, auto) {
       var words = small(line) + '<h1>' + esc(big) + '</h1>';
       if (!v || !v.file) return { k: 'cover', n: 0, pic: null, h: words + (sub ? '<p class="les-sub">' + esc(sub) + '</p>' : '') };
-      return { k: 'film', n: 0, wide: true, pic: null, auto: auto && K.plays, words: v.words, h: '<div class="les-v' + (v.words ? ' spoken' : '') + '"><video controls playsinline preload="metadata"' + (v.poster ? ' poster="' + esc(v.poster) + '"' : '') + ' src="' + esc(v.file) + '" aria-label="' + esc(v.n || 'סרטון') + '"></video>' +
+      return { k: 'film', n: 0, wide: true, pic: null, auto: auto && K.plays, words: v.words, h: '<div class="les-v' + (v.words ? ' spoken' : '') + '"' + (v.foot ? ' style="--till:' + +v.foot + '"' : '') + '><video controls playsinline preload="metadata"' + (v.poster ? ' poster="' + esc(v.poster) + '"' : '') + ' src="' + esc(v.file) + '" aria-label="' + esc(v.n || 'סרטון') + '"></video>' +
         '<button type="button" class="btn sm les-un" data-do="sound" hidden>' + ic('headphones') + '<span>להפעיל קול</span></button>' + (v.words ? K.strip : '') + '</div><div class="les-vw">' + words + (sub ? '<p class="les-sub">' + esc(sub) + '</p>' : '') + '</div>', wire: film };
     }
 

@@ -1443,20 +1443,20 @@ if (on('5i', 'the words of a film, on a phone')) {
   const read = async (u) => (u ? await readFile(file(u), 'utf8').catch(() => '') : '').split('\n\n').slice(2).map((x) => { const l = x.trim().split('\n'); return { t: sec((l[0] || '0:0').split(' ')[0]), s: l.slice(1).join('\n') }; }).filter((x) => x.s);
   for (const f of films) f.w = await read(f.v.words);
   check('every film of every course has its words beside it', films.length > 0 && films.every((f) => f.w.length > 5 && f.w[0].t < 3), films.filter((f) => !(f.w.length > 5 && f.w[0].t < 3)).map((f) => f.h).join(' '));
-  const F = films.find((f) => !/\/(open|sum)$/.test(f.h) && f.w.length > 20), O = films.find((f) => /\/open$/.test(f.h));
+  const F = films.find((f) => !/\/(open|sum)$/.test(f.h) && f.w.length > 20), O = films.find((f) => /\/open$/.test(f.h)), ONE = films.find((f) => f.v.foot);      /* ONE: its captions take one line, and its picture goes on to line 650 */
   const see = (p) => p.evaluate(() => {
     const v = document.querySelector('.les-v video,.reel video'), c = document.querySelector('.les-cc'), r = v.getBoundingClientRect(), on = !!c && !!c.offsetParent, w = on && c.getBoundingClientRect(), t = on && getComputedStyle(c);
     return { w: r.width, tall: Math.round(r.height / r.width * 1280), fit: getComputedStyle(v).objectFit, strip: on, gap: on && w.top - r.bottom, wide: on && w.width, size: on && parseFloat(t.fontSize), ink: on && t.color + ' ' + t.backgroundColor, s: on ? c.innerText.trim() : '' };
   });
-  const whole = (a) => a.tall === 720 && !a.strip, cut = (a) => a.tall === 612 && a.fit === 'cover' && a.strip && Math.abs(a.gap) < 1 && Math.abs(a.wide - a.w) < 1;
+  const whole = (a) => a.tall === 720 && !a.strip, cut = (a, f) => a.tall === (f && f.v.foot || 612) && a.fit === 'cover' && a.strip && Math.abs(a.gap) < 1 && Math.abs(a.wide - a.w) < 1;
   const goTo = (p, t) => p.evaluate((t) => { const v = document.querySelector('.les-v video,.reel video'); v.pause(); v.currentTime = t; v.dispatchEvent(new Event('timeupdate')); }, t);
   const enter = async (f, o, first) => { const v = await open('/maslul/', o); if (first) await first(v.page); await v.page.evaluate((h) => { location.hash = h; }, f.h); await inLesson(v.page); await v.page.waitForTimeout(500); return v; };
-  for (const [f, width, height, look] of [[F, 390, 664, {}], [F, 360, 640, { m: 'light', r: 'article', f: 'hand' }], [O, 320, 568, { m: 'light' }], [F, 430, 932, { r: 'full' }]]) {
+  for (const [f, width, height, look] of [[F, 390, 664, {}], [F, 360, 640, { m: 'light', r: 'article', f: 'hand' }], [O, 320, 568, { m: 'light' }], [F, 430, 932, { r: 'full' }], ...(ONE ? [[ONE, 390, 844, {}]] : [])]) {
     const v = await enter(f, { width, height, store: { 'etz7-state:solo': partway(), 'campus:look': J(look) } }), p = v.page, name = `${width} on ${height}, ${look.r || 'page'}: `, k = Math.floor(f.w.length / 2), line = f.w[k];
     const a = await see(p); await goTo(p, line.t + 0.1); const b = await see(p);
-    check(name + 'the film stands without its foot, and under it, as wide, its first words', cut(a) && Math.abs(a.w - width) < 1 && norm(a.s) === norm(f.w[0].s), J(a));
+    check(name + 'the film stands without its foot, and under it, as wide, its first words', cut(a, f) && Math.abs(a.w - width) < 1 && norm(a.s) === norm(f.w[0].s), J(a));
     check(name + 'they are read as text is, and in the colours of the film in the light mode too', a.size >= Math.min(width * 0.043, 20) && a.ink === 'rgb(255, 255, 255) rgb(0, 0, 0)', J(a));
-    check(name + 'they are the words of the moment', cut(b) && norm(b.s) === norm(line.s), J([line, b]));
+    check(name + 'they are the words of the moment', cut(b, f) && norm(b.s) === norm(line.s), J([line, b]));
     if (width === 360) {
       await p.evaluate(() => document.fonts.ready);
       const long = await p.evaluate((all) => {
@@ -1466,10 +1466,17 @@ if (on('5i', 'the words of a film, on a phone')) {
       }, [...new Set(films.flatMap((x) => x.w.map((y) => y.s)))]);
       check(name + 'no words of any film take more than two lines, in the widest font there is', !long.length, long.length + ': ' + long.slice(0, 3).join(' | '));
     }
+    if (width === 430) for (const w of [320, 390, 600]) {      /* a film whose captions take one line (foot in the pack): its picture goes on to line 650, and its words have as much less air */
+      await p.setViewportSize({ width: w, height: 932 }); await p.waitForTimeout(400);
+      const tall = () => p.evaluate(() => { const e = document.createElement('i'), c = document.querySelector('.les-cc'); e.style.cssText = 'position:absolute;visibility:hidden;height:var(--film)'; document.body.append(e); c.firstChild.innerHTML = 'שורה<br>ועוד שורה'; const r = [c.parentNode.getBoundingClientRect().height, e.getBoundingClientRect().height, c.scrollHeight - c.clientHeight]; e.remove(); return r; });
+      const x = await tall(); await p.evaluate(() => document.querySelector('.les-v').style.setProperty('--till', 650)); const y = await tall(), l = await see(p);
+      await p.evaluate(() => document.querySelector('.les-v').style.removeProperty('--till'));
+      check(name + 'a film with one line of captions shows more of its picture, and nothing on the page moves, ' + w + ' wide', l.tall === 650 && l.strip && Math.abs(l.gap) < 1 && [x, y].every((r) => Math.abs(r[0] - r[1]) < 0.6 && r[2] <= 0), J([x, y, l]));
+    }
     if (width === 390) {
       await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(500); const c = await see(p);
       await goTo(p, f.w[1].t + 0.1); await p.setViewportSize({ width, height }); await p.waitForTimeout(500); const d = await see(p);
-      check(name + 'turned on its side the film is whole, with the captions that are drawn into it; upright again, its words are those of the moment', whole(c) && cut(d) && norm(d.s) === norm(f.w[1].s), J([c, d]));
+      check(name + 'turned on its side the film is whole, with the captions that are drawn into it; upright again, its words are those of the moment', whole(c) && cut(d, f) && norm(d.s) === norm(f.w[1].s), J([c, d]));
       const fit = await p.evaluate(async () => { const v = document.querySelector('.les-v video'); await v.requestFullscreen(); const s = getComputedStyle(v).objectFit; await document.exitFullscreen(); return s; }).catch(String);
       check(name + 'and it is whole on the whole screen', fit === 'contain', fit);
     }
