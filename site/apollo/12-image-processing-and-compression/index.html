@@ -1922,7 +1922,7 @@ main:focus{outline:none}
 <math class="formula" display="block"><mrow><msub><mi>v</mi><mi>new</mi></msub><mo>=</mo><mn>255</mn><mo>·</mo><mfrac><mrow><mi>v</mi><mo>−</mo><mi>a</mi></mrow><mrow><mi>b</mi><mo>−</mo><mi>a</mi></mrow></mfrac></mrow></math>
 <p>כאן v הערך הישן ו-<span class="ltr">v<sub>new</sub></span> החדש. ערך שמתחת ל-a יוצא שלילי, ונעשה 0; ערך שמעל b יוצא מעל 255, ונעשה 255. לפני שתנסו, נחשו: בתמונה האפורה יש 46 גוונים שונים. אחרי שנמתח את הטווח שבין 110 ל-145 על כל הטווח, 0 עד 255, כמה גוונים שונים יהיו בה?</p>
 <div class="check guess" data-q="q-t2-p1"></div>
-<figure class="sim" data-sim="t2-stretch" data-locked-by="q-t2-p1"><figcaption>למעלה: ההיסטוגרמה לפני, שני הגבולות, והקו הצהוב שממפה כל ערך ישן לערך חדש. למטה: ההיסטוגרמה אחרי. והתמונה אחרי המתיחה. גררו את שני הגבולות.</figcaption></figure>
+<figure class="sim" data-sim="t2-stretch" data-locked-by="q-t2-p1"><figcaption>התמונה אחרי המתיחה, וההיסטוגרמה שלה לפני המתיחה ואחריה. הקו הצהוב ממפה כל ערך ישן לערך חדש. גררו את שני הגבולות שלו.</figcaption></figure>
 <p>התחילו ב<a class="sim-set" data-sim="t2-stretch" data-state='{"img":"hazy","lo":106,"hi":165}'>גבולות בקצוות הגבעה</a>, 106 ו-165. כל הפרש בין שני גוונים גדל פי 4.3, השדות, הכביש והכפר יוצאים מהאובך, ואף פיקסל לא נחתך. עכשיו <a class="sim-set" data-sim="t2-stretch" data-state='{"img":"hazy","lo":110,"hi":145}'>הצרו את הגבולות ל-110 ו-145</a>: הניגודיות גדלה עוד, אבל 3% מהפיקסלים נופלים מחוץ לגבולות. הם נעשים שחור גמור או לבן גמור, ובהיסטוגרמה התחתונה הם עמודות ורודות בקצוות. זה <span class="term" data-term="clipping">חיתוך</span> (Clipping): כל ההבדלים ביניהם נמחקו. אם <a class="sim-set" data-sim="t2-stretch" data-state='{"img":"hazy","lo":120,"hi":135}'>מגזימים</a>, כשני שלישים מהתמונה נחתכים, והנוף נעשה כתמים של שחור ולבן.</p>
 <p>הבחירה המקובלת היא פשרה: חותכים אחוז קטן מכל קצה, למשל 2%, ומותחים את מה שבאמצע. כך עושות תוכנות רבות כברירת מחדל כשהן מציגות תמונת לוויין.</p>
 <p>ועכשיו הספירה. אחרי המתיחה יש בתמונה פחות גוונים, לא יותר: 36 במקום 46. שימו לב להיסטוגרמה התחתונה: היא לא גבעה רחבה וחלקה, אלא מסרק של עמודות עם רווחים ביניהן. המתיחה הרחיקה את הגוונים זה מזה, וכך העין רואה את ההבדלים ביניהם. אבל גוון חדש, שלא היה בתמונה, היא לא יכלה ליצור. וכל גוון שנחתך התאחד עם השכנים שלו לתמיד.</p>
@@ -1932,7 +1932,7 @@ main:focus{outline:none}
 <p>למתיחה לינארית יש חולשה: היא מותחת את כל הטווח באותה מידה. ב<a class="sim-set" data-sim="t2-equalize" data-state='{"img":"gloom","show":"before","v":20}'>תמונה כהה שיש בה כפר בהיר</a> רוב הפיקסלים צפופים בצד הכהה, אבל הגגות הבהירים מגיעים כמעט ל-255. הטווח כבר מלא, מ-4 עד 244, ולמתיחה לינארית אין מה למתוח.</p>
 <p>ספר הקורס מציע לזה פתרון אחר. בלשונו, "שוויון היסטוגרמה"; השם המקובל הוא <span class="term" data-term="hist-eq">השוואת היסטוגרמה</span> (Histogram equalization). מחשבים את ההיסטוגרמה של התמונה, ומעבירים כל גוון לגוון אחר בפונקציה מונוטונית עולה, כך שהגוונים ייפרדו טוב יותר. מונוטונית עולה פירושו שהסדר נשמר: פיקסל שהיה כהה משכנו נשאר כהה ממנו, רק המרחקים משתנים.</p>
 <p>איזו פונקציה? <span class="term" data-term="cdf">ההיסטוגרמה המצטברת</span> (Cumulative histogram): לכל ערך, כמה מהפיקסלים כהים ממנו או שווים לו. היא מתחילה ב-0% ועולה עד 100%. ההשוואה פשוט משתמשת בה כמיפוי: פיקסל שכהה מ-30% מהתמונה מקבל ערך של 30% מהדרך ל-255.</p>
-<figure class="sim" data-sim="t2-equalize"><figcaption>למעלה: ההיסטוגרמה לפני, והעקומה המצטברת בצהוב, שהיא המיפוי. למטה: ההיסטוגרמה אחרי. גררו את הנקודה על העקומה כדי לראות לאן הולך כל ערך, והחליפו בין לפני לאחרי.</figcaption></figure>
+<figure class="sim" data-sim="t2-equalize"><figcaption>התמונה, וההיסטוגרמה שלה לפני ההשוואה ואחריה. העקומה המצטברת, בצהוב, היא המיפוי. גררו את הנקודה שעל העקומה כדי לראות לאן הולך כל ערך.</figcaption></figure>
 <p>גררו את הנקודה לאורך העקומה. איפה שההיסטוגרמה גבוהה, בצד הכהה, העקומה תלולה: הרבה פיקסלים בטווח קטן, וההשוואה פורשת אותם על טווח גדול. ערך 20 הופך ל-106, כי 42% מהפיקסלים כהים ממנו או שווים לו. איפה שההיסטוגרמה כמעט ריקה, העקומה שטוחה, וטווח רחב מתכווץ. <a class="sim-set" data-sim="t2-equalize" data-state='{"img":"gloom","show":"after","v":20}'>אחרי ההשוואה</a> השדות הכהים נפרדים זה מזה, וההיסטוגרמה התחתונה פרושה על כל הטווח בצפיפות שווה בערך. משם השם: כל טווח של גוונים מקבל בערך אותו מספר פיקסלים. ומספר הגוונים? הוא לא גדל, אלא קטן: מ-124 ל-78, כי בצד הבהיר, שבו העקומה שטוחה, כמה גוונים התאחדו לאחד.</p>
 <p>אבל ההשוואה לא יודעת מה חשוב. היא פורשת כל טווח צפוף, גם אם יש בו רק רעש. במים ובחורש של התמונה הכהה היו רק כמה גוונים קרובים מאוד, שההבדל ביניהם הוא רעש של החיישן. אחרי ההשוואה הם רחוקים זה מזה, והמים נראים מגורענים. וב<a class="sim-set" data-sim="t2-equalize" data-state='{"img":"grey","show":"after","v":118}'>תמונה רגילה</a>, שהייתה בסדר מלכתחילה, ההשוואה מגזימה ונותנת מראה קשה ולא טבעי.</p>
 <details class="deep"><summary>העמקה: הנוסחה של השוואת היסטוגרמה</summary>
@@ -1976,7 +1976,7 @@ main:focus{outline:none}
 <h3 id="t3-s1">רעש בתמונה</h3>
 <p>בפרק 9 ראיתם שכל מקלט מוסיף לאות רעש, ושיחס האות לרעש קובע כמה מהאות שורד. בתמונה הרעש מופיע בכמה צורות, ושתיים מהן נפוצות במיוחד, ושונות מאוד זו מזו.</p>
 <p>ב<span class="term" data-term="gaussian-noise">רעש גאוסי</span> (Gaussian noise) כל פיקסל זז קצת מהערך האמיתי שלו, למעלה או למטה, בכמות אקראית. רוב הסטיות קטנות, וסטיות גדולות נדירות, לפי עקומת הפעמון. זה הרעש של האלקטרוניקה בחיישן, אותו רעש תרמי שפגשתם בפרק 9, והוא חזק במיוחד כשמגיע מעט אור. ב<span class="term" data-term="salt-pepper">רעש מלח ופלפל</span> (Salt-and-pepper noise), לפי תיאור ספר הקורס, פיקסלים אקראיים מקבלים את הערך הקטן ביותר, 0, או הגדול ביותר, 255, וכל השאר מדויקים. כך נראים גלאים פגומים בחיישן, שתקועים על שחור או על לבן, וקרוב לזה נראות שגיאות ביטים בשידור: ביט אחד שהתהפך במקום הגבוה של המספר מזיז את הפיקסל ב-128 רמות, והופך אותו לנקודה בהירה או כהה בולטת.</p>
-<figure class="sim" data-sim="t3-noise"><figcaption>התמונה עם רעש, וקו צהוב לאורך שורה אחת. בגרף: הערכים לאורך השורה הזאת, בלי רעש ועם רעש. גררו את הקו, ובחרו סוג ועוצמה של רעש.</figcaption></figure>
+<figure class="sim" data-sim="t3-noise"><figcaption>התמונה עם רעש, וקו צהוב לאורך שורה אחת. בגרף: הערכים לאורך השורה הזאת, בלי רעש ועם רעש. גררו את הקו, ושנו את עוצמת הרעש.</figcaption></figure>
 <p>השוו בין <a class="sim-set" data-sim="t3-noise" data-state='{"type":"gauss","a":5,"row":60}'>רעש גאוסי</a> ל<a class="sim-set" data-sim="t3-noise" data-state='{"type":"sp","a":5,"row":60}'>רעש מלח ופלפל</a>. בגאוסי הקו הצהוב רועד לכל אורכו: כל פיקסל טועה, אבל אף אחד לא טועה בהרבה. במלח ופלפל הקו מדויק כמעט בכל מקום, ובמקומות בודדים יש קוץ עד הרצפה או עד התקרה. זה ההבדל שיקבע איך מנקים כל אחד מהם.</p>
 <p>בפרק 10 פגשתם סוג שלישי, הגרעיניות של מכ"ם מפתח סינתטי. גם שם הטיפול היה מיצוע של כמה מדידות, אותו רעיון שנראה מיד.</p>
 <div class="check" data-q="q-t3-c1"></div>
@@ -2184,7 +2184,7 @@ main:focus{outline:none}
 <h4>התוצר שלכם: תוכנית דחיסה והורדה ללוויין צילום</h4>
 <p>חברה אזרחית בונה לוויין צילום דמוי Sentinel-2: אותה מצלמה, אותו ערוץ הורדה ואותו זיכרון. המשתמשים הם משרדי חקלאות ומים, שמחשבים מהתמונות מדד צמחייה ומשווים שדות בין שנים, ולכן התמונות הן מדידה. לחברה יש תחנת קרקע אחת ליד הקוטב, שהלוויין עובר מעליה בכל הקפה: כ-10 דקות קשר בהקפה. אפשר לשכור זמן בתחנה שנייה, שמוסיפה כ-5 דקות בהקפה, וזה עולה כסף. כתבו תוכנית של חמישה עד שבעה משפטים: איזו דחיסה, באיזה יחס, כמה דקות קשר, ועל מה אתם מוותרים.</p>
 <p>לפני שאתם כותבים, נסו את התוכנית בארגז החול. הוא מריץ את הלוויין שלוש יממות, עם הקפות עמוסות ושקטות, ומסמן ב-✓ או ב-✗ שתי דרישות: ששום תמונה לא אובדת, ושהשגיאה קטנה מרעש החיישן. את המחיר של דקות הקשר תצטרכו לשקול בעצמכם. יחסי הדחיסה של ארבע השיטות בארגז החול הם ערכים טיפוסיים להמחשה, ולא נתונים של משימה מסוימת.</p>
-<figure class="sim" data-sim="t5-plan"><figcaption>בחרו שיטת דחיסה וזמן קשר. למעלה: כמה נשאר מכל הקפה ביממה אחת אחרי הדחיסה, מול מה שאפשר להוריד. למטה: הזיכרון של הלוויין לאורך שלוש יממות.</figcaption></figure>
+<figure class="sim" data-sim="t5-plan" data-ctl="*"><figcaption>בחרו שיטת דחיסה וזמן קשר. למעלה: כמה נשאר מכל הקפה ביממה אחת אחרי הדחיסה, מול מה שאפשר להוריד. למטה: הזיכרון של הלוויין לאורך שלוש יממות.</figcaption></figure>
 <p><b>בדקו את עצמכם מול המחוון:</b></p>
 <ul>
 <li>חישבתי כמה נאסף בהקפה ממוצעת וכמה אפשר להוריד ב-10 דקות, והסקתי מזה את יחס הדחיסה המזערי, בערך פי 4.</li>
@@ -2660,11 +2660,13 @@ window.Campus = (function () {
      this moment, which speaks once a hand has touched the figure. On a narrow box beside the reading: one line, the control that
      the text asks for (data-ctl on the figure, the name on it: a slider, or a choice or a button, and then the buttons stand in
      the line), else the first slider, or the buttons when there is no slider; a slider that the text moves takes its place; and
-     a button that opens the figure on the whole screen with everything it has. What the drawing simplifies waits behind a small button at the end of the last line. Where
-     that sentence stands there is also the caption of the figure (dk-cap): which of the two is seen, and when, is in EMBED_CSS. */
+     a button that opens the figure on the whole screen with everything it has. A drawing that is an exercise of its own, the sandbox
+     of a mission, needs all of them at once (data-ctl="*"): there the line is that button alone, with its words on it. What the
+     drawing simplifies waits behind a small button at the end of the last line. Where that sentence stands there is also the
+     caption of the figure (dk-cap): which of the two is seen, and when, is in EMBED_CSS. */
   function deck(fig, api) {
     var c = fig.querySelector('.sim-controls'), stage = fig.querySelector('.sim-stage'); if (!c || !stage) return;
-    var ctls = $$('.ctl', c), note = $$('.sim-note', c), say = $$('.sim-readout', c), row = el('div', { class: 'dk-row' }), slide = el('div', { class: 'dk-slide' }), cap = fig.querySelector('figcaption'), ask = fig.dataset.ctl, first = 0, line = null;
+    var ctls = $$('.ctl', c), note = $$('.sim-note', c), say = $$('.sim-readout', c), row = el('div', { class: 'dk-row' }), slide = el('div', { class: 'dk-slide' }), cap = fig.querySelector('figcaption'), ask = fig.dataset.ctl, all = ask === '*', first = 0, line = null;
     function words() { return el('div', { class: 'dk-cap', html: cap.innerHTML }); }
     var rest = [].slice.call(c.children).filter(function (n) { return ctls.indexOf(n) < 0 && note.indexOf(n) < 0 && say.indexOf(n) < 0; });
     ctls.forEach(function (x) { slide.appendChild(x); });
@@ -2674,7 +2676,7 @@ window.Campus = (function () {
     function pick(i) {
       if (i == null) i = first;
       var x = i < 0 ? row : slide, y = i < 0 ? slide : row; if (api) api.rec.at = i;
-      if (line && x.parentNode !== line) { c.insertBefore(y, i < 0 ? line : line.nextSibling); line.insertBefore(x, line.firstChild); x._back = true; }
+      if (line && !all && x.parentNode !== line) { c.insertBefore(y, i < 0 ? line : line.nextSibling); line.insertBefore(x, line.firstChild); x._back = true; }
       if (i < 0) return;
       ctls.forEach(function (x, k) { x.classList.toggle('on', k === i); }); if (names) [].forEach.call(names.children, function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
     }
@@ -2697,10 +2699,10 @@ window.Campus = (function () {
     if (bar.firstChild) c.appendChild(bar);
     fig.classList.add(ctls.length > 1 ? 'dk-many' : ctls.length ? 'dk-one' : rest.length ? 'dk-btns' : 'dk-none');
     if (ctls.length || rest.length) {
-      var open = el('button', { type: 'button', class: 'dk-open', 'aria-label': 'לפתוח את ההדגמה על כל המסך' });
-      open.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg>';
+      var open = el('button', { type: 'button', class: all ? 'dk-open dk-all' : 'dk-open', 'aria-label': all ? null : 'לפתוח את ההדגמה על כל המסך' });
+      open.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg>' + (all ? '<span>לפתוח את ארגז החול</span>' : '');
       open.addEventListener('click', function () { if (fig._open) fig._open(); });
-      line = el('div', { class: 'dk-line' }); c.insertBefore(line, ctls.length ? slide : row); line.appendChild(ctls.length ? slide : row); line.appendChild(open);
+      line = el('div', { class: all ? 'dk-line all' : 'dk-line' }); c.insertBefore(line, ctls.length ? slide : row); if (!all) line.appendChild(ctls.length ? slide : row); line.appendChild(open);
       if (ctls.length) pick(null);
       if (first < 0 && api && ctls.length) api.rec.led = function () { return $$('[aria-pressed=true]', row).map(function (b) { return b.textContent; }).join(); };      /* its buttons are what the text asks for: which of them are pressed */
     }

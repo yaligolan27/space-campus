@@ -81,7 +81,7 @@
       var pts = []; for (k = 0; k <= 90; k++) pts.push([A.X(k), A.Y(H.latLook(H.LAT_M, k))]);
       H.curve(ctx, pts, C.c, 2.2);
       K.text(ctx, 'דקות קשר ביממה', L.cx + L.cw, L.cy - 12, C.c, K.SMALL, 'right', true);
-      K.text(ctx, 'קו הרוחב של התחנה (צפון או דרום)', L.cx + L.cw / 2, L.cy + L.ch + 26, C.muted, K.SMALL, 'center', true);
+      K.text(ctx, L.cw < 150 ? 'קו רוחב, צפון או דרום' : 'קו הרוחב של התחנה (צפון או דרום)', L.cx + L.cw / 2, L.cy + L.ch + 26, C.muted, K.SMALL, 'center', true);
       hand.paint(ctx);
       var P = H.latLook(H.LAT_P, la.value), Mi = H.latLook(H.LAT_M, la.value), today = runs(f).length;
       out.set((la.value === 0 ? 'תחנה <b>בקו המשווה</b>' : 'תחנה ב-<b>' + fmt(Math.abs(la.value), 0) + '° ' + (la.value > 0 ? 'צפון' : 'דרום') + '</b>') + ' · בממוצע <b>' + fmt(P, 1) + '</b> חליפות ו-<b>' + fmt(Mi, 0) + '</b> דקות קשר ביממה, <b>' + fmt(Mi / 60 / 24 * 100, 1) + '%</b> מהזמן · ביממה שעל המפה: <b>' + today + '</b> חליפות');

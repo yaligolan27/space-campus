@@ -2473,7 +2473,7 @@ main:focus{outline:none}
 <li>ההמלצה שלכם: להישאר עם הידרזין או להחליף, ומה היה משנה את דעתכם.</li>
 </ol>
 <p>חשבו קודם על דף, ורק אז בדקו בארגז החול. הוא מחשב את הדלק מהתקציב ומהמנוע, ומראה מה כל מנוע דורש מהלוויין.</p>
-<figure class="sim" data-sim="sum-card"><figcaption>בחרו מנוע, מרווח ומסה יבשה, וראו את הכרטיס שמתקבל.</figcaption></figure>
+<figure class="sim" data-sim="sum-card" data-ctl="*"><figcaption>בחרו מנוע, מרווח ומסה יבשה, וראו את הכרטיס שמתקבל.</figcaption></figure>
 <p><b>בדקו את עצמכם מול המחוון:</b></p>
 <ul>
 <li>ראיתי שהתמרונים עצמם לא תלויים במסה, ורק המרווח שינה את תקציב ה-Δv.</li>
@@ -2949,11 +2949,13 @@ window.Campus = (function () {
      this moment, which speaks once a hand has touched the figure. On a narrow box beside the reading: one line, the control that
      the text asks for (data-ctl on the figure, the name on it: a slider, or a choice or a button, and then the buttons stand in
      the line), else the first slider, or the buttons when there is no slider; a slider that the text moves takes its place; and
-     a button that opens the figure on the whole screen with everything it has. What the drawing simplifies waits behind a small button at the end of the last line. Where
-     that sentence stands there is also the caption of the figure (dk-cap): which of the two is seen, and when, is in EMBED_CSS. */
+     a button that opens the figure on the whole screen with everything it has. A drawing that is an exercise of its own, the sandbox
+     of a mission, needs all of them at once (data-ctl="*"): there the line is that button alone, with its words on it. What the
+     drawing simplifies waits behind a small button at the end of the last line. Where that sentence stands there is also the
+     caption of the figure (dk-cap): which of the two is seen, and when, is in EMBED_CSS. */
   function deck(fig, api) {
     var c = fig.querySelector('.sim-controls'), stage = fig.querySelector('.sim-stage'); if (!c || !stage) return;
-    var ctls = $$('.ctl', c), note = $$('.sim-note', c), say = $$('.sim-readout', c), row = el('div', { class: 'dk-row' }), slide = el('div', { class: 'dk-slide' }), cap = fig.querySelector('figcaption'), ask = fig.dataset.ctl, first = 0, line = null;
+    var ctls = $$('.ctl', c), note = $$('.sim-note', c), say = $$('.sim-readout', c), row = el('div', { class: 'dk-row' }), slide = el('div', { class: 'dk-slide' }), cap = fig.querySelector('figcaption'), ask = fig.dataset.ctl, all = ask === '*', first = 0, line = null;
     function words() { return el('div', { class: 'dk-cap', html: cap.innerHTML }); }
     var rest = [].slice.call(c.children).filter(function (n) { return ctls.indexOf(n) < 0 && note.indexOf(n) < 0 && say.indexOf(n) < 0; });
     ctls.forEach(function (x) { slide.appendChild(x); });
@@ -2963,7 +2965,7 @@ window.Campus = (function () {
     function pick(i) {
       if (i == null) i = first;
       var x = i < 0 ? row : slide, y = i < 0 ? slide : row; if (api) api.rec.at = i;
-      if (line && x.parentNode !== line) { c.insertBefore(y, i < 0 ? line : line.nextSibling); line.insertBefore(x, line.firstChild); x._back = true; }
+      if (line && !all && x.parentNode !== line) { c.insertBefore(y, i < 0 ? line : line.nextSibling); line.insertBefore(x, line.firstChild); x._back = true; }
       if (i < 0) return;
       ctls.forEach(function (x, k) { x.classList.toggle('on', k === i); }); if (names) [].forEach.call(names.children, function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
     }
@@ -2986,10 +2988,10 @@ window.Campus = (function () {
     if (bar.firstChild) c.appendChild(bar);
     fig.classList.add(ctls.length > 1 ? 'dk-many' : ctls.length ? 'dk-one' : rest.length ? 'dk-btns' : 'dk-none');
     if (ctls.length || rest.length) {
-      var open = el('button', { type: 'button', class: 'dk-open', 'aria-label': 'לפתוח את ההדגמה על כל המסך' });
-      open.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg>';
+      var open = el('button', { type: 'button', class: all ? 'dk-open dk-all' : 'dk-open', 'aria-label': all ? null : 'לפתוח את ההדגמה על כל המסך' });
+      open.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg>' + (all ? '<span>לפתוח את ארגז החול</span>' : '');
       open.addEventListener('click', function () { if (fig._open) fig._open(); });
-      line = el('div', { class: 'dk-line' }); c.insertBefore(line, ctls.length ? slide : row); line.appendChild(ctls.length ? slide : row); line.appendChild(open);
+      line = el('div', { class: all ? 'dk-line all' : 'dk-line' }); c.insertBefore(line, ctls.length ? slide : row); if (!all) line.appendChild(ctls.length ? slide : row); line.appendChild(open);
       if (ctls.length) pick(null);
       if (first < 0 && api && ctls.length) api.rec.led = function () { return $$('[aria-pressed=true]', row).map(function (b) { return b.textContent; }).join(); };      /* its buttons are what the text asks for: which of them are pressed */
     }
@@ -7470,9 +7472,9 @@ window.ApolloKitLand = [
       ctx.clearRect(0, 0, w, h);
       /* the card */
       /* phone: the card on top, and the four choices under it with the name and the bar on one line */
-      var row = nar ? Math.min(20, h * 0.066) : 0, cx0 = nar ? 6 : w * 0.36, cw = nar ? w - 12 : w * 0.64 - 12, cy0 = nar ? 4 : 8, ch = nar ? h - 4 * row - 32 : h - 16;
+      var row = nar ? Math.min(20, h * 0.066) : 0, cx0 = nar ? 6 : w * 0.36, cw = nar ? w - 12 : w * 0.64 - 12, ch = nar ? h - 4 * row - 32 : Math.min(h - 16, 330), cy0 = nar ? 4 : (h - ch) / 2;
       H.round(ctx, cx0, cy0, cw, ch, 12, C.panel || C.bg2, C.line, 1.5);
-      var lh = nar ? Math.min(25, (ch - 24) / 7.4) : 25, x = cx0 + cw - 14, y = cy0 + (nar ? 16 : 24);
+      var lh = nar ? Math.min(34, (ch - 24) / 7.4) : Math.min(37, (ch - 44) / 7.2), x = cx0 + cw - 14, y = cy0 + (nar ? 16 : 24);
       K.text(ctx, 'כרטיס הנעה: לוויין צילום, 700 ק"מ, 7 שנים', x, y, C.you, K.LABEL, 'right', true); y += lh + (nar ? 0 : 4);
       var rows = [
         ['תקציב Δv עם מרווח', K.fmt(r.dv, 0) + ' מ/ש'],
@@ -7489,7 +7491,7 @@ window.ApolloKitLand = [
         y += lh;
       });
       /* the four choices side by side: propellant mass */
-      var bx = nar ? 14 : 14, bw = nar ? w - 28 : w * 0.36 - 28, by = nar ? cy0 + ch + 28 : 30, rh = nar ? row : (h - 70) / SAT.length, max = 0;
+      var bx = nar ? 14 : 14, bw = nar ? w - 28 : w * 0.36 - 28, by = nar ? cy0 + ch + 28 : cy0 + 38, rh = nar ? row : (ch - 54) / SAT.length, max = 0;
       K.text(ctx, 'דלק לאותו תקציב', bx + bw, by - 14, C.muted, K.SMALL, 'right', true);
       var all = SAT.map(function (s, k2) { var q = card(k2); max = Math.max(max, q.prop); return q; });
       all.forEach(function (q, k2) {

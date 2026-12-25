@@ -1860,7 +1860,7 @@ main:focus{outline:none}
 <h3 id="t1-s3">שלושה ממדים: כדורים</h3>
 <p>במישור, מרחק אחד משאיר מעגל. אבל העולם תלת-ממדי. כל הנקודות שנמצאות 21 אלף ק"מ מהלוויין יוצרות <b>כדור</b> סביבו, לא מעגל. שני כדורים נחתכים במעגל, ושלושה כדורים, שהמרכזים שלהם לא על קו אחד, נחתכים בשתי נקודות. אחת מהן היא המקלט, והשנייה נמצאת בדרך כלל רחוק בחלל, הרבה מעבר לכל מקום שמקלט על הקרקע יכול להיות בו.</p>
 <p>בהדמיה מפת העולם ולווייני GPS. כל כדור חותך את פני כדור הארץ בטבעת, וכל הטבעות עוברות דרך המקלט. הוסיפו לוויינים, גררו את המקלט על המפה, ועברו לתצוגת התלת-ממד כדי לראות את הלוויינים מעל הכדור.</p>
-<figure class="sim" data-sim="t1-earth"><figcaption>כל מרחק ללוויין הוא כדור. על פני כדור הארץ הוא נראה כטבעת סביב הנקודה שמתחת ללוויין.</figcaption></figure>
+<figure class="sim" data-sim="t1-earth" data-ctl="לוויינים"><figcaption>כל מרחק ללוויין הוא כדור. על פני כדור הארץ הוא נראה כטבעת סביב הנקודה שמתחת ללוויין.</figcaption></figure>
 <p>הטבעות ענקיות: לוויין GPS רואה כ-38% מפני כדור הארץ, יותר משליש, ולכן גם טבעת המרחק שלו מקיפה חלק גדול מהעולם. על פני הקרקע <a class="sim-set" data-sim="t1-earth" data-state='{"n":2}'>שתי טבעות</a> נחתכות בשתי נקודות, שרחוקות זו מזו מאות עד אלפי קילומטרים, <a class="sim-set" data-sim="t1-earth" data-state='{"n":3}'>ושלוש</a> משאירות אחת. שימו לב שבחישוב הזה הנחנו שהמקלט נמצא על פני הקרקע, וזו בעצם מדידה נוספת. מטוס, רחפן או לוויין נמוך לא יכולים להניח את זה, והם צריכים את שלושת הכדורים המלאים.</p>
 <div class="check" data-q="q-t1-c3"></div>
 
@@ -1903,7 +1903,7 @@ main:focus{outline:none}
 <p>המקלט מודד את זמן ההגעה בשעון שלו. אם השעון שלו מקדים, כל אות נראה כאילו הגיע מאוחר יותר ממה שהגיע באמת, וכל מרחק יוצא ארוך מדי. ההבדל החשוב: הטעות זהה בכל המדידות, כי זה אותו שעון. להפרש הקבוע הזה בין שעון המקלט לשעון המערכת קוראים <span class="term" data-term="clock-bias">היסט שעון</span> (Clock bias), ולמרחק שנמדד עם השעון הזה, לפני שמתקנים אותו, קוראים <span class="term" data-term="pseudorange">פסאודו-טווח</span> (Pseudorange): "כמעט מרחק".</p>
 <p>נחזור למישור ולשלושת המגדלים מהנושא הקודם, ונניח שהשעון של המקלט מקדים ב-10 מיקרו-שניות. מה יקרה למעגלים?</p>
 <div class="check guess" data-q="q-t2-p1"></div>
-<p>בהדמיה המקלט לא יודע את ההיסט, ולכן הוא מנחש. כל מעגל מצויר ברדיוס של הפסאודו-טווח פחות מה שהניחוש אומר. שנו את הניחוש במחוון, או גררו את השפה של אחד המעגלים, עד שהמעגלים נפגשים. אחר כך לחצו "שעון חדש" ונסו שוב.</p>
+<p>בהדמיה המקלט לא יודע את ההיסט, ולכן הוא מנחש. כל מעגל מצויר ברדיוס של הפסאודו-טווח פחות מה שהניחוש אומר. שנו את הניחוש במחוון, או גררו את השפה של אחד המעגלים, עד שהמעגלים נפגשים.</p>
 <figure class="sim" data-sim="t2-bias" data-locked-by="q-t2-p1"><figcaption>טעות בשעון מגדילה או מקטינה את כל המעגלים יחד. רק ניחוש אחד גורם להם להיפגש בנקודה.</figcaption></figure>
 <p>כשהניחוש שגוי, המעגלים לא נפגשים. החיתוכים שלהם יוצרים משולש, וככל שהניחוש רחוק יותר מההיסט האמיתי, המשולש גדל. רק בניחוש אחד המשולש מתכווץ לנקודה. זה מה שהופך את הטעות לניתנת למדידה: מבין כל ההיסטים האפשריים, רק אחד נותן תשובה עקבית. המקלט מוצא אותו, ואיתו את המקום. בכתיבה מתמטית, כל פסאודו-טווח הוא המרחק האמיתי ועוד הטעות של השעון, כפול מהירות האור; זו <span class="term" data-term="f-pseudorange">משוואת הפסאודו-טווח</span>:</p>
 <math class="formula" display="block"><mrow><msub><mi>ρ</mi><mi>k</mi></msub><mo>=</mo><msqrt><mrow><msup><mrow><mo>(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mi>k</mi></msub><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo>(</mo><mi>y</mi><mo>−</mo><msub><mi>y</mi><mi>k</mi></msub><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo>(</mo><mi>z</mi><mo>−</mo><msub><mi>z</mi><mi>k</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></mrow></msqrt><mo>+</mo><mi>c</mi><mo>·</mo><mi>b</mi></mrow></math>
@@ -1971,7 +1971,7 @@ main:focus{outline:none}
 <li><b>רעש המקלט.</b> האות מגיע חלש מאוד, מתחת לרעש, והמקלט שולף אותו בקורלציה (פרק 9). נשאר רעש קטן במדידה.</li>
 </ul>
 <p>בהדמיה תקציב שגיאות מייצג ללוויין אחד, במטרים של טווח. גררו את הלוויין בשמיים, ושנו את סוג המקלט ואת הסביבה.</p>
-<figure class="sim" data-sim="t3-budget"><figcaption>במקלט חד-תדר בשמיים פתוחים היונוספרה היא השגיאה הגדולה. לוויין נמוך מוסיף שגיאה, כי האות עובר דרך ארוכה יותר באטמוספרה.</figcaption></figure>
+<figure class="sim" data-sim="t3-budget" data-ctl="מקלט"><figcaption>במקלט חד-תדר בשמיים פתוחים היונוספרה היא השגיאה הגדולה. לוויין נמוך מוסיף שגיאה, כי האות עובר דרך ארוכה יותר באטמוספרה.</figcaption></figure>
 <p>שימו לב לשני דברים. הראשון: <a class="sim-set" data-sim="t3-budget" data-state='{"el":10}'>לוויין נמוך</a> סובל יותר, כי האות שלו חוצה את האטמוספרה באלכסון ועושה בה דרך ארוכה יותר. השני: השגיאות לא מצטרפות בחיבור פשוט. הן נובעות מגורמים שונים ובלתי תלויים, ולכן מצרפים אותן כמו צלעות של משולש ישר זווית: שורש סכום הריבועים. התוצאה נקראת <span class="term" data-term="uere">שגיאת הטווח של המשתמש</span> (UERE, User Equivalent Range Error):</p>
 <math class="formula" display="block"><mrow><mi>UERE</mi><mo>=</mo><msqrt><mrow><msubsup><mi>σ</mi><mtext>מסלול</mtext><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>σ</mi><mtext>יונו</mtext><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>σ</mi><mtext>טרופו</mtext><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>σ</mi><mtext>נתיבים</mtext><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>σ</mi><mtext>רעש</mtext><mn>2</mn></msubsup></mrow></msqrt></mrow></math>
 <p>כאן כל σ (סיגמה) היא הגודל הטיפוסי של שגיאה אחת, במטרים. במקלט חד-תדר בשמיים פתוחים ה-UERE הוא כמה מטרים. ומה עם עננים וגשם? הם כמעט לא משפיעים. גל של 19 ס"מ עובר עננים בלי קושי, וההשהיה של הטרופוספרה תלויה בעיקר באוויר היבש ולא בטיפות. ויש גם צד אחר לאות החלש: כמו כל אות חלש, אפשר להפריע לו, ורשויות תעופה מפרסמות מדי פעם הודעות על הפרעות לקליטת אותות ניווט באזורים מסוימים.</p>
@@ -2000,7 +2000,7 @@ main:focus{outline:none}
 <p>במרחב, עם ארבעה לוויינים או יותר והשעון, אותו רעיון מקבל מספר אחד: <span class="term" data-term="dop">דילול דיוק</span> (DOP, Dilution of Precision). זה הגורם שבו הגאומטריה מכפילה את שגיאת הטווח. הוא מחושב מהכיוונים ללוויינים בלבד, באותה מטריצת גאומטריה שפגשנו בתיבת ההעמקה של הנושא הקודם, ולא תלוי במדידות עצמן. מכאן <span class="term" data-term="f-error">נוסחת שגיאת המיקום</span>:</p>
 <math class="formula" display="block"><mrow><msub><mi>σ</mi><mtext>מיקום</mtext></msub><mo>≈</mo><mi>DOP</mi><mo>·</mo><mi>UERE</mi></mrow></math>
 <p>בהדמיה מפת שמיים: המרכז הוא מעל הראש והשפה היא האופק. גררו את הלוויינים, ונסו גם את הסידורים המוכנים.</p>
-<figure class="sim" data-sim="t3-dop"><figcaption>לוויינים פזורים על פני כל השמיים נותנים DOP קטן ואליפסת שגיאה קטנה. לוויינים מקובצים, או שורה אחת לאורך רחוב, מותחים אותה.</figcaption></figure>
+<figure class="sim" data-sim="t3-dop" data-ctl="סידור"><figcaption>לוויינים פזורים על פני כל השמיים נותנים DOP קטן ואליפסת שגיאה קטנה. לוויינים מקובצים, או שורה אחת לאורך רחוב, מותחים אותה.</figcaption></figure>
 <p>יש כמה סוגי DOP, לפי מה שרוצים למדוד: <span class="ltr">HDOP</span> לשגיאה האופקית, <span class="ltr">VDOP</span> לאנכית, <span class="ltr">PDOP</span> לשתיהן יחד (מקום תלת-ממדי). כשהלוויינים <a class="sim-set" data-sim="t3-dop" data-state='{"p":"spread"}'>פזורים</a> בכל הכיוונים ובגבהים שונים, ה-HDOP קרוב ל-1 וה-PDOP כ-2: גאומטריה טובה. כשהם <a class="sim-set" data-sim="t3-dop" data-state='{"p":"bunch"}'>מקובצים</a> בפינה אחת של השמיים, ה-DOP גדל פי עשרה ויותר, אף שכל לוויין נראה היטב. ב<a class="sim-set" data-sim="t3-dop" data-state='{"p":"city"}'>רחוב צר</a> הבניינים מסתירים את כל מה שמשני הצדדים, ונשארת שורה של לוויינים לאורך הרחוב: השגיאה לרוחב הרחוב גדלה מאוד. ה-DOP תלוי רק בכיוונים ללוויינים, ואת המסלולים שלהם יודעים מראש. לכן מקלטים מחשבים אותו בכל רגע יחד עם המיקום, ומודדים מקצועיים מתכננים את העבודה לשעות שבהן הוא קטן.</p>
 <p>ויש עוד תופעה קבועה: השגיאה האנכית גדולה בדרך כלל מהאופקית. לכל הכיוונים האופקיים יש לוויינים משני הצדדים, אבל למעלה ולמטה אין סימטריה: כל הלוויינים מעל הראש, ואין אף אחד מתחת לרגליים, כי כדור הארץ מסתיר אותם. לכן גובה מ-GNSS פחות מדויק ממיקום על המפה. בנושא הבא נראה שגם הוספת לוויינים לא תמיד עוזרת: לוויין נוסף באותו כיוון כמו לוויין קיים כמעט לא משנה את ה-DOP. מה שעוזר הוא לוויין בכיוון חדש.</p>
 <div class="check" data-q="q-t3-c3"></div>
@@ -2044,7 +2044,7 @@ main:focus{outline:none}
 <p>יש בעיה אחת. הפאזה אומרת איפה אנחנו בתוך הגל הנוכחי, אבל לא כמה גלים שלמים יש בין הלוויין למקלט. גל של 19 ס"מ נראה בדיוק אותו דבר אם יש בדרך מאה מיליון גלים או מאה מיליון ועוד אחד. למספר הגלים השלמים שלא ידוע קוראים <span class="term" data-term="ambiguity">עמימות שלמה</span> (Integer ambiguity). מדידת הקוד אמנם יודעת בערך כמה גלים יש, אבל רק בתוך הטווח של השגיאה שלה. נניח שהקוד מודד את המרחק בשגיאה של מטר לכל צד, וידוע שהמרחק מתאים לפאזה שנמדדה. כמה אפשרויות נשארות?</p>
 <div class="check guess" data-q="q-t4-p1"></div>
 <p>בהדמיה המרחק ללוויין אחד, סביב המרחק האמיתי. הפס הכתום הוא מה שמדידת הקוד מרשה. כל נקודה על הציר היא מקום שבו הגל מתאים לפאזה שנמדדה. גררו את קצה הפס כדי לשנות את שגיאת הקוד, ונסו גם את התדר השני.</p>
-<figure class="sim" data-sim="t4-carrier" data-locked-by="q-t4-p1"><figcaption>בתוך פס הקוד יש מועמד כל 19 ס"מ. תדר שני משאיר רק את המקומות שבהם שני הגלים מתאימים, כל 75 ס"מ בערך. כשנשאר מועמד אחד, המרחק ידוע במילימטרים.</figcaption></figure>
+<figure class="sim" data-sim="t4-carrier" data-ctl="תדרים" data-locked-by="q-t4-p1"><figcaption>בתוך פס הקוד יש מועמד כל 19 ס"מ. תדר שני משאיר רק את המקומות שבהם שני הגלים מתאימים, כל 75 ס"מ בערך. כשנשאר מועמד אחד, המרחק ידוע במילימטרים.</figcaption></figure>
 <p>עם <a class="sim-set" data-sim="t4-carrier" data-state='{"f":1,"s":1}'>שגיאת קוד של מטר</a> יש בפס כעשרה מועמדים, והמקלט לא יכול לבחור ביניהם. יש שלוש דרכים לצמצם אותם. הראשונה: תיקון דיפרנציאלי מתחנה קרובה מקטין מאוד את שגיאת הקוד, ואיתה את הפס. השנייה: <a class="sim-set" data-sim="t4-carrier" data-state='{"f":2,"s":1}'>תדר שני</a>. אות L5 בתדר אחר מתאים לפאזה שלו במקומות אחרים, ושני הגלים מתאימים יחד רק כל 75 ס"מ בערך, כך שנשארים <a class="sim-set" data-sim="t4-carrier" data-state='{"f":2,"s":0.35}'>מועמדים מעטים, או אחד</a>. השלישית: הזמן. הלוויינים זזים בשמיים, וככל שעובר הזמן רק המועמד הנכון ממשיך להתאים לכל הלוויינים יחד.</p>
 <p>השיטה שעושה את כל זה בזמן אמת נקראת <span class="term" data-term="rtk">RTK</span> (Real-Time Kinematic). תחנת בסיס שולחת למקלט את המדידות שלה, כולל הפאזה, והמקלט פותר את העמימות ומגיע לסנטימטר או שניים באופק. התנאי הוא שהבסיס יהיה קרוב, עד עשרה או עשרים קילומטרים, כי השגיאה גדלה בערך במילימטר לכל קילומטר של מרחק מהבסיס. מודדים, מכונות עבודה בבנייה וחקלאות מדויקת משתמשים ב-RTK, ובמדינות רבות יש רשתות של תחנות קבועות ששולחות תיקונים כאלה באינטרנט.</p>
 <div class="check" data-q="q-t4-c2"></div>
@@ -2073,7 +2073,7 @@ main:focus{outline:none}
 </table>
 <div class="callout book">בספר הקורס כתוב שלווייני GNSS נמצאים בגובה של כ-20,000 עד 30,000 ק"מ ומשלימים הקפה כל כ-12 שעות. בפועל הגבהים של ארבע המערכות הם 19,100 עד 23,222 ק"מ, וזמני המחזור הם בין כ-11 שעות ורבע (GLONASS) לכ-14 שעות (Galileo). רק GPS מקיפה בדיוק פעמיים ביממה כוכבית.</div>
 <p>ל-BeiDou יש, נוסף על לווייני ה-MEO, גם לוויינים גאוסטציונריים ולוויינים במסלולים גאוסינכרוניים נטויים, שנשארים מעל אסיה. לצד הארבע יש שתי מערכות אזוריות. QZSS של יפן משתמשת במסלולים גאוסינכרוניים נטויים, שמחזיקים לוויין גבוה מעל יפן רוב הזמן, וכך הוא נראה גם מרחוב צר בין בניינים. NavIC של הודו מכסה את הודו ואת הסביבה הקרובה לה. בהדמיה ארבע המערכות העולמיות סביב כדור הארץ, ומפת השמיים מעל המקלט. גררו את המקלט, והחליפו מערכות.</p>
-<figure class="sim" data-sim="t4-systems"><figcaption>בהדמיה כל מערכת לבדה נותנת חמישה עד עשרה לוויינים מעל 10°. ארבע המערכות יחד ממלאות את השמיים.</figcaption></figure>
+<figure class="sim" data-sim="t4-systems" data-ctl="מערכת"><figcaption>בהדמיה כל מערכת לבדה נותנת חמישה עד עשרה לוויינים מעל 10°. ארבע המערכות יחד ממלאות את השמיים.</figcaption></figure>
 <p>מקלט שקולט כמה מערכות נקרא <span class="term" data-term="multi-gnss">מקלט רב-מערכתי</span> (Multi-GNSS receiver), וכמעט כל טלפון חדש הוא כזה. ב<a class="sim-set" data-sim="t4-systems" data-state='{"sys":"all"}'>ארבע המערכות יחד</a> יש בהדמיה בין עשרים לשלושים וחמישה לוויינים מעל 10°, ובשמיים האמיתיים, שבהם יש יותר לוויינים, אף יותר. זה מה שהבטחנו בסוף הנושא הקודם: לוויין נוסף עוזר כשהוא בכיוון חדש, וכשיש עשרות לוויינים תמיד יש כאלה. ה-DOP קטן, ובעיקר יש מספיק לוויינים גם ברחוב צר, שבו הבניינים מסתירים את רוב השמיים. יש לזה מחיר קטן: לכל מערכת זמן משלה, וההפרש בין הזמנים של שתי מערכות הוא בדרך כלל נעלם נוסף. המקלט פותר אותו כמו שפתר את היסט השעון, בעזרת לוויין אחד נוסף. ונסו גם <a class="sim-set" data-sim="t4-systems" data-state='{"sys":"glo","lat":70,"lon":25}'>GLONASS בצפון הרחוק</a>: הנטייה הגדולה של המסלולים שלה, 64.8°, מביאה לוויינים גבוה יותר בשמיים של קווי רוחב גבוהים.</p>
 <div class="check" data-q="q-t4-c3"></div>
 
@@ -2654,11 +2654,13 @@ window.Campus = (function () {
      this moment, which speaks once a hand has touched the figure. On a narrow box beside the reading: one line, the control that
      the text asks for (data-ctl on the figure, the name on it: a slider, or a choice or a button, and then the buttons stand in
      the line), else the first slider, or the buttons when there is no slider; a slider that the text moves takes its place; and
-     a button that opens the figure on the whole screen with everything it has. What the drawing simplifies waits behind a small button at the end of the last line. Where
-     that sentence stands there is also the caption of the figure (dk-cap): which of the two is seen, and when, is in EMBED_CSS. */
+     a button that opens the figure on the whole screen with everything it has. A drawing that is an exercise of its own, the sandbox
+     of a mission, needs all of them at once (data-ctl="*"): there the line is that button alone, with its words on it. What the
+     drawing simplifies waits behind a small button at the end of the last line. Where that sentence stands there is also the
+     caption of the figure (dk-cap): which of the two is seen, and when, is in EMBED_CSS. */
   function deck(fig, api) {
     var c = fig.querySelector('.sim-controls'), stage = fig.querySelector('.sim-stage'); if (!c || !stage) return;
-    var ctls = $$('.ctl', c), note = $$('.sim-note', c), say = $$('.sim-readout', c), row = el('div', { class: 'dk-row' }), slide = el('div', { class: 'dk-slide' }), cap = fig.querySelector('figcaption'), ask = fig.dataset.ctl, first = 0, line = null;
+    var ctls = $$('.ctl', c), note = $$('.sim-note', c), say = $$('.sim-readout', c), row = el('div', { class: 'dk-row' }), slide = el('div', { class: 'dk-slide' }), cap = fig.querySelector('figcaption'), ask = fig.dataset.ctl, all = ask === '*', first = 0, line = null;
     function words() { return el('div', { class: 'dk-cap', html: cap.innerHTML }); }
     var rest = [].slice.call(c.children).filter(function (n) { return ctls.indexOf(n) < 0 && note.indexOf(n) < 0 && say.indexOf(n) < 0; });
     ctls.forEach(function (x) { slide.appendChild(x); });
@@ -2668,7 +2670,7 @@ window.Campus = (function () {
     function pick(i) {
       if (i == null) i = first;
       var x = i < 0 ? row : slide, y = i < 0 ? slide : row; if (api) api.rec.at = i;
-      if (line && x.parentNode !== line) { c.insertBefore(y, i < 0 ? line : line.nextSibling); line.insertBefore(x, line.firstChild); x._back = true; }
+      if (line && !all && x.parentNode !== line) { c.insertBefore(y, i < 0 ? line : line.nextSibling); line.insertBefore(x, line.firstChild); x._back = true; }
       if (i < 0) return;
       ctls.forEach(function (x, k) { x.classList.toggle('on', k === i); }); if (names) [].forEach.call(names.children, function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
     }
@@ -2691,10 +2693,10 @@ window.Campus = (function () {
     if (bar.firstChild) c.appendChild(bar);
     fig.classList.add(ctls.length > 1 ? 'dk-many' : ctls.length ? 'dk-one' : rest.length ? 'dk-btns' : 'dk-none');
     if (ctls.length || rest.length) {
-      var open = el('button', { type: 'button', class: 'dk-open', 'aria-label': 'לפתוח את ההדגמה על כל המסך' });
-      open.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg>';
+      var open = el('button', { type: 'button', class: all ? 'dk-open dk-all' : 'dk-open', 'aria-label': all ? null : 'לפתוח את ההדגמה על כל המסך' });
+      open.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg>' + (all ? '<span>לפתוח את ארגז החול</span>' : '');
       open.addEventListener('click', function () { if (fig._open) fig._open(); });
-      line = el('div', { class: 'dk-line' }); c.insertBefore(line, ctls.length ? slide : row); line.appendChild(ctls.length ? slide : row); line.appendChild(open);
+      line = el('div', { class: all ? 'dk-line all' : 'dk-line' }); c.insertBefore(line, ctls.length ? slide : row); if (!all) line.appendChild(ctls.length ? slide : row); line.appendChild(open);
       if (ctls.length) pick(null);
       if (first < 0 && api && ctls.length) api.rec.led = function () { return $$('[aria-pressed=true]', row).map(function (b) { return b.textContent; }).join(); };      /* its buttons are what the text asks for: which of them are pressed */
     }

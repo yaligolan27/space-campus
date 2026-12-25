@@ -1844,7 +1844,7 @@ main:focus{outline:none}
 <div class="check" data-q="q-t1-c1"></div>
 
 <h3 id="t1-s2">קווי אורך ורוחב</h3>
-<p>כדי לומר איפה נקודת תת-הלוויין נמצאת צריך כתובת. על פני כדור, כתובת היא שני מספרים. בהדגמה, הזיזו את שני המחוונים או גררו את <span class="c-you">הנקודה</span> על המפה.</p>
+<p>כדי לומר איפה נקודת תת-הלוויין נמצאת צריך כתובת. על פני כדור, כתובת היא שני מספרים. בהדגמה, גררו את <span class="c-you">הנקודה</span> על המפה.</p>
 <figure class="sim" data-sim="t1-latlon"><figcaption>אותה נקודה פעמיים: על הכדור ועל מפה שטוחה. קו הרוחב הוא עיגול שמקביל לקו המשווה. קו האורך הוא חצי עיגול מקוטב לקוטב.</figcaption></figure>
 <p><span class="term" data-term="latitude">קו רוחב</span> (Latitude) אומר כמה צפונה או דרומה מקו המשווה: 0 מעלות על קו המשווה, 90 מעלות בקטבים. <span class="term" data-term="longitude">קו אורך</span> (Longitude) אומר כמה מזרחה או מערבה מקו גריניץ' שבאנגליה, עד 180 מעלות לכל צד. תל אביב נמצאת בערך ב-<a class="sim-set" data-sim="t1-latlon" data-state='{"lat":32,"lon":35}'>32 מעלות צפון, 35 מעלות מזרח</a>.</p>
 <div class="callout book">בספר הקורס קו האורך נמדד מ-0 עד 360 מעלות, מזרחה מגריניץ'. זו אותה כתובת בכתיב אחר: 270 מעלות מזרח הן 90 מעלות מערב. בפרק משתמשים במוסכמה הנפוצה במפות ובמערכות ניווט, עד 180 מעלות מזרח ומערב.</div>
@@ -1856,7 +1856,7 @@ main:focus{outline:none}
 <p>הלוויין נע, ונקודת תת-הלוויין נעה איתו על הקרקע. הקו שהיא משרטטת נקרא <span class="term" data-term="ground-track">עקבת קרקע</span> (Ground track), או עקבה קרקעית. זה ההיטל של המסלול על פני כדור הארץ, והוא אומר מעל אילו מקומות הלוויין עובר.</p>
 <p>איך נראה הקו הזה? נתחיל ממקרה פשוט, שבו כדור הארץ עומד במקום ולא מסתובב.</p>
 <div class="check guess" data-q="q-t1-p1"></div>
-<figure class="sim" data-sim="t1-circle-wave" data-locked-by="q-t1-p1"><figcaption>על הכדור: המסלול במרחב והעקבה שמתחתיו. על המפה השטוחה: אותה עקבה. הנטייה היא של תחנת החלל הבין-לאומית.</figcaption></figure>
+<figure class="sim" data-sim="t1-circle-wave" data-ctl="הלוויין נע" data-locked-by="q-t1-p1"><figcaption>על הכדור: המסלול במרחב והעקבה שמתחתיו. על המפה השטוחה: אותה עקבה. הנטייה היא של תחנת החלל הבין-לאומית.</figcaption></figure>
 <p>לחצו על "הלוויין נע" והשוו בין שני הציורים. על הכדור, <span class="c-b">העקבה הכתומה</span> היא עיגול אחד שמקיף את כדור הארץ, נטוי ביחס לקו המשווה. הלוויין לא פונה ולא מזגזג. על המפה, אותו עיגול בדיוק נראה כמו גל.</p>
 <p>הגל נולד מהפריסה. המסלול נטוי, ולכן חצי ממנו נמצא מצפון לקו המשווה וחצי מדרום לו. כשפורשים את הכדור למלבן, החצי הצפוני הופך לגבעה והחצי הדרומי לעמק. בשיא הגבעה, <a class="sim-set" data-sim="t1-circle-wave" data-state='{"u":90,"run":false}'>רבע הקפה אחרי חציית קו המשווה</a>, הלוויין נמצא בנקודה הצפונית ביותר שלו, ושם הוא נע לרגע בדיוק מזרחה.</p>
 <details class="deep"><summary>העמקה: למה זה לא בדיוק סינוס</summary>
@@ -1910,7 +1910,7 @@ main:focus{outline:none}
 <p>תזכורת מפרק 2: <span class="term" data-term="revolution">הקפה</span> היא סיבוב שלם אחד של הלוויין במסלול שלו. בפרק 1 ראינו שהכבידה מושכת את הלוויין אל מרכז כדור הארץ, ולכן המסלול נשאר במישור אחד. המישור הזה לא מחובר לקרקע. הוא קבוע, כמעט לגמרי, ביחס לכוכבים.</p>
 <p>לפני שנראה מה זה אומר, נחשו.</p>
 <div class="check guess" data-q="q-t2-p1"></div>
-<figure class="sim" data-sim="t2-rotate" data-locked-by="q-t2-p1"><figcaption>הכדור, במבט מנקודה קבועה בחלל: טבעת המסלול עומדת במקום, והיבשות נעות מתחתיה. המפה: מה שנרשם על הקרקע.</figcaption></figure>
+<figure class="sim" data-sim="t2-rotate" data-ctl="הריצו" data-locked-by="q-t2-p1"><figcaption>הכדור, במבט מנקודה קבועה בחלל: טבעת המסלול עומדת במקום, והיבשות נעות מתחתיה. המפה: מה שנרשם על הקרקע.</figcaption></figure>
 <p>לחצו על "הריצו" והסתכלו קודם על הכדור. <span class="c-you">הלוויין</span> חג על אותה טבעת שוב ושוב, והטבעת לא זזה. מה שזז הוא היבשות: הן נעות ימינה, כלומר מזרחה, מתחת לטבעת. אחרי הקפה שלמה הלוויין חזר בדיוק לאותה נקודה בחלל, אבל הקרקע שהייתה שם קודם כבר התרחקה מזרחה. מתחתיו נמצאת עכשיו קרקע אחרת, מערבית יותר.</p>
 <p>עכשיו הסתכלו על המפה. המפה מחוברת לקרקע, ולכן עליה הכול נראה הפוך: היבשות עומדות, ו<span class="c-b">העקבה</span> היא שזזה. כל חצייה של קו המשווה, שמסומנת בעיגול ממוספר, נופלת מערבה מקודמתה. זו <span class="term" data-term="westward-shift">הזזת העקבה מערבה</span>, שנקראת גם סחיפה: כל הקפה משרטטת עקבה מערבית לקודמת.</p>
 <p>כדי להשתכנע שהסיבוב הוא הסיבה, <a class="sim-set" data-sim="t2-rotate" data-state='{"spin":false,"t":200,"run":false}'>עצרו את כדור הארץ</a>: העקבה חוזרת מיד לקו אחד שסוגר על עצמו. <a class="sim-set" data-sim="t2-rotate" data-state='{"spin":true,"t":200,"run":false}'>שחררו אותו</a>, והעקבות נפרשות מערבה.</p>
@@ -1935,8 +1935,8 @@ main:focus{outline:none}
 <div class="check" data-q="q-t2-c2"></div>
 
 <h3 id="t2-s3">הקפות ביממה וצורת העקבה</h3>
-<p>אם כל הקפה זזה 23.3 מעלות, כמה הקפות נכנסות ביממה? מחלקים את אורך היממה בזמן המחזור: 1,440 דקות חלקי 92.8 הן 15.5 הקפות. אחרי יממה אחת, עקבות הקרקע של תחנת החלל פרושות סביב כל כדור הארץ, במרווחים של 23.3 מעלות. בחרו לוויין בהדגמה והרץ יממה שלמה.</p>
-<figure class="sim" data-sim="t2-day"><figcaption>יממה אחת של עקבת קרקע בארבעה מסלולים. במסלול נמוך העקבות ממלאות את המפה. במסלול גבוה נשארות רק לולאות בודדות, ובסוף נקודה אחת.</figcaption></figure>
+<p>אם כל הקפה זזה 23.3 מעלות, כמה הקפות נכנסות ביממה? מחלקים את אורך היממה בזמן המחזור: 1,440 דקות חלקי 92.8 הן 15.5 הקפות. אחרי יממה אחת, עקבות הקרקע של תחנת החלל פרושות סביב כל כדור הארץ, במרווחים של 23.3 מעלות. בחרו לוויין בהדגמה והריצו יממה שלמה.</p>
+<figure class="sim" data-sim="t2-day" data-ctl="הריצו"><figcaption>יממה אחת של עקבת קרקע בארבעה מסלולים. במסלול נמוך העקבות ממלאות את המפה. במסלול גבוה נשארות רק לולאות בודדות, ובסוף נקודה אחת.</figcaption></figure>
 <p>ארבעת הלוויינים שבהדגמה מייצגים ארבעה סוגי מסלולים, ובפרק 4 נכיר כל אחד מהם לעומק. כאן חשוב רק מה שזמן המחזור עושה לעקבה:</p>
 <table class="data">
 <thead><tr><th>לוויין</th><th>גובה</th><th>זמן מחזור</th><th>הזזה בכל הקפה</th><th>הקפות ביממה</th></tr></thead>
@@ -2064,7 +2064,7 @@ main:focus{outline:none}
 <h3 id="t4-s2">מהלך החליפה: גובה שיא, משך וטווח</h3>
 <p>לא כל החליפות דומות. מה שמבדיל ביניהן הוא המרחק בין עקבת הקרקע לבין התחנה. לפני שנבדוק איך, נחשו.</p>
 <div class="check guess" data-q="q-t4-p1"></div>
-<figure class="sim" data-sim="t4-pass-map" data-locked-by="q-t4-p1"><figcaption>אותה חליפה בשתי תצוגות. משמאל, העקבה חוצה את תחום התקשורת. מימין, הדרך של הלוויין בשמיים של התחנה: הזניט במרכז, והאופק בשפת העיגול.</figcaption></figure>
+<figure class="sim" data-sim="t4-pass-map" data-ctl="הריצו" data-locked-by="q-t4-p1"><figcaption>אותה חליפה בשתי תצוגות. משמאל, העקבה חוצה את תחום התקשורת. מימין, הדרך של הלוויין בשמיים של התחנה: הזניט במרכז, והאופק בשפת העיגול.</figcaption></figure>
 <p>לחצו על "הריצו" ועקבו אחרי שני הציורים יחד. משמאל, <span class="c-you">נקודת תת-הלוויין</span> נעה לאורך <span class="c-b">העקבה</span> וחוצה את <span class="c-c">תחום התקשורת</span>. מימין רואים את אותו רגע כפי שהוא נראה מהתחנה: הלוויין עולה מעל האופק, מטפס, ושוקע בצד השני. הזווית הגבוהה ביותר שהוא מגיע אליה נקראת <span class="term" data-term="max-elevation">גובה שיא</span> (Maximum elevation), והיא מתקבלת ברגע שבו הוא הכי קרוב לתחנה.</p>
 <p>עכשיו שנו את מרחק העקבה. כשהעקבה עוברת <a class="sim-set" data-sim="t4-pass-map" data-state='{"d":0,"t":0,"run":false}'>בדיוק על התחנה</a>, הלוויין חוצה את השמיים דרך הזניט. זו <span class="term" data-term="zenith-pass">חליפת זניט</span>, הארוכה והקרובה ביותר: 10.4 דקות מאופק לאופק. כשהעקבה עוברת <a class="sim-set" data-sim="t4-pass-map" data-state='{"d":1390,"t":0,"run":false}'>1,390 ק"מ מהתחנה</a>, גובה השיא הוא רק 10 מעלות, ובכל זאת הלוויין נמצא מעל האופק 8.3 דקות. ההבדל בזמן קטן להפתיע.</p>
 <p>ההבדל האמיתי נמצא במקום אחר. בחליפה הנמוכה, רק 5 דקות מתוך ה-8 הן מעל 5 מעלות, והלוויין נשאר רחוק לכל אורכה. כדי לראות את זה, נפרוש את החליפה על ציר זמן.</p>
@@ -2088,7 +2088,7 @@ main:focus{outline:none}
 <p>נשארה השאלה שפתחה את הפרק: כמה פעמים ביום? כדי לענות מחברים את שני החלקים שבנינו. העקבה זזה מערבה כ-23 מעלות בכל הקפה, ותחום התקשורת הוא עיגול קבוע סביב התחנה. חליפה מתרחשת בכל פעם שהעקבה חוצה את העיגול.</p>
 <p>לפני שנסתכל על יממה שלמה, עוד ניחוש אחד. רוב האנשים טועים בו, ויש סיבה טובה לכך.</p>
 <div class="check guess" data-q="q-t4-p2"></div>
-<figure class="sim" data-sim="t4-series" data-locked-by="q-t4-p2"><figcaption>יממה שלמה מעל תחנה אחת. על המפה, קטעי העקבה שבתוך תחום התקשורת מודגשים בירוק. מתחתיה, אותן חליפות על ציר של 24 שעות.</figcaption></figure>
+<figure class="sim" data-sim="t4-series" data-locked-by="q-t4-p2"><figcaption>יממה שלמה מעל תחנה אחת. על המפה, קטעי העקבה שבתוך תחום התקשורת מודגשים בירוק. בגרף, אותן חליפות על ציר של 24 שעות.</figcaption></figure>
 <p>התחילו ממצב הפתיחה: תחנת החלל מעל תחנה בקו רוחב 32 מעלות. על ציר הזמן רואים שהחליפות לא מפוזרות באופן אחיד. הן באות בקבוצות של שתיים או שלוש, בהקפות רצופות. קבוצה כזאת נקראת <span class="term" data-term="series">סדרת חליפות</span>. הסיבה נראית על המפה: התחום רחב מספיק כדי ששתיים או שלוש עקבות סמוכות יחצו אותו, אבל העקבה שאחריהן כבר נופלת מערבה ממנו.</p>
 <p>בתוך סדרה מפרידה בין החליפות <span class="term" data-term="silence-short-long">דממה קצרה</span> של הקפה אחת, כשעה וחצי. בין סדרה לסדרה מפרידה דממה ארוכה של שעות רבות, לפעמים יותר מחצי יממה. בדרך כלל יש שתי סדרות ביממה: אחת כשהלוויין חוצה את האזור בדרכו צפונה, ואחת כשהוא חוצה אותו בדרכו דרומה. בסך הכול התחנה רואה את תחנת החלל חמש פעמים ביממה בממוצע, לכ-33 דקות במצטבר. אלה 2.3 אחוזים מהיממה.</p>
 <p>מה משנה את המספר הזה? שלושה דברים, ואפשר לבדוק את כולם בהדגמה:</p>
@@ -2710,11 +2710,13 @@ window.Campus = (function () {
      this moment, which speaks once a hand has touched the figure. On a narrow box beside the reading: one line, the control that
      the text asks for (data-ctl on the figure, the name on it: a slider, or a choice or a button, and then the buttons stand in
      the line), else the first slider, or the buttons when there is no slider; a slider that the text moves takes its place; and
-     a button that opens the figure on the whole screen with everything it has. What the drawing simplifies waits behind a small button at the end of the last line. Where
-     that sentence stands there is also the caption of the figure (dk-cap): which of the two is seen, and when, is in EMBED_CSS. */
+     a button that opens the figure on the whole screen with everything it has. A drawing that is an exercise of its own, the sandbox
+     of a mission, needs all of them at once (data-ctl="*"): there the line is that button alone, with its words on it. What the
+     drawing simplifies waits behind a small button at the end of the last line. Where that sentence stands there is also the
+     caption of the figure (dk-cap): which of the two is seen, and when, is in EMBED_CSS. */
   function deck(fig, api) {
     var c = fig.querySelector('.sim-controls'), stage = fig.querySelector('.sim-stage'); if (!c || !stage) return;
-    var ctls = $$('.ctl', c), note = $$('.sim-note', c), say = $$('.sim-readout', c), row = el('div', { class: 'dk-row' }), slide = el('div', { class: 'dk-slide' }), cap = fig.querySelector('figcaption'), ask = fig.dataset.ctl, first = 0, line = null;
+    var ctls = $$('.ctl', c), note = $$('.sim-note', c), say = $$('.sim-readout', c), row = el('div', { class: 'dk-row' }), slide = el('div', { class: 'dk-slide' }), cap = fig.querySelector('figcaption'), ask = fig.dataset.ctl, all = ask === '*', first = 0, line = null;
     function words() { return el('div', { class: 'dk-cap', html: cap.innerHTML }); }
     var rest = [].slice.call(c.children).filter(function (n) { return ctls.indexOf(n) < 0 && note.indexOf(n) < 0 && say.indexOf(n) < 0; });
     ctls.forEach(function (x) { slide.appendChild(x); });
@@ -2724,7 +2726,7 @@ window.Campus = (function () {
     function pick(i) {
       if (i == null) i = first;
       var x = i < 0 ? row : slide, y = i < 0 ? slide : row; if (api) api.rec.at = i;
-      if (line && x.parentNode !== line) { c.insertBefore(y, i < 0 ? line : line.nextSibling); line.insertBefore(x, line.firstChild); x._back = true; }
+      if (line && !all && x.parentNode !== line) { c.insertBefore(y, i < 0 ? line : line.nextSibling); line.insertBefore(x, line.firstChild); x._back = true; }
       if (i < 0) return;
       ctls.forEach(function (x, k) { x.classList.toggle('on', k === i); }); if (names) [].forEach.call(names.children, function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
     }
@@ -2747,10 +2749,10 @@ window.Campus = (function () {
     if (bar.firstChild) c.appendChild(bar);
     fig.classList.add(ctls.length > 1 ? 'dk-many' : ctls.length ? 'dk-one' : rest.length ? 'dk-btns' : 'dk-none');
     if (ctls.length || rest.length) {
-      var open = el('button', { type: 'button', class: 'dk-open', 'aria-label': 'לפתוח את ההדגמה על כל המסך' });
-      open.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg>';
+      var open = el('button', { type: 'button', class: all ? 'dk-open dk-all' : 'dk-open', 'aria-label': all ? null : 'לפתוח את ההדגמה על כל המסך' });
+      open.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg>' + (all ? '<span>לפתוח את ארגז החול</span>' : '');
       open.addEventListener('click', function () { if (fig._open) fig._open(); });
-      line = el('div', { class: 'dk-line' }); c.insertBefore(line, ctls.length ? slide : row); line.appendChild(ctls.length ? slide : row); line.appendChild(open);
+      line = el('div', { class: all ? 'dk-line all' : 'dk-line' }); c.insertBefore(line, ctls.length ? slide : row); if (!all) line.appendChild(ctls.length ? slide : row); line.appendChild(open);
       if (ctls.length) pick(null);
       if (first < 0 && api && ctls.length) api.rec.led = function () { return $$('[aria-pressed=true]', row).map(function (b) { return b.textContent; }).join(); };      /* its buttons are what the text asks for: which of them are pressed */
     }
@@ -5599,7 +5601,7 @@ window.ApolloKitLand = [
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, delta = dist.value / K.RE, s = RATE * time.value * 60, n;
       var lx = mid(), ly = h * 0.53, rH = Math.min(w * 0.23, h * 0.42), Rg = rH / Math.sin(L0);
-      var rx = w * (w < 520 ? 0.752 : 0.76), ry = h * 0.53, rs = Math.min(w * (w < 520 ? 0.165 : 0.19), h * 0.38);
+      var rx = w * (w < 520 ? 0.752 : 0.76), ry = h * 0.53, rs = Math.min(w * (w < 520 ? 0.155 : 0.19), h * 0.38);
       ctx.clearRect(0, 0, w, h);
       K.text(ctx, 'מבט מלמעלה על התחנה', lx, 12, C.muted, F.sm, 'center', true);
       K.text(ctx, 'השמיים של התחנה', rx, 12, C.muted, F.sm, 'center', true);
@@ -5676,7 +5678,7 @@ window.ApolloKitLand = [
       for (v = -SPAN; v <= SPAN; v += 2) K.text(ctx, (v > 0 ? '+' : '') + v, X(v), yd + 12, C.muted, '600 12px "Handjet", monospace', 'center');
       K.tag(ctx, 'זווית הגבהה', x1 - 4, ya + 11, C.text, 'right', w);
       K.tag(ctx, 'טווח, ק"מ', x1 - 4, yd - 11, C.text, 'right', w);      /* the range grows towards both ends: the free corner is the lower one */
-      K.text(ctx, 'דקות', x0 - 6, yd + 12, C.muted, F.sm, 'right', true);
+      K.text(ctx, 'דקות', X(0) - 8, yd + 12, C.muted, F.sm, 'right', true);      /* the unit is read with the zero: "0 דקות" */
       /* the zenith pass for comparison, then the chosen pass */
       curve(0, YE, elv, WHITE, 1.5, [5, 4]); curve(0, YR, rng, WHITE, 1.5, [5, 4]);
       curve(delta, YE, elv, C.b, 3); curve(delta, YR, rng, C.b, 3);

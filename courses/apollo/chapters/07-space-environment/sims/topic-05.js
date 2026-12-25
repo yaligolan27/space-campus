@@ -347,7 +347,7 @@
     var sr = api.slider({ label: 'קצב הפגיעות', min: 0.1, max: 20, step: 0.1, value: 1, log: true, unit: 'בשנייה', digits: 1, onInput: function (x) { rate = x; } });
     var te = api.toggle({ label: 'תיקון שגיאות', value: false, onChange: function (x) { edac = x; } });
     var ss = api.slider({ label: 'מרווח בין סריקות', min: 0.5, max: 10, step: 0.5, value: 2, unit: 'שניות', digits: 1, onInput: function (x) { every = x; } });
-    api.button('נקה את הזיכרון', function () { clear(); });
+    api.button('נקו את הזיכרון', function () { clear(); });
     var out = api.readout();
     api.note('זיכרון של 24 מילים, 16 ביט בכל מילה. כל פגיעה הופכת ביט אחד. הקוד לתיקון שגיאות מתקן שגיאה אחת במילה ומזהה שתיים. הקצב כאן מוגדל מאוד כדי שיהיה מה לראות; הקצב האמיתי תלוי ברכיב, במסלול ובמזג האוויר בחלל.');
     api.onState(function (s) { if (s.r != null) sr.set(s.r); if (s.edac != null) te.set(s.edac); if (s.s != null) ss.set(s.s); clear(); });

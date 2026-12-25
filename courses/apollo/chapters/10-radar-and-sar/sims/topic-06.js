@@ -290,7 +290,7 @@
       render();
       ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(off, L.mx, L.my, L.ms, L.ms); ctx.restore();
       ctx.save(); ctx.strokeStyle = C.line; ctx.strokeRect(L.mx + 0.5, L.my + 0.5, L.ms, L.ms); ctx.restore();
-      K.text(ctx, 'מפה אינטרפרומטרית, ' + MAP_KM + ' על ' + MAP_KM + ' ק"מ', L.mx + L.ms, L.my - 12, C.text, K.SMALL, 'right', true);
+      K.text(ctx, 'מפה אינטרפרומטרית' + (L.mx + L.ms > 205 ? ', ' + MAP_KM + ' על ' + MAP_KM + ' ק"מ' : ''), L.mx + L.ms, L.my - 12, C.text, K.SMALL, 'right', true);
       if (veg.value) K.tag(ctx, 'יער', L.mx + L.ms * 0.86, L.my + L.ms - 18, C.c, K.SMALL, 'center', true);
       /* scale bar and the colour legend under the map */
       var sb = L.ms * 10 / MAP_KM, sy = L.my + L.ms + 14;

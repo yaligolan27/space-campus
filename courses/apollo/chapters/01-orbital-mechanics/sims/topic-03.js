@@ -300,7 +300,7 @@
     }
     var sl = api.slider({ label: 'מהירות הירי', min: 0, max: V_MAX, step: 0.01, value: 5, unit: 'ק"מ/ש\'', digits: 2, onInput: fire });
     api.button('מהירות מעגלית', function () { sl.set(7.66); });
-    api.button('ירה שוב', function () { t = 0; });
+    api.button('ירו שוב', function () { t = 0; });
     var out = api.readout();
     api.note('קנה המידה אמיתי: ההר בגובה 420 ק"מ, כגובה תחנת החלל. אין הר כזה במציאות, ובהדמיה אין אוויר. הנקודות על הקרקע מסמנות נחיתות קודמות.');
     api.onState(function (s) { if (s.v != null) sl.set(s.v); });

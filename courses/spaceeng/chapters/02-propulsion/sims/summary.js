@@ -31,9 +31,9 @@
       ctx.clearRect(0, 0, w, h);
       /* the card */
       /* phone: the card on top, and the four choices under it with the name and the bar on one line */
-      var row = nar ? Math.min(20, h * 0.066) : 0, cx0 = nar ? 6 : w * 0.36, cw = nar ? w - 12 : w * 0.64 - 12, cy0 = nar ? 4 : 8, ch = nar ? h - 4 * row - 32 : h - 16;
+      var row = nar ? Math.min(20, h * 0.066) : 0, cx0 = nar ? 6 : w * 0.36, cw = nar ? w - 12 : w * 0.64 - 12, ch = nar ? h - 4 * row - 32 : Math.min(h - 16, 330), cy0 = nar ? 4 : (h - ch) / 2;
       H.round(ctx, cx0, cy0, cw, ch, 12, C.panel || C.bg2, C.line, 1.5);
-      var lh = nar ? Math.min(25, (ch - 24) / 7.4) : 25, x = cx0 + cw - 14, y = cy0 + (nar ? 16 : 24);
+      var lh = nar ? Math.min(34, (ch - 24) / 7.4) : Math.min(37, (ch - 44) / 7.2), x = cx0 + cw - 14, y = cy0 + (nar ? 16 : 24);
       K.text(ctx, 'כרטיס הנעה: לוויין צילום, 700 ק"מ, 7 שנים', x, y, C.you, K.LABEL, 'right', true); y += lh + (nar ? 0 : 4);
       var rows = [
         ['תקציב Δv עם מרווח', K.fmt(r.dv, 0) + ' מ/ש'],
@@ -50,7 +50,7 @@
         y += lh;
       });
       /* the four choices side by side: propellant mass */
-      var bx = nar ? 14 : 14, bw = nar ? w - 28 : w * 0.36 - 28, by = nar ? cy0 + ch + 28 : 30, rh = nar ? row : (h - 70) / SAT.length, max = 0;
+      var bx = nar ? 14 : 14, bw = nar ? w - 28 : w * 0.36 - 28, by = nar ? cy0 + ch + 28 : cy0 + 38, rh = nar ? row : (ch - 54) / SAT.length, max = 0;
       K.text(ctx, 'דלק לאותו תקציב', bx + bw, by - 14, C.muted, K.SMALL, 'right', true);
       var all = SAT.map(function (s, k2) { var q = card(k2); max = Math.max(max, q.prop); return q; });
       all.forEach(function (q, k2) {

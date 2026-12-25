@@ -1170,6 +1170,10 @@ html.fill .dk-i,html.fill .dk-open{position:relative;flex:none;width:44px;height
 html.fill .dk-i{display:grid;margin-inline-start:auto;font:600 15px/1 "Rubik",sans-serif}
 html.fill .dk-i::before{content:"";position:absolute;inset:9px;border:1.5px solid currentColor;border-radius:50%;opacity:.7}
 html.fill .dk-open svg{width:22px;height:22px}
+/* the sandbox of a mission (data-ctl="*"): where there is no room for all its controls, one button with words opens it with all of them */
+html.fill .dk-line.all{display:none}
+html.fill .dk-open.dk-all{flex:1 1 0;max-width:420px;margin-inline:auto;width:auto;grid-auto-flow:column;justify-content:center;gap:10px;padding:0 16px;color:var(--text);font:600 16px/1.2 "Rubik",sans-serif;isolation:isolate}
+html.fill .dk-all::before{content:"";position:absolute;inset:2px 0;z-index:-1;border-radius:99px;background:var(--panel-3);box-shadow:inset 0 0 0 1px var(--hair)}
 html.fill .dk-note{position:absolute;inset-inline:12px;inset-block-end:8px;z-index:3;background:rgba(10,14,30,.94);border-radius:14px;padding:12px 16px}
 html.fill .dk-note[hidden]{display:none}
 html.fill .dk-note .sim-note{color:var(--text);font-size:14px;line-height:1.55}
@@ -1210,6 +1214,7 @@ html.stage figure.sim:has(.sim-controls :is(input,.sim-btn)) :is(.grab-hint,.orb
   /* beside the reading: one line */
   html.fill:not(.full) .sim-controls{padding-top:4px}
   html.fill:not(.full) .dk-open{display:grid}
+  html.fill:not(.full) .dk-line.all{display:flex;padding-inline-end:10px}      /* as far from the one side as from the other */
   html.fill:not(.full) .dk-bar,html.fill:not(.full) :is(.dk-line~.dk-row,.sim-controls>.dk-slide),html.fill:not(.full) .ctl:not(.on){display:none}
   html.fill:not(.full) .dk-line>.dk-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   html.fill:not(.full) .dk-line>.dk-row>*{flex:none}
@@ -1238,6 +1243,7 @@ html.stage figure.sim:has(.sim-controls :is(input,.sim-btn)) :is(.grab-hint,.orb
 @media(min-width:481px) and (max-height:330px){
   html.stage:not(.full) .sim-controls{padding:4px 6px 0}
   html.stage:not(.full) .dk-open{display:grid}
+  html.stage:not(.full) .dk-line.all{display:flex}
   html.stage:not(.full) .dk-bar,html.stage:not(.full) :is(.dk-line~.dk-row,.sim-controls>.dk-slide),html.stage:not(.full) .ctl:not(.on){display:none}
   html.stage:not(.full) .dk-line>.dk-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   html.stage:not(.full) .dk-line>.dk-row>*{flex:none}
@@ -1338,15 +1344,17 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
   if (gl) document.documentElement.className = 'gl gl-' + gl[1] + (/[?&]day(&|$)/.test(location.search) ? ' day' : '');
   function post(m) { try { if (window.parent !== window) window.parent.postMessage(m, '*'); } catch (e) {} }
   function mode(n) { return new RegExp('[?&]' + n + '(=|&|$)').test(location.search); }
-  /* words that stand at the very edge of a drawing move in by the few pixels that would have been cut off them. Words that follow
-     something out of the picture leave with it: the further out, the weaker the pull, so nothing jumps */
-  var pen = CanvasRenderingContext2D.prototype, write = pen.fillText, root = document.documentElement;
+  /* words that stand at the very edge of a drawing move in by the few pixels that would have been cut off them, and a little more (SIDE): on a
+     phone the side of the drawing is the side of the screen. Words that follow something out of the picture leave with it: the further out, the
+     weaker the pull, so nothing jumps */
+  var pen = CanvasRenderingContext2D.prototype, write = pen.fillText, root = document.documentElement, SIDE = 5;
   function pull(out, most) { return out <= 0 ? 0 : out <= most ? out : Math.max(0, 2 * most - out); }
   pen.fillText = function (s, x, y, most) {
     var T = this.getTransform(), m, X, Y, was = this.fillStyle, now = was, paper = false;
     if (!T.b && !T.c && T.a > 0 && T.d > 0) {
       m = this.measureText(s); X = x + T.e / T.a; Y = y + T.f / T.d;
-      var a = pull(m.actualBoundingBoxLeft - X, 24), z = pull(X + m.actualBoundingBoxRight - this.canvas.width / T.a, 24);
+      var l = m.actualBoundingBoxLeft - X, r = X + m.actualBoundingBoxRight - this.canvas.width / T.a, air = this.canvas.isConnected ? Math.min(SIDE, Math.max(0, -(l + r) / 2)) : 0;
+      var a = pull(l + air, 24 + air), z = pull(r + air, 24 + air);
       if (!a || !z) x += a - z;
       y += pull(m.actualBoundingBoxAscent - Y, 16) || -pull(Y + m.actualBoundingBoxDescent - this.canvas.height / T.d, 8);
     }

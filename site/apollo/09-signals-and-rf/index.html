@@ -2046,7 +2046,7 @@ main:focus{outline:none}
 <h3 id="t4-s1">כל אות הוא סכום של סינוסים</h3>
 <p>לחיצה על קליד בפסנתר נותנת צליל שקרוב לסינוס, בתדירות אחת. אקורד של שלושה קלידים הוא שלושה סינוסים שמתחברים, נקודה בנקודה, לצורה מסובכת יותר. זה לא נכון רק לצלילים: בתחילת המאה ה-19 הציע המתמטיקאי ז'וזף פורייה שכמעט כל אות אפשר לבנות כסכום של סינוסים, כל אחד בתדירות, באמפליטודה ובפאזה משלו. אפילו אות שאין בו שום דבר עגול.</p>
 <p>בהדגמה, הסינוסים הם 200 הרץ ופי 2, 3 ועד 10 ממנו, וגובה כל עמודה הוא האמפליטודה של רכיב אחד. התחילו מ<a class="sim-set" data-sim="t4-sines" data-state='{"shape":"one","n":1}'>צליל אחד</a>: סינוס, ועמודה אחת. עברו ל<a class="sim-set" data-sim="t4-sines" data-state='{"shape":"square","n":1}'>גל ריבועי עם רכיב אחד</a>, והוסיפו רכיבים בעזרת המחוון.</p>
-<figure class="sim" data-sim="t4-sines"><figcaption>למעלה: הסכום של הסינוסים (כחול) לאורך שני מחזורים. למטה: עמודה לכל סינוס, בתדר שלו. גררו את ראשי העמודות, או בחרו צורה מוכנה.</figcaption></figure>
+<figure class="sim" data-sim="t4-sines"><figcaption>למעלה: הסכום של הסינוסים (כחול) לאורך שני מחזורים. למטה: עמודה לכל סינוס, בתדר שלו. גררו את ראשי העמודות.</figcaption></figure>
 <p>הגל הריבועי בנוי מ-200 הרץ, ועוד שליש בגובה ב-600, חמישית ב-1,000, שביעית ב-1,400, וכן הלאה: רק כפולות אי-זוגיות, וכל אחת חלשה מקודמתה. כל רכיב נוסף מחדד את הפינות, ועם <a class="sim-set" data-sim="t4-sines" data-state='{"shape":"square","n":10}'>עשרה רכיבים</a> הצורה כבר קרובה לריבוע. הפינות החדות הן בדיוק המקום שבו האות משתנה מהר, ושינוי מהיר דורש תדרים גבוהים. גל <a class="sim-set" data-sim="t4-sines" data-state='{"shape":"saw","n":10}'>שן מסור</a> משתמש בכל הכפולות, הזוגיות והאי-זוגיות. הכפולות של התדר הבסיסי נקראות <b>הרמוניות</b>, והפירוק של אות לסינוסים נקרא על שמו של פורייה: <span class="term" data-term="fourier">התמרת פורייה</span>.</p>
 <div class="check" data-q="q-t4-c1"></div>
 <details class="deep"><summary>העמקה: התמרת פורייה בנוסחה</summary>
@@ -2133,7 +2133,7 @@ main:focus{outline:none}
 
 <h3 id="t5-s3">איזו תבנית? קודים שדומים רק לעצמם</h3>
 <p>למה קוד מוזר של פלוסים ומינוסים, ולא סינוס פשוט? בוא נשווה.</p>
-<figure class="sim" data-sim="t5-codes"><figcaption>למעלה: האות שהתקבל, עם רעש קטן, והמקום של העותק המוסתר. למטה: הקורלציה בכל הזזה; הקו המקווקו מסמן את העיכוב האמיתי. גררו את העותק כדי להזיז אותו.</figcaption></figure>
+<figure class="sim" data-sim="t5-codes" data-ctl="רעש חדש"><figcaption>למעלה: האות שהתקבל, עם רעש קטן, והמקום של העותק המוסתר. למטה: הקורלציה בכל הזזה; הקו המקווקו מסמן את העיכוב האמיתי. גררו את העותק כדי להזיז אותו.</figcaption></figure>
 <p>עם <a class="sim-set" data-sim="t5-codes" data-state='{"mode":"sine","d":40}'>תבנית של סינוס</a> הקורלציה מלאה שיאים: סינוס דומה לעצמו אחרי כל מחזור, ולכן גם הזזה של מחזור שלם נותנת סכום גבוה. השיאים השכנים כמעט בגובה של הנכון, ומעט רעש מספיק כדי שהגבוה ביותר יהיה במחזור הלא נכון. לחצו על "רעש חדש" כמה פעמים וראו אותו קופץ. עם <a class="sim-set" data-sim="t5-codes" data-state='{"mode":"code","d":40}'>תבנית של קוד</a> יש שיא אחד, חד, וכל השאר נמוך.</p>
 <p>קוד כזה נקרא <span class="term" data-term="pn-code">קוד פסאודו-אקראי</span> (Pseudo-random code). הוא נראה אקראי, ולכן לא דומה לעצמו בשום הזזה אחרת. אבל הוא לא באמת אקראי: מעגל פשוט של כמה תאי זיכרון, שמזיז ביטים ומחבר אותם, מייצר אותו שוב ושוב בדיוק באותו סדר. כך המשדר והמקלט מייצרים את אותו קוד בלי לתאם מראש שום דבר מלבד הכלל.</p>
 <p>ויש בונוס. קודים שונים כמעט לא דומים זה לזה. <a class="sim-set" data-sim="t5-codes" data-state='{"mode":"two","d":40,"d2":75}'>בשני קודים</a>, שני משדרים שולחים באותו תדר ובאותו זמן, והאות שהתקבל הוא הסכום שלהם. הקורלציה עם כל קוד מוצאת רק את המשדר שלו. כל לווייני GPS משדרים כך ב-1,575.42 מגה-הרץ בו זמנית, כל אחד בקוד משלו, והמקלט מחפש את הקודים שלהם אחד אחרי השני.</p>
@@ -2746,11 +2746,13 @@ window.Campus = (function () {
      this moment, which speaks once a hand has touched the figure. On a narrow box beside the reading: one line, the control that
      the text asks for (data-ctl on the figure, the name on it: a slider, or a choice or a button, and then the buttons stand in
      the line), else the first slider, or the buttons when there is no slider; a slider that the text moves takes its place; and
-     a button that opens the figure on the whole screen with everything it has. What the drawing simplifies waits behind a small button at the end of the last line. Where
-     that sentence stands there is also the caption of the figure (dk-cap): which of the two is seen, and when, is in EMBED_CSS. */
+     a button that opens the figure on the whole screen with everything it has. A drawing that is an exercise of its own, the sandbox
+     of a mission, needs all of them at once (data-ctl="*"): there the line is that button alone, with its words on it. What the
+     drawing simplifies waits behind a small button at the end of the last line. Where that sentence stands there is also the
+     caption of the figure (dk-cap): which of the two is seen, and when, is in EMBED_CSS. */
   function deck(fig, api) {
     var c = fig.querySelector('.sim-controls'), stage = fig.querySelector('.sim-stage'); if (!c || !stage) return;
-    var ctls = $$('.ctl', c), note = $$('.sim-note', c), say = $$('.sim-readout', c), row = el('div', { class: 'dk-row' }), slide = el('div', { class: 'dk-slide' }), cap = fig.querySelector('figcaption'), ask = fig.dataset.ctl, first = 0, line = null;
+    var ctls = $$('.ctl', c), note = $$('.sim-note', c), say = $$('.sim-readout', c), row = el('div', { class: 'dk-row' }), slide = el('div', { class: 'dk-slide' }), cap = fig.querySelector('figcaption'), ask = fig.dataset.ctl, all = ask === '*', first = 0, line = null;
     function words() { return el('div', { class: 'dk-cap', html: cap.innerHTML }); }
     var rest = [].slice.call(c.children).filter(function (n) { return ctls.indexOf(n) < 0 && note.indexOf(n) < 0 && say.indexOf(n) < 0; });
     ctls.forEach(function (x) { slide.appendChild(x); });
@@ -2760,7 +2762,7 @@ window.Campus = (function () {
     function pick(i) {
       if (i == null) i = first;
       var x = i < 0 ? row : slide, y = i < 0 ? slide : row; if (api) api.rec.at = i;
-      if (line && x.parentNode !== line) { c.insertBefore(y, i < 0 ? line : line.nextSibling); line.insertBefore(x, line.firstChild); x._back = true; }
+      if (line && !all && x.parentNode !== line) { c.insertBefore(y, i < 0 ? line : line.nextSibling); line.insertBefore(x, line.firstChild); x._back = true; }
       if (i < 0) return;
       ctls.forEach(function (x, k) { x.classList.toggle('on', k === i); }); if (names) [].forEach.call(names.children, function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
     }
@@ -2783,10 +2785,10 @@ window.Campus = (function () {
     if (bar.firstChild) c.appendChild(bar);
     fig.classList.add(ctls.length > 1 ? 'dk-many' : ctls.length ? 'dk-one' : rest.length ? 'dk-btns' : 'dk-none');
     if (ctls.length || rest.length) {
-      var open = el('button', { type: 'button', class: 'dk-open', 'aria-label': 'לפתוח את ההדגמה על כל המסך' });
-      open.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg>';
+      var open = el('button', { type: 'button', class: all ? 'dk-open dk-all' : 'dk-open', 'aria-label': all ? null : 'לפתוח את ההדגמה על כל המסך' });
+      open.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg>' + (all ? '<span>לפתוח את ארגז החול</span>' : '');
       open.addEventListener('click', function () { if (fig._open) fig._open(); });
-      line = el('div', { class: 'dk-line' }); c.insertBefore(line, ctls.length ? slide : row); line.appendChild(ctls.length ? slide : row); line.appendChild(open);
+      line = el('div', { class: all ? 'dk-line all' : 'dk-line' }); c.insertBefore(line, ctls.length ? slide : row); if (!all) line.appendChild(ctls.length ? slide : row); line.appendChild(open);
       if (ctls.length) pick(null);
       if (first < 0 && api && ctls.length) api.rec.led = function () { return $$('[aria-pressed=true]', row).map(function (b) { return b.textContent; }).join(); };      /* its buttons are what the text asks for: which of them are pressed */
     }
@@ -5791,7 +5793,7 @@ window.ApolloKitLand = [
     var C = api.colors, N = K.narrow(), cv = api.canvas(N ? 1.3 : 0.72), seen = new Uint8Array(SHIFTS), cache = null;
     var sh = api.slider({ label: 'הזזה', min: 0, max: SHIFTS - 1, step: 1, value: 0, unit: 'דגימות', digits: 0 });
     var nz = api.toggle({ label: 'עם רעש', value: false });
-    api.button('הראה את כל ההזזות', function () { seen.fill(1); });
+    api.button('הראו את כל ההזזות', function () { seen.fill(1); });
     var out = api.readout();
     api.note('התבנית היא קוד של 31 ביטים, פלוס ומינוס 1. האות שהתקבל: 128 דגימות, ובמקום כלשהו בתוכו עותק של הקוד. בכל הזזה כופלים כל ביט בתבנית בדגימה שמתחתיו, ומחברים את 31 המכפלות.');
     api.onState(function (s) { if (s.noise != null) nz.set(!!s.noise); if (s.s != null) sh.set(s.s); });
@@ -6046,7 +6048,7 @@ window.ApolloKitLand = [
         K.line(ctx, px, top + 2 * hr, px, g.Y(0.85), col, 2.5);
         K.line(ctx, px, g.Y(0.85), px - 0.18 * g.pxm, g.gy, col, 2.5); K.line(ctx, px, g.Y(0.85), px + 0.18 * g.pxm, g.gy, col, 2.5);
         K.line(ctx, px, g.Y(1.4), px - 0.22 * g.pxm, g.Y(0.95), col, 2.5); K.line(ctx, px, g.Y(1.4), px + 0.22 * g.pxm, g.Y(0.95), col, 2.5);
-        if (g.w < 520) K.text(ctx, '1.75 מ\'', px - 0.3 * g.pxm, g.Y(0.5), C.muted, K.SMALL, 'right', true); else K.text(ctx, '1.75 מ\'', px + 0.3 * g.pxm, g.Y(0.5), C.muted, K.SMALL, 'left', true);
+        if (g.w < 900) K.text(ctx, '1.75 מ\'', px - 0.3 * g.pxm, g.Y(0.5), C.muted, K.SMALL, 'right', true); else K.text(ctx, '1.75 מ\'', px + 0.3 * g.pxm, g.Y(0.5), C.muted, K.SMALL, 'left', true);
       }
       /* the axis of travel */
       var x0 = g.X(g.xa), x1 = g.X(SCENE_M - 0.2);
