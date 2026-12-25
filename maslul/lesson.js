@@ -32,7 +32,7 @@
   }
   function open(app, K) {
     var esc = K.esc, ic = K.ic, pk = K.pk, ch = K.ch, D = K.data;
-    var mq = matchMedia(STACK), at = null, ps = [], els = [], marked = {}, cur = -1, t0 = Date.now(), gone = false, later = [];
+    var mq = matchMedia(STACK), phone = matchMedia('(max-width:620px)'), at = null, ps = [], els = [], marked = {}, cur = -1, t0 = Date.now(), gone = false, later = [];
     var checks = {}, vids = {}, asked = {};
     (pk.sections || []).forEach(function (x) { if (x.check) checks[x.id] = x.check; });
     (pk.videos || []).forEach(function (v) { vids[v.id] = v; });
@@ -79,7 +79,7 @@
     function onPaper() { return document.documentElement.getAttribute('data-theme') === 'light' && calm(); }
     /* cap: beside a text that is read, a simulation has its caption under it. free: it has a margin on both its sides, and the pictures in it have the
        corners of the photographs of the page; above the words of a phone it goes from side to side of the screen */
-    function where() { return { day: onPaper(), cap: calm(), free: calm() && !(above() && window.innerWidth <= 620) }; }
+    function where() { return { day: onPaper(), cap: calm(), free: calm() && !(above() && phone.matches) }; }
     function tint() { post(where()); F.forEach(function (f) { post(where(), f.fr); }); }
 
     /* ---------- the stage: which simulation is seen, and in what state ---------- */
@@ -777,8 +777,9 @@
     var R = { h: 0, bar: 0, top: 0, room: 1, fade: 1, line: 0 }, G = null, T = {}, V = { y: 0, t: 0, v: 0 }, ticking = false;
     var BARE = /^(quiz|score|exam|map|plan)$/;      /* on a phone these have the whole height, with no picture above them (.alone in reading.css), and so has a step with no picture of its own: beside() */
     var TEXT = /^(say|list|table|work|note|think|more|try)$/;      /* what is read as one text: these passages follow each other as paragraphs do, and everything else opens something new and has air above it */
+    function tall() { var h = roll.clientHeight; if (h !== R.h) page.style.setProperty('--h', (R.h = h) + 'px'); }      /* told before the words are in the page: when it changes after them, all of it is worked out again */
     function measure() {
-      var y = roll.scrollTop, base = art() && col.querySelector('.les-fig>div'); R.h = roll.clientHeight; page.style.setProperty('--h', R.h + 'px'); page.classList.toggle('brief', !!base && tight(base));
+      var y = roll.scrollTop, base = art() && col.querySelector('.les-fig>div'); tall(); page.classList.toggle('brief', !!base && tight(base));
       R.eye = above() ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lw')) || 0 : 0;
       R.bar = topEl.offsetHeight; R.top = above() ? front.offsetHeight : R.bar;
       R.film = calm() && ps[0] && ps[0].k === 'film' ? els[0].querySelector('.les-v').getBoundingClientRect().bottom - roll.getBoundingClientRect().top + y : 0;      /* a page that is read: where its film ends. On a phone its picture stands under the film, and rolls up with it (--fo) */
@@ -1100,8 +1101,8 @@
     function go(key, n) {
       var b; tocOpen(false); viewOpen(false); K.closeWords(); unword(); full(false, null, true);
       if (at && at.key === key) { glide(first1(n || 0)); return; }
-      halt(); W = null; b = build(key); $('.les-down span').textContent = b.ps[0].k === 'film' && key !== 'open' && key !== 'sum' ? 'לגלול להעמקה' : 'לגלול'; at = { key: key, n: n || 0, segs: b.segs, img: b.img, of: b.of }; ps = b.ps; cur = -1; G = null; ways(); tint();
-      prog.classList.toggle('many', at.segs.length > 9); drawBar(); draw(); drawToc(); roll.scrollTop = 0; measure();
+      halt(); W = null; b = build(key); $('.les-down span').textContent = b.ps[0].k === 'film' && key !== 'open' && key !== 'sum' ? 'לגלול להעמקה' : 'לגלול'; at = { key: key, n: n || 0, segs: b.segs, img: b.img, of: b.of }; ps = b.ps; cur = -1; G = null; col.textContent = ''; ways(); tint();
+      prog.classList.toggle('many', at.segs.length > 9); drawBar(); drawToc(); roll.scrollTop = 0; tall(); draw(); measure(); wideNow = innerWidth;
       b = first1(at.n); if (b) roll.scrollTop = target(b);
       front.style.transition = 'none'; page.classList.remove('leap'); arrive(b, false); paint();
       getComputedStyle(front).opacity; front.style.transition = '';      /* the place beside the words is there with them, it does not come in over them */
@@ -1183,7 +1184,7 @@
       else glide(cur + d);
       return true;
     }
-    var wideNow = innerWidth;
+    var wideNow;
     function onSize() {
       var p = ps[cur], f; if (gone || !at || under()) return;
       if (innerWidth === wideNow) settle();
@@ -1218,7 +1219,6 @@
        the formulas are measured again (fonts.ready is of no use here: it was over before the first formula) */
     function onFonts() { if (gone || !at) return; fits(col); settle(); lid.again(); if (ps[cur] && ps[cur].draw) ps[cur].draw(); }
     if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', onFonts);
-    K.words();
 
     return {
       go: go, word: word, turn: turn, tint: tint,

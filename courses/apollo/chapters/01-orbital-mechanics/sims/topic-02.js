@@ -42,7 +42,7 @@
     ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 1; if (dash) ctx.setLineDash(dash);
     ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
   }
-  function fmt(n, d) { return n.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+  function fmt(n, d) { return Campus.number(n, d); }
   /* a small spacecraft: body with two solar panels */
   function craft(ctx, x, y, s, C) {
     box(ctx, x - s * 1.9, y - s * 0.28, s * 1.2, s * 0.56, 2, C.a + '66', C.a);

@@ -4492,6 +4492,10 @@ window.Campus = (function () {
   /* a drawing says that what stands in this box is one view, though it is drawn piece by piece: the ground under a clear sky, a field of pixels. EMBED_JS puts
      its own in the place of this one, which cuts the corners of the view where the figure stands free, and answers whether it does */
   function scene(ctx, x, y, w, h) { return false; }
+  /* a number as the drawings write it, with d digits after the point: 35,786.5. One writer for every number of digits is kept: a drawing that moves writes many
+     numbers in every frame, and to make a writer costs far more than to use it */
+  var WRITERS = {};
+  function number(n, d) { d = d || 0; return (WRITERS[d] || (WRITERS[d] = new Intl.NumberFormat('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }))).format(n); }
   /* ask(no): asks for a file once, and calls no() when it did not come: the line fell, or the sign-in had just run out. Then it is asked for again after
      2, 6 and 20 seconds, and always when the line is back */
   var LATE = [];
@@ -4522,7 +4526,7 @@ window.Campus = (function () {
   /* dir: the folder of the two photographs. They are sent for when a figure first draws the Earth: most chapters have few of those, or none */
   function photos(dir) { from = dir; }
   function send() {
-    var G = { levels: [], tables: [], balls: [] };
+    var G = { levels: [], discs: [], tables: [], balls: [] };
     function got(name) {
       return function (im) { G[name] = im; if (!G.day || !G.cloud) return; GLOBE = G; allApis.forEach(function (q) { try { q.redraw(); } catch (e) {} }); };
     }
@@ -4535,7 +4539,7 @@ window.Campus = (function () {
     for (i = 0; i < L.length; i++) if (L[i].w === w) return L[i];
     c = sheet(w, w / 2); x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high';
     x.drawImage(GLOBE.day, 0, 0, w, w / 2); x.globalCompositeOperation = 'screen'; x.globalAlpha = 0.82; x.drawImage(GLOBE.cloud, 0, 0, w, w / 2);
-    L.push({ w: w, d: x.getImageData(0, 0, w, w / 2).data }); return L[L.length - 1];
+    L.push({ w: w, d: new Uint32Array(x.getImageData(0, 0, w, w / 2).data.buffer) }); return L[L.length - 1];
   }
   function flatMap() {
     var W = 2048, H = 1024, m = GLOBE.map, y, ice; if (m) return m;
@@ -4545,42 +4549,59 @@ window.Campus = (function () {
     y.fillStyle = ice; y.fillRect(0, H * 0.8, W, H * 0.2);
     m.ground = 'map'; return m;
   }
-  /* For every pixel of a ball of D pixels, tilted to lat0: its row in the picture, its longitude from the middle, and its light. */
-  function ballTable(D, lat0) {
-    var T = GLOBE.tables, i, t;
-    for (i = 0; i < T.length; i++) if (T[i].D === D && T[i].lat0 === lat0) return T[i];
-    var L = level(D), W = L.w, H = W / 2, r = D / 2 - 1, n = 0, max = D * D;
-    var at = new Int32Array(max), row = new Int32Array(max), lon = new Int32Array(max), li = new Uint16Array(max), hz = new Uint8Array(max), al = new Uint8Array(max);
-    var s0 = Math.sin(lat0 * Math.PI / 180), c0 = Math.cos(lat0 * Math.PI / 180), px, py;
-    for (py = 0; py < D; py++) for (px = 0; px < D; px++) {
-      var X = (px + 0.5 - D / 2) / r, Y = (D / 2 - py - 0.5) / r, q = X * X + Y * Y, d = Math.sqrt(q);
-      if (d > 1 + 0.5 / r) continue;
-      if (d > 0.9995) { X *= 0.9995 / d; Y *= 0.9995 / d; q = 0.999; }
-      var Z = Math.sqrt(1 - q), la = Math.asin(Math.max(-1, Math.min(1, Y * c0 + Z * s0))), lo = Math.atan2(X, Z * c0 - Y * s0), far = Math.pow(1 - Z, 3);
-      at[n] = (py * D + px) * 4; row[n] = Math.min(H - 1, Math.floor((0.5 - la / Math.PI) * H)) * W; lon[n] = Math.round((lo / (2 * Math.PI) + 0.5) * W * 256);
-      li[n] = Math.round(256 * (0.5 + 0.42 * Math.pow(Z, 0.5)) * (1 - 0.5 * far)); hz[n] = Math.round(256 * 0.42 * far); al[n] = Math.round(255 * Math.max(0, Math.min(1, (1 - d) * r + 0.5)));
-      n++;
+  /* A ball of D pixels as the eye sees it, however it is turned. The left half is the mirror of the right one, so only the right is worked out:
+     half, how many pixels there are in each row, and for each of them li, its light, and air, what the edge of the ball adds to it (one number for the
+     four bytes of a pixel) */
+  function disc(D) {
+    var T = GLOBE.discs, i; for (i = 0; i < T.length; i++) if (T[i].D === D) return T[i];
+    var r = D / 2 - 1, half = new Int32Array(D), li = new Uint16Array(D * D / 2), air = new Int32Array(D * D / 2), n = 0, py, k, x, y, d, Z, far, hz;
+    for (py = 0; py < D; py++) {
+      for (y = D / 2 - py - 0.5, k = 0; k < D / 2; k++, n++) {
+        x = k + 0.5; d = Math.sqrt(x * x + y * y) / r; if (d > 1 + 0.5 / r) break;
+        Z = Math.sqrt(1 - Math.min(0.999, d * d)); far = (1 - Z) * (1 - Z) * (1 - Z); hz = Math.round(256 * 0.42 * far);
+        li[n] = Math.round(256 * (0.5 + 0.42 * Math.sqrt(Z)) * (1 - 0.5 * far));
+        air[n] = Math.round(255 * Math.max(0, Math.min(1, (1 - d) * r + 0.5))) << 24 | (238 * hz >> 8) << 16 | (172 * hz >> 8) << 8 | 120 * hz >> 8;
+      }
+      half[py] = k;
     }
-    t = { D: D, lat0: lat0, L: L, n: n, at: at, row: row, lon: lon, li: li, hz: hz, al: al };
-    T.push(t); if (T.length > 6) T.shift();
-    return t;
+    T.push({ D: D, r: r, n: n, half: half, li: li, air: air }); if (T.length > 4) T.shift();
+    return T[T.length - 1];
   }
-  function ball(D, lat0, lon0) {
-    var B = GLOBE.balls, i, b;
-    for (i = 0; i < B.length; i++) if (B[i].D === D && B[i].lat0 === lat0 && B[i].lon0 === lon0) { b = B.splice(i, 1)[0]; B.push(b); return b.c; }
-    var t = ballTable(D, lat0), W = t.L.w, mask = W - 1, src = t.L.d, c = sheet(D, D), x = c.getContext('2d'), im = x.createImageData(D, D), out = im.data;
-    var turn = Math.round(((lon0 / 360) % 1 + 1) * W * 256), k, u, f, p, q, o, l, h;
-    c.ground = 'ball';      /* what the page of a simulation asks a picture: what stands on it (EMBED_JS) */
-    for (k = 0; k < t.n; k++) {
-      u = t.lon[k] + turn; f = u & 255; u >>= 8; p = (t.row[k] + (u & mask)) * 4; q = (t.row[k] + ((u + 1) & mask)) * 4; o = t.at[k]; l = t.li[k]; h = t.hz[k];
-      out[o] = ((src[p] * (256 - f) + src[q] * f) * l >> 16) + (120 * h >> 8);
-      out[o + 1] = ((src[p + 1] * (256 - f) + src[q + 1] * f) * l >> 16) + (172 * h >> 8);
-      out[o + 2] = ((src[p + 2] * (256 - f) + src[q + 2] * f) * l >> 16) + (238 * h >> 8);
-      out[o + 3] = t.al[k];
+  /* The same ball tilted to lat0: for every pixel of the right half its row in the picture, and how far it is from the middle, in 256ths of a pixel.
+     The two angles come from polynomials (Abramowitz and Stegun, 4.4.46 and 4.4.49), right to a ten-millionth: with Math.asin and Math.atan2 a globe
+     that is tilted by hand waits three times longer for every picture, and a weak phone shows it */
+  function ballTable(D, lat0) {
+    var T = GLOBE.tables, i; for (i = 0; i < T.length; i++) if (T[i].D === D && T[i].lat0 === lat0) return T[i];
+    var B = disc(D), L = level(D), W = L.w, H = W / 2, row = new Int32Array(B.n), lon = new Int32Array(B.n), n = 0, py, k, e, x, y, X, Y, Z, q, a, v, z, t, u;
+    var one = 1 / B.r, s0 = Math.sin(lat0 * Math.PI / 180), c0 = Math.cos(lat0 * Math.PI / 180), rows = H / Math.PI, cols = W * 128 / Math.PI;
+    for (py = 0; py < D; py++) for (y = (D / 2 - py - 0.5) * one, e = B.half[py], k = 0; k < e; k++, n++) {
+      x = (k + 0.5) * one; q = x * x + y * y; v = q > 0.999 ? 0.9995 / Math.sqrt(q) : 1; X = x * v; Y = y * v; Z = Math.sqrt(1 - Math.min(0.999, q));
+      v = Y * c0 + Z * s0; a = Math.min(1, Math.abs(v));      /* how far from the pole */
+      a = Math.sqrt(1 - a) * (1.5707963050 + a * (-0.2145988016 + a * (0.0889789874 + a * (-0.0501743046 + a * (0.0308918810 + a * (-0.0170881256 + a * (0.0066700901 - a * 0.0012624911)))))));
+      row[n] = Math.min(H - 1, (v < 0 ? Math.PI - a : a) * rows | 0) * W;
+      z = Z * c0 - Y * s0; a = Math.abs(z); t = X > a ? a / X : X / a; u = t * t;      /* how far to the side */
+      t *= 1 + u * (-0.3333314528 + u * (0.1999355085 + u * (-0.1420889944 + u * (0.1065626393 + u * (-0.0752896400 + u * (0.0429096138 + u * (-0.0161657367 + u * 0.0028662257)))))));
+      if (X > a) t = Math.PI / 2 - t; lon[n] = (z < 0 ? Math.PI - t : t) * cols + 0.5 | 0;
     }
-    x.putImageData(im, 0, 0);
-    B.push({ D: D, lat0: lat0, lon0: lon0, c: c }); if (B.length > 10) B.shift();
-    return c;
+    T.push({ D: D, lat0: lat0, L: L, B: B, row: row, lon: lon }); if (T.length > 6) T.shift();
+    return T[T.length - 1];
+  }
+  /* The picture of the ball. A turning one is drawn anew for every frame, so it is written into the oldest of its last ten pictures */
+  function ball(D, lat0, lon0) {
+    var P = GLOBE.balls, i, b;
+    for (i = 0; i < P.length; i++) if (P[i].D === D && P[i].lat0 === lat0 && P[i].lon0 === lon0) { b = P.splice(i, 1)[0]; P.push(b); return b.c; }
+    var t = ballTable(D, lat0), B = t.B, li = B.li, air = B.air, row = t.row, lon = t.lon, src = t.L.d, W = t.L.w, mask = W - 1;
+    var mid = Math.round(((lon0 / 360) % 1 + 1) * W * 256) + W * 128, n = 0, py, a, z, e, l, r, w, k;
+    b = P.length > 9 ? P.shift() : null; if (!b || b.D !== D) { b = { D: D, c: sheet(D, D) }; b.c.ground = 'ball'; }      /* ground: what the page of a simulation asks a picture: what stands on it (EMBED_JS) */
+    if (!B.im) { B.im = b.c.getContext('2d').createImageData(D, D); B.px = new Uint32Array(B.im.data.buffer); }
+    var out = B.px;
+    function dot(u) {      /* the two pixels of the photograph on both sides of the place, mixed, lit, and under the air */
+      var f = u & 255, g = 256 - f, p = src[r + (u >> 8 & mask)], q = src[r + ((u >> 8) + 1 & mask)];
+      return (((p >> 16 & 255) * g + (q >> 16 & 255) * f) * l >> 16 << 16 | ((p >> 8 & 255) * g + (q >> 8 & 255) * f) * l >> 16 << 8 | ((p & 255) * g + (q & 255) * f) * l >> 16) + w;
+    }
+    for (py = 0; py < D; py++) for (a = py * D + D / 2, z = a - 1, e = a + B.half[py]; a < e; a++, z--, n++) { l = li[n]; r = row[n]; w = air[n]; k = lon[n]; out[a] = dot(mid + k); out[z] = dot(mid - k); }
+    b.c.getContext('2d').putImageData(B.im, 0, 0); b.lat0 = lat0; b.lon0 = lon0;
+    P.push(b); return b.c;
   }
   function earth(ctx, cx, cy, R, view) {
     if (!(R >= 13)) return false;      /* smaller than that a photograph is a grey dot */
@@ -4861,7 +4882,7 @@ window.Campus = (function () {
   return {
     sim: function (id, fn) { simDefs[id] = fn; },
     gloss: function (id, fn) { glossDefs[id] = fn; },
-    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, bytes: bytes, insist: insist, scene: scene, free: free, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
+    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, bytes: bytes, insist: insist, number: number, scene: scene, free: free, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
     boot: boot, renderQuestion: renderQuestion, formOf: formOf, keyText: keyText, graded: graded, serverCall: serverCall, serverTrouble: serverTrouble, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }, view: VIEW ? { name: String(VIEW.name || ''), back: String(VIEW.back || ''), at: VIEW.at || '' } : null,
     study: setStudy
   };
@@ -4942,8 +4963,7 @@ window.ApolloKitLand = [
   K.clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
   K.narrow = function () { return !Campus.flat() && (window.innerWidth || 1000) < 560; };   // a phone-width page: a few figures then ask for a taller canvas. Above the text of a lesson the place is low (Campus.flat), and they keep their wide form
   K.wrap = function (l) { return ((l + 180) % 360 + 360) % 360 - 180; };
-  var FMT = {};                /* one for every number of digits: a picture writes many numbers in every frame, and making the writer costs far more than using it */
-  K.fmt = function (n, d) { d = d || 0; return (FMT[d] || (FMT[d] = new Intl.NumberFormat('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }))).format(n); };
+  K.fmt = Campus.number;       /* 35,786.5: d digits after the point */
   /* Duration in words, for readouts: minutes up to three hours, hours and minutes above. */
   K.dur = function (sec) {
     if (sec < 3 * 3600) return K.fmt(sec / 60, 1) + ' דקות';
@@ -5586,7 +5606,7 @@ window.ApolloKitLand = [
   };
 
   /* ---- small drawing helpers ---- */
-  K.fmt = function (n, d) { return n.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
+  K.fmt = function (n, d) { return Campus.number(n, d); };
   /* Duration in words, for readouts: minutes up to three hours, hours and minutes above. */
   K.dur = function (sec) {
     if (sec < 3 * 3600) return K.fmt(sec / 60, 1) + ' דקות';
@@ -5908,7 +5928,7 @@ window.ApolloKitLand = [
   K.clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
   K.narrow = function () { return !Campus.flat() && (window.innerWidth || 1000) < 560; };   // a phone-width page: a few figures then ask for a taller canvas, but not in the low place above the text of a lesson (Campus.flat)
   K.wrap = function (l) { return ((l + 180) % 360 + 360) % 360 - 180; };
-  K.fmt = function (n, d) { return n.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
+  K.fmt = function (n, d) { return Campus.number(n, d); };
   /* Duration in words, for readouts: minutes up to three hours, hours and minutes above. */
   K.dur = function (sec) {
     if (sec < 3 * 3600) return K.fmt(sec / 60, 1) + ' דקות';
@@ -7737,7 +7757,7 @@ window.ApolloCh4Land = [
     ctx.strokeStyle = C.a + '88'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
   }
   function dot(ctx, x, y, r, color) { ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore(); }
-  function fmt(n, d) { return n.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+  function fmt(n, d) { return Campus.number(n, d); }
 
   /* =====================================================================================
      1. Scalar or vector: is a distance enough to find the station?
@@ -7930,7 +7950,7 @@ window.ApolloCh4Land = [
     ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
     ctx.strokeStyle = C.a + '88'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
   }
-  function fmt(n, d) { return n.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+  function fmt(n, d) { return Campus.number(n, d); }
   function rOf(hKm) { return hKm === H_GEO ? R_GEO : R_E + hKm; }        // km from the centre of the Earth
   function gAt(hKm) { return MU / (rOf(hKm) * rOf(hKm)) * 1000; }      // m/s^2 at an altitude in km
 
@@ -8164,7 +8184,7 @@ window.ApolloCh4Land = [
     ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
     ctx.strokeStyle = C.a + '88'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
   }
-  function fmt(n, d) { return n.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+  function fmt(n, d) { return Campus.number(n, d); }
   /* the width a labelled bar needs so that its label (right) and its value (left) never collide */
   function fitBar(ctx, F, bw, label, widest) {
     ctx.save(); ctx.font = F.label; var n = ctx.measureText(label).width; ctx.font = F.num; n += ctx.measureText(widest).width + 14; ctx.restore();
@@ -8365,7 +8385,7 @@ window.ApolloCh4Land = [
   }
   function dot(ctx, x, y, r, color) { ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore(); }
   function ring(ctx, x, y, r, color, w) { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 1.5; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.restore(); }
-  function fmt(n, d) { return n.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+  function fmt(n, d) { return Campus.number(n, d); }
   function fmtT(sec) { return sec < 7200 ? fmt(sec / 60, 1) + ' דקות' : fmt(sec / 3600, 1) + ' שעות'; }
 
   /* ---- orbit helpers ---- */
@@ -8619,7 +8639,7 @@ window.ApolloCh4Land = [
   }
   function dot(ctx, x, y, r, color) { ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore(); }
   function ring(ctx, x, y, r, color, w) { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 1.5; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.restore(); }
-  function fmt(n, d) { return n.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+  function fmt(n, d) { return Campus.number(n, d); }
   function fmtT(sec) { return sec < 7200 ? fmt(sec / 60, 1) + ' דקות' : fmt(sec / 3600, 1) + ' שעות'; }
   /* Readout that touches the page only when its text really changed (the animation redraws every frame). */
   function quiet(out) { var last = null; return function (html) { if (html !== last) { last = html; out.set(html); } }; }
@@ -8906,7 +8926,7 @@ window.ApolloCh4Land = [
     for (k = 0; k < 8; k++) { a = k * Math.PI / 4; rr = k % 2 ? r * 0.38 : r; if (k) ctx.lineTo(x + rr * Math.sin(a), y - rr * Math.cos(a)); else ctx.moveTo(x, y - rr); }
     ctx.closePath(); ctx.fill(); ctx.restore();
   }
-  function fmt(n, d) { return n.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+  function fmt(n, d) { return Campus.number(n, d); }
   function quiet(out) { var last = null; return function (html) { if (html !== last) { last = html; out.set(html); } }; }
 
   /* ---- 3D helpers ---- */
@@ -9236,7 +9256,7 @@ window.ApolloCh4Land = [
     for (k = 0; k < 8; k++) { a = k * Math.PI / 4; rr = k % 2 ? r * 0.38 : r; if (k) ctx.lineTo(x + rr * Math.sin(a), y - rr * Math.cos(a)); else ctx.moveTo(x, y - rr); }
     ctx.closePath(); ctx.fill(); ctx.restore();
   }
-  function fmt(n, d) { return n.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+  function fmt(n, d) { return Campus.number(n, d); }
   function quiet(out) { var last = null; return function (html) { if (html !== last) { last = html; out.set(html); } }; }
 
   /* ---- 3D helpers ---- */

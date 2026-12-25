@@ -41,7 +41,7 @@
     for (k = 0; k < 8; k++) { a = k * Math.PI / 4; rr = k % 2 ? r * 0.38 : r; if (k) ctx.lineTo(x + rr * Math.sin(a), y - rr * Math.cos(a)); else ctx.moveTo(x, y - rr); }
     ctx.closePath(); ctx.fill(); ctx.restore();
   }
-  function fmt(n, d) { return n.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+  function fmt(n, d) { return Campus.number(n, d); }
   function quiet(out) { var last = null; return function (html) { if (html !== last) { last = html; out.set(html); } }; }
 
   /* ---- 3D helpers ---- */

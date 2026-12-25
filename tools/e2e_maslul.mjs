@@ -974,7 +974,9 @@ if (on('5d', 'the words of a chapter, its contents, the keys, a phone')) {
   await w0.focus(); await gpg.keyboard.press('Enter');
   check('a word: opened from the keyboard, too', await gpg.locator('.les-def').count() === 1);
   await gpg.click('.les-def [data-gl]');
-  await gpg.waitForSelector('#gl .gl-card.hit', { timeout: 5000 }).catch(() => {}); await gpg.waitForTimeout(500);
+  await gpg.waitForSelector('#gl .gl-card.hit', { timeout: 5000 }).catch(() => {});
+  const glAll = (n) => gpg.waitForFunction((n) => document.querySelectorAll('#glBody .gl-card').length === n, n, { timeout: 5000 }).catch(() => {});      /* the list comes in parts: what fills the panel, and the rest when it stands */
+  await glAll(gp.terms.length); await gpg.waitForTimeout(300);
   const card = norm(await text(gpg, '#gl .gl-card.hit')), all0 = await gpg.$$eval('#glBody .gl-card', (a) => a.map((x) => x.getAttribute('data-gl-id')));
   check('from there to the words of the chapter: the list opens at the card of the word, lit: the full explanation', await gpg.locator('#gl').isVisible() && await gpg.locator('#gl .gl-card.hit').count() === 1 && await gpg.getAttribute('#gl .gl-card.hit', 'data-gl-id') === id0 && card.includes(t0.t) && card.includes(plain(t0.l || t0.d).slice(0, 30)), card.slice(0, 160));
   check('the words: every word of the chapter is a card, in the order of the glossary', J(all0) === J(gp.terms.map((t) => t.id)), all0.length + '/' + gp.terms.length);
@@ -1033,7 +1035,7 @@ if (on('5d', 'the words of a chapter, its contents, the keys, a phone')) {
   await gpg.fill('#gl [data-gl-q]', '');
   const fo = gp.terms.find((t) => t.k === 'formula');
   if (fo) {
-    await gpg.click('#gl [data-gl-f="formula"]');
+    await gpg.click('#gl [data-gl-f="formula"]'); await glAll(gp.terms.filter((t) => t.k === 'formula').length);
     const rows = await gpg.$$eval('#glBody .gl-card', (a) => a.map((x) => x.getAttribute('data-gl-id')));
     check('the words: "נוסחאות" lists only the formulas, each with its formula and its symbols', J(rows) === J(gp.terms.filter((t) => t.k === 'formula').map((t) => t.id)) && await gpg.getAttribute('#gl [data-gl-f="formula"]', 'aria-pressed') === 'true' && await gpg.locator('#gl .gl-card[data-gl-id="' + fo.id + '"] .gl-f math').count() === 1 && (!fo.s || await gpg.locator('#gl .gl-card[data-gl-id="' + fo.id + '"] .gl-s li').count() === fo.s.length), J(rows));
   }
@@ -1041,7 +1043,7 @@ if (on('5d', 'the words of a chapter, its contents, the keys, a phone')) {
   check('the words: Escape closes them, and the focus is on their button', await gpg.locator('#gl').isHidden() && await gpg.evaluate(() => document.activeElement === document.querySelector('.les-top [data-gl-toggle]')));
   if (fo && t0.k !== 'formula') {
     if (!(await gpg.locator('.les-def').count())) await w0.click();
-    await gpg.click('.les-def [data-gl]');
+    await gpg.click('.les-def [data-gl]'); await glAll(gp.terms.length);
     check('the words: a word opened from the text while the list is narrowed brings the whole list back, at its card', await gpg.getAttribute('#gl .gl-card.hit', 'data-gl-id') === id0 && await gpg.getAttribute('#gl [data-gl-f="all"]', 'aria-pressed') === 'true' && await gpg.locator('#glBody .gl-card').count() === gp.terms.length);
     await gpg.keyboard.press('Escape');
   }
@@ -3434,9 +3436,9 @@ if (on('14', 'on paper')) {
     await p.evaluate(() => document.fonts.ready.then(() => 1)); const a = await still(); await paper(p); const b = await still(); await screen(p); let d = await form(); for (let k = 0; k < 25 && J(d) !== J(a); k++) { await p.waitForTimeout(120); d = await form(); }
     check('the concept map on paper: whole on a sheet, higher than wide', b.w <= 567 && b.h > b.w && b.h < 900 && !b.out.length && b.ways !== a.ways, J([b.w, b.h, b.out]));
     check('the concept map: on the screen it is again as it was', J(a) === J(d), J([[a.w, a.h, a.out], [d.w, d.h, d.out], a.ways === d.ways ? 'the same lines' : 'other lines: ' + a.ways.slice(0, 60) + ' | ' + d.ways.slice(0, 60)]));
-    await p.evaluate(() => document.querySelector('[data-gl-toggle]').click()); await p.waitForSelector('.gl-card'); await paper(p);
+    await p.evaluate(() => document.querySelector('[data-gl-toggle]').click()); await p.waitForSelector('.gl-card'); const g0 = await p.locator('.gl-card').count(); await paper(p);
     const g = await p.evaluate(() => [document.querySelectorAll('.gl-card').length, [...document.querySelectorAll('.gl-card')].filter((e) => !e.checkVisibility()).length, document.querySelector('.les-page').checkVisibility()]);
-    check('the glossary, when it is open, is what is printed', g[0] > 10 && !g[1] && !g[2] && !(await seen(p, '.gl-tools,.gl-v')).length, J(g));
+    check('the glossary, when it is open, is what is printed, whole also a moment after it was opened', g[0] > 10 && g[0] >= g0 && !(await p.waitForFunction((n) => document.querySelectorAll('.gl-card').length !== n, g[0], { timeout: 900 }).catch(() => 0)) && !g[1] && !g[2] && !(await seen(p, '.gl-tools,.gl-v')).length, J(g));
     const pale = await p.evaluate(FAINT); check('the glossary on paper: every word can be read on white', !pale.length, pale.slice(0, 4).join(' | '));
     check('the glossary on paper: no errors', !v.errors.length, v.errors.join(' | '));
     await v.ctx.close(); break;
