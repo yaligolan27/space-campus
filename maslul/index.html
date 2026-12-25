@@ -62,6 +62,8 @@ window.CampusFirst = (function () {
 <link rel="stylesheet" href="reading.css"><!-- how a topic is read: a study page, or its picture over the whole screen -->
 <!-- fx: the sounds and the visual effects of the whole site, one layer beside the screens (fx.js, fx.css) -->
 <link rel="stylesheet" href="fx.css">
+<!-- a browser of before 2023 does not know how to mix colours: old.js does it there, before the first paint -->
+<script>if (!(window.CSS && CSS.supports('color', 'color-mix(in srgb,red,blue)'))) document.write('<script src="old.js"><\/script>');</script>
 </head>
 <body>
 <!-- the logo: the word (the samekh is three orbits), and its sign alone beside another name. Drawn in engine/logo-word.svg and engine/logo-mark.svg -->

@@ -34,7 +34,8 @@
         laid on a word stays on it (EMBED_JS in tools/build_hub_apollo.py)
     11. the control that the text beside a drawing asks for (data-ctl on its figure) is there, and it is the one that is seen (deck() in engine/campus.js),
         also in the state in which the drawing stands when the text asks for it, whatever that state moved;
-        and the sandbox of a mission (data-ctl="*") shows the button that opens it, or all its controls */
+        and the sandbox of a mission (data-ctl="*") shows the button that opens it, or all its controls
+    12. the line of a slider, which the engine draws by itself (engine/campus.css), is full up to its knob */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
@@ -234,7 +235,9 @@ async function look(browser, ch, [W, H]) {
       return { id: f.dataset.sim, drawn: !!f.querySelector('.sim-stage canvas, .sim-stage svg'), late: late(), cut: Object.entries(c && c.cutWords || {}).map(([s, n]) => `"${s}" ${n}`).join(', '), over: crowded(c),
         w: c ? c.clientWidth : 0, z: g ? c.width / c.clientWidth / g.getTransform().a : 1,      /* z: how much smaller than its own size it is drawn */
         sign: [...f.querySelectorAll('.ctl-val bdi')].filter((b) => b.nextSibling && /^[°%]/.test(b.nextSibling.data)).map((b) => b.textContent).concat(Object.keys(c && c.turned || {})).join(', '), odd: Object.keys(c && c.odd || {}).join(', '),
-        cap: !k ? 'it has none' : !seen(k) ? 'it is not seen' : k.getBoundingClientRect().bottom > innerHeight + 1 ? 'it is cut' : '', told: seen(n) && !!n.textContent.trim(), stands: stands(f, c, g), away: away(f), ask: asked(f) };
+        cap: !k ? 'it has none' : !seen(k) ? 'it is not seen' : k.getBoundingClientRect().bottom > innerHeight + 1 ? 'it is cut' : '', told: seen(n) && !!n.textContent.trim(), stands: stands(f, c, g), away: away(f), ask: asked(f), line: line(f) };
+      /* the line of a slider is drawn by the engine: full up to the knob, wherever the knob was brought from */
+      function line(f) { return [...f.querySelectorAll('input[type=range]')].filter((x) => !(Math.abs(parseFloat(x.style.getPropertyValue('--fill')) - (x.value - x.min) / (x.max - x.min) * 100) <= 1)).map((x) => x.closest('.ctl').querySelector('.ctl-name').textContent).join(', '); }
       /* of a choice longer than the line, which rolls, one button is in sight: the one that is pressed (away) */
       function asked(f) {
         const name = f.dataset.ctl; if (!name) return '';
@@ -265,10 +268,10 @@ async function look(browser, ch, [W, H]) {
       }
       function paper(f) { if (!f._paper) { const p = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); p.fillStyle = f._api.colors.bg; p.fillRect(0, 0, 1, 1); f._paper = new Uint32Array(p.getImageData(0, 0, 1, 1).data.buffer)[0]; } return f._paper; }
     }, [study, led]);
-    const missing = [], cut = [], over = [], moves = [], signs = [], odd = [], caps = [], feet = [], gone = [], asks = [];
+    const missing = [], cut = [], over = [], moves = [], signs = [], odd = [], caps = [], feet = [], gone = [], asks = [], lines = [];
     const note = (at, what) => {
       if (at.cut) cut.push(what + ': ' + at.cut); if (at.over) over.push(what + ': ' + at.over); if (at.sign) signs.push(what + ': ' + at.sign); if (at.odd) odd.push(what + ': ' + at.odd);
-      if (study && at.cap) caps.push(what + ': ' + at.cap); if (at.stands) feet.push(what + ': ' + at.stands); if (at.away) gone.push(what + ': ' + at.away);
+      if (study && at.cap) caps.push(what + ': ' + at.cap); if (at.stands) feet.push(what + ': ' + at.stands); if (at.away) gone.push(what + ': ' + at.away); if (at.line) lines.push(what + ': ' + at.line);
     };
     for (const { id, state, led: lead } of ch.shows) {
       led = lead;
@@ -296,6 +299,7 @@ async function look(browser, ch, [W, H]) {
     check(name + ': a number, its sign and its unit are in order', !signs.length, signs.join(' | '));
     check(name + ': every colour is a colour', !odd.length, odd.join(' | '));
     check(name + ': the button that is pressed is in sight', !gone.length, gone.join(' | '));
+    check(name + ': the line of a slider is full up to its knob', !lines.length, lines.join(' | '));
     check(name + ': the control that the text asks for is in sight', !asks.length, asks.join(' | '));
     if (study) {
       check(name + ': the caption is under the drawing', !caps.length, caps.join(' | '));

@@ -5,6 +5,8 @@
      - what older Safari knows only by its own name (glass, no selecting of text) is written with that name too
      - text-decoration names only the line; its width, colour and dots have properties of their own: Safari before 26.2 skips
        a line that holds them together, and the terms and the links of a topic would stand there with nothing under them
+     - what is said of the knob and the line of a slider for one browser is said for the others too: each knows only its own names,
+       and a slider that is dressed for one of them is a bare one in the rest (here the engine of the simulations is read as well)
    node tools/test_touch.mjs */
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -41,5 +43,15 @@ for (const f of FILES) {
     if (/[^\s]/.test(m[1].replace(/\b(none|underline|overline|line-through|inherit)\b|!important/g, ''))) bad.push(at(m.index) + '  a width or a colour inside text-decoration   ' + m[1]);
   }
 }
+const SLIDER = { '::-webkit-slider-thumb': '::-moz-range-thumb', '::-webkit-slider-runnable-track': '::-moz-range-track' };
+for (const f of [...FILES, 'engine/campus.css', 'engine/mobile.css']) {
+  const css = readFileSync(root + f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''), rules = [...css.matchAll(/([^{};]+)\{([^{}]*)\}/g)].map((m) => [m[1].trim(), new Set([...m[2].matchAll(/(?:^|;)\s*([\w-]+)\s*:/g)].map((p) => p[1]))]);
+  const says = (sel) => new Set(rules.filter((r) => r[0] === sel).flatMap((r) => [...r[1]]));
+  for (const [one, two] of Object.entries(SLIDER)) for (const [a, b] of [[one, two], [two, one]])
+    for (const sel of new Set(rules.map((r) => r[0]).filter((s) => s.endsWith(a)))) {
+      n++; const other = says(sel.replace(a, b)), gone = [...says(sel)].filter((p) => !/appearance|^margin|^box-sizing|^background$|^border$/.test(p) && !other.has(p));
+      if (!other.size || gone.length) bad.push(f + '  ' + sel + ': ' + b + ' has no rule of its own' + (other.size ? ' for ' + gone.join(', ') : ''));
+    }
+}
 if (bad.length) { console.error(bad.join('\n') + `\nנכשל: ${bad.length} מתוך ${n}`); process.exit(1); }
-console.log(`עבר: ${n} כללים של מגע, זכוכית וקו מתחת לטקסט ב-${FILES.length} גיליונות עיצוב`);
+console.log(`עבר: ${n} כללים של מגע, זכוכית, קו מתחת לטקסט ומחוונים ב-${FILES.length + 2} גיליונות עיצוב`);

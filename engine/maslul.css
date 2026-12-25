@@ -332,6 +332,7 @@
 /* the way in, on the account page: the first screen of the entry page once more (campus/landing.css), so that the two are one
    place: the same photograph over the whole window, one line and one button on it. way-in (engine/theme.js) keeps the window
    dark from the first moment, so that nothing flashes white between the two pages */
+:root[data-ui=new][data-entry]{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.34) transparent}      /* the bar of the scroll, as on the entry page and in the campus */
 :root[data-ui=new].way-in,:root[data-ui=new].way-in body{background:#02040B}
 :root[data-ui=new].way-in body{isolation:isolate}      /* the picture (.door-v) stands behind everything, on the ground of body */
 :root[data-ui=new].way-in body::before,:root[data-ui=new].way-in body::after,:root[data-ui=new].way-in .topbar .ca-btn,:root[data-ui=new]:not(.way-in) .door-v{display:none}

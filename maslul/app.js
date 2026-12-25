@@ -738,7 +738,7 @@
   /* how a topic is read (the user, 2026-12-24: "more academic", and more than one way to choose from): data-read, which lesson.js
      and reading.css follow. A study page is what somebody who chose nothing has */
   var READS = [{ id: 'page', n: 'דף לימוד' }, { id: 'article', n: 'מאמר' }, { id: 'full', n: 'מסך מלא' }];
-  if (!(window.CSS && CSS.supports('selector(:has(*))') && CSS.supports('selector(&)'))) READS = READS.slice(-1);      /* a browser of before 2023 has the full screen only */
+  if (!(window.CSS && CSS.supports('selector(:has(*))'))) READS = READS.slice(-1);      /* a browser of before 2022 has the full screen only */
   var BRIGHT = matchMedia('(prefers-color-scheme:light)'), CAN_DAY = !!(window.CSS && CSS.registerProperty && CSS.supports('color', 'light-dark(#000,#fff)'));      /* an old browser stays in the dark, and is not offered the choice */
   function dayOn(m) { return CAN_DAY && (m === 'light' || (m === 'auto' && BRIGHT.matches)); }
   function isDay() { return R.getAttribute('data-theme') === 'light'; }

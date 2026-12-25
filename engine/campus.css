@@ -63,7 +63,27 @@ figure.sim figcaption{color:var(--muted);font-size:14px;margin-top:8px;line-heig
 .sim-stage canvas{display:block;border-radius:10px;touch-action:pan-y pinch-zoom;max-width:100%;margin-inline:auto;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .sim-controls{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-top:10px}
 .ctl{display:flex;align-items:center;gap:10px;font-size:15px;flex:1 1 260px}
-.ctl input[type=range]{flex:1;accent-color:var(--star);min-width:120px}
+/* the slider, drawn here so that it is the same in every browser: a thin line, full up to a small round window. The window opens under
+   the mouse and is full while it is held. campus.js keeps --fill in step. For a finger all of it is larger: mobile.css */
+.ctl input[type=range]{--knob:var(--star);--groove:rgba(255,255,255,.22);-webkit-appearance:none;appearance:none;flex:1;min-width:120px;height:24px;margin:-2px 2px;background:none;cursor:pointer}
+.ctl input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--knob) var(--fill,0%),var(--groove) var(--fill,0%))}
+.ctl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:16px;height:16px;margin-top:-6px;border:3px solid var(--sky-sunk);border-radius:50%;background:var(--knob);box-shadow:0 0 0 1.5px var(--knob)}
+.ctl input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:var(--groove)}
+.ctl input[type=range]::-moz-range-progress{height:4px;border-radius:4px;background:var(--knob)}
+.ctl input[type=range]::-moz-range-thumb{box-sizing:border-box;width:16px;height:16px;border:3px solid var(--sky-sunk);border-radius:50%;background:var(--knob);box-shadow:0 0 0 1.5px var(--knob)}
+@media (prefers-reduced-motion:no-preference){
+  .ctl input[type=range]::-webkit-slider-thumb{transition:border-width .16s cubic-bezier(.23,1,.32,1)}
+  .ctl input[type=range]::-moz-range-thumb{transition:border-width .16s cubic-bezier(.23,1,.32,1)}
+}
+@media (hover:hover){
+  .ctl input[type=range]:hover::-webkit-slider-thumb{border-width:2px}
+  .ctl input[type=range]:hover::-moz-range-thumb{border-width:2px}
+}
+.ctl input[type=range]:active::-webkit-slider-thumb{border-width:0}
+.ctl input[type=range]:active::-moz-range-thumb{border-width:0}
+.ctl input[type=range]:focus-visible{outline:none}
+.ctl input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--star-hot)}
+.ctl input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px var(--star-hot)}
 .ctl-name{flex:0 0 auto;max-width:46%}
 .ctl-val{min-width:96px;color:var(--you);font-family:var(--f-gauge);font-size:19px;font-variant-numeric:tabular-nums;font-weight:500;text-align:right;unicode-bidi:isolate}
 /* every bold value and coloured name in a readout is its own bidi island, so numbers, units and Latin symbols never reorder the Hebrew sentence */

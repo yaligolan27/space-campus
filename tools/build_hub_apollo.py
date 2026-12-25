@@ -1301,11 +1301,7 @@ html.day,html.day .theme-dark,html.day figure.sim{
   --accent:#1F4BD0;--ok:#0F8A50;--bad:#BD2E45
 }
 html.day :is(.ctl-val,.sim-readout b){color:#875000}
-html.day .ctl input[type=range]{accent-color:#B87000}      /* deep enough for the browser to draw the rest of the track light: with a paler one it draws it black */
-@media (pointer:coarse){
-  html.day .ctl input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--star) var(--fill,0%),rgba(20,27,61,.16) var(--fill,0%))}
-  html.day .ctl input[type=range]::-moz-range-track{background:rgba(20,27,61,.16)}
-}
+html:is(.day,.gl-light) .ctl input[type=range]{--knob:#C27800;--groove:rgba(20,27,61,.18)}      /* an amber deep enough to stand out from the paper (3:1) */
 html.day .dk-note{background:rgba(255,255,255,.96);box-shadow:0 6px 24px rgba(40,44,70,.16)}
 html.day :is(.view-toggle,.orbit-hint,.grab-hint){background:rgba(255,255,255,.88)}
 html.day .view-btn[aria-pressed="true"]{color:#141B3D}

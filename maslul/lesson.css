@@ -322,7 +322,7 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 .gl-search{display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--line2);color:var(--mut)}
 .gl-search:focus-within{border-color:var(--sun);color:var(--ink)}
 .gl-search .ic{flex:none}
-.gl-search input{flex:1;min-width:0;height:50px;border:0;background:none;font:inherit;font-size:19px;color:var(--ink)}
+.gl-search input{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:50px;border:0;background:none;font:inherit;font-size:19px;color:var(--ink)}
 .gl-search input:focus{outline:none}
 .gl-chips{display:flex;gap:22px}
 .gl-chips button{min-height:48px;padding:0;border:0;background:none;color:var(--mut);font-size:17px;font-weight:500}

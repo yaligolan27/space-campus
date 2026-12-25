@@ -47,7 +47,8 @@
     11. 18 widths, from 320 to 1920: every screen is there, nothing scrolls sideways, no button is cut, no errors, every file
         from the site itself
     12. a weak line: the photograph of the screen comes before what may be needed next, a topic shows its first picture before the
-        page of its simulations is asked for, and the line that says it is loading does not move */
+        page of its simulations is asked for, and the line that says it is loading does not move
+    13. a browser of before 2023, which does not mix colours: old.js works every one of them out, and the screen is the same */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { readFile, readdir, stat, mkdir } from 'node:fs/promises';
@@ -3209,6 +3210,54 @@ if (on('12', 'a weak line')) {
     const name = await top(width > 760 ? '.les-page[data-k] h1' : '.les-page[data-k] .les-of');
     check(`${width}: the line that says a topic is loading stands where the name of the topic will be, and does not move`, Math.abs(first - wait) <= 2 && Math.abs(wait - name) <= 2 && says.includes(ch2.short), [first, wait, name, says].join(' | '));
     await t.v.ctx.close();
+  }
+}
+
+/* ---------- 13. a browser of before 2023 ---------- */
+if (on('13', 'a browser that does not mix colours')) {
+  /* every colour on the screen, as [who has it, its words, its numbers]. A plain layer over a plain ground is what the two make together */
+  const colours = (page) => page.evaluate(() => {
+    const out = [], ONE = /(rgba?|color)\((?:srgb )?([-\d.e]+)[ ,]+([-\d.e]+)[ ,]+([-\d.e]+)(?:[ ,/]+([-\d.e]+))?\)/g;
+    const read = (t) => [...t.matchAll(ONE)].map((m) => [2, 3, 4].map((i) => m[i] * (m[1] === 'color' ? 255 : 1)).concat(m[5] === undefined ? 1 : +m[5]));
+    for (const e of document.querySelectorAll('html,body,body *')) for (const q of ['', '::before', '::after']) {
+      const c = getComputedStyle(e, q || null); if (q && /^(none|normal)$/.test(c.content)) continue;
+      const own = {}; for (const k of ['color', 'backgroundColor', 'backgroundImage', 'boxShadow', 'textShadow', 'borderTopColor', 'stroke', 'fill']) own[k] = c[k];
+      const flat = /^linear-gradient\(((?:rgba?|color)\([^)]*\)), \1\)(, none)?$/.exec(own.backgroundImage);
+      if (flat) { const [o] = read(flat[1]), [u] = read(own.backgroundColor); if (u[3] === 1) { own.backgroundImage = 'none'; own.backgroundColor = 'rgb(' + [0, 1, 2].map((i) => o[i] * o[3] + u[i] * (1 - o[3])).join(', ') + ')'; } }
+      for (const k in own) out.push([e.tagName + '.' + (e.getAttribute('class') || '') + q + ' ' + k, own[k].replace(ONE, '#'), read(own[k])]);
+    }
+    return out;
+  });
+  const differ = (a, b) => (a.length !== b.length ? ['the screen is another one'] : a.filter((x, i) => x[1] !== b[i][1] || x[2].some((n, j) => n.some((v, k) => Math.abs(v - b[i][2][j][k]) > (k < 3 ? 1.1 : 0.006)))).map((x) => x[0]));
+  /* the rules that still leave a colour to the browser (the light mode is only for browsers that mix) */
+  const left = (page) => page.evaluate(() => {
+    const out = [], walk = (rules) => { for (const r of rules) { if (r.cssRules && r.cssRules.length) walk(r.cssRules); else if (r.cssText.includes('color-mix(')) out.push(r.cssText.slice(0, 90)); } };
+    for (const s of document.styleSheets) if (!/light\.css$/.test(s.href)) walk(s.cssRules); return out;
+  });
+  const store = (look) => ({ 'etz7-state:solo': partway(), 'campus:look': JSON.stringify(look || {}) }), step = lessonHash(ch2, ch2.lessons[2]) + '/s2';
+  for (const [name, hash, o] of [['the home', '#/', {}], ['the home on a phone, with a background', '#/', { width: 390, look: { b: 'mars', c: 'mars' } }], ['a course', '#/course/apollo', {}], ['the design of the system', '#/settings/look', {}],
+    ['a topic', step, {}], ['a topic on the whole screen', step, { look: { r: 'full' } }], ['the schedule of the in-person system', '#/sys/schedule', { note: COHORT, cal: calendar() }]]) {
+    const v = await open('/maslul/' + hash, { width: o.width, note: o.note, cal: o.cal, store: store(o.look) }), p = v.page;
+    await p.waitForLoadState('networkidle'); await p.waitForTimeout(400);
+    const mixed = await left(p), a = await colours(p);
+    await p.addScriptTag({ url: 'old.js' });
+    const n = differ(a, await colours(p)), rest = await left(p);
+    check(name + ': the colours of old.js are those that the browser mixes', mixed.length > 50 && !rest.length && !n.length, n.length + ' are not: ' + n.slice(0, 4).join(' | ') + '; left: ' + rest.slice(0, 3).join(' | '));
+    check(name + ': a browser that mixes them does not ask for the file', !v.asked.slice(0, -1).some((u) => /old\.js$/.test(u)), v.asked.filter((u) => /old/.test(u)).join(' '));
+    await v.ctx.close();
+  }
+  {
+    const v = await open('/maslul/#/', { store: store() }), p = v.page, seen = async () => { await p.waitForSelector('.lead a.btn'); await p.waitForLoadState('networkidle'); await p.waitForTimeout(400); return colours(p); }, a = await seen();
+    await v.ctx.addInitScript(() => { const knows = CSS.supports.bind(CSS); CSS.supports = (...x) => !/color-mix/.test(x.join()) && knows(...x); });
+    await p.reload(); const n = differ(a, await seen()), rest = await left(p);
+    check('a browser that does not mix them gets the file with the page, and the same colours', v.asked.includes('/maslul/old.js') && !rest.length && !n.length, n.length + ' differ: ' + n.slice(0, 4).join(' | ') + '; left: ' + rest.length);
+    await p.evaluate(() => { document.documentElement.setAttribute('data-look', 'mars'); document.documentElement.setAttribute('data-sky', 'mars'); }); await p.waitForTimeout(50);
+    const c = await p.evaluate(() => ['--v9', '--hair', '--bg'].map((n) => getComputedStyle(document.documentElement).getPropertyValue(n)).join(' '));
+    await p.evaluate(() => document.documentElement.removeAttribute('data-sky')); await p.waitForTimeout(50);
+    const d = await p.evaluate(() => ['--v9', '--hair', '--bg'].map((n) => getComputedStyle(document.documentElement).getPropertyValue(n)).join(' '));
+    check('other colours are worked out as soon as they are picked', c !== d && !/color-mix/.test(c + d), c + ' | ' + d);
+    check('no errors', v.errors.length === 0, v.errors.join(' | '));
+    await v.ctx.close();
   }
 }
 
