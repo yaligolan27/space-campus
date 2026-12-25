@@ -11,7 +11,7 @@
   var H_GEO = 35786, R_GEO = 42164;   // km: the standard geostationary altitude (above the equatorial radius) and orbit radius (course rule)
   var TWO_PI = 2 * Math.PI;
   function radiusOf(hKm) { return hKm === H_GEO ? R_GEO : R_EARTH + hKm; }   // altitude to distance from Earth's centre; GEO is quoted by the standard figure
-  var LABEL = '600 14px "Noto Sans Hebrew", sans-serif', NUM = '500 17px "Handjet", monospace', SYM = 'italic 600 19px "STIX Two Text", "STIX Two Math", serif';   // same strings as api.fonts
+  var LABEL = '600 14px "Noto Sans Hebrew", sans-serif', SYM = 'italic 600 19px "STIX Two Text", "STIX Two Math", serif';   // same strings as api.fonts
 
   /* ---- drawing helpers ---- */
   function arrow(ctx, x1, y1, x2, y2, color, w, dash) {
@@ -122,45 +122,6 @@
     }
     api.onDraw(draw);
     api.loop(function (dt) { tAnim += dt; draw(); });
-  });
-
-  /* =====================================================================================
-     2. The gardener's ellipse: two pins, a string of fixed length, and a pencil.
-     ===================================================================================== */
-  Campus.sim('t3-string', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.6), ang = 0.9, auto = true, A = 10;      // cm: half the length of the string
-    var dist = api.slider({ label: 'מרחק בין המוקדים', min: 0, max: 18, step: 0.5, value: 12, unit: 'ס"מ', digits: 1 });
-    var tg = api.toggle({ label: 'העיפרון נע', value: true, onChange: function (v) { auto = v; } });
-    var out = api.readout();
-    api.note('אורך החוט קבוע: 20 ס"מ. אפשר לגרור את העיפרון הצהוב לכל מקום על העקומה.');
-    api.onState(function (s) { if (s.d != null) dist.set(s.d); if (s.auto != null) tg.set(s.auto); });
-    function geom() { var c = dist.value / 2; return { k: Math.min(cv.w * 0.42, cv.h * 0.44) / A, cx: cv.w / 2, cy: cv.h / 2, c: c, b: Math.sqrt(A * A - c * c) }; }
-    function setFoc(x) { var g = geom(); dist.set(Math.max(0, Math.min(18, Math.round(Math.abs(x - g.cx) / g.k * 2 * 2) / 2))); }
-    var hand = api.grab(cv, [
-      { r: 16, color: C.b, at: function () { var g = geom(); return [g.cx - g.c * g.k, g.cy]; }, set: setFoc },
-      { r: 16, color: C.b, at: function () { var g = geom(); return [g.cx + g.c * g.k, g.cy]; }, set: setFoc }
-    ], { hint: 'גררו את הנעצים או את העיפרון' });
-    api.drag(cv, {
-      low: true,
-      start: function () { if (auto) tg.set(false); return true; },
-      move: function (x, y) { var g = geom(); ang = Math.atan2((g.cy - y) / Math.max(g.b, 0.01), (x - g.cx) / A); }
-    });
-    function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, g = geom(), k = g.k;
-      var f1 = [g.cx - g.c * k, g.cy], f2 = [g.cx + g.c * k, g.cy], p = [g.cx + A * Math.cos(ang) * k, g.cy - g.b * Math.sin(ang) * k];
-      var d1 = A + g.c * Math.cos(ang), d2 = A - g.c * Math.cos(ang);
-      ctx.clearRect(0, 0, w, h);
-      ctx.save(); ctx.strokeStyle = C.muted + 'aa'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(g.cx, g.cy, A * k, g.b * k, 0, 0, TWO_PI); ctx.stroke(); ctx.restore();
-      seg(ctx, f1[0], f1[1], p[0], p[1], C.a, 3.5); seg(ctx, f2[0], f2[1], p[0], p[1], C.c, 3.5);
-      text(ctx, d1.toFixed(1), (f1[0] + p[0]) / 2 - 28, (f1[1] + p[1]) / 2 - 12, C.a, NUM);
-      text(ctx, d2.toFixed(1), (f2[0] + p[0]) / 2 + 28, (f2[1] + p[1]) / 2 - 12, C.c, NUM);
-      dot(ctx, f1[0], f1[1], 6, C.b); dot(ctx, f2[0], f2[1], 6, C.b); ring(ctx, f1[0], f1[1], 10, C.b + '77'); ring(ctx, f2[0], f2[1], 10, C.b + '77');
-      dot(ctx, p[0], p[1], 7, C.you); hand.paint(ctx);
-      out.set('החלק <span class="c-a">הכחול</span>: <b>' + d1.toFixed(1) + ' ס"מ</b> · החלק <span class="c-c">הירוק</span>: <b>' + d2.toFixed(1) + ' ס"מ</b> · יחד: <b>' + (d1 + d2).toFixed(1) + ' ס"מ</b>, בכל נקודה על העקומה.' +
-        (g.c === 0 ? ' שני המוקדים באותה נקודה, והתקבל מעגל.' : ''));
-    }
-    api.onDraw(draw);
-    api.loop(function (dt) { if (auto) { ang += dt * 0.6; draw(); } });
   });
 
   /* =====================================================================================

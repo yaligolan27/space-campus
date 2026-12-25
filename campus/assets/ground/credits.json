@@ -29,5 +29,15 @@
   "drift-bag.webp": { "km": "the tool bag that drifted away during a spacewalk", "by": "NASA, S126-E-008146, 2008-11-18", "license": "public domain" },
   "chamber.webp": { "km": "the vacuum chamber of the Space Power Facility, Ohio", "by": "NASA, GRC-1969-C-02599, 1969", "license": "public domain" },
   "drop-hammer.webp": { "km": "a hammer, cut out", "by": "drawn for the course; model: Poly Haven, \"Cross Pein Hammer\"", "license": "CC0" },
-  "drop-feather.webp": { "km": "a feather, cut out", "by": "drawn for the course", "license": "CC0" }
+  "drop-feather.webp": { "km": "a feather, cut out", "by": "drawn for the course", "license": "CC0" },
+  "fall-field.webp": { "km": "a field at night, Mpumalanga, South Africa", "by": "Poly Haven, \"Kloppenheim 02\" (darkened)", "license": "CC0" },
+  "fall-tower.webp": { "km": "a mast of 20 m with a platform, cut out", "by": "drawn for the course; light: Poly Haven, \"Kloppenheim 02\"", "license": "CC0" },
+  "lift-wall.webp": { "km": "the wall of a lift shaft, 6.2 by 3 m; it repeats from top to bottom", "by": "drawn for the course; surfaces: Poly Haven, \"Concrete Wall 007\" and \"Metal Plate\"", "license": "CC0" },
+  "lift-cage.webp": { "km": "the cage of a goods lift, with a scale and a display, cut out", "by": "drawn for the course; surface: Poly Haven, \"Metal Plate\"", "license": "CC0" },
+  "lift-case.webp": { "km": "the case of 80 kg that stands in it, cut out", "by": "drawn for the course", "license": "CC0" },
+  "lake-ice.webp": { "km": "a frozen lake with snow at its edges, 6.2 by 4.7 m, from above", "by": "drawn for the course; snow: Poly Haven, \"Snow 02\"", "license": "CC0" },
+  "lake-stone.webp": { "km": "a round stone with a cord tied around it, from above, cut out", "by": "drawn for the course; surface: Poly Haven, \"Rock Surface\"", "license": "CC0" },
+  "desk-sheet.webp": { "km": "a sheet of paper on a wooden table, 44 by 40 cm, from above", "by": "drawn for the course; wood: Poly Haven, \"Wood Table 001\"", "license": "CC0" },
+  "desk-pin.webp": { "km": "a drawing pin, from above, cut out", "by": "drawn for the course", "license": "CC0" },
+  "desk-pencil.webp": { "km": "a pencil, from above, cut out", "by": "Poly Haven, \"Stationery Supplies\"", "license": "CC0" }
 }

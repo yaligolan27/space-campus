@@ -49,6 +49,12 @@
   /* A number and a unit in Latin letters inside a line of Hebrew: 785 N, not N 785. */
   R.lr = function (s) { return '\u2066' + s + '\u2069'; };
 
+  /* A glossy ball: what a small body looks like when a lamp lights it from the upper left. */
+  R.ball = function (ctx, x, y, r, col, al) {
+    var g = ctx.createRadialGradient(x - r * 0.38, y - r * 0.42, r * 0.05, x, y, r); g.addColorStop(0, '#ffffff'); g.addColorStop(0.28, col); g.addColorStop(0.72, col); g.addColorStop(1, '#1b2330');
+    ctx.save(); if (al != null) ctx.globalAlpha *= al; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore();
+  };
+
   /* ---- a case of 80 kg on a scale, seen from the front (metres, x = to the right, z = up, 0 = the ground). The same camera took the four pictures weigh-… ---- */
   R.scale = function (r) { var q = R.cover(r, 1.3, 0.5, 0.64); return { q: q, cam: S.camera({ x: q.x, y: q.y, w: q.w, h: q.h, eye: [0, -4.15, 0.78], at: [0, 0, 0.545], fov: 21.5, up: [0, 0, 1] }) }; };
   R.GLASS = [0.37, 0.8021, 0.26, 0.075];      /* the glass of its display, in shares of the picture */

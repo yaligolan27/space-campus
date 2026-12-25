@@ -5,12 +5,9 @@
   var G = 6.674e-11;              // N m^2/kg^2, gravitational constant
   var MU = 398600.4418;           // km^3/s^2, G times the mass of the Earth
   var R_E = 6371;                 // km, mean radius of the Earth
-  var G0 = 9.80665;               // m/s^2, standard gravity (shown as 9.81)
   var H_ISS = 420, H_GPS = 20200, H_GEO = 35786;   // km, altitudes above the ground
   var R_GEO = 42164;              // km, geostationary radius: 35,786 km is quoted above the equatorial radius (conventions, section 7)
   var W_GROUND = 785;             // N, weight of an 80 kg person on the ground (as in topic 2)
-  var TOWER_H = 20;               // m, height of the tower in the horizontal throw
-  var M_LIFT = 80;                // kg, the person in the elevator (same person as in topic 2)
   var V_MAX = 8;                  // km/s, fastest shot of Newton's cannon in this simulation
   var R0 = R_E + H_ISS;           // km, the cannon's distance from the centre of the Earth
   var VC = Math.sqrt(MU / R0);    // km/s, circular speed at the cannon's height (7.66)
@@ -33,15 +30,6 @@
     ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); ctx.restore();
   }
   function dot(ctx, x, y, r, color) { ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore(); }
-  function box(ctx, x, y, w, h, r, fill, stroke) {
-    ctx.save(); ctx.beginPath();
-    ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h - r);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
-    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
-    ctx.restore();
-  }
   function line(ctx, x1, y1, x2, y2, color, w, dash) {
     ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 1; if (dash) ctx.setLineDash(dash);
     ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
@@ -54,25 +42,8 @@
     ctx.strokeStyle = C.a + '88'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
   }
   function fmt(n, d) { return n.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
-  /* the width a labelled bar needs so that its label (right) and its value (left) never collide */
-  function fitBar(ctx, F, bw, label, widest) {
-    ctx.save(); ctx.font = F.label; var n = ctx.measureText(label).width; ctx.font = F.num; n += ctx.measureText(widest).width + 14; ctx.restore();
-    return Math.max(bw, n);
-  }
   function rOf(hKm) { return hKm === H_GEO ? R_GEO : R_E + hKm; }        // km from the centre of the Earth
   function gAt(hKm) { return MU / (rOf(hKm) * rOf(hKm)) * 1000; }      // m/s^2 at an altitude in km
-  /* a standing person, feet at (x, yFeet) */
-  function person(ctx, x, yFeet, hgt, color) {
-    ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    var head = hgt * 0.11, hip = yFeet - hgt * 0.45, neck = yFeet - hgt * 0.78;
-    ctx.beginPath(); ctx.arc(x, neck - head, head, 0, 7); ctx.fill();
-    ctx.lineWidth = hgt * 0.13; ctx.beginPath(); ctx.moveTo(x, neck + hgt * 0.04); ctx.lineTo(x, hip); ctx.stroke();
-    ctx.lineWidth = hgt * 0.075;
-    ctx.beginPath(); ctx.moveTo(x - hgt * 0.02, hip); ctx.lineTo(x - hgt * 0.07, yFeet - 2); ctx.moveTo(x + hgt * 0.02, hip); ctx.lineTo(x + hgt * 0.07, yFeet - 2); ctx.stroke();
-    ctx.lineWidth = hgt * 0.06;
-    ctx.beginPath(); ctx.moveTo(x - hgt * 0.07, neck + hgt * 0.07); ctx.lineTo(x - hgt * 0.14, hip - hgt * 0.02); ctx.moveTo(x + hgt * 0.07, neck + hgt * 0.07); ctx.lineTo(x + hgt * 0.14, hip - hgt * 0.02); ctx.stroke();
-    ctx.restore();
-  }
 
   /* =====================================================================================
      3. How strong is gravity at a satellite's height? Everything is drawn to scale.
@@ -115,7 +86,7 @@
       line(ctx, x0, y0, w - m, y0, C.muted, 1.5); dot(ctx, x0, y0, 2.5, C.muted);
       for (i = 10000; i <= AXIS; i += 10000) {
         line(ctx, x0 + i * k, y0, x0 + i * k, y0 + 5, C.muted, 1.5);
-        if (w >= 520 || i % 20000 === 0) text(ctx, fmt(i), x0 + i * k, y0 + 15, C.muted, F.num);
+        if (w >= 520 || i % 20000 === 0) { var near = R_GEO * k - i * k, half = (ctx.font = F.num, ctx.measureText(fmt(i)).width / 2 + 5); text(ctx, fmt(i), x0 + (near > 0 && near < half ? R_GEO * k - half : i * k), y0 + 15, C.muted, F.num); }      /* the mark of GEO must not cross the number beside it */
       }
       for (i = 0; i < PRE.length; i++) {
         x = x0 + rOf(PRE[i]) * k; line(ctx, x, y0 - 5, x, y0 + 22, C.a, 1.5);
@@ -132,48 +103,6 @@
       out.set('בגובה <b>' + fmt(alt) + ' ק"מ</b> המרחק ממרכז כדור הארץ הוא <b>' + fmt(rOf(alt)) + ' ק"מ</b>. תאוצת הכובד שם: <b>' + g.toFixed(2) + ' מ\'/ש²</b>, שהם <b>' +
         (frac * 100).toFixed(frac < 0.1 ? 1 : 0) + '%</b> מהערך על הקרקע. אדם ששוקל על הקרקע <b>785 N</b> שוקל שם <b>' + fmt(W_GROUND * frac) + ' N</b>.');
     });
-  });
-
-  /* =====================================================================================
-     4. Horizontal throw: the sideways speed does not change the fall.
-     ===================================================================================== */
-  Campus.sim('t2-projectile', function (host, api) {
-    var C = api.colors, F = api.fonts, cv = api.canvas(0.48), t = 0, TF = Math.sqrt(2 * TOWER_H / G0);
-    var vx = api.slider({ label: 'מהירות אופקית', min: 0, max: 25, step: 1, value: 12, unit: 'מ\'/ש', digits: 0, onInput: function () { t = 0; } });
-    api.button('זרקו שוב', function () { t = 0; });
-    var out = api.readout();
-    api.note('מגדל בגובה 20 מ\'. סימון כל רבע שנייה. בלי התנגדות אוויר. אותו קנה מידה בשני הצירים.');
-    api.onState(function (s) { if (s.v != null) vx.set(s.v); });
-    function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, yG = h - 32, k = Math.min((w - 84) / 56, (yG - 34) / 22), xT = 46, x0 = xT + 12, i, tt, fall, yb;
-      var tc = Math.min(t, TF), vy = G0 * tc, sv = Math.min(2.2, k * 0.2);
-      ctx.clearRect(0, 0, w, h);
-      line(ctx, 10, yG, w - 10, yG, C.muted, 2);
-      box(ctx, xT - 20, yG - TOWER_H * k, 22, TOWER_H * k, 3, C.panel, C.muted);
-      for (i = 10; x0 + i * k < w - 16; i += 10) { line(ctx, x0 + i * k, yG, x0 + i * k, yG + 5, C.muted, 1.5); text(ctx, String(i), x0 + i * k, yG + 16, C.muted, F.num); }
-      text(ctx, 'מטרים', w - 12, yG - 12, C.muted, F.label, 'right', true);
-      /* strobe: both balls are at the same height at every flash */
-      for (i = 0; i * 0.25 <= tc + 1e-6; i++) {
-        tt = i * 0.25; fall = 0.5 * G0 * tt * tt; yb = yG - (TOWER_H - fall) * k - 7;
-        if (vx.value > 0) line(ctx, x0, yb, x0 + vx.value * tt * k, yb, C.line, 1, [3, 4]);
-        dot(ctx, x0, yb, 3, C.a + '77'); dot(ctx, x0 + vx.value * tt * k, yb, 3, C.you + '77');
-      }
-      fall = 0.5 * G0 * tc * tc; yb = yG - (TOWER_H - fall) * k - 7;
-      var xb = x0 + vx.value * tc * k;
-      if (t < TF) {
-        arrow(ctx, x0, yb, x0, yb + vy * sv, C.b, 3);
-        if (vx.value > 0) {
-          arrow(ctx, xb, yb, xb + vx.value * sv, yb, C.b + '88', 2); arrow(ctx, xb, yb, xb, yb + vy * sv, C.b + '88', 2);
-          arrow(ctx, xb, yb, xb + vx.value * sv, yb + vy * sv, C.b, 3);
-        }
-      }
-      dot(ctx, x0, yb, 7, C.a); dot(ctx, xb, yb, 7, C.you);
-      if (vx.value === 0) out.set('בלי מהירות אופקית שני הכדורים נופלים זה לצד זה ופוגעים בקרקע אחרי <b>' + TF.toFixed(2) + ' ש\'</b>.');
-      else out.set('שני הכדורים פוגעים בקרקע באותו רגע, אחרי <b>' + TF.toFixed(2) + ' ש\'</b>. הכדור שנזרק ב-<b>' + vx.value.toFixed(0) + ' מ\'/ש</b> נוחת <b>' + (vx.value * TF).toFixed(1) +
-        ' מ\'</b> מהמגדל. המהירות האופקית שלו לא משתנה בדרך, והאנכית גדלה בדיוק כמו אצל הכדור שנשמט: <b>' + (G0 * TF).toFixed(1) + ' מ\'/ש</b> ברגע הפגיעה.');
-    }
-    api.onDraw(draw);
-    api.loop(function (dt) { t += dt; if (t > TF + 1.5) t = 0; draw(); });
   });
 
   /* =====================================================================================
@@ -228,7 +157,7 @@
       earth(ctx, xc, yc, Rp, C);
       /* the mountain and its height */
       ctx.save(); ctx.fillStyle = C.muted; ctx.beginPath(); ctx.moveTo(xc, yc - R0 * k); ctx.lineTo(xc - Rp * 0.045, yc - Rp * 0.995); ctx.lineTo(xc + Rp * 0.045, yc - Rp * 0.995); ctx.closePath(); ctx.fill(); ctx.restore();
-      text(ctx, '420 ק"מ', xc - Rp * 0.07, yc - R0 * k + 2, C.muted, F.label, 'right', true);
+      text(ctx, '420 ק"מ', xc - Rp * 0.07, yc - R0 * k - 9, C.muted, F.label, 'right', true);
       for (i = 0; i < marks.length; i++) dot(ctx, xc + Math.sin(marks[i]) * Rp, yc - Math.cos(marks[i]) * Rp, 3.5, C.you + '88');
       var mz = muzzle(); if (sl.value > 0.05) arrow(ctx, mz.x, mz.y, mz.x + sl.value * mz.L, mz.y, C.b, 3); hand.paint(ctx);
       /* the whole path, faint, and the part already flown */
@@ -265,53 +194,6 @@
       }
       draw();
     });
-  });
-
-  /* =====================================================================================
-     6. The elevator: what the scale shows when the floor accelerates, and when it falls.
-     ===================================================================================== */
-  Campus.sim('t2-elevator', function (host, api) {
-    var C = api.colors, F = api.fonts, cv = api.canvas(0.6), t = 0, W = M_LIFT * 9.81;
-    var a = api.slider({ label: 'תאוצת המעלית', min: -9.81, max: 5, step: 0.01, value: 0, unit: 'מ\'/ש²', digits: 2 });
-    api.button('קרעו את הכבל', function () { a.set(-9.81); });
-    api.button('עצרו', function () { a.set(0); });
-    var out = api.readout();
-    api.note('ערך חיובי: המעלית מאיצה כלפי מעלה. ערך שלילי: כלפי מטה. אדם של 80 ק"ג. אורך החצים יחסי לגודל הכוח.');
-    api.onState(function (s) { if (s.a != null) a.set(s.a); });
-    function aGeo() { var w = cv.w, h = cv.h, top = h * 0.13, bot = h * 0.9, cw = Math.min(190, w * 0.36), x = w * 0.34, narrow = w < 520; return { ax: narrow ? x - cw / 2 - 20 : x + cw / 2 + 26, ay: (top + bot) / 2, k: (bot - top) * 0.3 / 9.81 }; }
-    var hand = api.grab(cv, [{ color: C.d, at: function () { var g = aGeo(); return [g.ax, g.ay - a.value * g.k]; }, set: function (x, y) { var g = aGeo(), v = (g.ay - y) / g.k; a.set(v < -9.6 ? -9.81 : Math.max(-9.81, Math.min(5, Math.round(v * 10) / 10))); } }], { hint: 'גררו את החץ a למעלה או למטה' });
-    function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, free = a.value <= -9.805, N = free ? 0 : M_LIFT * (9.81 + a.value), x = w * 0.34, top = h * 0.13, bot = h * 0.9, cw = Math.min(190, w * 0.36);
-      var ph = (bot - top) * 0.6, lift = free ? 9 + 3 * Math.sin(t * 2) : 0, sc = (bot - top) * 0.3 / (M_LIFT * 14.81);
-      ctx.clearRect(0, 0, w, h);
-      /* the cable and the cabin */
-      if (free) { line(ctx, x, 0, x - 5, top * 0.38, C.muted, 2); line(ctx, x + 4, top * 0.62, x, top, C.muted, 2); } else line(ctx, x, 0, x, top, C.muted, 2);
-      box(ctx, x - cw / 2, top, cw, bot - top, 8, C.panel, C.muted);
-      box(ctx, x - 46, bot - 26, 92, 20, 5, C.bg, C.a);
-      text(ctx, fmt(N) + ' N', x, bot - 15.5, C.a, F.num);
-      person(ctx, x, bot - 32 - lift, ph, C.you);
-      var yc = bot - 32 - lift - ph * 0.55;
-      arrow(ctx, x + 40, yc, x + 40, yc + W * sc, C.e, 4.5); text(ctx, 'W', x + 58, yc + W * sc / 2, C.e, F.sym);
-      if (N > 3) { arrow(ctx, x - 40, bot - 28, x - 40, bot - 28 - N * sc, C.a, 4.5); text(ctx, 'N', x - 58, bot - 28 - N * sc / 2, C.a, F.sym); }
-      /* the cabin's acceleration */
-      var narrow = w < 520, ax = narrow ? x - cw / 2 - 20 : x + cw / 2 + 26, ay = (top + bot) / 2, al = a.value / 9.81 * (bot - top) * 0.3;
-      if (Math.abs(al) > 2) { arrow(ctx, ax, ay, ax, ay - al, C.d, 4); text(ctx, 'a', ax + (narrow ? -14 : 16), ay - al / 2, C.d, F.sym); }
-      hand.paint(ctx);
-      /* gauges */
-      var bw = fitBar(ctx, F, Math.min(170, w * 0.26), 'המאזניים', '1,185 N'), gx = narrow ? w - 12 - bw : w * 0.66;
-      text(ctx, 'המשקל', gx + bw, h * 0.26, C.e, F.label, 'right', true); text(ctx, fmt(W) + ' N', gx, h * 0.26, C.e, F.num, 'left');
-      box(ctx, gx, h * 0.32, bw, 10, 5, C.line, null); box(ctx, gx, h * 0.32, bw * W / (M_LIFT * 14.81), 10, 5, C.e, null);
-      text(ctx, 'המאזניים', gx + bw, h * 0.52, C.a, F.label, 'right', true); text(ctx, fmt(N) + ' N', gx, h * 0.52, C.a, F.num, 'left');
-      box(ctx, gx, h * 0.58, bw, 10, 5, C.line, null); if (N > 3) box(ctx, gx, h * 0.58, Math.max(10, bw * N / (M_LIFT * 14.81)), 10, 5, C.a, null);
-      if (free) text(ctx, 'נפילה חופשית', gx + bw, h * 0.76, C.you, F.label, 'right', true);
-      var ws = '<b>' + fmt(W) + ' N</b>', ns = '<b>' + fmt(N) + ' N</b>';
-      if (free) out.set('הכבל נקרע והמעלית בנפילה חופשית. המאזניים מראים <b>0 N</b>, והאדם מרחף בתא. כוח הכבידה עליו לא השתנה: ' + ws + '. הרצפה פשוט נופלת יחד איתו, ואין מה שידחוף אותו. זה חוסר משקל.');
-      else if (Math.abs(a.value) < 0.005) out.set('המעלית עומדת או נעה במהירות קבועה. המאזניים דוחפים את האדם ב-' + ns + ', בדיוק כגודל המשקל שלו.');
-      else if (a.value > 0) out.set('המעלית מאיצה כלפי מעלה ב-<b>' + a.value.toFixed(2) + ' מ\'/ש²</b>. המאזניים דוחפים ב-' + ns + ', והאדם מרגיש כבד. המשקל עצמו לא השתנה: ' + ws + '.');
-      else out.set('המעלית מאיצה כלפי מטה ב-<b>' + (-a.value).toFixed(2) + ' מ\'/ש²</b>. המאזניים דוחפים רק ב-' + ns + ', והאדם מרגיש קל. המשקל עצמו לא השתנה: ' + ws + '.');
-    }
-    api.onDraw(draw);
-    api.loop(function (dt) { t += dt; if (a.value <= -9.805) draw(); });
   });
 
   /* =====================================================================================
