@@ -1,7 +1,7 @@
 /* "Our satellite" in three dimensions, for the simulations and the films of chapters 4 to 7 of הנדסת חלל (chapters 5 to 7 hold a
    symbolic link to this file). One hidden WebGL canvas draws a scene: the satellite with all its parts, the Earth from NASA's Blue
    Marble, sunlight and shadows. The figure copies the picture into its own 2D canvas and writes words and arrows over it.
-   Without WebGL the same parts are painted as flat faces, so no figure is ever empty.
+   Without WebGL the same scene is worked out dot by dot (see "without WebGL"), so every figure shows the same thing.
    Body axes, in metres: x = the way it flies, y = the line of the wings, z = the camera, down to the Earth.
    Nothing here registers a simulation; everything hangs on window.Sat3. */
 (function () {
@@ -82,10 +82,15 @@
 
   /* ---- the painter: WebGL ---- */
   var VS = 'attribute vec3 p,n;attribute vec2 t;uniform mat4 M,V,L;uniform mat3 N;uniform vec3 sz;varying vec3 w,nn,lp,op;varying vec2 uv;void main(){vec4 q=M*vec4(p,1.);w=q.xyz;nn=N*n;uv=t;op=p*sz;lp=(L*q).xyz;gl_Position=V*q;}';
-  var FS = 'precision highp float;varying vec3 w,nn,lp,op;varying vec2 uv;uniform vec3 eye,sun,col,em,ed,rim;uniform float metal,rough,alpha,pat,amb,el,sh,cs,nite,cov;uniform vec2 rep;uniform vec3 pu,pv;uniform mat4 L;uniform sampler2D day,cloud,shade,pic;' +
+  /* WIDE: how much of a pattern one dot of the picture covers. Tiles and creases that are finer than a dot would flicker on a small satellite, so a line
+     between two tiles (net) covers as much of a dot as it does, and a crease that is too fine fades out (fine) */
+  var FS = '#ifdef GL_OES_standard_derivatives\n#extension GL_OES_standard_derivatives:enable\n#define WIDE(x) fwidth(x)\n#else\n#define WIDE(x) ((x)*0.)\n#endif\n' +
+    'precision highp float;varying vec3 w,nn,lp,op;varying vec2 uv;uniform vec3 eye,sun,col,em,ed,rim;uniform float metal,rough,alpha,pat,amb,el,sh,cs,nite,cov;uniform vec2 rep;uniform vec3 pu,pv;uniform mat4 L;uniform sampler2D day,cloud,shade,pic;' +
     'float h1(vec3 p){p=fract(p*.3183099+vec3(.1,.17,.13));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}' +
     'float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z);}' +
     'vec3 gr(vec3 x){float e=.06,a=vn(x);return vec3(vn(x+vec3(e,0,0))-a,vn(x+vec3(0,e,0))-a,vn(x+vec3(0,0,e))-a)/e;}' +
+    'float net(vec2 g,float l){vec2 q=max(WIDE(g),.002),a=g+.5*(l+q),b=a-q,i=(floor(a)+min(fract(a)/l,1.)-floor(b)-min(fract(b)/l,1.))*l/q;return 1.-(1.-i.x)*(1.-i.y);}' +
+    'float fine(float o){return 1.-smoothstep(.7,1.6,o);}' +
     'float un(vec4 c){return dot(c,vec4(1.,1./255.,1./65025.,1./16581375.));}' +
     'float lit(vec3 p){if(sh<.5)return 1.;vec3 q=p*.5+.5;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)return 1.;float s=0.;for(int i=0;i<4;i++){vec2 o=vec2(i==0||i==2?-.7:.7,i<2?-.7:.7)/1024.;s+=step(q.z-.004,un(texture2D(shade,q.xy+o)));}return s*.25;}' +
     /* what a shiny part mirrors: dark space, the bright Earth on one side, and a faint light from behind the viewer */
@@ -107,9 +112,9 @@
     ' float f=pow(1.-max(dot(n,-v),0.),3.4);vec3 air=vec3(.24,.5,1.)*mix(.75,1.,D)*(.12+.88*D);s=mix(s,air,clamp(f*1.02+.03,0.,1.));s+=em;s=1.-exp(-s*1.35);gl_FragColor=vec4(pow(s,vec3(1./2.2)),1.)*alpha*rim1;return;}' +
     'if(pat>7.5&&pat<8.5){vec3 q=vec3(uv,1.);vec2 t=vec2(dot(pu,q),dot(pv,q));float e=1.-smoothstep(.78,1.,length((uv-.5)*2.)*(1.-rough)+rough*max(abs(uv.x-.5),abs(uv.y-.5))*2.);if(t.x<0.||t.x>1.||t.y<0.||t.y>1.)e=0.;gl_FragColor=vec4(texture2D(pic,t).rgb*col,1.)*alpha*e;return;}' +      /* a flat photograph of the ground, its edges fading out */
     'if(pat>8.5&&pat<9.5){vec3 q=vec3(uv,1.);c=texture2D(pic,vec2(dot(pu,q),dot(pv,q))).rgb*col;}' +      /* a photograph as the colour of a body: it stands in the light and in the shadows like any other */
-    'if(pat>.5&&pat<1.5){vec3 g=gr(op*9.)*.4+gr(op*23.)*.34+gr(op*51.)*.14;n=normalize(n+g-n*dot(g,n));k=.92+.22*vn(op*31.);vec2 e=abs(fract(uv*rep)-.5);float ta=smoothstep(.482,.49,max(e.x,e.y));c=mix(c,c*.62,ta);ro=mix(ro,.55,ta);}' +      /* crinkled foil with taped seams */
-    'if(pat>1.5&&pat<2.5){vec2 g=uv*rep,f=abs(fract(g)-.5);float li=smoothstep(.455,.475,max(f.x,f.y));vec2 id=floor(g);k=.9+.2*h1(vec3(id,3.));float bus=smoothstep(.47,.5,abs(fract(g.x*2.)-.5))*.35;c=mix(c*k,vec3(.55,.62,.72),max(li*.75,bus*.4));k=1.;ro=mix(.18,.6,li);me=mix(.55,.2,li);}' +      /* solar cells */
-    'if(pat>3.5&&pat<4.5){vec2 g=uv*rep,f=abs(fract(g)-.5);float li=smoothstep(.45,.48,max(f.x,f.y));c=mix(c,c*.55,li);k=.95+.1*h1(vec3(floor(g),7.));}' +      /* radiator tiles */
+    'if(pat>.5&&pat<1.5){float o=length(WIDE(op));vec3 g=gr(op*9.)*.4*fine(o*9.)+gr(op*23.)*.34*fine(o*23.)+gr(op*51.)*.14*fine(o*51.);n=normalize(n+g-n*dot(g,n));k=1.03+.22*(vn(op*31.)-.5)*fine(o*31.);float ta=net(uv*rep,.028);c=mix(c,c*.62,ta);ro=mix(ro,.55,ta);}' +      /* crinkled foil with taped seams */
+    'if(pat>1.5&&pat<2.5){vec2 g=uv*rep,q=WIDE(g);float li=net(g,.07);k=1.+.2*(h1(vec3(floor(g),3.))-.5)*fine(max(q.x,q.y)*2.);float bus=net(vec2(g.x*2.,.5),.03)*.35;c=mix(c*k,vec3(.55,.62,.72),max(li*.75,bus*.4));k=1.;ro=mix(.18,.6,li);me=mix(.55,.2,li);}' +      /* solar cells */
+    'if(pat>3.5&&pat<4.5){vec2 g=uv*rep,q=WIDE(g);c=mix(c,c*.55,net(g,.07));k=1.+.1*(h1(vec3(floor(g),7.))-.5)*fine(max(q.x,q.y)*2.);}' +      /* radiator tiles */
     'if(pat>4.5&&pat<5.5){float a=fract(uv.x*rep.x);c=mix(c,c*.35,step(.5,a));}' +                /* sectors, to see a wheel turn */
     'if(pat>5.5&&pat<6.5){float r=clamp(1.-max(dot(n,-v),0.),0.,1.);c=mix(vec3(.02,.03,.07),vec3(.32,.16,.55),r);me=.9;ro=.06;}' +        /* glass */
     'if(pat>6.5&&pat<7.5){float f=pow(max(dot(n,-v),0.),1.4);gl_FragColor=vec4(pow(col+em,vec3(1./2.2)),1.)*alpha*f*(1.-clamp(uv.y*rep.y,0.,1.));return;}' +        /* a plume or a beam: fades out along its length */
@@ -124,7 +129,7 @@
     if (tried) return G; tried = true;
     try {
       var c = document.createElement('canvas'); c.width = 64; c.height = 64;
-      var g = c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true, preserveDrawingBuffer: true }); if (!g) return null;
+      var g = c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true, preserveDrawingBuffer: true }); if (!g) { if (dir) pictures(); return null; } g.getExtension('OES_standard_derivatives');
       var make = function (fs) {
         var P = g.createProgram(); [[g.VERTEX_SHADER, VS], [g.FRAGMENT_SHADER, fs]].forEach(function (s) { var q = g.createShader(s[0]); g.shaderSource(q, s[1]); g.compileShader(q); if (!g.getShaderParameter(q, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(q)); g.attachShader(P, q); });
         ['p', 'n', 't'].forEach(function (a, i) { g.bindAttribLocation(P, i, a); }); g.linkProgram(P); if (!g.getProgramParameter(P, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(P));
@@ -138,9 +143,8 @@
       G.sf = g.createFramebuffer(); g.bindFramebuffer(g.FRAMEBUFFER, G.sf); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, G.st, 0);
       var rb = g.createRenderbuffer(); g.bindRenderbuffer(g.RENDERBUFFER, rb); g.renderbufferStorage(g.RENDERBUFFER, g.DEPTH_COMPONENT16, 1024, 1024); g.framebufferRenderbuffer(g.FRAMEBUFFER, g.DEPTH_ATTACHMENT, g.RENDERBUFFER, rb); g.bindFramebuffer(g.FRAMEBUFFER, null);
       c.addEventListener('webglcontextlost', function () { G = null; });
-      if (dir) pictures();
     } catch (e) { G = null; if (window.console) console.warn('Sat3: ' + e.message); }
-    return G;
+    if (dir) pictures(); return G;
   }
   /* The photographs of the Earth come from the same folder that the engine is given (Campus.photos). Until they arrive, and where
      there are none, the coastlines of the course kit are painted on the ball. */
@@ -155,7 +159,7 @@
       Campus.picture(dir + q[1], function (im) { pics[q[0]] = pot(im); set(q[0], pics[q[0]]); if (pics.day && pics.cloud) { S.ready = true; waiting.forEach(function (f) { f(); }); } });
     });
   }
-  S.photos = function (d) { dir = d; if (G) pictures(); Object.keys(shots).forEach(fetchShot); };
+  S.photos = function (d) { dir = d; if (tried) pictures(); Object.keys(shots).forEach(fetchShot); };
   /* Photographs of the ground from satellites (campus/assets/ground/), for a flat piece of the Earth under the satellite and for what the
      camera sees. S.shot(name) gives the picture when it has come, and null until then; fn is called when it comes. */
   var shots = {};
@@ -178,14 +182,13 @@
   }
   S.onPhotos = function (f) { waiting.push(f); };
   if (window.Campus && Campus.photos) { var was = Campus.photos; Campus.photos = function (d) { S.photos(d); return was(d); }; }
-  function drawnMap() {
-    if (pics.day || G.drawn) return; G.drawn = true;
-    var K = window.ApolloKit; if (!K || !K.map) return;
+  function coast() {
+    if (S.coast !== undefined) return S.coast; S.coast = null; var K = window.ApolloKit; if (!K || !K.map) return null;
     var c = document.createElement('canvas'); c.width = 1024; c.height = 512; var x = c.getContext('2d'), C = { bg: '#0d1b2c', bg2: '#123a63', line: '#3c6f8f', text: '#cfe0ee', muted: '#5b87a8', a: '#6aa9e9', b: '#e9925e', c: '#7ccf9b', d: '#b79cf0', e: '#e97a9b', you: '#ffcf6b' };
-    x.fillStyle = '#123a63'; x.fillRect(0, 0, 1024, 512); try { K.map(x, 0, 0, 1024, 512, C, { grid: false }); } catch (e) {} set('day', c);
+    x.fillStyle = '#123a63'; x.fillRect(0, 0, 1024, 512); try { K.map(x, 0, 0, 1024, 512, C, { grid: false }); } catch (e) {} return (S.coast = c);
   }
   function mesh(name) {
-    if (buf[name]) return buf[name]; var a = flat(SH[name]()), b = { a: a, n: a.length / 8 };
+    if (buf[name]) return buf[name]; var a = flat(SH[name]()), b = { a: a, n: a.length / 8, far: 0 }; for (var k = 0; k < a.length; k += 8) b.far = Math.max(b.far, Math.sqrt(a[k] * a[k] + a[k + 1] * a[k + 1] + a[k + 2] * a[k + 2]));      /* far: how far from its middle it reaches */
     if (G) { b.b = G.g.createBuffer(); G.g.bindBuffer(G.g.ARRAY_BUFFER, b.b); G.g.bufferData(G.g.ARRAY_BUFFER, a, G.g.STATIC_DRAW); }
     return (buf[name] = b);
   }
@@ -205,7 +208,7 @@
     if (as < 1) t = t / as * (o.fit == null ? 1 : o.fit);      /* on a tall picture the width decides */
     var e = o.eye, V = [r[0], u[0], -f[0], 0, r[1], u[1], -f[1], 0, r[2], u[2], -f[2], 0, -dot(r, e), -dot(u, e), dot(f, e), 1];
     var P = [1 / (t * as), 0, 0, 0, 0, 1 / t, 0, 0, -2 * sx, 2 * sy, -(far + n) / (far - n), -1, 0, 0, -2 * far * n / (far - n), 0];
-    var cam = { eye: e, f: f, r: r, u: u, t: t, VP: mm(P, V), o: o };
+    var cam = { eye: e, f: f, r: r, u: u, VP: mm(P, V), o: o, k: [t * as, t, sx, sy] };      /* k: half the width and half the height that are seen at a distance of 1, and the shift */
     /* where a point of the scene is in the figure: [x, y, distance], or null behind the camera */
     cam.at = function (p) { var q = add(p, e, -1), z = dot(q, f); if (z < 0.01) return null; return [o.x + o.w * (0.5 + sx + dot(q, r) / z / t / as / 2), o.y + o.h * (0.5 + sy - dot(q, u) / z / t / 2), z]; };
     cam.px = function (p, m) { var z = dot(add(p, e, -1), f); return m / z / t * o.h / 2; };      /* how many pixels m metres take at that point */
@@ -229,24 +232,34 @@
       return [[1, 1], [o.w - 1, 1], [1, o.h - 1], [o.w - 1, o.h - 1]].some(function (p) { var b = dot(c, s.cam.ray(o.x + p[0], o.y + p[1])); return b > 0 && dot(c, c) - b * b < R * R; });
     });
   }
+  /* The matrix of the camera, with its depth measured from just before the nearest thing. The graphics card counts depth in steps that grow with
+     the distance over the near end: measured from the camera itself, a satellite seen from 60 metres had its solar cells, which lie a millimetre
+     over their plate, half inside it. */
+  function deep(s, items) {
+    var o = s.cam.o, e = s.cam.eye, V = s.cam.VP.slice(), far = o.far || 600, n = Infinity, k;
+    items.forEach(function (i) { var M = i.M; n = Math.min(n, dot(add([M[12], M[13], M[14]], e, -1), s.cam.f) - mesh(i.m).far * Math.max(len([M[0], M[1], M[2]]), len([M[4], M[5], M[6]]), len([M[8], M[9], M[10]]))); });
+    n = Math.min(far / 2, Math.max(o.near || 0.05, n * 0.98)); for (k = 0; k < 4; k++) V[2 + 4 * k] = V[3 + 4 * k] * (far + n) / (far - n); V[14] -= 2 * far * n / (far - n); return V;
+  }
   /* s: { cam, items, sun: direction to the Sun, amb: light without a source (0.1 to 0.3), earth: direction to the Earth, shine: 0..1,
      shadow: half the size of the shadowed area in metres (0 = none), around: its middle. On the Earth: clouds: how far they moved (0..1),
      cover: how thick they are (1 = as they are, 0 = none, where the land has to be read), night: how dark the night side is (0..1) } */
   S.draw = function (ctx, s) {
-    var o = s.cam.o; if (below(s)) Campus.scene(ctx, o.x, o.y, o.w, o.h); open(); if (!G) return paint(ctx, s);
-    var g = G.g, m = ctx.getTransform ? ctx.getTransform() : { a: 1, d: 1 }, z = Math.min(2.5, Math.max(1, Math.abs(m.a) || 1)), W = Math.max(2, Math.round(o.w * z)), H = Math.max(2, Math.round(o.h * z));
-    if (G.c.width < W || G.c.height < H) { G.c.width = Math.max(G.c.width, W); G.c.height = Math.max(G.c.height, H); }
-    drawnMap();
-    var sun = unit(s.sun || [0.4, 0.5, -0.8]), items = [], R = s.shadow == null ? 2.6 : s.shadow, L = mat([0, 0, 0]);
-    s.items.forEach(function (i) {      /* the Earth: its ball is a hair larger than it is, so that its flat faces reach the edge everywhere, and the edge itself is painted as a circle, with a thin layer of air above it (air: 0 = without) */
-      if (!i || i.a != null && i.a <= 0.003) return; if (i.k !== 3) { items.push(i); return; }
-      var mid = [i.M[12], i.M[13], i.M[14]], r = len([i.M[0], i.M[1], i.M[2]]), to = add(mid, s.cam.eye, -1), px = Math.sqrt(Math.max(1e-9, dot(to, to) - r * r)) * 2 * s.cam.t / H, air = i.air !== 0;
-      items.push(Object.assign({}, i, { m: 'globe', M: mm(i.M, mat([0, 0, 0], null, 1.0004 + 2 * px / r)), pu: mid, rep: [r, air ? -px : px] })); if (air) items.push({ m: 'ball', k: 11, M: mm(i.M, mat([0, 0, 0], null, 1.03 + 2 * px / r)), pu: mid, rep: [r, px], a: i.a, noShadow: true });
-    });
+    var o = s.cam.o; if (below(s)) Campus.scene(ctx, o.x, o.y, o.w, o.h); open();
+    var sun = unit(s.sun || [0.4, 0.5, -0.8]), items = s.items.filter(function (i) { return i && (i.a == null || i.a > 0.003); }), R = s.shadow == null ? 2.6 : s.shadow, L = mat([0, 0, 0]);
     if (R) {
       var c0 = s.around || [0, 0, 0], q = Math.abs(sun[2]) > 0.95 ? [1, 0, 0] : [0, 0, 1], lx = unit(cross(q, sun)), ly = cross(sun, lx), F = R * 4;
       L = [lx[0] / R, ly[0] / R, -sun[0] / F, 0, lx[1] / R, ly[1] / R, -sun[1] / F, 0, lx[2] / R, ly[2] / R, -sun[2] / F, 0, -dot(lx, c0) / R, -dot(ly, c0) / R, dot(sun, c0) / F, 1];
     }
+    if (!G) return soft(ctx, s, items, sun, R ? L : null);
+    var g = G.g, m = ctx.getTransform ? ctx.getTransform() : { a: 1, d: 1 }, z = Math.min(2.5, Math.max(1, Math.abs(m.a) || 1)), W = Math.max(2, Math.round(o.w * z)), H = Math.max(2, Math.round(o.h * z));
+    if (G.c.width < W || G.c.height < H) { G.c.width = Math.max(G.c.width, W); G.c.height = Math.max(G.c.height, H); }
+    if (!pics.day && !G.drawn) { G.drawn = true; if (coast()) set('day', coast()); }
+    /* the Earth: its ball is a hair larger than it is, so that its flat faces reach the edge everywhere, and the edge itself is painted as a circle, with a thin layer of air above it (air: 0 = without) */
+    items = items.reduce(function (list, i) {
+      if (i.k !== 3) { list.push(i); return list; }
+      var mid = [i.M[12], i.M[13], i.M[14]], r = len([i.M[0], i.M[1], i.M[2]]), to = add(mid, s.cam.eye, -1), px = Math.sqrt(Math.max(1e-9, dot(to, to) - r * r)) * 2 * s.cam.k[1] / H, air = i.air !== 0;
+      list.push(Object.assign({}, i, { m: 'globe', M: mm(i.M, mat([0, 0, 0], null, 1.0004 + 2 * px / r)), pu: mid, rep: [r, air ? -px : px] })); if (air) list.push({ m: 'ball', k: 11, M: mm(i.M, mat([0, 0, 0], null, 1.03 + 2 * px / r)), pu: mid, rep: [r, px], a: i.a, noShadow: true }); return list;
+    }, []);
     g.enable(g.DEPTH_TEST); g.disable(g.CULL_FACE); [0, 1, 2].forEach(function (k) { g.enableVertexAttribArray(k); });
     function geo(b) { g.bindBuffer(g.ARRAY_BUFFER, b.b); g.vertexAttribPointer(0, 3, g.FLOAT, false, 32, 0); g.vertexAttribPointer(1, 3, g.FLOAT, false, 32, 12); g.vertexAttribPointer(2, 2, g.FLOAT, false, 32, 24); }
     var P;
@@ -258,7 +271,7 @@
     }
     P = G.main; g.useProgram(P.P); g.viewport(0, 0, W, H); g.enable(g.SCISSOR_TEST); g.scissor(0, 0, W + 2, H + 2); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); g.disable(g.SCISSOR_TEST);
     ['day', 'cloud'].forEach(function (n, k) { g.activeTexture(g.TEXTURE0 + k); g.bindTexture(g.TEXTURE_2D, G.tex[n]); g.uniform1i(P.u(n), k); }); g.activeTexture(g.TEXTURE2); g.bindTexture(g.TEXTURE_2D, G.st); g.uniform1i(P.u('shade'), 2); g.activeTexture(g.TEXTURE0);
-    g.uniformMatrix4fv(P.u('V'), false, flat(s.cam.VP)); g.uniformMatrix4fv(P.u('L'), false, flat(L)); g.uniform3fv(P.u('eye'), s.cam.eye); g.uniform3fv(P.u('sun'), sun); g.uniform3fv(P.u('ed'), unit(s.earth || [0, 0, 1]));
+    g.uniformMatrix4fv(P.u('V'), false, flat(deep(s, items))); g.uniformMatrix4fv(P.u('L'), false, flat(L)); g.uniform3fv(P.u('eye'), s.cam.eye); g.uniform3fv(P.u('sun'), sun); g.uniform3fv(P.u('ed'), unit(s.earth || [0, 0, 1]));
     g.uniform1f(P.u('el'), s.shine == null ? 0.35 : s.shine); g.uniform1f(P.u('amb'), s.amb == null ? 0.16 : s.amb); g.uniform1f(P.u('sh'), R ? 1 : 0); g.uniform1f(P.u('cs'), s.clouds || 0); g.uniform1f(P.u('nite'), s.night == null ? 1 : s.night); g.uniform1f(P.u('cov'), s.cover == null ? 1 : s.cover);
     function one(i) {
       var photo = i.k > 7 && i.k !== 11, tx = photo ? i.k === 10 ? wideTex(i.pic) : shotTex(i.pic) : null; if ((i.k === 8 || i.k === 10) && !tx) return;      /* until the picture of a body has come, the body has its plain colour c */
@@ -275,24 +288,258 @@
     ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(G.c, 0, G.c.height - H, W, H, o.x, o.y, o.w, o.h); ctx.restore();
     return true;
   };
-  /* no WebGL: every face as a flat polygon, the far ones first */
-  function paint(ctx, s) {
-    var faces = [], sun = unit(s.sun || [0.4, 0.5, -0.8]), cam = s.cam;
-    s.items.forEach(function (i) {
-      if (!i || i.k === 10 || i.a != null && i.a < 0.02) return; var a = mesh(i.m).a, c = hex(i.c || '#cccccc'), N = normalOf(i.M), step = i.m === 'ball' ? 48 : 24, k;
-      if (i.k === 3) { var ce = [i.M[12], i.M[13], i.M[14]], pc = cam.at(ce), rr = len([i.M[0], i.M[1], i.M[2]]); if (pc) { var dd = len(add(ce, cam.eye, -1)), rp = cam.px(ce, rr) * dd / Math.sqrt(Math.max(1e-6, dd * dd - rr * rr)); faces.push([1e9, null, function () { ctx.beginPath(); ctx.arc(pc[0], pc[1], rp, 0, 7); var gr = ctx.createRadialGradient(pc[0], pc[1], rp * 0.2, pc[0], pc[1], rp); gr.addColorStop(0, '#2c6cab'); gr.addColorStop(1, '#0e2a4c'); ctx.fillStyle = gr; ctx.fill(); }]); } return; }
-      for (k = 0; k < a.length; k += step) {
-        var p = [0, 8, 16].map(function (j) { return cam.at(mv(i.M, [a[k + j], a[k + j + 1], a[k + j + 2]])); }); if (!p[0] || !p[1] || !p[2]) continue;
-        var n = unit([N[0] * a[k + 3] + N[3] * a[k + 4] + N[6] * a[k + 5], N[1] * a[k + 3] + N[4] * a[k + 4] + N[7] * a[k + 5], N[2] * a[k + 3] + N[5] * a[k + 4] + N[8] * a[k + 5]]), l = 0.34 + 0.66 * Math.max(0, dot(n, sun)), e = i.e ? hex(i.e) : [0, 0, 0];
-        faces.push([(p[0][2] + p[1][2] + p[2][2]) / 3, p, 'rgba(' + [0, 1, 2].map(function (j) { return Math.round(255 * Math.min(1, c[j] * l + e[j] * 0.6)); }).join(',') + ',' + (i.a == null ? 1 : i.a) + ')']);
+  /* ---- without WebGL ---- */
+  /* A browser can refuse to draw in three dimensions: a computer without a graphics card, a rule of an organisation, a card that fell. The
+     same scene is then worked out here dot by dot, on a canvas of its own: what stands in front of what (a depth for every dot), sunlight and
+     its shadows, the photographs of the Earth and of the ground. It is the light of the shader above, worked out at the corners of the faces
+     and spread between them. */
+  var soft = (function () {
+    var SIDE = 512, NEAR = 0.02, F = 27, P = new Float64Array(3 * F), W = 0, H = 0, can = null, pen, im, px, far, dark, tone, lin, foil, maps = {};
+    var ex, ey, ez, fx, fy, fz, rx, ry, rz, ux, uy, uz, mx, my, kx, ky, sx, sy, sz, gx, gy, gz, AM, EL, L, R, veil;      /* the camera; the Sun (s) and the Earth (g) as directions; the light */
+    var tr = 0, tg = 0, tb = 0, mu = 0, mv = 0;
+    function begin(w, h) {
+      var k, j;
+      if (!can) {
+        can = document.createElement('canvas'); can.ground = ''; pen = can.getContext('2d'); dark = new Float32Array(SIDE * SIDE); tone = new Uint8Array(2049); lin = new Float32Array(256);
+        for (k = 0; k < 2049; k++) tone[k] = Math.round(255 * Math.pow(1 - Math.exp(-k / 512 * 1.25), 1 / 2.2)); for (k = 0; k < 256; k++) lin[k] = Math.pow(k / 255, 2.2);
       }
-    });
-    faces.sort(function (a, b) { return b[0] - a[0]; });
-    ctx.save(); ctx.beginPath(); ctx.rect(cam.o.x, cam.o.y, cam.o.w, cam.o.h); ctx.clip();
-    faces.forEach(function (f) { if (!f[1]) { f[2](); return; } ctx.fillStyle = f[2]; ctx.beginPath(); ctx.moveTo(f[1][0][0], f[1][0][1]); ctx.lineTo(f[1][1][0], f[1][1][1]); ctx.lineTo(f[1][2][0], f[1][2][1]); ctx.closePath(); ctx.fill(); });
-    ctx.restore(); return false;
-  }
-  S.hasGL = function () { return !!open(); };
+      if (W !== w || H !== h) { can.width = W = w; can.height = H = h; im = pen.createImageData(w, h); px = im.data; far = new Float32Array(w * h); } else { px.fill(0); far.fill(0); }
+    }
+    function step(a, b, v) { v = v <= a ? 0 : v >= b ? 1 : (v - a) / (b - a); return v * v * (3 - 2 * v); }
+    /* crinkled foil: a square metre of it, how bright every four millimetres are */
+    function crinkle() {
+      if (foil) return foil; foil = new Float32Array(65536); var s = 7, r = function () { s = (s * 16807) % 2147483647; return s / 2147483647; };
+      [[9, 0.62], [23, 0.4], [51, 0.2]].forEach(function (q) {
+        var n = q[0], g = [], k, x, y; for (k = 0; k < n * n; k++) g.push(r());
+        for (y = 0; y < 256; y++) for (x = 0; x < 256; x++) { var u = x / 256 * n, v = y / 256 * n, i = u | 0, j = v | 0, a = u - i, b = v - j, i1 = (i + 1) % n, j1 = (j + 1) % n; a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b);
+          foil[y * 256 + x] += q[1] * ((g[j * n + i1] - g[j * n + i]) * (1 - b) + (g[j1 * n + i1] - g[j1 * n + i]) * b + 0.6 * ((g[j1 * n + i] - g[j * n + i]) * (1 - a) + (g[j1 * n + i1] - g[j * n + i1]) * a)); }
+      });
+      for (var k = 0; k < 65536; k++) foil[k] = Math.max(0.28, Math.min(2.2, 1 + foil[k] * 1.5)); return foil;
+    }
+    /* a photograph as numbers, in the size that is asked for */
+    function map(key, src, w, h) {
+      if (maps[key] && maps[key].src === src) return maps[key]; var c = document.createElement('canvas'), x; c.width = w; c.height = h; x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, w, h);
+      return (maps[key] = { src: src, w: w, h: h, d: x.getImageData(0, 0, w, h).data });
+    }
+    /* A photograph that stands small in the picture is read from a smaller copy of itself, about one dot for one dot: read from the large one it
+       would flicker. n: the side of its largest copy, share: how much of that side one dot of the picture covers */
+    function copy(i, n, share) { while (n > 32 && n * share > 1.5) n /= 2; return map(i.pic + ' ' + n, i.im, n, n); }
+    /* its colour at a point, between the four nearest dots: tr, tg, tb, 0 to 255. round: the picture goes on from its other side */
+    function pick(t, u, v, round) {
+      var d = t.d, w = t.w, h = t.h, x = u * w - 0.5, y = v * h - 0.5, i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, i1 = i + 1, j1 = j + 1;
+      if (round) { i = (i % w + w) % w; i1 = (i1 % w + w) % w; } else { i = i < 0 ? 0 : i >= w ? w - 1 : i; i1 = i1 < 0 ? 0 : i1 >= w ? w - 1 : i1; } j = j < 0 ? 0 : j >= h ? h - 1 : j; j1 = j1 < 0 ? 0 : j1 >= h ? h - 1 : j1;
+      var p = (j * w + i) * 4, q = (j * w + i1) * 4, r = (j1 * w + i) * 4, s = (j1 * w + i1) * 4, A = (1 - a) * (1 - b), B = a * (1 - b), C = (1 - a) * b, D = a * b;
+      tr = d[p] * A + d[q] * B + d[r] * C + d[s] * D; tg = d[p + 1] * A + d[q + 1] * B + d[r + 1] * C + d[s + 1] * D; tb = d[p + 2] * A + d[q + 2] * B + d[r + 2] * C + d[s + 2] * D;
+    }
+    /* a mirror (k: 12) at the place x, y, z, where it looks to nx, ny, nz: the point of its picture that is seen in it there (mu, mv), and how much the Sun glints */
+    function mirror(i, x, y, z, nx, ny, nz) {
+      x -= ex; y -= ey; z -= ez; var l = Math.sqrt(x * x + y * y + z * z) || 1, m = 2 * (x * nx + y * ny + z * nz) / (nx * nx + ny * ny + nz * nz || 1); x = (x - m * nx) / l; y = (y - m * ny) / l; z = (z - m * nz) / l; l = x * gx + y * gy + z * gz;
+      var qx = x - l * gx, qy = y - l * gy, qz = z - l * gz; m = 0.5 * Math.min(1, Math.acos(l < -1 ? -1 : l > 1 ? 1 : l) / 1.5708) / Math.max(1e-4, Math.sqrt(qx * qx + qy * qy + qz * qz)); mu = 0.5 + m * (qx * i.pu[0] + qy * i.pu[1] + qz * i.pu[2]); mv = 0.5 + m * (qx * i.pv[0] + qy * i.pv[1] + qz * i.pv[2]);
+      l = x * sx + y * sy + z * sz; return l > 0 ? Math.pow(l, i.glint) * 255 : 0;
+    }
+    /* one dot of the picture; colours 0 to 255, a: how full it is, add: light on top of what is there */
+    function put(n, r, g, b, a, add) {
+      var p = n * 4, o = add ? 1 : 1 - a; veil = true;
+      px[p] = r * a + px[p] * o; px[p + 1] = g * a + px[p + 1] * o; px[p + 2] = b * a + px[p + 2] * o; px[p + 3] = 255 * a + px[p + 3] * o;
+    }
+    /* does the Sun reach this place in the light? 1 = all of it */
+    function lit(x, y, z) {
+      x = (x * 0.5 + 0.5) * SIDE; y = (y * 0.5 + 0.5) * SIDE; z = z * 0.5 + 0.496; if (!(x > 1 && y > 1 && x < SIDE - 1 && y < SIDE - 1)) return 1;
+      var a = (x - 0.7) | 0, b = (x + 0.7) | 0, c = ((y - 0.7) | 0) * SIDE, d = ((y + 0.7) | 0) * SIDE; return ((z <= dark[c + a] ? 1 : 0) + (z <= dark[c + b] ? 1 : 0) + (z <= dark[d + a] ? 1 : 0) + (z <= dark[d + b] ? 1 : 0)) * 0.25;
+    }
+    /* what a face is made of: its colour, and the second colour of its pattern */
+    function matter(c, me, ro) { var g = 2 / (ro * ro * ro * ro + 0.0008) - 2; return { c: c.map(function (v) { return Math.pow(v, 2.2); }), me: me, ro: ro, g: g, gk: (g + 8) / 32 }; }
+    function look(i, photo) {
+      var c = hex(photo ? i.tint || '#ffffff' : i.c || '#cccccc'), me = i.metal || 0, ro = i.r == null ? 0.6 : i.r, k = i.k, by = function (v) { return c.map(function (q) { return q * v; }); };
+      if (k === 1) return [matter(c, me, ro), matter(by(0.62), me, 0.55)];
+      if (k === 2) return [matter(c, 0.55, 0.18), matter(c.map(function (q, n) { return q * 0.25 + [0.55, 0.62, 0.72][n] * 0.75; }), 0.2, 0.6)];
+      if (k === 4) return [matter(c, me, ro), matter(by(0.55), me, ro)]; if (k === 5) return [matter(c, me, ro), matter(by(0.35), me, ro)]; if (k === 6) return [matter(c, 0.9, 0.06)];
+      return [matter(c, me, ro)];
+    }
+    /* the light on one corner (n: where it stands in P), from all around and from the Sun, for the material q: written from P[n + to] */
+    function light(n, to, q, i) {
+      var x = P[n + 6], y = P[n + 7], z = P[n + 8], vx = P[n + 3] - ex, vy = P[n + 4] - ey, vz = P[n + 5] - ez, l = Math.sqrt(vx * vx + vy * vy + vz * vz) || 1; vx /= l; vy /= l; vz /= l;
+      var nv = -(x * vx + y * vy + z * vz), nl = x * sx + y * sy + z * sz, ng = x * gx + y * gy + z * gz, c = q.c, k, f5, bp = 0; if (nv < 0) nv = 0; if (nl < 0) nl = 0; if (ng < 0) ng = 0;
+      if (i.k === 6) { f5 = 1 - nv; c = [Math.pow(0.02 + 0.3 * f5, 2.2), Math.pow(0.03 + 0.13 * f5, 2.2), Math.pow(0.07 + 0.48 * f5, 2.2)]; }
+      if (nl > 0) { var hx = sx - vx, hy = sy - vy, hz = sz - vz, h = Math.sqrt(hx * hx + hy * hy + hz * hz) || 1, nh = (x * hx + y * hy + z * hz) / h; if (nh > 0) bp = Math.min(14, Math.pow(nh, q.g) * q.gk); }
+      f5 = 1 - nv; f5 = f5 * f5 * f5 * f5 * f5 * (1 - q.ro);
+      var ax = vx + 2 * nv * x, ay = vy + 2 * nv * y, az = vz + 2 * nv * z, e = step(-0.35, 0.95, ax * gx + ay * gy + az * gz) * EL * 0.75, w = -(ax * vx + ay * vy + az * vz), s = ax * sx + ay * sy + az * sz;
+      w = ((w > 0 ? w * w * 0.5 : 0) + 0.14 + (s > 0 ? 0.5 * s * s * s * s : 0)) * AM * 4.5; s = (1 - q.ro * 0.6) * 1.7;
+      for (k = 0; k < 3; k++) {
+        var f0 = 0.045 + (c[k] - 0.045) * q.me, fr = f0 + (1 - f0) * f5, di = c[k] * (1 - q.me), v = k === 0 ? 0.05 + 0.55 * e + w : k === 1 ? 0.058 + 0.72 * e + 0.96 * w : 0.08 + e + 0.9 * w;
+        P[n + to + k] = di * (AM + EL * 0.55 * ng * (k === 0 ? 0.7 : k === 1 ? 0.85 : 1)) + v * fr * s + c[k] * q.me * AM * 0.5 + i.glow[k] + (i.edge ? i.edge[k] * Math.pow(1 - nv, 2.2) : 0);
+        P[n + to + 3 + k] = nl * (di * 2.6 + bp * fr * 2.2);
+      }
+    }
+    var ROUND = { box: 1, rod: 1, ball: 1, ring: 1 };      /* closed shapes: a face that is turned away is behind the others */
+    /* one face: a = eight numbers for every corner, i0 to i2 = where the three corners begin, i = the part it belongs to */
+    function face(a, i0, i1, i2, i, deep) {
+      var M = i.at, N = i.N, k, j, n, back = 0, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, x, y, z, dx, dy, dz, w;
+      for (k = 0; k < 3; k++) {
+        j = k === 0 ? i0 : k === 1 ? i1 : i2; n = k * F; x = a[j]; y = a[j + 1]; z = a[j + 2];
+        P[n + 3] = dx = M[0] * x + M[4] * y + M[8] * z + M[12]; P[n + 4] = dy = M[1] * x + M[5] * y + M[9] * z + M[13]; P[n + 5] = dz = M[2] * x + M[6] * y + M[10] * z + M[14];
+        dx -= ex; dy -= ey; dz -= ez; w = dx * fx + dy * fy + dz * fz; if (w < NEAR) { back++; continue; }
+        P[n + 2] = 1 / w; P[n] = x = mx + (dx * rx + dy * ry + dz * rz) / w * kx; P[n + 1] = y = my - (dx * ux + dy * uy + dz * uz) / w * ky;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+      if (back) { if (back < 3 && deep < 6) split(a, i0, i1, i2, i, deep); return; }
+      if (x1 <= 0 || y1 <= 0 || x0 >= W || y0 >= H || Math.ceil(x0 - 0.5) >= Math.ceil(x1 - 0.5) || Math.ceil(y0 - 0.5) >= Math.ceil(y1 - 0.5)) return;
+      x = a[i0 + 3] + a[i1 + 3] + a[i2 + 3]; y = a[i0 + 4] + a[i1 + 4] + a[i2 + 4]; z = a[i0 + 5] + a[i1 + 5] + a[i2 + 5];
+      var turn = (N[0] * x + N[3] * y + N[6] * z) * (P[3] - ex) + (N[1] * x + N[4] * y + N[7] * z) * (P[4] - ey) + (N[2] * x + N[5] * y + N[8] * z) * (P[5] - ez) > 0 ? -1 : 1;
+      if (turn < 0 && i.shut) return;
+      if (deep < 5 && Math.max(x1 - x0, y1 - y0) > i.big) { split(a, i0, i1, i2, i, deep); return; }
+      for (k = 0; k < 3; k++) {
+        j = k === 0 ? i0 : k === 1 ? i1 : i2; n = k * F; x = N[0] * a[j + 3] + N[3] * a[j + 4] + N[6] * a[j + 5]; y = N[1] * a[j + 3] + N[4] * a[j + 4] + N[7] * a[j + 5]; z = N[2] * a[j + 3] + N[5] * a[j + 4] + N[8] * a[j + 5]; w = turn / (Math.sqrt(x * x + y * y + z * z) || 1);
+        P[n + 6] = x * w; P[n + 7] = y * w; P[n + 8] = z * w; P[n + 9] = a[j + 6]; P[n + 10] = a[j + 7];
+        if (R) { x = P[n + 3]; y = P[n + 4]; z = P[n + 5]; P[n + 11] = L[0] * x + L[4] * y + L[8] * z + L[12]; P[n + 12] = L[1] * x + L[5] * y + L[9] * z + L[13]; P[n + 13] = L[2] * x + L[6] * y + L[10] * z + L[14]; }
+        if (i.k === 7) { dx = P[n + 3] - ex; dy = P[n + 4] - ey; dz = P[n + 5] - ez; P[n + 26] = i.full * Math.pow(Math.max(0, -(P[n + 6] * dx + P[n + 7] * dy + P[n + 8] * dz) / (Math.sqrt(dx * dx + dy * dy + dz * dz) || 1)), 1.4) * (1 - Math.max(0, Math.min(1, a[j + 7] * i.ry))); continue; }
+        if (i.sky) continue;
+        light(n, 14, i.mat[0], i); if (i.mat[1]) light(n, 20, i.mat[1], i);
+      }
+      fill(i);
+    }
+    /* a face that is large, or partly behind the camera, as four smaller ones */
+    function split(a, i0, i1, i2, i, deep) {
+      var b = new Float64Array(48), k; for (k = 0; k < 8; k++) { b[k] = a[i0 + k]; b[8 + k] = a[i1 + k]; b[16 + k] = a[i2 + k]; b[24 + k] = (b[k] + b[8 + k]) / 2; b[32 + k] = (b[8 + k] + b[16 + k]) / 2; b[40 + k] = (b[16 + k] + b[k]) / 2; }
+      face(b, 0, 24, 40, i, deep + 1); face(b, 24, 8, 32, i, deep + 1); face(b, 40, 32, 16, i, deep + 1); face(b, 24, 32, 40, i, deep + 1);
+    }
+    /* the dots of the face whose corners stand in P, row after row; what is far is worked out in the true proportion of the distance */
+    function fill(i) {
+      var k = i.k, X0 = P[0], Y0 = P[1], I0 = P[2], X1 = P[F], Y1 = P[F + 1], I1 = P[F + 2], X2 = P[2 * F], Y2 = P[2 * F + 1], I2 = P[2 * F + 2], A = (X1 - X0) * (Y2 - Y0) - (X2 - X0) * (Y1 - Y0); if (Math.abs(A) < 1e-9) return;
+      var l1x = (Y2 - Y0) / A, l2x = (Y0 - Y1) / A, ix = l1x * (I1 - I0) + l2x * (I2 - I0), top = 0, mid = F, low = 2 * F, q; if (P[mid + 1] < P[top + 1]) { q = top; top = mid; mid = q; } if (P[low + 1] < P[mid + 1]) { q = mid; mid = low; low = q; if (P[mid + 1] < P[top + 1]) { q = top; top = mid; mid = q; } }
+      var tx = P[top], ty = P[top + 1], hx = P[mid], hy = P[mid + 1], bx = P[low], by = P[low + 1], e = Math.min(H, Math.ceil(by - 0.5)), y, x, xe, yc, xa, xb, l1, l2, iw, n, b1, b2, s, r, g, b, t, m, u, v, a, see = i.see, two = i.mat && i.mat[1], pic = i.skin;
+      var sunny = R && (P[17] + P[F + 17] + P[2 * F + 17] + P[18] + P[F + 18] + P[2 * F + 18] + P[19] + P[F + 19] + P[2 * F + 19] > 0), ru = i.ru, rv = i.ry, half = 0.5;
+      if (two && k !== 5) { q = Math.abs((P[F + 9] - P[9]) * l1x + (P[2 * F + 9] - P[9]) * l2x) * ru; half = Math.min(0.5, Math.max(0.004, q + Math.abs((P[F + 10] - P[10]) * l1x + (P[2 * F + 10] - P[10]) * l2x) * rv)); }      /* how much of a tile one dot covers */
+      if (pic) { q = (P[F + 9] - P[9]) * (P[2 * F + 10] - P[10]) - (P[2 * F + 9] - P[9]) * (P[F + 10] - P[10]); pic = copy(i, 512, Math.sqrt(Math.abs(q / A * (i.pu[0] * i.pv[1] - i.pu[1] * i.pv[0])))); }
+      if (i.sky) { q = [0, F, 2 * F].map(function (c) { mirror(i, P[c + 3], P[c + 4], P[c + 5], P[c + 6], P[c + 7], P[c + 8]); return [mu, mv]; }); pic = copy(i, 512, Math.sqrt(Math.abs(((q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) - (q[2][0] - q[0][0]) * (q[1][1] - q[0][1])) / A))); }
+      var line = k === 1 ? 0.485 : 0.465;
+      for (y = Math.max(0, Math.ceil(ty - 0.5)); y < e; y++) {
+        yc = y + 0.5; xa = tx + (yc - ty) * (bx - tx) / (by - ty); xb = yc < hy ? tx + (yc - ty) * (hx - tx) / (hy - ty) : hx + (yc - hy) * (bx - hx) / (by - hy); if (xa > xb) { q = xa; xa = xb; xb = q; }
+        x = Math.max(0, Math.ceil(xa - 0.5)); xe = Math.min(W, Math.ceil(xb - 0.5)); if (x >= xe) continue;
+        l1 = ((x + 0.5 - X0) * (Y2 - Y0) - (X2 - X0) * (yc - Y0)) / A; l2 = ((X1 - X0) * (yc - Y0) - (x + 0.5 - X0) * (Y1 - Y0)) / A; iw = I0 + l1 * (I1 - I0) + l2 * (I2 - I0); n = y * W + x;
+        for (; x < xe; x++, n++, l1 += l1x, l2 += l2x, iw += ix) {
+          if (iw <= far[n]) continue; b1 = l1 * I1 / iw; b2 = l2 * I2 / iw;
+          if (k === 7) { a = P[26] + b1 * (P[F + 26] - P[26]) + b2 * (P[2 * F + 26] - P[26]); if (a > 0) put(n, i.beam[0], i.beam[1], i.beam[2], a, true); continue; }
+          if (i.sky) {
+            m = mirror(i, P[3] + b1 * (P[F + 3] - P[3]) + b2 * (P[2 * F + 3] - P[3]), P[4] + b1 * (P[F + 4] - P[4]) + b2 * (P[2 * F + 4] - P[4]), P[5] + b1 * (P[F + 5] - P[5]) + b2 * (P[2 * F + 5] - P[5]), P[6] + b1 * (P[F + 6] - P[6]) + b2 * (P[2 * F + 6] - P[6]), P[7] + b1 * (P[F + 7] - P[7]) + b2 * (P[2 * F + 7] - P[7]), P[8] + b1 * (P[F + 8] - P[8]) + b2 * (P[2 * F + 8] - P[8]));
+            pick(pic, mu, mv); r = Math.min(255, tr * i.sky[0] + 5 + m); g = Math.min(255, tg * i.sky[1] + 5 + 0.96 * m); b = Math.min(255, tb * i.sky[2] + 5 + 0.9 * m);
+          } else {
+            s = sunny ? lit(P[11] + b1 * (P[F + 11] - P[11]) + b2 * (P[2 * F + 11] - P[11]), P[12] + b1 * (P[F + 12] - P[12]) + b2 * (P[2 * F + 12] - P[12]), P[13] + b1 * (P[F + 13] - P[13]) + b2 * (P[2 * F + 13] - P[13])) : 1;
+            r = P[14] + b1 * (P[F + 14] - P[14]) + b2 * (P[2 * F + 14] - P[14]) + s * (P[17] + b1 * (P[F + 17] - P[17]) + b2 * (P[2 * F + 17] - P[17]));
+            g = P[15] + b1 * (P[F + 15] - P[15]) + b2 * (P[2 * F + 15] - P[15]) + s * (P[18] + b1 * (P[F + 18] - P[18]) + b2 * (P[2 * F + 18] - P[18]));
+            b = P[16] + b1 * (P[F + 16] - P[16]) + b2 * (P[2 * F + 16] - P[16]) + s * (P[19] + b1 * (P[F + 19] - P[19]) + b2 * (P[2 * F + 19] - P[19]));
+            if (two || pic) {
+              u = P[9] + b1 * (P[F + 9] - P[9]) + b2 * (P[2 * F + 9] - P[9]); v = P[10] + b1 * (P[F + 10] - P[10]) + b2 * (P[2 * F + 10] - P[10]);
+              if (pic) { pick(pic, i.pu[0] * u + i.pu[1] * v + i.pu[2], i.pv[0] * u + i.pv[1] * v + i.pv[2]); r *= lin[tr | 0]; g *= lin[tg | 0]; b *= lin[tb | 0]; }
+              else {
+                if (k === 1) { m = foil[(((v * i.lv * 256) & 255) << 8) | ((u * i.lu * 256) & 255)]; r *= m; g *= m; b *= m; }
+                t = u * ru; q = v * rv; if (k === 5) m = t - Math.floor(t) >= 0.5 ? 1 : 0; else { t = Math.abs(t - Math.floor(t) - 0.5); q = Math.abs(q - Math.floor(q) - 0.5); if (q > t) t = q; m = (t - line + half) / (2 * half); m = (m < 0 ? 0 : m > 1 ? 1 : m) * Math.min(1, (0.5 - line) / half * 1.2); if (k === 2) m *= 0.95; }
+                if (m > 0) {
+                  r += m * (P[20] + b1 * (P[F + 20] - P[20]) + b2 * (P[2 * F + 20] - P[20]) + s * (P[23] + b1 * (P[F + 23] - P[23]) + b2 * (P[2 * F + 23] - P[23])) - r);
+                  g += m * (P[21] + b1 * (P[F + 21] - P[21]) + b2 * (P[2 * F + 21] - P[21]) + s * (P[24] + b1 * (P[F + 24] - P[24]) + b2 * (P[2 * F + 24] - P[24])) - g);
+                  b += m * (P[22] + b1 * (P[F + 22] - P[22]) + b2 * (P[2 * F + 22] - P[22]) + s * (P[25] + b1 * (P[F + 25] - P[25]) + b2 * (P[2 * F + 25] - P[25])) - b);
+                }
+              }
+            }
+            r = tone[r > 4 ? 2048 : r > 0 ? (r * 512) | 0 : 0]; g = tone[g > 4 ? 2048 : g > 0 ? (g * 512) | 0 : 0]; b = tone[b > 4 ? 2048 : b > 0 ? (b * 512) | 0 : 0];
+          }
+          if (see) put(n, r, g, b, i.full, false); else { far[n] = iw; q = n * 4; px[q] = r; px[q + 1] = g; px[q + 2] = b; px[q + 3] = 255; }
+        }
+      }
+    }
+    /* the shadows: from the Sun, how far the first thing is */
+    function cast(i) {
+      var a = mesh(i.m).a, M = mm(L, i.M), n, k, x, y, z; for (n = 0; n < a.length; n += 24) {
+        var X = [0, 0, 0], Y = [0, 0, 0], Zz = [0, 0, 0]; for (k = 0; k < 3; k++) { x = a[n + 8 * k]; y = a[n + 8 * k + 1]; z = a[n + 8 * k + 2]; X[k] = ((M[0] * x + M[4] * y + M[8] * z + M[12]) * 0.5 + 0.5) * SIDE; Y[k] = ((M[1] * x + M[5] * y + M[9] * z + M[13]) * 0.5 + 0.5) * SIDE; Zz[k] = (M[2] * x + M[6] * y + M[10] * z + M[14]) * 0.5 + 0.5; }
+        var y0 = Math.max(0, Math.ceil(Math.min(Y[0], Y[1], Y[2]) - 0.5)), y1 = Math.min(SIDE, Math.ceil(Math.max(Y[0], Y[1], Y[2]) - 0.5)); if (y0 >= y1 || Math.ceil(Math.min(X[0], X[1], X[2]) - 0.5) >= Math.ceil(Math.max(X[0], X[1], X[2]) - 0.5)) continue;
+        var A = (X[1] - X[0]) * (Y[2] - Y[0]) - (X[2] - X[0]) * (Y[1] - Y[0]); if (Math.abs(A) < 1e-9) continue; var zx = ((Zz[1] - Zz[0]) * (Y[2] - Y[0]) - (Zz[2] - Zz[0]) * (Y[1] - Y[0])) / A, zy = ((X[1] - X[0]) * (Zz[2] - Zz[0]) - (X[2] - X[0]) * (Zz[1] - Zz[0])) / A;
+        for (; y0 < y1; y0++) {
+          var yc = y0 + 0.5, xa = 1e9, xb = -1e9; for (k = 0; k < 3; k++) { var p = k, q = (k + 1) % 3; if (Y[p] > Y[q]) { p = q; q = k; } if (yc < Y[p] || yc >= Y[q]) continue; x = X[p] + (yc - Y[p]) * (X[q] - X[p]) / (Y[q] - Y[p]); if (x < xa) xa = x; if (x > xb) xb = x; }
+          x = Math.max(0, Math.ceil(xa - 0.5)); xb = Math.min(SIDE, Math.ceil(xb - 0.5)); z = Zz[0] + (x + 0.5 - X[0]) * zx + (yc - Y[0]) * zy; for (k = y0 * SIDE + x; x < xb; x++, k++, z += zx) if (z < dark[k]) dark[k] = z;
+        }
+      }
+    }
+    /* the Earth, a flat photograph of the ground (k: 8) and a place that was photographed all around (k: 10): a look from every dot */
+    function rays(i, jump) {
+      var M = i.M, k = i.k, x, y, a, b, dx, dy, dz, t, w, n, u, v, r, g, l, al, i2, j2, hr = 0, hg = 0, hb = 0, haze = 0, cx = M[12] - ex, cy = M[13] - ey, cz = M[14] - ez, day, cloud, c = hex(i.c || '#ffffff'), em = i.glow, X0 = 0, X1 = W, Y0 = 0, Y1 = H;
+      if (k === 3) {
+        var R2 = M[0] * M[0] + M[1] * M[1] + M[2] * M[2], ball = Math.sqrt(R2), D2 = cx * cx + cy * cy + cz * cz, D = Math.sqrt(D2), cc = D2 - R2, dots, fine = kx / Math.sqrt(cc) / jump, wide = 2048, cs = i.clouds || 0, cov = i.cover, nite = i.night; if (cc <= 0) return;
+        w = cx * fx + cy * fy + cz * fz; if (w < -ball) return; dots = kx * ball / Math.max(1e-3, D - ball) * 2 * Math.PI; while (wide > 256 && wide * jump > dots * 1.5) wide /= 2;
+        if (w > ball * 1.02) { r = kx * ball / Math.sqrt(cc) * D / w * 1.25 + 3; l = mx + (cx * rx + cy * ry + cz * rz) / w * kx; al = my - (cx * ux + cy * uy + cz * uz) / w * ky; X0 = Math.max(0, Math.floor(l - r)); X1 = Math.min(W, Math.ceil(l + r)); Y0 = Math.max(0, Math.floor(al - r)); Y1 = Math.min(H, Math.ceil(al + r)); }
+        day = i.day && map('day' + wide, i.day, wide, wide / 2); cloud = cov > 0 && i.cloud && map('cloud' + Math.min(1024, wide), i.cloud, Math.min(1024, wide), Math.min(1024, wide) / 2);
+      } else if (!i.im) return;
+      if (k === 8) { var ax = [M[0], M[1], M[2]], ay = [M[4], M[5], M[6]], nn = unit(cross(ax, ay)), cn = cx * nn[0] + cy * nn[1] + cz * nn[2], aa = dot(ax, ax), bb = dot(ay, ay), pu = i.pu, pv = i.pv, ro = i.r == null ? 0.6 : i.r;
+        w = Math.max(NEAR, cx * fx + cy * fy + cz * fz); var tex = copy(i, 1024, jump * Math.sqrt(w * w * w * Math.abs(pu[0] * pv[1] - pu[1] * pv[0]) / (kx * ky * Math.sqrt(aa * bb) * Math.max(1e-9, Math.abs(cn))))); }
+      if (k === 10) tex = map(i.pic, i.im, i.im.naturalWidth || i.im.width, i.im.naturalHeight || i.im.height);
+      for (y = Y0; y < Y1; y += jump) for (x = X0; x < X1; x += jump) {
+        a = (x + jump / 2 - mx) / kx; b = (my - y - jump / 2) / ky; dx = fx + rx * a + ux * b; dy = fy + ry * a + uy * b; dz = fz + rz * a + uz * b; al = 1;
+        if (k === 3) {
+          l = 1 + a * a + b * b; t = cx * dx + cy * dy + cz * dz; if (t <= 0) continue; w = Math.sqrt(Math.max(0, D2 - t * t / l)); u = (ball - w) * fine; al = u + 0.5; haze = i.air && u < 1 ? Math.min(1 - u, Math.exp((1 - w / ball) * 230)) : 0; if (al <= 0 && haze < 0.004) continue; al = al > 1 ? 1 : al < 0 ? 0 : al;
+          if (haze) { t /= l; v = step(-0.12, 0.22, ((dx * t - cx) * sx + (dy * t - cy) * sy + (dz * t - cz) * sz) / w) * i.night + 1 - i.night; haze *= (0.35 + 0.65 * v) * i.full; v = (0.75 + 0.25 * v) * (0.12 + 0.88 * v) * 553; hr = tone[v * 0.24 | 0]; hg = tone[v * 0.5 | 0]; hb = tone[v | 0]; t *= l; }
+          t = al ? (t - Math.sqrt(Math.max(0, t * t - l * cc))) / l : t / l; w = 1 / t;
+        } else if (k === 8) { t = dx * nn[0] + dy * nn[1] + dz * nn[2]; t = cn / t; if (!(t > NEAR)) continue; w = 1 / t; u = dx * t - cx; v = dy * t - cy; l = dz * t - cz; a = u * ax[0] + v * ax[1] + l * ax[2]; v = (u * ay[0] + v * ay[1] + l * ay[2]) / bb + 0.5; u = a / aa + 0.5; if (u < 0 || v < 0 || u > 1 || v > 1) continue; }
+        else w = 0.004;
+        n = y * W + x; if (w <= far[n] && (jump === 1 || w <= far[n + (x + 1 < W ? 1 : 0)] && w <= far[n + (y + 1 < H ? W : 0)] && w <= far[n + (y + 1 < H ? W : 0) + (x + 1 < W ? 1 : 0)])) continue;
+        if (k === 3 && al) {
+          var nx = (dx * t - cx) / ball, ny = (dy * t - cy) / ball, nz = (dz * t - cz) / ball, lx = (M[0] * nx + M[1] * ny + M[2] * nz) / ball, ly = (M[4] * nx + M[5] * ny + M[6] * nz) / ball, lz = (M[8] * nx + M[9] * ny + M[10] * nz) / ball;
+          u = Math.atan2(ly, lx) / (2 * Math.PI) + 0.5; v = 0.5 - Math.asin(lz < -1 ? -1 : lz > 1 ? 1 : lz) / Math.PI; tr = 26; tg = 62; tb = 108; if (day) pick(day, u, v, true); r = lin[tr | 0] * 1.3; g = lin[tg | 0] * 1.3; b = lin[tb | 0] * 1.3;
+          l = Math.sqrt(1 + a * a + (my - y - jump / 2) / ky * ((my - y - jump / 2) / ky)); var nl = nx * sx + ny * sy + nz * sz, nv = -(nx * dx + ny * dy + nz * dz) / l, lit1 = 1 + (step(-0.12, 0.22, nl) - 1) * nite, cl = 0; if (nl < 0) nl = 0; if (nv < 0) nv = 0;
+          var sea = step(0.02, 0.16, (tb - tr) / 255); if (cloud) { pick(cloud, u + cs, v, true); cl = tr / 255 * cov * 1.2; if (cl > 1) cl = 1; r += (0.95 - r) * cl; g += (0.97 - g) * cl; b += (1 - b) * cl; }
+          t = 0.8 + (nl * 1.15 + 0.02 - 0.8) * nite; r *= t; g *= t; b *= t;
+          t = ((dx + 2 * nv * l * nx) * sx + (dy + 2 * nv * l * ny) * sy + (dz + 2 * nv * l * nz) * sz) / l; if (t > 0.86) { t = Math.pow(t, 40) * sea * (1 - cl) * 0.5 * lit1; r += t; g += t * 0.9; b += t * 0.72; }
+          t = 1 - nv; t = t * t * t * (0.6 + 0.4 * t) * 1.02 + 0.03; if (t > 1) t = 1; a = (0.75 + 0.25 * lit1) * (0.12 + 0.88 * lit1); r += (0.24 * a - r) * t; g += (0.5 * a - g) * t; b += (a - b) * t;
+          r = tone[Math.min(2048, (r + em[0]) * 553 | 0)]; g = tone[Math.min(2048, (g + em[1]) * 553 | 0)]; b = tone[Math.min(2048, (b + em[2]) * 553 | 0)];
+        } else if (k === 3) r = g = b = 0;
+        else if (k === 8) {
+          a = pu[0] * u + pu[1] * v + pu[2]; b = pv[0] * u + pv[1] * v + pv[2]; if (a < 0 || b < 0 || a > 1 || b > 1) continue; pick(tex, a, b); u = Math.abs(u - 0.5) * 2; v = Math.abs(v - 0.5) * 2; al = i.full * (1 - step(0.78, 1, Math.sqrt(u * u + v * v) * (1 - ro) + ro * Math.max(u, v))); if (al <= 0) continue; r = tr * c[0]; g = tg * c[1]; b = tb * c[2];
+        } else {
+          l = Math.sqrt(dx * dx + dy * dy + dz * dz); var gr = 1, gg = 1, gb = 1, qx = dx, qy = dy, qz = dz;
+          if (dz / l < -0.0005) { t = -ez / dz; qx = ex + dx * t; qy = ey + dy * t; t = 1; var hx = qx, hy = qy; qx -= i.pu[0]; qy -= i.pu[1]; qz = -i.pu[2]; if (R) t = lit(L[0] * hx + L[4] * hy + L[12], L[1] * hx + L[5] * hy + L[13], L[2] * hx + L[6] * hy + L[14]); t = i.r + (1 - i.r) * t; a = Math.pow(1 + (hx * hx + hy * hy) / (i.ry * i.ry), -1.5); gr = t * (1 + em[0] * a); gg = t * (1 + em[1] * a); gb = t * (1 + em[2] * a); }
+          a = Math.atan2(qy, qx) - i.pv[0]; a -= 2 * Math.PI * Math.floor(a / (2 * Math.PI) + 0.5); b = Math.asin(qz / Math.sqrt(qx * qx + qy * qy + qz * qz)); u = 0.5 - a / (2 * i.ru); v = (i.pv[1] - b) / (i.pv[1] - i.pv[2]);
+          pick(tex, u < 0.001 ? 0.001 : u > 0.999 ? 0.999 : u, v < 0.001 ? 0.001 : v > 0.999 ? 0.999 : v); r = Math.min(255, tr * c[0] * gr); g = Math.min(255, tg * c[1] * gg); b = Math.min(255, tb * c[2] * gb);
+        }
+        for (j2 = 0; j2 < jump && y + j2 < Y1; j2++) for (i2 = 0; i2 < jump && x + i2 < X1; i2++) { n = (y + j2) * W + x + i2; if (w <= far[n]) continue; if (al < 1) { if (al) put(n, r, g, b, al, false); } else { l = n * 4; px[l] = r; px[l + 1] = g; px[l + 2] = b; px[l + 3] = 255; } if (haze) put(n, hr, hg, hb, haze, false); if (k !== 8 && al) far[n] = w; }
+      }
+    }
+    /* How many dots are worked out for one dot of the page: more than one, for a smooth edge. Pictures that follow one another, under a hand that
+       drags or in a film, are allowed some 40 milliseconds each: where they take longer they get fewer dots (ease), and when they stop, one more
+       is drawn, fine again. A picture is all that a figure draws in one go, and it may hold several scenes. */
+    function ease(c) {
+      var f = c.closest && c.closest('figure.sim'), q = c.soft || (c.soft = { end: -1e4, ease: 1 }); if (!f) return 1;
+      if (!q.on) {
+        q.on = performance.now(); q.quick = q.on - q.end < 250; Promise.resolve().then(function () {
+          var now = q.end = performance.now(), ms = now - q.on; q.on = 0; clearTimeout(q.rest); if (!q.quick) return;
+          if (q.ease < 1) q.rest = setTimeout(function () { q.end = -1e4; if (f._api) f._api.redraw(); }, 300);
+          q.ease = Math.max(0.5, Math.min(1, q.ease * (ms > 45 ? 0.8 : ms < 22 ? 1.2 : 1)));
+        });
+      }
+      return q.quick ? q.ease : 1;
+    }
+    /* L: from the scene to the light (see S.draw), or null where nothing casts a shadow */
+    return function (ctx, s, items, sun, light) {
+      var cam = s.cam, o = cam.o, m = ctx.getTransform ? ctx.getTransform() : { a: 1 }, z = Math.min(2.5, Math.max(1, Math.abs(m.a) || 1)), t, k;
+      z = Math.min(Math.max(z, Math.min(2.2, z * 1.6)), Math.sqrt(9e5 / (o.w * o.h))) * ease(ctx.canvas); begin(Math.max(2, Math.round(o.w * z)), Math.max(2, Math.round(o.h * z)));
+      ex = cam.eye[0]; ey = cam.eye[1]; ez = cam.eye[2]; fx = cam.f[0]; fy = cam.f[1]; fz = cam.f[2]; rx = cam.r[0]; ry = cam.r[1]; rz = cam.r[2]; ux = cam.u[0]; uy = cam.u[1]; uz = cam.u[2];
+      kx = W / (2 * cam.k[0]); ky = H / (2 * cam.k[1]); mx = W * (0.5 + cam.k[2]); my = H * (0.5 + cam.k[3]); sx = sun[0]; sy = sun[1]; sz = sun[2]; t = unit(s.earth || [0, 0, 1]); gx = t[0]; gy = t[1]; gz = t[2]; AM = s.amb == null ? 0.16 : s.amb; EL = s.shine == null ? 0.35 : s.shine; L = light; R = !!light; veil = false;
+      if (R) { dark.fill(1); items.forEach(function (i) { if (!(i.a != null && i.a < 0.6 || i.k === 3 || i.k === 7 || i.noShadow)) cast(i); }); }
+      items = items.map(function (i) {
+        var M = i.M, q = shots[i.pic], ok = q && q.ok, photo = i.k === 9 && ok, j = { k: (i.k === 9 || i.k === 12) && !ok ? 0 : i.k || 0, m: i.m, M: M, at: M, c: i.c, r: i.r, full: i.a == null ? 1 : i.a, see: i.a != null && i.a < 1 || i.k === 7 || i.k === 8, pu: i.pu || [1, 0, 0], pv: i.pv || [0, 1, 0], ru: (i.rep || [1, 1])[0], ry: (i.rep || [1, 1])[1], big: 64 * z, pic: i.pic, im: ok ? q.im : null, skin: photo, sky: i.k === 12 && ok && hex(i.tint || '#ffffff'), glint: i.glint || 300 };
+        j.glow = i.e ? hex(i.e).map(function (v) { return Math.pow(v, 2.2) * (i.ek == null ? 0.8 : i.ek); }) : [0, 0, 0]; j.edge = i.rim && hex(i.rim); j.shut = !j.see && ROUND[i.m];
+        if (j.k === 3) { j.air = i.air !== 0; j.day = pics.day || coast(); j.cloud = pics.cloud; j.clouds = s.clouds; j.cover = s.cover == null ? 1 : s.cover; j.night = s.night == null ? 1 : s.night; }
+        else if (j.k !== 8 && j.k !== 10) {
+          if (j.k === 7) j.beam = hex(i.c || '#cccccc').map(function (v, n) { return 255 * Math.min(1, Math.pow(v + j.glow[n], 1 / 2.2)); }); else j.mat = look(i, photo);
+          j.N = normalOf(M); if (j.k === 1) { crinkle(); q = i.sz || [len([M[0], M[1], M[2]]), len([M[4], M[5], M[6]]), len([M[8], M[9], M[10]])]; q = q.slice().sort(function (a, b) { return b - a; }); j.lu = q[1]; j.lv = q[0]; }
+        }
+        j.z = dot(add([M[12], M[13], M[14]], cam.eye, -1), cam.f); return j;
+      });
+      function all(j) { var a, n; if (j.k === 8) { rays(j, z >= 1.5 ? 2 : 1); return; } a = mesh(j.m).a; for (n = 0; n < a.length; n += 24) face(a, n, n + 8, n + 16, j, 0); }
+      items.forEach(function (j) { if (!j.see && j.k !== 3 && j.k !== 10) all(j); }); items.forEach(function (j) { if (j.k === 3 || j.k === 10) rays(j, z >= 1.5 ? 2 : 1); });
+      items.filter(function (j) { return j.see; }).sort(function (a, b) { return b.z - a.z; }).forEach(all);
+      if (veil) for (k = 0; k < px.length; k += 4) { t = px[k + 3]; if (t && t < 255) { t = 255 / t; px[k] *= t; px[k + 1] *= t; px[k + 2] *= t; } }
+      pen.putImageData(im, 0, 0); ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(can, 0, 0, W, H, o.x, o.y, o.w, o.h); ctx.restore(); return false;
+    };
+  })();
+  S.hasGL = function () { open(); return true; };      /* the photographs are shown without WebGL too: a figure waits for them either way */
   /* A flat photograph of the ground, h metres under the satellite: 1 km on the ground is s metres of the scene, so every angle is true.
      o: { pic, km: [width, height] of the photograph, under: [east, south] km from its corner to the point below the satellite,
      h, scale, head: the flight direction in degrees clockwise from north (180 = south), size: half the drawn width in km }. */
@@ -408,10 +655,10 @@
   };
   /* A small photographed Earth, r points in radius, for a drawing where the Earth is one thing among others (the photograph of the engine, Campus.earth, begins at 13 points). It is
      painted once for each size and then only laid down. o.api: the drawing, which is drawn again when the photographs come; o.lon, o.lat: the point that looks at us; o.sun: where the
-     light comes from, on the picture (to the right, up, towards us). Answers false without WebGL: then the drawing has its own ball. */
+     light comes from, on the picture (to the right, up, towards us). */
   var GLOBES = {};
   S.globe = function (ctx, x, y, r, o) {
-    o = o || {}; if (!S.hasGL()) return false; if (o.api && !o.api.globe) { o.api.globe = 1; S.onPhotos(function () { o.api.redraw(); }); }
+    o = o || {}; if (o.api && !o.api.globe) { o.api.globe = 1; S.onPhotos(function () { o.api.redraw(); }); }
     var lon = o.lon == null ? 30 : o.lon, lat = o.lat == null ? 22 : o.lat, s = o.sun || [-0.5, 0.45, 0.74], day = document.documentElement.classList.contains('day'), key = [Math.round(r * 5), lon, lat, s, day].join(), c = S.ready && GLOBES[key], n = r * 1.3 + 1, p, g, u, e, m;
     if (!c) {
       c = document.createElement('canvas'); c.width = c.height = Math.ceil(5 * n); p = c.getContext('2d'); p.setTransform(2.5, 0, 0, 2.5, 0, 0); u = S.ll(lon, lat); e = [-Math.sin(lon * D), Math.cos(lon * D), 0]; m = cross(u, e);
@@ -420,7 +667,7 @@
         sun: unit(add(add(S.scale(e, s[0]), m, s[1]), u, s[2])), shadow: 0, amb: 0.2, shine: 0, cover: 0.4, night: 0.8 });
       c.ground = 'ball'; if (S.ready) GLOBES[key] = c; else ctx.canvas.waits = true;
     }
-    ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(c, x - n, y - n, 2 * n, 2 * n); ctx.restore(); return true;
+    ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(c, x - n, y - n, 2 * n, 2 * n); ctx.restore();
   };
   /* This round body is a photograph: what is drawn wholly on it from now on keeps its night colours (docs/lesson.md). Call it in every draw. */
   var SEALS = {}; function seal(g) { var c = SEALS[g]; if (!c) { c = SEALS[g] = document.createElement('canvas'); c.width = c.height = 1; c.ground = g; } return c; }      /* one pixel: it only marks, and no corner of it is cut on a page (corners() in EMBED_JS) */

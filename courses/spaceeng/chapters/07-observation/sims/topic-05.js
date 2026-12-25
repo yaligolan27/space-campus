@@ -12,6 +12,7 @@
     var ch = api.choice({ label: 'גלאים במצלמה', options: [{ value: 'line', label: 'שורה של 12,000' }, { value: 'mirror', label: 'גלאי אחד ומראה' }], value: m, onChange: function (v) { m = v; } }); api.button('לצלם', function () { if (L.STILL) { u = 1; api.redraw(); return; } u = 0; run = true; });
     var say = L.say(api), view = L.view(api, cv, { yaw: 128, pitch: 24, dist: 9.4, fov: 34, at: [0, 0, 1.75], min: 4, max: 70 }); api.note('השדות הם צילום אמיתי של 60 על 40 ק"מ בקנזס (Sentinel-2). המרחקים והלוויין לא בקנה מידה. התמונה נבנית כאן בזמן אמת: 40 ק"מ ב-5.9 שניות. הנקודה של המראה מצוירת בהילוך איטי מאוד.');
     api.onState(function (q) { if (q.m) { m = q.m; ch.set(q.m); } if (q.u != null) u = q.u; });
+    api.keeps(function () { return [u, run]; }, function (v) { u = v[0]; run = v[1]; });
     L.alive(api, function (dt) { spot += dt * 0.55; if (run) { u += dt / ALL; if (u >= 1) { u = 1; run = false; } return true; } return m === 'mirror'; });
     api.onDraw(function () {
       var ctx = cv.ctx, G = L.split(cv, 0.54, 0.52), sm = G[2], low = cv.low, A = G[0], R = G[1], H = 3.5, k = 3.6 / 60, cam = view(A), im = S.shot('fields-60km', function () { api.redraw(); }), x = (u - 0.5) * 40 * k, hw = 30 * k; ctx.clearRect(0, 0, cv.w, cv.h); S.stars(ctx, cam, { a: 0.5 });

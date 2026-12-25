@@ -91,6 +91,7 @@
     var out = api.readout();
     api.note('כל משבצת היא 100 קמ"ש. אפשר לגרור את ראשי החצים הכחול והכתום.');
     api.onState(function (s) { if (s.a) a = s.a.slice(); if (s.b) b = s.b.slice(); if (s.sub != null) tg.set(s.sub); });
+    api.keeps(function () { return [a, b]; }, function (v) { a = v[0]; b = v[1]; });
     function geom() { var k = cv.h / 1500; return { k: k, ox: cv.w / 2, oy: cv.h * 0.86 }; }
     function toPx(v, g) { return [g.ox + v[0] * g.k, g.oy - v[1] * g.k]; }
     function put(v, x, y) { var g = geom(); v[0] = Math.max(-900, Math.min(900, Math.round((x - g.ox) / g.k / 10) * 10)); v[1] = Math.max(-150, Math.min(1200, Math.round((g.oy - y) / g.k / 10) * 10)); }

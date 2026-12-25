@@ -183,11 +183,14 @@
     --pg:max(clamp(24px,2.5vw,46px),(100vw - 1640px)/2);--lg:calc(var(--pg) + var(--rail) + var(--g1));--lc:calc(var(--pg) + var(--rail) + var(--g1) + var(--tw));
     /* 479 px at the most, or 520: from 480 to 520 the drawings of the courses lay themselves out in two more ways, for a few windows only. This way
        every width that there is was measured (rooms.json, tools/e2e_sims.mjs) */
-    --f0:calc(100vw - var(--lc) - var(--fx) - var(--fm));--fg:max(min(479px,var(--f0)),min(520px,(var(--f0) - 519.9px)*5200))
+    --f0:calc(100vw - var(--lc) - var(--fx) - var(--fm));--fg:max(min(479px,var(--f0)),min(520px,(var(--f0) - 519.9px)*5200));
+    --pe:calc(100vw - var(--lc) - var(--fx) - var(--fg))      /* the other edge of the page: where the figure ends. The tools of the top line end there too, also in a very wide window */
   }
+  .les:has(>.art){--pe:var(--pg)}
+  .les:has(>.doc)>.les-vs{inset-inline-end:calc(var(--pe) - 6px)}
   :root[data-rail="0"] .les:has(>.doc:not(.art)){--lg:max(var(--pg) + 26px + clamp(56px,5.6vw,84px),var(--lc) - 780px)}      /* the picture stays where it is: only the edge of the text goes out */
   .doc{
-    .les-top{padding-inline-start:var(--pg)}
+    .les-top{padding-inline:var(--pg) var(--pe)}
     &:not(.wide) .les-prog{visibility:hidden}
     &.wide .les-rail{opacity:0;visibility:hidden}           /* the concept map has the whole width */
     .les-vw .les-of{display:none}

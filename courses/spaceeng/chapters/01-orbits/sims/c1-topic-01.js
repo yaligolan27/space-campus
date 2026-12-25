@@ -16,6 +16,7 @@
     api.button('התחילו מחדש', function () { f1 = [40, 0]; f2 = [0, 40]; f3 = [-30, -20]; });
     var say = L.say(api); api.note('מבט מלמעלה על הלוויין. כל משבצת היא 10 ניוטון. אפשר לגרור את ראשי החצים.');
     api.onState(function (s) { if (s.f1) f1 = s.f1.slice(); if (s.f2) f2 = s.f2.slice(); if (s.f3) f3 = s.f3.slice(); if (s.three != null) tg.set(s.three); });
+    api.keeps(function () { return [f1, f2, f3]; }, function (v) { f1 = v[0]; f2 = v[1]; f3 = v[2]; });
     function geom() { return { k: Math.min(cv.w / 190, (cv.w - 68) / 160, cv.h / 124), ox: cv.w / 2, oy: cv.h / 2 }; }      /* 80 newtons, and the name past the head of the arrow */
     function px(v, g) { return [g.ox + v[0] * g.k, g.oy - v[1] * g.k]; }
     function sum() { return [f1[0] + f2[0] + (three ? f3[0] : 0), f1[1] + f2[1] + (three ? f3[1] : 0)]; }

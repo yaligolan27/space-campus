@@ -117,6 +117,7 @@
     api.note('מסלולים מעגליים על כדור מושלם, בלי הנדידה האיטית של מישור המסלול. כל העקבות מתחילות מעל קו המשווה, בקו האורך של גריניץ\'. ב-3D הלוויין מצויר מעל העקבה שלו (הגובה מוקטן).');
     var V = window.ApolloView.add(api, cv, { lat0: 22, lon0: 0 });
     api.onState(function (s) { if (s.sat) pick(s.sat); if (s.run != null) tg.set(s.run); if (s.t != null) time.set(s.t * 60); });
+    api.keeps(function () { return key; }, pick);
     api.loop(function (dt) { if (run) step(dt); });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, S = K.SATS[key], T = K.satT(S), t = time.value * 60, o = { T: T, inc: S.inc, lon0: 0 };

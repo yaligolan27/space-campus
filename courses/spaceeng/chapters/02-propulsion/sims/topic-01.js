@@ -19,10 +19,10 @@
   ];
   Campus.sim('t1-jobs', function (host, api) {
     var C = api.colors, cv = api.canvas(K.narrow() ? 1.05 : 0.6), mode = 'dv', sel = 0;
-    api.choice({ label: 'הציר', options: [{ value: 'dv', label: 'שינוי מהירות' }, { value: 'f', label: 'דחף' }], value: 'dv', onChange: function (v) { mode = v; } });
+    var axis = api.choice({ label: 'הציר', options: [{ value: 'dv', label: 'שינוי מהירות' }, { value: 'f', label: 'דחף' }], value: 'dv', onChange: function (v) { mode = v; } });
     var out = api.readout();
     api.note('טווחים טיפוסיים, בסולם לוגריתמי: כל קו בציר גדול פי 10 מהקודם. לחצו על שורה כדי לקרוא עליה.');
-    api.onState(function (s) { if (s.mode) mode = s.mode; if (s.sel != null) sel = s.sel; });
+    api.onState(function (s) { if (s.mode) axis.set(s.mode); if (s.sel != null) sel = s.sel; });
     api.keeps(function () { return sel; }, function (v) { sel = v; });
     function box() { var nar = cv.w < 520; return { x0: nar ? 14 : 20, x1: cv.w - (nar ? 128 : 190), y0: 18, y1: cv.h - 34 }; }
     function rowY(o, k) { return o.y0 + (k + 0.5) * (o.y1 - o.y0) / JOBS.length; }

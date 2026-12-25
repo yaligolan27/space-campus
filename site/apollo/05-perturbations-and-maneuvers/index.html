@@ -2481,7 +2481,7 @@ window.Campus = (function () {
   function makeApi(host) {
     var stage = el('div', { class: 'sim-stage' }), controls = el('div', { class: 'sim-controls' });
     host.insertBefore(controls, host.firstChild); host.insertBefore(stage, host.firstChild);
-    var rec = { visible: true, loops: [], sliders: [], ctls: [], turns: [], home: [], rooms: [], fits: [], feet: [] }, drawing = null, stateFns = [];
+    var rec = { visible: true, loops: [], sliders: [], ctls: [], turns: [], home: [], kept: [], rooms: [], fits: [], feet: [] }, drawing = null, stateFns = [];
     /* A picture takes time, on a weak phone up to some frames, and what a text sets or a hand does often moves several controls. So whoever changes
        something only asks for a picture (redraw), and once(fn) draws one for all that was asked for while fn ran. A figure that is not seen (rec.off)
        is drawn when its turn comes. ver grows with whatever may change the picture, also when a drawing calls its own function and not this one
@@ -2789,29 +2789,37 @@ window.Campus = (function () {
       /* Inline links in the text (<a class="sim-set" data-sim="id" data-state='{"v":7.8}'>) call these handlers. */
       onState: function (fn) { stateFns.push(fn); },
       /* What a hand sets in the drawing itself and no control holds: a point that was dragged, a row that was pressed, the random numbers of
-         this moment. When the drawing is built again in its other form (Campus.stage) it goes over like the sliders do. Written after the controls */
-      keeps: function (get, set) { rec.ctls.push({ get value() { return JSON.stringify(get()); }, set: function (v) { set(JSON.parse(v)); } }); },
+         this moment. When the drawing is built again in its other form (Campus.stage) it goes over like the sliders do, and home() puts back what
+         it was at first. runs: time that runs by itself. It goes over too, but home() lets it run on, and nothing jumps back in the middle of its
+         way; only where nothing moves (paused) does it go back to its first moment. Written after the controls */
+      keeps: function (get, set, runs) {
+        var me = { get value() { return JSON.stringify(get()); }, set: function (v) { set(JSON.parse(v)); } };
+        rec.ctls.push(me); rec.kept.push(me); rec.home.push(function () { if (me.value !== me.first && (paused || !runs)) me.set(me.first); });
+      },
       setState: function (s) { once(function () { stateFns.forEach(function (f) { f(s); }); redraw(); }); },
-      home: function () { once(function () { rec.home.forEach(function (f) { f(); }); redraw(); }); },      /* every slider and button as the figure was first shown */
+      home: function () { once(function () { rec.home.forEach(function (f) { f(); }); redraw(); }); },      /* every slider and button, and what the drawing keeps, as the figure was first shown */
       /* The same state, reached the way a hand would reach it: every slider that the state moves travels to its new place, so
-         the eye sees what changed. A hand on the figure stops it. ms: how long (0: at once). */
-      glide: function (s, ms) { once(function () {
+         the eye sees what changed. A hand on the figure stops it. ms: how long (0: at once). fresh: the state begins from the figure
+         as it was first shown, and without a state it only goes back there. */
+      glide: function (s, ms, fresh) { once(function () {
         var sl = rec.sliders, a = sl.map(function (x) { return x.value; }), t0 = 0;
         if (rec.gl) cancelAnimationFrame(rec.gl);
         rec.gl = 0;
-        var L = rec.led && rec.led(); api.setState(s);
+        function put() { if (fresh) api.home(); if (s) api.setState(s); }
+        var L = rec.led && rec.led(); put();
         var b = sl.map(function (x) { return x.value; }), go = [];
         a.forEach(function (v, i) { if (isFinite(v) && isFinite(b[i]) && Math.abs(v - b[i]) > 1e-9) go.push(i); });
-        if (rec.led && (!go.length || rec.led() !== L)) rec.pick(null); else if (go.length && rec.pick) rec.pick(go[0]);      /* what the text moved stands in the line beside it (deck) */
+        if (!s) { if (rec.pick) rec.pick(null); } else if (rec.led && (!go.length || rec.led() !== L)) rec.pick(null); else if (go.length && rec.pick) rec.pick(go[0]);      /* what the text moved stands in the line beside it (deck) */
         if (!go.length || !ms || paused) return;
         function stop() { if (rec.gl) cancelAnimationFrame(rec.gl); rec.gl = 0; host.removeEventListener('pointerdown', stop, true); }
         function step(t) {
           if (!t0) t0 = t;
           var k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3);
-          if (k >= 1) { stop(); api.setState(s); return; }
+          if (k >= 1) { rec.there(); return; }
           once(function () { go.forEach(function (i) { sl[i].set(a[i] + (b[i] - a[i]) * e); }); });
           rec.gl = requestAnimationFrame(step);
         }
+        rec.there = function () { if (rec.gl) { stop(); put(); } };      /* at once at the end of the way */
         go.forEach(function (i) { sl[i].set(a[i]); });
         host.addEventListener('pointerdown', stop, true);
         rec.gl = requestAnimationFrame(step);
@@ -2846,7 +2854,7 @@ window.Campus = (function () {
     var api = makeApi(host);
     function failed(e) { console.error('simulation "' + id + '" failed', e); host.insertBefore(el('div', { class: 'sim-missing' }, 'שגיאה בסימולציה: ' + id), host.firstChild); }
     allApis.push(api); building = api.rec;
-    try { api.rec.once(function () { try { def(host, api); } catch (e) { failed(e); } if (then) then(api); }); } catch (e) { failed(e); }
+    try { api.rec.once(function () { try { def(host, api); } catch (e) { failed(e); } api.rec.kept.forEach(function (k) { k.first = k.value; }); if (then) then(api); }); } catch (e) { failed(e); }
     building = null; return api;
   }
   /* The controls of a figure that fills the box its screen gives it (Campus.stage, or a frame with ?fill). The picture comes
@@ -3818,6 +3826,7 @@ window.Campus = (function () {
     function each(fn) { Object.keys(figs).forEach(function (k) { fn(figs[k], k); }); Object.keys(other).forEach(function (k) { if (other[k] !== figs[k]) fn(other[k], k); }); }
     function over(f, g) {
       var a = f._api, b = g._api, n = 0, more = true; if (!a || !b) return;
+      if (a.rec.gl) a.rec.there();
       function put(x, i) { var y = b.rec.ctls[i], v = x.value; if (y && (typeof v === 'number' ? Math.abs(y.value - v) > 1e-9 : y.value !== v)) { if (y.take) y.take(v); else y.set(v); more = true; } }
       g._did = f._did; if (g._did) b.setState(g._did);
       while (more && n++ < 3) { more = false; a.rec.ctls.forEach(put); }      /* one control may move another: until nothing differs */
@@ -3882,8 +3891,7 @@ window.Campus = (function () {
         try {
           api.rec.once(function () {      /* its place, its state and its controls, and then one picture */
             wake(f); if (!same) api.rec.measure();
-            if (fresh) { api.home(); if (api.rec.pick) api.rec.pick(null); }
-            if (s) api.glide(s, same ? ms : 0);
+            if (s || fresh) api.glide(s, same ? ms : 0, fresh);
             if (led && api.rec.pick) api.rec.pick(null);
           });
         } catch (e) { console.error('bad state for simulation', e); }

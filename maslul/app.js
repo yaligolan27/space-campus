@@ -3747,7 +3747,7 @@
       b = APP.querySelector('.sc-board [data-sc="ev"]' + attrSel('data-v', k));
       if (b) b.focus({ preventScroll: true });
     }
-    APP.innerHTML = bar(pr) + '<main class="wrap" id="main"><div class="hello"><h1>לוח הזמנים</h1><p class="sc-st" id="scSt"></p><p class="sr" id="scNews" aria-live="polite"></p></div>' +
+    APP.innerHTML = bar(pr) + '<main class="wrap sched" id="main"><div class="hello"><h1>לוח הזמנים</h1><p class="sc-st" id="scSt"></p><p class="sr" id="scNews" aria-live="polite"></p></div>' +
       '<div class="sc" id="scBody"></div></main>' + tabbar(pr);
     APP.onclick = function (ev) {
       var t = ev.target.closest && ev.target.closest('[data-sc]');

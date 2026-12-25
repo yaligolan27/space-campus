@@ -121,6 +121,7 @@
     api.button('חתכו את החוט', doCut); api.button('חברו מחדש', function () { cut = null; });
     var say = L.say(api); api.note('מבט מלמעלה על אבן של 200 גרם שמחליקה על קרח חלק, קשורה בחוט ליתד. אין חיכוך. האבן מוגדלת, והתנועה מוצגת לאט פי 2.5.');
     api.onState(function (s) { if (s.v != null) v.set(s.v); if (s.r != null) r.set(s.r); if (s.cut === true) doCut(); if (s.cut === false) cut = null; });
+    api.keeps(function () { return [cut, tc]; }, function (q) { cut = q[0]; tc = q[1]; }); api.keeps(function () { return th; }, function (q) { th = q; }, true);
     S.onPhotos(function () { api.redraw(); });
     function kk() { return Math.min(cv.w, cv.h) * 0.40 / 1.4; }
     var hand = api.grab(cv, [{ r: 22, off: function () { return !!cut; }, at: function () { var k = kk(); return [cv.w / 2 + r.value * Math.cos(th) * k, cv.h / 2 - r.value * Math.sin(th) * k]; },
