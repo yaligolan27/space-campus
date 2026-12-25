@@ -9,7 +9,7 @@
 <h3 id="t1-s1">הספק ואנרגיה</h3>
 <div class="check guess" data-q="q-t1-p2" data-pic="lightning"></div>
 <figure class="sim" data-sim="t1-tap" data-locked-by="q-t1-p2"><figcaption>ברז ודלי: הקצב הוא ההספק, ומה שהצטבר הוא האנרגיה. כך גם לוח סולרי וסוללה.</figcaption></figure>
-<p class="try">אספו 100 ואט-שעה בשתי דרכים: בזרימה חזקה וקצרה, ובזרימה חלשה וארוכה.</p>
+<p class="try">הגדילו את הקצב, עד שנאספות בדלי 100 ואט-שעה.</p>
 <p>מתחילים בשתי מילים שקל לבלבל ביניהן. <span class="term" data-term="power">הספק</span> (Power) הוא הקצב שבו מכשיר צורך חשמל, והוא נמדד בוואט. <span class="term" data-term="watt-hour">אנרגיה</span> היא הכמות שנצרכה בסך הכול, ונמדדת כאן בוואט-שעה. מכשיר של 60 ואט <a class="sim-set" data-sim="t1-tap" data-state='{"v":"tap","p":60,"t":60}'>שעובד שעה אחת</a> צורך 60 ואט-שעה. אם הוא עובד <a class="sim-set" data-sim="t1-tap" data-state='{"v":"tap","p":60,"t":10}'>רק עשר דקות</a>, הוא צורך 10.</p>
 <p>אפשר לחשוב על ברז ועל דלי. ההספק הוא קצב הזרימה בברז, והאנרגיה היא כמות המים שהצטברה בדלי. <a class="sim-set" data-sim="t1-tap" data-state='{"v":"sat","p":200,"t":60}'>לוח סולרי הוא ברז</a>: הוא נותן קצב מסוים כל עוד יש שמש.</p>
 <p>סוללה היא דלי: יש בה כמות מסוימת, והשאלה היא כמה מהר מרוקנים אותה. לכן כל רכיב במערכת החשמל נמדד לפי השאלה שלו. לוח נמדד בוואט, סוללה בוואט-שעה.</p>
@@ -44,7 +44,7 @@
 <div class="check" data-q="q-t1-c2"></div>
 
 <h3 id="t1-s3">כמה אור מגיע מהשמש</h3>
-<div class="check guess" data-q="q-t1-p3" data-pic="jupiter"></div>
+<div class="check guess" data-q="q-t1-p3" data-pic="jupiter" data-state='{"d":1}'></div>
 <figure class="sim" data-sim="t1-sunlight" data-locked-by="q-t1-p3"><figcaption>כמה ואט של אור נופלים על מטר רבוע, מחמה ועד נפטון.</figcaption></figure>
 <p class="try">גררו עד מאדים, ואז עד צדק. כמה אור נשאר?</p>
 <p>במרחק של כדור הארץ מהשמש, על כל מטר רבוע שפונה אליה נופלים 1,361 ואט של אור. המספר הזה נקרא <span class="term" data-term="solar-constant">קבוע השמש</span> (Solar constant). זה הרבה: מטר רבוע אחד מקבל יותר מפי חמישה ממה שהלוויין שלנו צורך. בנושאים הבאים נראה למה רוב האור הזה הולך לאיבוד.</p>
@@ -53,7 +53,7 @@
 
 <h3 id="t1-s4">הצל של כדור הארץ</h3>
 <div class="check guess" data-q="q-t1-p1" data-pic="sunrise"></div>
-<figure class="sim" data-sim="t1-eclipse" data-ctl="זווית השמש מעל מישור המסלול" data-locked-by="q-t1-p1"><figcaption>הצל של כדור הארץ על מישור המסלול. זהב: הלוויין באור. סגול: הלוויין בצל. הפס למטה מראה כמה זמן מכל הקפה.</figcaption></figure>
+<figure class="sim" data-sim="t1-eclipse" data-ctl="זווית השמש מעל מישור המסלול" data-locked-by="q-t1-p1"><figcaption>הצל של כדור הארץ על מישור המסלול. זהב: הלוויין באור. סגול: הלוויין בצל. הפס אומר כמה דקות נמשך כל אחד מהם.</figcaption></figure>
 <p class="try">העלו את השמש מעל מישור המסלול. מתי הצל נעלם?</p>
 <p>כדור הארץ מטיל צל, ולוויין נמוך חוצה אותו כמעט בכל הקפה. ברגע שהוא נכנס, הלוחות מפסיקים לתת חשמל, והוא חי מהסוללה עד שהוא יוצא. לכן השאלה כמה זמן הוא <span class="term" data-term="eclipse">בצל של כדור הארץ</span> (Eclipse) היא אחת הראשונות בתכנון.</p>
 <p>בגובה 700 ק"מ, כשהשמש נמצאת <a class="sim-set" data-sim="t1-eclipse" data-state='{"h":700,"b":0}'>בתוך מישור המסלול</a>, הצל נמשך 35 דקות מתוך 99. הזווית בין השמש לבין מישור המסלול נקראת <span class="term" data-term="beta-angle">זווית בטא</span> (Beta angle), ובלוויין שלנו היא <a class="sim-set" data-sim="t1-eclipse" data-state='{"h":700,"b":22.5}'>כ-22 מעלות</a>, כי הוא עובר מעל הקרקע בסביבות 10:30 בבוקר.</p>
@@ -66,7 +66,7 @@
 <div class="check" data-q="q-t1-c3"></div>
 
 <h3 id="t1-s5">ארבעת חלקי המערכת</h3>
-<div class="check guess" data-q="q-t1-p4" data-pic="hubble"></div>
+<div class="check guess" data-q="q-t1-p4" data-pic="hubble" data-state='{"m":"all","add":0}'></div>
 <figure class="sim" data-sim="t1-parts" data-locked-by="q-t1-p4"><figcaption>ארבעת חלקי מערכת החשמל לאורך הקפה אחת. בכתום: מה שמכשיר נוסף דורש מהם.</figcaption></figure>
 <p class="try">הוסיפו מכשיר של 100 ואט. מה גדל?</p>
 <p>מהאור ומהצל נובע מבנה שחוזר כמעט בכל לוויין. <a class="sim-set" data-sim="t1-parts" data-state='{"m":"sun","hi":"src","add":100}'><b>מקור</b></a> שמייצר חשמל, בדרך כלל לוחות סולריים. <a class="sim-set" data-sim="t1-parts" data-state='{"m":"dark","hi":"sto","add":100}'><b>אגירה</b></a> לשעות שבהן המקור לא עובד, בדרך כלל סוללה.</p>

@@ -82,13 +82,14 @@
   var VIEW = 118;      /* where the camera stands: on the side to which the north pole leans, so the equator lies open */
   var SEASON = [[0, '20 במרץ'], [92.75, '21 ביוני'], [186.4, '23 בספטמבר'], [276.25, '21 בדצמבר']];
   Campus.sim('t3-axes', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 1 : 0.5), ax = 'eq', run = true, own = false, cam = null, G = null, four = null, was = '';
-    var cc = api.choice({ label: 'הציר מצביע אל', options: Object.keys(AXIS).map(function (k) { return { value: k, label: AXIS[k][0] }; }), value: 'eq', onChange: function (v) { ax = v; go(0); run = true; } });
-    var ds = api.slider({ label: 'ימים מאז 20 במרץ', min: 0, max: 365, step: 0.05, value: 0, digits: 0, unit: 'ימים', onInput: function () { if (!own) run = false; } });
+    var C = api.colors, cv = api.canvas(K.narrow() ? 1 : 0.5), ax = 'eq', run = true, cam = null, G = null, four = null, was = '';
+    var cc = api.choice({ label: 'הציר אל', options: Object.keys(AXIS).map(function (k) { return { value: k, label: AXIS[k][0] }; }), value: 'eq', onChange: function (v) { ax = v; go(0); run = true; } });
+    var ds = api.slider({ label: 'ימים מאז 20 במרץ', min: 0, max: 365, step: 0.05, value: 0, digits: 0, unit: 'ימים', onInput: function () { run = false; } });
     var say = L.say(api);
     api.note('לא בקנה מידה: השמש והירח רחוקים הרבה יותר, וכדור הארץ קטן הרבה יותר. ציר הסיבוב של כדור הארץ נטוי ב-23.4°, וגם הוא שומר על הכיוון שלו כל השנה. את הסיבוב היומי רואים רק כשהציר מכוון אל קו גריניץ\'.');
-    function go(v) { own = true; ds.set(v); own = false; }
+    function go(v) { ds.roll(v); }
     api.onState(function (s) { if (s.ax) { ax = s.ax; cc.set(s.ax); } run = false; if (s.d != null) go(s.d); });
+    api.keeps(function () { return run; }, function (v) { run = v; });      /* opened on the whole screen it goes on running, or goes on standing */
     S.onPhotos(function () { four = null; api.redraw(); });
     function where(d) { var a = Math.PI + TAU * d / YEAR; return [Math.cos(a), Math.sin(a), 0]; }
     function ball(p, turn) { return S.earthBall(p, G.re, S.mul(S.turn([1, 0, 0], -TILT), S.turn(Z, turn))); }

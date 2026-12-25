@@ -45,7 +45,8 @@
     },
     {
      "text": "פי 3",
-     "why": "| m-linear-distance"
+     "why": "",
+     "misconception": "m-linear-distance"
     },
     {
      "text": "פי 9",
@@ -77,7 +78,8 @@
     },
     {
      "text": "את כולו, עד הסוף",
-     "why": "| m-rain-all"
+     "why": "",
+     "misconception": "m-rain-all"
     }
    ]
   },

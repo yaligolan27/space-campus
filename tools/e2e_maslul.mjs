@@ -1371,6 +1371,28 @@ if (on('5g', 'what stands beside the words')) {
     check(w + 'no errors', !v.errors.length, v.errors.slice(0, 3).join(' | '));
     await v.ctx.close();
   }
+  /* what the words ask for (data-ctl) stands in the line under the drawing at that moment, also when the state it starts from has moved
+     another control (25.12: "press Run", and a slider stood there). The step is the last one of a course that has both */
+  let wish = null;
+  for (const e of OTHERS) for (const [i, c] of JSON.parse(await readFile(join(ROOT, 'maslul/data', e.id + '.json'), 'utf8')).chapters.entries()) {
+    const dir = join(ROOT, 'hub', e.id + '-sims'), file = (await readdir(dir)).find((f) => f.startsWith(String(i + 1).padStart(2, '0')) && f.endsWith('.html')); if (!file) continue;
+    const ctl = JSON.parse(/id="asks">(.*?)<\/script>/.exec(await readFile(join(dir, file), 'utf8'))[1]);
+    for (const [L, T] of Object.entries((await LES(c.id)).topics)) T.parts.forEach((x, k) => { const g = x.m.find((m) => m.k === 'guess'), t = x.m.find((m) => m.k === 'try'); if (g && t && g.s && g.v === t.v && ctl[g.v] && ctl[g.v] !== '*') wish = { at: '#/lesson/' + c.id + '/' + L + '/s' + (k + 1), name: ctl[g.v] }; });
+  }
+  for (const [r, width, height] of [['page', 390, 844], ['full', 390, 844], ['article', 390, 844], ['page', 1342, 780]]) {
+    const v = await open('/maslul/' + wish.at, { width, height, store: store(r) }), p = v.page, w = 'what the words ask for, ' + r + ', ' + width + ': ';
+    await inLesson(p); await LS.still(p); await p.locator(LK + ' .opt').first().click(); await p.waitForTimeout(1200);
+    await p.evaluate(() => { const e = [...document.querySelectorAll('.x-try')].find((x) => x.checkVisibility() && x.getBoundingClientRect().top > document.querySelector('.les-p[data-now]').getBoundingClientRect().top); document.querySelector('.les-roll').scrollBy({ top: e.getBoundingClientRect().top - innerHeight * .55, behavior: 'instant' }); });
+    await LS.still(p); await p.waitForTimeout(1500);
+    const o = await p.evaluate((name) => {
+      const near = [...document.querySelectorAll('.les-stage, .les-fig iframe')].filter((f) => f.checkVisibility()).sort((a, b) => Math.abs(a.getBoundingClientRect().top - innerHeight / 2) - Math.abs(b.getBoundingClientRect().top - innerHeight / 2));
+      const f = near.map((x) => x.contentDocument.querySelector('figure.on')).find((x) => x && x.dataset.ctl === name); if (!f) return 'no figure that is asked for ' + name;
+      const b = [...f.querySelectorAll('.ctl, .ctl-choice, .sim-btn')].find((x) => (x.matches('.sim-btn') ? x : x.querySelector('.ctl-name') || x).textContent === name), z = (b.closest('.dk-row') || b).getBoundingClientRect();
+      return (b.matches('.ctl-choice') ? [...b.querySelectorAll('.sim-btn')] : [b]).some((x) => { const q = x.getBoundingClientRect(); return q.width > 0 && q.left > z.left - 2 && q.right < z.right + 2; }) ? '' : 'it is not in the line';
+    }, wish.name);
+    check(w + 'it is in sight when they ask for it', !o, J([wish, o])); check(w + 'no errors', !v.errors.length, v.errors.slice(0, 3).join(' | '));
+    await v.ctx.close();
+  }
   /* a photograph: what is seen in it, and who took it, under it. On the whole screen, and in the small picture of a phone, there is none */
   const shot = await firstShot();
   for (const [r, width, height, under] of [['page', 1342, 780, 1], ['page', 1295, 600, 1], ['page', 390, 844, 0], ['full', 1342, 780, 0], ['article', 1342, 780, 2], ['article', 390, 844, 2]]) {

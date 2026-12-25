@@ -47,6 +47,22 @@ def odd_signs(text):
     return sorted({c for c in inside if ord(c) not in SIGNS and not c.isspace() and not "\u0590" <= c <= "\u05ff"})
 
 
+# the name of a misconception, a question, a term or a drawing, where a learner reads words; or what is left of a table: "| m-..."
+INNER = re.compile(r"(?<![\w./-])(?:m|q|g|t\d|sum)-[a-z][a-z0-9]+(?:-[a-z0-9]+)*|^\s*\|")
+
+
+def stuck(src):
+    """The simulations whose time stops as soon as it runs: a loop that moves its slider with set() is taken for a hand
+    (onInput, which stops the run), and the step of the slider rounds a small move away. roll() is made for this."""
+    for name, body in re.findall(r"Campus\.sim\('([^']+)'(.*?)(?=Campus\.(?:sim|gloss)\('|\Z)", src, re.S):
+        for loop in re.findall(r"\b(?:alive|loop)\((?:[^\n]*\n?){1,3}", body):
+            back = {x for x in re.findall(r"\b(\w+)\.value \+ dt", loop) if f"{x}.roll(" not in body}
+            for x in sorted(back | set(re.findall(r"\b(\w+)\.set\(", loop))):
+                hand = re.search(rf"\b{x} = [\w.]+\([^\n]*?onInput: function \(\w*\) \{{([^\n]*?)\}} \}}\)", body)
+                if x in back or hand and re.search(r"\b(?:run|running|held) = ", hand.group(1)) and "if (!" not in hand.group(1):
+                    yield name, x
+
+
 def length_hints(groups, questions):
     """[(group, message)] for right answers that can be guessed because they are the longest option."""
     out = []
@@ -287,6 +303,8 @@ def main():
     for bad in ("fetch(", "XMLHttpRequest", "importScripts(", "http://", "https://"):
         if bad in sims_src:
             E(f"sims: contains '{bad}'; simulations must not make network requests or load libraries")
+    for sim, x in stuck(sims_src):
+        E(f"sims: the time of '{sim}' stops as soon as it runs; a loop moves its slider with {x}.roll(value), not with {x}.set(value)")
     used_sims = [x for s in scans.values() for x in s.sims]
     for name, s in scans.items():
         for sim in s.sims:
@@ -362,6 +380,10 @@ def main():
             vt = v.get("type", kind)
             if not v.get("prompt"):
                 E(f"question '{qid}': a variant has no prompt")
+            for text in [v.get("prompt"), v.get("explanation")] + [x for o in v.get("options", []) for x in (o.get("text"), o.get("why"))]:
+                mark = INNER.search(re.sub(r"<[^>]+>", "", text or ""))
+                if mark:
+                    E(f"question '{qid}': a learner reads '{mark.group(0)}', a name that only the files know: {text[:60]}")
             if vt in ("mcq", "predict"):
                 opts = v.get("options", q.get("options", []))
                 right = [o for o in opts if o.get("correct")]

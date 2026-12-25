@@ -42,16 +42,17 @@
      The panel warms from -80 to 75 deg C in about half an hour, as in t6-balance.
      ===================================================================================== */
   Campus.sim('t2-cold', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 1 : 0.5), t = 0, run = true, own = false, LO = -4, HI = 45, ref = H.cell({}), tab = [], k;
+    var C = api.colors, cv = api.canvas(K.narrow() ? 1 : 0.5), t = 0, run = true, LO = -4, HI = 45, ref = H.cell({}), tab = [], k;
     function temp(m) { return m < 0 ? -80 : 75 - 155 * Math.exp(-m / 7); }
     for (k = 0; k <= 200; k++) { var c0 = H.cell({ t: temp(HI * k / 200) }); tab.push([c0.pmp, c0.vmp]); }
     function at(m) { return m < 0 ? [0, 0] : tab[Math.round(K.clamp(m / HI, 0, 1) * 200)]; }
-    var m = api.slider({ label: 'דקות מהיציאה מהצל', min: LO, max: HI, step: 0.5, value: 0, digits: 0, unit: 'דקות', onInput: function () { if (!own) run = false; } });
+    var m = api.slider({ label: 'דקות מהיציאה מהצל', min: LO, max: HI, step: 0.5, value: 0, digits: 0, unit: 'דקות', onInput: function () { run = false; } });
     api.button('להריץ מהצל', function () { run = true; go(LO); });
     var say = H.say(api.readout());
     api.note('תא משולש צומת של 30 סנטימטר רבוע, בנקודת העבודה הטובה ביותר. הקו המקווקו: אותו תא במעבדה, ב-28 מעלות. קצב ההתחממות מפושט.');
-    function go(v) { own = true; m.set(v); own = false; }
+    function go(v) { m.roll(v); }
     api.onState(function (s) { if (s.min != null) { run = false; go(s.min); } });
+    api.keeps(function () { return run; }, function (v) { run = v; });      /* opened on the whole screen it goes on running, or goes on standing */
     function box() { var nar = cv.w < 520; return { x0: nar ? 44 : cv.w * (cv.low ? 0.54 : 0.47), x1: cv.w - 12, y0: nar ? cv.h * 0.5 : 22, y1: cv.h - 38, xmin: LO, xmax: HI, ymin: 0, ymax: 1.8 }; }
     var g = api.grab(cv, [{ at: function () { var P = H.plot(box()); return [P.X(m.value), P.Y(at(m.value)[0])]; }, set: function (x) { run = false; go(H.plot(box()).XI(x)); }, r: 20 }]);
     H.alive(api, function (dt) { t += dt; if (run) { var v = m.value + dt * 3.2; if (v >= HI) { v = HI; run = false; } go(v); } });

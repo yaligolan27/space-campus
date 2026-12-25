@@ -214,11 +214,11 @@
     return held(h + esc(s.slice(at)));
   }
   /* as in a printed book, a line does not end between a number and the word it counts ("240 ואט"), between a name and its number ("פרק 2",
-     "Landsat 8", "Sentinel-2"), inside a word that begins in Hebrew and goes on in English ("ל-GEO"), or inside a short formula of the text of a
-     chapter ("8 × 10⁻¹⁵"). A name in English is looked for only outside the tags: inside them stand the ids of terms ("newton-2") */
+     "Landsat 8", "Sentinel-2"), inside a range ("3-5") or a word that begins in Hebrew and goes on in English ("ל-GEO"), or inside a short formula
+     of the text of a chapter ("8 × 10⁻¹⁵"). A name in English is looked for only outside the tags: inside them stand the ids of terms ("newton-2") */
   function held(h) {
     return h.replace(/<bdi dir="ltr">(?=(?:<[^>]*>|[^<]){2,27}<\/bdi>)/g, '<bdi dir="ltr" class="fml">')
-      .replace(/<[^>]*>|([A-Za-z]{2}-)(?=\d|[A-Z]\d*\b)|([A-Z][A-Za-z]{2,}) (?=\d{1,4}(?!\d|[.,]\d))/g, function (s, a, b) { return a ? a + '\u2060' : b ? b + '\u00a0' : s; })
+      .replace(/<[^>]*>|([A-Za-z]{2}-(?=\d|[A-Z]\d*\b)|[A-Za-z\d]-(?=\d))|([A-Z][A-Za-z]{2,}) (?=\d{1,4}(?!\d|[.,]\d))/g, function (s, a, b) { return a ? a + '\u2060' : b ? b + '\u00a0' : s; })
       .replace(/[A-Za-z]{2}(?:\u00a0|-\u2060)\d+|(\d[⁻⁰¹²³⁴-⁹]*(?:<[^>]*>)*) (?=(?:<[^>]*>)*[א-ת])|((?:^|[^א-ת])(?:[ובכלמהש]{0,2}(?:פרק|נושא|צעד)|פי|מינוס)) (?=(?:<[^>]*>)*\d)/g, function (s, a, b) { return a || b ? (a || b) + '\u00a0' : s; })
       .replace(/([א-ת]-)(?=(?:<[^>]*>)*\u2068?[A-Za-z])/g, '$1\u2060');
   }

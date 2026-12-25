@@ -14,7 +14,8 @@
    "options": [
     {
      "text": "הסוללה מתחילה לבעור",
-     "why": "| m-red-light"
+     "why": "",
+     "misconception": "m-red-light"
     },
     {
      "text": "מד החום עצמו התקלקל",

@@ -129,6 +129,8 @@ FILM({
       if (out.at && !o.alone) { var col = o.beam > 0.5 && ok ? C.mint : o.beam > 0.5 ? C.coral : SUN; if (o.line > 0) F.poly([out.dish, out.at], '#ffffff', 4, { al: 0.6 * o.line, dash: [16, 13] }); F.dot(out.at[0], out.at[1], 15, col, { glow: 34 }); X.save(); X.strokeStyle = col; X.lineWidth = 5; X.beginPath(); X.arc(out.at[0], out.at[1], 30, 0, 7); X.stroke(); X.restore(); F.text('התחנה', out.at[0], out.at[1] - 52, { s: 52, w: 800, a: 'center', c: col }); }
       F.shade('r', 0.8); X.save(); X.shadowColor = '#050a1a'; X.shadowBlur = 14; F.text('הלוויין מצויר גדול בהרבה', o.alone ? 1792 : 70, 936, { s: 38, w: 700, a: o.alone ? 'right' : 'left', c: '#dfe8f5' }); X.restore(); return out;
     }
+    /* the name under the camera's spot goes out while the station passes, with its own name, right through that place */
+    function free(o, dx) { return o.at ? Math.max(F.ss(170, 215, Math.abs(o.at[0] - o.eye[0] - dx)), F.ss(60, 90, Math.abs(o.at[1] - 52 - o.eye[1] - 66))) : 1; }
 
     /* a photograph seen by a camera of its own: q = { x, y: the point in the middle, in pixels of the picture, k: the logarithm of the enlargement } -> a point of the picture on the screen */
     function fly(name, q) { var im = F.img(name), k = Math.exp(q.k); if (im) { X.save(); X.imageSmoothingQuality = 'high'; X.drawImage(im, 960 - q.x * k, 540 - q.y * k, im.naturalWidth * k, im.naturalHeight * k); X.restore(); } return function (x, y) { return [960 + (x - q.x) * k, 540 + (y - q.y) * k]; }; }
@@ -206,7 +208,7 @@ FILM({
       /* ---- part 3: a narrow beam has to be pointed ---- */
       { a: 'c1-0.4', fi: 0.9, draw: function () {
         var at = key([['c1-0.4', -262], ['c1.ahead+0.4', -222], ['c1.behind-0.2', 128], ['c1.behind+3', 134]]), eye = F.io('c1.camera-0.5', null, 0.7), o = pass(at, { eye: eye, beam: 0, how: 'fix', line: F.io('c1.down-0.4', null, 0.6) });
-        if (o.eye && eye > 0) F.text('השדות', o.eye[0], o.eye[1] + 66, { s: 52, w: 800, a: 'center', c: C.mint, al: eye });
+        if (o.eye && eye > 0) F.text('השדות', o.eye[0], o.eye[1] + 66, { s: 52, w: 800, a: 'center', c: C.mint, al: eye * free(o, 0) });
         F.say('c1.point-0.7', 'c1.camera-0.9', ['אלומה צרה', 'צריך לכוון'], { y: 350, s: 92, cs: [null, C.sun] }); F.say('c1.camera-0.5', 'c1.down-1.6', ['המצלמה', 'מביטה ישר למטה'], { y: 350, s: 80, cs: [C.mint] }); F.say('c1.down-1.2', 'c1.ahead-0.9', ['התחנה', 'כמעט אף פעם לא שם'], { y: 350, s: 72, cs: [SUN] }); F.say('c1.ahead-0.5', 'c1.behind+1.4', ['קודם רחוק מלפנים,', 'אחר כך רחוק מאחור'], { y: 350, s: 72, cs: [null, SUN] });
       } },
       { a: 'c1.behind+1.2', fi: 0.8, draw: function () {
@@ -215,7 +217,7 @@ FILM({
       } },
       { a: 'c2-0.4', fi: 0.8, draw: function () {
         var tn = F.go('c2.turn-0.3', 'c2.turn+1.4') * (1 - F.go('c2.motors-2.2', 'c2.motors-0.8')), fol = F.t > F.at('c2.motors-0.7'), at = key([['c2-0.4', -140], ['c2.motors', -140], ['c2.minutes+1', 126], ['c3-0.4', 136]]), o = pass(at, { eye: 1, beam: 1, how: fol ? 'turn' : 'fix', turn: tn, line: 0 });
-        if (o.eye) F.text(tn > 0.5 ? 'המצלמה' : 'השדות', o.eye[0] + (tn > 0.5 ? 190 : 0), o.eye[1] + 66, { s: 52, w: 800, a: 'center', c: C.mint, al: 1 });
+        if (o.eye) F.text(tn > 0.5 ? 'המצלמה' : 'השדות', o.eye[0] + (tn > 0.5 ? 190 : 0), o.eye[1] + 66, { s: 52, w: 800, a: 'center', c: C.mint, al: free(o, tn > 0.5 ? 190 : 0) });
         F.say('c2.turn-0.7', 'c2.too-1.2', ['לסובב את', 'כל הלוויין?'], { y: 350, s: 92 }); F.say('c2.too-0.8', 'c2.motors-1.6', ['גם המצלמה', 'מסתובבת'], { y: 350, s: 92, cs: [null, C.coral] }); F.say('c2.motors-1.2', 'c2.fields-1.4', ['הצלחת עומדת', 'על שני מנועים'], { y: 350, s: 80, cs: [C.ice] }); F.say('c2.fields-1', 'c2.minutes-1.8', ['המצלמה ממשיכה לצלם,', 'והצלחת עוקבת'], { y: 350, s: 72, cs: [C.mint, C.ice] }); F.num('c2.minutes-1.4', 999, '9', 'דקות של קשר, ויותר', { y: 430, s: 230, us: 62, c: C.mint });
       } },
       { a: 'c3-0.4', fi: 0.9, draw: function () {

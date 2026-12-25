@@ -35,7 +35,7 @@
 <h3 id="t2-s3">חוסר משקל</h3>
 <div class="check guess" data-q="q-t2-p6" data-pic="two-flames"></div>
 <figure class="sim" data-sim="t2-elevator" data-locked-by="q-t2-p6"><figcaption>ארגז של 80 ק"ג על מאזניים, במעלית משא. החץ הסגול הוא המשקל, התכול הוא הדחיפה של המאזניים, והוורוד הוא תאוצת המעלית.</figcaption></figure>
-<p class="try">שנו את תאוצת המעלית, ואז קרעו את הכבל.</p>
+<p class="try">שנו את תאוצת המעלית. מתי המאזניים מראים אפס?</p>
 <p>בסימולציה ארגז של 80 ק"ג, כמו אדם בוגר, עומד על מאזניים במעלית. המאזניים מראים את <span class="c-a">הכוח שבו הם דוחפים אותו</span>.</p>
 <p>נשארה חידה אחת. אדם של 80 ק"ג שוקל בגובה התחנה 691 ניוטון, 88% מהמשקל שלו על הקרקע. אז למה האסטרונאוטים מרחפים?</p>
 <p>התשובה מתחילה בשאלה אחרת: איך אתם מרגישים את המשקל שלכם? את כוח הכבידה עצמו אינכם מרגישים. אתם מרגישים את הרצפה שדוחפת את כפות הרגליים ואת הכיסא שדוחף את הגב.</p>
@@ -48,7 +48,7 @@
 <div class="check" data-q="q-t2-c2"></div>
 
 <h3 id="t2-s4">תנועה מעגלית ותאוצה צנטריפטלית</h3>
-<div class="check guess" data-q="q-t2-p1" data-pic="tether"></div>
+<div class="check guess" data-q="q-t2-p1" data-pic="tether" data-state='{"cut":false}'></div>
 <figure class="sim" data-sim="t2-string" data-ctl="חתכו את החוט" data-locked-by="q-t2-p1"><figcaption>אבן קשורה בחוט ליתד ומחליקה על אגם קפוא, במבט מלמעלה. החץ הכתום הוא המהירות, והוורוד הוא התאוצה.</figcaption></figure>
 <p class="try">חתכו את החוט. לאן האבן ממשיכה?</p>
 <p>בסימולציה אבן קשורה בחוט ליתד, ומסתובבת סביבו על קרח חלק. גודל המהירות שלה קבוע, והמרחק שלה מהמרכז קבוע. לתנועה כזאת קוראים <span class="term" data-term="ucm">תנועה מעגלית קצובה</span> (Uniform circular motion).</p>
@@ -91,7 +91,7 @@
 <div class="check" data-q="q-t2-c4"></div>
 
 <h3 id="t2-s6">זמן המחזור</h3>
-<div class="check guess" data-q="q-t2-p2" data-pic="jupiter-moons"></div>
+<div class="check guess" data-q="q-t2-p2" data-pic="jupiter-moons" data-state='{"h":3000}'></div>
 <figure class="sim" data-sim="t2-two-sats" data-locked-by="q-t2-p2"><figcaption>ככל שהמסלול גבוה יותר, הלוויין נע לאט יותר וההקפה שלו ארוכה יותר.</figcaption></figure>
 <p class="try">הרימו את הלוויין השני. מי משלים יותר הקפות?</p>
 <p>בסימולציה <span class="c-a">תחנת החלל</span> ולצידה <span class="c-you">לוויין שני</span>.</p>
@@ -131,8 +131,8 @@
 
 <h3 id="t2-s7">חוקי קפלר</h3>
 <div class="check guess" data-q="q-t2-p3" data-pic="chandra"></div>
-<figure class="sim" data-sim="t2-areas" data-ctl="תנועה" data-locked-by="q-t2-p3"><figcaption>הקפה אחת, מחולקת ל-12 פרקי זמן שווים. לכל הפרוסות אותו שטח.</figcaption></figure>
-<p class="try">הריצו הקפה אחת. איפה חץ המהירות הכי ארוך?</p>
+<figure class="sim" data-sim="t2-areas" data-locked-by="q-t2-p3"><figcaption>הקפה אחת, מחולקת ל-12 פרקי זמן שווים. לכל הפרוסות אותו שטח.</figcaption></figure>
+<p class="try">עקבו אחרי הלוויין הקפה שלמה. איפה חץ המהירות הכי ארוך?</p>
 <p>בסימולציה, לוויין נע במסלול מוארך סביב כדור הארץ. ההקפה מחולקת ל-12 פרוסות, שכולן יוצאות ממרכז כדור הארץ. את כל אחת מהן הלוויין עובר באותו פרק זמן, כשעה.</p>
 <p>יוהנס קפלר לא ידע למה כוכבי הלכת נעים כפי שהם נעים. היו לו מדידות: עשרים שנה של תצפיות מדויקות, שאסף האסטרונום טיכו ברהה עוד לפני המצאת הטלסקופ. קפלר חיפש במשך שנים כלל פשוט שיתאים למספרים של מאדים. ב-1609 פרסם שני חוקים, וב-1619 הוסיף שלישי.</p>
 <div class="callout"><b>החוק הראשון, הצורה:</b> המסלול הוא אליפסה, והגוף המרכזי נמצא באחד המוקדים שלה.<br><b>החוק השני, הקצב:</b> הקו שמחבר את הגוף המרכזי אל הגוף המקיף מכסה שטחים שווים בזמנים שווים.<br><b>החוק השלישי, הזמן:</b> ריבוע זמן ההקפה פרופורציוני לחזקה השלישית של חצי הציר הראשי.</div>
@@ -149,9 +149,9 @@
 <div class="check" data-q="q-t2-c6"></div>
 
 <h3 id="t2-s8">החוק השלישי של קפלר</h3>
-<div class="check guess" data-q="q-t2-p8" data-pic="moon-air"></div>
+<div class="check guess" data-q="q-t2-p8" data-pic="moon-air" data-state='{"a":6791}'></div>
 <figure class="sim" data-sim="t2-third" data-locked-by="q-t2-p8"><figcaption>זמן המחזור מול חצי הציר הראשי. העיגולים הירוקים הם לוויינים אמיתיים.</figcaption></figure>
-<p class="try">הגדילו את a. האם הזמן גדל באותו קצב?</p>
+<p class="try">הגדילו את חצי הציר הראשי a. האם הזמן גדל באותו קצב?</p>
 <p>בסימולציה כל המסלולים מעגליים, והדבר היחיד שמשתנה הוא הגודל שלהם.</p>
 <p>סיבוב שלם אחד של הלוויין סביב כדור הארץ נקרא <span class="term" data-term="revolution">הקפה</span> (Revolution), ואת זמן המחזור של הקפה במסלול מעגלי כבר חישבנו.</p>
 <p>החוק השלישי של קפלר מרחיב את החשבון לכל אליפסה. במקום הרדיוס מופיע בו חצי הציר הראשי, שמסומן a: חצי מהאורך של האליפסה, מקצה לקצה. במעגל, a הוא פשוט הרדיוס.</p>

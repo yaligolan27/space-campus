@@ -66,7 +66,7 @@
   Campus.sim('t2-focus', function (host, api) {
     var C = api.colors, cv = L.canvas(api, 0.62), f = 0.91, w = 6.5, t = 0, F1 = 0.3, R1 = 0.1, B = 0.09;
     var sf = L.log(api, { label: 'אורך מוקד', min: 0.3, max: 6, value: 0.91, unit: 'מטר', format: function (v) { return K.fmt(v, 2); }, onInput: function (v) { f = v; } }), sw = api.slider({ label: 'פיקסל בגלאי', min: 3, max: 15, step: 0.5, value: 6.5, digits: 1, unit: 'מיקרון', onInput: function (v) { w = v; } });
-    var say = L.say(api), view = L.view(api, cv, { yaw: 62, pitch: -24, dist: 1.12, fov: 34, at: [0, 0, 0.13], min: -60, max: 60 }); api.note('טלסקופ עם מראה של 20 ס"מ, כמו בלוויין שלנו. האור מגיע מלמטה, מכדור הארץ. אפשר לסובב אותו באצבע. המשולשים מימין לא בקנה מידה.');
+    var say = L.say(api), view = L.view(api, cv, { yaw: 62, pitch: -24, dist: 1.12, fov: 34, at: [0, 0, 0.13], min: -60, max: 60 }); api.note('טלסקופ עם מראה של 20 ס"מ, כמו בלוויין שלנו. האור מגיע מלמטה, מכדור הארץ. אפשר לסובב אותו באצבע. המשולשים לא בקנה מידה.');
     api.onState(function (q) { if (q.f) { f = q.f; sf.set(q.f); } if (q.w) { w = q.w; sw.set(q.w); } });
     L.alive(api, function (dt) { t += dt; });
     api.onDraw(function () {

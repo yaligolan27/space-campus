@@ -7,7 +7,7 @@
 <p>חדות היא רק אחת מארבע שאלות. בנושא הזה נשאל גם כמה אור הגיע לפיקסל, כמה רעש יש בו, ובכמה גוונים שמרנו אותו. ונפגוש רעיון יפה: איך מצלמים את אותו שדה 32 פעמים, בטיסה אחת.</p>
 
 <h3 id="t3-s1">אי שקטן מפיקסל אחד</h3>
-<div class="check guess" data-q="q-t3-p1" data-pic="atoll"></div>
+<div class="check guess" data-q="q-t3-p1" data-pic="atoll" data-state='{"p":30,"b":"nir"}'></div>
 <figure class="sim" data-sim="t3-island" data-locked-by="q-t3-p1"><figcaption>האי לנדסאט, במדידה אמיתית של לוויין חדיש. הגדילו את הפיקסל, והוא יתערבב עם הים שסביבו כמו ב-Landsat 1.</figcaption></figure>
 <p class="try">עברו לפיקסל של 80 מטר. האם עוד רואים שיש שם משהו?</p>
 <p>פיקסל הוא ממוצע. אם שביעית ממנו סלע והשאר ים, המספר שלו יהיה מעט גבוה מזה של השכנים. <a class="sim-set" data-sim="t3-island" data-state='{"p":80,"b":"nir"}'>בפיקסל של 80 מטר</a> האי מכסה 14%, והפיקסל מחזיר 3.2% מהאור. הים שסביבו מחזיר 0.2%. זה מעט מאוד, אבל זה פי 27 מהרעש.</p>
@@ -50,9 +50,9 @@
 <div class="check" data-q="q-t3-c3"></div>
 
 <h3 id="t3-s4">כמה גוונים שומרים</h3>
-<div class="check guess" data-q="q-t3-p4" data-pic="moon-edge"></div>
-<figure class="sim" data-sim="t3-bits" data-locked-by="q-t3-p4"><figcaption>עמק יוסמיטי בחורף: שלג בשמש, ועמק שלם בצל. המדידה אמיתית, ב-12 ביטים. הגרף סופר כמה פיקסלים יש בכל בהירות.</figcaption></figure>
-<p class="try">הורידו את הלבן ל-7%, ואז הורידו ביטים. מה קרה לצל?</p>
+<div class="check guess" data-q="q-t3-p4" data-pic="moon-edge" data-state='{"b":12,"top":4095}'></div>
+<figure class="sim" data-sim="t3-bits" data-ctl="הערך שיוצג כלבן" data-locked-by="q-t3-p4"><figcaption>עמק יוסמיטי בחורף: שלג בשמש, ועמק שלם בצל. המדידה אמיתית, ב-12 ביטים. הגרף סופר כמה פיקסלים יש בכל בהירות.</figcaption></figure>
+<p class="try">הורידו את הערך שיוצג כלבן ל-7%. מה מופיע בצל?</p>
 <p>הגלאי סופר אלקטרונים, ושומר אותם כמספר. כמה ערכים שונים יש למספר הזה? זו ה<span class="term" data-term="radiometric">רזולוציה הרדיומטרית</span> (Radiometric Resolution). ב-8 ביטים יש 256 גוונים. ב-12 ביטים יש 4,096.</p>
 <p>כל עוד מסתכלים על השלג, לא רואים הבדל. אבל <a class="sim-set" data-sim="t3-bits" data-state='{"b":12,"top":300}'>כשמותחים את הצל</a> מופיע בתוכו עמק שלם, עם 400 גוונים. <a class="sim-set" data-sim="t3-bits" data-state='{"b":5,"top":300}'>ב-5 ביטים</a> נשארים לכל הצל שלושה גוונים. אין מה למתוח, כי הפרטים מעולם לא נשמרו.</p>
 <p>אז למה לא 16 ביטים? כי כל ביט צריך לרדת אלינו דרך הקשר של פרק 6, וכי יש רעש. כשהגוון הבא קטן מהרעש, הביט הנוסף שומר ספרות אקראיות. מוסיפים ביטים עד הרעש, ולא מעבר לו.</p>

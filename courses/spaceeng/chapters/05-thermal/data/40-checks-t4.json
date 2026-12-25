@@ -14,11 +14,13 @@
    "options": [
     {
      "text": "כמעט אין הפרש, שניהם מחזירים אור",
-     "why": "| m-shiny-cool"
+     "why": "",
+     "misconception": "m-shiny-cool"
     },
     {
      "text": "כ-50 מעלות, והזהב קר יותר",
-     "why": "| m-shiny-cool"
+     "why": "",
+     "misconception": "m-shiny-cool"
     },
     {
      "text": "יותר מ-250 מעלות, והזהב חם יותר",
@@ -41,7 +43,8 @@
    "options": [
     {
      "text": "לבן ומבריק, כמו באור רגיל",
-     "why": "| m-white"
+     "why": "",
+     "misconception": "m-white"
     },
     {
      "text": "כמעט שחור",
@@ -68,7 +71,8 @@
    "options": [
     {
      "text": "שום דבר, אין שם אבק",
-     "why": "| m-no-age"
+     "why": "",
+     "misconception": "m-no-age"
     },
     {
      "text": "הוא משחים ומקרר פחות",

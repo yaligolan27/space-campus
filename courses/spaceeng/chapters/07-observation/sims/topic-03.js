@@ -55,7 +55,7 @@
   Campus.sim('t3-smear', function (host, api) {
     var C = api.colors, cv = L.canvas(api, 0.62), n = 32, w = 0.01, W = 240, H = 160, sheet = E.sheet(W, H), was = '', t = 0;
     var sn = api.slider({ label: 'שורות שמחברים', min: 0, max: 8, step: 1, value: 5, format: function (v) { return String(1 << v); }, onInput: function (v) { n = 1 << v; } }), sw = L.log(api, { label: 'סיבוב בכל שנייה', min: 0.001, max: 0.1, value: 0.01, format: function (v) { return K.fmt(v, 3) + '°'; }, onInput: function (v) { w = v; } });
-    var say = L.say(api); api.note('למעלה: הגלאי מהצד. המטען של כל שורה עובר לשורה הבאה בדיוק בקצב שבו הקרקע זזה, וכך אותו פס קרקע נאסף שוב ושוב. בציור עד 12 שורות.');
+    var say = L.say(api); api.note('הגלאי מצויר מהצד. המטען של כל שורה עובר לשורה הבאה בדיוק בקצב שבו הקרקע זזה, וכך אותו פס קרקע נאסף שוב ושוב. בציור עד 12 שורות.');
     api.onState(function (q) { if (q.n) { n = q.n; sn.set(Math.round(Math.log(q.n) / Math.LN2)); } if (q.w) { w = q.w; sw.set(q.w); } });
     L.alive(api, function (dt) { t += dt; });
     api.onDraw(function () {

@@ -14,7 +14,8 @@
    "options": [
     {
      "text": "בירוק, אם מצלמים מקרוב",
-     "why": "| m-eye-only"
+     "why": "",
+     "misconception": "m-eye-only"
     },
     {
      "text": "בכחול, כי מים כחולים",
@@ -68,7 +69,8 @@
    "options": [
     {
      "text": "השדות חמים מאוד באותו יום",
-     "why": "| m-red-is-heat"
+     "why": "",
+     "misconception": "m-red-is-heat"
     },
     {
      "text": "צבעו באדום אור שלא רואים",

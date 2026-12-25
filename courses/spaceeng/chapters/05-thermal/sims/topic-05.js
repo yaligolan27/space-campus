@@ -80,6 +80,7 @@
     var say = L.say(api), view = L.view(api, cv, { yaw: 36, pitch: 22, dist: 5.6, fov: 34, at: [0, 0, 0.05] });
     api.note('הקפה אחת, אחרי שהמחזור כבר חוזר על עצמו. הכנפיים והיריעה החיצונית דקות, והגוף שוקל 400 קילוגרם. הצבעים הם הטמפרטורה.');
     api.onState(function (q) { if (q.w != null) { w = q.w; s.set(w); run = false; } if (q.at) { mode = q.at; m.set(mode); } });
+    api.keeps(function () { return run; }, function (v) { run = v; });      /* opened on the whole screen it goes on running, or goes on standing */
     /* watts inside at each place: the camera works on the day side, the transmitter over a station */
     function load(v) { return mode === 'safe' ? 125 + 37 : 125 + (v > 300 || v < 48 ? 200 : 0) + (v > 60 && v < 96 ? 120 : 0) + (v > 130 && v < 235 ? 50 : 0); }
     function orbit() {
@@ -92,14 +93,14 @@
         B += (load(k) + 50 * H.AREA + 27 - (0.8 * H.AREA + 0.122) * H.SB * tk * tk * tk * tk) * dt / H.C; } }
       return (cache[mode] = o);
     }
-    L.alive(api, function (dt) { if (!run) return false; w = (w + dt * 24) % 360; s.set(Math.round(w / 2) * 2); });
+    L.alive(api, function (dt) { if (!run) return false; w = (w + dt * 24) % 360; s.roll(w); });
     api.onDraw(function () {
       var o = orbit(), i = Math.floor(w) % 360, ctx = cv.ctx, G = L.split(cv, 0.5, 0.5), A = G[0], R = G[1], sm = L.small(cv), cam = view(A), q = H.sunAt(w), wing = q.lit ? Math.atan2(-q.s[0], -q.s[2]) / D : 0, T = { wing: o.wing[i], foil: o.foil[i], body: o.body[i], rad: o.body[i] }, k;
       ctx.clearRect(0, 0, cv.w, cv.h); S.stars(ctx, cam, { a: 0.6 });
       S.draw(ctx, { cam: cam, items: H.sat(T, { wing: wing }), sun: q.lit ? q.s : [0.2, -0.4, -0.7], shine: 0.2, amb: q.lit ? 0.35 : 0.2 }); if (q.lit) S.arrow(ctx, cam, S.scale(q.s, 2.5), S.scale(q.s, 1.3), C.you, 3.5);
       L.pill(ctx, q.lit ? 'באור השמש' : 'בצל כדור הארץ', A.x + A.w / 2, A.y + 18, q.lit ? C.you : '#9db8e8', { 'in': A });
       var os = sm ? 92 : Math.min(150, A.h * 0.36); H.orbit(ctx, { x: A.x + 4, y: A.y + A.h - os - 4, w: os, h: os }, w, { k: 0.15, T: T, wing: wing, sun: 0 }, C);
-      if (!sm) H.ruler(ctx, A.x + os + 26, A.y + A.h - 34, A.w - os - 60, -110, 90, [-100, -50, 0, 50], C);
+      if (!sm) H.ruler(ctx, A.x + os + 26, A.y + A.h - 34, A.w - os - 60, -110, 90, A.w - os < 230 ? [-100, 0] : [-100, -50, 0, 50], C);
       var P = L.graph(ctx, { x: R.x + 4, y: R.y + (sm ? 2 : 20), w: R.w - 12, h: sm ? R.h - 4 : R.h * 0.6 }, { x: [0, 360], y: [-160, 80], xt: [0, 90, 180, 270, 360], yt: [-150, -100, -50, 0, 50], fx: function (v) { return v + '°'; }, fy: H.deg, pad: [48, 8, 10, 22] }, C), series = [['foil', 'היריעה החיצונית', '#d99a2b'], ['wing', 'הכנפיים', C.a], ['body', 'הגוף', '#fff']];
       ctx.save(); ctx.fillStyle = 'rgba(80,110,190,0.20)'; ctx.fillRect(P.X(118), P.y0, P.X(242) - P.X(118), P.y1 - P.y0); ctx.restore(); K.text(ctx, 'צל', P.X(180), P.y0 + 11, '#9db8e8', K.SMALL, 'center', true);
       series.forEach(function (r) { L.curve(ctx, o[r[0]].map(function (v, x) { return [P.X(x), P.Y(v)]; }), r[2], r[0] === 'body' ? 3.2 : 2.2); K.dot(ctx, P.X(w), P.Y(o[r[0]][i]), 4.5, r[2]); }); K.line(ctx, P.X(w), P.y0, P.X(w), P.y1, 'rgba(255,255,255,0.3)', 1);

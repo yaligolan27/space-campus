@@ -95,7 +95,7 @@
       /* the sheets from cold to hot */
       var x = R.x + 16, W = R.w - 32, y = R.y + (sm ? 8 : R.h * 0.12), st = sm ? (R.h - 12) / 5 : R.h * 0.12;
       if (!sm) K.text(ctx, 'מהצד הקר אל הצד החם', x + W, R.y + 20, C.muted, K.SMALL, 'right', true);
-      for (k = N - 1; k >= 0; k--) { var Y = y + (N - 1 - k) * st + (sm ? 4 : 14); L.round(ctx, x + W * 0.0, Y - st * 0.32, W * 0.5, st * 0.56, 5, H.col(T[k])); K.text(ctx, H.deg(T[k]), x + W * 0.25, Y - st * 0.03, T[k] < -90 ? '#fff' : '#0b1220', K.LABEL); K.text(ctx, 'יריעה ' + (k + 1), x + W, Y, C.text, K.SMALL, 'right', true); }
+      for (k = N - 1; k >= 0; k--) { var Y = y + (N - 1 - k) * st + (sm ? 4 : 14); L.round(ctx, x + W * 0.0, Y - st * 0.32, W * 0.5, st * 0.56, 5, H.col(T[k])); if (st < 26) K.text(ctx, H.deg(T[k]), x + W * 0.5 + 12, Y - st * 0.03, C.text, K.LABEL, 'left'); else K.text(ctx, H.deg(T[k]), x + W * 0.25, Y - st * 0.03, T[k] < -90 ? '#fff' : '#0b1220', K.LABEL); K.text(ctx, 'יריעה ' + (k + 1), x + W, Y, C.text, K.SMALL, 'right', true); }
       if (!sm) { y = R.y + R.h * 0.8; K.text(ctx, 'ההפרש בין שני הצדדים', x + W, y, C.muted, K.SMALL, 'right', true); K.text(ctx, K.fmt(T[0] - T[N - 1], 0) + '°', x + W, y + 28, C.you, BIG, 'right'); }
       say('עם <b>' + N + '</b> ' + (N === 1 ? 'יריעה' : 'יריעות') + (wide || N === 1 ? '' : ' צמודות') + ' הצד שמול הטלסקופ מגיע ל-<b>' + H.say(T[N - 1]) + '</b>.' + (T[N - 1] < -205 ? ' מספיק קר לטלסקופ.' : ' חם מדי לטלסקופ שמחפש חום חלש.'));
     });
@@ -107,9 +107,9 @@
      ===================================================================================== */
   Campus.sim('t6-test', function (host, api) {
     var C = api.colors, cv = L.canvas(api, 0.62), t = 0, day = 'cold', bug = 'ok';
-    var BUG = { ok: 'לוויין א', heater: 'לוויין ב', foil: 'לוויין ג', cover: 'לוויין ד' }, WHY = { ok: 'הכול כמו בחישוב', heater: 'המחמם של הסוללה לא נדלק', foil: 'שמיכת הבידוד נקרעה', cover: 'המקרן נשאר מכוסה' };
+    var BUG = { ok: 'א', heater: 'ב', foil: 'ג', cover: 'ד' }, WHY = { ok: 'הכול כמו בחישוב', heater: 'המחמם של הסוללה לא נדלק', foil: 'שמיכת הבידוד נקרעה', cover: 'המקרן נשאר מכוסה' };
     var d = api.choice({ label: 'הניסוי', options: [{ value: 'cold', label: 'היום הקר' }, { value: 'hot', label: 'היום החם' }], value: 'cold', onChange: function (v) { day = v; show = false; } });
-    var b = api.choice({ label: 'מה בתא', options: Object.keys(BUG).map(function (k) { return { value: k, label: BUG[k] }; }), value: 'ok', onChange: function (v) { bug = v; show = false; } });
+    var b = api.choice({ label: 'לוויין', options: Object.keys(BUG).map(function (k) { return { value: k, label: BUG[k] }; }), value: 'ok', onChange: function (v) { bug = v; show = false; } });
     var show = false; api.button('מה קרה כאן', function () { show = true; });
     var say = L.say(api), view = L.view(api, cv, { yaw: -52, pitch: 12, dist: 6.4, fov: 34, at: [0, -0.1, 0] });
     api.note('תא בלי אוויר, שדפנותיו מקוררות בחנקן נוזלי למינוס 180 מעלות. ארבעה לוויינים זהים לכאורה, ובשלושה מהם הוסתרה תקלה.');

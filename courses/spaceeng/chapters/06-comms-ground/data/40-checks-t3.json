@@ -14,7 +14,8 @@
    "options": [
     {
      "text": "שקט מוחלט, בלי כלום",
-     "why": "| m-silence"
+     "why": "",
+     "misconception": "m-silence"
     },
     {
      "text": "רחש של דברים חמים",
@@ -23,7 +24,8 @@
     },
     {
      "text": "רק את הכוכבים",
-     "why": "| m-silence"
+     "why": "",
+     "misconception": "m-silence"
     }
    ]
   },
@@ -77,7 +79,8 @@
     },
     {
      "text": "המקלט מגביר אותה פי מיליארד",
-     "why": "| m-amplify"
+     "why": "",
+     "misconception": "m-amplify"
     }
    ]
   },
@@ -95,7 +98,8 @@
    "options": [
     {
      "text": "לא, חייבים לבקש שידור חוזר",
-     "why": "| m-check-ask"
+     "why": "",
+     "misconception": "m-check-ask"
     },
     {
      "text": "כן, אם נוספו ביטי בדיקה",

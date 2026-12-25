@@ -344,7 +344,7 @@
   /* =====================================================================================
      5. What decided the size of the panels and of the battery: two short chains of reasons, each ending in the body it decided.
      ===================================================================================== */
-  var CASE = { base: ['הלוויין שלנו', {}], cam: ['מצלמים פי שניים', { avg: 230 }], long: ['משימה של 12 שנים', { years: 12 }], hall: ['מנוע הול באור', { hall: 400 }] }, CELL = 10.83;      // watt hours in one cell
+  var CASE = { base: ['הלוויין שלנו', {}], long: ['משימה של 12 שנים', { years: 12 }], cam: ['מצלמים פי שניים', { avg: 230 }], hall: ['מנוע הול באור', { hall: 400 }] }, CELL = 10.83;      // watt hours in one cell
   function design(o) {
     var P = (o.avg || SAT.avg) * 1.2, y = o.years || SAT.years, need = H.pArray(P, SAT.te, SAT.td) + (o.hall || 0) / H.PATH_D, n = y * 365.25 * 1440 / SAT.T, dod = Math.round(H.dodFor(n) * 100) / 100, wh = P * SAT.te / 60 / 0.9 / dod;
     return { use: P, dark: SAT.te, yrs: y, arr: need, cyc: n, dod: dod, esh: P * SAT.te / 60, area: need / (H.perM2(SAT.eff, SAT.sun) * H.life(SAT.deg, y)), bat: wh, hall: o.hall || 0 };
@@ -366,10 +366,10 @@
     };
     function down(k) { var set = {}, go = [k]; while (go.length) { var a = go.pop(); set[a] = 1; (TO[a] || []).forEach(function (b) { if (!set[b]) go.push(b); }); } return set; }
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, small = w < 520, q = design(CASE[cs][1]), lit = {}, k, any = hi || cs !== 'base', dot = { use: C.a, dark: C.e, yrs: C.you }, F = '700 ' + (small ? 14 : 16) + 'px "Noto Sans Hebrew", sans-serif', FN = '600 ' + (small ? 12 : 14) + 'px "Noto Sans Hebrew", sans-serif';
+      var ctx = cv.ctx, w = cv.w, h = cv.h, small = w < 520, q = design(CASE[cs][1]), lit = {}, k, any = hi || cs !== 'base', dot = { use: C.a, dark: C.e, yrs: C.you }, F = '700 ' + (w < 380 ? 13 : small ? 14 : 16) + 'px "Noto Sans Hebrew", sans-serif', FN = '600 ' + (w < 380 ? 11 : small ? 12 : 14) + 'px "Noto Sans Hebrew", sans-serif';
       if (hi) lit = down(hi); else for (k in NAME) lit[k] = TXT[k](q[k]) !== TXT[k](B[k]) || (k === 'use' && q.hall > 0);
       ctx.clearRect(0, 0, w, h); spots = [];
-      var cut = Math.round(w * (small ? 0.44 : 0.42)), rh = Math.min(small ? 26 : 30, h * 0.085), y0 = rh * 0.6, yb = Math.round(y0 + rh * 4.5), col = [[cut + 6, w - 6], [6, cut - (small ? 8 : 24)]];
+      var cut = Math.round(w * (small ? 0.5 : 0.42)), rh = Math.min(small ? 26 : 30, h * 0.085), y0 = rh * 0.6, yb = Math.round(y0 + rh * 4.5), col = [[cut + 6, w - 6], [6, cut - (small ? 8 : 24)]];
 
       /* the two bodies: the satellite with its wings, and its battery, cell by cell. What was added stands in orange */
       var W = Math.floor(w), left = Math.floor(h) - yb, up = h > w, mid = Math.round(left * 0.42);                      // in a tall place the battery stands under its own chain, and the satellite has the whole width under both
@@ -394,7 +394,7 @@
         if (up && !i) way = tip[0] < xd - 10 ? [[xd, y0], [xd, tip[1] - 8], [xd - 2, tip[1] - 2], [xd - 8, tip[1]], [tip[0], tip[1]]] : [[xd, y0], [xd, tip[1] - ca.px([0, 0, 0], 0.36)]];      // on to the wing itself
         H.curve(ctx, way, C.line, 2); if (!L.STILL) H.flow(ctx, way, t * 0.16 + i * 0.4, 2, any ? C.b : C.muted, 2);
         L0.forEach(function (key, n) {
-          var y = y0 + rh * n, on = any && lit[key], v = TXT[key](now[key]) + (key === 'use' && q.hall ? ', ובאור עוד 400' : ''), end = n === 4, was = end && cs !== 'base' && TXT[key](q[key]) !== TXT[key](B[key]);
+          var y = y0 + rh * n, on = any && lit[key], v = TXT[key](now[key]) + (key === 'use' && q.hall ? small ? ', באור ' + K.fmt(q.use + q.hall) : ', ובאור עוד ' + K.fmt(q.hall) : ''), end = n === 4, was = end && cs !== 'base' && TXT[key](q[key]) !== TXT[key](B[key]);
           ink(on); K.dot(ctx, xd, y, end ? 5.5 : 5, C.bg2); if (dot[key]) K.dot(ctx, xd, y, 4.5, dot[key]); else { ctx.save(); ctx.beginPath(); ctx.arc(xd, y, 4, 0, 6.3); ctx.fillStyle = C.bg2; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = end ? C.text : C.muted; ctx.stroke(); ctx.restore(); }
           K.text(ctx, NAME[key], xt, y, C.muted, FN, 'right', true); ctx.font = FN; var nw = ctx.measureText(NAME[key]).width; K.text(ctx, v, xt - nw - 8, y, on ? C.b : C.text, F, 'right', true);
           if (was) { ctx.font = F; var vw = ctx.measureText(v).width; if (!small) K.text(ctx, 'במקום ' + K.fmt(key === 'area' ? B.area : Math.round(B.bat / 10) * 10, key === 'area' ? 1 : 0), xt - nw - vw - 18, y, C.muted, FN, 'right', true); }

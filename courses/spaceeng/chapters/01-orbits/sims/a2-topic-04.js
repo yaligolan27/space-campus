@@ -259,13 +259,14 @@
      Rates of the space station's orbit: 4.951 deg a day westward, 3.703 deg a day, 70 metres a day. The ellipse is exaggerated so that the perigee can be seen.
      ===================================================================================== */
   Campus.sim('t8-month', function (host, api) {
-    var C = api.colors, cv = api.canvas(!Campus.flat() && (window.innerWidth || 1000) < 560 ? 1.02 : 0.62), yawDeg = 18, run = true, own = false, hold = 0, I = 51.6 * DEG, A = 1.72, E = 0.24;
-    var ds = api.slider({ label: 'ימים בלי תיקון', min: 0, max: 30, step: 0.1, value: 0, digits: 0, unit: 'ימים', onInput: function () { if (!own) run = false; } });
+    var C = api.colors, cv = api.canvas(!Campus.flat() && (window.innerWidth || 1000) < 560 ? 1.02 : 0.62), yawDeg = 18, run = true, hold = 0, I = 51.6 * DEG, A = 1.72, E = 0.24;
+    var ds = api.slider({ label: 'ימים בלי תיקון', min: 0, max: 30, step: 0.1, value: 0, digits: 0, unit: 'ימים', onInput: function () { run = false; } });
     api.button('להריץ חודש', function () { go(0); run = true; });
     var say = quiet(api.readout());
     api.note('הזוויות והגובה כמו בטבלה. האליפסה מוגזמת מאוד, כדי שהפריגיאה תיראה: המסלול האמיתי כמעט עגול ונמוך בהרבה. גררו את התמונה כדי לסובב אותה.');
-    function go(v) { own = true; ds.set(v); own = false; }
+    function go(v) { ds.roll(v); }
     api.onState(function (s) { run = false; if (s.d != null) go(s.d); });
+    api.keeps(function () { return run; }, function (v) { run = v; });      /* opened on the whole screen it goes on running, or goes on standing */
     api.keeps(function () { return yawDeg; }, function (v) { yawDeg = v; });
     (function () { var x0 = 0, y0 = 0; api.drag(cv, { low: true, start: function (x) { x0 = x; y0 = yawDeg; return true; }, move: function (x) { yawDeg = y0 + (x - x0) * 0.5; api.redraw(); } }); })();
     api.loop(function (dt) { if (!run) return; if (ds.value >= 30) { run = false; return; } go(Math.min(30, ds.value + dt * 3)); api.redraw(); });

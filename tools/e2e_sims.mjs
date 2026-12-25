@@ -2,7 +2,8 @@
    and a map also as a globe.
      node tools/e2e_sims.mjs                          every chapter      after: bash tools/build_web.sh
      node tools/e2e_sims.mjs spaceeng/04 apollo/02    only these chapters
-     … --size 400x300                                 another size of the picture, instead of the seven below
+     … --size 400x300                                 another size of the picture, instead of the seven below. After a change in a drawing also
+                                                      390x346 (behind the words of a common phone) and 573x670 (a tablet that lies on its side)
      … --shots <dir>                                  a picture of every drawing that fails (with --all, of every drawing)
      … --part 1/2                                     half of the work, and 2/2 the other half: two machines at the same time (site-check.sh: four)
      … --rooms                                        no check: measures how many rows of its sheet every drawing of these chapters
@@ -31,7 +32,8 @@
         a step that was reached with a button, the drawing keeps by itself (api.keeps)
     10. on a small canvas of its own, on paper and at night: a line stops around the letters of a word, whichever of them is drawn first, and what is
         laid on a word stays on it (EMBED_JS in tools/build_hub_apollo.py)
-    11. the control that the text beside a drawing asks for (data-ctl on its figure) is there, and it is the one that is seen (deck() in engine/campus.js);
+    11. the control that the text beside a drawing asks for (data-ctl on its figure) is there, and it is the one that is seen (deck() in engine/campus.js),
+        also in the state in which the drawing stands when the text asks for it, whatever that state moved;
         and the sandbox of a mission (data-ctl="*") shows the button that opens it, or all its controls */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
@@ -67,8 +69,11 @@ function check(name, ok, detail) { if (ok) pass++; else { fail++; console.log(' 
 /* the drawings of a chapter, and the states its lesson asks of them (what a passage shows, and the start and the end of a challenge) */
 async function chapter(course, slug) {
   const code = await readFile(join(ROOT, 'hub', course + '-sims', slug + '.js'), 'utf8'), ids = [...code.matchAll(/(?:Campus|C)\.sim\(\s*['"]([\w-]+)['"]/g)].map((m) => m[1]);
-  const shows = new Map(ids.map((id) => [id + ' null', { id, state: null }])), dir = join(ROOT, 'maslul/lessons', course), add = (id, state) => { if (id && state) shows.set(id + ' ' + JSON.stringify(state), { id, state }); };
-  const walk = (o) => { if (!o || typeof o !== 'object') return; add(o.v, o.s); if (o.sim) { add(o.sim, o.state); add(o.sim, o.show); } Object.values(o).forEach(walk); };
+  const shows = new Map(ids.map((id) => [id + ' null', { id, state: null }])), dir = join(ROOT, 'maslul/lessons', course);
+  const add = (id, state, led) => { const k = id + ' ' + JSON.stringify(state); if (id && state) shows.set(k, { id, state, led: led || !!(shows.get(k) || {}).led }); };
+  /* led: the state in which a drawing stands when the text asks the reader to move something in it (try) */
+  const leads = (L) => { const left = {}; for (const m of L) { if (m.v && m.s) left[m.v] = m.s; if (m.k === 'try') add(m.v, left[m.v], true); } };
+  const walk = (o) => { if (!o || typeof o !== 'object') return; if (Array.isArray(o.m)) leads(o.m); add(o.v, o.s); if (o.sim) { add(o.sim, o.state); add(o.sim, o.show); } Object.values(o).forEach(walk); };
   for (const f of await readdir(dir)) if (f.replace(/\D/g, '') === slug.slice(0, 2)) walk(JSON.parse(await readFile(join(dir, f), 'utf8')));
   return { name: course + '/' + slug.slice(0, 2), sims: resolve(ROOT, '../courses', course, 'chapters', slug, 'sims'), page: `/hub/${course}-sims/${slug}.html?stage`, ids, shows: [...shows.values()] };
 }
@@ -200,6 +205,8 @@ async function measure(ch) {
   await writeFile(file, '{\n' + ['widths', ...list].map((id) => JSON.stringify(id) + ': ' + JSON.stringify(all[id])).join(',\n') + '\n}\n'); console.log(`${ch.name}: ${list.length} of ${ch.ids.length} drawings leave rows empty`);
 }
 
+/* a wait for a drawing. Eighteen pages draw at once on four cores without a graphics card, and there one frame of a heavy drawing may take seconds: it is asked for by the clock and not with every frame, and it is given time */
+const SLOW = { timeout: 120000, polling: 100 };
 /* a few browsers side by side: one browser puts the frames of all its pages on the screen one after the other, and most of the machine would stand idle */
 const browsers = await Promise.all(Array.from({ length: ROOMS ? 1 : Math.max(1, Math.min(4, cpus().length - 1)) }, () => chromium.launch()));
 const started = Date.now(), TURN = [480, 560];      /* TURN: SMALL in engine/campus.js */
@@ -218,7 +225,8 @@ async function look(browser, ch, [W, H]) {
     await page.goto(BASE + '/none'); await page.setContent(`<meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#02040B"><iframe style="display:block;border:0;width:${from[0]}px;height:${from[1]}px;color-scheme:dark" src="${BASE + ch.page}"></iframe>`);
     const stage = await (await page.waitForSelector('iframe')).contentFrame(); await stage.waitForSelector('html.stage'); await page.waitForTimeout(250);
     if (from[0] !== W) { await say({ ready: ch.ids }); await page.waitForTimeout(250); await page.setViewportSize({ width: W, height: H }); await page.evaluate(([w, h]) => { const f = document.querySelector('iframe'); f.style.width = w + 'px'; f.style.height = h + 'px'; }, [W, H]); await page.waitForTimeout(250); }
-    const now = () => stage.evaluate(async (study) => {
+    let led = false;      /* the words ask now for a control */
+    const now = () => stage.evaluate(async ([study, led]) => {
       /* the controls take their room and the drawing takes what is left of it with the next frame, and a slow machine is late with its frames */
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r))));
       const f = document.querySelector('figure.sim.on') || document.body, c = f.querySelector('.sim-stage canvas'), g = c && c.getContext('2d'), k = f.querySelector('.dk-words>.dk-cap'), n = f.querySelector('.dk-words>.sim-readout');
@@ -247,28 +255,31 @@ async function look(browser, ch, [W, H]) {
         for (let i = D.length - 1; i >= 0; i--) if (D[i] >>> 24 > 10 && D[i] !== paper(f)) return `it ends in row ${Math.ceil((c.height - h + Math.floor(i / c.width) + 1) / k)}, and in rooms.json in row ${foot}`;
         return '';
       }
-      /* a line of buttons with no room for all of them: of those that are pressed, one of the group that was changed last is in sight; before any was changed, the button that the text asks for */
+      /* a line of buttons with no room for all of them: of those that are pressed, one of the group that was changed last is in sight; before any was changed, the button that the text asks for. When the words ask for a control (led), the line rolls to that one: asked() */
       function away(f) {
-        const r = f.querySelector('.dk-line>.dk-row'), on = r && r.offsetWidth ? [...r.querySelectorAll('.ctl-choice>[aria-pressed="true"]')] : [], fresh = on.filter((b) => f._on && !f._on.includes(b)); f._on = on; if (fresh.length) f._last = fresh;
+        const r = f.querySelector('.dk-line>.dk-row'); if (!r || !r.offsetWidth) return '';      /* a slider stands in the line: when the buttons come back, only what was changed meanwhile is new */
+        const on = [...r.querySelectorAll('.ctl-choice>[aria-pressed="true"]')], fresh = on.filter((b) => f._on && !f._on.includes(b)); f._on = on; if (fresh.length) f._last = fresh;
+        if (led) { f._last = null; return ''; }
         if (!on.length || r.scrollWidth < r.clientWidth + 2) return '';
         const z = r.getBoundingClientRect(), of = f._last || (r._ask ? [r._ask] : on); return of.some((b) => { const q = b.getBoundingClientRect(); return q.left > z.left - 2 && q.right < z.right + 2; }) ? '' : of.map((b) => b.textContent.trim()).join(', ');
       }
       function paper(f) { if (!f._paper) { const p = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); p.fillStyle = f._api.colors.bg; p.fillRect(0, 0, 1, 1); f._paper = new Uint32Array(p.getImageData(0, 0, 1, 1).data.buffer)[0]; } return f._paper; }
-    }, study);
+    }, [study, led]);
     const missing = [], cut = [], over = [], moves = [], signs = [], odd = [], caps = [], feet = [], gone = [], asks = [];
     const note = (at, what) => {
       if (at.cut) cut.push(what + ': ' + at.cut); if (at.over) over.push(what + ': ' + at.over); if (at.sign) signs.push(what + ': ' + at.sign); if (at.odd) odd.push(what + ': ' + at.odd);
       if (study && at.cap) caps.push(what + ': ' + at.cap); if (at.stands) feet.push(what + ': ' + at.stands); if (at.away) gone.push(what + ': ' + at.away);
     };
-    for (const { id, state } of ch.shows) {
-      await say({ show: id, state, fresh: true });
+    for (const { id, state, led: lead } of ch.shows) {
+      led = lead;
+      await say({ show: id, state, fresh: true, led });
       /* a photograph, a font and the height of the last line may still be on their way */
       let at; for (const wait of [70, 300, 900]) { await page.waitForTimeout(wait); at = await now(); if (at.id === id && at.drawn && !at.late && !at.cut) break; }
       if (at.late || at.id !== id) {      /* a slow machine */
-        await stage.waitForFunction((id) => document.querySelector('figure.sim.on')?.dataset.sim === id && !late(), id, { timeout: 20000 }).catch(() => {});
+        await stage.waitForFunction((id) => document.querySelector('figure.sim.on')?.dataset.sim === id && !late(), id, SLOW).catch(() => {});
         await page.waitForTimeout(110); at = await now();
       }
-      const what = id + (state ? ' ' + JSON.stringify(state) : ''); count++; if (!state && at.ask) asks.push(id + ': ' + at.ask);
+      const what = id + (state ? ' ' + JSON.stringify(state) : ''); count++; if ((!state || led) && at.ask) asks.push(what + ': ' + at.ask);
       if (at.id !== id || !at.drawn || at.late) missing.push(what); else note(at, what);
       if (SHOTS && (ALL || at.cut || at.over || !at.drawn)) await page.screenshot({ path: join(SHOTS, `${ch.name.replace('/', '-')}-${W}-${what.replace(/[^\w.-]+/g, '_').slice(0, 70)}.jpg`), type: 'jpeg', quality: 80 });
       if (at.id === id && await stage.evaluate(turned, 1)) {      /* a map that has a 2D/3D switch. The globe is looked at too (room()), and if its last line needs a taller sheet, the map comes back smaller than it was */
@@ -332,11 +343,11 @@ async function opened(ch, page, stage, say) {
     set: [...f.querySelectorAll('input[type=range]')].map((x) => (x.value - x.min) / (x.max - x.min)).concat([...f.querySelectorAll('.sim-btn[aria-pressed]')].map((b) => +(b.getAttribute('aria-pressed') === 'true'))) }; });
   const size = async (full) => {
     await say({ full }); await page.evaluate((h) => new Promise((r) => requestAnimationFrame(() => { document.querySelector('iframe').style.height = h; r(); })), full ? '600px' : '');      /* within a frame: the drawing meets its new place before the page is told of it */
-    await stage.waitForFunction((full) => innerHeight === 600 === full, full); await frame(); return read();
+    await stage.waitForFunction((full) => innerHeight === 600 === full, full, SLOW); await frame(); return read();
   };
   await page.addStyleTag({ content: 'iframe{height:224px}' }); await page.evaluate(() => { document.querySelector('iframe').style.height = ''; });
   for (const id of ch.ids) {
-    await say({ show: id, state: null, fresh: true }); await stage.waitForFunction((id) => document.querySelector('figure.sim.on')?.dataset.sim === id, id, { timeout: 20000 });
+    await say({ show: id, state: null, fresh: true }); await stage.waitForFunction((id) => document.querySelector('figure.sim.on')?.dataset.sim === id, id, SLOW);
     await stage.evaluate(hand);
     await frame(); const was = await read(), big = await size(true), back = await size(false), same = (a) => a.set.length === was.set.length && a.set.every((v, i) => Math.abs(v - was.set[i]) < 0.01);
     if (big.on !== 1 || back.on !== 1) wrong.push(id + ': ' + big.on + ' drawings are shown, and then ' + back.on);

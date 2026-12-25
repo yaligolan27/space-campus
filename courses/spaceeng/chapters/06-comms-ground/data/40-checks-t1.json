@@ -14,7 +14,8 @@
    "options": [
     {
      "text": "אור לא עובר בחלל",
-     "why": "| m-radio-sound"
+     "why": "",
+     "misconception": "m-radio-sound"
     },
     {
      "text": "ענן אחד היה מנתק אותו",
@@ -23,7 +24,8 @@
     },
     {
      "text": "רדיו מהיר יותר מאור",
-     "why": "| m-radio-sound"
+     "why": "",
+     "misconception": "m-radio-sound"
     }
    ]
   },
@@ -41,7 +43,8 @@
    "options": [
     {
      "text": "הרבה, כי הוא לא מפסיק",
-     "why": "| m-carrier-info"
+     "why": "",
+     "misconception": "m-carrier-info"
     },
     {
      "text": "ביט אחד בכל גל",

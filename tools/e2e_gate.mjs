@@ -473,7 +473,7 @@ try {
     const V = await open(PEOPLE.dana, { cookie: true }), asked = [], own = '/maslul/data/apollo.json', all = '/maslul/data/catalog.json';
     await V.context.route(/\/maslul\/app\.js$/, async (r) => { await new Promise((k) => setTimeout(k, 500)); asked.push('app.js'); await r.continue().catch(() => {}); });
     V.page.on('request', (r) => { const u = new URL(r.url()); if (u.origin === WEB && /\.json$/.test(u.pathname)) asked.push(u.pathname); });
-    const visit = async () => { asked.length = V.refused.length = 0; await V.page.goto('about:blank'); await V.page.goto(WEB + '/maslul/#/course/apollo'); await V.page.locator('#app:not([aria-busy]) #main').waitFor(); await V.page.waitForTimeout(500); await V.page.waitForFunction(() => localStorage.getItem('campus-first') && localStorage.getItem('campus-sync')); return asked.slice(0, asked.indexOf('app.js')); };
+    const visit = async () => { await V.page.goto('about:blank'); asked.length = V.refused.length = 0; /* a late file of the page before is not counted */ await V.page.goto(WEB + '/maslul/#/course/apollo'); await V.page.locator('#app:not([aria-busy]) #main').waitFor(); await V.page.waitForTimeout(500); await V.page.waitForFunction(() => localStorage.getItem('campus-first') && localStorage.getItem('campus-sync')); return asked.slice(0, asked.indexOf('app.js')); };
     const times = (u) => asked.filter((x) => x === u).length;
     const one = await visit();
     ok(one.join() === all, 'the first time at an address: the list of the courses is asked for at once, and nothing else is known yet (' + one.join(', ') + ')');

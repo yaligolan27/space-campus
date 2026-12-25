@@ -157,7 +157,7 @@
      5. What each sensor is worth, in metres on the ground.
      ===================================================================================== */
   var SENS = { mag: { n: 'מגנטומטר', e: 1, c: '#e97a9b' }, earth: { n: 'חיישן ארץ', e: 0.25, c: '#7ccf9b' }, sun: { n: 'חיישן שמש', e: 0.1, c: '#ffcf6b' }, star: { n: 'מצלמת כוכבים', e: 0.002, c: '#7ec8ff' } };
-  var CASE = { ok: { n: 'שמש, ועומדים יציב', off: [] }, dark: { n: 'בצל כדור הארץ', off: ['sun'] }, spin: { n: 'מסתחררים', off: ['star'] } };
+  var CASE = { ok: { n: 'שמש, ועומדים יציב', off: [] }, spin: { n: 'מסתחררים', off: ['star'] }, dark: { n: 'בצל כדור הארץ', off: ['sun'] } };
   Campus.sim('t3-ruler', function (host, api) {
     var C = api.colors, cv = L.canvas(api, 0.6), pick = 'sun', when = 'ok', z = null;
     var pc = api.choice({ label: 'החיישן', options: Object.keys(SENS).map(function (k) { return { value: k, label: SENS[k].n }; }), value: pick, onChange: function (v) { pick = v; } });
@@ -168,7 +168,7 @@
     function want() { return Math.max(12, L.onGround(SENS[pick].e)); }
     L.alive(api, function (dt) { var t = Math.log(want()); if (z == null) { z = t; return; } if (Math.abs(z - t) < 0.002) { if (z === t) return false; z = t; return; } z += (t - z) * Math.min(1, dt * 4); });
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.56, 0.6), A = G[0], R = G[1], r0 = Math.exp(z == null ? Math.log(want()) : z), s = SENS[pick], off = CASE[when].off.indexOf(pick) >= 0, rp = Math.min(A.w, A.h) * 0.36, mpp = Math.min(r0 / rp, 60000 / A.w, 40000 / A.h), cx = A.x + A.w / 2, cy = A.y + A.h / 2, k;
+      var ctx = cv.ctx, G = L.split(cv, 0.56, 0.6, 0, 156), A = G[0], R = G[1], r0 = Math.exp(z == null ? Math.log(want()) : z), s = SENS[pick], off = CASE[when].off.indexOf(pick) >= 0, rp = Math.min(A.w, A.h) * 0.36, mpp = Math.min(r0 / rp, 60000 / A.w, 40000 / A.h), cx = A.x + A.w / 2, cy = A.y + A.h / 2, k;
       ctx.clearRect(0, 0, cv.w, cv.h); L.ground(ctx, A, 0, 0, mpp, function () { api.redraw(); });
       ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip(); ctx.fillStyle = 'rgba(4,8,16,0.5)'; ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); if (!off) { ctx.moveTo(cx + r0 / mpp, cy); ctx.arc(cx, cy, r0 / mpp, 0, Math.PI * 2, true); } ctx.fill('evenodd'); ctx.restore();
       if (!off) { ctx.save(); ctx.strokeStyle = s.c; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, r0 / mpp, 0, 7); ctx.stroke(); ctx.restore(); L.pill(ctx, 'אי שם בתוך ' + L.metres(want()) + ' מהמטרה', cx, A.y + A.h - 18, s.c, { font: K.LABEL, h: 26, 'in': A }); }

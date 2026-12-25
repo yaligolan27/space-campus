@@ -2546,14 +2546,20 @@ window.Campus = (function () {
           else { out.setAttribute('dir', HEB.test(s) ? 'rtl' : 'ltr'); out.textContent = s + (u ? (/^[°%]/.test(u) ? '' : ' ') + u : ''); }
         }
         function cur() { var v = toV(+input.value); if (LOG && o.step) v = Math.round(v / o.step) * o.step; return v; }
+        var exact = null;      /* what roll() has set */
         /* how full the track is, for the finger-sized slider on touch screens (engine/mobile.css draws the track itself) */
         function fillTrack() { var lo = +input.min, hi = +input.max; input.style.setProperty('--fill', (hi > lo ? (+input.value - lo) / (hi - lo) * 100 : 0).toFixed(1) + '%'); }
-        function fire() { fillTrack(); show(cur()); if (o.onInput) o.onInput(cur()); if (redraw) redraw(); }
+        function fire() { exact = null; fillTrack(); show(cur()); if (o.onInput) o.onInput(cur()); if (redraw) redraw(); }
         input.addEventListener('input', fire);
         controls.appendChild(el('label', { class: 'ctl', for: id }, [el('span', { class: 'ctl-name' }, o.label || ''), input, out]));
         show(cur()); fillTrack();
-        var me = { get value() { return cur(); }, set: function (v) { input.value = fromV(v); fire(); }, el: input };
-        rec.sliders.push(me); rec.ctls.push(me); rec.home.push(function () { if (Math.abs(cur() - o.value) > 1e-9) me.set(o.value); });
+        var me = { get value() { return exact == null ? cur() : exact; }, set: function (v) { input.value = fromV(v); fire(); }, el: input,
+          /* Time that runs by itself moves the slider with roll(), not with set(): the exact value is kept, because the step would round each small move away, and onInput, which says that a hand has moved it, is not called.
+             Never past the end of the slider: another control may be about to make it longer, and then put() has to see that the value is not there yet. */
+          roll: function (v) { input.value = fromV(v); exact = Math.max(toV(+input.min), Math.min(toV(+input.max), v)); fillTrack(); show(exact); },
+          /* The value of the other form of the drawing (put(), in the stage), to the last digit: time may have stopped between two steps. */
+          take: function (v) { me.roll(v); if (o.onInput) o.onInput(v); if (redraw) redraw(); } };
+        rec.sliders.push(me); rec.ctls.push(me); rec.home.push(function () { if (Math.abs(me.value - o.value) > 1e-9) me.set(o.value); });
         return me;
       },
       /* One of several: o = { label, options: [{ value, label }], value, onChange }. */
@@ -2826,7 +2832,7 @@ window.Campus = (function () {
     if (names) ctls.forEach(function (x, i) { var b = el('button', { type: 'button', class: 'dk-name' }, (x.querySelector('.ctl-name') || {}).textContent || ''); b.addEventListener('click', function () { pick(i); }); names.appendChild(b); });
     if (ctls.length) { c.appendChild(slide); if (names) c.insertBefore(names, slide); pick(0); if (api) api.rec.pick = pick; }
     rest.forEach(function (n) { row.appendChild(n); });
-    if (ask) { ctls.forEach(function (x, i) { if (named(x)) first = i; }); rest.forEach(function (n) { if (named(n)) { first = -1; row.insertBefore(n, row.firstChild); if (n.matches('.sim-btn')) row._at = row._ask = n; } }); }
+    if (ask) { ctls.forEach(function (x, i) { if (named(x)) first = i; }); rest.forEach(function (n) { var h = named(n) ? n : $$('.sim-btn', n).filter(named)[0]; if (h) { first = -1; row.insertBefore(n, row.firstChild); row._want = h; if (h.matches('.sim-btn')) row._at = row._ask = h; } }); }      /* a button, a choice, or one button of a choice */
     var bar = el('div', { class: 'dk-bar' }), told = el('div', { class: 'dk-words' });
     if (rest.length) c.appendChild(row);
     if (cap) told.appendChild(words());
@@ -3727,7 +3733,8 @@ window.Campus = (function () {
     }
     /* A line of buttons with no room for all of them rolls. What is pressed comes into sight when it is changed, and also when the
        figure comes back or its room changes (again), or the buttons come back into the line (_back, from deck): all that is pressed if there is room for it, else the group that was changed
-       last. A button that the text asks for (_ask, from deck) comes first, until something is changed. It does not roll at any other time: a hand that looks for another button would lose its place. A side where more of
+       last. A button that the text asks for (_ask, from deck) comes first, until something is changed; and what it asks for (_want) comes again whenever the words ask for it (_led, from show). It does not roll at any
+       other time: a hand that looks for another button would lose its place. A side where more of
        them are hidden fades (EMBED_CSS reads --cl and --cr) */
     function lines(f, how, again) {
       function span(L) { L = L.map(function (x) { return x.getBoundingClientRect(); }); return { left: Math.min.apply(0, L.map(function (q) { return q.left; })), right: Math.max.apply(0, L.map(function (q) { return q.right; })) }; }
@@ -3736,8 +3743,9 @@ window.Campus = (function () {
         r.classList.toggle('long', more > 1); r.style.setProperty('--cr', cr); r.style.setProperty('--cl', cl);
         on.forEach(function (x) { var g = x.parentNode; if (x !== g._was && (g._was || !b && !r._ask)) r._at = b = x; g._was = x; });
         if (how && (again || r._back) && (on.length || r._ask)) b = r._at;
+        if (how && r._led) { b = r._at = r._want.matches('.sim-btn') ? r._want : r._want.querySelector('[aria-pressed="true"]') || r._want.querySelector('.sim-btn'); r._led = false; }
         if (how) r._back = false;
-        if (b && b === r._ask) on = [b];
+        if (b && r._want && r._want.contains(b)) on = r._want.matches('.sim-btn') ? [b] : $$('.sim-btn', r._want);
         if (!b || more < 2) return;
         z = r.getBoundingClientRect(); y = span(on); if (y.right - y.left > z.width - 48) y = span([b]);
         if (y.left < z.left + 24 * cl || y.right > z.right - 24 * cr) r.scrollBy({ left: (y.left + y.right - z.left - z.right) / 2, behavior: how });
@@ -3753,7 +3761,7 @@ window.Campus = (function () {
     function each(fn) { Object.keys(figs).forEach(function (k) { fn(figs[k], k); }); Object.keys(other).forEach(function (k) { if (other[k] !== figs[k]) fn(other[k], k); }); }
     function over(f, g) {
       var a = f._api, b = g._api, n = 0, more = true; if (!a || !b) return;
-      function put(x, i) { var y = b.rec.ctls[i], v = x.value; if (y && (typeof v === 'number' ? Math.abs(y.value - v) > 1e-9 : y.value !== v)) { y.set(v); more = true; } }
+      function put(x, i) { var y = b.rec.ctls[i], v = x.value; if (y && (typeof v === 'number' ? Math.abs(y.value - v) > 1e-9 : y.value !== v)) { if (y.take) y.take(v); else y.set(v); more = true; } }
       g._did = f._did; if (g._did) b.setState(g._did);
       while (more && n++ < 3) { more = false; a.rec.ctls.forEach(put); }      /* one control may move another: until nothing differs */
       a.rec.turns.forEach(function (t, i) { var u = b.rec.turns[i]; if (u) { Object.assign(u.s, t.s); u.paint(); } });
@@ -3794,7 +3802,7 @@ window.Campus = (function () {
       ready: function (ids) { turn(); [].concat(ids).forEach(function (id) { if (simDefs[id]) { make(id); want(id); } }); },      /* built ahead of their turn, so they come at once */
       rest: function (on) { var f = now && figs[now]; if (f && f._api) f._api.rec.visible = !on; },
       take: function () {      /* the keys come from the text: to the control it asks for, the one in the line beside it, else to the first there is */
-        var f = figs[now], q = f && ['.dk-line button,.dk-line input', 'button,input,[tabindex="0"]'].reduce(function (x, s) { return x || $$(s, f).filter(function (e) { return e.offsetParent && !e.disabled; })[0]; }, null);
+        var f = figs[now], r = f && f.querySelector('.dk-line>.dk-row'), q = r && r._ask && r._ask.offsetParent ? r._ask : f && ['.dk-line button,.dk-line input', 'button,input,[tabindex="0"]'].reduce(function (x, s) { return x || $$(s, f).filter(function (e) { return e.offsetParent && !e.disabled; })[0]; }, null);
         if (q) q.focus();
       },
       day: function (on) {
@@ -3802,7 +3810,7 @@ window.Campus = (function () {
         r.classList.toggle('day', !!on); readColors();
         each(function (x) { if (x._api) x._api.redraw(); });
       },
-      show: function (id, s, ms, fresh, ask) {
+      show: function (id, s, ms, fresh, ask, led) {      /* led: the words beside it ask for a control (data-ctl, else the first one): it stands in the line, also when the state moved another one */
         turn(id !== now);      /* the place may have turned, and the page was not told of it yet */
         var f = id && simDefs[id] ? make(id) : null, api = f && f._api, same = id === now;
         said = '';
@@ -3811,8 +3819,9 @@ window.Campus = (function () {
         if (!api) return;
         wake(f);
         if (fresh) f._did = null; if (s) f._did = Object.assign({}, f._did, s);
-        try { if (fresh) { api.home(); if (api.rec.pick) api.rec.pick(null); } if (s) api.glide(s, same ? ms : 0); } catch (e) { console.error('bad state for simulation', e); }
+        try { if (fresh) { api.home(); if (api.rec.pick) api.rec.pick(null); } if (s) api.glide(s, same ? ms : 0); if (led && api.rec.pick) api.rec.pick(null); } catch (e) { console.error('bad state for simulation', e); }
         if (!same) { W = host.clientWidth; want(id); stand(f); $$('.dk-line>.dk-row', f).forEach(function (r) { r._at = r._ask || r._at; }); }
+        if (led) $$('.dk-line>.dk-row', f).forEach(function (r) { r._led = !!r._want; });
         lines(f, same && !paused ? 'smooth' : 'auto', !same);
         /* room for its last line, as it stands now; and again a little later, for one that waited for its photograph */
         var n = ++shown;

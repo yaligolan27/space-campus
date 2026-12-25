@@ -14,7 +14,8 @@
    "options": [
     {
      "text": "בדיוק כמו הפיקסלים שלידו",
-     "why": "| m-pixel-limit"
+     "why": "",
+     "misconception": "m-pixel-limit"
     },
     {
      "text": "קצת בהיר יותר מהשכנים",
@@ -68,7 +69,8 @@
    "options": [
     {
      "text": "נקבל אותה תמונה, רק בהירה יותר",
-     "why": "| m-expose-longer"
+     "why": "",
+     "misconception": "m-expose-longer"
     },
     {
      "text": "הגלאי יתחמם, והרעש יגדל",
