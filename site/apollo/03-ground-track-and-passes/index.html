@@ -3537,6 +3537,13 @@ window.Campus = (function () {
       fetch(src).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return createImageBitmap(b); }).then(fn, plain);
     });
   }
+  /* A file of numbers, such as the points of a body in three dimensions (S.model in 00-scene.js): fn gets its bytes */
+  function bytes(src, fn) {
+    insist(function (no) {
+      var q = new XMLHttpRequest();
+      q.open('GET', src); q.responseType = 'arraybuffer'; q.onload = function () { if (q.status === 200 && q.response) fn(q.response); else no(); }; q.onerror = no; q.send();
+    });
+  }
   /* dir: the folder of the two photographs. They are sent for when a figure first draws the Earth: most chapters have few of those, or none */
   function photos(dir) { from = dir; }
   function send() {
@@ -3879,7 +3886,7 @@ window.Campus = (function () {
   return {
     sim: function (id, fn) { simDefs[id] = fn; },
     gloss: function (id, fn) { glossDefs[id] = fn; },
-    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, insist: insist, scene: scene, free: free, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
+    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, bytes: bytes, insist: insist, scene: scene, free: free, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
     boot: boot, renderQuestion: renderQuestion, formOf: formOf, keyText: keyText, graded: graded, serverCall: serverCall, serverTrouble: serverTrouble, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }, view: VIEW ? { name: String(VIEW.name || ''), back: String(VIEW.back || ''), at: VIEW.at || '' } : null,
     study: setStudy
   };

@@ -19,6 +19,7 @@ The pictures live in `campus/assets/ground/`, each with a row in its `credits.js
 | `engine.py` | a rocket engine from outside, with a short nozzle or a huge one: `engine-sl`, `engine-vac` |
 | `tank.py` | a glass tank on a small satellite engine: `tank-engine` |
 | `craft.py` | three spacecraft and the tanks of six engines, seen from so far away that a metre has the same length everywhere, so that a drawing can put them side by side at one scale: `craft-moon` (Apollo's lunar module), `craft-dawn`, `craft-geo`, `ball-metal`, `ball-fibre`, `ball-motor` |
+| `webb.py` | not a picture but a body that turns on the page: NASA's model of the James Webb telescope, made light enough (about 20,000 triangles) and cut into parts that the drawing colours by itself: `webb.bin`, read by `S.model()` of the 3D kit |
 | `pipe.py` | a hot box and a radiator, joined by a bar of aluminium or by a heat pipe that is cut open, with and without liquid in its grooves; what stands between the two does not change along the way, so the demonstration draws it as long as it needs. `photos.py pipes` lays them on one sheet: `pipe-parts` |
 | `launcher.py` | the parts of a launcher (closed and opened body, ends of the tanks, engines, ring between two stages, nose, satellite, launch mount), one picture each; `atlas.py` lays them in one file and prints where each stands: `launcher-parts` |
 | `solid.py` | a solid motor cut across: its steel case and the block of propellant, joined by `atlas.py`: `solid-motor`. The hole is cut by the demonstration |
@@ -57,7 +58,7 @@ What has to be in `FIG_IN`:
       python3 fetch.py texture asphalt_02 white_plaster_02 clay_roof_tiles_03 farm_soil excavated_soil_wall damp_sand ganges_river_pebbles leafy_grass aerial_grass_rock
 
 - from [images.nasa.gov](https://images.nasa.gov): `as15-87-11849`, `PIA17760`, `iss012e16907`, `s126e008146`, `iss017e009056`, `GRC-1969-C-02599`, `iss051e039977`, `6527705`, `SSC-20240229-s00310`, `art001e001683`, `iss073e0814070`, `PIA23879`, `PIA04247`, `s84-27017`, `8903737`, `GRC-1964-C-69680`, `GSFC_20171208_Archive_e001770`, `GSFC_20171208_Archive_e000676`, `PIA15163`, `PIA23791`, `PIA18182`, `PIA00046`.
-- from [NASA 3D Resources](https://science.nasa.gov/3d-resources/extravehicular-mobility-unit/): the model of the suit, as `emu/emu.glb`, and [the model of Voyager](https://science.nasa.gov/3d-resources/voyager-probe-a/), as `voyager/voyager.glb`; [Apollo's lunar module](https://science.nasa.gov/3d-resources/apollo-lunar-module/), as `lm/lm.glb`, and [Dawn](https://science.nasa.gov/3d-resources/dawn/), as `dawn/dawn.glb`. They are packed with Draco, so `suit.py`, `voyager.py` and `craft.py` also need `pip install DracoPy`.
+- from [NASA 3D Resources](https://science.nasa.gov/3d-resources/extravehicular-mobility-unit/): the model of the suit, as `emu/emu.glb`, and [the model of Voyager](https://science.nasa.gov/3d-resources/voyager-probe-a/), as `voyager/voyager.glb`; [Apollo's lunar module](https://science.nasa.gov/3d-resources/apollo-lunar-module/), as `lm/lm.glb`, and [Dawn](https://science.nasa.gov/3d-resources/dawn/), as `dawn/dawn.glb`; [the James Webb telescope](https://science.nasa.gov/3d-resources/james-webb-space-telescope-a/), as `webb/webb-a.glb`. Most are packed with Draco, so `suit.py`, `voyager.py`, `craft.py` and `webb.py` also need `pip install DracoPy`.
 
 How the pictures of chapter 7 of space engineering were made and packed. Their drawings know the place of everything in the frame, so they keep it whole:
 
@@ -72,6 +73,7 @@ How the pictures of chapter 7 of space engineering were made and packed. Their d
       python3 pack.py $FIG_OUT/mirror-round.png mirror-round 82 560 1 whole        # webb 84; suit-standing 84 420
       python craft.py moon 1 110 4                                                 # and dawn, geo, metal, fibre, motor; then, for each: python3 pack.py $FIG_OUT/craft-moon.png craft-moon 88 0 1 whole 100
       python pipe.py bar 1 72 3                                                    # and wet, dry, none, bead; then: python3 -I photos.py pipes; python3 pack.py $FIG_OUT/pipe-parts.png pipe-parts 86 0 1 whole 100
+      python webb.py ../../campus/assets/ground/webb.bin                           # a body for Sat3.model(), not a picture: nothing to pack
       python3 pack.py $FIG_OUT/sar-boats.png sar-boats 84; python3 pack.py $FIG_OUT/sar-strip.png sar-sea 82
       python3 pack.py $FIG_OUT/village-ground.png village-ground 88 1024; python3 pack.py $FIG_OUT/village-skins.png village-skins 80
       python3 pack.py $FIG_OUT/sun-disk.png sun-disk 88 192 1 whole; python3 pack.py $FIG_OUT/sun-limb.png sun-limb 80 238 1 whole 92; python3 pack.py $FIG_OUT/planets.png planets 84 1024 1 whole 92
