@@ -29,7 +29,7 @@
     &:has(.les>:is([data-k="plan"],[data-k="map"])){--wx:calc(-1*var(--wr) - 10px)}
     .les-scene{clip-path:circle(var(--wr) at var(--wx) var(--wy))}
     .wide[data-k="film"]>.les-down,.wide[data-k="film"] .les-prog{color-scheme:dark;color:var(--ink2)}
-    .les-page:not(.full) .les-stage{inset-inline-end:14px;width:calc(var(--e) - max(72px,5.4vh + 36px))}      /* the edge of the window leans in towards its foot, where the controls are */
+    .les-page:not(.full) :is(.les-stage,.les-front>.les-vx){inset-inline-end:14px;width:calc(var(--e) - max(72px,5.4vh + 36px))}      /* the edge of the window leans in towards its foot, where the controls are */
     .les-top{grid-template-columns:auto minmax(0,1fr) auto;gap:28px;padding-inline-start:clamp(18px,3.4vw,52px)}
     .les-page:not(.wide) .les-prog{margin-inline-end:calc(var(--e) - 190px)}
     .les-page.wide[data-k="film"] .les-prog{max-width:86vh;width:100%;justify-self:center}
@@ -117,7 +117,7 @@
     --lc:calc(var(--lg) + var(--tw));--fg:calc(100vw - var(--lc) - var(--fx) - var(--fm));
     --fh:min(100dvh - var(--barh) - 40px,var(--fg)*1.36);--ft:calc(var(--barh) + (100dvh - var(--barh) - var(--fh))*.42)
   }
-  .doc:not(.full) .les-stage,.doc:not(.art) .les-scene{inset-inline:calc(var(--lc) + var(--fx)) auto;inset-block:var(--ft) auto;width:var(--fg);height:var(--fh)}
+  .doc:not(.full) :is(.les-stage,.les-front>.les-vx),.doc:not(.art) .les-scene{inset-inline:calc(var(--lc) + var(--fx)) auto;inset-block:var(--ft) auto;width:var(--fg);height:var(--fh)}
   .doc .les-scene{--bh:min(100% - 156px,var(--fg)*.8)}      /* the height of a photograph: under it there is room for what it says */
   .les>.doc .les-scene>.les-bg,.doc.photo:not(.art,.shut) .les-scene>.les-open{height:var(--bh);margin-block:auto}
   .doc:not(.art) .les-cap{display:block;inset:calc(50% + var(--bh)/2 + 12px) 0 auto}
@@ -235,7 +235,7 @@
 .les-ph img{display:block;width:100%;height:clamp(190px,36vh,300px);border-radius:14px;object-fit:cover}
 .les-ph figcaption{padding-top:10px;font-size:15px;line-height:1.5;color:var(--mut);text-wrap:pretty}
 .les-fig{color:var(--ink2)}
-.les-fig>div{height:clamp(300px,56vh,440px)}
+.les-fig>div{position:relative;height:clamp(300px,56vh,440px)}
 .les-fig iframe{display:block;width:100%;height:100%;border:0;background:transparent;color-scheme:dark;opacity:0}
 .les-fig.on iframe{opacity:1}
 /* where a simulation is small, its caption stands under it here, and what it says after a touch comes in the same place (tight() in lesson.js) */

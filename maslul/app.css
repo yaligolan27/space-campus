@@ -30,6 +30,7 @@
 }
 :root,.les{--glass:color-mix(in srgb,var(--sf) var(--glass-a),transparent);--glass2:color-mix(in srgb,var(--sf2) var(--glass-a),transparent);--rim:color-mix(in srgb,var(--ink) 13%,transparent)}
 *{box-sizing:border-box}
+img[data-amiss]{visibility:hidden}      /* a photograph that did not come: tryAgain() in app.js asks for it again */
 html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink) 32%,transparent) transparent}      /* no ground of its own: the ground of body then lies under the photograph (#bg), which stands behind everything */
 /* a finger: what is pressed answers at once, in the campus's own way and not with the blue box of the browser; a second press does
    not zoom, and a long one does not mark the words of a button. A term inside a paragraph is part of its text and can be marked */

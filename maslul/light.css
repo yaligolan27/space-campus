@@ -42,7 +42,7 @@
   &.bar-left{--zx:calc(100% - 100vw)}
 
   /* ---- the night places: what stands on the window itself ---- */
-  :where(.win,.lk-w,.sky-s,.sky-me,.sky-was,.les-page.full:not(.doc) .les-front,.les-page:not(.wide,.doc) .les-tools,.les-page:not(.doc) .les-roll>.rim){color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
+  :where(.win,.lk-w,.sky-s,.sky-me,.sky-was,.les-page:not(.doc) .les-sx,.les-page.full:not(.doc) .les-front,.les-page:not(.wide,.doc) .les-tools,.les-page:not(.doc) .les-roll>.rim){color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
 
   /* ---- what is there in the dark only for a photograph behind the words ---- */
   .emblems{padding:0;background:none}      /* they are drawn for a white ground */

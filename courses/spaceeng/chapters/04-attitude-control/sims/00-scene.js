@@ -165,7 +165,9 @@
   var shots = {};
   function fetchShot(n) {
     var q = shots[n]; if (q.im || !dir) return;
-    q.im = new Image(); q.im.onload = function () { q.ok = true; q.on.forEach(function (f) { f(); }); q.on = []; }; q.im.src = dir + '../../ground/' + n + '.webp';
+    Campus.insist(function (no) {
+      q.im = new Image(); q.im.onload = function () { q.ok = true; q.on.forEach(function (f) { f(); }); q.on = []; }; q.im.onerror = no; q.im.src = dir + '../../ground/' + n + '.webp';
+    });
   }
   S.shot = function (n, fn) { var q = shots[n] || (shots[n] = { on: [] }); if (!q.ok && fn && q.on.indexOf(fn) < 0) q.on.push(fn); fetchShot(n); return q.ok ? q.im : null; };
   /* a picture for k: 9 that the code paints by itself: fn(pen, width, height) */

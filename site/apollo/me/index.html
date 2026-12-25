@@ -3784,11 +3784,25 @@ window.Campus = (function () {
   /* a drawing says that what stands in this box is one view, though it is drawn piece by piece: the ground under a clear sky, a field of pixels. EMBED_JS puts
      its own in the place of this one, which cuts the corners of the view where the figure stands free, and answers whether it does */
   function scene(ctx, x, y, w, h) { return false; }
+  /* ask(no): asks for a file once, and calls no() when it did not come: the line fell, or the sign-in had just run out. Then it is asked for again after
+     2, 6 and 20 seconds, and always when the line is back */
+  var LATE = [];
+  function insist(ask) {
+    var n = 0, t;
+    function go() {
+      var i = LATE.indexOf(go); if (i >= 0) LATE.splice(i, 1); clearTimeout(t);
+      ask(function () { if (LATE.indexOf(go) < 0) LATE.push(go); clearTimeout(t); if (n < 3) t = setTimeout(go, [2, 6, 20][n++] * 1000); });
+    }
+    go();
+  }
+  window.addEventListener('online', function () { LATE.slice().forEach(function (go) { go(); }); });
   /* A large picture is opened away from the work of the page, where the browser can do that: on a weak phone it would hold the screen */
   function picture(src, fn) {
-    function plain() { var im = new Image(); im.onload = function () { fn(im); }; im.src = src; }
-    if (!window.fetch || !window.createImageBitmap) { plain(); return; }
-    fetch(src).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return createImageBitmap(b); }).then(fn, plain);
+    insist(function (no) {
+      function plain() { var im = new Image(); im.onload = function () { fn(im); }; im.onerror = no; im.src = src; }
+      if (!window.fetch || !window.createImageBitmap) { plain(); return; }
+      fetch(src).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return createImageBitmap(b); }).then(fn, plain);
+    });
   }
   /* dir: the folder of the two photographs. They are sent for when a figure first draws the Earth: most chapters have few of those, or none */
   function photos(dir) { from = dir; }
@@ -4132,7 +4146,7 @@ window.Campus = (function () {
   return {
     sim: function (id, fn) { simDefs[id] = fn; },
     gloss: function (id, fn) { glossDefs[id] = fn; },
-    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, scene: scene, free: free, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
+    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, insist: insist, scene: scene, free: free, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
     boot: boot, renderQuestion: renderQuestion, formOf: formOf, keyText: keyText, graded: graded, serverCall: serverCall, serverTrouble: serverTrouble, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }, view: VIEW ? { name: String(VIEW.name || ''), back: String(VIEW.back || ''), at: VIEW.at || '' } : null,
     study: setStudy
   };
