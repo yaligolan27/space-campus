@@ -344,7 +344,7 @@
   /* =====================================================================================
      5. What decided the size of the panels and of the battery: two short chains of reasons, each ending in the body it decided.
      ===================================================================================== */
-  var CASE = { base: ['הלוויין שלנו', {}], cam: ['מצלמים פי שניים', { avg: 230 }], long: ['משימה של 12 שנים', { years: 12 }], hall: ['מנוע הול באור', { hall: 400 }] }, CELL = 10.83;      // watt hours in one cell
+  var CASE = { base: ['הלוויין שלנו', {}], long: ['משימה של 12 שנים', { years: 12 }], cam: ['מצלמים פי שניים', { avg: 230 }], hall: ['מנוע הול באור', { hall: 400 }] }, CELL = 10.83;      // watt hours in one cell
   function design(o) {
     var P = (o.avg || SAT.avg) * 1.2, y = o.years || SAT.years, need = H.pArray(P, SAT.te, SAT.td) + (o.hall || 0) / H.PATH_D, n = y * 365.25 * 1440 / SAT.T, dod = Math.round(H.dodFor(n) * 100) / 100, wh = P * SAT.te / 60 / 0.9 / dod;
     return { use: P, dark: SAT.te, yrs: y, arr: need, cyc: n, dod: dod, esh: P * SAT.te / 60, area: need / (H.perM2(SAT.eff, SAT.sun) * H.life(SAT.deg, y)), bat: wh, hall: o.hall || 0 };

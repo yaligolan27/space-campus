@@ -18,8 +18,8 @@
   Campus.sim('t2-string', function (host, api) {
     var C = api.colors, cv = sheet(api, K.narrow() ? 0.86 : 0.5), tm = 'hot', mt = 0, arm = 0, heat = 0, still = H.still(cv, C);
     var n = api.slider({ label: 'תאים בשרשרת', min: 4, max: 24, step: 1, value: 10, digits: 0, unit: '' });
-    var tc = api.choice({ label: 'טמפרטורה', options: [{ value: 'hot', label: 'חם, 75°' }, { value: 'mid', label: 'מעבדה, 28°' }, { value: 'cold', label: 'יוצא מהצל, מינוס 80°' }], value: 'hot', onChange: function (v) { tm = v; } });
     var sh = api.toggle({ label: 'תא אחד בצל', value: false }), by = api.toggle({ label: 'דיודות מעקף', value: false });
+    var tc = api.choice({ label: 'טמפרטורה', options: [{ value: 'hot', label: 'חם, 75°' }, { value: 'mid', label: 'מעבדה, 28°' }, { value: 'cold', label: 'יוצא מהצל, מינוס 80°' }], value: 'hot', onChange: function (v) { tm = v; } });
     var out = { set: H.say(api.readout()) };
     api.note('כל תא נותן כ-1.2 ואט. הקו המקווקו: 34 וולט, המתח הדרוש כדי לטעון את הסוללה של הלוויין. תא בצל מקבל כאן 10% מהאור.');
     api.onState(function (s) { if (s.n) n.set(s.n); if (s.t) { tm = s.t; tc.set(s.t); } if (s.sh != null) sh.set(s.sh); if (s.by != null) by.set(s.by); });
@@ -195,7 +195,7 @@
   function planck(nm) { return 1 / Math.pow(nm / 1000, 5) / (Math.exp(14388 / (nm / 1000) / 5772) - 1); }
   Campus.sim('t2-spectrum', function (host, api) {
     var C = api.colors, cv = sheet(api, K.narrow() ? 0.95 : 0.46), still = H.still(cv, C), m = 'si', mt = 0, RAYS = [450, 750, 1300, 2000], DEEP = 0.34;
-    var mc = api.choice({ label: 'התא', options: Object.keys(SETS).map(function (k) { return { value: k, label: SETS[k][0] }; }), value: 'si', onChange: function (v) { m = v; } });
+    var mc = api.choice({ label: 'התא', options: Object.keys(SETS).map(function (k) { return { value: k, label: SETS[k][0].split(',')[0] }; }), value: 'si', onChange: function (v) { m = v; } });
     var out = { set: H.say(api.readout()) };
     api.note('הספקטרום של השמש, מפושט לגוף חם ב-5,772 קלווין. "גבול הפער" הוא מה שנשאר אם כל פוטון מתאים נותן אלקטרון אחד. תא אמיתי מפסיד עוד: מתח, החזרה מהפנים והתנגדות. השכבות של התא מצוירות עבות בהרבה ממה שהן.');
     api.onState(function (s) { if (s.m) { m = s.m; mc.set(s.m); } });

@@ -7,7 +7,7 @@
 <p>לפני המספרים צריך להחליט ביחס למה מודדים אותם, כלומר לבחור מערכת ייחוס. אחר כך נמדוד את שני המספרים הראשונים: הגודל של המסלול והצורה שלו.</p>
 
 <h3 id="t3-s1">מערכת צירים</h3>
-<div class="check guess" data-q="q-t3-p3" data-pic="stars"></div>
+<div class="check guess" data-q="q-t3-p3" data-pic="stars" data-state='{"ox":0,"oy":0,"rot":0}'></div>
 <figure class="sim" data-sim="t3-origin" data-locked-by="q-t3-p3"><figcaption>חווה בצילום מהאוויר. הקטע <span class="c-b">הכתום</span> העבה הוא המספר לאורך X, והקטע <span class="c-c">הירוק</span> הוא המספר לאורך Y.</figcaption></figure>
 <p class="try">גררו את הראשית. מה קורה למספרים של הבית?</p>
 <p>בסימולציה יש רק שני צירים, על צילום של שטח שטוח, אבל העיקרון זהה. המרחק בין שני סימנים על הציר הוא 100 מטר, ו<span class="c-you">הבית</span> נשאר במקומו.</p>
@@ -19,7 +19,7 @@
 
 <h3 id="t3-s2">המערכת האינרציאלית</h3>
 <div class="check guess" data-q="q-t3-p4" data-pic="moon-stars"></div>
-<figure class="sim" data-sim="t3-axes" data-ctl="הציר מצביע אל" data-locked-by="q-t3-p4"><figcaption>כדור הארץ במסלולו סביב השמש, בארבעה מועדים בשנה. <span class="c-c">החץ הירוק</span> הוא ציר שמכוון אל נקודת האביב.</figcaption></figure>
+<figure class="sim" data-sim="t3-axes" data-ctl="הציר אל" data-locked-by="q-t3-p4"><figcaption>כדור הארץ במסלולו סביב השמש, בארבעה מועדים בשנה. <span class="c-c">החץ הירוק</span> הוא ציר שמכוון אל נקודת האביב.</figcaption></figure>
 <p class="try">כוונו את הציר אל הירח, ואחר כך אל קו גריניץ'. כמה זמן הוא שומר על אותו כיוון?</p>
 <p>המערכת הראשונה לא מסתובבת עם כדור הארץ. כדי לכוון את הצירים שלה צריך כיוון קבוע בין הכוכבים. הכיוון שנבחר הוא <span class="term" data-term="vernal-equinox">נקודת האביב</span>: הכיוון ממרכז כדור הארץ אל השמש ברגע שוויון האביב, <a class="sim-set" data-sim="t3-axes" data-state='{"ax":"eq","d":0}'>בסביבות 20 במרץ</a>. זו <span class="term" data-term="eci">המערכת האינרציאלית</span>, ובאנגלית ECI (Earth-Centered Inertial):</p>
 <ul>
@@ -34,8 +34,8 @@
 
 <h3 id="t3-s3">המערכת שמסתובבת עם כדור הארץ</h3>
 <div class="check guess" data-q="q-t3-p1" data-pic="echo"></div>
-<figure class="sim" data-sim="t3-frames" data-locked-by="q-t3-p1"><figcaption>הצירים <span class="c-b">הכתומים</span> קבועים בין הכוכבים, ו<span class="c-a">הכחולים</span> קבועים בקרקע. כל קשת מראה מי זז, וכמה.</figcaption></figure>
-<p class="try">הזיזו את הזמן, ואז החליפו נקודת מבט. מי עומד עכשיו?</p>
+<figure class="sim" data-sim="t3-frames" data-ctl="נקודת מבט" data-locked-by="q-t3-p1"><figcaption>הצירים <span class="c-b">הכתומים</span> קבועים בין הכוכבים, ו<span class="c-a">הכחולים</span> קבועים בקרקע. כל קשת מראה מי זז, וכמה.</figcaption></figure>
+<p class="try">החליפו נקודת מבט. מי עומד עכשיו?</p>
 <p>בסימולציה מסתכלים על כדור הארץ מצד הקוטב הצפוני. <span class="c-b">הצירים הכתומים</span> שייכים למערכת האינרציאלית ו<span class="c-a">הצירים הכחולים</span> ל-ECEF.</p>
 <p><span class="c-c">הנקודה הירוקה</span> היא תל אביב. מעל קו האורך שלה נמצא <span class="c-you">לוויין גאוסטציונרי</span>, לוויין תקשורת שמקיף את כדור הארץ בדיוק בקצב הסיבוב שלו (נכיר אותו בנושא 6). <span class="c-e">הטבעת הסגולה</span> היא מסלול קוטבי, מסלול שעובר מעל שני הקטבים.</p>
 <p>המערכת האינרציאלית נוחה למסלול, ולא נוחה לקרקע. תחנת קרקע, מטרה לצילום או עיר נעות בה כל הזמן, כי כדור הארץ מסתובב. בשבילן יש מערכת שנייה: <span class="term" data-term="ecef">ECEF</span> (Earth-Centered, Earth-Fixed, כלומר "מרכזה בכדור הארץ וקבועה בו").</p>
@@ -54,7 +54,7 @@
 <div class="check" data-q="q-t3-c2"></div>
 
 <h3 id="t3-s4">ממעגל לאליפסה</h3>
-<div class="check guess" data-q="q-t3-p2" data-pic="push"></div>
+<div class="check guess" data-q="q-t3-p2" data-pic="push" data-state='{"v":7.66}'></div>
 <figure class="sim" data-sim="t3-launch" data-locked-by="q-t3-p2"><figcaption>שינוי מהירות בנקודה אחת של מסלול מעגלי. העיגול המקווקו הוא המסלול המקורי.</figcaption></figure>
 <p class="try">הגדילו את המהירות. איזה צד של המסלול עולה?</p>
 <p>בסימולציה, לוויין מקיף את כדור הארץ במעגל בגובה 420 ק"מ. בנקודה אחת, המסומנת בטבעת, אפשר לשנות לו את המהירות בבת אחת, כמו הפעלה קצרה של מנוע.</p>
@@ -75,7 +75,7 @@
 <div class="check" data-q="q-t3-c3"></div>
 
 <h3 id="t3-s5">אליפסה ומוקדים</h3>
-<div class="check guess" data-q="q-t3-p5" data-pic="comet-sky"></div>
+<div class="check guess" data-q="q-t3-p5" data-pic="comet-sky" data-state='{"d":12}'></div>
 <figure class="sim" data-sim="t3-string" data-locked-by="q-t3-p5"><figcaption>שני נעצים, חוט ועיפרון משרטטים אליפסה. הנעצים הם המוקדים, והמספרים הם האורכים של שני חלקי החוט.</figcaption></figure>
 <p class="try">גררו את העיפרון. מה קורה לסכום של שני חלקי החוט?</p>
 <p>לצורה המוארכת שראינו יש הגדרה מדויקת, ואפשר לצייר אותה עם שני נעצים, חוט ועיפרון. נועצים שני נעצים בדף, קושרים אליהם חוט רפוי, מותחים אותו בעזרת עיפרון, ומזיזים את העיפרון סביב.</p>
@@ -87,7 +87,7 @@
 <div class="check" data-q="q-t3-c4"></div>
 
 <h3 id="t3-s6">חצי הציר הראשי והאקסצנטריות</h3>
-<div class="check guess" data-q="q-t3-p6" data-pic="sun"></div>
+<div class="check guess" data-q="q-t3-p6" data-pic="sun" data-state='{"e":0}'></div>
 <figure class="sim" data-sim="t3-ecc" data-locked-by="q-t3-p6"><figcaption>אותו a, אקסצנטריות משתנה. המוקד, ובו כדור הארץ, זז מהמרכז הרבה לפני שהצורה נראית פחוסה.</figcaption></figure>
 <p class="try">הגדילו את האקסצנטריות. מה משתנה קודם, מקום המוקד או הצורה?</p>
 <p>בסימולציה הגודל a קבוע.</p>
@@ -117,9 +117,9 @@
 <div class="check" data-q="q-t3-c5"></div>
 
 <h3 id="t3-s7">פריגיאה ואפוגיאה</h3>
-<div class="check guess" data-q="q-t3-p7" data-pic="supermoon"></div>
-<figure class="sim" data-sim="t3-apsides" data-locked-by="q-t3-p7"><figcaption>שני גבהים קובעים את צורת המסלול כולה: a הוא הממוצע של שני המרחקים ממרכז כדור הארץ, ו-c הוא חצי ההפרש.</figcaption></figure>
-<p class="try">שנו את שני הגבהים. מתי האקסצנטריות מתאפסת?</p>
+<div class="check guess" data-q="q-t3-p7" data-pic="supermoon" data-state='{"hp":500,"ha":39880}'></div>
+<figure class="sim" data-sim="t3-apsides" data-ctl="גובה אפוגיאה" data-locked-by="q-t3-p7"><figcaption>שני גבהים קובעים את צורת המסלול כולה: a הוא הממוצע של שני המרחקים ממרכז כדור הארץ, ו-c הוא חצי ההפרש.</figcaption></figure>
+<p class="try">הורידו את האפוגיאה עד 500 ק"מ. מה קורה לאקסצנטריות?</p>
 <p>בסימולציה, כדור הארץ והמסלול מצוירים בקנה מידה.</p>
 <p>כדור הארץ יושב במוקד ולא במרכז, ולכן המרחק של הלוויין ממנו משתנה לאורך ההקפה. לשתי נקודות הקצה יש שמות. הנקודה הקרובה ביותר לכדור הארץ היא ה<span class="term" data-term="perigee">פריגיאה</span> (Perigee), והרחוקה ביותר היא ה<span class="term" data-term="apogee">אפוגיאה</span> (Apogee).</p>
 <p>שתיהן נמצאות על הציר הראשי, משני צדי כדור הארץ. בסימולציה של הדחיפה פגשתם אותן בלי שם: נקודת הדחיפה הייתה הפריגיאה, והצד הנגדי שטיפס היה האפוגיאה. אחרי בלימה התפקידים התחלפו.</p>

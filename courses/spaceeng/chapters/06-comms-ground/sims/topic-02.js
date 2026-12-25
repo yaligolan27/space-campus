@@ -75,12 +75,12 @@
   Campus.sim('t2-point', function (host, api) {
     var C = api.colors, cv = L.canvas(api, 0.62), at = -170, how = 'fix', run = false, MAX = 62;
     var s = api.slider({ label: 'זמן במעבר', min: -280, max: 280, step: 2, value: -170, format: function (v) { return N.sgn(v) + ' שניות'; }, onInput: function (v) { at = v; run = false; } });
-    var c = api.choice({ label: 'האנטנה', options: [{ value: 'fix', label: 'צלחת קבועה למטה' }, { value: 'turn', label: 'צלחת שמסתובבת' }, { value: 'wide', label: 'אנטנה רחבה' }], value: 'fix', onChange: function (v) { how = v; } });
+    var c = api.choice({ label: 'האנטנה', options: [{ value: 'fix', label: 'קבועה למטה' }, { value: 'turn', label: 'מסתובבת' }, { value: 'wide', label: 'רחבה' }], value: 'fix', onChange: function (v) { how = v; } });
     api.button('מעבר שלם', function () { if (L.STILL) return; at = -280; run = true; });
     var say = L.say(api), Z = 5, view = L.view(api, cv, { yaw: 112, pitch: 27, dist: 58, fov: 40, at: [2, 0, 8], min: 4, max: 75 });
     api.note('הלוויין מצויר גדול בהרבה. הגוף של הלוויין ממשיך להביט ישר למטה, כי המצלמה עובדת. הצלחת היא של 30 ס"מ, והאלומה שלה 8.5 מעלות. האנטנה הרחבה מפזרת לכל כדור הארץ שמתחת.');
     api.onState(function (q) { run = false; if (q.how) { how = q.how; c.set(how); } if (q.at != null) { at = q.at; s.set(at); } });
-    L.alive(api, function (dt) { if (!run) return false; at = Math.min(280, at + dt * 70); s.set(Math.round(at)); if (at >= 280) run = false; });
+    L.alive(api, function (dt) { if (!run) return false; at = Math.min(280, at + dt * 70); s.roll(Math.round(at)); if (at >= 280) run = false; });
     function level(h, v) { var o = N.over(MAX, v, 15, 46, 190), e = N.pass(MAX, v).el; if (e < 0) return -99; var g = h === 'wide' ? N.WIDE - Math.max(0, (o.dish[1] - 60) * 0.4) : N.gain(0.3) - (h === 'turn' ? 0.2 : N.off(o.dish[1], 0.3)); return N.link({ p: 10, g: g, el: e }).bit; }
     var memo = {}; function curve(h) { if (!memo[h]) { memo[h] = []; for (var v = -280; v <= 280; v += 5) memo[h].push([v, level(h, v)]); } return memo[h]; }
     api.onDraw(function () {

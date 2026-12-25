@@ -16,7 +16,7 @@
     var say = L.say(api), view = L.view(api, cv, { yaw: 38, pitch: 26, dist: 5.6, fov: 34, at: [0, 0, 0.05], min: -60, max: 80 });
     api.note('0 מעלות הוא המקום הקרוב לשמש. במסלול של 6:00 בבוקר השמש עומדת בצד, ובמשך רוב השנה אין צל כלל. הפאות בציור צבועות לפי אור השמש שפוגע בהן.');
     api.onState(function (s) { run = false; if (s.p != null) { w = s.p; p.set(w); } if (s.at) { m.set(s.at); b = s.at === '6' ? 90 : 22.5; } });
-    L.alive(api, function (dt) { if (!run) return false; var d = Math.min(left, dt * 60); left -= d; w = (w + d) % 360; p.set(w); if (left <= 0) run = false; });
+    L.alive(api, function (dt) { if (!run) return false; var d = Math.min(left, dt * 60); left -= d; w = (w + d) % 360; p.roll(w); if (left <= 0) run = false; });
     api.onDraw(function () {
       var ctx = cv.ctx, low = cv.low, G = L.split(cv, low ? 0.5 : 0.56, 0.56), A = G[0], R = G[1], sm = L.small(cv), cam = view(A), q = H.sunAt(w, b), k, mx = 0;
       ctx.clearRect(0, 0, cv.w, cv.h); S.stars(ctx, cam, { a: 0.6 });
@@ -50,7 +50,7 @@
     var say = L.say(api); H.onMap(function () { cache = {}; api.redraw(); });
     api.note('מדידות אמיתיות מהחלל, ממוצע של מרץ 2018 (נאס"א, CERES). הגרף מראה מה מגיע אל הצד של הלוויין שפונה למטה, בגובה 700 קילומטר.');
     api.onState(function (q) { run = false; if (q.u != null) { u = q.u; s.set(u); } if (q.what) { what = q.what; m.set(q.what); } if (q.node != null) node = q.node; });
-    L.alive(api, function (dt) { if (!run) return false; u += dt * 45; if (u >= 360) { u = 360; run = false; } s.set(u); });
+    L.alive(api, function (dt) { if (!run) return false; u += dt * 45; if (u >= 360) { u = 360; run = false; } s.roll(u); });
     var cache = {};
     function sunLon() { var d = H.track(180, node)[0]; return d + 22.5; }      /* the southbound pass crosses the equator at 10:30 */
     /* watts for each square meter of the side that looks down: heat, and sunlight sent back */

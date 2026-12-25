@@ -7,7 +7,7 @@
 <p>הכיוון שאליו הלוויין פונה נקרא <span class="term" data-term="attitude">מצב הלוויין</span> (Attitude). בנושא הזה נראה במה הוא שונה מהמקום, נתאר אותו בשלושה מספרים, ונגלה כמה מדויק הוא צריך להיות כדי שהלוויין שלנו יצלם את השדה הנכון, וחד.</p>
 
 <h3 id="t1-s1">להזיז או לסובב</h3>
-<div class="check guess" data-q="q-t1-p1" data-pic="tdrs-drift"></div>
+<div class="check guess" data-q="q-t1-p1" data-pic="tdrs-drift" data-state='{"at":"mid","b":10,"t":0}'></div>
 <figure class="sim" data-sim="t1-push" data-ctl="איפה דוחפים" data-locked-by="q-t1-p1"><figcaption>אותו כוח בשלושה מקומות. החץ הירוק הוא הדרך שעשה מרכז המסה, והקו המקווקו הוא מאיפה התחלנו.</figcaption></figure>
 <p class="try">דחפו דרך המרכז, ואז מהצד. מה השתנה ומה לא?</p>
 <p>כוח שעובר דרך <span class="term" data-term="center-mass">מרכז המסה</span>, הנקודה שהמסה כולה מאוזנת סביבה, <a class="sim-set" data-sim="t1-push" data-state='{"at":"mid","b":10}'>מזיז את הלוויין ולא מסובב אותו</a>. כוח שעובר לידו <a class="sim-set" data-sim="t1-push" data-state='{"at":"side","b":10}'>עושה את שני הדברים</a>: הוא מזיז את המרכז בדיוק באותה מידה, וגם מסובב.</p>
@@ -17,9 +17,9 @@
 <div class="check" data-q="q-t1-c1"></div>
 
 <h3 id="t1-s2">שלושה צירים</h3>
-<div class="check guess" data-q="q-t1-p2" data-pic="horizon"></div>
-<figure class="sim" data-sim="t1-axes" data-locked-by="q-t1-p2"><figcaption>הלוויין שלנו מעל דלתת הנילוס, במבט מאחוריו. בפינה: התמונה שהמצלמה תצלם עכשיו, 60 על 60 ק"מ.</figcaption></figure>
-<p class="try">הזיזו מחוון אחד בכל פעם. איזה מהם לא מזיז את מרכז התמונה?</p>
+<div class="check guess" data-q="q-t1-p2" data-pic="horizon" data-state='{"hot":"y"}'></div>
+<figure class="sim" data-sim="t1-axes" data-ctl="עלרוד" data-locked-by="q-t1-p2"><figcaption>הלוויין שלנו מעל דלתת הנילוס, במבט מאחוריו. בפינה: התמונה שהמצלמה תצלם עכשיו, 60 על 60 ק"מ.</figcaption></figure>
+<p class="try">הגדילו את העלרוד, עד שמרכז התמונה נמצא 128 ק"מ מהנקודה שמתחת ללוויין.</p>
 <p>כל סיבוב אפשרי הוא צירוף של שלושה, סביב שלושה צירים שניצבים זה לזה. את השמות ירשנו מהמטוסים.</p>
 <p><span class="term" data-term="roll">גלגול</span> (Roll) הוא סיבוב סביב כיוון הטיסה: כנף אחת עולה והשנייה יורדת, והמצלמה <a class="sim-set" data-sim="t1-axes" data-state='{"r":12,"hot":"x"}'>מביטה הצידה</a>. <span class="term" data-term="pitch">עלרוד</span> (Pitch) הוא סיבוב סביב קו הכנפיים, והמצלמה מביטה <a class="sim-set" data-sim="t1-axes" data-state='{"p":12,"hot":"y"}'>קדימה או אחורה</a>.</p>
 <p><span class="term" data-term="yaw">סבסוב</span> (Yaw) הוא סיבוב סביב הקו שיורד אל הקרקע. מרכז התמונה נשאר במקומו, <a class="sim-set" data-sim="t1-axes" data-state='{"y":40,"hot":"z"}'>והתמונה מסתובבת סביבו</a>.</p>
@@ -54,7 +54,7 @@
 <div class="check" data-q="q-t1-c3"></div>
 
 <h3 id="t1-s4">לא לזוז בזמן הצילום</h3>
-<div class="check guess" data-q="q-t1-p4" data-pic="streaks"></div>
+<div class="check guess" data-q="q-t1-p4" data-pic="streaks" data-state='{"w":0.01,"ms":24}'></div>
 <figure class="sim" data-sim="t1-smear" data-locked-by="q-t1-p4"><figcaption>החווה כמו שהלוויין שלנו רואה אותה, בפיקסלים של 5 מטר, כשהוא מסתובב בזמן שהצמצם פתוח.</figcaption></figure>
 <p class="try">מצאו את הקצב שבו בתי החווה מתחילים להיעלם.</p>
 <p>לוויין יכול לפנות בדיוק למטרה ועדיין להחזיר תמונה מרוחה, כי הוא מסתובב לאט בזמן שהצמצם פתוח. זה בדיוק מה שקורה בצילום לילה ביד רועדת.</p>
@@ -64,9 +64,9 @@
 <div class="check" data-q="q-t1-c4"></div>
 
 <h3 id="t1-s5">שני כיוונים בבת אחת</h3>
-<div class="check guess" data-q="q-t1-p5" data-pic="sun-limb"></div>
+<div class="check guess" data-q="q-t1-p5" data-pic="sun-limb" data-state='{"m":"body","t":0}'></div>
 <figure class="sim" data-sim="t1-orbit" data-ctl="מה מסתובב" data-locked-by="q-t1-p5"><figcaption>הקפה אחת של הלוויין שלנו. החץ הקצר הוא קו הראייה של המצלמה, והחלק המקווקו של המסלול נמצא בצל.</figcaption></figure>
-<p class="try">בחרו "שום דבר" ועקבו אחרי קו הראייה לאורך חצי הקפה.</p>
+<p class="try">בחרו "שום דבר". לאן המצלמה מביטה אחרי רבע הקפה?</p>
 <p>לוויין שאף אחד לא נוגע בו שומר על כיוון קבוע, אבל קבוע ביחס לכוכבים. אבל הלוויין מקיף את כדור הארץ, ולכן הכיוון אל הקרקע משתנה כל הזמן. <a class="sim-set" data-sim="t1-orbit" data-state='{"m":"none","t":25}'>אחרי 25 דקות</a>, רבע הקפה, המצלמה שהביטה ישר למטה כבר מביטה אל החלל.</p>
 <p>לכן <a class="sim-set" data-sim="t1-orbit" data-state='{"m":"body","t":80}'>הגוף חייב להסתובב יחד עם המסלול</a>, סיבוב אחד בכל הקפה. 360 מעלות ב-98.6 דקות הן 0.061 מעלה בשנייה. גם הירח עושה בדיוק את זה, ולכן אנחנו רואים ממנו תמיד אותו צד.</p>
 <p>אבל עכשיו <a class="sim-set" data-sim="t1-orbit" data-state='{"m":"body","t":8}'>הכנפיים מסתובבות יחד עם הגוף</a>, ומפסיקות לפנות אל השמש. זו השאלה שפרק 3 השאיר פתוחה: המצלמה אל כדור הארץ, הכנפיים אל השמש, ולשניהם אותו גוף.</p>

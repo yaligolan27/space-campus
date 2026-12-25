@@ -121,15 +121,15 @@
   var SHAPE = { rod: { ia: 1, it: 9.5, name: 'מוט ארוך' }, disc: { ia: 1.8, it: 1, name: 'דיסק שטוח' } };
   Campus.sim('t2-spin', function (host, api) {
     var C = api.colors, cv = L.canvas(api, 0.6), kind = 'rod', ph = 0, ps = 0, trail = [], held = false;
-    var kc = api.choice({ label: 'הצורה', options: [{ value: 'rod', label: 'מוט ארוך' }, { value: 'disc', label: 'דיסק שטוח' }], value: kind, onChange: function (v) { kind = v; trail = []; held = false; m.set(0); } });
+    var kc = api.choice({ label: 'הצורה', options: [{ value: 'rod', label: 'מוט ארוך' }, { value: 'disc', label: 'דיסק שטוח' }], value: kind, onChange: function (v) { kind = v; m.set(L.STILL ? 100 : 0); held = false; } });      /* without motion: where it ends */
     var m = api.slider({ label: 'זמן מתחילת הסחרור', min: 0, max: 100, step: 1, value: 0, digits: 0, unit: 'דקות', onInput: function () { held = true; trail = []; } });
     var say = L.say(api), view = L.view(api, cv, { yaw: 25, pitch: 16, dist: 7.4, fov: 34, at: [0, 0, 0] });
     api.note('התנועה חושבה לפי חוקי הסיבוב של גוף קשיח שמאבד מעט אנרגיה ברכיבים גמישים. קצב הסחרור מואט כדי שאפשר יהיה לעקוב. הקו הוא הדרך של קצה הציר.');
-    api.onState(function (s) { if (s.k) { kind = s.k; kc.set(kind); } trail = []; held = s.t != null; m.set(s.t || 0); });
+    api.onState(function (s) { if (s.k) { kind = s.k; kc.set(kind); } m.set(s.t || 0); held = s.t != null; });
     /* the angle between the long axis and the angular momentum: it grows for a rod, and dies out for a disc */
     function tilt(T) { return kind === 'rod' ? Math.atan(Math.tan(2.2 * D) * Math.exp(T * 0.085)) / D : Math.atan(Math.tan(38 * D) * Math.exp(-T * 0.05)) / D; }
     L.alive(api, function (dt) {
-      if (!held) { if (m.value < 100) m.set(Math.min(100, m.value + dt * 4)); }
+      if (!held && m.value < 100) m.roll(Math.min(100, m.value + dt * 4));
       var s = SHAPE[kind], th = tilt(m.value) * D, H = 1.35 * (kind === 'rod' ? s.it / 4 : s.it * 1.25); ph += H / s.it * dt; ps += H * Math.cos(th) * (1 / s.ia - 1 / s.it) * dt * (kind === 'rod' ? 0.9 : 1);
     });
     api.onDraw(function () {

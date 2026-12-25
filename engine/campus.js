@@ -175,14 +175,17 @@ window.Campus = (function () {
           else { out.setAttribute('dir', HEB.test(s) ? 'rtl' : 'ltr'); out.textContent = s + (u ? (/^[°%]/.test(u) ? '' : ' ') + u : ''); }
         }
         function cur() { var v = toV(+input.value); if (LOG && o.step) v = Math.round(v / o.step) * o.step; return v; }
+        var exact = null;      /* what roll() has set */
         /* how full the track is, for the finger-sized slider on touch screens (engine/mobile.css draws the track itself) */
         function fillTrack() { var lo = +input.min, hi = +input.max; input.style.setProperty('--fill', (hi > lo ? (+input.value - lo) / (hi - lo) * 100 : 0).toFixed(1) + '%'); }
-        function fire() { fillTrack(); show(cur()); if (o.onInput) o.onInput(cur()); if (redraw) redraw(); }
+        function fire() { exact = null; fillTrack(); show(cur()); if (o.onInput) o.onInput(cur()); if (redraw) redraw(); }
         input.addEventListener('input', fire);
         controls.appendChild(el('label', { class: 'ctl', for: id }, [el('span', { class: 'ctl-name' }, o.label || ''), input, out]));
         show(cur()); fillTrack();
-        var me = { get value() { return cur(); }, set: function (v) { input.value = fromV(v); fire(); }, el: input };
-        rec.sliders.push(me); rec.ctls.push(me); rec.home.push(function () { if (Math.abs(cur() - o.value) > 1e-9) me.set(o.value); });
+        var me = { get value() { return exact == null ? cur() : exact; }, set: function (v) { input.value = fromV(v); fire(); }, el: input,
+          /* Time that runs by itself moves the slider with roll(), not with set(): the exact value is kept, because the step would round each small move away, and onInput, which says that a hand has moved it, is not called. */
+          roll: function (v) { input.value = fromV(v); exact = v; fillTrack(); show(v); } };
+        rec.sliders.push(me); rec.ctls.push(me); rec.home.push(function () { if (Math.abs(me.value - o.value) > 1e-9) me.set(o.value); });
         return me;
       },
       /* One of several: o = { label, options: [{ value, label }], value, onChange }. */

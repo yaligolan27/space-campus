@@ -107,9 +107,9 @@
      ===================================================================================== */
   Campus.sim('t6-test', function (host, api) {
     var C = api.colors, cv = L.canvas(api, 0.62), t = 0, day = 'cold', bug = 'ok';
-    var BUG = { ok: 'לוויין א', heater: 'לוויין ב', foil: 'לוויין ג', cover: 'לוויין ד' }, WHY = { ok: 'הכול כמו בחישוב', heater: 'המחמם של הסוללה לא נדלק', foil: 'שמיכת הבידוד נקרעה', cover: 'המקרן נשאר מכוסה' };
+    var BUG = { ok: 'א', heater: 'ב', foil: 'ג', cover: 'ד' }, WHY = { ok: 'הכול כמו בחישוב', heater: 'המחמם של הסוללה לא נדלק', foil: 'שמיכת הבידוד נקרעה', cover: 'המקרן נשאר מכוסה' };
     var d = api.choice({ label: 'הניסוי', options: [{ value: 'cold', label: 'היום הקר' }, { value: 'hot', label: 'היום החם' }], value: 'cold', onChange: function (v) { day = v; show = false; } });
-    var b = api.choice({ label: 'מה בתא', options: Object.keys(BUG).map(function (k) { return { value: k, label: BUG[k] }; }), value: 'ok', onChange: function (v) { bug = v; show = false; } });
+    var b = api.choice({ label: 'לוויין', options: Object.keys(BUG).map(function (k) { return { value: k, label: BUG[k] }; }), value: 'ok', onChange: function (v) { bug = v; show = false; } });
     var show = false; api.button('מה קרה כאן', function () { show = true; });
     var say = L.say(api), view = L.view(api, cv, { yaw: -52, pitch: 12, dist: 6.4, fov: 34, at: [0, -0.1, 0] });
     api.note('תא בלי אוויר, שדפנותיו מקוררות בחנקן נוזלי למינוס 180 מעלות. ארבעה לוויינים זהים לכאורה, ובשלושה מהם הוסתרה תקלה.');

@@ -92,7 +92,7 @@
         B += (load(k) + 50 * H.AREA + 27 - (0.8 * H.AREA + 0.122) * H.SB * tk * tk * tk * tk) * dt / H.C; } }
       return (cache[mode] = o);
     }
-    L.alive(api, function (dt) { if (!run) return false; w = (w + dt * 24) % 360; s.set(Math.round(w / 2) * 2); });
+    L.alive(api, function (dt) { if (!run) return false; w = (w + dt * 24) % 360; s.roll(w); });
     api.onDraw(function () {
       var o = orbit(), i = Math.floor(w) % 360, ctx = cv.ctx, G = L.split(cv, 0.5, 0.5), A = G[0], R = G[1], sm = L.small(cv), cam = view(A), q = H.sunAt(w), wing = q.lit ? Math.atan2(-q.s[0], -q.s[2]) / D : 0, T = { wing: o.wing[i], foil: o.foil[i], body: o.body[i], rad: o.body[i] }, k;
       ctx.clearRect(0, 0, cv.w, cv.h); S.stars(ctx, cam, { a: 0.6 });

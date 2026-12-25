@@ -120,7 +120,7 @@
       var cap = mm / 1000 * 2700 * 900, A = 0.92 * H.SUN, B = 120, T = Math.pow((A * 0.655 + B) / (2 * 0.88 * H.SB), 0.25), out = [], n, k, N = 360, sub = Math.max(1, Math.ceil(PER / N / Math.max(0.5, cap / 30)));
       for (n = 0; n < (mm > 20 ? 14 : 5); n++) { out = []; for (k = 0; k < N; k++) { out.push(T - 273.15); var lit = H.sunAt(k).lit; for (var j = 0; j < sub; j++) T += ((lit ? A : 0) + B - 2 * 0.88 * H.SB * T * T * T * T) * PER / N / sub / cap; } } return out;
     }
-    L.alive(api, function (dt) { if (!run) return false; w = (w + dt * 30) % 360; s.set(Math.round(w / 2) * 2); });
+    L.alive(api, function (dt) { if (!run) return false; w = (w + dt * 30) % 360; s.roll(w); });
     api.onDraw(function () {
       if (!cache) cache = orbit(d.value); var ctx = cv.ctx, G = L.split(cv, 0.44, 0.52), A = G[0], R = G[1], sm = L.small(cv), T = cache[Math.floor(w) % 360], lo = Math.min.apply(null, cache), hi = Math.max.apply(null, cache), k;
       ctx.clearRect(0, 0, cv.w, cv.h); var o = { x: A.x + 4, y: A.y + 2, w: A.w - 8, h: A.h - 4 }, cam = H.orbit(ctx, o, w, { sat: 0 }, C), p = cam.place(w), lit = H.sunAt(w).lit;

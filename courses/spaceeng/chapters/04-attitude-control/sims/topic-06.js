@@ -121,7 +121,7 @@
     api.onState(function (s) { if (s.b != null) b.set(s.b); if (s.chk != null) { chk = s.chk; cc.set(chk); } run = false; if (s.t != null) t.set(s.t); });
     function alarm() { return chk && b.value > 0 ? 10 / b.value : 1e9; }
     function real(h) { var a = alarm(); if (h <= a) return b.value * h; return 10 * Math.max(0, 1 - (h - a) / 0.25); }
-    L.alive(api, function (dt) { if (!run) return false; var v = t.value + dt * 0.7; if (v >= 6) { v = 6; run = false; } t.set(v); });
+    L.alive(api, function (dt) { if (!run) return false; var v = t.value + dt * 0.7; if (v >= 6) { v = 6; run = false; } t.roll(v); });
     api.onDraw(function () {
       var ctx = cv.ctx, sm = L.small(cv), top = cv.h * (sm ? 0.52 : 0.58), hw = cv.w / 2, h = t.value, a = real(h), pw = Math.max(0, Math.cos(a * D)), late = h > alarm();
       ctx.clearRect(0, 0, cv.w, cv.h);

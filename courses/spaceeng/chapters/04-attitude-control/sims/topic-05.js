@@ -61,7 +61,7 @@
     var lines = []; (function () {
       var n = S.scale(M0, -1), e = S.unit(S.cross(n, [0, 1, 0])), f = S.cross(n, e), i, j; for (i = 0; i < 8; i++) [1.55, 2.3].forEach(function (Lq) { var g = i * Math.PI / 4 + 0.35, h = S.add(S.scale(e, Math.cos(g)), S.scale(f, Math.sin(g))), p = [], m = Math.acos(Math.sqrt(1 / Lq)); for (j = -20; j <= 20; j++) { var la = m * j / 20, r = Lq * Math.cos(la) * Math.cos(la); p.push(S.add(S.scale(h, r * Math.cos(la)), S.scale(n, r * Math.sin(la)))); } lines.push(p); });
     })();
-    L.alive(api, function (dt) { if (!run) return false; var v = t.value + dt * 18; if (v >= SPAN) { v = SPAN; run = false; } t.set(v); });
+    L.alive(api, function (dt) { if (!run) return false; var v = t.value + dt * 18; if (v >= SPAN) { v = SPAN; run = false; } t.roll(v); });
     api.onDraw(function () {
       var ctx = cv.ctx, G = L.split(cv, 0.48, 0.52), A = G[0], R = G[1], sm = L.small(cv), cam = view(A), d = data(), T = t.value, p = spot(T), h = d.h[Math.min(d.h.length - 1, Math.round(T * 2))], B = S.unit(field(p)), k, ring = [];
       ctx.clearRect(0, 0, cv.w, cv.h); ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip(); S.stars(ctx, cam, { a: 0.5 });

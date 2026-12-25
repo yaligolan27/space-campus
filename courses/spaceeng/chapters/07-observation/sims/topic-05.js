@@ -37,12 +37,14 @@
      2. Strips around the globe, day after day.
      ===================================================================================== */
   Campus.sim('t5-swath', function (host, api) {
-    var C = api.colors, cv = L.canvas(api, 0.62), p = '5', d = 3, N = 300, sheet = null, near = null, was = '', run = false, acc = 0, INC = 98.2 * D, WID = { '1': 1, '5': 5, '10': 10, '30': 30, '250': 250 };
-    var cp = api.choice({ label: 'פיקסל על הקרקע', options: Object.keys(WID).map(function (k) { return { value: k, label: k + ' מטר' }; }), value: p, onChange: function (v) { p = v; } }), sd = api.slider({ label: 'ימים', min: 1, max: 46, step: 1, value: d, digits: 0, onInput: function (v) { d = Math.round(v); run = false; } });
-    api.button('להריץ', function () { var n = Math.min(46, E.cycle(12 * +p).days); if (L.STILL) { d = n; sd.set(d); api.redraw(); return; } d = 1; sd.set(1); acc = 0; run = true; });
+    var C = api.colors, cv = L.canvas(api, 0.62), p = '5', d = 3, N = 300, sheet = null, near = null, was = '', run = false, acc = 0, told = false, INC = 98.2 * D, WID = { '1': 1, '5': 5, '10': 10, '30': 30, '250': 250 };
+    var cp = api.choice({ label: 'פיקסל, במטרים', options: Object.keys(WID).map(function (k) { return { value: k, label: k }; }), value: p, onChange: function (v) { p = v; if (!told) go(); } }), sd = api.slider({ label: 'ימים', min: 1, max: 46, step: 1, value: d, digits: 0, onInput: function (v) { d = Math.round(v); run = false; } });
+    api.button('להריץ', go);
+    /* the days run from the first one: by the button, and by a new pixel, because beside the text the button is out of sight */
+    function go() { var n = Math.min(46, E.cycle(12 * +p).days); if (L.STILL) { d = n; sd.set(d); api.redraw(); return; } d = 1; sd.set(1); acc = 0; run = true; }
     var say = L.say(api), view = L.view(api, cv, { yaw: 20, pitch: 18, dist: 5.2, fov: 25, at: [0, 0, 0], upz: 1, min: -88, max: 88 }); api.note('12,000 פיקסלים בשורה, צילום ישר למטה, 14.6 הקפות ביום. נספרים רק המעברים שבצד המואר. אפשר לסובב את הכדור.');
-    api.onState(function (q) { if (q.p) { p = String(q.p); cp.set(p); } if (q.d) { d = q.d; sd.set(q.d); } });
-    L.alive(api, function (dt) { if (!run) return false; acc += dt; var n = Math.min(46, E.cycle(12 * +p).days); if (acc > Math.max(0.09, 0.4 / n)) { acc = 0; d = Math.min(n, d + 1); sd.set(d); if (d >= n) run = false; } return true; });
+    api.onState(function (q) { told = true; if (q.p) { p = String(q.p); cp.set(p); } if (q.d) { d = q.d; sd.set(q.d); } told = false; });
+    L.alive(api, function (dt) { if (!run) return false; acc += dt; var n = Math.min(46, E.cycle(12 * +p).days); if (acc > Math.max(0.09, 0.4 / n)) { acc = 0; d = Math.min(n, d + 1); sd.roll(d); if (d >= n) run = false; } return true; });
     /* for every longitude at the equator: how far, in degrees, is the nearest crossing on the days before the last one, and on the last one */
     function table() {
       var key = p + '/' + d; if (was === key) return near; was = key; var c = E.cycle(12 * +p), n = 3600, o = [new Float32Array(n).fill(999), new Float32Array(n).fill(999)], all = Math.floor(d * c.per + 1e-6), old = Math.floor((d - 1) * c.per + 1e-6), k, j, i, a, s;

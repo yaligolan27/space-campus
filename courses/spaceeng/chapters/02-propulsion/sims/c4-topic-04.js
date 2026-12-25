@@ -65,7 +65,7 @@
   var PROP = [['הידרזין', 220], ['דו-רכיבי', 320], ['חשמלי (הול)', 1600]], FILL = 0.94;      // a little gas stays above the liquid
   Campus.sim('t4-budget', function (host, api) {
     var C = api.colors, cv = N.sheet(api, 0.82, 0.72, 0.46), mis = 'leo', eng = 0, T = N.TANK;
-    var pm = api.choice({ label: 'המשימה', options: [{ value: 'leo', label: 'צילום, מסלול נמוך' }, { value: 'geo', label: 'תקשורת, GEO' }], value: 'leo', onChange: function (v) { mis = v; sd.set(MISSION[v].dry); sy.set(MISSION[v].years); } });
+    var pm = api.choice({ label: 'המשימה', options: [{ value: 'leo', label: 'לוויין צילום' }, { value: 'geo', label: 'לוויין תקשורת' }], value: 'leo', onChange: function (v) { mis = v; sd.set(MISSION[v].dry); sy.set(MISSION[v].years); } });
     var pe = api.choice({ label: 'מנוע', options: PROP.map(function (p, k) { return { value: k, label: p[0] }; }), value: 0, onChange: function (v) { eng = v; } });
     var sd = api.slider({ label: 'מסה יבשה', min: 50, max: 4000, step: 50, value: 400, unit: 'ק"ג', digits: 0 });
     var sy = api.slider({ label: 'שנות פעולה', min: 1, max: 20, step: 1, value: 7, unit: 'שנים', digits: 0 });
