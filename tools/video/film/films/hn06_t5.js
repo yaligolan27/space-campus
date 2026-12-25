@@ -306,7 +306,7 @@ FILM({
           c.save(); c.globalAlpha *= ax; c.lineCap = 'round'; c.shadowColor = SUN; c.shadowBlur = 8; line([0, -2.9, HUB[2]], [0, 2.9, HUB[2]], SUN, 3.6); c.shadowBlur = 0; var up = S.apply(Q, [0, 0, 1]), n = F.io('b3.axis+0.8', null, 0.6); c.globalAlpha *= h * n; line(HUB, S.add(HUB, [0, 0, 1], 5.6), 'rgba(255,255,255,.85)', 2, [6, 7]); line(HUB, S.add(HUB, up, 5.6), SUN, 3); c.restore();
           var e = cam.at([0, 2.9, HUB[2]]), m = cam.at([0, -2.9, HUB[2]]); follow.axis = e && m && (e[1] > m[1] ? e : m);
         } });
-        F.shade('r', 0.6); if (follow.axis) F.text('הציר הנוסף', follow.axis[0] * 2.5 + 30, follow.axis[1] * 2.5 + 20, { s: 46, w: 800, a: 'left', c: SUN, sh: true, al: F.io('b3.axis-0.2', 'b3.calmly-5.8', 0.6, 0.3) });
+        F.shade('r', 0.86); if (follow.axis) F.text('הציר הנוסף', follow.axis[0] * 2.5 + 30, follow.axis[1] * 2.5 + 20, { s: 46, w: 800, a: 'left', c: SUN, sh: true, al: F.io('b3.axis-0.2', 'b3.calmly-5.8', 0.6, 0.3) });
         F.say('b3.axis-0.5', 'b3.degrees-1.3', ['הפתרון:', 'ציר נוסף'], { y: 430, s: 92, cs: [null, SUN] }); F.say('b3.degrees-1', 'b3.calmly-2.8', ['כל הצלחת', 'נוטה', '7 מעלות הצידה'], { y: 400, s: 84, cs: [null, null, SUN] }); F.say('b3.calmly-2.5', 'b3.end+0.4', ['עכשיו היא', 'מספיקה לעקוב'], { y: 430, s: 88, cs: [null, C.mint] });
         F.rule('b3.end+0.6', 999, ['הכי קשה לעקוב כשהלוויין בדיוק מעל הראש.', 'ציר נוסף פותר את זה.'], { s: 88, cs: [null, C.mint] });
       } },

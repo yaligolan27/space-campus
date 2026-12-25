@@ -31,7 +31,7 @@ FILM({
     ['c2', 'Here is the same heavy rain, at three |three| frequencies. At |low| two gigahertz, it takes almost nothing. At |eight| eight, the frequency we chose, it takes five decibels, and the warm drops add noise. A margin of |fourteen| fourteen is left. At |high| twenty-six, it takes almost fifty, and the link is |cut| cut.',
       'הנה אותו גשם כבד, |three| בשלושה תדרים. ב-2.2 |low| ג\'יגה-הרץ הוא לא לוקח כמעט כלום. ב-8.2 |eight| ג\'יגה-הרץ, התדר שבחרנו, הוא לוקח 5 דציבלים, והטיפות החמות מוסיפות רעש. נשאר מרווח של |fourteen| 14. ב-26 |high| ג\'יגה-הרץ הוא לוקח כמעט 50, והקשר |cut| מתנתק.', 1.2],
     ['c3', 'So why do some satellites use twenty-six |anyway| anyway? Because there is much more |room| room there, and they can send faster. One of them is |sdo| SDO, which photographs the Sun around the clock, and sends its pictures without a |stop| break. Its station stands in the |desert| desert of New Mexico, where it seldom rains. And it has |two| two dishes, five kilometres apart. A storm above |one| one of them may never reach the other.',
-      'אז למה יש לוויינים שמשתמשים בכל זאת |anyway| ב-26? כי שם יש הרבה יותר |room| מקום, ואפשר לשדר מהר יותר. אחד מהם הוא |sdo| SDO, שמצלם את השמש מסביב לשעון, ומשדר את התמונות בלי |stop| הפסקה. התחנה שלו עומדת |desert| במדבר של ניו מקסיקו, ששם כמעט לא יורד גשם. ויש בה |two| שתי צלחות, במרחק 5 קילומטר זו מזו. סופה שעומדת מעל |one| אחת מהן אולי לא תגיע לשנייה.', 3.6],
+      'אז למה יש לוויינים שמשתמשים בכל זאת |anyway| ב-26? כי שם יש הרבה יותר |room| מקום, ואפשר לשדר מהר יותר. אחד מהם הוא |sdo| SDO, שמצלם את השמש מסביב לשעון, ומשדר את התמונות בלי |stop| הפסקה. התחנה שלו עומדת |desert| במדבר של ניו מקסיקו, ששם כמעט לא יורד גשם. ויש בה |two| שתי צלחות, במרחק 5 קילומטר זו מזו. סופה שעומדת מעל |one| אחת מהן אולי לא תגיע לשנייה.', 4.2],
     ['d1', 'And now, how many |watts| watts? In chapter three we |guessed| guessed thirty. Let\'s check. With the |dish| dish, thirty watts would leave a margin of twenty-seven decibels: five hundred |times| times what we need. Even |one| one watt would be enough.',
       'ועכשיו, כמה |watts| ואט צריך? בפרק 3 |guessed| ניחשנו 30. בואו נבדוק. עם |dish| הצלחת, 30 ואט היו משאירים מרווח של 27 דציבלים: פי 500 |times| ממה שצריך. אפילו ואט |one| אחד היה מספיק.', 1.2],
     ['d2', 'So why not one? Because of |galileo| Galileo, whose big antenna never opened. Suppose the motors of our dish get |stuck| stuck, and only the |wide| wide antenna is left, the one that needs no pointing. With one |watt| watt, it would bring down only one picture in |sixteen| sixteen. With |ten| ten watts, it brings down |half| half of them, and there is still a margin of more than four decibels.',
@@ -228,8 +228,8 @@ FILM({
       { a: 'a1.decibels-1.3', fi: 0.9, draw: function () {
         var u = F.go('a1.ten-0.7', 'a1.ten+0.5') + F.go('a1.six-0.8', 'a1.six+0.5') + F.go('a2.distance-0.4', 'a2.seven+0.4') + F.go('a2.losses-0.6', 'a2.losses+0.4') + F.go('a2.back-0.5', 'a2.back+0.9'), z = F.lin('a3.noise+0.7', 'a3.above-0.3'), p, m = F.io('a3.margin-0.9', null, 0.6), n; F.space();
         p = page(u, { noise: F.io('a3.noise-0.5', null, 0.8), z: z });
-        F.say('a1.decibels-0.9', 'a1.ten-0.9', ['רק מחברים', 'ומחסרים'], { y: 430, s: 84, cs: [C.mint, C.coral] }); F.say('a1.ten-0.6', 'a1.six-1.2', ['10 ואט:', 'פלוס 10'], { y: 430, s: 92, cs: [null, C.sun] }); F.say('a1.six-0.9', 'a2.distance-0.9', ['הכול לכיוון', 'אחד: פלוס 26'], { y: 430, s: 76, cs: [null, C.mint] });
-        F.say('a2.distance-0.6', 'a2.losses-1', ['ההוצאה', 'הגדולה ביותר:', 'המרחק'], { y: 430, s: 76, cs: [null, null, C.coral] }); F.say('a2.losses-0.7', 'a2.back-1.1', ['כבלים והפסדים', 'קטנים: 3'], { y: 430, s: 70, cs: [null, C.coral] }); F.say('a2.back-0.8', 'a2.left-0.5', ['הצלחת הגדולה', 'מחזירה 50'], { y: 430, s: 74, cs: [null, C.mint] });
+        F.say('a1.decibels-0.9', 'a1.ten-1.7', ['רק מחברים', 'ומחסרים'], { y: 430, s: 84, cs: [C.mint, C.coral] }); F.say('a1.ten-1.4', 'a1.six-1.1', ['10 ואט:', 'פלוס 10'], { y: 430, s: 92, cs: [null, C.sun] }); F.say('a1.six-0.8', 'a2.distance-0.9', ['הכול לכיוון', 'אחד: פלוס 26'], { y: 430, s: 76, cs: [null, C.mint] });
+        F.say('a2.distance-0.6', 'a2.losses-1', ['ההוצאה', 'הגדולה ביותר:', 'המרחק'], { y: 430, s: 76, cs: [null, null, C.coral] }); F.say('a2.losses-0.7', 'a2.back-2.1', ['כבלים והפסדים', 'קטנים: 3'], { y: 430, s: 70, cs: [null, C.coral] }); F.say('a2.back-1.8', 'a2.left-0.5', ['הצלחת הגדולה', 'מחזירה 50'], { y: 430, s: 74, cs: [null, C.mint] });
         F.say('a2.left-0.2', 'a3-0.3', ['מה שמגיע:', 'שליש מיליארדית', 'הוואט'], { y: 430, s: 70, cs: [null, C.sun, C.sun] }); F.say('a3+0.1', 'a3.above-1.6', ['האם זה', 'מספיק?'], { y: 430, s: 92, cs: [null, C.sun] });
         /* closer: how far the wave stands above the noise, what the code needs of it, and what is left over */
         if (z > 0.9) {
@@ -237,7 +237,7 @@ FILM({
           span(330, p.wave[1] + 8, p.noise[1] - 14, n, '#ffffff', '27', 1); var nd = F.io('a3.five-1.6', null, 0.6); if (nd > 0) { X.save(); X.globalAlpha *= nd; X.strokeStyle = C.coral; X.lineWidth = 5; X.setLineDash([16, 13]); X.beginPath(); X.moveTo(100, p.need[1]); X.lineTo(1180, p.need[1]); X.stroke(); X.restore(); F.text('מה שהקוד צריך', 1130, p.need[1] - 18, { s: 46, w: 700, c: C.coral, al: nd, sh: true }); }
           span(330, p.wave[1] + 8, p.need[1] - 4, m, C.mint, F.t > F.at('a3.two-0.5') ? '22' : '', 1);
         }
-        F.say('a3.above-0.3', 'a3.five-1.3', ['27 דציבלים', 'מעל הרעש'], { y: 430, s: 80, cs: [C.sun] }); F.say('a3.five-1', 'a3.margin-1.2', ['הקוד צריך', 'פחות מ-5'], { y: 430, s: 84, cs: [null, C.coral] });
+        F.say('a3.above-1.0', 'a3.five-1.3', ['27 דציבלים', 'מעל הרעש'], { y: 430, s: 80, cs: [C.sun] }); F.say('a3.five-1', 'a3.margin-1.2', ['הקוד צריך', 'פחות מ-5'], { y: 430, s: 84, cs: [null, C.coral] });
         F.term('a3.margin-0.9', 'a3.three-1.8', 'מרווח הקשר', ['מה שנשאר מעל', 'מה שצריך'], { y: 420, s: 84 }); F.say('a3.three-1.5', 'a3.end+0.4', ['דורשים', 'לפחות 3'], { y: 430, s: 92, cs: [null, C.sun] });
         F.rule('a3.end+0.6', 999, ['מחברים ומחסרים.', 'מה שנשאר הוא המרווח.'], { s: 92, cs: [null, C.mint] });
       } },
@@ -262,7 +262,7 @@ FILM({
       } },
 
       /* ---- 3: rain ---- */
-      { a: 'c1-0.4', fi: 0.9, draw: function () { F.photo('ch6/day-dish', { z: [1.06, 1.12] }); X.fillStyle = 'rgba(28,38,54,.56)'; X.fillRect(0, 0, 1920, 1080); streaks(0, 0, 1920, 1080, 240, F.io('c1-0.3', null, 1)); F.shade('r', 0.6); F.say('c1.rains-0.3', 'c1.drop-2.5', ['יורד גשם', 'על התחנה'], { y: 460, s: 104, cs: [C.ice] }); } },
+      { a: 'c1-0.4', fi: 0.9, draw: function () { F.photo('ch6/day-dish', { z: [1.06, 1.12] }); X.fillStyle = 'rgba(28,38,54,.56)'; X.fillRect(0, 0, 1920, 1080); streaks(0, 0, 1920, 1080, 240, F.io('c1-0.3', null, 1)); F.shade('r', 0.6); F.say('c1.rains-0.9', 'c1.drop-2.5', ['יורד גשם', 'על התחנה'], { y: 460, s: 104, cs: [C.ice] }); } },
       { a: 'c1.drop-2.3', fi: 0.7, draw: function () {
         var gone = F.go('c1.long-0.9', 'c1.long+0.5'), close = Math.pow(15, 1 - gone), hot = F.go('c1.warms-1.2', 'c1.warms+0.4'), e = 1 - F.lin('c1.long-0.6', 'c1.long+0.2'); F.fill('#111a2b');
         X.save(); X.translate(620, 520); X.scale(close, close); X.translate(-620, -520); rain(1 - e, hot); X.restore(); X.lineWidth = 1;
@@ -295,14 +295,14 @@ FILM({
         F.space(); margins([['30 ואט', 27, F.lin('d1.dish+0.2', 'd1.dish+1.8'), SUN, 380], ['ואט אחד', 12, F.lin('d1.one-1', 'd1.one+0.2'), C.mint, 800]], F.io('d1.dish+1.4', null, 0.7)); F.text('המרווח, בדציבלים', 110, 300, { s: 44, w: 700, a: 'left', c: GREY, al: F.io('d1.dish-0.8', null, 0.6) });
         F.say('d1.dish-0.7', 'd1.times-1.5', ['עם הצלחת,', '30 ואט'], { y: 440, s: 88, cs: [null, C.sun] }); F.say('d1.times-1.2', 'd1.one-1.2', ['פי 500', 'ממה שצריך'], { y: 440, s: 92, cs: [C.sun] }); F.say('d1.one-0.9', 999, ['גם ואט אחד', 'היה מספיק'], { y: 440, s: 88, cs: [C.mint] });
       } },
-      { a: 'd2-0.4', fi: 0.9, draw: function () { galileo('d2-0.4'); F.say('d2+0.2', 'd2.galileo-0.7', ['אז למה', 'לא ואט אחד?'], { y: 440, s: 92, cs: [null, C.sun] }); F.say('d2.galileo-0.4', 999, ['Galileo:', 'האנטנה הגדולה', 'לא נפתחה'], { y: 420, s: 82, cs: [C.sun] }); } },
+      { a: 'd2-0.4', fi: 0.9, draw: function () { galileo('d2-0.4'); F.say('d2-0.1', 'd2.galileo-0.7', ['אז למה', 'לא ואט אחד?'], { y: 440, s: 92, cs: [null, C.sun] }); F.say('d2.galileo-0.4', 999, ['Galileo:', 'האנטנה הגדולה', 'לא נפתחה'], { y: 420, s: 82, cs: [C.sun] }); } },
       { a: 'd2.stuck-2.2', fi: 0.9, draw: function () {
         /* seen from below: the dish, turned aside and dead, and next to it the small wide antenna that still talks */
         var w = F.io('d2.wide-0.5', null, 0.8), u = F.t - F.at('d2.stuck-2.2'), A = [0.36, 0.34, 0.71], B = S.add([0.33, -0.3, 0.7], S.apply(S.mul(S.turn([0, 0, 1], -120), S.turn([0, 1, 0], 62)), [0, 0, 0.12]));
         F.space(); F.sat({ stars: 0.7, sat: { wing: -60, dish: [-120, 62], glow: w > 0.3 ? { sband: ICE } : {} }, cam: { yaw: 24 + 0.6 * u, pitch: -26, dist: 4.9, fov: 34, at: [0.1, 0, 0.45], shift: [-0.19, -0.05] }, sun: S.unit([0.7, -0.35, 0.5]), shine: 0.9, amb: 0.34, marks: { dish: B, small: A } });
         var q = F.spot && F.spot.small, d = F.spot && F.spot.dish; if (q) rays(q, [q[0] - 30, 1300], 58, w, ICE, 7, 74);
         if (d) F.tag('d2.stuck-0.6', 999, 'תקועה', [d[0] + 34, d[1] - 4], [d[0] + 140, d[1] + 26], { c: C.coral, s: 58 });
-        F.say('d2.stuck-1.7', 'd2.wide-1.1', ['נניח שהמנועים', 'של הצלחת נתקעו'], { y: 430, s: 74, cs: [null, C.coral] }); F.say('d2.wide-0.8', 999, ['נשארה רק', 'האנטנה הרחבה'], { y: 430, s: 80, cs: [null, C.ice] });
+        F.say('d2.stuck-1.9', 'd2.wide-1.0', ['נניח שהצלחת', 'שלנו נתקעה'], { y: 430, s: 74, cs: [null, C.coral] }); F.say('d2.wide-0.8', 999, ['נשארה רק', 'האנטנה הרחבה'], { y: 430, s: 80, cs: [null, C.ice] });
       } },
       { a: 'd2.watt-1.2', fi: 0.9, draw: function () {
         var n = F.go('d2.sixteen-1.4', 'd2.sixteen-0.3') + 7 * F.go('d2.half-1', 'd2.half+0.9'); F.space(); album(n, F.io('d2.watt-1', null, 0.6)); F.num('d2.watt-0.7', 'd2.ten-0.7', 'ואט אחד', 'תמונה אחת מכל 16', { y: 470, s: 110, us: 66, c: C.coral }); F.num('d2.ten-0.4', 'd2.half+1.6', '10 ואט', 'חצי מהתמונות', { y: 470, s: 130, us: 72, c: C.mint }); F.say('d2.half+1.9', 999, ['והמרווח:', 'יותר מ-4'], { y: 470, s: 100, cs: [null, C.mint] });

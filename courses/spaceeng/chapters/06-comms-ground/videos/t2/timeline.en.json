@@ -4,573 +4,1005 @@
  "h": 720,
  "lang": "en",
  "screen": "he",
- "duration": 234.703,
- "voice": "Microsoft neural voice en-US-AndrewMultilingualNeural (Edge read-aloud)",
+ "duration": 431.505,
+ "voice": "VoxCPM2 (OpenBMB, Apache-2.0), a narrator made from a description in words",
  "rows": [
   {
-   "id": "o1",
+   "id": "s0",
    "t": 0.7,
-   "d": 9.288,
-   "off": 0.108,
-   "file": "o1-4a06732ef3.mp3",
+   "d": 24.365,
+   "off": 0,
+   "file": "s0-en-ef8478-8fcba534-7.wav",
    "cues": {
-    "ladder": 4.02,
-    "steps": 4.88,
-    "people": 7.662,
-    "live": 8.818
+    "watts": 9.09,
+    "lamp": 10.85,
+    "km": 14.48,
+    "heard": 20.17,
+    "asks": 23.23
    },
-   "say": "July, nineteen sixty-nine. A man climbs down a ladder, and steps on the Moon. And six hundred million people are watching it live, at home.",
-   "cap": "יולי 1969. אדם יורד בסולם, ודורך על הירח. ו-600 מיליון איש רואים את זה בשידור חי, בבית."
+   "say": "Topic two: an antenna gathers, instead of shouting. Our satellite sends with ten watts, like a small lamp. And the station can be two thousand kilometres away. In this film we will see how such a weak signal is heard from so far, and what a good antenna asks for in return.",
+   "cap": "נושא 2: אנטנה. לרכז במקום לצעוק. הלוויין שלנו משדר ב-10 ואט, כמו נורה קטנה. והתחנה יכולה להיות במרחק של 2,000 ק\"מ. בסרטון הזה נראה איך שומעים שידור כל כך חלש מכל כך רחוק, ומה אנטנה טובה דורשת בתמורה."
   },
   {
-   "id": "o2",
-   "t": 11.788,
-   "d": 12.07,
-   "off": 0.108,
-   "file": "o2-13c4823e14.mp3",
+   "id": "s1",
+   "t": 26.065,
+   "d": 23.455,
+   "off": 0,
+   "file": "s1-en-ef8478-9bf9b1e8-7.wav",
    "cues": {
-    "dish": 14.153,
-    "wide": 18.253,
-    "watts": 21.317,
-    "lamp": 23.468
+    "one": 29.165,
+    "two": 33.525,
+    "three": 39.345,
+    "four": 43.875
    },
-   "say": "The picture leaves the Moon through this dish, on the lunar module. It is sixty-six centimetres wide. And the transmitter behind it has nineteen watts. About as much as a small lamp.",
-   "cap": "התמונה יוצאת מהירח דרך הצלחת הזאת, שעל רכב הנחיתה. רוחבה 66 סנטימטר. ולמשדר שמאחוריה יש 19 ואט. בערך כמו נורה קטנה."
-  },
-  {
-   "id": "o3",
-   "t": 25.657,
-   "d": 15.726,
-   "off": 0.094,
-   "file": "o3-b19a983433.mp3",
-   "cues": {
-    "australia": 25.738,
-    "kilometres": 32.727,
-    "shaking": 35.348,
-    "on": 37.633,
-    "moon": 40.053
-   },
-   "say": "In Australia, a giant dish is waiting for the Moon to rise. The wind is blowing at a hundred and ten kilometres an hour, and the whole tower is shaking. The camera is switched on, and at that very moment, the Moon comes into view.",
-   "cap": "באוסטרליה, צלחת ענק מחכה שהירח יזרח. הרוח נושבת במהירות של 110 קילומטר בשעה, וכל המגדל רועד. המצלמה נדלקת, ובדיוק באותו רגע הירח נכנס לטווח הראייה."
-  },
-  {
-   "id": "q1",
-   "t": 43.183,
-   "d": 5.417,
-   "off": 0.108,
-   "file": "q1-086c54c053.mp3",
-   "cues": {
-    "thousand": 44.89,
-    "how": 47.001
-   },
-   "say": "The Moon is almost four hundred thousand kilometres away. So how do you hear a small lamp from the Moon?",
-   "cap": "הירח נמצא במרחק של כמעט 400 אלף קילומטר. אז איך שומעים נורה קטנה מהירח?"
+   "say": "There are four parts. First, why the wave gets weaker with the distance. Then, how a dish sends the same watts in one direction. After that, why a narrow beam has to be pointed. And finally, decibels: a simple way to add it all up.",
+   "cap": "בסרטון יש ארבעה חלקים. קודם נראה למה הגל נחלש ככל שמתרחקים. אחר כך, איך צלחת שולחת את אותם ואטים לכיוון אחד. אחרי זה, למה אלומה צרה צריך לכוון. ולבסוף דציבלים: דרך פשוטה לחבר את הכול."
   },
   {
    "id": "a1",
-   "t": 51.2,
-   "d": 20.175,
-   "off": 0.108,
-   "file": "a1-187a821386.mp3",
+   "t": 50.72,
+   "d": 20.215,
+   "off": 0,
+   "file": "a1-en-ef8478-855ae66f-7.wav",
    "cues": {
-    "shout": 52.544,
-    "watts": 53.727,
-    "look": 54.829,
-    "growing": 59.264,
-    "far": 60.77,
-    "nine": 66.079,
-    "moon": 68.794,
-    "thousand": 70.286
+    "none": 53.2,
+    "grow": 59.8,
+    "lost": 62.55,
+    "area": 66.66,
+    "less": 70.15
    },
-   "say": "The first idea is to shout. More watts. But look at what the distance does. The wave spreads over a ball that keeps growing. Twice as far, and the same power covers four times the area. Three times as far, nine times. And at the distance of the Moon, three hundred thousand times.",
-   "cap": "הרעיון הראשון הוא לצעוק. עוד ואטים. אבל הסתכלו מה עושה המרחק. הגל נמרח על כדור שהולך וגדל. במרחק כפול, אותו הספק מכסה שטח גדול פי ארבעה. במרחק פי שלושה, פי תשעה. ובמרחק של הירח, פי 300 אלף."
+   "say": "Let's start without a dish. The wave goes out in all directions, and fills a ball that keeps growing. The power does not disappear. It spreads over a larger and larger area. So every metre on the ground gets less.",
+   "cap": "נתחיל בלי צלחת. הגל יוצא לכל הכיוונים, וממלא כדור שהולך וגדל. ההספק לא נעלם. הוא רק מתחלק על שטח גדול יותר ויותר. לכן כל מטר על הקרקע מקבל פחות."
   },
   {
    "id": "a2",
-   "t": 72.975,
-   "d": 7.997,
-   "off": 0.094,
-   "file": "a2-c891dbbafb.mp3",
+   "t": 72.135,
+   "d": 28.55,
+   "off": 0,
+   "file": "a2-en-ef8478-b732568d-7.wav",
    "cues": {
-    "shout": 73.042,
-    "billion": 76.671,
-    "stations": 79.184
+    "count": 74.615,
+    "square": 80.135,
+    "twice": 82.725,
+    "high": 88.675,
+    "four": 90.725,
+    "three": 95.355,
+    "ninth": 100.115
    },
-   "say": "To shout from there without any dish, you would need almost three billion watts. Three big power stations, standing on the Moon.",
-   "cap": "כדי לצעוק משם, בלי שום צלחת, היו צריכים כמעט שלושה מיליארד ואט. שלוש תחנות כוח גדולות, על הירח."
+   "say": "How much less? Let's count. At seven hundred kilometres, this part of the wave fills one square. Now we go twice as far. The same part is twice as wide, and also twice as high. So it fills four squares, and each one gets a quarter. Three times as far, nine squares, and each one gets a ninth.",
+   "cap": "כמה פחות? בואו נספור. במרחק של 700 ק\"מ, החלק הזה של הגל ממלא משבצת אחת. עכשיו מתרחקים פי שניים. אותו חלק רחב פי שניים, וגם גבוה פי שניים. לכן הוא ממלא ארבע משבצות, וכל אחת מקבלת רבע. רחוק פי שלושה: תשע משבצות, וכל אחת מקבלת תשיעית."
+  },
+  {
+   "id": "a3",
+   "t": 102.085,
+   "d": 25.12,
+   "off": 0,
+   "file": "a3-en-ef8478-c3ad5624-7.wav",
+   "cues": {
+    "station": 105.465,
+    "away": 111.145,
+    "weaker": 118.955,
+    "moment": 121.855,
+    "watt": 126.595
+   },
+   "say": "This happens in every pass over the station. When the satellite is right above it, the distance is seven hundred kilometres. Near the horizon it is three times as far, so the signal is nine times weaker. And even at the best moment, a square metre gets less than two millionths of a millionth of a watt.",
+   "cap": "זה קורה בכל מעבר מעל התחנה. כשהלוויין בדיוק מעליה, המרחק הוא 700 ק\"מ. קרוב לאופק הוא רחוק פי שלושה, ולכן האות חלש פי תשעה. וגם ברגע הטוב ביותר, מטר רבוע אחד מקבל פחות משתי מיליוניות של מיליונית הוואט."
   },
   {
    "id": "b1",
-   "t": 82.972,
-   "d": 17.124,
-   "off": 0.121,
-   "file": "b1-49e3d2bfba.mp3",
+   "t": 130.805,
+   "d": 27.68,
+   "off": 0,
+   "file": "b1-en-ef8478-fabbcc08-7.wav",
    "cues": {
-    "torch": 86.628,
-    "wasted": 92.287,
-    "mirror": 93.563,
-    "turns": 97.246,
-    "way": 99.652
+    "hear": 132.465,
+    "shout": 134.625,
+    "wings": 137.225,
+    "torch": 143.855,
+    "wasted": 149.775,
+    "mirror": 151.845,
+    "way": 158.015
    },
-   "say": "There is a better way, and it is inside every torch. A small bulb shines in all directions, and most of its light is wasted. Put a mirror behind it. The mirror adds no light. It only turns it, until all of it goes one way.",
-   "cap": "יש דרך טובה יותר, והיא נמצאת בכל פנס. נורה קטנה מאירה לכל הכיוונים, ורוב האור מתבזבז. שימו מאחוריה מראה. המראה לא מוסיפה אור. היא רק מפנה אותו, עד שכולו הולך לכיוון אחד."
+   "say": "So how can we hear it? We could shout: more watts, with bigger wings and a heavier battery. But there is a better way, and it is inside every torch. A bulb shines in all directions, and most of the light is wasted. Now put a mirror behind it. The mirror adds no light. It only sends the light one way.",
+   "cap": "אז איך אפשר לשמוע אותו? אפשר לצעוק: יותר ואטים, עם כנפיים גדולות יותר וסוללה כבדה יותר. אבל יש דרך טובה יותר, והיא נמצאת בכל פנס. נורה מאירה לכל הכיוונים, ורוב האור מתבזבז. עכשיו שמים מאחוריה מראה. המראה לא מוסיפה אור. היא רק שולחת אותו לכיוון אחד."
   },
   {
    "id": "b2",
-   "t": 101.696,
-   "d": 13.253,
-   "off": 0.094,
-   "file": "b2-ffdae7b722.mp3",
+   "t": 159.685,
+   "d": 23.065,
+   "off": 0,
+   "file": "b2-en-ef8478-9be4a49a-7.wav",
    "cues": {
-    "radio": 102.973,
-    "watts": 105.58,
-    "centimetres": 107.569,
-    "hundred": 112.274,
-    "gain": 114.572
+    "radio": 161.005,
+    "cm": 166.395,
+    "beam": 169.545,
+    "hundred": 174.119,
+    "stronger": 178.595,
+    "gain": 182.065
    },
-   "say": "A dish does the same to radio. Our satellite has ten watts, and a dish of thirty centimetres. Whoever stands in the beam hears it like three thousand six hundred watts. Engineers call this gain.",
-   "cap": "צלחת עושה אותו דבר לגלי רדיו. ללוויין שלנו יש 10 ואט, וצלחת של 30 סנטימטר. מי שעומד בתוך האלומה שומע אותו כאילו היו 3,600 ואט. המהנדסים קוראים לזה הגבר."
+   "say": "A dish does the same to radio waves. Our satellite has a dish of thirty centimetres. Whoever stands in its beam hears the ten watts as if they were more than three thousand six hundred. That is three hundred and sixty-six times stronger. This number is called the gain.",
+   "cap": "צלחת עושה אותו דבר לגלי רדיו. ללוויין שלנו יש צלחת של 30 ס\"מ. מי שנמצא בתוך האלומה שלה שומע את 10 הוואטים כאילו היו יותר מ-3,600. זה חזק פי 366. למספר הזה קוראים הֶגבר."
   },
   {
    "id": "b3",
-   "t": 116.748,
-   "d": 8.884,
-   "off": 0.108,
-   "file": "b3-9262a40753.mp3",
+   "t": 184.75,
+   "d": 22.83,
+   "off": 0,
+   "file": "b3-en-ef8478-98aa211d-7.wav",
    "cues": {
-    "more": 117.958,
-    "spot": 119.221,
-    "narrower": 122.111,
-    "aimed": 125.176
+    "price": 186.83,
+    "narrow": 194.16,
+    "spot": 196.54,
+    "wider": 201.17,
+    "small": 206.65
    },
-   "say": "A bigger dish gathers more. But look at the spot on the ground. The stronger the beam, the narrower it is. And a narrow beam must be aimed.",
-   "cap": "צלחת גדולה יותר מרכזת יותר. אבל הסתכלו על הכתם שעל הקרקע. ככל שהאלומה חזקה יותר, היא צרה יותר. ואלומה צרה חייבים לכוון."
+   "say": "But the gain has a price. The dish took this power from all the other directions, so the beam is narrow. On the ground it draws a spot of about a hundred kilometres. A dish four times wider is sixteen times stronger. And its spot is four times smaller.",
+   "cap": "אבל להֶגבר יש מחיר. הצלחת לקחה את ההספק הזה מכל שאר הכיוונים, ולכן האלומה צרה. על הקרקע היא מאירה כתם של כ-100 ק\"מ. צלחת רחבה פי 4 חזקה פי 16. והכתם שלה קטן פי 4."
   },
   {
    "id": "c1",
-   "t": 127.133,
-   "d": 18.75,
-   "off": 0.108,
-   "file": "c1-921372c869.mp3",
+   "t": 211.58,
+   "d": 27.52,
+   "off": 0,
+   "file": "c1-en-ef8478-da1736f3-7.wav",
    "cues": {
-    "down": 128.208,
-    "hears": 134.31,
-    "motors": 137.012,
-    "minutes": 144.807
+    "point": 214.18,
+    "camera": 218.0,
+    "down": 224.35,
+    "ahead": 227.23,
+    "behind": 229.52,
+    "beside": 234.78,
+    "none": 237.3
    },
-   "say": "Our camera looks straight down. If the dish looks there too, the beam passes beside the station, and nobody hears anything. So we put it on two small motors. The camera keeps looking at the fields, and the dish follows the station by itself. More than nine minutes of contact.",
-   "cap": "המצלמה שלנו מביטה ישר למטה. אם גם הצלחת תביט לשם, האלומה תעבור ליד התחנה, ואף אחד לא ישמע כלום. לכן שמים אותה על שני מנועים קטנים. המצלמה ממשיכה להביט בשדות, והצלחת עוקבת לבדה אחרי התחנה. יותר מתשע דקות של קשר."
+   "say": "A narrow beam has to be pointed. And here is the problem. The camera looks straight down, at the fields. But the station is almost never there. At first it is far ahead, and in the end far behind. If the dish is fixed to the body, its beam passes beside the station, and there is no contact at all.",
+   "cap": "אלומה צרה צריך לכוון. וכאן יש בעיה. המצלמה מביטה ישר למטה, אל השדות. אבל התחנה כמעט אף פעם לא שם. בהתחלה היא רחוקה מלפנים, ובסוף רחוקה מאחור. אם הצלחת קבועה לגוף, האלומה עוברת ליד התחנה, ואין קשר בכלל."
+  },
+  {
+   "id": "c2",
+   "t": 240.3,
+   "d": 22.02,
+   "off": 0,
+   "file": "c2-en-ef8478-a57d8834-7.wav",
+   "cues": {
+    "turn": 241.34,
+    "too": 245.33,
+    "motors": 251.34,
+    "fields": 254.56,
+    "follow": 256.39,
+    "minutes": 259.78
+   },
+   "say": "We could turn the whole satellite. But then the camera would turn too, and we would lose pictures. So the dish stands on two small motors. The camera keeps looking at the fields, and only the dish follows the station. This gives more than nine minutes of contact in one pass.",
+   "cap": "אפשר לסובב את כל הלוויין. אבל אז גם המצלמה תסתובב, ונפסיד תמונות. לכן הצלחת עומדת על שני מנועים קטנים. המצלמה ממשיכה להביט בשדות, ורק הצלחת עוקבת אחרי התחנה. כך יש יותר מתשע דקות של קשר במעבר אחד."
+  },
+  {
+   "id": "c3",
+   "t": 263.52,
+   "d": 21.745,
+   "off": 0,
+   "file": "c3-en-ef8478-e8f5afc7-7.wav",
+   "cues": {
+    "lose": 265.36,
+    "miss": 268.88,
+    "wide": 275.05,
+    "weak": 277.11,
+    "galileo": 281.64,
+    "open": 284.62
+   },
+   "say": "And what if the satellite loses its direction? The narrow beam misses, just when we need it most. So we carry a second antenna, a wide one. It is weak, but nobody has to point it. Such an antenna saved Galileo, when its big dish did not open.",
+   "cap": "ומה אם הלוויין מאבד את הכיוון? האלומה הצרה מפספסת, דווקא כשהכי צריך אותה. לכן יש לנו עוד אנטנה, אנטנה רחבה. היא חלשה, אבל לא צריך לכוון אותה. אנטנה כזו הצילה את Galileo, כשהצלחת הגדולה שלה לא נפתחה."
   },
   {
    "id": "d1",
-   "t": 147.883,
-   "d": 27.231,
-   "off": 0.108,
-   "file": "d1-58bfcabdc4.mp3",
+   "t": 290.065,
+   "d": 28.355,
+   "off": 0,
+   "file": "d1-en-ef8478-929b76ee-7.wav",
    "cues": {
-    "bigger": 151.135,
-    "trick": 157.036,
-    "decibels": 158.649,
-    "times": 160.974,
-    "hundred": 162.99,
-    "add": 165.759,
-    "fifty": 170.517,
-    "forty": 173.582
+    "big": 294.275,
+    "digits": 299.085,
+    "work": 301.365,
+    "db": 304.985,
+    "ten": 311.175,
+    "hundred": 313.085,
+    "thousand": 315.195,
+    "two": 317.655
    },
-   "say": "And on the ground there is another dish, much bigger, to catch the wave. Now we have to multiply big numbers, so engineers use a trick. They count in decibels. Ten is ten times. Twenty is a hundred. And instead of multiplying, you add. Our dish is twenty-six. The dish on the ground is fifty. Together, seventy-six: forty million times.",
-   "cap": "ועל הקרקע מחכה צלחת נוספת, גדולה הרבה יותר, כדי לתפוס את הגל. עכשיו צריך להכפיל מספרים גדולים, ולמהנדסים יש טריק. הם סופרים בדציבלים. 10 הם פי 10. 20 הם פי 100. ובמקום להכפיל, מחברים. הצלחת שלנו היא 26. הצלחת על הקרקע היא 50. יחד 76: פי 40 מיליון."
+   "say": "On the way to us, the signal becomes hundreds of times stronger. Then it becomes weaker, by a number with eighteen digits. It is hard to work with such numbers. So engineers use decibels: a short way to say how many times. Ten decibels are ten times. Twenty are a hundred times. Thirty, a thousand. And three are about double.",
+   "cap": "בדרך אלינו האות מתחזק פי מאות. אחר כך הוא נחלש, פי מספר של 18 ספרות. קשה לעבוד עם מספרים כאלה. לכן מהנדסים משתמשים בדציבלים: דרך קצרה לומר פי כמה. 10 דציבלים הם פי 10. 20 הם פי 100. 30, פי 1,000. ו-3 הם בערך פי 2."
   },
   {
-   "id": "e1",
-   "t": 177.514,
-   "d": 18.132,
-   "off": 0.108,
-   "file": "e1-dac1af2517.mp3",
+   "id": "d2",
+   "t": 319.62,
+   "d": 24.095,
+   "off": 0,
+   "file": "d2-en-ef8478-694a49c0-7.wav",
    "cues": {
-    "july": 178.71,
-    "twenty": 182.662,
-    "wide": 186.842,
-    "million": 191.076,
-    "billion": 195.095
+    "trick": 320.58,
+    "add": 324.48,
+    "ours": 327.69,
+    "fifty": 332.3,
+    "sum": 335.02,
+    "million": 342.95
    },
-   "say": "And now, back to July nineteen sixty-nine. The small dish on the Moon gives twenty decibels. The giant on Earth, sixty-four metres wide, gives more than sixty. Together, a hundred and forty million times. And nineteen watts do the work of three billion.",
-   "cap": "ועכשיו, בחזרה ליולי 1969. הצלחת הקטנה על הירח נותנת 20 דציבלים. הענקית שעל כדור הארץ, ברוחב 64 מטר, נותנת יותר מ-60. יחד, פי 140 מיליון. ו-19 ואט עושים עבודה של שלושה מיליארד."
+   "say": "And here is the advantage: instead of multiplying, we add. Our dish gives twenty-six decibels. The big dish at the station, fifty. Together, seventy-six decibels. In plain numbers, that is four hundred times a hundred thousand: forty million.",
+   "cap": "וזה היתרון: במקום להכפיל, מחברים. הצלחת שלנו נותנת 26 דציבלים. הצלחת הגדולה בתחנה, 50. יחד, 76 דציבלים. במספרים רגילים זה 400 כפול 100,000: 40 מיליון."
   },
   {
-   "id": "e2",
-   "t": 197.646,
-   "d": 12.218,
-   "off": 0.108,
-   "file": "e2-fcf87b9fb9.mp3",
+   "id": "d3",
+   "t": 344.915,
+   "d": 25.98,
+   "off": 0,
+   "file": "d3-en-ef8478-2829e47e-7.wav",
    "cues": {
-    "wind": 199.245,
-    "hours": 201.086,
-    "shout": 205.455,
-    "sent": 207.175,
-    "mirror": 209.07
+    "world": 348.475,
+    "moon": 350.435,
+    "watts": 354.805,
+    "lander": 358.585,
+    "earth": 362.735,
+    "sum": 366.195,
+    "million": 367.535,
+    "shout": 370.315
    },
-   "say": "The giant dish stood in the wind. And for more than two hours, the whole world watched the Moon through it. Nobody had to shout. One mirror sent the wave, and another mirror caught it.",
-   "cap": "צלחת הענק עמדה ברוח. ובמשך יותר משעתיים, העולם כולו ראה דרכה את הירח. אף אחד לא היה צריך לצעוק. מראה אחת שלחה את הגל, ומראה אחרת תפסה אותו."
+   "say": "In July nineteen sixty-nine, the whole world watched people walk on the Moon, live. The pictures left the Moon with nineteen watts, like a small lamp. The dish on the lander gave twenty decibels. A giant dish on Earth gave sixty more. Together, eighty: a hundred million times. Nobody had to shout.",
+   "cap": "ביולי 1969 כל העולם ראה בשידור חי אנשים הולכים על הירח. התמונות יצאו מהירח ב-19 ואט, כמו נורה קטנה. הצלחת שעל הנחתת נתנה 20 דציבלים. צלחת ענק בכדור הארץ נתנה עוד 60. יחד, 80: פי 100 מיליון. אף אחד לא היה צריך לצעוק."
   },
   {
-   "id": "t1",
-   "t": 212.063,
-   "d": 7.003,
-   "off": 0.188,
-   "file": "t1-f46f7c00bc.mp3",
+   "id": "r1",
+   "t": 375.895,
+   "d": 22.265,
+   "off": 0,
+   "file": "r1-en-ef8478-b5bb9ba1-7.wav",
    "cues": {
-    "one": 213.824
+    "one": 379.815,
+    "two": 383.595,
+    "three": 388.905,
+    "four": 394.005
    },
-   "say": "Three things to take with you. A wave spreads over a growing ball. Twice as far, a quarter of the power.",
-   "cap": "שלושה דברים לקחת. הגל נמרח על כדור שהולך וגדל. במרחק כפול מגיע רבע."
+   "say": "Let's go over it once more. Twice as far, a quarter of the power. A dish adds no energy. It sends it one way. A strong beam is narrow, so it has to be pointed. And in decibels, we add instead of multiplying.",
+   "cap": "נסכם. רחוק פי שניים, רבע מהעוצמה. צלחת לא מוסיפה אנרגיה. היא שולחת אותה לכיוון אחד. אלומה חזקה היא אלומה צרה, ולכן חייבים לכוון אותה. ובדציבלים מחברים במקום להכפיל."
   },
   {
-   "id": "t2",
-   "t": 219.866,
-   "d": 4.435,
-   "off": 0.094,
-   "file": "t2-c92d9bcfba.mp3",
+   "id": "r2",
+   "t": 399.66,
+   "d": 29.845,
+   "off": 0,
+   "file": "r2-en-ef8478-fa39c260-7.wav",
    "cues": {
-    "two": 219.866
+    "turn": 400.36,
+    "sim": 403.44,
+    "guess": 410.68,
+    "far": 420.18,
+    "weaker": 423.3
    },
-   "say": "A dish adds no energy. It gathers it, into one direction.",
-   "cap": "צלחת לא מוסיפה אנרגיה. היא מרכזת אותה לכיוון אחד."
-  },
-  {
-   "id": "t3",
-   "t": 225.101,
-   "d": 3.763,
-   "off": 0.108,
-   "file": "t3-1a7891aac6.mp3",
-   "cues": {
-    "three": 225.101
-   },
-   "say": "A strong beam is a narrow one. So it has to be aimed.",
-   "cap": "אלומה חזקה היא אלומה צרה. לכן חייבים לכוון אותה."
-  },
-  {
-   "id": "t4",
-   "t": 230.065,
-   "d": 3.038,
-   "off": 0.094,
-   "file": "t4-89fec09a1a.mp3",
-   "cues": {
-    "squares": 232.336
-   },
-   "say": "Now double the distance, and count the squares.",
-   "cap": "עכשיו הכפילו את המרחק, וספרו את המשבצות."
+   "say": "And now it's your turn. In the first demonstration you move away from the satellite, and count the squares. Before you start, try to guess: some satellites always stay above the same place, thirty-six thousand kilometres up. That is about fifty times as far as seven hundred. How many times weaker is the signal from there: fifty, a hundred, or two and a half thousand?",
+   "cap": "ועכשיו תורכם. בהדגמה הראשונה מתרחקים מהלוויין וסופרים משבצות. לפני שמתחילים, נסו לנחש: יש לוויינים שנשארים תמיד מעל אותו מקום, בגובה 36,000 ק\"מ. זה רחוק בערך פי 50 מ-700 ק\"מ. פי כמה האות משם חלש יותר: פי 50, פי 100, או פי 2,500?"
   }
  ],
  "caps": [
   [
-   0.6,
-   5.102,
+   0.62,
+   2.823,
    [
-    "יולי 1969. אדם יורד בסולם, ודורך על הירח."
+    "נושא 2: אנטנה."
    ]
   ],
   [
-   5.102,
-   10.338,
+   2.823,
+   5.466,
    [
-    "ו-600 מיליון איש רואים את זה בשידור חי, בבית."
+    "לרכז במקום לצעוק."
    ]
   ],
   [
-   11.688,
-   16.89,
+   5.466,
+   11.285,
    [
-    "התמונה יוצאת מהירח דרך הצלחת",
-    "הזאת, שעל רכב הנחיתה."
+    "הלוויין שלנו משדר ב-10 ואט, כמו נורה קטנה."
    ]
   ],
   [
-   16.89,
-   21.535,
+   11.285,
+   15.534,
    [
-    "רוחבה 66 סנטימטר. ולמשדר שמאחוריה יש 19 ואט."
+    "והתחנה יכולה להיות במרחק של 2,000 ק\"מ."
    ]
   ],
   [
-   21.535,
-   24.207,
+   15.534,
+   20.776,
    [
-    "בערך כמו נורה קטנה."
+    "בסרטון הזה נראה איך שומעים שידור"
    ]
   ],
   [
-   25.557,
-   33.771,
+   20.776,
+   22.226,
    [
-    "באוסטרליה, צלחת ענק מחכה שהירח יזרח.",
-    "הרוח נושבת במהירות של 110 קילומטר בשעה,"
+    "כל כך חלש מכל כך רחוק,"
    ]
   ],
   [
-   33.771,
-   41.733,
+   22.226,
+   25.415,
    [
-    "וכל המגדל רועד. המצלמה נדלקת, ובדיוק",
-    "באותו רגע הירח נכנס לטווח הראייה."
+    "ומה אנטנה טובה דורשת בתמורה."
    ]
   ],
   [
-   43.083,
-   48.95,
+   25.985,
+   29.203,
    [
-    "הירח נמצא במרחק של כמעט 400 אלף קילומטר.",
-    "אז איך שומעים נורה קטנה מהירח?"
+    "בסרטון יש ארבעה חלקים."
    ]
   ],
   [
-   51.1,
-   57.726,
+   29.203,
+   33.564,
    [
-    "הרעיון הראשון הוא לצעוק. עוד ואטים.",
-    "אבל הסתכלו מה עושה המרחק."
+    "קודם נראה למה הגל נחלש ככל שמתרחקים."
    ]
   ],
   [
-   57.726,
-   65.638,
+   33.564,
+   39.394,
    [
-    "הגל נמרח על כדור שהולך וגדל. במרחק כפול,",
-    "אותו הספק מכסה שטח גדול פי ארבעה."
+    "אחר כך, איך צלחת שולחת את אותם ואטים לכיוון אחד."
    ]
   ],
   [
-   65.638,
-   71.725,
+   39.394,
+   43.936,
    [
-    "במרחק פי שלושה, פי תשעה.",
-    "ובמרחק של הירח, פי 300 אלף."
+    "אחרי זה, למה אלומה צרה צריך לכוון."
    ]
   ],
   [
-   72.875,
-   78.146,
+   43.936,
+   49.87,
    [
-    "כדי לצעוק משם, בלי שום צלחת, היו",
-    "צריכים כמעט שלושה מיליארד ואט."
+    "ולבסוף דציבלים: דרך פשוטה לחבר את הכול."
    ]
   ],
   [
-   78.146,
-   81.322,
+   50.64,
+   54.124,
    [
-    "שלוש תחנות כוח גדולות, על הירח."
+    "נתחיל בלי צלחת."
    ]
   ],
   [
-   82.872,
-   89.668,
+   54.124,
+   61.003,
    [
-    "יש דרך טובה יותר, והיא נמצאת בכל פנס.",
-    "נורה קטנה מאירה לכל הכיוונים,"
+    "הגל יוצא לכל הכיוונים, וממלא כדור שהולך וגדל."
    ]
   ],
   [
-   89.668,
-   95.534,
+   61.003,
+   63.577,
    [
-    "ורוב האור מתבזבז. שימו מאחוריה",
-    "מראה. המראה לא מוסיפה אור."
+    "ההספק לא נעלם."
    ]
   ],
   [
-   95.534,
-   100.446,
+   63.577,
+   68.076,
    [
-    "היא רק מפנה אותו, עד שכולו הולך לכיוון אחד."
+    "הוא רק מתחלק על שטח גדול יותר ויותר."
    ]
   ],
   [
-   101.596,
-   107.954,
+   68.076,
+   71.285,
    [
-    "צלחת עושה אותו דבר לגלי רדיו. ללוויין",
-    "שלנו יש 10 ואט, וצלחת של 30 סנטימטר."
+    "לכן כל מטר על הקרקע מקבל פחות."
    ]
   ],
   [
-   107.954,
-   112.484,
+   72.055,
+   73.895,
    [
-    "מי שעומד בתוך האלומה שומע",
-    "אותו כאילו היו 3,600 ואט."
+    "כמה פחות?"
    ]
   ],
   [
-   112.484,
-   115.298,
+   73.895,
+   75.424,
    [
-    "המהנדסים קוראים לזה הגבר."
+    "בואו נספור."
    ]
   ],
   [
-   116.648,
-   121.002,
+   75.424,
+   80.656,
    [
-    "צלחת גדולה יותר מרכזת יותר.",
-    "אבל הסתכלו על הכתם שעל הקרקע."
+    "במרחק של 700 ק\"מ, החלק הזה של הגל ממלא משבצת אחת."
    ]
   ],
   [
-   121.002,
-   125.983,
+   80.656,
+   83.458,
    [
-    "ככל שהאלומה חזקה יותר, היא צרה",
-    "יותר. ואלומה צרה חייבים לכוון."
+    "עכשיו מתרחקים פי שניים."
    ]
   ],
   [
-   127.033,
-   133.479,
+   83.458,
+   89.252,
    [
-    "המצלמה שלנו מביטה ישר למטה. אם גם הצלחת",
-    "תביט לשם, האלומה תעבור ליד התחנה,"
+    "אותו חלק רחב פי שניים, וגם גבוה פי שניים."
    ]
   ],
   [
-   133.479,
-   138.539,
+   89.252,
+   94.54,
    [
-    "ואף אחד לא ישמע כלום. לכן שמים",
-    "אותה על שני מנועים קטנים."
+    "לכן הוא ממלא ארבע משבצות, וכל אחת מקבלת רבע."
    ]
   ],
   [
-   138.539,
-   143.598,
+   94.54,
+   101.035,
    [
-    "המצלמה ממשיכה להביט בשדות,",
-    "והצלחת עוקבת לבדה אחרי התחנה."
+    "רחוק פי שלושה: תשע משבצות, וכל אחת מקבלת תשיעית."
    ]
   ],
   [
-   143.598,
-   146.233,
+   102.005,
+   106.458,
    [
-    "יותר מתשע דקות של קשר."
+    "זה קורה בכל מעבר מעל התחנה."
    ]
   ],
   [
-   147.783,
-   154.49,
+   106.458,
+   111.677,
    [
-    "ועל הקרקע מחכה צלחת נוספת, גדולה",
-    "הרבה יותר, כדי לתפוס את הגל."
+    "כשהלוויין בדיוק מעליה, המרחק הוא 700 ק\"מ."
    ]
   ],
   [
-   154.49,
-   160.197,
+   111.677,
+   119.928,
    [
-    "עכשיו צריך להכפיל מספרים",
-    "גדולים, ולמהנדסים יש טריק."
+    "קרוב לאופק הוא רחוק פי שלושה, ולכן האות חלש פי תשעה."
    ]
   ],
   [
-   160.197,
-   165.403,
+   119.928,
+   122.576,
    [
-    "הם סופרים בדציבלים. 10 הם פי 10. 20 הם פי 100."
+    "וגם ברגע הטוב ביותר,"
    ]
   ],
   [
-   165.403,
-   172.411,
+   122.576,
+   124.813,
    [
-    "ובמקום להכפיל, מחברים. הצלחת שלנו",
-    "היא 26. הצלחת על הקרקע היא 50."
+    "מטר רבוע אחד מקבל פחות משתי"
    ]
   ],
   [
-   172.411,
-   175.464,
+   124.813,
+   127.555,
    [
-    "יחד 76: פי 40 מיליון."
+    "מיליוניות של מיליונית הוואט."
    ]
   ],
   [
-   177.414,
-   184.0,
+   130.725,
+   134.037,
    [
-    "ועכשיו, בחזרה ליולי 1969. הצלחת",
-    "הקטנה על הירח נותנת 20 דציבלים."
+    "אז איך אפשר לשמוע אותו?"
    ]
   ],
   [
-   184.0,
-   189.537,
+   134.037,
+   136.338,
    [
-    "הענקית שעל כדור הארץ, ברוחב",
-    "64 מטר, נותנת יותר מ-60."
+    "אפשר לצעוק: יותר ואטים,"
    ]
   ],
   [
-   189.537,
-   195.996,
+   136.338,
+   140.213,
    [
-    "יחד, פי 140 מיליון. ו-19 ואט",
-    "עושים עבודה של שלושה מיליארד."
+    "עם כנפיים גדולות יותר וסוללה כבדה יותר."
    ]
   ],
   [
-   197.546,
-   203.704,
+   140.213,
+   144.663,
    [
-    "צלחת הענק עמדה ברוח. ובמשך יותר משעתיים,",
-    "העולם כולו ראה דרכה את הירח."
+    "אבל יש דרך טובה יותר, והיא נמצאת בכל פנס."
    ]
   ],
   [
-   203.704,
-   210.213,
+   144.663,
+   150.385,
    [
-    "אף אחד לא היה צריך לצעוק. מראה אחת",
-    "שלחה את הגל, ומראה אחרת תפסה אותו."
+    "נורה מאירה לכל הכיוונים, ורוב האור מתבזבז."
    ]
   ],
   [
-   211.963,
-   216.698,
+   150.385,
+   152.596,
    [
-    "שלושה דברים לקחת. הגל נמרח על כדור שהולך וגדל."
+    "עכשיו שמים מאחוריה מראה."
    ]
   ],
   [
-   216.698,
-   219.416,
+   152.596,
+   155.087,
    [
-    "במרחק כפול מגיע רבע."
+    "המראה לא מוסיפה אור."
    ]
   ],
   [
-   219.766,
-   224.651,
+   155.087,
+   158.835,
    [
-    "צלחת לא מוסיפה אנרגיה. היא",
-    "מרכזת אותה לכיוון אחד."
+    "היא רק שולחת אותו לכיוון אחד."
    ]
   ],
   [
-   225.001,
-   229.215,
+   159.605,
+   163.918,
    [
-    "אלומה חזקה היא אלומה צרה.",
-    "לכן חייבים לכוון אותה."
+    "צלחת עושה אותו דבר לגלי רדיו."
    ]
   ],
   [
-   229.965,
-   233.453,
+   163.918,
+   168.661,
    [
-    "עכשיו הכפילו את המרחק, וספרו את המשבצות."
+    "ללוויין שלנו יש צלחת של 30 ס\"מ."
+   ]
+  ],
+  [
+   168.661,
+   172.246,
+   [
+    "מי שנמצא בתוך האלומה שלה שומע את 10"
+   ]
+  ],
+  [
+   172.246,
+   176.099,
+   [
+    "הוואטים כאילו היו יותר מ-3,600."
+   ]
+  ],
+  [
+   176.099,
+   178.716,
+   [
+    "זה חזק פי 366."
+   ]
+  ],
+  [
+   178.716,
+   183.1,
+   [
+    "למספר הזה קוראים הֶגבר."
+   ]
+  ],
+  [
+   184.67,
+   187.969,
+   [
+    "אבל להֶגבר יש מחיר."
+   ]
+  ],
+  [
+   187.969,
+   193.606,
+   [
+    "הצלחת לקחה את ההספק הזה מכל שאר הכיוונים,"
+   ]
+  ],
+  [
+   193.606,
+   195.548,
+   [
+    "ולכן האלומה צרה."
+   ]
+  ],
+  [
+   195.548,
+   200.744,
+   [
+    "על הקרקע היא מאירה כתם של כ-100 ק\"מ."
+   ]
+  ],
+  [
+   200.744,
+   205.462,
+   [
+    "צלחת רחבה פי 4 חזקה פי 16."
+   ]
+  ],
+  [
+   205.462,
+   207.93,
+   [
+    "והכתם שלה קטן פי 4."
+   ]
+  ],
+  [
+   211.5,
+   215.191,
+   [
+    "אלומה צרה צריך לכוון."
+   ]
+  ],
+  [
+   215.191,
+   217.101,
+   [
+    "וכאן יש בעיה."
+   ]
+  ],
+  [
+   217.101,
+   221.282,
+   [
+    "המצלמה מביטה ישר למטה, אל השדות."
+   ]
+  ],
+  [
+   221.282,
+   224.956,
+   [
+    "אבל התחנה כמעט אף פעם לא שם."
+   ]
+  ],
+  [
+   224.956,
+   230.466,
+   [
+    "בהתחלה היא רחוקה מלפנים, ובסוף רחוקה מאחור."
+   ]
+  ],
+  [
+   230.466,
+   236.59,
+   [
+    "אם הצלחת קבועה לגוף, האלומה עוברת ליד התחנה,"
+   ]
+  ],
+  [
+   236.59,
+   239.45,
+   [
+    "ואין קשר בכלל."
+   ]
+  ],
+  [
+   240.22,
+   243.255,
+   [
+    "אפשר לסובב את כל הלוויין."
+   ]
+  ],
+  [
+   243.255,
+   248.386,
+   [
+    "אבל אז גם המצלמה תסתובב, ונפסיד תמונות."
+   ]
+  ],
+  [
+   248.386,
+   252.681,
+   [
+    "לכן הצלחת עומדת על שני מנועים קטנים."
+   ]
+  ],
+  [
+   252.681,
+   255.341,
+   [
+    "המצלמה ממשיכה להביט בשדות,"
+   ]
+  ],
+  [
+   255.341,
+   258.204,
+   [
+    "ורק הצלחת עוקבת אחרי התחנה."
+   ]
+  ],
+  [
+   258.204,
+   262.67,
+   [
+    "כך יש יותר מתשע דקות של קשר במעבר אחד."
+   ]
+  ],
+  [
+   263.44,
+   267.397,
+   [
+    "ומה אם הלוויין מאבד את הכיוון?"
+   ]
+  ],
+  [
+   267.397,
+   272.107,
+   [
+    "האלומה הצרה מפספסת, דווקא כשהכי צריך אותה."
+   ]
+  ],
+  [
+   272.107,
+   276.3,
+   [
+    "לכן יש לנו עוד אנטנה, אנטנה רחבה."
+   ]
+  ],
+  [
+   276.3,
+   279.83,
+   [
+    "היא חלשה, אבל לא צריך לכוון אותה."
+   ]
+  ],
+  [
+   279.83,
+   282.468,
+   [
+    "אנטנה כזו הצילה את Galileo,"
+   ]
+  ],
+  [
+   282.468,
+   285.615,
+   [
+    "כשהצלחת הגדולה שלה לא נפתחה."
+   ]
+  ],
+  [
+   289.985,
+   295.547,
+   [
+    "בדרך אלינו האות מתחזק פי מאות."
+   ]
+  ],
+  [
+   295.547,
+   300.616,
+   [
+    "אחר כך הוא נחלש, פי מספר של 18 ספרות."
+   ]
+  ],
+  [
+   300.616,
+   303.5,
+   [
+    "קשה לעבוד עם מספרים כאלה."
+   ]
+  ],
+  [
+   303.5,
+   309.95,
+   [
+    "לכן מהנדסים משתמשים בדציבלים: דרך קצרה לומר פי כמה."
+   ]
+  ],
+  [
+   309.95,
+   312.573,
+   [
+    "10 דציבלים הם פי 10."
+   ]
+  ],
+  [
+   312.573,
+   314.522,
+   [
+    "20 הם פי 100."
+   ]
+  ],
+  [
+   314.522,
+   316.301,
+   [
+    "30, פי 1,000."
+   ]
+  ],
+  [
+   316.301,
+   318.77,
+   [
+    "ו-3 הם בערך פי 2."
+   ]
+  ],
+  [
+   319.54,
+   326.083,
+   [
+    "וזה היתרון: במקום להכפיל, מחברים."
+   ]
+  ],
+  [
+   326.083,
+   330.302,
+   [
+    "הצלחת שלנו נותנת 26 דציבלים."
+   ]
+  ],
+  [
+   330.302,
+   333.804,
+   [
+    "הצלחת הגדולה בתחנה, 50."
+   ]
+  ],
+  [
+   333.804,
+   336.333,
+   [
+    "יחד, 76 דציבלים."
+   ]
+  ],
+  [
+   336.333,
+   344.065,
+   [
+    "במספרים רגילים זה 400 כפול 100,000: 40 מיליון."
+   ]
+  ],
+  [
+   344.835,
+   348.797,
+   [
+    "ביולי 1969 כל העולם ראה בשידור חי"
+   ]
+  ],
+  [
+   348.797,
+   350.184,
+   [
+    "אנשים הולכים על הירח."
+   ]
+  ],
+  [
+   350.184,
+   356.34,
+   [
+    "התמונות יצאו מהירח ב-19 ואט, כמו נורה קטנה."
+   ]
+  ],
+  [
+   356.34,
+   360.634,
+   [
+    "הצלחת שעל הנחתת נתנה 20 דציבלים."
+   ]
+  ],
+  [
+   360.634,
+   365.084,
+   [
+    "צלחת ענק בכדור הארץ נתנה עוד 60."
+   ]
+  ],
+  [
+   365.084,
+   367.975,
+   [
+    "יחד, 80: פי 100 מיליון."
+   ]
+  ],
+  [
+   367.975,
+   371.245,
+   [
+    "אף אחד לא היה צריך לצעוק."
+   ]
+  ],
+  [
+   375.815,
+   379.87,
+   [
+    "נסכם."
+   ]
+  ],
+  [
+   379.87,
+   383.621,
+   [
+    "רחוק פי שניים, רבע מהעוצמה."
+   ]
+  ],
+  [
+   383.621,
+   386.064,
+   [
+    "צלחת לא מוסיפה אנרגיה."
+   ]
+  ],
+  [
+   386.064,
+   388.927,
+   [
+    "היא שולחת אותה לכיוון אחד."
+   ]
+  ],
+  [
+   388.927,
+   394.059,
+   [
+    "אלומה חזקה היא אלומה צרה, ולכן חייבים לכוון אותה."
+   ]
+  ],
+  [
+   394.059,
+   398.51,
+   [
+    "ובדציבלים מחברים במקום להכפיל."
+   ]
+  ],
+  [
+   399.58,
+   401.684,
+   [
+    "ועכשיו תורכם."
+   ]
+  ],
+  [
+   401.684,
+   408.724,
+   [
+    "בהדגמה הראשונה מתרחקים מהלוויין וסופרים משבצות."
+   ]
+  ],
+  [
+   408.724,
+   412.067,
+   [
+    "לפני שמתחילים, נסו לנחש:"
+   ]
+  ],
+  [
+   412.067,
+   417.011,
+   [
+    "יש לוויינים שנשארים תמיד מעל אותו מקום,"
+   ]
+  ],
+  [
+   417.011,
+   419.235,
+   [
+    "בגובה 36,000 ק\"מ."
+   ]
+  ],
+  [
+   419.235,
+   422.838,
+   [
+    "זה רחוק בערך פי 50 מ-700 ק\"מ."
+   ]
+  ],
+  [
+   422.838,
+   427.929,
+   [
+    "פי כמה האות משם חלש יותר: פי 50, פי 100,"
+   ]
+  ],
+  [
+   427.929,
+   429.855,
+   [
+    "או פי 2,500?"
    ]
   ]
  ],
  "clips": {
+  "blue": 240,
   "step": 438,
   "flag": 390
  }

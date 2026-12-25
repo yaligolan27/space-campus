@@ -190,7 +190,7 @@ FILM({
         dish(P0, S0, SUN, 1.5); F.text('התחנה', P0[0] + 70, P0[1] + 6, { s: 42, w: 700, a: 'left', sh: true });
         if (u > 0 && u < 1) packet([P0[0] - 22, P0[1] - 80], S0, u, '#ffffff', 1); if (v > 0 && v < 1) packet([P0[0] - 22, P0[1] - 80], S0, v, '#ffffff', 1 - Math.pow(v, 5));
         alpha(F.io('b1.antenna+3.1', null, 0.3), function () { X.strokeStyle = RED; X.lineWidth = 12; X.lineCap = 'round'; var x = S0[0] + 176, y = S0[1] - 120; X.beginPath(); X.moveTo(x - 30, y - 30); X.lineTo(x + 30, y + 30); X.moveTo(x + 30, y - 30); X.lineTo(x - 30, y + 30); X.stroke(); });
-        F.say('b1.command-1.2', 'b1.back-1.3', ['הפקודה מגיעה,', 'והלוויין מבצע'], { y: 430, s: 80, cs: [null, SUN] }); F.say('b1.back-1.1', 'b1.antenna-1.2', ['אי אפשר', 'להחזיר אותה'], { y: 430, s: 92, cs: [null, RED] }); F.say('b1.antenna-1.0', 999, ['האנטנה פנתה הצידה?', 'הוא כבר לא ישמע'], { y: 430, s: 76, cs: [null, RED] });
+        F.say('b1.command-1.2', 'b1.back-2.1', ['הפקודה מגיעה,', 'והלוויין מבצע'], { y: 430, s: 80, cs: [null, SUN] }); F.say('b1.back-1.8', 'b1.antenna-1.2', ['אי אפשר', 'להחזיר אותה'], { y: 430, s: 92, cs: [null, RED] }); F.say('b1.antenna-1.0', 999, ['האנטנה פנתה הצידה?', 'הוא כבר לא ישמע'], { y: 430, s: 76, cs: [null, RED] });
       } },
       { a: 'b2-0.4', fi: 0.9, b: 'b2.software-1.4', draw: function () { F.photo('film/viking-lander.jpg', { z: [1.24, 1.32], x: 1, y: 0.42 }); F.shade('r', 0.9); F.say('b2.viking-0.9', 999, ['הנחתת Viking 1', 'עבדה במאדים', 'שש שנים'], { y: 410, s: 84, cs: [null, SUN, SUN] }); F.text('דגם של הנחתת', 110, 900, { s: 38, w: 600, a: 'left', sh: true, al: F.io('b2+0.4', null, 0.6) }); } },
       { a: 'b2.software-1.6', fi: 0.9, b: 'b2.called-1.4', draw: function () {

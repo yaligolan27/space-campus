@@ -181,7 +181,7 @@ FILM({
       } },
       { a: 'r2.stuck-1.6', fi: 0.9, draw: function () {
         F.space(); F.sim('sum-card', { box: [60, 160, 1280, 711], crop: [0, 0, 576, 320], fade: [0, 0, 0, 70], st: function (t) { return { p: 10, b: 400, z: 3, st: 2, how: t < F.at('r2.wide-0.3') ? 'dish' : 'wide' }; } });
-        F.say('r2.stuck-0.6', 'r2.wide-0.2', ['הצלחת', 'נתקעה'], { y: 440, s: 92, cs: [null, C.coral] }); F.say('r2.wide+0.1', 'r2.all-1.2', ['המרווח יורד', 'מ-22 ל-1.6'], { y: 440, s: 76, cs: [null, C.coral] }); F.say('r2.all-0.9', 999, ['כל התמונות,', 'דרך האנטנה', 'הקטנה?'], { y: 420, s: 76, cs: [C.sun] });
+        F.say('r2.stuck-0.6', 'r2.wide-0.6', ['הצלחת', 'נתקעה'], { y: 440, s: 92, cs: [null, C.coral] }); F.say('r2.wide-0.3', 'r2.all-1.1', ['המרווח יורד', 'מ-22 ל-1.6'], { y: 440, s: 76, cs: [null, C.coral] }); F.say('r2.all-0.9', 999, ['כל התמונות,', 'דרך האנטנה', 'הקטנה?'], { y: 420, s: 76, cs: [C.sun] });
       } }
     ];
   }
