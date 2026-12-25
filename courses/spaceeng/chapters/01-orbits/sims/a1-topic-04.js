@@ -4,12 +4,10 @@
   /* ---- constants (fact log: plan/01-sources.md) ---- */
   var MU = 398600.4418;           // km^3/s^2, G times the mass of the Earth
   var R_E = 6371;                 // km, mean radius of the Earth
-  var DAY_SID = 86164.0905;       // s, one rotation of the Earth (sidereal day)
   var H_ISS = 420, H_GPS = 20200, H_GEO = 35786;   // km, altitudes above the ground
   var R_GEO = 42164;              // km, geostationary radius: 35,786 km is quoted above the equatorial radius (conventions, section 7)
   var R0 = R_E + H_ISS;           // km, radius of the space station's orbit
   var VC = Math.sqrt(MU / R0);    // km/s, circular speed at 420 km (7.66)
-  var M_STONE = 0.2;              // kg, the stone on the string (illustrative)
   var PUSH_V0 = 5, PUSH_A = 5;    // m/s and m/s^2, start speed and acceleration in the force-angle demo (illustrative)
 
   /* ---- drawing helpers ---- */
@@ -57,7 +55,6 @@
     ctx.save(); ctx.font = F.label; var n = ctx.measureText(label).width; ctx.font = F.num; n += ctx.measureText(widest).width + 14; ctx.restore();
     return Math.max(bw, n);
   }
-  function rOf(hKm) { return hKm === H_GEO ? R_GEO : R_E + hKm; }        // km from the centre of the Earth
   function vCirc(r) { return Math.sqrt(MU / r); }                               // km/s
   function period(r) { return 2 * Math.PI * Math.sqrt(r * r * r / MU); }        // s
   /* a period in words: minutes below two hours, hours and minutes above, days above two days */
@@ -79,53 +76,6 @@
       s: function (hKm) { return Math.sqrt(Math.max(0, Math.min(hi, hKm) - lo) / (hi - lo)); }
     };
   }
-
-  /* =====================================================================================
-     1. A stone on a string, seen from above. Cut the string: where does the stone go?
-     ===================================================================================== */
-  Campus.sim('t2-string', function (host, api) {
-    var C = api.colors, F = api.fonts, cv = api.canvas(0.64), th = 0.6, cut = null, tc = 0;
-    var v = api.slider({ label: 'מהירות', min: 2, max: 5, step: 0.1, value: 4, unit: 'מ\'/ש', digits: 1 });
-    var r = api.slider({ label: 'אורך החוט', min: 0.6, max: 1.4, step: 0.05, value: 1, unit: 'מ\'', digits: 2 });
-    function doCut() { if (!cut) { cut = { x: r.value * Math.cos(th), y: r.value * Math.sin(th), ux: -Math.sin(th), uy: Math.cos(th), v: v.value }; tc = 0; } }
-    api.button('חתכו את החוט', doCut);
-    api.button('חברו מחדש', function () { cut = null; });
-    var out = api.readout();
-    api.note('מבט מלמעלה: אבן של 200 גרם מחליקה על משטח קרח חלק, קשורה בחוט לנקודה קבועה. אין חיכוך.');
-    api.onState(function (s) { if (s.v != null) v.set(s.v); if (s.r != null) r.set(s.r); if (s.cut === true) doCut(); if (s.cut === false) cut = null; });
-    function kk() { return Math.min(cv.w, cv.h) * 0.42 / 1.4; }
-    var hand = api.grab(cv, [{ r: 20, off: function () { return !!cut; }, at: function () { var k = kk(); return [cv.w / 2 + r.value * Math.cos(th) * k, cv.h / 2 - r.value * Math.sin(th) * k]; },
-      set: function (x, y) { r.set(Math.max(0.6, Math.min(1.4, Math.round(Math.hypot(x - cv.w / 2, y - cv.h / 2) / kk() * 20) / 20))); } }], { hint: 'גררו את האבן פנימה או החוצה' });
-    function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, xc = w / 2, yc = h / 2, k = Math.min(w, h) * 0.42 / 1.4, a = v.value * v.value / r.value, x, y, ux, uy;
-      ctx.clearRect(0, 0, w, h);
-      ring(ctx, xc, yc, r.value * k, C.line, 1.5, [4, 5]);
-      dot(ctx, xc, yc, 4, C.muted);
-      if (!cut) {
-        x = r.value * Math.cos(th); y = r.value * Math.sin(th); ux = -Math.sin(th); uy = Math.cos(th);
-        var sx = xc + x * k, sy = yc - y * k;
-        line(ctx, xc, yc, sx, sy, C.text, 2);
-        arrow(ctx, sx, sy, sx - x / r.value * a * 2, sy + y / r.value * a * 2, C.d, 3.5);
-        arrow(ctx, sx, sy, sx + ux * v.value * 14, sy - uy * v.value * 14, C.b, 3.5);
-        text(ctx, 'v', sx + ux * (v.value * 14 + 12), sy - uy * (v.value * 14 + 12), C.b, F.sym);
-        if (a * 2 > 16) text(ctx, 'a', sx - x / r.value * a - ux * 12, sy + y / r.value * a + uy * 12, C.d, F.sym);
-        dot(ctx, sx, sy, 8, C.you); hand.paint(ctx);
-        out.set('האבן נעה ב-<b>' + v.value.toFixed(1) + ' מ\'/ש</b> במעגל שהרדיוס שלו <b>' + r.value.toFixed(2) + ' מ\'</b>. התאוצה שלה פונה אל המרכז וגודלה <b>' + a.toFixed(1) +
-          ' מ\'/ש²</b>. כדי לתת אותה, החוט מושך את האבן בכוח של <b>' + (M_STONE * a).toFixed(1) + ' N</b>.');
-      } else {
-        var cx0 = xc + cut.x * k, cy0 = yc - cut.y * k, px = cut.x + cut.ux * cut.v * tc, py = cut.y + cut.uy * cut.v * tc, sx2 = xc + px * k, sy2 = yc - py * k;
-        line(ctx, cx0, cy0, sx2, sy2, C.you + '88', 2, [5, 5]);
-        line(ctx, xc, yc, xc + cut.x * k * 0.45, yc - cut.y * k * 0.45, C.muted, 2);
-        line(ctx, cx0 - 5, cy0 - 5, cx0 + 5, cy0 + 5, C.bad, 2); line(ctx, cx0 - 5, cy0 + 5, cx0 + 5, cy0 - 5, C.bad, 2);
-        arrow(ctx, sx2, sy2, sx2 + cut.ux * cut.v * 14, sy2 - cut.uy * cut.v * 14, C.b, 3.5);
-        dot(ctx, sx2, sy2, 8, C.you);
-        out.set('החוט נחתך, ושום כוח לא פועל עוד על האבן. היא ממשיכה בקו ישר לאורך המשיק, במהירות קבועה של <b>' + cut.v.toFixed(1) + ' מ\'/ש</b>. היא לא נזרקת החוצה מהמרכז, ולא ממשיכה להסתובב.');
-        if (Math.abs(sx2 - xc) > w / 2 + 30 || Math.abs(sy2 - yc) > h / 2 + 30) { if (tc > 0 && !cut.gone) cut.gone = tc; if (tc - cut.gone > 1.2) cut = null; }
-      }
-    }
-    api.onDraw(draw);
-    api.loop(function (dt) { dt = Math.min(dt, 0.05); if (cut) tc += dt; else th += v.value / r.value * dt; draw(); });
-  });
 
   /* =====================================================================================
      2. The angle between force and velocity: 90 degrees turns, anything else also changes the speed.

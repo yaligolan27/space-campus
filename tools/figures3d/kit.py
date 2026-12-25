@@ -33,6 +33,23 @@ def mat(name, color=(0.8, 0.8, 0.8), rough=0.5, metal=0.0, coat=0.0, **kw):
     for k, v in kw.items(): p.inputs[k.replace('_', ' ')].default_value = v
     return m
 
+def surface(name, folder, size=1.0, tint=None, rough=None, metal=0.0, bump=0.4):
+    """a photographed surface of Poly Haven, laid on every body as if it were cut from one big piece; size = metres of one tile"""
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; p = nt.nodes['Principled BSDF']; p.inputs['Metallic'].default_value = metal
+    tc = nt.nodes.new('ShaderNodeTexCoord'); e = bpy.data.objects.get('world0') or bpy.data.objects.new('world0', None); tc.object = e; mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = [1 / size] * 3; nt.links.new(tc.outputs['Object'], mp.inputs['Vector'])
+    def img(f, plain=True):
+        t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(f'{AS}{folder}/{f}.jpg'); t.projection = 'BOX'; t.projection_blend = 0.1; nt.links.new(mp.outputs['Vector'], t.inputs['Vector'])
+        if plain: t.image.colorspace_settings.name = 'Non-Color'
+        return t.outputs['Color']
+    c = img('color', False)
+    if tint:
+        mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1; mx.inputs[7].default_value = (*tint, 1); nt.links.new(c, mx.inputs[6]); c = mx.outputs[2]
+    nt.links.new(c, p.inputs['Base Color'])
+    if rough is None: nt.links.new(img('rough'), p.inputs['Roughness'])
+    else: p.inputs['Roughness'].default_value = rough
+    b = nt.nodes.new('ShaderNodeBump'); b.inputs['Strength'].default_value = bump; b.inputs['Distance'].default_value = 0.02; nt.links.new(img('height'), b.inputs['Height']); nt.links.new(b.outputs[0], p.inputs['Normal'])
+    return m
+
 def lathe(name, pts, m=None, n=96, smooth=True, bevel=None):
     """a profile of (radius, height) turned about z"""
     vs, fs = [], []

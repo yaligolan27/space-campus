@@ -1,7 +1,8 @@
 """Bodies and places cut out of real photographs of NASA (public domain). The photographs are not in the repository: download them into FIG_IN (names and addresses in README.md).
 python3 -I photos.py places <share>    the places behind the case: writes weigh-<place>.png, with the case of case.py laid over each
 python3 -I photos.py drift             the suit, the bag, the wall of the station, the edge of the Earth
-python3 -I photos.py chamber           the wall of the vacuum chamber"""
+python3 -I photos.py chamber           the wall of the vacuum chamber
+python3 -I photos.py field             the night field behind the mast of tower.py"""
 import math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
@@ -54,8 +55,16 @@ def drift():
     a = a.rotate(90, expand=True); f = a.width / 596; c = a.crop((int(40 * f), int(20 * f), int(420 * f), int(330 * f))).rotate(9.6, Image.BICUBIC, center=(int(240 * f), int(155 * f))).crop((566, 170, 850, 1040))      # turned so that the edge of the wall stands upright
     m = np.asarray(solid(c, 58, (100, 400), grow=1)).copy(); m[:, :200] = 255; m[:, 262:] = 0; b = c.convert('RGBA'); b.putalpha(Image.fromarray(m)); b.crop((0, 0, Image.fromarray(m).getbbox()[2], c.height)).save(OUT + 'drift-wall.png')
 
+def field(ppm=12, x0=-14, x1=72, z0=-22, z1=80, far=120.0, eye=1.7, u0=0.105):
+    """what stands behind a mast `far` metres away: ppm pixels for a metre at the mast, x and z in metres from its foot"""
+    a = Image.open(IN + 'kloppenheim_02.jpg').convert('RGB'); w, h = a.size; px = np.asarray(a); W, H = int((x1 - x0) * ppm), int((z1 - z0) * ppm)
+    x, z = np.meshgrid(x0 + (np.arange(W) + 0.5) / ppm - (x0 + x1) / 2, z1 - (np.arange(H) + 0.5) / ppm); az = np.arctan2(x, far); el = np.arctan2(z - eye, np.hypot(x, far))
+    sx = ((u0 + az / (2 * math.pi)) % 1) * w - 0.5; sy = (0.5 - el / math.pi) * h - 0.5; i = np.floor(sx).astype(int); j = np.floor(sy).astype(int); fx = (sx - i)[..., None].astype(np.float32); fy = (sy - j)[..., None].astype(np.float32)
+    at = lambda i, j: px[np.clip(j, 0, h - 1), i % w].astype(np.float32); q = (at(i, j) * (1 - fx) + at(i + 1, j) * fx) * (1 - fy) + (at(i, j + 1) * (1 - fx) + at(i + 1, j + 1) * fx) * fy
+    Image.fromarray((q * np.array([0.50, 0.54, 0.62])).clip(0, 255).astype(np.uint8)).save(OUT + 'fall-field.png')      # darker, so that the balls and the words stand out
+
 def chamber():
     a = Image.open(IN + 'GRC-1969-C-02599.jpg').convert('RGB'); w, h = a.size; a = a.crop((int(0.42 * w), int(0.05 * h), int(0.80 * w), int(0.52 * h))).filter(ImageFilter.GaussianBlur(1.3))      # a little out of focus and darker, so that what falls before it stands out
     Image.fromarray(np.clip(np.asarray(a).astype(np.float32) * 0.82 * np.array([0.94, 1.0, 1.10]), 0, 255).astype(np.uint8)).save(OUT + 'chamber.png')
 
-if __name__ == '__main__': {'places': lambda: places(float(sys.argv[2])), 'drift': drift, 'chamber': chamber}[sys.argv[1]]()
+if __name__ == '__main__': {'places': lambda: places(float(sys.argv[2])), 'drift': drift, 'chamber': chamber, 'field': field}[sys.argv[1]]()
