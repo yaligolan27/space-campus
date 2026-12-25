@@ -135,11 +135,11 @@
     g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.REPEAT); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
     var a = g.getExtension('EXT_texture_filter_anisotropic'); if (a) g.texParameterf(g.TEXTURE_2D, a.TEXTURE_MAX_ANISOTROPY_EXT, 8); G.tex[name] = t; }
   var pics = {}, waiting = [];
-  function pot(im) { var c = document.createElement('canvas'), w = im.width >= 4096 ? 4096 : 2048; c.width = w; c.height = w / 2; c.getContext('2d').drawImage(im, 0, 0, w, w / 2); return c; }
+  function pot(im) { var c, w = im.width >= 4096 ? 4096 : 2048; if (im.width === w && im.height === w / 2) return im; c = document.createElement('canvas'); c.width = w; c.height = w / 2; c.getContext('2d').drawImage(im, 0, 0, w, w / 2); return c; }      /* the size that a texture needs: the photographs have it already */
   function pictures() {
     [['day', (window.innerWidth || 0) > 900 && Math.min(screen.width, screen.height) > 620 ? 'day.webp' : 'day-m.webp'], ['cloud', 'cloud.webp']].forEach(function (q) {
       if (pics[q[0]]) { set(q[0], pics[q[0]]); return; }
-      var im = new Image(); im.onload = function () { pics[q[0]] = pot(im); set(q[0], pics[q[0]]); if (pics.day && pics.cloud) { S.ready = true; waiting.forEach(function (f) { f(); }); } }; im.src = dir + q[1];
+      Campus.picture(dir + q[1], function (im) { pics[q[0]] = pot(im); set(q[0], pics[q[0]]); if (pics.day && pics.cloud) { S.ready = true; waiting.forEach(function (f) { f(); }); } });
     });
   }
   S.photos = function (d) { dir = d; if (G) pictures(); Object.keys(shots).forEach(fetchShot); };

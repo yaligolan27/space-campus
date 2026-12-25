@@ -49,7 +49,10 @@
     if (!ctx) return P;
     ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.025)'; ctx.fillRect(x0, y0, x1 - x0, y1 - y0); ctx.restore();
     (o.xt || []).forEach(function (v) { var X = P.X(v); K.line(ctx, X, y0, X, y1, 'rgba(255,255,255,0.07)', 1); K.text(ctx, o.fx ? o.fx(v) : K.fmt(v), X, y1 + 12, C.muted, K.NUMS); });
-    (o.yt || []).forEach(function (v) { var Y = P.Y(v); K.line(ctx, x0, Y, x1, Y, 'rgba(255,255,255,0.07)', 1); K.text(ctx, o.fy ? o.fy(v) : K.fmt(v), x0 - 7, Y, C.muted, K.NUMS, 'right'); });
+    /* on a low graph a number that has no room beside its neighbours is left out: the ends come first */
+    var put = [], yt = (o.yt || []).slice(); yt.unshift(yt.pop()); yt.forEach(function (v) {
+      if (v == null) return; var Y = P.Y(v); K.line(ctx, x0, Y, x1, Y, 'rgba(255,255,255,0.07)', 1); if (put.some(function (q) { return Math.abs(q - Y) < 12; })) return;
+      put.push(Y); K.text(ctx, o.fy ? o.fy(v) : K.fmt(v), x0 - 7, Y, C.muted, K.NUMS, 'right'); });
     K.line(ctx, x0, y1, x1, y1, C.muted, 1);
     if (o.xn) K.text(ctx, o.xn, (x0 + x1) / 2, y1 + 28, C.muted, K.SMALL, 'center', true);
     if (o.yn) K.text(ctx, o.yn, x1, y0 - 13, C.muted, K.SMALL, 'right', true);

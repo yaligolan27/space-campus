@@ -3458,35 +3458,45 @@ window.Campus = (function () {
      earth function: Campus.earth(ctx, cx, cy, R, view) draws the ball and answers true, or answers false. view: { lat0, lon0 } in
      degrees, the point of the Earth that faces the viewer; without it, the side with Israel. Campus.earthMap does the same for
      the whole world as a flat map. The light is even, with no day and night: a figure about the Sun draws its own shadow. */
-  var GLOBE = null;
+  var GLOBE = null, from = '', sent = false;
   function sheet(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
-  function photos(dir) {
-    var day = new Image(), cloud = new Image(), left = 2;
-    function got() {
-      if (--left) return;
-      try {
-        var W = 2048, H = 1024, a = sheet(W, H), x = a.getContext('2d', { willReadFrequently: true }), levels = [], m = sheet(W, H), y = m.getContext('2d');
-        y.drawImage(day, 0, 0, W, H); y.fillStyle = 'rgba(4,8,20,.46)'; y.fillRect(0, 0, W, H);
-        var ice = y.createLinearGradient(0, H * 0.8, 0, H * 0.88); ice.addColorStop(0, 'rgba(6,14,36,0)'); ice.addColorStop(1, 'rgba(6,14,36,.62)');      /* the white of Antarctica would hide the lines and the words on the map */
-        y.fillStyle = ice; y.fillRect(0, H * 0.8, W, H * 0.2);
-        x.drawImage(day, 0, 0, W, H); x.globalCompositeOperation = 'screen'; x.globalAlpha = 0.82; x.drawImage(cloud, 0, 0, W, H);
-        for (var w = W; w >= 256; w /= 2) {      /* smaller copies, so that a small ball stays quiet */
-          var c = w === W ? a : sheet(w, w / 2), z = c.getContext('2d', { willReadFrequently: true });
-          if (w !== W) { z.imageSmoothingQuality = 'high'; z.drawImage(levels[levels.length - 1].c, 0, 0, w, w / 2); }
-          levels.push({ w: w, c: c, d: z.getImageData(0, 0, w, w / 2).data });
-        }
-        m.ground = 'map';
-        GLOBE = { levels: levels, map: m, tables: [], balls: [] };
-      } catch (e) { return; }
-      allApis.forEach(function (q) { try { q.redraw(); } catch (e) {} });
+  /* A large picture is opened away from the work of the page, where the browser can do that: on a weak phone it would hold the screen */
+  function picture(src, fn) {
+    function plain() { var im = new Image(); im.onload = function () { fn(im); }; im.src = src; }
+    if (!window.fetch || !window.createImageBitmap) { plain(); return; }
+    fetch(src).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return createImageBitmap(b); }).then(fn, plain);
+  }
+  /* dir: the folder of the two photographs. They are sent for when a figure first draws the Earth: most chapters have few of those, or none */
+  function photos(dir) { from = dir; }
+  function send() {
+    var G = { levels: [], tables: [], balls: [] };
+    function got(name) {
+      return function (im) { G[name] = im; if (!G.day || !G.cloud) return; GLOBE = G; allApis.forEach(function (q) { try { q.redraw(); } catch (e) {} }); };
     }
-    day.onload = cloud.onload = got; day.src = dir + 'day-m.webp'; cloud.src = dir + 'cloud.webp';
+    if (sent || !from) return; sent = true;
+    picture(from + 'day-m.webp', got('day')); picture(from + 'cloud.webp', got('cloud'));
+  }
+  /* The photograph for a ball of D pixels: smaller copies, so that a small ball stays quiet, each made when it is first needed */
+  function level(D) {
+    var w = 256, L = GLOBE.levels, i, c, x; while (w < 2048 && w < D * 2.4) w *= 2;
+    for (i = 0; i < L.length; i++) if (L[i].w === w) return L[i];
+    c = sheet(w, w / 2); x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high';
+    x.drawImage(GLOBE.day, 0, 0, w, w / 2); x.globalCompositeOperation = 'screen'; x.globalAlpha = 0.82; x.drawImage(GLOBE.cloud, 0, 0, w, w / 2);
+    L.push({ w: w, d: x.getImageData(0, 0, w, w / 2).data }); return L[L.length - 1];
+  }
+  function flatMap() {
+    var W = 2048, H = 1024, m = GLOBE.map, y, ice; if (m) return m;
+    m = GLOBE.map = sheet(W, H); y = m.getContext('2d');
+    y.drawImage(GLOBE.day, 0, 0, W, H); y.fillStyle = 'rgba(4,8,20,.46)'; y.fillRect(0, 0, W, H);
+    ice = y.createLinearGradient(0, H * 0.8, 0, H * 0.88); ice.addColorStop(0, 'rgba(6,14,36,0)'); ice.addColorStop(1, 'rgba(6,14,36,.62)');      /* the white of Antarctica would hide the lines and the words on the map */
+    y.fillStyle = ice; y.fillRect(0, H * 0.8, W, H * 0.2);
+    m.ground = 'map'; return m;
   }
   /* For every pixel of a ball of D pixels, tilted to lat0: its row in the picture, its longitude from the middle, and its light. */
   function ballTable(D, lat0) {
     var T = GLOBE.tables, i, t;
     for (i = 0; i < T.length; i++) if (T[i].D === D && T[i].lat0 === lat0) return T[i];
-    var L = GLOBE.levels.filter(function (l) { return l.w >= D * 2.4; }).pop() || GLOBE.levels[0], W = L.w, H = W / 2, r = D / 2 - 1, n = 0, max = D * D;
+    var L = level(D), W = L.w, H = W / 2, r = D / 2 - 1, n = 0, max = D * D;
     var at = new Int32Array(max), row = new Int32Array(max), lon = new Int32Array(max), li = new Uint16Array(max), hz = new Uint8Array(max), al = new Uint8Array(max);
     var s0 = Math.sin(lat0 * Math.PI / 180), c0 = Math.cos(lat0 * Math.PI / 180), px, py;
     for (py = 0; py < D; py++) for (px = 0; px < D; px++) {
@@ -3520,10 +3530,12 @@ window.Campus = (function () {
     return c;
   }
   function earth(ctx, cx, cy, R, view) {
-    if (!GLOBE || !(R >= 13)) return false;      /* smaller than that a photograph is a grey dot */
+    if (!(R >= 13)) return false;      /* smaller than that a photograph is a grey dot */
+    if (!GLOBE) { send(); return false; }
     var dpr = Math.min(window.devicePixelRatio || 1, 2), D = 2 * R * dpr, st = D < 80 ? 4 : 16;
     D = Math.max(24, Math.min(608, Math.ceil(D / st) * st));
-    var v = view || { lat0: 24, lon0: 30 }, c = ball(D, Math.round((v.lat0 || 0) * 10) / 10, Math.round((v.lon0 || 0) * 20) / 20), half = R * D / (D - 2);
+    var v = view || { lat0: 24, lon0: 30 }, c, half = R * D / (D - 2);
+    try { c = ball(D, Math.round((v.lat0 || 0) * 10) / 10, Math.round((v.lon0 || 0) * 20) / 20); } catch (e) { GLOBE = null; return false; }      /* no room for it on this device: the figure keeps its own disc */
     ctx.save();
     if (R > 14) {
       var g = ctx.createRadialGradient(cx, cy, R * 0.985, cx, cy, R * 1.07);
@@ -3553,8 +3565,9 @@ window.Campus = (function () {
     if (cy + r > y1) edge(0, y1, 0, y1 - w, x0, y1 - w, x1 - x0, w);
   }
   function earthMap(ctx, x, y, w, h) {
-    if (!GLOBE) return false;
-    ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(GLOBE.map, x, y, w, h); ctx.restore();
+    if (!GLOBE) { send(); return false; }
+    try { var m = flatMap(); } catch (e) { GLOBE = null; return false; }
+    ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(m, x, y, w, h); ctx.restore();
     return true;
   }
   /* The stage of a lesson: one page holds every simulation of the chapter and shows one of them at a time, in the box that the
@@ -3741,7 +3754,7 @@ window.Campus = (function () {
   return {
     sim: function (id, fn) { simDefs[id] = fn; },
     gloss: function (id, fn) { glossDefs[id] = fn; },
-    start: start, embed: embed, stage: stage, photos: photos, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
+    start: start, embed: embed, stage: stage, photos: photos, picture: picture, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
     boot: boot, renderQuestion: renderQuestion, formOf: formOf, keyText: keyText, graded: graded, serverCall: serverCall, serverTrouble: serverTrouble, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }, view: VIEW ? { name: String(VIEW.name || ''), back: String(VIEW.back || ''), at: VIEW.at || '' } : null,
     study: setStudy
   };
