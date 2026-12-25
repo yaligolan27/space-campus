@@ -760,7 +760,9 @@ if (on('5b', 'every step of every chapter')) {
           $$('[data-show]').forEach((b) => b.click()); all = norm(document.querySelector('.les-col').textContent); count += $$('.les-p').length;
           const words = document.createTreeWalker(document.querySelector('.les-col'), NodeFilter.SHOW_TEXT);
           for (let t = words.nextNode(); t; t = words.nextNode()) {
-            if (!t.parentElement.closest('.sr') && (/\d [א-ת]/.test(t.data) || (/\d·\d/.test(t.data) && !t.parentElement.closest('[dir="ltr"],bdi,math')))) num.push(h.slice(9) + ' ' + /.{0,20}\d[ ·].{0,16}/.exec(t.data)[0]);
+            /* the number of a name belongs to the name ("Landsat 9 מקיף"): the line may end after it, never before it */
+            const own = t.data.replace(/[A-Za-z]{2,}(?:\u00a0|-\u2060)\d+/g, '');
+            if (!t.parentElement.closest('.sr') && (/\d [א-ת]/.test(own) || /[A-Z][A-Za-z]{2,} \d{1,4}(?!\d|[.,]\d)|[A-Za-z]{2}-\d/.test(own) || (/\d·\d/.test(own) && !t.parentElement.closest('[dir="ltr"],bdi,math')))) num.push(h.slice(9) + ' ' + (/.{0,20}\d[ ·].{0,16}/.exec(own) || [own.slice(0, 40)])[0]);
           }
         };
         const kind = (x) => /\bk-([a-z]+)/.exec(x.className)[1];
@@ -800,7 +802,7 @@ if (on('5b', 'every step of every chapter')) {
       });
     }
     check(e.id + ': every line of the text of all ' + steps + ' steps is on the way of the learner (' + screens + ' passages)', steps > 0 && screens > steps && !bad.text.length, bad.text.length + ': ' + bad.text.slice(0, 4).join(' | '));
-    check(e.id + ': no line ends between a number and its word, and a number like 8.6·10⁻¹³ is read from left to right', !bad.num.length, bad.num.length + ': ' + bad.num.slice(0, 6).join(' | '));
+    check(e.id + ': no line ends between a number and its word or between a name and its number, and a number like 8.6·10⁻¹³ is read from left to right', !bad.num.length, bad.num.length + ': ' + bad.num.slice(0, 6).join(' | '));
     check(e.id + ': every topic opens with its question, and says where it is in its chapter', !bad.head.length, bad.head.slice(0, 4).join(' | '));
     check(e.id + ': a topic opens with its film exactly when it has one', !bad.film.length, bad.film.slice(0, 4).join(' | '));
     check(e.id + ': every step says its place and its name, in the text and on its line in the bar', !bad.bar.length, bad.bar.slice(0, 4).join(' | '));
@@ -1183,6 +1185,12 @@ if (on('5e', 'every screen of every chapter, on a phone and in a low window')) {
           const wide = [...b.querySelectorAll('*')].find((x) => { const z = x.getBoundingClientRect(); return z.width > 1 && (z.left < q.left - 2 || z.right > q.right + 2) && !x.closest('.x-scroll,svg,.les-v,.map') && !/auto|scroll/.test(getComputedStyle(x.parentElement).overflowX); });
           if (wide) out.push(k + ' ' + wide.tagName + '.' + wide.className + ' is wider than its column');
         });
+        document.querySelectorAll('.les-in :is(bdi[dir],.fml)').forEach((e) => { const l = [...e.getClientRects()].map((x) => x.top); if (e.textContent.length < 28 && Math.max(...l) - Math.min(...l) > 4) out.push('"' + e.textContent + '" is split between two lines'); });
+        /* a name and its number too: "Sentinel-2", "Landsat 8" */
+        for (const w = document.createTreeWalker(document.querySelector('.les-col'), NodeFilter.SHOW_TEXT); w.nextNode();) for (const m of w.currentNode.data.matchAll(/[A-Za-z]{2}-\u2060?(?:\d|[A-Z]\d*\b)[\w-]*|[A-Z][A-Za-z]{2,}[ \u00a0]\d{1,4}(?!\d|[.,]\d)/g)) {
+          const r = document.createRange(); r.setStart(w.currentNode, m.index); r.setEnd(w.currentNode, m.index + m[0].length);
+          const l = [...r.getClientRects()].map((x) => x.top); if (Math.max(...l) - Math.min(...l) > 4) out.push('"' + m[0] + '" is split between two lines');
+        }
         if (roll.scrollWidth > roll.clientWidth + 1 || document.documentElement.scrollWidth > innerWidth) out.push('scrolls sideways');
         document.querySelectorAll('.les img').forEach((m) => { if (m.complete && !m.naturalWidth) out.push('no picture ' + m.getAttribute('src')); });
         return out;
@@ -1270,6 +1278,15 @@ if (on('5f', 'how a topic is read, and the light mode')) {
     check(w + 'the picture stands under the bar and the words under it, with the thin line of the bar and no list beside them', !!a.sim && !!a.text && a.sim.b <= a.text.t && !a.list && !!a.line && a.light === (m === 'light') && a.day === a.light && a.over <= 0, J(a));
     const b = await pick(p, 'r:article'), c = await pick(p, 'r:full');
     check(w + 'an article and the whole screen too, at the same words', !b.sim && b.own > 0 && !!c.sim && !c.own && b.now === a.now && c.now === a.now && b.over <= 0 && c.over <= 0, J([a.now, b, c]));
+    /* the narrowest phone, a usual one, and one that is held sideways */
+    for (const [width, height] of [[320, 568], [390, 664], [667, 375]]) {
+      await p.setViewportSize({ width, height }); await LS.still(p); if (await p.locator('#lesViews').isHidden()) await p.click('.les-view'); await p.waitForTimeout(400);
+      const q = await p.evaluate(() => {
+        const e = document.querySelector('#lesViews'), b = e.getBoundingClientRect(), away = (x) => { const r = x.getBoundingClientRect(); return r.left < b.left + 4 || r.right > b.right - 4 || r.bottom > b.bottom - 4; };
+        return { sides: [b.left, innerWidth - b.right, innerHeight - b.bottom].map(Math.round), more: e.scrollWidth - e.clientWidth, cut: [...e.querySelectorAll('[data-pick]')].filter((x) => [...x.children].some(away)).map((x) => x.innerText.trim()) };
+      });
+      check(w + 'the panel of the views at ' + width + ' by ' + height + ': every choice stands whole inside it', q.sides.every((x) => x >= 0) && q.more <= 0 && !q.cut.length, J(q));
+    }
     check(w + 'no errors', !v.errors.length, v.errors.join(' | '));
     await v.ctx.close();
   }
@@ -2405,7 +2422,7 @@ if (on('10b', 'the schedule and the attendance')) {
   await lw.page.clock.setFixedTime(new Date('2026-12-19T10:00:00Z'));
   await lw.page.reload();
   await lw.page.waitForSelector('.sc-track', { timeout: 5000 });
-  check('a Saturday: the end of the week that was, not a day of the next one', norm(await text(lw.page, '.sc-track p')) === 'סוף שבוע 1 מתוך 5', await text(lw.page, '.sc-track p'));
+  check('a Saturday: the end of the week that was, not a day of the next one', norm(await text(lw.page, '.sc-track p')) === 'שבוע 1 מתוך 5 הסתיים', await text(lw.page, '.sc-track p'));
   await lw.ctx.close();
 
   /* a course that starts in the middle of a week: its days are counted from the day it starts */

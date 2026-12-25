@@ -58,6 +58,15 @@ ENGINE = ROOT / "engine"
 WARN = []
 
 
+def held(t):
+    """A line of a caption does not end between a number and the word it counts ("240 ואט"), between a name and its number ("Landsat 8",
+    "Sentinel-2"), or inside a word that begins in Hebrew and goes on in English ("ל-GEO"): held() in maslul/app.js, for the captions."""
+    t = re.sub(r"([A-Za-z]{2}-)(?=\d|[A-Z]\d*\b)", "\\1\u2060", t)
+    t = re.sub(r"([A-Z][A-Za-z]{2,}) (?=\d{1,4}(?!\d|[.,]\d))", "\\1\u00a0", t)
+    t = re.sub(r"([A-Za-z]{2}(?:\u00a0|-\u2060)\d+)|(\d) (?=[א-ת])", lambda m: m.group(1) or m.group(2) + "\u00a0", t)
+    return re.sub(r"([א-ת]-)(?=[A-Za-z])", "\\1\u2060", t)
+
+
 def warn(msg):
     WARN.append(msg)
 
@@ -1697,9 +1706,6 @@ def build_sims(out, course, sims_by_slug, asks_by_slug):
         for s in sims_by_slug[slug]:
             if s not in defined:
                 warn(f"{slug}: the text shows simulation '{s}' but no code defines it")
-        # a line of a caption does not end between a number and the word it counts, or inside a word that begins in Hebrew and goes on in
-        # English: held() in maslul/app.js, which does the same for the text of the lesson
-        held = lambda t: re.sub(r"([א-ת]-)(?=[A-Za-z])", "\\1\u2060", re.sub(r"(\d) (?=[א-ת])", "\\1\u00a0", t))
         caps = json.dumps({k: held(v) for k, v in sims_by_slug[slug].items() if v}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
         rooms = sd / "rooms.json"      # the rows of its sheet that every drawing leaves empty (written by tools/e2e_sims.mjs --rooms)
         rooms = json.dumps(json.loads(rooms.read_text(encoding="utf-8")), separators=(",", ":")) if rooms.is_file() else "{}"

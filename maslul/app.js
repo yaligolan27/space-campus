@@ -213,12 +213,14 @@
     });
     return held(h + esc(s.slice(at)));
   }
-  /* as in a printed book, a line does not end between a number and the word it counts ("240 ואט"), between a name and its number ("פרק 2"),
-     inside a word that begins in Hebrew and goes on in English ("ל-GEO"), or inside a name or a range ("Sentinel-1", "3-5") */
+  /* as in a printed book, a line does not end between a number and the word it counts ("240 ואט"), between a name and its number ("פרק 2",
+     "Landsat 8", "Sentinel-2"), inside a range ("3-5") or a word that begins in Hebrew and goes on in English ("ל-GEO"), or inside a short formula
+     of the text of a chapter ("8 × 10⁻¹⁵"). A name in English is looked for only outside the tags: inside them stand the ids of terms ("newton-2") */
   function held(h) {
-    return h.replace(/(\d(?:<[^>]*>)*) (?=(?:<[^>]*>)*[א-ת])|((?:^|[^א-ת])(?:[ובכלמהש]{0,2}(?:פרק|נושא|צעד)|פי|מינוס)) (?=(?:<[^>]*>)*\d)/g, function (s, a, b) { return (a || b) + '\u00a0'; })
-      .replace(/([א-ת]-)(?=(?:<[^>]*>)*\u2068?[A-Za-z])/g, '$1\u2060')
-      .replace(/(<[^>]*>)|([A-Za-z\d]-)(?=\d)/g, function (s, tag, name) { return tag || name + '\u2060'; });
+    return h.replace(/<bdi dir="ltr">(?=(?:<[^>]*>|[^<]){2,27}<\/bdi>)/g, '<bdi dir="ltr" class="fml">')
+      .replace(/<[^>]*>|([A-Za-z]{2}-(?=\d|[A-Z]\d*\b)|[A-Za-z\d]-(?=\d))|([A-Z][A-Za-z]{2,}) (?=\d{1,4}(?!\d|[.,]\d))/g, function (s, a, b) { return a ? a + '\u2060' : b ? b + '\u00a0' : s; })
+      .replace(/[A-Za-z]{2}(?:\u00a0|-\u2060)\d+|(\d[⁻⁰¹²³⁴-⁹]*(?:<[^>]*>)*) (?=(?:<[^>]*>)*[א-ת])|((?:^|[^א-ת])(?:[ובכלמהש]{0,2}(?:פרק|נושא|צעד)|פי|מינוס)) (?=(?:<[^>]*>)*\d)/g, function (s, a, b) { return a || b ? (a || b) + '\u00a0' : s; })
+      .replace(/([א-ת]-)(?=(?:<[^>]*>)*\u2068?[A-Za-z])/g, '$1\u2060');
   }
   function ls(k) {
     if (PEEK) {                                  /* a commander looks at a trainee's record: read from it, never from this browser */
@@ -3427,7 +3429,7 @@
     if (nowI >= c.off) label = 'שבוע ' + (Math.floor(nowI / 5) + 1) + ' מתוך ' + c.weeks + ', יום ' + (nowI - c.off + 1) + ' מתוך ' + total;
     else if (today < SC.b.course.start) label = 'הקורס מתחיל ב' + kLong(SC.b.course.start);
     else if (done >= c.weeks * 5) label = 'הקורס הסתיים';
-    else label = 'סוף שבוע ' + Math.ceil(done / 5) + ' מתוך ' + c.weeks;
+    else label = 'שבוע ' + Math.ceil(done / 5) + ' מתוך ' + c.weeks + ' הסתיים';
     return '<section class="sc-track" aria-label="השבועות של הקורס"><p>' + esc(label) + '</p><div class="tr">' + html + '</div></section>';
   }
   function tone(e) { return 't-' + KIND[e.kind][1]; }
