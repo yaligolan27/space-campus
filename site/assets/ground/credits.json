@@ -56,5 +56,12 @@
   "engine-sl.webp": { "km": "a rocket engine with a short nozzle, for the ground, cut out", "by": "drawn for the course; light: Poly Haven, \"Champagne Castle 1\"", "license": "CC0" },
   "engine-vac.webp": { "km": "the same engine with a huge nozzle, for vacuum, cut out", "by": "drawn for the course; light: Poly Haven, \"Champagne Castle 1\"", "license": "CC0" },
   "tank-engine.webp": { "km": "a round tank of glass on a small satellite engine, cut out", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" },
-  "launcher-parts.webp": { "km": "the parts of a launcher side by side: closed and opened body, ends of the tanks, engines, nose, satellite, launch mount, cut out", "by": "drawn for the course; light: Poly Haven, \"Champagne Castle 1\"", "license": "CC0" }
+  "launcher-parts.webp": { "km": "the parts of a launcher side by side: closed and opened body, ends of the tanks, engines, nose, satellite, launch mount, cut out", "by": "drawn for the course; light: Poly Haven, \"Champagne Castle 1\"", "license": "CC0" },
+  "engine-gas.webp": { "km": "an astronaut flies without a tether; the backpack moves by jets of nitrogen, STS-41B", "by": "NASA, s84-27017, 1984-02-07", "license": "public domain" },
+  "engine-solid.webp": { "km": "the test of a solid motor of the Space Shuttle (QM-8), which lies on its side", "by": "NASA, 8903737, 1989-01-20", "license": "public domain" },
+  "engine-nuclear.webp": { "km": "a nozzle for the nuclear rocket engine Kiwi B-1-B is made, Lewis Research Center", "by": "NASA, GRC-1964-C-69680, 1964", "license": "public domain" },
+  "engine-mono.webp": { "km": "a small satellite engine cut open: hydrazine meets grains of a catalyst", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" },
+  "engine-coil.webp": { "km": "the same engine with a hot coil that heats the gas", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" },
+  "engine-arc.webp": { "km": "the same engine with an electric arc in its throat", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" },
+  "solid-motor.webp": { "km": "a solid motor cut across: its case with the bolts, and its propellant, cut out", "by": "drawn for the course; light: Poly Haven, \"Champagne Castle 1\"", "license": "CC0" }
 }

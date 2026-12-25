@@ -4,7 +4,7 @@ python3 -I photos.py drift             the suit, the bag, the wall of the statio
 python3 -I photos.py chamber           the wall of the vacuum chamber
 python3 -I photos.py field             the night field behind the mast of tower.py
 python3 -I photos.py edge              black space above the edge of the Earth, behind the platform of cart.py
-python3 -I photos.py engines           six real engines at work: engine-<name>
+python3 -I photos.py engines           nine real engines, most of them at work: engine-<name>
 python3 -I photos.py sky               the sky low above the ground, behind an engine that fires: sky-low"""
 import io, math, os, sys
 import numpy as np
@@ -78,7 +78,8 @@ def edge():
     srgb(a, colours).save(OUT + 'cart-edge.png')
 
 ENGINES = {'f1': ('6527705', (90, 90, 2910, 2205), 1), 'rs25': ('SSC-20240229-s00310', (390, 0, 1650, 965), 1), 'orion': ('art001e001683', (0, 560, 2500, 2460), 1),      # name: the photograph, the part of it, how much lighter
-           'draco': ('iss073e0814070', (1500, 3050, 4700, 5450), 1.5), 'hall': ('PIA23879', (0, 620, 3024, 2900), 1), 'ion': ('PIA04247', (560, 330, 1870, 1330), 1)}
+           'draco': ('iss073e0814070', (1500, 3050, 4700, 5450), 1.5), 'hall': ('PIA23879', (0, 620, 3024, 2900), 1), 'ion': ('PIA04247', (560, 330, 1870, 1330), 1),
+           'gas': ('s84-27017', (0, 40, 1905, 1469), 1), 'solid': ('8903737', (0, 200, 1534, 1350), 1), 'nuclear': ('GRC-1964-C-69680', (0, 0, 2048, 1536), 1)}
 def engines():
     for n, (f, box, light) in ENGINES.items():
         a = Image.open(IN + f + '.jpg'); colours = a.info.get('icc_profile'); a = a.convert('RGB').crop(box); a = srgb(a.resize((960, round(960 * a.height / a.width)), Image.LANCZOS), colours)
