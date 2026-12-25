@@ -9,8 +9,6 @@
   var H_ISS = 420, H_GPS = 20200, H_GEO = 35786;   // km, altitudes above the ground
   var R_GEO = 42164;              // km, geostationary radius: 35,786 km is quoted above the equatorial radius (conventions, section 7)
   var W_GROUND = 785;             // N, weight of an 80 kg person on the ground (as in topic 2)
-  var DROP_H = 5;                 // m, height of the drop in the hammer and feather experiment
-  var FEATHER_VT = 1;             // m/s, terminal speed of the feather in air (illustrative estimate)
   var TOWER_H = 20;               // m, height of the tower in the horizontal throw
   var M_LIFT = 80;                // kg, the person in the elevator (same person as in topic 2)
   var V_MAX = 8;                  // km/s, fastest shot of Newton's cannon in this simulation
@@ -75,94 +73,6 @@
     ctx.beginPath(); ctx.moveTo(x - hgt * 0.07, neck + hgt * 0.07); ctx.lineTo(x - hgt * 0.14, hip - hgt * 0.02); ctx.moveTo(x + hgt * 0.07, neck + hgt * 0.07); ctx.lineTo(x + hgt * 0.14, hip - hgt * 0.02); ctx.stroke();
     ctx.restore();
   }
-  /* a hammer and a feather, lowest point at (x, y) */
-  function hammer(ctx, x, y, color) { box(ctx, x - 2.5, y - 26, 5, 26, 2, color, null); box(ctx, x - 11, y - 30, 22, 10, 3, color, null); }
-  function feather(ctx, x, y, color) {
-    ctx.save(); ctx.fillStyle = color + 'aa'; ctx.strokeStyle = color; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.ellipse(x, y - 16, 6, 13, 0.25, 0, 7); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(x - 4, y); ctx.lineTo(x + 4, y - 29); ctx.stroke(); ctx.restore();
-  }
-
-  /* =====================================================================================
-     1. The hammer and the feather: with air and without it.
-     ===================================================================================== */
-  Campus.sim('t1-drop', function (host, api) {
-    var C = api.colors, F = api.fonts, cv = api.canvas(0.62), t = 0, vac = false;
-    var T_H = Math.sqrt(2 * DROP_H / G0);                                              // hammer: 1.01 s
-    var T_F = (DROP_H + FEATHER_VT * FEATHER_VT / G0 * Math.LN2) / FEATHER_VT;        // feather in air: 5.07 s
-    var tg = api.toggle({ label: 'בלי אוויר', value: false, onChange: function (v) { vac = v; t = 0; } });
-    api.button('שחררו שוב', function () { t = 0; });
-    var out = api.readout();
-    api.note('גובה הנפילה 5 מ\'. סימון כל 0.2 שניות. התנגדות האוויר על הפטיש זניחה ולא מחושבת. לנוצה נקבעה מהירות סופית של 1 מ\'/ש, הערכה לצורך ההמחשה.');
-    api.onState(function (s) { if (s.vac != null) tg.set(!!s.vac); });
-    function fallH(time) { return Math.min(DROP_H, 0.5 * G0 * time * time); }
-    function fallF(time) {
-      if (vac) return fallH(time);
-      return Math.min(DROP_H, FEATHER_VT * FEATHER_VT / G0 * Math.log(Math.cosh(G0 * time / FEATHER_VT)));
-    }
-    function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, yTop = Math.max(h * 0.16, 52), yG = h * 0.9, kk = (yG - yTop) / DROP_H, i, y;
-      var xh = w * 0.4, xf = w * 0.62, rx = Math.max(46, w * 0.14);
-      ctx.clearRect(0, 0, w, h);
-      line(ctx, 16, yG, w - 16, yG, C.muted, 2);
-      line(ctx, rx, yTop, rx, yG, C.muted, 1.5);
-      for (i = 0; i <= DROP_H; i++) { y = yG - i * kk; line(ctx, rx - 6, y, rx, y, C.muted, 1.5); text(ctx, String(i), rx - 18, y, C.muted, F.num); }
-      text(ctx, 'מטרים', rx + 8, yTop - 22, C.muted, F.label, 'right', true);
-      text(ctx, vac ? 'בלי אוויר' : 'עם אוויר', w - 20, yTop - 22, vac ? C.c : C.muted, F.label, 'right', true);
-      /* strobe marks */
-      for (i = 0; i * 0.2 <= t; i++) {
-        if (i * 0.2 <= T_H) dot(ctx, xh, yTop + fallH(i * 0.2) * kk - 15, 3, C.a + '77');
-        if (i * 0.2 <= (vac ? T_H : T_F)) dot(ctx, xf, yTop + fallF(i * 0.2) * kk - 15, 3, C.you + '77');
-      }
-      var yh = yTop + fallH(t) * kk, yf = yTop + fallF(t) * kk;
-      hammer(ctx, xh, yh, C.a); feather(ctx, xf, yf, C.you);
-      /* acceleration of each object right now */
-      var aH = t < T_H ? G0 : 0, u = G0 * t / FEATHER_VT;
-      var aF = vac ? aH : (t < T_F ? G0 / Math.pow(Math.cosh(Math.min(u, 20)), 2) : 0);
-      if (aH > 0) { arrow(ctx, xh - 26, yh - 30, xh - 26, yh - 30 + 34, C.d, 3.5); text(ctx, 'a', xh - 40, yh - 14, C.d, F.sym); }
-      if (aF / G0 * 34 > 2) { arrow(ctx, xf + 26, yf - 30, xf + 26, yf - 30 + aF / G0 * 34, C.d, 3.5); text(ctx, 'a', xf + 40, yf - 14, C.d, F.sym); }
-      if (vac) out.set('בלי אוויר הפטיש והנוצה נופלים צמודים ופוגעים בקרקע באותו רגע: אחרי <b>' + T_H.toFixed(2) + ' ש\'</b>, במהירות <b>' + (G0 * T_H).toFixed(1) + ' מ\'/ש</b>. התאוצה של שניהם זהה לאורך כל הדרך: <b>9.81 מ\'/ש²</b>.');
-      else out.set('עם אוויר הפטיש פוגע בקרקע אחרי <b>' + T_H.toFixed(2) + ' ש\'</b>. הנוצה מפסיקה להאיץ כמעט מיד, צונחת במהירות קבועה ומגיעה רק אחרי <b>' + T_F.toFixed(1) + ' ש\'</b>. מה שמעכב אותה הוא האוויר, לא המסה הקטנה.');
-    }
-    api.onDraw(draw);
-    api.loop(function (dt) { t += dt; if (t > (vac ? T_H : T_F) + 1.6) t = 0; draw(); });
-  });
-
-  /* =====================================================================================
-     2. The law of gravitation: two satellites, their masses and the distance between them.
-     ===================================================================================== */
-  Campus.sim('t1-inverse-square', function (host, api) {
-    var C = api.colors, F = api.fonts, cv = api.canvas(0.42);
-    var m1 = api.slider({ label: 'מסה 1', min: 1, max: 3, step: 0.5, value: 1, unit: 'טון', digits: 1 });
-    var m2 = api.slider({ label: 'מסה 2', min: 1, max: 3, step: 0.5, value: 1, unit: 'טון', digits: 1 });
-    var d = api.slider({ label: 'מרחק', min: 10, max: 30, step: 1, value: 10, unit: 'מ\'', digits: 0 });
-    var out = api.readout();
-    api.note('אורך החצים יחסי לגודל הכוח. המרחק נמדד בין מרכזי הלוויינים. לא בקנה מידה: הלוויינים מצוירים גדולים מכפי שהם.');
-    api.onState(function (s) { if (s.m1 != null) m1.set(s.m1); if (s.m2 != null) m2.set(s.m2); if (s.d != null) d.set(s.d); });
-    function spread(x, side) { var k = cv.w * 0.6 / 30; d.set(Math.max(10, Math.min(30, Math.round(2 * side * (x - cv.w / 2) / k)))); }
-    var hand = api.grab(cv, [
-      { r: 24, color: C.a, at: function () { return [cv.w / 2 - d.value * cv.w * 0.01, cv.h * 0.5]; }, set: function (x) { spread(x, -1); } },
-      { r: 24, color: C.you, at: function () { return [cv.w / 2 + d.value * cv.w * 0.01, cv.h * 0.5]; }, set: function (x) { spread(x, 1); } }
-    ], { hint: 'גררו לוויין כדי לשנות את המרחק' });
-    api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, y = h * 0.5, k = w * 0.6 / 30, xa = w / 2 - d.value * k / 2, xb = w / 2 + d.value * k / 2;
-      var f = G * m1.value * 1000 * m2.value * 1000 / (d.value * d.value), f0 = G * 1e6 / 100, L = f / f0 * w * 0.055;
-      var sa = 13 * Math.pow(m1.value, 1 / 3), sb = 13 * Math.pow(m2.value, 1 / 3);
-      ctx.clearRect(0, 0, w, h);
-      line(ctx, xa, y, xb, y, C.line, 1.5, [4, 5]);
-      box(ctx, xa - sa, y - sa, 2 * sa, 2 * sa, 4, C.a, null); box(ctx, xb - sb, y - sb, 2 * sb, 2 * sb, 4, C.you, null);
-      hand.paint(ctx);
-      arrow(ctx, xa, y - sa - 14, xa + L, y - sa - 14, C.e, 4); text(ctx, 'F', xa - 12, y - sa - 15, C.e, F.sym);
-      arrow(ctx, xb, y + sb + 14, xb - L, y + sb + 14, C.e, 4); text(ctx, 'F', xb + 12, y + sb + 13, C.e, F.sym);
-      /* the distance */
-      var yd = Math.min(h - 26, y + Math.max(sa, sb) + 44);
-      line(ctx, xa, yd - 6, xa, yd + 6, C.muted, 1.5); line(ctx, xb, yd - 6, xb, yd + 6, C.muted, 1.5); line(ctx, xa, yd, xb, yd, C.muted, 1.5);
-      text(ctx, d.value.toFixed(0) + ' m', (xa + xb) / 2, yd + 14, C.muted, F.num);
-      var ratio = f / f0, rs = ratio >= 0.995 ? fmt(ratio, ratio % 1 < 0.005 || ratio % 1 > 0.995 ? 0 : 2) : ratio.toFixed(2);
-      out.set('כל לוויין מושך את האחר בכוח של <b>' + (f * 1e6).toFixed(2) + ' מיליוניות ניוטון</b>. שני החצים שווים תמיד, גם כשהמסות שונות. ' +
-        (Math.abs(ratio - 1) < 0.005 ? 'זו נקודת ההתחלה: טון, טון ו-10 מטרים.' : 'זה <b>פי ' + rs + '</b> מהכוח בנקודת ההתחלה (טון, טון ו-10 מטרים).'));
-    });
-  });
 
   /* =====================================================================================
      3. How strong is gravity at a satellite's height? Everything is drawn to scale.

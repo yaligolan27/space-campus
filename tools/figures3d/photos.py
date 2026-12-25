@@ -1,0 +1,61 @@
+"""Bodies and places cut out of real photographs of NASA (public domain). The photographs are not in the repository: download them into FIG_IN (names and addresses in README.md).
+python3 -I photos.py places <share>    the places behind the case: writes weigh-<place>.png, with the case of case.py laid over each
+python3 -I photos.py drift             the suit, the bag, the wall of the station, the edge of the Earth
+python3 -I photos.py chamber           the wall of the vacuum chamber"""
+import math, os, sys
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
+IN = os.path.join(os.environ.get('FIG_IN', '/tmp/figures/in'), ''); OUT = os.path.join(os.environ.get('FIG_OUT', '/tmp/figures/out'), '')
+
+# ---------------------------------------------------------------- places: 1300 x 1000, the horizon at 0.36 of the height, like the camera of case.py
+def places(k):
+    W, H, HZ = int(1300 * k), int(1000 * k), 0.36
+
+    def panorama(f, u0, wide):
+        """a flat picture out of a photograph of the whole round (equirectangular); u0 = where its middle stands, 0 to 1"""
+        a = Image.open(f).convert('RGB'); w, h = a.size; F = (W / 2) / math.tan(math.radians(wide) / 2); px = np.asarray(a)
+        x, y = np.meshgrid(np.arange(W) + 0.5 - W / 2, HZ * H - np.arange(H) - 0.5); az = np.arctan2(x, F); el = np.arctan2(y, np.hypot(x, F))
+        sx = ((u0 + az / (2 * math.pi)) % 1) * w - 0.5; sy = (0.5 - el / math.pi) * h - 0.5
+        x0 = np.floor(sx).astype(int); y0 = np.floor(sy).astype(int); fx = (sx - x0)[..., None].astype(np.float32); fy = (sy - y0)[..., None].astype(np.float32)
+        at = lambda i, j: px[np.clip(j, 0, h - 1), i % w].astype(np.float32)
+        q = (at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx) * (1 - fy) + (at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx) * fy
+        return Image.fromarray(q.clip(0, 255).astype(np.uint8))
+
+    def crop(f, box): return Image.open(f).convert('RGB').crop(box).resize((W, H), Image.LANCZOS)
+
+    def studio():
+        y = np.linspace(0, 1, H)[:, None]; x = np.linspace(-1, 1, W)[None, :]
+        wall = 0.20 + 0.10 * np.clip(y / 0.6, 0, 1); floor = 0.33 - 0.10 * np.clip((y - 0.6) / 0.4, 0, 1); m = np.clip((y - 0.52) / 0.16, 0, 1); m = m * m * (3 - 2 * m)
+        v = (wall * (1 - m) + floor * m) * (1 - 0.35 * x ** 2) * np.ones((H, W))
+        return Image.fromarray((v[..., None] * np.array([0.62, 0.80, 1.08]) * 255).clip(0, 255).astype(np.uint8))
+
+    back = {'earth': lambda: panorama(IN + 'champagne_castle_1.jpg', 0.44, 50), 'moon': lambda: crop(IN + 'as15-87-11849.jpg', (380, 150, 3980, 2919)),
+            'mars': lambda: crop(IN + 'PIA17760.jpg', (420, 0, 2190, 1362)), 'lab': studio}
+    for n, make in back.items():
+        case = Image.open(OUT + 'case-' + n + '.png').convert('RGBA').resize((W, H), Image.LANCZOS); b = make(); b.paste(case, (0, 0), case); b.save(OUT + 'weigh-' + n + '.png'); print(n, b.size)
+
+# ---------------------------------------------------------------- bodies against the black of space
+def solid(a, low, near, grow=1, close=3, soft=0.9):
+    """the mask of the body that the point `near` belongs to; dark places inside it stay solid"""
+    g = np.asarray(a.convert('RGB')).max(2); m = Image.fromarray(((g > low) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(2 * close + 1)).filter(ImageFilter.MinFilter(2 * close + 1))
+    ImageDraw.floodfill(m, near, 77); only = Image.fromarray(((np.asarray(m) == 77) * 255).astype(np.uint8))
+    e = ImageOps.expand(only, 1, 0); ImageDraw.floodfill(e, (0, 0), 128); full = Image.fromarray(((np.asarray(e.crop((1, 1, e.width - 1, e.height - 1))) != 128) * 255).astype(np.uint8))
+    return (full.filter(ImageFilter.MinFilter(2 * grow + 1)) if grow else full).filter(ImageFilter.GaussianBlur(soft))
+
+def held(a, m):
+    b = a.convert('RGBA'); b.putalpha(m); return b.crop(m.point(lambda v: 255 if v > 12 else 0).getbbox())
+
+def drift():
+    a = Image.open(IN + 'iss012e16907.jpg').convert('RGB').crop((1610, 700, 1810, 1110)); ImageOps.flip(held(a, solid(a, 46, (95, 200)))).save(OUT + 'drift-suit.png')      # its feet are up in the photograph
+    a = Image.open(IN + 's126e008146.jpg').convert('RGB'); x, y = int(0.46 * a.width) - 70, int(0.46 * a.height) - 30; a = a.crop((x, y, x + 300, y + 215))
+    held(a, solid(a, 92, (170, 100), grow=0, close=2, soft=0.7)).save(OUT + 'drift-bag.png')
+    a = Image.open(IN + 'iss017e009056.jpg').convert('RGB'); e = a.crop((1150, 1560, 3032, 2008)); e = e.resize((1600, round(e.height * 1600 / e.width)), Image.LANCZOS)
+    v = np.clip(np.arange(e.height) / (e.height * 0.45), 0, 1)[:, None] * np.ones((1, e.width)); e = e.convert('RGBA'); e.putalpha(Image.fromarray((v * v * (3 - 2 * v) * 255).astype(np.uint8))); e.save(OUT + 'drift-earth.png')
+    a = a.rotate(90, expand=True); f = a.width / 596; c = a.crop((int(40 * f), int(20 * f), int(420 * f), int(330 * f))).rotate(9.6, Image.BICUBIC, center=(int(240 * f), int(155 * f))).crop((566, 170, 850, 1040))      # turned so that the edge of the wall stands upright
+    m = np.asarray(solid(c, 58, (100, 400), grow=1)).copy(); m[:, :200] = 255; m[:, 262:] = 0; b = c.convert('RGBA'); b.putalpha(Image.fromarray(m)); b.crop((0, 0, Image.fromarray(m).getbbox()[2], c.height)).save(OUT + 'drift-wall.png')
+
+def chamber():
+    a = Image.open(IN + 'GRC-1969-C-02599.jpg').convert('RGB'); w, h = a.size; a = a.crop((int(0.42 * w), int(0.05 * h), int(0.80 * w), int(0.52 * h))).filter(ImageFilter.GaussianBlur(1.3))      # a little out of focus and darker, so that what falls before it stands out
+    Image.fromarray(np.clip(np.asarray(a).astype(np.float32) * 0.82 * np.array([0.94, 1.0, 1.10]), 0, 255).astype(np.uint8)).save(OUT + 'chamber.png')
+
+if __name__ == '__main__': {'places': lambda: places(float(sys.argv[2])), 'drift': drift, 'chamber': chamber}[sys.argv[1]]()

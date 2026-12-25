@@ -1,5 +1,5 @@
 {
-  "about": "Real pictures of the ground, for the demonstrations of the course spaceeng (Sat3.shot() in courses/spaceeng/chapters/04-attitude-control/sims/00-scene.js). One field in Kansas (37.7415 N, 100.8915 W) from far to near, and the delta of the Nile. They hold no course content and are open like every picture under /campus/assets/.",
+  "about": "Real pictures of the ground, for the demonstrations of the course spaceeng (Sat3.shot() in courses/spaceeng/chapters/04-attitude-control/sims/00-scene.js). One field in Kansas (37.7415 N, 100.8915 W) from far to near, the delta of the Nile, and the bodies and places of chapter 1 (scripts of what was drawn: tools/figures3d/). \"km\" is the size of the ground in the picture, or what is seen in it. They hold no course content and are open like every picture under /campus/assets/.",
   "delta.webp": { "km": [477, 444], "by": "NASA GIBS, MODIS on Terra, 2022-06-10", "license": "public domain" },
   "fields-60km.webp": { "km": [60, 60], "by": "Contains modified Copernicus Sentinel data 2023 (Sentinel-2, 2023-07-14)", "license": "Copernicus open licence" },
   "fields-12km.webp": { "km": [12, 12], "by": "Contains modified Copernicus Sentinel data 2023 (Sentinel-2, 2023-07-14)", "license": "Copernicus open licence" },
@@ -15,5 +15,19 @@
   "see-days.webp": { "km": "thirty days of July 2023, four places", "by": "NASA GIBS, MODIS on Terra", "license": "public domain" },
   "see-shadow.webp": { "km": [0.36, 0.24], "by": "USDA NAIP / USGS, 2022-09-14, San Jacinto Monument, Texas", "license": "public domain" },
   "see-tower.webp": { "km": [0.36, 0.24], "by": "USDA NAIP / USGS, 2023-09-01, Washington Monument", "license": "public domain" },
-  "see-valley.webp": { "km": "Yosemite valley, California", "by": "Contains modified Copernicus Sentinel data 2024 (Sentinel-2B, 2024-02-25)", "license": "Copernicus open licence" }
+  "see-valley.webp": { "km": "Yosemite valley, California", "by": "Contains modified Copernicus Sentinel data 2024 (Sentinel-2B, 2024-02-25)", "license": "Copernicus open licence" },
+  "rink.webp": { "km": "ice of a rink seen from above, under studio light", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" },
+  "rink-snow.webp": { "km": "the same ice, rough and covered with frost", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" },
+  "rink-stone.webp": { "km": "a curling stone, cut out", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" },
+  "weigh-earth.webp": { "km": "a case of equipment on a scale, in the Drakensberg mountains, South Africa", "by": "case and scale drawn for the course; panorama: Poly Haven, \"Champagne Castle 1\"", "license": "CC0" },
+  "weigh-moon.webp": { "km": "the same case on the Moon, before Mount Hadley", "by": "case and scale drawn for the course; photograph: NASA, Apollo 15, AS15-87-11849, 1971", "license": "public domain" },
+  "weigh-mars.webp": { "km": "the same case on Mars, on Husband Hill", "by": "case and scale drawn for the course; photograph: NASA/JPL-Caltech/Cornell, PIA17760, the rover Spirit, October 2005", "license": "public domain" },
+  "weigh-lab.webp": { "km": "the same case on a plain floor", "by": "drawn for the course; light: Poly Haven, \"Studio Small 09\"", "license": "CC0" },
+  "drift-wall.webp": { "km": "the Destiny laboratory of the International Space Station", "by": "NASA, ISS017-E-009056, 2008", "license": "public domain" },
+  "drift-earth.webp": { "km": "the edge of the Earth, from the same photograph", "by": "NASA, ISS017-E-009056, 2008", "license": "public domain" },
+  "drift-suit.webp": { "km": "SuitSat-1, an old spacesuit with nobody in it, after it was let go from the station", "by": "NASA, ISS012-E-16907, 2006-02-03", "license": "public domain" },
+  "drift-bag.webp": { "km": "the tool bag that drifted away during a spacewalk", "by": "NASA, S126-E-008146, 2008-11-18", "license": "public domain" },
+  "chamber.webp": { "km": "the vacuum chamber of the Space Power Facility, Ohio", "by": "NASA, GRC-1969-C-02599, 1969", "license": "public domain" },
+  "drop-hammer.webp": { "km": "a hammer, cut out", "by": "drawn for the course; model: Poly Haven, \"Cross Pein Hammer\"", "license": "CC0" },
+  "drop-feather.webp": { "km": "a feather, cut out", "by": "drawn for the course", "license": "CC0" }
 }
