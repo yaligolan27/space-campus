@@ -230,6 +230,9 @@ const bodies = () => {
     let draw; S = v; Object.defineProperty(v, 'draw', { get: () => draw, set(fn) { draw = function (ctx, s) { s.items.forEach((i) => i && K.add(i.k || 0)); return fn.apply(this, arguments); }; } });
   } });
 };
+/* in the page of a chapter: while window.blind is set, nothing is painted in three dimensions. A hand that goes the whole way of every slider (18) asks for thousands of pictures, of most of them only
+   the words are looked at, and a computer without a graphics card would take many minutes for the rest */
+const blinds = () => { for (const X of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) for (const k of X ? ['drawArrays', 'drawElements', 'clear'] : []) { const own = X.prototype[k]; X.prototype[k] = function (...a) { if (!window.blind) own.apply(this, a); }; } };
 const refuse = () => { const P = HTMLCanvasElement.prototype, was = P.getContext; P.getContext = function (kind) { return /webgl/.test(kind) ? null : was.apply(this, arguments); }; };
 /* two pictures: how many percents of their dots differ */
 const other = (a, b, by = 30) => { if (a.length !== b.length) return 100; let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])) > by) n++; return n / a.length * 400; };
@@ -283,7 +286,7 @@ async function look(browser, ch, [W, H]) {
   const errors = [], ctx = await browser.newContext({ viewport: { width: from[0], height: from[1] }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce', locale: 'he-IL' }), page = await ctx.newPage(), name = ch.name + ch.piece + ', ' + W + '×' + H;
   const say = (m) => page.evaluate((m) => document.querySelector('iframe').contentWindow.postMessage(m, '*'), { campusStage: 1, ms: 0, ...(study ? { day: true, cap: true, free: true } : open ? { full: true, cap: true } : {}), ...m });
   try {
-    await ctx.addInitScript(waits); await ctx.addInitScript(follow); await ctx.addInitScript(crowd); await ctx.addInitScript(bodies); if (low) await ctx.addInitScript(holds); page.on('pageerror', (e) => errors.push(String(e).slice(0, 160))); page.on('console', (m) => { if (m.type() === 'error' && /simulation/.test(m.text())) errors.push(m.text().slice(0, 160)); });
+    await ctx.addInitScript(waits); await ctx.addInitScript(follow); await ctx.addInitScript(crowd); await ctx.addInitScript(blinds); await ctx.addInitScript(bodies); if (low) await ctx.addInitScript(holds); page.on('pageerror', (e) => errors.push(String(e).slice(0, 160))); page.on('console', (m) => { if (m.type() === 'error' && /simulation/.test(m.text())) errors.push(m.text().slice(0, 160)); });
     await page.goto(BASE + '/none'); await page.setContent(`<meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#02040B"><iframe style="display:block;border:0;width:${from[0]}px;height:${from[1]}px;color-scheme:dark" src="${BASE + ch.page}"></iframe>`);
     const stage = await (await page.waitForSelector('iframe')).contentFrame(); await stage.waitForSelector('html.stage'); await page.waitForTimeout(250);
     if (from[0] !== W) { await say({ ready: ch.ids }); await page.waitForTimeout(250); await page.setViewportSize({ width: W, height: H }); await page.evaluate(([w, h]) => { const f = document.querySelector('iframe'); f.style.width = w + 'px'; f.style.height = h + 'px'; }, [W, H]); await page.waitForTimeout(250); }
@@ -300,10 +303,12 @@ async function look(browser, ch, [W, H]) {
       /* a hand on what stands beside the text: a slider goes its way in steps, of a line of buttons one is pressed after the other, and time passes. Opened, every control is there. What is wrong on the way, and where */
       function walk() {
         const out = {}, rec = f._api.rec, at = () => [...f.querySelectorAll('.ctl')].map((x) => [x.querySelector('.ctl-name'), x.querySelector('input[type=range]')]).filter(([n, x]) => n && x).map(([n, x]) => n.textContent + ' ' + x.value).concat([...f.querySelectorAll('.sim-controls [aria-pressed="true"]:not(.dk-name)')].map((b) => b.textContent)).join(', ');
-        const see = () => { for (const w of [crowded(c), ...Object.keys(c.cutWords || {}).map((s) => `"${s}" is cut`), stands(f, c, g)]) if (w) { const k = w.replace(/\d+/g, ''); out[k] = out[k] || w + ' [' + at() + ']'; } };
-        const time = (n) => { for (let t = 1; t <= n && rec.loops.length; t++) { f._time = (f._time || 0) + 0.1; rec.loops.forEach((q) => q(0.1, f._time)); if (t % 3 === 0) see(); } };
+        /* whole: also what is painted is looked at, in a place where the drawing stands on its controls. c.kept: the parts of a drawing that are painted once (L.keep) */
+        const see = (whole, fn) => { window.blind = !(study && whole); if (!window.blind) c.kept = null; fn(); for (const w of [crowded(c), ...Object.keys(c.cutWords || {}).map((s) => `"${s}" is cut`), window.blind ? '' : stands(f, c, g)]) if (w) { const k = w.replace(/\d+/g, ''); out[k] = out[k] || w + ' [' + at() + ']'; } };
+        const time = (n) => { for (let t = 3; t <= n && rec.loops.length; t += 3) see(t === n, () => { for (let k = 0; k < 3; k++) { f._time = (f._time || 0) + 0.1; rec.loops.forEach((q) => q(0.1, f._time)); } }); };
         const all = [...(open ? f.querySelector('.sim-controls') : f.querySelector('.dk-line') || f).querySelectorAll('input[type=range], .sim-btn')].filter((x) => x.offsetWidth), to = (e, v) => { e.value = v; e.dispatchEvent(new Event('input')); };
-        for (const e of all) { if (e.type !== 'range') { e.click(); news(f, f.querySelector('.dk-line>.dk-row')); see(); time(6); continue; } const was = e.value; for (let i = 0; i <= 12; i++) { to(e, +e.min + (e.max - e.min) * i / 12); see(); if (i === 6) time(12); } to(e, was); }
+        for (const e of all) { if (e.type !== 'range') { see(true, () => { e.click(); news(f, f.querySelector('.dk-line>.dk-row')); }); time(6); continue; } const was = e.value; for (let i = 0; i <= 12; i++) { see(i % 4 === 0, () => to(e, +e.min + (e.max - e.min) * i / 12)); if (i === 6) time(12); } see(true, () => to(e, was)); }
+        window.blind = false; c.kept = null;
         return Object.values(out);
       }
       /* opened on a computer: the drawing at the left, and at the right the column with everything else */
@@ -351,7 +356,7 @@ async function look(browser, ch, [W, H]) {
       if (study && at.cap) caps.push(what + ': ' + at.cap); if (at.stands) feet.push(what + ': ' + at.stands); if (at.away) gone.push(what + ': ' + at.away); if (at.line) lines.push(what + ': ' + at.line); if (at.beside) sides.push(what + ': ' + at.beside);
     };
     for (const { id, state, led: lead } of ch.shows) {
-      led = lead;
+      led = lead; if (H === 544 && !state) await stage.evaluate(() => window.kinds());
       await say({ show: id, state, fresh: true, led });
       /* a photograph, a font and the height of the last line may still be on their way */
       let at; for (const wait of [70, 300, 900]) { await page.waitForTimeout(wait); at = await now(); if (at.id === id && at.drawn && !at.late && !at.cut) break; }

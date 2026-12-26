@@ -199,6 +199,9 @@ window.Campus = (function () {
         function fire() { exact = null; fillTrack(); show(cur()); once(function () { if (o.onInput) o.onInput(cur()); redraw(); }); }
         input.addEventListener('input', fire);
         controls.appendChild(el('label', { class: 'ctl', for: id }, [el('span', { class: 'ctl-name' }, o.label || ''), input, out]));
+        /* the widest of its numbers keeps its room (.ctl-val::after), so while a hand moves the slider the track stays as long as it is, and a long name does not break into one line more */
+        var lo = +input.min, hi = +input.max, at = input.value, said = {}; for (var k = 0; k <= 12; k++) { input.value = lo + (hi - lo) * k / 12; show(cur()); said[out.textContent] = 1; }
+        input.value = at; out.setAttribute('data-w', Object.keys(said).join('\n'));
         show(cur()); fillTrack();
         var me = { get value() { return exact == null ? cur() : exact; }, set: function (v) { input.value = fromV(v); fire(); }, el: input,
           /* Time that runs by itself moves the slider with roll(), not with set(): the exact value is kept, because the step would round each small move away, and onInput, which says that a hand has moved it, is not called.

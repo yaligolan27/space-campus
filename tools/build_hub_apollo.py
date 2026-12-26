@@ -1256,7 +1256,7 @@ html.stage figure.sim:has(.sim-controls :is(input,.sim-btn)) :is(.grab-hint,.orb
 @media(max-width:330px),(max-width:374px) and (min-height:260px){
   html.stage .ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px}
   html.stage .ctl-name{max-width:none}
-  html.stage .ctl-val{grid-area:1/2;min-width:0}
+  html.stage .ctl-val{grid-area:1/2;min-width:0;text-align:left}      /* over the end of its slider */
   html.stage .ctl input[type=range]{grid-area:2/1/auto/span 2;width:100%}
 }
 /* wide but low, in an article on a phone on its side: one line here too, or nothing is left for the drawing */
@@ -1322,7 +1322,7 @@ html.full .dk-words>.sim-readout{display:block;min-height:6em;visibility:visible
   html.full .dk-slide{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(4px,1.6vh,18px) 26px}
   html.full .ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:start}      /* not baseline: there Safari 15 gives each part only the width of its words */
   html.full .ctl-name{max-width:none;padding-top:4px;font-size:inherit}
-  html.full .ctl-val{grid-area:1/2;min-width:0}
+  html.full .ctl-val{grid-area:1/2;min-width:0;text-align:left}
   html.full .ctl input[type=range]{grid-area:2/1/auto/span 2;width:100%}
   html.full .dk-bar{margin-top:6px;padding-top:16px;border-top:1px solid var(--hair)}
   html.full .dk-cap{font-size:15.5px}
