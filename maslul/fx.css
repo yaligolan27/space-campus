@@ -252,6 +252,18 @@
 .fx-on:not(.fx-key) .shut .beyond{transition-delay:0s}
 .fx-on:not(.fx-key) .rim .now .p{animation:fx-ring var(--t-scene) var(--ease-in-out) var(--t-shut) backwards}
 @keyframes fx-ring{from{stroke-dasharray:var(--was,0) 100}}
+/* the end of a whole course (figure() in app.js): while the photograph closes, the windows light up in the order of the chapters, and the
+   line that leads to each is drawn just before it, as a hand joins the stars */
+.fx-on:not(.fx-key) .player .rim.all{animation:none}
+.fx-on:not(.fx-key) .all .cons li:not(.now){animation:fx-star var(--t-panel) var(--ease-out) calc(var(--t-shut)*.55 + var(--i)*70ms) backwards}
+.fx-on:not(.fx-key) .all .cons line{stroke-dasharray:1;animation:fx-line var(--t-move) var(--ease-in-out) calc(var(--t-shut)*.55 + var(--i)*70ms - 40ms) backwards}
+@keyframes fx-star{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}}
+@keyframes fx-line{from{stroke-dashoffset:1}}
+/* and from there to "my progress" every window goes into its star */
+.fx-on .cons-was.off li{opacity:0;transform:translate(-50%,-50%) translate(var(--tx,0px),var(--ty,0px)) scale(.08);transition:transform var(--t-shut) var(--ease-in-out),opacity var(--t-move) var(--ease-out) calc(var(--t-shut) - var(--t-move))}
+@media (min-width:1000px){.fx-on body:has(>.cons-was) .mp :is(.mp-map,.sk-n){opacity:0}}      /* the names come when their stars stand alone */
+.fx-on body:has(>.cons-was) .sky-me{will-change:opacity}      /* a layer of its own: else Chrome forgets for a second to cut the foot of its window in the light mode */
+.fx-on .cons-was.off line{opacity:0;transition:opacity var(--t-move) var(--ease-out)}
 .fx-on .les-prog:not(.new) i::after{transition:transform var(--t-panel) var(--ease-out),background-color var(--t-panel)}
 .fx-on .les-down{transition:opacity var(--t-panel) var(--ease-out),visibility var(--t-panel)}
 .fx-on:not(.fx-key) .les-down .ic{animation:fx-dip .9s var(--ease-in-out) 1.4s 2}      /* twice, and then it is quiet */

@@ -286,8 +286,8 @@ if (on('2', 'the campus home')) {
   check('partway: the photograph of the course fills the screen', pic.includes(ALL[0].wall.split('/').pop().split('?')[0]), pic);
   const tiles = await q.locator('.crss .crs').evaluateAll((a) => a.map((e) => ({ id: e.getAttribute('data-course'), on: e.getAttribute('aria-pressed'), t: e.textContent.replace(/\s+/g, ' ').trim(), ring: (e.querySelector('.p') || { getAttribute: () => '' }).getAttribute('stroke-dasharray') })));
   const allT = C.chapters.reduce((a, c) => a + c.lessons.length, 0), dn = ch1.lessons.length + 2;
-  check('my courses: every open course is a round window, the one the learner is in is chosen; how far it is, in words and on its ring', J(tiles.map((x) => x.id)) === J(ALL.map((e) => e.id)) && J(tiles.map((x) => x.on)) === J(ALL.map((e) => String(e.id === 'apollo'))) &&
-    tiles[0].t === ALL[0].name + dn + ' מתוך ' + allT + ' נושאים' && Math.abs(parseFloat(tiles[0].ring) - 100 * dn / allT) < 0.2 && tiles.slice(1).every((x) => /עוד לא התחלת$/.test(x.t) && !x.ring), J(tiles));
+  check('my courses: every open course is a round window, the one the learner is in is chosen; how far it is, in words and on its ring (its exams count too)', J(tiles.map((x) => x.id)) === J(ALL.map((e) => e.id)) && J(tiles.map((x) => x.on)) === J(ALL.map((e) => String(e.id === 'apollo'))) &&
+    tiles[0].t === ALL[0].name + dn + ' מתוך ' + allT + ' נושאים' && Math.abs(parseFloat(tiles[0].ring) - 100 * (dn + 1) / (allT + C.chapters.length)) < 0.2 && tiles.slice(1).every((x) => /עוד לא התחלת$/.test(x.t) && !x.ring), J(tiles));
   check('the daily practice, a moon at the foot: ' + n + ' questions, 3 days in a row, and straight into them', norm(await text(q, 'a.day small')) === n + ' שאלות, רצף של 3 ימים' && await href(q, 'a.day') === '#/practice/go' && await q.locator('a.day canvas.moon').count() === 1, await text(q, 'a.day'));
   const all = await q.locator('#app').innerText();
   check('no schedule and no attendance in the digital campus, and no in-person course among the courses', !/לוח הזמנים|נוכחות|אני כאן/.test(all) && !(await q.locator('[data-course="sys"], #main [href*="apollo-system"]').count()) && !v.asked.some((u) => /apollo-schedule/.test(u)), v.asked.filter((u) => /api/.test(u)).join(' '));
@@ -1709,6 +1709,57 @@ if (on('6', 'the practice exam')) {
   await f.page.goto(BASE + '/maslul/'); await f.page.waitForSelector('#lead', { timeout: 5000 }).catch(() => {});
   check('the campus home moves on to chapter 3', norm(await text(f.page, '#lead h1')) === norm(C.chapters[2].why) && /^פרק 3, /.test(norm(await text(f.page, '#lead p'))) && await href(f.page, '#lead .btn') === '#/lesson/' + C.chapters[2].id + '/open', await text(f.page, '#lead'));
   await f.ctx.close();
+  /* the last exam of a whole course: the windows of all its chapters stand as the constellation of the course (figure() in maslul/app.js),
+     before its real sky, and on the way to "my progress" every one of them goes into its star (toStars()) */
+  {
+    const end = C.chapters[C.chapters.length - 1], me = CATALOG.find((e) => e.id === 'apollo'), st = JSON.parse(partway()), n = C.chapters.length, all = C.chapters.reduce((a, c) => a + c.lessons.length, 0);
+    C.chapters.forEach((c) => { st.topics[c.id] = { lessons: Object.fromEntries(c.lessons.map((l) => [l.id, { done: ago(3), test: { pass: true, score: 5, of: 5 } }])), ...(c === end ? {} : { test: { pass: true, score: 18, of: 20 } }) }; });
+    st.topic = end.id;
+    const w = await open('/maslul/', { store: { 'etz7-state:solo': J(st) }, motion: 'no-preference' }), g = w.page, last = (await pack(end.id)).test, tile = () => text(g, '[data-course="apollo"]');
+    check('all its topics and one exam to go: the course is not called done, on its window or on its ring', /נשאר מבחן תרגול$/.test(norm(await tile())) && await g.locator('[data-course="apollo"] .p').evaluate((e) => Math.round(parseFloat(e.getAttribute('stroke-dasharray')))) === Math.round(100 * (all + n - 1) / (all + n)), await tile());
+    const sit = async () => {
+      await g.goto(BASE + '/maslul/#/exam/' + end.id); await g.waitForSelector('#pfoot [data-act="next"]', { timeout: 10000 }).catch(() => {}); await next(g);
+      for (let k = 0; k < last.length; k++) { await answer(g, last, 'right'); await next(g); }
+      await g.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
+    };
+    await sit();
+    const said = norm(await text(g, '.done-s'));
+    check('the last exam: the whole course is done, in its own words: its name, its chapters and topics, its constellation, and the result', norm(await text(g, '.done-s h1')) === 'סיימת את הקורס' && said.includes(me.name + ': ' + n + ' פרקים, ' + all + ' נושאים.') && said.includes(me.sky.n) && said.includes(last.length + ' מתוך ' + last.length) && said.includes(NOTE), said);
+    const sky = await rimOf(g), behind = await g.locator('body>.beyond img').getAttribute('src').catch(() => '');
+    check('the last exam: a window for every chapter, each with its name and the way into it, all their rings full, before the real sky of the constellation', sky.length === n && sky.every((x, i) => x.f === 100 && x.now === (i === n - 1) && (x.now ? !x.u : norm(x.n) === norm(C.chapters[i].short) && x.u.startsWith('#/lesson/' + C.chapters[i].id + '/'))) && behind.endsWith(me.sky.u.split('/').pop()), J([sky, behind]));
+    check('the last exam: the photograph of the chapter that was just done went into its own window', (await lidOf(g, '#bg')).fits, J(await lidOf(g, '#bg')));
+    /* out: windows that are cut by the screen; on: windows that stand on words; near: the free place between two of them; eye: how far from the edge of the great window of the light mode */
+    const stand = () => g.evaluate(async () => {
+      await Promise.all(document.querySelector('.rim').getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {})));
+      const r = (e) => e.getBoundingClientRect(), w = [...document.querySelectorAll('.cons .pw')].map(r), words = [...document.querySelectorAll('.done-s h1, .done-s p, .done-s .btn, .done-s .lnk, .ptop a, .ptop button')].map(r).filter((b) => b.width);
+      const far = (b, x, y) => Math.hypot(b.left + b.width / 2 - x, b.top + b.height / 2 - y), v = (e, k) => parseFloat(getComputedStyle(e).getPropertyValue(k)) || 0, bg = document.getElementById('bg'), R = document.documentElement, R1 = v(R, '--wr') || v(bg, '--lr'), at = v(R, '--wr') ? [v(R, '--wx'), v(R, '--wy')] : [innerWidth / 2, v(bg, '--lb') - R1];
+      let near = 99; w.forEach((a, i) => w.slice(i + 1).forEach((b) => { near = Math.min(near, far(a, b.left + b.width / 2, b.top + b.height / 2) - a.width); }));
+      return { n: w.length, size: Math.round(w[0].width), out: w.filter((b) => b.left < 0 || b.right > innerWidth || b.top < 0 || b.bottom > innerHeight).length, on: w.filter((b) => words.some((x) => b.left < x.right && b.right > x.left && b.top < x.bottom && b.bottom > x.top)).length, near: Math.round(10 * near) / 10,
+        eye: R.getAttribute('data-theme') !== 'light' || getComputedStyle(document.querySelector('body>.beyond')).display === 'none' ? null : Math.round(Math.min(...w.map((b) => R1 - far(b, at[0], at[1]) - b.width / 2))) };
+    });
+    const size = g.viewportSize(), seen = {};
+    for (const mode of ['dark', 'light']) {
+      await g.evaluate((m) => document.documentElement.setAttribute('data-theme', m), mode);
+      for (const [W, H] of [[1342, 780], [1295, 600], [844, 390], [820, 1106], [390, 664], [360, 640]]) { await g.setViewportSize({ width: W, height: H }); await g.waitForTimeout(80); seen[mode + ' ' + W + 'x' + H] = await stand(); }
+    }
+    const wrong = Object.entries(seen).filter(([, x]) => x.n !== n || x.size < 20 || x.out || x.on || x.near < 0 || (x.eye !== null && x.eye < 0));
+    check('the last exam: on a computer, a tablet and a phone, dark and light, no window is cut, covers another one or stands on words, and in the light mode all of them stand inside the great window', !wrong.length && seen['light 1342x780'].eye !== null && seen['light 390x664'].eye !== null, J(wrong.length ? wrong : seen));
+    await g.setViewportSize(size); await g.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark')); await stand();
+    check('the last exam: its button leads to "my progress"', await href(g, '.done-s .btn') === '#/me' && norm(await text(g, '.done-s .btn')) === 'להתקדמות שלי', await href(g, '.done-s .btn'));
+    await g.click('.done-s .btn');
+    const way = await g.waitForFunction(() => { const f = document.querySelector('body>.cons-was.off'), s = document.querySelectorAll('.sky-me .sk-s'); if (!f) return null;
+      const mid = (e) => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+      return { sky: !!document.querySelector('body>.beyond.stars'), stars: s.length, off: [...f.querySelectorAll('li')].map((e, i) => { e.style.transition = 'none'; const a = mid(e), b = s[i] ? mid(s[i]) : [0, 0]; e.style.transition = ''; return Math.round(Math.hypot(a[0] - b[0], a[1] - b[1])); }) }; }, null, { timeout: 8000, polling: 'raf' }).then((x) => x.jsonValue()).catch(() => null);
+    check('on the way there: every window goes into the star of its chapter, over the same sky', !!way && way.sky && way.stars === n && way.off.length === n && way.off.every((x) => x <= 2), J(way));
+    await g.waitForFunction(() => !document.querySelector('body>.beyond, body>.cons-was'), null, { timeout: 5000 }).catch(() => {});
+    check('and nothing of them is left behind it', new URL(g.url()).hash === '#/me' && !(await g.locator('body>.beyond, body>.cons-was, .rim').count()) && await g.locator('.sky-me.on .sk-s').count() === n && !(await g.evaluate(() => document.getElementById('bg').hasAttribute('data-lid'))));
+    await g.goto(BASE + '/maslul/#/'); await g.waitForSelector('[data-course="apollo"]', { timeout: 5000 }).catch(() => {});
+    check('now the course is called done', /הושלם$/.test(norm(await tile())), await tile());
+    await sit();
+    check('the same exam once more: the usual end of an exam', /עברת/.test(await text(g, '.done-s h1')) && !(await g.locator('.cons').count()) && await g.locator('.rim li').count() <= 3, await text(g, '.done-s h1'));
+    check('the end of a whole course: no errors', w.errors.length === 0, w.errors.join(' | '));
+    await w.ctx.close();
+  }
   /* the questions could not be loaded */
   const off = await open('/maslul/', { store: { 'etz7-state:solo': partway() } }), op = off.page;
   await op.route(/\/hub\/packs\//, (x) => x.abort());

@@ -245,15 +245,30 @@ body:has(.wrap,.main) header.bar{background:linear-gradient(var(--bg) 62%,transp
 .rim .t small{display:block;margin-bottom:2px;font-size:15px;color:var(--mut)}
 .rim li:not([style*="--g:1"]) .t{color:var(--mut)}
 @media (hover:hover){.rim a:hover .rg circle:first-child{stroke:var(--ink)}.rim a:hover .t{color:var(--ink)}}
+/* the end of a whole course (figure() in app.js): all the windows, as the constellation of the course. The name of a chapter is written under
+   its window when the hand or the keys are on it */
+.cons{position:absolute;left:var(--cx);top:var(--cy);width:min(2*var(--cx) - clamp(40px,8vw,120px),(100svh - clamp(110px,26svh,200px))/var(--h),660px);aspect-ratio:1/var(--h);transform:translate(-50%,-50%)}
+.cons svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cons line{stroke:var(--ink);stroke-width:.26;opacity:.6}      /* a part of the width, as everything here: with a width in pixels its drawing (fx.css) comes out in pieces */
+.rim .cons li{width:var(--k);height:auto;margin:0;transform:translate(-50%,-50%)}
+.cons .pw .p{stroke-width:2.4}
+.rim .cons .t{right:50%;top:calc(100% + 8px);z-index:1;max-width:220px;padding:5px 12px 6px;border-radius:14px;background:var(--glass2);-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:var(--glass-f);transform:translateX(50%);text-align:center;opacity:0;pointer-events:none}
+.rim .cons .t b{font-size:16px}
+.rim .cons a:focus-visible .t{opacity:1}
+.rim .cons li:focus-within{z-index:2}
+@media (hover:hover){.rim .cons li:hover{z-index:2}.rim .cons a:hover .t{opacity:1;color:var(--ink)}}
+.cons-was{position:fixed;inset:0;z-index:-1}      /* on the way to "my progress" (toStars() in app.js) */
 .beyond{position:absolute;inset:0;overflow:hidden}
 .beyond img{width:100%;height:100%;object-fit:cover;display:block}
 .beyond::after{content:"";position:absolute;inset:0}
 /* at the end of an exam (toWindow() in app.js) */
 body>.beyond{position:fixed;z-index:-2}
 body>.beyond::after{background:linear-gradient(270deg,var(--v9),var(--v8) 40%,var(--v7) 66%)}
+body>.beyond.stars::after{background:linear-gradient(270deg,var(--v9),var(--v7) 40%,transparent 70%)}      /* the real sky of a constellation is dark by itself */
 #bg[data-lid="shut"]::before,#bg[data-lid="shut"]::after{opacity:0}
 #bg[data-lid="away"]{visibility:hidden}
 .player .rim{--cy:calc(50svh + 38px);position:fixed;inset:0 auto 0 0;width:calc(100vw - var(--col));-webkit-mask-image:linear-gradient(transparent 76px,#000 120px,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(transparent 76px,#000 120px,#000 calc(100% - 44px),transparent)}
+.player .rim.all{-webkit-mask-image:none;mask-image:none}      /* none of them goes on under the edge */
 /* the courses at the foot of the home, a window for each, and the daily practice beside them */
 .shelf{display:flex;align-items:flex-end;gap:18px 30px;min-width:0}
 .crss{display:flex;align-items:flex-start;gap:26px;min-width:0;overflow-x:auto;scrollbar-width:none;padding:10px;margin:-10px;scroll-snap-type:x proximity}
@@ -736,8 +751,14 @@ body.in-player{--foot:0px}
   .player:not(:has(.trip,.reel,.rim)) .done-s>.acts{margin-top:4px}
   .player .rim{--w:min(46vw,24svh);--s:calc(var(--w)*.32);--cx:50vw;--cy:calc(var(--w)/2 + 10px);--ax:-1;--ay:0;--bx:0;--by:1.6;position:relative;inset:auto;flex:none;width:100%;height:calc(var(--w) + 26px);overflow-x:clip;overflow-y:visible;-webkit-mask-image:none;mask-image:none}
   body>.beyond::after{background:linear-gradient(0deg,var(--bg) 30%,var(--v9) 52%,var(--v7) 80%)}
+  body>.beyond.stars::after{background:linear-gradient(0deg,var(--bg) 40%,var(--v5) 56%,transparent 72%)}
   .rim .t{width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .rim~.stage .tally .all{display:none}      /* the windows took their room: only what was missed is listed */
+  .player .rim.all{--ch:clamp(170px,100svh - 452px,340px);--cy:50%;height:var(--ch)}
+  .player .rim.all~.stage{padding-top:40px}
+  .cons{width:min(100vw - 56px,var(--ch)/var(--h))}
+  .cons line{stroke-width:.5}
+  .cons .pw .p{stroke-width:3.4}
   .ask:has(>.done-s){margin-top:auto;padding-top:24px}
   .ask:has(>.done-s)+.pfoot{margin-top:4px}
   .ask{font-size:19px;padding-top:var(--top,24px)}
