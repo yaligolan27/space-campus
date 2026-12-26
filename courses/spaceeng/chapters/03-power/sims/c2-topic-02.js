@@ -25,9 +25,10 @@
     api.onState(function (s) { if (s.n) n.set(s.n); if (s.t) { tm = s.t; tc.set(s.t); } if (s.sh != null) sh.set(s.sh); if (s.by != null) by.set(s.by); });
     H.alive(api, function (dt) {
       mt += dt; var a = sh.value ? 1 : 0, q = sh.value && !by.value ? 1 : 0;
-      arm = L.STILL ? a : arm + K.clamp(a - arm, -dt * 1.6, dt * 1.6); heat = L.STILL ? q : heat + K.clamp(q - heat, -dt * 0.9, dt * 0.45);
+      arm += K.clamp(a - arm, -dt * 1.6, dt * 1.6); heat += K.clamp(q - heat, -dt * 0.9, dt * 0.45);
     });
     api.onDraw(function () {
+      if (L.STILL) { arm = sh.value ? 1 : 0; heat = sh.value && !by.value ? 1 : 0; }      /* with less motion the antenna already stands in the light */
       var ctx = cv.ctx, w = cv.w, h = cv.h, tall = w / h < 1.45, N = Math.round(n.value), c = H.cell({ t: T[tm] }), dark = Math.min(tall ? 3 : 4, Math.floor(N / 2)), i, k;
       var V = N * c.vmp, I = c.imp; if (sh.value && by.value) V = (N - 1) * c.vmp - 0.7; if (sh.value && !by.value) I = c.imp * 0.1;
       var full = N * c.pmp, p = V * I, foot = tall ? 92 : 50, per = tall ? 6 : 8, rows = 24 / per, X0 = per / 2 + 0.12, Y0 = rows * PY / 2 + 0.06;

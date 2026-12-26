@@ -6093,7 +6093,7 @@ window.ApolloKitLand = [
     var C = api.colors, cv = L.canvas(api, 0.62), run = false, b = 22.5, w = 40, left = 0;
     var p = api.slider({ label: 'מקום במסלול', min: 0, max: 360, step: 2, value: 40, digits: 0, unit: '°', onInput: function (v) { w = v; run = false; } });
     var m = api.choice({ label: 'שעת המעבר', options: [{ value: '10', label: '10:30' }, { value: '6', label: '6:00 בבוקר' }], value: '10', onChange: function (v) { b = v === '6' ? 90 : 22.5; } });
-    api.button('הקפה שלמה', function () { if (L.STILL) { api.redraw(); return; } run = true; left = 360; });
+    api.button('הקפה שלמה', function () { if (L.STILL) { w = (w + 90) % 360; p.set(w); return; } run = true; left = 360; });      /* less motion: a quarter of the orbit for each press */
     var say = L.say(api), view = L.view(api, cv, { yaw: 38, pitch: 26, dist: 5.6, fov: 34, at: [0, 0, 0.05], min: -60, max: 80 });
     api.note('0 מעלות הוא המקום הקרוב לשמש. במסלול של 6:00 בבוקר השמש עומדת בצד, ובמשך רוב השנה אין צל כלל. הפאות בציור צבועות לפי אור השמש שפוגע בהן.');
     api.onState(function (s) { run = false; if (s.p != null) { w = s.p; p.set(w); } if (s.at) { m.set(s.at); b = s.at === '6' ? 90 : 22.5; } });

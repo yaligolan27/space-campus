@@ -6191,7 +6191,7 @@ window.ApolloKitLand = [
     var C = api.colors, cv = L.canvas(api, 0.62), at = -170, how = 'fix', run = false, MAX = 62;
     var s = api.slider({ label: 'זמן במעבר', min: -280, max: 280, step: 2, value: -170, format: function (v) { return N.sgn(v) + ' שניות'; }, onInput: function (v) { at = v; run = false; } });
     var c = api.choice({ label: 'האנטנה', options: [{ value: 'fix', label: 'קבועה למטה' }, { value: 'turn', label: 'מסתובבת' }, { value: 'wide', label: 'רחבה' }], value: 'fix', onChange: function (v) { how = v; } });
-    api.button('מעבר שלם', function () { if (L.STILL) return; at = -280; run = true; });
+    api.button('מעבר שלם', function () { if (L.STILL) { s.set(at < 0 ? 0 : at < 170 ? 170 : -170); return; } at = -280; run = true; });      /* less motion: the next of three moments */
     var say = L.say(api), Z = 5, view = L.view(api, cv, { yaw: 112, pitch: 27, dist: 58, fov: 40, at: [2, 0, 8], min: 4, max: 75 });
     api.note('הלוויין מצויר גדול בהרבה. הגוף של הלוויין ממשיך להביט ישר למטה, כי המצלמה עובדת. הצלחת היא של 30 ס"מ, והאלומה שלה 8.5 מעלות. האנטנה הרחבה מפזרת לכל כדור הארץ שמתחת.');
     api.onState(function (q) { run = false; if (q.how) { how = q.how; c.set(how); } if (q.at != null) { at = q.at; s.set(at); } });

@@ -59,6 +59,7 @@
     L.alive(api, function (dt) { var b = Math.min(1, base(day.value) / CAP); spin = (spin + dt * (40 + 520 * b)) % 360; tilt = base(day.value) > CAP ? tilt + dt * 9 : 0; });
     api.onDraw(function () {
       var ctx = cv.ctx, G = L.split(cv, 0.42, 0.42), A = G[0], R = G[1], sm = L.small(cv), t = day.value, b = base(t), lost = b > CAP, tight = !lost && b + SLEW > CAP, cam = view(A), col = lost ? C.d : tight ? C.b : C.c, hx = lost ? '#ff5a5a' : tight ? '#ff9d4d' : null;
+      if (L.STILL) tilt = lost ? 38 : 0;
       ctx.clearRect(0, 0, cv.w, cv.h); S.stars(ctx, cam, { a: 0.5 }); var glow = {}; if (hx) ['w1', 'w2', 'w3', 'w4'].forEach(function (w) { glow[w] = hx; });
       S.draw(ctx, { cam: cam, items: S.move(S.sat({ wing: 0, open: 1, spin: [spin, spin * 1.1, spin * 0.94, spin * 1.05], glow: glow, hide: { tank: 1, tube: 1, battery: 1, computer: 1, tx: 1, gyro: 1, rodx: 1, rody: 1, rodz: 1 } }), [0, 0, 0], S.turn([0.3, 0.8, 0.5], tilt)), sun: [0.35, 0.55, -0.75], shine: 0.5, amb: 0.24 });
       L.pill(ctx, lost ? 'הגלגלים מלאים, הלוויין מתחיל להסתובב' : K.fmt(Math.round(Math.min(1, b / CAP) * 60) * 100) + ' סל"ד בכל גלגל', A.x + A.w / 2, A.y + A.h - 16, col, { 'in': A, h: 24, font: sm ? K.SMALL : K.LABEL });

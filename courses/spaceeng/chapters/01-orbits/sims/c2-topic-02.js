@@ -8,11 +8,12 @@
      1. One ball is dropped from a mast and one is thrown sideways: they reach the ground together. As in a photograph with a flashing light.
      ===================================================================================== */
   Campus.sim('t2-projectile', function (host, api) {
-    var C = api.colors, F = api.fonts, cv = api.canvas(0.48), H = 20, TF = Math.sqrt(2 * H / G0), t = 0;
-    var vx = api.slider({ label: 'מהירות אופקית', min: 0, max: 25, step: 1, value: 12, unit: 'מ\'/ש', digits: 0, onInput: function () { t = 0; } });
-    api.button('זרקו שוב', function () { t = 0; });
+    var C = api.colors, F = api.fonts, cv = api.canvas(0.48), H = 20, TF = Math.sqrt(2 * H / G0), t = L.STILL ? TF : 0;      /* with less motion: both on the ground, and where they stood on the way */
+    var vx = api.slider({ label: 'מהירות אופקית', min: 0, max: 25, step: 1, value: 12, unit: 'מ\'/ש', digits: 0, onInput: again });
+    function again() { t = L.STILL ? TF : 0; }
+    api.button('זרקו שוב', again);
     var say = L.say(api); api.note('המגדל הוא הדמיה בקנה מידה: 20 מטרים, וכל קטע צבוע הוא 2.5 מטרים. השדה והשמיים הם צילום אמיתי. הכדורים מוגדלים. הבזק כל רבע שנייה, בלי התנגדות אוויר.');
-    api.onState(function (s) { if (s.v != null) { vx.set(s.v); t = 0; } });
+    api.onState(function (s) { if (s.v != null) { vx.set(s.v); again(); } });
     S.onPhotos(function () { api.redraw(); });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, sm = w < 560, low = Math.max(sm ? 40 : 46, h * 0.17), yG = h - low, k = Math.min((w - 18) / 56, (yG - 44) / 22), xT = 2.1 * k + 7, x0 = xT + 2.7 * k, r = K.clamp(k * 0.62, 4.6, 8.5);
@@ -67,7 +68,8 @@
     function side() { var g = place(); return { x: g.q.x + g.q.w * 0.86 + (cv.w - g.q.x - g.q.w * 0.86) * 0.42, y: g.q.y + g.q.h * 0.56, k: g.q.h * 0.26 / G }; }
     var hand = api.grab(cv, [{ color: C.d, at: function () { var g = side(); return [g.x, g.y - a.value * g.k]; }, set: function (x, y) { var g = side(), q = (g.y - y) / g.k; a.set(q < -9.6 ? -9.81 : Math.max(-9.81, Math.min(5, Math.round(q * 10) / 10))); } }], { hint: 'גררו את החץ a למעלה או למטה' });
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, g = place(), q = g.q, free = a.value <= -9.805, N = free ? 0 : M * (G + a.value), i, n, y, kw = Math.max(g.m * 5.35 / 7, w / 6.15), P = 3 * kw, W0 = 6.2 * kw;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, g = place(), q = g.q, free = a.value <= -9.805, N = free ? 0 : M * (G + a.value), i, n, y; if (L.STILL) up = free ? 1 : 0;      /* with less motion the case floats at once */
+      var kw = Math.max(g.m * 5.35 / 7, w / 6.15), P = 3 * kw, W0 = 6.2 * kw;
       ctx.clearRect(0, 0, w, h); ctx.fillStyle = '#17130f'; ctx.fillRect(0, 0, w, h); ctx.imageSmoothingQuality = 'high';
       /* the shaft slides past; when it is fast, the eye sees streaks */
       n = K.clamp(Math.ceil(Math.abs(v) / 60 * kw / 3), 1, 7);
@@ -105,7 +107,7 @@
     api.loop(function (dt) {
       var free = a.value <= -9.805, w0 = up; dt = Math.min(dt, 0.05); t += dt; cut = free ? cut + dt : 0; up += ((free ? 1 : 0) - up) * Math.min(1, dt * (free ? 2.2 : 14)); if (up < 0.004) up = 0;
       if (Math.abs(a.value) > 0.004) v = K.clamp(v + a.value * dt, -15, 9);
-      if (L.STILL) v = 0; pos += v * dt; if (v || free || up !== w0) draw();
+      pos += v * dt; if (v || free || up !== w0) draw();
     });
   });
   var LIFT = { cage: [0.14167, 0.134, 0.71667, 0.814], 'case': [0.32381, 0.617, 0.35238, 0.211] };      /* where each of them stands in the picture */
@@ -117,7 +119,7 @@
     var C = api.colors, F = api.fonts, cv = api.canvas(0.64), th = 0.6, cut = null, tc = 0, SLOW = 0.4;
     var v = api.slider({ label: 'מהירות', min: 2, max: 5, step: 0.1, value: 4, unit: 'מ\'/ש', digits: 1 });
     var r = api.slider({ label: 'אורך החוט', min: 0.6, max: 1.4, step: 0.05, value: 1, unit: 'מ\'', digits: 2 });
-    function doCut() { if (!cut) { cut = { th: th, x: r.value * Math.cos(th), y: r.value * Math.sin(th), ux: -Math.sin(th), uy: Math.cos(th), v: v.value, r: r.value }; tc = 0; } }
+    function doCut() { if (!cut) { cut = { th: th, x: r.value * Math.cos(th), y: r.value * Math.sin(th), ux: -Math.sin(th), uy: Math.cos(th), v: v.value, r: r.value }; tc = L.STILL ? 0.55 / v.value : 0; } }      /* with less motion: half a metre further on */
     api.button('חתכו את החוט', doCut); api.button('חברו מחדש', function () { cut = null; });
     var say = L.say(api); api.note('מבט מלמעלה על אבן של 200 גרם שמחליקה על קרח חלק, קשורה בחוט ליתד. אין חיכוך. האבן מוגדלת, והתנועה מוצגת לאט פי 2.5.');
     api.onState(function (s) { if (s.v != null) v.set(s.v); if (s.r != null) r.set(s.r); if (s.cut === true) doCut(); if (s.cut === false) cut = null; });
@@ -164,8 +166,8 @@
      so that the angle on the page is the true one. Units: 100 m and 100 s; 25 N on 500 kg give 0.05 m/s^2, so at 90 degrees and 5 m/s the circle is 500 m.
      ===================================================================================== */
   Campus.sim('t2-force-angle', function (host, api) {
-    var C = api.colors, F = api.fonts, cv = L.canvas(api, K.narrow() ? 0.92 : 0.6), V0 = 5, A0 = 5, st, trail, hold, big = 1, FAR = 40;
-    function reset() { st = { x: 5, y: 0, s: V0, phi: Math.PI / 2 }; trail = [[5, 0]]; hold = 0; big = 1; }
+    var C = api.colors, F = api.fonts, cv = L.canvas(api, K.narrow() ? 0.92 : 0.6), V0 = 5, A0 = 5, st, trail, hold, big = 1, FAR = 40, size = 0;
+    function reset() { st = { x: 5, y: 0, s: V0, phi: Math.PI / 2 }; trail = [[5, 0]]; hold = 0; big = 1; if (L.STILL) for (var i = 0; i < 45; i++) go(1 / 30); }      /* with less motion: after a part of the way */
     var ang = api.slider({ label: 'זווית הכוח', min: 60, max: 120, step: 1, value: 90, unit: '°', digits: 0, onInput: reset });
     api.button('התחילו מחדש', reset);
     var say = L.say(api);
@@ -190,6 +192,7 @@
       trail.push([st.x, st.y]); if (trail.length > 700) trail.shift();
     }
     function draw() {
+      if (L.STILL && size !== cv.w * 1e4 + cv.h) { size = cv.w * 1e4 + cv.h; reset(); }      /* how far the page draws back depends on its size */
       var ctx = cv.ctx, w = cv.w, h = cv.h, p = page(), a = at(p), d = dir(), th = ang.value * Math.PI / 180, on = hold <= 0, i, n = trail.length;
       ctx.clearRect(0, 0, w, h); S.stars(ctx, S.orbitCam({ x: 0, y: 0, w: w, h: h, yaw: 200, pitch: 12, dist: 5, fov: 50 }), { a: 0.6 });
       K.ring(ctx, p.x, p.y, 5 * p.k, C.muted, 1.4, [4, 6]);
@@ -219,12 +222,13 @@
     api.loop(function (dt) {
       dt = Math.min(dt, 0.05);
       if (hold > 0) { hold -= dt; if (hold <= 0) reset(); }
-      else {
-        step(dt); var p = page(), l = p.q * 1.95 + 10 + st.s * 9 + 22, X = st.x * p.k, Y = -st.y * p.k, ox = Math.cos(st.phi) * l, oy = -Math.sin(st.phi) * l;      /* the page draws back before the spacecraft or the head of v reaches its edge */
-        function fits(c, a, o, lo, hi) { var m = p.q * 2, out = a > 0 ? Math.max(m, o) : Math.max(m, -o); return Math.abs(a) < 1 ? 1 : ((a > 0 ? hi - c : c - lo) - out) / Math.abs(a); }
-        var e = Math.min(1, fits(p.x, X, ox, 4, cv.w - 4), fits(p.y, Y, oy, 4, cv.h - 4)); if (e < 1) big = Math.max(0.2, big * Math.max(0.5, e)); if (st.s <= 0.45 || big <= 0.2) hold = 1.2;
-      }
+      else go(dt);
       draw();
     });
+    function go(dt) {
+      step(dt); var p = page(), l = p.q * 1.95 + 10 + st.s * 9 + 22, X = st.x * p.k, Y = -st.y * p.k, ox = Math.cos(st.phi) * l, oy = -Math.sin(st.phi) * l;      /* the page draws back before the spacecraft or the head of v reaches its edge */
+      function fits(c, a, o, lo, hi) { var m = p.q * 2, out = a > 0 ? Math.max(m, o) : Math.max(m, -o); return Math.abs(a) < 1 ? 1 : ((a > 0 ? hi - c : c - lo) - out) / Math.abs(a); }
+      var e = Math.min(1, fits(p.x, X, ox, 4, cv.w - 4), fits(p.y, Y, oy, 4, cv.h - 4)); if (e < 1) big = Math.max(0.2, big * Math.max(0.5, e)); if (st.s <= 0.45 || big <= 0.2) hold = 1.2;
+    }
   });
 })();

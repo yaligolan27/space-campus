@@ -165,9 +165,9 @@
   Campus.sim('t1-recoil', function (host, api) {
     var C = api.colors, F = api.fonts, cv = api.canvas(0.56), t = 0, hold = 0, MA = 200, PUSH = 200, TP = 0.5, WAIT = 0.9, SLOW = 0.22;      /* kg, N, s, s; the push is shown slowly */
     var WIDE = 10, WALL = 1.2, XA = 4.2, BIG = 1.7;      /* metres across the picture; the wall of the station; the astronaut; the bodies are drawn larger */
-    function again() { t = 0; hold = 0; }
+    function again() { t = L.STILL ? WAIT + TP - 1e-4 : 0; hold = 0; }      /* with less motion: the last moment of the push, with both forces and both speeds */
     var mb = api.slider({ label: 'מסת התיק', min: 5, max: 200, step: 5, value: 20, unit: 'ק"ג', digits: 0, onInput: again });
-    api.button('דחפו שוב', again); var say = L.say(api);
+    api.button('דחפו שוב', again); var say = L.say(api); again();
     api.note('הדחיפה מוצגת בהילוך איטי, והגופים מוגדלים. המספרים להמחשה: אסטרונאוט עם חליפה 200 ק"ג, דחיפה של 200 ניוטון במשך חצי שנייה. בצילומים: חליפת חלל ריקה ששוחררה מתחנת החלל ב-2006, ותיק כלים שנשמט ליד התחנה ב-2008.');
     api.onState(function (s) { if (s.m != null) mb.set(s.m); });
     /* the way and the speed of a body of m kilograms that is pushed for half a second and then coasts */
@@ -184,7 +184,7 @@
       if (on) {
         R.arrow(ctx, xa - wa * 0.42, yh, Math.max(18, xa - wa * 0.42 - l), yh, C.e, 5); R.arrow(ctx, xb + wb * 0.42, yh, xb + wb * 0.42 + l, yh, C.e, 5);
         R.word(ctx, '−F', Math.max(24, xa - wa * 0.42 - l) + 4, yh - 19, C.e, F.sym); R.word(ctx, 'F', xb + wb * 0.42 + l - 4, yh - 19, C.e, F.sym);
-        L.pill(ctx, 'הדחיפה, בהילוך איטי', (xa + xb) / 2, y - ha / 2 - 15, C.text, { 'in': { x: WALL * k, y: top - 8, w: w - WALL * k, h: h } });
+        L.pill(ctx, L.STILL ? 'סוף הדחיפה' : 'הדחיפה, בהילוך איטי', (xa + xb) / 2, y - ha / 2 - 15, C.text, { 'in': { x: WALL * k, y: top - 8, w: w - WALL * k, h: h } });
       } else if (t >= WAIT + TP) {
         if (!home) R.arrow(ctx, xa - wa * 0.45, yh, xa - wa * 0.45 - Math.max(13, A.v * k * 0.22), yh, C.b, 4); if (xb < w) R.arrow(ctx, xb + wb * 0.45, yh, xb + wb * 0.45 + Math.max(13, Math.min(B.v, 12) * k * 0.22), yh, C.b, 4);
       }
@@ -232,7 +232,9 @@
   Campus.sim('t1-drop', function (host, api) {
     var C = api.colors, F = api.fonts, cv = api.canvas(0.66), t = 0, vac = false, H = 5, VT = 1;      /* metres; m/s, the steady speed of the feather in air (an estimate) */
     var TH = Math.sqrt(2 * H / G0), TF = (H + VT * VT / G0 * Math.LN2) / VT;      /* 1.01 s for the hammer, 5.07 s for the feather in air */
-    var tg = api.toggle({ label: 'בלי אוויר', value: false, onChange: function (v) { vac = v; t = 0; } }); api.button('שחררו שוב', function () { t = 0; }); var say = L.say(api);
+    var tg = api.toggle({ label: 'בלי אוויר', value: false, onChange: function (v) { vac = v; again(); } }); api.button('שחררו שוב', again); var say = L.say(api);
+    function again() { t = L.STILL ? (vac ? TH : TF) + 0.4 : 0; }      /* with less motion: both on the ground, and where they stood on the way */
+    again();
     api.note('הפטיש והנוצה מוגדלים. מאחוריהם צילום של תא הוואקום הגדול של נאס"א באוהיו, שממנו אפשר לשאוב את האוויר. סימון כל 0.2 שניות. התנגדות האוויר על הפטיש זניחה ולא מחושבת. לנוצה נקבעה מהירות סופית של 1 מ\'/ש, הערכה לצורך ההמחשה.');
     api.onState(function (s) { if (s.vac != null) tg.set(!!s.vac); });
     function free(u) { return Math.min(H, 0.5 * G0 * u * u); }

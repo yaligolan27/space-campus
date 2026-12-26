@@ -14,7 +14,7 @@
   function smooth(u) { return u * u * (3 - 2 * u); }
   Campus.sim('t4-cell', function (host, api) {
     var C = api.colors, cv = sheet(api, K.narrow() ? 0.86 : 0.54), soc = 0.9, mode = 'dis', t = 0, still = H.still(cv, C);
-    var mc = api.choice({ label: 'מה קורה', options: [{ value: 'dis', label: 'פריקה, בצל' }, { value: 'chg', label: 'טעינה, באור' }], value: 'dis', onChange: function (v) { mode = v; } });
+    var mc = api.choice({ label: 'מה קורה', options: [{ value: 'dis', label: 'פריקה, בצל' }, { value: 'chg', label: 'טעינה, באור' }], value: 'dis', onChange: function (v) { mode = v; if (L.STILL) soc = v === 'dis' ? 0.9 : 0.1; } });
     var out = { set: H.say(api.readout()) };
     api.note('תא ליתיום-יון פתוח. שכבות כהות: האלקטרודה השלילית, מגרפיט. שכבות ורודות: האלקטרודה החיובית. היונים (בזהב) עוברים בתוך התא, והאלקטרונים (בכחול) מקיפים דרך המעגל. מספר החלקיקים והגודל שלהם להמחשה בלבד.');
     api.onState(function (s) { if (s.mode) { mode = s.mode; mc.set(s.mode); } if (s.soc != null) soc = s.soc; });
@@ -54,6 +54,8 @@
       /* names */
       var a = cam.at([-1.38, -0.65, -0.12]), y = Math.min(h - 9, a[1] + 16), b = cam.at([1.38, -0.65, -0.12]), c0 = cam.at([0, -0.65, -0.12]), nx = cam.at([-1.35, 0, ZT]);
       K.text(ctx, 'אלקטרודה שלילית', a[0], y, C.text, K.SMALL, 'center', true); K.text(ctx, 'אלקטרודה חיובית', b[0], y, C.d, K.SMALL, 'center', true); K.text(ctx, 'אלקטרוליט', c0[0], y, C.muted, K.SMALL, 'center', true); K.text(ctx, 'יונים', w / 2, cam.at([0, 0.62, 1.76])[1] - 11, C.you, K.SMALL, 'center', true);
+      /* with less motion nothing flows, so an arrow by each word says which way */
+      if (L.STILL && moving) { var to = dis ? 1 : -1, yi = cam.at([0, 0.62, 1.76])[1] - 11, ye = nx[1] + 31; K.arrow(ctx, w / 2 + to * 22, yi, w / 2 + to * 46, yi, C.you, 2); K.arrow(ctx, nx[0] - to * 15, ye, nx[0] + to * 15, ye, C.a, 2); }
       K.text(ctx, 'אלקטרונים', nx[0], nx[1] + 17, C.a, K.SMALL, 'center', true); K.text(ctx, dis ? 'מכשיר' : 'לוח סולרי', w / 2, cam.at([0, -0.25, ZT - (dis ? 0.24 : 0.23)])[1] + 10, C.muted, K.SMALL, 'center', true);
 
       var V = 3.0 + 1.1 * soc - 0.35 * Math.pow(1 - soc, 6);

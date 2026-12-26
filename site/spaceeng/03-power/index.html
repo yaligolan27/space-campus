@@ -6452,9 +6452,10 @@ window.ApolloKitLand = [
     api.onState(function (s) { if (s.n) n.set(s.n); if (s.t) { tm = s.t; tc.set(s.t); } if (s.sh != null) sh.set(s.sh); if (s.by != null) by.set(s.by); });
     H.alive(api, function (dt) {
       mt += dt; var a = sh.value ? 1 : 0, q = sh.value && !by.value ? 1 : 0;
-      arm = L.STILL ? a : arm + K.clamp(a - arm, -dt * 1.6, dt * 1.6); heat = L.STILL ? q : heat + K.clamp(q - heat, -dt * 0.9, dt * 0.45);
+      arm += K.clamp(a - arm, -dt * 1.6, dt * 1.6); heat += K.clamp(q - heat, -dt * 0.9, dt * 0.45);
     });
     api.onDraw(function () {
+      if (L.STILL) { arm = sh.value ? 1 : 0; heat = sh.value && !by.value ? 1 : 0; }      /* with less motion the antenna already stands in the light */
       var ctx = cv.ctx, w = cv.w, h = cv.h, tall = w / h < 1.45, N = Math.round(n.value), c = H.cell({ t: T[tm] }), dark = Math.min(tall ? 3 : 4, Math.floor(N / 2)), i, k;
       var V = N * c.vmp, I = c.imp; if (sh.value && by.value) V = (N - 1) * c.vmp - 0.7; if (sh.value && !by.value) I = c.imp * 0.1;
       var full = N * c.pmp, p = V * I, foot = tall ? 92 : 50, per = tall ? 6 : 8, rows = 24 / per, X0 = per / 2 + 0.12, Y0 = rows * PY / 2 + 0.06;
@@ -6950,7 +6951,7 @@ window.ApolloKitLand = [
   function smooth(u) { return u * u * (3 - 2 * u); }
   Campus.sim('t4-cell', function (host, api) {
     var C = api.colors, cv = sheet(api, K.narrow() ? 0.86 : 0.54), soc = 0.9, mode = 'dis', t = 0, still = H.still(cv, C);
-    var mc = api.choice({ label: 'מה קורה', options: [{ value: 'dis', label: 'פריקה, בצל' }, { value: 'chg', label: 'טעינה, באור' }], value: 'dis', onChange: function (v) { mode = v; } });
+    var mc = api.choice({ label: 'מה קורה', options: [{ value: 'dis', label: 'פריקה, בצל' }, { value: 'chg', label: 'טעינה, באור' }], value: 'dis', onChange: function (v) { mode = v; if (L.STILL) soc = v === 'dis' ? 0.9 : 0.1; } });
     var out = { set: H.say(api.readout()) };
     api.note('תא ליתיום-יון פתוח. שכבות כהות: האלקטרודה השלילית, מגרפיט. שכבות ורודות: האלקטרודה החיובית. היונים (בזהב) עוברים בתוך התא, והאלקטרונים (בכחול) מקיפים דרך המעגל. מספר החלקיקים והגודל שלהם להמחשה בלבד.');
     api.onState(function (s) { if (s.mode) { mode = s.mode; mc.set(s.mode); } if (s.soc != null) soc = s.soc; });
@@ -6990,6 +6991,8 @@ window.ApolloKitLand = [
       /* names */
       var a = cam.at([-1.38, -0.65, -0.12]), y = Math.min(h - 9, a[1] + 16), b = cam.at([1.38, -0.65, -0.12]), c0 = cam.at([0, -0.65, -0.12]), nx = cam.at([-1.35, 0, ZT]);
       K.text(ctx, 'אלקטרודה שלילית', a[0], y, C.text, K.SMALL, 'center', true); K.text(ctx, 'אלקטרודה חיובית', b[0], y, C.d, K.SMALL, 'center', true); K.text(ctx, 'אלקטרוליט', c0[0], y, C.muted, K.SMALL, 'center', true); K.text(ctx, 'יונים', w / 2, cam.at([0, 0.62, 1.76])[1] - 11, C.you, K.SMALL, 'center', true);
+      /* with less motion nothing flows, so an arrow by each word says which way */
+      if (L.STILL && moving) { var to = dis ? 1 : -1, yi = cam.at([0, 0.62, 1.76])[1] - 11, ye = nx[1] + 31; K.arrow(ctx, w / 2 + to * 22, yi, w / 2 + to * 46, yi, C.you, 2); K.arrow(ctx, nx[0] - to * 15, ye, nx[0] + to * 15, ye, C.a, 2); }
       K.text(ctx, 'אלקטרונים', nx[0], nx[1] + 17, C.a, K.SMALL, 'center', true); K.text(ctx, dis ? 'מכשיר' : 'לוח סולרי', w / 2, cam.at([0, -0.25, ZT - (dis ? 0.24 : 0.23)])[1] + 10, C.muted, K.SMALL, 'center', true);
 
       var V = 3.0 + 1.1 * soc - 0.35 * Math.pow(1 - soc, 6);
@@ -7267,7 +7270,7 @@ window.ApolloKitLand = [
   Campus.sim('t5-reactor', function (host, api) {
     var C = api.colors, cv = sheet(api, K.narrow() ? 1.08 : 0.54), CRIT = 0.6, TOP = 530, DEEP = 1.15, P = 0, t = 0, N = [], F = [], src = 0, log = [], seed = 7, x0 = 0, still = H.still(cv, C);
     function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-    var x = api.slider({ label: 'המחזירים פונים אל הליבה', min: 0, max: 100, step: 1, value: 0, digits: 0, unit: '%' });
+    var x = api.slider({ label: 'המחזירים פונים אל הליבה', min: 0, max: 100, step: 1, value: 0, digits: 0, unit: '%', onInput: function () { if (L.STILL) for (var i = 0; i < 140; i++) step(0.05); } });      /* with less motion: the seven seconds after the change, at once */
     api.button('בשיגור', function () { x.set(0); }); api.button('במסלול', function () { x.set(100); });
     var say = H.say(api.readout());
     api.note('להמחשה, לפי הכור SNAP-10A מ-1965. חץ קטן הוא נייטרון, והבזק הוא ביקוע. בכור אמיתי גם החום מאט את התגובה, ולכן ההספק נעצר ברמה קבועה.');
@@ -7291,6 +7294,7 @@ window.ApolloKitLand = [
       x0 += dt; if (x0 > 0.12) { x0 = 0; log.push(P); if (log.length > 110) log.shift(); }
     }
     for (var k0 = 0; k0 < 60; k0++) step(0.05);
+    api.keeps(function () { return [P, t, src, x0, seed, N, F, log]; }, function (v) { P = v[0]; t = v[1]; src = v[2]; x0 = v[3]; seed = v[4]; N = v[5]; F = v[6]; log = v[7]; }, true);
     H.alive(api, step);
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, tall = w < h * 1.3, u = P / TOP, lv = Math.round(u * 9) / 9, i, j;
@@ -8211,7 +8215,7 @@ window.ApolloKitLand = [
     for (k = 0; k <= 200; k++) { var c0 = H.cell({ t: temp(HI * k / 200) }); tab.push([c0.pmp, c0.vmp]); }
     function at(m) { return m < 0 ? [0, 0] : tab[Math.round(K.clamp(m / HI, 0, 1) * 200)]; }
     var m = api.slider({ label: 'דקות מהיציאה מהצל', min: LO, max: HI, step: 0.5, value: 0, digits: 0, unit: 'דקות', onInput: function () { run = false; } });
-    api.button('להריץ מהצל', function () { run = true; go(LO); });
+    api.button('להריץ מהצל', function () { run = true; go(L.STILL ? HI : LO); });      /* less motion: the end of the way */
     var say = H.say(api.readout());
     api.note('תא משולש צומת של 30 סנטימטר רבוע, בנקודת העבודה הטובה ביותר. הקו המקווקו: אותו תא במעבדה, ב-28 מעלות. קצב ההתחממות מפושט.');
     function go(v) { m.roll(v); }
@@ -8253,7 +8257,7 @@ window.ApolloKitLand = [
       L.area(ctx, pts, P.y1, C.you + '1c'); L.curve(ctx, [[P.x0, P.Y(0)]].concat(pts), C.you, 3); K.line(ctx, P.x0, P.Y(ref.pmp), P.x1, P.Y(ref.pmp), C.text, 1.5, [6, 5]); K.tag(ctx, 'במעבדה, 28°', P.x1 - 8, P.Y(ref.pmp) - 13, C.text, K.SMALL, 'right', true);
       K.dot(ctx, P.X(v), P.Y(q[0]), 7, C.b); g.paint(ctx, C.b);
       var d = Math.round((q[0] / ref.pmp - 1) * 100);
-      say(dark ? 'בצל אין אור, והתא לא נותן כלום. הלוח קפוא: <b>מינוס 80 מעלות</b>.' : 'הלוח ב-' + (T < -0.5 ? 'מינוס ' : '') + K.fmt(Math.abs(Math.round(T))) + ' מעלות. התא נותן ' + K.fmt(q[1], 2) + ' וולט ו-' + K.fmt(q[0], 2) + ' ואט, ' + (Math.abs(d) < 1 ? 'כמו במעבדה.' : '<b>' + Math.abs(d) + '% ' + (d > 0 ? 'יותר' : 'פחות') + ' מאשר במעבדה</b>.'));
+      say(dark ? 'בצל אין אור, והתא לא נותן כלום. הלוח קפוא: <b>מינוס 80 מעלות</b>.' : 'הלוח ' + (T < -0.5 ? 'במינוס ' : 'ב-') + K.fmt(Math.abs(Math.round(T))) + ' מעלות. התא נותן ' + K.fmt(q[1], 2) + ' וולט ו-' + K.fmt(q[0], 2) + ' ואט, ' + (Math.abs(d) < 1 ? 'כמו במעבדה.' : '<b>' + Math.abs(d) + '% ' + (d > 0 ? 'יותר' : 'פחות') + ' מאשר במעבדה</b>.'));
     });
   });
 })();

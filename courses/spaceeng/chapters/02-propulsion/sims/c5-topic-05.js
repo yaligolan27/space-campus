@@ -163,20 +163,25 @@
     var C = api.colors, cv = N.sheet(api, 0.98, 0.76, 0.56), AIR = 0.55, ENG = 1.5, MAX = 6, who = 'none', th = 0.6, om = 0, de = 0, gust = 0, side = 1, t = 0, fell = false, acc = 0, last = null, SHOW = 3;
     var TA = 10, TB = 5, TALL = V.tall(TA, TB), HINGE = 1.2, ARM = 1.6, OUT = ARM + 2.62;      // metres: the two tanks and the whole launcher; the joint of the engine above the foot, and from it down to the throat and to the exit
     var wc = api.choice({ label: 'מי מטה את המנוע', options: [{ value: 'none', label: 'אף אחד' }, { value: 'you', label: 'אתם' }, { value: 'auto', label: 'מחשב הניווט' }], value: 'none', onChange: function (v) { who = v; again(); } });
-    var ds = api.slider({ label: 'הטיית המנוע', min: -MAX, max: MAX, step: 0.1, value: 0, digits: 0, unit: '°', format: function (v) { return String(Math.round(v) || 0); }, onInput: function () { if (own) return; if (who !== 'you') { var v = ds.value; wc.set('you'); put(v); } } }), own = false;
-    api.button('משב רוח', function () { if (fell) again(); gust = 0.55; side = -side; });
+    var ds = api.slider({ label: 'הטיית המנוע', min: -MAX, max: MAX, step: 0.1, value: 0, digits: 0, unit: '°', format: function (v) { return String(Math.round(v) || 0); }, onInput: function () { if (own) return; if (who !== 'you') { var v = ds.value; wc.set('you'); put(v); } if (H.STILL) begin(); } }), own = false;
+    api.button('משב רוח', function () { if (H.STILL && who !== 'auto') zero(); else if (fell) again(); gust = 0.55; side = -side; if (H.STILL) lead(0.45); });
     api.button('מהתחלה', function () { again(); });
     var out = api.readout();
     api.note('הטיית המנוע מצוירת גדולה פי 3 ממה שהיא, כדי שיראו אותה. הקצב נבחר כדי שאפשר יהיה לנסות ביד, והוא לא של משגר מסוים.');
     function put(v) { own = true; ds.set(v); own = false; }
-    function again() { th = 0.6 * side; om = 0; gust = 0; t = 0; fell = false; de = 0; put(0); api.redraw(); }
-    api.onState(function (s) { if (s.who) wc.set(s.who); if (s.gust) { gust = 0.55; } });
+    function zero() { th = 0.6 * side; om = 0; gust = 0; t = 0; fell = false; de = 0; }
+    /* with less motion nothing runs by itself, so each choice shows at once where it leads: with nobody to steer it is on its way over, and the computer holds it */
+    function lead(sec) { for (var i = Math.round(sec / 0.03); i > 0 && Math.abs(th) < 38; i--) step(0.03); api.redraw(); }
+    function begin() { zero(); if (H.STILL) lead(who === 'none' ? 9 : who === 'you' ? 1 : 3.45); }
+    function again() { put(0); begin(); api.redraw(); }
+    api.onState(function (s) { if (s.who) wc.set(s.who); if (s.gust) { gust = 0.55; if (H.STILL) lead(0.45); } });
     function geo() { var h = cv.h, len = Math.min(h * 0.6, 280); return { x: cv.w / 2, y: h * 0.425, len: len, k: len / TALL }; }
     /* a point of the body: u along it (nose is positive), v across it (right is positive) */
     function body(u, v) { var g = geo(), a = th * D2R; return [g.x + u * Math.sin(a) + v * Math.cos(a), g.y - u * Math.cos(a) + v * Math.sin(a)]; }
     function joint() { var g = geo(); return body(-g.len / 2 + HINGE * g.k, 0); }
     function along(d) { var j = joint(), a = (th - de * SHOW) * D2R; return [j[0] - d * Math.sin(a), j[1] + d * Math.cos(a)]; }      // a point under the joint, on the line of the thrust
-    var hand = api.grab(cv, [{ at: function () { var g = geo(); return along(OUT * g.k + g.len * 0.2); }, set: function (x, y) { var j = joint(), a = Math.atan2(j[0] - x, y - j[1]) / D2R, v = K.clamp((th - a) / SHOW, -MAX, MAX); if (who !== 'you') wc.set('you'); put(v); }, r: 28 }], { hint: 'גררו את הלהבה' });
+    function tilt(x, y) { var j = joint(), a = Math.atan2(j[0] - x, y - j[1]) / D2R; return K.clamp((th - a) / SHOW, -MAX, MAX); }      // the angle of the engine that brings the flame to this place
+    var hand = api.grab(cv, [{ at: function () { var g = geo(); return along(OUT * g.k + g.len * 0.2); }, set: function (x, y) { var v = tilt(x, y); if (who !== 'you') wc.set('you'); put(v); if (H.STILL) for (var i = 0; i < 6; i++) { begin(); put(tilt(x, y)); } }, r: 28 }], { hint: 'גררו את הלהבה' });
     function step(dt) {
       t += dt; gust = Math.max(0, gust - dt);
       var want = who === 'auto' ? K.clamp(-(1.5 * th + 1.7 * om), -MAX, MAX) : who === 'you' ? ds.value : 0;
@@ -185,6 +190,7 @@
       om += (AIR * K.clamp(th, -45, 45) + ENG * de + (gust > 0 ? 17 * side : 0) + 1.6 * Math.sin(1.7 * t) + 1.3 * Math.sin(3.1 * t + 1)) * dt; th += om * dt;
       if (Math.abs(th) > 80) { th = 80 * (th > 0 ? 1 : -1); fell = true; }
     }
+    begin();
     api.loop(function (dt) { if (fell) return; acc += Math.min(dt, 0.05); if (acc < 0.03) return; step(acc); acc = 0; api.redraw(); });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 520, g = geo(), k = g.k, dir = th * D2R, a = dir - de * SHOW * D2R, n = body(g.len * 0.4, 0), im = V.sheet(api), E = along(OUT * k), i, ink = '#FFFFFF', wd = 2 * V.R * k;
