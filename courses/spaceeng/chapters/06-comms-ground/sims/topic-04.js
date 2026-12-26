@@ -108,28 +108,82 @@
   });
 
   /* =====================================================================================
-     4. How strong a transmitter? A map of power against rate, for the dish and for the day the dish is stuck.
+     4. How strong a transmitter? Our satellite sends the pictures of one orbit to a station at the edge of its sight. Eight real strips of the
+     ground: those that come down in one pass are in colour, the others stay in space, and a mark says how far the power reaches.
      ===================================================================================== */
   Campus.sim('t4-cut', function (host, api) {
-    var C = api.colors, cv = L.canvas(api, 0.62), p = 30, b = 400, how = 'dish';
+    var C = api.colors, cv = L.canvas(api, 0.62), p = 30, b = 400, how = 'dish', t = 0, ONE = 50, MANY = 8, GUESS = 150;      /* one of the eight pictures needs 50 megabits a second through the whole pass */
     var s = L.log(api, { label: 'הספק הרדיו', min: 1, max: 60, value: 30, format: function (v) { return N.n(v) + ' ואט'; }, onInput: function (v) { p = v; } });
     var q = L.log(api, { label: 'קצב', min: 25, max: 1000, value: 400, format: function (v) { return K.fmt(v, 0) + ' מגה-ביט בשנייה'; }, onInput: function (v) { b = v; } });
     var c = api.choice({ label: 'האנטנה', options: [{ value: 'dish', label: 'צלחת' }, { value: 'wide', label: 'רחבה (הצלחת תקועה)' }], value: 'dish', onChange: function (v) { how = v; } });
-    var say = L.say(api), grip = { x: 0, y: 0 }, P = null; api.note('הלוויין 10 מעלות מעל האופק, המקום הכי רחוק במעבר, בלי גשם. החשמל: 20 ואט קבועים ועוד 4.33 ואט לכל ואט של רדיו.');
+    var say = L.say(api); api.note('הלוויין 10 מעלות מעל האופק של התחנה, המקום הרחוק ביותר במעבר, בלי גשם. מעבר אחד נמשך 9.6 דקות. החשמל: 20 ואט קבועים ועוד 4.33 ואט לכל ואט של רדיו. הרצועות הן צילומים אמיתיים של Landsat ו-Sentinel-2, כל אחת מיום אחר, ממקומות ליד המסלול שלנו.');
     api.onState(function (o) { if (o.p) { p = o.p; s.set(p); } if (o.b) { b = o.b; q.set(b); } if (o.how) { how = o.how; c.set(how); } });
-    api.grab(cv, [{ at: function () { return [grip.x, grip.y]; }, set: function (x, y) { if (!P) return; function two(v) { var m = Math.pow(10, Math.floor(Math.log(v) / Math.LN10 + 1e-9) - 1); return Math.round(v / m) * m; } p = two(P.XI(x)); b = two(P.YI(y)); s.set(p); q.set(b); }, r: 26 }], { hint: 'גררו את הנקודה' });
+    L.alive(api, function (dt) { t += dt; }); S.onPhotos(function () { api.redraw(); });
     function over(pw, br) { return N.link(Object.assign({ p: pw, el: 10, b: br * 1e6 }, anti(how))).over; }
+
+    /* where everything stands: the satellite, the eight strips and the bar of electricity */
+    function box() {
+      var w = cv.w, h = cv.h, side = cv.low || (h < 480 && w / h > 1.55), m = side ? 16 : 22, y = cv.low ? 8 : 0;
+      if (side) { var x = w * 0.47 + m; return { A: { x: 0, y: 0, w: w * 0.47, h: h }, B: { x: x, y: y + 34, w: w - x - 22, h: h - y - 34 - 72 }, side: true }; }
+      var top = Math.round(h * 0.5); return { A: { x: 0, y: 0, w: w, h: top }, B: { x: m, y: top + 32, w: w - 2 * m, h: h - top - 32 - 66 }, side: false };
+    }
+    function step(B) { var g = B.w > 500 ? 5 : 3; return [(B.w + g) / MANY, (B.w + g) / MANY - g]; }
+    function X(B, v) { var a = step(B), u = Math.min(v, ONE * MANY) / ONE, k = Math.min(MANY - 1, Math.floor(u)); return B.x + k * a[0] + (u - k) * a[1]; }
+    function back(B, x) { var a = step(B), k = K.clamp(Math.floor((x - B.x) / a[0]), 0, MANY - 1); return (k + K.clamp((x - B.x - k * a[0]) / a[1], 0, 1)) * ONE; }
+    var grab = api.grab(cv, [{ r: 26, at: function () { var B = box().B; return [X(B, b), B.y + B.h / 2]; }, set: function (x) { var v = Math.max(25, back(box().B, x)), m = Math.pow(10, Math.floor(Math.log(v) / Math.LN10 + 1e-9) - 1); b = Math.round(v / m) * m; q.set(b); } }], { hint: 'גררו: כמה צילומים יורדים' });
+
+    /* the station is ahead and to the right, on the edge of what the satellite sees: 10 degrees there are 62.5 degrees from straight down here */
+    var DISH = [0.33, -0.3, 0.86], SUN = S.unit([0.62, -0.42, -0.66]), WAY = 163, TILT = 62.5, TO = toward(TILT, WAY);
+    function toward(a, z) { return [Math.sin(a * D) * Math.cos(z * D), Math.sin(a * D) * Math.sin(z * D), Math.cos(a * D)]; }
+    function cam(A) {      /* the satellite at one side, the station at the other */
+      var tall = A.w / A.h < 1.2, f = WAY - (tall ? 13 : 34), side = [-Math.sin(f * D), Math.cos(f * D), 0]; return S.orbitCam({ x: A.x, y: A.y, w: A.w, h: A.h, yaw: f - 180, pitch: 8, dist: tall ? 7 : 4.6, at: S.add([0, 0, 0.1], side, tall ? 0.7 : 0.8 * A.w / A.h - 0.3), fov: 50, near: 0.2, far: 900, shift: [0, tall ? -0.1 : -0.21] });
+    }
     api.onDraw(function () {
-      var ctx = cv.ctx, low = cv.low, G = L.split(cv, low ? 0.55 : 0.62, 0.7), A = G[0], R = G[1], sm = L.small(cv), k, i;
-      ctx.clearRect(0, 0, cv.w, cv.h);
-      P = L.graph(ctx, { x: A.x, y: A.y + (sm ? 0 : 26), w: A.w - 4, h: A.h - (sm ? 2 : 34) }, { x: [1, 60], y: [25, 1000], xlog: 1, ylog: 1, xt: [1, 2, 5, 10, 30, 60], yt: [50, 100, 200, 400, 1000], xn: sm ? null : 'הספק הרדיו, בוואט', yn: sm ? null : 'קצב, במגה-ביט בשנייה', pad: sm ? [40, 8, 10, 22] : null }, C);
-      var nx = 48, ny = 32, base = over(1, 1), bw = (P.x1 - P.x0) / nx, bh = (P.y1 - P.y0) / ny; for (i = 0; i < nx; i++) for (k = 0; k < ny; k++) { var x = P.x0 + (i + 0.5) * bw, y = P.y0 + (k + 0.5) * bh, m = base + N.db(P.XI(x)) - N.db(P.YI(y)); L.rect(ctx, Math.round(P.x0 + i * bw), Math.round(P.y0 + k * bh), Math.round(P.x0 + (i + 1) * bw) - Math.round(P.x0 + i * bw), Math.round(P.y0 + (k + 1) * bh) - Math.round(P.y0 + k * bh), m < 0 ? 'rgba(255,100,130,0.36)' : m < 3 ? 'rgba(255,190,90,0.42)' : 'rgba(' + Math.round(70 + 30 * Math.max(0, 1 - m / 20)) + ',' + Math.round(200 - 60 * Math.min(1, m / 28)) + ',' + Math.round(150 + 60 * Math.min(1, m / 28)) + ',' + (0.42 - 0.2 * Math.min(1, m / 28)) + ')'); }
-      N.clip(ctx, { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 }, function () { [[0, C.d, 'אין מרווח'], [3, C.you, '3 דציבלים'], [10, C.c, '10 דציבלים'], [20, C.a, '20 דציבלים']].forEach(function (z) { function yb(pw) { return base + N.db(pw) - z[0]; } var e0 = N.un(yb(1)), e1 = N.un(yb(60)), y0 = P.y1 - Math.log(e0 / 25) / Math.log(40) * (P.y1 - P.y0), y1 = P.y1 - Math.log(e1 / 25) / Math.log(40) * (P.y1 - P.y0); K.line(ctx, P.x0, y0, P.x1, y1, z[1], z[0] ? 1.4 : 2.4, z[0] ? [6, 5] : null); var u = K.clamp((P.y1 - 24 - y0) / (y1 - y0), 0.12, 0.8), lx = P.x0 + (P.x1 - P.x0) * u, ly = y0 + (y1 - y0) * u; if (ly > P.y0 + 8 && ly < P.y1 - 8) L.pill(ctx, z[2], lx, ly, z[1], { h: 18, 'in': { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 } }); }); });
-      var m = over(p, b), X = P.X(p), Y = P.Y(b); grip.x = X; grip.y = Y; K.ring(ctx, X, Y, 12, '#fff', 2.5); K.dot(ctx, X, Y, 7, C.you);
-      var el = N.watts(p), per = b * 576 / 1000, w = R.w - (sm ? 24 : 40), x0 = R.x + (sm ? 12 : 18), y0 = R.y + (low ? 18 : sm ? 14 : 44), col = m >= 3 ? C.c : m >= 0 ? C.b : C.d;
-      if (sm && !low) L.rows(ctx, x0, y0, w, [['מרווח', m >= 0 ? K.fmt(m, 1) + ' דציבלים' : 'אין קשר', col], ['חשמל בזמן שידור', K.fmt(el, 0) + ' ואט', C.you]], C, 24);
-      else { L.rows(ctx, x0, y0, w, [['מרווח', m >= 0 ? K.fmt(m, 1) + ' דציבלים' : 'אין קשר', col]], C); L.meter(ctx, x0, y0 + 42, w, 'חשמל בזמן שידור', K.fmt(el, 0) + ' ואט', el / 280, C.you, C); L.meter(ctx, x0, y0 + 90, w, 'מתוכו נשאר חום', K.fmt(el - p, 0) + ' ואט', (el - p) / 280, C.b, C); L.meter(ctx, x0, y0 + 138, w, 'במעבר של 9.6 דקות', K.fmt(per, 0) + ' ג\'יגה-ביט', per / 576, per >= 229 ? C.c : C.d, C, 230 / 576); K.text(ctx, 'הסימון: 230, מה שצריך בכל הקפה', x0 + w, y0 + 176, C.muted, K.SMALL, 'right', true); }
-      say((how === 'dish' ? 'עם הצלחת' : 'עם האנטנה הרחבה') + ', ' + N.n(p) + ' ואט ו-' + K.fmt(b, 0) + ' מגה-ביט בשנייה: ' + (m >= 0 ? 'מרווח של <b>' + K.fmt(m, 1) + ' דציבלים</b>' : '<b>אין קשר</b>') + ', ו-<b>' + K.fmt(el, 0) + ' ואט</b> של חשמל.');
+      var ctx = cv.ctx, G = box(), A = G.A, B = G.B, k = cam(A), im = S.shot('orbit-strips', function () { api.redraw(); }), m = over(p, b), ok = m >= 0, col = m >= N.SMALL ? C.c : ok ? C.b : C.d, sm = A.w < 300, i, u;
+      ctx.clearRect(0, 0, cv.w, cv.h); if ((S.hasGL() && !S.ready) || !im) ctx.canvas.waits = true;
+      L.keep(ctx, 'earth', A, [S.ready].concat(k.VP), function (x) { L.rect(x, A.x, A.y, A.w, A.h, '#04070d'); S.stars(x, k, { a: 0.75 }); S.draw(x, { cam: Object.assign({}, k, { o: Object.assign({}, k.o, { near: 1 }) }), items: S.move([S.earthUnder(21, 61, 197, 700)], k.eye), sun: SUN, shadow: 0, amb: 0.06, cover: 0.7 }); }, 'map');
+      ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip();
+      /* the beam: with the dish all of it goes to a small place around the station, with the wide antenna it goes to the whole Earth */
+      var a = k.at(DISH), e = k.at(S.add(k.eye, TO, 800)), power = 0.4 + 0.6 * Math.log(p) / Math.log(60), ring = [], U = S.unit(S.cross(TO, [0, 0, 1])), W = S.cross(TO, U);
+      if (how === 'dish') { for (i = 0; i < 36; i++) ring.push(k.at(S.add(k.eye, S.add(TO, S.add(S.scale(U, Math.cos(i * 10 * D)), W, Math.sin(i * 10 * D)), Math.tan(N.beam(0.3) / 2 * D)), 800))); N.cone(ctx, a, ring, '120,200,255', 1.6 * power); }
+      else { var g = ctx.createRadialGradient(a[0], a[1], 4, a[0], a[1], Math.hypot(A.w, A.h) * 0.8); g.addColorStop(0, 'rgba(255,196,110,' + 0.9 * power + ')'); g.addColorStop(0.35, 'rgba(255,196,110,' + 0.34 * power + ')'); g.addColorStop(1, 'rgba(255,196,110,' + 0.1 * power + ')'); ctx.fillStyle = g; ctx.beginPath(); for (i = -72; i <= 72; i += 4) { var h = k.at(S.add(k.eye, toward(66, WAY - 20 + i), 800)); if (h) ctx.lineTo(h[0], h[1]); } ctx.lineTo(A.x + A.w + 40, A.y + A.h + 40); ctx.lineTo(A.x - 40, A.y + A.h + 40); ctx.fill(); }
+      ctx.restore();
+      L.keep(ctx, 'sat', A, [S.ready, how].concat(k.VP), function (x) { S.draw(x, { cam: k, items: S.sat({ wing: -43, dish: how === 'dish' ? [WAY, TILT] : [WAY + 150, 70] }), sun: SUN, shine: 0.5, amb: 0.24, shadow: 2.4 }); });
+      ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip();
+      /* the pictures on their way */
+      var share = Math.min(MANY, b / ONE), n = K.clamp(Math.round(1 + b / 110), 1, 5), v = 0.1 + 0.1 * Math.min(1, b / 400);
+      if (im) for (i = n - 1; i >= 0; i--) {
+        var f = (t * v + (i + 0.5) / n) % 1, at = S.add(DISH, TO, 0.5 * Math.pow(90, f)), z = k.at(at), w = k.px(at, 0.46), l = w * 2.3, pic = (Math.floor(t * v + (i + 0.5) / n) * n + n - 1 - i) % Math.max(1, Math.ceil(share)); if (!z || w < 1) continue;
+        ctx.globalAlpha = Math.min(1, f * 8, ok ? (1 - f) * 6 : Math.max(0, 1 - f * 1.5)); ctx.drawImage(im, pic * im.width / MANY, im.height * 0.1, im.width / MANY, im.height * 0.8, z[0] - w / 2, z[1] - l / 2, w, l);
+      }
+      ctx.globalAlpha = 1;
+      if (e) { K.ring(ctx, e[0], e[1], 8, col, 2.2); K.dot(ctx, e[0], e[1], 3.4, col); }
+      ctx.restore();
+      if (e) L.pill(ctx, ok ? 'מרווח ' + K.fmt(m, 1) + (sm ? '' : ' דציבלים') : 'אין קשר', e[0], e[1] + (e[1] + 40 < A.y + A.h ? 25 : -25), col, { 'in': A, font: K.LABEL, h: 25 });
+      L.fade(ctx, A, A.w > 500 ? 60 : 0, A.w > 500 ? 16 : 0);
+
+      /* the eight strips */
+      var T = step(B), edge = X(B, b), far = N.un(over(p, 1) - N.SMALL), lit = ok ? edge : B.x, r = Math.min(8, T[1] * 0.14); S.onBox(ctx, B.x, B.y, B.w, B.h);
+      for (i = 0; i < MANY; i++) {
+        var x0 = B.x + i * T[0], sw = im ? im.width / MANY : 0, sh = im ? Math.min(im.height, sw * B.h / T[1]) : 0, cut = im ? Math.min(1, im.height / (sw * B.h / T[1])) : 1; ctx.save(); L.round(ctx, x0, B.y, T[1], B.h, r, '#0a0f1a'); ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x0, B.y, T[1], B.h, r); else ctx.rect(x0, B.y, T[1], B.h); ctx.clip();
+        if (im) { ctx.globalAlpha = 0.2; ctx.drawImage(im, sw * i + sw * (1 - cut) / 2, (im.height - sh) / 2, sw * cut, sh, x0, B.y, T[1], B.h); u = K.clamp((lit - x0) / T[1], 0, 1); if (u > 0) { ctx.globalAlpha = 1; ctx.beginPath(); ctx.rect(x0, B.y, T[1] * u, B.h); ctx.clip(); ctx.drawImage(im, sw * i + sw * (1 - cut) / 2, (im.height - sh) / 2, sw * cut, sh, x0, B.y, T[1], B.h); } }
+        ctx.restore();
+      }
+      var down = ok ? share : 0; K.text(ctx, 'הצילומים של הקפה אחת', B.x + B.w, B.y - 15, C.muted, K.SMALL, 'right', true);
+      K.text(ctx, !ok ? 'לא יורד כלום' : m < N.SMALL ? 'יורדים בקושי' : down < 0.95 ? 'יורד חצי צילום' : down >= MANY ? 'יורדים כולם' : 'יורדים ' + K.fmt(down, Math.abs(down - Math.round(down)) < 0.06 ? 0 : 1) + ' מתוך 8', B.x, B.y - 15, col, K.LABEL, 'left', true);
+      var fx = X(B, Math.min(far, ONE * MANY)), from = far < ONE * MANY && fx > lit && B.x + B.w - fx > fx - lit ? fx : lit, to = far < ONE * MANY && fx > lit && from === lit ? fx : B.x + B.w; if (to - from > L.wide(ctx, 'נשארים בחלל', K.SMALL) + 26) L.pill(ctx, 'נשארים בחלל', (from + to) / 2 + (ok ? 3 : 0), B.y + 15, '#dfe6f2', { h: 20 });
+      if (far < ONE * MANY) {      /* its words stand at the side that has room for them, never on the line of the rate */
+        var need = L.wide(ctx, 'גבול ההספק', K.SMALL) + 24, room = (edge > fx ? edge - 6 : B.x + B.w + 14) - fx >= need ? 1 : fx - (edge < fx ? edge + 6 : B.x) >= need ? -1 : 0; K.line(ctx, fx, B.y - 4, fx, B.y + B.h + 4, C.d, 2.5, [5, 4]);
+        if (room) L.pill(ctx, 'גבול ההספק', fx + 7 * room, B.y + B.h - 15, C.d, { align: room > 0 ? 'left' : 'right', h: 20 });
+      }
+      K.line(ctx, edge, B.y - 5, edge, B.y + B.h + 5, C.you, 2.5); K.dot(ctx, edge, B.y + B.h / 2, 7, C.you); grab.paint(ctx, C.you);
+
+      /* the electricity: what leaves as radio, and what stays in the satellite as heat */
+      var el = N.watts(p), y = B.y + B.h + 28, MOST = 280, bw = B.w * el / MOST, rw = B.w * p / MOST, gx = B.x + B.w * (1 - GUESS / MOST);
+      K.text(ctx, 'חשמל בזמן שידור', B.x + B.w, y, C.muted, K.SMALL, 'right', true); K.text(ctx, K.fmt(el, 0) + ' ואט', B.x, y, C.you, K.LABEL, 'left', true);
+      L.round(ctx, B.x, y + 12, B.w, 8, 4, 'rgba(255,255,255,0.1)'); L.round(ctx, B.x + B.w - bw, y + 12, bw, 8, 4, C.b); L.round(ctx, B.x + B.w - Math.max(4, rw), y + 12, Math.max(4, rw), 8, 4, C.you); if (B.w > 330) K.line(ctx, gx, y + 8, gx, y + 24, C.text, 2);
+      K.text(ctx, N.n(p) + ' יוצאים כרדיו, ' + K.fmt(el - p, 0) + ' נשארים כחום', B.x + B.w, y + 32, C.muted, K.SMALL, 'right', true); if (B.w > 330) K.text(ctx, 'הניחוש מפרק 3: 150', gx + 4, y + 32, C.muted, K.SMALL, 'right', true);
+      say((how === 'dish' ? 'עם הצלחת' : 'עם האנטנה הרחבה') + ', ' + N.n(p) + ' ואט ו-' + K.fmt(b, 0) + ' מגה-ביט בשנייה: ' + (ok ? 'מרווח של <b>' + K.fmt(m, 1) + ' דציבלים</b>' : '<b>אין קשר</b>') + ', ו-<b>' + K.fmt(el, 0) + ' ואט</b> של חשמל.');
     });
   });
 })();
