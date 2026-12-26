@@ -1006,7 +1006,13 @@ body.in-player{--foot:0px}
 .ci:has(.folds) .lead{box-sizing:border-box;min-height:calc(100svh - var(--barh) - 148px);padding-bottom:28px}      /* the two rows under it (124) and the foot of the page (22) fit in the window too */
 .ci .lead>.nm{margin:0 0 14px;font-size:20px}
 .ci .lead h1+p{max-width:25em}
-.ci .lead>.ci-msg{padding-inline-start:18px;border-inline-start:3px solid var(--sun);color:var(--suni);font-size:18px}
+.ci .nm span{display:inline-block}      /* the name of the cohort goes down whole */
+.ci .lead>.ci-msg{max-width:31em;margin-top:14px;font-size:18px;line-height:1.5;color:var(--ink)}
+.ci-msg p{margin:0;font-weight:500;text-wrap:balance;color:var(--suni)}
+.ci-msg ol{margin:10px 0 0;padding:0;list-style:none;counter-reset:st}
+.ci-msg li{position:relative;counter-increment:st;padding:5px 30px 5px 0}
+.ci-msg li::before{content:counter(st);position:absolute;inset-inline-start:0;color:var(--ink2)}
+.ci-msg small{display:block;margin-top:10px;font-size:16px;color:var(--ink2)}
 .ci-tries{font-size:16px;color:var(--ink2)}
 :is(.wa,.hd) i::before{content:"";display:block;box-sizing:border-box;width:26px;height:26px;border-radius:50%;border:2px solid var(--line2)}
 .wa i.f::before{border-color:var(--hair)}

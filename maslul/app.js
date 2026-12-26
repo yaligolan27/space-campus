@@ -3992,13 +3992,28 @@
   var CI = { at: null, t: 0, err: '', msg: '', busy: '', ask: false, how: false, hist: false, fresh: false };   /* how, hist: the rows that are open (kept when the screen is drawn again); fresh: today was marked just now */
   var SAID = {
     outside: 'המיקום שהתקבל מחוץ לאזור הבסיס, ולכן הנוכחות לא סומנה. אם המכשיר בבסיס: יוצאים לשטח פתוח, מוודאים שה-GPS פועל ומנסים שוב, או מבקשים מסגל הקורס לסמן ידנית.',
-    low_accuracy: 'המכשיר לא הצליח לקבוע מיקום מדויק מספיק. מפעילים מיקום מדויק (GPS), יוצאים לשטח פתוח ומנסים שוב.',
+    low_accuracy: 'המכשיר לא הצליח לקבוע מיקום מדויק מספיק. יוצאים לשטח פתוח, ממתינים כמה שניות ומנסים שוב.',
     too_many: 'היו יותר מדי ניסיונות היום. סגל הקורס יכול לסמן את הנוכחות ידנית.',
-    denied: 'הדפדפן לא קיבל הרשאה למיקום. מאשרים "מיקום" לאתר הזה בהגדרות הדפדפן, ואז מנסים שוב.',
     timeout: 'המכשיר לא הצליח לקבוע מיקום בזמן. בודקים שהמיקום (GPS) פועל ומנסים שוב.',
     unavailable: 'המכשיר לא הצליח לקבוע מיקום. בודקים שהמיקום (GPS) פועל ומנסים שוב.',
     unsupported: 'הדפדפן הזה לא תומך בבדיקת מיקום. סגל הקורס יכול לסמן את הנוכחות ידנית.'
   };
+  /* The two answers that only the person can change, and in every device in another place: no permission, and a permission for a rough
+     location only (an iPhone and Chrome on Android offer that; it comes as a circle of kilometres). It is read at the gate of the base in
+     the morning, so the steps are those of the device in the hand. */
+  function ciSteps(why) {
+    var ua = navigator.userAgent, apple = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), droid = /Android/.test(ua),
+      by = /CriOS/.test(ua) ? 'Chrome' : 'Safari', rough = why === 'rough', back = 'חוזרים לכאן ולוחצים שוב על "אני כאן".',
+      at = 'לוחצים על הסמל שליד הכתובת של האתר', s;
+    if (rough && !apple && !droid) return 'המחשב נותן מיקום משוער בלבד, ולכן הנוכחות לא סומנה. נכנסים לאתר מהטלפון ומסמנים ממנו.';
+    if (apple && !rough && navigator.standalone) s = ['פותחים את האתר ב-\u2060Safari, ולא מהסמל שבמסך הבית.', 'לוחצים שם על "אני כאן" ומאשרים את המיקום.'];
+    else if (apple && rough) s = ['בהגדרות המכשיר: פרטיות ואבטחה, שירותי מיקום, ואז ' + by + '.', 'מדליקים "מיקום מדויק".', back];
+    else if (apple && by === 'Chrome') s = ['בהגדרות המכשיר נכנסים ל-\u2060Chrome, ואז ל"מיקום", ומאשרים.', back];
+    else if (apple) s = [at + ', ונכנסים להגדרות האתר.', 'ב"מיקום" בוחרים לאפשר.', back, 'עדיין לא עובד? בהגדרות המכשיר, תחת פרטיות ואבטחה, מפעילים את שירותי המיקום ומאשרים שם את Safari.'];
+    else if (droid) s = [at + ', ונכנסים להרשאות.', rough ? 'ב"מיקום" בוחרים מיקום מדויק, ולא משוער.' : 'מאשרים את המיקום. אם יש בחירה, בוחרים מיקום מדויק.', back];
+    else s = [at + ', ומאשרים את המיקום.', back];
+    return { t: rough ? 'האתר קיבל מיקום משוער בלבד, ולכן הנוכחות לא סומנה.' : 'האתר לא קיבל הרשאה למיקום, ולכן הנוכחות לא סומנה.', s: s };
+  }
   var ATTW = { present: 'נוכחות', late: 'איחור', absent: 'חיסור', excused: 'היעדרות מוצדקת' };
   function locate() {
     return new Promise(function (res, rej) {
@@ -4033,9 +4048,9 @@
     return say.length ? '<div class="week wa" role="img" aria-label="' + esc('השבוע: ' + say.join('. ')) + '">' + html + '</div>' : '';
   }
   function ciLead(at, x) {
-    var day = 'נוכחות' + (at && at.today ? ', ' + kLong(at.today) : '') + (at && at.cohort ? ', ' + at.cohort : '');
-    return '<div class="lead ci-now"><p class="nm" id="ciDay">' + esc(day) + '</p><h1>' + esc(x.h) + '</h1>' + (x.p ? '<p>' + esc(x.p) + '</p>' : '') +
-      (x.msg ? '<p class="ci-msg" role="alert">' + esc(x.msg) + '</p>' : '') + (x.wk || '') + (x.b ? '<div class="acts">' + x.b + '</div>' : '') + '</div>';
+    var day = esc('נוכחות' + (at && at.today ? ', ' + kLong(at.today) : '')) + (at && at.cohort ? ', <span>' + esc(at.cohort) + '</span>' : '');
+    return '<div class="lead ci-now"><p class="nm" id="ciDay">' + day + '</p><h1>' + esc(x.h) + '</h1>' + (x.p ? '<p>' + esc(x.p) + '</p>' : '') +
+      (x.msg ? '<div class="ci-msg" role="alert"><p>' + esc(x.msg.t || x.msg) + '</p>' + (x.msg.s ? '<ol>' + x.msg.s.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol><small>לא הסתדר? סגל הקורס יכול לסמן ידנית.</small>' : '') + '</div>' : '') + (x.msg && x.msg.s ? '' : x.wk || '') + (x.b ? '<div class="acts">' + x.b + '</div>' : '') + '</div>';
   }
   function ciBtn(act, text, wait) { return '<button type="button" class="btn" data-ci="' + act + '"' + (CI.busy ? ' disabled' : '') + '>' + (CI.busy === act ? wait : text) + '</button>'; }
   function ciToday(at) {
@@ -4056,9 +4071,10 @@
       x.b = ciBtn('consent', 'מסכימים לבדיקת מיקום', 'שומר…');
       return say('רגע לפני הסימון הראשון', 'כדי לסמן נוכחות לבד, המערכת בודקת פעם אחת, ברגע הלחיצה, אם המכשיר באזור הבסיס. נשמרת רק התשובה, כן או לא. בלי ההסכמה, סגל הקורס מסמן ידנית.');
     }
+    var first = (at.days || []).length || at.tries_today || CI.msg ? '' : ' בלחיצה הראשונה הדפדפן שואל אם לתת לאתר את המיקום, וצריך לאשר.';
     x.b = ciBtn('here', 'אני כאן', 'בודק מיקום…') + (at.tries_today ? '<span class="ci-tries num">ניסיונות היום: ' + at.tries_today + ' מתוך 12</span>' : '');
-    return at.state === 'late' ? say('מסמנים נוכחות, באיחור', 'שעת ההתייצבות (' + w.until + ') עברה, ולכן הסימון יירשם כאיחור. אפשר לסמן עד ' + w.late_until + '.')
-      : say('מסמנים נוכחות', 'אפשר לסמן עד ' + w.until + (w.late_until ? ', ועם איחור עד ' + w.late_until : '') + '.');
+    return at.state === 'late' ? say('מסמנים נוכחות, באיחור', 'שעת ההתייצבות (' + w.until + ') עברה, ולכן הסימון יירשם כאיחור. אפשר לסמן עד ' + w.late_until + '.' + first)
+      : say('מסמנים נוכחות', 'אפשר לסמן עד ' + w.until + (w.late_until ? ', ועם איחור עד ' + w.late_until : '') + '.' + first);
   }
   function ciHist(at) {
     var days = at.days || [], n = { late: 0, absent: 0 }, val;
@@ -4097,12 +4113,13 @@
   }
   function checkIn() {
     var A = window.CampusAuth;
+    var far = false;
     CI.msg = ''; CI.busy = 'here'; paintCheckin();
-    locate().then(function (c) { return A.rpc('check_in', { p_lat: c.latitude, p_lng: c.longitude, p_accuracy: c.accuracy }); }).then(function (r) {
-      if (!r || r.result !== 'marked') CI.msg = SAID[r && r.result] || 'הנוכחות לא סומנה. כדאי לנסות שוב.';
+    locate().then(function (c) { far = c.accuracy >= 1000; return A.rpc('check_in', { p_lat: c.latitude, p_lng: c.longitude, p_accuracy: c.accuracy }); }).then(function (r) {
+      if (!r || r.result !== 'marked') CI.msg = r && r.result === 'low_accuracy' && far ? ciSteps('rough') : SAID[r && r.result] || 'הנוכחות לא סומנה. כדאי לנסות שוב.';
       else { CI.fresh = true; if (window.CampusFx) { CampusFx.play('right'); CampusFx.buzz(12); } }
       return ciLoad();
-    }, function (e) { CI.msg = e && e.geo ? SAID[e.geo] : (e && e.text) || 'משהו לא עבד. כדאי לנסות שוב בעוד רגע.'; }).then(function () {
+    }, function (e) { CI.msg = e && e.geo ? SAID[e.geo] || ciSteps(e.geo) : (e && e.text) || 'משהו לא עבד. כדאי לנסות שוב בעוד רגע.'; }).then(function () {
       CI.busy = ''; paintCheckin(); CI.fresh = false;
       var f = document.querySelector('#ciBody .ci-msg') || document.querySelector('#ciBody .ci-now h1');
       if (f) { f.setAttribute('tabindex', '-1'); f.focus({ preventScroll: true }); }

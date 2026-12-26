@@ -227,6 +227,7 @@
     &:has(.plc){--lb:36svh}
     &:has(.home):not(:has(.shelf)){--lb:54svh}
     .home,.course{padding-top:36px}      /* where the words fill the height (a phone on its side, a very small one) they would begin at once under the bar, and nothing would be seen through the window */
+    .ci .lead{padding-top:24px}
     .walls{--k:1;--g:16px;--top:64px;--say:72px;--n:2;
       &:has(.win:only-child){--n:1}
       &:has(.win:nth-child(3)){--k:2}
