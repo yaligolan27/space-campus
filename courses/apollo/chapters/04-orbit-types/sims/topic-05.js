@@ -81,11 +81,20 @@
       K.text(ctx, slim ? 'כל קו הוא יום. המרחק מהעקבה הראשונה, בק"מ' : 'כל קו הוא יום. המרחק מהעקבה הראשונה לאורך קו המשווה, בק"מ', bx + bw / 2, by + 34, C.muted, K.SMALL, 'center', true);
       K.line(ctx, X(0), by - 30, X(0), by + 5, C.you, 2.5);
       var shown = c.ret.slice(0, last).filter(function (q) { return Math.abs(q.miss) <= HALF; }).sort(function (q1, q2) { return q1.miss - q2.miss; });
-      shown.forEach(function (q, rank) {                                                  // neighbours on the ruler get labels at different heights
-        var isLock = c.lock && q.d === c.lock.d, col = isLock ? C.c : C.a, lev = rank % LEVELS, yy = by - 16 - lev * 13;
-        K.line(ctx, X(q.miss), by - (isLock ? 30 : 8), X(q.miss), by, col, isLock ? 3 : 2);
-        if (lev && !isLock) K.line(ctx, X(q.miss), yy + 7, X(q.miss), by - 8, col + '55', 1);
-        K.text(ctx, q.d + '', X(q.miss) + (isLock ? 9 : 0), isLock ? by - (slim ? 50 : 36) : yy, col, K.NUMS);
+      /* Neighbours on the ruler have their numbers at different heights. Where many days stand together the first ones keep their numbers, and the others only their line */
+      var order = shown.map(function (q) { return q.d; }), seats = [];
+      function seat(n, x, y) {
+        var half = n.length * 3.7 + 2; if (seats.some(function (s) { return Math.abs(s[0] - x) < s[2] + half && Math.abs(s[1] - y) < 12; })) return false;
+        return seats.push([x, y, half]);
+      }
+      shown.sort(function (q1, q2) { return c.lock && q1.d === c.lock.d ? -1 : c.lock && q2.d === c.lock.d ? 1 : q1.d - q2.d; }).forEach(function (q) {
+        var isLock = c.lock && q.d === c.lock.d, col = isLock ? C.c : C.a, x = X(q.miss), lev = order.indexOf(q.d) % LEVELS, i;
+        K.line(ctx, x, by - (isLock ? 30 : 8), x, by, col, isLock ? 3 : 2);
+        if (isLock) { seat(q.d + '', x + 9, by - (slim ? 50 : 36)); K.text(ctx, q.d + '', x + 9, by - (slim ? 50 : 36), col, K.NUMS); return; }
+        for (i = 0; i < LEVELS && !seat(q.d + '', x, by - 16 - lev * 13); i++) lev = (lev + 1) % LEVELS;
+        if (i === LEVELS) return;
+        if (lev) K.line(ctx, x, by - 9 - lev * 13, x, by - 8, col + '55', 1);
+        K.text(ctx, q.d + '', x, by - 16 - lev * 13, col, K.NUMS);
       });
       var head = 'בגובה <b>' + fmt(alt.value, 1) + ' ק"מ</b> (נטייה ' + fmt(c.S.inc, 2) + '°) הלוויין משלים <b>' + fmt(c.S.Q, 3) + ' הקפות</b> ביממה. ';
       if (c.lock) out.set(head + 'אחרי <b>' + (c.lock.d === 1 ? 'יממה אחת' : c.lock.d + ' ימים') + '</b> ו-<b>' + c.lock.n + ' הקפות</b> העקבה חוזרת בדיוק על עצמה: המסלול <b>נעול</b>. המרווח בין עקבות סמוכות בקו המשווה: <b>' + fmt(EQ_KM / c.lock.n) + ' ק"מ</b>.');

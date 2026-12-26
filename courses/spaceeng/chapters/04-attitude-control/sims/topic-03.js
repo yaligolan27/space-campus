@@ -18,7 +18,8 @@
     function cam3(v) { return S.apply(S.turn(SUN, v), [0, 0, 1]); }
     function off(v) { return Math.acos(K.clamp(cam3(v)[2], -1, 1)) / D; }
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.64, 0.68), A = G[0], R = G[1], cam = view(A), q = S.turn(SUN, a.value), k, o = off(a.value), ok = o < 3;
+      var ctx = cv.ctx, G = L.split(cv, 0.64, 0.68), A = G[0], R = G[1], cam = view(A), q = S.turn(SUN, a.value), k, o = off(a.value), ok = o < 3, taken = [];
+      function keep(b) { taken.push([b[0] - 4, b[1] - 3, b[0] + b[2] + 4, b[1] + b[3] + 3]); }
       ctx.clearRect(0, 0, cv.w, cv.h); S.stars(ctx, cam, { a: 0.6 });
       var cone = []; for (k = 0; k <= 60; k++) cone.push(cam3(k * 6).map(function (x) { return x * 2.1; }));
       S.path(ctx, cam, [[0, 0, 0], S.scale(SUN, 2.9)], C.you, 2.5); S.arrow(ctx, cam, S.scale(SUN, 2.6), S.scale(SUN, 3), C.you, 3);
@@ -26,8 +27,11 @@
       if (!two) for (k = 0; k < 12; k++) S.path(ctx, cam, [S.scale(cam3(k * 30), 1.0), S.scale(cam3(k * 30), 2.1)], 'rgba(110,170,235,0.35)', 1.5);
       S.path(ctx, cam, cone, two ? 'rgba(110,170,235,0.35)' : C.a, two ? 1.5 : 2.5, two ? [4, 4] : null);
       S.arrow(ctx, cam, S.scale(cam3(a.value), 0.75), S.scale(cam3(a.value), 2.1), C.a, 4);
-      if (two) { S.arrow(ctx, cam, [0, 0, 1.0], [0, 0, 2.5], C.c, 3, [5, 5]); var e = cam.at([0, 0, 2.5]); L.pill(ctx, 'אל כדור הארץ', e[0], e[1] + 14, C.c, { 'in': A }); }
-      var s = cam.at(S.scale(SUN, 3)); L.pill(ctx, 'אל השמש', s[0], s[1] - 14, C.you, { 'in': A }); var m = cam.at(S.scale(cam3(a.value), 2.1)); L.pill(ctx, 'המצלמה', m[0], m[1] + (m[1] > A.y + A.h / 2 ? 14 : -14), C.a, { 'in': A });
+      if (two) { S.arrow(ctx, cam, [0, 0, 1.0], [0, 0, 2.5], C.c, 3, [5, 5]); var e = cam.at([0, 0, 2.5]); keep(L.pill(ctx, 'אל כדור הארץ', e[0], e[1] + 14, C.c, { 'in': A })); }
+      var s = cam.at(S.scale(SUN, 3)); keep(L.pill(ctx, 'אל השמש', s[0], s[1] - 14, C.you, { 'in': A }));
+      /* the name of the camera is at the tip of its arrow, or beside it when another name is there */
+      var m = cam.at(S.scale(cam3(a.value), 2.1)), v = m[1] > A.y + A.h / 2 ? 14 : -14, d = (L.wide(ctx, 'המצלמה', K.SMALL) / 2 + 16) * (m[0] < cam.at([0, 0, 0])[0] ? -1 : 1), at = K.spot(ctx, 'המצלמה', K.SMALL, taken, [[m[0], m[1] + v], [m[0] + d, m[1] - v], [m[0] - d, m[1] - v]]);
+      L.pill(ctx, 'המצלמה', at[0], at[1], C.a, { 'in': A });
       var x = R.x + 18, W = R.w - 36, y = R.y + (G[2] ? 16 : R.h * 0.2), st = G[2] ? 34 : R.h * 0.27, sa = Math.acos(SUN[2] * -1) / D;
       gauge(x, y, 'חיישן השמש', sa, sa, C.you); if (two) gauge(x, y + st, 'חיישן הארץ', o, 0, C.c);
       else { K.text(ctx, 'כל כיוון על הטבעת הכחולה', x + W, y + st, C.muted, K.SMALL, 'right', true); K.text(ctx, 'נותן בדיוק אותה קריאה', x + W, y + st + 18, C.muted, K.SMALL, 'right', true); }

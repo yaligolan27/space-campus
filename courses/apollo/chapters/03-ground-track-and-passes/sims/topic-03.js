@@ -92,11 +92,13 @@
       if (dist.value > 0) {
         ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ox, oy, 62, Math.min(a, 0), Math.max(a, 0)); ctx.stroke(); ctx.restore();
       }
+      var word = vis ? 'טווח ' + K.fmt(rng) + ' ק"מ' : 'מתחת לאופק: כדור הארץ מסתיר', x = ox + (sx - ox) * 0.62;
+      ctx.save(); ctx.font = F.sm; if (!vis) x = Math.max(x, ox + 120 + ctx.measureText(word).width / 2); ctx.restore();      // below the horizon the number of the angle stands on the same side of the line
       K.text(ctx, K.fmt(el, 1) + '°', ox + 92 * Math.cos(a / 2), oy + 92 * Math.sin(a / 2) + (vis ? -2 : 13), col, F.num);
       K.tag(ctx, 'האופק של הצופה', w - 10, oy - 13, C.c, 'right', w);
       K.tag(ctx, 'זניט', ox + 9, oy - h * 0.36 + 8, C.c, 'left', w);
       K.tag(ctx, 'צופה', ox, oy + 17, C.c, 'center', w);
-      if (dist.value >= 300) K.tag(ctx, vis ? 'טווח ' + K.fmt(rng) + ' ק"מ' : 'מתחת לאופק: כדור הארץ מסתיר', ox + (sx - ox) * 0.62, oy + (sy - oy) * 0.62 + (vis ? -15 : 16), col, 'center', w);
+      if (dist.value >= 300) K.tag(ctx, word, x, oy + (sy - oy) * 0.62 + (vis ? -15 : 16), col, 'center', w);
       K.dot(ctx, px, py, 4, C.you);
       K.sat(ctx, sx, sy, C, !vis); hand.paint(ctx);
       K.dot(ctx, ox, oy, 5, C.c);

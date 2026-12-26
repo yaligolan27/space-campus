@@ -156,7 +156,7 @@
   function pictures() {
     [['day', (window.innerWidth || 0) > 900 && Math.min(screen.width, screen.height) > 620 ? 'day.webp' : 'day-m.webp'], ['cloud', 'cloud.webp']].forEach(function (q) {
       if (pics[q[0]]) { set(q[0], pics[q[0]]); return; }
-      Campus.picture(dir + q[1], function (im) { pics[q[0]] = pot(im); set(q[0], pics[q[0]]); if (pics.day && pics.cloud) { S.ready = true; waiting.forEach(function (f) { f(); }); } });
+      Campus.picture(dir + q[1], function (im) { pics[q[0]] = pot(im); set(q[0], pics[q[0]]); if (pics.day && pics.cloud) { S.ready = true; here(waiting); } });
     });
   }
   S.photos = function (d) { dir = d; if (tried) pictures(); Object.keys(shots).forEach(fetchShot); };
@@ -166,10 +166,10 @@
   function fetchShot(n) {
     var q = shots[n]; if (q.im || !dir) return;
     Campus.insist(function (no) {
-      q.im = new Image(); q.im.onload = function () { q.ok = true; q.on.forEach(function (f) { f(); }); q.on = []; }; q.im.onerror = no; q.im.src = dir + '../../ground/' + n + '.webp';
+      q.im = new Image(); q.im.onload = function () { q.ok = true; here(q.on); }; q.im.onerror = no; q.im.src = dir + '../../ground/' + n + '.webp';
     });
   }
-  S.shot = function (n, fn) { var q = shots[n] || (shots[n] = { on: [] }); if (!q.ok && fn && q.on.indexOf(fn) < 0) q.on.push(fn); fetchShot(n); return q.ok ? q.im : null; };
+  S.shot = function (n, fn) { var q = shots[n] || (shots[n] = { on: [] }); if (!q.ok) wait(q.on, fn); fetchShot(n); return q.ok ? q.im : null; };
   /* a picture for k: 9 that the code paints by itself: fn(pen, width, height) */
   S.skin = function (n, w, h, fn) { var c = document.createElement('canvas'); c.width = w; c.height = h; c.ground = 'map'; fn(c.getContext('2d'), w, h); shots[n] = { ok: true, im: c, on: [] }; };
   function shotTex(n) {
@@ -182,7 +182,10 @@
     t = G.tex['shot-' + n] = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, q.im);
     [g.TEXTURE_MIN_FILTER, g.TEXTURE_MAG_FILTER].forEach(function (k) { g.texParameteri(g.TEXTURE_2D, k, g.LINEAR); }); [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T].forEach(function (k) { g.texParameteri(g.TEXTURE_2D, k, g.CLAMP_TO_EDGE); }); return t;
   }
-  S.onPhotos = function (f) { waiting.push(f); };
+  S.onPhotos = function (f) { wait(waiting, f); };
+  /* Whoever is painted while a file is on its way is painted once more when it is here: wait and here in engine/campus.js. An engine that a browser kept from before does not know them */
+  function wait(list, fn) { if (Campus.wait) Campus.wait(list, fn); else if (fn && list.indexOf(fn) < 0) list.push(fn); }
+  function here(list) { if (Campus.here) Campus.here(list); else list.splice(0).forEach(function (f) { f(); }); }
   if (window.Campus && Campus.photos) { var was = Campus.photos; Campus.photos = function (d) { S.photos(d); return was(d); }; }
   function coast() {
     if (S.coast !== undefined) return S.coast; S.coast = null; var K = window.ApolloKit; if (!K || !K.map) return null;
@@ -206,8 +209,8 @@
      answers true when it has come: each of its parts is then a shape by the name <name>-<part>, in metres. Until then it answers false, and fn is called when it comes. */
   var bodies = {};
   S.model = function (n, fn) {
-    var q = bodies[n] || (bodies[n] = { on: [] }); if (q.ok) return true; if (fn && q.on.indexOf(fn) < 0) q.on.push(fn);
-    if (!q.asked && dir && Campus.bytes) { q.asked = true; Campus.bytes(dir + '../../ground/' + n + '.bin', function (b) { parts(n, b); q.ok = true; q.on.forEach(function (f) { f(); }); q.on = []; }); }
+    var q = bodies[n] || (bodies[n] = { on: [] }); if (q.ok) return true; wait(q.on, fn);
+    if (!q.asked && dir && Campus.bytes) { q.asked = true; Campus.bytes(dir + '../../ground/' + n + '.bin', function (b) { parts(n, b); q.ok = true; here(q.on); }); }
     return false;
   };
   function parts(n, buf) {
@@ -278,6 +281,7 @@
   S.draw = function (ctx, s) {
     var o = s.cam.o; if (below(s)) Campus.scene(ctx, o.x, o.y, o.w, o.h); open();
     var sun = unit(s.sun || [0.4, 0.5, -0.8]), items = s.items.filter(function (i) { return i && (i.a == null || i.a > 0.003); }), R = s.shadow == null ? 2.6 : s.shadow, L = mat([0, 0, 0]);
+    if (!S.ready && items.some(function (i) { return i.k === 3; })) wait(waiting);
     if (R) {
       var c0 = s.around || [0, 0, 0], q = Math.abs(sun[2]) > 0.95 ? [1, 0, 0] : [0, 0, 1], lx = unit(cross(q, sun)), ly = cross(sun, lx), F = R * 4;
       L = [lx[0] / R, ly[0] / R, -sun[0] / F, 0, lx[1] / R, ly[1] / R, -sun[1] / F, 0, lx[2] / R, ly[2] / R, -sun[2] / F, 0, -dot(lx, c0) / R, -dot(ly, c0) / R, dot(sun, c0) / F, 1];

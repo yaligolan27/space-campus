@@ -496,6 +496,7 @@ figure.sim figcaption{color:var(--muted);font-size:14px;margin-top:8px;line-heig
 .ctl input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px var(--star-hot)}
 .ctl-name{flex:0 0 auto;max-width:46%}
 .ctl-val{min-width:96px;color:var(--you);font-family:var(--f-gauge);font-size:19px;font-variant-numeric:tabular-nums;font-weight:500;text-align:right;unicode-bidi:isolate}
+.ctl-val::after{content:attr(data-w);display:block;height:0;overflow:hidden;visibility:hidden;white-space:pre}      /* the numbers of the whole slider, unseen: the place is as wide as the widest of them */
 /* every bold value and coloured name in a readout is its own bidi island, so numbers, units and Latin symbols never reorder the Hebrew sentence */
 .sim-readout b,.sim-readout span,.sim-readout i{unicode-bidi:plaintext}
 .sim-btn{background:var(--panel-3);box-shadow:inset 0 0 0 1px var(--hair);border-radius:999px;padding:4px 14px;font-size:14px;color:var(--text)}
@@ -2259,6 +2260,7 @@ window.Campus = (function () {
   'use strict';
   var DATA = {}, simDefs = {}, glossDefs = {}, simApis = {}, live = [], colors = {}, uid = 0;
   var paused = false, clock = 0, lastTs = 0;
+  var whose = null;      /* the drawing whose code runs now: its rec (makeApi) */
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
@@ -2347,12 +2349,13 @@ window.Campus = (function () {
        is drawn when its turn comes. ver grows with whatever may change the picture, also when a drawing calls its own function and not this one
        (clearRect, in canvas below): while it stands, what was measured on the picture still holds (reach). */
     var ver = 0, busy = 0, owed = false, due = false;
-    function draw() { owed = false; ver++; if (drawing) drawing(); }
+    function mine(fn) { var w = whose; whose = rec; try { fn(); } finally { whose = w; } }
+    function draw() { owed = false; ver++; if (!drawing) return; var p = rec.pic; rec.pic = ++pics; try { mine(drawing); } finally { rec.pic = p; } }
     function pay() { if (busy || rec.off || !owed) return; if (due || rec.empty) { owed = due = false; rec.rooms.forEach(function (r) { r(); }); } else draw(); }
     function redraw() { ver++; owed = true; pay(); }
     function soon() { ver++; owed = true; requestAnimationFrame(pay); }      /* with the next frame, if nothing draws it before */
     function measure() { due = true; redraw(); }      /* a picture, with room for its words */
-    function once(fn) { busy++; try { fn(); } finally { busy--; } pay(); }
+    function once(fn) { busy++; try { mine(fn); } finally { busy--; } pay(); }
     rec.once = once; rec.measure = measure; rec.soon = soon;
     live.push(rec);
     var api = {
@@ -2451,6 +2454,9 @@ window.Campus = (function () {
         function fire() { exact = null; fillTrack(); show(cur()); once(function () { if (o.onInput) o.onInput(cur()); redraw(); }); }
         input.addEventListener('input', fire);
         controls.appendChild(el('label', { class: 'ctl', for: id }, [el('span', { class: 'ctl-name' }, o.label || ''), input, out]));
+        /* the widest of its numbers keeps its room (.ctl-val::after), so while a hand moves the slider the track stays as long as it is, and a long name does not break into one line more */
+        var lo = +input.min, hi = +input.max, at = input.value, said = {}; for (var k = 0; k <= 12; k++) { input.value = lo + (hi - lo) * k / 12; show(cur()); said[out.textContent] = 1; }
+        input.value = at; out.setAttribute('data-w', Object.keys(said).join('\n'));
         show(cur()); fillTrack();
         var me = { get value() { return exact == null ? cur() : exact; }, set: function (v) { input.value = fromV(v); fire(); }, el: input,
           /* Time that runs by itself moves the slider with roll(), not with set(): the exact value is kept, because the step would round each small move away, and onInput, which says that a hand has moved it, is not called.
@@ -3491,6 +3497,20 @@ window.Campus = (function () {
     go();
   }
   window.addEventListener('online', function () { LATE.slice().forEach(function (go) { go(); }); });
+  /* The drawings that wait for a file. list is kept by whoever fetches it (such as S.shot in 00-scene.js), and wait is called whenever a drawing would show it and it is not here yet. When it is here (here),
+     each of them is painted once more, also when nothing in it moves, and without having asked for that; fn is what it asks to do besides. A drawing that moves asks again with every picture:
+     only what the last one asked for counts, and all of it is done before one new picture, not before a picture for every ask */
+  var pics = 0;
+  function wait(list, fn) {
+    var r = whose, w = list.filter(function (o) { return o.r === r; })[0], f; if (!w) list.push(w = { r: r, f: [], last: [], no: 0 });
+    if (r && r.pic && w.no !== r.pic) { w.no = r.pic; w.last = []; } f = r && r.pic ? w.last : w.f; if (fn && f.indexOf(fn) < 0) f.push(fn);
+  }
+  function here(list) {
+    list.splice(0).forEach(function (w) {
+      function all() { w.f.concat(w.last).forEach(function (f) { f(); }); if (w.r) w.r.soon(); }
+      if (w.r) w.r.once(all); else all();
+    });
+  }
   /* A large picture is opened away from the work of the page, where the browser can do that: on a weak phone it would hold the screen */
   function picture(src, fn) {
     insist(function (no) {
@@ -3769,7 +3789,11 @@ window.Campus = (function () {
     }
     window.addEventListener('pointerup', function () { if (held) spill(figs[now]); held = false; });
     window.addEventListener('pointercancel', function () { held = false; });
-    window.addEventListener('resize', function () { turn(); if (now && host.clientWidth !== W) { W = host.clientWidth; want(now); } });
+    window.addEventListener('resize', function () {
+      turn(); var f = now && figs[now], r = f && f._api && f._api.rec; if (!r) return;
+      r.once(function () { r.fits.forEach(function (x) { x(); }); }); stand(f);      /* now, and not with the next frame: the page around it asks at once where the drawing stands (grow() in maslul/lesson.js) */
+      if (host.clientWidth !== W) { W = host.clientWidth; want(now); }
+    });
     return {
       get now() { return now; },
       ready: function (ids) { turn(); [].concat(ids).forEach(function (id) { if (simDefs[id]) { make(id); want(id); } }); },      /* built ahead of their turn, so they come at once */
@@ -3865,7 +3889,7 @@ window.Campus = (function () {
   return {
     sim: function (id, fn) { simDefs[id] = fn; },
     gloss: function (id, fn) { glossDefs[id] = fn; },
-    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, bytes: bytes, insist: insist, number: number, scene: scene, free: free, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
+    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, bytes: bytes, insist: insist, wait: wait, here: here, number: number, scene: scene, free: free, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
     boot: boot, renderQuestion: renderQuestion, formOf: formOf, keyText: keyText, graded: graded, serverCall: serverCall, serverTrouble: serverTrouble, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }, view: VIEW ? { name: String(VIEW.name || ''), back: String(VIEW.back || ''), at: VIEW.at || '' } : null,
     study: setStudy
   };
@@ -4046,6 +4070,14 @@ window.ApolloKitLand = [
     ctx.fillStyle = PLATE(); ctx.fillRect(x0 - 5, y - 10, tw + 10, 20);
     ctx.restore();
     K.text(ctx, s, x, y, color, font || K.SMALL, a, rtl);
+  };
+  /* A free place for a word that moves with the drawing: of the places [x, y, align], in the order in which they are preferred, the first one where the word
+     touches none of the boxes in `taken` ([x0, y0, x1, y1]), or the first of all when none is free. The box of the word joins `taken`, so that the next word keeps away from it too. */
+  K.spot = function (ctx, s, font, taken, places) {
+    ctx.save(); ctx.font = font || K.SMALL; ctx.direction = way(s) ? 'rtl' : 'ltr'; var tw = ctx.measureText(s).width; ctx.restore();
+    function box(p) { var a = p[2] || 'center', x0 = a === 'center' ? p[0] - tw / 2 : a === 'right' ? p[0] - tw : p[0]; return [x0 - 5, p[1] - 10, x0 + tw + 5, p[1] + 10]; }
+    var p = places.filter(function (q) { var b = box(q); return !taken.some(function (t) { return b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]; }); })[0] || places[0];
+    taken.push(box(p)); return p;
   };
   K.dot = function (ctx, x, y, r, color) { ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore(); };
   K.ring = function (ctx, x, y, r, color, w, dash) { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 2; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.restore(); };

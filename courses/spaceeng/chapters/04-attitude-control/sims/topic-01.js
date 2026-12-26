@@ -124,7 +124,7 @@
     function miss() { return L.onGround(a.value, HT[alt]); }
     /* metres across the picture so that both marks fit, and no more than the pictures have */
     function wide() { return K.clamp(miss() * 2.9, 170, Math.min(56000, 38500 * (cv.w * 0.78) / cv.h)); }
-    L.alive(api, function (dt) { if (now == null) return false; var w = wide(); if (Math.abs(Math.log(now / w)) < 0.004) { if (now === w) return false; now = w; return; } now = now * Math.pow(w / now, 1 - Math.exp(-dt * 5)); });
+    L.alive(api, function (dt) { var w = wide(); if (now == null) now = w; if (Math.abs(Math.log(now / w)) < 0.004) { if (now === w) return false; now = w; return; } now = now * Math.pow(w / now, 1 - Math.exp(-dt * 5)); });
     api.onDraw(function () {
       var ctx = cv.ctx, sm = L.small(cv), sw = sm ? 74 : cv.w * 0.24, m = miss(), g = { x: sw, y: 0, w: cv.w - sw, h: cv.h }; if (now == null || L.STILL) now = wide(); var mpp = now / g.w;
       ctx.clearRect(0, 0, cv.w, cv.h);

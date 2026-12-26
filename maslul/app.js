@@ -2043,7 +2043,7 @@
     heading();
     host = APP.querySelector('.md-host');
     function say(t, u, w) { host.innerHTML = '<p>' + esc(t) + '</p><div class="acts">' + (u ? '<a class="btn" href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(w) + ' ' + ic('ext') + '</a>' : '<a class="btn" href="' + close + '">חזרה לפרק</a>') + '</div>'; }
-    if (!CM) { say('התוצרים של הפרק לא נטענו. כדאי לרענן את העמוד.'); return; }
+    if (!CM) { say('חומרי הפרק לא נטענו. כדאי לרענן את העמוד.'); return; }
     CM.list(k.course).then(function (all) {
       if (location.hash !== at0) return;
       var d = ((all || {})[k.chapter] || {})[kind];
@@ -2195,7 +2195,7 @@
       '<li>הקישור נפתח באתר של Google, מחוץ לקמפוס.</li><li>כדי להיכנס צריך חשבון Google אישי.</li>' +
       '<li>כל שאלה שנכתבת שם נשלחת ל-Google ונשמרת בחשבון Google שממנו נכנסים. היא לא נשמרת אצלנו.</li>' +
       '<li class="nbk-no"><b>לא כותבים שם שום דבר אישי, מבצעי או מסווג.</b></li></ul>' +
-      '<h2 class="md-sub">איך להפיק ממנה הכי הרבה</h2><p class="mut">המחברת עונה רק מתוך החומר של הפרק. היא מועילה אחרי שלמדתם, כדי להעמיק ולבדוק את עצמכם, ולא במקום ללמוד. שאלות שעובדות טוב:</p>' +
+      '<h2 class="md-sub">איך להפיק ממנה את המרב</h2><p class="mut">המחברת עונה רק מתוך החומר של הפרק. כדאי לפתוח אותה אחרי הלימוד, כדי להעמיק ולבדוק את עצמכם, ולא במקומו. שאלות שכדאי לשאול:</p>' +
       '<ul class="nbk-q"><li>למה זה כך, ולא אחרת?</li><li>מה היה קורה אילו אחד הנתונים היה משתנה?</li><li>מה ההבדל בין שני מושגים שקל לבלבל ביניהם?</li><li>תנו לי שאלה על הפרק, ובדקו את התשובה שלי.</li></ul>' +
       '<div class="acts"><a class="btn md-open" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">לפתוח את המחברת ב-Google ' + ic('ext') + '</a></div></section>';
   }
@@ -3258,7 +3258,7 @@
   function whyScreen() {
     var due = practice(state()).k === 'due';
     focus({ close: SP.practice, title: 'תרגול יומי', film: '<video controls preload="metadata" playsinline poster="media/streak-why-poster.jpg"><source src="media/streak-why.mp4" type="video/mp4"></video>' + STRIP },
-      '<div class="done-s"><h1>' + WHY + '</h1><p>בלי חזרה שוכחים מהר, גם חומר שהובן היטב.</p><p>הניסיון להיזכר הוא מה שמחזק את הזיכרון, יותר מקריאה חוזרת.</p><p>לכן כל שאלה חוזרת ביום שבו היא עומדת להישכח, ובכל פעם מאוחר יותר.</p>' +
+      '<div class="done-s"><h1>' + WHY + '</h1><p>בלי חזרה שוכחים מהר, גם חומר שהובן היטב.</p><p>הניסיון להיזכר הוא מה שמחזק את הזיכרון, יותר מקריאה חוזרת.</p><p>לכן כל שאלה חוזרת ביום שבו היא עומדת להישכח, ובכל פעם אחרי הפסקה ארוכה יותר.</p>' +
       '<div class="acts"><a class="btn" href="' + SP.practice + (due ? '/go">להתחיל' : '">לתרגול') + '</a></div></div>');
     var f = APP.querySelector('.reel'), v = f.firstChild; atSpeed(v);
     if (!f.classList.contains('spoken')) { f.classList.add('spoken'); spoken(v, 'media/streak-why.vtt')(); }
@@ -3888,9 +3888,9 @@
     var b = SC.b, t = [];
     if (b.source === 'sample') t.push('זה לוח לדוגמה באותו קצב של תכנון הקורס, עם נושאי הספר בלבד.' + (b.connected ? '' : ' כשיומן הקורס יחובר, הלוח האמיתי יופיע כאן ויתעדכן מעצמו.'));
     else {
-      t.push('הלוח נקרא מיומן הקורס בכל דקה שהמסך פתוח. שינוי ביומן מופיע כאן תוך דקה, ומסומן עד שלוחצים "ראיתי".');
+      t.push('כל עוד המסך פתוח, הלוח מתעדכן מיומן הקורס בכל דקה. כל שינוי מסומן עד שלוחצים "ראיתי".');
       if (b.staffLayer === 'on') t.push('מפגשים עם התווית "סגל" מגיעים מיומן הסגל. רק סגל הקורס רואה אותם.');
-      else if (b.staffLayer === 'error') t.push('יומן הסגל לא נקרא כרגע, ולכן מוצג כאן רק לוח החניכים.');
+      else if (b.staffLayer === 'error') t.push('אין כרגע חיבור ליומן הסגל, ולכן מוצג כאן רק לוח החניכים.');
       else if (b.staffLayer === 'unset') t.push('יומן הסגל עוד לא חובר, ולכן מוצג כאן רק לוח החניכים.');
     }
     return '<p class="sc-foot">' + esc(t.join(' ')) + (SC.sample && b.connected ? ' <button type="button" class="link" data-sc="real">חזרה ללוח האמיתי</button>' : '') + '</p>';
@@ -4339,7 +4339,7 @@
       if (!i.open) return '';
       return '<li><span class="grow"><b>' + esc('פרק ' + c.n + ', ' + (ch ? ch.short : c.title)) + '</b><small>' + esc(i.due ? (i.due === 1 ? 'רעיון אחד מחכה' : i.due + ' רעיונות מחכים') + ' היום' : 'החזרה הבאה ' + inDays(i.next - t)) + '</small></span>' +
         '<span class="pc num" role="img" aria-label="' + esc('חוזק הזיכרון ' + pc + ' אחוז') + '"><i style="width:' + pc + '%"></i>' + pc + '%</span><a class="link" href="' + SYS.practice + '/ch/' + c.id + '" aria-label="' + esc('תרגול נוסף של פרק ' + c.n) + '">לתרגל</a></li>';
-    }).join('') + '</ul><p>' + (later.length ? esc(later.length === 1 ? 'פרק ' + later[0].n + ' נכנס לכאן אחרי הנושא הראשון שלו. ' : 'עוד ' + later.length + ' פרקים נכנסים לכאן אחרי הנושא הראשון של כל אחד. ') : '') + 'תרגול של פרק אחד לא מזיז את לוח החזרות ולא נספר ברצף.</p>';
+    }).join('') + '</ul><p>' + (later.length ? esc(later.length === 1 ? 'פרק ' + later[0].n + ' נכנס לכאן אחרי הנושא הראשון שלו. ' : 'עוד ' + later.length + ' פרקים נכנסים לכאן אחרי הנושא הראשון של כל אחד. ') : '') + 'תרגול של פרק אחד לא משנה את מועדי החזרות ולא נספר ברצף.</p>';
   }
   function rvWeeks(s, st, t) {
     var keys = Object.keys(s.days).map(Number), first = keys.length ? Math.min.apply(null, keys) : null, w0 = t - rvWd(t);
@@ -4354,7 +4354,7 @@
       }
       return '<div class="wk2"><span>' + label + '</span><div class="week" role="img" aria-label="' + esc(label + ': ' + (say.join(', ') || 'בלי תרגול')) + '">' + out + '</div></div>';
     }
-    return strip(w0 - 7, 'שבוע שעבר') + strip(w0, 'השבוע') + '<p>' + (kept ? 'עיגול מקווקו הוא יום שההקפאה שמרה. ' : '') + 'יום חול שמפספסים אותו שורף הקפאה, והרצף נשמר. מקבלים אחת על כל 7 ימי תרגול, עד שתיים. שישי ושבת לא שוברים את הרצף.' + (st.best > st.n ? ' השיא שלך: ' + daysWord(st.best) + '.' : '') + '</p>';
+    return strip(w0 - 7, 'שבוע שעבר') + strip(w0, 'השבוע') + '<p>' + (kept ? 'עיגול מקווקו הוא יום שההקפאה שמרה. ' : '') + 'יום חול בלי תרגול מנצל הקפאה אחת, והרצף נשמר. מקבלים הקפאה על כל 7 ימי תרגול, עד שתיים. שישי ושבת לא שוברים את הרצף.' + (st.best > st.n ? ' השיא שלך: ' + daysWord(st.best) + '.' : '') + '</p>';
   }
   function rvDue(s, d, t) { return Object.keys(s.atoms).filter(function (a) { return d <= t ? s.atoms[a].due <= t : s.atoms[a].due === d; }).length; }   /* the ideas whose day is d; those that are late belong to today */
   function rvForecast(s, t) {
@@ -4362,7 +4362,7 @@
     for (i = 0; i < 10; i++) { n = rvDue(s, t + i, t); days.push([t + i, n]); mx = Math.max(mx, n); }
     return '<div class="rv-bars" role="img" aria-label="' + esc('מספר הרעיונות לחזרה בכל אחד מעשרת הימים הקרובים: ' + days.map(function (x) { return x[1]; }).join(', ')) + '">' +
       days.map(function (x, k) { return '<div' + (k === 0 ? ' class="now"' : '') + '><b class="num">' + (x[1] || '') + '</b><i style="height:' + Math.round(2 + 64 * x[1] / mx) + 'px"></i><span>' + (k === 0 ? 'היום' : RDAYS[rvWd(x[0])]) + '</span></div>'; }).join('') +
-      '</div><p>כמה רעיונות מגיעים לחזרה בכל יום. ביום שיש בו פחות מ-' + RV_TARGET + ' מוסיפים את מה שקרוב להישכח, וכשיש הרבה חלק עובר למחר.</p>';
+      '</div><p>כמה רעיונות מגיעים לחזרה בכל יום. ביום שיש בו פחות מ-' + RV_TARGET + ' מוסיפים גם רעיונות שעומדים להישכח, וביום עמוס חלק עובר למחר.</p>';
   }
   function rvRecent(s, t) {
     return '<ul class="rows">' + s.log.slice(0, 6).map(function (x) {
@@ -4549,7 +4549,7 @@
       s.log.unshift(extra ? { d: t, n: total, ok: first, up: 0, x: 1 } : { d: t, n: total, ok: first, up: up }); if (s.log.length > 60) s.log.length = 60;
       if (extra) {
         srsSave(s); rvAct(0, first * 5); c = RV.I.chapters[sess.extra];
-        ended(o, { kind: 'done', h: 'ירח מלא', p: [scoreText(first, total), 'תרגול של פרק אחד לא מזיז את לוח החזרות ולא נספר ברצף.' + (res.miss + res.guess ? ' מה שלא נשלף יחזור מחר.' : '')], go: [o.close, 'לתרגול היומי'], or: [SYS.practice + '/ch/' + c.id, 'עוד סבב בפרק ' + c.n] });
+        ended(o, { kind: 'done', h: 'ירח מלא', p: [scoreText(first, total), 'תרגול של פרק אחד לא משנה את מועדי החזרות ולא נספר ברצף.' + (res.miss + res.guess ? ' מה שלא נשלף יחזור מחר.' : '')], go: [o.close, 'לתרגול היומי'], or: [SYS.practice + '/ch/' + c.id, 'עוד סבב בפרק ' + c.n] });
         return;
       }
       put(SK + 'sessNow', null);
@@ -5856,7 +5856,7 @@
     var s = state(), pr = practice(s);
     if (!manages()) {            /* the address without the role: say so, with the way back (the database would refuse anyway) */
       APP.innerHTML = bar(pr) + '<main class="wrap narrow" id="main"><div class="empty"><h1>מסכי הניהול פתוחים למנהלים ולאחראי קורסים</h1>' +
-        '<p>אם קיבלת תפקיד כזה ועוד לא רואים אותו כאן, יציאה וכניסה מחדש לחשבון מרעננת את ההרשאות.</p><a class="btn pri" href="#/">לקורסים שלי</a></div></main>' + tabbar(pr);
+        '<p>אם קיבלת תפקיד כזה ועוד לא רואים אותו כאן, כדאי לצאת מהחשבון ולהיכנס שוב, כדי שההרשאות יתעדכנו.</p><a class="btn pri" href="#/">לקורסים שלי</a></div></main>' + tabbar(pr);
       return;
     }
     APP.innerHTML = bar(pr) + '<main class="wrap mng" id="main"><div id="mng" aria-busy="true"><p class="app-load">טוען את מסכי הניהול…</p></div></main>' + tabbar(pr);

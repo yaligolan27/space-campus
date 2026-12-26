@@ -328,9 +328,10 @@
       layer(true); earth3(ctx, api, view, C, 1, null); layer(false);
       var st = api.project([RD * 0.97, 0, 0], view); star(ctx, st.x, st.y, 9, C.text);
       hand.paint(ctx);
-      if (!eq && OS.value > 25) tag(ctx, api, view, [r1 * Math.cos(Om / 2), r1 * Math.sin(Om / 2), 0], 'Ω', C.b, SYM, 11);
-      if (!circ && !eq && wS.value > 25) tag(ctx, api, view, pos(r2, inc, Om, w / 2), 'ω', C.d, SYM, 11);
-      if (!circ && nS.value > 25) tag(ctx, api, view, pos(r3, inc, Om, w + nu / 2), 'ν', C.you, SYM, 11);
+      var seen = [];      /* the letters of the three angles, where two of the arcs meet: the later one steps aside */
+      if (!eq && OS.value > 25) tag(ctx, api, view, [r1 * Math.cos(Om / 2), r1 * Math.sin(Om / 2), 0], 'Ω', C.b, SYM, 11, false, 0, seen);
+      if (!circ && !eq && wS.value > 25) tag(ctx, api, view, pos(r2, inc, Om, w / 2), 'ω', C.d, SYM, 11, false, 0, seen);
+      if (!circ && nS.value > 25) tag(ctx, api, view, pos(r3, inc, Om, w + nu / 2), 'ν', C.you, SYM, 11, false, 0, seen);
       var T = TWO_PI * Math.sqrt(Math.pow(el.a, 3) / MU);
       out.set('<b>צורה:</b> <span class="c-a">a</span> של <b>' + fmt(el.a) + ' ק"מ</b> ואקסצנטריות <b>' + e.toFixed(2) + '</b>' + (el.capped ? ' (הוגבלה)' : '') + ', כלומר גובה בין <b>' + fmt(altOf(el.a * (1 - e))) + '</b> ל-<b>' + fmt(altOf(el.a * (1 + e))) + ' ק"מ</b> והקפה של <b>' + fmtT(T) + '</b>. ' +
         '<b>מישור:</b> <span class="c-c">i</span> של <b>' + iS.value.toFixed(1) + '°</b>' + (eq ? ', מסלול משווני: אין צומת עולה, ו-<span class="c-b">Ω</span> לא מוגדרת. ' : ' ו-<span class="c-b">Ω</span> של <b>' + OS.value.toFixed(0) + '°</b>. ') +

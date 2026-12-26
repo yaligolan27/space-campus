@@ -2862,7 +2862,7 @@ if (on('10c', 'the daily practice of the in-person course')) {
   check('practice: memory per chapter: chapter 1 with what waits today, and extra practice of it; the others in one line', await p.locator('.folds .rows .pc').count() === 1 && /פרק 1/.test(mem) && /10 רעיונות מחכים היום/.test(mem) &&
     await href(p, '.folds .rows a.link') === '#/sys/practice/ch/apollo-01' && /עוד 12 פרקים נכנסים לכאן/.test(mem), mem);
   const run = await inside(p, 'הרצף וההקפאות');
-  check('practice: two weeks of the streak, and what a freeze is', await p.locator('.folds .wk2 .week').count() === 2 && /יום חול שמפספסים אותו שורף הקפאה/.test(run) && /הקפא/.test(await note(p, 'הרצף וההקפאות')), run);
+  check('practice: two weeks of the streak, and what a freeze is', await p.locator('.folds .wk2 .week').count() === 2 && /יום חול בלי תרגול מנצל הקפאה אחת/.test(run) && /הקפא/.test(await note(p, 'הרצף וההקפאות')), run);
   await inside(p, 'עשרת הימים הקרובים');
   check('practice: what waits in the next 10 days', await p.locator('.rv-bars > div').count() === 10 && norm(await text(p, '.rv-bars .now b')) === '10');
   const logs = await inside(p, 'התרגולים האחרונים');
@@ -2938,7 +2938,7 @@ if (on('10c', 'the daily practice of the in-person course')) {
   await p.waitForSelector('.done-s', { timeout: 8000 }).catch(() => {});
   const xa = await srsOf(p), sameSched = Object.keys(before.srs.atoms).every((a) => xa.srs.atoms[a].lvl === before.srs.atoms[a].lvl && xa.srs.atoms[a].due === before.srs.atoms[a].due);
   check('extra practice: about 10 questions of the chapter, named as extra', xs.length === 10 && xs.title === 'תרגול נוסף, פרק 1' && xs[0].label === '1 מתוך 10' && xs.every((x) => x.found && x.it && x.it.id.startsWith('apollo-01/')), xs.title + ' ' + xs.map((x) => x.label).join(', '));
-  check('extra practice: done, the schedule did not move, nothing new in the streak', /לא מזיז את לוח החזרות/.test(await text(p, '.done-s')) && sameSched && J(xa.srs.days) === J(before.srs.days) && xa.srs.log[0].x === 1 && xa.srs.log[0].n === 10, J(xa.srs.log[0]));
+  check('extra practice: done, the schedule did not move, nothing new in the streak', /לא משנה את מועדי החזרות/.test(await text(p, '.done-s')) && sameSched && J(xa.srs.days) === J(before.srs.days) && xa.srs.log[0].x === 1 && xa.srs.log[0].n === 10, J(xa.srs.log[0]));
   await v.ctx.close();
 
   /* the kinds of question, one by one: recall then choose, a number, an explanation in words */

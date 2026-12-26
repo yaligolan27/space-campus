@@ -199,16 +199,19 @@
       var hp = A.edgeXY(end);
       K.line(ctx, hp[0], hp[1] - A.c / 2 - 2, hp[0], hp[1] + A.c / 2 + 2, C.you, 2.5);
       /* the triples written so far, as chips, left to right */
-      var y = g.chipsY, x = A.x0, right = A.x0 + A.per * A.c, ch = 22, bits = (k + 1) * TOKEN_BITS;
-      K.text(ctx, 'הפלט: ' + (k + 1) + ' שלישיות, ' + fmt(bits) + ' ביט', right, y - 16, C.muted, K.SMALL, 'right', true);
+      var x = A.x0, row = 0, right = A.x0 + A.per * A.c, bits = (k + 1) * TOKEN_BITS;
+      K.text(ctx, 'הפלט: ' + (k + 1) + ' שלישיות, ' + fmt(bits) + ' ביט', right, g.chipsY - 16, C.muted, K.SMALL, 'right', true);
       ctx.save(); ctx.font = K.NUMS;
-      for (i = 0; i <= k; i++) {
-        var q = T[i], s1 = '(' + q.d + ',' + q.l + ',' + q.v + ')', tw = ctx.measureText(s1).width + 12;
-        if (x + tw > right) { x = A.x0; y += ch + 6; }
-        ctx.strokeStyle = i === k ? C.you : (q.l ? C.c : C.line); ctx.lineWidth = i === k ? 2 : 1.2; ctx.strokeRect(x + 0.5, y + 0.5, tw - 1, ch - 1);
-        K.text(ctx, s1, x + tw / 2, y + ch / 2 + 1, i === k ? C.you : q.l ? C.text : C.muted, K.NUMS);
-        x += tw + 6;
-      }
+      var chips = T.map(function (q) {
+        var s1 = '(' + q.d + ',' + q.l + ',' + q.v + ')', tw = ctx.measureText(s1).width + 12;
+        if (x + tw > right) { x = A.x0; row++; }
+        x += tw + 6; return { q: q, s: s1, x: x - tw - 6, row: row, w: tw };
+      }), step = K.clamp(Math.min(g.h - g.chipsY - 2, 7 * 28) / (row + 1), 18, 28), ch = Math.min(22, step - 3);      // more than seven rows of chips stand closer, and take no more place
+      chips.slice(0, k + 1).forEach(function (p, i) {
+        var y = g.chipsY + p.row * step;
+        ctx.strokeStyle = i === k ? C.you : (p.q.l ? C.c : C.line); ctx.lineWidth = i === k ? 2 : 1.2; ctx.strokeRect(p.x + 0.5, y + 0.5, p.w - 1, ch - 1);
+        K.text(ctx, p.s, p.x + p.w / 2, y + ch / 2 + 1, i === k ? C.you : p.q.l ? C.text : C.muted, K.NUMS);
+      });
       ctx.restore();
       hand.paint(ctx);
       var all = T.length * TOKEN_BITS, msg;

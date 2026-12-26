@@ -46,7 +46,7 @@
       ctx.save(); ctx.fillStyle = C.you + '26'; ctx.beginPath(); ctx.moveTo(L.cx, sy); ctx.lineTo(L.cx - hw, L.gy); ctx.lineTo(L.cx + hw, L.gy); ctx.closePath(); ctx.fill(); ctx.restore();
       K.line(ctx, L.cx, sy, L.cx - hw, L.gy, C.you, 1.5); K.line(ctx, L.cx, sy, L.cx + hw, L.gy, C.you, 1.5);
       K.line(ctx, L.cx - hw, L.gy, L.cx + hw, L.gy, C.you, 4);
-      K.text(ctx, 'θ', L.cx, sy + 26, C.you, K.SYM);
+      var low = L.gy - sy < 40; K.text(ctx, 'θ', L.cx + (low ? 28 : 0), sy + (low ? -2 : 26), C.you, K.SYM);      // beside the satellite when the cone has no room for it
       var ax = L.cx - L.maxhw - 18;
       K.arrow(ctx, ax, (sy + L.gy) / 2, ax, sy + 2, C.muted, 1.2); K.arrow(ctx, ax, (sy + L.gy) / 2, ax, L.gy - 2, C.muted, 1.2);
       K.tag(ctx, fmt(hk.value, 0) + ' ק"מ', ax, (sy + L.gy) / 2, C.text, K.SMALL, 'center', true);

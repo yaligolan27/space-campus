@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var K = window.ApolloKit, S = window.Sat3, L = window.Lab, E = window.Eye, W = 560, H = 350;
-  var SPOTS = { field: [345, 183, 'שדה'], pond: [440, 170, 'בריכה'], soil: [400, 225, 'שדה חרוש'], town: [100, 200, 'שכונה'], dry: [220, 30, 'שדה חצי יבש'], light: [490, 135, 'בריכה בהירה'] };
+  var SPOTS = { field: [345, 183, 'שדה'], pond: [440, 170, 'בריכה'], soil: [400, 225, 'שדה חרוש'], town: [282, 265, 'שכונה'], dry: [220, 30, 'שדה חצי יבש'], light: [490, 135, 'בריכה בהירה'] };
   function ground(cv, r) { return E.place(r, W, H, 'fill', 0.82, 0.3); }
   function name(x, y) { var b = null, k; for (k in SPOTS) if (Math.hypot(SPOTS[k][0] - x, SPOTS[k][1] - y) < 6) b = SPOTS[k][2]; return b; }
 

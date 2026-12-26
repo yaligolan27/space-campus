@@ -67,7 +67,8 @@
       K.text(ctx, 'שידור', xOfT(L, 0) + (nar ? 4 : 0), t.y - 26, C.a, K.SMALL, nar ? 'left' : 'center', true);
       var ex = xOfT(L, trip);
       ctx.save(); ctx.fillStyle = C.b; ctx.fillRect(ex - 2, t.y - 16, 4, 16); ctx.restore();
-      K.text(ctx, 'הד', ex, t.y - 26, C.b, K.SMALL, 'center', true);
+      ctx.save(); ctx.font = K.SMALL; var sent = ctx.measureText('שידור').width, back = ctx.measureText('הד').width; ctx.restore();
+      K.text(ctx, 'הד', Math.max(ex, xOfT(L, 0) + (nar ? 4 + sent : sent / 2) + 7 + back / 2), t.y - 26, C.b, K.SMALL, 'center', true);      // a near target: the echo comes back at once, and its name stands beside the first one
       if (paused <= 0) { var cx = xOfT(L, clock); K.line(ctx, cx, t.y - 10, cx, t.y + 6, C.text, 1.5); }
       /* the two legs of the trip, under the scene */
       var my = L.gy - 4;

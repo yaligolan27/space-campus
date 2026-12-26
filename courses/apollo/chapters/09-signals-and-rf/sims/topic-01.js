@@ -70,7 +70,7 @@
         var qx = P.X(2 * r), qy = P.Y(f / 4), hy = P.Y(Math.min(f / 2, F_TOP));
         K.line(ctx, qx, hy, qx, P.b.y1, C.muted + '88', 1, [3, 3]);
         K.ring(ctx, qx, hy, 5, C.muted, 1.5, [2, 2]);
-        K.text(ctx, 'חצי?', qx + 10, hy, C.muted, K.SMALL, 'left', true);
+        if (qx + 44 < w) K.text(ctx, 'חצי?', qx + 10, hy, C.muted, K.SMALL, 'left', true); else K.text(ctx, 'חצי?', Math.min(qx, w - 20), hy - 16, C.muted, K.SMALL, 'center', true);
         K.dot(ctx, qx, qy, 5, C.c);
         K.tag(ctx, 'רבע', qx - 10, qy, C.c, K.SMALL, 'right', true);
       }
@@ -267,7 +267,8 @@
         var yb = Math.max(P.b.y0 + 10, yA - 14);
         K.arrow(ctx, (x1 + x2) / 2, yb, x2 - 2, yb, C.c, 1.8); K.arrow(ctx, (x1 + x2) / 2, yb, x1 + 2, yb, C.c, 1.8);
         K.line(ctx, x2, yA, x2, y0, C.c + '88', 1, [3, 3]);
-        K.tag(ctx, 'מחזור: ' + sig(T, 3) + ' אלפיות', (x1 + x2) / 2, yb - 14 < P.b.y0 ? yb + 16 : yb - 14, C.c, K.SMALL, 'center', true);
+        var name = 'מחזור: ' + sig(T, 3) + ' אלפיות'; ctx.font = K.SMALL; var half = ctx.measureText(name).width / 2 + 7;
+        K.tag(ctx, name, K.clamp((x1 + x2) / 2, P.b.x0 + half, P.b.x1 - half), yb - 14 < P.b.y0 ? yb + 16 : yb - 14, C.c, K.SMALL, 'center', true);
       }
       hand.paint(ctx);
       out.set('אמפליטודה <b>' + sig(A, 2) + ' וולט</b>. תדירות <b>' + H.fmt(f) + ' הרץ</b>: ' + H.fmt(f) + ' מחזורים בשנייה, וכל מחזור נמשך <span class="c-c">' + sig(T, 3) + ' אלפיות שנייה</span>. ' +

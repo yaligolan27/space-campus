@@ -496,6 +496,7 @@ figure.sim figcaption{color:var(--muted);font-size:14px;margin-top:8px;line-heig
 .ctl input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px var(--star-hot)}
 .ctl-name{flex:0 0 auto;max-width:46%}
 .ctl-val{min-width:96px;color:var(--you);font-family:var(--f-gauge);font-size:19px;font-variant-numeric:tabular-nums;font-weight:500;text-align:right;unicode-bidi:isolate}
+.ctl-val::after{content:attr(data-w);display:block;height:0;overflow:hidden;visibility:hidden;white-space:pre}      /* the numbers of the whole slider, unseen: the place is as wide as the widest of them */
 /* every bold value and coloured name in a readout is its own bidi island, so numbers, units and Latin symbols never reorder the Hebrew sentence */
 .sim-readout b,.sim-readout span,.sim-readout i{unicode-bidi:plaintext}
 .sim-btn{background:var(--panel-3);box-shadow:inset 0 0 0 1px var(--hair);border-radius:999px;padding:4px 14px;font-size:14px;color:var(--text)}
@@ -2509,6 +2510,7 @@ window.Campus = (function () {
   'use strict';
   var DATA = {}, simDefs = {}, glossDefs = {}, simApis = {}, live = [], colors = {}, uid = 0;
   var paused = false, clock = 0, lastTs = 0;
+  var whose = null;      /* the drawing whose code runs now: its rec (makeApi) */
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
@@ -2597,12 +2599,13 @@ window.Campus = (function () {
        is drawn when its turn comes. ver grows with whatever may change the picture, also when a drawing calls its own function and not this one
        (clearRect, in canvas below): while it stands, what was measured on the picture still holds (reach). */
     var ver = 0, busy = 0, owed = false, due = false;
-    function draw() { owed = false; ver++; if (drawing) drawing(); }
+    function mine(fn) { var w = whose; whose = rec; try { fn(); } finally { whose = w; } }
+    function draw() { owed = false; ver++; if (!drawing) return; var p = rec.pic; rec.pic = ++pics; try { mine(drawing); } finally { rec.pic = p; } }
     function pay() { if (busy || rec.off || !owed) return; if (due || rec.empty) { owed = due = false; rec.rooms.forEach(function (r) { r(); }); } else draw(); }
     function redraw() { ver++; owed = true; pay(); }
     function soon() { ver++; owed = true; requestAnimationFrame(pay); }      /* with the next frame, if nothing draws it before */
     function measure() { due = true; redraw(); }      /* a picture, with room for its words */
-    function once(fn) { busy++; try { fn(); } finally { busy--; } pay(); }
+    function once(fn) { busy++; try { mine(fn); } finally { busy--; } pay(); }
     rec.once = once; rec.measure = measure; rec.soon = soon;
     live.push(rec);
     var api = {
@@ -2701,6 +2704,9 @@ window.Campus = (function () {
         function fire() { exact = null; fillTrack(); show(cur()); once(function () { if (o.onInput) o.onInput(cur()); redraw(); }); }
         input.addEventListener('input', fire);
         controls.appendChild(el('label', { class: 'ctl', for: id }, [el('span', { class: 'ctl-name' }, o.label || ''), input, out]));
+        /* the widest of its numbers keeps its room (.ctl-val::after), so while a hand moves the slider the track stays as long as it is, and a long name does not break into one line more */
+        var lo = +input.min, hi = +input.max, at = input.value, said = {}; for (var k = 0; k <= 12; k++) { input.value = lo + (hi - lo) * k / 12; show(cur()); said[out.textContent] = 1; }
+        input.value = at; out.setAttribute('data-w', Object.keys(said).join('\n'));
         show(cur()); fillTrack();
         var me = { get value() { return exact == null ? cur() : exact; }, set: function (v) { input.value = fromV(v); fire(); }, el: input,
           /* Time that runs by itself moves the slider with roll(), not with set(): the exact value is kept, because the step would round each small move away, and onInput, which says that a hand has moved it, is not called.
@@ -3741,6 +3747,20 @@ window.Campus = (function () {
     go();
   }
   window.addEventListener('online', function () { LATE.slice().forEach(function (go) { go(); }); });
+  /* The drawings that wait for a file. list is kept by whoever fetches it (such as S.shot in 00-scene.js), and wait is called whenever a drawing would show it and it is not here yet. When it is here (here),
+     each of them is painted once more, also when nothing in it moves, and without having asked for that; fn is what it asks to do besides. A drawing that moves asks again with every picture:
+     only what the last one asked for counts, and all of it is done before one new picture, not before a picture for every ask */
+  var pics = 0;
+  function wait(list, fn) {
+    var r = whose, w = list.filter(function (o) { return o.r === r; })[0], f; if (!w) list.push(w = { r: r, f: [], last: [], no: 0 });
+    if (r && r.pic && w.no !== r.pic) { w.no = r.pic; w.last = []; } f = r && r.pic ? w.last : w.f; if (fn && f.indexOf(fn) < 0) f.push(fn);
+  }
+  function here(list) {
+    list.splice(0).forEach(function (w) {
+      function all() { w.f.concat(w.last).forEach(function (f) { f(); }); if (w.r) w.r.soon(); }
+      if (w.r) w.r.once(all); else all();
+    });
+  }
   /* A large picture is opened away from the work of the page, where the browser can do that: on a weak phone it would hold the screen */
   function picture(src, fn) {
     insist(function (no) {
@@ -4019,7 +4039,11 @@ window.Campus = (function () {
     }
     window.addEventListener('pointerup', function () { if (held) spill(figs[now]); held = false; });
     window.addEventListener('pointercancel', function () { held = false; });
-    window.addEventListener('resize', function () { turn(); if (now && host.clientWidth !== W) { W = host.clientWidth; want(now); } });
+    window.addEventListener('resize', function () {
+      turn(); var f = now && figs[now], r = f && f._api && f._api.rec; if (!r) return;
+      r.once(function () { r.fits.forEach(function (x) { x(); }); }); stand(f);      /* now, and not with the next frame: the page around it asks at once where the drawing stands (grow() in maslul/lesson.js) */
+      if (host.clientWidth !== W) { W = host.clientWidth; want(now); }
+    });
     return {
       get now() { return now; },
       ready: function (ids) { turn(); [].concat(ids).forEach(function (id) { if (simDefs[id]) { make(id); want(id); } }); },      /* built ahead of their turn, so they come at once */
@@ -4115,7 +4139,7 @@ window.Campus = (function () {
   return {
     sim: function (id, fn) { simDefs[id] = fn; },
     gloss: function (id, fn) { glossDefs[id] = fn; },
-    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, bytes: bytes, insist: insist, number: number, scene: scene, free: free, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
+    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, bytes: bytes, insist: insist, wait: wait, here: here, number: number, scene: scene, free: free, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
     boot: boot, renderQuestion: renderQuestion, formOf: formOf, keyText: keyText, graded: graded, serverCall: serverCall, serverTrouble: serverTrouble, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }, view: VIEW ? { name: String(VIEW.name || ''), back: String(VIEW.back || ''), at: VIEW.at || '' } : null,
     study: setStudy
   };
@@ -4296,6 +4320,14 @@ window.ApolloKitLand = [
     ctx.fillStyle = PLATE(); ctx.fillRect(x0 - 5, y - 10, tw + 10, 20);
     ctx.restore();
     K.text(ctx, s, x, y, color, font || K.SMALL, a, rtl);
+  };
+  /* A free place for a word that moves with the drawing: of the places [x, y, align], in the order in which they are preferred, the first one where the word
+     touches none of the boxes in `taken` ([x0, y0, x1, y1]), or the first of all when none is free. The box of the word joins `taken`, so that the next word keeps away from it too. */
+  K.spot = function (ctx, s, font, taken, places) {
+    ctx.save(); ctx.font = font || K.SMALL; ctx.direction = way(s) ? 'rtl' : 'ltr'; var tw = ctx.measureText(s).width; ctx.restore();
+    function box(p) { var a = p[2] || 'center', x0 = a === 'center' ? p[0] - tw / 2 : a === 'right' ? p[0] - tw : p[0]; return [x0 - 5, p[1] - 10, x0 + tw + 5, p[1] + 10]; }
+    var p = places.filter(function (q) { var b = box(q); return !taken.some(function (t) { return b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]; }); })[0] || places[0];
+    taken.push(box(p)); return p;
   };
   K.dot = function (ctx, x, y, r, color) { ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore(); };
   K.ring = function (ctx, x, y, r, color, w, dash) { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 2; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.restore(); };
@@ -5094,7 +5126,7 @@ window.ApolloKitLand = [
   function pictures() {
     [['day', (window.innerWidth || 0) > 900 && Math.min(screen.width, screen.height) > 620 ? 'day.webp' : 'day-m.webp'], ['cloud', 'cloud.webp']].forEach(function (q) {
       if (pics[q[0]]) { set(q[0], pics[q[0]]); return; }
-      Campus.picture(dir + q[1], function (im) { pics[q[0]] = pot(im); set(q[0], pics[q[0]]); if (pics.day && pics.cloud) { S.ready = true; waiting.forEach(function (f) { f(); }); } });
+      Campus.picture(dir + q[1], function (im) { pics[q[0]] = pot(im); set(q[0], pics[q[0]]); if (pics.day && pics.cloud) { S.ready = true; here(waiting); } });
     });
   }
   S.photos = function (d) { dir = d; if (tried) pictures(); Object.keys(shots).forEach(fetchShot); };
@@ -5104,10 +5136,10 @@ window.ApolloKitLand = [
   function fetchShot(n) {
     var q = shots[n]; if (q.im || !dir) return;
     Campus.insist(function (no) {
-      q.im = new Image(); q.im.onload = function () { q.ok = true; q.on.forEach(function (f) { f(); }); q.on = []; }; q.im.onerror = no; q.im.src = dir + '../../ground/' + n + '.webp';
+      q.im = new Image(); q.im.onload = function () { q.ok = true; here(q.on); }; q.im.onerror = no; q.im.src = dir + '../../ground/' + n + '.webp';
     });
   }
-  S.shot = function (n, fn) { var q = shots[n] || (shots[n] = { on: [] }); if (!q.ok && fn && q.on.indexOf(fn) < 0) q.on.push(fn); fetchShot(n); return q.ok ? q.im : null; };
+  S.shot = function (n, fn) { var q = shots[n] || (shots[n] = { on: [] }); if (!q.ok) wait(q.on, fn); fetchShot(n); return q.ok ? q.im : null; };
   /* a picture for k: 9 that the code paints by itself: fn(pen, width, height) */
   S.skin = function (n, w, h, fn) { var c = document.createElement('canvas'); c.width = w; c.height = h; c.ground = 'map'; fn(c.getContext('2d'), w, h); shots[n] = { ok: true, im: c, on: [] }; };
   function shotTex(n) {
@@ -5120,7 +5152,10 @@ window.ApolloKitLand = [
     t = G.tex['shot-' + n] = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, q.im);
     [g.TEXTURE_MIN_FILTER, g.TEXTURE_MAG_FILTER].forEach(function (k) { g.texParameteri(g.TEXTURE_2D, k, g.LINEAR); }); [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T].forEach(function (k) { g.texParameteri(g.TEXTURE_2D, k, g.CLAMP_TO_EDGE); }); return t;
   }
-  S.onPhotos = function (f) { waiting.push(f); };
+  S.onPhotos = function (f) { wait(waiting, f); };
+  /* Whoever is painted while a file is on its way is painted once more when it is here: wait and here in engine/campus.js. An engine that a browser kept from before does not know them */
+  function wait(list, fn) { if (Campus.wait) Campus.wait(list, fn); else if (fn && list.indexOf(fn) < 0) list.push(fn); }
+  function here(list) { if (Campus.here) Campus.here(list); else list.splice(0).forEach(function (f) { f(); }); }
   if (window.Campus && Campus.photos) { var was = Campus.photos; Campus.photos = function (d) { S.photos(d); return was(d); }; }
   function coast() {
     if (S.coast !== undefined) return S.coast; S.coast = null; var K = window.ApolloKit; if (!K || !K.map) return null;
@@ -5144,8 +5179,8 @@ window.ApolloKitLand = [
      answers true when it has come: each of its parts is then a shape by the name <name>-<part>, in metres. Until then it answers false, and fn is called when it comes. */
   var bodies = {};
   S.model = function (n, fn) {
-    var q = bodies[n] || (bodies[n] = { on: [] }); if (q.ok) return true; if (fn && q.on.indexOf(fn) < 0) q.on.push(fn);
-    if (!q.asked && dir && Campus.bytes) { q.asked = true; Campus.bytes(dir + '../../ground/' + n + '.bin', function (b) { parts(n, b); q.ok = true; q.on.forEach(function (f) { f(); }); q.on = []; }); }
+    var q = bodies[n] || (bodies[n] = { on: [] }); if (q.ok) return true; wait(q.on, fn);
+    if (!q.asked && dir && Campus.bytes) { q.asked = true; Campus.bytes(dir + '../../ground/' + n + '.bin', function (b) { parts(n, b); q.ok = true; here(q.on); }); }
     return false;
   };
   function parts(n, buf) {
@@ -5216,6 +5251,7 @@ window.ApolloKitLand = [
   S.draw = function (ctx, s) {
     var o = s.cam.o; if (below(s)) Campus.scene(ctx, o.x, o.y, o.w, o.h); open();
     var sun = unit(s.sun || [0.4, 0.5, -0.8]), items = s.items.filter(function (i) { return i && (i.a == null || i.a > 0.003); }), R = s.shadow == null ? 2.6 : s.shadow, L = mat([0, 0, 0]);
+    if (!S.ready && items.some(function (i) { return i.k === 3; })) wait(waiting);
     if (R) {
       var c0 = s.around || [0, 0, 0], q = Math.abs(sun[2]) > 0.95 ? [1, 0, 0] : [0, 0, 1], lx = unit(cross(q, sun)), ly = cross(sun, lx), F = R * 4;
       L = [lx[0] / R, ly[0] / R, -sun[0] / F, 0, lx[1] / R, ly[1] / R, -sun[1] / F, 0, lx[2] / R, ly[2] / R, -sun[2] / F, 0, -dot(lx, c0) / R, -dot(ly, c0) / R, dot(sun, c0) / F, 1];
@@ -6407,7 +6443,8 @@ window.ApolloKitLand = [
       for (k = 0; k < cut.length - 1; k++) { var mid = (cut[k] + cut[k + 1]) / 2, base = 0; LOADS.forEach(function (L, i) { if (!on(i, mid)) return; H.col(ctx, P.X(cut[k]), P.X(cut[k + 1]), P.Y(base + L[1]), P.Y(base), C[L[3]] + 'cc'); base += L[1]; }); peak = Math.max(peak, base); }
       H.frame(ctx, o, C); o.yt = [0, 100, 200, 300, 400, 500]; H.ticks(ctx, o, C, null, function (v) { return K.fmt(v); });
       K.text(ctx, 'ואט', o.x0 - 8, o.y0 - 9, C.muted, K.SMALL, 'right', true);
-      K.line(ctx, o.x0, P.Y(avg), o.x1, P.Y(avg), C.text, 2, [7, 5]); K.tag(ctx, 'ממוצע ' + K.fmt(avg) + ' ואט', o.x0 + 8, P.Y(avg) - 14, C.text, K.SMALL, 'left', true);
+      var mean = 'ממוצע ' + K.fmt(avg) + ' ואט', taken = []; K.spot(ctx, mean, K.SMALL, taken, [[o.x0 + 8, P.Y(avg) - 14, 'left']]);
+      K.line(ctx, o.x0, P.Y(avg), o.x1, P.Y(avg), C.text, 2, [7, 5]); K.tag(ctx, mean, o.x0 + 8, P.Y(avg) - 14, C.text, K.SMALL, 'left', true);
 
       /* the devices: lit while they work */
       var cells = [], y = o.y1 + 10, p = 262 * o.big, z = 44 * o.big, c = H.stage(cv, w / 2, h / 2, p), i = 0;
@@ -6424,7 +6461,7 @@ window.ApolloKitLand = [
       /* this moment */
       var X = P.X(u), now = total(u), Y = P.Y(now);
       K.line(ctx, X, o.y0 + 24, X, o.y1, C.text + '88', 1.4, [3, 4]); K.dot(ctx, X, Y, 9, C.text + '33'); K.dot(ctx, X, Y, 5, C.text); hand.paint(ctx, C.you);
-      K.tag(ctx, 'עכשיו ' + K.fmt(now) + ' ואט', K.clamp(X, o.x0 + 48, o.x1 - 48), Y - 22, C.you, K.SMALL, 'center', true);
+      var word = 'עכשיו ' + K.fmt(now) + ' ואט', x = K.clamp(X, o.x0 + 48, o.x1 - 48), at = K.spot(ctx, word, K.SMALL, taken, [[x, Y - 22], [x, P.Y(avg) - 36], [x, Y + 22]]); K.tag(ctx, word, at[0], at[1], C.you, K.SMALL, 'center', true);
       out.set('ממוצע: <b>' + K.fmt(avg) + ' ואט</b>. עם מרווח של 20%: <b>' + K.fmt(avg * 1.2) + ' ואט</b>. הרגע העמוס ביותר: ' + K.fmt(peak) + ' ואט. אנרגיה בהקפה אחת: ' + K.fmt(avg * SAT.T / 60) + ' ואט-שעה.');
     });
   });
@@ -6643,7 +6680,7 @@ window.ApolloKitLand = [
   Campus.sim('t2-spectrum', function (host, api) {
     var C = api.colors, cv = sheet(api, K.narrow() ? 0.95 : 0.6), still = H.still(cv, C), m = 'si', gap = 1.12, busy = false, mt = 0, now = null, turn = 0, was = '', q, r;
     var mc = api.choice({ label: 'התא', options: Object.keys(SETS).map(function (k) { return { value: k, label: SETS[k][0] }; }), value: 'si', onChange: function (v) { if (!v || busy) return; m = v; if (v !== 'tri') { gap = SETS[v][1][0]; busy = true; gs.set(gap); busy = false; } show(); } });
-    var gs = api.slider({ label: 'הפער', min: 0.5, max: 2.3, step: 0.01, value: 1.12, digits: 2, unit: ' אלקטרון-וולט', onInput: function (v) { if (busy) return; gap = v; m = Math.abs(v - 1.12) < 0.005 ? 'si' : Math.abs(v - 1.42) < 0.005 ? 'gaas' : ''; busy = true; mc.set(m || null); busy = false; show(); } });
+    var gs = api.slider({ label: 'הפער', min: 0.58, max: 2.3, step: 0.01, value: 1.12, digits: 2, unit: ' אלקטרון-וולט', onInput: function (v) { if (busy) return; gap = v; m = Math.abs(v - 1.12) < 0.005 ? 'si' : Math.abs(v - 1.42) < 0.005 ? 'gaas' : ''; busy = true; mc.set(m || null); busy = false; show(); } });
     function show() { gs.el.parentNode.style.visibility = m === 'tri' ? 'hidden' : ''; }      // three layers have three gaps of their own
     var out = { set: H.say(api.readout()) };
     api.note('הספקטרום של השמש, מפושט לגוף חם ב-5,772 קלווין. "לכל היותר" הוא מה שיוצא אם כל פוטון חזק מספיק נותן אלקטרון אחד עם כל האנרגיה של הפער. תא אמיתי מפסיד עוד: מתח, החזרה מהפנים והתנגדות. התא מצויר עבה בהרבה ממה שהוא.');
@@ -7719,7 +7756,7 @@ window.ApolloKitLand = [
       function only(b) { var one = document.createElement('canvas'), x, Z; one.width = nx; one.height = ny; x = one.getContext('2d'); Z = x.createImageData(nx, ny); for (n = 0; n < nx * ny; n++) if (who[n] === b) { for (c = 0; c < 3; c++) Z.data[n * 4 + c] = col[b][c]; Z.data[n * 4 + 3] = 255 * K.clamp(sure[n] / 0.06, 0, 1); } x.putImageData(Z, 0, 0); return one; }
       /* how far up and down the region goes from a point in it */
       function tall(x, y) { var i = K.clamp(Math.floor((x - o.x0) / 2), 0, nx - 1), j = K.clamp(Math.floor((y - o.y0) / 2), 0, ny - 1), b = who[j * nx + i], u = j, v = j; while (u > 0 && who[(u - 1) * nx + i] === b) u--; while (v < ny - 1 && who[(v + 1) * nx + i] === b) v++; return [o.y0 + u * 2, o.y0 + (v + 1) * 2]; }
-      function wide(x, y) { var i = K.clamp(Math.floor((x - o.x0) / 2), 0, nx - 1), j = K.clamp(Math.floor((y - o.y0) / 2), 0, ny - 1), b = who[j * nx + i], u = i, v = i; while (u > 0 && who[j * nx + u - 1] === b) u--; while (v < nx - 1 && who[j * nx + v + 1] === b) v++; return (v + 1 - u) * 2; }
+      function wide(x, y) { var i = K.clamp(Math.floor((x - o.x0) / 2), 0, nx - 1), j = K.clamp(Math.floor((y - o.y0) / 2), 0, ny - 1), b = who[j * nx + i], u = i, v = i; while (u > 0 && who[j * nx + u - 1] === b) u--; while (v < nx - 1 && who[j * nx + v + 1] === b) v++; return [o.x0 + u * 2, o.x0 + (v + 1) * 2]; }
       return { pic: own, spot: spot, only: only, tall: tall, wide: wide, lit: {} };
     }
     api.onDraw(function () {
@@ -7735,13 +7772,16 @@ window.ApolloKitLand = [
       var X = P.X(pt.T), Y = P.Y(pt.P), put = [];
       Object.keys(map.spot).forEach(function (b) { var q = map.spot[b], z = Math.min(small ? 50 : 66, q[2] * 1.12); if (q[2] < 13) return; 
         /* its name: on one line, on two, or none */
-        var f = b === win ? '700 14px "Noto Sans Hebrew", sans-serif' : K.SMALL, room = map.wide(q[0], q[1]) + 6, one = SRC[b][0], two = one.split(' '), fits = function (z) { return ctx.measureText(z).width <= room; }; ctx.font = f;
+        var f = b === win ? '700 14px "Noto Sans Hebrew", sans-serif' : K.SMALL, row = map.wide(q[0], q[1]), room = row[1] - row[0] + 6, one = SRC[b][0], two = one.split(' '), fits = function (z) { return ctx.measureText(z).width <= room; }; ctx.font = f;
         var rows = fits(one) ? [one] : two.length > 1 && two.every(fits) ? two : []; put.push([b, q[0], q[1] - (rows.length > 1 ? 8 : 0), z < 24 ? 0 : z, rows, f]);
       });
-      /* a mission from the list does not stand on the body of its source or on its name: the body makes room, and stays there while the point is dragged */
-      if (who) { away = null; put.forEach(function (q) { var need = q[3] / 2 + 26, e = map.tall(q[1], q[2]); if (q[0] !== win || !q[3] || Math.abs(X - q[1]) > q[3] / 2 + 38 || Math.abs(Y - q[2]) > need) return; away = [key, win, Y > q[2] ? Math.max(e[0] + q[3] / 2 + 12, Y - need) : Math.min(e[1] - q[3] / 2 - 2 - 14 * q[4].length, Y + need)]; }); }
-      if (away && away[0] === key) put.forEach(function (q) { if (q[0] === away[1]) q[2] = away[2]; });
-      still([key, win, put.length, away ? away[2] : 0].join(), function (g) {
+      /* a mission from the list does not stand on the body of its source or on its name: the body makes room, up or down, and to the side where its region is too low for that. It stays there while the point is dragged */
+      function half(s, font) { ctx.font = font; return ctx.measureText(s).width / 2; }
+      if (who) { away = null; put.forEach(function (q) { var need = q[3] / 2 + 26, e = map.tall(q[1], q[2]), side = q[4].reduce(function (a, s) { return Math.max(a, half(s, q[5]) + half(MIS[who][0], K.SMALL) + 8); }, q[3] / 2 + 38); if (q[0] !== win || !q[3] || Math.abs(X - q[1]) > side || Math.abs(Y - q[2]) > need) return; var y = Y > q[2] ? Math.max(e[0] + q[3] / 2 + 12, Y - need) : Math.min(e[1] - q[3] / 2 - 2 - 14 * q[4].length, Y + need), x = q[1];
+        if (Math.abs(Y - y) < need - 2) { var row = map.wide(x, y), own = Math.max(q[3] / 2, side - half(MIS[who][0], K.SMALL)); x = K.clamp(X + (X > x ? -side : side), row[0] + own, Math.max(row[0] + own, row[1] - own)); }
+        away = [key, win, y, x]; }); }
+      if (away && away[0] === key) put.forEach(function (q) { if (q[0] === away[1]) { q[1] = away[3]; q[2] = away[2]; } });
+      still([key, win, put.length, away ? away.slice(2) : 0].join(), function (g) {
         [false, true].forEach(function (lit) {
           var it = []; put.forEach(function (q) { if ((q[0] === win) === lit && q[3]) it = it.concat(BODY[q[0]]([c.X(q[1]), 0, c.Z(q[2] - 9)], q[3] / 0.31 / h, C)); }); if (!it.length) return;
           g.save(); g.globalAlpha = lit ? 1 : 0.5; S.draw(g, { cam: c, items: it, sun: [0.5, -0.6, 0.62], shine: 0.35, amb: 0.34, shadow: 0, around: [0, 0, 0] }); g.restore();
@@ -7785,12 +7825,16 @@ window.ApolloKitLand = [
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, small = w < 520, q = design(CASE[cs][1]), lit = {}, k, any = hi || cs !== 'base', dot = { use: C.a, dark: C.e, yrs: C.you }, F = '700 ' + (w < 380 ? 13 : small ? 14 : 16) + 'px "Noto Sans Hebrew", sans-serif', FN = '600 ' + (w < 380 ? 11 : small ? 12 : 14) + 'px "Noto Sans Hebrew", sans-serif';
       if (hi) lit = down(hi); else for (k in NAME) lit[k] = TXT[k](q[k]) !== TXT[k](B[k]) || (k === 'use' && q.hall > 0);
+      if (L.STILL) for (k in q) now[k] = q[k];
       ctx.clearRect(0, 0, w, h); spots = [];
-      var cut = Math.round(w * (small ? 0.5 : 0.42)), rh = Math.min(small ? 26 : 30, h * 0.085), y0 = rh * 0.6, yb = Math.round(y0 + rh * 4.5), col = [[cut + 6, w - 6], [6, cut - (small ? 8 : 24)]];
+      var cut = Math.round(w * (small ? 0.5 : 0.42)), rh = Math.min(small ? 26 : 30, h * 0.085), y0 = rh * 0.6, yb = Math.round(y0 + rh * 4.5);
+      /* the longest row of the second list: the battery, with what it was before. In a narrow wide place the list goes over to the right for it, and the battery with it */
+      function wide(s, font) { ctx.font = font; return ctx.measureText(s).width; }
+      var edge = small ? cut - 8 : Math.max(cut - 24, 41 + wide(NAME.bat, FN) + wide(TXT.bat(BIG.reduce(function (a, b) { return Math.max(a, b.bat); }, 0)), F) + wide('במקום ' + K.fmt(Math.round(B.bat / 10) * 10), FN)), col = [[cut + 6, w - 6], [6, edge]];
 
       /* the two bodies: the satellite with its wings, and its battery, cell by cell. What was added stands in orange */
       var W = Math.floor(w), left = Math.floor(h) - yb, up = h > w, mid = Math.round(left * 0.42);                      // in a tall place the battery stands under its own chain, and the satellite has the whole width under both
-      var qa = up ? { x: 0, y: yb + mid, w: W, h: left - mid - 2 } : { x: cut, y: yb + 6, w: W - cut, h: left - 8 }, qb = up ? { x: 0, y: yb + 2, w: cut - 4, h: mid } : { x: 0, y: yb + 10, w: cut - (small ? 4 : 16), h: left - 14 }, far = H.wingSize(Math.max.apply(null, BIG.map(function (b) { return b.area; }))).r + 0.05;
+      var qa = up ? { x: 0, y: yb + mid, w: W, h: left - mid - 2 } : { x: cut, y: yb + 6, w: W - cut, h: left - 8 }, qb = up ? { x: 0, y: yb + 2, w: cut - 4, h: mid } : { x: 0, y: yb + 10, w: small ? cut - 4 : edge + 8, h: left - 14 }, far = H.wingSize(Math.max.apply(null, BIG.map(function (b) { return b.area; }))).r + 0.05;
       function ink(on) { ctx.globalAlpha = any && !on ? 0.42 : 1; }
       var ca = H.eye(qa, [-3.4, -9, 3.6], [0, 0, 0], [[-far, 0, -0.45], [far, 0, -0.45], [-far, 0, 0.45], [far, 0, 0.45], [0, -0.5, -0.75], [0, 0.4, 0.75]], 0.02), tip = ca.at([H.wingSize(now.area).r - 0.02, 0, 0]);
       ink(lit.area); one([now.area.toFixed(2), lit.area].join(), function (g) {

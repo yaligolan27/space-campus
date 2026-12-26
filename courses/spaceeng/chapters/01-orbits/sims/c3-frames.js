@@ -57,10 +57,11 @@
         K.line(ctx, p[0], p[1], fx[0], fx[1], C.c, 1.8, [4, 4]); K.line(ctx, p[0], p[1], fy[0], fy[1], C.b, 1.8, [4, 4]);
         ctx.save(); ctx.lineCap = 'round'; K.line(ctx, o[0], o[1], fx[0], fx[1], C.b, 6); K.line(ctx, o[0], o[1], fy[0], fy[1], C.c, 6); ctx.restore();
         /* the two numbers stand on what they measure, on the side away from the house */
-        [[ex, px, C.b, ey, py], [ey, py, C.c, ex, px]].forEach(function (q) { if (Math.abs(q[1]) < 0.4) return; var m = along(q[0], q[1] / 2), s = q[4] > 0 ? -1 : 1; R.word(ctx, H.sgn(q[1], 1), K.clamp(m[0] + q[3][0] * s * 17, 20, w - 20), K.clamp(m[1] - q[3][1] * s * 17, 12, h - 12), q[2], K.LABEL); });
+        var taken = []; [[ex, px, C.b, ey, py], [ey, py, C.c, ex, px]].forEach(function (q) { if (Math.abs(q[1]) < 0.4) return; var m = along(q[0], q[1] / 2), s = q[4] > 0 ? -1 : 1, x = K.clamp(m[0] + q[3][0] * s * 17, 20, w - 20), y = K.clamp(m[1] - q[3][1] * s * 17, 12, h - 12); taken.push([x - 17, y - 9, x + 17, y + 9]); R.word(ctx, H.sgn(q[1], 1), x, y, q[2], K.LABEL); });
         K.ring(ctx, p[0], p[1], 0.42 * g.u, C.you, 2.5); R.word(ctx, 'הבית', p[0], p[1] - 0.42 * g.u - 12, C.you, K.LABEL, true);
         K.dot(ctx, o[0], o[1], 6, '#ffffff'); hand.paint(ctx);
-        var under = Math.abs(Math.sin(a)) > 0.8 || px < 0 || py < 0 ? 1 : 0; R.word(ctx, 'הראשית', K.clamp(o[0] - 6, 34, w - 34), K.clamp(o[1] + 22, 12, h - 12), '#ffffff', K.SMALL, true);
+        /* the origin has its name under it, or on another side where one of the numbers stands there */
+        var q = K.spot(ctx, 'הראשית', K.SMALL, taken, [[-6, 22], [-6, -22], [-38, 0], [38, 0]].map(function (z) { return [K.clamp(o[0] + z[0], 34, w - 34), K.clamp(o[1] + z[1], 12, h - 12)]; })); R.word(ctx, 'הראשית', q[0], q[1], '#ffffff', K.SMALL, true);
         /* one step of the axes on the ground */
         var bx = w - 14, by = h - 13; R.word(ctx, '100 מטר', bx, by - 13, '#ffffff', K.SMALL, true, 'right'); K.line(ctx, bx - g.u, by, bx, by, '#ffffff', 2.5); K.line(ctx, bx - g.u, by - 4, bx - g.u, by + 4, '#ffffff', 2); K.line(ctx, bx, by - 4, bx, by + 4, '#ffffff', 2);
       }, 12);
@@ -118,8 +119,12 @@
       window.Real.sun(ctx, O[0], O[1], 17, api, 2.8);
       K.text(ctx, 'השמש', O[0], O[1] - 31, C.you, K.SMALL, 'center', true);
       function arrow(from, dir, r0, len, color, wd) { return S.arrow(ctx, cam, S.add(from, dir, r0), S.add(from, dir, len), color, wd); }
+      /* where the letters of its axes stand, and how free a place for a word is of them and of the Earth itself: 1, less as they come near, 0 when they are there */
+      var z1 = cam.at(S.add(p, POLE, G.len * 1.2)), y1 = cam.at(S.add(p, EAST, G.len * 1.2)), t1 = cam.at(S.add(p, way, G.len * (ax === 'moon' ? 1.3 : 1.2)));
+      function free(s, x, y) { var tw = L.wide(ctx, s, K.SMALL), g = 99; [[E, re], [z1, 7], [y1, 7], [t1, 8]].forEach(function (o) { g = Math.min(g, Math.max(x - o[0][0], o[0][0] - x - tw, Math.abs(y - o[0][1]) - 9) - o[1]); }); return K.clamp((g - 1) / 14, 0, 1); }
+      function word(s, x, y, c, a) { if (a < 0.06) return; ctx.save(); ctx.globalAlpha = a; K.text(ctx, s, x, y, c, K.SMALL, 'left', true); ctx.restore(); }
       /* the same axis in the four seasons: the arrows are parallel */
-      if (ax === 'eq') four.forEach(function (s, n) { ctx.save(); if (Math.hypot(s.q[0] - E[0], s.q[1] - E[1]) > re * 1.6) { ctx.globalAlpha = 0.62; ctx.drawImage(s.c, s.q[0] - s.r, s.q[1] - s.r, 2 * s.r, 2 * s.r); ctx.globalAlpha = 0.6; arrow(s.p, [1, 0, 0], G.re, G.len, col, 2.4); } ctx.restore(); var x = s.q[0] + (n > 1 ? -6 : s.r + 7), y = s.q[1] + (n > 1 ? s.r + 11 : n ? -8 : 5); if (Math.abs(x + 36 - E[0]) > re + 40 || Math.abs(y - E[1]) > re + 11) K.text(ctx, SEASON[n][1], x, y, C.muted, K.SMALL, 'left', true); });      /* a date stands beside its Earth, unless the Earth of today passes over it */
+      if (ax === 'eq') four.forEach(function (s, n) { ctx.save(); if (Math.hypot(s.q[0] - E[0], s.q[1] - E[1]) > re * 1.6) { ctx.globalAlpha = 0.62; ctx.drawImage(s.c, s.q[0] - s.r, s.q[1] - s.r, 2 * s.r, 2 * s.r); ctx.globalAlpha = 0.6; arrow(s.p, [1, 0, 0], G.re, G.len, col, 2.4); } ctx.restore(); var x = s.q[0] + (n > 1 ? -6 : s.r + 7), y = s.q[1] + (n > 1 ? s.r + 11 : n ? -8 : 5); word(SEASON[n][1], x, y, C.muted, free(SEASON[n][1], x, y)); });      /* a date stands beside its Earth, unless the Earth of today passes over it */
       /* from the Earth to the Sun: this direction does turn, once a year */
       var to = S.scale(p, -1); S.path(ctx, cam, [S.add(p, to, G.re), S.add(p, to, 1 - 17 / G.ro)], C.you, 1.6, [5, 5]);
       if (ax === 'eq' && sunA > 5 && sunA < 355) { var end = sunA > 180 ? sunA - 360 : sunA, a = []; for (j = 0; j <= 30; j++) a.push(S.add(p, flat(G.len * 0.66, end * j / 30))); S.path(ctx, cam, a, C.you, 2); }
@@ -130,11 +135,13 @@
       arrow(p, S.scale(POLE, -1), 0, G.re * 1.45, C.muted, 1.6);
       var items = [ball(p, ax === 'gw' ? turn : VIEW - 25)]; S.draw(ctx, { cam: cam, items: items, sun: to, shadow: 0, shine: 0.2, cover: 0.35, night: 0.45 });
       arrow(p, POLE, G.re, G.len * 0.98, C.muted, 2); if (!behind) arrow(p, way, ax === 'gw' ? G.re : G.re * 0.98, G.len, col, 3.6);
-      if (ax === 'eq') { arrow(p, EAST, G.re, G.len * 0.98, C.muted, 2); var y = cam.at(S.add(p, EAST, G.len * 1.2)); K.text(ctx, 'Y', y[0], y[1], C.muted, K.SMALL, 'center'); }
-      var z1 = cam.at(S.add(p, POLE, G.len * 1.2)), tip = cam.at(S.add(p, way, G.len)), t1 = cam.at(S.add(p, way, G.len * (ax === 'moon' ? 1.3 : 1.2))); K.text(ctx, 'Z', z1[0], z1[1], C.muted, K.SMALL, 'center');
+      if (ax === 'eq') { arrow(p, EAST, G.re, G.len * 0.98, C.muted, 2); K.text(ctx, 'Y', y1[0], y1[1], C.muted, K.SMALL, 'center'); }
+      var tip = cam.at(S.add(p, way, G.len)); K.text(ctx, 'Z', z1[0], z1[1], C.muted, K.SMALL, 'center');
       if (ax === 'moon') S.draw(ctx, { cam: cam, items: [{ id: 'moon', m: 'ball', c: '#c9c6bf', r: 0.95, M: S.mat(S.add(p, way, G.len), null, 6.5 / G.ro), noShadow: true }], sun: to, shadow: 0, amb: 0.2, shine: 0 }), K.ring(ctx, tip[0], tip[1], 6.5, C.muted, 1);
       K.text(ctx, 'X', t1[0], t1[1], col, K.LABEL, 'center');
-      if (ax === 'eq') { var lt = cam.at(S.add(where(186.4), [1, 0, 0], G.len)); K.text(ctx, 'אל נקודת האביב', 8, lt[1] - 15, col, K.SMALL, 'left', true); }
+      /* where the arrows point is written over the arrow of September, and while the Earth passes there, over the one of June */
+      if (ax === 'eq') { var to1 = 'אל נקודת האביב', ends = [186.4, 92.75].map(function (t) { return cam.at(S.add(where(t), [1, 0, 0], G.len)); }), a1 = free(to1, 8, ends[0][1] - 15), x2 = ends[1][0] - L.wide(ctx, to1, K.SMALL) / 2;
+        word(to1, 8, ends[0][1] - 15, col, a1); word(to1, x2, ends[1][1] - 15, col, Math.min(1 - a1, free(to1, x2, ends[1][1] - 15))); }
       hand.paint(ctx, C.b);
       var off = Math.round(Math.min(sunA, 360 - sunA)), days = Math.floor(d + 1e-6);
       say(ax === 'eq' ? (off < 1 ? 'ב-20 במרץ הציר מצביע <b>ישר אל השמש</b>. מכאן הכיוון שנבחר.' : 'ב-' + dateOf(d) + ' השמש כבר ' + off + '° משם, והציר <b>עדיין פונה לאותו כיוון</b>.')

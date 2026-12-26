@@ -156,7 +156,7 @@
       H.poly(ctx, S, cx, cy, C.c, d.n > 500 ? 1 : 1.4);
       H.ticks(ctx, S, C, [0, d.n], function (v) { return fmt(v); }, [0, Math.max(5, Math.round(S.yr[1] / 5) * 5 - 5)], null);
       var found = d.best === d.d;
-      if (found) { K.dot(ctx, S.X(d.d), S.Y(d.c[d.d]), 5, C.you); K.tag(ctx, 'האות', S.X(d.d) + 10, S.Y(d.c[d.d]) + 2, C.you, K.SMALL, 'left', true); }
+      if (found) { K.dot(ctx, S.X(d.d), S.Y(d.c[d.d]), 5, C.you); K.tag(ctx, 'האות', S.X(d.d) + 10, Math.max(S.b.y0 + 30, S.Y(d.c[d.d]) + 2), C.you, K.SMALL, 'left', true); }
       else { K.line(ctx, S.X(d.d), S.b.y0, S.X(d.d), S.b.y1, C.you + '88', 1, [3, 3]); K.tag(ctx, 'כאן מסתתר האות', S.X(d.d) + 8, S.b.y0 + 30, C.you, K.SMALL, 'left', true); }
       K.text(ctx, 'הקורלציה בכל הזזה (ביחידות של הרעש)', S.b.x1 - 4, S.b.y0 + 10, C.muted, K.SMALL, 'right', true);
       K.text(ctx, 'הזזה (שבבים)', S.b.x0 + 2, S.b.y1 + 24, C.muted, K.SMALL, 'left', true);

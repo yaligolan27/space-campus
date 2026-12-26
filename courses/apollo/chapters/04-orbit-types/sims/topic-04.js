@@ -33,7 +33,7 @@
       var o = { a: A, e: 0, inc: i, node: NODE, M0: 0 }, span = Math.min(t - t0, K.T_SID);
       if (span > 120) G.path(K.track(o, t - span, t, Math.ceil(span / T * 48)), C.you + 'cc', 1.5);
       p = G.P(HOME.lat, HOME.lon);
-      if (p.z > 0.05) { K.dot(ctx, p.x, p.y, 4, C.text); K.tag(ctx, 'ישראל', p.x + 9, p.y - 12, C.text, K.SMALL, 'left', true); }
+      if (p.z > 0.05) { K.dot(ctx, p.x, p.y, 4, C.text); K.tag(ctx, 'ישראל', p.x - 9, p.y - 12, C.text, K.SMALL, 'right', true); }
       var GI = K.globe(ctx, cx, cy, R, C, { lat0: 22, lon0: 0 }, { bare: true }), rho = A / K.RE;
       GI.path(K.ring3(i, NODE, 120), C.b, 2.5, { rho: rho, back: C.b + '55' });
       var s = K.sub(o, t), g = G.P(s[0], s[1], 1), q = G.P(s[0], s[1], rho);
@@ -85,12 +85,12 @@
       ctx.clearRect(0, 0, w, h);
       K.ring(ctx, cx, cy, D, C.muted + '66', 1, [3, 6]);
       K.dot(ctx, cx, cy, 26, C.you + '22'); K.dot(ctx, cx, cy, 13, C.you);
-      K.text(ctx, 'השמש', cx, cy + 38, C.you, K.SMALL, 'center', true);
       for (k = 0; k < 12; k++) earth(ctx, cx, cy, D, k * K.YEAR / 12, 9, false);
       e = earth(ctx, cx, cy, D, d, 21, true); hand.paint(ctx);
       K.line(ctx, e.x + 24 * Math.cos(e.sun), e.y - 24 * Math.sin(e.sun), cx - 20 * Math.cos(e.sun), cy + 20 * Math.sin(e.sun), C.you + '55', 1, [2, 5]);
-      var lt = localTime(d), tx = e.x + 62 * Math.cos(e.nd), ty = e.y - 62 * Math.sin(e.nd);
-      K.tag(ctx, K.hm(lt), K.clamp(tx, 30, w - 30), K.clamp(ty, 14, h - 14), C.you, K.NUM);
+      var lt = localTime(d), tx = K.clamp(e.x + 62 * Math.cos(e.nd), 30, w - 30), ty = K.clamp(e.y - 62 * Math.sin(e.nd), 14, h - 14);
+      K.text(ctx, 'השמש', cx, cy + (Math.abs(tx - cx) < 50 && Math.abs(ty - cy - 38) < 20 ? -38 : 38), C.you, K.SMALL, 'center', true);      // above the Sun while the hour passes under it
+      K.tag(ctx, K.hm(lt), tx, ty, C.you, K.NUM);
       K.text(ctx, 'יום ' + d, 14, 18, C.text, K.LABEL, 'left', true);
       K.legend(ctx, [[C.a, 'צד היום'], [C.b, 'מישור המסלול']], w - 12, 16, C);
       if (sso.value) out.set('יום <b>' + d + '</b>: המישור הסתובב <b>' + fmt(turn(d) % 360) + '°</b> מזרחה מאז יום 0, בדיוק כמו הכיוון אל השמש. הלוויין חוצה את קו המשווה בשעה מקומית <b>' + K.hm(lt) + '</b>, כמו בכל יום אחר בשנה.');

@@ -302,7 +302,7 @@
       function only(b) { var one = document.createElement('canvas'), x, Z; one.width = nx; one.height = ny; x = one.getContext('2d'); Z = x.createImageData(nx, ny); for (n = 0; n < nx * ny; n++) if (who[n] === b) { for (c = 0; c < 3; c++) Z.data[n * 4 + c] = col[b][c]; Z.data[n * 4 + 3] = 255 * K.clamp(sure[n] / 0.06, 0, 1); } x.putImageData(Z, 0, 0); return one; }
       /* how far up and down the region goes from a point in it */
       function tall(x, y) { var i = K.clamp(Math.floor((x - o.x0) / 2), 0, nx - 1), j = K.clamp(Math.floor((y - o.y0) / 2), 0, ny - 1), b = who[j * nx + i], u = j, v = j; while (u > 0 && who[(u - 1) * nx + i] === b) u--; while (v < ny - 1 && who[(v + 1) * nx + i] === b) v++; return [o.y0 + u * 2, o.y0 + (v + 1) * 2]; }
-      function wide(x, y) { var i = K.clamp(Math.floor((x - o.x0) / 2), 0, nx - 1), j = K.clamp(Math.floor((y - o.y0) / 2), 0, ny - 1), b = who[j * nx + i], u = i, v = i; while (u > 0 && who[j * nx + u - 1] === b) u--; while (v < nx - 1 && who[j * nx + v + 1] === b) v++; return (v + 1 - u) * 2; }
+      function wide(x, y) { var i = K.clamp(Math.floor((x - o.x0) / 2), 0, nx - 1), j = K.clamp(Math.floor((y - o.y0) / 2), 0, ny - 1), b = who[j * nx + i], u = i, v = i; while (u > 0 && who[j * nx + u - 1] === b) u--; while (v < nx - 1 && who[j * nx + v + 1] === b) v++; return [o.x0 + u * 2, o.x0 + (v + 1) * 2]; }
       return { pic: own, spot: spot, only: only, tall: tall, wide: wide, lit: {} };
     }
     api.onDraw(function () {
@@ -318,13 +318,16 @@
       var X = P.X(pt.T), Y = P.Y(pt.P), put = [];
       Object.keys(map.spot).forEach(function (b) { var q = map.spot[b], z = Math.min(small ? 50 : 66, q[2] * 1.12); if (q[2] < 13) return; 
         /* its name: on one line, on two, or none */
-        var f = b === win ? '700 14px "Noto Sans Hebrew", sans-serif' : K.SMALL, room = map.wide(q[0], q[1]) + 6, one = SRC[b][0], two = one.split(' '), fits = function (z) { return ctx.measureText(z).width <= room; }; ctx.font = f;
+        var f = b === win ? '700 14px "Noto Sans Hebrew", sans-serif' : K.SMALL, row = map.wide(q[0], q[1]), room = row[1] - row[0] + 6, one = SRC[b][0], two = one.split(' '), fits = function (z) { return ctx.measureText(z).width <= room; }; ctx.font = f;
         var rows = fits(one) ? [one] : two.length > 1 && two.every(fits) ? two : []; put.push([b, q[0], q[1] - (rows.length > 1 ? 8 : 0), z < 24 ? 0 : z, rows, f]);
       });
-      /* a mission from the list does not stand on the body of its source or on its name: the body makes room, and stays there while the point is dragged */
-      if (who) { away = null; put.forEach(function (q) { var need = q[3] / 2 + 26, e = map.tall(q[1], q[2]); if (q[0] !== win || !q[3] || Math.abs(X - q[1]) > q[3] / 2 + 38 || Math.abs(Y - q[2]) > need) return; away = [key, win, Y > q[2] ? Math.max(e[0] + q[3] / 2 + 12, Y - need) : Math.min(e[1] - q[3] / 2 - 2 - 14 * q[4].length, Y + need)]; }); }
-      if (away && away[0] === key) put.forEach(function (q) { if (q[0] === away[1]) q[2] = away[2]; });
-      still([key, win, put.length, away ? away[2] : 0].join(), function (g) {
+      /* a mission from the list does not stand on the body of its source or on its name: the body makes room, up or down, and to the side where its region is too low for that. It stays there while the point is dragged */
+      function half(s, font) { ctx.font = font; return ctx.measureText(s).width / 2; }
+      if (who) { away = null; put.forEach(function (q) { var need = q[3] / 2 + 26, e = map.tall(q[1], q[2]), side = q[4].reduce(function (a, s) { return Math.max(a, half(s, q[5]) + half(MIS[who][0], K.SMALL) + 8); }, q[3] / 2 + 38); if (q[0] !== win || !q[3] || Math.abs(X - q[1]) > side || Math.abs(Y - q[2]) > need) return; var y = Y > q[2] ? Math.max(e[0] + q[3] / 2 + 12, Y - need) : Math.min(e[1] - q[3] / 2 - 2 - 14 * q[4].length, Y + need), x = q[1];
+        if (Math.abs(Y - y) < need - 2) { var row = map.wide(x, y), own = Math.max(q[3] / 2, side - half(MIS[who][0], K.SMALL)); x = K.clamp(X + (X > x ? -side : side), row[0] + own, Math.max(row[0] + own, row[1] - own)); }
+        away = [key, win, y, x]; }); }
+      if (away && away[0] === key) put.forEach(function (q) { if (q[0] === away[1]) { q[1] = away[3]; q[2] = away[2]; } });
+      still([key, win, put.length, away ? away.slice(2) : 0].join(), function (g) {
         [false, true].forEach(function (lit) {
           var it = []; put.forEach(function (q) { if ((q[0] === win) === lit && q[3]) it = it.concat(BODY[q[0]]([c.X(q[1]), 0, c.Z(q[2] - 9)], q[3] / 0.31 / h, C)); }); if (!it.length) return;
           g.save(); g.globalAlpha = lit ? 1 : 0.5; S.draw(g, { cam: c, items: it, sun: [0.5, -0.6, 0.62], shine: 0.35, amb: 0.34, shadow: 0, around: [0, 0, 0] }); g.restore();
@@ -368,12 +371,16 @@
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, small = w < 520, q = design(CASE[cs][1]), lit = {}, k, any = hi || cs !== 'base', dot = { use: C.a, dark: C.e, yrs: C.you }, F = '700 ' + (w < 380 ? 13 : small ? 14 : 16) + 'px "Noto Sans Hebrew", sans-serif', FN = '600 ' + (w < 380 ? 11 : small ? 12 : 14) + 'px "Noto Sans Hebrew", sans-serif';
       if (hi) lit = down(hi); else for (k in NAME) lit[k] = TXT[k](q[k]) !== TXT[k](B[k]) || (k === 'use' && q.hall > 0);
+      if (L.STILL) for (k in q) now[k] = q[k];
       ctx.clearRect(0, 0, w, h); spots = [];
-      var cut = Math.round(w * (small ? 0.5 : 0.42)), rh = Math.min(small ? 26 : 30, h * 0.085), y0 = rh * 0.6, yb = Math.round(y0 + rh * 4.5), col = [[cut + 6, w - 6], [6, cut - (small ? 8 : 24)]];
+      var cut = Math.round(w * (small ? 0.5 : 0.42)), rh = Math.min(small ? 26 : 30, h * 0.085), y0 = rh * 0.6, yb = Math.round(y0 + rh * 4.5);
+      /* the longest row of the second list: the battery, with what it was before. In a narrow wide place the list goes over to the right for it, and the battery with it */
+      function wide(s, font) { ctx.font = font; return ctx.measureText(s).width; }
+      var edge = small ? cut - 8 : Math.max(cut - 24, 41 + wide(NAME.bat, FN) + wide(TXT.bat(BIG.reduce(function (a, b) { return Math.max(a, b.bat); }, 0)), F) + wide('במקום ' + K.fmt(Math.round(B.bat / 10) * 10), FN)), col = [[cut + 6, w - 6], [6, edge]];
 
       /* the two bodies: the satellite with its wings, and its battery, cell by cell. What was added stands in orange */
       var W = Math.floor(w), left = Math.floor(h) - yb, up = h > w, mid = Math.round(left * 0.42);                      // in a tall place the battery stands under its own chain, and the satellite has the whole width under both
-      var qa = up ? { x: 0, y: yb + mid, w: W, h: left - mid - 2 } : { x: cut, y: yb + 6, w: W - cut, h: left - 8 }, qb = up ? { x: 0, y: yb + 2, w: cut - 4, h: mid } : { x: 0, y: yb + 10, w: cut - (small ? 4 : 16), h: left - 14 }, far = H.wingSize(Math.max.apply(null, BIG.map(function (b) { return b.area; }))).r + 0.05;
+      var qa = up ? { x: 0, y: yb + mid, w: W, h: left - mid - 2 } : { x: cut, y: yb + 6, w: W - cut, h: left - 8 }, qb = up ? { x: 0, y: yb + 2, w: cut - 4, h: mid } : { x: 0, y: yb + 10, w: small ? cut - 4 : edge + 8, h: left - 14 }, far = H.wingSize(Math.max.apply(null, BIG.map(function (b) { return b.area; }))).r + 0.05;
       function ink(on) { ctx.globalAlpha = any && !on ? 0.42 : 1; }
       var ca = H.eye(qa, [-3.4, -9, 3.6], [0, 0, 0], [[-far, 0, -0.45], [far, 0, -0.45], [-far, 0, 0.45], [far, 0, 0.45], [0, -0.5, -0.75], [0, 0.4, 0.75]], 0.02), tip = ca.at([H.wingSize(now.area).r - 0.02, 0, 0]);
       ink(lit.area); one([now.area.toFixed(2), lit.area].join(), function (g) {

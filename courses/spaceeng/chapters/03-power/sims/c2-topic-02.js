@@ -210,7 +210,7 @@
   Campus.sim('t2-spectrum', function (host, api) {
     var C = api.colors, cv = sheet(api, K.narrow() ? 0.95 : 0.6), still = H.still(cv, C), m = 'si', gap = 1.12, busy = false, mt = 0, now = null, turn = 0, was = '', q, r;
     var mc = api.choice({ label: 'התא', options: Object.keys(SETS).map(function (k) { return { value: k, label: SETS[k][0] }; }), value: 'si', onChange: function (v) { if (!v || busy) return; m = v; if (v !== 'tri') { gap = SETS[v][1][0]; busy = true; gs.set(gap); busy = false; } show(); } });
-    var gs = api.slider({ label: 'הפער', min: 0.5, max: 2.3, step: 0.01, value: 1.12, digits: 2, unit: ' אלקטרון-וולט', onInput: function (v) { if (busy) return; gap = v; m = Math.abs(v - 1.12) < 0.005 ? 'si' : Math.abs(v - 1.42) < 0.005 ? 'gaas' : ''; busy = true; mc.set(m || null); busy = false; show(); } });
+    var gs = api.slider({ label: 'הפער', min: 0.58, max: 2.3, step: 0.01, value: 1.12, digits: 2, unit: ' אלקטרון-וולט', onInput: function (v) { if (busy) return; gap = v; m = Math.abs(v - 1.12) < 0.005 ? 'si' : Math.abs(v - 1.42) < 0.005 ? 'gaas' : ''; busy = true; mc.set(m || null); busy = false; show(); } });
     function show() { gs.el.parentNode.style.visibility = m === 'tri' ? 'hidden' : ''; }      // three layers have three gaps of their own
     var out = { set: H.say(api.readout()) };
     api.note('הספקטרום של השמש, מפושט לגוף חם ב-5,772 קלווין. "לכל היותר" הוא מה שיוצא אם כל פוטון חזק מספיק נותן אלקטרון אחד עם כל האנרגיה של הפער. תא אמיתי מפסיד עוד: מתח, החזרה מהפנים והתנגדות. התא מצויר עבה בהרבה ממה שהוא.');

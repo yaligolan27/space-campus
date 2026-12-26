@@ -496,6 +496,7 @@ figure.sim figcaption{color:var(--muted);font-size:14px;margin-top:8px;line-heig
 .ctl input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px var(--star-hot)}
 .ctl-name{flex:0 0 auto;max-width:46%}
 .ctl-val{min-width:96px;color:var(--you);font-family:var(--f-gauge);font-size:19px;font-variant-numeric:tabular-nums;font-weight:500;text-align:right;unicode-bidi:isolate}
+.ctl-val::after{content:attr(data-w);display:block;height:0;overflow:hidden;visibility:hidden;white-space:pre}      /* the numbers of the whole slider, unseen: the place is as wide as the widest of them */
 /* every bold value and coloured name in a readout is its own bidi island, so numbers, units and Latin symbols never reorder the Hebrew sentence */
 .sim-readout b,.sim-readout span,.sim-readout i{unicode-bidi:plaintext}
 .sim-btn{background:var(--panel-3);box-shadow:inset 0 0 0 1px var(--hair);border-radius:999px;padding:4px 14px;font-size:14px;color:var(--text)}
@@ -2296,6 +2297,7 @@ window.Campus = (function () {
   'use strict';
   var DATA = {}, simDefs = {}, glossDefs = {}, simApis = {}, live = [], colors = {}, uid = 0;
   var paused = false, clock = 0, lastTs = 0;
+  var whose = null;      /* the drawing whose code runs now: its rec (makeApi) */
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
@@ -2384,12 +2386,13 @@ window.Campus = (function () {
        is drawn when its turn comes. ver grows with whatever may change the picture, also when a drawing calls its own function and not this one
        (clearRect, in canvas below): while it stands, what was measured on the picture still holds (reach). */
     var ver = 0, busy = 0, owed = false, due = false;
-    function draw() { owed = false; ver++; if (drawing) drawing(); }
+    function mine(fn) { var w = whose; whose = rec; try { fn(); } finally { whose = w; } }
+    function draw() { owed = false; ver++; if (!drawing) return; var p = rec.pic; rec.pic = ++pics; try { mine(drawing); } finally { rec.pic = p; } }
     function pay() { if (busy || rec.off || !owed) return; if (due || rec.empty) { owed = due = false; rec.rooms.forEach(function (r) { r(); }); } else draw(); }
     function redraw() { ver++; owed = true; pay(); }
     function soon() { ver++; owed = true; requestAnimationFrame(pay); }      /* with the next frame, if nothing draws it before */
     function measure() { due = true; redraw(); }      /* a picture, with room for its words */
-    function once(fn) { busy++; try { fn(); } finally { busy--; } pay(); }
+    function once(fn) { busy++; try { mine(fn); } finally { busy--; } pay(); }
     rec.once = once; rec.measure = measure; rec.soon = soon;
     live.push(rec);
     var api = {
@@ -2488,6 +2491,9 @@ window.Campus = (function () {
         function fire() { exact = null; fillTrack(); show(cur()); once(function () { if (o.onInput) o.onInput(cur()); redraw(); }); }
         input.addEventListener('input', fire);
         controls.appendChild(el('label', { class: 'ctl', for: id }, [el('span', { class: 'ctl-name' }, o.label || ''), input, out]));
+        /* the widest of its numbers keeps its room (.ctl-val::after), so while a hand moves the slider the track stays as long as it is, and a long name does not break into one line more */
+        var lo = +input.min, hi = +input.max, at = input.value, said = {}; for (var k = 0; k <= 12; k++) { input.value = lo + (hi - lo) * k / 12; show(cur()); said[out.textContent] = 1; }
+        input.value = at; out.setAttribute('data-w', Object.keys(said).join('\n'));
         show(cur()); fillTrack();
         var me = { get value() { return exact == null ? cur() : exact; }, set: function (v) { input.value = fromV(v); fire(); }, el: input,
           /* Time that runs by itself moves the slider with roll(), not with set(): the exact value is kept, because the step would round each small move away, and onInput, which says that a hand has moved it, is not called.
@@ -3528,6 +3534,20 @@ window.Campus = (function () {
     go();
   }
   window.addEventListener('online', function () { LATE.slice().forEach(function (go) { go(); }); });
+  /* The drawings that wait for a file. list is kept by whoever fetches it (such as S.shot in 00-scene.js), and wait is called whenever a drawing would show it and it is not here yet. When it is here (here),
+     each of them is painted once more, also when nothing in it moves, and without having asked for that; fn is what it asks to do besides. A drawing that moves asks again with every picture:
+     only what the last one asked for counts, and all of it is done before one new picture, not before a picture for every ask */
+  var pics = 0;
+  function wait(list, fn) {
+    var r = whose, w = list.filter(function (o) { return o.r === r; })[0], f; if (!w) list.push(w = { r: r, f: [], last: [], no: 0 });
+    if (r && r.pic && w.no !== r.pic) { w.no = r.pic; w.last = []; } f = r && r.pic ? w.last : w.f; if (fn && f.indexOf(fn) < 0) f.push(fn);
+  }
+  function here(list) {
+    list.splice(0).forEach(function (w) {
+      function all() { w.f.concat(w.last).forEach(function (f) { f(); }); if (w.r) w.r.soon(); }
+      if (w.r) w.r.once(all); else all();
+    });
+  }
   /* A large picture is opened away from the work of the page, where the browser can do that: on a weak phone it would hold the screen */
   function picture(src, fn) {
     insist(function (no) {
@@ -3806,7 +3826,11 @@ window.Campus = (function () {
     }
     window.addEventListener('pointerup', function () { if (held) spill(figs[now]); held = false; });
     window.addEventListener('pointercancel', function () { held = false; });
-    window.addEventListener('resize', function () { turn(); if (now && host.clientWidth !== W) { W = host.clientWidth; want(now); } });
+    window.addEventListener('resize', function () {
+      turn(); var f = now && figs[now], r = f && f._api && f._api.rec; if (!r) return;
+      r.once(function () { r.fits.forEach(function (x) { x(); }); }); stand(f);      /* now, and not with the next frame: the page around it asks at once where the drawing stands (grow() in maslul/lesson.js) */
+      if (host.clientWidth !== W) { W = host.clientWidth; want(now); }
+    });
     return {
       get now() { return now; },
       ready: function (ids) { turn(); [].concat(ids).forEach(function (id) { if (simDefs[id]) { make(id); want(id); } }); },      /* built ahead of their turn, so they come at once */
@@ -3902,7 +3926,7 @@ window.Campus = (function () {
   return {
     sim: function (id, fn) { simDefs[id] = fn; },
     gloss: function (id, fn) { glossDefs[id] = fn; },
-    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, bytes: bytes, insist: insist, number: number, scene: scene, free: free, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
+    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, bytes: bytes, insist: insist, wait: wait, here: here, number: number, scene: scene, free: free, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
     boot: boot, renderQuestion: renderQuestion, formOf: formOf, keyText: keyText, graded: graded, serverCall: serverCall, serverTrouble: serverTrouble, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }, view: VIEW ? { name: String(VIEW.name || ''), back: String(VIEW.back || ''), at: VIEW.at || '' } : null,
     study: setStudy
   };
@@ -4026,9 +4050,15 @@ window.Campus = (function () {
       arrow(ctx, o[0], o[1], pa[0], pa[1], C.a, 3.5);
       arrow(ctx, o[0], o[1], pc[0], pc[1], C.c, 4.5);
       dot(ctx, pa[0], pa[1], 5, C.a); dot(ctx, pb[0], pb[1], 5, C.b);
-      text(ctx, 'a', pa[0] - 14, pa[1] - 4, C.a, SYM); text(ctx, 'b', pb[0] + 14, pb[1] - 10, C.b, SYM);
-      text(ctx, sub ? 'a − b' : 'a + b', pc[0] + 30, pc[1] - 10, C.c, SYM);
-      text(ctx, sub ? '−b' : 'b', (pa[0] + pc[0]) / 2 + 16, (pa[1] + pc[1]) / 2 - 12, C.b + 'cc', SYM);
+      /* every arrow has its name beside its middle, on the side that the triangle does not take; when the three lie on one line the sum is named on one side of it and the two on the other */
+      function name(s, p, q, third, turn, color) {
+        var dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy); if (l < 8) return;
+        var nx = -dy / l, ny = dx / l, side = (third[0] - p[0]) * nx + (third[1] - p[1]) * ny; side = Math.abs(side) > 10 ? (side > 0 ? -1 : 1) : turn;
+        text(ctx, s, (p[0] + q[0]) / 2 + nx * side * (14 + s.length * 3 * Math.abs(nx)), (p[1] + q[1]) / 2 + ny * side * 16, color, SYM);
+      }
+      var on = a[0] * b[0] + a[1] * b[1] < 0 ? -1 : 1;                           // b points back along a: its own side turns with it
+      name('a', o, pa, pc, 1, C.a); name('b', o, pb, pa, on, C.b); name(sub ? '−b' : 'b', pa, pc, o, sub ? -on : on, C.b + 'cc');
+      name(sub ? 'a − b' : 'a + b', o, pc, pa, a[0] * c[0] + a[1] * c[1] < 0 ? 1 : -1, C.c);
       hand.paint(ctx);
       var la = Math.hypot(a[0], a[1]), lb = Math.hypot(b[0], b[1]), lc = Math.hypot(c[0], c[1]);
       var ang = lc > 0 ? Math.atan2(c[0], c[1]) * 180 / Math.PI : 0;
@@ -4080,7 +4110,7 @@ window.Campus = (function () {
     api.scrub(cv, yaw, { per: 0.6, wrap: [-180, 180], hint: 'גררו לסיבוב המבט' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, S = Math.min(w, h) * 0.33;
-      var view = { yaw: yaw.value * Math.PI / 180, pitch: 0.5, scale: S, cx: w / 2, cy: h * 0.64 }, i, p, q;
+      var view = { yaw: yaw.value * Math.PI / 180, pitch: 0.5, scale: S, cx: w / 2, cy: h * 0.5 }, i, p, q;
       ctx.clearRect(0, 0, w, h);
       function ring(front) {
         ctx.beginPath(); var pen = false;
@@ -4108,14 +4138,14 @@ window.Campus = (function () {
      5. Velocity = displacement / time. Shrink the time window and the average becomes the instantaneous velocity.
      ===================================================================================== */
   function orbitScene(cv, C) {
-    var w = cv.w, h = cv.h, cx = w / 2, cy = h * 0.54, Ro = Math.min(w, h) * 0.36, Re = Ro / 1.32;   // drawn orbit radius is exaggerated
+    var w = cv.w, h = cv.h, cx = w / 2, cy = h * 0.5, Ro = Math.min(w, h) * 0.36, Re = Ro / 1.32;   // drawn orbit radius is exaggerated
     cv.ctx.clearRect(0, 0, w, h); earth(cv.ctx, cx, cy, Re, C);
     cv.ctx.save(); cv.ctx.strokeStyle = C.muted + '88'; cv.ctx.lineWidth = 1.5; cv.ctx.setLineDash([4, 5]); cv.ctx.beginPath(); cv.ctx.arc(cx, cy, Ro, 0, 7); cv.ctx.stroke(); cv.ctx.restore();
     return { cx: cx, cy: cy, Ro: Ro, at: function (th) { return [cx + Ro * Math.sin(th), cy - Ro * Math.cos(th)]; }, tan: function (th) { return [Math.cos(th), Math.sin(th)]; } };
   }
   /* The second point on the orbit is a handle: dragging it along the circle sets the time window (slider sl, in minutes). */
   function arcHandle(api, cv, sl, th0, lo, hi, hint) {
-    function geo() { var w = cv.w, h = cv.h; return { cx: w / 2, cy: h * 0.54, Ro: Math.min(w, h) * 0.36 }; }
+    function geo() { var w = cv.w, h = cv.h; return { cx: w / 2, cy: h * 0.5, Ro: Math.min(w, h) * 0.36 }; }
     return api.grab(cv, [{
       at: function () { var g = geo(), th = th0() + 2 * Math.PI * sl.value * 60 / T_ISS; return [g.cx + g.Ro * Math.sin(th), g.cy - g.Ro * Math.cos(th)]; },
       set: function (x, y) {
@@ -4161,20 +4191,23 @@ window.Campus = (function () {
     api.onState(function (s) { if (s.dt != null) dt.set(s.dt); });
     var hand = arcHandle(api, cv, dt, function () { return th0; }, 1, 20, 'גררו את הנקודה השנייה');
     function draw() {
-      var ctx = cv.ctx, g = orbitScene(cv, C), th = 2 * Math.PI * dt.value * 60 / T_ISS, L = Math.min(64, cv.h * 0.26);
+      var ctx = cv.ctx, g = orbitScene(cv, C), th = 2 * Math.PI * dt.value * 60 / T_ISS, L = Math.min(64, cv.h * 0.26, Math.sqrt(Math.pow(cv.h / 2 - 8, 2) - g.Ro * g.Ro) - 14);   // the name at the end of the arrow stays on the sheet all around
       var p1 = g.at(th0), p2 = g.at(th0 + th), t1 = g.tan(th0), t2 = g.tan(th0 + th), pm = g.at(th0 + th / 2);
       arrow(ctx, p1[0], p1[1], p1[0] + t1[0] * L, p1[1] + t1[1] * L, C.b, 3.5);
       arrow(ctx, p2[0], p2[1], p2[0] + t2[0] * L, p2[1] + t2[1] * L, C.b + 'aa', 3.5);
       dot(ctx, p1[0], p1[1], 6, C.you); dot(ctx, p2[0], p2[1], 5, C.you + '88');
       /* a short window: the two arrows almost meet, and the first one has its name beside it */
-      var near = th < 0.3; text(ctx, 'v₁', p1[0] + t1[0] * (near ? L * 0.5 : L + 14) + (near ? t1[1] * 16 : 0), p1[1] + t1[1] * (near ? L * 0.5 : L + 14) - (near ? t1[0] * 16 : 0), C.b, SYM); text(ctx, 'v₂', p2[0] + t2[0] * (L + 14), p2[1] + t2[1] * (L + 14), C.b, SYM);
+      var near = th < 0.3, n1 = [p1[0] + t1[0] * (near ? L * 0.5 : L + 14) + (near ? t1[1] * 16 : 0), p1[1] + t1[1] * (near ? L * 0.5 : L + 14) - (near ? t1[0] * 16 : 0)], n2 = [p2[0] + t2[0] * (L + 14), p2[1] + t2[1] * (L + 14)];
+      text(ctx, 'v₁', n1[0], n1[1], C.b, SYM); text(ctx, 'v₂', n2[0], n2[1], C.b, SYM);
       /* inset: the two velocities tail to tail, and their difference */
       var ix = Math.min(cv.w - 96, g.cx + g.Ro + 96), iy = 74, ia = [ix + t1[0] * L, iy + t1[1] * L], ib = [ix + t2[0] * L, iy + t2[1] * L];
       if (cv.w < 520) { ix = cv.w - 84; }
       ia = [ix + t1[0] * L, iy + t1[1] * L]; ib = [ix + t2[0] * L, iy + t2[1] * L];
       ctx.save(); ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(ix, iy, L + 8, 0, 7); ctx.stroke(); ctx.restore();
       arrow(ctx, ix, iy, ia[0], ia[1], C.b, 3); arrow(ctx, ix, iy, ib[0], ib[1], C.b + 'aa', 3); arrow(ctx, ia[0], ia[1], ib[0], ib[1], C.d, 3.5);
-      text(ctx, 'Δv', (ia[0] + ib[0]) / 2 + 16, (ia[1] + ib[1]) / 2 - 10, C.d, SYM);
+      /* its name goes to the other side while the name of one of the two flies past */
+      var mx = (ia[0] + ib[0]) / 2, my = (ia[1] + ib[1]) / 2, side = [n1, n2].some(function (n) { return Math.abs(mx + 16 - n[0]) < 30 && Math.abs(my - 10 - n[1]) < 22; }) ? -1 : 1;
+      text(ctx, 'Δv', mx + 16 * side, my - 10 * side, C.d, SYM);
       /* average acceleration over the window, drawn at the middle of the arc */
       var dv = 2 * V_ISS * Math.sin(th / 2), a = dv / (dt.value * 60) * 1000;        // m/s^2
       var ux = g.cx - pm[0], uy = g.cy - pm[1], ul = Math.hypot(ux, uy), La = 56 * a / 8.64;
