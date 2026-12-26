@@ -5786,7 +5786,7 @@ window.ApolloKitLand = [
       K.arrow(ctx, ox, oy, x2, y2, C.c, 3.5);
       if (a > 0.004) K.arrow(ctx, x1, y1, x2, y2, C.b, 3.5);
       K.dot(ctx, ox, oy, 4, C.text);
-      K.legend(ctx, [[C.a, 'המהירות לפני'], [C.c, 'המהירות אחרי'], [C.b, 'מה שהמנוע מוסיף']], w - 10, 16, C);
+      K.legend(ctx, [[C.a, 'המהירות לפני'], [C.c, 'המהירות אחרי'], [C.b, 'מה שהמנוע מוסיף']], w - 10, nar ? Math.max(16, y2 - 76) : 16, C);      /* in a tall place it stays near the arrows */
       hand.paint(ctx);
       var dv = H.planeDv(v, di.value) * 1000;
       if (di.value === 0) out.set(WHERE[where][1] + ' המהירות היא <b>' + fmt(v, 2) + ' ק"מ בשנייה</b>. הזיזו את המחוון כדי לסובב את מישור המסלול.');

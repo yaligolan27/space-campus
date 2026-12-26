@@ -2221,7 +2221,7 @@ main:focus{outline:none}
 
 <h3 id="t4-s5">למה קשה כל כך להגיע למסלול</h3>
 <div class="check guess" data-q="q-t4-p4" data-pic="hydrogen-tank"></div>
-<figure class="sim" data-sim="t4-ssto" data-locked-by="q-t4-p4"><figcaption>משגר של שלב אחד, ששוקל 100 טון בהמראה: כמה מהם דלק (כתום) ומחמצן (כחול), כמה מבנה, ומה נשאר למטען.</figcaption></figure>
+<figure class="sim" data-sim="t4-ssto" data-ctl="מבנה: מכלים ומנועים" data-locked-by="q-t4-p4"><figcaption>משגר של שלב אחד, ששוקל 100 טון בהמראה: כמה מהם דלק (כתום) ומחמצן (כחול), כמה מבנה, ומה נשאר למטען.</figcaption></figure>
 <p class="try">נסו לבנות משגר של שלב אחד שמשאיר מקום למטען.</p>
 <p>מסלול נמוך דורש מהירות של כ-7.8 ק"מ בשנייה, אבל משגר צריך לתת יותר: בדרך הוא נלחם בכבידה ובאוויר, ובנושא הבא נראה שסך הכול צריך כ-9.4 ק"מ בשנייה.</p>
 <p>עם מנוע טוב של נפט וחמצן, מהירות פליטה ממוצעת של כ-3.3 ק"מ בשנייה, זה כמעט שלוש מהירויות פליטה. לפי משוואת הרקטה, 94% מהמשגר צריכים להיות דלק.</p>
@@ -2291,7 +2291,7 @@ main:focus{outline:none}
 
 <h3 id="t5-s3">מסלול השיגור</h3>
 <div class="check guess" data-q="q-t5-p3" data-pic="night-plume"></div>
-<figure class="sim" data-sim="t5-ascent" data-locked-by="q-t5-p3"><figcaption>השלב הראשון של משגר לדוגמה. גררו אותו או שנו את זווית ההטיה, ולחצו "שיגור". צבע המסלול: הלחץ של האוויר על המשגר, מצהוב (נמוך) דרך כתום לאדום (גבוה).</figcaption></figure>
+<figure class="sim" data-sim="t5-ascent" data-locked-by="q-t5-p3"><figcaption>השלב הראשון של משגר לדוגמה. גררו אותו או שנו את זווית ההטיה, וראו איך המסלול משתנה. צבע המסלול: הלחץ של האוויר על המשגר, מצהוב (נמוך) דרך כתום לאדום (גבוה).</figcaption></figure>
 <p class="try">הזיזו את ההטיה ל-0, ואז ל-4 מעלות. מה השתבש בכל אחד?</p>
 <p>הרבה אנשים חושבים שמשגר עולה ישר למעלה עד החלל, ורק שם פונה הצידה. זה לא נכון. המשגר מתחיל לנטות כבר בשניות הראשונות.</p>
 <p>הוא צריך מהירות אופקית, וכל שנייה של טיפוס אנכי עולה לו בכבידה. מצד שני, באוויר הצפוף אי אפשר פשוט לטוס הצידה: משגר ארוך ודק שטס בזווית לזרם האוויר סופג כוחות צד שעלולים לשבור אותו.</p>
@@ -8162,7 +8162,7 @@ window.ApolloKitLand = [
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, j = JOBS[sel], t = place(), P = t.P, f = t.f, there; ctx.clearRect(0, 0, w, h); hot = P;
       if (!now || L.STILL) now = goal();
-      there = album.draw(ctx, P, j, t.side ? { round: true } : { side: cv.el.parentNode.clientWidth - cv.el.clientWidth > 8 ? 24 : 0, dark: f * 5.5 }) === j;
+      there = album.draw(ctx, P, j, t.side ? { round: true } : { round: document.documentElement.classList.contains('day'), side: cv.el.parentNode.clientWidth - cv.el.clientWidth > 8 ? 24 : 0, dark: f * 5.5 }) === j;      /* it melts into the night, but on light paper that would be a grey smear: there its corners are round */
       if (there && next !== sel) { next = sel; S.shot('job-' + JOBS[(sel + 1) % JOBS.length].pic, function () {}); }      /* the photograph of the next job comes ahead */
       var big = '700 ' + Math.round(f * 1.25) + F, small = '500 ' + (f - 0.5) + F, see = there ? j.see : '';
       if (t.side) { K.text(ctx, j.n, P.x + P.w, P.y + P.h + f * 1.15, C.text, L.wide(ctx, j.n, big) < P.w ? big : '700 ' + f + F, 'right', true); wrap(ctx, see, P.w, small).forEach(function (s, i) { K.text(ctx, s, P.x + P.w, P.y + P.h + f * (2.45 + 1.15 * i), C.muted, small, 'right', true); }); }

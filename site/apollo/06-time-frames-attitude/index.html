@@ -5011,7 +5011,7 @@ window.ApolloKitLand = [
       var ctx = cv.ctx, w = cv.w, h = cv.h, m = day.value + hour.value / 24, nar = w < 480, rows, k;
       ctx.clearRect(0, 0, w, h);
       rows = [['תאריך יוליאני, JD', fmt(m + 2400000.5, 3), C.a], ['MJD', fmt(m, 3), C.you], ['ימים מאז J2000', H.sgn(m - H.MJD_J2000, 3), C.c]];
-      var top = 16, rh = nar ? 44 : 34;
+      var rh = nar ? K.clamp((h - 118) / 3, 44, 58) : 34, top = nar ? Math.max(16, h - 104 - 3 * rh) : 16;      /* in a tall place the numbers stand near their date */
       rows.forEach(function (r, i) {
         var y = top + i * rh + rh / 2;
         if (nar) { K.text(ctx, r[0], w - 16, y - 11, r[2], K.SMALL, 'right', true); K.text(ctx, r[1], w - 16, y + 9, C.text, BIG, 'right'); }
