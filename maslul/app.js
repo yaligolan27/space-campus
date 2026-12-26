@@ -201,18 +201,24 @@
      from left to right, and a short one is not split between two lines. A bracket of the sentence itself stays outside it */
   var FML = (function () {
     var t = '(?:[^\\s\\u0590-\\u05FF,.:;?!"]|[.,](?=\\d))', a = 'A-Za-z\\u0370-\\u03FF\\u00B5';
-    return new RegExp('[' + a + '0-9√(]' + t + '*(?:\\s[=≈≤≥<>+−×·÷/]\\s' + t + '+)+|[0-9√(]' + t + '*[' + a + '·×]' + t + '+|[0-9√(]' + t + '*[' + a + ']', 'g');      /* 8.6·10⁻¹³ too: a dot between two numbers turns them round */
+    return new RegExp('[' + a + '0-9½√(]' + t + '*(?:\\s[=≈≤≥<>+−×·÷/]\\s' + t + '+)+|[0-9√(]' + t + '*[' + a + '·×]' + t + '+|[0-9√(]' + t + '*[' + a + ']', 'g');      /* 8.6·10⁻¹³ too: a dot between two numbers turns them round */
   })();
   function prose(t) {
-    var s = String(t == null ? '' : t), h = '', at = 0;
+    var s = '', runs = [], h = '', at = 0, k, from, end;
+    /* what its writer marked to be read from left to right stands between U+2066 and U+2069 (plain() in tools/build_hub_apollo.py): a point (4, −3), a row of numbers */
+    String(t == null ? '' : t).split(/\u2066([^\u2069]*)\u2069/).forEach(function (x, i) { if (i % 2) runs.push([s.length, s.length + x.length]); s += x; });
     s.replace(FML, function (m, i) {
       var from = 0, end = m.length, deep = 0;
       for (var k = 0; k < m.length; k++) if (m.charAt(k) === '(') deep++; else if (m.charAt(k) === ')' && --deep < 0) { end = k; break; }
       if (deep > 0 && m.charAt(0) === '(') from = 1;
-      if (end - from < 2) return m;
-      h += esc(s.slice(at, i + from)) + '<span dir="ltr"' + (end - from < 28 ? ' class="fml"' : '') + '>' + esc(m.slice(from, end)) + '</span>'; at = i + end;
+      if (end - from > 1) runs.push([i + from, i + end]);
       return m;
     });
+    runs.sort(function (a, b) { return a[0] - b[0]; });
+    for (k = 0; k < runs.length; k++) {
+      from = runs[k][0]; end = runs[k][1]; while (runs[k + 1] && runs[k + 1][0] <= end) end = Math.max(end, runs[++k][1]);      /* a mark on a part of a formula: the formula stays one */
+      h += esc(s.slice(at, from)) + '<span dir="ltr"' + (end - from < 28 ? ' class="fml"' : '') + '>' + esc(s.slice(from, end)) + '</span>'; at = end;
+    }
     return held(h + esc(s.slice(at)));
   }
   /* as in a printed book, a line does not end between a number and the word it counts ("240 ואט"), between a name and its number ("פרק 2",

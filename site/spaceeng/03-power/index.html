@@ -4855,8 +4855,8 @@ window.ApolloKitLand = [
     if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); }
     ctx.restore();
   };
-  /* One column of a filled graph, from x = xa to xb. The edges fall on whole pixels, so neighbours meet without a seam. */
-  H.col = function (ctx, xa, xb, ya, yb, fill) { xa = Math.round(xa); xb = Math.round(xb); if (xb > xa) { ctx.save(); ctx.fillStyle = fill; ctx.fillRect(xa, ya, xb - xa, yb - ya); ctx.restore(); } };
+  /* One column of a filled graph, from x = xa to xb. Its edges fall on whole pixels of the screen (also at 125% and 150%), so neighbours meet without a seam. */
+  H.col = function (ctx, xa, xb, ya, yb, fill) { var d = ctx.getTransform && ctx.getTransform().a || 1; xa = Math.round(xa * d) / d; xb = Math.round(xb * d) / d; ya = Math.round(ya * d) / d; yb = Math.round(yb * d) / d; if (xb > xa) { ctx.save(); ctx.fillStyle = fill; ctx.fillRect(xa, ya, xb - xa, yb - ya); ctx.restore(); } };
   /* A legend in reading order: rows of [colour, words] run from the right edge x and wrap to a new line at the left edge x0. */
   H.legend = function (ctx, rows, x, y, x0, C) {
     var X = x;
@@ -5885,9 +5885,15 @@ window.ApolloKitLand = [
     var h = Math.max(r.h, r.w / as), w = h * as;
     return { x: K.clamp(r.x + r.w / 2 - (u == null ? 0.5 : u) * w, r.x + r.w - w, r.x), y: K.clamp(r.y + r.h / 2 - (v == null ? 0.5 : v) * h, r.y + r.h - h, r.y), w: w, h: h };
   };
-  /* Everything that fn draws stays inside the box r, with round corners. */
+  /* Everything that fn draws stays inside the box r, with round corners. The box ends with a whole pixel of the screen: at 125% or 150%, where a picture ended inside one, a shade over
+     it did not cover its last line, and a thin light line stood there. */
   R.inside = function (ctx, r, fn, round) {
-    var q = round == null ? 14 : round; ctx.save(); ctx.beginPath(); ctx.moveTo(r.x + q, r.y); ctx.arcTo(r.x + r.w, r.y, r.x + r.w, r.y + r.h, q); ctx.arcTo(r.x + r.w, r.y + r.h, r.x, r.y + r.h, q);
+    var q = round == null ? 14 : round, t = ctx.getTransform ? ctx.getTransform() : null; ctx.save();
+    if (t && t.a > 0 && t.d > 0 && !t.b && !t.c) {
+      var x0 = Math.ceil(t.a * r.x + t.e - 0.02), y0 = Math.ceil(t.d * r.y + t.f - 0.02), x1 = Math.floor(t.a * (r.x + r.w) + t.e + 0.02), y1 = Math.floor(t.d * (r.y + r.h) + t.f + 0.02);
+      r = { x: (x0 - t.e) / t.a, y: (y0 - t.f) / t.d, w: (x1 - x0) / t.a, h: (y1 - y0) / t.d };
+    }
+    ctx.beginPath(); ctx.moveTo(r.x + q, r.y); ctx.arcTo(r.x + r.w, r.y, r.x + r.w, r.y + r.h, q); ctx.arcTo(r.x + r.w, r.y + r.h, r.x, r.y + r.h, q);
     ctx.arcTo(r.x, r.y + r.h, r.x, r.y, q); ctx.arcTo(r.x, r.y, r.x + r.w, r.y, q); ctx.closePath(); ctx.clip(); ctx.imageSmoothingQuality = 'high'; fn(); ctx.restore();
   };
   /* A picture in its place; at = its part of the whole picture q: [x, y, width, height] in shares. */

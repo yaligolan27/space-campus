@@ -152,11 +152,15 @@ def _sup(m):
     return s.translate(SUP) if all(c in SUP_OK for c in s) else "^" + s
 
 
+LTR = re.compile(r"<(span|bdi)\b[^>]*=['\"]ltr['\"][^>]*>(.*?)</\1>", re.S)
+
+
 def plain(s):
-    """Text with light markup -> plain text."""
+    """Text with light markup -> plain text. A part that its writer marked to be read from left to right (a point, a row of
+    numbers, a formula) keeps its mark, between U+2066 and U+2069: inside Hebrew it would turn round. See prose() in maslul/app.js."""
     if s is None:
         return ""
-    s = str(s)
+    s = LTR.sub("\u2066\\2\u2069", str(s))
     s = re.sub(r"<sub>(.*?)</sub>", _sub, s, flags=re.S)
     s = re.sub(r"<sup>(.*?)</sup>", _sup, s, flags=re.S)
     s = re.sub(r"<br\s*/?>", " ", s)

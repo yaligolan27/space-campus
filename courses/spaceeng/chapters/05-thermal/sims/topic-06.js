@@ -32,9 +32,9 @@
     }
     function X(u) { return u >= CUT[1] ? g.B + (u - CUT[1]) * g.m : u <= CUT[0] ? g.A + (u - CUT[0]) * g.m : g.A + (u - CUT[0]) / (CUT[1] - CUT[0]) * (g.B - g.A); }      /* u: centimetres on the picture, from its left side */
     function Y(row, v) { return g.y[row] + (TOP - v) * g.m; }
-    /* picture n of the sheet in a row; ends: without its middle part */
+    /* picture n of the sheet in a row; ends: without its middle part. The middle goes a little under both ends: on a screen of 125% their edges fall between two pixels, and a thin line stood there */
     function strip(p, im, n, row, ends) {
-      var sy = n * HIGH + (3.75 - TOP) * CM, sh = (TOP - LOW) * CM; [[0, CUT[0]], CUT, [CUT[1], WIDE]].forEach(function (c, k) { if (k === 1 && ends) return; p.drawImage(im, c[0] * CM, sy, (c[1] - c[0]) * CM, sh, X(c[0]), g.y[row], X(c[1]) - X(c[0]), g.r); });
+      var sy = n * HIGH + (3.75 - TOP) * CM, sh = (TOP - LOW) * CM; [CUT, [0, CUT[0]], [CUT[1], WIDE]].forEach(function (c, k) { var o = k ? 0 : 1; if (o && ends) return; p.drawImage(im, c[0] * CM, sy, (c[1] - c[0]) * CM, sh, X(c[0]) - o, g.y[row], X(c[1]) - X(c[0]) + 2 * o, g.r); });
     }
     function box(row, u0, v1, u1, v0) { return [X(u0), Y(row, v1), X(u1) - X(u0), Y(row, v0) - Y(row, v1)]; }
     function tint(p, how, fill, r) { p.save(); p.globalCompositeOperation = how; p.fillStyle = fill; p.fillRect(r[0], r[1], r[2], r[3]); p.restore(); }

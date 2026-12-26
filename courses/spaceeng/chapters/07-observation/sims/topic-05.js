@@ -164,8 +164,8 @@
       /* what this satellite sees */
       L.keep(ctx, 'seen', A, [q.p.toFixed(3)], function (o) {
         var z = Math.max(cv.w / W, cv.h / H, Math.min(w, G.h) * M / 115), X = K.clamp(mid, cv.w - (W - 560) * z, 560 * z), Y = K.clamp(G.h / 2, cv.h - (H - 200) * z, 200 * z), g; lay(o, v, X, Y, 560, 200, z);
-        g = o.createLinearGradient(G.mx - 6, 0, G.mx + 46, 0); g.addColorStop(0, 'rgba(4,8,16,0.86)'); g.addColorStop(1, 'rgba(4,8,16,0)'); o.fillStyle = g; o.fillRect(0, 0, cv.w, cv.h);
-        if (G.row) { g = o.createLinearGradient(0, G.h - 34, 0, G.h + 6); g.addColorStop(0, 'rgba(4,8,16,0)'); g.addColorStop(1, 'rgba(4,8,16,0.86)'); o.fillStyle = g; o.fillRect(0, 0, cv.w, cv.h); } L.fade(o, A, 0, 0);
+        g = o.createLinearGradient(G.mx - 6, 0, G.mx + 46, 0); g.addColorStop(0, 'rgba(4,8,16,0.86)'); g.addColorStop(1, 'rgba(4,8,16,0)'); o.fillStyle = g; o.fillRect(0, 0, cv.w + 2, cv.h + 2);      /* past the edge: on a screen of 125% the last line of the picture stayed light */
+        if (G.row) { g = o.createLinearGradient(0, G.h - 34, 0, G.h + 6); g.addColorStop(0, 'rgba(4,8,16,0)'); g.addColorStop(1, 'rgba(4,8,16,0.86)'); o.fillStyle = g; o.fillRect(0, 0, cv.w + 2, cv.h + 2); } L.fade(o, A, 0, 0);
       }, 'map');
       var tag = { align: 'right', h: G.big ? 27 : 21, 'in': A, font: G.big ? MIDDLE : K.SMALL }; L.pill(ctx, q.n, cv.w - 9, G.big ? 23 : 19, who ? C.text : C.you, tag); L.pill(ctx, 'פיקסל של ' + metres(q.p), cv.w - 9, G.row ? G.h - 14 : cv.h - (G.big ? 23 : 19), C.text, tag);
       if (q.p > 200) K.text(ctx, 'כל הנמל בתוך פיקסל אחד', mid, G.h / 2, '#FFFFFF', G.big ? MIDDLE : K.SMALL, 'center', true);

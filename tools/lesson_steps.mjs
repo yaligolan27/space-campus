@@ -3,7 +3,7 @@
    in one place. */
 
 export const NOW = '.les-p[data-now]';                                       /* the passage that is read */
-export const norm = (t) => String(t || '').replace(/[\u2060\u2068\u2069]/g, '').replace(/\s+/g, ' ').trim();      /* the words alone: without the signs that hold a word on one line, and an English name in its order */
+export const norm = (t) => String(t || '').replace(/[\u2060\u2066\u2068\u2069]/g, '').replace(/\s+/g, ' ').trim();      /* the words alone: without the signs that hold a word on one line, and an English name in its order */
 export const at = (page) => page.evaluate(() => { const e = document.querySelector('.les-p[data-now]'); return e ? (/\bk-([a-z]+)/.exec(e.className) || [])[1] : null; });      /* its kind: film, cover, say, guess, ask, quiz... */
 
 /* From the home of a course into one of its chapters, the way a learner goes: a press turns the wheel to its window, and a press on

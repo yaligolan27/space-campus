@@ -117,7 +117,7 @@ async function whole(d) {
       const name = d.id + '/' + key + ', the whole screen of a phone';
       await page.setViewportSize(PHONE.viewport);
       await page.evaluate((h) => { location.hash = h; }, '#/lesson/' + d.id + '/' + (key === 'sum' ? 'sum/s3' : key));
-      await page.waitForFunction((g) => { const e = document.querySelector('.les-p.k-task .les-goals'); return e && e.textContent.replace(/\u2060/g, '').replace(/\s+/g, ' ').includes(g); }, t.ok[0].t);
+      await page.waitForFunction((g) => { const e = document.querySelector('.les-p.k-task .les-goals'); return e && e.textContent.replace(/\u2060/g, '').replace(/\s+/g, ' ').includes(g); }, t.ok[0].t.replace(/[\u2066\u2069]/g, ''));
       /* rolled to by a hand, so that the button is in sight: what is read then may still be the passage above it, or the page may still be rolling */
       const button = page.locator('.les-p.k-task .les-whole').first(), far = () => button.evaluate((e) => { const r = document.querySelector('.les-roll'), d = e.getBoundingClientRect().top - r.clientHeight * 0.7; r.scrollTop += d; return Math.abs(d); });
       for (let i = 0; i < 8 && (await far()) > 40; i++) await page.waitForTimeout(150);

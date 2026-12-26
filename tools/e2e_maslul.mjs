@@ -756,18 +756,31 @@ if (on('5', 'a topic, from its film to its quiz')) {
 if (on('5b', 'every step of every chapter')) {
   const J = JSON.stringify;
   for (const e of [CATALOG.find((x) => x.id === 'apollo'), ...OTHERS]) {
-    const K = JSON.parse(await readFile(join(ROOT, 'maslul/data/' + e.id + '.json'), 'utf8')), bad = { text: [], num: [], head: [], film: [], bar: [], guess: [], ask: [], quiz: [], end: [], open: [] };
+    const K = JSON.parse(await readFile(join(ROOT, 'maslul/data/' + e.id + '.json'), 'utf8')), bad = { text: [], num: [], turn: [], head: [], film: [], bar: [], guess: [], ask: [], quiz: [], end: [], open: [] };
     const v = await open('/maslul/'), p = v.page;
     await p.route(/-sims\//, (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>.</title>' }));      /* the words only: the simulations have checks of their own */
-    let steps = 0, screens = 0;
+    let steps = 0, screens = 0, marked = 0;
     for (const c of K.chapters) {
       const D = await LES(c.id), pk = JSON.parse(await readFile(join(ROOT, 'hub/packs/' + e.id + '/' + c.id + '.json'), 'utf8')), V = Object.fromEntries((pk.videos || []).map((x) => [x.id, x]));
       await p.evaluate((h) => { location.hash = h; }, '#/lesson/' + c.id + '/open');
       await p.waitForFunction((n) => { const b = document.querySelector('.les-back'); return document.querySelector('.les-p[data-now]') && b && b.textContent.trim() === 'לפרק ' + n; }, c.num, { timeout: 15000 }).catch(() => {});
       const topics = c.lessons.map((L) => { const f = V[((pk.lessons.find((l) => l.id === L.id) || {}).video || {}).id]; return { id: L.id, n: L.n, min: L.min, film: !!(f && f.file), D: D.topics[L.id] }; });
-      const got = await p.evaluate(async ([cid, topics, D]) => {
+      /* what its writer marked to be read from left to right, in the questions of the text: a point (4, −3), a row of numbers */
+      const from = join(here, 'courses', e.id, 'chapters', pk.slug), marks = new Set();
+      for (const x of (await readdir(join(from, 'data'))).filter((n) => /^40-/.test(n))) for (const m of (await readFile(join(from, 'data', x), 'utf8')).matchAll(/<span class=(?:'|\\")ltr(?:'|\\")>([^<]*\d[^<\d]+\d[^<]*)<\/span>/g)) marks.add(norm(m[1]));
+      const got = await p.evaluate(async ([cid, topics, D, marks]) => {
         const flat = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d; }, norm = (t) => t.replace(/\u2060/g, '').replace(/\s+/g, ' ').trim(), $$ = (s) => [...document.querySelectorAll('.les-col ' + s)], txt = (s) => $$(s).map((x) => norm(x.textContent));
-        let all = '', count = 0; const num = [];
+        let all = '', count = 0, found = 0; const num = [], turn = [];
+        const order = () => {                                                    /* the letters of a marked part stand one after the other, from left to right */
+          let s = ''; const at = [];
+          for (const w = document.createTreeWalker(document.querySelector('.les-col'), NodeFilter.SHOW_TEXT); w.nextNode();) for (let i = 0, t = w.currentNode.data; i < t.length; i++) if (!/[\u2060\u2066\u2069]/.test(t[i])) { s += t[i] === '\u00a0' ? ' ' : t[i]; at.push([w.currentNode, i]); }
+          for (const m of marks) for (let k = s.indexOf(m); k >= 0; k = s.indexOf(m, k + 1)) {
+            if (/\d,? $/.test(s.slice(0, k).slice(-3)) || /^,? \d/.test(s.slice(k + m.length, k + m.length + 3))) continue;      /* a piece of a longer row, which was not marked */
+            let was = null, ok = true;
+            for (let i = k; i < k + m.length; i++) { const r = document.createRange(); r.setStart(at[i][0], at[i][1]); r.setEnd(at[i][0], at[i][1] + 1); const b = r.getBoundingClientRect(); if (!b.width) continue; if (was && Math.abs(was.top - b.top) < 6 && b.left < was.left + .1) ok = false; was = b; }
+            if (was) { found++; if (!ok) turn.push(location.hash.slice(9) + ' ' + m); }
+          }
+        };
         const show = async (h) => {                                              /* a screen, and what every question on it explains once it was answered with "show me" */
           await new Promise((ok) => { addEventListener('hashchange', () => setTimeout(ok), { once: true }); location.hash = h; });
           $$('[data-show]').forEach((b) => b.click()); all = norm(document.querySelector('.les-col').textContent); count += $$('.les-p').length;
@@ -777,6 +790,7 @@ if (on('5b', 'every step of every chapter')) {
             const own = t.data.replace(/[A-Za-z]{2,}(?:\u00a0|-\u2060)\d+/g, '');
             if (!t.parentElement.closest('.sr') && (/\d [א-ת]/.test(own) || /[A-Z][A-Za-z]{2,} \d{1,4}(?!\d|[.,]\d)|[A-Za-z]{2}-\d/.test(own) || (/\d·\d/.test(own) && !t.parentElement.closest('[dir="ltr"],bdi,math')))) num.push(h.slice(9) + ' ' + (/.{0,20}\d[ ·].{0,16}/.exec(own) || [own.slice(0, 40)])[0]);
           }
+          if (marks.length) order();
         };
         const kind = (x) => /\bk-([a-z]+)/.exec(x.className)[1];
         const lost = (ms) => { const out = [];                                    /* the lines of the text that are not on the screen; "what to take" has a heading of the screen */
@@ -792,11 +806,11 @@ if (on('5b', 'every step of every chapter')) {
         }
         await show('#/lesson/' + cid + '/sum'); const sum = lost(D.sum.flatMap((x) => x.m)); if (kind($$('.les-p').pop()) !== 'exam') sum.push('no exam');
         await show('#/lesson/' + cid + '/open'); const opening = lost(D.open.m); if (kind($$('.les-p').pop()) !== 'plan') opening.push('no way through the chapter');
-        return { out, sum, opening, count, empty, num, plan: [...document.querySelectorAll('.les-way a')].map((a) => a.getAttribute('href')), cans: document.querySelectorAll('.k-plan .les-can li').length };
-      }, [c.id, topics, { sum: D.sum, open: D.open }]).catch((x) => ({ out: [], sum: [], opening: [String(x.message).slice(0, 200)], count: 0, empty: [], num: [], plan: [], cans: 0 }));
-      screens += got.count; bad.num.push(...got.num); bad.text.push(...got.empty.map((x) => c.id + '/' + x + ' is empty'));
+        return { out, sum, opening, count, empty, num, turn, found, plan: [...document.querySelectorAll('.les-way a')].map((a) => a.getAttribute('href')), cans: document.querySelectorAll('.k-plan .les-can li').length };
+      }, [c.id, topics, { sum: D.sum, open: D.open }, [...marks]]).catch((x) => ({ out: [], sum: [], opening: [String(x.message).slice(0, 200)], count: 0, empty: [], num: [], turn: [], found: 0, plan: [], cans: 0 }));
+      screens += got.count; marked += got.found; bad.num.push(...got.num); bad.turn.push(...got.turn); if (marks.size > got.found) bad.turn.push(c.id + ': only ' + got.found + ' of ' + marks.size + ' marked parts are on the screen'); bad.text.push(...got.empty.map((x) => c.id + '/' + x + ' is empty'));
       if (got.sum.length || got.opening.length || got.out.length !== topics.length || J(got.plan) !== J(topics.map((T) => '#/lesson/' + c.id + '/' + T.id)) || got.cans !== (pk.cans || []).length) bad.open.push(c.id + ': ' + got.opening.concat(got.sum).slice(0, 3).join(' / ') + ' ' + got.plan.length + ' ' + got.cans);
-      const src = join(here, 'courses', e.id, 'chapters', pk.slug, 'content'), said = (await Promise.all((await readdir(src)).map((x) => readFile(join(src, x), 'utf8')))).join('').match(/class="check guess"/g) || [];
+      const src = join(from, 'content'), said = (await Promise.all((await readdir(src)).map((x) => readFile(join(src, x), 'utf8')))).join('').match(/class="check guess"/g) || [];
       const guesses = got.out.reduce((a, x) => a + x.guess, 0); if (guesses !== said.length) bad.guess.push(c.id + ' ' + guesses + '/' + said.length);
       const home = {}; pk.lessons.forEach((l, i) => ((l.test || {}).forms || []).flat().forEach((q) => { home[q.id] = i; }));
       got.out.forEach((x, i) => {
@@ -816,6 +830,7 @@ if (on('5b', 'every step of every chapter')) {
     }
     check(e.id + ': every line of the text of all ' + steps + ' steps is on the way of the learner (' + screens + ' passages)', steps > 0 && screens > steps && !bad.text.length, bad.text.length + ': ' + bad.text.slice(0, 4).join(' | '));
     check(e.id + ': no line ends between a number and its word or between a name and its number, and a number like 8.6·10⁻¹³ is read from left to right', !bad.num.length, bad.num.length + ': ' + bad.num.slice(0, 6).join(' | '));
+    check(e.id + ': a point such as (4, −3) and a row of numbers in a question stand in the order their writer gave, also inside Hebrew (' + marked + ')', !bad.turn.length, bad.turn.length + ': ' + bad.turn.slice(0, 6).join(' | '));
     check(e.id + ': every topic opens with its question, and says where it is in its chapter', !bad.head.length, bad.head.slice(0, 4).join(' | '));
     check(e.id + ': a topic opens with its film exactly when it has one', !bad.film.length, bad.film.slice(0, 4).join(' | '));
     check(e.id + ': every step says its place and its name, in the text and on its line in the bar', !bad.bar.length, bad.bar.slice(0, 4).join(' | '));
