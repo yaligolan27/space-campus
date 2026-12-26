@@ -3869,7 +3869,11 @@ window.Campus = (function () {
     }
     window.addEventListener('pointerup', function () { if (held) spill(figs[now]); held = false; });
     window.addEventListener('pointercancel', function () { held = false; });
-    window.addEventListener('resize', function () { turn(); if (now && host.clientWidth !== W) { W = host.clientWidth; want(now); } });
+    window.addEventListener('resize', function () {
+      turn(); var f = now && figs[now], r = f && f._api && f._api.rec; if (!r) return;
+      r.once(function () { r.fits.forEach(function (x) { x(); }); }); stand(f);      /* now, and not with the next frame: the page around it asks at once where the drawing stands (grow() in maslul/lesson.js) */
+      if (host.clientWidth !== W) { W = host.clientWidth; want(now); }
+    });
     return {
       get now() { return now; },
       ready: function (ids) { turn(); [].concat(ids).forEach(function (id) { if (simDefs[id]) { make(id); want(id); } }); },      /* built ahead of their turn, so they come at once */
