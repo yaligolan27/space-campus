@@ -19,6 +19,8 @@ python3 -I photos.py bay fetch         two satellite pictures of Monterey Bay fr
 python3 -I photos.py bay               the two joined, the sharp one in the natural colours of the other: see-bay
 python3 -I photos.py plains fetch      two satellite pictures of the plains north of the farm of fields-60km, out of NASA's map service into FIG_IN
 python3 -I photos.py plains            both as they are seen from straight above the farm, in the colours of fields-60km: fields-240km, fields-1000km
+python3 -I photos.py strips fetch      eight satellite pictures of places near one orbit of our satellite, from Greenland to Patagonia, out of NASA's map service into FIG_IN
+python3 -I photos.py strips            the eight side by side: orbit-strips
 python3 -I photos.py jobs              eight jobs of the engines of a satellite, from the launch to the end: job-<name>
 python3 -I photos.py things            familiar things to measure a speed and a force with, in one row of squares: things"""
 import io, math, os, sys
@@ -226,6 +228,19 @@ def plains(how='', lat=37.7415, lon=-100.8915, R=6371.0):
         g = want / b[(np.abs(y) < 20) & (np.abs(x) < 30)].mean(0); m = float(np.exp(np.log(g).mean())); b = b * m * 0.62 * (g / m) ** 0.35; t = b.mean(2, keepdims=True); b = np.clip(t + (b - t) * 1.18, 0, None); b = b / (1 + np.maximum(b - 0.4, 0) * 1.4)
         Image.fromarray((np.clip(b, 0, 1) ** (1 / 2.2) * 255 + 0.5).astype(np.uint8)).save(OUT + name + '.png'); print(name, b.shape, 'corners', round(float(la.min()), 2), round(float(la.max()), 2), round(float(lo.min()), 2), round(float(lo.max()), 2))
 
+STRIPS = [(66.4, -38.3, 'L', '2022-08-12'), (2.05, -60.9, 'L', '2023-10-10'), (-1.4, -61.9, 'L', '2023-08-23'), (-14.6, -65.0, 'L', '2022-08-12'), (-19.95, -67.65, 'L', '2022-08-19'), (-25.6, -67.6, 'L', '2022-08-20'), (-46.6, -72.3, 'S', '2023-01-30'), (-49.8, -73.1, 'S', '2023-01-17')]      # middle, satellite (Landsat 8 and 9, or Sentinel-2), a day without clouds
+def strips(how='', wide=60.0, long=160.0, w=180, h=480):
+    """eight strips of 60 x 160 km near one orbit of our satellite (no more than 175 km from its track): Greenland, a savanna that ends in a forest, the meeting of the rivers Negro and Branco, the river Mamore, the salt of Uyuni, the salt of Antofalla, a lake in the Andes, the ice of Patagonia"""
+    row = Image.new('RGB', (w * len(STRIPS), h))
+    for i, (lat, lon, sat, day) in enumerate(STRIPS):
+        f = IN + 'strip-%d.png' % i; dy, dx = long / 2 / 111.2, wide / 2 / (111.2 * math.cos(math.radians(lat)))
+        if how == 'fetch':
+            import urllib.request
+            u = 'https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&CRS=EPSG:4326&WIDTH=720&HEIGHT=1920&FORMAT=image/png&LAYERS=HLS_%s30_Nadir_BRDF_Adjusted_Reflectance&TIME=%s&BBOX=%.4f,%.4f,%.4f,%.4f' % (sat, day, lat - dy, lon - dx, lat + dy, lon + dx)
+            open(f, 'wb').write(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (course builder)'}), timeout=60).read()); continue
+        a = np.asarray(Image.open(f).convert('RGB').resize((w, h), Image.LANCZOS)).astype(np.float32) / 255; row.paste(Image.fromarray((np.clip(a, 0, 1) ** 0.84 * 0.93 * 255 + 0.5).astype(np.uint8)), (i * w, 0))      # the dark forests a little brighter, and the ice and the salt not as bright as a lamp
+    if how != 'fetch': row.save(OUT + 'orbit-strips.png'); print(row.size)
+
 # ---------------------------------------------------------------- the eight jobs of propulsion, and familiar things to measure them with
 def part(f, x, y, w, size, colours=True):
     """a piece of a photograph: its middle (x, y) and its width w, in shares of the photograph"""
@@ -253,4 +268,4 @@ def things(n=176):
         row.paste(b, (i * n, 0))
     row.save(OUT + 'things.png'); print(row.size)
 
-if __name__ == '__main__': {'orbit': orbit, 'limb': limb, 'planets': planets, 'bay': lambda: bay(*sys.argv[2:3]), 'plains': lambda: plains(*sys.argv[2:3]), 'sky': sky, 'places': lambda: places(float(sys.argv[2])), 'drift': drift, 'chamber': chamber, 'field': field, 'edge': edge, 'engines': lambda: engines(*sys.argv[2:]), 'jets': jets, 'row': row, 'pipes': pipes, 'hills': hills, 'clouds': clouds, 'sun': sun, 'jobs': jobs, 'things': things}[sys.argv[1]]()
+if __name__ == '__main__': {'orbit': orbit, 'limb': limb, 'planets': planets, 'bay': lambda: bay(*sys.argv[2:3]), 'plains': lambda: plains(*sys.argv[2:3]), 'strips': lambda: strips(*sys.argv[2:3]), 'sky': sky, 'places': lambda: places(float(sys.argv[2])), 'drift': drift, 'chamber': chamber, 'field': field, 'edge': edge, 'engines': lambda: engines(*sys.argv[2:]), 'jets': jets, 'row': row, 'pipes': pipes, 'hills': hills, 'clouds': clouds, 'sun': sun, 'jobs': jobs, 'things': things}[sys.argv[1]]()

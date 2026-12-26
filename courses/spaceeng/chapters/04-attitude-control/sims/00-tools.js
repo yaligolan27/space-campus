@@ -172,7 +172,8 @@
      it melts everywhere. */
   L.fade = function (ctx, r, w, low, glow) {
     ctx.canvas.view = null; if (!glow && Campus.free()) { if (!Campus.scene(ctx, r.x, r.y, r.w, r.h)) ctx.canvas.view = [r.x, r.y, r.w, r.h]; return; } ctx.save(); ctx.globalCompositeOperation = 'destination-out';
-    [[r.x, 0, r.x + w, 0, r.x, r.y, w, r.h], [r.x + r.w, 0, r.x + r.w - w, 0, r.x + r.w - w, r.y, w, r.h], [0, r.y + r.h, 0, r.y + r.h - (low || 0), r.x, r.y + r.h - (low || 0), r.w, low || 0]].forEach(function (a) {
+    var g1 = w ? 1 : 0, g2 = low ? 1 : 0;      /* one point further than the box: a box that ends inside a pixel of the screen leaves no thin line there */
+    [[r.x, 0, r.x + w, 0, r.x - g1, r.y, w + g1, r.h], [r.x + r.w, 0, r.x + r.w - w, 0, r.x + r.w - w, r.y, w + g1, r.h], [0, r.y + r.h, 0, r.y + r.h - (low || 0), r.x, r.y + r.h - (low || 0), r.w, (low || 0) + g2]].forEach(function (a) {
       if (!a[6] || !a[7]) return; var g = ctx.createLinearGradient(a[0], a[1], a[2], a[3]); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(a[4], a[5], a[6], a[7]);
     }); ctx.restore();
   };
