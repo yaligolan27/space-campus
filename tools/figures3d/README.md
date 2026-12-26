@@ -12,6 +12,7 @@ The pictures live in `campus/assets/ground/`, each with a row in its `credits.js
 | `drop.py` | `drop-hammer`, `drop-feather` |
 | `tower.py` | the mast of 20 m: `fall-tower` |
 | `lift.py` | the goods lift, with the case and the scale of `case.py`: `lift-cage`, `lift-case`, `lift-wall` |
+| `mast.py` | the same case and scale on the top of a mast that goes straight down, and on the snow of the South Pole: `mast-top`, `mast-snow`. The camera, the box of each picture and the place of the display are written in the file and in the demonstration (`t1-g-altitude`), which lays the Earth under them |
 | `lake.py` | the frozen lake and the stone on its string: `lake-ice`, `lake-stone` |
 | `desk.py` | the sheet of paper, the pin and the pencil: `desk-*` |
 | `suit.py`, `cart.py` | NASA's suit for work in space, empty: `suit.py` takes it out of NASA's model without its backpack and bends an arm, `cart.py` puts it on its platform: `cart-suit`, `cart-net`, `cart-arm` (six stages of a throw side by side) |
