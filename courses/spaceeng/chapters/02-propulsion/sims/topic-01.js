@@ -80,7 +80,7 @@
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, j = JOBS[sel], t = place(), P = t.P, f = t.f, there; ctx.clearRect(0, 0, w, h); hot = P;
       if (!now || L.STILL) now = goal();
-      there = album.draw(ctx, P, j, t.side ? { round: true } : { side: cv.el.parentNode.clientWidth - cv.el.clientWidth > 8 ? 24 : 0, dark: f * 5.5 }) === j;
+      there = album.draw(ctx, P, j, t.side ? { round: true } : { round: document.documentElement.classList.contains('day'), side: cv.el.parentNode.clientWidth - cv.el.clientWidth > 8 ? 24 : 0, dark: f * 5.5 }) === j;      /* it melts into the night, but on light paper that would be a grey smear: there its corners are round */
       if (there && next !== sel) { next = sel; S.shot('job-' + JOBS[(sel + 1) % JOBS.length].pic, function () {}); }      /* the photograph of the next job comes ahead */
       var big = '700 ' + Math.round(f * 1.25) + F, small = '500 ' + (f - 0.5) + F, see = there ? j.see : '';
       if (t.side) { K.text(ctx, j.n, P.x + P.w, P.y + P.h + f * 1.15, C.text, L.wide(ctx, j.n, big) < P.w ? big : '700 ' + f + F, 'right', true); wrap(ctx, see, P.w, small).forEach(function (s, i) { K.text(ctx, s, P.x + P.w, P.y + P.h + f * (2.45 + 1.15 * i), C.muted, small, 'right', true); }); }

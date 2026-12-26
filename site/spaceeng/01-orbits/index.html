@@ -8763,7 +8763,7 @@ window.ApolloCh4Land = [
       arrow(ctx, p[0], p[1], p[0] + tx / tl * v * 9, p[1] + ty / tl * v * 9, C.b, 3.5);
       dot(ctx, p[0], p[1], 6, C.you); hand.paint(ctx);
       text(ctx, 'מהירות עכשיו', 14, 20, C.muted, SMALL, 'left', true);
-      text(ctx, v.toFixed(2), 14, 42, C.b, NUM, 'left'); text(ctx, 'ק"מ/ש', 58, 42, C.muted, SMALL, 'left', true);
+      text(ctx, v.toFixed(2) + ' ק"מ/ש', 14, 42, C.b, NUM, 'left', true);
       /* readout: depends on the slider only, not on the moving satellite */
       var vp = speed(a * (1 - e), a), va = speed(a * (1 + e), a), minutes = T / N / 60;
       if (e < 0.005) say('אקסצנטריות <b>0</b>: מעגל. כל 12 הפרוסות זהות, והמהירות קבועה: <b>' + vp.toFixed(2) + ' ק"מ/ש</b>. כל פרוסה נסרקת ב-<b>' + fmt(minutes) + ' דקות</b>.');

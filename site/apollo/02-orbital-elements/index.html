@@ -4396,7 +4396,7 @@ window.Campus = (function () {
       arrow(ctx, p[0], p[1], p[0] + tx / tl * v * 9, p[1] + ty / tl * v * 9, C.b, 3.5);
       dot(ctx, p[0], p[1], 6, C.you); hand.paint(ctx);
       text(ctx, 'מהירות עכשיו', 14, 20, C.muted, SMALL, 'left', true);
-      text(ctx, v.toFixed(2), 14, 42, C.b, NUM, 'left'); text(ctx, 'ק"מ/ש', 58, 42, C.muted, SMALL, 'left', true);
+      text(ctx, v.toFixed(2) + ' ק"מ/ש', 14, 42, C.b, NUM, 'left', true);
       /* readout: depends on the slider only, not on the moving satellite */
       var vp = speed(a * (1 - e), a), va = speed(a * (1 + e), a), minutes = T / N / 60;
       if (e < 0.005) say('אקסצנטריות <b>0</b>: מעגל. כל 12 הפרוסות זהות, והמהירות קבועה: <b>' + vp.toFixed(2) + ' ק"מ/ש</b>. כל פרוסה נסרקת ב-<b>' + fmt(minutes) + ' דקות</b>.');
@@ -4556,7 +4556,7 @@ window.Campus = (function () {
       dot(ctx, p2[0], p2[1], 6.5, C.you);
       text(ctx, 'הקפות שהושלמו', 14, 20, C.muted, SMALL, 'left', true); text(ctx, String(laps), 14, 42, C.text, NUM, 'left');
       text(ctx, 'זמן מתחילת ההקפה', 14, h - 42, C.muted, SMALL, 'left', true);      /* in the other corner: the ellipse reaches to the left between them */
-      text(ctx, (frac * T / 3600).toFixed(1), 14, h - 20, C.text, NUM, 'left'); text(ctx, 'שעות', 52, h - 20, C.muted, SMALL, 'left', true);
+      text(ctx, (frac * T / 3600).toFixed(1) + ' שעות', 14, h - 20, C.text, NUM, 'left', true);
       var vc = Math.sqrt(MU / a), vp = speed(a * (1 - e), a), va = speed(a * (1 + e), a);
       say('לשני המסלולים אותו <span class="c-a">a</span>, <b>' + fmt(a) + ' ק"מ</b>, ולכן אותו זמן מחזור: <b>' + (T / 3600).toFixed(2) + ' שעות</b>. <span class="c-a">המעגל</span>: גובה קבוע של <b>' + fmt(a - R_EARTH) + ' ק"מ</b> ומהירות קבועה של <b>' + vc.toFixed(2) + ' ק"מ/ש</b>. ' +
         (e < 0.005 ? '<span class="c-you">האליפסה</span> באקסצנטריות 0 היא אותו מעגל בדיוק.' : '<span class="c-you">האליפסה</span>: גובה בין <b>' + fmt(a * (1 - e) - R_EARTH) + '</b> ל-<b>' + fmt(a * (1 + e) - R_EARTH) + ' ק"מ</b>, ומהירות בין <b>' + va.toFixed(2) + '</b> ל-<b>' + vp.toFixed(2) + ' ק"מ/ש</b>. שני הלוויינים חוצים את הקו המקווקו יחד, בכל הקפה.'));
