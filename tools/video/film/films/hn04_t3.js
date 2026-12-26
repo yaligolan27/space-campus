@@ -206,7 +206,7 @@ FILM({
       /* ---- 2. three simple sensors ---- */
       { a: 'b1-0.4', fi: 0.9, draw: function () {
         F.space(); F.sim('t3-slit', { crop: [0, 30, 380, 262], box: [20, 165, 1153, 795], st: [['b1-0.4', { a: 0, h: 5 }], ['b1.move-0.4', { a: 0 }], ['b1.move+2.4', { a: 38 }], ['b1.angle-0.2', { a: 38 }], ['b1.end+0.8', { a: 24 }]] });
-        F.tag('b1.cells-0.1', 'b1.move-0.3', 'תאים שרגישים לאור', [830, 905], [1010, 790], { c: C.ice, s: 48, a: 'left' }); F.say('b1.move', 'b1.angle-0.3', ['השמש זזה,', 'והקו זז'], { y: 420, s: 80, cs: [null, C.sun] }); F.term('b1.angle-0.1', 999, 'חיישן שמש', ['המקום של הקו', 'מגלה את הזווית.'], { y: 420, s: 100 });
+        F.tag('b1.cells-0.1', 'b1.move-0.3', 'תאים שרגישים לאור', [775, 872], [1010, 790], { c: C.ice, s: 48, a: 'left' }); F.say('b1.move', 'b1.angle-0.3', ['השמש זזה,', 'והקו זז'], { y: 420, s: 80, cs: [null, C.sun] }); F.term('b1.angle-0.1', 999, 'חיישן שמש', ['המקום של הקו', 'מגלה את הזווית.'], { y: 420, s: 100 });
       } },
       { a: 'b2-0.4', fi: 0.9, draw: function () {
         warm({ edge: F.io('b2.earth+0.9', null, 1.6), mid: F.io('b2.centre-0.4', null, 1) }); F.sat({ stars: 0, sat: { wing: 0 }, cam: { yaw: 104, pitch: 6, dist: 15.5, fov: 32, at: [0, 0, 0], shift: [-0.1667, -0.194] }, sun: [0.3, 0.5, -0.7], shine: 0.6, amb: 0.3 }); F.shade('r', 0.45);

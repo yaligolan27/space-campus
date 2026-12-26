@@ -130,7 +130,7 @@ FILM({
     /* a word on a wave, from the second demonstration: the wave with its bits, the letters that have arrived, and how many symbols it took */
     function word(st, l1, l2, c, al) { F.sim('t1-bits', { k: 'w', st: st, box: [60, 199, 1800, 450], crop: [14, 23, 548, 137] }); F.sim('t1-bits', { k: 'l', st: st, box: [1003, 645, 826, 269], crop: [176, 176, 344, 112], fade: [34, 0, 0, 0] }); F.text(l1, 800, 750, { s: 84, w: 800 }); F.text(l2, 800, 860, { s: 104, w: 800, c: c, al: al }); }
     /* the air between a satellite and the ground, from the first demonstration: the wave on the left, how much of it arrives on the right */
-    function air(st) { F.sim('t1-window', { k: 'w', st: st, box: [40, 165, 575, 810], crop: [3, 0, 230, 324], fade: [40, 60, 0, 60] }); F.sim('t1-window', { k: 'g', st: st, box: [690, 180, 1120, 667], crop: [240, 20, 336, 200] }); }
+    function air(st) { F.sim('t1-window', { k: 'w', st: st, w: 720, h: 360, box: [10, 165, 680, 810], crop: [0, 0, 302, 360], fade: [40, 40, 40, 60] }); F.sim('t1-window', { k: 'g', st: st, box: [710, 184, 1100, 653], crop: [246, 22, 330, 196] }); }
 
     return [
       /* ---- where we are ---- */
