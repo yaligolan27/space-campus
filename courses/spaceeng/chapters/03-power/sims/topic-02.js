@@ -4,36 +4,76 @@
   var K = window.ApolloKit, H = window.HN03;
 
   /* =====================================================================================
-     3. The current-voltage curve and the best working point.
+     3. The current-voltage curve of a cell, on a bench: the cell stands in bright light, the box sets the voltage at which it works, and all the
+     power it gives goes to a small lamp. No voltage or no current: the lamp is dark.
      ===================================================================================== */
   Campus.sim('t2-iv', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 0.95 : 0.5);
-    var v = api.slider({ label: 'המתח שהמעגל קובע', min: 0, max: 3.4, step: 0.01, value: 1.2, digits: 2, unit: 'וולט' });
+    var S = window.Sat3, L = window.Lab, C = api.colors, cv = L.canvas(api, K.narrow() ? 1.08 : 0.54), PM = 1.65, REF = H.cell({}), found = false, flow = 0, warm = null, hot = document.createElement('canvas').getContext('2d'); hot.canvas.width = hot.canvas.height = 120; hot.canvas.ground = 'map';
+    var HEAT = [[0, 40, 0, 0], [0.05, 190, 44, 4], [0.14, 255, 96, 16], [0.32, 255, 152, 52], [0.6, 255, 208, 124], [1, 255, 244, 205]];      /* the share of the full power, and the colour of the wire */
+    /* places on the picture of the bench, printed by tools/figures3d/bench.py: shares of its width and height */
+    var AT = {
+      display: [[0.3857, 0.356], [0.5333, 0.356], [0.5331, 0.4909], [0.3861, 0.4909]], knob: [0.5832, 0.4264], knobX: [0.6019, 0.4264], knobY: [0.5833, 0.3963], lamp: [0.7502, 0.4371],
+      'in-red': [[0.2475, 0.5478], [0.2571, 0.5371], [0.2656, 0.5293], [0.2754, 0.5214], [0.2868, 0.5132], [0.3, 0.5046], [0.3152, 0.4953], [0.3329, 0.4851], [0.3533, 0.4738], [0.365, 0.4675]],
+      'out-red': [[0.6295, 0.4752], [0.641, 0.4846], [0.6527, 0.4943], [0.6626, 0.5028], [0.6712, 0.5104], [0.6785, 0.5172], [0.6849, 0.5236], [0.6904, 0.5296], [0.6952, 0.5355], [0.6995, 0.5413], [0.7032, 0.547], [0.7058, 0.5516]]
+    }, WIDE = 2.1, HIGH = 1.3, BOX = [0.165, 0.185, 0.845, 0.85];
+    var v = api.slider({ label: 'מתח', min: 0, max: 3.4, step: 0.01, value: 1.2, digits: 2, unit: 'וולט' });
     var t = api.slider({ label: 'טמפרטורת התא', min: -80, max: 100, step: 1, value: 28, digits: 0, unit: '°C' });
     var sun = api.slider({ label: 'עוצמת האור', min: 10, max: 100, step: 5, value: 100, digits: 0, unit: '%' });
     api.button('לנקודת ההספק המרבי', function () { v.set(cell().vmp); });
-    var out = api.readout();
-    api.note('תא משולש צומת של 30 סנטימטר רבוע. בכחול הזרם ובזהב ההספק. הקו המקווקו הוא אותו תא ב-28 מעלות ובשמש מלאה. גררו את הנקודה.');
+    var say = L.say(api);
+    api.note('תא משולש צומת של 30 סנטימטר רבוע, ונורה קטנה של 1.2 ואט שמקבלת את כל ההספק שלו. הקו המקווקו: אותו תא ב-28 מעלות ובאור מלא.');
     api.onState(function (s) { if (s.t != null) t.set(s.t); if (s.sun) sun.set(s.sun); if (s.mpp) v.set(cell().vmp); else if (s.v != null) v.set(s.v); });
+    api.keeps(function () { return found; }, function (x) { found = x; });
     function cell() { return H.cell({ t: t.value, sun: sun.value / 100 }); }
-    function box() { return { x0: 44, x1: cv.w - 44, y0: 16, y1: cv.h - H.foot(cv.w), xmin: 0, xmax: 3.4, ymin: 0, ymax: 0.65 }; }
-    var PM = 1.65;     // W at the top of the graph
-    var g = api.grab(cv, [{ at: function () { var P = H.plot(box()), c = cell(); return [P.X(v.value), P.Y(c.I(v.value))]; }, set: function (x) { v.set(H.plot(box()).XI(x)); }, r: 20 }], { hint: 'גררו לאורך העקומה' });
+    function boxes() { return L.split(cv, 0.5, 0.46); }
+    function axes() { var G = boxes()[1]; return { x0: G.x + 38, x1: G.x + G.w - 40, y0: G.y + 26, y1: G.y + G.h - 38, xmin: 0, xmax: 3.4, ymin: 0, ymax: 0.65 }; }
+    var hand = api.grab(cv, [{ at: function () { var P = H.plot(axes()), c = cell(); return [P.X(v.value), P.Y(c.I(v.value))]; }, set: function (x) { v.set(H.plot(axes()).XI(x)); }, r: 20 }], { hint: 'גררו לאורך העקומה' });
+    function redraw() { api.redraw(); }
+    L.alive(api, function (dt) { var I = cell().I(v.value); if (L.STILL || I < 0.004) return false; flow += dt * I * 62; });
+
+    /* the same light from a wire that is less hot */
+    function red(b) { if (!warm) { warm = document.createElement('canvas'); warm.width = 630; warm.height = 390; warm.ground = 'map'; var g = warm.getContext('2d'); g.drawImage(b, 0, 0, 630, 390); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#ff7426'; g.fillRect(0, 0, 630, 390); } return warm; }
+
+    /* the bench: the picture is laid so that the cell, the box and the lamp fill the place */
+    function bench(ctx, A, c, I, p) {
+      var a = S.shot('cell-bench', redraw), b = S.shot('cell-lamp', redraw), f = S.shot('cell-wire', redraw); if (!a || !b || !f) { cv.el.waits = true; return; } cv.el.waits = false;
+      var side = Math.max(0, A.h - 0.8 * A.w); A = { x: A.x, y: A.y + side / 2, w: A.w, h: A.h - side };
+      var z = Math.min(A.w / (BOX[2] - BOX[0]) / WIDE, A.h / (BOX[3] - BOX[1]) / HIGH), w = z * WIDE, h = z * HIGH, x = A.x + A.w / 2 - (BOX[0] + BOX[2]) / 2 * w, y = A.y + A.h / 2 - (BOX[1] + BOX[3]) / 2 * h, k, q;
+      function at(s) { return [x + s[0] * w, y + s[1] * h]; }
+      L.keep(ctx, 'bench', A, sun.value, function (g) { L.rect(g, A.x, A.y, A.w, A.h, '#000000'); g.drawImage(a, x, y, w, h); L.rect(g, A.x, A.y, A.w, A.h, 'rgba(0,0,0,' + (1 - Math.pow(0.2 + 0.8 * sun.value / 100, 0.45)).toFixed(3) + ')'); }, 'map');
+      ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip();
+      /* the lamp: what its light adds to the picture. With half of the power it gives a quarter of the light, and the light is red. Then the wire itself */
+      var glow = p / REF.pmp, white = Math.pow(glow, 2.2); ctx.globalCompositeOperation = 'lighter';
+      [[red(b), glow - white], [b, white], [b, white - 1]].forEach(function (i) { if (i[1] < 0.004) return; ctx.globalAlpha = Math.min(1, i[1]); ctx.drawImage(i[0], x, y, w, h); }); ctx.globalAlpha = 1;
+      if (glow > 0.004) { for (k = 1; k < HEAT.length - 1 && glow > HEAT[k][0]; ) k++; q = K.clamp((glow - HEAT[k - 1][0]) / (HEAT[k][0] - HEAT[k - 1][0]), 0, 1); hot.globalCompositeOperation = 'copy'; hot.drawImage(f, 0, 0, 120, 120); hot.globalCompositeOperation = 'multiply'; hot.fillStyle = 'rgb(' + [1, 2, 3].map(function (j) { return Math.round(HEAT[k - 1][j] + (HEAT[k][j] - HEAT[k - 1][j]) * q); }) + ')'; hot.fillRect(0, 0, 120, 120); ctx.drawImage(hot.canvas, x + (AT.lamp[0] - 0.0476) * w, y + (AT.lamp[1] - 0.0769) * h, 0.0952 * w, 0.1538 * h); }
+      ctx.globalCompositeOperation = 'source-over';
+      /* charges on their way: as fast as the current */
+      ['in-red', 'out-red'].forEach(function (n) {
+        var P = AT[n].map(at), len = [0], m, step = 0.062 * z, d; for (m = 1; m < P.length; m++) len.push(len[m - 1] + Math.hypot(P[m][0] - P[m - 1][0], P[m][1] - P[m - 1][1]));
+        for (d = (flow * z / 225) % step; d < len[len.length - 1]; d += step) { m = 1; while (len[m] < d) m++; var f = (d - len[m - 1]) / (len[m] - len[m - 1]), X = P[m - 1][0] + (P[m][0] - P[m - 1][0]) * f, Y = P[m - 1][1] + (P[m][1] - P[m - 1][1]) * f; K.dot(ctx, X, Y, Math.max(1.6, 0.0125 * z), I > 0.004 ? C.a : C.a + '66'); }
+      });
+      /* the display, in the plane of the front of the box, and the mark of the knob */
+      var d = AT.display.map(at), U = [(d[1][0] - d[0][0]) / 100, (d[1][1] - d[0][1]) / 100], V = [(d[3][0] - d[0][0]) / 57, (d[3][1] - d[0][1]) / 57];
+      ctx.save(); ctx.transform(U[0], U[1], V[0], V[1], d[0][0], d[0][1]); K.text(ctx, K.fmt(v.value, 2) + ' V', 92, 17, C.text, '700 22px Rubik, sans-serif', 'right'); K.text(ctx, K.fmt(I, 2) + ' A', 92, 42, C.a, '700 22px Rubik, sans-serif', 'right'); ctx.restore();
+      var o = at(AT.knob), ox = at(AT.knobX), oy = at(AT.knobY), g = (-140 + 280 * v.value / 3.4) * Math.PI / 180, s = Math.sin(g), e = Math.cos(g); function on(r) { return [o[0] + r * (s * (ox[0] - o[0]) + e * (oy[0] - o[0])), o[1] + r * (s * (ox[1] - o[1]) + e * (oy[1] - o[1]))]; }
+      var i0 = on(0.25), i1 = on(0.92); K.line(ctx, i0[0], i0[1], i1[0], i1[1], '#10131a', Math.max(2, 0.018 * z));
+      var l = at(AT.lamp), word = v.value > c.voc - 0.004 ? 'אין זרם' : v.value < 0.005 ? 'אין מתח' : K.fmt(p, 2) + ' ואט'; L.pill(ctx, word, l[0], l[1] - 0.235 * z, C.you, { 'in': A }); ctx.restore();
+    }
+
     api.onDraw(function () {
-      var ctx = cv.ctx, o = box(), P = H.plot(o), c = cell(), ref = H.cell({}), k, a = [], b = [], ra = [], rb = [];
-      ctx.clearRect(0, 0, cv.w, cv.h); o.xt = [0, 1, 2, 3]; o.yt = [0, 0.2, 0.4, 0.6]; H.grid(ctx, o, C); H.frame(ctx, o, C); H.ticks(ctx, o, C, null, function (x) { return K.fmt(x, 1); });
-      function yp(p) { return o.y1 - (o.y1 - o.y0) * p / PM; }
-      for (k = 0; k <= 170; k++) { var x = 3.4 * k / 170; if (x <= c.voc + 0.01) { a.push([P.X(x), P.Y(c.I(x))]); b.push([P.X(x), yp(x * c.I(x))]); } if (x <= ref.voc + 0.01) { ra.push([P.X(x), P.Y(ref.I(x))]); rb.push([P.X(x), yp(x * ref.I(x))]); } }
+      var ctx = cv.ctx, B = boxes(), c = cell(), I = c.I(v.value), p = v.value * I, o = axes(), P = H.plot(o), k, a = [], b = [], ra = [], rb = []; if (p > 0.985 * c.pmp) found = true;
+      ctx.clearRect(0, 0, cv.w, cv.h); bench(ctx, B[0], c, I, p);
+      o.xt = [0, 1, 2, 3]; o.yt = [0, 0.2, 0.4, 0.6]; H.grid(ctx, o, C); H.frame(ctx, o, C); H.ticks(ctx, o, C, null, function (x) { return K.fmt(x, 1); });
+      function yp(q) { return o.y1 - (o.y1 - o.y0) * q / PM; }
+      for (k = 0; k <= 170; k++) { var x = Math.min(3.4, c.voc) * k / 170, y = REF.voc * k / 170; a.push([P.X(x), P.Y(c.I(x))]); b.push([P.X(x), yp(x * c.I(x))]); ra.push([P.X(y), P.Y(REF.I(y))]); rb.push([P.X(y), yp(y * REF.I(y))]); }
       if (t.value !== 28 || sun.value !== 100) { H.curve(ctx, ra, C.a + '88', 1.5, [4, 4]); H.curve(ctx, rb, C.you + '88', 1.5, [4, 4]); }
-      var I = c.I(v.value), p = v.value * I;
-      H.rect(ctx, o.x0, P.Y(I), P.X(v.value) - o.x0, o.y1 - P.Y(I), C.a + '22');
-      H.curve(ctx, a, C.a, 3); H.curve(ctx, b, C.you, 3);
-      K.ring(ctx, P.X(c.vmp), yp(c.pmp), 7, C.you, 2); K.line(ctx, P.X(c.vmp), yp(c.pmp), P.X(c.vmp), o.y1, C.you + '88', 1, [3, 4]);
-      K.dot(ctx, P.X(v.value), P.Y(I), 7, C.b); K.dot(ctx, P.X(v.value), yp(p), 5, C.b); g.paint(ctx, C.b);
-      K.text(ctx, 'אמפר', o.x0 + 6, o.y0 + 10, C.a, K.SMALL, 'left', true); K.text(ctx, 'ואט', o.x1 - 6, o.y0 + 10, C.you, K.SMALL, 'right', true);
+      H.rect(ctx, o.x0, P.Y(I), P.X(v.value) - o.x0, o.y1 - P.Y(I), C.you + '26'); H.curve(ctx, a, C.a, 3); H.curve(ctx, b, C.you, 3);
+      if (found) { K.line(ctx, P.X(c.vmp), yp(c.pmp), P.X(c.vmp), o.y1, C.you + '88', 1, [3, 4]); K.ring(ctx, P.X(c.vmp), yp(c.pmp), 8, C.you, 2); }
+      K.dot(ctx, P.X(v.value), yp(p), 5.5, C.you); K.dot(ctx, P.X(v.value), P.Y(I), 6.5, C.a); hand.paint(ctx, C.a);
+      K.text(ctx, 'זרם באמפר', o.x0 - 30, o.y0 - 14, C.a, K.SMALL, 'left', true); K.text(ctx, 'הספק בוואט', o.x1 + 32, o.y0 - 14, C.you, K.SMALL, 'right', true);
       [0, 0.5, 1, 1.5].forEach(function (q) { K.text(ctx, K.fmt(q, 1), o.x1 + 7, yp(q), C.you, K.NUMS, 'left'); });
-      K.text(ctx, 'מתח בוולט', (o.x0 + o.x1) / 2, o.y1 + 28, C.muted, K.SMALL, 'center', true);
-      out.set(K.fmt(v.value, 2) + ' וולט כפול ' + K.fmt(I, 2) + ' אמפר: <b>' + K.fmt(p, 2) + ' ואט</b>. הטוב ביותר בתנאים האלה: ' + K.fmt(c.pmp, 2) + ' ואט, ב-' + K.fmt(c.vmp, 2) + ' וולט.' + (v.value > c.voc ? ' המתח גבוה ממה שהתא יכול לתת, ולכן אין זרם.' : ''));
+      K.text(ctx, 'מתח בוולט', (o.x0 + o.x1) / 2, o.y1 + 29, C.muted, K.SMALL, 'center', true);
+      say(K.fmt(v.value, 2) + ' וולט כפול ' + K.fmt(I, 2) + ' אמפר: <b>' + K.fmt(p, 2) + ' ואט</b>. הטוב ביותר בתנאים האלה: ' + K.fmt(c.pmp, 2) + ' ואט, ב-' + K.fmt(c.vmp, 2) + ' וולט.' + (v.value > c.voc ? ' המתח גבוה ממה שהתא יכול לתת, ולכן אין זרם.' : ''));
     });
   });
 
