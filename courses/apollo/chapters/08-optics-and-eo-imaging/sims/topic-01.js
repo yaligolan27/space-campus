@@ -57,7 +57,7 @@
     api.onState(function (s) { if (s.lam != null) lam.set(s.lam); if (s.amp != null) amp.set(s.amp); if (s.mode) kind.set(s.mode); });
     function lay() {
       var w = cv.w, h = cv.h, sc = (w - 60) / ROPE_L;
-      return { x0: 30, sc: sc, y: h * 0.58, rulerY: h * 0.17 };
+      var y = h * 0.58; return { x0: 30, sc: sc, y: y, rulerY: Math.max(h * 0.17, y - 0.4 * sc - 34) };      /* the ruler is near the highest wave */
     }
     /* Handles: the end of the wavelength ruler (sideways) and the top of the amplitude bar (up and down). */
     var hand = api.grab(cv, [
@@ -82,7 +82,7 @@
       /* the amplitude bar */
       K.arrow(ctx, L.x0 + 4, L.y, L.x0 + 4, L.y - A * L.sc, C.b, 2.5);
       K.text(ctx, 'משרעת', L.x0 + 14, L.y - A * L.sc - 12, C.b, K.SMALL, 'left', true);
-      K.text(ctx, 'הנקודה הצהובה לא מתקדמת', w - 12, 14, C.you, K.SMALL, 'right', true);
+      K.text(ctx, 'הנקודה הצהובה לא מתקדמת', w - 12, Math.max(14, L.rulerY - 44), C.you, K.SMALL, 'right', true);
       hand.paint(ctx);
       out.set('אורך הגל <b>' + fmt(l, 1) + ' מ\'</b> והגל נע לאורך החבל ב-<b>1 מ\' בשנייה</b>, ולכן עוברות בכל נקודה <b>' + H.n2(f) + ' פסגות בשנייה</b> (התדירות), ' +
         'וזמן המחזור הוא <b>' + H.n2(1 / f) + ' שניות</b>. המשרעת <b>' + fmt(amp.value) + ' ס"מ</b>. ' +

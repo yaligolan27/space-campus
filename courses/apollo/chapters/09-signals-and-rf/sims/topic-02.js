@@ -47,7 +47,7 @@
       var ey = g.y0 + g.bh + 40;
       K.text(ctx, (terms.length ? terms.join(' + ') : '0') + ' = ' + v, g.w / 2, ey, C.text, K.NUMS);
       /* the interpretation in the chosen format */
-      var by = ey + (g.h - ey) / 2 + 4, f = form.value, big = '500 ' + Math.round(Math.min(64, (g.h - ey) * 0.6)) + 'px "Handjet", monospace';
+      var by = ey + Math.min(84, (g.h - ey) / 2) + 4, f = form.value, big = '500 ' + Math.round(Math.min(64, (g.h - ey) * 0.6)) + 'px "Handjet", monospace';
       if (f === 'num') K.text(ctx, String(v), g.w / 2, by, C.c, big);
       else if (f === 'ascii') { var a = ascii(v); K.text(ctx, a, g.w / 2, by, C.c, a.length > 1 ? K.LABEL : big, 'center', a.length > 1); }
       else { var s = Math.min(70, (g.h - ey) * 0.7); ctx.save(); ctx.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')'; ctx.strokeStyle = C.muted; ctx.lineWidth = 1.5; ctx.fillRect(g.w / 2 - s / 2, by - s / 2, s, s); ctx.strokeRect(g.w / 2 - s / 2, by - s / 2, s, s); ctx.restore(); }
