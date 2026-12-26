@@ -392,7 +392,7 @@
     function first(v, line, big, sub, auto) {
       var words = small(line) + '<h1>' + esc(big) + '</h1>';
       if (!v || !v.file) return { k: 'cover', n: 0, pic: null, h: words + (sub ? '<p class="les-sub">' + esc(sub) + '</p>' : '') };
-      return { k: 'film', n: 0, wide: true, pic: null, auto: auto && K.plays, words: v.words, h: '<div class="les-v' + (v.words ? ' spoken' : '') + '"' + (v.foot ? ' style="--till:' + +v.foot + '"' : '') + '><video controls playsinline preload="metadata"' + (v.poster ? ' poster="' + esc(v.poster) + '"' : '') + ' src="' + esc(v.file) + '" aria-label="' + esc(v.n || 'סרטון') + '"></video>' +
+      return { k: 'film', n: 0, wide: true, pic: null, auto: auto && K.plays, words: v.words, from: +v.from || 0, h: '<div class="les-v' + (v.words ? ' spoken' : '') + '"' + (v.foot ? ' style="--till:' + +v.foot + '"' : '') + '><video controls playsinline preload="metadata"' + (v.poster ? ' poster="' + esc(v.poster) + '"' : '') + ' src="' + esc(v.file) + '" aria-label="' + esc(v.n || 'סרטון') + '"></video>' +
         '<button type="button" class="btn sm les-un" data-do="sound" hidden>' + ic('headphones') + '<span>להפעיל קול</span></button>' + (v.words ? K.strip : '') + '</div><div class="les-vw">' + words + (sub ? '<p class="les-sub">' + esc(sub) + '</p>' : '') + '</div>', wire: film };
     }
 
@@ -739,11 +739,16 @@
 
     /* ---------- the film: it plays at once, and stops when the reader scrolls on ---------- */
     function film(el, p) {
-      var v = el.querySelector('video'), un = el.querySelector('.les-un'), say = K.spoken(v, p.words), away = 0, ran = false; K.speed(v);      /* ran: it plays, or was just asked to */
+      var v = el.querySelector('video'), un = el.querySelector('.les-un'), away = 0, ran = false, goes = 0; K.speed(v);      /* ran: it plays, or was just asked to */
+      /* A film that is not here yet goes on from its place (goes) once it is here: on a second that is set before that, Safari's engine stands still.
+         p.from: a film that was made for another course begins after its title, which names a chapter and a topic of that course */
+      function place() { return goes || v.currentTime; }
+      function at(t) { if (v.readyState) v.currentTime = t; else goes = t; }
+      var say = K.spoken(v, p.words, function () { return Math.max(place(), p.from); });
       p.see = function (on) {
         clearTimeout(away); say();
-        if (!on) { v.pause(); away = setTimeout(function () { if (v.getAttribute('src')) { p.t = v.currentTime; p.srcv = v.getAttribute('src'); v.removeAttribute('src'); v.load(); } }, 1500); return; }      /* a video that is only out of sight keeps its connection to the server */
-        if (!v.getAttribute('src') && p.srcv) { v.src = p.srcv; v.currentTime = p.t || 0; return; }
+        if (!on) { v.pause(); away = setTimeout(function () { if (v.getAttribute('src')) { p.t = place(); p.srcv = v.getAttribute('src'); v.removeAttribute('src'); v.load(); } }, 1500); return; }      /* a video that is only out of sight keeps its connection to the server */
+        if (!v.getAttribute('src') && p.srcv) { v.src = p.srcv; at(p.t); return; }
         if (p.auto) { p.auto = false; start(); }
       };
       function start() {
@@ -753,19 +758,19 @@
           v.muted = true; v.play().then(function () { un.hidden = false; }, function () { v.muted = false; });
         });
       }
-      v.addEventListener('play', function () { ran = true; });
+      v.addEventListener('play', function () { ran = true; if (place() < p.from) at(p.from); });      /* not before it plays: a film that waits shows its poster */
       v.addEventListener('pause', function () { ran = false; });
-      p.sound = function () { v.muted = false; if (v.currentTime < 8) v.currentTime = 0; un.hidden = true; v.play().catch(function () { /* the controls are there */ }); };
+      p.sound = function () { v.muted = false; if (place() < p.from + 8) at(p.from); un.hidden = true; v.play().catch(function () { /* the controls are there */ }); };
       v.addEventListener('volumechange', function () { if (!v.muted) un.hidden = true; });
       v.addEventListener('ended', function () { setTimeout(function () { if (!gone && ps[cur] === p && Math.abs(roll.scrollTop) < 60 && !busy()) glide(cur + 1); }, 1200); });
       function fell() { return el.querySelector('.les-vx'); }
-      function load(run) { var t = v.currentTime; v.load(); if (t) v.currentTime = t; if (run) start(); }      /* a film that broke in the middle goes on from there */
+      function load(run) { var t = place(); v.load(); at(t); if (run) start(); }      /* a film that broke in the middle goes on from there */
       v.addEventListener('error', function () {                    /* it did not come: said in its place, and the depth under it goes on without it */
         if (gone || !v.getAttribute('src') || !v.canPlayType('video/mp4; codecs="avc1.42E01E"')) return;
         if (!fell()) el.querySelector('.les-v').insertAdjacentHTML('beforeend', '<div class="les-vx" role="status"><p>הסרטון לא נטען</p><button type="button" class="btn sm" data-do="film">לנסות שוב</button></div>');
         var on = ran; K.tryAgain(v, function () { if (gone || !fell()) K.gotIt(v); else if (ps[cur] === p) load(on); }, !on);      /* one that was running is asked for again and goes on; any other only when the line is back, and it waits for a press as before */
       });
-      v.addEventListener('loadedmetadata', function () { K.gotIt(v); if (fell()) fell().remove(); });
+      v.addEventListener('loadedmetadata', function () { if (v.currentTime < goes) v.currentTime = goes; goes = 0; K.gotIt(v); if (fell()) fell().remove(); });
       p.again = function () { if (fell()) fell().remove(); load(true); };
       p.stop = function () { clearTimeout(away); try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) { /* already gone */ } };
     }

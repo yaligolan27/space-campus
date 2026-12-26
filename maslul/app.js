@@ -698,9 +698,9 @@
   /* The captions that are drawn into a film are 8 to 10 pixels high on a phone that is held upright. There it is shown without its
      foot (.spoken in lesson.css), and its words stand under it, large (STRIP). Their file is made with the film (tools/film_words.py),
      and says how long a film it belongs to: a browser may still keep the film from before it was made again. A film whose words did
-     not come, or are not its own, is shown whole. The answer paints the words of this moment, for whoever shows the film again */
+     not come, or are not its own, is shown whole. The answer paints the words of this moment, for whoever shows the film again. at: which second that is, where the film itself does not know yet */
   var STRIP = '<div class="les-cc" aria-hidden="true"><span></span></div>';
-  function spoken(v, u) {
+  function spoken(v, u, at) {
     var host = v.parentNode, box = host.querySelector('.les-cc span'), L = null, len = 0, i = -1, sent = false;
     function whole() { host.classList.remove('spoken'); }
     function say() {
@@ -712,7 +712,7 @@
       }).catch(whole); }
       if (!L) return;
       if (!L.length || !(Math.abs((v.duration || len) - len) < 0.6)) { whole(); return; }
-      var t = v.currentTime + 0.12, k = L.length; while (--k && L[k][0] > t) { /* the last one that has begun, or the first. The film says where it is four times a second */ }
+      var t = (at ? at() : v.currentTime) + 0.12, k = L.length; while (--k && L[k][0] > t) { /* the last one that has begun, or the first. The film says where it is four times a second */ }
       if (k !== i) { i = k; box.innerHTML = L[k][1]; }
     }
     function turned() { if (v.isConnected) say(); else window.removeEventListener('resize', turned); }
