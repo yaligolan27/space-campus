@@ -1,5 +1,5 @@
-/* Topic 5: to cover a world. A picture that is built line by line, strips that close around the globe, looking sideways, and the map of the
-   satellites that take pictures of the Earth. */
+/* Topic 5: to cover a world. A picture that is built line by line, strips that close around the globe, looking sideways, and one month of
+   pictures by our satellites and by those that work today. */
 (function () {
   'use strict';
   var K = window.ApolloKit, S = window.Sat3, L = window.Lab, E = window.Eye, D = L.D;
@@ -109,23 +109,82 @@
   });
 
   /* =====================================================================================
-     4. The map of the satellites: the size of a pixel against the days between two pictures.
+     4. A fleet of satellites: the boats of one harbour as each satellite sees them, and one month of its pictures. A day with a picture is a round window with the boats in it,
+        and a day without one is an empty ring. The real satellites stand in a row, from the smallest pixel to the largest.
      ===================================================================================== */
-  var FLEET = [['WorldView-3', 0.31, 4.5, 1], ['Planet, יותר מ-100 לוויינים', 3.7, 1, 1], ['Sentinel-2, זוג', 10, 5, 1], ['Landsat 8 ו-9', 30, 8, 1], ['MODIS', 250, 1.2, 1], ['לוויין מזג אוויר גאוסטציונרי', 500, 10 / 1440, 1]];
+  /* p: metres to a pixel. d: days between two pictures. c: what it takes; `some` = only what was ordered. The first one is ours */
+  var FLEET = [{ s: 'שלנו' },
+    { n: 'WorldView-3', p: 0.31, d: 4.5, k: 'לוויין אחד', c: 'רק מה שהזמינו', some: true }, { n: 'Planet', p: 3.7, d: 1, k: 'יותר מ-100 לוויינים', c: 'כמעט כל היבשה' }, { n: 'Sentinel-2', p: 10, d: 5, k: 'שני לוויינים', c: 'כל היבשה' },
+    { n: 'Landsat 8 ו-9', s: 'Landsat', p: 30, d: 8, k: 'שני לוויינים', c: 'כל היבשה' }, { n: 'MODIS', p: 250, d: 1.2, k: 'לוויין אחד', c: 'כל העולם' }, { n: 'לוויין מזג אוויר', s: 'מזג אוויר', p: 500, d: 10 / 1440, k: 'לוויין אחד', c: 'כל הצד שמולו' }];
   Campus.sim('t5-fleet', function (host, api) {
-    var C = api.colors, cv = L.canvas(api, 0.62), p = 5, n = 1, side = false;
-    var sp = L.log(api, { label: 'הפיקסל שלנו', min: 0.5, max: 100, value: 5, unit: 'מטר', format: function (v) { return E.n(v, v < 9.95 ? 1 : 0); }, onInput: function (v) { p = v; } }), sn = L.log(api, { label: 'כמה לוויינים', min: 1, max: 200, value: 1, format: function (v) { return String(Math.round(v)); }, onInput: function (v) { n = Math.max(1, Math.round(v)); } }), tg = api.toggle({ label: 'להסתכל גם הצידה, עד 30°', value: false, onChange: function (v) { side = v; } });
-    var say = L.say(api); api.note('הנתונים של הלוויינים האמיתיים פורסמו בידי מפעיליהם. הלוויינים שלנו: 12,000 פיקסלים בשורה, 700 ק"מ. "ימים" הוא הזמן הממוצע בין שתי הזדמנויות לצלם אותו מקום על קו המשווה, בלי עננים.');
-    api.onState(function (q) { if (q.p) { p = q.p; sp.set(q.p); } if (q.n) { n = q.n; sn.set(q.n); } if (q.side != null) { side = q.side; tg.set(q.side); } });
-    function days(p, n, side) { return 40075 / 14.6 / (side ? 2 * (412 + 6 * p) : 12 * p) / n; }
+    var C = api.colors, cv = L.canvas(api, K.narrow() ? 0.86 : 0.66), p = 5, n = 1, side = false, who = 0, W = 720, H = 480, M = 330 / W, src = null, made = {}, last = '', panes = {}, day = [], i;
+    var sn = L.log(api, { label: 'כמה לוויינים', min: 1, max: 200, value: 1, format: function (v) { return String(Math.round(v)); }, onInput: function (v) { n = Math.max(1, Math.round(v)); ours(); } });
+    var sp = L.log(api, { label: 'הפיקסל שלנו', min: 0.5, max: 100, value: 5, unit: 'מטר', format: function (v) { return E.n(v, v < 9.95 ? 1 : 0); }, onInput: function (v) { p = v; ours(); } });
+    var sw = api.slider({ label: 'מי מצלם', min: 0, max: FLEET.length - 1, step: 1, value: 0, format: function (v) { var q = FLEET[Math.round(v)]; return q.s || q.n; }, onInput: function (v) { who = Math.round(v); } });
+    var tg = api.toggle({ label: 'להסתכל גם הצידה, עד 30°', value: false, onChange: function (v) { side = v; ours(); } });
+    var say = L.say(api);
+    api.note('אותו צילום אוויר של נמל בקליפורניה (USDA NAIP, 2022) עומד כאן בכל הימים, והפיקסלים של כל לוויין מחושבים ממנו. הזמנים הם ממוצע לנקודה על קו המשווה, בלי עננים. הנתונים של הלוויינים האמיתיים פורסמו בידי מי שמפעיל אותם. שלנו: 12,000 פיקסלים בשורה, 700 ק"מ.');
+    api.onState(function (q) { if (q.p) sp.set(q.p); if (q.n) sn.set(q.n); if (q.side != null) tg.set(q.side); sw.set(q.who || 0); });
+    function ours() { if (who) sw.set(0); }
+    function days() { return 40075 / 14.6 / (side ? 2 * (412 + 6 * p) : 12 * p) / n; }
+    function now(k) { return k ? FLEET[k] : { n: n === 1 ? 'הלוויין שלנו' : n + ' לוויינים כמו שלנו', p: p, d: days(), c: side ? 'רק מה שבחרנו' : 'כל העולם', some: side }; }
+    function metres(p) { return p < 0.45 ? E.n(p * 100, 0) + ' ס"מ' : E.n(p, p < 9.95 ? 1 : 0) + ' מטר'; }
+    function often(d) { return d > 1.05 ? 'כל ' + E.n(d, d < 9.95 ? 1 : 0) + ' ימים' : d > 0.95 ? 'בכל יום' : E.n(1 / d, d > 0.1005 ? 1 : 0) + ' ביום'; }
+    function gap(d) { return d > 1.05 ? E.n(d, d < 9.95 ? 1 : 0) + ' ימים' : d > 0.95 ? 'יום' : d > 0.0625 ? E.n(d * 24, d < 0.4 ? 1 : 0) + ' שעות' : E.n(d * 1440, 0) + ' דקות'; }
+
+    /* the harbour in pixels of p metres. A pixel that is wider than the photograph is one colour */
+    function view(p) {
+      var key = p.toFixed(3), k = p / M, r, c, s, j, b; if (made[key]) return made[key];
+      if (!src) { r = E.read('see-harbor', function () { api.redraw(); }); if (!r) return null; src = [0, 1, 2].map(function (b) { var a = new Float32Array(W * H), j, v; for (j = 0; j < W * H; j++) { v = r.d[4 * j + b] / 255; a[j] = v * v; } return a; }); src.im = r.im; }
+      if (k <= 1.05) return (made[key] = { c: src.im, w: W, h: H });
+      if (p > 200) k = W; c = src.map(function (a) { return E.coarse(a, W, H, k); }); s = E.sheet(c[0].w, c[0].h); for (j = 0; j < c[0].a.length; j++) for (b = 0; b < 3; b++) s.d[4 * j + b] = 255 * Math.sqrt(c[b].a[j]); s.done();
+      if (!FLEET.some(function (q) { return q.p === p; })) { delete made[last]; last = key; } return (made[key] = { c: s.c, w: s.w * k, h: s.h * k, sharp: true });
+    }
+    /* the photograph with its pixel (x, y) at (X, Y), z points to a pixel of it */
+    function lay(ctx, v, X, Y, x, y, z) { ctx.save(); ctx.imageSmoothingEnabled = !v.sharp; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(v.c, X - x * z, Y - y * z, v.w * z, v.h * z); ctx.restore(); }
+    /* a round window of d points with `wide` metres of boats, painted once for each size */
+    function pane(ctx, p, d, wide) {
+      var q = Math.min(2.5, Math.max(1, ctx.getTransform().a)), key = [p.toFixed(3), d.toFixed(1), q].join(), c = panes[key], x, v = view(p); if (c || !v) return c; if (Object.keys(panes).length > 60) panes = {};
+      c = panes[key] = document.createElement('canvas'); c.width = c.height = Math.ceil(d * q); x = c.getContext('2d'); x.setTransform(q, 0, 0, q, 0, 0); x.beginPath(); x.arc(d / 2, d / 2, d / 2, 0, 7); x.clip(); lay(x, v, d / 2, d / 2, 545, 156, d * M / wide); return c;
+    }
+    /* the harbour fills the drawing. The month stands beside the boats, and all the satellites under them: where the drawing is low, at its side, and above the text of a phone they are left out, so that the words stay large */
+    function geo() {
+      var w = cv.w, h = cv.h, row = w / h < 2, list = !row && !(cv.z > 1.15), big = !row && !list, G = { row: row, list: list, big: big, d: Math.min(w / 7 - 12, h * 0.17) }, foot = row ? G.d + 46 : 0, head = big ? 50 : 42, lw = list ? K.clamp(w * 0.34, 186, 270) : 0;
+      var s = Math.min((h - foot - head - 4) / 5, (w - lw) * (list ? 0.53 : 0.5) / 6); G.lw = lw; G.h = h - foot; G.s = s; G.r = s * 0.43; G.mx = lw + 6 * s + 6; G.my = head + Math.max(0, (G.h - head - 4 - 5 * s) / 2); G.sy = G.h + 10 + G.d / 2; G.x = G.mx + 8; return G;
+    }
+    function pick(x, y) { var G = geo(); return G.row ? (y > G.h ? K.clamp(6 - Math.floor(x / cv.w * 7), 0, 6) : -1) : x < G.lw ? K.clamp(Math.floor(y / cv.h * 7), 0, 6) : -1; }
+    var LARGE = K.LABEL.replace('14px', '18px'), MIDDLE = K.LABEL.replace('14px', '15px'), LITTLE = K.SMALL.replace('12px', '11px');
+    api.drag(cv, { tap: true, start: function (x, y) { var k = pick(x, y); if (k >= 0) { sw.set(k); api.redraw(); } return false; } });
+    for (i = 0; i < 30; i++) day.push(0);
+    function count(i, d) { return Math.ceil((i + 1) / d - 1e-9) - Math.ceil(i / d - 1e-9); }
+    L.alive(api, function (dt) { var d = now(who).d, go = false, k, t; for (k = 0; k < 30; k++) { t = count(k, d) ? 1 : 0; if (day[k] !== t) { go = true; day[k] = Math.abs(t - day[k]) < 0.02 || L.STILL ? t : day[k] + (t - day[k]) * (1 - Math.exp(-dt / 0.12)); } } return go; });
+
     api.onDraw(function () {
-      var ctx = cv.ctx, sm = L.small(cv), top = cv.w < 640, d = days(p, n, side), P; ctx.clearRect(0, 0, cv.w, cv.h);
-      P = L.graph(ctx, { x: 0, y: 0, w: cv.w, h: cv.h }, { x: [0.2, 1500], y: [0.004, 400], xlog: true, ylog: true, xt: sm ? [1, 10, 100, 1000] : [0.3, 1, 3, 10, 30, 100, 300, 1000], yt: [10 / 1440, 1 / 24, 1, 7, 30, 365], fx: function (v) { return v >= 1000 ? '1,000' : String(v); }, fy: function (v) { return v < 0.01 ? '10 דקות' : v < 0.1 ? 'שעה' : v === 1 ? 'יום' : v === 7 ? 'שבוע' : v === 30 ? 'חודש' : 'שנה'; }, xn: 'פיקסל על הקרקע, מטרים', yn: 'זמן בין שתי תמונות', pad: sm ? [54, 22, 10, 36] : [64, 26, 14, 42] }, C);
-      ctx.save(); ctx.beginPath(); ctx.rect(P.x0, P.y0, P.x1 - P.x0, P.y1 - P.y0); ctx.clip(); function path(N, w) { var o = [], x, y; for (x = 0.2; x < 1500; x *= 1.06) { y = days(x, N, w); if (y < 400 && y > 0.004) o.push([P.X(x), P.Y(y)]); } return o; } [1, 10, 100].forEach(function (N) { L.curve(ctx, path(N, false), 'rgba(255,255,255,0.25)', 1.5, [5, 5]); }); L.curve(ctx, path(n, side), 'rgba(255,207,107,0.7)', 2.5); ctx.restore();
-      [1, 10, 100].forEach(function (N) { var xx = sm ? 90 : 160, yy = days(xx, N, false), under = sm && N > 1; K.text(ctx, N === 1 ? 'לוויין אחד' : N + ' לוויינים', P.X(xx) + (under ? -6 : 6), P.Y(yy) + (under ? 10 : -10), C.muted, K.SMALL, under ? 'right' : 'left', true); });
-      FLEET.forEach(function (q) { var X = P.X(q[1]), Y = P.Y(q[2]), s = sm ? q[0].replace(', יותר מ-100 לוויינים', '').replace(', זוג', '').replace('לוויין מזג אוויר גאוסטציונרי', 'מזג אוויר') : q[0]; K.dot(ctx, X, Y, sm ? 4 : 6, C.a); K.text(ctx, s, q[1] > 200 ? X - 10 : Math.max(X, P.x0 + 5 + L.wide(ctx, s, K.SMALL) / 2), Math.min(P.y1 - 9, Y + (q[1] > 200 ? 4 : q[1] === 30 ? -13 : 18)), C.a, K.SMALL, q[1] > 200 ? 'right' : 'center', true); });
-      var X = P.X(p), Y = P.Y(K.clamp(d, 0.0045, 390)); K.line(ctx, X, Y, X, P.y1, 'rgba(255,207,107,0.4)', 1.5, [3, 4]); K.line(ctx, P.x0, Y, X, Y, 'rgba(255,207,107,0.4)', 1.5, [3, 4]); K.dot(ctx, X, Y, 8, C.you); L.pill(ctx, 'שלנו: ' + (d >= 1.05 ? 'כל ' + (d < 9.95 ? K.fmt(d, 1) : L.num(d)) + ' ימים' : d * 24 >= 1.5 ? 'כל ' + E.n(d * 24, 0) + ' שעות' : 'כל ' + E.n(d * 1440, 0) + ' דקות'), top ? P.x1 - 6 : X, top ? P.y0 + 15 : Y - 22, C.you, { h: 21, align: top ? 'right' : 'center', 'in': { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 } });
-      say((n === 1 ? 'לוויין אחד' : n + ' לוויינים') + ' עם פיקסל של ' + E.n(p, p < 9.95 ? 1 : 0) + ' מטר: הזדמנות לצלם אותו מקום כל <b>' + (d < 9.95 ? K.fmt(d, 1) : L.num(d)) + '</b> ימים.');
+      var ctx = cv.ctx, A = L.all(cv), G = geo(), q = now(who), d = q.d, v = view(q.p), w = cv.w - G.x, mid = G.x + w / 2, k, x, y, c; ctx.clearRect(0, 0, cv.w, cv.h); if (!v) { E.wait(ctx, A, C); return; } if (L.STILL) for (k = 0; k < 30; k++) day[k] = count(k, d) ? 1 : 0;
+      /* what this satellite sees */
+      L.keep(ctx, 'seen', A, [q.p.toFixed(3)], function (o) {
+        var z = Math.max(cv.w / W, cv.h / H, Math.min(w, G.h) * M / 115), X = K.clamp(mid, cv.w - (W - 560) * z, 560 * z), Y = K.clamp(G.h / 2, cv.h - (H - 200) * z, 200 * z), g; lay(o, v, X, Y, 560, 200, z);
+        g = o.createLinearGradient(G.mx - 6, 0, G.mx + 46, 0); g.addColorStop(0, 'rgba(4,8,16,0.86)'); g.addColorStop(1, 'rgba(4,8,16,0)'); o.fillStyle = g; o.fillRect(0, 0, cv.w, cv.h);
+        if (G.row) { g = o.createLinearGradient(0, G.h - 34, 0, G.h + 6); g.addColorStop(0, 'rgba(4,8,16,0)'); g.addColorStop(1, 'rgba(4,8,16,0.86)'); o.fillStyle = g; o.fillRect(0, 0, cv.w, cv.h); } L.fade(o, A, 0, 0);
+      }, 'map');
+      var tag = { align: 'right', h: G.big ? 27 : 21, 'in': A, font: G.big ? MIDDLE : K.SMALL }; L.pill(ctx, q.n, cv.w - 9, G.big ? 23 : 19, who ? C.text : C.you, tag); L.pill(ctx, 'פיקסל של ' + metres(q.p), cv.w - 9, G.row ? G.h - 14 : cv.h - (G.big ? 23 : 19), C.text, tag);
+      if (q.p > 200) K.text(ctx, 'כל הנמל בתוך פיקסל אחד', mid, G.h / 2, '#FFFFFF', G.big ? MIDDLE : K.SMALL, 'center', true);
+      /* a month: day 1 stands at the right */
+      x = G.lw + 3 * G.s + 4; K.text(ctx, (q.some ? 'הזדמנות ' : 'תמונה ') + (d < 0.95 ? 'כל ' + gap(d) : often(d)), x, G.my - (G.big ? 32 : 27), C.you, G.big ? LARGE : K.LABEL, 'center', true); K.text(ctx, 'כיסוי: ' + q.c, x, G.my - 9, C.text, G.big ? MIDDLE : K.SMALL, 'center', true);
+      c = pane(ctx, q.p, 2 * G.r, 46);
+      for (k = 0; k < 30; k++) {
+        x = G.mx - (k % 6 + 0.5) * G.s; y = G.my + (Math.floor(k / 6) + 0.5) * G.s; K.ring(ctx, x, y, G.r - 0.5, 'rgba(255,255,255,0.26)', 1); if (day[k] < 0.9) K.text(ctx, String(k + 1), x, y, C.muted, G.big ? K.NUMS.replace('12px', '14px') : K.NUMS);
+        if (day[k] > 0.01) { ctx.save(); ctx.globalAlpha = day[k]; ctx.drawImage(c, x - G.r, y - G.r, 2 * G.r, 2 * G.r); ctx.restore(); }
+      }
+      /* all of them, one beside the other */
+      if (G.row || G.list) FLEET.forEach(function (f, k) {
+        var z = now(k), on = k === who, s = f.s || f.n, u = cv.h / 7, r = G.row ? G.d / 2 : u * 0.4, X = G.row ? cv.w - (k + 0.5) * cv.w / 7 : G.lw - r - 12, Y = G.row ? G.sy : (k + 0.5) * u, a = on ? C.you : C.text, b = on ? C.you : C.muted;
+        ctx.drawImage(pane(ctx, z.p, 2 * r, G.row ? 60 : 40), X - r, Y - r, 2 * r, 2 * r); K.ring(ctx, X, Y, r + (on ? 1.5 : 0), on ? C.you : 'rgba(255,255,255,0.4)', on ? 2.5 : 1);
+        if (G.row) { var font = cv.w < 480 ? LITTLE : K.SMALL, h = L.wide(ctx, s, font) / 2 + 3; K.text(ctx, s, K.clamp(X, h, cv.w - h), Y + r + 13, a, font, 'center', true); K.text(ctx, gap(z.d), X, Y + r + 28, b, font, 'center', true); }
+        else { K.text(ctx, s, X - r - 9, Y, a, K.SMALL, 'right', true); K.text(ctx, gap(z.d), 8, Y, b, K.SMALL, 'left', true); }
+      });
+      if (who) say('<b>' + q.n + '</b>, ' + q.k + '. פיקסל: ' + metres(q.p) + '. ' + (q.some ? 'הזדמנות לצלם את הנמל: <b>' : 'תמונה של הנמל: <b>') + often(d) + '</b>.');
+      else say((n === 1 ? 'לוויין אחד' : n + ' לוויינים') + ' עם פיקסל של ' + E.n(p, p < 9.95 ? 1 : 0) + ' מטר: הזדמנות לצלם אותו מקום כל <b>' + (d < 9.95 ? K.fmt(d, 1) : L.num(d)) + '</b> ימים.');
     });
   });
 })();
