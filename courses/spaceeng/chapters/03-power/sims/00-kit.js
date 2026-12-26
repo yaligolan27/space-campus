@@ -102,8 +102,8 @@
     if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); }
     ctx.restore();
   };
-  /* One column of a filled graph, from x = xa to xb. The edges fall on whole pixels, so neighbours meet without a seam. */
-  H.col = function (ctx, xa, xb, ya, yb, fill) { xa = Math.round(xa); xb = Math.round(xb); if (xb > xa) { ctx.save(); ctx.fillStyle = fill; ctx.fillRect(xa, ya, xb - xa, yb - ya); ctx.restore(); } };
+  /* One column of a filled graph, from x = xa to xb. Its edges fall on whole pixels of the screen (also at 125% and 150%), so neighbours meet without a seam. */
+  H.col = function (ctx, xa, xb, ya, yb, fill) { var d = ctx.getTransform && ctx.getTransform().a || 1; xa = Math.round(xa * d) / d; xb = Math.round(xb * d) / d; ya = Math.round(ya * d) / d; yb = Math.round(yb * d) / d; if (xb > xa) { ctx.save(); ctx.fillStyle = fill; ctx.fillRect(xa, ya, xb - xa, yb - ya); ctx.restore(); } };
   /* A legend in reading order: rows of [colour, words] run from the right edge x and wrap to a new line at the left edge x0. */
   H.legend = function (ctx, rows, x, y, x0, C) {
     var X = x;
