@@ -6392,13 +6392,17 @@ window.ApolloKitLand = [
       return { x: p[0], y: p[1], r: 0.15 * px, grow: 0.20, flat: 0.55, end: ex - R + 6, name: Math.min(A.h - 15, A.mid + m * 0.62 + 12) };
     }
     function dusk(ctx, x0, x1, y, h) { var g = ctx.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, 'rgba(3,5,11,0)'); g.addColorStop(1, 'rgba(3,5,11,1)'); L.rect(ctx, x0, y, x1 + 3 - x0, h, g); }
-    /* one bit of the beam: a stretch of light, seen from the side to which it flies; its digit melts away before the edge */
-    function light(ctx, s0, s1, v, a, edge) {
+    /* one bit of the beam: a stretch of light, seen from the side to which it flies. The next one covers its front, so its digit stands on its side, in its own colour */
+    function light(ctx, s0, s1, v, a) {
       var r0 = way.r + way.grow * s0, r1 = way.r + way.grow * s1, x0 = way.x + s0, x1 = way.x + s1, y = way.y, q = way.flat, g = ctx.createLinearGradient(0, y - r1, 0, y + r1), h = HUE[v];
       g.addColorStop(0, h + '30'); g.addColorStop(0.5, h + 'c8'); g.addColorStop(1, h + '30'); ctx.globalAlpha = a; ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x1, y, r1 * q, r1, 0, -Math.PI / 2, Math.PI / 2); ctx.ellipse(x0, y, r0 * q, r0, 0, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(x1, y, r1 * q, r1, 0, 0, Math.PI * 2); ctx.fillStyle = h + '66'; ctx.fill(); ctx.strokeStyle = PALE[v]; ctx.lineWidth = Math.max(1, r1 / 34); ctx.stroke();
-      a *= K.clamp((edge - x1 - r1 * 0.40) / 14, 0, 1); if (r1 > 13 && a > 0.02) { ctx.save(); ctx.globalAlpha = a; ctx.translate(x1, y); ctx.scale(q * 1.2, 1); K.text(ctx, String(v), 0, r1 * 0.04, '#ffffff', '700 ' + Math.round(r1 * 1.15) + 'px Rubik, sans-serif', 'center'); ctx.restore(); }
-      ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.ellipse(x1, y, r1 * q, r1, 0, 0, Math.PI * 2); ctx.fillStyle = h + '66'; ctx.fill(); ctx.strokeStyle = PALE[v]; ctx.lineWidth = Math.max(1, r1 / 34); ctx.stroke(); ctx.globalAlpha = 1;
+    }
+    /* it comes out of the dish, and melts away before the edge. No ring passes through it: in a long bit it stands between the two rings, and in a short one inside the first */
+    function digit(ctx, s, long, v, a, edge) {
+      var r = way.r + way.grow * s, q = r * way.flat, em = Math.min(r * 0.95, long * 1.2), half = em * 0.32, u = K.clamp((long - r * 1.55) / (r * 0.3), 0, 1), near = Math.max(half - long / 2, Math.min(0, 2 * q - long / 2 - half - 3)); if (r < 13) return;
+      var x = way.x + s - q + near + (q - near) * u * u * (3 - 2 * u); a *= K.clamp((edge - x - half) / 14, 0, 1) * K.clamp((x - half - way.x) / 8, 0, 1); if (a < 0.02) return;
+      ctx.globalAlpha = a; K.text(ctx, String(v), x, way.y + em * 0.04, '#ffffff', '700 ' + Math.round(em) + 'px Rubik, sans-serif', 'center'); ctx.globalAlpha = 1;
     }
     function odds(p) { var q = 1 / p, m = q < 20 ? 1 : Math.pow(10, Math.floor(Math.log(q) / Math.LN10) - 1); return '1 מכל ' + (q < 20 ? K.fmt(Math.round(q)) : N.times(Math.round(q / m) * m)); }
     api.onDraw(function () {
@@ -6407,8 +6411,9 @@ window.ApolloKitLand = [
       /* the beam: the bit that comes in now is the last one, at its end */
       var far = way.end - way.x, long = 0.95 * Math.max(way.r + way.grow * far * 0.5, 22) * T / 0.45, gap = Math.min(5, long * 0.12), phase = L.STILL ? 0.35 : at, list = [];
       ctx.save(); ctx.beginPath(); ctx.rect(o.A.x, o.A.y, o.A.w, o.A.h); ctx.clip();
-      for (i = 0; i < 16; i++) { var s1 = far - (i - phase) * long, s0 = s1 - long + gap; if (s1 < 6) break; list.push([Math.max(0, s0), s1, i ? soon[i - 1] : line[0].v]); }
-      for (i = list.length - 1; i >= 0; i--) { var u = list[i]; if (u[0] < far) light(ctx, u[0], Math.min(u[1], far + 40), u[2], K.clamp(u[1] / (way.r * 0.9 + 12), 0, 1) * (i ? 1 : 1 - 0.9 * phase), o.A.w); }
+      for (i = 0; i < 16; i++) { var s1 = far - (i - phase) * long, s0 = s1 - long + gap; if (s1 < 6) break; list.push([Math.max(0, s0), s1, i ? soon[i - 1] : line[0].v, K.clamp(s1 / (way.r * 0.9 + 12), 0, 1) * (i ? 1 : 1 - 0.9 * phase)]); }
+      for (i = list.length - 1; i >= 0; i--) if (list[i][0] < far) light(ctx, list[i][0], Math.min(list[i][1], far + 40), list[i][2], list[i][3]);
+      list.forEach(function (u) { digit(ctx, u[1] - (long - gap) / 2, long - gap, u[2], u[3], o.A.x + o.A.w); });
       ctx.restore(); if (!o.tall && who === 'voy') dusk(ctx, way.end - way.r * 0.7, way.end - 2, way.y - way.r * 1.4, way.r * 2.8);
       K.text(ctx, h.name, 14, way.name, C.text, K.LABEL, 'left', who !== 'voy');
 
