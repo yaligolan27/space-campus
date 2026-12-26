@@ -98,7 +98,7 @@
   Campus.sim('t2-balance', function (host, api) {
     var C = api.colors, F = api.fonts, cv = api.canvas(0.62), t = 0, path = null, G_HERE = MU / (R0 * R0) * 1000;
     function speed() { return Math.abs(sl.value - VC) < 0.025 ? VC : sl.value; }
-    function shoot() { path = fly(speed(), 1.3); t = 0; }
+    function shoot() { path = fly(speed(), 1.3); t = window.Lab.STILL ? 2.9 : 0; }      /* with less motion: on its way, with the way behind it */
     var sl = api.slider({ label: 'מהירות הלוויין', min: 7.2, max: 8.2, step: 0.01, value: 7.4, unit: 'ק"מ/ש\'', digits: 2, onInput: shoot });
     api.button('מהירות מעגלית', function () { sl.set(7.66); });
     var out = api.readout();
@@ -145,8 +145,9 @@
      ===================================================================================== */
   Campus.sim('t2-two-sats', function (host, api) {
     var C = api.colors, F = api.fonts, cv = api.canvas(0.8), aI = 0, aS = 0, TS = period(R0) / 6, sc = altScale(200, H_GPS, [H_ISS, H_GPS]);
-    var sl = api.slider({ label: 'גובה הלוויין', min: 0, max: 1, value: sc.s(3000), unit: 'ק"מ', format: function (v) { return fmt(sc.h(v)); } });
-    api.button('אפסו הקפות', function () { aI = 0; aS = 0; });
+    var sl = api.slider({ label: 'גובה הלוויין', min: 0, max: 1, value: sc.s(3000), unit: 'ק"מ', format: function (v) { return fmt(sc.h(v)); }, onInput: lap });
+    api.button('אפסו הקפות', function () { aI = 0; aS = 0; lap(); });
+    function lap() { if (window.Lab.STILL) { aI = 2 * Math.PI; aS = aI * Math.pow(R0 / (R_E + sc.h(sl.value)), 1.5); } }      /* less motion: the moment the station closes one lap */
     var out = api.readout();
     api.note('קנה המידה אמיתי, והתצוגה מתרחקת ככל שהלוויין עולה. הזמן מואץ: הקפה של תחנת החלל, 92.8 דקות, נמשכת כאן 6 שניות.');
     api.onState(function (s) { if (s.h != null) sl.set(sc.s(s.h)); });
@@ -173,7 +174,7 @@
       out.set('<span class="c-you">הלוויין</span> בגובה <b>' + fmt(alt) + ' ק"מ</b>: מהירות <b>' + vS.toFixed(2) + ' ק"מ/ש\'</b>, הקפה ב-<b>' + perText(period(r)) + '</b>. <span class="c-a">תחנת החלל</span> בגובה <b>420 ק"מ</b>: <b>' +
         vI.toFixed(2) + ' ק"מ/ש\'</b>, הקפה ב-<b>' + perText(period(R0)) + '</b>. ' + cmp);
     }
-    api.onDraw(draw);
+    lap(); api.onDraw(draw);
     api.loop(function (dt) {
       dt = Math.min(dt, 0.05); var r = R_E + sc.h(sl.value);
       aI += Math.sqrt(MU / (R0 * R0 * R0)) * TS * dt; aS += Math.sqrt(MU / (r * r * r)) * TS * dt; draw();

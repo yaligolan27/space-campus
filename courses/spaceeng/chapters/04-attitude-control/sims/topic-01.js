@@ -124,9 +124,9 @@
     function miss() { return L.onGround(a.value, HT[alt]); }
     /* metres across the picture so that both marks fit, and no more than the pictures have */
     function wide() { return K.clamp(miss() * 2.9, 170, Math.min(56000, 38500 * (cv.w * 0.78) / cv.h)); }
-    L.alive(api, function (dt) { var w = wide(); if (now == null || L.STILL) { if (now === w) return false; now = w; return; } if (Math.abs(Math.log(now / w)) < 0.004) { if (now === w) return false; now = w; return; } now = now * Math.pow(w / now, 1 - Math.exp(-dt * 5)); });
+    L.alive(api, function (dt) { if (now == null) return false; var w = wide(); if (Math.abs(Math.log(now / w)) < 0.004) { if (now === w) return false; now = w; return; } now = now * Math.pow(w / now, 1 - Math.exp(-dt * 5)); });
     api.onDraw(function () {
-      var ctx = cv.ctx, sm = L.small(cv), sw = sm ? 74 : cv.w * 0.24, m = miss(), g = { x: sw, y: 0, w: cv.w - sw, h: cv.h }; if (now == null) now = wide(); var mpp = now / g.w;
+      var ctx = cv.ctx, sm = L.small(cv), sw = sm ? 74 : cv.w * 0.24, m = miss(), g = { x: sw, y: 0, w: cv.w - sw, h: cv.h }; if (now == null || L.STILL) now = wide(); var mpp = now / g.w;
       ctx.clearRect(0, 0, cv.w, cv.h);
       /* the ground: the farm on the left third, the miss to the right of it */
       var ce = Math.min(m, now * 0.36) / 2; ce = Math.min(ce, 29500 - L.FARM.at[0] - now / 2); var X = function (e) { return g.x + g.w / 2 + (e - ce) / mpp; }, cy = g.y + g.h * 0.5;

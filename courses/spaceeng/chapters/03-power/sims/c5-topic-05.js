@@ -195,7 +195,7 @@
   Campus.sim('t5-reactor', function (host, api) {
     var C = api.colors, cv = sheet(api, K.narrow() ? 1.08 : 0.54), CRIT = 0.6, TOP = 530, DEEP = 1.15, P = 0, t = 0, N = [], F = [], src = 0, log = [], seed = 7, x0 = 0, still = H.still(cv, C);
     function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-    var x = api.slider({ label: 'המחזירים פונים אל הליבה', min: 0, max: 100, step: 1, value: 0, digits: 0, unit: '%' });
+    var x = api.slider({ label: 'המחזירים פונים אל הליבה', min: 0, max: 100, step: 1, value: 0, digits: 0, unit: '%', onInput: function () { if (L.STILL) for (var i = 0; i < 140; i++) step(0.05); } });      /* with less motion: the seven seconds after the change, at once */
     api.button('בשיגור', function () { x.set(0); }); api.button('במסלול', function () { x.set(100); });
     var say = H.say(api.readout());
     api.note('להמחשה, לפי הכור SNAP-10A מ-1965. חץ קטן הוא נייטרון, והבזק הוא ביקוע. בכור אמיתי גם החום מאט את התגובה, ולכן ההספק נעצר ברמה קבועה.');
@@ -219,6 +219,7 @@
       x0 += dt; if (x0 > 0.12) { x0 = 0; log.push(P); if (log.length > 110) log.shift(); }
     }
     for (var k0 = 0; k0 < 60; k0++) step(0.05);
+    api.keeps(function () { return [P, t, src, x0, seed, N, F, log]; }, function (v) { P = v[0]; t = v[1]; src = v[2]; x0 = v[3]; seed = v[4]; N = v[5]; F = v[6]; log = v[7]; }, true);
     H.alive(api, step);
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, tall = w < h * 1.3, u = P / TOP, lv = Math.round(u * 9) / 9, i, j;
