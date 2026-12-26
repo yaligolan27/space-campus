@@ -29,14 +29,15 @@ insert into auth.users (id, email, raw_user_meta_data, raw_app_meta_data)
 update campus.profiles set status = 'active' where id in (t.u(1), t.u(2), t.u(3), t.u(4));
 
 -- ---------- למי זה פתוח ----------
-select t.ok((select value from campus.settings where key = 'daily_notice') = '"admins"', 'begins with the admins only');
+select t.ok((select value from campus.settings where key = 'daily_notice') = '"all"', 'open to every active account');
+update campus.settings set value = '"admins"' where key = 'daily_notice';      -- וכשהיא פתוחה רק למנהלים:
 select t.me(1);
 select t.ok(campus.notice_key() is null, 'no key yet, no switch');
 select t.ok(campus_private.notice_keep(rpad('B', 87, 'x'), rpad('p', 43, 'x')) ->> 'public' = rpad('B', 87, 'x'), 'the first keys are kept');
 select t.ok(campus_private.notice_keep(rpad('B', 87, 'y'), rpad('q', 43, 'y')) = jsonb_build_object('public', rpad('B', 87, 'x'), 'private', rpad('p', 43, 'x')), 'who comes second gets the first ones');
 select t.ok(campus.notice_key() = rpad('B', 87, 'x'), 'an admin gets the public key');
 select t.me(2);
-select t.ok(campus.notice_key() is null, 'a learner does not see it yet');
+select t.ok(campus.notice_key() is null, 'a learner does not see it');
 select t.fails($$select t.on('l2')$$, 'not open to this account');
 select t.me(0);
 select t.ok(campus.notice_key() is null, 'nor does a visitor');
