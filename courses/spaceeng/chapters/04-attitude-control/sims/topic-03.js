@@ -159,32 +159,79 @@
   });
 
   /* =====================================================================================
-     4. The gyroscope drifts, the stars put it right.
+     4. The gyroscope drifts, the stars put it right. The ground and the graph beside it have one scale: the ring stands as high over the farm as the dot on the curve.
+     Without the stars the camera always runs away to the same side and at the same rate, and that is why the drift can be learned.
      ===================================================================================== */
   Campus.sim('t3-fuse', function (host, api) {
-    var C = api.colors, cv = L.canvas(api, 0.56), learn = false, SPAN = 60, NOISE = 0.0011;
-    var g = api.slider({ label: 'דקות בין מבט למבט', min: 1, max: 60, step: 1, value: 20, digits: 0, unit: '' });
-    var d = L.log(api, { label: 'סחיפת הג׳ירוסקופ', min: 0.01, max: 30, value: 0.15, unit: 'לשעה', format: function (v) { return L.num(v) + '°'; } });
-    var lt = api.toggle({ label: 'הכוכבים מכיילים את הג׳ירוסקופ', value: false, onChange: function (v) { learn = v; } });
-    var say = L.say(api);
-    api.note('סחיפה קבועה ועליה רעש אקראי של 0.004 מעלות לשורש שעה. מבט לכוכבים מחזיר את הטעות לאלפית המעלה. בכיול נשארים שני אחוזים מהסחיפה.');
-    api.onState(function (s) { if (s.g) g.set(s.g); if (s.d) d.set(s.d); if (s.learn != null) { learn = s.learn; lt.set(learn); } });
-    function rate() { return d.value * (learn ? 0.02 : 1); }      /* degrees an hour */
-    function err(T) {
-      var i = Math.floor(T / g.value + 1e-9), x = (T - i * g.value) / 60, w = 0, k, n = 24; for (k = 1; k <= n; k++) w += (L.rnd(i * 37 + k, 7) - 0.5) * Math.sqrt(x / n) * K.clamp((x * 60 / g.value * n - k + 1), 0, 1);
-      return Math.abs(rate() * x + w * 0.004 * 3.4) + NOISE * (0.7 + 0.5 * L.rnd(i, 5));
+    var C = api.colors, cv = L.canvas(api, 0.6), learn = false, SPAN = 60, NEED = 12, FIX = 0.0006, WALK = 0.004, N = 24, WAY = [Math.sin(9 * D), Math.cos(9 * D)], T = 0, back = 1, now = null, late = 0, still = 0, tab = null;
+    function again() { T = L.STILL ? g.value * 0.999 : 0; back = 1; late = 0.45; if (L.STILL) now = null; }
+    var g = api.slider({ label: 'דקות בין מבט למבט', min: 1, max: 60, step: 1, value: 20, digits: 0, unit: '', onInput: function () { again(); } });
+    var d = L.log(api, { label: 'סחיפת הג׳ירוסקופ', min: 0.01, max: 30, value: 0.15, unit: 'לשעה', format: function (v) { return L.num(v) + '°'; }, onInput: function () { again(); } });
+    var lt = api.toggle({ label: 'הכוכבים מכיילים את הג׳ירוסקופ', value: false, onChange: function (v) { learn = v; again(); } });
+    var say = L.say(api); again();
+    api.note('סחיפה קבועה ועליה רעש אקראי: 0.004 מעלות לשורש שעה בג\'ירוסקופ שלנו, ויותר בג\'ירוסקופ זול ממנו. ממוצע של כמה תמונות של הכוכבים מחזיר את הטעות לכחצי אלפית המעלה. אחרי הכיול נשארים שני אחוזים מהסחיפה. הצילומים אמיתיים: חווה בקנזס, מהלוויין Sentinel-2, ממטוס צילום ומלווייני נאס"א.');
+    api.onState(function (s) { if (s.g) g.set(s.g); if (s.d) d.set(s.d); if (s.learn != null) { learn = s.learn; lt.set(learn); } again(); });
+    api.keeps(function () { return [T, back]; }, function (v) { T = v[0]; back = v[1]; }, true);
+
+    /* the whole hour, worked out once for every choice of the reader: one row for each stretch between two looks, its points in metres east, north and away from the farm */
+    function hour() {
+      var key = [g.value, d.value, learn].join(); if (tab && tab.key === key) return tab;
+      var h = g.value / 60, rate = d.value * (learn ? 0.02 : 1), s = WALK * Math.sqrt(d.value / 0.15 * h / N) * 3.46, i, k; tab = { key: key, n: Math.ceil(SPAN / g.value - 1e-9), rows: [], far: 0 };
+      for (i = 0; i <= tab.n; i++) {
+        var f = FIX * (0.7 + 0.5 * L.rnd(i, 5)), a = 6.28 * L.rnd(i, 6), x = f * Math.cos(a), y = f * Math.sin(a), row = [];
+        for (k = 0; k <= N; k++) { var e = x + rate * h * k / N * WAY[0], n = y + rate * h * k / N * WAY[1], q = Math.hypot(e, n), m = L.onGround(q); row.push([e / q * m, n / q * m, m]); x += (L.rnd(i * 37 + k, 20) - 0.5) * s; y += (L.rnd(i * 37 + k, 26) - 0.5) * s; if (i < tab.n && (i + k / N) * g.value <= SPAN + 1e-6) tab.far = Math.max(tab.far, m); }
+        tab.rows.push(row);
+      }
+      return tab;
     }
-    function worst() { var m = 0, k; for (k = 0; k <= 480; k++) m = Math.max(m, err(SPAN * k / 480)); return m; }
-    api.onDraw(function () {
-      var ctx = cv.ctx, sm = L.small(cv), O = { x: [0, SPAN], y: [1, 1e5], ylog: true, xt: [0, 15, 30, 45, 60], yt: [1, 10, 100, 1000, 10000, 100000], fy: function (v) { return v >= 1000 ? K.fmt(v / 1000) + ' ק"מ' : K.fmt(v) + ' מ׳'; }, xn: 'דקות', yn: 'הטעות על הקרקע', pad: [58, 28, 14, 40] }, P, pts = [], k, W = L.onGround(worst());
-      ctx.clearRect(0, 0, cv.w, cv.h); P = L.graph(ctx, L.all(cv), O, C);
-      var y12 = P.Y(12); L.rect(ctx, P.x0, y12, P.x1 - P.x0, P.y1 - y12, C.c + '18'); K.line(ctx, P.x0, y12, P.x1, y12, C.c, 1.5, [5, 5]); L.pill(ctx, 'הדרישה שלנו: 12 מטר', P.x0 + 8, y12 + 15, C.c, { align: 'left', 'in': { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 } });
-      for (k = 0; k <= 480; k++) { var T = SPAN * k / 480; pts.push(P.at(T, Math.max(1, L.onGround(err(T))))); }
-      L.area(ctx, pts, P.y1, C.b + '22'); L.curve(ctx, pts, C.b, 2.5);
-      for (k = 0; k * g.value <= SPAN; k++) { var X = P.X(k * g.value); K.line(ctx, X, P.y0, X, P.y1, 'rgba(126,200,255,0.35)', 1); if (g.value > 2 || k % 3 === 0) star(ctx, X, P.y0 + 9, sm ? 4 : 5.5); }
-      L.pill(ctx, 'מבט לכוכבים', P.x1 - 6, P.y0 + 28, C.a, { align: 'right' }); var yw = P.Y(W); K.line(ctx, P.x0, yw, P.x1, yw, C.d, 1.2, [3, 5]); L.pill(ctx, 'הכי גרוע: ' + L.metres(W), P.x1 - 6, yw - 15, C.d, { align: 'right', font: K.LABEL, h: 24, 'in': { x: P.x0, y: P.y0 + 40, w: P.x1 - P.x0, h: P.y1 - P.y0 - 40 } });
-      say('בין מבט למבט עוברות ' + K.fmt(g.value) + ' דקות, והטעות מגיעה עד <b>' + L.metres(W) + '</b>. ' + (learn ? 'הסחיפה שנשארה אחרי הכיול: ' + L.num(rate()) + ' מעלות לשעה.' : 'הסחיפה: ' + L.num(d.value) + ' מעלות לשעה.'));
+    function mix(p, q, u) { return p.map(function (v, i) { return v + (q[i] - v) * u; }); }
+    function on(i, u) { var r = hour().rows[i], k = Math.min(N - 1, Math.floor(u * N)); return mix(r[k], r[k + 1], u * N - k); }      /* the place in stretch i after the part u of it */
+    function part(t) { var H = hour(), i = Math.min(H.n - 1, Math.floor(t / g.value + 1e-9)); return [i, K.clamp(t / g.value - i, 0, 1)]; }
+    function place() { var p = part(T); if (back < 1 && p[0] > 0) { var u = back * back * (3 - 2 * back); return mix(on(p[0] - 1, 1), on(p[0], 0), u); } return on(p[0], p[1]); }
+    function reach() { return Math.log(Math.max(150, hour().far * 1.13)); }      /* metres from the farm to the top of the graph */
+
+    var hand = api.grab(cv, [{ at: function () { return cv.dot; }, r: 24, start: function () { back = 1; }, set: function (x) { if (cv.P) T = K.clamp(cv.P.XI(x), 0, SPAN - 1e-3); }, end: function () { still = 1.2; } }], {});
+    L.alive(api, function (dt) {
+      var to = reach(), go = false;
+      if (now == null || L.STILL) { go = now !== to; now = to; } else if (late > 0) late -= dt; else if (now !== to) { now = Math.abs(to - now) < 0.003 ? to : now + (to - now) * (1 - Math.exp(-dt * 4.5)); go = true; }
+      if (L.STILL || hand.held) return go; if (still > 0) { still -= dt; return go; }
+      if (back < 1) { back = Math.min(1, back + dt / 0.45); return; }
+      var i = part(T)[0]; T += dt * g.value / K.clamp(g.value / 4, 1.5, 7); if (T >= SPAN) { T = 0; back = 1; still = 0.6; return; } if (part(T)[0] > i) { T = (i + 1) * g.value; back = 0; }
     });
+
+    api.onDraw(function () {
+      var ctx = cv.ctx, low = cv.h < 290, sm = cv.w < 480, pw = Math.round(Math.min(cv.w * (cv.w < 400 ? 0.4 : 0.42), 360)), A = { x: 0, y: 0, w: pw, h: cv.h }, H = hour(), top, i, k; if (now == null) now = reach(); top = Math.exp(now);
+      var P = cv.P = L.graph(null, { x: pw, y: 0, w: cv.w - pw, h: cv.h }, { x: [0, SPAN], y: [0, top], pad: [sm ? 58 : 66, low ? 46 : 62, 14, low ? 34 : 42] }, C), mpp = top / (P.y1 - P.y0), X0 = pw * 0.44, Y0 = P.y1, Q = place(), p = part(T), m = Q[2];
+      function gx(e) { return X0 + e / mpp; } function gy(n) { return Y0 - n / mpp; }
+      ctx.clearRect(0, 0, cv.w, cv.h);
+      /* the ground. It is painted again only while the scale changes */
+      var have = L.FARM.pics.concat(top > 12000 ? L.FARM.far : []).map(function (q) { return S.shot(q[0], function () { api.redraw(); }) ? 1 : 0; }).join('');
+      L.keep(ctx, 'ground', A, [top, have], function (x) { L.ground(x, A, (A.w / 2 - X0) * mpp, (Y0 - A.h / 2) * mpp, mpp, function () { api.redraw(); }, true); L.fade(x, A, 0, 0); }, 'map');
+      ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip();
+      for (i = 0; i <= p[0]; i++) { var part1 = i === p[0], pts = H.rows[i].filter(function (q, j) { return !part1 || (back === 1 && j / N < p[1]); }).map(function (q) { return [gx(q[0]), gy(q[1])]; }); if (part1 && back === 1) pts.push([gx(Q[0]), gy(Q[1])]); L.curve(ctx, pts, part1 || (back < 1 && i === p[0] - 1) ? C.you : C.you + '59', part1 ? 3 : 1.6); }
+      K.ring(ctx, X0, Y0, Math.max(1, NEED / mpp), C.c, 1.8); if (m / mpp > 16) { ctx.save(); ctx.globalAlpha = 0.55; K.ring(ctx, X0, Y0, m / mpp, C.you, 1.2); ctx.restore(); }
+      ctx.restore();
+      K.dot(ctx, X0, Y0, 3, '#ffffff'); if (NEED / mpp < 8) K.ring(ctx, X0, Y0, 9, '#ffffff', 2);
+      /* the graph: how far the camera has run away, minute by minute */
+      ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.025)'; ctx.fillRect(P.x0, P.y0, P.x1 - P.x0, P.y1 - P.y0); ctx.restore();
+      [0, 15, 30, 45, 60].forEach(function (v) { K.line(ctx, P.X(v), P.y0, P.X(v), P.y1, 'rgba(255,255,255,0.07)', 1); K.text(ctx, K.fmt(v), P.X(v), P.y1 + 12, C.muted, K.NUMS); }); K.text(ctx, 'דקות', (P.x0 + P.x1) / 2, P.y1 + (low ? 25 : 29), C.muted, K.SMALL, 'center', true);
+      var km = top > 2500, words = function (v) { return km ? K.fmt(v / 1000, v < 9950 && v % 1000 ? 1 : 0) + ' ק"מ' : K.fmt(v) + ' מ׳'; }, st = Math.pow(10, Math.floor(Math.log(top / 2.9) / Math.LN10)), sp = top / 2.9 / st >= 5 ? 5 * st : top / 2.9 / st >= 2 ? 2 * st : st, y12 = P.Y(NEED), yf = P.Y(H.far), v;
+      for (v = sp; v < top; v += sp) { var y = P.Y(v); K.line(ctx, P.x0, y, P.x1, y, 'rgba(255,255,255,0.07)', 1); if (Math.abs(y - y12) > 15 && Math.abs(y - yf) > 15 && y > P.y0 + 4) K.text(ctx, words(v), P.x0 - 7, y, C.muted, K.SMALL, 'right', true); }
+      L.rect(ctx, P.x0, y12, P.x1 - P.x0, P.y1 - y12, C.c + '22'); K.line(ctx, P.x0, y12, P.x1, y12, C.c, 1.5, [5, 5]); if (Math.abs(yf - y12) > 14) K.text(ctx, '12 מ׳', P.x0 - 7, Math.min(y12, P.y1 - 3), C.c, K.SMALL, 'right', true);
+      for (k = 0; k * g.value <= SPAN + 1e-6; k++) { var x = P.X(k * g.value), hit = back < 1 && k === p[0] ? Math.sin(Math.PI * back) : 0; K.line(ctx, x, P.y0, x, P.y1, C.a + (hit ? 'cc' : g.value > 4 ? '4d' : '1f'), 1 + hit); if (k % Math.ceil(5 / g.value) === 0 || hit) star(ctx, x, P.y0 - 9, (sm ? 4.5 : 6) * (1 + 0.9 * hit)); }
+      var all = [], did = []; H.rows.forEach(function (row, i) { row.forEach(function (q, j) { var t = (i + j / N) * g.value, w; if (t > SPAN + 1e-6 || i >= H.n) return; w = P.at(t, q[2]); all.push(w); if (t <= T && !(back < 1 && i === p[0])) did.push(w); }); });
+      var dot = cv.dot = [P.X(T), P.Y(m)]; did.push(dot); L.curve(ctx, all, C.you + '66', 1.8); L.area(ctx, did, P.y1, C.you + '24'); L.curve(ctx, did, C.you, 2.6);
+      K.line(ctx, P.x0, P.y1, P.x1, P.y1, C.muted, 1); K.line(ctx, P.x0, yf, P.x1, yf, C.you + '80', 1.2, [3, 5]); K.text(ctx, words(two(H.far)), P.x0 - 7, yf, C.you, sm ? K.SMALL : K.LABEL, 'right', true);
+      /* one height, on the ground and in the graph */
+      if (m / mpp > 16) { K.line(ctx, gx(0), dot[1], A.w, dot[1], C.you, 1.5, [2, 4]); if (dot[0] - P.x0 > 12) K.line(ctx, P.x0, dot[1], dot[0] - 9, dot[1], C.you, 1.5, [2, 4]); }
+      var hot = hand.held || hand.hover; K.dot(ctx, dot[0], dot[1], hot ? 8 : 6, C.you); K.ring(ctx, dot[0], dot[1], hot ? 13 : 10, C.you + (hot ? 'cc' : '59'), 1.5);
+      var rx = gx(Q[0]), ry = gy(Q[1]); if (back < 1) K.ring(ctx, rx, ry, 11 + 14 * back, C.a, 2.5); K.ring(ctx, rx, ry, 10, C.you, 3); K.dot(ctx, rx, ry, 2.5, C.you);
+      L.pill(ctx, 'לשם כיוונו', X0, Y0 + (low ? 21 : 25), '#ffffff', { 'in': A, h: 20 }); L.pill(ctx, 'לשם המצלמה פונה', rx, ry - 25, C.you, { 'in': { x: 4, y: 4, w: A.w - 8, h: Y0 - 18 }, h: 21 });
+      var ty = low ? 14 : 20, tw = L.wide(ctx, 'מבט לכוכבים', K.SMALL); K.text(ctx, 'מבט לכוכבים', P.x1, ty, C.a, K.SMALL, 'right', true); star(ctx, P.x1 - tw - 11, ty, 5);
+      if (P.x1 - P.x0 > 270) K.text(ctx, 'המרחק מהמטרה', P.x0, ty, C.muted, K.SMALL, 'left', true);
+      say('בין מבט למבט עוברות ' + K.fmt(g.value) + ' דקות, והטעות מגיעה עד <b>' + L.metres(H.far) + '</b>. ' + (learn ? 'הסחיפה שנשארה אחרי הכיול: ' + L.num(d.value * 0.02) + ' מעלות לשעה.' : 'הסחיפה: ' + L.num(d.value) + ' מעלות לשעה.'));
+    });
+    function two(v) { var z = Math.pow(10, Math.floor(Math.log(v) / Math.LN10) - 1); return v < 100 ? Math.round(v) : Math.round(v / z) * z; }
     function star(ctx, x, y, r) { ctx.save(); ctx.fillStyle = C.a; ctx.beginPath(); for (var i = 0; i < 10; i++) { var q = i % 2 ? r * 0.42 : r, a = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(x + q * Math.cos(a), y + q * Math.sin(a)); } ctx.closePath(); ctx.fill(); ctx.restore(); }
   });
 

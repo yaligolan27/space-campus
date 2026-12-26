@@ -5837,17 +5837,19 @@ window.ApolloKitLand = [
   };
 
   /* ---- the ground from above: one farm in Kansas in real pictures, from 60 km across down to 1 km (campus/assets/ground/) ---- */
-  /* All four are centred on the same point; the farm house is FARM.at metres east and north of it. */
-  L.FARM = { at: [128, 60], pics: [['fields-60km', 60000, 40000], ['fields-12km', 12000, 8000], ['fields-3km', 3600, 2400], ['farm-1km', 1200, 800]] };
-  /* Draws the ground in the box r around the point (e, n), in metres from the farm house, at mpp metres to a pixel of the figure. */
-  L.ground = function (ctx, r, e, n, mpp, redraw) {
+  /* All four are centred on the same point; the farm house is FARM.at metres east and north of it. far: two wide ones, whose middle stands further north. */
+  L.FARM = { at: [128, 60], pics: [['fields-60km', 60000, 40000], ['fields-12km', 12000, 8000], ['fields-3km', 3600, 2400], ['farm-1km', 1200, 800]], far: [['fields-1000km', 1000000, 800000, 250000], ['fields-240km', 160000, 240000, 85000]] };
+  /* Draws the ground in the box r around the point (e, n), in metres from the farm house, at mpp metres to a pixel of the figure. far: a view that is too wide for
+     them goes on to the whole plains north of the farm, from the Rocky Mountains to the Missouri. */
+  L.ground = function (ctx, r, e, n, mpp, redraw, far) {
     var W = r.w * mpp, H = r.h * mpp, cx = e + L.FARM.at[0], cy = n + L.FARM.at[1], any = false;
     ctx.save(); ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip(); ctx.fillStyle = '#2c4a2c'; ctx.fillRect(r.x, r.y, r.w, r.h); ctx.imageSmoothingQuality = 'high';
-    L.FARM.pics.forEach(function (p, i) {
+    function room(p) { return Math.min((p[1] / 2 - Math.abs(cx)) / (W / 2), (p[2] / 2 - Math.abs(cy - (p[3] || 0))) / (H / 2)); }
+    (far && room(L.FARM.pics[0]) < 1.12 ? L.FARM.far.concat(L.FARM.pics) : L.FARM.pics).forEach(function (p, i) {
       /* a sharper picture comes in only when it covers the whole view, so its edge is never seen */
-      var room = Math.min((p[1] / 2 - Math.abs(cx)) / (W / 2), (p[2] / 2 - Math.abs(cy)) / (H / 2)), a = i ? K.clamp((room - 1) / 0.12, 0, 1) : 1; if (!a) return;
+      var a = i ? K.clamp((room(p) - 1) / 0.12, 0, 1) : 1; if (!a) return;
       var im = S.shot(p[0], redraw); if (!im) return; any = true; ctx.globalAlpha = a;
-      ctx.drawImage(im, r.x + r.w / 2 - (cx + p[1] / 2) / mpp, r.y + r.h / 2 + (cy - p[2] / 2) / mpp, p[1] / mpp, p[2] / mpp);
+      ctx.drawImage(im, r.x + r.w / 2 - (cx + p[1] / 2) / mpp, r.y + r.h / 2 + (cy - (p[3] || 0) - p[2] / 2) / mpp, p[1] / mpp, p[2] / mpp);
     });
     ctx.restore(); return any;
   };

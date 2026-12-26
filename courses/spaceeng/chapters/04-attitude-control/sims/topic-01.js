@@ -119,7 +119,7 @@
     var a = L.log(api, { label: 'הטעות בכיוון', min: 0.0005, max: 4, value: 0.05, unit: '°', format: function (v) { return K.fmt(v, v >= 1 ? 1 : v >= 0.1 ? 2 : v >= 0.01 ? 3 : 4); } });
     var hc = api.choice({ label: 'גובה הלוויין', options: [{ value: 'low', label: '700 ק"מ' }, { value: 'geo', label: '35,786 ק"מ' }], value: alt, onChange: function (v) { alt = v; } });
     var say = L.say(api);
-    api.note('שני הקווים שיוצאים מהלוויין הם קו הראייה הרצוי וקו הראייה האמיתי, בזווית אמיתית. התמונות אמיתיות: חווה בקנזס, מהלוויין סנטינל 2 וממטוס צילום. התמונה מתקרבת ומתרחקת לפי גודל הטעות.');
+    api.note('שני הקווים שיוצאים מהלוויין הם קו הראייה הרצוי וקו הראייה האמיתי, בזווית אמיתית. התמונות אמיתיות: חווה בקנזס, מהלוויין Sentinel-2 וממטוס צילום. התמונה מתקרבת ומתרחקת לפי גודל הטעות.');
     api.onState(function (s) { if (s.a) a.set(s.a); if (s.h) { alt = s.h; hc.set(alt); } });
     function miss() { return L.onGround(a.value, HT[alt]); }
     /* metres across the picture so that both marks fit, and no more than the pictures have */
