@@ -239,6 +239,8 @@ const memory = () => {
   let way = 0, C; const on = (p) => { const off = () => { way--; }; way++; p.then(off, off); return p; }, later = window.setTimeout.bind(window);
   window.setTimeout = (fn, ms = 0, ...a) => { if (ms <= 50) on(new Promise((r) => later(r, ms + 1))); return later(fn, ms, ...a); };
   for (const k of ['fetch', 'createImageBitmap']) { const own = window[k]; window[k] = (...a) => on(own.apply(window, a)); }
+  for (const k of ['blob', 'arrayBuffer']) { const own = Response.prototype[k]; Response.prototype[k] = function () { return on(own.call(this)); }; }      /* fetch answers when the head of a file is here, and on a busy machine its body comes some frames later */
+  const send = XMLHttpRequest.prototype.send; XMLHttpRequest.prototype.send = function (...a) { on(new Promise((r) => this.addEventListener('loadend', r, { once: true }))); return send.apply(this, a); };
   const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
   Object.defineProperty(HTMLImageElement.prototype, 'src', { ...src, set(v) { on(new Promise((r) => { for (const e of ['load', 'error']) this.addEventListener(e, r, { once: true }); })); src.set.call(this, v); } });
   Object.defineProperty(window, 'Campus', { configurable: true, get: () => C, set(v) {
