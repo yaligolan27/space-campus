@@ -11859,7 +11859,7 @@ window.ApolloCh4Land = [
     var C = api.colors, F = api.fonts, cv = api.canvas(0.56), t = 0, hold = 0, MA = 200, PUSH = 200, TP = 0.5, WAIT = 0.9, SLOW = 0.22;      /* kg, N, s, s; the push is shown slowly */
     var WIDE = 10, WALL = 1.2, XA = 4.2, BIG = 1.7;      /* metres across the picture; the wall of the station; the astronaut; the bodies are drawn larger */
     function again() { t = L.STILL ? WAIT + TP - 1e-4 : 0; hold = 0; }      /* with less motion: the last moment of the push, with both forces and both speeds */
-    var mb = api.slider({ label: 'מסת התיק', min: 5, max: 200, step: 5, value: 20, unit: 'ק"ג', digits: 0, onInput: again });
+    var mb = api.slider({ label: 'מסת התיק', min: 10, max: 200, step: 5, value: 20, unit: 'ק"ג', digits: 0, onInput: again });
     api.button('דחפו שוב', again); var say = L.say(api); again();
     api.note('הדחיפה מוצגת בהילוך איטי, והגופים מוגדלים. המספרים להמחשה: אסטרונאוט עם חליפה 200 ק"ג, דחיפה של 200 ניוטון במשך חצי שנייה. בצילומים: חליפת חלל ריקה ששוחררה מתחנת החלל ב-2006, ותיק כלים שנשמט ליד התחנה ב-2008.');
     api.onState(function (s) { if (s.m != null) mb.set(s.m); });
