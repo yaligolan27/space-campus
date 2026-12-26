@@ -5077,6 +5077,14 @@ window.ApolloKitLand = [
     ctx.restore();
     K.text(ctx, s, x, y, color, font || K.SMALL, a, rtl);
   };
+  /* A free place for a word that moves with the drawing: of the places [x, y, align], in the order in which they are preferred, the first one where the word
+     touches none of the boxes in `taken` ([x0, y0, x1, y1]), or the first of all when none is free. The box of the word joins `taken`, so that the next word keeps away from it too. */
+  K.spot = function (ctx, s, font, taken, places) {
+    ctx.save(); ctx.font = font || K.SMALL; ctx.direction = way(s) ? 'rtl' : 'ltr'; var tw = ctx.measureText(s).width; ctx.restore();
+    function box(p) { var a = p[2] || 'center', x0 = a === 'center' ? p[0] - tw / 2 : a === 'right' ? p[0] - tw : p[0]; return [x0 - 5, p[1] - 10, x0 + tw + 5, p[1] + 10]; }
+    var p = places.filter(function (q) { var b = box(q); return !taken.some(function (t) { return b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]; }); })[0] || places[0];
+    taken.push(box(p)); return p;
+  };
   K.dot = function (ctx, x, y, r, color) { ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore(); };
   K.ring = function (ctx, x, y, r, color, w, dash) { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 2; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.restore(); };
   K.line = function (ctx, x1, y1, x2, y2, color, w, dash) {
@@ -10547,7 +10555,7 @@ window.ApolloCh4Land = [
       var o = { a: A, e: 0, inc: i, node: NODE, M0: 0 }, span = Math.min(t - t0, K.T_SID);
       if (span > 120) G.path(K.track(o, t - span, t, Math.ceil(span / T * 48)), C.you + 'cc', 1.5);
       p = G.P(HOME.lat, HOME.lon);
-      if (p.z > 0.05) { K.dot(ctx, p.x, p.y, 4, C.text); K.tag(ctx, 'ישראל', p.x + 9, p.y - 12, C.text, K.SMALL, 'left', true); }
+      if (p.z > 0.05) { K.dot(ctx, p.x, p.y, 4, C.text); K.tag(ctx, 'ישראל', p.x - 9, p.y - 12, C.text, K.SMALL, 'right', true); }
       var GI = K.globe(ctx, cx, cy, R, C, { lat0: 22, lon0: 0 }, { bare: true }), rho = A / K.RE;
       GI.path(K.ring3(i, NODE, 120), C.b, 2.5, { rho: rho, back: C.b + '55' });
       var s = K.sub(o, t), g = G.P(s[0], s[1], 1), q = G.P(s[0], s[1], rho);
@@ -12140,9 +12148,9 @@ window.ApolloCh4Land = [
       dt = Math.min(dt, 0.05);
       if (hold > 0) { hold -= dt; if (hold <= 0) reset(); }
       else {
-        step(dt); var p = page(), l = p.q * 1.95 + 10 + st.s * 9 + 22, X = st.x * p.k, Y = -st.y * p.k, ox = Math.cos(st.phi) * l, oy = -Math.sin(st.phi) * l;      /* the page draws back before the spacecraft or the head of v reaches its edge */
+        step(dt); var p = page(), l = p.q * 1.95 + 10 + st.s * 9 + 22, X = st.x * p.k, Y = -st.y * p.k, ox = Math.cos(st.phi) * l, oy = -Math.sin(st.phi) * l;      /* the page draws back before the spacecraft or the head of v reaches its edge, or the gauge at its top */
         function fits(c, a, o, lo, hi) { var m = p.q * 2, out = a > 0 ? Math.max(m, o) : Math.max(m, -o); return Math.abs(a) < 1 ? 1 : ((a > 0 ? hi - c : c - lo) - out) / Math.abs(a); }
-        var e = Math.min(1, fits(p.x, X, ox, 4, cv.w - 4), fits(p.y, Y, oy, 4, cv.h - 4)); if (e < 1) big = Math.max(0.2, big * Math.max(0.5, e)); if (st.s <= 0.45 || big <= 0.2) hold = 1.2;
+        var e = Math.min(1, fits(p.x, X, ox, 4, cv.w - 4), fits(p.y, Y, oy, cv.low ? 4 : 38, cv.h - 4)); if (e < 1) big = Math.max(0.2, big * Math.max(0.5, e)); if (st.s <= 0.45 || big <= 0.2) hold = 1.2;
       }
       draw();
     });
@@ -12209,10 +12217,11 @@ window.ApolloCh4Land = [
         K.line(ctx, p[0], p[1], fx[0], fx[1], C.c, 1.8, [4, 4]); K.line(ctx, p[0], p[1], fy[0], fy[1], C.b, 1.8, [4, 4]);
         ctx.save(); ctx.lineCap = 'round'; K.line(ctx, o[0], o[1], fx[0], fx[1], C.b, 6); K.line(ctx, o[0], o[1], fy[0], fy[1], C.c, 6); ctx.restore();
         /* the two numbers stand on what they measure, on the side away from the house */
-        [[ex, px, C.b, ey, py], [ey, py, C.c, ex, px]].forEach(function (q) { if (Math.abs(q[1]) < 0.4) return; var m = along(q[0], q[1] / 2), s = q[4] > 0 ? -1 : 1; R.word(ctx, H.sgn(q[1], 1), K.clamp(m[0] + q[3][0] * s * 17, 20, w - 20), K.clamp(m[1] - q[3][1] * s * 17, 12, h - 12), q[2], K.LABEL); });
+        var taken = []; [[ex, px, C.b, ey, py], [ey, py, C.c, ex, px]].forEach(function (q) { if (Math.abs(q[1]) < 0.4) return; var m = along(q[0], q[1] / 2), s = q[4] > 0 ? -1 : 1, x = K.clamp(m[0] + q[3][0] * s * 17, 20, w - 20), y = K.clamp(m[1] - q[3][1] * s * 17, 12, h - 12); taken.push([x - 17, y - 9, x + 17, y + 9]); R.word(ctx, H.sgn(q[1], 1), x, y, q[2], K.LABEL); });
         K.ring(ctx, p[0], p[1], 0.42 * g.u, C.you, 2.5); R.word(ctx, 'הבית', p[0], p[1] - 0.42 * g.u - 12, C.you, K.LABEL, true);
         K.dot(ctx, o[0], o[1], 6, '#ffffff'); hand.paint(ctx);
-        var under = Math.abs(Math.sin(a)) > 0.8 || px < 0 || py < 0 ? 1 : 0; R.word(ctx, 'הראשית', K.clamp(o[0] - 6, 34, w - 34), K.clamp(o[1] + 22, 12, h - 12), '#ffffff', K.SMALL, true);
+        /* the origin has its name under it, or on another side where one of the numbers stands there */
+        var q = K.spot(ctx, 'הראשית', K.SMALL, taken, [[-6, 22], [-6, -22], [-38, 0], [38, 0]].map(function (z) { return [K.clamp(o[0] + z[0], 34, w - 34), K.clamp(o[1] + z[1], 12, h - 12)]; })); R.word(ctx, 'הראשית', q[0], q[1], '#ffffff', K.SMALL, true);
         /* one step of the axes on the ground */
         var bx = w - 14, by = h - 13; R.word(ctx, '100 מטר', bx, by - 13, '#ffffff', K.SMALL, true, 'right'); K.line(ctx, bx - g.u, by, bx, by, '#ffffff', 2.5); K.line(ctx, bx - g.u, by - 4, bx - g.u, by + 4, '#ffffff', 2); K.line(ctx, bx, by - 4, bx, by + 4, '#ffffff', 2);
       }, 12);

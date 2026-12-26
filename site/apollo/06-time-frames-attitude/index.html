@@ -4178,6 +4178,14 @@ window.ApolloKitLand = [
     ctx.restore();
     K.text(ctx, s, x, y, color, font || K.SMALL, a, rtl);
   };
+  /* A free place for a word that moves with the drawing: of the places [x, y, align], in the order in which they are preferred, the first one where the word
+     touches none of the boxes in `taken` ([x0, y0, x1, y1]), or the first of all when none is free. The box of the word joins `taken`, so that the next word keeps away from it too. */
+  K.spot = function (ctx, s, font, taken, places) {
+    ctx.save(); ctx.font = font || K.SMALL; ctx.direction = way(s) ? 'rtl' : 'ltr'; var tw = ctx.measureText(s).width; ctx.restore();
+    function box(p) { var a = p[2] || 'center', x0 = a === 'center' ? p[0] - tw / 2 : a === 'right' ? p[0] - tw : p[0]; return [x0 - 5, p[1] - 10, x0 + tw + 5, p[1] + 10]; }
+    var p = places.filter(function (q) { var b = box(q); return !taken.some(function (t) { return b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]; }); })[0] || places[0];
+    taken.push(box(p)); return p;
+  };
   K.dot = function (ctx, x, y, r, color) { ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore(); };
   K.ring = function (ctx, x, y, r, color, w, dash) { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 2; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.restore(); };
   K.line = function (ctx, x1, y1, x2, y2, color, w, dash) {
@@ -5093,7 +5101,7 @@ window.ApolloKitLand = [
     K.line(ctx, ex, ey, ox, oy, C.you + '88', 1.5);                                          // towards the Sun
     K.line(ctx, ex - re, ey, Math.max(6, ex - re - Ro * 0.8), ey, C.e, 1.5, [5, 4]);         // towards the distant star: always the same direction
     K.earthDisc(ctx, ex, ey, re, C, { lat0: 90, lon0: 125 }); night(ctx, ex, ey, re, th); K.dot(ctx, ex - re, ey, 3, C.c);
-    if (big) K.text(ctx, 'המסלול סביב השמש', ox, oy + Ro + 14, C.muted, K.SMALL, 'center', true);
+    if (big) K.text(ctx, 'המסלול סביב השמש', ox, stacked ? oy - Ro - re - 8 : oy + Ro + 14, C.muted, K.SMALL, 'center', true);      // above it where the close-up stands under it
     /* close-up of Earth, seen from above the north pole */
     var zx = stacked ? w * 0.6 : w * 0.8, zy = stacked ? h * 0.78 : h / 2, rz = stacked ? Math.min(w * 0.16, h * 0.12) : Math.min(w * 0.09, h * 0.22), L = rz * 1.5;
     if (o.small) return;
@@ -5289,9 +5297,12 @@ window.ApolloKitLand = [
     q = G.P(32.08, 34.78); K.dot(ctx, q.x, q.y, 3, C.c);
     K.dot(ctx, cx, cy, 2.5, C.text);
     if (!o.small) {
-      K.tag(ctx, 'נקודת האביב', cx + R * 1.75 + 4, cy + 16, C.b, K.SMALL, 'right', true);
-      K.tag(ctx, 'גריניץ\'', cx + Math.cos(ga) * R * 1.47, cy - Math.sin(ga) * R * 1.47, C.d, K.SMALL, 'center', true);
-      K.tag(ctx, 'השמש', K.clamp(p.x, 30, w - 30), K.clamp(p.y + (Math.sin(sa) >= 0 ? -16 : 16), 10, h - 10), C.you, K.SMALL, 'center', true);
+      /* the equinox keeps its place; the Sun has its name above or under it, and Greenwich at the end of its line, or beside the end where one of the two stands there */
+      var ex = cx + R * 1.75 + 4, gx = Math.cos(ga), gy = -Math.sin(ga), off = 16 + Math.abs(gy) * 22, up = Math.sin(sa) >= 0 ? -16 : 16, taken = [[ex - 74, cy + 6, ex + 6, cy + 26]];
+      function put(s, color, places) { var z = K.spot(ctx, s, K.SMALL, taken, places); K.tag(ctx, s, z[0], z[1], color, K.SMALL, 'center', true); }
+      K.tag(ctx, 'נקודת האביב', ex, cy + 16, C.b, K.SMALL, 'right', true);
+      put('השמש', C.you, [up, -up].map(function (y) { return [K.clamp(p.x, 30, w - 30), K.clamp(p.y + y, 10, h - 10)]; })); taken.push([p.x - 9, p.y - 9, p.x + 9, p.y + 9], [cx + R, cy - 5, ex, cy + 6]);
+      put('גריניץ\'', C.d, [[cx + gx * R * 1.47, cy + gy * R * 1.47]].concat([off, -off, off + 20, -off - 20].map(function (z) { return [cx + gx * R * 1.3 - gy * z, cy + gy * R * 1.3 + gx * z]; })));
     }
     return { g: g, sun: sun };
   }
@@ -5446,10 +5457,13 @@ window.ApolloKitLand = [
     p = G.P(SITE.lat, SITE.lon); K.dot(ctx, p.x, p.y, 4, C.c); K.ring(ctx, p.x, p.y, 4, C.text, 1.2);
     if (big) K.sat(ctx, cx + Math.cos(geoA) * rg, cy - Math.sin(geoA) * rg, C, C.you, 5);
     if (big) {
-      K.tag(ctx, 'נקודת האביב', K.clamp(cx + Math.cos(iA) * r * 4.0, 46, w - 46), K.clamp(cy - Math.sin(iA) * r * 4.0 + (Math.sin(iA) > 0.5 ? -28 : 28), 10, h - 10), C.b, K.SMALL, 'center', true);
-      var sx = cx + Math.cos(geoA) * rg, sy = cy - Math.sin(geoA) * rg, side = Math.cos(geoA) < 0 ? -1 : 1;      /* its name stands outside the ring where there is room, away from the axes */
-      if (w - 2 * rg > 280) K.tag(ctx, 'לוויין גאוסטציונרי', sx + side * 70, K.clamp(sy, 10, h - 10), C.you, K.SMALL, 'center', true);
-      else K.tag(ctx, 'לוויין גאוסטציונרי', K.clamp(sx, 60, w - 60), K.clamp(sy + (Math.sin(geoA) > 0 ? 18 : -18), 10, h - 10), C.you, K.SMALL, 'center', true);
+      /* the two names keep away from the letters of the axes, from the satellite and from one another */
+      var ix = cx + Math.cos(iA) * r * 4.0, iy = cy - Math.sin(iA) * r * 4.0, sx = cx + Math.cos(geoA) * rg, sy = cy - Math.sin(geoA) * rg, side = Math.cos(geoA) < 0 ? -1 : 1, up = Math.sin(geoA) > 0 ? 1 : -1, taken = [[sx - 9, sy - 9, sx + 9, sy + 9]];
+      [[iA, 4.0], [iA + Math.PI / 2, 4.0], [gA, 2.6], [gA + Math.PI / 2, 2.6]].forEach(function (q) { var x = cx + Math.cos(q[0]) * (r * q[1] + 12), y = cy - Math.sin(q[0]) * (r * q[1] + 12); taken.push([x - 9, y - 9, x + 9, y + 9]); });
+      function put(s, color, m, places) { var q = K.spot(ctx, s, K.SMALL, taken, places.map(function (z) { return [K.clamp(z[0], m, w - m), K.clamp(z[1], 10, h - 10)]; })); K.tag(ctx, s, q[0], q[1], color, K.SMALL, 'center', true); }
+      put('נקודת האביב', C.b, 46, Math.sin(iA) > 0.5 ? [[ix, iy - 28], [ix - 52, iy], [ix + 52, iy], [ix, iy + 28]] : [[ix, iy + 28], [ix, iy - 28], [ix - 52, iy], [ix + 52, iy]]);
+      /* the satellite's name stands outside the ring where there is room */
+      put('לוויין גאוסטציונרי', C.you, 60, (w - 2 * rg > 280 ? [[sx + side * 70, sy]] : []).concat([[sx, sy + up * 18], [sx, sy - up * 18], [sx, sy + up * 32], [sx, sy - up * 32], [sx, sy + up * 46], [sx, sy - up * 46]]));
     }
     return { th: th, rs: rs };
   }

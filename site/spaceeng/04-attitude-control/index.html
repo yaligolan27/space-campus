@@ -4345,6 +4345,14 @@ window.ApolloKitLand = [
     ctx.restore();
     K.text(ctx, s, x, y, color, font || K.SMALL, a, rtl);
   };
+  /* A free place for a word that moves with the drawing: of the places [x, y, align], in the order in which they are preferred, the first one where the word
+     touches none of the boxes in `taken` ([x0, y0, x1, y1]), or the first of all when none is free. The box of the word joins `taken`, so that the next word keeps away from it too. */
+  K.spot = function (ctx, s, font, taken, places) {
+    ctx.save(); ctx.font = font || K.SMALL; ctx.direction = way(s) ? 'rtl' : 'ltr'; var tw = ctx.measureText(s).width; ctx.restore();
+    function box(p) { var a = p[2] || 'center', x0 = a === 'center' ? p[0] - tw / 2 : a === 'right' ? p[0] - tw : p[0]; return [x0 - 5, p[1] - 10, x0 + tw + 5, p[1] + 10]; }
+    var p = places.filter(function (q) { var b = box(q); return !taken.some(function (t) { return b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]; }); })[0] || places[0];
+    taken.push(box(p)); return p;
+  };
   K.dot = function (ctx, x, y, r, color) { ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore(); };
   K.ring = function (ctx, x, y, r, color, w, dash) { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 2; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.restore(); };
   K.line = function (ctx, x1, y1, x2, y2, color, w, dash) {
@@ -5976,9 +5984,9 @@ window.ApolloKitLand = [
     function miss() { return L.onGround(a.value, HT[alt]); }
     /* metres across the picture so that both marks fit, and no more than the pictures have */
     function wide() { return K.clamp(miss() * 2.9, 170, Math.min(56000, 38500 * (cv.w * 0.78) / cv.h)); }
-    L.alive(api, function (dt) { var w = wide(); if (now == null || L.STILL) { if (now === w) return false; now = w; return; } if (Math.abs(Math.log(now / w)) < 0.004) { if (now === w) return false; now = w; return; } now = now * Math.pow(w / now, 1 - Math.exp(-dt * 5)); });
+    L.alive(api, function (dt) { var w = wide(); if (now == null) now = w; if (Math.abs(Math.log(now / w)) < 0.004) { if (now === w) return false; now = w; return; } now = now * Math.pow(w / now, 1 - Math.exp(-dt * 5)); });
     api.onDraw(function () {
-      var ctx = cv.ctx, sm = L.small(cv), sw = sm ? 74 : cv.w * 0.24, m = miss(), g = { x: sw, y: 0, w: cv.w - sw, h: cv.h }; if (now == null) now = wide(); var mpp = now / g.w;
+      var ctx = cv.ctx, sm = L.small(cv), sw = sm ? 74 : cv.w * 0.24, m = miss(), g = { x: sw, y: 0, w: cv.w - sw, h: cv.h }; if (now == null || L.STILL) now = wide(); var mpp = now / g.w;
       ctx.clearRect(0, 0, cv.w, cv.h);
       /* the ground: the farm on the left third, the miss to the right of it */
       var ce = Math.min(m, now * 0.36) / 2; ce = Math.min(ce, 29500 - L.FARM.at[0] - now / 2); var X = function (e) { return g.x + g.w / 2 + (e - ce) / mpp; }, cy = g.y + g.h * 0.5;
@@ -6300,10 +6308,12 @@ window.ApolloKitLand = [
       ctx.save(); ctx.globalAlpha = power; L.ring3(ctx, c, [0, 0, 0], Y, 0.9, 0, 360, 'rgba(238,242,248,0.85)', 1.6); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(5,9,18,0.85)'; [[a, C.d], [b, '#eef2f8']].forEach(function (e) { ctx.fillStyle = e[1]; ctx.beginPath(); ctx.moveTo(e[0][0], e[0][1]); ctx.lineTo(o[0] + w * Math.cos(f), o[1] + w * Math.sin(f)); ctx.lineTo(o[0] - w * Math.cos(f), o[1] - w * Math.sin(f)); ctx.closePath(); ctx.fill(); ctx.stroke(); }); ctx.restore();
     }
 
-    /* the near end is pulled a little more than the far one: two arrows beside the body */
+    function high(x) { return K.fmt(x < 1000 ? Math.round(x / 10) * 10 : Math.round(x / 100) * 100) + ' ק"מ'; }
+    /* the near end is pulled a little more than the far one: two arrows beside the body. Their words keep away from the height that is written beside the ruler */
     function pull(ctx, c, A, power) {
-      ctx.globalAlpha = power; [[-0.62, 0.42, 'נמשך פחות'], [0.42, 1.15, 'נמשך יותר']].forEach(function (a) {
-        var p = S.add([0, 0, a[0]], c.r, -0.86), e = S.arrow(ctx, c, p, S.add(p, [0, 0, a[1]]), C.e, 3.5), o = c.at(p); if (o && o[0] - 26 - L.wide(ctx, a[2], K.SMALL) > A.x + 58) L.pill(ctx, a[2], o[0] - 10, (o[1] + e[1]) / 2 + (a[0] < 0 ? -10 : 6), C.e, { align: 'right', h: 20, 'in': A });
+      var y = yOf(A, now), taken = [[A.x, y - 14, A.x + 60 + L.wide(ctx, high(now), K.SMALL), y + 14]]; ctx.globalAlpha = power; [[-0.62, 0.42, 'נמשך פחות'], [0.42, 1.15, 'נמשך יותר']].forEach(function (a) {
+        var p = S.add([0, 0, a[0]], c.r, -0.86), e = S.arrow(ctx, c, p, S.add(p, [0, 0, a[1]]), C.e, 3.5), o = c.at(p); if (!o || o[0] - 26 - L.wide(ctx, a[2], K.SMALL) <= A.x + 58) return;
+        var m = (o[1] + e[1]) / 2 + (a[0] < 0 ? -10 : 6), at = K.spot(ctx, a[2], K.SMALL, taken, [0, -14, 14, -26, 26].map(function (d) { return [o[0] - 18, m + d, 'right']; })); L.pill(ctx, a[2], at[0] + 8, at[1], C.e, { align: 'right', h: 20, 'in': A });
       }); ctx.globalAlpha = 1;
     }
 
@@ -6344,7 +6354,7 @@ window.ApolloKitLand = [
       var u = ruler(A), dy = (u.y1 - u.y0) / CELLS, yh = yOf(A, x); L.round(ctx, u.x - 3, u.y1, 6, u.y0 - u.y1, 3, 'rgba(255,255,255,0.2)');
       for (k = 0; k < CELLS; k++) if (seen[k]) L.rect(ctx, u.x - 3, u.y0 + dy * (k + 1), 6, -dy + 0.5, col(first(LOW * Math.pow(HIGH / LOW, (k + 0.5) / CELLS))));
       [200, 700, 2000, 10000, 36000].forEach(function (v) { var y = yOf(A, v); if (Math.abs(y - yh) < 19) return; K.text(ctx, K.fmt(v), u.x + 9, y, 'rgba(232,238,248,0.72)', K.NUMS, 'left'); });
-      L.pill(ctx, K.fmt(x < 1000 ? Math.round(x / 10) * 10 : Math.round(x / 100) * 100) + ' ק"מ', u.x + 16, yh, C.text, { align: 'left', 'in': A }); K.dot(ctx, u.x, yh, 6.5, C.text); grab.paint(ctx, C.text);
+      L.pill(ctx, high(x), u.x + 16, yh, C.text, { align: 'left', 'in': A }); K.dot(ctx, u.x, yh, 6.5, C.text); grab.paint(ctx, C.text);
 
       /* the four, the strongest on top */
       var list = Object.keys(N).sort(function (a, b) { return L.DIST[b](x) - L.DIST[a](x); }), top = turned(list[0], x), low = R.h < 190, s = Math.min(R.h > 380 ? 58 : 44, (R.h - (low ? 30 : 44)) / 4), m = R.w > 260 ? 16 : 10, x0 = R.x + m, w = R.w - 2 * m, y0 = R.y + (R.h - 4 * s - 14) / 2 + 30;
@@ -6382,7 +6392,8 @@ window.ApolloKitLand = [
     function cam3(v) { return S.apply(S.turn(SUN, v), [0, 0, 1]); }
     function off(v) { return Math.acos(K.clamp(cam3(v)[2], -1, 1)) / D; }
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.64, 0.68), A = G[0], R = G[1], cam = view(A), q = S.turn(SUN, a.value), k, o = off(a.value), ok = o < 3;
+      var ctx = cv.ctx, G = L.split(cv, 0.64, 0.68), A = G[0], R = G[1], cam = view(A), q = S.turn(SUN, a.value), k, o = off(a.value), ok = o < 3, taken = [];
+      function keep(b) { taken.push([b[0] - 4, b[1] - 3, b[0] + b[2] + 4, b[1] + b[3] + 3]); }
       ctx.clearRect(0, 0, cv.w, cv.h); S.stars(ctx, cam, { a: 0.6 });
       var cone = []; for (k = 0; k <= 60; k++) cone.push(cam3(k * 6).map(function (x) { return x * 2.1; }));
       S.path(ctx, cam, [[0, 0, 0], S.scale(SUN, 2.9)], C.you, 2.5); S.arrow(ctx, cam, S.scale(SUN, 2.6), S.scale(SUN, 3), C.you, 3);
@@ -6390,8 +6401,11 @@ window.ApolloKitLand = [
       if (!two) for (k = 0; k < 12; k++) S.path(ctx, cam, [S.scale(cam3(k * 30), 1.0), S.scale(cam3(k * 30), 2.1)], 'rgba(110,170,235,0.35)', 1.5);
       S.path(ctx, cam, cone, two ? 'rgba(110,170,235,0.35)' : C.a, two ? 1.5 : 2.5, two ? [4, 4] : null);
       S.arrow(ctx, cam, S.scale(cam3(a.value), 0.75), S.scale(cam3(a.value), 2.1), C.a, 4);
-      if (two) { S.arrow(ctx, cam, [0, 0, 1.0], [0, 0, 2.5], C.c, 3, [5, 5]); var e = cam.at([0, 0, 2.5]); L.pill(ctx, 'אל כדור הארץ', e[0], e[1] + 14, C.c, { 'in': A }); }
-      var s = cam.at(S.scale(SUN, 3)); L.pill(ctx, 'אל השמש', s[0], s[1] - 14, C.you, { 'in': A }); var m = cam.at(S.scale(cam3(a.value), 2.1)); L.pill(ctx, 'המצלמה', m[0], m[1] + (m[1] > A.y + A.h / 2 ? 14 : -14), C.a, { 'in': A });
+      if (two) { S.arrow(ctx, cam, [0, 0, 1.0], [0, 0, 2.5], C.c, 3, [5, 5]); var e = cam.at([0, 0, 2.5]); keep(L.pill(ctx, 'אל כדור הארץ', e[0], e[1] + 14, C.c, { 'in': A })); }
+      var s = cam.at(S.scale(SUN, 3)); keep(L.pill(ctx, 'אל השמש', s[0], s[1] - 14, C.you, { 'in': A }));
+      /* the name of the camera is at the tip of its arrow, or beside it when another name is there */
+      var m = cam.at(S.scale(cam3(a.value), 2.1)), v = m[1] > A.y + A.h / 2 ? 14 : -14, d = (L.wide(ctx, 'המצלמה', K.SMALL) / 2 + 16) * (m[0] < cam.at([0, 0, 0])[0] ? -1 : 1), at = K.spot(ctx, 'המצלמה', K.SMALL, taken, [[m[0], m[1] + v], [m[0] + d, m[1] - v], [m[0] - d, m[1] - v]]);
+      L.pill(ctx, 'המצלמה', at[0], at[1], C.a, { 'in': A });
       var x = R.x + 18, W = R.w - 36, y = R.y + (G[2] ? 16 : R.h * 0.2), st = G[2] ? 34 : R.h * 0.27, sa = Math.acos(SUN[2] * -1) / D;
       gauge(x, y, 'חיישן השמש', sa, sa, C.you); if (two) gauge(x, y + st, 'חיישן הארץ', o, 0, C.c);
       else { K.text(ctx, 'כל כיוון על הטבעת הכחולה', x + W, y + st, C.muted, K.SMALL, 'right', true); K.text(ctx, 'נותן בדיוק אותה קריאה', x + W, y + st + 18, C.muted, K.SMALL, 'right', true); }

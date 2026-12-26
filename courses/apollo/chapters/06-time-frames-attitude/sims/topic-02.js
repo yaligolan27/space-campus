@@ -32,7 +32,7 @@
     K.line(ctx, ex, ey, ox, oy, C.you + '88', 1.5);                                          // towards the Sun
     K.line(ctx, ex - re, ey, Math.max(6, ex - re - Ro * 0.8), ey, C.e, 1.5, [5, 4]);         // towards the distant star: always the same direction
     K.earthDisc(ctx, ex, ey, re, C, { lat0: 90, lon0: 125 }); night(ctx, ex, ey, re, th); K.dot(ctx, ex - re, ey, 3, C.c);
-    if (big) K.text(ctx, 'המסלול סביב השמש', ox, oy + Ro + 14, C.muted, K.SMALL, 'center', true);
+    if (big) K.text(ctx, 'המסלול סביב השמש', ox, stacked ? oy - Ro - re - 8 : oy + Ro + 14, C.muted, K.SMALL, 'center', true);      // above it where the close-up stands under it
     /* close-up of Earth, seen from above the north pole */
     var zx = stacked ? w * 0.6 : w * 0.8, zy = stacked ? h * 0.78 : h / 2, rz = stacked ? Math.min(w * 0.16, h * 0.12) : Math.min(w * 0.09, h * 0.22), L = rz * 1.5;
     if (o.small) return;
@@ -228,9 +228,12 @@
     q = G.P(32.08, 34.78); K.dot(ctx, q.x, q.y, 3, C.c);
     K.dot(ctx, cx, cy, 2.5, C.text);
     if (!o.small) {
-      K.tag(ctx, 'נקודת האביב', cx + R * 1.75 + 4, cy + 16, C.b, K.SMALL, 'right', true);
-      K.tag(ctx, 'גריניץ\'', cx + Math.cos(ga) * R * 1.47, cy - Math.sin(ga) * R * 1.47, C.d, K.SMALL, 'center', true);
-      K.tag(ctx, 'השמש', K.clamp(p.x, 30, w - 30), K.clamp(p.y + (Math.sin(sa) >= 0 ? -16 : 16), 10, h - 10), C.you, K.SMALL, 'center', true);
+      /* the equinox keeps its place; the Sun has its name above or under it, and Greenwich at the end of its line, or beside the end where one of the two stands there */
+      var ex = cx + R * 1.75 + 4, gx = Math.cos(ga), gy = -Math.sin(ga), off = 16 + Math.abs(gy) * 22, up = Math.sin(sa) >= 0 ? -16 : 16, taken = [[ex - 74, cy + 6, ex + 6, cy + 26]];
+      function put(s, color, places) { var z = K.spot(ctx, s, K.SMALL, taken, places); K.tag(ctx, s, z[0], z[1], color, K.SMALL, 'center', true); }
+      K.tag(ctx, 'נקודת האביב', ex, cy + 16, C.b, K.SMALL, 'right', true);
+      put('השמש', C.you, [up, -up].map(function (y) { return [K.clamp(p.x, 30, w - 30), K.clamp(p.y + y, 10, h - 10)]; })); taken.push([p.x - 9, p.y - 9, p.x + 9, p.y + 9], [cx + R, cy - 5, ex, cy + 6]);
+      put('גריניץ\'', C.d, [[cx + gx * R * 1.47, cy + gy * R * 1.47]].concat([off, -off, off + 20, -off - 20].map(function (z) { return [cx + gx * R * 1.3 - gy * z, cy + gy * R * 1.3 + gx * z]; })));
     }
     return { g: g, sun: sun };
   }

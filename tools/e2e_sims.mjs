@@ -6,14 +6,15 @@
                                                       390x346 (behind the words of a common phone) and 573x670 (a tablet that lies on its side)
      … --shots <dir>                                  a picture of every drawing that fails (with --all, of every drawing)
      … --part 1/2                                     half of the work, and 2/2 the other half: two machines at the same time (site-check.sh: four)
+     … --only t1-find,t2-map                          only these drawings of the chapters: a few seconds, after a change in one of them
      … --rooms                                        no check: measures how many rows of its sheet every drawing of these chapters
                                                       leaves empty and writes it to sims/rooms.json (after it: build again). A few
-                                                      minutes for a chapter; with --only t1-find,t2-map only these drawings, in seconds
+                                                      minutes for a chapter, and with --only seconds
    What is checked, in the low place above the words of a phone (390×224: the phone lay on its side when the drawings were built, and was
    turned) and beside them on a phone that lies on its side (359×298), on the whole screen of a small phone behind them (360×262), above
    the words of a tablet that stands (738×330), in an article on a computer (760×430), and beside the text of a study page, on paper and
-   with its caption under it, in an ordinary window (400×544) and in a low one (400×411); and, only as it stands by itself, opened on the
-   whole screen of a computer (1342×714):
+   with its caption under it, in an ordinary window (400×544) and in a low one (400×411); and opened on the whole screen of a computer
+   (1342×714):
      1. the drawing comes, and nothing fails in it
      2. no word of it is cut at the edge of its picture. engine/campus.js gives a low picture the height its last line needs (room()),
         and the page of the stage moves in what stands at the very edge (tools/build_hub_apollo.py), so a drawing that fails here
@@ -45,7 +46,10 @@
         one drawing is laid beside what it is with WebGL (soft in courses/spaceeng/chapters/04-attitude-control/sims/00-scene.js)
     16. a passage that asks for no state finds the drawing as it was first shown, whatever the one before it had set: what no control holds goes back
         too (api.keeps in engine/campus.js); and in every state the button that stands pressed is the one of what is drawn
-    17. a scene that takes long to paint, on a computer without a graphics card, leaves the page half of the time (frame() in engine/campus.js) */
+    17. a scene that takes long to paint, on a computer without a graphics card, leaves the page half of the time (frame() in engine/campus.js)
+    18. 2, 6 and 8 hold under a hand, too: where a drawing opens, and wherever the text asks the reader to move something, the control that stands
+        beside the text goes its whole way (opened: every control), and time passes. A word that moves with the drawing finds a free place by
+        itself (K.spot in shared/10-kit.js) */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
@@ -86,13 +90,14 @@ async function chapter(course, slug) {
   const leads = (L) => { const left = {}; for (const m of L) { if (m.v && m.s) left[m.v] = m.s; if (m.k === 'try') add(m.v, left[m.v], true); } };
   const walk = (o) => { if (!o || typeof o !== 'object') return; if (Array.isArray(o.m)) leads(o.m); add(o.v, o.s); if (o.sim) { add(o.sim, o.state); add(o.sim, o.show); } Object.values(o).forEach(walk); };
   for (const f of await readdir(dir)) if (f.replace(/\D/g, '') === slug.slice(0, 2)) walk(JSON.parse(await readFile(join(dir, f), 'utf8')));
-  return { name: course + '/' + slug.slice(0, 2), sims: resolve(ROOT, '../courses', course, 'chapters', slug, 'sims'), page: `/hub/${course}-sims/${slug}.html?stage`, ids, shows: [...shows.values()] };
+  const some = ONLY && !ROOMS ? ids.filter((id) => ONLY.split(',').includes(id)) : ids;      /* --rooms writes the whole file of a chapter anew: measure() */
+  return { name: course + '/' + slug.slice(0, 2), sims: resolve(ROOT, '../courses', course, 'chapters', slug, 'sims'), page: `/hub/${course}-sims/${slug}.html?stage`, ids: some, shows: [...shows.values()].filter((x) => some.includes(x.id)) };
 }
 const chapters = [];
 for (const dir of (await readdir(join(ROOT, 'hub'))).filter((d) => d.endsWith('-sims')).sort())
   for (const f of (await readdir(join(ROOT, 'hub', dir))).filter((x) => /^\d\d-.*\.js$/.test(x)).sort()) {
     const course = dir.replace(/-sims$/, ''), name = course + '/' + f.slice(0, 2);
-    if (!args.length || args.some((a) => name.startsWith(a))) chapters.push(await chapter(course, f.replace(/\.js$/, '')));
+    if (args.length && !args.some((a) => name.startsWith(a))) continue; const ch = await chapter(course, f.replace(/\.js$/, '')); if (ch.ids.length) chapters.push(ch);
   }
 check('there are drawings to look at', chapters.length > 0, args.join(' '));
 
@@ -146,9 +151,10 @@ const crowd = () => {
 const turned = (k) => { const b = document.querySelectorAll('figure.sim.on .view-btn')[k]; if (b) b.click(); return !!b; };
 
 /* in the page of a chapter: the rows that the shown drawing has used until now, in all the states it was seen in: {'': [first, last], ' 3d': …}. A row is
-   empty when nothing but the colour of the page is on it. turns: how many times it is first taken by a hand that tries everything
-   it has: every slider, every button, a drag over the picture, and time that passes */
-const uses = ([turns, seed]) => {
+   empty when nothing but the colour of the page is on it. each: every slider first goes its whole way by itself, from the state in which
+   the drawing stands, as under the hand of a reader who has the one control beside the text. turns: how many times it is then taken by a
+   hand that tries everything it has: every slider, every button, a drag over the picture, and time that passes */
+const uses = ([turns, seed, each]) => {
   const f = document.querySelector('figure.sim.on'), s = f.querySelector('.sim-stage'), c = s.querySelector('canvas'), g = c.getContext('2d'), rec = f._api.rec, of = f._used = f._used || {};
   const p = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); p.fillStyle = f._api.colors.bg; p.fillRect(0, 0, 1, 1); const paper = new Uint32Array(p.getImageData(0, 0, 1, 1).data.buffer)[0];
   const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, any = (a) => a[Math.floor(rnd() * a.length)];
@@ -161,6 +167,7 @@ const uses = ([turns, seed]) => {
   const at = () => { const r = c.getBoundingClientRect(); return { clientX: r.left + rnd() * r.width, clientY: r.top + rnd() * r.height }; };
   const touch = (t, p) => c.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', button: 0, buttons: 1, ...p }));
   see(true);
+  if (each) for (const { el: e } of rec.sliders) { const was = e.value, to = (v) => { e.value = v; e.dispatchEvent(new Event('input')); }; for (let i = 0; i <= 12; i++) { to(+e.min + (e.max - e.min) * i / 12); see(true); } to(was); }
   for (let i = 0; i < turns; i++) {
     for (const { el: e } of rec.sliders) { const r = rnd(), lo = +e.min, hi = +e.max; e.value = r < 0.3 ? lo : r < 0.6 ? hi : lo + rnd() * (hi - lo); e.dispatchEvent(new Event('input')); }
     for (const q of f.querySelectorAll('.ctl-choice')) any(q.querySelectorAll('.sim-btn')).click();
@@ -190,10 +197,10 @@ async function measure(ch) {
         for (const q of ch.shows.filter((q) => q.id === id)) {
           await say({ show: id, state: q.state, fresh: true, day });
           await stage.waitForFunction((id) => { const f = document.querySelector('figure.sim.on'); return f && f.dataset.sim === id && f._api && !late(); }, id, { timeout: 5000 }).catch(() => {});
-          await page.waitForTimeout(n++ ? 20 : 200); r = await stage.evaluate(uses, [0, 1]);
+          await page.waitForTimeout(n++ ? 20 : 200); r = await stage.evaluate(uses, [0, 1, day]);
           if (await stage.evaluate(turned, 1)) { r = await stage.evaluate(uses, [0, 1]); await stage.evaluate(turned, 0); }
         }
-        if (day) r = await stage.evaluate(uses, [12, 11]);      /* the same shapes in other colours: at night the states alone are enough */
+        if (day) r = await stage.evaluate(uses, [12, 11]);      /* at night the same shapes come in other colours: the states alone are enough */
       }
       if (of === PLACES[0] && !Object.values(r).some(([a, z, h]) => a + h - z > FEW)) continue;
       used[id] = used[id] || {}; used[id][of] = r;
@@ -281,7 +288,7 @@ async function look(browser, ch, [W, H]) {
     const stage = await (await page.waitForSelector('iframe')).contentFrame(); await stage.waitForSelector('html.stage'); await page.waitForTimeout(250);
     if (from[0] !== W) { await say({ ready: ch.ids }); await page.waitForTimeout(250); await page.setViewportSize({ width: W, height: H }); await page.evaluate(([w, h]) => { const f = document.querySelector('iframe'); f.style.width = w + 'px'; f.style.height = h + 'px'; }, [W, H]); await page.waitForTimeout(250); }
     let led = false; const solid = [], met = new Set();      /* led: the words ask now for a control. solid: the drawings of check 15 */
-    const now = () => stage.evaluate(async ([study, led, open]) => {
+    const now = (hand) => stage.evaluate(async ([study, led, open, hand]) => {
       /* the controls take their room and the drawing takes what is left of it with the next frame, and a slow machine is late with its frames */
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r))));
       const f = document.querySelector('figure.sim.on') || document.body, c = f.querySelector('.sim-stage canvas'), g = c && c.getContext('2d'), k = f.querySelector('.dk-words>.dk-cap'), n = f.querySelector('.dk-words>.sim-readout');
@@ -289,7 +296,16 @@ async function look(browser, ch, [W, H]) {
       return { id: f.dataset.sim, drawn: !!f.querySelector('.sim-stage canvas, .sim-stage svg'), late: late(), cut: Object.entries(c && c.cutWords || {}).map(([s, n]) => `"${s}" ${n}`).join(', '), over: crowded(c),
         w: c ? c.clientWidth : 0, z: g ? c.width / c.clientWidth / g.getTransform().a : 1,      /* z: how much smaller than its own size it is drawn */
         sign: [...f.querySelectorAll('.ctl-val bdi')].filter((b) => b.nextSibling && /^[°%]/.test(b.nextSibling.data)).map((b) => b.textContent).concat(Object.keys(c && c.turned || {})).join(', '), odd: Object.keys(c && c.odd || {}).join(', '),
-        cap: !k ? 'it has none' : !seen(k) ? 'it is not seen' : k.getBoundingClientRect().bottom > innerHeight + 1 ? 'it is cut' : '', told: seen(n) && !!n.textContent.trim(), stands: stands(f, c, g), away: away(f), ask: asked(f), line: line(f), beside: beside(f, c) };
+        cap: !k ? 'it has none' : !seen(k) ? 'it is not seen' : k.getBoundingClientRect().bottom > innerHeight + 1 ? 'it is cut' : '', told: seen(n) && !!n.textContent.trim(), stands: stands(f, c, g), away: away(f), ask: asked(f), line: line(f), beside: beside(f, c), way: hand && c && f._api ? walk() : [] };
+      /* a hand on what stands beside the text: a slider goes its way in steps, of a line of buttons one is pressed after the other, and time passes. Opened, every control is there. What is wrong on the way, and where */
+      function walk() {
+        const out = {}, rec = f._api.rec, at = () => [...f.querySelectorAll('.ctl')].map((x) => [x.querySelector('.ctl-name'), x.querySelector('input[type=range]')]).filter(([n, x]) => n && x).map(([n, x]) => n.textContent + ' ' + x.value).concat([...f.querySelectorAll('.sim-controls [aria-pressed="true"]:not(.dk-name)')].map((b) => b.textContent)).join(', ');
+        const see = () => { for (const w of [crowded(c), ...Object.keys(c.cutWords || {}).map((s) => `"${s}" is cut`), stands(f, c, g)]) if (w) { const k = w.replace(/\d+/g, ''); out[k] = out[k] || w + ' [' + at() + ']'; } };
+        const time = (n) => { for (let t = 1; t <= n && rec.loops.length; t++) { f._time = (f._time || 0) + 0.1; rec.loops.forEach((q) => q(0.1, f._time)); if (t % 3 === 0) see(); } };
+        const all = [...(open ? f.querySelector('.sim-controls') : f.querySelector('.dk-line') || f).querySelectorAll('input[type=range], .sim-btn')].filter((x) => x.offsetWidth), to = (e, v) => { e.value = v; e.dispatchEvent(new Event('input')); };
+        for (const e of all) { if (e.type !== 'range') { e.click(); news(f, f.querySelector('.dk-line>.dk-row')); see(); time(6); continue; } const was = e.value; for (let i = 0; i <= 12; i++) { to(e, +e.min + (e.max - e.min) * i / 12); see(); if (i === 6) time(12); } to(e, was); }
+        return Object.values(out);
+      }
       /* opened on a computer: the drawing at the left, and at the right the column with everything else */
       function beside(f, c) {
         if (!open || !c) return '';
@@ -322,20 +338,19 @@ async function look(browser, ch, [W, H]) {
       /* a line of buttons with no room for all of them: of those that are pressed, one of the group that was changed last is in sight; before any was changed, the button that the text asks for. When the words ask for a control (led), the line rolls to that one: asked() */
       function away(f) {
         const r = f.querySelector('.dk-line>.dk-row'); if (!r || !r.offsetWidth) return '';      /* a slider stands in the line: when the buttons come back, only what was changed meanwhile is new */
-        const on = [...r.querySelectorAll('.ctl-choice>[aria-pressed="true"]')], fresh = on.filter((b) => f._on && !f._on.includes(b)); f._on = on; if (fresh.length) f._last = fresh;
-        if (led) { f._last = null; return ''; }
+        const on = news(f, r); if (led) { f._last = null; return ''; }
         if (!on.length || r.scrollWidth < r.clientWidth + 2) return '';
         const z = r.getBoundingClientRect(), of = f._last || (r._ask ? [r._ask] : on); return of.some((b) => { const q = b.getBoundingClientRect(); return q.left > z.left - 2 && q.right < z.right + 2; }) ? '' : of.map((b) => b.textContent.trim()).join(', ');
       }
+      function news(f, r) { const on = r ? [...r.querySelectorAll('.ctl-choice>[aria-pressed="true"]')] : [], fresh = on.filter((b) => f._on && !f._on.includes(b)); f._on = on; if (fresh.length) f._last = fresh; return on; }
       function paper(f) { if (!f._paper) { const p = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); p.fillStyle = f._api.colors.bg; p.fillRect(0, 0, 1, 1); f._paper = new Uint32Array(p.getImageData(0, 0, 1, 1).data.buffer)[0]; } return f._paper; }
-    }, [study, led, open]);
-    const missing = [], cut = [], over = [], moves = [], signs = [], odd = [], caps = [], feet = [], gone = [], asks = [], lines = [], sides = [];
+    }, [study, led, open, hand]);
+    const ways = [], missing = [], cut = [], over = [], moves = [], signs = [], odd = [], caps = [], feet = [], gone = [], asks = [], lines = [], sides = [];
     const note = (at, what) => {
       if (at.cut) cut.push(what + ': ' + at.cut); if (at.over) over.push(what + ': ' + at.over); if (at.sign) signs.push(what + ': ' + at.sign); if (at.odd) odd.push(what + ': ' + at.odd);
       if (study && at.cap) caps.push(what + ': ' + at.cap); if (at.stands) feet.push(what + ': ' + at.stands); if (at.away) gone.push(what + ': ' + at.away); if (at.line) lines.push(what + ': ' + at.line); if (at.beside) sides.push(what + ': ' + at.beside);
     };
     for (const { id, state, led: lead } of ch.shows) {
-      if (open && state) continue;
       led = lead;
       await say({ show: id, state, fresh: true, led });
       /* a photograph, a font and the height of the last line may still be on their way */
@@ -351,13 +366,16 @@ async function look(browser, ch, [W, H]) {
       if (at.id === id && await stage.evaluate(turned, 1)) {      /* a map that has a 2D/3D switch. The globe is looked at too (room()), and if its last line needs a taller sheet, the map comes back smaller than it was */
         await page.waitForTimeout(30); note(await now(), what + ' as a globe'); if (!state) await stage.evaluate(() => document.querySelector('figure.sim.on')._api.rec.rooms.forEach((r) => r())); await stage.evaluate(turned, 0);
       }
-      if (state || !at.drawn) continue;
-      await say({ show: id }); await say({ show: id }); await page.waitForTimeout(40);
-      const z = (await now()).z; if (Math.abs(z - at.z) > 0.01 || !low && TURN.some((w) => at.w < w && at.w * z >= w)) moves.push(`${id}: ${at.w} px wide, drawn ${at.z.toFixed(2)} times smaller, and then ${z.toFixed(2)}`);
+      if (!state && at.drawn) {
+        await say({ show: id }); await say({ show: id }); await page.waitForTimeout(40);
+        const z = (await now()).z; if (Math.abs(z - at.z) > 0.01 || !low && TURN.some((w) => at.w < w && at.w * z >= w)) moves.push(`${id}: ${at.w} px wide, drawn ${at.z.toFixed(2)} times smaller, and then ${z.toFixed(2)}`);
+      }
+      if (at.id === id && at.drawn && (!state || led)) ways.push(...(await now(true)).way.map((w) => what + ': ' + w));      /* last: what it moves, the next thing that is shown brings back */
     }
     check(name + ': every drawing comes', !missing.length, missing.join(' | '));
     check(name + ': no word is cut at the edge', !cut.length, '\n        ' + cut.join('\n        '));
     check(name + ': no word stands on another', !over.length, '\n        ' + over.join('\n        '));
+    check(name + ': under a hand no word comes to stand on another or is cut' + (study ? ', and nothing of a drawing goes under its controls' : ''), !ways.length, '\n        ' + ways.join('\n        '));
     check(name + ': what is shown again stays as it is', !moves.length, moves.join(' | '));
     check(name + ': a number, its sign and its unit are in order', !signs.length, signs.join(' | '));
     check(name + ': every colour is a colour', !odd.length, odd.join(' | '));
@@ -378,7 +396,7 @@ async function look(browser, ch, [W, H]) {
       }
     }
     if (H === 544) check(name + ': a text without a state finds the drawing as it was first shown, and a pressed button tells the truth', ...await home(browser, ch));
-    if (solid.length) check(name + ': without WebGL a drawing looks the same', ...await plain(browser, ch, solid, stage, say));
+    if (solid.length) check(name + ': without WebGL a drawing looks the same', ...await plain(browser, ch, solid));
     if (low) check(name + ': opened on the whole screen a drawing is higher, and what a hand has set stays', ...await opened(ch, page, stage, say));
   } catch (e) { check(name, false, String(e).slice(0, 200)); }
   check(name + ': nothing fails', !errors.length, [...new Set(errors)].join(' | '));
@@ -425,19 +443,19 @@ async function home(browser, ch) {
   }
   await T.ctx.close(); return [!wrong.length, wrong.join('\n        ')];
 }
-/* the same drawings in a browser that refuses WebGL */
-async function plain(browser, ch, ids, stage, say) {
-  const wrong = [], T = await twin(browser, ch, refuse);
+/* the same drawings in a browser that refuses WebGL. Both are looked at on new pages: where the walk has been, the time of a drawing has gone on */
+async function plain(browser, ch, ids) {
+  const wrong = [], [G, T] = await Promise.all([twin(browser, ch), twin(browser, ch, refuse)]);
   for (const id of ids) {
-    let off = 100; await say({ show: id, state: null, fresh: true }); await T.say({ show: id });
+    let off = 100; await G.say({ show: id }); await T.say({ show: id });
     for (const wait of [150, 400, 1000, 2500, 6000]) {
-      await T.page.waitForTimeout(wait); if (!await T.stage.evaluate(shown, id)) continue;
-      off = other(...await Promise.all([stage.evaluate(small), T.stage.evaluate(small)]), 40); if (process.env.SAY) console.log('   ', ch.name, id, wait, off.toFixed(2)); if (off < 2) break;
+      await T.page.waitForTimeout(wait); if (!await T.stage.evaluate(shown, id) || !await G.stage.evaluate(shown, id)) continue;
+      off = other(...await Promise.all([G.stage.evaluate(small), T.stage.evaluate(small)]), 40); if (process.env.SAY) console.log('   ', ch.name, id, wait, off.toFixed(2)); if (off < 2) break;
     }
     if (off < 2) continue; wrong.push(`${id}: ${off.toFixed(1)}% of it is something else`);
-    if (SHOTS) for (const [p, what] of [[stage.page(), 'with'], [T.page, 'without']]) await p.screenshot({ path: join(SHOTS, `${ch.name.replace('/', '-')}-${id}-${what}-webgl.png`) });
+    if (SHOTS) for (const [p, what] of [[G.page, 'with'], [T.page, 'without']]) await p.screenshot({ path: join(SHOTS, `${ch.name.replace('/', '-')}-${id}-${what}-webgl.png`) });
   }
-  await T.ctx.close(); return [!wrong.length, wrong.join(' | ')];
+  await Promise.all([G.ctx.close(), T.ctx.close()]); return [!wrong.length, wrong.join(' | ')];
 }
 /* what the two forms of these say is not the same by design: one names what is outside of its picture, and one has room for fewer bits */
 const OTHER = ['t4-state', 't3-ber'];

@@ -96,10 +96,13 @@
     p = G.P(SITE.lat, SITE.lon); K.dot(ctx, p.x, p.y, 4, C.c); K.ring(ctx, p.x, p.y, 4, C.text, 1.2);
     if (big) K.sat(ctx, cx + Math.cos(geoA) * rg, cy - Math.sin(geoA) * rg, C, C.you, 5);
     if (big) {
-      K.tag(ctx, 'נקודת האביב', K.clamp(cx + Math.cos(iA) * r * 4.0, 46, w - 46), K.clamp(cy - Math.sin(iA) * r * 4.0 + (Math.sin(iA) > 0.5 ? -28 : 28), 10, h - 10), C.b, K.SMALL, 'center', true);
-      var sx = cx + Math.cos(geoA) * rg, sy = cy - Math.sin(geoA) * rg, side = Math.cos(geoA) < 0 ? -1 : 1;      /* its name stands outside the ring where there is room, away from the axes */
-      if (w - 2 * rg > 280) K.tag(ctx, 'לוויין גאוסטציונרי', sx + side * 70, K.clamp(sy, 10, h - 10), C.you, K.SMALL, 'center', true);
-      else K.tag(ctx, 'לוויין גאוסטציונרי', K.clamp(sx, 60, w - 60), K.clamp(sy + (Math.sin(geoA) > 0 ? 18 : -18), 10, h - 10), C.you, K.SMALL, 'center', true);
+      /* the two names keep away from the letters of the axes, from the satellite and from one another */
+      var ix = cx + Math.cos(iA) * r * 4.0, iy = cy - Math.sin(iA) * r * 4.0, sx = cx + Math.cos(geoA) * rg, sy = cy - Math.sin(geoA) * rg, side = Math.cos(geoA) < 0 ? -1 : 1, up = Math.sin(geoA) > 0 ? 1 : -1, taken = [[sx - 9, sy - 9, sx + 9, sy + 9]];
+      [[iA, 4.0], [iA + Math.PI / 2, 4.0], [gA, 2.6], [gA + Math.PI / 2, 2.6]].forEach(function (q) { var x = cx + Math.cos(q[0]) * (r * q[1] + 12), y = cy - Math.sin(q[0]) * (r * q[1] + 12); taken.push([x - 9, y - 9, x + 9, y + 9]); });
+      function put(s, color, m, places) { var q = K.spot(ctx, s, K.SMALL, taken, places.map(function (z) { return [K.clamp(z[0], m, w - m), K.clamp(z[1], 10, h - 10)]; })); K.tag(ctx, s, q[0], q[1], color, K.SMALL, 'center', true); }
+      put('נקודת האביב', C.b, 46, Math.sin(iA) > 0.5 ? [[ix, iy - 28], [ix - 52, iy], [ix + 52, iy], [ix, iy + 28]] : [[ix, iy + 28], [ix, iy - 28], [ix - 52, iy], [ix + 52, iy]]);
+      /* the satellite's name stands outside the ring where there is room */
+      put('לוויין גאוסטציונרי', C.you, 60, (w - 2 * rg > 280 ? [[sx + side * 70, sy]] : []).concat([[sx, sy + up * 18], [sx, sy - up * 18], [sx, sy + up * 32], [sx, sy - up * 32], [sx, sy + up * 46], [sx, sy - up * 46]]));
     }
     return { th: th, rs: rs };
   }

@@ -57,10 +57,11 @@
         K.line(ctx, p[0], p[1], fx[0], fx[1], C.c, 1.8, [4, 4]); K.line(ctx, p[0], p[1], fy[0], fy[1], C.b, 1.8, [4, 4]);
         ctx.save(); ctx.lineCap = 'round'; K.line(ctx, o[0], o[1], fx[0], fx[1], C.b, 6); K.line(ctx, o[0], o[1], fy[0], fy[1], C.c, 6); ctx.restore();
         /* the two numbers stand on what they measure, on the side away from the house */
-        [[ex, px, C.b, ey, py], [ey, py, C.c, ex, px]].forEach(function (q) { if (Math.abs(q[1]) < 0.4) return; var m = along(q[0], q[1] / 2), s = q[4] > 0 ? -1 : 1; R.word(ctx, H.sgn(q[1], 1), K.clamp(m[0] + q[3][0] * s * 17, 20, w - 20), K.clamp(m[1] - q[3][1] * s * 17, 12, h - 12), q[2], K.LABEL); });
+        var taken = []; [[ex, px, C.b, ey, py], [ey, py, C.c, ex, px]].forEach(function (q) { if (Math.abs(q[1]) < 0.4) return; var m = along(q[0], q[1] / 2), s = q[4] > 0 ? -1 : 1, x = K.clamp(m[0] + q[3][0] * s * 17, 20, w - 20), y = K.clamp(m[1] - q[3][1] * s * 17, 12, h - 12); taken.push([x - 17, y - 9, x + 17, y + 9]); R.word(ctx, H.sgn(q[1], 1), x, y, q[2], K.LABEL); });
         K.ring(ctx, p[0], p[1], 0.42 * g.u, C.you, 2.5); R.word(ctx, 'הבית', p[0], p[1] - 0.42 * g.u - 12, C.you, K.LABEL, true);
         K.dot(ctx, o[0], o[1], 6, '#ffffff'); hand.paint(ctx);
-        var under = Math.abs(Math.sin(a)) > 0.8 || px < 0 || py < 0 ? 1 : 0; R.word(ctx, 'הראשית', K.clamp(o[0] - 6, 34, w - 34), K.clamp(o[1] + 22, 12, h - 12), '#ffffff', K.SMALL, true);
+        /* the origin has its name under it, or on another side where one of the numbers stands there */
+        var q = K.spot(ctx, 'הראשית', K.SMALL, taken, [[-6, 22], [-6, -22], [-38, 0], [38, 0]].map(function (z) { return [K.clamp(o[0] + z[0], 34, w - 34), K.clamp(o[1] + z[1], 12, h - 12)]; })); R.word(ctx, 'הראשית', q[0], q[1], '#ffffff', K.SMALL, true);
         /* one step of the axes on the ground */
         var bx = w - 14, by = h - 13; R.word(ctx, '100 מטר', bx, by - 13, '#ffffff', K.SMALL, true, 'right'); K.line(ctx, bx - g.u, by, bx, by, '#ffffff', 2.5); K.line(ctx, bx - g.u, by - 4, bx - g.u, by + 4, '#ffffff', 2); K.line(ctx, bx, by - 4, bx, by + 4, '#ffffff', 2);
       }, 12);

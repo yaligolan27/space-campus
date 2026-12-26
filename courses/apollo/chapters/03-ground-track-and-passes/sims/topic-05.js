@@ -246,7 +246,9 @@
       }
       K.dot(ctx, ox, oy, 5, C.c); K.sat(ctx, sx, sy, C, dark);
       K.tag(ctx, 'צופה', ox - ca * 20, oy + sa * 20, C.c, 'center', w);
-      K.tag(ctx, 'לוויין', sx + ca * 24, sy - sa * 24, dark ? C.muted : C.you, 'center', w);
+      /* beside the dot, on the side of the Sun: the line to the observer goes the other way. In a small circle the two names would meet there, and this one goes to the other side of its dot */
+      var nx = Math.abs(sa) * 32, ny = ca * 20, side = Math.abs(sx - nx - ox + ny) < 44 && Math.abs(sy - ny - oy - sa * 20) < 20 ? -1 : 1;
+      K.tag(ctx, 'לוויין', sx - nx * side, sy - ny * side, dark ? C.muted : C.you, 'center', w);
       K.text(ctx, 'מבט מקרוב', lx, ly - lr - 12, C.muted, F.sm, 'center', true);
       out.set('הקרקע <b>' + (lit ? 'מוארת' : 'חשוכה') + '</b> · הלוויין <b>' + (dark ? 'בצל' : 'מואר') + '</b>' +
         (lit ? '' : ' · <span class="c-e">הצל</span> מגיע עד גובה <b>' + (sh > 20000 ? 'יותר מ-20,000' : K.fmt(sh)) + ' ק"מ</b>') +

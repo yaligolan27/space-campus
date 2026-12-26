@@ -4103,6 +4103,14 @@ window.ApolloKitLand = [
     ctx.restore();
     K.text(ctx, s, x, y, color, font || K.SMALL, a, rtl);
   };
+  /* A free place for a word that moves with the drawing: of the places [x, y, align], in the order in which they are preferred, the first one where the word
+     touches none of the boxes in `taken` ([x0, y0, x1, y1]), or the first of all when none is free. The box of the word joins `taken`, so that the next word keeps away from it too. */
+  K.spot = function (ctx, s, font, taken, places) {
+    ctx.save(); ctx.font = font || K.SMALL; ctx.direction = way(s) ? 'rtl' : 'ltr'; var tw = ctx.measureText(s).width; ctx.restore();
+    function box(p) { var a = p[2] || 'center', x0 = a === 'center' ? p[0] - tw / 2 : a === 'right' ? p[0] - tw : p[0]; return [x0 - 5, p[1] - 10, x0 + tw + 5, p[1] + 10]; }
+    var p = places.filter(function (q) { var b = box(q); return !taken.some(function (t) { return b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]; }); })[0] || places[0];
+    taken.push(box(p)); return p;
+  };
   K.dot = function (ctx, x, y, r, color) { ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore(); };
   K.ring = function (ctx, x, y, r, color, w, dash) { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 2; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.restore(); };
   K.line = function (ctx, x1, y1, x2, y2, color, w, dash) {
@@ -5492,11 +5500,13 @@ window.ApolloKitLand = [
       if (dist.value > 0) {
         ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ox, oy, 62, Math.min(a, 0), Math.max(a, 0)); ctx.stroke(); ctx.restore();
       }
+      var word = vis ? 'טווח ' + K.fmt(rng) + ' ק"מ' : 'מתחת לאופק: כדור הארץ מסתיר', x = ox + (sx - ox) * 0.62;
+      ctx.save(); ctx.font = F.sm; if (!vis) x = Math.max(x, ox + 120 + ctx.measureText(word).width / 2); ctx.restore();      // below the horizon the number of the angle stands on the same side of the line
       K.text(ctx, K.fmt(el, 1) + '°', ox + 92 * Math.cos(a / 2), oy + 92 * Math.sin(a / 2) + (vis ? -2 : 13), col, F.num);
       K.tag(ctx, 'האופק של הצופה', w - 10, oy - 13, C.c, 'right', w);
       K.tag(ctx, 'זניט', ox + 9, oy - h * 0.36 + 8, C.c, 'left', w);
       K.tag(ctx, 'צופה', ox, oy + 17, C.c, 'center', w);
-      if (dist.value >= 300) K.tag(ctx, vis ? 'טווח ' + K.fmt(rng) + ' ק"מ' : 'מתחת לאופק: כדור הארץ מסתיר', ox + (sx - ox) * 0.62, oy + (sy - oy) * 0.62 + (vis ? -15 : 16), col, 'center', w);
+      if (dist.value >= 300) K.tag(ctx, word, x, oy + (sy - oy) * 0.62 + (vis ? -15 : 16), col, 'center', w);
       K.dot(ctx, px, py, 4, C.you);
       K.sat(ctx, sx, sy, C, !vis); hand.paint(ctx);
       K.dot(ctx, ox, oy, 5, C.c);
@@ -6212,7 +6222,9 @@ window.ApolloKitLand = [
       }
       K.dot(ctx, ox, oy, 5, C.c); K.sat(ctx, sx, sy, C, dark);
       K.tag(ctx, 'צופה', ox - ca * 20, oy + sa * 20, C.c, 'center', w);
-      K.tag(ctx, 'לוויין', sx + ca * 24, sy - sa * 24, dark ? C.muted : C.you, 'center', w);
+      /* beside the dot, on the side of the Sun: the line to the observer goes the other way. In a small circle the two names would meet there, and this one goes to the other side of its dot */
+      var nx = Math.abs(sa) * 32, ny = ca * 20, side = Math.abs(sx - nx - ox + ny) < 44 && Math.abs(sy - ny - oy - sa * 20) < 20 ? -1 : 1;
+      K.tag(ctx, 'לוויין', sx - nx * side, sy - ny * side, dark ? C.muted : C.you, 'center', w);
       K.text(ctx, 'מבט מקרוב', lx, ly - lr - 12, C.muted, F.sm, 'center', true);
       out.set('הקרקע <b>' + (lit ? 'מוארת' : 'חשוכה') + '</b> · הלוויין <b>' + (dark ? 'בצל' : 'מואר') + '</b>' +
         (lit ? '' : ' · <span class="c-e">הצל</span> מגיע עד גובה <b>' + (sh > 20000 ? 'יותר מ-20,000' : K.fmt(sh)) + ' ק"מ</b>') +

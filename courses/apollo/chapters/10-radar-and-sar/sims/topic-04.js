@@ -66,8 +66,8 @@
       /* the IW swath of Sentinel-1 on the ground */
       ctx.save(); ctx.strokeStyle = C.c + 'aa'; ctx.lineWidth = 5; ctx.beginPath();
       ctx.arc(ecx, ecy, ER, -Math.PI / 2 + gAt(IW_LOOK[0]), -Math.PI / 2 + gAt(IW_LOOK[1])); ctx.stroke(); ctx.restore();
-      var iw = gp(L, (gAt(IW_LOOK[0]) + gAt(IW_LOOK[1])) / 2);
-      K.text(ctx, 'IW', iw[0] + 4, iw[1] + 16, C.c, K.NUMS);
+      var iw = gp(L, (gAt(IW_LOOK[0]) + gAt(IW_LOOK[1])) / 2), gm = gp(L, gAt(phi) / 2), gy = gm[1] + (nar ? 22 : 26);      // gm, gy: where the ground range has its name; IW goes under it when the two meet
+      K.text(ctx, 'IW', iw[0] + 4, iw[1] + 16 + (!nd && Math.abs(gm[0] - iw[0] - 4) < 48 && Math.abs(gy - iw[1] - 16) < 16 ? 22 : 0), C.c, K.NUMS);
       /* rings of equal slant range, every 50 km, where they cut the ground */
       var Rs = K.RE + S1.h, S, g, p, ang, dl;
       for (S = 700; S <= 1250; S += 50) {
@@ -96,21 +96,21 @@
         ctx.save(); ctx.strokeStyle = C.d; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.arc(L.cx, L.ys, geo.slant * k, Math.atan2(ph[1] - L.ys, ph[0] - L.cx) - 0.05, Math.atan2(pl[1] - L.ys, pl[0] - L.cx) + 0.05); ctx.stroke(); ctx.restore();
         K.line(ctx, L.cx, L.ys, ph[0], ph[1], C.you, 1.6); K.line(ctx, L.cx, L.ys, pl[0], pl[1], C.you, 1.6);
         K.dot(ctx, pl[0], pl[1], 5, C.c); K.dot(ctx, ph[0], ph[1], 5, C.b);
-        K.tag(ctx, 'אותו טווח', L.cx, L.ys + geo.slant * k + 16, C.d, K.SMALL, 'center', true);
+        K.tag(ctx, 'אותו טווח', L.cx, K.clamp(L.ys + geo.slant * k + 16, gn[1] + (nar ? 16 : 34), h - 12), C.d, K.SMALL, 'center', true);
       } else {
         /* slant range, ground range, look angle, incidence angle */
         K.line(ctx, L.cx, L.ys, ph[0], ph[1], C.you, 2);
         var mx = (L.cx + ph[0]) / 2, my = (L.ys + ph[1]) / 2;
         K.tag(ctx, 'טווח משופע', mx + (nar ? 6 : 14), my - 8, C.you, K.SMALL, 'left', true);
         ctx.save(); ctx.strokeStyle = C.b; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(ecx, ecy, ER - 7, -Math.PI / 2, -Math.PI / 2 + gh); ctx.stroke(); ctx.restore();
-        if (gh > 0.01) { var gm = gp(L, gh / 2); K.text(ctx, 'טווח קרקע', gm[0], gm[1] + (nar ? 22 : 26), C.b, K.SMALL, 'center', true); }
+        if (gh > 0.01) K.text(ctx, 'טווח קרקע', gm[0], gy, C.b, K.SMALL, 'center', true);
         if (phi > 2) {
           ctx.save(); ctx.strokeStyle = C.text; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(L.cx, L.ys, 40, Math.PI / 2 - phi * D2R, Math.PI / 2); ctx.stroke(); ctx.restore();
           K.text(ctx, 'זווית מבט', L.cx - 8, L.ys + 30, C.text, K.SMALL, 'right', true);
           var up = Math.atan2(-Math.cos(gh), Math.sin(gh)), back = Math.atan2(L.ys - ph[1], L.cx - ph[0]);
           K.line(ctx, ph[0], ph[1], ph[0] + 34 * Math.cos(up), ph[1] + 34 * Math.sin(up), C.muted, 1, [3, 3]);
           ctx.save(); ctx.strokeStyle = C.text; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(ph[0], ph[1], 26, back, up); ctx.stroke(); ctx.restore();
-          K.text(ctx, 'זווית פגיעה', ph[0] + 10, ph[1] - 40, C.text, K.SMALL, 'left', true);
+          if (ph[0] + 82 < w) K.text(ctx, 'זווית פגיעה', ph[0] + 10, ph[1] - 40, C.text, K.SMALL, 'left', true); else K.text(ctx, 'זווית פגיעה', w - 4, ph[1] - 46, C.text, K.SMALL, 'right', true);
         }
       }
       sat(ctx, L.cx, L.ys, C.text, nar ? 0.8 : 1);

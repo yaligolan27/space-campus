@@ -4026,9 +4026,15 @@ window.Campus = (function () {
       arrow(ctx, o[0], o[1], pa[0], pa[1], C.a, 3.5);
       arrow(ctx, o[0], o[1], pc[0], pc[1], C.c, 4.5);
       dot(ctx, pa[0], pa[1], 5, C.a); dot(ctx, pb[0], pb[1], 5, C.b);
-      text(ctx, 'a', pa[0] - 14, pa[1] - 4, C.a, SYM); text(ctx, 'b', pb[0] + 14, pb[1] - 10, C.b, SYM);
-      text(ctx, sub ? 'a − b' : 'a + b', pc[0] + 30, pc[1] - 10, C.c, SYM);
-      text(ctx, sub ? '−b' : 'b', (pa[0] + pc[0]) / 2 + 16, (pa[1] + pc[1]) / 2 - 12, C.b + 'cc', SYM);
+      /* every arrow has its name beside its middle, on the side that the triangle does not take; when the three lie on one line the sum is named on one side of it and the two on the other */
+      function name(s, p, q, third, turn, color) {
+        var dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy); if (l < 8) return;
+        var nx = -dy / l, ny = dx / l, side = (third[0] - p[0]) * nx + (third[1] - p[1]) * ny; side = Math.abs(side) > 10 ? (side > 0 ? -1 : 1) : turn;
+        text(ctx, s, (p[0] + q[0]) / 2 + nx * side * (14 + s.length * 3 * Math.abs(nx)), (p[1] + q[1]) / 2 + ny * side * 16, color, SYM);
+      }
+      var on = a[0] * b[0] + a[1] * b[1] < 0 ? -1 : 1;                           // b points back along a: its own side turns with it
+      name('a', o, pa, pc, 1, C.a); name('b', o, pb, pa, on, C.b); name(sub ? '−b' : 'b', pa, pc, o, sub ? -on : on, C.b + 'cc');
+      name(sub ? 'a − b' : 'a + b', o, pc, pa, a[0] * c[0] + a[1] * c[1] < 0 ? 1 : -1, C.c);
       hand.paint(ctx);
       var la = Math.hypot(a[0], a[1]), lb = Math.hypot(b[0], b[1]), lc = Math.hypot(c[0], c[1]);
       var ang = lc > 0 ? Math.atan2(c[0], c[1]) * 180 / Math.PI : 0;
@@ -4080,7 +4086,7 @@ window.Campus = (function () {
     api.scrub(cv, yaw, { per: 0.6, wrap: [-180, 180], hint: 'גררו לסיבוב המבט' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, S = Math.min(w, h) * 0.33;
-      var view = { yaw: yaw.value * Math.PI / 180, pitch: 0.5, scale: S, cx: w / 2, cy: h * 0.64 }, i, p, q;
+      var view = { yaw: yaw.value * Math.PI / 180, pitch: 0.5, scale: S, cx: w / 2, cy: h * 0.5 }, i, p, q;
       ctx.clearRect(0, 0, w, h);
       function ring(front) {
         ctx.beginPath(); var pen = false;
@@ -4108,14 +4114,14 @@ window.Campus = (function () {
      5. Velocity = displacement / time. Shrink the time window and the average becomes the instantaneous velocity.
      ===================================================================================== */
   function orbitScene(cv, C) {
-    var w = cv.w, h = cv.h, cx = w / 2, cy = h * 0.54, Ro = Math.min(w, h) * 0.36, Re = Ro / 1.32;   // drawn orbit radius is exaggerated
+    var w = cv.w, h = cv.h, cx = w / 2, cy = h * 0.5, Ro = Math.min(w, h) * 0.36, Re = Ro / 1.32;   // drawn orbit radius is exaggerated
     cv.ctx.clearRect(0, 0, w, h); earth(cv.ctx, cx, cy, Re, C);
     cv.ctx.save(); cv.ctx.strokeStyle = C.muted + '88'; cv.ctx.lineWidth = 1.5; cv.ctx.setLineDash([4, 5]); cv.ctx.beginPath(); cv.ctx.arc(cx, cy, Ro, 0, 7); cv.ctx.stroke(); cv.ctx.restore();
     return { cx: cx, cy: cy, Ro: Ro, at: function (th) { return [cx + Ro * Math.sin(th), cy - Ro * Math.cos(th)]; }, tan: function (th) { return [Math.cos(th), Math.sin(th)]; } };
   }
   /* The second point on the orbit is a handle: dragging it along the circle sets the time window (slider sl, in minutes). */
   function arcHandle(api, cv, sl, th0, lo, hi, hint) {
-    function geo() { var w = cv.w, h = cv.h; return { cx: w / 2, cy: h * 0.54, Ro: Math.min(w, h) * 0.36 }; }
+    function geo() { var w = cv.w, h = cv.h; return { cx: w / 2, cy: h * 0.5, Ro: Math.min(w, h) * 0.36 }; }
     return api.grab(cv, [{
       at: function () { var g = geo(), th = th0() + 2 * Math.PI * sl.value * 60 / T_ISS; return [g.cx + g.Ro * Math.sin(th), g.cy - g.Ro * Math.cos(th)]; },
       set: function (x, y) {
@@ -4161,20 +4167,23 @@ window.Campus = (function () {
     api.onState(function (s) { if (s.dt != null) dt.set(s.dt); });
     var hand = arcHandle(api, cv, dt, function () { return th0; }, 1, 20, 'גררו את הנקודה השנייה');
     function draw() {
-      var ctx = cv.ctx, g = orbitScene(cv, C), th = 2 * Math.PI * dt.value * 60 / T_ISS, L = Math.min(64, cv.h * 0.26);
+      var ctx = cv.ctx, g = orbitScene(cv, C), th = 2 * Math.PI * dt.value * 60 / T_ISS, L = Math.min(64, cv.h * 0.26, Math.sqrt(Math.pow(cv.h / 2 - 8, 2) - g.Ro * g.Ro) - 14);   // the name at the end of the arrow stays on the sheet all around
       var p1 = g.at(th0), p2 = g.at(th0 + th), t1 = g.tan(th0), t2 = g.tan(th0 + th), pm = g.at(th0 + th / 2);
       arrow(ctx, p1[0], p1[1], p1[0] + t1[0] * L, p1[1] + t1[1] * L, C.b, 3.5);
       arrow(ctx, p2[0], p2[1], p2[0] + t2[0] * L, p2[1] + t2[1] * L, C.b + 'aa', 3.5);
       dot(ctx, p1[0], p1[1], 6, C.you); dot(ctx, p2[0], p2[1], 5, C.you + '88');
       /* a short window: the two arrows almost meet, and the first one has its name beside it */
-      var near = th < 0.3; text(ctx, 'v₁', p1[0] + t1[0] * (near ? L * 0.5 : L + 14) + (near ? t1[1] * 16 : 0), p1[1] + t1[1] * (near ? L * 0.5 : L + 14) - (near ? t1[0] * 16 : 0), C.b, SYM); text(ctx, 'v₂', p2[0] + t2[0] * (L + 14), p2[1] + t2[1] * (L + 14), C.b, SYM);
+      var near = th < 0.3, n1 = [p1[0] + t1[0] * (near ? L * 0.5 : L + 14) + (near ? t1[1] * 16 : 0), p1[1] + t1[1] * (near ? L * 0.5 : L + 14) - (near ? t1[0] * 16 : 0)], n2 = [p2[0] + t2[0] * (L + 14), p2[1] + t2[1] * (L + 14)];
+      text(ctx, 'v₁', n1[0], n1[1], C.b, SYM); text(ctx, 'v₂', n2[0], n2[1], C.b, SYM);
       /* inset: the two velocities tail to tail, and their difference */
       var ix = Math.min(cv.w - 96, g.cx + g.Ro + 96), iy = 74, ia = [ix + t1[0] * L, iy + t1[1] * L], ib = [ix + t2[0] * L, iy + t2[1] * L];
       if (cv.w < 520) { ix = cv.w - 84; }
       ia = [ix + t1[0] * L, iy + t1[1] * L]; ib = [ix + t2[0] * L, iy + t2[1] * L];
       ctx.save(); ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(ix, iy, L + 8, 0, 7); ctx.stroke(); ctx.restore();
       arrow(ctx, ix, iy, ia[0], ia[1], C.b, 3); arrow(ctx, ix, iy, ib[0], ib[1], C.b + 'aa', 3); arrow(ctx, ia[0], ia[1], ib[0], ib[1], C.d, 3.5);
-      text(ctx, 'Δv', (ia[0] + ib[0]) / 2 + 16, (ia[1] + ib[1]) / 2 - 10, C.d, SYM);
+      /* its name goes to the other side while the name of one of the two flies past */
+      var mx = (ia[0] + ib[0]) / 2, my = (ia[1] + ib[1]) / 2, side = [n1, n2].some(function (n) { return Math.abs(mx + 16 - n[0]) < 30 && Math.abs(my - 10 - n[1]) < 22; }) ? -1 : 1;
+      text(ctx, 'Δv', mx + 16 * side, my - 10 * side, C.d, SYM);
       /* average acceleration over the window, drawn at the middle of the arc */
       var dv = 2 * V_ISS * Math.sin(th / 2), a = dv / (dt.value * 60) * 1000;        // m/s^2
       var ux = g.cx - pm[0], uy = g.cy - pm[1], ul = Math.hypot(ux, uy), La = 56 * a / 8.64;

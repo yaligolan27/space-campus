@@ -4272,6 +4272,14 @@ window.ApolloKitLand = [
     ctx.restore();
     K.text(ctx, s, x, y, color, font || K.SMALL, a, rtl);
   };
+  /* A free place for a word that moves with the drawing: of the places [x, y, align], in the order in which they are preferred, the first one where the word
+     touches none of the boxes in `taken` ([x0, y0, x1, y1]), or the first of all when none is free. The box of the word joins `taken`, so that the next word keeps away from it too. */
+  K.spot = function (ctx, s, font, taken, places) {
+    ctx.save(); ctx.font = font || K.SMALL; ctx.direction = way(s) ? 'rtl' : 'ltr'; var tw = ctx.measureText(s).width; ctx.restore();
+    function box(p) { var a = p[2] || 'center', x0 = a === 'center' ? p[0] - tw / 2 : a === 'right' ? p[0] - tw : p[0]; return [x0 - 5, p[1] - 10, x0 + tw + 5, p[1] + 10]; }
+    var p = places.filter(function (q) { var b = box(q); return !taken.some(function (t) { return b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]; }); })[0] || places[0];
+    taken.push(box(p)); return p;
+  };
   K.dot = function (ctx, x, y, r, color) { ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore(); };
   K.ring = function (ctx, x, y, r, color, w, dash) { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 2; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.restore(); };
   K.line = function (ctx, x1, y1, x2, y2, color, w, dash) {
@@ -6806,8 +6814,10 @@ window.ApolloKitLand = [
       L.pill(ctx, on ? u < 0.03 ? 'התריסים סגורים' : u > 0.97 ? 'התריסים פתוחים לגמרי' : 'פתוחים ' + K.fmt(u * 100, 0) + '%' : 'מקרן גלוי', A.x + A.w / 2, A.y + 18, C.text, { 'in': A });
       var P = L.graph(ctx, { x: R.x + 4, y: R.y + (sm ? 2 : 30), w: R.w - 12, h: sm ? R.h - 4 : R.h * 0.66 }, { x: [40, 200], y: [-70, 60], xt: [50, 100, 150, 200], yt: [-60, -30, 0, 30, 60], fy: H.deg, xn: sm ? null : 'חום מבפנים, ואט', yn: sm ? null : 'הטמפרטורה בלוויין', pad: [46, sm ? 8 : 26, 10, sm ? 22 : 36] }, C);
       ctx.save(); ctx.fillStyle = 'rgba(124,207,155,0.17)'; ctx.fillRect(P.x0, P.Y(30), P.x1 - P.x0, P.Y(10) - P.Y(30)); ctx.restore();
-      [[true, 'עם תריסים'], [false, 'בלי תריסים']].forEach(function (c) { var f = function (v) { return solve(v, c[0]); }; L.curve(ctx, L.trace(P, f, 40, 200, 40), c[0] === on ? '#fff' : 'rgba(255,255,255,0.3)', c[0] === on ? 3 : 1.6, c[0] === on ? null : [5, 5]); K.text(ctx, c[1], P.X(c[0] ? 58 : 82), P.Y(f(c[0] ? 58 : 82)) + (c[0] ? -14 : 16), c[0] === on ? '#fff' : C.muted, K.SMALL, 'center', true); });
-      K.dot(ctx, P.X(q.value), P.Y(T), 7, H.col(T)); K.ring(ctx, P.X(q.value), P.Y(T), 7, '#fff', 1.5); L.pill(ctx, H.deg(T), P.X(q.value), P.Y(T) - 20, H.col(T), { font: K.LABEL, 'in': { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 } });
+      var names = []; [[true, 'עם תריסים'], [false, 'בלי תריסים']].forEach(function (c) { var f = function (v) { return solve(v, c[0]); }; L.curve(ctx, L.trace(P, f, 40, 200, 40), c[0] === on ? '#fff' : 'rgba(255,255,255,0.3)', c[0] === on ? 3 : 1.6, c[0] === on ? null : [5, 5]); names.push([c, f]); });
+      K.dot(ctx, P.X(q.value), P.Y(T), 7, H.col(T)); K.ring(ctx, P.X(q.value), P.Y(T), 7, '#fff', 1.5); var b = L.pill(ctx, H.deg(T), P.X(q.value), P.Y(T) - 20, H.col(T), { font: K.LABEL, 'in': { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 } }), taken = [[b[0] - 3, b[1] - 2, b[0] + b[2] + 3, P.Y(T) + 9]];
+      /* the names of the two lines, above the one and under the other, where the point and its temperature are not */
+      names.forEach(function (n) { var c = n[0], at = K.spot(ctx, c[1], K.SMALL, taken, (c[0] ? [58, 92, 126] : [82, 120, 150]).map(function (v) { return [P.X(v), P.Y(n[1](v)) + (c[0] ? -14 : 16)]; })); K.text(ctx, c[1], at[0], at[1], c[0] === on ? '#fff' : C.muted, K.SMALL, 'center', true); });
       if (!sm) { var y = R.y + R.h * 0.86, X = R.x + R.w - 18; K.text(ctx, 'המקרן פולט ' + K.fmt(w, 0) + ' ואט', X, y, C.muted, K.SMALL, 'right', true); }
       say((on ? 'עם תריסים' : 'בלי תריסים') + ' ו-' + K.fmt(q.value, 0) + ' ואט בפנים, הלוויין מתייצב על <b>' + H.say(T) + '</b>' + (on ? ', והתריסים פתוחים ב-<b>' + K.fmt(u * 100, 0) + '%</b>.' : '.'));
     });

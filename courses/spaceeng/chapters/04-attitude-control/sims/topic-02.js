@@ -225,10 +225,12 @@
       ctx.save(); ctx.globalAlpha = power; L.ring3(ctx, c, [0, 0, 0], Y, 0.9, 0, 360, 'rgba(238,242,248,0.85)', 1.6); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(5,9,18,0.85)'; [[a, C.d], [b, '#eef2f8']].forEach(function (e) { ctx.fillStyle = e[1]; ctx.beginPath(); ctx.moveTo(e[0][0], e[0][1]); ctx.lineTo(o[0] + w * Math.cos(f), o[1] + w * Math.sin(f)); ctx.lineTo(o[0] - w * Math.cos(f), o[1] - w * Math.sin(f)); ctx.closePath(); ctx.fill(); ctx.stroke(); }); ctx.restore();
     }
 
-    /* the near end is pulled a little more than the far one: two arrows beside the body */
+    function high(x) { return K.fmt(x < 1000 ? Math.round(x / 10) * 10 : Math.round(x / 100) * 100) + ' ק"מ'; }
+    /* the near end is pulled a little more than the far one: two arrows beside the body. Their words keep away from the height that is written beside the ruler */
     function pull(ctx, c, A, power) {
-      ctx.globalAlpha = power; [[-0.62, 0.42, 'נמשך פחות'], [0.42, 1.15, 'נמשך יותר']].forEach(function (a) {
-        var p = S.add([0, 0, a[0]], c.r, -0.86), e = S.arrow(ctx, c, p, S.add(p, [0, 0, a[1]]), C.e, 3.5), o = c.at(p); if (o && o[0] - 26 - L.wide(ctx, a[2], K.SMALL) > A.x + 58) L.pill(ctx, a[2], o[0] - 10, (o[1] + e[1]) / 2 + (a[0] < 0 ? -10 : 6), C.e, { align: 'right', h: 20, 'in': A });
+      var y = yOf(A, now), taken = [[A.x, y - 14, A.x + 60 + L.wide(ctx, high(now), K.SMALL), y + 14]]; ctx.globalAlpha = power; [[-0.62, 0.42, 'נמשך פחות'], [0.42, 1.15, 'נמשך יותר']].forEach(function (a) {
+        var p = S.add([0, 0, a[0]], c.r, -0.86), e = S.arrow(ctx, c, p, S.add(p, [0, 0, a[1]]), C.e, 3.5), o = c.at(p); if (!o || o[0] - 26 - L.wide(ctx, a[2], K.SMALL) <= A.x + 58) return;
+        var m = (o[1] + e[1]) / 2 + (a[0] < 0 ? -10 : 6), at = K.spot(ctx, a[2], K.SMALL, taken, [0, -14, 14, -26, 26].map(function (d) { return [o[0] - 18, m + d, 'right']; })); L.pill(ctx, a[2], at[0] + 8, at[1], C.e, { align: 'right', h: 20, 'in': A });
       }); ctx.globalAlpha = 1;
     }
 
@@ -269,7 +271,7 @@
       var u = ruler(A), dy = (u.y1 - u.y0) / CELLS, yh = yOf(A, x); L.round(ctx, u.x - 3, u.y1, 6, u.y0 - u.y1, 3, 'rgba(255,255,255,0.2)');
       for (k = 0; k < CELLS; k++) if (seen[k]) L.rect(ctx, u.x - 3, u.y0 + dy * (k + 1), 6, -dy + 0.5, col(first(LOW * Math.pow(HIGH / LOW, (k + 0.5) / CELLS))));
       [200, 700, 2000, 10000, 36000].forEach(function (v) { var y = yOf(A, v); if (Math.abs(y - yh) < 19) return; K.text(ctx, K.fmt(v), u.x + 9, y, 'rgba(232,238,248,0.72)', K.NUMS, 'left'); });
-      L.pill(ctx, K.fmt(x < 1000 ? Math.round(x / 10) * 10 : Math.round(x / 100) * 100) + ' ק"מ', u.x + 16, yh, C.text, { align: 'left', 'in': A }); K.dot(ctx, u.x, yh, 6.5, C.text); grab.paint(ctx, C.text);
+      L.pill(ctx, high(x), u.x + 16, yh, C.text, { align: 'left', 'in': A }); K.dot(ctx, u.x, yh, 6.5, C.text); grab.paint(ctx, C.text);
 
       /* the four, the strongest on top */
       var list = Object.keys(N).sort(function (a, b) { return L.DIST[b](x) - L.DIST[a](x); }), top = turned(list[0], x), low = R.h < 190, s = Math.min(R.h > 380 ? 58 : 44, (R.h - (low ? 30 : 44)) / 4), m = R.w > 260 ? 16 : 10, x0 = R.x + m, w = R.w - 2 * m, y0 = R.y + (R.h - 4 * s - 14) / 2 + 30;

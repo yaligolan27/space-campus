@@ -294,7 +294,8 @@
       for (k = 0; k < cut.length - 1; k++) { var mid = (cut[k] + cut[k + 1]) / 2, base = 0; LOADS.forEach(function (L, i) { if (!on(i, mid)) return; H.col(ctx, P.X(cut[k]), P.X(cut[k + 1]), P.Y(base + L[1]), P.Y(base), C[L[3]] + 'cc'); base += L[1]; }); peak = Math.max(peak, base); }
       H.frame(ctx, o, C); o.yt = [0, 100, 200, 300, 400, 500]; H.ticks(ctx, o, C, null, function (v) { return K.fmt(v); });
       K.text(ctx, 'ואט', o.x0 - 8, o.y0 - 9, C.muted, K.SMALL, 'right', true);
-      K.line(ctx, o.x0, P.Y(avg), o.x1, P.Y(avg), C.text, 2, [7, 5]); K.tag(ctx, 'ממוצע ' + K.fmt(avg) + ' ואט', o.x0 + 8, P.Y(avg) - 14, C.text, K.SMALL, 'left', true);
+      var mean = 'ממוצע ' + K.fmt(avg) + ' ואט', taken = []; K.spot(ctx, mean, K.SMALL, taken, [[o.x0 + 8, P.Y(avg) - 14, 'left']]);
+      K.line(ctx, o.x0, P.Y(avg), o.x1, P.Y(avg), C.text, 2, [7, 5]); K.tag(ctx, mean, o.x0 + 8, P.Y(avg) - 14, C.text, K.SMALL, 'left', true);
 
       /* the devices: lit while they work */
       var cells = [], y = o.y1 + 10, p = 262 * o.big, z = 44 * o.big, c = H.stage(cv, w / 2, h / 2, p), i = 0;
@@ -311,7 +312,7 @@
       /* this moment */
       var X = P.X(u), now = total(u), Y = P.Y(now);
       K.line(ctx, X, o.y0 + 24, X, o.y1, C.text + '88', 1.4, [3, 4]); K.dot(ctx, X, Y, 9, C.text + '33'); K.dot(ctx, X, Y, 5, C.text); hand.paint(ctx, C.you);
-      K.tag(ctx, 'עכשיו ' + K.fmt(now) + ' ואט', K.clamp(X, o.x0 + 48, o.x1 - 48), Y - 22, C.you, K.SMALL, 'center', true);
+      var word = 'עכשיו ' + K.fmt(now) + ' ואט', x = K.clamp(X, o.x0 + 48, o.x1 - 48), at = K.spot(ctx, word, K.SMALL, taken, [[x, Y - 22], [x, P.Y(avg) - 36], [x, Y + 22]]); K.tag(ctx, word, at[0], at[1], C.you, K.SMALL, 'center', true);
       out.set('ממוצע: <b>' + K.fmt(avg) + ' ואט</b>. עם מרווח של 20%: <b>' + K.fmt(avg * 1.2) + ' ואט</b>. הרגע העמוס ביותר: ' + K.fmt(peak) + ' ואט. אנרגיה בהקפה אחת: ' + K.fmt(avg * SAT.T / 60) + ' ואט-שעה.');
     });
   });
