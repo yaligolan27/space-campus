@@ -62,8 +62,10 @@
   function saveCohort() { try { localStorage.setItem(LS_COHORT, S.cohort); } catch (e) { /* private mode */ } }
   function cached(name, fn) { if (!S.data[name]) { S.at[name] = Date.now(); S.data[name] = fn().catch(function (e) { delete S.data[name]; throw e; }); } return S.data[name]; }
   function drop(re) { Object.keys(S.data).forEach(function (k) { if (re.test(k)) delete S.data[k]; }); }
-  /* the two weeks on the attendance screen end today, also when the day changes while the page is open, until the arrows choose others */
-  function till() { return S.to || S.home.today; }
+  /* the two weeks on the attendance screen end today (a course that is over: on its last day), also when the day changes while the page
+     is open, until the arrows choose others */
+  function last() { var e = (C() || {}).ends_on, t = S.home.today; return e && e < t ? e : t; }
+  function till() { return S.to || last(); }
   function askAtt() { return A.rpc('staff_attendance', { p_cohort: S.cohort, p_from: App.addDays(till(), -13), p_to: till() }); }
   var load = {
     roster: function () { return cached('roster', function () { return A.rpc('staff_roster', { p_cohort: S.cohort }); }); },
@@ -91,13 +93,24 @@
       paintTabs(false);
     });
   }
-  function cmdSelect(list, cur, none) {
-    return h('select', { class: 'in', 'aria-label': 'מפקד/ת אישי/ת' }, [h('option', { value: '' }, none)].concat((list || []).map(function (c) {
+  function cmdSelect(list, cur, none, of) {
+    return h('select', { class: 'in', 'aria-label': 'מפקד/ת אישי/ת' + (of ? ' של ' + of : '') }, [h('option', { value: '' }, none)].concat((list || []).map(function (c) {
       return h('option', { value: c.user_id, selected: c.user_id === cur }, c.name || 'ללא שם');
     })));
   }
-  function stateText(a) {
-    return { off: 'סימון הנוכחות כבוי במחזור', not_course_day: 'היום לא יום קורס', before: 'הסימון נפתח ב-' + a.from, open: 'הסימון פתוח עד ' + a.until,
+  /* the same choice as a filter, on the lists of trainees and of attendance: everyone, those who have no commander yet, the people of one */
+  function cmdFilter(list, on) {
+    var sel = cmdSelect(list, S.fCmd, 'כל המפקדים');
+    sel.insertBefore(h('option', { value: '-', selected: S.fCmd === '-' }, 'בלי מפקד/ת'), sel.children[1] || null);
+    sel.addEventListener('change', function () { S.fCmd = sel.value; on(); });
+    return sel;
+  }
+  function inFilter(x) { return !S.fCmd || (S.fCmd === '-' ? !x.commander_id : x.commander_id === S.fCmd); }
+  /* the day on which the course opens, in words, while it is still ahead: until then no day of the course has passed */
+  function ahead(c, today) { return c.starts_on && c.starts_on > today ? 'הקורס נפתח ב' + App.fmtDay(c.starts_on, true) : ''; }
+  function stateText(c, today) {
+    var a = c.attendance;
+    return { off: 'סימון הנוכחות כבוי במחזור', not_course_day: ahead(c, today) || 'היום לא יום קורס', before: 'הסימון נפתח ב-' + a.from, open: 'הסימון פתוח עד ' + a.until,
       late: 'סימון באיחור עד ' + a.late_until, closed: 'חלון הסימון של היום נסגר' }[a.state] || '';
   }
   /* One rule for every list and card here: an answer is shown only while its field is on the form. What a form stopped
@@ -261,7 +274,10 @@
   }, 30000);
 
   /* ================= היום ================= */
+  /* how many have no commander yet, when that is more than a few: then it is said once, with the list where they are given one */
+  function alone(R) { var n = senior() ? R.trainees.filter(function (t) { return !t.commander_id; }).length : 0; return n > 3 ? n : 0; }
   function insights(R, c) {
+    var many = alone(R), young = c.starts_on && App.addDays(c.starts_on, 7) > R.today;      /* in the first week nobody is behind yet */
     var out = [], today = R.today, a = c.attendance, req = ((S.me.forms || {}).enroll || []).filter(function (d) { return d.required; });
     R.trainees.forEach(function (t) {
       var add = function (sev, text) { out.push({ sev: sev, t: t, text: text }); }, s = t.summary, att = t.att || {}, ans = asked('enroll', t.answers);
@@ -270,9 +286,9 @@
       if (att.absent >= 2) add(att.absent >= 4 ? 2 : 1, att.absent + ' חיסורים ב-30 הימים האחרונים');
       if (att.late >= 3) add(1, att.late + ' איחורים ב-30 הימים האחרונים');
       (t.exams || []).forEach(function (x) { if (!x.passed) add(1, 'מבחן תרגול שעוד לא עבר: ' + examTitle(x.exam_id) + ' (' + App.pct(x.best) + ')'); });
-      if (!s && !t.last_sync) add(0, 'עוד אין לימוד בקורס הדיגיטלי מהחשבון הזה');
-      else if (s && (!s.last || s.last < App.addDays(today, -7))) add(1, s.last ? 'אין לימוד בקורס הדיגיטלי מאז ' + App.fmtDay(s.last) : 'אין עדיין זמן לימוד רשום');
-      if (senior() && !t.commander_id) add(0, 'בלי מפקד/ת אישי/ת');
+      if (!young && !s && !t.last_sync) add(0, 'עוד אין לימוד בקורס הדיגיטלי מהחשבון הזה');
+      else if (!young && s && (!s.last || s.last < App.addDays(today, -7))) add(1, s.last ? 'אין לימוד בקורס הדיגיטלי מאז ' + App.fmtDay(s.last) : 'אין עדיין זמן לימוד רשום');
+      if (senior() && !many && !t.commander_id) add(0, 'בלי מפקד/ת אישי/ת');
       if (req.some(function (d) { return ans[d.key] == null || ans[d.key] === ''; })) add(0, 'חסרים פרטים בטופס הבקשה');
       if (a.on && !t.location_consent) add(0, 'אין אישור לבדיקת מיקום, ולכן הנוכחות בסימון ידני');
     });
@@ -291,20 +307,34 @@
   function tile(big, label, small, kind, href) {
     return h(href ? 'a' : 'div', { class: 'card tile' + (kind ? ' ' + kind : ''), href: href, style: href ? 'text-decoration:none' : null }, [h('b', {}, big), h('span', {}, label), small ? h('small', {}, small) : null]);
   }
+  /* before the course opens an admin sees what is still to be set, each with the way to its place. A row goes away once it is done,
+     and the whole panel on the first day of the course */
+  function toSet(c, R) {
+    if (!admin() || (c.starts_on && c.starts_on <= R.today)) return null;
+    var a = c.attendance, left = [
+      c.starts_on ? null : ['settings', 'תאריך הפתיחה', 'מהיום הזה נספרים ימי הקורס והנוכחות.'],
+      R.commanders.length ? null : ['team', 'מפקדים אישיים', 'מצרפים אותם לסגל לפי כתובת המייל, ואז אפשר להצמיד להם חניכים.'],
+      a.on ? null : ['settings', 'סימון הנוכחות', 'עכשיו הוא כבוי. כשהוא דולק, כל חניך/ה מסמן/ת "אני כאן" בטלפון.'],
+      !a.on || a.area_set ? null : ['settings', 'אזור הבסיס', 'סימון בטלפון מתקבל רק מתוך האזור הזה.']
+    ].filter(Boolean);
+    return left.length ? panel('לפני שהקורס נפתח', [h('div', { class: 'ins to-set' }, left.map(function (x) {
+      return h('a', { class: 'row', href: L(x[0]) }, [h('span', { class: 'ins-i s1', 'aria-hidden': 'true' }), h('span', { class: 'row-t' }, [h('b', {}, x[1]), h('small', {}, x[2])]), h('span', { class: 'row-go', 'aria-hidden': 'true' }, '←')]);
+    }))], 'מה שעוד לא נקבע במחזור הזה.') : null;
+  }
   VIEWS.today = function () {
     return load.roster().then(function (R) {
       var c = C(), a = c.attendance, T = R.trainees, box = h('div'), m = { present: 0, late: 0, absent: 0, excused: 0 }, un = 0;
       T.forEach(function (t) { if (t.today) m[t.today.status]++; else un++; });
       var reads = T.filter(function (t) { return t.summary; }).map(function (t) { return +t.summary.read || 0; });
       var bests = []; T.forEach(function (t) { (t.exams || []).forEach(function (x) { bests.push(+x.best || 0); }); });
-      var mine = c.role === 'commander';
+      var mine = c.role === 'commander', set = toSet(c, R);
 
-      box.appendChild(h('p', { class: 'st-line' }, [h('b', {}, App.fmtDay(R.today, true)), chip(stateText(a), a.state === 'open' ? 'ok' : a.state === 'late' ? 'warn' : ''),
-        a.on && !a.area_set ? chip('אזור הבסיס עוד לא הוגדר', 'bad') : null,
-        a.on && !a.area_set && admin() ? h('a', { href: L('settings') }, 'להגדרה') : null]));
+      box.appendChild(h('p', { class: 'st-line' }, [h('b', {}, App.fmtDay(R.today, true)), set && !a.on ? null : chip(stateText(c, R.today), a.state === 'open' ? 'ok' : a.state === 'late' ? 'warn' : ''),
+        a.on && !a.area_set && !set ? chip('אזור הבסיס עוד לא הוגדר', 'bad') : null,
+        a.on && !a.area_set && !set && admin() ? h('a', { href: L('settings') }, 'להגדרה') : null]));
 
       var tiles = h('div', { class: 'tiles' }, [tile(T.length, mine ? 'החניכים שלי' : 'חניכים במחזור', null, '', L('trainees'))]);
-      if (a.on || m.present + m.late + m.absent + m.excused > 0) {
+      if ((a.on && a.state !== 'not_course_day') || m.present + m.late + m.absent + m.excused > 0) {      /* on a day without a course nobody is missing */
         tiles.appendChild(tile(m.present + m.late, 'נוכחים היום', m.late ? m.late + ' מהם באיחור' : null, 'ok', L('attendance')));
         tiles.appendChild(tile(m.absent, 'חיסורים היום', m.excused ? 'ועוד ' + m.excused + ' מוצדקים' : null, m.absent ? 'bad' : '', L('attendance')));
         tiles.appendChild(tile(un, 'עוד לא סומנו', null, un && a.state === 'closed' ? 'warn' : '', L('attendance')));
@@ -312,20 +342,23 @@
       if (senior()) tiles.appendChild(tile(c.requested, 'בקשות ממתינות', c.accepting ? null : 'המחזור סגור לבקשות', c.requested ? 'warn' : '', L('requests')));
       tiles.appendChild(tile(reads.length ? App.pct(avg(reads)) + '%' : '–', 'קריאה ממוצעת', reads.length ? 'לפי ' + reads.length + ' חניכים שסנכרנו' : 'עוד אין נתונים'));
       box.appendChild(tiles);
+      if (set) box.appendChild(set);
       if (!T.length) {
         box.appendChild(h('div', { class: 'empty' }, mine ? 'עוד לא הוצמדו אליך חניכים. מפקדת הקורס מצמידה חניכים למפקדים האישיים.' : ['עוד אין חניכים מאושרים במחזור. בקשות הצטרפות מופיעות בלשונית ', h('a', { href: L('requests') }, 'בקשות'), '.']));
         return box;
       }
 
       /* what needs attention: one row per trainee (the most urgent first), with everything that needs attention in it */
-      var ins = byTrainee(insights(R, c)), list = h('div', { class: 'ins' });
+      var ins = byTrainee(insights(R, c)), list = h('div', { class: 'ins' }), lone = alone(R);
       function paint() {
         App.clear(list);
+        if (lone) list.appendChild(h('a', { class: 'row', href: L(R.commanders.length ? 'trainees' : 'team'), onclick: function () { if (R.commanders.length) { S.fCmd = '-'; S.q = ''; } } }, [h('span', { class: 'ins-i s1', 'aria-hidden': 'true' }),
+          h('span', { class: 'row-t' }, [h('b', {}, lone + ' חניכים עוד בלי מפקד/ת'), h('small', {}, R.commanders.length ? 'בוחרים מפקד/ת לכל אחד, ברשימה אחת' : 'קודם מצרפים מפקדים לסגל הקורס')]), h('span', { class: 'row-go', 'aria-hidden': 'true' }, '←')]));
         (S.more ? ins : ins.slice(0, 10)).forEach(function (i) {
           list.appendChild(h('a', { class: 'row', href: L('t/') + i.t.enrollment_id }, [h('span', { class: 'ins-i s' + i.sev, 'aria-hidden': 'true' }),
             h('span', { class: 'row-t' }, [h('b', {}, i.t.name || 'ללא שם'), h('small', {}, i.text)]), h('span', { class: 'row-go', 'aria-hidden': 'true' }, '←')]));
         });
-        if (!ins.length) list.appendChild(h('div', { class: 'empty' }, 'אין כרגע שום דבר שדורש טיפול.'));
+        if (!ins.length && !lone) list.appendChild(h('div', { class: 'empty' }, 'אין כרגע שום דבר שדורש טיפול.'));
         if (ins.length > 10 && !S.more) list.appendChild(link('להציג את כל ' + ins.length + ' החניכים', function () { S.more = true; paint(); }));
       }
       paint();
@@ -382,29 +415,42 @@
         pct != null ? h('span', { class: 'mini-bar', title: 'קריאה בקורס הדיגיטלי' }, [h('span', { class: 'bar' }, h('i', { style: 'width:' + pct + '%' })), pct + '%']) : null]),
       h('span', { class: 'row-go', 'aria-hidden': 'true' }, '←')]);
   }
+  /* those who have no commander yet are given one here, each in the row itself: on the first morning that can be the whole class */
+  function assignRow(t, R, next) {
+    var sel = cmdSelect(R.commanders, null, 'לבחור מפקד/ת', t.name);
+    sel.setAttribute('data-k', 'as:' + t.enrollment_id);
+    sel.addEventListener('change', function () {
+      App.run(sel, function () {
+        return A.rpc('staff_assign', { p_enrollment: t.enrollment_id, p_commander: sel.value || null }).then(function () {
+          App.toast((t.name || 'החניך/ה') + ' הוצמד/ה ל' + sel.options[sel.selectedIndex].text + '.', 'ok');
+          S.focus = next ? 'as:' + next.enrollment_id : ''; return again();
+        });
+      });
+    });
+    return h('div', { class: 'row as-row' }, [h('span', { class: 'ava-i', 'aria-hidden': 'true' }, App.initials(t.name)),
+      h('a', { class: 'row-t', href: L('t/') + t.enrollment_id }, h('b', {}, t.name || 'ללא שם')), sel]);
+  }
   VIEWS.trainees = function () {
     return load.roster().then(function (R) {
       var c = C(), list = h('div', { class: 'rows' }), count = h('p', { class: 'muted small', style: 'margin:0 0 8px' });
       var q = h('input', { class: 'in grow', type: 'search', placeholder: asks('enroll', 'team') ? 'חיפוש לפי שם, צוות או טלפון' : 'חיפוש לפי שם או טלפון', 'aria-label': 'חיפוש חניך', value: S.q });
-      var cmd = senior() && R.commanders.length ? cmdSelect(R.commanders, S.fCmd, 'כל המפקדים') : null;
-      if (cmd) { cmd.insertBefore(h('option', { value: '-', selected: S.fCmd === '-' }, 'בלי מפקד/ת'), cmd.children[1] || null); }
+      var cmd = senior() && R.commanders.length ? cmdFilter(R.commanders, paint) : null;
       var sort = h('select', { class: 'in', 'aria-label': 'מיון' }, [['name', 'לפי שם'], ['read', 'לפי התקדמות'], ['exam', 'לפי תוצאות התרגול'], ['absent', 'לפי חיסורים']].map(function (o) { return h('option', { value: o[0], selected: S.sort === o[0] }, o[1]); }));
       function paint() {
         var needle = S.q.trim().toLowerCase();
         var rows = R.trainees.filter(function (t) {
-          if (S.fCmd && (S.fCmd === '-' ? t.commander_id : t.commander_id !== S.fCmd)) return false;
+          if (!inFilter(t)) return false;
           if (!needle) return true;
           return [t.name, asked('enroll', t.answers).team, t.phone, t.email].some(function (x) { return String(x || '').toLowerCase().indexOf(needle) >= 0; });
         });
         var by = { read: function (t) { return t.summary ? -t.summary.read : 1; }, exam: function (t) { var e = examAvg(t); return e == null ? 1 : -e; }, absent: function (t) { return -((t.att || {}).absent || 0); } }[S.sort];
         if (by) rows = rows.slice().sort(function (a, b) { return by(a) - by(b); });
         App.clear(list);
-        rows.forEach(function (t) { list.appendChild(traineeRow(t, c)); });
-        if (!rows.length) list.appendChild(h('div', { class: 'empty' }, R.trainees.length ? 'אין חניכים שמתאימים לחיפוש.' : (c.role === 'commander' ? 'עוד לא הוצמדו אליך חניכים.' : 'עוד אין חניכים מאושרים במחזור.')));
+        rows.forEach(function (t, i) { list.appendChild(cmd && S.fCmd === '-' ? assignRow(t, R, rows[i + 1] || rows[i - 1]) : traineeRow(t, c)); });
+        if (!rows.length) list.appendChild(h('div', { class: 'empty' }, R.trainees.length ? (S.fCmd === '-' && !needle ? 'לכל החניכים יש מפקד/ת.' : 'אין חניכים שמתאימים לחיפוש.') : (c.role === 'commander' ? 'עוד לא הוצמדו אליך חניכים.' : 'עוד אין חניכים מאושרים במחזור.')));
         count.textContent = rows.length + ' מתוך ' + R.trainees.length + ' חניכים';
       }
       q.addEventListener('input', function () { S.q = q.value; paint(); });
-      if (cmd) cmd.addEventListener('change', function () { S.fCmd = cmd.value; paint(); });
       sort.addEventListener('change', function () { S.sort = sort.value; paint(); });
       paint();
       return h('div', {}, [h('div', { class: 'tools' }, [q, cmd, sort]), count, list]);
@@ -491,9 +537,9 @@
     }));
     var cur = by[today];
     return panel('נוכחות', [
-      h('div', { class: 'a-row', style: 'margin-bottom:12px' }, [h('div', { class: 'row-t' }, [h('b', {}, 'היום, ' + App.fmtDay(today)), h('small', {}, cur ? sourceText(cur) : (c && c.attendance.on ? stateText(c.attendance) : 'סימון ידני'))]),
+      h('div', { class: 'a-row', style: 'margin-bottom:12px' }, [h('div', { class: 'row-t' }, [h('b', {}, 'היום, ' + App.fmtDay(today)), h('small', {}, cur ? sourceText(cur) : (c && c.attendance.on ? stateText(c, today) : 'סימון ידני'))]),
         seg(cur && cur.status, 'd', function (next) { return markDay(t.enrollment_id, today, next); })]),
-      counts(att, null, 'ב-30 הימים האחרונים'),
+      days.length ? counts(att, null, 'ב-30 הימים האחרונים') : null,
       days.length ? strip : null,
       days.length ? h('p', { class: 'f-help', style: 'margin:8px 0 0' }, 'לחיצה על יום פותחת עריכה שלו. אפשר לתקן עד 60 יום אחורה.') : null,
       (t.outside || []).length ? h('div', { class: 'note-box warn', style: 'margin-top:12px' }, [h('b', {}, 'ניסיונות סימון מחוץ לאזור הבסיס'), h('ul', {}, t.outside.slice(0, 8).map(function (o) { return h('li', {}, App.fmtDay(o.day, true) + ', ' + App.fmtTime(o.at)); }))]) : null,
@@ -625,35 +671,39 @@
       var R = r[0], cmds = (r[1] && r[1].commanders) || [], c = C(), a = c.attendance, box = h('div'), today = R.today;
       var days = R.days || [];
       /* a page that stayed open since yesterday opens on today: on the list of the day before, a mark would go to the wrong day */
-      if (S.on !== today) { S.on = today; S.day = null; if (till() !== today) { S.to = null; S.home.today = today; return VIEWS.attendance(); } }
+      if (S.on !== today) { S.on = today; S.day = null; if (S.to || S.home.today !== today) { S.to = null; S.home.today = today; return VIEWS.attendance(); } }
       if (days.indexOf(S.day) < 0) S.day = days.indexOf(today) >= 0 ? today : (days[days.length - 1] || null);
-      box.appendChild(h('p', { class: 'st-line' }, [chip(stateText(a), a.state === 'open' ? 'ok' : a.state === 'late' ? 'warn' : ''),
+      box.appendChild(h('p', { class: 'st-line' }, [chip(stateText(c, today), a.state === 'open' ? 'ok' : a.state === 'late' ? 'warn' : ''),
         a.on ? h('span', {}, 'חלון הסימון: ' + a.from + ' עד ' + a.until + (a.late_until ? ', איחור עד ' + a.late_until : '')) : h('span', {}, 'הסגל יכול לסמן ידנית גם כשהסימון העצמי כבוי.'),
         a.on && !a.area_set ? chip('אזור הבסיס עוד לא הוגדר, אין סימון עצמי', 'bad') : null]));
+      if (ahead(c, today)) { box.appendChild(h('div', { class: 'empty' }, 'רשימת הנוכחות תיפתח כאן ביום הראשון של הקורס.')); return box; }
 
-      var strip = h('div', { class: 'days' });
-      strip.appendChild(h('button', { type: 'button', class: 'nav', 'aria-label': 'שבועיים אחורה', onclick: function () { S.to = App.addDays(till(), -14); S.day = null; route(true); } }, '→'));
+      /* the arrows are there only while other weeks are, and one single day needs no strip: the list below carries its name */
+      var strip = h('div', { class: 'days' }), older = !c.starts_on || App.addDays(till(), -13) > c.starts_on, newer = till() < last();
+      function arrow(name, sign, on, to) {
+        if (older || newer) strip.appendChild(h('button', { type: 'button', class: 'nav', 'aria-label': name, disabled: !on, onclick: function () { S.to = to < last() ? to : null; S.day = null; route(true); } }, sign));
+      }
+      arrow('שבועיים אחורה', '→', older, App.addDays(till(), -14));
       days.forEach(function (d) {
         strip.appendChild(h('button', { type: 'button', class: 'd' + (d > today ? ' off' : ''), 'aria-pressed': d === S.day ? 'true' : 'false', disabled: d > today, onclick: function () { S.day = d; route(true); } }, [h('span', {}, App.WDS[App.dayOf(d).getUTCDay()]), h('b', {}, App.dayOf(d).getUTCDate() + '.' + (App.dayOf(d).getUTCMonth() + 1))]));
       });
       if (!days.length) strip.appendChild(h('span', { class: 'muted small', style: 'flex:1;text-align:center' }, 'אין ימי קורס בשבועיים האלה'));
-      strip.appendChild(h('button', { type: 'button', class: 'nav', 'aria-label': 'שבועיים קדימה', disabled: till() >= today, onclick: function () { var to = App.addDays(till(), 14); S.to = to < today ? to : null; S.day = null; route(true); } }, '←'));
-      box.appendChild(strip);
+      arrow('שבועיים קדימה', '←', newer, App.addDays(till(), 14));
+      if (days.length > 1 || older || newer) box.appendChild(strip);
       setTimeout(function () {
         var on = strip.querySelector('.d[aria-pressed="true"]'); if (!on || !strip.isConnected) return;
         strip.scrollLeft += on.getBoundingClientRect().left - strip.getBoundingClientRect().left - (strip.clientWidth - on.offsetWidth) / 2;
       }, 0);
 
-      var rows = R.rows.filter(function (x) { return !S.fCmd || (S.fCmd === '-' ? !x.commander_id : x.commander_id === S.fCmd); });
-      if (cmds.length) {
-        var cmd = cmdSelect(cmds, S.fCmd, 'כל המפקדים');
-        cmd.addEventListener('change', function () { S.fCmd = cmd.value; route(true); });
-        box.appendChild(h('div', { class: 'tools' }, [cmd]));
+      var rows = R.rows.filter(inFilter);
+      if (cmds.length) box.appendChild(h('div', { class: 'tools' }, [cmdFilter(cmds, function () { route(true); })]));
+      if (!rows.length) {
+        box.appendChild(h('div', { class: 'empty' }, R.rows.length ? (S.fCmd === '-' ? 'לכל החניכים יש מפקד/ת.' : 'אין חניכים אצל המפקד/ת שנבחר/ה.') : c.role === 'commander' ? 'עוד לא הוצמדו אליך חניכים.' : 'עוד אין חניכים מאושרים במחזור.'));
+        return box;
       }
-      if (!R.rows.length) { box.appendChild(h('div', { class: 'empty' }, c.role === 'commander' ? 'עוד לא הוצמדו אליך חניכים.' : 'עוד אין חניכים מאושרים במחזור.')); return box; }
 
       if (S.day) box.appendChild(dayList(R, rows, S.day, today));
-      box.appendChild(periodTable(R, rows));
+      if (days.length) box.appendChild(periodTable(R, rows));
       return box;
     });
   };
@@ -682,8 +732,7 @@
   }
   var LETTER = { present: 'נ', late: 'א', absent: 'ח', excused: 'מ' };
   function periodTable(R, rows) {
-    var days = R.days || [];
-    if (!days.length) return null;
+    var days = R.days;
     /* the letter of a day stands over its date (maslul/staff.css): two weeks fit beside each other, and the count at their end is seen without rolling */
     var head = h('tr', {}, [h('th', {}, 'חניך/ה')].concat(days.map(function (d) { var w = App.fmtDay(d).split(' '); return h('th', {}, [h('span', {}, w[0] + ' '), w[1]]); })).concat([h('th', {}, 'חיסורים')]));
     var body = rows.map(function (x) {
@@ -732,9 +781,13 @@
     });
     return sel;
   }
+  /* one request is one row: on the first morning of a course a whole class waits here at once. The commander that was picked for one
+     stays picked while the list is drawn again after a decision about another */
+  var picked = {};
   function reqCard(e, R) {
-    var forms = S.me.forms || {}, r = roleOf(e), trainee = r === 'trainee';
-    var cmd = trainee && R.commanders.length ? cmdSelect(R.commanders, '', 'בלי מפקד/ת אישי/ת בינתיים') : null;
+    var forms = S.me.forms || {}, r = roleOf(e), trainee = r === 'trainee', id = e.enrollment_id;
+    var cmd = trainee && R.commanders.length ? cmdSelect(R.commanders, picked[id], 'בלי מפקד/ת בינתיים') : null;
+    if (cmd) cmd.addEventListener('change', function () { picked[id] = cmd.value; });
     var no = btn('לדחות', 'btn ghost', function () {
       return App.ask({ title: 'לדחות את הבקשה של ' + e.name + '?', text: 'אפשר לכתוב סיבה קצרה. היא תוצג למבקש/ת בעמוד החשבון.', input: 'area', label: 'סיבה (לא חובה)', ok: 'לדחות' })
         .then(function (a) { if (a) return decide(e, false, a.text); });
@@ -749,18 +802,32 @@
         })
       : null;
     return h('div', { class: 'req' }, [
-      h('div', { class: 'req-h' }, [h('div', { class: 'ava-i', 'aria-hidden': 'true' }, App.initials(e.name)), h('div', {}, [h('b', {}, e.name || 'ללא שם'), h('small', {}, 'נשלחה ' + App.ago(e.requested_at) + ', ' + App.fmtStamp(e.requested_at))]),
-        trainee ? null : chip(App.ROLE[r], 'gold')]),
-      fr('תפקיד בקורס', roleSelect(e), trainee ? null : admin() ? 'בקשה לתפקיד סגל. אם זו טעות, משנים כאן לחניך/ה ומאשרים.' : 'בקשה לתפקיד סגל מאשר/ת מנהל/ת. אם זו טעות, משנים כאן לחניך/ה ואז אפשר לאשר.'),
-      kv(answersKV(forms.enroll, e.answers).concat(answersKV(forms.profile, e.org)).concat([['טלפון', e.phone ? h('a', { href: 'tel:' + e.phone, dir: 'ltr' }, e.phone) : null], ['מייל', e.email ? h('bdi', {}, A.mail(e.email)) : null]])),
-      h('div', { class: 'f-actions' }, [cmd, yes, no])]);
+      h('div', { class: 'req-h' }, [h('div', { class: 'ava-i', 'aria-hidden': 'true' }, App.initials(e.name)), h('div', { class: 'row-t' }, [
+        h('div', { class: 'req-n' }, [h('b', {}, e.name || 'ללא שם'), trainee ? null : chip(App.ROLE[r], 'gold')]),
+        facts([e.phone ? h('a', { href: 'tel:' + e.phone, dir: 'ltr' }, e.phone) : null, e.email ? A.mail(e.email) : null]
+          .concat(answersKV(forms.enroll, e.answers).concat(answersKV(forms.profile, e.org)).map(function (p) { return p[0] + ': ' + p[1]; }))
+          .concat(['נשלחה ' + App.ago(e.requested_at) + ', ' + App.fmtStamp(e.requested_at)]))])]),
+      h('div', { class: 'f-actions' }, [roleSelect(e), cmd, yes, no]),
+      trainee ? null : h('p', { class: 'f-help' }, admin() ? 'בקשה לתפקיד סגל. אם זו טעות, משנים כאן לחניך/ה ומאשרים.' : 'בקשה לתפקיד סגל מאשר/ת מנהל/ת. אם זו טעות, משנים כאן לחניך/ה ואז אפשר לאשר.')]);
+  }
+  /* a whole class at once: every trainee who waits, each with the commander that was picked in the row */
+  function approveAll(all) {
+    return btn('לאשר את כל ' + all.length + ' החניכים', 'btn ghost', function () {
+      return App.ask({ title: 'לאשר ' + all.length + ' חניכים?', text: 'כולם ייכנסו לקורס. אם מופיע כאן שם שלא שייך למחזור, דוחים קודם את הבקשה הזאת.',
+        body: h('p', {}, all.map(function (e) { return e.name || 'ללא שם'; }).join(', ') + '.'), ok: 'לאשר את כולם' }).then(function (yes) {
+        if (!yes) return;
+        return all.reduce(function (p, e) { return p.then(function () { return A.rpc('staff_decide', { p_enrollment: e.enrollment_id, p_approve: true, p_note: null, p_commander: picked[e.enrollment_id] || null }); }); }, Promise.resolve())
+          .then(function () { App.toast(all.length + ' חניכים נכנסו לקורס.', 'ok'); return again(PEOPLE, true); }, function (err) { App.oops(err); return again(PEOPLE, true); });
+      });
+    });
   }
   VIEWS.requests = function () {
     return Promise.all([load.requests(), load.roster()]).then(function (r) {
       var list = r[0], R = r[1], c = C(), open = list.filter(function (e) { return e.status === 'requested'; }), rest = list.filter(function (e) { return e.status !== 'requested'; });
       var box = h('div');
       if (c.requested !== open.length) { c.requested = open.length; paintTabs(false); }
-      box.appendChild(panel('ממתינות להחלטה', [open.length ? h('div', { class: 'rows' }, open.map(function (e) { return reqCard(e, R); }))
+      var all = open.filter(function (e) { return roleOf(e) === 'trainee'; });
+      box.appendChild(panel('ממתינות להחלטה', [all.length > 2 ? h('div', { class: 'f-actions req-all' }, approveAll(all)) : null, open.length ? h('div', { class: 'rows' }, open.map(function (e) { return reqCard(e, R); }))
         : h('div', { class: 'empty' }, c.accepting ? 'אין בקשות שמחכות. בקשה חדשה תופיע כאן ברגע שתישלח מעמוד החשבון.' : 'המחזור סגור כרגע לבקשות חדשות.')],
         'כל מבקש/ת בוחר/ת תפקיד: חניך/ה, מפקד/ת, מרצה או מפקד/ת בכיר/ה. חניך/ה שמאושר/ת נכנס/ת לרשימת החניכים. בקשה לתפקיד סגל מאשרים מנהלי הקורס, ואפשר לתקן את התפקיד לפני ההחלטה.'));
       if (rest.length) {
