@@ -1118,7 +1118,8 @@ select.in{appearance:none;-webkit-appearance:none;padding-inline-end:38px;backgr
 .f-help{font-size:13.5px;color:var(--muted);line-height:1.5}
 .f-err{font-size:14px;color:var(--bad);line-height:1.5}
 .f-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
-@media (max-width:560px){.f-two{grid-template-columns:minmax(0,1fr)}}
+.f-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:560px){.f-two,.f-three{grid-template-columns:minmax(0,1fr)}}
 .f-check{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--hair);font-size:15px;line-height:1.55;cursor:pointer}
 .f-check input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--star)}
 .f-check b{display:block}
@@ -2910,6 +2911,7 @@ var App = (function () {
   function route(soft) {
     if (!C()) return Promise.resolve();
     var r = parse(), seq = ++S.seq, p;
+    if (S.tab === 'settings' && r.tab !== 'settings' && TYPED[S.cohort]) App.toast('יש בהגדרות שינויים שעוד לא נשמרו.');
     S.tab = r.tab; paintTabs(!soft);
     /* moving to another screen reads fresh data (what was read in the last few seconds is reused) */
     if (!soft) Object.keys(S.data).forEach(function (k) { if (Date.now() - (S.at[k] || 0) > 4000) delete S.data[k]; });
@@ -3257,7 +3259,7 @@ var App = (function () {
     if (!s) return panel('התקדמות בלמידה', [h('div', { class: 'empty' }, 'ההתקדמות בקורס הדיגיטלי תופיע כאן אחרי לימוד מתוך החשבון, כשהדפדפן מסנכרן אותה.')]);
     var tp = s.topics || [0, 0], rows = (D.chapters || []).filter(function (c) { return c.built && (s.ch || {})[c.id]; }).map(function (c) {
       var x = s.ch[c.id];
-      return h('div', { class: 'ch-row' }, [h('span', {}, 'פרק ' + c.n + ': ' + c.title), h('span', { class: 'bar' }, h('i', { style: 'width:' + App.pct(x.r) + '%' })),
+      return h('div', { class: 'ch-row' }, [h('span', { title: c.title }, 'פרק ' + c.n + ', ' + c.title.split(':')[0]), h('span', { class: 'bar' }, h('i', { style: 'width:' + App.pct(x.r) + '%' })),
         h('small', {}, App.pct(x.r) + '% קריאה' + (x.n ? ', ' + x.p + ' מתוך ' + x.n + ' נושאים' : '') + (x.q != null ? ', תרגול ' + App.pct(x.q) : ''))]);
     });
     return panel('התקדמות בלמידה', [
@@ -3750,14 +3752,15 @@ var App = (function () {
     function rad() { var r = Math.round(+radius.value); if (!(r >= 50 && r <= 5000)) { radius.setAttribute('aria-invalid', 'true'); radius.focus(); App.toast('הרדיוס צריך להיות בין 50 ל-5,000 מטר.', 'bad'); return 0; } return r; }
     function redo() { return refreshHome().then(function () { if (node.isConnected && C()) node.replaceWith(areaPanel(C())); }); }
     function send(la, ln, r) { return A.rpc('admin_set_area', { p_cohort: c.id, p_lat: la, p_lng: ln, p_radius_m: r }).then(function () { lat.value = lng.value = ''; App.toast('אזור הבסיס נקבע.', 'ok'); return redo(); }); }
-    var here = btn('לקבוע לפי המיקום שלי עכשיו', 'btn', function () {
+    var here = btn('לקבוע לפי המיקום שלי עכשיו', a.area_set ? 'btn ghost' : 'btn', function () {
       var r = rad(); if (!r) return;
       return getPosition().then(function (pos) {
         var acc = Math.round(pos.coords.accuracy || 0);
+        if (acc >= 1000) return App.toast('המכשיר נתן מיקום משוער בלבד, עיגול של קילומטרים, ולכן האזור לא נקבע. נכנסים מטלפון, מאשרים לאתר מיקום מדויק ומנסים שוב.', 'bad');      /* an iPhone and Chrome on Android offer that */
         var go = acc > 150 ? App.ask({ title: 'המיקום לא מדויק', text: 'המכשיר מדווח על דיוק של כ-' + acc + ' מטר. עדיף לקבוע את האזור מטלפון, בחוץ, כשה-GPS פעיל. לקבוע בכל זאת?', ok: 'לקבוע בכל זאת' }) : Promise.resolve(true);
         return go.then(function (yes) { if (yes) return send(pos.coords.latitude, pos.coords.longitude, r); });
       }, function (e) {
-        App.toast(e.message === 'geo_denied' ? 'הדפדפן לא קיבל הרשאת מיקום. מאשרים בהגדרות האתר בדפדפן ומנסים שוב.' : e.message === 'geo_none' ? 'הדפדפן הזה לא תומך במיקום.' : 'לא התקבל מיקום מהמכשיר. כדאי לנסות שוב, עדיף בחוץ.', 'bad');
+        App.toast(e.message === 'geo_denied' ? 'האתר לא קיבל הרשאה למיקום. לוחצים על הסמל שליד הכתובת של האתר, מאשרים את המיקום ומנסים שוב.' : e.message === 'geo_none' ? 'הדפדפן הזה לא תומך במיקום.' : 'לא התקבל מיקום מהמכשיר. כדאי לנסות שוב, עדיף בחוץ.', 'bad');
       });
     });
     var manual = btn('לקבוע לפי הקואורדינטות', 'btn ghost sm', function () {
@@ -3768,7 +3771,7 @@ var App = (function () {
     var node = panel('אזור הבסיס', [
       h('p', { class: 'st-line' }, [a.area_set ? chip('הוגדר, ברדיוס ' + a.radius_m + ' מ׳', 'ok') : chip('עוד לא הוגדר', 'bad'), a.area_set && a.area_set_at ? h('span', {}, 'נקבע ' + App.fmtStamp(a.area_set_at)) : null]),
       h('div', { class: 'f' }, [
-        fr('רדיוס בדיקה, במטרים', radius, 'חניך/ה נחשב/ת באזור אם המיקום שלו/ה בתוך המעגל הזה סביב הנקודה. 300 עד 600 מטר מתאים לרוב הבסיסים.'),
+        fr('רדיוס בדיקה, במטרים', radius, 'חניך/ה נחשב/ת באזור אם המיקום שלו/ה בתוך המעגל הזה סביב הנקודה. 300 עד 600 מטר מתאים לרוב הבסיסים.' + (a.area_set ? ' כדי לשנות את הרדיוס קובעים את הנקודה מחדש.' : '')),
         h('div', { class: 'f-actions' }, [here, a.area_set ? link('למחוק את האזור', function () {
           return App.ask({ title: 'למחוק את אזור הבסיס?', text: 'בלי אזור אין סימון עצמי. הסגל ימשיך לסמן ידנית.', ok: 'למחוק' }).then(function (yes) { if (yes) return A.rpc('admin_clear_area', { p_cohort: c.id }).then(function () { App.toast('האזור נמחק.', 'ok'); return redo(); }); });
         }, 'bad') : null]),
@@ -3799,6 +3802,8 @@ var App = (function () {
       if (!items.length) rows.appendChild(h('div', { class: 'empty' }, 'אין שדות בטופס.'));
     }
     paint();
+    var was = JSON.stringify(items), k;
+    function look() { k.look(JSON.stringify(items) !== was); }
     var add = btn('+ שדה', 'btn ghost sm', function () {
       if (items.length >= 20) return App.toast('עד 20 שדות בטופס.', 'bad');
       items.push({ key: 'f_' + Date.now().toString(36), label: '', type: 'text', required: false }); paint();
@@ -3820,36 +3825,61 @@ var App = (function () {
         if ((o.type === 'text' || o.type === 'textarea') && d.max != null) o.max = d.max;
         return o;
       });
-      return A.rpc('admin_set_setting', { p_key: key, p_value: clean }).then(function () { App.toast('הטופס נשמר.', 'ok'); drop(/^settings$/); return A.me(true).then(function (m) { if (m) S.me = m; }); });
+      return A.rpc('admin_set_setting', { p_key: key, p_value: clean }).then(function () { was = JSON.stringify(items); look(); App.toast('הטופס נשמר.', 'ok'); drop(/^settings$/); return A.me(true).then(function (m) { if (m) S.me = m; }); });
     });
-    return panel(title, [rows, h('div', { class: 'f-actions', style: 'margin-top:12px' }, [add, save])], lead);
+    k = keeper(save, add); k.row.style.marginTop = '12px'; look();
+    var node = panel(title, [rows, k.row], lead);
+    ['input', 'change', 'click'].forEach(function (t) { node.addEventListener(t, look); });      /* after the field itself wrote what was typed, added or taken away */
+    return node;
+  }
+  /* what was typed in the settings of a cohort and not saved yet: it is still there after a look at another tab */
+  var TYPED = {};
+  /* the row of a button that saves what stands above it: the strong button only while something there waits, and then the row says so */
+  function keeper(save, other) {
+    var line = h('span', { role: 'status' }), was = null;
+    return { row: h('div', { class: 'f-actions' }, [other, save, line]), look: function (waits) {
+      if (waits === was) return;
+      was = waits; save.classList.toggle('ghost', !waits); App.clear(line);
+      if (waits) line.appendChild(chip('השינויים עוד לא נשמרו', 'warn'));
+    } };
   }
   VIEWS.settings = function () {
     return load.settings().then(function (ST) {
-      var c = C(), a = c.attendance, box = h('div');
-      /* the cohort */
+      var c = C(), a = c.attendance, box = h('div'), OWN = /^(name|starts_on|ends_on|accepting)$/;
+      /* the cohort and its attendance are one record: either button saves whatever was changed in both */
       var name = inp('text', c.name, { maxlength: 80 }), from = inp('date', c.starts_on), to = inp('date', c.ends_on);
       var acc = check('המחזור פתוח לבקשות הצטרפות', 'כשזה כבוי, המחזור לא מופיע בטופס הבקשה שבעמוד החשבון.', c.accepting);
-      var saveC = btn('לשמור', 'btn', function () {
-        if (name.value.trim().length < 2) { name.setAttribute('aria-invalid', 'true'); return name.focus(); }
-        return A.rpc('admin_save_cohort', { p_id: c.id, p: { name: name.value.trim(), starts_on: from.value, ends_on: to.value, accepting: acc.input.checked } })
-          .then(refreshHome).then(function () { App.toast('המחזור נשמר.', 'ok'); });
-      });
-      box.appendChild(panel('המחזור', [h('div', { class: 'f' }, [fr('שם המחזור', name), h('div', { class: 'f-two' }, [fr('תאריך התחלה', from), fr('תאריך סיום', to)]), acc.node, h('div', { class: 'f-actions' }, [saveC])])]));
-
-      /* attendance window */
-      var on = check('חניכים מסמנים נוכחות בעצמם', 'כפתור "אני כאן" בעמוד הנוכחות, בימי הקורס ובחלון השעות שלמטה.', a.on);
+      var on = check('חניכים מסמנים נוכחות בעצמם', 'בימי הקורס ובשעות שכאן למטה מופיע אצלם הכפתור "אני כאן".', a.on);
       var days = h('div', { class: 'dayboxes', role: 'group', 'aria-label': 'ימי הקורס' }, App.WDS.map(function (d, i) { return h('label', { title: 'יום ' + App.WD[i] }, [h('input', { type: 'checkbox', value: i, checked: (a.days || []).indexOf(i) >= 0, 'aria-label': 'יום ' + App.WD[i] }), d]); }));
-      var t1 = inp('time', a.from), t2 = inp('time', a.until), t3 = inp('time', a.late_until || '');
-      var saveA = btn('לשמור', 'btn', function () {
-        var picked = [].filter.call(days.querySelectorAll('input'), function (x) { return x.checked; }).map(function (x) { return +x.value; });
-        if (!t1.value || !t2.value) return App.toast('צריך שעת פתיחה ושעת סגירה.', 'bad');
-        return A.rpc('admin_save_cohort', { p_id: c.id, p: { attendance_on: on.input.checked, days: picked, from: t1.value, until: t2.value, late_until: t3.value } })
-          .then(refreshHome).then(function () { App.toast('הגדרות הנוכחות נשמרו.', 'ok'); });
-      });
+      var t1 = inp('time', a.from), t2 = inp('time', a.until), t3 = inp('time', a.late_until || ''), ticks = [].slice.call(days.querySelectorAll('input'));
+      function read() {
+        return { name: name.value.trim(), starts_on: from.value, ends_on: to.value, accepting: acc.input.checked, attendance_on: on.input.checked,
+          days: ticks.filter(function (x) { return x.checked; }).map(function (x) { return +x.value; }), from: t1.value, until: t2.value, late_until: t3.value };
+      }
+      function put(v) {
+        name.value = v.name; from.value = v.starts_on; to.value = v.ends_on; acc.input.checked = v.accepting; on.input.checked = v.attendance_on;
+        ticks.forEach(function (x) { x.checked = v.days.indexOf(+x.value) >= 0; }); t1.value = v.from; t2.value = v.until; t3.value = v.late_until;
+      }
+      var kept = read(), k1 = keeper(btn('לשמור', 'btn', save)), k2 = keeper(btn('לשמור', 'btn', save));
+      if (TYPED[c.id]) put(TYPED[c.id]);
+      function changed() { var v = read(); return Object.keys(v).filter(function (k) { return JSON.stringify(v[k]) !== JSON.stringify(kept[k]); }); }
+      function look() {
+        var ch = changed(), own = ch.filter(function (k) { return OWN.test(k); }).length;
+        k1.look(own > 0); k2.look(ch.length > own); TYPED[c.id] = ch.length ? read() : null;
+      }
+      function save() {
+        var v = read(), p = {}, ch = changed();
+        if (v.name.length < 2) { name.setAttribute('aria-invalid', 'true'); return name.focus(); }
+        if (!v.from || !v.until) return App.toast('צריך שעת פתיחה ושעת סגירה.', 'bad');
+        if (!ch.length) return App.toast('הכול כבר שמור.');
+        ch.forEach(function (k) { p[k] = v[k]; });
+        return A.rpc('admin_save_cohort', { p_id: c.id, p: p }).then(refreshHome).then(function () { kept = v; name.removeAttribute('aria-invalid'); look(); App.toast('ההגדרות נשמרו.', 'ok'); });
+      }
+      box.appendChild(panel('המחזור', [h('div', { class: 'f' }, [fr('שם המחזור', name), h('div', { class: 'f-two' }, [fr('תאריך התחלה', from), fr('תאריך סיום', to)]), acc.node, k1.row])]));
       box.appendChild(panel('נוכחות', [h('div', { class: 'f' }, [on.node, fr('ימי הקורס', days),
-        h('div', { class: 'f-two' }, [fr('הסימון נפתח ב-', t1), fr('נוכחות בזמן עד', t2)]), fr('אחרי זה נרשם איחור, עד', t3, 'אחרי השעה הזו החלון נסגר, ורק הסגל מסמן. אפשר להשאיר ריק: בלי איחורים.'),
-        h('div', { class: 'f-actions' }, [saveA])])], 'השעות לפי שעון ישראל.'));
+        h('div', { class: 'f-three' }, [fr('הסימון נפתח בשעה', t1), fr('נחשב בזמן עד', t2), fr('נחשב איחור עד', t3)]),
+        h('p', { class: 'f-help' }, 'אחר כך רק הסגל יכול לסמן. אם משאירים את שעת האיחור ריקה, הסימון נסגר בשעה שלפניה.'), k2.row])], 'השעות לפי שעון ישראל.'));
+      box.addEventListener('input', look); box.addEventListener('change', look); look();
       box.appendChild(areaPanel(c));
 
       /* registration */

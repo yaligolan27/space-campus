@@ -111,7 +111,7 @@ try {
   await att.locator('input[type=time]').nth(0).fill('00:00');
   await att.locator('input[type=time]').nth(1).fill('23:58');
   await att.getByRole('button', { name: 'לשמור' }).click();
-  await pa.getByText('הגדרות הנוכחות נשמרו.').waitFor();
+  await pa.getByText('ההגדרות נשמרו.').waitFor();
   const area = pa.locator('section', { has: pa.getByRole('heading', { name: 'אזור הבסיס' }) });
   await area.locator('summary').click();
   await area.getByPlaceholder('קו רוחב').fill(String(BASE.latitude));
@@ -752,6 +752,27 @@ try {
   const setOpen = await toSet(), o1 = await opened(1); await opened(null);
   const setLeft = await toSet();
   ok(setLeft === 'תאריך הפתיחה' && setOpen === '', 'new: until the course opens an admin sees on "today" what is still to be set, and only that', setLeft + ' | ' + setOpen);
+  /* the settings of the cohort: what was typed and not saved yet is said, waits through a look at another tab, and either button saves it all */
+  {
+    const sec = (t) => pw.locator('.stf section', { has: pw.getByRole('heading', { name: t, exact: true }) }), tab = (t) => pw.locator('.stf .tabs .tab', { hasText: t }).first().click();
+    const waits = async () => (await pw.locator('.stf .f-actions [role="status"]').allInnerTexts()).filter(Boolean).length + '/' + (await pw.locator('.stf section .f-actions .btn:not(.ghost)').filter({ hasText: 'לשמור' }).count());
+    const rec = async () => { const x = (await rpc(S.admin, 'staff_home')).cohorts.find((y) => y.id === cohort); return [x.ends_on || '', (x.attendance.late_until || '').slice(0, 5)]; };
+    const was = await rec(), end = sec('המחזור').locator('input[type=date]').nth(1), late = sec('נוכחות').locator('input[type=time]').nth(2);
+    await tab('הגדרות'); await late.waitFor(); const quiet = await waits();
+    await end.fill('2027-02-25'); await late.fill('23:59'); const typed = await waits();
+    await tab('היום'); await pw.locator('.stf .tiles').waitFor(); const told = await pw.locator('#toast').innerText();
+    await tab('הגדרות'); await late.waitFor(); const back = [await end.inputValue(), await late.inputValue(), await waits()].join();
+    await sec('נוכחות').getByRole('button', { name: 'לשמור' }).click(); await pw.getByText('ההגדרות נשמרו.').waitFor();
+    const now = (await rec()).join(), done = await waits();
+    ok(quiet === '0/0' && typed === '2/2' && /עוד לא נשמרו/.test(told) && back === '2027-02-25,23:59,2/2' && now === '2027-02-25,23:59' && done === '0/0',
+      'new: the settings say what is not saved yet and keep it, and either button saves it all', [quiet, typed, told, back, now, done].join(' | '));
+    await rpc(S.admin, 'admin_save_cohort', { p_id: cohort, p: { ends_on: was[0], late_until: was[1] } });
+    /* a phone may give a rough location only, a circle of kilometres: the base is never set by such a point */
+    const set = async () => { const a = (await rpc(S.admin, 'staff_home')).cohorts.find((y) => y.id === cohort).attendance; return [a.area_set, a.area_set_at, a.radius_m].join(); }, at = await set();
+    await pw.context().grantPermissions(['geolocation']); await pw.context().setGeolocation({ latitude: BASE.latitude, longitude: BASE.longitude, accuracy: 3200 });
+    await sec('אזור הבסיס').getByRole('button', { name: 'לקבוע לפי המיקום שלי עכשיו' }).click(); await pw.getByText('המכשיר נתן מיקום משוער בלבד').waitFor();
+    ok(/^true/.test(at) && await set() === at, 'new: a rough location does not set the area of the base', at);
+  }
   ok(/הקורס נפתח ביום/.test(o3.said) && /תיפתח כאן ביום הראשון של הקורס/.test(o3.said) && !/לא נטענו/.test(o3.said) && !o3.rows, 'new: before the course opens the attendance says when it does', o3.said.slice(0, 160));
   ok(o0.rows >= 6 && o0.table === 1 && !o0.pills && !o0.arrows, 'new: on the first day of the course the list is there, without a strip of one single day', JSON.stringify(o0));
   ok(o1.rows >= 6 && o1.table === 2 && o1.pills === 2 && !o1.arrows && o1.wide <= 96, 'new: on the second day there are two days to choose from, each of its own size', JSON.stringify(o1));

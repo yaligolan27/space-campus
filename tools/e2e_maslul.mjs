@@ -2667,7 +2667,7 @@ if (on('10b', 'the schedule and the attendance')) {
   const MARKED = att({ mark: { status: 'present', at: NOW.toISOString(), source: 'self' }, days: [{ day: TODAY, status: 'present' }].concat(PAST) });
   const GEO = { latitude: 31.2468, longitude: 34.7913, accuracy: 12 };
   async function ci(o = {}) {
-    const v = await open('/maslul/#/sys/checkin', { note: o.note || COHORT, att: o.att === undefined ? HERE : o.att, more: o.more || null, geo: o.geo || null, width: o.width, store: { 'etz7-state:solo': partway() } });
+    const v = await open('/maslul/#/sys/checkin', { note: o.note || COHORT, att: o.att === undefined ? HERE : o.att, more: o.more || null, geo: o.geo || null, ua: o.ua, width: o.width, store: { 'etz7-state:solo': partway() } });
     await v.page.waitForFunction(() => !/בודקים את הנוכחות/.test(document.getElementById('ciBody')?.innerText || 'x'), null, { timeout: 8000 }).catch(() => {});
     return v;
   }
@@ -2705,14 +2705,28 @@ if (on('10b', 'the schedule and the attendance')) {
   const den = await ci();
   await den.page.click('[data-ci="here"]');
   await den.page.waitForSelector('.ci-msg', { timeout: 25000 }).catch(() => {});
-  check('no permission for the location: said how to allow it, and the database is not asked', /הדפדפן לא קיבל הרשאה למיקום/.test(await text(den.page, '.ci-msg')) && !(await den.page.evaluate(() => window.__rpc.some((x) => x[0] === 'check_in'))), await text(den.page, '.ci-msg'));
+  check('no permission for the location: said how to allow it, and the database is not asked', /האתר לא קיבל הרשאה למיקום/.test(await text(den.page, '.ci-msg p')) && await den.page.locator('.ci-msg li').count() === 2 && !(await den.page.evaluate(() => window.__rpc.some((x) => x[0] === 'check_in'))), await text(den.page, '.ci-msg'));
   await den.ctx.close();
+  /* each device keeps the permission in another place, and some of them give a rough location only: a circle of kilometres */
+  const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.1 Mobile/15E148 Safari/604.1', DROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36';
+  const told = [];
+  for (const [ua, geo] of [[IPHONE, null], [IPHONE, 3200], [DROID, null], [DROID, 3200], [undefined, 3200], [IPHONE, 400]]) {
+    const v = await ci({ ua, width: 390, geo: geo && { ...GEO, accuracy: geo }, more: geo && { check: { result: 'low_accuracy' } } });
+    await v.page.click('[data-ci="here"]');
+    await v.page.waitForSelector('.ci-msg', { timeout: 25000 }).catch(() => {});
+    told.push(norm(await text(v.page, '.ci-msg')) + (await v.page.locator('.ci-msg li').count()));
+    await v.ctx.close();
+  }
+  check('and in the words of the device in the hand: an iPhone, a phone of Android, a rough location, a computer, a poor signal',
+    [/הגדרות האתר.*Safari.*לסמן ידנית\.4$/, /משוער בלבד.*שירותי מיקום, ואז Safari.*מיקום מדויק.*3$/, /ונכנסים להרשאות.*לסמן ידנית\.3$/, /משוער בלבד.*ולא משוער.*3$/, /מהטלפון ומסמנים ממנו\.0$/, /יוצאים לשטח פתוח.*0$/].every((r, i) => r.test(told[i])), told.join(' | '));
 
+  const first = async () => { const v = await ci({ att: att({ days: [] }) }), t = await text(v.page, '.ci-now'); await v.ctx.close(); return t; };
   const cs = await ci({ att: att({ consent: false }) });
   check('first time: what is checked, and consent asked before anything', /רגע לפני הסימון הראשון/.test(await text(cs.page, '.ci-now h1')) && /נשמרת רק התשובה/.test(await text(cs.page, '.ci-now')) && !(await cs.page.locator('[data-ci="here"]').count()));
   await cs.page.click('[data-ci="consent"]');
   await cs.page.waitForSelector('[data-ci="here"]', { timeout: 5000 }).catch(() => {});
   const cc = await cs.page.evaluate(() => window.__rpc.find((x) => x[0] === 'set_location_consent'));
+  check('the first time of all: the question of the browser is told ahead', /הדפדפן שואל אם לתת לאתר את המיקום/.test(await text(cs.page, '.ci-now')) === false && /הדפדפן שואל אם לתת לאתר את המיקום/.test(await first()));
   check('consent given: saved for this enrolment, and "אני כאן" is next', cc && cc[1].p_enrollment === 'e1' && cc[1].p_on === true && await cs.page.evaluate(() => document.activeElement?.getAttribute('data-ci')) === 'here', J(cc));
   await cs.page.click('.ci-how summary');
   await cs.page.click('[data-ci="revoke"]');

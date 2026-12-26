@@ -209,9 +209,11 @@
 .stf .in:disabled{opacity:.6}
 .stf .in[dir="ltr"],.dlg .in[dir="ltr"]{text-align:right}
 .stf .f-two,.dlg .f-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.stf .f-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .stf .f-check b{display:block;font-weight:500}
 .stf .f-check span{color:var(--ink2)}
 .stf .f-actions,.dlg .f-actions{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.stf .f-actions>[role="status"]:empty{position:absolute}      /* nothing to say yet: no gap beside the button */
 .stf .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .stf .tools .in{flex:1 1 150px;width:auto}
 .stf .tools .grow{flex:3 1 220px}
@@ -268,7 +270,9 @@ dialog.dlg p{margin:0 0 16px;color:var(--ink2);font-size:16px;line-height:1.6}
   .stf table.ex .x{display:none}
   .stf .ch-row{grid-template-columns:minmax(0,1fr) 72px;gap:4px 14px}
   .stf .ch-row small{grid-column:1 / -1;white-space:normal}
-  .stf .f-two,.dlg .f-two{grid-template-columns:minmax(0,1fr)}
+  .stf .f-two,.stf .f-three,.dlg .f-two{grid-template-columns:minmax(0,1fr)}
+  .stf .dayboxes{display:grid;grid-template-columns:repeat(7,minmax(0,46px));gap:6px}      /* the seven days in one line */
+  .stf .dayboxes label{width:auto;height:auto;aspect-ratio:1}
   .stf .fe-row{grid-template-columns:minmax(0,1fr) auto}
   .stf .fe-row .in.lab{grid-column:1 / -1}
   .stf .f-actions .btn{flex:1 1 auto}
