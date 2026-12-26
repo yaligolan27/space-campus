@@ -144,6 +144,8 @@
     var C = api.colors, F = api.fonts, cv = api.canvas(0.8), t = 0, shot = null, marks = [], marked = false, DT = 2;
     var R_FAR = R0 * (V_MAX * V_MAX / (VC * VC)) / (2 - V_MAX * V_MAX / (VC * VC));   // farthest point of the fastest shot
     function speed() { return Math.abs(sl.value - VC) < 0.025 ? VC : sl.value; }
+    /* with less motion the ball stands where it lands, or a third of the way round, and the way to there is drawn */
+    function begin() { return window.Lab.STILL ? shot.dur * (shot.hit ? 1 : 0.32) : 0; }
     /* integrate the flight with a fixed step (RK4) until it hits the ground or closes one lap */
     function fire() {
       var v = speed(), x = 0, y = R0, vx = v, vy = 0, tt = 0, P = [[0, R0]], ang = 0, prev = 0, a, da, r, hit = null, p, rp, f;
@@ -167,11 +169,11 @@
       }
       var q = v * v / (VC * VC), rOther = q < 2 ? R0 * q / (2 - q) : R0, aa = (R0 + rOther) / 2;
       shot = { v: v, P: P, hit: hit, T: hit ? hit.t : 2 * Math.PI * Math.sqrt(aa * aa * aa / MU), rOther: rOther, dur: 0 };
-      shot.dur = Math.max(2.5, Math.min(9, shot.T / 600)); t = 0; marked = false;
+      shot.dur = Math.max(2.5, Math.min(9, shot.T / 600)); t = begin(); marked = false;
     }
     var sl = api.slider({ label: 'מהירות הירי', min: 0, max: V_MAX, step: 0.01, value: 5, unit: 'ק"מ/ש\'', digits: 2, onInput: fire });
     api.button('מהירות מעגלית', function () { sl.set(7.66); });
-    api.button('ירו שוב', function () { t = 0; });
+    api.button('ירו שוב', function () { t = begin(); });
     var out = api.readout();
     api.note('קנה המידה אמיתי: ההר בגובה 420 ק"מ, כגובה תחנת החלל. אין הר כזה במציאות, ובסימולציה אין אוויר. הנקודות על הקרקע מסמנות נחיתות קודמות.');
     api.onState(function (s) { if (s.v != null) sl.set(s.v); });

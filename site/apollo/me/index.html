@@ -2583,6 +2583,7 @@ window.Campus = (function () {
   'use strict';
   var DATA = {}, simDefs = {}, glossDefs = {}, simApis = {}, live = [], colors = {}, uid = 0;
   var paused = false, clock = 0, lastTs = 0;
+  var whose = null;      /* the drawing whose code runs now: its rec (makeApi) */
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
@@ -2671,12 +2672,13 @@ window.Campus = (function () {
        is drawn when its turn comes. ver grows with whatever may change the picture, also when a drawing calls its own function and not this one
        (clearRect, in canvas below): while it stands, what was measured on the picture still holds (reach). */
     var ver = 0, busy = 0, owed = false, due = false;
-    function draw() { owed = false; ver++; if (drawing) drawing(); }
+    function mine(fn) { var w = whose; whose = rec; try { fn(); } finally { whose = w; } }
+    function draw() { owed = false; ver++; if (!drawing) return; var p = rec.pic; rec.pic = ++pics; try { mine(drawing); } finally { rec.pic = p; } }
     function pay() { if (busy || rec.off || !owed) return; if (due || rec.empty) { owed = due = false; rec.rooms.forEach(function (r) { r(); }); } else draw(); }
     function redraw() { ver++; owed = true; pay(); }
     function soon() { ver++; owed = true; requestAnimationFrame(pay); }      /* with the next frame, if nothing draws it before */
     function measure() { due = true; redraw(); }      /* a picture, with room for its words */
-    function once(fn) { busy++; try { fn(); } finally { busy--; } pay(); }
+    function once(fn) { busy++; try { mine(fn); } finally { busy--; } pay(); }
     rec.once = once; rec.measure = measure; rec.soon = soon;
     live.push(rec);
     var api = {
@@ -3818,6 +3820,20 @@ window.Campus = (function () {
     go();
   }
   window.addEventListener('online', function () { LATE.slice().forEach(function (go) { go(); }); });
+  /* The drawings that wait for a file. list is kept by whoever fetches it (such as S.shot in 00-scene.js), and wait is called whenever a drawing would show it and it is not here yet. When it is here (here),
+     each of them is painted once more, also when nothing in it moves, and without having asked for that; fn is what it asks to do besides. A drawing that moves asks again with every picture:
+     only what the last one asked for counts, and all of it is done before one new picture, not before a picture for every ask */
+  var pics = 0;
+  function wait(list, fn) {
+    var r = whose, w = list.filter(function (o) { return o.r === r; })[0], f; if (!w) list.push(w = { r: r, f: [], last: [], no: 0 });
+    if (r && r.pic && w.no !== r.pic) { w.no = r.pic; w.last = []; } f = r && r.pic ? w.last : w.f; if (fn && f.indexOf(fn) < 0) f.push(fn);
+  }
+  function here(list) {
+    list.splice(0).forEach(function (w) {
+      function all() { w.f.concat(w.last).forEach(function (f) { f(); }); if (w.r) w.r.soon(); }
+      if (w.r) w.r.once(all); else all();
+    });
+  }
   /* A large picture is opened away from the work of the page, where the browser can do that: on a weak phone it would hold the screen */
   function picture(src, fn) {
     insist(function (no) {
@@ -4196,7 +4212,7 @@ window.Campus = (function () {
   return {
     sim: function (id, fn) { simDefs[id] = fn; },
     gloss: function (id, fn) { glossDefs[id] = fn; },
-    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, bytes: bytes, insist: insist, number: number, scene: scene, free: free, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
+    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, bytes: bytes, insist: insist, wait: wait, here: here, number: number, scene: scene, free: free, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
     boot: boot, renderQuestion: renderQuestion, formOf: formOf, keyText: keyText, graded: graded, serverCall: serverCall, serverTrouble: serverTrouble, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }, view: VIEW ? { name: String(VIEW.name || ''), back: String(VIEW.back || ''), at: VIEW.at || '' } : null,
     study: setStudy
   };

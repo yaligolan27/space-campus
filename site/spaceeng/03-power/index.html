@@ -2510,6 +2510,7 @@ window.Campus = (function () {
   'use strict';
   var DATA = {}, simDefs = {}, glossDefs = {}, simApis = {}, live = [], colors = {}, uid = 0;
   var paused = false, clock = 0, lastTs = 0;
+  var whose = null;      /* the drawing whose code runs now: its rec (makeApi) */
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
@@ -2598,12 +2599,13 @@ window.Campus = (function () {
        is drawn when its turn comes. ver grows with whatever may change the picture, also when a drawing calls its own function and not this one
        (clearRect, in canvas below): while it stands, what was measured on the picture still holds (reach). */
     var ver = 0, busy = 0, owed = false, due = false;
-    function draw() { owed = false; ver++; if (drawing) drawing(); }
+    function mine(fn) { var w = whose; whose = rec; try { fn(); } finally { whose = w; } }
+    function draw() { owed = false; ver++; if (!drawing) return; var p = rec.pic; rec.pic = ++pics; try { mine(drawing); } finally { rec.pic = p; } }
     function pay() { if (busy || rec.off || !owed) return; if (due || rec.empty) { owed = due = false; rec.rooms.forEach(function (r) { r(); }); } else draw(); }
     function redraw() { ver++; owed = true; pay(); }
     function soon() { ver++; owed = true; requestAnimationFrame(pay); }      /* with the next frame, if nothing draws it before */
     function measure() { due = true; redraw(); }      /* a picture, with room for its words */
-    function once(fn) { busy++; try { fn(); } finally { busy--; } pay(); }
+    function once(fn) { busy++; try { mine(fn); } finally { busy--; } pay(); }
     rec.once = once; rec.measure = measure; rec.soon = soon;
     live.push(rec);
     var api = {
@@ -3745,6 +3747,20 @@ window.Campus = (function () {
     go();
   }
   window.addEventListener('online', function () { LATE.slice().forEach(function (go) { go(); }); });
+  /* The drawings that wait for a file. list is kept by whoever fetches it (such as S.shot in 00-scene.js), and wait is called whenever a drawing would show it and it is not here yet. When it is here (here),
+     each of them is painted once more, also when nothing in it moves, and without having asked for that; fn is what it asks to do besides. A drawing that moves asks again with every picture:
+     only what the last one asked for counts, and all of it is done before one new picture, not before a picture for every ask */
+  var pics = 0;
+  function wait(list, fn) {
+    var r = whose, w = list.filter(function (o) { return o.r === r; })[0], f; if (!w) list.push(w = { r: r, f: [], last: [], no: 0 });
+    if (r && r.pic && w.no !== r.pic) { w.no = r.pic; w.last = []; } f = r && r.pic ? w.last : w.f; if (fn && f.indexOf(fn) < 0) f.push(fn);
+  }
+  function here(list) {
+    list.splice(0).forEach(function (w) {
+      function all() { w.f.concat(w.last).forEach(function (f) { f(); }); if (w.r) w.r.soon(); }
+      if (w.r) w.r.once(all); else all();
+    });
+  }
   /* A large picture is opened away from the work of the page, where the browser can do that: on a weak phone it would hold the screen */
   function picture(src, fn) {
     insist(function (no) {
@@ -4123,7 +4139,7 @@ window.Campus = (function () {
   return {
     sim: function (id, fn) { simDefs[id] = fn; },
     gloss: function (id, fn) { glossDefs[id] = fn; },
-    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, bytes: bytes, insist: insist, number: number, scene: scene, free: free, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
+    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, bytes: bytes, insist: insist, wait: wait, here: here, number: number, scene: scene, free: free, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
     boot: boot, renderQuestion: renderQuestion, formOf: formOf, keyText: keyText, graded: graded, serverCall: serverCall, serverTrouble: serverTrouble, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }, view: VIEW ? { name: String(VIEW.name || ''), back: String(VIEW.back || ''), at: VIEW.at || '' } : null,
     study: setStudy
   };
@@ -5110,7 +5126,7 @@ window.ApolloKitLand = [
   function pictures() {
     [['day', (window.innerWidth || 0) > 900 && Math.min(screen.width, screen.height) > 620 ? 'day.webp' : 'day-m.webp'], ['cloud', 'cloud.webp']].forEach(function (q) {
       if (pics[q[0]]) { set(q[0], pics[q[0]]); return; }
-      Campus.picture(dir + q[1], function (im) { pics[q[0]] = pot(im); set(q[0], pics[q[0]]); if (pics.day && pics.cloud) { S.ready = true; waiting.forEach(function (f) { f(); }); } });
+      Campus.picture(dir + q[1], function (im) { pics[q[0]] = pot(im); set(q[0], pics[q[0]]); if (pics.day && pics.cloud) { S.ready = true; here(waiting); } });
     });
   }
   S.photos = function (d) { dir = d; if (tried) pictures(); Object.keys(shots).forEach(fetchShot); };
@@ -5120,10 +5136,10 @@ window.ApolloKitLand = [
   function fetchShot(n) {
     var q = shots[n]; if (q.im || !dir) return;
     Campus.insist(function (no) {
-      q.im = new Image(); q.im.onload = function () { q.ok = true; q.on.forEach(function (f) { f(); }); q.on = []; }; q.im.onerror = no; q.im.src = dir + '../../ground/' + n + '.webp';
+      q.im = new Image(); q.im.onload = function () { q.ok = true; here(q.on); }; q.im.onerror = no; q.im.src = dir + '../../ground/' + n + '.webp';
     });
   }
-  S.shot = function (n, fn) { var q = shots[n] || (shots[n] = { on: [] }); if (!q.ok && fn && q.on.indexOf(fn) < 0) q.on.push(fn); fetchShot(n); return q.ok ? q.im : null; };
+  S.shot = function (n, fn) { var q = shots[n] || (shots[n] = { on: [] }); if (!q.ok) wait(q.on, fn); fetchShot(n); return q.ok ? q.im : null; };
   /* a picture for k: 9 that the code paints by itself: fn(pen, width, height) */
   S.skin = function (n, w, h, fn) { var c = document.createElement('canvas'); c.width = w; c.height = h; c.ground = 'map'; fn(c.getContext('2d'), w, h); shots[n] = { ok: true, im: c, on: [] }; };
   function shotTex(n) {
@@ -5136,7 +5152,10 @@ window.ApolloKitLand = [
     t = G.tex['shot-' + n] = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, q.im);
     [g.TEXTURE_MIN_FILTER, g.TEXTURE_MAG_FILTER].forEach(function (k) { g.texParameteri(g.TEXTURE_2D, k, g.LINEAR); }); [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T].forEach(function (k) { g.texParameteri(g.TEXTURE_2D, k, g.CLAMP_TO_EDGE); }); return t;
   }
-  S.onPhotos = function (f) { waiting.push(f); };
+  S.onPhotos = function (f) { wait(waiting, f); };
+  /* Whoever is painted while a file is on its way is painted once more when it is here: wait and here in engine/campus.js. An engine that a browser kept from before does not know them */
+  function wait(list, fn) { if (Campus.wait) Campus.wait(list, fn); else if (fn && list.indexOf(fn) < 0) list.push(fn); }
+  function here(list) { if (Campus.here) Campus.here(list); else list.splice(0).forEach(function (f) { f(); }); }
   if (window.Campus && Campus.photos) { var was = Campus.photos; Campus.photos = function (d) { S.photos(d); return was(d); }; }
   function coast() {
     if (S.coast !== undefined) return S.coast; S.coast = null; var K = window.ApolloKit; if (!K || !K.map) return null;
@@ -5160,8 +5179,8 @@ window.ApolloKitLand = [
      answers true when it has come: each of its parts is then a shape by the name <name>-<part>, in metres. Until then it answers false, and fn is called when it comes. */
   var bodies = {};
   S.model = function (n, fn) {
-    var q = bodies[n] || (bodies[n] = { on: [] }); if (q.ok) return true; if (fn && q.on.indexOf(fn) < 0) q.on.push(fn);
-    if (!q.asked && dir && Campus.bytes) { q.asked = true; Campus.bytes(dir + '../../ground/' + n + '.bin', function (b) { parts(n, b); q.ok = true; q.on.forEach(function (f) { f(); }); q.on = []; }); }
+    var q = bodies[n] || (bodies[n] = { on: [] }); if (q.ok) return true; wait(q.on, fn);
+    if (!q.asked && dir && Campus.bytes) { q.asked = true; Campus.bytes(dir + '../../ground/' + n + '.bin', function (b) { parts(n, b); q.ok = true; here(q.on); }); }
     return false;
   };
   function parts(n, buf) {
@@ -5232,6 +5251,7 @@ window.ApolloKitLand = [
   S.draw = function (ctx, s) {
     var o = s.cam.o; if (below(s)) Campus.scene(ctx, o.x, o.y, o.w, o.h); open();
     var sun = unit(s.sun || [0.4, 0.5, -0.8]), items = s.items.filter(function (i) { return i && (i.a == null || i.a > 0.003); }), R = s.shadow == null ? 2.6 : s.shadow, L = mat([0, 0, 0]);
+    if (!S.ready && items.some(function (i) { return i.k === 3; })) wait(waiting);
     if (R) {
       var c0 = s.around || [0, 0, 0], q = Math.abs(sun[2]) > 0.95 ? [1, 0, 0] : [0, 0, 1], lx = unit(cross(q, sun)), ly = cross(sun, lx), F = R * 4;
       L = [lx[0] / R, ly[0] / R, -sun[0] / F, 0, lx[1] / R, ly[1] / R, -sun[1] / F, 0, lx[2] / R, ly[2] / R, -sun[2] / F, 0, -dot(lx, c0) / R, -dot(ly, c0) / R, dot(sun, c0) / F, 1];
@@ -6469,9 +6489,10 @@ window.ApolloKitLand = [
     api.onState(function (s) { if (s.n) n.set(s.n); if (s.t) { tm = s.t; tc.set(s.t); } if (s.sh != null) sh.set(s.sh); if (s.by != null) by.set(s.by); });
     H.alive(api, function (dt) {
       mt += dt; var a = sh.value ? 1 : 0, q = sh.value && !by.value ? 1 : 0;
-      arm = L.STILL ? a : arm + K.clamp(a - arm, -dt * 1.6, dt * 1.6); heat = L.STILL ? q : heat + K.clamp(q - heat, -dt * 0.9, dt * 0.45);
+      arm += K.clamp(a - arm, -dt * 1.6, dt * 1.6); heat += K.clamp(q - heat, -dt * 0.9, dt * 0.45);
     });
     api.onDraw(function () {
+      if (L.STILL) { arm = sh.value ? 1 : 0; heat = sh.value && !by.value ? 1 : 0; }      /* with less motion the antenna already stands in the light */
       var ctx = cv.ctx, w = cv.w, h = cv.h, tall = w / h < 1.45, N = Math.round(n.value), c = H.cell({ t: T[tm] }), dark = Math.min(tall ? 3 : 4, Math.floor(N / 2)), i, k;
       var V = N * c.vmp, I = c.imp; if (sh.value && by.value) V = (N - 1) * c.vmp - 0.7; if (sh.value && !by.value) I = c.imp * 0.1;
       var full = N * c.pmp, p = V * I, foot = tall ? 92 : 50, per = tall ? 6 : 8, rows = 24 / per, X0 = per / 2 + 0.12, Y0 = rows * PY / 2 + 0.06;
@@ -6967,7 +6988,7 @@ window.ApolloKitLand = [
   function smooth(u) { return u * u * (3 - 2 * u); }
   Campus.sim('t4-cell', function (host, api) {
     var C = api.colors, cv = sheet(api, K.narrow() ? 0.86 : 0.54), soc = 0.9, mode = 'dis', t = 0, still = H.still(cv, C);
-    var mc = api.choice({ label: 'מה קורה', options: [{ value: 'dis', label: 'פריקה, בצל' }, { value: 'chg', label: 'טעינה, באור' }], value: 'dis', onChange: function (v) { mode = v; } });
+    var mc = api.choice({ label: 'מה קורה', options: [{ value: 'dis', label: 'פריקה, בצל' }, { value: 'chg', label: 'טעינה, באור' }], value: 'dis', onChange: function (v) { mode = v; if (L.STILL) soc = v === 'dis' ? 0.9 : 0.1; } });
     var out = { set: H.say(api.readout()) };
     api.note('תא ליתיום-יון פתוח. שכבות כהות: האלקטרודה השלילית, מגרפיט. שכבות ורודות: האלקטרודה החיובית. היונים (בזהב) עוברים בתוך התא, והאלקטרונים (בכחול) מקיפים דרך המעגל. מספר החלקיקים והגודל שלהם להמחשה בלבד.');
     api.onState(function (s) { if (s.mode) { mode = s.mode; mc.set(s.mode); } if (s.soc != null) soc = s.soc; });
@@ -7007,6 +7028,8 @@ window.ApolloKitLand = [
       /* names */
       var a = cam.at([-1.38, -0.65, -0.12]), y = Math.min(h - 9, a[1] + 16), b = cam.at([1.38, -0.65, -0.12]), c0 = cam.at([0, -0.65, -0.12]), nx = cam.at([-1.35, 0, ZT]);
       K.text(ctx, 'אלקטרודה שלילית', a[0], y, C.text, K.SMALL, 'center', true); K.text(ctx, 'אלקטרודה חיובית', b[0], y, C.d, K.SMALL, 'center', true); K.text(ctx, 'אלקטרוליט', c0[0], y, C.muted, K.SMALL, 'center', true); K.text(ctx, 'יונים', w / 2, cam.at([0, 0.62, 1.76])[1] - 11, C.you, K.SMALL, 'center', true);
+      /* with less motion nothing flows, so an arrow by each word says which way */
+      if (L.STILL && moving) { var to = dis ? 1 : -1, yi = cam.at([0, 0.62, 1.76])[1] - 11, ye = nx[1] + 31; K.arrow(ctx, w / 2 + to * 22, yi, w / 2 + to * 46, yi, C.you, 2); K.arrow(ctx, nx[0] - to * 15, ye, nx[0] + to * 15, ye, C.a, 2); }
       K.text(ctx, 'אלקטרונים', nx[0], nx[1] + 17, C.a, K.SMALL, 'center', true); K.text(ctx, dis ? 'מכשיר' : 'לוח סולרי', w / 2, cam.at([0, -0.25, ZT - (dis ? 0.24 : 0.23)])[1] + 10, C.muted, K.SMALL, 'center', true);
 
       var V = 3.0 + 1.1 * soc - 0.35 * Math.pow(1 - soc, 6);
@@ -7284,7 +7307,7 @@ window.ApolloKitLand = [
   Campus.sim('t5-reactor', function (host, api) {
     var C = api.colors, cv = sheet(api, K.narrow() ? 1.08 : 0.54), CRIT = 0.6, TOP = 530, DEEP = 1.15, P = 0, t = 0, N = [], F = [], src = 0, log = [], seed = 7, x0 = 0, still = H.still(cv, C);
     function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-    var x = api.slider({ label: 'המחזירים פונים אל הליבה', min: 0, max: 100, step: 1, value: 0, digits: 0, unit: '%' });
+    var x = api.slider({ label: 'המחזירים פונים אל הליבה', min: 0, max: 100, step: 1, value: 0, digits: 0, unit: '%', onInput: function () { if (L.STILL) for (var i = 0; i < 140; i++) step(0.05); } });      /* with less motion: the seven seconds after the change, at once */
     api.button('בשיגור', function () { x.set(0); }); api.button('במסלול', function () { x.set(100); });
     var say = H.say(api.readout());
     api.note('להמחשה, לפי הכור SNAP-10A מ-1965. חץ קטן הוא נייטרון, והבזק הוא ביקוע. בכור אמיתי גם החום מאט את התגובה, ולכן ההספק נעצר ברמה קבועה.');
@@ -7308,6 +7331,7 @@ window.ApolloKitLand = [
       x0 += dt; if (x0 > 0.12) { x0 = 0; log.push(P); if (log.length > 110) log.shift(); }
     }
     for (var k0 = 0; k0 < 60; k0++) step(0.05);
+    api.keeps(function () { return [P, t, src, x0, seed, N, F, log]; }, function (v) { P = v[0]; t = v[1]; src = v[2]; x0 = v[3]; seed = v[4]; N = v[5]; F = v[6]; log = v[7]; }, true);
     H.alive(api, step);
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, tall = w < h * 1.3, u = P / TOP, lv = Math.round(u * 9) / 9, i, j;
@@ -8235,7 +8259,7 @@ window.ApolloKitLand = [
     for (k = 0; k <= 200; k++) { var c0 = H.cell({ t: temp(HI * k / 200) }); tab.push([c0.pmp, c0.vmp]); }
     function at(m) { return m < 0 ? [0, 0] : tab[Math.round(K.clamp(m / HI, 0, 1) * 200)]; }
     var m = api.slider({ label: 'דקות מהיציאה מהצל', min: LO, max: HI, step: 0.5, value: 0, digits: 0, unit: 'דקות', onInput: function () { run = false; } });
-    api.button('להריץ מהצל', function () { run = true; go(LO); });
+    api.button('להריץ מהצל', function () { run = true; go(L.STILL ? HI : LO); });      /* less motion: the end of the way */
     var say = H.say(api.readout());
     api.note('תא משולש צומת של 30 סנטימטר רבוע, בנקודת העבודה הטובה ביותר. הקו המקווקו: אותו תא במעבדה, ב-28 מעלות. קצב ההתחממות מפושט.');
     function go(v) { m.roll(v); }
@@ -8277,7 +8301,7 @@ window.ApolloKitLand = [
       L.area(ctx, pts, P.y1, C.you + '1c'); L.curve(ctx, [[P.x0, P.Y(0)]].concat(pts), C.you, 3); K.line(ctx, P.x0, P.Y(ref.pmp), P.x1, P.Y(ref.pmp), C.text, 1.5, [6, 5]); K.tag(ctx, 'במעבדה, 28°', P.x1 - 8, P.Y(ref.pmp) - 13, C.text, K.SMALL, 'right', true);
       K.dot(ctx, P.X(v), P.Y(q[0]), 7, C.b); g.paint(ctx, C.b);
       var d = Math.round((q[0] / ref.pmp - 1) * 100);
-      say(dark ? 'בצל אין אור, והתא לא נותן כלום. הלוח קפוא: <b>מינוס 80 מעלות</b>.' : 'הלוח ב-' + (T < -0.5 ? 'מינוס ' : '') + K.fmt(Math.abs(Math.round(T))) + ' מעלות. התא נותן ' + K.fmt(q[1], 2) + ' וולט ו-' + K.fmt(q[0], 2) + ' ואט, ' + (Math.abs(d) < 1 ? 'כמו במעבדה.' : '<b>' + Math.abs(d) + '% ' + (d > 0 ? 'יותר' : 'פחות') + ' מאשר במעבדה</b>.'));
+      say(dark ? 'בצל אין אור, והתא לא נותן כלום. הלוח קפוא: <b>מינוס 80 מעלות</b>.' : 'הלוח ' + (T < -0.5 ? 'במינוס ' : 'ב-') + K.fmt(Math.abs(Math.round(T))) + ' מעלות. התא נותן ' + K.fmt(q[1], 2) + ' וולט ו-' + K.fmt(q[0], 2) + ' ואט, ' + (Math.abs(d) < 1 ? 'כמו במעבדה.' : '<b>' + Math.abs(d) + '% ' + (d > 0 ? 'יותר' : 'פחות') + ' מאשר במעבדה</b>.'));
     });
   });
 })();

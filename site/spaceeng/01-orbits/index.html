@@ -3290,6 +3290,7 @@ window.Campus = (function () {
   'use strict';
   var DATA = {}, simDefs = {}, glossDefs = {}, simApis = {}, live = [], colors = {}, uid = 0;
   var paused = false, clock = 0, lastTs = 0;
+  var whose = null;      /* the drawing whose code runs now: its rec (makeApi) */
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
@@ -3378,12 +3379,13 @@ window.Campus = (function () {
        is drawn when its turn comes. ver grows with whatever may change the picture, also when a drawing calls its own function and not this one
        (clearRect, in canvas below): while it stands, what was measured on the picture still holds (reach). */
     var ver = 0, busy = 0, owed = false, due = false;
-    function draw() { owed = false; ver++; if (drawing) drawing(); }
+    function mine(fn) { var w = whose; whose = rec; try { fn(); } finally { whose = w; } }
+    function draw() { owed = false; ver++; if (!drawing) return; var p = rec.pic; rec.pic = ++pics; try { mine(drawing); } finally { rec.pic = p; } }
     function pay() { if (busy || rec.off || !owed) return; if (due || rec.empty) { owed = due = false; rec.rooms.forEach(function (r) { r(); }); } else draw(); }
     function redraw() { ver++; owed = true; pay(); }
     function soon() { ver++; owed = true; requestAnimationFrame(pay); }      /* with the next frame, if nothing draws it before */
     function measure() { due = true; redraw(); }      /* a picture, with room for its words */
-    function once(fn) { busy++; try { fn(); } finally { busy--; } pay(); }
+    function once(fn) { busy++; try { mine(fn); } finally { busy--; } pay(); }
     rec.once = once; rec.measure = measure; rec.soon = soon;
     live.push(rec);
     var api = {
@@ -4525,6 +4527,20 @@ window.Campus = (function () {
     go();
   }
   window.addEventListener('online', function () { LATE.slice().forEach(function (go) { go(); }); });
+  /* The drawings that wait for a file. list is kept by whoever fetches it (such as S.shot in 00-scene.js), and wait is called whenever a drawing would show it and it is not here yet. When it is here (here),
+     each of them is painted once more, also when nothing in it moves, and without having asked for that; fn is what it asks to do besides. A drawing that moves asks again with every picture:
+     only what the last one asked for counts, and all of it is done before one new picture, not before a picture for every ask */
+  var pics = 0;
+  function wait(list, fn) {
+    var r = whose, w = list.filter(function (o) { return o.r === r; })[0], f; if (!w) list.push(w = { r: r, f: [], last: [], no: 0 });
+    if (r && r.pic && w.no !== r.pic) { w.no = r.pic; w.last = []; } f = r && r.pic ? w.last : w.f; if (fn && f.indexOf(fn) < 0) f.push(fn);
+  }
+  function here(list) {
+    list.splice(0).forEach(function (w) {
+      function all() { w.f.concat(w.last).forEach(function (f) { f(); }); if (w.r) w.r.soon(); }
+      if (w.r) w.r.once(all); else all();
+    });
+  }
   /* A large picture is opened away from the work of the page, where the browser can do that: on a weak phone it would hold the screen */
   function picture(src, fn) {
     insist(function (no) {
@@ -4903,7 +4919,7 @@ window.Campus = (function () {
   return {
     sim: function (id, fn) { simDefs[id] = fn; },
     gloss: function (id, fn) { glossDefs[id] = fn; },
-    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, bytes: bytes, insist: insist, number: number, scene: scene, free: free, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
+    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, bytes: bytes, insist: insist, wait: wait, here: here, number: number, scene: scene, free: free, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
     boot: boot, renderQuestion: renderQuestion, formOf: formOf, keyText: keyText, graded: graded, serverCall: serverCall, serverTrouble: serverTrouble, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }, view: VIEW ? { name: String(VIEW.name || ''), back: String(VIEW.back || ''), at: VIEW.at || '' } : null,
     study: setStudy
   };
@@ -6899,7 +6915,7 @@ window.ApolloCh4Land = [
   function pictures() {
     [['day', (window.innerWidth || 0) > 900 && Math.min(screen.width, screen.height) > 620 ? 'day.webp' : 'day-m.webp'], ['cloud', 'cloud.webp']].forEach(function (q) {
       if (pics[q[0]]) { set(q[0], pics[q[0]]); return; }
-      Campus.picture(dir + q[1], function (im) { pics[q[0]] = pot(im); set(q[0], pics[q[0]]); if (pics.day && pics.cloud) { S.ready = true; waiting.forEach(function (f) { f(); }); } });
+      Campus.picture(dir + q[1], function (im) { pics[q[0]] = pot(im); set(q[0], pics[q[0]]); if (pics.day && pics.cloud) { S.ready = true; here(waiting); } });
     });
   }
   S.photos = function (d) { dir = d; if (tried) pictures(); Object.keys(shots).forEach(fetchShot); };
@@ -6909,10 +6925,10 @@ window.ApolloCh4Land = [
   function fetchShot(n) {
     var q = shots[n]; if (q.im || !dir) return;
     Campus.insist(function (no) {
-      q.im = new Image(); q.im.onload = function () { q.ok = true; q.on.forEach(function (f) { f(); }); q.on = []; }; q.im.onerror = no; q.im.src = dir + '../../ground/' + n + '.webp';
+      q.im = new Image(); q.im.onload = function () { q.ok = true; here(q.on); }; q.im.onerror = no; q.im.src = dir + '../../ground/' + n + '.webp';
     });
   }
-  S.shot = function (n, fn) { var q = shots[n] || (shots[n] = { on: [] }); if (!q.ok && fn && q.on.indexOf(fn) < 0) q.on.push(fn); fetchShot(n); return q.ok ? q.im : null; };
+  S.shot = function (n, fn) { var q = shots[n] || (shots[n] = { on: [] }); if (!q.ok) wait(q.on, fn); fetchShot(n); return q.ok ? q.im : null; };
   /* a picture for k: 9 that the code paints by itself: fn(pen, width, height) */
   S.skin = function (n, w, h, fn) { var c = document.createElement('canvas'); c.width = w; c.height = h; c.ground = 'map'; fn(c.getContext('2d'), w, h); shots[n] = { ok: true, im: c, on: [] }; };
   function shotTex(n) {
@@ -6925,7 +6941,10 @@ window.ApolloCh4Land = [
     t = G.tex['shot-' + n] = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, q.im);
     [g.TEXTURE_MIN_FILTER, g.TEXTURE_MAG_FILTER].forEach(function (k) { g.texParameteri(g.TEXTURE_2D, k, g.LINEAR); }); [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T].forEach(function (k) { g.texParameteri(g.TEXTURE_2D, k, g.CLAMP_TO_EDGE); }); return t;
   }
-  S.onPhotos = function (f) { waiting.push(f); };
+  S.onPhotos = function (f) { wait(waiting, f); };
+  /* Whoever is painted while a file is on its way is painted once more when it is here: wait and here in engine/campus.js. An engine that a browser kept from before does not know them */
+  function wait(list, fn) { if (Campus.wait) Campus.wait(list, fn); else if (fn && list.indexOf(fn) < 0) list.push(fn); }
+  function here(list) { if (Campus.here) Campus.here(list); else list.splice(0).forEach(function (f) { f(); }); }
   if (window.Campus && Campus.photos) { var was = Campus.photos; Campus.photos = function (d) { S.photos(d); return was(d); }; }
   function coast() {
     if (S.coast !== undefined) return S.coast; S.coast = null; var K = window.ApolloKit; if (!K || !K.map) return null;
@@ -6949,8 +6968,8 @@ window.ApolloCh4Land = [
      answers true when it has come: each of its parts is then a shape by the name <name>-<part>, in metres. Until then it answers false, and fn is called when it comes. */
   var bodies = {};
   S.model = function (n, fn) {
-    var q = bodies[n] || (bodies[n] = { on: [] }); if (q.ok) return true; if (fn && q.on.indexOf(fn) < 0) q.on.push(fn);
-    if (!q.asked && dir && Campus.bytes) { q.asked = true; Campus.bytes(dir + '../../ground/' + n + '.bin', function (b) { parts(n, b); q.ok = true; q.on.forEach(function (f) { f(); }); q.on = []; }); }
+    var q = bodies[n] || (bodies[n] = { on: [] }); if (q.ok) return true; wait(q.on, fn);
+    if (!q.asked && dir && Campus.bytes) { q.asked = true; Campus.bytes(dir + '../../ground/' + n + '.bin', function (b) { parts(n, b); q.ok = true; here(q.on); }); }
     return false;
   };
   function parts(n, buf) {
@@ -7021,6 +7040,7 @@ window.ApolloCh4Land = [
   S.draw = function (ctx, s) {
     var o = s.cam.o; if (below(s)) Campus.scene(ctx, o.x, o.y, o.w, o.h); open();
     var sun = unit(s.sun || [0.4, 0.5, -0.8]), items = s.items.filter(function (i) { return i && (i.a == null || i.a > 0.003); }), R = s.shadow == null ? 2.6 : s.shadow, L = mat([0, 0, 0]);
+    if (!S.ready && items.some(function (i) { return i.k === 3; })) wait(waiting);
     if (R) {
       var c0 = s.around || [0, 0, 0], q = Math.abs(sun[2]) > 0.95 ? [1, 0, 0] : [0, 0, 1], lx = unit(cross(q, sun)), ly = cross(sun, lx), F = R * 4;
       L = [lx[0] / R, ly[0] / R, -sun[0] / F, 0, lx[1] / R, ly[1] / R, -sun[1] / F, 0, lx[2] / R, ly[2] / R, -sun[2] / F, 0, -dot(lx, c0) / R, -dot(ly, c0) / R, dot(sun, c0) / F, 1];
@@ -8085,6 +8105,8 @@ window.ApolloCh4Land = [
     var C = api.colors, F = api.fonts, cv = api.canvas(0.8), t = 0, shot = null, marks = [], marked = false, DT = 2;
     var R_FAR = R0 * (V_MAX * V_MAX / (VC * VC)) / (2 - V_MAX * V_MAX / (VC * VC));   // farthest point of the fastest shot
     function speed() { return Math.abs(sl.value - VC) < 0.025 ? VC : sl.value; }
+    /* with less motion the ball stands where it lands, or a third of the way round, and the way to there is drawn */
+    function begin() { return window.Lab.STILL ? shot.dur * (shot.hit ? 1 : 0.32) : 0; }
     /* integrate the flight with a fixed step (RK4) until it hits the ground or closes one lap */
     function fire() {
       var v = speed(), x = 0, y = R0, vx = v, vy = 0, tt = 0, P = [[0, R0]], ang = 0, prev = 0, a, da, r, hit = null, p, rp, f;
@@ -8108,11 +8130,11 @@ window.ApolloCh4Land = [
       }
       var q = v * v / (VC * VC), rOther = q < 2 ? R0 * q / (2 - q) : R0, aa = (R0 + rOther) / 2;
       shot = { v: v, P: P, hit: hit, T: hit ? hit.t : 2 * Math.PI * Math.sqrt(aa * aa * aa / MU), rOther: rOther, dur: 0 };
-      shot.dur = Math.max(2.5, Math.min(9, shot.T / 600)); t = 0; marked = false;
+      shot.dur = Math.max(2.5, Math.min(9, shot.T / 600)); t = begin(); marked = false;
     }
     var sl = api.slider({ label: 'מהירות הירי', min: 0, max: V_MAX, step: 0.01, value: 5, unit: 'ק"מ/ש\'', digits: 2, onInput: fire });
     api.button('מהירות מעגלית', function () { sl.set(7.66); });
-    api.button('ירו שוב', function () { t = 0; });
+    api.button('ירו שוב', function () { t = begin(); });
     var out = api.readout();
     api.note('קנה המידה אמיתי: ההר בגובה 420 ק"מ, כגובה תחנת החלל. אין הר כזה במציאות, ובסימולציה אין אוויר. הנקודות על הקרקע מסמנות נחיתות קודמות.');
     api.onState(function (s) { if (s.v != null) sl.set(s.v); });
@@ -8299,7 +8321,7 @@ window.ApolloCh4Land = [
   Campus.sim('t2-balance', function (host, api) {
     var C = api.colors, F = api.fonts, cv = api.canvas(0.62), t = 0, path = null, G_HERE = MU / (R0 * R0) * 1000;
     function speed() { return Math.abs(sl.value - VC) < 0.025 ? VC : sl.value; }
-    function shoot() { path = fly(speed(), 1.3); t = 0; }
+    function shoot() { path = fly(speed(), 1.3); t = window.Lab.STILL ? 2.9 : 0; }      /* with less motion: on its way, with the way behind it */
     var sl = api.slider({ label: 'מהירות הלוויין', min: 7.2, max: 8.2, step: 0.01, value: 7.4, unit: 'ק"מ/ש\'', digits: 2, onInput: shoot });
     api.button('מהירות מעגלית', function () { sl.set(7.66); });
     var out = api.readout();
@@ -8346,8 +8368,9 @@ window.ApolloCh4Land = [
      ===================================================================================== */
   Campus.sim('t2-two-sats', function (host, api) {
     var C = api.colors, F = api.fonts, cv = api.canvas(0.8), aI = 0, aS = 0, TS = period(R0) / 6, sc = altScale(200, H_GPS, [H_ISS, H_GPS]);
-    var sl = api.slider({ label: 'גובה הלוויין', min: 0, max: 1, value: sc.s(3000), unit: 'ק"מ', format: function (v) { return fmt(sc.h(v)); } });
-    api.button('אפסו הקפות', function () { aI = 0; aS = 0; });
+    var sl = api.slider({ label: 'גובה הלוויין', min: 0, max: 1, value: sc.s(3000), unit: 'ק"מ', format: function (v) { return fmt(sc.h(v)); }, onInput: lap });
+    api.button('אפסו הקפות', function () { aI = 0; aS = 0; lap(); });
+    function lap() { if (window.Lab.STILL) { aI = 2 * Math.PI; aS = aI * Math.pow(R0 / (R_E + sc.h(sl.value)), 1.5); } }      /* less motion: the moment the station closes one lap */
     var out = api.readout();
     api.note('קנה המידה אמיתי, והתצוגה מתרחקת ככל שהלוויין עולה. הזמן מואץ: הקפה של תחנת החלל, 92.8 דקות, נמשכת כאן 6 שניות.');
     api.onState(function (s) { if (s.h != null) sl.set(sc.s(s.h)); });
@@ -8374,7 +8397,7 @@ window.ApolloCh4Land = [
       out.set('<span class="c-you">הלוויין</span> בגובה <b>' + fmt(alt) + ' ק"מ</b>: מהירות <b>' + vS.toFixed(2) + ' ק"מ/ש\'</b>, הקפה ב-<b>' + perText(period(r)) + '</b>. <span class="c-a">תחנת החלל</span> בגובה <b>420 ק"מ</b>: <b>' +
         vI.toFixed(2) + ' ק"מ/ש\'</b>, הקפה ב-<b>' + perText(period(R0)) + '</b>. ' + cmp);
     }
-    api.onDraw(draw);
+    lap(); api.onDraw(draw);
     api.loop(function (dt) {
       dt = Math.min(dt, 0.05); var r = R_E + sc.h(sl.value);
       aI += Math.sqrt(MU / (R0 * R0 * R0)) * TS * dt; aS += Math.sqrt(MU / (r * r * r)) * TS * dt; draw();
@@ -9546,9 +9569,9 @@ window.ApolloCh4Land = [
      Rates of the space station's orbit: 4.951 deg a day westward, 3.703 deg a day, 70 metres a day. The ellipse is exaggerated so that the perigee can be seen.
      ===================================================================================== */
   Campus.sim('t8-month', function (host, api) {
-    var C = api.colors, cv = api.canvas(!Campus.flat() && (window.innerWidth || 1000) < 560 ? 1.02 : 0.62), yawDeg = 18, run = true, hold = 0, I = 51.6 * DEG, A = 1.72, E = 0.24;
-    var ds = api.slider({ label: 'ימים בלי תיקון', min: 0, max: 30, step: 0.1, value: 0, digits: 0, unit: 'ימים', onInput: function () { run = false; } });
-    api.button('להריץ חודש', function () { go(0); run = true; });
+    var C = api.colors, cv = api.canvas(!Campus.flat() && (window.innerWidth || 1000) < 560 ? 1.02 : 0.62), yawDeg = 18, run = true, hold = 0, I = 51.6 * DEG, A = 1.72, E = 0.24, STILL = window.Lab.STILL;      /* less motion: the month has passed */
+    var ds = api.slider({ label: 'ימים בלי תיקון', min: 0, max: 30, step: 0.1, value: STILL ? 30 : 0, digits: 0, unit: 'ימים', onInput: function () { run = false; } });
+    api.button('להריץ חודש', function () { go(STILL ? 30 : 0); run = true; });
     var say = quiet(api.readout());
     api.note('הזוויות והגובה כמו בטבלה. האליפסה מוגזמת מאוד, כדי שהפריגיאה תיראה: המסלול האמיתי כמעט עגול ונמוך בהרבה. גררו את התמונה כדי לסובב אותה.');
     function go(v) { ds.roll(v); }
@@ -11835,9 +11858,9 @@ window.ApolloCh4Land = [
   Campus.sim('t1-recoil', function (host, api) {
     var C = api.colors, F = api.fonts, cv = api.canvas(0.56), t = 0, hold = 0, MA = 200, PUSH = 200, TP = 0.5, WAIT = 0.9, SLOW = 0.22;      /* kg, N, s, s; the push is shown slowly */
     var WIDE = 10, WALL = 1.2, XA = 4.2, BIG = 1.7;      /* metres across the picture; the wall of the station; the astronaut; the bodies are drawn larger */
-    function again() { t = 0; hold = 0; }
+    function again() { t = L.STILL ? WAIT + TP - 1e-4 : 0; hold = 0; }      /* with less motion: the last moment of the push, with both forces and both speeds */
     var mb = api.slider({ label: 'מסת התיק', min: 5, max: 200, step: 5, value: 20, unit: 'ק"ג', digits: 0, onInput: again });
-    api.button('דחפו שוב', again); var say = L.say(api);
+    api.button('דחפו שוב', again); var say = L.say(api); again();
     api.note('הדחיפה מוצגת בהילוך איטי, והגופים מוגדלים. המספרים להמחשה: אסטרונאוט עם חליפה 200 ק"ג, דחיפה של 200 ניוטון במשך חצי שנייה. בצילומים: חליפת חלל ריקה ששוחררה מתחנת החלל ב-2006, ותיק כלים שנשמט ליד התחנה ב-2008.');
     api.onState(function (s) { if (s.m != null) mb.set(s.m); });
     /* the way and the speed of a body of m kilograms that is pushed for half a second and then coasts */
@@ -11854,7 +11877,7 @@ window.ApolloCh4Land = [
       if (on) {
         R.arrow(ctx, xa - wa * 0.42, yh, Math.max(18, xa - wa * 0.42 - l), yh, C.e, 5); R.arrow(ctx, xb + wb * 0.42, yh, xb + wb * 0.42 + l, yh, C.e, 5);
         R.word(ctx, '−F', Math.max(24, xa - wa * 0.42 - l) + 4, yh - 19, C.e, F.sym); R.word(ctx, 'F', xb + wb * 0.42 + l - 4, yh - 19, C.e, F.sym);
-        L.pill(ctx, 'הדחיפה, בהילוך איטי', (xa + xb) / 2, y - ha / 2 - 15, C.text, { 'in': { x: WALL * k, y: top - 8, w: w - WALL * k, h: h } });
+        L.pill(ctx, L.STILL ? 'סוף הדחיפה' : 'הדחיפה, בהילוך איטי', (xa + xb) / 2, y - ha / 2 - 15, C.text, { 'in': { x: WALL * k, y: top - 8, w: w - WALL * k, h: h } });
       } else if (t >= WAIT + TP) {
         if (!home) R.arrow(ctx, xa - wa * 0.45, yh, xa - wa * 0.45 - Math.max(13, A.v * k * 0.22), yh, C.b, 4); if (xb < w) R.arrow(ctx, xb + wb * 0.45, yh, xb + wb * 0.45 + Math.max(13, Math.min(B.v, 12) * k * 0.22), yh, C.b, 4);
       }
@@ -11902,7 +11925,9 @@ window.ApolloCh4Land = [
   Campus.sim('t1-drop', function (host, api) {
     var C = api.colors, F = api.fonts, cv = api.canvas(0.66), t = 0, vac = false, H = 5, VT = 1;      /* metres; m/s, the steady speed of the feather in air (an estimate) */
     var TH = Math.sqrt(2 * H / G0), TF = (H + VT * VT / G0 * Math.LN2) / VT;      /* 1.01 s for the hammer, 5.07 s for the feather in air */
-    var tg = api.toggle({ label: 'בלי אוויר', value: false, onChange: function (v) { vac = v; t = 0; } }); api.button('שחררו שוב', function () { t = 0; }); var say = L.say(api);
+    var tg = api.toggle({ label: 'בלי אוויר', value: false, onChange: function (v) { vac = v; again(); } }); api.button('שחררו שוב', again); var say = L.say(api);
+    function again() { t = L.STILL ? (vac ? TH : TF) + 0.4 : 0; }      /* with less motion: both on the ground, and where they stood on the way */
+    again();
     api.note('הפטיש והנוצה מוגדלים. מאחוריהם צילום של תא הוואקום הגדול של נאס"א באוהיו, שממנו אפשר לשאוב את האוויר. סימון כל 0.2 שניות. התנגדות האוויר על הפטיש זניחה ולא מחושבת. לנוצה נקבעה מהירות סופית של 1 מ\'/ש, הערכה לצורך ההמחשה.');
     api.onState(function (s) { if (s.vac != null) tg.set(!!s.vac); });
     function free(u) { return Math.min(H, 0.5 * G0 * u * u); }
@@ -11948,11 +11973,12 @@ window.ApolloCh4Land = [
      1. One ball is dropped from a mast and one is thrown sideways: they reach the ground together. As in a photograph with a flashing light.
      ===================================================================================== */
   Campus.sim('t2-projectile', function (host, api) {
-    var C = api.colors, F = api.fonts, cv = api.canvas(0.48), H = 20, TF = Math.sqrt(2 * H / G0), t = 0;
-    var vx = api.slider({ label: 'מהירות אופקית', min: 0, max: 25, step: 1, value: 12, unit: 'מ\'/ש', digits: 0, onInput: function () { t = 0; } });
-    api.button('זרקו שוב', function () { t = 0; });
+    var C = api.colors, F = api.fonts, cv = api.canvas(0.48), H = 20, TF = Math.sqrt(2 * H / G0), t = L.STILL ? TF : 0;      /* with less motion: both on the ground, and where they stood on the way */
+    var vx = api.slider({ label: 'מהירות אופקית', min: 0, max: 25, step: 1, value: 12, unit: 'מ\'/ש', digits: 0, onInput: again });
+    function again() { t = L.STILL ? TF : 0; }
+    api.button('זרקו שוב', again);
     var say = L.say(api); api.note('המגדל הוא הדמיה בקנה מידה: 20 מטרים, וכל קטע צבוע הוא 2.5 מטרים. השדה והשמיים הם צילום אמיתי. הכדורים מוגדלים. הבזק כל רבע שנייה, בלי התנגדות אוויר.');
-    api.onState(function (s) { if (s.v != null) { vx.set(s.v); t = 0; } });
+    api.onState(function (s) { if (s.v != null) { vx.set(s.v); again(); } });
     S.onPhotos(function () { api.redraw(); });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, sm = w < 560, low = Math.max(sm ? 40 : 46, h * 0.17), yG = h - low, k = Math.min((w - 18) / 56, (yG - 44) / 22), xT = 2.1 * k + 7, x0 = xT + 2.7 * k, r = K.clamp(k * 0.62, 4.6, 8.5);
@@ -12007,7 +12033,8 @@ window.ApolloCh4Land = [
     function side() { var g = place(); return { x: g.q.x + g.q.w * 0.86 + (cv.w - g.q.x - g.q.w * 0.86) * 0.42, y: g.q.y + g.q.h * 0.56, k: g.q.h * 0.26 / G }; }
     var hand = api.grab(cv, [{ color: C.d, at: function () { var g = side(); return [g.x, g.y - a.value * g.k]; }, set: function (x, y) { var g = side(), q = (g.y - y) / g.k; a.set(q < -9.6 ? -9.81 : Math.max(-9.81, Math.min(5, Math.round(q * 10) / 10))); } }], { hint: 'גררו את החץ a למעלה או למטה' });
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, g = place(), q = g.q, free = a.value <= -9.805, N = free ? 0 : M * (G + a.value), i, n, y, kw = Math.max(g.m * 5.35 / 7, w / 6.15), P = 3 * kw, W0 = 6.2 * kw;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, g = place(), q = g.q, free = a.value <= -9.805, N = free ? 0 : M * (G + a.value), i, n, y; if (L.STILL) up = free ? 1 : 0;      /* with less motion the case floats at once */
+      var kw = Math.max(g.m * 5.35 / 7, w / 6.15), P = 3 * kw, W0 = 6.2 * kw;
       ctx.clearRect(0, 0, w, h); ctx.fillStyle = '#17130f'; ctx.fillRect(0, 0, w, h); ctx.imageSmoothingQuality = 'high';
       /* the shaft slides past; when it is fast, the eye sees streaks */
       n = K.clamp(Math.ceil(Math.abs(v) / 60 * kw / 3), 1, 7);
@@ -12045,7 +12072,7 @@ window.ApolloCh4Land = [
     api.loop(function (dt) {
       var free = a.value <= -9.805, w0 = up; dt = Math.min(dt, 0.05); t += dt; cut = free ? cut + dt : 0; up += ((free ? 1 : 0) - up) * Math.min(1, dt * (free ? 2.2 : 14)); if (up < 0.004) up = 0;
       if (Math.abs(a.value) > 0.004) v = K.clamp(v + a.value * dt, -15, 9);
-      if (L.STILL) v = 0; pos += v * dt; if (v || free || up !== w0) draw();
+      pos += v * dt; if (v || free || up !== w0) draw();
     });
   });
   var LIFT = { cage: [0.14167, 0.134, 0.71667, 0.814], 'case': [0.32381, 0.617, 0.35238, 0.211] };      /* where each of them stands in the picture */
@@ -12057,7 +12084,7 @@ window.ApolloCh4Land = [
     var C = api.colors, F = api.fonts, cv = api.canvas(0.64), th = 0.6, cut = null, tc = 0, SLOW = 0.4;
     var v = api.slider({ label: 'מהירות', min: 2, max: 5, step: 0.1, value: 4, unit: 'מ\'/ש', digits: 1 });
     var r = api.slider({ label: 'אורך החוט', min: 0.6, max: 1.4, step: 0.05, value: 1, unit: 'מ\'', digits: 2 });
-    function doCut() { if (!cut) { cut = { th: th, x: r.value * Math.cos(th), y: r.value * Math.sin(th), ux: -Math.sin(th), uy: Math.cos(th), v: v.value, r: r.value }; tc = 0; } }
+    function doCut() { if (!cut) { cut = { th: th, x: r.value * Math.cos(th), y: r.value * Math.sin(th), ux: -Math.sin(th), uy: Math.cos(th), v: v.value, r: r.value }; tc = L.STILL ? 0.55 / v.value : 0; } }      /* with less motion: half a metre further on */
     api.button('חתכו את החוט', doCut); api.button('חברו מחדש', function () { cut = null; });
     var say = L.say(api); api.note('מבט מלמעלה על אבן של 200 גרם שמחליקה על קרח חלק, קשורה בחוט ליתד. אין חיכוך. האבן מוגדלת, והתנועה מוצגת לאט פי 2.5.');
     api.onState(function (s) { if (s.v != null) v.set(s.v); if (s.r != null) r.set(s.r); if (s.cut === true) doCut(); if (s.cut === false) cut = null; });
@@ -12104,8 +12131,8 @@ window.ApolloCh4Land = [
      so that the angle on the page is the true one. Units: 100 m and 100 s; 25 N on 500 kg give 0.05 m/s^2, so at 90 degrees and 5 m/s the circle is 500 m.
      ===================================================================================== */
   Campus.sim('t2-force-angle', function (host, api) {
-    var C = api.colors, F = api.fonts, cv = L.canvas(api, K.narrow() ? 0.92 : 0.6), V0 = 5, A0 = 5, st, trail, hold, big = 1, FAR = 40;
-    function reset() { st = { x: 5, y: 0, s: V0, phi: Math.PI / 2 }; trail = [[5, 0]]; hold = 0; big = 1; }
+    var C = api.colors, F = api.fonts, cv = L.canvas(api, K.narrow() ? 0.92 : 0.6), V0 = 5, A0 = 5, st, trail, hold, big = 1, FAR = 40, size = 0;
+    function reset() { st = { x: 5, y: 0, s: V0, phi: Math.PI / 2 }; trail = [[5, 0]]; hold = 0; big = 1; if (L.STILL) for (var i = 0; i < 45; i++) go(1 / 30); }      /* with less motion: after a part of the way */
     var ang = api.slider({ label: 'זווית הכוח', min: 60, max: 120, step: 1, value: 90, unit: '°', digits: 0, onInput: reset });
     api.button('התחילו מחדש', reset);
     var say = L.say(api);
@@ -12130,6 +12157,7 @@ window.ApolloCh4Land = [
       trail.push([st.x, st.y]); if (trail.length > 700) trail.shift();
     }
     function draw() {
+      if (L.STILL && size !== cv.w * 1e4 + cv.h) { size = cv.w * 1e4 + cv.h; reset(); }      /* how far the page draws back depends on its size */
       var ctx = cv.ctx, w = cv.w, h = cv.h, p = page(), a = at(p), d = dir(), th = ang.value * Math.PI / 180, on = hold <= 0, i, n = trail.length;
       ctx.clearRect(0, 0, w, h); S.stars(ctx, S.orbitCam({ x: 0, y: 0, w: w, h: h, yaw: 200, pitch: 12, dist: 5, fov: 50 }), { a: 0.6 });
       K.ring(ctx, p.x, p.y, 5 * p.k, C.muted, 1.4, [4, 6]);
@@ -12159,13 +12187,14 @@ window.ApolloCh4Land = [
     api.loop(function (dt) {
       dt = Math.min(dt, 0.05);
       if (hold > 0) { hold -= dt; if (hold <= 0) reset(); }
-      else {
-        step(dt); var p = page(), l = p.q * 1.95 + 10 + st.s * 9 + 22, X = st.x * p.k, Y = -st.y * p.k, ox = Math.cos(st.phi) * l, oy = -Math.sin(st.phi) * l;      /* the page draws back before the spacecraft or the head of v reaches its edge, or the gauge at its top */
-        function fits(c, a, o, lo, hi) { var m = p.q * 2, out = a > 0 ? Math.max(m, o) : Math.max(m, -o); return Math.abs(a) < 1 ? 1 : ((a > 0 ? hi - c : c - lo) - out) / Math.abs(a); }
-        var e = Math.min(1, fits(p.x, X, ox, 4, cv.w - 4), fits(p.y, Y, oy, cv.low ? 4 : 38, cv.h - 4)); if (e < 1) big = Math.max(0.2, big * Math.max(0.5, e)); if (st.s <= 0.45 || big <= 0.2) hold = 1.2;
-      }
+      else go(dt);
       draw();
     });
+    function go(dt) {
+      step(dt); var p = page(), l = p.q * 1.95 + 10 + st.s * 9 + 22, X = st.x * p.k, Y = -st.y * p.k, ox = Math.cos(st.phi) * l, oy = -Math.sin(st.phi) * l;      /* the page draws back before the spacecraft or the head of v reaches its edge, or the gauge at its top */
+      function fits(c, a, o, lo, hi) { var m = p.q * 2, out = a > 0 ? Math.max(m, o) : Math.max(m, -o); return Math.abs(a) < 1 ? 1 : ((a > 0 ? hi - c : c - lo) - out) / Math.abs(a); }
+      var e = Math.min(1, fits(p.x, X, ox, 4, cv.w - 4), fits(p.y, Y, oy, cv.low ? 4 : 38, cv.h - 4)); if (e < 1) big = Math.max(0.2, big * Math.max(0.5, e)); if (st.s <= 0.45 || big <= 0.2) hold = 1.2;
+    }
   });
 })();
 
@@ -12551,8 +12580,9 @@ window.ApolloCh4Land = [
     var say = L.say(api);
     api.note('כדור הארץ והמסלול בקנה מידה, והלוויין מוגדל. התחנה נמצאת בקו רוחב 31.5° צפון, והצלחת שלה מוברגת לקיר ופונה דרומה. מהקרקע רואים את חצי השמיים הדרומי, ממזרח למערב. שנייה אחת בסימולציה היא שעתיים. הכוכבים קבועים במרחב, ומיקומם אקראי. בשמיים אמיתיים כמעט אי אפשר לראות את הלוויין בעין.');
     api.onState(function (s) { if (s.h != null) { alt.set(s.h); if (s.h === GEO) meet(); } });
+    api.keeps(function () { return [th, sat]; }, function (v) { th = v[0]; sat = v[1]; }, true);
     /* the satellite glides to the place above the station */
-    function meet() { slide = Math.atan2(Math.sin(turn() - sat), Math.cos(turn() - sat)); }
+    function meet() { slide = Math.atan2(Math.sin(turn() - sat), Math.cos(turn() - sat)); if (L.STILL) { sat += slide; slide = 0; api.redraw(); } }      /* with less motion it is there at once */
     function turn() { return W * th * 3600; }
     var cam = null, A = null;
     function r0() { return (RQ + alt.value) / RQ; }
@@ -12625,11 +12655,12 @@ window.ApolloCh4Land = [
      World: 1 = the radius of the Earth, z = north, x = where the orbit crosses the equator on its way north.
      ===================================================================================== */
   Campus.sim('t6-critical', function (host, api) {
-    var C = api.colors, tall = K.narrow(), cv = L.canvas(api, tall ? 1.08 : 0.5), yr = 0, hold = 0, SPAN = 6, RE = 6371, A = A_MOL / RE, FAR = A * (1 + E_MOL), SITE = [95, 62];      /* Siberia, for the eye */
-    var inc = api.slider({ label: 'נטייה', min: 40, max: 90, step: 0.1, value: 50, unit: '°', digits: 1, onInput: function () { yr = 0; hold = 0; } });
+    var C = api.colors, tall = K.narrow(), cv = L.canvas(api, tall ? 1.08 : 0.5), yr = L.STILL ? 1 : 0, hold = 0, SPAN = 6, RE = 6371, A = A_MOL / RE, FAR = A * (1 + E_MOL), SITE = [95, 62];      /* Siberia, for the eye */
+    var inc = api.slider({ label: 'נטייה', min: 40, max: 90, step: 0.1, value: 50, unit: '°', digits: 1, onInput: again });
+    function again() { yr = L.STILL ? 1 : 0; hold = 0; }      /* with less motion: after one year */
     var say = L.say(api), view = L.view(api, cv, { yaw: -62, pitch: 17, min: -10, max: 80, fov: 20, upz: 1, at: [0, 0, 0], dist: 44 });
     api.note('כדור הארץ והמסלול באותו קנה מידה, מסלול מולניה. רק הנטייה משתנה. שנייה בסימולציה היא חצי שנה. הלוויין מוגדל מאוד, והוא מצויר בנקודה הרחוקה, שבה הוא נמצא רוב הזמן. האליפסות החיוורות מראות איפה המסלול עמד בכל שנה שעברה. מוצגת רק ההשפעה של הפחיסות של כדור הארץ.');
-    api.onState(function (s) { if (s.inc != null) { inc.set(s.inc); yr = 0; hold = 0; } });
+    api.onState(function (s) { if (s.inc != null) { inc.set(s.inc); again(); } });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, i = inc.value * D, rate = K4.apsRate(A_MOL, E_MOL, inc.value), P = L.split(cv, 0.52, 0.6), a = P[0], b = P[1];
       /* a point of the orbit: E = eccentric anomaly, turned by `day` degrees inside the plane */

@@ -18,8 +18,9 @@
     var say = L.say(api);
     api.note('כדור הארץ והמסלול בקנה מידה, והלוויין מוגדל. התחנה נמצאת בקו רוחב 31.5° צפון, והצלחת שלה מוברגת לקיר ופונה דרומה. מהקרקע רואים את חצי השמיים הדרומי, ממזרח למערב. שנייה אחת בסימולציה היא שעתיים. הכוכבים קבועים במרחב, ומיקומם אקראי. בשמיים אמיתיים כמעט אי אפשר לראות את הלוויין בעין.');
     api.onState(function (s) { if (s.h != null) { alt.set(s.h); if (s.h === GEO) meet(); } });
+    api.keeps(function () { return [th, sat]; }, function (v) { th = v[0]; sat = v[1]; }, true);
     /* the satellite glides to the place above the station */
-    function meet() { slide = Math.atan2(Math.sin(turn() - sat), Math.cos(turn() - sat)); }
+    function meet() { slide = Math.atan2(Math.sin(turn() - sat), Math.cos(turn() - sat)); if (L.STILL) { sat += slide; slide = 0; api.redraw(); } }      /* with less motion it is there at once */
     function turn() { return W * th * 3600; }
     var cam = null, A = null;
     function r0() { return (RQ + alt.value) / RQ; }
@@ -92,11 +93,12 @@
      World: 1 = the radius of the Earth, z = north, x = where the orbit crosses the equator on its way north.
      ===================================================================================== */
   Campus.sim('t6-critical', function (host, api) {
-    var C = api.colors, tall = K.narrow(), cv = L.canvas(api, tall ? 1.08 : 0.5), yr = 0, hold = 0, SPAN = 6, RE = 6371, A = A_MOL / RE, FAR = A * (1 + E_MOL), SITE = [95, 62];      /* Siberia, for the eye */
-    var inc = api.slider({ label: 'נטייה', min: 40, max: 90, step: 0.1, value: 50, unit: '°', digits: 1, onInput: function () { yr = 0; hold = 0; } });
+    var C = api.colors, tall = K.narrow(), cv = L.canvas(api, tall ? 1.08 : 0.5), yr = L.STILL ? 1 : 0, hold = 0, SPAN = 6, RE = 6371, A = A_MOL / RE, FAR = A * (1 + E_MOL), SITE = [95, 62];      /* Siberia, for the eye */
+    var inc = api.slider({ label: 'נטייה', min: 40, max: 90, step: 0.1, value: 50, unit: '°', digits: 1, onInput: again });
+    function again() { yr = L.STILL ? 1 : 0; hold = 0; }      /* with less motion: after one year */
     var say = L.say(api), view = L.view(api, cv, { yaw: -62, pitch: 17, min: -10, max: 80, fov: 20, upz: 1, at: [0, 0, 0], dist: 44 });
     api.note('כדור הארץ והמסלול באותו קנה מידה, מסלול מולניה. רק הנטייה משתנה. שנייה בסימולציה היא חצי שנה. הלוויין מוגדל מאוד, והוא מצויר בנקודה הרחוקה, שבה הוא נמצא רוב הזמן. האליפסות החיוורות מראות איפה המסלול עמד בכל שנה שעברה. מוצגת רק ההשפעה של הפחיסות של כדור הארץ.');
-    api.onState(function (s) { if (s.inc != null) { inc.set(s.inc); yr = 0; hold = 0; } });
+    api.onState(function (s) { if (s.inc != null) { inc.set(s.inc); again(); } });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, i = inc.value * D, rate = K4.apsRate(A_MOL, E_MOL, inc.value), P = L.split(cv, 0.52, 0.6), a = P[0], b = P[1];
       /* a point of the orbit: E = eccentric anomaly, turned by `day` degrees inside the plane */
