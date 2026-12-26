@@ -5,47 +5,83 @@
   var K = window.ApolloKit, H = window.HN02, D2R = Math.PI / 180;
 
   /* =====================================================================================
-     1. The gravity loss: a stage that climbs straight up, at different thrust-to-weight ratios.
+     1. The gravity loss: a launcher with one stage climbs straight up, at different thrust-to-weight ratios. Beside it its speed, with gravity and without it: the distance between the two
+        lines is 9.8 m/s for every second of burning, so the end of the burn always lies on one straight line, and the reader pulls it along that line.
      ===================================================================================== */
   Campus.sim('t5-gravity', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 0.95 : 0.48), CEX = 3000, RAT = 4, p = 1, run = false, mode = 'f';
-    var tw = api.slider({ label: 'יחס דחף למשקל בהמראה', min: 1, max: 4, step: 0.05, value: 1.3, digits: 2, onInput: function () { start(); } });
-    var mc = api.choice({ label: 'איך המנוע דוחף', options: [{ value: 'f', label: 'דחף קבוע' }, { value: 'hover', label: 'ריחוף במקום' }], value: 'f', onChange: function (v) { mode = v; start(); } });
-    api.button('הדלקה', function () { start(); });
-    var out = api.readout();
-    api.note('שלב שמהירות הפליטה שלו 3,000 מטר בשנייה, ו-75% מהמסה שלו דלק, עולה ישר למעלה. הקו המקווקו: המהירות שהדלק היה נותן בלי כבידה. הקו המלא: המהירות שיש לו באמת. בלי אוויר.');
-    api.onState(function (s) { if (s.tw) tw.set(s.tw); if (s.mode) { mode = s.mode; mc.set(s.mode); } start(); });
-    function start() { p = H.STILL ? 1 : 0; run = !H.STILL; api.redraw(); }
-    api.loop(function (dt) { if (!run) return; p += dt / 2.5; if (p >= 1) { p = 1; run = false; } api.redraw(); });
-    function model() {
-      var f = 1 - 1 / RAT, ideal = CEX * Math.log(RAT), g = H.G0;
-      if (mode === 'hover') { var tb = CEX / g * Math.log(RAT); return { tb: tb, ideal: ideal, vid: function (t) { return g * t; }, v: function () { return 0; } }; }
-      var T = tw.value * g, tb2 = f * CEX / T;                       // T: thrust per unit of starting mass
-      return { tb: tb2, ideal: ideal, vid: function (t) { return -CEX * Math.log(1 - T * t / CEX); }, v: function (t) { return -CEX * Math.log(1 - T * t / CEX) - g * t; } };
+    var L = window.Lab, R = window.Real, N = window.Nozzle, V = window.Launcher, C = api.colors, red = C.bad || C.d, cv = N.sheet(api, 1, 0.6, 0.5);
+    var CEX = 3000, RAT = 4, G = H.G0, IDEAL = CEX * Math.log(RAT), TANK = 10, TALL = V.BELLS + V.FOOT + TANK + V.NOSE;      // speed of the exhaust; mass at the start / at the end; metres of the tanks and of the whole launcher
+    var FAST = 50, mode = 'f', u = 0, run = false, wait = 0, since = 0, clock = 0;                                             // u = the part of the burn that the scene shows; one second here is 50 of the flight
+    var tw = api.slider({ label: 'יחס הדחף למשקל', min: 1, max: 4, step: 0.05, value: 1.3, digits: 2, onInput: function () { if (mode === 'hover') mc.set('f'); stand(); wait = 0.7; } });
+    var mc = api.choice({ label: 'איך המנוע דוחף', options: [{ value: 'f', label: 'דחף קבוע' }, { value: 'hover', label: 'ריחוף במקום' }], value: 'f', onChange: function (v) { mode = v; light(); } });
+    api.button('הדלקה', function () { light(); });
+    var out = L.say(api);
+    api.note('משגר עם שלב אחד עולה ישר למעלה, בלי אוויר. מהירות הפליטה שלו 3,000 מטר בשנייה, ו-75% מהמסה שלו דלק. החץ הירוק הוא הדחף, והאדום הוא המשקל, שקטן ככל שהדלק נשרף. בגרף, המרחק בין שני הקווים גדל ב-9.8 מטר בשנייה בכל שנייה של בעירה. בסימולציה הזמן רץ פי 50.');
+    api.onState(function (s) { if (s.tw) tw.set(s.tw); if (s.mode && s.mode !== mode) mc.set(s.mode); light(); if (s.at != null) { u = s.at; run = false; } });      // at: a moment, as a part of the burn
+    api.keeps(function () { return u; }, function (v) { u = v; run = v > 0 && v < 1 && !H.STILL; wait = 0; }, true);
+    function stand() { u = 0; run = false; wait = 0; api.redraw(); }                    // on the ground, before the start
+    function light() { u = H.STILL ? 1 : 0; run = !H.STILL; wait = since = 0; api.redraw(); }
+    /* the burn: how long it is, and after s seconds the part of the mass that is left, the speed without gravity (m/s), the height (m) */
+    function burn() {
+      var a = tw.value * G; if (mode === 'hover') return { tb: CEX / G * Math.log(RAT), m: function (s) { return Math.exp(-G * s / CEX); }, v: function (s) { return G * s; }, h: function (s) { return 9 * L.ease(s / 24); } };
+      return { tb: (1 - 1 / RAT) * CEX / a, m: function (s) { return 1 - a * s / CEX; }, v: function (s) { return -CEX * Math.log(1 - a * s / CEX); }, h: function (s) { var x = a * s / CEX; return CEX * CEX / a * ((1 - x) * Math.log(1 - x) + x) - G * s * s / 2; } };
     }
-    api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 520, M = model();
-      ctx.clearRect(0, 0, w, h);
-      var o = { x0: nar ? 44 : 60, x1: w - 14, y0: 18, y1: h - 40, xmin: 0, xmax: 450, ymin: 0, ymax: 4500, xt: [0, 100, 200, 300, 400], yt: [0, 1000, 2000, 3000, 4000] }, P = H.plot(o);
-      H.grid(ctx, o, C); H.frame(ctx, o, C);
-      H.ticks(ctx, o, C, function (v) { return K.fmt(v); }, function (v) { return K.fmt(v / 1000); });
-      K.text(ctx, 'מהירות (ק"מ/ש)', 8, 8, C.muted, K.SMALL, 'left', true);
-      K.text(ctx, 'זמן מההמראה (שניות)', (o.x0 + o.x1) / 2, o.y1 + 30, C.muted, K.SMALL, 'center', true);
-      var tn = M.tb * p, n = 80, k, A = [], B = [];
-      for (k = 0; k <= n; k++) { var t = tn * k / n; A.push([P.X(t), P.Y(M.vid(t))]); B.push([P.X(t), P.Y(Math.max(0, M.v(t)))]); }
-      ctx.save(); ctx.fillStyle = (C.bad || C.d) + '33'; ctx.beginPath(); ctx.moveTo(A[0][0], A[0][1]);
-      A.forEach(function (q) { ctx.lineTo(q[0], q[1]); }); for (k = B.length - 1; k >= 0; k--) ctx.lineTo(B[k][0], B[k][1]); ctx.closePath(); ctx.fill(); ctx.restore();
-      H.curve(ctx, A, C.c, 2.5, [7, 5]); H.curve(ctx, B, C.you, 3.5);
-      var last = M.tb * p, vl = M.v(last), vi = M.vid(last);
-      K.dot(ctx, P.X(last), P.Y(vl), 5, C.you);
-      if (vi - vl > 500) K.text(ctx, 'הפסד הכבידה', P.X(last) - 8, P.Y((vi + vl) / 2), C.bad || C.d, K.SMALL, 'right', true);
-      K.text(ctx, 'בלי כבידה', P.X(last) - 8, P.Y(vi) - 12, C.c, K.SMALL, 'right', true);
-      var loss = M.ideal - M.v(M.tb);
-      if (p < 1) { out.set('המנוע בוער... ' + H.span(last)); return; }
-      out.set(mode === 'hover'
-        ? 'השלב מרחף במקום ' + H.span(M.tb) + '. הדלק נתן ' + K.fmt(M.ideal, 0) + ' מטר בשנייה, <b>וכולם הלכו על הכבידה</b>: הוא נשאר בלי מהירות בכלל.'
-        : 'המנוע בער ' + H.span(M.tb) + '. הדלק נתן ' + K.fmt(M.ideal, 0) + ' מטר בשנייה, והשלב נשאר עם ' + K.fmt(M.v(M.tb), 0) + '. הכבידה לקחה <b>' + K.fmt(loss, 0) + '</b> (' + K.fmt(loss / M.ideal * 100, 0) + '%): תאוצת הכבידה כפול זמן הבעירה.');
+    L.alive(api, function (dt) {
+      if (wait > 0 && !hand.held) { wait -= dt; if (wait <= 0) light(); return false; }
+      if (!run) return false; clock += dt; since += dt;
+      u += dt * FAST * K.clamp(0.06 + since / 0.9, 0, 1) / burn().tb; if (u >= 1) { u = 1; run = false; }       // the first metres are slower, so that the start is seen
     });
+    function parts() { var w = K.clamp(cv.w * 0.3, 108, cv.h * 0.62); return [{ x: 0, y: 0, w: w, h: cv.h }, { x: w + 6, y: cv.low ? 4 : 0, w: cv.w - w - 6, h: cv.h - (cv.low ? 4 : 0) }]; }
+    function axes(ctx) { return L.graph(ctx, parts()[1], { x: [0, 440], y: [0, 4900], xt: [0, 100, 200, 300, 400], yt: [0, 1000, 2000, 3000, 4000], xn: 'שניות מההמראה', yn: 'מהירות (מ/ש)' }, C); }
+    function longest() { return (1 - 1 / RAT) * CEX / G; }                              // seconds of burning when the thrust only just lifts the launcher
+    var hand = api.grab(cv, [{ at: function () { var P = axes(null), T = burn().tb; return [P.X(T), P.Y(burn().v(T) - G * T)]; }, off: function () { return mode === 'hover'; },
+      set: function (x) { tw.set(longest() / K.clamp(axes(null).XI(x), longest() / 4, longest())); }, end: function () { light(); } }], { hint: 'גררו את הנקודה' });
+    api.onDraw(function () {
+      var ctx = cv.ctx, two = parts(), B = burn(), s = u * B.tb; ctx.clearRect(0, 0, cv.w, cv.h);
+      scene(ctx, two[0], B, s);
+      graph(ctx, B, s);
+      out(mode === 'hover'
+        ? 'המשגר מרחף במקום ' + H.span(B.tb) + ', עד שהדלק נגמר. כל ' + K.fmt(IDEAL, 0) + ' המטרים בשנייה שהדלק נתן הלכו על הכבידה, והמשגר נשאר <b>בלי מהירות בכלל</b>.'
+        : 'הדלק נשרף ב-' + K.fmt(B.tb, 0) + ' שניות. בלי כבידה המשגר היה מגיע ל-' + K.fmt(IDEAL, 0) + ' מטר בשנייה, והוא מגיע ל-' + K.fmt(IDEAL - G * B.tb, 0) + '. הכבידה לקחה <b>' + K.fmt(G * B.tb, 0) + ' מטר בשנייה</b>, ' + K.fmt(G * B.tb / IDEAL * 100, 0) + '%.');
+    });
+    /* the launcher in its sky, as high as it is; beside it the thrust and the weight, on one scale */
+    function scene(ctx, r, B, s) {
+      var im = V.sheet(api), k = Math.min((r.h - 30) / (TALL + 10.7), r.w / 12), x = r.x + r.w * 0.37, up = B.h(s), ground = r.h - 2.9 * k, fly = Math.min(r.h - 10.5 * k, r.h * 0.25 + TALL * k), rise = Math.min(up, (ground - fly) / k), fire = run || (u > 0 && u < 1) || (u >= 1 && mode === 'hover'), plate = { 'in': r, h: 20 };
+      R.inside(ctx, r, function () {
+        N.sky(ctx, r, up / 1000, api, 0.96); N.shade(ctx, r, 40);
+        var y1 = ground - rise * k, base = y1 - V.BELLS * k, yb = base - V.FOOT * k, yt = yb - TANK * k, sink = (up - rise) * k, m = B.m(s);
+        if (im) {
+          if (sink < 4 * k) V.put(ctx, im, 'pad', x, ground + sink, k);
+          if (fire) V.fire(ctx, x, y1, 3.1 * k, 9 * k, clock, H.pAir(up / 1000));
+          V.put(ctx, im, 'nine', x, base, k); V.put(ctx, im, 'skirt', x, base, k); V.tanks(ctx, im, x, yb + 0.3, yt, k, K.clamp((m - 1 / RAT) / (1 - 1 / RAT), 0, 1), V.low(CEX / G), C.b, C.a); V.put(ctx, im, 'nose', x, yt + 0.3, k);
+        }
+        var ax = r.x + r.w * 0.75, y0 = y1 - TALL * k * 0.36, q = (fly - TALL * k * 0.36 - r.y - 46) / 4.05, a = mode === 'hover' ? m : tw.value, line = K.clamp(r.w / 40, 3, 6);
+        if (u < 1 || fire) { R.arrow(ctx, ax, y0 - 1, ax, y0 - Math.max(9, a * q), C.c, line); L.pill(ctx, 'דחף', ax, y0 - Math.max(9, a * q) - 13, C.c, plate); }
+        R.arrow(ctx, ax, y0 + 1, ax, y0 + Math.max(9, m * q), red, line); L.pill(ctx, 'משקל', ax, y0 + Math.max(9, m * q) + 13, red, plate);
+        R.word(ctx, u <= 0 ? 'לפני השיגור' : mode === 'hover' ? 'מרחף במקום' : 'גובה ' + (up < 999.5 ? K.fmt(up, 0) + ' מטר' : K.fmt(up / 1000, 0) + ' ק"מ'), r.x + r.w / 2, 13, '#FFFFFF', K.SMALL, true);
+      });
+    }
+    /* the speed with gravity and without it: both lines are always whole, and in the flight a point runs along them */
+    function graph(ctx, B, s) {
+      var P = axes(ctx), T = B.tb, hov = mode === 'hover', now = run || (u > 0 && u < 1) ? s : T, big = K.clamp((P.x1 - P.x0) / 15, 15, 26), bold = '700 ' + Math.round(big) + 'px "Noto Sans Hebrew", sans-serif', k;
+      function real(t) { return hov ? 0 : B.v(t) - G * t; }
+      function word(t, x, y, color, font, high) { var w = L.wide(ctx, t, font); ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = '#000'; ctx.fillRect(x - w - 3, y - high / 2, w + 6, high); ctx.restore(); K.text(ctx, t, x, y, color, font, 'right', true); }
+      /* what gravity has taken, every twenty seconds */
+      ctx.save(); ctx.globalAlpha *= 0.42; for (k = 20; k < now - 6; k += 20) K.line(ctx, P.X(k), P.Y(B.v(k)), P.X(k), P.Y(real(k)), red, 1.4); ctx.restore();
+      /* the line on which every burn ends */
+      if (!hov) { ctx.save(); ctx.globalAlpha *= 0.75; L.curve(ctx, [[P.X(longest() / 4), P.Y(IDEAL - G * longest() / 4)], [P.X(longest()), P.Y(IDEAL - G * longest())]], C.muted, 1.4, [1.5, 5]); ctx.restore(); }
+      if (now < T) { ctx.save(); ctx.globalAlpha *= 0.3; L.curve(ctx, L.trace(P, B.v, 0, T), C.c, 2.5, [7, 5]); L.curve(ctx, L.trace(P, real, 0, T), C.you, 3.2); ctx.restore(); }
+      L.curve(ctx, L.trace(P, B.v, 0, now), C.c, 2.5, [7, 5]); L.curve(ctx, L.trace(P, real, 0, now), C.you, 3.2);
+      /* the distance between them now, and in the end */
+      var x = P.X(now), ya = P.Y(B.v(now)), yz = P.Y(real(now)), end = P.X(T), ye = P.Y(hov ? 0 : IDEAL - G * T);
+      if (yz - ya > 3) { K.line(ctx, x, ya, x, yz, red, 2.6); K.line(ctx, x - 5, ya, x + 5, ya, red, 2.6); }
+      var t1 = 'הכבידה לקחה', t2 = K.fmt(G * now, 0) + ' מ/ש', w = Math.max(L.wide(ctx, t1, K.SMALL), L.wide(ctx, t2, bold)), right = hov ? end - 12 : end + 12 + 9 * K.clamp((tw.value - 1.6) / 0.8, 0, 1) + w,      // beside a short distance it leaves room for the ring of the point too
+        mid = hov ? P.Y(1500) : Math.max((P.Y(IDEAL) + ye) / 2, P.Y(IDEAL) + big * 0.55 + 6);
+      word(t1, right, mid - big * 0.55, red, K.SMALL, 16); word(t2, right, mid + big * 0.55, red, bold, big + 2);
+      word('בלי כבידה', Math.min(P.x1, end + L.wide(ctx, 'בלי כבידה', K.SMALL) / 2), P.Y(IDEAL) - 13, C.c, K.SMALL, 16);
+      var low = 0; while (!hov && low < T && real(low) < 620) low += 2; var name = 'עם כבידה'; word(name, hov ? end - 12 : P.X(low) + 10 + L.wide(ctx, name, K.SMALL), hov ? P.Y(0) - 13 : P.Y(430), C.you, K.SMALL, 16);
+      if (now < T) K.dot(ctx, x, ya, 3.6, C.c); K.dot(ctx, x, yz, 6, C.you); if (now >= T && !hov) hand.paint(ctx);
+    }
   });
 
   /* =====================================================================================

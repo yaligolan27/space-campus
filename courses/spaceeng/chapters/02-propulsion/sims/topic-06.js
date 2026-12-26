@@ -120,6 +120,7 @@
     function go(v) { if (v !== mi) { from = mi; mix = L.STILL ? 1 : 0; } mi = v; sel = MIS[v].eng; }
     var mc = api.choice({ label: 'המשימה', options: MIS.map(function (m, k) { return { value: k, label: m.n }; }), value: 0, onChange: function (v) { go(+v); api.redraw(); } });
     api.button('המנוע הבא', function () { sel = (sel + 1) % 6; api.redraw(); });
+    S.onPhotos(function () { api.redraw(); });
     var out = api.readout();
     api.note('החלליות והמכלים מצוירים באותו קנה מידה. כל מכל הוא הכדור שהיה מכיל את כל הדלק של המשימה, ולמנוע הדו-רכיבי יש שניים: אחד לדלק ואחד למחמצן. הלוויין שלנו נשאר 7 שנים במסלול נמוך. לוויין התקשורת עולה מהמסלול שאליו הוא שוגר אל המסלול הגאוסטציונרי ונשאר בו 15 שנה. הנחתת יורדת מהמסלול סביב הירח אל הקרקע, ו-Dawn טסה אל חגורת האסטרואידים. מסת הדלק מחושבת ממשוואת הרקטה, בלי המשקל של המכלים עצמם, שמכביד בעיקר על הגז הקר.');
     api.onState(function (s) { if (s.m != null) { mc.set(s.m); go(s.m); } if (s.e != null) sel = s.e; api.redraw(); });
