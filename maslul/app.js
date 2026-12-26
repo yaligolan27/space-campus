@@ -1043,12 +1043,14 @@
   var BGL = lid(BG);
   function nothingBeyond() { [].forEach.call(document.querySelectorAll('body>.beyond'), function (e) { e.remove(); }); }
   function toWindow(x) {
-    var nav = document.createElement('nav'), here; nothingBeyond();
+    var nav = document.createElement('nav'), here, far; nothingBeyond();
     nav.className = x.sky ? 'rim all' : 'rim'; nav.setAttribute('aria-label', 'הפרקים של ' + C.name); nav.innerHTML = x.sky ? figure(x) : rim(x.rows, x.i, x.was);
     APP.firstElementChild.insertBefore(nav, document.getElementById('main'));
-    BG.insertAdjacentHTML('beforebegin', '<div class="beyond' + (x.sky ? ' stars' : '') + '"><img src="' + esc(x.sky ? x.sky.u : SP.sys ? SYS_WALL : C.cat.wall) + '" alt=""></div>');
+    BG.insertAdjacentHTML('beforebegin', '<div class="beyond' + (x.sky ? ' stars' : '') + '"><img src="' + esc(x.sky ? x.sky.u : SP.sys ? SYS_WALL : C.cat.wall) + '" alt=""></div>'); far = BG.previousElementSibling.firstChild;
     here = nav.querySelector('.now'); here.classList.add('held'); if (x.rows[x.i + 1]) warm(x.rows[x.i + 1].u);      /* the next one opens at once */
-    BGL.into(here.querySelector('.pw'), still(), function () {      /* on a phone the windows roll with the words, so there the window has its own picture */
+    BGL.into(here.querySelector('.pw'), still(), function () {
+      far.decoding = 'sync';      /* it is here by now. When its place changes (leaves()) Safari would draw it again a moment after everything else */
+      /* on a phone the windows roll with the words, so there the window has its own picture */
       if (matchMedia('(max-width:760px)').matches) { here.classList.remove('held'); BG.setAttribute('data-lid', 'away'); }
     });
   }
@@ -1056,10 +1058,11 @@
   /* A round window: the photograph of a course or of a chapter, and round it a ring of how far it is (f, 0 to 1). The same
      window on the home, in the wheel of the chapters and among all the courses, so what is round and has a picture can always
      be pressed and always leads into it. o: {off (in preparation, or closed), ic (an icon in place of the picture), n (words in
-     it), u (a unit under them)} */
+     it), u (a unit under them), now (its picture is hidden while the photograph itself stands in it, and has to be there at once when
+     that one goes: Safari would show an empty window for a moment)} */
   function porthole(pic, f, o) {
     o = o || {};
-    return '<span class="pw' + (o.off ? ' off' : '') + (f >= 1 ? ' full' : '') + '"><i>' + (o.ic ? ic(o.ic) : o.n ? '<b>' + esc(o.n) + '</b>' + (o.u ? '<small>' + esc(o.u) + '</small>' : '') : pic ? '<img src="' + esc(pic) + '" alt="" decoding="async" draggable="false">' : '') + '</i><svg class="rg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/>' +
+    return '<span class="pw' + (o.off ? ' off' : '') + (f >= 1 ? ' full' : '') + '"><i>' + (o.ic ? ic(o.ic) : o.n ? '<b>' + esc(o.n) + '</b>' + (o.u ? '<small>' + esc(o.u) + '</small>' : '') : pic ? '<img src="' + esc(pic) + '" alt="" decoding="' + (o.now ? 'sync' : 'async') + '" draggable="false">' : '') + '</i><svg class="rg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/>' +
       (f > 0 ? '<circle class="p" cx="50" cy="50" r="48" pathLength="100" stroke-dasharray="' + (f >= 1 ? '100 0' : (100 * f).toFixed(1) + ' 100') + '"/>' : '') + '</svg></span>';
   }
   /* What was finished goes back into its round window. The photograph that filled the screen closes into it, and round it stand the
@@ -1069,7 +1072,7 @@
      name}, at: the one that was finished, was: how full its ring was before */
   function rim(rows, at, was) {
     return '<ol>' + rows.map(function (r, i) {
-      var d = i - at, w = porthole(r.pic, r.f, { off: r.off });
+      var d = i - at, w = porthole(r.pic, r.f, { off: r.off, now: !d });
       return Math.abs(d) > 2 ? '' : '<li' + (d ? '' : ' class="now" aria-hidden="true"') + ' style="--d:' + d + ';--g:' + (d < 0 ? -1 : d ? 1 : 0) + (d ? '' : ';--was:' + Math.round(100 * was)) + '">' + (!d ? w : (r.u ? '<a href="' + esc(r.u) + '">' : '<span class="a">') + w +
         '<span class="t">' + (d === 1 && r.next ? '<small>' + esc(r.next) + '</small>' : '') + '<b>' + esc(r.n) + '</b></span>' + (r.u ? '</a>' : '</span>')) + '</li>';
     }).join('') + '</ol>';
@@ -1095,7 +1098,7 @@
       var a = p[l[0]], b = p[l[1]], d = Math.hypot(b[0] - a[0], b[1] - a[1]), c = k * .56 / d, at = function (e, s) { return (100 * (a[e] + (b[e] - a[e]) * s)).toFixed(2); };
       return c > .46 ? '' : '<line pathLength="1" style="--i:' + Math.max(l[0], l[1]) + '" x1="' + at(0, c) + '" y1="' + at(1, c) + '" x2="' + at(0, 1 - c) + '" y2="' + at(1, 1 - c) + '"/>';
     }).join('') + '</svg><ol>' + x.rows.map(function (r, i) {
-      var w = porthole(r.pic, r.f);
+      var w = porthole(r.pic, r.f, { now: i === x.i });
       return '<li' + (i === x.i ? ' class="now" aria-hidden="true"' : '') + ' style="left:' + pc(p[i][0]) + ';top:' + pc(p[i][1] / H) + ';--i:' + i + (i === x.i ? ';--was:' + Math.round(100 * x.was) : '') + '">' + (i === x.i ? w : '<a href="' + esc(r.u) + '">' + w + '<span class="t"><b>' + esc(r.n) + '</b></span></a>') + '</li>';
     }).join('') + '</ol></div>';
   }
