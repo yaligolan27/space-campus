@@ -1633,8 +1633,12 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
     }
     return false;
   }
+  function dusk(g) {      /* the same for a colour that fades: its twin, step by step */
+    if (g.dusk) return g.dusk; g.dusk = g; if (!g.how || !g.steps.some(function (p) { return night(p[1]) !== p[1]; })) return g;
+    var n = g.how[0].apply(g.how[1], g.how[2]); g.steps.forEach(function (p) { n.addColorStop(p[0], night(p[1])); }); return g.dusk = n;
+  }
   function night(s) {      /* a colour of the engine for paper, back to the one it has at night */
-    if (typeof s !== 'string') return s;
+    if (typeof s !== 'string') return s instanceof CanvasGradient ? dusk(s) : s;
     if (s in NIGHTS) return NIGHTS[s];
     if (!NIGHT) {
       var was = root.className, probe = document.createElement('div'), read = function () { var c = getComputedStyle(probe); return ['bg', 'bg2', 'panel', 'line', 'text', 'muted', 'a', 'b', 'c', 'd', 'e', 'you', 'ok', 'bad', 'accent'].map(function (n) { return part(c.getPropertyValue('--' + n).trim()); }); }, day, dim;
@@ -1665,8 +1669,8 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
   };
   function light(c) { return root.classList.contains('day') && c.canvas.isConnected; }
   function lum(r, g, b) { function f(v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); } return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); }
-  function part(s) {      /* a colour as a canvas gives it back: #rrggbb, or rgba(r, g, b, a) */
-    if (s.charAt(0) === '#') return [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16), 1];
+  function part(s) {      /* a colour as a canvas gives it back: #rrggbb, or rgba(r, g, b, a); or as a drawing writes it: #rgb, #rrggbbaa */
+    if (s.charAt(0) === '#') { if (s.length < 7) s = '#' + s.slice(1).replace(/./g, '$&$&'); return [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16), s.length > 8 ? parseInt(s.slice(7, 9), 16) / 255 : 1]; }
     var m = /rgba?[(]([^)]+)[)]/.exec(s); return m ? m[1].split(',').map(Number).concat(1).slice(0, 4) : null;
   }
   function ink(s, need, words) {      /* need: how strongly it has to stand out from the paper */
@@ -1702,7 +1706,8 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
     line(c, made); made = was;
   }
   var shade = CanvasGradient.prototype, stop = shade.addColorStop;      /* a field that is dark from end to end (space around a satellite) is a dark field too: how light its lightest colour is */
-  shade.addColorStop = function (at, s) { var c = tone(s); this.lit = Math.max(this.lit || 0, c && c[3] > 0.97 ? lum(c[0], c[1], c[2]) : 1); stop.call(this, at, s); };
+  shade.addColorStop = function (at, s) { var c = tone(s); this.lit = Math.max(this.lit || 0, c && c[3] > 0.97 ? lum(c[0], c[1], c[2]) : 1); if (this.steps) this.steps.push([at, s]); stop.call(this, at, s); };
+  ['createLinearGradient', 'createRadialGradient', 'createConicGradient'].forEach(function (k) { var make = pen[k]; if (make) pen[k] = function () { var g = make.apply(this, arguments); g.how = [make, this, arguments]; g.steps = []; return g; }; });      /* how it was made: for dusk() */
   ['stroke', 'strokeRect', 'fill', 'fillRect'].forEach(function (k) {
     var draw = pen[k], style = k.slice(0, 4) === 'fill' ? 'fillStyle' : 'strokeStyle', full = style === 'fillStyle';
     pen[k] = function (x, y, w, h) {
