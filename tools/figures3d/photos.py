@@ -17,6 +17,8 @@ python3 -I photos.py planets           the eight planets in one row, in their or
 python3 -I photos.py orbit             everything a mirror in orbit can show: the Earth from 700 km, its edge and dark space: sky-orbit
 python3 -I photos.py bay fetch         two satellite pictures of Monterey Bay from the same day, out of NASA's map service into FIG_IN
 python3 -I photos.py bay               the two joined, the sharp one in the natural colours of the other: see-bay
+python3 -I photos.py plains fetch      two satellite pictures of the plains north of the farm of fields-60km, out of NASA's map service into FIG_IN
+python3 -I photos.py plains            both as they are seen from straight above the farm, in the colours of fields-60km: fields-240km, fields-1000km
 python3 -I photos.py jobs              eight jobs of the engines of a satellite, from the launch to the end: job-<name>
 python3 -I photos.py things            familiar things to measure a speed and a force with, in one row of squares: things"""
 import io, math, os, sys
@@ -207,6 +209,23 @@ def bay(how=''):
     c = true ** 2.2 * (1 - sea[..., None]) + calm ** 2.2 * sea[..., None]; c = c * fine[..., None] * np.array([1.0, 1.05, 1.13]); c = np.clip(1 - np.exp(-c * 4.0), 0, 1) ** (1 / 2.05)
     Image.fromarray((c * 255).astype(np.uint8)).resize((1000, 1000), Image.LANCZOS).save(OUT + 'see-bay.png')
 
+PLAINS = {'fields-240km': ('Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual', '&TIME=2000-12-01', (37.38, -101.96, 39.76, -99.82), (1640, 1840), 160, 240, 85, 0.16),
+          'fields-1000km': ('BlueMarble_ShadedRelief', '', (31, -109, 45, -93), (1600, 1400), 1000, 800, 250, 1.0)}      # layer, day, box, size; then width and height in km, how far north its middle stands, km to a pixel
+def plains(how='', lat=37.7415, lon=-100.8915, R=6371.0):
+    near = np.asarray(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'campus', 'assets', 'ground', 'fields-60km.webp')).convert('RGB')).astype(np.float32) / 255; want = (near ** 2.2).mean((0, 1)); D = math.pi / 180
+    for name, (layer, day, box, size, wide, high, north, km) in PLAINS.items():
+        if how == 'fetch':
+            import urllib.request
+            u = 'https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&CRS=EPSG:4326&WIDTH=%d&HEIGHT=%d&FORMAT=image/png&LAYERS=%s%s&BBOX=%s' % (size + (layer, day, ','.join(map(str, box))))
+            open(IN + name + '.png', 'wb').write(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (course builder)'}), timeout=90).read()); continue
+        a = np.asarray(Image.open(IN + name + '.png').convert('RGB')).astype(np.float32) / 255; h, w = a.shape[:2]
+        x, y = np.meshgrid((np.arange(round(wide / km)) + 0.5) * km - wide / 2, north + high / 2 - (np.arange(round(high / km)) + 0.5) * km); q = np.hypot(x, y) + 1e-9; c = q / R; s, k = np.sin(c), np.cos(c)
+        la = np.arcsin(k * math.sin(lat * D) + y * s * math.cos(lat * D) / q) / D; lo = lon + np.arctan2(x * s, q * math.cos(lat * D) * k - y * math.sin(lat * D) * s) / D
+        u, v = (lo - box[1]) / (box[3] - box[1]) * w - 0.5, (box[2] - la) / (box[2] - box[0]) * h - 0.5; i, j = np.clip(np.floor(u).astype(int), 0, w - 2), np.clip(np.floor(v).astype(int), 0, h - 2); fu, fv = np.clip(u - i, 0, 1)[..., None], np.clip(v - j, 0, 1)[..., None]
+        b = ((a[j, i] * (1 - fu) + a[j, i + 1] * fu) * (1 - fv) + (a[j + 1, i] * (1 - fu) + a[j + 1, i + 1] * fu) * fv) ** 2.2
+        g = want / b[(np.abs(y) < 20) & (np.abs(x) < 30)].mean(0); m = float(np.exp(np.log(g).mean())); b = b * m * 0.62 * (g / m) ** 0.35; t = b.mean(2, keepdims=True); b = np.clip(t + (b - t) * 1.18, 0, None); b = b / (1 + np.maximum(b - 0.4, 0) * 1.4)
+        Image.fromarray((np.clip(b, 0, 1) ** (1 / 2.2) * 255 + 0.5).astype(np.uint8)).save(OUT + name + '.png'); print(name, b.shape, 'corners', round(float(la.min()), 2), round(float(la.max()), 2), round(float(lo.min()), 2), round(float(lo.max()), 2))
+
 # ---------------------------------------------------------------- the eight jobs of propulsion, and familiar things to measure them with
 def part(f, x, y, w, size, colours=True):
     """a piece of a photograph: its middle (x, y) and its width w, in shares of the photograph"""
@@ -234,4 +253,4 @@ def things(n=176):
         row.paste(b, (i * n, 0))
     row.save(OUT + 'things.png'); print(row.size)
 
-if __name__ == '__main__': {'orbit': orbit, 'limb': limb, 'planets': planets, 'bay': lambda: bay(*sys.argv[2:3]), 'sky': sky, 'places': lambda: places(float(sys.argv[2])), 'drift': drift, 'chamber': chamber, 'field': field, 'edge': edge, 'engines': lambda: engines(*sys.argv[2:]), 'jets': jets, 'row': row, 'pipes': pipes, 'hills': hills, 'clouds': clouds, 'sun': sun, 'jobs': jobs, 'things': things}[sys.argv[1]]()
+if __name__ == '__main__': {'orbit': orbit, 'limb': limb, 'planets': planets, 'bay': lambda: bay(*sys.argv[2:3]), 'plains': lambda: plains(*sys.argv[2:3]), 'sky': sky, 'places': lambda: places(float(sys.argv[2])), 'drift': drift, 'chamber': chamber, 'field': field, 'edge': edge, 'engines': lambda: engines(*sys.argv[2:]), 'jets': jets, 'row': row, 'pipes': pipes, 'hills': hills, 'clouds': clouds, 'sun': sun, 'jobs': jobs, 'things': things}[sys.argv[1]]()
