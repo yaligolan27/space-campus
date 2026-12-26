@@ -80,32 +80,110 @@
   });
 
   /* =====================================================================================
-     3. Slow is loud: a bit that lasts gathers energy, and the noise cancels itself.
+     3. Slow is loud. A spacecraft sends bits, always with the same power, and only the time of a bit changes: in the beam a slow bit is a long stretch of light. What
+     comes to the dish is drawn like a photograph that is exposed for as long as the bit lasts: the digit that was sent, under the noise. The noise cancels itself and the
+     digit gathers. The receiver decides from these very points, so it is wrong as often as on the real link (N.wrong). The noise of a square stays the same while the rate
+     is moved, and so the digit is seen to come out of it.
      ===================================================================================== */
-  var SHIPS = { sat: { name: 'הלוויין שלנו', c: 112.7, lo: 1e6, hi: 1e11, b: 4e8 }, voy: { name: 'Voyager 1', c: 27.5, lo: 1, hi: 1e5, b: 160 } };
+  var SHIPS = { sat: { name: 'הלוויין שלנו', c: 112.7, lo: 1e6, hi: 1e11, b: 4e8, at: 'בתחנה, בצלחת של 5 מטר' }, voy: { name: 'Voyager 1', c: 27.5, lo: 1, hi: 1e5, b: 160, at: 'בכדור הארץ, בצלחת של 70 מטר' } };
+  var GRAIN = (function () {      /* a square of GW x GH points: the two digits as they are sent, and as the eye sees them (soft); M = how far apart they are */
+    var W = 26, H = 34, k = [], sum = 0, i; for (i = -5; i <= 5; i++) { k.push(Math.exp(-i * i / 7.2)); sum += k[i + 5]; }
+    function soft(a) { var o = new Float32Array(W * H), t = new Float32Array(W * H), x, y, j, v, u; for (y = 0; y < H; y++) for (x = 0; x < W; x++) { v = 0; for (j = -5; j <= 5; j++) { u = K.clamp(x + j, 0, W - 1); v += k[j + 5] * a[y * W + u]; } t[y * W + x] = v / sum; } for (y = 0; y < H; y++) for (x = 0; x < W; x++) { v = 0; for (j = -5; j <= 5; j++) { u = K.clamp(y + j, 0, H - 1); v += k[j + 5] * t[u * W + x]; } o[y * W + x] = v / sum; } return o; }
+    function seg(x, y, a, b, c, d) { var u = K.clamp(((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) * (c - a) + (d - b) * (d - b)), 0, 1); return Math.hypot(x - a - u * (c - a), y - b - u * (d - b)); }
+    function ring(x, y) { var q = Math.hypot(x / 6.4, y / 9.8); return q < 0.3 ? 9 : Math.abs(q - 1) * q / Math.hypot(x / 40.96, y / 96.04); }
+    var sent = [new Float32Array(W * H), new Float32Array(W * H)], M = 0; for (i = 0; i < W * H; i++) { var x = i % W + 0.5 - W / 2, y = Math.floor(i / W) + 0.5 - H / 2; sent[0][i] = K.clamp(3.1 - ring(x, y), 0, 1); sent[1][i] = K.clamp(3.1 - Math.min(seg(x, y, 1.4, -9.6, 1.4, 9.8), seg(x, y, 1.4, -9.6, -5, -5.6), seg(x, y, -4.6, 9.8, 7.4, 9.8)), 0, 1); M += Math.pow(sent[1][i] - sent[0][i], 2); }
+    return { W: W, H: H, soft: soft, sent: sent, seen: sent.map(soft), M: M };
+  })();
   Campus.sim('t3-slow', function (host, api) {
-    var C = api.colors, cv = L.canvas(api, 0.6), who = 'voy', b = 5000, seed = 5;
+    var C = api.colors, cv = L.canvas(api, K.narrow() ? 1.04 : 0.52), who = 'voy', b = 5000, dice = N.dice(7), at = 0, line = [], soon = [], STEPS = 10, HUE = ['#ff9a4d', '#58b4ff'], PALE = ['#ffe0c4', '#d6edff'];
     var s = api.slider({ label: 'קצב', min: 0, max: 100, step: 1, value: 74, format: function (v) { return N.rate(bit(v)); }, onInput: function (v) { b = bit(v); } });
     var c = api.choice({ label: 'מי משדר', options: [{ value: 'voy', label: 'Voyager 1' }, { value: 'sat', label: 'הלוויין שלנו' }], value: 'voy', onChange: function (v) { var u = pos(); who = v; b = bit(u); s.set(u); } });
-    api.button('ביטים אחרים', function () { seed += 7; });
-    function bit(v) { var h = SHIPS[who], x = h.lo * Math.pow(h.hi / h.lo, v / 100), m = Math.pow(10, Math.floor(Math.log(x) / Math.LN10 + 1e-9) - 1); return Math.round(x / m) * m; } function pos() { var h = SHIPS[who]; return Math.round(100 * Math.log(b / h.lo) / Math.log(h.hi / h.lo)); }
-    var say = L.say(api); api.note('Voyager 1 במרחק של יום אור אחד, 25.9 מיליארד ק"מ: משדר של 23 ואט, צלחת של 3.7 מטר, ומולה צלחת של 70 מטר. כל קו הוא ביט אחד שהתחנה סוכמת מתחילתו ועד סופו.');
+    if (L.STILL) api.button('ביטים אחרים', function () { line = []; fill(); });
+    function bit(v) { var h = SHIPS[who], x = h.lo * Math.pow(h.hi / h.lo, v / 100), m = Math.pow(10, Math.floor(Math.log(x) / Math.LN10 + 1e-9) - 1); return Math.round(x / m) * m; }
+    function pos() { var h = SHIPS[who]; return Math.round(100 * Math.log(b / h.lo) / Math.log(h.hi / h.lo)); }
+    var say = L.say(api);
+    api.note('הריבועים הם המחשה: מקלט אמיתי מסכם את האות לאורך כל הביט, כמו מצלמה בחשיפה ארוכה. הרעש קופץ לשני הכיוונים ומבטל את עצמו, והספרה נשארת. מספר הטעויות הוא כמו בקשר האמיתי, והזמן דחוס: במציאות ההבדל בין הקצבים גדול הרבה יותר. Voyager 1 נמצאת במרחק של יום אור אחד, 25.9 מיליארד ק"מ: משדר של 23 ואט, צלחת של 3.7 מטר, ומולה בכדור הארץ צלחת של 70 מטר.');
     api.onState(function (q) { if (q.who) { who = q.who; c.set(who); } if (q.b) { b = q.b; s.set(pos()); } });
+    S.onPhotos(redraw);
+    function redraw() { api.redraw(); }
+
+    /* ---- the bits: line = those that came, the newest first; soon = those that are still on their way, the nearest first ---- */
+    function born() {
+      var G = GRAIN, n = G.W * G.H, sum = new Float32Array(n), seen = [], q = 0, i, k; for (k = 0; k < STEPS; k++) { for (q = 0, i = 0; i < n; i++) { sum[i] += dice.bell() / Math.sqrt(STEPS); q += sum[i] * (G.sent[1][i] - G.sent[0][i]); } var one = G.soft(sum); for (i = 0; i < n; i++) { var like = q / G.M * (G.seen[1][i] - G.seen[0][i]); one[i] = like + 0.5 * (one[i] - like) + 0.05 * sum[i]; } seen.push(one); }
+      var g = document.createElement('canvas'); g.width = G.W; g.height = G.H; g.ground = ''; return { v: soon.shift(), seen: seen, q: q, pic: g, key: '' };
+    }
+    function more() { soon.push(dice() < 0.5 ? 0 : 1); }
+    function fill() { while (soon.length < 16) more(); while (line.length < 8) { line.push(born()); more(); } }
+    fill();
+    /* the picture of one bit after k of its steps, and what the receiver takes it for at its end. A = how much the digit stands out, in units of the noise of one point. The receiver
+       looks for two shapes only, so noise that is like neither of them is drawn weaker; what is like them is drawn as it is, and a wrong bit does look like the other digit */
+    function show(t, k, A) {
+      var key = k + '/' + A.toFixed(4); if (t.key === key) return t; t.key = key;
+      var G = GRAIN, p = t.pic.getContext('2d'), im = p.createImageData(G.W, G.H), f = Math.sqrt(k / STEPS), a = A * f, wide = Math.sqrt(a * a / 4 + 0.022), sharp = K.clamp(A - 0.35, 0, 1), sig = G.seen[t.v], own = G.sent[t.v], one = t.seen[k - 1], i, u;
+      for (i = 0; i < G.W * G.H; i++) { u = K.clamp(0.46 + (a * (sig[i] + sharp * (own[i] - sig[i]) - 0.45) + one[i] / f) * 0.5 / wide, 0, 1); im.data[4 * i] = 7 + 209 * u; im.data[4 * i + 1] = 12 + 222 * u; im.data[4 * i + 2] = 25 + 230 * u; im.data[4 * i + 3] = 255; }
+      p.putImageData(im, 0, 0); t.is = (t.v ? 1 : -1) * A * G.M / 2 + t.q > 0 ? 1 : 0; return t;
+    }
+    function lasts() { return 0.32 * Math.pow(SHIPS[who].hi / b, 0.2); }      /* seconds of one bit in the drawing */
+    if (!L.STILL) L.alive(api, function (dt) { at += dt / lasts(); while (at >= 1) { at -= 1; line.unshift(born()); line.length = 8; more(); } });
+
+    /* ---- where everything stands: the scene over the squares, or beside them; the beam ends where the newest square stands ---- */
+    function plan() {
+      var W = cv.w, H = cv.h, tall = !cv.low && (L.small(cv) || W / H < 1.6), g = 8, w = tall ? W - 24 : W * 0.46 - 12, x = tall ? 12 : W * 0.54, rows = tall ? (H > 380 ? 3 : H > 240 ? 1 : 0) : 3, max = tall ? K.clamp(H * 0.22, 46, 150) : Math.min(H * 0.34, 170), k = GRAIN.W / GRAIN.H;
+      var n = K.clamp(Math.round((w + g) / ((tall ? max * k : K.clamp(w / 5.2, 52, 140)) + g)), 4, 7), tw = Math.min((w + g) / n - g, max * k), th = tw / k, all = 20 + th + 26 + rows * 27, y = tall ? H - all : Math.max(4, (H - all) / 2), wide = n * (tw + g) - g;
+      return { tall: tall, n: n, tw: tw, th: th, g: g, w: wide, x: tall ? x + w - wide : x, y: y + 20, rows: rows, ry: y + 20 + th + 40, A: tall ? { x: 0, y: 0, w: W, h: Math.round(y) - 2, mid: (y - 2) / 2 } : { x: 0, y: 0, w: Math.round(W * 0.54) - 14, h: H, mid: y + 20 + th / 2 }, key: [W, H, who].join() };
+    }
+    /* Voyager (tools/figures3d/voyager.py) is turned so that its dish looks along the row. All numbers are points of its picture of 1640 x 1392, from its middle after the turn */
+    var V = { turn: -17.9 * D, left: -655, right: 400, top: -500, foot: 505, rim: [259, 20], a: 465, flat: 0.514 }, way = null;
+    function scene(ctx, o, im) {
+      var A = o.A, k, m; L.rect(ctx, 0, 0, cv.w, cv.h, '#03050b');
+      for (k = 0; k < 130; k++) { var sx = L.rnd(k, 1) * cv.w, sy = L.rnd(k, 2) * cv.h; if (sx > o.x - 14 && sy > o.y - 26) continue; ctx.globalAlpha = 0.15 + 0.6 * Math.pow(L.rnd(k, 3), 3); K.dot(ctx, sx, sy, 0.5 + 0.8 * Math.pow(L.rnd(k, 4), 4), '#cfe0ff'); } ctx.globalAlpha = 1;
+      if (who === 'voy') {
+        var z = Math.min(A.w * (o.tall ? 0.54 : 0.60) / (V.right - V.left), A.h * 0.94 / (V.foot - V.top)), cx = A.x + 8 - V.left * z, cy = K.clamp(A.mid - V.rim[1] * z, -V.top * z, A.h - V.foot * z);
+        if (im) { ctx.save(); ctx.translate(cx, cy); ctx.rotate(V.turn); ctx.drawImage(im, -820 * z, -696 * z, 1640 * z, 1392 * z); ctx.restore(); }
+        return { x: cx + V.rim[0] * z, y: cy + V.rim[1] * z, r: V.a * z * 0.5, grow: 0.02, flat: V.flat, end: A.x + A.w - (o.tall ? 6 : 0), name: Math.max(17, cy + V.top * z + 14) };
+      }
+      /* our satellite, its dish toward the Earth: the camera is turned so that the way down lies along the row */
+      m = Math.min(A.w * 0.40, A.h * 0.9); var e = S.unit([0.45, -0.70, 0.55]), px = m / 2.5, R = Math.max(A.w, A.h) * 0.8, ex = A.x + A.w * 0.76 + R;
+      ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip(); S.globe(ctx, ex, A.mid + R * 0.10, R, { api: api, lon: 20, lat: 30 }); ctx.restore(); if (!o.tall) dusk(ctx, A.x + A.w * 0.88, A.x + A.w - 2, 0, A.h);
+      var cam = S.camera({ x: A.x, y: A.y, w: A.w, h: A.h, eye: S.scale(e, 30), at: [0.33, -0.3, 0.9], up: S.unit([-0.70, -0.45, 0]), fov: 2 * Math.atan(A.h / px / 60) / D, shift: [(8 + m * 0.86) / A.w - 0.5, A.mid / A.h - 0.5] });
+      S.draw(ctx, { cam: cam, items: S.sat({ wing: 20 }), sun: [0.3, -0.75, -0.4], shine: 0.5, amb: 0.3 }); var p = cam.at([0.33, -0.3, 0.93]);
+      return { x: p[0], y: p[1], r: 0.15 * px, grow: 0.20, flat: 0.55, end: ex - R + 6, name: Math.min(A.h - 15, A.mid + m * 0.62 + 12) };
+    }
+    function dusk(ctx, x0, x1, y, h) { var g = ctx.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, 'rgba(3,5,11,0)'); g.addColorStop(1, 'rgba(3,5,11,1)'); L.rect(ctx, x0, y, x1 + 3 - x0, h, g); }
+    /* one bit of the beam: a stretch of light, seen from the side to which it flies; its digit melts away before the edge */
+    function light(ctx, s0, s1, v, a, edge) {
+      var r0 = way.r + way.grow * s0, r1 = way.r + way.grow * s1, x0 = way.x + s0, x1 = way.x + s1, y = way.y, q = way.flat, g = ctx.createLinearGradient(0, y - r1, 0, y + r1), h = HUE[v];
+      g.addColorStop(0, h + '30'); g.addColorStop(0.5, h + 'c8'); g.addColorStop(1, h + '30'); ctx.globalAlpha = a; ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x1, y, r1 * q, r1, 0, -Math.PI / 2, Math.PI / 2); ctx.ellipse(x0, y, r0 * q, r0, 0, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x1, y, r1 * q, r1, 0, 0, Math.PI * 2); ctx.fillStyle = h + '66'; ctx.fill(); ctx.strokeStyle = PALE[v]; ctx.lineWidth = Math.max(1, r1 / 34); ctx.stroke();
+      a *= K.clamp((edge - x1 - r1 * 0.40) / 14, 0, 1); if (r1 > 13 && a > 0.02) { ctx.save(); ctx.globalAlpha = a; ctx.translate(x1, y); ctx.scale(q * 1.2, 1); K.text(ctx, String(v), 0, r1 * 0.04, '#ffffff', '700 ' + Math.round(r1 * 1.15) + 'px Rubik, sans-serif', 'center'); ctx.restore(); }
+      ctx.globalAlpha = 1;
+    }
+    function odds(p) { var q = 1 / p, m = q < 20 ? 1 : Math.pow(10, Math.floor(Math.log(q) / Math.LN10) - 1); return '1 מכל ' + (q < 20 ? K.fmt(Math.round(q)) : N.times(Math.round(q / m) * m)); }
     api.onDraw(function () {
-      var ctx = cv.ctx, sm = L.small(cv), h = SHIPS[who], e = h.c - N.db(b), g = N.un(e), p = N.wrong(2, e), n = 90, k, i, M = Math.sqrt(2 * g), top = Math.max(4.5, M * 1.35), dice = N.dice(1234 + seed * 91), miss = 0, box = { x: 8, y: sm ? 4 : 30, w: cv.w * (sm ? 1 : 0.66) - 16, h: cv.h * (sm ? 0.68 : 0.9) - (sm ? 0 : 14) };
-      ctx.clearRect(0, 0, cv.w, cv.h);
-      var P = L.graph(ctx, box, { x: [0, 1], y: [-top, top], xt: [0, 0.5, 1], fx: function (v) { return v === 0 ? '0' : tm(v / b); }, xn: sm ? null : 'זמן מתחילת הביט', yn: sm ? null : 'מה שנאסף עד עכשיו', pad: [16, sm ? 8 : 26, sm ? 30 : 40, sm ? 20 : 38] }, C);
-      L.rect(ctx, P.x0, P.y0, P.x1 - P.x0, P.Y(0) - P.y0, 'rgba(120,184,250,0.05)'); L.rect(ctx, P.x0, P.Y(0), P.x1 - P.x0, P.y1 - P.Y(0), 'rgba(255,170,90,0.05)'); K.line(ctx, P.x0, P.Y(0), P.x1, P.Y(0), 'rgba(255,255,255,0.5)', 1.2);
-      for (k = 0; k < 26; k++) { var one = k % 2 ? 1 : -1, y = 0, pts = [[P.X(0), P.Y(0)]]; for (i = 1; i <= n; i++) { y += one * M / n + dice.bell() / Math.sqrt(n); pts.push(P.at(i / n, y)); } var wr = y * one < 0; if (wr) miss++; ctx.save(); ctx.globalAlpha = wr ? 1 : 0.55; L.curve(ctx, pts, wr ? C.d : one > 0 ? C.a : C.b, wr ? 2 : 1.3); ctx.restore(); K.dot(ctx, P.X(1), P.Y(y), 3.4, wr ? C.d : one > 0 ? C.a : C.b); }
-      K.line(ctx, P.X(0), P.Y(0), P.X(1), P.Y(M), 'rgba(255,255,255,0.75)', 1.5, [6, 5]); K.line(ctx, P.X(0), P.Y(0), P.X(1), P.Y(-M), 'rgba(255,255,255,0.75)', 1.5, [6, 5]);
-      K.text(ctx, '1', P.x1 + (sm ? 16 : 22), P.Y(top * 0.5), C.a, 'bold 20px Assistant, sans-serif'); K.text(ctx, '0', P.x1 + (sm ? 16 : 22), P.Y(-top * 0.5), C.b, 'bold 20px Assistant, sans-serif');
-      function tm(t) { return t >= 1 ? K.fmt(t, 1) + ' ש\'' : t >= 1e-3 ? K.fmt(t * 1e3, t < 0.01 ? 1 : 0) + ' ms' : t >= 1e-6 ? K.fmt(t * 1e6, t < 1e-5 ? 1 : 0) + ' µs' : K.fmt(t * 1e9, t < 1e-8 ? 1 : 0) + ' ns'; }
-      var X = sm ? 14 : cv.w * 0.66 + 14, W = sm ? cv.w - 28 : cv.w * 0.34 - 36, y0 = sm ? cv.h * 0.68 + 16 : 62, col = p > 0.02 ? C.d : p > 1e-4 ? C.b : C.c;
-      if (!sm) { K.text(ctx, h.name, X + W, y0 - 22, C.text, K.LABEL, 'right', true); L.rows(ctx, X, y0 + 14, W, [['קצב', N.rate(b), C.you]], C); y0 += 52; }
-      L.rows(ctx, X, y0, W, [['האות מעל הרעש', N.sgn(e, 0) + ' דציבלים', col], ['ביטים שגויים בציור', miss + ' מתוך 26', miss ? C.d : C.c]].concat(sm ? [] : [['בממוצע', p < 1e-9 ? 'כמעט אפס' : '1 מכל ' + N.times(1 / p), col]]), C, sm ? 24 : 32);
-      if (!sm) { K.text(ctx, 'האות מושך תמיד לאותו צד.', X + W, y0 + 128, C.muted, K.SMALL, 'right', true); K.text(ctx, 'הרעש מושך לשני הצדדים,', X + W, y0 + 150, C.muted, K.SMALL, 'right', true); K.text(ctx, 'ולאורך זמן מבטל את עצמו.', X + W, y0 + 172, C.muted, K.SMALL, 'right', true); }
-      say(h.name + ' בקצב של ' + N.rate(b) + ': האות ' + K.fmt(Math.abs(e), 0) + ' דציבלים ' + (e < 0 ? '<b>מתחת</b> לרעש' : 'מעל הרעש') + ', ושגוי <b>' + (p < 1e-9 ? 'פחות מביט אחד ממיליארד' : 'ביט 1 מכל ' + N.times(1 / p)) + '</b>.');
+      var ctx = cv.ctx, o = plan(), h = SHIPS[who], e = h.c - N.db(b), p = N.wrong(2, e), A = 2 * Math.sqrt(2 * N.un(e) / GRAIN.M), none = p < 1e-9, col = p > 0.02 ? C.d : p > 1e-4 ? C.b : C.c, T = lasts(), im = who === 'voy' && S.shot('voyager-talks', redraw), i;
+      cv.el.waits = who === 'voy' ? !im : !S.ready; ctx.clearRect(0, 0, cv.w, cv.h); L.keep(ctx, 'scene', { x: 0, y: 0, w: cv.w, h: cv.h }, [o.key, S.ready, !!im], function (q) { way = scene(q, o, im); }, 'map');
+      /* the beam: the bit that comes in now is the last one, at its end */
+      var far = way.end - way.x, long = 0.95 * Math.max(way.r + way.grow * far * 0.5, 22) * T / 0.45, gap = Math.min(5, long * 0.12), phase = L.STILL ? 0.35 : at, list = [];
+      ctx.save(); ctx.beginPath(); ctx.rect(o.A.x, o.A.y, o.A.w, o.A.h); ctx.clip();
+      for (i = 0; i < 16; i++) { var s1 = far - (i - phase) * long, s0 = s1 - long + gap; if (s1 < 6) break; list.push([Math.max(0, s0), s1, i ? soon[i - 1] : line[0].v]); }
+      for (i = list.length - 1; i >= 0; i--) { var u = list[i]; if (u[0] < far) light(ctx, u[0], Math.min(u[1], far + 40), u[2], K.clamp(u[1] / (way.r * 0.9 + 12), 0, 1) * (i ? 1 : 1 - 0.9 * phase), o.A.w); }
+      ctx.restore(); if (!o.tall && who === 'voy') dusk(ctx, way.end - way.r * 0.7, way.end - 2, way.y - way.r * 1.4, way.r * 2.8);
+      K.text(ctx, h.name, 14, way.name, C.text, K.LABEL, 'left', who !== 'voy');
+
+      /* the squares */
+      var title = 'כך זה נקלט ' + h.at; if (L.wide(ctx, title, K.SMALL) > o.w) title = h.at; K.text(ctx, title, o.x + o.w, o.y - 11, C.muted, K.SMALL, 'right', true);
+      var slide = L.STILL ? 1 : L.ease(K.clamp(at * T / 0.26, 0, 1)), n = L.STILL ? STEPS : Math.max(1, Math.ceil(at * STEPS)), step = o.tw + o.g; ctx.save(); ctx.beginPath(); ctx.rect(o.x - 1, o.y - 3, o.w + 2, o.th + 34); ctx.clip();
+      for (i = L.STILL ? o.n - 1 : o.n; i >= 0; i--) {
+        var now = !i && !L.STILL, t = show(line[i], now ? n : STEPS, A), j = i - (now ? 0 : 1 - slide), x = o.tall ? o.x + o.w - o.tw - j * step : o.x + j * step, bad = !now && t.is !== t.v; ctx.globalAlpha = now ? slide : i === o.n ? 1 - slide : 1; ctx.drawImage(t.pic, x, o.y, o.tw, o.th); if (i === 1) ctx.globalAlpha = slide * slide;
+        if (now) { L.rect(ctx, x, o.y + o.th + 8, o.tw, 3, 'rgba(160,180,220,0.25)'); L.rect(ctx, x, o.y + o.th + 8, o.tw * at, 3, C.you); }
+        else { if (bad) { ctx.strokeStyle = C.d; ctx.lineWidth = 2; ctx.strokeRect(x + 1, o.y + 1, o.tw - 2, o.th - 2); K.ring(ctx, x + o.tw / 2, o.y + o.th + 15, 10, C.d, 1.6); } K.text(ctx, String(t.is), x + o.tw / 2, o.y + o.th + 15.5, bad ? C.d : HUE[t.is], '700 15px Rubik, sans-serif', 'center'); }
+        ctx.globalAlpha = 1;
+      }
+      ctx.restore();
+      var rows = [['ביט אחד נמשך', tm(1 / b), C.you], ['האות לעומת הרעש', K.fmt(Math.abs(e), 0) + ' דציבלים ' + (e < 0 ? 'מתחת' : 'מעל'), col], ['ביטים שגויים', none ? 'כמעט אפס' : odds(p), col]]; if (o.rows) L.rows(ctx, o.x, o.ry, o.w, o.rows === 1 ? [rows[2]] : rows, C, 27);
+      say(h.name + ' בקצב של ' + N.rate(b) + ': האות ' + K.fmt(Math.abs(e), 0) + ' דציבלים ' + (e < 0 ? '<b>מתחת</b> לרעש' : 'מעל הרעש') + ', ושגוי <b>' + (none ? 'פחות מביט אחד ממיליארד' : 'ביט ' + odds(p)) + '</b>.');
     });
+    function tm(t) { var u = [[1, 'שניות', 'שנייה אחת'], [1e-3, 'אלפיות שנייה', 'אלפית שנייה'], [1e-6, 'מיליוניות שנייה', 'מיליונית שנייה'], [1e-9, 'מיליארדיות שנייה', 'מיליארדית שנייה']], k = 0; while (k < 3 && t < u[k][0] * 0.0999999) k++; var q = t / u[k][0]; return q < 0.0999999 ? K.fmt(q, 2) + ' ' + u[k][1] : Math.abs(q - 1) < 1e-6 ? u[k][2] : K.fmt(q, q < 9.95 ? 1 : 0).replace(/\.0$/, '') + ' ' + u[k][1]; }
   });
 
   /* =====================================================================================
