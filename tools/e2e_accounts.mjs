@@ -727,6 +727,19 @@ try {
   await pw.locator('#bar a.nav-i[href="#/sys/staff/today"]').click();
   await pw.locator('.stf .tiles').waitFor();
   ok(true, 'new: from the home of the system to the commanders\' system and back in again');
+  /* the attendance stayed open since yesterday (the answers call yesterday "today"): in the morning it opens on the new day, and a mark does not go to the day before */
+  const Ov = await open(browser, { name: 'new, overnight', session: S.admin }), po = Ov.page, il = (n) => new Date(Date.now() - n * 864e5).toLocaleDateString('sv-SE', { timeZone: 'Asia/Jerusalem' }), dm = (n) => +il(n).slice(8) + '.' + +il(n).slice(5, 7);
+  let night = true;
+  await Ov.context.route(/\/rpc\/staff_(home|attendance)/, (r) => forward({ request: () => r.request(), fulfill: (a) => r.fulfill({ ...a, body: night ? String(a.body).split(il(0)).join(il(1)) : a.body }) }));
+  const turn = (v) => po.evaluate((v) => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v }); Object.defineProperty(document, 'hidden', { configurable: true, get: () => v === 'hidden' }); document.dispatchEvent(new Event('visibilitychange')); }, v);
+  const shown = () => po.locator('.stf .days .d[aria-pressed="true"] b').innerText();
+  await po.clock.install(); await po.goto(WEB + '/maslul/#/sys/staff/attendance');
+  await po.locator('.stf .a-row').first().waitFor();
+  const eve = await shown();
+  await turn('hidden'); night = false; await po.clock.fastForward(65000); await turn('visible');
+  await po.waitForFunction((d) => document.querySelector('.stf .days .d[aria-pressed="true"] b')?.innerText === d, dm(0), { timeout: 8000 }).catch(() => {});
+  const morn = await shown(); ok(eve === dm(1) && morn === dm(0), 'new: the attendance that stayed open since yesterday opens in the morning on today (' + [eve, morn].join(', ') + ')');
+  await Ov.context.close();
   await pw.setViewportSize({ width: 390, height: 844 });
   for (const hsh of ['', 'trainees', 'attendance', 'requests', 'settings', 'users', 't/' + noaE.enrollment_id]) {
     await pw.goto(WEB + '/maslul/' + (hsh ? B12 + hsh : '#/sys/staff'));

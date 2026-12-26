@@ -3039,6 +3039,8 @@
   function exsCan(e) { return !!e && (e.in_progress || e.state === 'free' || e.state === 'open' || e.state === 'retake'); }
   function exsWaits(e) { return !!e && !exsCan(e); }                            /* locked, not open yet, taken, closed */
   function exsMs(x) { return x ? new Date(x).getTime() : 0; }
+  /* an exam whose hour came since the server was asked */
+  function exsDue() { return (EXS.d && EXS.d.exams || []).some(function (e) { return /scheduled$/.test(e.state) && e.opens_at && exsMs(e.opens_at) <= Date.now(); }); }
   function exsHref(e) { return SYS.exam + (e.kind === 'part_exam' ? 'part/' + e.assessment.replace(/^apollo-/, '') : 'ap' + e.assessment.slice(-2)); }
   function exsName(e) { return e.kind === 'part_exam' ? e.title || 'מבחן תרגול מסכם' : 'מבחן התרגול של פרק ' + (+e.assessment.slice(-2)); }
   function exsNow() {                            /* an exam that is open now, the one that closes first */
@@ -3107,9 +3109,13 @@
       if (/exam_(locked|scheduled|closed|used|retake_scheduled)/.test(String((x && x.message) || ''))) { EXS.at = 0; exsLoad(true).then(function () { if (here()) srvExam(o); }); return; }      /* it was closed meanwhile */
       failed(o, 'המבחן לא נטען', x && x.text);
     }
+    EXS.wait = null;
     if (exsCan(e)) intro(); else info();
 
-    function info() {                            /* not now: why, and until when */
+    function info() {                            /* not now: why, and until when. The staff open it while the class looks at this screen, so it is asked again by the clock (byClock()) */
+      if (e.state !== 'closed' || !e.last) EXS.wait = function () {
+        exsLoad(true).then(function () { var f = exsOf(o.aid); if (EXS.wait && here() && f && (f.state !== e.state || !f.in_progress !== !e.in_progress)) srvExam(o); });
+      };
       var miss = o.gaps && e.last && ((state().topics['ap' + o.aid.slice(-2)] || {}).miss || []).length;
       ended(o, { h: exsHead(e), p: [exsSay(e)], go: miss ? [o.gaps, 'להשלים את מה שהתפספס'] : back, or: miss ? back : null, note: e.last ? noteText() : '' });
     }
@@ -3367,7 +3373,8 @@
      (/api/apollo-schedule, the same answer as the schedule page; a sample calendar is never shown as if it were real),
      attendance is campus.my_attendance() (trainees). Open to the course's trainees and staff, and to admins.
      [Apollo adaptation] the in-person system of Apollo. */
-  var TZ = 'Asia/Jerusalem', TODAY = { at: 0, cal: null, att: null };
+  var TZ = 'Asia/Jerusalem', TODAY = { at: 0, cal: null, ta: 0, att: null };      /* at, ta: when the calendar and the attendance were asked */
+  var MINUTE = 5e4;                                /* how old an answer may be before an open screen asks again. The clock (byClock()) ticks a moment after every whole minute, not always sixty seconds apart */
   var BREAK = /^\s*(הפסקה|הפסקת|ארוחת|ארוחה|צהריים|זמן פנוי)/;
   var CLOCKS = {};                                 /* one writer for every form of a time: to make one costs far more than to use it, and a week of the schedule writes hundreds */
   function fmtT(ms, o, l) { var k = (l || '') + JSON.stringify(o); return (CLOCKS[k] || (CLOCKS[k] = new Intl.DateTimeFormat(l || 'he-IL', Object.assign({ timeZone: TZ }, o)))).format(ms); }
@@ -3405,22 +3412,33 @@
     return null;
   }
   function nowIn(o) { return '<small>' + (o.hot ? '<i></i>' : '') + esc(o.k) + '</small><b>' + esc(o.t) + '</b>' + (o.s ? '<small>' + esc(o.s) + '</small>' : ''); }
-  function paintToday() {
-    [['tCal', calNow(TODAY.cal)], ['tAtt', attNow(TODAY.att)]].forEach(function (x) {
-      var a = document.getElementById(x[0]); if (!a) return;
-      a.hidden = !x[1]; if (x[1]) { a.classList.toggle('hot', !!x[1].hot); a.innerHTML = nowIn(x[1]); }
+  function pastDay(ms) { return dayOf(ms) !== dayOf(Date.now()); }      /* an answer of yesterday says nothing about today. By the clock of the device alone, which may be wrong */
+  function paintToday() {                        /* by the clock of now, and only what changed is written */
+    [['tCal', calNow(TODAY.cal)], ['tAtt', pastDay(TODAY.ta) ? null : attNow(TODAY.att)]].forEach(function (x) {
+      var a = document.getElementById(x[0]), h = x[1] ? nowIn(x[1]) : ''; if (!a) return;
+      a.hidden = !h; if (h && a.said !== h) { a.said = h; a.classList.toggle('hot', !!x[1].hot); a.innerHTML = h; }
     });
   }
-  function loadToday() {
-    var A = window.CampusAuth, h = hint() || {};
-    if (TODAY.at && Date.now() - TODAY.at < 60000) return paintToday();     /* asked in the last minute: the answer is (or will be) here */
-    TODAY.at = Date.now();
-    if (!A || !A.session) { TODAY.cal = { failed: true }; return paintToday(); }
-    A.session().then(function (ss) {
-      if (!ss || !ss.access_token) return null;
-      return fetch('../api/apollo-schedule', { headers: { Authorization: 'Bearer ' + ss.access_token }, cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; });
-    }).then(function (b) { TODAY.cal = b || { failed: true }; }, function () { TODAY.cal = { failed: true }; }).then(paintToday);
-    if ((h.k || h.t) && A.rpc) A.rpc('my_attendance').then(function (x) { TODAY.att = x || null; }, function () { TODAY.att = null; }).then(paintToday);
+  /* how old an answer about the attendance of today may be: a minute for who waits for the hour of the opening, or to be marked, and otherwise five */
+  function attGap(at, asked) { return !at || pastDay(asked) || at.enrolled && !at.mark && /^(before|open|late)$/.test(at.state) ? MINUTE : 5 * MINUTE; }
+  /* gap: how old the answer of the calendar may be. When none comes, the one before it stays and goes on by the clock */
+  function loadToday(gap) {
+    var A = window.CampusAuth, h = hint() || {}, now = Date.now(), none = TODAY.cal || { failed: true };
+    if (!document.getElementById('tCal')) return;
+    if (!A || !A.session) TODAY.cal = none;
+    paintToday();
+    if (!A || !A.session) return;
+    if (now - TODAY.at >= (none.failed ? MINUTE : gap)) {
+      TODAY.at = now;
+      A.session().then(function (ss) {
+        if (!ss || !ss.access_token) return null;
+        return fetch('../api/apollo-schedule', { headers: { Authorization: 'Bearer ' + ss.access_token }, cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; });
+      }).then(function (b) { TODAY.cal = b || none; }, function () { TODAY.cal = none; }).then(paintToday);
+    }
+    if ((h.k || h.t) && A.rpc && now - TODAY.ta >= Math.min(gap, attGap(TODAY.att, TODAY.ta))) {
+      TODAY.ta = now;
+      A.rpc('my_attendance').then(function (x) { TODAY.att = x || null; }, function () {}).then(paintToday);
+    }
   }
   /* The home of the course: where the learner stopped and one button, as on the home of the campus. At its foot what is on now,
      the attendance of today and the daily practice; everything else is one press away in the bar */
@@ -3428,9 +3446,14 @@
     var s = state(), pr = practice(s);
     APP.innerHTML = bar(pr) + '<main class="home" id="main"><div class="lead">' + leadHtml(sysLead(s)) + '</div><div class="shelf">' +
       '<a class="now" id="tCal" href="' + SYS_LINKS.schedule + '">' + nowIn(calNow(null)) + '</a><a class="now" id="tAtt" href="' + SYS_LINKS.checkin + '" hidden></a>' + dayLink(s, pr) + '</div></main>' + tabbar(pr);
-    backdrop(SYS_WALL); dayMoon(); loadToday();
-    var lead = APP.querySelector('.home .lead'), was = leadHtml(sysLead(s));
-    exsLoad().then(function () { var h = leadHtml(sysLead(state())); if (lead.isConnected && h !== was) swap(lead, function () { lead.innerHTML = h; }); }, function () {});
+    backdrop(SYS_WALL); dayMoon(); loadToday(MINUTE);
+    var lead = APP.querySelector('.home .lead'); lead.said = leadHtml(sysLead(s));
+    exsLoad().then(sysWords, function () {});
+  }
+  function sysWords() {                          /* an exam was opened, or its hour came, while the home is here */
+    var lead = location.hash === SYS.home && APP.querySelector('.home .lead'), h;
+    if (!lead || !lead.said || (h = leadHtml(sysLead(state()))) === lead.said) return;
+    lead.said = h; swap(lead, function () { var on = lead.contains(document.activeElement), b; lead.innerHTML = h; b = on && lead.querySelector('a.btn'); if (b) b.focus({ preventScroll: true }); });
   }
   function sysLead(s) {                          /* an exam that the staff opened, with an hour at which it closes, is before the next topic */
     var x = step(s), e = exsNow();
@@ -3459,7 +3482,7 @@
      what changed in the calendar since this browser last looked, and a copy kept for a moment without a connection (never
      with the staff layer). The memory keys are the old page's, so the two agree while both exist. [Apollo adaptation] */
   var SCK = { last: 'apollo:schedule:last', seen: 'apollo:schedule:seen:', staff: 'apollo:schedule:nostaff', owner: 'apollo:schedule:owner', view: 'apollo:schedule:view' };
-  var SC = { b: null, ev: [], at: 0, off: false, err: '', need: '', why: '', sample: false, ver: '', diff: null, seenKey: '', wk: '', day: '', open: '', busy: false, timer: 0, email: '', news: '', jump: '', all: false };     /* all: every change is shown, not only the first ones */
+  var SC = { b: null, ev: [], at: 0, off: false, err: '', need: '', why: '', sample: false, ver: '', diff: null, seenKey: '', wk: '', day: '', on: '', open: '', busy: false, timer: 0, email: '', news: '', jump: '', all: false };     /* all: every change is shown, not only the first ones */
   var SETUP = { setup_incomplete: 1, backend_schema_hidden: 1, auth_backend_unreachable: 1 };
   var NARROW = window.matchMedia('(max-width:760px)');
   function lsSet(k, v) { if (PEEK) return; try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode, a full disk */ } }
@@ -3870,6 +3893,7 @@
       if (SC.off) return '<div class="empty"><h2>אין חיבור ליומן הקורס</h2><p>הלוח מתעדכן מיומן הקורס, ולכן צריך חיבור לאינטרנט. כשהחיבור יחזור, הלוח יופיע כאן מעצמו.</p><button type="button" class="btn ghost" data-sc="retry">לנסות שוב</button></div>';
       return '<div class="card sc-wait"><p class="mut">טוען את הלוח…</p></div>';
     }
+    if (SC.on !== today) { if (SC.on) { SC.wk = SC.open = ''; } SC.on = today; }      /* a screen that stayed open since yesterday opens on today */
     anchor();
     return trackOf(today) + nowNext() + changes() + board(today) + scheduleFoot();
   }
@@ -3970,13 +3994,19 @@
         { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
     });
   }
-  function ciLoad() {
-    var A = window.CampusAuth;
+  /* self: nobody pressed, the screen is open and waits (for the hour of the opening, or for a mark by hand): it is drawn only when the answer is another one */
+  function ciLoad(self) {
+    var A = window.CampusAuth, was = JSON.stringify(CI.at), q = CI.q = (CI.q || 0) + 1, nw;
     CI.t = Date.now();
     if (!A || !A.rpc) { CI.err = 'אין חיבור לחשבון כרגע. כדאי לרענן את המסך.'; paintCheckin(); return Promise.resolve(); }
-    return A.rpc('my_attendance').then(function (x) { CI.at = x || { enrolled: false }; CI.err = ''; TODAY.att = CI.at; },
-      function (e) { CI.err = (e && e.text) || 'הנוכחות לא נטענה. כדאי לנסות שוב בעוד רגע.'; }).then(paintCheckin);
+    return A.rpc('my_attendance').then(function (x) { if (q !== CI.q) return; CI.at = x || { enrolled: false }; CI.err = ''; TODAY.att = CI.at; TODAY.ta = CI.t; },
+      function (e) { CI.err = (e && e.text) || 'הנוכחות לא נטענה. כדאי לנסות שוב בעוד רגע.'; }).then(function () {
+      if (q !== CI.q || self && was !== 'null' && was === JSON.stringify(CI.at)) return;      /* asked again meanwhile, or nothing new */
+      paintCheckin();
+      if (self && (nw = document.getElementById('ciNews'))) nw.textContent = (document.querySelector('#ciBody h1') || nw).textContent;
+    });
   }
+  function ciDay() { var old = !!CI.at && pastDay(CI.t); if (old) { CI.at = null; CI.err = CI.msg = ''; } return old; }      /* the mark of yesterday is not shown as if it were of today */
   function ciWeek(at) {                          /* the five days of this week, a mark for each */
     var sun = kSun(at.today), by = {}, say = [], html = '', d, k, st;
     (at.days || []).forEach(function (x) { by[x.day] = x.status; });
@@ -4037,7 +4067,7 @@
       '<li>ניסיון לסמן מחוץ לאזור הבסיס נרשם כניסיון, עם השעה ובלי המיקום, והסגל רואה שהיה כזה.</li>' +
       '<li>המפקדים והסגל הבכיר יכולים לסמן ולתקן נוכחות ידנית.</li></ul>' + off, 'ci-how', CI.ask || CI.how);
   }
-  function paintCheckin() { drawCheckin(); windowFoot(); }
+  function paintCheckin() { inPlace(document.getElementById('ciBody'), function () { drawCheckin(); windowFoot(); }); }
   function drawCheckin() {
     var box = document.getElementById('ciBody'), at = CI.at, h = hint() || {};
     if (!box) return;
@@ -4076,7 +4106,7 @@
   }
   function checkinScreen() {
     var s = state(), pr = practice(s);
-    APP.innerHTML = bar(pr) + '<main class="plc ci" id="main"><div id="ciBody"></div></main>' + tabbar(pr);
+    APP.innerHTML = bar(pr) + '<main class="plc ci" id="main"><div id="ciBody"></div><p class="sr" id="ciNews" aria-live="polite"></p></main>' + tabbar(pr);
     photo(C.cat.wall);
     APP.onclick = function (ev) {
       var t = ev.target.closest && ev.target.closest('[data-ci]');
@@ -4091,16 +4121,11 @@
         var f = document.querySelector(CI.ask ? '#ciBody [data-ci="revoke-no"]' : '#ciBody [data-ci="revoke"]'); if (f) f.focus();
       }
     };
-    CI.msg = ''; CI.ask = CI.how = CI.hist = false;
+    CI.msg = ''; CI.ask = CI.how = CI.hist = false; ciDay();
     paintCheckin();
     if (!CI.at || Date.now() - CI.t > 20000) ciLoad();
   }
   document.addEventListener('toggle', function (e) { var c = e.target.classList; if (c && c.contains('ci-how')) CI.how = e.target.open; else if (c && c.contains('ci-hist')) CI.hist = e.target.open; else if (c && e.target.closest('.sc-ch')) SC.all = e.target.open; }, true);
-  document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState !== 'visible') return;
-    if (location.hash === '#/sys/checkin' && CI.at && !CI.busy) ciLoad();
-    else if (location.hash === '#/sys/schedule') schedLoad(true);
-  });
 
   /* ---------- the daily practice of the in-person system (#/sys/practice) ----------
      Ported from the practice page (campus/practice.js) and its engine (campus/review.js), the method the user approved
@@ -4359,7 +4384,7 @@
   }
   function practiceSys() {
     var at = location.hash, s0 = state(), pr = practice(s0), on = onward(s0), go = '#/sys/practice/go', why = ['#/sys/practice/why', WHY];
-    place(pr);
+    if (!APP.querySelector('.plc .folds')) place(pr);          /* what stands here already stays until it is written again (byClock()) */
     rvReady().then(function (s) {
       if (location.hash !== at) return;
       var t = sysDay(), st = rvStreak(s), sess = rvBuild(s), r = sess && sess.resume, n = sess ? sess.entries.length : 0, k = Object.keys(s.atoms).length, infos = RV.I.chapters.map(function (c, ci) { return rvInfo(ci, s); });
@@ -4371,8 +4396,8 @@
       else if (st.today) x = { h: 'סיימת להיום', p: 'רצף של ' + daysWord(st.n) + '. ' + (tm ? 'מחר ' + (tm === 1 ? 'מחכה שאלה אחת' : 'מחכות ' + tm + ' שאלות') + '.' : 'מחר יש תרגול חיזוק קצר.'), u: on[0], b: on[1], more: [go, 'עוד סבב'], at: 5 };
       else x = { h: n === 1 ? 'שאלה אחת מחכה להיום' : n + ' שאלות מחכות להיום', p: 'בערך ' + minText(rvMin(n)) + '. ' + (rest(t) ? 'שישי ושבת לא שוברים את הרצף, ואפשר לתרגל בכל זאת.' : runText(st.n, false)), u: go, b: 'להתחיל', more: why, n: n };
       if (k) x.wk = week(s0);
-      place(pr, x, (k ? fold('הזיכרון לפי פרק', open ? Math.round(100 * w / open) + '%' : '', rvBoard(s, infos, t)) + fold('הרצף וההקפאות', st.freezes ? st.freezes === 1 ? 'הקפאה אחת' : 'שתי הקפאות' : 'אין הקפאות', rvWeeks(s, st, t)) +
-        fold('עשרת הימים הקרובים', tm ? 'מחר ' + tm : '', rvForecast(s, t)) + (s.log.length ? fold('התרגולים האחרונים', s.log[0].ok + ' מתוך ' + s.log[0].n, rvRecent(s, t)) : '') : '') + fold('תזכורת יומית', rvHour(), rvRemind()) + fold('איך התרגול עובד', '', rvHow()));
+      inPlace(APP, function () { place(pr, x, (k ? fold('הזיכרון לפי פרק', open ? Math.round(100 * w / open) + '%' : '', rvBoard(s, infos, t)) + fold('הרצף וההקפאות', st.freezes ? st.freezes === 1 ? 'הקפאה אחת' : 'שתי הקפאות' : 'אין הקפאות', rvWeeks(s, st, t)) +
+        fold('עשרת הימים הקרובים', tm ? 'מחר ' + tm : '', rvForecast(s, t)) + (s.log.length ? fold('התרגולים האחרונים', s.log[0].ok + ' מתוך ' + s.log[0].n, rvRecent(s, t)) : '') : '') + fold('תזכורת יומית', rvHour(), rvRemind()) + fold('איך התרגול עובד', '', rvHow())); });
       rvLive(); APP.onclick = rvPress;
     }).catch(function (e) { if (e && e.stack) console.error(e.stack); if (location.hash === at) { place(pr, { h: 'התרגול לא נטען', p: 'אולי החיבור נפל לרגע. כדאי לנסות שוב.', u: at, b: 'לנסות שוב' }); reopen(document.getElementById('main')); } });
   }
@@ -4717,13 +4742,13 @@
         '<p' + (body ? '' : ' class="app-load"') + '>' + esc(say) + (view ? '<small>' + esc('לצפייה בלבד, מהחשבון' + (when ? '. עודכן ' + whenOf(when) : '') + '.') + '</small>' : '') + '</p></div>' + body + '</main>' + tabbar(pr);
       backdrop(STARS, 'list');
     }
-    draw('טוען את ההתקדמות…', '');
+    if (!APP.querySelector('.me .mc-l')) draw('טוען את ההתקדמות…', '');     /* what stands here already stays until it is written again (byClock()) */
     Promise.all([meData(), rvIndex()]).then(function () {
       if (location.hash !== at) return;
       var s, html;
       PEEK = view ? { state: view.state } : null;
       try { rvSync(srs()); s = state(); M = meModel(s, view); html = meBody(M, s, practice(s)); } finally { PEEK = null; }
-      draw(meSay(M), html);
+      inPlace(APP, function () { draw(meSay(M), html); });
       var box = APP.querySelector('.mc-l');
       mySideMoon(); if (!view) myLoad();
       /* one chapter is open at a time. The window that was pressed stays where it is on the screen, also when a panel above it
@@ -5824,7 +5849,7 @@
   /* ---------- the router ---------- */
   function route() {
     var h = location.hash || '#/', m, sys = /^#\/sys(\/|$)/.test(h), was = SP, wasC = C, ch, shut = null, mo = moonWas();
-    dropLeave(); clearTimeout(WARM); WARM = 0;
+    dropLeave(); clearTimeout(WARM); WARM = 0; DREW = dayKey(Date.now()); BEHIND = false; EXS.wait = null;
     APP.onclick = null; APP.onkeydown = null;
     SP = sys ? SYS : DIG;
     /* the course of the screen: the in-person system is Apollo's; a chapter, an exam or media belong to the course of
@@ -5899,6 +5924,40 @@
   /* a lesson, a talk with Riki, the commanders' system, the dashboard or the management of the campus in the middle is not
      drawn again, and neither is a screen with a form somebody is filling (data-hold) */
   function quiet() { return !WAY && !document.body.classList.contains('in-player') && !RK.S && !stfOpen() && !admOpen() && !mngOpen() && !document.querySelector('[data-hold]'); }
+  /* ---------- a screen that stays open ----------
+     A tab stays open for hours and for days, and what it says has to be true whenever somebody looks at it. The clock looks when the tab
+     comes back to the front, and a moment after every whole minute while it is there. On a new day the screens that tell about today are
+     drawn again. So are the screens that show the progress, when what was learnt on another device arrives from the account (campus-sync.js):
+     a moment after the campus is opened, after the tab comes back, or while nobody uses it. Never under the hand (HAND), with a menu open or in
+     the middle of something: then it waits for the next minute, or for the next screen. In the in-person system what is on now moves on by itself,
+     and so does what the staff open or mark: the attendance, an exam. There only what changed is written, and nothing comes in with a motion. */
+  var DREW = '', BEHIND = false, HAND = 0;         /* DREW: the day on which the screen was drawn (route()). BEHIND: another device has added to the progress since */
+  var OF_TODAY = /^(#\/(sys\/)?(practice|me)?|#\/sys)?$/, OF_RECORD = /^#\/(sys\/)?courses?(\/[a-z][a-z0-9]*)?$/;
+  ['pointerdown', 'keydown', 'wheel'].forEach(function (k) { window.addEventListener(k, function () { HAND = Date.now(); }, { capture: true, passive: true }); });
+  /* a screen, or a part of it, is written again where it stands: what has the focus keeps it, and a row that was open stays open */
+  function inPlace(box, draw) {
+    function name(x) { return x.tagName + (x.querySelector('b') || x).textContent; }          /* a row is known by its name, not by the number beside it */
+    function all(q) { return box ? [].slice.call(box.querySelectorAll(q)) : []; }
+    var a = document.activeElement, was = all('a,button,summary').indexOf(a) < 0 ? '' : name(a), rows = all('details[open]>summary>b').map(name), f;
+    draw();
+    all('details>summary>b').forEach(function (b) { if (rows.indexOf(name(b)) >= 0) b.parentNode.parentNode.open = true; });
+    f = was && all('a,button,summary').filter(function (x) { return name(x) === was; })[0]; if (f) f.focus({ preventScroll: true });
+  }
+  function byClock(back) {
+    var h = location.hash, now = Date.now(), anew = DREW !== dayKey(now), gap = back ? MINUTE : 5 * MINUTE;
+    if (document.hidden || !C) return;
+    if (anew) outside();
+    if ((OF_TODAY.test(h) ? anew || BEHIND : BEHIND && OF_RECORD.test(h)) && now - HAND > 3e4 && quiet()) {
+      if (lookRaw() !== LOOK_SEEN) lookShow();
+      inPlace(APP, route);
+    } else if (h === SYS.home) { loadToday(gap); sysWords(); if (now - EXS.at >= (exsDue() ? MINUTE : gap)) exsLoad(true).then(sysWords); }
+    else if (h === SYS_LINKS.checkin && !CI.busy) { if (ciDay()) paintCheckin(); if (back || now - CI.t >= attGap(CI.at, CI.t)) ciLoad(true); }
+    else if (h === SYS_LINKS.schedule && back) schedLoad(true);
+    else if (EXS.wait) EXS.wait();
+  }
+  document.addEventListener('visibilitychange', function () { byClock(true); });
+  document.addEventListener('campus:synced', function () { BEHIND = true; byClock(); });
+  (function minute() { setTimeout(function () { minute(); byClock(); }, 61000 + Math.random() * 2000 - Date.now() % 60000); })();
   /* The screens hold no course material; data/ does, and the server's door opens it only with a current sign-in. A browser
      that signed in before gets these screens at once, also after the door's cookie ran out (an hour), and the cookie is
      renewed here, in the background, instead of a trip through the account page and back. */

@@ -96,7 +96,7 @@ const M = { learner: 'campus.learner@example.com', owner: 'campus.owner@example.
 const REC = 'etz7-state:solo', COPY = 'campus:dig:solo', SUMK = 'campus:dig:sum';
 const COURSE = JSON.parse(readFileSync(new URL('../dist/maslul/data/apollo.json', import.meta.url), 'utf8'));
 const LESSONS = COURSE.chapters.reduce((n, c) => n + c.lessons.length, 0), CH1 = COURSE.chapters[0].id;
-const [LS1, LS2, LS3] = COURSE.chapters[0].lessons.map((l) => l.id);
+const [LS1, LS2, LS3, LS4] = COURSE.chapters[0].lessons.map((l) => l.id);
 /* runs in the page before its scripts: a record that was kept on this device before the account kept a copy of it
    (no owner written on it), with two lessons done today */
 function seedRecord([key, topic, l1, l2]) {
@@ -479,21 +479,28 @@ try {
   await d2.reload();
   await d2.waitForSelector('.mp-map a[data-ch]');
   await sync(d2);
-  await sync(d1, true);                                           /* the first device, still open, asks the account */
-  ok(String(await lessonsDone(d1)) === String([LS1, LS2].sort()) && await text(d1, '.mp h1') === '2 מתוך ' + LESSONS + ' נושאים', 'first device: what arrives from the account does not move the open screen');
+  await d1.keyboard.press('Shift'); await sync(d1, true);         /* the first device, still open and in use, asks the account */
+  ok(String(await lessonsDone(d1)) === String([LS1, LS2].sort()) && await text(d1, '.mp h1') === '2 מתוך ' + LESSONS + ' נושאים', 'first device: what arrives from the account does not move the screen under the hand');
   await d1.goto(WEB + '/maslul/#/');                               /* the next screen the learner opens reads it */
   await d1.waitForSelector('.crs[data-course="apollo"]');
   ok(String(await lessonsDone(d1)) === String([LS1, LS2, LS3].sort()) && await stored(d1, COPY) === await stored(d1, REC), 'first device: what was learnt on the second one joins its record on the next screen', String(await lessonsDone(d1)));
   await d1.goto(WEB + '/maslul/#/me');
   await d1.waitForSelector('.mp-map a[data-ch]');
   ok(((await rpc(S.cmd, 'my_team')).people.find((x) => x.email === M.learner).sum.c.apollo || {}).l[0] === 3, 'the summary follows: three lessons');
+  /* a fourth one there, and the first device is opened again later (it asks the account when two minutes have passed): its screen says so by itself a moment later */
+  await d2.evaluate(learnLesson, [REC, COPY, CH1, LS4]);
+  await d2.reload(); await d2.waitForSelector('.mp-map a[data-ch]'); await sync(d2);
+  await d1.evaluate(() => localStorage.setItem('campus-sync', JSON.stringify({ ...JSON.parse(localStorage.getItem('campus-sync')), pull: 0 })));
+  await d1.reload(); await d1.waitForSelector('.mp-map a[data-ch]');
+  await d1.waitForFunction((t) => document.querySelector('.mp h1').innerText.replace(/\s+/g, ' ') === t, '4 מתוך ' + LESSONS + ' נושאים', { timeout: 8000 }).catch(() => {});
+  ok(await text(d1, '.mp h1') === '4 מתוך ' + LESSONS + ' נושאים', 'first device, opened again: what was learnt on the second one is on the screen by itself', await text(d1, '.mp h1'));
   await D2.context.close();
 
   /* who is responsible for the course sees the same summary on the course page */
   await a2.goto(WEB + '/maslul/#/manage/course/apollo');
   await a2.waitForSelector('#mngLearners .mng-p');
   const crow = norm(await a2.locator('#mngLearners .mng-p', { hasText: 'תמר בדיקה' }).innerText());
-  ok(crow.includes('3 מתוך ' + LESSONS + ' נושאים') && /למידה אחרונה היום/.test(crow), 'the course page: the progress of each learner in this course', crow);
+  ok(crow.includes('4 מתוך ' + LESSONS + ' נושאים') && /למידה אחרונה היום/.test(crow), 'the course page: the progress of each learner in this course', crow);
   await shot(a2, 'db-07-course-progress');
 
   /* another person signs in on the first device's browser */
@@ -510,7 +517,7 @@ try {
   await d1.waitForSelector('.mp h1');
   await sync(d1, true);
   await d1.waitForSelector('.mp-map a[data-ch]');
-  ok(String(await lessonsDone(d1)) === String([LS1, LS2, LS3].sort()), 'the learner signs in again there: the progress is back from the account', String(await lessonsDone(d1)));
+  ok(String(await lessonsDone(d1)) === String([LS1, LS2, LS3, LS4].sort()), 'the learner signs in again there: the progress is back from the account', String(await lessonsDone(d1)));
   await D1.context.close();
 
   /* an admin: the managers, the list of one, and a person added for them */
@@ -526,7 +533,7 @@ try {
   await a2.click('#mngCmds li[data-cmd="' + M.cmd + '"] a.mng-go');
   await a2.waitForSelector('#mngTeam'); await unfold(a2, M.learner);
   ok(await hash(a2) === '#/manage/team/' + encodeURIComponent(M.cmd) && await text(a2, '.mng-ch h2') === 'האנשים של גל בדיקה' && await a2.locator('a.back[href="#/manage/access"]').count() === 1 &&
-    (await text(a2, '#mngTeam li[data-member="' + M.learner + '"]')).includes('3 מתוך ' + LESSONS + ' נושאים'), 'an admin opens the list of a manager, with the same progress', await text(a2, '#mngTeam'));
+    (await text(a2, '#mngTeam li[data-member="' + M.learner + '"]')).includes('4 מתוך ' + LESSONS + ' נושאים'), 'an admin opens the list of a manager, with the same progress', await text(a2, '#mngTeam'));
   await adder(a2);
   await a2.fill('#mngTm', M.wait);
   await a2.click('form[data-form="team"] button[type="submit"]');
