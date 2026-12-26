@@ -159,7 +159,8 @@
   });
 
   /* =====================================================================================
-     5. The small turning forces of space against altitude.
+     5. The small pushes of space against altitude: what each of the four, alone, does to the satellite in ten minutes.
+     The satellite rises from the thin air to where the Earth is a small ball; the strongest of the four is seen at work on it.
      ===================================================================================== */
   var RHO = [[200, 2.789e-10], [250, 7.248e-11], [300, 2.418e-11], [350, 9.518e-12], [400, 3.725e-12], [450, 1.585e-12], [500, 6.967e-13], [600, 1.454e-13], [700, 3.614e-14], [800, 1.17e-14], [900, 5.245e-15], [1000, 3.019e-15]];
   function rho(h) { var k; if (h >= 1000) return 3.019e-15 * Math.exp(-(h - 1000) / 268); for (k = 1; k < RHO.length; k++) if (h <= RHO[k][0]) { var u = (h - RHO[k - 1][0]) / (RHO[k][0] - RHO[k - 1][0]); return Math.exp(Math.log(RHO[k - 1][1]) * (1 - u) + Math.log(RHO[k][1]) * u); } return 1e-20; }
@@ -171,26 +172,116 @@
     mag: function (h) { return 1 * 46e-6 * Math.pow((6371 + 700) / (6371 + h), 3); }
   };
   Campus.sim('t2-dist', function (host, api) {
-    var C = api.colors, cv = L.canvas(api, 0.6), N = [['mag', 'מגנטיות שנשארה בגוף', '#e97a9b'], ['air', 'אוויר דליל', '#6aa9e9'], ['sun', 'אור השמש', '#ffcf6b'], ['grav', 'הפרש הכבידה', '#7ccf9b']];
-    var h = L.log(api, { label: 'גובה', min: 200, max: 36000, value: 700, unit: 'ק"מ', format: function (v) { return K.fmt(v); } });
-    var say = L.say(api);
-    api.note('חישוב ללוויין שלנו: שטח של 3 מטר רבוע, מרכז הלחץ במרחק 20 ס"מ ממרכז המסה, ומגנטיות שארית של אמפר-מטר רבוע אחד. שני הצירים קופצים פי עשרה.');
-    api.onState(function (s) { if (s.h) h.set(s.h); });
-    function box() { return L.small(cv) ? { x: 0, y: 0, w: cv.w, h: cv.h } : { x: 0, y: 0, w: cv.w * 0.66, h: cv.h }; }
-    var O = { x: [200, 36000], y: [1e-8, 1e-1], xlog: true, ylog: true, xt: [200, 700, 2000, 10000, 36000], yt: [1e-8, 1e-6, 1e-4, 1e-2], fy: function (v) { return v < 5e-8 ? 'מאית מיליונית' : v < 5e-6 ? 'מיליונית' : v < 5e-4 ? 'מאה מיליוניות' : 'מאית'; }, xn: 'גובה בק"מ', yn: 'מומנט בניוטון-מטר', pad: [84, 28, 14, 40] };
-    var g = api.grab(cv, [{ at: function () { var P = L.graph(null, box(), O); return [P.X(h.value), P.y1]; }, set: function (x) { h.set(L.graph(null, box(), O).XI(x)); }, r: 26, hit: function (x, y) { var P = L.graph(null, box(), O); return Math.abs(x - P.X(h.value)) < 26 && y > P.y0; } }], { hint: 'גררו את הקו' });
-    api.onDraw(function () {
-      var ctx = cv.ctx, sm = L.small(cv), b = box(), P, sum = 0, big = null; ctx.clearRect(0, 0, cv.w, cv.h); P = L.graph(ctx, b, O, C);
-      N.forEach(function (n) { var pts = [], k; for (k = 0; k <= 90; k++) { var x = 200 * Math.pow(180, k / 90), y = L.DIST[n[0]](x); if (y < 1e-8) break; pts.push([P.X(x), P.Y(y)]); } L.curve(ctx, pts, n[2], 3); });
-      var X = P.X(h.value); K.line(ctx, X, P.y0, X, P.y1, C.text, 1.5, [4, 4]); K.dot(ctx, X, P.y1, 6, C.you); g.paint(ctx, C.you);
-      N.forEach(function (n) { var v = L.DIST[n[0]](h.value); sum += v; if (!big || v > big[1]) big = [n[1], v]; if (v > 1e-8) K.dot(ctx, X, P.Y(v), 4.5, n[2]); });
-      if (sm) { var y = P.y0 + 12; N.forEach(function (n, i) { K.text(ctx, n[1], P.x1 - 4, y + i * 17, n[2], K.SMALL, 'right', true); }); }
-      else { var x0 = b.w + 14, W = cv.w - x0 - 16; K.text(ctx, 'בגובה ' + K.fmt(h.value) + ' ק"מ', x0 + W, 30, C.text, K.LABEL, 'right', true);
-        N.forEach(function (n, i) { var v = L.DIST[n[0]](h.value); L.meter(ctx, x0, 66 + i * 54, W, n[1], v < 1e-8 ? 'זניח' : L.num(v * 1e6) + ' מיליוניות', K.clamp(Math.log(v / 1e-8) / Math.log(1e7), 0, 1), n[2], C); });
-        K.text(ctx, 'ביממה מצטבר', x0 + W, 66 + 4 * 54 + 6, C.muted, K.SMALL, 'right', true); K.text(ctx, L.num(day()) + ' נ·מ·ש', x0, 66 + 4 * 54 + 6, C.you, K.LABEL, 'left', true); }
-      say('בגובה ' + K.fmt(h.value) + ' ק"מ הגורם החזק הוא <b>' + big[0] + '</b>, ' + L.num(big[1] * 1e6) + ' מיליוניות ניוטון-מטר. בכל יממה מצטברים כ-' + L.num(day()) + ' ניוטון-מטר-שנייה.');
+    var C = api.colors, cv = L.canvas(api, 0.62), Y = [0, 1, 0], SUN = S.unit([0.5, 0.22, -0.84]), LOW = 200, HIGH = 36000, CELLS = 44, WAIT = 600, ALLOWED = 0.05;
+    var N = { mag: ['מגנטיות שנשארה בגוף', 'מגנטיות', 'd', 'היא החזקה מכולם', 'היא לבדה'], air: ['אוויר דליל', 'אוויר', 'a', 'הוא החזק מכולם', 'הוא לבדו'], sun: ['אור השמש', 'אור השמש', 'you', 'הוא החזק מכולם', 'הוא לבדו'], grav: ['הפרש הכבידה', 'כבידה', 'e', 'הוא החזק מכולם', 'הוא לבדו'] };
+    var t = 0, who = 'auto', now = 700, last = cell(700), seen = [], rows = null, row = {}, lit = { mag: 1 };
+    var h = L.log(api, { label: 'גובה', min: LOW, max: HIGH, value: 700, unit: 'ק"מ', format: function (v) { return K.fmt(v); }, onInput: paint });
+    var wc = api.choice({ label: 'מי דוחף', options: [{ value: 'auto', label: 'החזק ביותר' }].concat(['air', 'mag', 'sun', 'grav'].map(function (n) { return { value: n, label: N[n][1] }; })), value: who, onChange: function (v) { who = v || 'auto'; } });
+    var say = L.say(api); seen[last] = 1;
+    api.note('חישוב ללוויין שלנו: שטח של 3 מטר רבוע, מרכז הלחץ במרחק 20 ס"מ ממרכז המסה, ומגנטיות שארית של אמפר-מטר רבוע אחד. כל גורם מחושב לבדו, כאילו הוא דוחף עשר דקות ברצף לאותו צד. ההפרש בין שני חיצי הכבידה מוגזם מאוד.');
+    api.onState(function (s) { if (s.h) { h.set(s.h); paint(); } if (s.h || s.who) wc.set(s.who || 'auto'); });
+    api.keeps(function () { return seen.map(function (v, k) { return v ? k : -1; }).filter(function (k) { return k >= 0; }); }, function (v) { seen = []; v.forEach(function (k) { seen[k] = 1; }); last = cell(h.value); });
+
+    function up(x) { return Math.log(x / LOW) / Math.log(HIGH / LOW); }                  /* 0 at the foot of the ruler of heights, 1 at its top */
+    function cell(x) { return K.clamp(Math.floor(up(x) * CELLS), 0, CELLS - 1); }
+    function paint() { var c = cell(h.value), k; for (k = Math.min(c, last); k <= Math.max(c, last); k++) seen[k] = 1; last = c; }
+    function turned(n, x) { return L.DIST[n](x) / L.SAT.I / 2 * WAIT * WAIT / D; }       /* degrees in ten minutes, from rest */
+    function first(x) { return Object.keys(N).reduce(function (a, b) { return L.DIST[b](x) > L.DIST[a](x) ? b : a; }); }
+    function col(n) { return C[N[n][2]]; }
+    function deg(v) { return v >= 720 ? K.fmt(v / 360, 0) + ' סיבובים' : v >= 9.95 ? K.fmt(v, 0) + '°' : v >= 0.095 ? K.fmt(Math.round(v * 10) / 10, Math.abs(v - Math.round(v)) < 0.05 ? 0 : 1) + '°' : v >= 0.005 ? K.fmt(v, 2) + '°' : 'כמעט אפס'; }
+    function box() { return L.split(cv, 0.6, 0.6, 0, 132); }
+    function ruler(A) { return { x: A.x + 24, y0: A.y + A.h - 22, y1: A.y + 24 }; }
+    function yOf(A, x) { var r = ruler(A); return r.y0 + (r.y1 - r.y0) * up(x); }
+
+    /* the edge of the Earth stays at one place under the satellite: the higher it is, the more we look down on both, until the whole ball is seen */
+    function cam(A, x) { return S.orbitCam({ x: A.x, y: A.y, w: A.w, h: A.h, yaw: 48, pitch: Math.acos(6371 / (6371 + x)) / D - 9, dist: 6.6, at: [0, 0, 0.1], fov: 38, near: 0.2, far: 900, shift: [0.05, -0.12] }); }
+
+    /* where a line from the point o along d meets the satellite that is turned by q: its distance, or null */
+    function hit(o, d, q) {
+      var b = S.back(q), p = S.apply(b, o), v = S.apply(b, d), lo = 0, hi = 99, best = null, w = S.turn(Y, 31), a = S.apply(w, p), e = S.apply(w, v), k;
+      [0.5, 0.5, 0.6].forEach(function (s, i) { var u = (-s - p[i]) / (v[i] || 1e-9), z = (s - p[i]) / (v[i] || 1e-9); lo = Math.max(lo, Math.min(u, z)); hi = Math.min(hi, Math.max(u, z)); });
+      if (lo < hi) best = lo; k = -a[2] / (e[2] || 1e-9);
+      if (k > 0 && Math.abs(a[0] + e[0] * k) < 0.4 && Math.abs(Math.abs(a[1] + e[1] * k) - 1.37) < 0.62 && (best == null || k < best)) best = k; return best;
+    }
+    /* a stream of n short strokes that come along d and end on what they meet */
+    function stream(ctx, c, q, d, n, color, long, speed, power) {
+      var a = S.unit(S.cross(d, Math.abs(d[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1])), b = S.cross(d, a), i;
+      for (i = 0; i < n; i++) {
+        var o = S.add(S.add(S.scale(d, -5), a, (L.rnd(i, 1) - 0.5) * 4.6), b, (L.rnd(i, 2) - 0.5) * 2.7), end = hit(o, d, q), s = ((t * speed + L.rnd(i, 3)) % 1) * 9.5, e = end == null ? 9.5 : end, x = Math.min(s, e), y = Math.max(0, s - long);
+        if (y < e) { ctx.globalAlpha = Math.min(1, 1.2 * x, end == null ? (9.5 - x) * 0.8 : 1) * 0.85 * power; S.path(ctx, c, [S.add(o, d, y), S.add(o, d, x)], color, 1.8); }
+        if (end != null && s > e && s < e + 1.6) { ctx.globalAlpha = (1 - (s - e) / 1.6) * power; var p = c.at(S.add(o, d, e)); K.dot(ctx, p[0], p[1], 2.6, color); }
+      }
+      ctx.globalAlpha = 1;
+    }
+    var B = S.unit([0.5, 0, 0.87]), B1 = [0.87, 0, -0.5];                                /* the magnetic field of the Earth where we are, and a direction across it */
+    function field(ctx, c, front, power) {
+      [[-2.1, -1.1], [-1, 0.9], [0, -1.2], [1, 0.9], [2.1, -1.1]].forEach(function (l) {
+        if (front !== l[1] > 0) return; var pts = [], k; for (k = -14; k <= 14; k++) pts.push(S.add(S.add([0, l[1], 0], B1, l[0] + 0.012 * k * k), B, k * 0.4));
+        ctx.globalAlpha = (front ? 0.6 : 0.9) * power; S.path(ctx, c, pts, C.d, 1.8); ctx.globalAlpha = 1;
+      });
+    }
+    function needle(ctx, c, q, power) {
+      var m = S.apply(q, [-0.87, 0, 0.5]), a = c.at(S.scale(m, 0.82)), b = c.at(S.scale(m, -0.82)), o = c.at([0, 0, 0]), f = Math.atan2(a[1] - b[1], a[0] - b[0]) + Math.PI / 2, w = Math.max(3.5, c.px([0, 0, 0], 0.09));
+      ctx.save(); ctx.globalAlpha = power; L.ring3(ctx, c, [0, 0, 0], Y, 0.9, 0, 360, 'rgba(238,242,248,0.85)', 1.6); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(5,9,18,0.85)'; [[a, C.d], [b, '#eef2f8']].forEach(function (e) { ctx.fillStyle = e[1]; ctx.beginPath(); ctx.moveTo(e[0][0], e[0][1]); ctx.lineTo(o[0] + w * Math.cos(f), o[1] + w * Math.sin(f)); ctx.lineTo(o[0] - w * Math.cos(f), o[1] - w * Math.sin(f)); ctx.closePath(); ctx.fill(); ctx.stroke(); }); ctx.restore();
+    }
+
+    /* the near end is pulled a little more than the far one: two arrows beside the body */
+    function pull(ctx, c, A, power) {
+      ctx.globalAlpha = power; [[-0.62, 0.42, 'נמשך פחות'], [0.42, 1.15, 'נמשך יותר']].forEach(function (a) {
+        var p = S.add([0, 0, a[0]], c.r, -0.86), e = S.arrow(ctx, c, p, S.add(p, [0, 0, a[1]]), C.e, 3.5), o = c.at(p); if (o && o[0] - 26 - L.wide(ctx, a[2], K.SMALL) > A.x + 58) L.pill(ctx, a[2], o[0] - 10, (o[1] + e[1]) / 2 + (a[0] < 0 ? -10 : 6), C.e, { align: 'right', h: 20, 'in': A });
+      }); ctx.globalAlpha = 1;
+    }
+
+    S.onPhotos(function () { api.redraw(); });
+    var grab = api.grab(cv, [{ r: 24, at: function () { var A = box()[0]; return [ruler(A).x, yOf(A, h.value)]; }, set: function (x, y) { var r = ruler(box()[0]); h.set(LOW * Math.pow(HIGH / LOW, K.clamp((y - r.y0) / (r.y1 - r.y0), 0, 1))); paint(); } }], { hint: 'גררו את הגובה' });
+    api.drag(cv, { tap: true, start: function (x, y) { var G = box()[1]; if (!rows || x < G.x || y < rows.y - rows.s / 2) return false; var i = Math.floor((y - rows.y) / rows.s + 0.5), n = rows.list[i]; if (n) { wc.set(who === n ? 'auto' : n); api.redraw(); } return false; } });
+    L.alive(api, function (dt) {
+      var far = Math.log(h.value / now), go = false; if (L.STILL) return false;
+      if (Math.abs(far) > 0.002) { now *= Math.exp(far * (1 - Math.exp(-dt / 0.28))); go = true; } else if (now !== h.value) { now = h.value; go = true; }
+      if (rows) rows.list.forEach(function (n, i) { var d = i - row[n]; if (Math.abs(d) > 0.004) { row[n] += d * (1 - Math.exp(-dt / 0.16)); go = true; } else row[n] = i; });
+      var n = who === 'auto' ? first(now) : who; Object.keys(N).forEach(function (k) { var v = lit[k] || 0, to = k === n ? 1 : 0; if (v !== to) { lit[k] = v < to ? Math.min(1, v + dt / 0.3) : Math.max(0, v - dt / 0.3); go = true; } });
+      if (lit.air || lit.sun) { t += dt; go = true; } return go;
     });
-    /* most of the magnetic push changes its direction along the orbit; about a fifth of it, and all the rest, pile up */
-    function day() { return (L.DIST.air(h.value) + L.DIST.grav(h.value) + L.DIST.sun() + L.DIST.mag(h.value) * 0.08) * 86400; }
+    api.onDraw(function () {
+      var ctx = cv.ctx, G = box(), A = G[0], R = G[1], x = L.STILL ? now = h.value : now, c = cam(A, x), n = who === 'auto' ? first(x) : who, th = 0, all = 0, q, k, thick = K.clamp(Math.log(L.DIST.air(x) / 1.2e-9) / Math.log(1.1e-2 / 1.2e-9), 0, 1);
+      if (L.STILL) { lit = {}; lit[n] = 1; } Object.keys(N).forEach(function (k) { var v = L.ease(lit[k] || 0); th += v * turned(k, x); all += v; }); th /= all || 1; q = S.turn(Y, th);
+      ctx.clearRect(0, 0, cv.w, cv.h); if (S.hasGL() && !S.ready) ctx.canvas.waits = true;
+      L.keep(ctx, 'earth', A, [Math.round(up(x) * 2000), S.ready], function (p) {
+        L.rect(p, A.x, A.y, A.w, A.h, '#04070d'); S.stars(p, c, { a: 0.75 }); S.draw(p, { cam: Object.assign({}, c, { o: Object.assign({}, c.o, { near: 1 }) }), items: S.move([S.earthUnder(2, 4, 20, x)], c.eye), sun: SUN, shadow: 0, amb: 0.06, cover: 0.7 });
+      }, 'map');
+      ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip();
+      if (lit.mag) field(ctx, c, false, lit.mag);
+      /* where the camera was aimed, and where it looks after ten minutes */
+      function sight(d, color, w, dash) { S.path(ctx, c, [1.02, 1.5, 2.2, 3.2, 5, 9, 20, 60, 400].map(function (l) { return S.scale(d, l); }), color, w, dash); }
+      var to = S.apply(q, [0, 0, 1]); sight([0, 0, 1], 'rgba(255,255,255,0.55)', 1.4, [5, 5]);
+      L.keep(ctx, 'sat', A, [Math.round(up(x) * 2000), th.toFixed(2), S.ready], function (p) { S.draw(p, { cam: c, items: S.move(S.sat({ wing: -31 }), [0, 0, 0], q), sun: SUN, shine: 0.5, amb: 0.2, shadow: 2.4 }); });
+      if (!lit.grav) sight(to, col(n), 2.4);
+      if (lit.mag) { field(ctx, c, true, lit.mag); needle(ctx, c, q, lit.mag); }
+      if (lit.air) stream(ctx, c, q, [-1, 0, 0], Math.round(70 * Math.pow(thick, 1.2)), C.a, 0.9, 0.5, lit.air);
+      if (lit.sun) stream(ctx, c, q, S.scale(SUN, -1), 60, C.you, 0.9, 0.28, lit.sun);
+      if (lit.grav) pull(ctx, c, A, lit.grav);
+      /* the turn itself */
+      var arc = [], full = Math.min(th, 1080); if (th > 1.5) { for (k = 0; k <= 90; k++) { var f = full * k / 90 * D, r = 1.62 + 0.13 * full * k / 90 / 360; arc.push([r * Math.sin(f), 0, r * Math.cos(f)]); } S.path(ctx, c, arc, col(n), 2.4); }
+      ctx.restore();
+      var mid = Math.min(th, 300) / 2 * D, p0 = c.at([0, 0, 1]), tip = p0, l; if (th > 15) tip = c.at([2.15 * Math.sin(mid), 0, 2.15 * Math.cos(mid)]); else for (l = 1.2; l < 40 && Math.hypot(tip[0] - p0[0], tip[1] - p0[1]) < Math.min(48, A.h * 0.24); l *= 1.12) tip = c.at(S.scale(to, l));
+      L.pill(ctx, deg(th) + ' בעשר דקות', tip[0] + 10, tip[1], col(n), { align: 'left', 'in': { x: A.x + 54, y: A.y, w: A.w - 54, h: A.h }, font: K.LABEL, h: 26 });
+      /* the ruler of heights: a stretch where the satellite has been takes the colour of what is strongest there */
+      var u = ruler(A), dy = (u.y1 - u.y0) / CELLS, yh = yOf(A, x); L.round(ctx, u.x - 3, u.y1, 6, u.y0 - u.y1, 3, 'rgba(255,255,255,0.2)');
+      for (k = 0; k < CELLS; k++) if (seen[k]) L.rect(ctx, u.x - 3, u.y0 + dy * (k + 1), 6, -dy + 0.5, col(first(LOW * Math.pow(HIGH / LOW, (k + 0.5) / CELLS))));
+      [200, 700, 2000, 10000, 36000].forEach(function (v) { var y = yOf(A, v); if (Math.abs(y - yh) < 19) return; K.text(ctx, K.fmt(v), u.x + 9, y, 'rgba(232,238,248,0.72)', K.NUMS, 'left'); });
+      L.pill(ctx, K.fmt(x < 1000 ? Math.round(x / 10) * 10 : Math.round(x / 100) * 100) + ' ק"מ', u.x + 16, yh, C.text, { align: 'left', 'in': A }); K.dot(ctx, u.x, yh, 6.5, C.text); grab.paint(ctx, C.text);
+
+      /* the four, the strongest on top */
+      var list = Object.keys(N).sort(function (a, b) { return L.DIST[b](x) - L.DIST[a](x); }), top = turned(list[0], x), low = R.h < 190, s = Math.min(R.h > 380 ? 58 : 44, (R.h - (low ? 30 : 44)) / 4), m = R.w > 260 ? 16 : 10, x0 = R.x + m, w = R.w - 2 * m, y0 = R.y + (R.h - 4 * s - 14) / 2 + 30;
+      rows = { list: list, y: y0, s: s }; list.forEach(function (v, i) { if (row[v] == null || L.STILL) row[v] = i; });
+      K.text(ctx, 'כמה כל אחד מסובב בעשר דקות', x0 + w, y0 - 24, C.muted, K.SMALL, 'right', true); if (w > 290) K.text(ctx, 'בצילום מותר ' + ALLOWED + '°', x0, y0 - 24, C.ok, K.SMALL, 'left', true);
+      list.slice().reverse().forEach(function (v) {
+        var y = y0 + row[v] * s, on = v === n, d = turned(v, x), W = w * K.clamp(d / top, 0, 1), free = 1; list.some(function (o) { if (o === v) return true; free = Math.min(free, Math.abs(row[o] - row[v]) / 0.8); return false; }); ctx.globalAlpha = Math.max(0.1, free);      /* two rows that change places: the one that goes down is pale while they cross */
+        K.text(ctx, N[v][w < 190 ? 1 : 0], x0 + w, y, on ? C.text : C.muted, on ? K.LABEL : K.SMALL, 'right', true); K.text(ctx, deg(d), x0, y, on ? col(v) : C.muted, on ? K.LABEL : K.SMALL, 'left', true);
+        L.round(ctx, x0, y + 11, w, 6, 3, 'rgba(255,255,255,0.1)'); if (W > 0.7) { W = Math.max(6, W); L.round(ctx, x0 + w - W, y + 11, W, 6, 3, col(v)); }
+      }); ctx.globalAlpha = 1;
+      var H = h.value, e = who === 'auto' ? first(H) : who, T = L.DIST[e](H) * 1e6;
+      say('בגובה ' + K.fmt(H) + ' ק"מ ' + (e === first(H) ? '<b>' + N[e][0] + '</b> ' + N[e][3] : '<b>' + N[e][0] + '</b>') + ': ' + (T < 0.005 ? 'כמעט אפס.' : L.num(T) + ' מיליוניות ניוטון-מטר. בעשר דקות ' + N[e][4] + ' מסובב' + (e === 'mag' ? 'ת' : '') + ' את הלוויין <b>' + deg(turned(e, H)) + '</b>. בצילום מותר ' + ALLOWED + '°.'));
+    });
   });
 })();
