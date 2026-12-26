@@ -3,6 +3,7 @@
    on a tab that still ran the code of before). The app (maslul/app.js, FRESH) compares the build id of its page
    (<meta name="campus-build">, written by tools/build_web.sh) with the site's, and loads the page again on the next
    change of screen that lands on a regular screen, never in the middle of a lesson, an exam or a practice session.
+   And a script that comes later (a topic, the management) from a newer build than the page asks for the new page first.
 
      node tools/e2e_fresh.mjs        (run tools/build_web.sh first; reads dist/)
 
@@ -90,6 +91,43 @@ console.log('2. a newer version: loads on the next regular screen, never in the 
   ok(!(await same(T.page)) && new URL(T.page.url()).hash === '#/', 'on the screen that was asked for (' + T.page.url() + ')');
   ok(T.errors.length === 0, 'no script error ' + T.errors.join(' | '));
   await T.ctx.close();
+}
+
+console.log('3. a page of an older build, and a screen whose script comes from the new one (tools/same_build.js)');
+/* the tab opened before the deploy: its page has another id. The page that loads again is the new one, or with "stays" the older one again (a cache on the way) */
+async function older(path, stays) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' }); let loads = 0;
+  await ctx.addInitScript(([key]) => {
+    try {
+      localStorage.setItem('campus-acct', JSON.stringify({ n: 'רון', r: true })); localStorage.setItem(key, JSON.stringify({ user: { email: 'someone@example.com' } }));
+      new MutationObserver(() => { if (/לא נטען/.test(document.body && document.body.innerText)) sessionStorage.setItem('e2e-said', '1'); }).observe(document, { childList: true, subtree: true });
+    } catch (e) { /* about:blank */ }
+  }, [TOKEN_KEY]);
+  await ctx.route('**/admin/vendor/supabase.js', (r) => r.abort());
+  await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  await ctx.route(/\/maslul\/$/, (r) => { r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: loads++ && !stays ? page0 : page0.replace('content="' + id + '"', 'content="older1"') }); });
+  const page = await ctx.newPage();
+  await page.goto(BASE + '/maslul/' + path, { waitUntil: 'load' });
+  return { ctx, page, loads: () => loads, said: () => page.evaluate(() => sessionStorage.getItem('e2e-said')) };
+}
+const topic = (page) => page.waitForFunction(() => { const e = document.querySelector('.les-page .les-in'); return !!e && e.innerText.trim().length > 10; }, null, { timeout: 10000 }).then(() => true, () => false);
+{
+  const T = await older('#/'); await drawn(T.page); await T.page.waitForTimeout(1500);
+  ok(T.loads() === 1, 'on the home nothing loads again, although a topic was fetched ahead');
+  await T.page.evaluate(() => { location.hash = '#/lesson/ap01/L1'; }); await T.page.waitForFunction((n) => document.querySelector('meta[name="campus-build"]').content === n, id, { timeout: 8000 }).catch(() => {});
+  ok(T.loads() === 2 && new URL(T.page.url()).hash === '#/lesson/ap01/L1', 'on the way into a topic the new page comes, at the address of the topic (' + T.loads() + ', ' + T.page.url() + ')');
+  ok(await topic(T.page), 'and the topic opens'); await T.page.waitForTimeout(600);
+  ok(T.loads() === 2 && !(await T.said()), 'once, and nothing says on the way that the chapter did not come'); await T.ctx.close();
+}
+{
+  const T = await older('#/lesson/ap01/L1', true);
+  ok(await topic(T.page), 'a page that is still older after that: the topic opens all the same'); await T.page.waitForTimeout(600);
+  ok(T.loads() === 2, 'and it was asked for again only once (' + T.loads() + ')'); await T.ctx.close();
+}
+{
+  const T = await older('#/me'); await T.page.waitForFunction((n) => document.querySelector('meta[name="campus-build"]').content === n, id, { timeout: 8000 }).catch(() => {});
+  await drawn(T.page); await T.page.waitForTimeout(600);
+  ok(T.loads() === 2 && !(await T.said()), 'any other screen with a script of its own does the same (' + T.loads() + ')'); await T.ctx.close();
 }
 
 await browser.close(); server.close();

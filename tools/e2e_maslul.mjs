@@ -50,7 +50,10 @@
         page of its simulations is asked for, and the line that says it is loading does not move
     13. a browser of before 2023, which does not mix colours: old.js works every one of them out, and the screen is the same
     14. on paper: a topic, its concept map and the glossary print whole, dark on white, the same text from every way of reading, and a
-        week of the schedule on one page */
+        week of the schedule on one page
+    15. a contrast theme of Windows: what is said by a ground alone (picked, on, done) is still seen
+    16. a tab that stays open: overnight, while the same person learns on another device, and while the staff open the attendance or
+        an exam. It says what a page opened right now says, and nothing moves under the hand */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { readFile, readdir, stat, mkdir } from 'node:fs/promises';
@@ -128,12 +131,13 @@ function partway({ cards = 'due', today = false, extra = {}, last = 2 / 24 } = {
 }
 
 /* the stand-in for assets/campus-auth.js: who is signed in (note = the account note), att: what my_attendance answers,
-   more: what the attendance calls answer (check: the answer of check_in, after: my_attendance once marked, fail: a call that fails)
+   more: what the attendance calls answer (check: the answer of check_in, after: my_attendance once marked, fail: a call that fails),
+   what any other call answers (say: {its name: the answer}, kept in window.__say, where a test can change it)
    and what the account answers (me: the details of the account; signOut leaves window.__out);
    every call is kept in window.__rpc */
 function standIn([note, att, more]) {
   more = more || {};
-  window.__rpc = [];
+  window.__rpc = []; window.__say = more.say;
   var now = function () { return window.__att !== undefined ? window.__att : att; };
   window.CampusAuth = {
     wanted: function () { return !!note; },
@@ -143,6 +147,7 @@ function standIn([note, att, more]) {
     signOut: function () { window.__out = 1; },
     rpc: function (fn, args) {
       window.__rpc.push([fn, args || null]);
+      if (window.__say && fn in window.__say) return Promise.resolve(window.__say[fn]);
       if (more.fail === fn) { var x = new Error('network'); x.text = 'אין חיבור לשרת. כדאי לבדוק את הרשת ולנסות שוב.'; return Promise.reject(x); }
       if (fn === 'my_attendance') return Promise.resolve(now());
       if (fn === 'check_in') { var r = more.check || { result: 'marked', status: 'present' }; if (r.result === 'marked' && more.after) window.__att = more.after; return Promise.resolve(r); }
@@ -3568,6 +3573,129 @@ if (on('15', 'a contrast theme of Windows')) {
     check(name + 'the line of a slider is seen', line.every((n) => n > 1), J(line));
     check(name + 'a drawing: no errors', !v.errors.length, v.errors.join(' | ')); await v.ctx.close();
   }
+}
+
+/* ---------- 16. a tab that stays open ---------- */
+if (on('16', 'a tab that stays open')) {
+  /* The campus stays open overnight, and while the same person learns on another device. Whoever looks at it again sees what a page
+     that is opened right now says. A screen in use does not move under the hand, and the in-person system follows the clock by itself. */
+  const J = JSON.stringify, MORN = new Date(NOW.getTime() + 21.8 * 36e5), later = (min) => new Date(NOW.getTime() + min * 6e4);      /* 08:08 the next day */
+  /* the clock of the screens looks at the time a moment after every whole minute: here it looks when the test says so */
+  const byHand = () => { const real = window.setTimeout; window.setTimeout = (f, ms, ...a) => ms > 6e4 && ms < 64e3 ? (window.__minute = f, 0) : real(f, ms, ...a); };
+  const minute = (p) => p.evaluate(() => window.__minute());
+  const front = (p) => p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  /* what a screen says, with the name of the tab, and without what is only said aloud */
+  const says = async (p) => await p.title() + ' ' + norm(await p.evaluate(() => {
+    const live = [...document.querySelectorAll('#app .sr[aria-live]')], kept = live.map((e) => e.textContent);
+    live.forEach((e) => { e.textContent = ''; });
+    const t = document.getElementById('app').innerText;
+    live.forEach((e, i) => { e.textContent = kept[i]; });
+    return t;
+  }));
+  const until = (p, re) => p.waitForFunction(([s, f]) => new RegExp(s, f).test(document.title + ' ' + document.getElementById('app').innerText.replace(/[\u2060\u2068\u2069]/g, '').replace(/\s+/g, ' ')), [re.source, re.flags], { timeout: 6000 }).then(() => true, () => false);
+
+  /* today's practice is behind, and twelve questions wait from tomorrow */
+  const due = {}; CARDS.filter((c) => c.ch === ch1.id).forEach((c, i) => { due[c.id] = { S: 3, D: 5, last: NOW.getTime() - 2 * DAY, due: NOW.getTime() + (i < 12 ? 14 : 200) * 36e5, reps: 1, lapses: 0, g: 3, topic: ch1.id }; });
+  const night = partway({ cards: 'none', today: true, extra: due });
+  const a = await open('/maslul/#/', { store: { 'etz7-state:solo': night } }), p = a.page;
+  for (const [h, was, is] of [['#/', /אין שאלות להיום/, /^\(1\) .*12 שאלות/], ['#/practice', /אין שאלות שמחכות היום/, /^\(1\) .*שאלות מחכות להיום/], ['#/me', /נשאר בזיכרון/, /^\(1\) .*נשאר בזיכרון/]]) {
+    await p.clock.setFixedTime(NOW); await p.goto(BASE + '/maslul/' + h); await p.waitForTimeout(1000);
+    const before = await says(p);
+    await p.clock.setFixedTime(MORN); await front(p);
+    const ok = await until(p, is), after = await says(p); let anew = '';
+    await p.reload(); await until(p, is);
+    for (let k = 0; k < 20 && (anew = await says(p)) !== after; k++) await p.waitForTimeout(150);      /* what comes a moment later: the names of the stars */
+    check('left open overnight, ' + h + ': in the morning it says what a page opened now says', was.test(before) && ok && after === anew, J([before, after, anew].map((t) => t.slice(0, 400))));
+  }
+  /* the hand is there: nothing moves under it, and it changes once the hand is gone */
+  await p.addInitScript(byHand);
+  await p.clock.setFixedTime(NOW); await p.goto(BASE + '/maslul/#/'); await p.reload(); await p.waitForSelector('#app:not([aria-busy]) .day', { timeout: 15000 });
+  await p.focus('#main a.btn'); await p.clock.setFixedTime(MORN); await p.keyboard.press('Shift');
+  await minute(p); await p.waitForTimeout(200);
+  const held = norm(await text(p, '#main .day')), on1 = await p.evaluate(() => document.activeElement.textContent.trim());
+  await p.clock.setFixedTime(new Date(MORN.getTime() + 40e3)); await minute(p);
+  check('a new day while the screen is in use: nothing moves under the hand, and once it rests the screen says today', /אין שאלות להיום/.test(held) && await until(p, /יומי \d+ שאלות/), held + ' / ' + await text(p, '#main .day'));
+  check('what the keyboard stood on stays under it', !!on1 && await p.evaluate(() => document.activeElement.textContent.trim()) === on1, on1);
+  check('a tab left open: no errors', a.errors.length === 0, a.errors.join(' | '));
+  await a.ctx.close();
+
+  /* two screens of the in-person system read their questions before they are written, and what stands there stays until then: the page
+     does not move, a row that is open stays open, the keyboard stays where it was, and no line of loading comes in between */
+  for (const [h, row, store, was, is] of [['#/sys/practice', '.fold summary', rvRec({ days: { [T]: 1, [T - 1]: 1 } }), /סיימת להיום/, /שאלות מחכות להיום/], ['#/sys/me', '.mc-l li:first-child button', meRec(), /שעה ו-30 דקות השבוע/, /שעה ו-15 דקות השבוע/]]) {
+    const s = await open('/maslul/' + h, { note: COHORT, cal: calendar(), att: HERE, store, width: 390, height: 640 }), q = s.page;
+    const stands = () => q.evaluate(() => [Math.round(scrollY), [...document.querySelectorAll('#main [open]>summary b,#main [aria-expanded="true"] b')].map((e) => e.textContent), document.activeElement.querySelector('b')?.textContent, document.activeElement.matches(':focus-visible')]);
+    await q.waitForSelector(row); await q.focus(row); await q.keyboard.press('Enter'); await q.evaluate(() => scrollTo(0, 240));
+    const at = J(await stands()), night = await until(q, was);
+    await q.evaluate(() => { window.__load = 0; new MutationObserver(() => { window.__load += document.querySelectorAll('.app-load').length; }).observe(document.getElementById('app'), { childList: true }); });
+    await q.clock.setFixedTime(MORN); await front(q);
+    check('left open overnight, ' + h + ': it says today, and nothing on it moved, closed or lost the keyboard', night && await until(q, is) && J(await stands()) === at && await q.evaluate(() => window.__load === 0) && !s.errors.length, [at, J(await stands()), s.errors.join(' | ')].join(' / '));
+    await s.ctx.close();
+  }
+
+  /* two topics are learnt on another device: they arrive from the account a moment after this one is opened (campus:synced) */
+  const more = JSON.parse(partway()), nextUp = ch2.lessons[4];
+  for (const l of ch2.lessons.slice(2, 4)) more.topics[ch2.id].lessons[l.id] = { done: ago(0.01) };
+  const synced = (q) => q.evaluate((st) => { localStorage.setItem('etz7-state:solo', st); document.dispatchEvent(new CustomEvent('campus:synced')); }, J(more));
+  const b = await open('/maslul/#/', { store: { 'etz7-state:solo': partway() } }), bp = b.page;
+  await bp.evaluate(() => { document.querySelector('#bg img').kept = 1; });
+  await synced(bp);
+  check('two topics were learnt on another device: the home goes on from there, over the same photograph', await until(bp, new RegExp(nextUp.n)) && await bp.evaluate(() => document.querySelector('#bg img').kept === 1), await text(bp, '#main h1'));
+  await bp.evaluate((st) => localStorage.setItem('etz7-state:solo', st), partway());
+  await bp.goto(BASE + '/maslul/' + lessonHash(ch2, ch2.lessons[2]));
+  await bp.waitForSelector('.les-page .les-p', { timeout: 15000 });
+  await bp.evaluate(() => { document.querySelector('.les-page').kept = 1; });
+  await synced(bp); await front(bp); await bp.waitForTimeout(400);
+  check('a topic in the middle is left alone', await bp.evaluate(() => !!document.querySelector('.les-page') && document.querySelector('.les-page').kept === 1));
+  check('another device: no errors', b.errors.length === 0, b.errors.join(' | '));
+  await b.ctx.close();
+
+  /* the in-person system: what is on now moves on by itself, and so does what the staff open */
+  const wait = { grading: { unit_exam: 'server' }, exams: [{ assessment: 'apollo-02', kind: 'unit_exam', state: 'scheduled', opens_at: later(40).toISOString(), closes_at: later(140).toISOString(), items: 20, minutes: 30, pass_mark: 0.7 }] };
+  const opened = { ...wait, exams: [{ ...wait.exams[0], state: 'open' }] };
+  const c = await open('/maslul/#/sys', { note: COHORT, cal: calendar(), att: { ...HERE, state: 'before' }, more: { say: { grading_mode: wait.grading, my_exams: wait } }, store: { 'etz7-state:solo': partway() } }), cp = c.page;
+  await cp.addInitScript(byHand); await cp.reload(); await until(cp, /עכשיו, עד 11:30/);
+  await cp.evaluate(() => { document.querySelector('#main').kept = 1; });
+  await cp.evaluate(([o, at]) => { window.__say.my_exams = o; window.__att = at; }, [opened, HERE]);
+  await cp.clock.setFixedTime(later(71)); await minute(cp);
+  check('11:31 in the in-person system: the next session is on now, the attendance can be marked and the exam is open, on the same screen',
+    await until(cp, /עכשיו, עד (?!11:30)/) && await until(cp, /מבחן התרגול של פרק 2 פתוח/) && await until(cp, /לסמן/) && await cp.evaluate(() => document.querySelector('#main').kept === 1), (await says(cp)).slice(0, 300));
+  await cp.clock.setFixedTime(MORN); await front(cp);
+  check('and the next morning it is the first session of the new day', await until(cp, /עכשיו, עד 08:15/), (await says(cp)).slice(0, 300));
+  check('the in-person system: no errors', c.errors.length === 0, c.errors.join(' | '));
+  await c.ctx.close();
+
+  /* its schedule on a phone shows one day: in the morning it is today, and a day that was picked stays as long as it is still today */
+  const d = await open('/maslul/#/sys/schedule', { note: COHORT, cal: calendar(), att: HERE, width: 390 }), dp = d.page, picked = () => dp.getAttribute('.sc-days [aria-pressed="true"]', 'data-v');
+  await dp.waitForSelector('.sc-days [aria-pressed="true"]', { timeout: 8000 });
+  await dp.click('.sc-days [data-v="2026-12-16"]'); await front(dp); await dp.waitForTimeout(400);
+  const same = await picked();
+  await dp.clock.setFixedTime(MORN); await front(dp);
+  await dp.waitForFunction(() => document.querySelector('.sc-days [aria-pressed="true"]')?.getAttribute('data-v') === '2026-12-15', null, { timeout: 5000 }).catch(() => {});
+  check('the schedule on a phone: a day that was picked stays, and the next morning it opens on today', same === '2026-12-16' && await picked() === '2026-12-15', J([same, await picked()]));
+  await d.ctx.close();
+
+  /* the check-in opens while the trainee looks at it */
+  const e = await open('/maslul/#/sys/checkin', { note: COHORT, att: { ...HERE, state: 'before' } }), ep = e.page;
+  await ep.addInitScript(byHand); await ep.reload(); await until(ep, /הסימון נפתח ב-07:30/);
+  await ep.focus('.ci-hist summary');
+  await ep.evaluate((at) => { window.__att = at; }, HERE);
+  await minute(ep); await ep.waitForTimeout(200);
+  const early = await ep.locator('[data-ci="here"]').count();
+  await ep.clock.setFixedTime(later(1.2)); await minute(ep);
+  await ep.waitForSelector('[data-ci="here"]', { timeout: 6000 }).catch(() => {});
+  check('the check-in opened: "אני כאן" is there by itself, it is said aloud, and the focus stays where it was', !early && await ep.locator('[data-ci="here"]').count() === 1 && /מסמנים נוכחות/.test(await ep.evaluate(() => document.getElementById('ciNews').textContent)) && await ep.evaluate(() => document.activeElement.matches('.ci-hist summary')),
+    J([early, await ep.evaluate(() => [document.getElementById('ciNews').textContent, document.activeElement.outerHTML.slice(0, 90)])]));
+  await e.ctx.close();
+
+  /* an exam that opens at an hour: whoever waits on its screen sees it open */
+  const x = await open('/maslul/#/sys/exam/ap02', { note: COHORT, more: { say: { grading_mode: wait.grading, my_exams: wait } }, store: { 'etz7-state:solo': partway() } }), xp = x.page;
+  await xp.addInitScript(byHand); await xp.reload();
+  const shut = await until(xp, /ייפתח/) && !(await xp.locator('[data-go]').count());
+  await xp.evaluate((o) => { window.__say.my_exams = o; }, opened);
+  await xp.clock.setFixedTime(later(41)); await minute(xp);
+  check('an exam that opens at an hour: its button comes by itself to whoever waits on its screen', shut && await until(xp, /להתחיל/) && await xp.locator('[data-go]').count() === 1, (await says(xp)).slice(0, 200));
+  check('the check-in and the exam: no errors', e.errors.length + x.errors.length === 0, e.errors.concat(x.errors).join(' | '));
+  await x.ctx.close();
 }
 
 await browser.close();

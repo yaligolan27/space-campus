@@ -104,6 +104,7 @@
   function round(forcePull) {
     if (stopped) return Promise.resolve();
     if (busy) return busy;
+    var added = 0;                                         /* how much another device had added to the account since the last round */
     busy = A.session().then(function (s) {
       if (!s || !s.user) { stopped = true; return; }
       uid = s.user.id;
@@ -120,6 +121,7 @@
       summarize();
       var wantPull = forcePull || first || switched || Date.now() - (m.pull || 0) > PULL_EVERY;
       return (wantPull ? pull(m, first, switched) : Promise.resolve(0)).then(function (restored) {
+        if (!first && !switched) added = restored;
         return push(m).then(function () {
           saveMeta(m);
           if (switched || (restored && first)) {
@@ -145,7 +147,10 @@
          error log (once per page): otherwise nobody learns that progress is not being kept. Only the error text is sent. */
       var normal = !msg || /permission denied|not active|row-level security|Failed to fetch|NetworkError|Load failed|auth_lib|aborted/i.test(msg);
       if (!normal && window.CampusErrors) window.CampusErrors.report('sync: ' + msg.slice(0, 300), { source: 'sync', level: /state quota/.test(msg) ? 'warn' : 'error', context: { code: String((e && e.code) || '') } });
-    }).then(function () { busy = null; });
+    }).then(function () {
+      busy = null;
+      if (added && live()) document.dispatchEvent(new CustomEvent('campus:synced'));      /* the new screens decide by themselves when to show it */
+    });
     return busy;
   }
 
@@ -210,7 +215,8 @@
   function start() {
     round(false);
     setInterval(function () { if (document.visibilityState === 'visible') round(false); }, PUSH_EVERY);
-    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') round(false); });
+    /* who leaves sends what was learnt here, and who comes back gets what was learnt on another device meanwhile */
+    document.addEventListener('visibilitychange', function () { round(false); });
     window.addEventListener('pagehide', function () { round(false); });
   }
   if (document.readyState === 'complete') setTimeout(start, 600);

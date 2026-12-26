@@ -2703,7 +2703,7 @@ var App = (function () {
   function L(x) { return P + x; }                 /* the address of a screen of this system */
   function rest() { var x = location.hash; return x.indexOf(P) === 0 ? x.slice(P.length) : ''; }
   function here() { return !!root && root.isConnected && (P === '#' || location.hash === P0 || location.hash.indexOf(P) === 0); }
-  var S = { me: null, home: null, cohort: null, tab: 'today', seq: 0, homeAt: 0, data: {}, at: {}, q: '', fCmd: '', sort: 'name', day: null, to: null, uq: '', focus: '', more: false, ex: null };
+  var S = { me: null, home: null, cohort: null, tab: 'today', seq: 0, homeAt: 0, data: {}, at: {}, q: '', fCmd: '', sort: 'name', day: null, to: null, on: '', uq: '', focus: '', more: false, ex: null };
   var tabsEl = null, view = null, headP = null, headSel = null, VIEWS = {};
   var LS_COHORT = 'campus-staff-cohort', LS_EX = 'campus-staff-exams', SITE = (CFG && CFG.site) || D.root || '../../';
   var ROLE_T = { admin: 'הרשאה מלאה', lead: 'סגל בכיר, כל המחזור', commander: 'מפקד/ת אישי/ת, החניכים שלי' };
@@ -2753,11 +2753,14 @@ var App = (function () {
   function saveCohort() { try { localStorage.setItem(LS_COHORT, S.cohort); } catch (e) { /* private mode */ } }
   function cached(name, fn) { if (!S.data[name]) { S.at[name] = Date.now(); S.data[name] = fn().catch(function (e) { delete S.data[name]; throw e; }); } return S.data[name]; }
   function drop(re) { Object.keys(S.data).forEach(function (k) { if (re.test(k)) delete S.data[k]; }); }
+  /* the two weeks on the attendance screen end today, also when the day changes while the page is open, until the arrows choose others */
+  function till() { return S.to || S.home.today; }
+  function askAtt() { return A.rpc('staff_attendance', { p_cohort: S.cohort, p_from: App.addDays(till(), -13), p_to: till() }); }
   var load = {
     roster: function () { return cached('roster', function () { return A.rpc('staff_roster', { p_cohort: S.cohort }); }); },
     requests: function () { return cached('requests', function () { return A.rpc('staff_requests', { p_cohort: S.cohort }); }); },
     team: function () { return cached('team', function () { return A.rpc('staff_team', { p_cohort: S.cohort }); }); },
-    att: function () { return cached('att:' + S.to, function () { return A.rpc('staff_attendance', { p_cohort: S.cohort, p_from: App.addDays(S.to, -13), p_to: S.to }); }); },
+    att: function () { return cached('att:' + till(), askAtt); },
     settings: function () { return cached('settings', function () { return A.rpc('admin_settings'); }); },
     users: function () { return cached('users', function () { return A.rpc('admin_users'); }); },
     trainee: function (id) { return cached('t:' + id, function () { return A.rpc('staff_trainee', { p_enrollment: id }); }); },
@@ -2897,8 +2900,14 @@ var App = (function () {
     S.tab = r.tab; paintTabs(!soft);
     /* moving to another screen reads fresh data (what was read in the last few seconds is reused) */
     if (!soft) Object.keys(S.data).forEach(function (k) { if (Date.now() - (S.at[k] || 0) > 4000) delete S.data[k]; });
-    /* the counters on the tabs (waiting requests, waiting users) follow the database while moving between screens */
-    if (!soft && Date.now() - S.homeAt > 15000) { S.homeAt = Date.now(); A.rpc('staff_home').then(function (hm) { if (C()) { S.home = hm; if (C()) paintTabs(false); } }).catch(function () {}); }
+    /* the counters on the tabs (waiting requests, waiting users) and the state of the check-in follow the database while moving between screens */
+    if (!soft && Date.now() - S.homeAt > 15000) { S.homeAt = Date.now(); A.rpc('staff_home').then(function (hm) {
+      var was = JSON.stringify(S.home);
+      if (!C()) return;
+      S.home = hm; if (!C()) return;
+      if (FOLLOWS.test(S.tab) && !parse().id && !midway() && was !== JSON.stringify(hm)) return route(true);
+      paintTabs(false);
+    }).catch(function () {}); }
     if (!soft) App.clear(view).appendChild(h('p', { class: 'app-load' }, 'טוען…'));
     try { p = r.id ? traineeView(r.id) : r.aid ? examView(r.aid) : VIEWS[r.tab](); } catch (e) { p = Promise.reject(e); }
     return Promise.resolve(p).then(function (node) {
@@ -2914,29 +2923,31 @@ var App = (function () {
   }
   window.addEventListener('hashchange', function () { if (S.home && C() && here()) { route(); window.scrollTo(0, 0); } });
   /* coming back to the page after a while: show the current picture (not on screens that hold forms being edited) */
-  var hiddenAt = 0;
+  var hiddenAt = 0, FOLLOWS = /^(today|trainees|attendance|requests)$/;
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
-    if (S.home && C() && here() && hiddenAt && Date.now() - hiddenAt > 60000 && /^(today|trainees|attendance|requests)$/.test(S.tab) && !document.querySelector('dialog[open]')) again(ALL, true).catch(function () {});
+    if (S.home && C() && here() && hiddenAt && Date.now() - hiddenAt > 60000 && FOLLOWS.test(S.tab) && !document.querySelector('dialog[open]')) again(ALL, true).catch(function () {});
   });
-  /* join requests and check-ins arrive while the screen is open (the first morning of a course): what it shows is asked again
-     every half a minute, and drawn again only when it changed and nobody is in the middle of something here */
+  /* join requests and check-ins arrive while the screen is open (the first morning of a course), the check-in opens and closes by the
+     clock, and the day changes: what it shows is asked again every half a minute, and drawn again only when it changed and nobody is in
+     the middle of something here */
   var LIVE = {
     requests: ['requests', function () { return A.rpc('staff_requests', { p_cohort: S.cohort }); }],
     today: ['roster', function () { return A.rpc('staff_roster', { p_cohort: S.cohort }); }],
-    attendance: ['att:', function () { return A.rpc('staff_attendance', { p_cohort: S.cohort, p_from: App.addDays(S.to, -13), p_to: S.to }); }]
+    attendance: ['att:', askAtt]
   };
   document.addEventListener('change', function (e) { if (view && view.contains(e.target)) S.touched = true; });
+  function ringed(a) { try { return a.matches(':focus-visible'); } catch (e) { return true; } }      /* Safari knows the word from 15.4 */
   function midway() {
     var a = document.activeElement;
     return document.hidden || S.touched || !!document.querySelector('dialog[open]') ||
-      !!(a && view && view.contains(a) && (/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) || a.matches(':focus-visible')));
+      !!(a && view && view.contains(a) && (/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) || ringed(a)));
   }
   setInterval(function () {
-    var l = S.home && C() && here() && LIVE[S.tab], seq = S.seq, was = l && S.data[l[0] === 'att:' ? 'att:' + S.to : l[0]];
+    var l = S.home && C() && here() && LIVE[S.tab], seq = S.seq, was = l && S.data[l[0] === 'att:' ? 'att:' + till() : l[0]];
     if (!was || parse().id || midway()) return;
-    Promise.all([was, l[1]()]).then(function (r) {
-      if (seq === S.seq && here() && !midway() && JSON.stringify(r[0]) !== JSON.stringify(r[1])) return again(ALL, true);
+    Promise.all([was, l[1](), S.home, A.rpc('staff_home')]).then(function (r) {
+      if (seq === S.seq && here() && !midway() && (JSON.stringify(r[0]) !== JSON.stringify(r[1]) || JSON.stringify(r[2]) !== JSON.stringify(r[3]))) return again(ALL, true);
     }).catch(function () { /* the next round asks again */ });
   }, 30000);
 
@@ -3301,22 +3312,23 @@ var App = (function () {
 
   /* ================= נוכחות ================= */
   VIEWS.attendance = function () {
-    if (!S.to) S.to = S.home.today;
     return Promise.all([load.att(), senior() ? load.roster() : Promise.resolve(null)]).then(function (r) {
       var R = r[0], cmds = (r[1] && r[1].commanders) || [], c = C(), a = c.attendance, box = h('div'), today = R.today;
       var days = R.days || [];
+      /* a page that stayed open since yesterday opens on today: on the list of the day before, a mark would go to the wrong day */
+      if (S.on !== today) { S.on = today; S.day = null; if (till() !== today) { S.to = null; S.home.today = today; return VIEWS.attendance(); } }
       if (days.indexOf(S.day) < 0) S.day = days.indexOf(today) >= 0 ? today : (days[days.length - 1] || null);
       box.appendChild(h('p', { class: 'st-line' }, [chip(stateText(a), a.state === 'open' ? 'ok' : a.state === 'late' ? 'warn' : ''),
         a.on ? h('span', {}, 'חלון הסימון: ' + a.from + ' עד ' + a.until + (a.late_until ? ', איחור עד ' + a.late_until : '')) : h('span', {}, 'הסגל יכול לסמן ידנית גם כשהסימון העצמי כבוי.'),
         a.on && !a.area_set ? chip('אזור הבסיס עוד לא הוגדר, אין סימון עצמי', 'bad') : null]));
 
       var strip = h('div', { class: 'days' });
-      strip.appendChild(h('button', { type: 'button', class: 'nav', 'aria-label': 'שבועיים אחורה', onclick: function () { S.to = App.addDays(S.to, -14); S.day = null; route(true); } }, '→'));
+      strip.appendChild(h('button', { type: 'button', class: 'nav', 'aria-label': 'שבועיים אחורה', onclick: function () { S.to = App.addDays(till(), -14); S.day = null; route(true); } }, '→'));
       days.forEach(function (d) {
         strip.appendChild(h('button', { type: 'button', class: 'd' + (d > today ? ' off' : ''), 'aria-pressed': d === S.day ? 'true' : 'false', disabled: d > today, onclick: function () { S.day = d; route(true); } }, [h('span', {}, App.WDS[App.dayOf(d).getUTCDay()]), h('b', {}, App.dayOf(d).getUTCDate() + '.' + (App.dayOf(d).getUTCMonth() + 1))]));
       });
       if (!days.length) strip.appendChild(h('span', { class: 'muted small', style: 'flex:1;text-align:center' }, 'אין ימי קורס בשבועיים האלה'));
-      strip.appendChild(h('button', { type: 'button', class: 'nav', 'aria-label': 'שבועיים קדימה', disabled: S.to >= today, onclick: function () { S.to = App.addDays(S.to, 14) > today ? today : App.addDays(S.to, 14); S.day = null; route(true); } }, '←'));
+      strip.appendChild(h('button', { type: 'button', class: 'nav', 'aria-label': 'שבועיים קדימה', disabled: till() >= today, onclick: function () { var to = App.addDays(till(), 14); S.to = to < today ? to : null; S.day = null; route(true); } }, '←'));
       box.appendChild(strip);
       setTimeout(function () {
         var on = strip.querySelector('.d[aria-pressed="true"]'); if (!on || !strip.isConnected) return;
