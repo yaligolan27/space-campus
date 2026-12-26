@@ -2066,7 +2066,7 @@ main:focus{outline:none}
 
 <h3 id="t3-s3">לוח מזדקן</h3>
 <div class="check guess" data-q="q-t3-p3" data-pic="dusty-panel"></div>
-<figure class="sim" data-sim="t3-life" data-locked-by="q-t3-p3"><figcaption>ההספק של הלוחות לאורך השנים. הקו המקווקו הוא מה שהלוויין שלנו צריך.</figcaption></figure>
+<figure class="sim" data-sim="t3-life" data-locked-by="q-t3-p3"><figcaption>כנף אחת של הלוויין שלנו. בירוק: החלק שבלעדיו הלוויין לא יעבוד. הוא גדל משנה לשנה, כי כל תא נותן פחות. בזהב: העודף. בגרף: ההספק של הלוחות, והקו המקווקו הוא מה שהלוויין צריך.</figcaption></figure>
 <p class="try">הקטינו את השטח. באיזו שנה הלוויין נשאר בלי מספיק חשמל?</p>
 <p>בחלל אין מי שיחליף תא. חלקיקים מחגורות הקרינה ומהשמש פוגעים בגביש, וכל פגיעה משאירה פגם שלוכד אלקטרונים. מחזורי חום וקור סודקים חיבורים, ומיקרומטאורואידים שורטים את הזכוכית.</p>
 <p>התוצאה היא ירידה איטית וקבועה, שנקראת <span class="term" data-term="degradation">דעיכת הלוח</span>. תאים משולשי צומת מאבדים כחצי אחוז עד אחוז וחצי בשנה, לפי המסלול. תאי צורן מדור ישן איבדו קרוב לארבעה.</p>
@@ -2185,11 +2185,11 @@ main:focus{outline:none}
 
 <h3 id="t4-s4">המאזן חייב להיסגר</h3>
 <div class="check guess" data-q="q-t4-p3" data-pic="baltic-lights"></div>
-<figure class="sim" data-sim="t4-orbit" data-locked-by="q-t4-p3"><figcaption>מצב הטעינה של הסוללה לאורך 15 הקפות. שנו את ההספק של הלוחות ואת הצריכה.</figcaption></figure>
+<figure class="sim" data-sim="t4-orbit" data-locked-by="q-t4-p3"><figcaption>הלוויין שלנו מקיף את כדור הארץ, ולידו הסוללה שלו. בזהב: הוא באור, והיא מתמלאת. בסגול: הוא בצל, והיא מתרוקנת. בגרף: כמה היא טעונה לאורך 15 הקפות.</figcaption></figure>
 <p class="try">הוסיפו 10 ואט לצריכה, ועקבו אחרי הסוללה לאורך ההקפות.</p>
 <p>סוללה טובה לא מספיקה. בכל הקפה הלוחות חייבים להחזיר לה לפחות את מה שלקחנו. אם הם מחזירים מעט פחות, אין שום אזעקה בהקפה הראשונה. החוסר פשוט מצטבר. הדרישה הזאת נקראת <span class="term" data-term="energy-balance">מאזן האנרגיה</span>, והיא הבדיקה החשובה ביותר בתכנון של מערכת חשמל.</p>
 <p>ב<a class="sim-set" data-sim="t4-orbit" data-state='{"pa":487,"p":240}'>תכנון שלנו</a> הסוללה יורדת ל-80% וחוזרת למלוא הטעינה, הקפה אחרי הקפה. עכשיו <a class="sim-set" data-sim="t4-orbit" data-state='{"pa":487,"p":300}'>הוסיפו 60 ואט לצריכה</a>.</p>
-<p>הלוויין ממשיך לעבוד כרגיל, המצלמה מצלמת, וכחצי יממה מאוחר יותר הוא נכבה. ועם <a class="sim-set" data-sim="t4-orbit" data-state='{"pa":487,"p":250}'>10 ואט בלבד</a> מעל התכנון החוסר כמעט לא נראה בגרף, אבל אחרי שלושה ימים התוצאה זהה.</p>
+<p>הלוויין ממשיך לעבוד כרגיל, המצלמה מצלמת, וכחצי יממה מאוחר יותר הוא נכבה. ועם <a class="sim-set" data-sim="t4-orbit" data-state='{"pa":487,"p":250}'>10 ואט בלבד</a> מעל התכנון חסרים בכל הקפה רק 2%. קל לא לשים לב לזה, אבל אחרי שלושה ימים התוצאה זהה.</p>
 <div class="check" data-q="q-t4-c3"></div>
 <div class="callout eng"><b>מבט הנדסי: מצב הטעינה הוא הדופק של הלוויין.</b><br>צוותי תפעול עוקבים אחרי מספר אחד יותר מכל: <span class="term" data-term="soc">מצב הטעינה</span> (State of Charge) בסוף כל קטע אור. אם הוא 100% בכל הקפה, הכול בסדר. אם הוא יורד אפילו באחוז מהקפה להקפה, משהו השתנה: מכשיר שנשאר דולק, כנף שלא מסתובבת, חימום שעובד יותר מדי. יש זמן לתקן, אבל רק למי שמסתכל.</div>
 
@@ -8212,27 +8212,62 @@ window.ApolloKitLand = [
   var K = window.ApolloKit, H = window.HN03, S = H.SAT;
 
   /* =====================================================================================
-     2. A panel loses power every year.
+     2. A panel loses power every year: one wing of our satellite from near, over the Earth. Green: the part of it that the satellite needs today.
+     Gold: what is left over. Every hit of a particle leaves a dot, and the green part grows to the tip of the wing.
      ===================================================================================== */
   Campus.sim('t3-life', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 0.9 : 0.46);
-    var a = api.slider({ label: 'שטח הלוחות', min: 1, max: 4, step: 0.05, value: 1.9, digits: 2, unit: 'מ"ר' });
+    var V = window.Sat3, L = window.Lab, R = window.Real, C = api.colors, cv = L.canvas(api, K.narrow() ? 1.05 : 0.56), D = Math.PI / 180, need = H.pArray(S.plan, S.te, S.td), GOAL = S.years;
+    var a = api.slider({ label: 'שטח הלוחות', min: 1.4, max: 2.6, step: 0.05, value: 1.9, digits: 2, unit: 'מ"ר' });
+    var y = api.slider({ label: 'שנים במסלול', min: 0, max: 15, step: 0.5, value: 7, format: years, unit: '' });
     var deg = api.slider({ label: 'ירידה בכל שנה', min: 0.5, max: 5, step: 0.25, value: 1.5, digits: 2, unit: '%' });
-    var y = api.slider({ label: 'אורך המשימה', min: 1, max: 15, step: 1, value: 7, digits: 0, unit: 'שנים' });
-    var out = api.readout();
-    api.note('הלוויין שלנו: תאים משולשי צומת. הקו המקווקו הוא 487 ואט, מה שהלוחות צריכים לתת באור כדי שההקפה תיסגר. ירידה של 0.5% עד 1.5% בשנה אופיינית למשולש צומת, וכ-3.75% לצורן ישן.');
-    api.onState(function (s) { if (s.d) deg.set(s.d); if (s.y) y.set(s.y); if (s.a) a.set(s.a); });
+    var say = L.say(api);
+    api.note('הלוויין שלנו, עם תאים משולשי צומת. הקו המקווקו הוא 487 ואט, מה שהלוחות צריכים לתת באור כדי שההקפה תיסגר. ירידה של 0.5% עד 1.5% בשנה אופיינית למשולש צומת, וכ-3.75% לצורן ישן. הנקודות על הכנף הן להמחשה: כל אחת היא פגיעה שהשאירה פגם.');
+    api.onState(function (s) { if (s.d) deg.set(s.d); if (s.y != null) y.set(s.y); if (s.a) a.set(s.a); });
+    function years(v) { return K.fmt(v, v % 1 ? 1 : 0); }
+    function watts(t) { return H.perM2(S.eff, S.sun) * a.value * H.life(deg.value / 100, t); }
+    function boxes() { return L.split(cv, 0.56, 0.5, 0, 160); }
+    function graph(ctx) { return L.graph(ctx, boxes()[1], { x: [0, 15], y: [0, 800], xt: [0, 3, 6, 9, 12, 15], yt: [0, 200, 400, 600, 800], yn: 'כמה ואט הלוחות נותנים באור', xn: 'שנים במסלול' }, C); }
+    var hand = api.grab(cv, [{ r: 20, at: function () { var P = graph(null); return [P.X(y.value), P.Y(watts(y.value))]; }, set: function (x) { y.set(Math.round(graph(null).XI(x) * 2) / 2); } }], { hint: 'גררו את הנקודה לאורך השנים' });
+    V.onPhotos(function () { api.redraw(); });
+
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, o = { x0: 46, x1: w - 12, y0: 16, y1: h - 36, xmin: 0, xmax: 15, ymin: 0, ymax: 1200 }, P = H.plot(o), need = H.pArray(S.plan, S.te, S.td), k, up = [], b0 = H.perM2(S.eff, S.sun) * a.value;
-      ctx.clearRect(0, 0, w, h); o.xt = [0, 3, 6, 9, 12, 15]; o.yt = [0, 300, 600, 900, 1200]; H.grid(ctx, o, C); H.frame(ctx, o, C); H.ticks(ctx, o, C, null, function (v) { return K.fmt(v); });
-      for (k = 0; k < 60; k++) { var t = 15 * k / 60, p = b0 * H.life(deg.value / 100, t), good = p >= need; H.col(ctx, P.X(t), P.X(t + 0.25), P.Y(p), o.y1, (good ? C.c : C.b) + (t < y.value ? '66' : '22')); }
-      for (k = 0; k <= 60; k++) up.push([P.X(k / 4), P.Y(b0 * H.life(deg.value / 100, k / 4))]);
-      H.curve(ctx, up, C.you, 3); K.line(ctx, o.x0, P.Y(need), o.x1, P.Y(need), C.text, 2, [7, 5]); K.line(ctx, P.X(y.value), o.y0, P.X(y.value), o.y1, C.a, 2);
-      K.tag(ctx, 'סוף המשימה', P.X(y.value) + (y.value > 10 ? -6 : 6), o.y0 + 12, C.a, K.SMALL, y.value > 10 ? 'right' : 'left', true);
-      K.tag(ctx, 'דרוש: ' + K.fmt(need) + ' ואט', o.x0 + 12, P.Y(need) + 16, C.text, K.SMALL, 'left', true);
-      K.text(ctx, 'שנים במסלול', (o.x0 + o.x1) / 2, o.y1 + 28, C.muted, K.SMALL, 'center', true);
-      var end = b0 * H.life(deg.value / 100, y.value), lasts = b0 >= need ? Math.log(need / b0) / Math.log(1 - deg.value / 100) : 0;
-      out.set('ביום הראשון: ' + K.fmt(b0) + ' ואט. בסוף המשימה: <b>' + K.fmt(end) + ' ואט</b>. ' + (end >= need ? 'הלוחות מספיקים עד הסוף.' : b0 < need ? '<b>הם לא מספיקים כבר ביום הראשון.</b>' : '<b>הם מפסיקים להספיק אחרי ' + K.fmt(lasts, 1) + ' שנים.</b>'));
+      var ctx = cv.ctx, B = boxes(), A = B[0], t = y.value, now = watts(t), f = need / now, g = H.wingSize(a.value), y0 = 0.74, w2 = g.w / 2, tip = y0 + g.l * Math.max(1, f), k, i;
+      ctx.clearRect(0, 0, cv.w, cv.h);
+
+      /* the camera stands over the wing and looks down along it: the body at the left, the tip at the right */
+      var from = 0.22, to = Math.max(2.15, tip + 0.14), el = 50 * D, fov = 24, mid = (from + to) / 2, dist = (to - from) / 2 * 1.04 / Math.tan(fov * D / 2) / Math.min(A.w / A.h, 2.3);
+      var c = V.camera({ x: A.x, y: A.y, w: A.w, h: A.h, at: [0, mid, 0], eye: [-dist * Math.cos(el), 0.34, -dist * Math.sin(el)], fov: fov, near: 0.2, far: 900, fit: A.w / A.h, shift: [0, -0.03] });
+      L.keep(ctx, 'earth', A, [V.ready, a.value, to], function (x) { V.draw(x, { cam: c, items: [V.earthUnder(-38, 12, 200, S.h)], sun: [-0.5, -0.3, -0.8], shadow: 0, amb: 0.1, shine: 0.3 }); }, 'map');
+      var items = H.sat(a.value, { wing: 0 }), old = Math.min(1, t * deg.value / 30);
+      items.forEach(function (o) { if (o.k === 2) { o.c = V.mixHex('#16315f', '#3a352f', old * 0.8); o.c = Array.isArray(o.c) ? o.c : V.hex(o.c); } });
+      V.draw(ctx, { cam: c, items: items, sun: V.unit([-0.35, -0.35, -0.87]), shine: 0.35, amb: 0.26, shadow: 1.6 });
+
+      /* the part that is needed, and what is left or missing */
+      function part(p, q, color, dash) {
+        var e = [[-w2, p], [w2, p], [w2, q], [-w2, q]].map(function (o) { return c.at([o[0], o[1], -0.03]); }); ctx.save(); ctx.beginPath(); e.forEach(function (o, n) { if (n) ctx.lineTo(o[0], o[1]); else ctx.moveTo(o[0], o[1]); }); ctx.closePath();
+        ctx.fillStyle = color + (dash ? '22' : '40'); ctx.fill(); ctx.strokeStyle = color; ctx.lineWidth = 2.4; ctx.lineJoin = 'round'; if (dash) ctx.setLineDash([6, 5]); ctx.stroke(); ctx.restore(); return e;
+      }
+      ctx.save(); ctx.beginPath(); ctx.rect(A.x, A.y, A.w, A.h); ctx.clip();
+      var hits = Math.round(t * deg.value * 9); ctx.fillStyle = 'rgba(3,6,14,0.85)';
+      for (k = 0; k < hits; k++) { var h = c.at([(L.rnd(k, 1) - 0.5) * g.w * 0.95, y0 + g.l * (0.02 + 0.96 * L.rnd(k, 2)), -0.03]); ctx.beginPath(); ctx.arc(h[0], h[1], 1 + 1.3 * L.rnd(k, 3), 0, 7); ctx.fill(); }
+      var end = y0 + g.l, cut = y0 + g.l * Math.min(1, f), gap = now - need;
+      part(y0, cut, C.c); if (f < 0.999) part(cut + 0.004, end, C.you); else if (f > 1.001) part(end, y0 + g.l * f, C.b, true);
+      ctx.restore();
+      var p0 = c.at([-w2, (y0 + cut) / 2, 0]), p1 = c.at([w2, f < 1 ? (cut + end) / 2 : (end + y0 + g.l * f) / 2, 0]);
+      L.pill(ctx, 'הלוויין צריך ' + K.fmt(need) + ' ואט', p0[0], p0[1] + 16, C.c, { 'in': A });
+      L.pill(ctx, gap >= 0.5 ? 'עודף: ' + K.fmt(gap) + ' ואט' : gap <= -0.5 ? 'חסרים ' + K.fmt(-gap) + ' ואט' : 'בדיוק מספיק', p1[0], p1[1] - 16, gap >= 0.5 ? C.you : gap <= -0.5 ? C.b : C.c, { 'in': A });
+      L.pill(ctx, t < 0.25 ? 'ביום השיגור' : 'אחרי ' + (t === 1 ? 'שנה' : t === 2 ? 'שנתיים' : years(t) + ' שנים'), A.x + 8, A.y + 16, C.text, { 'in': A, align: 'left' });
+      L.fade(ctx, A, 10, 0);
+
+      /* its power along the years */
+      var P = graph(ctx), b0 = watts(0), out = b0 <= need ? 0 : Math.log(need / b0) / Math.log(1 - deg.value / 100), pts = L.trace(P, watts, 0, 15, 60), x = P.X(Math.min(15, out));
+      ctx.save(); ctx.beginPath(); ctx.rect(P.x0, P.y0, x - P.x0, P.y1 - P.y0); ctx.clip(); L.area(ctx, pts, P.y1, C.c + '40'); ctx.restore();
+      ctx.save(); ctx.beginPath(); ctx.rect(x, P.y0, P.x1 - x, P.y1 - P.y0); ctx.clip(); L.area(ctx, pts, P.y1, C.b + '38'); ctx.restore();
+      K.line(ctx, P.X(GOAL), P.y0, P.X(GOAL), P.y1, C.a, 1.5, [3, 4]); K.text(ctx, 'סוף המשימה', P.X(GOAL) + 6, P.y1 - 12, C.a, K.SMALL, 'left', true);
+      K.line(ctx, P.x0, P.Y(need), P.x1, P.Y(need), C.text, 1.6, [7, 5]); L.curve(ctx, pts, C.you, 3);
+      if (out > 0.05 && out < 15) { K.dot(ctx, x, P.Y(need), 5, C.b); K.text(ctx, 'מספיק ל-' + (out < 0.95 ? K.fmt(out * 12) + ' חודשים' : K.fmt(out, 1) + ' שנים'), x + (out > 8.5 ? -8 : 8), P.Y(need) + (out > 8.5 ? 17 : -13), C.b, K.SMALL, out > 8.5 ? 'right' : 'left', true); }
+      K.dot(ctx, P.X(t), P.Y(now), 6.5, C.you); hand.paint(ctx, C.you);
+      say('ביום השיגור: ' + K.fmt(b0) + ' ואט. אחרי ' + K.fmt(GOAL) + ' שנים, בסוף המשימה: <b>' + K.fmt(watts(GOAL)) + ' ואט</b>. ' + (watts(GOAL) >= need ? 'הלוחות מספיקים עד הסוף.' : b0 < need ? '<b>הם לא מספיקים כבר ביום הראשון.</b>' : '<b>הם מפסיקים להספיק אחרי ' + K.fmt(out, 1) + ' שנים.</b>'));
     });
   });
 })();
@@ -8244,32 +8279,93 @@ window.ApolloKitLand = [
   var K = window.ApolloKit, H = window.HN03, S = H.SAT;
 
   /* =====================================================================================
-     4. State of charge over a day: the balance has to close on every orbit.
+     4. The balance has to close on every orbit: our satellite goes round the Earth, beside it stands its battery, and under them is the charge along
+     fifteen orbits. Gold is light and violet is shadow, on the orbit and in the graph alike.
      ===================================================================================== */
   Campus.sim('t4-orbit', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 0.85 : 0.44), N = 15;
-    var p = api.slider({ label: 'הלוויין צורך', min: 100, max: 400, step: 5, value: 240, digits: 0, unit: 'ואט' });
-    var pa = api.slider({ label: 'הלוחות נותנים באור', min: 200, max: 700, step: 1, value: 487, digits: 0, unit: 'ואט' });
-    var out = api.readout();
-    api.note('הסוללה של הלוויין שלנו, 800 ואט-שעה, לאורך 15 הקפות, קצת יותר מיממה. הפסים הכהים הם הצל. הקו המקווקו: 80%, הרצפה שתכננו לה.');
-    api.onState(function (s) { if (s.pa) pa.set(s.pa); if (s.p) p.set(s.p); });
-    api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, o = { x0: 46, x1: w - 12, y0: 16, y1: h - 36, xmin: 0, xmax: N, ymin: 0, ymax: 1 }, P = H.plot(o), e = S.wh, pts = [[P.X(0), P.Y(1)]], k, i, dead = null, lost = 0, us = S.td / (S.te + S.td), min1 = 1, last = 1;
-      ctx.clearRect(0, 0, w, h);
-      for (k = 0; k < N; k++) H.rect(ctx, P.X(k + us), o.y0, P.X(k + 1) - P.X(k + us), o.y1 - o.y0, C.line + '55');
-      o.yt = [0, 0.2, 0.4, 0.6, 0.8, 1]; H.grid(ctx, o, C); H.frame(ctx, o, C); H.ticks(ctx, o, C, null, function (v) { return K.fmt(v * 100) + '%'; });
-      var net = (pa.value - p.value / H.PATH_D), gain = net > 0 ? net * H.PATH_E / 0.9 : net * H.PATH_D / 0.9;
-      for (k = 0; k < N && dead == null; k++) for (i = 1; i <= 40; i++) {                // 26 steps of sunlight, then 14 of shadow, so both last exactly as long as they should
-        var sun = i <= 26, u = sun ? us * i / 26 : us + (1 - us) * (i - 26) / 14, dtH = (sun ? S.td / 26 : S.te / 14) / 60, de = (sun ? gain : -p.value / 0.9) * dtH; e += de; if (e > S.wh) { lost += e - S.wh; e = S.wh; } if (e <= 0) { e = 0; dead = k + u; }
-        pts.push([P.X(k + u), P.Y(e / S.wh)]); if (k === 0) min1 = Math.min(min1, e / S.wh); last = Math.min(k === N - 1 ? (i === 1 ? 1 : last) : 1, e / S.wh); if (dead != null) break;
+    var V = window.Sat3, L = window.Lab, C = api.colors, cv = L.canvas(api, K.narrow() ? 1.05 : 0.56), D = Math.PI / 180, TAU = 2 * Math.PI, N = 15, DAY = S.td / (S.te + S.td), ONE = 50, CELLS = S.wh / ONE, r = 1 + S.h / K.RE;
+    var u = 0, turn = 0, wait = 0, way = {}, SUN = [-Math.cos(22.5 * D), -Math.sin(22.5 * D), 0], OUT = 180 + 180 * (1 - DAY), GLOBE = V.mul(V.turn([0, 1, 0], -8.2), V.turn([0, 0, 1], -118));
+    var p = api.slider({ label: 'הלוויין צורך', min: 160, max: 320, step: 5, value: 240, digits: 0, unit: 'ואט', onInput: again });
+    var pa = api.slider({ label: 'הלוחות נותנים באור', min: 300, max: 700, step: 1, value: 487, digits: 0, unit: 'ואט', onInput: again });
+    var say = L.say(api);
+    api.note('הסוללה של הלוויין שלנו: 800 ואט-שעה, וכל גליל הוא ' + ONE + '. 15 הקפות נמשכות קצת יותר מיממה. הקו המקווקו: 80%, עד לשם תכננו לרוקן אותה. הלוויין מוגדל מאוד, והתנועה שלו מהירה מאוד.');
+    api.onState(function (s) { if (s.pa) pa.set(s.pa); if (s.p) p.set(s.p); again(); });
+    api.keeps(function () { return u; }, function (v) { u = v; }, true);
+
+    /* the charge in time, as a line of points [orbits, share]: up in the light, not above a full battery, and down in the shadow */
+    function again() { u = L.STILL ? N : u % 1; wait = 0; }
+    function plan() {
+      var key = p.value + '|' + pa.value; if (way.key === key) return way;
+      var net = pa.value - p.value / H.PATH_D, up = (net > 0 ? net * H.PATH_E : net * H.PATH_D) / 0.9 * S.td / 60, down = p.value / 0.9 * S.te / 60, ok = up >= down - 0.6, a = (ok ? Math.max(up, down) : up) / S.wh, b = down / S.wh, e = 1, k, pts = [[0, 1]], dead = null;
+      for (k = 0; k < 4000 && dead == null; k++) {
+        if (e + a > 1) { if (e < 1) pts.push([k + DAY * (1 - e) / a, 1]); e = 1; } else if (e + a <= 0) { dead = k - DAY * e / a; break; } else e += a;
+        pts.push([k + DAY, e]); if (e <= b) { dead = k + DAY + (1 - DAY) * e / b; break; }
+        e -= b; pts.push([k + 1, e]); if (ok && k > N) break;
       }
-      K.line(ctx, o.x0, P.Y(0.8), o.x1, P.Y(0.8), C.muted, 1.5, [6, 5]);
-      H.curve(ctx, pts, dead != null || last < min1 - 0.02 ? C.b : C.c, 3);
-      if (dead != null) { K.dot(ctx, P.X(dead), P.Y(0), 7, C.b); K.tag(ctx, 'הלוויין נכבה', P.X(dead) - 8, P.Y(0) - 16, C.b, K.SMALL, 'right', true); }
-      for (k = 0; k <= N; k += 3) K.text(ctx, String(k), P.X(k), o.y1 + 13, C.muted, K.NUMS);
-      K.text(ctx, 'הקפות', (o.x0 + o.x1) / 2, o.y1 + 28, C.muted, K.SMALL, 'center', true);
-      var need = H.pArray(p.value, S.te, S.td), drop = p.value * S.te / 60 / 0.9, back = Math.max(-999, gain * S.td / 60);
-      out.set('בצל נפרקים ' + K.fmt(drop) + ' ואט-שעה, ובאור אפשר להחזיר ' + K.fmt(Math.max(0, back)) + '. ' + (back >= drop - 0.6 ? '<b>המאזן נסגר</b>, והסוללה מתמלאת בכל הקפה.' : '<b>המאזן לא נסגר:</b> חסרים ' + K.fmt(drop - back) + ' ואט-שעה בכל הקפה' + (dead != null ? ', והסוללה מתרוקנת אחרי ' + K.fmt(dead * S.T / 60) + ' שעות.' : '.') + ' הלוחות היו צריכים לתת ' + K.fmt(need) + ' ואט.'));
+      if (dead != null) pts.push([dead, 0]);
+      return way = { key: key, pts: pts, dead: dead, up: up, down: down, ok: ok, end: dead != null && dead < N ? dead : N };
+    }
+    function level(w, t) { var k = 1, P = w.pts; if (w.dead != null && t >= w.dead) return 0; while (k < P.length - 1 && P[k][0] < t) k++; var a = P[k - 1], b = P[k]; return a[1] + (b[1] - a[1]) * K.clamp((t - a[0]) / (b[0] - a[0] || 1), 0, 1); }
+
+    /* the three parts: the Earth, the battery beside it or under it, and the graph */
+    function boxes() {
+      var B = L.split(cv, 0.56, 0.55, 0, 150), a = B[0], tall = a.w / a.h < 1.1;
+      return tall ? { e: { x: a.x, y: a.y, w: a.w, h: a.h * 0.56 }, b: { x: a.x, y: a.y + a.h * 0.56, w: a.w, h: a.h * 0.44 }, g: B[1] } : { e: { x: a.x, y: a.y, w: a.w * 0.66, h: a.h }, b: { x: a.x + a.w * 0.66, y: a.y, w: a.w * 0.34, h: a.h }, g: B[1] };
+    }
+    function graph(ctx) { return L.graph(ctx, boxes().g, { x: [0, N], y: [0, 1], xt: [0, 3, 6, 9, 12, 15], yt: [0, 0.4, 0.8, 1], fy: function (v) { return K.fmt(v * 100) + '%'; }, yn: 'כמה טעונה הסוללה', xn: 'הקפות' }, C); }
+    function now(w) { return Math.min(u, L.STILL && w.ok ? N - 0.6 : w.end); }       /* the moment that is shown, in orbits */
+    var hand = api.grab(cv, [{ r: 20, at: function () { var P = graph(null), w = plan(); return [P.X(now(w)), P.Y(level(w, now(w)))]; }, set: function (x) { u = K.clamp(graph(null).XI(x), 0, plan().end); wait = 1.5; } }], { hint: 'גררו את הנקודה לאורך ההקפות' });
+
+    V.onPhotos(function () { api.redraw(); });
+    again();
+    L.alive(api, function (dt) {
+      if (L.STILL) return false; var w = plan(); turn += dt; if (wait > 0) { wait -= dt; if (u < w.end || w.ok) return true; }
+      if (u < w.end) { u = Math.min(w.end, u + dt / 2.4); if (u >= w.end && !w.ok) wait = 3; }
+      else if (w.ok) u -= 1; else if (w.dead == null || w.dead > N) u = 0;
+      return true;
+    });
+    api.onDraw(function () {
+      var ctx = cv.ctx, w = plan(), q = boxes(), t = now(w), off = w.dead != null && t >= w.dead, e = level(w, t), f = t % 1, lit = f < DAY && (t < N || !w.ok), k;
+      ctx.clearRect(0, 0, cv.w, cv.h);
+
+      /* the camera looks at the whole orbit, a little from the side, so that the Earth never hides the satellite */
+      var E = q.e, R0 = Math.min(E.h / 2 - 15, (E.w - 46) / 2 - 12) / r, d = Math.hypot(1, Math.min(E.w, E.h) / 2 / Math.tan(13 * D) / R0), c = V.orbitCam({ x: E.x, y: E.y, w: E.w, h: E.h, yaw: -76, pitch: 12, dist: d, fov: 26, upz: 1, shift: [17 / E.w, 0], near: 0.3, far: 90 });
+      function at(a) { return [-r * Math.cos(a * D), 0, -r * Math.sin(a * D)]; }
+      function arc(a, b) { var o = [], i; for (i = 0; i <= 80; i++) o.push(at(a + (b - a) * i / 80)); return o; }
+      var mid = c.at([0, 0, 0]);
+      H.sun(ctx, E.x + 15, mid[1], 9, C); [-0.5, 0, 0.5].forEach(function (y) { K.arrow(ctx, E.x + 32, mid[1] + y * R0, Math.max(E.x + 46, mid[0] - R0 * (r + 0.06 - Math.abs(y) * 0.24) - 7), mid[1] + y * R0, C.you + 'cc', 2); });
+      V.path(ctx, c, arc(OUT, OUT + 360 * DAY), C.you, 3); V.path(ctx, c, arc(OUT + 360 * DAY, OUT + 360), C.e, 4.5);
+      L.keep(ctx, 'earth', E, [V.ready], function (x) { V.draw(x, { cam: c, items: [V.earthBall([0, 0, 0], 1, GLOBE)], sun: SUN, shadow: 0, amb: 0.09, shine: 0.3 }); });
+      /* the satellite: its camera to the Earth, and as long as it works its wings follow the Sun */
+      var a = OUT + 360 * f, at0 = at(a), body = V.mul(V.turn([0, 1, 0], 90 - a), V.turn([0, 0, 1], 52)), s = V.apply(V.back(body), SUN), items = V.sat({ wing: off ? 40 : Math.atan2(-s[0], -s[2]) / D });
+      items.forEach(function (i) { if (i.k === 2 && lit && !off) { i.e = '#2f7bf0'; i.ek = 0.55; } });
+      /* only the small place around the satellite is painted: the same camera, through a smaller window */
+      var o = c.at(at0), m = Math.ceil(R0 * 1.15), mx = Math.round(o[0] - m / 2), my = Math.round(o[1] - m / 2);
+      var c1 = V.orbitCam({ x: mx, y: my, w: m, h: m, yaw: -76, pitch: 12, dist: d, fov: 2 * Math.atan(Math.tan(13 * D) * m / Math.min(E.w, E.h)) / D, upz: 1, shift: [(E.x + E.w / 2 + 17 - mx) / m - 0.5, (E.y + E.h / 2 - my) / m - 0.5], near: 0.3, far: 90 });
+      V.draw(ctx, { cam: c1, items: V.move(items, at0, off ? V.mul(body, V.turn(V.unit([1, 0.4, 0.6]), turn * 50)) : body, 0.21), sun: lit ? SUN : c.f, shadow: 0, amb: off ? 0.1 : lit ? 0.2 : 0.14, shine: lit ? 0.45 : 0.08, earth: V.scale(at0, -1) });
+
+      /* the battery, as full as it is now */
+      var Q = q.b, col = e > 0.5 ? C.c : C.b, low = Q.w / Q.h > 1.5, z = low ? { x: Q.x + Q.w * 0.42, y: Q.y + 6, w: Q.w * 0.5, h: Q.h - 14 } : { x: Q.x + 2, y: Q.y + 50, w: Q.w - 8, h: Q.h - 62 }, eye = H.eye(z, [0.9, -4.2, 1.7], [0, 0, 0.1], [[-0.22, -0.12, -0.02], [0.22, -0.12, -0.02], [-0.22, 0.12, 0.34], [0.22, 0.12, 0.34]], 0.02, true);
+      L.keep(ctx, 'cells', z, [Math.round(e * 100), col], function (x) { V.draw(x, { cam: eye, items: H.cells([0, 0, 0], 1, Math.round(e * 100) / 100, col, { n: 6, m: 3, count: CELLS }), sun: [-0.45, -0.6, 0.85], shine: 0.35, amb: 0.36, shadow: 0 }); });
+      var top = eye.at([0, 0, 0.36]), tx = low ? Q.x + Q.w * 0.26 : top[0], ty = low ? Q.y + Q.h / 2 - 9 : Math.max(Q.y + 14, top[1] - 44);
+      K.text(ctx, K.fmt(e * 100) + '%', tx, ty, off ? C.b : C.text, '700 22px "Noto Sans Hebrew", sans-serif', 'center'); K.text(ctx, off ? 'הלוויין נכבה' : lit ? (e >= 0.9995 ? 'באור: מלאה' : 'באור: מתמלאת') : 'בצל: מתרוקנת', tx, ty + 21, off ? C.b : lit ? C.you : C.e, K.LABEL, 'center', true);
+
+      /* its charge along the orbits: what was, and paler what will be */
+      var P = graph(ctx), i; for (k = 0; k < N; k++) L.rect(ctx, P.X(k + DAY), P.y0, P.X(k + 1) - P.X(k + DAY), P.y1 - P.y0, C.e + '24');
+      K.line(ctx, P.x0, P.Y(0.8), P.x1, P.Y(0.8), C.muted, 1.5, [6, 5]);
+      function line(from, to, wide, pale) {
+        for (i = 1; i < w.pts.length; i++) {
+          var A = w.pts[i - 1], B = w.pts[i], x0 = Math.max(from, A[0]), x1 = Math.min(to, B[0]); if (x1 <= x0) continue;
+          L.curve(ctx, [[P.X(x0), P.Y(level(w, x0))], [P.X(x1), P.Y(level(w, x1))]], (A[0] % 1 >= DAY - 1e-6 ? C.e : C.you) + pale, wide);
+        }
+      }
+      line(t, w.end, 2, '80'); line(0, t, 3, '');
+      if (!w.ok && w.dead > N) K.text(ctx, 'ריקה אחרי ' + H.span(w.dead * S.T / 60), P.x1 - 6, P.y1 - 12, C.b, K.SMALL, 'right', true);
+      if (w.dead != null && w.dead < N) { K.dot(ctx, P.X(w.dead), P.y1, 5, C.b); if (!off) K.text(ctx, 'כאן הוא נכבה', P.X(w.dead) + 9, P.y1 - 12, C.b, K.SMALL, 'left', true); }
+      K.dot(ctx, P.X(t), P.Y(e), 6.5, C.text); hand.paint(ctx, C.text);
+
+      var gap = w.down - w.up, hours = w.dead == null ? null : w.dead * S.T / 60;
+      say('בצל יוצאים מהסוללה ' + K.fmt(w.down) + ' ואט-שעה, ובאור אפשר להחזיר ' + K.fmt(Math.max(0, w.ok ? Math.max(w.up, w.down) : w.up)) + '. ' + (w.ok ? '<b>המאזן נסגר</b>, והסוללה מתמלאת בכל הקפה.' : '<b>המאזן לא נסגר:</b> חסרים ' + K.fmt(gap) + ' ואט-שעה בכל הקפה' + (hours == null ? '.' : ', והסוללה מתרוקנת אחרי ' + H.span(hours) + '.') + ' הלוחות היו צריכים לתת ' + K.fmt(H.pArray(p.value, S.te, S.td)) + ' ואט.'));
     });
   });
 
