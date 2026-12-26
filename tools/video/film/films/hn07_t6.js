@@ -232,7 +232,7 @@ FILM({
         F.say('b2-0.1', 'b2.wave-0.9', ['עובר דרך', 'עננים'], { y: 480, s: 104, cs: [null, C.sun] }); F.say('b2.wave-0.2', 'b2.shape-0.8', ['גל שגדול', 'פי אלפים', 'מטיפה בענן'], { y: 440, s: 84, cs: [null, GOLD] }); F.say('b2.shape-0.3', 999, ['מה הוא מגלה:', 'חלק או', 'מחוספס'], { y: 430, s: 88, cs: [C.dim, C.sun, C.sun] });
       } },
       { a: 'b3-0.4', draw: function () {
-        F.space(); F.sim('t6-echo', { k: 'e76', w: 576, h: 324, st: function (t) { return t < F.at('b3.field-0.5') ? { g: 1, w: '5.5', house: false, night: true } : t < F.at('b3.corner-1.9') ? { g: 20, w: '5.5', house: false, night: true } : { g: 2, w: '5.5', house: true, night: true }; }, crop: [0, 0, 424, 276], box: [96, 190, 1110, 722], a: 'b3.water-1.5' }); if (F.t >= F.at('b3.corner-1.9')) { X.fillStyle = '#434954'; X.fillRect(96, 784, 1110, 128); F.text('שתי קפיצות, וישר בחזרה אל הלוויין', 651, 866, { s: 46, w: 700, a: 'center' }); }
+        F.space(); clipped(LEFT, 20, 1, function () { F.sim('t6-echo', { k: 'e76', w: 480, h: 320, st: function (t) { return t < F.at('b3.field-0.5') ? { g: 1, w: '5.5', house: false, night: true } : t < F.at('b3.corner-1.9') ? { g: 20, w: '5.5', house: false, night: true } : { g: 2, w: '5.5', house: true, night: true }; }, box: LEFT, a: 'b3.water-1.5' }); });
         F.say('b3.water-1.5', 'b3.field-0.8', ['מים שקטים:', 'שחור'], { y: 470, s: 96, cs: [C.ice, null] }); F.say('b3.field-0.4', 'b3.corner-2.2', ['שדה חרוש:', 'אפור'], { y: 470, s: 96, cs: [C.sun, null] }); F.say('b3.corner-1.8', 999, ['קרקע וקיר:', 'בוהק'], { y: 470, s: 96, cs: [C.sun, '#ffffff'] });
       } },
       { a: 'b4-0.4', draw: function () {
@@ -272,7 +272,7 @@ FILM({
         alpha(run, function () {
           put('film/alegre.jpg', A, F.io('c4-0.3', null, 0.5), [0.713 - 0.12285, 0.323 - 0.111, 0.2457, 0.222]); alpha(F.io('c4.runway-0.9', null, 0.5), function () { chart('before', B, 1, [(c[0] - hw) / 480, (c[1] - hh) / 346, 2 * hw / 480, 2 * hh / 346]); }); F.text('מסלול המראה, בצבע', A[0] + A[2] / 2, 930, { s: 62, w: 700, a: 'center', al: F.io('c4-0.2', null, 0.5) }); F.text('במכ"ם: שחור, כמו מים', B[0] + B[2] / 2, 930, { s: 62, w: 700, a: 'center', c: C.sun, al: F.io('c4.runway-0.6', null, 0.5) });
         });
-        alpha(st * (1 - who), function () { F.sim('t6-echo', { k: 'f76', w: 576, h: 324, st: { g: 1, w: '5.5', house: true, night: false }, crop: [0, 0, 424, 276], box: [96, 190, 1110, 722], a: 'c4.street-1.6' }); var y = 783; clipped([LEFT[0], y, LEFT[2], 912 - y], 0, 1, function () { X.fillStyle = '#1f5f96'; X.fillRect(LEFT[0], y, LEFT[2], 400); }); F.text('מים', LEFT[0] + 230, y + 74, { s: 54, w: 700, a: 'center', c: C.ice }); });
+        alpha(st * (1 - who), function () { clipped(LEFT, 20, 1, function () { F.sim('t6-echo', { k: 'f76', w: 480, h: 320, st: { g: 1, w: '5.5', house: true, flood: true, night: false }, box: LEFT, a: 'c4.street-1.6' }); }); });
         F.say('c4.street-1.2', 'c4.person-1.0', ['רחוב מוצף', 'דווקא בוהק:', 'מים וקיר'], { y: 430, s: 84, cs: [C.ice, null, C.sun] });
         if (who > 0) { chart('fresh', LEFT, who); var p = [LEFT[0] + c[0] * 2.3125, LEFT[1] + (c[1] - 13) * 2.3125]; ring(p, 70, F.io('c4.person-0.2', null, 0.4), C.sun, 8); plate('מסלול, לא מים', p[0], p[1] + 142, 48, C.sun, F.io('c4.person+0.1', null, 0.4)); F.say('c4.person-0.6', 999, ['אדם בודק', 'את המפה', 'הסופית'], { y: 430, s: 92, cs: [C.sun] }); }
       } },

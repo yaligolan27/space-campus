@@ -168,7 +168,7 @@
       /* the Earth pulls the near end a little more than the far end */
       if (len > 0) {
         var c0 = S.apply(q, [0, 0, 0.7]), big = 40 / m, less = 22 / m; S.arrow(ctx, cam, c0, S.add(c0, [0, 0, big]), C.a, 3.5); S.arrow(ctx, cam, tip, S.add(tip, [0, 0, less]), C.a, 3.5);
-        if (A.w > 230) { var e0 = cam.at(S.add(c0, [0, 0, big * 0.6])), e1 = cam.at(tip); L.pill(ctx, 'נמשך יותר', e0[0] + 48, e0[1], C.a, { 'in': A, h: 20 }); L.pill(ctx, 'נמשך פחות', e1[0] + 52 * (e1[0] > A.x + A.w / 2 ? 1 : -1), e1[1], C.a, { 'in': A, h: 20 }); }
+        if (A.w > 230) { var e0 = cam.at(S.add(c0, [0, 0, big * 0.6])), e1 = cam.at(tip); L.pill(ctx, 'נמשך יותר', e0[0] + 48, e0[1], C.a, { 'in': A, h: 20 }); var sd = e1[0] > A.x + A.w / 2 ? 1 : -1; L.pill(ctx, 'נמשך פחות', e1[0] + 52 * sd, e1[1] - ((sd > 0 ? A.x + A.w - e1[0] : e1[0] - A.x) < 96 ? 25 : 0), C.a, { 'in': A, h: 20 }); }      /* at the end of a swing there is no room beside the ball: above it */
       }
       ctx.restore();
       L.pill(ctx, 'נטייה ' + K.fmt(Math.abs(a), Math.abs(a) < 10 ? 1 : 0) + '°', A.x + A.w - 10, A.y + A.h - 20, C.you, { align: 'right', font: K.LABEL, h: 26, 'in': A });

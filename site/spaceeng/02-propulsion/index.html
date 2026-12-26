@@ -1911,7 +1911,7 @@ main:focus{outline:none}
 
 <h3 id="t1-s5">מתקף: דחף לאורך זמן</h3>
 <div class="check guess" data-q="q-t1-p4" data-pic="jet"></div>
-<figure class="sim" data-sim="t1-impulse" data-locked-by="q-t1-p4"><figcaption>דחף, זמן פעולה ומתקף. כל נקודה על אותו קו מקווקו נותנת ללוויין את אותו שינוי מהירות.</figcaption></figure>
+<figure class="sim" data-sim="t1-impulse" data-locked-by="q-t1-p4"><figcaption>כל נקודה על הקו הצהוב היא דחף וזמן פעולה שנותנים ללוויין אותו שינוי מהירות. שלושת המנועים על הקו אמיתיים, מהחזק לחלש.</figcaption></figure>
 <p class="try">הקטינו את הדחף לחצי. מה קורה לשינוי המהירות?</p>
 <p>דחף הוא כוח, ולכן הוא מספר לנו מה התאוצה, לא כמה מהירות נקבל בסוף. כדי לדעת את שינוי המהירות צריך לדעת גם כמה זמן הכוח פעל.</p>
 <p>המכפלה של הדחף בזמן נקראת <span class="term" data-term="impulse">מתקף</span> (Impulse), והיא נמדדת בניוטון כפול שנייה. מתקף הוא בדיוק התנע שהמנוע נותן לחללית, ולכן שינוי המהירות הוא המתקף חלקי מסת החללית.</p>
@@ -8163,38 +8163,78 @@ window.ApolloKitLand = [
   });
 
   /* =====================================================================================
-     2. Impulse = thrust x time, and the velocity change it gives a satellite.
+     2. Impulse = thrust x time, and the change of speed it gives a satellite. Three real engines stand on the line of the chosen impulse, each at its own thrust: the weaker the engine, the later it gets there.
      ===================================================================================== */
+  /* the name of the engine, its thrust (N), its photograph (campus/assets/ground/engine-…), and the square of it that the round window shows: [left, top, side] in shares of its width */
+  var THREE = [['מנוע של חללית מטען', 400, 'draco', [0.43, 0.19, 0.42]], ['מנוע של לוויין', 1, 'mono', [0.12, 0.10, 0.60]], ['מנוע יונים', 0.09, 'ion', [0.27, 0.11, 0.50]]];
   Campus.sim('t1-impulse', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 1 : 0.6);
+    var S = window.Sat3, L = window.Lab, R = window.Real, C = api.colors, cv = L.canvas(api, K.narrow() ? 1 : 0.6), now = null, run = false, pulled = false;
     var f = H.logSlider(api, { label: 'דחף', min: 0.01, max: 1000, value: 400, unit: 'ניוטון', format: H.sig, onInput: function () {} });
-    var tt = H.logSlider(api, { label: 'זמן פעולה', min: 1, max: 1e7, value: 100, unit: 'שניות', onInput: function () {} });
+    var tt = H.logSlider(api, { label: 'זמן פעולה', min: 1, max: 1e7, value: 100, unit: 'שניות', format: function (x) { return K.fmt(H.tidy2(x), x < 10 ? 1 : 0); }, onInput: function () {} });
     var ms = api.slider({ label: 'מסת הלוויין', min: 100, max: 5000, step: 100, value: 1000, unit: 'ק"ג', digits: 0 });
     var out = api.readout();
-    api.note('המתקף הוא הדחף כפול הזמן. הוא לבדו קובע את שינוי המהירות, כל עוד מסת הדלק שנשרף קטנה ממסת הלוויין. הקווים האלכסוניים: אותו מתקף.');
+    api.note('המתקף הוא הדחף כפול הזמן. הוא לבדו קובע את שינוי המהירות, כל עוד הדלק שנשרף קל בהרבה מהלוויין. לחיצה על מנוע מראה כמה זמן הוא צריך לפעול כדי לתת אותו מתקף. בשני הצירים כל מספר גדול פי 10 מהקודם. הקווים המקווקווים: שינויי מהירות אחרים, לאותו לוויין.');
     api.onState(function (s) { if (s.f) f.set(s.f); if (s.t) tt.set(s.t); if (s.m) ms.set(s.m); });
-    function box() { return { x0: 52, x1: cv.w - 14, y0: 22, y1: cv.h - 40, xmin: 1, xmax: 1e7, xlog: true, ymin: 0.01, ymax: 1000, ylog: true }; }
-    var hand = api.grab(cv, [{ at: function () { var P = H.plot(box()); return [P.X(tt.value), P.Y(f.value)]; },
-      set: function (x, y) { var P = H.plot(box()); tt.set(H.tidy2(P.XI(x))); f.set(H.tidy2(P.YI(y))); } }], { hint: 'גררו את הנקודה' });
+    function lg(x) { return Math.log(x) / Math.LN10; }
+    function box() { return { x0: 48, x1: cv.w - 10, y0: 24, y1: cv.h - 38, xmin: 1, xmax: 1e7, xlog: true, ymin: 0.01, ymax: 1000, ylog: true }; }
+    function rad(o) { return K.clamp(Math.min((o.y1 - o.y0) * 0.08 - 2, (o.x1 - o.x0) * 0.07), 13, 42); }
+    /* where engine e stands now, or null when its time is off the axis */
+    function spot(e) { var o = box(), t = now ? now[0] + now[1] - lg(e[1]) : lg(f.value * tt.value / e[1]); return t < 0 || t > 7 ? null : [o.x0 + (o.x1 - o.x0) * t / 7, H.plot(o).Y(e[1])]; }
+    function is(e) { return Math.abs(Math.log(f.value / e[1])) < 0.015; }
+    /* a press on an engine chooses it, and the impulse stays the same; from there, or from the point, the finger moves everywhere. Near the thrust of an engine the point holds on to it. */
+    function put(x, y) { var P = H.plot(box()), v = P.YI(y), n = THREE.filter(function (e) { return Math.abs(lg(v / e[1])) < 0.07; })[0]; pulled = true; f.set(n ? n[1] : H.tidy2(v)); tt.set(H.tidy2(P.XI(x))); }
+    function rest() { pulled = false; }
+    var grips = THREE.map(function (e) {
+      return { at: function () { return spot(e); }, get r() { return rad(box()) + 2; }, start: function () { var J = f.value * tt.value; f.set(e[1]); tt.set(K.clamp(J / e[1], 1, 1e7)); }, set: put, end: rest };
+    }), dot = { at: function () { var P = H.plot(box()); return [P.X(tt.value), P.Y(f.value)]; }, off: function () { return THREE.some(is); }, set: put, end: rest }, hand = api.grab(cv, grips.concat([dot]), { hint: 'לחצו על מנוע' });
+    /* what the reader chose, as powers of ten; the picture glides to it, along the line when the impulse stays the same */
+    function goal() { return [lg(tt.value), lg(f.value)]; }
+    L.alive(api, function (dt) {
+      if (!run || !now) return false; var g = goal(), u = 1 - Math.exp(-dt / 0.14); now = now.map(function (v, k) { return v + (g[k] - v) * u; });
+      if (Math.abs(g[0] - now[0]) + Math.abs(g[1] - now[1]) < 0.01) { now = g; run = false; }
+    });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, o = box(), P = H.plot(o), I = f.value * tt.value, m = ms.value, dv = I / m;
-      ctx.clearRect(0, 0, w, h);
-      [10, 1000, 1e5].forEach(function (J) {
-        var pts = [], e;
-        for (e = 0; e <= 7.001; e += 0.1) { var tq = Math.pow(10, e), fq = J / tq; if (fq >= 0.01 && fq <= 1000) pts.push([P.X(tq), P.Y(fq)]); }
-        H.curve(ctx, pts, 'rgba(255,255,255,0.18)', 1.5, [4, 5]);
-        var dvJ = J / m, lab = 'Δv ' + (dvJ < 1 ? K.fmt(dvJ, 2) : K.fmt(dvJ, dvJ < 10 ? 1 : 0)) + ' מ/ש';
-        if (pts.length) K.text(ctx, lab, pts[pts.length - 1][0] - 4, pts[pts.length - 1][1] - 9, C.muted, K.NUMS, 'right', true);
+      var ctx = cv.ctx, o = box(), W = o.x1 - o.x0, G = o.y1 - o.y0, r = rad(o), g = goal(), I = f.value * tt.value, m = ms.value, dv = I / m, on = THREE.filter(is)[0], F = 'px "Noto Sans Hebrew", sans-serif', k = K.clamp(W / 520, 1, 1.4), small = '600 ' + 12 * k + F, bold = '700 ' + 13 * k + F, big = '700 ' + Math.round(K.clamp(W / 17, 20, 40)) + F;
+      run = !!now && !L.STILL && !pulled && (run || Math.abs(g[0] - now[0]) + Math.abs(g[1] - now[1]) > 0.3); if (!run) now = g;
+      var J = now[0] + now[1], at = [X(now[0]), Y(now[1])], amber = C.you.slice(0, 7), grey = C.muted.slice(0, 7), e = ends(J); ctx.clearRect(0, 0, cv.w, cv.h);
+      function X(a) { return o.x0 + W * a / 7; }                     // a = the power of ten of a time
+      function Y(b) { return o.y1 - G * (b + 2) / 5; }               // b = the power of ten of a thrust
+      function pow(y) { return (o.y1 - y) / G * 5 - 2; }
+      /* the line of one impulse, 10^j, from edge to edge */
+      function ends(j) { var a0 = Math.max(0, j - 3), a1 = Math.min(7, j + 2); return a1 - a0 < 0.05 ? null : [[X(a0), Y(j - a0)], [X(a1), Y(j - a1)]]; }
+      /* a word whose right end is x; a line that passes behind it leaves a gap there */
+      function word(s, x, y, color, font) { var w = L.wide(ctx, s, font); ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = 1; ctx.fillStyle = '#000'; ctx.fillRect(x - w - 3, y - 8 * k, w + 6, 16 * k); ctx.restore(); K.text(ctx, s, x, y, color, font, 'right', true); }
+      /* the axes */
+      K.line(ctx, o.x0, o.y0, o.x0, o.y1, grey + '88', 1); K.line(ctx, o.x0, o.y1, o.x1, o.y1, grey + '88', 1);
+      [[0, '1 ש\''], [lg(60), 'דקה'], [lg(3600), 'שעה'], [lg(86400), 'יום'], [lg(2.63e6), 'חודש']].forEach(function (q) { K.line(ctx, X(q[0]), o.y1, X(q[0]), o.y1 + 4, C.muted, 1); K.text(ctx, q[1], X(q[0]), o.y1 + 14, C.muted, K.NUMS, 'center', true); });
+      [0.01, 0.1, 1, 10, 100, 1000].forEach(function (q) { K.line(ctx, o.x0 - 4, Y(lg(q)), o.x0, Y(lg(q)), C.muted, 1); K.text(ctx, K.fmt(q, q < 0.1 ? 2 : q < 1 ? 1 : 0), o.x0 - 7, Y(lg(q)), C.muted, K.NUMS, 'right'); });
+      K.text(ctx, 'זמן פעולה', (o.x0 + o.x1) / 2, o.y1 + 29, C.muted, K.SMALL, 'center', true); K.text(ctx, 'דחף (ניוטון)', 4, o.y0 - 13, C.muted, K.SMALL, 'left', true);
+      /* what the reader chose, on both axes */
+      K.line(ctx, o.x0, at[1], at[0], at[1], amber + '88', 1.3, [3, 4]); K.line(ctx, at[0], o.y1, at[0], at[1], amber + '88', 1.3, [3, 4]);
+      /* two other changes of speed: their lines move with the mass of the satellite, and fade when the chosen line comes near */
+      [0.1, 100].forEach(function (v) {
+        var j = lg(v * m), q = ends(j), d = (j - J) * W / 7, seen = K.clamp((d > 0 ? d - 64 : -d - 14) / 24, 0, 1), y; if (!q || seen < 0.02) return; ctx.save(); ctx.globalAlpha *= seen;
+        L.curve(ctx, q, grey + '88', 1.3, [4, 5]); y = Math.min(o.y1 - 10 * k, q[1][1] + 13); word(K.fmt(v, v < 1 ? 1 : 0) + ' מ/ש', Math.min(o.x1 - 4, X(j - pow(y - 8)) - 5), y, C.muted, K.NUMS); ctx.restore();
       });
-      H.frame(ctx, o, C);
-      [[1, '1 ש\''], [60, 'דקה'], [3600, 'שעה'], [86400, 'יום'], [2.6e6, 'חודש']].forEach(function (q) { K.line(ctx, P.X(q[0]), o.y1, P.X(q[0]), o.y1 + 4, C.muted, 1); K.text(ctx, q[1], P.X(q[0]), o.y1 + 14, C.muted, K.NUMS, 'center', true); });
-      [0.01, 0.1, 1, 10, 100, 1000].forEach(function (q) { K.text(ctx, K.fmt(q, q < 1 ? 2 : 0), o.x0 - 6, P.Y(q), C.muted, K.NUMS, 'right'); });
-      K.text(ctx, 'זמן פעולה', (o.x0 + o.x1) / 2, o.y1 + 29, C.muted, K.SMALL, 'center', true);
-      K.text(ctx, 'ניוטון', o.x0 - 6, o.y0 - 12, C.muted, K.NUMS, 'right', true);
-      /* the rectangle under the point, from the left edge: its "area" in log space is not the impulse, so it is only a guide */
-      K.line(ctx, o.x0, P.Y(f.value), P.X(tt.value), P.Y(f.value), C.you + '66', 1.5, [3, 4]);
-      K.line(ctx, P.X(tt.value), o.y1, P.X(tt.value), P.Y(f.value), C.you + '66', 1.5, [3, 4]);
-      K.dot(ctx, P.X(tt.value), P.Y(f.value), 7, C.you); hand.paint(ctx);
+      /* the chosen impulse, and the change of speed that it gives this satellite */
+      if (e) L.curve(ctx, e, C.you, 2.4);
+      var v = H.sig(Math.pow(10, J) / m) + ' מ/ש', t = 'ללוויין של ' + K.fmt(m) + ' ק"ג', right = o.x1 - 4, wide = Math.max(L.wide(ctx, v, big), L.wide(ctx, t, small)), high = W > 440, y0 = high ? o.y0 + 6 : Y(lg(400)) + 31, step = high ? 27 * k : 24;
+      var room = right - wide - X(J - pow(y0 + 2 * step + 6)) - 6; if (high) room = Math.min(room, right - wide - X(J - lg(400)) - r - 20 - L.wide(ctx, THREE[0][0], small)); room = K.clamp(room / 8, 0, 1);
+      [[room, right, y0], [1 - room, o.x0 + 14 + wide, Y(0.9)]].forEach(function (q) { if (q[0] < 0.02) return; ctx.save(); ctx.globalAlpha *= q[0]; word('שינוי המהירות', q[1], q[2], C.muted, small); word(v, q[1], q[2] + step, C.you, big); word(t, q[1], q[2] + 2 * step, C.muted, small); ctx.restore(); });
+      /* the engines on the line, each in its round window, and how long each one has to work */
+      THREE.forEach(function (q, i) {
+        var p = spot(q), z = 2 * r / q[3][2], me = on === q, s, w, x, y; if (!p) return;
+        ctx.save(); ctx.beginPath(); ctx.rect(o.x0, o.y0 - 3, W + 10, G + 3); ctx.clip();
+        R.inside(ctx, { x: p[0] - r, y: p[1] - r, w: 2 * r, h: 2 * r }, function () { L.rect(ctx, p[0] - r, p[1] - r, 2 * r, 2 * r, '#05070d'); R.pic(ctx, 'engine-' + q[2], { x: p[0] - r - q[3][0] * z, y: p[1] - r - q[3][1] * z, w: z, h: z * 0.755 }, api); }, r);
+        ctx.strokeStyle = me || hand.hover === grips[i] ? C.you : C.muted; ctx.lineWidth = me ? 3 : 1.6; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 7); ctx.stroke(); ctx.restore();
+        s = H.span(Math.pow(10, J) / q[1]); w = Math.max(L.wide(ctx, q[0], small), L.wide(ctx, s, bold)); x = p[0] + r + 7 + w; y = p[1] - 13 * k;
+        if (x > cv.w - 2) { x = p[0] - r - 7; y = p[1] - 2; }           // no room above the line: under it
+        word(q[0], x, y, C.muted, small); word(s, x, y + 16 * k, me ? C.you : C.text, bold);
+      });
+      /* the point, when it stands at no engine */
+      if (!on) {
+        var near = hand.hover === dot || hand.held === dot; K.dot(ctx, at[0], at[1], 7, C.you); ctx.save(); ctx.strokeStyle = C.you; ctx.globalAlpha *= near ? 0.95 : hand.used ? 0.4 : 0.7; ctx.lineWidth = near ? 2 : 1.4; ctx.setLineDash(near ? [] : [3, 4]); ctx.beginPath(); ctx.arc(at[0], at[1], near ? 17 : 14, 0, 7); ctx.stroke(); ctx.restore();
+      }
       out.set('מתקף: <b>' + K.fmt(I, I < 10 ? 1 : 0) + ' ניוטון-שנייה</b>. ללוויין של ' + K.fmt(m) + ' ק"ג זה שינוי מהירות של <b>' + K.fmt(dv, dv < 1 ? 3 : dv < 10 ? 2 : 1) + ' מ/ש</b>, אחרי ' + H.span(tt.value) + ' של דחיפה.');
     });
   });

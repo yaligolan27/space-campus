@@ -190,7 +190,7 @@ FILM({
       } },
       { a: 'a3-0.4', fi: 0.9, draw: function () {
         var st = [['a3-0.4', { el: 40 }], ['a3.horizon-1.2', { el: 40 }], ['a3.more-0.4', { el: 8 }]], el = key([['a3-0.4', 40], ['a3.horizon-1.2', 40], ['a3.more-0.4', 8]]); F.space();
-        F.window([460, 570, 350], function () { F.sim('t3-noise', { k: 'dish', st: st, crop: [52, 30, 230, 230], box: [110, 220, 700, 700] }); }); F.sim('t3-noise', { k: 'ear', st: st, crop: [312, 30, 206, 96], box: [1092, 640, 700, 326], fade: [10, 10, 10, 10] }); F.text('מה שהמקלט שומע', 1792, 624, { s: 44, w: 600, c: C.dim, al: F.io('a3', null, 0.6) });
+        F.window([460, 570, 350], function () { F.sim('t3-noise', { k: 'dish', st: st, w: 640, h: 330, crop: [18, 14, 280, 280], box: [110, 220, 700, 700] }); }); F.sim('t3-noise', { k: 'ear', st: st, crop: [312, 30, 206, 96], box: [1092, 640, 700, 326], fade: [10, 10, 10, 10] }); F.text('מה שהמקלט שומע', 1792, 624, { s: 44, w: 600, c: C.dim, al: F.io('a3', null, 0.6) });
         F.say('a3.temperature-1.4', 'a3.eight-2.4', ['מודדים רעש', 'בטמפרטורה'], { y: 380, s: 92, cs: [null, C.sun] }); F.num('a3.eight-2', 'a3.own-1.6', function () { return String(Math.round(N.hear(el, 0, 100))); }, 'קלווין', { y: 440, s: 200 });
       } },
       { a: 'a3.own-1.2', fi: 0.9, draw: function () {
@@ -296,7 +296,7 @@ FILM({
       { a: 'r1-0.4', fi: 0.9, draw: function () { var on = lamps('r1'), lit = -1; on.forEach(function (v, j) { if (v > 0.2) lit = j; }); F.space(); F.windows(on, { wait: F.io('r1', null, 0.8), names: NAMES, lit: lit, y: 500 }, parts); } },
       { a: 'r2-0.4', fi: 0.9, draw: function () {
         var u = F.io('r2.sim-0.8', 'r2.guess-0.6', 0.7, 0.5), g = F.io('r2.guess-0.3', null, 0.7); F.space(); F.title('r2.turn-0.4', 'r2.sim-0.9', '', ['עכשיו תורכם'], { side: 'c', y: 560, s: 130 });
-        if (u > 0) alpha(u, function () { F.sim('t3-noise', { k: 'all', box: [200, 90, 1504, 846], st: [['r2.sim-0.8', { el: 60 }], ['r2.sim+1', { el: 60 }], ['r2.sim+5', { el: 8 }]] }); });
+        if (u > 0) alpha(u, function () { F.sim('t3-noise', { k: 'all', box: [200, 90, 1504, 846], crop: [0, 0, 576, 324], fade: [0, 0, 40, 0], st: [['r2.sim-0.8', { el: 60 }], ['r2.sim+1', { el: 60 }], ['r2.sim+5', { el: 8 }]] }); });
         if (g > 0) alpha(g, function () { sunny(F.io('r2.sun-1', null, 1)); });
         F.say('r2.sun-1', 'r2.many-1.6', ['השמש עומדת', 'מאחורי הלוויין'], { y: 450, s: 92, cs: [C.sun] }); F.say('r2.many-1.2', 999, ['פי כמה', 'הרעש גדל?'], { y: 340, s: 92 }); F.say('r2.many+0.2', 999, ['פי 2?', 'פי 10?', 'פי 80?'], { y: 620, s: 80, w: 700, cs: [SUN, SUN, SUN] });
       } }
