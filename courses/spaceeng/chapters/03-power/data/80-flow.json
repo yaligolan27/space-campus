@@ -30,7 +30,7 @@
         "take": [
           { "sim": "t2-photon", "state": { "m": "si", "l": 600 } },
           { "sim": "t2-spectrum" },
-          { "sim": "t2-iv", "state": { "v": 2.7, "t": 28, "sun": 100 } }
+          { "sim": "t2-iv", "state": { "mpp": 1, "t": 75, "sun": 100 } }
         ],
         "task": {
           "n": "שרשרת שעובדת גם ביום רע",
