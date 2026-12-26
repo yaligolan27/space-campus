@@ -190,10 +190,10 @@
 
   /* ---- the sky at a height (km): a real sky above hills, that sinks and darkens, and from about 25 km the edge of the Earth under black space ---- */
   var air = document.createElement('canvas');
-  N.sky = function (ctx, r, hk, api) {
+  N.sky = function (ctx, r, hk, api, seen) {      // seen: how much of the photograph of the edge stands above the foot of the picture (its edge is at 0.62 of it)
     var up = sm((hk - 8) / 20), ph = Math.max(r.h * 0.9, r.w / 2.2), z = 1.5;
     if (up > 0) {       // the photograph begins with the same black
-      ctx.fillStyle = '#000102'; ctx.fillRect(r.x, r.y, r.w, r.h); R.pic(ctx, 'cart-edge', { x: r.x + r.w / 2 - ph * 1.15, y: r.y + r.h - ph * 0.72, w: ph * 1700 / 707, h: ph }, api);
+      ctx.fillStyle = '#000102'; ctx.fillRect(r.x, r.y, r.w, r.h); R.pic(ctx, 'cart-edge', { x: r.x + r.w / 2 - ph * 1.15, y: r.y + r.h - ph * (seen || 0.72), w: ph * 1700 / 707, h: ph }, api);
     }
     if (up <= 0) return low(ctx, r, hk, api);
     if (up >= 1) return;

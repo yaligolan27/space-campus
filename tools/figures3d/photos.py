@@ -4,7 +4,8 @@ python3 -I photos.py drift             the suit, the bag, the wall of the statio
 python3 -I photos.py chamber           the wall of the vacuum chamber
 python3 -I photos.py field             the night field behind the mast of tower.py
 python3 -I photos.py edge              black space above the edge of the Earth, behind the platform of cart.py
-python3 -I photos.py engines [names]   ten real engines, most of them at work: engine-<name>
+python3 -I photos.py engines [names]   eleven real engines, most of them at work: engine-<name>
+python3 -I photos.py jets              two electric engines at work, with the jet going down: jet-hall, jet-ion
 python3 -I photos.py row               ten engines in the order of their specific impulse, in one row of squares: engine-row
 python3 -I photos.py pipes             the pictures of pipe.py on one sheet: pipe-parts
 python3 -I photos.py sky               the sky low above the ground, behind an engine that fires: sky-low
@@ -92,11 +93,22 @@ def edge():
 ENGINES = {'f1': ('6527705', (90, 90, 2910, 2205), 1), 'rs25': ('SSC-20240229-s00310', (390, 0, 1650, 965), 1), 'orion': ('art001e001683', (0, 560, 2500, 2460), 1),      # name: the photograph, the part of it, how much lighter
            'draco': ('iss073e0814070', (1500, 3050, 4700, 5450), 1.5), 'hall': ('PIA23879', (0, 620, 3024, 2900), 1), 'ion': ('PIA04247', (560, 330, 1870, 1330), 1),
            'gas': ('s84-27017', (0, 40, 1905, 1469), 1), 'solid': ('8903737', (0, 200, 1534, 1350), 1), 'nuclear': ('GRC-1964-C-69680', (0, 0, 2048, 1536), 1),
-           'methane': ('SSC-20121108-S01645P', (180, 690, 1944, 2013), 1)}
+           'methane': ('SSC-20121108-S01645P', (180, 690, 1944, 2013), 1), 'aeps': ('GRC-2019-C-13121', (560, 480, 6720, 5131), 1)}
 def engines(*only):
     for n in only or ENGINES:
         f, box, light = ENGINES[n]; a = Image.open(IN + f + '.jpg'); colours = a.info.get('icc_profile'); a = a.convert('RGB').crop(box); a = srgb(a.resize((960, round(960 * a.height / a.width)), Image.LANCZOS), colours)
         (a if light == 1 else a.point(lambda v: min(255, round(255 * (v / 255) ** (1 / light))))).save(OUT + 'engine-' + n + '.png'); print(n, a.size)
+
+JETS = {'hall': ('PIA23879', (0, 620, 3024, 2900), 90, (1250, 1367), 1222), 'ion': ('PIA04247', (560, 330, 1870, 1330), -90, (553, 610), 590)}      # the photograph, the part of it, how it is turned, and then the middle of the engine and its width
+def jets(W=480, H=1500, wide=355, mid=(240, 300), end=470):
+    """two electric engines at work, turned so that the jet goes down; both stand at one place in one size on black. From the row end on the light of the jet is carried on: wider and weaker"""
+    for n, (f, box, turn, (cx, cy), size) in JETS.items():
+        a = Image.open(IN + f + '.jpg'); colours = a.info.get('icc_profile'); a = srgb(a.convert('RGB').crop(box), colours).rotate(turn, expand=True); k = size / wide; h = min(H, int((a.height - cy) / k) + mid[1])
+        a = a.transform((round(W * k), round(h * k)), Image.AFFINE, (1, 0, cx - mid[0] * k, 0, 1, cy - mid[1] * k), Image.BILINEAR).resize((W, h), Image.LANCZOS); p = np.zeros((H, W, 3), np.float32); p[:h] = np.asarray(a)
+        y = np.arange(H)[:, None, None]; x = np.arange(W); one = p[end - 25:end + 25].mean(0); one = np.stack([np.convolve(np.pad(one[:, c], 20, 'edge'), np.ones(41) / 41, 'valid') for c in range(3)], 1) - np.array([0, 2, 5]); on = np.zeros_like(p)      # the colours of the jet across, without the faint light of the room
+        for j in range(end - 60, H): on[j] = np.stack([np.interp((x - mid[0]) / (1 + max(0, j - end) / 900) + mid[0], x, np.clip(one[:, c], 0, 255)) for c in range(3)], 1) * math.exp(-max(0, j - end) / 460)
+        m = np.clip((y - end + 60) / 120, 0, 1); m = m * m * (3 - 2 * m); p = p * (1 - m) + on * m; side = (np.clip(np.minimum(x, W - 1 - x) / 48, 0, 1) * np.exp(-(np.abs(x - mid[0]) / 196) ** 4))[None, :, None]; side = side + (1 - side) * np.clip((330 - y) / 60, 0, 1) * np.clip(np.minimum(x, W - 1 - x) / 48, 0, 1)[None, :, None]; m = np.clip(y / 200, 0, 1) * side * np.clip((H - 1 - y) / 300, 0, 1); m = m * m * (3 - 2 * m)
+        Image.fromarray(np.clip(p * m, 0, 255).astype(np.uint8)).save(OUT + 'jet-' + n + '.png'); print(n, round(k, 2), h)
 
 ROUND = {'gas': (.32, .03, .50), 'mono': (.13, .09, .58), 'solid': (.27, .21, .54), 'draco': (.44, .22, .42), 'f1': (.30, .27, .44),      # the part of each engine that a round window shows: left, top and width, in shares of the width
          'methane': (.29, .21, .52), 'rs25': (.24, .03, .52), 'nuclear': (.38, .00, .52), 'hall': (.28, .15, .52), 'ion': (.27, .13, .48)}
@@ -222,4 +234,4 @@ def things(n=176):
         row.paste(b, (i * n, 0))
     row.save(OUT + 'things.png'); print(row.size)
 
-if __name__ == '__main__': {'orbit': orbit, 'limb': limb, 'planets': planets, 'bay': lambda: bay(*sys.argv[2:3]), 'sky': sky, 'places': lambda: places(float(sys.argv[2])), 'drift': drift, 'chamber': chamber, 'field': field, 'edge': edge, 'engines': lambda: engines(*sys.argv[2:]), 'row': row, 'pipes': pipes, 'hills': hills, 'clouds': clouds, 'sun': sun, 'jobs': jobs, 'things': things}[sys.argv[1]]()
+if __name__ == '__main__': {'orbit': orbit, 'limb': limb, 'planets': planets, 'bay': lambda: bay(*sys.argv[2:3]), 'sky': sky, 'places': lambda: places(float(sys.argv[2])), 'drift': drift, 'chamber': chamber, 'field': field, 'edge': edge, 'engines': lambda: engines(*sys.argv[2:]), 'jets': jets, 'row': row, 'pipes': pipes, 'hills': hills, 'clouds': clouds, 'sun': sun, 'jobs': jobs, 'things': things}[sys.argv[1]]()
