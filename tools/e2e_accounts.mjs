@@ -740,6 +740,21 @@ try {
   await po.waitForFunction((d) => document.querySelector('.stf .days .d[aria-pressed="true"] b')?.innerText === d, dm(0), { timeout: 8000 }).catch(() => {});
   const morn = await shown(); ok(eve === dm(1) && morn === dm(0), 'new: the attendance that stayed open since yesterday opens in the morning on today (' + [eve, morn].join(', ') + ')');
   await Ov.context.close();
+  /* a course that opens in three days, today, and yesterday: the attendance says when, and never fails on two weeks without a day of the course */
+  const opened = async (days) => {
+    await rpc(S.admin, 'admin_save_cohort', { p_id: cohort, p: { starts_on: days == null ? '' : il(days) } });
+    await pw.goto(WEB + '/maslul/' + B12 + 'attendance'); await pw.reload(); await pw.locator('.stf #view > :not(.app-load)').first().waitFor();
+    return pw.evaluate(() => { const n = (s) => document.querySelectorAll('.stf ' + s).length, d = document.querySelector('.stf .days .d');
+      return { said: document.querySelector('.stf #view').innerText.replace(/\s+/g, ' '), rows: n('.a-row'), pills: n('.days .d'), arrows: n('.days .nav'), table: n('table.wk thead th') - 2, wide: d ? d.offsetWidth : 0 }; });
+  };
+  const o3 = await opened(-3), o0 = await opened(0);
+  const toSet = async () => { await pw.goto(WEB + '/maslul/' + B12 + 'today'); await pw.locator('.stf .tiles').waitFor(); return (await pw.locator('.stf .to-set .row b').allInnerTexts()).join(); };
+  const setOpen = await toSet(), o1 = await opened(1); await opened(null);
+  const setLeft = await toSet();
+  ok(setLeft === 'תאריך הפתיחה' && setOpen === '', 'new: until the course opens an admin sees on "today" what is still to be set, and only that', setLeft + ' | ' + setOpen);
+  ok(/הקורס נפתח ביום/.test(o3.said) && /תיפתח כאן ביום הראשון של הקורס/.test(o3.said) && !/לא נטענו/.test(o3.said) && !o3.rows, 'new: before the course opens the attendance says when it does', o3.said.slice(0, 160));
+  ok(o0.rows >= 6 && o0.table === 1 && !o0.pills && !o0.arrows, 'new: on the first day of the course the list is there, without a strip of one single day', JSON.stringify(o0));
+  ok(o1.rows >= 6 && o1.table === 2 && o1.pills === 2 && !o1.arrows && o1.wide <= 96, 'new: on the second day there are two days to choose from, each of its own size', JSON.stringify(o1));
   await pw.setViewportSize({ width: 390, height: 844 });
   for (const hsh of ['', 'trainees', 'attendance', 'requests', 'settings', 'users', 't/' + noaE.enrollment_id]) {
     await pw.goto(WEB + '/maslul/' + (hsh ? B12 + hsh : '#/sys/staff'));
@@ -805,6 +820,63 @@ try {
   await pnh.locator('#view .pnl').first().waitFor();
   ok(/\/apollo-system\/staff\/#team$/.test(pnh.url()), 'the page of the previous version stays itself (the site has no switch any more)');
   await Nh.context.close();
+
+  /* ============ 13. a whole class asks to join at once, as on the first morning of a course ============ */
+  console.log('13. a whole class asks at once');
+  const CLASS = ['אורי ברק', 'גל סלע', 'רותם שטרן', 'עידו הראל'];
+  for (const [i, name] of CLASS.entries()) {
+    const s = await session('class' + i + '@example.com', name);
+    await rpc(s, 'register', { p_full_name: name, p_phone: '050000004' + i, p_org: {}, p_accept: true });
+    await rpc(s, 'request_enrollment', { p_cohort: cohort, p_answers: {}, p_location_consent: true });
+  }
+  const Nr = await open(browser, { name: 'new lead, a class', store: NEW, session: S.lead }), pnr = Nr.page;
+  const reqOf = (name) => pnr.locator('.stf .req', { hasText: name }), mineOf = (name) => reqOf(name).getByLabel('מפקד/ת אישי/ת');
+  await pnr.goto(WEB + '/maslul/' + B12 + 'requests');
+  await reqOf(CLASS[0]).waitFor();
+  const rowsAt = await pnr.locator('.stf .req').evaluateAll((l) => l.map((e) => Math.round(e.getBoundingClientRect().height)));
+  ok(rowsAt.length === 4 && rowsAt.every((x) => x < 120), 'requests: on a computer each one is a single row, so a whole class can be seen at once   ' + rowsAt.join());
+  ok(await pnr.evaluate(() => { const c = (q) => getComputedStyle(document.querySelector(q)).color; return c('.stf .req') === c('.stf .rows'); }), 'requests: the words of a request are not in the colour of an error');
+  await fits(pnr, 'new requests of a class, 1280');
+  await mineOf(CLASS[1]).selectOption({ label: 'שירה דהן' });
+  await reqOf(CLASS[0]).getByRole('button', { name: 'לאשר' }).click();
+  await reqOf(CLASS[0]).waitFor({ state: 'detached' });
+  ok((await mineOf(CLASS[1]).evaluate((e) => e.selectedOptions[0].text)) === 'שירה דהן', 'requests: a commander picked for one trainee stays picked after a decision about another');
+  await pnr.getByRole('button', { name: 'לאשר את כל 3 החניכים' }).click();
+  const askAll = await pnr.locator('dialog').innerText();
+  ok(CLASS.slice(1).every((n) => askAll.includes(n)) && !askAll.includes(CLASS[0]), 'requests: before a whole class is approved its names stand in the question', askAll.slice(0, 300));
+  await pnr.locator('dialog').getByRole('button', { name: 'לאשר את כולם' }).click();
+  await pnr.locator('.stf .req').first().waitFor({ state: 'detached' });
+  await pnr.goto(WEB + '/maslul/' + B12 + 'trainees');
+  await pnr.locator('.stf .t-row', { hasText: CLASS[3] }).waitFor();
+  const inCourse = await pnr.locator('.stf .t-row').allInnerTexts();
+  ok(CLASS.every((n) => inCourse.some((t) => t.includes(n))) && /שירה דהן/.test(inCourse.find((t) => t.includes(CLASS[1])) || ''), 'requests: one press approves the rest of the class, each with the commander who was picked', inCourse.join(' | ').slice(0, 300));
+
+  /* those who came in without a commander: one line on "today", and one list where each is given one */
+  const attention = async (days) => {
+    await rpc(S.admin, 'admin_save_cohort', { p_id: cohort, p: { starts_on: days == null ? '' : il(days) } });
+    await pnr.goto(WEB + '/maslul/' + B12 + 'today'); await pnr.reload(); await pnr.locator('.stf .ins .row').first().waitFor();
+    const more = pnr.getByRole('button', { name: /להציג את כל/ }); if (await more.count()) await more.click();
+    return pnr.locator('.stf .ins').innerText();
+  };
+  const first = await attention(2), later = await attention(null);
+  ok(/5 חניכים עוד בלי מפקד\/ת/.test(later) && !/בלי מפקד\/ת אישי\/ת/.test(later), 'today: a class without commanders is said in one line, not once for each trainee', later.slice(0, 300));
+  ok(!/עוד אין לימוד/.test(first) && /עוד אין לימוד/.test(later), 'today: in the first week of a course nobody is behind yet', first.slice(0, 300));
+  ok((await pnr.locator('.stf .to-set').count()) === 0, 'today: what is still to be set is shown only to an admin, who can set it');
+  await pnr.locator('.stf .ins .row', { hasText: 'עוד בלי מפקד/ת' }).click();
+  await pnr.locator('.stf .as-row').first().waitFor();
+  await fits(pnr, 'new trainees without a commander, 1280');
+  const alone = await pnr.locator('.stf .as-row').count();
+  await pnr.locator('.stf .as-row', { hasText: CLASS[0] }).getByLabel('מפקד/ת אישי/ת').selectOption({ label: 'שירה דהן' });
+  await pnr.locator('.stf .as-row', { hasText: CLASS[0] }).waitFor({ state: 'detached' });
+  ok(alone === 5 && (await pnr.locator('.stf .as-row').count()) === 4 && (await pnr.evaluate(() => (document.activeElement.dataset || {}).k || '')).startsWith('as:'),
+    'trainees: each of those without a commander is given one in the list itself, and the next one is ready', String(alone));
+  await pnr.goto(WEB + '/maslul/' + B12 + 'attendance');
+  await pnr.locator('.stf .tools select').waitFor();
+  ok((await pnr.locator('.stf .tools select').evaluate((e) => e.selectedOptions[0].text)) === 'בלי מפקד/ת' && (await pnr.locator('.stf .a-row').count()) === 4, 'attendance: the same choice of a commander goes along, and says itself');
+  await pnr.locator('.stf .tools select').selectOption({ label: 'רוני גולן' });
+  await pnr.getByText('אין חניכים אצל המפקד/ת שנבחר/ה.').waitFor();
+  ok((await pnr.locator('.stf .a-row, .stf table.wk').count()) === 0, 'attendance: a commander who has no trainees yet gets a sentence, not an empty table');
+  await Nr.context.close();
   await A.context.close();
 } catch (e) {
   fails.push('stopped: ' + (e && e.message || e).split('\n')[0]);

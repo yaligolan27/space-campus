@@ -2150,9 +2150,11 @@ if (on('9b', 'on an iPhone')) {
   check('the home fills the screen between the clock and the bar: one screen, everything clear of both', fit.b.every((b) => b <= fit.t + 1) && fit.top >= 59 && fit.sh <= fit.H + 1, JSON.stringify(fit));
   const touch = (type, X, Y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: X, y: Y }] });
   const mid = (i) => (x.tabs[i].l + x.tabs[i].r) / 2, y = (x.bar.t + x.bar.b) / 2;
+  /* where the lens stands in each frame, written down by the page itself: asked from here, a busy machine answers only after it has arrived */
+  await p.evaluate(() => { const w = window.__lens = []; (function f() { const e = document.querySelector('.tab-lens'); if (e) w.push(Math.round(e.getBoundingClientRect().left)); if (w.length < 600) requestAnimationFrame(f); })(); });
   await touch('touchStart', mid(1), y); await touch('touchEnd'); await went(p, '#/practice');
-  const early = await bar(); await p.waitForTimeout(900); let z = await bar();
-  check('a press opens the tab, and the lens travels to it', z.hash === '#/practice' && under(z) && Math.abs(early.lens.l - z.lens.l) > 2, JSON.stringify([early.lens, z.lens, z.on]));
+  await p.waitForTimeout(900); let z = await bar(); const way = [...new Set(await p.evaluate(() => window.__lens))];
+  check('a press opens the tab, and the lens travels to it', z.hash === '#/practice' && under(z) && way.some((l) => Math.abs(l - x.lens.l) > 2 && Math.abs(l - z.lens.l) > 2), JSON.stringify([way.slice(0, 40), z.lens, z.on]));
   await touch('touchStart', mid(1), y); for (let k = 1; k <= 8; k++) { await touch('touchMove', mid(1) + (mid(3) - mid(1)) * k / 8 + 6, y); await p.waitForTimeout(16); }
   await p.waitForTimeout(350); z = await bar(); await shot('drag');
   check('the lens follows a finger that slides along the bar, and nothing opens yet', z.hash === '#/practice' && Math.abs((z.lens.l + z.lens.r) / 2 - mid(3) - 6) < 8, JSON.stringify(z.lens));
@@ -2577,6 +2579,20 @@ if (on('10b', 'the schedule and the attendance')) {
   await lw.page.waitForSelector('.sc-track', { timeout: 5000 });
   check('a Saturday: the end of the week that was, not a day of the next one', norm(await text(lw.page, '.sc-track p')) === 'שבוע 1 מתוך 5 הסתיים', await text(lw.page, '.sc-track p'));
   await lw.ctx.close();
+
+  /* a weekend, and the days before the course: the board opens on what comes, and "היום" goes back there. The second week here has no Sunday */
+  const we = await sc({ store: { 'apollo:schedule:view': '"day"' }, cal: Object.assign(calendar(), { events: sessions(false).filter((e) => !/^k20-/.test(e.key)) }) });
+  const stands = async (iso, ...press) => {
+    await we.page.clock.setFixedTime(new Date(iso)); await we.page.reload(); await we.page.waitForSelector('.sc-days', { timeout: 5000 });
+    for (const b of press) await we.page.click(b);
+    return we.page.evaluate(() => [document.querySelector('.sc-bh h2').firstChild.textContent.trim(), document.querySelector('.sc-days [aria-pressed="true"]')?.getAttribute('data-v'),
+      document.querySelector('[data-sc="today"]').getAttribute('aria-disabled') === 'true', document.querySelector('[data-sc="wk"][data-v="-1"]').disabled]);
+  };
+  const SAT = '2026-12-19T10:00:00Z', BACK = '[data-sc="wk"][data-v="-1"]', sat = [await stands(SAT), await stands(SAT, BACK), await stands(SAT, BACK, '[data-sc="today"]')], coming = ['שבוע 2', '2026-12-21', true, false];
+  check('a weekend: the board opens on the week that comes, on its first day with sessions, and "היום" goes back there', J(sat) === J([coming, ['שבוע 1', '2026-12-13', false, true], coming]), J(sat));
+  const early = await stands('2026-12-04T10:00:00Z');
+  check('before the course: the board opens on its first day, and there is no empty week behind it', J(early) === J(['שבוע 1', '2026-12-13', true, true]), J(early));
+  await we.ctx.close();
 
   /* a course that starts in the middle of a week: its days are counted from the day it starts */
   const mw = await sc({ cal: Object.assign(calendar(), { course: { start: '2026-12-14', weeks: 5 } }) });

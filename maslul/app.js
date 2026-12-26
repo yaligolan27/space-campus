@@ -3833,19 +3833,33 @@
   function bounds() {
     var t = dayOf(Date.now()), a = SC.ev.length ? dayOf(SC.ev[0].s) : t, z = SC.ev.length ? dayOf(SC.ev[SC.ev.length - 1].s) : t, c = course5();
     if (c) { a = a < c.start ? a : c.start; z = z > kAdd(c.start, c.weeks * 7 - 1) ? z : kAdd(c.start, c.weeks * 7 - 1); }
-    return { a: kSun(a < t ? a : t), z: kSun(z > t ? z : t) };
+    return { a: kSun(a), z: kSun(z) };
+  }
+  /* The day that stands for today on the board. At a weekend the week that opens is the one that comes, and outside the days
+     of the course there is no today at all: then it is the next day that has sessions, or, after the course, its last one. */
+  function nearToday(a, z) {
+    var t = dayOf(Date.now()), d = SC.ev.filter(shown).map(function (e) { return dayOf(e.s); });
+    if (ofDay(t).length || (kWd(t) < 5 && (!d.length || (t >= a && t <= z)))) return t;
+    return d.filter(function (k) { return k > t; })[0] || d[d.length - 1] || kAdd(kSun(t), 7);
+  }
+  function dayNow() { var b = bounds(); return nearToday(b.a, kAdd(b.z, 6)); }
+  /* the day that is picked as a week opens: today, or the first day of it that has sessions */
+  function dayIn(wk) {
+    var n = dayNow(), i, k;
+    if (kSun(n) === wk) return n;
+    for (i = 0; i < 7; i++) { k = kAdd(wk, i); if (ofDay(k).length) return k; }
+    return wk;
   }
   function anchor() {
     if (SC.wk) return;
-    var t = dayOf(Date.now()), f = SC.ev.length ? dayOf(SC.ev[0].s) : t, l = SC.ev.length ? dayOf(SC.ev[SC.ev.length - 1].s) : t;
-    var k = t < f ? f : t > l ? l : t;
-    SC.wk = kSun(k); SC.day = k;
+    var n = SC.ev.length;
+    SC.day = nearToday(n && dayOf(SC.ev[0].s), n && dayOf(SC.ev[n - 1].s)); SC.wk = kSun(SC.day);
   }
   function viewNow() { return NARROW.matches ? 'day' : (ls(SCK.view) === 'day' ? 'day' : 'week'); }
   function board(today) {
     var days = weekDays(), v = viewNow(), wn = weekNo(SC.wk), b = bounds(), staff = SC.ev.some(function (e) { return e.staff; });
-    if (days.indexOf(SC.day) < 0) SC.day = days.indexOf(today) >= 0 ? today : days[0];
-    var kinds = {}, onWeek = kSun(today) === SC.wk && (v === 'week' || SC.day === today);
+    if (days.indexOf(SC.day) < 0) SC.day = dayIn(SC.wk);
+    var kinds = {}, near = dayNow(), onWeek = kSun(near) === SC.wk && (v === 'week' || SC.day === near);
     SC.ev.forEach(function (e) { if (shown(e)) kinds[e.kind] = 1; });
     return '<section class="card sc-board" aria-label="הלוח של השבוע"><div class="sc-bh">' +
       '<h2>' + (wn ? 'שבוע ' + wn + ' ' : 'שבוע ') + '<small>' + esc(rangeText(SC.wk, kAdd(SC.wk, days.length - 1))) + '</small></h2><span class="sc-pr"></span>' +
@@ -3939,12 +3953,12 @@
       /* a press outside the card of a session puts the card away (as in a calendar) */
       if (!t && SC.open && !(ev.target.closest && ev.target.closest('.sc-pop'))) { SC.open = ''; paintSchedule(); return; }
       if (!t || t.disabled) return;
-      var a = t.getAttribute('data-sc'), v = t.getAttribute('data-v'), today = dayOf(Date.now()), e;
+      var a = t.getAttribute('data-sc'), v = t.getAttribute('data-v'), e;
       if (a !== 'ev' && a !== 'close') SC.open = '';
       if (a === 'wk' || a === 'week') {
         SC.wk = a === 'wk' ? kAdd(SC.wk, 7 * +v) : v;
-        SC.day = kSun(today) === SC.wk ? today : SC.wk;
-      } else if (a === 'today') { SC.wk = kSun(today); SC.day = today; }
+        SC.day = dayIn(SC.wk);
+      } else if (a === 'today') { SC.day = dayNow(); SC.wk = kSun(SC.day); }
       else if (a === 'close') { shut(); return; }
       else if (a === 'day') SC.day = v;
       else if (a === 'view') lsSet(SCK.view, v);

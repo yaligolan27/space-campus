@@ -1422,7 +1422,7 @@ p.mp-c,.mp-c:is([aria-pressed="true"],[aria-expanded]){color:var(--ink)}
 .cf{display:flex;flex-direction:column;gap:18px}
 .f-row{display:flex;flex-direction:column;gap:8px;min-width:0}
 .f-row label{font-size:16px;font-weight:500;color:var(--ink2)}
-.req{color:var(--corali)}
+label .req{color:var(--corali)}
 .in{width:100%;min-height:52px;font:inherit;font-size:17px;line-height:1.45;color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent);border:1.5px solid var(--line2);border-radius:16px;padding:11px 16px}
 .in::placeholder{color:var(--mut);opacity:1}
 .in[type=search]{-webkit-appearance:none;appearance:none}      /* an older Safari draws its own grey field there */
