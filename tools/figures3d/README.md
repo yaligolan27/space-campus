@@ -16,7 +16,7 @@ The pictures live in `campus/assets/ground/`, each with a row in its `credits.js
 | `lake.py` | the frozen lake and the stone on its string: `lake-ice`, `lake-stone` |
 | `desk.py` | the sheet of paper, the pin and the pencil: `desk-*` |
 | `suit.py`, `cart.py` | NASA's suit for work in space, empty: `suit.py` takes it out of NASA's model without its backpack and bends an arm, `cart.py` puts it on its platform: `cart-suit`, `cart-net`, `cart-arm` (six stages of a throw side by side) |
-| `voyager.py` | NASA's model of Voyager from the side of its golden record, in the materials of the real one; its three generators and its two antennas of ten metres are drawn at their real size: `voyager` |
+| `voyager.py` | NASA's model of Voyager from the side of its golden record, in the materials of the real one; its three generators and its two antennas of ten metres are drawn at their real size: `voyager`; with `talks`, from the side to which it sends, its dish toward the Earth: `voyager-talks` |
 | `engine.py` | a rocket engine from outside, with a short nozzle or a huge one: `engine-sl`, `engine-vac` |
 | `tank.py` | a glass tank on a small satellite engine: `tank-engine` |
 | `craft.py` | three spacecraft and the tanks of six engines, seen from so far away that a metre has the same length everywhere, so that a drawing can put them side by side at one scale: `craft-moon` (Apollo's lunar module), `craft-dawn`, `craft-geo`, `ball-metal`, `ball-fibre`, `ball-motor` |
