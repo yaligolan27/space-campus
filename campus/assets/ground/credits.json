@@ -36,6 +36,8 @@
   "fall-tower.webp": { "km": "a mast of 20 m with a platform, cut out", "by": "drawn for the course; light: Poly Haven, \"Kloppenheim 02\"", "license": "CC0" },
   "lift-wall.webp": { "km": "the wall of a lift shaft, 6.2 by 3 m; it repeats from top to bottom", "by": "drawn for the course; surfaces: Poly Haven, \"Concrete Wall 007\" and \"Metal Plate\"", "license": "CC0" },
   "lift-cage.webp": { "km": "the cage of a goods lift, with a scale and a display, cut out", "by": "drawn for the course; surface: Poly Haven, \"Metal Plate\"", "license": "CC0" },
+  "mast-top.webp": { "km": "the case of 80 kg on its scale, on the top of an imaginary mast that rises from the South Pole", "by": "drawn for the course", "license": "CC0" },
+  "mast-snow.webp": { "km": "the same case on the snow of the South Pole", "by": "drawn for the course", "license": "CC0" },
   "lift-case.webp": { "km": "the case of 80 kg that stands in it, cut out", "by": "drawn for the course", "license": "CC0" },
   "lake-ice.webp": { "km": "a frozen lake with snow at its edges, 6.2 by 4.7 m, from above", "by": "drawn for the course; snow: Poly Haven, \"Snow 02\"", "license": "CC0" },
   "lake-stone.webp": { "km": "a round stone with a cord tied around it, from above, cut out", "by": "drawn for the course; surface: Poly Haven, \"Rock Surface\"", "license": "CC0" },
