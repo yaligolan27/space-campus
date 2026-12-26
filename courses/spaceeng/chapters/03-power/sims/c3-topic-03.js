@@ -196,7 +196,7 @@
       ctx.clearRect(0, 0, w, h);
       R.inside(ctx, A, function () {
         L.rect(ctx, 0, 0, w, h, '#04070d'); S.stars(ctx, c, { a: 0.8 });
-        if (!P[2]) { var r = h * 0.33, x = w * 0.27, y = h * 0.45; S.draw(ctx, { cam: S.camera({ x: x - r, y: y - r, w: 2 * r, h: 2 * r, eye: [-6, 0, 0], at: [0, 0, 0], up: [0, 0, 1], fov: 2 * Math.asin(1 / 6) / D }), items: [S.earthBall([0, 0, 0], 1, S.turn([0, 0, 1], 150))], sun: [-0.8, 0.45, 0.35], shadow: 0, amb: 0.03 }); }
+        if (!P[2]) { var r = h * 0.33, x = w * 0.27, y = h * 0.45; L.keep(ctx, 'earth', { x: x - r, y: y - r, w: 2 * r, h: 2 * r }, [S.ready], function (p) { S.draw(p, { cam: S.camera({ x: x - r, y: y - r, w: 2 * r, h: 2 * r, eye: [-6, 0, 0], at: [0, 0, 0], up: [0, 0, 1], fov: 2 * Math.asin(1 / 6) / D }), items: [S.earthBall([0, 0, 0], 1, S.turn([0, 0, 1], 150))], sun: [-0.8, 0.45, 0.35], shadow: 0, amb: 0.03 }); }); }
         else if ((im = S.shot(P[2], api.redraw))) { var H1 = h * P[5], W1 = H1 * im.width / im.height, rings = sel === 4, m = w * (rings ? tall ? 0.64 : 0.9 : 0.52); if (W1 > m) { H1 *= m / W1; W1 = m; } ctx.drawImage(im, w * (rings && tall ? 0.345 : P[3]) - W1 / 2, h * P[4] - H1 / 2, W1, H1); }
         S.draw(ctx, { cam: c, items: winged(area, 0.5 / Math.sqrt(d)), sun: LIGHT, shine: 0.25, amb: 0.17, shadow: Math.max(2.6, 0.6 * H.wingSize(area).l) });
         /* the wings that it has: two square metres */

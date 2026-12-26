@@ -79,6 +79,7 @@ jobs:
             /courses/**/sims/00-*.js
             /courses/**/videos/**/timeline.*.json
             /engine/tokens.css
+            /engine/campus.js
             /campus/assets/entry/globe/
             /campus/assets/ground/
             /campus/assets/chapters/

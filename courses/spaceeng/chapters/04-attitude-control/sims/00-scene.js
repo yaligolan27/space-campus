@@ -312,7 +312,7 @@
       var b = mesh(i.m), M = i.M; geo(b); g.uniformMatrix4fv(P.u('M'), false, flat(M)); g.uniformMatrix3fv(P.u('N'), false, flat(normalOf(M))); g.uniform3fv(P.u('sz'), i.sz || [len([M[0], M[1], M[2]]), len([M[4], M[5], M[6]]), len([M[8], M[9], M[10]])]);
       g.uniform3fv(P.u('col'), hex((i.k === 9 || i.k === 12) && tx ? i.tint || '#ffffff' : i.c || '#cccccc')); g.uniform3fv(P.u('em'), i.e ? hex(i.e).map(function (v) { return Math.pow(v, 2.2) * (i.ek == null ? 0.8 : i.ek); }) : [0, 0, 0]); g.uniform3fv(P.u('rim'), i.rim ? hex(i.rim) : [0, 0, 0]);
       g.uniform1f(P.u('metal'), i.metal || 0); g.uniform1f(P.u('rough'), i.k === 12 && tx ? i.glint || 300 : i.r == null ? 0.6 : i.r); g.uniform1f(P.u('alpha'), i.a == null ? 1 : i.a); g.uniform1f(P.u('pat'), (i.k === 9 || i.k === 12) && !tx ? 0 : i.k || 0); g.uniform2fv(P.u('rep'), i.rep || [1, 1]);
-      g.drawArrays(g.TRIANGLES, 0, b.n);
+      if (i.k === 3 || i.k === 11) g.enable(g.CULL_FACE); g.drawArrays(g.TRIANGLES, 0, b.n); g.disable(g.CULL_FACE);
     }
     g.disable(g.BLEND); g.depthMask(true); items.forEach(function (i) { if ((i.a == null || i.a >= 1) && i.k !== 7 && i.k !== 8 && i.k !== 11) one(i); });
     var glass = items.filter(function (i) { return i.a != null && i.a < 1 || i.k === 7 || i.k === 8 || i.k === 11; }).map(function (i) { return [dot(add([i.M[12], i.M[13], i.M[14]], s.cam.eye, -1), s.cam.f), i]; }).sort(function (a, b) { return b[0] - a[0]; });

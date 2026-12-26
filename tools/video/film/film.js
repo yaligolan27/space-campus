@@ -237,9 +237,12 @@
   F.spot = {};
 
   /* ---- the simulations of the chapters, driven by the film ---- */
-  var DEFS = {}, colors = {}, INS = {};
-  window.Campus = { sim: function (id, fn) { DEFS[id] = fn; }, gloss: function (id, fn) { DEFS[id] = fn; }, photos: function () { }, earth: function () { }, earthMap: function () { }, scene: function () { return false; }, free: function () { return false; },
-    picture: function (u, fn) { var im = new Image(); im.onload = function () { fn(im); }; im.src = u; } };      /* the engine's own loads a picture in the background: a film waits for it (prepare) */
+  var DEFS = {}, colors = {}, INS = {}, LEFT = 0;      /* LEFT: photographs and bodies that were asked for and did not come yet */
+  /* What a simulation asks of the engine is answered by the engine of the site itself (film.html loads it), such as Campus.number(). Here stands only what a film does in its own way */
+  window.Campus = Object.assign({}, window.Campus, { sim: function (id, fn) { DEFS[id] = fn; }, gloss: function (id, fn) { DEFS[id] = fn; }, photos: function () { }, earth: function () { }, earthMap: function () { }, scene: function () { return false; }, free: function () { return false; }, flat: function () { return false; },
+    picture: function (u, fn) { var im = new Image(); im.onload = function () { fn(im); }; im.src = u; },      /* the engine's own loads a picture in the background: a film waits for it (prepare) */
+    insist: function (ask) { ask(none); },      /* the files stand beside the page, so nothing has to be asked for twice */
+    bytes: function (u, fn) { var q = new XMLHttpRequest(); LEFT++; q.open('GET', u); q.responseType = 'arraybuffer'; q.onload = function () { LEFT--; fn(q.response); }; q.send(); } });
   function none() { }
   function mount(id, w, h, den) {
     if (!DEFS[id]) throw new Error('no simulation ' + id);
@@ -248,11 +251,11 @@
     var api = I.api = {
       host: document.createElement('div'), colors: colors, fonts: { label: '600 14px "Noto Sans Hebrew"', num: '500 18px "Handjet"', sym: 'italic 600 19px "STIX Two Text"' }, rec: { sliders: [], home: [], loops: I.loops },
       canvas: function () { return info; }, onDraw: function (fn) { I.draw = fn; fn(); }, redraw: function () { I.dirty = true; },
-      slider: function (o) { var v = o.value, whole = o.step >= 1 && (o.max - o.min) / o.step <= 12; return { get value() { return v; }, set: function (q) { q = clamp(+q, o.min, o.max); if (whole) q = o.min + Math.round((q - o.min) / o.step) * o.step; v = q; if (o.onInput) o.onInput(v); I.dirty = true; }, el: document.createElement('input') }; },
+      slider: function (o) { var v = o.value, whole = o.step >= 1 && (o.max - o.min) / o.step <= 12; return { get value() { return v; }, set: function (q) { q = clamp(+q, o.min, o.max); if (whole) q = o.min + Math.round((q - o.min) / o.step) * o.step; v = q; if (o.onInput) o.onInput(v); I.dirty = true; }, roll: function (q) { v = clamp(+q, o.min, o.max); }, el: document.createElement('input') }; },
       choice: function (o) { var v = o.value; return { get value() { return v; }, set: function (q) { v = q; if (o.onChange) o.onChange(v); I.dirty = true; } }; },
       toggle: function (o) { var v = !!o.value; return { get value() { return v; }, set: function (q) { v = !!q; if (o.onChange) o.onChange(v); I.dirty = true; } }; },
       button: function (label, fn) { I.press[label] = fn; return document.createElement('button'); }, readout: function () { return { set: function (s) { I.said = s; } }; }, note: none, loop: function (fn) { I.loops.push(fn); },
-      drag: none, scrub: none, grab: function () { return { paint: none, held: null, used: true, hover: null }; }, orbit: function () { return I.rot; }, onState: function (fn) { I.states.push(fn); },
+      drag: none, scrub: none, grab: function () { return { paint: none, held: null, used: true, hover: null }; }, orbit: function () { return I.rot; }, onState: function (fn) { I.states.push(fn); }, keeps: none,
       nearest: function (fn, lo) { return lo; },
       project: function (p, v) { var cy = Math.cos(v.yaw), sy = Math.sin(v.yaw), cp = Math.cos(v.pitch), sp = Math.sin(v.pitch), X = p[0] * cy - p[1] * sy, Y = p[0] * sy + p[1] * cy, z = p[2]; return { x: v.cx + v.scale * X, y: v.cy - v.scale * (Y * sp + z * cp), d: Y * cp - z * sp }; }
     };
@@ -264,10 +267,11 @@
   F.sim = function (id, o) {
     o = o || {}; var w = o.w || 576, h = o.h || 324, box = o.box || [150, 14, 1620, 911], a = at(o.a == null ? cur.a : o.a), k = cur.n + ':' + id + (o.k || ''), I = INS[k], den = box[2] / (o.crop ? o.crop[2] : w) * R, now = Math.round(T * 30), n, was; if (T < a) a = T;
     function give(t) { if (o.st) { var s = Array.isArray(o.st) ? keyed(o.st, t) : typeof o.st === 'function' ? o.st(t) : o.st, j = JSON.stringify(s); if (j !== I.last) { I.last = j; I.api.setState(s); } } if (o.rot) Object.assign(I.rot, keyed(o.rot, t)); }
-    if (!I || now < I.n || now > I.n + 40) { was = window.Sat3.draw; window.Sat3.draw = none; I = INS[k] = mount(id, w, h, den); window.Sat3.draw = was; I.n = Math.round(a * 30); give(a); if (dry) { I.draw(); return I; } }
+    if (!I || now < I.n || now > I.n + 40) { was = window.Sat3.draw; window.Sat3.draw = none; I = INS[k] = mount(id, w, h, den); window.Sat3.draw = was; I.c.kept = null; I.n = Math.round(a * 30); give(a); if (dry) { I.draw(); return I; } }
     if (dry) return I;
-    /* everything between the last frame and this one happens here too, without the expensive picture, so a film cut into parts has no seams */
-    for (n = I.n + 1; n <= now; n++) { give(n / 30); I.loops.forEach(function (f) { f(1 / 30, n / 30); }); if (n < now && I.dirty && I.loops.length) { was = window.Sat3.draw; window.Sat3.draw = none; I.draw(); window.Sat3.draw = was; I.dirty = false; } }
+    /* everything between the last frame and this one happens here too, without the expensive picture, so a film cut into parts has no seams. What a drawing keeps
+       of such a picture (L.keep in 00-tools.js) would stay without its bodies, so it is thrown away */
+    for (n = I.n + 1; n <= now; n++) { give(n / 30); I.loops.forEach(function (f) { f(1 / 30, n / 30); }); if (n < now && I.dirty && I.loops.length) { was = window.Sat3.draw; window.Sat3.draw = none; I.draw(); window.Sat3.draw = was; I.c.kept = null; I.dirty = false; } }
     I.n = now; I.draw(); I.dirty = false; x.save(); x.globalAlpha *= o.al == null ? 1 : o.al; x.imageSmoothingQuality = 'high';
     if (o.fade) soft(I.c, o.crop.map(function (v) { return v * den; }), box, o.fade); else if (o.crop) x.drawImage(I.c, o.crop[0] * den, o.crop[1] * den, o.crop[2] * den, o.crop[3] * den, box[0], box[1], box[2], box[3]); else x.drawImage(I.c, box[0], box[1], box[2], h * den / R); x.restore(); return I;
   };
@@ -307,8 +311,8 @@
     prepare: async function () {
       var cs = getComputedStyle(document.documentElement); ['bg', 'bg2', 'panel', 'line', 'text', 'muted', 'a', 'b', 'c', 'd', 'e', 'you', 'ok', 'bad', 'accent'].forEach(function (n) { colors[n] = cs.getPropertyValue('--' + n).trim(); });
       var jobs = []; ['400', '500', '600', '700', '800'].forEach(function (w) { jobs.push(document.fonts.load(w + ' 40px Heebo', 'אבA1')); }); ['600 14px "Noto Sans Hebrew"', '500 18px "Handjet"', 'italic 600 19px "STIX Two Text"', '400 40px "STIX Two Math"'].forEach(function (f) { jobs.push(document.fonts.load(f, 'אA1√')); }); await Promise.all(jobs);
-      var S = window.Sat3; S.hasGL(); S.photos(ROOT + 'campus/assets/entry/globe/'); await new Promise(function (ok) { if (S.ready) ok(); else S.onPhotos(ok); }); var ready = S.shot, left = 0;      /* the ground: wait for each photograph once it is asked for */
-      S.shot = function (n, fn) { var im = ready(n, fn); if (!im && !S.shot['w' + n]) { S.shot['w' + n] = 1; left++; ready(n, function () { left--; }); } return im; }; window.VIDEO.ground = async function () { while (left > 0) await new Promise(function (r) { setTimeout(r, 20); }); };
+      var S = window.Sat3; S.hasGL(); S.photos(ROOT + 'campus/assets/entry/globe/'); await new Promise(function (ok) { if (S.ready) ok(); else S.onPhotos(ok); }); var ready = S.shot;      /* the ground: wait for each photograph once it is asked for */
+      S.shot = function (n, fn) { var im = ready(n, fn); if (!im && !S.shot['w' + n]) { S.shot['w' + n] = 1; LEFT++; ready(n, function () { LEFT--; }); } return im; }; window.VIDEO.ground = async function () { while (LEFT > 0) await new Promise(function (r) { setTimeout(r, 20); }); };
     },
     init: async function (tl, k) {
       TL = tl; R = k / 1.5; cv.width = LAY.width = Math.round(W * R); cv.height = LAY.height = Math.round(H * R); if (!DEF) throw new Error('the film did not register itself');
