@@ -95,49 +95,118 @@
   });
 
   /* =====================================================================================
-     5. One year of shadows: many short ones low, few long ones high, and the battery that each orbit needs.
+     5. A year of shadows. The Earth, the orbit of our satellite, the geostationary orbit and the shadow stand here at one scale, seen from the side of the
+     equator with the north above. The Sun climbs and sinks through the year, and the shadow swings the other way: close to the Earth it always covers the
+     low satellite, and far away it meets the high one only around March and September. Under each satellite stand its shadows and its battery.
      Both batteries stand before the same camera, and a cylinder is 50 watt-hours in both, as in t4-size.
      ===================================================================================== */
   Campus.sim('t4-year', function (host, api) {
-    var V = window.Sat3, L = window.Lab, C = api.colors, cv = L.canvas(api, K.narrow() ? 1.05 : 0.56), t = 0, day = 0, YR = 365, PER = 1440 / S.T, geo = [], total = 0, k, still = H.still(cv, C), ONE = 50;
-    /* minutes of shadow on every day of the year in the geostationary orbit: the Sun's height over the equator, day 0 = 1 January */
-    for (k = 0; k < YR; k++) { var dec = 23.44 * Math.sin(2 * Math.PI * (k - 79) / 365.25), mn = K.eclipse(K.H_GEO, Math.abs(dec)) * 1436; geo.push(mn); if (mn > 0) total++; }
-    var ROW = [['מסלול נמוך', S.te, function (d) { return d * PER; }, YR * PER, 'you'], ['גאוסטציונרי', 70, function (d) { var n = 0, i; for (i = 0; i < d; i++) if (geo[i] > 0) n++; return n; }, 90, 'a']];
+    var V = window.Sat3, L = window.Lab, C = api.colors, cv = L.canvas(api, 0.78), D = Math.PI / 180, TAU = 2 * Math.PI, YR = 365, ONE = 50, PER = 1440 / S.T, GEO = K.R_GEO / K.RE, LEO = 1 + S.h / K.RE, SIDE = 22.5 * D, UP = 12.5 * D;
+    var day = L.STILL ? YR : 0, wait = 0, stay = false, lap = 0, t = 0, long = [], night = [], n = 0, k, cells = {}, MONTH = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'], FIRST = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365];
+    /* the Sun's height over the equator on every day of the year (day 0 is 1 January; the Earth is nearest to the Sun on the 4th and moves a little faster then), and with it how many minutes of shadow there are that night in the geostationary orbit */
+    function dec(d) { return Math.asin(0.3978 * Math.sin(TAU * (d - 78.6) / 365.25 + 0.0334 * (Math.sin(TAU * (d - 3) / 365.25) - 0.965))) / D; }
+    for (k = 0; k <= YR; k++) { var mn = k < YR ? K.eclipse(K.H_GEO, Math.abs(dec(k))) * 1436 : 0; long.push(mn); night.push(n); if (mn > 0) n++; }
     var lo = api.slider({ label: 'פריקה, מסלול נמוך', min: 10, max: 80, step: 1, value: 80, digits: 0, unit: '%' });
     var hi = api.slider({ label: 'פריקה, גאוסטציונרי', min: 10, max: 80, step: 1, value: 80, digits: 0, unit: '%' });
-    var say = H.say(api.readout());
-    api.note('אותו לוויין בשני המסלולים: 240 ואט בצל, סוללת ליתיום-יון. כל גליל הוא 50 ואט-שעה, ובצהוב מה שצל אחד מרוקן. כל קו בגרף הוא צל אחד, והגובה שלו הוא אורך הצל. במסלול הנמוך יש כל כך הרבה צללים שהקווים מתחברים.');
-    api.onState(function (s) { if (s.lo) lo.set(s.lo); if (s.geo) hi.set(s.geo); });
-    H.alive(api, function (dt) { t += dt; day = (day + dt * YR / 16) % (YR + 40); });
+    var when = api.slider({ label: 'התאריך', min: 0, max: YR, step: 1, value: day, format: date, onInput: function (v) { day = v; wait = 12; } });
+    var say = L.say(api);
+    api.note('כדור הארץ, שני המסלולים והצל באותו קנה מידה, והצל מפושט לגליל. הלוויינים מוגדלים מאוד. הלוויין הגבוה מצויר בכל לילה ברגע שהוא מול השמש. אותו לוויין בשני המסלולים: 240 ואט בצל, סוללת ליתיום-יון. כל גליל הוא 50 ואט-שעה.');
+    api.onState(function (s) { if (s.lo) lo.set(s.lo); if (s.geo) hi.set(s.geo); stay = s.day != null; if (stay || L.STILL) when.set(stay ? s.day : YR); wait = 0; });
+    api.keeps(function () { return [Math.round(day), stay]; }, function (v) { day = v[0]; stay = v[1]; when.roll(day); }, true);
+    function date(v) { v = Math.min(YR - 1, Math.floor(v)); var m = 0; while (v >= FIRST[m + 1]) m++; return (v - FIRST[m] + 1) + ' ב' + MONTH[m]; }
+    function years(v) { return v > 30 ? 'יותר מ-30 שנה' : v < 1 ? K.fmt(v * 12) + ' חודשים' : K.fmt(v, v < 10 ? 1 : 0) + ' שנים'; }
+
+    /* the picture above, and under it a half for each orbit */
+    function geo() {
+      var w = cv.w, h = cv.h, top = Math.round(h * 0.54), R = Math.min(w / 9.2, top / 3.3), all = (w - 66) / 2 / GEO; if (R > all && R * 0.8 < all) R = all; var x = w - GEO * R - Math.max(26, R * 0.62);
+      return { w: w, h: h, top: top, R: R, x: x, y: top * 0.5, half: [{ x: 4, w: w / 2 - 14 }, { x: w / 2 + 10, w: w / 2 - 14 }] };
+    }
+    /* a point of the scene (x away from the Sun, y away from us, z to the north, in radii of the Earth) on the picture. We look from far away, a little from above */
+    function at(G, x, y, z) { return [G.x + G.R * x, G.y - G.R * (z * Math.cos(UP) + y * Math.sin(UP))]; }
+    var hand = api.grab(cv, [{ r: 14, at: function () { var q = geo().half[1]; return [q.x + q.w * day / YR, geo().top + 29]; }, hit: function (x, y) { var G = geo(), q = G.half[x > G.w / 2 ? 1 : 0]; return Math.abs(y - G.top - 29) < 22 && x > q.x - 10 && x < q.x + q.w + 10 ? Math.abs(y - G.top - 29) : Infinity; },
+      set: function (x) { var G = geo(), q = G.half[x > G.w / 2 ? 1 : 0]; when.set(Math.round(K.clamp((x - q.x) / q.w, 0, 1) * YR)); } }], { hint: 'גררו את התאריך' });
+    V.onPhotos(function () { api.redraw(); });
+    L.alive(api, function (dt) {
+      if (L.STILL) return false; t += dt; lap = (lap + dt / 2.6) % 1; if (hand.held) return; if (wait > 0) { wait -= dt; stay = false; return; } if (stay) return;
+      if (day >= YR) day = 0; else { day = Math.min(YR, day + dt * YR / 26); if (day >= YR) wait = 3; } when.roll(Math.round(day));
+    });
+
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = L.small(cv) && !cv.low, d = Math.min(YR, day), res = [], bat = [];
+      var ctx = cv.ctx, G = geo(), w = G.w, h = G.h, R = G.R, d = dec(day) * D, i = Math.min(YR, Math.floor(day)), dark = long[i] > 0, q, p, a;
       ctx.clearRect(0, 0, w, h);
-      ROW.forEach(function (R, i) {
-        var y0 = i ? h * 0.52 : 6, hh = h * 0.44, D = (i ? hi : lo).value / 100, E = S.plan * R[1] / 60 / 0.9, cap = E / D, yrs = H.cycles(D) / R[3], goal = i ? 15 : S.years, ok = yrs >= goal * 0.985, col = C[R[4]];
+      /* the shadow: as wide as the Earth, and away from the Sun */
+      var ux = Math.cos(d), uy = Math.sin(d) * Math.cos(UP), l = Math.hypot(ux, uy), far = (w - G.x) / R + 2; ux /= l; uy /= l;
+      function beam(s, v) { return [G.x + R * (ux * s - uy * v), G.y + R * (uy * s + ux * v)]; }
+      var off = Math.min((G.x - 13) / ux, (G.y - 10) / Math.max(1e-6, Math.abs(uy))); H.sun(ctx, G.x - ux * off, G.y - uy * off, 7, C);
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, G.top); ctx.clip();
+      var g = ctx.createLinearGradient(G.x, G.y, beam(far, 0)[0], beam(far, 0)[1]); g.addColorStop(0, C.e + 'e0'); g.addColorStop(0.72, C.e + '66'); g.addColorStop(1, C.e + '18');
+      ctx.globalAlpha = 0.5; ctx.fillStyle = g; ctx.beginPath(); [[0, -1], [far, -1], [far, 1], [0, 1]].forEach(function (v) { p = beam(v[0], v[1]); ctx.lineTo(p[0], p[1]); }); ctx.fill(); ctx.globalAlpha = 1;
+      /* the light that just passes the Earth: gold up to there, and then the edge of the shadow */
+      [-1, 1].forEach(function (v) { a = beam(-9, v); p = beam(0, v); q = beam(far, v); K.line(ctx, a[0], a[1], p[0], p[1], C.you + '88', 1.3); K.line(ctx, p[0], p[1], q[0], q[1], C.e, 1.3); });
+
+      /* the geostationary orbit: its far half behind the Earth, its near half before it */
+      function ring(a0, a1, color, wide) { var cut = G.x - GEO * R < 0 ? ctx.createLinearGradient(0, 0, G.x, 0) : null; if (cut) { cut.addColorStop(0, color.slice(0, 7) + '00'); cut.addColorStop(1, color); } ctx.save(); ctx.strokeStyle = cut || color; ctx.lineWidth = wide; ctx.beginPath(); for (k = 0; k <= 60; k++) { a = a0 + (a1 - a0) * k / 60; p = at(G, GEO * Math.cos(a), GEO * Math.sin(a), 0); ctx.lineTo(p[0], p[1]); } ctx.stroke(); ctx.restore(); }
+      ring(0, Math.PI, C.you + 'aa', 1.6);
+      var E = { x: Math.floor(G.x - 1.25 * R), y: Math.floor(G.y - 1.25 * R), w: Math.ceil(2.5 * R) + 1, h: Math.ceil(2.5 * R) + 1 }, step = 2 * Math.round(d / D / 2);
+      L.keep(ctx, 'earth', E, [V.ready, step], function (x) {
+        var e = [0, -Math.cos(UP) * 60, Math.sin(UP) * 60];
+        V.draw(x, { cam: V.camera({ x: E.x, y: E.y, w: E.w, h: E.h, eye: e, at: [0, 0, 0], up: [0, 0, 1], fov: 2 * Math.atan(E.h / 2 / R / 60) / D, near: 58, far: 62, shift: [(G.x - E.x) / E.w - 0.5, (G.y - E.y) / E.h - 0.5] }), items: [V.earthBall([0, 0, 0], 1, V.turn([0, 0, 1], -152))], sun: [-Math.cos(step * D), 0, Math.sin(step * D)], shadow: 0, amb: 0.1, shine: 0.3 });
+      });
+      ring(Math.PI, TAU, C.you + 'dd', 2.2);
+      if (dark) { a = Math.asin(Math.sqrt(Math.max(0, 1 - Math.pow(GEO * Math.sin(d), 2))) / GEO); ring(-a, a, C.e, 5); }
+
+      /* the low orbit goes over the poles, 22.5 degrees from the line to the Sun */
+      function low(b) { return at(G, LEO * Math.cos(b) * Math.cos(SIDE), LEO * Math.cos(b) * Math.sin(SIDE), LEO * Math.sin(b)); }
+      function arc(b0, b1, color, wide) { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = wide; ctx.beginPath(); for (k = 0; k <= 60; k++) { p = low(b0 + (b1 - b0) * k / 60); ctx.lineTo(p[0], p[1]); } ctx.stroke(); ctx.restore(); }
+      var mid = -Math.atan2(Math.sin(d), Math.cos(d) * Math.cos(SIDE)), c = Math.hypot(Math.cos(d) * Math.cos(SIDE), Math.sin(d)), hf = Math.acos(K.clamp(Math.sqrt(1 - 1 / LEO / LEO) / c, -1, 1));
+      arc(mid + hf, mid + TAU - hf, C.you, 2.6); arc(mid - hf, mid + hf, C.e, 4);
+      ctx.restore();
+
+      /* the satellites: one picture for each light, and laid down where it is needed */
+      var z = Math.max(9.5, R * 0.2), all = ctx.canvas.sats || (ctx.canvas.sats = {}), side = Math.ceil(z * 5);
+      function body(name, light) {
+        var u = Math.min(2.5, Math.max(1, ctx.getTransform().a)), o = all[name + light] || (all[name + light] = document.createElement('canvas')), key = [side, u, V.ready].join(), x; if (o.key === key) return o;
+        o.key = key; o.width = o.height = Math.ceil(side * u); o.ground = 'ball'; x = o.getContext('2d'); x.setTransform(u, 0, 0, u, 0, 0);
+        V.draw(x, { cam: V.orbitCam({ x: 0, y: 0, w: side, h: side, yaw: 118, pitch: 24, dist: 60, at: [0, 0, 0.1], fov: 2 * Math.atan(side / z / 2 / 60) / D, near: 40, far: 80 }), items: V.sat({ wing: 28 }), sun: V.unit([-0.35, 0.8, -0.6]), shine: light ? 0.5 : 0.1, amb: light ? 0.3 : 0.1, shadow: 2.4 });
+        if (!light) { x.globalCompositeOperation = 'source-atop'; x.globalAlpha = 0.5; x.fillStyle = '#0b0a1c'; x.fillRect(0, 0, side, side); }
+        return o;
+      }
+      var b = mid + hf + lap * TAU, inD = lap > 1 - hf / Math.PI; if (L.STILL) { b = mid; inD = true; }
+      [[low(b), !inD], [at(G, GEO, 0, 0), !dark]].forEach(function (o) { ctx.drawImage(body('s', o[1]), o[0][0] - side / 2, o[0][1] - side / 2, side, side); });
+
+      L.pill(ctx, date(day), w - 2, 11, C.text, { align: 'right', font: K.LABEL, bg: C.bg, h: 20 });
+      /* its name: farther from the Earth when the shadow lies flat, and nearer when it is steep, so that no line of the orbit passes through the words */
+      K.text(ctx, 'הצל של כדור הארץ', G.x + R * (3.7 - 5 * Math.max(0, Math.abs(uy) - 0.17)), G.y + R * 2.3 * uy, C.text, K.SMALL, 'center', true);
+
+      /* under each satellite: its shadows since January, and its battery. Yellow is what one shadow takes out */
+      var res = [], bat = [];
+      [[lo, 35, Math.floor(day * PER), YR * PER, 7, 'מסלול נמוך'], [hi, 70, night[i], n, 15, 'גאוסטציונרי']].forEach(function (o, j) {
+        var B = G.half[j], y = G.top, x1 = B.x + B.w, dod = o[0].value / 100, cap = S.plan * o[1] / 60 / 0.9 / dod, yrs = H.cycles(dod) / o[3], ok = yrs >= o[4] * 0.985, col = ok ? C.c : C.b, m = B.x + B.w * day / YR;
         res.push([cap, yrs, ok]);
-        /* the year */
-        var o = { x0: nar ? 30 : 36, x1: w * 0.6, y0: y0 + 24, y1: y0 + hh - 20, xmin: 0, xmax: YR, ymin: 0, ymax: 80 }, P = H.plot(o), x;
-        K.text(ctx, R[0], o.x1, y0 + 9, col, K.LABEL, 'right', true); K.text(ctx, K.fmt(Math.round(R[2](Math.floor(d)))) + ' צללים', o.x0, y0 + 9, C.text, '700 14px "Noto Sans Hebrew", sans-serif', 'left', true);
-        o.yt = [0, 35, 70]; H.frame(ctx, o, C); H.ticks(ctx, o, C, null, function (v) { return String(v); }); K.line(ctx, o.x0, P.Y(35), o.x1, P.Y(35), 'rgba(255,255,255,0.07)', 1);
-        if (!i) { H.rect(ctx, o.x0 + 1, P.Y(S.te), o.x1 - o.x0 - 2, o.y1 - P.Y(S.te), col + '26'); H.rect(ctx, o.x0 + 1, P.Y(S.te), P.X(d) - o.x0 - 1, o.y1 - P.Y(S.te), col + 'aa'); for (x = o.x0 + 3; x < P.X(d); x += 3) K.line(ctx, x, P.Y(S.te), x, o.y1, 'rgba(0,0,0,0.28)', 1); }
-        else for (k = 0; k < YR; k++) if (geo[k] > 0) K.line(ctx, P.X(k + 0.5), o.y1, P.X(k + 0.5), P.Y(geo[k]), k < d ? col : col + '44', Math.max(0.8, (o.x1 - o.x0) / YR * 0.62));
-        if (d < YR) K.line(ctx, P.X(d), o.y0, P.X(d), o.y1, C.text, 1.4);
-        if (i) [['ינואר', 0.03], ['מרץ', 0.215], ['יוני', 0.46], ['ספטמבר', 0.725], ['דצמבר', 0.955]].forEach(function (q) { if (nar && q[1] !== 0.215 && q[1] !== 0.725) return; K.text(ctx, q[0], o.x0 + (o.x1 - o.x0) * q[1], o.y1 + 12, C.muted, K.SMALL, 'center', true); });
-        /* the battery: as many cells as the depth of discharge asks for. The yellow part is what one shadow empties and the light fills again */
-        var bx = w * (nar ? 0.62 : 0.615), bw = nar ? w - bx - 2 : w * 0.175, bh = nar ? hh - 52 : hh, ph = !i || geo[Math.floor(d) % YR] > 0 ? H.breath(t, i ? 3.2 : 1.6) : 0;
-        bat.push({ q: { x: bx, y: y0, w: bw, h: bh }, N: K.clamp(Math.round(cap / ONE), 1, 64), D: D, fill: Math.round((1 - ph) * 10) / 10, col: ok ? C.c : C.b });
-        var tx = nar ? bx + bw / 2 : w - 10, al = nar ? 'center' : 'right', ty = nar ? y0 + bh + 10 : y0 + hh / 2 - 10;
-        K.text(ctx, K.fmt(H.tidy2(cap)) + (nar ? '' : ' ואט-שעה'), tx, ty, C.text, '700 ' + (nar ? 14 : 15) + 'px "Noto Sans Hebrew", sans-serif', al, true); if (nar) K.text(ctx, 'ואט-שעה', tx, ty + 15, C.text, K.SMALL, al, true);
-        K.text(ctx, yr(yrs), tx, ty + (nar ? 31 : 21), ok ? C.c : C.b, K.SMALL, al, true);
+        K.text(ctx, o[5], x1, y + 8, C.text, K.LABEL, 'right', true); K.text(ctx, K.fmt(o[2]) + ' צללים', B.x, y + 8, C.e, '700 14px "Noto Sans Hebrew", sans-serif', 'left', true);
+        L.rect(ctx, B.x, y + 24, B.w, 10, C.e + '1f');
+        if (!j) { L.rect(ctx, B.x, y + 24, B.w, 10, C.e + '3a'); L.rect(ctx, B.x, y + 24, m - B.x, 10, C.e); }
+        else for (k = 0; k < YR; k++) if (long[k] > 0) L.rect(ctx, B.x + B.w * k / YR, y + 24, B.w / YR + 0.4, 10, k < day ? C.e : C.e + '66');
+        K.line(ctx, m, y + 21, m, y + 37, C.text, 2);
+        var by = y + 40, bh = h - by - 4, bw = Math.min(B.w * 0.46, bh * 1.15), pulse = L.STILL ? 0 : !j ? (inD ? (lap - 1 + hf / Math.PI) / (hf / Math.PI) : 1 - Math.min(1, lap / (1 - hf / Math.PI) * 1.25)) : dark ? H.breath(t, 1.5) : 0;
+        bat.push({ q: { x: B.x, y: by, w: bw, h: bh }, N: K.clamp(Math.round(cap / ONE), 1, 64), D: dod, fill: Math.round((1 - pulse) * 10) / 10 });
+        var tx = x1, ty = by + bh / 2 - 18;
+        K.text(ctx, K.fmt(H.tidy2(cap)) + ' ואט-שעה', tx, ty, C.text, '700 15px "Noto Sans Hebrew", sans-serif', 'right', true); K.text(ctx, (yrs > 30 ? '' : 'מחזיקה ') + years(yrs), tx, ty + 20, col, K.SMALL, 'right', true); K.text(ctx, j ? 'צל: עד 70 דקות' : 'צל: 35 דקות', tx, ty + 39, C.muted, K.SMALL, 'right', true);
       });
-      still(bat.map(function (b) { return [b.N, b.D, b.fill, b.col].join(); }).join('/'), function (g) {
-        bat.forEach(function (b) {
-          var m = Math.max(2, Math.round(Math.sqrt(b.N / 2.4))), a = Math.ceil(b.N / m), c = H.eye(b.q, [0.9, -4.2, 1.9], [0, 0, 0.1], [[-0.46, -0.16, 0], [0.46, -0.16, 0], [-0.46, 0.16, 0.33], [0.46, 0.16, 0.33]], 0.02, true);
-          V.draw(g, { cam: c, items: H.cells([0, 0, 0.012], 1, 1 - b.D, b.col, { n: a, m: m, count: b.N, used: b.D * b.fill, usedColor: C.you }), sun: [-0.45, -0.6, 0.85], shine: 0.35, amb: 0.36, shadow: 0 });
-        });
+      /* one scale for both: near enough for a battery of 18 cylinders, and farther for a larger one */
+      function rows(N) { return Math.max(2, Math.round(Math.sqrt(N / 2.4))); }
+      var wide = Math.max.apply(null, [0.25].concat(bat.map(function (o) { return Math.ceil(o.N / rows(o.N)) * H.STEP / 2 + 0.02; })));
+      bat.forEach(function (o) {
+        var m = rows(o.N), u = Math.min(2.5, Math.max(1, ctx.getTransform().a)), q = o.q, W = Math.ceil(q.w) + 8, H1 = Math.ceil(q.h) + 6, key = [o.N, o.D, o.fill, wide, W, H1, u, C.text].join(), pic = cells[key], x;
+        if (!pic) {
+          if (Object.keys(cells).length > 40) cells = {};
+          pic = cells[key] = document.createElement('canvas'); pic.width = Math.ceil(W * u); pic.height = Math.ceil(H1 * u); pic.ground = ''; x = pic.getContext('2d'); x.setTransform(u, 0, 0, u, 0, 0);
+          V.draw(x, { cam: H.eye({ x: 4, y: 2, w: q.w, h: q.h }, [0.9, -4.2, 1.9], [0, 0, 0.1], [[-wide, -0.12, 0], [wide, -0.12, 0], [-wide, 0.12, 0.33], [wide, 0.12, 0.33]], 0.02, true), items: H.cells([0, 0, 0.012], 1, 1 - o.D, C.c, { n: Math.ceil(o.N / m), m: m, count: o.N, used: o.D * o.fill, usedColor: C.you }), sun: [-0.45, -0.6, 0.85], shine: 0.35, amb: 0.36, shadow: 0 });
+        }
+        ctx.drawImage(pic, q.x - 4, q.y - 2, W, H1);
       });
-      function yr(v) { return v > 30 ? 'יותר מ-30 שנה' : v < 1 ? K.fmt(v * 12) + ' חודשים' : K.fmt(v, v < 10 ? 1 : 0) + ' שנים'; }
-      say(!res[0][2] ? 'במסלול הנמוך הסוללה <b>נשחקת אחרי ' + yr(res[0][1]) + '</b>, והמשימה נמשכת 7 שנים. צריך לרוקן אותה פחות.' : !res[1][2] ? 'בגאוסטציונרי הסוללה מחזיקה רק ' + yr(res[1][1]) + ', והמשימה שם נמשכת 15.'
+      hand.paint(ctx, C.text);
+      say(!res[0][2] ? 'במסלול הנמוך הסוללה <b>נשחקת אחרי ' + years(res[0][1]) + '</b>, והמשימה נמשכת 7 שנים. צריך לרוקן אותה פחות.' : !res[1][2] ? 'בגאוסטציונרי הסוללה מחזיקה רק ' + years(res[1][1]) + ', והמשימה שם נמשכת 15.'
         : 'שתי הסוללות שורדות את המשימה: <b>' + K.fmt(H.tidy2(res[0][0])) + ' ואט-שעה</b> במסלול הנמוך, <b>' + K.fmt(H.tidy2(res[1][0])) + '</b> בגאוסטציונרי.');
     });
   });
