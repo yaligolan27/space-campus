@@ -895,7 +895,7 @@ if (on('5c', 'a guess, the films, the opening and the end of a chapter')) {
     check('and the next try brings it', !(await np.locator('.les-vx').count()));
     await np.waitForFunction(() => document.querySelector('.k-film video').readyState > 0, null, { timeout: 6000 }).catch(() => {});
     await np.evaluate(() => { const v = document.querySelector('.k-film video'); v.pause(); v.currentTime = 30; v.dispatchEvent(new Event('error')); });
-    await np.click('.les-vx .btn'); await np.waitForFunction(() => { const v = document.querySelector('.k-film video'); return v.readyState > 0 && !v.seeking; }, null, { timeout: 6000 }).catch(() => {});
+    await np.click('.les-vx .btn'); await np.waitForFunction(() => { const v = document.querySelector('.k-film video'); return v.currentTime > 1 && !v.seeking; }, null, { timeout: 6000 }).catch(() => {});
     const at = await np.evaluate(() => document.querySelector('.k-film video').currentTime);
     check('a film that broke in the middle goes on from there', at >= 29.5, String(at));
     await np.route(gone, (r) => r.abort('connectionfailed')); await np.evaluate(() => document.querySelector('.k-film video').load());
@@ -1599,6 +1599,14 @@ if (on('5i', 'the words of a film, on a phone')) {
   {
     const v = await enter(F, { width: 1342, height: 780 }), a = await see(v.page); await goTo(v.page, 30); await v.page.waitForTimeout(200);
     check('a computer: the film is whole, and its words are not even asked for', whole(a) && !v.asked.some((u) => /\.vtt$/.test(u)), J(a)); await v.ctx.close();
+  }
+  /* a film that was made for another course opens with a title that names a chapter and a topic of that course: here it begins after it (from) */
+  const T = films.find((f) => f.v.from);
+  if (T) {
+    const v = await enter(T, { width: 390, height: 664 }), p = v.page, a = await see(p), first = T.w.filter((x) => x.t <= T.v.from + 0.12).pop();
+    await p.evaluate(() => { const v = document.querySelector('.les-v video'); v.muted = true; return v.play().catch(() => {}); });
+    const at = await p.waitForFunction(() => { const v = document.querySelector('.les-v video'); return v.currentTime > 0 && !v.seeking && v.currentTime; }, null, { timeout: 8000 }).then((h) => h.jsonValue(), String);
+    check('a film of another course begins after its title, and the words under it are those that are heard first', at >= T.v.from && at < T.v.from + 5 && first !== T.w[0] && norm(a.s) === norm(first.s), J([T.h, T.v.from, at, first, a.s])); await v.ctx.close();
   }
   /* the film about the daily practice: on a small phone the button under it still stands on the screen */
   const why = await read('media/streak-why.vtt');
@@ -3507,6 +3515,58 @@ if (on('14', 'on paper')) {
     const pale = await p.evaluate(FAINT); check(name + ' on paper: every word can be read', !pale.length, pale.slice(0, 4).join(' | '));
     check(name + ': no errors', !v.errors.length, v.errors.join(' | '));
     await v.ctx.close();
+  }
+}
+
+/* ===== 15. a contrast theme of Windows: the system picks the colours, and takes away every ground, shadow and gradient. What is said with
+   them is said again in the colours of the system: maslul/contrast.css, and for a drawing engine/campus.css ===== */
+if (on('15', 'a contrast theme of Windows')) {
+  const J = JSON.stringify, pool = (await pack(ch1.id)).test.filter((x) => x.type === 'mcq' || x.type === 'num');
+  const grounds = (where, sel) => where.locator(sel).evaluateAll((all) => all.map((e) => [e.getAttribute('aria-pressed') === 'true' || e.classList.contains('sel'), getComputedStyle(e).backgroundColor]));
+  for (const m of ['dark', 'light']) {
+    const name = 'a ' + m + ' contrast theme: ', plain = m === 'dark' ? '0,0,0' : '255,255,255';
+    /* a colour as it is seen: the system changes a ground and leaves how clear it was, so two that differ only in that look the same */
+    const hue = (c) => { const n = c.match(/[\d.]+/g).map(Number); return n.length > 3 && !n[3] ? plain : n.slice(0, 3).join(); };
+    /* what is on and what is off stand on different grounds, and there is one of each */
+    const apart = (list) => { const on = list.filter((x) => x[0]).map((x) => hue(x[1])), off = list.filter((x) => !x[0]).map((x) => hue(x[1])); return on.length > 0 && off.length > 0 && !on.some((c) => off.includes(c)); };
+    const theme = async (path, width = 1342) => { const v = await open(path, { width, height: 780, store: { 'etz7-state:solo': partway(), 'campus:look': J({ m }) } }); await v.page.emulateMedia({ forcedColors: 'active', colorScheme: m }); await v.page.waitForTimeout(200); return v; };
+
+    let v = await theme('/maslul/#/exam/' + ch1.id), p = v.page;
+    await p.waitForSelector('#pfoot [data-act="next"]'); await next(p);
+    for (let k = 0; k < pool.length && !(await p.locator('.opt').count()); k++) { await answer(p, pool, 'right'); await next(p); }
+    const lines = () => p.locator('.opt').evaluateAll((all) => all.map((e) => { const c = getComputedStyle(e); return [parseFloat(c.borderTopWidth), c.borderTopColor !== getComputedStyle(document.body).backgroundColor]; }));
+    const l = await lines(); check(name + 'every answer has a line round it', l.length > 2 && l.every((x) => x[0] >= 1 && x[1]), J(l));
+    await p.locator('.opt').nth(1).click(); const g = await grounds(p, '.opt'); check(name + 'the answer that was picked stands on another ground', apart(g), J(g));
+    await p.click('#pfoot [data-act="check"]'); await p.waitForSelector('.opt.right');
+    const right = await p.locator('.opt.right').evaluate((e) => parseFloat(getComputedStyle(e).borderTopWidth)); check(name + 'the right answer has a thick line', right >= 2, String(right));
+    check(name + 'an exam: no errors', !v.errors.length, v.errors.join(' | ')); await v.ctx.close();
+
+    v = await theme('/maslul/#/settings'); p = v.page;
+    await p.waitForSelector('.sw'); await p.locator('.sw').first().click(); await p.waitForTimeout(300);      /* one of them is off now */
+    for (const [sel, what] of [['.seg button', 'the choice that is on'], ['.sw', 'a switch that is on']]) { const x = await grounds(p, sel); check(name + what + ' stands on another ground', apart(x), J(x)); }
+    check(name + 'the settings: no errors', !v.errors.length, v.errors.join(' | ')); await v.ctx.close();
+
+    v = await theme('/maslul/#/settings/look'); p = v.page; await p.waitForSelector('.lks-c .lk-s');
+    const hues = await p.locator('.lks-c .lk-s .a').evaluateAll((all) => all.map((e) => getComputedStyle(e).backgroundColor)); check(name + 'the samples of the colours show their colours', new Set(hues).size > 8, J(hues)); await v.ctx.close();
+
+    v = await theme('/maslul/' + lessonHash(ch1, ch1.lessons[0]) + '/s2', 390); p = v.page; await inLesson(p);
+    const way = await p.locator('.les-prog i').evaluateAll((all) => all.map((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e, '::after').backgroundColor]));
+    check(name + 'how far one has come in a topic is seen', way.length > 3 && way.every((x) => hue(x[0]) !== hue(x[1])), J(way)); await v.ctx.close();
+
+    /* the first drawing of the chapter that has a slider and something to press: on the page of the drawings itself, as a topic asks for it */
+    v = await theme('/hub/apollo-sims/01-orbital-mechanics.html?stage', 800); p = v.page; let slider, press;
+    for (const show of Object.keys(JSON.parse(await readFile(join(ROOT, 'maslul/lessons/apollo/' + ch1.id + '.json'), 'utf8')).caps)) {
+      await p.evaluate((d) => window.postMessage({ campusStage: 1, show: d, state: null, fresh: true }, '*'), show); await p.waitForSelector('figure.on[data-sim="' + show + '"] canvas');
+      slider = p.locator('figure.on input[type=range]:visible').first(); press = p.locator('figure.on .sim-btn[aria-pressed="false"]:visible').first(); if (await slider.count() && await press.count()) break;
+    }
+    await press.click(); await p.waitForTimeout(300);
+    const pressed = await grounds(p, 'figure.on .sim-btn[aria-pressed]'); check(name + 'what is pressed in a drawing stands on another ground', apart([...pressed, [false, plain]]), J(pressed));
+    /* the line of a slider, at both sides of the knob: a column of dots there is not of one colour */
+    const box = await slider.boundingBox(), png = (await p.screenshot({ type: 'png', scale: 'css', clip: box })).toString('base64');
+    const line = await p.evaluate(async (src) => { const im = new Image(); im.src = 'data:image/png;base64,' + src; await im.decode(); const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = im.width; c.height = im.height; x.drawImage(im, 0, 0);
+      return [0.06, 0.94].map((k) => { const d = x.getImageData(Math.round(im.width * k), 0, 1, im.height).data, all = new Set(); for (let i = 0; i < d.length; i += 4) all.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2]); return all.size; }); }, png);
+    check(name + 'the line of a slider is seen', line.every((n) => n > 1), J(line));
+    check(name + 'a drawing: no errors', !v.errors.length, v.errors.join(' | ')); await v.ctx.close();
   }
 }
 

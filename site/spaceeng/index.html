@@ -605,6 +605,15 @@ figure.sim figcaption{color:var(--muted);font-size:14px;margin-top:8px;line-heig
 .sim-btn{background:var(--panel-3);box-shadow:inset 0 0 0 1px var(--hair);border-radius:999px;padding:4px 14px;font-size:14px;color:var(--text)}
 @media (hover:hover){.sim-btn:hover{box-shadow:inset 0 0 0 1px var(--hair-2)}}
 .sim-btn[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--star);color:var(--star-hot)}
+/* the contrast themes of Windows: the system takes every ground, gradient and shadow away. The line of a slider and what is pressed are said in its own colours */
+@media (forced-colors:active){
+  .ctl input[type=range]::-webkit-slider-runnable-track{height:6px;border:1px solid ButtonText}
+  .ctl input[type=range]::-moz-range-track{height:6px;border:1px solid ButtonText}
+  .ctl input[type=range]::-webkit-slider-thumb{background:Highlight;border-color:Canvas;outline:2px solid ButtonText}
+  .ctl input[type=range]::-moz-range-thumb{background:Highlight;border-color:Canvas;outline:2px solid ButtonText}
+  .sim-btn{border:1px solid ButtonText}
+  .sim-btn[aria-pressed="true"]{forced-color-adjust:none;background:Highlight;color:HighlightText}
+}
 .sim-readout{flex:1 1 100%;font-size:15px;color:var(--text);min-height:1.6em}
 .sim-readout b{color:var(--you)}
 .sim-note{flex:1 1 100%;font-size:13px;color:var(--muted)}

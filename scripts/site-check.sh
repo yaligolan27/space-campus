@@ -25,7 +25,7 @@ case "$MODE" in fast|browser|all) ;; *) echo "שימוש: scripts/site-check.sh 
 PARTS="chapters-1 chapters-2 lessons sims-1 sims-2 sims-3 sims-4 screens pages maslul-learn maslul-campus maslul-system crawl db"
 PART="${2:-}"
 CRAWL_LEARNERS="newcomer,learner,owner"; CRAWL_COURSE="campus_commander,trainee"; CRAWL_STAFF="commander,admin"   # סוגי החשבונות של tools/e2e_crawl.mjs
-MASLUL_LEARN="4,4b,5,5b,5c,5d,5e,5f,5g,5h,5i"; MASLUL_CAMPUS="1,2,2b,3,6,7,8,8b,9,9b,11,12,13,14"; MASLUL_SYSTEM="10,10b,10c,10d,10e"         # הסעיפים של tools/e2e_maslul.mjs
+MASLUL_LEARN="4,4b,5,5b,5c,5d,5e,5f,5g,5h,5i"; MASLUL_CAMPUS="1,2,2b,3,6,7,8,8b,9,9b,11,12,13,14,15"; MASLUL_SYSTEM="10,10b,10c,10d,10e"         # הסעיפים של tools/e2e_maslul.mjs
 [ -z "$PART" ] || { [ "$MODE" = browser ] && case " $PARTS " in *" $PART "*) ;; *) false ;; esac; } || { echo "אין חלק כזה: $PART. החלקים: $PARTS" >&2; exit 2; }
 step() { printf '\n== %s ==\n' "$*"; }
 last() { awk '/✗|^ *FAIL /{print; next} {l=$0} END{print l}'; }      # השורה האחרונה, ולפניה כל בדיקה שנכשלה: בלי השם שלה אי אפשר לדעת מהיומן מה קרה

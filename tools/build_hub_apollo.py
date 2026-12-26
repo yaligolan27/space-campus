@@ -635,6 +635,13 @@ def media_seconds(path):
     return 0
 
 
+def begins(vid, v, src):
+    """The second a film begins at here ("from", beside the file in chapter.json): a film that was made for another course opens with a title that names a chapter and a topic of that course."""
+    cut = next((x for x in v.get("versions", []) if x.get("src") == src), v)
+    if cut.get("from"):
+        vid["from"] = cut["from"]
+
+
 def said(vid, f):
     """What is said in a film, for a phone: the file of its words, and the line where its foot begins when that is not the usual one."""
     vtt = film_words.of(f, media_seconds(f))
@@ -923,6 +930,7 @@ def build_pack(entry, built):
         vid = {"id": f"v-{pid}-{t['id']}", "n": plain(v.get("title") or t["title"]), "file": media_url(ch, src, CID, slug), "length": clock(media_seconds(ch / src))}
         if ver.get("poster") and (ch / ver["poster"]).is_file():
             vid["poster"] = media_url(ch, ver["poster"], CID, slug)
+        begins(vid, v, src)
         said(vid, ch / src)
         videos.append(vid)
         video_of[t["id"]] = vid["id"]
@@ -939,6 +947,7 @@ def build_pack(entry, built):
                "file": media_url(ch, src, CID, slug), "length": clock(media_seconds(ch / src))}
         if ver.get("poster") and (ch / ver["poster"]).is_file():
             vid["poster"] = media_url(ch, ver["poster"], CID, slug)
+        begins(vid, v, src)
         said(vid, ch / src)
         stage_videos[name] = vid
 

@@ -1,0 +1,41 @@
+/* The contrast themes of Windows (forced-colors). There the system picks the colours, and takes away every ground, shadow and
+   gradient. What this app says with a ground alone (what is pressed, which answer was picked, where one stands, how far one has
+   come) is said here again, in the colours of the system: a line round what can be pressed, a full ground under what is picked.
+   A photograph, a figure and a window stay as they are. This file is read only there: its media stands in index.html */
+
+/* a sheet over the screen is not seen through, and has an edge */
+:root{--glass-a:100%!important;--glass-f:none!important}
+.menu,.toc,.gl,.les-def,.sc-pop,dialog{border:1px solid CanvasText!important}
+
+/* a word gets a ground of its own from the system, over a photograph too; a sign that stands there without a word gets one here */
+.les-top svg,.ptop svg,.les-open svg,.les-down svg{background:Canvas;border-radius:4px}
+
+/* what can be pressed has a line round it */
+.btn,.seg,.opt,.iconbtn,.sw{border:1px solid ButtonText!important}
+.btn[disabled]{border-color:GrayText!important}
+
+/* picked, pressed */
+.seg button[aria-pressed="true"],.opt.sel,.sc-days [aria-pressed="true"] b,.rk-mk button[aria-pressed="true"],.stf .days .d[aria-pressed="true"],.tr-w.on,.sw[aria-pressed="true"]{forced-color-adjust:none;background:Highlight!important;color:HighlightText!important}
+.opt.sel *,.seg button[aria-pressed="true"] *,.stf .days .d[aria-pressed="true"] *{color:HighlightText!important}
+.lk-s,.lk-w,.lk-m,.lk-p{forced-color-adjust:none}      /* the samples of the look show their own colours */
+.lk>span::after{border-color:Canvas!important}
+.lk[aria-pressed="true"]>span::after{border-color:Highlight!important}
+.sw i{background:ButtonText!important}
+.sw[aria-pressed="true"] i{background:HighlightText!important}
+
+/* the answer to a question: a thick line, and the mark in its own colours. What is no longer pressed is still read */
+.opt.right,.opt.wrong{border-width:3px!important}
+.opt[disabled]:not(.sel){color:CanvasText!important}
+.opt.right{border-color:Highlight!important}
+.opt i{forced-color-adjust:none}
+
+/* where one stands. A line that is transparent elsewhere is drawn here: of a row of tabs only the one that is open keeps it */
+.nav-i[aria-current],.menu-i[aria-current],.tabbar .tab.on{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.35em}
+.mng-tab,.stf .tabs .tab,.adm .tb-btn,.adm .tb-link{border-bottom-color:Canvas!important}
+.mng-tab.on,.stf .tabs .tab[aria-current],.adm .tb-btn[aria-current]{border-bottom-color:Highlight!important}
+
+/* how far one has come */
+.les-prog i,.steps i{background:GrayText!important}
+.les-prog i::after,.steps .d{background:CanvasText!important}
+.les-prog .c i::after,.steps .c{background:Highlight!important}
+.les-pm span::before,.les-pm span::after{background:ButtonText!important}
