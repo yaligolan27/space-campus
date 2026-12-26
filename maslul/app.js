@@ -993,7 +993,7 @@
     cv.classList.add('goes'); setTimeout(function () { cv.classList.remove('goes'); }, 560);
   }
   function leaves(h) {
-    var l = APP.querySelector('.home .lead,.course .lead'), sk = APP.querySelector('.sky-me.on'), k, m, o;
+    var l = APP.querySelector('.home .lead,.course .lead'), sk = APP.querySelector('.sky-me.on'), fg = h === '#/me' && APP.querySelector('.rim.all'), k, m, o;
     EYE_WAS = still() ? null : eye();
     LEFT = null; if (still() || /\/lesson\//.test(h + PREV) || BG.querySelector('.way')) return;
     function at(e) { var b = e.getBoundingClientRect(); return 'left:' + b.left + 'px;top:' + b.top + 'px;width:' + b.width + 'px;height:' + b.height + 'px'; }
@@ -1003,18 +1003,35 @@
       k = getComputedStyle(sk); m = k.maskImage || k.webkitMaskImage; o = +k.opacity; if (o > .99) bare('mine');      /* else it was still on its way in, over the photograph of the screen before: that one stays too */
       sk.style.cssText += ';' + at(sk) + ';-webkit-mask-image:' + m + ';mask-image:' + m + (o > .99 ? '' : ';opacity:' + o); sk.className = 'sky-was on'; BG.appendChild(sk);
     }
+    if (fg && (k = document.querySelector('body>.beyond'))) {
+      m = getComputedStyle(k).clipPath; k.style.cssText = at(k) + ';right:auto;bottom:auto;clip-path:' + m;      /* the light mode: its window stays as it is until the sky is over it */
+      k = fg.querySelector('.cons'); k.style.cssText += ';' + at(k) + ';transform:none'; fg.querySelector('.now').classList.remove('held'); fg.className = 'rim cons-was'; fg.setAttribute('aria-hidden', 'true'); document.body.appendChild(fg);
+      setTimeout(function () { if (fg.isConnected) { fg.remove(); nothingBeyond(); } }, 8000);
+    }
+  }
+  /* The windows of a whole course (figure()) go into their stars, which stand in the sky of "my progress" now. Until it is there they wait
+     where they stood */
+  function toStars() {
+    var fg = document.querySelector('body>.cons-was'), li = fg ? fg.querySelectorAll('li') : [], st = APP.querySelectorAll('.sky-me.on .sk-s'); if (!fg) return;
+    if (st.length === li.length) [].forEach.call(li, function (e, i) {
+      var a = e.getBoundingClientRect(), b = st[i].getBoundingClientRect();
+      e.style.setProperty('--tx', b.left + b.width / 2 - a.left - a.width / 2 + 'px'); e.style.setProperty('--ty', b.top + b.height / 2 - a.top - a.height / 2 + 'px');
+    });
+    fg.classList.add('off'); setTimeout(function () { fg.remove(); }, 760);
   }
   /* and on the way there: the sky comes slowly over what stood here, which goes only when it is covered. On a narrow screen the sky is only
      the head of the page, and the rest of the photograph goes softly after it */
   function underSky() {
-    var sh, mine, t = Date.now(); if (!BG.children.length || BGL.at()) { photo('', 'mine'); return; }
+    var sh, mine, t = Date.now(), lid = BGL.at(); if (!BG.children.length && !lid) { photo('', 'mine'); return; }
+    if (lid) { BG.textContent = ''; BGL.out(true); }      /* the photograph stood in a window, and went with it. What is behind the windows stays (toWindow()) */
     BG_ASKED = true; keepPhoto(''); mine = ++BG_TURN; clearTimeout(BG_OUT); BG_OUT = 0;
     if (LEFT && LEFT.l) { sh = document.createElement('div'); sh.className = 'shade'; sh.innerHTML = LEFT.l; BG.appendChild(sh); }      /* the shade of the words that stood there: without it their place would flash */
     LEFT = null;
     (function wait() {
-      if (mine !== BG_TURN) return;                /* another screen was asked for on the way: the photograph is still here for it */
+      if (mine !== BG_TURN) { if (lid) { toStars(); nothingBeyond(); } return; }      /* another screen was asked for on the way: the photograph is still here for it */
       if (!APP.querySelector('.mp.lit') && Date.now() - t < 6000) { setTimeout(wait, 60); return; }
-      setTimeout(function () { if (mine === BG_TURN) photo('', 'mine'); }, still() ? 0 : closes() ? 1000 : 520);
+      if (lid) toStars();
+      setTimeout(function () { if (lid) nothingBeyond(); if (mine === BG_TURN) photo('', 'mine'); }, still() ? 0 : closes() ? 1000 : 520);
     })();
   }
   function shadeStays() {
@@ -1026,12 +1043,14 @@
   var BGL = lid(BG);
   function nothingBeyond() { [].forEach.call(document.querySelectorAll('body>.beyond'), function (e) { e.remove(); }); }
   function toWindow(x) {
-    var nav = document.createElement('nav'), here; nothingBeyond();
-    nav.className = 'rim'; nav.setAttribute('aria-label', 'הפרקים של ' + C.name); nav.innerHTML = rim(x.rows, x.i, x.was);
+    var nav = document.createElement('nav'), here, far; nothingBeyond();
+    nav.className = x.sky ? 'rim all' : 'rim'; nav.setAttribute('aria-label', 'הפרקים של ' + C.name); nav.innerHTML = x.sky ? figure(x) : rim(x.rows, x.i, x.was);
     APP.firstElementChild.insertBefore(nav, document.getElementById('main'));
-    BG.insertAdjacentHTML('beforebegin', '<div class="beyond"><img src="' + esc(SP.sys ? SYS_WALL : C.cat.wall) + '" alt=""></div>');
+    BG.insertAdjacentHTML('beforebegin', '<div class="beyond' + (x.sky ? ' stars' : '') + '"><img src="' + esc(x.sky ? x.sky.u : SP.sys ? SYS_WALL : C.cat.wall) + '" alt=""></div>'); far = BG.previousElementSibling.firstChild;
     here = nav.querySelector('.now'); here.classList.add('held'); if (x.rows[x.i + 1]) warm(x.rows[x.i + 1].u);      /* the next one opens at once */
-    BGL.into(here.querySelector('.pw'), still(), function () {      /* on a phone the windows roll with the words, so there the window has its own picture */
+    BGL.into(here.querySelector('.pw'), still(), function () {
+      far.decoding = 'sync';      /* it is here by now. When its place changes (leaves()) Safari would draw it again a moment after everything else */
+      /* on a phone the windows roll with the words, so there the window has its own picture */
       if (matchMedia('(max-width:760px)').matches) { here.classList.remove('held'); BG.setAttribute('data-lid', 'away'); }
     });
   }
@@ -1039,10 +1058,11 @@
   /* A round window: the photograph of a course or of a chapter, and round it a ring of how far it is (f, 0 to 1). The same
      window on the home, in the wheel of the chapters and among all the courses, so what is round and has a picture can always
      be pressed and always leads into it. o: {off (in preparation, or closed), ic (an icon in place of the picture), n (words in
-     it), u (a unit under them)} */
+     it), u (a unit under them), now (its picture is hidden while the photograph itself stands in it, and has to be there at once when
+     that one goes: Safari would show an empty window for a moment)} */
   function porthole(pic, f, o) {
     o = o || {};
-    return '<span class="pw' + (o.off ? ' off' : '') + (f >= 1 ? ' full' : '') + '"><i>' + (o.ic ? ic(o.ic) : o.n ? '<b>' + esc(o.n) + '</b>' + (o.u ? '<small>' + esc(o.u) + '</small>' : '') : pic ? '<img src="' + esc(pic) + '" alt="" decoding="async" draggable="false">' : '') + '</i><svg class="rg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/>' +
+    return '<span class="pw' + (o.off ? ' off' : '') + (f >= 1 ? ' full' : '') + '"><i>' + (o.ic ? ic(o.ic) : o.n ? '<b>' + esc(o.n) + '</b>' + (o.u ? '<small>' + esc(o.u) + '</small>' : '') : pic ? '<img src="' + esc(pic) + '" alt="" decoding="' + (o.now ? 'sync' : 'async') + '" draggable="false">' : '') + '</i><svg class="rg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/>' +
       (f > 0 ? '<circle class="p" cx="50" cy="50" r="48" pathLength="100" stroke-dasharray="' + (f >= 1 ? '100 0' : (100 * f).toFixed(1) + ' 100') + '"/>' : '') + '</svg></span>';
   }
   /* What was finished goes back into its round window. The photograph that filled the screen closes into it, and round it stand the
@@ -1052,10 +1072,35 @@
      name}, at: the one that was finished, was: how full its ring was before */
   function rim(rows, at, was) {
     return '<ol>' + rows.map(function (r, i) {
-      var d = i - at, w = porthole(r.pic, r.f, { off: r.off });
+      var d = i - at, w = porthole(r.pic, r.f, { off: r.off, now: !d });
       return Math.abs(d) > 2 ? '' : '<li' + (d ? '' : ' class="now" aria-hidden="true"') + ' style="--d:' + d + ';--g:' + (d < 0 ? -1 : d ? 1 : 0) + (d ? '' : ';--was:' + Math.round(100 * was)) + '">' + (!d ? w : (r.u ? '<a href="' + esc(r.u) + '">' : '<span class="a">') + w +
         '<span class="t">' + (d === 1 && r.next ? '<small>' + esc(r.next) + '</small>' : '') + '<b>' + esc(r.n) + '</b></span>' + (r.u ? '</a>' : '</span>')) + '</li>';
     }).join('') + '</ol>';
+  }
+  /* The end of a whole course. Every chapter is a star of the constellation of its course (sky.js), so the windows of all of them stand here
+     as that constellation, with its lines between them. A window is far larger than a star: those that would cover each other make room, and
+     the shape stays. Everything is a part of the width (--h: how high it is; --ox, --oy, --r: the circle round all of them, for the round
+     window of the light mode), so it needs no second look when the browser changes its size.
+     x: the rows of rim(), i: the one that was finished, sky: cat.sky of the course. The windows light up in the order of the chapters (--i) */
+  function figure(x) {
+    var n = x.rows.length, k = .52 / Math.sqrt(n), p = x.sky.p.slice(0, n), t, i, j, H, c, far, pc = function (v) { return +(100 * v).toFixed(2) + '%'; };
+    function side(e, f) { return f.apply(0, p.map(function (q) { return q[e]; })); }
+    function frame() { var l = side(0, Math.min), u = side(1, Math.min), z = (1 - k) / (side(0, Math.max) - l); p = p.map(function (q) { return [k / 2 + (q[0] - l) * z, k / 2 + (q[1] - u) * z]; }); }
+    for (frame(), t = 0; t < 60; t++, frame()) for (i = 1; i < n; i++) for (j = 0; j < i; j++) {
+      var a = p[i], b = p[j], dx = a[0] - b[0], dy = a[1] - b[1], d = Math.hypot(dx, dy) || .001, m = Math.max(0, 1.34 * k - d) / d / 2;
+      p[i] = [a[0] + dx * m, a[1] + dy * m]; p[j] = [b[0] - dx * m, b[1] - dy * m];
+    }
+    H = side(1, Math.max) + k / 2;
+    for (c = [.5, H / 2], t = 2; t < 400; t++) {      /* the middle goes to the farthest one, by smaller and smaller steps */
+      far = p.reduce(function (m, q) { var d = Math.hypot(q[0] - c[0], q[1] - c[1]); return d > m[0] ? [d, q] : m; }, [0, c]); c = [c[0] + (far[1][0] - c[0]) / t, c[1] + (far[1][1] - c[1]) / t];
+    }
+    return '<div class="cons" style="--h:' + H.toFixed(3) + ';--k:' + pc(k) + ';--ox:' + pc(c[0]) + ';--oy:' + pc(c[1] / H) + ';--r:' + (far[0] + k / 2).toFixed(3) + '"><svg viewBox="0 0 100 ' + (100 * H).toFixed(1) + '" aria-hidden="true">' + x.sky.l.map(function (l) {
+      var a = p[l[0]], b = p[l[1]], d = Math.hypot(b[0] - a[0], b[1] - a[1]), c = k * .56 / d, at = function (e, s) { return (100 * (a[e] + (b[e] - a[e]) * s)).toFixed(2); };
+      return c > .46 ? '' : '<line pathLength="1" style="--i:' + Math.max(l[0], l[1]) + '" x1="' + at(0, c) + '" y1="' + at(1, c) + '" x2="' + at(0, 1 - c) + '" y2="' + at(1, 1 - c) + '"/>';
+    }).join('') + '</svg><ol>' + x.rows.map(function (r, i) {
+      var w = porthole(r.pic, r.f, { now: i === x.i });
+      return '<li' + (i === x.i ? ' class="now" aria-hidden="true"' : '') + ' style="left:' + pc(p[i][0]) + ';top:' + pc(p[i][1] / H) + ';--i:' + i + (i === x.i ? ';--was:' + Math.round(100 * x.was) : '') + '">' + (i === x.i ? w : '<a href="' + esc(r.u) + '">' + w + '<span class="t"><b>' + esc(r.n) + '</b></span></a>') + '</li>';
+    }).join('') + '</ol></div>';
   }
   /* lid(host): host is the layer of the photograph, #bg here and .les-bg in a topic. into(w) closes it into a window (w: a .pw on
      the screen, or {x, y, w}: its middle and its width), out() opens it until it fills the screen. Each begins where the other was
@@ -1457,14 +1502,18 @@
      screen. The daily practice, a moon, stands beside them. With many courses the row holds the ones that were begun, and its
      last window leads to all of them (allCourses). The first visit asks one question instead (firstVisit). */
   var HOME = null, ROW = 6;                      /* the course chosen on the home screen; how many windows its row holds */
-  function courseAt(s, o) {                      /* how far a course is: topics, those that were finished, and as a share */
-    if (away(o) || locked(o)) return { of: 0, dn: 0, f: 0 };
-    return inCourse(o, function () { var of = 0, dn = 0; C.chapters.forEach(function (c) { var p = progress(s, c); of += p.of; dn += p.done; }); return { of: of, dn: dn, f: of ? dn / of : 0, on: anyStarted(s) }; });
+  function courseAt(s, o) {                      /* how far a course is: topics, those that were finished, the practice exams that are left (ex), and as a share */
+    if (away(o) || locked(o)) return { of: 0, dn: 0, ex: 0, f: 0 };
+    return inCourse(o, function () {
+      var of = 0, dn = 0, n = 0, ok = 0;
+      C.chapters.forEach(function (c) { var p = progress(s, c); if (!p.of) return; of += p.of; dn += p.done; n++; if (p.proven) ok++; });
+      return { of: of, dn: dn, ex: n - ok, f: of ? (dn + ok) / (of + n) : 0, on: anyStarted(s) };
+    });
   }
   function courseSmall(s, o) {
     if (locked(o)) return has(cz().w, o.id) ? 'הבקשה נשלחה' : has(cz().n, o.id) ? 'הבקשה לא אושרה' : has(cz().q, o.id) ? 'אפשר לבקש גישה' : 'בהזמנה בלבד';
     var a = courseAt(s, o);
-    return o.cat.status === 'draft' ? 'טיוטה, רק מנהלים רואים' : has(cz().h, o.id) && runs(o) ? 'מוסתר, רק מי שקיבל גישה רואה' : a.of && a.dn === a.of ? 'הושלם' : a.dn ? a.dn + ' מתוך ' + a.of + ' נושאים' : a.on ? 'התחלת' : 'עוד לא התחלת';
+    return o.cat.status === 'draft' ? 'טיוטה, רק מנהלים רואים' : has(cz().h, o.id) && runs(o) ? 'מוסתר, רק מי שקיבל גישה רואה' : a.of && a.dn === a.of ? (!a.ex ? 'הושלם' : a.ex === 1 ? 'נשאר מבחן תרגול' : 'נשארו ' + a.ex + ' מבחני תרגול') : a.dn ? a.dn + ' מתוך ' + a.of + ' נושאים' : a.on ? 'התחלת' : 'עוד לא התחלת';
   }
   /* What the campus team or the learner's manager wrote to them, and until when a course is to be finished. Both come with
      the account (campus/auth.js, the hint), so the home says them at once; the words of a message are read only on its screen */
@@ -2807,6 +2856,8 @@
       return !by[i].length ? '' : '<li' + (ok === by[i].length ? ' class="all"' : '') + '><span>' + esc(L.n) + '</span><span class="mk" role="img" aria-label="' + ok + ' מתוך ' + by[i].length + '">' + by[i].map(function (x, j) { return j < ok ? '<i class="d"></i>' : '<i></i>'; }).join('') + '</span></li>';
     }).join('') + '</ul>';
   }
+  /* does the exam of this chapter close its whole course? Only in the campus, and only a course that is all here */
+  function lastExam(s, ch) { var f = C.cat.sky; return !SP.sys && !C.cat.building && !!f && f.p.length === C.chapters.length && !progress(s, ch).proven && courseDone(s) === C.chapters.length - 1; }
   function exam(cid) {
     var ch = chapter(cid), at = location.hash, o;
     if (!ch) { location.replace(SP.sys ? '#/sys/course' : '#/course/' + C.id); return; }
@@ -2837,8 +2888,9 @@
       var of = o.list.length;
       o.open = openWords('מבחן התרגול של הפרק', of + ' שאלות, בערך ' + minText(of) + '. עוברים מ-70, ואפשר לנסות שוב.', 'אחרי כל תשובה רואים מה נכון ולמה. יציאה באמצע לא שומרת את התשובות.');
       o.last = 'לתוצאה';
+      if (lastExam(state(), ch) && !(navigator.connection || {}).saveData) afterPhoto(function () { [C.cat.sky.u].concat(C.chapters.map(function (c) { return c.win; })).forEach(function (u) { new Image().src = u; }); });      /* what may stand at its end */
       o.done = function (mins, asked) {
-        var miss = o.list.filter(function (q, i) { return !(asked[i] && asked[i].ok); }), right = of - miss.length, pct = Math.round(100 * right / of), pass = pct >= 70, back = false, p0 = progress(state(), ch), was = p0.proven ? 1 : p0.done / (p0.of + 1);
+        var miss = o.list.filter(function (q, i) { return !(asked[i] && asked[i].ok); }), right = of - miss.length, pct = Math.round(100 * right / of), pass = pct >= 70, back = false, p0 = progress(state(), ch), was = p0.proven ? 1 : p0.done / (p0.of + 1), last = pass && lastExam(state(), ch);
         change(function (s) {
           var t = topicOf(s, cid), prev = t.test || {}, due = Date.now() + DAY;
           t.test = { pass: pass || !!prev.pass, score: right, of: of, at: new Date().toISOString(), best: Math.max(pct, bestOf(prev)) };
@@ -2853,6 +2905,12 @@
         });
         var nx = C.chapters[C.chapters.indexOf(ch) + 1], on = pass && nx ? [chHref(state(), nx), 'לפרק הבא'] : null, home = [o.close, 'לחזור לפרק'];
         VIEW = {};
+        if (last) {
+          ended(o, { rim: Object.assign(chaptersRim(ch, was), { sky: C.cat.sky }), kind: 'big', h: 'סיימת את הקורס',
+            p: [C.name + ': ' + C.chapters.length + ' פרקים, ' + topicsText(C.chapters.reduce(function (n, c) { return n + c.lessons.length; }, 0)) + '.', 'כל פרק הוא כוכב בקבוצת הכוכבים ' + C.cat.sky.n + ', ועכשיו כולם דולקים.'],
+            go: ['#/me', 'להתקדמות שלי'], or: miss.length ? [at + '/gaps', 'להשלים את מה שהתפספס'] : ['#/', 'לקורסים'], note: 'מבחן התרגול האחרון: ' + right + ' מתוך ' + of + '. ' + noteText() });
+          return;
+        }
         ended(o, { rim: pass && chaptersRim(ch, was), kind: pass ? 'big' : 'again', h: pass ? 'עברת את מבחן התרגול' : 'עוד לא הפעם',
           p: [right + ' מתוך ' + of + ' תשובות נכונות.' + (pass ? '' : ' עוברים מ-' + Math.ceil(of * 0.695) + '.'), back ? 'מה שהתפספס יחזור מחר גם בתרגול היומי.' : pass && !miss.length ? 'השאלות של הפרק ממשיכות בתרגול היומי.' : ''],
           more: tally(ch, pk, o.list, asked),

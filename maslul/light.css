@@ -142,6 +142,14 @@
     &:has(.reel){--room:calc(100vw - clamp(390px,44vw,660px) - 2.4*var(--pad) - 56px);--wr:calc(.574*min(var(--room),(100vh - 180px)*16/9) + 18px);--wx:calc(var(--pad) + var(--room)/2);--wy:calc(50vh + 38px)}
     .reel{width:var(--room)}
   }
+  /* the end of a whole course: all its windows stand inside the great one (figure() in app.js). A screen that stands has no room for it: there they are on paper */
+  @media (min-width:761px) and (min-aspect-ratio:1/1){
+    body>.beyond.stars{display:block;inset:calc(var(--wy) - var(--wr)) auto auto calc(var(--wx) - var(--wr) + var(--zx));width:calc(2*var(--wr));height:calc(2*var(--wr));border-radius:50%}      /* not a clip-path: in Chrome it lost its corners once the windows stood still */
+    body>.beyond.stars::after{background:none}
+    .player .rim.all{--vl:max(0px,var(--wx) - var(--wr));--vr:calc((var(--wx) + var(--wr) - var(--vl))/2);color-scheme:dark;color:var(--ink)}
+    .player .cons{left:calc(var(--vl) + var(--vr) + var(--zx));top:var(--wy);width:calc((var(--vr) - 22px)/var(--r));transform:translate(calc(-1*var(--ox)),calc(-1*var(--oy)))}
+    .cons-was{color-scheme:dark;color:var(--ink)}
+  }
   /* the sky of "my progress" (#/me): the window comes as near as the words leave room for, and goes on under the foot of the screen; the stars and
      the names of the chapters stand inside it (sky.js asks .sky-me where it is). On a narrow screen it opens from above, like that of a phone, down to
      the words (--lb: windowFoot() in app.js, and sky.js) */
@@ -246,10 +254,13 @@
     &:has(.reel){--lb:calc(56px + env(safe-area-inset-top,0px) + var(--film,56.25vw) + 24px)}
     .reel~.stage{padding-top:36px}
     &:has(.player .rim){--lb:calc(56px + env(safe-area-inset-top,0px) + min(46vw,24svh) + 44px)}
+    &:has(.player .rim.all){--lb:calc(56px + env(safe-area-inset-top,0px) + clamp(170px,100svh - 452px,340px) + 24px);--lr:150vw}      /* all the windows of a course (--ch in app.css) */
     .player .rim{color-scheme:dark;color:var(--ink)}
     #bg[data-lid]{position:fixed}      /* on its way into its round window it is wider than the phone */
     body>.beyond{display:block;position:absolute;inset:0 0 auto;height:var(--lb);clip-path:circle(var(--lr) at 50% calc(100% - var(--lr)))}      /* the place they all belong to is seen through the great window */
     body>.beyond::after{background:rgba(2,4,11,.6)}
+    body>.beyond.stars::after{background:none}
+    .cons-was{color-scheme:dark;color:var(--ink)}
     &:has(#bg.list):has(.player){--lb:calc(84px + env(safe-area-inset-top,0px));--lr:150vw;
       #bg{position:fixed;z-index:19}
       .ask{padding-top:calc(var(--top,24px) + 18px)}
