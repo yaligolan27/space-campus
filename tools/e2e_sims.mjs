@@ -49,7 +49,9 @@
     17. a scene that takes long to paint, on a computer without a graphics card, leaves the page half of the time (frame() in engine/campus.js)
     18. 2, 6 and 8 hold under a hand, too: where a drawing opens, and wherever the text asks the reader to move something, the control that stands
         beside the text goes its whole way (opened: every control), and time passes. A word that moves with the drawing finds a free place by
-        itself (K.spot in shared/10-kit.js) */
+        itself (K.spot in shared/10-kit.js)
+    19. a photograph that comes late, on a weak line, is seen in every drawing that was painted without it, also in one that stands still; and it brings
+        one new picture and not hundreds, however often the drawing asked meanwhile (wait and here in engine/campus.js) */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
@@ -252,9 +254,11 @@ const memory = () => {
   for (const k of ['blob', 'arrayBuffer']) { const own = Response.prototype[k]; Response.prototype[k] = function () { return on(own.call(this)); }; }      /* fetch answers when the head of a file is here, and on a busy machine its body comes some frames later */
   const send = XMLHttpRequest.prototype.send; XMLHttpRequest.prototype.send = function (...a) { on(new Promise((r) => this.addEventListener('loadend', r, { once: true }))); return send.apply(this, a); };
   const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
-  Object.defineProperty(HTMLImageElement.prototype, 'src', { ...src, set(v) { on(new Promise((r) => { for (const e of ['load', 'error']) this.addEventListener(e, r, { once: true }); })); src.set.call(this, v); } });
+  /* A photograph of a drawing comes after all the rest. The two of the whole Earth that the engine loads for itself paint every drawing once more when they are here, and a drawing that stays without its own was saved by them, but only when they came last */
+  const LAST = 250, last = (fn) => on(nap(LAST).then(fn));
+  Object.defineProperty(HTMLImageElement.prototype, 'src', { ...src, set(v) { on(new Promise((r) => { for (const e of ['load', 'error']) this.addEventListener(e, r, { once: true }); })); last(() => src.set.call(this, v)); } });
   Object.defineProperty(window, 'Campus', { configurable: true, get: () => C, set(v) {
-    const sim = v.sim; C = v;
+    const sim = v.sim; C = v; for (const k of ['picture', 'bytes']) { const own = v[k]; v[k] = (file, fn) => own(file, (x) => last(() => fn(x))); }
     v.sim = (id, fn) => sim(id, function (host, api) { const canvas = api.canvas; host._sheets = []; api.canvas = (...a) => { const c = canvas.apply(api, a); host._sheets.push(c); return c; }; return fn(host, api); });
   } });
   const nap = (ms) => new Promise((r) => later(r, ms)), quiet = async () => { for (let n = 0; n < 3; n = way ? 0 : n + 1) await new Promise((r) => requestAnimationFrame(r)); return document.querySelector('figure.sim.on'); };
@@ -550,6 +554,25 @@ async function rests() {
   await ctx.close();
 }
 await rests();
+/* a drawing that was painted thirty times while a file of it was on its way, asking each time, and one that never asks */
+async function comes() {
+  const ctx = await browsers[0].newContext({ viewport: { width: 400, height: 544 }, reducedMotion: 'reduce', locale: 'he-IL' }), page = await ctx.newPage(), name = 'a file that comes late brings one new picture';
+  try {
+    await page.goto(BASE + chapters[0].page); await page.waitForSelector('html.stage');
+    for (const asks of [true, false]) {
+      await page.evaluate((asks) => {
+        const q = window.late = { list: [], n: 0, told: 0 };
+        Campus.sim('late-' + asks, (host, api) => { const cv = api.canvas(0.6); q.api = api; api.onDraw(() => { q.n++; cv.ctx.clearRect(0, 0, cv.w, cv.h); Campus.wait(q.list, asks ? () => { q.told++; api.redraw(); } : null); }); });
+        window.postMessage({ campusStage: 1, show: 'late-' + asks, state: null, fresh: true }, '*');
+      }, asks);
+      await page.waitForSelector(`figure.sim.on[data-sim="late-${asks}"] canvas`);
+      const got = await page.evaluate(async () => { const q = window.late; for (let i = 0; i < 30; i++) q.api.redraw(); q.n = 0; Campus.here(q.list); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return [q.n, q.told].join(); });
+      check(name + (asks ? ', also to a drawing that asked thirty times' : ', also to a drawing that did not ask'), got === (asks ? '1,1' : '1,0'), 'pictures, answers: ' + got);
+    }
+  } catch (e) { check(name, false, String(e).slice(0, 200)); }
+  await ctx.close();
+}
+await comes();
 /* a long chapter is looked at in pieces of about 50 pictures, side by side (spaceeng/01.2 is its second piece): else its page is still at work long after all the others */
 function pieces(ch) {
   const all = Array.from({ length: Math.ceil(ch.shows.length / 60) }, () => ({ ...ch, ids: [], shows: [] }));
