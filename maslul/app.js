@@ -2083,17 +2083,8 @@
   }
   /* the podcast: play, 15 seconds back and on, speed, and the topics of the chapter as marks on the track and a list that
      jumps to each; the topic playing now has the sun ("where you are now"). It resumes where it stopped. On a phone it
-     goes on with the screen locked, and the lock screen and earphones control it (mdSession); a link downloads the file
-     for listening without a network. */
-  function mdFileName(r, key) {                  /* an ASCII name for the downloaded file (a browser may drop a Hebrew one) */
-    var ext = (/\.([a-z0-9]{2,4})(?:$|\?)/i.exec(String(r.file || '').split('?')[0]) || [])[1] || 'm4a';
-    return key + '-podcast.' + ext.toLowerCase();
-  }
-  function mdDownload(r, key) {                  /* a file of the store: its signed link, asked to arrive as a download */
-    var f = String(r.file || '');
-    if (!/\/storage\/v1\/object\/sign\//.test(f)) return '';
-    return f + (f.indexOf('?') < 0 ? '?' : '&') + 'download=' + encodeURIComponent(mdFileName(r, key));
-  }
+     goes on with the screen locked, and the lock screen and earphones control it (mdSession). It is for listening here
+     only: no link downloads the file (asked for on 27.12.2026). */
   /* The lock screen, a watch and earphones: what is playing (the topic now, the chapter, the course), play and pause, 15
      seconds back and on, a place on the track, and the topic before and after. Returns a function that hands them back. */
   function mdSession(A, T, info, jump) {
@@ -2143,9 +2134,7 @@
       '<button type="button" class="md-play" data-play aria-label="להשמיע">' + ic('play') + '</button>' +
       '<button type="button" class="iconbtn md-skip" data-skip="15" aria-label="15 שניות קדימה">' + ic('rw') + '<b class="num">15</b></button></div>' +
       '<div class="seg md-speed" role="group" aria-label="מהירות">' + SPEEDS.map(function (v) { return '<button type="button" data-rate="' + v + '" aria-pressed="' + (v === setting('v')) + '"><span dir="ltr">' + v + '×</span></button>'; }).join('') + '</div>' +
-      (mdDownload(r, key) || (info && info.spotify) ? '<p class="md-dl md-more">' +
-        (mdDownload(r, key) ? '<a class="link" data-dl href="' + esc(mdDownload(r, key)) + '" download="' + esc(mdFileName(r, key)) + '">להורדת הפודקאסט, להאזנה בלי רשת</a>' : '') +
-        (info && info.spotify ? '<a class="link" data-spotify href="' + esc(info.spotify) + '" target="_blank" rel="noopener">להאזנה בספוטיפיי ' + ic('ext') + '</a>' : '') + '</p>' : '') +
+      (info && info.spotify ? '<p class="md-more"><a class="link" data-spotify href="' + esc(info.spotify) + '" target="_blank" rel="noopener">להאזנה בספוטיפיי ' + ic('ext') + '</a></p>' : '') +
       (T.length ? '<h2 class="md-sub">הנושאים בפודקאסט</h2><ol class="md-topics">' + T.map(function (t, i) { return '<li><button type="button" class="md-topic" data-at="' + t.t + '" data-i="' + i + '"><span class="num">' + mdClock(t.t) + '</span><span class="grow">' + esc(t.n) + '</span></button></li>'; }).join('') + '</ol>' : '') +
       '</section>';
     var A = host.querySelector('audio'), seek = host.querySelector('.md-seek'), cur = host.querySelector('[data-cur]'), dl = host.querySelector('[data-dur]'), play = host.querySelector('[data-play]'), dragging = false, saved = 0;
