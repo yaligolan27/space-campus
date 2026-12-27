@@ -216,9 +216,26 @@
   var first = !!D.querySelector('#bg :is(.way,[data-first])'), entering = first;   /* the first screen comes in over a picture that is already there (index.html), and its bars with it; over the dark it is simply there */
   var byKey = false, enterAt = Date.now() + 15000;                 /* the last thing the learner used: moves made on the keyboard do not animate */
   function mark() { touched = Date.now(); }
-  function hand(key) { byKey = key; D.documentElement.classList.toggle('fx-key', key); mark(); }      /* html.fx-key: what is opened from the keyboard is simply there (fx.css) */
+  function hand(key) { simply('fx-key', key); byKey = key; simply('fx-had', false); mark(); }      /* html.fx-key: what is opened from the keyboard is simply there (fx.css) */
   D.addEventListener('pointerdown', function () { hand(false); }, true);
   D.addEventListener('keydown', function () { hand(true); }, true);
+  /* a class of html under which things are simply there comes or goes. What stood still under it does not begin to move because the class goes: the bar of
+     a topic that was read with the arrows would come in again with the first press of the mouse. So what would only now begin is at its end already */
+  function simply(name, on) {
+    var c = D.documentElement.classList, was; if (c.contains(name) === on) return;
+    was = !on && D.getAnimations ? D.getAnimations() : null; c.toggle(name, on);
+    if (was) D.getAnimations().forEach(function (a) { if (was.indexOf(a) < 0) try { a.finish(); } catch (e) { /* one that has no end goes on */ } });
+  }
+  /* The way back and forward of the browser. A swipe from the edge of a phone has shown the screen that comes already, so there it is simply there
+     (html.fx-had, for the second in which it is drawn), and at once (campus:had, app.js): shown again with a motion it would change twice. After a button of
+     the browser the screen comes in as after any press. at: a place in the history that was here before (go() in app.js); the event comes also with a step
+     forward, and then it has none */
+  var back = 0, hadT = 0;
+  W.addEventListener('popstate', function (e) {
+    back = e.state && e.state.at && !e.hasUAVisualTransition ? Date.now() : 0; if (!e.hasUAVisualTransition) return;
+    simply('fx-had', true); clearTimeout(hadT); hadT = setTimeout(function () { simply('fx-had', false); }, 1000);
+    D.dispatchEvent(new CustomEvent('campus:had'));
+  }, true);
   var GO = '.nav-i, .tab, a.menu-i, a.tile, a.day, a.rowl, a.side-link, .tps a';           /* a press that leads to another screen */
   var PRESS = '.btn, .opt, .iconbtn, .link, .seg button, .av, button, [role="button"], summary, ' + GO;
   D.addEventListener('click', function (e) {
@@ -234,7 +251,7 @@
   }, true);
   /* a move to another screen by the learner: the new screen comes in softly (a screen drawn again in the background does not) */
   /* capture: before the listener of app.js, which draws the screen */
-  W.addEventListener('hashchange', function () { entering = !byKey && Date.now() - touched < 1500; enterAt = Date.now(); open = 0; }, true);
+  W.addEventListener('hashchange', function () { entering = !byKey && Date.now() - Math.max(back, touched) < 1500 && !D.documentElement.classList.contains('fx-had'); enterAt = Date.now(); open = 0; }, true);
 
   /* ---------- small motions ---------- */
   var OUT_E = 'cubic-bezier(.23,1,.32,1)', IO_E = 'cubic-bezier(.77,0,.175,1)';       /* --ease-out and --ease-in-out of fx.css */

@@ -922,8 +922,10 @@
      then opens out of it until it fills the screen (fx.css, .open). A screen that does not ask for one has the ground, or the sky
      the learner picked (route). */
   var BG = document.getElementById('bg'), BG_ASKED = false, BG_OUT = 0, BG_TURN = 0;      /* BG_OUT: the photograph is on its way out; BG_TURN: a photograph that comes too late, after another one was asked for, is not shown */
+  var PICS = [];                                 /* the photographs of the last screens, so that they are at hand on the way back */
   function bare(how) { BG.className = how || ''; BG.textContent = ''; if (window.CampusDepth) CampusDepth.leave(BG); }
-  function still() { return !(window.CampusFx && CampusFx.motion()) || document.documentElement.classList.contains('fx-key'); }     /* less motion was asked for, or the last press was on the keyboard */
+  function had() { return document.documentElement.classList.contains('fx-had'); }      /* the browser itself has just shown this screen coming (fx.js, a swipe back) */
+  function still() { return !(window.CampusFx && CampusFx.motion()) || document.documentElement.classList.contains('fx-key') || had(); }     /* less motion was asked for, or the last press was on the keyboard */
   function deep(im, mine) {                      /* it fills the screen and is alone there: from here it has depth (depth.js). A launcher with its parts over it has none, and the depth of the photograph before it ends */
     if (!window.CampusDepth || mine !== BG_TURN) return;
     if (im === BG.lastElementChild) CampusDepth.show(BG, im); else if (BG.querySelector('.df')) CampusDepth.leave(BG);
@@ -963,7 +965,7 @@
     BG_ASKED = true;
     var last = [].slice.call(BG.querySelectorAll('img,.sky-was,.paper')).pop(), was = [].slice.call(BG.children), out = BG_OUT, im, mine, sh, first = last && last.hasAttribute('data-first') ? last : null;
     keepPhoto(src, how);
-    if (first) { first.removeAttribute('data-first'); if (first.complete && !first.naturalWidth) last = null; }      /* the one index.html put there; when it did not come it is asked for again */
+    if (first) { PICS.push(first); first.removeAttribute('data-first'); if (first.complete && !first.naturalWidth) last = null; }      /* the one index.html put there; when it did not come it is asked for again */
     if (BGL.at()) {                              /* it stands in its window (toWindow()): it opens again, or makes place for another one */
       if (src && last && last.getAttribute('src') === src) BGL.out(still(), nothingBeyond);
       else {
@@ -1000,9 +1002,12 @@
           .forEach(function (v) { im.style.setProperty('--' + v[0], v[1]); });
       }
       im.className = b && b.width ? 'on open' : 'on'; was.forEach(function (o) { if (/paper/.test(o.className)) o.classList.remove('on'); });
-      setTimeout(function () { was.forEach(function (o) { o.remove(); }); deep(im, mine); }, way ? 1100 : 760);
+      function alone() { was.forEach(function (o) { o.remove(); }); deep(im, mine); }
+      if (had()) alone(); else setTimeout(alone, way ? 1100 : 760);
     }
-    im = new Image(); im.alt = ''; im.fetchPriority = 'high'; im.src = src; BG.appendChild(im);
+    im = had() && PICS.filter(function (x) { return x.getAttribute('src') === src && x.naturalWidth && !x.isConnected; })[0];
+    if (im) { im.removeAttribute('style'); im.decoding = 'sync'; BG.appendChild(im); show(); return; }      /* it is on the first frame, as it was on the picture that the phone has just shown */
+    im = new Image(); im.alt = ''; im.fetchPriority = 'high'; im.src = src; BG.appendChild(im); PICS.push(im); if (PICS.length > 4) PICS.shift();
     if (im.decode) im.decode().then(show, show); else im.onload = im.onerror = show;
   }
   /* what may be needed next is fetched when the photograph of this screen is here: on a weak line it shared the line with it, and the
@@ -1110,7 +1115,7 @@
   /* and on the way there: the sky comes slowly over what stood here, which goes only when it is covered. On a narrow screen the sky is only
      the head of the page, and the rest of the photograph goes softly after it */
   function underSky() {
-    var sh, mine, t = Date.now(), lid = BGL.at(); if (!BG.children.length && !lid) { photo('', 'mine'); return; }
+    var sh, mine, t = Date.now(), lid = BGL.at(); if (!BG.children.length && !lid || had()) { photo('', 'mine'); return; }
     if (lid) { BG.textContent = ''; BGL.out(true); }      /* the photograph stood in a window, and went with it. What is behind the windows stays (toWindow()) */
     BG_ASKED = true; keepPhoto(''); mine = ++BG_TURN; clearTimeout(BG_OUT); BG_OUT = 0;
     if (LEFT && LEFT.l) { sh = document.createElement('div'); sh.className = 'shade'; sh.innerHTML = LEFT.l; BG.appendChild(sh); }      /* the shade of the words that stood there: without it their place would flash */
@@ -1959,7 +1964,7 @@
           topic(stageHref(c, 'fast', 99), 'סיכום ומבחן תרגול', p.proven ? 'עברת' : last, p.proven, mine && !to && !p.proven) : c.lessons.map(function (L) {
           var l = lessonRec(s, c.id, L.id), f = lessonF(l), on = mine && now === L.id, no = missed(l);
           return topic(stageHref(c, L.id), L.n, no || (on && f > 0 ? leftText(L.min * (1 - f)) : minText(L.min)), l.done, on, no);
-        }).join('') + topic(stageHref(c, 'sum'), 'סיכום ומבחן תרגול', p.proven ? 'עברת' : SP.sys && exsBit(exsOf(sysId(c.id))) || last, p.proven, mine && now === 'sum')) + '</ol>' +
+        }).join('') + topic(stageHref(c, 'sum'), 'סיכום ומבחן תרגול', p.proven ? 'עברת' : SP.sys && exsBit(exsOf(sysId(c.id)), 'המבחן') || last, p.proven, mine && now === 'sum')) + '</ol>' +
         '<div class="acts"><a class="btn" href="' + chHref(s, c) + '">' + (p.proven ? 'לחזור לפרק' : (q ? a.f > 0 : p.started) ? 'להמשיך' : any || c.num > 1 ? 'להתחיל את הפרק' : 'להתחיל') + '</a></div>';
     }
     /* the two ways to learn a course: in full, or its summaries only (quick()). What is picked holds for the whole course */
@@ -2262,7 +2267,7 @@
      answer. It is set when the question is drawn and stays when the answer comes. Words that are longer than the window are
      read from the top, and the button stays in view at the foot, on a ground of its own (.long). said: an answer just came */
   function fits(said) {
-    var P = APP.querySelector('.player'), M = document.getElementById('main'), A = document.getElementById('ask'), f = document.getElementById('pfoot'), fb = said && A.querySelector('.fb'), b;
+    var P = APP.querySelector('.player'), M = document.getElementById('main'), A = document.getElementById('ask'), f = document.getElementById('pfoot'), fb = said && A.querySelector('.fb'), b, low;
     P.classList.remove('long');
     if (!said) {
       A.style.setProperty('--top', '24px'); spare(P, A);
@@ -2270,8 +2275,8 @@
       A.style.setProperty('--top', Math.max(24, (window.innerHeight - M.offsetTop - A.offsetHeight - f.offsetHeight - (A.querySelector('.q-t') ? 190 : 60)) / 2) + 'px');
     }
     P.classList.toggle('long', document.documentElement.scrollHeight - window.innerHeight > 2);
-    b = fb && fb.getBoundingClientRect();
-    if (b && P.classList.contains('long') && b.bottom > window.innerHeight - f.offsetHeight) window.scrollBy({ top: Math.min(b.bottom - window.innerHeight + f.offsetHeight + 8, b.top - 90), behavior: smooth() });
+    b = fb && fb.getBoundingClientRect(); low = b && A.lastElementChild.getBoundingClientRect().bottom + f.offsetHeight - window.innerHeight;      /* down to the way to the step that explains it */
+    if (b && P.classList.contains('long') && low > 0) window.scrollBy({ top: Math.min(low + 8, b.top - 90), behavior: smooth() });
   }
   /* On a phone the launcher of the daily practice stands over the question. What the answers have no room for they take from there (--strip), and it stays so
      for the questions that come after, so that they all begin at the same place. A window of another size is measured anew, and the browser's bars, which come and go, are not */
@@ -2351,7 +2356,7 @@
   }
   function mdScreen(cid, kind) {
     var at0 = location.hash, ch = chapter(cid), CM = window.CampusMedia, k = mdKey(cid), stop = null, host, leave;
-    if (!ch || !MD[kind]) { location.replace(SP.sys ? '#/sys/course' : '#/course/' + C.id); return; }
+    if (!ch || !MD[kind]) { instead(SP.sys ? '#/sys/course' : '#/course/' + C.id); return; }
     var close = stageHref(ch, 'open');           /* the way back leads to the chapter, where its podcast and slides are chosen */
     focus({ close: close, title: MD[kind][0] + ', פרק ' + ch.num, pic: kind === 'slides' ? '' : ch.pic, how: kind === 'slides' ? '' : 'list', cls: 'md ' + kind }, '<h1>' + esc(ch.n) + '</h1><div class="md-host"><p class="app-load">טוען…</p></div>');
     leave = LEAVE; LEAVE = function () { leave(); if (stop) stop(); };
@@ -3067,7 +3072,7 @@
   function chapterScreen(cid, key, at) {
     var at0 = location.hash, ch = chapter(cid), close = SP.sys ? '#/sys/course' : '#/course/' + C.id, base = SP.lesson + cid, Li = -1;
     if (ch) ch.lessons.forEach(function (L, i) { if (L.id === key) Li = i; });
-    if (!ch || (Li < 0 && key !== 'open' && key !== 'sum' && (key !== 'fast' || SP.sys))) { lesEnd(); location.replace(close); return; }
+    if (!ch || (Li < 0 && key !== 'open' && key !== 'sum' && (key !== 'fast' || SP.sys))) { lesEnd(); instead(close); return; }
     VIEW.back = cid;                              /* closing the lesson comes back to this chapter */
     function rec(lid) { return lessonRec(state(), cid, lid); }
     function place() { if (key === 'fast') return at || fastAt(state(), ch); var r = Li < 0 ? {} : rec(key); return at || (!r.done && r.mstep) || 0; }      /* 0: from the top, its film */
@@ -3217,7 +3222,7 @@
   }
   function exam(cid) {
     var ch = chapter(cid), at = location.hash, o;
-    if (!ch) { location.replace(SP.sys ? '#/sys/course' : '#/course/' + C.id); return; }
+    if (!ch) { instead(SP.sys ? '#/sys/course' : '#/course/' + C.id); return; }
     o = { close: stageHref(ch, 'sum', 0), title: 'מבחן תרגול, פרק ' + ch.num, pic: ch.pic };          /* the exam is the last stage of its chapter */
     waiting(o); if (lastExam(state(), ch)) allSoon();
     if (!SP.sys || PEEK) { local(); return; }
@@ -3274,7 +3279,7 @@
      off the list at once, so the round can be left in the middle, for the step that explains it too */
   function examGaps(cid) {
     var ch = chapter(cid), at = location.hash, ids = ((state().topics[cid] || {}).miss || []).slice(), o = { close: stageHref(ch, 'sum', 0), title: 'מה שהתפספס', pic: ch.pic };
-    if (!ids.length) { location.replace(o.close); return; }
+    if (!ids.length) { instead(o.close); return; }
     waiting(o);
     pack(cid).then(function (pk) {
       if (location.hash !== at) return;
@@ -3356,7 +3361,7 @@
   }
   function bigExam(id) {
     var at = location.hash, x = bigs().filter(function (b) { return b.id === id; })[0], home = ['#/course/' + C.id, 'לקורס'], end = C.chapters[C.chapters.length - 1], o;
-    if (!x) { location.replace(home[0]); return; }
+    if (!x) { instead(home[0]); return; }
     o = { close: home[0], title: x.name, pic: lastPart(id) ? end.pic : C.cat.wall, last: 'לתוצאה' };      /* the photograph behind the last one goes into the window of the last chapter */
     VIEW.back = 'exam-' + id;
     waiting(o); if (lastPart(id)) allSoon();
@@ -3513,17 +3518,26 @@
       return e && (e.in_progress || ((e.state === 'open' || e.state === 'retake') && exsMs(e.closes_at) > Date.now())); })
       .sort(function (a, b) { return !!b.in_progress - !!a.in_progress || exsMs(a.closes_at) - exsMs(b.closes_at); })[0] || null;
   }
-  function exsBit(e) {                           /* two words, for a row */
-    return !e || e.state === 'free' ? '' : exsCan(e) ? 'פתוח עכשיו' : e.last && e.last.score != null ? 'תוצאה ' + pct(e.last.score) : e.state === 'closed' ? 'נסגר' : 'עוד סגור';
+  function exsIn(ms) { return whenOf(ms).replace(/^יום/, 'ביום'); }            /* "ייפתח" is followed by "מחר ב-08:00" or by "ביום רביעי, 30.12, ב-08:00" */
+  function exsSpan(e) {                          /* when it opens and when it closes: on the same day the hour is enough */
+    var a = exsMs(e.opens_at), b = exsMs(e.closes_at);
+    return 'ייפתח ' + exsIn(a) + ' וייסגר ' + (dayOf(a) === dayOf(b) ? 'ב-' + hm(b) : exsIn(b)) + '.';
+  }
+  function exsBit(e, of) {                       /* a few words, for a row; `of` names the exam where the row is about more than it */
+    if (!e || e.state === 'free') return '';
+    var can = exsCan(e), t = exsMs(e.opens_at), d = dayOf(t), now = Date.now();
+    if (!can && e.last && e.last.score != null) return 'תוצאה ' + pct(e.last.score);
+    if (!can && e.state === 'scheduled') return (of || 'ייפתח') + ' ' + (d === dayOf(now) ? 'היום ב-' + hm(t) : d === dayOf(now + DAY) ? 'מחר' : 'ב-' + fmtT(t, { day: 'numeric', month: 'numeric' }));
+    return (of ? of + ' ' : '') + (can ? 'פתוח עכשיו' : e.state === 'closed' ? 'נסגר' : 'עוד סגור');
   }
   function exsText(e) {                          /* one line, with no full stop */
     if (e.in_progress) return 'אפשר להמשיך עד סוף הזמן';
     switch (e.state) {
       case 'locked': return 'ייפתח כשהסגל יפתח אותו למחזור';
-      case 'scheduled': return 'ייפתח ' + whenOf(exsMs(e.opens_at));
+      case 'scheduled': return 'ייפתח ' + exsIn(exsMs(e.opens_at));
       case 'open': return 'פתוח עד ' + whenOf(exsMs(e.closes_at)) + ', עם ניסיון אחד';
       case 'retake': return 'מועד ב, פתוח עד ' + whenOf(exsMs(e.closes_at));
-      case 'retake_scheduled': return 'מועד ב ייפתח ' + whenOf(exsMs(e.opens_at));
+      case 'retake_scheduled': return 'מועד ב ייפתח ' + exsIn(exsMs(e.opens_at));
     }
     return exsBit(e);
   }
@@ -3535,8 +3549,8 @@
   function exsSay(e) {                           /* why it can't be taken now, and until when */
     var last = e.last && e.last.score != null ? 'התוצאה שלך: ' + pct(e.last.score) + (e.best != null && e.best > e.last.score ? ', והטובה ביותר ' + pct(e.best) : '') + (e.last.passed ? '. ' : '. עוברים מ-' + pct(e.pass_mark || 0.7) + '. ') : '';
     if (exsCan(e)) return exsText(e) + '.';
-    return last + ({ locked: 'הסגל פותח כל מבחן למחזור בזמן שנקבע, ואז הוא מופיע כאן.', scheduled: 'ייפתח ' + whenOf(exsMs(e.opens_at)) + ', עד ' + whenOf(exsMs(e.closes_at)) + '. יש בו ניסיון אחד.',
-      retake_scheduled: 'מועד ב ייפתח ' + whenOf(exsMs(e.opens_at)) + ', עד ' + whenOf(exsMs(e.closes_at)) + '.' }[e.state] || (e.last && e.last.passed ? '' : e.last ? 'מועד ב נותן המפקד.' : 'לא נבחנת בו. כדאי לדבר עם המפקד על מועד ב.')).trim();
+    return last + ({ locked: 'הסגל פותח כל מבחן למחזור בזמן שנקבע, ואז הוא מופיע כאן.', scheduled: exsSpan(e) + ' יש בו ניסיון אחד.',
+      retake_scheduled: 'מועד ב ' + exsSpan(e) }[e.state] || (e.last && e.last.passed ? '' : e.last ? 'אפשר לבקש מהמפקד מועד ב.' : 'לא נבחנת בו. אפשר לבקש מהמפקד מועד ב.')).trim();
   }
   /* a chapter whose topics are all done and whose exam can't be taken now: the path goes on to the next chapter meanwhile */
   function waitsExam(s, ch) { return SP.sys && !progress(s, ch).next && !progress(s, ch).proven && exsWaits(exsOf(sysId(ch.id))); }
@@ -3811,7 +3825,7 @@
   function practiceRound(more) {                  /* more: after the practice of today, what is left of the questions that are due; when nothing is, five of what was learnt */
     var s = state(), pr = practice(s), at = location.hash, run = runNow(s, pr), o;
     if (more && pr.k !== 'new' && pr.k !== 'due') pr = pr.left ? { k: 'due', n: Math.min(pr.left, setting('n')) } : { k: 'free', n: 5 };
-    if (pr.k === 'new' || (!more && pr.k !== 'due')) { location.replace('#/practice'); return; }   /* nothing waits now: the screen of the practice says why */
+    if (pr.k === 'new' || (!more && pr.k !== 'due')) { instead('#/practice'); return; }   /* nothing waits now: the screen of the practice says why */
     o = { close: PREV === '#/' ? '#/' : '#/practice', title: 'תרגול יומי', run: run, at: true, tap: true, last: 'לסיום' };
     waiting(o); ntWarm(); runReady(run); if (pr.k === 'due') ahead(s, pr.n);
     cards().then(function (all) {
@@ -4945,9 +4959,9 @@
       return rvReady(ci);
     }).then(function (s) {
       if (location.hash !== at) return;
-      if (cid && ci == null) { location.replace(o.close); return; }
+      if (cid && ci == null) { instead(o.close); return; }
       var sess = ci != null ? rvExtra(s, ci) : rvBuild(s);
-      if (!sess || !sess.entries.length && !(sess.resume && sess.resume.again.length)) { location.replace(o.close); return; }
+      if (!sess || !sess.entries.length && !(sess.resume && sess.resume.again.length)) { instead(o.close); return; }
       rvRun(sess, o);
     }).catch(function (e) { if (e && e.stack) console.error(e.stack); if (location.hash === at) failed(o, 'השאלות לא נטענו'); });
   }
@@ -5260,7 +5274,7 @@
   }
   function meScreen(peek) {
     var view = peek ? peekOf() : null, who = view ? view.name + view.at : '', at = location.hash, sky = C.cat.sky, main = APP.querySelector('.mp.sys'), name, when, top, pr;
-    if (peek && !view) { location.replace(SYS_LINKS.staff + '/trainees'); return; }
+    if (peek && !view) { instead(SYS_LINKS.staff + '/trainees'); return; }
     name = view ? 'ההתקדמות של ' + (view.name || 'החניך/ה') : 'ההתקדמות שלי'; when = view && Date.parse(view.at);
     top = (view ? '<a class="back" href="' + esc(view.back) + '">' + ic('chev', 'flip') + 'למערכת המפקדים</a>' : '') + '<p class="mp-c">' + esc(name) + '</p>';
     function topAt(m) { return m.far.p ? top.replace(/<\/p>$/, ' <span>' + m.far.p + '%</span></p>') : top; }
@@ -5458,7 +5472,7 @@
       return;
     }
     x = cid && rkAll().filter(function (y) { return y.id === cid + '/' + tk; })[0];
-    if (cid && !x) { location.replace(SYS_LINKS.riki); return; }
+    if (cid && !x) { instead(SYS_LINKS.riki); return; }
     rkCheck();
     if (go) rkTeach(x); else rkHome(x);
   }
@@ -5543,7 +5557,7 @@
   function rkFrame(x) { return { close: rkHref(x.c.id, x.t.id), title: x.t.title, fig: rkFace(), cls: 'rk-talk' }; }
   function rkTeach(x) {
     var D = RK.d, MIN = D.minTurns || 3, o = rkFrame(x), at = location.hash, S = rkTalks().t[x.id], fresh = !S, P, log, fin, form, ta, send, tip, mic, leave, persona, holes, script, busy = false;
-    if (fresh && RK.go !== x.id) { location.replace(o.close); return; }      /* an address of a talk that is over: her place */
+    if (fresh && RK.go !== x.id) { instead(o.close); return; }      /* an address of a talk that is over: her place */
     if (fresh && RK.chk) { focus(o, '<p class="app-load">ריקי מגיעה…</p>'); RK.chk.then(function () { if (location.hash === at) rkTeach(x); }); return; }
     RK.go = '';
     /* on a touch keyboard Enter is the only way to start a new line, so there only the button sends */
@@ -5744,6 +5758,7 @@
     if (STF.p) return STF.p;
     window.STAFF_CFG = window.STAFF_CFG || {};
     window.STAFF_CFG.base = SYS_LINKS.staff + '/'; window.STAFF_CFG.site = '../'; window.STAFF_CFG.dash = SYS_LINKS.admin; window.STAFF_CFG.view = VIEW_HASH; window.STAFF_CFG.heard = staffHeard;
+    window.STAFF_CFG.back = function () { return !!BACK; };
     if (!document.querySelector('link[data-stf]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'staff.css'; l.setAttribute('data-stf', ''); document.head.appendChild(l); }
     STF.p = new Promise(function (ok, no) {
       var sc = document.createElement('script'); sc.src = 'commanders.js';
@@ -6336,7 +6351,7 @@
     mngLoad().then(function () {
       if (!el.isConnected) return;
       el.removeAttribute('aria-busy');
-      window.CampusManage.mount(el, { esc: esc, ic: ic, hint: hint, rpc: rpc, errText: errText, dateOf: dateOf, acct: acct, waiting: inboxShow, still: function () { return Date.now() - HAND > 3e3; }, first: first,
+      window.CampusManage.mount(el, { esc: esc, ic: ic, hint: hint, rpc: rpc, errText: errText, dateOf: dateOf, acct: acct, waiting: inboxShow, instead: instead, back: function () { return !!BACK; }, still: function () { return Date.now() - HAND > 3e3; }, first: first,
         win: function (id) { var e = CAT.filter(function (o) { return o.id === id; })[0]; return porthole(e && e.win, 0, e && e.win ? null : { ic: 'book' }); },
         courseName: function (id) { var o = COURSES[id]; return o ? o.name || o.n : ''; }, built: function (id) { return !!COURSES[id]; }, kind: function (id) { var o = COURSES[id]; return o ? courseKind(o) : 'base'; },
         courseIds: function () { return CAT.map(function (e) { return e.id; }); }, chapter: chapter, chapterAt: function (id, n) { var o = COURSES[id]; return o ? o.chapters.filter(function (c) { return c.num === n; })[0] || null : null; }, day: dayKey, days: daysWord, ago: agoDays, minutes: longText });
@@ -6366,13 +6381,13 @@
     use(sys ? COURSES[SYS_COURSE] : courseNow(digState()));
     if ((m = /^#\/(?:sys\/)?(?:lesson|exam|media)\/([a-z]{2,3}\d\d)\//.exec(h + '/'))) {
       ch = CH_OF[m[1]];
-      if (!sys && away(ch)) { location.replace('#/sys' + h.slice(1)); return; }      /* [Apollo adaptation] learnt in its system: the same screen there */
-      if (sys ? ch !== COURSES[SYS_COURSE] : !seen(ch) || locked(ch)) { location.replace(sys ? '#/sys/course' : seen(ch) ? '#/course/' + ch.id : '#/'); return; }   /* a chapter of no course here */
+      if (!sys && away(ch)) { instead('#/sys' + h.slice(1)); return; }      /* [Apollo adaptation] learnt in its system: the same screen there */
+      if (sys ? ch !== COURSES[SYS_COURSE] : !seen(ch) || locked(ch)) { instead(sys ? '#/sys/course' : seen(ch) ? '#/course/' + ch.id : '#/'); return; }   /* a chapter of no course here */
       use(ch);
     } else if ((m = /^#\/course\/([a-z][a-z0-9]*)(?:\/exam\/(p\d|all))?$/.exec(h))) {
-      if (away(COURSES[m[1]])) { location.replace(m[2] && m[2] !== 'all' ? SYS.exam + 'part/' + m[2] : '#/sys/course'); return; }         /* [Apollo adaptation] the map of the course, and the exam of a part, in its system */
-      if (!seen(COURSES[m[1]])) { location.replace('#/'); return; }
-      if (m[2] && locked(COURSES[m[1]])) { location.replace('#/course/' + m[1]); return; }
+      if (away(COURSES[m[1]])) { instead(m[2] && m[2] !== 'all' ? SYS.exam + 'part/' + m[2] : '#/sys/course'); return; }         /* [Apollo adaptation] the map of the course, and the exam of a part, in its system */
+      if (!seen(COURSES[m[1]])) { instead('#/'); return; }
+      if (m[2] && locked(COURSES[m[1]])) { instead('#/course/' + m[1]); return; }
       if (locked(COURSES[m[1]])) shut = COURSES[m[1]]; else use(COURSES[m[1]]);
     }
     if (SP !== was || C !== wasC) VIEW = {};
@@ -6431,9 +6446,74 @@
       });
     }, 600);
   }
+  /* ---------- the way back ----------
+     Whoever comes back to a screen finds it where they left it: a list of thirty people is not read from its head after each of them. Every place in the
+     history of the browser has a number, at (a time, so it is a new one also after the page was loaded again), and the addresses that stand before it, way.
+     SPOTS keeps how far down every place was and a number made of the words at its head: when they are others now (the next chapter, a practice that was
+     done), it is read from the top. A topic keeps its place by itself, in its address. All this is done here and not by the browser, which would do it before the screen is
+     drawn. When the page goes they are kept for this tab (keepsSpots()), because it may be loaded again.
+     What closes something goes back too: a link that says so (.back), and in a topic, an exam or a practice every link that leads out of them. With a step
+     forward what was closed would stand behind the screen, and the next swipe would open it again. When the screen does not stand behind, it comes in the
+     place of what was closed, and so does what comes after an exam or a practice that ended, also the next chapter. A step that explains what was missed
+     is a step forward, for whoever read it comes back to the exam. BACK: this screen was come back to, and where it was. */
+  var SPOTS = {}, SPOT = { at: 0, way: [] }, BACK = null, COMES = null, INSTEAD = false, GOES = 0;      /* COMES: where this screen goes as soon as what it shows is here. GOES: a step back was asked for, and has not come yet */
+  function byHand() { try { history.scrollRestoration = 'manual'; } catch (e) { /* an old browser */ } }      /* Safari asks for it at every place */
+  function headOf() { var h = APP.querySelector('main h1,main h2'), t = h ? h.textContent : '', n = 0, i; for (i = 0; i < t.length; i++) n = (n * 31 + t.charCodeAt(i)) | 0; return n; }      /* a number and not the words: there can be a name in them */
+  function spotNow() { if (SPOT.at) SPOTS[SPOT.at] = COMES || { y: window.scrollY, h: headOf() }; }      /* left before it was here: its place is still the one of before */
+  function keepsSpots() { spotNow(); try { sessionStorage.setItem('campus-spots', JSON.stringify(SPOTS)); } catch (e) { /* no storage */ } }
+  try { SPOTS = JSON.parse(sessionStorage.getItem('campus-spots')) || {}; } catch (e) { /* no storage */ }
+  byHand(); window.addEventListener('pagehide', keepsSpots);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) keepsSpots(); });      /* a phone puts a tab away without a word */
+  function instead(h) { if (h !== location.hash) { INSTEAD = true; location.replace(h); } }      /* another screen in the place of this one: it is still the same place in the history */
+  function noPart(h) { return (h || '#/').replace(/\/s\d+$/, ''); }      /* a topic, without the place that is read in it */
+  function movesOn() {                           /* the address has changed: the place that is left, and the one that came */
+    var s = history.state || {}, was = SPOT; BACK = null; clearTimeout(GOES); GOES = 0; spotNow(); COMES = null;
+    if (s.at && s.at !== was.at) { SPOT = { at: s.at, way: s.way || [] }; BACK = SPOTS[s.at] || {}; }
+    else {
+      if (INSTEAD || s.at) delete SPOTS[was.at];      /* Safari leaves the number with an address that was replaced */
+      else SPOT = { at: Math.max(Date.now(), was.at + 1), way: lastHash == null ? [] : was.way.concat(noPart(lastHash)).slice(-30) };
+      try { history.replaceState(Object.assign({}, s, SPOT), ''); } catch (e) { /* too many in a moment: this place is read from the top */ }
+    }
+    INSTEAD = false; byHand();
+  }
+  function comesTo(p) {                          /* before the screen is seen, or when what it waited for is here: a list that is being read. Not when the reader has moved it meanwhile */
+    var t = Date.now(); COMES = p;
+    (function look() {
+      requestAnimationFrame(function () {
+        if (COMES !== p) return;
+        var room = R.scrollHeight - innerHeight, busy = APP.querySelector('.app-load,[aria-busy="true"]'), here = headOf() === p.h && (room >= p.y || !busy);
+        if (HAND <= t && !here && busy && Date.now() - t < 5000) { look(); return; }
+        COMES = null; if (here && HAND <= t) window.scrollTo(0, Math.min(p.y, room));
+      });
+    })();
+  }
+  /* After a swipe (campus:had, fx.js) the screen is drawn here and now. The event of the address comes one task later, and between the two a phone could
+     paint the screen that was left, for a moment, over the one it has just shown. So the screens hear of it at once, and not again when it comes */
+  var HEARD = '';
+  document.addEventListener('campus:had', function () {
+    var s = history.state; if (!s || !s.at || s.at === SPOT.at) return;      /* the same place: a picture that filled the screen of a topic was closed */
+    HEARD = ''; window.dispatchEvent(new Event('hashchange')); HEARD = location.href;
+  });
+  window.addEventListener('hashchange', function (e) { if (HEARD === location.href) e.stopImmediatePropagation(); HEARD = ''; }, true);
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#/"]'), h = a && a.getAttribute('href'), run = a && a.closest('.les,.player'), i, at = location.hash,
+      on = /^#\/(sys\/)?(lesson|exam|media|course\/\w+\/exam)\//.test(h), over = on && a.closest('.done-s .acts') && !/\/s\d+$/.test(h);
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (!a.matches('.back,.backbtn') && (!run || on && !over)) return;
+    i = SPOT.way.lastIndexOf(noPart(h)); if (over && i < SPOT.way.length - 1) i = -1;
+    if (i < 0 && !run) return;
+    e.preventDefault(); if (i < 0) { instead(h); return; }
+    if (GOES) return;                            /* pressed twice: it is one step */
+    GOES = setTimeout(function () { GOES = 0; if (location.hash === at) location.hash = h; }, 1000);      /* the browser did not go: as any link */
+    history.go(i - SPOT.way.length);
+  });
   var WARM = 0, lastHash = null, PREV = '';                 /* PREV: the screen before this one (a practice session closes back to it) */
   function go() {
-    var h = location.hash; if (h !== lastHash) { PREV = lastHash || ''; lastHash = h; leaves(h); if (!/^#\/(sys\/)?lesson\//.test(h)) window.scrollTo(0, 0); }      /* a topic has a scroll of its own, and the screen before it stays where it is until the topic is here */
+    var h = location.hash;
+    if (h !== lastHash) {
+      movesOn(); PREV = lastHash || ''; lastHash = h; leaves(h);
+      if (!/^#\/(sys\/)?lesson\//.test(h)) { window.scrollTo(0, 0); if (BACK && BACK.y) comesTo(BACK); }      /* a topic has a scroll of its own, and the screen before it stays where it is until the topic is here */
+    }
     if (lookRaw() !== LOOK_SEEN) lookShow();                                  /* picked on another device, and arrived with the sync */
     route();
   }

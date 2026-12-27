@@ -738,6 +738,22 @@ try {
   await pw.goBack();
   await pw.locator('.stf .t-row').first().waitFor();
   ok(/\/trainees$/.test(pw.url()), 'new: back returns to the list');
+  /* and the list stands where it was left, with its search, from the first frame: it is not read again first. By the button of the browser, and by the card's own way back */
+  await pw.setViewportSize({ width: 1280, height: 420 });
+  for (const by of ['the button', 'its own link']) {
+    await pw.getByLabel('חיפוש חניך').fill('י'); await pw.evaluate(() => window.scrollTo(0, 260));
+    const stood = () => { const q = document.querySelector('.stf input[type="search"], .stf .srch input'), rows = document.querySelectorAll('.stf .t-row').length; return [Math.round(scrollY), q ? q.value : '', rows, document.querySelectorAll('.stf .app-load').length].join(); };
+    const left = await pw.evaluate(stood);
+    await pw.evaluate(() => document.querySelector('.stf .t-row').click()); await pw.locator('.stf .a-row .seg').first().waitFor();
+    const card = await pw.evaluate(() => scrollY), steps = await pw.evaluate(() => history.length);
+    const back = await pw.evaluate(async ([stood, by]) => {
+      const read = new Function('return (' + stood + ')()'), seen = new Promise((done) => addEventListener('hashchange', () => requestAnimationFrame(() => { const o = new ResizeObserver(() => { o.disconnect(); done(read()); }); o.observe(document.body); }), { once: true }));      /* what is painted first after the step */
+      if (by === 'the button') history.back(); else document.querySelector('.stf .back').click();
+      return seen;
+    }, [stood.toString(), by]);
+    ok(+left.split(',')[0] > 100 && card === 0 && back === left && await pw.evaluate(() => history.length) === steps, 'new: back from a card by ' + by + ', the list stands where it was left, with its search, and nothing is loaded first (' + [left, card, back].join(' | ') + ')');
+  }
+  await pw.getByLabel('חיפוש חניך').fill(''); await pw.setViewportSize({ width: 1280, height: 900 });
   /* another tab of the same browser writes progress: the open system is not drawn again */
   await pw.evaluate(() => document.getElementById('stf').setAttribute('data-e2e', '1'));
   const other = await Nw.context.newPage();

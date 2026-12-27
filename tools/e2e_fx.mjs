@@ -30,7 +30,12 @@
         screen is drawn again by itself; the names and the note stand apart, on no star, also after the window was turned, in the light mode
         too, where the sky is a round window, and for a learner who finished every chapter and has a result at every star
     12. a bar of the scroll that has a width of its own (Windows): nothing moves sideways between a long screen and a short one, and
-        a screen that comes in has no such bar for a moment */
+        a screen that comes in has no such bar for a moment
+    13. the way back: a swipe from the edge of a phone, whose browser has shown the screen already, finds it whole on the first frame, and
+        a button of the browser brings it in as any press does; a long screen stands where it was left, by that button, by its own link and
+        after the page was loaded again, and a step forward begins at its top; a topic or an exam that was closed does not open again, what comes
+        after an exam stands in its place, and the step that explains what was missed leads back to it; what was opened with the keyboard does
+        not begin to move at the first press after it */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { readFile, stat } from 'node:fs/promises';
@@ -245,6 +250,8 @@ if (want(5)) {
   await x.waitForSelector('.done-s[data-end="big"]'); await heard(x, 'big');
   const le = await log(x);
   check('a practice exam passed: the fanfare, and stars from both sides', le[le.length - 1] === 'big' && await rain(x) === 1, J(le.slice(-4)));
+  await tick(x, 900); const nx = await x.getAttribute('.done-s .acts a.btn', 'href'), n0 = await x.evaluate(() => history.length); await x.evaluate(() => document.querySelector('.done-s .acts a.btn').click());
+  await x.waitForSelector('.les', { timeout: 5000 }).catch(() => {}); check('what comes after an exam that ended stands in its place: the way back does not begin the exam again', /^#\/lesson\//.test(nx) && await x.evaluate(() => location.hash + ' ' + history.length) === nx + ' ' + n0, J([nx, n0, await x.evaluate(() => [location.hash, history.length])]));
   check('the exam: no errors', !e.errors.length, e.errors.join(' | '));
   await e.ctx.close();
 }
@@ -730,6 +737,86 @@ if (want(12)) {
     const back = await go(f, '#/', '.crs'); check(w + 'the home comes in with no bar of the scroll for a moment', back === '0', back);
   }
   check('no errors', !v.errors.length, v.errors.join(' | ')); await win.close();
+}
+
+/* 13: the way back */
+if (want(13)) {
+  const hashOf = (p) => p.evaluate(() => location.hash), y = (p) => p.evaluate(() => Math.round(scrollY)), here = (p, h) => p.waitForFunction((h) => location.hash === h, h, { timeout: 5000 }).then(() => true, () => false);
+  /* a link of our own stands outside the screens: one that is drawn just then, a moment late on a slow computer, would take it away before it is pressed */
+  const link = async (p, to) => { await p.evaluate((h) => { const a = document.createElement('a'); a.href = h; a.style.cssText = 'position:fixed;top:40%;left:40%;width:40px;height:40px;z-index:99'; a.id = 'e2eGo'; a.addEventListener('click', () => setTimeout(() => a.remove())); document.body.append(a); }, to); await p.click('#e2eGo'); return here(p, to); };
+  /* every frame from the moment the screen changed, as it is painted (an observer of sizes is asked after everything else that is done for a frame): what is
+     seen of its photograph and its words, where it stands, and what moves */
+  const film = (p, go) => p.evaluate(async (go) => {
+    const seen = [], from = location.hash, frame = () => new Promise((ok) => requestAnimationFrame(() => { const o = new ResizeObserver(() => { o.disconnect(); ok(); }); o.observe(document.documentElement); })), look = () => {
+      const g = document.getElementById('bg'), m = document.getElementById('main'), op = (e) => { let o = 1; for (; e && e !== document.documentElement; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o.toFixed(2); }, first = m && (m.querySelector('h1,h2,p') || m);
+      return JSON.stringify([Math.round(scrollY), [...g.children].filter((e) => e.tagName === 'IMG').map((e) => e.getAttribute('src').split('/').pop() + ' ' + op(e) + (e.complete && e.naturalWidth ? '' : ' not here')), first && op(first), ['--lb', '--wx', '--wr'].map((n) => getComputedStyle(g).getPropertyValue(n).trim()),
+        document.getAnimations().filter((a) => a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity).length, m && m.classList.contains('fx-enter')]);
+    };
+    const says = (v) => Object.defineProperty(PopStateEvent.prototype, 'hasUAVisualTransition', { value: v, configurable: true });      /* what the browser of a phone says after a swipe */
+    const came = new Promise((ok) => addEventListener('hashchange', () => ok(), { once: true })); addEventListener('popstate', () => { window.e2eHome = !!document.querySelector('.crss'); }, { once: true });
+    says(go === 'swipe'); history.back(); while (location.hash === from) await frame(); says(false);
+    if (go !== 'swipe') { await came; await frame(); }      /* a button of the browser: the address changes a moment before the screens hear of it, and the screen that is left may be painted once more. After a swipe it must not be */
+    for (const t = performance.now(); performance.now() - t < 1300;) { const s = look(); if (s !== seen[seen.length - 1]) seen.push(s); await frame(); }
+    return seen.map((x) => JSON.parse(x));
+  }, go);
+  for (const m of ['dark', 'light']) {
+    const v = await open('#/', { width: 390, store: { 'campus:look': J({ m }) } }), p = v.page, w = m + ', '; await p.waitForSelector('#bg img.on', { state: 'attached' }); await tick(p, 900);
+    await p.click('.tabbar a.tab[href="#/me"]'); await skyIn(p); await tick(p, 900);
+    const a = await film(p, 'swipe'); check(w + 'a swipe back on a phone: the screen is whole on the first frame, its photograph too, and nothing moves', a.length === 1 && a[0][1].length === 1 && / 1\.00$/.test(a[0][1][0]) && a[0][2] === '1.00' && !a[0][4] && !a[0][5], J(a));
+    check(w + 'and it is drawn as soon as the browser went back, so that no frame can come between with the screen that was left', await p.evaluate(() => window.e2eHome));
+    await tick(p, 200); await p.click('.tabbar a.tab[href="#/me"]'); await skyIn(p); await tick(p, 900);
+    const b = await film(p, 'button'), z = b[b.length - 1]; check(w + 'by the button of the browser it comes in as after any press', b.length > 3 && b.some((x) => x[5] && x[4]) && !z[4] && / 1\.00$/.test(z[1][0]), J([b.length, b[0], z]));
+    check(w + 'no errors', !v.errors.length, v.errors.join(' | ')); await v.ctx.close();
+  }
+  for (const [width, h] of [[390, 0], [1342, 620]]) {
+    const v = await open('#/', { width }), p = v.page, w = width + ', '; if (h) await p.setViewportSize({ width, height: h });
+    await link(p, '#/settings'); await p.waitForSelector('#mylook, .set-go'); await tick(p, 700); await p.evaluate(() => scrollTo(0, 260)); await tick(p, 120); const at = await y(p);
+    await p.evaluate(() => document.querySelector('.set-go').click()); await here(p, '#/settings/look'); await tick(p, 600); check(w + 'a step forward begins at the top', at > 200 && await y(p) === 0, J([at, await y(p)]));
+    const a = await film(p, 'button'); check(w + 'the button of the browser: the screen stands where it was left, from the first frame', a.every((x) => x[0] === at), J([at, a.map((x) => x[0])]));
+    await tick(p, 300); await p.evaluate(() => document.querySelector('.set-go').click()); await here(p, '#/settings/look'); await tick(p, 500); const n = await p.evaluate(() => history.length);
+    await p.click('a.back[href="#/settings"], a.backbtn[href="#/settings"]'); await here(p, '#/settings'); await tick(p, 500); check(w + 'and so does its own link back, which is no new step', await y(p) === at && await p.evaluate(() => history.length) === n, J([at, await y(p)]));
+    await p.reload(); await p.waitForSelector('.set-go'); await tick(p, 900); check(w + 'loaded again, it stands there still', await y(p) === at, J([at, await y(p)]));
+    await p.goBack(); await here(p, '#/'); await tick(p, 500); await link(p, '#/settings'); await tick(p, 500); check(w + 'and opened anew, at its top', await y(p) === 0, String(await y(p)));
+    check(w + 'no errors', !v.errors.length, v.errors.join(' | ')); await v.ctx.close();
+  }
+  {
+    const v = await open('#/', { width: 390 }), p = v.page, shut = async (q) => { await p.locator(q).click(); await p.waitForFunction(() => !document.querySelector('.les, .player'), null, { timeout: 5000 }); };
+    await link(p, '#/course/apollo'); await p.click(main); await inTopic(p); await tick(p, 500);
+    await p.evaluate((h) => { const a = document.createElement('a'); a.href = h; document.querySelector('.les').append(a); a.click(); }, '#/media/' + ch1.id + '/slides'); await p.waitForSelector('.player.md'); await tick(p, 300); await p.goBack();
+    check('the slides of a chapter are a step forward: back from them stands the topic', await p.waitForSelector('.les', { timeout: 5000 }).then(() => true, () => false) && /^#\/lesson\//.test(await hashOf(p)), await hashOf(p)); await inTopic(p); await tick(p, 500);
+    await p.evaluate(() => { const x = document.querySelector('.les-back'); x.click(); x.click(); }); await p.waitForFunction(() => !document.querySelector('.les'), null, { timeout: 5000 }).catch(() => {}); await tick(p, 900); check('closing pressed twice is one step', await hashOf(p) === '#/course/apollo', await hashOf(p));
+    await p.click(main); await inTopic(p); await tick(p, 500); await turnTo(p, ''); await tick(p, 300);
+    await shut('.les-back'); const a = await hashOf(p); await tick(p, 500); await p.goBack(); check('a topic that was closed: behind the course stands what came before it, and not the topic', a === '#/course/apollo' && await here(p, '#/'), J([a, await hashOf(p)]));
+    await tick(p, 500); await link(p, lesson); await inTopic(p); await tick(p, 500); await shut('.les-back'); const b = await hashOf(p); await tick(p, 500); await p.goBack();
+    check('one that was opened from another screen too: its course comes in its place', b === '#/course/apollo' && await here(p, '#/'), J([b, await hashOf(p)]));
+    await tick(p, 500); await link(p, '#/exam/' + ch1.id); await p.waitForSelector('.ptop .back'); await tick(p, 500); await shut('.ptop .back').catch(() => {}); await p.waitForSelector('.les, .course'); const c = await hashOf(p); await tick(p, 500); await p.goBack();
+    check('and an exam', c.replace(/\/s\d+$/, '') === '#/lesson/' + ch1.id + '/sum' && await here(p, '#/'), J([c, await hashOf(p)])); check('no errors', !v.errors.length, v.errors.join(' | ')); await v.ctx.close();
+  }
+  {      /* a photograph that fills the screen has a place of its own: a swipe (of two fingers, on the mouse pad of a Mac) closes it, and the topic is not another screen */
+    const v = await open(bare), p = v.page, small = '.les-scene>.les-open'; await p.waitForSelector(READ, { state: 'attached', timeout: 15000 }); await p.locator(small).waitFor(); await tick(p, 900);
+    await p.locator(small).click(); await p.waitForSelector('.les-zoom img', { state: 'attached', timeout: 5000 }); await tick(p, 700); const big = await p.locator('.les-zoom').isVisible(), at = await hashOf(p);
+    const same = await p.evaluate(async () => {
+      const says = (v) => Object.defineProperty(PopStateEvent.prototype, 'hasUAVisualTransition', { value: v, configurable: true }), was = document.querySelector('.les-page'), went = new Promise((ok) => addEventListener('popstate', () => ok(), { once: true }));
+      says(true); history.back(); await went; says(false); await new Promise((ok) => setTimeout(ok, 500)); return was === document.querySelector('.les-page');
+    });
+    check('a photograph that fills the screen: a swipe back closes it, and the topic stands as it was', big && same && !(await p.locator('.les-zoom').isVisible()) && await hashOf(p) === at, J([big, same, at, await hashOf(p)])); check('no errors', !v.errors.length, v.errors.join(' | ')); await v.ctx.close();
+  }
+  {      /* the big practice exams of a digital course: two whose questions all have their answer already, wrong ones in the first and right ones in the second */
+    const rec = JSON.parse(record()), big = (id) => '#/course/apollo/exam/' + id, end = '.done-s .acts a.btn', of = (p) => p.evaluate(() => history.length); rec.exams = {};
+    for (const [id, a] of [['p1', 0], ['p2', 1]]) { const D = JSON.parse(await readFile(join(ROOT, 'maslul/data/apollo-big/' + id + '.json'), 'utf8')); rec.exams['apollo/' + id] = { mid: { k: 0, q: Object.values(D.lists).map((l) => l[0].id), a: Object.keys(D.lists).map(() => a), t: NOW } }; }
+    const v = await open('#/', { width: 390, store: { 'etz7-state:solo': J(rec) } }), p = v.page, begins = () => p.waitForSelector('#pfoot [data-act="next"]', { timeout: 5000 }), over = async (k) => { await p.click('#pfoot [data-act="next"]'); await p.waitForSelector('.done-s[data-end="' + k + '"]', { timeout: 5000 }); await tick(p, 900); };
+    await link(p, '#/course/apollo'); await link(p, big('p1')); await begins(); await tick(p, 500); await p.click('.ptop .back'); const a = await here(p, '#/course/apollo'); await tick(p, 500); await p.goBack();
+    check('a big exam that was closed: behind the course stands what came before it', a && await here(p, '#/'), await hashOf(p));
+    await tick(p, 500); await link(p, big('p1')); await begins(); await over('again'); const to = await p.getAttribute(end, 'href'), n = await of(p); await p.click(end); await inTopic(p);
+    const f = [await hashOf(p) === to, await of(p) === n + 1]; await tick(p, 500); await p.goBack(); await begins().catch(() => {});
+    check('a step that explains what was missed is a step forward: back from it stands the exam, with the list of the others', /^#\/lesson\/.*\/s\d+$/.test(to) && f.every(Boolean) && await hashOf(p) === big('p1') && await p.locator('#ask .fold a.link').count() > 0, J([to, f, await hashOf(p)]));
+    await tick(p, 500); await link(p, big('p2')); await begins(); await over('big'); const nx = await p.getAttribute(end, 'href'), m = await of(p); await p.evaluate((q) => document.querySelector(q).click(), end); await inTopic(p);
+    check('what comes after one that was passed stands in its place', /^#\/lesson\//.test(nx) && await hashOf(p) === nx && await of(p) === m, J([nx, await hashOf(p), m, await of(p)])); check('no errors', !v.errors.length, v.errors.join(' | ')); await v.ctx.close();
+  }
+  {
+    const v = await open('#/course/apollo'), p = v.page; await p.focus(main); await p.keyboard.press('Enter'); await inTopic(p); await tick(p, 900); await p.mouse.move(5, 5); await p.mouse.down(); await p.mouse.up(); await tick(p, 60);
+    const l = await moving(p, '.les, .les *, #bg, #bg *'); check('a topic that was opened with the keyboard: nothing of it begins to move at the first press after that', !l.length, l.join()); await v.ctx.close();
+  }
 }
 
 await browser.close();

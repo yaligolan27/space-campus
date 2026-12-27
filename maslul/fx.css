@@ -25,6 +25,9 @@
 .fx-p{position:absolute;display:block;border-radius:2px;will-change:transform,opacity}
 .fx-rain{position:absolute;inset:0;width:100%;height:100%;display:block}
 
+/* the browser itself has just shown this screen coming (a swipe back on a phone, simply() in fx.js): it is simply there. What waits for something still says so in its own time */
+.fx-had :not(.app-load),.fx-had ::before,.fx-had ::after{transition:none!important;animation:none!important}
+
 /* the sound switch */
 .fx-btn{width:44px;height:44px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:var(--mut)}
 @media (hover:hover){.fx-btn:hover{color:var(--ink);background:var(--touch)}}
@@ -194,6 +197,9 @@
 .fx-on:not(.fx-key)[data-theme="light"] #bg:is(.wide,.roll)::after{animation:fx-in var(--t-scene) var(--ease-out)}
 .fx-on[data-theme="light"] .sky-me.goes{animation:fx-glide var(--t-scene) var(--ease-in-out)}
 @media (min-width:761px){.fx-on:not(.fx-key)[data-theme="light"]:has(#bg>.sky-was) #main.fx-enter{animation:fx-in var(--t-move) var(--ease-out) calc(var(--t-scene)*.46) backwards}}      /* and on the way out the words wait, as after a topic */
+@media (min-width:761px) and (max-width:999px){.fx-on:not(.fx-key)[data-theme="light"]:has(#bg>.sky-was) #bar .nav{animation:fx-in var(--t-move) var(--ease-out) calc(var(--t-scene)*.46) backwards}}      /* there the sky is the head of the page, and the bar stands on it */
+/* and so does what stands at the end of the rows of the settings: the window leaves its place last */
+@media (min-width:761px){.fx-on:not(.fx-key)[data-theme="light"] #main.fx-enter :is(.set-sw>:not(.grow),.set-g>.fold>summary>:not(b)){animation:fx-in var(--t-move) var(--ease-out) calc(var(--t-scene)*.46) backwards}}
 @media (max-width:760px){.fx-on[data-theme="light"] .sky-me.goes{animation-duration:var(--t-move);animation-timing-function:var(--ease-out)}}
 @media (min-width:1000px){.fx-on[data-theme="light"] .sky-me.goes~.mp :is(.mp-map,.sk-n){opacity:0}}      /* the names come when the window is in its place: on the way some of them would stand outside it */
 @keyframes fx-glide{from{clip-path:circle(var(--r0) at var(--x0) var(--y0))}}

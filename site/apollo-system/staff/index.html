@@ -2738,7 +2738,7 @@ var App = (function () {
   function L(x) { return P + x; }                 /* the address of a screen of this system */
   function rest() { var x = location.hash; return x.indexOf(P) === 0 ? x.slice(P.length) : ''; }
   function here() { return !!root && root.isConnected && (P === '#' || location.hash === P0 || location.hash.indexOf(P) === 0); }
-  var S = { me: null, home: null, cohort: null, tab: 'today', seq: 0, homeAt: 0, data: {}, at: {}, q: '', fCmd: '', sort: 'name', day: null, to: null, on: '', uq: '', focus: '', open: {}, ex: null };
+  var S = { me: null, home: null, cohort: null, tab: 'today', seq: 0, homeAt: 0, data: {}, at: {}, q: '', fCmd: '', sort: 'name', day: null, to: null, on: '', uq: '', focus: '', open: {}, ex: null, left: {}, stands: '' };      /* left: the lists as they were left, by their name; stands: the name of what stands now */
   var tabsEl = null, view = null, headSel = null, VIEWS = {};
   var LS_COHORT = 'campus-staff-cohort', LS_EX = 'campus-staff-exams', SITE = (CFG && CFG.site) || D.root || '../../';
   var ALL = /./, PEOPLE = /^(roster|requests|t:|att:)/;
@@ -2907,7 +2907,7 @@ var App = (function () {
     var sel = headSel = null;
     if (cs.length > 1) {
       sel = headSel = h('select', { class: 'in', 'aria-label': 'מחזור' }, cs.map(function (x) { return h('option', { value: x.id, selected: x.id === c.id }, x.name); }));
-      sel.addEventListener('change', function () { S.cohort = sel.value; saveCohort(); S.data = {}; S.day = S.to = null; S.fCmd = ''; S.open = {}; frame(); if (/^t\//.test(rest())) location.hash = L('trainees'); else route(); });
+      sel.addEventListener('change', function () { S.cohort = sel.value; saveCohort(); S.data = {}; S.left = {}; S.stands = ''; S.day = S.to = null; S.fCmd = ''; S.open = {}; frame(); if (/^t\//.test(rest())) location.hash = L('trainees'); else route(); });
     }
     root.appendChild(h('div', { class: 'st-head' }, [h('h1', {}, 'מערכת המפקדים'), sel]));
     if (!S.me.profile.registered_at) {
@@ -2945,7 +2945,7 @@ var App = (function () {
   /* soft: keep what is on the screen until the new data arrives (after an action), so the page does not jump */
   function route(soft) {
     if (!C()) return Promise.resolve();
-    var r = parse(), seq = ++S.seq, p;
+    var r = parse(), seq = ++S.seq, p, old;
     if (S.tab === 'settings' && r.tab !== 'settings' && TYPED[S.cohort]) App.toast('יש בהגדרות שינויים שעוד לא נשמרו.');
     S.tab = r.tab; paintTabs(!soft);
     /* moving to another screen reads fresh data (what was read in the last few seconds is reused) */
@@ -2958,17 +2958,22 @@ var App = (function () {
       if (FOLLOWS.test(S.tab) && !parse().id && !midway() && was !== JSON.stringify(hm)) return route(true);
       paintTabs(false);
     }).catch(function () {}); }
-    if (!soft) App.clear(view).appendChild(h('p', { class: 'app-load' }, 'טוען…'));
+    /* a list that is come back to stands at once as it was left, and what is new in it comes with the fresh data */
+    if (!soft) {
+      if (/^[a-z]+$/.test(S.stands)) S.left[S.stands] = view.firstChild;
+      old = CFG && CFG.back && CFG.back() && S.left[rest() || 'today']; S.stands = old ? rest() || 'today' : '';
+      App.clear(view).appendChild(old || h('p', { class: 'app-load' }, 'טוען…'));
+    }
     try { p = r.id ? traineeView(r.id) : r.aid ? examView(r.aid) : VIEWS[r.tab](); } catch (e) { p = Promise.reject(e); }
     return Promise.resolve(p).then(function (node) {
       if (seq !== S.seq) return;
-      App.clear(view).appendChild(node); S.touched = false;
+      App.clear(view).appendChild(node); S.touched = false; S.stands = rest() || 'today';
       if (soft && S.focus) { var f = view.querySelector('[data-k="' + S.focus + '"]'); if (f) f.focus({ preventScroll: true }); }
       S.focus = '';
     }, function (e) {
       if (seq !== S.seq) return;
       if (!(e && e.code === '42501')) console.error(e);
-      App.clear(view).appendChild(errorCard(e, function () { S.data = {}; return route(); }));
+      S.stands = ''; App.clear(view).appendChild(errorCard(e, function () { S.data = {}; return route(); }));
     });
   }
   window.addEventListener('hashchange', function () { if (S.home && C() && here()) { route(); window.scrollTo(0, 0); } });

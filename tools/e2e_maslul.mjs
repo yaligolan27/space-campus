@@ -2184,9 +2184,10 @@ if (on('6b', 'the big practice exams of a digital course')) {
     check('a line for every question, and where one is', await p.locator('.ptop .steps i').count() === x.n && norm(await text(p, '.ptop .left')) === '1 מתוך ' + x.n, await text(p, '.ptop .left'));
     /* the first try: the first question wrong, the first one that joins chapters wrong, and of the others every second one */
     let one = null, join2 = null; const bad = new Set(), plan = (q, i) => { const no = i % 2 === 0 || q.at.length > 1 && !join2; if (no) bad.add(q.id); return no ? 'wrong' : 'right'; };
-    const look = async (q) => { if (!bad.has(q.id) || (q.at.length > 1 ? join2 : one)) return; const w = { q, t: norm(await text(p, '#ask .fb-way')), l: await p.locator('#ask .fb-way a').evaluateAll((a) => a.map((e) => [e.getAttribute('href'), e.textContent])) }; if (q.at.length > 1) join2 = w; else one = w; };
-    const got = await sit(p, x.qs, plan, { stop: 5, look }), mid = await kept();
-    check('a wrong answer leads to the step that explains it', one && one.l.length === 1 && one.l[0][0] === hrefOf(one.q.at[0]) && one.t === 'לצעד שמסביר את זה', J(one && [one.t, one.l]));
+    const look = async (q) => { if (!bad.has(q.id) || (q.at.length > 1 ? join2 : one)) return; const w = { q, t: norm(await text(p, '#ask .fb-way')), l: await p.locator('#ask .fb-way a').evaluateAll((a) => a.map((e) => [e.getAttribute('href'), e.textContent])), y: await p.evaluate(() => Math.round(document.getElementById('pfoot').getBoundingClientRect().top - document.querySelector('#ask .fb-way').getBoundingClientRect().bottom)) }; if (q.at.length > 1) join2 = w; else one = w; };
+    const wide = p.viewportSize(); await p.setViewportSize({ width: 1295, height: 600 });      /* a low window: there the words of an answer are longer than the room for them */
+    const got = await sit(p, x.qs, plan, { stop: 5, look }), mid = await kept(); await p.setViewportSize(wide);
+    check('a wrong answer leads to the step that explains it, and the link stands above the button, in a low window too', one && one.l.length === 1 && one.l[0][0] === hrefOf(one.q.at[0]) && one.t === 'לצעד שמסביר את זה' && one.y >= 0, J(one && [one.t, one.l, one.y]));
     check('every answer is kept at once: which questions this try asks, and how it went so far', mid && !mid.at && mid.mid.k === 0 && mid.mid.q.length === x.n && J(mid.mid.q.slice(0, 5)) === J(got.map((q) => q.id)) && J(mid.mid.a) === J(got.map((q) => +!bad.has(q.id))), J(mid));
     await back(p);
     const r1 = await turnTo(p, x);
@@ -4712,6 +4713,16 @@ if (on('16', 'a tab that stays open')) {
   await xp.evaluate((o) => { window.__say.my_exams = o; }, opened);
   await xp.clock.setFixedTime(later(41)); await minute(xp);
   check('an exam that opens at an hour: its button comes by itself to whoever waits on its screen', shut && await until(xp, /להתחיל/) && await xp.locator('[data-go]').count() === 1, (await says(xp)).slice(0, 200));
+  /* and it says when it opens and when it closes as one would say it: the hour alone when both are on one day. In its row on the map of the course a word is enough. It is Monday, 14.12 */
+  const told = [], goes = (h) => xp.evaluate((h) => { location.hash = h; }, h); await xp.clock.setFixedTime(NOW);
+  await goes('#/sys/course'); await xp.click('[data-ch="ap02"]'); await xp.waitForSelector('[data-ch="ap02"][aria-current]');      /* the wheel turns to it: only then is it the chapter the map comes back to */
+  for (const [state, from, to, words, row] of [['scheduled', 40, 140, /ייפתח היום ב-11:00 וייסגר ב-12:40\. יש בו ניסיון אחד\./, 'המבחן היום ב-11:00'], ['scheduled', 1300, 2860, /ייפתח מחר ב-08:00 וייסגר ביום רביעי, 16\.12, ב-10:00\. יש/, 'המבחן מחר'],
+    ['scheduled', 2740, 2860, /ייפתח ביום רביעי, 16\.12, ב-08:00 וייסגר ב-10:00\. יש/, 'המבחן ב-16.12'], ['retake_scheduled', 2740, 2860, /מועד ב ייפתח ביום רביעי, 16\.12, ב-08:00 וייסגר ב-10:00\./, 'המבחן עוד סגור']]) {
+    await xp.evaluate((o) => { window.__say.my_exams = o; }, { ...wait, exams: [{ ...wait.exams[0], state, opens_at: later(from).toISOString(), closes_at: later(to).toISOString() }] });
+    await goes('#/sys/exam/ap02'); if (!await until(xp, words)) told.push(await says(xp));
+    await goes('#/sys/course'); await xp.waitForSelector('[data-ch="ap02"][aria-current]'); const at = norm(await xp.locator('#tps li:last-child').innerText()); if (!at.endsWith(' ' + row)) told.push(at);
+  }
+  check('an exam that waits says when it opens and when it closes, today, tomorrow and later in the week, and so does its row on the map of the course', !told.length, J(told).slice(0, 500));
   check('the check-in and the exam: no errors', e.errors.length + x.errors.length === 0, e.errors.concat(x.errors).join(' | '));
   await x.ctx.close();
 }

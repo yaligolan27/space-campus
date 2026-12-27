@@ -20,7 +20,7 @@
   function lightOf(c) { return !c ? .5 : c.k === 'full' ? .62 + .38 * c.m : c.k === 'part' ? 1 : c.k === 'none' ? .62 : .42; }
   /* when it is all there. By the clock of its own motion: on a busy computer that sets out later than a timer, and the sky before it would go too early */
   function covers(box) { return Promise.all(box.getAnimations ? box.getAnimations().map(function (a) { return a.finished; }) : []).catch(function () { /* it was taken away on the way */ }); }
-  function comes(u) { return new Promise(function (ok) { var im = new Image(); im.onload = im.onerror = ok; im.src = u; if (im.decode) im.decode().then(ok, ok); }); }
+  function comes(u, now) { return new Promise(function (ok) { var im = new Image(); im.onload = im.onerror = ok; im.src = u; if (now && im.complete && im.naturalWidth) ok(); else if (im.decode) im.decode().then(ok, ok); }); }      /* now: without motion, and what is at hand stands on the first frame */
 
   function show(main, sky, ch, o) {
     var turn = ++TURN, last = D.querySelector('.sky-me'), box = last, was = o.was || [], now = sky.p.map(function (p, i) { return Math.round(100 * sizeOf(ch[i])); });
@@ -30,7 +30,7 @@
       return '<i class="sk-s" style="background-image:url(media/sky/star-' + p[2] + '.webp);opacity:' + lightOf(ch[i]).toFixed(2) + ';--k:' + (was[i] < now[i] - 1 && !o.still ? was[i] : now[i]) / 100 + '"></i>';
     }).join('') + ch.map(function (c, i) { return i < sky.p.length ? '<em class="sk-d k-' + c.k + (c.now ? ' k-here' : '') + '">' + c.num + '</em>' : ''; }).join('') + '<b class="sk-b">' + sky.n + '</b>';
     NOW = { box: box, main: main, sky: sky, ch: ch }; fit();
-    return Promise.all([sky.u].concat([0, 1, 2].map(function (c) { return 'media/sky/star-' + c + '.webp'; })).map(comes)).then(function () {
+    return Promise.all([sky.u].concat([0, 1, 2].map(function (c) { return 'media/sky/star-' + c + '.webp'; })).map(function (u) { return comes(u, o.still); })).then(function () {
       if (turn !== TURN || !box.isConnected) return null;
       box.querySelector('.sk-p').style.backgroundImage = 'url("' + sky.u + '")';
       box.getBoundingClientRect(); box.classList.add('on'); main.classList.add('lit');
