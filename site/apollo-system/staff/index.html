@@ -1176,7 +1176,7 @@ dialog.dlg h2{margin:0 0 6px;font-size:21px}
 dialog.dlg p{margin:0 0 14px;color:var(--ink-2);font-size:15.5px;line-height:1.6}
 
 /* ---------- account page ---------- */
-.hello{display:flex;align-items:center;gap:14px;margin:6px 0 18px}
+.hello{display:flex;align-items:center;gap:14px;margin:6px 0 18px;overflow-wrap:anywhere}      /* a user name of thirty letters goes on in another line */
 .hello .ava-i{width:56px;height:56px;font-size:22px}
 .hello h1{font-family:var(--f-display);font-weight:700;font-size:clamp(38px,8vw,52px);line-height:1;margin:0}
 .hello p{margin:4px 0 0;color:var(--muted);font-size:14.5px;overflow-wrap:anywhere}
@@ -3500,8 +3500,8 @@ var App = (function () {
             out ? chip(out === 1 ? 'ניסיון אחד מחוץ לאזור' : out + ' ניסיונות מחוץ לאזור', 'bad') : null].concat(perm.map(function (p) { return chip(p.title, App.NOTE_CHIP[p.kind]); })))]),
         seg(m && m.status, x.enrollment_id, function (next) { return markDay(x.enrollment_id, day, next); })]);
     }));
-    var bulk = un.length && day <= today ? link('לסמן את ' + un.length + ' שלא סומנו כחיסור', function () {
-      return App.ask({ title: 'לסמן ' + un.length + ' חניכים כחיסור?', text: 'הסימון הוא ליום ' + App.fmtDay(day, true) + '. אפשר לתקן אחר כך כל אחד בנפרד.', ok: 'לסמן' }).then(function (yes) {
+    var one = un.length === 1, bulk = un.length && day <= today ? link(one ? 'לסמן חיסור לחניך/ה שעוד לא סומן/ה' : 'לסמן חיסור ל-' + un.length + ' שעוד לא סומנו', function () {
+      return App.ask({ title: one ? 'לסמן חיסור לחניך/ה?' : 'לסמן חיסור ל-' + un.length + ' חניכים?', text: 'הסימון הוא ל' + App.fmtDay(day, true) + '. אפשר לתקן אחר כך לכל אחד ואחת בנפרד.', ok: 'לסמן חיסור' }).then(function (yes) {
         if (!yes) return;
         return un.reduce(function (p, x) { return p.then(function () { return A.rpc('staff_mark_attendance', { p_enrollment: x.enrollment_id, p_day: day, p_status: 'absent', p_note: null }); }); }, Promise.resolve())
           .then(function () { App.toast('סומן.', 'ok'); }).then(function () { return again(); }, function (e) { App.oops(e); return again(); });

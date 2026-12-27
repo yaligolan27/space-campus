@@ -115,7 +115,7 @@
   function load(force) {
     return A.me(force).then(function (m) { ME = m; draw(); }, function (e) { drawError(e); });
   }
-  function took(m) { ME = Object.assign(m, { email: ME && ME.email }); A.me(true).catch(function () {}); draw(); }
+  function took(m) { ME = A.took(m, ME && ME.email); draw(); }
   /* Someone who asked to join the in-person course often stays here until the staff answer. The page asks now and then, and is
      drawn again only when the answer came, never over a form that is open. */
   var WAIT = 0;

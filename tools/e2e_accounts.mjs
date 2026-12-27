@@ -140,11 +140,19 @@ try {
   await fits(pt, 'account, signed out, 390');
   await shot(pt, 'phone-01-account-signin');
   await post('/dev/next-login', { email: 'dana@example.com', name: 'דנה לוי' });
+  /* the answer to the registration says already which courses are open; on a weak line nothing else is heard on the way in, and
+     the campus used to open with "no course is open yet" for five minutes */
+  let inNow = false;
+  const weak = r => { const u = r.request().url(); if (/\/register(\?|$)/.test(u)) inNow = true; return inNow && /\/me(\?|$)/.test(u) ? r.abort() : r.fallback(); };
+  await pt.route(/\/rpc\/(me|register)(\?|$)/, weak);
   await pt.getByRole('button', { name: /כניסה עם Google/ }).click();
   /* no form, no phone and nothing to confirm on the way in (the user, 2026-12-22) */
   await pt.waitForURL(/\/maslul\//);
   await pt.locator('#app:not([aria-busy]) main h1').first().waitFor(); await pt.waitForTimeout(600);        /* the campus is drawn and at rest */
   ok(true, 'first sign-in: straight to the campus, without a form');
+  { const h1 = (await pt.locator('main h1').first().innerText()).trim();
+    ok(h1 === 'דנה, באיזה קורס מתחילים?' && (await pt.locator('main.pick .win .btn').count()) > 1, 'first sign-in on a weak line: the courses are there at once (' + h1 + ')'); }
+  await pt.unroute(/\/rpc\/(me|register)(\?|$)/, weak);
   await pt.goto(WEB + '/account/');
   await pt.getByRole('heading', { name: /שלום, דנה/ }).waitFor();
   const mine = pt.locator('section', { has: pt.getByRole('heading', { name: 'הפרטים שלי' }) });
@@ -383,7 +391,7 @@ try {
   await pa.locator('.a-row', { hasText: 'מאיה ביטון' }).locator('button.excused[aria-pressed=true]').waitFor();
   ok(/ניסיון אחד מחוץ לאזור/.test(await pa.locator('.a-row', { hasText: 'יואב כהן' }).innerText()), 'attendance: the outside attempt is shown on the day list');
   ok(/אישור לינה בבית/.test(await pa.locator('.a-row', { hasText: 'נועה מזרחי' }).innerText()), 'attendance: a permit that holds today is shown next to the name');
-  await pa.getByRole('button', { name: /שלא סומנו כחיסור/ }).click();
+  await pa.getByRole('button', { name: /^לסמן חיסור ל/ }).click();
   await pa.locator('dialog').getByRole('button', { name: 'לסמן' }).click();
   await pa.getByText('בלי סימון: 0').waitFor();
   ok((await pa.locator('table.wk tbody tr').count()) === 6, 'attendance: the two-week table lists every trainee');

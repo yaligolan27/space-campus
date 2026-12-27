@@ -241,38 +241,43 @@
     if (meP && !force) return meP;
     meAt = Date.now();
     meP = session().then(function (s) {
-      if (!s) return null;
-      return rpc('me').then(function (m) {
-        m.email = (s.user && s.user.email) || (m.profile && m.profile.email) || '';
-        var p = m.profile || {}, name = String(p.full_name || p.display_name || '').trim();
-        var mine = p.status === 'blocked' ? [] : (m.enrollments || []), staff = m.staff || [];
-        var cz = m.campus || null;         /* the digital campus (campus.me().campus); absent until its migration is installed */
-        lsSet(HINT_KEY, JSON.stringify({
-          n: name.split(/\s+/)[0] || '',
-          r: !!p.registered_at,
-          a: !!m.is_admin,
-          s: !!m.is_admin || staff.some(function (x) { return x.role === 'lead' || x.role === 'commander'; }),   /* the commanders' system (a lecturer has none) */
-          l: staff.some(function (x) { return x.role === 'lead'; }),
-          c: !!m.is_admin || staff.length > 0 || mine.some(function (e) { return e.status === 'approved'; }),      /* belongs to the in-person course: schedule */
-          g: staff.some(function (x) { return x.role === 'lecturer'; }),
-          t: mine.some(function (e) { return e.status === 'approved'; }),
-          k: mine.some(function (e) { return e.status === 'approved' && e.attendance_on; }),
-          q: mine.some(function (e) { return e.status === 'requested'; }),           /* asked to join the in-person course, not answered yet */
-          o: !!(cz && (cz.owner_of || []).length),                    /* responsible for a digital course: the management screens */
-          cm: !!(cz && cz.commander),                                  /* a manager of people in the campus: "האנשים שלי" in the management screens */
-          ib: (cz && +cz.inbox) || 0,                                  /* what waits for an answer: inquiries and accounts (an admin), requests for a course */
-          cz: cz ? Object.assign({ o: cz.owner_of || [], h: cz.hidden || [], x: cz.closed || [], e: cz.enrolled || [] },   /* course ids only; what each letter is: maslul/app.js, cz() */
-            cz.see ? { s: cz.see, k: cz.can || [], q: cz.by_request || [], w: cz.asked || [], n: cz.refused || [], lv: cz.levels || {} } : {}) : null,
-          gl: (cz && cz.goals) || [],                                  /* until when a course is to be finished: [{c: course id, due: day}] */
-          ms: (cz && cz.messages) || null,                             /* messages to this learner: how many, how many are new, who wrote the last new one */
-          at: Date.now()
-        }));
-        paintEntries();                 /* the account button on this page follows what the database just said */
-        return m;
-      });
+      return s ? rpc('me').then(function (m) { return heard(m, s.user && s.user.email); }) : null;
     });
     meP.catch(function () { meP = null; });
     return meP;
+  }
+  /* A call that changes the account answers with the whole of campus.me() (register, request_enrollment, withdraw_enrollment), and
+     that answer is kept as if it had just been asked for. Who was registered this very moment goes on to the campus at once, and
+     with a note from before the registration it would open without a single course (seen() in maslul/app.js). */
+  function took(m, mail) { meAt = Date.now(); meP = Promise.resolve(heard(m, mail)); return m; }
+  /* the note, written from campus.me() as it came */
+  function heard(m, mail) {
+    m.email = mail || (m.profile && m.profile.email) || '';
+    var p = m.profile || {}, name = String(p.full_name || p.display_name || '').trim();
+    var mine = p.status === 'blocked' ? [] : (m.enrollments || []), staff = m.staff || [];
+    var cz = m.campus || null;         /* the digital campus (campus.me().campus); absent until its migration is installed */
+    lsSet(HINT_KEY, JSON.stringify({
+      n: name.split(/\s+/)[0] || '',
+      r: !!p.registered_at,
+      a: !!m.is_admin,
+      s: !!m.is_admin || staff.some(function (x) { return x.role === 'lead' || x.role === 'commander'; }),   /* the commanders' system (a lecturer has none) */
+      l: staff.some(function (x) { return x.role === 'lead'; }),
+      c: !!m.is_admin || staff.length > 0 || mine.some(function (e) { return e.status === 'approved'; }),      /* belongs to the in-person course: schedule */
+      g: staff.some(function (x) { return x.role === 'lecturer'; }),
+      t: mine.some(function (e) { return e.status === 'approved'; }),
+      k: mine.some(function (e) { return e.status === 'approved' && e.attendance_on; }),
+      q: mine.some(function (e) { return e.status === 'requested'; }),           /* asked to join the in-person course, not answered yet */
+      o: !!(cz && (cz.owner_of || []).length),                    /* responsible for a digital course: the management screens */
+      cm: !!(cz && cz.commander),                                  /* a manager of people in the campus: "האנשים שלי" in the management screens */
+      ib: (cz && +cz.inbox) || 0,                                  /* what waits for an answer: inquiries and accounts (an admin), requests for a course */
+      cz: cz ? Object.assign({ o: cz.owner_of || [], h: cz.hidden || [], x: cz.closed || [], e: cz.enrolled || [] },   /* course ids only; what each letter is: maslul/app.js, cz() */
+        cz.see ? { s: cz.see, k: cz.can || [], q: cz.by_request || [], w: cz.asked || [], n: cz.refused || [], lv: cz.levels || {} } : {}) : null,
+      gl: (cz && cz.goals) || [],                                  /* until when a course is to be finished: [{c: course id, due: day}] */
+      ms: (cz && cz.messages) || null,                             /* messages to this learner: how many, how many are new, who wrote the last new one */
+      at: Date.now()
+    }));
+    paintEntries();                     /* the account button on this page follows what the database just said */
+    return m;
   }
   function hint() { if (!lsGet(TOKEN_KEY)) return null; try { return JSON.parse(lsGet(HINT_KEY) || 'null'); } catch (e) { return null; } }
   /* Whose sign-in this browser holds, read from the saved session without waiting for it (empty when signed out). The new
@@ -388,7 +393,7 @@
   window.CampusAuth = {
     root: ROOT, ref: REF, tokenKey: TOKEN_KEY,
     wanted: wanted, client: client, session: session, signIn: signIn, signOut: signOut, signOutOthers: signOutOthers, noticeOff: noticeOff, door: door,
-    rpc: rpc, table: table, me: me, hint: hint, uid: uid, googleReady: googleReady, userReady: userReady, embedded: embedded, explain: explain, fieldOf: fieldOf, G_ICON: G_ICON,
+    rpc: rpc, table: table, me: me, took: took, hint: hint, uid: uid, googleReady: googleReady, userReady: userReady, embedded: embedded, explain: explain, fieldOf: fieldOf, G_ICON: G_ICON,
     signInUser: signInUser, signUpUser: signUpUser, setPassword: setPassword, resetPassword: resetPassword, isUser: isUser, mail: mail, addr: addr
   };
 
