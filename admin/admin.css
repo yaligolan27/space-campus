@@ -243,3 +243,57 @@ details.tech[open]>summary{margin-bottom:8px}
 [data-theme="light"] tr.clickable:hover td{background:rgba(24,30,58,.04)}
 [data-theme="light"] .mini-bar,[data-theme="light"] .meter{background:rgba(24,30,58,.1)}
 [data-theme="light"] .gate-card{background:rgba(255,255,255,.92)}
+
+/* ---------- אבני הבניין של המסכים ----------
+   admin.js בונה את המסכים מאבני הבניין של ניהול הקמפוס (.mng-*, ‎.card-h, ‎.cols, ‎.fold, ‎.badge). המסכים שהאנשים רואים הם
+   #/sys/admin, והמראה שם נמצא ב-maslul/app.css וב-maslul/dashboard.css. כאן אותן אבני בניין לדף הזה, שרק מפתחים פותחים
+   (הדגמה בלי שרת: ‎/admin/?demo). הכול מתחת ל-#view, כי גם admin/media.html טוען את הקובץ הזה. */
+#view{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+#view .page-title{margin:4px 0 0}
+#view .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#view :is(ul,dl,dd,dt){margin:0;padding:0;list-style:none}
+#view .grid,#view .live-bar,#view .scope-line{margin:0}
+#view .checks.two{gap:0 32px}
+#view .card-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+#view .card-h h2{font-size:17px;font-weight:700}
+#view :is(small,.sub,.rv-dim,.mng-ax,.fold>summary .num){font-size:13px;line-height:1.5;color:var(--muted);font-weight:400}
+#view .rv-dim{margin-top:10px;max-width:75ch}
+#view .cols{display:grid;gap:16px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}
+#view :is(.col-main,.col-side){display:grid;gap:16px;min-width:0}
+#view .mng-hero{display:flex;align-items:center;gap:18px 36px;flex-wrap:wrap}
+#view .mng-big{display:flex;align-items:center;gap:14px;padding:0}
+#view .mng-big .num{font-family:var(--f-gauge);font-size:72px;line-height:1;font-weight:600}
+#view .mng-big b:not(.num),#view .mng-big small{display:block}
+#view .mng-kpi{display:flex;gap:16px 32px;flex-wrap:wrap}
+#view .mng-kpi .kpi{padding:0}
+#view .mng-kpi dt{font-size:13px;color:var(--muted)}
+#view .mng-kpi dd.num{font-family:var(--f-gauge);font-size:36px;line-height:1.1;font-weight:600}
+#view .mng-bars{display:flex;align-items:flex-end;gap:4px;height:120px;border-bottom:1px solid var(--hair-2)}
+#view .mng-bars span{flex:1;height:100%;display:flex;align-items:flex-end}
+#view .mng-bars i{flex:1;border-radius:3px 3px 0 0;background:var(--s1)}
+#view .mng-ax{display:flex;justify-content:space-between;margin-top:6px}
+#view .mng-asks li,#view .mng-pl>li:not(.ins,.part){display:flex;align-items:center;gap:12px;padding:9px 0;margin:0;border-radius:0;background:none;box-shadow:inset 0 -1px 0 var(--hair)}
+#view .mng-asks a{display:flex;align-items:center;gap:10px;flex:1;color:var(--text);font-weight:600;text-decoration:none}
+#view .mng-asks svg,#view .fold>summary svg{width:18px;height:18px;flex:none}
+#view .badge{min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:inline-grid;place-items:center;font-size:12px;font-weight:700;background:var(--bad);color:var(--sky)}
+#view .grow{flex:1;min-width:0}
+#view .grow>:is(b,small){display:block}
+#view .grow>small:is(.warn){color:var(--warn)}
+#view .grow>small:is(.bad){color:var(--bad)}
+#view .part{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:10px 0;box-shadow:inset 0 -1px 0 var(--hair)}
+#view .part .val{font-size:30px;margin:0}
+#view .part .meter{flex:1 0 100%;margin:2px 0}
+#view .ins{display:block;margin-bottom:8px}
+#view .card.status{display:block;margin:0}
+#view .calm.status{margin:0}
+#view .fold{border-top:1px solid var(--hair)}
+#view .fold>summary{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;list-style:none}
+#view .fold>summary b{flex:1;min-width:0}
+#view .fold[open]>summary svg{transform:rotate(90deg)}
+#view .fold-in{padding:4px 0 16px}
+#view .fold-in h3{font-size:14px;margin-bottom:6px}
+#view .mng-kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;font-size:14px}
+#view .mng-kv dt{color:var(--muted)}
+#view .link-btn{color:var(--info);font-weight:600}
+@media (max-width:980px){#view .cols{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:720px){#view .checks.two{grid-template-columns:minmax(0,1fr)}}

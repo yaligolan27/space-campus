@@ -670,12 +670,14 @@ try {
   /* ============ 12. the same system inside the new screens (the switch on) ============ */
   console.log('12. the commanders\' system in the new screens');
   const NEW = { 'campus-ui': 'new' }, B12 = '#/sys/staff/';
+  const named = (page, q) => page.locator(q).evaluate((a) => { const c = a.cloneNode(true); c.querySelectorAll('.badge').forEach((b) => b.remove()); return c.textContent.trim(); });      /* the name of a place, without the number of what waits there */
+  const redAt = async (page) => +(await page.locator('#bar .nav-i[href="#/sys/staff/today"] .badge').allTextContents()).join() || 0;
   const Nw = await open(browser, { name: 'new admin', store: NEW, session: S.admin }), pw = Nw.page, away = [];
   pw.on('request', (r) => { const u = r.url(); if (!u.startsWith(WEB) && !u.startsWith(SB) && !u.startsWith('data:') && !u.startsWith('blob:')) away.push(u); });
   await pw.goto(WEB + '/maslul/' + B12 + 'trainees');
   await pw.locator('.stf .t-row').first().waitFor();
   ok(true, 'new: a screen of the commanders\' system opens at its address in the new screens');
-  ok((await pw.locator('#bar .nav-i[aria-current="page"]').innerText()).trim() === 'מערכת המפקדים', 'new: the places of the system, with the commanders\' system marked');
+  ok(await named(pw, '#bar .nav-i[aria-current="page"]') === 'מערכת המפקדים', 'new: the places of the system, with the commanders\' system marked');
   const nT = (await rpc(S.admin, 'staff_roster', { p_cohort: cohort })).trainees.length;
   ok(nT >= 6 && (await pw.locator('.stf .t-row').count()) === nT, 'new: every approved trainee of the cohort, as the database lists them');
   const hrefs = await pw.locator('.stf .tabs .tab').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
@@ -693,7 +695,7 @@ try {
   await pw.locator('.mp.sys.lit .mp-more').waitFor();
   ok(/ההתקדמות של נועה מזרחי/.test(await pw.locator('.mp-c').innerText()) && /לצפייה בלבד/.test(await pw.locator('.mp-who').innerText()) && (await pw.locator('.mp-n, [data-me="save"]').count()) === 0, 'new: the full progress of a trainee opens in the new screens, read only');
   ok(/\/maslul\/#\/sys\/staff\/t\/[0-9a-f-]{36}$/.test(await pw.locator('.mp-say > .back').getAttribute('href')), 'new: its way back leads to the trainee\'s card');
-  ok((await pw.locator('#bar .nav-i[aria-current="page"]').innerText()).trim() === 'מערכת המפקדים', 'new: there, the navigation still marks the commanders\' system');
+  ok(await named(pw, '#bar .nav-i[aria-current="page"]') === 'מערכת המפקדים', 'new: there, the navigation still marks the commanders\' system');
   await pw.goBack();
   await pw.getByRole('heading', { name: 'נועה מזרחי' }).waitFor();
   const noaE = await rpc(S.admin, 'staff_roster', { p_cohort: cohort }).then((r) => r.trainees.find((t) => t.name === 'נועה מזרחי'));
@@ -794,7 +796,7 @@ try {
     await pw.waitForTimeout(300);
     await fits(pw, 'new ' + (hsh.split('/')[0] || 'today') + ', 390');
   }
-  ok((await pw.locator('.tabbar .tab[aria-current="page"]').innerText()).trim() === 'מפקדים', 'new, phone: the staff\'s tab bar holds the commanders\' system, and it is marked');
+  ok(await named(pw, '.tabbar .tab[aria-current="page"]') === 'מפקדים', 'new, phone: the staff\'s tab bar holds the commanders\' system, and it is marked');
   ok(away.length === 0, 'new: nothing is loaded from another site', [...new Set(away)].join(' '));
 
   /* the form is still a setting: an answer is shown while its field is on the form, and leaves the screens with the field */
@@ -863,6 +865,9 @@ try {
   }
   const Nr = await open(browser, { name: 'new lead, a class', store: NEW, session: S.lead }), pnr = Nr.page;
   const reqOf = (name) => pnr.locator('.stf .req', { hasText: name }), mineOf = (name) => reqOf(name).getByLabel('מפקד/ת אישי/ת');
+  await pnr.goto(WEB + '/maslul/#/sys');
+  await pnr.locator('#bar .nav-i[href="#/sys/staff/today"] .badge').waitFor();
+  ok(await redAt(pnr) === 4 && await pnr.locator('#stf').count() === 0, 'requests: on the home of the course, how many wait stands beside the commanders\' system');
   await pnr.goto(WEB + '/maslul/' + B12 + 'requests');
   await reqOf(CLASS[0]).waitFor();
   const rowsAt = await pnr.locator('.stf .req').evaluateAll((l) => l.map((e) => Math.round(e.getBoundingClientRect().height)));
@@ -872,12 +877,14 @@ try {
   await mineOf(CLASS[1]).selectOption({ label: 'שירה דהן' });
   await reqOf(CLASS[0]).getByRole('button', { name: 'לאשר' }).click();
   await reqOf(CLASS[0]).waitFor({ state: 'detached' });
+  ok(await redAt(pnr) === 3 && await pnr.locator('.stf .tabs .tab[aria-current="page"] .badge').innerText() === '3', 'requests: one was answered, and the number follows in the menu as on the tab', String(await redAt(pnr)));
   ok((await mineOf(CLASS[1]).evaluate((e) => e.selectedOptions[0].text)) === 'שירה דהן', 'requests: a commander picked for one trainee stays picked after a decision about another');
   await pnr.getByRole('button', { name: 'לאשר את כל 3 החניכים' }).click();
   const askAll = await pnr.locator('dialog').innerText();
   ok(CLASS.slice(1).every((n) => askAll.includes(n)) && !askAll.includes(CLASS[0]), 'requests: before a whole class is approved its names stand in the question', askAll.slice(0, 300));
   await pnr.locator('dialog').getByRole('button', { name: 'לאשר את כולם' }).click();
   await pnr.locator('.stf .req').first().waitFor({ state: 'detached' });
+  ok(await redAt(pnr) === 0, 'requests: all of them were answered, and nothing red is left in the menu', String(await redAt(pnr)));
   await pnr.goto(WEB + '/maslul/' + B12 + 'trainees');
   await pnr.locator('.stf .t-row', { hasText: CLASS[3] }).waitFor();
   const inCourse = await pnr.locator('.stf .t-row').allInnerTexts();

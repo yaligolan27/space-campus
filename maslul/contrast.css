@@ -5,20 +5,25 @@
 
 /* a sheet over the screen is not seen through, and has an edge */
 :root{--glass-a:100%!important;--glass-f:none!important}
-.menu,.toc,.gl,.les-def,.sc-pop,dialog{border:1px solid CanvasText!important}
+.menu,.toc,.gl,.les-def,.sc-pop,.toast,.adm-tip,dialog{border:1px solid CanvasText!important}
+
+.logo{--lg-a:CanvasText}      /* the ink of the logo goes by the mode of the site, and here by the theme */
+.ic{color:inherit!important}      /* a sign takes the colour that the system gave to the words beside it */
+.badge{border:1px solid}      /* the number of what waits */
 
 /* a word gets a ground of its own from the system, over a photograph too; a sign that stands there without a word gets one here */
 .les-top svg,.ptop svg,.les-open svg,.les-down svg{background:Canvas;border-radius:4px}
 
-/* a bar that words pass under: its ground is a gradient, so here it gets a full one */
-body:has(.wrap,.main) header.bar,body:has(.mp) header.bar::before,body:has(.plc .folds) header.bar::before,body:has(#bg.look) header.bar::before,.long .ptop::before,.player:has(.done-s) .ptop::before,.long .pfoot,.rk-say{background:Canvas!important}
+/* the bar, and every line that words pass under: elsewhere their ground is a gradient or the photograph itself, here it is full */
+header.bar,.long .ptop::before,.player:has(.done-s) .ptop::before,.long .pfoot,.rk-say{background:Canvas!important}
+header.bar::before{display:none!important}
 
 /* what can be pressed has a line round it */
-.btn,.seg,.opt,.iconbtn,.sw{border:1px solid ButtonText!important}
+.btn,.seg,.opt,.iconbtn,.sw,.stf .quick button,.stf .dayboxes label{border:1px solid ButtonText!important}
 .btn[disabled]{border-color:GrayText!important}
 
 /* picked, pressed */
-.seg button[aria-pressed="true"],.opt.sel,.sc-days [aria-pressed="true"] b,.rk-mic[aria-pressed="true"],.stf .days .d[aria-pressed="true"],.tr-w.on,.sw[aria-pressed="true"]{forced-color-adjust:none;background:Highlight!important;color:HighlightText!important}
+.seg button[aria-pressed="true"],.opt.sel,.sc-days [aria-pressed="true"] b,.rk-mic[aria-pressed="true"],.stf .days .d[aria-pressed="true"],.stf .dayboxes label:has(input:checked),.tr-w.on,.sw[aria-pressed="true"]{forced-color-adjust:none;background:Highlight!important;color:HighlightText!important}
 .opt.sel *,.seg button[aria-pressed="true"] *,.stf .days .d[aria-pressed="true"] *{color:HighlightText!important}
 .lk-s,.lk-w,.lk-m,.lk-p{forced-color-adjust:none}      /* the samples of the look show their own colours */
 .lk>span::after{border-color:Canvas!important}
@@ -39,9 +44,31 @@ body:has(.wrap,.main) header.bar,body:has(.mp) header.bar::before,body:has(.plc 
 .mng-tab,.stf .tabs .tab,.adm .tb-btn,.adm .tb-link{border-bottom-color:Canvas!important}
 .mng-tab.on,.stf .tabs .tab[aria-current],.adm .tb-btn[aria-current]{border-bottom-color:Highlight!important}
 
+.mp-c[aria-pressed="true"]::after,.mp-n small::before,.tps .here .m i{background:Highlight!important}
+.tps li:not(.here,.redo) .m i,.me-bdg .m i{background:CanvasText!important}
 .crss .knd+.knd::before{background:CanvasText!important}      /* the line between the two kinds of courses */
 
+/* the schedule: a meeting has an edge, as long as it lasts, and its kind keeps its colour, at its side and in the list that explains it */
+.ev:not(.ghost){border:1px solid CanvasText}
+.ev:not(.ghost)::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:5px;background:var(--k);forced-color-adjust:none}
+.ev.live,.ev.open{border:3px solid Highlight}
+.kd,.sc-dot,.stf .dot{forced-color-adjust:none}
+.sc-col.today>h3 b{outline:2px solid Highlight}
+.sc-nowl{background:Highlight!important}
+.tr-d i{border:1.5px solid}
+.tr-d i.p{background:CanvasText!important}
+.tr-w.on .tr-d i.p{background:HighlightText!important}
+.tr-d i.n{border-width:4px}
+
 /* how far one has come */
+.meter,.stf .bar{background:GrayText!important}
+.meter i,.stf .bar i,.mng-bars i{background:CanvasText!important}
+.mng-bars span:last-child i{background:Highlight!important}
+:root[data-theme="light"] .win .meter{forced-color-adjust:none;background:conic-gradient(Highlight calc(var(--f)*360deg),GrayText 0)!important}      /* there it is a ring round the window */
+.les-rail i{border:1.5px solid}
+.les-rail .d i{background:CanvasText!important}
+.les-rail .c i{background:Highlight!important;outline:2px solid Highlight;outline-offset:1px}
+.les-rail li:not(:last-child)::before{background:GrayText!important}
 .les-prog i,.steps i{background:GrayText!important}
 .cl-l i{box-sizing:border-box;height:7px!important;border:1px solid CanvasText;background:Canvas!important}      /* a chapter that is still ahead is an empty part of the line */
 .les-prog i::after,.steps .d,.cl-l .d b{background:CanvasText!important}

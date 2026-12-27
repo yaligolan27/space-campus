@@ -23,6 +23,7 @@ a{color:inherit}
 .say h1,.say h2{margin:0;letter-spacing:-.022em;line-height:1.08;text-wrap:balance}
 .say h1{font-weight:700;font-size:clamp(38px,4.7vw,84px)}
 .say h2{font-weight:600;font-size:clamp(34px,3.9vw,68px)}
+.say p{margin:18px 0 0;max-width:27em;font-size:clamp(18px,1.5vw,23px);line-height:1.5;color:#E4EAFB;text-wrap:pretty}
 .row{display:flex;align-items:center;gap:26px;margin-top:34px;flex-wrap:wrap}
 .go{display:inline-flex;align-items:center;min-height:56px;padding:0 26px;border-radius:28px;background:#FFFFFF;color:#0B1230;font-weight:600;font-size:18px;text-decoration:none;white-space:nowrap}
 /* pressed, and on the way to Google: a satellite goes round until the page changes */
@@ -34,6 +35,7 @@ a{color:inherit}
 .film{display:inline-flex;align-items:center;gap:11px;min-height:56px;padding:0;background:none;border:0;color:#FFFFFF;font:500 18px/1 var(--m-font);cursor:pointer;transition:transform .16s var(--out)}
 .film i{display:grid;place-items:center;width:36px;height:36px;border:1.5px solid rgba(255,255,255,.65);border-radius:50%}
 .film i::after{content:"";margin-left:3px;border:6px solid transparent;border-right:0;border-left:9px solid #FFFFFF}
+.peek{text-decoration:none}.peek i::after{width:9px;height:9px;margin:-5px 0 0;border:solid #FFFFFF;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .film i{transition:background-color .2s ease}
 @media (hover:hover) and (pointer:fine){.in:hover{background:rgba(255,255,255,.26)}.go:hover{background:#E3EBFF}.film:hover i{background:rgba(255,255,255,.18)}}
 .theater{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000000}
@@ -48,16 +50,21 @@ a{color:inherit}
 .part{position:relative;display:flex;align-items:center;min-height:100vh;min-height:100svh;overflow:hidden;padding:110px var(--side) 60px}
 .still,.still img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .say{position:relative;max-width:min(560px,42vw)}
+/* behind the first words it is a little more night, so that no city light shines through a letter; it leaves together with them */
+.first .say{isolation:isolate}
+.first .say::before{content:"";position:absolute;z-index:-1;inset:-100vh calc(-1*var(--side)) -100vh -18vw;background:linear-gradient(to left,rgba(2,4,11,.62),rgba(2,4,11,.5) 50%,transparent);pointer-events:none}
 .iss{position:absolute;left:13vw;top:17vh;width:min(23vw,370px);height:auto;transform:rotate(-8deg);pointer-events:none}
-.scr{position:relative;width:min(74vw,1180px);aspect-ratio:1.6;border-radius:14px;overflow:hidden;background:#F3F6FD}
-.scr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
-.phn{height:min(66svh,620px);aspect-ratio:.462;border:7px solid #0A0F22;border-radius:30px;overflow:hidden;background:#F3F6FD;box-shadow:0 40px 90px rgba(0,0,0,.55)}
-.phn img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
-.campus{justify-content:center}
-.campus .phn{position:relative;margin-inline-start:-90px}
+
+/* the campus from inside: the words, and beside them one real screen of it. On a phone the words stand above, and the screen runs off
+   the foot of the window: its upper half is what matters, and there it can be read */
+.tour{justify-content:space-between;gap:clamp(34px,5vw,96px);min-height:0;padding-block:clamp(44px,8vh,88px)}
+.tour .say{flex:none;width:min(480px,28vw);max-width:none}
+.tour h2{font-size:clamp(28px,3vw,54px);line-height:1.12}
+.tour p{margin-top:16px;font-size:clamp(17px,1.4vw,22px)}
+.dev{position:relative;flex:none;overflow:hidden;overflow:clip;width:min(55vw,1080px);aspect-ratio:1.6;border-radius:14px;background:#0A1020;box-shadow:0 0 0 1px #3A4562}
+.dev img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:top}
 
 /* the last part: the whole Earth and the way in */
-.row small{font-size:16px;color:#DDE6FF}
 .named{display:inline-flex;align-items:center;min-height:44px;font-size:17px;color:#FFFFFF;text-underline-offset:4px;animation:fade .4s ease both}
 .credit{position:absolute;left:var(--side);bottom:max(30px,env(safe-area-inset-bottom));direction:rtl;font-size:13px;color:#C3CDE8}
 .legal{display:flex;gap:22px}.legal a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;color:#FFFFFF;text-underline-offset:4px}.legal a:active{opacity:.7}
@@ -72,49 +79,85 @@ a{color:inherit}
 .trip .part:not(.first) .still{display:none}
 .trip .stage.on .still{visibility:hidden;transition:visibility 0s 1.2s}
 .trip .iss{z-index:2;left:0;top:0;transform:translate(13vw,17vh) rotate(-8deg);will-change:transform}
-.trip .say{position:absolute;z-index:3;inset-inline-start:var(--side);top:50%;transform:translateY(-50%);will-change:transform,opacity}
+.trip .say{position:absolute;z-index:3;inset-inline-start:var(--side);top:50%;transform:translateY(var(--c));will-change:transform,opacity}
 .trip .part:not(.first) .say{opacity:0}
-.trip .scr,.trip .phn{position:absolute;z-index:3;left:50%;top:50%;margin:0;visibility:hidden;will-change:transform}
-.trip .scr{width:min(76vw,calc((100svh - 236px)*1.6));box-shadow:0 60px 140px rgba(0,0,0,.6)}
+/* the screens of the campus lie in one place, in frames that cover each other: landing-trip.js rolls the pictures through them, so it
+   is one screen that is scrolled. Only the lowest frame has a ground and a shadow. --c: how the words hang on their line, their middle
+   or their top. --dt: under the longest words, measured there */
+.trip .say{--c:-50%}
+.trip .stage{--sh:100vh;--dw:min(55vw,calc((var(--sh) - clamp(100px,20vh,170px))*1.6))}
+@supports (height:100svh){.trip .stage{--sh:100svh}}
+.trip .dev{position:absolute;z-index:2;left:clamp(64px,5.4vw,132px);top:calc(50% + 26px - var(--dw)*.3125);width:var(--dw);visibility:hidden;background:none;will-change:transform}
+.trip .dev img{will-change:transform}
+.trip #inside .dev{background:#0A1020;box-shadow:0 0 0 1px #3A4562,0 60px 140px rgba(0,0,0,.6)}
+.trip .tour .say{top:calc(50% + 26px)}
 .trip .credit{z-index:3;opacity:0}
 .trip .dots{position:absolute;z-index:8;inset-inline-end:clamp(14px,2.2vw,36px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column}
-.dots a{display:block;padding:7px 11px}
-.dots a::before{content:"";display:block;width:3px;height:26px;border-radius:2px;background:#FFFFFF;opacity:.34;transform:scaleY(.66);transition:opacity .25s ease,transform .25s var(--out)}
+.dots a{display:block;padding:5px 11px}
+.dots a::before{content:"";display:block;width:3px;height:20px;border-radius:2px;background:#FFFFFF;opacity:.34;transform:scaleY(.66);transition:opacity .25s ease,transform .25s var(--out)}
 .dots a[aria-current]::before{opacity:1;transform:none}
-.trip .cue{position:absolute;z-index:3;left:50%;bottom:max(24px,env(safe-area-inset-bottom));display:block;width:26px;height:42px;margin-left:-13px;border:1.5px solid rgba(255,255,255,.6);border-radius:14px}
+.trip .cue[hidden]{display:none}
+.trip .cue:not([hidden]){position:absolute;z-index:3;left:50%;bottom:max(24px,env(safe-area-inset-bottom));display:block;width:26px;height:42px;margin-left:-13px;border:1.5px solid rgba(255,255,255,.6);border-radius:14px}
 .cue::after{content:"";position:absolute;left:50%;top:8px;width:3px;height:8px;margin-left:-1.5px;border-radius:2px;background:#FFFFFF;animation:cue 5s 2.2s cubic-bezier(.77,0,.175,1) infinite}
 @keyframes cue{0%{transform:none;opacity:1}18%{transform:translateY(15px);opacity:0}19%{transform:none;opacity:0}30%,100%{transform:none;opacity:1}}
 
 /* the first moment: the headline leads, the buttons follow, the station drifts into its place. Once, and never in the way */
 .first h1{animation:rise .7s var(--out) both}
-.first .row{animation:rise-s .6s .13s var(--out) both}
+.first p{animation:rise-s .6s .08s var(--out) both}
+.first .row{animation:rise-s .6s .16s var(--out) both}
 .first .iss{animation:arrive 2s .1s var(--out) both}
 /* on a weak line a picture comes whole, not strip after strip: the head of the page marks each one that is here */
 .js .iss:not(.here){animation-play-state:paused}
-.js .still img,.js .lbar .emblems img{transition:opacity .3s var(--out)}
-.js .still img:not(.here),.js .lbar .emblems img:not(.here){opacity:0}
+.js .still img,.js .dev img,.js .lbar .emblems img{transition:opacity .3s var(--out)}
+.js .still img:not(.here),.js .dev img:not(.here),.js .lbar .emblems img:not(.here){opacity:0}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}
 @keyframes rise-s{from{opacity:0;transform:translateY(9px)}}
 @keyframes arrive{from{opacity:0;translate:-54px 40px}}
 @keyframes fade{from{opacity:0}}
 .w{display:inline-block;will-change:transform}
 
-/* a tablet held upright: the phone stands in front of a narrower screen */
-@media (max-width:1100px) and (min-width:761px){.phn{height:min(48svh,470px)}}
-@media (max-width:760px){
+/* a tablet held upright: the words above, and the screen under them */
+@media (min-width:761px) and (max-aspect-ratio:1/1){
+  .tour{flex-direction:column;align-items:stretch;gap:30px}
+  .tour .say{width:auto}.dev{width:100%}
+  .trip .tour .say{--c:0%;inset-inline:var(--side);top:max(110px,calc(50vh - 36vw - 90px))}
+  .trip .stage{--dw:calc(100vw - 2*var(--side))}
+  .trip .dev{left:var(--side);top:var(--dt,330px)}
+}
+/* where the last words reach the Earth, they have the same night behind them as the first */
+@media (min-width:761px) and (max-aspect-ratio:1/1),(max-height:480px) and (min-width:561px){
+  .last .say{isolation:isolate}
+  .last .say::before{content:"";position:absolute;z-index:-1;inset:-100vh calc(-1*var(--side)) -100vh -18vw;background:linear-gradient(to left,rgba(2,4,11,.7),rgba(2,4,11,.5) 60%,transparent);pointer-events:none}
+}
+/* a phone held upright. A phone on its side is a low, wide window, and it has the wide page: next */
+@media (max-width:760px) and (min-height:481px),(max-width:560px){
   .lbar{gap:12px;padding-top:max(16px,env(safe-area-inset-top))}
   .lbar .logo-word{height:31px}.lbar .emblems{gap:7px;padding-inline-start:12px}.lbar .emblems img{height:23px}
   .in{min-height:44px;padding:0 15px;font-size:15px}
-  .part{align-items:flex-start;padding-top:104px}.part[data-at="2"]{align-items:flex-end}
+  .part{align-items:flex-start;padding-top:104px}.part[data-at="2"]{align-items:flex-end}.last{min-height:760px;min-height:max(100svh,760px)}
   .say{max-width:none}.say h1{font-size:clamp(34px,10.8vw,42px)}.say h2{font-size:clamp(30px,9.2vw,36px)}
-  .row{gap:18px;margin-top:24px}
-  .iss{width:50vw;left:8vw;top:42svh}
-  .trip .iss{transform:translate(8vw,42svh) rotate(-8deg)}
-  .trip .say{inset-inline:var(--side);top:104px;transform:none}.trip .say.dn{top:auto;bottom:92px}
-  .scr,.trip .scr{display:none}.phn{height:min(62svh,560px)}.campus{align-items:center}.campus .phn{margin:0}
+  .say p,.tour p{margin-top:12px;font-size:17px;line-height:1.5}.tour h2{font-size:clamp(27px,8.2vw,32px)}
+  .row{gap:14px 18px;margin-top:22px}
+  .first .say::before{inset:-104px calc(-1*var(--side)) -90px;background:linear-gradient(rgba(2,4,11,.42) 62%,transparent)}
+  .iss{width:43vw;left:8vw;top:63svh}
+  .trip .iss{transform:translate(8vw,63svh) rotate(-8deg)}
+  .trip .say{--c:0%;inset-inline:var(--side);top:104px}.trip .say.dn{top:auto;bottom:92px}
+  .tour{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:24px;padding-block:52px 0}
+  .tour .say,.trip .tour .say{width:auto;top:auto}.trip .tour .say{top:96px}
+  .dev{align-self:center;width:min(76vw,360px);height:min(112vw,470px);aspect-ratio:auto;border:6px solid #0A0F22;border-bottom:0;border-radius:36px 36px 0 0}
+  .trip .stage{--dw:min(76vw,360px)}
+  .trip .dev{left:calc(50% - var(--dw)/2);top:var(--dt,290px);height:calc(var(--sh) - var(--dt,290px) + 60px)}
   .trip .dots{display:none}
   .credit{left:auto;right:var(--side);bottom:max(20px,env(safe-area-inset-bottom));font-size:12px}
 }
 @media (max-width:374px){.lbar{gap:8px;--side:14px}.lbar .logo-word{height:26px}.lbar .emblems{gap:4px;padding-inline-start:8px}.lbar .emblems img{height:19px}.in{padding:0 12px}}
 @media (max-height:560px) and (min-width:761px){.say h1{font-size:clamp(34px,4vw,50px)}.row{margin-top:22px}}
-@media (prefers-reduced-motion:reduce){.theater,.theater::backdrop{transition:none}.theater{transform:none}.first h1,.first .row,.first .iss{animation:fade .5s ease both}.in:active,.go:active,.film:active{transform:none}[data-signin][aria-busy=true]::after{animation-duration:2.4s}}
+/* a phone on its side: the words fit between the bar and the foot, and the small print stands under them */
+@media (max-height:480px) and (min-width:561px){
+  .say{max-width:62vw}.say h1,.say h2{font-size:34px}.tour h2{font-size:clamp(22px,3.3vw,28px)}
+  .say p,.tour p{margin-top:10px;font-size:clamp(15px,1.9vw,16px);line-height:1.45}
+  .row{gap:18px;margin-top:16px}.go{min-height:48px;font-size:17px}.peek{display:none}
+  .trip .part:not(.tour) .say{top:calc(50% + 26px)}
+  .credit{left:auto;right:var(--side);bottom:10px;display:flex;align-items:center;gap:22px}
+}
+@media (prefers-reduced-motion:reduce){.theater,.theater::backdrop{transition:none}.theater{transform:none}.first h1,.first p,.first .row,.first .iss{animation:fade .5s ease both}.in:active,.go:active,.film:active{transform:none}[data-signin][aria-busy=true]::after{animation-duration:2.4s}}

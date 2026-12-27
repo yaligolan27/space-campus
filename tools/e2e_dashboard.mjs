@@ -13,7 +13,7 @@
    Run:  node tools/e2e_dashboard.mjs [--shots <dir>]
    Every name, phone and score in this file is made up. */
 import { createRequire } from 'node:module';
-import { mkdirSync, readdirSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { faintInBothModes } from './faint.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -24,6 +24,7 @@ const si = process.argv.indexOf('--shots'), SHOTS = si > 0 ? process.argv[si + 1
 mkdirSync(SHOTS, { recursive: true });
 
 const MIGRATION_FILES = readdirSync(new URL('../supabase/migrations/', import.meta.url)).filter((f) => /^\d{14}_.*\.sql$/.test(f));
+const text = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const ghCalls = [];
 let pass = 0; const fails = [], problems = [];
 function ok(cond, label) { if (cond) pass++; else { fails.push(label); console.log('  ✗ ' + label); } }
@@ -78,7 +79,7 @@ async function fits(page, label) {
 }
 const view = (page) => page.locator('#view').innerText();
 const tabs = (page) => page.locator('#tabs [data-tab]:visible').allInnerTexts().then((a) => a.map((t) => t.trim().split(/\s/)[0]));
-const part1 = (page) => page.locator('.card.part .val').first().innerText();
+const part1 = (page) => page.locator('.part .val').first().innerText();
 async function dash(page, hash = '') { await page.goto(WEB + '/admin/' + hash); await page.locator('#view .page-title').waitFor(); await page.waitForFunction(() => !document.getElementById('view').classList.contains('loading')); }
 
 const browser = await chromium.launch();
@@ -128,6 +129,19 @@ try {
   S.guest = await session('guest@example.com', 'אורח');
   await rpc(S.yoav, 'log_client_error', { p_message: 'e2e: made-up fault from the seed', p_source: 'page', p_page: '/apollo/' });
 
+  /* ============ the log of actions: every action that a function of the database writes has its words in the dashboard ============ */
+  {
+    const src = text('admin/admin.js'), words = src.slice(src.indexOf('var AUDIT = {'), src.indexOf('};', src.indexOf('var AUDIT = {')));
+    const acts = new Set();
+    for (const f of MIGRATION_FILES) {
+      const sql = text('supabase/migrations/' + f);
+      for (const m of sql.matchAll(/campus_private\.audit\(\s*(?:case when[^;]{1,80}?then\s*)?'([a-z_]+)'(?:\s*else\s*'([a-z_]+)')?/g)) { acts.add(m[1]); if (m[2]) acts.add(m[2]); }
+      for (const m of sql.matchAll(/insert into campus\.audit_log\s*\(actor, action[^)]*\)\s*values\s*\(\s*[^,]+,\s*'([a-z_]+)'/g)) acts.add(m[1]);
+    }
+    const dumb = [...acts].filter((a) => !new RegExp('\\b' + a + ": '").test(words));
+    ok(acts.size > 50 && !dumb.length, 'the log of actions: each of the ' + acts.size + ' actions that the database writes has its words   ' + dumb.join(', '));
+  }
+
   /* ============ 1. a visitor, then the admin through the real sign-in button ============ */
   console.log('1. visitor and sign-in');
   const A = await open(browser, { name: 'admin' }), pa = A.page;
@@ -146,29 +160,30 @@ try {
   console.log('2. admin: overview, course, health');
   ok((await tabs(pa)).join() === 'סקירה,קורס,תקינות,מבנה', 'admin: four screens (no separate learners screen)');
   ok((await pa.locator('#to-staff').getAttribute('href')).endsWith('apollo-system/staff/index.html'), 'top bar links to the commanders\' system');
-  const kp = await pa.locator('.card.kpi').allInnerTexts();
-  ok(kp.length === 4, 'overview: four numbers');
-  ok(/פעילים היום\s*4/.test(kp[0]) && /מתוך 10 לומדים/.test(kp[0]), 'overview: 4 of 10 learners studied today (staff and admins are not counted): ' + kp[0].replace(/\s+/g, ' '));
-  ok(/פעילים השבוע\s*7/.test(kp[1]), 'overview: active this week counts only days with study time: ' + kp[1].replace(/\s+/g, ' '));
-  ok(/9 לומדים ניסו/.test(kp[3]), 'overview: who took a chapter exam and not yet the exam of the part counts as well: ' + kp[3].replace(/\s+/g, ' '));
-  ok((await pa.locator('.chart svg').count()) === 1, 'overview: one chart');
-  ok((await pa.locator('.chart .hit').count()) === 30, 'overview: the chart covers the last 30 days');
-  const bars = await pa.locator('.chart .bar').count();
+  const kp = (await pa.locator('#view .kpi').allInnerTexts()).map((t) => t.trim().replace(/\s+/g, ' '));
+  ok(kp.length === 5, 'overview: one large number and four beside it');
+  ok(/^7 למדו השבוע/.test(kp[0]), 'overview: who learned this week counts only days with study time: ' + kp[0]);
+  ok(/^למדו היום 4$/.test(kp[1]), 'overview: 4 learned today (staff and admins are not counted): ' + kp[1]);
+  ok(/9 לומדים ניסו/.test(kp[3]), 'overview: who took a chapter exam and not yet the exam of the part counts as well: ' + kp[3]);
+  ok(/^חניכים 8$/.test(kp[4]), 'overview: the trainees of the course: ' + kp[4]);
+  ok((await pa.locator('.chart .mng-bars').count()) === 1, 'overview: one chart');
+  ok((await pa.locator('.chart [data-bar]').count()) === 30, 'overview: the chart covers the last 30 days');
+  const bars = await pa.locator('.chart [data-bar] i').count();
   ok(bars === 6, 'overview: a bar for each of the 6 days someone studied, got ' + bars);
   await fits(pa, 'overview, 1280');
   await shot(pa, 'dash-01-overview');
 
   await pa.locator('#tabs [data-tab=course]').click();
-  await pa.locator('.card.part').first().waitFor();
+  await pa.locator('.part').first().waitFor();
   ok((await pa.locator('.seg.scope button').allInnerTexts()).join('|') === 'כל הלומדים|' + cohortName, 'course: the admin chooses between all learners and a cohort');
   ok(/כל הלומדים המחוברים בקורס.*: 9\./.test(await view(pa)), 'course, all learners: 9 people (8 trainees and 1 who studies without a cohort; someone who never opened the course is not counted)');
-  ok((await pa.locator('.card.part').count()) === 4, 'course: a tile for each of the 4 parts');
+  ok((await pa.locator('.part').count()) === 4, 'course: a row for each of the 4 parts');
   ok((await part1(pa)) === '74', 'course, all learners: average of the part-1 exam is 74, got ' + (await part1(pa)));
-  ok(/8 ניסו/.test(await pa.locator('.card.part').first().innerText()), 'course, all learners: 8 took the part-1 exam');
+  ok(/8 ניסו/.test(await pa.locator('.part').first().innerText()), 'course, all learners: 8 took the part-1 exam');
   const q = pa.locator('.q-cell').first();
   ok(/לוויין מקיף את כדור הארץ/.test(await q.innerText()), 'course: a hard question shows its wording, not its id');
   ok(/01-orbital-mechanics\/index\.html#t1-s3$/.test(await q.locator('a').getAttribute('href')), 'course: the question links to its place in the chapter');
-  ok(/17%/.test(await pa.locator('tr', { has: pa.locator('.q-cell') }).first().innerText()), 'course, all learners: 1 of 6 got it on the first try');
+  ok(/17%/.test(await q.innerText()), 'course, all learners: 1 of 6 got it on the first try');
   await fits(pa, 'course, 1280');
   await shot(pa, 'dash-02-course-all');
 
@@ -193,7 +208,7 @@ try {
   // the local database has a fresh first copy but no nightly job (plain Postgres has no pg_cron), and the dashboard must say so
   ok(/\bwarn\b/.test(await chkOf('גיבוי יומי בבסיס הנתונים').getAttribute('class')) && /המשימה הלילית שלוקחת את הבא לא פעילה/.test(await chkOf('גיבוי יומי בבסיס הנתונים').innerText()),
     'health: a copy exists but the nightly job is not scheduled, and the row warns about it');
-  ok(/הגיבוי היומי לא מתוזמן/.test(await pa.locator('.status').innerText()), 'health: and the status bar at the top names it');
+  ok(/הגיבוי היומי לא מתוזמן/.test(await pa.locator('.status').innerText()), 'health: and the top of the screen names it');
   ok(/\bna\b/.test(await chkOf('גיבוי מחוץ ל-Supabase').getAttribute('class')) && /עוד לא הוגדר/.test(await chkOf('גיבוי מחוץ ל-Supabase').innerText()),
     'health: the backup outside Supabase is shown as not set up yet, not as fine');
   ok(/התקדמות של 9 לומדים שמורה/.test(await view(pa)), 'health: progress of 9 learners is kept in their accounts');
@@ -255,12 +270,12 @@ try {
   const stat = pc.locator('.tabs a', { hasText: 'סטטיסטיקת הקורס' });
   ok(/admin\/index\.html#course$/.test(await stat.getAttribute('href')), 'commanders\' system: a commander has a tab to the course statistics');
   await stat.click();
-  await pc.locator('.card.part').first().waitFor();
+  await pc.locator('.part').first().waitFor();
   ok((await tabs(pc)).join() === 'קורס', 'commander: the course screen only');
   ok(/מוצגים רק 4 החניכים שהוצמדו אליך/.test(await view(pc)), 'commander: only the 4 trainees assigned to them');
   ok((await part1(pc)) === '75', 'commander: average of the part-1 exam of own trainees is 75, got ' + (await part1(pc)));
-  ok(/4 ניסו/.test(await pc.locator('.card.part').first().innerText()), 'commander: 4 took the part-1 exam');
-  ok(/33%/.test(await pc.locator('tr', { has: pc.locator('.q-cell') }).first().innerText()), 'commander: the hard question counts own trainees only (1 of 3)');
+  ok(/4 ניסו/.test(await pc.locator('.part').first().innerText()), 'commander: 4 took the part-1 exam');
+  ok(/33%/.test(await pc.locator('.q-cell').first().innerText()), 'commander: the hard question counts own trainees only (1 of 3)');
   const body = await pc.locator('body').innerText();
   ok(!/איתי אזולאי|טל שפירא|גיל רוזן/.test(body), 'commander: no name of another commander\'s trainee on the page');
   const cs = await rpc(S.cmdA, 'staff_course_stats', { p_cohort: cohort });
@@ -291,16 +306,16 @@ try {
   console.log('7. backend structure, live');
   const Bk = await open(browser, { name: 'admin backend', session: S.admin }), pb = Bk.page;
   await dash(pb, '#backend');
-  await pb.locator('#view .card.kpi').first().waitFor();
+  await pb.locator('#view .kpi').first().waitFor();
   ok(/מבנה הבאקאנד/.test(await pb.locator('#view .page-title').innerText()), 'backend: the screen opens for the admin');
-  const bk = await pb.locator('.card.kpi').allInnerTexts();
+  const bk = await pb.locator('#view .kpi').allInnerTexts();
   ok(bk.length === 4 && /טבלאות\s*\d+/.test(bk[0]) && /כולן נעולות/.test(bk[0]), 'backend: tables are counted and all are locked: ' + (bk[0] || '').replace(/\s+/g, ' '));
   ok(new RegExp('עדכוני מבנה שהותקנו\\s*' + MIGRATION_FILES.length).test(bk[2]), 'backend: installed structure updates = the files in the repo: ' + (bk[2] || '').replace(/\s+/g, ' '));
   ok(/בתהליך בנייה\s*2/.test(bk[3]), 'backend: in build = one open change + one update not installed yet: ' + (bk[3] || '').replace(/\s+/g, ' '));
   const bv = await view(pb);
   ok(/חשבונות והרשאות/.test(bv) && /נוכחות/.test(bv) && /user_state/.test(bv) && /geofences/.test(bv), 'backend: tables are grouped by area, read from the database');
-  ok(!/✕\s*פתוח/.test(bv), 'backend: no unlocked table');
-  ok(/מחכה להתקנה\s*campus_future_thing/.test(bv) && /שינוי שעוד בבנייה/.test(bv), 'backend: shows what is still being built');
+  ok((await pb.locator('#view .chip.bad').count()) === 0, 'backend: no unlocked table');
+  ok(/campus_future_thing\s*מחכה להתקנה/.test(bv) && /שינוי שעוד בבנייה/.test(bv), 'backend: shows what is still being built');
   ok(/שינוי שכבר עלה/.test(bv) && !/#900/.test(bv) && !/נסגר בלי מיזוג/.test(bv), 'backend: shows what was built lately (merged only)');
   ok(/חי/.test(await pb.locator('.live-pill').innerText()), 'backend: live mode is on');
   await shot(pb, 'dash-09-backend');
@@ -326,11 +341,11 @@ try {
   await Bk.context.close();
   const Bp = await open(browser, { name: 'admin backend phone', session: S.admin, phone: true, githubDown: true }), pbp = Bp.page;
   await dash(pbp, '#backend');
-  await pbp.locator('#view .card.kpi').first().waitFor();
+  await pbp.locator('#view .kpi').first().waitFor();
   await fits(pbp, 'backend, 390');
-  const vp = await view(pbp), kpp = await pbp.locator('.card.kpi').allInnerTexts();
+  const vp = await view(pbp), kpp = await pbp.locator('#view .kpi').allInnerTexts();
   ok(/חשבונות והרשאות/.test(vp), 'backend: without GitHub the built part still shows');
-  ok(/בתהליך בנייה\s*1/.test(kpp[3] || '') && /מחכה להתקנה\s*campus_future_thing/.test(vp), 'backend, GitHub not answering: a structure update not installed yet still counts (from the build): ' + (kpp[3] || '').replace(/\s+/g, ' '));
+  ok(/בתהליך בנייה\s*1/.test(kpp[3] || '') && /campus_future_thing\s*מחכה להתקנה/.test(vp), 'backend, GitHub not answering: a structure update not installed yet still counts (from the build): ' + (kpp[3] || '').replace(/\s+/g, ' '));
   ok(/GitHub לא ענה עכשיו/.test(vp) && await pbp.locator('a[href$="/space-campus/pulls"]').count() === 1, 'backend, GitHub not answering: open changes = a link to GitHub');
   ok(/האתר החי נבנה/.test(vp) && !/אין נתונים מ-GitHub/.test(vp), 'backend, GitHub not answering: "built lately" says when the live site was built');
   await shot(pbp, 'dash-10-backend-phone');
@@ -360,7 +375,7 @@ try {
   await D.context.close();
   await A.context.close();
 
-  /* ============ 8. the same dashboard inside the new screens (the switch on) ============ */
+  /* ============ 8. the same dashboard inside the new screens ============ */
   console.log('8. the dashboard in the new screens');
   const NEW = { 'campus-ui': 'new' }, B8 = '#/sys/admin/';
   const ntabs = (page) => page.locator('.adm #tabs [data-tab]:visible').allInnerTexts().then((a) => a.map((t) => t.trim().split(/\s/)[0]));
@@ -381,14 +396,22 @@ try {
   await pn.locator('.adm #tabs a', { hasText: 'סקירה' }).click();
   await pn.locator('.adm .status').waitFor();
   ok((await pn.evaluate(() => location.hash)) === B8 + 'overview', 'new: a screen of the dashboard has an address of its own');
-  ok((await pn.locator('.adm .kpi').count()) === 4 && (await pn.locator('.adm .chart svg').count()) === 1, 'new, overview: four numbers and the chart');
+  ok((await pn.locator('.adm .mng-big').count()) === 1 && (await pn.locator('.adm .mng-kpi .kpi').count()) === 4 && (await pn.locator('.adm .chart .mng-bars').count()) === 1, 'new, overview: one large number, four beside it, and the chart');
+  /* a contrast theme of Windows takes every ground away: the days of the chart are still seen */
+  for (const colorScheme of ['dark', 'light']) {
+    await pn.emulateMedia({ forcedColors: 'active', colorScheme });
+    const [ground, bars] = await pn.evaluate(() => [getComputedStyle(document.body).backgroundColor, [...document.querySelectorAll('.adm .mng-bars i')].map((e) => getComputedStyle(e).backgroundColor)]);
+    ok(bars.length > 1 && bars.every((c) => c !== ground), 'new, overview: the chart is seen in a ' + colorScheme + ' contrast theme', ground + ' ' + [...new Set(bars)].join(' '));
+  }
+  await pn.emulateMedia({ forcedColors: null, colorScheme: null });
   const insHref = await pn.locator('.adm .ins a').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
   ok(insHref.length > 0 && insHref.every((x) => x.startsWith('#/sys/staff/') || x.startsWith(B8)), 'new, overview: an insight leads to its screen here (the commanders\' system or the dashboard): ' + insHref.join(' '), insHref.join(' '));
   ok((await pn.locator('.adm .status a').getAttribute('href')) === B8 + 'health', 'new, overview: the state of the system leads to the health screen');
-  await pn.waitForFunction(() => !document.querySelector('.fx-enter'));   /* the screen has finished coming in (maslul/fx.js): pointing at a chart that still moves makes the browser driver scroll, and a scroll closes the note */
-  await pn.locator('.adm .chart g[data-tip]').last().hover();
-  await pn.waitForTimeout(150);
-  ok(await pn.locator('.adm-tip').isVisible() && /לומדים פעילים/.test(await pn.locator('.adm-tip').innerText()), 'new, overview: a day of the chart tells its numbers');
+  await pn.waitForFunction(() => !document.querySelector('.fx-enter'));   /* the screen has finished coming in (maslul/fx.js) */
+  const day = pn.locator('.adm .card', { has: pn.locator('.chart') }).locator('.card-h small'), rest = await day.innerText();
+  await pn.locator('.adm .chart [data-bar]').last().hover();
+  await pn.waitForFunction((was) => document.querySelector('.adm .card-h small.num').textContent !== was, rest);
+  ok(/\d+\.\d+: .*(למד|למדו)/.test(await day.innerText()), 'new, overview: a day of the chart tells its numbers, in the line above it: ' + (await day.innerText()));
   await pn.mouse.move(5, 5);
   /* another tab of the same browser writes progress: the open dashboard is not drawn again */
   await pn.evaluate(() => document.getElementById('adm').setAttribute('data-e2e', '1'));
@@ -405,7 +428,19 @@ try {
     await pn.waitForTimeout(250);
     await fits(pn, 'new ' + t + ', 1280');
     if (t === 'overview') await shot(pn, 'new-01-overview', false);
-    if (t === 'health') ok((await pn.locator('.adm .chk').count()) >= 4, 'new, health: the checks of the system');
+    if (t !== 'health') continue;
+    ok((await pn.locator('.adm .chk').count()) >= 4, 'new, health: the checks of the system');
+    /* what was opened stays open, and the keyboard stays where it was, when the numbers are read again */
+    const log = pn.locator('.adm details', { hasText: 'יומן הפעולות' });
+    await log.locator('summary').click();
+    const did = await log.locator('td:first-child').evaluateAll((l) => l.map((x) => x.firstChild.textContent));
+    ok(did.length > 0 && did.every((x) => /^[\u05d0-\u05ea]/.test(x)), 'new, health: every action in the log is said in words: ' + [...new Set(did)].join(', '));
+    const asks = Na.calls.filter((c) => /admin_health/.test(c)).length;
+    await log.locator('summary').focus();
+    await pn.evaluate(() => document.getElementById('refresh').click());
+    for (let i = 0; i < 40 && Na.calls.filter((c) => /admin_health/.test(c)).length === asks; i++) await pn.waitForTimeout(100);
+    await ready(pn);
+    ok(await log.evaluate((d) => d.open && d.querySelector('summary') === document.activeElement), 'new, health: a row that was opened stays open, with the keyboard on it, when the numbers are read again');
   }
   await pn.locator('.adm .live-bar').waitFor();
   ok(true, 'new, backend: the live structure of the backend');
@@ -459,7 +494,11 @@ try {
   ok((await pnd.locator('.stf .tabs .tab').last().getAttribute('href')) === B8 + 'course', 'new, lead: the course statistics are a screen of the same app');
   await pnd.locator('.stf .tabs .tab').last().click();
   await ready(pnd);
-  ok((await ntabs(pnd)).join() === 'קורס', 'new, lead: the course screen only');
+  const lt = await pnd.locator('.adm #tabs a:visible').evaluateAll((l) => l.map((a) => [a.getAttribute('href'), a.textContent.trim(), a.getAttribute('aria-current')]));
+  ok((await ntabs(pnd)).join() === 'סטטיסטיקת' && lt[lt.length - 1][2] === 'page', 'new, lead: the course screen only, the marked one in the row of the commanders\' system');
+  ok(lt.slice(0, -1).length > 2 && lt.slice(0, -1).every((x) => x[0].startsWith('#/sys/staff/') && !x[2]), 'new, lead: and the rest of that row stays where it was: ' + lt.map((x) => x[1]).join(', '));
+  ok((await pnd.locator('.adm .adm-head h1').innerText()).trim() === 'מערכת המפקדים', 'new, lead: under the same name');
+
   ok((await pnd.locator('.adm .scope-line').innerText()).indexOf(cohortName) >= 0, 'new, lead: of the cohort');
   ok((await pnd.locator('#whoMenu .menu-i[aria-current="page"]').textContent()).trim() === 'סטטיסטיקת הקורס', 'new, lead: the menu under the letter marks the course statistics');
   ok((await pnd.locator('#bar a', { hasText: 'לוח בקרה' }).count()) === 0, 'new, lead: no dashboard in the menu');

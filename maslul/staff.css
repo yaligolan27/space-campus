@@ -55,7 +55,7 @@
 .stf .rsn .mng-nm::after{content:"";position:absolute;inset:0}      /* the whole line opens the card */
 .stf .rsn .facts,.stf .by-c .facts{display:flex;flex-wrap:wrap;gap:0 16px}
 @media (min-width:761px){      /* one line for each personal commander: the name, how many came, and the words of it in columns */
-  .stf .by-c>.mng-cr{display:grid;grid-template-columns:minmax(0,1fr) minmax(40px,180px) 286px;gap:0 24px;padding:0;min-height:52px}
+  .stf .by-c>.mng-cr{display:grid;grid-template-columns:minmax(0,1fr) minmax(40px,.8fr) 286px;gap:0 24px;padding:0;min-height:52px}
   .stf .by-c .facts{display:grid;grid-template-columns:1fr 126px;gap:16px}
 }
 @media (hover:hover){.stf .rsn>li:hover .mng-nm{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}}

@@ -1,6 +1,9 @@
 <!DOCTYPE html>
-<!-- The way into the campus: one picture that moves with the scroll, and very few words (the user, 2026-12-23). One look for
+<!-- The way into the campus: one picture that moves with the scroll, and few words (the user, 2026-12-23). One look for
      everybody, no button to change it.
+     It says in one sentence what the campus is, asks three questions that the picture itself brings up, and then shows how the campus
+     answers them: a film, a question, a simulation, the daily practice, my progress (.tour; the user, 2026-12-27: "the whole system
+     is not seen, only the daily practice" and "it should explain a little more"). One headline and one sentence beside every screen.
      The words are about space and about the campus. The page shows no course: no name, no list, no screen that says one
      (the user, 2026-12-23).
      html.trip = the moving picture (campus/landing-trip.js). Without WebGL, without scripts, or for somebody who asked for less
@@ -10,9 +13,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>קמפוס חלל · לומדים חלל מכל מקום</title>
-<meta name="description" content="קמפוס דיגיטלי ללימוד חלל, מכל מקום ובקצב שלך. כל התוכן בלתי מסווג.">
+<meta name="description" content="קורסים דיגיטליים בעברית שמסבירים איך דברים עובדים בחלל: סרטונים קצרים, סימולציות ותרגול של כמה דקות ביום. כל התוכן בלתי מסווג.">
 {{SHARE}}
-<meta name="claude:search" content="דף הכניסה של קמפוס חלל: מסע בגלילה סביב כדור הארץ עם כמה מילים על הלימוד בקמפוס, מסכים מתוך הקמפוס וכניסה עם חשבון Google. דף בעברית, מימין לשמאל.">
+<meta name="claude:search" content="דף הכניסה של קמפוס חלל: מסע בגלילה סביב כדור הארץ, ואחריו סיור במסכים של הקמפוס: סרטון, שאלה, סימולציה, תרגול יומי והתקדמות. כניסה עם חשבון Google. דף בעברית, מימין לשמאל.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#02040B">
 <meta name="format-detection" content="telephone=no">
@@ -45,31 +48,49 @@ document.addEventListener('load', function (e) { if (e.target.tagName === 'IMG')
 <div class="veil" id="veil" aria-hidden="true"></div>
 
 <section class="part first" data-at="0">
-<picture class="still"><source media="(max-width:760px)" srcset="{{ROOT}}assets/entry/open-m.webp"><img src="{{ROOT}}assets/entry/open.webp" alt="" fetchpriority="high"></picture>
+<picture class="still"><source media="(max-width:760px) and (min-height:481px),(max-width:560px)" srcset="{{ROOT}}assets/entry/open-m.webp"><img src="{{ROOT}}assets/entry/open.webp" alt="" fetchpriority="high"></picture>
 <img class="iss" id="iss" src="{{ROOT}}assets/entry/iss.webp" alt="" width="760" height="715">
 <div class="say up"><h1>לומדים חלל מכל מקום</h1>
+<p>קורסים דיגיטליים בעברית שמסבירים איך דברים עובדים בחלל: סרטונים קצרים, סימולציות ותרגול של כמה דקות ביום.</p>
 <div class="row"><a class="go" href="{{ROOT}}account/?next=%2F" data-signin data-home="{{ROOT}}">כניסה עם Google</a>{{FILM}}</div></div>
 </section>
 <section class="part" data-at="1">
-<picture class="still"><source media="(max-width:760px)" srcset="{{ROOT}}assets/entry/orbits-m.webp"><img src="{{ROOT}}assets/entry/orbits.webp" alt="" loading="lazy" decoding="async"></picture>
-<div class="say up"><h2>בקצב שלך</h2></div>
+<picture class="still"><source media="(max-width:760px) and (min-height:481px),(max-width:560px)" srcset="{{ROOT}}assets/entry/orbits-m.webp"><img src="{{ROOT}}assets/entry/orbits.webp" alt="" loading="lazy" decoding="async"></picture>
+<div class="say up"><h2>למה לוויין לא נופל?</h2></div>
 </section>
 <section class="part" data-at="2">
-<picture class="still"><source media="(max-width:760px)" srcset="{{ROOT}}assets/entry/pass-m.webp"><img src="{{ROOT}}assets/entry/pass.webp" alt="" loading="lazy" decoding="async"></picture>
-<div class="say dn"><h2>רואים איך זה עובד</h2></div>
+<picture class="still"><source media="(max-width:760px) and (min-height:481px),(max-width:560px)" srcset="{{ROOT}}assets/entry/pass-m.webp"><img src="{{ROOT}}assets/entry/pass.webp" alt="" loading="lazy" decoding="async"></picture>
+<div class="say dn"><h2>איך מצלמים את הארץ מהחלל?</h2></div>
 </section>
 <section class="part" data-at="3">
-<picture class="still"><source media="(max-width:760px)" srcset="{{ROOT}}assets/entry/downlink-m.webp"><img src="{{ROOT}}assets/entry/downlink.webp" alt="" loading="lazy" decoding="async"></picture>
-<div class="say up"><h2>כמה דקות ביום, וזה נשאר</h2></div>
+<picture class="still"><source media="(max-width:760px) and (min-height:481px),(max-width:560px)" srcset="{{ROOT}}assets/entry/downlink-m.webp"><img src="{{ROOT}}assets/entry/downlink.webp" alt="" loading="lazy" decoding="async"></picture>
+<div class="say up"><h2>ואיך התמונה מגיעה אלינו?</h2></div>
 </section>
-<section class="part campus" data-at="4" aria-label="הקמפוס מבפנים">
-<div class="scr" id="scr"><img src="{{ROOT}}assets/entry/screen-lesson.webp" alt="נושא בקמפוס: הסבר לצד הדמיה שמזיזים" width="2000" height="1250" loading="lazy" decoding="async"></div>
-<div class="phn" id="phn"><img src="{{ROOT}}assets/entry/phone-streak.webp" alt="סוף התרגול היומי בטלפון" width="780" height="1688" loading="lazy" decoding="async"></div>
+<section class="part tour" id="inside" data-at="4">
+<div class="say up"><h2>התשובה מתחילה בסרטון קצר</h2><p>בכמה דקות מבינים את העיקר. אפשר להסתפק בזה, או להמשיך לעומק.</p></div>
+<div class="dev"><picture><source media="(max-width:760px) and (min-height:481px),(max-width:560px)" srcset="{{ROOT}}assets/entry/phone-film.webp" width="780" height="1688"><img src="{{ROOT}}assets/entry/screen-film.webp" alt="סרטון שפותח פרק: לוויין מקיף את כדור הארץ, והכתובית מסבירה מה זה מסלול" width="1920" height="1200" loading="lazy" decoding="async"></picture></div>
 </section>
-<section class="part last" id="enter" data-at="5">
-<picture class="still"><source media="(max-width:760px)" srcset="{{ROOT}}assets/entry/whole-m.webp"><img src="{{ROOT}}assets/entry/whole.webp" alt="" loading="lazy" decoding="async"></picture>
+<section class="part tour" data-at="5">
+<div class="say up"><h2>קודם מנחשים, אחר כך מבינים</h2><p>רעיון חדש נפתח בשאלה, וההסבר מגיע מיד אחרי הניחוש.</p></div>
+<div class="dev"><picture><source media="(max-width:760px) and (min-height:481px),(max-width:560px)" srcset="{{ROOT}}assets/entry/phone-ask.webp" width="780" height="1688"><img src="{{ROOT}}assets/entry/screen-ask.webp" alt="שאלה שפותחת נושא: מה יקרה לכדור שתותח יורה מהר גבוה, ושלוש תשובות לבחירה" width="1920" height="1200" loading="lazy" decoding="async"></picture></div>
+</section>
+<section class="part tour" data-at="6">
+<div class="say up"><h2>רואים איך זה עובד</h2><p>לצד ההסבר יש סימולציה. משנים מהירות, גובה או זווית, ורואים מיד מה קורה.</p></div>
+<div class="dev"><picture><source media="(max-width:760px) and (min-height:481px),(max-width:560px)" srcset="{{ROOT}}assets/entry/phone-see.webp" width="780" height="1688"><img src="{{ROOT}}assets/entry/screen-see.webp" alt="התשובה לצד סימולציה: כדור שנורה במהירות 7.66 קילומטר בשנייה מקיף את כדור הארץ" width="1920" height="1200" loading="lazy" decoding="async"></picture></div>
+</section>
+<section class="part tour" data-at="7">
+<div class="say up"><h2>כמה דקות ביום, וזה נשאר</h2><p>התרגול היומי שואל על מה שכבר למדת, רגע לפני ששוכחים.</p></div>
+<div class="dev"><picture><source media="(max-width:760px) and (min-height:481px),(max-width:560px)" srcset="{{ROOT}}assets/entry/phone-day.webp" width="780" height="1688"><img src="{{ROOT}}assets/entry/screen-day.webp" alt="סוף התרגול היומי: ירח מלא, ורצף של ארבעה ימים" width="1920" height="1200" loading="lazy" decoding="async"></picture></div>
+</section>
+<section class="part tour" data-at="8">
+<div class="say up"><h2>כל פרק הוא כוכב</h2><p>הוא גדל ככל שלומדים, ומתעמעם כשכדאי לחזור אליו. כך רואים מיד איפה עומדים.</p></div>
+<div class="dev"><picture><source media="(max-width:760px) and (min-height:481px),(max-width:560px)" srcset="{{ROOT}}assets/entry/phone-me.webp" width="780" height="1688"><img src="{{ROOT}}assets/entry/screen-me.webp" alt="ההתקדמות שלי: קבוצת כוכבים שכל כוכב בה הוא פרק" width="1920" height="1200" loading="lazy" decoding="async"></picture></div>
+</section>
+<section class="part last" id="enter" data-at="9">
+<picture class="still"><source media="(max-width:760px) and (min-height:481px),(max-width:560px)" srcset="{{ROOT}}assets/entry/whole-m.webp"><img src="{{ROOT}}assets/entry/whole.webp" alt="" loading="lazy" decoding="async"></picture>
 <div class="say up"><h2>אפשר להתחיל עכשיו</h2>
-<div class="row"><a class="go" href="{{ROOT}}account/?next=%2F" data-signin data-home="{{ROOT}}">כניסה עם Google</a><small>כל התוכן בלתי מסווג.</small></div></div>
+<p>לומדים בקצב שלך, וממשיכים מאותו מקום בכל מכשיר.<br>כל התוכן בלתי מסווג.</p>
+<div class="row"><a class="go" href="{{ROOT}}account/?next=%2F" data-signin data-home="{{ROOT}}">כניסה עם Google</a></div></div>
 <small class="credit" id="credit"><span class="legal"><a href="{{ROOT}}privacy/">מדיניות פרטיות</a><a href="{{ROOT}}terms/">תנאי שימוש</a></span>צילומים: NASA. עננים: Solar System Scope, CC BY 4.0</small>
 </section>
 

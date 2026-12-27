@@ -1,7 +1,8 @@
 /* The scroll of the entry page (campus/landing.html). The page is one screen that stays in place; how far it was scrolled is
-   a moment `p` on one way: 0 opening, 1 orbits, 2 a satellite photographs Israel, 3 the picture comes down, 4 the campus,
-   5 the whole Earth and the way in. frame(p, t) draws a moment, so any of them can be held for a picture or a test:
-   LandingTrip.hold(p, t). Nothing here is needed to read the page or to sign in. */
+   a moment `p` on one way: 0 opening, 1 orbits, 2 a satellite photographs Israel, 3 the picture comes down, 4 to 8 the campus from
+   inside, a screen to a moment (film, question, simulation, daily practice, my progress), 9 the whole Earth and the way in.
+   frame(p, t) draws a moment, so any of them can be held for a picture or a test: LandingTrip.hold(p, t). Nothing here is needed to
+   read the page or to sign in. */
 (function () {
   'use strict';
   var root = document.documentElement; if (!root.classList.contains('trip')) return;
@@ -13,17 +14,21 @@
   if (!S) return still();
   $('gl').addEventListener('webglcontextlost', function () { over = true; still(); });
   var trip = $('main'), stage = $('stage'), DIR = $('iss').getAttribute('src').replace(/iss\.webp.*$/, 'globe/'), W, H, small, over = false;
+  var UPRIGHT = matchMedia('(max-width:760px) and (min-height:481px),(max-width:560px)');      /* the phone's page of landing.css and landing.html, word for word */
+  var IN = 4, OUT = 8, END = 9;      /* the first and the last screen of the campus, and the way in */
   /* the length of every leg, in screens */
-  var LEG = [1, 1.15, 0.95, 1.05, 1.4], SUM = LEG.reduce(function (a, b) { return a + b; }, 0);
+  var LEG = [0.9, 0.9, 0.85, 1.05, 0.62, 0.62, 0.62, 0.62, 1.15], SUM = LEG.reduce(function (a, b) { return a + b; }, 0);
   trip.style.height = (SUM + 1) * 100 + 'svh';
   var HOME = [34.9, 31.7];
+  /* behind the screens of the campus: the lights of the region at night, and the camera goes on very slowly over them */
+  function inside(k) { return { lon: 34.6 - k * 0.55, lat: 31 + k * 0.4, d: 1.3 + k * 0.02, pitch: 0, roll: 0, sx: 0, sy: 0, fov: 42, sunLon: -84, sunLat: 6, cl: 0.3, ex: 0.95, st: 0.8, orb: 0, sw: 0, link: 0, m: {} }; }
   /* where the camera stands at every moment; m = what differs on a phone */
   var K = [
     { lon: 27, lat: 9, d: 1.46, pitch: 33, roll: 0, sx: 0, sy: -0.1, fov: 38, sunLon: -62, sunLat: 14, cl: 0.75, ex: 1.35, st: 0.8, orb: 0, sw: 0, link: 0, m: { d: 1.62, pitch: 24, sy: -0.42, lon: 31 } },
     { lon: 42, lat: 24, d: 21.5, pitch: 0, roll: -12, sx: -0.3, sy: -0.03, fov: 38, sunLon: 8, sunLat: 16, cl: 0.9, ex: 1.4, st: 1, orb: 1, sw: 0, link: 0, m: { d: 58, sx: 0, sy: -0.2 } },
     { lon: 35.5, lat: 31, d: 1.5, pitch: 0, roll: 0, sx: -0.3, sy: 0.02, fov: 38, sunLon: 12, sunLat: 18, cl: 0.42, ex: 1.3, st: 1, orb: 0, sw: 1, link: 0, m: { lon: 34.5, lat: 31.5, d: 1.7, sx: 0, sy: 0.16 } },
     { lon: 31, lat: 13.5, d: 1.32, pitch: 45, roll: 0, sx: -0.34, sy: -0.24, fov: 42, sunLon: -68, sunLat: 12, cl: 0.45, ex: 1.45, st: 0.9, orb: 0, sw: 0, link: 1, m: { lon: 36.5, lat: 14, d: 1.36, pitch: 38, sx: 0, sy: -0.4 } },
-    { lon: 34.6, lat: 31, d: 1.3, pitch: 0, roll: 0, sx: 0, sy: 0, fov: 42, sunLon: -84, sunLat: 6, cl: 0.3, ex: 0.95, st: 0.8, orb: 0, sw: 0, link: 0, m: {} },
+    inside(0), inside(1), inside(2), inside(3), inside(4),
     { lon: 30, lat: 17, d: 4.1, pitch: 0, roll: 0, sx: -0.34, sy: 0, fov: 38, sunLon: 2, sunLat: 14, cl: 0.85, ex: 1.35, st: 1, orb: 0, sw: 0, link: 0, m: { d: 6.4, sx: 0, sy: -0.3 } }
   ];
   var KEYS = ['lon', 'lat', 'pitch', 'roll', 'sx', 'sy', 'fov', 'sunLon', 'sunLat', 'cl', 'ex', 'st', 'orb', 'sw', 'link'];
@@ -32,7 +37,8 @@
   function ease(v) { v = clamp(v, 0, 1); return v * v * v * (v * (v * 6 - 15) + 10); }
   function key(i) { var k = K[Math.min(i, K.length - 1)], o = {}; Object.keys(k).forEach(function (n) { if (n !== 'm') o[n] = small && n in k.m ? k.m[n] : k[n]; }); return o; }
   function at(p) {
-    var i = Math.min(Math.floor(p), K.length - 1), a = key(i), b = key(i + 1), f = ease(i === 3 ? (p - 3.08) / 0.72 : i === 4 ? (p - 4.42) / 0.56 : p - i), o = {};
+    var i = Math.min(Math.floor(p), K.length - 1), a = key(i), b = key(i + 1), f = p - i, o = {};
+    f = i === IN - 1 ? ease((f - 0.08) / 0.72) : i === OUT ? ease((f - 0.42) / 0.56) : i < IN ? ease(f) : f;
     KEYS.forEach(function (n) { o[n] = a[n] + (b[n] - a[n]) * f; });
     o.d = 1 + Math.exp(Math.log(a.d - 1) + (Math.log(b.d - 1) - Math.log(a.d - 1)) * f);
     return o;
@@ -87,7 +93,8 @@
 
   /* a headline arrives word after word, a little behind each other, as far as the scroll takes it */
   function split(e) { var h = e.querySelector('h2'); if (!h) return []; var w = h.textContent.split(' '); h.textContent = ''; return w.map(function (s, i) { var q = document.createElement('span'); q.className = 'w'; q.textContent = s; if (i) h.appendChild(document.createTextNode(' ')); return h.appendChild(q); }); }
-  var says = [].slice.call(document.querySelectorAll('.say')).map(function (e) { return { e: e, w: split(e), at: +e.closest('.part').getAttribute('data-at') }; });
+  var says = [].slice.call(document.querySelectorAll('.say')).map(function (e) { return { e: e, w: split(e), p: e.querySelector('p'), at: +e.closest('.part').getAttribute('data-at') }; });
+  var devs = [].slice.call(document.querySelectorAll('.dev')).map(function (e) { return { e: e, i: e.querySelector('img') }; }), dev = { x: 0, y: 0 }, issY = 0;
   /* a picture that is not on the screen right now is not there at all */
   function put(el, o, tr) { el.style.visibility = o > 0.004 ? 'visible' : 'hidden'; el.style.opacity = o; el.style.transform = tr; }
 
@@ -103,38 +110,59 @@
     var pa = ss(1.62, 1.85, p) * (1 - ss(2.4, 2.65, p)); if (pa > 0) pass(pa);
     var la = ss(2.6, 2.9, p) * (1 - ss(3.6, 3.8, p)); if (la > 0) link(la, t, clamp(p - 2.6, 0, 1.2));
     says.forEach(function (o1) {
-      var e = o1.e, c = o1.at, d = p - c, o = c === 0 ? 1 - ss(0.1, 0.42, p) : c === 5 ? ss(-0.2, -0.04, d) : ss(-0.42, -0.14, d) * (1 - ss(0.16, 0.42, d)), y = small ? -d * 40 : -d * 90;
-      e.style.opacity = o; e.style.pointerEvents = o > 0.5 ? '' : 'none'; e.style.transform = small ? 'translateY(' + y + 'px)' : 'translateY(calc(-50% + ' + y + 'px))';
-      if (o > 0) o1.w.forEach(function (q, i) { var late = 0.1 * i / (i + 2); q.style.transform = 'translateY(' + (1 - ss((c === 5 ? -0.24 : -0.4) + late, (c === 5 ? -0.06 : -0.1) + late, d)) * 0.7 + 'em)'; });
+      /* the words of one screen of the campus leave just before those of the next one come */
+      var e = o1.e, c = o1.at, d = p - c, tour = c >= IN && c <= OUT, y = small ? -d * (tour ? 26 : 40) : -d * 90;
+      var o = c === 0 ? 1 - ss(0.1, 0.42, p) : c === END ? ss(-0.2, -0.04, d) : ss(tour ? -0.47 : -0.42, tour ? -0.2 : -0.14, d) * (1 - ss(tour ? 0.22 : 0.16, tour ? 0.47 : 0.42, d));
+      e.style.opacity = o; e.style.pointerEvents = o > 0.5 ? '' : 'none'; e.style.transform = 'translateY(calc(var(--c) + ' + y + 'px))';
+      if (!(o > 0) || !c) return;
+      function rise(late) { return (1 - ss((c === END ? -0.24 : tour ? -0.46 : -0.4) + late, (c === END ? -0.06 : tour ? -0.18 : -0.1) + late, d)) * (small && tour ? 0.45 : 0.7); }
+      o1.w.forEach(function (q, i) { q.style.transform = 'translateY(' + rise(0.1 * i / (i + 2)) + 'em)'; });
+      if (o1.p) o1.p.style.transform = 'translateY(' + rise(0.08) * o1.f + 'px)';
     });
     var io = 1 - ss(0.2, 0.6, p), a = ease(p / 0.7);
-    put($('iss'), io, 'translate(' + (small ? W * 0.08 - a * W * 0.7 : W * 0.13 - a * W * 0.42 + Math.sin(t * 0.21) * 5 + mx * 16) + 'px,' + (small ? H * 0.42 - a * H * 0.3 : H * 0.17 + Math.cos(t * 0.17) * 6 + my * 11 - a * H * 0.5) + 'px) rotate(' + (-8 + a * 26 + Math.sin(t * 0.13) * 0.8) + 'deg) scale(' + (1 + a * 1.1) + ')');
-    $('veil').style.opacity = ss(3.55, 4, p) * (1 - ss(4.5, 4.86, p)) * 0.66;
+    put($('iss'), io, 'translate(' + (small ? W * 0.08 - a * W * 0.7 : W * 0.13 - a * W * 0.42 + Math.sin(t * 0.21) * 5 + mx * 16) + 'px,' + (small ? issY - a * H * 0.3 : H * 0.17 + Math.cos(t * 0.17) * 6 + my * 11 - a * H * 0.5) + 'px) rotate(' + (-8 + a * 26 + Math.sin(t * 0.13) * 0.8) + 'deg) scale(' + (1 + a * 1.1) + ')');
+    $('veil').style.opacity = ss(IN - 0.45, IN, p) * (1 - ss(OUT + 0.5, OUT + 0.86, p)) * 0.7;
     $('cue').style.opacity = 1 - ss(0.02, 0.2, p);
-    $('credit').style.opacity = ss(4.8, 5, p);
-    /* the picture that came down opens into the campus, and goes back to where it came from */
-    var B = S.project(S.ll(HOME[0], HOME[1])) || { x: W / 2, y: H / 2 }, e = ease((p - 3.52) / 0.46) * (1 - ease((p - 4.46) / 0.42)), sc = 0.02 + 0.98 * e, dx = (B.x - W / 2) * (1 - e), dy = (B.y - H / 2) * (1 - e) + (small ? 0 : 34);
-    var there = ss(3.52, 3.58, p) * (1 - ss(4.82, 4.88, p)), shift = ss(4.02, 4.22, p) * (1 - ss(4.42, 4.6, p));
-    if (!small) {
-      put($('scr'), there, 'translate(-50%,-50%) translate(' + (dx + shift * W * 0.05 + mx * 5 * e) + 'px,' + dy + 'px) perspective(1500px) rotateX(' + (1 - e) * 62 + 'deg) scale(' + sc + ')');
-      put($('phn'), shift, 'translate(-50%,-50%) translate(' + (-W * 0.335 + mx * 14) + 'px,' + ((1 - shift) * H * 0.5 + 60) + 'px)');
-    } else {
-      put($('phn'), there, 'translate(-50%,-50%) translate(' + dx + 'px,' + (dy + 34) + 'px) perspective(1200px) rotateX(' + (1 - e) * 62 + 'deg) scale(' + sc + ')');
-    }
-    var n = clamp(Math.round(p + (p > 4 ? -0.18 : 0)), 0, 5); if (n !== dotsAt) { dotsAt = n;[].forEach.call($('dots').children, function (l, i) { if (i === n) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current'); }); }
+    $('credit').style.opacity = ss(END - 0.2, END, p);
+    /* the picture that came down opens into the campus, one screen follows the other in the same place, as when a page is scrolled,
+       and at the end it goes back to where it came from */
+    var B = S.project(S.ll(HOME[0], HOME[1])) || { x: W / 2, y: H / 2 }, e = ease((p - IN + 0.48) / 0.46) * (1 - ease((p - OUT - 0.46) / 0.42)), there = ss(IN - 0.48, IN - 0.42, p) * (1 - ss(OUT + 0.82, OUT + 0.88, p));
+    var tr = 'translate(' + ((B.x - dev.x) * (1 - e) + mx * 5 * e) + 'px,' + ((B.y - dev.y) * (1 - e) + my * 3 * e) + 'px) perspective(1500px) rotateX(' + (1 - e) * 62 + 'deg) scale(' + (0.02 + 0.98 * e) + ')';
+    var q = clamp(p, IN, OUT), i = Math.floor(q), roll = i - IN + ease((q - i - 0.2) / 0.6);
+    devs.forEach(function (d, k) { var off = k - roll, on = Math.abs(off) < 1; put(d.e, k && !on ? 0 : there, tr); if (on) d.i.style.transform = 'translateY(' + off * 100 + '%)'; d.i.style.visibility = on ? '' : 'hidden'; });
+    var n = clamp(Math.round(p - (p > OUT ? 0.18 : 0)), 0, END); if (n !== dotsAt) { dotsAt = n;[].forEach.call($('dots').children, function (l, i) { if (i === n) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current'); }); }
   }
-  var dotsAt = -1, NAMES = ['פתיחה', 'בקצב שלך', 'רואים איך זה עובד', 'כמה דקות ביום', 'הקמפוס', 'כניסה'];
+  var dotsAt = -1, NAMES = ['פתיחה', 'מסלולים', 'צילום מהחלל', 'תחנת קרקע', 'סרטון', 'שאלה', 'סימולציה', 'תרגול יומי', 'ההתקדמות שלי', 'כניסה'];
   function yOf(p) { var i = Math.min(Math.floor(p), LEG.length - 1), y = 0; for (var k = 0; k < i; k++) y += LEG[k]; return (y + (p - i) * LEG[i]) * H; }
   function pOf(y) { y /= H; for (var i = 0; i < LEG.length; i++) { if (y <= LEG[i] || i === LEG.length - 1) return i + clamp(y / LEG[i], 0, 1); y -= LEG[i]; } return LEG.length; }
-  function go(i, how) { scrollTo({ top: Math.ceil(yOf(i === 4 ? 4.02 : i)), behavior: how || 'smooth' }); }
-  NAMES.forEach(function (n, i) { var l = document.createElement('a'); l.href = '#' + (i === 5 ? 'enter' : 'main'); l.setAttribute('aria-label', n); l.title = n; l.addEventListener('click', function (e) { e.preventDefault(); go(i); }); $('dots').appendChild(l); });
+  function go(i, how) { scrollTo({ top: Math.ceil(yOf(i === IN ? IN + 0.02 : i)), behavior: how || 'smooth' }); }
+  NAMES.forEach(function (n, i) { var l = document.createElement('a'); l.href = '#' + (i === END ? 'enter' : i >= IN ? 'inside' : 'main'); l.setAttribute('aria-label', n); l.title = n; l.addEventListener('click', function (e) { e.preventDefault(); go(i); }); $('dots').appendChild(l); });
   /* a browser that doesn't know `overflow: clip` can still scroll inside the picture: back at once, and never at a press, or the button jumps away from under the finger */
   stage.addEventListener('scroll', function () { stage.scrollTop = 0; });
   /* the keyboard, and a link to #enter, reach a part that is not on the screen: the page goes to its moment */
   stage.addEventListener('focusin', function (e) { var q = e.target.closest('.part'); if (q && Math.abs(cur - q.getAttribute('data-at')) > 0.4) go(+q.getAttribute('data-at'), 'instant'); });
-  document.querySelector('.skip').addEventListener('click', function (e) { e.preventDefault(); go(5, 'instant'); cur = 5; frame(5, t0); document.querySelector('.last .go').focus({ preventScroll: true }); });
+  document.querySelector('.skip').addEventListener('click', function (e) { e.preventDefault(); go(END, 'instant'); cur = END; frame(END, t0); document.querySelector('.last .go').focus({ preventScroll: true }); });
 
-  function size() { W = stage.clientWidth; H = stage.clientHeight; small = W < 760; S.size(W, H, Math.min(devicePixelRatio || 1, small ? 1.6 : 1.5) * Q); }
+  if ($('peek')) $('peek').addEventListener('click', function (e) { e.preventDefault(); go(IN); });
+
+  function size() {
+    W = stage.clientWidth; H = stage.clientHeight; small = UPRIGHT.matches;
+    function foot(o) { return o.e.offsetTop + o.e.offsetHeight; }
+    /* where the words stand above the screen of the campus, it begins under the longest of them */
+    var tall = 0; says.forEach(function (o) { var h = o.e.querySelector('h2'); o.f = h ? parseFloat(getComputedStyle(h).fontSize) : 0; if (o.at >= IN && o.at <= OUT) tall = Math.max(tall, foot(o)); });
+    stage.style.setProperty('--dt', tall + 24 + 'px');
+    var d = devs[0].e; dev = { x: d.offsetLeft + d.offsetWidth / 2, y: d.offsetTop + d.offsetHeight / 2 };
+    /* on a phone the station floats between the first words and the foot of the window, and the whole Earth of the end between the last
+       words and the small print. The arrow of the link under the first words says there what the mouse at the foot says */
+    $('cue').hidden = small && !!$('peek');
+    issY = Math.max(foot(says[0]) + 4, (foot(says[0]) + H - ($('cue').hidden ? 16 : 70) - $('iss').offsetHeight) / 2);
+    if (small) {
+      K[3].m.sy = -0.4 - Math.max(0, foot(says[3]) + 24 - 0.25 * H) / (H / 2);        /* and the satellite sends from under the question, not from behind it */
+      var top = foot(says[says.length - 1]) + 14, room = Math.max(120, H - 88 - top), r = Math.min(room / 2, 0.23 * H), k = K[END];
+      k.m.d = 1 / Math.sin(Math.atan(r / (H / 2) * Math.tan(k.fov / 2 * D))); k.m.sy = 1 - (top + room / 2) / (H / 2);
+    }
+    S.size(W, H, Math.min(devicePixelRatio || 1, small ? 1.6 : 1.5) * Q);
+  }
   var Q = 1, cur = 0, last = 0, t0 = 0, slow = 0, ready = false, manual = false, mx = 0, my = 0, tx = 0, ty = 0;
   addEventListener('resize', function () { size(); });
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -152,14 +180,15 @@
     t0 += dt; frame(cur, t0);
   }
   size();
-  if (location.hash === '#enter') { go(5, 'instant'); cur = 5; }
-  var m = W < 760 ? '-m' : '';
+  if (location.hash === '#enter') { go(END, 'instant'); cur = END; }
+  if (location.hash === '#inside') { go(IN, 'instant'); cur = IN; }
+  var m = small ? '-m' : '';
   var ok = Promise.all([S.tex(0, 'day', DIR + 'day' + m + '.webp', 1), S.tex(1, 'cloud', DIR + 'cloud.webp', 1), S.tex(2, 'lights', DIR + 'lights' + m + '.webp', 1), S.tex(3, 'water', DIR + 'water.webp', 1),
     S.tex(4, 'lv', DIR + 'levant' + m + '.webp'), S.tex(5, 'lvl', DIR + 'levant-lights.webp'), document.fonts ? document.fonts.load('600 20px Rubik', 'אב') : 0]);
   ok.then(function () {
     ready = true; stage.classList.add('on'); size();
     /* the screens are made ready now, so that none of them comes up empty when its moment arrives */
-    [].forEach.call(document.querySelectorAll('.scr img,.phn img'), function (i) { i.loading = 'eager'; if (i.decode) i.decode().catch(function () { /* it is drawn when it comes */ }); });
+    [].forEach.call(document.querySelectorAll('.dev img'), function (i) { i.loading = 'eager'; if (i.decode) i.decode().catch(function () { /* it is drawn when it comes */ }); });
   }, function () { over = true; still(); });
   window.LandingTrip = { ok: ok, y: yOf, at: function () { return cur; }, hold: function (p, t) { manual = true; mx = my = 0; size(); frame(p, t || 3); } };
   requestAnimationFrame(loop);

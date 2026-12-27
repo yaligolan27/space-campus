@@ -1,6 +1,9 @@
 <!DOCTYPE html>
-<!-- The way into the campus: one picture that moves with the scroll, and very few words (the user, 2026-12-23). One look for
+<!-- The way into the campus: one picture that moves with the scroll, and few words (the user, 2026-12-23). One look for
      everybody, no button to change it.
+     It says in one sentence what the campus is, asks three questions that the picture itself brings up, and then shows how the campus
+     answers them: a film, a question, a simulation, the daily practice, my progress (.tour; the user, 2026-12-27: "the whole system
+     is not seen, only the daily practice" and "it should explain a little more"). One headline and one sentence beside every screen.
      The words are about space and about the campus. The page shows no course: no name, no list, no screen that says one
      (the user, 2026-12-23).
      html.trip = the moving picture (campus/landing-trip.js). Without WebGL, without scripts, or for somebody who asked for less
@@ -10,7 +13,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>קמפוס חלל · לומדים חלל מכל מקום</title>
-<meta name="description" content="קמפוס דיגיטלי ללימוד חלל, מכל מקום ובקצב שלך. כל התוכן בלתי מסווג.">
+<meta name="description" content="קורסים דיגיטליים בעברית שמסבירים איך דברים עובדים בחלל: סרטונים קצרים, סימולציות ותרגול של כמה דקות ביום. כל התוכן בלתי מסווג.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="he_IL">
 <meta property="og:site_name" content="קמפוס חלל">
@@ -23,7 +26,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="כדור הארץ מהחלל, והכיתוב: קמפוס חלל, לומדים חלל מכל מקום">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="דף הכניסה של קמפוס חלל: מסע בגלילה סביב כדור הארץ עם כמה מילים על הלימוד בקמפוס, מסכים מתוך הקמפוס וכניסה עם חשבון Google. דף בעברית, מימין לשמאל.">
+<meta name="claude:search" content="דף הכניסה של קמפוס חלל: מסע בגלילה סביב כדור הארץ, ואחריו סיור במסכים של הקמפוס: סרטון, שאלה, סימולציה, תרגול יומי והתקדמות. כניסה עם חשבון Google. דף בעברית, מימין לשמאל.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#02040B">
 <meta name="format-detection" content="telephone=no">
@@ -113,6 +116,7 @@ a{color:inherit}
 .say h1,.say h2{margin:0;letter-spacing:-.022em;line-height:1.08;text-wrap:balance}
 .say h1{font-weight:700;font-size:clamp(38px,4.7vw,84px)}
 .say h2{font-weight:600;font-size:clamp(34px,3.9vw,68px)}
+.say p{margin:18px 0 0;max-width:27em;font-size:clamp(18px,1.5vw,23px);line-height:1.5;color:#E4EAFB;text-wrap:pretty}
 .row{display:flex;align-items:center;gap:26px;margin-top:34px;flex-wrap:wrap}
 .go{display:inline-flex;align-items:center;min-height:56px;padding:0 26px;border-radius:28px;background:#FFFFFF;color:#0B1230;font-weight:600;font-size:18px;text-decoration:none;white-space:nowrap}
 /* pressed, and on the way to Google: a satellite goes round until the page changes */
@@ -124,6 +128,7 @@ a{color:inherit}
 .film{display:inline-flex;align-items:center;gap:11px;min-height:56px;padding:0;background:none;border:0;color:#FFFFFF;font:500 18px/1 var(--m-font);cursor:pointer;transition:transform .16s var(--out)}
 .film i{display:grid;place-items:center;width:36px;height:36px;border:1.5px solid rgba(255,255,255,.65);border-radius:50%}
 .film i::after{content:"";margin-left:3px;border:6px solid transparent;border-right:0;border-left:9px solid #FFFFFF}
+.peek{text-decoration:none}.peek i::after{width:9px;height:9px;margin:-5px 0 0;border:solid #FFFFFF;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .film i{transition:background-color .2s ease}
 @media (hover:hover) and (pointer:fine){.in:hover{background:rgba(255,255,255,.26)}.go:hover{background:#E3EBFF}.film:hover i{background:rgba(255,255,255,.18)}}
 .theater{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000000}
@@ -138,16 +143,21 @@ a{color:inherit}
 .part{position:relative;display:flex;align-items:center;min-height:100vh;min-height:100svh;overflow:hidden;padding:110px var(--side) 60px}
 .still,.still img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .say{position:relative;max-width:min(560px,42vw)}
+/* behind the first words it is a little more night, so that no city light shines through a letter; it leaves together with them */
+.first .say{isolation:isolate}
+.first .say::before{content:"";position:absolute;z-index:-1;inset:-100vh calc(-1*var(--side)) -100vh -18vw;background:linear-gradient(to left,rgba(2,4,11,.62),rgba(2,4,11,.5) 50%,transparent);pointer-events:none}
 .iss{position:absolute;left:13vw;top:17vh;width:min(23vw,370px);height:auto;transform:rotate(-8deg);pointer-events:none}
-.scr{position:relative;width:min(74vw,1180px);aspect-ratio:1.6;border-radius:14px;overflow:hidden;background:#F3F6FD}
-.scr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
-.phn{height:min(66svh,620px);aspect-ratio:.462;border:7px solid #0A0F22;border-radius:30px;overflow:hidden;background:#F3F6FD;box-shadow:0 40px 90px rgba(0,0,0,.55)}
-.phn img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
-.campus{justify-content:center}
-.campus .phn{position:relative;margin-inline-start:-90px}
+
+/* the campus from inside: the words, and beside them one real screen of it. On a phone the words stand above, and the screen runs off
+   the foot of the window: its upper half is what matters, and there it can be read */
+.tour{justify-content:space-between;gap:clamp(34px,5vw,96px);min-height:0;padding-block:clamp(44px,8vh,88px)}
+.tour .say{flex:none;width:min(480px,28vw);max-width:none}
+.tour h2{font-size:clamp(28px,3vw,54px);line-height:1.12}
+.tour p{margin-top:16px;font-size:clamp(17px,1.4vw,22px)}
+.dev{position:relative;flex:none;overflow:hidden;overflow:clip;width:min(55vw,1080px);aspect-ratio:1.6;border-radius:14px;background:#0A1020;box-shadow:0 0 0 1px #3A4562}
+.dev img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:top}
 
 /* the last part: the whole Earth and the way in */
-.row small{font-size:16px;color:#DDE6FF}
 .named{display:inline-flex;align-items:center;min-height:44px;font-size:17px;color:#FFFFFF;text-underline-offset:4px;animation:fade .4s ease both}
 .credit{position:absolute;left:var(--side);bottom:max(30px,env(safe-area-inset-bottom));direction:rtl;font-size:13px;color:#C3CDE8}
 .legal{display:flex;gap:22px}.legal a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;color:#FFFFFF;text-underline-offset:4px}.legal a:active{opacity:.7}
@@ -162,52 +172,88 @@ a{color:inherit}
 .trip .part:not(.first) .still{display:none}
 .trip .stage.on .still{visibility:hidden;transition:visibility 0s 1.2s}
 .trip .iss{z-index:2;left:0;top:0;transform:translate(13vw,17vh) rotate(-8deg);will-change:transform}
-.trip .say{position:absolute;z-index:3;inset-inline-start:var(--side);top:50%;transform:translateY(-50%);will-change:transform,opacity}
+.trip .say{position:absolute;z-index:3;inset-inline-start:var(--side);top:50%;transform:translateY(var(--c));will-change:transform,opacity}
 .trip .part:not(.first) .say{opacity:0}
-.trip .scr,.trip .phn{position:absolute;z-index:3;left:50%;top:50%;margin:0;visibility:hidden;will-change:transform}
-.trip .scr{width:min(76vw,calc((100svh - 236px)*1.6));box-shadow:0 60px 140px rgba(0,0,0,.6)}
+/* the screens of the campus lie in one place, in frames that cover each other: landing-trip.js rolls the pictures through them, so it
+   is one screen that is scrolled. Only the lowest frame has a ground and a shadow. --c: how the words hang on their line, their middle
+   or their top. --dt: under the longest words, measured there */
+.trip .say{--c:-50%}
+.trip .stage{--sh:100vh;--dw:min(55vw,calc((var(--sh) - clamp(100px,20vh,170px))*1.6))}
+@supports (height:100svh){.trip .stage{--sh:100svh}}
+.trip .dev{position:absolute;z-index:2;left:clamp(64px,5.4vw,132px);top:calc(50% + 26px - var(--dw)*.3125);width:var(--dw);visibility:hidden;background:none;will-change:transform}
+.trip .dev img{will-change:transform}
+.trip #inside .dev{background:#0A1020;box-shadow:0 0 0 1px #3A4562,0 60px 140px rgba(0,0,0,.6)}
+.trip .tour .say{top:calc(50% + 26px)}
 .trip .credit{z-index:3;opacity:0}
 .trip .dots{position:absolute;z-index:8;inset-inline-end:clamp(14px,2.2vw,36px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column}
-.dots a{display:block;padding:7px 11px}
-.dots a::before{content:"";display:block;width:3px;height:26px;border-radius:2px;background:#FFFFFF;opacity:.34;transform:scaleY(.66);transition:opacity .25s ease,transform .25s var(--out)}
+.dots a{display:block;padding:5px 11px}
+.dots a::before{content:"";display:block;width:3px;height:20px;border-radius:2px;background:#FFFFFF;opacity:.34;transform:scaleY(.66);transition:opacity .25s ease,transform .25s var(--out)}
 .dots a[aria-current]::before{opacity:1;transform:none}
-.trip .cue{position:absolute;z-index:3;left:50%;bottom:max(24px,env(safe-area-inset-bottom));display:block;width:26px;height:42px;margin-left:-13px;border:1.5px solid rgba(255,255,255,.6);border-radius:14px}
+.trip .cue[hidden]{display:none}
+.trip .cue:not([hidden]){position:absolute;z-index:3;left:50%;bottom:max(24px,env(safe-area-inset-bottom));display:block;width:26px;height:42px;margin-left:-13px;border:1.5px solid rgba(255,255,255,.6);border-radius:14px}
 .cue::after{content:"";position:absolute;left:50%;top:8px;width:3px;height:8px;margin-left:-1.5px;border-radius:2px;background:#FFFFFF;animation:cue 5s 2.2s cubic-bezier(.77,0,.175,1) infinite}
 @keyframes cue{0%{transform:none;opacity:1}18%{transform:translateY(15px);opacity:0}19%{transform:none;opacity:0}30%,100%{transform:none;opacity:1}}
 
 /* the first moment: the headline leads, the buttons follow, the station drifts into its place. Once, and never in the way */
 .first h1{animation:rise .7s var(--out) both}
-.first .row{animation:rise-s .6s .13s var(--out) both}
+.first p{animation:rise-s .6s .08s var(--out) both}
+.first .row{animation:rise-s .6s .16s var(--out) both}
 .first .iss{animation:arrive 2s .1s var(--out) both}
 /* on a weak line a picture comes whole, not strip after strip: the head of the page marks each one that is here */
 .js .iss:not(.here){animation-play-state:paused}
-.js .still img,.js .lbar .emblems img{transition:opacity .3s var(--out)}
-.js .still img:not(.here),.js .lbar .emblems img:not(.here){opacity:0}
+.js .still img,.js .dev img,.js .lbar .emblems img{transition:opacity .3s var(--out)}
+.js .still img:not(.here),.js .dev img:not(.here),.js .lbar .emblems img:not(.here){opacity:0}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}
 @keyframes rise-s{from{opacity:0;transform:translateY(9px)}}
 @keyframes arrive{from{opacity:0;translate:-54px 40px}}
 @keyframes fade{from{opacity:0}}
 .w{display:inline-block;will-change:transform}
 
-/* a tablet held upright: the phone stands in front of a narrower screen */
-@media (max-width:1100px) and (min-width:761px){.phn{height:min(48svh,470px)}}
-@media (max-width:760px){
+/* a tablet held upright: the words above, and the screen under them */
+@media (min-width:761px) and (max-aspect-ratio:1/1){
+  .tour{flex-direction:column;align-items:stretch;gap:30px}
+  .tour .say{width:auto}.dev{width:100%}
+  .trip .tour .say{--c:0%;inset-inline:var(--side);top:max(110px,calc(50vh - 36vw - 90px))}
+  .trip .stage{--dw:calc(100vw - 2*var(--side))}
+  .trip .dev{left:var(--side);top:var(--dt,330px)}
+}
+/* where the last words reach the Earth, they have the same night behind them as the first */
+@media (min-width:761px) and (max-aspect-ratio:1/1),(max-height:480px) and (min-width:561px){
+  .last .say{isolation:isolate}
+  .last .say::before{content:"";position:absolute;z-index:-1;inset:-100vh calc(-1*var(--side)) -100vh -18vw;background:linear-gradient(to left,rgba(2,4,11,.7),rgba(2,4,11,.5) 60%,transparent);pointer-events:none}
+}
+/* a phone held upright. A phone on its side is a low, wide window, and it has the wide page: next */
+@media (max-width:760px) and (min-height:481px),(max-width:560px){
   .lbar{gap:12px;padding-top:max(16px,env(safe-area-inset-top))}
   .lbar .logo-word{height:31px}.lbar .emblems{gap:7px;padding-inline-start:12px}.lbar .emblems img{height:23px}
   .in{min-height:44px;padding:0 15px;font-size:15px}
-  .part{align-items:flex-start;padding-top:104px}.part[data-at="2"]{align-items:flex-end}
+  .part{align-items:flex-start;padding-top:104px}.part[data-at="2"]{align-items:flex-end}.last{min-height:760px;min-height:max(100svh,760px)}
   .say{max-width:none}.say h1{font-size:clamp(34px,10.8vw,42px)}.say h2{font-size:clamp(30px,9.2vw,36px)}
-  .row{gap:18px;margin-top:24px}
-  .iss{width:50vw;left:8vw;top:42svh}
-  .trip .iss{transform:translate(8vw,42svh) rotate(-8deg)}
-  .trip .say{inset-inline:var(--side);top:104px;transform:none}.trip .say.dn{top:auto;bottom:92px}
-  .scr,.trip .scr{display:none}.phn{height:min(62svh,560px)}.campus{align-items:center}.campus .phn{margin:0}
+  .say p,.tour p{margin-top:12px;font-size:17px;line-height:1.5}.tour h2{font-size:clamp(27px,8.2vw,32px)}
+  .row{gap:14px 18px;margin-top:22px}
+  .first .say::before{inset:-104px calc(-1*var(--side)) -90px;background:linear-gradient(rgba(2,4,11,.42) 62%,transparent)}
+  .iss{width:43vw;left:8vw;top:63svh}
+  .trip .iss{transform:translate(8vw,63svh) rotate(-8deg)}
+  .trip .say{--c:0%;inset-inline:var(--side);top:104px}.trip .say.dn{top:auto;bottom:92px}
+  .tour{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:24px;padding-block:52px 0}
+  .tour .say,.trip .tour .say{width:auto;top:auto}.trip .tour .say{top:96px}
+  .dev{align-self:center;width:min(76vw,360px);height:min(112vw,470px);aspect-ratio:auto;border:6px solid #0A0F22;border-bottom:0;border-radius:36px 36px 0 0}
+  .trip .stage{--dw:min(76vw,360px)}
+  .trip .dev{left:calc(50% - var(--dw)/2);top:var(--dt,290px);height:calc(var(--sh) - var(--dt,290px) + 60px)}
   .trip .dots{display:none}
   .credit{left:auto;right:var(--side);bottom:max(20px,env(safe-area-inset-bottom));font-size:12px}
 }
 @media (max-width:374px){.lbar{gap:8px;--side:14px}.lbar .logo-word{height:26px}.lbar .emblems{gap:4px;padding-inline-start:8px}.lbar .emblems img{height:19px}.in{padding:0 12px}}
 @media (max-height:560px) and (min-width:761px){.say h1{font-size:clamp(34px,4vw,50px)}.row{margin-top:22px}}
-@media (prefers-reduced-motion:reduce){.theater,.theater::backdrop{transition:none}.theater{transform:none}.first h1,.first .row,.first .iss{animation:fade .5s ease both}.in:active,.go:active,.film:active{transform:none}[data-signin][aria-busy=true]::after{animation-duration:2.4s}}
+/* a phone on its side: the words fit between the bar and the foot, and the small print stands under them */
+@media (max-height:480px) and (min-width:561px){
+  .say{max-width:62vw}.say h1,.say h2{font-size:34px}.tour h2{font-size:clamp(22px,3.3vw,28px)}
+  .say p,.tour p{margin-top:10px;font-size:clamp(15px,1.9vw,16px);line-height:1.45}
+  .row{gap:18px;margin-top:16px}.go{min-height:48px;font-size:17px}.peek{display:none}
+  .trip .part:not(.tour) .say{top:calc(50% + 26px)}
+  .credit{left:auto;right:var(--side);bottom:10px;display:flex;align-items:center;gap:22px}
+}
+@media (prefers-reduced-motion:reduce){.theater,.theater::backdrop{transition:none}.theater{transform:none}.first h1,.first p,.first .row,.first .iss{animation:fade .5s ease both}.in:active,.go:active,.film:active{transform:none}[data-signin][aria-busy=true]::after{animation-duration:2.4s}}
 
 </style>
 </head>
@@ -226,31 +272,49 @@ a{color:inherit}
 <div class="veil" id="veil" aria-hidden="true"></div>
 
 <section class="part first" data-at="0">
-<picture class="still"><source media="(max-width:760px)" srcset="../assets/entry/open-m.webp"><img src="../assets/entry/open.webp" alt="" fetchpriority="high"></picture>
+<picture class="still"><source media="(max-width:760px) and (min-height:481px),(max-width:560px)" srcset="../assets/entry/open-m.webp"><img src="../assets/entry/open.webp" alt="" fetchpriority="high"></picture>
 <img class="iss" id="iss" src="../assets/entry/iss.webp" alt="" width="760" height="715">
 <div class="say up"><h1>לומדים חלל מכל מקום</h1>
-<div class="row"><a class="go" href="../account/?next=%2F" data-signin data-home="../">כניסה עם Google</a></div></div>
+<p>קורסים דיגיטליים בעברית שמסבירים איך דברים עובדים בחלל: סרטונים קצרים, סימולציות ותרגול של כמה דקות ביום.</p>
+<div class="row"><a class="go" href="../account/?next=%2F" data-signin data-home="../">כניסה עם Google</a><a class="film peek" id="peek" href="#inside"><i></i>מה יש בפנים?</a></div></div>
 </section>
 <section class="part" data-at="1">
-<picture class="still"><source media="(max-width:760px)" srcset="../assets/entry/orbits-m.webp"><img src="../assets/entry/orbits.webp" alt="" loading="lazy" decoding="async"></picture>
-<div class="say up"><h2>בקצב שלך</h2></div>
+<picture class="still"><source media="(max-width:760px) and (min-height:481px),(max-width:560px)" srcset="../assets/entry/orbits-m.webp"><img src="../assets/entry/orbits.webp" alt="" loading="lazy" decoding="async"></picture>
+<div class="say up"><h2>למה לוויין לא נופל?</h2></div>
 </section>
 <section class="part" data-at="2">
-<picture class="still"><source media="(max-width:760px)" srcset="../assets/entry/pass-m.webp"><img src="../assets/entry/pass.webp" alt="" loading="lazy" decoding="async"></picture>
-<div class="say dn"><h2>רואים איך זה עובד</h2></div>
+<picture class="still"><source media="(max-width:760px) and (min-height:481px),(max-width:560px)" srcset="../assets/entry/pass-m.webp"><img src="../assets/entry/pass.webp" alt="" loading="lazy" decoding="async"></picture>
+<div class="say dn"><h2>איך מצלמים את הארץ מהחלל?</h2></div>
 </section>
 <section class="part" data-at="3">
-<picture class="still"><source media="(max-width:760px)" srcset="../assets/entry/downlink-m.webp"><img src="../assets/entry/downlink.webp" alt="" loading="lazy" decoding="async"></picture>
-<div class="say up"><h2>כמה דקות ביום, וזה נשאר</h2></div>
+<picture class="still"><source media="(max-width:760px) and (min-height:481px),(max-width:560px)" srcset="../assets/entry/downlink-m.webp"><img src="../assets/entry/downlink.webp" alt="" loading="lazy" decoding="async"></picture>
+<div class="say up"><h2>ואיך התמונה מגיעה אלינו?</h2></div>
 </section>
-<section class="part campus" data-at="4" aria-label="הקמפוס מבפנים">
-<div class="scr" id="scr"><img src="../assets/entry/screen-lesson.webp?v=1ad679c7" alt="נושא בקמפוס: הסבר לצד הדמיה שמזיזים" width="2000" height="1250" loading="lazy" decoding="async"></div>
-<div class="phn" id="phn"><img src="../assets/entry/phone-streak.webp?v=b3a195c9" alt="סוף התרגול היומי בטלפון" width="780" height="1688" loading="lazy" decoding="async"></div>
+<section class="part tour" id="inside" data-at="4">
+<div class="say up"><h2>התשובה מתחילה בסרטון קצר</h2><p>בכמה דקות מבינים את העיקר. אפשר להסתפק בזה, או להמשיך לעומק.</p></div>
+<div class="dev"><picture><source media="(max-width:760px) and (min-height:481px),(max-width:560px)" srcset="../assets/entry/phone-film.webp?v=12c999b1" width="780" height="1688"><img src="../assets/entry/screen-film.webp?v=76cfdfe9" alt="סרטון שפותח פרק: לוויין מקיף את כדור הארץ, והכתובית מסבירה מה זה מסלול" width="1920" height="1200" loading="lazy" decoding="async"></picture></div>
 </section>
-<section class="part last" id="enter" data-at="5">
-<picture class="still"><source media="(max-width:760px)" srcset="../assets/entry/whole-m.webp"><img src="../assets/entry/whole.webp" alt="" loading="lazy" decoding="async"></picture>
+<section class="part tour" data-at="5">
+<div class="say up"><h2>קודם מנחשים, אחר כך מבינים</h2><p>רעיון חדש נפתח בשאלה, וההסבר מגיע מיד אחרי הניחוש.</p></div>
+<div class="dev"><picture><source media="(max-width:760px) and (min-height:481px),(max-width:560px)" srcset="../assets/entry/phone-ask.webp?v=090f961e" width="780" height="1688"><img src="../assets/entry/screen-ask.webp?v=4ee828a7" alt="שאלה שפותחת נושא: מה יקרה לכדור שתותח יורה מהר גבוה, ושלוש תשובות לבחירה" width="1920" height="1200" loading="lazy" decoding="async"></picture></div>
+</section>
+<section class="part tour" data-at="6">
+<div class="say up"><h2>רואים איך זה עובד</h2><p>לצד ההסבר יש סימולציה. משנים מהירות, גובה או זווית, ורואים מיד מה קורה.</p></div>
+<div class="dev"><picture><source media="(max-width:760px) and (min-height:481px),(max-width:560px)" srcset="../assets/entry/phone-see.webp?v=d5a2defa" width="780" height="1688"><img src="../assets/entry/screen-see.webp?v=9a9e9189" alt="התשובה לצד סימולציה: כדור שנורה במהירות 7.66 קילומטר בשנייה מקיף את כדור הארץ" width="1920" height="1200" loading="lazy" decoding="async"></picture></div>
+</section>
+<section class="part tour" data-at="7">
+<div class="say up"><h2>כמה דקות ביום, וזה נשאר</h2><p>התרגול היומי שואל על מה שכבר למדת, רגע לפני ששוכחים.</p></div>
+<div class="dev"><picture><source media="(max-width:760px) and (min-height:481px),(max-width:560px)" srcset="../assets/entry/phone-day.webp?v=67c63fc0" width="780" height="1688"><img src="../assets/entry/screen-day.webp?v=0a3afe7e" alt="סוף התרגול היומי: ירח מלא, ורצף של ארבעה ימים" width="1920" height="1200" loading="lazy" decoding="async"></picture></div>
+</section>
+<section class="part tour" data-at="8">
+<div class="say up"><h2>כל פרק הוא כוכב</h2><p>הוא גדל ככל שלומדים, ומתעמעם כשכדאי לחזור אליו. כך רואים מיד איפה עומדים.</p></div>
+<div class="dev"><picture><source media="(max-width:760px) and (min-height:481px),(max-width:560px)" srcset="../assets/entry/phone-me.webp?v=a03c9ffb" width="780" height="1688"><img src="../assets/entry/screen-me.webp?v=747c72bb" alt="ההתקדמות שלי: קבוצת כוכבים שכל כוכב בה הוא פרק" width="1920" height="1200" loading="lazy" decoding="async"></picture></div>
+</section>
+<section class="part last" id="enter" data-at="9">
+<picture class="still"><source media="(max-width:760px) and (min-height:481px),(max-width:560px)" srcset="../assets/entry/whole-m.webp"><img src="../assets/entry/whole.webp" alt="" loading="lazy" decoding="async"></picture>
 <div class="say up"><h2>אפשר להתחיל עכשיו</h2>
-<div class="row"><a class="go" href="../account/?next=%2F" data-signin data-home="../">כניסה עם Google</a><small>כל התוכן בלתי מסווג.</small></div></div>
+<p>לומדים בקצב שלך, וממשיכים מאותו מקום בכל מכשיר.<br>כל התוכן בלתי מסווג.</p>
+<div class="row"><a class="go" href="../account/?next=%2F" data-signin data-home="../">כניסה עם Google</a></div></div>
 <small class="credit" id="credit"><span class="legal"><a href="../privacy/">מדיניות פרטיות</a><a href="../terms/">תנאי שימוש</a></span>צילומים: NASA. עננים: Solar System Scope, CC BY 4.0</small>
 </section>
 
@@ -462,9 +526,10 @@ void main(){
 };
 
 /* The scroll of the entry page (campus/landing.html). The page is one screen that stays in place; how far it was scrolled is
-   a moment `p` on one way: 0 opening, 1 orbits, 2 a satellite photographs Israel, 3 the picture comes down, 4 the campus,
-   5 the whole Earth and the way in. frame(p, t) draws a moment, so any of them can be held for a picture or a test:
-   LandingTrip.hold(p, t). Nothing here is needed to read the page or to sign in. */
+   a moment `p` on one way: 0 opening, 1 orbits, 2 a satellite photographs Israel, 3 the picture comes down, 4 to 8 the campus from
+   inside, a screen to a moment (film, question, simulation, daily practice, my progress), 9 the whole Earth and the way in.
+   frame(p, t) draws a moment, so any of them can be held for a picture or a test: LandingTrip.hold(p, t). Nothing here is needed to
+   read the page or to sign in. */
 (function () {
   'use strict';
   var root = document.documentElement; if (!root.classList.contains('trip')) return;
@@ -476,17 +541,21 @@ void main(){
   if (!S) return still();
   $('gl').addEventListener('webglcontextlost', function () { over = true; still(); });
   var trip = $('main'), stage = $('stage'), DIR = $('iss').getAttribute('src').replace(/iss\.webp.*$/, 'globe/'), W, H, small, over = false;
+  var UPRIGHT = matchMedia('(max-width:760px) and (min-height:481px),(max-width:560px)');      /* the phone's page of landing.css and landing.html, word for word */
+  var IN = 4, OUT = 8, END = 9;      /* the first and the last screen of the campus, and the way in */
   /* the length of every leg, in screens */
-  var LEG = [1, 1.15, 0.95, 1.05, 1.4], SUM = LEG.reduce(function (a, b) { return a + b; }, 0);
+  var LEG = [0.9, 0.9, 0.85, 1.05, 0.62, 0.62, 0.62, 0.62, 1.15], SUM = LEG.reduce(function (a, b) { return a + b; }, 0);
   trip.style.height = (SUM + 1) * 100 + 'svh';
   var HOME = [34.9, 31.7];
+  /* behind the screens of the campus: the lights of the region at night, and the camera goes on very slowly over them */
+  function inside(k) { return { lon: 34.6 - k * 0.55, lat: 31 + k * 0.4, d: 1.3 + k * 0.02, pitch: 0, roll: 0, sx: 0, sy: 0, fov: 42, sunLon: -84, sunLat: 6, cl: 0.3, ex: 0.95, st: 0.8, orb: 0, sw: 0, link: 0, m: {} }; }
   /* where the camera stands at every moment; m = what differs on a phone */
   var K = [
     { lon: 27, lat: 9, d: 1.46, pitch: 33, roll: 0, sx: 0, sy: -0.1, fov: 38, sunLon: -62, sunLat: 14, cl: 0.75, ex: 1.35, st: 0.8, orb: 0, sw: 0, link: 0, m: { d: 1.62, pitch: 24, sy: -0.42, lon: 31 } },
     { lon: 42, lat: 24, d: 21.5, pitch: 0, roll: -12, sx: -0.3, sy: -0.03, fov: 38, sunLon: 8, sunLat: 16, cl: 0.9, ex: 1.4, st: 1, orb: 1, sw: 0, link: 0, m: { d: 58, sx: 0, sy: -0.2 } },
     { lon: 35.5, lat: 31, d: 1.5, pitch: 0, roll: 0, sx: -0.3, sy: 0.02, fov: 38, sunLon: 12, sunLat: 18, cl: 0.42, ex: 1.3, st: 1, orb: 0, sw: 1, link: 0, m: { lon: 34.5, lat: 31.5, d: 1.7, sx: 0, sy: 0.16 } },
     { lon: 31, lat: 13.5, d: 1.32, pitch: 45, roll: 0, sx: -0.34, sy: -0.24, fov: 42, sunLon: -68, sunLat: 12, cl: 0.45, ex: 1.45, st: 0.9, orb: 0, sw: 0, link: 1, m: { lon: 36.5, lat: 14, d: 1.36, pitch: 38, sx: 0, sy: -0.4 } },
-    { lon: 34.6, lat: 31, d: 1.3, pitch: 0, roll: 0, sx: 0, sy: 0, fov: 42, sunLon: -84, sunLat: 6, cl: 0.3, ex: 0.95, st: 0.8, orb: 0, sw: 0, link: 0, m: {} },
+    inside(0), inside(1), inside(2), inside(3), inside(4),
     { lon: 30, lat: 17, d: 4.1, pitch: 0, roll: 0, sx: -0.34, sy: 0, fov: 38, sunLon: 2, sunLat: 14, cl: 0.85, ex: 1.35, st: 1, orb: 0, sw: 0, link: 0, m: { d: 6.4, sx: 0, sy: -0.3 } }
   ];
   var KEYS = ['lon', 'lat', 'pitch', 'roll', 'sx', 'sy', 'fov', 'sunLon', 'sunLat', 'cl', 'ex', 'st', 'orb', 'sw', 'link'];
@@ -495,7 +564,8 @@ void main(){
   function ease(v) { v = clamp(v, 0, 1); return v * v * v * (v * (v * 6 - 15) + 10); }
   function key(i) { var k = K[Math.min(i, K.length - 1)], o = {}; Object.keys(k).forEach(function (n) { if (n !== 'm') o[n] = small && n in k.m ? k.m[n] : k[n]; }); return o; }
   function at(p) {
-    var i = Math.min(Math.floor(p), K.length - 1), a = key(i), b = key(i + 1), f = ease(i === 3 ? (p - 3.08) / 0.72 : i === 4 ? (p - 4.42) / 0.56 : p - i), o = {};
+    var i = Math.min(Math.floor(p), K.length - 1), a = key(i), b = key(i + 1), f = p - i, o = {};
+    f = i === IN - 1 ? ease((f - 0.08) / 0.72) : i === OUT ? ease((f - 0.42) / 0.56) : i < IN ? ease(f) : f;
     KEYS.forEach(function (n) { o[n] = a[n] + (b[n] - a[n]) * f; });
     o.d = 1 + Math.exp(Math.log(a.d - 1) + (Math.log(b.d - 1) - Math.log(a.d - 1)) * f);
     return o;
@@ -550,7 +620,8 @@ void main(){
 
   /* a headline arrives word after word, a little behind each other, as far as the scroll takes it */
   function split(e) { var h = e.querySelector('h2'); if (!h) return []; var w = h.textContent.split(' '); h.textContent = ''; return w.map(function (s, i) { var q = document.createElement('span'); q.className = 'w'; q.textContent = s; if (i) h.appendChild(document.createTextNode(' ')); return h.appendChild(q); }); }
-  var says = [].slice.call(document.querySelectorAll('.say')).map(function (e) { return { e: e, w: split(e), at: +e.closest('.part').getAttribute('data-at') }; });
+  var says = [].slice.call(document.querySelectorAll('.say')).map(function (e) { return { e: e, w: split(e), p: e.querySelector('p'), at: +e.closest('.part').getAttribute('data-at') }; });
+  var devs = [].slice.call(document.querySelectorAll('.dev')).map(function (e) { return { e: e, i: e.querySelector('img') }; }), dev = { x: 0, y: 0 }, issY = 0;
   /* a picture that is not on the screen right now is not there at all */
   function put(el, o, tr) { el.style.visibility = o > 0.004 ? 'visible' : 'hidden'; el.style.opacity = o; el.style.transform = tr; }
 
@@ -566,38 +637,59 @@ void main(){
     var pa = ss(1.62, 1.85, p) * (1 - ss(2.4, 2.65, p)); if (pa > 0) pass(pa);
     var la = ss(2.6, 2.9, p) * (1 - ss(3.6, 3.8, p)); if (la > 0) link(la, t, clamp(p - 2.6, 0, 1.2));
     says.forEach(function (o1) {
-      var e = o1.e, c = o1.at, d = p - c, o = c === 0 ? 1 - ss(0.1, 0.42, p) : c === 5 ? ss(-0.2, -0.04, d) : ss(-0.42, -0.14, d) * (1 - ss(0.16, 0.42, d)), y = small ? -d * 40 : -d * 90;
-      e.style.opacity = o; e.style.pointerEvents = o > 0.5 ? '' : 'none'; e.style.transform = small ? 'translateY(' + y + 'px)' : 'translateY(calc(-50% + ' + y + 'px))';
-      if (o > 0) o1.w.forEach(function (q, i) { var late = 0.1 * i / (i + 2); q.style.transform = 'translateY(' + (1 - ss((c === 5 ? -0.24 : -0.4) + late, (c === 5 ? -0.06 : -0.1) + late, d)) * 0.7 + 'em)'; });
+      /* the words of one screen of the campus leave just before those of the next one come */
+      var e = o1.e, c = o1.at, d = p - c, tour = c >= IN && c <= OUT, y = small ? -d * (tour ? 26 : 40) : -d * 90;
+      var o = c === 0 ? 1 - ss(0.1, 0.42, p) : c === END ? ss(-0.2, -0.04, d) : ss(tour ? -0.47 : -0.42, tour ? -0.2 : -0.14, d) * (1 - ss(tour ? 0.22 : 0.16, tour ? 0.47 : 0.42, d));
+      e.style.opacity = o; e.style.pointerEvents = o > 0.5 ? '' : 'none'; e.style.transform = 'translateY(calc(var(--c) + ' + y + 'px))';
+      if (!(o > 0) || !c) return;
+      function rise(late) { return (1 - ss((c === END ? -0.24 : tour ? -0.46 : -0.4) + late, (c === END ? -0.06 : tour ? -0.18 : -0.1) + late, d)) * (small && tour ? 0.45 : 0.7); }
+      o1.w.forEach(function (q, i) { q.style.transform = 'translateY(' + rise(0.1 * i / (i + 2)) + 'em)'; });
+      if (o1.p) o1.p.style.transform = 'translateY(' + rise(0.08) * o1.f + 'px)';
     });
     var io = 1 - ss(0.2, 0.6, p), a = ease(p / 0.7);
-    put($('iss'), io, 'translate(' + (small ? W * 0.08 - a * W * 0.7 : W * 0.13 - a * W * 0.42 + Math.sin(t * 0.21) * 5 + mx * 16) + 'px,' + (small ? H * 0.42 - a * H * 0.3 : H * 0.17 + Math.cos(t * 0.17) * 6 + my * 11 - a * H * 0.5) + 'px) rotate(' + (-8 + a * 26 + Math.sin(t * 0.13) * 0.8) + 'deg) scale(' + (1 + a * 1.1) + ')');
-    $('veil').style.opacity = ss(3.55, 4, p) * (1 - ss(4.5, 4.86, p)) * 0.66;
+    put($('iss'), io, 'translate(' + (small ? W * 0.08 - a * W * 0.7 : W * 0.13 - a * W * 0.42 + Math.sin(t * 0.21) * 5 + mx * 16) + 'px,' + (small ? issY - a * H * 0.3 : H * 0.17 + Math.cos(t * 0.17) * 6 + my * 11 - a * H * 0.5) + 'px) rotate(' + (-8 + a * 26 + Math.sin(t * 0.13) * 0.8) + 'deg) scale(' + (1 + a * 1.1) + ')');
+    $('veil').style.opacity = ss(IN - 0.45, IN, p) * (1 - ss(OUT + 0.5, OUT + 0.86, p)) * 0.7;
     $('cue').style.opacity = 1 - ss(0.02, 0.2, p);
-    $('credit').style.opacity = ss(4.8, 5, p);
-    /* the picture that came down opens into the campus, and goes back to where it came from */
-    var B = S.project(S.ll(HOME[0], HOME[1])) || { x: W / 2, y: H / 2 }, e = ease((p - 3.52) / 0.46) * (1 - ease((p - 4.46) / 0.42)), sc = 0.02 + 0.98 * e, dx = (B.x - W / 2) * (1 - e), dy = (B.y - H / 2) * (1 - e) + (small ? 0 : 34);
-    var there = ss(3.52, 3.58, p) * (1 - ss(4.82, 4.88, p)), shift = ss(4.02, 4.22, p) * (1 - ss(4.42, 4.6, p));
-    if (!small) {
-      put($('scr'), there, 'translate(-50%,-50%) translate(' + (dx + shift * W * 0.05 + mx * 5 * e) + 'px,' + dy + 'px) perspective(1500px) rotateX(' + (1 - e) * 62 + 'deg) scale(' + sc + ')');
-      put($('phn'), shift, 'translate(-50%,-50%) translate(' + (-W * 0.335 + mx * 14) + 'px,' + ((1 - shift) * H * 0.5 + 60) + 'px)');
-    } else {
-      put($('phn'), there, 'translate(-50%,-50%) translate(' + dx + 'px,' + (dy + 34) + 'px) perspective(1200px) rotateX(' + (1 - e) * 62 + 'deg) scale(' + sc + ')');
-    }
-    var n = clamp(Math.round(p + (p > 4 ? -0.18 : 0)), 0, 5); if (n !== dotsAt) { dotsAt = n;[].forEach.call($('dots').children, function (l, i) { if (i === n) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current'); }); }
+    $('credit').style.opacity = ss(END - 0.2, END, p);
+    /* the picture that came down opens into the campus, one screen follows the other in the same place, as when a page is scrolled,
+       and at the end it goes back to where it came from */
+    var B = S.project(S.ll(HOME[0], HOME[1])) || { x: W / 2, y: H / 2 }, e = ease((p - IN + 0.48) / 0.46) * (1 - ease((p - OUT - 0.46) / 0.42)), there = ss(IN - 0.48, IN - 0.42, p) * (1 - ss(OUT + 0.82, OUT + 0.88, p));
+    var tr = 'translate(' + ((B.x - dev.x) * (1 - e) + mx * 5 * e) + 'px,' + ((B.y - dev.y) * (1 - e) + my * 3 * e) + 'px) perspective(1500px) rotateX(' + (1 - e) * 62 + 'deg) scale(' + (0.02 + 0.98 * e) + ')';
+    var q = clamp(p, IN, OUT), i = Math.floor(q), roll = i - IN + ease((q - i - 0.2) / 0.6);
+    devs.forEach(function (d, k) { var off = k - roll, on = Math.abs(off) < 1; put(d.e, k && !on ? 0 : there, tr); if (on) d.i.style.transform = 'translateY(' + off * 100 + '%)'; d.i.style.visibility = on ? '' : 'hidden'; });
+    var n = clamp(Math.round(p - (p > OUT ? 0.18 : 0)), 0, END); if (n !== dotsAt) { dotsAt = n;[].forEach.call($('dots').children, function (l, i) { if (i === n) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current'); }); }
   }
-  var dotsAt = -1, NAMES = ['פתיחה', 'בקצב שלך', 'רואים איך זה עובד', 'כמה דקות ביום', 'הקמפוס', 'כניסה'];
+  var dotsAt = -1, NAMES = ['פתיחה', 'מסלולים', 'צילום מהחלל', 'תחנת קרקע', 'סרטון', 'שאלה', 'סימולציה', 'תרגול יומי', 'ההתקדמות שלי', 'כניסה'];
   function yOf(p) { var i = Math.min(Math.floor(p), LEG.length - 1), y = 0; for (var k = 0; k < i; k++) y += LEG[k]; return (y + (p - i) * LEG[i]) * H; }
   function pOf(y) { y /= H; for (var i = 0; i < LEG.length; i++) { if (y <= LEG[i] || i === LEG.length - 1) return i + clamp(y / LEG[i], 0, 1); y -= LEG[i]; } return LEG.length; }
-  function go(i, how) { scrollTo({ top: Math.ceil(yOf(i === 4 ? 4.02 : i)), behavior: how || 'smooth' }); }
-  NAMES.forEach(function (n, i) { var l = document.createElement('a'); l.href = '#' + (i === 5 ? 'enter' : 'main'); l.setAttribute('aria-label', n); l.title = n; l.addEventListener('click', function (e) { e.preventDefault(); go(i); }); $('dots').appendChild(l); });
+  function go(i, how) { scrollTo({ top: Math.ceil(yOf(i === IN ? IN + 0.02 : i)), behavior: how || 'smooth' }); }
+  NAMES.forEach(function (n, i) { var l = document.createElement('a'); l.href = '#' + (i === END ? 'enter' : i >= IN ? 'inside' : 'main'); l.setAttribute('aria-label', n); l.title = n; l.addEventListener('click', function (e) { e.preventDefault(); go(i); }); $('dots').appendChild(l); });
   /* a browser that doesn't know `overflow: clip` can still scroll inside the picture: back at once, and never at a press, or the button jumps away from under the finger */
   stage.addEventListener('scroll', function () { stage.scrollTop = 0; });
   /* the keyboard, and a link to #enter, reach a part that is not on the screen: the page goes to its moment */
   stage.addEventListener('focusin', function (e) { var q = e.target.closest('.part'); if (q && Math.abs(cur - q.getAttribute('data-at')) > 0.4) go(+q.getAttribute('data-at'), 'instant'); });
-  document.querySelector('.skip').addEventListener('click', function (e) { e.preventDefault(); go(5, 'instant'); cur = 5; frame(5, t0); document.querySelector('.last .go').focus({ preventScroll: true }); });
+  document.querySelector('.skip').addEventListener('click', function (e) { e.preventDefault(); go(END, 'instant'); cur = END; frame(END, t0); document.querySelector('.last .go').focus({ preventScroll: true }); });
 
-  function size() { W = stage.clientWidth; H = stage.clientHeight; small = W < 760; S.size(W, H, Math.min(devicePixelRatio || 1, small ? 1.6 : 1.5) * Q); }
+  if ($('peek')) $('peek').addEventListener('click', function (e) { e.preventDefault(); go(IN); });
+
+  function size() {
+    W = stage.clientWidth; H = stage.clientHeight; small = UPRIGHT.matches;
+    function foot(o) { return o.e.offsetTop + o.e.offsetHeight; }
+    /* where the words stand above the screen of the campus, it begins under the longest of them */
+    var tall = 0; says.forEach(function (o) { var h = o.e.querySelector('h2'); o.f = h ? parseFloat(getComputedStyle(h).fontSize) : 0; if (o.at >= IN && o.at <= OUT) tall = Math.max(tall, foot(o)); });
+    stage.style.setProperty('--dt', tall + 24 + 'px');
+    var d = devs[0].e; dev = { x: d.offsetLeft + d.offsetWidth / 2, y: d.offsetTop + d.offsetHeight / 2 };
+    /* on a phone the station floats between the first words and the foot of the window, and the whole Earth of the end between the last
+       words and the small print. The arrow of the link under the first words says there what the mouse at the foot says */
+    $('cue').hidden = small && !!$('peek');
+    issY = Math.max(foot(says[0]) + 4, (foot(says[0]) + H - ($('cue').hidden ? 16 : 70) - $('iss').offsetHeight) / 2);
+    if (small) {
+      K[3].m.sy = -0.4 - Math.max(0, foot(says[3]) + 24 - 0.25 * H) / (H / 2);        /* and the satellite sends from under the question, not from behind it */
+      var top = foot(says[says.length - 1]) + 14, room = Math.max(120, H - 88 - top), r = Math.min(room / 2, 0.23 * H), k = K[END];
+      k.m.d = 1 / Math.sin(Math.atan(r / (H / 2) * Math.tan(k.fov / 2 * D))); k.m.sy = 1 - (top + room / 2) / (H / 2);
+    }
+    S.size(W, H, Math.min(devicePixelRatio || 1, small ? 1.6 : 1.5) * Q);
+  }
   var Q = 1, cur = 0, last = 0, t0 = 0, slow = 0, ready = false, manual = false, mx = 0, my = 0, tx = 0, ty = 0;
   addEventListener('resize', function () { size(); });
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -615,14 +707,15 @@ void main(){
     t0 += dt; frame(cur, t0);
   }
   size();
-  if (location.hash === '#enter') { go(5, 'instant'); cur = 5; }
-  var m = W < 760 ? '-m' : '';
+  if (location.hash === '#enter') { go(END, 'instant'); cur = END; }
+  if (location.hash === '#inside') { go(IN, 'instant'); cur = IN; }
+  var m = small ? '-m' : '';
   var ok = Promise.all([S.tex(0, 'day', DIR + 'day' + m + '.webp', 1), S.tex(1, 'cloud', DIR + 'cloud.webp', 1), S.tex(2, 'lights', DIR + 'lights' + m + '.webp', 1), S.tex(3, 'water', DIR + 'water.webp', 1),
     S.tex(4, 'lv', DIR + 'levant' + m + '.webp'), S.tex(5, 'lvl', DIR + 'levant-lights.webp'), document.fonts ? document.fonts.load('600 20px Rubik', 'אב') : 0]);
   ok.then(function () {
     ready = true; stage.classList.add('on'); size();
     /* the screens are made ready now, so that none of them comes up empty when its moment arrives */
-    [].forEach.call(document.querySelectorAll('.scr img,.phn img'), function (i) { i.loading = 'eager'; if (i.decode) i.decode().catch(function () { /* it is drawn when it comes */ }); });
+    [].forEach.call(document.querySelectorAll('.dev img'), function (i) { i.loading = 'eager'; if (i.decode) i.decode().catch(function () { /* it is drawn when it comes */ }); });
   }, function () { over = true; still(); });
   window.LandingTrip = { ok: ok, y: yOf, at: function () { return cur; }, hold: function (p, t) { manual = true; mx = my = 0; size(); frame(p, t || 3); } };
   requestAnimationFrame(loop);
