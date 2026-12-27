@@ -883,7 +883,7 @@
    "en": "Specific impulse (Isp)",
    "type": "formula",
    "anchor": "t2-s2",
-   "short": "מדד החיסכון של מנוע: מהירות הפליטה חלקי g0, בשניות. כמה שניות קילוגרם דלק יכול להחזיק את משקלו.",
+   "short": "מדד החיסכון של מנוע: מהירות הפליטה חלקי 9.81, בשניות. כמה שניות קילוגרם דלק יכול להחזיק את משקלו.",
    "long": "המדד המקובל לחיסכון של מנוע: מהירות הפליטה האפקטיבית חלקי תאוצת הכובד התקנית. היחידה היא שנייה, והפירוש: כמה שניות קילוגרם אחד של דלק יכול לדחוף בכוח השווה למשקלו. גז קר כ-70, הידרזין כ-225, מימן וחמצן כ-450, מנוע יוני כ-3,000.",
    "related": [
     "eff-exhaust",
@@ -902,15 +902,16 @@
   {
    "id": "g0",
    "he": "תאוצת הכובד התקנית",
-   "en": "Standard gravity (g0)",
+   "en": "Standard gravity",
    "type": "term",
    "anchor": "t2-s2",
    "short": "מספר קבוע, 9.81 מטר לשנייה בריבוע, שמשמש להמרה בין מהירות פליטה לדחף סגולי. זו מוסכמה ולא הכבידה במקום שבו המנוע נמצא.",
-   "long": "הערך המוסכם של תאוצת הנפילה ליד פני כדור הארץ, 9.81 מטר לשנייה בריבוע. בהנעה הוא משמש רק כמקדם המרה: מכפילים דחף סגולי בשניות ב-g0 ומקבלים מהירות פליטה. הוא לא משתנה כשהמנוע נמצא במסלול או ליד הירח.",
+   "long": "הערך המוסכם של תאוצת הנפילה ליד פני כדור הארץ, 9.81 מטר לשנייה בריבוע. בהנעה הוא משמש רק כמקדם המרה: מכפילים בו דחף סגולי בשניות ומקבלים מהירות פליטה. הוא לא משתנה כשהמנוע נמצא במסלול או ליד הירח.",
    "related": [
     "isp",
     "tw-ratio"
-   ]
+   ],
+   "viz": "g-g0"
   },
   {
    "id": "eff-exhaust",
@@ -983,7 +984,7 @@
     "<i>v<sub>e</sub></i> = מהירות הפליטה (מ/ש)",
     "<i>F</i> = הדחף (N)"
    ],
-   "viz": "g-isp"
+   "viz": "g-jet-power"
   },
   {
    "id": "oxidizer",
@@ -1013,7 +1014,7 @@
     "reaction-mass",
     "mass-flow"
    ],
-   "viz": "g-chamber"
+   "viz": "g-liquid"
   },
   {
    "id": "chamber",
@@ -1259,7 +1260,7 @@
     "divergence-factor",
     "nozzle"
    ],
-   "viz": "g-divergence"
+   "viz": "g-bell"
   },
   {
    "id": "regen-cooling",
@@ -1391,7 +1392,7 @@
     "rocket-eq",
     "dry-mass"
    ],
-   "viz": "g-rocket-eq"
+   "viz": "g-list"
   },
   {
    "id": "stage",
@@ -1450,7 +1451,7 @@
     "expansion-ratio",
     "under-expanded"
    ],
-   "viz": "g-staging"
+   "viz": "g-upper"
   },
   {
    "id": "gravity-loss",
@@ -1646,7 +1647,7 @@
     "tvc",
     "gimbal"
    ],
-   "viz": "g-gimbal"
+   "viz": "g-guidance"
   },
   {
    "id": "imu",
@@ -1659,7 +1660,8 @@
    "related": [
     "guidance",
     "tvc"
-   ]
+   ],
+   "viz": "g-imu"
   },
   {
    "id": "energy-source",
@@ -1675,7 +1677,7 @@
     "ntr",
     "jet-power"
    ],
-   "viz": "g-isp"
+   "viz": "g-energy"
   },
   {
    "id": "reaction-mass",
@@ -1749,7 +1751,7 @@
     "liquid-engine",
     "chamber-pressure"
    ],
-   "viz": "g-liquid"
+   "viz": "g-turbopump"
   },
   {
    "id": "cryogenic",
@@ -1763,7 +1765,7 @@
     "liquid-engine",
     "oxidizer"
    ],
-   "viz": "g-liquid"
+   "viz": "g-cold"
   },
   {
    "id": "hybrid",
@@ -1778,7 +1780,7 @@
     "liquid-engine",
     "oxidizer"
    ],
-   "viz": "g-grain"
+   "viz": "g-hybrid"
   },
   {
    "id": "monoprop",
@@ -1820,7 +1822,7 @@
     "monoprop",
     "catalyst"
    ],
-   "viz": "g-mono"
+   "viz": "g-green"
   },
   {
    "id": "hypergolic",
@@ -1893,7 +1895,7 @@
     "arcjet",
     "electric-prop"
    ],
-   "viz": "g-ion"
+   "viz": "g-heater"
   },
   {
    "id": "arcjet",
@@ -1907,7 +1909,7 @@
     "resistojet",
     "electric-prop"
    ],
-   "viz": "g-ion"
+   "viz": "g-arc"
   },
   {
    "id": "ion-thruster",
@@ -1951,7 +1953,7 @@
     "energy-source",
     "isp"
    ],
-   "viz": "g-molar"
+   "viz": "g-ntr"
   },
   {
    "id": "solar-sail",
