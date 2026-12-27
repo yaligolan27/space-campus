@@ -2324,6 +2324,22 @@ if (on('7b', 'the launchers of the daily practice')) {
     check(width + 'x' + height + (scheme ? ', light' : '') + ', model ' + m + ': the place of the part of today is seen whole, and the screen does not scroll', b.t >= 0 && b.b <= b.say + 3 && b.more <= 0, J(b)); await v.ctx.close();
   }));
 
+  /* and over a question it gives its room to the answers, as much as they need, so that the last one is not cut; 44 is the least of it. The questions after a long
+     one begin where it did, and a bar of the browser that goes away while the answer is read moves nothing */
+  await Promise.all([[390, 664], [390, 664, 'light'], [360, 640]].map(async ([width, height, scheme]) => {
+    const v = await go('#/practice/go', NOW, back(1, 3), 'due', 12, { width, height, store: scheme ? { 'campus:look': J({ m: 'light' }) } : {} }), p = v.page, bad = [], was = { strip: 1e3, at: 1e3 }; let least = 1e3;
+    await p.waitForSelector('.q-t', { timeout: 8000 }).catch(() => {});
+    for (let k = 1; k <= 12; k++) {
+      const m = await p.evaluate(() => { const b = (q) => [...document.querySelectorAll(q)].pop().getBoundingClientRect(); return { over: Math.round(b('.opt,.numin').bottom - b('.pfoot').top), strip: Math.round(b('.trip').height), at: Math.round(b('.kick').top) }; });
+      if (m.over > 1 && m.strip > 44) bad.push('question ' + k + ' is cut: ' + J(m)); else if (k > 1 && m.strip < was.strip && m.strip > 44 && m.over < -2) bad.push('question ' + k + ' took more than it needs: ' + J(m)); else if (m.at > was.at) bad.push('question ' + k + ' begins lower: ' + J([was, m]));
+      Object.assign(was, m); least = Math.min(least, m.strip);
+      await answer(p, ASKED, 'right');
+      if (k < 3) { const r = await p.evaluate(() => { const h = () => document.querySelector('.trip').offsetHeight, a = h(); window.dispatchEvent(new Event('resize')); return [a, h()]; }); if (r[0] !== r[1]) bad.push('question ' + k + ', answered, moved with the window: ' + J(r)); }
+      await next(p);
+    }
+    check(width + 'x' + height + (scheme ? ', light' : '') + ': all the answers of a question are seen at once, under what is left of the launcher', !bad.length && least < 120 && !v.errors.length, J([least, bad, v.errors])); await v.ctx.close();
+  }));
+
   /* a round with motion: the part comes down with every answer, docks at the end while the words make place, and the number changes there */
   const MOVES = { motion: 'no-preference' }, played = (p) => p.evaluate(() => { const v = document.querySelector('#bg .df video.on'), P = document.querySelector('.player,.plc'); return v ? { t: v.currentTime, film: v.closest('.df').classList.contains('film'), hush: P.classList.contains('hush'), end: !!document.querySelector('.done-s') } : null; });
   const starts = async (p, ms = 6000) => { for (let k = 0; k < ms / 40; k++) { const x = await played(p); if (x && x.film && x.t > 0) return x; await p.waitForTimeout(40); } return null; };

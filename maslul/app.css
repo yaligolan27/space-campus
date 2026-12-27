@@ -1000,7 +1000,7 @@ body:has(.hush) :is(#bar,.tabbar){opacity:.35}
   .rate{width:100%}
   .rate .btn{flex:1;min-width:0;padding:0 8px}
   .trip{position:relative;inset:auto;flex:none;width:100%;height:clamp(150px,27svh,250px)}
-  .player .trip{height:clamp(104px,min(27svh,90svh - 470px),250px)}      /* on a small phone the answers need the room */
+  .player .trip{height:var(--strip,clamp(104px,min(27svh,90svh - 470px),250px))}      /* on a small phone the answers need the room. --strip: long ones need more of it (spare() in app.js) */
   .plc{padding:0 0 24px}
   .plc .trip{margin-top:-8px}
   /* the words of the daily practice stand at the foot, on a ground of their own, and what is over them shows its film */

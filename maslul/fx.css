@@ -176,7 +176,7 @@
    the way (--wx, --wy, --wr and --lb in light.css). The sky of "my progress" is the same window, so it begins where the photograph
    stood (skyGoes() in app.js), and on its way out it goes along (.sky-was) */
 .fx-on:not(.fx-key)[data-theme="light"] :is(#bg,.les-scene,body>.beyond){--go:var(--t-scene) var(--ease-in-out);--go-f:var(--t-move) var(--ease-out);--glide:--wx var(--go),--wy var(--go),--wr var(--go),--lr var(--go),--pt var(--go),--lb var(--go-f),--lw var(--go-f);transition:var(--glide),transform var(--go),visibility var(--t-scene),opacity var(--t-scene) var(--ease-out)}
-.fx-on:not(.fx-key)[data-theme="light"]:has(.les) :is(#bg,.les-scene,body>.beyond),.fx-on:not(.fx-key)[data-theme="light"] #bg.film{--go-f:var(--go)}
+.fx-on:not(.fx-key)[data-theme="light"]:has(.les) :is(#bg,.les-scene,body>.beyond),.fx-on:not(.fx-key)[data-theme="light"] #bg.film:not(.list){--go-f:var(--go)}      /* a launcher that fills the screen opens slowly; before a question (.list) the foot of the window is out of the way as soon as the words are there */
 .fx-on:not(.fx-key)[data-theme="light"] #bg[data-fresh]{transition:none}
 .fx-on:not(.fx-key)[data-theme="light"] #bg[data-now]{transition:var(--glide)}      /* another photograph takes the place of the one that had closed into its window (lid()) */
 .fx-on[data-theme="light"] .les:not(.over) .les-scene{transition:var(--glide,opacity 0s),background-color var(--t-scene) var(--ease-out)}
