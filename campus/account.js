@@ -116,19 +116,27 @@
     return A.me(force).then(function (m) { ME = m; draw(); }, function (e) { drawError(e); });
   }
   function took(m) { ME = A.took(m, ME && ME.email); draw(); }
-  /* Someone who asked to join the in-person course often stays here until the staff answer. The page asks now and then, and is
-     drawn again only when the answer came, never over a form that is open. */
+  /* Whoever waits for an answer often stays here until it comes: the staff's, to a request to join the in-person course, or an
+     admin's, to the account itself when the registration is by approval. The page asks now and then, and at once when it is looked
+     at again, and is drawn again only when the answer came, never over a form that is open or under someone who is writing. */
   var WAIT = 0;
-  function answers(m) { return JSON.stringify(((m && m.enrollments) || []).map(function (e) { return [e.id, e.status, e.commander]; })); }
+  function answers(m) { return JSON.stringify([m.profile.status, m.registration_mode, (m.enrollments || []).map(function (e) { return [e.id, e.status, e.commander]; })]); }
   function waitAnswer() {
-    clearTimeout(WAIT);
-    if (!(ME.enrollments || []).some(function (e) { return e.status === 'requested'; })) return;
-    WAIT = setTimeout(function () {
-      function busy() { return document.hidden || editing || joining || !!document.querySelector('dialog'); }
-      if (!ME || busy()) return ME && waitAnswer();
-      A.me(true).then(function (m) { if (m && ME && !busy() && answers(m) !== answers(ME)) { ME = m; draw(); } else if (ME) waitAnswer(); }, function () { if (ME) waitAnswer(); });
-    }, 20000);
+    clearTimeout(WAIT); WAIT = 0;
+    if (ME && (ME.profile.status === 'pending' || (ME.enrollments || []).some(function (e) { return e.status === 'requested'; }))) WAIT = setTimeout(askAnswer, 20000);
   }
+  function askAnswer() {
+    function busy() { return document.hidden || editing || joining || !!document.querySelector('dialog') || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName); }
+    if (!ME || busy()) return waitAnswer();
+    clearTimeout(WAIT); WAIT = 0;
+    A.me(true).then(function (m) {
+      if (!m || !ME || busy() || answers(m) === answers(ME)) return waitAnswer();
+      /* let in: on to the page that was asked for, however long ago (goNext() forgets a wish after half an hour), or to the campus */
+      if (ME.profile.status === 'pending' && m.profile.status === 'active') { var n = readNext(); if (n) { n.at = Date.now(); saveNext(n); } else if (!wantsJoin) toCampus(); }
+      ME = m; draw();
+    }, waitAnswer);
+  }
+  document.addEventListener('visibilitychange', function () { if (WAIT && !document.hidden) askAnswer(); });
   function mail() { return A.mail(ME.email); }          /* the address, or the user name of an account that has one */
   function first(name) { return String(name || '').trim().split(/\s+/)[0] || ''; }
 
@@ -143,8 +151,7 @@
       if (p.status === 'pending' && ME.registration_mode === 'invite') return say(message('ההרשמה בהזמנה בלבד', 'כרגע נרשמים לקמפוס רק בהזמנה. החשבון ' + mail() + ' עוד לא הוזמן. אם זה החשבון שלך בקורס, צוות הקורס יכול להוסיף אותו.'));
       return enter();
     }
-    if (p.status === 'pending') return say(ME.registration_mode === 'open' ? opened()
-      : message('ההרשמה התקבלה', 'הפרטים נשמרו, והחשבון מחכה לאישור של מנהלי הקמפוס. אין צורך לעשות שום דבר נוסף. אחרי האישור הכול ייפתח כאן.'));
+    if (p.status === 'pending') { say(ME.registration_mode === 'open' ? opened() : pending()); return waitAnswer(); }
     next = goNext(); if (next === true) return;
     App.clear(root); look(''); if (next) root.appendChild(next);
     home();
@@ -203,9 +210,9 @@
     return h('div', { class: 'door' }, [
       App.signInCard({
         title: JOIN ? 'הוזמנת לקמפוס חלל' : SYSTEM ? 'כניסה למערכת' : WAITING ? 'כדי לפתוח את העמוד צריך להיכנס' : 'כניסה לקמפוס',
-        /* the registration is open (the user, 2026-12-21): who signs in gets in at once. Whoever moves the setting back
-           to "approval" changes this line with it (docs/access.md). */
-        text: NOT_IN ? 'הכניסה עם Google לא הושלמה. אפשר לנסות שוב.' : JOIN ? 'אחרי הכניסה רואים מי הזמין אותך ולאילו קורסים, ואז מחליטים.' : SYSTEM ? 'לחניכים ולסגל של הקורס הפרונטלי. מי שכבר נרשם לקמפוס נכנס עם אותו חשבון.' : 'חומרי הלימוד נפתחים מיד, בלי טופס הרשמה.',
+        /* A visitor cannot know whether the registration is open or by approval (docs/access.md), and an admin changes it with one
+           press: the line is true in both. */
+        text: NOT_IN ? 'הכניסה עם Google לא הושלמה. אפשר לנסות שוב.' : JOIN ? 'אחרי הכניסה רואים מי הזמין אותך ולאילו קורסים, ואז מחליטים.' : SYSTEM ? 'לחניכים ולסגל של הקורס הפרונטלי. מי שכבר נרשם לקמפוס נכנס עם אותו חשבון.' : 'בכניסה הראשונה נפתח לך חשבון, בלי טופס הרשמה.',
         foot: 'נשמרים השם והמייל מחשבון Google. לא כותבים באתר מידע מסווג.',
         footUser: 'נשמרים השם והמייל מחשבון Google, או שם המשתמש. לא כותבים באתר מידע מסווג.',
         onUser: function () { if (!wantsJoin && !JOIN && !readNext()) toCampus(); root.setAttribute('aria-busy', 'true'); return load(true); }
@@ -218,6 +225,31 @@
   function message(title, text) {
     return h('section', { class: 'card pnl' }, [h('h2', {}, title), h('p', { class: 'lead' }, text), outRow()]);
   }
+
+  /* The account waits for an admin. One that was opened with a user name has no other name yet, and nobody can tell from it who
+     asks to come in: the full name can be written here. Nothing is held up by it. */
+  function pending() {
+    var box = h('section', { class: 'card pnl', id: 'pending' }, [
+      h('h2', {}, 'ההרשמה התקבלה'),
+      h('p', { class: 'lead' }, 'החשבון שלך מחכה לאישור של מנהלי הקמפוס. ברגע שיאשרו אותו, ' + (SYSTEM ? 'מערכת אפולו תיפתח' : 'הקמפוס ייפתח') + ' כאן לבד. אפשר גם לסגור את העמוד ולחזור אחר כך.')
+    ]);
+    if (nameless() && ME.registration_mode === 'approval') {
+      var who = App.form(nameField('כך מנהלי הקמפוס ידעו מי מבקש להיכנס.')), put = h('button', { class: 'btn', type: 'submit' }, 'לשלוח את השם');
+      var f = h('form', { class: 'f', novalidate: true }, [who.nodes, h('div', { class: 'f-actions' }, [put])]);
+      f.addEventListener('submit', function (ev) {
+        ev.preventDefault(); var ans = who.read(); if (!ans) return;
+        App.run(put, function () { return putName(ans.full_name).then(function (m) { took(m); App.toast('השם נשלח למנהלי הקמפוס.', 'ok'); }, function (e) { who.mark('full_name', e.text); }); });
+      });
+      box.appendChild(f);
+    }
+    box.appendChild(h('div', { class: 'leave' }, [h('p', { class: 'muted small' }, ['נכנסת עם ', h('bdi', {}, mail()), '.']), outRow()]));
+    return box;
+  }
+  /* An account that was opened with a user name has no other name yet, and whoever has to approve it must know who is asking: the
+     full name is asked for there, once. Whoever signed in with Google brings a name along and is not asked. */
+  function nameless() { return (ME.profile.full_name || ME.profile.display_name || '') === mail(); }
+  function nameField(help) { return [{ key: 'full_name', label: 'שם מלא', required: true, max: 80, autocomplete: 'name', help: help }]; }
+  function putName(name) { return A.rpc('register', { p_full_name: name, p_phone: ME.profile.phone || '', p_org: ME.profile.org || {}, p_accept: false }); }
 
   /* An account that registered while every registration waited for an admin, and the registration has been opened
      since: nobody has to approve it any more. campus.register lets a waiting account in when the mode is "open", so one
@@ -305,7 +337,7 @@
       if (open.length) joining = { cohort: open[0].id, enrollment: null };
     }
     root.appendChild(courses());
-    if (joining) { var jf = joinForm(); root.appendChild(jf); setTimeout(function () { jf.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); }
+    if (joining) { var jf = joinForm(); root.appendChild(jf); setTimeout(function () { jf.scrollIntoView({ block: 'start' }); }, 60); }
     if (ME.is_admin || commandStaff().length) root.appendChild(staffPanel());
     root.appendChild(myDetails());
     root.appendChild(privacy(true));
@@ -411,6 +443,7 @@
     var role = joining.role || (e && e.requested_role) || 'trainee', locked = !!(e && e.status === 'approved');
     var defs = (ME.forms.enroll || []).map(function (d) { var c = {}; for (var k in d) c[k] = d[k]; c.base = !!d.required; return c; });
     var fm = App.form(defs, e ? e.answers : {});
+    var asked = !locked && nameless(), who = App.form(asked ? nameField('השם שמפקדי הקורס יראו ליד הבקשה.') : []);
     var consent = h('input', { type: 'checkbox', checked: !!(e && e.location_consent) });
     var consentRow = h('label', { class: 'f-check' }, [consent, h('span', {}, [h('b', {}, 'אני מסכים/ה לבדיקת מיקום בזמן סימון נוכחות'),
         'בלחיצה על "אני כאן" הדפדפן שולח את המיקום פעם אחת, והמערכת בודקת אם הוא באזור הבסיס. נשמרת רק התשובה, כן או לא. המיקום עצמו לא נשמר, ואין מעקב רציף. בלי ההסכמה, המפקד/ת מסמנ/ת את הנוכחות שלך ידנית, ואפשר לשנות את הבחירה בכל רגע.'])]);
@@ -435,7 +468,7 @@
     cancel.addEventListener('click', function () { joining = null; draw(); });
     var f = h('form', { class: 'f', novalidate: true }, [
       pick ? h('div', { class: 'f-row' }, [h('label', { for: 'join-cohort' }, 'מחזור'), pick]) : null,
-      roles, roleNote,
+      who.nodes, roles, roleNote,
       asksMore() ? h('div', { class: 'f-two' }, fm.nodes.filter(function (n, i) { return (ME.forms.enroll[i].type || 'text') !== 'textarea'; })) : null,
       fm.nodes.filter(function (n, i) { return ME.forms.enroll[i].type === 'textarea'; }),
       consentRow,
@@ -443,13 +476,15 @@
     ]);
     f.addEventListener('submit', function (ev) {
       ev.preventDefault();
-      var ans = fm.read(); if (!ans) return;
+      var ans = fm.read(), mine = who.read(); if (!ans || !mine) return;
       var cohort = pick ? pick.value : cohorts[0].id;
       App.run(send, function () {
-        return A.rpc('request_enrollment', { p_cohort: cohort, p_answers: ans, p_location_consent: role === 'trainee' && consent.checked, p_role: role }).then(function (m) {
+        return (asked ? putName(mine.full_name) : Promise.resolve()).then(function () {
+          return A.rpc('request_enrollment', { p_cohort: cohort, p_answers: ans, p_location_consent: role === 'trainee' && consent.checked, p_role: role });
+        }).then(function (m) {
           var was = e && e.status; joining = null; took(m);
           App.toast(was === 'requested' || was === 'approved' ? 'הפרטים עודכנו.' : role === 'trainee' ? 'הבקשה נשלחה למפקדי הקורס.' : 'הבקשה נשלחה למנהלי הקורס.', 'ok');
-        }, function (err) { App.formError(err, [fm]); });
+        }, function (err) { if (/invalid name/.test(err.message)) who.mark('full_name', err.text); else App.formError(err, [fm]); });
       });
     });
     fit();
@@ -457,7 +492,8 @@
       h('h2', {}, !e ? 'בקשת הצטרפות לקורס אפולו הפרונטלי' : asksMore() ? 'הפרטים שלי בקורס ' + e.cohort : e.status === 'approved' ? 'בדיקת המיקום בקורס ' + e.cohort : 'הבקשה שלי לקורס ' + e.cohort),
       h('p', { class: 'lead' }, e && e.status === 'approved'
         ? (asksMore() ? 'הפרטים האלה מוצגים למפקדי הקורס שלך.' : 'כאן משנים את ההסכמה לבדיקת מיקום בזמן סימון נוכחות.')
-        : 'בוחרים את התפקיד שלך בקורס' + (asksMore() ? ' וממלאים את הפרטים' : '') + '. הבקשה מגיעה למפקדי הקורס, ואחרי האישור נפתחים לך לוח הזמנים ושאר מערכת הקורס.'),
+        : e && e.status === 'requested' ? 'הבקשה מחכה לאישור, ועד אז אפשר לשנות אותה כאן.'
+        : (asked ? 'כותבים שם מלא, ' : '') + 'בוחרים תפקיד' + (asksMore() ? ', ממלאים את הפרטים' : '') + ' ושולחים. הבקשה מגיעה למפקדי הקורס, ואחרי האישור נפתחים לך לוח הזמנים ושאר המערכת.'),
       f]);
   }
 

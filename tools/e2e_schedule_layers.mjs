@@ -124,7 +124,7 @@ async function visit(role, { width = 1280, height = 900 } = {}) {
 }
 const boardReady = (page) => page.locator('#sc-board:not([hidden]) .sc-view').first().waitFor();
 const received = (answers) => answers.filter((a) => a.status === 200).map((a) => a.text).join('\n');
-const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth > Math.min(innerWidth, screen.width) + 1);
 
 try {
   console.log('1. trainee: the course schedule, and nothing of the staff calendar');

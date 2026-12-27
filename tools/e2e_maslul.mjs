@@ -195,7 +195,8 @@ async function open(path, { width = 1440, height = 0, scheme = 'dark', note = /#
   await page.waitForTimeout(250);
   return { ctx, page, errors, outside, asked };
 }
-const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+/* against the screen, not the window: on an emulated phone innerWidth grows together with a page that is too wide */
+const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - Math.min(innerWidth, screen.width));
 /* the round windows of a screen (its courses, or the wheel of a course), as they are read: the name, what is said under it, the percent inside, the ring */
 const windowsOf = (page, sel) => page.locator(sel).evaluateAll((a) => a.map((e) => {
   const t = (q) => { const x = e.querySelector(q); return x ? x.textContent.replace(/[\u00a0\u2060]/g, ' ').replace(/ +/g, ' ').trim() : ''; }, p = e.querySelector('.rg .p');
@@ -436,7 +437,7 @@ if (on('2', 'the campus home')) {
       const r = await q.evaluate(() => {
         const box = (e) => e.getBoundingClientRect(), h = document.querySelector('main .crsw > h2'), a = document.querySelector('main .crsw > .lnk'); if (!a) return null;
         const row = box(document.querySelector('main .crss')), t = document.createRange(); t.selectNodeContents(h);
-        return { say: a.textContent + ' ' + a.getAttribute('href'), first: document.querySelector('main .crs').dataset.course, all: document.querySelectorAll('main .crss .crs').length, whole: [...document.querySelectorAll('main .crss .crs')].filter((e) => box(e).left >= row.left - 1).length, line: Math.abs(box(a).bottom - t.getBoundingClientRect().bottom) < 8, gap: Math.round(t.getBoundingClientRect().left - box(a).right), under: Math.round(box(document.querySelector('main .kindw')).top - box(a).bottom), out: document.documentElement.scrollWidth - innerWidth };
+        return { say: a.textContent + ' ' + a.getAttribute('href'), first: document.querySelector('main .crs').dataset.course, all: document.querySelectorAll('main .crss .crs').length, whole: [...document.querySelectorAll('main .crss .crs')].filter((e) => box(e).left >= row.left - 1).length, line: Math.abs(box(a).bottom - t.getBoundingClientRect().bottom) < 8, gap: Math.round(t.getBoundingClientRect().left - box(a).right), under: Math.round(box(document.querySelector('main .kindw')).top - box(a).bottom), out: document.documentElement.scrollWidth - Math.min(innerWidth, screen.width) };
       });
       if (!r || r.say !== 'כל הקורסים #/courses' || r.first !== 'apollo' || r.all !== Math.min(n + 1, 6) || !r.line || r.gap < 10 || r.under < 0 || r.out > 0 || (n === 3 && width > 980 && r.whole < 4)) seen.push([width, height, r]);
     }
@@ -584,7 +585,7 @@ if (on('4b', 'a low window')) {
     const v = await open('/maslul/', { width, height, store: { 'etz7-state:solo': partway() } }), p = v.page, at = width + ' on ' + height, long = [];
     for (const [h, sel] of [['#/', 'main.home #lead h1'], ['#/course/apollo', '.chs .on'], ['#/practice', 'main.plc h1'], [lessonHash(ch2, ch2.lessons[2]), LS.NOW]]) {
       await p.evaluate((x) => { location.hash = x; }, h); await p.waitForSelector(sel, { state: 'attached', timeout: 15000 }).catch(() => {}); await p.waitForTimeout(250);
-      const r = await p.evaluate(() => { const b = document.querySelector('#main .btn'), q = b && b.getBoundingClientRect(); return { tall: document.documentElement.scrollHeight - innerHeight, wide: document.documentElement.scrollWidth - innerWidth, btn: !q || document.querySelector('.les') ? 0 : Math.round(q.bottom - innerHeight) }; });
+      const r = await p.evaluate(() => { const b = document.querySelector('#main .btn'), q = b && b.getBoundingClientRect(); return { tall: document.documentElement.scrollHeight - innerHeight, wide: document.documentElement.scrollWidth - Math.min(innerWidth, screen.width), btn: !q || document.querySelector('.les') ? 0 : Math.round(q.bottom - innerHeight) }; });
       if (r.tall > 1 || r.wide > 0 || r.btn > 0) long.push(h + ' ' + J(r));
     }
     check(at + ': the home, a course, the practice and a lesson fit in the window, with their button in sight', !long.length, long.join(' | '));
@@ -1164,7 +1165,7 @@ if (on('5d', 'the words of a chapter, its contents, the keys, a phone')) {
   const card = norm(await text(gpg, '#gl .gl-card.hit')), all0 = await gpg.$$eval('#glBody .gl-card', (a) => a.map((x) => x.getAttribute('data-gl-id')));
   check('from there to the words of the chapter: the list opens at the card of the word, lit: the full explanation', await gpg.locator('#gl').isVisible() && await gpg.locator('#gl .gl-card.hit').count() === 1 && await gpg.getAttribute('#gl .gl-card.hit', 'data-gl-id') === id0 && card.includes(t0.t) && card.includes(plain(t0.l || t0.d).slice(0, 30)), card.slice(0, 160));
   check('the words: every word of the chapter is a card, in the order of the glossary', J(all0) === J(gp.terms.map((t) => t.id)), all0.length + '/' + gp.terms.length);
-  check('the words: the lit card is in sight, the panel stands at the side and nothing is wider than the screen', await gpg.evaluate(() => { const b = document.getElementById('glBody').getBoundingClientRect(), c = document.querySelector('#gl .gl-card.hit').getBoundingClientRect(), p = document.getElementById('gl').getBoundingClientRect(); return c.top >= b.top - 2 && c.top < b.bottom - 40 && p.width <= 520 && p.left >= 0 && p.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth; }));
+  check('the words: the lit card is in sight, the panel stands at the side and nothing is wider than the screen', await gpg.evaluate(() => { const b = document.getElementById('glBody').getBoundingClientRect(), c = document.querySelector('#gl .gl-card.hit').getBoundingClientRect(), p = document.getElementById('gl').getBoundingClientRect(); return c.top >= b.top - 2 && c.top < b.bottom - 40 && p.width <= 520 && p.left >= 0 && p.right <= innerWidth && document.documentElement.scrollWidth <= Math.min(innerWidth, screen.width); }));
   /* the drawings of the glossary stand straight on their cards, in the colours of the lesson (the user, 2026-12-21: not in a box) */
   {
       await gpg.waitForSelector('#glBody .gl-v iframe', { timeout: 8000 }).catch(() => {});
@@ -1343,10 +1344,10 @@ if (on('5d', 'the words of a chapter, its contents, the keys, a phone')) {
     await tp.locator(LK + ' .xt[data-term]:visible').first().tap(); await tp.waitForTimeout(400);
     check('on a phone: a tap on a word opens its meaning in place, whole and in sight', await tp.evaluate(() => { const d = document.querySelector('.les-def'); if (!d) return false; const r = d.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth; }) && await tp.locator('#gl').isHidden());
     await tp.locator('.les-def [data-gl]').tap(); await tp.waitForTimeout(500);
-    check('on a phone: the words of the chapter open over the lesson, inside the screen, and close by their own button', await tp.locator('#gl').isVisible() && await tp.evaluate(() => { const r = document.getElementById('gl').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth; }));
+    check('on a phone: the words of the chapter open over the lesson, inside the screen, and close by their own button', await tp.locator('#gl').isVisible() && await tp.evaluate(() => { const r = document.getElementById('gl').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && document.documentElement.scrollWidth <= Math.min(innerWidth, screen.width); }));
     await tp.locator('#gl [data-gl-x]').tap();
     await tp.locator('.les-list').tap(); await tp.waitForTimeout(400);
-    check('on a phone: the contents open over the lesson, inside the screen', await tp.locator('#gl').isHidden() && await tp.locator('#toc').isVisible() && await tp.evaluate(() => { const r = document.getElementById('toc').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth; }));
+    check('on a phone: the contents open over the lesson, inside the screen', await tp.locator('#gl').isHidden() && await tp.locator('#toc').isVisible() && await tp.evaluate(() => { const r = document.getElementById('toc').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && document.documentElement.scrollWidth <= Math.min(innerWidth, screen.width); }));
     await tp.locator('#toc [data-toc]').tap();
     check('on a phone: and close', await tp.locator('#toc').isHidden() && t.errors.length === 0, t.errors.join(' | '));
     await t.ctx.close();
@@ -1391,7 +1392,7 @@ if (on('5e', 'every screen of every chapter, on a phone and in a low window')) {
           const r = document.createRange(); r.setStart(w.currentNode, m.index); r.setEnd(w.currentNode, m.index + m[0].length);
           const l = [...r.getClientRects()].map((x) => x.top); if (Math.max(...l) - Math.min(...l) > 4) out.push('"' + m[0] + '" is split between two lines');
         }
-        if (roll.scrollWidth > roll.clientWidth + 1 || document.documentElement.scrollWidth > innerWidth) out.push('scrolls sideways');
+        if (roll.scrollWidth > roll.clientWidth + 1 || document.documentElement.scrollWidth > Math.min(innerWidth, screen.width)) out.push('scrolls sideways');
         document.querySelectorAll('.les img').forEach((m) => { if (m.complete && !m.naturalWidth) out.push('no picture ' + m.getAttribute('src')); });
         return out;
       }, '#/lesson/' + at).catch((x) => [String(x.message).slice(0, 160)]);
@@ -1415,7 +1416,7 @@ if (on('5f', 'how a topic is read, and the light mode')) {
   const page = (p) => p.evaluate(() => {
     const box = (q) => { const e = document.querySelector(q), r = e && e.getBoundingClientRect(); return r && r.width && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) ? { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom), w: Math.round(r.width) } : null; };
     return { now: [...document.querySelectorAll('.les-p')].findIndex((e) => e.hasAttribute('data-now')), text: box('.les-p[data-now]>.les-in'), sim: box('.les-stage'), list: box('.les-rail ol span'), line: box('.les-prog button'), own: document.querySelectorAll('.les-col iframe').length,
-      light: +getComputedStyle(document.body).backgroundColor.match(/\d+/)[0] > 200, day: document.querySelector('.les-stage').contentDocument.documentElement.classList.contains('day'), over: document.documentElement.scrollWidth - innerWidth };
+      light: +getComputedStyle(document.body).backgroundColor.match(/\d+/)[0] > 200, day: document.querySelector('.les-stage').contentDocument.documentElement.classList.contains('day'), over: document.documentElement.scrollWidth - Math.min(innerWidth, screen.width) };
   });
   const there = async (p) => { await inLesson(p); await p.waitForSelector('.les-page.staged', { timeout: 15000 }).catch(() => {}); await LS.still(p); await p.waitForTimeout(400); return page(p); };
   const pick = async (p, what) => { if (await p.locator('#lesViews').isHidden()) await p.click('.les-view'); await p.click('#lesViews [data-pick="' + what + '"]'); await LS.still(p); await p.waitForTimeout(400); return page(p); };
@@ -1838,7 +1839,7 @@ if (on('5j', 'the fast track')) {
       await p.evaluate((h) => { location.hash = h; }, '#/lesson/' + ch.id + '/fast'); await p.waitForFunction((id) => document.querySelector('.les-p[data-now]') && document.querySelector('.les-p.k-exam a[href^="#/exam/' + id + '"]'), ch.id, { timeout: 8000 }).catch(() => bad.push(ch.id + ' did not open'));
       const x = await p.evaluate(() => { const all = [...document.querySelectorAll('.les-p')], kind = (e) => (/\bk-([a-z]+)/.exec(e.className) || [])[1];
         return { ps: all.map((e) => ({ k: kind(e), film: e.querySelector('video') && (e.querySelector('video').getAttribute('src') || ''), eager: !!e.querySelector('video:not([preload="none"])'), h: [...e.querySelectorAll('h1,h2')].map((y) => y.textContent), a: [...e.querySelectorAll('a.les-a,a.lnk,a.btn')].map((y) => y.getAttribute('href')), steps: [...e.querySelectorAll('.les-short li')].map((y) => [y.querySelector('a').textContent, (y.querySelector('span') || {}).textContent || '']) })),
-          segs: document.querySelectorAll('.les-prog button').length, h1: document.querySelectorAll('.les-p h1').length, wide: document.documentElement.scrollWidth - innerWidth, junk: /undefined|NaN|\[object/.test(document.querySelector('.les-col, .les-roll').textContent) }; });
+          segs: document.querySelectorAll('.les-prog button').length, h1: document.querySelectorAll('.les-p h1').length, wide: document.documentElement.scrollWidth - Math.min(innerWidth, screen.width), junk: /undefined|NaN|\[object/.test(document.querySelector('.les-col, .les-roll').textContent) }; });
       const V = Object.fromEntries((pk.videos || []).map((y) => [y.id, y])), films = pk.lessons.map((l) => (V[(l.video || {}).id] || {}).file || ''), heads = x.ps.filter((y) => /^(film|cover)$/.test(y.k)), takes = pk.lessons.map((l) => '#/lesson/' + ch.id + '/' + l.id), sum = ((pk.stageVideos || {}).sum || {}).file;
       if (J(heads.slice(0, films.length).map((y) => y.film || '')) !== J(films)) bad.push(ch.id + ' the films: ' + J(heads.map((y) => y.film)));
       if (sum && !x.ps.some((y) => y.film === sum)) bad.push(ch.id + ' the film that sums it up');

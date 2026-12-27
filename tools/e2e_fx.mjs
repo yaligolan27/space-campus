@@ -105,7 +105,7 @@ async function open(hash, { width = 1440, still = false, store = {}, on = browse
 const log = (page) => page.evaluate(() => window.CampusFx.log.slice());
 const clear = (page) => page.evaluate(() => { window.CampusFx.log.length = 0; });
 const tick = (page, ms = 80) => page.waitForTimeout(ms);
-const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - Math.min(innerWidth, screen.width));
 const stars = (page) => page.locator('#fx-layer .fx-p').count();
 const rain = (page) => page.locator('#fx-layer canvas.fx-rain').count();
 const L3 = ch2.lessons[2], P3 = PK2.lessons.find((l) => l.id === L3.id);

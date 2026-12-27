@@ -60,7 +60,7 @@ const shot = async (page, name, full = false) => {
   return page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: full });
 };
 async function fits(page, label) {
-  const d = await page.evaluate(() => ({ w: document.documentElement.scrollWidth, v: window.innerWidth }));
+  const d = await page.evaluate(() => ({ w: document.documentElement.scrollWidth, v: Math.min(innerWidth, screen.width) }));
   ok(d.w <= d.v + 1, `${label}: no sideways scrolling (${d.w} > ${d.v})`);
   if (!label.startsWith('new ')) return;
   const faint = await faintInBothModes(page);      /* the new screens have a light mode too */

@@ -328,7 +328,7 @@ async function open(hash, { note = LEARNER, me, db = {}, store = partway(), widt
   await page.goto(BASE + '/maslul/#' + hash, { waitUntil: 'load' });
   await drawn(page);
   return { ctx, page, done: async (what) => {
-    const side = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    const side = await page.evaluate(() => document.documentElement.scrollWidth - Math.min(innerWidth, screen.width));
     if (errors.length || outside.length || missing.length || side > 1) bad.push(what + ': ' + JSON.stringify({ errors, outside, missing, side }));
     await ctx.close();
   } };
@@ -1569,7 +1569,7 @@ for (const width of [360, 390, 768, 1280]) {
       const app = document.getElementById('app'); let n = 0;
       const mo = new MutationObserver((l) => { n += l.filter((m) => m.type === 'childList').length; });
       mo.observe(app, { childList: true, subtree: true });
-      setTimeout(() => { mo.disconnect(); ok({ n, side: document.documentElement.scrollWidth - window.innerWidth, h1: (document.querySelector('main h1') || {}).textContent || '', load: !!app.querySelector('.app-load'),
+      setTimeout(() => { mo.disconnect(); ok({ n, side: document.documentElement.scrollWidth - Math.min(innerWidth, screen.width), h1: (document.querySelector('main h1') || {}).textContent || '', load: !!app.querySelector('.app-load'),
         tab: [...document.querySelectorAll('.mng-tabs .on')].every((t) => { const a = t.getBoundingClientRect(), b = t.parentNode.getBoundingClientRect(); return a.left >= b.left - 1 && a.right <= b.right + 1; }),
         nav: (document.querySelector(window.innerWidth > 760 ? '#bar .nav' : '.tabbar') || { offsetWidth: 0 }).offsetWidth > 0 }); }, 700);
     }));

@@ -199,8 +199,8 @@ try {
     ok(V.path() === '/account/', 'any other closed address leads to the sign-in page');
     ok(!/next=/.test(V.page.url()), 'the address is clean after arriving');
     ok(/כדי לפתוח את העמוד צריך להיכנס/.test(await V.page.locator('.signin h1').innerText()), 'the card says why the person is here');
-    ok(/חומרי הלימוד נפתחים מיד/.test(await V.page.locator('.signin').innerText()) && /בלי טופס הרשמה/.test(await V.page.locator('.signin').innerText()), 'and that the materials open to whoever registers, at once');
-    ok(!/מאשרים את החשבון|מאושרים בלבד/.test(await V.page.locator('.signin').innerText()), 'with no word about waiting for an approval (the registration is open since 2026-12-21)');
+    ok(/בכניסה הראשונה נפתח לך חשבון, בלי טופס הרשמה/.test(await V.page.locator('.signin').innerText()), 'that the first sign-in opens an account, with no form');
+    ok(!/מיד|אישור|מאשרים|מאושרים/.test(await V.page.locator('.signin > p').first().innerText()), 'and it promises nothing that depends on whether an admin has to approve the account');
     ok(!/פתוח גם בלי כניסה/.test(await V.page.locator('body').innerText()), 'the old promise of open materials is gone');
     ok(V.refused.length === 0, 'the sign-in page itself loads whole: ' + V.refused.join(', '));
     ok(!(await V.door()) && !(await V.context.cookies(WEB)).some((c) => c.name === 'campus_known'), 'a visitor gets no cookie');
@@ -516,10 +516,14 @@ try {
     await V.page.waitForTimeout(800);
     ok(V.seen.filter((p) => p === '/maslul/').length <= 1, 'and it is not sent around in circles (' + V.seen.join(' > ') + ')');
     if (SHOTS) await V.page.screenshot({ path: join(SHOTS, 'gate-waiting-approval.png') });
-    PEOPLE.tal.status = 'active';                                              /* an admin approves */
+    /* an admin approves, an hour later: the page that waited goes on by itself, to what was asked for */
+    await V.page.evaluate(() => { const n = JSON.parse(sessionStorage.getItem('campus-next')); n.at -= 3600000; sessionStorage.setItem('campus-next', JSON.stringify(n)); });
+    PEOPLE.tal.status = 'active';
+    await V.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));                       /* looked at again */
+    await V.page.waitForURL(/\/maslul\/#\/sys\/lesson\/ap04/); ok(true, 'the moment an admin approves, the page that waited opens what was asked for by itself');
     await V.page.goto(WEB + '/maslul/#/lesson/ap04/L1');
     await V.page.locator('#app:not([aria-busy]) .les-page').waitFor();
-    ok(V.path() === '/maslul/', 'the moment an admin approves, the lesson opens');
+    ok(V.path() === '/maslul/', 'and the lessons are open');
     PEOPLE.tal.status = 'pending';
     await V.context.close();
   }
@@ -565,7 +569,7 @@ try {
     const V = await open(null, { width: 390, height: 844 });
     await V.page.goto(WEB + '/old/'); await settle(V.page);
     ok(V.path() === '/account/' && (await V.page.locator('.signin button').isVisible()), 'the sign-in card is shown');
-    ok(!(await V.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)), 'nothing scrolls sideways');
+    ok(!(await V.page.evaluate(() => document.documentElement.scrollWidth > Math.min(innerWidth, screen.width) + 1)), 'nothing scrolls sideways');
     if (SHOTS) await V.page.screenshot({ path: join(SHOTS, 'gate-visitor-phone.png') });
     await V.context.close();
   }
@@ -577,7 +581,7 @@ try {
     for (const [width, height, name] of [[1280, 800, 'desktop'], [390, 844, 'phone']]) {
       const V = await open(null, { width, height });
       for (const p of ['/', '/welcome/', '/account/', '/maslul/#/course/apollo']) { await V.page.goto(WEB + p); ok(await isLock(V), `${name}, a visitor at ${p}: the renovation page`); }
-      ok(!(await V.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)), name + ': nothing scrolls sideways');
+      ok(!(await V.page.evaluate(() => document.documentElement.scrollWidth > Math.min(innerWidth, screen.width) + 1)), name + ': nothing scrolls sideways');
       if (SHOTS) { await V.page.waitForLoadState('networkidle'); await V.page.screenshot({ path: join(SHOTS, `lock-${name}.png`) }); }
       await V.context.close();
     }

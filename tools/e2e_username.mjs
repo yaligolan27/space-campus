@@ -26,7 +26,7 @@ async function open(o = {}) {
   return { context, page };
 }
 const shot = (p, name) => (SHOTS ? p.screenshot({ path: join(SHOTS, name + '.png') }) : null);
-const fits = async (p, what) => ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), what + ': no sideways scrolling');
+const fits = async (p, what) => ok(await p.evaluate(() => document.documentElement.scrollWidth <= Math.min(innerWidth, screen.width) + 1), what + ': no sideways scrolling');
 const fill = async (p, name, pw) => { await p.fill('.si-user [name=username]', name); await p.fill('.si-user [name=password]', pw); await p.click('.si-user .btn'); };
 const home = async (p) => { await p.waitForURL(/\/maslul\//); await p.locator('#app:not([aria-busy]) main h1').first().waitFor(); };
 
@@ -91,6 +91,20 @@ try {
       await fill(m, 'noa.levi', 'orbit-42-moon'); await m.locator('.si-user [role=alert]:visible').waitFor(); await shot(m, 'wrong-390');
       ok(true, 'the old password does not work any more');
       await fill(m, 'noa.levi', 'comet-77-tail'); await home(m); ok(true, 'the new one does');
+      /* the in-person course: the commanders have to know who is asking, and an account like this has no other name yet */
+      await m.setViewportSize({ width: 360, height: 640 }); await m.goto(WEB + '/account/#join'); await m.locator('#join form').waitFor(); await fits(m, 'the account page, 360');
+      const jn = m.locator('#join .in'); ok(await jn.count() === 1 && await jn.inputValue() === '', 'a request to join the in-person course asks for a full name, and for nothing else but the role');
+      await m.click('#join [type=submit]'); ok(/שדה חובה/.test(await m.locator('#join .f-err').innerText()), 'it is not sent without one'); await shot(m, 'join-360');
+      for (const [width, height] of [[360, 640], [1342, 640]]) {
+        await m.setViewportSize({ width, height }); await m.locator('#join [type=submit]').scrollIntoViewIfNeeded(); await m.waitForTimeout(700); await m.click('#join [type=submit]'); await m.waitForTimeout(700);
+        const at = await m.evaluate(() => [document.querySelector('#join .f-row').getBoundingClientRect(), document.querySelector('.topbar').getBoundingClientRect()].map((r) => [Math.round(r.top), Math.round(r.bottom)]));
+        ok(at[0][0] >= at[1][1] && at[0][1] <= height, 'the screen goes up to the empty field, and its name stands below the bar, ' + width, JSON.stringify(at));
+      }
+      await m.setViewportSize({ width: 360, height: 640 });
+      await jn.fill('נועה לוי'); await m.click('#join [type=submit]'); await m.locator('.enr').waitFor();
+      ok(/נועה/.test(await m.locator('.hello h1').innerText()) && /מחכה לאישור/.test(await m.locator('.enr').innerText()), 'the name is kept in the account, and the request waits');
+      await m.locator('.enr button', { hasText: 'לעדכן את הבקשה' }).click(); await m.locator('#join form').waitFor();
+      ok(await m.locator('#join .in').count() === 0, 'from then on it is not asked again');
     } else {
       await m.click('.si-turn'); await fill(m, 'noa.levi', 'another-88-star'); await m.locator('.si-user [role=alert]:visible').waitFor();
       ok(/כבר תפוס/.test(await m.locator('.si-user [role=alert]').innerText()), 'a name that is taken');
@@ -130,11 +144,26 @@ try {
   const note = a.locator('.mng-note'); await note.waitFor();
   const temp = (/[a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4}/.exec(await note.innerText()) || [])[0];
   ok(!!temp, 'the admin sees a temporary password, once', await note.innerText()); await a.waitForTimeout(500); await shot(a, 'reset-1280');
+  await a.goto(WEB + '/maslul/#/sys/staff/requests'); const asks = a.locator('.stf', { hasText: 'ממתינות להחלטה' }); await asks.waitFor();
+  ok(/נועה לוי/.test(await asks.innerText()) && /noa\.levi/.test(await asks.innerText()), 'the commanders read the full name beside the user name');
   await a.goto(WEB + '/maslul/#/manage/access'); await a.locator('form[data-form=admin]').waitFor();
   await a.fill('form[data-form=admin] [name=email]', 'nobody.here'); await a.click('form[data-form=admin] [type=submit]'); await a.click('form[data-form=admin] [type=submit]');
   await a.waitForFunction(() => /לא קיים/.test(document.querySelector('#mng').innerText)).then(() => ok(true, 'a role for a user name that does not exist is refused'), () => ok(false, 'a role for a user name that does not exist is refused'));
   await a.fill('form[data-form=commander] [name=email]', 'noa.levi'); await a.click('form[data-form=commander] [type=submit]');
   await a.locator('[data-cmd="noa.levi@campus.invalid"]').waitFor(); ok(true, 'a commander is appointed by user name');
+
+  /* the registration is by approval: the account waits, an admin reads who it is, and the page that waited goes on by itself */
+  const mode = (v) => a.evaluate((v) => window.CampusAuth.rpc('admin_set_setting', { p_key: 'registration_mode', p_value: v }), v);
+  await mode('approval');
+  const W = await open({ phone: 390 }), w = W.page;
+  await w.goto(WEB + '/account/'); await w.locator('.si-user form').waitFor(); await w.click('.si-turn'); await fill(w, 'gal.waits', 'orbit-42-moon');
+  await w.locator('#pending form').waitFor(); ok(/מחכה לאישור/.test(await w.innerText('#pending')), 'by approval: a new account waits, and the page says so'); await fits(w, 'an account that waits, 390'); await shot(w, 'waits-390');
+  await w.fill('#pending .in', 'גל ברק'); await w.click('#pending [type=submit]'); await w.locator('#pending form').waitFor({ state: 'detached' }); await shot(w, 'waits-named-390');
+  await a.goto(WEB + '/maslul/#/manage/people'); await a.reload(); await a.locator('#mngWait').waitFor();      /* the management reads its lists when it is opened */
+  ok(/גל ברק/.test(await a.innerText('#mngWait')) && /gal\.waits/.test(await a.innerText('#mngWait')), 'the admin reads the full name beside the user name');
+  await a.click('#mngWait [data-act=user-status][data-v=active]'); await a.locator('#mngWait').waitFor({ state: 'detached' });
+  await w.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await home(w); ok(true, 'approved: the page that waited opens the campus by itself');
+  await mode('open'); await W.context.close();
   await A.context.close();
 
   console.log('5. after the reset, and what is refused');

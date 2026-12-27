@@ -70,7 +70,7 @@ const norm = (t) => String(t || '').replace(/\s+/g, ' ').trim();
 const text = async (page, sel) => norm(await page.locator(sel).first().innerText().catch(() => ''));
 const hash = (page) => page.evaluate(() => location.hash);
 async function fits(page, label) {
-  const d = await page.evaluate(() => ({ w: document.documentElement.scrollWidth, v: window.innerWidth }));
+  const d = await page.evaluate(() => ({ w: document.documentElement.scrollWidth, v: Math.min(innerWidth, screen.width) }));
   ok(d.w <= d.v + 1, `${label}: no sideways scrolling`, d.w + ' > ' + d.v);
 }
 /* a button that asks first ("להסיר מהקורס?"): the first press asks, the second does it */
