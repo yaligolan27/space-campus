@@ -236,7 +236,7 @@ def me(site: Path, cid: str):
     for p in d.get("parts", []):
         x = p.get("exam") or {}
         parts.append({"t": p["title"], "ids": [slug[s] for s in p["chapters"] if s in slug],
-                      "x": {"id": x["id"], "t": x.get("title"), "n": count.get(x.get("id")) or 20, "pass": x.get("pass", 0.7)} if x.get("id") else None})
+                      "x": {"id": x["id"], "t": x.get("title", "").replace(" · ", ", "), "n": count.get(x.get("id")) or 20, "pass": x.get("pass", 0.7)} if x.get("id") else None})
     return {"course": cid, "riki": bool(d.get("riki")), "parts": parts, "ch": chs}
 
 

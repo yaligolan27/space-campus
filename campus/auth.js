@@ -208,6 +208,7 @@
       lsSet(HINT_KEY, null); meP = null;
       clearTimeout(doorTimer); doorCookie('', 0);
       lsSet('apollo:schedule:seen:calendar:staff', null);   /* what the schedule page remembers of the staff-only layer */
+      lsSet('apollo:today', null);                          /* and the home of the in-person system: what is on now, and the attendance of today */
       return client();
     })
       .then(function (c) { return c.auth.signOut({ scope: 'local' }); }).then(done, done);

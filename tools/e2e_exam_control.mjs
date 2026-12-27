@@ -66,7 +66,7 @@ async function open(who, o = {}) {
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) problems.push(who + ': console: ' + m.text().slice(0, 200)); });
   return { context, page };
 }
-const text = (page, sel) => page.locator(sel).first().innerText().catch(() => '');
+const text = (page, sel) => page.locator(sel).first().innerText().then((t) => t.replace(/\u2060/g, '').replace(/\u00a0/g, ' '), () => '');      /* without the signs that hold two words on one line */
 const until = async (page, fn, a, ms = 10000) => { try { await page.waitForFunction(fn, a, { timeout: ms }); return true; } catch (e) { return false; } };
 const shot = (page, name) => page.screenshot({ path: `${SHOTS}/${name}.png` }).catch(() => {});
 const h1 = (page, re) => until(page, (s) => new RegExp(s).test((document.querySelector('.stage h1') || {}).innerText || ''), re.source);
