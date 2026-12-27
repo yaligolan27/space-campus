@@ -24,6 +24,7 @@ import { execFileSync } from 'node:child_process';
 import { extname, join, normalize, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { farOf, says } from './far.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -155,11 +156,11 @@ console.log('2. the campus home');
   check('each course is a photograph, its own or one that no other course has, and it loads', walls.length === 2 && walls[0][0] !== walls[1][0] && walls.every((x) => /^\.\.\/assets\/(covers|walls)\/[\w-]+\.webp\?v=\w{8}(&d=\w{8})?$/.test(x[0]) && x[1]), JSON.stringify(walls));      /* d: a map of its depth stands beside it (tools/photo_depth.py) */
   await o.done('home, new learner');
   const p = await open('/maslul/#/', { store: record() });
-  const n1 = D.chapters[0].lessons.length, of = n1 + D.chapters[1].lessons.length;
   const rows = await p.page.$$eval('.home .crs[data-course]', (a) => a.map((x) => [x.getAttribute('data-course'), x.getAttribute('aria-pressed')].join()));
   check('after it: a round window for each course, and the one the learner is in is chosen', rows.join(' ') === 'apollo,false demo,true', rows.join(' '));
-  check('the window of the new course shows its own progress', new RegExp('(^|\\D)' + n1 + ' מתוך ' + of).test(await text(p.page, '.crs[data-course="demo"] small')), await text(p.page, '.crs[data-course="demo"]'));
-  check('the window of Apollo stays at its own start', /עוד לא התחלת/.test(await text(p.page, '.crs[data-course="apollo"]')));
+  const how = farOf(record()['etz7-state:solo'], D.chapters), own = await text(p.page, '.crs[data-course="demo"]');
+  check('the window of the new course shows its own progress: how much of it is behind, and the time that is left', own.startsWith(how.pc) && says(await text(p.page, '.crs[data-course="demo"] small'), how.left), own + ' ' + JSON.stringify(how));
+  check('the window of Apollo stays at its own start: how long it is, and no percent', /^\d+ שעות$/.test((await text(p.page, '.crs[data-course="apollo"] small')).trim()) && !(await p.page.locator('.crs[data-course="apollo"] .pw-p').count()), await text(p.page, '.crs[data-course="apollo"]'));
   const pics = await p.page.$$eval('.crs[data-course] .pw img', (a) => a.map((x) => [x.getAttribute('src'), x.complete && x.naturalWidth > 0]));
   check('and each is a window to a photograph of its own', pics.length === 2 && pics[0][0] !== pics[1][0] && pics.every((x) => /\.webp/.test(x[0]) && x[1]), JSON.stringify(pics));
   const nav = await p.page.$$eval('#bar .nav-i', (a) => a.map((x) => x.getAttribute('href'))), more = await p.page.$$eval('#whoMenu a.menu-i', (a) => a.map((x) => x.getAttribute('href')));

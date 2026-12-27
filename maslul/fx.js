@@ -255,17 +255,18 @@
   var SEEN = {};
   function grew(key, v) { var was = SEEN[key]; SEEN[key] = v; return was != null && v > was ? was : null; }
   function progress(app) {
-    [].forEach.call(app.querySelectorAll('.meter i'), function (i) {
-      var v = parseFloat(i.style.width), box = i.closest('[data-course], a, li') || i.parentNode, t = box.querySelector('h2, b, .t'), was;
+    var sys = location.hash.indexOf('#/sys') === 0;
+    [].forEach.call(app.querySelectorAll('.meter i, .cl-l b'), function (i) {
+      var v = parseFloat(i.style.width), of = i.parentNode.getAttribute('data-of'), box = i.closest('[data-course], a, li') || i.parentNode, t = box.querySelector('h2, b, .t'), was;
       if (isNaN(v)) return;
-      was = grew(location.hash + '|' + i.parentNode.className + '|' + (box.getAttribute('data-course') || (t && t.textContent) || ''), v);
+      was = grew(of ? (sys ? 'sys-line|' : 'line|') + of : location.hash + '|' + i.parentNode.className + '|' + (box.getAttribute('data-course') || (t && t.textContent) || ''), v);
       if (was == null || !motion()) return;
       i.animate([{ clipPath: 'inset(0 0 0 ' + (100 - 100 * was / v) + '% round 99px)' }, { clipPath: 'inset(0 0 0 0 round 99px)' }], { duration: 600, delay: 240, easing: OUT_E, fill: 'backwards' });
     });
     [].forEach.call(app.querySelectorAll('.pw'), function (w) {
       var box = w.closest('[data-ch], [data-course]'), p = w.querySelector('.p'), v = p ? parseFloat(p.getAttribute('stroke-dasharray')) : 0, was;
       if (!box) return;
-      was = grew((location.hash.indexOf('#/sys') === 0 ? 'sys|' : 'ring|') + (box.getAttribute('data-ch') || box.getAttribute('data-course')), v);      /* one course, or one chapter, on every screen that shows it */
+      was = grew((sys ? 'sys|' : 'ring|') + (box.getAttribute('data-ch') || box.getAttribute('data-course')), v);      /* one course, or one chapter, on every screen that shows it */
       if (was != null && motion()) p.animate([{ strokeDasharray: was + ' 100' }, { strokeDasharray: v + ' 100' }], { duration: 600, delay: 240, easing: OUT_E, fill: 'backwards' });
     });
   }

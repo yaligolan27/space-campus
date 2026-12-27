@@ -819,8 +819,10 @@
     scopedStats().then(function (st) { state.data.stats = st; state.loading = false; render(); })
       .catch(function (err) { state.loading = false; showError(err); });
   }
+  // the line that stood here until it was known who is asking
+  function waited() { var w = $('adm-wait'); if (w) w.remove(); }
   function gate(title, text, actions, fine) {
-    var wait = $('adm-wait'); if (wait) wait.hidden = true;
+    waited();
     $('app').hidden = true; $('gate').hidden = false;
     $('gate-title').textContent = title; $('gate-text').textContent = text;
     var a = $('gate-actions'); a.textContent = ''; add(a, actions);
@@ -846,7 +848,7 @@
   // m: מה ש-campus.me() החזיר (או נתוני ההדגמה). קובע מה מותר לראות ומאיזה טווח להתחיל.
   function enter(m) {
     state.me = m; state.admin = !!m.is_admin;
-    if (MNT) { head(); $('app').hidden = false; $('adm-wait').hidden = true; }
+    if (MNT) { head(); $('app').hidden = false; waited(); }
     var toMedia = $('to-media'); if (toMedia) toMedia.hidden = !state.admin || DEMO;     // מסך ההעלאה של תוצרי הפרקים: למנהלים בלבד
     var mine = (m.staff || []).map(function (x) { return x.cohort_id; });
     var saved = lsGet(LS_SCOPE), fromStaff = lsGet(LS_STAFF_COHORT);

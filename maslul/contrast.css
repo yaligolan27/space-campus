@@ -70,6 +70,7 @@ header.bar::before{display:none!important}
 .les-rail .c i{background:Highlight!important;outline:2px solid Highlight;outline-offset:1px}
 .les-rail li:not(:last-child)::before{background:GrayText!important}
 .les-prog i,.steps i{background:GrayText!important}
-.les-prog i::after,.steps .d{background:CanvasText!important}
-.les-prog .c i::after,.steps .c{background:Highlight!important}
+.cl-l i{box-sizing:border-box;height:7px!important;border:1px solid CanvasText;background:Canvas!important}      /* a chapter that is still ahead is an empty part of the line */
+.les-prog i::after,.steps .d,.cl-l .d b{background:CanvasText!important}
+.les-prog .c i::after,.steps .c,.cl-l i:not(.d) b{background:Highlight!important}
 .les-pm span::before,.les-pm span::after{background:ButtonText!important}

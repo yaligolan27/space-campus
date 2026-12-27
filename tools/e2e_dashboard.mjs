@@ -397,6 +397,13 @@ try {
   await pn.locator('.adm .status').waitFor();
   ok((await pn.evaluate(() => location.hash)) === B8 + 'overview', 'new: a screen of the dashboard has an address of its own');
   ok((await pn.locator('.adm .mng-big').count()) === 1 && (await pn.locator('.adm .mng-kpi .kpi').count()) === 4 && (await pn.locator('.adm .chart .mng-bars').count()) === 1, 'new, overview: one large number, four beside it, and the chart');
+  /* a contrast theme of Windows takes every ground away: the days of the chart are still seen */
+  for (const colorScheme of ['dark', 'light']) {
+    await pn.emulateMedia({ forcedColors: 'active', colorScheme });
+    const [ground, bars] = await pn.evaluate(() => [getComputedStyle(document.body).backgroundColor, [...document.querySelectorAll('.adm .mng-bars i')].map((e) => getComputedStyle(e).backgroundColor)]);
+    ok(bars.length > 1 && bars.every((c) => c !== ground), 'new, overview: the chart is seen in a ' + colorScheme + ' contrast theme', ground + ' ' + [...new Set(bars)].join(' '));
+  }
+  await pn.emulateMedia({ forcedColors: null, colorScheme: null });
   const insHref = await pn.locator('.adm .ins a').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
   ok(insHref.length > 0 && insHref.every((x) => x.startsWith('#/sys/staff/') || x.startsWith(B8)), 'new, overview: an insight leads to its screen here (the commanders\' system or the dashboard): ' + insHref.join(' '), insHref.join(' '));
   ok((await pn.locator('.adm .status a').getAttribute('href')) === B8 + 'health', 'new, overview: the state of the system leads to the health screen');
