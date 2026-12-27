@@ -202,21 +202,26 @@
   }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   /* a sentence that may carry formulas (a question, an answer, an explanation): inside the Hebrew a formula is one piece, read
-     from left to right, and a short one is not split between two lines. A bracket of the sentence itself stays outside it */
+     from left to right, and a short one is not split between two lines. A bracket of the sentence itself stays outside it.
+     What is found in the middle of an expression grows to the whole of it (c/(2B), R/(R+h), L2A, Sentinel-2A): a part that stands alone turns
+     round with the rest, and c/(2B) is read as (2B)/c. tools/e2e_order.mjs looks at every text */
   var FML = (function () {
     var a = 'A-Za-z\\u0370-\\u03FF\\u00B5', fn = '(?:sin|cos|tan|cot|ln|log|exp)[²³]?\\s(?=[' + a + '0-9√(])';      /* cos φ is one thing, although there is a space in it */
     var t = '(?:' + fn + '|[^\\s\\u0590-\\u05FF,.:;?!"]|[.,](?=\\d))';
-    return new RegExp('(?:' + fn + ')?[' + a + '0-9½√(]' + t + '*(?:\\s[=≈≤≥<>+−×·÷/]\\s' + t + '+)+|[0-9√(]' + t + '*[' + a + '·×]' + t + '+|[0-9√(]' + t + '*[' + a + ']', 'g');      /* 8.6·10⁻¹³ too: a dot between two numbers turns them round */
+    return new RegExp('(?:' + fn + ')?[' + a + '0-9½√(]' + t + '*(?:\\s[=≈≤≥<>+−×·÷/]\\s' + t + '+)+|[0-9½√(]' + t + '*[' + a + '·×]' + t + '+|[0-9½√(]' + t + '*[' + a + ']|√\\d', 'g');      /* 8.6·10⁻¹³ too: a dot between two numbers turns them round */
   })();
+  var SIGN = /[A-Za-z0-9\u0370-\u03FF\u00B5²³¹⁰-⁹⁺⁻₀-₉½√·×÷\/+−=^_()]/;      /* what an expression is made of */
   function prose(t) {
     var s = '', runs = [], h = '', at = 0, k, from, end;
     /* what its writer marked to be read from left to right stands between U+2066 and U+2069 (plain() in tools/build_hub_apollo.py): a point (4, −3), a row of numbers */
     String(t == null ? '' : t).split(/\u2066([^\u2069]*)\u2069/).forEach(function (x, i) { if (i % 2) runs.push([s.length, s.length + x.length]); s += x; });
     s.replace(FML, function (m, i) {
-      var from = 0, end = m.length, deep = 0;
-      for (var k = 0; k < m.length; k++) if (m.charAt(k) === '(') deep++; else if (m.charAt(k) === ')' && --deep < 0) { end = k; break; }
-      if (deep > 0 && m.charAt(0) === '(') from = 1;
-      if (end - from > 1) runs.push([i + from, i + end]);
+      var from = i, end = i + m.length, deep = 0;
+      while (from && (SIGN.test(s.charAt(from - 1)) || (s.charAt(from - 1) === '-' && /[A-Za-z0-9]/.test(s.charAt(from - 2))))) from--;
+      while (SIGN.test(s.charAt(end))) end++;
+      for (var k = from; k < end; k++) if (s.charAt(k) === '(') deep++; else if (s.charAt(k) === ')' && --deep < 0) { end = k; break; }
+      if (deep > 0 && s.charAt(from) === '(') from++;
+      if (end - from > 1) runs.push([from, end]);
       return m;
     });
     runs.sort(function (a, b) { return a[0] - b[0]; });
@@ -2450,7 +2455,7 @@
     var w = glWhere(t), rel = (t.r || []).map(glTerm).filter(Boolean);
     return '<article class="gl-card' + (t.id === GL.sel ? ' hit' : '') + '" data-gl-id="' + esc(t.id) + '" aria-label="' + esc(t.t) + '">' +
       '<h3 class="gl-h"><span class="gl-he">' + esc(t.t) + '</span>' + (t.en ? ' <bdi class="gl-en" dir="ltr">' + esc(t.en) + '</bdi>' : '') + '</h3>' +
-      '<p>' + (t.l || esc(t.d)) + '</p>' +
+      '<p>' + (t.l || prose(t.d)) + '</p>' +
       (t.f ? '<div class="gl-f" dir="ltr">' + t.f + '</div>' : '') +
       (t.s && t.s.length ? '<ul class="gl-s">' + t.s.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') +
       (t.v && GL.pk.slug ? '<div class="gl-v" data-v="' + esc(t.v) + '" data-n="' + esc(t.t) + '"></div>' : '') +

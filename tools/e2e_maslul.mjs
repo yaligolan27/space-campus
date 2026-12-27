@@ -855,17 +855,17 @@ if (on('5b', 'every step of every chapter')) {
       const topics = c.lessons.map((L) => { const f = V[((pk.lessons.find((l) => l.id === L.id) || {}).video || {}).id]; return { id: L.id, n: L.n, min: L.min, film: !!(f && f.file), D: D.topics[L.id] }; });
       /* what its writer marked to be read from left to right, in the questions of the text: a point (4, −3), a row of numbers */
       const from = join(here, 'courses', e.id, 'chapters', pk.slug), marks = new Set();
-      for (const x of (await readdir(join(from, 'data'))).filter((n) => /^40-/.test(n))) for (const m of (await readFile(join(from, 'data', x), 'utf8')).matchAll(/<span class=(?:'|\\")ltr(?:'|\\")>([^<]*\d[^<\d]+\d[^<]*)<\/span>/g)) marks.add(norm(m[1]));
+      for (const x of (await readdir(join(from, 'data'))).filter((n) => /^40-/.test(n))) for (const m of (await readFile(join(from, 'data', x), 'utf8')).matchAll(/<span class=(?:'|\\")ltr(?:'|\\")>([^<]*\d[^<\d]+\d[^<]*)<\/span>/g)) marks.add(norm(m[1].replace(/\\"/g, '"').replace(/\\u(200[ef])/g, (x, h) => String.fromCharCode(parseInt(h, 16)))));
       const got = await p.evaluate(async ([cid, topics, D, marks]) => {
         const flat = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d; }, norm = (t) => t.replace(/\u2060/g, '').replace(/\s+/g, ' ').trim(), $$ = (s) => [...document.querySelectorAll('.les-col ' + s)], txt = (s) => $$(s).map((x) => norm(x.textContent));
         let all = '', count = 0, found = 0; const num = [], turn = [];
-        const order = () => {                                                    /* the letters of a marked part stand one after the other, from left to right */
+        const order = () => {                                                    /* the letters of a marked part stand one after the other, from left to right; a unit in Hebrew inside it is a word of its own */
           let s = ''; const at = [];
           for (const w = document.createTreeWalker(document.querySelector('.les-col'), NodeFilter.SHOW_TEXT); w.nextNode();) for (let i = 0, t = w.currentNode.data; i < t.length; i++) if (!/[\u2060\u2066\u2069]/.test(t[i])) { s += t[i] === '\u00a0' ? ' ' : t[i]; at.push([w.currentNode, i]); }
           for (const m of marks) for (let k = s.indexOf(m); k >= 0; k = s.indexOf(m, k + 1)) {
             if (/\d,? $/.test(s.slice(0, k).slice(-3)) || /^,? \d/.test(s.slice(k + m.length, k + m.length + 3))) continue;      /* a piece of a longer row, which was not marked */
             let was = null, ok = true;
-            for (let i = k; i < k + m.length; i++) { const r = document.createRange(); r.setStart(at[i][0], at[i][1]); r.setEnd(at[i][0], at[i][1] + 1); const b = r.getBoundingClientRect(); if (!b.width) continue; if (was && Math.abs(was.top - b.top) < 6 && b.left < was.left + .1) ok = false; was = b; }
+            for (let i = k; i < k + m.length; i++) { if (/[\u0590-\u05ff"'\u200e\u200f]/.test(s[i])) continue; const r = document.createRange(); r.setStart(at[i][0], at[i][1]); r.setEnd(at[i][0], at[i][1] + 1); const b = r.getBoundingClientRect(); if (!b.width) continue; if (was && Math.abs(was.top - b.top) < 6 && b.left < was.left + .1) ok = false; was = b; }
             if (was) { found++; if (!ok) turn.push(location.hash.slice(9) + ' ' + m); }
           }
         };
