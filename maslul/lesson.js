@@ -32,7 +32,7 @@
   }
   function open(app, K) {
     var esc = K.esc, ic = K.ic, pk = K.pk, ch = K.ch, D = K.data;
-    var mq = matchMedia(STACK), phone = matchMedia('(max-width:620px)'), at = null, ps = [], els = [], marked = {}, cur = -1, t0 = Date.now(), gone = false, later = [];
+    var mq = matchMedia(STACK), phone = matchMedia('(max-width:620px)'), at = null, ps = [], els = [], marked = {}, cur = -1, gone = false, later = [];
     var checks = {}, vids = {}, asked = {};
     (pk.sections || []).forEach(function (x) { if (x.check) checks[x.id] = x.check; });
     (pk.videos || []).forEach(function (v) { vids[v.id] = v; });
@@ -1242,10 +1242,17 @@
     function onFonts() { if (gone || !at) return; fits(col); settle(); lid.again(); lay(); }
     if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', onFonts);
 
+    /* How long it is studied: only while the tab is in front, and something was done here in the last two minutes or a film plays. The
+       rule of the chapter pages (engine/campus.js): a topic that was left open is not an hour of study */
+    var CLOCK = { at: Date.now(), ms: 0 }, STIRS = ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'scroll', 'keydown', 'input', 'timeupdate', 'message'];
+    function stir() { var n = Date.now(); if (CLOCK.at) CLOCK.ms += Math.min(Math.max(0, n - CLOCK.at), 12e4); CLOCK.at = document.hidden ? 0 : n; }
+    STIRS.forEach(function (n) { window.addEventListener(n, stir, { capture: true, passive: true }); }); document.addEventListener('visibilitychange', stir);
+
     return {
       go: go, word: word, turn: turn, tint: tint,
-      time: function () { var m = Math.min((Date.now() - t0) / 60000, 60); if (m >= 0.5) t0 = Date.now(); return m; },      /* minutes since it was last asked, once there is something to write */
+      time: function () { stir(); var m = CLOCK.ms / 60000; if (m >= 0.5) CLOCK.ms = 0; return m; },      /* minutes since it was last asked, once there is something to write */
       end: function () {
+        STIRS.forEach(function (n) { window.removeEventListener(n, stir, { capture: true }); }); document.removeEventListener('visibilitychange', stir);
         gone = true; halt(); opens(); clearTimeout(T.scene); clearTimeout(T.rest); clearTimeout(T.live); if (RO) RO.disconnect();
         document.removeEventListener('keydown', onKey, true); window.removeEventListener('message', onMsg); window.removeEventListener('popstate', onPop); window.removeEventListener('resize', onSize); window.removeEventListener('blur', toStage);
         window.removeEventListener('beforeprint', onPrint); window.removeEventListener('afterprint', onPrint);

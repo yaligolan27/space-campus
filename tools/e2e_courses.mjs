@@ -128,7 +128,7 @@ async function open(path, { note = LEARNER, store = {}, width = 1440, before } =
     await ctx.close();
   } };
 }
-const text = (page, sel) => page.locator(sel).first().innerText().catch(() => '');
+const text = (page, sel) => page.locator(sel).first().innerText().then((t) => t.replace(/\u2060/g, '').replace(/\u00a0/g, ' '), () => '');      /* without the signs that hold two words on one line */
 const ago = (d) => new Date(NOW.getTime() - d * DAY).toISOString();
 /* a learner in the new course: its first chapter done, the second started; questions of both courses wait today */
 function record({ topic = 'dm02', due = true } = {}) {

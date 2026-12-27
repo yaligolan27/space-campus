@@ -464,6 +464,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .shelf:has(.now) .day::before{display:none}
   .shelf:has(.now) .day .moon{width:54px}
   a.now{max-width:none;padding:12px 0 0;border-top:1px solid var(--hair)}
+  .shelf a.now:is(.hot,.wait){order:-2;padding-top:0;border:0}.shelf a.now:is(.hot,.wait):not([hidden])~.day{padding-top:14px;border-top:1px solid var(--hair);border-radius:0}      /* the attendance is open now: it is what waits, so it is the first */
   a.now b{font-size:18px}
   a.now small{font-size:15px}
   .pick{flex-direction:column;overflow:visible}

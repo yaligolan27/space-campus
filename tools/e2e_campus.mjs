@@ -334,7 +334,7 @@ async function drawn(page) {
   await page.waitForTimeout(120);
 }
 async function go(page, hash) { await page.evaluate((h) => { location.hash = h; }, hash); await drawn(page); }
-const text = (page, sel) => page.locator(sel).first().innerText().catch(() => '');
+const text = (page, sel) => page.locator(sel).first().innerText().then((t) => t.replace(/\u2060/g, '').replace(/\u00a0/g, ' '), () => '');      /* without the signs that hold two words on one line */
 const count = (page, sel) => page.locator(sel).count();
 /* adding to a list stands behind one button when somebody is on the list already */
 const adder = async (page) => { const was = await page.locator('.mng-add').evaluate((d) => d.open); if (!was) await page.click('.mng-add > summary'); return was; };
