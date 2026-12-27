@@ -62,7 +62,7 @@ python3 tools/build_maslul.py --packs dist/hub/packs --site dist --out dist/masl
 # The lessons themselves, cut into parts of about three minutes and into moments (maslul/lesson.js reads them).
 python3 tools/build_lessons.py --packs dist/hub/packs --out dist/maslul
 # A script that the app asks for later may be newer than the page of a tab that was open before the deploy: it checks that first (tools/same_build.js).
-for f in lesson:lesson sky:. manage:. commanders:. dashboard:.; do
+for f in lesson:lesson sky:. streak:. manage:. commanders:. dashboard:.; do
   { sed -n -e "s/'BUILD'/'${build_id:0:12}'/" -e "s/SCREEN/${f#*:}/" -e '/^(function/,$p' tools/same_build.js; cat "dist/maslul/${f%%:*}.js"; } > dist/maslul/.new
   mv dist/maslul/.new "dist/maslul/${f%%:*}.js"
 done

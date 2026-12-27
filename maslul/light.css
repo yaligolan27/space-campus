@@ -96,19 +96,27 @@
   @media (min-width:761px){
     --wr:calc((100vh - var(--barh) - 34px)/2);--wy:calc(var(--barh) + 2px + var(--wr));--wx:min(54vw - var(--wr),27vw + 40px);
     .trip{inset:calc(var(--wy) - var(--wr)) auto auto calc(var(--wx) - var(--wr) + var(--zx));width:calc(2*var(--wr));height:calc(2*var(--wr))}
-    #bg>:is(img,.depth),.les-bg{
+    #bg>:is(img,.depth,.df),.les-bg{
       --l:max(0px,var(--wx) - var(--wr));--t:max(0px,var(--wy) - var(--wr));
       inset:var(--t) auto auto var(--l);width:calc(min(100vw,var(--wx) + var(--wr)) - var(--l));height:calc(min(100vh,var(--wy) + var(--wr)) - var(--t))
     }
-    #bg>:is(img,.depth){--open:circle(var(--wr) at calc(var(--wx) - var(--l)) calc(var(--wy) - var(--t)));clip-path:var(--open)}
+    #bg>:is(img,.depth,.df){--open:circle(var(--wr) at calc(var(--wx) - var(--l)) calc(var(--wy) - var(--t)));clip-path:var(--open)}
+    /* the launcher of the daily practice stands in the middle of the window. What happens on the pad (a part that docks, a launch) opens the window over the whole
+       screen, and it closes when the words are back. --pw, --ph: how large the photograph is, which covers its box */
+    #bg img[src*="/streak/"]{
+      --bw:calc(min(100vw,var(--wx) + var(--wr)) - var(--l));--bh:calc(min(100vh,var(--wy) + var(--wr)) - var(--t));--pw:max(var(--bw),1.7778*var(--bh));--ph:calc(.5625*var(--pw));
+      object-position:clamp(var(--bw) - var(--pw),var(--wx) - var(--l) - var(--sx)*var(--pw),0px) clamp(var(--bh) - var(--ph),max(var(--bh) - 26px - var(--lo)*var(--ph),18px - var(--tp)*var(--ph)),0px)
+    }
+    #bg.roll{--wr:calc(100vw - var(--wx) + 30vh)}
+    #bg.roll::after{display:block;z-index:1;inset:0 0 auto;height:200px;opacity:1;background:linear-gradient(180deg,rgba(2,4,11,.62),rgba(2,4,11,.5) 24%,rgba(2,4,11,.28) 48%,rgba(2,4,11,.1) 74%,rgba(2,4,11,0));clip-path:circle(var(--wr) at var(--wx) var(--wy))}
+    &:has(#bg.roll) .ptop{color-scheme:dark;color:var(--ink)}
     &:has(.player,.plc){--wx:min(min(54vw,100vw - 430px) - var(--wr),27vw + 40px)}      /* their words are 390px wide at least (--col), also on a tablet that stands */
     &:has(.md){--wx:min(100vw - clamp(420px,50vw,760px) - 34px - var(--wr),27vw + 40px)}      /* a podcast, a notebook: a wider column */
-    .trip .moon{width:62%}
     .trip:has(.rk-av){--l:max(0px,var(--wx) - var(--wr));left:calc(var(--l) + var(--zx));width:calc(var(--wx) + var(--wr) - var(--l))}      /* a face stands in the middle of what is seen of the window: on a tablet that stands, a part of it is off the screen */
     .trip .rk-av{width:clamp(86%,100% - 9*(2*var(--wr) - var(--wx) - var(--wr) + var(--l) - 24px),100%)}      /* she fills a window that is seen whole; in one that goes off the screen she stands in a smaller one of her own */
     .trip .rk-av::after{inset:0}
     #bg img[src*="walls/dish"]{object-position:7% 50%}      /* the ground station stands at the side of its photograph */
-    /* the home: the words beside the window, and the Moon of the daily practice on its rim */
+    /* the home: the words beside the window, and the small window of the daily practice on its rim */
     .home .lead{max-width:calc(46vw - var(--pad) - 44px)}
     .home h1:not(.cl~*,.lng){font-size:clamp(34px,min(4.7vw,9svh),72px)}      /* (under the line of the course, the home of the Apollo system, the title has its own size: app.css) */
     @media (max-width:1180px) and (max-height:700px){.home h1.lng{font-size:clamp(28px,6svh,38px)}}
@@ -119,7 +127,7 @@
     .day::before{display:none}      /* the shade behind it. On a phone the same element is the thin line between it and the courses */
     .home .day{--rx:.5446;--ry:.8387;position:fixed;margin:0;padding:0;gap:16px;flex-direction:row-reverse;left:max(14px,var(--wx) + var(--rx)*var(--wr) - 42px + var(--zx));top:calc(var(--wy) + var(--ry)*var(--wr) - 42px)}
     .home .crsw:not([data-n="1"],[data-n="2"])~.day{--rx:.342;--ry:.94}      /* three windows of courses need the room beside it */
-    .home .day .moon{box-shadow:0 0 0 6px var(--bg)}
+    .home .day .pw{box-shadow:0 0 0 6px var(--bg);background:var(--bg)}
     @media (max-width:1140px){.home .crsw:not([data-n="1"],[data-n="2"])~.day{--rx:.2}}
     .home .day .only-d{display:inline}      /* its second line holds the name away from the rim */
     @media (max-height:540px){.home .day small{display:none}}      /* a phone on its side: the words over it are near */
@@ -255,7 +263,12 @@
     }
     .pick{color-scheme:dark;color:var(--ink)}
     #bg{position:absolute;height:100svh}      /* a screen that is longer than the phone takes its window along */
-    #bg>:is(img,.depth){--open:circle(var(--lr) at 50% calc(var(--lb) - var(--lr) - var(--pt)));top:var(--pt);height:calc(max(var(--lb),var(--lw)) - var(--pt));clip-path:var(--open)}
+    #bg>:is(img,.depth,.df){--open:circle(var(--lr) at 50% calc(var(--lb) - var(--lr) - var(--pt)));top:var(--pt);height:calc(max(var(--lb),var(--lw)) - var(--pt));translate:none;clip-path:var(--open)}
+    #bg img[src*="/streak/"]{object-position:50% var(--pan,min(0px,var(--gz) - var(--pt) - var(--lo)*var(--h)))}
+    #bg .df::after{content:none}
+    #bg.roll{--lb:calc(100svh + 9vw)!important;--lr:150vw!important}      /* what happens on the pad: the window opens over the whole phone, and closes when the words are back */
+    .trip:empty~:is(.lead,.stage)::before{display:none}
+    .trip:empty~.folds{background:none}
     #bg::before{content:"";display:block;position:absolute;z-index:auto;inset:0;opacity:0;background:#02040B;clip-path:circle(var(--lr) at 50% calc(var(--lb) - var(--lr)))}      /* over the photograph of a film there is night (--pt: where it begins) */
     #bg::after{content:"";display:block;position:absolute;z-index:1;inset:0 0 auto;height:calc(var(--barh) + 44px);opacity:0;background:linear-gradient(180deg,rgba(2,4,11,.6),rgba(2,4,11,.42) 40%,rgba(2,4,11,0));clip-path:circle(var(--lr) at 50% calc(var(--lb) - var(--lr)))}      /* for the words of the bar, and only in the window: a low one ends above it */
     #bg:not([data-lid="away"]):has(>.on:not(.paper))::before,#bg:not([data-lid="away"]):has(>.on:not(.paper))::after{opacity:1}
@@ -263,8 +276,8 @@
     &:has(#bg>img.on:not([data-late="wait"])):has(.on-way) :is(header.bar,.on-way){background:none;color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}      /* the first moment of who comes back */
     body:has(.pick) header.bar{position:absolute}
     &:has(.home,.course,.plc,.pick,.player:not(.slides),.les>.les-page:not(.doc)){--tip:#02040B}      /* the top of the screen is in the window (barColor() in app.js) */
-    /* an exam, the daily practice: the Moon or the film stands in the window, and a photograph is seen as far down as the words begin.
-       While there is a question only the bar stands in it, and the words pass under it */
+    /* an exam, the daily practice: its film stands in the window, and a photograph is seen as far down as the words begin.
+       While there is a question of an exam only the bar stands in it, and the words pass under it */
     .player:not(.slides) .ptop{color-scheme:dark;color:var(--ink)}
     .long .ptop::before{display:none}
     .player:has(.trip,.reel,.done-s) .ptop{position:relative}
@@ -285,7 +298,7 @@
     body>.beyond::after{background:rgba(2,4,11,.6)}
     body>.beyond.stars::after{background:none}
     .cons-was{color-scheme:dark;color:var(--ink)}
-    &:has(#bg.list):has(.player){--lb:calc(84px + env(safe-area-inset-top,0px));--lr:150vw;
+    &:has(#bg.list:not(.film)):has(.player){--lb:calc(84px + env(safe-area-inset-top,0px));--lr:150vw;
       #bg{position:fixed;z-index:19}
       .ask{padding-top:calc(var(--top,24px) + 18px)}
       .md .stage{padding-top:42px}

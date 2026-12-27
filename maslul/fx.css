@@ -1,8 +1,9 @@
 /* The visual effects of the site (with fx.js): what moves when the learner presses, answers and finishes.
    Everything that moves stands under html.fx-on, which fx.js sets only when the system does not ask for less motion.
-   Only transform and opacity move, so nothing here changes the size of a screen or scrolls it sideways. Three exceptions: a
-   fold, details, whose height opens; a photograph that opens out of its round window or closes into it (clip-path); and the
-   ring round a window, when what it counts was just finished (stroke-dasharray).
+   Only transform and opacity move, so nothing here changes the size of a screen or scrolls it sideways. Four exceptions: a
+   fold, details, whose height opens; a photograph that opens out of its round window or closes into it (clip-path); the
+   ring round a window, when what it counts was just finished (stroke-dasharray); and the fuel that
+   rises in a launcher of the daily practice (a mask).
 
    One set of curves and times for the whole campus. A new motion takes them from here and never writes its own numbers.
    Why these, and when not to animate at all: .claude/skills/animate, .claude/skills/review-animations. */
@@ -16,6 +17,7 @@
   --t-panel:.32s;                                /* a panel */
   --t-scene:.5s;                                 /* the picture that fills a lesson changes behind the words */
   --t-shut:.75s;                                 /* the photograph of what was finished goes back into its window, over the whole screen */
+  --t-crane:1.1s;                                /* the crane of the daily practice lowers a part, and the camera comes closer to it */
 }
 
 /* the layer the stars fly in: above the screens, never in the way of a press */
@@ -50,10 +52,53 @@
 .fx-on #main.les-col.fx-enter>:not([data-now],[data-now]+*){animation:none}      /* of the many passages only what is seen */
 .fx-on .doc #main.les-col.fx-enter{animation:fx-in var(--t-move) var(--ease-out) backwards}      /* and a page that is read comes as one, with all that is written on it */
 .fx-on .doc #main.les-col.fx-enter>.les-p{animation:none}
-/* the Moon goes on from screen to screen, from where it stood to its new place (moonGoes() in app.js) */
-.fx-on .fly{animation:fx-fly var(--t-scene) var(--ease-in-out)}
-.fx-on #main.fx-enter>:has(.fly){animation:none}
-@keyframes fx-fly{from{transform:translate(var(--x),var(--y)) scale(var(--s))}}
+
+/* the daily practice (PADS in app.js, streak.js). The part of today comes down from above and sways a little under its crane, its golden outline breathes, and with
+   every answer the part comes down and the camera goes closer. When it docks, the outline flashes and the cable goes up. In the evening the parts that go
+   at midnight come and go. During a launch the shade and the words are away, and on a phone the photograph grows until it fills the screen */
+.fx-on .df,.fx-on #bg img.on[src*="/streak/"]:not(.open){transition:opacity var(--t-scene) var(--ease-out),translate var(--t-crane) var(--ease-out),scale var(--t-crane) var(--ease-out),filter var(--t-scene) linear}
+.fx-on .dp-u{transition:transform var(--t-scene) var(--ease-out),opacity var(--t-move) linear}
+.fx-on .dp-u.come{transition-duration:var(--t-crane),var(--t-move)}
+.fx-on .dp-q{animation:fx-sway 5.2s ease-in-out infinite}
+.fx-on .dp-u:not(.on) .dp-q,.fx-on .dp-u.dock .dp-q{animation-play-state:paused}
+@keyframes fx-sway{0%,100%{transform:rotate(.16deg)}50%{transform:rotate(-.16deg)}}
+.fx-on .dp-c{transition:transform var(--t-shut) var(--ease-in-out),opacity var(--t-scene) linear}
+.dp-u.free .dp-c{transform:translateY(-16%);opacity:0}
+.fx-on .dp-r{transition:transform var(--t-scene) var(--ease-out),opacity var(--t-panel) linear}
+.fx-on .dp-n.fuel{transition:--dp-f var(--t-scene) var(--ease-out)}
+.fx-on .dp-n.on{transition:opacity var(--t-panel) linear}
+.fx-on .dp-o{transition:opacity var(--t-panel) linear}
+.fx-on .df:is([data-s="wait"],[data-s="eve"]) .dp-o.on{animation:fx-breathe 2.6s ease-in-out infinite}
+@keyframes fx-breathe{0%,100%{opacity:.95}50%{opacity:.34}}
+.fx-on .dp-o.flash{animation:fx-flash var(--t-shut) var(--ease-out) both}
+@keyframes fx-flash{from{opacity:1;filter:saturate(.35) brightness(1.6)}to{opacity:0;filter:saturate(1) brightness(1)}}
+.fx-on .dp-k{transition:opacity var(--t-crane) linear}
+.fx-on .dp-x{transition:opacity var(--t-scene) linear}
+.fx-on .df[data-s="eve"] :is(.dp-l,.dp-x).on{animation:fx-goes 3.4s ease-in-out infinite;--lo:.1}
+.fx-on .df[data-s="eve"] .dp-l.on{--lo:0}
+@keyframes fx-goes{0%,16%,100%{opacity:var(--lo)}56%,76%{opacity:1}}
+.dp-g.off{transform:translateY(-24%);opacity:0}
+.fx-on .dp-g{transition:transform var(--t-scene) var(--ease-in-out),opacity var(--t-panel) linear .12s}
+.fx-on .df.gone .dp>video{transition:opacity var(--t-scene) var(--ease-out)}
+.fx-on .df::after{transition:opacity var(--t-scene) var(--ease-out)}
+.fx-on #bg.roll .df::after{transition-delay:var(--t-scene)}      /* the photograph has an edge until it fills the screen */
+.fx-on #bg.film::after{transition:opacity var(--t-panel)}
+.fx-on .fl-p,.fx-on .fl-f{transition:opacity var(--t-scene) var(--ease-out)}
+.fx-on .fl-l{transition:opacity var(--t-scene) linear calc(var(--i,0)*.14s + .2s)}      /* the lights go on, one launcher after the other */
+.fx-on .fl-i.on .fl-g{animation:fx-breathe 2.6s ease-in-out infinite}
+.fx-on :is(.plc,.player) :is(.folds,.stage,.ptop-m,.left),.fx-on .plc>.lead,.fx-on body:has(.plc,.player) :is(#bar,.tabbar){transition:opacity var(--t-move) var(--ease-out)}
+.fx-on .df-n .was{animation:fx-num-out var(--t-panel) var(--ease-out) var(--t-move) both}
+.fx-on .df-n .now{animation:fx-num-in var(--t-scene) var(--ease-out) var(--t-move) both}
+.fx-on .hush .df-n :is(.was,.now){animation:none}
+@keyframes fx-num-out{from{opacity:1}to{opacity:0;transform:translateY(-.34em)}}
+@keyframes fx-num-in{from{opacity:0;transform:translateY(.38em)}}
+.fx-on .df-n:not(.up) .was{animation-name:fx-num-down}      /* it counts down to the launch */
+.fx-on .df-n:not(.up) .now{animation-name:fx-num-next}
+@keyframes fx-num-down{from{opacity:1}to{opacity:0;transform:translateY(.34em)}}
+@keyframes fx-num-next{from{opacity:0;transform:translateY(-.38em)}}
+.fx-on :is(.df-t,.df-p) :is(.t,.x){animation:fx-tick 1.6s ease-in-out infinite}
+.fx-on :is(.df-t,.df-p) .x{animation-duration:1.1s}
+@keyframes fx-tick{50%{opacity:.5}}
 
 /* the next step of a lesson, the next question: it comes from the side the reading goes to (left), and back from the other */
 .fx-on .fx-next{animation:fx-side var(--t-move) var(--ease-out);--fx-x:-14px}
@@ -131,7 +176,7 @@
    the way (--wx, --wy, --wr and --lb in light.css). The sky of "my progress" is the same window, so it begins where the photograph
    stood (skyGoes() in app.js), and on its way out it goes along (.sky-was) */
 .fx-on:not(.fx-key)[data-theme="light"] :is(#bg,.les-scene,body>.beyond){--go:var(--t-scene) var(--ease-in-out);--go-f:var(--t-move) var(--ease-out);--glide:--wx var(--go),--wy var(--go),--wr var(--go),--lr var(--go),--pt var(--go),--lb var(--go-f),--lw var(--go-f);transition:var(--glide),transform var(--go),visibility var(--t-scene),opacity var(--t-scene) var(--ease-out)}
-.fx-on:not(.fx-key)[data-theme="light"]:has(.les) :is(#bg,.les-scene,body>.beyond){--go-f:var(--go)}
+.fx-on:not(.fx-key)[data-theme="light"]:has(.les) :is(#bg,.les-scene,body>.beyond),.fx-on:not(.fx-key)[data-theme="light"] #bg.film{--go-f:var(--go)}
 .fx-on:not(.fx-key)[data-theme="light"] #bg[data-fresh]{transition:none}
 .fx-on:not(.fx-key)[data-theme="light"] #bg[data-now]{transition:var(--glide)}      /* another photograph takes the place of the one that had closed into its window (lid()) */
 .fx-on[data-theme="light"] .les:not(.over) .les-scene{transition:var(--glide,opacity 0s),background-color var(--t-scene) var(--ease-out)}
@@ -146,7 +191,7 @@
 .fx-on:not(.fx-key)[data-theme="light"] #bg:not([data-fresh])>img.on:first-child{transition:none}
 /* the way out of a topic (keep() in app.js): the window is still large, and the words of the next screen wait until it is out of their place */
 .fx-on:not(.fx-key)[data-theme="light"]:has(#bg>.kept) :is(#main.fx-enter,#bar .nav){animation:fx-in var(--t-move) var(--ease-out) calc(var(--t-scene)*.46) backwards}
-.fx-on:not(.fx-key)[data-theme="light"] #bg.wide::after{animation:fx-in var(--t-scene) var(--ease-out)}
+.fx-on:not(.fx-key)[data-theme="light"] #bg:is(.wide,.roll)::after{animation:fx-in var(--t-scene) var(--ease-out)}
 .fx-on[data-theme="light"] .sky-me.goes{animation:fx-glide var(--t-scene) var(--ease-in-out)}
 @media (min-width:761px){.fx-on:not(.fx-key)[data-theme="light"]:has(#bg>.sky-was) #main.fx-enter{animation:fx-in var(--t-move) var(--ease-out) calc(var(--t-scene)*.46) backwards}}      /* and on the way out the words wait, as after a topic */
 @media (max-width:760px){.fx-on[data-theme="light"] .sky-me.goes{animation-duration:var(--t-move);animation-timing-function:var(--ease-out)}}
@@ -216,6 +261,7 @@
    between it and them, and goes */
 .fx-on:not(.fx-key) .unfolds:not(.grows) .big{animation:fx-grow var(--t-panel) var(--ease-out)}
 .fx-on:not(.fx-key) .flies{transform-origin:0 0;animation:fx-fly var(--t-scene) var(--ease-drawer)}
+@keyframes fx-fly{from{transform:translate(var(--x),var(--y)) scale(var(--s))}}
 .fx-on:not(.fx-key) .shrunk .flies{animation:fx-open var(--t-panel) var(--ease-drawer)}
 .fx-on:not(.fx-key) .grows.unfolds .big{animation:fx-ground var(--t-pop) var(--ease-out)}
 .cuts{clip-path:inset(var(--cut) -100vw -100vh)}

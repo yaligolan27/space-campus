@@ -8,7 +8,8 @@
      3. answers in a topic: a right answer chimes and throws stars, a wrong one sounds low, "show me" stays neutral; a guess
         is no test and only ticks
      4. a topic finished: the phrase of the end and the rain of stars; not passed: calm notes, no rain
-     5. the daily practice done: the sweep and sparks of the streak; a practice exam passed: the fanfare
+     5. the daily practice done: the part of the day comes down into its place, then the sweep and sparks of the streak; a practice exam
+        passed: the fanfare
      6. "reduce motion": the same sounds, no stars, no rain, nothing animated
      7. every width: no errors, nothing scrolls sideways, the switch never pushes a bar wider than the screen; a regular
         screen has no sound button of its own, the settings screen has the one switch
@@ -18,9 +19,9 @@
         the words, or among them, and go back into it, none of it with "reduce motion"
      9. the depth of the photographs (maslul/depth.js): it comes after the photograph and stands exactly on it, the camera goes with
         the mouse and with the scroll, nothing is drawn while nothing moves; none without a graphics card, on a screen with no
-        photograph, or with "reduce motion"; a driver that stopped leaves the photograph
-    10. the way between two screens: a photograph is behind it at every moment, into a topic and out of it (or the ground of a page that is read); the window, the half or
-        the Moon that was pressed goes on into the next screen; what a screen leaves goes softly: its shade stays over its photograph
+        photograph, over a launcher, or with "reduce motion"; a driver that stopped leaves the photograph
+    10. the way between two screens: a photograph is behind it at every moment, into a topic and out of it (or the ground of a page that is read); the window or
+        the half that was pressed goes on into the next screen; what a screen leaves goes softly: its shade stays over its photograph
         until that is gone, and the sky of "my progress" comes over the photograph and goes under the next one; a chapter that is
         slow says so and one that did not come can be asked for again; on a phone the film stands at the top and the photograph under it
         in the light mode the window sets out at once, and leaves a phone upwards, with its picture in it, on the way to a screen of rows
@@ -207,7 +208,7 @@ if (want(3) && forms.length) {
   await v.ctx.close();
 }
 
-/* 5: the daily practice (the flame) and a practice exam passed (the fanfare) */
+/* 5: the daily practice (the part of the day) and a practice exam passed (the fanfare) */
 if (want(5)) {
   const v = await open('#/practice/go'), p = v.page;
   await p.waitForSelector('#ask .q-t', { timeout: 10000 });
@@ -218,14 +219,16 @@ if (want(5)) {
     await p.locator('#pfoot [data-act="next"]').click();
     if (k < n - 1) await p.waitForFunction((x) => document.querySelector('.ptop .left').textContent.indexOf((x + 2) + ' ') === 0, k);
   }
-  await p.waitForSelector('.done-s[data-end="streak"]'); await p.waitForTimeout(800);
+  await p.waitForFunction(() => document.querySelector('#bg .df[data-s="dock"]') || document.querySelector('.done-s[data-end="streak"]'), null, { timeout: 8000 }).catch(() => {});
+  check('the part of the day comes down into its place, and the words wait for it', await p.locator('#bg .df[data-s="dock"]').count() === 1 && await p.locator('.player.hush').count() === 1 && !(await log(p)).includes('streak'), J(await log(p)));
+  await p.waitForSelector('.done-s[data-end="streak"]', { timeout: 15000 }); await p.waitForTimeout(800);
   const l = await log(p);
   check('the daily practice is done: the streak sounds, after a chime for every right answer', l.includes('streak') && l.filter((x) => x === 'right').length === n, J(l));
-  check('the full Moon throws its sparks, without a rain', await rain(p) === 0);
+  check('the number of practices that are left throws its sparks, without a rain', await rain(p) === 0 && await p.locator('.done-s .df-n b').count() === 1);
   await clear(p);
   await p.goto(BASE + '/maslul/#/'); await p.waitForSelector('#bar');
   await p.goto(BASE + '/maslul/#/practice'); await p.waitForSelector('.plc h1'); await tick(p, 200);
-  check('the screen of the practice after it, only opened: silent', !(await log(p)).includes('streak') && /סיימת להיום/.test(await p.innerText('.plc h1')), J(await log(p)));
+  check('the screen of the practice after it, only opened: silent', !(await log(p)).includes('streak') && await p.innerText('.plc h1') === 'המכלים במקום', J([await log(p), await p.innerText('.plc h1')]));
   await v.ctx.close();
 
   const pool = PK1.test.filter((q) => q.type === 'mcq' || q.type === 'num');
@@ -430,8 +433,11 @@ if (want(9)) {
     check('depth: the camera came closer, and then nothing is drawn while nothing moves', !!a && a.z === 1 && a.x === 0 && a.y === 0, J(a));
     await p.mouse.move(860, 450); const b = await rest(p);
     check('depth: the camera goes with the mouse, and rests again', !!a && !!b && b.x > 0.8 && b.frames > a.frames, J(b));
-    await p.evaluate(() => { location.hash = '#/practice/go'; }); await p.waitForSelector('#ask .q-t', { timeout: 10000 }); await tick(p, 900);
-    check('depth: none on a screen with no photograph', !(await p.locator('canvas.depth').count()) && !(await st(p)).on);
+    await p.evaluate(() => { location.hash = '#/courses'; }); await p.waitForSelector('main.walls', { timeout: 10000 }); await tick(p, 900);
+    check('depth: none on a screen with no photograph', !(await p.locator('#bg img, canvas.depth').count()) && !(await st(p)).on);
+    await p.evaluate(() => { location.hash = '#/'; }); await drawn(p);
+    await p.evaluate(() => { location.hash = '#/practice/go'; }); await p.waitForSelector('#ask .q-t', { timeout: 10000 }); await p.waitForFunction(() => document.querySelectorAll('#bg img').length === 1, null, { timeout: 5000 }).catch(() => {}); await tick(p, 200);
+    check('depth: none over a launcher, whose parts move over their photograph, and nothing goes on behind it', await p.locator('#bg .df').count() === 1 && !(await p.locator('canvas.depth').count()) && !(await st(p)).on, J(await st(p)));
     await p.evaluate(() => { location.hash = '#/'; });
     check('depth: it is there again with the photograph', await drawn(p));
     await p.evaluate(() => document.querySelector('canvas.depth').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()); await tick(p, 300);
@@ -466,7 +472,7 @@ if (want(9)) {
   await gl.close();
 }
 
-/* 10: the way between two screens (app.js: photo(), underSky(), "the way into a topic", moonGoes()). light: how much of the screen a
+/* 10: the way between two screens (app.js: photo(), underSky(), "the way into a topic"). light: how much of the screen a
    photograph (or the sky of "my progress", .sk-p) covers, the least of all the frames from a press until the next screen stands: 1 is a photograph at every moment, 0 a dark one.
    A page that is read (a topic, unless the learner picked the whole screen) has a quiet ground and no photograph behind it, so there its ground counts as well: it comes over the photograph (.paper), and only then the photograph goes */
 const light = async (p, press, ms = 1500) => {
@@ -517,19 +523,22 @@ if (want(10)) {
     check(w + 'no errors', !v.errors.length, v.errors.join(' | '));
     await v.ctx.close();
   }
-  {                                              /* the Moon, on the way to the practice */
-    const v = await open('#/'), p = v.page; await p.waitForSelector('.day .moon'); await tick(p, 900);
-    const far = await p.evaluate(async () => {
-      const a = document.querySelector('.day .moon').getBoundingClientRect(); document.querySelector('#bar a.nav-i[href="#/practice"]').click();
-      for (let i = 0; i < 60 && !document.querySelector('.moon.fly'); i++) await new Promise(requestAnimationFrame);
-      const m = document.querySelector('.moon.fly'); if (!m) return null;
-      const f = m.getAnimations().find((x) => x.animationName === 'fx-fly'); f.pause(); f.currentTime = 0; const b = m.getBoundingClientRect(); f.play();
-      return [a.x - b.x, a.y - b.y, a.width - b.width].map(Math.round);
-    });
-    check('the small Moon of the home goes on to the practice from the place where it stood', !!far && far.every((d) => Math.abs(d) <= 1), J(far));
-    await tick(p, 900); await p.waitForFunction(() => !document.querySelector('.moon.fly'), null, { timeout: 4000 }).catch(() => {});      /* a busy machine starts it late */
-    check('and then it simply stands there', !(await goes(p)).length && await p.locator('.moon.fly').count() === 0, J(await goes(p)));
-    check('no errors', !v.errors.length, v.errors.join(' | '));
+  for (const width of [1440, 390]) {             /* the round window of the daily practice, pressed on the home: the launcher on its pad opens out of it */
+    const v = await open('#/', { width }), p = v.page, w = width + ', '; await p.waitForSelector('.day .df-p img'); await tick(p, 900);
+    const from = p.evaluate(() => new Promise((ok) => {
+      const a = document.querySelector('.day .df-p').getBoundingClientRect(), t = performance.now();
+      (function f() {
+        const m = document.querySelector('#bg img.open'), x = m && m.getAnimations().find((k) => k.animationName === 'fx-open');
+        if (!x) { if (performance.now() - t < 5000) requestAnimationFrame(f); else ok(null); return; }
+        x.pause(); x.currentTime = 0; const b = m.getBoundingClientRect(); x.play();
+        ok([a.x + a.width / 2 - b.x - b.width / 2, a.y + a.height / 2 - b.y - b.height / 2, a.width - Math.min(b.width, b.height)].map(Math.round));
+      })();
+    }));
+    const a = await light(p, () => p.click('.day')), far = await from;
+    check(w + 'the window of the daily practice opens into its photograph, from the place where it stood', !!far && far.every((d) => Math.abs(d) <= 2), J(far));
+    check(w + 'a photograph is there at every moment', a.low > 0.9 && /streak\/[wm]\//.test(await p.locator('#bg img.on').last().getAttribute('src')), J(a));
+    await tick(p, 700); check(w + 'and then it simply stands there, with one layer over it', !(await goes(p)).length && await p.locator('#bg img').count() === 1 && await p.locator('#bg .df').count() === 1, J(await goes(p)));
+    check(w + 'no errors', !v.errors.length, v.errors.join(' | '));
     await v.ctx.close();
   }
   for (const width of [1440, 390]) {             /* leaves() and shadeStays() in app.js: what lies in #bg right after a press, and what is left of it when the next screen stands */

@@ -8,7 +8,7 @@
      film   a film, at the moment that says it all in one picture
      ask    a question that opens an idea, before the answer
      see    the answer to it, beside the simulation that shows it
-     day    the end of the daily practice, the fourth day in a row
+     day    the daily practice: the launcher that the days have built, and the part of today over it
      me     my progress: a star for every chapter
    The page names no course (the user, 2026-12-23), so neither do these: the name of a course is taken off a screen before it is photographed.
    On a phone the page shows a little more than the upper half of a screen, so what matters stands there.
@@ -23,7 +23,7 @@ import { mkdtemp, readFile, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { turnTo, norm } from './lesson_steps.mjs';
+import { turnTo } from './lesson_steps.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const here = fileURLToPath(new URL('..', import.meta.url)), ROOT = resolve(here, 'dist'), OUT = resolve(here, 'campus/assets/entry');
@@ -44,20 +44,20 @@ const BASE = 'http://127.0.0.1:' + server.address().port + '/maslul/';
 const data = async (f) => JSON.parse(await readFile(join(ROOT, 'maslul/data', f), 'utf8'));
 const TMP = await mkdtemp(join(tmpdir(), 'shots-')), NOW = new Date('2026-12-16T16:20:00Z'), DAY = 864e5;
 
-/* somebody in the middle of a course: `n` chapters are done and the next one is on its way, three days in a row. `due`: how many questions
+/* somebody in the middle of a course: `n` chapters are done and the next one is on its way, `run` days in a row. `due`: how many questions
    wait today. The memory of the first chapter is a little weaker than of the others, as it is for whoever goes on */
-const ago = (d) => new Date(NOW.getTime() - d * DAY).toISOString(), items = {};
-async function sample(course, n, due) {
-  const C = await data(course + '.json'), all = items[course] = (await data(course + '-cards.json')).cards, topics = {}, cards = {};
+const ago = (d) => new Date(NOW.getTime() - d * DAY).toISOString();
+async function sample(course, n, due, run = 3) {
+  const C = await data(course + '.json'), all = (await data(course + '-cards.json')).cards, topics = {}, cards = {};
   C.chapters.slice(0, n + 1).forEach((ch, k) => {
     const lessons = ch.lessons.slice(0, k < n ? 99 : 2);
     topics[ch.id] = { lessons: Object.fromEntries(lessons.map((l) => [l.id, { done: ago(3 * (n - k) + 1), test: { pass: true, score: 5, of: 5 } }])), ...(k < n && { test: { pass: true, score: 17 + k % 3, of: 20 } }) };
     if (k < n) all.filter((c) => c.ch === ch.id).forEach((c, i) => { cards[c.id] = !k && i < due ? { S: 3, D: 5, last: NOW.getTime() - 3 * DAY, due: NOW.getTime() - 36e5, reps: 1, lapses: 0, g: 3, topic: ch.id }
       : { S: k ? 9 : 5, D: 5, last: NOW.getTime() - (k ? 1 : 4) * DAY, due: NOW.getTime() + 6 * DAY, reps: 2, lapses: 0, g: 3, topic: ch.id }; });
   });
-  return JSON.stringify({ v: 1, started: ago(3 * n + 3), course, cur: {}, topic: C.chapters[n].id, cards, evidence: [], sims: [], prefs: {}, saved: ago(0.1), topics, days: Object.fromEntries([...(due ? [] : [0]), 1, 2, 3].map((k) => [ago(k).slice(0, 10), 3])) });
+  return JSON.stringify({ v: 1, started: ago(3 * n + 3), course, cur: {}, topic: C.chapters[n].id, cards, evidence: [], sims: [], prefs: {}, saved: ago(0.1), topics, days: Object.fromEntries(Array.from({ length: run + (due ? 0 : 1) }, (_, i) => i + (due ? 1 : 0)).map((k) => [ago(k).slice(0, 10), 3])) });
 }
-const NEW = await sample('apollo', 1, 8), FAR = await sample('spaceeng', 3, 0);
+const NEW = await sample('apollo', 1, 8), FAR = await sample('spaceeng', 3, 0), RUN = await sample('apollo', 1, 8, 17);      /* 17 days: three launchers have flown, and two parts of Saturn V stand */
 
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });   /* the Earth is drawn with WebGL, also on a machine without a graphics card */
 async function open(hash, { width, height, phone = width < 700 }, record) {
@@ -91,14 +91,7 @@ const SCREENS = {
     await speed.evaluate((x) => { x.value = 7.66; x.dispatchEvent(new Event('input', { bubbles: true })); });
     await right.evaluate((e, y) => { document.querySelector('.les-roll').scrollTop += e.getBoundingClientRect().top - y; }, phone ? 344 : 78); await p.waitForTimeout(5000);
   }],
-  day: ['#/practice/go', NEW, async (p) => {
-    for (let i = 0; i < 40 && !(await p.locator('.done-s').count()); i++) {
-      const q = norm(await p.locator('#ask .q-t').innerText()), it = items.apollo.find((c) => norm(c.q) === q);
-      if (it && it.type === 'num') { await p.fill('#ask .numin input', String(it.answer)); await p.click('#pfoot [data-act="check"]'); } else if (it) await p.click('#ask .opt[data-opt="' + it.ok + '"]');
-      await p.click('#pfoot [data-act="next"]'); await p.waitForTimeout(250);
-    }
-    await p.waitForTimeout(1500);
-  }],
+  day: ['#/practice', RUN, async (p) => { await p.waitForSelector('#bg .df.on', { state: 'attached', timeout: 20000 }); await p.waitForTimeout(2500); }],      /* the part hangs in its place */
   me: ['#/me', FAR, async (p) => { await p.addStyleTag({ content: '.mp-cs{display:none!important}' }); await p.waitForTimeout(1500); }]
 };
 const asked = process.argv.indexOf('--screens'), only = asked < 0 ? [] : (process.argv[asked + 1] || '').split(',').filter(Boolean);

@@ -70,8 +70,10 @@ header.bar::before{display:none!important}
 .les-rail .d i{background:CanvasText!important}
 .les-rail .c i{background:Highlight!important;outline:2px solid Highlight;outline-offset:1px}
 .les-rail li:not(:last-child)::before{background:GrayText!important}
-.les-prog i,.steps i{background:GrayText!important}
+.les-prog i,.steps i,.df-t i{background:GrayText!important}
 .cl-l i{box-sizing:border-box;height:7px!important;border:1px solid CanvasText;background:Canvas!important}      /* a chapter that is still ahead is an empty part of the line */
-.les-prog i::after,.steps .d,.cl-l .d b{background:CanvasText!important}
-.les-prog .c i::after,.steps .c,.cl-l i:not(.d) b{background:Highlight!important}
+.les-prog i::after,.steps .d,.cl-l .d b,.df-t .d{background:CanvasText!important}
+.les-prog .c i::after,.steps .c,.cl-l i:not(.d) b,.df-t :is(.t,.x){background:Highlight!important}
+/* the large number of the daily practice: the plate that Windows draws behind words is higher than the line, and would cover the words over it */
+.df-n b{forced-color-adjust:none;background:Canvas;color:CanvasText}
 .les-pm span::before,.les-pm span::after{background:ButtonText!important}

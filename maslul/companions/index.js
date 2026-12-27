@@ -12,15 +12,15 @@
 //   voice(who, text)  asks our server to say a new sentence: an mp3, or null when it has no voice to give
 //   moment(k) something happened: 'right' | 'wrong' | 'again' | 'done' | 'big' | 'streak'
 //
-// They stand on the edges of what is on the page (a round window, the Moon) and never catch a press meant for it. Nothing here changes a screen or keeps progress.
+// They stand on the edges of what is on the page (a round window) and never catch a press meant for it. Nothing here changes a screen or keeps progress.
 import { Stage } from './stage.js';
 import { Director } from './mind.js';
 import { Talk } from './talk.js';
 
 const PAGE = {
-  ledge: '.crss .pw, .chs .on .pw, .moon, #main .set-sw, #main .fold, .lv-talk',
+  ledge: '.crss .pw, .chs .on .pw, .day .pw, #main .set-sw, #main .fold, .lv-talk',
   words: '#main',
-  keep: '#main figure, #main canvas:not(.moon), .rim .pw, .rim .t, .les-stage, .les-top, .les-down, .tabbar, .cbar, .ptop, .pfoot, #bar .brand, .lv-talk, .lv-open',
+  keep: '#main figure, #main canvas, .rim .pw, .rim .t, .les-stage, .les-top, .les-down, .tabbar, .cbar, .ptop, .pfoot, #bar .brand, .lv-talk, .lv-open',
   read: '#main p',
   press: '.btn, .tab, .nav-i',
 };
