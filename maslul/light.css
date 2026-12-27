@@ -47,7 +47,7 @@
   /* ---- what is there in the dark only for a photograph behind the words ---- */
   .emblems{padding:0;background:none}      /* it is drawn for a white ground */
   .brand .logo{filter:none}
-  :is(#bg,.shade)::before,:is(#bg,.shade)::after,#bg .shade,body>.beyond,.day::before,.home .lead::before,.cw::before{display:none}
+  :is(#bg,.shade)::before,:is(#bg,.shade)::after,#bg .shade,body>.beyond,.home .lead::before,.cw::before{display:none}
   :is(.home .lead,.cw,.shelf,.day,.crs){text-shadow:none}
 
   .nav-i[aria-current]{background:color-mix(in srgb,var(--ink) 8%,transparent)}
@@ -115,6 +115,8 @@
     .home .shelf{max-width:calc(46vw - var(--pad) - 30px)}
     .home .crsw{--w:min(var(--wd),clamp(66px,8vw,116px));--gp:clamp(8px,1.6vw,22px);--cr:clamp(80px,(46vw - var(--pad) - 30px)/3 - var(--gp),calc(132px*var(--wider,1)))}      /* two courses and the window of the kind that has none yet stand here whole */
     .home .crsw:not([data-n="1"],[data-n="2"],[data-n="3"]) .crss{padding-left:40px;-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 44px),transparent)}      /* the row goes on under its edge */
+    @media (min-width:981px){.home .crsw[data-n="4"]{--cr:clamp(80px,(46vw - var(--pad) - 30px)/4 - var(--gp),calc(132px*var(--wider,1)))}.home .crsw[data-n="4"] .crss{padding-left:20px;-webkit-mask-image:none;mask-image:none}}      /* and so do four */
+    .day::before{display:none}      /* the shade behind it. On a phone the same element is the thin line between it and the courses */
     .home .day{--rx:.5446;--ry:.8387;position:fixed;margin:0;padding:0;gap:16px;flex-direction:row-reverse;left:max(14px,var(--wx) + var(--rx)*var(--wr) - 42px + var(--zx));top:calc(var(--wy) + var(--ry)*var(--wr) - 42px)}
     .home .crsw:not([data-n="1"],[data-n="2"])~.day{--rx:.342;--ry:.94}      /* three windows of courses need the room beside it */
     .home .day .moon{box-shadow:0 0 0 6px var(--bg)}
@@ -311,7 +313,7 @@
     --drop:light-dark(rgba(16,24,52,.2),rgba(0,0,0,.55));
   }
   body.in-les{background:var(--bg)}
-  @media (min-width:621px) and (min-aspect-ratio:17/10){.les-page.wide[data-k="film"] .les-tools span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}      /* the round window of a film passes there: the icons alone stand beside it */
+  @media (min-width:621px) and (min-aspect-ratio:17/10) and (max-aspect-ratio:203/100){.les-page.wide[data-k="film"] .les-tools span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}      /* the round window of a film passes there: the icons alone stand beside it. In a lower window it is smaller, and the words have their place */
   :is(.toc-scrim,.gl-scrim){background:rgba(16,24,52,.3)}
   /* where the campus and the topic are not arranged in one way (a phone on its side, a tall window) the photograph of the screen before only goes */
   @media (max-width:760px) and (min-width:621px),(min-width:761px) and (max-aspect-ratio:1/1){&:has(.les:not(.over)) #bg{opacity:0}}

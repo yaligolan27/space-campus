@@ -117,7 +117,6 @@
 /* ---- the gate: no permission, no connection (in the screen, not over it) ---- */
 .adm .gate{padding:6vh 0 24px}
 .adm .gate-card{max-width:620px}
-.adm .gate-kicker{color:var(--mut);font-weight:500;font-size:16px;margin:0}
 .adm .gate h1{font-size:clamp(30px,3.4vw,46px);font-weight:600;line-height:1.1;margin:6px 0 14px}
 .adm .gate p{color:var(--ink2);font-size:18px;line-height:1.6;margin:0;max-width:34em}
 .adm .gate-actions{display:flex;gap:10px 14px;flex-wrap:wrap;margin:24px 0 10px}
