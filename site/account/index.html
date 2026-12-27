@@ -2334,9 +2334,11 @@ var App = (function () {
     if (!ts) return '';
     try { return new Date(ts).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', timeZone: 'Asia/Jerusalem' }) + ' ' + fmtTime(ts); } catch (e) { return ''; }
   }
+  /* by the calendar, not by hours: in the morning, what was sent last night was sent yesterday */
+  function ilDay(ts) { try { return new Date(ts).toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' }); } catch (e) { return iso(new Date(ts)); } }
   function ago(ts) {
     if (!ts) return '';
-    var d = Math.floor((Date.now() - new Date(ts).getTime()) / 86400000);
+    var d = Math.round((dayOf(ilDay(Date.now())) - dayOf(ilDay(ts))) / 86400000);
     return d <= 0 ? 'היום' : d === 1 ? 'אתמול' : 'לפני ' + days(d);
   }
   function days(n) { return n === 1 ? 'יום אחד' : n === 2 ? 'יומיים' : n + ' ימים'; }

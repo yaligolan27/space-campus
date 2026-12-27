@@ -1265,10 +1265,10 @@ table.wk th,table.wk td{padding:8px 10px;text-align:center;border-bottom:1px sol
 table.wk th:first-child,table.wk td:first-child{text-align:start;position:sticky;inset-inline-start:0;background:var(--bg2);max-width:150px;overflow:hidden;text-overflow:ellipsis}
 table.wk thead th{font-size:12.5px;color:var(--muted);font-weight:600}
 table.wk tr:last-child td{border-bottom:0}
-.wk .m{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;font-size:12.5px;font-weight:700;background:var(--panel-3);color:var(--muted)}
-.wk .m.present{background:rgba(102,220,158,.2);color:var(--ok)}.wk .m.late{background:rgba(255,147,92,.2);color:var(--b)}
-.wk .m.absent{background:rgba(255,125,142,.2);color:var(--bad)}.wk .m.excused{background:rgba(119,201,243,.2);color:var(--a)}
-.strip{display:flex;gap:4px;flex-wrap:wrap}
+.wk .m,.strip .m{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;font-size:12.5px;font-weight:700;background:var(--panel-3);color:var(--muted)}
+.wk .m.present,.strip .m.present{background:rgba(102,220,158,.2);color:var(--ok)}.wk .m.late,.strip .m.late{background:rgba(255,147,92,.2);color:var(--b)}
+.wk .m.absent,.strip .m.absent{background:rgba(255,125,142,.2);color:var(--bad)}.wk .m.excused,.strip .m.excused{background:rgba(119,201,243,.2);color:var(--a)}
+.strip,.wk-g{display:flex;gap:4px;flex-wrap:wrap}.strip{gap:4px 14px}
 .strip button{display:grid;justify-items:center;gap:3px;min-width:40px;padding:6px 4px;border-radius:10px;font-size:11.5px;color:var(--muted);background:var(--bg);box-shadow:inset 0 0 0 1px var(--hair)}
 .strip button:hover{box-shadow:inset 0 0 0 1px var(--star)}
 .req{display:grid;gap:12px;padding:16px;border-radius:18px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--hair)}
@@ -2531,9 +2531,11 @@ var App = (function () {
     if (!ts) return '';
     try { return new Date(ts).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', timeZone: 'Asia/Jerusalem' }) + ' ' + fmtTime(ts); } catch (e) { return ''; }
   }
+  /* by the calendar, not by hours: in the morning, what was sent last night was sent yesterday */
+  function ilDay(ts) { try { return new Date(ts).toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' }); } catch (e) { return iso(new Date(ts)); } }
   function ago(ts) {
     if (!ts) return '';
-    var d = Math.floor((Date.now() - new Date(ts).getTime()) / 86400000);
+    var d = Math.round((dayOf(ilDay(Date.now())) - dayOf(ilDay(ts))) / 86400000);
     return d <= 0 ? 'היום' : d === 1 ? 'אתמול' : 'לפני ' + days(d);
   }
   function days(n) { return n === 1 ? 'יום אחד' : n === 2 ? 'יומיים' : n + ' ימים'; }
@@ -2799,6 +2801,8 @@ var App = (function () {
     return sel;
   }
   function inFilter(x) { return !S.fCmd || (S.fCmd === '-' ? !x.commander_id : x.commander_id === S.fCmd); }
+  /* the first day that attendance speaks of: the opening of the course or, while no date is set, the day on which the marking was switched on. With neither, today */
+  function begins(c, today) { return c.starts_on || c.attendance.since || today; }
   /* the day on which the course opens, in words, while it is still ahead: until then no day of the course has passed */
   function ahead(c, today) { return c.starts_on && c.starts_on > today ? 'הקורס נפתח ב' + App.fmtDay(c.starts_on, true) : ''; }
   function stateText(c, today) {
@@ -2842,7 +2846,7 @@ var App = (function () {
     A.me().then(function (m) {
       S.me = m;
       if (!m) {
-        return gate(App.signInCard({ title: 'מערכת המפקדים', text: 'המערכת פתוחה לסגל הקורס בלבד. נכנסים עם חשבון Google שמנהלי הקורס הוסיפו לסגל.',
+        return gate(App.signInCard({ title: 'מערכת המפקדים', text: 'המערכת פתוחה לסגל הקורס בלבד. נכנסים עם החשבון שמנהלי הקורס הוסיפו לסגל.',
           foot: 'חניכים נכנסים לעמוד החשבון שלהם, ומשם מבקשים להצטרף לקורס.' }));
       }
       if (m.profile.status === 'blocked') return gate(message('הגישה נחסמה', 'הגישה של החשבון ' + A.mail(m.email) + ' נחסמה. לשאלות אפשר לפנות למנהלי הקורס.'));
@@ -2850,7 +2854,7 @@ var App = (function () {
       if (!m.is_admin && !cmdStaff.length) {
         /* a lecturer is on the course staff, but the commanders' system holds the trainees' personal data */
         if ((m.staff || []).length) return gate(message('המערכת למפקדי הקורס', 'בתור מרצה יש לך את לוח הזמנים ואת חומרי הקורס. מערכת המפקדים, עם הפרטים האישיים של החניכים, פתוחה למפקדים בלבד.'));
-        return gate(message('לסגל הקורס בלבד', 'החשבון ' + A.mail(m.email) + ' לא מוגדר כסגל של הקורס. אם זו טעות, מנהלי הקורס יכולים להוסיף אותך לסגל לפי כתובת המייל הזו.'));
+        return gate(message('לסגל הקורס בלבד', 'החשבון ' + A.mail(m.email) + ' לא מוגדר כסגל של הקורס. אם זו טעות, מנהלי הקורס יכולים לצרף אותו לסגל.'));
       }
       return A.rpc('staff_home').then(function (hm) { S.home = hm; S.homeAt = Date.now(); pickCohort(); frame(); route(); });
     }).catch(function (e) { gate(errorCard(e, function () { location.reload(); })); });
@@ -3086,7 +3090,7 @@ var App = (function () {
     if (!setting(c, R)) return null;
     var a = c.attendance, left = [
       c.starts_on ? null : ['settings', 'תאריך הפתיחה', 'מהיום הזה נספרים ימי הקורס והנוכחות.'],
-      R.commanders.length ? null : ['team', 'מפקדים אישיים', 'מצרפים אותם לסגל לפי כתובת המייל, ואז אפשר להצמיד להם חניכים.'],
+      R.commanders.length ? null : ['team', 'מפקדים אישיים', 'מצרפים אותם לסגל לפי המייל או שם המשתמש, ואז אפשר להצמיד להם חניכים.'],
       a.on ? null : ['settings', 'סימון הנוכחות', 'עכשיו הוא כבוי. כשהוא דולק, כל חניך/ה מסמן/ת "אני כאן" בטלפון.'],
       !a.on || a.area_set ? null : ['settings', 'אזור הבסיס', 'סימון בטלפון מתקבל רק מתוך האזור הזה.']
     ].filter(Boolean);
@@ -3181,7 +3185,7 @@ var App = (function () {
     var cell = {
       day: function () { return mark(t.today); },
       ex: function () { return ex == null ? null : h('span', { class: 'nc' + tone, title: 'ממוצע התוצאות הטובות במבחני התרגול. לא ציון רשמי.' }, [h('span', { class: 'sr' }, 'מבחני תרגול: '), String(App.pct(ex))]); },
-      rd: function () { return pct == null ? null : h('span', { class: 'mini-bar', title: 'קריאה בקורס הדיגיטלי' }, [h('span', { class: 'bar' }, h('i', { style: 'width:' + pct + '%' })), h('span', { class: 'sr' }, 'קריאה: '), pct + '%']); }
+      rd: function () { return pct == null ? null : h('span', { class: 'mini-bar', title: 'כמה מהחומר באתר כבר נקרא' }, [h('span', { class: 'bar' }, h('i', { style: 'width:' + pct + '%' })), h('span', { class: 'sr' }, 'קריאה: '), pct + '%']); }
     };
     return h('a', { class: 'row t-row' + (sub.children.length ? '' : ' one'), href: L('t/') + t.enrollment_id }, [
       h('span', { class: 'ava-i', 'aria-hidden': 'true' }, App.initials(t.name)),
@@ -3286,9 +3290,9 @@ var App = (function () {
       .then(function (yes) { if (yes) return markDay(enr, day, sel.value || null, note.value).then(function () { App.toast('הנוכחות עודכנה.', 'ok'); }, App.oops); });
   }
   function courseDays(c, today, n) {
-    var out = [], a = (c && c.attendance) || {}, d = today, guard = 0;
-    while (out.length < n && guard++ < 45) {
-      if ((a.days || []).indexOf(App.dayOf(d).getUTCDay()) >= 0 && (!c.starts_on || d >= c.starts_on) && (!c.ends_on || d <= c.ends_on)) out.push(d);
+    var out = [], first = begins(c, today), d = today, guard = 0;
+    while (out.length < n && d >= first && guard++ < 45) {
+      if ((c.attendance.days || []).indexOf(App.dayOf(d).getUTCDay()) >= 0 && (!c.ends_on || d <= c.ends_on)) out.push(d);
       d = App.addDays(d, -1);
     }
     return out.reverse();
@@ -3300,23 +3304,26 @@ var App = (function () {
   function facts(a) { return h('small', { class: 'facts' }, a.filter(Boolean).map(function (x) { return h('bdi', {}, x); })); }      /* a few facts in one line, a space between them and each in its own direction: beside an address or a phone number, which are written from the left, a comma lands on the wrong side */
   function sourceText(m) { return m ? (m.source === 'self' ? 'סימון עצמי לפי מיקום' : 'סומן על ידי הסגל') + (m.at ? ', ' + App.fmtTime(m.at) : '') + (m.note ? ', ' + m.note : '') : ''; }
   function attPanel(t) {
-    var today = t.today_date, by = {}, c = C(), att = t.att || {};
+    var today = t.today_date, by = {}, c = C(), att = t.att || {}, some = att.present || att.late || att.absent || att.excused;
     (t.attendance || []).forEach(function (a) { by[a.day] = a; });
-    var days = courseDays(c, today, 14);
+    var days = c ? courseDays(c, today, 14) : [];
     Object.keys(by).forEach(function (d) { if (days.indexOf(d) < 0 && d > App.addDays(today, -21)) days.push(d); });
     days.sort();
-    var strip = h('div', { class: 'strip' }, days.map(function (d) {
-      var m = by[d];
-      return h('button', { type: 'button', title: m ? App.ATT[m.status] + ', ' + sourceText(m) : 'בלי סימון', 'aria-label': App.fmtDay(d, true) + ': ' + (m ? App.ATT[m.status] : 'בלי סימון'),
-        onclick: function () { dayDialog(t.enrollment_id, t.name, d, m); } }, [App.fmtDay(d), h('span', { class: 'dot ' + (m ? m.status : '') })]);
-    }));
-    var cur = by[today];
+    /* the last days, every week a group of its own, in the letters of the two-week table: what a day says is read, not guessed from a colour */
+    var strip = h('div', { class: 'strip' }), week = null, from = '';
+    days.forEach(function (d) {
+      var m = by[d], sun = App.addDays(d, -App.dayOf(d).getUTCDay());
+      if (sun !== from) { from = sun; strip.appendChild(week = h('div', { class: 'wk-g' })); }
+      week.appendChild(h('button', { type: 'button', title: App.fmtDay(d, true) + ': ' + (m ? App.ATT[m.status] + ', ' + sourceText(m) : 'בלי סימון'), 'aria-label': App.fmtDay(d, true) + ': ' + (m ? App.ATT[m.status] : 'בלי סימון'),
+        onclick: function () { dayDialog(t.enrollment_id, t.name, d, m); } }, [h('span', { class: 'm ' + (m ? m.status : '') }, m ? LETTER[m.status] : '·'), App.fmtDay(d).split(' ')[1]]));
+    });
+    var cur = by[today], past = days.length > 1 || (days[0] || today) !== today;      /* today alone needs no strip: it stands above, with its buttons */
     return panel('נוכחות', [
       h('div', { class: 'a-row', style: 'margin-bottom:12px' }, [h('div', { class: 'row-t' }, [h('b', {}, 'היום, ' + App.fmtDay(today)), h('small', {}, cur ? sourceText(cur) : (c && c.attendance.on ? stateText(c, today) : 'סימון ידני'))]),
         seg(cur && cur.status, 'd', function (next) { return markDay(t.enrollment_id, today, next); })]),
-      days.length ? counts(att, null, 'ב-30 הימים האחרונים') : null,
-      days.length ? strip : null,
-      days.length ? h('p', { class: 'f-help', style: 'margin:8px 0 0' }, 'לחיצה על יום פותחת עריכה שלו. אפשר לתקן עד 60 יום אחורה.') : null,
+      some ? counts(att, null, 'ב-30 הימים האחרונים') : null,
+      past ? strip : null,
+      past ? h('p', { class: 'f-help', style: 'margin:8px 0 0' }, 'לוחצים על יום כדי לתקן אותו, עד 60 יום אחורה.') : null,
       (t.outside || []).length ? h('div', { class: 'note-box warn', style: 'margin-top:12px' }, [h('b', {}, 'ניסיונות סימון מחוץ לאזור הבסיס'), h('ul', {}, t.outside.slice(0, 8).map(function (o) { return h('li', {}, App.fmtDay(o.day, true) + ', ' + App.fmtTime(o.at)); }))]) : null,
       !t.location_consent ? h('p', { class: 'f-help', style: 'margin:10px 0 0' }, 'אין אישור לבדיקת מיקום, ולכן אין סימון עצמי. הנוכחות נרשמת כאן ידנית.') : null]);
   }
@@ -3325,7 +3332,7 @@ var App = (function () {
        (docs/practice-exams.md) the row says checked: 'server' and its result is the server's; otherwise it is what the browser synced */
     var ex = t.exams || [], srv = ex.filter(function (x) { return x.checked === 'server'; }).length;
     var lead = 'לא ציון רשמי, אלא עזר להערכה: עונים במכשיר האישי, בלי השגחה' + (!srv ? ', והתוצאה לא נבדקה בשרת.' : srv === ex.length ? ', והתוצאה מחושבת בשרת.' : '. תוצאה שכתוב לידה "נבדק בשרת" חושבה בשרת, והאחרות נשמרו מהמכשיר בלי בדיקה.');
-    if (!(t.exams || []).length) return panel('מבחני תרגול', [h('div', { class: 'empty' }, 'עוד אין מבחני תרגול שנשמרו בחשבון.')]);
+    if (!(t.exams || []).length) return panel('מבחני תרגול', [h('div', { class: 'empty' }, 'עוד אין תוצאות של מבחני תרגול.')]);
     return panel('מבחני תרגול', [h('div', { class: 'scroll-x', style: 'box-shadow:none', tabindex: '0', role: 'region', 'aria-label': 'טבלת מבחני התרגול, נגללת לצדדים' }, h('table', { class: 'ex' }, [
       h('thead', {}, h('tr', {}, [h('th', {}, 'מבחן תרגול'), h('th', { class: 'nc' }, 'אחרון'), h('th', { class: 'nc' }, 'שיא'), h('th', {}, 'מצב'), h('th', { class: 'x' }, 'תאריך')])),
       h('tbody', {}, t.exams.map(function (x) {
@@ -3336,7 +3343,7 @@ var App = (function () {
   }
   function progressPanel(t) {
     var s = t.summary;
-    if (!s) return panel('התקדמות בלמידה', [h('div', { class: 'empty' }, 'ההתקדמות בקורס הדיגיטלי תופיע כאן אחרי לימוד מתוך החשבון, כשהדפדפן מסנכרן אותה.')]);
+    if (!s) return panel('התקדמות בלמידה', [h('div', { class: 'empty' }, 'עוד אין לימוד באתר. ההתקדמות תופיע כאן אחרי הלימוד הראשון.')]);
     var tp = s.topics || [0, 0], rows = (D.chapters || []).filter(function (c) { return c.built && (s.ch || {})[c.id]; }).map(function (c) {
       var x = s.ch[c.id];
       return h('div', { class: 'ch-row' }, [h('span', { title: c.title }, 'פרק ' + c.n + ', ' + c.title.split(':')[0]), h('span', { class: 'bar' }, h('i', { style: 'width:' + App.pct(x.r) + '%' })),
@@ -3346,7 +3353,7 @@ var App = (function () {
       h('div', { class: 'cnt' }, [chip('קריאה ' + App.pct(s.read) + '%', 'ink'), tp[1] ? chip(tp[0] + ' מתוך ' + tp[1] + ' נושאים', 'info') : null, chip('זמן לימוד ' + App.dur(s.time), 'info'), chip('בשבוע האחרון ' + App.dur(s.t7), 'info'),
         s.streak ? chip('רצף של ' + App.days(s.streak), 'info') : null, chip(s.last ? 'לימוד אחרון ' + App.fmtDay(s.last) : 'אין לימוד רשום', s.last && s.last >= App.addDays(t.today_date, -7) ? 'info' : 'warn')]),
       rows.length ? h('div', {}, rows) : null,
-      h('p', { class: 'f-help', style: 'margin:10px 0' }, 'עודכן מהדפדפן של החניך/ה ' + (App.ago(t.last_sync) || 'לא ידוע') + '.'),
+      t.last_sync ? h('p', { class: 'f-help', style: 'margin:10px 0' }, 'עודכן ' + App.ago(t.last_sync) + '.') : null,
       h('div', { class: 'f-actions' }, [btn('לפתוח את עמוד ההתקדמות המלא', 'btn ghost sm', function () { return openProgress(t); })])]);
   }
   function openProgress(t) {
@@ -3441,18 +3448,19 @@ var App = (function () {
   /* ================= נוכחות ================= */
   VIEWS.attendance = function () {
     return Promise.all([load.att(), senior() ? load.roster() : Promise.resolve(null)]).then(function (r) {
-      var R = r[0], cmds = (r[1] && r[1].commanders) || [], c = C(), a = c.attendance, box = h('div'), today = R.today;
-      var days = R.days || [];
+      var R = r[0], cmds = (r[1] && r[1].commanders) || [], c = C(), a = c.attendance, box = h('div'), today = R.today, first = begins(c, today);
+      var days = (R.days || []).filter(function (d) { return d >= first || R.rows.some(function (x) { return x.marks[d]; }); });
       /* a page that stayed open since yesterday opens on today: on the list of the day before, a mark would go to the wrong day */
       if (S.on !== today) { S.on = today; S.day = null; if (S.to || S.home.today !== today) { S.to = null; S.home.today = today; return VIEWS.attendance(); } }
       if (days.indexOf(S.day) < 0) S.day = days.indexOf(today) >= 0 ? today : (days[days.length - 1] || null);
       box.appendChild(h('p', { class: 'st-line' }, [chip(stateText(c, today), a.state === 'open' ? 'ok' : a.state === 'late' ? 'warn' : 'ink'),
         a.on ? h('span', {}, 'שעות הסימון: ' + a.from + ' עד ' + a.until + (a.late_until ? ', ובאיחור עד ' + a.late_until : '')) : h('span', {}, 'הסגל יכול לסמן ידנית גם כשהסימון העצמי כבוי.'),
         a.on && !a.area_set ? chip('אזור הבסיס עוד לא הוגדר, אין סימון עצמי', 'bad') : null]));
-      if (ahead(c, today)) { box.appendChild(h('div', { class: 'empty' }, 'רשימת הנוכחות תיפתח כאן ביום הראשון של הקורס.')); return box; }
+      var older = App.addDays(till(), -13) > first, newer = till() < last();
+      if (ahead(c, today) || (!days.length && !older && !newer)) { box.appendChild(h('div', { class: 'empty' }, 'רשימת הנוכחות תיפתח כאן ביום הראשון של הקורס.')); return box; }
 
       /* the arrows are there only while other weeks are, and one single day needs no strip: the list below carries its name */
-      var strip = h('div', { class: 'days' }), older = !c.starts_on || App.addDays(till(), -13) > c.starts_on, newer = till() < last();
+      var strip = h('div', { class: 'days' });
       function arrow(name, sign, on, to) {
         if (older || newer) strip.appendChild(h('button', { type: 'button', class: 'nav', 'aria-label': name, disabled: !on, onclick: function () { S.to = to < last() ? to : null; S.day = null; route(true); } }, sign));
       }
@@ -3476,7 +3484,7 @@ var App = (function () {
       }
 
       if (S.day) box.appendChild(dayList(R, rows, S.day, today));
-      if (days.length) box.appendChild(periodTable(R, rows));
+      if (days.length) box.appendChild(periodTable(days, rows));
       return box;
     });
   };
@@ -3502,21 +3510,19 @@ var App = (function () {
     return panel(App.fmtDay(day, true), [h('div', { class: 'cnt-l' }, [counts(n, un.length), bulk]), list]);
   }
   var LETTER = { present: 'נ', late: 'א', absent: 'ח', excused: 'מ' };
-  function periodTable(R, rows) {
-    var days = R.days;
+  function periodTable(days, rows) {
     /* the letter of a day stands over its date (maslul/staff.css): two weeks fit beside each other, and the count at their end is seen without rolling */
     var head = h('tr', {}, [h('th', {}, 'חניך/ה')].concat(days.map(function (d) { var w = App.fmtDay(d).split(' '); return h('th', {}, [h('span', {}, w[0] + ' '), w[1]]); })).concat([h('th', {}, 'חיסורים')]));
     var body = rows.map(function (x) {
       var abs = 0;
       var cells = days.map(function (d) { var m = x.marks[d]; if (m && m.status === 'absent') abs++; return h('td', {}, h('span', { class: 'm ' + (m ? m.status : ''), title: m ? App.ATT[m.status] : 'בלי סימון' }, m ? LETTER[m.status] : '·')); });
-      return h('tr', {}, [h('td', {}, x.name || 'ללא שם')].concat(cells).concat([h('td', {}, abs || '')]));
+      return h('tr', {}, [h('td', {}, h('bdi', {}, x.name || 'ללא שם'))].concat(cells).concat([h('td', {}, abs || '')]));
     });
     return panel('שבועיים במבט אחד', [h('div', { class: 'scroll-x', tabindex: '0', role: 'region', 'aria-label': 'טבלת הנוכחות של שבועיים, נגללת לצדדים' }, h('table', { class: 'wk' }, [h('thead', {}, head), h('tbody', {}, body)])),
       h('p', { class: 'f-help', style: 'margin:10px 0' }, 'נ: נוכח/ת, א: איחור, ח: חיסור, מ: מוצדק. נקודה: בלי סימון.'),
-      h('div', { class: 'f-actions' }, [btn('להוריד כקובץ לאקסל', 'btn ghost sm', function () { exportCsv(R, rows); })])]);
+      h('div', { class: 'f-actions' }, [btn('להוריד כקובץ לאקסל', 'btn ghost sm', function () { exportCsv(days, rows); })])]);
   }
-  function exportCsv(R, rows) {
-    var days = R.days || [];
+  function exportCsv(days, rows) {
     function cell(v) { var s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }
     var team = asks('enroll', 'team');
     var lines = [['שם'].concat(team ? ['צוות'] : []).concat(days).concat(['נוכחות', 'איחורים', 'חיסורים', 'מוצדקים'])];
