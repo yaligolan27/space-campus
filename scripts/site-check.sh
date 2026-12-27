@@ -136,6 +136,9 @@ part_lessons() {
   step "מבחני החלקים"
   node tools/smoke_exam.js | last
 
+  step "כל נוסחה וכל שם בתוך משפט בעברית נקראים בכיוון הנכון, בכל הטקסטים של כל הקורסים"
+  node tools/e2e_order.mjs | last
+
   step "הסרטונים של הנדסת חלל: כל סרטון עוד נפתח, וכל הדגמה של הפרק שמופיעה בו עוד מצוירת"
   node tools/video/film/ready.js | last
 }

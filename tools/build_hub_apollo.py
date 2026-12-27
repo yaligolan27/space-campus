@@ -278,7 +278,7 @@ def ihtml(kids):
             out.append(details_html(k, top=False))
         elif t == "p":
             out.append(f"<p>{ihtml(k.kids)}</p>")
-        elif t in ("code", "kbd"):
+        elif t in ("code", "kbd") or (t == "bdi" and k.attrs.get("dir") == "ltr"):
             out.append(f'<bdi dir="ltr">{ihtml(k.kids)}</bdi>')
         else:
             if t not in ("small", "u", "mark", "div"):

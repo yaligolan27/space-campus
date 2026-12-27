@@ -1086,8 +1086,8 @@
    "formula": "<math><mrow><mi>g</mi><mo>=</mo><mfrac><mrow><mi>G</mi><mi>M</mi></mrow><msup><mi>r</mi><mn>2</mn></msup></mfrac></mrow></math>",
    "symbols": [
     "<i>g</i> = תאוצת הכובד (מ'/ש²)",
-    "<i>G</i> = קבוע הכבידה, 6.674×10⁻¹¹ נ'·מ'²/ק\"ג²",
-    "<i>M</i> = המסה של כדור הארץ, כ-5.97×10²⁴ ק\"ג",
+    "<i>G</i> = קבוע הכבידה, <span class='ltr'>6.674×10⁻¹¹</span> נ'·מ'²/ק\"ג²",
+    "<i>M</i> = המסה של כדור הארץ, כ-<span class='ltr'>5.97×10²⁴</span> ק\"ג",
     "<i>r</i> = המרחק ממרכז כדור הארץ (מ')"
    ],
    "viz": "g-free-fall",
@@ -1109,7 +1109,7 @@
    "formula": "<math><mrow><mi>F</mi><mo>=</mo><mi>G</mi><mfrac><mrow><msub><mi>m</mi><mn>1</mn></msub><msub><mi>m</mi><mn>2</mn></msub></mrow><msup><mi>r</mi><mn>2</mn></msup></mfrac></mrow></math>",
    "symbols": [
     "<i>F</i> = כוח המשיכה בין הגופים (ניוטון)",
-    "<i>G</i> = קבוע הכבידה, 6.674×10⁻¹¹ נ'·מ'²/ק\"ג²",
+    "<i>G</i> = קבוע הכבידה, <span class='ltr'>6.674×10⁻¹¹</span> נ'·מ'²/ק\"ג²",
     "<i>m</i>₁, <i>m</i>₂ = המסות של שני הגופים (ק\"ג)",
     "<i>r</i> = המרחק בין מרכזי הגופים (מ')"
    ],
