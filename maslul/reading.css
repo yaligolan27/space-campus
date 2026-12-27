@@ -155,7 +155,7 @@
 }
 /* a phone, a tall window: the picture stands under the film, rolls up with the page and stays under the bar (--fo: measure() in lesson.js) */
 @media (max-width:620px),(max-aspect-ratio:1/1){
-  .les:has(>.doc){--scene:clamp(224px,32svh,330px)}      /* 330px: up to there a simulation has one line of controls (EMBED_CSS), and the drawing gets the rest */
+  .les:has(>.doc){--scene:clamp(224px,32svh,330px)}      /* in a place as low as this a simulation has one line of controls (EMBED_CSS), and the drawing gets the rest */
   .doc{
     .wait::before{inset-inline-start:var(--m)}
     .les-p.k-film,.les-p.k-cover{min-height:0;padding-bottom:0}

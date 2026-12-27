@@ -65,17 +65,18 @@ window.Campus = (function () {
      of the same phone the place is tall. A drawing that has a wide form, as on a computer, and a tall one chooses as it is built, and asks
      flat(): K.narrow() of the courses does. One that asked gets there a sheet of WIDE pixels, which is what a wide form needs, shown smaller.
      When the place turns from low to tall it is built again (Campus.stage). lies(): the place is so low for its width that the words of the
-     wide form come out larger there than those of the tall one. bar: what the controls take of the height. */
+     wide form come out larger there than those of the tall one. A place of WIDE pixels has the wide form in its own size, and the tall one would stand
+     there as a narrow column with nothing beside it, so there it lies nearly up to a square. bar: what the controls take of the height. */
   var WIDE = 522, building = null;
   /* a tablet that stands and the article have such places too, only larger: there the same sheet of WIDE pixels, or a little more, is shown larger than it is.
-     STRIP: how high the sheet is there at least, as above the text of a phone. Up to 330px of the place the controls are one line (EMBED_CSS) */
+     STRIP: how high the sheet is there at least, as above the text of a phone. Up to 380px of the place the controls are one line (EMBED_CSS) */
   var STRIP = 240;
   /* opened on the whole screen of a computer a picture is so large that its words would look small in it: there it is a sheet of BIG
      pixels that is shown larger, but by no more than POSTER, and then the words in it are as large as those of the lesson */
   var BIG = 800, POSTER = 1.3;
   function lies() {
     var w = window.innerWidth || 1000, h = window.innerHeight, bar = h >= 400 ? 140 : w < 375 && h >= 260 ? 72 : 50, on = document.documentElement.classList;
-    return on.contains('stage') && (w < SMALL[1] ? w >= 300 && h - bar < 0.68 * w : h <= 450 && h - (h > 330 ? 140 : 50) < 0.5 * w && !on.contains('full'));
+    return on.contains('stage') && (w < SMALL[1] ? w >= 300 && h - bar < (w < WIDE ? 0.68 : 0.9) * w : h <= 450 && h - (h > 380 ? 140 : 50) < 0.5 * w && !on.contains('full'));
   }
   function isTall() { return (window.innerWidth || 1000) < 560 && !lies(); }
   function flat() { if (building) { building.asks = building.wide = true; building.tall = isTall(); } return lies(); }
@@ -177,7 +178,7 @@ window.Campus = (function () {
             if (narrow) z = Math.max(1, Math.min(ZOOM, ROOM / h, 0.9 * sw / w));
             z = Math.max(z, LOW / Math.max(1, h), narrow && sw < LEAST ? Math.min(1.25, LEAST / w) : 1);
             /* above the text of a phone the picture takes the whole width of its place, and not a narrow part in the middle of it */
-            full = (narrow || rec.wide && window.innerWidth >= SMALL[1]) && lies() ? SMALL[rec.wide ? 1 : 0] - 1 : 0; info.low = !!full;
+            full = (narrow || rec.wide) && lies() ? SMALL[rec.wide ? 1 : 0] - 1 : 0; info.low = !!full;
             if (full) { z = sw > WIDE && !narrow ? Math.max(0.8, STRIP / h, WIDE / sw) : rec.wide ? WIDE / sw : Math.min(z, full / sw); w = Math.min(sw, Math.floor(full / z)); }
             big = w > BIG && document.documentElement.classList.contains('full'); if (big) z = Math.max(1 / POSTER, BIG / w);
           }
