@@ -31,10 +31,11 @@ The pictures live in `campus/assets/ground/`, each with a row in its `credits.js
 | `dish.py` | a home dish on a wall, cut out, and behind it the southern half of an evening sky, laid out as a map (east, south, west): `sky-dish`, `sky-south` |
 | `echo.py` | the ground that a radar meets, cut open along its beam: a calm lake, damp sand, pebbles, ploughed soil, and a house in its yard: `echo-lake`, `echo-sand`, `echo-stones`, `echo-soil`, `echo-house` |
 | `mirror.py` | mirrors of telescopes seen from the front, a round one and the 18 gold hexagons of Webb, and NASA's empty suit standing beside them: `mirror-round`, `mirror-webb`, `suit-standing` |
+| `leaf.py` | one real leaf, spread out and seen from above: `leaf-green` |
 | `village.py` | the ground of a village from straight above, and the skins of its walls, roofs and trees: `village-*`. The houses themselves are built by the demonstration (`E.town` in `07-observation/sims/01-eye.js`), so that the camera and the sun can go round them |
 | `sea.py` | two fishing boats 24 metres apart from the air, and the open sea: `sar-boats`, `sar-sea` |
 | `place.py` | one photographed desert at night, by day and under clouds, all three cut to the same view, and the slab a ground station stands on: `place-*`. `S.place()` lays them on the ground and the sky around a scene, so that the hand can turn it |
-| `photos.py` | places and bodies out of photographs: `cart-edge`, `engine-*`, `weigh-*`, `drift-*`, `chamber`, `sun-disk` (NASA), `fall-field`, `sky-low`, `echo-hills`, `echo-clouds` (Poly Haven); `sun-limb`, the edge of the Sun; `planets`, the eight planets in a row; `see-bay`, two satellite pictures of one day joined (NASA GIBS); `fields-240km` and `fields-1000km`, the plains around the farm of `fields-60km`, for an error of many kilometres (NASA GIBS); `orbit-strips`, eight strips of the ground near one orbit of our satellite, each of a day without clouds (NASA GIBS); `sky-orbit`, all that a mirror at 700 km can show, for the mirrors of `S.draw` (`k: 12`); `job-*`, a photograph for each of the eight jobs of propulsion; `things`, familiar things in one row of squares, to measure a speed and a force with; `engine-row`, ten engines in one row of squares, out of `engine-*` |
+| `photos.py` | places and bodies out of photographs: `cart-edge`, `engine-*`, `weigh-*`, `drift-*`, `chamber`, `sun-disk` (NASA), `fall-field`, `sky-low`, `echo-hills`, `echo-clouds` (Poly Haven); `sun-limb`, the edge of the Sun; `planets`, the eight planets in a row; `see-bay`, two satellite pictures of one day joined (NASA GIBS); `fields-240km` and `fields-1000km`, the plains around the farm of `fields-60km`, for an error of many kilometres (NASA GIBS); `orbit-strips`, eight strips of the ground near one orbit of our satellite, each of a day without clouds (NASA GIBS); `see-dust`, the same islands on a clean day and in a dust storm two days later (NASA GIBS); `sky-orbit`, all that a mirror at 700 km can show, for the mirrors of `S.draw` (`k: 12`); `job-*`, a photograph for each of the eight jobs of propulsion; `things`, familiar things in one row of squares, to measure a speed and a force with; `engine-row`, ten engines in one row of squares, out of `engine-*` |
 | `fetch.py` | brings free lights, models and surfaces of Poly Haven into `FIG_IN` |
 | `pack.py` | PNG to webp in `campus/assets/ground/` |
 
@@ -55,7 +56,7 @@ What has to be in `FIG_IN`:
       python3 fetch.py light studio_small_09 champagne_castle_1 kloppenheim_02 kloofendal_48d_partly_cloudy_puresky kiara_9_dusk
       python3 fetch.py panorama champagne_castle_1 kloppenheim_02 kloofendal_48d_partly_cloudy_puresky
       python3 fetch.py panorama rogland_clear_night rogland_moonlit_night rogland_overcast
-      python3 fetch.py model cross_pein_hammer stationery_supplies
+      python3 fetch.py model cross_pein_hammer stationery_supplies anthurium_botany_01
       python3 fetch.py texture concrete_wall_007 metal_plate wood_table_001 snow_02 rock_surface
       python3 fetch.py texture asphalt_02 white_plaster_02 clay_roof_tiles_03 farm_soil excavated_soil_wall damp_sand ganges_river_pebbles leafy_grass aerial_grass_rock
 
@@ -69,7 +70,7 @@ How the pictures of chapter 7 of space engineering were made and packed. Their d
       python mirror.py webb 0.75 64 2 kiara_9_dusk 0 -25 0.3
       python mirror.py suit 1 48 4
       python sea.py boats 0.75 40 2; python sea.py strip 0.75 40 2
-      python3 village.py; python3 -I photos.py hills; python3 -I photos.py clouds; python3 -I photos.py sun; python3 -I photos.py limb; python3 -I photos.py planets; python3 -I photos.py orbit; python3 -I photos.py bay fetch; python3 -I photos.py bay; python3 -I photos.py plains fetch; python3 -I photos.py plains; python3 -I photos.py strips fetch; python3 -I photos.py strips; python3 -I photos.py things; python3 -I photos.py jobs; python3 -I photos.py engines; python3 -I photos.py row      # jobs needs craft-geo.png of craft.py; row reads the engines that are already packed
+      python3 village.py; python3 -I photos.py hills; python3 -I photos.py clouds; python3 -I photos.py sun; python3 -I photos.py limb; python3 -I photos.py planets; python3 -I photos.py orbit; python3 -I photos.py bay fetch; python3 -I photos.py bay; python3 -I photos.py plains fetch; python3 -I photos.py plains; python3 -I photos.py strips fetch; python3 -I photos.py strips; python3 -I photos.py dust fetch; python3 -I photos.py dust; python3 -I photos.py things; python3 -I photos.py jobs; python3 -I photos.py engines; python3 -I photos.py row      # jobs needs craft-geo.png of craft.py; row reads the engines that are already packed
       python3 pack.py $FIG_OUT/echo-lake.png echo-lake 74 1300 1 whole 80          # house and hills too; sand and soil 70, stones 66
       python3 pack.py $FIG_OUT/echo-clouds.png echo-clouds 60 1000 1 whole 60
       python3 pack.py $FIG_OUT/mirror-round.png mirror-round 82 560 1 whole        # webb 84; suit-standing 84 420

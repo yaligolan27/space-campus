@@ -382,9 +382,14 @@ if (on('2', 'the campus home')) {
   /* "הקורסים", the names of the two kinds, the windows with their words, the daily practice: nothing stands on anything, and on
      a computer and on a phone all of it is on the first screen */
   const kinds = { n: 'נועה', r: 1, cz: { o: [], h: [], x: [], e: [], s: ALL.map((e) => e.id), k: ALL.map((e) => e.id), q: [], w: [], n: [], lv: { [OTHERS[0].id]: 'deep' } } };
-  for (const [what, note, soon] of [['no deep course yet', LEARNER, 1], ['courses of both kinds', kinds, 0]]) for (const m of ['dark', 'light']) {
-    const w = await open('/maslul/', { note, store: { 'etz7-state:solo': partway(), 'campus:look': J({ m }) } }), seen = [];
+  /* and so with the longest title there is: the question of a chapter that begins now */
+  let ask = null; for (const e of ALL) (await chaptersOf(e.id)).forEach((c, i, l) => { if (!ask || c.why.length > ask.c.why.length) ask = { c, was: l.slice(0, i), course: e.id }; });
+  const own = JSON.parse(await readFile(join(ROOT, 'maslul/data/' + ask.course + '-cards.json'), 'utf8')).cards.filter((c) => ask.was.some((x) => x.id === c.ch)).slice(0, 8);      /* questions of the topics that were learnt wait in the practice, as they do for such a learner */
+  const asks = J({ v: 1, course: ask.course, topic: ask.c.id, topics: Object.fromEntries(ask.was.map((c) => [c.id, { lessons: Object.fromEntries(c.lessons.map((l) => [l.id, { done: ago(3) }])), test: { pass: true, score: 17, of: 20 } }])), cards: Object.fromEntries(own.map((c) => [c.id, { due: NOW.getTime() - 36e5, topic: c.ch, seeded: NOW.getTime() - 2 * DAY }])), days: {}, evidence: [] });
+  for (const [what, note, soon, rec, h1] of [['no deep course yet', LEARNER, 1, partway(), L3.n], ['courses of both kinds', kinds, 0, partway(), L3.n], ['under the longest question of a chapter', LEARNER, 1, asks, ask.c.why]]) for (const m of ['dark', 'light']) {
+    const w = await open('/maslul/', { note, store: { 'etz7-state:solo': rec, 'campus:look': J({ m }) } }), seen = [];
     await w.page.waitForSelector('main .crsw');
+    if (norm(await text(w.page, '#lead h1')) !== norm(h1)) seen.push(await text(w.page, '#lead h1'));
     for (const [width, height] of [[320, 640], [360, 640], [390, 664], [768, 1024], [800, 600], [1024, 768], [1295, 600], [1342, 700]]) {
       await w.page.setViewportSize({ width, height });
       const r = await w.page.evaluate(() => {

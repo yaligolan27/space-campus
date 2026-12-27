@@ -21,6 +21,8 @@ python3 -I photos.py plains fetch      two satellite pictures of the plains nort
 python3 -I photos.py plains            both as they are seen from straight above the farm, in the colours of fields-60km: fields-240km, fields-1000km
 python3 -I photos.py strips fetch      eight satellite pictures of places near one orbit of our satellite, from Greenland to Patagonia, out of NASA's map service into FIG_IN
 python3 -I photos.py strips            the eight side by side: orbit-strips
+python3 -I photos.py dust fetch        two satellite pictures of the eastern Canary Islands, two days apart, out of NASA's map service into FIG_IN
+python3 -I photos.py dust              the clean day above, and the day of a dust storm below: see-dust
 python3 -I photos.py jobs              eight jobs of the engines of a satellite, from the launch to the end: job-<name>
 python3 -I photos.py things            familiar things to measure a speed and a force with, in one row of squares: things"""
 import io, math, os, sys
@@ -241,6 +243,18 @@ def strips(how='', wide=60.0, long=160.0, w=180, h=480):
         a = np.asarray(Image.open(f).convert('RGB').resize((w, h), Image.LANCZOS)).astype(np.float32) / 255; row.paste(Image.fromarray((np.clip(a, 0, 1) ** 0.84 * 0.93 * 255 + 0.5).astype(np.uint8)), (i * w, 0))      # the dark forests a little brighter, and the ice and the salt not as bright as a lamp
     if how != 'fetch': row.save(OUT + 'orbit-strips.png'); print(row.size)
 
+def dust(how='', lat=28.18, lon=-13.46, half=1.049, w=720, h=510):
+    """the islands Lanzarote and Fuerteventura and the coast of Africa from the satellite Terra: a clean day, and two days later a storm that blows dust of the Sahara over them"""
+    dx = half * w / h / math.cos(math.radians(lat)); both = Image.new('RGB', (w, 2 * h))
+    for i, day in enumerate(('2020-02-20', '2020-02-22')):
+        f = IN + 'dust-%d.png' % i
+        if how == 'fetch':
+            import urllib.request
+            u = 'https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&CRS=EPSG:4326&WIDTH=%d&HEIGHT=%d&FORMAT=image/png&LAYERS=MODIS_Terra_CorrectedReflectance_TrueColor&TIME=%s&BBOX=%.4f,%.4f,%.4f,%.4f' % (w, h, day, lat - half, lon - dx, lat + half, lon + dx)
+            open(f, 'wb').write(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (course builder)'}), timeout=60).read()); continue
+        both.paste(Image.open(f).convert('RGB'), (0, i * h))
+    if how != 'fetch': both.save(OUT + 'see-dust.png'); print(both.size)
+
 # ---------------------------------------------------------------- the eight jobs of propulsion, and familiar things to measure them with
 def part(f, x, y, w, size, colours=True):
     """a piece of a photograph: its middle (x, y) and its width w, in shares of the photograph"""
@@ -268,4 +282,4 @@ def things(n=176):
         row.paste(b, (i * n, 0))
     row.save(OUT + 'things.png'); print(row.size)
 
-if __name__ == '__main__': {'orbit': orbit, 'limb': limb, 'planets': planets, 'bay': lambda: bay(*sys.argv[2:3]), 'plains': lambda: plains(*sys.argv[2:3]), 'strips': lambda: strips(*sys.argv[2:3]), 'sky': sky, 'places': lambda: places(float(sys.argv[2])), 'drift': drift, 'chamber': chamber, 'field': field, 'edge': edge, 'engines': lambda: engines(*sys.argv[2:]), 'jets': jets, 'row': row, 'pipes': pipes, 'hills': hills, 'clouds': clouds, 'sun': sun, 'jobs': jobs, 'things': things}[sys.argv[1]]()
+if __name__ == '__main__': {'orbit': orbit, 'limb': limb, 'planets': planets, 'bay': lambda: bay(*sys.argv[2:3]), 'plains': lambda: plains(*sys.argv[2:3]), 'strips': lambda: strips(*sys.argv[2:3]), 'dust': lambda: dust(*sys.argv[2:3]), 'sky': sky, 'places': lambda: places(float(sys.argv[2])), 'drift': drift, 'chamber': chamber, 'field': field, 'edge': edge, 'engines': lambda: engines(*sys.argv[2:]), 'jets': jets, 'row': row, 'pipes': pipes, 'hills': hills, 'clouds': clouds, 'sun': sun, 'jobs': jobs, 'things': things}[sys.argv[1]]()
