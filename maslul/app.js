@@ -4989,11 +4989,12 @@
     });
   }
   function rkOff(why) { RK.be = { ready: false, why: why }; RK.at = Date.now(); }
-  /* is Riki connected? Asked once, and again after half a minute while she is not (the learner may have signed in since) */
+  /* is Riki connected? Asked once, and again after half a minute while she is not (the learner may have signed in since). Whoever has
+     to know waits for it: the button of the talk with the two characters (FRIENDS_TALK) */
   function rkCheck() {
-    if (RK.chk || RK.be.ready === true || (RK.be.ready === false && Date.now() - RK.at < 30000)) return;
-    RK.chk = rkCall('status', {}, 9000).then(function (j) { if (j.ready) RK.be = { ready: true, why: '' }; else rkOff(j.why || 'not_configured'); }, function (e) { rkOff((e && e.code) || 'network'); })
-      .then(function () { RK.chk = null; var n = APP.querySelector('[data-rk-note]'); if (n) n.innerHTML = rkNote(); });
+    if (RK.chk || RK.be.ready === true || (RK.be.ready === false && Date.now() - RK.at < 30000)) return RK.chk || Promise.resolve();
+    return (RK.chk = rkCall('status', {}, 9000).then(function (j) { if (j.ready) RK.be = { ready: true, why: '' }; else rkOff(j.why || 'not_configured'); }, function (e) { rkOff((e && e.code) || 'network'); })
+      .then(function () { RK.chk = null; var n = APP.querySelector('[data-rk-note]'); if (n) n.innerHTML = rkNote(); }));
   }
   function rkStep(code) {
     if (code === 'sign_in' || code === 'expired') return '<a class="link" href="../account/?next=' + esc(encodeURIComponent(location.pathname + location.hash)) + '">להיכנס לחשבון</a>';
