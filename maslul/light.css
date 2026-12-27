@@ -101,11 +101,11 @@
       inset:var(--t) auto auto var(--l);width:calc(min(100vw,var(--wx) + var(--wr)) - var(--l));height:calc(min(100vh,var(--wy) + var(--wr)) - var(--t))
     }
     #bg>:is(img,.depth,.df){--open:circle(var(--wr) at calc(var(--wx) - var(--l)) calc(var(--wy) - var(--t)));clip-path:var(--open)}
-    /* the launcher of the daily practice stands in the middle of the window. What happens on the pad (a part that docks, a launch) opens the window over the whole
+    /* the launcher of the daily practice stands in the middle of what is seen of the window. What happens on the pad (a part that docks, a launch) opens the window over the whole
        screen, and it closes when the words are back. --pw, --ph: how large the photograph is, which covers its box */
     #bg img[src*="/streak/"]{
       --bw:calc(min(100vw,var(--wx) + var(--wr)) - var(--l));--bh:calc(min(100vh,var(--wy) + var(--wr)) - var(--t));--pw:max(var(--bw),1.7778*var(--bh));--ph:calc(.5625*var(--pw));
-      object-position:clamp(var(--bw) - var(--pw),var(--wx) - var(--l) - var(--sx)*var(--pw),0px) clamp(var(--bh) - var(--ph),max(var(--bh) - 26px - var(--lo)*var(--ph),18px - var(--tp)*var(--ph)),0px)
+      object-position:clamp(var(--bw) - var(--pw),.5*var(--bw) - var(--sx)*var(--pw),0px) clamp(var(--bh) - var(--ph),max(var(--bh) - 26px - var(--lo)*var(--ph),18px - var(--tp)*var(--ph)),0px)
     }
     #bg.roll{--wr:calc(100vw - var(--wx) + 30vh)}
     #bg.roll::after{display:block;z-index:1;inset:0 0 auto;height:200px;opacity:1;background:linear-gradient(180deg,rgba(2,4,11,.62),rgba(2,4,11,.5) 24%,rgba(2,4,11,.28) 48%,rgba(2,4,11,.1) 74%,rgba(2,4,11,0));clip-path:circle(var(--wr) at var(--wx) var(--wy))}

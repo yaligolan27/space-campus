@@ -856,6 +856,16 @@
       var m = R.map; function on(b) { return !!(m && b) && m.a - y < b[1] && m.z - y > b[0]; }
       page.classList.toggle('no-fig', on(m && m.fig)); page.classList.toggle('no-list', on(m && m.list));
     }
+    /* on a phone, in the whole-screen view, the photograph is clear where no words stand, and between two steps that would be a bright strip
+       that runs up among the words. So it is half dark as long as the last words of a step pass over it, and it lights up when they have left.
+       From question to question of a quiz it stays half dark: a light that goes on and off is in the way of whoever thinks */
+    function dusk(y) {
+      if (!stacked() || calm() || R.eye) return false;
+      return ps.some(function (p, i) {
+        var q = ps[i + 1]; if (!q || broad(p) || q.a - p.z < 60) return false;
+        return p.z - y < R.h * 0.5 && (p.k === 'quiz' && q.k === 'quiz' ? q.z : p.z) - y > R.bar + 20;
+      });
+    }
     function ramp(k, a, b, from, to) { return k <= a ? from : k >= b ? to : from + (to - from) * (k - a) / (b - a); }
     function hushed(p) { return p.of && p.of.Q && !p.of.Q.checked && (art() || !p.met); }      /* the answer to a guess that was not made is not seen before it is reached. In an article nothing opens before there is a guess */
     function waits(p, i) { if (p.of) els[i].classList.toggle('wait', !!hushed(p)); }      /* and until then it is one line high, also when the page is measured for the first time: else a place in the page is looked for where it is not */
@@ -869,7 +879,7 @@
         waits(p, i);
         if (Math.abs(d) < near) { near = Math.abs(d); best = i; }
       });
-      page.classList.toggle('begun', roll.scrollTop > 30); page.classList.toggle('stuck', roll.scrollTop >= R.fo); passes(roll.scrollTop);
+      page.classList.toggle('begun', roll.scrollTop > 30); page.classList.toggle('stuck', roll.scrollTop >= R.fo); passes(roll.scrollTop); page.classList.toggle('dusk', dusk(roll.scrollTop));
       if (!here && !G && best !== cur) arrive(best, V.v > 1.4);
       if (art() && !T.live) T.live = setTimeout(live, 80);
     }
@@ -904,8 +914,9 @@
       K.arrived(at.key, n, at.of); drawToc();
     }
     /* the light mode on a phone (light.css): no word stands on the photograph, so they begin under the foot of the window (R.eye), and
-       a long passage makes the window of its photograph smaller */
-    function foot(p) { return p.as ? R.eye : Math.round(Math.max(R.bar + R.h * 0.16, Math.min(R.eye, R.h - (p.z - p.a) - 34))); }
+       a long passage makes the window of its photograph smaller. The first one stands where it stands, over the sign that there is
+       more: the window ends above it */
+    function foot(p) { return p.as ? R.eye : Math.round(Math.max(R.bar + R.h * 0.16, Math.min(R.eye, R.h - (p.z - p.a) - 34, p === ps[0] ? p.a - 14 : R.eye))); }
     function opens(p) { var e = document.documentElement; if (R.eye && p && !broad(p) && !home(p)) e.style.setProperty('--lb', foot(p) + 'px'); else e.style.removeProperty('--lb'); }
     /* how far under the top of the screen a passage rests: its middle on the line, or its head under the picture when it is long */
     function heads(p) { return p.top || p.opens || home(p) && R.win; }      /* it opens something, and is read from its first words: a step, a film further down the page, the first words after a film, the end of a topic under its windows */
