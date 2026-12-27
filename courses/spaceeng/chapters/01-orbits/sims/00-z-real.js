@@ -48,10 +48,9 @@
 
   /* An arrow and a word that stand on a photograph: a dark rim keeps them clear of what is behind them. */
   R.arrow = function (ctx, x0, y0, x1, y1, col, w) {
-    w = Math.min(w, Math.max(2.4, Math.hypot(x1 - x0, y1 - y0) * 0.2)); rim(ctx, 5, function () { K.arrow(ctx, x0, y0, x1, y1, col, w); });
+    w = Math.min(w, Math.max(2.4, Math.hypot(x1 - x0, y1 - y0) * 0.2)); L.rim(ctx, 5, function () { K.arrow(ctx, x0, y0, x1, y1, col, w); });
   };
-  R.word = function (ctx, s, x, y, col, font, rtl, align) { rim(ctx, 4, function () { K.text(ctx, s, x, y, col, font, align || 'center', rtl); }); };
-  function rim(ctx, blur, fn) { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.95)'; ctx.shadowBlur = blur; fn(); fn(); ctx.restore(); fn(); }
+  R.word = function (ctx, s, x, y, col, font, rtl, align) { L.rim(ctx, 4, function () { K.text(ctx, s, x, y, col, font, align || 'center', rtl); }); };
   /* A number and a unit in Latin letters inside a line of Hebrew: 785 N, not N 785. */
   R.lr = function (s) { return '\u2066' + s + '\u2069'; };
 

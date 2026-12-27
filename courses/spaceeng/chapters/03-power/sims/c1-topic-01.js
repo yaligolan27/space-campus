@@ -11,6 +11,35 @@
      ===================================================================================== */
   var BR = 0.1344, BH = 0.30, FULL = 400, MOUTH = 0.385, PA = 0.36, PB = 0.175;                                       // the bucket inside, watt-hours when it is full, and where the tap ends
   var PIC = { bucket: [-0.18, -0.05, 0.36, 0.42], water: [-0.14, -0.036, 0.28, 0.336], valve: [-0.04, -0.006, 0.32, 0.206], stream: 0.027 };
+  /* The tap over the clear bucket. x: its middle, y: its floor, p: pixels to a metre. o: { lev: 0 to 1, how full it is; power: watts, how thick the stream is and how far the lever is turned; on: it runs;
+     drip: closed, and a last drop falls; t: time; w: how wide the picture is, because its pipe goes out of it } */
+  H.tap = function (ctx, x, y, p, o) {
+    var yl = y - o.lev * BH * H.CO * p, rx = BR * p, ry = rx * H.SI, k;
+    function put(name, q, sx, sw) { var im = S.shot(name); if (!im) return false; ctx.drawImage(im, sx || 0, 0, sw || im.width, im.height, x + q[0] * p, y - (q[1] + q[3]) * p, q[2] * p, q[3] * p); return true; }
+    var ym = y - MOUTH * p, half = p * 0.0125 * Math.max(0.24, Math.sqrt(o.power / 200)), im = S.shot('tap-stream'), n = 6, sw;
+    /* the water in the bucket: a picture of a full one, cut at its level */
+    if (o.lev > 0.002) {
+      ctx.save(); ctx.beginPath(); ctx.ellipse(x, yl, rx, ry, 0, Math.PI, 0, true); ctx.lineTo(x + rx, y); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI, false); ctx.closePath(); ctx.clip();
+      if (!put('tap-water', PIC.water)) { ctx.fillStyle = '#6fb4e0'; ctx.fillRect(x - rx, yl - ry, 2 * rx, y + 2 * ry - yl); }
+      /* where the stream falls in, it drags air down with it */
+      if (o.on) for (k = 0; k < 16; k++) { var a = Math.abs(Math.sin(k * 12.9898) * 43758.5453) % 1, b = Math.abs(Math.sin(k * 78.233) * 12543.123) % 1, u = (o.t * (0.9 + a) + b) % 1, dp = Math.min(y - yl, p * 0.075) * Math.sin(u * Math.PI) * (0.4 + 0.6 * b); ctx.globalAlpha = 0.75 * (1 - u); K.dot(ctx, x + (a - 0.5) * (half * 3 + p * 0.05 * u), yl + dp, 0.8 + 1.4 * b, '#f2fbff'); }
+      ctx.restore();
+      var g = ctx.createLinearGradient(x - rx, yl - ry, x + rx * 0.5, yl + ry); g.addColorStop(0, '#7fbfe4'); g.addColorStop(0.45, '#c9e8f8'); g.addColorStop(1, '#8cc6e8');
+      ctx.save(); ctx.beginPath(); ctx.ellipse(x, yl, rx, ry, 0, 0, 7); ctx.fillStyle = g; ctx.fill(); ctx.clip(); ctx.strokeStyle = '#f4fbff'; ctx.lineWidth = 1.2;
+      if (o.on) for (k = 0; k < 3; k++) { var q = (o.t * 0.9 + k / 3) % 1; ctx.globalAlpha = 0.8 * (1 - q); ctx.beginPath(); ctx.ellipse(x, yl, half + (rx - half) * q, (half + (rx - half) * q) * H.SI, 0, 0, 7); ctx.stroke(); }
+      ctx.restore(); ctx.save(); ctx.strokeStyle = 'rgba(244,251,255,0.85)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(x, yl, rx - 0.6, ry - 0.4, 0, 0, Math.PI); ctx.stroke(); ctx.restore();
+    }
+    /* the stream: as thick as the power is large */
+    var yb = o.lev > 0.002 ? yl : y;
+    if (o.on && im) { sw = im.height / n; for (k = 0; k < n; k++) { var y0 = ym + (yb - ym) * k / n; ctx.drawImage(im, 0, sw * k, im.width, sw, x - half * PIC.stream / 0.025 + Math.sin(o.t * 11 + k * 1.9) * 0.35, y0, 2 * half * PIC.stream / 0.025, (yb - ym) / n + 0.6); } }
+    else if (o.on) { ctx.fillStyle = '#9fd3f0'; ctx.fillRect(x - half, ym, 2 * half, yb - ym); }
+    else if (o.drip) { var dr = (o.t * 0.8) % 1; K.dot(ctx, x, ym + (yb - ym) * dr * dr, 2.2, '#8fd0f2'); }
+    if (o.on && o.lev > 0.002) { ctx.save(); ctx.globalAlpha = 0.85; ctx.fillStyle = '#f2fbff'; ctx.beginPath(); ctx.ellipse(x, yl, half * 1.45, half * 0.6, 0, 0, 7); ctx.fill(); ctx.restore(); }
+    put('tap-bucket', PIC.bucket);
+    /* the tap: its lever turns with the power, and its pipe goes out of the picture */
+    var v = S.shot('tap-valve'), q0 = [PIC.valve[0], PIC.valve[1] + MOUTH, PIC.valve[2], PIC.valve[3]], f = v && v.width / 6, i = o.on ? Math.min(5, Math.round((o.power - 10) / 190 * 5)) : 0, xe = x + (q0[0] + q0[2]) * p;
+    if (v) { if (xe < o.w) ctx.drawImage(v, i * f + f - 3, 0, 1, v.height, xe - 1, y - (q0[1] + q0[3]) * p, o.w - xe + 2, q0[3] * p); put('tap-valve', q0, i * f, f); }
+  };
   Campus.sim('t1-tap', function (host, api) {
     var C = api.colors, cv = sheet(api, K.narrow() ? 0.95 : 0.52), view = 'tap', REST = 3.5, run, rest, t = 0, still = H.still(cv, C);
     var vc = api.choice({ label: 'מה רואים', options: [{ value: 'tap', label: 'ברז ודלי' }, { value: 'sat', label: 'לוח וסוללה' }], value: 'tap', onChange: function (v) { view = v; } });
@@ -25,37 +54,11 @@
     H.alive(api, function (dt) { t += dt; if (run < 1) run = Math.min(1, run + dt / (0.5 + m.value / 120 * 5)); else { rest += dt; if (rest > REST) { run = 0; rest = 0; } } });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, E = p.value * m.value / 60, now = E * run, on = run < 1, sat = view === 'sat', lev = Math.round(now / FULL * 400) / 400, nar = w < 460;
-      var P = Math.min(h * 0.965 / 0.62, w * (nar ? 0.38 : 0.3) / 0.27), cx = w * (nar ? 0.52 : 0.5), yf = h * 0.5 + 0.262 * P, yl = yf - lev * BH * H.CO * P, rx = BR * P, ry = rx * H.SI, k, big = '700 ' + (nar ? 16 : 20) + 'px "Noto Sans Hebrew", sans-serif';
+      var P = Math.min(h * 0.965 / 0.62, w * (nar ? 0.38 : 0.3) / 0.27), cx = w * (nar ? 0.52 : 0.5), yf = h * 0.5 + 0.262 * P, yl = yf - lev * BH * H.CO * P, k, big = '700 ' + (nar ? 16 : 20) + 'px "Noto Sans Hebrew", sans-serif';
       ctx.clearRect(0, 0, w, h); ctx.save(); ctx.imageSmoothingQuality = 'high';
-      function put(name, q, sx, sw) { var im = S.shot(name); if (!im) return false; ctx.drawImage(im, sx || 0, 0, sw || im.width, im.height, cx + q[0] * P, yf - (q[1] + q[3]) * P, q[2] * P, q[3] * P); return true; }
-      if (sat) panel(); else water();
+      if (sat) panel(); else H.tap(ctx, cx, yf, P, { lev: lev, power: p.value, on: on, drip: rest < 1.6, t: t, w: w });
       ctx.restore();
 
-      function water() {
-        var ym = yf - MOUTH * P, half = P * 0.0125 * Math.max(0.24, Math.sqrt(p.value / 200)), im = S.shot('tap-stream'), n = 6, sw;
-        /* the water in the bucket: a picture of a full one, cut at its level */
-        if (lev > 0.002) {
-          ctx.save(); ctx.beginPath(); ctx.ellipse(cx, yl, rx, ry, 0, Math.PI, 0, true); ctx.lineTo(cx + rx, yf); ctx.ellipse(cx, yf, rx, ry, 0, 0, Math.PI, false); ctx.closePath(); ctx.clip();
-          if (!put('tap-water', PIC.water)) { ctx.fillStyle = '#6fb4e0'; ctx.fillRect(cx - rx, yl - ry, 2 * rx, yf + 2 * ry - yl); }
-          /* where the stream falls in, it drags air down with it */
-          if (on) for (k = 0; k < 16; k++) { var a = Math.abs(Math.sin(k * 12.9898) * 43758.5453) % 1, b = Math.abs(Math.sin(k * 78.233) * 12543.123) % 1, u = (t * (0.9 + a) + b) % 1, dp = Math.min(yf - yl, P * 0.075) * Math.sin(u * Math.PI) * (0.4 + 0.6 * b); ctx.globalAlpha = 0.75 * (1 - u); K.dot(ctx, cx + (a - 0.5) * (half * 3 + P * 0.05 * u), yl + dp, 0.8 + 1.4 * b, '#f2fbff'); }
-          ctx.restore();
-          var g = ctx.createLinearGradient(cx - rx, yl - ry, cx + rx * 0.5, yl + ry); g.addColorStop(0, '#7fbfe4'); g.addColorStop(0.45, '#c9e8f8'); g.addColorStop(1, '#8cc6e8');
-          ctx.save(); ctx.beginPath(); ctx.ellipse(cx, yl, rx, ry, 0, 0, 7); ctx.fillStyle = g; ctx.fill(); ctx.clip(); ctx.strokeStyle = '#f4fbff'; ctx.lineWidth = 1.2;
-          if (on) for (k = 0; k < 3; k++) { var q = (t * 0.9 + k / 3) % 1; ctx.globalAlpha = 0.8 * (1 - q); ctx.beginPath(); ctx.ellipse(cx, yl, half + (rx - half) * q, (half + (rx - half) * q) * H.SI, 0, 0, 7); ctx.stroke(); }
-          ctx.restore(); ctx.save(); ctx.strokeStyle = 'rgba(244,251,255,0.85)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(cx, yl, rx - 0.6, ry - 0.4, 0, 0, Math.PI); ctx.stroke(); ctx.restore();
-        }
-        /* the stream: as thick as the power is large */
-        var yb = lev > 0.002 ? yl : yf;
-        if (on && im) { sw = im.height / n; for (k = 0; k < n; k++) { var y0 = ym + (yb - ym) * k / n; ctx.drawImage(im, 0, sw * k, im.width, sw, cx - half * PIC.stream / 0.025 + Math.sin(t * 11 + k * 1.9) * 0.35, y0, 2 * half * PIC.stream / 0.025, (yb - ym) / n + 0.6); } }
-        else if (on) { ctx.fillStyle = '#9fd3f0'; ctx.fillRect(cx - half, ym, 2 * half, yb - ym); }
-        else if (rest < 1.6) { var dr = (t * 0.8) % 1; K.dot(ctx, cx, ym + (yb - ym) * dr * dr, 2.2, '#8fd0f2'); }
-        if (on && lev > 0.002) { ctx.save(); ctx.globalAlpha = 0.85; ctx.fillStyle = '#f2fbff'; ctx.beginPath(); ctx.ellipse(cx, yl, half * 1.45, half * 0.6, 0, 0, 7); ctx.fill(); ctx.restore(); }
-        put('tap-bucket', PIC.bucket);
-        /* the tap: its lever turns with the power, and its pipe goes out of the picture */
-        var v = S.shot('tap-valve'), q0 = [PIC.valve[0], PIC.valve[1] + MOUTH, PIC.valve[2], PIC.valve[3]], f = v && v.width / 6, i = on ? Math.round((p.value - 10) / 190 * 5) : 0, xe = cx + (q0[0] + q0[2]) * P;
-        if (v) { if (xe < w) ctx.drawImage(v, i * f + f - 3, 0, 1, v.height, xe - 1, yf - (q0[1] + q0[3]) * P, w - xe + 2, q0[3] * P); put('tap-valve', q0, i * f, f); }
-      }
       function panel() {
         var c = H.stage(cv, cx, yf, P), s = Math.sqrt(p.value / 200), q = S.mul(S.turn([0, 0, 1], 14), S.turn([1, 0, 0], 44)), at = [0, 0.03, 0.488], sun = [0.72, -0.12, 0.68], n = S.apply(q, [0, 0, 1]), ex = S.apply(q, [1, 0, 0]), ey = S.apply(q, [0, 1, 0]);
         var it = H.cells([0, 0, 0], 1, lev, C.c).concat(H.flat(at, PA * s, PB * s, q, { cell: 0.036, glow: on ? 0.5 : 0 }));

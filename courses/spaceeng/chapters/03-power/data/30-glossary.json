@@ -819,7 +819,7 @@
     "regulator",
     "shunt"
    ],
-   "viz": "g-shunt"
+   "viz": "g-iv"
   },
   {
    "id": "bus",
