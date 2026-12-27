@@ -6,6 +6,9 @@ Built from what every chapter already has, so a new chapter gets Riki with no ex
   - Riki's final quiz (answered only from her notebook) is 4 questions from the topic quiz, written as question + answer.
   - The personas and the AI service address live in courses/<course>/riki.json.
 
+Every text leaves here plain: a formula of a chapter carries tags (R<sub>min</sub>), and Riki's screens and her service show words,
+not tags. A part that is read from left to right keeps its mark (plain() in build_hub_apollo.py, prose() in maslul/app.js).
+
 Output: site/<course>/riki/index.html (the page) and site/<course>/riki/data.json (the same data, read by the AI service
 so it never trusts topic content sent by a browser). See docs/riki.md.
 """
@@ -14,24 +17,26 @@ import re
 from collections import Counter
 from pathlib import Path
 
+from build_hub_apollo import plain
+
 VISUAL = re.compile(r"בהדגמה|בסימולציה|באיור|בתמונה|בגרף|בתרשים|שבאיור|למעלה|למטה|שראית")
 FIRST_SENTENCE = re.compile(r"^(.+?[.!?])(\s|$)")
 
 
 def _first_sentence(text: str) -> str:
-    text = (text or "").strip()
+    text = plain(text)
     m = FIRST_SENTENCE.match(text)
     return (m.group(1) if m else text)[:220]
 
 
 def _answer(q: dict) -> str:
     if q.get("type") == "mcq":
-        right = next((o.get("text", "") for o in q.get("options", []) if o.get("correct")), "")
+        right = plain(next((o.get("text", "") for o in q.get("options", []) if o.get("correct")), ""))
         extra = _first_sentence(q.get("explanation", ""))
         return right if len(right) >= 30 or not extra else f"{right}. {extra}"
     if q.get("type") == "numeric":
-        unit = q.get("unit", "")
-        return f"{q.get('answer')} {unit}".strip() + (". " + _first_sentence(q.get("explanation", "")) if q.get("explanation") else "")
+        unit = plain(q.get("unit", ""))
+        return f"{q.get('answer')}{'' if unit in ('°', '%') else ' '}{unit}".strip() + (". " + _first_sentence(q.get("explanation", "")) if q.get("explanation") else "")
     return ""
 
 
@@ -55,7 +60,7 @@ def _quiz(data: dict, topic: str, n: int = 4) -> list:
             break
         if all(qid != p[0] for p in picked):
             picked.append((qid, q))
-    return [{"id": qid, "q": q.get("prompt", ""), "a": _answer(q), "anchor": q.get("anchor", topic)} for qid, q in picked]
+    return [{"id": qid, "q": plain(q.get("prompt", "")), "a": _answer(q), "anchor": q.get("anchor", topic)} for qid, q in picked]
 
 
 def _holes(data: dict, topic: str) -> list:
@@ -74,7 +79,7 @@ def _holes(data: dict, topic: str) -> list:
         a = anchors.get(m["id"]) or Counter()
         own = [x for x, _ in a.most_common() if x == topic or str(x).startswith(topic + "-")]   # prefer a section of this topic
         anchor = own[0] if own else (a.most_common(1)[0][0] if a else topic)
-        out.append({"id": m["id"], "belief": m.get("text", ""), "fix": m.get("fix", ""), "anchor": anchor})
+        out.append({"id": m["id"], "belief": plain(m.get("text", "")), "fix": plain(m.get("fix", "")), "anchor": anchor})
     return out
 
 
@@ -98,8 +103,8 @@ def riki_data(course: dict, chapters: list, root: Path, cfg: dict) -> dict:
         for t in data.get("map", {}).get("children", []):
             holes = _holes(data, t["id"])
             topics.append({
-                "id": t["id"], "title": t.get("title", ""), "anchor": t.get("anchor", t["id"]), "summary": t.get("summary", ""),
-                "subs": [{"title": s.get("title", ""), "anchor": s.get("anchor", "")} for s in t.get("children", [])],
+                "id": t["id"], "title": plain(t.get("title", "")), "anchor": t.get("anchor", t["id"]), "summary": plain(t.get("summary", "")),
+                "subs": [{"title": plain(s.get("title", "")), "anchor": s.get("anchor", "")} for s in t.get("children", [])],
                 "holes": holes, "personas": _persona_holes(holes, cfg["personas"]), "quiz": _quiz(data, t["id"]),
             })
         rows.append({"id": c["id"], "n": c["n"], "slug": c["slug"], "title": c["title"], "built": True,

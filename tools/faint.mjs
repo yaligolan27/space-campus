@@ -39,6 +39,39 @@ export const FAINT = () => {
   return [...out];
 };
 
+/* Words that are longer than the window pass under the bar at the top, and never over the words of the bar itself. UNDER opens every row
+   of the screen, scrolls it in steps, and gives a line for each word that is seen on a word of the bar: a bar that stays needs a ground
+   of its own there, or a photograph that stands over the words (#bg). The crawl asks it last on every screen, because the rows stay open. A topic scrolls inside itself (.les) and is
+   checked elsewhere */
+export const UNDER = async () => {
+  const bar = document.querySelector('.ptop') || document.getElementById('bar'), main = document.querySelector('#app main'), out = new Set();
+  if (!bar || !main || document.querySelector('.les')) return [];
+  const frame = () => new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));
+  const filled = (s) => s.display !== 'none' && s.content !== 'none' && (s.backgroundImage !== 'none' || !/^(transparent|rgba\(.*, 0\))$/.test(s.backgroundColor));
+  const words = (root, foot) => {
+    const l = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), g = document.createRange();
+    for (let t = w.nextNode(); t; t = w.nextNode()) {
+      if (!t.nodeValue.trim() || !t.parentElement.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+      g.selectNodeContents(t);
+      for (const r of g.getClientRects()) if (r.width > 3 && r.top < foot && r.bottom > 0) l.push([r, t.nodeValue.trim().slice(0, 24)]);
+    }
+    return l;
+  };
+  for (const d of main.querySelectorAll('details:not([open])')) d.open = true;
+  await frame();
+  const far = document.documentElement.scrollHeight - innerHeight, bg = document.getElementById('bg');
+  for (const y of [30, 70, 120, 200, 320, 480, far]) {
+    if (y > far || y < 8) continue;
+    window.scrollTo({ top: y, behavior: 'instant' }); await frame();
+    const b = bar.getBoundingClientRect(); if (b.bottom < 6 || filled(getComputedStyle(bar)) || filled(getComputedStyle(bar, '::before')) || (bg && +getComputedStyle(bg).zIndex > 0)) continue;
+    const B = words(bar, b.bottom);
+    for (const [r, t] of words(main, b.bottom)) for (const [q, n] of B) {
+      if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 3 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 3) out.add(`"${t}" on "${n}"`);
+    }
+  }
+  return [...out];
+};
+
 /* The same in the two modes of the campus, for a screen whose drawing does not depend on the mode (the screens of the staff): the mode is
    one attribute of the root (maslul/light.css), so the screen that stands is asked twice. What is found is asked for again a moment later:
    the screen before may still be on its way out behind the bar */

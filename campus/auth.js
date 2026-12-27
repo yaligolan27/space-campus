@@ -209,6 +209,7 @@
       clearTimeout(doorTimer); doorCookie('', 0);
       lsSet('apollo:schedule:seen:calendar:staff', null);   /* what the schedule page remembers of the staff-only layer */
       lsSet('apollo:today', null);                          /* and the home of the in-person system: what is on now, and the attendance of today */
+      try { sessionStorage.removeItem('apollo:talk'); } catch (e) { /* ignore */ }      /* a talk with Riki that was not finished */
       return client();
     })
       .then(function (c) { return c.auth.signOut({ scope: 'local' }); }).then(done, done);
