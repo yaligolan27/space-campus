@@ -213,7 +213,8 @@ a{color:inherit}
 @media (min-width:761px) and (max-aspect-ratio:1/1){
   .tour{flex-direction:column;align-items:stretch;gap:30px}
   .tour .say{width:auto}.dev{width:100%}
-  .trip .tour .say{--c:0%;inset-inline:var(--side);top:max(110px,calc(50vh - 36vw - 90px))}
+  .trip .part[data-at="1"] .say,.trip .part[data-at="3"] .say{max-width:none;top:max(150px,calc(50vh - 44vw))}      /* over the orbits and over the satellite, so that no line crosses a letter */
+  .trip .tour .say{--c:0%;inset-inline:var(--side);top:max(110px,calc(50vh - 36vw + 10px))}      /* the words and the screen together stand in the middle */
   .trip .stage{--dw:calc(100vw - 2*var(--side))}
   .trip .dev{left:var(--side);top:var(--dt,330px)}
 }
@@ -303,8 +304,8 @@ a{color:inherit}
 <div class="dev"><picture><source media="(max-width:760px) and (min-height:481px),(max-width:560px)" srcset="../assets/entry/phone-see.webp?v=d5a2defa" width="780" height="1688"><img src="../assets/entry/screen-see.webp?v=9a9e9189" alt="התשובה לצד סימולציה: כדור שנורה במהירות 7.66 קילומטר בשנייה מקיף את כדור הארץ" width="1920" height="1200" loading="lazy" decoding="async"></picture></div>
 </section>
 <section class="part tour" data-at="7">
-<div class="say up"><h2>כמה דקות ביום, וזה נשאר</h2><p>התרגול היומי שואל על מה שכבר למדת, רגע לפני ששוכחים.</p></div>
-<div class="dev"><picture><source media="(max-width:760px) and (min-height:481px),(max-width:560px)" srcset="../assets/entry/phone-day.webp?v=67c63fc0" width="780" height="1688"><img src="../assets/entry/screen-day.webp?v=0a3afe7e" alt="סוף התרגול היומי: ירח מלא, ורצף של ארבעה ימים" width="1920" height="1200" loading="lazy" decoding="async"></picture></div>
+<div class="say up"><h2>כמה דקות ביום, וזה נשאר</h2><p>התרגול היומי שואל על מה שכבר למדת רגע לפני ששוכחים, וכל תרגול מוסיף חלק למשגר.</p></div>
+<div class="dev"><picture><source media="(max-width:760px) and (min-height:481px),(max-width:560px)" srcset="../assets/entry/phone-day.webp?v=89d24152" width="780" height="1688"><img src="../assets/entry/screen-day.webp?v=9b8bdbf5" alt="התרגול היומי: משגר שנבנה חלק אחרי חלק, והחלק של היום תלוי מעליו" width="1920" height="1200" loading="lazy" decoding="async"></picture></div>
 </section>
 <section class="part tour" data-at="8">
 <div class="say up"><h2>כל פרק הוא כוכב</h2><p>הוא גדל ככל שלומדים, ומתעמעם כשכדאי לחזור אליו. כך רואים מיד איפה עומדים.</p></div>
@@ -683,6 +684,12 @@ void main(){
        words and the small print. The arrow of the link under the first words says there what the mouse at the foot says */
     $('cue').hidden = small && !!$('peek');
     issY = Math.max(foot(says[0]) + 4, (foot(says[0]) + H - ($('cue').hidden ? 16 : 70) - $('iss').offsetHeight) / 2);
+    /* the widest of the three orbits ends before the words of the question that stand beside it, so that no line crosses a letter. On a
+       tablet held upright the question stands over the orbits, and there they fit into the window, with the Earth in the middle */
+    if (!small) {
+      var up = W <= H, side = Math.min.apply(null, says[1].w.map(function (q) { return q.getBoundingClientRect().left; }));
+      K[1].sx = up ? 0 : -0.3; K[1].d = 21.5 * Math.max(1, 0.47 * H / (up ? 0.44 * W : side - 0.37 * W));
+    }
     if (small) {
       K[3].m.sy = -0.4 - Math.max(0, foot(says[3]) + 24 - 0.25 * H) / (H / 2);        /* and the satellite sends from under the question, not from behind it */
       var top = foot(says[says.length - 1]) + 14, room = Math.max(120, H - 88 - top), r = Math.min(room / 2, 0.23 * H), k = K[END];

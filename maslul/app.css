@@ -17,6 +17,7 @@
   --touch:color-mix(in srgb,var(--ink) 9%,transparent);   /* under the pointer */
   --pad:clamp(20px,3.4vw,52px);                           /* from the edge of the window to the words */
   --barh:84px;--foot:0px;                                 /* the bar on top; the tab bar at the foot of a phone */
+  --solid:62%;                                            /* how far down the ground of a bar is full. Under it the words fade */
   --note:#E02B35;                                         /* the red circle of what waits (.badge), the same in every look: white digits on it are easy to read */
   --glass-a:100%;--glass-f:none;
   color-scheme:dark;
@@ -190,8 +191,10 @@ header.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:
 .menu-i[aria-current]{font-weight:600}
 .menu-i:focus-visible{border-radius:12px}
 @media (hover:hover){.menu-i:hover{background:var(--touch)}}
-/* rows that pass under the bar fade into the ground; a screen that is one photograph has nothing passing there */
-body:has(.wrap,.main) header.bar{background:linear-gradient(var(--bg) 62%,transparent)}
+/* rows and rows of courses that pass under the bar fade into the ground; a screen that is one photograph has nothing passing there,
+   and neither has the picture of the sign-in while it still stands */
+body:has(.wrap,.main,.walls) header.bar{background:linear-gradient(var(--bg) var(--solid),transparent)}
+body:has(#bg .way.on) header.bar{background:none}
 
 /* ---- the screens of rows: a large title, and thin lines ---- */
 .wrap,.main{width:100%;max-width:calc(1080px + 2*var(--pad));padding:22px var(--pad) 80px}
@@ -536,7 +539,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 
 /* ---- a phone: the photograph stands above, the words come under it, and the places are at the foot ---- */
 @media (max-width:760px){
-  :root{--barh:calc(64px + env(safe-area-inset-top,0px));--foot:calc(66px + env(safe-area-inset-bottom,0px))}
+  :root{--barh:calc(64px + env(safe-area-inset-top,0px));--foot:calc(66px + env(safe-area-inset-bottom,0px));--solid:calc(100% - 24px)}      /* as an app on the home screen the bar is taller, and its words stand lower */
   .only-d{display:none!important}
   .only-m{display:revert}
   header.bar{gap:12px;padding-top:env(safe-area-inset-top,0px)}
@@ -714,7 +717,7 @@ body.in-player{--foot:0px}
 .pfoot .btn{min-width:180px}
 /* words that are longer than the window: they pass out of sight before they meet the words of the bar, and the button stays in
    view at the foot. The ground of the bar is only on the side of the words */
-.long .ptop::before{content:"";position:absolute;inset:0 0 -10px;z-index:-1;pointer-events:none;background:linear-gradient(var(--bg) 64%,transparent);-webkit-mask-image:linear-gradient(270deg,#000 calc(var(--col) + 30px),transparent calc(var(--col) + 230px));mask-image:linear-gradient(270deg,#000 calc(var(--col) + 30px),transparent calc(var(--col) + 230px))}
+.long .ptop::before{content:"";position:absolute;inset:0 0 -10px;z-index:-1;pointer-events:none;background:linear-gradient(var(--bg) var(--solid),transparent);-webkit-mask-image:linear-gradient(270deg,#000 calc(var(--col) + 30px),transparent calc(var(--col) + 230px));mask-image:linear-gradient(270deg,#000 calc(var(--col) + 30px),transparent calc(var(--col) + 230px))}
 /* so do the rows under an ending and under a place (.plc), once they are opened. On a phone the bar goes up with the page there */
 @media (min-width:761px){
   body:has(.plc){--col:clamp(390px,44vw,660px)}

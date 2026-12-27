@@ -39,9 +39,9 @@ export const FAINT = () => {
   return [...out];
 };
 
-/* Words that are longer than the window pass under the bar at the top, and never over the words of the bar itself. UNDER opens every row
-   of the screen, scrolls it in steps, and gives a line for each word that is seen on a word of the bar: a bar that stays needs a ground
-   of its own there, or a photograph that stands over the words (#bg). The crawl asks it last on every screen, because the rows stay open. A topic scrolls inside itself (.les) and is
+/* Words that are longer than the window pass under the bar at the top, and never over the words of the bar itself, its logo or its round
+   buttons. UNDER opens every row of the screen, scrolls it in steps, and gives a line for each word that is seen on one of these: a bar
+   that stays needs a ground of its own there, or a photograph that stands over the words (#bg). The crawl asks it last on every screen, because the rows stay open. A topic scrolls inside itself (.les) and is
    checked elsewhere */
 export const UNDER = async () => {
   const bar = document.querySelector('.ptop') || document.getElementById('bar'), main = document.querySelector('#app main'), out = new Set();
@@ -65,6 +65,7 @@ export const UNDER = async () => {
     window.scrollTo({ top: y, behavior: 'instant' }); await frame();
     const b = bar.getBoundingClientRect(); if (b.bottom < 6 || filled(getComputedStyle(bar)) || filled(getComputedStyle(bar, '::before')) || (bg && +getComputedStyle(bg).zIndex > 0)) continue;
     const B = words(bar, b.bottom);
+    for (const x of bar.querySelectorAll('svg,img')) { const q = x.getBoundingClientRect(); if (q.width > 8 && x.checkVisibility({ opacityProperty: true, visibilityProperty: true })) B.push([q, x.getAttribute('aria-label') || x.getAttribute('alt') || 'a sign of the bar']); }
     for (const [r, t] of words(main, b.bottom)) for (const [q, n] of B) {
       if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 3 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 3) out.add(`"${t}" on "${n}"`);
     }

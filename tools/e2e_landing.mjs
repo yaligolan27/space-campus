@@ -180,6 +180,22 @@ for (const [name, width, height, phone] of [['computer', 1000, 620, false], ['ph
   check(name + ': no errors along the way', v.errors.length === 0, v.errors.join(' | '));
   await v.ctx.close();
 }
+/* windows of other shapes: no drawn line (an orbit, the beam of the satellite) crosses a letter of a question. On a tablet held upright
+   the words of a screen of the campus stand over it, and both together in the middle of the window */
+for (const [width, height] of [[1440, 900], [1024, 768], [820, 1180]]) {
+  const v = await open({ width, height, moving: true }), p = v.page, off = [];
+  for (const q of [1, 3]) off.push(...await p.evaluate((m) => {
+    window.LandingTrip.hold(m, 3); const o = document.getElementById('ov'), x = o.getContext('2d'), k = o.width / o.clientWidth, out = [];
+    for (const w of document.querySelectorAll('.part[data-at="' + m + '"] h2 .w')) { const r = w.getBoundingClientRect(), d = x.getImageData(r.left * k, (r.top + r.height * 0.2) * k, r.width * k, r.height * 0.6 * k).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 40) n++; if (n > 3 || !(r.width > 10)) out.push(m + ': ' + w.textContent); } return out;
+  }, q));
+  check(width + ' by ' + height + ': no line crosses the words of a question', !off.length, off.join(' | '));
+  if (height > width) for (let i = IN; i <= OUT; i++) {
+    const r = await p.evaluate((q) => { window.LandingTrip.hold(q, 3); const s = [...document.querySelectorAll('.tour .say')].find((e) => +getComputedStyle(e).opacity > 0.9).getBoundingClientRect(), d = document.querySelector('.dev').getBoundingClientRect(); return [s.top, s.bottom, d.top, innerHeight - d.bottom].map(Math.round); }, i);
+    check('a tablet held upright, screen ' + (i - IN + 1) + ' of the campus: the words over it, and both in the middle of the window', r[1] < r[2] && r[2] - r[1] < 90 && Math.abs(r[0] - r[3]) < 60, r.join(' '));
+  }
+  check(width + ' by ' + height + ': no errors', !v.errors.length, v.errors.join(' | '));
+  await v.ctx.close();
+}
 {
   const v = await open({ width: 1000, height: 620, moving: true }), p = v.page, at = (q) => p.waitForFunction((x) => Math.abs(window.LandingTrip.at() - x) < 0.06, q, { timeout: 20000 }).then(() => true, () => false);
   await p.mouse.move(500, 300); await p.mouse.wheel(0, await p.evaluate(() => Math.ceil(window.LandingTrip.y(1))));

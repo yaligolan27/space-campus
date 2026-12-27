@@ -18,9 +18,10 @@
 
    Three kinds of accounts manage: an admin of the system ("מנהל/ת מערכת"), a manager of people ("מנהל/ת", in the database
    campus_commanders) and who is responsible for a course. Who may do what is decided by the database (docs/campus-roles.md):
-   every call here is an RPC that checks the caller, so these screens only show what the answer holds. Nothing is drawn again
-   without an action of the user: the data is read when a screen opens, and after each action what it changed.
-   The kit (given by app.js): esc, ic, hint, rpc, errText, dateOf, acct, courseName, courseIds, chapter, day, days, ago, built, kind, waiting. */
+   every call here is an RPC that checks the caller, so these screens only show what the answer holds. The data is read when a screen
+   opens, and after each action what it changed. Nothing else is drawn again without an action of the user, except that somebody new
+   waits for an answer (heard()).
+   The kit (given by app.js): esc, ic, hint, rpc, errText, dateOf, acct, courseName, courseIds, chapter, day, days, ago, built, kind, waiting, still. */
 (function () {
   'use strict';
   var K = null, EL = null, ST = null, SURE = null;
@@ -29,7 +30,7 @@
     return { st: 'load', err: '', admin: false, courses: [], people: null, perr: '', inbox: null, ierr: '', forms: null,
       cid: '', cp: null, cst: '', cerr: '', note: null, keep: false, res: null, q: '', top: STEP, f: 'open', add: false, adds: false, qc: 0,
       cmd: false, tkey: null, team: null, tst: '', terr: '', mode: '', typed: {},
-      R: {}, pf: '', pick: false, sel: {}, open: {}, nl: '', wr: null, bulk: '' };      /* R: what one screen read for itself (want); pick, sel: several people at once; nl: the link that was just made;
+      R: {}, acts: 0, asks: false, told: null, pf: '', pick: false, sel: {}, open: {}, nl: '', wr: null, bulk: '' };      /* acts: how many actions were done here; asks, told: heard(). R: what one screen read for itself (want); pick, sel: several people at once; nl: the link that was just made;
       wr: the message that is being written (to, mails, text); bulk: what is done to the people that were picked.
       typed: the answers of the inbox that were written and not saved yet, by inquiry */
   }
@@ -67,29 +68,31 @@
   function newInquiries() { return ST.inbox && ST.inbox.counts ? +ST.inbox.counts['new'] || 0 : 0; }
 
   /* ---------- reading ---------- */
-  function readPeople() {
-    return K.rpc('manage_people').then(function (r) {
-      /* commanders: the managers of the campus, a list (null when the database has no such layer) */
-      ST.people = { people: (r && r.people) || [], invited: (r && r.invited) || [], commanders: r && Array.isArray(r.commanders) ? r.commanders : null }; ST.perr = '';
-      ST.people.people.forEach(function (p) { if (p.me && ST.people.commanders) ST.cmd = !!p.commander; });
-    },
-      function (e) { ST.people = null; ST.perr = K.errText(e); });
+  function askPeople() { return K.rpc('manage_people'); }
+  function gotPeople(r) {
+    /* commanders: the managers of the campus, a list (null when the database has no such layer) */
+    ST.people = { people: (r && r.people) || [], invited: (r && r.invited) || [], commanders: r && Array.isArray(r.commanders) ? r.commanders : null }; ST.perr = '';
+    ST.people.people.forEach(function (p) { if (p.me && ST.people.commanders) ST.cmd = !!p.commander; });
   }
-  function readInbox() {
-    return K.rpc('admin_inquiries', { p_status: null }).then(function (r) { ST.inbox = { counts: (r && r.counts) || {}, inquiries: (r && r.inquiries) || [] }; ST.ierr = ''; },
-      function (e) { ST.inbox = null; ST.ierr = K.errText(e); });
-  }
-  function readCourses() { return K.rpc('manage_courses').then(function (r) { ST.courses = (r && r.courses) || []; ST.admin = !!(r && r.is_admin); }); }
+  function readPeople() { return askPeople().then(gotPeople, function (e) { ST.people = null; ST.perr = K.errText(e); }); }
+  function askInbox() { return K.rpc('admin_inquiries', { p_status: null }); }
+  function gotInbox(r) { ST.inbox = { counts: (r && r.counts) || {}, inquiries: (r && r.inquiries) || [] }; ST.ierr = ''; }
+  function readInbox() { return askInbox().then(gotInbox, function (e) { ST.inbox = null; ST.ierr = K.errText(e); }); }
+  function askCourses() { return K.rpc('manage_courses'); }
+  function gotCourses(r) { ST.courses = (r && r.courses) || []; ST.admin = !!(r && r.is_admin); }
+  function readCourses() { return askCourses().then(gotCourses); }
+  function askCourse(id) { return K.rpc('course_people', { p_course: id }); }
+  function askTeam(mail) { return K.rpc('my_team', { p_commander: mail || null }); }
   function readCourse(id) {
     var tok = EL;
     ST.cid = id; ST.cp = null; ST.cst = 'load'; ST.cerr = '';
-    return K.rpc('course_people', { p_course: id }).then(function (r) { if (alive(tok) && ST.cid === id) { ST.cp = r; ST.cst = 'ok'; } },
+    return askCourse(id).then(function (r) { if (alive(tok) && ST.cid === id) { ST.cp = r; ST.cst = 'ok'; } },
       function (e) { if (alive(tok) && ST.cid === id) { ST.cst = 'err'; ST.cerr = K.errText(e); } });
   }
   function readTeam(mail) {
     var tok = EL;
     ST.tkey = mail; ST.team = null; ST.tst = 'load'; ST.terr = '';
-    return K.rpc('my_team', { p_commander: mail || null }).then(function (r) { if (alive(tok) && ST.tkey === mail) { ST.team = r || {}; ST.tst = 'ok'; } },
+    return askTeam(mail).then(function (r) { if (alive(tok) && ST.tkey === mail) { ST.team = r || {}; ST.tst = 'ok'; } },
       function (e) { if (alive(tok) && ST.tkey === mail) { ST.tst = e && e.code === 'PGRST202' ? 'soon' : 'err'; ST.terr = K.errText(e); } });
   }
   function load() {
@@ -118,9 +121,40 @@
      database counts it (the requests of their people), so after an action the account is asked again */
   function counted(acted) {
     if (!K.waiting) return;
-    if (ST.admin) { if (ST.people && ST.inbox) K.waiting(newInquiries() + waitingAccounts().length + requests()); }
+    if (ST.admin) { if (ST.people && ST.inbox) K.waiting(waits()); }
     else if (ST.cmd) { if (acted && K.acct) K.acct(true).then(function () { K.waiting(+(K.hint() || {}).ib || 0); }, function () {}); }
-    else if (ST.courses.length) K.waiting(requests());
+    else if (ST.courses.length) K.waiting(waits());
+  }
+  function waits() { return ST.admin ? newInquiries() + waitingAccounts().length + requests() : requests(); }
+  /* Somebody signs up, writes or asks for a course while this screen stands open. The account note says how many wait (n), and the clock of
+     the screens asks for it again (byClock() in maslul/app.js). A number other than the one that stands here means that the lists are old. They
+     are read again aside, and drawn when all of them are here, with everything the reader is in the middle of (late()) and with what they look
+     at in its place (steady()). An action in between, or a hand on the screen, and it waits for the next minute */
+  function heard(n) {
+    var tok = EL, w, h = location.hash, acts, R;
+    if (!ST || ST.st !== 'ok' || ST.asks || !alive(EL) || !(ST.admin ? ST.people && ST.inbox : ST.courses.length)) return;
+    if (n === waits()) { ST.told = null; return; }
+    w = where(); if (n === ST.told || (w.tab === 'course' && ST.cst !== 'ok') || (w.tab === 'team' && ST.tst !== 'ok')) return;
+    ST.asks = true; acts = ST.acts;
+    var was = ST.R, own; ST.R = {}; own = needs(w); R = ST.R; ST.R = was;
+    Promise.all([askCourses(), ST.admin && askPeople(), ST.admin && askInbox(), w.tab === 'course' && askCourse(w.id), w.tab === 'team' && askTeam(w.mail), own]).then(function (r) {
+      if (!alive(tok)) return;
+      ST.asks = false;
+      if (ST.acts !== acts || location.hash !== h || !K.still() || Object.keys(R).some(function (k) { return R[k].st !== 'ok'; })) return;
+      gotCourses(r[0]); if (r[1]) { gotPeople(r[1]); gotInbox(r[2]); } if (r[3]) ST.cp = r[3]; if (r[4]) ST.team = r[4]; ST.R = R;
+      ST.told = n === waits() ? null : n;        /* two counts that go on differing are not asked about again and again */
+      counted(); steady(late);
+    }, function () { if (alive(tok)) ST.asks = false; });      /* the line fell: the lists stay as they are, and the clock asks again */
+  }
+  /* something may be added above what the reader looks at, and that does not move: the first name under the bar that stands on the screen only once */
+  function steady(draw) {
+    function names() { return [].slice.call(EL.querySelectorAll('h2,b,.mng-nm')); }
+    function same(list, t) { return list.filter(function (x) { return x.textContent === t; }); }
+    var a = names(), at = null, y;
+    if (window.pageYOffset > 8) a.some(function (x) { y = x.getBoundingClientRect().top; if (y < 90 || same(a, x.textContent).length > 1) return false; at = x.textContent; return true; });
+    draw();
+    a = at && same(names(), at);
+    if (a && a.length === 1) window.scrollBy(0, a[0].getBoundingClientRect().top - y);
   }
   /* the levels of access live in the database (docs/campus-roles.md). Until it has them a request for a course is not counted for
      the menu, and hiding a course only takes it off the screens */
@@ -129,14 +163,16 @@
 
   /* ---------- the screen of the address ---------- */
   /* An answer that came after its screen was drawn (the numbers beside the people) is not something the user did: what they
-     are in the middle of stays: what they wrote or chose in a form, a question that waits for a second press and the place in
-     the search */
+     are in the middle of stays: what they wrote or chose in a form, a question that waits for a second press, the place in
+     the search and the place of the keyboard */
   function late() {
     function key(b) { return ['act', 'id', 'mail', 'v', 'c'].map(function (k) { return b.getAttribute('data-' + k); }).join('|'); }
-    var armed = SURE && key(SURE), at = document.activeElement, id = at && EL.contains(at) && at.id, from = id && at.selectionStart, n, wrote = typed();
+    function name(x) { return [x.tagName, key(x), x.getAttribute('href'), x.name, x.tagName === 'INPUT' ? x.value : x.textContent].join('|'); }
+    var armed = SURE && key(SURE), at = document.activeElement, id = at && EL.contains(at) && at.id, from = id && at.selectionStart, n, wrote = typed(), on = at && at !== EL && EL.contains(at) && !id && name(at);
     draw();
     typed(wrote);
     if (id && (n = document.getElementById(id))) { n.focus({ preventScroll: true }); try { n.setSelectionRange(from, from); } catch (e) { /* not a text field */ } }
+    if (on) [].some.call(EL.querySelectorAll('a,button,summary,input,select,textarea'), function (x) { if (name(x) !== on) return false; x.focus({ preventScroll: true }); return true; });
     if (armed) [].some.call(EL.querySelectorAll('[data-sure]'), function (b) { if (key(b) !== armed) return false; arm(b); return true; });
   }
   /* what differs in the fields from how they were drawn: read before (no argument), put back after */
@@ -1032,7 +1068,7 @@
     busy(scope, true);
     return K.rpc(fn, args).then(function (r) {
       if (!alive(tok)) return;
-      ST.R = {};
+      ST.R = {}; ST.acts++;
       return Promise.resolve(after ? after(r) : null).then(function () { return alive(tok) ? needs(where()) : null; }).then(function () { if (!alive(tok)) return; if (done) done(r); counted(true); draw(); });
     }, function (e) {
       if (!alive(tok)) return;
@@ -1283,5 +1319,5 @@
     window.removeEventListener('hashchange', onHash); window.addEventListener('hashchange', onHash);
     draw(); load();
   }
-  window.CampusManage = { mount: mount };
+  window.CampusManage = { mount: mount, heard: heard };
 })();
