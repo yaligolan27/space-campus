@@ -803,8 +803,8 @@
             out ? chip(out === 1 ? 'ניסיון אחד מחוץ לאזור' : out + ' ניסיונות מחוץ לאזור', 'bad') : null].concat(perm.map(function (p) { return chip(p.title, App.NOTE_CHIP[p.kind]); })))]),
         seg(m && m.status, x.enrollment_id, function (next) { return markDay(x.enrollment_id, day, next); })]);
     }));
-    var bulk = un.length && day <= today ? link('לסמן את ' + un.length + ' שלא סומנו כחיסור', function () {
-      return App.ask({ title: 'לסמן ' + un.length + ' חניכים כחיסור?', text: 'הסימון הוא ליום ' + App.fmtDay(day, true) + '. אפשר לתקן אחר כך כל אחד בנפרד.', ok: 'לסמן' }).then(function (yes) {
+    var one = un.length === 1, bulk = un.length && day <= today ? link(one ? 'לסמן חיסור לחניך/ה שעוד לא סומן/ה' : 'לסמן חיסור ל-' + un.length + ' שעוד לא סומנו', function () {
+      return App.ask({ title: one ? 'לסמן חיסור לחניך/ה?' : 'לסמן חיסור ל-' + un.length + ' חניכים?', text: 'הסימון הוא ל' + App.fmtDay(day, true) + '. אפשר לתקן אחר כך לכל אחד ואחת בנפרד.', ok: 'לסמן חיסור' }).then(function (yes) {
         if (!yes) return;
         return un.reduce(function (p, x) { return p.then(function () { return A.rpc('staff_mark_attendance', { p_enrollment: x.enrollment_id, p_day: day, p_status: 'absent', p_note: null }); }); }, Promise.resolve())
           .then(function () { App.toast('סומן.', 'ok'); }).then(function () { return again(); }, function (e) { App.oops(e); return again(); });
