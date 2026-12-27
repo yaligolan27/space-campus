@@ -39,6 +39,8 @@ body:has(.wrap,.main) header.bar,body:has(.mp) header.bar::before,body:has(.plc 
 .mng-tab,.stf .tabs .tab,.adm .tb-btn,.adm .tb-link{border-bottom-color:Canvas!important}
 .mng-tab.on,.stf .tabs .tab[aria-current],.adm .tb-btn[aria-current]{border-bottom-color:Highlight!important}
 
+.crss .knd+.knd::before{background:CanvasText!important}      /* the line between the two kinds of courses */
+
 /* how far one has come */
 .les-prog i,.steps i{background:GrayText!important}
 .cl-l i{box-sizing:border-box;height:7px!important;border:1px solid CanvasText;background:Canvas!important}      /* a chapter that is still ahead is an empty part of the line */

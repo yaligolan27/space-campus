@@ -41,8 +41,8 @@
   a:is(:hover,:focus-visible)>.logo .logo-t2{transform:rotate(-360deg);transition:transform 1.2s cubic-bezier(.45,.05,.2,1)}
   a:is(:hover,:focus-visible)>.logo .logo-t3{transform:rotate(360deg);transition:transform .9s cubic-bezier(.45,.05,.2,1)}
 }
-/* The emblems of the bodies behind the campus (engine/emblems.html): the Space Directorate, the Air Force, the Intelligence
-   Directorate. They are drawn for a white ground, so at night they stand together on a white plate. */
+/* The emblem of the body behind the campus (engine/emblems.html): the Space Directorate, and no other (the user, 2026-12-27).
+   It is drawn for a white ground, so at night it stands on a white plate. */
 .emblems{display:inline-flex;align-items:center;gap:9px;flex:none}
 .emblems img{display:block;width:auto;height:32px;flex:none}
 :root:not([data-theme="light"]) .emblems{padding:4px 9px;border-radius:12px;background:#FFFFFF}

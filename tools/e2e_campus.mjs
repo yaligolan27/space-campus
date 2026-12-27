@@ -354,7 +354,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const PLACES = '#bar .nav a.nav-i', MENU = '#whoMenu a.menu-i', HERE = '#bar [aria-current="page"]', LETTER = '#bar [data-who]', LEAD = '#lead';
 const said = (page, sel) => page.locator(sel).first().textContent().catch(() => '');
 const where = (page) => page.evaluate(() => location.hash);
-const tile = (id) => 'main .crss button.crs[data-course="' + id + '"]';
+const tile = (id) => 'main .crss button.crs[data-course="' + id + '"]', KIND = (k) => 'main .knd[aria-labelledby="kind-' + k + '"]';      /* the courses of one kind, on the home and in the list of all the courses */
 const skyIn = (page) => page.waitForFunction(() => document.querySelector('.mp.lit') && document.querySelectorAll('.sky-me').length === 1 && document.querySelector('.sky-me.on'), null, { timeout: 8000 }).catch(() => {});      /* the sky of the progress is in, and the one before it is gone */
 /* the record of somebody who only began one course: its first topic is done */
 const begun = (course, ch, L) => ({ 'etz7-state:solo': JSON.stringify({ v: 1, started: ago(2), course, cur: {}, topic: ch, topics: { [ch]: { lessons: { [L]: { done: ago(1) } } } }, cards: {}, evidence: [], days: {}, sims: [], prefs: {}, saved: ago(0.1) }) });
@@ -432,13 +432,14 @@ console.log('1. the navigation');
   check('who manages gets a fourth tab on a phone', same(await hrefs(page, '.tabbar a.tab'), ['#/', '#/practice', '#/me', '#/manage']));
   const out = await page.evaluate(() => {
     const box = document.querySelector('main .crss').getBoundingClientRect(), day = document.querySelector('main a.day').getBoundingClientRect();
-    return [].map.call(document.querySelectorAll('main .crss>*'), (n) => { const r = n.getBoundingClientRect(); return [n.textContent, Math.round(r.left), Math.round(r.right)]; }).concat([['the daily practice', Math.round(day.left), Math.round(day.right)], ['the row', Math.round(box.left), Math.round(box.right)]]);
+    return [].map.call(document.querySelectorAll('main .crss .crs'), (n) => { const r = n.getBoundingClientRect(); return [n.textContent, Math.round(r.left), Math.round(r.right)]; }).concat([['the daily practice', Math.round(day.left), Math.round(day.right)], ['the row', Math.round(box.left), Math.round(box.right)]]);
   });
   const last = out[out.length - 3], day = out[out.length - 2], first = out[0];
-  check('and the windows of the digital courses stand whole beside the daily practice, with none for the in-person system', out.length === 4 && last[1] >= day[2] && first[2] <= 390 && day[1] >= 0, out);
+  check('and the windows of the digital courses stand whole beside the daily practice, with none for the in-person system', out.length === 5 && last[1] >= day[2] && first[2] <= 390 && day[1] >= 0, out);      /* two courses, and the grey window of the deep ones */
   const over = await page.evaluate(() => [3, 4, 5].map((n) => {
-    const box = document.querySelector('main .crss'); while (box.children.length < n) box.append(box.children[0].cloneNode(true));
-    const r = [].map.call(box.children, (e) => e.getBoundingClientRect()); return r.every((x, i) => x.width >= 60 && (!i || x.right <= r[i - 1].left + 1));
+    const box = document.querySelector('main .knd-r'), w = document.querySelector('main .crsw'); while (box.children.length < n) box.append(box.children[0].cloneNode(true));
+    box.parentNode.style.setProperty('--n', n); w.dataset.n = n + 1;
+    const r = [].map.call(w.querySelectorAll('.crs'), (e) => e.getBoundingClientRect()); return r.every((x, i) => x.width >= 60 && (!i || x.right <= r[i - 1].left + 1));
   }));
   check('and with three, four or five courses no window stands on another', same(over, [true, true, true]), over);
   await done('navigation, admin phone');
@@ -454,7 +455,10 @@ console.log('2. the courses');
 {
   const { page, done } = await open('/');
   check('the home opens on the topic the learner stopped before, with one button that goes on', await text(page, LEAD + ' h1') === ch2.lessons[2].n && await page.getAttribute(LEAD + ' .btn', 'href') === '#/lesson/' + ch2.id + '/' + ch2.lessons[2].id && await count(page, LEAD + ' .btn') === 1, await text(page, LEAD));
-  check('every course is a round window at its foot, with how far it is, and the one of the learner is the chosen one', await count(page, 'main .crss .crs') === 2 && await page.getAttribute(tile('apollo'), 'aria-pressed') === 'true' && farIs(await text(page, tile('apollo'))) && /^\D*\d+ שעות$/.test(await text(page, tile('spaceeng'))), await text(page, 'main .crss'));
+  check('every course is a round window at its foot, with how far it is, and the one of the learner is the chosen one', await count(page, 'main .crss .crs[data-course]') === 2 && await page.getAttribute(tile('apollo'), 'aria-pressed') === 'true' && farIs(await text(page, tile('apollo'))) && /^\D*\d+ שעות$/.test(await text(page, tile('spaceeng'))), await text(page, 'main .crss'));
+  check('"הקורסים" stands over them, and over the windows of each kind its name', await text(page, 'main .crsw > h2') === 'הקורסים' && same(await page.locator('main .crss .kindw').allInnerTexts(), ['קורסי בסיס', 'קורסי העמקה']) &&
+    await count(page, KIND('base') + ' .crs[data-course]') === 2 && await page.evaluate(() => { const at = (q) => document.querySelector('main ' + q).getBoundingClientRect(); return at('.crsw > h2').bottom <= at('.kindw').top && at('.kindw').bottom <= at('.crs').top + 1; }), await text(page, 'main .crsw'));
+  check('the deep courses have none yet: a grey window says "בהכנה", and it cannot be pressed', await count(page, KIND('deep') + ' .crs.soon') === 1 && /בהכנה/.test(await text(page, KIND('deep'))) && await count(page, KIND('deep') + ' :is(a, button)') === 0, await text(page, KIND('deep')));
   check('the daily practice stands beside them: how many questions wait, the days in a row, and one press into it', await page.getAttribute('main a.day', 'href') === '#/practice/go' && /תרגול יומי[\s\S]*12 שאלות, רצף של 3 ימים/.test(await text(page, 'main a.day')), await text(page, 'main a.day'));
   await shot(page, 'home');
   await page.click(tile('spaceeng'));
@@ -469,7 +473,8 @@ console.log('2. the courses');
 {
   /* the first visit asks one question, with no other place to wonder about and no zeros */
   const { page, done } = await open('/', { store: {} });
-  check('the first visit asks what to begin with: every course a photograph with one button, already its first lesson', /^דנה, במה מתחילים\?$/.test(await text(page, 'main.pick h1')) && await count(page, 'main.pick section.win[data-course]') === 2 && await page.getAttribute('main .win[data-course="apollo"] .btn', 'href') === '#/lesson/' + ch1.id + '/open', await text(page, 'main'));
+  check('the first visit asks what to begin with: every course a photograph with one button, already its first lesson', /^דנה, באיזה קורס מתחילים\?$/.test(await text(page, 'main.pick h1')) && await count(page, 'main.pick section.win[data-course]') === 2 && await page.getAttribute('main .win[data-course="apollo"] .btn', 'href') === '#/lesson/' + ch1.id + '/open', await text(page, 'main'));
+  check('the name of their kind stands over them, and a kind that has no course is not offered', same(await page.locator('main .kindw h2').allInnerTexts(), ['קורסי בסיס']) && !/בהכנה/.test(await text(page, 'main')), await text(page, 'main'));
   check('no other place to wonder about, and no zeros', await count(page, PLACES) === 0 && await count(page, 'main a.day') === 0 && !/(^|\s)0(\s|$)/.test(await text(page, 'main')));
   await shot(page, 'first-visit');
   await done('the first visit');
@@ -487,7 +492,7 @@ console.log('2. the courses');
 {
   const before = partway();
   const { page, done } = await open('/', { note: TRAINEE, store: before });
-  check('a trainee: the course of the class is no window of the campus, and neither is its system', await count(page, tile('apollo')) === 0 && await count(page, tile('sys')) === 0 && await count(page, 'main .crss .crs') >= 1, await text(page, 'main .crss'));
+  check('a trainee: the course of the class is no window of the campus, and neither is its system', await count(page, tile('apollo')) === 0 && await count(page, tile('sys')) === 0 && await count(page, 'main .crss .crs[data-course]') >= 1, await text(page, 'main .crss'));
   check('a trainee: the home says where the course is learnt, with one step into its system', await page.getAttribute(LEAD + ' .btn', 'href') === '#/sys' && /הקורס הפרונטלי שלך/.test(await text(page, LEAD)) && /למערכת הקורס/.test(await text(page, LEAD + ' .btn')), await text(page, LEAD));
   check('a trainee: no link of the home opens the digital copy of the course', await count(page, 'main a[href="#/course/apollo"], main a[href^="#/lesson/ap"], main a[href^="#/exam/ap"]') === 0, await hrefs(page, 'main a[href^="#/course/"], main a[href^="#/lesson/"]'));
   check('a trainee: what was learnt in the campus before still comes back in the daily practice', await page.getAttribute('main a.day', 'href') === '#/practice/go');
@@ -541,7 +546,7 @@ console.log('2. the courses');
   check('and the address of a topic in it leads to that screen', await where(page) === '#/course/apollo' && await count(page, 'main.ask') === 1);
   await done('a closed course');
   const first = await open('/', { note: closed, store: {} });
-  check('the first visit does not offer it: one course is open, and it is the one to begin', await count(first.page, 'main [data-course="apollo"]') === 0 && await count(first.page, 'main.pick section.win') === 1 && /^שלום, דנה/.test(await text(first.page, 'main h1')) && await count(first.page, 'main h1 a[href="#/courses"]') === 1, await text(first.page, 'main'));
+  check('the first visit does not offer it: one course is open, and it is the one to begin', await count(first.page, 'main [data-course="apollo"]') === 0 && await count(first.page, 'main.pick section.win') === 1 && /^שלום, דנה/.test(await text(first.page, 'main h1')) && await count(first.page, 'main .kindw a[href="#/courses"]') === 1, await text(first.page, 'main'));
   await first.done('a closed course, first visit');
 }
 {
@@ -554,7 +559,7 @@ console.log('2. the courses');
   const hid = { n: 'דנה לוי', r: 1, cz: { o: [], h: ['apollo'], x: [], e: [] } };
   const { page, done } = await open('/', { note: hid, store: {} });
   const home = await count(page, '[data-course="apollo"]'); await go(page, '/courses');
-  check('a hidden course is not on the lists of a learner', home === 0 && await count(page, '[data-course="apollo"]') === 0 && await count(page, 'main .win') === 1);
+  check('a hidden course is not on the lists of a learner', home === 0 && await count(page, '[data-course="apollo"]') === 0 && await count(page, 'main .win[data-course]') === 1);
   await done('a hidden course');
   const boss = await open('/', { note: { ...ADMIN, cz: { o: [], h: ['apollo'], x: [], e: [] } }, admin: true, store: {} });
   check('an admin still sees it, marked as hidden', await count(boss.page, tile('apollo')) === 1 && /מוסתר/.test(await text(boss.page, tile('apollo'))), await text(boss.page, 'main'));
@@ -567,11 +572,11 @@ const lv = (o) => ({ n: 'דנה לוי', r: 1, cz: { o: [], h: [], x: [], e: [],
 for (const width of [1440, 390]) {
   const { page, done } = await open('/', { note: lv({}), width });
   const lock = 'main a.crs.lock[data-course="spaceeng"]';
-  check(width + ': the row of the courses says which kind each group is', same(await page.locator('main .crss .kindw').allInnerTexts(), ['קורסי בסיס', 'קורסי העמקה']) && /קורסי העמקה/.test(await text(page, lock)));
+  check(width + ': the row of the courses says which kind each group is', same(await page.locator('main .crss .kindw').allInnerTexts(), ['קורסי בסיס', 'קורסי העמקה']) && await count(page, KIND('base') + ' .crs') === 1 && await count(page, KIND('deep') + ' a.crs.lock[data-course="spaceeng"]') === 1 && await count(page, 'main .soon') === 0);
   check(width + ': a locked course can be asked for', /אפשר לבקש גישה/.test(await text(page, lock)));
   await shot(page, 'kinds-home-' + width);
   await go(page, '/courses');
-  check(width + ': the list of all the courses has a wall for each kind', await count(page, 'main .wall') === 2 && same(await page.locator('main h2.kindw').allInnerTexts(), ['קורסי בסיס', 'קורסי העמקה']));
+  check(width + ': the list of all the courses has a wall for each kind', await count(page, 'main .wall') === 2 && same(await page.locator('main h2.kindw').allInnerTexts(), ['קורסי בסיס', 'קורסי העמקה']) && await count(page, KIND('deep') + ' a.win[data-course="spaceeng"]') === 1 && await count(page, 'main .soon') === 0);
   await shot(page, 'kinds-all-' + width);
   await go(page, '/course/spaceeng');
   check(width + ': the locked course has its own screen, with one main button', await count(page, 'main.ask .btn') === 1 && /לבקש גישה/.test(await text(page, '#askIn')) && /הנדסת חלל/.test(await text(page, 'main h1')));
@@ -598,7 +603,9 @@ for (const width of [1440, 390]) {
 {
   const { page, done } = await open('/', { note: lv({ s: ['apollo'], q: [] }) });
   const asked = await page.evaluate(() => performance.getEntriesByType('resource').some((r) => /data\/spaceeng/.test(r.name)));
-  check('a hidden course: nowhere, and its files are not even asked for', !asked && await count(page, '[data-course="spaceeng"]') === 0 && await count(page, 'main .kindw') === 0);
+  check('a hidden course: nowhere, and its files are not even asked for', !asked && await count(page, '[data-course="spaceeng"]') === 0 && await count(page, KIND('deep') + ' .crs') === 1 && await count(page, KIND('deep') + ' .crs.soon') === 1);      /* the grey window that everybody has while no deep course is open to them */
+  await go(page, '/courses');
+  check('and in the list of all the courses the deep ones are a grey picture that says "בהכנה"', await count(page, 'main .win[data-course]') === 1 && await count(page, KIND('deep') + ' .win.soon') === 1 && await count(page, KIND('deep') + ' :is(a, button)') === 0 && /קורסי העמקה[\s\S]*בהכנה/.test(await text(page, KIND('deep'))), await text(page, 'main'));
   await go(page, '/course/spaceeng'); check('its address leads home', await where(page) === '#/');
   await page.evaluate(() => { const z = window.CampusAuth.hint().cz; z.s = z.k = ['apollo', 'spaceeng']; z.h = z.e = ['spaceeng']; document.dispatchEvent(new CustomEvent('campus:acct')); });
   await page.waitForSelector(tile('spaceeng'));
@@ -607,7 +614,7 @@ for (const width of [1440, 390]) {
 }
 {
   const first = await open('/', { note: lv({ k: ['apollo', 'spaceeng'] }), store: {} });
-  check('the first visit offers the basic courses, and a way to the others', await count(first.page, 'main [data-course="spaceeng"]') === 0 && await count(first.page, 'main .win[data-course="apollo"]') === 1 && await count(first.page, 'main h1 a[href="#/courses"]') === 1);
+  check('the first visit offers the basic courses, and a way to the others', await count(first.page, 'main [data-course="spaceeng"]') === 0 && await count(first.page, 'main .win[data-course="apollo"]') === 1 && await count(first.page, 'main .kindw a[href="#/courses"]') === 1);
   await shot(first.page, 'kinds-first'); await first.done('first visit, kinds');
   const none = await open('/', { note: lv({ s: [], k: [], q: [], lv: {} }), store: {} });
   let ok = /עוד אין קורס פתוח/.test(await text(none.page, 'main h1'));

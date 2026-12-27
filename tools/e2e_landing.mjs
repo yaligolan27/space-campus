@@ -129,7 +129,7 @@ for (const [name, width, height, scheme, phone, moving] of [['computer-moving', 
     await v.page.waitForSelector('.go,.door .btn', { timeout: 8000 }).catch(() => {});
     check(name + ': one look, whatever the device and the settings inside the campus say', await look(v.page) === theme + ' ' + PLAIN, await look(v.page));
     check(name + ': no button to change it', await v.page.locator('#l-theme, #theme-toggle, [data-theme-set]').count() === 0);
-    check(name + ': the name of the campus and the three emblems at the top', await v.page.evaluate(() => { const h = document.querySelector('header'), l = h.querySelector('.logo-word'); return l.getAttribute('aria-label') === 'קמפוס חלל' && [...h.querySelectorAll('.emblems img')].filter((i) => i.naturalWidth && i.alt && i.getClientRects().length).length === 3; }));
+    check(name + ': the name of the campus and the emblem of the Space Directorate at the top', await v.page.evaluate(() => { const h = document.querySelector('header'), l = h.querySelector('.logo-word'); return l.getAttribute('aria-label') === 'קמפוס חלל' && [...h.querySelectorAll('.emblems img')].filter((i) => i.naturalWidth && i.alt && i.getClientRects().length).map((i) => i.alt).join() === 'מנהלת החלל'; }));
     await v.ctx.close();
   }
   for (const [width, height, phone] of [[1440, 900, false], [820, 1180, false], [390, 844, true], [320, 568, true]]) {
