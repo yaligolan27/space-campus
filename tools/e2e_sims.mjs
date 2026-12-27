@@ -2,7 +2,7 @@
    and a map also as a globe.
      node tools/e2e_sims.mjs                          every chapter      after: bash tools/build_web.sh
      node tools/e2e_sims.mjs spaceeng/04 apollo/02    only these chapters
-     … --size 400x300                                 another size of the picture, instead of the eight below. After a change in a drawing also
+     … --size 400x300                                 another size of the picture, instead of the nine below. After a change in a drawing also
                                                       390x346 (behind the words of a common phone) and 573x670 (a tablet that lies on its side)
      … --shots <dir>                                  a picture of every drawing that fails (with --all, of every drawing)
      … --part 1/2                                     half of the work, and 2/2 the other half: two machines at the same time (site-check.sh: four)
@@ -12,7 +12,7 @@
                                                       minutes for a chapter, and with --only seconds
    What is checked, in the low place above the words of a phone (390×224: the phone lay on its side when the drawings were built, and was
    turned) and beside them on a phone that lies on its side (359×298), on the whole screen of a small phone behind them (360×262), above
-   the words of a tablet that stands (738×330), in an article on a computer (760×430), and beside the text of a study page, on paper and
+   the words of a tablet that stands (738×330) and behind them (760×430), in an article (680×392), and beside the text of a study page, on paper and
    with its caption under it, in an ordinary window (400×544) and in a low one (400×411); and opened on the whole screen of a computer
    (1342×714):
      1. the drawing comes, and nothing fails in it
@@ -60,7 +60,9 @@
         because a slider follows the hand (held, in api.grab of engine/campus.js)
     22. when the graphics card lets go of the painter of the three-dimensional drawings, what stands there stays, and the next picture is painted by a new
         one and is the same; after one that fell at once the code paints by itself (fell in 00-scene.js). When every canvas is blank, as on a computer that
-        slept, the page of the drawings comes anew: section 12 of tools/e2e_maslul.mjs */
+        slept, the page of the drawings comes anew: section 12 of tools/e2e_maslul.mjs
+    23. the controls stand clear of one another: no name, no number (also the widest of its slider) and no button stands on another control or leaves the
+        place (name_over in tools/build_hub_apollo.py) */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
@@ -75,7 +77,7 @@ const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)), 'dist');
 const args = process.argv.slice(2), take = (name, n) => { const i = args.indexOf(name); return i < 0 ? '' : args.splice(i, n)[n - 1]; };
 const SHOTS = take('--shots', 2), SIZE = take('--size', 2), ALL = !!take('--all', 1), ROOMS = !!take('--rooms', 1), ONLY = take('--only', 2);
 const [PART, PARTS] = (take('--part', 2) || '1/1').split('/').map(Number);
-const SIZES = (SIZE ? [SIZE] : ['390x224', '359x298', '360x262', '738x330', '760x430', '400x544', '400x411', '1342x714']).map((s) => s.split('x').map(Number));
+const SIZES = (SIZE ? [SIZE] : ['390x224', '359x298', '360x262', '738x330', '760x430', '680x392', '400x544', '400x411', '1342x714']).map((s) => s.split('x').map(Number));
 if (SHOTS) await mkdir(SHOTS, { recursive: true });
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -297,7 +299,7 @@ if (ROOMS) {
   await browsers[0].close(); server.close(); console.log(Math.round((Date.now() - started) / 1000) + ' seconds. Now: bash tools/build_web.sh'); process.exit(0);
 }
 async function look(browser, ch, [W, H]) {
-  const open = W >= 900, study = H > W && H >= 400, phone = W < 700 && !study, low = W >= 300 && W < 560 && H - (H >= 400 ? 140 : W < 375 && H >= 260 ? 72 : 50) < 0.68 * W;      /* low: the places of lies() in engine/campus.js that are narrower than a drawing's sheet: opened, it has another form there */
+  const open = W >= 900, study = H > W && H >= 400, phone = W < 600 && !study, low = W >= 300 && W < 560 && H - (H >= 400 ? 140 : W < 375 && H >= 260 ? 72 : 50) < 0.68 * W;      /* low: the places of lies() in engine/campus.js that are narrower than a drawing's sheet: opened, it has another form there */
   const from = W === 390 ? [844, 390] : [W, H];      /* a phone that is turned: its drawings were built for a wide place, and the low one came later */
   const errors = [], ctx = await browser.newContext({ viewport: { width: from[0], height: from[1] }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce', locale: 'he-IL' }), page = await ctx.newPage(), name = ch.name + ch.piece + ', ' + W + '×' + H;
   const say = (m) => page.evaluate((m) => document.querySelector('iframe').contentWindow.postMessage(m, '*'), { campusStage: 1, ms: 0, ...(study ? { day: true, cap: true, free: true } : open ? { full: true, cap: true } : {}), ...m });
@@ -307,15 +309,16 @@ async function look(browser, ch, [W, H]) {
     const stage = await (await page.waitForSelector('iframe')).contentFrame(); await stage.waitForSelector('html.stage'); await page.waitForTimeout(250);
     if (from[0] !== W) { await say({ ready: ch.ids }); await page.waitForTimeout(250); await page.setViewportSize({ width: W, height: H }); await page.evaluate(([w, h]) => { const f = document.querySelector('iframe'); f.style.width = w + 'px'; f.style.height = h + 'px'; }, [W, H]); await page.waitForTimeout(250); }
     let led = false; const solid = [], met = new Set();      /* led: the words ask now for a control. solid: the drawings of check 15 */
-    const now = (hand) => stage.evaluate(async ([study, led, open, hand]) => {
+    const now = (hand) => stage.evaluate(async ([study, led, open, hand, TURN]) => {
       /* the controls take their room and the drawing takes what is left of it with the next frame, and a slow machine is late with its frames */
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r))));
       const f = document.querySelector('figure.sim.on') || document.body, c = f.querySelector('.sim-stage canvas'), g = c && c.getContext('2d'), k = f.querySelector('.dk-words>.dk-cap'), n = f.querySelector('.dk-words>.sim-readout');
       const seen = (e) => !!e && getComputedStyle(e).visibility === 'visible' && e.offsetHeight > 0; hearAll(f);
       return { id: f.dataset.sim, drawn: !!f.querySelector('.sim-stage canvas, .sim-stage svg'), late: late(), cut: Object.entries(c && c.cutWords || {}).map(([s, n]) => `"${s}" ${n}`).join(', '), over: crowded(c),
         w: c ? c.clientWidth : 0, z: g ? c.width / c.clientWidth / g.getTransform().a : 1,      /* z: how much smaller than its own size it is drawn */
+        strip: Campus.flat() && !!f._api && (!!f._api.rec.wide || innerWidth <= TURN[0]),      /* it has the form of a low place from the start, on a sheet of that width (full in fit() of engine/campus.js) */
         sign: [...f.querySelectorAll('.ctl-val bdi')].filter((b) => b.nextSibling && /^[°%]/.test(b.nextSibling.data)).map((b) => b.textContent).concat(Object.keys(c && c.turned || {})).join(', '), odd: Object.keys(c && c.odd || {}).join(', '),
-        cap: !k ? 'it has none' : !seen(k) ? 'it is not seen' : k.getBoundingClientRect().bottom > innerHeight + 1 ? 'it is cut' : '', told: seen(n) && !!n.textContent.trim(), stands: stands(f, c, g), away: away(f), ask: asked(f), line: line(f), beside: beside(f, c), way: hand && c && f._api ? walk() : [] };
+        cap: !k ? 'it has none' : !seen(k) ? 'it is not seen' : k.getBoundingClientRect().bottom > innerHeight + 1 ? 'it is cut' : '', told: seen(n) && !!n.textContent.trim(), stands: stands(f, c, g), away: away(f), ask: asked(f), line: line(f), tight: tight(f), beside: beside(f, c), way: hand && c && f._api ? walk() : [] };
       /* a hand on what stands beside the text: a slider goes its way in steps, of a line of buttons one is pressed after the other, and time passes. Opened, every control is there. What is wrong on the way, and where */
       function walk() {
         const out = {}, rec = f._api.rec, at = () => [...f.querySelectorAll('.ctl')].map((x) => [x.querySelector('.ctl-name'), x.querySelector('input[type=range]')]).filter(([n, x]) => n && x).map(([n, x]) => n.textContent + ' ' + x.value).concat([...f.querySelectorAll('.sim-controls [aria-pressed="true"]:not(.dk-name)')].map((b) => b.textContent)).join(', ');
@@ -333,6 +336,21 @@ async function look(browser, ch, [W, H]) {
         const k = f.querySelector('.sim-controls'), q = k.getBoundingClientRect(), p = c.getBoundingClientRect(), top = Math.min(...[...k.querySelectorAll('.ctl, .sim-btn, .dk-cap')].filter((x) => x.offsetWidth).map((x) => x.getBoundingClientRect().top));
         return p.right > q.left ? 'its controls do not stand beside it' : p.width < 0.9 * q.left && p.height < 0.9 * innerHeight ? `it is only ${Math.round(p.width)}×${Math.round(p.height)}`
           : k.scrollHeight > k.clientHeight + 1 ? `its column is ${k.scrollHeight - k.clientHeight} px too long` : top < 50 ? 'a control stands under the way back' : '';
+      }
+      /* the controls: what stands on another one or leaves the place. A name counts where its letters are, and a round button, which is larger for a finger, where it is seen; of a line that rolls (away) only the part in sight */
+      function tight(f) {
+        const all = [], out = [];
+        for (const [some, x, y] of [['.ctl-name, .ctl-val', 0, 3], ['.ctl input', 2, 8], ['.sim-btn, .dk-name', 0, 0], ['.dk-open, .dk-i, .dk-play', 9, 9]]) for (const e of f.querySelectorAll(some)) {
+          if (!seen(e)) continue;
+          const roll = e.closest('.dk-row, .dk-names'), z = roll && roll.scrollWidth > roll.clientWidth + 1 ? roll.getBoundingClientRect() : { left: -1e4, right: 1e4 }, letters = document.createRange(); letters.selectNodeContents(e);
+          const what = e.matches('input') ? 'the slider of ' + e.closest('.ctl').querySelector('.ctl-name').textContent : e.textContent.trim() || e.className;
+          for (const q of e.matches('.ctl-name') ? letters.getClientRects() : [e.getBoundingClientRect()]) { const b = [e, what, Math.max(q.left + x, z.left), q.top + y, Math.min(q.right - x, z.right), q.bottom - y]; if (b[4] - b[2] > 1) all.push(b); }
+        }
+        all.forEach((a, i) => {
+          const off = Math.max(-a[2], a[4] - innerWidth); if (off > 1) out.push(`«${a[1]}» leaves the place by ${Math.round(off)} px`);
+          all.slice(i + 1).forEach((b) => { const w = Math.min(a[4], b[4]) - Math.max(a[2], b[2]), h = Math.min(a[5], b[5]) - Math.max(a[3], b[3]); if (a[0] !== b[0] && w > 1 && h > 1) out.push(`«${a[1]}» and «${b[1]}» stand on each other, ${Math.round(w)}×${Math.round(h)}`); });
+        });
+        return out.join(', ');
       }
       /* the line of a slider is drawn by the engine: full up to the knob, wherever the knob was brought from */
       function line(f) { return [...f.querySelectorAll('input[type=range]')].filter((x) => !(Math.abs(parseFloat(x.style.getPropertyValue('--fill')) - (x.value - x.min) / (x.max - x.min) * 100) <= 1)).map((x) => x.closest('.ctl').querySelector('.ctl-name').textContent).join(', '); }
@@ -365,11 +383,11 @@ async function look(browser, ch, [W, H]) {
       }
       function news(f, r) { const on = r ? [...r.querySelectorAll('.ctl-choice>[aria-pressed="true"]')] : [], fresh = on.filter((b) => f._on && !f._on.includes(b)); f._on = on; if (fresh.length) f._last = fresh; return on; }
       function paper(f) { if (!f._paper) { const p = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); p.fillStyle = f._api.colors.bg; p.fillRect(0, 0, 1, 1); f._paper = new Uint32Array(p.getImageData(0, 0, 1, 1).data.buffer)[0]; } return f._paper; }
-    }, [study, led, open, hand]);
-    const ways = [], missing = [], cut = [], over = [], moves = [], signs = [], odd = [], caps = [], feet = [], gone = [], asks = [], lines = [], sides = [];
+    }, [study, led, open, hand, TURN]);
+    const ways = [], missing = [], cut = [], over = [], moves = [], signs = [], odd = [], caps = [], feet = [], gone = [], asks = [], lines = [], sides = [], tights = [];
     const note = (at, what) => {
       if (at.cut) cut.push(what + ': ' + at.cut); if (at.over) over.push(what + ': ' + at.over); if (at.sign) signs.push(what + ': ' + at.sign); if (at.odd) odd.push(what + ': ' + at.odd);
-      if (study && at.cap) caps.push(what + ': ' + at.cap); if (at.stands) feet.push(what + ': ' + at.stands); if (at.away) gone.push(what + ': ' + at.away); if (at.line) lines.push(what + ': ' + at.line); if (at.beside) sides.push(what + ': ' + at.beside);
+      if (study && at.cap) caps.push(what + ': ' + at.cap); if (at.stands) feet.push(what + ': ' + at.stands); if (at.away) gone.push(what + ': ' + at.away); if (at.line) lines.push(what + ': ' + at.line); if (at.beside) sides.push(what + ': ' + at.beside); if (at.tight) tights.push(what + ': ' + at.tight);
     };
     for (const { id, state, led: lead } of ch.shows) {
       led = lead; if (H === 544 && !state) await stage.evaluate(() => window.kinds());
@@ -389,7 +407,7 @@ async function look(browser, ch, [W, H]) {
       }
       if (!state && at.drawn) {
         await say({ show: id }); await say({ show: id }); await page.waitForTimeout(40);
-        const z = (await now()).z; if (Math.abs(z - at.z) > 0.01 || !low && TURN.some((w) => at.w < w && at.w * z >= w)) moves.push(`${id}: ${at.w} px wide, drawn ${at.z.toFixed(2)} times smaller, and then ${z.toFixed(2)}`);
+        const z = (await now()).z; if (Math.abs(z - at.z) > 0.01 || !at.strip && TURN.some((w) => at.w < w && at.w * z >= w)) moves.push(`${id}: ${at.w} px wide, drawn ${at.z.toFixed(2)} times smaller, and then ${z.toFixed(2)}`);
       }
       if (at.id === id && at.drawn && (!state || led)) ways.push(...(await now(true)).way.map((w) => what + ': ' + w));      /* last: what it moves, the next thing that is shown brings back */
     }
@@ -403,6 +421,7 @@ async function look(browser, ch, [W, H]) {
     check(name + ': the button that is pressed is in sight', !gone.length, gone.join(' | '));
     check(name + ': the line of a slider is full up to its knob', !lines.length, lines.join(' | '));
     check(name + ': the control that the text asks for is in sight', !asks.length, asks.join(' | '));
+    check(name + ': the controls stand clear of one another', !tights.length, '\n        ' + tights.join('\n        '));
     if (open) check(name + ': on the whole screen it is large, and all the rest stands beside it', !sides.length, '\n        ' + sides.join('\n        '));
     if (study) {
       check(name + ': the caption is under the drawing', !caps.length, caps.join(' | '));
@@ -732,7 +751,7 @@ function pieces(ch) {
 }
 /* the longest first, six at a time in a browser: a page waits more than it works. Each goes to the part that has the least so far, so that all parts are about as long:
    how long all the drawings take at a size was measured, in seconds. At 400×544, the ordinary window, most of the other checks are made */
-const LONG = { '390x224': 86, '359x298': 71, '360x262': 75, '738x330': 62, '760x430': 95, '400x544': 481, '400x411': 120, '1342x714': 134 }, parts = Array(PARTS).fill(0);
+const LONG = { '390x224': 86, '359x298': 71, '360x262': 75, '738x330': 62, '760x430': 95, '680x392': 95, '400x544': 481, '400x411': 120, '1342x714': 134 }, parts = Array(PARTS).fill(0);
 const jobs = chapters.flatMap(pieces).flatMap((c) => SIZES.map((s) => [c, s, c.shows.length * (LONG[s.join('x')] || 100)])).sort((a, b) => b[2] - a[2])
   .filter((j) => { const p = parts.indexOf(Math.min(...parts)); parts[p] += j[2]; return p === PART - 1; }), all = jobs.length;
 const seconds = () => Math.round((Date.now() - started) / 1000); let done = 0;

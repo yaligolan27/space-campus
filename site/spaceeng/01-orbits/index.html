@@ -3822,6 +3822,7 @@ window.Campus = (function () {
       ctls.forEach(function (x, k) { x.classList.toggle('on', k === i); }); if (names) [].forEach.call(names.children, function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
     }
     if (names) ctls.forEach(function (x, i) { var b = el('button', { type: 'button', class: 'dk-name' }, (x.querySelector('.ctl-name') || {}).textContent || ''); b.addEventListener('click', function () { pick(i); }); names.appendChild(b); });
+    if (ctls.length === 3 || ctls.length > 4) slide.classList.add('three');      /* how many stand in a line where there is room for that (name_over in tools/build_hub_apollo.py) */
     if (ctls.length) { c.appendChild(slide); if (names) c.insertBefore(names, slide); pick(0); if (api) api.rec.pick = pick; }
     rest.forEach(function (n) { row.appendChild(n); });
     if (ask) { ctls.forEach(function (x, i) { if (named(x)) first = i; }); rest.forEach(function (n) { var h = named(n) ? n : $$('.sim-btn', n).filter(named)[0]; if (h) { first = -1; row.insertBefore(n, row.firstChild); row._want = h; if (h.matches('.sim-btn')) row._at = row._ask = h; } }); }      /* a button, a choice, or one button of a choice */
@@ -8898,8 +8899,9 @@ window.ApolloCh4Land = [
     var q, n, m, t;
     if (o.normal) {
       n = [Math.sin(o.i) * Math.sin(o.Om), -Math.sin(o.i) * Math.cos(o.Om), Math.cos(o.i)]; m = [Math.sin(o.Om), -Math.cos(o.Om), 0];
-      q = api.project([0, 0, o.L], view); text(ctx, 'צפון', q.x - 26, q.y + 4, C.a, LABEL, 'center', true);
-      q = api.project([n[0] * o.L, n[1] * o.L, n[2] * o.L], view); text(ctx, 'h', q.x + 14, q.y + (n[2] < 0 ? 12 : -2), C.c, SYM);
+      q = api.project([n[0] * o.L, n[1] * o.L, n[2] * o.L], view); q = [q.x + 14, q.y + (n[2] < 0 ? 12 : -2)]; text(ctx, 'h', q[0], q[1], C.c, SYM);
+      t = [[q[0] - 7, q[1] - 10, q[0] + 7, q[1] + 10]]; q = api.project([0, 0, o.L], view);
+      q = window.ApolloKit.spot(ctx, 'צפון', LABEL, t, [[q.x - 26, q.y + 4], [q.x + 26, q.y + 4]]); text(ctx, 'צפון', q[0], q[1], C.a, LABEL, 'center', true);      // on the other side of its axis when h stands there
       if (o.i > 0.2) { t = o.i / 2; q = api.project([o.L * 0.74 * Math.sin(t) * m[0], o.L * 0.74 * Math.sin(t) * m[1], o.L * 0.74 * Math.cos(t)], view); text(ctx, 'i', q.x, q.y, C.c, SYM); }
     }
     if (o.omArc && o.Om > 0.25) { m = api.project([(o.ra + 0.2) * Math.cos(o.Om / 2), (o.ra + 0.2) * Math.sin(o.Om / 2), 0], view); text(ctx, 'Ω', m.x, m.y, C.b, SYM); }
