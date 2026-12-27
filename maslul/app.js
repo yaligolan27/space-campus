@@ -3270,7 +3270,7 @@
   function whyScreen() {
     var due = practice(state()).k === 'due';
     focus({ close: SP.practice, title: 'תרגול יומי', film: '<video controls preload="metadata" playsinline poster="media/streak-why-poster.jpg"><source src="media/streak-why.mp4" type="video/mp4"></video>' + STRIP },
-      '<div class="done-s"><h1>' + WHY + '</h1><p>בלי חזרה שוכחים מהר, גם חומר שהובן היטב.</p><p>הניסיון להיזכר הוא מה שמחזק את הזיכרון, יותר מקריאה חוזרת.</p><p>לכן כל שאלה חוזרת ביום שבו היא עומדת להישכח, ובכל פעם אחרי הפסקה ארוכה יותר.</p>' +
+      '<div class="done-s"><h1>' + WHY + '</h1><p>בלי חזרה שוכחים מהר, גם מה שהבנו.</p><p>הניסיון להיזכר הוא מה שמחזק את הזיכרון, יותר מקריאה חוזרת.</p><p>לכן כל שאלה חוזרת ביום שבו היא עומדת להישכח, ובכל פעם אחרי הפסקה ארוכה יותר.</p>' +
       '<div class="acts"><a class="btn" href="' + SP.practice + (due ? '/go">להתחיל' : '">לתרגול') + '</a></div></div>');
     var f = APP.querySelector('.reel'), v = f.firstChild; atSpeed(v);
     if (!f.classList.contains('spoken')) { f.classList.add('spoken'); spoken(v, 'media/streak-why.vtt')(); }

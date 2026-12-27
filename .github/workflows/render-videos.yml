@@ -60,7 +60,7 @@ jobs:
     needs: list
     if: needs.list.outputs.videos != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 90          # קטע של 45 שניות עם כדור הארץ בתלת־ממד לוקח לפעמים יותר מ-40 דקות במחשב בלי כרטיס מסך
     strategy:
       fail-fast: false
       max-parallel: 14          # משאיר מקום לבדיקות של PR אחרים, שרצות על אותה מכסה

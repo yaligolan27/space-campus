@@ -11,6 +11,21 @@
   var SIDE = 2.755, SUIT = [0.20123, 0.1287, 0.75485, 0.79162], NET = [0.63636, 0.45965, 0.24821, 0.37181], ARM = [0.13994, 0.2523, 0.27477, 0.15832];   // the height of the whole picture, and where its parts stand in it
   var HAND = [[-0.277, 0.064, 1.561], [-0.42, 0.042, 1.585], [-0.573, 0.046, 1.587], [-0.702, 0.083, 1.559], [-0.776, 0.141, 1.518], [-0.799, 0.201, 1.483]];      // the palm in the six pictures of the arm
   var SLOW = 0.35, FREE = 0.45;                   // slow motion; the share of one swing after which the ball leaves the hand
+  function held(k, r) { var h = HAND[k], s = k / 5; return [h[0] - 0.05 - s * (0.05 + r), h[1] - 0.05, h[2] + (1 - s) * (r + 0.03)]; }      // the middle of a ball of radius r in the hand
+  /* The suit with its platform between the boots at x, on the height y, p pixels to a metre (the glossary shows it too). at = the place of a point on the screen; paint = the suit with n balls of the radius r (metres), its arm in
+     picture k of the six, and has = one of the balls is in its hand. */
+  H.thrower = function (x, y, p) {
+    var s = SIDE * p, q = { x: x + 0.15 * p - s / 2, y: y - 0.98 * p - s / 2, w: s, h: s }, cam = S.camera({ x: q.x, y: q.y, w: s, h: s, eye: [0.15, -9.5, 1.9], at: [0.15, 0, 0.98], fov: 16.5, up: [0, 0, 1] });
+    return { at: cam.at, hand: held, paint: function (ctx, api, col, r, n, k, has) {
+      var i, row, u, at, im; R.pic(ctx, 'cart-suit', q, api, SUIT);
+      for (i = 0; i < n - (has ? 1 : 0); i++) {                                  // the net, from the bottom: rows of three and of two
+        row = Math.floor(i / 5) * 2 + (i % 5 > 2 ? 1 : 0); u = i % 5 > 2 ? i % 5 - 3 : i % 5; at = cam.at([0.88 + (u - (row % 2 ? 0.5 : 1)) * 2.06 * r, 0, 0.03 + r + row * 1.8 * r]); R.ball(ctx, at[0], at[1], r * p, col);
+      }
+      R.pic(ctx, 'cart-net', q, api, NET);
+      if (has) { at = cam.at(held(k, r)); R.ball(ctx, at[0], at[1], r * p, col); }
+      im = S.shot('cart-arm', function () { api.redraw(); }); if (im) ctx.drawImage(im, (5 - k) * im.width / 6, 0, im.width / 6, im.height, q.x + ARM[0] * s, q.y + ARM[1] * s, ARM[2] * s, ARM[3] * s);
+    } };
+  };
   Campus.sim('t1-cart', function (host, api) {
     var C = api.colors, cv = api.canvas(K.narrow() ? 1 : 0.62);
     var BODY = 100, N = 10;                       // kg of astronaut and platform, balls in the net
@@ -26,9 +41,8 @@
     function ask(n) { want = Math.min(want + n, N - thrown); if (H.STILL) for (; want; want--) leave(); api.redraw(); }
     function mass() { return BODY + (N - thrown) * mb; }
     function size() { return 0.11 * Math.pow(mb / 10, 1 / 3); }                       // metres
-    function held(k) { var h = HAND[k], r = size(), s = k / 5; return [h[0] - 0.05 - s * (0.05 + r), h[1] - 0.05, h[2] + (1 - s) * (r + 0.03)]; }
     function leave() {                            // momentum: the ball gets mb*u backwards relative to the thrower, the rest gets the same forwards
-      var dv = mb * u / mass(), p = held(5); balls.push({ x: x + p[0], z: p[2], v: v + dv - u }); v += dv; thrown++;
+      var dv = mb * u / mass(), p = held(5, size()); balls.push({ x: x + p[0], z: p[2], v: v + dv - u }); v += dv; thrown++;
     }
     function reset() { thrown = 0; v = 0; x = 0; look = 0; balls = []; want = 0; swing = null; api.redraw(); }
     api.loop(function (dt) {
@@ -38,24 +52,18 @@
       if (v || balls.length || swing != null) api.redraw();
     });
     function draw(ctx, r) {
-      var p = (r.h - 44) / 2.12, s = SIDE * p, home = r.x + r.w * (r.w < 420 ? 0.46 : 0.52), most = r.w * 0.1 / p; look = Math.max(look, x - most);     // the camera follows only after the platform moved a little
-      var x0 = home + (x - look) * p, q = { x: x0 + 0.15 * p - s / 2, y: r.y + r.h - 44 - 0.98 * p - s / 2, w: s, h: s }, cam = S.camera({ x: q.x, y: q.y, w: s, h: s, eye: [0.15, -9.5, 1.9], at: [0.15, 0, 0.98], fov: 16.5, up: [0, 0, 1] });
+      var p = (r.h - 44) / 2.12, home = r.x + r.w * (r.w < 420 ? 0.46 : 0.52), most = r.w * 0.1 / p; look = Math.max(look, x - most);     // the camera follows only after the platform moved a little
+      var who = H.thrower(home + (x - look) * p, r.y + r.h - 44, p);
       R.pic(ctx, 'cart-edge', R.cover(r, 1700 / 707, 0.5, 0.5), api);
       /* a ruler that stays where the story began: a mark at every metre */
       var ry = r.y + r.h - 24, X = function (m) { return home + (m - look) * p; }, k, ink = '#0B1D3E'; ctx.save(); ctx.strokeStyle = ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(r.x, ry); ctx.lineTo(r.x + r.w, ry);
       for (k = Math.ceil(look - home / p); X(k) < r.x + r.w; k++) { ctx.moveTo(X(k), ry); ctx.lineTo(X(k), ry + (k ? 5 : 8)); if (X(k) > r.x + 16 && X(k) < r.x + r.w - 16) K.text(ctx, k ? R.lr(K.fmt(k)) + ' מ\'' : '0', X(k), ry + 15, ink, K.NUMS, 'center', true); }
       ctx.stroke(); ctx.restore();
-      balls.forEach(function (o) { var at = cam.at([o.x - x, 0.1, o.z]); if (at[0] > r.x - 30) R.ball(ctx, at[0], at[1], size() * p, C.b); });
-      R.pic(ctx, 'cart-suit', q, api, SUIT);
+      balls.forEach(function (o) { var at = who.at([o.x - x, 0.1, o.z]); if (at[0] > r.x - 30) R.ball(ctx, at[0], at[1], size() * p, C.b); });
       /* the arm: it swings out, the ball leaves, it comes back with the next one */
-      var f = swing == null ? 0 : swing < FREE ? Math.min(5, swing / FREE * 5.6) : Math.max(0, 5 * (1 - (swing - FREE - 0.1) / (0.9 - FREE))), fk = Math.min(5, Math.round(Math.min(5, f))), has = thrown < N && (swing == null || swing < FREE || swing > 0.93), rad = size();
-      for (k = 0; k < N - thrown - (has ? 1 : 0); k++) {                                  // the net, from the bottom: rows of three and of two
-        var row = Math.floor(k / 5) * 2 + (k % 5 > 2 ? 1 : 0), i = k % 5 > 2 ? k % 5 - 3 : k % 5, at = cam.at([0.88 + (i - (row % 2 ? 0.5 : 1)) * 2.06 * rad, 0, 0.03 + rad + row * 1.8 * rad]); R.ball(ctx, at[0], at[1], rad * p, C.b);
-      }
-      R.pic(ctx, 'cart-net', q, api, NET);
-      if (has) { var g = cam.at(held(fk)); R.ball(ctx, g[0], g[1], rad * p, C.b); }
-      var im = S.shot('cart-arm', function () { api.redraw(); }); if (im) ctx.drawImage(im, (5 - fk) * im.width / 6, 0, im.width / 6, im.height, q.x + ARM[0] * s, q.y + ARM[1] * s, ARM[2] * s, ARM[3] * s);
-      if (v > 0) { var from = cam.at([0.56, 0, 1.42]), al = 12 + Math.min(1, v / 14) * (Math.min(r.x + r.w - 12, from[0] + 1.6 * p) - from[0] - 12); R.arrow(ctx, from[0], from[1], from[0] + al, from[1], C.you, 4); R.word(ctx, K.fmt(v, 2) + ' מ/ש', from[0], from[1] - 17, C.you, K.LABEL, true, 'left'); }
+      var f = swing == null ? 0 : swing < FREE ? Math.min(5, swing / FREE * 5.6) : Math.max(0, 5 * (1 - (swing - FREE - 0.1) / (0.9 - FREE))), fk = Math.min(5, Math.round(Math.min(5, f))), has = thrown < N && (swing == null || swing < FREE || swing > 0.93);
+      who.paint(ctx, api, C.b, size(), N - thrown, fk, has);
+      if (v > 0) { var from = who.at([0.56, 0, 1.42]), al = 12 + Math.min(1, v / 14) * (Math.min(r.x + r.w - 12, from[0] + 1.6 * p) - from[0] - 12); R.arrow(ctx, from[0], from[1], from[0] + al, from[1], C.you, 4); R.word(ctx, K.fmt(v, 2) + ' מ/ש', from[0], from[1] - 17, C.you, K.LABEL, true, 'left'); }
     }
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, foot = 62, r = { x: 0, y: 0, w: w, h: h - foot }; ctx.clearRect(0, 0, w, h);

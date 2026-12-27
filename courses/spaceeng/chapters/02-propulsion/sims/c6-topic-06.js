@@ -281,4 +281,5 @@
       }[key]);
     });
   });
+  H.grain = { parts: parts, across: across, sheet: sheet, SHAPE: SHAPE };      // the glossary shows the same motor (glossary.js)
 })();
