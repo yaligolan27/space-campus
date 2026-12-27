@@ -4992,11 +4992,11 @@
   /* what stands under the button before the first word: where the words go, or why she only asks today */
   function rkNote() { var b = RK.be; return b.ready !== false ? held(esc(RK_SENT)) : esc(rkErr(b.why)) + ' בינתיים היא שואלת שאלות קבועות, ובסוף משווים להסבר הנכון. ' + rkStep(b.why); }
 
-  /* Riki's face: three still pictures, one for each mood her service answers with (data-emotion). The mood changes which one is
-     seen (app.css), so nothing is loaded in the middle of a talk. It is the drawing of the first Riki, with chestnut hair: the
-     user chose it over the new figure (2026-12-24). */
+  /* Riki: three still pictures of one person, one for each mood her service answers with (data-emotion). The mood changes which one
+     is seen (app.css), so nothing is loaded in the middle of a talk. She is a student: a notebook, a pencil and good questions
+     (the user, 2026-12-27). How the pictures were made and what stays the same in a new one: docs/riki.md. */
   function rkFace(m) {
-    return '<div class="rk-av" data-rk-face data-emotion="' + (m || 'curious') + '">' + ['curious', 'happy', 'confused'].map(function (e) { return '<img src="faces/riki-' + e + '.svg" data-m="' + e + '" alt="" width="380" height="380" decoding="sync">'; }).join('') + '</div>';
+    return '<div class="rk-av" data-rk-face data-emotion="' + (m || 'curious') + '">' + ['curious', 'happy', 'confused'].map(function (e) { return '<img src="faces/riki-' + e + '.webp" data-m="' + e + '" alt="" width="1280" height="1280" decoding="sync">'; }).join('') + '</div>';
   }
   function rkMood(m) { [].forEach.call(APP.querySelectorAll('[data-rk-face]'), function (f) { f.setAttribute('data-emotion', /^(happy|confused)$/.test(m) ? m : 'curious'); }); }
 
@@ -5076,7 +5076,7 @@
   /* the scripted Riki of the self-check: one question per mistake, then "why?" about the steps of the topic */
   function rkScript(t, holes) {
     return holes.map(function (h, i) { return (i ? 'רשמתי. ועוד משהו שאני חושבת: ' : '') + rkAsks(h); })
-      .concat((t.subs || []).slice(0, 3).map(function (s) { return 'ואיך זה מתחבר ל״' + s.title + '״? אני שומעת על זה בפעם הראשונה.'; }), ['ולמה זה ככה? מה היה קורה אם זה לא היה נכון?', 'תודה! יש עוד משהו שחשוב שאדע?']);
+      .concat((t.subs || []).slice(0, 3).map(function (s) { return 'ואיך זה מתחבר ל״' + s.title + '״? אני מחפשת את הקשר.'; }), ['ולמה זה ככה? מה היה קורה אם זה לא היה נכון?', 'תודה! יש עוד משהו שחשוב שאדע?']);
   }
   function rkMine(S) { return S.log.filter(function (x) { return x.who === 'me'; }); }
   function rkBook(S) { return S.log.map(function (x) { return x.note; }).filter(Boolean).slice(-20); }      /* as many as the service reads */
