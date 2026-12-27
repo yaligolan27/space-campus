@@ -5,24 +5,8 @@
   'use strict';
   var K = window.ApolloKit, H = window.HN02, S = window.Sat3, L = window.Lab, R = window.Real, N = window.Nozzle, V = window.Launcher, D = Math.PI / 180, TAU = 2 * Math.PI;
 
-  /* One picture: how high it is for its width, and draw(ctx, w, h, t, C, api) with t in seconds. A hand can also pull the time back, so a drawing remembers nothing from one moment to the next. */
-  function pic(a, draw) {
-    return function (host, api) {
-      var cv = api.canvas(a), t = 0, seen = -1;
-      api.onDraw(function () { cv.ctx.clearRect(0, 0, cv.w, cv.h); cv.ctx.imageSmoothingQuality = 'high'; draw(cv.ctx, cv.w, cv.h, t, api.colors, api); });
-      api.loop(function (dt) { if (!dt) return; t = Math.max(0, t + dt); if (Math.abs(t - seen) < 0.03) return; seen = t; api.redraw(); });
-    };
-  }
-  /* A story of T seconds that is told again and again. u: where it is now. veil: how dark it is at the turn, so that nothing jumps; never at the very first moment. */
-  function lap(t, T) { var u = t % T, e = 0.35; return { u: u, veil: u > T - e ? (u - T + e) / e : t > T && u < e ? 1 - u / e : 0 }; }
-  function dark(ctx, r, v) { if (v > 0.01) { ctx.fillStyle = 'rgba(4,8,16,' + v.toFixed(2) + ')'; ctx.fillRect(r.x, r.y, r.w, r.h); } }
-  /* Words on the page (T), and words on a picture, with a dark rim (word). They never leave the drawing: they move in from its edge, and get smaller when they are too long for it. */
-  var T = L.label;
-  function word(ctx, w, s, x, y, col, font, al) {
-    font = font || K.SMALL; al = al || 'center'; var m = 8, tw = L.wide(ctx, s, font), px = parseFloat(/([\d.]+)px/.exec(font)[1]);
-    if (tw > w - 2 * m) { font = font.replace(/[\d.]+px/, Math.max(9, px * (w - 2 * m) / tw).toFixed(1) + 'px'); tw = L.wide(ctx, s, font); }
-    var l = al === 'center' ? x - tw / 2 : al === 'right' ? x - tw : x; R.word(ctx, s, x + Math.max(0, m - l) - Math.max(0, l + tw - w + m), y, col, font, true, al);
-  }
+  /* Words on the page: T. Words on a picture, with a dark rim: word. A story that is told again and again, and the dark at its turn: lap, dark (all in 00-tools.js) */
+  var pic = L.pic, lap = L.lap, dark = L.dark, word = L.word, T = L.label;
   var INK = '#10142A';      /* on something bright: glowing gas, polished foil. It is the same by day and by night */
   /* photograph i of the ten engines (engine-row.webp, squares of 176 pixels) with round corners */
   function engine(ctx, i, x, y, s, api) { var im = S.shot('engine-row', function () { api.redraw(); }); if (im) R.inside(ctx, { x: x, y: y, w: s, h: s }, function () { ctx.drawImage(im, i * 176, 0, 176, 176, x, y, s, s); }, s * 0.24); }
