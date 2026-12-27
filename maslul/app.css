@@ -183,9 +183,6 @@ body:has(.wrap,.main) header.bar{background:linear-gradient(var(--bg) 62%,transp
 .week i.t::before{border-color:var(--sun)}
 .week i.t{color:var(--ink)}
 .week i.f::before{border-color:var(--hair)}
-.week.sm{gap:0;justify-content:space-between;max-width:206px}      /* 11 px between two days, and less on a very narrow phone */
-.week.sm i{font-size:13px;gap:5px}
-.week.sm i::before{width:16px;height:16px}
 .streak{display:inline-flex;align-items:center;gap:8px;color:var(--ink2);font-weight:500;font-size:17px;white-space:nowrap}
 .streak .ic{color:var(--sun);width:20px;height:20px}
 /* one of a few: the chosen one stands on a light ground */
@@ -1039,7 +1036,7 @@ body.in-player{--foot:0px}
   .hd{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
-/* ---- the details of the account, on the two progress screens and beside the forms ---- */
+/* ---- the details of the account, in the settings and beside the forms ---- */
 .me-id{display:flex;align-items:center;gap:14px;margin-bottom:16px}
 .me-id .av.big{width:48px;height:48px;font-size:20px}
 .me-id b{display:block;font-size:19px;font-weight:600;line-height:1.3}
@@ -1052,61 +1049,6 @@ body.in-player{--foot:0px}
 .me-in li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:16px;line-height:1.4}
 .me-in .chip{flex:none}
 .me-acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
-
-/* ---- how far I am in the in-person course (#/sys/me): the progress screen of the campus (.my) for one course ----
-   The chapters are the round windows. A press opens the topics of one under its row: the panel follows its window in the
-   document, and the windows after it close the gap (dense) */
-.me .hello small{display:block;margin-top:4px;font-size:16px}
-.me>.back{margin-bottom:6px}
-.me .mc-l{display:grid;grid-template-columns:repeat(auto-fill,84px);grid-auto-flow:row dense;margin-top:4px}
-.mc-l [aria-expanded="true"] .pw{box-shadow:0 0 0 3px var(--ink);outline:6px solid transparent}
-.mc-l [aria-expanded="true"] .rg{inset:1.5%;width:97%;height:97%}
-.me-p{grid-column:1/-1;margin:2px 0 6px;padding:22px 0 18px;border-block:1px solid var(--hair);scroll-margin:calc(var(--barh) + 12px) 0 calc(var(--foot) + 16px)}
-.me-p .tps{max-width:none;margin-top:14px}
-.me-p .tps small{margin-inline-start:auto}
-@media (hover:hover){.me-p .tps a[href]:hover{color:var(--ink)}}
-.my .my-m h2{font-size:26px;font-weight:600;line-height:1.2}
-.me-gs{margin-top:10px}
-.me-gs li{padding:0}
-.me-gs a{display:flex;align-items:center;gap:18px;width:100%;min-height:62px;padding:10px 0;color:var(--ink)}
-.me-gs .grow{min-width:0}
-.me-gs small{margin-top:2px;font-size:16px}
-.me-gs .ic{width:18px;height:18px;flex:none;color:var(--mut)}
-@media (hover:hover){.me-gs a[href]:hover .ic{color:var(--ink)}}
-#me-gaps .fold>summary{min-height:56px;font-size:17px;color:var(--ink2)}
-.my-f .fold:last-child{border-bottom:1px solid var(--hair)}
-.my-f h3{margin-top:10px;font-size:18px;font-weight:600;color:var(--ink)}
-.my-f .btn{justify-self:start}
-/* the ideas by the last repeat they passed: from faint to white */
-.me-seg{display:flex;gap:3px;height:14px;max-width:560px}
-.me-seg i{min-width:6px;border-radius:4px}
-:is(.me-seg,.me-key) .s0{background:color-mix(in srgb,var(--ink) 24%,transparent)}
-:is(.me-seg,.me-key) .s1{background:color-mix(in srgb,var(--ink) 42%,transparent)}
-:is(.me-seg,.me-key) .s2{background:color-mix(in srgb,var(--ink) 62%,transparent)}
-:is(.me-seg,.me-key) .s3{background:color-mix(in srgb,var(--ink) 82%,transparent)}
-:is(.me-seg,.me-key) .s4{background:var(--ink)}
-.me-key{max-width:560px}
-.me-key li{min-height:44px;gap:14px;font-size:17px;color:var(--ink2)}
-.me-key i{width:14px;height:14px;flex:none;border-radius:4px}
-.me-key .num{color:var(--mut)}
-.me .rv-bars{grid-template-columns:repeat(7,minmax(0,1fr));max-width:420px}
-.fold-in ul.me-bdg{--w:58px;list-style:none;max-width:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:18px 24px}
-.me-bdg li{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 14px}
-.me-bdg .pw{grid-row:1/3}
-.me-bdg b{align-self:end;font-weight:500;font-size:17px;line-height:1.3;color:var(--ink)}
-.me-bdg small{align-self:start;font-size:15px;line-height:1.35;color:var(--mut)}
-.me-bdg li:not(.got) .pw i>.ic{color:var(--mut)}
-@media (max-width:760px){
-  .me .hello small{font-size:15px}
-  .me .mc-l{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .me-p{padding:18px 0 12px}
-  .me-p .tps{display:block;margin:10px 0 0}
-  .me-p .tps a{display:grid;grid-template-columns:20px minmax(0,1fr);align-content:center;gap:0 14px;min-height:48px;padding:5px 0}
-  .me-p .tps small{grid-column:2;margin:0;font-size:15px;white-space:normal}
-  .me-p .tps small:empty{display:none}
-  .my .my-m h2{font-size:23px}
-  .fold-in ul.me-bdg{grid-template-columns:minmax(0,1fr)}
-}
 
 /* ---- Riki: learning by teaching (#/sys/riki) ----
    Riki stands in a round window, like everything of the campus that lives; her three pictures lie one on another. */
@@ -1259,32 +1201,9 @@ body.in-player{--foot:0px}
   .rk-th h1{font-size:22px}
 }
 
-/* ---- a commander looks at a trainee's progress (#/sys/me/view): read only ---- */
 .rv-dim{font-size:16px;line-height:1.55;color:var(--mut)}
-
-/* the personal area of the campus */
-/* the progress of the learner (#/me): a row of round windows for every course that was begun, the week beside them */
-.my-g{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px 84px;align-items:start;margin-top:14px}
-.my-m,.my-s{display:grid;gap:52px;min-width:0}
-.my-m>.lnk{justify-self:start;color:var(--ink2)}
-.mc-h{display:flex;align-items:center;gap:20px}
-.mc-h h2,.my-s h2{font-size:26px;font-weight:600;line-height:1.2}
-.mc-h p{margin-top:4px;font-size:18px;color:var(--ink2)}
-.mc-h .btn{flex:none}
-.mc-l{--w:74px;list-style:none;margin:22px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:20px 18px}
-.mc-l>li>:is(a,button){display:grid;justify-items:center;width:84px;padding:0;border:0;background:none;color:var(--ink)}
-.mc-l>li>:is(a,button) b{margin-top:9px;font-weight:500;font-size:18px;line-height:1.2;font-variant-numeric:tabular-nums}
-.mc-l>li>:is(a,button) small{min-height:20px;font-size:14px;line-height:20px;color:var(--mut);white-space:nowrap}
-.mc-l>li>:is(a,button):focus-visible{outline:none}
-.mc-l>li>:is(a,button):focus-visible .pw{outline:3px solid var(--sun);outline-offset:5px}
-@media (hover:hover){.mc-l>li>:is(a,button):hover .rg circle:first-child{stroke:var(--ink)}}
-.my-w{display:flex;align-items:center;gap:18px;margin-bottom:22px}
-.my-w .moon{width:92px;flex:none}
-.my-w b{display:block;font-weight:600;font-size:22px;line-height:1.25}
-.my-w small{display:block;margin-top:3px;font-size:16px;line-height:1.35;color:var(--mut)}
-.my-s h2{font-size:22px;margin-bottom:14px}
 .me-acts .btn .ic{width:17px;height:17px}
-@media (max-width:1100px){.my-g{grid-template-columns:minmax(0,1fr) 260px;column-gap:44px}}
+
 /* "my progress" (#/me, myScreen() in app.js): a course is a constellation, and every chapter is a star of it (sky.js). On a wide screen the sky
    fills it, the words stand at the right and the name of every chapter beside its star. Under 1000px the sky is the head of the page and
    rolls with it, and the names are a list under the words. Which of the two it is, is written here alone: sky.js asks .sky-me */
@@ -1326,7 +1245,7 @@ p.mp-c,.mp-c:is([aria-pressed="true"],[aria-expanded]){color:var(--ink)}
 /* what is next */
 .mp-n{order:2;display:flex;align-items:center;justify-content:space-between;gap:14px 20px;margin-top:26px;padding-top:22px;border-top:1px solid var(--hair)}
 .mp-n p{min-width:0}
-.mp-n small{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink2)}
+.mp-n small{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink2);text-wrap:balance}
 .mp-n small::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--sun)}
 .mp-n b{display:block;margin-top:3px;font-size:18px;font-weight:500;line-height:1.35}
 .mp-n .btn{flex:none}
@@ -1339,16 +1258,17 @@ p.mp-c,.mp-c:is([aria-pressed="true"],[aria-expanded]){color:var(--ink)}
 .mp-map li>*{position:absolute;left:var(--x);top:var(--y);width:max-content;max-width:168px;padding:3px 5px;line-height:1.3;text-wrap:balance}
 :is(.mp-map li>*,.sk-n){text-shadow:0 0 3px var(--bg),0 0 8px var(--bg),0 0 14px var(--bg)}
 :is(.mp-map li>*,.sk-n)::before{content:"";position:absolute;z-index:-1;inset:-3px -9px;border-radius:14px;background:var(--v5);filter:blur(8px)}      /* no star of the photograph shines through a word */
-.mp-map a{pointer-events:auto}
-.mp-map a::after{content:"";position:absolute;inset:-7px -6px}
-.mp-map a:active{opacity:.7}
+.mp-map :is(a,button){pointer-events:auto}
+.mp-map button{border:0;background:none;text-align:start}
+.mp-map :is(a,button)::after{content:"";position:absolute;inset:-7px -6px}
+.mp-map :is(a,button):active{opacity:.7}
 .mp-map i{position:absolute;left:calc(-24px - var(--x));top:calc(-24px - var(--y));width:48px;height:48px;border-radius:50%;font-size:0}
 .mp-map b{display:block;font-size:17px;font-weight:600}
 .mp-map small{display:block;font-size:15px;color:var(--ink2)}
 .mp-map :is(.k-none,.k-soon) b{font-weight:400;color:var(--ink2)}
 .mp-map :is(.k-here,.k-weak) small{color:var(--suni)}
 .mp-map.brief li:not(.k-here,.k-weak) small{display:none}      /* a small window that has no room for the results as well (sky.js) */
-@media (hover:hover){.mp-map a:hover b{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}}
+@media (hover:hover){.mp-map :is(a,button):hover b{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}}
 .sk-n{position:fixed;z-index:1;width:max-content;max-width:290px;font-size:15px;line-height:1.5;color:var(--ink2);text-wrap:pretty}
 .sk-n b{display:block;font-weight:600;color:var(--ink)}
 @media (min-width:1000px){
@@ -1380,9 +1300,9 @@ p.mp-c,.mp-c:is([aria-pressed="true"],[aria-expanded]){color:var(--ink)}
   .mp-f{order:2}
   .mp-map{position:static;margin-top:52px}
   .mp-map li{position:static;width:auto;height:auto}
-  .mp-map li>*{position:relative;left:auto;top:auto;display:flex;align-items:baseline;gap:12px;width:auto;max-width:none;min-height:46px;padding:10px 0;border-top:1px solid var(--hair)}
+  .mp-map li>*{position:relative;left:auto;top:auto;display:flex;align-items:baseline;gap:12px;width:100%;max-width:none;min-height:46px;padding:10px 0;border-top:1px solid var(--hair)}
   :is(.mp-map li>*,.sk-n){text-shadow:none}
-  :is(.mp-map li>*,.sk-n)::before,.mp-map a::after{display:none}
+  :is(.mp-map li>*,.sk-n)::before,.mp-map :is(a,button)::after{display:none}
   .mp-map i{position:static;flex:none;width:21px;height:auto;font-style:normal;font-size:15px;color:var(--ink2);font-variant-numeric:tabular-nums}
   .mp-map b{flex:1 1 auto;min-width:0;font-size:18px;font-weight:500}
   .mp-map small{flex:none}
@@ -1405,17 +1325,42 @@ p.mp-c,.mp-c:is([aria-pressed="true"],[aria-expanded]){color:var(--ink)}
   .mp-map{margin-top:30px}
 }
 @media (max-width:760px) and (min-height:780px){.mp{--sk:clamp(236px,100svh - var(--barh) - var(--foot) - 411px,min(44svh,calc((100vw - 68px)*var(--r,.6) + 64px)))}}      /* a tall phone: the numbers are seen at once, with their names */
-@media (max-width:760px){
-  /* one column on a phone, in the order of the page: the courses, the week, the details */
-  .my-g{grid-template-columns:minmax(0,1fr);gap:44px;margin-top:0}
-  .my-m,.my-s{gap:40px}
-  .mc-h h2{font-size:23px}
-  .mc-h p{font-size:16px}
-  .mc-h .btn{min-height:44px;padding-inline:20px;font-size:16px}
-  .mc-l{--w:68px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 6px}
-  .mc-l>li>:is(a,button){width:100%}
-  .mc-l>li>:is(a,button) small{font-size:13px}
-  .side-link.only-m{display:flex;margin-top:12px}
+/* the in-person system (#/sys/me, meScreen()): the same screen for one course. Under the words what is worth strengthening, and then rows
+   that open. On a wide screen they go on in the column of the words, and the sky stays; on a narrow one the chapters stand before the rows */
+.mp-say .back{display:flex;width:fit-content;margin-bottom:4px}
+#me-gaps{margin-top:34px}
+#me-gaps h2{font-size:22px;font-weight:600;line-height:1.25}
+.me-gs{margin-top:6px}
+.me-gs li{padding:0}
+.me-gs a{display:flex;align-items:center;gap:18px;width:100%;min-height:62px;padding:10px 0;color:var(--ink)}
+.me-gs small{margin-top:2px;line-height:1.4;text-wrap:pretty}
+.me-gs .ic{width:18px;height:18px;color:var(--mut)}
+@media (hover:hover){.me-gs a[href]:hover .ic{color:var(--ink)}}
+#me-gaps .fold>summary{min-height:52px;font-size:17px;color:var(--ink2)}
+#me-gaps .fold-in{padding-bottom:10px}
+.mp-more{position:relative;z-index:2;width:var(--say);margin-inline-start:var(--pad);padding-bottom:44px}
+.mp-more>.fold:last-child{border-bottom:1px solid var(--hair)}
+.mp-more .btn{justify-self:start}
+.me-tp>.fold-in{gap:0;padding-bottom:14px}
+.me-tp .fold{scroll-margin:calc(var(--barh) + 8px) 0 calc(var(--foot) + 16px)}
+.me-tp .fold>summary{min-height:52px;font-size:17px;color:var(--ink)}
+.me-tp .fold:first-child>summary{border-top:0}
+.me-tp .fold>summary .num{flex:none;font-size:15px}
+.fold-in .tps{display:block;max-width:none;margin:0;padding:0}
+.me-tp .tps a{display:grid;grid-template-columns:20px minmax(0,1fr);align-content:center;gap:0 14px;min-height:48px;padding:5px 0;font-size:17px}
+.me-tp .tps small{grid-column:2;margin:0;font-size:15px;white-space:normal}
+.me-tp .tps small:empty{display:none}
+.mp-more .rv-bars{grid-template-columns:repeat(7,minmax(0,1fr));max-width:420px}
+.me-bdg .m{width:20px;height:20px;flex:none;display:grid;place-items:center}
+.me-bdg .m .ic{width:20px;height:20px}
+.me-bdg .m i{width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--ink) 50%,transparent)}
+.me-bdg li{gap:14px}
+.me-bdg li:not(.got) b{font-weight:400;color:var(--ink2)}
+.me-bdg .num{flex:none;font-size:15px;color:var(--mut)}
+@media (min-width:1000px){.mp.sys{display:block}}
+@media (max-width:999px){
+  .mp-more{grid-column:1/-1;width:auto;margin:34px 0 0;padding-bottom:0}
+  #me-gaps{margin-top:30px}
 }
 
 /* the settings */
