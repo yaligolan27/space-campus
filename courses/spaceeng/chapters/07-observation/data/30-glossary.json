@@ -126,8 +126,8 @@
    ],
    "formula": "<math><mi>NDVI</mi><mo>=</mo><mfrac><mrow><mi>NIR</mi><mo>−</mo><mi>Red</mi></mrow><mrow><mi>NIR</mi><mo>+</mo><mi>Red</mi></mrow></mfrac></math>",
    "symbols": [
-    "NIR=החזרה בתת-אדום הקרוב",
-    "Red=החזרה באדום"
+    "NIR = החזרה בתת-אדום הקרוב",
+    "Red = החזרה באדום"
    ],
    "viz": "g-ndvi"
   },
@@ -187,10 +187,10 @@
    ],
    "formula": "<math><mi>s</mi><mo>=</mo><mn>1.22</mn><mo>·</mo><mfrac><mrow><mi>λ</mi><mo>·</mo><mi>H</mi></mrow><mi>D</mi></mfrac></math>",
    "symbols": [
-    "s=הפרט הקטן ביותר",
-    "λ=אורך הגל",
-    "H=המרחק",
-    "D=קוטר הפתח"
+    "<i>s</i> = הפרט הקטן ביותר",
+    "<i>λ</i> = אורך הגל",
+    "<i>H</i> = המרחק",
+    "<i>D</i> = קוטר הפתח"
    ],
    "viz": "g-limit"
   },
@@ -222,10 +222,10 @@
    ],
    "formula": "<math><mfrac><mi>GSD</mi><mi>H</mi></mfrac><mo>=</mo><mfrac><mi>p</mi><mi>f</mi></mfrac></math>",
    "symbols": [
-    "GSD=פיקסל על הקרקע",
-    "H=הגובה",
-    "p=גודל תא בגלאי",
-    "f=אורך המוקד"
+    "GSD = פיקסל על הקרקע",
+    "<i>H</i> = הגובה",
+    "<i>p</i> = גודל תא בגלאי",
+    "<i>f</i> = אורך המוקד"
    ],
    "viz": "g-focal"
   },
@@ -465,10 +465,10 @@
    ],
    "formula": "<math><mi>T</mi><mo>=</mo><mfrac><mi>C</mi><mrow><mi>w</mi><mo>·</mo><mi>n</mi></mrow></mfrac></math>",
    "symbols": [
-    "T=מספר הימים",
-    "C=היקף כדור הארץ",
-    "w=רוחב הפס",
-    "n=מעברים ביום"
+    "<i>T</i> = מספר הימים",
+    "<i>C</i> = היקף כדור הארץ",
+    "<i>w</i> = רוחב הפס",
+    "<i>n</i> = מעברים ביום"
    ],
    "viz": "g-cycle"
   },
@@ -598,8 +598,8 @@
    ],
    "formula": "<math><mi>s</mi><mo>=</mo><mfrac><mi>a</mi><mn>2</mn></mfrac></math>",
    "symbols": [
-    "s=הפרט הקטן ביותר",
-    "a=אורך האנטנה"
+    "<i>s</i> = הפרט הקטן ביותר",
+    "<i>a</i> = אורך האנטנה"
    ],
    "viz": "g-sar"
   }
