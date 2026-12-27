@@ -156,7 +156,7 @@ SKIP_CSS = (".skip-link{position:fixed;inset-block-start:8px;inset-inline-start:
 
 
 def emblems(root: str) -> str:
-    """The three emblems beside the name of the campus, the same on every page."""
+    """The emblem of the Space Directorate beside the name of the campus, the same on every page."""
     return read(ENGINE / "emblems.html").strip().replace("{{ROOT}}", root)
 
 

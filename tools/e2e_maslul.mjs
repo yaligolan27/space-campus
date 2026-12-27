@@ -282,7 +282,7 @@ if (on('2', 'the campus home')) {
   /* the first visit asks one question, and one press is already the first lesson */
   const fresh = await open('/maslul/', { note: LEARNER });
   const p = fresh.page;
-  check('the first visit asks one question, by the first name', norm(await text(p, 'main.pick h1')) === 'דנה, במה מתחילים?', await text(p, 'main.pick h1'));
+  check('the first visit asks one question, by the first name', norm(await text(p, 'main.pick h1')) === 'דנה, באיזה קורס מתחילים?', await text(p, 'main.pick h1'));
   const wins = await p.locator('.pick .win').evaluateAll((a) => a.map((e) => ({ id: e.getAttribute('data-course'), t: e.innerText, h: e.querySelector('a.btn').getAttribute('href'), im: e.querySelector('img').getAttribute('src'), ok: e.querySelector('img').naturalWidth > 0 })));
   check('the first visit: every open course is a window to its own photograph, with its name, what it is about and how long it is', wins.length === ALL.length && ALL.every((e, i) => wins[i].id === e.id && wins[i].t.includes(e.name) && wins[i].t.includes(e.line) && wins[i].t.includes(e.chapters + ' פרקים, כ-') && wins[i].ok) && new Set(wins.map((x) => x.im)).size === wins.length, J(wins));
   check('the first visit: a course that is still being built says that more chapters are on the way', ALL.every((e, i) => /ועוד פרקים בדרך/.test(wins[i].t) === !!e.building), J(wins.map((x) => x.t)));
@@ -308,7 +308,7 @@ if (on('2', 'the campus home')) {
   check('partway: beside it the way to all the chapters', await href(q, '#lead a.lnk') === '#/course/apollo', await text(q, '#lead a.lnk'));
   const pic = await q.evaluate(() => { const i = document.querySelector('#bg img, #bg [style*="url"]'); return i ? (i.getAttribute('src') || i.getAttribute('style')) : ''; });
   check('partway: the photograph of the course fills the screen', pic.includes(ALL[0].wall.split('/').pop().split('?')[0]), pic);
-  const tiles = await q.locator('.crss .crs').evaluateAll((a) => a.map((e) => ({ id: e.getAttribute('data-course'), on: e.getAttribute('aria-pressed'), t: e.textContent.replace(/\s+/g, ' ').trim(), ring: (e.querySelector('.p') || { getAttribute: () => '' }).getAttribute('stroke-dasharray') })));
+  const tiles = await q.locator('.crss .crs[data-course]').evaluateAll((a) => a.map((e) => ({ id: e.getAttribute('data-course'), on: e.getAttribute('aria-pressed'), t: e.textContent.replace(/\s+/g, ' ').trim(), ring: (e.querySelector('.p') || { getAttribute: () => '' }).getAttribute('stroke-dasharray') })));
   const allT = C.chapters.reduce((a, c) => a + c.lessons.length, 0), dn = ch1.lessons.length + 2;
   check('my courses: every open course is a round window, the one the learner is in is chosen; how far it is, in words and on its ring (its exams count too)', J(tiles.map((x) => x.id)) === J(ALL.map((e) => e.id)) && J(tiles.map((x) => x.on)) === J(ALL.map((e) => String(e.id === 'apollo'))) &&
     tiles[0].t === ALL[0].name + dn + ' מתוך ' + allT + ' נושאים' && Math.abs(parseFloat(tiles[0].ring) - 100 * (dn + 1) / (allT + C.chapters.length)) < 0.2 && tiles.slice(1).every((x) => /עוד לא התחלת$/.test(x.t) && !x.ring), J(tiles));
@@ -351,6 +351,26 @@ if (on('2', 'the campus home')) {
   const h0 = await open('/maslul/', { store: { 'etz7-state:solo': J({ v: 1, topics: { [ch1.id]: { lessons: { L1: { parts: { pos: { maslul: 0.3 } }, mstep: 2 } } } }, cards: {}, days: {}, evidence: [] }) } });
   check('a course that was only opened: "התחלת", and the practice waits for the first topic, with no zeros on the screen', /התחלת$/.test(norm(await text(h0.page, '.crs[data-course="apollo"]'))) && /אחרי הנושא הראשון/.test(await text(h0.page, 'a.day')) && !/(^|\D)0(\D|$)/.test(await text(h0.page, '#main')), await text(h0.page, '#main'));
   await h0.ctx.close();
+  /* "הקורסים", the names of the two kinds, the windows with their words, the daily practice: nothing stands on anything, and on
+     a computer and on a phone all of it is on the first screen */
+  const kinds = { n: 'נועה', r: 1, cz: { o: [], h: [], x: [], e: [], s: ALL.map((e) => e.id), k: ALL.map((e) => e.id), q: [], w: [], n: [], lv: { [OTHERS[0].id]: 'deep' } } };
+  for (const [what, note, soon] of [['no deep course yet', LEARNER, 1], ['courses of both kinds', kinds, 0]]) for (const m of ['dark', 'light']) {
+    const w = await open('/maslul/', { note, store: { 'etz7-state:solo': partway(), 'campus:look': J({ m }) } }), seen = [];
+    await w.page.waitForSelector('main .crsw');
+    for (const [width, height] of [[320, 640], [360, 640], [390, 664], [768, 1024], [800, 600], [1024, 768], [1295, 600], [1342, 700]]) {
+      await w.page.setViewportSize({ width, height });
+      const r = await w.page.evaluate(() => {
+        const words = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }, box = (e) => e.getBoundingClientRect(), all = (q) => [...document.querySelectorAll('main ' + q)];
+        const set = [...all('.crsw > h2, .crss .kindw, .crs > b, .crs > small, a.day b, a.day small, #lead h1, #lead p, #lead .btn').map((e) => [e.textContent, words(e)]), ...all('.crs .pw, a.day .moon').map((e) => ['a window', box(e)])].filter((x) => x[1].width);
+        const on = []; set.forEach(([t, a], i) => set.slice(i + 1).forEach(([u, b]) => { if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) on.push(t + ' / ' + u); }));
+        const kn = all('.crss .kindw').map(words), tabs = document.querySelector('.tabbar');
+        return { on, names: Math.round(kn[0].left - kn[1].right), out: set.filter(([, a]) => a.left < -1 || a.right > innerWidth + 1).map((x) => x[0]), foot: Math.round(Math.max(...set.map((x) => x[1].bottom)) - (tabs && tabs.offsetHeight ? box(tabs).top : innerHeight)), soon: all('.crs.soon').length };
+      });
+      if (r.on.length || r.out.length || r.names < 8 || r.soon !== soon || (width >= 360 && r.foot > 0)) seen.push([width, height, r]);
+    }
+    check('the row of the courses, ' + what + ', ' + m + ': the heading, the two kinds, the windows and the practice stand clear of each other, on the first screen', !seen.length && !w.errors.length, J(seen) + w.errors.join(' | '));
+    await w.ctx.close();
+  }
 }
 
 /* A trainee of the in-person course learns Apollo in the course system only (the user, 2026-12-20), and the campus and the
@@ -517,8 +537,8 @@ if (on('4b', 'a low window')) {
      topics was under the window, on a page that a finger could not roll (24.12) */
   const v = await open('/maslul/#/', { width: 844, height: 390 }), p = v.page;
   await p.waitForSelector('main.pick .win img');
-  const r = await p.evaluate(() => { const top = (e) => e.getBoundingClientRect(); return { under: Math.min(...[...document.querySelectorAll('.pick .win h2')].map((e) => top(e).top)) - top(document.querySelector('.pick h1')).bottom, btn: Math.max(...[...document.querySelectorAll('.pick .win .btn')].map((e) => top(e).bottom)) - innerHeight }; });
-  check('a phone held sideways: the question of the first visit stands above the names of the courses, with their buttons in sight', r.under >= 0 && r.btn <= 0, J(r));
+  const r = await p.evaluate(() => { const top = (e) => e.getBoundingClientRect(); return { under: Math.min(...[...document.querySelectorAll('.pick .kindw h2, .pick .win h3')].map((e) => top(e).top)) - top(document.querySelector('.pick h1')).bottom, btn: Math.max(...[...document.querySelectorAll('.pick .win .btn')].map((e) => top(e).bottom)) - innerHeight }; });
+  check('a phone held sideways: the question of the first visit stands above the kind and the names of the courses, with their buttons in sight', r.under >= 0 && r.btn <= 0, J(r));
   const low = [];
   for (const c of CATALOG.filter((e) => e.status === 'live')) {
     await p.evaluate((x) => { location.hash = '#/course/' + x; }, c.id); await p.waitForSelector('.chs .on');
@@ -1049,7 +1069,8 @@ if (on('5d', 'the words of a chapter, its contents, the keys, a phone')) {
         tp.on('pageerror', (e) => terr.push(e.message)); tp.on('console', (m) => { if (m.type() === 'error') terr.push(m.text()); });
         await tp.goto(BASE + '/hub/apollo-sims/01-orbital-mechanics.html?gl=light#g-accel-in');
         await tp.waitForSelector('#fig .sim-stage canvas', { timeout: 8000 }).catch(() => {});
-        const look = () => tp.evaluate(() => { const c = document.querySelector('#fig canvas'), b = document.querySelector('#fig .tm-pp'), st = document.querySelector('#fig .sim-stage');
+        const look = () => tp.evaluate(async () => { await new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));      /* a drag asks for its picture, and the next frame paints it */
+          const c = document.querySelector('#fig canvas'), b = document.querySelector('#fig .tm-pp'), st = document.querySelector('#fig .sim-stage');
           return { w: Math.round(c.getBoundingClientRect().width), sw: Math.round(st.getBoundingClientRect().width), b: b && b.textContent, lab: b && b.getAttribute('aria-label'), used: st.classList.contains('scrub-used'), hint: !!st.querySelector('.scrub-hint'), px: c.toDataURL() }; });
         const a0 = await look();
         check('glossary drawing: small (230 px at most) and still while the screen asks for less motion, with a play button and a hint to drag', a0.w <= 230 && a0.sw <= 230 && a0.b === '▶' && a0.lab === 'הפעלת ההמחשה' && a0.hint && !a0.used, J({ ...a0, px: 0 }));
@@ -2190,12 +2211,13 @@ if (on('8b', 'the look')) {
   check('no errors, nothing from outside', !v.errors.length && !v.outside.length, v.errors.concat(v.outside).join(' | '));
   await v.ctx.close();
   /* the words stand on photographs, also on those a learner picked: every one of them can be read, whatever is behind it (a photograph full of light, and one full of small stars) */
-  for (const width of [1280, 390]) for (const look of [null, { c: 'mint', b: 'jupiter', f: 'book' }, { c: 'sky', b: 'nebula', f: 'hand' }, { m: 'light' }]) {
-    const o = await open('/maslul/', { width, store: { ...(look ? { 'campus:look': J(look) } : {}), 'etz7-state:solo': partway() } }), q = o.page, lost = [], n = width + (look ? look.b ? ', on "' + SKIES.find((x) => x.id === look.b).n + '"' : ', in the light mode' : '');
+  for (const width of [1280, 390]) for (const look of [null, { c: 'mint', b: 'jupiter', f: 'book' }, { c: 'sky', b: 'nebula', f: 'hand' }, { m: 'light' }, { m: 'light', c: 'mint', b: 'jupiter' }]) {
+    const o = await open('/maslul/', { width, store: { ...(look ? { 'campus:look': J(look) } : {}), 'etz7-state:solo': partway() } }), q = o.page, lost = [], n = width + (look && look.m ? ', in the light mode' : '') + (look && look.b ? ', on "' + SKIES.find((x) => x.id === look.b).n + '"' : '');
     if (look && look.b) check(`${n}: it is there from the first moment, in the shape of the screen`, await shows(q, look.b + (width > 800 ? '' : '-t')), await behind(q));
     for (const h of ['#/', '#/settings', '#/settings/look', '#/in-person', '#/contact'].concat(look && look.b === 'nebula' ? [] : ['#/course/apollo', '#/courses', '#/practice', '#/me'])) {
       await q.evaluate((x) => { location.hash = x; }, h); await q.waitForTimeout(900);
       for (const x of await faint(q)) lost.push(h + ' ' + x);
+      if (h === '#/courses' && look && look.m && look.b) check(`${n}: all the courses are round windows, and no other window stands behind them`, !await behind(q), await behind(q));
     }
     check(`${n}: every word can be read against what is behind it`, !lost.length, lost.length + ': ' + lost.slice(0, 6).join(' | '));
     if (look && look.b === 'jupiter') {
@@ -2224,7 +2246,7 @@ if (on('9', 'on a phone')) {
   check('one screen: what is next with its one button, and the courses, all in sight without scrolling', await hp.evaluate(() => { const t = document.querySelector('.tabbar').getBoundingClientRect().top, b = document.querySelector('#lead .btn').getBoundingClientRect(), c = document.querySelector('.crss .crs').getBoundingClientRect(), d = document.querySelector('a.day').getBoundingClientRect(); return document.querySelectorAll('#main .btn').length === 1 && b.top > 0 && b.bottom <= t && b.height >= 44 && c.bottom <= t + 1 && d.bottom <= t + 1; }));
   await hp.locator('#bar [data-who]').tap();
   check('the menu under the letter stays inside the screen', await hp.locator('#whoMenu').isVisible() && await hp.evaluate(() => { const r = document.getElementById('whoMenu').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }));
-  await hp.locator('#lead h1').tap();
+  await hp.locator('#lead h1').tap({ position: await hp.evaluate(() => { const r = document.querySelector('#lead h1').getBoundingClientRect(); return { x: r.width - 10, y: r.height / 2 }; }) });      /* where the title begins: the menu stands over its end */
   check('and closes with a tap beside it', await hp.locator('#whoMenu').isHidden());
   check('nothing scrolls sideways, no errors', await sideways(hp) <= 0 && h.errors.length === 0, h.errors.join(' | '));
   if (SHOTS) await hp.screenshot({ path: join(SHOTS, 'home-390.png') });
@@ -3582,7 +3604,7 @@ if (on('11', 'widths')) {
     const bar = document.getElementById('bar'); if (!bar) return null;
     const at = ['.brand', '.emblems', '.nav', '.who'].map((q) => bar.querySelector(q)).filter((e) => e && e.offsetWidth), nav = bar.querySelector('.nav');
     const end = bar.querySelector('.who').getBoundingClientRect().left - bar.getBoundingClientRect().left - parseFloat(getComputedStyle(bar).paddingLeft);
-    return { end: Math.round(end), emblems: !!bar.querySelector('.emblems').offsetWidth, air: Math.round(Math.min(...at.slice(1).map((e, i) => at[i].getBoundingClientRect().left - e.getBoundingClientRect().right), nav && nav.scrollWidth > nav.clientWidth + 1 ? -1 : 99)), places: +bar.dataset.n };
+    return { end: Math.round(end), emblem: !!bar.querySelector('.emblems').offsetWidth, air: Math.round(Math.min(...at.slice(1).map((e, i) => at[i].getBoundingClientRect().left - e.getBoundingClientRect().right), nav && nav.scrollWidth > nav.clientWidth + 1 ? -1 : 99)), places: +bar.dataset.n };
   });
   /* the address of a talk with Riki draws a talk that is kept in this tab; a long word and a formula are part of it */
   const TALK = { 'apollo:talk': J({ uid: '', t: { 'apollo-01/t2': { mode: 'ai', pid: RKD.personas[0].id, asked: [], step: 3, mood: 'happy', draft: '', at: 1, log: [
@@ -3615,7 +3637,7 @@ if (on('11', 'widths')) {
     }, CUT);
     check(`${width} ${path}: no button or card is cut`, cut.length === 0, cut.join(' | '));
     const top = await topOf(v.page);
-    if (top) check(`${width} ${path}: the emblems stand beside the name, and nothing in the bar touches anything`, top.air >= 8 && (top.emblems || (width > 760 && width <= 860)), J(top));
+    if (top) check(`${width} ${path}: the emblem stands beside the name, and nothing in the bar touches anything`, top.air >= 8 && top.emblem, J(top));
     if (top) check(`${width} ${path}: the letter of the learner stands at the end of the bar, in line with the screen under it`, Math.abs(top.end) <= 1, J(top));
     check(`${width} ${path}: no errors`, v.errors.length === 0, v.errors.join(' | '));
     check(`${width} ${path}: every file comes from the site itself`, v.outside.filter((o) => !(/sys\/riki/.test(path) && o === RIKI_SVC)).length === 0, v.outside.join(' '));
@@ -3623,12 +3645,12 @@ if (on('11', 'widths')) {
   }
   /* three at a time: each opens a browser window of its own */
   await Promise.all([0, 1, 2].map(async () => { while (jobs.length) await one(jobs.shift()); }));
-  /* the bars with the most places: the emblems leave them only where there is no room */
-  for (const [path, places, from] of [['/maslul/', 4, 861], ['/maslul/#/sys', 6, 1131]]) {
+  /* the bars with the most places: the emblem stands in them too, at every width */
+  for (const [path, places] of [['/maslul/', 4], ['/maslul/#/sys', 6]]) {
     const v = await open(path, { note: BOSS, store: { 'etz7-state:solo': partway() } }), seen = [];
     await v.page.waitForSelector('#bar .nav-i');
-    for (const width of [768, 820, 861, 980, 981, 1060, 1131, 1240, 1300]) { await v.page.setViewportSize({ width, height: 900 }); const t = await topOf(v.page); if (t.places !== places || t.air < 8 || t.emblems !== width >= from) seen.push([width, t]); }
-    check(places + ' places in the bar: nothing touches anything, and the emblems are there from ' + from + ' pixels', !seen.length, J(seen));
+    for (const width of [768, 820, 980, 981, 1030, 1060, 1061, 1240, 1300]) { await v.page.setViewportSize({ width, height: 900 }); const t = await topOf(v.page); if (t.places !== places || t.air < 8 || !t.emblem) seen.push([width, t]); }
+    check(places + ' places in the bar: nothing touches anything, and the emblem is there at every width', !seen.length, J(seen));
     await v.ctx.close();
   }
 }
