@@ -39,7 +39,7 @@
      ===================================================================================== */
   function J1(x) { var a = Math.abs(x), y, z, r; if (a < 8) { y = x * x; r = x * (72362614232 + y * (-7895059235 + y * (242396853.1 + y * (-2972611.439 + y * (15704.4826 + y * -30.16036606))))) / (144725228442 + y * (2300535178 + y * (18583304.74 + y * (99447.43394 + y * (376.9991397 + y))))); return r; } z = 8 / a; y = z * z; var q = a - 2.356194491; r = Math.sqrt(0.636619772 / a) * (Math.cos(q) * (1 + y * (0.00183105 + y * (-0.00003516396496 + y * 0.000002457520174))) - z * Math.sin(q) * (0.04687499995 + y * (-0.0002002690873 + y * 0.000008449199096))); return x < 0 ? -r : r; }
   var AI = null; function airy(x) { if (!AI) { AI = new Float32Array(4001); AI[0] = 1; for (var i = 1; i <= 4000; i++) { var t = i * 0.02, v = 2 * J1(t) / t; AI[i] = v * v; } } x = Math.abs(x) * 50; var j = Math.floor(x); return j >= 4000 ? 0 : AI[j] + (AI[j + 1] - AI[j]) * (x - j); }
-  var LIGHT = { blue: [490, 'כחול', [0.42, 0.62, 1]], red: [665, 'אדום', [1, 0.45, 0.38]], nir: [842, 'תת-אדום קרוב', [0.78, 0.6, 1]] };
+  var LIGHT = { blue: [490, 'כחול', [0.42, 0.62, 1]], red: [655, 'אדום', [1, 0.45, 0.38]], nir: [842, 'תת-אדום קרוב', [0.78, 0.6, 1]] };
   Campus.sim('t2-airy', function (host, api) {
     var C = api.colors, cv = L.canvas(api, 0.6), o = 0.2, c = 'red', d = 5, sheet = E.sheet(280, 90), was = '', RAN = 20, box = null, gr = null;
     var so = L.log(api, { label: 'פתח הטלסקופ', min: 0.05, max: 1, value: 0.2, unit: 'ס"מ', format: function (v) { return E.n(v * 100, 0); }, onInput: function (v) { o = v; } });
