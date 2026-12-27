@@ -1131,8 +1131,12 @@ const onList = (page) => page.$$eval('#mngAll .mng-p', (l) => l.filter((x) => !x
   await page.fill('#mngQ', '');
   await page.click(more); await page.click(more);
   check('and the rest comes in portions, until there is nothing more to show', await rows() === 75 && await count(page, more) === 0 && await page.evaluate(() => (document.activeElement || document.body).getAttribute('data-person') === 'm55'), await rows());
-  /* a row is pressed in the page itself: a click of the test's would first scroll the list to it */
-  const stands = () => page.evaluate(() => [Math.round(scrollY), document.getElementById('mngQ').value, [...document.querySelectorAll('#mngAll .mng-p')].filter((x) => !x.hidden).length].join());
+  /* a row is pressed in the page itself: a click of the test's would first scroll the list to it. The hour stands still here, and with it the frames of the page are a timer of the
+     test's own, which comes later than the browser's: the place is read two of them later. That a screen has it from its first frame is held by section 13 of e2e_fx, where time runs */
+  const stands = () => page.evaluate(async () => {
+    await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+    return [Math.round(scrollY), document.getElementById('mngQ').value, [...document.querySelectorAll('#mngAll .mng-p')].filter((x) => !x.hidden).length].join();
+  });
   const opens = async (id) => { await page.evaluate((id) => document.querySelector('#mngAll [data-person="' + id + '"] a.mng-nm').click(), id); await page.waitForSelector('#prActs'); return page.evaluate(() => scrollY); };
   await page.evaluate(() => scrollTo(0, 2400)); const left = await stands(), top = await opens('m40');
   await page.goBack(); await page.waitForSelector('#mngAll'); const back = await stands();
@@ -1144,8 +1148,8 @@ const onList = (page) => page.$$eval('#mngAll .mng-p', (l) => l.filter((x) => !x
   const out = () => page.waitForFunction(() => location.hash === '#/courses' && !document.getElementById('mng') && !document.querySelector('.app-load'));
   await page.evaluate(() => { scrollTo(0, 700); window.__slow = 'manage_people'; location.hash = '#/courses'; }); await out();
   await page.goBack(); await page.waitForSelector('#mng .app-load'); await page.goForward(); await out(); await page.goBack(); await page.waitForSelector('#mng .app-load');
-  await page.evaluate(() => { window.__late(); }); await page.waitForSelector('#mngAll'); await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
-  check('and also when it was left before it had come', await stands() === '700,,30', await stands());
+  await page.evaluate(() => { window.__late(); }); await page.waitForSelector('#mngAll'); const late = await stands();
+  check('and also when it was left before it had come', late === '700,,30', late);
   await done('manage, many people');
 }
 console.log('9b. one account');

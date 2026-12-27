@@ -1964,7 +1964,7 @@
           topic(stageHref(c, 'fast', 99), 'סיכום ומבחן תרגול', p.proven ? 'עברת' : last, p.proven, mine && !to && !p.proven) : c.lessons.map(function (L) {
           var l = lessonRec(s, c.id, L.id), f = lessonF(l), on = mine && now === L.id, no = missed(l);
           return topic(stageHref(c, L.id), L.n, no || (on && f > 0 ? leftText(L.min * (1 - f)) : minText(L.min)), l.done, on, no);
-        }).join('') + topic(stageHref(c, 'sum'), 'סיכום ומבחן תרגול', p.proven ? 'עברת' : SP.sys && exsBit(exsOf(sysId(c.id))) || last, p.proven, mine && now === 'sum')) + '</ol>' +
+        }).join('') + topic(stageHref(c, 'sum'), 'סיכום ומבחן תרגול', p.proven ? 'עברת' : SP.sys && exsBit(exsOf(sysId(c.id)), 'המבחן') || last, p.proven, mine && now === 'sum')) + '</ol>' +
         '<div class="acts"><a class="btn" href="' + chHref(s, c) + '">' + (p.proven ? 'לחזור לפרק' : (q ? a.f > 0 : p.started) ? 'להמשיך' : any || c.num > 1 ? 'להתחיל את הפרק' : 'להתחיל') + '</a></div>';
     }
     /* the two ways to learn a course: in full, or its summaries only (quick()). What is picked holds for the whole course */
@@ -3518,17 +3518,26 @@
       return e && (e.in_progress || ((e.state === 'open' || e.state === 'retake') && exsMs(e.closes_at) > Date.now())); })
       .sort(function (a, b) { return !!b.in_progress - !!a.in_progress || exsMs(a.closes_at) - exsMs(b.closes_at); })[0] || null;
   }
-  function exsBit(e) {                           /* two words, for a row */
-    return !e || e.state === 'free' ? '' : exsCan(e) ? 'פתוח עכשיו' : e.last && e.last.score != null ? 'תוצאה ' + pct(e.last.score) : e.state === 'closed' ? 'נסגר' : 'עוד סגור';
+  function exsIn(ms) { return whenOf(ms).replace(/^יום/, 'ביום'); }            /* "ייפתח" is followed by "מחר ב-08:00" or by "ביום רביעי, 30.12, ב-08:00" */
+  function exsSpan(e) {                          /* when it opens and when it closes: on the same day the hour is enough */
+    var a = exsMs(e.opens_at), b = exsMs(e.closes_at);
+    return 'ייפתח ' + exsIn(a) + ' וייסגר ' + (dayOf(a) === dayOf(b) ? 'ב-' + hm(b) : exsIn(b)) + '.';
+  }
+  function exsBit(e, of) {                       /* a few words, for a row; `of` names the exam where the row is about more than it */
+    if (!e || e.state === 'free') return '';
+    var can = exsCan(e), t = exsMs(e.opens_at), d = dayOf(t), now = Date.now();
+    if (!can && e.last && e.last.score != null) return 'תוצאה ' + pct(e.last.score);
+    if (!can && e.state === 'scheduled') return (of || 'ייפתח') + ' ' + (d === dayOf(now) ? 'היום ב-' + hm(t) : d === dayOf(now + DAY) ? 'מחר' : 'ב-' + fmtT(t, { day: 'numeric', month: 'numeric' }));
+    return (of ? of + ' ' : '') + (can ? 'פתוח עכשיו' : e.state === 'closed' ? 'נסגר' : 'עוד סגור');
   }
   function exsText(e) {                          /* one line, with no full stop */
     if (e.in_progress) return 'אפשר להמשיך עד סוף הזמן';
     switch (e.state) {
       case 'locked': return 'ייפתח כשהסגל יפתח אותו למחזור';
-      case 'scheduled': return 'ייפתח ' + whenOf(exsMs(e.opens_at));
+      case 'scheduled': return 'ייפתח ' + exsIn(exsMs(e.opens_at));
       case 'open': return 'פתוח עד ' + whenOf(exsMs(e.closes_at)) + ', עם ניסיון אחד';
       case 'retake': return 'מועד ב, פתוח עד ' + whenOf(exsMs(e.closes_at));
-      case 'retake_scheduled': return 'מועד ב ייפתח ' + whenOf(exsMs(e.opens_at));
+      case 'retake_scheduled': return 'מועד ב ייפתח ' + exsIn(exsMs(e.opens_at));
     }
     return exsBit(e);
   }
@@ -3540,8 +3549,8 @@
   function exsSay(e) {                           /* why it can't be taken now, and until when */
     var last = e.last && e.last.score != null ? 'התוצאה שלך: ' + pct(e.last.score) + (e.best != null && e.best > e.last.score ? ', והטובה ביותר ' + pct(e.best) : '') + (e.last.passed ? '. ' : '. עוברים מ-' + pct(e.pass_mark || 0.7) + '. ') : '';
     if (exsCan(e)) return exsText(e) + '.';
-    return last + ({ locked: 'הסגל פותח כל מבחן למחזור בזמן שנקבע, ואז הוא מופיע כאן.', scheduled: 'ייפתח ' + whenOf(exsMs(e.opens_at)) + ', עד ' + whenOf(exsMs(e.closes_at)) + '. יש בו ניסיון אחד.',
-      retake_scheduled: 'מועד ב ייפתח ' + whenOf(exsMs(e.opens_at)) + ', עד ' + whenOf(exsMs(e.closes_at)) + '.' }[e.state] || (e.last && e.last.passed ? '' : e.last ? 'מועד ב נותן המפקד.' : 'לא נבחנת בו. כדאי לדבר עם המפקד על מועד ב.')).trim();
+    return last + ({ locked: 'הסגל פותח כל מבחן למחזור בזמן שנקבע, ואז הוא מופיע כאן.', scheduled: exsSpan(e) + ' יש בו ניסיון אחד.',
+      retake_scheduled: 'מועד ב ' + exsSpan(e) }[e.state] || (e.last && e.last.passed ? '' : e.last ? 'אפשר לבקש מהמפקד מועד ב.' : 'לא נבחנת בו. אפשר לבקש מהמפקד מועד ב.')).trim();
   }
   /* a chapter whose topics are all done and whose exam can't be taken now: the path goes on to the next chapter meanwhile */
   function waitsExam(s, ch) { return SP.sys && !progress(s, ch).next && !progress(s, ch).proven && exsWaits(exsOf(sysId(ch.id))); }
