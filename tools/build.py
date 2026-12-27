@@ -613,10 +613,11 @@ def build_home(courses: list, cdatas: dict):
 
 def landing_film() -> tuple:
     """The film about the campus (docs/campus-film.md): the button on the first screen, and the player it opens. Both are on
-    the page from the day campus/assets/entry/campus-film.mp4 is in the repository; until then the page says nothing about it."""
+    the page from the day campus/assets/entry/campus-film.mp4 is in the repository; until then the page says nothing about it, and
+    a link stands in its place that goes straight to the screens of the campus."""
     entry = CAMPUS / "assets" / "entry"
     if not (entry / "campus-film.mp4").exists():
-        return "", ""
+        return '<a class="film peek" id="peek" href="#inside"><i></i>מה יש בפנים?</a>', ""
     poster = "campus-film.webp" if (entry / "campus-film.webp").exists() else "open.webp"
     return ('<button class="film" type="button" id="film"><i></i>לסרטון</button>',
             f'<dialog class="theater" id="theater" aria-label="סרטון על הקמפוס"><video controls preload="none" playsinline poster="../assets/entry/{poster}">'
