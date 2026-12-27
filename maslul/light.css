@@ -281,7 +281,7 @@
     .player:not(.slides) .ptop{color-scheme:dark;color:var(--ink)}
     .long .ptop::before{display:none}
     .player:has(.trip,.reel,.done-s) .ptop{position:relative}
-    &:has(.player .trip){--lb:calc(60px + env(safe-area-inset-top,0px) + clamp(104px,min(27svh,90svh - 470px),250px))}
+    &:has(.player .trip){--lb:calc(60px + env(safe-area-inset-top,0px) + var(--strip,clamp(104px,min(27svh,90svh - 470px),250px)))}
     &:has(.rk-talk.on){--lb:calc(84px + env(safe-area-inset-top,0px));--lr:150vw;
       #bg{position:fixed;z-index:19}
       .ptop{position:sticky}

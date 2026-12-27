@@ -2146,7 +2146,7 @@
   }
   function focus(o, body) {
     var key = [o.close, o.title, o.pic || '', o.run ? 'run' : o.fig ? 'fig' : '', o.film ? 'film' : '', o.cls || ''].join('|'), P = APP.firstElementChild;
-    dropLeave();
+    dropLeave(); R.style.removeProperty('--strip');
     document.body.classList.add('in-player');
     LEAVE = function () { document.body.classList.remove('in-player'); };
     if (!P || P.getAttribute('data-f') !== key) {
@@ -2242,6 +2242,7 @@
     var P = APP.querySelector('.player'), M = document.getElementById('main'), A = document.getElementById('ask'), f = document.getElementById('pfoot'), fb = said && A.querySelector('.fb'), b;
     P.classList.remove('long');
     if (!said) {
+      A.style.setProperty('--top', '24px'); spare(P, A);
       A.style.setProperty('--top', '0px');
       A.style.setProperty('--top', Math.max(24, (window.innerHeight - M.offsetTop - A.offsetHeight - f.offsetHeight - (A.querySelector('.q-t') ? 190 : 60)) / 2) + 'px');
     }
@@ -2249,7 +2250,16 @@
     b = fb && fb.getBoundingClientRect();
     if (b && P.classList.contains('long') && b.bottom > window.innerHeight - f.offsetHeight) window.scrollBy({ top: Math.min(b.bottom - window.innerHeight + f.offsetHeight + 8, b.top - 90), behavior: smooth() });
   }
-  window.addEventListener('resize', function () { if (document.getElementById('pfoot')) fits(); });
+  /* On a phone the launcher of the daily practice stands over the question. What the answers have no room for they take from there (--strip), and it stays so
+     for the questions that come after, so that they all begin at the same place. A window of another size is measured anew, and the browser's bars, which come and go, are not */
+  function spare(P, A) {
+    var t = matchMedia('(max-width:760px)').matches && P.querySelector('.trip:empty'), h = parseFloat(getComputedStyle(P).minHeight), over;
+    if (!t || A.querySelector('.fb')) return;
+    if (P._h !== h) { P._h = h; R.style.removeProperty('--strip'); }
+    over = P.offsetHeight - h;
+    if (over > 1) R.style.setProperty('--strip', Math.max(44, Math.floor(t.offsetHeight - over)) + 'px');
+  }
+  window.addEventListener('resize', function () { if (document.getElementById('pfoot')) { fits(); windowFoot(); } });
   /* what closes a run of questions: how it went, and one way on. e: {kind its sound (fx.js: big, done, again, streak), h, p [lines],
      more html under the lines, run (the end of a daily practice: how the launcher stands now), from (how many practices were left before it) and next (what comes after it), go [address, words] the button (press: its words, when it is not a link: [data-go]), or
      [address, words] a second way, note, folds rows that open under it all, html} */
