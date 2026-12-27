@@ -859,6 +859,7 @@ body:has(.hush) :is(#bar,.tabbar){opacity:.35}
 .fold-in .link{justify-self:start}
 /* the questions of an exam that was checked on the server, with what was right and why (#/sys) */
 .done-s .fold{max-width:600px;margin-top:14px}
+.done-s .fold>summary .num{flex:none}      /* "17 צעדים" stays in one line, and the name beside it takes two */
 .ex-rev{list-style:none;margin:0;padding:0}
 .ex-rev li{display:grid;gap:6px;padding:18px 0;border-top:1px solid var(--hair)}
 .ex-rev li:first-child{border-top:0;padding-top:4px}
