@@ -121,9 +121,7 @@ for site in $SITES; do
   check "$host · ה-API של לוח הזמנים מחובר ליומן הקורס" 200 '"connected":true' -- "$site/api/apollo-schedule/?sample=1"
   SHUT=1 check "$host · ה-API של לוח הזמנים סגור למבקר" 401 '"need":"' -- "$site/api/apollo-schedule/"
   # the site is not meant to be found by search engines: the header must stay
-  got="$(ask "$site/account/")"
-  if grep -qi '^x-robots-tag:.*noindex' "$tmp/head"; then passed=$((passed + 1)); echo "  ✓ $host · הכותרת שמרחיקה מנועי חיפוש"
-  else failures+=("$host · הכותרת X-Robots-Tag: noindex חסרה"); echo "  ✗ $host · הכותרת X-Robots-Tag: noindex חסרה"; fi
+  check "$host · הכותרת שמרחיקה מנועי חיפוש" 200 'head:x-robots-tag: noindex' -- "$site/account/"
 done
 
 echo "השער: חומרי הלימוד סגורים למבקר"

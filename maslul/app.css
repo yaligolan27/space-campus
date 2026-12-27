@@ -545,6 +545,11 @@ body.in-player{--foot:0px}
 /* words that are longer than the window: they pass out of sight before they meet the words of the bar, and the button stays in
    view at the foot. The ground of the bar is only on the side of the words */
 .long .ptop::before{content:"";position:absolute;inset:0 0 -10px;z-index:-1;pointer-events:none;background:linear-gradient(var(--bg) 64%,transparent);-webkit-mask-image:linear-gradient(270deg,#000 calc(var(--col) + 30px),transparent calc(var(--col) + 230px));mask-image:linear-gradient(270deg,#000 calc(var(--col) + 30px),transparent calc(var(--col) + 230px))}
+/* so do the rows under an ending and under a place (.plc), once they are opened. On a phone the bar goes up with the page there */
+@media (min-width:761px){
+  body:has(.plc){--col:clamp(390px,44vw,660px)}
+  .player:has(.done-s) .ptop::before,body:has(.plc .folds) header.bar::before{content:"";position:absolute;inset:0 0 -10px;z-index:-1;pointer-events:none;background:linear-gradient(var(--bg) 64%,transparent);-webkit-mask-image:linear-gradient(270deg,#000 calc(var(--col) + 30px),transparent calc(var(--col) + 230px));mask-image:linear-gradient(270deg,#000 calc(var(--col) + 30px),transparent calc(var(--col) + 230px))}
+}
 .long .pfoot{position:sticky;bottom:0;z-index:5;margin-top:auto;padding-block:26px 18px;background:linear-gradient(0deg,var(--bg) 70%,transparent)}
 .long .stage{padding-bottom:0}
 
@@ -736,6 +741,7 @@ body.in-player{--foot:0px}
   .player,.plc,.md{--col:100%}
   .ptop{gap:12px;height:calc(56px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 20px 0 14px}
   .ptop .back span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .player:has(.done-s) .ptop,body:has(.plc .folds) header.bar{position:relative}
   .ptop-m{flex:0 1 auto}
   .ptop:has(.steps:not(:empty)) .back{flex:0 0 clamp(42px,58px - (390px - 100vw)*.5,58px)}
   .ptop-t{font-size:clamp(15px,4.4vw,17px)}
@@ -1052,154 +1058,86 @@ body.in-player{--foot:0px}
 .me-acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 
 /* ---- Riki: learning by teaching (#/sys/riki) ----
-   Riki stands in a round window, like everything of the campus that lives; her three pictures lie one on another. */
-.rk .hello .kick{margin-bottom:4px}
-.rk-av{position:relative;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 34%,#1B2A4A,#070B16 72%);box-shadow:inset 0 0 0 1.5px var(--hair)}
+   Her place, the talk and how it ended are the frames of the daily practice (.plc, .player), and she stands where the Moon stands
+   there. Her three pictures lie one on another, and her mood says which of them is seen. */
+.rk-av{position:relative;aspect-ratio:1}
 .rk-av img{position:absolute;inset:0;width:100%;height:100%;opacity:0}
-.rk-av[data-emotion="curious"] img[data-m="curious"],.rk-av[data-emotion="happy"] img[data-m="happy"],.rk-av[data-emotion="confused"] img[data-m="confused"]{opacity:1}
-.rk-hero{display:flex;gap:26px;align-items:flex-start}
-.rk-hero .rk-av.big{width:200px;flex:none}
-.rk-hero-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}
-.rk-lead{font-size:18px;line-height:1.55;font-weight:600;max-width:62ch}
-.rk-how{margin:0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:rkhow}
-.rk-how li{counter-increment:rkhow;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:baseline;line-height:1.55;color:var(--ink2);font-size:15.5px}
-.rk-how li::before{content:counter(rkhow);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--hair);color:var(--ink);font-weight:600;font-size:14px}
-.rk-how b{color:var(--ink)}
-.rk-status{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:baseline;font-size:15px;line-height:1.55;color:var(--ink2)}
-.rk-status>i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--mut);transform:translateY(-1px)}
-.rk-status>p{flex:1 1 260px;min-width:0}
-.rk-status.on>i{background:var(--ok);box-shadow:0 0 0 4px var(--oks)}
-.rk-status.off>i{background:var(--sun)}
-.rk-status.wait>i{animation:rkpulse 1.2s infinite}
-.rk-status b{color:var(--ink)}
-.rk-status-a{flex:none}
-.rk-next{display:flex;align-items:center;gap:20px;padding:16px 0;border-block:1px solid var(--hair)}
-.rk-next .chip{display:flex;align-items:center;gap:6px;padding:0;background:none;color:var(--ink2);font-weight:500;margin-bottom:2px}
-.rk-next b{display:block;font-size:20px;font-weight:600;line-height:1.3}
-.rk-next small{display:block;font-size:14px;color:var(--ink2);line-height:1.45;margin-top:2px}
-.rk-next .btn{flex:none}
-.rk-list .card-h{flex-wrap:wrap}
-.rk-ch{border-top:1px solid var(--hair)}
-.rk-ch>summary,.rk-ch.off{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 0;cursor:pointer}
-.rk-ch.off{cursor:default;opacity:.65}
-.rk-ch>summary::-webkit-details-marker{display:none}
-.rk-ch-ic{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--hair);color:var(--ink2)}
-.rk-ch-ic .ic{width:20px;height:20px}
-.rk-ch b{display:block;font-size:17px;font-weight:600;line-height:1.3}
-.rk-ch small{font-size:14px;color:var(--ink2)}
-.rk-chev{width:18px;height:18px;color:var(--mut);transform:rotate(90deg);transition:transform .15s}
-.rk-ch[open] .rk-chev{transform:rotate(-90deg)}
-.rk-rows{display:flex;flex-direction:column;padding:0 0 12px;padding-inline-start:48px}
-.rk-row{display:grid;grid-template-columns:40px minmax(0,1fr) 110px 46px auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--hair)}
-.rk-row.later{opacity:.72}
-.rk-n{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:14px;color:var(--ink2)}
-.rk-row.ok .rk-n{background:var(--ink);color:var(--bg)}
-.rk-n .ic{width:18px;height:18px}
-.rk-t{min-width:0}
-.rk-t b{display:block;font-size:16px;font-weight:600;line-height:1.35}
-.rk-t small{display:block;font-size:14px;color:var(--ink2);line-height:1.4}
-.rk-bar{height:4px;border-radius:99px;background:var(--hair);overflow:hidden}
-.rk-bar i{display:block;height:100%;border-radius:inherit;background:var(--ink)}
-.rk-p{font-weight:600;text-align:center;color:var(--ink)}
-.rk-go{display:inline-flex;align-items:center;gap:4px;font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap}
-.rk-go .ic{width:16px;height:16px}
-.rk-foot{font-size:13.5px;line-height:1.6;max-width:90ch}
-/* choose a persona */
-.rk-choose{display:flex;flex-direction:column;gap:14px}
-.rk-choose-h{display:flex;align-items:center;gap:14px}
-.rk-choose-h .rk-av{width:72px;flex:none}
-.rk-choose-h h2{font-size:22px;font-weight:600}
+.rk-av[data-emotion="curious"] [data-m="curious"],.rk-av[data-emotion="happy"] [data-m="happy"],.rk-av[data-emotion="confused"] [data-m="confused"]{opacity:1}
+.trip .rk-av{width:min(74svh,88%)}
+.ptop-f{display:none}
+.rk .lead{padding-bottom:26px}
+.rk .nm{margin-bottom:12px;font-size:20px;color:var(--ink2)}
+.rk .nm+h1{font-size:clamp(30px,3.1vw,46px);line-height:1.16;text-wrap:balance}
+.plc .lead>.rk-note{min-height:3em;margin-top:28px;font-size:16px;color:var(--mut)}
+/* who learns today */
 .rk-pers{display:grid}
-.rk-per{display:grid;grid-template-columns:22px minmax(0,1fr);gap:2px 14px;align-items:center;text-align:start;padding:14px 0;border:0;border-top:1px solid var(--hair);background:none;color:var(--ink)}
-.rk-per b{font-size:17px;font-weight:600}
-.rk-per span{grid-column:2;font-size:15px;color:var(--ink2);line-height:1.5}
-.rk-per::before{content:"";width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink2)}
-.rk-per[aria-checked="true"]::before{box-shadow:inset 0 0 0 1.5px var(--ink),inset 0 0 0 5px var(--bg);background:var(--ink)}
-.rk-note{font-size:15.5px;color:var(--ink2);line-height:1.6;max-width:72ch}
-.rk-privacy{font-size:13.5px;color:var(--mut);line-height:1.6;max-width:80ch}
-.rk-acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-/* the teaching stage */
-.rk-th h1{font-size:26px}
-.rk-stage{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}
-.rk-side{display:flex;flex-direction:column;gap:12px;position:sticky;top:84px}
-.rk-nb{padding:12px 0;border-block:1px solid var(--hair);font-size:15px}
-.rk-nb>summary{list-style:none;cursor:pointer;font-weight:600;color:var(--ink)}
-.rk-nb>summary::-webkit-details-marker{display:none}
-.rk-nb ol{margin:6px 0 0;padding-inline-start:18px;display:grid;gap:4px;line-height:1.55}
-.rk-nb .faint{color:var(--ink2);list-style:none;margin-inline-start:-18px}
-.rk-nb-note{margin-top:8px;font-size:14px;color:var(--ink2)}
-.rk-main{display:flex;flex-direction:column;gap:12px;min-width:0}
-.rk-chat{display:flex;flex-direction:column;gap:12px;min-height:240px;padding:4px 0}
-.rk-bub{max-width:86%;padding:11px 15px;border-radius:18px;font-size:16px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
-.rk-bub.n{align-self:flex-start;background:var(--sf2);color:var(--ink);border-end-start-radius:6px}
-.rk-bub.me{align-self:flex-end;background:var(--pris);color:var(--ink);border-end-end-radius:6px}
-.rk-bub.err{color:var(--ink2);font-size:15px;background:none;padding-inline:0}
-.rk-err-a{display:flex;flex-wrap:wrap;gap:8px}
-.rk-thinking{display:inline-flex;gap:5px;align-items:center;color:var(--mut);font-size:14.5px}
-.rk-thinking i{width:6px;height:6px;border-radius:50%;background:var(--ink2);animation:rkpulse 1.2s infinite}
-.rk-thinking i:nth-child(2){animation-delay:.2s}
-.rk-thinking i:nth-child(3){animation-delay:.4s}
-@keyframes rkpulse{50%{opacity:.25;transform:scale(.7)}}
-.rk-form{display:flex;flex-direction:column;gap:8px}
-.rk-form textarea{width:100%;resize:vertical;min-height:88px;background:var(--sf);color:var(--ink);border:1px solid var(--line2);border-radius:16px;padding:10px 14px;font:inherit;font-size:16px;line-height:1.55}
-.rk-form textarea:focus{border-color:var(--ink);outline:none}
-.rk-form-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.rk-mic{display:inline-flex;gap:8px;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line2);font-size:15px;font-weight:600}
-.rk-mic-dot{width:10px;height:10px;border-radius:50%;background:var(--coral)}
-.rk-mic[aria-pressed="true"]{border-color:var(--coral)}
-.rk-mic[aria-pressed="true"] .rk-mic-dot{animation:rkpulse 1s infinite}
-.rk-finish{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.rk-hint{color:var(--mut);font-size:14px}
-/* the report */
-.rk-top{display:flex;flex-wrap:wrap;gap:20px 26px;align-items:center}
-.rk-gauge{display:flex;gap:16px;align-items:center}
-.rk-ring{--p:0;width:112px;height:112px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,var(--bg) 92%,transparent 93% 100%),conic-gradient(var(--ink) calc(var(--p) * 1%),var(--hair) 0)}
-.rk-ring b{font-size:28px;font-weight:600}
-.rk-g b{display:block;font-size:17px;font-weight:600}
-.rk-d{display:block;color:var(--mut);font-size:14px;margin-top:2px}
-.rk-d.up{color:var(--oki)}
-.rk-verdict{flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:4px}
-.rk-verdict h2{font-size:24px;font-weight:600}
-.rk-its{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.rk-it{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--hair)}
-.rk-it>i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:600;box-shadow:inset 0 0 0 1.5px var(--ink2);color:var(--ink2)}
-.rk-it.ok>i{background:var(--ink);color:var(--bg);box-shadow:none}
-.rk-it>div{display:flex;flex-direction:column;gap:6px;min-width:0;line-height:1.55;font-size:15px}
-.rk-it q{display:block;color:var(--ink2);quotes:"״" "״";padding-inline-start:12px;border-inline-start:1px solid var(--ink2)}
-.rk-fix{color:var(--ink2)}
-.rk-fix a,.rk-back-to a{color:var(--prii);font-weight:700}
-.rk-back-to ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.rk-back-to a{display:inline-flex;align-items:center;gap:8px;min-height:36px}
-.rk-back-to .ic{width:18px;height:18px}
-.rk-words{display:flex;flex-direction:column;gap:6px;line-height:1.6}
-.rk-mk{display:flex;gap:6px;flex-wrap:wrap}
-.rk-mk button,.rk-show{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line2);background:none;font-weight:600;font-size:15px;align-self:flex-start}
-.rk-mk button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
-.rk-fail{display:flex;flex-direction:column;gap:10px}
-@media (prefers-reduced-motion:reduce){.rk-status.wait>i,.rk-thinking i,.rk-mic-dot{animation:none!important;transition:none!important}}
-@media (max-width:1100px){
-  .rk-row{grid-template-columns:40px minmax(0,1fr) 80px 46px}
-  .rk-go{display:none}
-}
+.rk-pers button{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:center;gap:0 14px;min-height:62px;padding:9px 0;border:0;border-top:1px solid var(--hair);background:none;text-align:start;color:var(--ink2)}
+.rk-pers button:first-child{border-top:0}
+.rk-pers .m{grid-row:1/3;display:grid}
+.rk-pers .m .ic{width:20px;height:20px;color:var(--ink);opacity:0}
+.rk-pers [aria-checked="true"] .m .ic{opacity:1}
+.rk-pers b{font-size:18px;font-weight:500;line-height:1.35;color:var(--ink)}
+.rk-pers small{grid-column:2;font-size:16px;line-height:1.4;color:var(--mut)}
+/* the talk: it grows from the line one writes in, and passes under the bar. Her words stand on the page, those of the learner on a ground of their own */
+.rk-log{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:20px;padding-top:28px}
+.rk-talk .stage{overflow-y:clip}      /* lines on their way up do not make the page longer */
+.rk-l{max-width:100%;font-size:21px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere;text-wrap:pretty}
+.rk-l.her:has(~.rk-l.her:not(.wait,.err)){color:var(--ink2)}
+.rk-l.me{align-self:flex-end;max-width:88%;padding:10px 20px 11px;border-radius:24px;border-end-end-radius:8px;background:color-mix(in srgb,var(--ink) 13%,transparent);font-size:19px;color:var(--ink)}
+.rk-nt{display:flex;gap:10px;margin-top:8px;font-size:16px;line-height:1.45;color:var(--mut)}
+.rk-nt .ic{flex:none;width:18px;height:18px;margin-top:3px}
+.rk-l.wait,.rk-dots{display:flex;align-items:center;gap:7px;height:1.5em}
+.rk-l.wait i,.rk-dots i{width:8px;height:8px;border-radius:50%;background:var(--ink2)}
+.rk-l.err{color:var(--ink2)}
+.rk-l.err .acts{margin-top:14px}
+.rk-fin:not(:empty){padding-top:22px}
+.rk-say{position:sticky;bottom:0;z-index:5;padding-block:24px 14px;background:linear-gradient(0deg,var(--bg) 76%,transparent)}
+.rk-box{display:flex;align-items:flex-end;gap:4px;padding:6px;padding-inline-start:24px;border:1.5px solid var(--line2);border-radius:34px;background:color-mix(in srgb,var(--ink) 8%,var(--bg))}
+.rk-box:focus-within{border-color:var(--ink)}
+.rk-box textarea{flex:1;min-width:0;max-height:34svh;padding:12px 0 11px;border:0;background:none;font:inherit;font-size:19px;line-height:1.45;color:var(--ink);resize:none;scrollbar-width:thin}
+.rk-box textarea:focus{outline:none}
+.rk-box textarea::placeholder{color:var(--mut);opacity:1}
+.rk-box .btn{flex:none;min-height:50px;padding-inline:26px}
+.rk-box .btn .ic{display:none;width:24px;height:24px}
+.rk-mic{flex:none;display:grid;place-items:center;width:50px;height:50px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink2)}
+.rk-mic .ic{width:24px;height:24px}
+.rk-mic[aria-pressed="true"]{background:var(--coral);color:var(--on-coral)}
+.rk-tip{min-height:1.45em;margin-top:9px;padding-inline-start:25px;font-size:15px;line-height:1.45;color:var(--mut)}
+@media (hover:hover){.rk-pers button:hover b{color:var(--ink2)}.rk-mic:not([aria-pressed="true"]):hover{color:var(--ink)}}
+/* how it ended: what the judge says, in three sentences */
+.rk-words{display:grid;gap:8px;max-width:34em;margin-top:22px;font-size:18px;line-height:1.5;color:var(--ink2)}
+.rk-words b{font-weight:500;color:var(--ink)}
+.rk-talk .done-s h1{font-size:clamp(35px,3.3vw,50px)}      /* in one line, so that the rows under it are seen in a low window too */
+.rk-talk .done-s .acts+.note{margin-top:20px}
+.rk-talk .done-s .acts~.fold{margin-top:24px}
+.rk-talk .done-s .fold+.fold{margin-top:0}
 @media (max-width:760px){
-  .rk-hero{flex-direction:column;align-items:stretch;gap:14px}
-  .rk-hero .rk-av.big{width:120px;align-self:center}
-  .rk-next{flex-direction:column;align-items:stretch}
-  .rk-next .btn{width:100%}
-  .rk-row{grid-template-columns:36px minmax(0,1fr) 44px;row-gap:6px}
-  .rk-rows{padding-inline-start:0}
-  .rk-row .rk-bar{grid-column:2/4;grid-row:2}
-  .rk-acts .btn{flex:1 1 auto}
-  .rk-stage{grid-template-columns:1fr;gap:12px}
-  .rk-side{position:static;flex-direction:row;align-items:flex-start}
-  .rk-side .rk-av{width:84px;flex:none}
-  .rk-nb{flex:1;min-width:0}
-  .rk-bub{max-width:94%}
-  .rk-chat{min-height:180px;padding:12px}
-  .rk-form{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:3;background:var(--bg);padding:8px 0 4px;margin:0 -2px}
-  .rk-form textarea{min-height:60px}
-  .rk-ring{width:96px;height:96px}
-  .rk-th h1{font-size:22px}
+  .rk .nm{margin-bottom:6px;font-size:16px}
+  .rk .nm+h1{font-size:28px}
+  .plc .lead>.rk-note{margin-top:20px;font-size:15px}
+  .trip .rk-av{width:auto;height:100%}
+  /* from the first explanation on, and in the self-check, the phone belongs to the words: she stands small in the bar. While the bar
+     counts there is no room in it for the name of the topic, which stands on her place */
+  .rk-talk.on .trip{display:none}
+  .rk-talk.on .ptop-f{display:block;flex:none;width:42px;margin-inline:-8px -2px}
+  .rk-talk .steps:not(:empty){margin-top:0}
+  .rk-talk .ptop-m:has(.steps:not(:empty)) .ptop-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .rk-talk .stage:has(.rk-say){padding-bottom:0}
+  .rk-log{gap:16px}
+  .rk-talk:not(.on) .rk-log{justify-content:flex-start}      /* the first words stand under her face */
+  .rk-l{font-size:18px}
+  .rk-l.me{padding:9px 16px 10px;font-size:17.5px}
+  .rk-nt{font-size:15px}
+  .rk-fin .btn{width:100%}
+  .rk-say{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+  .rk-box{padding:4px;padding-inline-start:18px;border-radius:28px}
+  .rk-box textarea{padding:11px 0 10px;font-size:18px}
+  .rk-box .btn{width:46px;min-width:0;min-height:46px;padding:0}
+  .rk-box .btn .ic{display:block}
+  .rk-box .btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .rk-mic{width:44px;height:46px}
+  .rk-tip{margin-top:7px;padding-inline-start:19px;font-size:14px}
+  .rk-words{font-size:17px}
 }
 
 .rv-dim{font-size:16px;line-height:1.55;color:var(--mut)}
@@ -1344,7 +1282,7 @@ p.mp-c,.mp-c:is([aria-pressed="true"],[aria-expanded]){color:var(--ink)}
 .mp-more .btn{justify-self:start}
 .me-tp>.fold-in{gap:0;padding-bottom:14px}
 .me-tp .fold{scroll-margin:calc(var(--barh) + 8px) 0 calc(var(--foot) + 16px)}
-.me-tp .fold>summary{min-height:52px;font-size:17px;color:var(--ink)}
+.me-tp .fold>summary{min-height:52px;padding-block:8px;font-size:17px;color:var(--ink)}      /* the name of a chapter may take two lines */
 .me-tp .fold:first-child>summary{border-top:0}
 .me-tp .fold>summary .num{flex:none;font-size:15px}
 .fold-in .tps{display:block;max-width:none;margin:0;padding:0}
@@ -1671,7 +1609,7 @@ a.mng-c{display:flex;align-items:center;gap:16px 22px}
     --gl-rim:inset 0 .75px .5px rgba(255,255,255,.34),inset 0 -.75px .5px rgba(255,255,255,.24),inset 0 0 0 .5px rgba(255,255,255,.13);--gl-sh:0 6px 20px rgba(0,0,0,.3);
     --gl-lens:rgba(255,255,255,.12);--gl-lens-sh:inset 0 0 0 .5px rgba(255,255,255,.07);--gl-lift:rgba(255,255,255,.1);--gl-lift-rim:inset 0 1px .5px rgba(255,255,255,.5),inset 0 -1px .5px rgba(255,255,255,.4),inset 0 0 0 .5px rgba(255,255,255,.2)}
   html.iphone{--foot:calc(var(--tb-t) + 14px)}
-  html.iphone .sc-pop,html.iphone .sc-pop.mid,html.iphone .rk-form{bottom:calc(var(--tb-t) + 8px)}
+  html.iphone .sc-pop,html.iphone .sc-pop.mid{bottom:calc(var(--tb-t) + 8px)}
   html.iphone .toast{bottom:calc(var(--tb-t) + 16px)}
   html.iphone .tabbar{bottom:var(--tb-b);inset-inline:21px;max-width:460px;margin-inline:auto;height:62px;padding:4px 7px;gap:0;background:none;border:0;border-radius:31px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
   html.iphone .tabbar::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--gl-in),var(--gl);-webkit-backdrop-filter:blur(9px) saturate(180%);backdrop-filter:blur(9px) saturate(180%);box-shadow:var(--gl-rim),var(--gl-sh)}

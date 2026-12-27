@@ -56,14 +56,23 @@
 @keyframes fx-fly{from{transform:translate(var(--x),var(--y)) scale(var(--s))}}
 
 /* the next step of a lesson, the next question: it comes from the side the reading goes to (left), and back from the other */
-.fx-on .rk-av img{transition:opacity var(--t-move) var(--ease-out)}      /* Riki's mood on her own screens */
 .fx-on .fx-next{animation:fx-side var(--t-move) var(--ease-out);--fx-x:-14px}
 .fx-on .fx-prev{animation:fx-side var(--t-move) var(--ease-out);--fx-x:14px}
 @keyframes fx-side{from{opacity:0;transform:translateX(var(--fx-x))}}
 
+/* a talk with Riki: her mood, a line that was just said, and the dots while she thinks */
+.fx-on .rk-av img{transition:opacity var(--t-move) var(--ease-out)}
+.fx-on .rk-l.new{animation:fx-rise var(--t-move) var(--ease-out)}
+.fx-on .rk-log.up{animation:fx-room var(--t-move) var(--ease-out)}      /* the lines that stood there make room for the next (moves() in app.js) */
+@keyframes fx-room{from{transform:translateY(var(--up))}}
+.fx-on :is(.rk-l.wait,.rk-dots) i{animation:fx-think 1.2s infinite}
+.fx-on :is(.rk-l.wait,.rk-dots) i:nth-of-type(2){animation-delay:.2s}
+.fx-on :is(.rk-l.wait,.rk-dots) i:nth-of-type(3){animation-delay:.4s}
+@keyframes fx-think{50%{opacity:.25}}
+
 /* a press: the surface answers the finger */
 .fx-on :is(.btn,.opt,.nav-i,.tab,.iconbtn,.fx-btn,.av,.tile,.crs,.day){transition:transform var(--t-press) var(--ease-out),background-color var(--t-press),color var(--t-press)}
-.fx-on :is(.btn,.nav-i,.iconbtn,.fx-btn,.av):active:not([disabled]),html:not(.iphone).fx-on .tab:active{transform:scale(.97)}
+.fx-on :is(.btn,.nav-i,.iconbtn,.fx-btn,.av,.rk-mic):active:not([disabled]),html:not(.iphone).fx-on .tab:active{transform:scale(.97)}
 .fx-on :is(.opt,.tile,.crs,.day):active:not([disabled]){transform:scale(.985)}
 
 /* the photograph behind the screen turns into the next one. When a round window was pressed, its photograph opens out of it: the

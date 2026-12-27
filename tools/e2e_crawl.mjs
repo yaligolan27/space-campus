@@ -28,7 +28,7 @@ import { createRequire } from 'node:module';
 import { readFile, stat, mkdir } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FAINT } from './faint.mjs';
+import { FAINT, UNDER } from './faint.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -70,6 +70,11 @@ const WIDTHS = QUICK ? [1280, 390] : [1440, 900, 390];
 /* a sample of the many alike screens: the screens of chapter 1 of Apollo and of every chapter of the other courses (its opening,
    its first topic with the first step of it, its summary), and the first exam, media and Riki talk of a chapter, stand for the others */
 const SAMPLE = /lesson\/ap(0[2-9]|1\d)\/|lesson\/[a-z]+\d\d\/L([2-9]|\d\d)|\/s([2-9]|\d\d)$|riki\/apollo-\d\d\/t([2-9]|\d\d)|exam\/ap(0[2-9]|1\d)|media\/ap(0[2-9]|1\d)|practice\/ch\/apollo-(0[2-9]|1\d)/;
+/* a talk with Riki has an address only once it began: this one is kept in the tab, after three explanations, so its screen is walked too */
+const TALK = JSON.stringify({ uid: '', t: { 'apollo-01/t1': { mode: 'ai', pid: 'new', asked: [], step: 4, mood: 'happy', draft: '', at: 1, log: [
+  { who: 'riki', text: 'היי, אני ריקי. בחלל אין כוח כבידה, נכון?' }, { who: 'me', text: 'דווקא יש, ובגובה 400 ק"מ הוא כמעט כמו כאן.' },
+  { who: 'riki', text: 'אז למה הלוויין לא נופל?', note: 'בגובה התחנה הכוח חלש רק במעט.' }, { who: 'me', text: 'הוא נופל, אבל זז הצידה מהר.' }, { who: 'riki', text: 'רשמתי.', note: 'הוא נופל סביב כדור הארץ.' },
+  { who: 'me', text: 'ולכן נראה שהוא מרחף.' }, { who: 'riki', text: 'הבנתי.' }] } } });
 /* where a link may lead outside the app */
 const ALLOWED_OUT = /^\/(account\/(index\.html)?|welcome\/|privacy\/|terms\/|admin\/media\.html|)$/;
 const OLD = /^\/(apollo|apollo-system|admin|old|hub)(\/|$)/;
@@ -82,13 +87,14 @@ const navLists = {};                     // role@width@space -> the navigation's
 async function walk(role, note, width) {
   const phone = width <= 760, who = role + '@' + width;
   const ctx = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce' });
-  await ctx.addInitScript(([n, key, look]) => {
+  await ctx.addInitScript(([n, key, look, talk]) => {
     try {
       if (sessionStorage.getItem('e2e-seeded')) return; sessionStorage.setItem('e2e-seeded', '1');
       localStorage.setItem('campus-acct', JSON.stringify(n)); localStorage.setItem(key, JSON.stringify({ user: { email: 'someone@example.com' } }));
       if (look) localStorage.setItem('campus:look', look);
+      sessionStorage.setItem('apollo:talk', talk);
     } catch (e) { /* about:blank */ }
-  }, [note, TOKEN_KEY, LOOK]);
+  }, [note, TOKEN_KEY, LOOK, TALK]);
   await ctx.route('**/admin/vendor/supabase.js', (r) => r.abort());
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   const page = await ctx.newPage();
@@ -179,6 +185,8 @@ async function walk(role, note, width) {
       }
     }
     if (SHOTS && n <= 3) await page.screenshot({ path: join(SHOTS, `${role}-${width}-${n}.png`) });
+    const under = await page.evaluate(UNDER);
+    check(at + ': words that scroll pass under the bar, not over its words', !under.length, under.slice(0, 3).join(' | '));
   }
   check(who + ': walked the site (' + n + ' screens)', n >= (note.c || note.a ? 30 : 5), String(n));
   console.log(`  ${who}: ${n} screens`);

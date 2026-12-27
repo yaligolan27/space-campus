@@ -344,6 +344,7 @@
     var k, l;
     if (n.matches('.fb')) fbs.push(n);
     else if (n.matches('[data-end], .les-score')) ics.push(n);
+    else if (n.matches('.rk-l.me.new') && fresh(3000)) open++;      /* what was explained to Riki is an answer too: how it ended has a sound */
     if (!n.firstElementChild) return;
     l = n.querySelectorAll('.fb'); for (k = 0; k < l.length; k++) fbs.push(l[k]);
     l = n.querySelectorAll('[data-end], .les-score'); for (k = 0; k < l.length; k++) ics.push(l[k]);

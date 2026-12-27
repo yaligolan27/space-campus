@@ -60,7 +60,7 @@ import { createRequire } from 'node:module';
 import { readFile, readdir, stat, mkdir } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FAINT } from './faint.mjs';
+import { FAINT, UNDER } from './faint.mjs';
 import * as LS from './lesson_steps.mjs';                                      /* how a check walks the screen of a lesson */
 
 const require = createRequire(import.meta.url);
@@ -193,6 +193,13 @@ async function open(path, { width = 1440, height = 0, scheme = 'dark', note = /#
   return { ctx, page, errors, outside, asked };
 }
 const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+/* every row of the screen opened and scrolled, in a low window and on a phone: the words pass under the bar, not over its words */
+async function under(page) {
+  const was = page.viewportSize(), out = [];
+  for (const [width, height] of [[1295, 600], [390, 844]]) { await page.setViewportSize({ width, height }); await page.waitForTimeout(150); out.push(...(await page.evaluate(UNDER)).map((x) => width + ': ' + x)); }
+  await page.setViewportSize(was);
+  return out;
+}
 const text = (page, sel) => page.locator(sel).first().innerText().then((t) => t.replace(/\u2060/g, '').replace(/\u00a0/g, ' '), () => '');      /* without the signs that hold two words on one line */
 const href = (page, sel) => page.locator(sel).first().getAttribute('href').catch(() => null);
 const record = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('etz7-state:solo') || 'null'));
@@ -1695,6 +1702,7 @@ if (on('6', 'the practice exam')) {
   }
   check('in a low window and on a small phone the result is seen whole, with its button, and the name of the exam is not cut', seen0.every(([room, cut]) => room >= 0 && cut <= 0), J(seen0));
   await p.setViewportSize(was0);
+  const un0 = await under(p); check('the end of the exam: its words pass under the bar, not over its words', !un0.length, un0.slice(0, 3).join(' | '));
   let t = (await tpc()).test;
   check('a pass before stays a pass; the last result is kept', t.pass === true && t.score === half && t.of === pool.length, JSON.stringify(t));
   const missedQ = (await tpc()).miss, back1 = pk.cards.filter((c) => !c.need && pool.some((q) => missedQ.includes(q.id) && q.sec === c.sec)).map((c) => c.id), rc = await record(p);
@@ -1845,6 +1853,8 @@ if (on('7', 'the daily practice')) {
   const v = await open('/maslul/#/practice', { store: { 'etz7-state:solo': partway({ extra: other }) } });
   const p = v.page;
   const n = 12;
+  const un = await under(p); check('the rows of the practice, opened: the words pass under the bar, not over its words', !un.length, un.slice(0, 3).join(' | '));
+  await p.evaluate(() => { document.querySelectorAll('main details').forEach((d) => { d.open = false; }); window.scrollTo(0, 0); });
   check('questions wait: how many, the days in a row, the week, and one button', norm(await text(p, '#main h1')) === n + ' שאלות מחכות להיום' && /רצף של 3 ימים/.test(await text(p, '#main')) && await p.locator('#main .week').count() === 1 && await p.locator('#main .btn').count() === 1 && await href(p, '#main .btn') === '#/practice/go', await text(p, '#main'));
   await p.click('#main .btn');
   await p.waitForSelector('.q-t', { timeout: 10000 }).catch(() => {});
@@ -3230,10 +3240,11 @@ if (on('10d', 'the progress in the in-person course')) {
   await m.ctx.close();
 }
 
-/* ---------- 10e. Riki in the in-person system (#/sys/riki) ---------- */
+/* ---------- 10e. Riki in the in-person system (#/sys/riki) ----------
+   Three screens: her place (a mistake of hers, and one button), the talk (…/go) and how it ended. */
 if (on('10e', 'Riki')) {
   const J = JSON.stringify;
-  const RC1 = RKD.chapters[0], TP = RC1.topics[1];                       /* apollo-01 / t2 */
+  const RC1 = RKD.chapters[0], TP = RC1.topics[1], PS = RKD.personas;    /* apollo-01 / t2 */
   const ALL = RKD.chapters.reduce((a, c) => a + c.topics.length, 0);
   /* chapter 1 passed; lessons 2.1 and 2.2 passed; Riki taught lesson 1.1 (proven, 90) and checked 1.2 alone (60) */
   const rkStore = (more = {}) => Object.assign({
@@ -3241,10 +3252,10 @@ if (on('10e', 'Riki')) {
     'campus:apollo-01:quiz:t1': '1', 'campus:apollo-01:quiz:t2': '0.875', 'campus:apollo-02:quiz:t1': '0.75', 'campus:apollo-02:quiz:t2': '0.8',
     'campus:course:apollo:riki': J({ v: 1, topics: { 'apollo-01/t1': { best: 0.9, n: 2, proven: '2026-12-10T08:00:00Z', last: { t: '2026-12-10T08:00:00Z', persona: 'new', mode: 'ai', score: 0.9 } }, 'apollo-01/t2': { self: 0.6, n: 1, last: { t: '2026-12-12T08:00:00Z', persona: 'manager', mode: 'self', score: 0.6 } } } })
   }, more);
-  /* the service of Riki, answered here: status, turn, judge; every call is kept */
+  /* the service of Riki, answered here: status, turn, judge; every call is kept. o.judgeFail: how many times the judge does not answer first; o.weak: she did not understand */
   function service(o = {}) {
     const calls = [];
-    let n = 0;
+    let n = 0, down = o.judgeFail || 0;
     const handler = async (route) => {
       const q = route.request();
       const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, authorization', 'access-control-allow-methods': 'POST, OPTIONS' };
@@ -3254,135 +3265,174 @@ if (on('10e', 'Riki')) {
       let status = 200, j;
       if (b.action === 'status') j = o.status || { ready: true, model: 'm' };
       else if (b.action === 'turn') { if (o.turnFail) { status = 429; j = { error: o.turnFail }; } else { j = { say: 'רשמתי. ואם אין כוח בכלל? ' + (++n), note: 'הערה ' + n, emotion: 'happy' }; } }
+      else if (b.action === 'judge' && down-- > 0) { status = 502; j = { error: 'upstream' }; }
       else if (b.action === 'judge') {
-        const ids = TP.personas[b.persona] || [], hs = ids.map((id) => TP.holes.find((h) => h.id === id));
-        j = { score: 0.8, pass: true, worked: 'הדוגמה עבדה.', missing: 'חסר הכיוון.', next: 'ללמד שוב.',
+        const T0 = RKD.chapters.find((c) => c.id === b.chapter).topics.find((x) => x.id === b.topic), hs = holesOf(T0, b.persona);
+        j = { score: o.weak ? 0.4 : 0.8, pass: !o.weak, worked: 'הדוגמה עבדה.', missing: 'חסר הכיוון.', next: 'ללמד שוב.',
           holes: hs.map((h, i) => ({ id: h.id, belief: h.belief, fix: h.fix, anchor: h.anchor, closed: i > 0, quote: i > 0 ? 'ציטוט ' + i : '' })),
-          quiz: TP.quiz.map((x, i) => ({ id: x.id, q: x.q, a: x.a, anchor: x.anchor, ok: i > 0, riki: i > 0 ? 'מהמחברת' : '' })) };
+          quiz: T0.quiz.map((x, i) => ({ id: x.id, q: x.q, a: x.a, anchor: x.anchor, ok: i > 0, riki: i > 0 ? 'מהמחברת' : '' })) };
       }
-      if (j && j.error && !o.turnFail) status = 401;
+      if (j && j.error && status === 200) status = 401;
       await route.fulfill({ status, contentType: 'application/json', headers: cors, body: J(j || { error: 'bad' }) });
     };
     return { calls, handler };
   }
+  const holesOf = (tp, pid) => tp.personas[pid].map((id) => tp.holes.find((h) => h.id === id));
+  const asks = (h) => norm(h.belief.replace(/\.$/, '') + ', נכון?');       /* a mistake, as she says it */
   async function rk(path, o = {}) {
     const svc = o.svc || service(o);
-    const v = await open(path, { note: o.note || COHORT, width: o.width, scheme: o.scheme, store: Object.assign({ 'etz7-state:solo': partway() }, o.store || rkStore()), session: o.session || {}, riki: svc.handler });
-    await v.page.waitForSelector('.rk-hero, .rk-choose, .empty', { timeout: 10000 }).catch(() => {});
-    await v.page.waitForTimeout(200);
+    const v = await open(path, { note: o.note || COHORT, width: o.width, scheme: o.scheme, motion: o.motion, store: Object.assign({ 'etz7-state:solo': partway() }, o.store || rkStore()), session: o.session || {}, riki: svc.handler });
+    await v.page.waitForSelector('.plc.rk .lead h1', { timeout: 10000 }).catch(() => {});
+    if (o.asked !== false) for (let i = 0; i < 40 && !svc.calls.some((c) => c.b.action === 'status'); i++) await v.page.waitForTimeout(50);      /* she was asked whether she can answer today */
+    await v.page.waitForTimeout(150);
     return Object.assign(v, { svc });
   }
   const riki = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('campus:course:apollo:riki') || 'null'));
+  const kept = (page) => page.evaluate(() => JSON.parse(sessionStorage.getItem('apollo:talk') || 'null'));
+  const place = (page) => page.waitForSelector('.plc.rk .lead h1', { timeout: 6000 }).catch(() => {});
+  const begin = async (page) => { await page.click('.plc.rk [data-rk="go"]'); await page.waitForSelector('.rk-l.her', { timeout: 5000 }).catch(() => {}); };
+  const HER = '.rk-l.her:not(.wait,.err)';
+  async function tell(page, words, key) {
+    const n = await page.locator(HER).count();
+    await page.fill('#rk-in', words);
+    if (key) await page.press('#rk-in', key); else await page.click('[data-rk-send]');
+    await page.waitForFunction(([q, k]) => document.querySelectorAll(q).length > k, [HER, n], { timeout: 5000 }).catch(() => {});
+  }
+  const ended = (page, h) => page.waitForFunction((t) => { const e = document.querySelector('.done-s h1'); return e && e.textContent.replace(/\u00a0/g, ' ').includes(t); }, h, { timeout: 6000 }).catch(() => {});
 
   const sh = await open('/maslul/#/sys', { note: COHORT, store: rkStore() });
   await sh.page.click('#bar [data-who]');
   check('Riki: the menu of the letter opens it', await sh.page.locator('#whoMenu a.menu-i[href="#/sys/riki"]').count() === 1);
   await sh.ctx.close();
+  check('Riki: no text of hers carries raw code', !/<\/?[a-z]/i.test(J(RKD.chapters)), (J(RKD.chapters).match(/.{0,40}<\/?[a-z].{0,40}/i) || [''])[0]);
 
-  /* the home of Riki */
-  const h = await rk('/maslul/#/sys/riki');
-  const hp = h.page;
-  await hp.waitForSelector('.rk-status.on', { timeout: 5000 }).catch(() => {});
-  check('Riki home: connected, after asking the service', /ריקי מחוברת/.test(await text(hp, '.rk-status')) && h.svc.calls.some((c) => c.b.action === 'status'));
-  const face = await hp.evaluate(() => [...document.querySelectorAll('.rk-hero .rk-av img')].filter((i) => getComputedStyle(i).opacity === '1').map((i) => [i.dataset.m, i.complete && i.naturalWidth > 0]));
-  check('Riki home: her picture stands there, one of the three', J(face) === J([['curious', true]]), J(face));
+  /* her place */
+  const h = await rk('/maslul/#/sys/riki'), hp = h.page, T22 = RKD.chapters[1].topics[1];
+  check('Riki: she says a mistake of the last topic that was passed and never taught (2.2), and one button answers it', norm(await text(hp, '.plc.rk .lead h1')) === '״' + asks(holesOf(T22, PS[0].id)[0]) + '״'
+    && norm(await text(hp, '.plc.rk .lead')).includes(norm(T22.title)) && await href(hp, '.plc.rk .acts .btn') === '#/sys/riki/apollo-02/t2/go' && await hp.locator('.plc.rk .lead .btn').count() === 1, await text(hp, '.plc.rk .lead'));
+  const face = await hp.evaluate(() => [...document.querySelectorAll('.plc.rk .trip .rk-av img')].filter((i) => getComputedStyle(i).opacity === '1').map((i) => [i.dataset.m, i.complete && i.naturalWidth > 0]));
+  check('Riki: her picture stands there, one of the three', J(face) === J([['curious', true]]), J(face));
   const st0 = h.svc.calls.find((c) => c.b.action === 'status');
-  check('Riki home: the call carries the sign-in token, the course and this device', st0 && st0.auth === 'Bearer test' && st0.b.course === 'apollo' && /^[0-9a-f]{24}$/.test(st0.b.device || ''), J(st0));
-  check('Riki home: the next one to teach: the last lesson passed and never taught (2.2)', await href(hp, '.rk-next .btn') === '#/sys/riki/apollo-02/t2' && /עברת את הנושא, ועוד לא לימדת/.test(await text(hp, '.rk-next')), await text(hp, '.rk-next'));
-  check('Riki home: its chapter is the one open, with all its lessons', await hp.locator('details.rk-ch[open]').count() === 1 && await hp.locator('details.rk-ch[data-ch="apollo-02"][open] .rk-row').count() === RKD.chapters[1].topics.length);
-  check('Riki home: what was taught, of all the lessons', norm(await text(hp, '.rk-list .card-h small')) === 'לימדת את ריקי 1 מתוך ' + ALL + ' נושאים, ממוצע 90%', await text(hp, '.rk-list .card-h small'));
-  await hp.click('details.rk-ch[data-ch="apollo-01"] > summary');
-  const r1 = hp.locator('details.rk-ch[data-ch="apollo-01"] .rk-row');
-  check('Riki home: a lesson proven, and one checked alone', /ok/.test(await r1.nth(0).getAttribute('class')) && /90%/.test(await r1.nth(0).innerText()) && /הוכח/.test(await r1.nth(0).innerText()) && /60%/.test(await r1.nth(1).innerText()) && /הערכה עצמית/.test(await r1.nth(1).innerText()));
-  check('Riki home: lessons not passed yet are marked so, and still open', /later/.test(await hp.locator('details.rk-ch[data-ch="apollo-02"] .rk-row').nth(2).getAttribute('class')) && await hp.locator('details.rk-ch[data-ch="apollo-02"] .rk-row').nth(2).getAttribute('href') === '#/sys/riki/apollo-02/t3');
-  check('Riki home: what is sent where, said before the first word', (await text(hp, '.rk-foot')).includes('Anthropic') && /אל תכתבו לריקי מידע אישי, מסווג או מבצעי/.test(await text(hp, '.rk-foot')));
-  check('Riki home: no errors, nothing outside but the service', h.errors.length === 0 && h.outside.every((x) => x === RIKI_SVC), h.errors.join(' | ') + ' ' + h.outside.join(' '));
+  check('Riki: the service is asked, with the sign-in token, the course and this device', st0 && st0.auth === 'Bearer test' && st0.b.course === 'apollo' && /^[0-9a-f]{24}$/.test(st0.b.device || ''), J(st0));
+  check('Riki: beside the button, before the first word: where the words go, and what not to write', /Anthropic/.test(await text(hp, '[data-rk-note]')) && /אל תכתבו לריקי מידע אישי, מסווג או מבצעי/.test(await text(hp, '[data-rk-note]')) && await hp.evaluate(() => document.querySelector('[data-rk-note]').getBoundingClientRect().bottom <= innerHeight), await text(hp, '[data-rk-note]'));
+  const rows = () => hp.$$eval('.plc.rk > .folds > .fold > summary', (l) => l.map((e) => [e.querySelector('b').textContent, e.querySelector('.num').textContent.replace(/\u00a0/g, ' '), e.parentNode.open]));
+  check('Riki: under it three rows that open: who learns today, the topics, how it works', J(await rows()) === J([['ריקי היום', PS[0].n, false], ['כל הנושאים', 'ריקי הבינה 1 מתוך ' + ALL, false], ['איך זה עובד', '', false]]), J(await rows()));
+  await hp.click('.me-tp > summary'); await hp.click('.of-ap01 > summary');
+  const li = (c, i) => hp.locator('.of-' + c + ' .tps li').nth(i);
+  check('Riki: every topic, chapter by chapter', await hp.locator('.me-tp .fold').count() === RKD.chapters.length && await hp.locator('.me-tp .tps a').count() === ALL && /1 מתוך 4/.test(await text(hp, '.of-ap01 summary')), await text(hp, '.of-ap01 summary'));
+  check('Riki: a topic that she understood, one that was checked alone, and one that waits', /ריקי הבינה, 90%/.test(norm(await li('ap01', 0).innerText())) && await li('ap01', 0).locator('.m .ic').count() === 1 && /הערכה עצמית, 60%/.test(norm(await li('ap01', 1).innerText())) && await li('ap01', 1).locator('a.redo').count() === 1 && /עוד לא לימדת/.test(norm(await li('ap01', 2).innerText())), norm(await text(hp, '.of-ap01 .tps')));
+  check('Riki: a topic that was not passed yet is said to be so, and is open', /עוד לא עברת את הנושא/.test(norm(await hp.locator('.of-ap02 .tps li').nth(2).textContent())) && await hp.locator('.of-ap02 .tps li a').nth(2).getAttribute('href') === '#/sys/riki/apollo-02/t3');
+  await hp.evaluate(() => window.dispatchEvent(new StorageEvent('storage', { key: 'campus:apollo-01:read' }))); await hp.waitForTimeout(150);
+  check('Riki: a change from another tab leaves the rows open', await hp.locator('.me-tp[open] .of-ap01[open]').count() === 1);
+  check('Riki: no errors, nothing outside but the service', h.errors.length === 0 && h.outside.every((x) => x === RIKI_SVC), h.errors.join(' | ') + ' ' + h.outside.join(' '));
   if (SHOTS) await hp.screenshot({ path: join(SHOTS, 'system-riki-1440-dark.png'), fullPage: true });
   await h.ctx.close();
 
-  /* choose, teach, report */
-  const t = await rk('/maslul/#/sys/riki/apollo-01/t2');
-  const p = t.page;
-  check('Riki choose: the lesson, three personas, a new one since the last talk', (await text(p, '.hello h1')) === TP.title && await p.locator('.rk-per').count() === RKD.personas.length && await p.locator('.rk-per[aria-checked="true"]').getAttribute('data-rk-p') === RKD.personas[0].id);
-  check('Riki choose: back to the lesson, at its place', await href(p, '.rk-acts a.btn') === '#/sys/lesson/' + ch1.id + '/' + ch1.lessons[1].id);
-  const n2 = (TP.personas[RKD.personas[1].id] || []).length;
-  await p.click('.rk-per[data-rk-p="' + RKD.personas[1].id + '"]');
-  check('Riki choose: another persona, and how many mistakes she brings', await p.locator('.rk-per[aria-checked="true"]').getAttribute('data-rk-p') === RKD.personas[1].id && (await text(p, '[data-rk-note]')).includes(n2 + ' טעויות'), await text(p, '[data-rk-note]'));
-  await p.click('[data-rk="start"]');
-  await p.waitForSelector('.rk-bub.n', { timeout: 5000 }).catch(() => {});
-  const holes = (TP.personas[RKD.personas[1].id] || []).map((id) => TP.holes.find((x) => x.id === id));
-  check('Riki teach: she opens with her first mistake', (await text(p, '.rk-bub.n')).includes(holes[0].belief.replace(/\.$/, '')), await text(p, '.rk-bub.n'));
-  check('Riki teach: "סיימתי" waits for three explanations', await p.locator('[data-rk="finish"]').isDisabled() && /עוד 3 הסברים/.test(await text(p, '[data-rk-hint]')));
-  for (let k = 1; k <= 3; k++) {
-    await p.fill('#rk-in', 'הסבר מספר ' + k);
-    if (k === 1) await p.press('#rk-in', 'Enter'); else await p.click('[data-rk-send]');
-    await p.waitForFunction((n) => document.querySelectorAll('.rk-bub.n').length > n, k, { timeout: 5000 }).catch(() => {});
-  }
+  /* a talk from its first word to its end */
+  const t = await rk('/maslul/#/sys/riki/apollo-01/t2'), p = t.page;
+  const who = () => p.evaluate(() => [document.querySelector('.rk-day summary .num').textContent, document.querySelector('.rk-day [aria-checked="true"]').getAttribute('data-rk-p')]);
+  check('Riki: a topic by its address: somebody new since the last talk, with her mistake', J(await who()) === J([PS[0].n, PS[0].id]) && await p.locator('.rk-day [role="radio"]').count() === PS.length && norm(await text(p, '.plc.rk .lead h1')) === '״' + asks(holesOf(TP, PS[0].id)[0]) + '״', J(await who()));
+  check('Riki: the way back to the topic, at its place', await href(p, '.plc.rk .acts .lnk') === '#/sys/lesson/' + ch1.id + '/' + ch1.lessons[1].id);
+  await p.click('.rk-day > summary'); await p.click('.rk-day [data-rk-p="' + PS[1].id + '"]');
+  const holes = holesOf(TP, PS[1].id);
+  await p.waitForFunction((x) => document.querySelector('.plc.rk .lead h1').textContent.replace(/[\u2060-\u2069]/g, '').replace(/\u00a0/g, ' ').includes(x), holes[0].belief.replace(/\.$/, '').slice(0, 12), { timeout: 3000 }).catch(() => {});
+  check('Riki: another one learns today, with a mistake of her own, and the row closes', J(await who()) === J([PS[1].n, PS[1].id]) && norm(await text(p, '.plc.rk .lead h1')) === '״' + asks(holes[0]) + '״' && await p.locator('.rk-day[open]').count() === 0, J(await who()) + ' ' + await text(p, '.plc.rk .lead h1'));
+  await begin(p);
+  check('Riki, the talk: she opens with who she is and her first mistake', norm(await text(p, '.rk-l.her')).includes(asks(holes[0])) && norm(await text(p, '.rk-l.her')).includes('אני ריקי, ' + norm(PS[1].who.replace(/,.*$/, ''))), await text(p, '.rk-l.her'));
+  check('Riki, the talk: one screen for one thing: no menu, and the way back says where to', await p.locator('#bar, .tabbar').count() === 0 && /לריקי/.test(await text(p, '.ptop .back')) && await href(p, '.ptop .back') === '#/sys/riki/apollo-01/t2');
+  check('Riki, the talk: there is no way to finish before three explanations, and the bar says how many are left', await p.locator('[data-rk="finish"]').count() === 0 && /עוד 3 הסברים/.test(norm(await text(p, '.ptop .left'))), await text(p, '.ptop .left'));
+  for (let k = 1; k <= 3; k++) await tell(p, 'הסבר מספר ' + k, k === 1 ? 'Enter' : '');
   const turns = t.svc.calls.filter((c) => c.b.action === 'turn');
-  check('Riki teach: each explanation goes to the service, with the talk and the notebook', turns.length === 3 && turns[2].b.chapter === 'apollo-01' && turns[2].b.topic === 't2' && turns[2].b.persona === RKD.personas[1].id && turns[2].b.message === 'הסבר מספר 3' && turns[2].b.notebook.length === 2 && turns[2].b.history.length === 5, J(turns.map((c) => c.b.message)));
-  check('Riki teach: her answers and her notebook', await p.locator('.rk-bub.n').count() === 4 && await p.locator('.rk-bub.me').count() === 3 && await p.locator('[data-rk-nb] li').count() === 3 && /\(3\)/.test(await text(p, '.rk-nb summary')));
-  await p.evaluate(() => window.dispatchEvent(new StorageEvent('storage', { key: 'campus:apollo-01:read' })));
-  await p.waitForTimeout(150);
-  check('Riki teach: a change from another tab does not wipe the talk', await p.locator('.rk-bub').count() === 7);
-  check('Riki teach: "סיימתי" now', !(await p.locator('[data-rk="finish"]').isDisabled()));
-  await p.click('[data-rk="finish"]');
-  await p.waitForSelector('.rk-top', { timeout: 6000 }).catch(() => {});
+  check('Riki, the talk: each explanation goes to the service, with the talk and the notebook', turns.length === 3 && turns[2].b.chapter === 'apollo-01' && turns[2].b.topic === 't2' && turns[2].b.persona === PS[1].id && turns[2].b.message === 'הסבר מספר 3' && turns[2].b.notebook.length === 2 && turns[2].b.history.length === 5, J(turns.map((c) => c.b.message)));
+  check('Riki, the talk: her answers, what she wrote down, and her mood', await p.locator(HER).count() === 4 && await p.locator('.rk-l.me').count() === 3 && await p.locator('.rk-nt').count() === 3 && await p.locator('.trip .rk-av').getAttribute('data-emotion') === 'happy' && await p.locator('.rk-l.wait').count() === 0);
+  await p.evaluate(() => window.dispatchEvent(new StorageEvent('storage', { key: 'campus:apollo-01:read' }))); await p.waitForTimeout(150);
+  check('Riki, the talk: a change from another tab does not wipe it', await p.locator('.rk-l').count() === 7);
+  check('Riki, the talk: now it can end', await p.locator('[data-rk="finish"]').count() === 1 && /אפשר לסיים/.test(await text(p, '.ptop .left')));
+  /* what was explained is not lost: not when the page is drawn again, and not when one goes back */
+  await p.fill('#rk-in', 'ועוד מילה'); await p.reload(); await p.waitForSelector('.rk-l.her', { timeout: 8000 }).catch(() => {});
+  check('Riki, the talk: after the page was opened again it goes on, with the words that were not sent', await p.locator('.rk-l').count() === 7 && await p.inputValue('#rk-in') === 'ועוד מילה' && await p.locator('[data-rk="finish"]').count() === 1, String(await p.locator('.rk-l').count()));
+  await p.click('.ptop .back'); await place(p);
+  check('Riki: a talk that was left in the middle waits at her place, and in the list', /השיחה מחכה לך/.test(await text(p, '.plc.rk .lead h1')) && await p.locator('[data-rk="anew"]').count() === 1 && await p.locator('.rk-day').count() === 0 && /השיחה מחכה לך/.test(await p.locator('.of-ap01 .tps li').nth(1).textContent()), await text(p, '.plc.rk .lead'));
+  await p.click('.plc.rk .acts .btn'); await p.waitForSelector('.rk-l.her', { timeout: 5000 }).catch(() => {});
+  check('Riki: and goes on from there', await p.locator('.rk-l').count() === 7);
+  await p.click('[data-rk="finish"]'); await ended(p, 'ריקי הבינה');
   const jd = t.svc.calls.find((c) => c.b.action === 'judge');
-  check('Riki report: the judge reads the talk and the notebook', jd && jd.b.history.length === 7 && jd.b.notebook.length === 3, J(jd && jd.b).slice(0, 200));
-  check('Riki report: the level, proven, what was fixed and the notebook quiz', /80%/.test(await text(p, '.rk-ring')) && /הנושא הוכח/.test(await text(p, '.rk-verdict')) && await p.locator('.rk-its').first().locator('.rk-it').count() === holes.length && await p.locator('.rk-its').nth(1).locator('.rk-it.no').count() === 1);
-  const back = await p.$$eval('.rk-back-to a', (a) => a.map((x) => x.getAttribute('href')));
-  check('Riki report: where to go back: a step of the lesson', back.length >= 1 && back.every((x) => /^#\/sys\/lesson\/ap01\/L2(\/s\d+)?$/.test(x)), J(back));
-  check('Riki report: never "ציון"', noGrade(await text(p, 'main')));
+  check('Riki, the end: the judge reads the talk and the notebook', jd && jd.b.history.length === 7 && jd.b.notebook.length === 3, J(jd && jd.b).slice(0, 200));
+  check('Riki, the end: one sentence, one number, and the words of the judge', norm(await text(p, '.done-s h1')) === 'ריקי הבינה' && /80%/.test(await text(p, '.done-s')) && await p.locator('.rk-words p').count() === 3 && await p.locator('.trip .rk-av').getAttribute('data-emotion') === 'happy', await text(p, '.done-s'));
+  const folds = await p.$$eval('.done-s .fold', (l) => l.map((d) => [d.querySelector('b').textContent, d.querySelector('.num').textContent.replace(/\u00a0/g, ' '), d.open, d.querySelectorAll('li.ok').length, d.querySelectorAll('li.no').length]));
+  check('Riki, the end: her mistakes and the quiz from the notebook, in two rows that open', J(folds) === J([['הטעויות של ריקי', (holes.length - 1) + ' מתוך ' + holes.length + ' תוקנו', false, holes.length - 1, 1], ['הבוחן מהמחברת', (TP.quiz.length - 1) + ' מתוך ' + TP.quiz.length, false, TP.quiz.length - 1, 1]]), J(folds));
+  const back = await p.$$eval('.done-s .ex-rev a', (a) => a.map((x) => x.getAttribute('href')));
+  check('Riki, the end: what is missing leads to a step of the topic', back.length === 2 && back.every((x) => /^#\/sys\/lesson\/ap01\/L2(\/s\d+)?$/.test(x)), J(back));
+  check('Riki, the end: never "ציון"', noGrade(await p.locator('main').textContent()));
   const R = await riki(p), rr = R.topics['apollo-01/t2'];
-  check('Riki record: the best AI result, proven, the self-check kept, the history', rr.best === 0.8 && !!rr.proven && rr.self === 0.6 && rr.n === 2 && rr.hist.length === 1 && rr.hist[0].mode === 'ai' && rr.last.persona === RKD.personas[1].id && rr.gaps.length === 2, J(rr).slice(0, 220));
+  check('Riki, the record: the best AI result, proven, the self-check kept, the history', rr.best === 0.8 && !!rr.proven && rr.self === 0.6 && rr.n === 2 && rr.hist.length === 1 && rr.hist[0].mode === 'ai' && rr.last.persona === PS[1].id && rr.gaps.length === 2, J(rr).slice(0, 220));
   const act = await p.evaluate(() => JSON.parse(localStorage.getItem('campus:course:apollo:act') || 'null'));
-  check('Riki record: the talk counts for the day', act && act.days && act.days[T] >= 3, J(act));
+  check('Riki, the record: the talk counts for the day', act && act.days && act.days[T] >= 3, J(act));
+  check('Riki, the record: a talk that ended is not kept in the browser', await kept(p) === null, J(await kept(p)));
   if (SHOTS) await p.screenshot({ path: join(SHOTS, 'system-riki-report-1440-dark.png'), fullPage: true });
-  await p.click('[data-rk="again"]');
-  check('Riki report: "ללמד שוב" with the next persona', await p.locator('.rk-per[aria-checked="true"]').getAttribute('data-rk-p') === RKD.personas[2 % RKD.personas.length].id);
+  const un = await under(p); check('Riki, the end: with the rows open the words pass under the bar, not over its words', !un.length, un.slice(0, 3).join(' | '));
+  check('Riki, the end: on to the next topic', await href(p, '.done-s .acts .btn') === '#/sys/riki');
+  await p.evaluate(() => { location.hash = '#/sys/riki/apollo-01/t2'; }); await place(p);
+  check('Riki: the same topic again, with the next of the three, and the best result until now', J(await who()) === J([PS[2 % PS.length].n, PS[2 % PS.length].id]) && /80%/.test(await text(p, '.plc.rk .lead')), J(await who()));
+  await p.evaluate(() => { location.hash = '#/sys/riki/apollo-01/t2/go'; }); await went(p, '#/sys/riki/apollo-01/t2'); await place(p);
+  check('Riki: the address of a talk that is over leads to her place, where the words on privacy stand', await p.evaluate(() => location.hash) === '#/sys/riki/apollo-01/t2' && await p.locator('[data-rk-note]').count() === 1);
   check('Riki: no errors', t.errors.length === 0, t.errors.join(' | '));
   await t.ctx.close();
 
+  /* the judge does not answer: the talk is kept, and is judged again. Then: she did not understand yet */
+  const w = await rk('/maslul/#/sys/riki/apollo-02/t2', { judgeFail: 2, weak: true }), wp = w.page;
+  await begin(wp); for (let k = 1; k <= 3; k++) await tell(wp, 'הסבר ' + k);
+  await wp.click('[data-rk="finish"]'); await ended(wp, 'הבדיקה לא הצליחה');
+  check('Riki, no judge: a clear message, to ask again or to check alone, and nothing is lost', await wp.locator('[data-rk="rejudge"]').count() === 1 && await wp.locator('[data-rk="alone"]').count() === 1 && ((await kept(wp) || {}).t || {})['apollo-02/t2'].log.length === 7 && !(await riki(wp)).topics['apollo-02/t2'], await text(wp, '.done-s'));
+  await wp.click('[data-rk="rejudge"]'); await wp.waitForFunction(() => !document.querySelector('.rk-exam'), null, { timeout: 5000 }).catch(() => {}); await wp.waitForTimeout(100); await ended(wp, 'הבדיקה לא הצליחה');
+  await wp.click('[data-rk="rejudge"]'); await ended(wp, 'ריקי עוד לא הבינה');
+  check('Riki, not yet: the button leads to the first thing that is missing, and beside it to teach again', /40%/.test(await text(wp, '.done-s')) && /^#\/sys\/lesson\/ap02\/L2(\/s\d+)?$/.test(await href(wp, '.done-s .acts .btn')) && await href(wp, '.done-s .acts .lnk') === '#/sys/riki/apollo-02/t2', await text(wp, '.done-s'));
+  const W2 = (await riki(wp)).topics['apollo-02/t2'];
+  check('Riki, not yet: the record says so', W2.best === 0.4 && !W2.proven && W2.gaps.length === 2 && await kept(wp) === null, J(W2));
+  await w.ctx.close();
+
   /* the quota is used: the message is kept, and the talk goes on as a self-check */
   const q = await rk('/maslul/#/sys/riki/apollo-02/t1', { turnFail: 'quota_device' });
-  await q.page.waitForSelector('.rk-status.on', { timeout: 5000 }).catch(() => {});
-  await q.page.click('[data-rk="start"]');
-  await q.page.fill('#rk-in', 'הסבר שלא הגיע');
-  await q.page.click('[data-rk-send]');
-  await q.page.waitForSelector('.rk-bub.err', { timeout: 5000 }).catch(() => {});
-  check('Riki quota: a clear message, the text kept to send again', /לתקרה היומית/.test(await text(q.page, '.rk-bub.err')) && await q.page.inputValue('#rk-in') === 'הסבר שלא הגיע' && await q.page.locator('[data-rk="toself"]').count() === 1);
-  await q.page.click('[data-rk="toself"]');
-  check('Riki quota: on as a self-check', /מצב תרגול עצמי/.test(await text(q.page, 'main .rk-status.off')));
+  await begin(q.page);
+  await q.page.fill('#rk-in', 'הסבר שלא הגיע'); await q.page.click('[data-rk-send]');
+  await q.page.waitForSelector('.rk-l.err', { timeout: 5000 }).catch(() => {});
+  check('Riki, the quota: a clear message, the text kept to send again', /מכסת השיחות שלך עם ריקי להיום נגמרה/.test(await text(q.page, '.rk-l.err')) && await q.page.inputValue('#rk-in') === 'הסבר שלא הגיע' && await q.page.locator('.rk-l.me').count() === 0 && await q.page.locator('[data-rk="toself"]').count() === 1, await text(q.page, '.rk-log'));
+  await q.page.click('[data-rk="toself"]'); await q.page.waitForFunction((x) => document.querySelectorAll(x).length === 2, HER, { timeout: 3000 }).catch(() => {});
+  check('Riki, the quota: the same words go on as a self-check', /תרגול עצמי/.test(await text(q.page, '.rk-tip')) && await q.page.locator('.rk-l.me').count() === 1 && await q.page.locator(HER).count() === 2 && await q.page.locator('.rk-l.err').count() === 0);
   await q.ctx.close();
 
   /* no service: a self-check from start to end */
-  const s = await rk('/maslul/#/sys/riki/apollo-02/t1', { status: { ready: false, why: 'not_configured' } });
-  const sp = s.page;
-  await sp.waitForSelector('.rk-status.off', { timeout: 5000 }).catch(() => {});
-  check('Riki self: why, in a sentence', /השרת שלה עוד לא הופעל/.test(await text(sp, '.rk-status')));
-  await sp.click('[data-rk="start"]');
-  for (let k = 1; k <= 3; k++) { await sp.fill('#rk-in', 'תשובה ' + k); await sp.click('[data-rk-send]'); await sp.waitForTimeout(600); }
-  check('Riki self: scripted questions, nothing sent anywhere', s.svc.calls.filter((c) => c.b.action !== 'status').length === 0 && await sp.locator('.rk-bub.n').count() === 4 && await sp.locator('[data-rk-nb] li').count() === 3);
-  await sp.click('[data-rk="finish"]');
-  check('Riki self: "לסיכום" waits until everything is marked', await sp.locator('[data-rk="sum"]').isDisabled());
-  for (const b of await sp.$$('[data-rk-show]')) await b.click();
-  for (const g of await sp.$$('.rk-mk')) await (await g.$$('button'))[0].click();
-  check('Riki self: then it opens', !(await sp.locator('[data-rk="sum"]').isDisabled()));
-  await sp.click('[data-rk="sum"]');
-  check('Riki self: the summary of a self-check', /100%/.test(await text(sp, '.rk-ring')) && /הערכה עצמית/.test(await text(sp, '.rk-g')) && /נראה טוב/.test(await text(sp, '.rk-verdict')));
+  const s = await rk('/maslul/#/sys/riki/apollo-02/t1', { status: { ready: false, why: 'not_configured' } }), sp = s.page, T21 = RKD.chapters[1].topics[0], h21 = holesOf(T21, PS[0].id);
+  await sp.waitForFunction(() => /עוד לא הופעל/.test(document.querySelector('[data-rk-note]').textContent), null, { timeout: 5000 }).catch(() => {});
+  check('Riki alone: why, and what happens instead, before the first word', /השרת של ריקי עוד לא הופעל/.test(await text(sp, '[data-rk-note]')) && /שאלות קבועות/.test(await text(sp, '[data-rk-note]')), await text(sp, '[data-rk-note]'));
+  await begin(sp); for (let k = 1; k <= 3; k++) await tell(sp, 'תשובה ' + k);
+  check('Riki alone: questions that were prepared, nothing sent anywhere', s.svc.calls.filter((c) => c.b.action !== 'status').length === 0 && await sp.locator(HER).count() === 4 && norm(await sp.locator(HER).nth(1).innerText()).includes(asks(h21[1])));
+  await sp.click('[data-rk="finish"]'); await sp.waitForSelector('#pfoot .rate', { timeout: 5000 }).catch(() => {});
+  const one = async () => norm(await text(sp, '#ask'));
+  check('Riki alone: one mistake at a time, what was said to it beside the right explanation', (await one()).includes(norm(h21[0].belief.replace(/\.$/, ''))) && (await one()).includes('תשובה 1') && (await one()).includes(norm(h21[0].fix)) && norm(await text(sp, '.ptop .left')) === '1 מתוך ' + (h21.length + T21.quiz.length), await one());
+  await sp.click('#pfoot .rate [data-v="0"]'); for (let k = 1; k < h21.length; k++) await sp.click('#pfoot .rate [data-v="1"]');
+  check('Riki alone: then the questions of her notebook, answered from memory: the answer comes after a press', (await one()).includes(norm(T21.quiz[0].q)) && !(await one()).includes(norm(T21.quiz[0].a)) && await sp.locator('#pfoot .rate').count() === 0, await one());
+  for (let k = 0; k < T21.quiz.length; k++) { await sp.click('[data-rk="show"]'); if (!k) check('Riki alone: and there it is', (await one()).includes(norm(T21.quiz[0].a)), await one()); await sp.click('#pfoot .rate [data-v="1"]'); }
+  await ended(sp, 'נראה טוב');
+  check('Riki alone: how it ended, said to be a self-check', /נראה טוב/.test(await text(sp, '.done-s h1')) && /הערכה עצמית: 83%/.test(norm(await text(sp, '.done-s'))) && /מה לחזק/.test(await text(sp, '.done-s .fold summary')) && /דבר אחד/.test(await text(sp, '.done-s .fold summary')) && await sp.locator('.done-s .fold li').count() === 1, await text(sp, '.done-s'));
   const S2 = (await riki(sp)).topics['apollo-02/t1'];
-  check('Riki self: stored apart, never as proven', S2.self === 1 && S2.best == null && !S2.proven && S2.hist[0].mode === 'self', J(S2));
+  check('Riki alone: stored apart, never as proven', S2.self === 0.83 && S2.best == null && !S2.proven && S2.hist[0].mode === 'self' && S2.gaps.length === 1, J(S2));
+  check('Riki alone: no errors', s.errors.length === 0, s.errors.join(' | '));
   await s.ctx.close();
 
   /* an account the service does not take yet */
   const a = await rk('/maslul/#/sys/riki', { status: { error: 'register' } });
-  await a.page.waitForSelector('.rk-status.off', { timeout: 5000 }).catch(() => {});
-  check('Riki: an account to complete: what to do, and the link', /להיכנס קודם לקמפוס/.test(await text(a.page, '.rk-status')) && await href(a.page, '.rk-status a.btn') === '../account/index.html');
+  await a.page.waitForSelector('[data-rk-note] a', { timeout: 5000 }).catch(() => {});
+  check('Riki: an account to complete: what to do, and the link', /צריך קודם להיכנס לקמפוס/.test(await text(a.page, '[data-rk-note]')) && await href(a.page, '[data-rk-note] a') === '../account/index.html', await text(a.page, '[data-rk-note]'));
   await a.ctx.close();
   const u = await rk('/maslul/#/sys/riki/apollo-01/t99');
   await went(u.page, '#/sys/riki');
-  check('Riki: an unknown lesson goes to the list', await u.page.evaluate(() => location.hash) === '#/sys/riki');
+  check('Riki: an unknown topic goes to her place', await u.page.evaluate(() => location.hash) === '#/sys/riki');
   await u.ctx.close();
+  /* nothing was learnt yet: no zeros and nothing to choose, only the way to the first topic */
+  const z = await rk('/maslul/#/sys/riki', { store: { 'etz7-state:solo': '{}' }, asked: false });
+  check('Riki, a first visit: she waits for the first explanation, and the button begins the course', /ריקי מחכה להסבר הראשון שלך/.test(norm(await text(z.page, '.plc.rk .lead h1'))) && await href(z.page, '.plc.rk .acts .btn') === '#/sys/lesson/' + ch1.id + '/open' && await z.page.locator('.rk-day').count() === 0 && norm(await text(z.page, '.me-tp > summary .num')) === ALL + ' נושאים', await text(z.page, '.plc.rk'));
+  await z.ctx.close();
   {
     const ctxx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'he-IL', timezoneId: 'Asia/Jerusalem' });
     await ctxx.addInitScript(() => { if (sessionStorage.getItem('s')) return; sessionStorage.setItem('s', '1'); localStorage.setItem('campus-ui', 'new'); });
@@ -3392,12 +3442,12 @@ if (on('10e', 'Riki')) {
     await pg.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
     await pg.route(/apollo\/riki\/data\.json/, (r) => block ? r.abort() : r.continue());
     await pg.goto(BASE + '/maslul/#/sys/riki');
-    await pg.waitForSelector('.empty', { timeout: 8000 }).catch(() => {});
-    check('Riki: the data did not arrive: a clear message and a way to try again', /ריקי לא נטענה/.test(await text(pg, '.empty')) && await pg.locator('[data-rk="retry"]').count() === 1);
+    await pg.waitForFunction(() => /לא נטענה/.test((document.querySelector('.plc.rk h1') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => {});
+    check('Riki: the data did not arrive: a clear message and a way to try again', /ריקי לא נטענה/.test(await text(pg, '.plc.rk h1')) && /לנסות שוב/.test(await text(pg, '.plc.rk .acts .btn')), await text(pg, '.plc.rk .lead'));
     block = false;
-    await pg.click('[data-rk="retry"]');
-    await pg.waitForSelector('.rk-hero', { timeout: 8000 }).catch(() => {});
-    check('Riki: trying again draws it', await pg.locator('.rk-hero').count() === 1);
+    await pg.click('.plc.rk .acts .btn');
+    await pg.waitForSelector('.plc.rk .me-tp', { timeout: 8000 }).catch(() => {});
+    check('Riki: trying again draws it', await pg.locator('.plc.rk .me-tp').count() === 1);
     await ctxx.close();
   }
 
@@ -3407,25 +3457,40 @@ if (on('10e', 'Riki')) {
   check('a link to a place in a topic opens there', /^צעד 3 מתוך/.test(norm(await text(ls3.page, LK + ' h2.les-of'))), await text(ls3.page, LK));
   await ls3.ctx.close();
 
-  /* on a phone */
-  const m = await rk('/maslul/#/sys/riki/apollo-01/t2', { width: 390, scheme: 'light' });
-  await m.page.click('[data-rk="start"]');
-  for (let k = 1; k <= 3; k++) { await m.page.fill('#rk-in', 'הסבר ארוך יותר על כוחות ותאוצה, מספר ' + k); await m.page.click('[data-rk-send]'); await m.page.waitForFunction((n) => document.querySelectorAll('.rk-bub.n').length > n, k, { timeout: 5000 }).catch(() => {}); }
-  const box = await m.page.locator('#rk-in').boundingBox();
-  check('Riki on a phone: nothing sideways, the notebook folded, the text box in view after a long talk', await sideways(m.page) <= 0 && await m.page.locator('details.rk-nb[open]').count() === 0 && box && box.y + box.height <= 844 - 70, J(box));
-  if (SHOTS) await m.page.screenshot({ path: join(SHOTS, 'system-riki-390-light.png') });
-  await m.ctx.close();
+  /* a new line moves the lines that stand there: they set out from where they are */
+  const g = await rk('/maslul/#/sys/riki/apollo-01/t2', { motion: 'no-preference' });
+  await begin(g.page); await g.page.waitForTimeout(500); await g.page.fill('#rk-in', 'הסבר ראשון');
+  const way = await g.page.evaluate(async () => {
+    const top = () => Math.round(document.querySelector('.rk-l').getBoundingClientRect().top), from = top();
+    document.querySelector('[data-rk-send]').click(); const first = top();
+    await new Promise((r) => setTimeout(r, 450)); return { from, first, to: top() };
+  });
+  check('Riki, the talk: the lines that stood there go to their new place and do not jump', Math.abs(way.first - way.from) <= 2 && way.from - way.to > 20, J(way));
+  await g.ctx.close();
+
+  /* on a phone: from the first explanation on it belongs to the words, and she stands small in the bar */
+  for (const look of ['dark', 'light']) {
+    const m = await rk('/maslul/#/sys/riki/apollo-01/t2', { width: 390, store: rkStore(look === 'light' ? { 'campus:look': '{"m":"light"}' } : {}) }), mp = m.page;
+    const at = () => mp.evaluate(() => { const b = (e) => { const r = e && e.getBoundingClientRect(); return r && r.width ? [Math.round(r.top), Math.round(r.bottom)] : null; }, q = (x) => b(document.querySelector(x)); return { h: innerHeight, big: q('.trip .rk-av'), small: q('.ptop-f'), box: q('.rk-box'), last: b([...document.querySelectorAll('.rk-l')].pop()), fin: q('[data-rk="finish"]'), top: q('.ptop') }; });
+    await begin(mp); const a0 = await at();
+    check(`Riki on a phone (${look}): her first words under her face, and the line to write in at the foot`, a0.big && !a0.small && a0.last[0] >= a0.big[1] - 4 && a0.box[1] <= a0.h && a0.box[0] > a0.last[1], J(a0));
+    for (let k = 1; k <= 3; k++) await tell(mp, 'הסבר ארוך יותר על כוחות ותאוצה, מספר ' + k);
+    const a1 = await at();
+    check(`Riki on a phone (${look}): nothing sideways; the last words, the way to finish and the line are in view after a long talk`, await sideways(mp) <= 0 && !a1.big && !!a1.small && a1.last[0] >= a1.top[1] - 4 && a1.fin && a1.fin[0] >= a1.last[1] && a1.box[0] >= a1.fin[1] && a1.box[1] <= a1.h, J(a1));
+    if (SHOTS) await mp.screenshot({ path: join(SHOTS, 'system-riki-390-' + look + '.png') });
+    await m.ctx.close();
+  }
 }
 
 /* ---------- 11. widths ---------- */
 if (on('11', 'widths')) {
   const J = JSON.stringify;
   const PAGES = ['/maslul/', '/maslul/#/course/apollo', '/maslul/#/in-person', '/maslul/#/sys', '/maslul/#/sys/course', '/maslul/#/sys/schedule', '/maslul/#/sys/practice', '/maslul/#/sys/checkin', '/maslul/#/practice', '/maslul/#/me', '/maslul/#/courses', '/maslul/#/settings',
-    '/maslul/#/sys/practice/go', '/maslul/' + lessonHash(ch2, ch2.lessons[2]), '/maslul/#/exam/' + ch1.id, '/maslul/#/sys/me', '/maslul/#/sys/riki', '/maslul/#/sys/riki/apollo-01/t2'];
+    '/maslul/#/sys/practice/go', '/maslul/' + lessonHash(ch2, ch2.lessons[2]), '/maslul/#/exam/' + ch1.id, '/maslul/#/sys/me', '/maslul/#/sys/riki', '/maslul/#/sys/riki/apollo-01/t2', '/maslul/#/sys/riki/apollo-01/t2/go'];
   /* what a screen shows once it is ready; a screen that never gets there fails here, and not somewhere below */
-  const READY = [[/sys\/schedule$/, '.sc-board'], [/checkin$/, '.ci-hist'], [/sys\/me$/, 'main.mp.sys.lit .mp-more'], [/sys\/riki$/, '.rk-hero'], [/sys\/riki\//, '.rk-choose'], [/lesson\//, '.les-page[data-k]'], [/exam\//, '#ask .done-s'], [/practice\/go$/, '#ask .q-t'],
+  const READY = [[/sys\/schedule$/, '.sc-board'], [/checkin$/, '.ci-hist'], [/sys\/me$/, 'main.mp.sys.lit .mp-more'], [/sys\/riki.*\/go$/, '.rk-talk .rk-l'], [/sys\/riki/, 'main.plc.rk .lead h1'], [/lesson\//, '.les-page[data-k]'], [/exam\//, '#ask .done-s'], [/practice\/go$/, '#ask .q-t'],
     [/practice$/, 'main.plc .lead h1'], [/#\/me$/, 'main.mp.lit .mp-map a'], [/courses$/, 'main.walls .win'], [/settings$/, 'main.set .set-go'], [/settings\/look$/, 'main.lks .lk'], [/course(\/|$)/, '.chs button'], [/./, 'main.home .lead h1']];
-  const CUT = '.btn, .lnk, .link, .nav-i, .tab, .av, .crs, .day, .now, .win, .chs button, .tps a, .mp-c, .mp-map a b, .mp-map a small, .opt, .fold > summary, .lk, .me-gs a, .mp-f dt, .nn, .ch-i, .tr-w, .sc-days button, .sc-bh h2, .ci-now, .hd li, .rk-row, .rk-per, .rk-next, .les-top a, .les-top button, .les-1 button';
+  const CUT = '.btn, .lnk, .link, .nav-i, .tab, .av, .crs, .day, .now, .win, .chs button, .tps a, .mp-c, .mp-map a b, .mp-map a small, .opt, .fold > summary, .lk, .me-gs a, .mp-f dt, .nn, .ch-i, .tr-w, .sc-days button, .sc-bh h2, .ci-now, .hd li, .rk-l, .rk-box, .les-top a, .les-top button, .les-1 button';
   const WIDTHS = [320, 360, 375, 390, 414, 480, 600, 700, 760, 761, 820, 900, 1024, 1100, 1180, 1280, 1440, 1920], ALL = [320, 390, 760, 761, 1024, 1440];
   const jobs = WIDTHS.flatMap((width) => (ALL.includes(width) ? PAGES : PAGES.slice(0, 7)).map((path) => [width, path]));
   /* the bar at the top: is there air between the name, the emblems, the places and the letter of the learner, are the emblems there,
@@ -3436,8 +3501,12 @@ if (on('11', 'widths')) {
     const end = bar.querySelector('.who').getBoundingClientRect().left - bar.getBoundingClientRect().left - parseFloat(getComputedStyle(bar).paddingLeft);
     return { end: Math.round(end), emblems: !!bar.querySelector('.emblems').offsetWidth, air: Math.round(Math.min(...at.slice(1).map((e, i) => at[i].getBoundingClientRect().left - e.getBoundingClientRect().right), nav && nav.scrollWidth > nav.clientWidth + 1 ? -1 : 99)), places: +bar.dataset.n };
   });
+  /* the address of a talk with Riki draws a talk that is kept in this tab; a long word and a formula are part of it */
+  const TALK = { 'apollo:talk': J({ uid: '', t: { 'apollo-01/t2': { mode: 'ai', pid: RKD.personas[0].id, asked: [], step: 3, mood: 'happy', draft: '', at: 1, log: [
+    { who: 'riki', text: 'היי, אני ריקי. הלוויין לא נופל כי אין שם כוח כבידה, נכון?' }, { who: 'me', text: 'דווקא יש, g = GM/r², ובגובה 400 ק"מ הוא כמעט כמו כאן.' }, { who: 'riki', text: 'אז למה הוא לא נופל?', note: 'בגובה התחנה הכוח חלש רק במעט.' },
+    { who: 'me', text: 'הוא נופל, וזז הצידה מהר: ' + 'ועוד'.repeat(24) }, { who: 'riki', text: 'רשמתי.', note: 'הוא נופל סביב כדור הארץ.' }, { who: 'me', text: 'ובדיוק לכן נראה שהוא מרחף.' }, { who: 'riki', text: 'הבנתי.' }] } } }) };
   async function one([width, path]) {
-    const v = await open(path, { width, store: Object.assign({ 'etz7-state:solo': partway() }, /sys\/practice/.test(path) ? rvRec() : /sys\/me/.test(path) ? meRec() : {}), cal: calendar(), att: HERE, more: { me: ME_ACCT } });
+    const v = await open(path, { width, store: Object.assign({ 'etz7-state:solo': partway() }, /sys\/practice/.test(path) ? rvRec() : /sys\/me/.test(path) ? meRec() : {}), session: /riki.*\/go$/.test(path) ? TALK : {}, cal: calendar(), att: HERE, more: { me: ME_ACCT } });
     const sel = READY.find(([re]) => re.test(path))[1];
     const there = await v.page.waitForSelector(sel, { timeout: 12000 }).then(() => true, () => false);
     check(`${width} ${path}: the screen is there`, there, sel);
@@ -3746,6 +3815,7 @@ if (on('15', 'a contrast theme of Windows')) {
     v = await theme('/maslul/#/settings'); p = v.page;
     await p.waitForSelector('.sw'); await p.locator('.sw').first().click(); await p.waitForTimeout(300);      /* one of them is off now */
     for (const [sel, what] of [['.seg button', 'the choice that is on'], ['.sw', 'a switch that is on']]) { const x = await grounds(p, sel); check(name + what + ' stands on another ground', apart(x), J(x)); }
+    const full = await p.evaluate(() => getComputedStyle(document.getElementById('bar'), '::before').backgroundColor); check(name + 'the bar that words pass under has a full ground', hue(full) === plain && !/^rgba|transparent/.test(full), full);
     check(name + 'the settings: no errors', !v.errors.length, v.errors.join(' | ')); await v.ctx.close();
 
     v = await theme('/maslul/#/settings/look'); p = v.page; await p.waitForSelector('.lks-c .lk-s');

@@ -394,10 +394,11 @@ try {
     if (SHOTS) await V.page.screenshot({ path: join(SHOTS, 'gate-campus.png') });
 
     console.log('4. signing out closes the door');
-    await V.page.evaluate(() => { sessionStorage.setItem('e2e-out', '1'); return window.CampusAuth.signOut(); }).catch(() => {});
+    await V.page.evaluate(() => { sessionStorage.setItem('e2e-out', '1'); localStorage.setItem('apollo:today', '{}'); sessionStorage.setItem('apollo:talk', '{}'); return window.CampusAuth.signOut(); }).catch(() => {});
     await V.page.waitForURL(WEB + '/account/**'); await settle(V.page);
     ok(V.path() === '/account/' && (await V.page.locator('.signin').count()) === 1, 'after signing out on a chapter: the sign-in page');
     ok(!(await V.door()), 'the cookie is gone');
+    ok(await V.page.evaluate(() => !localStorage.getItem('apollo:today') && !sessionStorage.getItem('apollo:talk')), 'this browser forgot the day of the in-person system and a talk with Riki that was not finished');
     ok(!(await V.context.cookies(WEB)).some((c) => c.name === 'campus_known'), 'and so is the "signed in here before" one');
     await V.page.goto(WEB + '/'); await settle(V.page);
     ok(V.path() === '/welcome/', 'so the campus address now shows the landing page');
@@ -444,8 +445,9 @@ try {
     ok(V.refused.length > 0 && await V.page.locator('.les-p').count() > 5 && !/לא נטען/.test(await V.page.locator('.les').innerText()), 'a cookie that ran out while the page was open: the topic opens all the same (' + V.refused.length + ' refused, then renewed)');
     ok(!!(await V.door()) && !V.seen.includes('/account/'), 'and the cookie is back, with no trip through the account page');
     /* it ran out again, just as the page of the simulations is asked for: the frame is refused, and a moment later it is asked for again, with a new cookie */
-    const frames = []; V.page.on('response', (r) => { if (r.request().isNavigationRequest() && r.frame() !== V.page.mainFrame()) frames.push(r.status() + ' ' + new URL(r.url()).pathname); });
-    let first = true; await V.context.route(/-sims\/[^/]+\.html/, async (r) => { if (first) { first = false; await V.context.clearCookies({ name: COOKIE }); } await r.continue(); });
+    const frames = [], SIMS5 = /-sims\/05-[^/]+\.html/;                 /* of this chapter only: the page of the topic before it may still be on its way */
+    V.page.on('response', (r) => { if (SIMS5.test(r.url()) && r.request().isNavigationRequest() && r.frame() !== V.page.mainFrame()) frames.push(r.status() + ' ' + new URL(r.url()).pathname); });
+    let first = true; await V.context.route(SIMS5, async (r) => { if (first) { first = false; await V.context.clearCookies({ name: COOKIE }); } await r.continue(); });
     await V.page.evaluate(() => { document.querySelector('.les-page').setAttribute('data-was', ''); location.hash = '#/lesson/ap05/L1'; });
     const on = await V.page.waitForSelector('.les-page.staged:not([data-was])', { state: 'attached', timeout: 9000 }).then(() => true, () => false);
     ok(on && frames.length > 1 && !/^200/.test(frames[0]) && !V.seen.includes('/account/'), 'and when it runs out just as the simulations are asked for, they come a moment later (' + frames.join(' > ') + ')');
