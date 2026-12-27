@@ -9,7 +9,7 @@
    fixed at Monday 14.12.2026, 10:20 in Israel. The answers come from the course content itself (the campus packs).
      1. the way in: one design, one address; what is left of the earlier switch is forgotten, the old pages have their own
      2. the home: the first visit (one question, two presses to the lesson, no zeros), then the topic to go on with, a round
-        window per open course, the daily practice as a moon; three places in the bar and the rest under the user's letter
+        window per open course and one of the daily practice; three places in the bar and the rest under the user's letter
     2b. the same home for a trainee and for the staff of the in-person course: what leads to the course system
      3. the in-person courses: apart, each with its own system; what a member and someone outside see
      4. the home of a course: its chapters as round windows on a wheel, their topics, a course that is still being built
@@ -29,6 +29,8 @@
      6. the practice exam of a chapter: from 70, the result kept, how every topic went, the round on what was missed,
         "מבחן תרגול" and "תוצאה", never "ציון"
      7. the daily practice of the campus: before any topic, with questions waiting, done for today, five more on request
+    7b. its film: the photograph and the outlines of every day, the light that goes out in the evening, a day that was missed, the
+        weekend, the tenth day and what comes after it; the film of a day is played, passed by a press, and seen once
      8. dark for whoever picked nothing, whatever the device asks for and whatever was chosen in the earlier design
     8b. the look each user picks: backgrounds, colours, fonts, the light mode; every word can be read in each of them
      9. on a phone: the tab bar, the course as a list, the lesson
@@ -165,9 +167,9 @@ const SELF = { n: 'נועה', r: 1 };                        /* who learns alone
    as somebody who learns alone, and the screens of the system as a trainee, unless a check names its account. */
 
 const browser = await chromium.launch();
-async function open(path, { width = 1440, height = 0, scheme = 'dark', note = /#\/sys(\/|$)/.test(path) ? TRAINEE : SELF, store = {}, ui = null, session = {}, att = null, cal = null, more = null, geo = null, riki = null, ua = null, motion = 'reduce', from = browser } = {}) {
+async function open(path, { width = 1440, height = 0, scheme = 'dark', note = /#\/sys(\/|$)/.test(path) ? TRAINEE : SELF, store = {}, ui = null, session = {}, att = null, cal = null, more = null, geo = null, riki = null, ua = null, motion = 'reduce', from = browser, now = NOW, dpr = 1 } = {}) {
   const phone = width <= 760;
-  const ctx = await from.newContext({ viewport: { width, height: height || (phone ? 844 : 900) }, isMobile: phone, hasTouch: phone, colorScheme: scheme,
+  const ctx = await from.newContext({ viewport: { width, height: height || (phone ? 844 : 900) }, isMobile: phone, hasTouch: phone, colorScheme: scheme, deviceScaleFactor: dpr,
     reducedMotion: motion, locale: 'he-IL', timezoneId: 'Asia/Jerusalem', ...(ua ? { userAgent: ua } : {}), ...(geo ? { geolocation: geo, permissions: ['geolocation'] } : {}) });
   await ctx.addInitScript(([u, st, ss]) => {
     if (sessionStorage.getItem('e2e-seeded')) return;
@@ -178,7 +180,7 @@ async function open(path, { width = 1440, height = 0, scheme = 'dark', note = /#
   }, [ui, store, session]);
   await ctx.addInitScript(standIn, [note, att, more]);
   const page = await ctx.newPage();
-  await page.clock.setFixedTime(NOW);
+  await page.clock.setFixedTime(now);
   const errors = [], outside = [], asked = [];
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push('uncaught: ' + e.message));
@@ -217,6 +219,21 @@ async function under(page) {
   await page.setViewportSize(was);
   return out;
 }
+/* how the launcher of the daily practice stands on the screen (PADS in app.js, streak.js): the photograph of the pad (pic: the model, and how many of its parts), the
+   part of today that hangs over it (part, or the fuel that rises) with its outline, the outlines of what goes at midnight or went after a missed day (gone), what it
+   says (s), the large number (n), and the lines of the way: built, waiting, and those that go at midnight */
+const padOf = (page) => page.evaluate(() => {
+  const q = (x) => document.querySelector(x), e = [...document.querySelectorAll('#bg .df.on')].pop(), n = q('.df-n b i:last-child'), many = (c) => document.querySelectorAll('.df-t i.' + c).length;
+  const name = (l) => (/([\w-]+)\.webp/.exec(l && l.style.backgroundImage || '') || ['', ''])[1], on = (c) => (e ? name(e.querySelector(c)) : '');
+  return { pic: e ? (/([\w-]+)\.webp/.exec(e._src) || [])[1] : '', part: on('.dp-u.on .dp-p') || on('.dp-n.fuel'), line: on('.dp-o.on'), gone: e ? [...e.querySelectorAll('.dp-x.on')].map(name).sort().join() : '', s: e ? e.dataset.s : '', n: n ? +n.textContent : null,
+    built: many('d'), waits: many('t'), goes: many('x') };
+});
+const padIs = async (page, want) => { let f = {}; for (let k = 0; k < 40; k++) { f = await padOf(page); if (Object.keys(want).every((x) => f[x] === want[x])) return true; await page.waitForTimeout(100); } console.log('        ' + JSON.stringify(f)); return false; };
+/* the window of the daily practice on a home: its photograph, and the ring round it: how many of the five practices are behind, whether one waits, and what goes at midnight */
+const dayOf = (page) => page.evaluate(() => {
+  const e = document.querySelector('a.day'), lines = (c) => { const x = e.querySelector('.df-p circle.' + c); return x ? x.getAttribute('stroke-dasharray').split(' ').length / 2 : 0; };
+  return { pic: (/([\w-]+)\.webp/.exec(e.querySelector('.df-p img').getAttribute('src')) || [])[1], built: lines('d'), waits: lines('t'), goes: lines('x') };
+});
 const text = (page, sel) => page.locator(sel).first().innerText().then((t) => t.replace(/\u2060/g, '').replace(/\u00a0/g, ' '), () => '');      /* without the signs that hold two words on one line */
 const href = (page, sel) => page.locator(sel).first().getAttribute('href').catch(() => null);
 const record = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('etz7-state:solo') || 'null'));
@@ -330,7 +347,7 @@ if (on('2', 'the campus home')) {
   check('my courses: every open course is a round window, and the one the learner is in is chosen', J(tiles.map((x) => x.id)) === J(ALL.map((e) => e.id)) && J(tiles.map((x) => x.on)) === J(ALL.map((e) => String(e.id === 'apollo'))), J(tiles));
   check('how much of the course is behind: in percent inside its window and on its ring, and under its name the time that is left', tiles[0].pc === far.pc && Math.abs(tiles[0].ring - 100 * far.f) < 0.2 && /^נשאר[וה] /.test(tiles[0].s) && says(tiles[0].s, far.left), J([tiles[0], far]));
   check('a course that was not begun: how long it is, and no zero', (await Promise.all(tiles.slice(1).map(async (x) => !x.pc && !x.ring && /^(\d+ שעות|שעתיים|שעה|\d+ דקות)/.test(x.s) && says(x.s, farOf({}, await chaptersOf(x.id)).all)))).every(Boolean), J(tiles.slice(1)));
-  check('the daily practice, a moon at the foot: ' + n + ' questions, 3 days in a row, and straight into them', norm(await text(q, 'a.day small')) === n + ' שאלות, רצף של 3 ימים' && await href(q, 'a.day') === '#/practice/go' && await q.locator('a.day canvas.moon').count() === 1, await text(q, 'a.day'));
+  check('the daily practice, a round window at the foot: ' + n + ' questions, 3 days in a row, and straight into them; round it the three parts that stand on the pad and the one that waits', norm(await text(q, 'a.day small')) === n + ' שאלות, רצף של 3 ימים' && await href(q, 'a.day') === '#/practice/go' && J(await dayOf(q)) === J({ pic: '1-3', built: 3, waits: 1, goes: 0 }), await text(q, 'a.day') + J(await dayOf(q)));
   const all = await q.locator('#app').innerText();
   check('no schedule and no attendance in the digital campus, and no in-person course among the courses', !/לוח הזמנים|נוכחות|אני כאן/.test(all) && !(await q.locator('[data-course="sys"], #main [href*="apollo-system"]').count()) && !v.asked.some((u) => /apollo-schedule/.test(u)), v.asked.filter((u) => /api/.test(u)).join(' '));
   check('three places in the menu, and the practice has a red circle while it waits', J(await q.locator('#bar .nav-i').evaluateAll((a) => a.map((e) => [e.getAttribute('href'), e.firstChild.textContent, !!e.querySelector('.badge')]))) === J([['#/', 'הקורסים', false], ['#/practice', 'תרגול יומי', true], ['#/me', 'ההתקדמות שלי', false]]));
@@ -369,10 +386,10 @@ if (on('2', 'the campus home')) {
   await v.ctx.close();
 
   const d = await open('/maslul/', { store: { 'etz7-state:solo': partway({ cards: 'later', today: true }) } });
-  check('practice done for today: the moon is full and says so, 4 days in a row', norm(await text(d.page, 'a.day small')) === 'הושלם להיום, רצף של 4 ימים' && await d.page.getAttribute('a.day', 'data-full') === '1' && await href(d.page, 'a.day') === '#/practice' && !(await d.page.locator('#bar .badge').count()), await text(d.page, 'a.day'));
+  check('practice done for today: the window says so, 4 days in a row, and none of them waits', norm(await text(d.page, 'a.day small')) === 'הושלם להיום, רצף של 4 ימים' && J(await dayOf(d.page)) === J({ pic: '1-4', built: 4, waits: 0, goes: 0 }) && await href(d.page, 'a.day') === '#/practice' && !(await d.page.locator('#bar .badge').count()), await text(d.page, 'a.day'));
   await d.ctx.close();
   const f = await open('/maslul/', { store: { 'etz7-state:solo': partway({ cards: 'later', last: 2 }) } });
-  check('nothing waits and today is not counted yet: the moon says so and leads to the practice', norm(await text(f.page, 'a.day small')) === 'אין שאלות להיום, רצף של 3 ימים' && await href(f.page, 'a.day') === '#/practice', await text(f.page, 'a.day'));
+  check('nothing waits and today is not counted yet: the window offers five questions, and leads to the practice', norm(await text(f.page, 'a.day small')) === 'חמש שאלות לחיזוק, רצף של 3 ימים' && await href(f.page, 'a.day') === '#/practice', await text(f.page, 'a.day'));
   await f.ctx.close();
   /* the greeting of the morning is gone, and so is every zero: a course that was opened and not finished says so in words */
   const some = { v: 1, topics: { [ch1.id]: { lessons: { L1: { parts: { pos: { maslul: 0.3 } }, mstep: 2 } } } }, cards: {}, days: {}, evidence: [] };
@@ -394,7 +411,7 @@ if (on('2', 'the campus home')) {
       await w.page.setViewportSize({ width, height });
       const r = await w.page.evaluate(() => {
         const words = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }, box = (e) => e.getBoundingClientRect(), all = (q) => [...document.querySelectorAll('main ' + q)];
-        const set = [...all('.crsw > h2, .crss .kindw, .crs > b, .crs > small, a.day b, a.day small, #lead h1, #lead p, #lead .btn').map((e) => [e.textContent, words(e)]), ...all('.crs .pw, a.day .moon').map((e) => ['a window', box(e)])].filter((x) => x[1].width);
+        const set = [...all('.crsw > h2, .crss .kindw, .crs > b, .crs > small, a.day b, a.day small, #lead h1, #lead p, #lead .btn').map((e) => [e.textContent, words(e)]), ...all('.crs .pw, a.day .df-p').map((e) => ['a window', box(e)])].filter((x) => x[1].width);
         const on = []; set.forEach(([t, a], i) => set.slice(i + 1).forEach(([u, b]) => { if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) on.push(t + ' / ' + u); }));
         const kn = all('.crss .kindw').map(words), tabs = document.querySelector('.tabbar');
         const line = (e) => { const c = e && getComputedStyle(e, '::before'), b = e && box(e); return !e || c.display === 'none' || c.width !== '1px' ? 'none' : [b.top + parseFloat(c.top), b.bottom - parseFloat(c.bottom)].map(Math.round).join('-'); };
@@ -629,7 +646,7 @@ if (on('4b', 'a low window')) {
     check('a small phone held sideways, in the light mode: the whole bar stands on the round window of the photograph, and the words under it', !out.length && !l.errors.length, out.concat(l.errors).join(' | '));
     await l.ctx.close();
   }
-  /* the narrowest phone there is (and an iPhone with enlarged display): the week beside the Moon was wider than the screen */
+  /* the narrowest phone there is (and an iPhone with enlarged display): the week beside the Moon of that time was wider than the screen */
   await p.setViewportSize({ width: 320, height: 568 }); const side = [];
   for (const h of ['#/', '#/practice', '#/me', '#/settings', '#/course/apollo']) {
     await p.evaluate((x) => { location.hash = x; }, h); await p.waitForTimeout(400);
@@ -2057,8 +2074,8 @@ if (on('6', 'the practice exam')) {
 
 /* ---------- 7. the daily practice of the campus ---------- */
 if (on('7', 'the daily practice')) {
-  /* "תרגול יומי" (#/practice) is a place of the campus: one sentence about today, the week and one button, under a moon that fills
-     as the questions are answered. The questions themselves are a focused screen (#/practice/go, #/practice/more);
+  /* "תרגול יומי" (#/practice) is a place of the campus: how many practices are left until the launch, what the one of today builds, and one button, beside
+     the launcher that the days build (7b). The questions themselves are a focused screen (#/practice/go, #/practice/more);
      tools/e2e_campus.mjs checks the place in full */
   const left = (page) => page.locator('.ptop .left').getAttribute('aria-valuemax');
   const z = await open('/maslul/#/practice', { note: LEARNER });
@@ -2081,14 +2098,17 @@ if (on('7', 'the daily practice')) {
   const n = 12;
   const un = await under(p); check('the rows of the practice, opened: the words pass under the bar, not over its words', !un.length, un.slice(0, 3).join(' | '));
   await p.evaluate(() => { document.querySelectorAll('main details').forEach((d) => { d.open = false; }); window.scrollTo(0, 0); });
-  check('questions wait: how many, the days in a row, the week, and one button', norm(await text(p, '#main h1')) === n + ' שאלות מחכות להיום' && /רצף של 3 ימים/.test(await text(p, '#main')) && await p.locator('#main .week').count() === 1 && await p.locator('#main .btn').count() === 1 && await href(p, '#main .btn') === '#/practice/go', await text(p, '#main'));
+  check('questions wait: which launcher it is, how many practices are left until it flies, what today builds, how many questions that takes, the days in a row, and one button', norm(await text(p, '.df-h')) === 'דגם 1 מתוך 7: הרקטה של גודארד, 1926' && norm(await text(p, '#main h1')) === 'היום עולה המנוע' && new RegExp('^' + n + ' שאלות, בערך \\d דקות\\.$').test(norm(await text(p, '#main .lead > p:not([class])'))) && /3 ימים ברצף/.test(await text(p, '#main')) && await padIs(p, { pic: '1-3', part: '1-4p', line: '1-4o', gone: '', n: 2, built: 3, waits: 1, goes: 0, s: 'wait' }) && await p.locator('#main .btn').count() === 1 && await href(p, '#main .btn') === '#/practice/go', await text(p, '#main'));
   await p.click('#main .btn');
   await p.waitForSelector('.q-t', { timeout: 10000 }).catch(() => {});
-  check('the questions: a focused screen under the moon; its way back is the practice, and there is no navigation', new URL(p.url()).hash === '#/practice/go' && await href(p, '.ptop a.back') === '#/practice' && !(await p.locator('.tabbar, #bar').count()) && await p.locator('.moon').count() === 1 && await p.locator('.ptop .fx-snd').count() === 1, p.url());
+  check('the questions: a focused screen over the same photograph; its way back is the practice, and there is no navigation', new URL(p.url()).hash === '#/practice/go' && await href(p, '.ptop a.back') === '#/practice' && !(await p.locator('.tabbar, #bar').count()) && await padIs(p, { pic: '1-3', part: '1-4p', line: '1-4o', s: 'round' }) && await p.locator('.ptop .fx-snd').count() === 1, p.url());
+  const hangs = () => p.evaluate(() => -new DOMMatrix([...document.querySelectorAll('#bg .df')].pop().querySelector('.dp-u').style.transform).m42), f0 = await hangs();
   check('questions wait: ' + n + ' of them, one on the screen', await left(p) === String(n) && norm(await text(p, '.ptop .left')) === '1 מתוך ' + n && await p.locator('.q-t').count() === 1, await text(p, '.ptop .left'));
   check('each question says where it is from', norm(await text(p, '.kick')) === C.name + ', פרק 1, ' + ch1.short, await text(p, '.kick'));
   const a1 = await answer(p, ASKED, 'right');
   check('the question is a review question of the course', a1.found);
+  const f1 = await hangs();
+  check('every answer brings the part of today closer to its place', f0 > 20 && Math.abs(f1 / f0 - (1 - 0.94 / n)) < 0.01, JSON.stringify([f0, f1]));
   let r = await record(p);
   const c1 = r.cards[a1.q.id];
   check('a right answer: the next time in 2 days (the same schedule as the campus)', c1.reps === 1 && Math.abs(c1.S - 2.3065) < 1e-6 && c1.due === NOW.getTime() + 2 * DAY && c1.last === NOW.getTime() && c1.okDays === 1, JSON.stringify(c1));
@@ -2103,19 +2123,19 @@ if (on('7', 'the daily practice')) {
   for (let k = 2; k < n; k++) { await answer(p, ASKED, 'right'); await next(p); }
   await p.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
   const d = norm(await text(p, '.done-s'));
-  check('the end: the result, 4 days in a row and the week', d.includes((n - 1) + ' מתוך ' + n + ' תשובות נכונות') && /רצף של 4 ימים/.test(d) && await p.locator('.done-s .week i.d').count() >= 2, d.slice(0, 200));
+  check('the end: what stands now and what is told about it, the result, 4 days in a row, and what tomorrow brings', norm(await text(p, '.done-s h1')) === 'המנוע במקום' && /גודארד שם אותו למעלה/.test(d) && d.includes((n - 1) + ' מתוך ' + n + ' תשובות נכונות') && /4 ימים ברצף/.test(d) && /מחר: שיגור/.test(d) && await padIs(p, { pic: '1-4', part: '', line: '', s: '', n: 1, built: 4, waits: 0 }), d.slice(0, 300));
   check('and at that moment the tab of the browser stops saying that a practice waits', await p.title() === 'תרגול יומי | קמפוס חלל', await p.title());
   check('from the end: back to the topic the learner is in', norm(await text(p, '.done-s .btn')) === 'להמשיך ללמוד' && await href(p, '.done-s .btn') === lessonHash(ch2, ch2.lessons[2]), await href(p, '.done-s .btn'));
   await p.goto(BASE + '/maslul/'); await p.waitForSelector('a.day', { timeout: 5000 }).catch(() => {});
-  check('back home: the moon is full, 4 days in a row, and nothing red in the menu or in the name of the tab', norm(await text(p, 'a.day small')) === 'הושלם להיום, רצף של 4 ימים' && await p.getAttribute('a.day', 'data-full') === '1' && !(await p.locator('#bar .badge').count()) && await p.title() === 'קמפוס חלל', await text(p, 'a.day'));
+  check('back home: done for today, 4 days in a row, and nothing red in the menu or in the name of the tab', norm(await text(p, 'a.day small')) === 'הושלם להיום, רצף של 4 ימים' && JSON.stringify(await dayOf(p)) === JSON.stringify({ pic: '1-4', built: 4, waits: 0, goes: 0 }) && !(await p.locator('#bar .badge').count()) && await p.title() === 'קמפוס חלל', await text(p, 'a.day'));
   await p.goto(BASE + '/maslul/#/practice'); await p.waitForSelector('main.plc', { timeout: 5000 }).catch(() => {});
-  check('the practice again today: done, what waits tomorrow, and five more on request', norm(await text(p, '#main h1')) === 'סיימת להיום' && /רצף של 4 ימים\. מחר/.test(norm(await text(p, '#main'))) && norm(await text(p, '#main a.lnk')) === 'עוד חמש שאלות' && await href(p, '#main a.lnk') === '#/practice/more', await text(p, '#main'));
+  check('the practice again today: done, what tomorrow brings, and five more on request', norm(await text(p, '#main h1')) === 'המנוע במקום' && /מחר: שיגור.*4 ימים ברצף/.test(norm(await text(p, '#main'))) && norm(await text(p, '#main a.lnk')) === 'עוד חמש שאלות' && await href(p, '#main a.lnk') === '#/practice/more', await text(p, '#main'));
   await p.click('#main a.lnk');
   await p.waitForSelector('.q-t', { timeout: 5000 }).catch(() => {});
   check('five more questions', await left(p) === '5', await left(p));
   for (let k = 0; k < 5; k++) { await answer(p, ASKED, 'right'); await next(p); }
   await p.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
-  check('all of them right: a full moon, and five more again on request', norm(await text(p, '.done-s h1')) === 'ירח מלא' && /כל 5 התשובות נכונות/.test(await text(p, '.done-s')) && norm(await text(p, '.done-s a.lnk')) === 'עוד חמש שאלות', await text(p, '.done-s'));
+  check('another round on the same day: said so, the number stays, and five more again on request', norm(await text(p, '.done-s h1')) === 'סיימת סבב נוסף' && (await padOf(p)).n === 1 && /כל 5 התשובות נכונות/.test(await text(p, '.done-s')) && norm(await text(p, '.done-s a.lnk')) === 'עוד חמש שאלות', await text(p, '.done-s'));
   await p.click('.done-s a.lnk');
   await p.waitForSelector('.q-t', { timeout: 5000 }).catch(() => {});
   check('pressing it again starts another round', await left(p) === '5' && norm(await text(p, '.ptop .left')) === '1 מתוך 5', await text(p, '.ptop .left'));
@@ -2130,9 +2150,10 @@ if (on('7', 'the daily practice')) {
   rec.cards['ap01-r-gone-1'] = { due: NOW.getTime() - DAY, topic: ch1.id, seeded: NOW.getTime() - 9 * DAY };
   const fresh = mine1[mine1.length - 1].id; delete rec.cards[fresh];
   const y = await open('/maslul/#/practice', { store: { 'etz7-state:solo': JSON.stringify(rec) } });
-  await y.page.waitForFunction(() => /^4 שאלות/.test((document.querySelector('#main h1') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => {});
+  const asks = (page) => text(page, '#main .lead > p:not([class])').then(norm);      /* what the practice of today takes */
+  for (let k = 0; k < 80 && !/^4 שאלות/.test(await asks(y.page)); k++) await y.page.waitForTimeout(100);
   let yr = await record(y.page);
-  check('studied last evening, back in the morning: the questions of today wait already, and one that is gone from the course does not', norm(await text(y.page, '#main h1')) === '4 שאלות מחכות להיום' && yr.cards['ap01-r-gone-1'].topic === '', await text(y.page, '#main h1'));
+  check('studied last evening, back in the morning: the questions of today wait already, and one that is gone from the course does not', (await asks(y.page)).startsWith('4 שאלות, בערך 2 דקות.') && yr.cards['ap01-r-gone-1'].topic === '', await asks(y.page));
   check('a question that is new in a finished topic joins from tomorrow', !!yr.cards[fresh] && yr.cards[fresh].due === NOW.getTime() + DAY && yr.cards[fresh].topic === ch1.id, J(yr.cards[fresh]));
   await y.page.click('#main .btn'); await y.page.waitForSelector('.q-t', { timeout: 8000 }).catch(() => {});
   check('the round holds the same four', await left(y.page) === '4', await left(y.page));
@@ -2141,7 +2162,7 @@ if (on('7', 'the daily practice')) {
   yr = await record(y.page);
   check('answered on two days in a row, also when less than 24 hours passed: a whole day of remembering counts', seenQ.includes(mine1[3].id) && yr.cards[mine1[3].id].due >= NOW.getTime() + 5 * DAY, J(yr.cards[mine1[3].id]));
   await y.page.goto(BASE + '/maslul/#/practice'); await y.page.waitForSelector('main.plc', { timeout: 5000 }).catch(() => {});
-  check('and then the day is done', norm(await text(y.page, '#main h1')) === 'סיימת להיום' && !/בהמשך היום/.test(await text(y.page, '#main')), await text(y.page, '#main'));
+  check('and then the day is done', norm(await text(y.page, '#main h1')) === 'המנוע במקום' && !/בהמשך היום/.test(await text(y.page, '#main')), await text(y.page, '#main'));
   check('no errors', y.errors.length === 0, y.errors.join(' | '));
   await y.ctx.close();
 
@@ -2152,14 +2173,14 @@ if (on('7', 'the daily practice')) {
   check('12 wait and a practice is 10 long: ten are asked', await left(gp) === '10', await left(gp));
   for (let k = 0; k < 4; k++) { await answer(gp, ASKED, 'right'); await next(gp); }
   await gp.goto(BASE + '/maslul/#/practice'); await gp.waitForSelector('main.plc', { timeout: 5000 }).catch(() => {});
-  check('stopped in the middle: the rest of the ten still waits, and says so in the name of the tab', norm(await text(gp, '#main h1')) === '6 שאלות מחכות להיום' && await gp.title() === '(1) תרגול יומי | קמפוס חלל', await text(gp, '#main h1') + ' ' + await gp.title());
+  check('stopped in the middle: the rest of the ten still waits, and says so in the name of the tab', /^6 שאלות,/.test(await asks(gp)) && await gp.title() === '(1) תרגול יומי | קמפוס חלל', await asks(gp) + ' ' + await gp.title());
   await gp.click('#main .btn'); await gp.waitForSelector('.q-t', { timeout: 8000 }).catch(() => {});
   check('and only the rest is asked', await left(gp) === '6', await left(gp));
   for (let k = 0; k < 6; k++) { await answer(gp, ASKED, 'right'); await next(gp); }
   await gp.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
-  check('ten were answered: today is done, though two more wait, and they are offered', await gp.title() === 'תרגול יומי | קמפוס חלל' && norm(await text(gp, '.done-s a.lnk')) === 'לשאלות שנשארו' && /מה שנשאר מחכה לפעם הבאה/.test(await text(gp, '.done-s')), await gp.title() + ' ' + await text(gp, '.done-s'));
+  check('ten were answered: today is done, though two more wait, and they are offered', await gp.title() === 'תרגול יומי | קמפוס חלל' && norm(await text(gp, '.done-s a.lnk')) === 'לשאלות שנשארו' && /מחר: שיגור/.test(await text(gp, '.done-s')), await gp.title() + ' ' + await text(gp, '.done-s'));
   await gp.goto(BASE + '/maslul/#/practice'); await gp.waitForSelector('main.plc', { timeout: 5000 }).catch(() => {});
-  check('the practice says the same: done, two are left for whoever wants them, and nothing red in the menu', norm(await text(gp, '#main h1')) === 'סיימת להיום' && /נשארו עוד 2 שאלות/.test(await text(gp, '#main')) && norm(await text(gp, '#main a.lnk')) === 'לשאלות שנשארו' && !(await gp.locator('#bar .badge').count()), await text(gp, '#main'));
+  check('the practice says the same: done, what is left is there for whoever wants it, and nothing red in the menu', norm(await text(gp, '#main h1')) === 'המנוע במקום' && norm(await text(gp, '#main a.lnk')) === 'לשאלות שנשארו' && !(await gp.locator('#bar .badge').count()), await text(gp, '#main'));
   await gp.click('#main a.lnk'); await gp.waitForSelector('.q-t', { timeout: 8000 }).catch(() => {});
   check('and they open', await left(gp) === '2', await left(gp));
   check('no errors', g.errors.length === 0, g.errors.join(' | '));
@@ -2199,16 +2220,148 @@ if (on('7', 'the daily practice')) {
   const w = JSON.parse(partway({ cards: 'later' })); w.days = { '2026-12-08': 5, '2026-12-09': 5, '2026-12-10': 5 };      /* Tuesday to Thursday */
   const wv = await open('/maslul/#/practice', { store: { 'etz7-state:solo': JSON.stringify(w) } });
   const onDay = async (iso, at, sel) => { await wv.page.clock.setFixedTime(new Date(iso)); await wv.page.goto(BASE + '/maslul/' + at); await wv.page.reload(); await wv.page.waitForSelector(sel, { timeout: 8000 }).catch(() => {}); return norm(await text(wv.page, sel)); };
-  const sat = await onDay('2026-12-12T09:00:00Z', '#/practice', 'main.plc'), sun = await onDay('2026-12-13T09:00:00Z', '', 'a.day small'), mon = await onDay('2026-12-14T09:00:00Z', '', 'a.day small');
-  check('Saturday: the practice says that the weekend breaks nothing', /שישי ושבת לא שוברים/.test(sat), sat);
+  const sat = await onDay('2026-12-12T09:00:00Z', '#/practice', 'main.plc'), sun = await onDay('2026-12-13T09:00:00Z', '', 'a.day small'), mon = await onDay('2026-12-14T09:00:00Z', '', 'a.day small'), left1 = await dayOf(wv.page);
+  check('Saturday: the practice says that the weekend takes nothing off', /שישי ושבת לא מורידים חלקים/.test(sat), sat);
   check('Sunday: the three days of last week still stand', /רצף של 3 ימים/.test(sun), sun);
-  check('Monday, after a Sunday without learning: the run is over', mon.length > 0 && !/רצף/.test(mon), mon);
+  check('Monday, after a Sunday without learning: the run is over, and two of the three parts went', mon.length > 0 && !/רצף/.test(mon) && J(left1) === J({ pic: '1-1', built: 1, waits: 1, goes: 0 }), mon + J(left1));
   await wv.ctx.close();
 
   const x = await open('/maslul/#/sys/practice');
   await x.page.waitForSelector('main.plc', { timeout: 8000 }).catch(() => {});
   check('the daily practice of the in-person course: the same film, one press away', await x.page.locator('#main a.lnk').evaluateAll((a) => a.some((e) => e.getAttribute('href') === '#/sys/practice/why' || e.getAttribute('href') === '#/practice/why')), await text(x.page, '#main'));
   await x.ctx.close();
+}
+
+/* ---------- 7b. the launchers of the daily practice ---------- */
+if (on('7b', 'the launchers of the daily practice')) {
+  /* The days of practice build launchers, one after the other (PADS and runNow() in app.js, streak.js): four parts and a launch, and the next day the next model.
+     What grows is the success: a day that was missed takes two parts off the pad, and what has flown stays */
+  const J = JSON.stringify, at = (hm, day = TODAY) => new Date(day + 'T' + hm + ':00+02:00'), back = (from, n) => Array.from({ length: n }, (_, i) => i + from);
+  /* somebody who learnt on these days: so many days before that moment. only: how many questions wait */
+  const rec = (now, list, cards = 'due', only = 12) => { const r = JSON.parse(partway({ cards })); r.days = Object.fromEntries(list.map((k) => [new Date(now.getTime() + 2 * 36e5 - k * DAY).toISOString().slice(0, 10), 5]));
+    if (cards === 'due') Object.keys(r.cards).forEach((id, i) => { if (i >= only) r.cards[id].due = now.getTime() + 6 * DAY; }); return J(r); };
+  const go = (path, now, list, cards, only, { store, ...o } = {}) => open('/maslul/' + path, { now, store: { 'etz7-state:solo': rec(now, list, cards, only), 'campus-sync': J({ uid: 'u1' }), ...store }, ...o });
+
+  /* every way it can stand: which launcher, the photograph of its pad, the part of today, the outlines of what goes or went, the number and the lines of the way */
+  const EVE = at('20:30'), FRI = at('21:00', '2026-12-18'), none = { part: '', line: '', gone: '' }, WAYS = [
+    ['first', 'the first day of all: an empty place, the outline of the first part, and that part over it', NOW, [], 'due', 'היום מקימים את המסגרת', { pic: '1-0', part: '1-1p', line: '1-1o', gone: '', n: 5, built: 0, waits: 1, goes: 0, s: 'wait' }],
+    ['learnt', 'a topic was learnt today and its practice still waits: the part is not in its place yet', NOW, back(0, 4), 'due', 'היום עולה המנוע', { pic: '1-3', part: '1-4p', n: 2, built: 3, waits: 1, goes: 0 }],
+    ['evening', 'the evening of a day that waits: the two upper parts are the ones that go', EVE, back(1, 3), 'due', 'בחצות יורדים שני חלקים', { pic: '1-3', part: '1-4p', gone: '1-2o,1-3o', n: 2, built: 1, waits: 1, goes: 2, s: 'eve' }],
+    ['one', 'the evening of the second day: only one part stands, and only one goes', EVE, back(1, 1), 'due', 'בחצות יורד החלק שבנית', { pic: '1-1', part: '1-2p', gone: '1-1o', n: 4, built: 0, waits: 1, goes: 1, s: 'eve' }],
+    ['missed', 'after a day that was missed: two parts went, their outlines are there, and nothing hangs', NOW, back(2, 4), 'due', 'שני חלקים ירדו', { pic: '1-2', part: '', line: '', gone: '1-3o,1-4o', n: 3, built: 2, waits: 1, goes: 0, s: 'lost' }],
+    ['days', 'after more days than there are parts: an empty pad, and it says so', NOW, back(8, 3), 'due', '3 חלקים ירדו', { pic: '1-0', part: '', gone: '1-1o,1-2o', n: 5, built: 0, waits: 1, s: 'lost' }],
+    ['flown', 'days were missed after a launch: what has flown stays, and the pad of the next one waits', NOW, back(6, 5), 'due', 'היום עולה השלב המרכזי', { pic: '2-0', part: '2-1p', line: '2-1o', gone: '', n: 5, built: 0, waits: 1, s: 'wait' }],
+    ['friday', 'the evening of a Friday: nothing goes tonight', FRI, back(1, 3), 'due', 'היום עולה המנוע', { pic: '1-3', part: '1-4p', gone: '', n: 2, built: 3, waits: 1, goes: 0, s: 'wait' }],
+    ['free', 'nothing is due: five questions of what was learnt build the day', NOW, back(1, 6), 'later', 'היום מתחברים ארבעת המאיצים', { pic: '2-1', part: '2-2p', n: 4, built: 1, waits: 1 }],
+    ['fuel', 'a day of fuel: nothing hangs, and the frost of the full tanks rises along the launcher', NOW, back(1, 8), 'due', 'היום מתדלקים', { pic: '2-3', part: '2-4', line: '2-4o', n: 2, built: 3, waits: 1 }],
+    ['launch', 'the day of the launch: the launcher stands whole, and only the launch is left', NOW, back(1, 4), 'due', 'היום משגרים', { ...none, pic: '1-4', n: 1, built: 4, waits: 0, s: 'wait' }],
+    ['done', 'a part was built today: it stands in its place, and nothing hangs', NOW, back(0, 3), 'later', 'הצינורות מחוברים', { ...none, pic: '1-3', n: 2, built: 3, waits: 0, s: '' }],
+    ['flies', 'the launch was today: the last picture of its film, and no way that is still ahead', NOW, back(0, 5), 'later', '2.5 שניות באוויר', { ...none, pic: '1-5', n: null, built: 0, waits: 0, s: '' }],
+    ['again', 'after all seven: the next Starship, and which launch of it this is', NOW, back(1, 36), 'due', 'היום נסגר המאיץ', { pic: '7-1', part: '7-2p', n: 4, built: 1, waits: 1 }]];
+  const seen = {};
+  for (let k = 0; k < WAYS.length; k += 5) await Promise.all(WAYS.slice(k, k + 5).map(async ([id, name, now, list, cards, h, want]) => {
+    const v = await go('#/practice', now, list, cards), p = v.page, ok = await padIs(p, want), says = norm(await text(p, '#main .lead'));
+    check(name, ok && norm(await text(p, '#main h1')) === h && await p.locator('#main .btn').count() === 1 && !v.errors.length, J([says, v.errors])); seen[id] = { says, b: [norm(await text(p, '#main .btn')), await href(p, '#main .btn')], more: [norm(await text(p, '#main a.lnk')), await href(p, '#main a.lnk')] };
+    if (id === 'evening') {
+      check('in the evening it says what goes, what keeps it, and how long is left to the second', /12 שאלות, בערך \d דקות\. זה שומר עליהם, ומוסיף עוד אחד\./.test(says) && norm(await text(p, '.df-c')) === '3:30:00 עד חצות', says);
+      await p.clock.setFixedTime(new Date(EVE.getTime() + 61e3)); for (let i = 0; i < 40 && !/3:28:59/.test(await text(p, '.df-c')); i++) await p.waitForTimeout(100);
+      check('and the digits run', /3:28:59/.test(await text(p, '.df-c')), await text(p, '.df-c'));
+    }
+    await v.ctx.close();
+  }));
+  check('the first day tells what the first launcher was, and in how many practices it flies', /דגם 1 מתוך 7: הרקטה של גודארד, 1926/.test(seen.first.says) && /5 תרגולים לשיגור/.test(seen.first.says) && /הרקטה הראשונה עם דלק נוזלי\. 12 שאלות/.test(seen.first.says), seen.first.says);
+  check('a day that was missed: what happened in one sentence, and a button that brings a part back', /יום אחד בלי תרגול\. התרגול של היום מחזיר אחד: 12 שאלות/.test(seen.missed.says) && seen.missed.b[0] === 'להחזיר חלק' && /5 ימים בלי תרגול/.test(seen.days.says), J([seen.missed, seen.days.says]));
+  check('a Friday says that the weekend takes nothing off', /שישי ושבת לא מורידים חלקים\./.test(seen.friday.says), seen.friday.says);
+  check('nothing is due: the button leads to five questions', J(seen.free.b) === J(['להתחיל', '#/practice/more']), J(seen.free.b));
+  check('after a launch: which one it was, what comes tomorrow, and the way to all of them', /^הרקטה של גודארד, 1926/.test(seen.flies.says) && /מחר: המשגר של ספוטניק/.test(seen.flies.says) && J(seen.flies.more) === J(['לכל המשגרים', '#/practice/launchers']), J(seen.flies));
+  check('the second flight of Starship is counted', /^סטארשיפ, שיגור מספר 2/.test(seen.again.says), seen.again.says);
+
+  /* what stands open goes on with the hours: the window on the home, and the words of the practice */
+  const e = await go('#/', NOW, back(1, 3)), q = e.page, hour = async (d) => { await q.clock.setFixedTime(d); await q.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await q.waitForTimeout(200); };
+  await hour(at('15:00')); const day = norm(await text(q, 'a.day small')); await hour(EVE);
+  check('the home stood open since the morning: in the evening the window of the practice says how long is left, and its ring shows what goes', day === '12 שאלות, רצף של 3 ימים' && norm(await text(q, 'a.day small')) === 'עוד 3 שעות עד חצות, רצף של 3 ימים' && J(await dayOf(q)) === J({ pic: '1-3', built: 1, waits: 1, goes: 2 }), J([day, await text(q, 'a.day small'), await dayOf(q)]));
+  await hour(NOW); await q.evaluate(() => { location.hash = '#/practice'; }); await padIs(q, { pic: '1-3', s: 'wait' }); const h0 = norm(await text(q, '#main h1')); await hour(EVE); await q.waitForFunction(() => document.querySelector('main.plc[data-eve]'), null, { timeout: 5000 }).catch(() => {});
+  check('and so does the practice: in the evening its words change by themselves', h0 === 'היום עולה המנוע' && norm(await text(q, '#main h1')) === 'בחצות יורדים שני חלקים' && await padIs(q, { goes: 2, s: 'eve' }), J([h0, await text(q, '#main h1')]));
+  check('the hours: no errors', !e.errors.length, e.errors.join(' | ')); await e.ctx.close();
+
+  /* all the launchers: those that flew are lit, the one on the pad as far as it is built, and every one of them can be asked about. With the keys too */
+  const lit = (p) => p.evaluate(() => [...document.querySelectorAll('.fl-l')].map((l) => (l.classList.contains('on') ? 1 : 0)).join(''));
+  for (const width of [1440, 390]) {
+    const v = await go('#/practice', NOW, back(1, 12), 'due', 12, { width }), p = v.page, w = width + ', '; await padIs(p, { pic: '3-2' });
+    await p.click('.df-e'); await p.waitForSelector('.fl-i.on', { timeout: 8000 }).catch(() => {});
+    const box = await p.evaluate(() => { const W = innerWidth, l = [...document.querySelectorAll('.fl-b')].map((b) => b.getBoundingClientRect()), say = document.querySelector('.fl-w').getBoundingClientRect(); return { n: l.length, in: l.every((b) => b.left >= -1 && b.right <= W + 1 && b.top >= 0 && b.bottom <= innerHeight), under: say.top - Math.max(...l.map((b) => b.bottom)), side: document.documentElement.scrollWidth - W, more: document.documentElement.scrollHeight - innerHeight }; });
+    check(w + 'the round window at the end of the way opens all seven, side by side: two are lit, and the third as far as it is built', new URL(p.url()).hash === '#/practice/launchers' && await lit(p) === '1110000' && box.n === 7 && box.in && box.side <= 0 && box.more <= 0 && (width > 760 || box.under >= 0) && await href(p, '.ptop a.back') === '#/practice', J([await lit(p), box]));
+    const on = []; for (const [W, H] of width > 760 ? [[1920, 1080], [1440, 810], [1295, 600], [1024, 768], [1440, 900]] : [[390, 660], [360, 640], [390, 844]]) {
+      await p.setViewportSize({ width: W, height: H }); await p.waitForTimeout(250);
+      on.push(...await p.evaluate(() => {
+        const l = [], t = document.createTreeWalker(APP(), NodeFilter.SHOW_TEXT); function APP() { return document.getElementById('app'); }
+        while (t.nextNode()) { const e = t.currentNode.parentElement, r = document.createRange(); if (!t.currentNode.data.trim() || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue; r.selectNodeContents(t.currentNode); const b = r.getBoundingClientRect(); if (b.width > 2) l.push([t.currentNode.data, b]); }
+        const o = [innerWidth + 'x' + innerHeight + ': ' + l.length].filter(() => l.length < 12 || !l.some((x) => x[0] === 'הדמיה')); l.forEach(([a, A], i) => l.slice(i + 1).forEach(([b, B]) => { if (Math.min(A.right, B.right) - Math.max(A.left, B.left) > 1 && Math.min(A.bottom, B.bottom) - Math.max(A.top, B.top) > 1) o.push(innerWidth + 'x' + innerHeight + ': ' + a + ' / ' + b); })); return o;
+      }));
+    }
+    check(w + 'it says that the pictures are a visualisation, and no word stands on another, in any window', !on.length, J(on));
+    check(w + 'its words: how many flew, and what stands on the pad', norm(await text(p, '.fl-w .df-h')) === '2 מתוך 7 כבר טסו' && norm(await text(p, '.fl-w h1')) === 'על הכן: ווסטוק, 1961' && await href(p, '.fl-w .btn') === '#/practice', await text(p, '.fl-w'));
+    await p.focus('.fl-b[data-k="7"]'); await p.keyboard.press('Enter');
+    check(w + 'one that is still ahead: what it was the first to do, and in how many practices it comes', norm(await text(p, '.fl-w h1')) === 'סטארשיפ' && /הגבוה והחזק ביותר שנבנה\. עולה לכן בעוד 18 תרגולים\./.test(await text(p, '.fl-w')) && await p.getAttribute('.fl-b[data-k="7"]', 'aria-pressed') === 'true' && await p.evaluate(() => document.activeElement.dataset.k) === '7', await text(p, '.fl-w'));
+    await p.click('.fl-b[data-k="1"]');
+    check(w + 'one that flew: what happened, and its launch once more', norm(await text(p, '.fl-w h1')) === '2.5 שניות באוויר' && norm(await text(p, '.fl-w .btn')) === 'לראות את השיגור', await text(p, '.fl-w'));
+    await p.click('[data-fly]'); const film = await p.waitForFunction(() => { const f = document.querySelector('.fl-f.on video.on'); return f && f.currentTime > 0; }, null, { timeout: 8000 }).then(() => true, () => false);
+    await p.keyboard.press('Escape'); await p.waitForSelector('.fl-f', { state: 'detached', timeout: 4000 }).catch(() => {});
+    check(w + 'the launch fills the screen, a key passes it, and the reader is where they were', film && !(await p.locator('.fl-f').count()) && await p.evaluate(() => document.activeElement.hasAttribute('data-fly')) && !v.errors.length, J([film, v.errors]));
+    await v.ctx.close();
+  }
+  const nw = await open('/maslul/#/practice/launchers', { note: LEARNER }); await nw.page.waitForSelector('.fl-i.on', { timeout: 8000 }).catch(() => {});
+  check('before the first practice: the seven wait in the dark, and it says how it works', await lit(nw.page) === '0000000' && norm(await text(nw.page, '.fl-w h1')) === 'מגודארד ועד סטארשיפ' && /ביום החמישי המשגר טס, והדגם הבא עולה לכן/.test(await text(nw.page, '.fl-w')) && !nw.errors.length, await text(nw.page, '.fl-w')); await nw.ctx.close();
+
+  /* on a phone the photograph goes up and down behind the words, so that the place of the part of today is seen whole: under the bar and over the first word */
+  for (const [width, height, scheme] of [[390, 844], [390, 660], [360, 640], [390, 660, 'light']]) await Promise.all([[0, 1], [7, 2], [13, 3], [18, 4], [26, 6], [32, 7]].map(async ([n, m]) => {
+    const v = await go('#/practice', NOW, back(1, n), 'due', 12, { width, height, store: scheme ? { 'campus:look': J({ m: 'light' }) } : {} }), p = v.page; await p.waitForSelector('#bg .dp-o.on', { state: 'attached', timeout: 8000 }).catch(() => {}); await p.waitForTimeout(300);
+    /* the picture of an outline has a margin of 32 of the 1440 lines of the photograph round it */
+    const b = await p.evaluate(() => { const o = document.querySelector('#bg .dp-o.on').getBoundingClientRect(), d = document.querySelector('#bg .dp').getBoundingClientRect().height * 32 / 1440, t = document.querySelector('.lead .df-h').getBoundingClientRect(); return { t: Math.round(o.top + d), b: Math.round(o.bottom - d), say: Math.round(t.top), more: document.documentElement.scrollHeight - innerHeight }; });
+    check(width + 'x' + height + (scheme ? ', light' : '') + ', model ' + m + ': the place of the part of today is seen whole, and the screen does not scroll', b.t >= 0 && b.b <= b.say + 3 && b.more <= 0, J(b)); await v.ctx.close();
+  }));
+
+  /* a round with motion: the part comes down with every answer, docks at the end while the words make place, and the number changes there */
+  const MOVES = { motion: 'no-preference' }, played = (p) => p.evaluate(() => { const v = document.querySelector('#bg .df video.on'), P = document.querySelector('.player,.plc'); return v ? { t: v.currentTime, film: v.closest('.df').classList.contains('film'), hush: P.classList.contains('hush'), end: !!document.querySelector('.done-s') } : null; });
+  const starts = async (p, ms = 6000) => { for (let k = 0; k < ms / 40; k++) { const x = await played(p); if (x && x.film && x.t > 0) return x; await p.waitForTimeout(40); } return null; };
+  const round = async (p, n) => { for (let k = 0; k < n; k++) { const x = await answer(p, ASKED, 'right'); if (!x.found) return false; await next(p); } return true; };
+  const f = await go('#/practice/go', NOW, back(1, 3), 'due', 2, MOVES), fp = f.page;
+  await padIs(fp, { pic: '1-3', part: '1-4p', s: 'round' }); await round(fp, 2);
+  const a = await fp.waitForFunction(() => { const d = document.querySelector('#bg .df[data-s="dock"]'); return d && { hush: !!document.querySelector('.player.hush'), end: !!document.querySelector('.done-s') }; }, null, { timeout: 6000 }).then((h) => h.jsonValue(), () => null);
+  check('the last answer: the part goes into its place, and the words are not there meanwhile', !!a && a.hush && !a.end, J(a));
+  await fp.waitForSelector('.done-s', { timeout: 8000 }).catch(() => {});
+  check('it stands at the photograph of the new day, and there the number goes from 2 to 1', await padIs(fp, { pic: '1-4', part: '', n: 1, built: 4, waits: 0, s: '' }) && norm(await text(fp, '.done-s h1')) === 'המנוע במקום' && await fp.locator('.df-n .was').count() === 1 && !(await fp.locator('.hush,[data-hold]').count()), await text(fp, '.done-s'));
+  await fp.goto(BASE + '/maslul/#/practice'); await fp.waitForSelector('main.plc h1'); await fp.waitForTimeout(700);
+  check('and it is shown once: the practice stands at the new day, and nothing moves', !(await fp.locator('.hush, .df-n .was, #bg video').count()) && await padIs(fp, { pic: '1-4', n: 1, s: '' }) && !f.errors.length, f.errors.join(' | ')); await f.ctx.close();
+
+  /* the fifth day: the launch. Starship has two films, the launch and the booster that comes back, and a press passes one of them */
+  const t = await go('#/practice/go', NOW, back(1, 34), 'due', 1, MOVES), tp = t.page; await padIs(tp, { pic: '7-4', s: 'round' }); for (let k = 0; k < 60 && t.asked.filter((u) => /\.mp4$/.test(u)).length < 2; k++) await tp.waitForTimeout(50);
+  const films = t.asked.filter((u) => /\.mp4$/.test(u)).map((u) => u.replace(/^.*\/w\//, '')); await round(tp, 1);
+  const one = await starts(tp), src = () => tp.evaluate(() => { const v = document.querySelector('#bg .df video.on'); return v ? v.src : ''; }), s1 = await src(); await tp.mouse.click(600, 300);
+  for (let k = 0; k < 100 && (await src()) === s1; k++) await tp.waitForTimeout(40); const two = await played(tp), s2 = await src(); await tp.mouse.click(600, 300); await tp.waitForSelector('.done-s', { timeout: 1500 }).catch(() => {});
+  check('the day of the launch: its films are here before the last answer, the words make place, a press passes one of them, and another the next one', J(films) === J(['7.mp4', '7b.mp4']) && !!one && one.hush && !one.end && !!two && two.hush && !two.end && s1 !== s2 && norm(await text(tp, '.done-s h1')) === 'המאיץ חזר הביתה' && await padIs(tp, { pic: '7-5', n: null }) && !t.errors.length, J([films, one, two, await text(tp, '.done-s'), t.errors])); await t.ctx.close();
+
+  /* the part that hangs over the launcher sways: on a sharp screen the photograph under it stays in its place, up to the edge of the window */
+  const h2 = await go('#/practice', NOW, back(1, 22), 'due', 12, { ...MOVES, width: 1440, height: 810, dpr: 2 }), hp = h2.page; await padIs(hp, { pic: '5-2', part: '5-3p', s: 'wait' }); await hp.waitForFunction(() => document.getAnimations().some((x) => x.animationName === 'fx-sway' && x.currentTime > 1600), null, { timeout: 8000 }).catch(() => {});
+  const rim = await hp.evaluate(async (src) => { const im = new Image(); im.src = 'data:image/png;base64,' + src; await im.decode(); const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = im.width; c.height = 1; x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, im.width, 1).data; return Array.from({ length: im.width }, (_, i) => d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]); }, (await hp.screenshot({ type: 'png', clip: { x: 0, y: 486, width: 12, height: 2 } })).toString('base64'));
+  check('a part that sways does not push the photograph to the side', rim.length === 24 && rim.every((n) => Math.abs(n - rim[23]) < 60) && rim[23] > 300 && await hp.evaluate(() => document.getAnimations().some((x) => x.animationName === 'fx-sway')), J(rim)); await h2.ctx.close();
+
+  /* a part that was built somewhere else goes into its place here once; so does what a missed day took; a film that does not come leaves the day with its photograph */
+  await Promise.all([(async () => {
+    const v = await go('#/practice', NOW, back(0, 3), 'later', 0, MOVES), p = v.page, x = await p.waitForSelector('#bg .df[data-s="dock"]', { timeout: 6000 }).then(() => true, () => false);
+    const now = await padIs(p, { pic: '1-3', n: 2, built: 3, s: '' }); await p.waitForFunction(() => !document.querySelector('.hush'), null, { timeout: 5000 }).catch(() => {}); await p.reload(); await p.waitForSelector('main.plc h1'); await p.waitForTimeout(900);
+    check('a day that was built on another device: its part goes into its place here too, once', x && now && !(await p.locator('.hush, .df-n .was, #bg .df[data-s="dock"]').count()) && !v.errors.length, J([x, now, v.errors])); await v.ctx.close();
+  })(), (async () => {
+    const v = await go('#/practice', NOW, back(2, 4), 'due', 12, { ...MOVES, store: { 'campus-pad': J({ a: 'u1', t: 4 }) } }), p = v.page;
+    await p.evaluate(() => { const l = window.__pics = []; (function f() { const e = document.querySelector('#bg .df.on'), x = e && e._src.replace(/^.*\/|\.webp$/g, ''); if (x && x !== l[l.length - 1]) l.push(x); if (document.querySelector('.df-n.up .was')) window.__up = 1; requestAnimationFrame(f); })(); });      /* asked in the page itself: one of them stands there for less than a second */
+    const down = await padIs(p, { pic: '1-2', n: 3, built: 2, gone: '1-3o,1-4o', s: 'lost' }), [pics, up] = await p.evaluate(() => [window.__pics, window.__up]);
+    check('a day that was missed since the last visit: the parts go one after the other, and the number goes up from 1 to 3', J(pics) === J(['1-4', '1-3', '1-2']) && down && up === 1, J([pics, up]));
+    await p.reload(); await p.waitForSelector('main.plc h1'); await p.waitForTimeout(900); check('and it is not shown again', !(await p.locator('.df-n .was').count()) && await padIs(p, { pic: '1-2', s: 'lost' }) && !v.errors.length, J(v.errors)); await v.ctx.close();
+  })(), (async () => {
+    const v = await go('#/', NOW, back(1, 4), 'due', 1, MOVES), p = v.page; await p.route(/\.mp4$/, (r) => r.abort()); await p.evaluate(() => { location.hash = '#/practice/go'; }); await padIs(p, { pic: '1-4', s: 'round' });
+    await round(p, 1); await p.waitForSelector('.done-s', { timeout: 6000 }).catch(() => {});
+    check('a film that does not come: the day ends with its photograph and its words', await padIs(p, { pic: '1-5', n: null, s: '' }) && norm(await text(p, '.done-s h1')) === '2.5 שניות באוויר' && !(await p.locator('.hush').count()) && !v.errors.length, J(v.errors)); await v.ctx.close();
+  })()]);
 }
 
 /* ---------- 8. dark, until the learner picks otherwise ---------- */
@@ -2567,7 +2720,7 @@ if (on('10', 'the in-person system')) {
   const m = await sys('/maslul/#/sys', { att: { enrolled: true, state: 'open', window: {}, mark: { status: 'present' } }, rec: { practiced: true } });
   await m.page.waitForSelector('#tAtt:not([hidden])', { timeout: 5000 }).catch(() => {});
   check('attendance marked: said, nothing to do', /סומנה להיום/.test(await text(m.page, '#tAtt')) && !(await m.page.getAttribute('#tAtt', 'class')).includes('hot'), await text(m.page, '#tAtt'));
-  check('practice done today: the moon is full and the days in a row count today', /הושלם להיום, רצף של 3 ימים/.test(norm(await text(m.page, 'a.day'))) && await m.page.getAttribute('a.day', 'data-full') === '1' && !(await m.page.locator('#bar .badge').count()), await text(m.page, 'a.day'));
+  check('practice done today: the window of the practice says so, and the days in a row count today', /הושלם להיום, רצף של 3 ימים/.test(norm(await text(m.page, 'a.day'))) && JSON.stringify(await dayOf(m.page)) === JSON.stringify({ pic: '1-3', built: 3, waits: 0, goes: 0 }) && !(await m.page.locator('#bar .badge').count()), await text(m.page, 'a.day'));
   await m.ctx.close();
   const s1 = await sys('/maslul/#/sys', { cal: { ok: true, source: 'sample', events: [EV(-30, 75, 'דוגמה', '')] }, att: { enrolled: true, state: 'closed', window: {}, mark: null } });
   await s1.page.waitForFunction(() => !/בודקים/.test((document.getElementById('tCal') || {}).innerText || ''), null, { timeout: 5000 }).catch(() => {});
@@ -3217,6 +3370,7 @@ if (on('10c', 'the daily practice of the in-person course')) {
     if (!(await f.getAttribute('open').then((x) => x !== null))) await f.locator('summary').click();
     return norm(await f.locator('.fold-in').innerText());
   }
+  const asks = (page) => text(page, LEAD + ' > p:not([class])').then(norm);      /* what the practice of today takes */
   const note = async (page, name) => norm(await page.locator('.folds details.fold', { has: page.locator('summary b', { hasText: name }) }).locator('summary .num').innerText());
   /* the question on the screen, found among the review items; answered right (and how sure), wrong, or "show me" */
   async function rvAnswer(page, how = 'right', conf = 'knew') {
@@ -3249,7 +3403,7 @@ if (on('10c', 'the daily practice of the in-person course')) {
 
   /* the way in, and the links */
   const h = await open('/maslul/#/sys', { note: COHORT, store: Object.assign({ 'etz7-state:solo': partway() }, rvRec()) });
-  check('practice: the moon of the system home opens today\'s questions here', await href(h.page, 'a.day') === '#/sys/practice/go' && /^12 שאלות, רצף של יומיים/.test(norm(await text(h.page, 'a.day small'))), await href(h.page, 'a.day') + ' ' + await text(h.page, 'a.day'));
+  check('practice: its window on the system home opens today\'s questions here', await href(h.page, 'a.day') === '#/sys/practice/go' && /^12 שאלות, רצף של יומיים/.test(norm(await text(h.page, 'a.day small'))), await href(h.page, 'a.day') + ' ' + await text(h.page, 'a.day'));
   await h.page.click('a.day'); await h.page.waitForSelector('#ask .q-t', { timeout: 8000 }).catch(() => {});
   check('practice: begun from the home, it closes back to the home', await href(h.page, '.ptop a.back') === '#/sys' && /מתוך 12$/.test(norm(await text(h.page, '.ptop .left'))), await href(h.page, '.ptop a.back') + ' ' + await text(h.page, '.ptop .left'));
   await rvAnswer(h.page); await rvAnswer(h.page); await h.page.click('.ptop a.back'); await h.page.waitForSelector('a.day');
@@ -3261,7 +3415,7 @@ if (on('10c', 'the daily practice of the in-person course')) {
     const done = {}; for (const a of Object.keys(atoms)) { const [c, t] = RIDX.atoms[a]; (done[c] = done[c] || {})[t] = 1; }
     const store = { 'campus:course:apollo:srs': J({ v: 1, atoms, days: { [T - 1]: 1 }, log: [] }) }; Object.keys(done).forEach((c) => { store['campus:' + RIDX.chapters[c].id + ':done'] = J(done[c]); });
     const d = await pr('/maslul/#/sys', { store }); await d.page.waitForSelector('a.day'); const on = parseInt(norm(await text(d.page, 'a.day small')), 10);
-    await d.page.evaluate(() => { location.hash = '#/sys/practice'; }); await d.page.waitForSelector(LEAD + ' h1'); const there = parseInt(norm(await text(d.page, LEAD + ' h1')), 10);
+    await d.page.evaluate(() => { location.hash = '#/sys/practice'; }); await d.page.waitForSelector(LEAD + ' h1'); const there = parseInt(await asks(d.page), 10);
     check('practice: ' + what + ': the home says ' + on + ', and so does the practice', on > 0 && on === there, J([on, there]));
     await d.ctx.close();
   }
@@ -3277,20 +3431,20 @@ if (on('10c', 'the daily practice of the in-person course')) {
   const y = await pr('/maslul/#/sys/practice', { store: { 'campus:apollo-01:done': J({ t1: 1 }) } });
   const ys = await srsOf(y.page), opened = Object.keys(ys.srs.atoms), want = FIRST.filter((a) => RIDX.atoms[a][1] === 't1');
   check('practice: the ideas of a passed topic open, from today, first station in 3 days', opened.length === want.length && want.every((a) => ys.srs.atoms[a] && ys.srs.atoms[a].learned === T && ys.srs.atoms[a].due === T + 3 && ys.srs.atoms[a].lvl === 0), opened.length + ' / ' + want.length);
-  check('practice: nothing is due yet, and there is still a practice for today', /שאלות מחכות להיום/.test(await text(y.page, LEAD + ' h1')) && await href(y.page, LEAD + ' .btn') === '#/sys/practice/go', await text(y.page, LEAD));
+  check('practice: nothing is due yet, and there is still a practice for today', norm(await text(y.page, LEAD + ' h1')) === 'היום מקימים את המסגרת' && /^הרקטה הראשונה עם דלק נוזלי\. \d+ שאלות,/.test(await asks(y.page)) && await href(y.page, LEAD + ' .btn') === '#/sys/practice/go', await text(y.page, LEAD));
   await y.ctx.close();
 
   /* the place of a trainee in the middle of the course */
   const v = await pr('/maslul/#/sys/practice');
   const p = v.page;
-  check('practice: 12 questions wait, about 5 minutes, and the streak they keep (2 days: Friday and Saturday do not break it)', norm(await text(p, LEAD + ' h1')) === '12 שאלות מחכות להיום' && /בערך 5 דקות/.test(await text(p, LEAD + ' p')) && /רצף של (יומיים|2 ימים)/.test(await text(p, LEAD + ' p')) && await href(p, LEAD + ' .btn') === '#/sys/practice/go', norm(await text(p, LEAD)));
-  check('practice: the week, with the days that were practised', /ביום א/.test(await p.locator('main .week').first().getAttribute('aria-label')), await p.locator('main .week').first().getAttribute('aria-label'));
+  check('practice: 12 questions wait, about 5 minutes, and the streak they keep (2 days: Friday and Saturday do not break it)', norm(await text(p, LEAD + ' h1')) === 'היום מחברים את צינורות הדלק' && await asks(p) === '12 שאלות, בערך 5 דקות.' && /יומיים ברצף/.test(await text(p, LEAD)) && await href(p, LEAD + ' .btn') === '#/sys/practice/go', norm(await text(p, LEAD)));
+  check('practice: the launcher stands as far as the days built it, and the part of today hangs over it', await padIs(p, { pic: '1-2', part: '1-3p', line: '1-3o', n: 3, built: 2, waits: 1, goes: 0, s: 'wait' }));
   check('practice: the rest waits closed, one line each', J((await p.locator('.folds summary b').allInnerTexts()).map(norm)) === J(['הזיכרון לפי פרק', 'הרצף וההקפאות', 'עשרת הימים הקרובים', 'התרגולים האחרונים', 'תזכורת יומית', 'איך התרגול עובד']) && !(await p.locator('.folds details[open]').count()), J(await p.locator('.folds summary b').allInnerTexts()));
   const mem = await inside(p, 'הזיכרון לפי פרק');
   check('practice: memory per chapter: chapter 1 with what waits today, and extra practice of it; the others in one line', await p.locator('.folds .rows .pc').count() === 1 && /פרק 1/.test(mem) && /10 רעיונות מחכים היום/.test(mem) &&
     await href(p, '.folds .rows a.link') === '#/sys/practice/ch/apollo-01' && /עוד 12 פרקים נכנסים לכאן/.test(mem), mem);
   const run = await inside(p, 'הרצף וההקפאות');
-  check('practice: two weeks of the streak, and what a freeze is', await p.locator('.folds .wk2 .week').count() === 2 && /יום חול בלי תרגול מנצל הקפאה אחת/.test(run) && /הקפא/.test(await note(p, 'הרצף וההקפאות')), run);
+  check('practice: two weeks of the streak with the days that were practised, and what a freeze is', await p.locator('.folds .wk2 .week').count() === 2 && /יום א/.test(await p.locator('.folds .wk2 .week').last().getAttribute('aria-label')) && /יום חול בלי תרגול מנצל הקפאה אחת/.test(run) && /הקפא/.test(await note(p, 'הרצף וההקפאות')), run);
   await inside(p, 'עשרת הימים הקרובים');
   check('practice: what waits in the next 10 days', await p.locator('.rv-bars > div').count() === 10 && norm(await text(p, '.rv-bars .now b')) === '10');
   const logs = await inside(p, 'התרגולים האחרונים');
@@ -3333,7 +3487,7 @@ if (on('10c', 'the daily practice of the in-person course')) {
   /* leave in the middle: the session waits, also on the old page */
   await p.click('.ptop a.back');
   await p.waitForSelector(LEAD + ' h1', { timeout: 8000 }).catch(() => {});
-  check('session left in the middle: "נשארו 10 שאלות", and the way back', norm(await text(p, LEAD + ' h1')) === 'נשארו 10 שאלות' && /התשובות שלך נשמרו/.test(await text(p, LEAD + ' p')) && norm(await text(p, LEAD + ' .btn')) === 'להמשיך', norm(await text(p, LEAD)));
+  check('session left in the middle: "נשארו 10 שאלות", and the way back', /^נשארו 10 שאלות\. התשובות שלך נשמרו\./.test(await asks(p)) && norm(await text(p, LEAD + ' .btn')) === 'להמשיך', norm(await text(p, LEAD)));
   await p.goto(BASE + '/apollo/practice/', { waitUntil: 'load' });
   await p.waitForSelector('.pr-cta', { timeout: 10000 }).catch(() => {});
   check('session left in the middle: the page of the previous version resumes the same session', /נשארו 10 שאלות/.test(norm(await text(p, '.pr-cta'))), norm(await text(p, '.pr-cta')));
@@ -3350,7 +3504,7 @@ if (on('10c', 'the daily practice of the in-person course')) {
   check('session: what was missed, not known or guessed returns once at the end', retries.length === 3, log.map((x) => x.label).join(', '));
   await p.waitForSelector('.done-s', { timeout: 8000 }).catch(() => {});
   const end = norm(await text(p, '.done-s')), after = await srsOf(p);
-  check('session done: the moon is full, the day counts, the streak is 3', norm(await text(p, '.done-s h1')) === 'ירח מלא' && /רצף של 3 ימים/.test(end) && after.srs.days[T] === 1 && after.streak.n === 3 && after.streak.day === T, end);
+  check('session done: what was built, the day counts, the streak is 3', norm(await text(p, '.done-s h1')) === 'הצינורות מחוברים' && await padIs(p, { pic: '1-3', part: '', n: 2, built: 3, waits: 0, s: '' }) && /3 ימים ברצף/.test(end) && after.srs.days[T] === 1 && after.streak.n === 3 && after.streak.day === T, end);
   check('session done: 9 of 12 recalled right the first time (knew or hesitated)', /9 מתוך 12/.test(end) && after.srs.log[0].d === T && after.srs.log[0].n === 12 && after.srs.log[0].ok === 9, J(after.srs.log[0]));
   check('session done: the saved session is cleared, the activity counted as on the old page', after.now === null && after.act.days[T] === 3 && after.act.xp === 110, J(after.act));
   const ag = log[4].cur, sg = after.srs.atoms[ag.a] || {};
@@ -3358,7 +3512,7 @@ if (on('10c', 'the daily practice of the in-person course')) {
   check('session: no errors', v.errors.length === 0, v.errors.join(' | '));
   await p.goto(BASE + '/maslul/#/sys/practice', { waitUntil: 'load' });
   await p.waitForSelector(LEAD + ' h1', { timeout: 8000 }).catch(() => {});
-  check('practice done today: said so, on to the learning, with one more round on request', norm(await text(p, LEAD + ' h1')) === 'סיימת להיום' && /^#\/sys\/lesson\//.test(await href(p, LEAD + ' .btn')) && await href(p, LEAD + ' .lnk') === '#/sys/practice/go', norm(await text(p, LEAD)));
+  check('practice done today: said so, on to the learning, with one more round on request', norm(await text(p, LEAD + ' h1')) === 'הצינורות מחוברים' && (await padOf(p)).n === 2 && /^#\/sys\/lesson\//.test(await href(p, LEAD + ' .btn')) && await href(p, LEAD + ' .lnk') === '#/sys/practice/go', norm(await text(p, LEAD)));
   await p.goto(BASE + '/maslul/#/sys', { waitUntil: 'load' });
   await p.waitForTimeout(400);
   check('practice done today: the home says so, the streak is 3, and the bar has nothing red', /הושלם להיום/.test(await text(p, 'a.day')) && /רצף של 3 ימים/.test(await text(p, 'a.day')) && !(await p.locator('#bar .badge').count()), await text(p, 'a.day'));
@@ -3953,20 +4107,20 @@ if (on('12', 'a weak line')) {
   }
   /* what was painted is gone. In a browser of its own the process of the graphics card falls, as on a computer that wakes up, and every canvas of every page is blank then */
   {
-    const own = await chromium.launch(), step = lessonHash(ch2, ch2.lessons[3]) + '/s2', all = [], MOON = '.moon';
+    const own = await chromium.launch(), step = lessonHash(ch2, ch2.lessons[3]) + '/s2', all = [];
     const face = (c) => { const x = document.createElement('canvas'), p = x.getContext('2d'); x.width = 48; x.height = 32; p.fillStyle = '#777'; p.fillRect(0, 0, 48, 32); p.drawImage(c, 0, 0, 48, 32); return [...p.getImageData(0, 0, 48, 32).data]; };      /* the picture of a canvas, small, on grey */
     const blank = (a) => a.every((v, i) => v === (i % 4 < 3 ? 0x77 : 255)), far = (a, b) => a.reduce((s, v, i) => s + Math.abs(v - b[i]), 0) / a.length;
     const place = async (name, hash, r, sel, on, go) => {
       const v = await open('/maslul/' + hash, { from: own, store: { 'etz7-state:solo': partway(), 'campus:look': J({ r }) } }), p = v.page; if (go) await go(p); await comes(p, on);
-      const f = sel === MOON ? p.mainFrame() : await (await p.waitForSelector(sel, { state: 'attached' })).contentFrame(), see = () => f.locator(sel === MOON ? sel : 'canvas:visible').first().evaluate(face); await p.waitForTimeout(900);
+      const f = await (await p.waitForSelector(sel, { state: 'attached' })).contentFrame(), see = () => f.locator('canvas:visible').first().evaluate(face); await p.waitForTimeout(900);
       await f.evaluate(() => { window.__was = true; performance.now = () => 1e6; }); all.push({ name, v, p, f, see, on, was: await see() });      /* its page is old: it need not wait before it comes anew */
     };
     const read = (p) => p.evaluate(() => { const l = document.querySelector('.les-roll'); l.scrollTop += l.querySelector('.les-p a[data-sim]').getBoundingClientRect().top - innerHeight * 0.4; });
     await Promise.all([place('a topic', step, 'page', '.les-stage', '.les-page.staged:not(.photo)', read), place('an article', step, 'article', '.les-fig.on iframe', '.les-fig.on'),
-      place('the glossary', step, 'page', '#gl .gl-v.on iframe', '#gl .gl-v.on', (p) => p.click('[data-gl-toggle]')), place('the Moon of the home', '#/', 'page', MOON, MOON)]);
+      place('the glossary', step, 'page', '#gl .gl-v.on iframe', '#gl .gl-v.on', (p) => p.click('[data-gl-toggle]'))]);
     await (await own.newBrowserCDPSession()).send('Browser.crashGpuProcess');
     await Promise.all(all.map(async (t) => {
-      const back = async () => t.f === t.p.mainFrame() || t.f.evaluate(() => !window.__was).catch(() => false); let now = null;
+      const back = () => t.f.evaluate(() => !window.__was).catch(() => false); let now = null;
       for (let k = 0; k < 50 && !(await back() && await t.p.locator(t.on).count()); k++) await t.p.waitForTimeout(100);
       for (let k = 0; k < 15 && !(now && !blank(now) && far(t.was, now) < 0.5); k++) { await t.p.waitForTimeout(100); now = await t.see().catch(() => null); }
       check('the graphics card let go of every picture (' + t.name + '): it is there again by itself, as it was', !blank(t.was) && !!now && !blank(now) && far(t.was, now) < 0.5, J([blank(t.was), now && blank(now), now && far(t.was, now)]));
@@ -4118,7 +4272,7 @@ if (on('15', 'a contrast theme of Windows')) {
     const hue = (c) => { const n = c.match(/[\d.]+/g).map(Number); return n.length > 3 && !n[3] ? plain : n.slice(0, 3).join(); };
     /* what is on and what is off stand on different grounds, and there is one of each */
     const apart = (list) => { const on = list.filter((x) => x[0]).map((x) => hue(x[1])), off = list.filter((x) => !x[0]).map((x) => hue(x[1])); return on.length > 0 && off.length > 0 && !on.some((c) => off.includes(c)); };
-    const theme = async (path, width = 1342) => { const v = await open(path, { width, height: 780, store: { 'etz7-state:solo': partway(), 'campus:look': J({ m }) } }); await v.page.emulateMedia({ forcedColors: 'active', colorScheme: m }); await v.page.waitForTimeout(200); return v; };
+    const theme = async (path, width = 1342, solo = partway()) => { const v = await open(path, { width, height: 780, store: { 'etz7-state:solo': solo, 'campus:look': J({ m }) } }); await v.page.emulateMedia({ forcedColors: 'active', colorScheme: m }); await v.page.waitForTimeout(200); return v; };
 
     let v = await theme('/maslul/#/exam/' + ch1.id), p = v.page;
     await p.waitForSelector('#pfoot [data-act="next"]'); await next(p);
@@ -4144,6 +4298,12 @@ if (on('15', 'a contrast theme of Windows')) {
     check(name + 'how much of a course is behind is seen: a line round every part of it, a finished chapter and one on its way in different colours', parts.length === C.chapters.length && parts.every((x) => x[1] >= 1 && hue(x[2]) === plain && (!x[3] || hue(x[3]) !== plain)) && hue(parts[0][3]) !== hue(parts[1][3]), J(parts.slice(0, 3)));
     const signs = await p.locator('.tps .m svg').evaluateAll((all) => all.map((e) => getComputedStyle(e).color)); check(name + 'the sign of a topic that is behind can be seen', signs.length > 0 && signs.every((c) => hue(c) !== plain), J(signs));
     const inside = await p.locator('.chs .pw-p').evaluateAll((all) => all.map((e) => [e.textContent, getComputedStyle(e).color])); check(name + 'and the percent in the window of a chapter can be read', inside.length === 1 && hue(inside[0][1]) !== plain, J(inside)); await v.ctx.close();
+
+    const run = JSON.parse(partway({ cards: 'due' })); run.days = Object.fromEntries([1, 2].map((k) => [new Date(NOW.getTime() + 2 * 36e5 - k * DAY).toISOString().slice(0, 10), 5]));
+    v = await theme('/maslul/#/practice', 1342, J(run)); p = v.page; await p.waitForSelector('.df-t i');
+    const steps = await p.locator('.df-t i').evaluateAll((all) => all.map((e) => getComputedStyle(e).backgroundColor)), big = await p.locator('.df-n b').evaluate((e) => [getComputedStyle(e).color, getComputedStyle(e).backgroundColor]);
+    check(name + 'the way to the next launch is seen: the parts that stand, the one of today and the one that is ahead, and the large number on its own ground', steps.length === 4 && hue(steps[0]) === hue(steps[1]) && new Set([plain, ...steps.map(hue)]).size === 4 && hue(big[0]) !== plain && hue(big[1]) === plain, J([steps, big]));
+    check(name + 'the daily practice: no errors', !v.errors.length, v.errors.join(' | ')); await v.ctx.close();
 
     v = await theme('/maslul/' + lessonHash(ch1, ch1.lessons[0]) + '/s2', 390); p = v.page; await inLesson(p);
     const way = await p.locator('.les-prog i').evaluateAll((all) => all.map((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e, '::after').backgroundColor]));
@@ -4189,7 +4349,7 @@ if (on('16', 'a tab that stays open')) {
   const due = {}; CARDS.filter((c) => c.ch === ch1.id).forEach((c, i) => { due[c.id] = { S: 3, D: 5, last: NOW.getTime() - 2 * DAY, due: NOW.getTime() + (i < 12 ? 14 : 200) * 36e5, reps: 1, lapses: 0, g: 3, topic: ch1.id }; });
   const night = partway({ cards: 'none', today: true, extra: due });
   const a = await open('/maslul/#/', { store: { 'etz7-state:solo': night } }), p = a.page;
-  for (const [h, was, is] of [['#/', /אין שאלות להיום/, /^\(1\) .*12 שאלות/], ['#/practice', /אין שאלות שמחכות היום/, /^\(1\) .*שאלות מחכות להיום/], ['#/me', /נשאר בזיכרון/, /^\(1\) .*נשאר בזיכרון/]]) {
+  for (const [h, was, is] of [['#/', /הושלם להיום/, /^\(1\) .*היום משגרים/], ['#/practice', /^תרגול יומי/, /^\(1\) .*\d שאלות, בערך/], ['#/me', /נשאר בזיכרון/, /^\(1\) .*נשאר בזיכרון/]]) {
     await p.clock.setFixedTime(NOW); await p.goto(BASE + '/maslul/' + h); await p.waitForTimeout(1000);
     const before = await says(p);
     await p.clock.setFixedTime(MORN); await front(p);
@@ -4205,14 +4365,14 @@ if (on('16', 'a tab that stays open')) {
   await minute(p); await p.waitForTimeout(200);
   const held = norm(await text(p, '#main .day')), on1 = await p.evaluate(() => document.activeElement.textContent.trim());
   await p.clock.setFixedTime(new Date(MORN.getTime() + 40e3)); await minute(p);
-  check('a new day while the screen is in use: nothing moves under the hand, and once it rests the screen says today', /אין שאלות להיום/.test(held) && await until(p, /יומי \d+ שאלות/), held + ' / ' + await text(p, '#main .day'));
+  check('a new day while the screen is in use: nothing moves under the hand, and once it rests the screen says today', /הושלם להיום/.test(held) && await until(p, /יומי היום משגרים/), held + ' / ' + await text(p, '#main .day'));
   check('what the keyboard stood on stays under it', !!on1 && await p.evaluate(() => document.activeElement.textContent.trim()) === on1, on1);
   check('a tab left open: no errors', a.errors.length === 0, a.errors.join(' | '));
   await a.ctx.close();
 
   /* two screens of the in-person system read their questions before they are written, and what stands there stays until then: the page
      does not move, a row that is open stays open, the keyboard stays where it was, and no line of loading comes in between */
-  for (const [h, row, store, was, is] of [['#/sys/practice', '.fold summary', rvRec({ days: { [T]: 1, [T - 1]: 1 } }), /סיימת להיום/, /שאלות מחכות להיום/], ['#/sys/me', '.me-time summary', meRec(), /בשבעת הימים האחרונים: שעה ו-30 דקות/, /בשבעת הימים האחרונים: שעה ו-15 דקות/]]) {
+  for (const [h, row, store, was, is] of [['#/sys/practice', '.fold summary', rvRec({ days: { [T]: 1, [T - 1]: 1 } }), /המכלים במקום/, /היום מחברים את צינורות הדלק/], ['#/sys/me', '.me-time summary', meRec(), /בשבעת הימים האחרונים: שעה ו-30 דקות/, /בשבעת הימים האחרונים: שעה ו-15 דקות/]]) {
     const s = await open('/maslul/' + h, { note: COHORT, cal: calendar(), att: HERE, store, width: 390, height: 640 }), q = s.page;
     const stands = () => q.evaluate(() => [Math.round(scrollY), [...document.querySelectorAll('#main [open]>summary b,#main [aria-expanded="true"] b')].map((e) => e.textContent), document.activeElement.querySelector('b')?.textContent, document.activeElement.matches(':focus-visible')]);
     await q.waitForSelector(row); await q.focus(row); await q.keyboard.press('Enter'); await q.evaluate(() => scrollTo(0, 240));

@@ -75,6 +75,16 @@ const TALK = JSON.stringify({ uid: '', t: { 'apollo-01/t1': { mode: 'ai', pid: '
   { who: 'riki', text: 'היי, אני ריקי. בחלל אין כוח כבידה, נכון?' }, { who: 'me', text: 'דווקא יש, ובגובה 400 ק"מ הוא כמעט כמו כאן.' },
   { who: 'riki', text: 'אז למה הלוויין לא נופל?', note: 'בגובה התחנה הכוח חלש רק במעט.' }, { who: 'me', text: 'הוא נופל, אבל זז הצידה מהר.' }, { who: 'riki', text: 'רשמתי.', note: 'הוא נופל סביב כדור הארץ.' },
   { who: 'me', text: 'ולכן נראה שהוא מרחף.' }, { who: 'riki', text: 'הבנתי.' }] } } });
+/* the learner has begun: a chapter behind, a topic of the next one, three days of practice, and questions that wait today. So the screens that tell of it are
+   walked too (the home with its courses, the launcher on its pad, the stars). The other accounts are at the very beginning */
+const RECORD = await (async () => {
+  const file = async (f) => JSON.parse(await readFile(join(ROOT, 'maslul/data', f), 'utf8')), now = Date.now(), day = 864e5, ago = (d) => new Date(now - d * day).toISOString();
+  const [a, b] = (await file('apollo.json')).chapters, cards = (await file('apollo-cards.json')).cards.filter((c) => c.ch === a.id || (c.ch === b.id && /^t1-/.test(c.sec)));      /* the questions of every topic that was finished */
+  return JSON.stringify({ v: 1, started: ago(9), course: 'apollo', cur: {}, topic: b.id, evidence: [], sims: [], prefs: {}, saved: ago(0.1),
+    topics: { [a.id]: { lessons: Object.fromEntries(a.lessons.map((l) => [l.id, { done: ago(8), test: { pass: true, score: 7, of: 8 } }])), test: { pass: true, score: 17, of: 20 } }, [b.id]: { lessons: { [b.lessons[0].id]: { done: ago(2) } } } },
+    cards: Object.fromEntries(cards.map((c, i) => [c.id, i < 12 ? { due: now - 36e5, topic: c.ch, seeded: now - 2 * day } : { S: 9, D: 5, last: now - 3 * day, due: now + 6 * day, reps: 2, lapses: 0, g: 3, topic: c.ch }])),
+    days: Object.fromEntries([1, 2, 3].map((k) => [ago(k).slice(0, 10), 5])) });
+})();
 /* where a link may lead outside the app */
 const ALLOWED_OUT = /^\/(account\/(index\.html)?|welcome\/|privacy\/|terms\/|admin\/media\.html|)$/;
 const OLD = /^\/(apollo|apollo-system|admin|old|hub)(\/|$)/;
@@ -87,14 +97,15 @@ const navLists = {};                     // role@width@space -> the navigation's
 async function walk(role, note, width) {
   const phone = width <= 760, who = role + '@' + width;
   const ctx = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce' });
-  await ctx.addInitScript(([n, key, look, talk]) => {
+  await ctx.addInitScript(([n, key, look, talk, rec]) => {
     try {
       if (sessionStorage.getItem('e2e-seeded')) return; sessionStorage.setItem('e2e-seeded', '1');
       localStorage.setItem('campus-acct', JSON.stringify(n)); localStorage.setItem(key, JSON.stringify({ user: { email: 'someone@example.com' } }));
       if (look) localStorage.setItem('campus:look', look);
+      if (rec) localStorage.setItem('etz7-state:solo', rec);
       sessionStorage.setItem('apollo:talk', talk);
     } catch (e) { /* about:blank */ }
-  }, [note, TOKEN_KEY, LOOK, TALK]);
+  }, [note, TOKEN_KEY, LOOK, TALK, role === 'learner' ? RECORD : null]);
   await ctx.route('**/admin/vendor/supabase.js', (r) => r.abort());
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   const page = await ctx.newPage();
@@ -105,7 +116,8 @@ async function walk(role, note, width) {
   await page.waitForSelector('#app:not([aria-busy])', { timeout: 15000 });
   await page.evaluate(() => { window.__samePage = 1; });          /* gone if the window ever loads a page again */
 
-  const seen = new Set(), queue = ['#/', '#/sys'];
+  /* all the launchers: the link to them stands in the practice, once there is one to do */
+  const seen = new Set(), queue = ['#/', '#/sys', '#/practice/launchers', '#/sys/practice/launchers'];
   let n = 0;
   while (queue.length) {
     const h = queue.shift(); if (seen.has(h)) continue; seen.add(h); n++;

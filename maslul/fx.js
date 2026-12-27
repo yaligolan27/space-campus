@@ -84,7 +84,9 @@
       [523.3, 784, 1046.5, 1568].forEach(function (f) { bell(f, 0.5, 0.95, 0.11); });
       note(2093, 0.52, 0.7, 0.03, 'sine', 3136);
     },
-    streak: function () { note(220, 0, 0.36, 0.09, 'triangle', 880); bell(880, 0.3, 0.2, 0.17); bell(1174.7, 0.4, 0.2, 0.17); bell(1568, 0.5, 0.55, 0.17); }
+    streak: function () { note(220, 0, 0.36, 0.09, 'triangle', 880); bell(880, 0.3, 0.2, 0.17); bell(1174.7, 0.4, 0.2, 0.17); bell(1568, 0.5, 0.55, 0.17); },
+    /* a part of a launcher goes into its place (streak.js): something heavy, and the metal rings after it */
+    dock: function () { click(); note(104, 0, 0.36, 0.34, 'sine', 40); note(415, 0.015, 0.42, 0.045, 'triangle', 411); note(1245, 0.015, 0.16, 0.02, 'sine', 1230); }
   };
   function play(name) {
     if (!ON || !SOUNDS[name]) return;
@@ -321,14 +323,10 @@
      sounds only after answers: the same screen that was only opened says nothing */
   function result(el) {
     if (!once(el) || !open) return;
-    var kind = el.getAttribute('data-end') || (el.classList.contains('ok') ? 'done' : 'again'), sky = D.querySelector('.trip .moon'), day,
+    var kind = el.getAttribute('data-end') || (el.classList.contains('ok') ? 'done' : 'again'), num = el.querySelector('.df-n b'),
       home = motion() && !D.documentElement.classList.contains('fx-key') && D.querySelector('.rim .now .pw');
     open = 0;
-    if (kind === 'streak' && motion()) {          /* the day that was just added to the week */
-      day = el.querySelectorAll('.week i')[new Date().getDay()];
-      if (day && day.classList.contains('d')) day.animate([{ transform: 'scale(.85)' }, { transform: 'scale(1.12)', offset: 0.5 }, { transform: 'scale(1)' }], { duration: 420, delay: 520, easing: OUT_E });
-    }
-    function sound() { celebrate(kind, home || sky || (el.hasAttribute('data-end') ? el.querySelector('h1') : el)); tell(kind); }
+    function sound() { celebrate(kind, home || num || (el.hasAttribute('data-end') ? el.querySelector('h1') : el)); tell(kind); }
     if (home) landed(sound);
     else setTimeout(sound, Date.now() - answered < 400 ? 520 : 60);      /* the last answer of a quiz sounds first; the result follows it */
   }

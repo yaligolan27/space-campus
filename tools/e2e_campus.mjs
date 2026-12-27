@@ -632,8 +632,8 @@ console.log('3. the daily practice');
 {
   const { page, done } = await open('/practice');
   check('the daily practice is a place of the campus, with the navigation around it', await count(page, '#bar .nav') === 1 && await count(page, 'main.plc') === 1 && !(await page.evaluate(() => document.body.classList.contains('in-player'))));
-  check('it says how many questions wait today, how long they take, and the days in a row', /^12 שאלות מחכות להיום$/.test(await text(page, 'main .lead h1')) && /בערך \d+ דקות\. רצף של 3 ימים, והתרגול של היום שומר עליו/.test(await text(page, 'main .lead p')), await text(page, 'main .lead'));
-  check('with the days of the week, said in words too', await count(page, 'main .lead .week') === 1 && await page.getAttribute('main .lead .week', 'aria-label') === 'השבוע למדת ביום א', await page.getAttribute('main .lead .week', 'aria-label'));
+  check('it says what the practice of today builds, how many questions that takes and how long, and the days in a row', await text(page, 'main .lead h1') === 'היום עולה המנוע' && /^12 שאלות, בערך \d+ דקות\.$/.test(await text(page, 'main .lead > p:not([class])')) && await text(page, 'main .lead .df-l') === '3 ימים ברצף', await text(page, 'main .lead'));
+  check('which launcher stands on the pad, how many practices are left until it flies, and a line for each of its four parts: three are built, one waits; the window at their end leads to all the launchers', /^דגם 1 מתוך 7/.test(await text(page, 'main .lead .df-h')) && /נשארו 2 תרגולים לשיגור/.test(await text(page, 'main .lead .df-n')) && await count(page, 'main .lead .df-t i') === 4 && await count(page, 'main .lead .df-t i.d') === 3 && await count(page, 'main .lead .df-t i.t') === 1 && await page.getAttribute('main .lead a.df-e', 'aria-label') === 'כל המשגרים' && await page.getAttribute('main .lead a.df-e', 'href') === '#/practice/launchers', await text(page, 'main .lead'));
   check('one button begins, and why it works is one press away', await count(page, 'main .lead .btn') === 1 && await page.getAttribute('main .lead .btn', 'href') === '#/practice/go' && await page.getAttribute('main .lead a.lnk', 'href') === '#/practice/why' && /למה חמש דקות ביום/.test(await text(page, 'main .lead a.lnk')));
   await shot(page, 'practice');
   await go(page, '/practice/why');
@@ -652,17 +652,17 @@ console.log('3. the daily practice');
 }
 {
   const { page, done } = await open('/practice', { store: partway({ cards: 'later' }) });
-  check('nothing waits today: five questions keep the days in a row', /אין שאלות שמחכות היום/.test(await text(page, 'main .lead h1')) && await page.getAttribute('main .lead .btn', 'href') === '#/practice/more' && await count(page, '#bar .badge') === 0 && await page.title() === 'תרגול יומי | קמפוס חלל' && await page.evaluate(() => window.__icon) === 0, await text(page, 'main .lead'));
+  check('nothing waits today: five questions of what was learnt build the part of the day', await text(page, 'main .lead > p:not([class])') === 'חמש שאלות ממה שלמדת.' && await text(page, 'main .lead h1') === 'היום עולה המנוע' && await page.getAttribute('main .lead .btn', 'href') === '#/practice/more' && await count(page, '#bar .badge') === 0 && await page.title() === 'תרגול יומי | קמפוס חלל' && await page.evaluate(() => window.__icon) === 0, await text(page, 'main .lead'));
   await go(page, '/practice/go');
   check('the address of a round with nothing waiting opens the practice', await where(page) === '#/practice');
   await done('practice, free');
   const t = await open('/practice', { store: partway({ cards: 'later', today: true }) });
-  check('a day that already counts asks for nothing more: when the questions come back, and the way on to the lesson', /והיום כבר נספר/.test(await text(t.page, 'main .lead p')) && /בעוד 3 ימים/.test(await text(t.page, 'main .lead p')) && /^#\/lesson\//.test(await t.page.getAttribute('main .lead .btn', 'href')), await text(t.page, 'main .lead'));
+  check('a day that already counts asks for nothing more: it is built, what comes tomorrow, and the way on to the lesson', await text(t.page, 'main .lead h1') === 'המנוע במקום' && await text(t.page, 'main .lead .df-m') === 'מחר: שיגור.' && await count(t.page, 'main .lead .df-t i.d') === 4 && await count(t.page, 'main .lead .df-t i.t') === 0 && /^#\/lesson\//.test(await t.page.getAttribute('main .lead .btn', 'href')), await text(t.page, 'main .lead'));
   await t.done('practice, today counted');
 }
 {
   const { page, done } = await open('/practice', { store: {} });
-  check('before the first topic: the practice starts after it, with the way to it', /התרגול מתחיל אחרי הנושא הראשון/.test(await text(page, 'main .lead h1')) && await page.getAttribute('main .lead .btn', 'href') === '#/' && await count(page, 'main .week') === 0, await text(page, 'main .lead'));
+  check('before the first topic: the practice starts after it, with the way to it', /התרגול מתחיל אחרי הנושא הראשון/.test(await text(page, 'main .lead h1')) && await page.getAttribute('main .lead .btn', 'href') === '#/' && await count(page, 'main .df-n, main .df-w') === 0, await text(page, 'main .lead'));
   await go(page, '/practice/more');
   check('and no round opens yet', await where(page) === '#/practice');
   await done('practice, new');
@@ -756,7 +756,7 @@ const kept5 = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('cam
   await go(page, '#/settings'); await len(10).click();
   check('a shorter one is marked, said and kept in the account', await len(10).getAttribute('aria-pressed') === 'true' && await len(20).getAttribute('aria-pressed') === 'false' && /עד 10 שאלות/.test(await text(page, 'main [data-say="n"]')) && same(await kept5(page), { n: 10 }));
   await go(page, '#/practice'); const now = await text(page, '#lead, .lead');
-  check('and the practice of today is that long', /20 שאלות מחכות להיום[\s\S]*10 דקות/.test(was) && /10 שאלות מחכות להיום[\s\S]*5 דקות/.test(now), [was, now]);
+  check('and the practice of today is that long', /20 שאלות, בערך 10 דקות/.test(was) && /10 שאלות, בערך 5 דקות/.test(now), [was, now]);
   await go(page, '#/practice/go');
   check('also in the round itself', /מתוך 10(?!\d)/.test(await page.evaluate(() => document.getElementById('app').outerHTML)), await page.evaluate(() => (document.getElementById('app').outerHTML.match(/.{0,40}מתוך.{0,12}/g) || []).join(' | ')));
   await go(page, '#/settings');

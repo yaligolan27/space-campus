@@ -219,7 +219,7 @@ console.log('5. one daily practice');
   check('the home counts the questions of both courses', /7 שאלות/.test(await text(o.page, '.day')), await text(o.page, '.day'));
   await o.page.goto(BASE + '/maslul/#/practice');
   await o.page.waitForSelector('.plc .btn', { timeout: 10000 }).catch(() => {});
-  check('and so does the practice', /7 שאלות מחכות להיום/.test(await text(o.page, '.plc h1')), await text(o.page, '.plc h1'));
+  check('and so does the practice', /(^| )7 שאלות,/.test(await text(o.page, '.plc .lead > p:not([class])')), await text(o.page, '.plc .lead'));
   await o.page.click('.plc .acts .btn');
   const kicks = [];
   for (let i = 0; i < 7; i++) {
