@@ -204,7 +204,7 @@
       K.dot(ctx, P.X(ref), P.Y(pr(ref)), 4, C.muted);
       K.line(ctx, P.X(R), o.y1, P.X(R), P.Y(v), C.text + '55', 1, [2, 4]);
       K.dot(ctx, P.X(R), P.Y(v), 6, C.you);
-      K.legend(ctx, [[C.b, 'ההד: הלוך וחזור, 1/R⁴']].concat(one.value ? [[C.a, 'דרך אחת בלבד, 1/R²']] : []), o.x1 - 6, o.y0 + 14, C);
+      K.legend(ctx, [[C.b, 'ההד: הלוך וחזור, \u20661/R⁴\u2069']].concat(one.value ? [[C.a, 'דרך אחת בלבד, \u20661/R²\u2069']] : []), o.x1 - 6, o.y0 + 14, C);
       hand.paint(ctx);
       var ratio = R / ref, pw = Math.pow(ratio, 4);
       out.set('ב-<b>' + fmt(R) + ' ק"מ</b> חוזרים <b><span dir="ltr">' + H.sci(v, 1) + '</span> וואט</b> מתוך 700,000 ששודרו: חלק אחד מכל <b><span dir="ltr">' + H.sci(NEX.pt / v, 1) + '</span></b>. ' +

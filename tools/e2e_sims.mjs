@@ -21,8 +21,8 @@
         writes outside its own picture: its layout is wrong at that width
      3. a drawing that is shown again stays as it is, also after its globe was open. It may be drawn smaller for the sake of its last line, but
         once, and never past the width under which it stands one thing under the other: there it would lay itself out anew, in front of the reader
-     4. the sign of a number (15%, 30°, +7) is on its own side of the number, and its unit in Hebrew comes after it; and what is asked
-        for as a colour is one
+     4. the sign of a number (15%, 30°, +7) is on its own side of the number, and its unit in Hebrew comes after it; what is asked for as a colour
+        is one; and a formula or a name among Hebrew words is read from left to right, also under a hand (tools/order.mjs)
      5. beside the text its caption is seen, whole. A hand that moves the drawing gets its numbers instead, and with the next
         thing that the text shows the caption is back
      6. beside the text a drawing stands on its controls (stand() in engine/campus.js), and the rows of its sheet that were measured
@@ -67,6 +67,7 @@ import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { cpus } from 'node:os';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ear, reader } from './order.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -290,7 +291,7 @@ const SLOW = { timeout: 120000, polling: 100 };
 /* a few browsers side by side: one browser puts the frames of all its pages on the screen one after the other, and most of the machine would stand idle */
 const browsers = await Promise.all(Array.from({ length: ROOMS ? 1 : Math.max(1, Math.min(4, cpus().length - 1)) }, () => chromium.launch()));
 const started = Date.now(), TURN = [480, 560];      /* TURN: SMALL in engine/campus.js */
-let count = 0;
+let count = 0; const said = new Map();      /* said: every line of words that the drawings wrote */
 if (ROOMS) {
   const q = chapters.slice(); await Promise.all([0, 1, 2].map(async () => { while (q.length) await measure(q.shift()); }));
   await browsers[0].close(); server.close(); console.log(Math.round((Date.now() - started) / 1000) + ' seconds. Now: bash tools/build_web.sh'); process.exit(0);
@@ -301,7 +302,7 @@ async function look(browser, ch, [W, H]) {
   const errors = [], ctx = await browser.newContext({ viewport: { width: from[0], height: from[1] }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce', locale: 'he-IL' }), page = await ctx.newPage(), name = ch.name + ch.piece + ', ' + W + '×' + H;
   const say = (m) => page.evaluate((m) => document.querySelector('iframe').contentWindow.postMessage(m, '*'), { campusStage: 1, ms: 0, ...(study ? { day: true, cap: true, free: true } : open ? { full: true, cap: true } : {}), ...m });
   try {
-    await ctx.addInitScript(waits); await ctx.addInitScript(follow); await ctx.addInitScript(crowd); await ctx.addInitScript(blinds); await ctx.addInitScript(bodies); if (low) await ctx.addInitScript(holds); page.on('pageerror', (e) => errors.push(String(e).slice(0, 160))); page.on('console', (m) => { if (m.type() === 'error' && /simulation/.test(m.text())) errors.push(m.text().slice(0, 160)); });
+    await ctx.addInitScript(waits); await ctx.addInitScript(ear); await ctx.addInitScript(follow); await ctx.addInitScript(crowd); await ctx.addInitScript(blinds); await ctx.addInitScript(bodies); if (low) await ctx.addInitScript(holds); page.on('pageerror', (e) => errors.push(String(e).slice(0, 160))); page.on('console', (m) => { if (m.type() === 'error' && /simulation/.test(m.text())) errors.push(m.text().slice(0, 160)); });
     await page.goto(BASE + '/none'); await page.setContent(`<meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#02040B"><iframe style="display:block;border:0;width:${from[0]}px;height:${from[1]}px;color-scheme:dark" src="${BASE + ch.page}"></iframe>`);
     const stage = await (await page.waitForSelector('iframe')).contentFrame(); await stage.waitForSelector('html.stage'); await page.waitForTimeout(250);
     if (from[0] !== W) { await say({ ready: ch.ids }); await page.waitForTimeout(250); await page.setViewportSize({ width: W, height: H }); await page.evaluate(([w, h]) => { const f = document.querySelector('iframe'); f.style.width = w + 'px'; f.style.height = h + 'px'; }, [W, H]); await page.waitForTimeout(250); }
@@ -310,7 +311,7 @@ async function look(browser, ch, [W, H]) {
       /* the controls take their room and the drawing takes what is left of it with the next frame, and a slow machine is late with its frames */
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r))));
       const f = document.querySelector('figure.sim.on') || document.body, c = f.querySelector('.sim-stage canvas'), g = c && c.getContext('2d'), k = f.querySelector('.dk-words>.dk-cap'), n = f.querySelector('.dk-words>.sim-readout');
-      const seen = (e) => !!e && getComputedStyle(e).visibility === 'visible' && e.offsetHeight > 0;
+      const seen = (e) => !!e && getComputedStyle(e).visibility === 'visible' && e.offsetHeight > 0; hearAll(f);
       return { id: f.dataset.sim, drawn: !!f.querySelector('.sim-stage canvas, .sim-stage svg'), late: late(), cut: Object.entries(c && c.cutWords || {}).map(([s, n]) => `"${s}" ${n}`).join(', '), over: crowded(c),
         w: c ? c.clientWidth : 0, z: g ? c.width / c.clientWidth / g.getTransform().a : 1,      /* z: how much smaller than its own size it is drawn */
         sign: [...f.querySelectorAll('.ctl-val bdi')].filter((b) => b.nextSibling && /^[°%]/.test(b.nextSibling.data)).map((b) => b.textContent).concat(Object.keys(c && c.turned || {})).join(', '), odd: Object.keys(c && c.odd || {}).join(', '),
@@ -419,6 +420,7 @@ async function look(browser, ch, [W, H]) {
     if (H === 544) check(name + ': who asked for less motion can start every drawing that moves, and stop it', ...await less(browser, ch));
     if (H === 544) check(name + ': while its time passes nothing of a drawing goes under its controls', ...await passes(browser, ch));
     if (H === 544) { const [presses, grips] = await pressed(browser, ch); check(name + ': after a press on any of its buttons a drawing knows whether it moves', ...presses); check(name + ': what moves by itself waits in the hand that holds it', ...grips); }
+    for (const [k, v] of await stage.evaluate(() => [...window.said])) said.set(ch.name + ' ' + k, [ch.name + ' ' + v[0], v[1], v[2]]);
     if (solid.length) check(name + ': without WebGL a drawing looks the same', ...await plain(browser, ch, solid));
     if (low) check(name + ': opened on the whole screen a drawing is higher, and what a hand has set stays', ...await opened(ch, page, stage, say));
   } catch (e) { check(name, false, String(e).slice(0, 200)); }
@@ -736,7 +738,10 @@ const jobs = chapters.flatMap(pieces).flatMap((c) => SIZES.map((s) => [c, s, c.s
 const seconds = () => Math.round((Date.now() - started) / 1000); let done = 0;
 const tell = setInterval(() => console.log(`  ${seconds()} seconds: ${done} of ${all}`), 60000);      /* a run that is stopped in its middle has said how far it came */
 await Promise.all(Array.from({ length: +process.env.HANDS || 6 * browsers.length }, async (_, i) => { while (jobs.length) { await look(browsers[i % browsers.length], ...jobs.shift().slice(0, 2)); done++; } }));
-clearInterval(tell); await Promise.all(browsers.map((b) => b.close()));
+clearInterval(tell);
+const back = await (await reader(browsers[0])).evaluate((L) => L.flatMap(([id, way, html]) => backwards(html, way, true).map((x) => id + ': ' + x)), [...said.values()]);
+check(`in ${said.size} lines that the drawings write a formula and a name are read from left to right`, said.size && !back.length, '\n        ' + back.join('\n        '));
+await Promise.all(browsers.map((b) => b.close()));
 server.close();
 console.log(`drawings: ${chapters.reduce((n, c) => n + c.ids.length, 0)} of ${chapters.length} chapters${PARTS > 1 ? `, part ${PART} of ${PARTS}` : ''}, ${count} pictures, ${seconds()} seconds on ${cpus().length} × ${cpus()[0].model}. ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

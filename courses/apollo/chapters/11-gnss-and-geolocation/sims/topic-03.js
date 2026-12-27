@@ -282,7 +282,7 @@
         H.packet(ctx, Math.max(10, x - 40), r[0], x, r[0], 3, 6, r[1], 2);
         K.text(ctx, r[3], w - 14, r[0], r[1], K.SMALL);
       });
-      K.text(ctx, 'השהיה ∝ 1/f²', w / 2, h - 11, C.text, K.SMALL, 'center', true);
+      K.text(ctx, 'השהיה ∝ \u20661/f²\u2069', w / 2, h - 11, C.text, K.SMALL, 'center', true);
     }
     api.onDraw(draw);
     api.loop(function (dt) { t += dt; draw(); });
