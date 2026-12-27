@@ -1181,7 +1181,7 @@
     var cmd = h.s && !h.t;
     return [{ u: '#/sys', i: 'home', n: 'הבית' }, { u: '#/sys/course', i: 'path', n: 'המסלול' }, { u: SYS_LINKS.schedule, i: 'calendar', n: 'לוח הזמנים', t: 'לו״ז' },
       { u: SYS.practice, i: 'soon', n: 'תרגול יומי', t: 'תרגול', b: due, wide: cmd }]
-      .concat(h.s ? [{ u: SYS_LINKS.staff + '/today', m: SYS_LINKS.staff, i: 'users', n: 'מערכת המפקדים', t: 'מפקדים', wide: !cmd }] : [])
+      .concat(h.s ? [{ u: SYS_LINKS.staff + '/today', m: SYS_LINKS.staff, i: 'users', n: 'מערכת המפקדים', t: 'מפקדים', b: redMark(staffWait()), wide: !cmd }] : [])
       .concat([{ u: SYS_LINKS.me, i: 'chart', n: 'ההתקדמות שלי', t: 'ההתקדמות' }]);
   }
   function menuRows() {
@@ -1191,8 +1191,8 @@
     if (!member()) return [{ u: '../account/index.html', n: 'החשבון שלי' }, { u: '#/', n: 'קמפוס חלל' }];      /* the door of the system (sysGate) */
     out = h.t || h.k ? [{ u: SYS_LINKS.checkin, n: 'נוכחות' }] : [];
     out.push({ u: SYS_LINKS.riki, n: 'מלמדים את ריקי' });
-    if (h.a || h.l) out.push({ u: st + '/requests', n: 'בקשות הצטרפות' }, { u: st + '/team', n: h.a ? 'סגל והרשאות' : 'סגל המחזור' });
-    if (h.a) out.push({ u: st + '/users', n: 'משתמשים' }, { u: SYS_LINKS.admin, n: 'לוח בקרה' });
+    if (h.a || h.l) out.push({ u: st + '/requests', n: 'בקשות הצטרפות', b: redMark(staffWait('rq')) }, { u: st + '/team', n: h.a ? 'סגל והרשאות' : 'סגל המחזור' });
+    if (h.a) out.push({ u: st + '/users', n: 'משתמשים', b: redMark(staffWait('us')) }, { u: SYS_LINKS.admin, n: 'לוח בקרה' });
     else if (h.s) out.push({ u: SYS_LINKS.admin + '/course', m: SYS_LINKS.admin, n: 'סטטיסטיקת הקורס' });
     return out.concat([{ u: setHref(), n: 'הגדרות' }, { u: '#/', n: 'קמפוס חלל' }]);
   }
@@ -1211,16 +1211,16 @@
       (CAN_DAY ? '<button type="button" class="menu-i" data-mode>' + modeWord() + '</button>' : '') + '<button type="button" class="menu-i" data-out>התנתקות</button></div></div></header>';
   }
   /* What waits stands in a red circle beside its place, as a message does in WhatsApp (the user, 2026-12-24): the practice of
-     today is one, until it is done, and whoever answers for the campus or a course sees how many ask. badgeAt() changes it in place, on a screen that
-     is not drawn again. outside() shows that the practice waits also where the screen itself is not seen: in the name and the
+     today is one, until it is done, and whoever answers for the campus, a course or the in-person course sees how many ask. badgeAt() changes it in
+     place, on a screen that is not drawn again. outside() shows that the practice waits also where the screen itself is not seen: in the name and the
      icon of the browser's tab, and on the icon of a campus that was installed as an app (where the browser can). */
   var DUE_SAY = 'התרגול של היום מחכה', OUT = { on: null, n: 'קמפוס חלל', was: '', red: '' };
   function badgeAt(u, n, say) {
-    [].forEach.call(document.querySelectorAll('#bar .nav-i[href="' + u + '"],.tabbar .tab[href="' + u + '"]'), function (a) {
+    [].forEach.call(document.querySelectorAll('#bar .nav-i[href="' + u + '"],#bar .menu-i[href="' + u + '"],.tabbar .tab[href="' + u + '"]'), function (a) {
       var b = a.querySelector('.badge');
       if (!n) { if (b) b.remove(); return; }
       if (!b) { b = document.createElement('span'); b.className = 'badge'; a.appendChild(b); }
-      if (b.textContent !== String(n)) { b.textContent = n; b.setAttribute('aria-label', say); }
+      if (b.textContent !== String(n)) { b.textContent = n; b.setAttribute('aria-label', say || waitSay(n)); }
     });
   }
   /* the name of the screen stands before the name of the campus: on the tab, in the history of the browser, and on a page that is printed or kept as a file */
@@ -1278,9 +1278,29 @@
   function ntDone() { if (rawGet(NEXT_KEY) == null) return; sent(); if (ntHere()) ntLoad().then(function (N) { N.clear(); }).catch(function () {}); }
   function ntWarm() { NT_ASK = ''; if (!PEEK && !ntHere() && rawGet('campus-push-asked') == null) ntLoad().then(function (N) { return N.offer().then(function (st) { NT_ASK = st; }); }).catch(function () { /* it is offered another day */ }); }
   function ntOffer() { var st = NT_ASK; NT_ASK = ''; return st ? window.CampusNotice.offerHtml(st) : ''; }
-  function inboxBadge() {                        /* what waits for an answer (the account note): inquiries and accounts, and requests for a course */
-    var h = hint() || {}, n = manages() ? +h.ib || 0 : 0;
-    return n ? '<span class="badge" aria-label="' + esc(n + ' מחכים לטיפול') + '">' + n + '</span>' : '';
+  function waitSay(n) { return n === 1 ? 'פנייה אחת מחכה לטיפול' : n + ' פניות מחכות לטיפול'; }
+  function redMark(n) { return n ? '<span class="badge" aria-label="' + esc(waitSay(n)) + '">' + n + '</span>' : ''; }
+  function inboxBadge() { return redMark(manages() ? +(hint() || {}).ib || 0 : 0); }      /* what waits for an answer (the account note): inquiries and accounts, and requests for a course */
+  /* The same in the in-person system, beside "מערכת המפקדים": how many ask to join the course, and for an admin also how many accounts wait to be
+     approved. The account note does not carry it, so the screens of the system ask the database once they stand, and again by the clock (byClock());
+     while the commanders' system is open it asks by itself, and tells what it heard (STAFF_CFG.heard). The number is kept with its account, and
+     the next visit draws it at once. */
+  var STW = null, STW_KEY = 'apollo:waits', STW_AT = 0;
+  function answers() { var h = hint() || {}; return !!(h.a || h.l); }       /* who answers a request to join: an admin and the senior staff. A commander is not asked */
+  function staffWait(k) {                        /* rq: requests to join, us: accounts; without a word both */
+    STW = STW || parseJ(rawGet(STW_KEY)) || {};
+    return answers() && STW.acct === meNow() ? (k !== 'us' && +STW.rq || 0) + (k !== 'rq' && +STW.us || 0) : 0;
+  }
+  function staffHeard(hm) {                      /* hm: the answer of staff_home() */
+    STW = { acct: meNow(), us: +hm.pending_users || 0, rq: (hm.cohorts || []).reduce(function (n, c) { return n + (c.ends_on && c.ends_on < hm.today ? 0 : +c.requested || 0); }, 0) };
+    rawSet(STW_KEY, JSON.stringify(STW)); STW_AT = Date.now();
+    badgeAt(SYS_LINKS.staff + '/today', staffWait()); badgeAt(SYS_LINKS.staff + '/requests', staffWait('rq')); badgeAt(SYS_LINKS.staff + '/users', staffWait('us'));
+  }
+  function staffAsk(gap) {
+    var me = meNow();
+    if (!SP.sys || !answers() || stfOpen() || document.hidden || Date.now() - STW_AT < gap) return;
+    STW_AT = Date.now();
+    rpc('staff_home').then(function (hm) { if (me === meNow() && hm) staffHeard(hm); }, function (e) { if (e && e.code === '42501' && me === meNow()) staffHeard({}); });      /* the role was taken away: nothing waits for them */
   }
   /* the address whose place the navigation marks: the commanders' view of a trainee belongs to the commanders' system; in
      the campus a course and the in-person courses are both reached from "הקורסים" and belong to it */
@@ -5364,7 +5384,7 @@
     if (window.StaffSystem) return Promise.resolve();
     if (STF.p) return STF.p;
     window.STAFF_CFG = window.STAFF_CFG || {};
-    window.STAFF_CFG.base = SYS_LINKS.staff + '/'; window.STAFF_CFG.site = '../'; window.STAFF_CFG.dash = SYS_LINKS.admin; window.STAFF_CFG.view = VIEW_HASH;
+    window.STAFF_CFG.base = SYS_LINKS.staff + '/'; window.STAFF_CFG.site = '../'; window.STAFF_CFG.dash = SYS_LINKS.admin; window.STAFF_CFG.view = VIEW_HASH; window.STAFF_CFG.heard = staffHeard;
     if (!document.querySelector('link[data-stf]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'staff.css'; l.setAttribute('data-stf', ''); document.head.appendChild(l); }
     STF.p = new Promise(function (ok, no) {
       var sc = document.createElement('script'); sc.src = 'commanders.js';
@@ -5411,7 +5431,7 @@
   }
   function adminScreen() {
     if (admOpen()) return;
-    var s = state(), pr = practice(s), on = (hint() || {}).a ? SYS_LINKS.admin : SYS_LINKS.staff;   /* the course staff come here from the commanders' system */
+    var s = state(), pr = practice(s);
     APP.innerHTML = bar(pr) + '<main class="wrap adm" id="main"><div id="adm" aria-busy="true"><p class="app-load">טוען את לוח הבקרה…</p></div></main>' + tabbar(pr);
     var el = ADM.root = document.getElementById('adm');
     admLoad().then(function () { if (el.isConnected) { el.removeAttribute('aria-busy'); window.AdminDash.mount(el); } }, function () {
@@ -5932,7 +5952,7 @@
   /* the management screens handled something: the number beside their row follows, in place (nothing is drawn again),
      and the account note is read again so the next screen shows the same number */
   function inboxShow(n) {
-    badgeAt('#/manage', n, n + ' מחכים לטיפול');
+    badgeAt('#/manage', n);
     var h = hint() || {}, A = window.CampusAuth;
     if ((+h.ib || 0) !== n && A && A.me) A.me(true).catch(function () {});
   }
@@ -6037,6 +6057,7 @@
       afterPhoto(function () {
         if (mine !== WARM) return;               /* another screen is here meanwhile */
         var a = APP.querySelector('.lead a.btn'); warm(a && a.getAttribute('href')); if (APP.querySelector('.day:not(.off)')) moonMap(720);
+        staffAsk(5 * MINUTE);
       });
     }, 600);
   }
@@ -6072,6 +6093,7 @@
     var h = location.hash, now = Date.now(), anew = DREW !== dayKey(now), gap = back ? MINUTE : 5 * MINUTE;
     if (document.hidden || !C) return;
     if (anew) outside();
+    staffAsk(gap);
     if ((OF_TODAY.test(h) ? anew || BEHIND : BEHIND && OF_RECORD.test(h)) && now - HAND > 3e4 && quiet()) {
       if (lookRaw() !== LOOK_SEEN) lookShow();
       inPlace(APP, route);

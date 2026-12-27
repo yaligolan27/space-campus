@@ -2354,7 +2354,7 @@ if (on('10', 'the in-person system')) {
   const OPEN = { enrolled: true, state: 'open', window: { from: '07:30', until: '11:00' }, mark: null };
   const IN = { n: 'נועה', r: 1, c: true, t: true, k: true }, ADMIN = { n: 'יעל', r: 1, a: true, s: true, c: true };
   async function sys(path, o = {}) {
-    const v = await open(path, { note: o.note || IN, att: o.att === undefined ? OPEN : o.att, cal: o.cal === undefined ? CAL : o.cal, width: o.width, scheme: o.scheme,
+    const v = await open(path, { note: o.note || IN, att: o.att === undefined ? OPEN : o.att, cal: o.cal === undefined ? CAL : o.cal, width: o.width, scheme: o.scheme, more: o.more || null,
       store: Object.assign({ 'etz7-state:solo': partway() }, o.store || sysRec(o.rec)), session: o.session || {} });
     await v.page.waitForTimeout(300);
     return v;
@@ -2375,6 +2375,25 @@ if (on('10', 'the in-person system')) {
     const a = await sys('/maslul/#/sys/schedule', { note }), m = await more(a.page), pl = await places(a.page);
     check(who + ': the commanders\' system is a place in the menu', pl.includes('#/sys/staff/today') && await href(a.page, '#bar .nav-i[aria-current="page"]') === '#/sys/schedule', J(pl));
     check(who + ': under the letter, what the role may do, and its name; no attendance of their own', J(m.filter((x) => /staff|admin/.test(x))) === J(staff) && !m.includes('#/sys/checkin') && (await a.page.locator('#whoMenu .menu-h small').textContent()).trim() === role, J(m));
+    await a.ctx.close();
+  }
+  /* what waits for the staff: a red circle beside their system on every screen of the course, for whoever answers. A course that has ended asks nothing */
+  const reds = (page) => page.$$eval('#bar .nav-i, #whoMenu a.menu-i, .tabbar .tab', (a) => a.filter((x) => /staff/.test(x.getAttribute('href')) && x.querySelector('.badge')).map((x) => (x.classList.contains('tab') ? 'tab ' : '') + x.getAttribute('href').slice(12) + ' ' + x.querySelector('.badge').textContent));
+  const home = (rq, us) => ({ today: NOW.toISOString().slice(0, 10), pending_users: us, cohorts: [{ id: 'a', name: 'א', requested: rq, ends_on: null }, { id: 'b', name: 'ב', requested: 9, ends_on: '2020-01-01' }] });
+  for (const [who, note, us, is] of [['an admin', ADMIN, 2, ['today 5', 'requests 3', 'users 2', 'tab today 5']], ['a senior commander', { n: 'אורי', r: 1, s: true, l: true, c: true }, null, ['today 3', 'requests 3', 'tab today 3']], ['a commander', { n: 'רון', r: 1, s: true, c: true }, null, []]]) {
+    const a = await sys('/maslul/#/sys', { note, more: { say: { staff_home: home(3, us) } } }), n = () => a.page.evaluate(() => window.__rpc.filter((x) => x[0] === 'staff_home').length);
+    if (is.length) await a.page.waitForSelector('#bar .nav-i[href="#/sys/staff/today"] .badge', { timeout: 6000 }).catch(() => {}); else await a.page.waitForTimeout(1500);
+    check(who + (is.length ? ': how many wait stands in a red circle beside the commanders\' system, and it is said in words' : ': answers no requests, so nothing red, and nothing is asked'), J(await reds(a.page)) === J(is) && await n() === (is.length ? 1 : 0) &&
+      (!is.length || new RegExp('^' + is[0].slice(-1) + ' פניות מחכות לטיפול$').test(await a.page.getAttribute('#bar .nav-i[href="#/sys/staff/today"] .badge', 'aria-label'))), J([await reds(a.page), await n()]));
+    if (is.length) {
+      await a.page.evaluate((h) => { window.__say.staff_home = h; location.hash = '#/sys/schedule'; }, home(1, 0)); await a.page.waitForTimeout(900);
+      check(who + ': the next screen shows it at once, and does not ask again a moment later', J(await reds(a.page)) === J(is) && await n() === 1, J([await reds(a.page), await n()]));
+      await a.page.clock.setFixedTime(new Date(NOW.getTime() + 2 * 6e4)); await a.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+      const one = await a.page.waitForFunction(() => document.querySelector('#bar .nav-i[href="#/sys/staff/today"] .badge').textContent === '1', null, { timeout: 4000 }).then(() => true, () => false);
+      check(who + ': back at the tab after a while the number follows, in place', one && J(await reds(a.page)) === J(['today 1', 'requests 1', 'tab today 1']) && await a.page.getAttribute('#bar .nav-i[href="#/sys/staff/today"] .badge', 'aria-label') === 'פנייה אחת מחכה לטיפול', J(await reds(a.page)));
+      await a.page.evaluate((h) => { window.__say.staff_home = h; }, home(0, 0)); await a.page.clock.setFixedTime(new Date(NOW.getTime() + 4 * 6e4)); await a.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+      check(who + ': everybody was answered, and the circle is gone', await a.page.waitForFunction(() => !document.querySelector('#bar a[href^="#/sys/staff"] .badge, .tabbar .tab[href^="#/sys/staff"] .badge'), null, { timeout: 4000 }).then(() => true, () => false));
+    }
     await a.ctx.close();
   }
   const via = await open('/maslul/#/in-person', { note: IN });

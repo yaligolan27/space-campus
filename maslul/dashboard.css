@@ -1,129 +1,67 @@
-/* The dashboard inside the new screens (#/sys/admin). Its code is the page's own (admin/admin.js, mounted by app.js), so the
-   class names are those of /admin/; this file gives them the look of these screens, the same as the commanders' system
-   (staff.css): no boxes, a thin line above a thing, white numbers, and a colour only where something is right, late or wrong.
-   Loaded by app.js the first time the dashboard opens. Every rule sits under .adm (its main), except its floating tip, which
-   lives at the end of the page. [Apollo adaptation] */
-.adm{
-  /* the series of the charts: the colours of these screens */
-  --s1:var(--pri);--s2:var(--sun);--s3:var(--teal);--s4:var(--vio);--err:var(--coral)}
+/* The dashboard inside the new screens (#/sys/admin). Its code is the page's own (admin/admin.js, mounted by app.js). It speaks the
+   language of the campus management (#/manage), so the things it is made of (.mng-*, .card-h, .cols, .fold, .badge) and their look
+   are in app.css, and its head and its row of screens have the measures of the commanders' system (staff.css). Only what is the
+   dashboard's own stands here: its tables, its checks, the live line, the gate. Loaded by app.js the first time the dashboard
+   opens. Every rule sits under .adm (its main), except its floating tip, which lives at the end of the page. [Apollo adaptation] */
 .adm #adm{display:flex;flex-direction:column;min-width:0}
 .adm .app-load{color:var(--mut);text-align:center;padding:60px 0}
 .adm [hidden]{display:none!important}
-.adm a{color:var(--prii)}
-.adm code,.adm .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;direction:ltr;unicode-bidi:isolate;color:var(--ink2)}
+.adm code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere;color:var(--ink2)}
 
-/* ---- the bar of the dashboard: its screens as words on one line, the time of the data, refresh ---- */
-.adm .adm-bar{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;margin:0 0 26px;border-bottom:1px solid var(--hair)}
-.adm .tb-group{flex:1 1 auto;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+/* ---- the head: the name of the place, the time of the data, and the row of screens ---- */
+.adm .adm-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 18px;flex-wrap:wrap;margin:0 0 26px}
+.adm .adm-head h1{font-size:clamp(34px,4vw,58px);font-weight:600;line-height:1.08;letter-spacing:-.012em}
+.adm .adm-upd{display:flex;align-items:center;gap:0 14px;flex-wrap:wrap}
+.adm .adm-upd[hidden]{display:flex!important;visibility:hidden}      /* the structure has a line of its own for this: the place stays, so that the row of screens does not move */
+.adm .updated{font-size:15px;color:var(--mut)}
+.adm .tb-group{display:flex;gap:4px;overflow-x:auto;margin:0 0 26px;border-bottom:1px solid var(--hair);scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .adm .tb-group::-webkit-scrollbar{display:none}
-.adm .tb-btn,.adm .tb-link{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;border:0;border-bottom:2px solid transparent;background:none;color:var(--mut);font-size:16.5px;font-weight:500;white-space:nowrap;text-decoration:none}
+.adm .tb-btn,.adm .tb-link{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;border-bottom:2px solid transparent;color:var(--mut);font-size:16.5px;font-weight:500;white-space:nowrap}
 @media (hover:hover){.adm .tb-btn:hover,.adm .tb-link:hover{color:var(--ink)}}
 .adm .tb-btn[aria-current="page"]{color:var(--ink);border-bottom-color:var(--pri)}
-.adm #to-staff{margin-inline-start:auto}
-.adm .tb-badge{min-width:22px;height:22px;padding:0 6px;border-radius:99px;display:inline-grid;place-items:center;font-size:13px;font-weight:600;background:var(--coral);color:var(--on-coral)}
-.adm .tb-badge.warn{background:var(--sun);color:var(--on-sun)}
-.adm .adm-upd{flex:none;display:flex;align-items:center;gap:12px;margin-inline-start:auto}
-.adm .updated{font-size:15px;color:var(--mut);white-space:nowrap}
-@media (max-width:980px){      /* one line has no room for all of it: the tabs stand on the line, and the time of the data under it */
-  .adm .adm-bar{gap:10px;border-bottom:0}
-  .adm .tb-group{flex-basis:100%;border-bottom:1px solid var(--hair)}
-}
-.adm .demo-banner{margin:0 0 20px;padding:14px 18px;border-radius:18px;font-size:16px;line-height:1.6;color:var(--ink2);background:var(--suns)}
+.adm .tb-group .badge{position:static;margin:0}
+.adm #to-staff,.adm .tb-btn.end{margin-inline-start:auto}
+.adm .link-btn{background:none;border:0;padding:0;min-height:44px;color:var(--ink2);font-weight:500;font-size:inherit;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
+@media (hover:hover){.adm .link-btn:hover{color:var(--ink);text-decoration-color:currentColor}}
+.adm .demo-banner{margin:0 0 26px;padding:14px 18px;border-radius:18px;font-size:16px;line-height:1.6;color:var(--ink2);background:var(--suns)}
 .adm .demo-banner b{color:var(--ink);font-weight:600}
 
 /* ---- the screen ---- */
-.adm #view{transition:opacity .2s}
+.adm #view{display:flex;flex-direction:column;gap:30px;min-width:0;transition:opacity .2s}
 .adm #view.loading{opacity:.45}
-.adm .page-title{font-size:clamp(30px,3.4vw,46px);font-weight:600;line-height:1.1;letter-spacing:-.012em;margin:0 0 22px}
-.adm h2.sec{font-size:22px;font-weight:600;line-height:1.25;color:var(--ink);margin:34px 0 12px}
-.adm .page-title + h2.sec{margin-top:0}
-.adm .foot-note{font-size:15px;line-height:1.6;color:var(--mut);margin:-6px 0 26px;max-width:44em}
-.adm .card .foot-note{margin:14px 0 0}
-.adm .grid{display:grid;gap:34px 40px;margin-bottom:34px}
-.adm .g-kpi{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-.adm .g-parts{grid-template-columns:repeat(4,minmax(0,1fr))}
-.adm .g-2{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}
-.adm .g-2e{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media (max-width:1000px){.adm .g-2,.adm .g-2e{grid-template-columns:minmax(0,1fr)}.adm .g-parts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.adm .page-title:not(.sr){font-size:clamp(24px,2.4vw,32px);font-weight:600;line-height:1.2;margin:0 0 -12px}
 .adm .card{min-width:0}
-.adm .card>h3{font-size:22px;font-weight:600;line-height:1.25;margin:0 0 4px}
-.adm .card>.sub{margin:0 0 16px;color:var(--mut);font-size:16px;line-height:1.55;max-width:44em}
-.adm .empty{display:block;padding:10px 0;color:var(--mut);font-size:16px;line-height:1.6}
+.adm .rv-dim{max-width:44em}
+.adm .card>.rv-dim:not(:nth-child(2)){margin-top:12px}
+.adm #view>.page-title.sr+.card{border-top:0;padding-top:0}      /* right under the line of the screens */
+.adm .rv-dim a,.adm .ins a,.adm .scope-line a,.adm td a,.adm .mng-kvl>a,.adm .q-cell a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
+@media (hover:hover){.adm .rv-dim a:hover,.adm .ins a:hover,.adm .scope-line a:hover,.adm td a:hover,.adm .mng-kvl>a:hover,.adm .q-cell a:hover{text-decoration-color:currentColor}.adm .mng-kvl b a:hover{text-decoration:underline;text-underline-offset:4px}}
+.adm .mng-kvl small.bad,.adm .mng-kpi .bad,.adm .chip.bad{color:var(--corali)}
+.adm .grid{display:grid;gap:30px 40px;align-items:start}
+.adm .g-2e{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:1000px){.adm .g-2e{grid-template-columns:minmax(0,1fr)}}
 .adm .empty h1{font-size:28px;font-weight:600;color:var(--ink);margin-bottom:6px}
 .adm .empty .btn{margin-top:14px}
+.adm .btn{min-height:48px;padding:0 24px;font-size:17px}
 
-/* ---- the state of the system, in one line ---- */
-.adm .status{display:flex;align-items:center;gap:16px;padding:0 0 26px}
-.adm .status .dot{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:19px}
-.adm .status.ok .dot{background:var(--ok);color:var(--on-ok)}
-.adm .status.warn .dot{background:var(--sun);color:var(--on-sun)}
-.adm .status.bad .dot{background:var(--coral);color:var(--on-coral)}
-.adm .status b{display:block;font-size:19px;font-weight:600;line-height:1.35;color:var(--ink)}
-.adm .status span{color:var(--ink2);font-size:16px;line-height:1.5}
-.adm .status .btn{margin-inline-start:auto;flex:none}
-
-/* ---- numbers at a glance ---- */
-.adm .kpi{display:flex;flex-direction:column;gap:6px}
-.adm .kpi .lbl{font-size:16px;font-weight:500;color:var(--ink2)}
-.adm .kpi .val{display:block;font-size:48px;line-height:1;font-weight:600;letter-spacing:-.012em;color:var(--ink);font-variant-numeric:tabular-nums}
-.adm .kpi .val small{font-size:16px;color:var(--mut);font-weight:400;letter-spacing:0;margin-inline-start:8px}
-.adm .delta{font-size:15px;line-height:1.5;color:var(--mut)}
-.adm .delta b{font-weight:500;color:var(--ink2)}
-.adm .delta.up b{color:var(--oki)}
-.adm .delta.down b{color:var(--corali)}
-
-/* ---- insights ---- */
-.adm .insights,.adm .checks{display:grid}
-.adm .ins{display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px;align-items:start;padding:14px 0;border-top:1px solid var(--hair)}
-.adm .insights>.ins:first-child{border-top:0;padding-top:4px}
-.adm .ins .ic,.adm .chk .ic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:600;background:color-mix(in srgb,var(--ink) 14%,transparent);color:var(--ink)}
-.adm .ins.good .ic,.adm .chk.ok .ic{background:var(--oks);color:var(--oki)}
-.adm .ins.warn .ic,.adm .chk.warn .ic{background:var(--suns);color:var(--suni)}
-.adm .ins.bad .ic,.adm .chk.bad .ic{background:var(--corals);color:var(--corali)}
+/* ---- what stands out now ---- */
+.adm .ins{padding:14px 0;border-top:1px solid var(--hair)}
+.adm .mng-pl>.ins:first-child{border-top:0;padding-top:4px}
 .adm .ins b{display:block;font-size:17px;font-weight:500;line-height:1.4;color:var(--ink)}
-.adm .ins span{display:block;font-size:15.5px;color:var(--mut);line-height:1.55}
-.adm .ins a,.adm .scope-line a{font-weight:500;white-space:nowrap;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
-.adm .more{margin-top:6px;min-height:44px;padding:0;background:none;border:0;font-size:16px;font-weight:500;color:var(--ink2);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
+.adm .ins>span{display:block;font-size:16px;line-height:1.55;color:var(--mut)}
+.adm .more{min-height:44px;padding:0;background:none;border:0;font-size:16px;font-weight:500;color:var(--ink2);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
 @media (hover:hover){.adm .more:hover{color:var(--ink);text-decoration-color:currentColor}}
 
-/* ---- the course screen: whom it counts, the parts, the chapters ---- */
-.adm .seg{display:inline-flex;max-width:100%;overflow-x:auto;scrollbar-width:none;margin:0 0 14px}
+/* ---- the course: whom it counts, the parts, the chapters, the questions worth a look ---- */
+.adm .adm-scope{display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-width:0}
+.adm .seg{max-width:100%;overflow-x:auto;scrollbar-width:none;margin:0}
 .adm .seg::-webkit-scrollbar{display:none}
 .adm .seg button{flex:none;min-height:44px;height:auto;padding:0 20px;font-size:16px}
-@media (hover:hover){.adm .seg button:hover{color:var(--ink)}}
-.adm .scope-line{font-size:16px;line-height:1.6;color:var(--mut);margin:0 0 22px;max-width:44em}
-.adm .card.part{display:flex;flex-direction:column;gap:2px}
-.adm .part .lbl{font-size:15px;font-weight:500;color:var(--mut)}
-.adm .part .pname{font-size:17px;font-weight:500;color:var(--ink);line-height:1.35;min-height:2.7em}
-.adm .part .val{font-size:48px;line-height:1.05;font-weight:600;letter-spacing:-.012em;font-variant-numeric:tabular-nums;color:var(--ink);margin-top:4px}
-.adm .part .delta{margin-top:8px}
-.adm .meter{display:block;height:3px;border-radius:3px;background:color-mix(in srgb,var(--ink) 22%,transparent);overflow:hidden;margin:10px 0 0}
-.adm .meter i{display:block;height:100%;border-radius:3px;background:var(--ink)}
-.adm .meter.warn i{background:var(--sun)}
-.adm .meter.bad i{background:var(--coral)}
-.adm .q-cell{min-width:240px}
-.adm .q-text{display:block;line-height:1.5}
-.adm .q-cell .sm a{color:var(--mut)}
-
-/* ---- the backend screen: the live line ---- */
-.adm .live-bar{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin-bottom:22px}
-.adm .live-pill{display:inline-flex;align-items:center;gap:9px;min-height:32px;font-size:15.5px;font-weight:500;color:var(--mut)}
-.adm .live-pill i{width:9px;height:9px;border-radius:50%;background:var(--mut)}
-.adm .live-pill.on{color:var(--oki)}
-.adm .live-pill.on i{background:var(--ok)}
-@media (max-width:640px){.adm .area-what,.adm .area-lock{display:none}}
-
-/* ---- the chart ---- */
-.adm .chart{direction:ltr;position:relative}
-.adm .chart svg{display:block;width:100%;height:auto;overflow:visible}
-.adm .chart text{font-family:inherit;font-size:12.5px;fill:var(--mut)}
-.adm .chart .grid-l{stroke:var(--line);stroke-width:1}
-.adm .chart .axis-l{stroke:var(--line2);stroke-width:1}
-.adm .chart .bar{transition:opacity .12s}
-.adm .chart .hit{fill:transparent}
-@media (hover:hover){.adm .chart .hit:hover + .bar,.adm .chart .bar:hover{opacity:.72}}
-.adm-tip{position:fixed;z-index:90;pointer-events:none;max-width:280px;padding:10px 14px;border-radius:14px;background:var(--sf2);box-shadow:0 14px 30px -12px rgba(0,0,0,.6);font-size:15px;line-height:1.5;color:var(--ink2);white-space:pre-line;direction:rtl}
-.adm-tip::first-line{color:var(--ink);font-weight:600}
+.adm .scope-line{margin:0;font-size:16px;line-height:1.6;color:var(--mut);max-width:44em}
+.adm .part .grow{flex:1 1 200px;min-width:0;font-size:17px;font-weight:500}
+.adm .part .val{font-size:22px;font-weight:600}
+.adm .part .none-yet{font-size:15px;color:var(--mut)}
+.adm .q-text{line-height:1.5}
 
 /* ---- tables ---- */
 .adm .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -135,40 +73,46 @@
 .adm tbody tr:last-child td{border-bottom:0}
 .adm td.num,.adm th.num{text-align:end;font-variant-numeric:tabular-nums}
 .adm td.num{font-weight:600}
-.adm td .sm,.adm .sm-note{font-size:15px;color:var(--mut)}
+.adm td .sm{font-size:15px;color:var(--mut)}
+.adm td .of{font-size:15px;font-weight:400;color:var(--mut)}
+.adm td.when{white-space:nowrap;color:var(--mut)}
 .adm tr.group td{font-size:17px;font-weight:600;color:var(--ink);padding-top:24px;border-bottom:1px solid var(--line2)}
 .adm tbody tr.group:first-child td{padding-top:8px}
+.adm tr.none td,.adm td.none{font-weight:400;color:var(--mut)}
+.adm td.none,.adm tr.group td.none{font-size:15px;font-weight:400}
+.adm tr.group.none td:first-child{font-weight:500}
+.adm td code{display:inline-block;margin-inline-end:8px}
 .adm .ch-title{line-height:1.4}
 .adm .ch-n{display:inline-block;min-width:24px;margin-inline-end:10px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--mut)}
 .adm b.name{font-weight:500}
-.adm tr.clickable{cursor:pointer}
-@media (hover:hover){.adm tr.clickable:hover td{background:color-mix(in srgb,var(--ink) 6%,transparent)}}
-.adm tr.clickable:focus-visible{outline:3px solid var(--sun);outline-offset:-3px}
-.adm .chip{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:500;line-height:1.5;white-space:nowrap;color:var(--mut)}
-.adm .chip.ok{color:var(--oki)}
-.adm .chip.warn{color:var(--suni)}
-.adm .chip.bad{color:var(--corali)}
-.adm .mini-bar{display:inline-block;width:64px;height:3px;border-radius:3px;background:color-mix(in srgb,var(--ink) 22%,transparent);vertical-align:middle;margin-inline-end:10px;overflow:hidden}
-.adm .mini-bar i{display:block;height:100%;border-radius:3px;background:var(--s1)}
-.adm .stack{margin:6px 0 2px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--ink) 7%,transparent);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.6;color:var(--ink2);direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto}
 
-/* ---- health checks ---- */
-.adm .checks.two{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
-.adm .chk{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--hair)}
-.adm .chk b{display:block;font-size:17px;font-weight:500;line-height:1.4;color:var(--ink)}
-.adm .chk span{display:block;font-size:15px;line-height:1.5;color:var(--mut)}
-.adm .chk .cv{font-size:19px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
-.adm .links{display:flex;gap:10px 14px;flex-wrap:wrap}
-.adm details.tech{margin-top:8px}
-.adm details.tech>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-size:17px;font-weight:500;color:var(--ink2)}
-@media (hover:hover){.adm details.tech>summary:hover{color:var(--ink)}}
-.adm details.tech[open]>summary{margin-bottom:8px}
+/* ---- health: the checks, the faults, what is for the developers ---- */
+.adm .calm{margin:0;font-size:17px;line-height:1.55;color:var(--ink2)}
+.adm .calm b{font-weight:600;color:var(--ink)}
+.adm .chk .cv{font-variant-numeric:tabular-nums;white-space:nowrap}
+.adm .checks.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
+.adm .checks.two>li:nth-child(2){border-top:0}
+.adm .chart+.folds{margin-top:22px}
+.adm .flt>summary{gap:6px 14px;padding:8px 0;font-size:16px;line-height:1.45}
+.adm .flt>summary b{min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+.adm .flt[open]>summary b{display:block}
+.adm .flt>summary .num{flex:none}
+.adm .fold-in{min-width:0}
+.adm .fold-in>*{min-width:0}
+.adm .fold-in h3{font-size:17px;font-weight:600;margin:0 0 6px;color:var(--ink)}
+.adm .fold-in .grid>*{min-width:0}
+.adm .stack{padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--ink) 7%,transparent);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.6;color:var(--ink2);direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto}
+.adm .fold-in .links{display:flex;align-items:center;gap:0 22px;flex-wrap:wrap;max-width:none;margin:0}
+.adm .links a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
 
-/* ---- buttons: the shared ones (.btn in app.css), a size smaller ---- */
-.adm .btn{min-height:48px;padding:0 24px;font-size:17px;text-decoration:none}
-.adm .btn:not(.ghost){color:var(--on-pri)}
-.adm .btn.ghost{color:var(--ink)}
-.adm .btn.sm{min-height:44px;padding:0 18px;font-size:16px}
+/* ---- the backend: the live line ---- */
+.adm .live-bar{display:flex;align-items:center;gap:0 18px;flex-wrap:wrap;font-size:16px}
+.adm .live-pill{display:inline-flex;align-items:center;gap:9px;font-weight:500;color:var(--mut)}
+.adm .live-pill i{width:9px;height:9px;border-radius:50%;background:var(--mut)}
+.adm .live-pill.on{color:var(--oki)}
+.adm .live-pill.on i{background:var(--ok)}
+.adm-tip{position:fixed;z-index:90;pointer-events:none;max-width:280px;padding:10px 14px;border-radius:14px;background:var(--sf2);box-shadow:0 14px 30px -12px rgba(0,0,0,.6);font-size:15px;line-height:1.5;color:var(--ink2);white-space:pre-line;direction:rtl}
+.adm-tip::first-line{color:var(--ink);font-weight:600}
 
 /* ---- the gate: no permission, no connection (in the screen, not over it) ---- */
 .adm .gate{padding:6vh 0 24px}
@@ -181,17 +125,18 @@
 
 /* ---- phones ---- */
 @media (max-width:760px){
+  .adm .adm-head{margin-bottom:12px}
+  .adm .adm-head.long .updated{display:none}      /* the name alone fills the line: the row of screens stays where it was */
+  .adm .tb-group{margin:0 calc(-1*var(--pad)) 20px;padding:0 calc(var(--pad) - 12px)}
   .adm .tb-btn,.adm .tb-link{padding:0 12px;font-size:16px}
-  .adm #to-staff{margin-inline-start:0}
-  .adm .adm-upd{margin-inline-start:0;width:100%;justify-content:space-between}
-  .adm .grid{gap:28px}
-  .adm .g-kpi,.adm .g-parts{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 24px}
-  .adm .kpi .val,.adm .part .val{font-size:40px}
-  .adm .status{flex-wrap:wrap}
+  .adm #to-staff,.adm .tb-btn.end{margin-inline-start:0}
   .adm .checks.two{grid-template-columns:minmax(0,1fr)}
-  .adm .q-cell{min-width:200px}
+  .adm .checks.two>li:nth-child(2){border-top:1px solid var(--hair)}
   .adm th{white-space:normal;vertical-align:bottom}
   .adm td,.adm th{padding-inline:5px}
   .adm .ch-n{margin-inline-end:4px}
+  .adm td .of{display:block;white-space:nowrap}
+  .adm .card-h{flex-wrap:wrap;gap:2px 12px}      /* a long name and its small words: one under the other, not two narrow columns */
+  .adm .area-what{display:none}
 }
 @media (prefers-reduced-motion:reduce){.adm *{transition:none!important;animation:none!important}}

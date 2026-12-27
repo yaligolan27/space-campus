@@ -2889,8 +2889,10 @@ var App = (function () {
     App.clear(tabsEl);
     TABS.filter(function (t) { return allowed(t) || t.id === S.tab; }).forEach(function (t) {
       var n = t.n ? +t.n() || 0 : 0;
-      tabsEl.appendChild(h('a', { class: 'tab', href: L(t.id), 'aria-current': t.id === S.tab ? 'page' : null }, [t.t, n ? h('span', { class: 'n badge', 'aria-label': n + ' ממתינים' }, n) : null]));
+      tabsEl.appendChild(h('a', { class: 'tab', href: L(t.id), 'aria-current': t.id === S.tab ? 'page' : null }, [t.t, n ? h('span', { class: 'n badge', 'aria-label': n === 1 ? 'פנייה אחת מחכה לטיפול' : n + ' פניות מחכות לטיפול' }, n) : null]));
     });
+    if (CFG) CFG.tabs = TABS.filter(allowed).map(function (t) { return { href: L(t.id), label: t.t, n: t.n ? +t.n() || 0 : 0 }; });   /* the statistics of the course (admin/admin.js) stand in the same row */
+    if (CFG && CFG.heard) CFG.heard(S.home);      /* and the number beside this system in the menu of the screens follows (staffHeard in maslul/app.js) */
     /* the dashboard is a separate page with the same sign-in. Admins get all of it (usage, course statistics, health, site errors);
        a lead or a commander gets its course statistics screen only, for the same people they can see here
        (campus.staff_course_stats). It opens on the cohort chosen here (LS_COHORT). */

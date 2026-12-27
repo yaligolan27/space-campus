@@ -32,16 +32,15 @@
   var PASS = 0.7;                        // הרף למעבר במבחני התרגול, כמו במנוע הפרקים
   // המבחנים באתר הם לתרגול (החלטה מ-14.12.2026): התוצאה מחושבת בדפדפן של החניך ומסונכרנת כמו שהיא.
   // לכן הלוח קורא לה "תוצאה" ולא "ציון", ואומר במסך הקורס שאין כאן ציון רשמי.
-  var PRACTICE_NOTE = 'אלה תוצאות של מבחני תרגול, לא ציונים רשמיים: החניכים עונים במכשיר שלהם, בלי השגחה ובלי בדיקה בשרת.';
+  var PRACTICE_NOTE = 'אלה תוצאות של מבחני תרגול, לא ציונים רשמיים. עונים עליהם במכשיר האישי, בלי השגחה ובלי בדיקה בשרת.';
   // when some exams of the course are checked on the server (docs/practice-exams.md), their rows come with checked: 'server'
   function practiceNote(M) {
     var all = [].concat.apply([], Object.keys(M.byExam || {}).map(function (k) { return M.byExam[k]; }));
     var srv = all.filter(function (r) { return r.checked === 'server'; }).length;
     if (!srv) return PRACTICE_NOTE;
-    if (srv === all.length) return 'אלה תוצאות של מבחני תרגול, לא ציונים רשמיים. הן חושבו בשרת מהתשובות שנשלחו, אבל החניכים עונים במכשיר שלהם, בלי השגחה.';
-    return 'אלה תוצאות של מבחני תרגול, לא ציונים רשמיים. חלקן חושבו בשרת מהתשובות שנשלחו, והשאר נשמרו מהמכשיר בלי בדיקה. בכל מקרה החניכים עונים בלי השגחה.';
+    if (srv === all.length) return 'אלה תוצאות של מבחני תרגול, לא ציונים רשמיים. הן מחושבות בשרת, אבל עונים במכשיר האישי ובלי השגחה.';
+    return 'אלה תוצאות של מבחני תרגול, לא ציונים רשמיים. חלקן מחושבות בשרת וחלקן נשמרות מהמכשיר, ובכל מקרה עונים בלי השגחה.';
   }
-  var C = { s1: 'var(--s1)', s2: 'var(--s2)', s3: 'var(--s3)', s4: 'var(--s4)', err: 'var(--err)' };   // CSS variables, so charts follow light / dark mode
   var TITLES = { overview: 'סקירה', course: 'קורס', health: 'תקינות', backend: 'מבנה הבאקאנד' };
   var LIVE_MS = 10 * 1000;               // מסך המבנה במצב חי: כל כמה זמן שואלים שוב את בסיס הנתונים
   var REPO = 'yaligolan27/space-campus'; // הריפו: ממנו יודעים מה בתהליך בנייה ומה נבנה לאחרונה. עדכוני המבנה מגיעים מהבנייה (repo.json), כך שהם עובדים גם אם GitHub לא עונה
@@ -53,7 +52,7 @@
 
   var state = {
     tab: null, data: null, structure: undefined, checks: {}, demo: null, loading: false,
-    me: null, admin: false, scope: 'all', courseId: null, openErr: null, moreInsights: false,
+    me: null, admin: false, scope: 'all', courseId: null, open: {}, moreInsights: false,
     backend: null, backendBusy: false, live: lsGet('campus-dash-live') !== '0', liveTimer: null
   };
   var $ = function (id) { return root ? root.querySelector('#' + (id === 'app' ? 'adm-app' : id)) : document.getElementById(id); };
@@ -93,7 +92,7 @@
   function mean(a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : null; }
   function ltr(t) { return '⁦' + t + '⁩'; }   // מבודד טקסט לטיני או מספרי בתוך שורה עברית
   function bytes(b) { return b === null || b === undefined ? '–' : ltr(b >= 1048576 ? (b / 1048576).toFixed(b >= 10485760 ? 0 : 1) + ' MB' : Math.round(b / 1024) + ' KB'); }
-  function dShort(iso) { var p = String(iso).slice(0, 10).split('-'); return +p[2] + '/' + +p[1]; }
+  function dShort(iso) { var p = String(iso).slice(0, 10).split('-'); return +p[2] + '.' + +p[1]; }
   function parts(iso, opt) {
     var o = {};
     new Intl.DateTimeFormat('en-GB', Object.assign({ timeZone: TZ, hour12: false }, opt)).formatToParts(new Date(iso)).forEach(function (x) { o[x.type] = x.value; });
@@ -102,7 +101,7 @@
   function dTime(iso) {
     if (!iso) return '–';
     var o = parts(iso, { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
-    return ltr(o.day + '/' + o.month + ' ' + o.hour + ':' + o.minute);
+    return ltr(o.day + '.' + o.month + ' ' + o.hour + ':' + o.minute);
   }
   function hm(iso) { var o = parts(iso, { hour: '2-digit', minute: '2-digit' }); return ltr(o.hour + ':' + o.minute); }
   function ago(iso) {
@@ -121,13 +120,21 @@
   function plural(count, one, many) { return count === 1 ? one : n(count) + ' ' + many; }
   // זמן לימוד: דקות עד שעה, ומשם שעות
   function studyTime(min) { return min === null || min === undefined ? ['–', null] : min < 60 ? [n(Math.round(min)), 'דקות'] : [nf.format(Math.round(min / 6) / 10), 'שעות']; }
-  var ICON = { ok: '✓', good: '✓', warn: '!', bad: '✕', info: 'i', na: '–' };
+  function timeWords(min) { var t = studyTime(min); return !t[1] ? t[0] : t[0] === '1' ? (t[1] === 'שעות' ? 'שעה אחת' : 'דקה אחת') : t[0] + ' ' + t[1]; }
+  // יומן הפעולות במילים. פעולה חדשה בבסיס הנתונים (campus_private.audit) מקבלת כאן שם, אחרת היא מופיעה כאן בקוד שלה
   var AUDIT = {
-    signup_pending: 'נפתח חשבון חדש', password_reset: 'אופסה סיסמה', invite_created: 'נוספה הזמנה', invite_updated: 'עודכנה הזמנה', role_raised_by_invite: 'הזמנה העלתה תפקיד', invite_deleted: 'נמחקה הזמנה', invite_accepted: 'מוזמן נכנס למערכת', profile_access_changed: 'שונתה הרשאה',
-    registered: 'נרשם לקמפוס', enrollment_requested: 'ביקש להצטרף לקורס', enrollment_withdrawn: 'ביטל בקשת הצטרפות', enrollment_approved: 'בקשת הצטרפות אושרה', enrollment_rejected: 'בקשת הצטרפות נדחתה',
-    enrollment_removed: 'חניך הוסר מהמחזור', enrollment_restored: 'חניך הוחזר למחזור', enrollment_edited: 'פרטי חניך עודכנו', commander_assigned: 'הוצמד מפקד אישי',
-    staff_set: 'נוסף איש סגל', staff_removed: 'הוסר איש סגל', attendance_marked: 'סומנה נוכחות', note_added: 'נוספה הערה על חניך', note_edited: 'נערכה הערה על חניך', note_archived: 'הערה הועברה לארכיון', note_restored: 'הערה הוחזרה מהארכיון',
-    cohort_saved: 'הגדרות מחזור עודכנו', area_set: 'הוגדר אזור הבסיס', area_cleared: 'נמחק אזור הבסיס', setting_changed: 'שונתה הגדרה', trainee_state_viewed: 'נצפתה התקדמות של חניך', location_consent: 'עודכנה הסכמה לבדיקת מיקום'
+    signup_pending: 'נפתח חשבון חדש', registered: 'הרשמה לקמפוס', password_reset: 'אופסה סיסמה', user_deleted: 'נמחק חשבון', profile_access_changed: 'שונתה הרשאה',
+    invite_created: 'נוספה הזמנה', invite_updated: 'עודכנה הזמנה', invite_deleted: 'נמחקה הזמנה', invite_cancelled: 'בוטלה הזמנה', invite_accepted: 'הזמנה מומשה', role_raised_by_invite: 'הזמנה העלתה תפקיד',
+    enrollment_requested: 'בקשה להצטרף לקורס', enrollment_withdrawn: 'בקשת הצטרפות בוטלה', enrollment_approved: 'בקשת הצטרפות אושרה', enrollment_rejected: 'בקשת הצטרפות נדחתה', request_role_changed: 'שונה התפקיד בבקשת הצטרפות', staff_request_approved: 'בקשה להצטרף לסגל אושרה',
+    enrollment_removed: 'חניך/ה הוסר/ה מהמחזור', enrollment_restored: 'חניך/ה הוחזר/ה למחזור', enrollment_edited: 'עודכנו פרטים של חניך/ה', commander_assigned: 'נקבע מפקד/ת אישי/ת',
+    staff_set: 'תוספת או שינוי בסגל', staff_removed: 'הסרה מהסגל', attendance_marked: 'סומנה נוכחות', note_added: 'נוספה הערה על חניך/ה', note_edited: 'נערכה הערה על חניך/ה', note_archived: 'הערה הועברה לארכיון', note_restored: 'הערה הוחזרה מהארכיון',
+    exam_window_set: 'נקבע מתי מבחן פתוח', exam_window_closed: 'מבחן נסגר', exam_retake_granted: 'ניתן מועד ב', exam_retake_revoked: 'בוטל מועד ב',
+    cohort_saved: 'עודכנו הגדרות המחזור', area_set: 'הוגדר אזור הבסיס', area_cleared: 'נמחק אזור הבסיס', setting_changed: 'שונתה הגדרה', trainee_state_viewed: 'נצפתה ההתקדמות של חניך/ה', location_consent: 'עודכנה הסכמה לבדיקת מיקום',
+    course_created: 'נוצר קורס', course_changed: 'עודכנו פרטי קורס', course_deleted: 'נמחק קורס', course_enrollment_set: 'שונתה הגישה לקורס', course_media_set: 'הועלה תוצר לפרק', course_media_deleted: 'נמחק תוצר של פרק',
+    course_owner_added: 'נוסף/ה אחראי/ת קורס', course_owner_removed: 'הוסר/ה אחראי/ת קורס', course_invited: 'הזמנה לקורס דיגיטלי', course_invite_accepted: 'הזמנה לקורס מומשה', course_invite_failed: 'הזמנה לקורס נכשלה', course_learner_removed: 'הסרה מקורס דיגיטלי', approved_by_course: 'חשבון אושר דרך הזמנה לקורס',
+    commander_added: 'נוסף/ה מנהל/ת בקמפוס', commander_removed: 'הוסר/ה מנהל/ת בקמפוס', team_added: 'צירוף לאנשים של מנהל/ת', team_removed: 'הסרה מהאנשים של מנהל/ת', team_course_given: 'מנהל/ת נתן/ה גישה לקורס', team_course_taken: 'מנהל/ת הסיר/ה גישה לקורס', manager_courses_set: 'עודכנו הקורסים שמנהל/ת יכול/ה לתת',
+    link_created: 'נוצר קישור הזמנה', link_ended: 'נסגר קישור הזמנה', link_joined: 'כניסה דרך קישור הזמנה', goal_set: 'נקבע יעד', goal_removed: 'הוסר יעד', message_sent: 'נשלחה הודעה', message_deleted: 'נמחקה הודעה', inquiry_sent: 'התקבלה פנייה', inquiry_changed: 'עודכנה פנייה',
+    backup_restored: 'שוחזרו נתונים מגיבוי'
   };
 
   // ---------------------------------------------------------------- חלון מידע צף
@@ -147,64 +154,77 @@
   window.addEventListener('scroll', function () { if (tip) tip.hidden = true; }, true);
 
   // ---------------------------------------------------------------- אבני בניין
-  function niceMax(v) {
-    if (v <= 4) return 4;
-    var p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p;
-    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 4 ? 4 : m <= 5 ? 5 : m <= 8 ? 8 : 10) * p;
+  // The dashboard speaks the language of the campus management (maslul/manage.js): its names (.mng-*, .card-h, .fold) and their
+  // look are in maslul/app.css. A thin line above a thing, the size of the letter for order, a red circle only beside what waits,
+  // one main number and one chart in a screen. The page /admin/ has the few it uses at the end of admin.css. [Apollo adaptation]
+  function chev(back) {
+    return s('svg', { class: 'ic' + (back ? ' flip' : ''), viewBox: '0 0 24 24', width: 18, height: 18, fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }, s('path', { d: 'm14.5 6-6 6 6 6' }));
   }
-  // הגרף היחיד בלוח: עמודות לאורך זמן, סדרה אחת. data: [{date, v, tip}]
-  function barChart(data, opt) {
-    var W = opt.width || 720, H = opt.height || 180, L = 36, R = 8, T = 10, B = 22, ih = H - T - B, iw = W - L - R;
-    var max = niceMax(Math.max.apply(null, data.map(function (d) { return d.v; }).concat([1])));
-    var svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': opt.label });
-    function y(v) { return T + ih - ih * v / max; }
-    [0, max / 2, max].forEach(function (v, i) {
-      svg.appendChild(s('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: i ? 'grid-l' : 'axis-l' }));
-      svg.appendChild(s('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end' }, n(Math.round(v))));
-    });
-    var slot = iw / data.length, bw = Math.max(2, Math.min(22, slot - 2)), every = Math.max(1, Math.ceil(data.length / 8));
-    data.forEach(function (d, i) {
-      var x = L + slot * i + (slot - bw) / 2, top = y(d.v), base = y(0), r = Math.min(4, bw / 2, base - top);
-      var g = s('g', { 'data-tip': d.tip });
-      g.appendChild(s('rect', { class: 'hit', x: L + slot * i, y: T, width: slot, height: ih }));
-      if (d.v > 0) g.appendChild(s('path', { class: 'bar', style: 'fill:' + opt.color, d: 'M' + x + ',' + base + 'V' + (top + r) + 'q0,-' + r + ' ' + r + ',-' + r + 'h' + (bw - 2 * r) + 'q' + r + ',0 ' + r + ',' + r + 'V' + base + 'Z' }));
-      svg.appendChild(g);
-      if ((data.length - 1 - i) % every === 0) svg.appendChild(s('text', { x: L + slot * (i + 0.5), y: H - 6, 'text-anchor': 'middle' }, dShort(d.date)));
-    });
-    return h('div', { class: 'chart' }, svg);
-  }
-  function card(title, sub) {
-    var c = h('section', { class: 'card' }, title ? h('h3', null, title) : null, sub ? h('p', { class: 'sub' }, sub) : null);
+  function dim(text) { return h('p', { class: 'rv-dim' }, text); }
+  function headOf(title, side) { return h('div', { class: 'card-h' }, h('h2', null, title), !side ? null : side.nodeType ? side : h('small', { class: 'num' }, side)); }
+  function card(title, side) {
+    var c = h('section', { class: 'card' }, headOf(title, side));
     for (var i = 2; i < arguments.length; i++) add(c, arguments[i]);
     return c;
   }
-  function empty(text) { return h('div', { class: 'empty' }, text); }
-  function note(text) { return h('span', { class: 'delta' }, text); }
-  function kpi(label, value, unit, foot, hero) {
-    return h('div', { class: 'card kpi' + (hero ? ' hero' : '') },
-      h('span', { class: 'lbl' }, label),
-      h('span', { class: 'val' }, value, unit ? h('small', null, unit) : null),
-      foot || note(' '));
+  function ul(rows, cls) { return h('ul', { class: 'mng-pl' + (cls ? ' ' + cls : '') }, rows); }
+  function kpi(label, value, sub) { return h('div', { class: 'kpi' }, h('dt', null, label), h('dd', { class: 'num' }, value), sub ? h('dd', { class: 'sub' }, sub) : null); }
+  // השבוע מול השבוע שלפניו, במילים: אנשים במספר, זמן באחוזים
+  function than(cur, prev) {
+    var d = cur - prev;
+    return !cur && !prev ? '' : !d ? 'כמו בשבוע שלפניו' : n(Math.abs(d)) + (d > 0 ? ' יותר' : ' פחות') + ' מבשבוע שלפניו';
   }
-  function delta(cur, prev, points) {
-    if (prev === null || prev === undefined || cur === null || cur === undefined || (!prev && !cur)) return note('אין עדיין השוואה');
-    var diff = points ? (cur - prev) * 100 : prev ? (cur - prev) / prev * 100 : 100;
-    var up = diff > 0.5, down = diff < -0.5;
-    var txt = (up ? '▲ ' : '▼ ') + Math.abs(diff).toFixed(0) + (points ? ' נק׳' : '%');
-    return h('span', { class: 'delta' + (up ? ' up' : down ? ' down' : '') }, h('b', null, up || down ? txt : 'ללא שינוי'), ' מול השבוע הקודם');
+  function thanTime(cur, prev) {      // אחרי שבוע כמעט ריק האחוזים קופצים למאות ולא אומרים דבר, ואז מוצג הזמן עצמו
+    if (!prev) return '';
+    var d = Math.round((cur - prev) / prev * 100);
+    if (prev < 60 || d > 100) return 'לעומת ' + timeWords(prev) + ' בשבוע שלפניו';
+    return !d ? 'כמו בשבוע שלפניו' : Math.abs(d) + '% ' + (d > 0 ? 'יותר' : 'פחות') + ' מבשבוע שלפניו';
   }
-  function miniBar(share, color) { return h('span', { class: 'mini-bar' }, h('i', { style: 'width:' + Math.max(0, Math.min(100, share * 100)) + '%' + (color ? ';background:' + color : '') })); }
-  // תובנה: כותרת, שורת הסבר (טקסט או רשימת צמתים), ואם יש לאן להמשיך, קישור למסך שבו מטפלים בזה
+  function seg(cls, label, items) {      // items: [[שם, נבחר, מה עושים בלחיצה]]
+    return h('div', { class: 'seg' + (cls ? ' ' + cls : ''), role: 'group', 'aria-label': label }, items.map(function (x) {
+      return h('button', { type: 'button', 'aria-pressed': String(x[1]), 'data-k': label + x[0], on: { click: x[2] } }, x[0]);
+    }));
+  }
+  // What was opened stays open when the screen is drawn again: by itself every few minutes, and the backend every few seconds
+  function fold(id, name, side, body, cls) {
+    var d = h('details', { class: 'fold' + (cls ? ' ' + cls : ''), open: !!state.open[id] },
+      h('summary', { 'data-k': id }, h('b', { dir: cls ? 'auto' : null }, name), h('span', { class: 'num' }, side), chev()),
+      h('div', { class: 'fold-in' }, body));
+    d.addEventListener('toggle', function () { state.open[id] = d.open; });
+    return d;
+  }
+  // מה מחכה לך: [{n, text, href, cls}]. כל שורה מובילה למסך שבו מטפלים בזה
+  function waits(rows) {
+    rows = rows.filter(Boolean);
+    return !rows.length ? null : h('ul', { class: 'mng-asks', 'aria-label': 'מחכה לך' }, rows.map(function (x) {
+      return h('li', { class: x.cls || null }, h('a', { href: x.href }, h('span', { class: 'badge', 'aria-hidden': 'true' }, x.n), h('span', { class: 'grow' }, x.text), chev()));
+    }));
+  }
+  // The one chart of a screen, a bar for a day. rows: [{date, v, say}]. `read` is the small text in the head of the card: it says
+  // the day that is pointed at (a finger too), and `rest` when none is. A day without anything has no bar
+  function dayBars(rows, label, read, rest) {
+    var top = Math.max.apply(null, rows.map(function (r) { return r.v; }).concat([1]));
+    function on(e) { var b = e.target.closest ? e.target.closest('[data-bar]') : null; read.textContent = b ? b.getAttribute('data-bar') : rest; }
+    return h('div', { class: 'chart' },
+      h('div', { class: 'mng-bars', dir: 'ltr', role: 'img', 'aria-label': label + ' ' + rows.filter(function (r) { return r.v; }).map(function (r) { return dShort(r.date) + ': ' + r.v; }).join(', '),
+        on: { pointermove: on, pointerdown: on, pointerleave: function () { read.textContent = rest; } } },
+        rows.map(function (r) { return h('span', { 'data-bar': dShort(r.date) + ': ' + r.say }, r.v ? h('i', { style: 'height:' + Math.max(3, 100 * r.v / top).toFixed(1) + '%' }) : null); })),
+      h('div', { class: 'mng-ax', dir: 'ltr', 'aria-hidden': 'true' }, h('span', null, dShort(rows[0].date)), h('span', null, 'היום')));
+  }
+  // תובנה: כותרת, ואם צריך שורת הסבר (טקסט או רשימת צמתים) וקישור למסך שבו מטפלים בזה
   function insightRow(i) {
-    return h('div', { class: 'ins ' + i.tone }, h('span', { class: 'ic', 'aria-hidden': 'true' }, ICON[i.tone]),
-      h('div', null, h('b', null, i.title), h('span', null, i.text, i.href ? [' ', h('a', { href: i.href }, i.link || 'לפתיחה')] : null)));
+    return h('li', { class: 'ins ' + i.tone }, h('b', null, i.title),
+      i.text || i.href ? h('span', null, i.text, i.href ? [i.text ? ' ' : '', h('a', { href: i.href }, i.link || 'לפתיחה')] : null) : null);
+  }
+  // בדיקה: מה נבדק, מה המצב במילים, ומספר אחד. מה שלא תקין אומר זאת גם בצבע של המילים
+  function check(level, title, text, value) {
+    var tone = level === 'warn' || level === 'bad' ? level : null;
+    return h('li', { class: 'mng-kvl chk ' + level }, h('span', { class: 'grow' }, h('b', null, title), text ? h('small', { class: tone }, text) : null),
+      value && value !== '–' ? h('b', { class: 'num cv' }, value) : null);
   }
   function table(head, rows) { return h('div', { class: 'tbl-wrap' }, h('table', null, head ? h('thead', null, h('tr', null, head)) : null, h('tbody', null, rows))); }
-  function num(text, tipText) { return h('td', { class: 'num', 'data-tip': tipText || null }, text); }
+  function num(text) { return h('td', { class: 'num' }, text); }
   function thNum(text) { return h('th', { class: 'num' }, text); }
-  function clickable(fn) {
-    return { class: 'clickable', tabindex: '0', on: { click: fn, keydown: function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); fn(); } } } };
-  }
   // קישור לכרטיס של חניך במערכת המפקדים. למי שאינו במחזור אין כרטיס, ולכן אין קישור.
   function personLink(p) {
     var name = p.name || '(בלי שם)';
@@ -344,112 +364,100 @@
     backupIssues(data.backup).forEach(function (i) { push(i[0], i[1], i[2]); });
     return { level: issues.some(function (i) { return i.tone === 'bad'; }) ? 'bad' : issues.length ? 'warn' : 'ok', issues: issues };
   }
-  // התובנות של מסך הסקירה (מנהל). M: המודל של כל הלומדים.
+  // מה בולט עכשיו (מסך הסקירה, מנהל). M: המודל של כל הלומדים. מה שמחכה לתשובה (בקשות, חשבונות, תקלות) עומד מעל, ב-waits
   function buildInsights(data, M) {
-    var t = data.dashboard.totals, out = [];
+    var t = data.dashboard.totals, out = [], today = data.all.today, ks = data.all.cohorts || [];
     function push(tone, title, text, href, link) { out.push({ tone: tone, title: title, text: text, href: DEMO ? null : href, link: link }); }
-    if (t.pending) push('warn', plural(t.pending, 'משתמש אחד ממתין', 'משתמשים ממתינים') + ' לאישור', 'הם נרשמו לקמפוס ומחכים לאישור של מנהל.', staffAt('users'), 'למסך המשתמשים');
-    if (t.requests) push('warn', plural(t.requests, 'בקשת הצטרפות אחת ממתינה', 'בקשות הצטרפות ממתינות') + ' להחלטה', 'חניכים שביקשו להצטרף לקורס ועוד לא קיבלו תשובה.', staffAt('requests'), 'למסך הבקשות');
-    if (!t.synced_users) {
-      push('info', 'עדיין אין פעילות למידה', 'ברגע שלומדים ייכנסו עם Google וילמדו בקורס, יופיעו כאן מגמות ותובנות.');
-      return out;
-    }
-    if (t.active_prev_7d >= 3) {
-      var ch = (t.active_7d - t.active_prev_7d) / t.active_prev_7d;
-      if (ch <= -0.2) push('warn', 'פחות לומדים פעילים השבוע', n(t.active_7d) + ' לומדים פעילים, לעומת ' + n(t.active_prev_7d) + ' בשבוע הקודם.');
-      else if (ch >= 0.2) push('good', 'יותר לומדים פעילים השבוע', n(t.active_7d) + ' לומדים פעילים, לעומת ' + n(t.active_prev_7d) + ' בשבוע הקודם.');
-    }
-    var dorm = dormantOf(data.all);
+    // Before the first day of a course nobody is late, and in its first week nobody has been away for a week
+    function begun(days) { return !ks.length || ks.some(function (k) { return k.starts_on && addDays(k.starts_on, days) <= today; }); }
+    var dorm = begun(7) ? dormantOf(data.all) : [];
     if (dorm.length) {
       var names = [];
       dorm.slice(0, 3).forEach(function (p, i) { if (i) names.push(', '); names.push(personLink(p)); });
-      push(dorm.length >= t.trainees * 0.25 ? 'warn' : 'info', plural(dorm.length, 'חניך אחד לא למד', 'חניכים לא למדו') + ' יותר משבוע',
+      push(dorm.length >= t.trainees * 0.25 ? 'warn' : 'info', plural(dorm.length, 'חניך/ה אחד/ת לא למד/ה', 'חניכים לא למדו') + ' יותר משבוע',
         names.concat([dorm.length > 3 ? ' ועוד ' + (dorm.length - 3) + '.' : '.']), staffAt('trainees'), 'לרשימת החניכים');
     }
+    var fresh = begun(0) ? data.all.people.filter(function (p) { return p.enrollment_id && dorm.indexOf(p) < 0 && !(p.summary && p.summary.last); }) : [];
+    if (fresh.length) push('info', plural(fresh.length, 'חניך/ה אחד/ת עוד לא התחיל/ה', 'חניכים עוד לא התחילו') + ' ללמוד', null, staffAt('trainees'), 'לרשימת החניכים');
     if (M.course) {
       var weak = M.course.parts.map(function (p) { return { p: p, st: M.partStats(p) }; }).filter(function (x) { return x.st.takers >= 3; }).sort(function (a, b) { return a.st.avg - b.st.avg; })[0];
-      if (weak && weak.st.avg < PASS + 0.05) push(weak.st.avg < PASS ? 'warn' : 'info', 'תוצאות התרגול ב' + weak.p.label + (weak.st.avg < PASS ? ' מתחת לרף המעבר' : ' קרובות לרף המעבר'),
-        'תוצאה ממוצעת ' + grade(weak.st.avg) + ' אצל ' + n(weak.st.takers) + ' חניכים שניסו. עוברים מ-' + grade(PASS) + '. לתרגול בלבד, לא ציון רשמי.', L('course'), 'למסך הקורס');
+      if (weak && weak.st.avg < PASS + 0.05) push(weak.st.avg < PASS ? 'warn' : 'info', 'התוצאות ב' + weak.p.label + (weak.st.avg < PASS ? ' נמוכות מרף המעבר' : ' קרובות לרף המעבר'),
+        'ממוצע של ' + grade(weak.st.avg) + ' אצל ' + n(weak.st.takers) + ' שניסו את מבחן התרגול. עוברים מ-' + grade(PASS) + '.', L('course'), 'לתוצאות');
     }
     var hard = (data.all.hard_items || []).filter(function (i) { return i.score < 0.5 && i.learners >= 5; });
     if (hard.length) push('warn', hard.length === 1 ? 'שאלה אחת שרוב הלומדים טועים בה' : n(hard.length) + ' שאלות שרוב הלומדים טועים בהן',
-      'בניסיון הראשון. כדאי לבדוק את ' + (hard.length === 1 ? 'הניסוח שלה.' : 'הניסוח שלהן.'), L('course'), 'לרשימה במסך הקורס');
+      'בניסיון הראשון. כדאי לבדוק אם הניסוח ברור.', L('course'), hard.length === 1 ? 'לשאלה' : 'לשאלות');
     if (t.active_prev_7d >= 3) {
       var ret = t.retained_7d / t.active_prev_7d;
-      push(ret >= 0.8 ? 'good' : ret < 0.6 ? 'warn' : 'info', pct(ret) + ' מהלומדים של השבוע שעבר חזרו גם השבוע', n(t.retained_7d) + ' מתוך ' + n(t.active_prev_7d) + '. ' + (ret < 0.6 ? 'שווה לבדוק מה עצר את האחרים.' : 'זה המדד הכי חשוב להרגל למידה.'));
+      push(ret >= 0.8 ? 'good' : ret < 0.6 ? 'warn' : 'info', pct(ret) + ' ממי שלמדו בשבוע שעבר למדו גם השבוע', n(t.retained_7d) + ' מתוך ' + n(t.active_prev_7d) + '.' + (ret < 0.6 ? ' כדאי לבדוק מה עצר את האחרים.' : ''));
     }
-    if (t.active_7d >= 3) {
-      var per = t.minutes_7d / t.active_7d, st = studyTime(per);
-      push('info', 'לומד פעיל למד השבוע ' + st[0] + ' ' + st[1] + ' בממוצע', 'סך הכול ' + studyTime(t.minutes_7d).join(' ') + ' של לימוד אצל ' + n(t.active_7d) + ' לומדים.');
-    }
-    var idle = t.learners - t.synced_users;
-    if (idle > 0) push('info', plural(idle, 'לומד רשום אחד עוד לא התחיל', 'לומדים רשומים עוד לא התחילו') + ' ללמוד', 'יש להם חשבון בקמפוס, אבל עוד לא נשמרה מהם התקדמות בקורס.');
-    if (t.unregistered >= 2) push('info', n(t.unregistered) + ' פתחו חשבון ועוד לא נכנסו לקמפוס', 'הכניסה הראשונה שלהם נקטעה באמצע. כשההרשמה פתוחה, הכניסה הבאה תשלים אותה.');
+    if (t.active_7d >= 3) push('info', 'מי שלמדו השבוע למדו בממוצע ' + timeWords(t.minutes_7d / t.active_7d));
     var order = { bad: 0, warn: 1, good: 2, info: 3 };
     return out.map(function (x, i) { return { x: x, i: i }; }).sort(function (a, b) { return order[a.x.tone] - order[b.x.tone] || a.i - b.i; }).map(function (o) { return o.x; });
   }
 
   // ---------------------------------------------------------------- מסך: סקירה (מנהל)
-  function statusBar(health) {
-    var bad = health.issues.filter(function (i) { return i.tone === 'bad'; });
-    var txt = {
-      ok: ['הכול תקין', 'הבאקאנד עונה, אין תקלות חריגות והנתונים עקביים.'],
-      warn: ['דורש תשומת לב', health.issues.map(function (i) { return i.title; }).join(', ')],
-      bad: ['יש תקלה', bad.map(function (i) { return i.title; }).join(', ')]
-    }[health.level];
-    return h('div', { class: 'status ' + health.level }, h('span', { class: 'dot', 'aria-hidden': 'true' }, ICON[health.level]),
-      h('div', null, h('b', null, 'מצב המערכת: ' + txt[0]), h('span', null, txt[1])),
-      state.tab !== 'health' ? h('a', { class: 'btn ghost sm', href: L('health') }, 'לפרטים') : null);
-  }
+  // קודם מה שמחכה, אחר כך השבוע במספר אחד גדול, ומתחת הימים ומה שבולט
   function renderOverview(data, health) {
     var d = data.dashboard, t = d.totals, M = buildModel(data.all, data.structure);
-    var ins = buildInsights(data, M);
-    var shown = state.moreInsights ? ins : ins.slice(0, 3);
-    var st = studyTime(t.minutes_7d);
-    var hasActivity = d.daily.some(function (r) { return r.active_users; });
-    return [
-      statusBar(health),
-      h('div', { class: 'grid g-kpi' },
-        kpi('פעילים היום', n(t.active_today), 'מתוך ' + n(t.learners) + ' לומדים', null, true),
-        kpi('פעילים השבוע', n(t.active_7d), null, delta(t.active_7d, t.active_prev_7d)),
-        kpi('זמן לימוד השבוע', st[0], st[1], delta(t.minutes_7d, t.minutes_prev_7d)),
-        kpi('ממוצע במבחני התרגול', grade(M.overall.avg), null, note(M.overall.count ? plural(M.overall.count, 'לומד אחד ניסה', 'לומדים ניסו') + '. זה לא ציון רשמי' : 'עוד לא ניסו'))),
-      h('div', { class: 'grid g-2' },
-        card('לומדים פעילים בכל יום', '30 הימים האחרונים. פעיל הוא לומד מחובר שנרשם לו זמן לימוד באותו יום.',
-          hasActivity ? barChart(d.daily.map(function (r) { return { date: r.date, v: r.active_users, tip: n(r.active_users) + ' לומדים פעילים\n' + dShort(r.date) + ': ' + studyTime(r.minutes).join(' ') + ' של לימוד' }; }), { color: C.s1, label: 'לומדים פעילים בכל יום', height: 300 }) : empty('עדיין אין פעילות להציג.')),
-        card('תובנות', 'מה שבולט בנתונים כרגע.',
-          h('div', { class: 'insights' }, shown.length ? shown.map(insightRow) : empty('אין כרגע שום דבר חריג.')),
-          ins.length > 3 ? h('button', { class: 'more', type: 'button', on: { click: function () { state.moreInsights = !state.moreInsights; render(); } } }, state.moreInsights ? 'פחות' : 'עוד ' + (ins.length - 3) + ' תובנות') : null))
-    ];
+    var learned = d.daily.some(function (r) { return r.active_users; }) || M.overall.count || data.all.people.some(function (p) { return p.summary && p.summary.last; });
+    var ins = learned ? buildInsights(data, M) : [];
+    var iss = health.issues.slice().sort(function (a, b) { return (a.tone === 'bad' ? 0 : 1) - (b.tone === 'bad' ? 0 : 1); }), left = iss.length - 1;
+    var asks = waits([
+      iss.length ? { n: iss.length, cls: 'status ' + health.level, href: L('health'), text: iss[0].title + (!left ? '' : left === 1 ? ', ועוד דבר אחד' : ', ועוד ' + left + ' דברים') } : null,
+      t.pending ? { n: t.pending, href: DEMO ? null : staffAt('users'), text: plural(t.pending, 'חשבון אחד מחכה לאישור', 'חשבונות מחכים לאישור') } : null,
+      t.requests ? { n: t.requests, href: DEMO ? null : staffAt('requests'), text: plural(t.requests, 'בקשת הצטרפות אחת מחכה לתשובה', 'בקשות הצטרפות מחכות לתשובה') } : null
+    ]);
+    var tm = studyTime(t.minutes_7d), cmp = than(+t.active_7d || 0, +t.active_prev_7d || 0);
+    var hero = !learned
+      ? h('section', { class: 'mng-hero' }, h('p', { class: 'mng-big' }, h('span', null, 'עוד לא למדו במערכת', h('small', null, 'המספרים והגרף יופיעו כאן אחרי הלמידה הראשונה.'))))
+      : h('section', { class: 'mng-hero' },
+        h('p', { class: 'mng-big kpi' }, h('b', { class: 'num' }, n(t.active_7d)), h('span', null, 'למדו השבוע', cmp ? h('small', null, cmp) : null)),
+        h('dl', { class: 'mng-kpi' },
+          kpi('למדו היום', n(t.active_today)),
+          kpi(tm[1] + ' למידה השבוע', tm[0], thanTime(t.minutes_7d, t.minutes_prev_7d)),
+          M.overall.count ? kpi('ממוצע במבחני התרגול', grade(M.overall.avg), plural(M.overall.count, 'לומד/ת אחד/ת ניסה', 'לומדים ניסו')) : null,
+          t.trainees ? kpi('חניכים', n(t.trainees)) : null));
+    var days = d.daily.map(function (r) { return { date: r.date, v: r.active_users, say: !r.active_users ? 'לא למדו' : (r.active_users === 1 ? 'למד/ה אדם אחד' : 'למדו ' + n(r.active_users)) + ', יחד ' + timeWords(r.minutes) }; });
+    var top = Math.max.apply(null, days.map(function (x) { return x.v; }).concat([0])), rest = 'הכי הרבה ביום: ' + n(top), read = h('small', { class: 'num' }, rest);
+    var chart = !top ? null : card('כמה למדו בכל יום', read, dayBars(days, 'כמה למדו בכל אחד מ-' + days.length + ' הימים האחרונים.', read, rest),
+      dim(['כאן נספרת רק הלמידה במערכת אפולו.', MNT ? [' הקורסים הדיגיטליים נמצאים ב', h('a', { href: '#/manage' }, 'ניהול הקמפוס'), '.'] : null]));
+    var shown = state.moreInsights ? ins : ins.slice(0, 3), more = ins.length - 3;
+    var side = [
+      shown.length ? card('מה בולט עכשיו', null, ul(shown.map(insightRow)),
+        more > 0 ? h('button', { class: 'more', type: 'button', 'data-k': 'more', on: { click: function () { state.moreInsights = !state.moreInsights; render(); } } }, state.moreInsights ? 'להציג פחות' : 'עוד ' + more) : null) : null,
+      health.level !== 'ok' ? null : card('המערכת', null, ul(h('li', { class: 'mng-kvl status ok' }, h('span', { class: 'grow' }, h('b', null, 'הכול תקין'), h('small', null, 'השרת עונה, אין תקלות חריגות והנתונים נשמרים.')), h('a', { href: L('health') }, 'לפירוט'))))
+    ].filter(Boolean);
+    return [asks, hero, chart || side.length ? h('div', { class: 'cols mng-cols' }, chart ? h('div', { class: 'col-main' }, chart) : null, side.length ? h('div', { class: 'col-side' }, side) : null) : null];
   }
 
   // ---------------------------------------------------------------- מסך: קורס (לפי הרשאה)
-  // כרטיס תוצאה לחלק אחד
-  function partTile(part, value, foot) {
-    return h('div', { class: 'card part' },
-      h('span', { class: 'lbl' }, part.label), h('span', { class: 'pname' }, part.name || ' '),
-      h('span', { class: 'val' }, grade(value)),
-      h('div', { class: 'meter' + (value !== null && value < PASS ? ' warn' : '') }, h('i', { style: 'width:' + (value === null ? 0 : Math.round(value * 100)) + '%' })),
-      note(foot));
+  function partName(p) { return p.label + (p.name ? ': ' + p.name : ''); }
+  // חלק אחד של הקורס: השם, התוצאה הממוצעת, ומתחתיה כמה ניסו וכמה עברו
+  function partRow(p, st) {
+    if (!st.takers) return h('li', { class: 'mng-cr part none' }, h('span', { class: 'grow' }, partName(p)), h('span', { class: 'none-yet' }, 'עוד לא ניסו'));
+    var v = Math.round(st.avg * 100);
+    var txt = !p.examId ? 'לפי מבחני התרגול של הפרקים, ' + plural(st.takers, 'לומד/ת אחד/ת', 'לומדים')
+      : st.takers === 1 ? 'לומד/ת אחד/ת ניסה' + (st.passed ? ' ועבר/ה' : ', ועוד לא עבר/ה') : n(st.takers) + ' ניסו, ' + pct(st.passed / st.takers) + ' עברו';
+    return h('li', { class: 'mng-cr part' }, h('span', { class: 'grow' }, partName(p)), h('b', { class: 'num val' }, v),
+      h('span', { class: 'meter', role: 'img', 'aria-label': 'תוצאה ממוצעת: ' + v }, h('i', { style: 'width:' + v + '%' })), h('small', { class: 'num' }, txt));
   }
   function hardItemsCard(stats, M) {
     // מוצגות רק שאלות שפחות מ-60% הצליחו בהן בניסיון הראשון, עד חמש. שאלה שכמעט כולם מצליחים בה אינה סיבה לבדיקה.
     var all = stats.hard_items || [], items = all.filter(function (i) { return i.score < 0.6; }).slice(0, 5), bank = state.checks[stats.course_id] || {};
     var chById = {};
     if (M.course) M.course.parts.forEach(function (p) { p.chapters.forEach(function (ch) { chById[ch.id] = ch; }); });
-    return card('שאלות שכדאי לבדוק', 'שאלות הבדיקה שבתוך הפרקים שהכי הרבה לומדים טעו בהן בניסיון הראשון. הצלחה נמוכה מאוד מעידה לרוב על ניסוח לא ברור, לא על חומר קשה.',
-      items.length ? table(
-        [h('th', null, 'שאלה'), h('th', null, 'הצליחו בניסיון ראשון'), thNum('ענו')],
-        items.map(function (i) {
-          var q = (bank[i.chapter_id] || {})[i.item_id], ch = chById[i.chapter_id];
-          var where = (ch ? 'פרק ' + ch.n : i.chapter_id) + (q && q.t ? ': ' + q.t : '');
-          var href = q && ch && ch.slug && !DEMO && !MNT ? SITE + stats.course_id + '/' + ch.slug + '/index.html' + (q.a ? '#' + q.a : '') : null;
-          return h('tr', null,
-            h('td', { class: 'q-cell' }, q ? h('span', { class: 'q-text', dir: 'auto' }, q.p) : h('code', null, i.item_id),
-              h('div', { class: 'sm' }, href ? h('a', { href: href, target: '_blank', rel: 'noopener' }, where) : where)),
-            h('td', { style: 'white-space:nowrap' }, miniBar(i.score, i.score < 0.5 ? C.s2 : null), pct(i.score)),
-            num(n(i.learners)));
-        })) : empty(all.length ? 'אין כרגע שאלה שרוב הלומדים טועים בה בניסיון הראשון.' : 'אין עדיין שאלות שלפחות 3 לומדים ענו עליהן.'));
+    return card('שאלות שכדאי לבדוק', null, items.length ? [
+      ul(items.map(function (i) {
+        var q = (bank[i.chapter_id] || {})[i.item_id], ch = chById[i.chapter_id];
+        var where = (ch ? 'פרק ' + ch.n : i.chapter_id) + (q && q.t ? ': ' + q.t : '');
+        var href = q && ch && ch.slug && !DEMO && !MNT ? SITE + stats.course_id + '/' + ch.slug + '/index.html' + (q.a ? '#' + q.a : '') : null;
+        return h('li', { class: 'mng-kvl q-cell' }, h('span', { class: 'grow' }, q ? h('b', { class: 'q-text', dir: 'auto' }, q.p) : h('code', null, i.item_id),
+          h('small', null, pct(i.score) + ' הצליחו בניסיון הראשון, מתוך ' + n(i.learners) + ' שענו'),
+          h('small', null, href ? h('a', { href: href, target: '_blank', rel: 'noopener' }, where) : where)));
+      })),
+      dim('אלה השאלות שבתוך הפרקים שהכי הרבה טעו בהן. לרוב זה סימן לניסוח לא ברור, ולא לחומר קשה.')
+    ] : dim(all.length ? 'אין כרגע שאלה שרוב הלומדים טועים בה בניסיון הראשון.' : 'עוד אין שאלה שלפחות שלושה ענו עליה.'));
   }
   // מי בטווח שמוצג עכשיו, במשפט אחד
   function scopeLine(stats) {
@@ -464,65 +472,62 @@
     if (state.admin) opts.unshift({ id: 'all', label: 'כל הלומדים' });
     return opts;
   }
+  // The courses to choose from. In the system of the in-person course: its own, and any other that has a cohort. The digital
+  // courses keep a record of their own, which these numbers do not read, and are looked after in the management of the campus
+  function coursesHere(M, stats) {
+    return !MNT ? M.courses : M.courses.filter(function (x) { return x.id === stats.course_id || (stats.cohorts || []).some(function (k) { return k.course_id === x.id; }); });
+  }
   function renderCourse(data) {
-    var stats = data.stats, M = buildModel(stats, data.structure), c = M.course;
-    var opts = scopeOptions(data);
-    var head = [
-      opts.length > 1 ? h('div', { class: 'seg scope', role: 'group', 'aria-label': 'אילו לומדים להציג' }, opts.map(function (o) {
-        return h('button', { type: 'button', 'aria-pressed': String(o.id === state.scope), on: { click: function () { setScope(o.id); } } }, o.label);
-      })) : null,
-      h('p', { class: 'scope-line' }, scopeLine(stats), stats.cohort ? [' ', h('a', { href: DEMO ? null : staffAt('trainees'), on: { click: function () { lsSet(LS_STAFF_COHORT, stats.cohort.id); } } }, 'לפרטים על כל חניך: מערכת המפקדים')] : null)
-    ];
+    var stats = data.stats, M = buildModel(stats, data.structure), c = M.course, opts = scopeOptions(data), courses = coursesHere(M, stats);
+    var head = h('div', { class: 'adm-scope' },
+      opts.length > 1 ? seg('scope', 'אילו לומדים להציג', opts.map(function (o) { return [o.label, o.id === state.scope, function () { setScope(o.id); }]; })) : null,
+      c && courses.length > 1 && !stats.cohort ? seg('', 'קורס', courses.map(function (x) { return [x.name, x.id === c.id, function () { state.courseId = x.id; load(); }]; })) : null,
+      h('p', { class: 'scope-line' }, scopeLine(stats), stats.cohort ? [' ', h('a', { href: DEMO ? null : staffAt('trainees'), on: { click: function () { lsSet(LS_STAFF_COHORT, stats.cohort.id); } } }, 'לרשימת החניכים')] : null));
     if (!c) {
       // מבנה הקורס לא נטען (הדף לא מוגש לצד תיקיית courses). מציגים את המבחנים לפי המזהה שלהם.
       var ids = Object.keys(M.byExam).sort();
-      return head.concat([
-        card('תוצאה ממוצעת בכל מבחן תרגול', 'קובצי הקורס לא נטענו, לכן מבחני התרגול מוצגים לפי המזהה שלהם ולא לפי חלקי הקורס. ' + practiceNote(M),
+      return [head,
+        card('תוצאה ממוצעת בכל מבחן תרגול', null, dim('קובצי הקורס לא נטענו, ולכן מבחני התרגול מוצגים לפי המזהה שלהם. ' + practiceNote(M)),
           ids.length ? table([h('th', null, 'מבחן תרגול'), thNum('ניסו'), thNum('עברו'), thNum('תוצאה ממוצעת')], ids.map(function (id) {
             var rows = M.byExam[id];
             return h('tr', null, h('td', null, h('code', null, id)), num(n(rows.length)), num(pct(rows.filter(function (r) { return r.passed; }).length / rows.length)), num(grade(mean(rows.map(function (r) { return r.best; })))));
-          })) : empty('עוד אין תוצאות של מבחני תרגול.')),
-        h('div', { class: 'grid', style: 'margin-top:16px' }, hardItemsCard(stats, M))
-      ]);
+          })) : dim('עוד אין תוצאות של מבחני תרגול.')),
+        hardItemsCard(stats, M)];
     }
-    var derived = c.parts.some(function (p) { return !p.examId; });
-    var rows = [];
+    var pst = c.parts.map(M.partStats), tried = pst.some(function (x) { return x.takers; }), rows = [], any = false;
+    // what the numbers are, once in the screen: under the first of them
+    var words = dim(practiceNote(M) + ' עוברים מ-' + grade(PASS) + ', ולכל אחד/ת נספרת התוצאה הטובה ביותר.' + (tried && c.parts.some(function (p) { return !p.examId; }) ? ' בחלק שאין לו מבחן תרגול משלו מוצג הממוצע של מבחני הפרקים.' : ''));
     c.parts.forEach(function (p) {
-      rows.push(h('tr', { class: 'group' }, h('td', { colspan: '4' }, p.label + (p.name ? ': ' + p.name : ''))));
-      p.chapters.forEach(function (ch) {
-        var st = M.chapterStats(ch);
-        rows.push(h('tr', null,
-          h('td', { class: 'ch-title' }, h('span', { class: 'ch-n' }, ch.n), ch.title),
-          num(n(st.started)),
-          num(st.takers ? n(st.passed) : '–', st.takers ? n(st.passed) + ' עברו מתוך ' + n(st.takers) + ' שניסו' : 'עוד לא ניסו'),
-          num(grade(st.avg))));
+      var sts = p.chapters.map(M.chapterStats);
+      if (!sts.some(function (x) { return x.started; })) {      // חלק שעוד לא התחילו בו: שורה אחת, ולא פרק אחרי פרק של אפסים
+        rows.push(h('tr', { class: 'group none' }, h('td', null, partName(p)), h('td', { colspan: '3', class: 'num none' }, 'עוד לא התחילו')));
+        return;
+      }
+      any = true;
+      rows.push(h('tr', { class: 'group' }, h('td', { colspan: '4' }, partName(p))));
+      p.chapters.forEach(function (ch, i) {
+        var st = sts[i];
+        rows.push(h('tr', { class: st.started ? null : 'none' }, h('td', { class: 'ch-title' }, h('span', { class: 'ch-n' }, ch.n), ch.title),
+          !st.started ? h('td', { colspan: '3', class: 'num none' }, 'עוד לא התחילו')
+            : [num(n(st.started)), !st.takers ? h('td', { colspan: '2', class: 'num none' }, 'עוד לא ניסו') : [num([n(st.passed), h('small', { class: 'of' }, ' מתוך ' + n(st.takers))]), num(grade(st.avg))]]));
       });
     });
-    return head.concat([
-      M.courses.length > 1 && !stats.cohort ? h('div', { class: 'seg', role: 'group', 'aria-label': 'קורס', style: 'width:max-content;margin-bottom:16px' }, M.courses.map(function (x) {
-        return h('button', { type: 'button', 'aria-pressed': String(x.id === c.id), on: { click: function () { state.courseId = x.id; load(); } } }, x.name);
-      })) : null,
-      h('h2', { class: 'sec' }, c.parts.some(function (p) { return p.examId; }) ? 'תוצאה ממוצעת במבחן התרגול של כל חלק' : 'תוצאה ממוצעת בתרגול, בכל חלק של הקורס'),
-      h('div', { class: 'grid g-parts' }, c.parts.map(function (p) {
-        var st = M.partStats(p);
-        var foot = !st.takers ? 'עוד לא ניסו' : p.examId ? n(st.takers) + ' ניסו, ' + pct(st.passed / st.takers) + ' עברו' : plural(st.takers, 'חניך אחד', 'חניכים') + ', לפי מבחני התרגול של הפרקים';
-        return partTile(p, st.avg, foot);
-      })),
-      h('p', { class: 'foot-note' }, practiceNote(M) + ' התוצאות בין 0 ל-100, עוברים מ-' + grade(PASS) + ', ולכל חניך נספרת התוצאה הטובה ביותר שלו.' +
-        (derived ? ' לחלק שעוד אין לו מבחן תרגול משלו מוצג ממוצע מבחני התרגול של הפרקים שלו.' : '')),
-      h('div', { class: 'grid' }, card('התקדמות לפי פרק', 'כמה חניכים התחילו כל פרק, כמה עברו את מבחן התרגול של הפרק, ומה התוצאה הממוצעת בו.',
-        table([h('th', null, 'פרק'), thNum('התחילו'), thNum('עברו את מבחן התרגול'), thNum('תוצאה ממוצעת')], rows))),
-      h('div', { class: 'grid' }, hardItemsCard(stats, M))
-    ]);
+    return [head, h('div', { class: 'cols mng-cols' },
+      h('div', { class: 'col-main' },
+        tried ? card('התוצאה הממוצעת בכל חלק', null, ul(c.parts.map(function (p, i) { return partRow(p, pst[i]); })), words) : null,
+        card('התקדמות לפי פרק', null, any ? table([h('th', null, 'פרק'), thNum('התחילו'), thNum('עברו מבחן תרגול'), thNum('תוצאה ממוצעת')], rows) : dim('עוד לא התחילו ללמוד את הקורס.'),
+          any && !tried ? words : null)),
+      h('div', { class: 'col-side' }, hardItemsCard(stats, M)))];
   }
 
   // ---------------------------------------------------------------- מסך: תקינות (מנהל)
-  function check(level, title, text, value) {
-    return h('div', { class: 'chk ' + level }, h('span', { class: 'ic', 'aria-hidden': 'true' }, ICON[level]), h('div', null, h('b', null, title), text ? h('span', null, text) : null), h('span', { class: 'cv' }, value === undefined ? '' : value));
-  }
+  // קודם מה שדורש טיפול, במילים, ורק אחריו הבדיקות, התקלות והפרטים הטכניים
   function renderHealth(data, health) {
     var H = data.health, P = data.ping || {}, t = data.dashboard.totals;
-    if (!H) return [statusBar(health)];
+    var top = health.level === 'ok'
+      ? h('p', { class: 'calm status ok' }, h('b', null, 'הכול תקין.'), ' השרת עונה, אין תקלות חריגות והנתונים שלמים.')
+      : h('section', { class: 'card mng-wait status ' + health.level }, headOf('מה דורש טיפול'), ul(health.issues.map(function (i) { return h('li', { class: 'mng-kvl' }, h('span', { class: 'grow' }, h('b', null, i.title), h('small', null, i.text))); })));
+    if (!H) return [top];
     var e = H.errors, db = H.database, conn = H.connections, ref = CFG.ref || (A && A.ref);
     var cons = consistencyIssues(H.checks || {});
     var B = data.backup, bi = backupIssues(B).filter(function (i) { return !/מחוץ/.test(i[1]); })[0];
@@ -530,7 +535,7 @@
     var share = db ? db.size_bytes / DB_LIMIT : 0;
     var checks = [
       check(P.rpc_ms === undefined ? 'na' : P.rpc_ms > 3000 ? 'warn' : 'ok', 'בסיס הנתונים עונה', 'זמן התשובה לבקשה של הלוח הזה', P.rpc_ms === undefined ? '–' : ltr(n(P.rpc_ms) + ' ms')),
-      check(P.auth_ok === undefined ? 'na' : P.auth_ok ? 'ok' : 'bad', 'שירות ההתחברות', P.auth_ok === false ? 'לא עונה. לומדים לא יוכלו להיכנס.' : H.auth ? n(H.auth.signed_in_24h) + ' כניסות ביממה האחרונה. הכניסה האחרונה: ' + ago(H.auth.last_sign_in) : 'עונה', P.auth_ms === undefined ? '' : ltr(n(P.auth_ms) + ' ms')),
+      check(P.auth_ok === undefined ? 'na' : P.auth_ok ? 'ok' : 'bad', 'שירות ההתחברות', P.auth_ok === false ? 'לא עונה. לומדים לא יוכלו להיכנס.' : H.auth ? plural(H.auth.signed_in_24h, 'כניסה אחת', 'כניסות') + ' ביממה האחרונה. הכניסה האחרונה: ' + ago(H.auth.last_sign_in) : 'עונה', P.auth_ms === undefined ? '' : ltr(n(P.auth_ms) + ' ms')),
       check(e.last_1h >= 10 ? 'bad' : e.last_24h >= 5 && e.last_24h >= 2 * (e.prev_24h || 0) ? 'warn' : 'ok', 'תקלות ביממה האחרונה', 'ביממה שלפניה: ' + n(e.prev_24h) + '. נפגעו ' + plural(e.users_affected_24h || 0, 'משתמש אחד', 'משתמשים'), n(e.last_24h)),
       check(cons.some(function (i) { return i[0] === 'bad'; }) ? 'bad' : cons.length ? 'warn' : !t.synced_users ? 'na' : 'ok', 'סנכרון ההתקדמות לחשבונות',
         cons.length ? cons.map(function (i) { return i[1]; }).join('. ') : t.synced_users ? 'התקדמות של ' + plural(t.synced_users, 'לומד אחד', 'לומדים') + ' שמורה. עדכון אחרון: ' + ago(t.last_sync) : 'עוד אין התקדמות שמורה מלומדים', t.synced_users ? n(t.synced_users) : '–'),
@@ -545,64 +550,65 @@
         B && B.offsite_last_at ? n(B.offsite_count) : '–')
     ];
     var hasErr = e.daily && e.daily.some(function (r) { return r.errors; });
+    var rest = e.last_7d ? plural(e.last_7d, 'תקלה אחת', 'תקלות') + ' בשבוע האחרון' : 'אין תקלות בשבוע האחרון', read = h('small', { class: 'num' }, rest);
     function detailOf(g) {
       var r = (e.recent || []).filter(function (x) { return x.message && x.message.slice(0, 200) === g.message && x.source === g.source; })[0];
-      if (!r) return 'אין פרטים נוספים.';
-      return [r.page ? 'page: ' + r.page : null, r.app_version ? 'version: ' + r.app_version : null, r.user_agent ? 'browser: ' + r.user_agent : null, r.context ? 'context: ' + JSON.stringify(r.context) : null, r.stack ? '\n' + r.stack : null].filter(Boolean).join('\n') || 'אין פרטים נוספים.';
+      if (!r) return null;
+      return [r.page ? 'page: ' + r.page : null, r.app_version ? 'version: ' + r.app_version : null, r.user_agent ? 'browser: ' + r.user_agent : null, r.context ? 'context: ' + JSON.stringify(r.context) : null, r.stack ? '\n' + r.stack : null].filter(Boolean).join('\n') || null;
     }
-    function link(label, path) { return h('a', { class: 'btn ghost sm', href: 'https://supabase.com/dashboard/project/' + ref + path, target: '_blank', rel: 'noopener' }, label + ' ↗'); }
+    // תקלה אחת: ההודעה שלה וכמה פעמים קרתה. לחיצה פותחת את מי שנפגע, מתי, והפרטים הטכניים
+    function fault(g) {
+      var more = detailOf(g);
+      return fold('err:' + g.source + ':' + g.message, g.message, plural(g.count, 'פעם אחת', 'פעמים'), [
+        h('dl', { class: 'mng-kv' }, h('dt', null, 'סוג'), h('dd', null, g.level === 'warn' ? 'אזהרה' : 'תקלה'), h('dt', null, 'משתמשים שנפגעו'), h('dd', { class: 'num' }, n(g.users)), h('dt', null, 'נראתה לאחרונה'), h('dd', null, ago(g.last_seen) + ', ', dTime(g.last_seen))),
+        more ? h('div', { class: 'stack' }, more) : null], 'flt');
+    }
+    function link(label, path) { return h('a', { href: 'https://supabase.com/dashboard/project/' + ref + path, target: '_blank', rel: 'noopener' }, label); }
+    function small(title, body) { return h('section', null, h('h3', null, title), body); }
     return [
-      statusBar(health),
-      h('div', { class: 'grid' }, card('בדיקות', 'נמדדו ברגע שהדף נטען.', h('div', { class: 'checks two' }, checks))),
-      h('div', { class: 'grid' }, card('תקלות שהאתר דיווח עליהן', n(e.last_7d) + ' בשבוע האחרון, מכל עמודי האתר אצל משתמשים מחוברים. אותה תקלה מקובצת לשורה אחת, ולחיצה על שורה פותחת את הפרטים הטכניים.',
-        hasErr ? barChart(e.daily.map(function (r) { return { date: r.date, v: r.errors, tip: n(r.errors) + ' תקלות\n' + dShort(r.date) }; }), { color: C.err, label: 'תקלות בכל יום', height: 130, width: 1040 }) : null,
-        e.groups.length ? table(
-          [h('th', null, 'תקלה'), thNum('פעמים'), thNum('משתמשים'), h('th', null, 'נראתה לאחרונה')],
-          e.groups.map(function (g, i) {
-            var open = state.openErr === i;
-            var row = h('tr', Object.assign(clickable(function () { state.openErr = open ? null : i; render(); }), { 'aria-expanded': String(open) }),
-              h('td', null, h('span', { class: 'chip ' + (g.level === 'warn' ? 'warn' : 'bad') }, g.level === 'warn' ? '! אזהרה' : '✕ תקלה'), ' ', h('span', { dir: 'auto' }, g.message)),
-              num(n(g.count)), num(n(g.users)), h('td', { 'data-tip': dTime(g.last_seen) }, ago(g.last_seen)));
-            return open ? [row, h('tr', null, h('td', { colspan: '4' }, h('div', { class: 'stack' }, detailOf(g))))] : row;
-          })) : empty('לא דווחו תקלות בשבוע האחרון.'))),
-      h('details', { class: 'tech' },
-        h('summary', null, 'פרטים טכניים למפתחים'),
-        h('div', { class: 'grid g-2e' },
-          card('נפח לפי טבלה', null, table([h('th', null, 'טבלה'), thNum('שורות'), thNum('נפח')],
-            (H.tables || []).slice().sort(function (a, b) { return b.size_bytes - a.size_bytes; }).map(function (tb) { return h('tr', null, h('td', null, h('code', null, tb.table)), num(n(tb.rows)), num(bytes(tb.size_bytes))); }))),
-          card('עדכוני מבנה אחרונים', 'Postgres ' + (H.postgres_version || ''),
-            H.migrations && H.migrations.length ? table(null, H.migrations.map(function (m) { return h('tr', null, h('td', null, h('code', null, m.name)), h('td', { style: 'white-space:nowrap' }, dTime(m.applied_at))); })) : empty('לא זמין.'))),
-        h('div', { class: 'grid g-2e' },
-          card('השאילתות האיטיות', null,
-            H.slow_queries && H.slow_queries.length ? table([h('th', null, 'שאילתה'), thNum('קריאות'), thNum('ממוצע')],
-              H.slow_queries.map(function (q) { return h('tr', null, h('td', null, h('code', null, q.query)), num(n(q.calls)), num(ltr(q.mean_ms + ' ms'))); })) : empty('אין נתונים זמינים.')),
-          card('יומן הביקורת: הפעולות האחרונות', 'כל פעולה של הסגל ושל המנהלים נרשמת.',
-            data.dashboard.audit.length ? table(null, data.dashboard.audit.slice(0, 8).map(function (a) {
-              return h('tr', null, h('td', { style: 'white-space:nowrap' }, dTime(a.at)), h('td', null, AUDIT[a.action] || a.action, h('div', { class: 'sm' }, a.target_name || (a.details && a.details.email) || '')), h('td', null, a.actor_name || 'המערכת'));
-            })) : empty('היומן ריק.'))),
-        ref ? h('div', { class: 'links' }, link('יומן ה-API', '/logs/edge-logs'), link('יומן בסיס הנתונים', '/logs/postgres-logs'), link('יומן ההתחברות', '/logs/auth-logs'),
-          h('a', { class: 'btn ghost sm', href: 'https://status.supabase.com', target: '_blank', rel: 'noopener' }, 'מצב השירות של Supabase ↗')) : null)
+      top,
+      card('בדיקות', null, ul(checks, 'checks two')),
+      card('תקלות שהאתר דיווח עליהן', read,
+        hasErr ? dayBars(e.daily.map(function (r) { return { date: r.date, v: r.errors, say: r.errors ? plural(r.errors, 'תקלה אחת', 'תקלות') : 'אין תקלות' }; }), 'תקלות בכל יום.', read, rest) : null,
+        e.groups.length ? h('div', { class: 'folds' }, e.groups.map(fault)) : dim('האתר מדווח לכאן לבד על תקלה שמשתמש/ת מחובר/ת נתקל/ה בה.')),
+      h('div', { class: 'folds' },
+        fold('audit', 'יומן הפעולות', data.dashboard.audit.length ? 'האחרונה ' + ago(data.dashboard.audit[0].at) : null, data.dashboard.audit.length ? table(null, data.dashboard.audit.slice(0, 8).map(function (a) {
+          var mail = (a.details && a.details.email) || '', whom = a.target_name || (A && A.mail ? A.mail(mail) : mail);
+          return h('tr', null, h('td', null, AUDIT[a.action] || a.action, whom ? h('div', { class: 'sm', dir: 'auto' }, whom) : null), h('td', null, a.actor_name || 'המערכת'), h('td', { class: 'when' }, dTime(a.at)));
+        })) : dim('עוד לא נרשמו פעולות.')),
+        fold('tech', 'פרטים טכניים למפתחים', null, [
+          h('div', { class: 'grid g-2e' },
+            small('נפח לפי טבלה', table([h('th', null, 'טבלה'), thNum('שורות'), thNum('נפח')],
+              (H.tables || []).slice().sort(function (a, b) { return b.size_bytes - a.size_bytes; }).map(function (tb) { return h('tr', null, h('td', null, h('code', null, tb.table)), num(n(tb.rows)), num(bytes(tb.size_bytes))); }))),
+            h('div', { class: 'grid' },
+              small('עדכוני מבנה אחרונים', H.migrations && H.migrations.length ? table(null, H.migrations.map(function (m) { return h('tr', null, h('td', null, h('code', null, m.name)), h('td', { class: 'when' }, dTime(m.applied_at))); })) : dim('לא זמין.')),
+              small('השאילתות האיטיות', H.slow_queries && H.slow_queries.length ? table([h('th', null, 'שאילתה'), thNum('קריאות'), thNum('ממוצע')],
+                H.slow_queries.map(function (q) { return h('tr', null, h('td', null, h('code', null, q.query)), num(n(q.calls)), num(ltr(q.mean_ms + ' ms'))); })) : dim('אין נתונים זמינים.')))),
+          ref ? h('p', { class: 'links' }, H.postgres_version ? h('span', null, 'Postgres ' + H.postgres_version) : null, link('יומן ה-API', '/logs/edge-logs'), link('יומן בסיס הנתונים', '/logs/postgres-logs'), link('יומן ההתחברות', '/logs/auth-logs'),
+            h('a', { href: 'https://status.supabase.com', target: '_blank', rel: 'noopener' }, 'מצב השירות של Supabase')) : null
+        ]))
     ];
   }
-
 
   // ---------------------------------------------------------------- מסך: מבנה הבאקאנד (מנהל), חי
   // המסך לא כתוב ביד: בכל עדכון הוא נבנה מחדש ממה שבסיס הנתונים מדווח על עצמו (campus.admin_structure)
   // וממה שקורה בריפו (בקשות מיזוג פתוחות = בתהליך בנייה). טבלה או פונקציה חדשה מופיעות לבד.
   var AREAS = [
-    { name: 'חשבונות והרשאות', what: 'מי רשום, מה התפקיד שלו, הזמנות, הגדרות ויומן הפעולות', t: ['profiles', 'invites', 'settings', 'audit_log'] },
-    { name: 'הקורס הפרונטלי', what: 'מחזורים, בקשות הצטרפות, סגל והערות על חניכים', t: ['cohorts', 'enrollments', 'course_staff', 'trainee_notes'] },
+    { name: 'חשבונות והרשאות', what: 'מי רשום ומה התפקיד שלו, שמות משתמש, הזמנות, הגדרות ויומן הפעולות', t: ['profiles', 'usernames', 'username_requests', 'invites', 'settings', 'audit_log'] },
+    { name: 'ניהול הקמפוס', what: 'מנהלים ואחראי קורסים, האנשים שלהם, קישורי הזמנה, יעדים, הודעות ופניות', t: ['campus_commanders', 'campus_team', 'commander_courses', 'course_owners', 'course_invites', 'campus_links', 'campus_link_uses', 'course_goals', 'messages', 'message_to', 'inquiries'] },
+    { name: 'הקורס הפרונטלי', what: 'מחזורים, בקשות הצטרפות, סגל, הערות על חניכים, ומתי כל מבחן פתוח', t: ['cohorts', 'enrollments', 'course_staff', 'trainee_notes', 'exam_windows', 'exam_retakes', 'attempt_serve'] },
     { name: 'נוכחות', what: 'סימוני "אני כאן" ואזור הבסיס. בלי מיקומים, רק בפנים או בחוץ', t: ['attendance', 'checkin_attempts', 'geofences'] },
     { name: 'קטלוג הקורסים', what: 'הקורסים, הפרקים, הנושאים, פריטי הזיכרון והמבחנים. נטען מהתוכן שבריפו', t: ['courses', 'course_units', 'course_topics', 'course_atoms', 'course_assessments'] },
     { name: 'למידה', what: 'ההתקדמות שכל לומד שומר בחשבון, והרשומה המשותפת שנגזרת ממנה: הרשמה לקורס, נושאים, מבחנים, חזרות ורצף', t: ['user_state', 'course_enrollments', 'topic_progress', 'assessment_attempts', 'assessment_results', 'memory_items', 'review_sessions', 'study_days', 'review_log', 'streaks', 'streak_pauses'] },
     { name: 'תוצרי הפרקים', what: 'פודקאסט, מצגת וקישור למחברת של כל פרק. הקבצים עצמם באחסון סגור', t: ['course_media'] },
+    { name: 'התראה יומית', what: 'מי ביקש תזכורת לתרגול, באיזה מכשיר, ומתי היא נשלחה', t: ['notice_devices', 'notice_keys', 'notice_runs'] },
     { name: 'תקלות ועלויות', what: 'יומן התקלות מהאתר, תקלות בגזירת רשומת הלמידה ומוני השימוש של ריקי', t: ['client_errors', 'learning_errors', 'ai_usage'] }
   ];
   var FN_GROUPS = [['כל משתמש', /^(?!staff_|admin_)/], ['סגל הקורס', /^staff_/], ['מנהלים', /^admin_/]];
   function gh(path) { return fetch('https://api.github.com/repos/' + REPO + path, { headers: { accept: 'application/vnd.github+json' } }).then(function (r) { if (!r.ok) throw new Error('github ' + r.status); return r.json(); }); }
   // מה שהאתר החי נבנה ממנו: עדכוני המבנה (קובצי המיגרציה) והקומיט. נכתב בבנייה (tools/build_web.sh), אז לא תלוי ב-GitHub.
   function fetchBuilt() { return fetch(MNT ? SITE + 'admin/repo.json' : 'repo.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('repo.json ' + r.status); return r.json(); }); }
-  // מה קורה בריפו: נשמר לחמש דקות, כי GitHub מגביל את מספר הפניות בלי התחברות. "עדכון עכשיו" שואל שוב.
+  // מה קורה בריפו: נשמר לחמש דקות, כי GitHub מגביל את מספר הפניות בלי התחברות. "לעדכן עכשיו" שואל שוב.
   // כש-GitHub לא עונה (מגבלת פניות, או אם הריפו יהיה פרטי): רשימות השינויים הן קישור ל-GitHub, ועדכוני המבנה שמחכים להתקנה עדיין נספרים.
   function fetchRepo(force) {
     if (DEMO) return Promise.resolve(state.demo.repo);
@@ -646,10 +652,9 @@
     var bar = h('div', { class: 'live-bar' },
       h('span', { class: 'live-pill' + (state.live ? ' on' : '') }, h('i'), state.live ? 'חי' : 'מושהה'),
       h('span', { class: 'updated', id: 'live-age' }, B && B.at ? 'עודכן עכשיו' : 'טוען…'),
-      h('span', { class: 'tb-spacer' }),
-      h('button', { class: 'btn ghost sm', type: 'button', on: { click: function () { state.live = !state.live; lsSet('campus-dash-live', state.live ? '1' : '0'); liveSync(); render(); } } }, state.live ? 'להשהות' : 'להפעיל מצב חי'),
-      h('button', { class: 'btn sm', type: 'button', id: 'backend-refresh', on: { click: function () { loadBackend(true); } } }, 'עדכון עכשיו'));
-    if (!B || !B.s) return [bar, B && B.err ? empty(/could not find|PGRST202/i.test(B.err) || /עוד בהקמה/.test(B.err) ? 'המסך הזה מחכה לעדכון של בסיס הנתונים. הוא מותקן עם המיזוג.' : 'לא התקבלו נתונים: ' + B.err) : empty('טוען את מבנה הבאקאנד…')];
+      h('button', { class: 'link-btn', type: 'button', 'data-k': 'live', on: { click: function () { state.live = !state.live; lsSet('campus-dash-live', state.live ? '1' : '0'); liveSync(); render(); } } }, state.live ? 'להשהות' : 'להפעיל מצב חי'),
+      h('button', { class: 'link-btn', type: 'button', id: 'backend-refresh', 'data-k': 'now', on: { click: function () { loadBackend(true); } } }, 'לעדכן עכשיו'));
+    if (!B || !B.s) return [bar, dim(!B || !B.err ? 'טוען את מבנה הבאקאנד…' : /could not find|PGRST202/i.test(B.err) || /עוד בהקמה/.test(B.err) ? 'המסך הזה מחכה לעדכון של בסיס הנתונים. הוא מותקן עם המיזוג.' : 'לא התקבלו נתונים: ' + B.err)];
     var S = B.s, H = B.h || {}, R = B.repo || { open: [], merged: [], migrations: [] };
     var applied = {}; S.migrations.forEach(function (m) { applied[m.version] = 1; });
     var waiting = R.migrations.filter(function (m) { return !applied[m.slice(0, 14)]; });
@@ -661,70 +666,80 @@
     var api = S.functions.filter(function (f) { return f.api; });
     var last = S.migrations[0], e = H.errors || {}, conn = H.connections, auth = H.auth;
     var building = R.open.length + waiting.length;
+    function change(name, text) { return h('li', { class: 'mng-kvl' }, h('span', { class: 'grow' }, h('b', null, name), h('small', null, text))); }
+    function out(url, label) { return h('a', { href: url, target: '_blank', rel: 'noopener', dir: 'auto' }, label); }
     return [bar,
-      B.err ? h('p', { class: 'foot-note' }, 'העדכון האחרון נכשל (' + B.err + '). מוצג המצב הקודם.') : null,
-      h('div', { class: 'grid g-kpi' },
-        kpi('טבלאות', n(S.tables.length), null, note(open.length ? n(open.length) + ' בלי נעילה!' : 'כולן נעולות, גישה רק לפי הרשאה'), true),
-        kpi('פעולות שהאתר יכול לבקש', n(api.length), null, note('כל אחת בודקת מי מבקש')),
-        kpi('עדכוני מבנה שהותקנו', n(S.migrations.length), null, note(last ? 'האחרון ' + ago(last.applied_at) : '')),
-        kpi('בתהליך בנייה', n(building), null, note(R.failed ? 'אין כרגע נתונים על הריפו' : building ? 'פירוט למטה' : R.github === false ? 'כל עדכוני המבנה מותקנים' : 'אין שינוי פתוח כרגע'))),
-      h('div', { class: 'grid' }, card('עכשיו', 'נמדד מול השרת בכל עדכון.', h('div', { class: 'checks two' },
-        check(B.google ? 'ok' : 'warn', 'כניסה עם Google', B.google ? 'פעילה' : 'עוד לא הופעלה ב-Supabase', auth ? n(auth.signed_in_24h) : ''),
-        check(conn && conn.waiting_on_lock > 0 ? 'warn' : conn ? 'ok' : 'na', 'חיבורים פתוחים לבסיס הנתונים', conn ? 'מתוך ' + n(conn.max) + ' אפשריים' : 'לא זמין', conn ? n(conn.total) : '–'),
+      B.err ? dim('העדכון האחרון נכשל (' + B.err + '). מוצג המצב הקודם.') : null,
+      h('dl', { class: 'mng-kpi' },
+        kpi('טבלאות', n(S.tables.length), open.length ? h('span', { class: 'bad' }, n(open.length) + ' בלי נעילה') : 'כולן נעולות'),
+        kpi('פעולות שהאתר יכול לבקש', n(api.length), 'כל אחת בודקת מי מבקש'),
+        kpi('עדכוני מבנה שהותקנו', n(S.migrations.length), last ? 'האחרון ' + ago(last.applied_at) : ''),
+        kpi('בתהליך בנייה', n(building), R.failed ? 'אין כרגע נתונים על הריפו' : building ? 'הפירוט למטה' : R.github === false ? 'כל עדכוני המבנה מותקנים' : 'אין שינוי פתוח כרגע')),
+      card('עכשיו', null, ul([
+        check(B.google ? 'ok' : 'warn', 'כניסה עם Google', !B.google ? 'עוד לא הופעלה ב-Supabase' : 'פעילה' + (auth ? '. ' + plural(auth.signed_in_24h, 'כניסה אחת', 'כניסות') + ' לאתר ביממה האחרונה' : '')),
+        check(conn && conn.waiting_on_lock > 0 ? 'warn' : conn ? 'ok' : 'na', 'חיבורים פתוחים לבסיס הנתונים', conn ? 'מתוך ' + n(conn.max) + ' אפשריים' : 'לא זמין', conn ? n(conn.total) : ''),
         check(e.last_1h >= 10 ? 'bad' : e.last_1h ? 'warn' : 'ok', 'תקלות בשעה האחרונה', 'ביממה האחרונה: ' + n(e.last_24h || 0), n(e.last_1h || 0)),
-        check('ok', 'חשבונות ומחזורים', 'מצב ההרשמה: ' + ({ open: 'פתוחה', approval: 'באישור', invite: 'בהזמנה' }[S.settings.registration_mode] || S.settings.registration_mode) + '. ' + plural(S.settings.cohorts, 'מחזור אחד', 'מחזורים') + ', אזור הבסיס ' + (S.settings.areas_set ? 'הוגדר' : 'לא הוגדר'), n((byName.profiles || {}).rows || 0))))),
-      h('div', { class: 'grid' }, card('מה בנוי', 'נקרא מבסיס הנתונים עצמו. טבלה חדשה מופיעה כאן לבד.',
-        table([h('th', null, 'תחום'), h('th', null, 'טבלאות'), thNum('שורות'), h('th', null, 'מצב')], areas.map(function (a) {
+        check('ok', 'חשבונות', 'ההרשמה ' + ({ open: 'פתוחה', approval: 'באישור', invite: 'בהזמנה' }[S.settings.registration_mode] || S.settings.registration_mode) + '. ' + plural(S.settings.cohorts, 'מחזור אחד', 'מחזורים') + ', אזור הבסיס ' + (S.settings.areas_set ? 'הוגדר' : 'לא הוגדר'), n((byName.profiles || {}).rows || 0))
+      ], 'checks two')),
+      card('מה בנוי', null,
+        table([h('th', null, 'תחום'), h('th', null, 'טבלאות'), thNum('שורות')], areas.map(function (a) {
           var ts = a.t.map(function (x) { return byName[x]; }).filter(Boolean);
           if (!ts.length) return null;
-          var locked = ts.every(function (t) { return t.rls; });
-          return h('tr', null, h('td', null, h('b', { class: 'name' }, a.name), h('div', { class: 'sm area-what' }, a.what)),
+          return h('tr', null,
+            h('td', null, h('b', { class: 'name' }, a.name), ts.every(function (t) { return t.rls; }) ? null : [' ', h('span', { class: 'chip bad' }, 'יש טבלה בלי נעילה')], h('div', { class: 'sm area-what' }, a.what)),
             h('td', null, ts.map(function (t, i) { return [i ? ' ' : null, h('code', { 'data-tip': (t.about || t.name) + '\n' + n(t.rows) + ' שורות, ' + bytes(t.size_bytes) }, t.name)]; })),
-            num(n(ts.reduce(function (x, t) { return x + t.rows; }, 0))),
-            h('td', null, h('span', { class: 'chip ' + (locked ? 'ok' : 'bad') }, locked ? '✓' : '✕', h('span', { class: 'area-lock' }, locked ? ' נעול' : ' פתוח'))));
+            num(n(ts.reduce(function (x, t) { return x + t.rows; }, 0))));
         })),
-        h('p', { class: 'foot-note' }, 'פעולות לפי מי שמורשה: ' + FN_GROUPS.map(function (g) { return g[0] + ' ' + api.filter(function (f) { return g[1].test(f.name); }).length; }).join(', ') + '.'))),
+        dim('נקרא מבסיס הנתונים עצמו, כך שטבלה חדשה מופיעה כאן לבד. פעולות לפי מי שמורשה: ' + FN_GROUPS.map(function (g) { return g[0] + ' ' + api.filter(function (f) { return g[1].test(f.name); }).length; }).join(', ') + '.')),
       h('div', { class: 'grid g-2e' },
-        card('בתהליך בנייה', 'שינויים פתוחים בקוד, ועדכוני מבנה שעוד לא הותקנו בשרת.',
-          R.failed ? empty('אין כרגע נתונים על הריפו. "עדכון עכשיו" מנסה שוב.')
-            : building || R.github === false ? [building ? table(null, waiting.map(function (m) {
-              return h('tr', null, h('td', null, h('span', { class: 'chip warn' }, 'מחכה להתקנה'), ' ', h('code', null, m.slice(15))));
-            }).concat(R.open.map(function (p) {
-              return h('tr', null, h('td', null, h('span', { class: 'chip' }, p.draft ? 'טיוטה' : 'בבדיקה'), ' ', h('a', { href: p.url, target: '_blank', rel: 'noopener', dir: 'auto' }, p.title)), h('td', { style: 'white-space:nowrap' }, ago(p.at)));
-            }))) : null,
+        card('בתהליך בנייה', null,
+          R.failed ? dim('אין כרגע נתונים על הריפו. "לעדכן עכשיו" מנסה שוב.')
+            : building || R.github === false ? [
+              building ? ul(waiting.map(function (m) { return change(h('code', null, m.slice(15)), 'מחכה להתקנה'); })
+                .concat(R.open.map(function (p) { return change(out(p.url, p.title), (p.draft ? 'טיוטה' : 'בבדיקה') + ', ' + ago(p.at)); }))) : null,
               // GitHub לא ענה: קישור לרשימה עצמה
-              R.github === false ? h('p', { class: 'foot-note' }, 'GitHub לא ענה עכשיו. השינויים הפתוחים בקוד: ', h('a', { href: REPO_URL + '/pulls', target: '_blank', rel: 'noopener' }, 'לרשימה ↗')) : null]
-            : empty('אין כרגע שינוי פתוח. כל מה שנבנה כבר באתר החי.')),
-        card('נבנה לאחרונה', 'השינויים האחרונים שעלו לאתר החי.',
-          R.merged.length ? table(null, R.merged.map(function (p) {
-            return h('tr', null, h('td', null, h('a', { href: p.url, target: '_blank', rel: 'noopener', dir: 'auto' }, p.title.replace(/\s*\(#\d+\)$/, ''))), h('td', { style: 'white-space:nowrap' }, ago(p.at)));
-          }))
-          : R.built ? h('p', { class: 'foot-note' }, 'האתר החי נבנה ' + ago(R.built.at) + (R.built.commit ? ' מקומיט ' : ''),
+              R.github === false ? dim(['GitHub לא ענה עכשיו. השינויים הפתוחים בקוד נמצאים ', h('a', { href: REPO_URL + '/pulls', target: '_blank', rel: 'noopener' }, 'ברשימה שם'), '.']) : null]
+            : dim('אין כרגע שינוי פתוח. כל מה שנבנה כבר באתר החי.')),
+        card('נבנה לאחרונה', null,
+          R.merged.length ? ul(R.merged.map(function (p) { return change(out(p.url, p.title.replace(/\s*\(#\d+\)$/, '')), ago(p.at)); }))
+            : R.built ? dim(['האתר החי נבנה ' + ago(R.built.at) + (R.built.commit ? ' מקומיט ' : ''),
               R.built.commit ? h('a', { href: REPO_URL + '/commit/' + R.built.commit, target: '_blank', rel: 'noopener', dir: 'ltr' }, h('code', null, R.built.commit.slice(0, 7))) : null,
-              '. כל השינויים שעלו: ', h('a', { href: REPO_URL + '/pulls?q=is%3Apr+is%3Amerged', target: '_blank', rel: 'noopener' }, 'ב-GitHub ↗'))
-          : empty('אין נתונים מ-GitHub.')))
+              '. ', h('a', { href: REPO_URL + '/pulls?q=is%3Apr+is%3Amerged', target: '_blank', rel: 'noopener' }, 'כל השינויים שעלו'), '.'])
+            : dim('אין נתונים מ-GitHub.')))
     ];
   }
 
   // ---------------------------------------------------------------- ציור וניווט
   function allowedTabs() { return state.admin ? ['overview', 'course', 'health', 'backend'] : ['course']; }
+  // What held the focus holds it again after the screen is drawn anew: a switch that was pressed, a row that was opened
+  function keep(draw) {
+    var v = $('view'), a = document.activeElement, k = a && v.contains(a) ? a.getAttribute('data-k') : null;
+    draw();
+    if (k) Array.prototype.some.call(v.querySelectorAll('[data-k]'), function (x) { return x.getAttribute('data-k') === k && (x.focus({ preventScroll: true }), true); });
+  }
   function render() {
     var view = $('view');
-    view.classList.toggle('loading', state.loading);
-    if (!state.data) return;
+    view.classList.toggle('loading', state.loading && !!state.data);
+    if (!state.data) {      // the new screens show their head at once, and this line until the numbers are here
+      if (MNT && !view.firstChild) add(view, h('p', { class: 'app-load' }, 'טוען את הנתונים…'));
+      return;
+    }
     var data = state.data, health = state.admin ? evalHealth(data) : null;
     var badge = $('health-badge'), count = health ? health.issues.length : 0;
-    badge.hidden = !count; badge.textContent = count; badge.className = 'tb-badge' + (health && health.level === 'warn' ? ' warn' : '');
+    if (badge) { badge.hidden = !count; badge.textContent = count; badge.setAttribute('aria-label', plural(count, 'דבר אחד דורש טיפול', 'דברים דורשים טיפול')); }
     var body = { overview: renderOverview, course: renderCourse, health: renderHealth, backend: renderBackend }[state.tab](data, health);
-    var title = TITLES[state.tab];
-    if (state.tab === 'course') {
+    var title = TITLES[state.tab], course = state.tab === 'course';
+    if (course) {
       var cs = normCourses(data.structure), want = state.courseId || (data.stats && data.stats.course_id);
       var c = cs.filter(function (x) { return x.id === want; })[0] || cs[0];
       if (c) title = c.name + (c.add ? ': ' + c.add : '');
     }
-    view.textContent = '';
-    add(view, h('h1', { class: 'page-title' }, title));
-    add(view, body);
+    keep(function () {
+      view.textContent = '';
+      // in the new screens the marked word above says which screen this is, so only the name of the course is written again
+      add(view, h(MNT ? 'h2' : 'h1', { class: 'page-title' + (MNT && !course ? ' sr' : '') }, title));
+      add(view, body);
+    });
     $('updated').textContent = 'עודכן ב-' + hm((data.dashboard || data.stats).generated_at);
   }
   function route() {
@@ -736,6 +751,9 @@
       b.hidden = ok.indexOf(b.dataset.tab) < 0;
       if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
+    var upd = MNT ? root.querySelector('.adm-upd') : null;
+    if (upd) upd.hidden = tab === 'backend';      // that screen has a line of its own for this
+    seeTab();
     render();
     liveSync();
     if (moved) window.scrollTo(0, 0);
@@ -777,8 +795,9 @@
       return { dashboard: res[0].v, health: res[1], backup: res[6] || null, ping: { rpc_ms: res[0].ms, auth_ms: res[2].ms, auth_ok: res[2].v.ok }, all: res[3], stats: state.scope === 'all' ? res[3] : res[4], structure: res[5] };
     });
   }
-  function load() {
-    state.loading = true; render();
+  // quiet: a refresh that nobody pressed. What is on the screen stays as it is until the new numbers are here
+  function load(quiet) {
+    if (!quiet) { state.loading = true; render(); }
     return fetchAll().then(function (data) {
       state.structure = data.structure;
       return (DEMO ? Promise.resolve() : fetchChecks(data.stats.course_id)).then(function () {
@@ -801,6 +820,7 @@
       .catch(function (err) { state.loading = false; showError(err); });
   }
   function gate(title, text, actions, fine) {
+    var wait = $('adm-wait'); if (wait) wait.hidden = true;
     $('app').hidden = true; $('gate').hidden = false;
     $('gate-title').textContent = title; $('gate-text').textContent = text;
     var a = $('gate-actions'); a.textContent = ''; add(a, actions);
@@ -826,6 +846,7 @@
   // m: מה ש-campus.me() החזיר (או נתוני ההדגמה). קובע מה מותר לראות ומאיזה טווח להתחיל.
   function enter(m) {
     state.me = m; state.admin = !!m.is_admin;
+    if (MNT) { head(); $('app').hidden = false; $('adm-wait').hidden = true; }
     var toMedia = $('to-media'); if (toMedia) toMedia.hidden = !state.admin || DEMO;     // מסך ההעלאה של תוצרי הפרקים: למנהלים בלבד
     var mine = (m.staff || []).map(function (x) { return x.cohort_id; });
     var saved = lsGet(LS_SCOPE), fromStaff = lsGet(LS_STAFF_COHORT);
@@ -840,10 +861,10 @@
       wired = true;
       window.addEventListener('hashchange', function () { if (here()) route(); else liveSync(); });
       document.addEventListener('visibilitychange', liveSync);
-      setInterval(function () { if (!document.hidden && state.data && here()) load(); }, REFRESH_MS);
+      setInterval(function () { if (!document.hidden && state.data && here()) load(true); }, REFRESH_MS);
     }
     route();
-    return load();
+    return load(!!state.data);
   }
   function start() {
     if (DEMO) {
@@ -871,27 +892,47 @@
     }).catch(showError);
   }
   // ---------------------------------------------------------------- בתוך המסכים החדשים
-  // The frame of the page (tabs, links, the time of the data, refresh, the gate) drawn inside el; the top bar, the account
+  // The frame of the page (its name, the row of screens, the time of the data, the gate) drawn inside el; the top bar, the account
   // and the way out are the new screens' own. A second mount (back from another screen) shows the data it has and refreshes.
   var TABS = [['overview', 'סקירה'], ['course', 'קורס'], ['health', 'תקינות'], ['backend', 'מבנה']];
   function frame() {
     root.textContent = '';
     add(root, [
+      h('p', { class: 'app-load', id: 'adm-wait' }, 'טוען את לוח הבקרה…'),
       h('div', { class: 'gate', id: 'gate', hidden: true }, h('div', { class: 'gate-card' },
         h('p', { class: 'gate-kicker' }, 'ניהול אפולו'), h('h1', { id: 'gate-title' }, 'לוח בקרה'), h('p', { id: 'gate-text' }),
         h('div', { class: 'gate-actions', id: 'gate-actions' }), h('p', { class: 'gate-fine', id: 'gate-fine' }))),
       h('div', { id: 'adm-app', hidden: true },
-        h('div', { class: 'adm-bar' },
-          h('nav', { class: 'tb-group', id: 'tabs', 'aria-label': 'מסכי לוח הבקרה' },
-            TABS.map(function (t) {
-              return h('a', { class: 'tb-btn', href: L(t[0]), 'data-tab': t[0] }, t[1], t[0] === 'health' ? [' ', h('span', { class: 'tb-badge', id: 'health-badge', hidden: true })] : null);
-            }),
-            h('a', { class: 'tb-link', id: 'to-staff', href: MNT.staff ? MNT.staff.replace(/\/$/, '') : STAFF }, 'מערכת המפקדים'),
-            h('a', { class: 'tb-link', id: 'to-media', href: SITE + 'admin/media.html', hidden: true }, 'תוצרי הפרקים')),
-          h('span', { class: 'adm-upd' }, h('span', { class: 'updated', id: 'updated' }), h('button', { class: 'btn ghost sm', type: 'button', id: 'refresh' }, 'רענון'))),
+        h('div', { id: 'adm-top' }),
         h('div', { class: 'demo-banner', id: 'demo-banner', hidden: true }, h('b', null, 'נתוני הדגמה.'), ' המספרים והשמות כאן מומצאים, כדי להראות איך הלוח נראה. הנתונים האמיתיים מוצגים אחרי כניסה עם Google.'),
         h('div', { id: 'view' }))
     ]);
+  }
+  // The name of the place and its row of screens, as soon as it is known who is asking. An admin has the dashboard. The staff of a
+  // course come for one screen, the statistics of their own trainees, so it stands in the row of the commanders' system they came
+  // from (campus/staff.js leaves it in STAFF_CFG.tabs), and whoever comes straight here gets the way there
+  function head() {
+    var top = $('adm-top'), mine = state.admin ? null : (window.STAFF_CFG || {}).tabs;
+    var upd = h('span', { class: 'adm-upd' }, h('span', { class: 'updated', id: 'updated' }), h('button', { class: 'link-btn', type: 'button', id: 'refresh' }, 'לרענן'));
+    function named(t) { return h('div', { class: 'adm-head' + (state.admin ? '' : ' long') }, h('h1', null, t), upd); }
+    top.textContent = '';
+    if (state.admin) add(top, [named('לוח בקרה'),
+      h('nav', { class: 'tb-group', id: 'tabs', 'aria-label': 'מסכי לוח הבקרה' },
+        TABS.map(function (t) {
+          return h('a', { class: 'tb-btn', href: L(t[0]), 'data-tab': t[0] }, t[1], t[0] === 'health' ? [' ', h('span', { class: 'badge', id: 'health-badge', hidden: true })] : null);
+        }),
+        h('a', { class: 'tb-link', id: 'to-staff', href: MNT.staff ? MNT.staff.replace(/\/$/, '') : STAFF }, 'מערכת המפקדים'),
+        h('a', { class: 'tb-link', id: 'to-media', href: SITE + 'admin/media.html', hidden: true }, 'תוצרי הפרקים'))]);
+    else if (mine && mine.length) add(top, [named('מערכת המפקדים'),
+      h('nav', { class: 'tb-group', id: 'tabs', 'aria-label': 'אזורי המערכת' },
+        mine.map(function (x) { return h('a', { class: 'tb-link', href: x.href }, x.label, x.n ? [' ', h('span', { class: 'badge', 'aria-label': x.n === 1 ? 'פנייה אחת מחכה לטיפול' : x.n + ' פניות מחכות לטיפול' }, x.n)] : null); }),
+        h('a', { class: 'tb-btn end', href: L('course'), 'data-tab': 'course' }, 'סטטיסטיקת הקורס'))]);
+    else add(top, [h('a', { class: 'back', href: staffAt('today') }, chev(true), 'למערכת המפקדים'), named('סטטיסטיקת הקורס'), h('nav', { id: 'tabs', hidden: true })]);
+  }
+  // on a phone the row of screens is longer than the glass: the marked one is brought into sight
+  function seeTab() {
+    var t = $('tabs'), c = MNT && t ? t.querySelector('[aria-current]') : null;
+    if (c && t.clientWidth) t.scrollLeft += Math.min(0, c.getBoundingClientRect().left - t.getBoundingClientRect().left - 24);
   }
   function mount(el) {
     root = el;
@@ -900,7 +941,7 @@
     if (!tip) { tip = h('div', { class: 'tip adm-tip', role: 'tooltip', hidden: true }); document.body.appendChild(tip); }
     frame();
     state.tab = null;
-    if (state.entered) { $('app').hidden = false; if (DEMO) $('demo-banner').hidden = false; return enter(state.me); }
+    if (state.entered) { if (DEMO) $('demo-banner').hidden = false; return enter(state.me); }
     start();
   }
   if (MNT) window.AdminDash = { mount: mount }; else start();
