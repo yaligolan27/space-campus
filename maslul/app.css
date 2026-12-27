@@ -190,6 +190,13 @@ body:has(.wrap,.main) header.bar{background:linear-gradient(var(--bg) 62%,transp
 .seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 16px;border-radius:99px;font-size:16px;font-weight:500;color:var(--mut);background:none;border:0;white-space:nowrap}
 .seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--ink) 20%,transparent);color:var(--ink)}
 .seg .ic{width:17px;height:17px}
+/* the two ways to learn a course, over the topics of a chapter: each with its time (waysHtml() in app.js) */
+.ways{width:fit-content;max-width:100%;box-sizing:border-box;margin-top:22px}
+.ways button{color:var(--ink2);flex-direction:column;gap:0;padding:4px 20px;line-height:1.35}
+@media (min-width:981px){.ways button{flex:auto;flex-direction:row;gap:9px}}
+@media (max-width:760px){.ways{width:100%;margin-top:14px}}
+.ways b{font-weight:500}
+.ways small{font-size:15px;font-weight:400}
 .empty{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:6vh 0}
 .empty h1,.empty h2{font-size:clamp(28px,3vw,40px);font-weight:600;line-height:1.15}
 .empty p{color:var(--mut);max-width:34em}
