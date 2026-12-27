@@ -2848,6 +2848,7 @@ window.Campus = (function () {
       ctls.forEach(function (x, k) { x.classList.toggle('on', k === i); }); if (names) [].forEach.call(names.children, function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
     }
     if (names) ctls.forEach(function (x, i) { var b = el('button', { type: 'button', class: 'dk-name' }, (x.querySelector('.ctl-name') || {}).textContent || ''); b.addEventListener('click', function () { pick(i); }); names.appendChild(b); });
+    if (ctls.length === 3 || ctls.length > 4) slide.classList.add('three');      /* how many stand in a line where there is room for that (name_over in tools/build_hub_apollo.py) */
     if (ctls.length) { c.appendChild(slide); if (names) c.insertBefore(names, slide); pick(0); if (api) api.rec.pick = pick; }
     rest.forEach(function (n) { row.appendChild(n); });
     if (ask) { ctls.forEach(function (x, i) { if (named(x)) first = i; }); rest.forEach(function (n) { var h = named(n) ? n : $$('.sim-btn', n).filter(named)[0]; if (h) { first = -1; row.insertBefore(n, row.firstChild); row._want = h; if (h.matches('.sim-btn')) row._at = row._ask = h; } }); }      /* a button, a choice, or one button of a choice */

@@ -137,8 +137,9 @@
     var q, n, m, t;
     if (o.normal) {
       n = [Math.sin(o.i) * Math.sin(o.Om), -Math.sin(o.i) * Math.cos(o.Om), Math.cos(o.i)]; m = [Math.sin(o.Om), -Math.cos(o.Om), 0];
-      q = api.project([0, 0, o.L], view); text(ctx, 'צפון', q.x - 26, q.y + 4, C.a, LABEL, 'center', true);
-      q = api.project([n[0] * o.L, n[1] * o.L, n[2] * o.L], view); text(ctx, 'h', q.x + 14, q.y + (n[2] < 0 ? 12 : -2), C.c, SYM);
+      q = api.project([n[0] * o.L, n[1] * o.L, n[2] * o.L], view); q = [q.x + 14, q.y + (n[2] < 0 ? 12 : -2)]; text(ctx, 'h', q[0], q[1], C.c, SYM);
+      t = [[q[0] - 7, q[1] - 10, q[0] + 7, q[1] + 10]]; q = api.project([0, 0, o.L], view);
+      q = window.ApolloKit.spot(ctx, 'צפון', LABEL, t, [[q.x - 26, q.y + 4], [q.x + 26, q.y + 4]]); text(ctx, 'צפון', q[0], q[1], C.a, LABEL, 'center', true);      // on the other side of its axis when h stands there
       if (o.i > 0.2) { t = o.i / 2; q = api.project([o.L * 0.74 * Math.sin(t) * m[0], o.L * 0.74 * Math.sin(t) * m[1], o.L * 0.74 * Math.cos(t)], view); text(ctx, 'i', q.x, q.y, C.c, SYM); }
     }
     if (o.omArc && o.Om > 0.25) { m = api.project([(o.ra + 0.2) * Math.cos(o.Om / 2), (o.ra + 0.2) * Math.sin(o.Om / 2), 0], view); text(ctx, 'Ω', m.x, m.y, C.b, SYM); }

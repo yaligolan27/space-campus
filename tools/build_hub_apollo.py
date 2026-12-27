@@ -1158,6 +1158,28 @@ def build_domain(course, packs_meta):
 
 
 # ---------------------------------------------------------------- the simulations, each on a page of its own
+def name_over(at, two, three):
+    """Two sliders or more under a wide drawing stand side by side, two or three in a line (three, from deck() in engine/campus.js), and each has its name and its number over it,
+    as in a narrow place and on the whole screen of a computer: every slider has the whole width of its column. All in one line, a long name or number ran over the slider beside it.
+    at: what the page is there; two, three: the places that are wide enough."""
+    return f"""@media{two}{{
+  {at} .dk-many .dk-slide{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 30px;align-items:end}}
+  {at} .dk-many .ctl{{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:end;min-height:0}}
+  {at} .dk-many .ctl-name{{max-width:none;line-height:1.3}}
+  {at} .dk-many .ctl-val{{grid-area:1/2;min-width:0;font-size:17px;line-height:1.2;text-align:left}}
+  {at} .dk-many .ctl input[type=range]{{grid-area:2/1/auto/span 2;width:100%;margin:-2px 0 0}}
+}}
+@media{three}{{
+  {at} .dk-many .dk-slide.three{{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:26px}}
+}}
+"""
+
+
+def tablet(w):
+    """The whole screen, at least w wide, where the controls stand under the drawing: neither a phone on its side nor a computer, which have them beside it (html.full in EMBED_CSS)."""
+    return ",".join(f"(min-width:{w}px) and (min-height:461px) and {x}" for x in ("(max-width:899px)", "(max-aspect-ratio:1499/1000)", "(max-height:599px) and (hover:none)"))
+
+
 EMBED_CSS = """
 /* one simulation in a frame inside the Space Campus deep reading */
 html{background:transparent;scroll-behavior:auto;scroll-padding-top:0;margin:0!important;padding:0!important}
@@ -1304,6 +1326,9 @@ html.stage figure.sim:has(.sim-controls :is(input,.sim-btn)) :is(.grab-hint,.orb
   html.stage:not(.full) .all~:is(.dk-slide,.dk-row){margin-inline-end:54px}
   html.stage:not(.full) .plays .all~:is(.dk-slide,.dk-row){margin-inline-end:108px}
 }
+/* there, and on the whole screen of a tablet, the names stand over the sliders (name_over). A place 520 px wide, beside the text on a wide computer screen, is high: there each slider has a line of its own */
+""" + name_over("html.fill:not(.full)", "(min-width:530px) and (min-height:331px),(min-width:481px) and (min-height:331px) and (max-height:460px)", "(min-width:600px) and (min-height:331px)") \
+    + name_over("html.full", tablet(530), tablet(700)) + """\
 /* a line of buttons that rolls: where more of them are hidden it fades (lines() in engine/campus.js) */
 html.stage:not(.full) .dk-line>.dk-row.long,html.full .dk-names.long{
   -webkit-mask-image:linear-gradient(to right,rgba(0,0,0,calc(1 - var(--cl,1))),#000 30px,#000 calc(100% - 30px),rgba(0,0,0,calc(1 - var(--cr,0))));
