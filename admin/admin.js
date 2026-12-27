@@ -902,7 +902,7 @@
     add(root, [
       h('p', { class: 'app-load', id: 'adm-wait' }, 'טוען את לוח הבקרה…'),
       h('div', { class: 'gate', id: 'gate', hidden: true }, h('div', { class: 'gate-card' },
-        h('p', { class: 'gate-kicker' }, 'ניהול אפולו'), h('h1', { id: 'gate-title' }, 'לוח בקרה'), h('p', { id: 'gate-text' }),
+        h('h1', { id: 'gate-title' }, 'לוח בקרה'), h('p', { id: 'gate-text' }),
         h('div', { class: 'gate-actions', id: 'gate-actions' }), h('p', { class: 'gate-fine', id: 'gate-fine' }))),
       h('div', { id: 'adm-app', hidden: true },
         h('div', { id: 'adm-top' }),

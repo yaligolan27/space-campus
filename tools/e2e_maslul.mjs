@@ -397,11 +397,35 @@ if (on('2', 'the campus home')) {
         const set = [...all('.crsw > h2, .crss .kindw, .crs > b, .crs > small, a.day b, a.day small, #lead h1, #lead p, #lead .btn').map((e) => [e.textContent, words(e)]), ...all('.crs .pw, a.day .moon').map((e) => ['a window', box(e)])].filter((x) => x[1].width);
         const on = []; set.forEach(([t, a], i) => set.slice(i + 1).forEach(([u, b]) => { if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) on.push(t + ' / ' + u); }));
         const kn = all('.crss .kindw').map(words), tabs = document.querySelector('.tabbar');
-        return { on, names: Math.round(kn[0].left - kn[1].right), out: set.filter(([, a]) => a.left < -1 || a.right > innerWidth + 1).map((x) => x[0]), foot: Math.round(Math.max(...set.map((x) => x[1].bottom)) - (tabs && tabs.offsetHeight ? box(tabs).top : innerHeight)), soon: all('.crs.soon').length };
+        const line = (e) => { const c = e && getComputedStyle(e, '::before'), b = e && box(e); return !e || c.display === 'none' || c.width !== '1px' ? 'none' : [b.top + parseFloat(c.top), b.bottom - parseFloat(c.bottom)].map(Math.round).join('-'); };
+        return { on, names: Math.round(kn[0].left - kn[1].right), out: set.filter(([, a]) => a.left < -1 || a.right > innerWidth + 1).map((x) => x[0]), foot: Math.round(Math.max(...set.map((x) => x[1].bottom)) - (tabs && tabs.offsetHeight ? box(tabs).top : innerHeight)), soon: all('.crs.soon').length, lines: [line(all('.knd+.knd')[0]), innerWidth > 760 ? '' : line(all('a.day')[0])] };
       });
-      if (r.on.length || r.out.length || r.names < 8 || r.soon !== soon || (width >= 360 && r.foot > 0)) seen.push([width, height, r]);
+      if (r.on.length || r.out.length || r.names < 8 || r.soon !== soon || (width >= 360 && r.foot > 0) || r.lines[0] === 'none' || (r.lines[1] && r.lines[1] !== r.lines[0])) seen.push([width, height, r]);      /* lines: between the two kinds and, on a phone, between them and the practice, of one length */
     }
     check('the row of the courses, ' + what + ', ' + m + ': the heading, the two kinds, the windows and the practice stand clear of each other, on the first screen', !seen.length && !w.errors.length, J(seen) + w.errors.join(' | '));
+    await w.ctx.close();
+  }
+  /* more courses: six windows at most, first the ones of this learner, and beside the heading a link to all the courses, for a hand on a
+     mouse too, since a part of the row may stand under its edge. In the light mode on a computer the great window has its half of the
+     screen, and four windows still stand whole: three courses, and the grey one of a kind that has none yet */
+  for (const [n, m] of [[3, 'light'], [12, 'dark'], [12, 'light']]) {
+    const w = await open('/maslul/', { note: LEARNER, store: { 'etz7-state:solo': partway(), 'campus:look': J({ m }) } }), q = w.page, seen = [];
+    const like = OTHERS[0], file = await readFile(join(ROOT, 'maslul/data/' + like.id + '.json'), 'utf8');      /* the example courses are copies of a real one */
+    await w.ctx.route(/\/maslul\/data\/catalog\.json/, async (r) => { const a = await r.fetch(), c = await a.json(); while (c.courses.length < n) { const i = c.courses.length; c.courses.push({ ...like, id: 'x' + i, prefix: 'x' + i + 'c', name: 'קורס לדוגמה ' + i }); } await r.fulfill({ response: a, json: c }); });
+    await w.ctx.route(/\/maslul\/data\/x\d+\.json/, (r) => { const x = /x\d+/.exec(new URL(r.request().url()).pathname)[0]; return r.fulfill({ contentType: 'application/json', body: file.replaceAll('"' + like.id + '"', '"' + x + '"').replaceAll('"' + like.prefix, '"' + x + 'c') }); });
+    await q.reload(); await q.waitForSelector('main .crsw', { timeout: 9000 }).catch(() => {});
+    for (const [width, height] of [[1342, 640], [1180, 600], [1024, 768], [390, 664], [360, 640]]) {
+      await q.setViewportSize({ width, height });
+      const r = await q.evaluate(() => {
+        const box = (e) => e.getBoundingClientRect(), h = document.querySelector('main .crsw > h2'), a = document.querySelector('main .crsw > .lnk'); if (!a) return null;
+        const row = box(document.querySelector('main .crss')), t = document.createRange(); t.selectNodeContents(h);
+        return { say: a.textContent + ' ' + a.getAttribute('href'), first: document.querySelector('main .crs').dataset.course, all: document.querySelectorAll('main .crss .crs').length, whole: [...document.querySelectorAll('main .crss .crs')].filter((e) => box(e).left >= row.left - 1).length, line: Math.abs(box(a).bottom - t.getBoundingClientRect().bottom) < 8, gap: Math.round(t.getBoundingClientRect().left - box(a).right), under: Math.round(box(document.querySelector('main .kindw')).top - box(a).bottom), out: document.documentElement.scrollWidth - innerWidth };
+      });
+      if (!r || r.say !== 'כל הקורסים #/courses' || r.first !== 'apollo' || r.all !== Math.min(n + 1, 6) || !r.line || r.gap < 10 || r.under < 0 || r.out > 0 || (n === 3 && width > 980 && r.whole < 4)) seen.push([width, height, r]);
+    }
+    await q.click('main .crsw > .lnk', { timeout: 3000 }).catch(() => {}); await q.waitForSelector('main.walls .win', { timeout: 5000 }).catch(() => {});
+    const to = [new URL(q.url()).hash, await q.locator('main.walls .win[data-course]').count()];
+    check(n + ' courses, ' + m + ': a link to all of them stands beside the heading of the row, and it shows them all', !seen.length && J(to) === J(['#/courses', n]) && !w.errors.length, J([seen, to]) + w.errors.join(' | '));
     await w.ctx.close();
   }
 }
@@ -1420,6 +1444,23 @@ if (on('5f', 'how a topic is read, and the light mode')) {
     await p.reload(); await p.waitForFunction(() => window.__first, null, { timeout: 15000 }).catch(() => {});
     const a = await p.evaluate(() => window.__first);
     check('a topic that opens in its middle: the first words of its step stand at the top of the page from the first moment', !!a && a.closed > 2 && Math.abs(a.under - 30) < 120, J([at, a]));
+    await v.ctx.close();
+  }
+  /* a chapter opens with its film, in the round window of the light mode: the tools of the bar stand clear of that window, and their words
+     stand beside them wherever there is room, in a low window too, so they do not go and come back on the way down */
+  {
+    const v = await open('/maslul/#/lesson/' + C.chapters[2].id + '/open', { store: store({ m: 'light' }) }), p = v.page, out = []; await inLesson(p);
+    for (const [width, height, words] of [[1342, 640, 3], [1295, 600, 3], [1024, 500, 3], [1920, 940, 3], [1440, 780, 0], [1342, 700, 0]]) {
+      await p.setViewportSize({ width, height }); await LS.still(p); await p.waitForTimeout(500);
+      const r = await p.evaluate(() => {
+        const [e, m] = [...document.querySelectorAll('.les-scene,.les-scene *')].map((e) => [e, /circle\(([\d.]+)px at ([\d.-]+)px ([\d.-]+)px\)/.exec(getComputedStyle(e).clipPath)]).find((x) => x[1]) || [];
+        if (!m) return null;
+        const z = e.getBoundingClientRect(), t = [...document.querySelectorAll('.les-tools button')].filter((x) => x.offsetWidth), at = t.map((x) => x.getBoundingClientRect()), up = z.top + +m[3] - Math.max(...at.map((x) => x.bottom));
+        return { film: document.querySelector('.les-page').dataset.k === 'film', words: t.filter((x) => x.querySelector('span').offsetWidth > 9).length, gap: Math.round(z.left + +m[2] - (up < +m[1] ? Math.sqrt(m[1] ** 2 - up ** 2) : 0) - Math.max(...at.map((x) => x.right))) };
+      });
+      if (!r || !r.film || r.words !== words || r.gap < 6) out.push([width, height, r]);
+    }
+    check('the light mode, the film that opens a chapter: the tools of the bar stand clear of the round window, with their words where there is room', !out.length, J(out));
     await v.ctx.close();
   }
   /* a low window, and a topic with many parts: their list rolls by itself, and the part that is read is always seen in it */

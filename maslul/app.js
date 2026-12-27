@@ -3,7 +3,7 @@
    menuRows(); bar() and tabbar() draw them. The rules for every change: CLAUDE.md. The lesson: docs/lesson.md.
      #/                       "הקורסים": the photograph of the chosen course fills the screen, with where it goes on, the round
                               windows of the courses, and the daily practice. The first visit asks one question (firstVisit)
-     #/courses                all the courses, when they are too many for the row at home
+     #/courses                all the courses, when they are many for the row at home
      #/course/<course>        a course: the wheel of its chapters, each a round window; the chosen one fills the screen
      #/lesson/<chapter>/<place>   a chapter in one scroll at a time (lesson.js): open (its film and the whole of it at a
                               glance), L<k> (one topic: film, steps, challenge, three things to take, a quiz of five; /s<n>
@@ -1595,8 +1595,8 @@
   /* ---------- the home of the campus: the courses ----------
      The photograph of the course the learner is in fills the screen, with where they stopped and one button. At its foot every
      course is a round window with a ring of how far it is: a press opens it, and its photograph and its words come to the
-     screen. The daily practice, a moon, stands beside them. With many courses the row holds the ones that were begun, and its
-     last window leads to all of them (allCourses). The first visit asks one question instead (firstVisit). */
+     screen. The daily practice, a moon, stands beside them. With many courses the row holds the ones that were begun
+     first, and a link beside its heading leads to all of them (allCourses). The first visit asks one question instead (firstVisit). */
   var HOME = null, ROW = 6, SOON_PIC = '../assets/covers/s/sunrise.webp', SOON_WALL = '../assets/covers/sunrise.webp';      /* the course chosen on the home screen; how many windows its row holds; the window of a kind that has no course yet, small and large */
   function courseAt(s, o) {                      /* how far a course is: what howFar() says of it, its topics (of) and those that were finished (dn) */
     if (away(o) || locked(o)) return { of: 0, dn: 0, n: 0, ex: 0, f: 0, p: 0 };
@@ -1651,7 +1651,7 @@
     var L = open.map(function (o) { return o.id; });
     if (L.indexOf(HOME) < 0) HOME = L.indexOf(C.id) >= 0 ? C.id : away(C) ? null : L[0] || null;      /* [Apollo adaptation] a trainee who began nothing here: no window is chosen, and the words lead to the system */
     if (many) {                                  /* first the ones this learner is in, and always the one that is chosen */
-      row = list.filter(function (o) { return mineOf(s, o); }).concat(list.filter(function (o) { return !mineOf(s, o); })).slice(0, ROW - 1);
+      row = list.filter(function (o) { return mineOf(s, o); }).concat(list.filter(function (o) { return !mineOf(s, o); })).slice(0, ROW);
       if (COURSES[HOME] && row.indexOf(COURSES[HOME]) < 0) row[row.length - 1] = COURSES[HOME];
     }
     function words(id) {
@@ -1665,12 +1665,12 @@
         : tile(o.id, o.cat.win, o.name, courseSmall(s, o), courseAt(s, o));
     }
     /* a kind with no course yet has a grey window, like a chapter in preparation, where the row has room for one more */
-    var x = words(HOME), kinds = byKind(row).filter(function (g) { return g.l.length || row.length < ROW - (many ? 1 : 0); }), n = kinds.reduce(function (a, g) { return a + (g.l.length || 1); }, many ? 1 : 0); x.news = newsHtml();
+    var x = words(HOME), kinds = byKind(row).filter(function (g) { return g.l.length || row.length < ROW; }), n = kinds.reduce(function (a, g) { return a + (g.l.length || 1); }, 0); x.news = newsHtml();
     APP.innerHTML = bar(pr) + '<main class="home" id="main"><div class="lead" id="lead" aria-live="polite">' + leadHtml(x) + '</div><div class="shelf">' +
-      (row.length ? '<section class="crsw" data-n="' + n + '" aria-labelledby="crsH"><h2 id="crsH">הקורסים</h2><div class="crss">' + kinds.map(function (g) {
+      (row.length ? '<section class="crsw" data-n="' + n + '" aria-labelledby="crsH"><h2 id="crsH">הקורסים</h2>' + (n > 3 ? '<a class="lnk" href="#/courses">כל הקורסים</a>' : '') + '<div class="crss">' + kinds.map(function (g) {
         return '<div class="knd" role="group" aria-labelledby="kind-' + g.k + '" style="--n:' + (g.l.length || 1) + '"><h3 class="kindw" id="kind-' + g.k + '">' + g.n + '</h3><div class="knd-r">' +
           (g.l.map(win).join('') || '<div class="crs soon">' + porthole(SOON_PIC, 0, { off: true }) + '<b>בהכנה</b></div>') + '</div></div>';
-      }).join('') + (many ? '<a class="crs" href="#/courses">' + porthole('', 0, { n: String(list.length) }) + '<b>כל הקורסים</b></a>' : '') + '</div></section>' : '') +
+      }).join('') + '</div></section>' : '') +
       (open.length && !(pr.k === 'new' && away(C)) ? dayLink(s, pr) : '') + '</div></main>' + tabbar(pr);      /* a new trainee: the practice is in the system of the course, and nothing here waits for a first topic */
     backdrop(x.pic, '', !isDay() && BG.querySelector('.way') && APP.querySelector('.crs[aria-pressed="true"] .pw')); dayMoon();      /* on the way in the picture of the sign-in is still there, and the photograph opens over it out of its window. In the light mode the picture itself closes into the window (photo()) */
     APP.onclick = function (e) {
