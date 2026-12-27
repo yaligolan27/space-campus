@@ -7,6 +7,7 @@
        a line that holds them together, and the terms and the links of a topic would stand there with nothing under them
      - what is said of the knob and the line of a slider for one browser is said for the others too: each knows only its own names,
        and a slider that is dressed for one of them is a bare one in the rest (here the engine of the simulations is read as well)
+     - every rule is closed, once: a browser says nothing about a brace too many, it skips the rule that comes after it
    node tools/test_touch.mjs */
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -30,8 +31,9 @@ for (const f of FILES) {
         if (!open.some((h) => /@media[^{]*\(\s*hover\s*:\s*hover\s*\)/.test(h))) bad.push(at(i) + '  :hover outside @media (hover:hover)   ' + head.slice(0, 90));
       }
       open.push(head); from = i + 1;
-    } else if (c === '}') { open.pop(); from = i + 1; }
+    } else if (c === '}') { if (!open.length) bad.push(at(i) + '  a } that closes nothing: the rule after it is skipped'); open.pop(); from = i + 1; }
   }
+  if (open.length) bad.push(f + '  a rule that is never closed   ' + open[0].slice(0, 90));
   for (const m of css.matchAll(/-webkit-backdrop-filter\s*:\s*([^;}]+)/g)) { n++; if (/var\(/.test(m[1])) bad.push(at(m.index) + '  a variable in -webkit-backdrop-filter   ' + m[1]); }
   for (const m of css.matchAll(/(?<![-\w])(backdrop-filter|user-select)\s*:/g)) {
     n++;

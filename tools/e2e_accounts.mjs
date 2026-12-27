@@ -67,6 +67,8 @@ async function fits(page, label) {
   ok(!faint.length, `${label}: every word can be read, and every list to pick from has its arrow, in the dark mode and in the light one   ${faint.slice(0, 6).join(' | ')}`);
 }
 const txt = (page) => page.locator('#app').innerText();
+/* what is closed on a screen until it is asked for (a line that opens): open it, unless it is open already */
+const unfold = (p, name) => p.locator('details.fold', { has: p.locator('summary', { hasText: name }) }).first().evaluate((d) => { if (!d.open) d.querySelector('summary').click(); });
 
 const browser = await chromium.launch();
 try {
@@ -80,7 +82,7 @@ try {
   await pa.getByRole('button', { name: /כניסה עם Google/ }).click();
   await pa.locator('.tabs').waitFor();
   ok(!/access_token/.test(pa.url()), 'the address is cleaned after returning from Google');
-  ok(/הרשאה מלאה/.test(await txt(pa)), 'the invited admin lands in the commanders\' system with full access');
+  ok((await pa.locator('.tabs .tab', { hasText: 'משתמשים' }).count()) === 1, 'the invited admin lands in the commanders\' system with full access: the tab of all the users is there');
   ok(/להיכנס פעם אחת לחשבון/.test(await txt(pa)), 'an admin without details is nudged to the account page');
 
   /* an account that signed in before and never finished: the account page registers it by itself and goes on to the campus */
@@ -238,7 +240,7 @@ try {
   await last.getByRole('button', { name: 'לדחות' }).click();
   await pa.locator('dialog textarea').fill('המחזור מלא. נשמח לראות אותך במחזור הבא.');
   await pa.locator('dialog').getByRole('button', { name: 'לדחות' }).click();
-  await pa.getByText('בקשות שטופלו').waitFor();
+  await unfold(pa, 'בקשות שטופלו');
   ok(/לא אושרה/.test(await txt(pa)) && /המחזור מלא/.test(await txt(pa)), 'requests: a rejected request stays in the handled list with its reason');
   ok((await pa.locator('.tab[href="#requests"] .n').count()) === 0, 'requests: the counter clears');
 
@@ -310,9 +312,9 @@ try {
   await pa.reload();                                             // the screens reuse what was read in the last 4 seconds, and the trainees above may have taken less than that
   await pa.locator('.tiles').waitFor();
   const t0 = await txt(pa);
-  ok(/חניכים במחזור/.test(t0) && /נוכחים היום/.test(t0), 'today: tiles are shown');
-  ok(/ניסיון לסמן נוכחות מחוץ לאזור הבסיס/.test(t0), 'today: an attempt from outside the area is flagged');
-  ok(/מבחן תרגול שעוד לא עבר/.test(t0) && /בלי מפקד\/ת אישי\/ת/.test(t0) && /אין אישור לבדיקת מיקום/.test(t0), 'today: exam, commander and consent insights appear');
+  ok(/חניכים במחזור/.test(t0) && /נוכחים היום/.test(t0), 'today: how many came, out of how many');
+  ok(/ניסו לסמן נוכחות מחוץ לאזור הבסיס/.test(t0), 'today: an attempt from outside the area is flagged');
+  ok(/ניסו מבחן תרגול ועוד לא עברו/.test(t0) && /בלי מפקד\/ת/.test(t0) && /בלי אישור לבדיקת מיקום/.test(t0), 'today: exam, commander and consent are among the reasons that need a look');
   ok(/לפי מפקד\/ת אישי\/ת/.test(t0), 'today: the breakdown by commander is shown to an admin');
   await shot(pa, 'desk-02-today', true);
 
@@ -377,7 +379,8 @@ try {
 
   await pa.goto(WEB + '/apollo-system/staff/#team');
   await pa.getByRole('heading', { name: 'סגל המחזור' }).waitFor();
-  ok(/רון אברהם/.test(await txt(pa)) && /3 חניכים מוצמדים/.test(await txt(pa)), 'team: staff who signed in are listed with their trainees');
+  const ron = await pa.locator('.u-row', { hasText: 'רון אברהם' }).innerText();
+  ok(/מפקד\/ת אישי\/ת/.test(ron) && /3 חניכים/.test(ron), 'team: staff who signed in are listed with their trainees', ron.replace(/\s+/g, ' '));
   await shot(pa, 'desk-07-team', true);
   await pa.goto(WEB + '/apollo-system/staff/#settings');
   await pa.getByRole('heading', { name: 'טופס הבקשה לקורס' }).waitFor();
@@ -399,6 +402,13 @@ try {
   await pa.locator('.u-row').first().waitFor();
   ok((await pa.locator('.u-row').count()) === 11, 'users: everyone who signed in is listed');
   ok((await pa.locator('.u-row', { hasText: '(אני)' }).locator('.u-acts').count()) === 0, 'users: no actions on yourself');
+  { /* what is done rarely waits behind one word at the end of the row */
+    const one = pa.locator('.u-row', { hasText: 'מזרחי' }), more = one.getByRole('button', { name: /^עוד פעולות/ }), shut = await one.locator('.u-acts').isVisible();
+    await more.click();
+    ok(!shut && (await more.getAttribute('aria-expanded')) === 'true' && (await one.locator('.u-acts').getByRole('button', { name: 'לחסום' }).isVisible()), 'users: blocking and full access open under the row');
+    await more.click();
+    ok(!(await one.locator('.u-acts').isVisible()), 'users: and the same word closes them');
+  }
   await shot(pa, 'desk-09-users', true);
 
   /* ============ 7. a personal commander, on a phone ============ */
@@ -536,6 +546,7 @@ try {
   await pa.locator('.req', { hasText: 'רוני גולן' }).getByRole('button', { name: 'לאשר כמפקד/ת' }).click();
   await pa.locator('dialog').getByRole('button', { name: 'לצרף לסגל' }).click();
   await pa.locator('.req', { hasText: 'רוני גולן' }).waitFor({ state: 'detached' });
+  await unfold(pa, 'בקשות שטופלו');
   ok(/צורף\/ה לסגל, מפקד\/ת אישי\/ת/.test(await txt(pa)), 'admin: approves a commander; the handled list says the person joined the staff');
   await pa.locator('.req', { hasText: 'גיל רמון' }).getByRole('button', { name: 'לאשר כמרצה' }).click();
   await pa.locator('dialog').getByRole('button', { name: 'לצרף לסגל' }).click();
@@ -875,15 +886,17 @@ try {
   /* those who came in without a commander: one line on "today", and one list where each is given one */
   const attention = async (days) => {
     await rpc(S.admin, 'admin_save_cohort', { p_id: cohort, p: { starts_on: days == null ? '' : il(days) } });
-    await pnr.goto(WEB + '/maslul/' + B12 + 'today'); await pnr.reload(); await pnr.locator('.stf .ins .row').first().waitFor();
-    const more = pnr.getByRole('button', { name: /להציג את כל/ }); if (await more.count()) await more.click();
-    return pnr.locator('.stf .ins').innerText();
+    await pnr.goto(WEB + '/maslul/' + B12 + 'today'); await pnr.reload(); await pnr.locator('.stf .ins summary').first().waitFor();
+    return (await pnr.locator('.stf .ins summary').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
   };
   const first = await attention(2), later = await attention(null);
-  ok(/5 חניכים עוד בלי מפקד\/ת/.test(later) && !/בלי מפקד\/ת אישי\/ת/.test(later), 'today: a class without commanders is said in one line, not once for each trainee', later.slice(0, 300));
-  ok(!/עוד אין לימוד/.test(first) && /עוד אין לימוד/.test(later), 'today: in the first week of a course nobody is behind yet', first.slice(0, 300));
+  ok(later.includes('בלי מפקד/ת 5'), 'today: a class without commanders is said in one line, not once for each trainee', later.join(' | '));
+  ok(!/עוד לא התחילו/.test(first.join()) && /עוד לא התחילו/.test(later.join()), 'today: in the first week of a course nobody is behind yet', first.join(' | '));
   ok((await pnr.locator('.stf .to-set').count()) === 0, 'today: what is still to be set is shown only to an admin, who can set it');
-  await pnr.locator('.stf .ins .row', { hasText: 'עוד בלי מפקד/ת' }).click();
+  const why = pnr.locator('.stf .ins .fold', { hasText: 'בלי מפקד/ת' }).first();
+  await why.locator('summary').click();
+  ok((await why.locator('.rsn a[href*="#/sys/staff/t/"]').count()) === 5, 'today: under a reason stand the names, and each name leads to its card', await why.innerText());
+  await why.getByRole('link', { name: 'לבחור מפקד/ת לכל אחד' }).click();
   await pnr.locator('.stf .as-row').first().waitFor();
   await fits(pnr, 'new trainees without a commander, 1280');
   const alone = await pnr.locator('.stf .as-row').count();
