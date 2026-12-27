@@ -28,6 +28,8 @@
     5i. the words of a film on a phone: large, under it, in two lines at most, and only when they are its own
      6. the practice exam of a chapter: from 70, the result kept, how every topic went, the round on what was missed,
         "מבחן תרגול" and "תוצאה", never "ציון"
+    6b. the big practice exams of a digital course, one for every part and one for all of it: their questions, their rows on the page of the
+        course, a try that is left in the middle and gone on with, another try with other questions, what was missed, the last of them all
      7. the daily practice of the campus: before any topic, with questions waiting, done for today, five more on request
     7b. its film: the photograph and the outlines of every day, the light that goes out in the evening, a day that was missed, the
         weekend, the tenth day and what comes after it; the film of a day is played, passed by a press, and seen once
@@ -506,10 +508,11 @@ if (on('4', 'the home of a course')) {
   const J = JSON.stringify;
   const v = await open('/maslul/#/course/apollo', { store: { 'etz7-state:solo': partway() } });
   const p = v.page;
-  const st = await p.locator('.chs button').evaluateAll((a) => a.map((e) => ({ id: e.getAttribute('data-ch'), on: e.classList.contains('on'), cur: e.getAttribute('aria-current'), b: e.querySelector('b').textContent, s: e.querySelector('small').textContent.replace(/\u00a0/g, ' '), gap: e.parentNode.classList.contains('gap'), ring: (e.querySelector('.p') || { getAttribute: () => '' }).getAttribute('stroke-dasharray'), pc: (e.querySelector('.pw-p') || { textContent: '' }).textContent, full: e.querySelector('.pw').classList.contains('full') })));
+  const rows = await p.locator('.chs button').evaluateAll((a) => a.map((e) => ({ id: e.getAttribute('data-ch'), on: e.classList.contains('on'), cur: e.getAttribute('aria-current'), b: e.querySelector('b').textContent, s: e.querySelector('small').textContent.replace(/\u00a0/g, ' '), gap: e.parentNode.classList.contains('gap'), ring: (e.querySelector('.p') || { getAttribute: () => '' }).getAttribute('stroke-dasharray'), pc: (e.querySelector('.pw-p') || { textContent: '' }).textContent, full: e.querySelector('.pw').classList.contains('full') }))), st = rows.filter((s) => s.id);
   const allIds = C.parts.flatMap((P) => P.ids), by = (id) => C.chapters.find((c) => c.id === id);
   check('the wheel: every chapter of the course, part after part, in order, each a window with its name', J(st.map((s) => s.id)) === J(allIds) && st.every((s) => norm(s.b) === norm(by(s.id).short)), J(st.map((s) => [s.id, s.b])));
   check('a gap on the wheel where a new part of the course begins', J(st.filter((s) => s.gap).map((s) => s.id)) === J(C.parts.slice(1).map((P) => P.ids[0])));
+  check('and the big practice exams between them: each after the last chapter of its part, and the one on the whole course last, after a gap', J(rows.map((s) => s.id || s.b)) === J(C.parts.flatMap((P) => [...P.ids, 'מבחן ' + P.n.split(' · ')[0]]).concat('מבחן על כל הקורס')) && J(rows.filter((s) => !s.id && s.gap).map((s) => s.b)) === J(['מבחן על כל הקורס']), J(rows.map((s) => s.id || s.b)));
   const rec = JSON.parse(partway()), far2 = farOf(rec, [ch2]);
   check('chapter 1 done, its ring closed; chapter 2 on its way: its percent in its window and on its ring, and the time that is left', st[0].s === 'פרק 1, הושלם' && st[0].full && !st[0].pc && /^פרק 2, נשאר[וה] /.test(st[1].s) && says(st[1].s, far2.left) && st[1].pc === far2.pc && Math.abs(parseFloat(st[1].ring) - 100 * far2.f) < 0.2, J([st.slice(0, 2), far2]));
   check('the chapters ahead: how long each one is, and no zeros', st.slice(2).every((s) => /^פרק \d+, \D*\d*\D*$/.test(s.s) && says(s.s.replace(/^פרק \d+, /, ''), farOf({}, [by(s.id)]).all) && !s.ring && !s.pc), J(st.slice(2).map((s) => s.s)));
@@ -548,7 +551,7 @@ if (on('4', 'the home of a course')) {
   }
   /* a double click on another window: it opens, although the wheel turns under the pointer before the second half of the click */
   await p.waitForTimeout(300);
-  const other = await p.evaluate((id) => { const all = [...document.querySelectorAll('.chs button')], b = all[all.findIndex((x) => x.dataset.ch === id) - 2], r = b.querySelector('.pw').getBoundingClientRect(); return { ch: b.dataset.ch, x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, to);
+  const other = await p.evaluate((id) => { const all = [...document.querySelectorAll('.chs button')], b = all[all.findIndex((x) => x.dataset.ch === id) + 2], r = b.querySelector('.pw').getBoundingClientRect(); return { ch: b.dataset.ch, x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, to);
   await p.mouse.click(other.x, other.y); await p.waitForTimeout(220);
   const under = await p.evaluate(([x, y]) => { const b = document.elementFromPoint(x, y).closest('.chs button'); return b && b.dataset.ch; }, [other.x, other.y]);
   await p.mouse.down({ clickCount: 2 }); await p.mouse.up({ clickCount: 2 });
@@ -2038,7 +2041,9 @@ if (on('6', 'the practice exam')) {
     const size = g.viewportSize(), wide = await consIn(g, n, [[1342, 780], [1295, 600], [844, 390], [820, 1106]]);
     check('the last exam: on a computer and a tablet, dark and light, no window is cut, covers another one or stands on words, and in the light mode all of them stand inside the great window', !wide.wrong.length && wide.all['light 1342x780'].eye !== null, J(wide.wrong.length ? wide.wrong : wide.all));
     await g.setViewportSize(size); await consOf(g);
-    check('the last exam: its button leads to "my progress"', await href(g, '.done-s .btn') === '#/me' && norm(await text(g, '.done-s .btn')) === 'להתקדמות שלי', await href(g, '.done-s .btn'));
+    const bigs = [...C.parts, C].filter((x) => x.exam), too = await g.locator('.done-s .acts .lnk').evaluateAll((a) => a.map((e) => [e.getAttribute('href'), e.textContent]));
+    check('the last exam: its button leads to "my progress", and beside it is the way to the big exams, which are still ahead', await href(g, '.done-s .btn') === '#/me' && norm(await text(g, '.done-s .btn')) === 'להתקדמות שלי'
+      && bigs.length > 1 && said.includes('מחכים לך גם ' + bigs.length + ' מבחני תרגול מסכמים, על כמה פרקים יחד.') && too.some(([u, t]) => u === '#/course/apollo' && norm(t) === 'למבחנים המסכמים'), J([await href(g, '.done-s .btn'), too, said]));
     const way = await toStarsOf(g);
     check('on the way there: every window goes into the star of its chapter, over the same sky, which nothing darkens', flew(way, n), J(way));
     check('and nothing of them is left behind it', await noneLeft(g, '#/me', n));
@@ -2073,6 +2078,198 @@ if (on('6', 'the practice exam')) {
   await op.waitForSelector('#pfoot [data-act="next"]', { timeout: 10000 }).catch(() => {});
   check('an exam that could not be loaded says so, and the next try opens it', /המבחן לא נטען/.test(lost) && /לנסות שוב/.test(lost) && norm(await text(op, '#ask h1')) === 'מבחן התרגול של הפרק', lost);
   await off.ctx.close();
+}
+
+/* ---------- 6b. the big practice exams of a digital course (bigExam() in maslul/app.js). Which questions they ask: tools/big_exams.py ---------- */
+if (on('6b', 'the big practice exams of a digital course')) {
+  const J = JSON.stringify, all = [], said = [], words = (t) => noGrade(String(t).replace(/חציונ|חציון/g, '')),      /* a median ("חציון") is no grade ("ציון") */
+    fileOf = async (f) => JSON.parse(await readFile(join(ROOT, f), 'utf8'));
+  for (const e of CATALOG.filter((x) => x.status === 'live')) {
+    const O = await fileOf('maslul/data/' + e.id + '.json'), c = { id: e.id, e, O, ch: (id) => O.chapters.find((x) => x.id === id) };
+    c.xs = O.parts.map((P) => ({ ...P.exam, P, chs: P.ids })).concat({ ...O.exam, chs: O.chapters.map((x) => x.id) }).filter((x) => x.id);
+    for (const x of c.xs) {
+      const D = await fileOf('maslul/data/' + e.id + '-big/' + x.id + '.json'), n = x.chs.map((id) => c.ch(id).num), a = n[0], z = n[n.length - 1];
+      Object.assign(x, { D, qs: Object.values(D.lists).flat().concat(D.joint), key: e.id + '/' + x.id, u: '#/course/' + e.id + '/exam/' + x.id, part: x.P ? x.P.n.split(' · ')[0] : '', on: !x.P ? 'כל ' + n.length + ' הפרקים' : a === z ? 'פרק ' + a : 'פרקים ' + a + (z - a > 1 ? ' עד ' : ' ו-') + z });
+      x.row = 'מבחן ' + (x.part || 'על כל הקורס');
+    }
+    if (c.xs.length) all.push(c);
+  }
+  check('there are digital courses with big practice exams', all.length > 0, J(all.map((c) => c.id)));
+  for (const c of all) {
+    const bad = [], step = ([ch, L, n]) => { const l = ((c.ch(ch) || {}).lessons || []).find((y) => y.id === L); return !!l && n >= 1 && n <= l.steps; };
+    for (const x of c.xs) {
+      const D = x.D, no = (what) => bad.push(x.id + ': ' + what);
+      if (D.id !== x.id || !(D.each > 0) || D.each * x.chs.length + D.join !== x.n || !(x.min >= x.n && x.min <= 2 * x.n)) no('the count of its questions and minutes');
+      if (new Set(x.qs.map((q) => q.id)).size !== x.qs.length) no('a question twice');
+      if (J(Object.keys(D.lists)) !== J(x.chs)) no('its chapters');
+      for (const [ch, l] of Object.entries(D.lists)) if (l.length < 2 * D.each || !l.every((q) => q.at.length === 1 && q.at[0][0] === ch && step(q.at[0]))) no('the questions of ' + ch);
+      if (D.joint.length < D.join || !D.joint.every((q) => new Set(q.at.map((s) => s[0])).size > 1 && q.at.every((s) => x.chs.includes(s[0]) && step(s)))) no('the questions that join chapters');
+      for (const q of x.qs) if (q.type !== 'mcq' || !(q.options.length > 2) || !q.options[q.ok] || !q.explain || !words(J(q)) || /נושא \d|בפרק הזה|(?<![א-ת])(?:[וכש]{0,2}[בה]ספר|מ?ספר הקורס)(?![א-ת])/.test(J([q.q, q.options, q.why, q.explain]))) no(q.id);
+    }
+    check('its exams: as many questions as they say, from each of their chapters and joining them, enough for another try, each with its answer, why, and the steps that teach it, in words that need no chapter beside them', !bad.length, c.id + ' ' + bad.slice(0, 6).join(' | '));
+  }
+  /* a learner who passed some chapters, and read others without their exam */
+  const store = (c, passed, read = [], more = {}) => ({ 'etz7-state:solo': J({ v: 1, started: ago(9), course: c.id, cur: {}, topic: [...passed, ...read].pop(), cards: {}, evidence: [], days: {}, sims: [], prefs: {}, saved: ago(0.1), ...more,
+    topics: Object.fromEntries([...passed, ...read].map((id) => [id, { lessons: Object.fromEntries(c.ch(id).lessons.map((l) => [l.id, { done: ago(3), test: { pass: true, score: 5, of: 5 } }])), ...(passed.includes(id) ? { test: { pass: true, score: 17, of: 20 } } : {}) }])) }) });
+  const past = (x, m = {}) => ({ [x.key]: { pass: true, score: x.n, of: x.n, best: 90, at: ago(1), miss: [], n: 1, ...m } });
+  const see = async (p, sel) => { const t = norm(await text(p, sel)); said.push(t); return t; };
+  const rows = async (p) => (await windowsOf(p, '.chs button')).map((w) => ({ ...w, b: norm(w.b), s: norm(w.s) }));
+  /* the wheel is turned to the exam, which is then the chosen one: its row, and the words beside it */
+  const turnTo = async (p, x) => {
+    const k = (await rows(p)).findIndex((w) => w.b === x.row), b = p.locator('.chs button').nth(k);
+    if (!/(^| )on( |$)/.test(await b.getAttribute('class') || '')) await b.click();
+    await p.waitForFunction(() => /מבחן תרגול מסכם/.test(document.querySelector('#lead').textContent), null, { timeout: 4000 }).catch(() => {}); await p.waitForTimeout(250);
+    return { ...(await rows(p))[k], on: await p.locator('.chs .on').evaluate((e) => [...document.querySelectorAll('.chs button')].indexOf(e)) === k, say: await see(p, '#lead'), btn: norm(await text(p, '#lead .btn')), u: await href(p, '#lead .btn') };
+  };
+  const begins = (p) => p.waitForSelector('#pfoot [data-act="next"]', { timeout: 10000 }).catch(() => {});
+  const back = async (p) => { await p.click('.ptop a.back'); await p.waitForSelector('.chs .on', { timeout: 5000 }).catch(() => {}); };
+  /* answers from question `from` on, until `stop` of them have an answer (that one is still on the screen); how(q, i): 'right' or 'wrong'; look: after the answer */
+  const sit = async (p, qs, how, { from = 0, stop = 0, look } = {}) => {
+    const got = [], last = +(/מתוך (\d+)/.exec(await text(p, '.ptop .left')) || [0, 0])[1];
+    for (let i = from; i < (stop || last); i++) {
+      const t = norm(await text(p, '.q-t')), q = qs.find((y) => norm(y.q) === t), a = await answer(p, qs, q ? how(q, i) : 'wrong');
+      if (!a.found) { console.log('        no such question: ' + t); break; }
+      got.push(q); if (look) await look(q, i); if (!stop || i < stop - 1) await next(p);
+    }
+    if (!stop) await p.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
+    return got;
+  };
+  const hrefOf = (s) => '#/lesson/' + s[0] + '/' + s[1] + '/s' + s[2], stepsOf = (qs, c) => { const n = (s) => c.O.chapters.indexOf(c.ch(s[0])) * 1e4 + c.ch(s[0]).lessons.findIndex((l) => l.id === s[1]) * 100 + s[2], got = {};
+    qs.forEach((q) => { got[hrefOf(q.at[0])] = q.at[0]; }); return Object.values(got).sort((a, b) => n(a) - n(b)).map((s) => [hrefOf(s), norm(s[3])]); };
+
+  /* the whole way through one: of a part with a few chapters, and with questions that join them where a course has such */
+  const parts = all.flatMap((c) => c.xs.filter((x) => x.P && x.chs.length > 1).map((x) => ({ c, x }))), { c, x } = parts.find((w) => w.x.D.join) || parts[0], c1 = c.ch(x.chs[0]), rest = x.chs.slice(1), D = x.D;
+  {
+    const mine = [...new Set(x.qs.filter((q) => q.at[0][0] === c1.id).flatMap((q) => q.r))], far = NOW.getTime() + 6 * DAY;      /* half of the review questions of the first chapter are in the practice already, and wait for next week */
+    const v = await open('/maslul/#/course/' + c.id, { store: store(c, [c1.id], [], { cards: Object.fromEntries(mine.filter((_, i) => i % 2).map((id) => [id, { S: 9, D: 5, last: NOW.getTime() - 3 * DAY, due: far, reps: 2, lapses: 0, g: 3, topic: c1.id }])) }) }), p = v.page;
+    const kept = async () => ((await record(p)).exams || {})[x.key];
+    const r0 = await turnTo(p, x);
+    check('its row on the page of the course: an empty window and which chapters it is about; beside it how many questions, how long, from 70, and which practice exams are better passed before', r0.on && r0.s === x.on && !r0.ring && r0.say.includes(x.n + ' שאלות על ' + x.on + ' יחד') && says(r0.say, x.min) && /עוברים מ-70/.test(r0.say) && r0.say.includes('עברת 1 מתוך ' + x.chs.length) && r0.btn === 'למבחן' && r0.u === x.u, J(r0));
+    if (SHOTS) await p.screenshot({ path: join(SHOTS, 'big-exam-row.png') });
+    await p.locator('.chs .on').click(); await went(p, x.u); await begins(p);
+    const o = await see(p, '#ask');
+    check('a press on its window opens it: "מבחן תרגול מסכם", the questions, the time, from 70, what an answer shows, and that it can be left in the middle', new URL(p.url()).hash === x.u && norm(await text(p, '#ask h1')) === 'מבחן תרגול מסכם' && o.includes(x.n + ' שאלות על ' + x.on) && says(o, x.min) && /עוברים מ-70/.test(o) && /אחרי כל תשובה רואים מה נכון ולמה/.test(o) && /אפשר לצאת באמצע ולהמשיך אחר כך/.test(o), o);
+    check('a focused screen, with the way back to its course; nothing of an earlier try', await href(p, '.ptop a.back') === '#/course/' + c.id && (await text(p, '.ptop')).includes('מבחן תרגול, ' + x.part) && !(await p.locator('.tabbar, #bar').count()) && !(await p.locator('#pfoot [data-act="anew"], #ask .fold').count()) && norm(await text(p, '#pfoot .btn')) === 'להתחיל', await text(p, '.ptop'));
+    check('its name stands on the tab of the browser', (await p.title()).includes('מבחן תרגול, ' + x.part) && (await p.title()).includes(c.O.name), await p.title());
+    await next(p);
+    check('a line for every question, and where one is', await p.locator('.ptop .steps i').count() === x.n && norm(await text(p, '.ptop .left')) === '1 מתוך ' + x.n, await text(p, '.ptop .left'));
+    /* the first try: the first question wrong, the first one that joins chapters wrong, and of the others every second one */
+    let one = null, join2 = null; const bad = new Set(), plan = (q, i) => { const no = i % 2 === 0 || q.at.length > 1 && !join2; if (no) bad.add(q.id); return no ? 'wrong' : 'right'; };
+    const look = async (q) => { if (!bad.has(q.id) || (q.at.length > 1 ? join2 : one)) return; const w = { q, t: norm(await text(p, '#ask .fb-way')), l: await p.locator('#ask .fb-way a').evaluateAll((a) => a.map((e) => [e.getAttribute('href'), e.textContent])) }; if (q.at.length > 1) join2 = w; else one = w; };
+    const got = await sit(p, x.qs, plan, { stop: 5, look }), mid = await kept();
+    check('a wrong answer leads to the step that explains it', one && one.l.length === 1 && one.l[0][0] === hrefOf(one.q.at[0]) && one.t === 'לצעד שמסביר את זה', J(one && [one.t, one.l]));
+    check('every answer is kept at once: which questions this try asks, and how it went so far', mid && !mid.at && mid.mid.k === 0 && mid.mid.q.length === x.n && J(mid.mid.q.slice(0, 5)) === J(got.map((q) => q.id)) && J(mid.mid.a) === J(got.map((q) => +!bad.has(q.id))), J(mid));
+    await back(p);
+    const r1 = await turnTo(p, x);
+    check('left in the middle: the way back leads to its row, its ring is as full as the try, and the button goes on with it', new URL(p.url()).hash === '#/course/' + c.id && r1.on && r1.s === x.on + ', באמצע' && Math.abs(r1.ring - 500 / x.n) < 0.2 && r1.say.includes('ענית על 5 מתוך ' + x.n + ' שאלות') && says(r1.say.split('נשאר')[1], (x.n - 5) * x.min / x.n) && r1.btn === 'להמשיך במבחן' && r1.u === x.u, J(r1));
+    await p.reload(); await p.waitForSelector('.chs .on', { timeout: 10000 }).catch(() => {});
+    await p.goto(BASE + '/maslul/' + x.u); await begins(p);
+    check('opened again: it says how far the try is, and goes on or begins again', (await see(p, '#ask')).includes('ענית על 5 מתוך ' + x.n + ' שאלות') && norm(await text(p, '#pfoot .btn')) === 'להמשיך' && norm(await text(p, '#pfoot [data-act="anew"]')) === 'להתחיל מחדש', await text(p, '#ask'));
+    await p.click('#pfoot [data-act="anew"]');
+    const other = norm(await text(p, '.q-t'));
+    check('"להתחיל מחדש" is another exam, and the try that is open is not lost before the first answer of the new one', norm(await text(p, '.ptop .left')) === '1 מתוך ' + x.n && !x.qs.some((q) => norm(q.q) === other && mid.mid.q.includes(q.id)) && J(await kept()) === J(mid), other);
+    await back(p); await turnTo(p, x); await p.click('#lead .btn'); await begins(p); await next(p);
+    check('it goes on after the last answer, with the lines of what was answered', norm(await text(p, '.ptop .left')) === '6 מתוך ' + x.n && await p.locator('.ptop .steps i.d').count() === 5, await text(p, '.ptop .left'));
+    got.push(...await sit(p, x.qs, plan, { from: 5, look }));
+    const missed = got.filter((q) => bad.has(q.id)), right = x.n - missed.length, d = await see(p, '.done-s');
+    check('the same questions as before it was left, each once: as many from every chapter, and those that join chapters', J(got.map((q) => q.id)) === J(mid.mid.q) && new Set(mid.mid.q).size === x.n && got.filter((q) => q.at.length > 1).length === D.join && x.chs.every((id) => got.filter((q) => q.at.length < 2 && q.at[0][0] === id).length === D.each), J(mid.mid.q));
+    if (D.join) check('a question that joins chapters, answered wrong, leads to each of the steps that explain it, by their names', join2 && J(join2.l.map((l) => l[0])) === J(join2.q.at.map(hrefOf)) && join2.q.at.every((s, i) => norm(join2.l[i][1]) === norm(s[3])) && join2.t.startsWith('הצעדים שמסבירים את זה: '), J(join2 && [join2.t, join2.l]));
+    check('under 70: "עוד לא הפעם", the result, how many are needed, and that it is for practice only', norm(await text(p, '.done-s h1')) === 'עוד לא הפעם' && d.includes(right + ' מתוך ' + x.n + ' תשובות נכונות') && d.includes('עוברים מ-' + Math.ceil(x.n * 0.695)) && d.includes(NOTE), d);
+    const tl = await p.locator('.done-s .tally li').evaluateAll((a) => a.map((e) => [e.querySelector('span').textContent, e.querySelectorAll('.mk i').length, e.querySelectorAll('.mk i.d').length]));
+    const want = x.chs.map((id) => [c.ch(id).short, got.filter((q) => q.at.length < 2 && q.at[0][0] === id)]).concat(D.join ? [['שאלות שמחברות בין פרקים', got.filter((q) => q.at.length > 1)]] : []).map(([n, l]) => [n, l.length, l.filter((q) => !bad.has(q.id)).length]);
+    check('the result chapter by chapter, and of the questions that join them: a mark for each, full for a right one', J(tl) === J(want), J([tl, want]));
+    const steps = stepsOf(missed, c), list = await p.locator('.done-s .fold[open] .sts a').evaluateAll((a) => a.map((e) => [e.getAttribute('href'), e.textContent]));
+    check('what to strengthen: the step of every question that was missed, once, chapter by chapter, and the first of them on the button; or another try', J(list.map(([h, n]) => [h, norm(n)])) === J(steps) && await href(p, '.done-s .btn') === steps[0][0] && norm(await text(p, '.done-s .btn')) === 'לצעד הראשון ברשימה' && await href(p, '.done-s .acts a.lnk') === x.u && norm(await text(p, '.done-s .acts a.lnk')) === 'לנסות שוב', J([list, steps]));
+    if (SHOTS) await p.screenshot({ path: join(SHOTS, 'big-exam-end.png') });
+    const was = p.viewportSize(), room = [];
+    for (const [width, height] of [[1295, 600], [360, 640]]) { await p.setViewportSize({ width, height }); await p.waitForTimeout(250); room.push(await p.evaluate(() => { const b = document.querySelector('.done-s .acts .btn').getBoundingClientRect(), t = document.querySelector('.ptop-t'); return [Math.round(innerHeight - b.bottom), t.scrollWidth - t.clientWidth, document.documentElement.scrollWidth - innerWidth]; })); }
+    check('in a low window and on a small phone the result is seen whole, with its button, and nothing is cut', room.every(([y, cut, side]) => y >= 0 && cut <= 0 && side <= 0), J(room));
+    await p.setViewportSize(was);
+    const rc = await record(p), e1 = rc.exams[x.key], due = missed.filter((q) => q.at[0][0] === c1.id).flatMap((q) => q.r), none = missed.filter((q) => q.at[0][0] !== c1.id).flatMap((q) => q.r);
+    check('the record: the result, the best one, what was missed, one try behind and none open', e1.pass === false && e1.score === right && e1.of === x.n && e1.best === Math.round(100 * right / x.n) && J(e1.miss) === J(missed.map((q) => q.id)) && e1.n === 1 && !e1.mid, J(e1));
+    check('what was missed comes back tomorrow in the daily practice, also what waited for later, and of a chapter that was not learnt nothing comes', due.length > 1 && due.every((id) => rc.cards[id] && rc.cards[id].due <= NOW.getTime() + DAY) && none.length > 0 && none.every((id) => !rc.cards[id]) && Object.entries(rc.cards).every(([id, k]) => due.includes(id) || k.due === far) && /יחזור מחר גם בתרגול היומי/.test(d), J([due, none]));
+
+    await back(p);
+    const r2 = await turnTo(p, x), best = Math.round(100 * right / x.n);
+    check('its row after it: the best result, from what one passes, and another try; it is not called passed', r2.s === x.on && !r2.ring && r2.say.includes('התוצאה הטובה שלך: ' + best + '. עוברים מ-70') && !/עברת/.test(r2.say) && r2.btn === 'למבחן שוב', J(r2));
+    await p.click('#lead .btn'); await begins(p);
+    const f = p.locator('#ask .fold');
+    check('before another try: what was missed the last time, closed until one wants it', await f.count() === 1 && !(await f.getAttribute('open')) && norm(await f.locator('summary').textContent()) === 'מה התפספס בפעם הקודמת' + (steps.length === 1 ? 'צעד אחד' : steps.length + ' צעדים') && J(await f.locator('.sts a').evaluateAll((a) => a.map((e) => e.getAttribute('href')))) === J(steps.map((s) => s[0])), norm(await f.first().textContent().catch(() => '')));
+    await next(p); const [q2] = await sit(p, x.qs, () => 'right', { stop: 1 }), e2 = await kept();
+    check('the second try: its first question was not in the first one, and the result of the first stays until it ends', !mid.mid.q.includes(q2.id) && e2.mid.k === 1 && e2.score === right && e2.n === 1, J([q2.id, e2.mid && e2.mid.k, e2.score]));
+    await back(p); await turnTo(p, x); await p.click('#lead .btn'); await begins(p); await p.click('#pfoot [data-act="anew"]');
+    const got3 = await sit(p, x.qs, () => 'right'), e3 = await kept(), d3 = await see(p, '.done-s'), nx = c.ch(rest[0]);
+    const twice = got3.filter((q) => mid.mid.q.includes(q.id) || e2.mid.q.includes(q.id));
+    check('begun again, it is another exam once more: no question of the first two tries, unless all those of its list were asked', got3.length === x.n && twice.every((q) => q.at.length > 1 ? D.joint.length < 3 * D.join : D.lists[q.at[0][0]].length < 3 * D.each), J(twice.map((q) => q.id)));
+    check('70 and up: "עברת את מבחן התרגול המסכם", the result, and the way to the first chapter that is still ahead, or to the course', norm(await text(p, '.done-s h1')) === 'עברת את מבחן התרגול המסכם' && d3.includes(x.n + ' מתוך ' + x.n) && d3.includes(NOTE) && norm(await text(p, '.done-s .btn')) === 'לפרק ' + nx.num && await href(p, '.done-s .btn') === '#/lesson/' + nx.id + '/open' && await href(p, '.done-s .acts a.lnk') === '#/course/' + c.id && !(await p.locator('.done-s .fold').count()), d3);
+    check('and it is kept: passed, the best result, nothing missed, three tries behind', e3.pass === true && e3.best === 100 && !e3.miss.length && e3.n === 3 && !e3.mid, J(e3));
+    await back(p);
+    const r3 = await turnTo(p, x);
+    check('its row now: a full ring, "עברת", the result', r3.s === x.on + ', עברת' && r3.ring === 100 && r3.say.includes('עברת. התוצאה הטובה שלך: 100.') && r3.btn === 'למבחן שוב', J(r3));
+    await p.goto(BASE + '/maslul/#/me'); await p.waitForSelector('.mp-f', { timeout: 8000 }).catch(() => {});
+    check('"ההתקדמות שלי": its best result is a part of the average', (await p.locator('.mp-f').first().innerText()).replace(/\s+/g, ' ').includes('ממוצע במבחנים ' + Math.round((85 + 100) / 2)), await text(p, '.mp-f'));
+    check('a big exam: no errors', v.errors.length === 0, v.errors.join(' | '));
+    await v.ctx.close();
+  }
+  {                                              /* the last chapter of a part was passed: its exam waits, after the exam of the chapter and after the round on what was missed */
+    const end = c.ch(rest[rest.length - 1]), pk = await fileOf('hub/packs/' + c.id + '/' + end.id + '.json'), pool = pk.test.filter((q) => q.type === 'mcq' || q.type === 'num'), before = x.chs.slice(0, -1);
+    const tells = async (p) => { const t = await see(p, '.done-s'), l = await p.locator('.done-s a').evaluateAll((a) => a.map((e) => [e.getAttribute('href'), e.textContent])); return t.includes('עברת את כל הפרקים של ' + x.part + '. מחכה לך גם מבחן על כולם יחד.') && l.some(([h, n]) => h === x.u && norm(n) === 'למבחן של ' + x.part) || t + ' ' + J(l); };
+    const v = await open('/maslul/#/exam/' + end.id, { store: store(c, before, [end.id]) }), p = v.page;
+    await begins(p); await next(p); await sit(p, pool, () => 'right');
+    const a = await tells(p); check('the last chapter of its part was passed: the end of the exam of that chapter says so, and leads to the exam of the part', a === true, String(a));
+    await v.ctx.close();
+    const st = JSON.parse(store(c, x.chs)['etz7-state:solo']); st.topics[end.id].miss = [pool[0].id];
+    const g = await open('/maslul/#/exam/' + end.id + '/gaps', { store: { 'etz7-state:solo': J(st) } });
+    await g.page.waitForSelector('#ask .q-t', { timeout: 10000 }).catch(() => {}); await sit(g.page, quizPool(pk).concat(pool), () => 'right');
+    const b = await tells(g.page); check('and the end of the round on what was missed too', b === true, String(b));
+    await g.ctx.close();
+    const h = await open('/maslul/#/exam/' + end.id + '/gaps', { store: { 'etz7-state:solo': J({ ...st, exams: past(x) }) } });
+    await h.page.waitForSelector('#ask .q-t', { timeout: 10000 }).catch(() => {}); await sit(h.page, quizPool(pk).concat(pool), () => 'right');
+    check('once the exam of the part was passed, nothing asks for it', !/מחכה לך גם מבחן/.test(await see(h.page, '.done-s')) && !(await h.page.locator('.done-s a[href="' + x.u + '"]').count()), await text(h.page, '.done-s'));
+    await h.ctx.close();
+  }
+  for (const k of all.filter((k) => !k.e.building && k.e.sky).slice(0, 1)) {       /* a course whose chapters are all behind, with its big exams, one after another, until the last one */
+    const ids = k.O.chapters.map((x) => x.id), n = k.xs.length, last = [...k.xs].sort((a, b) => a.n - b.n)[0], first = k.xs[0], but = Object.assign({}, ...k.xs.filter((y) => y !== last).map((y) => past(y)));
+    const h = await open('/maslul/', { store: store(k, ids) }), q = h.page, w = await see(q, '#main');
+    check('the home of a course whose chapters are all done: how many big exams are left, and the way to them', w.includes('סיימת את הקורס') && w.includes(n === 1 ? 'נשאר מבחן תרגול מסכם אחד' : 'נשארו ' + n + ' מבחני תרגול מסכמים') && await q.locator('#main a[href="#/course/' + k.id + '"]', { hasText: 'למבחנים המסכמים' }).count() === 1, w);
+    await q.locator('#main a', { hasText: 'למבחנים המסכמים' }).click(); await q.waitForSelector('.chs .on', { timeout: 5000 }).catch(() => {});
+    check('there the wheel stands at the first one that is left', norm(await text(q, '.chs .on b')) === first.row && await href(q, '#lead .btn') === first.u && !/כדאי לעבור קודם/.test(await see(q, '#lead')), await text(q, '#lead'));
+    await h.ctx.close();
+    const v = await open('/maslul/' + last.u, { store: store(k, ids, [], { exams: but }) }), p = v.page;
+    await begins(p); await next(p); await sit(p, last.qs, () => 'right');
+    const d = await see(p, '.done-s'), sky = await rimOf(p);
+    check('the last of them: the whole course is done, in its constellation, with the result, and the way to "my progress"', norm(await text(p, '.done-s h1')) === 'עברת את כל מבחני התרגול' && d.includes(last.n + ' מתוך ' + last.n) && d.includes(k.e.sky.n) && d.includes(NOTE) && sky.length === ids.length && sky.every((s) => s.f === 100) && await href(p, '.done-s .btn') === '#/me' && !/מחכ/.test(d), d);
+    check('and its photograph went into the window of the last chapter', (await lidOf(p, '#bg')).fits, J(await lidOf(p, '#bg')));
+    const size = p.viewportSize(), cons = await consIn(p, ids.length, [[1295, 600], [390, 664], [360, 640]]);
+    check('in a low window and on a phone, dark and light, no window is cut, covers another one or stands on words', !cons.wrong.length, J(cons.wrong));
+    await p.setViewportSize(size); await p.goto(BASE + '/maslul/#/'); await p.waitForSelector('#main', { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(300);
+    check('and the home asks for no exam any more', !/מבחני תרגול מסכמים|מבחן תרגול מסכם/.test(await see(p, '#main')), await text(p, '#main'));
+    check('the end of all the exams: no errors', v.errors.length === 0 && h.errors.length === 0, v.errors.concat(h.errors).join(' | '));
+    await v.ctx.close();
+  }
+  {                                              /* the longest one on a small phone: its line of questions, and the first question */
+    const { k, y } = all.flatMap((k) => k.xs.map((y) => ({ k, y }))).sort((a, b) => b.y.n - a.y.n)[0], v = await open('/maslul/' + y.u, { store: store(k, [k.O.chapters[0].id]), width: 360, height: 640 }), p = v.page;
+    await begins(p); await next(p);
+    const line = await p.evaluate(() => { const a = [...document.querySelectorAll('.ptop .steps i')].map((e) => e.getBoundingClientRect()), q = document.querySelector('.q-t').getBoundingClientRect(); return { n: a.length, thin: Math.min(...a.map((b) => b.width)), out: a.filter((b) => b.left < 0 || b.right > innerWidth).length, q: q.left >= 0 && q.right <= innerWidth, cut: [...document.querySelectorAll('.ptop-t, .ptop .left')].filter((e) => e.scrollWidth > e.clientWidth).length }; });
+    check('on a small phone the line of the longest exam holds a mark for each question, its name is not cut, and nothing scrolls sideways', line.n === y.n && line.thin >= 3 && !line.out && line.q && !line.cut && await sideways(p) <= 0, J(line));
+    await v.ctx.close();
+  }
+  {                                              /* addresses: an exam that is not there, a trainee of the in-person course, a course that is locked or hidden */
+    const to = async (u, more) => { const v = await open('/maslul/' + u, more); await v.page.waitForTimeout(250); const at = new URL(v.page.url()).hash, e = v.errors.join(' | '); await v.ctx.close(); return at + (e ? ' ' + e : ''); };
+    const shut = { ...LEARNER, cz: { x: [c.id] } }, away = { ...LEARNER, cz: { x: [c.id], h: [c.id] } }, sys = all.find((k) => k.id === 'apollo'), home = '#/course/' + c.id;
+    check('an exam that the course does not have: the page of the course', await to(home + '/exam/p9', { store: store(c, [c1.id]) }) === home);
+    check('a course that is locked shows its own page, and one that is hidden is not there', await to(x.u, { note: shut }) === home && await to(x.u, { note: away }) === '#/', J([await to(x.u, { note: shut }), await to(x.u, { note: away })]));
+    if (sys) check('a trainee of the in-person course is led to the exam of that part in the system, and from the exam of the whole course to the course there', await to('#/course/apollo/exam/p1', { note: TRAINEE }) === '#/sys/exam/part/p1' && await to('#/course/apollo/exam/all', { note: TRAINEE }) === '#/sys/course', J([await to('#/course/apollo/exam/p1', { note: TRAINEE }), await to('#/course/apollo/exam/all', { note: TRAINEE })]));
+  }
+  {                                              /* the questions could not be loaded */
+    const v = await open('/maslul/', { store: store(c, [c1.id]) }), p = v.page;
+    await p.route(/-big\//, (r) => r.abort()); await p.evaluate((h) => { location.hash = h; }, x.u);
+    await p.waitForFunction(() => /לא נטען/.test(document.querySelector('#app').textContent), null, { timeout: 8000 }).catch(() => {});
+    const t = await see(p, '#app'); await p.unroute(/-big\//); await p.click('.player .btn').catch(() => {}); await begins(p);
+    check('a big exam that could not be loaded says so, and the next try opens it', /המבחן לא נטען/.test(t) && /לנסות שוב/.test(t) && norm(await text(p, '#ask h1')) === 'מבחן תרגול מסכם', t);
+    await v.ctx.close();
+  }
+  check('the words of the big exams: "מבחן תרגול", "תוצאה", never "ציון"', said.length > 10 && said.every(words), J(said.filter((t) => !words(t))));
 }
 
 /* ---------- 7. the daily practice of the campus ---------- */
@@ -2552,7 +2749,7 @@ if (on('9', 'on a phone')) {
   await f.ctx.close();
   const v = await open('/maslul/#/course/apollo', { width: 390, store: { 'etz7-state:solo': partway() } });
   const p = v.page;
-  const vs = await p.locator('.chs button').evaluateAll((a) => a.map((e) => e.getAttribute('data-ch')));
+  const vs = await p.locator('.chs button[data-ch]').evaluateAll((a) => a.map((e) => e.getAttribute('data-ch')));
   check('the wheel of the chapters lies at the foot: every chapter of the course, in order, the one the learner is in in the middle', JSON.stringify(vs) === JSON.stringify(C.parts.flatMap((P) => P.ids)) && await p.evaluate(() => { const b = document.querySelector('.chs').getBoundingClientRect(), o = document.querySelector('.chs .on').getBoundingClientRect(), t = document.querySelector('.tabbar').getBoundingClientRect(); return b.top > innerHeight * 0.45 && b.bottom <= t.top + 1 && Math.abs((o.left + o.right) / 2 - innerWidth / 2) < 6; }) && await p.getAttribute('.chs .on', 'data-ch') === ch2.id);
   check('the question of the chapter and its one button in sight, the topics behind one press', norm(await text(p, '#lead h1')) === norm(ch2.why) && await href(p, '#lead .btn') === lessonHash(ch2, ch2.lessons[2]) && await p.locator('.tps').isHidden() && await p.getAttribute('.inf', 'aria-expanded') === 'false');
   const inf = norm(await text(p, '.inf')), farP = farOf(partway(), [ch2]);

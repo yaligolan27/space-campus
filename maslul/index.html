@@ -109,7 +109,7 @@ window.CampusFirst = (function () {
   /* a topic: the line stands in the page itself, where its name will be, so it does not move when the rest comes (lesWait() in app.js) */
   page = !way && /^#\/(?:sys\/)?lesson\/\w+\/(\w+)/.exec(h); doc = page && page[1] !== 'open' && r.getAttribute('data-read') !== 'full';
   app.innerHTML = page ? '<div class="les' + (doc ? '"><div class="les-page doc">' : ' over"><div class="les-page photo">') + '<div class="les-roll"><div class="les-col"><section class="les-p pho soon"><div class="les-in">' + line + '</div></section></div></div></div></div>' :
-    (/^#\/(sys|lesson|exam|media|practice\/)/.test(h) ? '' : '<header class="bar" id="bar"><span class="brand">' + html('lgWord') + '</span>' + html('emblems').replace(/<img /g, '<img fetchpriority="low" ') + '</header>') + line;
+    (/^#\/(sys|lesson|exam|media|practice\/|course\/\w+\/exam\/)/.test(h) ? '' : '<header class="bar" id="bar"><span class="brand">' + html('lgWord') + '</span>' + html('emblems').replace(/<img /g, '<img fetchpriority="low" ') + '</header>') + line;
   app.querySelector('.on-way').style.setProperty('--w', 1300 - (way ? way.w + Date.now() - way.at : 0) + 'ms');
 })();
 </script>

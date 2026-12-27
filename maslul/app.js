@@ -378,6 +378,16 @@
       if (!Array.isArray(out.sims)) out.sims = [];
       early.sims.forEach(function (x) { if (out.sims.indexOf(x) < 0) out.sims.push(x); });
     }
+    /* the big exams (bigExam()): the last try of the two, a pass and the best result of either, the tries of both, and of two that are open in the
+       middle the later one. A record with only an open try has no result yet */
+    Object.keys(early.exams || {}).forEach(function (k) {
+      var x = out.exams[k], y = early.exams[k], t, m; if (!x || !y) { out.exams[k] = x || y; return; }
+      t = Object.assign({}, String(y.at || '') > String(x.at || '') ? y : x); t.n = Math.max(+x.n || 0, +y.n || 0);
+      if (t.at) { t.pass = !!(x.pass || y.pass); t.best = Math.max(bestOf(x), bestOf(y)); }
+      m = [x.mid, y.mid].filter(function (z) { return z && +z.k >= t.n; }).sort(function (p, q) { return (+q.t || 0) - (+p.t || 0); })[0];
+      if (m) t.mid = m; else delete t.mid;
+      out.exams[k] = t;
+    });
     return out;
   }
   var MEET = { p: null, m: null, out: null };
@@ -442,6 +452,7 @@
         Object.keys(t.lessons || {}).forEach(function (lid) { var d = (t.lessons[lid] || {}).done; if (typeof d === 'string' && d > at) at = d; });
         if (t.test && typeof t.test.at === 'string' && t.test.at > at) at = t.test.at;
       });
+      Object.keys(s.exams || {}).forEach(function (k) { var d = (s.exams[k] || {}).at; if (k.indexOf(e.id + '/') === 0 && typeof d === 'string' && d > at) at = d; });
       if (done || pass || started) { c[e.id] = { l: [done, of], ch: [pass, o.chapters.length], at: at && isFinite(Date.parse(at)) ? dayKey(at) : null }; any = true; }
     });
     if (!any && !last) return;
@@ -1278,6 +1289,7 @@
     var h = location.hash || '#/', m = /^#\/(?:sys\/)?(lesson|exam)\/([a-z]{2,3}\d\d)(?:\/(\w+))?/.exec(h), ch = m && chapter(m[2]), L, R, r, e;
     if (ch) { L = ch.lessons.filter(function (x) { return x.id === m[3]; })[0]; return L ? L.n : (m[1] === 'exam' ? 'מבחן תרגול, ' : m[3] === 'sum' ? 'סיכום, ' : m[3] === 'fast' ? 'מסלול מואץ, ' : 'פתיחה, ') + ch.short; }
     if (h === SP.home) return ''; if ((m = /^#\/course\/(\w+)$/.exec(h)) && COURSES[m[1]]) return COURSES[m[1]].name;
+    if ((m = bigs().filter(function (x) { return x.u === h; })[0])) return m.name + ', ' + C.name;
     R = places().concat(menuRows()); r = R[hereIn(R)]; e = document.querySelector('#main h1');
     return r && r.u !== SP.home && h !== setHref() + '/look' ? r.n : e ? e.textContent.trim() : '';
   }
@@ -1312,7 +1324,7 @@
         window.CampusNotice.start({ rpc: A.rpc, uid: meNow, off: function () { return A.noticeOff ? A.noticeOff() : Promise.resolve(); }, inApp: function () { return !!(A.embedded && A.embedded()); }, esc: esc, row: setRow, sw: setSwitch, hour: rvHour,
           next: function () { settingPut('r', rvHour()); nextPut(null, true); return sent(); }, settings: function () { FOLD_OPEN = 'תזכורת יומית'; location.hash = setHref(); },
           open: function (to) {                /* a notice was pressed while the campus is open: to the practice, and not out of questions in the middle */
-            var u = to === 'sys/practice' ? SYS.practice : DIG.practice, mid = /^#\/(sys\/)?(exam\/|practice\/(go|more|ch\/))/.test(location.hash) && !document.querySelector('[data-end]');
+            var u = to === 'sys/practice' ? SYS.practice : DIG.practice, mid = /^#\/(sys\/)?(course\/\w+\/exam\/|exam\/|practice\/(go|more|ch\/))/.test(location.hash) && !document.querySelector('[data-end]');
             if (mid || document.querySelector('[data-hold]')) return;
             if (location.hash === u) go(); else location.hash = u;      /* the same screen may stand here since yesterday */
           } });
@@ -1519,7 +1531,7 @@
       if (stageNow(s, ch) === 'open') return { h: ch.why || ch.short, p: 'פרק ' + ch.num + ', ' + ch.short + '. ' + sizeSay(s, ch) + '.', b: 'להמשיך', u: stageHref(ch, 'open') };
       return { h: n.L.n, p: n.f > 0 ? 'פרק ' + ch.num + ', עצרת באמצע הנושא. ' + leftText(n.left) + '.' : 'הנושא הבא בפרק ' + ch.num + ', ' + minText(n.left) + '.', b: 'להמשיך', u: lessonHref(ch, n.L) };
     }
-    if (courseDone(s) === C.chapters.length) return { h: SP.sys ? 'עברת את כל הפרקים' : C.cat.building ? 'סיימת את כל הפרקים שנפתחו' : 'סיימת את הקורס', p: (C.cat.building && !SP.sys ? 'פרקים נוספים בדרך. ' : '') + 'התרגול היומי שומר את החומר טרי.', b: 'לתרגול היומי', u: SP.practice, all: true };
+    if (courseDone(s) === C.chapters.length) return { h: SP.sys ? 'עברת את כל הפרקים' : C.cat.building ? 'סיימת את כל הפרקים שנפתחו' : 'סיימת את הקורס', p: (C.cat.building && !SP.sys ? 'פרקים נוספים בדרך. ' : SP.sys ? '' : bigsLeft()) + 'התרגול היומי שומר את החומר טרי.', b: 'לתרגול היומי', u: SP.practice, all: true };
     if (waitsExam(s, ch)) return { h: 'כל הנושאים שנפתחו הושלמו', p: 'מבחן התרגול של פרק ' + ch.num + ': ' + exsText(exsOf(sysId(ch.id))) + '. בינתיים התרגול היומי שומר את החומר טרי.', b: 'לתרגול היומי', u: SP.practice };
     return { h: 'סיכום ומבחן תרגול', p: 'הושלמו כל הנושאים של פרק ' + ch.num + '.', b: 'להמשיך', u: stageHref(ch, 'sum') };
   }
@@ -1792,7 +1804,7 @@
     function words(id) {
       if (!id && away(C)) { var y = step(s); y.pic = SYS_WALL; return y; }
       if (!id) return { h: 'עוד אין קורס פתוח', p: list.length ? 'לקורסים שכאן למטה אפשר לבקש גישה.' : 'כשתהיה לך גישה לקורס, הוא יופיע כאן.', b: 'יצירת קשר', u: '#/contact', pic: SYS_WALL };
-      return inCourse(COURSES[id], function () { var x = step(s); x.goal = goalText(s, C); x.pic = C.cat.wall; x.more = ['#/course/' + C.id, 'כל הפרקים']; return x; });
+      return inCourse(COURSES[id], function () { var x = step(s); x.goal = goalText(s, C); x.pic = C.cat.wall; x.more = ['#/course/' + C.id, x.all && bigsLeft() ? 'למבחנים המסכמים' : 'כל הפרקים']; return x; });
     }
     function tile(id, pic, name, sm, a) { return '<button type="button" class="crs" data-course="' + id + '" aria-pressed="' + (id === HOME) + '">' + porthole(pic, a.f, { p: a.p }) + '<b>' + esc(name) + '</b><small>' + esc(sm) + '</small></button>'; }
     function win(o) {
@@ -1906,7 +1918,8 @@
      One chapter at a time: the question it answers, its topics, and one button that goes on from where the learner stopped.
      Beside it the wheel of the chapters, each a round window with its photograph and a ring of how far it is: standing at the
      side of a wide screen, lying at the foot of a phone (wheel). The one in the middle is the chosen one, and its photograph
-     opens and fills the screen. Chapters in preparation are grey; in the system every part of the course ends with its exam. */
+     opens and fills the screen. Chapters in preparation are grey. A part of the course ends with its exam: the one of the system
+     (partExam()), or a big exam of the campus (bigExam()), where the last window is the exam of the whole course. */
   /* The whole course as one line: every chapter is a part of it, as long as the time it takes, and it fills as the course is learned.
      Over it how much is behind, in percent, and the time that is still ahead. on: the chapter that is chosen, whose part stands out */
   function courseLine(s, on) {
@@ -1916,25 +1929,28 @@
     }).join('') + '</div></div>';
   }
   function course() {
-    var s = state(), pr = practice(s), key = (SP.sys ? 'sys:' : '') + C.id, cur = nowStep(s).ch, any = anyStarted(s), rows = [], soon = false, px = null, first = true;
+    var s = state(), pr = practice(s), key = (SP.sys ? 'sys:' : '') + C.id, cur = nowStep(s).ch, any = anyStarted(s), rows = [], soon = false, px = null, first = true, big = bigs();
     C.parts.forEach(function (P, i) {
       stations(P).forEach(function (c, k) { rows.push({ c: c, id: c.id || 'soon' + c.num, top: !k && i > 0, name: P.n }); soon = soon || c.soon; });
       if (SP.sys) rows.push({ part: i, id: 'part' + i, name: P.n });
+      big.forEach(function (x) { if (x.P === P) rows.push({ big: x, id: 'exam-' + x.id, name: P.n }); });
     });
+    big.forEach(function (x) { if (!x.P) rows.push({ big: x, id: 'exam-' + x.id, top: true, name: C.name }); });
     function find(id) { for (var i = 0; i < rows.length; i++) if (rows[i].id === id) return i; return -1; }
     function chsOf(P) { var n = P.ids.map(chapter).filter(Boolean).map(function (c) { return c.num; }), a = n[0], z = n[n.length - 1]; return a === z ? 'פרק ' + a : 'פרקים ' + a + (z - a > 1 ? ' עד ' : ' ו-') + z; }
     function partPassed(i) { return !!(ls('campus:' + SYS_COURSE + '-p' + (i + 1) + ':exam') || {}).passed; }
     VIEW.at = VIEW.at || {};
-    var at = Math.max(0, find(VIEW.back || VIEW.at[key] || cur.id)); VIEW.back = null;
+    var ahead = !SP.sys && courseDone(s) === C.chapters.length && partsLeft()[0], at = Math.max(0, find(VIEW.back || VIEW.at[key] || (ahead ? 'exam-' + ahead.id : cur.id))); VIEW.back = null;      /* all its chapters are behind: the wheel opens on the first big exam that is left */
     function row(r, i) {
-      var c = r.c, a = c && !c.soon ? howFar(s, [c]) : null, ok = !c && partPassed(r.part), f = a ? a.f : ok ? 1 : 0, name = c ? c.short : 'מבחן ' + r.name.split(' · ')[0];
-      var say = !c ? chsOf(C.parts[r.part]) + (ok ? ', עברת' : '') : 'פרק ' + c.num + ', ' + (c.soon ? 'בהכנה' : farSay(a));
-      return '<li' + (r.top ? ' class="gap"' : '') + '><button type="button" data-i="' + i + '"' + (c && c.soon ? ' class="soon"' : '') + (c && c.id ? ' data-ch="' + c.id + '"' : '') + '>' +
+      var c = r.c, b = r.big, e = b && bigRec(s, b), m = b && bigMid(e), a = c && !c.soon ? howFar(s, [c]) : null, ok = b ? e.pass : !c && partPassed(r.part), f = a ? a.f : ok ? 1 : m ? m.a.length / m.q.length : 0, name = c ? c.short : 'מבחן ' + (b && !b.P ? 'על כל הקורס' : r.name.split(' · ')[0]);
+      var say = !c ? (b ? b.on : chsOf(C.parts[r.part])) + (ok ? ', עברת' : m ? ', באמצע' : '') : 'פרק ' + c.num + ', ' + (c.soon ? 'בהכנה' : farSay(a));
+      return '<li' + (r.top ? ' class="gap"' : '') + '><button type="button" data-i="' + i + '"' + (c && c.soon ? ' class="soon"' : '') + (c && c.id ? ' data-ch="' + c.id + '"' : b ? ' data-exam="' + b.id + '"' : '') + '>' +
         porthole(c ? c.win || C.cat.win : '', f, c ? { off: c.soon, p: a && a.p } : { ic: 'trophy' }) + '<span class="t"><b>' + held(esc(name)) + '</b><small>' + esc(say) + '</small></span>' + (c ? '<span class="k" aria-hidden="true">' + c.num + '</span>' : '') + '</button></li>';
     }
     function topic(u, n, sm, done, here, redo) { return '<li><a href="' + u + '"' + (here ? ' class="here"' : redo ? ' class="redo"' : '') + '><span class="m">' + (done && !redo ? ic('check') : '<i></i>') + '</span><span class="t">' + held(esc(n)) + '</span><small>' + esc(sm) + '</small></a></li>'; }
     function words(r) {
       if (r.part != null) return partWords(r);
+      if (r.big) return bigWords(r.big);
       var c = r.c, nm = '<p class="nm">' + esc('פרק ' + c.num) + '</p><h1>' + held(esc(c.why || c.short)) + '</h1>';
       if (c.soon) return nm + '<p>הפרק בהכנה, ונפתח כאן כשהוא מוכן.</p>';
       var p = progress(s, c), a = howFar(s, [c]), now = stageNow(s, c), mine = any && c.id === cur.id, q = quick(s), to = q && c.lessons.filter(function (L) { return !fastGone(s, c, L); })[0], last = minText(c.test);
@@ -1959,6 +1975,12 @@
       [].forEach.call(lead.querySelectorAll('[data-way]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-way') === w)); });      /* at once; the list under it comes after it */
       swap(lead, function () { var on = lead.contains(document.activeElement); lead.innerHTML = words(rows[at]); if (on) lead.querySelector('[data-way="' + w + '"]').focus({ preventScroll: true }); });
     }
+    /* a big exam of the campus: open also before its chapters, for whoever comes to see how much they know */
+    function bigWords(x) {
+      var e = bigRec(s, x), m = bigMid(e), of = x.chs.length, ok = x.chs.filter(function (c) { return progress(s, c).passed; }).length;
+      return '<p class="nm">' + esc(x.P ? x.P.n.replace(' · ', ', ') : 'כל הקורס') + '</p><h1>מבחן תרגול מסכם</h1><p>' + esc(m ? bigAt(x, m) : e.at ? (e.pass ? 'עברת. ' : '') + 'התוצאה הטובה שלך: ' + bestOf(e) + '.' + (e.pass ? '' : ' עוברים מ-70.') : bigSay(x) + '.') + '</p>' +
+        (e.at || m || ok === of ? '' : '<p>' + esc('כדאי לעבור קודם את מבחני התרגול של הפרקים. עברת ' + ok + ' מתוך ' + of + '.') + '</p>') + '<div class="acts"><a class="btn" href="' + x.u + '">' + (m ? 'להמשיך במבחן' : e.at ? 'למבחן שוב' : 'למבחן') + '</a></div>';
+    }
     /* [Apollo adaptation] the exam of a part: open once the practice exams of all its chapters were passed */
     function partWords(r) {
       var P = C.parts[r.part], h = '<p class="nm">' + esc(P.n.replace(' · ', ', ')) + '</p>', x = px && (px[r.part] || {}).x;
@@ -1978,7 +2000,7 @@
       items.forEach(function (b, k) { b.classList.toggle('on', k === at); if (k === at) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
       [].forEach.call(APP.querySelectorAll('.cl-l i'), function (i) { i.classList.toggle('on', i.getAttribute('data-of') === rows[at].id); });
     }
-    function behind() { if (!lead.isConnected) return; var r = rows[at]; photo(r.c && r.c.pic || (r.c || SP.sys) && (SP.sys ? SYS_WALL : C.cat.wall), 'wide', first ? door().b : items[at].querySelector('.pw')); first = false; }
+    function behind() { if (!lead.isConnected) return; var r = rows[at]; photo(r.c && r.c.pic || (SP.sys ? SYS_WALL : C.cat.wall), 'wide', first ? door().b : items[at].querySelector('.pw')); first = false; }
     function choose(i) {
       if (i === at) return;
       at = i; VIEW.at[key] = rows[i].id; mark();
@@ -2173,18 +2195,19 @@
     c.textContent = say;
     if (n) { c.setAttribute('role', 'progressbar'); c.setAttribute('aria-label', 'ההתקדמות'); c.setAttribute('aria-valuemin', 0); c.setAttribute('aria-valuemax', n); c.setAttribute('aria-valuenow', at); c.setAttribute('aria-valuetext', say); }
     else ['role', 'aria-label', 'aria-valuemin', 'aria-valuemax', 'aria-valuenow', 'aria-valuetext'].forEach(function (a) { c.removeAttribute(a); });
-    for (i = 0; i < n; i++) h += '<i class="' + (i < at ? 'd' : i === at ? 'c' : '') + '"></i>'; l.innerHTML = h;
+    for (i = 0; i < n; i++) h += '<i class="' + (i < at ? 'd' : i === at ? 'c' : '') + '"></i>'; l.innerHTML = h; l.classList.toggle('many', n > 20);
     if (n) runGrows(at / n);
   }
   function tripHtml(x) { return '<div class="trip" aria-hidden="true">' + (x || '') + '</div>'; }      /* the room beside the words: who stands in it, or what is seen of the launcher */
 
   /* ---------- a run of questions, one at a time: an exam or the daily practice ----------
      Under the answers comes what was right and why, and the button goes on to the next one. o, beside the frame:
-     {list the questions, open [the words before the first one], kick(q, i) a quiet line above a question, answered(Q, i), last the
+     {list the questions, open [the words before the first one, start: the word on their button, when it is not "להתחיל", anew: the words of a second one, which calls again()], asked [{ok}
+     the first of them were answered before, so it goes on after them], kick(q, i) a quiet line above a question, answered(Q, i, minutes until this question), last the
      word on the last button, after(Q, i) html under what is said about an answer, done(minutes, asked), tap: a press on an answer checks it at once, and after a right one the next
      question comes by itself, until the hand touches the screen (the practice; an exam, whose result is kept, waits for its button)} */
   function player(o) {
-    var i = o.open ? -1 : 0, n = o.list.length, Q = null, asked = [], t0 = Date.now(), mins = 0, auto = null, ask, foot;
+    var i = o.open ? -1 : 0, n = o.list.length, Q = null, asked = (o.asked || []).slice(), t0 = Date.now(), mins = 0, auto = null, ask, foot;
     focus(o, '<div class="ask" id="ask"></div><div class="pfoot" id="pfoot"></div>');
     ask = document.getElementById('ask'); foot = document.getElementById('pfoot');
     var leave = LEAVE;
@@ -2193,7 +2216,7 @@
     function draw() {
       var q = o.list[i], k = q && o.kick ? o.kick(q, i) : '', tap = q && o.tap && q.type === 'mcq';
       if (!q) {                                  /* before the first question */
-        ask.innerHTML = o.open; foot.innerHTML = '<button type="button" class="btn" data-act="next">להתחיל</button>';
+        ask.innerHTML = o.open; foot.innerHTML = '<button type="button" class="btn" data-act="next">' + esc(o.start || 'להתחיל') + '</button>' + (o.anew ? '<button type="button" class="lnk" data-act="anew">' + esc(o.anew) + '</button>' : '');
         fits(); windowFoot(); heading(); return;
       }
       Q = asked[i] = Question(q);
@@ -2206,7 +2229,7 @@
       window.scrollTo(0, 0); fits(); windowFoot(); heading();
     }
     function check(reveal) {
-      Q.revealed = reveal; Q.check(reveal); if (o.answered) o.answered(Q, i);
+      Q.revealed = reveal; Q.check(reveal); if (o.answered) o.answered(Q, i, mins);
       far(n, i + 1, (i + 1) + ' מתוך ' + n);
       ask.insertAdjacentHTML('beforeend', feedback(Q.ok, Q.why(), reveal) + (o.after ? o.after(Q, i) : ''));
       foot.innerHTML = '<button type="button" class="btn" data-act="next">' + esc(i === n - 1 ? o.last : 'לשאלה הבאה') + '</button>';
@@ -2217,13 +2240,13 @@
     function next() {
       stop();
       if (i >= 0) mins += Math.min((Date.now() - t0) / 60000, 4);
-      t0 = Date.now(); i++;
+      t0 = Date.now(); i = i < 0 ? asked.length : i + 1;
       if (i < n) { draw(); return; }
       LEAVE(); LEAVE = null; o.done(mins, asked);
     }
     foot.onclick = function (e) {
       var b = e.target.closest('[data-act]'), a = b && !b.disabled && b.getAttribute('data-act');
-      if (a === 'next') next(); else if (a) check(a === 'reveal');
+      if (a === 'next') next(); else if (a === 'anew') o.again(); else if (a) check(a === 'reveal');
     };
     function onKey(e) {                          /* Enter: on an answer, choose it; else check the answer, or go on */
       if (e.key !== 'Enter' || e.target.closest('textarea, a, .lnk')) return;
@@ -3143,7 +3166,7 @@
      After it: how every topic went, one mark for a question, and a round on what was missed (#/exam/<chapter>/gaps). What was
      missed stays in the record, topics[<chapter>].miss = [ids of questions], until another question on the same step is answered
      right; its review questions come back tomorrow in the daily practice of the campus. */
-  function openWords(h, p, note) { return '<div class="done-s"><h1>' + esc(h) + '</h1><p>' + esc(p) + '</p><p class="note">' + esc(note) + '</p></div>'; }
+  function openWords(h, p, note, more) { return '<div class="done-s"><h1>' + esc(h) + '</h1><p>' + esc(p) + '</p><p class="note">' + esc(note) + '</p>' + (more || '') + '</div>'; }
   function learntAt(pk, sec) {                   /* where a question was learnt: {i: the topic, n: its step, name: of the step} */
     var r = null;
     (pk.lessons || []).some(function (L, i) {
@@ -3162,27 +3185,35 @@
   function tally(ch, pk, list, asked) {
     var by = ch.lessons.map(function () { return []; });
     list.forEach(function (q, i) { var p = learntAt(pk, q.sec); if (p && by[p.i]) by[p.i].push(!!(asked[i] && asked[i].ok)); });
-    return '<ul class="tally">' + ch.lessons.map(function (L, i) {
-      var ok = by[i].filter(Boolean).length;
-      return !by[i].length ? '' : '<li' + (ok === by[i].length ? ' class="all"' : '') + '><span>' + esc(L.n) + '</span><span class="mk" role="img" aria-label="' + ok + ' מתוך ' + by[i].length + '">' + by[i].map(function (x, j) { return j < ok ? '<i class="d"></i>' : '<i></i>'; }).join('') + '</span></li>';
+    return tallyOf(ch.lessons.map(function (L, i) { return { n: L.n, m: by[i] }; }));
+  }
+  function tallyOf(rows) {                       /* a row: {n: its name, m: was each of its questions right} */
+    var many = rows.some(function (r) { return r.m.length > 6; });
+    return '<ul class="tally' + (many ? ' many' : '') + '">' + rows.map(function (r) {
+      var ok = r.m.filter(Boolean).length, of = r.m.length;
+      return !of ? '' : '<li' + (ok === of ? ' class="all"' : '') + '><span>' + esc(r.n) + '</span><span class="mk" role="img" aria-label="' + ok + ' מתוך ' + of + '">' + r.m.map(function (x, j) { return j < ok ? '<i class="d"></i>' : '<i></i>'; }).join('') + '</span></li>';
     }).join('') + '</ul>';
   }
   /* does the exam of this chapter close its whole course? Only a course that is all here, and has a constellation of its own */
   function whole() { var f = C.cat.sky; return !C.cat.building && !!f && f.p.length === C.chapters.length; }
   function lastExam(s, ch) { return whole() && !progress(s, ch).proven && courseDone(s) === C.chapters.length - 1; }
-  /* the in-person system: the exams of parts of the course that were not passed yet, and is this one (apollo-pN) the last thing of the whole course? */
-  function partsLeft() { return !SP.sys ? [] : C.parts.map(function (p, i) { return { id: 'apollo-p' + (i + 1), w: p.w }; }).filter(function (p) { return !(ls('campus:' + p.id + ':exam') || {}).passed; }); }
+  /* the exams of the parts of the course (of the campus: also the one of the whole course) that were not passed yet, and is this one the last thing of the whole course? */
+  function partsLeft() {
+    var s = SP.sys ? null : state();
+    return s ? bigs().filter(function (x) { return !bigRec(s, x).pass; }) : C.parts.map(function (p, i) { return { id: 'apollo-p' + (i + 1), on: p.w }; }).filter(function (p) { return !(ls('campus:' + p.id + ':exam') || {}).passed; });
+  }
   function lastPart(id) { var l = partsLeft(); return whole() && courseDone(state()) === C.chapters.length && l.length === 1 && l[0].id === id; }
   /* The end of a whole course: every chapter is a star of its constellation, and now all of them are lit. The in-person system speaks of what was
      passed in it, for its course goes on by its schedule, and says which exams are still ahead. What may stand there is asked for while the
      questions are answered (allSoon()). x: rim (chaptersRim()), h (other words on top), note (how the last exam went), folds, or (a second way) */
   function allSoon() { if (!(navigator.connection || {}).saveData) afterPhoto(function () { [C.cat.sky.u].concat(C.chapters.map(function (c) { return c.win; })).forEach(function (u) { new Image().src = u; }); }); }
   function allDone(o, x) {
-    var left = partsLeft();
+    var left = partsLeft(), n = left.length, one = n === 1 && ('על ' + left[0].on).replace(/ /g, '\u00a0');
+    if (n && !SP.sys) VIEW.back = 'exam-' + left[0].id;
     ended(o, { rim: Object.assign(x.rim, { sky: C.cat.sky }), kind: 'big', h: x.h || (SP.sys ? 'עברת את כל הפרקים' : 'סיימת את הקורס'),
       p: [(SP.sys ? 'קורס ' : '') + C.name + ': ' + C.chapters.length + ' פרקים, ' + topicsText(C.chapters.reduce(function (n, c) { return n + c.lessons.length; }, 0)) + '.', 'כל פרק הוא כוכב בקבוצת הכוכבים ' + C.cat.sky.n + ', ועכשיו כולם דולקים.',
-        left.length > 1 ? 'נשארו ' + left.length + ' מבחני תרגול מסכמים.' : left.length ? 'נשאר מבחן תרגול מסכם אחד, ' + ('על ' + left[0].w).replace(/ /g, '\u00a0') + '.' : ''],
-      go: [SP.sys ? SYS_LINKS.me : '#/me', 'להתקדמות שלי'], or: x.or || (left.length ? [SYS.course, 'למסלול'] : [SP.home, SP.sys ? 'לבית' : 'לקורסים']), note: x.note + ' ' + noteText(), folds: x.folds });
+        !n ? '' : SP.sys ? (one ? 'נשאר מבחן תרגול מסכם אחד, ' + one : 'נשארו ' + n + ' מבחני תרגול מסכמים') + '.' : one ? 'מחכה לך גם מבחן תרגול מסכם אחד, ' + one + '.' : 'מחכים לך גם ' + n + ' מבחני תרגול מסכמים, על כמה פרקים יחד.'],
+      go: [SP.sys ? SYS_LINKS.me : '#/me', 'להתקדמות שלי'], or: x.or || (!n ? [SP.home, SP.sys ? 'לבית' : 'לקורסים'] : SP.sys ? [SYS.course, 'למסלול'] : one ? [left[0].u, 'למבחן המסכם'] : ['#/course/' + C.id, 'למבחנים המסכמים']), note: x.note + ' ' + noteText(), folds: x.folds });
   }
   function exam(cid) {
     var ch = chapter(cid), at = location.hash, o;
@@ -3228,13 +3259,13 @@
             if (!x) s.cards[c.id] = { due: due, topic: cid, seeded: Date.now() }; else if (missed && x.due > due) x.due = due;
           });
         });
-        var nx = C.chapters[C.chapters.indexOf(ch) + 1], on = pass && nx ? [chHref(state(), nx), 'לפרק הבא'] : null, home = [o.close, 'לחזור לפרק'];
+        var nx = C.chapters[C.chapters.indexOf(ch) + 1], on = pass && nx ? [chHref(state(), nx), 'לפרק הבא'] : null, home = [o.close, 'לחזור לפרק'], px = pass && !miss.length && bigNext(ch);
         VIEW = {};
         if (last) { allDone(o, { rim: chaptersRim(ch, was), note: 'מבחן התרגול האחרון: ' + right + ' מתוך ' + of + '.', or: miss.length && [at + '/gaps', 'להשלים את מה שהתפספס'] }); return; }
         ended(o, { rim: pass && chaptersRim(ch, was), kind: pass ? 'big' : 'again', h: pass ? 'עברת את מבחן התרגול' : 'עוד לא הפעם',
-          p: [right + ' מתוך ' + of + ' תשובות נכונות.' + (pass ? '' : ' עוברים מ-' + Math.ceil(of * 0.695) + '.'), back ? 'מה שהתפספס יחזור מחר גם בתרגול היומי.' : pass && !miss.length ? 'השאלות של הפרק ממשיכות בתרגול היומי.' : ''],
+          p: [right + ' מתוך ' + of + ' תשובות נכונות.' + (pass ? '' : ' עוברים מ-' + Math.ceil(of * 0.695) + '.'), back ? 'מה שהתפספס יחזור מחר גם בתרגול היומי.' : pass && !miss.length ? 'השאלות של הפרק ממשיכות בתרגול היומי.' : '', px ? px.say : ''],
           more: tally(ch, pk, o.list, asked),
-          go: miss.length ? [at + '/gaps', 'להשלים את מה שהתפספס'] : on || home, or: miss.length ? on || home : on ? home : [at, 'לנסות שוב'], note: noteText() });
+          go: miss.length ? [at + '/gaps', 'להשלים את מה שהתפספס'] : on || home, or: miss.length ? on || home : px ? px.go : on ? home : [at, 'לנסות שוב'], note: noteText() });
       };
       player(o);
     }).catch(function (e) { if (e && e.stack) console.error(e.stack); if (location.hash === at) failed(o, 'המבחן לא נטען'); }); }
@@ -3263,15 +3294,125 @@
       o.answered = function (Q, i) { if (Q.ok) change(function (s) { var t = topicOf(s, cid); t.miss = (t.miss || []).filter(function (id) { return id !== run[i].id; }); }); };
       o.done = function (mins) {
         change(function (s) { addMinutes(s, mins); });
-        var st = state(), still = (st.topics[cid] || {}).miss || [], left = still.length, ok = progress(st, ch).passed, nx = C.chapters[C.chapters.indexOf(ch) + 1], home = [o.close, 'לחזור לפרק'], shut = SP.sys && exsWaits(exsOf(sysId(cid)));      /* the staff decide on another try */
+        var st = state(), still = (st.topics[cid] || {}).miss || [], left = still.length, ok = progress(st, ch).passed, nx = C.chapters[C.chapters.indexOf(ch) + 1], home = [o.close, 'לחזור לפרק'], shut = SP.sys && exsWaits(exsOf(sysId(cid))), px = ok && !left && bigNext(ch);      /* the staff decide on another try */
         var got = {}, back = run.filter(function (r) { var k = r.p && still.indexOf(r.id) >= 0 ? r.p.key + '/' + r.p.n : ''; return k && !got[k] && (got[k] = true); });      /* a step that explains two of them is listed once */
         VIEW = {};
         ended(o, left ? { kind: 'again', h: left === 1 ? 'נשאר דבר אחד' : 'נשארו ' + left + ' דברים', p: [left === 1 ? 'זה הצעד שמסביר אותו, ואחריו אפשר לנסות שוב:' : 'אלה הצעדים שמסבירים אותם, ואחריהם אפשר לנסות שוב:'],
           more: '<ul class="tally">' + back.map(function (r) { return '<li><a class="link" href="' + esc(stageHref(ch, r.p.key, r.p.n)) + '">' + esc(r.p.name) + '</a></li>'; }).join('') + '</ul>', go: [at, 'לעוד סיבוב'], or: home }
-          : { rim: ok && chaptersRim(ch, 1), kind: 'done', h: 'הכול הושלם', p: ['מה שהתפספס במבחן כבר יושב.', SP.sys ? '' : 'מחר הוא יחזור בתרגול היומי, כדי שיישאר.'], go: ok || shut ? nx ? [chHref(st, nx), 'לפרק הבא'] : home : [SP.exam + cid, 'למבחן שוב'], or: (ok || shut) && !nx ? null : home });
+          : { rim: ok && chaptersRim(ch, 1), kind: 'done', h: 'הכול הושלם', p: ['מה שהתפספס במבחן כבר יושב.', SP.sys ? '' : 'מחר הוא יחזור בתרגול היומי, כדי שיישאר.', px ? px.say : ''], go: ok || shut ? nx ? [chHref(st, nx), 'לפרק הבא'] : home : [SP.exam + cid, 'למבחן שוב'], or: px ? px.go : (ok || shut) && !nx ? null : home });
       };
       player(o);
     }).catch(function (e) { if (e && e.stack) console.error(e.stack); if (location.hash === at) failed(o, 'השאלות לא נטענו'); });
+  }
+
+  /* ---------- the big practice exams of the campus (#/course/<course>/exam/<p1, p2..., all>) ----------
+     A digital course may have one at the end of each of its parts, and one for the whole course (the user, 2026-12-27: why are there none in the
+     digital courses?). Which ones, and how their questions are chosen: tools/big_exams.py, docs/practice-exams.md. They are practice, like the exam
+     of a chapter: open to whoever wants one, not counted in how much is left of the course (howFar()), and what was missed comes back in the daily
+     practice. Three things are different. The questions of all the chapters come in a mixed order, and no line says from which chapter one is, since
+     to see what it is about is a part of the answer. Another try is another exam: it takes the next questions of every list. And an exam is long, so
+     every answer is kept: it can be left in the middle, also for the step that explains what was missed, and gone on with later, on any device.
+     The record, exams['<course>/<exam>']: {pass, score, of, best (percent), at, miss: [the questions that were missed in the last try], n: how many
+     tries are behind, mid: {k: which try is open in the middle, q: [its questions], a: [1 or 0 for every answer so far], t}} */
+  function bigs() {                              /* those of the course that is open, in their order. on: what the exam is about, P: its part */
+    function one(x, P) {
+      return { id: x.id, n: x.n, min: x.min, P: P, name: P ? 'מבחן תרגול, ' + P.n.split(' · ')[0] : 'מבחן על כל הקורס', on: P ? P.w : 'כל ' + C.chapters.length + ' הפרקים',
+        chs: P ? P.ids.map(chapter).filter(Boolean) : C.chapters, key: C.id + '/' + x.id, u: '#/course/' + C.id + '/exam/' + x.id };
+    }
+    return SP.sys ? [] : C.parts.filter(function (P) { return P.exam; }).map(function (P) { return one(P.exam, P); }).concat(C.exam ? one(C.exam) : []);
+  }
+  function bigRec(s, x) { return (s.exams || {})[x.key] || {}; }
+  function bigMid(e) { var m = e.mid; return m && +m.k >= (+e.n || 0) && m.q && m.q.length && m.a ? m : null; }      /* the try that is open. One that was finished on another device meanwhile is not */
+  function bigSay(x) { return x.n + ' שאלות על ' + x.on + (x.chs.length > 1 ? ' יחד' : '') + ', בערך ' + minText(x.min) + '. עוברים מ-70'; }
+  function bigAt(x, m) {
+    var a = m.a.length, n = m.q.length;
+    return a >= n ? 'ענית על כל ' + n + ' השאלות.' : 'ענית על ' + (a === 1 ? 'שאלה אחת מתוך ' + n : a + ' מתוך ' + n + ' שאלות') + '. ' + leftText((n - a) * x.min / x.n) + '.';
+  }
+  function bigsLeft() { var n = partsLeft().length; return !n ? '' : n === 1 ? 'נשאר מבחן תרגול מסכם אחד. ' : 'נשארו ' + n + ' מבחני תרגול מסכמים. '; }
+  function bigNext(ch) {                         /* after a chapter was passed: the exam of its part, when all the chapters of the part were, and it was not */
+    var s = state(), x = SP.sys ? null : bigs().filter(function (b) { return b.P && b.chs.indexOf(ch) >= 0 && b.chs.length > 1 && !bigRec(s, b).pass && b.chs.every(function (c) { return progress(s, c).passed; }); })[0], n = x && x.P.n.split(' · ')[0];
+    return x ? { say: 'עברת את כל הפרקים של ' + n + '. מחכה לך גם מבחן על כולם יחד.', go: [x.u, 'למבחן של ' + n] } : null;
+  }
+  /* a try: `each` questions of every chapter, in rounds over the chapters, and between them the ones that join chapters, which come more and more
+     towards the end. The lists hold a few tries (tools/big_exams.py), and after them they begin again */
+  function bigDeal(d, k) {
+    function take(L, n) { return shuffled(n).map(function (i) { return L[(k * n + i) % L.length]; }); }
+    var by = Object.keys(d.lists).map(function (c) { return take(d.lists[c], d.each); }), J = d.join ? take(d.joint, d.join) : [], one = [], out = [], r;
+    for (r = 0; r < d.each; r++) shuffled(by.length).forEach(function (i) { one.push(by[i][r]); });
+    one.forEach(function (q, i) { out.push(q); while (J.length && d.join - J.length < Math.floor((i + 1) * d.join / one.length)) out.push(J.shift()); });
+    return out;
+  }
+  function stepLink(p, say) { return '<a class="link" href="' + esc(stageHref(chapter(p[0]), p[1], p[2])) + '">' + held(esc(say || p[3])) + '</a>'; }      /* p: a step, as in `at` of a question */
+  function bigSteps(list) {                      /* the main step of each of these questions, once, in the order of the course */
+    var got = {};
+    function n(p) { var c = chapter(p[0]); return C.chapters.indexOf(c) * 1e4 + c.lessons.map(function (L) { return L.id; }).indexOf(p[1]) * 100 + p[2]; }
+    return list.map(function (q) { return q.at[0]; }).filter(function (p) { var k = p.slice(0, 3).join('/'); return !got[k] && (got[k] = true); }).sort(function (a, b) { return n(a) - n(b); });
+  }
+  function bigFold(name, steps, open) {          /* a row for every chapter, with its steps */
+    var by = [];
+    steps.forEach(function (p) { var l = by[by.length - 1]; if (l && l[0][0] === p[0]) l.push(p); else by.push([p]); });
+    return !steps.length ? '' : fold(name, steps.length === 1 ? 'צעד אחד' : steps.length + ' צעדים', '<ul class="rows sts">' + by.map(function (l) {
+      var c = chapter(l[0][0]); return '<li><small>' + esc('פרק ' + c.num + ', ' + c.short) + '</small>' + l.map(function (p) { return stepLink(p); }).join('') + '</li>'; }).join('') + '</ul>', '', open);
+  }
+  function bigExam(id) {
+    var at = location.hash, x = bigs().filter(function (b) { return b.id === id; })[0], home = ['#/course/' + C.id, 'לקורס'], end = C.chapters[C.chapters.length - 1], o;
+    if (!x) { location.replace(home[0]); return; }
+    o = { close: home[0], title: x.name, pic: lastPart(id) ? end.pic : C.cat.wall, last: 'לתוצאה' };      /* the photograph behind the last one goes into the window of the last chapter */
+    VIEW.back = 'exam-' + id;
+    waiting(o); if (lastPart(id)) allSoon();
+    getJson('data/' + C.id + '-big/' + id + '.json').then(function (d) {
+      if (location.hash !== at) return;
+      var by = {};
+      Object.keys(d.lists).map(function (c) { return d.lists[c]; }).concat([d.joint]).forEach(function (L) { L.forEach(function (q) { by[q.id] = q; }); });
+      function known(ids) { return (ids || []).map(function (i) { return by[i]; }).filter(Boolean); }
+      o.after = function (Q) { var l = Q.q.at; return Q.ok ? '' : '<p class="fb-way">' + (l.length < 2 ? stepLink(l[0], 'לצעד שמסביר את זה') : 'הצעדים שמסבירים את זה: ' + l.map(function (p) { return stepLink(p); }).join(', ')) + '</p>'; };
+      o.again = function () { begin(true); };
+      begin();
+      /* the try that is open goes on. Another one (anew: "להתחיל מחדש", which opens at its first question) takes its place only with its own first
+         answer, so a press by mistake loses nothing */
+      function begin(anew) {
+        var e = bigRec(state(), x), m = bigMid(e), run = known(m && m.q), on = m && !anew && run.length === m.q.length, k = on ? +m.k : m ? +m.k + 1 : +e.n || 0, got = on ? m.a.slice(0, run.length) : [], told = 0, left;
+        if (!on) run = bigDeal(d, k);
+        left = run.length - got.length;
+        o.list = run; o.asked = got.map(function (v) { return { ok: !!v }; }); o.start = !on ? '' : left ? 'להמשיך' : 'לתוצאה'; o.anew = on && left ? 'להתחיל מחדש' : '';
+        o.open = anew ? '' : openWords('מבחן תרגול מסכם', on ? bigAt(x, m) : bigSay(x) + ', ואפשר לנסות שוב.', 'אחרי כל תשובה רואים מה נכון ולמה. אפשר לצאת באמצע ולהמשיך אחר כך.', on ? '' : bigFold('מה התפספס בפעם הקודמת', bigSteps(known(e.miss))));
+        o.answered = function (Q, i, mins) {
+          got.push(+Q.ok);
+          change(function (s) {
+            s.exams = s.exams || {}; var r = s.exams[x.key] = s.exams[x.key] || {};
+            r.n = Math.max(+r.n || 0, k); r.mid = { k: k, q: run.map(function (q) { return q.id; }), a: got, t: Date.now() };
+            if (mins - told >= 1) { addMinutes(s, mins - told); told = mins; }
+          });
+        };
+        o.done = function (mins, asked) { over(run, k, mins - told, asked); };
+        player(o);
+      }
+      function over(run, k, mins, asked) {
+        var miss = run.filter(function (q, i) { return !(asked[i] && asked[i].ok); }), of = run.length, right = of - miss.length, pct = Math.round(100 * right / of), pass = pct >= 70, all = pass && lastPart(id), back = false, s, on, l, list, J = { n: 'שאלות שמחברות בין פרקים', m: [] };
+        s = change(function (s) {
+          s.exams = s.exams || {}; var r = s.exams[x.key] = s.exams[x.key] || {}, due = Date.now() + DAY;
+          Object.assign(r, { pass: pass || !!r.pass, score: right, of: of, best: Math.max(pct, bestOf(r)), at: new Date().toISOString(), miss: miss.map(function (q) { return q.id; }), n: Math.max(+r.n || 0, k + 1) });
+          if (!bigMid(r)) delete r.mid;
+          addMinutes(s, mins); addEvidence(s, { topic: x.chs[0].id, kind: 'exam', text: 'מבחן תרגול מסכם: ' + C.name + ', ' + (x.P ? x.P.n.split(' · ')[0] : 'כל הקורס'), ok: pass });
+          miss.forEach(function (q) {
+            var c = chapter(q.at[0][0]), L = c.lessons.filter(function (L) { return L.id === q.at[0][1]; })[0], met = passedCh(s, c) || L && fastGone(s, c, L);
+            q.r.forEach(function (i) {
+              var y = s.cards[i]; if (!y && !met) return;      /* what was not learnt yet does not come to the practice */
+              back = true; if (!y) s.cards[i] = { due: due, topic: c.id, seeded: Date.now() }; else if (y.due > due) y.due = due;
+            });
+          });
+        });
+        l = (x.P ? x.chs.map(function (c) { return { n: c.short, of: [c.id], m: [] }; }) : C.parts.map(function (P) { return { n: P.n.replace(' · ', ', '), of: P.ids, m: [] }; }));      /* an exam of a part: its chapters. Of the whole course: its parts */
+        run.forEach(function (q, i) { (q.at.length > 1 ? J : l.filter(function (r) { return r.of.indexOf(q.at[0][0]) >= 0; })[0]).m.push(!!(asked[i] && asked[i].ok)); });
+        list = bigSteps(miss);
+        if (all) { allDone(o, { rim: chaptersRim(end, 1), h: 'עברת את כל מבחני התרגול', note: 'מבחן התרגול האחרון: ' + right + ' מתוך ' + of + '.', folds: bigFold('מה כדאי לחזק', list) }); return; }
+        on = C.chapters.filter(function (c) { return !progress(s, c).passed; })[0]; k = partsLeft()[0];
+        on = !pass ? [stageHref(chapter(list[0][0]), list[0][1], list[0][2]), 'לצעד הראשון ברשימה'] : on ? [chHref(s, on), 'לפרק ' + on.num] : k ? [k.u, k.P ? 'למבחן של ' + k.P.n.split(' · ')[0] : 'למבחן על כל הקורס'] : null;
+        ended(o, { kind: pass ? 'big' : 'again', h: pass ? 'עברת את מבחן התרגול המסכם' : 'עוד לא הפעם',
+          p: [right + ' מתוך ' + of + ' תשובות נכונות.' + (pass ? '' : ' עוברים מ-' + Math.ceil(of * 0.695) + '.'), back ? 'מה שהתפספס יחזור מחר גם בתרגול היומי.' : ''],
+          more: tallyOf(l.concat(J)), go: on || home, or: !pass ? [at, 'לנסות שוב'] : on ? home : null, note: noteText(), folds: bigFold('מה כדאי לחזק', list, !pass) });
+      }
+    }).catch(function (e) { if (e && e.stack) console.error(e.stack); if (location.hash === at) failed(o, 'המבחן לא נטען'); });
   }
 
   /* ---------- the practice exam of a part of the course (#/sys/exam/part/pN) ----------
@@ -5849,6 +5990,7 @@
         c.lessons.forEach(function (L) { var d = lessonRec(s, c.id, L.id).done || quick(s) && fast[L.id]; if (typeof d === 'string' && new Date(d) >= sun) m.wk++; });
         return x;
       });
+      bigs().forEach(function (b) { var e = bigRec(s, b); if (e.at) ex.push(bestOf(e)); });
       m.on = m.dn || m.part || m.full; m.exams = ex.length; m.avg = ex.length ? Math.round(ex.reduce(function (a, b) { return a + b; }) / ex.length) : null; m.mem = all[1] > 2 ? Math.round(100 * all[0] / all[1]) : null;
       return m;
     });
@@ -6227,9 +6369,10 @@
       if (!sys && away(ch)) { location.replace('#/sys' + h.slice(1)); return; }      /* [Apollo adaptation] learnt in its system: the same screen there */
       if (sys ? ch !== COURSES[SYS_COURSE] : !seen(ch) || locked(ch)) { location.replace(sys ? '#/sys/course' : seen(ch) ? '#/course/' + ch.id : '#/'); return; }   /* a chapter of no course here */
       use(ch);
-    } else if ((m = /^#\/course\/([a-z][a-z0-9]*)$/.exec(h))) {
-      if (away(COURSES[m[1]])) { location.replace('#/sys/course'); return; }         /* [Apollo adaptation] the map of the course, in its system */
+    } else if ((m = /^#\/course\/([a-z][a-z0-9]*)(?:\/exam\/(p\d|all))?$/.exec(h))) {
+      if (away(COURSES[m[1]])) { location.replace(m[2] && m[2] !== 'all' ? SYS.exam + 'part/' + m[2] : '#/sys/course'); return; }         /* [Apollo adaptation] the map of the course, and the exam of a part, in its system */
       if (!seen(COURSES[m[1]])) { location.replace('#/'); return; }
+      if (m[2] && locked(COURSES[m[1]])) { location.replace('#/course/' + m[1]); return; }
       if (locked(COURSES[m[1]])) shut = COURSES[m[1]]; else use(COURSES[m[1]]);
     }
     if (SP !== was || C !== wasC) VIEW = {};
@@ -6268,6 +6411,7 @@
     else if (h === '#/in-person') inPerson();
     else if (h === '#/courses') allCourses();
     else if (shut) lockedCourse(shut);
+    else if ((m = /^#\/course\/[a-z][a-z0-9]*\/exam\/(p\d|all)$/.exec(h))) bigExam(m[1]);
     else if (/^#\/course\/[a-z][a-z0-9]*$/.test(h)) course();
     else campus();
     if (!BG_ASKED) {                             /* a screen of rows, or one that fills its width (tables, all the courses): the picked background, and with none the plain ground */
