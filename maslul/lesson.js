@@ -626,41 +626,55 @@
       function left() { return holes.filter(function (n) { return !done[n.id]; }); }
       function nodes(el) {
         M.nodes.forEach(function (n) {
-          var b = el.querySelector('[data-node="' + n.id + '"]'), on = !!done[n.id], small = sheet || stacked();
-          b.style.left = (small ? n.mx : n.x) + '%'; b.style.top = (small ? n.my : n.y) + '%';
+          var b = el.querySelector('[data-node="' + n.id + '"]'), on = !!done[n.id];
           b.className = 'map-n' + (on ? '' : ' hole') + (now === n.id ? ' now' : '') + (on && String(n.num || '').length > 4 ? ' long' : '') + (on && String(n.unit || '').length > 7 ? ' roomy' : '');
           b.innerHTML = K.window(on ? n.pic || '' : '', 0, on ? (n.num ? { n: n.num, u: n.unit } : {}) : { n: '?' }) + '<b>' + (on ? esc(n.n) : '<span class="sr">עיגול ריק</span>') + '</b>';
         });
+        place(el);
+      }
+      function place(el) {                                       /* on a phone and on paper it is higher than wide, and a phone can be turned */
+        var small = sheet || stacked();
+        M.nodes.forEach(function (n) { var b = el.querySelector('[data-node="' + n.id + '"]'); b.style.left = (small ? n.mx : n.x) + '%'; b.style.top = (small ? n.my : n.y) + '%'; });
         lines(el);
       }
       function lines(el) {                                       /* from edge to edge, with the head of an arrow where it leads */
-        var box = el.querySelector('.map'), r = box.getBoundingClientRect(), svg = el.querySelector('svg'), h = '', full = [], ways;
+        var box = el.querySelector('.map'), r = box.getBoundingClientRect(), svg = el.querySelector('svg'), h = '', full = [], q = document.createRange(), ways, side = roll.getBoundingClientRect().left + roll.clientLeft - r.left, sides = sheet ? [0, r.width] : [side + 5, side + roll.clientWidth - 5];
         if (!r.width) return;
         svg.setAttribute('viewBox', '0 0 ' + r.width + ' ' + r.height);
         M.nodes.forEach(function (n) { var m = mid(el, n.id, r); full.push([m.x - m.r, m.y - m.r, m.x + m.r, m.y + m.r]); if (m.l) full.push([m.l.a, m.l.t, m.l.z, m.l.f]); });
         ways = M.links.map(function (l, j) {
-          var a = mid(el, l.a, r), b = mid(el, l.b, r), dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, s = edge(a, ux, uy, 5), e = edge(b, -ux, -uy, 9), x1 = a.x + ux * s, y1 = a.y + uy * s, x2 = b.x - ux * e, y2 = b.y - uy * e, on = done[l.a] && done[l.b], t = el.querySelector('[data-link="' + j + '"]');
+          var a = mid(el, l.a, r), b = mid(el, l.b, r), dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, s = edge(a, ux, uy, 5), e = edge(b, -ux, -uy, 9), x1 = a.x + ux * s, y1 = a.y + uy * s, x2 = b.x - ux * e, y2 = b.y - uy * e, on = done[l.a] && done[l.b], up = Math.abs(dy) > Math.abs(dx) && Math.abs(y2 - y1) < 76, t = el.querySelector('[data-link="' + j + '"]');
           h += '<g class="' + (on ? 'on' : '') + '"><path d="M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2 + '"/><path d="M' + (x2 - ux * 8 - uy * 5) + ' ' + (y2 - uy * 8 + ux * 5) + 'L' + x2 + ' ' + y2 + 'L' + (x2 - ux * 8 + uy * 5) + ' ' + (y2 - uy * 8 - ux * 5) + '"/></g>';
           t.classList.toggle('on', !!on);
-          return { t: t, x: x1, y: y1, dx: x2 - x1, dy: y2 - y1, up: Math.abs(dy) > Math.abs(dx) && Math.abs(y2 - y1) < 76 };
+          return { t: t, x: x1, y: y1, dx: x2 - x1, dy: y2 - y1, up: up, room: [] };
         });
         svg.innerHTML = h;
-        [false, true].forEach(function (up) { ways.forEach(function (w) { if (w.up === up) word(w, ways, full); }); });
+        [0, 1].forEach(function (i) {                            /* the room a name takes: beside a short way in one line or in two, and elsewhere in as many as it needs */
+          ways.forEach(function (w) { w.t.style.width = ''; w.t.classList.toggle('one', w.up && !i); w.t.classList.toggle('two', w.up && !!i); });
+          ways.forEach(function (w) { q.selectNodeContents(w.t); w.room.push(w.t.offsetWidth ? [Math.ceil(q.getBoundingClientRect().width + 17) / 2, w.t.offsetHeight / 2] : [0, 0]); });      /* its words and no more: a box whose words broke stays as wide as it may be */
+        });
+        [false, true].forEach(function (up) { ways.forEach(function (w) { if (w.up === up) word(w, ways, full, sides); }); });
+        ways.concat(ways).forEach(function (w) { word(w, ways, full, sides); });      /* once more, now that each knows where the others stand */
       }
       /* The name of a link stands on its line, and a short way up or down has no room on it, so there the name stands beside it.
-         Of the places it could take, it takes the one that covers the least of the circles, the names, the other lines and words. */
-      function word(w, ways, full) {
-        var W = w.t.offsetWidth / 2, H = w.t.offsetHeight / 2, best = null, on, by;
-        if (!W) return;
-        on = [.5, .42, .58, .34, .66].map(function (k) { return [w.x + w.dx * k, w.y + w.dy * k]; });
-        by = [-1, 1, -1, 1].map(function (k, i) { return [w.x + w.dx / 2 + k * (W + 7), w.y + w.dy / 2 + (i > 1 ? 4 : 0)]; });
-        (w.up ? by : on.concat(by)).forEach(function (c, i) {
-          var b = [c[0] - W, c[1] - H, c[0] + W, c[1] + H], v = i, k;
-          full.forEach(function (f) { v += Math.max(0, Math.min(b[2], f[2]) - Math.max(b[0], f[0])) * Math.max(0, Math.min(b[3], f[3]) - Math.max(b[1], f[1])); });
-          ways.forEach(function (o) { if (o !== w) for (k = 0; k <= 1; k += .05) if (Math.abs(o.x + o.dx * k - c[0]) < W && Math.abs(o.y + o.dy * k - c[1]) < H) v += 40; });
-          if (!best || v < best.v) best = { v: v, b: b, x: c[0], y: c[1] };
+         Of the places it could take, it takes the one that covers the least of the circles, the names, the other lines and words, and that does not
+         pass the sides of the screen. */
+      function word(w, ways, full, sides) {
+        var best = null, all = full.concat(ways.filter(function (o) { return o !== w && o.b; }).map(function (o) { return o.b; }));
+        w.room.forEach(function (s, more) {
+          var W = s[0], H = s[1], on, by;
+          if (!W) return;
+          on = [.5, .42, .58, .34, .66].map(function (k) { return [w.x + w.dx * k, w.y + w.dy * k]; });
+          by = [-1, 1, -1, 1, -1, 1].map(function (k, i) { return [w.x + w.dx / 2 + k * (W + (i > 3 ? 20 : 7)), w.y + w.dy / 2 + (i === 2 || i === 3 ? 4 : 0)]; });
+          (w.up ? by : on.concat(by)).forEach(function (c, i) {
+            var b = [c[0] - W, c[1] - H, c[0] + W, c[1] + H], v = i + 9 * more + 6 * H * (Math.max(0, sides[0] - b[0]) + Math.max(0, b[2] - sides[1])), k;
+            all.forEach(function (f) { v += Math.max(0, Math.min(b[2], f[2]) - Math.max(b[0], f[0])) * Math.max(0, Math.min(b[3], f[3]) - Math.max(b[1], f[1])); });
+            ways.forEach(function (o) { if (o !== w) for (k = 0; k <= 1; k += .05) if (Math.abs(o.x + o.dx * k - c[0]) < W && Math.abs(o.y + o.dy * k - c[1]) < H) v += 40; });
+            if (!best || v < best.v) best = { v: v, b: b, x: c[0], y: c[1], w: 2 * W, one: !more };
+          });
         });
-        full.push(best.b); w.t.style.left = best.x + 'px'; w.t.style.top = best.y + 'px';
+        if (!best) return;
+        w.b = best.b; w.t.classList.toggle('one', w.up && best.one); w.t.classList.toggle('two', w.up && !best.one); w.t.style.width = best.w + 'px'; w.t.style.left = best.x + 'px'; w.t.style.top = best.y + 'px';
       }
       function mid(el, id, r) {
         var n = el.querySelector('[data-node="' + id + '"]'), e = n.querySelector('.pw').getBoundingClientRect(), b = n.lastElementChild.getBoundingClientRect(), named = !!done[id];
@@ -682,7 +696,7 @@
         say(el, L.length ? '<b>מה חסר בעיגול המסומן?</b> ' + esc(by[now].hole) : '<b>המפה שלמה.</b> לחיצה על עיגול אומרת מה חשוב לזכור עליו.');
       }
       P.order = holes.slice().sort(function (a, b) { return a.n < b.n ? -1 : 1; });
-      P.draw = function () { if (P.el) lines(P.el); };
+      P.draw = function () { if (P.el) place(P.el); };
       P.print = function (on) {                                  /* on paper it stands as on a phone, higher than wide, and the empty circles are filled in by hand */
         if (!P.el) return;
         sheet = on; P.el.querySelector('.map').classList.toggle('sheet', on); draw(P.el);
@@ -782,7 +796,8 @@
     var R = { h: 0, bar: 0, top: 0, room: 1, fade: 1, line: 0 }, G = null, T = {}, V = { y: 0, t: 0, v: 0 }, ticking = false;
     var BARE = /^(quiz|score|exam|map|plan)$/;      /* on a phone these have the whole height, with no picture above them (.alone in reading.css), and so has a step with no picture of its own: beside() */
     var TEXT = /^(say|list|table|work|note|think|more|try)$/;      /* what is read as one text: these passages follow each other as paragraphs do, and everything else opens something new and has air above it */
-    function tall() { var h = roll.clientHeight; if (h !== R.h) page.style.setProperty('--h', (R.h = h) + 'px'); }      /* told before the words are in the page: when it changes after them, all of it is worked out again */
+    function tall() { var h = roll.clientHeight; if (h !== R.h) { page.style.setProperty('--h', (R.h = h) + 'px'); lay(); } }      /* told before the words are in the page: when it changes after them, all of it is worked out again */
+    function lay() { ps.forEach(function (p) { if (p.draw) p.draw(); }); }      /* the lines of the concept map are drawn for the size it has, and its height follows the window: on paper the page is as high as all of its text */
     function measure() {
       var y = roll.scrollTop, base = art() && col.querySelector('.les-fig>div'); tall(); page.classList.toggle('brief', !!base && tight(base));
       R.eye = above() ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lw')) || 0 : 0;
@@ -1198,7 +1213,7 @@
         if (p) roll.scrollTop = !broad(p) && p.z - p.a > R.room * 0.9 && f > 0 && f < 1 ? p.a + (p.z - p.a) * f - R.line : target(cur);
         opens(p); paint(); if (p) scene();
       }
-      lid.again(); reel('auto'); if (p && p.draw) p.draw();
+      lid.again(); reel('auto'); lay();
     }
     /* another way to read was picked (lookShow() in app.js): the same words, answers and film, arranged anew round what is read */
     function turn() {
@@ -1222,7 +1237,7 @@
     var RO = window.ResizeObserver ? new ResizeObserver(function () { if (!gone && at && !G) settle(); }) : null; if (RO) RO.observe(col);
     /* the letters of a formula are asked for only when the first one is drawn, and each set of them may come alone: every time some arrive,
        the formulas are measured again (fonts.ready is of no use here: it was over before the first formula) */
-    function onFonts() { if (gone || !at) return; fits(col); settle(); lid.again(); if (ps[cur] && ps[cur].draw) ps[cur].draw(); }
+    function onFonts() { if (gone || !at) return; fits(col); settle(); lid.again(); lay(); }
     if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', onFonts);
 
     return {
