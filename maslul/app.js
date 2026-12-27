@@ -1725,7 +1725,7 @@
   /* The whole course as one line: every chapter is a part of it, as long as the time it takes, and it fills as the course is learned.
      Over it how much is behind, in percent, and the time that is still ahead. on: the chapter that is chosen, whose part stands out */
   function courseLine(s, on) {
-    var a = howFar(s, C.chapters), n = SP.sys ? 'הקורס כולו' : C.name, pc = a.p && a.f < 1 ? a.p + '%' : '', say = farSay(a);
+    var a = howFar(s, C.chapters), n = SP.sys ? 'הקורס כולו' : C.name, pc = a.p && a.f < 1 ? a.p + '%' : '', say = farSay(a) + (a.f === 1 && C.cat.building && !SP.sys ? ', ועוד פרקים בדרך' : '');
     return '<div class="cl" role="img" aria-label="' + esc([n, pc, say].filter(Boolean).join(', ')) + '"><div class="cl-t"><span>' + esc(n) + '</span>' + (pc ? '<b>' + pc + '</b>' : '') + '<small>' + esc(say) + '</small></div><div class="cl-l">' + C.chapters.map(function (c) {
       var x = howFar(s, [c]); return '<i data-of="' + c.id + '" class="' + (x.f === 1 ? 'd' : '') + (c.id === on ? ' on' : '') + '" style="--m:' + x.all + '">' + (x.f ? '<b style="width:' + (100 * x.f).toFixed(1) + '%"></b>' : '') + '</i>';
     }).join('') + '</div></div>';
