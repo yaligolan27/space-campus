@@ -2457,24 +2457,29 @@ window.Campus = (function () {
   function makeApi(host) {
     var stage = el('div', { class: 'sim-stage' }), controls = el('div', { class: 'sim-controls' });
     host.insertBefore(controls, host.firstChild); host.insertBefore(stage, host.firstChild);
-    var rec = { visible: true, loops: [], sliders: [], ctls: [], turns: [], home: [], kept: [], rooms: [], fits: [], feet: [] }, drawing = null, stateFns = [];
+    var rec = { visible: true, loops: [], sliders: [], ctls: [], turns: [], home: [], kept: [], rooms: [], fits: [] }, drawing = null, stateFns = [];
     /* A picture takes time, on a weak phone up to some frames, and what a text sets or a hand does often moves several controls. So whoever changes
        something only asks for a picture (redraw), and once(fn) draws one for all that was asked for while fn ran. A figure that is not seen (rec.off)
        is drawn when its turn comes. ver grows with whatever may change the picture, also when a drawing calls its own function and not this one
        (clearRect, in canvas below): while it stands, what was measured on the picture still holds (reach). */
-    var ver = 0, busy = 0, owed = false, due = false;
+    var ver = 0, busy = 0, owed = false, due = false, asked = false;
     function mine(fn) { var w = whose; whose = rec; try { fn(); } finally { whose = w; } }
     function draw() { owed = false; ver++; if (!drawing) return; var p = rec.pic; rec.pic = ++pics; try { mine(drawing); } finally { rec.pic = p; } }
-    function pay() { if (busy || rec.off || !owed) return; if (due || rec.empty) { owed = due = false; rec.rooms.forEach(function (r) { r(); }); } else draw(); }
+    function pay() {
+      if (busy || rec.off || !owed) return; if (!due && !rec.empty) return draw();
+      var e = rec.empty, w = rec.waits; owed = due = false; rec.rooms.forEach(function (r) { r(); });
+      if (rec.came && (e && !rec.empty || w && !rec.waits)) rec.came();      /* the photograph that it waited for is here */
+    }
     function redraw() { ver++; owed = true; pay(); }
     function soon() { ver++; owed = true; requestAnimationFrame(pay); }      /* with the next frame, if nothing draws it before */
     function measure() { due = true; redraw(); }      /* a picture, with room for its words */
     function once(fn) { busy++; try { mine(fn); } finally { busy--; } pay(); }
     rec.once = once; rec.measure = measure; rec.soon = soon; rec.ver = function () { return ver; };
-    /* would its time change the picture now? Its loops are asked with no time at all: what stands still asks for no picture then */
+    /* would its time change the picture now? Its loops are asked with no time at all: what stands still asks for no picture then. One that would paint by itself is
+       stopped before it does (clearRect, in canvas below), so nothing of the picture is touched. What still waits for its photograph does not move */
     rec.moves = function () {
-      var v = ver, o = owed, p = rec.play, yes; busy++; rec.play = true;
-      try { mine(function () { rec.loops.forEach(function (fn) { fn(0, rec.T || 0); }); }); } finally { yes = ver !== v; busy--; rec.play = p; ver = v; owed = o; }
+      if (rec.waits) return false; var v = ver, o = owed, p = rec.play, yes; busy++; rec.play = asked = true;
+      try { mine(function () { rec.loops.forEach(function (fn) { try { fn(0, rec.T || 0); } catch (e) { if (e !== rec) throw e; } }); }); } finally { yes = ver !== v; asked = false; busy--; rec.play = p; ver = v; owed = o; }
       return yes;
     };
     live.push(rec);
@@ -2492,7 +2497,8 @@ window.Campus = (function () {
            (figures that already ask for a tall canvas, 0.8 and up, are left alone). On a short screen (a phone on its side) the
            picture is never taller than the screen. Three device pixels per CSS pixel cost memory and add nothing here, so two at most.
            A resize that changes nothing (the browser bar sliding away while scrolling) does not clear and redraw the canvas. */
-        ctx.clearRect = function () { ver++; return CanvasRenderingContext2D.prototype.clearRect.apply(ctx, arguments); };      /* the first thing that every drawing does */
+        /* The first thing that every drawing does, also one that calls itself from its loop. It clears the height that it was told, and with it goes what it wrote in its foot (room, below) */
+        ctx.clearRect = function (x, y, w, h) { ver++; if (asked) throw rec; CanvasRenderingContext2D.prototype.clearRect.call(ctx, x, y, w, foot && y <= 0 && y + h > info.h - 1 ? h + foot + 1 : h); };
         var lastKey = '', box = [0, 0, 1], foot = 0, mark = -1, deep = 0, fills = host.classList.contains('fill'), full = 0;      /* full: the picture takes the whole width of a low place, on a sheet that may get this wide */
         function size(w, h, d) { c.width = w * d; c.height = h * d; c.style.width = w + 'px'; c.style.height = h + 'px'; box = [w, h, d]; }
         function sheet(z, f) { ver++; foot = f || 0; ctx.setTransform(box[2] / z, 0, 0, box[2] / z, 0, 0); info.w = box[0] * z; info.h = box[1] * z - foot; info.z = z; c.sheet = info.w; }      /* c.sheet: the width a drawing sees, for the code that is given only its ctx */
@@ -2506,7 +2512,7 @@ window.Campus = (function () {
              A picture that takes the whole width of a low place is already that wide: it gets narrower instead.
            A drawing that still waits for its photograph has nothing on it, or a word that says so (waits): it is empty, and is
            looked at again as soon as it draws. */
-        function reach() { if (mark !== ver) { c.waits = false; deep = lowest(ctx, box[1] * info.z, draw); rec.empty = !deep || c.waits; mark = ver; } return deep; }
+        function reach() { if (mark !== ver) { c.waits = false; deep = lowest(ctx, box[1] * info.z, draw); rec.waits = !!c.waits; rec.empty = !deep || rec.waits; mark = ver; } return deep; }
         function room() {
           function low() { return reach() + 3 - box[1] * info.z; }
           var most = full ? full / box[0] : SMALL.reduce(function (m, w) { return box[0] < w ? Math.min(m, (w - 1) / box[0]) : m; }, MOST);
@@ -2520,8 +2526,6 @@ window.Campus = (function () {
           }
           if (drawing) reach();
         }
-        /* what a drawing wrote in its foot last time: the drawing clears only the height it was told */
-        rec.feet.push(function () { if (!foot) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, c.height - Math.ceil(foot * box[2] / info.z), c.width, c.height); ctx.restore(); });
         function fit() {
           if (aside(rec)) return;
           var sw = stage.clientWidth || 600, w = sw, z = 1, a = aspect || 0.56, big = false, narrow = sw <= 480 && (window.innerWidth || 1000) <= 760;   // a phone, not a narrow side panel on a computer
@@ -2550,7 +2554,7 @@ window.Campus = (function () {
         if (fills && window.ResizeObserver) new ResizeObserver(fit).observe(stage);      /* the controls came under the picture, and it has less room */
         return info;
       },
-      onDraw: function (fn) { drawing = function () { rec.feet.forEach(function (f) { f(); }); fn(); }; redraw(); },
+      onDraw: function (fn) { drawing = fn; redraw(); },
       redraw: redraw,
       slider: function (o) {
         var id = 'ctl' + (++uid);
@@ -3921,7 +3925,7 @@ window.Campus = (function () {
     function make(id) {
       if (figs[id]) return figs[id];
       var f = figs[id] = el('figure', { class: 'sim fill', 'data-sim': id }); if (asks && asks[id]) f.dataset.ctl = asks[id]; if (caps && caps[id]) f.appendChild(el('figcaption', { html: caps[id] })); host.appendChild(f);
-      var api = mountSim(f); if (api) { api.rec.visible = false; if (paused) { api.rec.own = true; api.rec.T = 0; api.rec.play = false; } }
+      var api = mountSim(f); if (api) { api.rec.visible = false; if (paused) { api.rec.own = true; api.rec.T = 0; api.rec.play = false; api.rec.came = function () { plays(f); }; } }
       f._open = function (typed) { tell({ sim: id, open: true, typed: typed }); };      /* typed: with a key, and then nothing glides */
       function mine(e) { return !e.target.closest('.dk-i, .dk-name, .dk-open, .dk-play'); }
       f.addEventListener('pointerdown', function (e) { if (mine(e)) { held = true; soon(id); } }, true);
