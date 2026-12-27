@@ -5777,6 +5777,23 @@ window.ApolloKitLand = [
     if (tw > w - 2 * m) { font = font.replace(/[\d.]+px/, Math.max(9, px * (w - 2 * m) / tw).toFixed(1) + 'px'); tw = L.wide(ctx, s, font); }
     var l = al === 'center' ? x - tw / 2 : al === 'right' ? x - tw : x; x += Math.max(0, m - l) - Math.max(0, l + tw - w + m); L.rim(ctx, 4, function () { K.text(ctx, s, x, y, col, font, al, true); });
   };
+  /* Everything that fn draws stays inside the box r, with round corners. The box ends with a whole pixel of the screen: at 125% or 150%, where a picture ended inside one, a shade over
+     it did not cover its last line, and a thin light line stood there. */
+  L.inside = function (ctx, r, fn, round) {
+    var q = round == null ? 14 : round, t = ctx.getTransform ? ctx.getTransform() : null; ctx.save();
+    if (t && t.a > 0 && t.d > 0 && !t.b && !t.c) {
+      var x0 = Math.ceil(t.a * r.x + t.e - 0.02), y0 = Math.ceil(t.d * r.y + t.f - 0.02), x1 = Math.floor(t.a * (r.x + r.w) + t.e + 0.02), y1 = Math.floor(t.d * (r.y + r.h) + t.f + 0.02);
+      r = { x: (x0 - t.e) / t.a, y: (y0 - t.f) / t.d, w: (x1 - x0) / t.a, h: (y1 - y0) / t.d };
+    }
+    ctx.beginPath(); ctx.moveTo(r.x + q, r.y); ctx.arcTo(r.x + r.w, r.y, r.x + r.w, r.y + r.h, q); ctx.arcTo(r.x + r.w, r.y + r.h, r.x, r.y + r.h, q);
+    ctx.arcTo(r.x, r.y + r.h, r.x, r.y, q); ctx.arcTo(r.x, r.y, r.x + r.w, r.y, q); ctx.closePath(); ctx.clip(); ctx.imageSmoothingQuality = 'high'; fn(); ctx.restore();
+  };
+  /* The Sun, as the satellite SDO sees it (campus/assets/ground/sun-disk.webp), with its light around it; glow: how far the light reaches, in radii (0 = none). */
+  L.sun = function (ctx, x, y, r, C, glow) {
+    var g = ctx.createRadialGradient(x, y, r * 0.7, x, y, r * (glow || 2.6)), c = C.you.slice(0, 7), im = S.shot('sun-disk'); g.addColorStop(0, c + 'aa'); g.addColorStop(0.4, c + '3a'); g.addColorStop(1, c + '00');
+    ctx.save(); if (glow !== 0) { ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * (glow || 2.6), 0, 7); ctx.fill(); }
+    ctx.imageSmoothingQuality = 'high'; if (im) ctx.drawImage(im, x - r, y - r, 2 * r, 2 * r); else { ctx.canvas.waits = true; ctx.fillStyle = '#ffc93c'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); } ctx.restore();
+  };
   L.scene = function (ctx, w, h, items, o) {     /* a small three-dimensional picture; returns its camera */
     o = o || {}; var cam = S.orbitCam({ x: o.x || 0, y: o.y || 0, w: w, h: h, dist: o.dist || 7, yaw: o.yaw == null ? 40 : o.yaw, pitch: o.pitch == null ? 18 : o.pitch, fov: o.fov || 34, at: o.at || [0, 0, 0], shift: o.shift });
     if (o.stars !== 0) S.stars(ctx, cam, { a: o.stars || 0.5 }); S.draw(ctx, { cam: cam, items: items, sun: o.sun || [0.35, 0.55, -0.75], shine: 0.5, amb: o.amb == null ? 0.26 : o.amb, earth: o.earth }); return cam;
