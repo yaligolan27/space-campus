@@ -81,7 +81,7 @@ function standIn(note) {
     signOut() {}, door: () => Promise.resolve(true), rpc: () => Promise.resolve(null) };
 }
 const browser = await chromium.launch();
-async function open(hash, { width = 1440, still = false, store = {}, on = browser, force = false } = {}) {
+async function open(hash, { width = 1440, still = false, store = {}, on = browser, force = false, note = { n: 'דנה', r: 1 } } = {}) {
   const phone = width <= 760;
   const ctx = await on.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, colorScheme: 'dark',
     reducedMotion: still ? 'reduce' : 'no-preference', locale: 'he-IL', timezoneId: 'Asia/Jerusalem' });
@@ -91,7 +91,7 @@ async function open(hash, { width = 1440, still = false, store = {}, on = browse
     for (const k of Object.keys(st)) localStorage.setItem(k, st[k]);
   }, Object.assign({ 'etz7-state:solo': record() }, store));
   if (force) await ctx.addInitScript(() => sessionStorage.setItem('campus:depth', 'force'));
-  await ctx.addInitScript(standIn, { n: 'דנה', r: 1 });
+  await ctx.addInitScript(standIn, note);
   await ctx.route('**/assets/campus-auth.js', (r) => r.fulfill({ contentType: 'text/javascript', body: '' }));
   await ctx.route('**/assets/campus-sync.js', (r) => r.fulfill({ contentType: 'text/javascript', body: '' }));
   const page = await ctx.newPage(), errors = [];
@@ -668,6 +668,24 @@ if (want(11)) {
       check(w + 'every result is there, and all of it is seen without scrolling', results === (all ? C.chapters.length : 2) && over <= 0, J([results, over]));
     }
     check(m + (all ? ', every chapter finished' : '') + ', the sky: no errors', !v.errors.length, v.errors.join(' | ')); await v.ctx.close();
+  }
+  /* the same sky in the in-person system (#/sys/me), on its own record: chapter 1 whole and chapter 2 in its middle, and a course that is finished */
+  const sysRecord = (all) => { const o = {}; C.chapters.forEach((c, i) => { const k = 'campus:apollo-' + c.id.slice(2) + ':', n = all ? c.lessons.length : [c.lessons.length, 2][i] || 0; if (!n) return;
+    o[k + 'done'] = J(Object.fromEntries(c.lessons.slice(0, n).map((l, j) => ['t' + (j + 1), 1]))); if (all || !i) o[k + 'exam'] = J({ score: 0.75 + i % 5 / 20, best: 0.75 + i % 5 / 20, passed: true, day: 20000 }); }); return o; };
+  const TRAINEE = { n: 'נועה', r: 1, c: true, t: true, k: true };
+  for (const m of ['dark', 'light']) for (const all of [false, true]) {
+    const v = await open('#/sys/me', { note: TRAINEE, store: { 'campus:look': J({ m }), 'campus:sky': J({ acct: '', c: { 'sys:apollo': small } }), ...sysRecord(all) } }), p = v.page, on = ', ' + m + (all ? ', every chapter finished' : '') + ', the sky of the system: ';
+    await p.waitForSelector('.sky-me.on .sk-s', { state: 'attached', timeout: 8000 }); const a = await sizes(p); await skyIn(p); await tick(p, 1900); const b = await sizes(p), mine = await p.evaluate(() => JSON.parse(localStorage.getItem('campus:sky')).c), big = (x) => x.split(',').map(Number);
+    check(m + (all ? ', finished' : '') + ', the sky of the system: its stars grow from what was seen last here, and are kept under a name of their own', big(b)[0] > big(a)[0] * 1.5 && mine['sys:apollo'] && mine['sys:apollo'][0] > 30 && !mine.apollo, J([a, b, mine]));
+    for (const [width, height] of [[1000, 740], [1295, 600], [1912, 870], [1100, 520], [820, 1100], [390, 844], [360, 640]]) {
+      await p.setViewportSize({ width, height }); await tick(p, 200); const bad = await apart(p); check(width + ' x ' + height + on + 'the names and the note stand apart', !bad.length, J(bad));
+      check(width + ' x ' + height + on + 'nothing scrolls sideways', await sideways(p) <= 0); if (height === 520) continue;
+      const results = await p.evaluate(() => [...document.querySelectorAll('.mp-map small')].filter((e) => e.offsetWidth).length); check(width + ' x ' + height + on + 'every result is there', results === (all ? C.chapters.length : 2), J(results));
+    }
+    /* the words are longer than the window: they move, and the sky with its names stays where it is */
+    await p.setViewportSize({ width: 1295, height: 600 }); await tick(p, 200); const at = () => p.evaluate(() => [scrollY, ...['.sky-me .sk-s', '.mp-map li>*', '.sk-n'].map((q) => Math.round(document.querySelector(q).getBoundingClientRect().top))]), y0 = await at(); await p.evaluate(() => scrollTo(0, 1e4)); await tick(p, 120); const y1 = await at();
+    check('1295 x 600' + on + 'the words scroll beside it, and it stays', y1[0] > 100 && J(y0.slice(1)) === J(y1.slice(1)) && !(await apart(p)).filter((x) => !/outside/.test(x)).length, J([y0, y1, await apart(p)]));
+    check(m + (all ? ', finished' : '') + ', the sky of the system: no errors', !v.errors.length, v.errors.join(' | ')); await v.ctx.close();
   }
   const first = await sky(1440); check('the sky, seen for the first time: it is simply there', first.a === first.b && first.kept && first.kept[2] === 30, J([first.a, first.b])); await first.ctx.close();
   const calm = await sky(1440, small, { still: true }); check('the sky with "reduce motion": it is simply there', calm.a === calm.b && calm.b === first.b, J([calm.a, calm.b])); await calm.ctx.close();

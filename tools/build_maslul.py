@@ -210,9 +210,10 @@ def review(site: Path, cid: str):
 
 
 def me(site: Path, cid: str):
-    """The personal area of the in-person system (#/sys/me): what the personal-area page of the chapter pages knows
-    (site/<course>/me, built by tools/build.py build_me) that the new screens do not: the ideas of each topic with their
-    text, the pass mark of each topic quiz, the chapter exams and the part exams. Keyed by the ids of the new screens."""
+    """My progress in the in-person system (#/sys/me): what the personal-area page of the chapter pages knows
+    (site/<course>/me, built by tools/build.py build_me) that the new screens do not: which ideas each topic has, the pass
+    mark of each topic quiz, the chapter exams and the part exams. Keyed by the ids of the new screens. The words of an
+    idea are not here: the screen names topics, and the ideas themselves come up in the practice."""
     t = (site / cid / "me" / "index.html").read_text(encoding="utf-8")
     m = re.search(r"<script>window\.ME = (\{.*?\});</script>", t, re.S)
     if not m:
@@ -227,7 +228,7 @@ def me(site: Path, cid: str):
         chs["ap" + c["id"][-2:]] = {
             "x": {"n": x.get("count") or 20, "pass": x.get("pass", 0.7)} if x else None,
             "t": [{"q": (tp.get("quiz") or {}).get("pass") if tp.get("quiz") else None,
-                   "a": [[a["id"], text(a.get("x"))] for a in tp.get("atoms", [])]} for tp in c.get("topics", [])],
+                   "a": [[a["id"]] for a in tp.get("atoms", [])]} for tp in c.get("topics", [])],
         }
     src = json.loads((Path(__file__).resolve().parent.parent / "courses" / cid / "course.json").read_text(encoding="utf-8"))
     count = {(p.get("exam") or {}).get("id"): (p.get("exam") or {}).get("count") for p in src.get("parts", [])}   # questions in a part exam

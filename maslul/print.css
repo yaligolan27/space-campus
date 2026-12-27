@@ -69,6 +69,18 @@ details::details-content{display:block!important;height:auto!important;opacity:1
 .gl-he{font-size:12pt!important}
 .gl-f{margin:1mm 0!important;font-size:12pt!important;overflow:visible!important}
 
+/* the progress of a learner (#/me, #/sys/me): the numbers, and under them the chapters as a list across the whole sheet. The sky is a photograph and stays on the screen */
+.sky-me,.sk-n,.mp-say>.back,.mp .btn,.mp-c[aria-pressed="false"],.mp-c::after,:is(.mp-c,.me-gs) .ic{display:none!important}
+.mp,.mp-map{display:block!important;min-height:0!important;padding:0!important;opacity:1!important}
+:is(.mp-say,.mp-more){width:auto!important;margin:0!important;padding:0!important}
+.mp-map{position:static!important;margin:7mm 0 0!important}
+.mp-map li{position:static!important;width:auto!important;height:auto!important;break-inside:avoid}
+.mp-map li>*{position:static!important;display:flex!important;align-items:baseline;gap:4mm!important;width:100%!important;max-width:none!important;min-height:0!important;padding:1.6mm 0!important;border-top:.3mm solid var(--hair);text-align:start!important}
+.mp-map li>*::before{display:none!important}
+.mp-map i{position:static!important;flex:none;width:6mm!important;height:auto!important;font-size:11pt!important;font-style:normal}
+.mp-map b{flex:1 1 auto;font-size:12pt!important}
+.mp-map small,.mp-map small span{display:inline!important;flex:none}
+
 /* the schedule: a week stands whole on one page that lies on its side, with the colours of its sessions, ready for a wall */
 @page week{size:A4 landscape;margin:9mm 11mm}
 body:has(.sc-wk){page:week}                                     /* the whole paper: a page takes its width from the first one */
