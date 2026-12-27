@@ -72,6 +72,7 @@ const PK1 = JSON.parse(await readFile(join(ROOT, 'hub/packs/apollo/' + ch1.id + 
 const PK2 = JSON.parse(await readFile(join(ROOT, 'hub/packs/apollo/' + ch2.id + '.json'), 'utf8'));
 const NOW = Date.now(), DAY = 864e5;
 const ago = (d) => new Date(NOW - d * DAY).toISOString();
+const day = (d) => new Date(NOW - d * DAY).toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });      /* by the clock of the screens: between midnight and two or three in Israel the date of UTC is still the day before */
 /* chapter 1 learnt (its exam not taken), chapter 2: two topics done; four questions of chapter 1 wait in the practice */
 function record() {
   const topics = { [ch1.id]: { lessons: {} }, [ch2.id]: { lessons: {} } };
@@ -79,7 +80,7 @@ function record() {
   ch2.lessons.slice(0, 2).forEach((l, i) => { topics[ch2.id].lessons[l.id] = { done: ago(2 - i) }; });
   const cards = {};
   CARDS.filter((c) => c.ch === ch1.id).slice(0, 4).forEach((c) => { cards[c.id] = { due: NOW - 36e5, topic: ch1.id, seeded: NOW - 2 * DAY }; });
-  const days = {}; days[ago(1).slice(0, 10)] = 2;
+  const days = {}; days[day(1)] = 2;
   return J({ v: 1, started: ago(6), course: 'apollo', cur: {}, topic: ch2.id, topics, cards, evidence: [], days, sims: [], prefs: {}, saved: ago(0.1) });
 }
 function standIn(note) {

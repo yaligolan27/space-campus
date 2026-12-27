@@ -4715,7 +4715,7 @@ if (on('16', 'a tab that stays open')) {
   check('an exam that opens at an hour: its button comes by itself to whoever waits on its screen', shut && await until(xp, /להתחיל/) && await xp.locator('[data-go]').count() === 1, (await says(xp)).slice(0, 200));
   /* and it says when it opens and when it closes as one would say it: the hour alone when both are on one day. In its row on the map of the course a word is enough. It is Monday, 14.12 */
   const told = [], goes = (h) => xp.evaluate((h) => { location.hash = h; }, h); await xp.clock.setFixedTime(NOW);
-  await goes('#/sys/course'); await xp.click('[data-ch="ap02"]');
+  await goes('#/sys/course'); await xp.click('[data-ch="ap02"]'); await xp.waitForSelector('[data-ch="ap02"][aria-current]');      /* the wheel turns to it: only then is it the chapter the map comes back to */
   for (const [state, from, to, words, row] of [['scheduled', 40, 140, /ייפתח היום ב-11:00 וייסגר ב-12:40\. יש בו ניסיון אחד\./, 'המבחן היום ב-11:00'], ['scheduled', 1300, 2860, /ייפתח מחר ב-08:00 וייסגר ביום רביעי, 16\.12, ב-10:00\. יש/, 'המבחן מחר'],
     ['scheduled', 2740, 2860, /ייפתח ביום רביעי, 16\.12, ב-08:00 וייסגר ב-10:00\. יש/, 'המבחן ב-16.12'], ['retake_scheduled', 2740, 2860, /מועד ב ייפתח ביום רביעי, 16\.12, ב-08:00 וייסגר ב-10:00\./, 'המבחן עוד סגור']]) {
     await xp.evaluate((o) => { window.__say.my_exams = o; }, { ...wait, exams: [{ ...wait.exams[0], state, opens_at: later(from).toISOString(), closes_at: later(to).toISOString() }] });
