@@ -3,16 +3,14 @@
 (function () {
   'use strict';
   var K = window.ApolloKit, H = window.HN03, S = window.Sat3, L = window.Lab, R = window.Real, SAT = H.SAT, D = Math.PI / 180, TAU = 2 * Math.PI;
-  /* Words on the page: T. Words on a picture, with a dark rim: word. A story that is told again and again, and the dark at its turn: lap, dark (all in 00-tools.js) */
-  var pic = L.pic, lap = L.lap, dark = L.dark, word = L.word, T = L.label;
+  /* Words on the page: T. Words on a picture, with a dark rim: word. A story that is told again and again, and its turn, on a picture and on the page: lap, dark, gone (all in 00-tools.js) */
+  var pic = L.pic, lap = L.lap, dark = L.dark, gone = L.gone, word = L.word, T = L.label;
   /* Bodies that stand on the page, p pixels to a metre and their point 0 at (x, y), painted once for each key: fn(cam) gives { items, sun, amb, shadow }. Gives the camera, for what moves over them */
   function stand(ctx, w, h, x, y, p, key, fn) {
     var c = H.stage({ w: w, h: h }, x, y, p);
     L.keep(ctx, 'stand' + x + y, { x: 0, y: 0, w: w, h: h }, [p, key], function (g) { var o = fn(c); S.draw(g, { cam: c, items: o.items, sun: o.sun || [-0.45, -0.7, 0.62], shine: 0.35, amb: o.amb == null ? 0.32 : o.amb, shadow: o.shadow || 0, around: o.around }); });
     return c;
   }
-  /* The turn of a story on the page: everything fades out and comes back (v: 0 to 1, from lap) */
-  function gone(ctx, w, h, v) { if (v > 0.01) { ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = Math.min(1, v); ctx.fillRect(0, 0, w, h); ctx.restore(); } }
 
   /* ---- topic 1: power and energy, the budget, current and voltage, light, shadow, the electrical system ---- */
   Campus.gloss('g-power', pic(0.98, function (ctx, w, h, t, C, api) {              // the stream is the power, what gathered in the bucket is the energy

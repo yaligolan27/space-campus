@@ -1,14 +1,11 @@
 /* Chapter 4, topic 4: polar and sun-synchronous orbits. */
 (function () {
   'use strict';
-  var K = window.ApolloCh4, fmt = K.fmt, D2R = K.D2R, R2D = K.R2D, TAU = 2 * Math.PI;
+  var K = window.ApolloCh4, fmt = K.fmt, D2R = K.D2R, TAU = 2 * Math.PI;
   /* ---- constants (fact log: plan/01-sources.md) ---- */
   var H_POLAR = 800;                       // km, altitude of the demonstration orbit in t4-polar
   var HOME = { lat: 31.5, lon: 35 };       // deg, Israel
-  var H_SSO = 786, I_SSO = 98.6;           // km, deg: a Sentinel-2 class sun-synchronous orbit
   var LT0 = 10.5;                          // h, local time of the day-side equator crossing on day 0 of t4-sun
-  var SUN_VIEW = 55;                       // deg, longitude of the sub-solar point in the fixed view of t4-ltan
-  var HOUSE = 10;                          // m, height of the building whose shadow is reported
 
   function parallel(lat) { var p = [], lo; for (lo = -180; lo <= 180; lo += 5) p.push([lat, lo]); return p; }
 
@@ -208,62 +205,5 @@
         (Math.abs(v) < 0.004 ? 'מישור המסלול <b>לא מסתובב</b>: הוא קבוע במרחב.' : 'מישור המסלול מסתובב <b>' + fmt(Math.abs(v), 2) + '° ביום ' + (v > 0 ? 'מזרחה' : 'מערבה') + '</b>, סיבוב שלם ב-<b>' + fmt(360 / Math.abs(v)) + ' ימים</b>.') +
         (hit ? ' זה בדיוק קצב השמש: המסלול <b>הליוסינכרוני</b>.' : ' כדי להגיע לקצב השמש, 0.986° ביום מזרחה, דרושה בגובה הזה נטייה של <b>' + fmt(is, 2) + '°</b>.'));
     });
-  });
-
-  /* =====================================================================================
-     4. Which local time: sun angle on the ground, and how long the satellite is in shadow.
-     ===================================================================================== */
-  function sunFrame(lat, lon, rho) {                                                     // vector with x towards the Sun, in Earth radii
-    var la = lat * D2R, dl = (lon - SUN_VIEW) * D2R;
-    return [Math.cos(la) * Math.cos(dl) * rho, Math.cos(la) * Math.sin(dl) * rho, Math.sin(la) * rho];
-  }
-  function inShadow(lat, lon, rho) { var v = sunFrame(lat, lon, rho); return v[0] < 0 && v[1] * v[1] + v[2] * v[2] < 1; }
-  /* Draws the orbit ring in the Sun-fixed view: sunlit part in colour, eclipsed part dashed and grey. */
-  function litRing(S, ring, rho, C, width) {
-    var run = [ring[0]], dark = inShadow(ring[0][0], ring[0][1], rho), k, d;
-    function flush() { if (run.length > 1) S.path(run, dark ? C.muted : C.b, width, { rho: rho, back: (dark ? C.muted : C.b) + '55', dash: dark ? [3, 4] : null }); }
-    for (k = 1; k < ring.length; k++) {
-      d = inShadow(ring[k][0], ring[k][1], rho);
-      run.push(ring[k]);
-      if (d !== dark) { flush(); run = [ring[k]]; dark = d; }
-    }
-    flush();
-  }
-  function sunScene(ctx, cx, cy, R, C, t, lat0, lon0) {           // lon0: view longitude offset (the dictionary picture can be turned)
-    lon0 = lon0 || 0;
-    K.globe(ctx, cx, cy, R, C, { lat0: lat0, lon0: lon0 - K.ROT * t }, { faint: true });
-    var S = K.globe(ctx, cx, cy, R, C, { lat0: lat0, lon0: lon0 }, { bare: true });
-    S.cap(0, SUN_VIEW + 180, 90, 'rgba(0,0,6,0.66)');
-    S.cap(0, SUN_VIEW, 90, null, C.you + '66', 1.2);
-    return S;
-  }
-
-  /* ---- glossary visuals ---- */
-  Campus.gloss('g-polar', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.9), t = 0, rot = api.orbit(cv, { min: -110, max: 70 });
-    function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, R = Math.min(w, h) * 0.33, cx = w / 2, cy = h / 2, rho = 1.13, u = t * 0.9, lo = -30 + (Math.cos(u) < 0 ? 180 : 0), la = Math.asin(Math.sin(u)) * R2D;
-      ctx.clearRect(0, 0, w, h);
-      K.globe(ctx, cx, cy, R, C, { lat0: 20 + rot.pitch, lon0: -t * 6 - rot.yaw }, { faint: true });
-      var GI = K.globe(ctx, cx, cy, R, C, { lat0: 20 + rot.pitch, lon0: -rot.yaw }, { bare: true });
-      GI.path(K.ring3(90, -30, 90), C.b, 2, { rho: rho, back: C.b + '55' });
-      var p = GI.P(la, lo, rho); if (!p.hid) K.sat(ctx, p.x, p.y, C, C.b, 4);
-    }
-    api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
-  });
-  Campus.gloss('g-sso', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.9), t = 0;
-    function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, cx = w / 2, cy = h / 2, D = Math.min(w, h) * 0.34, k;
-      ctx.clearRect(0, 0, w, h);
-      K.ring(ctx, cx, cy, D, C.muted + '66', 1, [3, 6]); K.dot(ctx, cx, cy, 16, C.you + '22'); K.dot(ctx, cx, cy, 8, C.you);
-      for (k = 0; k < 5; k++) {
-        var strong = k === 4, lam = strong ? t * 0.5 : TAU * k / 4, ex = cx + D * Math.cos(lam), ey = cy - D * Math.sin(lam), sun = lam + Math.PI, nd = sun - 22.5 * D2R, r = strong ? 12 : 7, L = r + 8;
-        ctx.save(); ctx.fillStyle = '#10203c'; ctx.beginPath(); ctx.arc(ex, ey, r, 0, TAU); ctx.fill();
-        ctx.fillStyle = C.a + (strong ? 'ee' : '55'); ctx.beginPath(); ctx.arc(ex, ey, r, -sun - Math.PI / 2, -sun + Math.PI / 2); ctx.closePath(); ctx.fill(); ctx.restore();
-        K.line(ctx, ex - L * Math.cos(nd), ey + L * Math.sin(nd), ex + L * Math.cos(nd), ey - L * Math.sin(nd), C.b + (strong ? '' : '77'), strong ? 2.5 : 1.5);
-      }
-    }
-    api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
   });
 })();

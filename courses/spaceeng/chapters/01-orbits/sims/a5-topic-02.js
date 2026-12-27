@@ -1,28 +1,11 @@
 /* Chapter 5, topic 2: rotation of the line of apsides, the critical inclination, and the other gravity perturbations. */
 (function () {
   'use strict';
-  var K = window.ApolloKit, H = window.CH05, fmt = K.fmt, D2R = K.D2R, R2D = K.R2D, TAU = 2 * Math.PI;
+  var K = window.ApolloKit, H = window.CH05, fmt = K.fmt, D2R = K.D2R;
   /* ---- constants (fact log: plan/01-sources.md) ---- */
-  var ROS_A = 12000, ROS_E = 0.4;     // km and eccentricity of the orbit integrated in t2-rosette (perigee 829 km, apogee 10,429 km above the ground)
-  var ROS_K = 30;                     // the oblateness is multiplied by this in t2-rosette, so five revolutions show the rotation
-  var ROS_REVS = 5;
-  var I_CRIT = Math.asin(Math.sqrt(0.8)) * R2D;       // 63.435 deg, where 4 - 5 sin^2 i = 0
-  var ORBITS = {                      // the orbits offered in t2-rates: name, semi-major axis km, eccentricity
-    leo: ['מסלול נמוך בגובה 500 ק"מ', K.RE_EQ + 500, 0],
-    mol: ['מסלול מולניה', 26554, 0.737],
-    gps: ['מסלול של לווייני GPS', K.RE_EQ + 20200, 0]
-  };
   var AM = 0.01;                      // m^2/kg, area-to-mass ratio of the typical satellite in t2-who
   var CR = 1.3;                       // reflectivity coefficient of that satellite (1 = absorbs all light, 2 = perfect mirror)
 
-  function big(x) {                   // "700", "7.4 מיליון", "4.5 מיליארד"
-    if (x < 1e4) return fmt(x < 100 ? Math.round(x) : Math.round(x / 10) * 10);
-    if (x < 1e6) return fmt(Math.round(x / 1000)) + ' אלף';
-    if (x < 1e9) return fmt(x / 1e6, x < 1e7 ? 1 : 0) + ' מיליון';
-    if (x < 1e12) return fmt(x / 1e9, x < 1e10 ? 1 : 0) + ' מיליארד';
-    return 'יותר מאלף מיליארד';
-  }
-  function pow10(e) { var sup = '⁰¹²³⁴⁵⁶⁷⁸⁹', t = String(Math.abs(e)), s = '', k; for (k = 0; k < t.length; k++) s += sup[+t[k]]; return '10' + (e < 0 ? '⁻' : '') + s; }
 
   /* =====================================================================================
      1. The ellipse turns inside its plane: five revolutions around an Earth whose oblateness
@@ -153,34 +136,6 @@
 
       var T = ALL.map(function (n) { return [n === 'srp' ? 'לחץ קרינת השמש' : N[n][0], far(n, alt.h, f)]; }).sort(function (a, b) { return b[1] - a[1]; }), he = T[0][0] === 'הירח';
       say('בגובה <b>' + fmt(alt.h) + ' ק"מ</b> ההפרעה הגדולה ביותר היא <b>' + T[0][0] + '</b>: ' + (he ? 'לבדו היה מזיז' : 'לבדה הייתה מזיזה') + ' את הלוויין <b>' + long(T[0][1]) + '</b> בשעה. אחרי' + (he ? 'ו' : 'ה') + ', לפי הסדר: ' + T.slice(1).map(function (t) { return t[0] + ' (' + long(t[1]) + ')'; }).join(', ') + '.');
-    });
-  });
-
-  /* =====================================================================================
-     Glossary visuals
-     ===================================================================================== */
-  /* Line of apsides: the ellipse turns slowly in its plane; the inclination sets direction and pace. */
-  /* Critical inclination: the sign of the rotation of the ellipse against inclination. */
-  /* Third body: the difference between the Moon's pull on the satellite and its pull on Earth stretches the orbit along the Moon's line. */
-  Campus.gloss('g-third-b', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.66);
-    var dir = api.slider({ label: 'כיוון הירח', min: 0, max: 360, step: 5, value: 30, unit: '°', digits: 0 });
-    /* The Moon is a handle: drag it round the Earth. */
-    var hand = api.grab(cv, [{ color: C.e, at: function () { var R = Math.min(cv.w, cv.h) * 0.3, m = dir.value * D2R; return [cv.w / 2 + Math.cos(m) * R * 1.62, cv.h / 2 - Math.sin(m) * R * 1.62]; },
-      set: function (x, y) { var a = Math.atan2(cv.h / 2 - y, x - cv.w / 2) * R2D; dir.set(H.step((a + 360) % 360, 5, 0, 360)); } }], { hint: 'גררו את הירח' });
-    api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.3, m = dir.value * D2R, mx = Math.cos(m), my = -Math.sin(m), k, t, px, py, d, L = R * 0.36;
-      ctx.clearRect(0, 0, w, h);
-      K.line(ctx, cx - mx * R * 1.55, cy - my * R * 1.55, cx + mx * R * 1.55, cy + my * R * 1.55, C.e + '66', 1, [3, 5]);
-      K.earthDisc(ctx, cx, cy, R * 0.34, C);
-      K.ring(ctx, cx, cy, R, C.you, 1.8);
-      for (k = 0; k < 8; k++) {
-        t = TAU * k / 8; px = Math.cos(t); py = -Math.sin(t); d = px * mx + py * my;      // tidal field: 3 (r.m) m - r, in units of GM r / d^3
-        K.arrow(ctx, cx + px * R, cy + py * R, cx + px * R + (3 * d * mx - px) * L * 0.5, cy + py * R + (3 * d * my - py) * L * 0.5, C.e, 2.2);
-      }
-      K.dot(ctx, cx + mx * R * 1.62, cy + my * R * 1.62, 7, C.e);
-      K.text(ctx, 'אל הירח', cx + mx * R * 1.62, cy + my * R * 1.62 + (my > 0 ? -15 : 15), C.e, K.SMALL, 'center', true);
-      hand.paint(ctx);
     });
   });
 })();

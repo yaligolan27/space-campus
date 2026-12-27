@@ -302,26 +302,4 @@
     api.onDraw(draw);
     api.loop(function (dt) { if (run) { tNow = (tNow + dt * 1.5) % 24; syncing = true; ts.set(tNow); syncing = false; } });
   });
-
-  /* =====================================================================================
-     Glossary visuals: the same scene, slowly turning.
-     ===================================================================================== */
-  function gloss3(flags) {
-    return function (host, api) {
-      var C = api.colors, cv = api.canvas(0.74), t = 0, vt = 0, rot = api.orbit(cv, { min: -111, max: 59 });
-      function draw() {
-        var ctx = cv.ctx, view = mkView(cv, 30 + 25 * Math.sin(vt * 0.5) + rot.yaw, 0.45 + rot.pitch * DEG, 5.9, 4.9, 0.25), k;
-        var o = { R: 1, RO: 1.9, RD: 2.5, L: 2.5, ra: 1.42, i: I_ISS * DEG, Om: 50 * DEG, sat: TWO_PI * t / 8, fixedLabel: false, nodeLabel: false };
-        for (k in flags) o[k] = flags[k];
-        ctx.clearRect(0, 0, cv.w, cv.h);
-        plane3(ctx, api, C, view, o, true); earth3(ctx, api, view, C, 1, null); plane3(ctx, api, C, view, o, false);
-        labels3(ctx, api, C, view, o);
-      }
-      api.onDraw(draw);
-      api.loop(function (dt) { t += dt; if (!rot.touched) vt += dt; draw(); });
-    };
-  }
-  Campus.gloss('g-incl', gloss3({ normal: true }));
-  Campus.gloss('g-node', gloss3({ nodes: true }));
-  Campus.gloss('g-raan', gloss3({ nodes: true, fixed: true, omArc: true, disc: false }));
 })();

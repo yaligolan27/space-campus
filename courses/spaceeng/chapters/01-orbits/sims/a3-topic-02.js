@@ -101,25 +101,4 @@
         K.fmt(shift * KM_PER_DEG) + ' ק"מ</b> על קו המשווה · <b>' + K.fmt(K.T_SOL / T, 1) + '</b> הקפות ביממה');
     });
   });
-
-  /* =====================================================================================
-     3. A whole day of ground track, for four very different orbits
-     ===================================================================================== */
-
-  /* =====================================================================================
-     Glossary visual: each revolution crosses the equator west of the one before
-     ===================================================================================== */
-  Campus.gloss('g-shift', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.52), t = 0, T = K.period(H_ISS), o = { T: T, inc: INC_ISS, lon0: 60 }, shift = K.ROT * T;
-    var REV = [trackPts(o, 0, T, 60), trackPts(o, T, 2 * T, 60), trackPts(o, 2 * T, 3 * T, 60)], V = window.ApolloView.add(api, cv, { lat0: 22, lon0: 38 });
-    function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, phase = Math.floor(t / 1.3) % 4, n;
-      ctx.clearRect(0, 0, w, h);
-      var M = fullMap(ctx, cv, C, { plain: true }, V);
-      for (n = 0; n < 3 && n <= phase; n++) M.track(REV[n], n === Math.min(phase, 2) ? C.b : C.b + '66', 2);
-      for (n = 0; n < 2 && n < phase; n++) arrowPts(ctx, M.xy(0, 60 - shift * n), M.xy(0, 60 - shift * (n + 1)), 4, 5, C.text, 2.5);
-      for (n = 0; n < 3 && n <= phase; n++) M.dot(0, 60 - shift * n, 4, C.text);
-    }
-    api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
-  });
 })();

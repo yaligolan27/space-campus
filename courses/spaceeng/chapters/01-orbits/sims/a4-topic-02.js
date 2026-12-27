@@ -1,7 +1,7 @@
 /* Chapter 4, topic 2: geosynchronous and geostationary orbits. */
 (function () {
   'use strict';
-  var K = window.ApolloCh4, fmt = K.fmt, D2R = K.D2R, R2D = K.R2D, TAU = 2 * Math.PI;
+  var K = window.ApolloCh4, fmt = K.fmt;
   /* ---- constants (fact log: plan/01-sources.md) ---- */
   var HOME = { lat: 31.5, lon: 35 };            // deg, the learner's station (Israel)
   var RQ = K.RE_EQ;                             // km: the orbits of this topic lie over the equator, so altitudes are measured from the equatorial radius
@@ -57,42 +57,4 @@
     api.loop(function (dt) { t += dt * 7200; if (inc.value || ecc.value) draw(); });                 // over the equator on a circle the satellite stands still
   }; };
   Campus.sim('t6-fig8', K.fig8({ inc: 0, ecc: 0, lon: HOME.lon, mark: { name: 'ישראל', lat: HOME.lat, lon: HOME.lon } }));
-
-  /* =====================================================================================
-     3. The view from the ground: the farther from the equator, the lower the satellite sits.
-     ===================================================================================== */
-
-  /* =====================================================================================
-     4. How many geostationary satellites cover the world, and what stays uncovered.
-     ===================================================================================== */
-
-  /* ---- glossary visuals ---- */
-  Campus.gloss('g-geo', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.8), t = 0;
-    function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, cx = w / 2, cy = h / 2, k = (Math.min(w, h) / 2 - 12) / K.R_GEO, a = t * 0.5, Re = K.RE * k;
-      ctx.clearRect(0, 0, w, h);
-      K.ring(ctx, cx, cy, K.R_GEO * k, C.b + '66', 1.5);
-      K.line(ctx, cx + Re * Math.cos(a), cy - Re * Math.sin(a), cx + K.R_GEO * k * Math.cos(a), cy - K.R_GEO * k * Math.sin(a), C.you + '88', 1.5, [4, 4]);
-      K.globe(ctx, cx, cy, Re, C, { lat0: 90, lon0: -a * R2D - 90 }, { faint: true });
-      K.dot(ctx, cx + Re * Math.cos(a), cy - Re * Math.sin(a), 4, C.you);
-      K.sat(ctx, cx + K.R_GEO * k * Math.cos(a), cy - K.R_GEO * k * Math.sin(a), C, C.b, 5);
-    }
-    api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
-  });
-  Campus.gloss('g-fig8', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.8), t = 0, o = { a: K.R_GEO, e: 0, inc: 45, node: 90, argp: 270, M0: 0 }, pts = K.track(o, 0, K.T_SID, 120);
-    function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, cx = w / 2, cy = h / 2, s = (h / 2 - 12) / 50, i, p;
-      ctx.clearRect(0, 0, w, h);
-      K.line(ctx, 10, cy, w - 10, cy, C.muted, 1); K.line(ctx, cx, 8, cx, h - 8, C.line, 1, [3, 4]);
-      K.text(ctx, 'קו המשווה', w - 12, cy - 10, C.muted, K.SMALL, 'right', true);
-      ctx.save(); ctx.strokeStyle = C.b; ctx.lineWidth = 2.5; ctx.beginPath();
-      for (i = 0; i < pts.length; i++) { if (i) ctx.lineTo(cx + pts[i][1] * s, cy - pts[i][0] * s); else ctx.moveTo(cx + pts[i][1] * s, cy - pts[i][0] * s); }
-      ctx.stroke(); ctx.restore();
-      p = K.sub(o, (t * 9000) % K.T_SID);
-      K.sat(ctx, cx + p[1] * s, cy - p[0] * s, C, C.b, 5);
-    }
-    api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
-  });
 })();
