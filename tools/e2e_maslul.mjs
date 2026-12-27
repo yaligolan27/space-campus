@@ -381,6 +381,7 @@ if (on('2', 'the campus home')) {
   await at('#/courses', 'main.walls .win');
   const walls = Object.fromEntries(await q.locator('main.walls .win[data-course]').evaluateAll((a) => a.map((e) => { const s = e.querySelector('small'), b = s.querySelector('b'), m = e.querySelector('.meter i'), pc = b ? b.textContent : ''; return [e.getAttribute('data-course'), { pc, s: s.textContent.slice(pc.length).trim(), m: m ? parseFloat(m.style.width) : 0 }]; })));
   same.courses = [walls.apollo.pc, walls.apollo.s];
+  const un = await under(q); check('all the courses, a few of them: the words pass under the bar, not over its logo and its words', !un.length, un.slice(0, 3).join(' | '));
   await at('#/me', 'main.mp .mp-p'); same.me = [norm(await text(q, '.mp-c span')), norm(await text(q, '.mp-p')).replace(/^.*\. (?=נשאר)|\.$/g, '')];
   check('the home, the course, the list of all the courses and the progress say the same percent and the same time', J(same.home) === J([far.pc, tiles[0].s]) && Object.values(same).every((x) => J(x) === J(same.home)), J(same));
   check('the list of all the courses: a line as full as the percent, and a course that was not begun says its chapters and how long it is, with no line', walls.apollo.m === parseFloat(far.pc) && ALL.slice(1).every((e) => !walls[e.id].pc && !walls[e.id].m && walls[e.id].s.startsWith(e.chapters + ' פרקים, ') && says(walls[e.id].s, long[e.id])), J(walls));
@@ -444,6 +445,7 @@ if (on('2', 'the campus home')) {
     await q.click('main .crsw > .lnk', { timeout: 3000 }).catch(() => {}); await q.waitForSelector('main.walls .win', { timeout: 5000 }).catch(() => {});
     const to = [new URL(q.url()).hash, await q.locator('main.walls .win[data-course]').count()];
     check(n + ' courses, ' + m + ': a link to all of them stands beside the heading of the row, and it shows them all', !seen.length && J(to) === J(['#/courses', n]) && !w.errors.length, J([seen, to]) + w.errors.join(' | '));
+    const un = await under(q); check(n + ' courses, ' + m + ': on the page of all of them the words pass under the bar, not over its logo and its words', !un.length, un.slice(0, 3).join(' | '));
     await w.ctx.close();
   }
 }

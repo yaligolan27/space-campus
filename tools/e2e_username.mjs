@@ -155,11 +155,15 @@ try {
   /* the registration is by approval: the account waits, an admin reads who it is, and the page that waited goes on by itself */
   const mode = (v) => a.evaluate((v) => window.CampusAuth.rpc('admin_set_setting', { p_key: 'registration_mode', p_value: v }), v);
   await mode('approval');
+  await a.goto(WEB + '/maslul/#/manage/people'); await a.fill('#mngQ', 'נועה');      /* the management stands open meanwhile, in the middle of a search */
   const W = await open({ phone: 390 }), w = W.page;
   await w.goto(WEB + '/account/'); await w.locator('.si-user form').waitFor(); await w.click('.si-turn'); await fill(w, 'gal.waits', 'orbit-42-moon');
   await w.locator('#pending form').waitFor(); ok(/מחכה לאישור/.test(await w.innerText('#pending')), 'by approval: a new account waits, and the page says so'); await fits(w, 'an account that waits, 390'); await shot(w, 'waits-390');
   await w.fill('#pending .in', 'גל ברק'); await w.click('#pending [type=submit]'); await w.locator('#pending form').waitFor({ state: 'detached' }); await shot(w, 'waits-named-390');
-  await a.goto(WEB + '/maslul/#/manage/people'); await a.reload(); await a.locator('#mngWait').waitFor();      /* the management reads its lists when it is opened */
+  const before = await a.locator('#mngWait').count();
+  await a.evaluate(() => { const now = Date.now; Date.now = () => now.call(Date) + 6e4; document.dispatchEvent(new Event('visibilitychange')); });      /* a minute later */
+  await a.locator('#mngWait').waitFor();
+  ok(!before && await a.inputValue('#mngQ') === 'נועה' && await a.locator('#bar [href="#/manage"] .badge').first().textContent() === '1', 'the management that stood open hears by itself of the account that waits, and what was being written stays');
   ok(/גל ברק/.test(await a.innerText('#mngWait')) && /gal\.waits/.test(await a.innerText('#mngWait')), 'the admin reads the full name beside the user name');
   await a.click('#mngWait [data-act=user-status][data-v=active]'); await a.locator('#mngWait').waitFor({ state: 'detached' });
   await w.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await home(w); ok(true, 'approved: the page that waited opens the campus by itself');

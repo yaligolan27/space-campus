@@ -156,6 +156,12 @@
        words and the small print. The arrow of the link under the first words says there what the mouse at the foot says */
     $('cue').hidden = small && !!$('peek');
     issY = Math.max(foot(says[0]) + 4, (foot(says[0]) + H - ($('cue').hidden ? 16 : 70) - $('iss').offsetHeight) / 2);
+    /* the widest of the three orbits ends before the words of the question that stand beside it, so that no line crosses a letter. On a
+       tablet held upright the question stands over the orbits, and there they fit into the window, with the Earth in the middle */
+    if (!small) {
+      var up = W <= H, side = Math.min.apply(null, says[1].w.map(function (q) { return q.getBoundingClientRect().left; }));
+      K[1].sx = up ? 0 : -0.3; K[1].d = 21.5 * Math.max(1, 0.47 * H / (up ? 0.44 * W : side - 0.37 * W));
+    }
     if (small) {
       K[3].m.sy = -0.4 - Math.max(0, foot(says[3]) + 24 - 0.25 * H) / (H / 2);        /* and the satellite sends from under the question, not from behind it */
       var top = foot(says[says.length - 1]) + 14, room = Math.max(120, H - 88 - top), r = Math.min(room / 2, 0.23 * H), k = K[END];

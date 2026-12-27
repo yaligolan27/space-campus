@@ -6164,6 +6164,13 @@
     var h = hint() || {}, A = window.CampusAuth;
     if ((+h.ib || 0) !== n && A && A.me) A.me(true).catch(function () {});
   }
+  /* and the other way round: the note says how many wait now. The number changes at once on every screen, and the management screens, when they are
+     open and no hand is on them, read who it is */
+  function inboxHeard() {
+    var n = manages() ? +(hint() || {}).ib || 0 : 0;
+    badgeAt('#/manage', n);
+    if (mngOpen() && window.CampusManage && Date.now() - HAND > 3e4) window.CampusManage.heard(n);
+  }
   function manageScreen() {
     if (mngOpen()) return;
     var s = state(), pr = practice(s);
@@ -6177,7 +6184,7 @@
     mngLoad().then(function () {
       if (!el.isConnected) return;
       el.removeAttribute('aria-busy');
-      window.CampusManage.mount(el, { esc: esc, ic: ic, hint: hint, rpc: rpc, errText: errText, dateOf: dateOf, acct: acct, waiting: inboxShow, first: first,
+      window.CampusManage.mount(el, { esc: esc, ic: ic, hint: hint, rpc: rpc, errText: errText, dateOf: dateOf, acct: acct, waiting: inboxShow, still: function () { return Date.now() - HAND > 3e3; }, first: first,
         win: function (id) { var e = CAT.filter(function (o) { return o.id === id; })[0]; return porthole(e && e.win, 0, e && e.win ? null : { ic: 'book' }); },
         courseName: function (id) { var o = COURSES[id]; return o ? o.name || o.n : ''; }, built: function (id) { return !!COURSES[id]; }, kind: function (id) { var o = COURSES[id]; return o ? courseKind(o) : 'base'; },
         courseIds: function () { return CAT.map(function (e) { return e.id; }); }, chapter: chapter, chapterAt: function (id, n) { var o = COURSES[id]; return o ? o.chapters.filter(function (c) { return c.num === n; })[0] || null : null; }, day: dayKey, days: daysWord, ago: agoDays, minutes: longText });
@@ -6285,7 +6292,8 @@
      drawn again. So are the screens that show the progress, when what was learnt on another device arrives from the account (campus-sync.js):
      a moment after the campus is opened, after the tab comes back, or while nobody uses it. Never under the hand (HAND), with a menu open or in
      the middle of something: then it waits for the next minute, or for the next screen. In the in-person system what is on now moves on by itself,
-     and so does what the staff open or mark: the attendance, an exam. There only what changed is written, and nothing comes in with a motion. */
+     and so does what the staff open or mark: the attendance, an exam. There only what changed is written, and nothing comes in with a motion.
+     Whoever answers for the campus or for a course hears of somebody new who waits, on any screen of the campus (inboxHeard()). */
   var DREW = '', BEHIND = false, HAND = 0;         /* DREW: the day on which the screen was drawn (route()). BEHIND: another device has added to the progress since */
   var OF_TODAY = /^(#\/(sys\/)?(practice|me)?|#\/sys)?$/, OF_RECORD = /^#\/(sys\/)?courses?(\/[a-z][a-z0-9]*)?$/;
   ['pointerdown', 'keydown', 'wheel'].forEach(function (k) { window.addEventListener(k, function () { HAND = Date.now(); }, { capture: true, passive: true }); });
@@ -6302,7 +6310,7 @@
     var h = location.hash, now = Date.now(), anew = DREW !== dayKey(now), gap = back ? MINUTE : 5 * MINUTE;
     if (document.hidden || !C) return;
     if (anew) outside(); else runGoesOn();
-    staffAsk(gap);
+    staffAsk(gap); if (!SP.sys && manages() && window.CampusAuth && window.CampusAuth.refresh) window.CampusAuth.refresh(mngOpen() ? MINUTE : gap);
     if ((OF_TODAY.test(h) ? anew || BEHIND : BEHIND && OF_RECORD.test(h)) && now - HAND > 3e4 && quiet()) {
       if (lookRaw() !== LOOK_SEEN) lookShow();
       inPlace(APP, route);
@@ -6398,11 +6406,12 @@
         if (b.hasAttribute('data-pick')) { v = b.getAttribute('data-pick').split(':'); lookPick(v[0], v[1], x, y); return; }
         v = SKIES.slice(1).filter(function (l) { return l.id !== k.b; }); lookPick('b', v[Math.floor(Math.random() * v.length)].id, x, y);      /* a surprise: another background, with its colours */
       });
-      /* the account note arrived (the name, a new permission); one that says what the last one said changes nothing on the screen */
-      function noteNow() { var h = hint(); return h ? JSON.stringify(h, function (k, v) { return k === 'at' ? undefined : v; }) : ''; }
+      /* the account note arrived (the name, a new permission); one that says what the last one said changes nothing on the screen, and the number
+         that waits for a manager is written by itself (inboxHeard()) */
+      function noteNow() { var h = hint(); return h ? JSON.stringify(h, function (k, v) { return k === 'at' || k === 'ib' ? undefined : v; }) : ''; }
       var note = noteNow(), NOTE_K = String(cz().k);
       document.addEventListener('campus:acct', function () {
-        var n = noteNow(), k = String(cz().k); if (n === note) return; note = n;
+        var n = noteNow(), k = String(cz().k); inboxHeard(); if (n === note) return; note = n;
         if (k !== NOTE_K) { NOTE_K = k; CARDS = null; FITTED = false; }      /* another course may be learnt now: its questions join */
         outlines().catch(function () {}).then(function () { if (quiet()) route(); });
       });

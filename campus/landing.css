@@ -120,7 +120,8 @@ a{color:inherit}
 @media (min-width:761px) and (max-aspect-ratio:1/1){
   .tour{flex-direction:column;align-items:stretch;gap:30px}
   .tour .say{width:auto}.dev{width:100%}
-  .trip .tour .say{--c:0%;inset-inline:var(--side);top:max(110px,calc(50vh - 36vw - 90px))}
+  .trip .part[data-at="1"] .say,.trip .part[data-at="3"] .say{max-width:none;top:max(150px,calc(50vh - 44vw))}      /* over the orbits and over the satellite, so that no line crosses a letter */
+  .trip .tour .say{--c:0%;inset-inline:var(--side);top:max(110px,calc(50vh - 36vw + 10px))}      /* the words and the screen together stand in the middle */
   .trip .stage{--dw:calc(100vw - 2*var(--side))}
   .trip .dev{left:var(--side);top:var(--dt,330px)}
 }
