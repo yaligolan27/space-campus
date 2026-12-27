@@ -2126,6 +2126,16 @@ if (on('6b', 'the big practice exams of a digital course')) {
       for (const q of x.qs) if (q.type !== 'mcq' || !(q.options.length > 2) || !q.options[q.ok] || !q.explain || !words(J(q)) || /נושא \d|בפרק הזה|(?<![א-ת])(?:[וכש]{0,2}[בה]ספר|מ?ספר הקורס)(?![א-ת])/.test(J([q.q, q.options, q.why, q.explain]))) no(q.id);
     }
     check('its exams: as many questions as they say, from each of their chapters and joining them, enough for another try, each with its answer, why, and the steps that teach it, in words that need no chapter beside them', !bad.length, c.id + ' ' + bad.slice(0, 6).join(' | '));
+    /* a course that is also taught in person, with exams that its staff opens (docs/practice-exams.md) */
+    if (await stat(join(ROOT, 'maslul/data', c.id + '-exams')).catch(() => null)) {
+      const shown = new Set(c.xs.flatMap((x) => x.D.joint.map((q) => q.id)));
+      for (const ch of c.O.chapters) {
+        const pk = await fileOf('hub/packs/' + c.id + '/' + ch.id + '.json');
+        for (const q of [...pk.test, ...pk.sections.map((s) => s.check || {}), ...pk.lessons.flatMap((l) => ((l.test || {}).forms || []).flat())]) shown.add(q.id);
+      }
+      const more = [...new Set(c.xs.flatMap((x) => x.qs.map((q) => q.id)).filter((id) => !shown.has(id)))];
+      check('they show no question of the exams that its staff opens, except those that the campus asks already', !more.length, c.id + ' ' + more.length + ' ' + more.slice(0, 6).join(' '));
+    }
   }
   /* a learner who passed some chapters, and read others without their exam */
   const store = (c, passed, read = [], more = {}) => ({ 'etz7-state:solo': J({ v: 1, started: ago(9), course: c.id, cur: {}, topic: [...passed, ...read].pop(), cards: {}, evidence: [], days: {}, sims: [], prefs: {}, saved: ago(0.1), ...more,

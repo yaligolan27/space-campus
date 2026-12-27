@@ -15,6 +15,10 @@ the practice exam of the chapter; those of the practice exam come last. One try 
 twice while there is another. Only questions with answers to choose from: one that has to be computed interrupts a long exam,
 and says little about understanding. And only questions that can be read outside their chapter: alone().
 
+"locked_pool": true in exams.json: the exams of the chapters are also the exams of a course in person, which its staff opens
+(docs/practice-exams.md). Then nothing of their pool is shown here that the campus does not show already: the questions come from the
+quizzes of the topics, first those that a learner does not meet in them, and then from the practice exam of the chapter.
+
 A question here: a question of the packs (type, q, options, ok, why, explain), with
   id   its own id (hn01-q-x-032, or spaceeng-j-a01)
   at   the steps that teach it, the main one first: [chapter, lesson, number of the step, name of the step]
@@ -29,9 +33,10 @@ MINUTE = 1.25                         # of a question here: they are longer than
 STEP = re.compile(r"(\d\d)/(t\d+-s\d+)")
 # "a question that joins topic 4 (...) and topic 6 (...)." in an explanation that was written for the exam of the chapter
 JOINS = re.compile(r"(?:שאלה ש?מ(?:שלבת|חברת):?|זה הקשר בין)(?:[ ,]+(?:ו?את )?[ול]?נושא \d+(?: \([^()]*\))?)+[.:]\s*")
-# what else only makes sense inside a chapter: a topic by its number, "in this chapter", "in the demonstration", "you saw"; and the book of the
-# course in person, which a learner of the campus does not have
-INSIDE = re.compile(r"נושא(?:ים)? \d|(?<![א-ת])[בהל]פרק(?![א-ת])(?! (?:\d|זמן))|(?<![א-ת])(?:בהדגמה|[וכש]{0,2}(?:[בה]|מה|לה)ספר|מ?ספר הקורס)(?![א-ת])|ראיתם")
+# what else only makes sense inside a chapter: a topic by its number, "in this chapter", "in the demonstration", "you saw", or "the same two
+# cameras" of the question before; and the book of the course in person, which a learner of the campus does not have
+INSIDE = re.compile(r"נושא(?:ים)? \d|(?<![א-ת])[בהל]פרק(?![א-ת])(?! (?:\d|זמן))|(?<![א-ת])(?:בהדגמה|שבהדמיה|כמו בהדמיה|הקווים בגרף|העיקר בנושא|[וכש]{0,2}(?:[בה]|מה|לה)ספר|מ?ספר הקורס)(?![א-ת])|ראיתם"
+                    r'|"q": "אות[םן] ')
 
 
 def deal(rows, each, most):
@@ -61,7 +66,21 @@ def question(qid, at, r, it):
     return {"id": qid, "at": at, "r": r, **{k: v for k, v in it.items() if k != "a"}}
 
 
-def read_chapter(folder, pack, pid, hub):
+def quiz_questions(pk, pid, Q):
+    """The questions of the quizzes of the topics, for a course that keeps the pool of its exams: (its question in the chapter, its id,
+    what is asked, how much of it a learner has met: 0 not at all, 1 only in a second try of the quiz, 2 in the first one)."""
+    import build_lessons
+    tries, out = build_lessons.quiz_tries(pk), []
+    for q in (q for L in pk["lessons"] for form in (L.get("test") or {}).get("forms") or [] for q in form):
+        key = q["id"][len(pid) + 1:]
+        src = Q.get(key) or Q[key[:-1]]                      # q-t1-z1b is the second wording of q-t1-z1
+        # a second wording that has no explanation of its own shows that of the first, which speaks of other numbers
+        if q["type"] == "mcq" and (key in Q or src["variants"][0].get("explanation")):
+            out.append((src, q["id"], {k: v for k, v in q.items() if k not in ("id", "sec", "kc")}, 2 - tries[q["id"]] if q["id"] in tries else 0))
+    return out
+
+
+def read_chapter(folder, pack, pid, hub, locked=False):
     """What an exam needs of a chapter: {rows: its questions for deal(), at: step -> where it stands, cards: step -> its review questions}."""
     data = json.loads((folder / "chapter.json").read_text(encoding="utf-8"))
     pk = json.loads(pack.read_text(encoding="utf-8"))
@@ -74,18 +93,18 @@ def read_chapter(folder, pack, pid, hub):
     met = {q["id"] for q in pk.get("test") or []} | {s["check"]["id"] for s in pk["sections"] if s.get("check")}
     met |= {q["id"] for L in pk["lessons"] for form in (L.get("test") or {}).get("forms") or [] for q in form}
     first = {t["id"]: t["children"][0]["anchor"] for t in data["map"]["children"] if t.get("children")}
-    rows = []
+    Q, rows = data["questions"], []
+    found = quiz_questions(pk, pid, Q) if locked else []
     for qid in (data.get("exam") or {}).get("pool", []):
-        q = data["questions"].get(qid)
-        it = q and q.get("type") == "mcq" and hub.item(q)
+        q, known = Q.get(qid), f"{pid}-{qid}" in met
+        if q and q.get("type") == "mcq" and (known or not locked):
+            found.append((q, f"{pid}-{qid}", hub.item(q), 3 if known else 0))
+    for q, qid, it, how in found:
         it = it and alone(it)
-        if not it:
-            continue
         step = q["anchor"] if q.get("anchor") in at else first.get(q.get("topic"))
-        if step not in at:
-            continue
-        rows.append({"topic": q["topic"], "ideas": q.get("atoms") or [], "met": f"{pid}-{qid}" in met, "easy": q.get("level") == 1, "deep": q.get("layer") == 2,
-                     "q": question(f"{pid}-{qid}", [at[step]], cards.get(step, []), it)})
+        if it and step in at:
+            rows.append({"topic": q["topic"], "ideas": q.get("atoms") or [], "met": how, "easy": q.get("level") == 1, "deep": q.get("layer") == 2,
+                         "q": question(qid, [at[step]], cards.get(step, []), it)})
     rows.sort(key=lambda x: (x["easy"], x["deep"]))          # what only has to be remembered comes last, and what needs the deeper reading before it
     return {"rows": rows, "at": at, "cards": cards}
 
@@ -129,7 +148,7 @@ def write(out, base, pre, packs, outline):
 
     slug = {f"{e['n']:02d}": e["slug"] for e in json.loads((base / "course.json").read_text(encoding="utf-8"))["chapters"]}
     here = {c["id"][len(pre):]: c["id"] for c in outline["chapters"]}
-    chapters = {n: read_chapter(base / "chapters" / slug[n], packs / f"{pid}.json", pid, hub) for n, pid in here.items()}
+    chapters = {n: read_chapter(base / "chapters" / slug[n], packs / f"{pid}.json", pid, hub, said.get("locked_pool") is True) for n, pid in here.items()}
     exams = {e["id"]: e for e in said.get("exams") or []}
     where, ready = {}, {}                                    # the chapters of each exam, by number; and is all of it here
     for i, p in enumerate(outline["parts"]):
