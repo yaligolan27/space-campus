@@ -402,7 +402,7 @@
     "sun-angle",
     "eps"
    ],
-   "viz": "g-angle"
+   "viz": "g-sada"
   },
   {
    "id": "degradation",
@@ -509,7 +509,7 @@
     "secondary-battery",
     "specific-energy"
    ],
-   "viz": "g-battery"
+   "viz": "g-primary"
   },
   {
    "id": "secondary-battery",
@@ -898,7 +898,7 @@
     "safe-mode",
     "current-limiter"
    ],
-   "viz": "g-bus"
+   "viz": "g-twin"
   },
   {
    "id": "load-shedding",
@@ -912,7 +912,7 @@
     "safe-mode",
     "load"
    ],
-   "viz": "g-bus"
+   "viz": "g-shed"
   },
   {
    "id": "safe-mode",
@@ -926,7 +926,7 @@
     "load-shedding",
     "redundancy"
    ],
-   "viz": "g-bus"
+   "viz": "g-safe"
   }
  ]
 }

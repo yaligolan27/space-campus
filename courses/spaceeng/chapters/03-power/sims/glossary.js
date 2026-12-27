@@ -338,4 +338,82 @@
     ['מחשב', 'מקלט', 'משדר', 'מצלמה'].forEach(function (s, i) { T(ctx, s, X[i], h - 36, i === 3 && st ? C.b : st === 1 ? C.muted : C.text); });
     T(ctx, ['כולם מחוברים לאותו פס', 'קצר במצלמה: המתח צונח לכולם', 'המתג ניתק רק את המצלמה'][st], w / 2, h - 12, C.text);
   }));
+  /* ---- five more: a battery that empties once, two of the same thing, what is switched off first, taking care of itself only, a wing that follows the Sun ---- */
+  Campus.gloss('g-primary', pic(0.94, function (ctx, w, h, t, C) {                 // Sputnik 1 lived on batteries that cannot be charged: three weeks, and then silence
+    var T0 = 11.5, q = lap(t + 5.2, T0), day = Math.min(21, 21 * q.u / 8), on = day < 21, r = { x: 0, y: 0, w: w * 0.7, h: h - 46 }, p = r.w / 3.6, x = r.w * 0.68, y = r.h * 0.4, lev = Math.round(24 * (1 - day / 21)) / 24, k;
+    S.onBox(ctx, r.x, r.y, r.w, r.h);
+    L.inside(ctx, r, function () {
+      var cam = S.orbitCam({ x: 0, y: 0, w: r.w, h: r.h, yaw: 56, pitch: -10, dist: 40, fov: 2 * Math.atan(r.h / 2 / (40 * p)) / D, at: [0, 0, 0], shift: [x / r.w - 0.5, y / r.h - 0.5] }), it = [{ m: 'ball', M: S.mat([0, 0, 0], null, [0.29, 0.29, 0.29]), c: '#dfe4ec', metal: 0.92, r: 0.2 }, { m: 'ring', M: S.mat([0, 0, 0], S.toZ([1, 0, 0]), [0.292, 0.292, 0.1]), c: '#8e98a6', metal: 0.85, r: 0.35 }];
+      [[35, 0], [-35, 0], [0, 35], [0, -35]].forEach(function (a) {              // four antennas swept back, 2.4 and 2.9 metres long
+        var d = S.unit([-1, Math.tan(a[0] * D), Math.tan(a[1] * D)]), l = a[0] ? 2.4 : 2.9, z = S.toZ(d); it.push({ m: 'rod', M: S.mat(S.scale(d, 0.24 + l / 2), z, [0.013, 0.013, l]), c: '#c9d0da', metal: 0.7, r: 0.3 }, { m: 'rod', M: S.mat(S.scale(d, 0.33), z, [0.034, 0.034, 0.16]), c: '#aab3c0', metal: 0.8, r: 0.3 });
+      });
+      ctx.fillStyle = '#050a16'; ctx.fillRect(0, 0, r.w, r.h); S.stars(ctx, cam, { a: 0.7 }); S.limb(ctx, r, { lon: 20, lat: 30, cx: r.w * 0.4, gy: r.h - 20, r: 420, km: 420 / 6371, cover: 0.7 });
+      if (on) for (k = 0; k < 3; k++) { var v = (t * 0.7 + k / 3) % 1; ctx.save(); ctx.globalAlpha = 0.85 * (1 - v) * Math.min(1, v * 6); ctx.strokeStyle = '#ffc233'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 24 + 54 * v, -0.75, 0.75); ctx.stroke(); ctx.restore(); }
+      S.draw(ctx, { cam: cam, items: it, sun: [0.55, 0.45, -0.7], shine: 0.6, amb: 0.36, shadow: 0 });
+      word(ctx, r.w, on ? 'ביפ… ביפ…' : 'שקט', r.w - 32, r.h * 0.68, on ? '#ffc233' : '#FFFFFF', K.LABEL); dark(ctx, r, q.veil);
+    });
+    stand(ctx, w, h, w * 0.86, r.h - 27, (r.h - 60) / 0.31, lev, function () { return { items: H.cells([0, 0, 0], 1, lev, '#f5a623', { n: 2, m: 1 }), sun: [-0.4, -0.6, 0.7], amb: 0.38 }; });
+    T(ctx, 'סוללות', w * 0.86, 12, C.text); T(ctx, Math.round(100 * (1 - day / 21)) + '%', w * 0.86, r.h - 5, on ? C.text : C.b, K.LABEL);
+    T(ctx, on ? 'ספוטניק 1, יום ' + Math.max(1, Math.ceil(day)) + ' בחלל' : 'ספוטניק 1, אחרי שלושה שבועות', w / 2, h - 28, C.text); T(ctx, 'מתרוקנת פעם אחת, ואי אפשר לטעון', w / 2, h - 9, C.text);
+  }));
+  Campus.gloss('g-twin', pic(0.96, function (ctx, w, h, t, C) {                    // two batteries, and each of them can do the work alone: one breaks, and the computer does not even notice
+    var T0 = 10, u = (t + 6) % T0, st = u < 3.4 ? 0 : u < 4.8 ? 1 : 2, x = [w * 0.77, w * 0.23], yb = h - 48, yc = h * 0.25, p = 300, yt = yb - 0.345 * p, k, full = 0.82;
+    x.forEach(function (X, i) {
+      var cut = i === 1 && st, c = cut ? C.muted : C.c, mid = w / 2 + (i ? -1 : 1) * 17; ctx.save(); if (cut) ctx.globalAlpha = 0.45; K.line(ctx, X, yt, X, yc, c, 3); if (!cut) K.line(ctx, X, yc, mid, yc, c, 3); else K.line(ctx, X + 24, yc, mid, yc, c, 3); ctx.restore();
+      if (!cut) H.flow(ctx, [[X, yt], [X, yc], [mid, yc]], t * (st ? 0.8 : 0.4), st ? 5 : 3, C.c, 3.4);
+      if (cut) { ctx.save(); ctx.translate(X, yc); ctx.rotate(-0.6); K.line(ctx, 0, 0, 21, 0, C.b, 3.4); ctx.restore(); K.dot(ctx, X, yc, 3.6, C.b); K.dot(ctx, X + 24, yc, 3.6, C.muted); }
+    });
+    stand(ctx, w, h, w / 2, h / 2, p, st ? 'one' : 'two', function (c) {
+      var bad = H.cells([c.X(x[1]), 0, c.Z(yb)], 1, st ? 0.12 : full, C.c, { n: 3, m: 1 }); return { items: H.cells([c.X(x[0]), 0, c.Z(yb)], 1, full, C.c, { n: 3, m: 1 }).concat(st ? H.dim(bad, 0.36) : bad, H.DEV.computer([0, 0, c.Z(yc)], 1.35)), sun: [-0.4, -0.6, 0.7], amb: 0.36 };
+    });
+    if (st === 1) { var a = 0.55 + 0.45 * Math.sin(t * 19), g = ctx.createRadialGradient(x[1], yt, 1, x[1], yt, 30); g.addColorStop(0, '#fff2dd'); g.addColorStop(0.3, C.b); g.addColorStop(1, C.b.slice(0, 7) + '00'); ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = g; ctx.fillRect(x[1] - 30, yt - 30, 60, 60); ctx.restore(); }
+    T(ctx, 'המחשב עובד', w / 2, 11, C.text); T(ctx, 'סוללה א׳', x[0], h - 31, C.text); T(ctx, st ? 'התקלקלה' : 'סוללה ב׳', x[1], h - 31, st ? C.b : C.text);
+    T(ctx, st ? 'השנייה ממשיכה לבד' : 'שתיים, וכל אחת מספיקה לבדה', w / 2, h - 10, C.text);
+  }));
+  Campus.gloss('g-shed', pic(0.98, function (ctx, w, h, t, C) {                    // the electricity gets less, and the switches go down one after the other: the camera first, the receiver never
+    var N = [['מקלט', 10, 'receiver'], ['מחשב', 40, 'computer'], ['חימום', 50, 'heater'], ['משדר', 150, 'radio'], ['מצלמה', 200, 'camera']], T0 = 13, u = (t + 6.6) % T0, sum = [0, 10, 50, 100, 250, 450], give = u < 1.6 ? 450 : u < 5.6 ? 450 - 350 * L.ease((u - 1.6) / 4) : u < 10.6 ? 100 : u < 12 ? 100 + 350 * L.ease((u - 10.6) / 1.4) : 450, p = 262, X = N.map(function (n, i) { return w * (0.9 - 0.2 * i); }), y0 = 42, yd = h * 0.44, ys = h * 0.71, shown = Math.round(give / 10) * 10, on = sum.slice(1).map(function (s) { return shown >= s; }), k, e;
+    for (k = 0; k < 5 && give > sum[k + 1] - 0.01; k++); e = k >= 5 ? 5 : k + (give - sum[k]) / (sum[k + 1] - sum[k]);
+    L.round(ctx, w * 0.0, y0 - 6, w, 12, 6, C.muted.slice(0, 7) + '40'); L.round(ctx, w - w * e / 5, y0 - 6, w * e / 5, 12, 6, '#f5a623');
+    X.forEach(function (x, i) { K.line(ctx, x, y0 + 8, x, yd - 22, on[i] ? '#f5a623' : C.muted.slice(0, 7) + '66', 2.4); if (on[i]) H.flow(ctx, [[x, y0 + 8], [x, yd - 20]], t * 0.9 + i * 0.3, 1, '#f5a623', 3); });
+    stand(ctx, w, h, w / 2, h / 2, p, on.join(), function (c) {
+      return { items: N.reduce(function (a, n, i) {
+        var d = H.DEV[n[2]]([c.X(X[i]), 0, c.Z(yd)], 1.18), s = [c.X(X[i]), 0, c.Z(ys)]; a = a.concat(on[i] ? d : H.dim(d, 0.36));
+        a.push(H.item(s, 'box', [0, 0.02, 0], [0.092, 0.03, 0.19], { c: '#b4bdcb', metal: 0.05, r: 0.5 }), H.item(s, 'box', [0, 0.002, 0], [0.05, 0.012, 0.1], { c: '#2a3240', r: 0.6 }), H.item(s, 'box', [0, -0.022, on[i] ? 0.022 : -0.022], [0.036, 0.05, 0.036], { q: S.turn([1, 0, 0], on[i] ? 24 : -24), c: on[i] ? '#2fae7c' : '#ff8a4a', r: 0.4, metal: 0.05 }));
+        return a;
+      }, []), sun: [-0.4, -0.7, 0.6], amb: 0.36 };
+    });
+    T(ctx, 'החשמל שיש: ' + K.fmt(shown) + ' ואט', w / 2, 14, C.text, K.LABEL);
+    N.forEach(function (n, i) { T(ctx, n[0], X[i], h - 34, on[i] ? C.text : C.b); });
+    T(ctx, 'המצלמה כבה ראשונה, המקלט אף פעם', w / 2, h - 11, C.text);
+  }));
+  Campus.gloss('g-safe', pic(1.0, function (ctx, w, h, t, C) {                     // something went wrong: the satellite turns its wings to the Sun, puts the camera and the transmitter out and waits
+    var T0 = 14, u = (t + 6.2) % T0, st = u < 2.4 ? 0 : u < 3.8 ? 1 : u < 13 ? 2 : 3, turn = st === 0 ? 0 : st === 1 ? 0 : st === 2 ? L.ease(K.clamp((u - 3.8) / 1.8, 0, 1)) : 1 - L.ease(u - 13), on = st < 2 || st === 3, r = { x: 0, y: 0, w: w, h: h * 0.64 }, sx = w * 0.13, sy = 24, x = w * 0.56, y = r.h * 0.5, s = 23, a = Math.atan2(sx - x, y - sy), k;
+    S.onBox(ctx, r.x, r.y, r.w, r.h);
+    L.inside(ctx, r, function () {
+      var cam = S.orbitCam({ x: 0, y: 0, w: r.w, h: r.h, dist: 40, yaw: 20, pitch: 20, fov: 12 }); ctx.fillStyle = '#050a16'; ctx.fillRect(0, 0, r.w, r.h); S.stars(ctx, cam, { a: 0.7 });
+      S.limb(ctx, r, { lon: 20, lat: 30, cx: w * 0.56, gy: r.h - 17, r: 460, km: 460 / 6371, cover: 0.7 }); L.sun(ctx, sx, sy, 13, C, 3);
+      for (k = -1; k <= 1; k++) { var n = [Math.cos(a), Math.sin(a)], d = [Math.sin(a), -Math.cos(a)], o = k * 17 * (0.55 + 0.45 * turn), b = [x + d[0] * 13 + n[0] * o, y + d[1] * 13 + n[1] * o], f = [sx - d[0] * 20 + n[0] * o * 0.7, sy - d[1] * 20 + n[1] * o * 0.7]; ctx.save(); ctx.globalAlpha = 0.45 + 0.35 * turn; K.line(ctx, f[0], f[1], b[0], b[1], '#ffc233', 1.6, [6, 5]); ctx.restore(); }
+      if (!on) for (k = 0; k < 2; k++) { var v = (t * 0.45 + k / 2) % 1; ctx.save(); ctx.globalAlpha = 0.9 * (1 - v) * Math.min(1, v * 6); ctx.strokeStyle = '#7fd4ff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(w * 0.86, r.h - 11, 8 + 58 * v, -2.75, -1.75); ctx.stroke(); ctx.restore(); }
+      L.sat(ctx, x, y, s, { yaw: 24, pitch: 42, sun: [0.1, 0.1, -1], turn: a * turn });
+      K.dot(ctx, w * 0.86, r.h - 11, 3.4, '#7fd4ff');
+      word(ctx, w, ['הכול עובד', 'משהו השתבש', 'הכנפיים אל השמש', 'חוזרים לעבוד'][st], w * 0.7, 15, st === 1 ? '#ff9a6a' : '#FFFFFF', K.LABEL);
+    });
+    var N = [['מקלט', 'receiver', 1], ['מחשב', 'computer', 1], ['חימום', 'heater', 1], ['משדר', 'radio', 0], ['מצלמה', 'camera', 0]], X = N.map(function (n, i) { return w * (0.9 - 0.2 * i); }), yd = r.h + 26;
+    stand(ctx, w, h, w / 2, h / 2, 262, on ? 'all' : 'three', function (c) { return { items: N.reduce(function (z, n, i) { var it = H.DEV[n[1]]([c.X(X[i]), 0, c.Z(yd)], 1.1); return z.concat(on || n[2] ? it : H.dim(it, 0.34)); }, []), sun: [-0.4, -0.7, 0.6], amb: 0.36 }; });
+    N.forEach(function (n, i) { T(ctx, n[0], X[i], h - 30, on || n[2] ? C.text : C.b); });
+    T(ctx, on ? 'מצלם ומשדר כרגיל' : 'שומר על עצמו ומחכה לפקודות', w / 2, h - 9, C.text);
+  }));
+  Campus.gloss('g-sada', pic(0.92, function (ctx, w, h, t, C) {                    // seen from the satellite the Sun goes once round the sky in every orbit, and the wing follows it like a sunflower
+    var r = { x: 0, y: 0, w: w, h: h }, f = (((48 - t * 22) % 360) + 360) % 360, s = 27, cx = w / 2, cy = h * 0.43, R = h * 0.335 / s, E = w * 1.05, gy = cy + w * 0.25, sun = [Math.sin(f * D), 0, -Math.cos(f * D)], k, i, ring = [];
+    S.onBox(ctx, 0, 0, w, h);
+    L.inside(ctx, r, function () {
+      var cam = S.orbitCam({ x: 0, y: 0, w: w, h: h, dist: 40, yaw: 50, pitch: 15, fov: 2 * Math.atan(h / 2 / (40 * s)) / D, shift: [cx / w - 0.5, cy / h - 0.5] }), at = cam.at(S.scale(sun, R)), lit = K.clamp((Math.hypot(at[0] - cx, at[1] - gy - E) - E) / 14 + 0.5, 0, 1);
+      ctx.fillStyle = '#050a16'; ctx.fillRect(0, 0, w, h); S.stars(ctx, cam, { a: 0.7 });
+      for (i = 0; i < 72; i++) { ring = cam.at([R * Math.sin(5 * i * D), 0, -R * Math.cos(5 * i * D)]); K.dot(ctx, ring[0], ring[1], 1, 'rgba(255,194,51,0.6)'); }
+      L.sun(ctx, at[0], at[1], 12, C, 3); S.limb(ctx, r, { lon: 20, lat: 30, cx: cx, gy: gy, r: E, km: E / 6371, cover: 0.7 });
+      var it = S.sat({ wing: -f }); S.draw(ctx, { cam: cam, items: lit < 0.99 ? H.dim(it, 0.45 + 0.55 * lit) : it, sun: lit > 0.02 ? sun : [0.3, 0.5, 1], shine: 0.5, amb: 0.34, shadow: 0 });
+      if (lit > 0.5) for (k = -1; k <= 1; k += 2) { var a = cam.at(S.add(S.scale(sun, R - 0.75), [0, 0.35 * k, 0])), b = cam.at(S.add(S.scale(sun, 0.1), [0, 1.37 * k, 0])); ctx.save(); ctx.globalAlpha = 0.8; K.line(ctx, a[0], a[1], b[0], b[1], '#ffc233', 1.6, [5, 5]); ctx.restore(); }
+      word(ctx, w, 'הכנף עוקבת אחרי השמש', w / 2, h - 34, '#ffc233', K.LABEL); word(ctx, w, 'והגוף פונה כל הזמן לכדור הארץ', w / 2, h - 14, '#FFFFFF');
+    });
+  }));
 })();

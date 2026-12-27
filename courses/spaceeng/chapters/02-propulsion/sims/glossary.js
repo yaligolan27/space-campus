@@ -259,6 +259,213 @@
       dark(ctx, r, q.veil);
     });
   }));
+  /* ---- terms that used to share the picture of a neighbour ---- */
+  Campus.gloss('g-g0', L.fixed(0.78, function (ctx, w, h, C, api) {                     // the pull changes with the place, the number in the formula does not
+    var a = w / 3, q = Math.min(35, a / 2 - 3), y = 26 + q, top = y + q + 26, z = (h - 26 - top) / 9.8, s = 1.56 * q / N.TANK.h;
+    T(ctx, 'הכבידה משתנה ממקום למקום', w / 2, 10, C.e);
+    [['על הקרקע', 9.8], ['במסלול', 8.0], ['ליד הירח', 1.6]].forEach(function (o, i) {
+      var x = w - (i + 0.5) * a, r = { x: x - q, y: y - q, w: 2 * q, h: 2 * q }, X = x - 13;                    // from right to left, as one reads
+      S.onBall(ctx, x, y, q);
+      R.inside(ctx, r, function () {
+        if (!i) N.stay(ctx, { x: r.x, y: r.y, w: r.w, h: r.h * 1.06 }, 0.2, api); else N.sky(ctx, r, 60, api, i === 1 ? 0.7 : 0);
+        if (i === 2) { ctx.fillStyle = '#02040a'; ctx.fillRect(r.x, r.y, r.w, r.h); R.pic(ctx, 'pull-moon', { x: x - 2.1 * q, y: y + 0.42 * q, w: 4.2 * q, h: 4.2 * q }, api); }
+        flask(ctx, x, y - 0.8 * q, s, 0.7, C.b, api);
+      }, q);
+      K.ring(ctx, x, y, q, C.line, 1.2); T(ctx, o[0], x, y + q + 13, C.text, K.SMALL);
+      K.arrow(ctx, X, top, X, top + Math.max(8, o[1] * z), C.e, i === 2 ? 2.4 : 3.4); K.text(ctx, K.fmt(o[1], 1), X + 11, top + 11, C.e, K.NUM, 'left');
+    });
+    T(ctx, 'בנוסחה כותבים תמיד 9.81', w / 2, h - 11, C.you, K.LABEL);
+  }));
+  var HYB = N.bell(6, { rc: 2.9, lc: 9.6 }), HYBF = N.flow(HYB);
+  Campus.gloss('g-hybrid', pic(0.54, function (ctx, w, h, t, C) {                     // oxygen runs along a block that is like rubber: close the valve and the fire is out
+    var u = (t + 0.4) % 8.4, on = u < 5 ? 1 : u < 5.35 ? 1 - (u - 5) / 0.35 : u > 7.9 ? (u - 7.9) / 0.5 : 0, turn = u < 4.6 ? 0 : u < 5 ? (u - 4.6) / 0.4 : u < 7.5 ? 1 : u < 7.9 ? 1 - (u - 7.5) / 0.4 : 0, burnt = K.clamp(u / 5, 0, 1);
+    var k = w / 25.5, y = h * 0.49, tank = 2.3 * k, x0 = 2 * tank + 4.1 * k + 6, x = x0 + HYB.lc * k, rc = HYB.rc * k, hole = (0.95 + 0.55 * burnt) * k, a0 = x0 + 0.9 * k, a1 = x0 + 7.1 * k, vx = 2 * tank + 1.9 * k, i;
+    /* the tank of oxygen and its pipe */
+    ctx.save(); ctx.lineCap = 'butt'; [['#39424F', 0.95], ['#AEB8C6', 0.72], [C.a, 0.42]].forEach(function (z) { ctx.strokeStyle = z[0]; ctx.lineWidth = z[1] * k; ctx.beginPath(); ctx.moveTo(2 * tank, y); ctx.lineTo(x0 - 4, y); ctx.stroke(); });
+    if (!turn) { ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 0.16 * k; ctx.setLineDash([3, 7]); ctx.lineDashOffset = -t * 34; ctx.beginPath(); ctx.moveTo(2 * tank, y); ctx.lineTo(x0 - 4, y); ctx.stroke(); ctx.setLineDash([]); } ctx.restore();
+    R.ball(ctx, tank + 2, y, tank, '#dfe7f0', 1); S.onBall(ctx, tank + 2, y, tank * 0.8); ctx.fillStyle = '#0c1422'; ctx.beginPath(); ctx.arc(tank + 2, y, tank * 0.8, 0, TAU); ctx.fill(); N.liquid(ctx, tank + 2, y, tank * 0.8, 0.8 - 0.3 * burnt, '#4aa3e6', true);
+    /* the block of fuel, the fire in its hole, and the nozzle */
+    N.cut(ctx, { x: x, y: y, k: k, sh: HYB, fl: HYBF, pc: 3e6, pa: 3e6 * HYBF.pe, t: t, end: w - x, tail: w - x - HYB.L * k, half: 3.6 * k, wall: 5, feed: 0, glow: on });
+    [-1, 1].forEach(function (o) {
+      var ya = y + o * hole, yb = y + o * rc, g = ctx.createLinearGradient(0, ya, 0, yb); g.addColorStop(0, on > 0.4 ? '#8a4a28' : '#544840'); g.addColorStop(0.2, '#4b3d36'); g.addColorStop(1, '#2b2320'); ctx.fillStyle = g; ctx.fillRect(a0, Math.min(ya, yb), a1 - a0, Math.abs(yb - ya));
+      for (i = 0; i < 46; i++) { ctx.fillStyle = i % 3 ? 'rgba(255,235,215,0.10)' : 'rgba(0,0,0,0.25)'; ctx.fillRect(a0 + 2 + L.rnd(i, 3) * (a1 - a0 - 4), Math.min(ya, yb) + 2 + L.rnd(i, 7 + o) * (Math.abs(yb - ya) - 4), 1.4, 1.4); }
+      if (on > 0.05) { ctx.save(); ctx.globalAlpha = on; ctx.strokeStyle = '#ffd08a'; ctx.lineWidth = 1.8; ctx.beginPath(); for (i = 0; i <= 24; i++) { var X = a0 + (a1 - a0) * i / 24, Y = ya + o * 0.7 * Math.sin(i * 1.9 + t * 9); if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); } ctx.stroke(); ctx.restore(); }
+    });
+    /* the valve: its handle lies along the open pipe, and across a closed one */
+    var b = turn * Math.PI / 2; R.ball(ctx, vx, y, 0.92 * k, '#c4ccd8', 1); ctx.save(); ctx.translate(vx, y); ctx.rotate(b); ctx.lineCap = 'round'; ctx.strokeStyle = '#5d2417'; ctx.lineWidth = 0.92 * k; ctx.beginPath(); ctx.moveTo(-1.5 * k, 0); ctx.lineTo(1.5 * k, 0); ctx.stroke(); ctx.strokeStyle = '#e0563a'; ctx.lineWidth = 0.66 * k; ctx.stroke(); ctx.restore();
+    T(ctx, turn < 0.5 ? 'השסתום פתוח: המנוע עובד' : 'השסתום סגור: המנוע כבה', w / 2, 10, turn < 0.5 ? C.text : C.you);
+    T(ctx, 'מחמצן נוזלי', tank + 14, y + tank + 14, C.a, K.SMALL); T(ctx, 'דלק מוצק, כמו גומי', (a0 + a1) / 2 + 12, y + rc + 20, C.b, K.SMALL);
+  }));
+  /* The gas in the two electric engines that heat it (engine-coil and engine-arc have the frame of engine-mono): cold and slow before the middle, hot and fast behind it. */
+  function heated(ctx, w, h, t, from, glow) {
+    var y = 0.5 * h, i, hy = function (z) { return z < 0.42 ? 0.16 : z < 0.535 ? 0.16 - 0.126 * (z - 0.42) / 0.115 : 0.034 + 0.236 * Math.pow((z - 0.535) / 0.425, 0.72); };
+    ctx.save(); ctx.lineCap = 'round'; ctx.globalCompositeOperation = 'lighter';
+    var g = ctx.createRadialGradient(0.535 * w, y, 2, 0.535 * w, y, 0.46 * w); g.addColorStop(0, glow[0]); g.addColorStop(0.35, glow[1]); g.addColorStop(1, glow[2]); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0.535 * w, y - 0.034 * h); for (i = 0; i <= 12; i++) ctx.lineTo((0.535 + 0.425 * i / 12) * w, y - hy(0.535 + 0.425 * i / 12) * h); for (i = 12; i >= 0; i--) ctx.lineTo((0.535 + 0.425 * i / 12) * w, y + hy(0.535 + 0.425 * i / 12) * h); ctx.closePath(); ctx.fill();
+    for (i = 0; i < 90; i++) {
+      var u = (t * 0.5 + i * 0.61803) % 1, z = u < 0.45 ? from + (0.5 - from) * u / 0.45 : 0.5 + 0.56 * Math.pow((u - 0.45) / 0.55, 1.35), e = u < 0.45 ? 0.012 : 0.03 + 0.05 * (u - 0.45) / 0.55, a = (((i * 0.7548) % 1) * 2 - 1) * 0.86, hot = K.clamp((z - from - 0.08) / (0.5 - from), 0, 1);
+      ctx.strokeStyle = 'rgba(' + Math.round(130 + 125 * hot) + ',' + Math.round(190 - 20 * hot) + ',' + Math.round(255 - 165 * hot) + ',' + (0.75 * Math.min(1, u * 9, (1 - u) * 5)).toFixed(2) + ')'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(z * w, y + a * hy(z) * h); ctx.lineTo((z + e) * w, y + a * hy(z + e) * h); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  Campus.gloss('g-heater', pic(0.75, function (ctx, w, h, t, C, api) {                // a coil that glows, as in a kettle, heats the gas before the nozzle
+    var r = { x: 0, y: 0, w: w, h: h };
+    R.inside(ctx, r, function () {
+      if (!R.pic(ctx, 'engine-coil', r, api)) return;
+      heated(ctx, w, h, t, 0.18, ['rgba(255,196,120,0.6)', 'rgba(255,140,64,0.26)', 'rgba(255,110,40,0.03)']);
+      word(ctx, w, 'חוט לוהט מחמם את הגז, כמו בקומקום', w / 2, 15, '#FFFFFF'); word(ctx, w, 'דחף סגולי: כ-300 שניות', w / 2, h - 14, '#FFD9A0'); word(ctx, w, 'גז קר', 0.1 * w, h * 0.8, '#9ccfff', K.SMALL); word(ctx, w, 'גז חם', 0.68 * w, h * 0.8, '#FFD9A0', K.SMALL);
+    });
+  }));
+  Campus.gloss('g-arc', pic(0.75, function (ctx, w, h, t, C, api) {                   // a spark that never stops passes through the gas itself
+    var r = { x: 0, y: 0, w: w, h: h }, i, j, y = 0.5 * h;
+    R.inside(ctx, r, function () {
+      if (!R.pic(ctx, 'engine-arc', r, api)) return;
+      heated(ctx, w, h, t, 0.16, ['rgba(236,214,255,0.9)', 'rgba(170,130,255,0.34)', 'rgba(120,90,255,0.04)']);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      for (j = 0; j < 3; j++) { ctx.strokeStyle = ['rgba(150,110,255,0.45)', 'rgba(205,180,255,0.7)', 'rgba(255,255,255,0.95)'][j]; ctx.lineWidth = [7, 3.4, 1.4][j]; ctx.beginPath(); for (i = 0; i <= 8; i++) { var X = (0.395 + 0.165 * i / 8) * w, Y = y + Math.sin(i * 2.3 + Math.floor(t * 14) * 1.7) * 0.012 * h * Math.sin(Math.PI * i / 8); if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); } ctx.stroke(); }
+      ctx.restore();
+      word(ctx, w, 'קשת חשמלית עוברת בתוך הגז', w / 2, 15, '#FFFFFF'); word(ctx, w, 'דחף סגולי: 500 עד 600 שניות', w / 2, h - 14, '#d9c6ff'); word(ctx, w, 'גז קר', 0.1 * w, h * 0.8, '#9ccfff', K.SMALL); word(ctx, w, 'הקשת', 0.47 * w, h * 0.27, '#e6dbff', K.SMALL);
+    });
+  }));
+  var CORE = N.bell(12, { rc: 3, lc: 8.6 }), COREF = N.flow(CORE);
+  Campus.gloss('g-ntr', pic(1.02, function (ctx, w, h, t, C, api) {                   // rods of nuclear fuel, dark where the hydrogen comes in and white where it leaves, and the engine that was tested
+    var k = w / 21.5, y = 26 + 3.8 * k, x = 9.6 * k + 6, x0 = x - CORE.lc * k, im = S.shot('fuel-heat', function () { api.redraw(); }), rows = 4, n = 7, d = 6.4 * k / n, i, j, q = Math.min(38, (h - y - 3.8 * k - 34) / 2), X = w - q - 6, Y = h - q - 16;
+    N.cut(ctx, { x: x, y: y, k: k, sh: CORE, fl: COREF, pc: 4e6, pa: 4e6 * COREF.pe, t: t, end: w - x, tail: w - x - CORE.L * k, half: 5 * k, wall: 5, feed: 0, cool: true, hot: 0.82, glow: 0.62 });
+    var ry = function (r) { return y + (r - (rows - 1) / 2) * 1.44 * k; };
+    if (im) for (j = 0; j < rows; j++) for (i = 0; i < n; i++) { var c = Math.min(9, Math.round(1 + 7.6 * i / (n - 1))), cx = x0 + 0.9 * k + d * (i + 0.5); ctx.save(); ctx.translate(cx, ry(j)); ctx.rotate(Math.PI / 2); ctx.drawImage(im, (c % 5) * 300 + 40, Math.floor(c / 5) * 300 + 40, 220, 220, -0.96 * k, -d * 0.86, 1.92 * k, d * 1.72); ctx.restore(); }
+    for (j = 0; j < 15; j++) {                                                                    // hydrogen between the rods
+      var u = (t * 0.22 + j * 0.61803) % 1, lane = (j % 5) - 2, z = u < 0.6 ? x0 + 4 + (6.9 * k) * Math.pow(u / 0.6, 1.3) : x0 + 4 + 6.9 * k + (w - x0 - 6.9 * k) * Math.pow((u - 0.6) / 0.4, 1.15), f = K.clamp((z - x0 - 6.9 * k) / (1.6 * k), 0, 1), out = Math.max(0, (z - x) / (CORE.L * k)), yy = y + lane * (1.44 * k * (1 - f) + f * k * (z < x ? 0.34 : 0.34 + 1.05 * Math.pow(Math.min(1.5, out), 0.75)));
+      ctx.save(); ctx.globalAlpha = Math.min(1, u * 10, (1 - u) * 8); N.molecule(ctx, 'h2', z, yy, 3.4, t * 5 + j); ctx.restore();
+    }
+    T(ctx, 'כור גרעיני מחמם מימן', w / 2, 10, C.text);
+    S.onBall(ctx, X, Y, q); R.inside(ctx, { x: X - q, y: Y - q, w: 2 * q, h: 2 * q }, function () { var W = 2 * q / 0.34; R.pic(ctx, 'engine-nuclear', { x: X - q - 0.47 * W, y: Y - q - 0.02 * W, w: W, h: W * 0.75 }, api); }, q); K.ring(ctx, X, Y, q, C.line, 1.4);
+    [['נבדק על הקרקע,', C.text], ['ועוד לא טס', C.text], ['דחף סגולי: 850 עד 1,000', C.you]].forEach(function (o, a) { K.text(ctx, o[0], X - q - 9, Y - 20 + a * 19, o[1], K.SMALL, 'right', true); });
+  }));
+  Campus.gloss('g-bell', L.fixed(1.13, function (ctx, w, h, C) {                       // the same throat and the same exit: the bell is shorter, and its gas leaves almost straight
+    var o = { rc: 2, lc: 2.4 }, A = N.cone(16, 15, o), B = N.bell(16, o), k = w / 22.6, x = 3.6 * k + 16, q = 4.7 * k, xa = x + A.L * k, xb = x + B.L * k;
+    [[A, 26 + q, 15, C.b, 'חרוט של 15°'], [B, 26 + 3 * q + 20, 6, C.a, 'פעמון: 80% מהאורך']].forEach(function (s) {
+      var sh = s[0], y = s[1], xe = x + sh.L * k, re = sh.re * k, i;
+      N.cut(ctx, { x: x, y: y, k: k, sh: sh, fl: N.flow(sh), pc: 5e6, pa: 1e5, t: 1, plume: false, half: re + 2, wall: 5, feed: 0 });
+      for (i = -2; i <= 2; i++) { var u = i / 2 * 0.86, b = u * s[2] * D; K.arrow(ctx, xe + 4, y + u * re, xe + 4 + 25 * Math.cos(b), y + u * re + 25 * Math.sin(b), i ? s[3] : C.text, 2.4); }
+      T(ctx, s[4].replace('15°', '\u206615°\u2069'), x + sh.L * k * 0.42, y - re - 8, s[3]);
+    });
+    ctx.save(); ctx.setLineDash([3, 4]); ctx.strokeStyle = C.muted; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(xa, 26 + 2 * q - 4); ctx.lineTo(xa, 26 + 4 * q + 18); ctx.moveTo(xb, 26 + 4 * q + 4); ctx.lineTo(xb, 26 + 4 * q + 18); ctx.stroke(); ctx.restore();
+    T(ctx, 'הגז יוצא כמעט ישר, והנחיר קצר', w / 2, h - 10, C.text);
+  }));
+  Campus.gloss('g-jet-power', pic(1, function (ctx, w, h, t, C, api) {               // three engines that push equally hard: the faster the gas, the more power it takes
+    var top = 24, d = (h - top - 40) / 3, s = Math.min(38, d - 8), P = [[1, 2.2, 1.1, 'הידרזין', C.b], [8, 17.7, 8.8, 'מנוע הול', C.you], [9, 29.4, 14.7, 'מנוע יוני', C.you]], cell = Math.min(11, (w - s - 74) / 8.4);
+    T(ctx, 'אותו דחף: ניוטון אחד', w / 2, 10, C.text);
+    P.forEach(function (o, i) {
+      var y = top + (i + 0.5) * d, x0 = w - s - 2, lane = 46, j, n = Math.ceil(o[2]); engine(ctx, o[0], x0, y - s / 2, s, api);
+      for (j = 0; j < 4; j++) { var u = (t * o[1] / 24 + j / 4) % 1, len = 4 + 10 * o[1] / 29.4; ctx.save(); ctx.globalAlpha = Math.min(1, 5 * u, 5 * (1 - u)); K.line(ctx, x0 - 5 - lane * u, y - 6 + 4 * j, Math.max(x0 - 5 - lane, x0 - 5 - lane * u - len), y - 6 + 4 * j, o[4], 2); ctx.restore(); }
+      for (j = 0; j < n; j++) { var c = j % 8, r = Math.floor(j / 8), f = Math.min(1, o[2] - j), X = x0 - lane - 12 - (c + 1) * cell, Y = y - cell + (n > 8 ? 0 : cell / 2) + r * cell; if (i) { ctx.fillStyle = '#1b4f9c'; ctx.fillRect(X + (1 - f) * (cell - 1.4), Y, (cell - 1.4) * f, cell - 1.4); ctx.strokeStyle = '#8fb4e8'; ctx.lineWidth = 0.7; ctx.strokeRect(X + (1 - f) * (cell - 1.4), Y, (cell - 1.4) * f, cell - 1.4); } else { ctx.fillStyle = C.b; ctx.fillRect(X + (1 - f) * (cell - 1.4), Y, (cell - 1.4) * f, cell - 1.4); } }
+      K.text(ctx, o[3] + ': ' + K.fmt(o[2] * 1000, 0) + ' ואט', x0 - lane - 12, y - cell - 11, C.text, K.SMALL, 'right', true);
+    });
+    T(ctx, 'גז מהיר פי 8 דורש הספק פי 8', w / 2, h - 28, C.you); T(ctx, 'כל ריבוע: 1,000 ואט. כחול: מלוחות השמש', w / 2, h - 10, C.muted, K.SMALL);
+  }));
+  /* The propellant of our satellite as one tank: every manoeuvre of its seven years takes a layer, from the top down. Each: metres a second, colour, words */
+  Campus.gloss('g-list', pic(1.0, function (ctx, w, h, t, C, api) {
+    var PART = [[30, 'b', 'תיקון אחרי ההפרדה: 30'], [21, 'c', 'שמירה והתחמקות: 21'], [110, 'you', 'פינוי בסוף החיים: 110'], [32, 'muted', 'מרווח ביטחון: 32']], SUM = 193;
+    var q = lap(t, 11), u = q.u, left = u < 1.6 ? 193 : u < 3 ? 193 - 30 * (u - 1.6) / 1.4 : u < 6.4 ? 163 - 21 * (u - 3) / 3.4 : u < 8.4 ? 142 - 110 * (u - 6.4) / 2 : 32, on = u < 1.6 ? -1 : u < 3 ? 0 : u < 6.4 ? 1 : u < 8.4 ? 2 : 3;
+    var s = (h - 46) / N.TANK.h, x = N.TANK.left * s + 4, top = 24, cy = top + N.TANK.mid * s, R0 = N.TANK.r * s, k = N.TANK.re * s / SMALL.re, ye = top + N.TANK.exit * s, from = SUM, X = x + R0 + 16, last = -99;
+    if (on >= 0 && on < 3) { ctx.save(); ctx.globalAlpha = 1 - q.veil; ctx.translate(x, ye - SMALL.L * k); ctx.rotate(Math.PI / 2); N.gas(ctx, { k: k, sh: SMALL, fl: SMALLF, pc: 12000 / SMALLF.pe, pa: 12000, t: t, from: SMALL.L * k - 2, end: SMALL.L * k + h - ye, tail: h - ye, half: 34 }); ctx.restore(); }
+    S.onBall(ctx, x, cy, R0); ctx.fillStyle = '#0b1220'; ctx.beginPath(); ctx.arc(x, cy, R0, 0, TAU); ctx.fill();
+    PART.forEach(function (o, i) {
+      var to = from - o[0], f = Math.min(left, from) / SUM, y0 = cy + R0 - 2 * R0 * N.level(from / SUM), y1 = cy + R0 - 2 * R0 * N.level(to / SUM), ym = (y0 + y1) / 2, dx = Math.sqrt(Math.max(0, R0 * R0 - (ym - cy) * (ym - cy))), yt = Math.max(last + 25, ym), gone = left <= to + 0.01 && i < 3;
+      if (f > 0 && left > to) N.liquid(ctx, x, cy, R0, f, ['#f08a4b', '#35c08f', '#f5a623', '#7f8fb0'][i], true, left > from + 0.01);
+      last = yt; ctx.save(); ctx.globalAlpha = gone ? 0.4 : 1; K.line(ctx, x + dx + 2, ym, X + 4, yt, C[o[1]], 1.3); K.text(ctx, o[2], w - 2, yt, i === on ? C.text : C[o[1]], K.SMALL, 'right', true); ctx.restore(); from = to;
+    });
+    R.pic(ctx, 'tank-engine', { x: x - N.TANK.left * s, y: top, w: N.TANK.w * s, h: N.TANK.h * s }, api);
+    T(ctx, 'כל התמרונים, במטר בשנייה', w / 2, 10, C.text); K.text(ctx, 'יחד 193:', w - 2, h * 0.75, C.text, K.LABEL, 'right', true); K.text(ctx, '37 ק"ג דלק', w - 2, h * 0.75 + 19, C.text, K.LABEL, 'right', true);
+  }));
+  Campus.gloss('g-cold', pic(0.98, function (ctx, w, h, t, C, api) {                  // liquid oxygen boils far below zero: it bubbles and steams as long as it stands in its tank
+    var im = V.sheet(api), r = { x: 0, y: 0, w: w * 0.58, h: h }, k = (h - 58) / 8.6, x = r.w / 2, yb = h - 34, top = 24, low = 0.0, i, u, F = K.NUMS, x1 = w * 0.7, y0 = 34, y1 = h - 20, Y = function (d) { return y0 + (20 - d) / 293 * (y1 - y0); };
+    R.inside(ctx, r, function () {
+      N.stay(ctx, { x: 0, y: 0, w: r.w, h: h * 1.06 }, 0.3, api); if (!im) return; N.shade(ctx, r, 30);
+      V.tanks(ctx, im, x, yb, top, k, 0.86 - 0.05 * L.wave(t, 9), low, C.b, '#9ad3f5');
+      var W = V.WINDOW * k * 0.86, ys = top + 1.06 * k + 0.17 * (yb - top);
+      for (i = 0; i < 26; i++) { u = (t * (0.35 + 0.3 * L.rnd(i, 1)) + L.rnd(i, 2)) % 1; var X = x + (L.rnd(i, 3) * 2 - 1) * W * 0.9 + 2 * Math.sin(u * 9 + i), yy = yb - 1.3 * k - (yb - 1.3 * k - ys) * u; ctx.strokeStyle = 'rgba(255,255,255,' + (0.85 * Math.min(1, u * 5, (1 - u) * 6)).toFixed(2) + ')'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(X, yy, 1.4 + 1.8 * u, 0, TAU); ctx.stroke(); }
+      for (i = 0; i < 26; i++) { u = (t * 0.28 + i / 26) % 1; var side = i % 2 ? 1 : -1, vx = x + side * (V.WINDOW * k + 2 + 34 * Math.pow(u, 0.8)), vy = top + 1.3 * k + 46 * u * u + 6 * (L.rnd(i, 5) - 0.5), rad = 4 + 15 * u, g = ctx.createRadialGradient(vx, vy, 0, vx, vy, rad); g.addColorStop(0, 'rgba(255,255,255,' + (0.5 * Math.min(1, u * 8) * (1 - u)).toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(vx - rad, vy - rad, 2 * rad, 2 * rad); }
+      word(ctx, r.w, 'חמצן נוזלי: רותח כל הזמן', x, h - 14, '#FFFFFF', K.SMALL);
+    });
+    /* a thermometer from a room to the coldest there is */
+    L.round(ctx, x1 - 4, y0 - 6, 8, y1 - y0 + 6, 4, C.muted.slice(0, 7) + '45'); L.round(ctx, x1 - 2.2, Y(-183), 4.4, y1 - Y(-183), 2.2, C.a); K.dot(ctx, x1, y1, 7, C.a);
+    [[20, 'בחדר', C.text], [-183, 'חמצן רותח', C.a], [-253, 'מימן רותח', C.e]].forEach(function (o) { K.line(ctx, x1 - 7, Y(o[0]), x1 + 9, Y(o[0]), o[2], 2); K.text(ctx, '\u2066' + (o[0] < 0 ? '−' : '') + Math.abs(o[0]) + '°\u2069', x1 + 14, Y(o[0]) - 1, o[2], K.NUM, 'left'); K.text(ctx, o[1], w - 1, Y(o[0]) + (o[0] === -253 ? 14 : -16), o[2], K.SMALL, 'right', true); });
+  }));
+  Campus.gloss('g-energy', pic(1.02, function (ctx, w, h, t, C, api) {                 // four places from which an engine can take its power
+    var q = Math.min(w / 4 - 8, (h - 66) / 4 - 2), X = [w * 0.75, w * 0.25], Y = [24 + q, h - 28 - q], im = S.shot('engine-row', function () { api.redraw(); });
+    T(ctx, 'מאיפה באה האנרגיה?', w / 2, 10, C.text);
+    [['הכימיה של הדלק', 0, 0], ['חשמל מלוחות השמש', 1, 0], ['כור גרעיני', 0, 1], ['אור השמש', 1, 1]].forEach(function (o, i) {
+      var x = X[o[1]], y = Y[o[2]]; S.onBall(ctx, x, y, q);
+      R.inside(ctx, { x: x - q, y: y - q, w: 2 * q, h: 2 * q }, function () {
+        if (i === 0 && im) ctx.drawImage(im, 5 * 176, 0, 176, 176, x - q, y - q, 2 * q, 2 * q);
+        if (i === 1) { ctx.fillStyle = '#04070f'; ctx.fillRect(x - q, y - q, 2 * q, 2 * q); var W = 1.86 * q, A = S.shot('craft-dawn', function () { api.redraw(); }); if (A) ctx.drawImage(A, x - W / 2, y - W * A.height / A.width / 2, W, W * A.height / A.width); else ctx.canvas.waits = true; }
+        if (i === 2) { var Z = 2 * q / 0.34; R.pic(ctx, 'engine-nuclear', { x: x - q - 0.47 * Z, y: y - q - 0.02 * Z, w: Z, h: Z * 0.75 }, api); }
+        if (i === 3) {
+          ctx.fillStyle = '#04070f'; ctx.fillRect(x - q, y - q, 2 * q, 2 * q);
+          var cam = S.orbitCam({ x: x - q, y: y - q, w: 2 * q, h: 2 * q, dist: 9.4, yaw: -38, pitch: 12, fov: 34, at: [0, 0, 0] }), it = [0, 1].map(function (n) { return { m: 'box', M: S.mat([0.02, 0, 0], S.turn([1, 0, 0], 45 + 90 * n), [0.03, 0.035, 4.9]), c: '#aeb8c4', metal: 0.7, r: 0.35 }; });
+          it.push({ m: 'box', M: S.mat([0, 0, 0], null, [0.012, 3.46, 3.46]), k: 1, c: '#e9edf3', metal: 0.92, r: 0.2, rep: [3, 3] }); S.draw(ctx, { cam: cam, items: it, sun: [0.86, 0.1, -0.5], shine: 0.7, amb: 0.42, earth: [0, 0, 1] }); R.sun(ctx, x - q * 0.66, y - q * 0.56, q * 0.16, api);
+        }
+      }, q); K.ring(ctx, x, y, q, C.line, 1.2); T(ctx, o[0], x, y + q + 13, C.text, K.SMALL);
+    });
+  }));
+  Campus.gloss('g-upper', pic(0.98, function (ctx, w, h, t, C, api) {                  // the engine of the first stage and the engine of the upper stage at one scale
+    var g = 6, a = (w - g) / 2, H1 = h - 26, s = Math.min(a * 0.72 / 3.4526, (H1 - 58) / 5.8), im = V.sheet(api);
+    [['השלב הראשון', 'ליד הקרקע', a + g, 0.2], ['השלב העליון', 'בריק', 0, 60]].forEach(function (o, i) {
+      var r = { x: o[2], y: 0, w: a, h: H1 }, x = r.x + a / 2, ye = i ? 30 + 5.8 * s : 30 + 5.8 * s * 0.42 + SL.h * s * 0.5;
+      R.inside(ctx, r, function () {
+        N.sky(ctx, r, o[3], api, 0.5); N.shade(ctx, r, 40); N.shade(ctx, r, 34, true); if (!im) return;
+        if (i) { V.fire(ctx, x, ye, 3.2 * s, H1 - ye, t, 0); R.pic(ctx, 'engine-vac', { x: x - 1.7263 * s, y: ye - 5.8 * s, w: 3.4526 * s, h: 5.8 * s }, api); } else firing(ctx, r, x, ye, s, H.pAir(0.2), t, api);
+        R.word(ctx, o[0], x, 15, '#FFFFFF', K.LABEL, true, 'center'); R.word(ctx, o[1], x, H1 - 13, '#FFFFFF', K.SMALL, true, 'center');
+      });
+    });
+    T(ctx, 'נחיר ענק חוסך דלק, ונשאר עוד מטען', w / 2, h - 10, C.text);
+  }));
+  Campus.gloss('g-guidance', pic(0.92, function (ctx, w, h, t, C, api) {               // where it is against where it should be, again and again, and a small tilt of the engine each time
+    var r = { x: 0, y: 0, w: w, h: h }, im = V.sheet(api), q = lap(t + 3.4, 11), u = q.u / 11, k = h * 0.3 / V.LONG, i, step = Math.floor(t / 0.55) % 3;
+    function way(v) { return [w * (0.13 + 0.72 * Math.pow(v, 1.25)), h * (0.8 - 0.62 * Math.pow(v, 0.72))]; }
+    function off(v) { return 9 * Math.sin(v * 15) * Math.min(1, v * 6); }
+    function real(v) { var a = way(v), b = way(v + 0.01), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, d = off(v); return [a[0] - (b[1] - a[1]) / l * d, a[1] + (b[0] - a[0]) / l * d]; }
+    R.inside(ctx, r, function () {
+      N.stay(ctx, { x: 0, y: 0, w: w, h: h * 1.1 }, 3, api); N.shade(ctx, r, 40); N.shade(ctx, r, 40, true); if (!im) return;
+      var plan = [], did = [], v = 0.06 + 0.88 * u; for (i = 0; i <= 60; i++) { plan.push(way(i / 60)); did.push(real(v * i / 60)); }
+      ctx.save(); ctx.setLineDash([5, 5]); H.curve(ctx, plan, 'rgba(8,14,30,0.6)', 4); H.curve(ctx, plan, '#FFFFFF', 2); ctx.restore(); H.curve(ctx, did, 'rgba(8,14,30,0.5)', 5); H.curve(ctx, did, '#ffc233', 2.8);
+      var p = real(v), n = way(v + 0.012), m = way(v), dir = Math.atan2(n[0] - m[0], m[1] - n[1]) + 0.13 * Math.cos(v * 15), tilt = 0.4 * off(v) / 9;
+      ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(dir); ctx.save(); ctx.rotate(tilt); V.fire(ctx, 0, 1.25 * k, 3.1 * k, 11 * k, t, 6e4); ctx.restore(); V.whole(ctx, im, 0, 0, k); ctx.restore();
+      word(ctx, w, 'המסלול המתוכנן', w * 0.72, h * 0.62, '#FFFFFF', K.SMALL); K.line(ctx, w * 0.66, h * 0.57, way(0.52)[0] + 4, way(0.52)[1] + 7, 'rgba(255,255,255,0.8)', 1.2);
+      ['מודד', 'משווה', 'מתקן'].forEach(function (s, j) { word(ctx, w, s, w * (0.8 - 0.3 * j), h - 15, step === j ? '#ffc233' : 'rgba(255,255,255,0.75)', K.LABEL); });
+      word(ctx, w, 'וכך עשרות פעמים בשנייה', w / 2, 15, '#FFFFFF'); dark(ctx, r, q.veil);
+    });
+  }));
+  Campus.gloss('g-turbopump', pic(0.92, function (ctx, w, h, t, C) {                   // hot gas turns a wheel, and the wheel at the other end of the shaft throws the fuel outwards
+    var r = { x: 0, y: 0, w: w, h: h }, a = t * 320, X = [1, 0, 0], ax = S.turn([0, 1, 0], 90), it = [], i;
+    function wheel(x, n, r0, r1, wide, pitch, o) { for (i = 0; i < n; i++) { var b = a + 360 * i / n, m = (r0 + r1) / 2; it.push(Object.assign({ m: 'box', M: S.mat([x, m * Math.cos(b * D), m * Math.sin(b * D)], S.mul(S.turn(X, b), S.turn([0, 1, 0], pitch)), [wide, r1 - r0, 0.035]) }, o)); } }
+    it.push({ m: 'rod', M: S.mat([0, 0, 0], ax, [0.13, 0.13, 3.2]), c: '#c4ccd8', metal: 0.85, r: 0.3 }, { m: 'rod', M: S.mat([1.15, 0, 0], ax, [0.62, 0.62, 0.3]), c: '#b8704a', metal: 0.8, r: 0.4, e: '#ff5a1c', ek: 0.3 }, { m: 'rod', M: S.mat([-1.0, 0, 0], ax, [0.86, 0.86, 0.1]), c: '#aeb8c6', metal: 0.85, r: 0.32 }, { m: 'cone', M: S.mat([-1.62, 0, 0], ax, [0.4, 0.4, 0.62]), c: '#d3dae4', metal: 0.85, r: 0.3 });
+    wheel(1.15, 22, 0.6, 1.0, 0.3, 32, { c: '#e08a58', metal: 0.7, r: 0.4, e: '#ff6a24', ek: 0.45 }); wheel(-1.16, 9, 0.24, 0.84, 0.26, 0, { c: '#d3dae4', metal: 0.8, r: 0.3 });
+    [0.28, -0.42].forEach(function (x) { it.push({ m: 'rod', M: S.mat([x, 0, 0], ax, [0.3, 0.3, 0.16]), c: '#5b6675', metal: 0.7, r: 0.4 }); });
+    S.onBox(ctx, 0, 0, w, h);
+    R.inside(ctx, r, function () {
+      var g = ctx.createLinearGradient(0, 0, 0, h), cam; g.addColorStop(0, '#0b1322'); g.addColorStop(1, '#141d30'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      cam = S.orbitCam({ x: 0, y: 0, w: w, h: h, dist: 7.2, yaw: 124, pitch: 12, fov: 32, at: [-0.15, 0, 0.1] });
+      function line(pts, col, wide, sp, gap, al) { ctx.save(); ctx.globalAlpha = al; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = col; ctx.lineWidth = wide; ctx.setLineDash(gap); ctx.lineDashOffset = -t * sp; ctx.beginPath(); pts.forEach(function (p, j) { var c = cam.at(p); if (j) ctx.lineTo(c[0], c[1]); else ctx.moveTo(c[0], c[1]); }); ctx.stroke(); ctx.restore(); }
+      [-0.5, 0.1, 0.7].forEach(function (y) { line([[-3.6, y * 0.4, 0], [-1.7, y * 0.4, 0]], C.a, 2.4, 26, [5, 7], 0.9); });
+      S.draw(ctx, { cam: cam, items: it, sun: [0.3, 0.7, -0.6], shine: 0.7, amb: 0.4 });
+      [-0.28, 0, 0.28].forEach(function (y) { line([[-1.16, y, -0.95], [-1.16, y, -1.36]], '#4aa3e6', 4.4, 150, [16, 6], 0.95); line([[1.12, y, -1.42], [1.15, y, -1.0]], '#ff9a4a', 2.8, 80, [9, 7], 0.95); line([[1.3, y, 1.0], [1.4, y, 1.55]], '#ff9a4a', 2.8, 80, [9, 7], 0.6); });
+      word(ctx, w, 'גז חם מסובב את הטורבינה', w / 2, h - 32, '#ffb27a', K.SMALL); word(ctx, w, 'והמשאבה דוחסת את הדלק אל התא', w / 2, h - 14, '#9ccfff', K.SMALL); word(ctx, w, 'עשרות אלפי סיבובים בדקה', w / 2, 15, '#FFFFFF');
+    });
+  }));
+  Campus.gloss('g-imu', pic(0.9, function (ctx, w, h, t, C, api) {                      // nothing is seen outside: a box in the launcher feels every turn and every push by itself
+    var im = V.sheet(api), a = 20 * L.wave(t + 1.4, 6), r = { x: w * 0.62, y: 0, w: w * 0.38, h: h - 24 }, q = { x: 0, y: 0, w: w * 0.62, h: h - 24 }, x = r.x + r.w / 2, k = r.h * 0.5 / V.LONG, i, turn = Math.cos((t + 1.4) * TAU / 6), M = S.turn([1, 0, 0], a);
+    R.inside(ctx, r, function () {
+      N.stay(ctx, r, 3, api); if (!im) return; ctx.save(); ctx.translate(x, r.h * 0.46); ctx.rotate(a * D); V.fire(ctx, 0, 13 * k + 1.25 * k, 3.1 * k, 9 * k, t, 6e4); V.whole(ctx, im, 0, 13 * k, k); ctx.restore();
+      for (i = 0; i < 9; i++) { var X = r.x + ((L.rnd(i, 1) + t * 0.03 * (1 + L.rnd(i, 4))) % 1.3 - 0.15) * r.w, Y = r.h * (0.1 + 0.8 * L.rnd(i, 2)), z = 24 + 26 * L.rnd(i, 3), g = ctx.createRadialGradient(X, Y, 0, X, Y, z); g.addColorStop(0, 'rgba(236,241,248,0.62)'); g.addColorStop(1, 'rgba(236,241,248,0)'); ctx.fillStyle = g; ctx.fillRect(X - z, Y - z, 2 * z, 2 * z); }
+    });
+    var cam = L.scene(ctx, q.w, q.h, [{ m: 'box', M: S.mat([0, 0, 0], M, [1.0, 1.0, 0.8]), c: '#8d99aa', metal: 0.75, r: 0.38 }, { m: 'box', M: S.mat(S.apply(M, [0, 0, -0.44]), M, [0.7, 0.7, 0.1]), c: '#d9a441', metal: 0.85, r: 0.3 }], { dist: 7.4, yaw: 34, pitch: 24, stars: 0, amb: 0.4 });
+    [[[1, 0, 0], C.a], [[0, 1, 0], C.c], [[0, 0, -1], C.e]].forEach(function (o, j) {
+      var d = S.apply(M, o[0]), hot = j === 0 && Math.abs(turn) > 0.25, e = S.scale ? S.scale(d, 1.75) : [d[0] * 1.75, d[1] * 1.75, d[2] * 1.75], c = cam.at(S.scale(d, j === 2 ? 0.55 : 0.55)), f = cam.at(e); K.arrow(ctx, c[0], c[1], f[0], f[1], j === 2 ? C.you : o[1], j === 2 ? 3.6 : 2.4);
+      L.ring3(ctx, cam, S.scale(d, 1.2), S.scale(d, j || turn < 0 ? 1 : -1), 0.42, 30, 320, hot ? C.you : o[1], hot ? 3.4 : 2, true);
+    });
+    T(ctx, 'שלושה חיישני סיבוב', q.w / 2, 11, C.text, K.SMALL); T(ctx, 'ושלושה חיישני תאוצה', q.w / 2, q.h - 6, C.text, K.SMALL); T(ctx, 'מרגיש כל תנועה, בלי אות מבחוץ', w / 2, h - 9, C.text);
+  }));
 
   /* ---- topic 6: the kinds of engines ---- */
   Campus.gloss('g-grain', pic(0.86, function (ctx, w, h, t, C, api) {                 // the motor of topic 6, cut across: it burns from the star outwards
@@ -286,6 +493,11 @@
       if (jet > 0) { ctx.strokeStyle = o[1]; ctx.lineWidth = 2.6; ctx.globalAlpha = 1 - 0.55 * fire; ctx.beginPath(); ctx.moveTo(x0 + 1, Y); ctx.lineTo(x0 + 1 + 1.7 * k * jet, Y + (y - Y) * jet); ctx.stroke(); } ctx.restore();
     });
     T(ctx, 'נפגשים, ונדלקים מעצמם', w / 2, 10, C.text); T(ctx, 'דלק', 1.6 * k, y - 0.52 * rc - 15, C.b); T(ctx, 'מחמצן', 1.5 * k, y + 0.52 * rc + 15, C.a); T(ctx, 'בלי מצת', w / 2, h - 10, C.muted);
+  }));
+  /* ---- the suits that hydrazine asks for ---- */
+  Campus.gloss('g-green', L.fixed(1.0, function (ctx, w, h, C, api) {              // the closed suits in which a satellite is filled with hydrazine: with a green propellant they stay on their hangers
+    var r = { x: 0, y: 0, w: w, h: h }; S.onBox(ctx, 0, 0, w, h);
+    R.inside(ctx, r, function () { ctx.fillStyle = '#20242c'; ctx.fillRect(0, 0, w, h); R.pic(ctx, 'fuel-suits', r, api); dark(ctx, r, 0.16); [64, 44].forEach(function (d) { N.shade(ctx, r, d); N.shade(ctx, r, d + 4, true); }); word(ctx, w, 'הידרזין רעיל: מתדלקים בחליפת מגן', w / 2, 16, '#FFFFFF'); word(ctx, w, 'דלק ירוק: החליפות נשארות על הקולב', w / 2, h - 16, '#a6efc0'); });
   }));
   Campus.gloss('g-cold-gas', pic(0.84, function (ctx, w, h, t, C, api) {              // two puffs at opposite corners: a turn, and no way
     var r = { x: 0, y: 0, w: w, h: h }, q = lap(t + 0.35, 8), T1 = 0.8, W0 = 34, u = q.u, on = u < T1 ? 1 : u > 5 && u < 5 + T1 ? -1 : 0, ang = u < T1 ? W0 * u * u / 2 / T1 : u < 5 ? W0 * (u - T1 / 2) : u < 5 + T1 ? W0 * (5 - T1 / 2) + W0 * ((u - 5) - (u - 5) * (u - 5) / 2 / T1) : W0 * 5, p = h / 5.6, a = ang * D, x = w / 2, y = h / 2;
