@@ -36,10 +36,6 @@
     if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
     ctx.restore();
   }
-  function line(ctx, x1, y1, x2, y2, color, w, dash) {
-    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 1; if (dash) ctx.setLineDash(dash);
-    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
-  }
   function earth(ctx, cx, cy, R, C) {
     if (window.Campus && Campus.earth && Campus.earth(ctx, cx, cy, R)) return;      /* the photograph, in a lesson */
     var g = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R);
@@ -179,25 +175,5 @@
       dt = Math.min(dt, 0.05); var r = R_E + sc.h(sl.value);
       aI += Math.sqrt(MU / (R0 * R0 * R0)) * TS * dt; aS += Math.sqrt(MU / (r * r * r)) * TS * dt; draw();
     });
-  });
-
-  /* =====================================================================================
-     5. Looking for the altitude where one lap takes exactly one rotation of the Earth. To scale.
-     ===================================================================================== */
-
-  /* =====================================================================================
-     Glossary visuals
-     ===================================================================================== */
-  Campus.gloss('g-two-orbits', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.8), t = 0;
-    function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, xc = w / 2, yc = h / 2, m = Math.min(w, h), r1 = m * 0.24, r2 = m * 0.43, a1 = t * 1.6, a2 = t * 1.6 * Math.pow(r1 / r2, 1.5);
-      ctx.clearRect(0, 0, w, h);
-      earth(ctx, xc, yc, m * 0.15, C); ring(ctx, xc, yc, r1, C.a + '66', 1.5); ring(ctx, xc, yc, r2, C.you + '66', 1.5);
-      arrow(ctx, xc + Math.cos(a1) * r1, yc - Math.sin(a1) * r1, xc + Math.cos(a1) * r1 - Math.sin(a1) * 30, yc - Math.sin(a1) * r1 - Math.cos(a1) * 30, C.b, 2.5);
-      arrow(ctx, xc + Math.cos(a2) * r2, yc - Math.sin(a2) * r2, xc + Math.cos(a2) * r2 - Math.sin(a2) * 30 * Math.sqrt(r1 / r2), yc - Math.sin(a2) * r2 - Math.cos(a2) * 30 * Math.sqrt(r1 / r2), C.b, 2.5);
-      dot(ctx, xc + Math.cos(a1) * r1, yc - Math.sin(a1) * r1, 5.5, C.a); dot(ctx, xc + Math.cos(a2) * r2, yc - Math.sin(a2) * r2, 5.5, C.you);
-    }
-    api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
   });
 })();

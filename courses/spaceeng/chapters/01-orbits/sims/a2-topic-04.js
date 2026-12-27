@@ -7,15 +7,13 @@
   var MU = 398600.4418;          // km^3/s^2, Earth's gravitational parameter GM
   var R_EARTH = 6371;            // km, mean radius
   var T_SID = 86164.0905;        // s, sidereal day
-  var H_ATM = 120;               // km, below this a satellite is treated here as re-entering (rough convention)
   var TWO_PI = 2 * Math.PI, DEG = Math.PI / 180;
   var A_MOL = Math.pow(MU * Math.pow(T_SID / 2 / TWO_PI, 2), 1 / 3);   // km, a of an orbit that takes half a sidereal day: 26,562
   var H_GEO = 35786, R_GEO = 42164;   // km: standard geostationary altitude (above the equatorial radius) and orbit radius (course rule)
   function altOf(r) { return Math.abs(r - R_GEO) < 15 ? H_GEO : r - R_EARTH; }   // altitude from distance; GEO is quoted by the standard figure
   var E_MOL = 0.74, I_MOL = 63.4;                                      // typical Molniya eccentricity and inclination (degrees)
-  var R0_STATE = 8000;           // km, distance of the satellite in the state-vector simulation
   var LABEL = '600 14px "Noto Sans Hebrew", sans-serif', SMALL = '500 13px "Noto Sans Hebrew", sans-serif';
-  var NUM = '500 17px "Handjet", monospace', SYM = 'italic 600 19px "STIX Two Text", "STIX Two Math", serif';
+  var SYM = 'italic 600 19px "STIX Two Text", "STIX Two Math", serif';
 
   /* ---- 2D drawing helpers ---- */
   function arrow(ctx, x1, y1, x2, y2, color, w, dash) {
@@ -386,53 +384,5 @@
       var e = eff().e; Mrun = (Mrun + dt * TWO_PI / 10) % TWO_PI;
       syncing = true; nS.set(Math.round(nuOfE(kepE(Mrun, e), e) / DEG) % 360); syncing = false;
     });
-  });
-
-  /* =====================================================================================
-     4. State vector: the same information as position and velocity. One point, many orbits.
-     ===================================================================================== */
-
-  /* =====================================================================================
-     Glossary visuals
-     ===================================================================================== */
-  Campus.gloss('g-argp', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.74), t = 0, vt = 0, rot = api.orbit(cv, { min: -109, max: 61 });
-    function draw() {
-      var ctx = cv.ctx, view = mkView(cv, 35 + 25 * Math.sin(vt * 0.5) + rot.yaw, 0.42 + rot.pitch * DEG, 8.6, 7.2, 0.2), a = 2.3, e = 0.55, inc = 55 * DEG, Om = 20 * DEG, w = 70 * DEG;
-      var P = pos(a * (1 - e), inc, Om, w), rAsc = rOf(a, e, -w), rDesc = rOf(a, e, Math.PI - w), nu = nuOfE(kepE(TWO_PI * t / 9, e), e);
-      function layer(back) {
-        disc3(ctx, api, view, 0, 0, 1, 3, back, C.a + '1c'); line3(ctx, api, view, ringPts(3, 0, 0, 90), back, C.a + '77', 1.2);
-        line3(ctx, api, view, linePts(pos(rDesc, inc, Om, Math.PI), pos(rAsc, inc, Om, 0), 40), back, C.b, 1.6, [6, 5]);
-        line3(ctx, api, view, linePts([0, 0, 0], P, 20), back, C.d, 2.2);
-        line3(ctx, api, view, planeArc(1.45, inc, Om, 0, w, 50), back, C.d, 3);
-        line3(ctx, api, view, orbPts(a, e, inc, Om, w, 160), back, back ? C.text + '88' : C.text, back ? 1.6 : 2.3);
-        dot3(ctx, api, view, pos(rAsc, inc, Om, 0), back, 5, C.b); dot3(ctx, api, view, P, back, 5, C.d);
-        dot3(ctx, api, view, pos(rOf(a, e, nu), inc, Om, w + nu), back, 5, C.you);
-      }
-      ctx.clearRect(0, 0, cv.w, cv.h);
-      layer(true); earth3(ctx, api, view, C, 1, null); layer(false);
-      tag(ctx, api, view, pos(1.45, inc, Om, w / 2), 'ω', C.d, SYM, 11);
-    }
-    api.onDraw(draw);
-    api.loop(function (dt) { t += dt; if (!rot.touched) vt += dt; draw(); });
-  });
-
-  Campus.gloss('g-anomaly', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), t = 0, e = 0.6;
-    function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, A = Math.min(w * 0.4, h * 0.44), B = A * Math.sqrt(1 - e * e), cx = w / 2, cy = h / 2, fx = cx + A * e;
-      var M = TWO_PI * ((t / 9) % 1), E = kepE(M, e), nu = nuOfE(E, e), p = [cx + A * Math.cos(E), cy - B * Math.sin(E)];
-      ctx.clearRect(0, 0, w, h);
-      ctx.save(); ctx.strokeStyle = C.muted; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(cx, cy, A, B, 0, 0, TWO_PI); ctx.stroke(); ctx.restore();
-      seg(ctx, fx, cy, cx + A, cy, C.d, 2);
-      seg(ctx, fx, cy, fx + A * 0.42 * Math.cos(M), cy - A * 0.42 * Math.sin(M), C.e, 2, [5, 4]);
-      seg(ctx, fx, cy, p[0], p[1], C.you, 2);
-      ctx.save(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.e; ctx.beginPath(); ctx.arc(fx, cy, 16, 0, -M, true); ctx.stroke();
-      ctx.strokeStyle = C.you; ctx.beginPath(); ctx.arc(fx, cy, 26, 0, -nu, true); ctx.stroke(); ctx.restore();
-      earth(ctx, fx, cy, 6, C); dot(ctx, p[0], p[1], 5, C.you);
-      text(ctx, 'ν', 22, 20, C.you, SYM); text(ctx, 'M', 22, 44, C.e, SYM);
-    }
-    api.onDraw(draw);
-    api.loop(function (dt) { t += dt; draw(); });
   });
 })();

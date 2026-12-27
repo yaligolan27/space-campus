@@ -239,9 +239,11 @@
   /* ---------- the glossary: one day in each of the two frames ---------- */
   function day(turns) {
     return function (host, api) {
-      var cv = api.canvas(0.62), t = 0;
-      S.onPhotos(function () { api.redraw(); });
-      api.onDraw(function () { cv.ctx.clearRect(0, 0, cv.w, cv.h); frames(cv.ctx, { x: 0, y: 0, w: cv.w, h: cv.h }, api.colors, t, turns ? -t * RATE : 0, turns ? 1 : 0, { small: true }); });
+      var cv = api.canvas(0.7), t = 0;
+      api.onDraw(function () {
+        var ctx = cv.ctx, w = cv.w, h = cv.h, C = api.colors; ctx.clearRect(0, 0, w, h); frames(ctx, { x: 0, y: 0, w: w, h: h - 20 }, C, t, turns ? -t * RATE : 0, turns ? 1 : 0, { small: true });
+        L.label(ctx, turns ? 'הקרקע עומדת, השמיים מסתובבים' : 'השמיים עומדים, הקרקע מסתובבת', w / 2, h - 8, turns ? C.a : C.b);
+      });
       L.alive(api, function (dt) { t = (t + 1.5 * dt) % 24; });
     };
   }

@@ -7,8 +7,6 @@
   var H_KICK = 800;            // km, altitude of the orbit integrated in t1-kick
   var K_KICK = 40;             // the oblateness is multiplied by this in t1-kick, so three revolutions show the drift
   var REVS = 3;                // revolutions integrated in t1-kick
-  var SATS = [                 // real satellites marked on the graph of t1-rate: name, altitude km, inclination deg
-    ['תחנת החלל', 420, 51.6], ['Sentinel-2', 786, 98.6], ['GPS', 20200, 55]];
 
   function parallel(lat) { var p = [], lo; for (lo = -180; lo <= 180; lo += 5) p.push([lat, lo]); return p; }
   /* Earth as seen from a frame that does not rotate: the house-style disc, a belt on the equator, and no coastlines. */
@@ -122,34 +120,4 @@
     api.onDraw(draw);
     api.loop(function (dt) { clock += dt; draw(); });
   });
-
-  /* =====================================================================================
-     3. How fast: the book's formula, against altitude, for the chosen inclination.
-     ===================================================================================== */
-
-  /* =====================================================================================
-     Glossary visuals
-     ===================================================================================== */
-  /* Oblateness: the real ellipse is indistinguishable from a circle, so the flattening is multiplied by a slider. */
-  Campus.gloss('g-oblate', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.86);
-    var ex = api.slider({ label: 'הגזמה', min: 1, max: 60, step: 1, value: 30, digits: 0, format: function (v) { return 'פי ' + v; } });
-    var FL = (K.RE_EQ - H.RE_POL) / K.RE_EQ;
-    function geo() { var w = cv.w, h = cv.h, top = 46, R = Math.min(w * 0.42, (h - top - 8) / 2); return { R: R, cx: w / 2, cy: top + (h - top) / 2 }; }
-    /* The north pole is a handle: pulling it down flattens the Earth more (the exaggeration slider follows). */
-    var hand = api.grab(cv, [{ color: C.c, at: function () { var g = geo(); return [g.cx, g.cy - g.R * (1 - FL * ex.value)]; },
-      set: function (x, y) { var g = geo(); ex.set(H.step((1 - (g.cy - y) / g.R) / FL, 1, 1, 60)); } }], { hint: 'גררו את הקוטב' });
-    api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, g = geo(), R = g.R, cx = g.cx, cy = g.cy, f = FL * ex.value;
-      ctx.clearRect(0, 0, w, h);
-      K.legend(ctx, [[C.b, 'רדיוס המשווה: 6,378 ק"מ'], [C.c, 'רדיוס הקוטב: 6,357 ק"מ']], w - 4, 10, C);
-      K.ring(ctx, cx, cy, R, C.muted + '99', 1, [3, 4]);
-      ctx.save(); ctx.fillStyle = C.a + '55'; ctx.strokeStyle = C.a; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(cx, cy, R, R * (1 - f), 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
-      K.line(ctx, cx, cy, cx + R, cy, C.b, 2.5); K.line(ctx, cx, cy, cx, cy - R * (1 - f), C.c, 2.5);
-      K.dot(ctx, cx, cy, 2.5, C.text);
-      hand.paint(ctx);
-    });
-  });
-  /* Precession of the line of nodes: the ring keeps its tilt and turns around Earth's axis. */
 })();

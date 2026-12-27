@@ -5828,20 +5828,23 @@ window.ApolloKitLand = [
     var l = align === 'center' ? x - tw / 2 : align === 'right' ? x - tw : x; if (l < m) x += m - l; else if (l + tw > W - m) x -= l + tw - (W - m); K.text(ctx, s, x, y, c, font, align, true);
   };
   /* One small picture: how high it is for its width, and draw(ctx, w, h, t, C, api) with t in seconds. A hand can also pull its time back, never below 0, so a drawing remembers nothing
-     from one moment to the next. And its first moment tells the idea already: a reader who asked for less motion sees only that one. */
-  L.pic = function (aspect, draw) {
+     from one moment to the next. And its first moment tells the idea already: a reader who asked for less motion sees only that one.
+     own(api, cv) builds the controls of a picture that has any, before it is drawn; what it gives back comes to draw as its last word. */
+  L.pic = function (aspect, draw, own) {
     return function (host, api) {
-      var cv = api.canvas(aspect), t = 0, seen = -1;
-      api.onDraw(function () { cv.ctx.clearRect(0, 0, cv.w, cv.h); cv.ctx.imageSmoothingQuality = 'high'; draw(cv.ctx, cv.w, cv.h, t, api.colors, api); });
+      var cv = api.canvas(aspect), t = 0, seen = -1, o = own && own(api, cv);
+      api.onDraw(function () { cv.ctx.clearRect(0, 0, cv.w, cv.h); cv.ctx.imageSmoothingQuality = 'high'; draw(cv.ctx, cv.w, cv.h, t, api.colors, api, o); });
       api.loop(function (dt) { if (!dt) return; t = Math.max(0, t + dt); if (Math.abs(t - seen) < 0.03) return; seen = t; api.redraw(); });
     };
   };
-  /* A small picture in which nothing moves: draw(ctx, w, h, C, api). */
-  L.fixed = function (aspect, draw) {
-    return function (host, api) { var cv = api.canvas(aspect); api.onDraw(function () { cv.ctx.clearRect(0, 0, cv.w, cv.h); cv.ctx.imageSmoothingQuality = 'high'; draw(cv.ctx, cv.w, cv.h, api.colors, api); }); };
+  /* A small picture in which nothing moves by itself: draw(ctx, w, h, C, api, own). */
+  L.fixed = function (aspect, draw, own) {
+    return function (host, api) { var cv = api.canvas(aspect), o = own && own(api, cv); api.onDraw(function () { cv.ctx.clearRect(0, 0, cv.w, cv.h); cv.ctx.imageSmoothingQuality = 'high'; draw(cv.ctx, cv.w, cv.h, api.colors, api, o); }); };
   };
   /* A story of T seconds that is told again and again. u: where it is now. veil: how much of it is covered at the turn (L.dark), so that nothing jumps; never at the very first moment. */
   L.lap = function (t, T) { var u = t % T, e = 0.35; return { u: u, veil: u > T - e ? (u - T + e) / e : t > T && u < e ? 1 - u / e : 0 }; };
+  /* The same turn for a story that stands on the page itself: everything fades out and comes back. */
+  L.gone = function (ctx, w, h, v) { if (v > 0.01) { ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = Math.min(1, v); ctx.fillRect(0, 0, w, h); ctx.restore(); } };
   L.dark = function (ctx, r, v) { if (v > 0.01) { ctx.fillStyle = 'rgba(4,8,16,' + v.toFixed(2) + ')'; ctx.fillRect(r.x, r.y, r.w, r.h); } };
   /* What fn draws on a photograph gets a dark rim, which keeps it clear of what is behind it. */
   L.rim = function (ctx, blur, fn) { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.95)'; ctx.shadowBlur = blur; fn(); fn(); ctx.restore(); fn(); };
