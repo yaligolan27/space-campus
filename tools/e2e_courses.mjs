@@ -124,7 +124,7 @@ async function open(path, { note = LEARNER, store = {}, width = 1440, before } =
   await page.waitForSelector('#app:not([aria-busy])', { timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(300);
   return { ctx, page, done: async (what) => {
-    const side = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    const side = await page.evaluate(() => document.documentElement.scrollWidth - Math.min(innerWidth, screen.width));
     if (errors.length || outside.length || missing.length || side > 1) bad.push(what + ': ' + JSON.stringify({ errors, outside, missing, side }));
     await ctx.close();
   } };

@@ -384,6 +384,7 @@
 }
 *{box-sizing:border-box}
 html{background:var(--sky);scroll-behavior:smooth;scroll-padding-top:84px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;color:var(--text);font-family:var(--f-ui);font-size:18px;line-height:1.8;background:transparent;-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
   background:radial-gradient(120% 70% at 85% -10%,rgba(31,36,84,.9),transparent 60%),radial-gradient(90% 60% at 0% 110%,rgba(9,30,58,.8),transparent 60%),var(--sky)}
@@ -2139,7 +2140,7 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
 :root[data-ui=new][data-entry]:not(.way-in) .hello .ava-i{display:none}
 :root[data-ui=new][data-entry]:not(.way-in) .hello h1{font-size:clamp(34px,4vw,58px);font-weight:600;line-height:1.08;letter-spacing:-.012em}
 :root[data-ui=new][data-entry]:not(.way-in) .hello p{margin:10px 0 0;font-size:19px;color:var(--m-mut)}
-:root[data-ui=new][data-entry]:not(.way-in) .pnl{margin:0;padding:0 0 44px;scroll-margin-top:100px;border-radius:0;background:none;box-shadow:none}
+:root[data-ui=new][data-entry]:not(.way-in) .pnl{margin:0;padding:0 0 44px;scroll-margin-top:20px;border-radius:0;background:none;box-shadow:none}
 :root[data-ui=new][data-entry]:not(.way-in) .pnl h2{margin:0;font-size:24px;font-weight:600;line-height:1.25}
 :root[data-ui=new][data-entry]:not(.way-in) .pnl .lead{margin:8px 0 20px;max-width:36em;font-size:17px;line-height:1.55;color:var(--m-mut)}
 :root[data-ui=new][data-entry]:not(.way-in) .pnl-h{margin:0 0 16px}
@@ -2170,19 +2171,22 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
 /* forms */
 :root[data-ui=new][data-entry]:not(.way-in) .f{gap:22px}
 :root[data-ui=new][data-entry]:not(.way-in) .f-two{gap:22px}
-:root[data-ui=new][data-entry]:not(.way-in) .f-row{gap:8px}
+:root[data-ui=new][data-entry]:not(.way-in) .f-row{gap:8px;scroll-margin-top:16px}
 :root[data-ui=new][data-entry]:not(.way-in) .f-row>label,:root[data-ui=new][data-entry]:not(.way-in) .f-row>.lab,:root[data-ui=new][data-entry]:not(.way-in) .roles legend{font-size:16px;font-weight:500;color:var(--m-ink2)}
 :root[data-ui=new][data-entry]:not(.way-in) .in{min-height:54px;padding:12px 18px;border-radius:16px;font-size:17px;background-color:var(--soft);box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
 :root[data-ui=new][data-entry]:not(.way-in) .in[aria-invalid="true"]{box-shadow:inset 0 0 0 2px var(--m-coral)}
 :root[data-ui=new][data-entry]:not(.way-in) .f-help,:root[data-ui=new][data-entry]:not(.way-in) .f-err{font-size:15px}
-:root[data-ui=new][data-entry]:not(.way-in) .roles{gap:10px}
+/* the role, and the consent to the check of the place: rows with a line between two of them, like the courses above */
+:root[data-ui=new][data-entry]:not(.way-in) .roles{grid-template-columns:minmax(0,1fr);gap:0}
 :root[data-ui=new][data-entry]:not(.way-in) .roles legend{margin-bottom:12px}
-:root[data-ui=new][data-entry]:not(.way-in) .role-o,:root[data-ui=new][data-entry]:not(.way-in) .f-check{gap:14px;padding:16px 18px;border-radius:18px;background:var(--soft);box-shadow:none}
-:root[data-ui=new][data-entry]:not(.way-in) .role-o:has(input:checked){background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 2px var(--m-pri)}
-:root[data-ui=new][data-entry]:not(.way-in) .role-o b{font-size:18px;font-weight:500}
-:root[data-ui=new][data-entry]:not(.way-in) .role-o small{margin-top:2px;font-size:15px;color:var(--m-mut)}
-:root[data-ui=new][data-entry]:not(.way-in) :is(.role-o,.f-check) input{accent-color:var(--m-pri)}
-:root[data-ui=new][data-entry]:not(.way-in) .f-check{font-size:16px}
+:root[data-ui=new][data-entry]:not(.way-in) :is(.role-o,.f-check){gap:16px;padding:0;border-top:1px solid var(--m-line);border-radius:0;background:none;box-shadow:none}
+:root[data-ui=new][data-entry]:not(.way-in) .role-o{align-items:center;min-height:54px}
+:root[data-ui=new][data-entry]:not(.way-in) .role-o span{display:flex;align-items:baseline}
+:root[data-ui=new][data-entry]:not(.way-in) .role-o b{width:8.4em;font-size:18px;font-weight:500;color:var(--m-ink2)}
+:root[data-ui=new][data-entry]:not(.way-in) .role-o small{font-size:16px;color:var(--m-mut)}
+:root[data-ui=new][data-entry]:not(.way-in) .role-o input:checked+span b{color:var(--m-ink);font-weight:600}
+:root[data-ui=new][data-entry]:not(.way-in) :is(.role-o,.f-check) input{width:22px;height:22px;accent-color:var(--m-pri)}
+:root[data-ui=new][data-entry]:not(.way-in) .f-check{padding-top:20px;font-size:16px}
 :root[data-ui=new][data-entry]:not(.way-in) .f-check b{margin-bottom:4px;font-weight:500;color:var(--m-ink)}
 :root[data-ui=new][data-entry]:not(.way-in) .f-check span{color:var(--m-mut)}
 :root[data-ui=new][data-entry]:not(.way-in) .note-box{padding:0;border-radius:0;font-size:16px;background:none;box-shadow:none;color:var(--m-mut)}
@@ -2196,12 +2200,22 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
 :root[data-ui=new][data-entry]:not(.way-in) details.pnl[open] summary::after{margin-top:5px;transform:rotate(225deg)}
 :root[data-ui=new][data-entry]:not(.way-in) details.pnl ul{display:grid;gap:10px;max-width:38em;margin:0;padding:2px 0 30px;padding-inline-start:20px;font-size:16.5px;line-height:1.55;color:var(--m-mut)}
 :root[data-ui=new][data-entry]:not(.way-in) .wrap.app>.leave{margin-top:26px}
+:root[data-ui=new][data-entry]:not(.way-in) .pnl>.leave{margin-top:34px}
 /* a message, and a question before something that cannot be taken back */
 :root[data-ui=new][data-entry] .toast{padding:14px 24px;border-radius:99px;font-size:16px;background:var(--m-sf2);box-shadow:0 18px 50px -12px rgba(0,0,0,.6)}
 :root[data-ui=new][data-entry] .toast.bad{box-shadow:inset 0 0 0 1.5px var(--m-coral),0 18px 50px -12px rgba(0,0,0,.6)}
 :root[data-ui=new][data-entry] dialog.dlg{padding:28px;border-radius:26px;background:var(--m-sf);box-shadow:0 30px 90px rgba(0,0,0,.6)}
 :root[data-ui=new][data-entry] dialog.dlg h2{font-size:24px;font-weight:600}
 @media (prefers-reduced-motion:reduce){:root[data-ui=new][data-entry]:not(.way-in) .btn:active{transform:none}}
+/* a contrast theme of Windows takes away the shade over the photograph, the ground of the bar and the outline of a button and of a
+   field; in a light one the white logo would stand on white */
+@media (forced-colors:active){
+  :root[data-ui=new][data-entry]:not(.way-in) body::before{display:none}
+  :root[data-ui=new][data-entry]:not(.way-in) .topbar{background:Canvas}
+  :root[data-ui=new][data-entry]:not(.way-in) .logo{--lg-a:CanvasText}
+  :root[data-ui=new][data-entry]:not(.way-in) :is(.btn,.in){border:1px solid ButtonText}
+  :root[data-ui=new][data-entry]:not(.way-in) .in[aria-invalid="true"]{border-width:3px}
+}
 @media (max-width:760px){
   :root[data-ui=new][data-entry]:not(.way-in) body::before{background-size:auto 64vh;background-position:20% 0}
   :root[data-ui=new][data-entry]:not(.way-in) body::after{background:linear-gradient(0deg,var(--m-bg) 36%,rgba(2,4,11,.86) 56%,rgba(2,4,11,.72))}
@@ -2212,7 +2226,20 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   :root[data-ui=new][data-entry]:not(.way-in) .hello{margin-bottom:34px}
   :root[data-ui=new][data-entry]:not(.way-in) .hello p{font-size:17px}
   :root[data-ui=new][data-entry]:not(.way-in) .f-actions .btn:not(.sm){flex:1 1 100%;padding:12px 22px;font-size:18px;line-height:1.3}
-  :root[data-ui=new][data-entry]:not(.way-in) .pnl{scroll-margin-top:84px}
+  :root[data-ui=new][data-entry]:not(.way-in) .role-o{min-height:66px}
+  :root[data-ui=new][data-entry]:not(.way-in) .role-o span{display:block}
+  :root[data-ui=new][data-entry]:not(.way-in) .role-o b{width:auto}
+}
+/* the narrowest phones: the name, two places and the circle of the account stay in one line inside the screen */
+@media (max-width:374px){
+  :root[data-ui=new][data-entry]:not(.way-in) .topbar{gap:8px}
+  :root[data-ui=new][data-entry]:not(.way-in) .topbar .logo-word{height:21px}
+  :root[data-ui=new][data-entry]:not(.way-in) .topbar .tb-btn{padding:0 10px;font-size:15px}
+}
+@media (max-width:349px){
+  :root[data-ui=new][data-entry]:not(.way-in) .topbar{gap:4px}
+  :root[data-ui=new][data-entry]:not(.way-in) .topbar .logo-word{height:19px}
+  :root[data-ui=new][data-entry]:not(.way-in) .topbar .tb-btn{padding:0 7px}
 }
 
 .skip-link{position:fixed;inset-block-start:8px;inset-inline-start:8px;z-index:10000;padding:10px 16px;border-radius:10px;background:var(--panel,#fff);color:var(--text,#111);box-shadow:0 0 0 2px var(--star,#e0a500);font-weight:700;text-decoration:none;transform:translateY(-300%)}
@@ -2368,6 +2395,8 @@ var App = (function () {
     function mark(msg) { err.hidden = !msg; err.textContent = msg || ''; if (msg) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid'); }
     return { key: def.key, def: def, node: node, input: input, mark: mark, get: function () { return input.value.trim(); } };
   }
+  /* to a field that something is missing in: its name and the words on what is missing are seen too, below the bar */
+  function toField(f) { f.input.focus({ preventScroll: true }); f.node.scrollIntoView({ block: 'nearest' }); }
   function form(defs, values) {
     var fields = (defs || []).map(function (d) { return field(d, values ? values[d.key] : null); });
     return {
@@ -2388,10 +2417,10 @@ var App = (function () {
             out[d.key] = n;
           } else out[d.key] = v;
         });
-        if (bad) { bad.input.focus(); return null; }
+        if (bad) { toField(bad); return null; }
         return out;
       },
-      mark: function (key, msg) { fields.forEach(function (f) { if (f.key === key) { f.mark(msg); f.input.focus(); } }); }
+      mark: function (key, msg) { fields.forEach(function (f) { if (f.key === key) { f.mark(msg); toField(f); } }); }
     };
   }
   /* shows a server-side validation error next to its field when it names one */
@@ -2616,19 +2645,27 @@ var App = (function () {
     return A.me(force).then(function (m) { ME = m; draw(); }, function (e) { drawError(e); });
   }
   function took(m) { ME = A.took(m, ME && ME.email); draw(); }
-  /* Someone who asked to join the in-person course often stays here until the staff answer. The page asks now and then, and is
-     drawn again only when the answer came, never over a form that is open. */
+  /* Whoever waits for an answer often stays here until it comes: the staff's, to a request to join the in-person course, or an
+     admin's, to the account itself when the registration is by approval. The page asks now and then, and at once when it is looked
+     at again, and is drawn again only when the answer came, never over a form that is open or under someone who is writing. */
   var WAIT = 0;
-  function answers(m) { return JSON.stringify(((m && m.enrollments) || []).map(function (e) { return [e.id, e.status, e.commander]; })); }
+  function answers(m) { return JSON.stringify([m.profile.status, m.registration_mode, (m.enrollments || []).map(function (e) { return [e.id, e.status, e.commander]; })]); }
   function waitAnswer() {
-    clearTimeout(WAIT);
-    if (!(ME.enrollments || []).some(function (e) { return e.status === 'requested'; })) return;
-    WAIT = setTimeout(function () {
-      function busy() { return document.hidden || editing || joining || !!document.querySelector('dialog'); }
-      if (!ME || busy()) return ME && waitAnswer();
-      A.me(true).then(function (m) { if (m && ME && !busy() && answers(m) !== answers(ME)) { ME = m; draw(); } else if (ME) waitAnswer(); }, function () { if (ME) waitAnswer(); });
-    }, 20000);
+    clearTimeout(WAIT); WAIT = 0;
+    if (ME && (ME.profile.status === 'pending' || (ME.enrollments || []).some(function (e) { return e.status === 'requested'; }))) WAIT = setTimeout(askAnswer, 20000);
   }
+  function askAnswer() {
+    function busy() { return document.hidden || editing || joining || !!document.querySelector('dialog') || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName); }
+    if (!ME || busy()) return waitAnswer();
+    clearTimeout(WAIT); WAIT = 0;
+    A.me(true).then(function (m) {
+      if (!m || !ME || busy() || answers(m) === answers(ME)) return waitAnswer();
+      /* let in: on to the page that was asked for, however long ago (goNext() forgets a wish after half an hour), or to the campus */
+      if (ME.profile.status === 'pending' && m.profile.status === 'active') { var n = readNext(); if (n) { n.at = Date.now(); saveNext(n); } else if (!wantsJoin) toCampus(); }
+      ME = m; draw();
+    }, waitAnswer);
+  }
+  document.addEventListener('visibilitychange', function () { if (WAIT && !document.hidden) askAnswer(); });
   function mail() { return A.mail(ME.email); }          /* the address, or the user name of an account that has one */
   function first(name) { return String(name || '').trim().split(/\s+/)[0] || ''; }
 
@@ -2643,8 +2680,7 @@ var App = (function () {
       if (p.status === 'pending' && ME.registration_mode === 'invite') return say(message('ההרשמה בהזמנה בלבד', 'כרגע נרשמים לקמפוס רק בהזמנה. החשבון ' + mail() + ' עוד לא הוזמן. אם זה החשבון שלך בקורס, צוות הקורס יכול להוסיף אותו.'));
       return enter();
     }
-    if (p.status === 'pending') return say(ME.registration_mode === 'open' ? opened()
-      : message('ההרשמה התקבלה', 'הפרטים נשמרו, והחשבון מחכה לאישור של מנהלי הקמפוס. אין צורך לעשות שום דבר נוסף. אחרי האישור הכול ייפתח כאן.'));
+    if (p.status === 'pending') { say(ME.registration_mode === 'open' ? opened() : pending()); return waitAnswer(); }
     next = goNext(); if (next === true) return;
     App.clear(root); look(''); if (next) root.appendChild(next);
     home();
@@ -2703,9 +2739,9 @@ var App = (function () {
     return h('div', { class: 'door' }, [
       App.signInCard({
         title: JOIN ? 'הוזמנת לקמפוס חלל' : SYSTEM ? 'כניסה למערכת' : WAITING ? 'כדי לפתוח את העמוד צריך להיכנס' : 'כניסה לקמפוס',
-        /* the registration is open (the user, 2026-12-21): who signs in gets in at once. Whoever moves the setting back
-           to "approval" changes this line with it (docs/access.md). */
-        text: NOT_IN ? 'הכניסה עם Google לא הושלמה. אפשר לנסות שוב.' : JOIN ? 'אחרי הכניסה רואים מי הזמין אותך ולאילו קורסים, ואז מחליטים.' : SYSTEM ? 'לחניכים ולסגל של הקורס הפרונטלי. מי שכבר נרשם לקמפוס נכנס עם אותו חשבון.' : 'חומרי הלימוד נפתחים מיד, בלי טופס הרשמה.',
+        /* A visitor cannot know whether the registration is open or by approval (docs/access.md), and an admin changes it with one
+           press: the line is true in both. */
+        text: NOT_IN ? 'הכניסה עם Google לא הושלמה. אפשר לנסות שוב.' : JOIN ? 'אחרי הכניסה רואים מי הזמין אותך ולאילו קורסים, ואז מחליטים.' : SYSTEM ? 'לחניכים ולסגל של הקורס הפרונטלי. מי שכבר נרשם לקמפוס נכנס עם אותו חשבון.' : 'בכניסה הראשונה נפתח לך חשבון, בלי טופס הרשמה.',
         foot: 'נשמרים השם והמייל מחשבון Google. לא כותבים באתר מידע מסווג.',
         footUser: 'נשמרים השם והמייל מחשבון Google, או שם המשתמש. לא כותבים באתר מידע מסווג.',
         onUser: function () { if (!wantsJoin && !JOIN && !readNext()) toCampus(); root.setAttribute('aria-busy', 'true'); return load(true); }
@@ -2718,6 +2754,31 @@ var App = (function () {
   function message(title, text) {
     return h('section', { class: 'card pnl' }, [h('h2', {}, title), h('p', { class: 'lead' }, text), outRow()]);
   }
+
+  /* The account waits for an admin. One that was opened with a user name has no other name yet, and nobody can tell from it who
+     asks to come in: the full name can be written here. Nothing is held up by it. */
+  function pending() {
+    var box = h('section', { class: 'card pnl', id: 'pending' }, [
+      h('h2', {}, 'ההרשמה התקבלה'),
+      h('p', { class: 'lead' }, 'החשבון שלך מחכה לאישור של מנהלי הקמפוס. ברגע שיאשרו אותו, ' + (SYSTEM ? 'מערכת אפולו תיפתח' : 'הקמפוס ייפתח') + ' כאן לבד. אפשר גם לסגור את העמוד ולחזור אחר כך.')
+    ]);
+    if (nameless() && ME.registration_mode === 'approval') {
+      var who = App.form(nameField('כך מנהלי הקמפוס ידעו מי מבקש להיכנס.')), put = h('button', { class: 'btn', type: 'submit' }, 'לשלוח את השם');
+      var f = h('form', { class: 'f', novalidate: true }, [who.nodes, h('div', { class: 'f-actions' }, [put])]);
+      f.addEventListener('submit', function (ev) {
+        ev.preventDefault(); var ans = who.read(); if (!ans) return;
+        App.run(put, function () { return putName(ans.full_name).then(function (m) { took(m); App.toast('השם נשלח למנהלי הקמפוס.', 'ok'); }, function (e) { who.mark('full_name', e.text); }); });
+      });
+      box.appendChild(f);
+    }
+    box.appendChild(h('div', { class: 'leave' }, [h('p', { class: 'muted small' }, ['נכנסת עם ', h('bdi', {}, mail()), '.']), outRow()]));
+    return box;
+  }
+  /* An account that was opened with a user name has no other name yet, and whoever has to approve it must know who is asking: the
+     full name is asked for there, once. Whoever signed in with Google brings a name along and is not asked. */
+  function nameless() { return (ME.profile.full_name || ME.profile.display_name || '') === mail(); }
+  function nameField(help) { return [{ key: 'full_name', label: 'שם מלא', required: true, max: 80, autocomplete: 'name', help: help }]; }
+  function putName(name) { return A.rpc('register', { p_full_name: name, p_phone: ME.profile.phone || '', p_org: ME.profile.org || {}, p_accept: false }); }
 
   /* An account that registered while every registration waited for an admin, and the registration has been opened
      since: nobody has to approve it any more. campus.register lets a waiting account in when the mode is "open", so one
@@ -2805,7 +2866,7 @@ var App = (function () {
       if (open.length) joining = { cohort: open[0].id, enrollment: null };
     }
     root.appendChild(courses());
-    if (joining) { var jf = joinForm(); root.appendChild(jf); setTimeout(function () { jf.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); }
+    if (joining) { var jf = joinForm(); root.appendChild(jf); setTimeout(function () { jf.scrollIntoView({ block: 'start' }); }, 60); }
     if (ME.is_admin || commandStaff().length) root.appendChild(staffPanel());
     root.appendChild(myDetails());
     root.appendChild(privacy(true));
@@ -2911,6 +2972,7 @@ var App = (function () {
     var role = joining.role || (e && e.requested_role) || 'trainee', locked = !!(e && e.status === 'approved');
     var defs = (ME.forms.enroll || []).map(function (d) { var c = {}; for (var k in d) c[k] = d[k]; c.base = !!d.required; return c; });
     var fm = App.form(defs, e ? e.answers : {});
+    var asked = !locked && nameless(), who = App.form(asked ? nameField('השם שמפקדי הקורס יראו ליד הבקשה.') : []);
     var consent = h('input', { type: 'checkbox', checked: !!(e && e.location_consent) });
     var consentRow = h('label', { class: 'f-check' }, [consent, h('span', {}, [h('b', {}, 'אני מסכים/ה לבדיקת מיקום בזמן סימון נוכחות'),
         'בלחיצה על "אני כאן" הדפדפן שולח את המיקום פעם אחת, והמערכת בודקת אם הוא באזור הבסיס. נשמרת רק התשובה, כן או לא. המיקום עצמו לא נשמר, ואין מעקב רציף. בלי ההסכמה, המפקד/ת מסמנ/ת את הנוכחות שלך ידנית, ואפשר לשנות את הבחירה בכל רגע.'])]);
@@ -2935,7 +2997,7 @@ var App = (function () {
     cancel.addEventListener('click', function () { joining = null; draw(); });
     var f = h('form', { class: 'f', novalidate: true }, [
       pick ? h('div', { class: 'f-row' }, [h('label', { for: 'join-cohort' }, 'מחזור'), pick]) : null,
-      roles, roleNote,
+      who.nodes, roles, roleNote,
       asksMore() ? h('div', { class: 'f-two' }, fm.nodes.filter(function (n, i) { return (ME.forms.enroll[i].type || 'text') !== 'textarea'; })) : null,
       fm.nodes.filter(function (n, i) { return ME.forms.enroll[i].type === 'textarea'; }),
       consentRow,
@@ -2943,13 +3005,15 @@ var App = (function () {
     ]);
     f.addEventListener('submit', function (ev) {
       ev.preventDefault();
-      var ans = fm.read(); if (!ans) return;
+      var ans = fm.read(), mine = who.read(); if (!ans || !mine) return;
       var cohort = pick ? pick.value : cohorts[0].id;
       App.run(send, function () {
-        return A.rpc('request_enrollment', { p_cohort: cohort, p_answers: ans, p_location_consent: role === 'trainee' && consent.checked, p_role: role }).then(function (m) {
+        return (asked ? putName(mine.full_name) : Promise.resolve()).then(function () {
+          return A.rpc('request_enrollment', { p_cohort: cohort, p_answers: ans, p_location_consent: role === 'trainee' && consent.checked, p_role: role });
+        }).then(function (m) {
           var was = e && e.status; joining = null; took(m);
           App.toast(was === 'requested' || was === 'approved' ? 'הפרטים עודכנו.' : role === 'trainee' ? 'הבקשה נשלחה למפקדי הקורס.' : 'הבקשה נשלחה למנהלי הקורס.', 'ok');
-        }, function (err) { App.formError(err, [fm]); });
+        }, function (err) { if (/invalid name/.test(err.message)) who.mark('full_name', err.text); else App.formError(err, [fm]); });
       });
     });
     fit();
@@ -2957,7 +3021,8 @@ var App = (function () {
       h('h2', {}, !e ? 'בקשת הצטרפות לקורס אפולו הפרונטלי' : asksMore() ? 'הפרטים שלי בקורס ' + e.cohort : e.status === 'approved' ? 'בדיקת המיקום בקורס ' + e.cohort : 'הבקשה שלי לקורס ' + e.cohort),
       h('p', { class: 'lead' }, e && e.status === 'approved'
         ? (asksMore() ? 'הפרטים האלה מוצגים למפקדי הקורס שלך.' : 'כאן משנים את ההסכמה לבדיקת מיקום בזמן סימון נוכחות.')
-        : 'בוחרים את התפקיד שלך בקורס' + (asksMore() ? ' וממלאים את הפרטים' : '') + '. הבקשה מגיעה למפקדי הקורס, ואחרי האישור נפתחים לך לוח הזמנים ושאר מערכת הקורס.'),
+        : e && e.status === 'requested' ? 'הבקשה מחכה לאישור, ועד אז אפשר לשנות אותה כאן.'
+        : (asked ? 'כותבים שם מלא, ' : '') + 'בוחרים תפקיד' + (asksMore() ? ', ממלאים את הפרטים' : '') + ' ושולחים. הבקשה מגיעה למפקדי הקורס, ואחרי האישור נפתחים לך לוח הזמנים ושאר המערכת.'),
       f]);
   }
 

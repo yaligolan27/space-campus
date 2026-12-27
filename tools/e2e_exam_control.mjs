@@ -99,7 +99,7 @@ async function sizes(page, name, wait) {                               // wait: 
     await page.setViewportSize({ width: w, height: h });
     if (wait) { await page.reload(); await page.waitForSelector(wait, { state: 'attached', timeout: 20000 }).catch(() => {}); }
     await page.waitForTimeout(wait ? 700 : 350);
-    const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - Math.min(innerWidth, screen.width));
     if (over > 1) wide.push(`${w}: ${over}`);
     await shot(page, `${name}-${w}`);
   }
@@ -256,7 +256,7 @@ const P = await open('lead', { phone: true }), pp = P.page;
 for (const h of ['#/sys/staff/exams', '#/sys/staff/x/apollo-01']) {
   await pp.goto(WEB + '/maslul/' + h);
   await pp.waitForSelector('.stf .pnl', { timeout: 15000 }).catch(() => {});
-  const d = await pp.evaluate(() => ({ w: document.documentElement.scrollWidth, v: window.innerWidth }));
+  const d = await pp.evaluate(() => ({ w: document.documentElement.scrollWidth, v: Math.min(innerWidth, screen.width) }));
   ok(d.w <= d.v + 1, `phone ${h}: no sideways scrolling (${d.w} > ${d.v})`);
 }
 await shot(pp, '07-phone');

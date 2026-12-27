@@ -90,7 +90,7 @@ async function open({ signedIn = false, service = null, width = 1280 } = {}) {
 const statusText = (page) => page.locator('.rk-status').first().innerText();
 async function settled(page) { await page.waitForFunction(() => { const s = document.querySelector('.rk-status'); return s && !s.classList.contains('wait'); }, null, { timeout: 15000 }); }
 async function shot(page, name) { if (!SHOTS) return; await mkdir(SHOTS, { recursive: true }); await page.mouse.move(2, 2); await page.screenshot({ path: join(SHOTS, name + '.png'), fullPage: true }); }
-const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth <= Math.min(innerWidth, screen.width) + 1);
 async function firstTopic(page) { await page.mouse.move(2, 2); await page.locator('.rk-trow').first().click(); await page.waitForSelector('.rk-choose'); }
 async function startTeaching(page) { await page.getByRole('button', { name: 'להתחיל ללמד' }).click(); await page.waitForSelector('.rk-chat'); }
 async function say(page, text) { await page.locator('#rk-in').fill(text); await page.locator('.rk-form button[type=submit]').click(); }

@@ -92,7 +92,7 @@ const FOLD = 'details.fold:has(#rvAt)', ROW = '#rvNt';
 async function fold(p) { await go(p, '#/settings'); await p.locator(FOLD).waitFor(); if (!(await p.locator(FOLD).evaluate((d) => d.open))) await p.click(FOLD + ' > summary'); await p.waitForTimeout(700); }
 const says = (p) => p.locator(ROW).innerText().then(norm);
 const pressed = (p) => p.locator(ROW + ' [data-nt]').getAttribute('aria-pressed');
-const fits = (p) => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
+const fits = (p) => p.evaluate(() => document.documentElement.scrollWidth <= Math.min(innerWidth, screen.width) + 1);
 /* the questions of today, all of them: the first answer to each */
 async function practise(p, from = '#/practice/go') {
   await go(p, from);

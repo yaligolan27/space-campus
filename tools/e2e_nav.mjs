@@ -181,7 +181,7 @@ console.log('4. sign-in and sign-out without a reload');
 console.log('5. pages without the navigation');
 for (const path of ['/apollo/01-orbital-mechanics/', '/apollo/exam-p1/', '/hub/apollo-sims/01-orbital-mechanics.html', '/apollo-system/', '/account/']) {
   const { ctx, page } = await open('admin', 1440, path);
-  const d = await page.evaluate(() => ({ nav: !!document.getElementById('sidenav'), pad: getComputedStyle(document.body).paddingInlineStart, sw: document.documentElement.scrollWidth, vw: innerWidth }));
+  const d = await page.evaluate(() => ({ nav: !!document.getElementById('sidenav'), pad: getComputedStyle(document.body).paddingInlineStart, sw: document.documentElement.scrollWidth, vw: Math.min(innerWidth, screen.width) }));
   check(path + ': no side bar and no room kept for one', !d.nav && d.pad === '0px' && d.sw <= d.vw + 1, JSON.stringify(d));
   await ctx.close();
 }
@@ -198,7 +198,7 @@ if (!QUICK) {
         const nav = document.getElementById('sidenav'), r = nav.getBoundingClientRect(), main = document.querySelector('main').getBoundingClientRect();
         const bar = document.querySelector('.topbar').getBoundingClientRect(), on = (e) => e.getClientRects().length > 0;
         const list = [...nav.querySelectorAll('.sn-row,.sn-more')].filter(on);
-        return { sw: document.documentElement.scrollWidth, vw: innerWidth, navLeft: Math.round(r.left), mainRight: Math.round(main.right), bar: [Math.round(bar.left), Math.round(bar.right)],
+        return { sw: document.documentElement.scrollWidth, vw: Math.min(innerWidth, screen.width), navLeft: Math.round(r.left), mainRight: Math.round(main.right), bar: [Math.round(bar.left), Math.round(bar.right)],
           acct: !!document.getElementById('campus-acct'), tall: nav.scrollHeight > nav.clientHeight + 1,
           cut: list.filter((e) => { const s = [...e.querySelectorAll('.tb-lbl span')].find(on); return s && s.scrollWidth > s.clientWidth + 1; }).length,
           out: list.filter((e) => { const q = e.getBoundingClientRect(); return q.left < r.left - 1 || q.right > r.right + 1; }).length };

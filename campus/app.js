@@ -92,6 +92,8 @@ var App = (function () {
     function mark(msg) { err.hidden = !msg; err.textContent = msg || ''; if (msg) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid'); }
     return { key: def.key, def: def, node: node, input: input, mark: mark, get: function () { return input.value.trim(); } };
   }
+  /* to a field that something is missing in: its name and the words on what is missing are seen too, below the bar */
+  function toField(f) { f.input.focus({ preventScroll: true }); f.node.scrollIntoView({ block: 'nearest' }); }
   function form(defs, values) {
     var fields = (defs || []).map(function (d) { return field(d, values ? values[d.key] : null); });
     return {
@@ -112,10 +114,10 @@ var App = (function () {
             out[d.key] = n;
           } else out[d.key] = v;
         });
-        if (bad) { bad.input.focus(); return null; }
+        if (bad) { toField(bad); return null; }
         return out;
       },
-      mark: function (key, msg) { fields.forEach(function (f) { if (f.key === key) { f.mark(msg); f.input.focus(); } }); }
+      mark: function (key, msg) { fields.forEach(function (f) { if (f.key === key) { f.mark(msg); toField(f); } }); }
     };
   }
   /* shows a server-side validation error next to its field when it names one */

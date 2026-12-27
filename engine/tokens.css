@@ -19,6 +19,7 @@
 }
 *{box-sizing:border-box}
 html{background:var(--sky);scroll-behavior:smooth;scroll-padding-top:84px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;color:var(--text);font-family:var(--f-ui);font-size:18px;line-height:1.8;background:transparent;-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
   background:radial-gradient(120% 70% at 85% -10%,rgba(31,36,84,.9),transparent 60%),radial-gradient(90% 60% at 0% 110%,rgba(9,30,58,.8),transparent 60%),var(--sky)}
