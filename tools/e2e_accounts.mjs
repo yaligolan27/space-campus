@@ -349,11 +349,23 @@ try {
   await pa.locator('dialog input.in').first().fill('פטור מריצות');
   await pa.locator('dialog').getByRole('button', { name: 'לשמור' }).click();
   await pa.locator('.note', { hasText: 'פטור מריצות' }).waitFor();
+  /* the days of a card begin with the course. While no opening date is set they begin on the day the marking was switched on, here today, and today alone needs no strip */
+  ok((await pa.locator('.strip').count()) === 0, 'card: before the course has an opening date it does not list days that were not days of the course');
+  const ago9 = new Date(Date.now() - 9 * 864e5).toLocaleDateString('sv-SE', { timeZone: 'Asia/Jerusalem' });
+  await rpc(S.admin, 'admin_save_cohort', { p_id: cohort, p: { starts_on: ago9 } });
+  await pa.reload(); await pa.locator('.strip button').first().waitFor();
+  const weeks = await pa.locator('.strip .wk-g').evaluateAll((g) => g.map((x) => [...x.children].map((b) => ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'].findIndex((d) => b.title.startsWith('יום ' + d)))));
+  ok(weeks.flat().length === 10 && weeks.every((w, i) => w.every((d, j) => d >= 0 && (!j || d === w[j - 1] + 1)) && (!i || w[0] === 0)), 'card: from the opening date on every day is listed, each week a group of its own: ' + JSON.stringify(weeks));
   await pa.locator('.strip button').first().click();
   await pa.locator('dialog select').selectOption('late');
   await pa.locator('dialog').getByRole('button', { name: 'לשמור' }).click();
   await pa.getByText('הנוכחות עודכנה.').waitFor();
+  const said = await pa.evaluate(() => [...document.querySelectorAll('.strip button')].map((b) => [b.querySelector('.m').textContent, b.getAttribute('aria-label').split(': ')[1]]));
+  ok(said.some(([l]) => l === 'א') && said.every(([l, w]) => ({ נ: 'נוכח/ת', א: 'איחור', ח: 'חיסור', מ: 'מוצדק', '·': 'בלי סימון' })[l] === w), 'card: a day says its state in a letter, not only in a colour: ' + said.map((x) => x[0]).join(' '));
+  const ago = await pa.evaluate(() => { const day = (ts) => new Date(ts).toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' }), now = Date.now(); let ts = now; while (day(ts) === day(now)) ts -= 6e5; return [App.ago(now), App.ago(ts), App.ago(ts - 864e5)]; });
+  ok(ago.join() === 'היום,אתמול,לפני יומיים', 'how long ago is said by the calendar: what was sent last night was sent yesterday, also early in the morning: ' + ago.join());
   await shot(pa, 'desk-04-trainee-card', true);
+  await rpc(S.admin, 'admin_save_cohort', { p_id: cohort, p: { starts_on: '' } });
   await pa.getByRole('button', { name: 'לפתוח את עמוד ההתקדמות המלא' }).click();
   await pa.locator('.view-banner').waitFor();
   ok(/נועה מזרחי/.test(await pa.locator('.view-banner').innerText()), 'full progress: opens the trainee\'s progress page, read only');
@@ -363,7 +375,9 @@ try {
   await pa.getByRole('heading', { name: 'נועה מזרחי' }).waitFor();
 
   await pa.goto(WEB + '/apollo-system/staff/#attendance');
+  await pa.reload();
   await pa.locator('.a-row').first().waitFor();
+  ok((await pa.locator('table.wk thead th').count()) === 4 && (await pa.locator('.days .d').count()) === 2, 'attendance: with no opening date only two days are listed: today, on which the marking was switched on, and the day that was marked');
   const row = pa.locator('.a-row', { hasText: 'מאיה ביטון' });
   await row.getByRole('button', { name: 'מוצדק' }).click();
   await pa.locator('.a-row', { hasText: 'מאיה ביטון' }).locator('button.excused[aria-pressed=true]').waitFor();
@@ -724,6 +738,8 @@ try {
   await pw.waitForTimeout(900);
   ok((await pw.locator('#stf[data-e2e="1"]').count()) === 1, 'new: a change from another tab does not redraw the open system');
   await other.close();
+  const opens = async (days) => { await rpc(S.admin, 'admin_save_cohort', { p_id: cohort, p: { starts_on: days == null ? '' : new Date(Date.now() - days * 864e5).toLocaleDateString('sv-SE', { timeZone: 'Asia/Jerusalem' }) } }); await pw.reload(); };
+  await opens(20);
   for (const [hsh, sel] of [['', '.tiles'], ['attendance', '.a-row'], ['requests', '.pnl'], ['team', '.pnl'], ['settings', '.pnl'], ['users', '.u-row']]) {
     await pw.goto(WEB + '/maslul/' + (hsh ? B12 + hsh : '#/sys/staff'));
     await pw.locator('.stf ' + sel).first().waitFor();
@@ -731,9 +747,10 @@ try {
     await fits(pw, 'new ' + (hsh || 'today') + ', 1280');
     if (hsh === 'attendance') {
       const wk = await pw.locator('.stf table.wk').evaluate((t) => [t.offsetWidth, t.parentElement.clientWidth, t.querySelectorAll('thead th').length]);
-      ok(wk[0] <= wk[1] && wk[2] > 10, 'new, 1280: two weeks of attendance stand whole beside each other, with the count at their end', JSON.stringify(wk));
+      ok(wk[0] <= wk[1] && wk[2] === 16, 'new, 1280: two weeks of attendance stand whole beside each other, with the count at their end', JSON.stringify(wk));
     }
   }
+  await opens(null);
   await shot(pw, 'new-01-admin-users');   // the view only: a whole long page of the new screens takes too long to draw at twice the pixels
   await pw.locator('#bar .brand').click();
   await pw.locator('main.home').waitFor();

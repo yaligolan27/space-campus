@@ -53,7 +53,7 @@ header.bar::before{display:none!important}
 .ev:not(.ghost){border:1px solid CanvasText}
 .ev:not(.ghost)::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:5px;background:var(--k);forced-color-adjust:none}
 .ev.live,.ev.open{border:3px solid Highlight}
-.kd,.sc-dot,.stf .dot{forced-color-adjust:none}
+.kd,.sc-dot{forced-color-adjust:none}
 .sc-col.today>h3 b{outline:2px solid Highlight}
 .sc-nowl{background:Highlight!important}
 .tr-d i{border:1.5px solid}
