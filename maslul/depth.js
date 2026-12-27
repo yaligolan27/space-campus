@@ -22,7 +22,7 @@
   'use strict';
   var W = window, D = document, R = D.documentElement;
   var SIDE = 0.026, IN = 0.045, ROOM = 0.05;      /* how far the camera goes to the side and in, and the edge of the photograph that is kept for it: shares of what is seen */
-  var gl = null, cv = null, u = {}, tex = [], dead = false, asked = false, force = false;
+  var gl = null, cv = null, u = {}, tex = [], dead = false, falls = 0, asked = false, force = false;
   var on = null;                                   /* {host, img, w, h: the size of the photograph} that is drawn now */
   var turn = 0, raf = 0, was = 0, frames = 0, late = 0, come = false, crop = [0, 0, 1, 1], lod = 0, MOST = 2.4e6;      /* MOST: no more dots than the photographs have */
   var S = { x: 0, y: 0, z: 0, o: 0 }, V = { x: 0, y: 0, z: 0, o: 0 }, T = { x: 0, y: 0, z: 0, o: 0 }, HOW = { x: 7, y: 7, z: 2.7, o: 2.7 };      /* where the camera is, how fast it goes, where to, and how soon */
@@ -55,11 +55,12 @@
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, i ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR); gl.uniform1i(i ? u.dep : u.pic, i); return t;
     });
-    cv.addEventListener('webglcontextlost', stop);
+    cv.addEventListener('webglcontextlost', fell);
     if (W.ResizeObserver) new ResizeObserver(function () { if (on && fit()) draw(); }).observe(cv);
     return true;
   }
   function stop() { dead = true; hide(); }
+  function fell(e) { if (e.target !== cv) return; gl = null; hide(); if (++falls > 3) dead = true; }      /* the graphics card let go of everything (a computer that slept): the next photograph has its depth again. One that does so time after time is left alone */
 
   /* the same frame as object-fit: cover gives the photograph itself, in as many dots as the screen has, and never more than the photograph */
   function fit() {

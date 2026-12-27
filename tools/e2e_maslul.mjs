@@ -163,9 +163,9 @@ const SELF = { n: 'נועה', r: 1 };                        /* who learns alone
    as somebody who learns alone, and the screens of the system as a trainee, unless a check names its account. */
 
 const browser = await chromium.launch();
-async function open(path, { width = 1440, height = 0, scheme = 'dark', note = /#\/sys(\/|$)/.test(path) ? TRAINEE : SELF, store = {}, ui = null, session = {}, att = null, cal = null, more = null, geo = null, riki = null, ua = null, motion = 'reduce' } = {}) {
+async function open(path, { width = 1440, height = 0, scheme = 'dark', note = /#\/sys(\/|$)/.test(path) ? TRAINEE : SELF, store = {}, ui = null, session = {}, att = null, cal = null, more = null, geo = null, riki = null, ua = null, motion = 'reduce', from = browser } = {}) {
   const phone = width <= 760;
-  const ctx = await browser.newContext({ viewport: { width, height: height || (phone ? 844 : 900) }, isMobile: phone, hasTouch: phone, colorScheme: scheme,
+  const ctx = await from.newContext({ viewport: { width, height: height || (phone ? 844 : 900) }, isMobile: phone, hasTouch: phone, colorScheme: scheme,
     reducedMotion: motion, locale: 'he-IL', timezoneId: 'Asia/Jerusalem', ...(ua ? { userAgent: ua } : {}), ...(geo ? { geolocation: geo, permissions: ['geolocation'] } : {}) });
   await ctx.addInitScript(([u, st, ss]) => {
     if (sessionStorage.getItem('e2e-seeded')) return;
@@ -3449,6 +3449,28 @@ if (on('12', 'a weak line')) {
     const t = await fell(topic, NEXT), p = t.page, shut = await comes(p, '[data-retry]'), says = await text(p, '.les'); await t.back();
     check('a topic that could not be opened says so, and opens by itself when the line is back', shut && /לא נטען/.test(says) && await comes(p, '.les-page[data-k]'), says);
     await t.v.ctx.close();
+  }
+  /* what was painted is gone. In a browser of its own the process of the graphics card falls, as on a computer that wakes up, and every canvas of every page is blank then */
+  {
+    const own = await chromium.launch(), step = lessonHash(ch2, ch2.lessons[3]) + '/s2', all = [], MOON = '.moon';
+    const face = (c) => { const x = document.createElement('canvas'), p = x.getContext('2d'); x.width = 48; x.height = 32; p.fillStyle = '#777'; p.fillRect(0, 0, 48, 32); p.drawImage(c, 0, 0, 48, 32); return [...p.getImageData(0, 0, 48, 32).data]; };      /* the picture of a canvas, small, on grey */
+    const blank = (a) => a.every((v, i) => v === (i % 4 < 3 ? 0x77 : 255)), far = (a, b) => a.reduce((s, v, i) => s + Math.abs(v - b[i]), 0) / a.length;
+    const place = async (name, hash, r, sel, on, go) => {
+      const v = await open('/maslul/' + hash, { from: own, store: { 'etz7-state:solo': partway(), 'campus:look': J({ r }) } }), p = v.page; if (go) await go(p); await comes(p, on);
+      const f = sel === MOON ? p.mainFrame() : await (await p.waitForSelector(sel, { state: 'attached' })).contentFrame(), see = () => f.locator(sel === MOON ? sel : 'canvas:visible').first().evaluate(face); await p.waitForTimeout(900);
+      await f.evaluate(() => { window.__was = true; performance.now = () => 1e6; }); all.push({ name, v, p, f, see, on, was: await see() });      /* its page is old: it need not wait before it comes anew */
+    };
+    const read = (p) => p.evaluate(() => { const l = document.querySelector('.les-roll'); l.scrollTop += l.querySelector('.les-p a[data-sim]').getBoundingClientRect().top - innerHeight * 0.4; });
+    await Promise.all([place('a topic', step, 'page', '.les-stage', '.les-page.staged:not(.photo)', read), place('an article', step, 'article', '.les-fig.on iframe', '.les-fig.on'),
+      place('the glossary', step, 'page', '#gl .gl-v.on iframe', '#gl .gl-v.on', (p) => p.click('[data-gl-toggle]')), place('the Moon of the home', '#/', 'page', MOON, MOON)]);
+    await (await own.newBrowserCDPSession()).send('Browser.crashGpuProcess');
+    await Promise.all(all.map(async (t) => {
+      const back = async () => t.f === t.p.mainFrame() || t.f.evaluate(() => !window.__was).catch(() => false); let now = null;
+      for (let k = 0; k < 50 && !(await back() && await t.p.locator(t.on).count()); k++) await t.p.waitForTimeout(100);
+      for (let k = 0; k < 15 && !(now && !blank(now) && far(t.was, now) < 0.5); k++) { await t.p.waitForTimeout(100); now = await t.see().catch(() => null); }
+      check('the graphics card let go of every picture (' + t.name + '): it is there again by itself, as it was', !blank(t.was) && !!now && !blank(now) && far(t.was, now) < 0.5, J([blank(t.was), now && blank(now), now && far(t.was, now)]));
+    }));
+    await own.close();
   }
 }
 

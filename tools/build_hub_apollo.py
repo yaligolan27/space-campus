@@ -1760,6 +1760,21 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
       if (this.globalCompositeOperation === 'source-over' && (c = typeof now === 'string' ? part(now) : [0, 0, 0, 1]) && c[3] * this.globalAlpha > 0.7) lay(this, x0, y0, x1, y1, lum(c[0], c[1], c[2]) < 0.09);
     };
   });
+  /* What was painted can be gone: a computer that wakes up, a graphics driver that begins anew, a phone that needs its memory let go of every picture of
+     a page, the drawing and all that it had painted for later. So this page tells the campus, which asks for it anew and shows what the words ask for
+     (_lost in maslul/app.js). mark is one more picture, that nothing paints on. Chrome and Firefox say when it is gone. Safari does not, so there it is
+     looked at when the reader comes back. Not twice in ten seconds: a graphics card that is broken would never let the page rest */
+  (function () {
+    var mark = document.createElement('canvas'), c, told = false; mark.width = mark.height = 300; c = mark.getContext('2d');
+    function gone() {      /* every dot of it is empty. A browser that answers with noise, so that nobody is known by their pictures, never says so */
+      var x = document.createElement('canvas'), p, i, d; x.width = x.height = 4; p = x.getContext('2d', { willReadFrequently: true });
+      p.drawImage(mark, 0, 0, 4, 4); d = p.getImageData(0, 0, 4, 4).data; for (i = 0; i < 64; i++) if (d[i] > 8) return false; return true;
+    }
+    function look() { if (told || document.hidden || !gone()) return; told = true; setTimeout(post, Math.max(0, 1e4 - performance.now()), { campusLost: 1 }); }
+    c.fillStyle = '#fff'; c.fillRect(0, 0, 300, 300); if (gone()) return;      /* a browser that does not let a page read its own pictures */
+    mark.addEventListener('contextrestored', look);
+    document.addEventListener('visibilitychange', function () { look(); setTimeout(look, 1500); });
+  })();
   if (mode('stage')) {      /* the stage of a lesson: the screen says which simulation is shown and in what state (Campus.stage) */
     var box = document.createElement('div'); box.id = 'stage'; fig.replaceWith(box);
     document.documentElement.classList.add('fill', 'stage');
