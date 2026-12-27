@@ -271,7 +271,7 @@ body:has(.wrap,.main) header.bar{background:linear-gradient(var(--bg) 62%,transp
 body>.beyond{position:fixed;z-index:-2}
 body>.beyond::after{background:linear-gradient(270deg,var(--v9),var(--v8) 40%,var(--v7) 66%)}
 body>.beyond.stars::after{background:linear-gradient(270deg,var(--v9),var(--v7) 40%,transparent 70%)}      /* the real sky of a constellation is dark by itself */
-#bg[data-lid="shut"]::before,#bg[data-lid="shut"]::after{opacity:0}
+#bg:is([data-lid="shut"],[data-lid="away"])::before,#bg:is([data-lid="shut"],[data-lid="away"])::after,.beyond+#bg:empty::before,.beyond+#bg:empty::after{opacity:0}      /* empty: on the way to "my progress" (underSky()) the sky behind the windows is seen as it is, until the next one is over it */
 #bg[data-lid="away"]{visibility:hidden}
 .player .rim{--cy:calc(50svh + 38px);position:fixed;inset:0 auto 0 0;width:calc(100vw - var(--col));-webkit-mask-image:linear-gradient(transparent 76px,#000 120px,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(transparent 76px,#000 120px,#000 calc(100% - 44px),transparent)}
 .player .rim.all{-webkit-mask-image:none;mask-image:none}      /* none of them goes on under the edge */

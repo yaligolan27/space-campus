@@ -71,7 +71,7 @@
 |---|---|
 | מה מחושב מתוך מה שהלומד עשה, והמילים | `myCourse()` עד `myScreen()` ב-`maslul/app.js`. במערכת אפולו: `meModel()` עד `meScreen()`, ו-`meCourse()` מוסר לאותם `myWords()` ו-`myMap()` |
 | הציור, המקום של כל שם, והגדילה | `maslul/sky.js`. איך המסך מסודר בכל רוחב כתוב רק ב-`maslul/app.css` (`.sky-me`, `.mp`) |
-| סוף של קורס שלם | `lastExam()`, `figure()` ו-`toStars()` ב-`maslul/app.js`, `.cons` ב-`maslul/app.css` וב-`maslul/light.css`. הבדיקה: סעיף 6 ב-`tools/e2e_maslul.mjs` |
+| סוף של קורס שלם, בקמפוס ובמערכת אפולו | `allDone()`, `lastExam()`, `lastPart()`, `figure()` ו-`toStars()` ב-`maslul/app.js`, `.cons` ב-`maslul/app.css` וב-`maslul/light.css`. הבדיקות: סעיפים 6 ו-10 ב-`tools/e2e_maslul.mjs` |
 | הקבוצה של כל קורס | `"sky"` ב-`courses/courses.json`. קורס שלא רשם, או שגדל ממנה, מקבל מהבנייה קבוצה פנויה (`skies()` ב-`tools/build_maslul.py`) |
 | הקבוצות עצמן, 14, מ-3 עד 20 כוכבים | `FIG` ב-`tools/sky_figures.py`. הכלי כותב את `maslul/media/sky/figures.json` ואת הצילומים `c-<מזהה>.webp` |
 
