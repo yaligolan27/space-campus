@@ -31,6 +31,7 @@ import { createRequire } from 'node:module';
 import { readFile, stat, mkdir } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { farOf, says } from './far.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -80,6 +81,9 @@ function partway({ cards = 'due', today = false } = {}) {
   return { 'etz7-state:solo': JSON.stringify({ v: 1, started: ago(6), course: 'apollo', cur: {}, topic: ch2.id, topics, cards: cs, evidence: [], days, sims: [], prefs: {}, saved: ago(0.1) }) };
 }
 const DONE1 = ch1.lessons.length + 2;
+/* how much of the course is behind, in percent, and the time that is left, as its window on the home says them */
+const FAR = farOf(partway()['etz7-state:solo'], C.chapters), FAR2 = farOf(partway()['etz7-state:solo'], [ch2]);
+const farIs = (t) => t.startsWith(FAR.pc) && /נשאר[וה] /.test(t) && says(t, FAR.left);
 
 /* ---------- what the database answers ---------- */
 const FORMS = {
@@ -450,7 +454,7 @@ console.log('2. the courses');
 {
   const { page, done } = await open('/');
   check('the home opens on the topic the learner stopped before, with one button that goes on', await text(page, LEAD + ' h1') === ch2.lessons[2].n && await page.getAttribute(LEAD + ' .btn', 'href') === '#/lesson/' + ch2.id + '/' + ch2.lessons[2].id && await count(page, LEAD + ' .btn') === 1, await text(page, LEAD));
-  check('every course is a round window at its foot, with how far it is, and the one of the learner is the chosen one', await count(page, 'main .crss .crs') === 2 && await page.getAttribute(tile('apollo'), 'aria-pressed') === 'true' && new RegExp(DONE1 + ' מתוך ' + LESSONS + ' נושאים').test(await text(page, tile('apollo'))) && /עוד לא התחלת/.test(await text(page, tile('spaceeng'))), await text(page, 'main .crss'));
+  check('every course is a round window at its foot, with how far it is, and the one of the learner is the chosen one', await count(page, 'main .crss .crs') === 2 && await page.getAttribute(tile('apollo'), 'aria-pressed') === 'true' && farIs(await text(page, tile('apollo'))) && /^\D*\d+ שעות$/.test(await text(page, tile('spaceeng'))), await text(page, 'main .crss'));
   check('the daily practice stands beside them: how many questions wait, the days in a row, and one press into it', await page.getAttribute('main a.day', 'href') === '#/practice/go' && /תרגול יומי[\s\S]*12 שאלות, רצף של 3 ימים/.test(await text(page, 'main a.day')), await text(page, 'main a.day'));
   await shot(page, 'home');
   await page.click(tile('spaceeng'));
@@ -473,7 +477,7 @@ console.log('2. the courses');
 {
   /* the staff of an in-person course keep the digital course. Its system is not a window among the courses: it is reached from the letter (the user, 2026-12-24) */
   const { page, done } = await open('/', { note: STAFF });
-  check('the staff of an in-person course keep the digital course: its window and "להמשיך" stay in the campus', new RegExp(DONE1 + ' מתוך ' + LESSONS).test(await text(page, tile('apollo'))) && /^#\/lesson\//.test(await page.getAttribute(LEAD + ' .btn', 'href')));
+  check('the staff of an in-person course keep the digital course: its window and "להמשיך" stay in the campus', farIs(await text(page, tile('apollo'))) && /^#\/lesson\//.test(await page.getAttribute(LEAD + ' .btn', 'href')));
   check('its system is no window among the digital courses, and one row under the letter leads to it', await count(page, tile('sys')) === 0 && await count(page, 'main a[href="#/sys"]') === 0 && await count(page, MENU + '[href="#/sys"]') === 1, await text(page, 'main .crss'));
   await done('the courses, staff');
 }
@@ -519,7 +523,7 @@ console.log('2. the courses');
   /* an admin who is also on the list of trainees, and who is responsible for the digital course, keep both */
   for (const [who, note, admin] of [['an admin', { ...ADMIN, t: 1 }, true], ['who is responsible for the digital course', { n: 'נועה', r: 1, t: 1, c: true, o: true, cz: { o: ['apollo'], h: [], x: [], e: [] } }, false]]) {
     const { page, done } = await open('/', { note, admin });
-    check(who + ', also a trainee: the digital course stays', new RegExp(DONE1 + ' מתוך ' + LESSONS).test(await text(page, tile('apollo'))) && await page.getAttribute(LEAD + ' a.lnk', 'href') === '#/course/apollo', await text(page, tile('apollo')));
+    check(who + ', also a trainee: the digital course stays', farIs(await text(page, tile('apollo'))) && await page.getAttribute(LEAD + ' a.lnk', 'href') === '#/course/apollo', await text(page, tile('apollo')));
     await go(page, '/course/apollo');
     check(who + ', also a trainee: the course home of the campus opens', await where(page) === '#/course/apollo' && await count(page, 'main.course .chs') === 1);
     await done('the courses, ' + who);
@@ -663,13 +667,14 @@ console.log('4. the progress of the learner');
   const { page, done } = await open('/me');
   const star = (id) => 'main .mp-map a[data-ch="' + id + '"]', fact = async (n) => ((await page.$$eval('main .mp-f>div', (l) => l.map((e) => [e.querySelector('dt').textContent, e.querySelector('dd').textContent]))).find((x) => x[0] === n) || [])[1];
   await skyIn(page);
-  check('"ההתקדמות שלי" begins with how far: topics out of all, and the chapters in one sentence', await text(page, 'main h1') === DONE1 + ' מתוך ' + LESSONS + ' נושאים' && await text(page, 'main .mp-p') === 'פרק אחד הושלם, ואחד באמצע.', await text(page, 'main .mp-say'));
+  const how = await text(page, 'main .mp-p');
+  check('"ההתקדמות שלי" begins with how far: the percent beside the name of the course, topics out of all, and in one sentence the chapters and the time that is left', (await text(page, 'main .mp-c')).split(/\s+/).join(' ') === C.name + ' ' + FAR.pc && await text(page, 'main h1') === DONE1 + ' מתוך ' + LESSONS + ' נושאים' && /^פרק אחד הושלם, ואחד באמצע\. נשארו \d+ שעות\.$/.test(how) && says(how, FAR.left), await text(page, 'main .mp-say'));
   check('the numbers, each one once: the practice exam, what is still remembered, the topics of this week and the days in a row', await fact('במבחן התרגול') === '85' && /^9\d%$/.test(await fact('נשאר בזיכרון')) && await fact('נושא השבוע') === '1' && await fact('ימים ברצף') === '3' && await count(page, 'main .mp-f>div') === 4 && !/ציון|סטריק/.test(await text(page, 'main')), await text(page, 'main .mp-f'));
   check('what is next, and one button that goes there', /הנושא הבא בפרק 2/.test(await text(page, 'main .mp-n small')) && await text(page, 'main .mp-n b') === ch2.lessons[2].n && await page.getAttribute('main .mp-n a.btn', 'href') === '#/lesson/' + ch2.id + '/' + ch2.lessons[2].id && await count(page, 'main .btn') === 1, await text(page, 'main .mp-n'));
   const sky = await page.evaluate(() => ({ stars: document.querySelectorAll('.sky-me .sk-s').length, k: [...document.querySelectorAll('.sky-me .sk-s')].map((e) => +e.style.getPropertyValue('--k')), lines: document.querySelectorAll('.sky-me .l0').length, lit: document.querySelectorAll('.sky-me .l1').length,
     far: [...document.querySelectorAll('main .mp-map li')].map((e, i) => { const a = document.querySelectorAll('.sky-me .sk-s')[i].getBoundingClientRect(), b = e.firstChild.getBoundingClientRect(), x = a.left + a.width / 2, y = a.top + a.height / 2; return Math.round(Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom))); }) }));
   check('a star for every chapter, with its name beside it: a chapter that was done is the largest, one in the middle is smaller, and the line from it is lit', sky.stars >= C.chapters.length && await count(page, 'main .mp-map li') === C.chapters.length && sky.k[0] > sky.k[1] && sky.k[1] > sky.k[2] && sky.k.slice(2, C.chapters.length).every((k) => k === sky.k[2]) && sky.lit >= 2 && sky.lit < sky.lines && Math.max(...sky.far) < 30, sky);
-  check('at the stars: the result of the exam, and where the learner is now', /מבחן 85/.test(await text(page, star(ch1.id))) && /הושלם|תוצאה במבחן התרגול 85/.test(await page.getAttribute(star(ch1.id), 'aria-label')) && /כאן עכשיו, 2 מתוך \d/.test(await text(page, star(ch2.id))) && await count(page, 'main .mp-map .k-here') === 1 && await count(page, 'main .mp-map .k-none') === C.chapters.length - 2, await text(page, 'main .mp-map'));
+  check('at the stars: the result of the exam, and where the learner is now', /מבחן 85/.test(await text(page, star(ch1.id))) && /הושלם|תוצאה במבחן התרגול 85/.test(await page.getAttribute(star(ch1.id), 'aria-label')) && (await text(page, star(ch2.id))).endsWith('כאן עכשיו, ' + FAR2.pc) && await count(page, 'main .mp-map .k-here') === 1 && await count(page, 'main .mp-map .k-none') === C.chapters.length - 2, await text(page, 'main .mp-map'));
   check('one course: its name, and nothing to choose', await count(page, 'main p.mp-c') === 1 && await count(page, 'main [data-mine], main [data-mine-open]') === 0);
   check('the details of the account are in the settings, not here; and a learner on nobody\'s list is shown no manager', await count(page, '#myAcct') === 0 && await page.locator('#myCmd').isHidden());
   await shot(page, 'me');

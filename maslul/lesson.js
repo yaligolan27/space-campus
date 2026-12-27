@@ -267,7 +267,7 @@
        W: {here, next: the two windows, src: the photograph that opens out of the second}. */
     var lid = K.lid(bg), rimEl = $('.rim'), beyond = $('.beyond'), W = null, door = null;      /* door: the window that was pressed just now, where it stood */
     function windows(own, was) {
-      var rows = own ? ch.lessons.map(function (L) { return { pic: faceOf(L.id), f: K.rec(L.id).done && !K.missed(L.id) ? 1 : 0, u: K.href(L.id), n: L.n, next: 'הנושא הבא' }; }).concat({ pic: ch.pic, f: K.closed() ? 1 : 0, u: K.href('sum'), n: 'סיכום ומבחן תרגול', next: 'סיום הפרק' }) : [{ pic: ch.pic, f: K.share() }], i = own ? Z.i : 0;
+      var far = K.far(), rows = own ? ch.lessons.map(function (L) { return { pic: faceOf(L.id), f: K.rec(L.id).done && !K.missed(L.id) ? 1 : 0, u: K.href(L.id), n: L.n, next: 'הנושא הבא' }; }).concat({ pic: ch.pic, f: K.closed() ? 1 : 0, u: K.href('sum'), n: 'סיכום ומבחן תרגול', next: 'סיום הפרק' }) : [{ pic: ch.pic, f: far.f, p: far.p }], i = own ? Z.i : 0;
       rimEl.innerHTML = K.rim(rows, i, was); beyond.innerHTML = '<img src="' + esc(own ? ch.pic : K.wall) + '" alt="">';
       W = { here: rimEl.querySelector('.now') }; W.next = own ? W.here.nextElementSibling : W.here; W.src = own ? rows[i + 1].pic : ch.pic;
     }
@@ -300,7 +300,6 @@
     function lesson(key) { return (pk.lessons || []).filter(function (l) { return l.id === key; })[0]; }
     function place(key) { return ch.lessons.map(function (l) { return l.id; }).indexOf(key); }
     function mins(n) { return K.minText(Math.max(1, Math.round(n))); }
-    function hours(m) { var h = Math.round(m / 30) / 2; return m < 75 ? K.minText(m) : h === 1.5 ? 'כשעה וחצי' : h === 2 ? 'כשעתיים' : 'כ-' + h + ' שעות'; }
     function guessOf(key, id) {                                  /* "guess:<n>": the n-th guess of a topic */
       var L = lesson(key), n = +id.slice(6), i = 0, got = null;
       ((L && L.deep && L.deep.blocks) || []).forEach(function (b) { if (b.t === 'guess') { if (i === n) got = b.q; i++; } });
@@ -421,7 +420,7 @@
        rather read, and it is not told twice */
     function opening() {
       var v = (pk.stageVideos || {}).open, has = v && v.file, cans = pk.cans || [], Ls = ch.lessons, story = read(D.open.m, 'open'), out, faces = Ls.map(function (L) { return faceOf(L.id); }), round = faces.every(Boolean);
-      out = [first(v, K.chapterName, D.open.q || ch.n, Ls.length + ' נושאים, ' + hours(Ls.reduce(function (a, L) { return a + L.min; }, 0)), !K.opened())];
+      out = [first(v, K.chapterName, D.open.q || ch.n, K.size(), !K.opened())];
       if (!has) story.forEach(function (p) { p.n = 0; out.push(p); });
       out.push({ k: 'plan', n: 1, wide: true, pic: null, h: '<h2>' + esc(Ls.length === 1 ? 'הנושא של הפרק' : 'הדרך של הפרק') + '</h2><ol class="les-way' + (round ? ' round' : '') + '" style="--n:' + (Ls.length > 6 ? Math.ceil(Ls.length / 2) : Ls.length) + '">' +
         Ls.map(function (L, i) { var done = !!K.rec(L.id).done; return '<li><a href="' + esc(K.href(L.id)) + '">' + (round ? K.window(faces[i], done ? 1 : 0, { off: false }) : '<i>' + (done ? ic('check') : i + 1) + '</i>') + '<b>' + esc(L.n) + '</b></a></li>'; }).join('') + '</ol>' +
@@ -456,7 +455,7 @@
     }
     function bridge(i, h) {
       var nx = ch.lessons[i + 1], T = nx && D.topics[nx.id];
-      return [{ k: 'next', pic: null, src: nx ? faceOf(nx.id) : ch.pic, h: '<h2 class="les-of">' + esc(nx ? 'הנושא הבא' : 'נשאר לסגור את הפרק') + '</h2><p class="les-ask">' + esc(nx ? (T && T.q) || nx.n : D.open.q || ch.n) + '</p>' + (h ? '<p>' + h + '</p>' : '') +
+      return [{ k: 'next', pic: null, src: nx ? faceOf(nx.id) : ch.pic, h: '<h2 class="les-of">' + esc(nx ? ['הנושא הבא', K.after(ch.lessons[i].id)].filter(Boolean).join('. ') : 'נשאר לסגור את הפרק') + '</h2><p class="les-ask">' + esc(nx ? (T && T.q) || nx.n : D.open.q || ch.n) + '</p>' + (h ? '<p>' + h + '</p>' : '') +
         row(link(nx ? 'לנושא הבא' : 'לסיום הפרק', nx ? K.href(nx.id) : K.href('sum')) + link('לעצור כאן', K.close, 'lnk')) }];
     }
 
@@ -554,7 +553,7 @@
       if (Z.sent) return;
       Z.Qs.forEach(function (Q) { Q.check(false); if (Q.picked == null) Q.ok = false; });
       right = Z.Qs.filter(function (Q) { return Q.ok; }).length; pass = right >= Z.pass; Z.sent = true; Z.ok = pass;
-      own = ch.lessons.every(function (L) { return faceOf(L.id); }); was = own ? (K.rec(Z.key).done && !K.missed(Z.key) ? 1 : 0) : K.share();
+      own = ch.lessons.every(function (L) { return faceOf(L.id); }); was = own ? (K.rec(Z.key).done && !K.missed(Z.key) ? 1 : 0) : K.far().f;
       Z.Qs.forEach(function (Q) { var s = Q.ok ? null : stepOf(Q.q), id = s && s.key + s.n; if (s && !seen[id]) { seen[id] = 1; weak.push(s); } });
       K.finish(Z.i, right, of, pass);
       p.el.innerHTML = '<h2 class="big num les-score ' + (pass ? 'ok' : 'no') + '">' + right + ' מתוך ' + of + '</h2><p>' + esc(pass ? 'הנושא הושלם. ' + K.passed : 'עוברים מ-' + Z.pass + '. ההסברים מחכים מתחת לכל שאלה, ואפשר לנסות שאלות אחרות.') + '</p>' +

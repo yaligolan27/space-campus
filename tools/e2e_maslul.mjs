@@ -62,6 +62,7 @@ import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FAINT, UNDER } from './faint.mjs';
 import * as LS from './lesson_steps.mjs';                                      /* how a check walks the screen of a lesson */
+import { farOf, says, sysTopics } from './far.mjs';                            /* how much is behind and how much is left, counted here by itself */
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -193,6 +194,22 @@ async function open(path, { width = 1440, height = 0, scheme = 'dark', note = /#
   return { ctx, page, errors, outside, asked };
 }
 const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+/* the round windows of a screen (its courses, or the wheel of a course), as they are read: the name, what is said under it, the percent inside, the ring */
+const windowsOf = (page, sel) => page.locator(sel).evaluateAll((a) => a.map((e) => {
+  const t = (q) => { const x = e.querySelector(q); return x ? x.textContent.replace(/[\u00a0\u2060]/g, ' ').replace(/ +/g, ' ').trim() : ''; }, p = e.querySelector('.rg .p');
+  return { id: e.getAttribute('data-course') || e.getAttribute('data-ch'), on: e.getAttribute('aria-pressed'), b: t('.t b') || t('b:not(.pw b)'), s: t('small'), pc: t('.pw-p'), ring: p ? parseFloat(p.getAttribute('stroke-dasharray')) : 0 };
+}));
+/* the line of a whole course: what is written over it, and its parts, one for each chapter: how long, how much of it is full (0 to 100), the chosen one */
+const lineOf = (page) => page.evaluate(() => {
+  const e = document.querySelector('.cl'); if (!e) return null;
+  const all = [...e.querySelectorAll('.cl-l i')], w = all.map((i) => i.getBoundingClientRect().width), sum = w.reduce((a, x) => a + x, 0);
+  return { n: e.querySelector('.cl-t span').textContent, pc: (e.querySelector('.cl-t b') || { textContent: '' }).textContent, s: e.querySelector('.cl-t small').textContent, label: e.getAttribute('aria-label'),
+    parts: all.map((i, k) => ({ id: i.getAttribute('data-of'), w: w[k] / sum, f: i.firstChild ? parseFloat(i.firstChild.style.width) : 0, on: i.classList.contains('on'), done: i.classList.contains('d') })) };
+});
+/* the line says what the count says: the percent, the time, the length of every part and how full it is */
+const lineIs = (l, st, chapters) => { const a = farOf(st, chapters); return !!l && l.pc === a.pc && says(l.s, a.left) && l.parts.length === chapters.length && l.parts.every((p, i) => { const c = farOf(st, [chapters[i]]); return p.id === chapters[i].id && Math.abs(p.w - c.all / a.all) < 0.012 && Math.abs(p.f - 100 * c.f) < 0.2 && p.done === (c.f === 1); }); };
+const DATA = {};
+const chaptersOf = async (id) => DATA[id] || (DATA[id] = JSON.parse(await readFile(join(ROOT, 'maslul/data/' + id + '.json'), 'utf8')).chapters);
 /* every row of the screen opened and scrolled, in a low window and on a phone: the words pass under the bar, not over its words */
 async function under(page) {
   const was = page.viewportSize(), out = [];
@@ -284,7 +301,8 @@ if (on('2', 'the campus home')) {
   const p = fresh.page;
   check('the first visit asks one question, by the first name', norm(await text(p, 'main.pick h1')) === 'דנה, במה מתחילים?', await text(p, 'main.pick h1'));
   const wins = await p.locator('.pick .win').evaluateAll((a) => a.map((e) => ({ id: e.getAttribute('data-course'), t: e.innerText, h: e.querySelector('a.btn').getAttribute('href'), im: e.querySelector('img').getAttribute('src'), ok: e.querySelector('img').naturalWidth > 0 })));
-  check('the first visit: every open course is a window to its own photograph, with its name, what it is about and how long it is', wins.length === ALL.length && ALL.every((e, i) => wins[i].id === e.id && wins[i].t.includes(e.name) && wins[i].t.includes(e.line) && wins[i].t.includes(e.chapters + ' פרקים, כ-') && wins[i].ok) && new Set(wins.map((x) => x.im)).size === wins.length, J(wins));
+  const long = {}; for (const e of ALL) long[e.id] = farOf({}, await chaptersOf(e.id)).all;
+  check('the first visit: every open course is a window to its own photograph, with its name, what it is about and how long it is', wins.length === ALL.length && ALL.every((e, i) => wins[i].id === e.id && wins[i].t.includes(e.name) && wins[i].t.includes(e.line) && says((wins[i].t.split(e.chapters + ' פרקים, ')[1] || '').split('\n')[0], long[e.id]) && wins[i].ok) && new Set(wins.map((x) => x.im)).size === wins.length, J(wins));
   check('the first visit: a course that is still being built says that more chapters are on the way', ALL.every((e, i) => /ועוד פרקים בדרך/.test(wins[i].t) === !!e.building), J(wins.map((x) => x.t)));
   check('the first visit: the button of a course opens its first chapter at its opening', wins.every((x) => /^#\/lesson\/[a-z]{2,3}01\/open$/.test(x.h)) && wins[0].h === '#/lesson/' + ch1.id + '/open', J(wins.map((x) => x.h)));
   check('the first visit: no other places yet, there is nothing in them; the account is there', !(await p.locator('.nav-i, .tab').count()) && await p.locator('#bar [data-who]').isVisible());
@@ -308,10 +326,10 @@ if (on('2', 'the campus home')) {
   check('partway: beside it the way to all the chapters', await href(q, '#lead a.lnk') === '#/course/apollo', await text(q, '#lead a.lnk'));
   const pic = await q.evaluate(() => { const i = document.querySelector('#bg img, #bg [style*="url"]'); return i ? (i.getAttribute('src') || i.getAttribute('style')) : ''; });
   check('partway: the photograph of the course fills the screen', pic.includes(ALL[0].wall.split('/').pop().split('?')[0]), pic);
-  const tiles = await q.locator('.crss .crs').evaluateAll((a) => a.map((e) => ({ id: e.getAttribute('data-course'), on: e.getAttribute('aria-pressed'), t: e.textContent.replace(/\s+/g, ' ').trim(), ring: (e.querySelector('.p') || { getAttribute: () => '' }).getAttribute('stroke-dasharray') })));
-  const allT = C.chapters.reduce((a, c) => a + c.lessons.length, 0), dn = ch1.lessons.length + 2;
-  check('my courses: every open course is a round window, the one the learner is in is chosen; how far it is, in words and on its ring (its exams count too)', J(tiles.map((x) => x.id)) === J(ALL.map((e) => e.id)) && J(tiles.map((x) => x.on)) === J(ALL.map((e) => String(e.id === 'apollo'))) &&
-    tiles[0].t === ALL[0].name + dn + ' מתוך ' + allT + ' נושאים' && Math.abs(parseFloat(tiles[0].ring) - 100 * (dn + 1) / (allT + C.chapters.length)) < 0.2 && tiles.slice(1).every((x) => /עוד לא התחלת$/.test(x.t) && !x.ring), J(tiles));
+  const tiles = await windowsOf(q, '.crss .crs'), far = farOf(partway(), C.chapters);
+  check('my courses: every open course is a round window, and the one the learner is in is chosen', J(tiles.map((x) => x.id)) === J(ALL.map((e) => e.id)) && J(tiles.map((x) => x.on)) === J(ALL.map((e) => String(e.id === 'apollo'))), J(tiles));
+  check('how much of the course is behind: in percent inside its window and on its ring, and under its name the time that is left', tiles[0].pc === far.pc && Math.abs(tiles[0].ring - 100 * far.f) < 0.2 && /^נשאר[וה] /.test(tiles[0].s) && says(tiles[0].s, far.left), J([tiles[0], far]));
+  check('a course that was not begun: how long it is, and no zero', (await Promise.all(tiles.slice(1).map(async (x) => !x.pc && !x.ring && /^(\d+ שעות|שעתיים|שעה|\d+ דקות)/.test(x.s) && says(x.s, farOf({}, await chaptersOf(x.id)).all)))).every(Boolean), J(tiles.slice(1)));
   check('the daily practice, a moon at the foot: ' + n + ' questions, 3 days in a row, and straight into them', norm(await text(q, 'a.day small')) === n + ' שאלות, רצף של 3 ימים' && await href(q, 'a.day') === '#/practice/go' && await q.locator('a.day canvas.moon').count() === 1, await text(q, 'a.day'));
   const all = await q.locator('#app').innerText();
   check('no schedule and no attendance in the digital campus, and no in-person course among the courses', !/לוח הזמנים|נוכחות|אני כאן/.test(all) && !(await q.locator('[data-course="sys"], #main [href*="apollo-system"]').count()) && !v.asked.some((u) => /apollo-schedule/.test(u)), v.asked.filter((u) => /api/.test(u)).join(' '));
@@ -339,6 +357,15 @@ if (on('2', 'the campus home')) {
   check('a press on the chosen course goes into it', new URL(q.url()).hash === '#/course/apollo' && await q.locator('.chs').count() === 1, q.url());
   await q.goBack(); await q.waitForSelector('#lead', { timeout: 5000 }).catch(() => {});
   check('back goes back to the campus home', new URL(q.url()).hash === '' && await q.locator('.crss').count() === 1, q.url());
+  /* one count for all of them: whatever screen says how far the course is, it says the same percent and the same time */
+  const same = { home: [tiles[0].pc, tiles[0].s] }, at = async (h, sel) => { await q.evaluate((x) => { location.hash = x; }, h); await q.waitForSelector(sel, { timeout: 5000 }).catch(() => {}); };
+  await at('#/course/apollo', '.cl'); const cl = await lineOf(q); same.course = [cl.pc, cl.s];
+  await at('#/courses', 'main.walls .win');
+  const walls = Object.fromEntries(await q.locator('main.walls .win').evaluateAll((a) => a.map((e) => { const s = e.querySelector('small'), b = s.querySelector('b'), m = e.querySelector('.meter i'), pc = b ? b.textContent : ''; return [e.getAttribute('data-course'), { pc, s: s.textContent.slice(pc.length).trim(), m: m ? parseFloat(m.style.width) : 0 }]; })));
+  same.courses = [walls.apollo.pc, walls.apollo.s];
+  await at('#/me', 'main.mp .mp-p'); same.me = [norm(await text(q, '.mp-c span')), norm(await text(q, '.mp-p')).replace(/^.*\. (?=נשאר)|\.$/g, '')];
+  check('the home, the course, the list of all the courses and the progress say the same percent and the same time', J(same.home) === J([far.pc, tiles[0].s]) && Object.values(same).every((x) => J(x) === J(same.home)), J(same));
+  check('the list of all the courses: a line as full as the percent, and a course that was not begun says its chapters and how long it is, with no line', walls.apollo.m === parseFloat(far.pc) && ALL.slice(1).every((e) => !walls[e.id].pc && !walls[e.id].m && walls[e.id].s.startsWith(e.chapters + ' פרקים, ') && says(walls[e.id].s, long[e.id])), J(walls));
   await v.ctx.close();
 
   const d = await open('/maslul/', { store: { 'etz7-state:solo': partway({ cards: 'later', today: true }) } });
@@ -348,8 +375,9 @@ if (on('2', 'the campus home')) {
   check('nothing waits and today is not counted yet: the moon says so and leads to the practice', norm(await text(f.page, 'a.day small')) === 'אין שאלות להיום, רצף של 3 ימים' && await href(f.page, 'a.day') === '#/practice', await text(f.page, 'a.day'));
   await f.ctx.close();
   /* the greeting of the morning is gone, and so is every zero: a course that was opened and not finished says so in words */
-  const h0 = await open('/maslul/', { store: { 'etz7-state:solo': J({ v: 1, topics: { [ch1.id]: { lessons: { L1: { parts: { pos: { maslul: 0.3 } }, mstep: 2 } } } }, cards: {}, days: {}, evidence: [] }) } });
-  check('a course that was only opened: "התחלת", and the practice waits for the first topic, with no zeros on the screen', /התחלת$/.test(norm(await text(h0.page, '.crs[data-course="apollo"]'))) && /אחרי הנושא הראשון/.test(await text(h0.page, 'a.day')) && !/(^|\D)0(\D|$)/.test(await text(h0.page, '#main')), await text(h0.page, '#main'));
+  const some = { v: 1, topics: { [ch1.id]: { lessons: { L1: { parts: { pos: { maslul: 0.3 } }, mstep: 2 } } } }, cards: {}, days: {}, evidence: [] };
+  const h0 = await open('/maslul/', { store: { 'etz7-state:solo': J(some) } }), w0 = (await windowsOf(h0.page, '.crs[data-course="apollo"]'))[0], a0 = farOf(some, C.chapters);
+  check('a course whose first topic was only begun: 1% and the time that is left, and the practice waits for the first topic, with no zeros on the screen', a0.f < 0.005 && w0.pc === '1%' && /^נשארו /.test(w0.s) && says(w0.s, a0.left) && /אחרי הנושא הראשון/.test(await text(h0.page, 'a.day')) && !/(^|\D)0(\D|$)/.test(await text(h0.page, '#main')), J([w0, a0]) + await text(h0.page, '#main'));
   await h0.ctx.close();
 }
 
@@ -409,13 +437,18 @@ if (on('4', 'the home of a course')) {
   const J = JSON.stringify;
   const v = await open('/maslul/#/course/apollo', { store: { 'etz7-state:solo': partway() } });
   const p = v.page;
-  const st = await p.locator('.chs button').evaluateAll((a) => a.map((e) => ({ id: e.getAttribute('data-ch'), on: e.classList.contains('on'), cur: e.getAttribute('aria-current'), b: e.querySelector('b').textContent, s: e.querySelector('small').textContent.replace(/\u00a0/g, ' '), gap: e.parentNode.classList.contains('gap'), ring: (e.querySelector('.p') || { getAttribute: () => '' }).getAttribute('stroke-dasharray'), full: e.querySelector('.pw').classList.contains('full') })));
+  const st = await p.locator('.chs button').evaluateAll((a) => a.map((e) => ({ id: e.getAttribute('data-ch'), on: e.classList.contains('on'), cur: e.getAttribute('aria-current'), b: e.querySelector('b').textContent, s: e.querySelector('small').textContent.replace(/\u00a0/g, ' '), gap: e.parentNode.classList.contains('gap'), ring: (e.querySelector('.p') || { getAttribute: () => '' }).getAttribute('stroke-dasharray'), pc: (e.querySelector('.pw-p') || { textContent: '' }).textContent, full: e.querySelector('.pw').classList.contains('full') })));
   const allIds = C.parts.flatMap((P) => P.ids), by = (id) => C.chapters.find((c) => c.id === id);
   check('the wheel: every chapter of the course, part after part, in order, each a window with its name', J(st.map((s) => s.id)) === J(allIds) && st.every((s) => norm(s.b) === norm(by(s.id).short)), J(st.map((s) => [s.id, s.b])));
   check('a gap on the wheel where a new part of the course begins', J(st.filter((s) => s.gap).map((s) => s.id)) === J(C.parts.slice(1).map((P) => P.ids[0])));
-  check('chapter 1 done, its ring closed; chapter 2 on its way; the rest ahead, with no zeros', /, הושלם$/.test(st[0].s) && st[0].full && st[1].s === 'פרק 2, 2 נושאים מתוך ' + ch2.lessons.length && Math.abs(parseFloat(st[1].ring) - 100 * 2 / (ch2.lessons.length + 1)) < 0.2 && st.slice(2).every((s) => /^פרק \d+$/.test(s.s) && !s.ring), J(st.map((s) => s.s)));
+  const rec = JSON.parse(partway()), far2 = farOf(rec, [ch2]);
+  check('chapter 1 done, its ring closed; chapter 2 on its way: its percent in its window and on its ring, and the time that is left', st[0].s === 'פרק 1, הושלם' && st[0].full && !st[0].pc && /^פרק 2, נשאר[וה] /.test(st[1].s) && says(st[1].s, far2.left) && st[1].pc === far2.pc && Math.abs(parseFloat(st[1].ring) - 100 * far2.f) < 0.2, J([st.slice(0, 2), far2]));
+  check('the chapters ahead: how long each one is, and no zeros', st.slice(2).every((s) => /^פרק \d+, \D*\d*\D*$/.test(s.s) && says(s.s.replace(/^פרק \d+, /, ''), farOf({}, [by(s.id)]).all) && !s.ring && !s.pc), J(st.slice(2).map((s) => s.s)));
+  const cl = await lineOf(p);
+  check('over the chapter, the whole course as one line: its name, how much of it is behind and the time that is left, every chapter a part of it as long as it takes', cl && cl.n === C.name && lineIs(cl, rec, C.chapters) && cl.label === [cl.n, cl.pc, cl.s].join(', '), J(cl));
+  check('the part of the chapter on the screen is the one that stands out', J(cl.parts.filter((x) => x.on).map((x) => x.id)) === J([ch2.id]), J(cl.parts.map((x) => x.on)));
   check('the wheel opens on the chapter the learner is in, and only it is marked', st.filter((s) => s.on).length === 1 && st[1].on && st[1].cur === 'true');
-  check('beside it: where it is, the question the chapter answers, and one button that goes on from where the learner stopped', norm(await text(p, '#lead .nm')) === C.name + ', פרק 2' && norm(await text(p, '#lead h1')) === norm(ch2.why) && await p.locator('#main .btn').count() === 1 && norm(await text(p, '#lead .btn')) === 'להמשיך' && await href(p, '#lead .btn') === lessonHash(ch2, ch2.lessons[2]), await text(p, '#lead'));
+  check('beside it: where it is, the question the chapter answers, and one button that goes on from where the learner stopped', norm(await text(p, '#lead .nm')) === 'פרק 2' && norm(await text(p, '#lead h1')) === norm(ch2.why) && await p.locator('#main .btn').count() === 1 && norm(await text(p, '#lead .btn')) === 'להמשיך' && await href(p, '#lead .btn') === lessonHash(ch2, ch2.lessons[2]), await text(p, '#lead'));
   const tps = await p.locator('.tps li').evaluateAll((a) => a.map((e) => ({ h: e.querySelector('a').getAttribute('href'), t: e.querySelector('.t').textContent, s: e.querySelector('small').textContent, ok: !!e.querySelector('.m svg'), here: e.querySelector('a').classList.contains('here') })));
   check('the topics of the chapter, each a link to its topic, the ones done marked, the one that is open lit with the time that is left', tps.length === ch2.lessons.length + 1 && ch2.lessons.every((L, i) => tps[i].h === lessonHash(ch2, L) && norm(tps[i].t) === norm(L.n) && tps[i].ok === (i < 2) && tps[i].here === (i === 2)) && /^נשארו \d+ דקות$/.test(tps[2].s) && /^\d+ דקות$|^דקה$/.test(tps[3].s), J(tps));
   check('and last the summary with the practice exam', tps[tps.length - 1].t === 'סיכום ומבחן תרגול' && tps[tps.length - 1].h === '#/lesson/' + ch2.id + '/sum');
@@ -426,9 +459,9 @@ if (on('4', 'the home of a course')) {
     const b = document.querySelector('.chs'), li = document.querySelector('.chs button[data-ch="' + id + '"]').parentNode, y = scrollY;
     b.dispatchEvent(new WheelEvent('wheel', { bubbles: true })); b.scrollTop = li.offsetTop + li.offsetHeight / 2 - b.clientHeight / 2;
     await new Promise((r) => setTimeout(r, 700));
-    return { on: document.querySelector('.chs .on').getAttribute('data-ch'), h: document.querySelector('#lead h1').textContent, nm: document.querySelector('#lead .nm').textContent, page: scrollY === y, tick: (window.CampusFx.log || []).includes('tick'), btn: document.querySelector('#lead .btn').textContent + ' ' + document.querySelector('#lead .btn').getAttribute('href') };
+    return { on: document.querySelector('.chs .on').getAttribute('data-ch'), h: document.querySelector('#lead h1').textContent, nm: document.querySelector('#lead .nm').textContent, part: [...document.querySelectorAll('.cl-l .on')].map((i) => i.getAttribute('data-of')).join(), page: scrollY === y, tick: (window.CampusFx.log || []).includes('tick'), btn: document.querySelector('#lead .btn').textContent + ' ' + document.querySelector('#lead .btn').getAttribute('href') };
   }, to);
-  check('the wheel turned to a chapter of part 3: it is the chosen one, the words follow, the page stays, it ticks', turned.on === to && norm(turned.h) === norm(T.why) && turned.nm === C.name + ', פרק ' + T.num && turned.page && turned.tick && turned.btn === 'להתחיל את הפרק #/lesson/' + to + '/open', J(turned));
+  check('the wheel turned to a chapter of part 3: it is the chosen one, the words and its part of the line follow, the page stays, it ticks', turned.on === to && norm(turned.h) === norm(T.why) && turned.nm === 'פרק ' + T.num && turned.part === to && turned.page && turned.tick && turned.btn === 'להתחיל את הפרק #/lesson/' + to + '/open', J(turned));
   check('and the photograph of that chapter fills the screen', await p.waitForFunction((w) => [...document.querySelectorAll('#bg img')].some((i) => i.getAttribute('src').includes(w)), '/chapters/' + to + '.webp', { timeout: 4000 }).then(() => true, () => false));
   await p.click('.chs button[data-ch="' + to + '"]');
   await p.waitForSelector('.les-page[data-k]', { timeout: 10000 }).catch(() => {});
@@ -465,7 +498,7 @@ if (on('4', 'the home of a course')) {
   check('a course that is complete has no chapters in preparation', !(await p.locator('[data-building], .chs .soon').count()));
   for (const e of OTHERS.filter((x) => x.building)) {                           /* open while more chapters are on the way: the wheel says so */
     await p.evaluate((id) => { location.hash = '#/course/' + id; }, e.id);
-    await p.waitForFunction((n) => (document.querySelector('#lead .nm') || {}).textContent === n + ', פרק 1', e.name, { timeout: 5000 }).catch(() => {});
+    await p.waitForFunction((n) => (document.querySelector('.cl-t span') || {}).textContent === n, e.name, { timeout: 5000 }).catch(() => {});
     const soon = await p.locator('.chs button.soon').evaluateAll((a) => a.map((x) => ({ ch: x.getAttribute('data-ch'), t: x.querySelector('small').textContent, n: x.getAttribute('data-i') })));
     check('a course that is still being built: its chapters in preparation are grey windows on the wheel, each saying so', await p.locator('.chs[data-building]').count() === (e.soon ? 1 : 0) && soon.length === (e.soon || 0) && soon.every((x) => !x.ch && /^פרק \d+, בהכנה$/.test(x.t)), J(soon));
     if (!soon.length) continue;
@@ -581,7 +614,7 @@ const lidOf = (page, host) => page.evaluate(async (host) => {
 }, host);
 /* the windows round it: what each one names, where it leads, and how full its ring is (0 to 100) */
 const rimOf = (page) => page.locator('.rim li').evaluateAll((a) => a.map((e) => ({ now: e.classList.contains('now'), u: (e.querySelector('a') || { getAttribute: () => '' }).getAttribute('href'), n: e.querySelector('.t b') ? e.querySelector('.t b').textContent : '',
-  s: e.querySelector('.t small') ? e.querySelector('.t small').textContent : '', f: e.querySelector('.rg .p') ? parseFloat(e.querySelector('.rg .p').getAttribute('stroke-dasharray')) : 0 })));
+  s: e.querySelector('.t small') ? e.querySelector('.t small').textContent : '', f: e.querySelector('.rg .p') ? parseFloat(e.querySelector('.rg .p').getAttribute('stroke-dasharray')) : 0, pc: (e.querySelector('.pw-p') || { textContent: '' }).textContent })));
 if (on('5', 'a topic, from its film to its quiz')) {
   const J = JSON.stringify;
   const pk = await pack(ch2.id), D = await LES(ch2.id);
@@ -663,10 +696,12 @@ if (on('5', 'a topic, from its film to its quiz')) {
   check('every question now says what is right and why, in its place', await p.locator('.k-quiz .ck.ok .ck-f .fb.ok').count() === 5 && await p.locator('.k-quiz .opt:not([disabled])').count() === 0);
   check('other questions wait for whoever wants another try', norm(await text(p, LK + ' [data-do="again"]')) === 'לנסות שאלות אחרות' && !(await p.locator(LK + ' .btn').count()));
   const lid1 = await lidOf(p, '.les-bg'), rim1 = await rimOf(p);
-  check('the topic is done: its photograph goes back into a round window, whose ring shows how much of the chapter is behind', lid1.shut && lid1.fits && rim1.filter((x) => x.now).length === 1 && Math.abs(rim1.find((x) => x.now).f - 100 * 3 / (ch2.lessons.length + 1)) < 0.2, J([lid1, rim1]));
+  const had = JSON.parse(partway()); had.topics[ch2.id].lessons[L3.id] = { done: ago(0) }; const far3 = farOf(had, [ch2]);
+  check('the topic is done: its photograph goes back into a round window, and how much of the chapter is behind stands in it and on its ring', lid1.shut && lid1.fits && rim1.filter((x) => x.now).length === 1 && Math.abs(rim1.find((x) => x.now).f - 100 * far3.f) < 0.2 && rim1.find((x) => x.now).pc === far3.pc, J([lid1, rim1, far3]));
   await LS.turnTo(p, 'next');
   check('read on: the photograph fills the screen again', (await lidOf(p, '.les-bg')).open, J(await lidOf(p, '.les-bg')));
-  check('the way on: the question of the next topic, and a good place to stop; no Riki in the lesson', norm(await text(p, LK + ' .les-of')) === 'הנושא הבא' && norm(await text(p, LK + ' .les-ask')) === norm(D.topics.L4.q) && norm(await text(p, LK + ' .btn')) === 'לנושא הבא' && await href(p, LK + ' .btn') === lessonHash(ch2, ch2.lessons[3]) && norm(await text(p, LK + ' .lnk')) === 'לעצור כאן' && await href(p, LK + ' .lnk') === '#/course/apollo' && !(await p.locator('.les [href*="riki"]').count()), await text(p, LK));
+  const onward = norm(await text(p, LK + ' .les-of'));
+  check('the way on: how much of the chapter is left, the question of the next topic, and a good place to stop; no Riki in the lesson', /^הנושא הבא\. עד סוף הפרק נשאר[וה] /.test(onward) && says(onward, far3.left) && norm(await text(p, LK + ' .les-ask')) === norm(D.topics.L4.q) && norm(await text(p, LK + ' .btn')) === 'לנושא הבא' && await href(p, LK + ' .btn') === lessonHash(ch2, ch2.lessons[3]) && norm(await text(p, LK + ' .lnk')) === 'לעצור כאן' && await href(p, LK + ' .lnk') === '#/course/apollo' && !(await p.locator('.les [href*="riki"]').count()), await text(p, LK));
   check('no "ציון" anywhere', !/ציון/.test(await p.locator('.k-quiz, .k-score, .k-next').evaluateAll((a) => a.map((e) => e.textContent).join(' '))));
   const full = await record(p); r = full.topics[ch2.id].lessons[L3.id];
   check('the record: done, the result of the quiz, the try', !!r.done && r.test.pass === true && r.test.score === 5 && r.test.of === 5 && r.mtries === 1 && r.parts.pos.maslul === 1, J(r));
@@ -676,7 +711,7 @@ if (on('5', 'a topic, from its film to its quiz')) {
   check('the contents mark the topic done', await p.locator('#toc > ol > li.on.done').count() === 1);
   check('no errors in the whole topic', v.errors.length === 0, v.errors.join(' | '));
   await p.click('.les-back'); await p.waitForSelector('.chs', { timeout: 5000 }).catch(() => {});
-  check('closed: back on the chapter, which goes on at topic 4', new URL(p.url()).hash === '#/course/apollo' && await p.getAttribute('.chs .on', 'data-ch') === ch2.id && await href(p, '#lead .btn') === lessonHash(ch2, ch2.lessons[3]) && /3 נושאים מתוך/.test(await text(p, '.chs .on small')), await text(p, '#lead'));
+  check('closed: back on the chapter, which goes on at topic 4', new URL(p.url()).hash === '#/course/apollo' && await p.getAttribute('.chs .on', 'data-ch') === ch2.id && await href(p, '#lead .btn') === lessonHash(ch2, ch2.lessons[3]) && says(await text(p, '.chs .on small'), far3.left) && await text(p, '.chs .on .pw-p') === far3.pc, await text(p, '.chs .on') + await text(p, '#lead'));
   await v.ctx.close();
 
   /* a quiz not passed, then tried again with the other form */
@@ -1773,7 +1808,8 @@ if (on('6', 'the practice exam')) {
     C.chapters.forEach((c) => { st.topics[c.id] = { lessons: Object.fromEntries(c.lessons.map((l) => [l.id, { done: ago(3), test: { pass: true, score: 5, of: 5 } }])), ...(c === end ? {} : { test: { pass: true, score: 18, of: 20 } }) }; });
     st.topic = end.id;
     const w = await open('/maslul/', { store: { 'etz7-state:solo': J(st) }, motion: 'no-preference' }), g = w.page, last = (await pack(end.id)).test, tile = () => text(g, '[data-course="apollo"]');
-    check('all its topics and one exam to go: the course is not called done, on its window or on its ring', /נשאר מבחן תרגול$/.test(norm(await tile())) && await g.locator('[data-course="apollo"] .p').evaluate((e) => Math.round(parseFloat(e.getAttribute('stroke-dasharray')))) === Math.round(100 * (all + n - 1) / (all + n)), await tile());
+    const one = (await windowsOf(g, '.crs[data-course="apollo"]'))[0], farE = farOf(st, C.chapters);
+    check('all its topics and one exam to go: the course is not called done, in its window, on its ring or under its name', one.s === 'נשאר מבחן תרגול' && one.pc === farE.pc && one.pc === '99%' && one.ring < 100 && Math.abs(one.ring - 100 * farE.f) < 0.2, J([one, farE]));
     const sit = async () => {
       await g.goto(BASE + '/maslul/#/exam/' + end.id); await g.waitForSelector('#pfoot [data-act="next"]', { timeout: 10000 }).catch(() => {}); await next(g);
       for (let k = 0; k < last.length; k++) { await answer(g, last, 'right'); await next(g); }
@@ -2143,7 +2179,7 @@ if (on('9', 'on a phone')) {
   check('one screen: what is next with its one button, and the courses, all in sight without scrolling', await hp.evaluate(() => { const t = document.querySelector('.tabbar').getBoundingClientRect().top, b = document.querySelector('#lead .btn').getBoundingClientRect(), c = document.querySelector('.crss .crs').getBoundingClientRect(), d = document.querySelector('a.day').getBoundingClientRect(); return document.querySelectorAll('#main .btn').length === 1 && b.top > 0 && b.bottom <= t && b.height >= 44 && c.bottom <= t + 1 && d.bottom <= t + 1; }));
   await hp.locator('#bar [data-who]').tap();
   check('the menu under the letter stays inside the screen', await hp.locator('#whoMenu').isVisible() && await hp.evaluate(() => { const r = document.getElementById('whoMenu').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }));
-  await hp.locator('#lead h1').tap();
+  await hp.locator('#lead h1').tap({ position: { x: 340, y: 20 } });      /* beside the menu, which ends over the first words of the screen */
   check('and closes with a tap beside it', await hp.locator('#whoMenu').isHidden());
   check('nothing scrolls sideways, no errors', await sideways(hp) <= 0 && h.errors.length === 0, h.errors.join(' | '));
   if (SHOTS) await hp.screenshot({ path: join(SHOTS, 'home-390.png') });
@@ -2156,6 +2192,10 @@ if (on('9', 'on a phone')) {
   const vs = await p.locator('.chs button').evaluateAll((a) => a.map((e) => e.getAttribute('data-ch')));
   check('the wheel of the chapters lies at the foot: every chapter of the course, in order, the one the learner is in in the middle', JSON.stringify(vs) === JSON.stringify(C.parts.flatMap((P) => P.ids)) && await p.evaluate(() => { const b = document.querySelector('.chs').getBoundingClientRect(), o = document.querySelector('.chs .on').getBoundingClientRect(), t = document.querySelector('.tabbar').getBoundingClientRect(); return b.top > innerHeight * 0.45 && b.bottom <= t.top + 1 && Math.abs((o.left + o.right) / 2 - innerWidth / 2) < 6; }) && await p.getAttribute('.chs .on', 'data-ch') === ch2.id);
   check('the question of the chapter and its one button in sight, the topics behind one press', norm(await text(p, '#lead h1')) === norm(ch2.why) && await href(p, '#lead .btn') === lessonHash(ch2, ch2.lessons[2]) && await p.locator('.tps').isHidden() && await p.getAttribute('.inf', 'aria-expanded') === 'false');
+  const inf = norm(await text(p, '.inf')), farP = farOf(partway(), [ch2]);
+  check('what is left of the chapter, in topics and in time', inf.startsWith('נשארו ' + farP.n + ' נושאים, ') && says(inf, farP.left), JSON.stringify([inf, farP]));
+  const clP = await lineOf(p), boxP = await p.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(), l = r('.cl'); return { in: l.left >= 0 && l.right <= innerWidth, over: l.bottom <= r('#lead h1').top, clear: l.top >= r('#bar .logo-word').bottom }; });
+  check('the line of the whole course over it, inside the screen, clear of the bar and of the words', lineIs(clP, partway(), C.chapters) && boxP.in && boxP.over && boxP.clear, JSON.stringify([clP, boxP]));
   await p.locator('.inf').tap(); await p.waitForTimeout(300);
   check('the topics open in place, each a finger tall', await p.locator('.tps').isVisible() && await p.getAttribute('.inf', 'aria-expanded') === 'true' && await p.locator('.tps li a').evaluateAll((a) => a.length > 3 && a.every((e) => e.getBoundingClientRect().height >= 44)));
   await p.locator('.inf').tap();
@@ -2302,6 +2342,8 @@ if (on('10', 'the in-person system')) {
   check('the course\'s own daily practice, with its own days in a row (Friday and Saturday do not break them)', /רצף של יומיים/.test(dy) && /^#\/sys\/practice/.test(await href(p, 'a.day')), dy);
   const hero = norm(await text(p, '.lead'));
   check('"continue": chapter 2, topic 3, from the record of the in-person system', norm(await text(p, '.lead h1')) === L3s.n && await href(p, '.lead .btn') === '#/sys/lesson/' + ch2.id + '/' + L3s.id && await p.locator('#main .btn').count() === 1, hero.slice(0, 160));
+  const sysFar = sysTopics(sysRec(), C.chapters), hl = await lineOf(p);
+  check('over it the whole course as one line: how much of it is behind, in percent and in time, by the record of the system', hl && hl.n === 'הקורס כולו' && lineIs(hl, sysFar, C.chapters) && !hl.parts.some((x) => x.on), J(hl));
   check('no digital course and no campus practice on the system\'s home', !(await p.locator('.crs, #main a[href="#/practice"], #main a[href^="#/course/"], #main a[href^="#/lesson/"]').count()));
   const links = await p.evaluate(() => [...document.querySelectorAll('a[href^="../"]')].map((a) => a.getAttribute('href')));
   const st = await p.evaluate((ls) => Promise.all([...new Set(ls)].map((u) => fetch(new URL(u, location.href)).then((r) => u + ' ' + r.status))), links);
@@ -2337,6 +2379,8 @@ if (on('10', 'the in-person system')) {
   const cp = c.page;
   check('the course screen of the system: the same menu, with the path marked', await href(cp, '#bar .nav-i[aria-current="page"]') === '#/sys/course' && (await places(cp)).length === 5);
   const sts = await cp.$$eval('.chs button', (a) => a.map((x) => ({ ch: x.getAttribute('data-ch'), s: x.querySelector('small').textContent, on: x.classList.contains('on') })));
+  const clS = await lineOf(cp), rowS = await windowsOf(cp, '.chs button[data-ch]');
+  check('the line of the whole course, and in every window how much of the chapter is behind, by the record of the system', lineIs(clS, sysTopics(sysRec(), C.chapters), C.chapters) && J(clS.parts.filter((x) => x.on).map((x) => x.id)) === J([ch2.id]) && rowS.every((w, i) => { const a = farOf(sysTopics(sysRec(), C.chapters), [C.chapters[i]]); return w.pc === a.pc && Math.abs(w.ring - 100 * a.f) < 0.2 && (a.f === 1 ? /, הושלם$/.test(w.s) : says(w.s.replace(/^פרק \d+, /, ''), a.left)); }), J([clS, rowS]));
   check('the chapters a trainee went through on the chapter pages: done, and the current one goes on at its next topic', /, הושלם$/.test(sts[0].s) && sts[1].on && await href(cp, '#lead .btn') === '#/sys/lesson/' + ch2.id + '/' + L3s.id, J(sts.slice(0, 3)));
   const nums = (P) => { const n = P.ids.map((id) => C.chapters.find((x) => x.id === id).num), z = n[n.length - 1]; return 'פרקים ' + n[0] + (z - n[0] > 1 ? ' עד ' : ' ו-') + z; };
   check('every part of the course ends with its own practice exam on the wheel, which says of what chapters', sts.length === C.chapters.length + C.parts.length && C.parts.every((P, i) => { const at = sts.findIndex((x) => x.ch === P.ids[P.ids.length - 1]); return sts[at + 1] && !sts[at + 1].ch && sts[at + 1].s === nums(P); }), J(sts.map((x) => x.ch || x.s)));
@@ -3123,7 +3167,7 @@ if (on('10d', 'the progress in the in-person course')) {
   const vw = await open('/maslul/#/sys/me/view', { note: BOSS, store: { 'campus:apollo-05:done': '{"t1":1}' }, session: { 'campus-view': J(VW) } });
   await lit(vw.page);
   const vk = await keys(vw.page);
-  check('progress, a commander: the trainee\'s name, that it is only for reading, and the way back', norm(await text(vw.page, '.mp-c')) === 'ההתקדמות של חניכה לדוגמה' && /לצפייה בלבד.*היום ב-09:20/.test(norm(await text(vw.page, '.mp-who'))) && await href(vw.page, '.mp-say > .back') === '#/sys/staff/trainees' && norm(await text(vw.page, '.mp-say > .back')) === 'למערכת המפקדים', norm(await text(vw.page, '.mp-say')));
+  check('progress, a commander: the trainee\'s name, that it is only for reading, and the way back', norm(await text(vw.page, '.mp-c')) === 'ההתקדמות של חניכה לדוגמה ' + farOf(sysTopics(VW.state, C.chapters), C.chapters).pc && /לצפייה בלבד.*היום ב-09:20/.test(norm(await text(vw.page, '.mp-who'))) && await href(vw.page, '.mp-say > .back') === '#/sys/staff/trainees' && norm(await text(vw.page, '.mp-say > .back')) === 'למערכת המפקדים', norm(await text(vw.page, '.mp-say')));
   check('progress, a commander: the trainee\'s record, not this browser\'s', norm(await text(vw.page, 'main h1')) === '4 מתוך ' + all + ' נושאים' && /תוצאה במבחן התרגול 85/.test(await said(vw.page, 'ap01')) && !(await vw.page.locator(star('ap05')).count()) && (await sizes(vw.page))[4] === (await sizes(vw.page))[5], await text(vw.page, 'main h1'));
   check('progress, a commander: nothing is written to this browser', J(vk) === J({ 'campus:apollo-05:done': '{"t1":1}' }), J(vk));
   check('progress, a commander: nothing to continue, no copy, and none of the trainee\'s links open; the bar marks the commanders\' system', !(await vw.page.locator('.mp-n, [data-me="save"], #main a[href]:not(.back)').count()) && await href(vw.page, '#bar .nav a.nav-i[aria-current="page"]') === '#/sys/staff/today');
@@ -3165,12 +3209,13 @@ if (on('10d', 'the progress in the in-person course')) {
   /* partway: the picture of the record */
   const v = await me('/maslul/#/sys/me');
   const p = v.page, before = await keys(p), num = await facts(p), k = await sizes(p);
-  check('progress: it opens from the menu, and is a place of the system', await href(p, '#bar .nav a.nav-i[aria-current="page"]') === '#/sys/me' && norm(await text(p, '#bar .nav a[href="#/sys/me"]')) === 'ההתקדמות שלי' && norm(await text(p, '.mp-c')) === 'ההתקדמות שלי');
-  check('progress: how far, and the chapters in one sentence', norm(await text(p, 'main h1')) === '6 מתוך ' + all + ' נושאים' && norm(await text(p, '.mp-p')) === 'פרק אחד הושלם, ואחד באמצע.', norm(await text(p, '.mp-say')));
+  check('progress: it opens from the menu, and is a place of the system', await href(p, '#bar .nav a.nav-i[aria-current="page"]') === '#/sys/me' && norm(await text(p, '#bar .nav a[href="#/sys/me"]')) === 'ההתקדמות שלי');
+  const farM = farOf(sysTopics(meRec(), C.chapters), C.chapters), far2 = farOf(sysTopics(meRec(), C.chapters), [ch2]);
+  check('progress: how far, in percent and in topics, and in one sentence the chapters and the time that is left', norm(await text(p, '.mp-c')) === 'ההתקדמות שלי ' + farM.pc && norm(await text(p, 'main h1')) === '6 מתוך ' + all + ' נושאים' && /^פרק אחד הושלם, ואחד באמצע\. נשארו \d+ שעות\.$/.test(norm(await text(p, '.mp-p'))) && says(await text(p, '.mp-p'), farM.left), norm(await text(p, '.mp-say')));
   check('progress: the numbers, each one once: the practice exam, what is still remembered, the topics since Sunday, the days in a row (Friday and Saturday kept them)', num['במבחן התרגול'] === '85' && /^\d\d%$/.test(num['נשאר בזיכרון']) && num['נושאים השבוע'] === '2' && num['ימים ברצף'] === '3' && Object.keys(num).length === 4, J(num));
   check('progress: what is next, and one button that goes there', /פרק 2, עצרת באמצע הנושא/.test(norm(await text(p, '.mp-n small'))) && norm(await text(p, '.mp-n b')) === norm(ch2.lessons[2].n) && await href(p, 'main .btn') === '#/sys/lesson/' + ch2.id + '/' + ch2.lessons[2].id && await p.locator('main .btn:visible').count() === 1, norm(await text(p, '.mp-n')));
   check('progress: a star for every chapter: the one whose exam was passed is the largest, one in the middle is smaller, the rest are small and alike', k.length >= 13 && k[0] > k[1] && k[1] > k[2] && k.slice(2, 13).every((x) => x === k[2]), J(k));
-  check('progress: beside the stars: the result, how many topics and where the learner is, and nothing at a chapter that did not begin', norm(await text(p, star('ap01') + ' small')) === 'מבחן 85' && /כאן עכשיו, 2 מתוך 5/.test(norm(await text(p, star('ap02')))) && !(await p.locator(star('ap03') + ' small').count()) && /עוד לא התחלת/.test(await said(p, 'ap03')), norm(await text(p, 'main .mp-map')));
+  check('progress: beside the stars: the result, how much of the chapter and where the learner is, and nothing at a chapter that did not begin', norm(await text(p, star('ap01') + ' small')) === 'מבחן 85' && norm(await text(p, star('ap02') + ' small')) === 'כאן עכשיו, ' + far2.pc && !(await p.locator(star('ap03') + ' small').count()) && /עוד לא התחלת/.test(await said(p, 'ap03')), norm(await text(p, 'main .mp-map')));
   check('progress: the rows that open, each with its number, and all closed', J(await names(p)) === J(['me-tp', 'me-x', 'me-mem', 'me-time', 'me-ach', 'me-how']) && !(await p.locator('main .fold[open]').count()), J(await names(p)));
   const gaps = await p.$$eval('#me-gaps li a', (a) => a.map((x) => [x.getAttribute('href'), x.querySelector('b').textContent, x.querySelector('small').textContent]));
   check('progress: to strengthen, first: the questions of topic 2.3, not passed yet', gaps.length && gaps[0][0] === '#/sys/lesson/' + ch2.id + '/' + ch2.lessons[2].id && /תוצאה 50/.test(gaps[0][2]), J(gaps[0]));

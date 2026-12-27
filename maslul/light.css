@@ -42,13 +42,13 @@
   &.bar-left{--zx:calc(100% - 100vw)}
 
   /* ---- the night places: what stands on the window itself ---- */
-  :where(.win,.lk-w,.sky-s,.sky-me,.sky-was,.les-page:not(.doc) .les-sx,.les-page.full:not(.doc) .les-front,.les-page:not(.wide,.doc) .les-tools,.les-page:not(.doc) .les-roll>.rim){color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
+  :where(.win,.pw-p,.lk-w,.sky-s,.sky-me,.sky-was,.les-page:not(.doc) .les-sx,.les-page.full:not(.doc) .les-front,.les-page:not(.wide,.doc) .les-tools,.les-page:not(.doc) .les-roll>.rim){color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
 
   /* ---- what is there in the dark only for a photograph behind the words ---- */
   .emblems{padding:0;background:none}      /* they are drawn for a white ground */
   .brand .logo{filter:none}
-  :is(#bg,.shade)::before,:is(#bg,.shade)::after,#bg .shade,body>.beyond,.day::before,:is(.home,.course) .lead::before{display:none}
-  :is(.home .lead,.course .lead,.shelf,.day,.crs){text-shadow:none}
+  :is(#bg,.shade)::before,:is(#bg,.shade)::after,#bg .shade,body>.beyond,.day::before,.home .lead::before,.cw::before{display:none}
+  :is(.home .lead,.cw,.shelf,.day,.crs){text-shadow:none}
 
   .nav-i[aria-current]{background:color-mix(in srgb,var(--ink) 8%,transparent)}
   .av{--l:color-mix(in srgb,var(--ink) 9%,transparent)}
