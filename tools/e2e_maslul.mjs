@@ -2184,9 +2184,10 @@ if (on('6b', 'the big practice exams of a digital course')) {
     check('a line for every question, and where one is', await p.locator('.ptop .steps i').count() === x.n && norm(await text(p, '.ptop .left')) === '1 מתוך ' + x.n, await text(p, '.ptop .left'));
     /* the first try: the first question wrong, the first one that joins chapters wrong, and of the others every second one */
     let one = null, join2 = null; const bad = new Set(), plan = (q, i) => { const no = i % 2 === 0 || q.at.length > 1 && !join2; if (no) bad.add(q.id); return no ? 'wrong' : 'right'; };
-    const look = async (q) => { if (!bad.has(q.id) || (q.at.length > 1 ? join2 : one)) return; const w = { q, t: norm(await text(p, '#ask .fb-way')), l: await p.locator('#ask .fb-way a').evaluateAll((a) => a.map((e) => [e.getAttribute('href'), e.textContent])) }; if (q.at.length > 1) join2 = w; else one = w; };
-    const got = await sit(p, x.qs, plan, { stop: 5, look }), mid = await kept();
-    check('a wrong answer leads to the step that explains it', one && one.l.length === 1 && one.l[0][0] === hrefOf(one.q.at[0]) && one.t === 'לצעד שמסביר את זה', J(one && [one.t, one.l]));
+    const look = async (q) => { if (!bad.has(q.id) || (q.at.length > 1 ? join2 : one)) return; const w = { q, t: norm(await text(p, '#ask .fb-way')), l: await p.locator('#ask .fb-way a').evaluateAll((a) => a.map((e) => [e.getAttribute('href'), e.textContent])), y: await p.evaluate(() => Math.round(document.getElementById('pfoot').getBoundingClientRect().top - document.querySelector('#ask .fb-way').getBoundingClientRect().bottom)) }; if (q.at.length > 1) join2 = w; else one = w; };
+    const wide = p.viewportSize(); await p.setViewportSize({ width: 1295, height: 600 });      /* a low window: there the words of an answer are longer than the room for them */
+    const got = await sit(p, x.qs, plan, { stop: 5, look }), mid = await kept(); await p.setViewportSize(wide);
+    check('a wrong answer leads to the step that explains it, and the link stands above the button, in a low window too', one && one.l.length === 1 && one.l[0][0] === hrefOf(one.q.at[0]) && one.t === 'לצעד שמסביר את זה' && one.y >= 0, J(one && [one.t, one.l, one.y]));
     check('every answer is kept at once: which questions this try asks, and how it went so far', mid && !mid.at && mid.mid.k === 0 && mid.mid.q.length === x.n && J(mid.mid.q.slice(0, 5)) === J(got.map((q) => q.id)) && J(mid.mid.a) === J(got.map((q) => +!bad.has(q.id))), J(mid));
     await back(p);
     const r1 = await turnTo(p, x);

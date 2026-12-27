@@ -741,7 +741,8 @@ if (want(12)) {
 /* 13: the way back */
 if (want(13)) {
   const hashOf = (p) => p.evaluate(() => location.hash), y = (p) => p.evaluate(() => Math.round(scrollY)), here = (p, h) => p.waitForFunction((h) => location.hash === h, h, { timeout: 5000 }).then(() => true, () => false);
-  const link = async (p, to) => { await p.evaluate((h) => { const a = document.createElement('a'); a.href = h; a.style.cssText = 'position:fixed;top:40%;left:40%;width:40px;height:40px;z-index:99'; a.id = 'e2eGo'; document.getElementById('app').append(a); }, to); await p.click('#e2eGo'); return here(p, to); };
+  /* a link of our own stands outside the screens: one that is drawn just then, a moment late on a slow computer, would take it away before it is pressed */
+  const link = async (p, to) => { await p.evaluate((h) => { const a = document.createElement('a'); a.href = h; a.style.cssText = 'position:fixed;top:40%;left:40%;width:40px;height:40px;z-index:99'; a.id = 'e2eGo'; a.addEventListener('click', () => setTimeout(() => a.remove())); document.body.append(a); }, to); await p.click('#e2eGo'); return here(p, to); };
   /* every frame from the moment the screen changed, as it is painted (an observer of sizes is asked after everything else that is done for a frame): what is
      seen of its photograph and its words, where it stands, and what moves */
   const film = (p, go) => p.evaluate(async (go) => {
@@ -751,7 +752,9 @@ if (want(13)) {
         document.getAnimations().filter((a) => a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity).length, m && m.classList.contains('fx-enter')]);
     };
     const says = (v) => Object.defineProperty(PopStateEvent.prototype, 'hasUAVisualTransition', { value: v, configurable: true });      /* what the browser of a phone says after a swipe */
+    const came = new Promise((ok) => addEventListener('hashchange', () => ok(), { once: true })); addEventListener('popstate', () => { window.e2eHome = !!document.querySelector('.crss'); }, { once: true });
     says(go === 'swipe'); history.back(); while (location.hash === from) await frame(); says(false);
+    if (go !== 'swipe') { await came; await frame(); }      /* a button of the browser: the address changes a moment before the screens hear of it, and the screen that is left may be painted once more. After a swipe it must not be */
     for (const t = performance.now(); performance.now() - t < 1300;) { const s = look(); if (s !== seen[seen.length - 1]) seen.push(s); await frame(); }
     return seen.map((x) => JSON.parse(x));
   }, go);
@@ -759,6 +762,7 @@ if (want(13)) {
     const v = await open('#/', { width: 390, store: { 'campus:look': J({ m }) } }), p = v.page, w = m + ', '; await p.waitForSelector('#bg img.on', { state: 'attached' }); await tick(p, 900);
     await p.click('.tabbar a.tab[href="#/me"]'); await skyIn(p); await tick(p, 900);
     const a = await film(p, 'swipe'); check(w + 'a swipe back on a phone: the screen is whole on the first frame, its photograph too, and nothing moves', a.length === 1 && a[0][1].length === 1 && / 1\.00$/.test(a[0][1][0]) && a[0][2] === '1.00' && !a[0][4] && !a[0][5], J(a));
+    check(w + 'and it is drawn as soon as the browser went back, so that no frame can come between with the screen that was left', await p.evaluate(() => window.e2eHome));
     await tick(p, 200); await p.click('.tabbar a.tab[href="#/me"]'); await skyIn(p); await tick(p, 900);
     const b = await film(p, 'button'), z = b[b.length - 1]; check(w + 'by the button of the browser it comes in as after any press', b.length > 3 && b.some((x) => x[5] && x[4]) && !z[4] && / 1\.00$/.test(z[1][0]), J([b.length, b[0], z]));
     check(w + 'no errors', !v.errors.length, v.errors.join(' | ')); await v.ctx.close();
@@ -786,6 +790,15 @@ if (want(13)) {
     check('one that was opened from another screen too: its course comes in its place', b === '#/course/apollo' && await here(p, '#/'), J([b, await hashOf(p)]));
     await tick(p, 500); await link(p, '#/exam/' + ch1.id); await p.waitForSelector('.ptop .back'); await tick(p, 500); await shut('.ptop .back').catch(() => {}); await p.waitForSelector('.les, .course'); const c = await hashOf(p); await tick(p, 500); await p.goBack();
     check('and an exam', c.replace(/\/s\d+$/, '') === '#/lesson/' + ch1.id + '/sum' && await here(p, '#/'), J([c, await hashOf(p)])); check('no errors', !v.errors.length, v.errors.join(' | ')); await v.ctx.close();
+  }
+  {      /* a photograph that fills the screen has a place of its own: a swipe (of two fingers, on the mouse pad of a Mac) closes it, and the topic is not another screen */
+    const v = await open(bare), p = v.page, small = '.les-scene>.les-open'; await p.waitForSelector(READ, { state: 'attached', timeout: 15000 }); await p.locator(small).waitFor(); await tick(p, 900);
+    await p.locator(small).click(); await p.waitForSelector('.les-zoom img', { state: 'attached', timeout: 5000 }); await tick(p, 700); const big = await p.locator('.les-zoom').isVisible(), at = await hashOf(p);
+    const same = await p.evaluate(async () => {
+      const says = (v) => Object.defineProperty(PopStateEvent.prototype, 'hasUAVisualTransition', { value: v, configurable: true }), was = document.querySelector('.les-page'), went = new Promise((ok) => addEventListener('popstate', () => ok(), { once: true }));
+      says(true); history.back(); await went; says(false); await new Promise((ok) => setTimeout(ok, 500)); return was === document.querySelector('.les-page');
+    });
+    check('a photograph that fills the screen: a swipe back closes it, and the topic stands as it was', big && same && !(await p.locator('.les-zoom').isVisible()) && await hashOf(p) === at, J([big, same, at, await hashOf(p)])); check('no errors', !v.errors.length, v.errors.join(' | ')); await v.ctx.close();
   }
   {      /* the big practice exams of a digital course: two whose questions all have their answer already, wrong ones in the first and right ones in the second */
     const rec = JSON.parse(record()), big = (id) => '#/course/apollo/exam/' + id, end = '.done-s .acts a.btn', of = (p) => p.evaluate(() => history.length); rec.exams = {};

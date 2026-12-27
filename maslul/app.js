@@ -2267,7 +2267,7 @@
      answer. It is set when the question is drawn and stays when the answer comes. Words that are longer than the window are
      read from the top, and the button stays in view at the foot, on a ground of its own (.long). said: an answer just came */
   function fits(said) {
-    var P = APP.querySelector('.player'), M = document.getElementById('main'), A = document.getElementById('ask'), f = document.getElementById('pfoot'), fb = said && A.querySelector('.fb'), b;
+    var P = APP.querySelector('.player'), M = document.getElementById('main'), A = document.getElementById('ask'), f = document.getElementById('pfoot'), fb = said && A.querySelector('.fb'), b, low;
     P.classList.remove('long');
     if (!said) {
       A.style.setProperty('--top', '24px'); spare(P, A);
@@ -2275,8 +2275,8 @@
       A.style.setProperty('--top', Math.max(24, (window.innerHeight - M.offsetTop - A.offsetHeight - f.offsetHeight - (A.querySelector('.q-t') ? 190 : 60)) / 2) + 'px');
     }
     P.classList.toggle('long', document.documentElement.scrollHeight - window.innerHeight > 2);
-    b = fb && fb.getBoundingClientRect();
-    if (b && P.classList.contains('long') && b.bottom > window.innerHeight - f.offsetHeight) window.scrollBy({ top: Math.min(b.bottom - window.innerHeight + f.offsetHeight + 8, b.top - 90), behavior: smooth() });
+    b = fb && fb.getBoundingClientRect(); low = b && A.lastElementChild.getBoundingClientRect().bottom + f.offsetHeight - window.innerHeight;      /* down to the way to the step that explains it */
+    if (b && P.classList.contains('long') && low > 0) window.scrollBy({ top: Math.min(low + 8, b.top - 90), behavior: smooth() });
   }
   /* On a phone the launcher of the daily practice stands over the question. What the answers have no room for they take from there (--strip), and it stays so
      for the questions that come after, so that they all begin at the same place. A window of another size is measured anew, and the browser's bars, which come and go, are not */
@@ -6478,6 +6478,14 @@
       });
     })();
   }
+  /* After a swipe (campus:had, fx.js) the screen is drawn here and now. The event of the address comes one task later, and between the two a phone could
+     paint the screen that was left, for a moment, over the one it has just shown. So the screens hear of it at once, and not again when it comes */
+  var HEARD = '';
+  document.addEventListener('campus:had', function () {
+    var s = history.state; if (!s || !s.at || s.at === SPOT.at) return;      /* the same place: a picture that filled the screen of a topic was closed */
+    HEARD = ''; window.dispatchEvent(new Event('hashchange')); HEARD = location.href;
+  });
+  window.addEventListener('hashchange', function (e) { if (HEARD === location.href) e.stopImmediatePropagation(); HEARD = ''; }, true);
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#/"]'), h = a && a.getAttribute('href'), run = a && a.closest('.les,.player'), i, at = location.hash,
       on = /^#\/(sys\/)?(lesson|exam|media|course\/\w+\/exam)\//.test(h), over = on && a.closest('.done-s .acts') && !/\/s\d+$/.test(h);

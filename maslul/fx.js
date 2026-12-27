@@ -227,12 +227,14 @@
     if (was) D.getAnimations().forEach(function (a) { if (was.indexOf(a) < 0) try { a.finish(); } catch (e) { /* one that has no end goes on */ } });
   }
   /* The way back and forward of the browser. A swipe from the edge of a phone has shown the screen that comes already, so there it is simply there
-     (html.fx-had, for the second in which it is drawn): shown again with a motion it would change twice. After a button of the browser the screen comes in as
-     after any press. at: a place in the history that was here before (go() in app.js); the event comes also with a step forward, and then it has none */
+     (html.fx-had, for the second in which it is drawn), and at once (campus:had, app.js): shown again with a motion it would change twice. After a button of
+     the browser the screen comes in as after any press. at: a place in the history that was here before (go() in app.js); the event comes also with a step
+     forward, and then it has none */
   var back = 0, hadT = 0;
   W.addEventListener('popstate', function (e) {
     back = e.state && e.state.at && !e.hasUAVisualTransition ? Date.now() : 0; if (!e.hasUAVisualTransition) return;
     simply('fx-had', true); clearTimeout(hadT); hadT = setTimeout(function () { simply('fx-had', false); }, 1000);
+    D.dispatchEvent(new CustomEvent('campus:had'));
   }, true);
   var GO = '.nav-i, .tab, a.menu-i, a.tile, a.day, a.rowl, a.side-link, .tps a';           /* a press that leads to another screen */
   var PRESS = '.btn, .opt, .iconbtn, .link, .seg button, .av, button, [role="button"], summary, ' + GO;
