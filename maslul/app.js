@@ -7,7 +7,8 @@
      #/course/<course>        a course: the wheel of its chapters, each a round window; the chosen one fills the screen
      #/lesson/<chapter>/<place>   a chapter in one scroll at a time (lesson.js): open (its film and the whole of it at a
                               glance), L<k> (one topic: film, steps, challenge, three things to take, a quiz of five; /s<n>
-                              is a step in it), sum (the summary, the concept map, the task, the way to the exam)
+                              is a step in it), sum (the summary, the concept map, the task, the way to the exam), and
+                              fast, the fast track: the film of every topic and what to take from it, on one page (/s<n>: topic n)
      #/exam/<chapter>         the practice exam of a chapter ("מבחן תרגול", from 70), and /gaps, the round on what was missed
      #/practice               "תרגול יומי": one daily practice for all the digital courses, a Moon that fills with light;
                               /go runs today's session, /more five more questions
@@ -329,6 +330,7 @@
     var out = JSON.parse(JSON.stringify(late));
     Object.keys(early).forEach(function (k) { if (out[k] == null && early[k] != null) out[k] = JSON.parse(JSON.stringify(early[k])); });
     if (early.started && (!out.started || early.started < out.started)) out.started = early.started;
+    if (early.way && out.way) out.way = Object.assign({}, early.way, out.way);
     Object.keys(early.topics || {}).forEach(function (cid) {
       var te = early.topics[cid], to = out.topics[cid];
       if (!te || typeof te !== 'object') return;
@@ -352,6 +354,7 @@
       var x = betterTest(to.test, te.test); if (x) to.test = x;
       if (te.miss && !to.miss) to.miss = te.miss;
       if (te.proven && !to.proven) to.proven = te.proven;
+      if (te.fast) to.fast = Object.assign({}, te.fast, to.fast);
       var nv = betterTest(to.nova, te.nova); if (nv) to.nova = nv;
     });
     Object.keys(early.cards || {}).forEach(function (id) {
@@ -428,8 +431,9 @@
       var o = COURSES[e.id]; if (!o) return;
       var done = 0, of = 0, pass = 0, at = '', started = false;
       o.chapters.forEach(function (ch) {
-        var p = progress(s, ch), t = s.topics[ch.id] || {};
-        done += p.done; of += p.of; if (p.passed) pass++; if (p.started) started = true;
+        var p = progress(s, ch), t = s.topics[ch.id] || {}, quickly = Object.keys(t.fast || {});      /* the fast track: a beginning and its last day, and not topics that were learnt */
+        done += p.done; of += p.of; if (p.passed) pass++; if (p.started || quickly.length) started = true;
+        quickly.forEach(function (lid) { if (typeof t.fast[lid] === 'string' && t.fast[lid] > at) at = t.fast[lid]; });
         Object.keys(t.lessons || {}).forEach(function (lid) { var d = (t.lessons[lid] || {}).done; if (typeof d === 'string' && d > at) at = d; });
         if (t.test && typeof t.test.at === 'string' && t.test.at > at) at = t.test.at;
       });
@@ -551,19 +555,20 @@
   /* How much is behind and how much is still ahead: one count for every screen that says it, in percent or in hours (the user, 12-27). By time and
      not by the number of topics, since one topic takes 10 minutes and another 40. A topic that was read in part counts for that part. The practice
      exam of a chapter is a part of the way, a minute for a question, so a chapter is whole only when it was passed, and then it is whole also
-     without all of its topics.
-     list: chapters. all: their minutes, left: those still ahead, f: how much is behind (0 to 1), p: the same in percent, never 0 for a topic that
-     was begun and never 100 before the end, n: topics that are left, ex: practice exams that are left, on: it was begun (an opening that was read is
-     a beginning too) */
-  function minOf(L) { return +L.min || 0; }      /* how long a topic takes this learner */
-  function howFar(s, list) {
-    var a = { all: 0, left: 0, n: 0, ex: 0, on: false }, op = openSeen();
+     without all of its topics. Who chose the fast track is counted by it: the time of a topic is that of its summary, which was gone through or not,
+     and the summary of the chapter is a part of the way too.
+     list: chapters, fast: the way to count by, when it is not the one that was chosen. all: their minutes, left: those still ahead, f: how much is
+     behind (0 to 1), p: the same in percent, never 0 for a topic that was begun and never 100 before the end, n: topics that are left, ex: practice
+     exams that are left, on: it was begun (an opening that was read is a beginning too) */
+  function howFar(s, list, fast) {
+    var a = { all: 0, left: 0, n: 0, ex: 0, on: false }, op = openSeen(); if (fast == null) fast = quick(s);
     list.forEach(function (c) {
       var x = +c.test || 0, ok = passedCh(s, c);
+      if (fast) x += Math.max(0, c.fast - c.lessons.reduce(function (t, L) { return t + L.fast; }, 0));
       a.all += x; a.on = a.on || ok || !!op[c.id];
       c.lessons.forEach(function (L) {
-        var f = lessonF(lessonRec(s, c.id, L.id)); a.all += minOf(L); a.on = a.on || f > 0;
-        if (!ok && f < 1) { a.n++; a.left += minOf(L) * (1 - f); }
+        var m = fast ? L.fast : L.min, f = fast ? +fastGone(s, c, L) : lessonF(lessonRec(s, c.id, L.id)); a.all += m; a.on = a.on || f > 0;
+        if (!ok && f < 1) { a.n++; a.left += m * (1 - f); }
       });
       if (!ok) { a.ex++; a.left += x; }
     });
@@ -590,9 +595,21 @@
     return P.ids.map(chapter).filter(Boolean).concat((P.soon || []).map(function (x) { return { soon: true, num: x.num, n: x.n, short: x.short, why: x.why, pic: x.pic, win: x.win }; }))
       .sort(function (a, b) { return (+a.num || 0) - (+b.num || 0); });
   }
+  /* The fast track (the user, 2026-12-27): a course in its summaries only, one screen for a chapter (#/lesson/<chapter>/fast, shortWay() in
+     lesson.js), in the campus only. s.way[<course>] = 'fast': who chose it for this course, on its screen, goes on there from
+     every button that leads into the course. A chapter is closed in both ways by the same practice exam */
+  function quick(s) { return !SP.sys && (s.way || {})[C.id] === 'fast'; }
+  function fastOf(s, cid) { return (s.topics[cid] || {}).fast || {}; }
+  function fastGone(s, ch, L) { return !!fastOf(s, ch.id)[L.id] || !!lessonRec(s, ch.id, L.id).done; }      /* a topic that was learnt in full needs no summary */
+  function fastLeft(s, ch) { return ch.lessons.filter(function (L) { return !fastGone(s, ch, L); }).length; }
+  function goneOf(s, ch) { return quick(s) ? ch.lessons.length - fastLeft(s, ch) : progress(s, ch).done; }      /* how many of its topics are behind, in the way that was chosen */
+  function fastAt(s, ch) {                       /* where it goes on: the first topic that was not gone through, and after all of them the practice exam */
+    var i = ch.lessons.findIndex(function (L) { return !fastGone(s, ch, L); });
+    return i > 0 ? i + 1 : i < 0 && !passedCh(s, ch) ? 99 : 0;
+  }
   function courseDone(s) { return C.chapters.filter(function (c) { return progress(s, c).proven; }).length; }
   function lessonHref(ch, L) { return SP.lesson + ch.id + '/' + L.id; }
-  function anyStarted(s) { var op = openSeen(); return C.chapters.some(function (c) { var p = progress(s, c); return p.done || p.started || p.passed || op[c.id]; }); }   /* an opening that was read is a beginning too, and so is an exam that was passed */
+  function anyStarted(s) { var op = openSeen(); return C.chapters.some(function (c) { var p = progress(s, c); return p.done || p.started || p.passed || op[c.id] || Object.keys(fastOf(s, c.id)).length; }); }   /* an opening that was read is a beginning too, and so is an exam that was passed */
 
   /* learning days: the same rule as the campus (a day with a minute of learning, or any evidence) */
   function learnDays(s) {
@@ -1002,7 +1019,7 @@
   function topOf(e) { for (var y = 0; e; e = e.offsetParent) y += e.offsetTop; return y; }      /* where it stands in the page, also while it is still coming in (fx.css) */
   function windowFoot() {
     if (lastHash == null) return;                /* a phone says 'resize' while it opens the page, before there is a screen to measure */
-    var l = isDay() && (matchMedia('(max-width:760px)').matches && APP.querySelector('.home>.lead,.course>.lead,.plc .lead,.player:not(:has(.trip,.reel,.rim)) .done-s') || matchMedia('(max-width:999px)').matches && APP.querySelector('.mp-say')), w = l && l.firstElementChild, b = w && document.getElementById('bar'), h, y, s, r;
+    var l = isDay() && (matchMedia('(max-width:760px)').matches && APP.querySelector('.home>.lead,.course>.cw,.plc .lead,.player:not(:has(.trip,.reel,.rim)) .done-s') || matchMedia('(max-width:999px)').matches && APP.querySelector('.mp-say')), w = l && l.firstElementChild, b = w && document.getElementById('bar'), h, y, s, r;
     if (FOOT.see && FOOT.of !== (l || null)) { FOOT.see.disconnect(); FOOT.of = l || null; if (l) FOOT.see.observe(l); if (l && l.matches('.home>.lead') && l.nextElementSibling) FOOT.see.observe(l.nextElementSibling); }      /* another course or chapter was chosen: its words are longer or shorter. And on the home they stand on the row under them, which grows with what is on now */
     if (w) {
       h = b && b.offsetHeight || 64; y = Math.round(Math.max(topOf(w) - 14, h + 8)); BG.style.setProperty('--lb', y + 'px');
@@ -1234,7 +1251,7 @@
   /* the name of the screen stands before the name of the campus: on the tab, in the history of the browser, and on a page that is printed or kept as a file */
   function screenName() {
     var h = location.hash || '#/', m = /^#\/(?:sys\/)?(lesson|exam)\/([a-z]{2,3}\d\d)(?:\/(\w+))?/.exec(h), ch = m && chapter(m[2]), L, R, r, e;
-    if (ch) { L = ch.lessons.filter(function (x) { return x.id === m[3]; })[0]; return L ? L.n : (m[1] === 'exam' ? 'מבחן תרגול, ' : m[3] === 'sum' ? 'סיכום, ' : 'פתיחה, ') + ch.short; }
+    if (ch) { L = ch.lessons.filter(function (x) { return x.id === m[3]; })[0]; return L ? L.n : (m[1] === 'exam' ? 'מבחן תרגול, ' : m[3] === 'sum' ? 'סיכום, ' : m[3] === 'fast' ? 'מסלול מואץ, ' : 'פתיחה, ') + ch.short; }
     if (h === SP.home) return ''; if ((m = /^#\/course\/(\w+)$/.exec(h)) && COURSES[m[1]]) return COURSES[m[1]].name;
     R = places().concat(menuRows()); r = R[hereIn(R)]; e = document.querySelector('#main h1');
     return r && r.u !== SP.home && h !== setHref() + '/look' ? r.n : e ? e.textContent.trim() : '';
@@ -1421,21 +1438,21 @@
     m = Math.round(m / 5) * 5; var h = Math.floor(m / 60), r = m % 60;
     return (h === 1 ? 'שעה' : h === 2 ? 'שעתיים' : h + ' שעות') + (r ? ' ו-' + r + ' דקות' : '');
   }
-  /* a time that is still ahead, as it is said: to five minutes, from an hour on to half an hour, from five hours on in whole hours */
+  /* a time that is still ahead, as it is said: to five minutes, from an hour on to half an hour, from three hours on in whole hours */
   function spanText(m) {
     if (m < 57) return minText(m < 10 ? m : 5 * Math.round(m / 5));
-    var h = m < 285 ? Math.round(m / 30) / 2 : Math.round(m / 60), n = Math.floor(h);
+    var h = m < 165 ? Math.round(m / 30) / 2 : Math.round(m / 60), n = Math.floor(h);
     return (n === 1 ? 'שעה' : n === 2 ? 'שעתיים' : n + ' שעות') + (h > n ? ' וחצי' : '');
   }
   function leftSay(m) { var t = spanText(m); return (/^(דקה|שעה)/.test(t) ? 'נשארה ' : 'נשארו ') + t; }
-  function sizeSay(c) { return topicsText(c.lessons.length) + ', ' + spanText(howFar({ topics: {} }, [c]).all); }      /* a chapter before it was begun: "7 נושאים, שעתיים וחצי" */
+  function sizeSay(s, c, fast) { return topicsText(c.lessons.length) + ', ' + spanText(howFar(s, [c], fast).all); }      /* a whole chapter: "7 נושאים, שעתיים וחצי" */
+  function leftOf(s, c, a) { return a.f === 1 ? 'הושלם, ' + topicsText(c.lessons.length) : !a.on ? sizeSay(s, c) : (a.n === 1 ? 'נשאר נושא אחד' : a.n ? 'נשארו ' + a.n + ' נושאים' : examsLeft(1)) + ', ' + spanText(a.left); }      /* the same when it is on its way: "נשארו 3 נושאים, שעה וחצי" */
   /* a course or a chapter in a few words, under its name. a: howFar() of it */
   function farSay(a) { return a.f === 1 ? 'הושלם' : !a.on ? spanText(a.all) : a.n ? leftSay(a.left) : examsLeft(a.ex); }
   function examsLeft(n) { return n === 1 ? 'נשאר מבחן תרגול' : 'נשארו ' + n + ' מבחני תרגול'; }
   /* a topic whose quiz was sent and not passed is not marked as done in a list: its result stands there, and that is where to go back to */
   function missed(l) { return l.done && l.test && l.test.of && !l.test.pass ? 'בוחן: ' + l.test.score + ' מתוך ' + l.test.of : ''; }
   function topicsText(n) { return n === 1 ? 'נושא אחד' : n + ' נושאים'; }
-  function sumMin(list) { return list.reduce(function (a, L) { return a + (+L.min || 0); }, 0); }
   function begun(s) { return digCourses().some(function (o) { return inCourse(o, function () { return anyStarted(s); }); }); }   /* something was learnt already, in some course */
   /* the courses this learner is in: chosen as theirs, or begun. One that is learned in the course system counts only by what was learned of it here */
   function mineOf(s, o) { return !locked(o) && (!away(o) && has(cz().e, o.id) || inCourse(o, function () { return anyStarted(s); })); }
@@ -1452,8 +1469,9 @@
     if (!SP.sys && away(C)) return { h: 'מערכת ' + C.name, p: 'הקורס הפרונטלי שלך, עם לוח הזמנים, הנוכחות והתרגול של המחזור. הקורסים כאן למטה הם ללימוד עצמי.', b: 'למערכת הקורס', u: '#/sys' };
     if (!anyStarted(s)) return { h: SP.sys ? C.chapters[0].why : C.name, p: SP.sys ? 'פרק 1, ' + C.chapters[0].short + '.' : C.cat.line || C.cat.what, b: 'להתחיל', u: chHref(s, C.chapters[0]) };
     var n = nowStep(s), ch = n.ch;
+    if (quick(s) && !passedCh(s, ch)) return { h: ch.why || ch.short, p: 'המסלול המואץ של פרק ' + ch.num + ', ' + ch.short + '. ' + leftOf(s, ch, howFar(s, [ch])) + '.', b: 'להמשיך', u: stageHref(ch, 'fast') };
     if (n.L) {
-      if (stageNow(s, ch) === 'open') return { h: ch.why || ch.short, p: 'פרק ' + ch.num + ', ' + ch.short + '. ' + topicsText(ch.lessons.length) + ', ' + longText(sumMin(ch.lessons)) + '.', b: 'להמשיך', u: stageHref(ch, 'open') };
+      if (stageNow(s, ch) === 'open') return { h: ch.why || ch.short, p: 'פרק ' + ch.num + ', ' + ch.short + '. ' + sizeSay(s, ch) + '.', b: 'להמשיך', u: stageHref(ch, 'open') };
       return { h: n.L.n, p: n.f > 0 ? 'פרק ' + ch.num + ', עצרת באמצע הנושא. ' + leftText(n.left) + '.' : 'הנושא הבא בפרק ' + ch.num + ', ' + minText(n.left) + '.', b: 'להמשיך', u: lessonHref(ch, n.L) };
     }
     if (courseDone(s) === C.chapters.length) return { h: C.cat.building && !SP.sys ? 'סיימת את כל הפרקים שנפתחו' : 'סיימת את הקורס', p: (C.cat.building && !SP.sys ? 'פרקים נוספים בדרך. ' : '') + 'התרגול היומי שומר את החומר טרי.', b: 'לתרגול היומי', u: SP.practice, all: true };
@@ -1540,7 +1558,7 @@
   }
   function dayLink(s, pr) {
     var n = streak(s), run = n ? ', רצף של ' + daysWord(n) : '';
-    var say = pr.k === 'new' ? 'אחרי הנושא הראשון' : pr.k === 'due' ? (pr.n ? (pr.n === 1 ? 'שאלה אחת' : pr.n + ' שאלות') : 'כ-' + minText(pr.min)) : pr.k === 'done' ? 'הושלם להיום' : 'אין שאלות להיום';
+    var say = pr.k === 'new' ? (quick(s) ? 'אחרי מבחן התרגול הראשון' : 'אחרי הנושא הראשון') : pr.k === 'due' ? (pr.n ? (pr.n === 1 ? 'שאלה אחת' : pr.n + ' שאלות') : 'כ-' + minText(pr.min)) : pr.k === 'done' ? 'הושלם להיום' : 'אין שאלות להיום';
     return '<a class="day' + (pr.k === 'new' ? ' off' : '') + '" href="' + (pr.k === 'due' ? SP.practice + '/go' : SP.practice) + '" data-full="' + (pr.k === 'done' ? 1 : pr.k === 'due' ? 0.12 : 0.03) + '">' + moonHtml() + '<span><b>תרגול יומי</b><small>' + esc(say) + '<span class="only-d">' + esc(run) + '</span></small></span></a>';
   }
   function dayMoon() { var a = APP.querySelector('.day'); if (a) moon(a.querySelector('.moon'), +a.getAttribute('data-full'), true); }
@@ -1555,7 +1573,7 @@
     if (away(o) || locked(o)) return { of: 0, dn: 0, n: 0, ex: 0, f: 0, p: 0 };
     return inCourse(o, function () {
       var a = howFar(s, C.chapters); a.of = a.dn = 0;
-      C.chapters.forEach(function (c) { var p = progress(s, c); a.of += p.of; a.dn += p.done; });
+      C.chapters.forEach(function (c) { a.of += c.lessons.length; a.dn += goneOf(s, c); });
       return a;
     });
   }
@@ -1734,14 +1752,27 @@
       if (r.part != null) return partWords(r);
       var c = r.c, nm = '<p class="nm">' + esc('פרק ' + c.num) + '</p><h1>' + held(esc(c.why || c.short)) + '</h1>';
       if (c.soon) return nm + '<p>הפרק בהכנה, ונפתח כאן כשהוא מוכן.</p>';
-      var p = progress(s, c), a = howFar(s, [c]), now = stageNow(s, c), mine = any && c.id === cur.id;
-      var inf = a.f === 1 ? 'הושלם, ' + topicsText(c.lessons.length) : !a.on ? sizeSay(c) : a.n ? (a.n === 1 ? 'נשאר נושא אחד' : 'נשארו ' + a.n + ' נושאים') + ', ' + spanText(a.left) : examsLeft(1) + ', ' + spanText(a.left);
-      return nm + '<button type="button" class="inf only-m" aria-expanded="' + !!VIEW.open + '" aria-controls="tps">' + esc(inf) + ic('chev') + '</button>' +
-        '<ol class="tps" id="tps">' + c.lessons.map(function (L) {
+      var p = progress(s, c), a = howFar(s, [c]), now = stageNow(s, c), mine = any && c.id === cur.id, q = quick(s), to = q && c.lessons.filter(function (L) { return !fastGone(s, c, L); })[0], last = minText(c.test);
+      return nm + (SP.sys ? '' : waysHtml(c, q)) + '<button type="button" class="inf only-m" aria-expanded="' + !!VIEW.open + '" aria-controls="tps">' + esc(leftOf(s, c, a)) + ic('chev') + '</button>' +
+        '<ol class="tps" id="tps">' + (q ? c.lessons.map(function (L, i) { return topic(stageHref(c, 'fast', i + 1), L.n, minText(L.fast), fastGone(s, c, L), mine && L === to); }).join('') +
+          topic(stageHref(c, 'fast', 99), 'סיכום ומבחן תרגול', p.proven ? 'עברת' : last, p.proven, mine && !to && !p.proven) : c.lessons.map(function (L) {
           var l = lessonRec(s, c.id, L.id), f = lessonF(l), on = mine && now === L.id, no = missed(l);
           return topic(stageHref(c, L.id), L.n, no || (on && f > 0 ? leftText(L.min * (1 - f)) : minText(L.min)), l.done, on, no);
-        }).join('') + topic(stageHref(c, 'sum'), 'סיכום ומבחן תרגול', p.proven ? 'עברת' : SP.sys && exsBit(exsOf(sysId(c.id))) || (c.test ? minText(c.test) : ''), p.proven, mine && now === 'sum') + '</ol>' +
-        '<div class="acts"><a class="btn" href="' + chHref(s, c) + '">' + (p.proven ? 'לחזור לפרק' : p.started ? 'להמשיך' : any || c.num > 1 ? 'להתחיל את הפרק' : 'להתחיל') + '</a></div>';
+        }).join('') + topic(stageHref(c, 'sum'), 'סיכום ומבחן תרגול', p.proven ? 'עברת' : SP.sys && exsBit(exsOf(sysId(c.id))) || last, p.proven, mine && now === 'sum')) + '</ol>' +
+        '<div class="acts"><a class="btn" href="' + chHref(s, c) + '">' + (p.proven ? 'לחזור לפרק' : (q ? a.f > 0 : p.started) ? 'להמשיך' : any || c.num > 1 ? 'להתחיל את הפרק' : 'להתחיל') + '</a></div>';
+    }
+    /* the two ways to learn a course: in full, or its summaries only (quick()). What is picked holds for the whole course */
+    function waysHtml(c, q) {
+      return '<div class="seg ways" role="group" aria-label="איך לומדים את הקורס">' + [['full', 'מסלול מלא'], ['fast', 'מסלול מואץ']].map(function (w) {
+        return '<button type="button" data-way="' + w[0] + '" aria-pressed="' + ((w[0] === 'fast') === q) + '"><b>' + w[1] + '</b><small>' + spanText(howFar(s, [c], w[0] === 'fast').all) + '</small></button>'; }).join('') + '</div>';
+    }
+    function pick(w) {
+      if ((w === 'fast') === quick(s)) return;
+      s = change(function (st) { st.way = st.way || {}; st.way[C.id] = w; }) || state(); cur = nowStep(s).ch;
+      rows.forEach(function (r, i) { var d = document.createElement('div'); d.innerHTML = row(r, i); items[i].innerHTML = d.querySelector('button').innerHTML; });
+      APP.querySelector('.cl').outerHTML = courseLine(s, rows[at].id);      /* how much is left is counted in the way that was picked */
+      [].forEach.call(lead.querySelectorAll('[data-way]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-way') === w)); });      /* at once; the list under it comes after it */
+      swap(lead, function () { var on = lead.contains(document.activeElement); lead.innerHTML = words(rows[at]); if (on) lead.querySelector('[data-way="' + w + '"]').focus({ preventScroll: true }); });
     }
     /* [Apollo adaptation] the exam of a part: open once the practice exams of all its chapters were passed */
     function partWords(r) {
@@ -1779,7 +1810,8 @@
     var turn = wheel(box, items, choose, wide);
     turn(at, true);
     APP.onclick = function (e) {
-      var b = e.target.closest && e.target.closest('.chs button,.inf'); if (!b) return;
+      var b = e.target.closest && e.target.closest('.chs button,.inf,[data-way]'); if (!b) return;
+      if (b.hasAttribute('data-way')) { pick(b.getAttribute('data-way')); return; }
       if (b.classList.contains('inf')) { VIEW.open = lead.classList.toggle('tpo'); b.setAttribute('aria-expanded', String(VIEW.open)); return; }
       var i = +b.getAttribute('data-i');
       /* the chosen one again: into it, as on the home. A second press on another one counts too, while the wheel still turns to it;
@@ -2710,7 +2742,7 @@
   function openSeen() { var o = ls(openKey()) || {}, u = meNow(), who = o.acct; delete o.acct; return who && u && who !== u ? {} : o; }
   function openSaw(cid) { var o = openSeen(), u = meNow(); o[cid] = Date.now(); if (u) o.acct = u; lsSet(openKey(), o); }
   function stageNow(s, ch) {                     /* where a chapter goes on: its opening, the first topic not done, the summary */
-    var p = progress(s, ch);
+    var p = progress(s, ch); if (quick(s)) return 'fast';
     if (p.passed) return 'open';                 /* a chapter closed: from its beginning again, to go over it */
     if (!p.next) return 'sum';
     if (!p.done && !p.started && !openSeen()[ch.id]) return 'open';
@@ -2826,10 +2858,10 @@
   function chapterScreen(cid, key, at) {
     var at0 = location.hash, ch = chapter(cid), close = SP.sys ? '#/sys/course' : '#/course/' + C.id, base = SP.lesson + cid, Li = -1;
     if (ch) ch.lessons.forEach(function (L, i) { if (L.id === key) Li = i; });
-    if (!ch || (key !== 'open' && key !== 'sum' && Li < 0)) { lesEnd(); location.replace(close); return; }
+    if (!ch || (Li < 0 && key !== 'open' && key !== 'sum' && (key !== 'fast' || SP.sys))) { lesEnd(); location.replace(close); return; }
     VIEW.back = cid;                              /* closing the lesson comes back to this chapter */
     function rec(lid) { return lessonRec(state(), cid, lid); }
-    function place() { var r = Li < 0 ? {} : rec(key); return at || (!r.done && r.mstep) || 0; }      /* 0: from the top, its film */
+    function place() { if (key === 'fast') return at || fastAt(state(), ch); var r = Li < 0 ? {} : rec(key); return at || (!r.done && r.mstep) || 0; }      /* 0: from the top, its film */
     function draw() { LES.go(key, place()); LEAVE = lesLeave; barColor(); }
     if (LES && LES.base === base) { draw(); return; }
     var r = lookNow().r, paper = key !== 'open' && r !== 'full' && r, way = lesWay(ch, close, paper);      /* paper: the way it is read, when it opens as a page */
@@ -2862,16 +2894,16 @@
         Question: Question, amount: amount, feedback: feedback, showMe: SHOW_ME, window: porthole, rim: rim, lid: lid, wall: SP.sys ? SYS_WALL : C.cat.wall,
         slow: way.slow, here: function () { setTimeout(function () { if (LES === me) { bare(); BGL.out(true); nothingBeyond(); } }, 600); },      /* its first photograph is on the screen, and the one of the screen before is not needed any more */
         far: function () { return howFar(state(), [ch]); },      /* how much of the chapter is behind: its ring (f) and the number in it (p) */
-        size: function () { return sizeSay(ch); },
+        size: function () { return sizeSay(state(), ch, false); },
         after: function (id) {                    /* the time that is left in the chapter once this topic is behind, and nothing where the chapter was closed */
-          var s = state(), a = howFar(s, [ch]);
-          ch.lessons.forEach(function (L) { if (L.id === id) a.left -= minOf(L) * (1 - lessonF(lessonRec(s, cid, id))); });
-          return a.ex ? 'עד סוף הפרק ' + leftSay(a.left) : '';
+          var s = state(), a = howFar(s, [ch]), one = howFar(s, [{ id: cid, test: 0, fast: 0, lessons: ch.lessons.filter(function (L) { return L.id === id; }) }]);
+          return a.ex ? 'עד סוף הפרק ' + leftSay(a.left - one.left) : '';
         },
         knew: function (q) { change(function (st) { addEvidence(st, { topic: cid, kind: 'check', text: 'בדיקה: ' + q.q, ok: true }); }); },      /* the question of a step was answered right */
         arrived: function (k, n, of) {            /* the reader is at part n of topic k; the last one, of, is its end */
           if (k === 'open' && !openSeen()[cid]) openSaw(cid);
           if (k === 'open' || k === 'sum') return;
+          if (k === 'fast') { change(function (st) { st.topic = cid; st.course = C.id; }); return; }
           change(function (st) {
             st.topic = cid; st.course = C.id; if (n < 2) return;
             var t = topicOf(st, cid), r = t.lessons[k] || (t.lessons[k] = {});
@@ -2892,11 +2924,18 @@
           if (!sys) seedCards(pk, pk.lessons.filter(function (l) { return l.id === L.id; })[0]);   /* the in-person system opens a topic in its own practice when the quiz is passed */
         },
         passed: sys ? 'הוא נכנס לתרגול היומי של הקורס.' : 'שאלות ממנו יחזרו בתרגול היומי, ביום שבו הן עומדות להישכח.',
-        exam: function () {                       /* the practice exam at the end of the chapter: open, or what is still missing before it */
+        /* the fast track of the chapter (shortWay() in lesson.js), which only the campus has. What was gone through there is kept apart from
+           the topics that were learnt: topics[<chapter>].fast = {L1: when} */
+        fast: sys ? null : { time: spanText(howFar(state(), [ch], true).all),
+          on: function (k) { return !!fastOf(state(), cid)[k]; }, done: function () { return !fastLeft(state(), ch); },
+          went: function (k) {                    /* who goes through a topic here, learnt none of the course in full and never chose a way on its screen, goes on in this one */
+            if (!fastOf(state(), cid)[k]) change(function (st) { var t = topicOf(st, cid); (t.fast = t.fast || {})[k] = new Date().toISOString(); if (!(st.way || {})[C.id] && !C.chapters.some(function (c) { return progress(st, c).done; })) (st.way = st.way || {})[C.id] = 'fast'; });
+          } },
+        exam: function (fast) {                   /* the practice exam at the end of the chapter: open, or what is still missing before it. fast: seen from the fast track, which goes on to that of the next chapter */
           var st = state(), p = progress(st, ch), xt = (st.topics[cid] || {}).test || {}, miss = ((st.topics[cid] || {}).miss || []).length;
-          return { staff: sys ? exsEnd(ch) : '', href: SP.exam + cid, gaps: miss ? SP.exam + cid + '/gaps' : '', miss: miss, n: (pk.test || []).length, passed: p.passed, was: xt.of ? xt.score + ' מתוך ' + xt.of : xt.pct != null ? String(xt.pct) : '',
+          return { fast: fast, staff: sys ? exsEnd(ch) : '', href: SP.exam + cid, gaps: miss ? SP.exam + cid + '/gaps' : '', miss: miss, n: (pk.test || []).length, passed: p.passed, was: xt.of ? xt.score + ' מתוך ' + xt.of : xt.pct != null ? String(xt.pct) : '',
             missing: ch.lessons.filter(function (L) { return !lessonRec(st, cid, L.id).done; }), next: C.chapters[C.chapters.indexOf(ch) + 1] || null,
-            nextHref: function (c) { return chHref(st, c); } };
+            nextHref: function (c) { return fast ? stageHref(c, 'fast') : chHref(st, c); } };
         }
       }));
       draw(); through(paper); APP.removeAttribute('aria-busy');
@@ -2984,9 +3023,9 @@
           addMinutes(s, mins); addEvidence(s, { topic: cid, kind: 'exam', text: 'מבחן תרגול: ' + ch.short, ok: pass });
           if (SP.sys) return;                      /* the in-person system plans its practice by itself */
           (pk.cards || []).forEach(function (c) {
-            if (c.need || !miss.some(function (q) { return q.sec === c.sec; })) return;
-            var x = s.cards[c.id]; back = true;
-            if (!x) s.cards[c.id] = { due: due, topic: cid, seeded: Date.now() }; else if (x.due > due) x.due = due;
+            var x = s.cards[c.id], missed = miss.some(function (q) { return q.sec === c.sec; }); if (c.need || !missed && !(pass && quick(s))) return;      /* on the fast track no quiz of a topic brought its questions to the practice: the exam that was passed brings them all */
+            if (missed) back = true;
+            if (!x) s.cards[c.id] = { due: due, topic: cid, seeded: Date.now() }; else if (missed && x.due > due) x.due = due;
           });
         });
         var nx = C.chapters[C.chapters.indexOf(ch) + 1], on = pass && nx ? [chHref(state(), nx), 'לפרק הבא'] : null, home = [o.close, 'לחזור לפרק'];
@@ -3411,7 +3450,7 @@
   function practicePlace() {
     var s = state(), pr = practice(s), n = streak(s), wk = week(s), on = onward(s), why = ['#/practice/why', WHY], five = ['#/practice/more', 'עוד חמש שאלות'], others = ['#/practice/more', 'לשאלות שנשארו'], x;
     if (pr.k === 'new' && away(C)) x = { h: 'התרגול שלך נמצא במערכת הקורס', p: 'את ' + C.name + ' לומדים במערכת הקורס, ושם גם התרגול היומי והרצף.', b: 'לתרגול של הקורס', u: SYS_LINKS.practice };   /* [Apollo adaptation] */
-    else if (pr.k === 'new') x = { h: 'התרגול מתחיל אחרי הנושא הראשון', p: 'כל נושא שמסיימים מוסיף לכאן כמה שאלות, והן חוזרות ביום שבו הן עומדות להישכח.', u: on[0], b: on[1], more: why };
+    else if (pr.k === 'new') x = { h: quick(s) ? 'התרגול מתחיל אחרי מבחן התרגול הראשון' : 'התרגול מתחיל אחרי הנושא הראשון', p: (quick(s) ? 'כל פרק שעוברים את המבחן שלו' : 'כל נושא שמסיימים') + ' מוסיף לכאן כמה שאלות, והן חוזרות ביום שבו הן עומדות להישכח.', u: on[0], b: on[1], more: why };
     else if (pr.k === 'due') x = { h: pr.n === 1 ? 'שאלה אחת מחכה להיום' : pr.n + ' שאלות מחכות להיום', p: 'בערך ' + minText(pr.min) + '. ' + runText(n, wk.today), wk: wk, u: '#/practice/go', b: 'להתחיל', more: why, n: pr.n };
     else if (pr.k === 'done') x = { h: 'סיימת להיום', p: (n ? 'רצף של ' + daysWord(n) + '. ' : '') + (pr.left ? (pr.left === 1 ? 'נשארה עוד שאלה אחת, והיא תחכה' : 'נשארו עוד ' + pr.left + ' שאלות, והן יחכו') + ' גם מחר.' : nextText(s)), wk: wk, u: on[0], b: on[1], more: pr.left ? others : five, at: 5 };
     else if (wk.today) x = { h: 'אין שאלות שמחכות היום', p: runText(n, true) + ' ' + nextText(s), wk: wk, u: on[0], b: on[1], more: five };
@@ -5594,14 +5633,14 @@
       C.parts.forEach(function (P) { m.ch = m.ch.concat(stations(P)); });
       m.ch = m.ch.sort(function (a, b) { return (+a.num || 0) - (+b.num || 0); }).map(function (c) {
         if (c.soon) return { num: c.num, n: c.short, k: 'soon', p: 0, m: 0 };
-        var p = progress(s, c), t = s.topics[c.id] || {}, q = t.test, k = kept[c.id], x = { id: c.id, num: c.num, n: c.short, dn: p.done, of: p.of, p: howFar(s, [c]).f };
+        var p = progress(s, c), t = s.topics[c.id] || {}, q = t.test, k = kept[c.id], fast = fastOf(s, c.id), x = { id: c.id, num: c.num, n: c.short, dn: goneOf(s, c), of: p.of, p: howFar(s, [c]).f };
         x.res = q && q.of ? Math.round(100 * q.score / q.of) : q && q.pct != null ? Math.round(q.pct) : null;
         x.mem = k && k[1] > 2 ? k[0] / k[1] : null; x.m = x.mem == null ? 1 : Math.max(0, Math.min(1, (x.mem - 0.6) / 0.3));
-        x.k = p.passed ? 'full' : p.done || p.started || seenOp[c.id] ? 'part' : 'none'; x.now = c === at && !p.passed;
+        x.k = p.passed ? 'full' : x.dn || p.started || seenOp[c.id] || Object.keys(fast).length ? 'part' : 'none'; x.now = c === at && !p.passed;
         x.low = x.k === 'none' ? 0 : x.mem != null && x.mem < 0.8 ? 1 - x.mem : x.res != null && x.res < 80 && (t.miss || []).length ? 0.1 - x.res / 1000 : 0;
         if (x.low && (!m.weak || x.low > m.weak.low)) m.weak = x;
         m.of += x.of; m.dn += x.dn; if (x.k === 'full') m.full++; if (x.k === 'part') m.part++; if (x.res != null) ex.push(x.res);
-        c.lessons.forEach(function (L) { var d = lessonRec(s, c.id, L.id).done; if (typeof d === 'string' && new Date(d) >= sun) m.wk++; });
+        c.lessons.forEach(function (L) { var d = lessonRec(s, c.id, L.id).done || quick(s) && fast[L.id]; if (typeof d === 'string' && new Date(d) >= sun) m.wk++; });
         return x;
       });
       m.on = m.dn || m.part || m.full; m.exams = ex.length; m.avg = ex.length ? Math.round(ex.reduce(function (a, b) { return a + b; }) / ex.length) : null; m.mem = all[1] > 2 ? Math.round(100 * all[0] / all[1]) : null;
@@ -5638,8 +5677,8 @@
     if (m.mem != null) f.push(['נשאר בזיכרון', m.mem + '%']);
     if (m.dn || m.full) f.push([m.wk === 1 ? 'נושא השבוע' : 'נושאים השבוע', m.wk]);
     if (m.dn || m.full || run > 1) f.push([run === 1 ? 'יום ברצף' : 'ימים ברצף', run]);
-    return '<h1>' + (m.dn ? m.dn + ' מתוך ' + topicsText(m.of) : m.view ? 'עוד לא הושלם נושא' : m.on ? 'התחלת את הקורס' : 'עוד לא התחלת') + '</h1><p class="mp-p">' + esc(!m.sys && away(o) ? 'מה שלמדת כאן לפני ההצטרפות למחזור.' : mySay(m)) + '</p>' + (goal ? '<p class="mp-p goal">' + esc(goal) + '</p>' : '') +
-      (n ? '<div class="mp-n"><p>' + (n.s ? '<small>' + esc(n.s) + '</small>' : '') + '<b>' + held(esc(n.h)) + '</b></p><a class="btn" href="' + n.u + '">' + esc(n.b) + '</a></div>' : '') +
+    return '<h1>' + (m.dn ? m.dn + ' מתוך ' + topicsText(m.of) : m.view ? 'עוד לא הושלם נושא' : m.on ? 'התחלת את הקורס' : 'עוד לא התחלת') + '</h1><p class="mp-p">' + held(esc(!m.sys && away(o) ? 'מה שלמדת כאן לפני ההצטרפות למחזור.' : mySay(m))) + '</p>' + (goal ? '<p class="mp-p goal">' + esc(goal) + '</p>' : '') +
+      (n ? '<div class="mp-n"><p>' + (n.s ? '<small>' + held(esc(n.s)) + '</small>' : '') + '<b>' + held(esc(n.h)) + '</b></p><a class="btn" href="' + n.u + '">' + esc(n.b) + '</a></div>' : '') +
       (f.length ? '<dl class="mp-f">' + f.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>' : '');
   }
   /* the chapters. A press on one leads to it on the page of its course, and a commander reads what was done in it (meScreen()) */
@@ -5984,7 +6023,7 @@
     spaceName(sys ? 'מערכת אפולו' : 'קמפוס חלל');
     BG_ASKED = false; OWN = null;
     if (sys && !member()) sysGate();
-    else if ((m = /^#\/(?:sys\/)?lesson\/([a-z]{2,3}\d\d)\/(open|sum|L\d+)(?:\/s(\d+))?$/.exec(h))) chapterScreen(m[1], m[2], m[3] ? +m[3] : null);
+    else if ((m = /^#\/(?:sys\/)?lesson\/([a-z]{2,3}\d\d)\/(open|sum|fast|L\d+)(?:\/s(\d+))?$/.exec(h))) chapterScreen(m[1], m[2], m[3] ? +m[3] : null);
     else if ((m = /^#\/(?:sys\/)?exam\/([a-z]{2,3}\d\d)$/.exec(h))) exam(m[1]);
     else if ((m = /^#\/(?:sys\/)?exam\/([a-z]{2,3}\d\d)\/gaps$/.exec(h))) examGaps(m[1]);
     else if ((m = /^#\/(?:sys\/)?media\/([a-z]{2,3}\d\d)\/(podcast|slides|notebook)$/.exec(h))) mdScreen(m[1], m[2]);   /* nlm-media */

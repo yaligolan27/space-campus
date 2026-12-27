@@ -141,7 +141,7 @@ async function walk(role, note, width) {
           /* the topics of a chapter are folded on a phone; and what is picked by a round window has no address of its own on the
              screen: a course of the home, a chapter of the wheel */
           .concat(all('button[data-course]').map((b) => '#/course/' + b.dataset.course),
-            all('.chs button[data-ch]').map((b) => (sys ? '#/sys' : '#') + '/lesson/' + b.dataset.ch + '/open'), step, exam).map((x) => new URL(x, location.href).href),
+            all('.chs button[data-ch]').map((b) => (sys ? '#/sys' : '#') + '/lesson/' + b.dataset.ch + '/open'), sys ? [] : all('.chs button[data-ch]').map((b) => '#/lesson/' + b.dataset.ch + '/fast'), step, exam).map((x) => new URL(x, location.href).href),
       };
     }, phone);
     const at = who + ' ' + h, faint = await page.evaluate(FAINT);

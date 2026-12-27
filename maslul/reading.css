@@ -84,6 +84,7 @@
   .les-p+.les-p{margin-top:1.25em}
   .les-p+.les-p.far{margin-top:46px}
   .les-p+.les-p.step{margin-top:clamp(78px,12.5vh,112px)}
+  .les-p+.les-p:is(.k-film,.k-cover){margin-top:clamp(120px,19vh,190px)}      /* the next topic of the fast track: its film begins when the picture of the one before it was left behind */
   .les-p+.les-p.same{margin-top:.6em}      /* the same list goes on */
   .les-p+.les-p:not(.step,.far):has(>.les-in>.xworked>.xb-h){margin-top:2.1em}
   /* a step begins as a chapter of a book does: its number in the margin, and its name as a heading */
@@ -127,7 +128,7 @@
     .les-p:first-child{display:block;min-height:0;padding-top:calc(var(--barh) + clamp(10px,3.4vh,40px))}
     .k-film .les-in{justify-items:stretch;gap:clamp(18px,2.6vh,28px);padding-bottom:0;text-align:start}
     .les-vw{order:-1}
-    .les-vw h1{font-size:var(--fz);line-height:1.12;letter-spacing:-.012em}
+    .les-vw :is(h1,h2){font-size:var(--fz);line-height:1.12;letter-spacing:-.012em}
     .les-vw .les-sub{display:block;margin-top:.55em!important;font-size:17px;color:var(--mut)}
     .k-film .les-in{--fz:clamp(32px,3.15vw,50px);--fw:max(100%,min(100% + var(--fx) + var(--fg),(var(--h,100svh) - var(--barh) - 7vh - 2.24*var(--fz) - 60px)*16/9))}      /* the film and its name are of one width: all of it is on the first screen under a name of two lines, and clear of the edge */
     .les-v,.les-vw{width:var(--fw)}
@@ -162,6 +163,7 @@
     .les-in .les-st{font-size:clamp(24px,6.2vw,30px)}
     .les-p.soon{min-height:0;padding-block:calc(var(--barh) + var(--film) + 20px) 0}      /* a topic on its way: its words stand where its name will be, under the film (lesWait() in app.js) */
     .k-film+.les-p{margin-top:44px!important}
+    .les-p+.les-p:is(.k-film,.k-cover){margin-top:40px}
   }
   .doc:not(.art){
     .les-front{margin-top:var(--fo,0px);background:none;opacity:1;visibility:visible}

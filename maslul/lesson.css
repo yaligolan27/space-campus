@@ -184,6 +184,7 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 .les-weak+.les-can{margin-top:.3em!important}
 .les-in .les-can{list-style:none;padding:0;gap:0}
 .les-can li{padding-block:.55em;border-top:1px solid var(--line)}
+.les-short li>span{display:block;margin-top:.15em;color:var(--ink2)}      /* the steps of a topic in a line each (the fast track) */
 .les-in .xans>summary{display:flex;align-items:center;min-height:44px;padding-block:6px;cursor:pointer;font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--line2);text-underline-offset:5px;list-style:none}
 .les-in .xans>summary::-webkit-details-marker{display:none}
 .les-in .xans-b{color:var(--ink2)}
@@ -230,7 +231,7 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 .les-sx>div{display:grid;justify-items:center;gap:14px}
 .les-page:not(.doc) .les-sx>div{padding:22px 32px 24px;border-radius:18px;background:var(--glass);-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:var(--glass-f)}      /* and over the photograph that still stands there */
 .les-vw .les-of{margin-bottom:4px}
-.les-vw h1{font-size:clamp(24px,2.3vw,36px);line-height:1.2}
+.les-vw :is(h1,h2){font-size:clamp(24px,2.3vw,36px);line-height:1.2}
 
 /* ---- a challenge: what has to be so, and what is so already ---- */
 .les-in .les-goals,.les-mini{list-style:none;padding:0;gap:0}
@@ -363,7 +364,7 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
   .les{--barh:66px}
   .les-in{font-size:19px;line-height:1.55}
   .les-in h1{font-size:clamp(32px,3.4vw,50px)}
-  .les-vw h1{font-size:clamp(24px,2.3vw,31px)}
+  .les-vw :is(h1,h2){font-size:clamp(24px,2.3vw,31px)}
   .les-in .les-ans{font-size:clamp(34px,3.4vw,46px)}
   .ck .q-t{font-size:23px;line-height:1.26}
   .ck .opts{gap:8px;margin-top:.8em}
@@ -449,7 +450,7 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
   .les-vw::before{content:"";position:absolute;inset:0 -20px -60px;z-index:-1;background:linear-gradient(180deg,var(--veil),var(--veil2) 52%,var(--veil0))}
   .les-v{width:100vw;margin-inline:-20px}
   .les-v video{border-radius:0}
-  .les-vw h1{font-size:27px}
+  .les-vw :is(h1,h2){font-size:27px}
   /* the topics one under the other, on a line that comes down */
   .k-plan h2,.k-map .les-in{text-align:start}
   .les-in .les-way,.les-in .les-way:not(.round){--w:60px;grid-template-columns:minmax(0,1fr);gap:16px;overflow:visible}

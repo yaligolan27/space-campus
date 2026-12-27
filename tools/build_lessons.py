@@ -400,16 +400,37 @@ def quizzes(pk, ts):
             T["quiz"] = {"pass": max(1, round(0.8 * len(out[0]))), "forms": out}
 
 
+def film_minutes(v):
+    """The length of a film of the pack ("3:23"), in minutes; 0 when it is not there."""
+    m = re.match(r"(\d+):(\d\d)$", (v or {}).get("length") or "") if (v or {}).get("file") else None
+    return int(m[1]) + int(m[2]) / 60 if m else 0
+
+
+def fast_minutes(pk):
+    """How long the fast track of a chapter takes (shortWay() in maslul/lesson.js): for every topic its film and what to take from
+    it, or with no film its steps in a line each; and at its end ("sum") the film and the words that sum up the chapter."""
+    Ls, out = pk.get("lessons") or [], {}
+    films = {v["id"]: v for v in pk.get("videos") or []}
+    line = {x["id"]: x.get("short") or "" for x in pk.get("sections") or []}
+    read = lambda ms: sum(m.get("w", 0) for m in ms) / 160
+    for i, L in enumerate(Ls):
+        t, _ = topic(pk, L, i == 0, i == len(Ls) - 1)
+        film = film_minutes(films.get((L.get("video") or {}).get("id")))
+        out[L["id"]] = film + read([m for m in t["end"] if m["k"] == "take"]) + (0 if film else sum(len(line.get(x, "").split()) + 4 for x in L.get("sections") or []) / 160)
+    parts, _ = summary(pk["id"] + "/sum", ends(pk)[1])
+    out["sum"] = film_minutes((pk.get("stageVideos") or {}).get("sum")) + read([m for x in parts if not x.get("n") for m in x["m"]])
+    return out
+
+
 def topic_minutes(pk):
     """How long each topic of a chapter takes: its film, its parts and its short quiz. The one number of minutes on every
     screen of the campus (tools/build_maslul.py puts it in the outline of the course)."""
     Ls, out = pk.get("lessons") or [], {}
-    films = {v["id"]: v.get("length") or "" for v in pk.get("videos") or [] if v.get("file")}
+    films = {v["id"]: v for v in pk.get("videos") or []}
     for i, L in enumerate(Ls):
         t, _ = topic(pk, L, i == 0, i == len(Ls) - 1)
         forms = (L.get("test") or {}).get("forms") or []
-        film = re.match(r"(\d+):(\d\d)$", films.get((L.get("video") or {}).get("id"), ""))
-        out[L["id"]] = round(sum(p["min"] for p in t["parts"]) + (0.75 * min(QUIZ, len(forms[0])) if forms else 0) + (int(film[1]) + int(film[2]) / 60 if film else 0))
+        out[L["id"]] = round(sum(p["min"] for p in t["parts"]) + (0.75 * min(QUIZ, len(forms[0])) if forms else 0) + film_minutes(films.get((L.get("video") or {}).get("id"))))
     return out
 
 

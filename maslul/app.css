@@ -190,6 +190,13 @@ body:has(.wrap,.main) header.bar{background:linear-gradient(var(--bg) 62%,transp
 .seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 16px;border-radius:99px;font-size:16px;font-weight:500;color:var(--mut);background:none;border:0;white-space:nowrap}
 .seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--ink) 20%,transparent);color:var(--ink)}
 .seg .ic{width:17px;height:17px}
+/* the two ways to learn a course, over the topics of a chapter: each with its time (waysHtml() in app.js) */
+.ways{width:fit-content;max-width:100%;box-sizing:border-box;margin-top:22px}
+.ways button{color:var(--ink2);flex-direction:column;gap:0;padding:4px 20px;line-height:1.35}
+@media (min-width:981px){.ways button{flex:auto;flex-direction:row;gap:9px}}
+@media (max-width:760px){.ways{width:100%;margin-top:14px}}
+.ways b{font-weight:500}
+.ways small{font-size:15px;font-weight:400}
 .empty{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:6vh 0}
 .empty h1,.empty h2{font-size:clamp(28px,3vw,40px);font-weight:600;line-height:1.15}
 .empty p{color:var(--mut);max-width:34em}
@@ -339,6 +346,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 .wall .win.w{grid-column:span 2}
 .wall .win h2{font-size:clamp(24px,1.9vw,30px);font-weight:600;line-height:1.15}
 .wall .win small{margin-top:4px;font-size:16px}
+.wall .win small b{margin-inline-end:.35em}      /* how much is behind, and then how much is left */
 .wall .win::before{background:linear-gradient(0deg,color-mix(in srgb,var(--bg) 88%,transparent),color-mix(in srgb,var(--bg) 58%,transparent) 34%,transparent 74%)}
 .wall .meter{position:absolute!important;inset:auto 0 0;border-radius:0;height:4px}
 .wall .meter i{background:var(--sun);border-radius:0}
@@ -360,7 +368,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 .cl-l .d b{background:var(--ink)}
 .cl-l .on{transform:scaleY(1.7)}
 .course .nm{font-size:20px;color:var(--ink2);margin-bottom:14px}
-.course h1,.cl~h1{font-size:clamp(34px,4.3vw,62px);line-height:1.06}
+.course h1,.cl~h1{font-size:clamp(34px,min(4.3vw,7.4svh),62px);line-height:1.06}
 .course .lead>p:not(.nm){margin-top:18px;font-size:21px;line-height:1.5;color:var(--ink2);max-width:26em}
 .tps{list-style:none;margin:24px 0 0;padding:0;max-width:540px}
 .tps a{display:flex;align-items:center;gap:14px;min-height:clamp(38px,5svh,44px);padding-block:5px;font-size:18px;line-height:1.3;color:var(--ink2)}
@@ -401,21 +409,34 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 @media (min-width:761px) and (max-width:860px){#bar:is([data-n="4"],[data-n="5"]) .emblems{display:none}}
 @media (min-width:761px) and (max-width:980px){header.bar{gap:12px}#bar .nav{gap:0}#bar .nav-i{padding:0 9px;font-size:15.5px;gap:6px}#bar .logo-mark + b{display:none}.course{grid-template-columns:minmax(0,1fr) 300px;gap:20px}.chs{--w:96px;--hh:min(100svh,760px)}.chs li{padding-inline-end:12px}.cw::before{inset-inline-end:-60px;background:var(--v7)}.chs .t b{font-size:16px}.chs .on .t b{font-size:17px}.shelf{flex-wrap:wrap}}
 
-/* ---- a low window (a laptop with the bars of a browser): everything gives a little, and on the page of a course the list of
-   topics is the one that rolls, so that the button is always in view ---- */
+/* ---- the page of a course on a wide screen: the list of topics is the one that rolls, so that the button is always in view. Where there
+   is room beside the button, the two ways to learn the course (waysHtml()) stand there, and the list has their place ---- */
+@media (min-width:761px){
+  .course{grid-template-rows:minmax(0,1fr)}      /* the row is the window, not its longest list: only then does the list roll */
+  .cw{display:flex;flex-direction:column;box-sizing:border-box;max-height:100%;padding-block:2px 16px}
+  .cl{flex:none;width:100%}
+  .course .lead{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
+  .course .lead>*{flex:none}
+  .course .lead .tps{flex:0 1 auto;min-height:0;box-sizing:border-box;width:100%;padding-bottom:14px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}
+  .tps::-webkit-scrollbar{display:none}
+}
+@media (min-width:1180px){
+  .course .lead{display:grid;grid-template:auto auto minmax(0,1fr) auto/auto minmax(0,1fr)}
+  .course .lead>*{grid-column:1/-1}
+  .course .lead>.acts{grid-area:4/1}
+  .course .lead>.ways{grid-area:4/2;align-self:end;margin:0;margin-block-end:5px;margin-inline-start:18px}
+}
+
+/* ---- a low window (a laptop with the bars of a browser): everything gives a little ---- */
 @media (min-width:761px) and (max-height:700px){
   :root{--barh:66px}
   .home{padding-bottom:16px}.day::before{bottom:-16px}      /* the shade ends with the window: below it, it would make a scroll bar */
-  .course{min-height:0;grid-template-rows:minmax(0,1fr)}      /* the row is the window, not its longest list: only then does the list roll */
-  .cw{display:flex;flex-direction:column;box-sizing:border-box;max-height:100%;padding-block:2px 16px}
-  .cl{flex:none;width:100%;margin-bottom:12px}
+  .course{min-height:0}
+  .cl{margin-bottom:12px}
   .home .cl{margin-bottom:22px}
-  .course .lead{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
-  .course .lead>*{flex:none}
   .course .nm{font-size:18px;margin-bottom:8px}
   .course h1,.cl~h1{font-size:clamp(30px,3.3vw,44px)}
-  .course .lead .tps{flex:0 1 auto;min-height:0;box-sizing:border-box;width:100%;margin-top:12px;padding-bottom:14px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}
-  .tps::-webkit-scrollbar{display:none}
+  .course .lead .tps{margin-top:12px}
   .tps a{min-height:36px;font-size:17px}
   .course .acts{margin-top:8px}
   .rim~.stage .tally .all{display:none}      /* the end of an exam: only what was missed is listed, and the button is in view */
@@ -532,6 +553,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .chs .k{display:block;font-size:14px;line-height:1;color:var(--mut);transform:translateY(calc((var(--z,1) - 1)*34px + 10px));font-variant-numeric:tabular-nums}
   .chs .on .k{color:var(--ink);font-weight:600}
 }
+@media (max-width:760px) and (max-height:700px){.course .cl{margin-bottom:10px}.course .ways{margin-top:9px}}      /* a small phone: the course with its chapters is seen whole, without a scroll */
 /* the narrowest phones: a name of two words beside the sign (the Apollo system) stands in two short lines, so the letter of the user stays inside the screen */
 @media (max-width:374px){.brand .logo-mark + b{width:min-content;font-size:17px;line-height:1.08}}
 

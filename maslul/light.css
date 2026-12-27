@@ -109,7 +109,7 @@
     #bg img[src*="walls/dish"]{object-position:7% 50%}      /* the ground station stands at the side of its photograph */
     /* the home: the words beside the window, and the Moon of the daily practice on its rim */
     .home .lead{max-width:calc(46vw - var(--pad) - 44px)}
-    .home h1{font-size:clamp(34px,4.7vw,72px)}
+    .home h1:not(.cl~*){font-size:clamp(34px,4.7vw,72px)}      /* (under the line of the course, the home of the Apollo system, the title has its own size: app.css) */
     .home .shelf{max-width:calc(46vw - var(--pad) - 30px)}
     .home .crss:has(.crs:nth-child(4)){padding-left:40px;-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 44px),transparent)}      /* the row goes on under its edge */
     .home .day{--rx:.5446;--ry:.8387;position:fixed;margin:0;padding:0;gap:16px;flex-direction:row-reverse;left:calc(var(--wx) + var(--rx)*var(--wr) - 42px + var(--zx));top:calc(var(--wy) + var(--ry)*var(--wr) - 42px)}

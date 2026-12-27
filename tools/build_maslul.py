@@ -6,7 +6,7 @@ The campus packs hold all of it (13 packs, about 7 MB), so this reads them once 
 
   <out>/data/catalog.json       the digital courses of the campus, in order (courses/courses.json: kind "digital";
                                 status "live" for everybody, "draft" for admins only, "hidden" not built)
-  <out>/data/<course>.json      parts -> chapters -> lessons {id, n, min, lead, steps}   (the outline), for every course
+  <out>/data/<course>.json      parts -> chapters -> lessons {id, n, min, fast, lead, steps}   (the outline), for every course
   <out>/data/<course>-cards.json  the review questions of every chapter, for the daily practice of the campus (one
                                 practice for all the digital courses): the first question of every idea, and how many it has (n)
   <out>/data/<course>-cards/<chapter>.json  its other questions, idea -> [question]: an idea that comes back is asked
@@ -57,7 +57,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_looks  # noqa: E402
 import photo_depth  # noqa: E402
-from build_lessons import topic_minutes  # noqa: E402
+from build_lessons import fast_minutes, topic_minutes  # noqa: E402
 
 
 
@@ -119,16 +119,16 @@ def course(packs: Path, cid: str, courses_dir: Path = None):
             pk = json.loads(f.read_text(encoding="utf-8"))
             built[pk.get("slug") or pid] = pid
             t = topics.get(pid, {})
-            lessons, time = [], topic_minutes(pk)
+            lessons, time, fast = [], topic_minutes(pk), fast_minutes(pk)
             for L in pk.get("lessons", []):
                 blocks = (L.get("deep") or {}).get("blocks") or []
                 lessons.append({
-                    "id": L["id"], "n": L["n"], "min": time[L["id"]] or 20, "lead": lead_of(blocks),
+                    "id": L["id"], "n": L["n"], "min": time[L["id"]] or 20, "fast": max(1, round(fast[L["id"]])), "lead": lead_of(blocks),
                     "steps": len(L.get("sections") or []),
                 })
             chapters.append({
                 "id": pid, "num": pk.get("num"), "n": pk["n"], "short": short(pk["n"]), "why": pk.get("why") or t.get("what", ""),
-                "hours": pk.get("hours"), "lessons": lessons,
+                "hours": pk.get("hours"), "fast": max(1, round(sum(fast.values()))), "lessons": lessons,
                 "test": sum(q.get("type") in ("mcq", "num") for q in pk.get("test") or []),      # the questions of its practice exam: a minute for each (howFar() in app.js)
             })
             # the words of the glossary of the chapter, short: the chapter screen marks them in the text of every chapter of
