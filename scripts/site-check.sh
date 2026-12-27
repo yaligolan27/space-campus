@@ -74,6 +74,10 @@ fast() {
   # (docs/learning-model.md). שינוי של כותרת בלבד הוא אזהרה, לא כישלון.
   python3 tools/build_catalog.py --check
 
+  step "מפתח התשובות של המבחנים שבשרת תואם לשאלות שבאתר"
+  # רק למפתח שנטען בלי הסוד של בסיס הנתונים (supabase/exam-keys.json, docs/practice-exams.md): הוא לא מתעדכן לבד
+  python3 tools/build_items.py --exams-check
+
   step "לוגיקה: שער הכניסה לחומרי הלימוד, לוח הזמנים, ריקי וההתראה היומית"
   node tools/test_gate.mjs | last
   node tools/test_schedule.mjs | last
