@@ -203,7 +203,7 @@
 .fx-on .doc :is(.les-col,.les-rail){transition:opacity var(--t-move) var(--ease-out)}
 .fx-on .les:not(.over):has(>.doc){transition:background-color var(--t-scene) var(--ease-out)}
 .fx-on .les:not(.over)>.les-page.doc .les-scene{transition:opacity var(--t-scene) var(--ease-out),visibility var(--t-scene)}
-.fx-on .les:not(.over)>.les-page.doc:is([data-k="film"],[data-k="plan"],[data-k="map"]) .les-scene{transition-duration:var(--t-pop)}
+.fx-on .les:not(.over)>.les-page.doc:is([data-k="film"],[data-k="plan"],[data-k="map"]) .les-scene,.fx-on .doc.no-fig .les-front{transition-duration:var(--t-pop)}
 @media (max-width:620px),(max-aspect-ratio:1/1){.fx-on .doc:not(.art) .les-front{transition-duration:var(--t-pop)}}      /* its ground is over the words at once, and only the picture on it takes its time */
 /* the list of its parts closes and opens (.les-pm): the minus turns into a plus, the names go, and the text comes in its new measure */
 .fx-on .les-pm{transition:transform var(--t-press) var(--ease-out),background-color var(--t-press),color var(--t-press)}

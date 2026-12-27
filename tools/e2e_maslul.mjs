@@ -1651,6 +1651,25 @@ if (on('5g', 'what stands beside the words')) {
     else { await LS.still(p); await onward(p); check('the end of a chapter with one photograph: its line stands under it, and there is no list', !l.length && norm(await p.locator('.les-cap').innerText()).startsWith(norm(own[0])), J([l, own])); }
     await v.ctx.close();
   }
+  /* the concept map has the whole width, and nothing behind its words: while they pass the place of the picture, or of the list of the parts, that one is gone */
+  let mapped = null; for (const e of OTHERS) for (const c of JSON.parse(await readFile(join(ROOT, 'maslul/data', e.id + '.json'), 'utf8')).chapters) if (!mapped && (await LES(c.id).catch(() => ({}))).map) mapped = c.id;
+  if (mapped) for (const [r, width, height] of [['page', 1295, 600], ['page', 900, 700], ['article', 1342, 780]]) {
+    const v = await open('/maslul/#/lesson/' + mapped + '/sum', { width, height, store: store(r) }), p = v.page, w = 'the concept map, ' + r + ', ' + width + ' on ' + height + ': '; await inLesson(p); await LS.still(p);
+    const o = await p.evaluate(async () => {
+      const L = document.querySelector('.les-roll'), M = document.querySelector('.k-map>.les-in'), all = { opacityProperty: true, visibilityProperty: true }, q = (s) => [...document.querySelectorAll(s)].filter((e) => e.checkVisibility(all));
+      const box = (e) => { const g = document.createRange(); g.selectNodeContents(e); return (e.matches('.map-t>*') ? g : e).getBoundingClientRect(); }, on = [], sides = new Set();
+      const a = M.getBoundingClientRect().top - L.getBoundingClientRect().top + L.scrollTop, z = a + M.offsetHeight;
+      for (let y = Math.max(0, a - innerHeight - 40); y < z + 40; y += 45) {
+        L.scrollTop = y; await new Promise((n) => setTimeout(n, 70));
+        const by = q('.les-bg,.les-cap,.les-stage,.les-rh,.les-rail li'), at = Math.round(y - a); by.forEach((e) => sides.add((e.closest('.les-rail') ? 'list' : 'picture') + (at < 0 ? ' before' : ' after')));
+        for (const t of q('.map-t>*,.map-n .pw,.map-n>b,.map-l,.map-w')) for (const e of by) { const m = box(t), b = e.getBoundingClientRect(); if (Math.min(m.right, b.right) - Math.max(m.left, b.left) > 1 && Math.min(m.bottom, b.bottom) - Math.max(m.top, b.top) > 1) on.push([at, t.textContent.slice(0, 20), e.className || e.tagName]); }
+      }
+      return { on: on.slice(0, 4), sides: [...sides].sort().join(', ') };
+    });
+    check(w + 'its words never stand on what is beside the text, which is there before it and after it', !o.on.length && o.sides === (r === 'article' ? ['list'] : width < 1180 ? ['picture'] : ['list', 'picture']).flatMap((x) => [x + ' after', x + ' before']).join(', '), J(o));
+    check(w + 'no errors', !v.errors.length, v.errors.slice(0, 3).join(' | '));
+    await v.ctx.close();
+  }
   /* a remark that opens with its own heading shows it as one, and a list that was cut in two goes on as one list */
   {
     const heads = []; for (const e of [CATALOG.find((x) => x.id === 'apollo'), ...OTHERS]) for (const f of await readdir(join(ROOT, 'maslul/lessons', e.id))) heads.push(...(await readFile(join(ROOT, 'maslul/lessons', e.id, f), 'utf8')).matchAll(/<b class=\\"xa-l\\">([^<]*)<\/b> <b class=\\"xa-h\\">([^<]*)</g));

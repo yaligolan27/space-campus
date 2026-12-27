@@ -844,6 +844,17 @@
         var r = (broad(p) ? els[i] : els[i].firstChild).getBoundingClientRect(); p.a = r.top - base; p.z = r.bottom - base;
         p.till = calm() && p.k === 'film' ? els[i].querySelector('.les-v').getBoundingClientRect().bottom - base : 0; p.opens = !!i && !!(p.till || ps[i - 1].till);      /* till: where the film of a page that is read ends */
       });
+      R.map = calm() && !above() ? mapAt(base, base + y) : null;
+    }
+    /* the concept map has the whole width of a page that is read, and nothing behind its words. So as long as they pass the place of the
+       picture, or of the list of the parts, that one is gone: words never stand on it (.no-fig, .no-list in reading.css) */
+    function mapAt(base, top) {
+      var i = ps.map(function (p) { return p.k; }).indexOf('map'), r = i < 0 ? null : els[i].firstChild.getBoundingClientRect(), f = pics.getBoundingClientRect(), a = rail.firstElementChild, z = rail.lastElementChild;
+      return r && { a: r.top - base, z: r.bottom - base, fig: art() ? null : [f.top - top, f.bottom - top], list: rail.offsetHeight && a ? [a.getBoundingClientRect().top - top, z.getBoundingClientRect().bottom - top] : null };
+    }
+    function passes(y) {
+      var m = R.map; function on(b) { return !!(m && b) && m.a - y < b[1] && m.z - y > b[0]; }
+      page.classList.toggle('no-fig', on(m && m.fig)); page.classList.toggle('no-list', on(m && m.list));
     }
     function ramp(k, a, b, from, to) { return k <= a ? from : k >= b ? to : from + (to - from) * (k - a) / (b - a); }
     function hushed(p) { return p.of && p.of.Q && !p.of.Q.checked && (art() || !p.met); }      /* the answer to a guess that was not made is not seen before it is reached. In an article nothing opens before there is a guess */
@@ -858,7 +869,7 @@
         waits(p, i);
         if (Math.abs(d) < near) { near = Math.abs(d); best = i; }
       });
-      page.classList.toggle('begun', roll.scrollTop > 30); page.classList.toggle('stuck', roll.scrollTop >= R.fo);
+      page.classList.toggle('begun', roll.scrollTop > 30); page.classList.toggle('stuck', roll.scrollTop >= R.fo); passes(roll.scrollTop);
       if (!here && !G && best !== cur) arrive(best, V.v > 1.4);
       if (art() && !T.live) T.live = setTimeout(live, 80);
     }
@@ -1113,7 +1124,7 @@
       return !!p.task || /x-try/.test(p.h) || !b || b.n !== p.n || !b.pic || b.k === 'guess' || b.pic.v !== p.pic.v;
     }
     function enter(p) {
-      var i = ps.indexOf(p); ENTRY = p.el.querySelector('.les-to'); if (i !== cur) glide(i); else scene();
+      var i = ps.indexOf(p); ENTRY = p.el.querySelector('.les-to'); if (i !== cur || page.classList.contains('no-fig')) glide(i); else scene();
       frame.focus({ preventScroll: true }); S.take = !S.on; post({ take: true });
     }
     function leave() { var b = ENTRY; ENTRY = null; if (b && b.isConnected) b.focus(); return !!b; }
