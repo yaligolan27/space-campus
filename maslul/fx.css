@@ -74,6 +74,7 @@
 .fx-on :is(.btn,.opt,.nav-i,.tab,.iconbtn,.fx-btn,.av,.tile,.crs,.day){transition:transform var(--t-press) var(--ease-out),background-color var(--t-press),color var(--t-press)}
 .fx-on :is(.btn,.nav-i,.iconbtn,.fx-btn,.av,.rk-mic):active:not([disabled]),html:not(.iphone).fx-on .tab:active{transform:scale(.97)}
 .fx-on :is(.opt,.tile,.crs,.day):active:not([disabled],.soon){transform:scale(.985)}
+.fx-on:not(.fx-key) :is(.crs .pw,.cl-l i){transition:transform var(--t-move) var(--ease-out)}      /* the course that was chosen on the home, and the part of the chosen chapter in the line of its course */
 
 /* the photograph behind the screen turns into the next one. When a round window was pressed, its photograph opens out of it: the
    same picture grows from the place and the size of the window, a circle all the way, and then widens to the sides until it fills

@@ -205,12 +205,13 @@ body:has(.wrap,.main) header.bar{background:linear-gradient(var(--bg) 62%,transp
 .home{display:grid;grid-template-rows:1fr auto;min-height:calc(100svh - var(--barh) - var(--foot));padding:0 var(--pad) 34px}
 .home .lead{align-self:center;max-width:680px;padding:10px 0 30px}
 .home h1,.course h1,.pick h1{font-weight:600;letter-spacing:-.012em;text-wrap:balance}
-.home h1{font-size:clamp(38px,5.2vw,76px);line-height:1.05}
+.home h1{font-size:clamp(38px,min(5.2vw,9svh),76px);line-height:1.05}
+.home h1.lng{font-size:clamp(34px,min(4.3vw,7.4svh),62px);line-height:1.08}      /* a question, or a long name of a topic, is as large as on the screen of its course: it, the button and the row of the courses are seen together, also in a window that is not high */
 .home .lead p{margin:18px 0 0;text-wrap:pretty;font-size:21px;line-height:1.5;color:var(--ink2);max-width:28em}
-.home .lead,.course .lead,.chw,.shelf{text-shadow:0 0 18px color-mix(in srgb,var(--bg) 55%,transparent)}
+.home .lead,.cw,.chw,.shelf{text-shadow:0 0 18px color-mix(in srgb,var(--bg) 55%,transparent)}
 .fml{white-space:nowrap}      /* a short formula inside a sentence: prose() */
-.home .lead,.course .lead{position:relative;z-index:0}
-.home .lead::before,.course .lead::before{content:"";position:absolute;inset:-20px -70px 0 max(-170px,calc(704px + var(--pad) - 100vw));z-index:-1;--s:var(--v5);--a:min(620px,100% - 130px);background:linear-gradient(270deg,var(--s) var(--a),color-mix(in srgb,var(--s) 82%,transparent) calc(var(--a) + (100% - var(--a))*.28),color-mix(in srgb,var(--s) 55%,transparent) calc(var(--a) + (100% - var(--a))*.55),color-mix(in srgb,var(--s) 17%,transparent) calc(var(--a) + (100% - var(--a))*.82),transparent);filter:blur(48px);pointer-events:none}      /* a soft shade under the words: on a dark photograph it is not seen, on a bright one they stay easy to read; beyond them it ends slowly, so the light of the photograph has no edge */
+.home .lead,.cw{position:relative;z-index:0}
+.home .lead::before,.cw::before{content:"";position:absolute;inset:-20px -70px 0 max(-170px,calc(704px + var(--pad) - 100vw));z-index:-1;--s:var(--v5);--a:min(620px,100% - 130px);background:linear-gradient(270deg,var(--s) var(--a),color-mix(in srgb,var(--s) 82%,transparent) calc(var(--a) + (100% - var(--a))*.28),color-mix(in srgb,var(--s) 55%,transparent) calc(var(--a) + (100% - var(--a))*.55),color-mix(in srgb,var(--s) 17%,transparent) calc(var(--a) + (100% - var(--a))*.82),transparent);filter:blur(48px);pointer-events:none}      /* a soft shade under the words: on a dark photograph it is not seen, on a bright one they stay easy to read; beyond them it ends slowly, so the light of the photograph has no edge */
 .home.ask .lead .sz{margin-top:10px;font-size:17px}
 .home.ask .lead .st{display:flex;align-items:center;gap:10px;margin-top:26px;font-size:18px;color:var(--ink)}
 .home.ask .st .ic{flex:none;width:22px;height:22px}
@@ -225,9 +226,10 @@ body:has(.wrap,.main) header.bar{background:linear-gradient(var(--bg) 62%,transp
 .pw i>b{font-size:calc(.34*var(--w,92px));font-weight:500;line-height:1}
 .pw i>.ic{width:42%;height:42%}
 .pw .rg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
-.pw circle{fill:none;stroke:color-mix(in srgb,var(--ink) 42%,transparent);stroke-width:2}
-.pw .p{stroke:var(--sun);stroke-width:4.5;stroke-linecap:round}
-.pw.full .p{stroke:var(--ink);stroke-width:3}
+.pw circle{fill:none;stroke:color-mix(in srgb,var(--ink) 34%,transparent);stroke-width:2.6}
+.pw .p{stroke:var(--sun);stroke-width:5.6;stroke-linecap:round}
+.pw.full .p{stroke:var(--ink);stroke-width:3.4}
+.pw-p{position:absolute;inset:6%;box-sizing:border-box;border-radius:50%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:11%;font-size:clamp(13px,.21*var(--w,92px),30px);font-weight:600;line-height:1;color:var(--ink);text-shadow:none;background:linear-gradient(0deg,var(--v9),var(--v7) 30%,transparent 62%)}      /* how far it is, over a shade of its own at the foot of the window */
 .pw.off img{filter:grayscale(1);opacity:.4}
 /* the windows of what was finished (rim() in app.js): its own is large, in the middle of the room beside the words, and the ones
    before it and after it stand on the same rim as in the wheel of a course. The photograph itself comes into the large one (lid()),
@@ -242,6 +244,7 @@ body:has(.wrap,.main) header.bar{background:linear-gradient(var(--bg) 62%,transp
 .rim .now circle{stroke-width:.8}
 .rim .now .p{stroke-width:1.7}
 .rim .held .pw>i{visibility:hidden}      /* the photograph itself stands in this one */
+.doc.shut .rim{z-index:4}      /* and the number is written over it. On a study page the photograph is a part of what rolls (.les-front) */
 .rim :is(a,.a){position:relative;display:block;border-radius:50%;color:var(--ink);text-decoration:none;pointer-events:auto}
 .rim .t{position:absolute;right:calc(100% + 16px);top:50%;width:max-content;max-width:calc(var(--cx) - var(--off) - var(--s)/2 - 40px);transform:translateY(-50%);text-align:start;line-height:1.28}
 .rim .t b{display:block;font-size:18px;font-weight:500;text-wrap:balance}
@@ -273,9 +276,9 @@ body>.beyond.stars::after{background:linear-gradient(270deg,var(--v9),var(--v7) 
 .player .rim{--cy:calc(50svh + 38px);position:fixed;inset:0 auto 0 0;width:calc(100vw - var(--col));-webkit-mask-image:linear-gradient(transparent 76px,#000 120px,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(transparent 76px,#000 120px,#000 calc(100% - 44px),transparent)}
 .player .rim.all{-webkit-mask-image:none;mask-image:none}      /* none of them goes on under the edge */
 /* the courses at the foot of the home: a heading, and every kind of courses (byKind() in app.js) with its name over its windows.
-   A thin line stands between the kinds. The daily practice is beside them. --wd: a window, --cr: the
+   A thin line stands between the kinds. The daily practice is beside them. --wd: a window, large enough for the number in it, --cr: the
    words under it, --kh: the line of the names */
-.shelf{--wd:96px;--cr:calc(132px*var(--wider,1));--kh:32px;display:flex;align-items:flex-end;gap:18px 30px;min-width:0}
+.shelf{--wd:clamp(104px,13.6svh,124px);--cr:calc(132px*var(--wider,1));--kh:32px;display:flex;align-items:flex-end;gap:18px 30px;min-width:0}
 .crsw{--w:var(--wd);--gp:26px;min-width:0}
 .crsw h2{margin-bottom:6px;font-size:24px;font-weight:600;line-height:1.25}
 .crss{display:flex;align-items:flex-start;min-width:0;overflow-x:auto;scrollbar-width:none;padding:10px 20px;margin:-10px -20px;scroll-snap-type:x proximity;scroll-padding-inline:20px}
@@ -286,14 +289,14 @@ body>.beyond.stars::after{background:linear-gradient(270deg,var(--v9),var(--v7) 
 .crss .knd+.knd::before{content:"";position:absolute;inset-block:calc(var(--kh) + 4px) 4px;inset-inline-start:0;width:1px;background:var(--hair)}
 .crss>.crs{margin:var(--kh) 0 0;margin-inline-start:var(--gp)}      /* the last window, "all the courses", is of no kind */
 .crs{position:relative;display:flex;flex-direction:column;align-items:center;width:var(--cr);flex:none;padding:0;border:0;background:none;text-align:center;scroll-snap-align:start;text-shadow:inherit}
-.crs[aria-pressed="true"] .pw{box-shadow:0 0 0 3px var(--ink);outline:6px solid transparent}
-.crs[aria-pressed="true"] .rg{inset:1.5%;width:97%;height:97%}
+.crs .pw{transform:scale(.86);transform-origin:50% 100%}
+.crs[aria-pressed="true"] .pw{transform:none;outline:6px solid transparent}      /* the chosen one is the large one, as on the wheel of the chapters. The line is drawn only in a contrast theme */
 .crs b{display:block;margin-top:14px;font-weight:500;line-height:1.3}
 .crs .pw b{margin:0}
-.crs small{display:block;font-size:15px;line-height:1.4;color:var(--ink2)}
+.crs small{display:block;font-size:15px;line-height:1.4;color:var(--ink2);text-wrap:balance}      /* where the hours do not fit in one line, they break before the number */
 .crs[aria-pressed="true"] b{font-weight:600}
 .crs:focus-visible{outline-offset:0;border-radius:18px}
-.crs.lock>.ic{position:absolute;top:calc(var(--w)/2 - 13px);width:26px;height:26px}
+.crs.lock>.ic{position:absolute;top:calc(var(--w)*.57 - 13px);width:26px;height:26px}
 .crs.soon b{font-weight:400;color:var(--ink2)}
 a.crs{color:inherit;text-decoration:none}
 @media (hover:hover){.crs:not([aria-pressed="true"],.lock,.soon):hover .rg circle:first-child{stroke:var(--ink)}}
@@ -364,6 +367,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 .wall .win.w{grid-column:span 2}
 .wall .win h3{font-size:clamp(24px,1.9vw,30px);line-height:1.15}
 .wall .win small{margin-top:4px;font-size:16px}
+.wall .win small b{margin-inline-end:.35em}      /* how much is behind, and then how much is left */
 .wall .win::before{background:linear-gradient(0deg,color-mix(in srgb,var(--bg) 88%,transparent),color-mix(in srgb,var(--bg) 58%,transparent) 34%,transparent 74%)}
 .wall .meter{position:absolute!important;inset:auto 0 0;border-radius:0;height:4px}
 .wall .meter i{background:var(--sun);border-radius:0}
@@ -373,9 +377,20 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 
 /* ---- the home of a course: a chapter with the question it answers, and the wheel of the chapters beside it ---- */
 .course{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,430px);gap:40px;align-items:center;height:calc(100svh - var(--barh) - var(--foot));min-height:560px;padding-inline-start:var(--pad)}
-.course .lead{max-width:640px}
+.cw{max-width:640px}
+/* the whole course as one line, over the chapter that is chosen (courseLine() in app.js): a part for every chapter, as long as the time
+   it takes. White is behind the learner, amber is where they are, and the part of the chosen chapter is thicker */
+.cl{max-width:540px;margin-bottom:30px}
+.cl-t{display:flex;align-items:baseline;gap:12px;font-size:17px;line-height:1.3;color:var(--ink2)}
+.cl-t b{font-size:21px;font-weight:600;color:var(--ink)}
+.cl-t small{margin-inline-start:auto;font-size:inherit}
+.cl-l{display:flex;align-items:center;gap:4px;height:10px;margin-top:7px}
+.cl-l i{flex:var(--m) 1 0;min-width:2px;height:5px;border-radius:5px;overflow:hidden;background:color-mix(in srgb,var(--ink) 26%,transparent)}
+.cl-l b{display:block;height:100%;border-radius:5px;background:var(--sun)}
+.cl-l .d b{background:var(--ink)}
+.cl-l .on{transform:scaleY(1.7)}
 .course .nm{font-size:20px;color:var(--ink2);margin-bottom:14px}
-.course h1{font-size:clamp(34px,4.3vw,62px);line-height:1.06}
+.course h1,.cl~h1{font-size:clamp(34px,min(4.3vw,7.4svh),62px);line-height:1.06}
 .course .lead>p:not(.nm){margin-top:18px;font-size:21px;line-height:1.5;color:var(--ink2);max-width:26em}
 .tps{list-style:none;margin:24px 0 0;padding:0;max-width:540px}
 .tps a{display:flex;align-items:center;gap:14px;min-height:clamp(38px,5svh,44px);padding-block:5px;font-size:18px;line-height:1.3;color:var(--ink2)}
@@ -403,47 +418,64 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 .chs .t small{display:block;margin-top:2px;font-size:15px;line-height:1.35;color:var(--mut)}
 .chs .on{color:var(--ink)}
 .chs .on .t b{font-weight:600;font-size:20px}
-.chs .on .pw{box-shadow:0 0 0 3px var(--ink);outline:6px solid transparent}
-.chs .on .rg{inset:1.5%;width:97%;height:97%}
+.chs .on .pw{outline:6px solid transparent}
+.chs .pw-p{font-size:calc(var(--w)*(.18 + (1 - var(--z,1))*.17))}      /* in a small window on the rim it can still be read */
 .chs .k{display:none}
 .chs button:focus-visible{outline:none}
 .chs button:focus-visible .pw{outline:3px solid var(--sun);outline-offset:6px}
 @media (hover:hover){.chs button:hover{color:var(--ink)}.chs button:not(.on):hover .rg circle:first-child{stroke:var(--ink)}}
 
 /* ---- a wide screen that is not so wide: the names come closer, and with six places (data-n) already a little before ---- */
-@media (max-width:1240px){#bar .nav-i{padding:0 14px}.course .lead::before{--s:color-mix(in srgb,var(--bg) 66%,transparent)}}
+@media (max-width:1240px){#bar .nav-i{padding:0 14px}.cw::before{--s:color-mix(in srgb,var(--bg) 66%,transparent)}}
 @media (min-width:981px) and (max-width:1060px){#bar[data-n="6"] .nav{gap:0}#bar[data-n="6"] .nav-i{padding:0 10px}}
-@media (min-width:761px) and (max-width:980px){header.bar{gap:12px}#bar .nav{gap:0}#bar .nav-i{padding:0 9px;font-size:15.5px;gap:6px}#bar .logo-mark + b{display:none}.course{grid-template-columns:minmax(0,1fr) 300px;gap:20px}.chs{--w:96px;--hh:min(100svh,760px)}.chs li{padding-inline-end:12px}.course .lead::before{inset-inline-end:-60px;background:var(--v7)}.chs .t b{font-size:16px}.chs .on .t b{font-size:17px}.shelf{flex-wrap:wrap}}
+@media (min-width:761px) and (max-width:980px){header.bar{gap:12px}#bar .nav{gap:0}#bar .nav-i{padding:0 9px;font-size:15.5px;gap:6px}#bar .logo-mark + b{display:none}.course{grid-template-columns:minmax(0,1fr) 300px;gap:20px}.chs{--w:96px;--hh:min(100svh,760px)}.chs li{padding-inline-end:12px}.cw::before{inset-inline-end:-60px;background:var(--v7)}.chs .t b{font-size:16px}.chs .on .t b{font-size:17px}.shelf{flex-wrap:wrap}.day .only-d{display:none}}
 
-/* ---- a low window (a laptop with the bars of a browser): everything gives a little, and on the page of a course the list of
-   topics is the one that rolls, so that the button is always in view ---- */
+/* ---- the page of a course on a wide screen: the list of topics is the one that rolls, so that the button is always in view. Where there
+   is room beside the button, the two ways to learn the course (waysHtml()) stand there, and the list has their place ---- */
+@media (min-width:761px){
+  .course{grid-template-rows:minmax(0,1fr)}      /* the row is the window, not its longest list: only then does the list roll */
+  .cw{display:flex;flex-direction:column;box-sizing:border-box;max-height:100%;padding-block:2px 16px}
+  .cl{flex:none;width:100%}
+  .course .lead{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
+  .course .lead>*{flex:none}
+  .course .lead .tps{flex:0 1 auto;min-height:0;box-sizing:border-box;width:100%;padding-bottom:14px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}
+  .tps::-webkit-scrollbar{display:none}
+}
+@media (min-width:1180px){
+  .course .lead{display:grid;grid-template:auto auto minmax(0,1fr) auto/auto minmax(0,1fr)}
+  .course .lead>*{grid-column:1/-1}
+  .course .lead>.acts{grid-area:4/1}
+  .course .lead>.ways{grid-area:4/2;align-self:end;margin:0;margin-block-end:5px;margin-inline-start:18px}
+}
+
+/* ---- a low window (a laptop with the bars of a browser): everything gives a little ---- */
 @media (min-width:761px) and (max-height:700px){
   :root{--barh:66px}
   .home{padding-bottom:16px}.day::before{bottom:-16px}      /* the shade ends with the window: below it, it would make a scroll bar */
-  .shelf{--wd:84px;--cr:calc(122px*var(--wider,1));--kh:28px}
+  .home .lead p{margin-top:14px}
+  .home .acts{margin-top:24px}
+  .shelf{--wd:clamp(64px,14svh,104px);--cr:calc(122px*var(--wider,1));--kh:28px}
   .crsw h2{margin-bottom:3px;font-size:22px}
   .crss .kindw{font-size:16px}
   .crs b{margin-top:10px}
-  .course{min-height:0;grid-template-rows:minmax(0,1fr)}      /* the row is the window, not its longest list: only then does the list roll */
-  .course .lead{display:flex;flex-direction:column;box-sizing:border-box;max-height:100%;padding-block:2px 16px}
-  .course .lead>*{flex:none}
+  .course{min-height:0}
+  .cl{margin-bottom:12px}
+  .home .cl{margin-bottom:22px}
   .course .nm{font-size:18px;margin-bottom:8px}
-  .course h1{font-size:clamp(30px,3.3vw,44px)}
-  .course .lead .tps{flex:0 1 auto;min-height:0;box-sizing:border-box;width:100%;margin-top:12px;padding-bottom:14px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}
-  .tps::-webkit-scrollbar{display:none}
+  .course h1,.cl~h1{font-size:clamp(30px,3.3vw,44px)}
+  .course .lead .tps{margin-top:12px}
   .tps a{min-height:36px;font-size:17px}
   .course .acts{margin-top:8px}
   .rim~.stage .tally .all{display:none}      /* the end of an exam: only what was missed is listed, and the button is in view */
 }
 
 @media (min-width:761px) and (max-height:620px){
-  .shelf{--wd:66px;--cr:calc(116px*var(--wider,1));--kh:25px}
+  .shelf{--cr:calc(116px*var(--wider,1));--kh:25px}
   .crsw h2{margin-bottom:0;font-size:19px}
   .crss .kindw{font-size:15px}
   .crs b{margin-top:7px;font-size:16px}
   .crs small{font-size:14px}
   .home .lead{padding-bottom:18px}
-  .home h1{font-size:clamp(34px,min(5.2vw,11svh),76px)}
 }
 
 /* ---- a phone: the photograph stands above, the words come under it, and the places are at the foot ---- */
@@ -477,41 +509,44 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .cols{gap:26px}
   .col-side{max-width:none}
   .home{padding:0 20px 14px}
-  .home .lead::before,.course .lead::before{inset:-20px -20px 30%;background:var(--v5);filter:blur(24px)}      /* the words fill the width here */
+  .home .lead::before,.cw::before{inset:-20px -20px 30%;background:var(--v5);filter:blur(24px)}      /* the words fill the width here */
   .home .lead{align-self:end;padding:0 0 22px;max-width:none}
   .home h1{font-size:38px}
+  .home h1.lng{font-size:33px}
+  @media (max-height:700px){.home{padding-bottom:10px}.home h1{font-size:34px}.home h1.lng{font-size:30px}.home .lead{padding-bottom:14px}.home .acts{margin-top:14px}}      /* the longest name of a topic and the row of the courses on one screen */
   .home .lead p{font-size:18px;margin-top:12px}
   .acts{margin-top:20px;gap:4px 20px}
   .acts .btn{width:100%}
   .acts .lnk{margin-inline:auto}
-  .shelf{--wd:68px;--cr:92px;--kh:25px;gap:0;align-items:flex-start}
+  .shelf{--wd:min(76px,20.4vw);--mn:68px;--cr:92px;--kh:25px;gap:0;align-items:flex-start}
   .crsw{--gp:6px;flex:1}
   .crsw h2{margin-bottom:4px;font-size:20px}
   .crss{margin:0 -20px 0 0;padding:4px 20px 0 10px}
   .crss .kindw{font-size:14px}
-  .crsw[data-n="3"] .crss{padding-left:2px}      /* three windows share the width; when there are more, the row goes on under the edge */
+  .crsw[data-n="3"] .crss{margin-left:-14px;padding-left:16px}      /* three windows share the width; when there are more, the row goes on under the edge */
   .crsw[data-n="3"] .knd{flex:var(--n) 1 0;min-width:0}
+  .crsw[data-n="3"] .knd:has(.soon){flex-grow:.8}      /* a grey window has fewer words, and the hours of the courses beside it stand apart */
   .crsw[data-n="3"] .knd-r{gap:0}
   .crsw[data-n="3"] .knd+.knd{margin:0;padding:0}
   .crsw[data-n="3"] .knd+.knd .kindw{margin-inline:-12px;text-align:center}      /* over the middle of its windows, also where it is a little wider than they are */
   .crsw[data-n="3"] .crs{flex:1 1 0;width:auto;min-width:0}
   .crsw:not([data-n="1"],[data-n="2"],[data-n="3"]) .crss{padding-left:30px;-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 30px),transparent)}
   .crs b{margin-top:9px;font-size:15px;line-height:1.25}
-  .crs small{margin-top:1px;font-size:13px;line-height:1.3}
-  .crs.lock>.ic{width:24px;height:24px}
-  .day{position:relative;flex-direction:column;align-items:center;justify-content:flex-start;gap:9px;width:98px;margin:0 0 0 -8px;padding:6px 0 0;border-radius:18px;text-align:center}
+  .crs small{margin-top:1px;padding-inline:4px;font-size:13px;line-height:1.3}
+  .crs.lock>.ic{top:calc(var(--w)*.57 - 12px);width:24px;height:24px}
+  .day{position:relative;flex-direction:column;align-items:center;justify-content:flex-start;gap:9px;width:92px;margin:0 0 0 -8px;padding:6px 0 0;border-radius:18px;text-align:center}
   .day::before{content:"";position:absolute;inset-block:14px 10px;inset-inline-start:0;width:1px;background:var(--hair)}
-  .day .moon{width:68px}
-  .crsw~.day{margin-top:calc(var(--kh) + 27px)}.crsw~.day::before{inset-block:10px 4px}      /* its Moon stands level with the windows of the courses, and its line with theirs */
+  .day .moon{width:var(--mn,68px)}
+  .crsw~.day{margin-top:calc(var(--kh) + 27px + var(--wd) - var(--mn))}.crsw~.day::before{inset-block:10px 4px}      /* its Moon stands on one line with the windows of the courses, and its line with theirs */
   .day b{font-size:15px;line-height:1.25}
   .day small{font-size:13px;line-height:1.3;margin-top:1px}
   @media (max-width:350px){                      /* the narrowest phones: three windows and the Moon still stand apart, each over its own words */
-    .shelf{--wd:54px}
+    .shelf{--wd:54px;--mn:54px}
     .crss .kindw{font-size:13px}
-    .crsw[data-n="3"] .crss{padding-left:8px}
+    .crsw[data-n="3"] .crss{padding-left:22px}
+    .crsw[data-n="3"] .knd:has(.soon){flex-grow:1}
     .crs b,.day b{font-size:14px}
     .day{width:88px}
-    .day .moon{width:54px}
   }
   .shelf:has(.now){flex-direction:column;gap:14px}
   .shelf:has(.now) .day{order:-1;flex-direction:row;width:auto;margin:0;gap:14px;text-align:start}
@@ -547,9 +582,14 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .wall .win h3{font-size:20px}
   .wall .win small{margin-top:2px;font-size:14px;line-height:1.35}
   .course{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:10px;height:auto;min-height:calc(100svh - var(--barh) - var(--foot));padding:0 20px}
-  .course .lead{max-width:none}
+  .cw,.cl{max-width:none}
+  .cl{margin-bottom:16px}
+  .cl-t{font-size:15px}
+  .cl-t b{font-size:18px}
+  .cl-l{gap:3px;margin-top:5px}
+  .cl-l i{height:4px}
   .course .nm{font-size:16px;margin-bottom:6px}
-  .course h1{font-size:33px}
+  .course h1,.cl~h1{font-size:33px}
   .course .lead>p:not(.nm){font-size:18px;margin-top:10px}
   .course .acts{margin-top:10px}
   .tps{display:none;margin:4px 0 12px}
@@ -571,6 +611,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .chs .k{display:block;font-size:14px;line-height:1;color:var(--mut);transform:translateY(calc((var(--z,1) - 1)*34px + 10px));font-variant-numeric:tabular-nums}
   .chs .on .k{color:var(--ink);font-weight:600}
 }
+@media (max-width:760px) and (max-height:700px){.course .cl{margin-bottom:10px}.course .ways{margin-top:9px}}      /* a small phone: the course with its chapters is seen whole, without a scroll */
 /* the narrowest phones: a name of two words beside the sign (the Apollo system) stands in two short lines, so the letter of the user stays inside the screen */
 @media (max-width:374px){.brand .logo-mark + b{width:min-content;font-size:17px;line-height:1.08}}
 
@@ -1225,7 +1266,7 @@ body.in-player{--foot:0px}
 /* the courses of the learner: words side by side, each with how much of it is done. More than three are a list that opens */
 .mp-cs{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:4px 26px;margin-bottom:18px}
 .mp-c{position:relative;display:inline-flex;align-items:baseline;gap:8px;min-height:44px;padding:9px 0 0;border:0;background:none;font-size:18px;font-weight:500;color:var(--ink2);text-align:start}
-.mp-c span{font-size:15px;font-weight:400;font-variant-numeric:tabular-nums}
+.mp-c span{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
 p.mp-c,.mp-c:is([aria-pressed="true"],[aria-expanded]){color:var(--ink)}
 .mp-c[aria-pressed="true"]::after{content:"";position:absolute;inset:auto 0 2px;height:2px;border-radius:2px;background:var(--ink)}
 .mp-c[aria-expanded]{align-items:center;padding:0}

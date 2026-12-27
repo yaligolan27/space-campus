@@ -288,6 +288,12 @@ if (want(8)) {
   check('a bar drawn again with the same value stands still', !(await moving(p, '.meter i')).length);
   await bar(70); await tick(p, 30);
   check('a bar that grew shows the part that was added', (await moving(p, '.meter i')).includes('waapi'));
+  await p.evaluate(() => { location.hash = '#/course/apollo'; }); await p.waitForSelector('.cl-l i', { state: 'attached' }); await tick(p, 900);
+  const part = (w) => p.evaluate((x) => { document.querySelector('.cl-l i').innerHTML = '<b style="width:' + x + '%"></b>'; }, w);
+  await part(40); await tick(p, 900); await part(40); await tick(p, 30);
+  check('the line of a course that is drawn again stands still', !(await moving(p, '.cl-l b')).length);
+  await part(70); await tick(p, 30);
+  check('and the part of a chapter that grew shows what was added', (await moving(p, '.cl-l b')).includes('waapi'));
   await p.click('[data-who]');
   check('a small window opens softly', (await moving(p, '#whoMenu')).includes('opacity'));
   await tick(p, 300); await p.click('[data-who]'); await tick(p, 300);

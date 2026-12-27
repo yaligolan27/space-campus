@@ -129,6 +129,7 @@ def course(packs: Path, cid: str, courses_dir: Path = None):
             chapters.append({
                 "id": pid, "num": pk.get("num"), "n": pk["n"], "short": short(pk["n"]), "why": pk.get("why") or t.get("what", ""),
                 "hours": pk.get("hours"), "fast": max(1, round(sum(fast.values()))), "lessons": lessons,
+                "test": sum(q.get("type") in ("mcq", "num") for q in pk.get("test") or []),      # the questions of its practice exam: a minute for each (howFar() in app.js)
             })
             # the words of the glossary of the chapter, short: the chapter screen marks them in the text of every chapter of
             # the course, and its small window says the word, what it is and where it is explained (lesson, sub-topic)
