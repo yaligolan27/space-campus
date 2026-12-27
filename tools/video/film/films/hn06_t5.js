@@ -13,8 +13,8 @@ FILM({
       'נושא 5: התחנה שמחכה ללוויין. לוויין לא עוצר בשבילנו, ולא |back| חוזר אחורה. לכן צריך לדעת |where| איפה לחכות לו, ואיך |follow| לעקוב אחריו כשהוא עובר.', 1.0],
     ['s1', 'There are four parts. |one| First, where to put the station. |two| Then, how a dish follows a point that moves fast. |three| After that, why the frequency changes while the satellite passes. |four| And at the end, a relay satellite instead of a station.',
       'בסרטון יש ארבעה חלקים. |one| קודם נבחר איפה להציב את התחנה. |two| אחר כך נראה איך צלחת עוקבת אחרי נקודה מהירה. |three| אחרי זה, למה התדר משתנה כשהלוויין חולף. |four| ובסוף, לוויין ממסר במקום תחנה.', 1.4],
-    ['a1', 'A station can talk to a satellite only when it stands high enough above the |horizon| horizon. On a map, this is a |circle| circle around the station, about sixteen hundred kilometres in every direction. When the satellite leaves the circle, the link |ends| ends.',
-      'תחנה יכולה לדבר עם לוויין רק כשהוא מספיק גבוה |horizon| מעל האופק. על המפה זה |circle| עיגול סביב התחנה, בערך 1,600 קילומטר לכל כיוון. כשהלוויין יוצא מהעיגול, הקשר |ends| נגמר.', 1.2],
+    ['a1', 'A station can talk to a satellite only when it stands high enough above the |horizon| horizon. On a map, this is a |circle| circle around the station, about nineteen hundred kilometres in every direction. When the satellite leaves the circle, the link |ends| ends.',
+      'תחנה יכולה לדבר עם לוויין רק כשהוא מספיק גבוה |horizon| מעל האופק. על המפה זה |circle| עיגול סביב התחנה, בערך 1,900 קילומטר לכל כיוון. כשהלוויין יוצא מהעיגול, הקשר |ends| נגמר.', 1.2],
     ['a2', 'Our satellite flies from pole to pole, and under it the Earth |turns| turns. So most of its trips pass over other places. A station at our latitude meets it only |four| four times a day, and together that is |half| half an hour. But our pictures need more than |need| two hours.',
       'הלוויין שלנו טס מקוטב לקוטב, ומתחתיו כדור הארץ |turns| מסתובב. לכן רוב ההקפות עוברות מעל מקומות אחרים. תחנה בקו הרוחב שלנו פוגשת אותו רק |four| ארבע פעמים ביממה, וביחד זה |half| חצי שעה. אבל התמונות שלנו צריכות |need| יותר משעתיים.', 1.4],
     ['a3', 'Near the pole it is different. Almost |every| every trip passes there. One station in the far north gives us |ninety| ninety-seven minutes a day. With a second one, near the south pole, we have a hundred and |seventy| seventy-two. That is |enough| enough for all the pictures.',
@@ -236,7 +236,7 @@ FILM({
         var U = lin([['a1.circle-0.9', 6], ['a1.ends-0.2', 50.5], ['a2-0.4', 60]]), e = S.scale(S.ll(HOME[0] + 24.65 * U / 360, HOME[1]), 0.94), r = F.io('a1.circle+0.6', 'a1.ends-0.4', 0.7);
         world(U, { w: 27, places: [HOME.concat([C.mint])], cam: { yaw: HOME[0] - 24, pitch: 30, dist: 1.75, at: e, shift: [-0.17, 0.02] }, sun: [-10, 20], amb: 0.5, dot: 6, marks: [['home', HOME], ['edge', [HOME[0] + ARC / Math.cos(HOME[1] * D), HOME[1] + 1.8]]] });
         F.shade('r', 0.5); var a = world.at.home, b = world.at.edge; if (a && b) { alpha(r, function () { X.strokeStyle = '#ffffff'; X.lineWidth = 5; X.beginPath(); X.moveTo(a[0], a[1]); X.lineTo(b[0], b[1]); X.stroke(); }); F.text('התחנה', a[0] - 22, a[1] + 60, { s: 42, w: 700, al: F.io('a1.circle-0.2', null, 0.6), sh: true }); }
-        F.num('a1.circle+1.2', 'a1.ends-1.9', '1,600', 'ק"מ לכל כיוון', { y: 480, s: 170, us: 66, c: C.mint }); F.say('a1.ends-1.6', 999, ['יצא מהעיגול?', 'הקשר נגמר'], { y: 450, s: 88, cs: [null, C.coral] });
+        F.num('a1.circle+1.2', 'a1.ends-1.9', '1,900', 'ק"מ לכל כיוון', { y: 480, s: 170, us: 66, c: C.mint }); F.say('a1.ends-1.6', 999, ['יצא מהעיגול?', 'הקשר נגמר'], { y: 450, s: 88, cs: [null, C.coral] });
       } },
       { a: 'a2-0.4', fi: 0.9, b: 'a3-0.4', draw: function () {
         var U = DAY * F.clamp(F.lin('a2.turns-1.4', 'a2.four+1.4')) + 6 * (F.t - F.at('a2-0.4')) * (1 - F.clamp(F.lin('a2.turns-1.4', 'a2.turns'))), end = F.io('a2.half-0.8', null, 0.7), pt = F.io('a2.turns-1.2', null, 0.8);
