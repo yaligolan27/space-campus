@@ -1422,8 +1422,9 @@ html.gl-dark,html.gl-dark .theme-dark,html.gl-dark figure.sim{
   --text:#F2F5FF;--ink-2:#D5DBF5;--muted:#A1ABD6;--you:#FFC233;--star:#FFC233;--star-hot:#FFD978;--accent:#9DB6FF;
 }
 html.gl-light{color-scheme:light}
+/* No colour of the engine is pure white here: `night` in EMBED_JS would take every white word on a photograph for that colour, and write it in the dark one it has at night. */
 html.gl-light,html.gl-light .theme-dark,html.gl-light figure.sim{
-  --bg:#EBF0FA;--bg2:#EBF0FA;--panel:#FFFFFF;--panel-3:#E0E6F3;--line:#B9C4DE;--sky-sunk:#EBF0FA;--sky:#EBF0FA;--sheet:#FFFFFF;
+  --bg:#EBF0FA;--bg2:#EBF0FA;--panel:#FDFEFF;--panel-3:#E0E6F3;--line:#B9C4DE;--sky-sunk:#EBF0FA;--sky:#EBF0FA;--sheet:#FFFFFF;
   --hair:rgba(20,27,61,.11);--hair-2:rgba(20,27,61,.2);--lip:rgba(255,255,255,.8);--shadow:rgba(40,44,70,.22);
   --text:#141B3D;--ink-2:#353E63;--muted:#59628A;
   --star:#B97A00;--star-hot:#6E4B00;--star-deep:#C88A00;--on-star:#FFFFFF;--flare:#A9371B;--ice:#1F4BD0;
@@ -1804,7 +1805,10 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
   if (mode('fill')) { document.documentElement.classList.add('fill'); fig.classList.add('fill'); }
   if (mode('full')) document.documentElement.classList.add('full');
   fig.setAttribute('data-sim', id);
-  if (gl && window.Sat3) window.Sat3.photos('../../assets/entry/globe/');      /* the drawings of the glossary that use photographs of the ground */
+  if (gl) {      /* the small drawings of the glossary: photographs of the ground, and the Earth is a photograph as on the stage */
+    if (window.Sat3) window.Sat3.photos('../../assets/entry/globe/');
+    window.Campus.photos('../../assets/entry/globe/');
+  }
   var api = window.Campus.embed(fig), last = 0;
   /* the simulation is built when it comes near the screen; until then the frame keeps the height the campus page gave it */
   function size() { if (!fig.querySelector('.sim-stage, .sim-missing')) return; var h = Math.ceil(fig.getBoundingClientRect().height); if (h && h !== last) { last = h; post({ apolloSim: id, h: h }); } }
