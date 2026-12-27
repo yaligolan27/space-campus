@@ -98,14 +98,14 @@
      4. Turning like a roast.
      ===================================================================================== */
   Campus.sim('t4-roll', function (host, api) {
-    var C = api.colors, cv = L.canvas(api, 0.6), N = 36, T = [], ang = 0, clock = 0, k, memo = {};
+    var C = api.colors, cv = L.canvas(api, 0.6), N = 36, T = [], ang = 0, clock = 0, fast = 0, k, memo = {};
     var per = api.slider({ label: 'סיבובים בשעה', min: 0, max: 6, step: 0.5, value: 0, digits: 1, unit: '', onInput: function () { go(); } });
     var say = L.say(api), view = L.view(api, cv, { yaw: 40, pitch: 10, dist: 9.2, fov: 34, at: [0, 0, 0] });
     api.note('דופן דקה של חללית גלילית, 6 קילוגרם לכל מטר רבוע, עם ציפוי של 0.4 ו-0.6. השמש מהצד, ואין לידה כוכב לכת. הזמן מואץ פי 600.');
     api.button('מההתחלה', function () { go(1); }); api.onState(function (s) { if (s.n != null) per.set(s.n); go(1); });
-    function step(dt) { ang = (ang + per.value * 360 / 3600 * dt) % 360; for (var i = 0; i < N; i++) { var a = (i * 360 / N + ang) * D, sun = Math.max(0, Math.cos(a)) * 0.4 * H.SUN, tk = T[i] + 273.15, l = T[(i + N - 1) % N], r = T[(i + 1) % N]; T[i] += (sun + 14 - 0.6 * H.SB * tk * tk * tk * tk + 0.9 * (l + r - 2 * T[i])) * dt / (6 * 900); } clock += dt; }
+    function step(dt) { ang = (ang + per.value * 360 / 3600 * dt) % 360; fast = 0; for (var i = 0; i < N; i++) { var a = (i * 360 / N + ang) * D, sun = Math.max(0, Math.cos(a)) * 0.4 * H.SUN, tk = T[i] + 273.15, l = T[(i + N - 1) % N], r = T[(i + 1) % N]; var q = (sun + 14 - 0.6 * H.SB * tk * tk * tk * tk + 0.9 * (l + r - 2 * T[i])) / (6 * 900); T[i] += q * dt; fast = Math.max(fast, Math.abs(q)); } clock += dt; }
     function go(reset) { if (reset || !T.length) { T = []; for (k = 0; k < N; k++) T.push(20); ang = 0; } clock = 0; if (L.STILL) for (k = 0; k < 2400; k++) step(15); }
-    go(1); L.alive(api, function (dt) { var s = Math.min(0.1, dt) * 600, m = Math.ceil(s / 12); for (var j = 0; j < m; j++) step(s / m); });
+    go(1); L.alive(api, function (dt) { var s = Math.min(0.1, dt) * 600, m = Math.ceil(s / 12); for (var j = 0; j < m; j++) step(s / m); if (!m) step(0); return per.value > 0 || fast > 2e-5; });      /* one that does not turn comes to rest */
     api.onDraw(function () {
       var ctx = cv.ctx, G = L.split(cv, 0.58, 0.58), A = G[0], R = G[1], sm = L.small(cv), cam = view(A), it = [], lo = Math.min.apply(null, T), hi = Math.max.apply(null, T), i, cx, cy;
       ctx.clearRect(0, 0, cv.w, cv.h); S.stars(ctx, cam, { a: 0.6 });

@@ -141,11 +141,11 @@
      5. Newton's cannon: a fall that misses the Earth. Drawn to scale, no air.
      ===================================================================================== */
   Campus.sim('t2-newton-cannon', function (host, api) {
-    var C = api.colors, F = api.fonts, cv = api.canvas(0.8), t = 0, shot = null, marks = [], marked = false, DT = 2;
+    var C = api.colors, F = api.fonts, cv = api.canvas(0.8), t = 0, shot = null, marks = [], marked = false, DT = 2, WAIT = 1.3;
     var R_FAR = R0 * (V_MAX * V_MAX / (VC * VC)) / (2 - V_MAX * V_MAX / (VC * VC));   // farthest point of the fastest shot
     function speed() { return Math.abs(sl.value - VC) < 0.025 ? VC : sl.value; }
     /* with less motion the ball stands where it lands, or a third of the way round, and the way to there is drawn */
-    function begin() { return window.Lab.STILL ? shot.dur * (shot.hit ? 1 : 0.32) : 0; }
+    function begin() { return !window.Lab.STILL ? 0 : shot.hit ? shot.dur + WAIT : shot.dur * 0.32; }
     /* integrate the flight with a fixed step (RK4) until it hits the ground or closes one lap */
     function fire() {
       var v = speed(), x = 0, y = R0, vx = v, vy = 0, tt = 0, P = [[0, R0]], ang = 0, prev = 0, a, da, r, hit = null, p, rp, f;
@@ -224,7 +224,7 @@
           marked = true;
           if (!marks.some(function (m) { return Math.abs(m - shot.hit.ang) < 0.01; })) { marks.push(shot.hit.ang); if (marks.length > 10) marks.shift(); }
         }
-        if (t > shot.dur + 1.3) { t = 0; marked = false; }
+        if (t > shot.dur + WAIT) { t = 0; marked = false; }
       }
       draw();
     });

@@ -245,7 +245,7 @@
     api.keeps(function () { return { p: p, seen: seen, run: run, old: old }; }, function (v) { p = v.p; seen = v.seen; run = v.run; old = v.old; heat = p > 0 && p < 1 ? 1 : 0; });
     /* the fire moves as long as it burns; without fire nothing is drawn again */
     api.loop(function (dt) {
-      var fire = (run || p > 0 && p < 1); if (!fire && heat < 0.01 || H.STILL) return; acc += Math.min(dt, 0.05); if (acc < 0.03) return;
+      var fire = (run || p > 0 && p < 1); if (!fire && heat < 0.01 || H.STILL) return; acc += Math.min(dt, 0.05); if (dt && acc < 0.03) return;
       t += acc; if (run) { p += acc * SLOW / SHAPE[key].web / 5; if (p >= 1) { p = 1; run = false; } seen = Math.max(seen, p); }
       heat += ((fire && p < 1 ? 1 : 0) - heat) * Math.min(1, acc * (p < 1 ? 9 : 4)); if (heat < 0.01 && !run) heat = 0; acc = 0; api.redraw();
     });

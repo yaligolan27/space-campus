@@ -162,10 +162,10 @@
           tg[i] = [K.clamp(Math.round(r), 5, SCAN_RANGE - 4), (Math.round(az) + 360) % 360]; lit[i] = 99; } };
     }), { hint: 'גררו מטרה' });
     api.loop(function (dt) {
+      if (omni.value) { lit = [0, 0, 0]; return; }                 // no beam goes round, and every ring stands
       var step = 360 * dt / SCAN_PERIOD;
       tg.forEach(function (t, i) {
         lit[i] += dt;
-        if (omni.value) { lit[i] = 0; return; }
         var d = ((t[1] - ang) % 360 + 360) % 360;            // how far ahead of the beam's centre the target is
         if (d <= step + bw.value / 2 || d >= 360 - bw.value / 2) lit[i] = 0;   // the beam swept over it during this frame
       });

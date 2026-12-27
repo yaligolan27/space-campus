@@ -84,7 +84,7 @@ figure.sim figcaption{color:var(--muted);font-size:14px;margin-top:8px;line-heig
 .ctl input[type=range]:focus-visible{outline:none}
 .ctl input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--star-hot)}
 .ctl input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px var(--star-hot)}
-.ctl-name{flex:0 0 auto;max-width:46%}
+.ctl-name{flex:0 0 auto;max-width:46%;text-wrap:balance}      /* a name in two lines: not one letter alone in the second (n) */
 .ctl-val{min-width:96px;color:var(--you);font-family:var(--f-gauge);font-size:19px;font-variant-numeric:tabular-nums;font-weight:500;text-align:right;unicode-bidi:isolate}
 .ctl-val::after{content:attr(data-w);display:block;height:0;overflow:hidden;visibility:hidden;white-space:pre}      /* the numbers of the whole slider, unseen: the place is as wide as the widest of them */
 /* every bold value and coloured name in a readout is its own bidi island, so numbers, units and Latin symbols never reorder the Hebrew sentence */
@@ -100,6 +100,7 @@ figure.sim figcaption{color:var(--muted);font-size:14px;margin-top:8px;line-heig
   .ctl input[type=range]::-moz-range-thumb{background:Highlight;border-color:Canvas;outline:2px solid ButtonText}
   .sim-btn{border:1px solid ButtonText}
   .sim-btn[aria-pressed="true"]{forced-color-adjust:none;background:Highlight;color:HighlightText}
+  .dk-all::before,.dk-none .dk-play::before,html.full .dk-play{border:1px solid ButtonText}      /* in the campus: the two buttons beside a drawing that also say what they do */
 }
 .sim-readout{flex:1 1 100%;font-size:15px;color:var(--text);min-height:1.6em}
 .sim-readout b{color:var(--you)}

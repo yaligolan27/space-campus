@@ -127,7 +127,7 @@
       set: function (x) { var G = geo(), q = G.half[x > G.w / 2 ? 1 : 0]; when.set(Math.round(K.clamp((x - q.x) / q.w, 0, 1) * YR)); } }], { hint: 'גררו את התאריך' });
     V.onPhotos(function () { api.redraw(); });
     L.alive(api, function (dt) {
-      if (L.STILL) return false; t += dt; lap = (lap + dt / 2.6) % 1; if (hand.held) return; if (wait > 0) { wait -= dt; stay = false; return; } if (stay) return;
+      if (!dt) return; t += dt; lap = (lap + dt / 2.6) % 1; if (hand.held) return; if (wait > 0) { wait -= dt; stay = false; return; } if (stay) return;
       if (day >= YR) day = 0; else { day = Math.min(YR, day + dt * YR / 26); if (day >= YR) wait = 3; } when.roll(Math.round(day));
     });
 

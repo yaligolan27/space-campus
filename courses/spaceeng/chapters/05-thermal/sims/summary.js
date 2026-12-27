@@ -9,7 +9,7 @@
     return { hot: hot, cold: cold, kg: 3.6 * o.a + (o.lv ? 4.5 * o.a : 0) + 0.02 * o.h, W: H.COLD + o.h };
   };
   Campus.sim('sum-card', function (host, api) {
-    var C = api.colors, cv = L.canvas(api, 0.62), t = 0, lv = false;
+    var C = api.colors, cv = L.canvas(api, 0.62), lv = false;
     var q = api.slider({ label: 'חום ביום החם', min: 150, max: 300, step: 5, value: 200, digits: 0, unit: 'ואט' });
     var a = api.slider({ label: 'שטח המקרן', min: 0.3, max: 1.4, step: 0.05, value: 0.6, digits: 2, unit: 'מ"ר' });
     var h = api.slider({ label: 'מחממים ביום הקר', min: 0, max: 100, step: 5, value: 40, digits: 0, unit: 'ואט' });
@@ -17,7 +17,6 @@
     var say = L.say(api);
     api.note('היום הקר הוא מצב בטוח: 125 ואט חום ועוד המחממים. המסה היא הערכה: 3.6 קילוגרם לכל מטר רבוע של מקרן, ועוד 4.5 לתריסים.');
     api.onState(function (s) { if (s.q) q.set(s.q); if (s.a) a.set(s.a); if (s.h != null) h.set(s.h); if (s.lv != null) { lv = !!s.lv; g.set(lv); } });
-    L.alive(api, function (dt) { t += dt; });
     api.onDraw(function () {
       var ctx = cv.ctx, G = L.split(cv, 0.4, 0.42), A = G[0], R = G[1], sm = L.small(cv), c = H.card({ q: q.value, a: a.value, h: h.value, lv: lv }), y0 = sm ? 0 : 0, two = [[c.hot, 'היום החם'], [c.cold, 'היום הקר']], k;
       ctx.clearRect(0, 0, cv.w, cv.h);

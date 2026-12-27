@@ -94,7 +94,7 @@
     api.note('גלגל אחד של ארבעה ק"ג, על הציר שיורד אל הקרקע. בתמונה הוא מסתובב לאט פי מאות מבמציאות, כדי שאפשר יהיה לראות. הגוף מסתובב בקצב אמיתי.');
     api.onState(function (s) { if (s.w != null) w.set(s.w); if (s.z) body = 0; if (s.a != null) body = s.a; });
     function rate() { return -SAT.wheelI * w.value * 6 / SAT.I; }     /* degrees a second */
-    L.alive(api, function (dt) { body = (body + rate() * dt * 3) % 360; wh = (wh + w.value / 6000 * 420 * dt) % 360; });
+    L.alive(api, function (dt) { if (!w.value) return false; body = (body + rate() * dt * 3) % 360; wh = (wh + w.value / 6000 * 420 * dt) % 360; });
     api.onDraw(function () {
       var ctx = cv.ctx, G = L.split(cv, 0.62, 0.66), A = G[0], R = G[1], cam = view(A), r = rate(), hW = SAT.wheelI * w.value * 2 * Math.PI / 60, q = S.turn([0, 0, 1], body);
       ctx.clearRect(0, 0, cv.w, cv.h); S.stars(ctx, cam, { a: 0.6 });

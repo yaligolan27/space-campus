@@ -127,7 +127,7 @@
     S.onPhotos(function () { api.redraw(); });
     function kk() { return Math.min(cv.w, cv.h) * 0.40 / 1.4; }
     var hand = api.grab(cv, [{ r: 22, off: function () { return !!cut; }, at: function () { var k = kk(); return [cv.w / 2 + r.value * Math.cos(th) * k, cv.h / 2 - r.value * Math.sin(th) * k]; },
-      set: function (x, y) { r.set(Math.max(0.6, Math.min(1.4, Math.round(Math.hypot(x - cv.w / 2, y - cv.h / 2) / kk() * 20) / 20))); } }], { hint: 'גררו את האבן פנימה או החוצה' });
+      set: function (x, y) { th = Math.atan2(cv.h / 2 - y, x - cv.w / 2); r.set(Math.max(0.6, Math.min(1.4, Math.round(Math.hypot(x - cv.w / 2, y - cv.h / 2) / kk() * 20) / 20))); } }], { hint: 'גררו את האבן פנימה או החוצה' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, xc = w / 2, yc = h / 2, k = kk(), z = K.clamp(0.36 * k, 26, 46), A = v.value * v.value / r.value, sx, sy, m = k / 78;
       ctx.clearRect(0, 0, w, h); ctx.fillStyle = '#0d2a33'; ctx.fillRect(0, 0, w, h); ctx.imageSmoothingQuality = 'high'; R.pic(ctx, 'lake-ice', R.cover({ x: 0, y: 0, w: w, h: h }, 1240 / 940), api); ctx.fillStyle = 'rgba(4,14,20,0.16)'; ctx.fillRect(0, 0, w, h);
@@ -158,7 +158,7 @@
       L.pill(ctx, 'הילוך איטי', w - 12, 18, C.text, { align: 'right' });
     }
     api.onDraw(draw);
-    api.loop(function (dt) { dt = Math.min(dt, 0.05) * SLOW; if (cut) tc += dt; else th += v.value / r.value * dt; draw(); });
+    api.loop(function (dt) { dt = Math.min(dt, 0.05) * SLOW; if (cut) tc += dt; else if (!hand.held) th += v.value / r.value * dt; draw(); });      /* the stone waits in the hand that holds it */
   });
 
   /* =====================================================================================
@@ -166,8 +166,9 @@
      so that the angle on the page is the true one. Units: 100 m and 100 s; 25 N on 500 kg give 0.05 m/s^2, so at 90 degrees and 5 m/s the circle is 500 m.
      ===================================================================================== */
   Campus.sim('t2-force-angle', function (host, api) {
-    var C = api.colors, F = api.fonts, cv = L.canvas(api, K.narrow() ? 0.92 : 0.6), V0 = 5, A0 = 5, st, trail, hold, big = 1, FAR = 40, size = 0;
-    function reset() { st = { x: 5, y: 0, s: V0, phi: Math.PI / 2 }; trail = [[5, 0]]; hold = 0; big = 1; if (L.STILL) for (var i = 0; i < 45; i++) go(1 / 30); }      /* with less motion: after a part of the way */
+    var C = api.colors, F = api.fonts, cv = L.canvas(api, K.narrow() ? 0.92 : 0.6), V0 = 5, A0 = 5, st, trail, hold, big = 1, FAR = 40, size = 0, was;
+    function reset() { if (!hand || !hand.held) begin(); }      /* while the hand turns the arrow the spacecraft waits where it is: only so the arrow stays in the hand */
+    function begin() { st = { x: 5, y: 0, s: V0, phi: Math.PI / 2 }; trail = [[5, 0]]; hold = 0; big = 1; if (L.STILL) for (var i = 0; i < 45; i++) go(1 / 30); }      /* with less motion: after a part of the way */
     var ang = api.slider({ label: 'זווית הכוח', min: 60, max: 120, step: 1, value: 90, unit: '°', digits: 0, onInput: reset });
     api.button('התחילו מחדש', reset);
     var say = L.say(api);
@@ -180,7 +181,7 @@
     function at(p) { return [p.x + st.x * p.k, p.y - st.y * p.k]; }
     var FL = 58, hand = api.grab(cv, [{ color: C.e, r: 22, at: function () { var p = page(), a = at(p), d = dir(), l = p.q * 0.75 + FL; return [a[0] + Math.cos(d) * l, a[1] - Math.sin(d) * l]; }, set: function (x, y) {
       var a = at(page()), d = Math.round((((Math.atan2(a[1] - y, x - a[0]) - st.phi) * 180 / Math.PI) % 360 + 540) % 360 - 180), v = K.clamp(d, 60, 120); if (v !== ang.value) ang.set(v);
-    } }], { hint: 'גררו את החץ F כדי לשנות את הזווית' });
+    }, off: function () { return hold > 0; }, start: function () { was = ang.value; }, end: function () { if (ang.value !== was) begin(); } }], { hint: 'גררו את החץ F כדי לשנות את הזווית' });
     reset();
     function step(dt) {
       var th = ang.value * Math.PI / 180, n = 8, i, h = dt / n, dphi;
@@ -222,7 +223,7 @@
     api.loop(function (dt) {
       dt = Math.min(dt, 0.05);
       if (hold > 0) { hold -= dt; if (hold <= 0) reset(); }
-      else go(dt);
+      else if (dt && !hand.held) go(dt);
       draw();
     });
     function go(dt) {

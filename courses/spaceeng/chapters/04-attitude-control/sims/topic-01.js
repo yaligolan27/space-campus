@@ -182,7 +182,7 @@
      ===================================================================================== */
   Campus.sim('t1-orbit', function (host, api) {
     var C = api.colors, cv = L.canvas(api, 0.62), mode = 'both', B = 22.5, T = 98.6, held = false, told = false, SUN = S.unit([-Math.cos(B * D), Math.sin(B * D), 0]);
-    var mc = api.choice({ label: 'מה מסתובב', options: [{ value: 'none', label: 'שום דבר' }, { value: 'body', label: 'רק הגוף' }, { value: 'both', label: 'הגוף והכנפיים' }], value: mode, onChange: function (v) { mode = v; if (told) return; held = L.STILL; if (held) m.set(25); else m.roll(0); } });      /* a hand that chooses starts the orbit again; without motion: a quarter of it has passed */
+    var mc = api.choice({ label: 'מה מסתובב', options: [{ value: 'none', label: 'שום דבר' }, { value: 'body', label: 'רק הגוף' }, { value: 'both', label: 'הגוף והכנפיים' }], value: mode, onChange: function (v) { mode = v; if (told) return; m.roll(L.STILL ? 25 : 0); held = false; } });      /* a hand that chooses starts the orbit again; where motion is turned off a quarter of it has passed */
     var m = api.slider({ label: 'דקות מתחילת ההקפה', min: 0, max: 98, step: 0.5, value: 86, digits: 0, unit: 'דקות', onInput: function () { held = true; } });
     var say = L.say(api), view = L.view(api, cv, { yaw: 112, pitch: 25, dist: 13.9, fov: 35, at: [0, 0, 0] });
     api.note('השמש משמאל. הלוויין והמרחק ממנו מוגזמים מאוד: באמת הוא טס 700 ק"מ מעל כדור שרדיוסו 6,371 ק"מ.');

@@ -12,6 +12,8 @@
   var M_STONE = 0.2;              // kg, the stone on the string (illustrative)
   var PUSH_V0 = 5, PUSH_A = 5;    // m/s and m/s^2, start speed and acceleration in the force-angle demo (illustrative)
 
+  /* true while nothing moves by itself: the device asks for less motion, and the drawing was not started */
+  function still() { return !!(Campus.still && Campus.still()); }
   /* ---- drawing helpers ---- */
   function arrow(ctx, x1, y1, x2, y2, color, w, dash) {
     var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy);
@@ -95,7 +97,7 @@
     api.onState(function (s) { if (s.v != null) v.set(s.v); if (s.r != null) r.set(s.r); if (s.cut === true) doCut(); if (s.cut === false) cut = null; });
     function kk() { return Math.min(cv.w, cv.h) * 0.42 / 1.4; }
     var hand = api.grab(cv, [{ r: 20, off: function () { return !!cut; }, at: function () { var k = kk(); return [cv.w / 2 + r.value * Math.cos(th) * k, cv.h / 2 - r.value * Math.sin(th) * k]; },
-      set: function (x, y) { r.set(Math.max(0.6, Math.min(1.4, Math.round(Math.hypot(x - cv.w / 2, y - cv.h / 2) / kk() * 20) / 20))); } }], { hint: 'גררו את האבן פנימה או החוצה' });
+      set: function (x, y) { th = Math.atan2(cv.h / 2 - y, x - cv.w / 2); r.set(Math.max(0.6, Math.min(1.4, Math.round(Math.hypot(x - cv.w / 2, y - cv.h / 2) / kk() * 20) / 20))); } }], { hint: 'גררו את האבן פנימה או החוצה' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, xc = w / 2, yc = h / 2, k = Math.min(w, h) * 0.42 / 1.4, a = v.value * v.value / r.value, x, y, ux, uy;
       ctx.clearRect(0, 0, w, h);
@@ -124,28 +126,30 @@
       }
     }
     api.onDraw(draw);
-    api.loop(function (dt) { dt = Math.min(dt, 0.05); if (cut) tc += dt; else th += v.value / r.value * dt; draw(); });
+    api.loop(function (dt) { dt = Math.min(dt, 0.05); if (cut) tc += dt; else if (!hand.held) th += v.value / r.value * dt; draw(); });      // the stone waits in the hand that holds it
   });
 
   /* =====================================================================================
      2. The angle between force and velocity: 90 degrees turns, anything else also changes the speed.
      ===================================================================================== */
   Campus.sim('t4-force-angle', function (host, api) {
-    var C = api.colors, F = api.fonts, cv = api.canvas(0.62), st, trail, hold;
-    function reset() { st = { x: 5, y: 0, s: PUSH_V0, phi: Math.PI / 2 }; trail = []; hold = 0; }
+    var C = api.colors, F = api.fonts, cv = api.canvas(0.62), st, trail, hold, was;
+    function reset() { if (!hand || !hand.held) begin(); }                  // while the hand turns the arrow the body waits where it is: only so the arrow stays in the hand
+    function begin() { st = { x: 5, y: 0, s: PUSH_V0, phi: Math.PI / 2 }; trail = []; hold = 0; if (still()) for (var i = 0; i < 50; i++) step(0.05); }      // a picture that stands: after two and a half seconds
     var ang = api.slider({ label: 'זווית הכוח', min: 75, max: 105, step: 1, value: 90, unit: '°', digits: 0, onInput: reset });
     api.button('התחילו מחדש', reset);
     var out = api.readout();
     api.note('כוח בגודל קבוע, שהזווית בינו לבין המהירות נשמרת כל הזמן. המעגל המקווקו הוא המסלול בזווית של 90°. המספרים להמחשה בלבד.');
     api.onState(function (s) { if (s.ang != null) ang.set(s.ang); });
+    function scale() { return Math.min(cv.w, cv.h) / 28; }                 // px in a metre: the circle is a third of the lower side
     function fTip() {
-      var k = Math.min(cv.w / 46, cv.h / 28), bx = cv.w / 2 + st.x * k, by = cv.h / 2 - st.y * k, th = ang.value * Math.PI / 180, ux = Math.cos(st.phi), uy = Math.sin(st.phi);
+      var k = scale(), bx = cv.w / 2 + st.x * k, by = cv.h / 2 - st.y * k, th = ang.value * Math.PI / 180, ux = Math.cos(st.phi), uy = Math.sin(st.phi);
       return [bx + (-uy * Math.sin(th) + ux * Math.cos(th)) * 62, by - (ux * Math.sin(th) + uy * Math.cos(th)) * 62, bx, by];
     }
     var hand = api.grab(cv, [{ color: C.e, at: function () { return fTip(); }, set: function (x, y) {
       var p = fTip(), a = Math.atan2(p[3] - y, x - p[2]) - st.phi, d = Math.round(((a * 180 / Math.PI) % 360 + 540) % 360 - 180);
       if (Math.abs(d - ang.value) > 0) ang.set(Math.max(75, Math.min(105, d)));
-    } }], { hint: 'גררו את החץ F כדי לשנות את הזווית' });
+    }, start: function () { was = ang.value; }, end: function () { if (ang.value !== was) begin(); } }], { hint: 'גררו את החץ F כדי לשנות את הזווית' });
     reset();
     function step(dt) {
       var th = ang.value * Math.PI / 180, n = 8, i, h = dt / n, dphi;
@@ -157,7 +161,7 @@
       trail.push([st.x, st.y]); if (trail.length > 520) trail.shift();
     }
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, k = Math.min(w / 46, h / 28), xc = w / 2, yc = h / 2, i, th = ang.value * Math.PI / 180;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, k = scale(), xc = w / 2, yc = h / 2, i, th = ang.value * Math.PI / 180;
       ctx.clearRect(0, 0, w, h);
       ring(ctx, xc, yc, 5 * k, C.line, 1.5, [4, 5]);
       ctx.save(); ctx.strokeStyle = C.you + '99'; ctx.lineWidth = 2; ctx.beginPath();
@@ -181,7 +185,7 @@
     api.loop(function (dt) {
       dt = Math.min(dt, 0.05);
       if (hold > 0) { hold -= dt; if (hold <= 0) reset(); }
-      else { step(dt); if (st.s <= 0.45 || Math.abs(st.x) > 24 || Math.abs(st.y) > 15) hold = 0.9; }
+      else if (!hand.held) { step(dt); if (st.s <= 0.45 || Math.abs(st.x) * scale() > cv.w / 2 - 12 || Math.abs(st.y) * scale() > cv.h / 2 - 12) hold = 0.9; }                 // it stops, or comes to the edge of the picture
       draw();
     });
   });
@@ -209,7 +213,7 @@
   Campus.sim('t4-balance', function (host, api) {
     var C = api.colors, F = api.fonts, cv = api.canvas(0.62), t = 0, path = null, G_HERE = MU / (R0 * R0) * 1000;
     function speed() { return Math.abs(sl.value - VC) < 0.025 ? VC : sl.value; }
-    function shoot() { path = fly(speed(), 1.3); t = 0; }
+    function shoot() { path = fly(speed(), 1.3); t = still() ? 2.9 : 0; }                 // a picture that stands: on its way, with the way behind it
     var sl = api.slider({ label: 'מהירות הלוויין', min: 7.2, max: 8.2, step: 0.01, value: 7.4, unit: 'ק"מ/ש\'', digits: 2, onInput: shoot });
     api.button('מהירות מעגלית', function () { sl.set(7.66); });
     var out = api.readout();
@@ -256,8 +260,9 @@
      ===================================================================================== */
   Campus.sim('t4-two-sats', function (host, api) {
     var C = api.colors, F = api.fonts, cv = api.canvas(0.8), aI = 0, aS = 0, TS = period(R0) / 6, sc = altScale(200, H_GPS, [H_ISS, H_GPS]);
-    var sl = api.slider({ label: 'גובה הלוויין', min: 0, max: 1, value: sc.s(3000), unit: 'ק"מ', format: function (v) { return fmt(sc.h(v)); } });
-    api.button('אפס הקפות', function () { aI = 0; aS = 0; });
+    var sl = api.slider({ label: 'גובה הלוויין', min: 0, max: 1, value: sc.s(3000), unit: 'ק"מ', format: function (v) { return fmt(sc.h(v)); }, onInput: lap });
+    api.button('אפסו את ההקפות', function () { aI = 0; aS = 0; lap(); });
+    function lap() { if (still()) { aI = 2 * Math.PI; aS = aI * Math.pow(R0 / (R_E + sc.h(sl.value)), 1.5); } }                 // a picture that stands: the moment the station closes a lap
     var out = api.readout();
     api.note('קנה המידה אמיתי, והתצוגה מתרחקת ככל שהלוויין עולה. הזמן מואץ: הקפה של תחנת החלל, 92.8 דקות, נמשכת כאן 6 שניות.');
     api.onState(function (s) { if (s.h != null) sl.set(sc.s(s.h)); });
@@ -284,7 +289,7 @@
       out.set('<span class="c-you">הלוויין</span> בגובה <b>' + fmt(alt) + ' ק"מ</b>: מהירות <b>' + vS.toFixed(2) + ' ק"מ/ש\'</b>, הקפה ב-<b>' + perText(period(r)) + '</b>. <span class="c-a">תחנת החלל</span> בגובה <b>420 ק"מ</b>: <b>' +
         vI.toFixed(2) + ' ק"מ/ש\'</b>, הקפה ב-<b>' + perText(period(R0)) + '</b>. ' + cmp);
     }
-    api.onDraw(draw);
+    lap(); api.onDraw(draw);
     api.loop(function (dt) {
       dt = Math.min(dt, 0.05); var r = R_E + sc.h(sl.value);
       aI += Math.sqrt(MU / (R0 * R0 * R0)) * TS * dt; aS += Math.sqrt(MU / (r * r * r)) * TS * dt; draw();
@@ -296,7 +301,13 @@
      ===================================================================================== */
   Campus.sim('t4-geo', function (host, api) {
     var C = api.colors, F = api.fonts, cv = api.canvas(0.8), aE = 0, aS = 0, days = 0, TS = DAY_SID / 16, sc = altScale(300, 45000, [H_ISS, H_GPS, H_GEO]);
-    function align() { aS = aE; days = 0; }
+    /* a picture that stands: from one line, a fifth of a turn of the Earth later */
+    function align() { if (still()) aE = 0; aS = aE; days = 0; if (still()) go(DAY_SID / 5); }
+    function go(s) {
+      var r = rOf(sc.h(sl.value)), wE = 2 * Math.PI / DAY_SID, wS = Math.sqrt(MU / (r * r * r));
+      if (Math.abs(period(r) - DAY_SID) < 90) wS = wE;   /* at r = 42,164 km the period is within a second of a sidereal day: keep the pair locked against drift */
+      aE += wE * s; aS += wS * s; days += s / DAY_SID;
+    }
     var sl = api.slider({ label: 'גובה הלוויין', min: 0, max: 1, value: sc.s(H_GPS), unit: 'ק"מ', format: function (v) { return fmt(sc.h(v)); }, onInput: align });
     api.button('תחנת החלל', function () { sl.set(sc.s(H_ISS)); });
     api.button('GPS', function () { sl.set(sc.s(H_GPS)); });
@@ -328,12 +339,8 @@
       else if (T < DAY_SID) out.set(base + 'כדור הארץ מסתובב לאט מזה, והלוויין מקדים את <span class="c-c">הנקודה שעל הקרקע</span>: <b>' + laps.toFixed(1) + ' הקפות</b> בכל סיבוב של כדור הארץ.');
       else out.set(base + 'כדור הארץ מסתובב מהר מזה, והלוויין מפגר אחרי <span class="c-c">הנקודה שעל הקרקע</span>: רק <b>' + laps.toFixed(2) + ' הקפות</b> בכל סיבוב של כדור הארץ.');
     }
-    api.onDraw(draw);
-    api.loop(function (dt) {
-      dt = Math.min(dt, 0.05); var r = rOf(sc.h(sl.value)), wE = 2 * Math.PI / DAY_SID, wS = Math.sqrt(MU / (r * r * r));
-      if (Math.abs(period(r) - DAY_SID) < 90) wS = wE;   /* at r = 42,164 km the period is within a second of a sidereal day: keep the pair locked against drift */
-      aE += wE * TS * dt; aS += wS * TS * dt; days += TS * dt / DAY_SID; draw();
-    });
+    align(); api.onDraw(draw);
+    api.loop(function (dt) { go(TS * Math.min(dt, 0.05)); draw(); });
   });
 
   /* =====================================================================================

@@ -166,7 +166,7 @@
   K.stepper = function (slider, rate, wrapAt, unit) {
     var acc = 0, u = unit || 1;
     return function (dt) {
-      acc += dt * rate; if (acc < 1) return;
+      acc += dt * rate; if (dt && acc < 1) return;
       var n = Math.floor(acc); acc -= n;
       var v = slider.value + n * u, lo = +slider.el.min, hi = wrapAt != null ? wrapAt : +slider.el.max;
       if (v > hi + 1e-9) v = lo;

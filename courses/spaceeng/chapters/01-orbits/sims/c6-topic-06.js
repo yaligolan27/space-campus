@@ -118,7 +118,7 @@
       var o = cam.at([0, 0, 0]), dx = s[0] - o[0], dy = s[1] - o[1], dl = Math.hypot(dx, dy) || 1, back = 20 + 24 * Math.abs(dx) / dl;      /* the name stands inside the loop, beside the satellite */
       K.text(ctx, 'אפוגיאה', s[0] - dx / dl * back, s[1] - dy / dl * back, C.b, K.SMALL, 'center', true);
       K.text(ctx, 'מישור קו המשווה', a.x + 10, a.y + a.h - 9, C.a, K.SMALL, 'left', true);      /* in the corner: the orbit sweeps over every other place */
-      K.text(ctx, 'אחרי ' + K.fmt(yr, 1) + ' שנים', a.x + 12, a.y + 16, C.text, K.LABEL, 'left', true);
+      K.text(ctx, yr === 1 ? 'אחרי שנה' : 'אחרי ' + K.fmt(yr, 1) + ' שנים', a.x + 12, a.y + 16, C.text, K.LABEL, 'left', true);
 
       /* the Earth from the apogee */
       var rb = Math.min(b.w - 20, b.h - 46) / 2, bx = b.x + b.w / 2, by = b.y + 24 + rb, eye = S.ll(lon, lat, FAR), up = Math.abs(lat) > 88 ? S.ll(lon, 0) : [0, 0, 1], fov = 2 * Math.asin(1 / FAR) / D * 1.0;

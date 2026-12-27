@@ -47,8 +47,8 @@
 
   /* The place of a drawing: how high it is for its width where the page gives it a high place, a low one, and a wide one. Lab.canvas knows more about low places, when it is there. */
   N.sheet = function (api, high, low, wide) { var a = !K.narrow() ? wide : window.innerHeight < window.innerWidth ? low : high; return L.canvas ? L.canvas(api, a) : api.canvas(a); };
-  /* About 30 pictures a second are enough for a fire, and half the work for a phone. */
-  N.beat = function (api, fn) { var acc = 0; api.loop(function (dt) { acc += Math.min(dt, 0.05); if (acc < 0.03) return; fn(acc); acc = 0; api.redraw(); }); };
+  /* About 30 pictures a second are enough for a fire, and half the work for a phone. fn returns false when nothing burns (as in Lab.alive). */
+  N.beat = function (api, fn) { var acc = 0; api.loop(function (dt) { acc += Math.min(dt, 0.05); if (dt && acc < 0.03) return; var d = acc; acc = 0; if (fn(d) !== false) api.redraw(); }); };
 
   /* ---- a round tank of glass on a small engine (campus/assets/ground/tank-engine.webp, rendered by tools/figures3d/tank.py) ---- */
   /* metres in the picture: its axis from the left edge, its size, the middle of the ball, its radius, the sine of the look from above, the exit; cut = the height without the engine */

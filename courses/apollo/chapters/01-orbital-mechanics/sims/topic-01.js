@@ -269,7 +269,7 @@
       ctx.save(); ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(ix, iy, L + 8, 0, 7); ctx.stroke(); ctx.restore();
       arrow(ctx, ix, iy, ia[0], ia[1], C.b, 3); arrow(ctx, ix, iy, ib[0], ib[1], C.b + 'aa', 3); arrow(ctx, ia[0], ia[1], ib[0], ib[1], C.d, 3.5);
       /* its name goes to the other side while the name of one of the two flies past */
-      var mx = (ia[0] + ib[0]) / 2, my = (ia[1] + ib[1]) / 2, side = [n1, n2].some(function (n) { return Math.abs(mx + 16 - n[0]) < 30 && Math.abs(my - 10 - n[1]) < 22; }) ? -1 : 1;
+      var mx = (ia[0] + ib[0]) / 2, my = (ia[1] + ib[1]) / 2, free = function (s) { return Math.min.apply(null, [n1, n2].map(function (n) { return Math.max(Math.abs(mx + 16 * s - n[0]) - 24, Math.abs(my - 10 * s - n[1]) - 20); })); }, side = free(1) >= Math.min(0, free(-1)) ? 1 : -1;
       text(ctx, 'Δv', mx + 16 * side, my - 10 * side, C.d, SYM);
       /* average acceleration over the window, drawn at the middle of the arc */
       var dv = 2 * V_ISS * Math.sin(th / 2), a = dv / (dt.value * 60) * 1000;        // m/s^2
@@ -280,7 +280,7 @@
       out.set('בתוך <b>' + dt.value.toFixed(1) + ' דקות</b> המהירות שינתה כיוון ב-<b>' + fmt(th * 180 / Math.PI) + '°</b>. גודל <span class="c-d">Δv</span>: <b>' + dv.toFixed(2) + ' ק"מ/ש</b>. התאוצה הממוצעת <span class="c-d">a = Δv/Δt</span>: <b>' + a.toFixed(2) + ' מ\'/ש²</b>, וכיוונה אל מרכז כדור הארץ.');
     }
     api.onDraw(draw);
-    api.loop(function (d) { if (run) { th0 += d * 0.25; draw(); } });
+    api.loop(function (d) { if (run && !hand.held) { th0 += d * 0.25; draw(); } });      // the point waits in the hand that holds it
   });
 
   /* =====================================================================================

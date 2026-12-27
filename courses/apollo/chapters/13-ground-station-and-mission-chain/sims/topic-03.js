@@ -38,7 +38,7 @@
     api.note('לוויין בגובה 786 ק"מ. כדור הארץ מצויר עומד במקום במשך החליפה. הזמן נמדד מאמצע החליפה. הקו המקווקו בגרף הקצב הוא מגבלת מהירות לדוגמה של מנוע אזימוט בצלחת גדולה, להמחשה.');
     api.onState(function (s) { if (s.peak != null) pk.set(s.peak); if (s.t != null) tm.set(s.t); if (s.run != null) tg.set(s.run); });
     var acc = 0;
-    api.loop(function (dt) { if (!run) return; acc += dt * 0.9; if (acc < 0.1) return; var n = Math.floor(acc / 0.1), P = passOf(pk.value), lim = P.tMax / 60, v = tm.value + n * 0.1; acc -= n * 0.1; if (v > lim) v = -lim; tm.set(Math.round(v * 10) / 10); });
+    api.loop(function (dt) { if (!run) return; acc += dt * 0.9; if (dt && acc < 0.1) return; var n = Math.floor(acc / 0.1), P = passOf(pk.value), lim = P.tMax / 60, v = tm.value + n * 0.1; acc -= n * 0.1; if (v > lim) v = -lim; tm.set(Math.round(v * 10) / 10); });
     function lay() {
       var w = cv.w, h = cv.h, nar = w < 520;
       /* narrow: the two numbers and the dish stand in the free corners of the round sky, so the charts keep their height */

@@ -171,7 +171,7 @@
       var part = PART[pk], lm = M.mirrorLat(a) * D2R, lost = M.mirrorAlt(a, L) < ATM_KM, latS = Math.acos(Math.sqrt(Math.min(1, (1 + ATM_KM / RE_KM) / L)));
       dt = Math.min(dt, 0.05);
       if (gone) { gone -= dt; if (gone <= 0) reset(); draw(); return; }
-      ph += dt * 2 * Math.PI / 3.2; gy += dt * 2 * Math.PI / 0.24; lon += part.drift * dt * 2 * Math.PI / 45;
+      ph += dt * 2 * Math.PI / 3.2; gy += dt * 2 * Math.PI / 0.24; if (!hand.held) lon += part.drift * dt * 2 * Math.PI / 45;      // the field line does not drift out of the hand that holds a point of it
       var la = lost ? latS * Math.min(1, ph / (Math.PI / 2)) : lm * Math.sin(ph);
       if (lost && ph >= Math.PI / 2) gone = 1.2;
       /* field direction at (la, lon): radial -2 sin(la), northward cos(la) */
@@ -341,16 +341,16 @@
      ===================================================================================== */
   Campus.sim('t5-seu', function (host, api) {
     var C = api.colors, cv = api.canvas(K.narrow() ? 0.95 : 0.6), WORDS = 24, BITS = 16, rate = 1, edac = false, every = 2;
-    var err, bad, flash, hits, fixed, lost, clock, streaks;
+    var err, bad, flash, hits, fixed, lost, clock, streaks, seed = 1 + Math.floor(Math.random() * 1e9);
     function clear() { err = []; bad = []; flash = []; for (var k = 0; k < WORDS; k++) { err.push(new Array(BITS).fill(0)); bad.push(0); flash.push(0); } hits = 0; fixed = 0; lost = 0; clock = 0; streaks = []; }
     clear();
-    var sr = api.slider({ label: 'קצב הפגיעות', min: 0.1, max: 20, step: 0.1, value: 1, log: true, unit: 'בשנייה', digits: 1, onInput: function (x) { rate = x; } });
-    var te = api.toggle({ label: 'תיקון שגיאות', value: false, onChange: function (x) { edac = x; } });
-    var ss = api.slider({ label: 'מרווח בין סריקות', min: 0.5, max: 10, step: 0.5, value: 2, unit: 'שניות', digits: 1, onInput: function (x) { every = x; } });
+    var sr = api.slider({ label: 'קצב הפגיעות', min: 0.1, max: 20, step: 0.1, value: 1, log: true, unit: 'בשנייה', digits: 1, onInput: function (x) { rate = x; settle(); } });
+    var te = api.toggle({ label: 'תיקון שגיאות', value: false, onChange: function (x) { edac = x; settle(); } });
+    var ss = api.slider({ label: 'מרווח בין סריקות', min: 0.5, max: 10, step: 0.5, value: 2, unit: 'שניות', digits: 1, onInput: function (x) { every = x; settle(); } });
     api.button('נקו את הזיכרון', function () { clear(); });
     var out = api.readout();
     api.note('זיכרון של 24 מילים, 16 ביט בכל מילה. כל פגיעה הופכת ביט אחד. הקוד לתיקון שגיאות מתקן שגיאה אחת במילה ומזהה שתיים. הקצב כאן מוגדל מאוד כדי שיהיה מה לראות; הקצב האמיתי תלוי ברכיב, במסלול ובמזג האוויר בחלל.');
-    api.onState(function (s) { if (s.r != null) sr.set(s.r); if (s.edac != null) te.set(s.edac); if (s.s != null) ss.set(s.s); clear(); });
+    api.onState(function (s) { if (s.r != null) sr.set(s.r); if (s.edac != null) te.set(s.edac); if (s.s != null) ss.set(s.s); clear(); settle(); });
     function draw() {
       var ctx = cv.ctx, w = cv.w, hh = cv.h, nar = w < 480, k, b;
       ctx.clearRect(0, 0, w, hh);
@@ -378,12 +378,13 @@
       out.set(txt);
     }
     api.onDraw(draw);
-    api.loop(function (dt) {
-      dt = Math.min(dt, 0.1);
-      var n = 0, L = Math.exp(-rate * dt), p = Math.random();
-      while (p > L) { n++; p *= Math.random(); }
+    function dice() { seed = seed * 16807 % 2147483647; return seed / 2147483647; }
+    /* what dt seconds bring: the hits, and the correction on its way through the memory */
+    function pass(dt) {
+      var n = 0, L = Math.exp(-rate * dt), p = dice();
+      while (p > L) { n++; p *= dice(); }
       while (n--) {
-        var k = Math.floor(Math.random() * WORDS), b = Math.floor(Math.random() * BITS), a = Math.random() * Math.PI;
+        var k = Math.floor(dice() * WORDS), b = Math.floor(dice() * BITS), a = dice() * Math.PI;
         err[k][b] ^= 1; hits++; streaks.push({ k: k, b: b, t: 0.5, dx: Math.cos(a), dy: Math.sin(a) });
       }
       streaks.forEach(function (s) { s.t -= dt; }); streaks = streaks.filter(function (s) { return s.t > 0; });
@@ -400,8 +401,11 @@
           });
         }
       }
-      draw();
-    });
+    }
+    /* where nothing moves by itself (less motion) the memory is seen as six seconds leave it, the same hits each time */
+    function settle() { if (!Campus.still()) return; clear(); seed = 11; for (var k = 0; k < 120; k++) pass(0.05); }
+    settle();
+    api.loop(function (dt) { pass(Math.min(dt, 0.1)); draw(); });
   });
 
   /* =====================================================================================
