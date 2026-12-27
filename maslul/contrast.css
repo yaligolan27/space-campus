@@ -16,6 +16,7 @@
 
 /* the bar, and every line that words pass under: elsewhere their ground is a gradient or the photograph itself, here it is full */
 header.bar,.long .ptop::before,.player:has(.done-s) .ptop::before,.long .pfoot,.rk-say{background:Canvas!important}
+.long .ptop::before,.player:has(.done-s) .ptop::before{-webkit-mask-image:none!important;mask-image:none!important}      /* the whole bar, not half of it that fades */
 header.bar::before{display:none!important}
 
 /* what can be pressed has a line round it */

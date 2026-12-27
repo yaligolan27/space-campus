@@ -1054,7 +1054,7 @@
     cv.classList.add('goes'); setTimeout(function () { cv.classList.remove('goes'); }, 560);
   }
   function leaves(h) {
-    var l = APP.querySelector('.home .lead,.course .lead'), sk = APP.querySelector('.sky-me.on'), fg = h === '#/me' && APP.querySelector('.rim.all'), k, m, o;
+    var l = APP.querySelector('.home .lead,.course .lead'), sk = APP.querySelector('.sky-me.on'), fg = (h === '#/me' || h === SYS_LINKS.me) && APP.querySelector('.rim.all'), k, m, o;
     EYE_WAS = still() ? null : eye();
     LEFT = null; if (still() || /\/lesson\//.test(h + PREV) || BG.querySelector('.way')) return;
     function at(e) { var b = e.getBoundingClientRect(); return 'left:' + b.left + 'px;top:' + b.top + 'px;width:' + b.width + 'px;height:' + b.height + 'px'; }
@@ -1111,11 +1111,15 @@
     here = nav.querySelector('.now'); here.classList.add('held'); if (x.rows[x.i + 1]) warm(x.rows[x.i + 1].u);      /* the next one opens at once */
     BGL.into(here.querySelector('.pw'), still(), function () {
       far.decoding = 'sync';      /* it is here by now. When its place changes (leaves()) Safari would draw it again a moment after everything else */
-      /* on a phone the windows roll with the words, so there the window has its own picture */
-      if (matchMedia('(max-width:760px)').matches) { here.classList.remove('held'); BG.setAttribute('data-lid', 'away'); }
+      rolls();
     });
   }
-  window.addEventListener('resize', function () { BGL.again(); });
+  /* on a phone the windows roll with the words, so there the window has its own picture: as soon as the photograph arrived in it, and when the phone was turned */
+  function rolls() {
+    var li = BG.getAttribute('data-lid') === 'shut' && matchMedia('(max-width:760px)').matches && APP.querySelector('.rim .held');
+    if (li) { li.classList.remove('held'); BG.setAttribute('data-lid', 'away'); }
+  }
+  window.addEventListener('resize', function () { if (BG.getAttribute('data-lid') !== 'away') { BGL.again(); rolls(); } });      /* a phone says so also when the bar of its browser goes away under a finger */
   /* A round window: the photograph of a course or of a chapter, and round it a ring of how far it is (f, 0 to 1). The same
      window on the home, in the wheel of the chapters and among all the courses, so what is round and has a picture can always
      be pressed and always leads into it. o: {off (in preparation, or closed), p (in percent, how far it is: written in the window while it is
@@ -1499,7 +1503,7 @@
       if (stageNow(s, ch) === 'open') return { h: ch.why || ch.short, p: 'פרק ' + ch.num + ', ' + ch.short + '. ' + sizeSay(s, ch) + '.', b: 'להמשיך', u: stageHref(ch, 'open') };
       return { h: n.L.n, p: n.f > 0 ? 'פרק ' + ch.num + ', עצרת באמצע הנושא. ' + leftText(n.left) + '.' : 'הנושא הבא בפרק ' + ch.num + ', ' + minText(n.left) + '.', b: 'להמשיך', u: lessonHref(ch, n.L) };
     }
-    if (courseDone(s) === C.chapters.length) return { h: C.cat.building && !SP.sys ? 'סיימת את כל הפרקים שנפתחו' : 'סיימת את הקורס', p: (C.cat.building && !SP.sys ? 'פרקים נוספים בדרך. ' : '') + 'התרגול היומי שומר את החומר טרי.', b: 'לתרגול היומי', u: SP.practice, all: true };
+    if (courseDone(s) === C.chapters.length) return { h: SP.sys ? 'עברת את כל הפרקים' : C.cat.building ? 'סיימת את כל הפרקים שנפתחו' : 'סיימת את הקורס', p: (C.cat.building && !SP.sys ? 'פרקים נוספים בדרך. ' : '') + 'התרגול היומי שומר את החומר טרי.', b: 'לתרגול היומי', u: SP.practice, all: true };
     if (waitsExam(s, ch)) return { h: 'כל הנושאים שנפתחו הושלמו', p: 'מבחן התרגול של פרק ' + ch.num + ': ' + exsText(exsOf(sysId(ch.id))) + '. בינתיים התרגול היומי שומר את החומר טרי.', b: 'לתרגול היומי', u: SP.practice };
     return { h: 'סיכום ומבחן תרגול', p: 'הושלמו כל הנושאים של פרק ' + ch.num + '.', b: 'להמשיך', u: stageHref(ch, 'sum') };
   }
@@ -2014,7 +2018,7 @@
       APP.innerHTML = '<div class="player' + (o.cls ? ' ' + o.cls : '') + '" data-f="' + esc(key) + '"><header class="ptop"><a class="back" href="' + o.close + '">' + ic('chev', 'flip') + '<span>' + esc(backName(o.close)) + '</span></a>' + (o.fig ? '<div class="ptop-f" aria-hidden="true">' + o.fig + '</div>' : '') +
         '<div class="ptop-m"><b class="ptop-t">' + esc(o.title) + '</b><div class="steps" aria-hidden="true"></div></div><div class="ptop-e"><span class="left num"></span>' + (window.CampusFx ? CampusFx.control() : '') + '</div></header>' +
         (o.trip || o.fig ? tripHtml(o.fig) : o.film ? '<figure class="reel" role="region" aria-label="הסרטון">' + o.film + '</figure>' : '') + '<main class="stage" id="main"></main></div>';
-    }
+    } else P.classList.remove('long');      /* only of the words that stood here until now: fits() asks again about a question, and an ending has rules of its own */
     photo(o.trip || o.fig || o.film ? STARS : o.pic || '', o.how);
     APP.onclick = null;
     document.getElementById('main').innerHTML = body;
@@ -3027,13 +3031,28 @@
       return !by[i].length ? '' : '<li' + (ok === by[i].length ? ' class="all"' : '') + '><span>' + esc(L.n) + '</span><span class="mk" role="img" aria-label="' + ok + ' מתוך ' + by[i].length + '">' + by[i].map(function (x, j) { return j < ok ? '<i class="d"></i>' : '<i></i>'; }).join('') + '</span></li>';
     }).join('') + '</ul>';
   }
-  /* does the exam of this chapter close its whole course? Only in the campus, and only a course that is all here */
-  function lastExam(s, ch) { var f = C.cat.sky; return !SP.sys && !C.cat.building && !!f && f.p.length === C.chapters.length && !progress(s, ch).proven && courseDone(s) === C.chapters.length - 1; }
+  /* does the exam of this chapter close its whole course? Only a course that is all here, and has a constellation of its own */
+  function whole() { var f = C.cat.sky; return !C.cat.building && !!f && f.p.length === C.chapters.length; }
+  function lastExam(s, ch) { return whole() && !progress(s, ch).proven && courseDone(s) === C.chapters.length - 1; }
+  /* the in-person system: the exams of parts of the course that were not passed yet, and is this one (apollo-pN) the last thing of the whole course? */
+  function partsLeft() { return !SP.sys ? [] : C.parts.map(function (p, i) { return { id: 'apollo-p' + (i + 1), w: p.w }; }).filter(function (p) { return !(ls('campus:' + p.id + ':exam') || {}).passed; }); }
+  function lastPart(id) { var l = partsLeft(); return whole() && courseDone(state()) === C.chapters.length && l.length === 1 && l[0].id === id; }
+  /* The end of a whole course: every chapter is a star of its constellation, and now all of them are lit. The in-person system speaks of what was
+     passed in it, for its course goes on by its schedule, and says which exams are still ahead. What may stand there is asked for while the
+     questions are answered (allSoon()). x: rim (chaptersRim()), h (other words on top), note (how the last exam went), folds, or (a second way) */
+  function allSoon() { if (!(navigator.connection || {}).saveData) afterPhoto(function () { [C.cat.sky.u].concat(C.chapters.map(function (c) { return c.win; })).forEach(function (u) { new Image().src = u; }); }); }
+  function allDone(o, x) {
+    var left = partsLeft();
+    ended(o, { rim: Object.assign(x.rim, { sky: C.cat.sky }), kind: 'big', h: x.h || (SP.sys ? 'עברת את כל הפרקים' : 'סיימת את הקורס'),
+      p: [(SP.sys ? 'קורס ' : '') + C.name + ': ' + C.chapters.length + ' פרקים, ' + topicsText(C.chapters.reduce(function (n, c) { return n + c.lessons.length; }, 0)) + '.', 'כל פרק הוא כוכב בקבוצת הכוכבים ' + C.cat.sky.n + ', ועכשיו כולם דולקים.',
+        left.length > 1 ? 'נשארו ' + left.length + ' מבחני תרגול מסכמים.' : left.length ? 'נשאר מבחן תרגול מסכם אחד, ' + ('על ' + left[0].w).replace(/ /g, '\u00a0') + '.' : ''],
+      go: [SP.sys ? SYS_LINKS.me : '#/me', 'להתקדמות שלי'], or: x.or || (left.length ? [SYS.course, 'למסלול'] : [SP.home, SP.sys ? 'לבית' : 'לקורסים']), note: x.note + ' ' + noteText(), folds: x.folds });
+  }
   function exam(cid) {
     var ch = chapter(cid), at = location.hash, o;
     if (!ch) { location.replace(SP.sys ? '#/sys/course' : '#/course/' + C.id); return; }
     o = { close: stageHref(ch, 'sum', 0), title: 'מבחן תרגול, פרק ' + ch.num, pic: ch.pic };          /* the exam is the last stage of its chapter */
-    waiting(o);
+    waiting(o); if (lastExam(state(), ch)) allSoon();
     if (!SP.sys || PEEK) { local(); return; }
     Promise.all([exsLoad(true), pack(cid).catch(function () {})]).then(function (got) {      /* the in-person system: checked on the server when the course says so */
       var pk = got[1];
@@ -3042,7 +3061,7 @@
       srvExam(Object.assign(o, { aid: sysId(cid), gaps: at + '/gaps', next: C.chapters[C.chapters.indexOf(ch) + 1],
         rim: function () { return chaptersRim(ch, o.was); },
         result: function (r, mins, miss) {
-          o.was = howFar(state(), [ch]).f;
+          o.was = howFar(state(), [ch]).f; o.all = r.passed && lastExam(state(), ch) && o.rim;
           change(function (s) {
             var t = topicOf(s, cid), prev = t.test || {};
             t.test = { pass: !!r.passed || !!prev.pass, score: +r.right || 0, of: +r.total || 0, at: new Date().toISOString() };
@@ -3050,7 +3069,7 @@
             addMinutes(s, mins); addEvidence(s, { topic: cid, kind: 'exam', text: 'מבחן תרגול: ' + ch.short, ok: !!r.passed });
           });
         },
-        how: function (secs, items) { return pk ? tally(ch, pk, secs.map(function (x) { return { sec: x }; }), items.map(function (it) { return { ok: it.correct }; })) : ''; } }));
+        steps: function (secs, items) { return pk ? tally(ch, pk, secs.map(function (x) { return { sec: x }; }), items.map(function (it) { return { ok: it.correct }; })) : ''; } }));
     });
     function local() { pack(cid).then(function (pk) {
       if (location.hash !== at) return;
@@ -3059,7 +3078,6 @@
       var of = o.list.length;
       o.open = openWords('מבחן התרגול של הפרק', of + ' שאלות, בערך ' + minText(of) + '. עוברים מ-70, ואפשר לנסות שוב.', 'אחרי כל תשובה רואים מה נכון ולמה. יציאה באמצע לא שומרת את התשובות.');
       o.last = 'לתוצאה';
-      if (lastExam(state(), ch) && !(navigator.connection || {}).saveData) afterPhoto(function () { [C.cat.sky.u].concat(C.chapters.map(function (c) { return c.win; })).forEach(function (u) { new Image().src = u; }); });      /* what may stand at its end */
       o.done = function (mins, asked) {
         var miss = o.list.filter(function (q, i) { return !(asked[i] && asked[i].ok); }), right = of - miss.length, pct = Math.round(100 * right / of), pass = pct >= 70, back = false, was = howFar(state(), [ch]).f, last = pass && lastExam(state(), ch);
         change(function (s) {
@@ -3076,12 +3094,7 @@
         });
         var nx = C.chapters[C.chapters.indexOf(ch) + 1], on = pass && nx ? [chHref(state(), nx), 'לפרק הבא'] : null, home = [o.close, 'לחזור לפרק'];
         VIEW = {};
-        if (last) {
-          ended(o, { rim: Object.assign(chaptersRim(ch, was), { sky: C.cat.sky }), kind: 'big', h: 'סיימת את הקורס',
-            p: [C.name + ': ' + C.chapters.length + ' פרקים, ' + topicsText(C.chapters.reduce(function (n, c) { return n + c.lessons.length; }, 0)) + '.', 'כל פרק הוא כוכב בקבוצת הכוכבים ' + C.cat.sky.n + ', ועכשיו כולם דולקים.'],
-            go: ['#/me', 'להתקדמות שלי'], or: miss.length ? [at + '/gaps', 'להשלים את מה שהתפספס'] : ['#/', 'לקורסים'], note: 'מבחן התרגול האחרון: ' + right + ' מתוך ' + of + '. ' + noteText() });
-          return;
-        }
+        if (last) { allDone(o, { rim: chaptersRim(ch, was), note: 'מבחן התרגול האחרון: ' + right + ' מתוך ' + of + '.', or: miss.length && [at + '/gaps', 'להשלים את מה שהתפספס'] }); return; }
         ended(o, { rim: pass && chaptersRim(ch, was), kind: pass ? 'big' : 'again', h: pass ? 'עברת את מבחן התרגול' : 'עוד לא הפעם',
           p: [right + ' מתוך ' + of + ' תשובות נכונות.' + (pass ? '' : ' עוברים מ-' + Math.ceil(of * 0.695) + '.'), back ? 'מה שהתפספס יחזור מחר גם בתרגול היומי.' : pass && !miss.length ? 'השאלות של הפרק ממשיכות בתרגול היומי.' : ''],
           more: tally(ch, pk, o.list, asked),
@@ -3131,22 +3144,23 @@
      keys the personal area and the commanders' system read. One question on a screen, with the answer right after it, as the
      exam of a chapter. [Apollo adaptation] */
   function partExam(pid) {
-    var at = location.hash, o = { close: SYS.course, title: 'מבחן תרגול מסכם', pic: SYS_WALL };
-    waiting(o);
+    var at = location.hash, id = 'apollo-' + pid, end = C.chapters[C.chapters.length - 1], o = { close: SYS.course, title: 'מבחן תרגול מסכם', pic: lastPart(id) ? end.pic : SYS_WALL, allSay: 'עברת את כל מבחני התרגול' };
+    function over(ok) { return ok && lastPart(id) && function () { return chaptersRim(end, 1); }; }      /* asked before the result is written. The photograph behind this exam goes into the window of the last chapter */
+    waiting(o); if (lastPart(id)) allSoon();
     (PEEK ? Promise.resolve() : exsLoad(true)).then(function () {
       if (location.hash !== at) return;
-      var e = exsOf('apollo-' + pid);
+      var e = exsOf(id);
       if (!e) { local(); return; }
       srvExam(Object.assign(o, { aid: e.assessment, unitName: function (u) { var c = chapter('ap' + String(u).slice(-2)); return c ? 'פרק ' + c.num + ', ' + c.short : ''; },
         result: function (r, mins) {
-          var x = +r.score || 0, key = 'campus:' + e.assessment + ':', prev = ls(key + 'exam') || {}, d0 = sysDay();
+          var x = +r.score || 0, key = 'campus:' + e.assessment + ':', prev = ls(key + 'exam') || {}, d0 = sysDay(); o.all = over(r.passed);
           put(key + 'exam', { score: x, day: d0, best: Math.max(x, +prev.best || 0), passed: !!r.passed || !!prev.passed });
           var hs = ls(key + 'hist') || {}; hs.exam = (hs.exam || []).concat([{ d: d0, s: x, c: r.breakdown || {} }]).slice(-12); put(key + 'hist', hs);
           change(function (s) { addMinutes(s, mins); addEvidence(s, { topic: 'ap' + (Object.keys(r.breakdown || {})[0] || '-01').slice(-2), kind: 'exam', text: e.title || o.title, ok: !!r.passed }); });
         } }));
     });
     function local() { meData().then(function (d) {
-      var p = (d.parts || []).filter(function (x) { return x.x && x.x.id === 'apollo-' + pid; })[0];
+      var p = (d.parts || []).filter(function (x) { return x.x && x.x.id === id; })[0];
       if (!p) throw new Error('no part');
       return Promise.all(p.ids.map(function (id) { return pack(id).then(function (pk) { return { id: id, pk: pk }; }, function () { return null; }); })).then(function (got) {
         if (location.hash !== at) return;
@@ -3165,13 +3179,15 @@
         o.done = function (mins, asked) {
           var right = 0, by = {};
           pool.forEach(function (fq, k) { var c = sysId(fq.ch), b = by[c] || (by[c] = [0, 0]); b[1]++; if (asked[k] && asked[k].ok) { b[0]++; right++; } });
-          var x = right / pool.length, ok = x >= pass - 1e-9, key = 'campus:' + p.x.id + ':', prev = ls(key + 'exam') || {}, d0 = sysDay();
+          var x = right / pool.length, ok = x >= pass - 1e-9, key = 'campus:' + p.x.id + ':', prev = ls(key + 'exam') || {}, d0 = sysDay(), all = over(ok);
           put(key + 'exam', { score: x, day: d0, best: Math.max(x, +prev.best || 0), passed: ok || !!prev.passed });
           var hs = ls(key + 'hist') || {}; hs.exam = (hs.exam || []).concat([{ d: d0, s: x, c: by }]).slice(-12); put(key + 'hist', hs);
           change(function (s) { addMinutes(s, mins); addEvidence(s, { topic: p.ids[0], kind: 'exam', text: title, ok: ok }); });
           var weak = p.ids.filter(function (id) { var b = by[sysId(id)]; return b && b[0] / b[1] < pass; });
+          weak = weak.length ? 'כדאי לחזור על ' + weak.map(function (id) { var c = chapter(id); return 'פרק ' + c.num + ' (' + c.short + ')'; }).join(', ') + '.' : '';
+          if (all) { allDone(o, { rim: all(), h: o.allSay, note: 'מבחן התרגול האחרון: ' + right + ' מתוך ' + pool.length + '. ' + weak }); return; }
           ended(o, { kind: ok ? 'big' : 'again', h: ok ? 'עברת את מבחן התרגול המסכם' : 'עוד לא הפעם',
-            p: [right + ' מתוך ' + pool.length + ' תשובות נכונות.', weak.length ? 'כדאי לחזור על ' + weak.map(function (id) { var c = chapter(id); return 'פרק ' + c.num + ' (' + c.short + ')'; }).join(', ') + '.' : 'כל הפרקים של החלק עברו את הרף.'],
+            p: [right + ' מתוך ' + pool.length + ' תשובות נכונות.', weak || 'כל הפרקים של החלק עברו את הרף.'],
             go: [o.close, 'למסלול'], or: [at, 'לנסות שוב'], note: noteText() });
         };
         player(o);
@@ -3392,10 +3408,11 @@
         return '<li class="' + (it.correct ? 'ok' : 'no') + '"><b>' + (k + 1) + '. ' + prose(x.q.q) + '</b><small>' + (it.correct ? 'נכון' + (mine ? ': ' + prose(mine) : '') : mine ? 'התשובה שלך: ' + prose(mine) : 'בלי תשובה') + '</small>' +
           (it.correct || !key ? '' : '<p>התשובה: ' + prose(key) + '</p>') + (it.why && !it.correct ? '<p>' + prose(it.why) + '</p>' : '') + (it.exp ? '<p>' + prose(it.exp) + '</p>' : '') + '</li>';
       }).join('');
-      miss = o.gaps && miss.length;
+      miss = o.gaps && miss.length; rows = rows && fold('השאלות וההסברים', '', '<ol class="ex-rev">' + rows + '</ol>');
+      if (ok && o.all) { allDone(o, { rim: o.all(), h: o.allSay, folds: rows, note: (r.late ? 'הזמן נגמר, ונבדק מה שנשמר עד אז. ' : '') + 'מבחן התרגול האחרון: ' + right + ' מתוך ' + of + '.' + (weak.length ? ' כדאי לחזור על ' + weak.join('; ') + '.' : ''), or: miss && [o.gaps, 'להשלים את מה שהתפספס'] }); return; }
       ended(o, { rim: ok && o.rim && o.rim(), kind: ok ? 'big' : 'again', h: ok ? 'עברת את ' + name : 'עוד לא הפעם',
         p: [(r.late ? 'הזמן נגמר, ונבדק מה שנשמר עד אז. ' : '') + right + ' מתוך ' + of + ' תשובות נכונות.' + (ok ? '' : ' עוברים מ-' + Math.ceil(of * (+r.pass_mark || 0.7) - 1e-9) + '.'), weak.length ? 'כדאי לחזור על ' + weak.join('; ') + '.' : ''],
-        more: (o.how ? o.how(its.map(function (it) { return (by[it.id] || {}).sec; }), its) : '') + (rows ? fold('השאלות וההסברים', '', '<ol class="ex-rev">' + rows + '</ol>') : ''),
+        more: (o.steps ? o.steps(its.map(function (it) { return (by[it.id] || {}).sec; }), its) : '') + rows,
         go: miss ? [o.gaps, 'להשלים את מה שהתפספס'] : on, or: !ok && exsCan(exsOf(o.aid)) ? [hash, 'לנסות שוב'] : miss ? on : on !== back ? back : null, note: noteText() });
     }
   }

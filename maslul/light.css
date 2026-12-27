@@ -256,7 +256,7 @@
     #bg>:is(img,.depth){--open:circle(var(--lr) at 50% calc(var(--lb) - var(--lr) - var(--pt)));top:var(--pt);height:calc(max(var(--lb),var(--lw)) - var(--pt));clip-path:var(--open)}
     #bg::before{content:"";display:block;position:absolute;z-index:auto;inset:0;opacity:0;background:#02040B;clip-path:circle(var(--lr) at 50% calc(var(--lb) - var(--lr)))}      /* over the photograph of a film there is night (--pt: where it begins) */
     #bg::after{content:"";display:block;position:absolute;z-index:1;inset:0 0 auto;height:calc(var(--barh) + 44px);opacity:0;background:linear-gradient(180deg,rgba(2,4,11,.6),rgba(2,4,11,.42) 40%,rgba(2,4,11,0));clip-path:circle(var(--lr) at 50% calc(var(--lb) - var(--lr)))}      /* for the words of the bar, and only in the window: a low one ends above it */
-    #bg:has(>.on:not(.paper))::before,#bg:has(>.on:not(.paper))::after{opacity:1}
+    #bg:not([data-lid="away"]):has(>.on:not(.paper))::before,#bg:not([data-lid="away"]):has(>.on:not(.paper))::after{opacity:1}
     body:has(.home,.course,.plc,.pick) header.bar{position:relative;background:none;color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
     &:has(#bg>img.on:not([data-late="wait"])):has(.on-way) :is(header.bar,.on-way){background:none;color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}      /* the first moment of who comes back */
     body:has(.pick) header.bar{position:absolute}

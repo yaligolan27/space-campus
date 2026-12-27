@@ -640,6 +640,41 @@ const lidOf = (page, host) => page.evaluate(async (host) => {
 /* the windows round it: what each one names, where it leads, and how full its ring is (0 to 100) */
 const rimOf = (page) => page.locator('.rim li').evaluateAll((a) => a.map((e) => ({ now: e.classList.contains('now'), u: (e.querySelector('a') || { getAttribute: () => '' }).getAttribute('href'), n: e.querySelector('.t b') ? e.querySelector('.t b').textContent : '',
   s: e.querySelector('.t small') ? e.querySelector('.t small').textContent : '', f: e.querySelector('.rg .p') ? parseFloat(e.querySelector('.rg .p').getAttribute('stroke-dasharray')) : 0, pc: (e.querySelector('.pw-p') || { textContent: '' }).textContent })));
+/* The end of a whole course: the windows of all its chapters stand as its constellation (figure() in maslul/app.js). out: windows that
+   are cut by the screen; on: windows that stand on words; near: the free place between two of them; eye: how far from the edge of the
+   great window of the light mode */
+const consOf = (page) => page.evaluate(async () => {
+  await Promise.all(document.querySelector('.rim').getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {})));
+  const r = (e) => e.getBoundingClientRect(), w = [...document.querySelectorAll('.cons .pw')].map(r), words = [...document.querySelectorAll('.done-s h1, .done-s p, .done-s .btn, .done-s .lnk, .done-s summary, .ptop a, .ptop button')].map(r).filter((b) => b.width);
+  const far = (b, x, y) => Math.hypot(b.left + b.width / 2 - x, b.top + b.height / 2 - y), v = (e, k) => parseFloat(getComputedStyle(e).getPropertyValue(k)) || 0, bg = document.getElementById('bg'), R = document.documentElement, R1 = v(R, '--wr') || v(bg, '--lr'), at = v(R, '--wr') ? [v(R, '--wx'), v(R, '--wy')] : [innerWidth / 2, v(bg, '--lb') - R1];
+  let near = 99; w.forEach((a, i) => w.slice(i + 1).forEach((b) => { near = Math.min(near, far(a, b.left + b.width / 2, b.top + b.height / 2) - a.width); }));
+  return { n: w.length, size: Math.round(w[0].width), out: w.filter((b) => b.left < 0 || b.right > innerWidth || b.top < 0 || b.bottom > innerHeight).length, on: w.filter((b) => words.some((x) => b.left < x.right && b.right > x.left && b.top < x.bottom && b.bottom > x.top)).length, near: Math.round(10 * near) / 10,
+    eye: R.getAttribute('data-theme') !== 'light' || getComputedStyle(document.querySelector('body>.beyond')).display === 'none' ? null : Math.round(Math.min(...w.map((b) => R1 - far(b, at[0], at[1]) - b.width / 2))) };
+});
+/* and in every one of these sizes, dark and light: what is wrong there. all: what was measured, for what a check wants to know beside it */
+async function consIn(page, n, sizes) {
+  const all = {};
+  for (const mode of ['dark', 'light']) {
+    await page.evaluate((m) => document.documentElement.setAttribute('data-theme', m), mode);
+    for (const [width, height] of sizes) { await page.setViewportSize({ width, height }); await page.waitForTimeout(80); all[mode + ' ' + width + 'x' + height] = await consOf(page); }
+  }
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+  return { all, wrong: Object.entries(all).filter(([, x]) => x.n !== n || x.size < 20 || x.out || x.on || x.near < 0 || (x.eye !== null && x.eye < 0)) };
+}
+/* The way from there to "my progress" (underSky(), toStars()), from the press until nothing of the windows is left. off: how far from its star
+   every window is about to end; shade: the most that was seen of the shades of #bg over the sky behind them, which would go dark for a moment */
+const toStarsOf = (page) => page.evaluate(() => new Promise((ok) => {
+  const bg = document.getElementById('bg'), t0 = performance.now(), mid = (e) => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+  let way = null, shade = 0; document.querySelector('.done-s .btn').click();
+  (function look() {
+    const f = document.querySelector('body>.cons-was.off'), s = document.querySelectorAll('.sky-me .sk-s'), sky = document.querySelector('body>.beyond');
+    if (sky && getComputedStyle(bg).visibility !== 'hidden') for (const k of ['::before', '::after']) { const c = getComputedStyle(bg, k); if (c.display !== 'none' && c.content !== 'none') shade = Math.max(shade, +c.opacity); }
+    if (f && !way) way = { sky: !!sky && sky.classList.contains('stars'), stars: s.length, off: [...f.querySelectorAll('li')].map((e, i) => { e.style.transition = 'none'; const a = mid(e), b = s[i] ? mid(s[i]) : [0, 0]; e.style.transition = ''; return Math.round(Math.hypot(a[0] - b[0], a[1] - b[1])); }) };
+    if (way ? sky || document.querySelector('body>.cons-was') : performance.now() - t0 < 8000) requestAnimationFrame(look); else ok({ ...way, shade });
+  })();
+}));
+const flew = (w, n) => !!w && w.sky && w.stars === n && w.off.length === n && w.off.every((x) => x <= 2) && w.shade === 0;
+const noneLeft = async (page, at, n) => new URL(page.url()).hash === at && !(await page.locator('body>.beyond, body>.cons-was, .rim').count()) && await page.locator('.sky-me.on .sk-s').count() === n && !(await page.evaluate(() => document.getElementById('bg').hasAttribute('data-lid')));
 if (on('5', 'a topic, from its film to its quiz')) {
   const J = JSON.stringify;
   const pk = await pack(ch2.id), D = await LES(ch2.id);
@@ -1928,48 +1963,44 @@ if (on('6', 'the practice exam')) {
     const w = await open('/maslul/', { store: { 'etz7-state:solo': J(st) }, motion: 'no-preference' }), g = w.page, last = (await pack(end.id)).test, tile = () => text(g, '[data-course="apollo"]');
     const one = (await windowsOf(g, '.crs[data-course="apollo"]'))[0], farE = farOf(st, C.chapters);
     check('all its topics and one exam to go: the course is not called done, in its window, on its ring or under its name', one.s === 'נשאר מבחן תרגול' && one.pc === farE.pc && one.pc === '99%' && one.ring < 100 && Math.abs(one.ring - 100 * farE.f) < 0.2, J([one, farE]));
-    const sit = async () => {
+    const sit = async (g) => {
       await g.goto(BASE + '/maslul/#/exam/' + end.id); await g.waitForSelector('#pfoot [data-act="next"]', { timeout: 10000 }).catch(() => {}); await next(g);
       for (let k = 0; k < last.length; k++) { await answer(g, last, 'right'); await next(g); }
       await g.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
     };
-    await sit();
+    await sit(g);
     const said = norm(await text(g, '.done-s'));
     check('the last exam: the whole course is done, in its own words: its name, its chapters and topics, its constellation, and the result', norm(await text(g, '.done-s h1')) === 'סיימת את הקורס' && said.includes(me.name + ': ' + n + ' פרקים, ' + all + ' נושאים.') && said.includes(me.sky.n) && said.includes(last.length + ' מתוך ' + last.length) && said.includes(NOTE), said);
     const sky = await rimOf(g), behind = await g.locator('body>.beyond img').getAttribute('src').catch(() => '');
     check('the last exam: a window for every chapter, each with its name and the way into it, all their rings full, before the real sky of the constellation', sky.length === n && sky.every((x, i) => x.f === 100 && x.now === (i === n - 1) && (x.now ? !x.u : norm(x.n) === norm(C.chapters[i].short) && x.u.startsWith('#/lesson/' + C.chapters[i].id + '/'))) && behind.endsWith(me.sky.u.split('/').pop()), J([sky, behind]));
     check('the last exam: the photograph of the chapter that was just done went into its own window', (await lidOf(g, '#bg')).fits, J(await lidOf(g, '#bg')));
-    /* out: windows that are cut by the screen; on: windows that stand on words; near: the free place between two of them; eye: how far from the edge of the great window of the light mode */
-    const stand = () => g.evaluate(async () => {
-      await Promise.all(document.querySelector('.rim').getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {})));
-      const r = (e) => e.getBoundingClientRect(), w = [...document.querySelectorAll('.cons .pw')].map(r), words = [...document.querySelectorAll('.done-s h1, .done-s p, .done-s .btn, .done-s .lnk, .ptop a, .ptop button')].map(r).filter((b) => b.width);
-      const far = (b, x, y) => Math.hypot(b.left + b.width / 2 - x, b.top + b.height / 2 - y), v = (e, k) => parseFloat(getComputedStyle(e).getPropertyValue(k)) || 0, bg = document.getElementById('bg'), R = document.documentElement, R1 = v(R, '--wr') || v(bg, '--lr'), at = v(R, '--wr') ? [v(R, '--wx'), v(R, '--wy')] : [innerWidth / 2, v(bg, '--lb') - R1];
-      let near = 99; w.forEach((a, i) => w.slice(i + 1).forEach((b) => { near = Math.min(near, far(a, b.left + b.width / 2, b.top + b.height / 2) - a.width); }));
-      return { n: w.length, size: Math.round(w[0].width), out: w.filter((b) => b.left < 0 || b.right > innerWidth || b.top < 0 || b.bottom > innerHeight).length, on: w.filter((b) => words.some((x) => b.left < x.right && b.right > x.left && b.top < x.bottom && b.bottom > x.top)).length, near: Math.round(10 * near) / 10,
-        eye: R.getAttribute('data-theme') !== 'light' || getComputedStyle(document.querySelector('body>.beyond')).display === 'none' ? null : Math.round(Math.min(...w.map((b) => R1 - far(b, at[0], at[1]) - b.width / 2))) };
-    });
-    const size = g.viewportSize(), seen = {};
-    for (const mode of ['dark', 'light']) {
-      await g.evaluate((m) => document.documentElement.setAttribute('data-theme', m), mode);
-      for (const [W, H] of [[1342, 780], [1295, 600], [844, 390], [820, 1106], [390, 664], [360, 640]]) { await g.setViewportSize({ width: W, height: H }); await g.waitForTimeout(80); seen[mode + ' ' + W + 'x' + H] = await stand(); }
-    }
-    const wrong = Object.entries(seen).filter(([, x]) => x.n !== n || x.size < 20 || x.out || x.on || x.near < 0 || (x.eye !== null && x.eye < 0));
-    check('the last exam: on a computer, a tablet and a phone, dark and light, no window is cut, covers another one or stands on words, and in the light mode all of them stand inside the great window', !wrong.length && seen['light 1342x780'].eye !== null && seen['light 390x664'].eye !== null, J(wrong.length ? wrong : seen));
-    await g.setViewportSize(size); await g.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark')); await stand();
+    const size = g.viewportSize(), wide = await consIn(g, n, [[1342, 780], [1295, 600], [844, 390], [820, 1106]]);
+    check('the last exam: on a computer and a tablet, dark and light, no window is cut, covers another one or stands on words, and in the light mode all of them stand inside the great window', !wide.wrong.length && wide.all['light 1342x780'].eye !== null, J(wide.wrong.length ? wide.wrong : wide.all));
+    await g.setViewportSize(size); await consOf(g);
     check('the last exam: its button leads to "my progress"', await href(g, '.done-s .btn') === '#/me' && norm(await text(g, '.done-s .btn')) === 'להתקדמות שלי', await href(g, '.done-s .btn'));
-    await g.click('.done-s .btn');
-    const way = await g.waitForFunction(() => { const f = document.querySelector('body>.cons-was.off'), s = document.querySelectorAll('.sky-me .sk-s'); if (!f) return null;
-      const mid = (e) => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
-      return { sky: !!document.querySelector('body>.beyond.stars'), stars: s.length, off: [...f.querySelectorAll('li')].map((e, i) => { e.style.transition = 'none'; const a = mid(e), b = s[i] ? mid(s[i]) : [0, 0]; e.style.transition = ''; return Math.round(Math.hypot(a[0] - b[0], a[1] - b[1])); }) }; }, null, { timeout: 8000, polling: 'raf' }).then((x) => x.jsonValue()).catch(() => null);
-    check('on the way there: every window goes into the star of its chapter, over the same sky', !!way && way.sky && way.stars === n && way.off.length === n && way.off.every((x) => x <= 2), J(way));
-    await g.waitForFunction(() => !document.querySelector('body>.beyond, body>.cons-was'), null, { timeout: 5000 }).catch(() => {});
-    check('and nothing of them is left behind it', new URL(g.url()).hash === '#/me' && !(await g.locator('body>.beyond, body>.cons-was, .rim').count()) && await g.locator('.sky-me.on .sk-s').count() === n && !(await g.evaluate(() => document.getElementById('bg').hasAttribute('data-lid'))));
+    const way = await toStarsOf(g);
+    check('on the way there: every window goes into the star of its chapter, over the same sky, which nothing darkens', flew(way, n), J(way));
+    check('and nothing of them is left behind it', await noneLeft(g, '#/me', n));
     await g.goto(BASE + '/maslul/#/'); await g.waitForSelector('[data-course="apollo"]', { timeout: 5000 }).catch(() => {});
     check('now the course is called done', /הושלם$/.test(norm(await tile())), await tile());
-    await sit();
+    await sit(g);
     check('the same exam once more: the usual end of an exam', /עברת/.test(await text(g, '.done-s h1')) && !(await g.locator('.cons').count()) && await g.locator('.rim li').count() <= 3, await text(g, '.done-s h1'));
     check('the end of a whole course: no errors', w.errors.length === 0, w.errors.join(' | '));
     await w.ctx.close();
+    /* On a phone the windows roll with the words, so there the window has a picture of its own and the photograph behind it is away. The bar of
+       its browser goes away under the finger, which is a new size in the middle of it all (27.12: the photograph came back, and stood small and round on the words) */
+    const u = await open('/maslul/', { store: { 'etz7-state:solo': J(st) }, motion: 'no-preference', width: 390, height: 664 }), q = u.page, held = {};
+    const own = async (name, width, height, y = 0) => { await q.setViewportSize({ width, height }); await q.evaluate((y) => scrollTo(0, y), y); await q.waitForTimeout(120);
+      held[name] = await q.evaluate(async () => { const b = document.getElementById('bg'), l = document.querySelector('.rim .now'); await Promise.all(b.getAnimations().map((a) => a.finished.catch(() => {}))); await new Promise((r) => setTimeout(r, 60));
+        return { away: getComputedStyle(b).visibility === 'hidden', own: getComputedStyle(l.querySelector('.pw>i')).visibility === 'visible', y: scrollY }; }); };
+    await sit(q); await own('on its way', 390, 720); await own('rolled', 390, 540, 140); await own('taller', 390, 616, 90); await own('turned', 844, 390); await own('back', 390, 664);
+    check('on a phone: the window of the last chapter has its own picture, and no photograph stands on the words, also when the bar of the browser goes away and when the phone is turned', Object.values(held).every((x) => x.away && x.own) && held.rolled.y > 40, J(held));
+    const small = await consIn(q, n, [[390, 664], [360, 640]]);
+    check('on a phone, dark and light: no window is cut, covers another one or stands on words, and in the light mode all of them stand inside the great window', !small.wrong.length && small.all['light 390x664'].eye !== null, J(small.wrong.length ? small.wrong : small.all));
+    const fly = await toStarsOf(q);
+    check('on a phone: every window goes into the star of its chapter, and nothing darkens the sky on the way', flew(fly, n) && await noneLeft(q, '#/me', n), J(fly));
+    check('on a phone: no errors', u.errors.length === 0, u.errors.join(' | '));
+    await u.ctx.close();
   }
   /* the questions could not be loaded */
   const off = await open('/maslul/', { store: { 'etz7-state:solo': partway() } }), op = off.page;
@@ -2410,7 +2441,7 @@ if (on('10', 'the in-person system')) {
   const OPEN = { enrolled: true, state: 'open', window: { from: '07:30', until: '11:00' }, mark: null };
   const IN = { n: 'נועה', r: 1, c: true, t: true, k: true }, ADMIN = { n: 'יעל', r: 1, a: true, s: true, c: true };
   async function sys(path, o = {}) {
-    const v = await open(path, { note: o.note || IN, att: o.att === undefined ? OPEN : o.att, cal: o.cal === undefined ? CAL : o.cal, width: o.width, scheme: o.scheme, more: o.more || null,
+    const v = await open(path, { note: o.note || IN, att: o.att === undefined ? OPEN : o.att, cal: o.cal === undefined ? CAL : o.cal, width: o.width, height: o.height, scheme: o.scheme, motion: o.motion, more: o.more || null,
       store: Object.assign({ 'etz7-state:solo': partway() }, o.store || sysRec(o.rec)), session: o.session || {} });
     await v.page.waitForTimeout(300);
     return v;
@@ -2620,6 +2651,67 @@ if (on('10', 'the in-person system')) {
   await ep.click('.done-s .btn'); await ep.waitForSelector('#ask .q-t', { timeout: 10000 }).catch(() => {});
   check('the round of the system: a question for each', new URL(ep.url()).hash === eg && await ep.locator('.ptop .steps i').count() === 3 && await href(ep, '.ptop a.back') === '#/sys/lesson/' + ch1.id + '/sum', ep.url());
   await e.ctx.close();
+
+  /* The end of the course: the windows of its chapters stand as its constellation, as at the end of a course of the campus (section 6). Here it comes
+     twice, once each: when the exams of all the chapters were passed, and when those of the parts of the course were too. The second one is marked by
+     the server, as on the days that the commanders open it: the same end, and under it the questions with their explanations, which stand nowhere else */
+  {
+    const n = C.chapters.length, end = C.chapters[n - 1], PN = C.parts.length, PE = C.parts[PN - 1], me = CATALOG.find((x) => x.id === 'apollo'), all = C.chapters.reduce((a, c) => a + c.lessons.length, 0), ok = J({ score: 0.8, best: 0.8, passed: true, day: T - 2 });
+    const rec = { 'campus:course:apollo:last': J({ chapter: 'apollo-' + end.id.slice(2), t: NOW.getTime() - DAY }) }, whole = 'קורס ' + C.name + ': ' + n + ' פרקים, ' + all + ' נושאים.';
+    for (const c of C.chapters) {
+      const k = 'campus:apollo-' + c.id.slice(2), read = {}, done = {};
+      c.lessons.forEach((L, i) => { for (let j = 1; j <= L.steps; j++) read['t' + (i + 1) + '-s' + j] = 1; done['t' + (i + 1)] = 1; rec[k + ':quiz:t' + (i + 1)] = '0.9'; });
+      Object.assign(rec, { [k + ':read']: J(read), [k + ':done']: J(done) }); if (c !== end) rec[k + ':exam'] = ok;
+    }
+    for (let i = 1; i < PN; i++) rec['campus:apollo-p' + i + ':exam'] = ok;
+    const links = (page) => page.$$eval('.done-s .btn, .done-s .lnk', (a) => a.map((x) => x.getAttribute('href') + ' ' + x.textContent.trim()));
+    const rimIs = (r) => r.length === n && r.every((x, i) => x.f === 100 && x.now === (i === n - 1) && (x.now ? !x.u : norm(x.n) === norm(C.chapters[i].short) && x.u.startsWith('#/sys/lesson/' + C.chapters[i].id + '/')));
+
+    const a = await sys('/maslul/#/sys/exam/' + end.id, { store: rec, motion: 'no-preference' }), g = a.page, qs = (await pack(end.id)).test.filter((q) => q.type === 'mcq' || q.type === 'num');
+    const sit = async () => {
+      await g.waitForSelector('#pfoot [data-act="next"]', { timeout: 10000 }).catch(() => {}); await next(g);
+      for (let k = 0; k < qs.length; k++) { await answer(g, qs, k ? 'right' : 'wrong'); await next(g); }
+      await g.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
+    };
+    await sit();
+    const said = norm(await text(g, '.done-s')), sky = await rimOf(g);
+    check('the last exam of a chapter in the system: every chapter was passed, in words that do not end a course that goes on, with the exam that is still ahead', norm(await text(g, '.done-s h1')) === 'עברת את כל הפרקים' && said.includes(whole) && said.includes('בקבוצת הכוכבים ' + me.sky.n) && said.includes('נשאר מבחן תרגול מסכם אחד, על ' + PE.w + '.') && !/סיימת את הקורס/.test(said), said);
+    check('its result, that it is not an official grade and that the staff see it', said.includes((qs.length - 1) + ' מתוך ' + qs.length) && said.includes(SYS_NOTE) && noGrade(said), said);
+    check('a window for every chapter, each with its name and the way into it inside the system, before the real sky of the constellation', rimIs(sky) && (await g.locator('body>.beyond img').getAttribute('src').catch(() => '')).endsWith(me.sky.u.split('/').pop()), J(sky));
+    check('from there: to the progress of the system, or to what was missed', J(await links(g)) === J(['#/sys/me להתקדמות שלי', '#/sys/exam/' + end.id + '/gaps להשלים את מה שהתפספס']), J(await links(g)));
+    const size = g.viewportSize(), wide = await consIn(g, n, [[1342, 780], [1295, 600], [844, 390], [820, 1106]]);
+    check('on a computer and a tablet, dark and light: no window is cut, covers another one or stands on words, and in the light mode all of them stand inside the great window', !wide.wrong.length && wide.all['light 1342x780'].eye !== null, J(wide.wrong.length ? wide.wrong : wide.all));
+    await g.setViewportSize(size); await consOf(g);
+    const way = await toStarsOf(g);
+    check('on the way there every window goes into the star of its chapter, and nothing of them is left behind', flew(way, n) && await noneLeft(g, '#/sys/me', n), J(way));
+    await g.evaluate(() => { location.hash = '#/sys'; }); await g.waitForSelector('.lead h1', { timeout: 5000 }).catch(() => {});
+    check('the home of the system says the same, and leads to the daily practice', norm(await text(g, '.lead h1')) === 'עברת את כל הפרקים' && await href(g, '.lead .btn') === '#/sys/practice', await text(g, '.lead'));
+    await g.evaluate((h) => { location.hash = h; }, '#/sys/exam/' + end.id); await sit();
+    check('the same exam once more: the usual end of an exam', norm(await text(g, '.done-s h1')) === 'עברת את מבחן התרגול' && !(await g.locator('.cons').count()), await text(g, '.done-s h1'));
+    check('the end of the chapters: no errors', a.errors.length === 0, a.errors.join(' | '));
+    await a.ctx.close();
+
+    const bank = {};
+    for (const id of PE.ids) { const u = 'apollo-' + id.slice(2); bank[u] = JSON.parse(await readFile(join(ROOT, 'maslul/data/apollo-exams/' + u + '.json'), 'utf8')).items; }
+    const items = Object.keys(bank).flatMap((u) => Object.keys(bank[u]).slice(0, 10).map((id) => ({ id, v: 0, unit: u }))), of = items.length, aid = 'apollo-p' + PN, grading = { unit_exam: 'server', part_exam: 'server' }, WHY = 'כך זה עובד.';
+    const marks = items.map((x, i) => { const q = bank[x.unit][x.id][0], num = q.t !== 'mcq', right = i > 0; return { id: x.id, correct: right, answer: num ? { value: 7 } : { choice: right ? 0 : 1 }, key: num ? { answer: 7, unit: q.u } : { choice: 0 }, exp: WHY }; });
+    const say = { grading_mode: grading, my_exams: { grading, exams: [{ assessment: aid, kind: 'part_exam', title: 'מבחן תרגול מסכם', state: 'free', items: of, minutes: 30, pass_mark: 0.7 }] }, attempt_start: { attempt: 1, items, seconds_left: 1800 }, attempt_save: {},
+      attempt_submit: { passed: true, right: of - 1, total: of, score: (of - 1) / of, pass_mark: 0.7, items: marks, breakdown: Object.fromEntries(Object.keys(bank).map((u, i) => [u, [i ? 10 : 9, 10]])) } };
+    const b = await sys('/maslul/#/sys/exam/part/p' + PN, { store: { ...rec, ['campus:apollo-' + end.id.slice(2) + ':exam']: ok }, more: { say }, motion: 'no-preference', width: 390, height: 664 }), s = b.page;
+    await s.click('[data-go]', { timeout: 10000 }).catch(() => {}); await s.waitForSelector('#ask .q-t', { timeout: 10000 }).catch(() => {});
+    for (let k = 0; k < of; k++) await s.click('#pfoot .btn', { timeout: 5000 }).catch(() => {});
+    await s.click('#pfoot [data-act="send"]', { timeout: 5000 }).catch(() => {}); await s.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
+    const told = norm(await text(s, '.done-s')), kept = await s.evaluate((k) => JSON.parse(localStorage.getItem(k) || 'null'), 'campus:' + aid + ':exam');
+    check('the last exam of a part, marked by the server: nothing is ahead any more, and the result is kept', norm(await text(s, '.done-s h1')) === 'עברת את כל מבחני התרגול' && told.includes(whole) && !/נשאר/.test(told) && told.includes((of - 1) + ' מתוך ' + of) && told.includes(SYS_NOTE) && noGrade(told) && !!kept && kept.passed === true, J([told, kept]));
+    check('the same windows and the same way on, and the home of the system beside it', rimIs(await rimOf(s)) && J(await links(s)) === J(['#/sys/me להתקדמות שלי', '#/sys לבית']), J([await links(s), await rimOf(s)]));
+    check('under it every question with its explanation', await s.locator('.done-s details li').filter({ hasText: WHY }).count() === of, String(await s.locator('.done-s details li').count()));
+    const small = await consIn(s, n, [[390, 664], [360, 640]]);
+    check('on a phone, dark and light: no window is cut, covers another one or stands on words, and in the light mode all of them stand inside the great window', !small.wrong.length && small.all['light 390x664'].eye !== null, J(small.wrong.length ? small.wrong : small.all));
+    const fly = await toStarsOf(s);
+    check('on a phone: every window goes into the star of its chapter, and nothing of them is left behind', flew(fly, n) && await noneLeft(s, '#/sys/me', n), J(fly));
+    check('the end of the parts: no errors', b.errors.length === 0, b.errors.join(' | '));
+    await b.ctx.close();
+  }
 
   /* on a phone */
   const ph = await sys('/maslul/#/sys', { width: 390 });
