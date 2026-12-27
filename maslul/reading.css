@@ -20,7 +20,7 @@
   .les.over .les-scene{background:transparent}
   .les-bg::after,.les-page:not(.wide[data-k="film"],.shut) .les-bg::before{display:none}
   .les-edge{position:absolute;inset:0 0 auto;height:130px;background:linear-gradient(180deg,rgba(2,4,11,.66),rgba(2,4,11,.4) 40%,rgba(2,4,11,0))}      /* for the words of the bar that stand on the photograph */
-  .k-film.wide{color-scheme:dark;color:var(--ink)}
+  .k-film.wide{color-scheme:dark;color:var(--ink);--mut:var(--ink2)}
   .full .big{background:#02040B}
   .les-page:not(.wide) .les-p.wide,.les-page.wide[data-k="film"] .les-p:not(.wide){opacity:0}      /* what stood on the other ground is gone before the window comes over its place, or leaves it */
   @media (min-width:621px) and (min-aspect-ratio:1/1){

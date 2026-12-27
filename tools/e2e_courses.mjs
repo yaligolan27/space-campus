@@ -148,7 +148,7 @@ console.log('2. the campus home');
 {
   const o = await open('/maslul/#/');
   /* the first visit asks one question: a window for each course, in the order of the catalog, and one press is its first lesson */
-  const wins = await o.page.$$eval('.pick .win', (a) => a.map((x) => [x.getAttribute('data-course'), x.querySelector('h2').innerText, x.querySelector('a.btn').getAttribute('href')]));
+  const wins = await o.page.$$eval('.pick .win', (a) => a.map((x) => [x.getAttribute('data-course'), x.querySelector('h3').innerText, x.querySelector('a.btn').getAttribute('href')]));
   check('the first visit: a window for each digital course, in the order of the catalog', wins.map((x) => x[0]).join(',') === 'apollo,demo', JSON.stringify(wins));
   check('the window says the course name, and its button opens its first chapter', /קורס לדוגמה/.test((wins[1] || [])[1]) && (wins[1] || [])[2] === '#/lesson/dm01/open', JSON.stringify(wins));
   const walls = await o.page.$$eval('.pick .win > img', (a) => a.map((x) => [x.getAttribute('src'), x.complete && x.naturalWidth > 0]));

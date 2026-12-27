@@ -80,13 +80,13 @@
   }
   function locked(c) { var z = cz(); return !!c && !runs(c) && (z.k ? !has(z.k, c.cat.id) : has(z.x, c.cat.id) && !has(z.e, c.cat.id)); }
   /* The two kinds of courses (the user, 2026-12-24): 'base', a first acquaintance with a whole field, and 'deep', everything about
-     one subject. "level" in courses/courses.json, unless the management screens say otherwise. A list of courses is told apart by
-     kind only when it holds both */
-  var KINDS = [['base', 'קורסי בסיס'], ['deep', 'קורסי העמקה']];
+     one subject. "level" in courses/courses.json, unless the management screens say otherwise. Wherever courses stand together the
+     name of each kind stands over them, and the deep ones are named also while a learner has none (the user, 2026-12-27) */
+  var KINDS = [['base', 'קורסי בסיס', 'היכרות ראשונה עם תחום שלם.'], ['deep', 'קורסי העמקה', 'הכול על נושא אחד, מקצה לקצה.']];
   function courseKind(c) { return ((cz().lv || {})[c.cat.id] || c.cat.level) === 'deep' ? 'deep' : 'base'; }
-  function byKind(list) {                        /* [[words over the group, its courses]], in order; one group with no words when there is one kind */
-    var g = KINDS.map(function (k) { return [k[1], list.filter(function (c) { return courseKind(c) === k[0]; })]; }).filter(function (x) { return x[1].length; });
-    return g.length > 1 ? g : [['', list]];
+  function byKind(list) {                        /* in order: {k, n: the name over the group, say: what this kind is, l: its courses} */
+    return KINDS.map(function (k) { return { k: k[0], n: k[1], say: k[2], l: list.filter(function (c) { return courseKind(c) === k[0]; }) }; })
+      .filter(function (g) { return g.l.length || g.k === 'deep' && list.length; });
   }
   /* [Apollo adaptation] A trainee of the in-person course learns its course in the course system only (the user,
      2026-12-20: trainees and self-learners are two separate audiences, and the staff of the course see only the record
@@ -1533,7 +1533,7 @@
      course is a round window with a ring of how far it is: a press opens it, and its photograph and its words come to the
      screen. The daily practice, a moon, stands beside them. With many courses the row holds the ones that were begun, and its
      last window leads to all of them (allCourses). The first visit asks one question instead (firstVisit). */
-  var HOME = null, ROW = 6;                      /* the course chosen on the home screen; how many windows its row holds */
+  var HOME = null, ROW = 6, SOON_PIC = '../assets/covers/s/sunrise.webp', SOON_WALL = '../assets/covers/sunrise.webp';      /* the course chosen on the home screen; how many windows its row holds; the window of a kind that has no course yet, small and large */
   function courseAt(s, o) {                      /* how far a course is: topics, those that were finished, the practice exams that are left (ex), and as a share */
     if (away(o) || locked(o)) return { of: 0, dn: 0, ex: 0, f: 0 };
     return inCourse(o, function () {
@@ -1595,16 +1595,19 @@
       if (!id) return { h: 'עוד אין קורס פתוח', p: list.length ? 'לקורסים שכאן למטה אפשר לבקש גישה.' : 'כשתהיה לך גישה לקורס, הוא יופיע כאן.', b: 'יצירת קשר', u: '#/contact', pic: SYS_WALL };
       return inCourse(COURSES[id], function () { var x = step(s); x.goal = goalText(s, C); x.pic = C.cat.wall; x.more = ['#/course/' + C.id, 'כל הפרקים']; return x; });
     }
-    function tile(id, pic, name, sm, f, k) { return '<button type="button" class="crs" data-course="' + id + '" aria-pressed="' + (id === HOME) + '">' + (k || '') + porthole(pic, f) + '<b>' + esc(name) + '</b><small>' + esc(sm).replace(/ נושאים$/, '<span class="only-d">$&</span>') + '</small></button>'; }
-    var x = words(HOME), kinds = byKind(row); x.news = newsHtml();
-    APP.innerHTML = bar(pr) + '<main class="home" id="main"><div class="lead" id="lead" aria-live="polite">' + leadHtml(x) + '</div><div class="shelf"><div class="crss' + (kinds.length > 1 ? ' kinds' : '') + '" role="group" aria-label="הקורסים">' +
-      kinds.map(function (g) { return g[1].map(function (o, i) {
-        var k = g[0] && !i ? '<span class="kindw">' + g[0] + '</span>' : '';
-        return locked(o) ? '<a class="crs lock" data-course="' + o.id + '" href="#/course/' + o.id + '">' + k + porthole(o.cat.win, 0, { off: true }) + ic('lock') + '<b>' + esc(o.name) + '</b><small>' + courseSmall(s, o) + '</small></a>'
-          : tile(o.id, o.cat.win, o.name, courseSmall(s, o), courseAt(s, o).f, k);
-      }).join(''); }).join('') +
-      (many ? '<a class="crs" href="#/courses">' + porthole('', 0, { n: String(list.length) }) + '<b>כל הקורסים</b></a>' : '') +
-      '</div>' + (open.length && !(pr.k === 'new' && away(C)) ? dayLink(s, pr) : '') + '</div></main>' + tabbar(pr);      /* a new trainee: the practice is in the system of the course, and nothing here waits for a first topic */
+    function tile(id, pic, name, sm, f) { return '<button type="button" class="crs" data-course="' + id + '" aria-pressed="' + (id === HOME) + '">' + porthole(pic, f) + '<b>' + esc(name) + '</b><small>' + esc(sm).replace(/ נושאים$/, '<span class="only-d">$&</span>') + '</small></button>'; }
+    function win(o) {
+      return locked(o) ? '<a class="crs lock" data-course="' + o.id + '" href="#/course/' + o.id + '">' + porthole(o.cat.win, 0, { off: true }) + ic('lock') + '<b>' + esc(o.name) + '</b><small>' + courseSmall(s, o) + '</small></a>'
+        : tile(o.id, o.cat.win, o.name, courseSmall(s, o), courseAt(s, o).f);
+    }
+    /* a kind with no course yet has a grey window, like a chapter in preparation, where the row has room for one more */
+    var x = words(HOME), kinds = byKind(row).filter(function (g) { return g.l.length || row.length < ROW - (many ? 1 : 0); }), n = kinds.reduce(function (a, g) { return a + (g.l.length || 1); }, many ? 1 : 0); x.news = newsHtml();
+    APP.innerHTML = bar(pr) + '<main class="home" id="main"><div class="lead" id="lead" aria-live="polite">' + leadHtml(x) + '</div><div class="shelf">' +
+      (row.length ? '<section class="crsw" data-n="' + n + '" aria-labelledby="crsH"><h2 id="crsH">הקורסים</h2><div class="crss">' + kinds.map(function (g) {
+        return '<div class="knd" role="group" aria-labelledby="kind-' + g.k + '" style="--n:' + (g.l.length || 1) + '"><h3 class="kindw" id="kind-' + g.k + '">' + g.n + '</h3><div class="knd-r">' +
+          (g.l.map(win).join('') || '<div class="crs soon">' + porthole(SOON_PIC, 0, { off: true }) + '<b>בהכנה</b></div>') + '</div></div>';
+      }).join('') + (many ? '<a class="crs" href="#/courses">' + porthole('', 0, { n: String(list.length) }) + '<b>כל הקורסים</b></a>' : '') + '</div></section>' : '') +
+      (open.length && !(pr.k === 'new' && away(C)) ? dayLink(s, pr) : '') + '</div></main>' + tabbar(pr);      /* a new trainee: the practice is in the system of the course, and nothing here waits for a first topic */
     backdrop(x.pic, '', !isDay() && BG.querySelector('.way') && APP.querySelector('.crs[aria-pressed="true"] .pw')); dayMoon();      /* on the way in the picture of the sign-in is still there, and the photograph opens over it out of its window. In the light mode the picture itself closes into the window (photo()) */
     APP.onclick = function (e) {
       var b = e.target.closest && e.target.closest('button[data-course]'); if (!b) return;
@@ -1618,9 +1621,24 @@
   /* A wall of photographs with no gaps between them, for as many courses as there are: --c columns, and where the last row
      would stay open some pictures are twice as wide, so it always closes (--c2 and .w2 are the same for a phone, where up to
      three courses stand one under the other) */
-  function wallOf(list, tile) {
-    var n = list.length, c = n < 4 ? n : n === 4 ? 2 : n < 7 || n === 9 ? 3 : 4, over = (c - n % c) % c, c2 = n < 4 ? 1 : 2, over2 = n % c2;
-    return '<div class="wall" style="--c:' + c + ';--c2:' + c2 + ';--r:' + Math.ceil(n / c) + '">' + list.map(function (o, i) { return tile(o, (over && i % (c - 1 || 1) === 0 && i / (c - 1 || 1) < over ? ' w' : '') + (over2 && !i ? ' w2' : '')); }).join('') + '</div>';
+  function wallCols(n) { return n < 4 ? n : n === 4 ? 2 : n < 7 || n === 9 ? 3 : 4; }
+  function wallOf(list, tile, c, c2) {
+    var n = list.length, over = n < c ? 0 : (c - n % c) % c, over2 = n % c2;
+    return '<div class="wall" style="--c:' + c + ';--c2:' + c2 + '">' + list.map(function (o, i) { return tile(o, (over && i % (c - 1 || 1) === 0 && i / (c - 1 || 1) < over ? ' w' : '') + (over2 && !i ? ' w2' : '')); }).join('') + '</div>';
+  }
+  /* Every kind of courses with its name, what it is, and a wall of its own. A few courses stand in one row, the kinds beside each
+     other (.side), and a kind with no course yet has a grey picture there, as it has a grey window on the home. More of them stand
+     one kind under the other, all in columns of one width. In the light mode every course is a round window, and its size comes
+     from how many stand in a row (--k), how many rows there are (--rows) and how many names of kinds (--names): light.css */
+  function wallsOf(list, tile) {
+    var g = byKind(list), n = list.length, all = g.reduce(function (a, x) { return a + (x.l.length || 1); }, 0), side = g.length > 1 && all < 5;
+    var c = wallCols(Math.max.apply(null, g.map(function (x) { return x.l.length; }))), c2 = n < 4 ? 1 : 2, k = side ? all : n < 4 ? n : n < 9 ? 4 : 6;
+    var rows = side ? 1 : g.reduce(function (a, x) { return a + Math.ceil(x.l.length / k); }, 0);
+    return '<div class="kinds' + (side ? ' side' : '') + '" style="--k:' + k + ';--rows:' + rows + ';--names:' + (side ? 1 : g.length) + ';--k2:' + c2 + '">' + g.map(function (x) {
+      var m = x.l.length, none = !m && !side;
+      return '<section class="knd' + (none ? ' none' : '') + '" aria-labelledby="kind-' + x.k + '" style="--n:' + (m || 1) + ';--r:' + Math.ceil(m / c) + '"><h2 class="kindw" id="kind-' + x.k + '">' + x.n + '</h2><p>' + x.say + (none ? ' הקורסים האלה עוד בהכנה.' : '') + '</p>' +
+        (m ? wallOf(x.l, tile, side ? m : c, c2) : side ? '<div class="wall" style="--c:1;--c2:1"><div class="win soon"><img src="' + SOON_WALL + '" alt="" draggable="false"><b>בהכנה</b></div></div>' : '') + '</section>';
+    }).join('') + '</div>';
   }
   function sizeOf(o) { return (o.chapters.length === 1 ? 'פרק אחד' : o.chapters.length + ' פרקים') + ', כ-' + Math.round(sumMin(allTopics(o)) / 60) + ' שעות'; }
   /* the first visit asks one question: every open course is a window to its own photograph, and one press on its button is
@@ -1632,27 +1650,30 @@
     BG_ASKED = true; Promise.all([].map.call(APP.querySelectorAll('.win>img'), function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })).then(function () { if (isDay()) way.classList.remove('on'); setTimeout(function () { way.remove(); }, 760); });
   }
   function windows(s, open, more) {
-    var n = ((hint() || {}).n || '').trim().split(' ')[0], one = open.length === 1, ask = one ? (n ? 'שלום, ' + n : 'מתחילים כאן') : (n ? n + ', במה' : 'במה') + ' מתחילים?';
+    var n = ((hint() || {}).n || '').trim().split(' ')[0], one = open.length === 1, ask = one ? (n ? 'שלום, ' + n : 'מתחילים כאן') : (n ? n + ', באיזה' : 'באיזה') + ' קורס מתחילים?', at = 0;
     function to(o) { return inCourse(o, function () { return chHref(s, C.chapters[0]); }); }
     if (open.length > 3) {
-      APP.innerHTML = bar(null, true) + '<main class="walls" id="main"><h1>' + esc(ask) + more + '</h1>' + wallOf(open, function (o, w) {
-        return '<a class="win' + w + '" data-course="' + o.id + '" href="' + to(o) + '"><img src="' + esc(o.cat.wall) + '" alt="" draggable="false"><h2>' + esc(o.name) + '</h2><small>' + esc(sizeOf(o)) + '</small></a>';
+      APP.innerHTML = bar(null, true) + '<main class="walls" id="main"><h1>' + esc(ask) + more + '</h1>' + wallsOf(open, function (o, w) {
+        return '<a class="win' + w + '" data-course="' + o.id + '" href="' + to(o) + '"><img src="' + esc(o.cat.wall) + '" alt="" draggable="false"><h3>' + esc(o.name) + '</h3><small>' + esc(sizeOf(o)) + '</small></a>';
       }) + '</main>';
       return;
     }
-    APP.innerHTML = bar(null, true) + '<main class="pick" id="main"><h1>' + esc(ask) + more + '</h1>' + open.map(function (o) {
-      return '<section class="win" data-course="' + o.id + '"><img src="' + esc(o.cat.wall) + '" alt="" draggable="false"><h2>' + esc(o.name) + '</h2><p>' + esc(o.cat.line || o.cat.what) + '</p>' +
-        '<small>' + esc(sizeOf(o) + (o.cat.building ? ', ועוד פרקים בדרך' : '')) + '</small>' +
-        '<a class="btn" href="' + to(o) + '" aria-label="' + esc('להתחיל את ' + o.name) + '">להתחיל</a></section>';
+    /* --at: which window it is, --n: over how many of them the name of a kind stands (.pick in app.css is a grid of the windows) */
+    APP.innerHTML = bar(null, true) + '<main class="pick" id="main" style="--k:' + open.length + '"><h1>' + esc(ask) + '</h1>' + byKind(open).map(function (g) {
+      return !g.l.length ? '' : '<div class="kindw" style="--at:' + (at + 1) + ';--n:' + g.l.length + '"><h2>' + g.n + '</h2>' + (at ? '' : more) + '</div>' + g.l.map(function (o) {
+        return '<section class="win" data-course="' + o.id + '" style="--at:' + (++at) + '"><img src="' + esc(o.cat.wall) + '" alt="" draggable="false"><h3>' + esc(o.name) + '</h3><p>' + esc(o.cat.line || o.cat.what) + '</p>' +
+          '<small>' + esc(sizeOf(o) + (o.cat.building ? ', ועוד פרקים בדרך' : '')) + '</small>' +
+          '<a class="btn" href="' + to(o) + '" aria-label="' + esc('להתחיל את ' + o.name) + '">להתחיל</a></section>';
+      }).join('');
     }).join('') + '</main>';
   }
   /* all the courses: the same wall, each with how far it is. It is reached from the last window on the home */
   function allCourses() {
     var s = state(), pr = practice(s), list = shownCourses();
-    APP.innerHTML = bar(pr) + '<main class="walls" id="main"><h1>כל הקורסים</h1>' + byKind(list).map(function (g) { return (g[0] ? '<h2 class="kindw">' + g[0] + '</h2>' : '') + wallOf(g[1], function (o, w) {
-      var a = courseAt(s, o), in_ = '<img src="' + esc(o.cat.wall) + '" alt="" draggable="false"><h2>' + esc(o.name) + '</h2><small>' + esc(a.on || locked(o) ? courseSmall(s, o) : sizeOf(o)) + '</small>' + (a.dn ? '<span class="meter" aria-hidden="true" style="--f:' + a.f.toFixed(3) + '"><i style="width:' + Math.round(100 * a.f) + '%"></i></span>' : '');
+    APP.innerHTML = bar(pr) + '<main class="walls" id="main"><h1>כל הקורסים</h1>' + wallsOf(list, function (o, w) {
+      var a = courseAt(s, o), in_ = '<img src="' + esc(o.cat.wall) + '" alt="" draggable="false"><h3>' + esc(o.name) + '</h3><small>' + esc(a.on || locked(o) ? courseSmall(s, o) : sizeOf(o)) + '</small>' + (a.dn ? '<span class="meter" aria-hidden="true" style="--f:' + a.f.toFixed(3) + '"><i style="width:' + Math.round(100 * a.f) + '%"></i></span>' : '');
       return '<a class="win' + (locked(o) ? ' lock' : '') + w + '" data-course="' + o.id + '" href="' + courseHref(o) + '">' + in_ + '</a>';
-    }); }).join('') + '</main>' + tabbar(pr);
+    }) + '</main>' + tabbar(pr);
   }
   /* the answer of the managers may have come since the note was written: a locked course asks for it when it opens and when
      the learner comes back to it. A note that changed draws the screen again (campus:acct), and the course is open */
@@ -6003,7 +6024,10 @@
     else if (shut) lockedCourse(shut);
     else if (/^#\/course\/[a-z][a-z0-9]*$/.test(h)) course();
     else campus();
-    if (!BG_ASKED) backdrop('', APP.querySelector('.stf,.adm,.mng') ? 'full' : APP.querySelector('.wrap.narrow') ? 'look' : 'list');      /* a screen of rows, or of tables: the picked background, and with none the plain ground */
+    if (!BG_ASKED) {                             /* a screen of rows, or one that fills its width (tables, all the courses): the picked background, and with none the plain ground */
+      if (isDay() && APP.querySelector('.walls')) photo('');      /* in the light mode the courses are round windows themselves, and one more behind them would take their words */
+      else backdrop('', APP.querySelector('.stf,.adm,.mng,.walls') ? 'full' : APP.querySelector('.wrap.narrow') ? 'look' : 'list');
+    }
     LEFT = null;
     friends(); outside(); if (WAY) { tabName(); return; }       /* a topic is on its way, and the screen before it is still here */
     markNav(); windowFoot(); if (isDay()) barColor(); skyGoes(); moonGoes(mo);

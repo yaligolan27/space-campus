@@ -73,7 +73,7 @@
 /* a press: the surface answers the finger */
 .fx-on :is(.btn,.opt,.nav-i,.tab,.iconbtn,.fx-btn,.av,.tile,.crs,.day){transition:transform var(--t-press) var(--ease-out),background-color var(--t-press),color var(--t-press)}
 .fx-on :is(.btn,.nav-i,.iconbtn,.fx-btn,.av,.rk-mic):active:not([disabled]),html:not(.iphone).fx-on .tab:active{transform:scale(.97)}
-.fx-on :is(.opt,.tile,.crs,.day):active:not([disabled]){transform:scale(.985)}
+.fx-on :is(.opt,.tile,.crs,.day):active:not([disabled],.soon){transform:scale(.985)}
 
 /* the photograph behind the screen turns into the next one. When a round window was pressed, its photograph opens out of it: the
    same picture grows from the place and the size of the window, a circle all the way, and then widens to the sides until it fills
@@ -123,7 +123,7 @@
   .fx-on .win{transition:opacity var(--t-panel) var(--ease-out)}
   .fx-on .win>img{transition:transform var(--t-scene) var(--ease-out)}
   .pick:has(.win:hover) .win:not(:hover){opacity:.62}
-  .fx-on .win:hover>img{transform:scale(1.03)}
+  .fx-on .win:not(.soon):hover>img{transform:scale(1.03)}
 }
 
 /* the light mode: the round window glides from its place on one screen to its place on the next one, and what is seen in it changes on
