@@ -1,0 +1,10 @@
+{
+ "locked_pool": true,
+ "exams": [
+  {"id": "p1", "count": 30},
+  {"id": "p2", "count": 20},
+  {"id": "p3", "count": 28},
+  {"id": "p4", "count": 20},
+  {"id": "all", "count": 39}
+ ]
+}

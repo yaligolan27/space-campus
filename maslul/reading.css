@@ -123,6 +123,7 @@
   .les>.doc .les-scene>.les-bg,.doc.photo:not(.art,.shut) .les-scene>.les-open{height:var(--bh);margin-block:auto}
   .doc:not(.art) .les-cap{display:block;inset:calc(50% + var(--bh)/2 + 12px) 0 auto}
   .doc:is([data-k="film"],[data-k="plan"],[data-k="map"]):not(.shut) .les-scene{opacity:0;visibility:hidden}      /* the film and the map have the whole width */
+  .doc.no-fig:not(.full) .les-front{opacity:0;visibility:hidden}      /* the words of the map pass there: they have nothing behind them (passes() in lesson.js) */
   .doc{
     .les-col{z-index:3}                                     /* the film passes over the place of the picture */
     .les-p:first-child{display:block;min-height:0;padding-top:calc(var(--barh) + clamp(10px,3.4vh,40px))}
@@ -193,8 +194,8 @@
   :root[data-rail="0"] .les:has(>.doc:not(.art)){--lg:max(var(--pg) + 26px + clamp(56px,5.6vw,84px),var(--lc) - 780px)}      /* the picture stays where it is: only the edge of the text goes out */
   .doc{
     .les-top{padding-inline:var(--pg) var(--pe)}
-    &:not(.wide) .les-prog{visibility:hidden}
-    &.wide .les-rail{opacity:0;visibility:hidden}           /* the concept map has the whole width */
+    &:not(.wide,.no-list) .les-prog{visibility:hidden}
+    &:is(.wide,.no-list) .les-rail{opacity:0;visibility:hidden}           /* the concept map has the whole width */
     .les-vw .les-of{display:none}
     .les-rail{display:flex;flex-direction:column;position:sticky;top:0;z-index:4;align-self:start;justify-self:start;box-sizing:border-box;width:calc(var(--pg) + var(--rail));height:var(--h,100dvh);padding:calc(var(--barh) + clamp(10px,3.4vh,40px)) var(--pg) 20px 0;pointer-events:none;overflow:hidden}
     .les-rh{flex:none;display:grid;grid-template-columns:13px minmax(0,1fr);column-gap:21px;margin-bottom:clamp(14px,2.8vh,26px)}

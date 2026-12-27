@@ -140,6 +140,7 @@
     .chs .t{max-width:min(290px,var(--tw,212px))}      /* the room beside the rim (room(), in wheel()) */
     .chs .pw{box-shadow:0 0 0 5px var(--paper)}
     .chs .pw>i{inset:0}
+    .chs .pw>i:has(.ic){background:var(--bg)}      /* an exam: one ground, on the photograph and past its rim */
     .chs .pw .rg{display:none}
     .chs .on .pw{box-shadow:0 0 0 7px var(--paper)}
     .chs .on .rg{display:block;inset:-4.5%;width:109%;height:109%}

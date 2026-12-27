@@ -12,6 +12,8 @@ The campus packs hold all of it (13 packs, about 7 MB), so this reads them once 
   <out>/data/<course>-cards/<chapter>.json  its other questions, idea -> [question]: an idea that comes back is asked
                                 in other words. The practice reads the file of a chapter when one of them is due
                                 and the looks a learner can pick (colours, skies, worlds)
+  <out>/data/<course>-big/<exam>.json  the big practice exams, one of every part and one of the whole course, for a course
+                                that has them in courses/<course>/exams.json (tools/big_exams.py)
   <out>/looks.css               the colours of those looks (tools/build_looks.py, from engine/looks.json)
 
 Adding a course: docs/adding-a-course.md. Nothing here names a course but Apollo's in-person system below.
@@ -55,6 +57,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import big_exams  # noqa: E402
 import build_looks  # noqa: E402
 import photo_depth  # noqa: E402
 from build_lessons import fast_minutes, topic_minutes  # noqa: E402
@@ -470,6 +473,7 @@ def main():
         for pid, qs in later.items():
             (out / f"{cid}-cards" / f"{pid}.json").write_text(json.dumps(qs, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         (out / f"{cid}-terms.json").write_text(json.dumps({"course": cid, "terms": terms}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        big = big_exams.write(out, Path(a.courses) / cid, reg["prefix"], Path(a.packs) / cid, c)
         n = sum(len(ch["lessons"]) for ch in c["chapters"])
         row = {"id": cid, "prefix": reg["prefix"], "status": reg["status"], "name": c.get("name") or reg.get("name"),
                         "add": c.get("add") or reg.get("add", ""), "n": c.get("n"), "what": reg.get("what", ""),
@@ -492,7 +496,7 @@ def main():
         else:
             catalog.append(row)
         outlines[cid] = (c, row)
-        print(f"maslul: {cid} ({reg['status']}), {len(c['chapters'])} chapters, {n} lessons, {len(cards)} ideas in the daily practice, {len(cards) + sum(len(q) for x in later.values() for q in x.values())} questions -> {out}")
+        print(f"maslul: {cid} ({reg['status']}), {len(c['chapters'])} chapters, {n} lessons, {len(cards)} ideas in the daily practice, {len(cards) + sum(len(q) for x in later.values() for q in x.values())} questions, {big} big exams -> {out}")
     sky = skies(regs, {cid: row["chapters"] + row.get("soon", 0) for cid, (_, row) in outlines.items()})
     for cid, (c, row) in outlines.items():
         row["sky"] = sky[cid]

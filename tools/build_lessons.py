@@ -400,6 +400,20 @@ def quizzes(pk, ts):
             T["quiz"] = {"pass": max(1, round(0.8 * len(out[0]))), "forms": out}
 
 
+def quiz_tries(pk):
+    """Which try of the short quiz of its topic asks a question first: {question: 0, 1 ...}. A question of the chapter's forms that is
+    not here is never asked in them (tools/big_exams.py)."""
+    Ls, ts, out = pk.get("lessons") or [], {}, {}
+    for i, L in enumerate(Ls):
+        ts[L["id"]] = topic(pk, L, i == 0, i == len(Ls) - 1)[0]
+    quizzes(pk, ts)
+    for t in ts.values():
+        for n, form in enumerate((t.get("quiz") or {}).get("forms") or []):
+            for q in form:
+                out[q] = min(n, out.get(q, n))
+    return out
+
+
 def film_minutes(v):
     """The length of a film of the pack ("3:23"), in minutes; 0 when it is not there."""
     m = re.match(r"(\d+):(\d\d)$", (v or {}).get("length") or "") if (v or {}).get("file") else None

@@ -76,6 +76,14 @@ const Y = { v: 1, started: '2026-12-11', course: 'apollo', cur: {}, topic: B,
   topics: { [A]: { lessons: { [L2]: { done: '2026-12-11T08:00:00.000Z' }, [L3]: { done: '2026-12-13T17:00:00.000Z' }, [L4]: { mstep: 2, mtries: 3, parts: { pos: { maslul: 0.25 } } } }, lab: { tasks: [] }, sims: {}, test: { pass: true, score: 17, of: 20, at: '2026-12-13T17:30:00.000Z' }, proven: null },
     [B]: { lessons: { [M1]: { done: '2026-12-13T17:50:00.000Z' } }, lab: { tasks: [] }, sims: {}, test: null, proven: null } },
   cards: { c1: { S: 9, D: 5, last: 300, due: 900, reps: 2 }, c2: { due: 70, topic: A, seeded: 20 } }, evidence: [EV2, EV1], days: { '2026-12-12': 5, '2026-12-13': 30 }, sims: ['s2'], prefs: {}, saved: T2, acct: 'u-1' };
+/* the big exams of a course (bigExam() in maslul/app.js). The first was passed on X, and tried again on Y, where a third try is open. The second is
+   open on both, further on Y. The third was finished on X, while on Y the same try still stood open */
+X.exams = { 'apollo/p1': { pass: true, score: 26, of: 30, best: 87, at: '2026-12-12T09:00:00.000Z', miss: ['q1'], n: 1 },
+  'apollo/p2': { n: 0, mid: { k: 0, q: ['q1', 'q2', 'q3'], a: [1], t: 100 } },
+  'apollo/p3': { pass: false, score: 9, of: 28, best: 32, at: '2026-12-12T09:40:00.000Z', miss: ['q5'], n: 1 } };
+Y.exams = { 'apollo/p1': { pass: false, score: 12, of: 30, best: 40, at: '2026-12-13T09:00:00.000Z', miss: ['q2', 'q3'], n: 2, mid: { k: 2, q: ['q7', 'q8'], a: [0], t: 300 } },
+  'apollo/p2': { n: 0, mid: { k: 0, q: ['q1', 'q2', 'q3'], a: [1, 0], t: 200 } },
+  'apollo/p3': { n: 0, mid: { k: 0, q: ['q5', 'q6'], a: [1], t: 50 } } };
 const without = (o, k) => { const c = JSON.parse(JSON.stringify(o)); delete c[k]; return c; };
 
 /* the stand-in for assets/campus-auth.js: an account is "signed in", and nothing is asked of a server. who: the id of
@@ -168,6 +176,8 @@ let merged1 = null;
   check('a lesson finished on both keeps its first day', l[L2].done === '2026-12-11T08:00:00.000Z');
   check('a lesson in the middle keeps the furthest place and the larger count of tries', l[L4].mstep === 3 && l[L4].mtries === 3 && l[L4].parts.pos.maslul === 0.5 && !l[L4].done, l[L4]);
   check('results stay: the short quiz of the first device, the practice exam of the second', l[L1].test.pass === true && t.test.pass === true && t.test.score === 17);
+  check('a big exam: the last try, with the pass and the best result of the other one, and the try that is open now', same(p.exams['apollo/p1'], { ...Y.exams['apollo/p1'], pass: true, best: 87 }), p.exams['apollo/p1']);
+  check('a big exam that is open on both goes on from the further place; one that was finished meanwhile is not open any more', same(p.exams['apollo/p2'], Y.exams['apollo/p2']) && same(p.exams['apollo/p3'], X.exams['apollo/p3']), [p.exams['apollo/p2'], p.exams['apollo/p3']]);
   check('review questions: the later answer of each, and the questions only one device had', p.cards.c1.last === 300 && !!p.cards.c2 && !!p.cards.c3, p.cards);
   check('evidence is joined without doubles, the newest first', p.evidence.length === 2 && p.evidence[0].text === 'בדיקה ב' && p.evidence[1].text === 'בדיקה א', p.evidence);
   check('learning days are joined, the longer day kept', same(p.days, { '2026-12-10': 12, '2026-12-12': 20, '2026-12-13': 30 }), p.days);

@@ -7,8 +7,8 @@
 
    The script serves dist/ itself (no door, no database). Nobody signs in: each account kind is the small note
    campus/auth.js keeps (localStorage "campus-acct"), and the sign-in library is kept from loading. From each start it
-   follows every link it can see, the rows of the menu under the user's letter, every course and chapter that is picked by
-   a round window, and the first step of a topic; within the app by changing the address (#/...), as a press does.
+   follows every link it can see, the rows of the menu under the user's letter, every course, chapter and big exam that is
+   picked by a round window, and the first step of a topic; within the app by changing the address (#/...), as a press does.
    On every screen:
      - no script error, and the screen is drawn (not stuck on "loading", not empty)
      - a screen of the app has the navigation (the places in the bar on a computer, the tabs at the foot of a phone) with
@@ -68,8 +68,9 @@ const ROLES = {
 };
 const WIDTHS = QUICK ? [1280, 390] : [1440, 900, 390];
 /* a sample of the many alike screens: the screens of chapter 1 of Apollo and of every chapter of the other courses (its opening,
-   its first topic with the first step of it, its summary), and the first exam, media and Riki talk of a chapter, stand for the others */
-const SAMPLE = /lesson\/ap(0[2-9]|1\d)\/|lesson\/[a-z]+\d\d\/L([2-9]|\d\d)|\/s([2-9]|\d\d)$|riki\/apollo-\d\d\/t([2-9]|\d\d)|exam\/ap(0[2-9]|1\d)|media\/ap(0[2-9]|1\d)|practice\/ch\/apollo-(0[2-9]|1\d)/;
+   its first topic with the first step of it, its summary), the first exam, media and Riki talk of a chapter, and of the big exams of
+   a course the one of its first part and the one of all of it, stand for the others */
+const SAMPLE = /lesson\/ap(0[2-9]|1\d)\/|lesson\/[a-z]+\d\d\/L([2-9]|\d\d)|\/s([2-9]|\d\d)$|riki\/apollo-\d\d\/t([2-9]|\d\d)|exam\/ap(0[2-9]|1\d)|media\/ap(0[2-9]|1\d)|practice\/ch\/apollo-(0[2-9]|1\d)|course\/\w+\/exam\/p[2-9]/;
 /* a talk with Riki has an address only once it began: this one is kept in the tab, after three explanations, so its screen is walked too */
 const TALK = JSON.stringify({ uid: '', t: { 'apollo-01/t1': { mode: 'ai', pid: 'new', asked: [], step: 4, mood: 'happy', draft: '', at: 1, log: [
   { who: 'riki', text: 'היי, אני ריקי. בחלל אין כוח כבידה, נכון?' }, { who: 'me', text: 'דווקא יש, ובגובה 400 ק"מ הוא כמעט כמו כאן.' },
@@ -151,9 +152,9 @@ async function walk(role, note, width) {
           return /outset/.test(c.borderTopStyle + c.borderRightStyle + c.borderLeftStyle) || /^rgb\((239, 239, 239|107, 107, 107)\)$/.test(c.backgroundColor); }).map((b) => b.className || b.textContent.trim().slice(0, 30)),
         links: all('a[href]').filter((a) => vis(a) || a.matches('#whoMenu a, .tps a')).map((a) => a.href)
           /* the topics of a chapter are folded on a phone; and what is picked by a round window has no address of its own on the
-             screen: a course of the home, a chapter of the wheel */
+             screen: a course of the home, a chapter or a big exam of the wheel */
           .concat(all('button[data-course]').map((b) => '#/course/' + b.dataset.course),
-            all('.chs button[data-ch]').map((b) => (sys ? '#/sys' : '#') + '/lesson/' + b.dataset.ch + '/open'), sys ? [] : all('.chs button[data-ch]').map((b) => '#/lesson/' + b.dataset.ch + '/fast'), step, exam).map((x) => new URL(x, location.href).href),
+            all('.chs button[data-ch]').map((b) => (sys ? '#/sys' : '#') + '/lesson/' + b.dataset.ch + '/open'), sys ? [] : all('.chs button[data-ch]').map((b) => '#/lesson/' + b.dataset.ch + '/fast'), all('.chs button[data-exam]').map((b) => location.hash + '/exam/' + b.dataset.exam), step, exam).map((x) => new URL(x, location.href).href),
       };
     }, phone);
     const at = who + ' ' + h, faint = await page.evaluate(FAINT);
