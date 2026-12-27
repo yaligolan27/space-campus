@@ -2,7 +2,7 @@
 /* Smoke test for one built chapter page. Opens site/<course>/<slug>/index.html in headless Chromium and checks that:
    - the page loads with no console errors and makes no network requests
    - every simulation and glossary visual mounts, draws something, and survives its controls at min / max / middle
-   - no readout shows NaN, undefined or Infinity
+   - no readout shows NaN, undefined or Infinity, and no formula or name in what the drawings write is read backwards (tools/order.mjs)
    - every inline check, every topic quiz and the exam can be run end to end (skipped with --sims-only)
    Screenshots of every simulation go to <chapter-dir>/qa/shots/ (not committed).
    Usage: node tools/smoke_test.js <slug> [--course apollo] [--sims-only] [--no-shots] */
@@ -24,7 +24,7 @@ async function exerciseSim(f) {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const text = () => (f.querySelector('.sim-controls') || f).innerText;
   const check = label => {
-    const t = text();
+    const t = text(); hearAll(f);
     if (/NaN|undefined|Infinity/.test(t)) out.bad.push(label + ': "' + (t.match(/.{0,30}(NaN|undefined|Infinity).{0,20}/) || [''])[0].replace(/\s+/g, ' ') + '"');
   };
   const blankCount = () => {
@@ -81,6 +81,7 @@ function answerOne(n) {
   page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   page.on('request', r => { if (/^https?:/.test(r.url())) errors.push('network request (must be none): ' + r.url()); });
+  const { ear, reader } = await import('./order.mjs'); await page.addInitScript(ear);
   await page.goto('file://' + pagePath);
   await page.waitForTimeout(600);
 
@@ -117,6 +118,9 @@ function answerOne(n) {
     if (!ok) vizBad++;
   }
   if (vizBad) errors.push(vizBad + ' glossary visual(s) failed to mount');
+  // what the drawings wrote, on their canvases and beside them
+  const said = await page.evaluate(() => Array.from(window.said.values())), read = await reader(browser);
+  errors.push(...await read.evaluate(L => L.flatMap(([id, way, html]) => backwards(html, way, true).map(x => `${id}: read backwards: ${x}`)), said)); await read.close();
   // every marked term must open a glossary card
   const deadTerms = await page.evaluate(() => Array.from(document.querySelectorAll('.term[data-term]')).filter(t => !document.getElementById('gl-' + t.dataset.term)).map(t => t.dataset.term));
   if (deadTerms.length) errors.push('terms without a glossary card: ' + Array.from(new Set(deadTerms)).join(', '));
@@ -161,7 +165,7 @@ function answerOne(n) {
   }
   await browser.close();
   const uniq = Array.from(new Set(errors));
-  console.log(`smoke ${slug}: ${figs.length} sims, ${viz.length} glossary visuals, ${nChecks} checks, ${setLinks} sim links, ${quizRun} quizzes run, exam ${examRun ? 'run' : 'not run'}`);
+  console.log(`smoke ${slug}: ${figs.length} sims, ${viz.length} glossary visuals, ${said.length} lines in them, ${nChecks} checks, ${setLinks} sim links, ${quizRun} quizzes run, exam ${examRun ? 'run' : 'not run'}`);
   warns.forEach(w => console.log('warning', w));
   uniq.forEach(e => console.log('ERROR  ', e));
   console.log(`${uniq.length} errors, ${warns.length} warnings`);

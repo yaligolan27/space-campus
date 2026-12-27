@@ -4722,7 +4722,7 @@ window.ApolloKitLand = [
     if (+m.toFixed(d == null ? 1 : d) >= 10) { m /= 10; e += 1; }
     t = String(Math.abs(e));
     for (k = 0; k < t.length; k++) s += sup[+t[k]];
-    return m.toFixed(d == null ? 1 : d) + '·10' + (e < 0 ? '⁻' : '') + s;
+    return '\u2066' + m.toFixed(d == null ? 1 : d) + '·10' + (e < 0 ? '⁻' : '') + s + '\u2069';      /* one piece, read from left to right inside the Hebrew too */
   };
   H.pow10 = function (e) { var sup = '⁰¹²³⁴⁵⁶⁷⁸⁹', t = String(Math.abs(e)), s = '', k; for (k = 0; k < t.length; k++) s += sup[+t[k]]; return '10' + (e < 0 ? '⁻' : '') + s; };
   /* A number with two significant digits and thousands separators (0.034, 3.4, 340, 3,400). */
