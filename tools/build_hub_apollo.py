@@ -1294,10 +1294,13 @@ html.stage figure.sim:has(.sim-controls :is(input,.sim-btn)) :is(.grab-hint,.orb
   html.stage:not(.full) .dk-open{display:grid}
   html.stage :is(.dk-open,.dk-play){align-self:start}
   html.stage:not(.full) .sim-controls{position:relative}
-  html.stage:not(.full) .dk-line.all{display:flex;position:absolute;inset-inline-end:0;top:10px}
-  html.stage:not(.full) .dk-all{flex:none;width:44px;margin:0;padding:0;color:var(--ink-2)}
-  html.stage:not(.full) .dk-all::before{content:none}
-  html.stage:not(.full) .dk-all span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  html.stage:not(.full) :where(figure:not(.dk-wait)) .dk-line.all{display:flex;position:absolute;inset-inline-end:0;top:10px}
+  html.stage:not(.full) :where(figure:not(.dk-wait)) .dk-all{flex:none;width:44px;margin:0;padding:0;color:var(--ink-2)}
+  html.stage:not(.full) :where(figure:not(.dk-wait)) .dk-all::before{content:none}
+  html.stage:not(.full) :where(figure:not(.dk-wait)) .dk-all span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  /* a sandbox with many sliders: they wait for the whole screen, so the drawing has the room, and the button says where they are */
+  html.stage:not(.full) .dk-wait .dk-line.all{display:flex}
+  html.stage:not(.full) .dk-wait .dk-line~:is(.dk-slide,.dk-row){display:none}
   html.stage:not(.full) .all~:is(.dk-slide,.dk-row){margin-inline-end:54px}
   html.stage:not(.full) .plays .all~:is(.dk-slide,.dk-row){margin-inline-end:108px}
 }
@@ -1363,7 +1366,9 @@ html.full .dk-words>.sim-readout{display:block;min-height:6em;visibility:visible
   html.full .dk-i{position:absolute;top:6px;right:calc(var(--col) - 58px);margin:0}
   html.full .dk-note{inset:0 0 auto auto;max-width:460px}      /* under the hand that asked for it, at the corner beside the button */
   @media(min-height:600px){html.full .ctl-choice,html.full .ctl-choice>.ctl-name{flex:0 0 100%;margin:0}}      /* each on lines of its own, and its name over it, as over a slider */
-  /* a low window: less air, and five sliders or more stand two in a line, in a wider column */
+  /* more than six sliders (dk-wait) stand two in a line, in a wider column. In a low window so do five or more, and there is less air */
+  html.full figure.dk-wait{--col:clamp(440px,38vw,540px)}
+  html.full .dk-wait .dk-slide{grid-template-columns:repeat(2,minmax(0,1fr))}
   @media(max-height:740px){
     html.full .sim-controls{gap:12px;padding-block:52px 14px}
     html.full .dk-slide{row-gap:clamp(2px,1.1vh,8px)}
