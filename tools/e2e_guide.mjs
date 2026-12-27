@@ -7,8 +7,8 @@
         sentence it names really exists), the two hints open one after the other, and the solution solves every goal
      2. the task of the chapter: the same, up to its start (its solution is the learner's own work on paper)
      3. what to take: three lines, each with a picture of its own
-     4. the concept map, on a computer, in a low window and on a phone: no circle or name lies on another, every arrow is seen, a wrong word says so and stays, the
-        right words complete the map, and then a circle says what to remember and leads to its step */
+     4. the concept map, on a computer, in a low window and on a phone, upright and on its side: no circle or name lies on another, no word is cut by the side of the
+        screen, every arrow is seen, a wrong word says so and stays, the right words complete the map, and then a circle says what to remember and leads to its step */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { mkdir, readdir, readFile, stat } from 'node:fs/promises';
@@ -56,7 +56,7 @@ async function open(hash, size, seen) {
   await page.waitForSelector('.les-page.staged', { timeout: 20000 });
   return { ctx, page };
 }
-const COMPUTER = { viewport: { width: 1280, height: 720 } }, LOW = { viewport: { width: 1295, height: 600 } }, PHONE = { viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true };
+const COMPUTER = { viewport: { width: 1280, height: 720 } }, LOW = { viewport: { width: 1295, height: 600 } }, PHONE = { viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true }, SIDE = { ...PHONE, viewport: { width: 844, height: 390 } };
 
 /* the simulation that is on the stage now, and whether it has a drawing */
 const staged = (page, sim) => page.waitForFunction((id) => {
@@ -152,7 +152,7 @@ async function whole(d) {
   await ctx.close();
 }
 
-async function map(d, size, where) {
+async function map(d, size, where, near = 2) {      /* near: how many pixels two of them may share. A phone on its side has so little room between its rows that a word of two lines touches the name above it */
   const errors = [], name = d.id + ' map, ' + where, { ctx, page } = await open('#/lesson/' + d.id + '/sum/s2', size, errors);
   try {
     await page.waitForSelector('.k-map .map-n .pw', { timeout: 10000 });
@@ -165,18 +165,18 @@ async function map(d, size, where) {
     for (let i = 0; i < holes.length; i++) { const id = await clue(); if (!id) break; await page.click(`.map-b [data-word="${id}"]`); }
     check(name + ': the right words complete it', (await page.locator('.map-n.hole').count()) === 0);
     await page.waitForTimeout(400);
-    const hits = await page.evaluate(() => {
-      const out = [], box = (e, n) => { const r = e.getBoundingClientRect(); return { n, l: r.left + 2, r: r.right - 2, t: r.top + 2, b: r.bottom - 2 }; };
+    const hits = await page.evaluate((near) => {
+      const out = [], box = (e, n) => { const r = e.getBoundingClientRect(); return { n, l: r.left + near, r: r.right - near, t: r.top + near, b: r.bottom - near }; };
       const nodes = [...document.querySelectorAll('.map-n')].flatMap((n) => [box(n.querySelector('.pw'), n.dataset.node), box(n.lastElementChild, n.dataset.node)]);
       const words = [...document.querySelectorAll('.map-l')].map((l, i) => box(l, 'line ' + l.textContent));
       const list = nodes.concat(words), over = (a, b) => a.n !== b.n && a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
       for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) if (over(list[i], list[j])) out.push(list[i].n + ' × ' + list[j].n);
       const wide = document.querySelector('.map').getBoundingClientRect();
-      for (const b of list) if (b.l < -1 || b.r > innerWidth + 1) out.push(b.n + ' leaves the screen');
+      for (const b of list) if (b.l < near - 1 || b.r > innerWidth - near + 1) out.push(b.n + ' leaves the screen');
       const seen = [...document.querySelectorAll('.map-l')].filter((l) => l.offsetWidth).map((l) => l.getBoundingClientRect());          /* and the head of every arrow is seen: no word stands on it */
       document.querySelectorAll('.map svg g').forEach((g, i) => { const h = g.lastElementChild.getBoundingClientRect(), x = h.left + h.width / 2, y = h.top + h.height / 2; if (seen.some((r) => x > r.left && x < r.right && y > r.top && y < r.bottom)) out.push('a word covers the arrow of ' + document.querySelectorAll('.map-l')[i].textContent); });
       return { hits: [...new Set(out)], w: Math.round(wide.width), h: Math.round(wide.height) };
-    });
+    }, near);
     check(name + ': nothing lies on anything', !hits.hits.length, hits.hits.join(', ') + ` (${hits.w}×${hits.h})`);
     await page.locator('.map-n').first().click();
     check(name + ': a circle says what to remember, and leads to its step', norm(await page.locator('.map-s').innerText()).includes(norm(d.map.nodes[0].say).slice(0, 12)) && (await page.locator('.map-s a[href*="/' + d.map.nodes[0].to + '"]').count()) === 1);
@@ -192,7 +192,7 @@ for (const d of all) {
   for (const [key, t] of Object.entries(d.topics)) if (t.task) jobs.push(() => challenge(d, key, t.task));
   if (d.task) jobs.push(() => challenge(d, 'sum', d.task));
   jobs.push(() => whole(d));
-  if (d.map) { jobs.push(() => map(d, COMPUTER, 'computer')); jobs.push(() => map(d, LOW, 'low window')); jobs.push(() => map(d, PHONE, 'phone')); }
+  if (d.map) { jobs.push(() => map(d, COMPUTER, 'computer')); jobs.push(() => map(d, LOW, 'low window')); jobs.push(() => map(d, PHONE, 'phone')); jobs.push(() => map(d, SIDE, 'phone on its side', 4)); }
 }
 await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) await jobs.shift()(); }));
 await browser.close();

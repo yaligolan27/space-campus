@@ -106,7 +106,7 @@
     var sc = api.choice({ label: 'אתר השיגור', options: SITES.map(function (s, k) { return { value: k, label: s[0].split(',')[0] }; }), value: 2, onChange: function (v) { si = +v; } });
     var sa = api.slider({ label: 'כיוון השיגור, מהצפון', min: 0, max: 359, step: 1, value: 90, unit: 'מעלות', digits: 0 });
     var out = api.readout();
-    api.note('90 מעלות הם מזרח, 180 דרום ו-270 מערב. הקו הזהב: המישור של המסלול שמתקבל, כפי שהוא עובר מעל כדור הארץ. החץ הכתום: המהירות שהקרקע כבר נותנת למשגר, מזרחה.');
+    api.note('90 מעלות הם מזרח, 180 דרום ו-270 מערב. הקו הצהוב: המישור של המסלול שמתקבל, כפי שהוא עובר מעל כדור הארץ. החץ הכתום: המהירות שהקרקע כבר נותנת למשגר, מזרחה.');
     api.onState(function (s) { if (s.site != null) { si = s.site; sc.set(s.site); } if (s.az != null) sa.set(s.az); });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 520, S = SITES[si], lat = S[1], lon = S[2], az = sa.value;

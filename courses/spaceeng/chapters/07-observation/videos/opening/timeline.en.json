@@ -180,7 +180,7 @@
     "bright": 282.436
    },
    "say": "And now, a riddle. In the nineteen seventies, Betty Fleming, a researcher in Canada, was looking for things that are not on any map. She did not go out to sea. She looked at pictures from Landsat one, the first satellite that was built to photograph the continents. And there, in the open sea, twenty kilometres from the coast, a few points were too bright.",
-   "cap": "ועכשיו, חידה. בשנות ה-70 חיפשה Betty Fleming, חוקרת מקנדה, דברים שאין על אף מפה. היא לא יצאה לים. היא עברה על תמונות של Landsat 1, הלוויין הראשון שנבנה כדי לצלם את היבשות. ושם, בלב הים, 20 קילומטרים מהחוף, היו כמה נקודות בהירות מדי."
+   "cap": "ועכשיו, חידה. בשנות ה-70 חיפשה Betty Fleming, חוקרת מקנדה, דברים שלא מופיעים באף מפה. היא לא יצאה לים. היא עברה על תמונות של Landsat 1, הלוויין הראשון שנבנה כדי לצלם את היבשות. ושם, בלב הים, 20 קילומטרים מהחוף, היו כמה נקודות בהירות מדי."
   },
   {
    "id": "e2",
@@ -694,20 +694,20 @@
   ],
   [
    264.483,
-   267.108,
+   267.416,
    [
-    "דברים שאין על אף מפה."
+    "דברים שלא מופיעים באף מפה."
    ]
   ],
   [
-   267.108,
-   268.81,
+   267.416,
+   268.968,
    [
     "היא לא יצאה לים."
    ]
   ],
   [
-   268.81,
+   268.968,
    272.305,
    [
     "היא עברה על תמונות של Landsat 1,"

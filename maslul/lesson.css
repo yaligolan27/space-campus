@@ -274,7 +274,9 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 .map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .map path{fill:none;stroke:var(--line2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .map .on path{stroke:var(--mut)}
-.map-l{position:absolute;z-index:1;padding:1px 8px;transform:translate(-50%,-50%);border-radius:99px;background:var(--veil);font-size:15px;line-height:1.4;white-space:nowrap;color:var(--mut)}
+.map-l{position:absolute;z-index:1;box-sizing:border-box;width:max-content;max-width:calc(24vw - 82px);padding:2px 8px;transform:translate(-50%,-50%);border-radius:12px;background:var(--veil);font-size:clamp(13px,1.55vw,15px);line-height:1.26;text-align:center;text-wrap:balance;color:var(--mut)}      /* no wider than the way between two circles: on a phone on its side it takes two lines */
+.map-l.one{max-width:none;white-space:nowrap}                   /* beside a short way up or down there is room at the side, and none above */
+.map-l.two{max-width:88px}
 .map-l:not(.on){opacity:.7}
 .map-n{--w:clamp(58px,min(6.4vw,11.5vh),96px);position:absolute;z-index:2;display:grid;justify-items:center;gap:5px;width:150px;padding:0;border:0;background:none;transform:translate(-50%,-50%);color:var(--ink);font-size:16px;line-height:1.2}
 .map-n b{font-weight:500}
@@ -291,7 +293,7 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 .map-b[hidden]{display:none}
 .map.sheet{width:560px;height:590px;min-height:0;margin-inline:auto}                    /* the size it has on paper (P.print in lesson.js) */
 .map.sheet .map-n{--w:64px;width:128px;font-size:14px}
-.map.sheet .map-l{display:block;font-size:13px}
+.map.sheet .map-l{display:block;max-width:none;font-size:13px}
 .map-w{min-height:48px;padding:0 24px;border:0;border-radius:99px;background:var(--pris);color:var(--ink);font-size:17px;font-weight:500}
 .map-w.no{box-shadow:inset 0 0 0 2px var(--coral)}
 @media (hover:hover){.map-w:hover{background:var(--line2)}}
