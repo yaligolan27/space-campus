@@ -198,9 +198,10 @@
       K.text(ctx, 'p', px + ux * (pw / 2 + 12), py + uy * (pw / 2 + 12), C.a, K.SYM);
       K.text(ctx, 'f', L.sx + dx / 2 - 16, sy + dy / 2, C.a, K.SYM);
       H.satIcon(ctx, L.sx, sy, C);
-      K.text(ctx, 'H', L.sx + (gx - L.sx) * 0.55 + 12, sy + (L.gy - sy) * 0.55, C.text, K.SYM);
+      var far = L.gy - sy, u = 0.55 + 0.17 * K.clamp((168 - far) / 98, 0, 1);      /* a satellite that is drawn low: the letter goes down along the line, and the angle comes up to the satellite */
+      K.text(ctx, 'H', L.sx + (gx - L.sx) * u + 12, sy + far * u, C.text, K.SYM);
       K.tag(ctx, fmt(hk.value, 0) + ' ק"מ', L.sx - 12, (sy + L.gy) / 2 + 14, C.text, K.SMALL, 'right', true);
-      if (ang.value > 0) K.text(ctx, fmt(ang.value, 0) + '°', L.sx + 10, sy + 64, C.you, K.NUMS, 'left');
+      if (ang.value > 0) K.text(ctx, fmt(ang.value, 0) + '°', L.sx + 10, sy + Math.min(64, far * 0.38), C.you, K.NUMS, 'left');
       K.text(ctx, 'לא בקנה מידה', L.gx1, 14, C.muted, K.SMALL, 'right', true);
       /* the top view: the car as the pixels sample it */
       var bx = L.bx, by = L.by, bw = L.bw, bh = L.bh, Wm = 6.4, sc = bw / Wm, Hmv = bh / sc, cx = Wm / 2, cy = Hmv / 2, i, j;

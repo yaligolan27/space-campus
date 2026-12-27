@@ -121,6 +121,7 @@
       function arrow(from, dir, r0, len, color, wd) { return S.arrow(ctx, cam, S.add(from, dir, r0), S.add(from, dir, len), color, wd); }
       /* where the letters of its axes stand, and how free a place for a word is of them and of the Earth itself: 1, less as they come near, 0 when they are there */
       var z1 = cam.at(S.add(p, POLE, G.len * 1.2)), y1 = cam.at(S.add(p, EAST, G.len * 1.2)), t1 = cam.at(S.add(p, way, G.len * (ax === 'moon' ? 1.3 : 1.2)));
+      y1[1] = Math.min(y1[1], h - 9);      /* in December the axis points out of the picture on a large screen */
       function free(s, x, y) { var tw = L.wide(ctx, s, K.SMALL), g = 99; [[E, re], [z1, 7], [y1, 7], [t1, 8]].forEach(function (o) { g = Math.min(g, Math.max(x - o[0][0], o[0][0] - x - tw, Math.abs(y - o[0][1]) - 9) - o[1]); }); return K.clamp((g - 1) / 14, 0, 1); }
       function word(s, x, y, c, a) { if (a < 0.06) return; ctx.save(); ctx.globalAlpha = a; K.text(ctx, s, x, y, c, K.SMALL, 'left', true); ctx.restore(); }
       /* the same axis in the four seasons: the arrows are parallel */

@@ -3,7 +3,7 @@
      node tools/e2e_sims.mjs                          every chapter      after: bash tools/build_web.sh
      node tools/e2e_sims.mjs spaceeng/04 apollo/02    only these chapters
      … --size 400x300                                 another size of the picture, instead of the nine below. After a change in a drawing also
-                                                      390x346 (behind the words of a common phone) and 573x670 (a tablet that lies on its side)
+                                                      390x346 (behind the words of a common phone) and 538x552 (behind them in a small window of a computer)
      … --shots <dir>                                  a picture of every drawing that fails (with --all, of every drawing)
      … --part 1/2                                     half of the work, and 2/2 the other half: two machines at the same time (site-check.sh: four)
      … --only t1-find,t2-map                          only these drawings of the chapters: a few seconds, after a change in one of them
@@ -12,9 +12,9 @@
                                                       minutes for a chapter, and with --only seconds
    What is checked, in the low place above the words of a phone (390×224: the phone lay on its side when the drawings were built, and was
    turned) and beside them on a phone that lies on its side (359×298), on the whole screen of a small phone behind them (360×262), above
-   the words of a tablet that stands (738×330) and behind them (760×430), in an article (680×392), and beside the text of a study page, on paper and
-   with its caption under it, in an ordinary window (400×544) and in a low one (400×411); and opened on the whole screen of a computer
-   (1342×714):
+   the words of a tablet that stands (738×330), behind them on one that lies on its side (573×670), in an article (680×392; in a low window it is
+   lower, and there the place is as above the words of the tablet), and beside the text of a study page, on paper and with its caption under it, in an
+   ordinary window (400×544) and in a low one (400×411); and opened on the whole screen of a computer (1342×714):
      1. the drawing comes, and nothing fails in it
      2. no word of it is cut at the edge of its picture. engine/campus.js gives a low picture the height its last line needs (room()),
         and the page of the stage moves in what stands at the very edge (tools/build_hub_apollo.py), so a drawing that fails here
@@ -77,7 +77,7 @@ const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)), 'dist');
 const args = process.argv.slice(2), take = (name, n) => { const i = args.indexOf(name); return i < 0 ? '' : args.splice(i, n)[n - 1]; };
 const SHOTS = take('--shots', 2), SIZE = take('--size', 2), ALL = !!take('--all', 1), ROOMS = !!take('--rooms', 1), ONLY = take('--only', 2);
 const [PART, PARTS] = (take('--part', 2) || '1/1').split('/').map(Number);
-const SIZES = (SIZE ? [SIZE] : ['390x224', '359x298', '360x262', '738x330', '760x430', '680x392', '400x544', '400x411', '1342x714']).map((s) => s.split('x').map(Number));
+const SIZES = (SIZE ? [SIZE] : ['390x224', '359x298', '360x262', '738x330', '680x392', '573x670', '400x544', '400x411', '1342x714']).map((s) => s.split('x').map(Number));
 if (SHOTS) await mkdir(SHOTS, { recursive: true });
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -299,7 +299,7 @@ if (ROOMS) {
   await browsers[0].close(); server.close(); console.log(Math.round((Date.now() - started) / 1000) + ' seconds. Now: bash tools/build_web.sh'); process.exit(0);
 }
 async function look(browser, ch, [W, H]) {
-  const open = W >= 900, study = H > W && H >= 400, phone = W < 600 && !study, low = W >= 300 && W < 560 && H - (H >= 400 ? 140 : W < 375 && H >= 260 ? 72 : 50) < 0.68 * W;      /* low: the places of lies() in engine/campus.js that are narrower than a drawing's sheet: opened, it has another form there */
+  const open = W >= 900, study = H > W && H >= 400 && W <= 520, phone = W < 600 && !study, low = W >= 300 && W < 560 && H - (H >= 400 ? 140 : W < 375 && H >= 260 ? 72 : 50) < 0.68 * W;      /* low: the places of lies() in engine/campus.js that are narrower than a drawing's sheet: opened, it has another form there */
   const from = W === 390 ? [844, 390] : [W, H];      /* a phone that is turned: its drawings were built for a wide place, and the low one came later */
   const errors = [], ctx = await browser.newContext({ viewport: { width: from[0], height: from[1] }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce', locale: 'he-IL' }), page = await ctx.newPage(), name = ch.name + ch.piece + ', ' + W + '×' + H;
   const say = (m) => page.evaluate((m) => document.querySelector('iframe').contentWindow.postMessage(m, '*'), { campusStage: 1, ms: 0, ...(study ? { day: true, cap: true, free: true } : open ? { full: true, cap: true } : {}), ...m });
@@ -751,7 +751,7 @@ function pieces(ch) {
 }
 /* the longest first, six at a time in a browser: a page waits more than it works. Each goes to the part that has the least so far, so that all parts are about as long:
    how long all the drawings take at a size was measured, in seconds. At 400×544, the ordinary window, most of the other checks are made */
-const LONG = { '390x224': 86, '359x298': 71, '360x262': 75, '738x330': 62, '760x430': 95, '680x392': 95, '400x544': 481, '400x411': 120, '1342x714': 134 }, parts = Array(PARTS).fill(0);
+const LONG = { '390x224': 86, '359x298': 71, '360x262': 75, '738x330': 62, '680x392': 95, '573x670': 95, '400x544': 481, '400x411': 120, '1342x714': 134 }, parts = Array(PARTS).fill(0);
 const jobs = chapters.flatMap(pieces).flatMap((c) => SIZES.map((s) => [c, s, c.shows.length * (LONG[s.join('x')] || 100)])).sort((a, b) => b[2] - a[2])
   .filter((j) => { const p = parts.indexOf(Math.min(...parts)); parts[p] += j[2]; return p === PART - 1; }), all = jobs.length;
 const seconds = () => Math.round((Date.now() - started) / 1000); let done = 0;

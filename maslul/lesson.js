@@ -125,7 +125,7 @@
       if (d.open) full(true, f);
       if (d.key) key(d.key, d.shift);
     }
-    function tight(el) { return el.clientHeight < (el.clientWidth > 480 ? 331 : 400); }      /* a simulation in this place has no room for words under its controls (EMBED_CSS in tools/build_hub_apollo.py): what it says after a touch, and in an article its caption too, stand under it here */
+    function tight(el) { return el.clientHeight < (el.clientWidth > 480 ? 381 : 400); }      /* a simulation in this place has no room for words under its controls (EMBED_CSS in tools/build_hub_apollo.py): what it says after a touch, and in an article its caption too, stand under it here */
     function tells(d, fr) { return tight(fr) ? d.say || '' : ''; }
     function told(f, h) { f.cap.lastChild.innerHTML = h; f.cap.classList.toggle('said', !!h); if (h) f.cap.style.minHeight = f.cap.offsetHeight + 'px'; }      /* it may grow under the finger, and never jumps back */
     window.addEventListener('message', onMsg);

@@ -1250,7 +1250,7 @@ html.stage figure.sim.on{opacity:1;visibility:visible}
 html.stage figure.sim.swap{transition:none}      /* the other form of the same drawing, in a place that changed: at once */
 /* beside a text that is read a figure takes the room it needs, and no more: the drawing stands on its controls, and the two are one
    figure in the middle of the place (stand() in engine/campus.js) */
-@media(min-height:331px){
+@media(max-width:480px) and (min-height:331px),(min-width:481px) and (min-height:381px){
   html.stage.cap:not(.full) figure.sim{translate:0 var(--up,0)}
   html.stage.cap:not(.full) .sim-stage>canvas{translate:0 var(--down,0)}
   html.stage.cap:not(.full) .view-toggle{translate:0 var(--switch,0)}
@@ -1301,8 +1301,9 @@ html.stage figure.sim:has(.sim-controls :is(input,.sim-btn)) :is(.grab-hint,.orb
   html.stage:not(.full) .plays .ctl-val{grid-area:1/2;min-width:0;text-align:left}
   html.stage:not(.full) .plays .ctl input[type=range]{grid-area:2/1/auto/span 2;width:100%}
 }
-/* wide but low, in an article on a phone on its side: one line here too, or nothing is left for the drawing */
-@media(min-width:481px) and (max-height:330px){
+/* wide but low, in an article in a low window of a computer and on a phone on its side: one line here too, or little is left for the drawing. Up to 380px, and
+   the engine (lies() in engine/campus.js) and the lesson (tight() in maslul/lesson.js) go by the same number */
+@media(min-width:481px) and (max-height:380px){
   html.stage:not(.full) .sim-controls{padding:4px 6px 0}
   html.stage:not(.full) .dk-open{display:grid}
   html.stage:not(.full) .dk-line.all{display:flex}
@@ -1312,7 +1313,7 @@ html.stage figure.sim:has(.sim-controls :is(input,.sim-btn)) :is(.grab-hint,.orb
 }
 /* everywhere else it has all its controls under it already, and the button that opens it stands at the corner of the drawing, over the
    end of the first line; so it does in the sandbox of a mission, which needs no words there */
-@media(min-width:481px) and (min-height:331px){
+@media(min-width:481px) and (min-height:381px){
   html.stage:not(.full) .dk-open{display:grid}
   html.stage :is(.dk-open,.dk-play){align-self:start}
   html.stage:not(.full) .sim-controls{position:relative}
@@ -1327,7 +1328,7 @@ html.stage figure.sim:has(.sim-controls :is(input,.sim-btn)) :is(.grab-hint,.orb
   html.stage:not(.full) .plays .all~:is(.dk-slide,.dk-row){margin-inline-end:108px}
 }
 /* there, and on the whole screen of a tablet, the names stand over the sliders (name_over). A place 520 px wide, beside the text on a wide computer screen, is high: there each slider has a line of its own */
-""" + name_over("html.fill:not(.full)", "(min-width:530px) and (min-height:331px),(min-width:481px) and (min-height:331px) and (max-height:460px)", "(min-width:600px) and (min-height:331px)") \
+""" + name_over("html.fill:not(.full)", "(min-width:530px) and (min-height:381px),(min-width:481px) and (min-height:381px) and (max-height:460px)", "(min-width:600px) and (min-height:381px)") \
     + name_over("html.full", tablet(530), tablet(700)) + """\
 /* a line of buttons that rolls: where more of them are hidden it fades (lines() in engine/campus.js) */
 html.stage:not(.full) .dk-line>.dk-row.long,html.full .dk-names.long{
