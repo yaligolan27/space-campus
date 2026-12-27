@@ -101,6 +101,7 @@ table.ex th.nc{font-family:var(--f-ui);font-size:13px}
 .st-line{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;margin:0 0 14px;font-size:14.5px;color:var(--ink-2)}
 .cnt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .u-acts{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:14px}
+.u-acts[hidden]{display:none}
 .u-row{display:grid;gap:8px;padding:12px 14px;border-radius:16px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--hair)}
 .u-row .row-t b{white-space:normal}
 .u-head{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}

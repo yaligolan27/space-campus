@@ -2,7 +2,6 @@
 (function () {
   'use strict';
   /* ---- constants (fact log: plan/01-sources.md) ---- */
-  var G = 6.674e-11;              // N m^2/kg^2, gravitational constant
   var MU = 398600.4418;           // km^3/s^2, G times the mass of the Earth
   var R_E = 6371;                 // km, mean radius of the Earth
   var H_ISS = 420, H_GPS = 20200, H_GEO = 35786;   // km, altitudes above the ground
@@ -30,10 +29,6 @@
     ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); ctx.restore();
   }
   function dot(ctx, x, y, r, color) { ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore(); }
-  function line(ctx, x1, y1, x2, y2, color, w, dash) {
-    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 1; if (dash) ctx.setLineDash(dash);
-    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
-  }
   function earth(ctx, cx, cy, R, C) {
     if (window.Campus && Campus.earth && Campus.earth(ctx, cx, cy, R)) return;      /* the photograph, in a lesson */
     var g = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R);
@@ -228,33 +223,5 @@
       }
       draw();
     });
-  });
-
-  /* =====================================================================================
-     Glossary visuals
-     ===================================================================================== */
-  Campus.gloss('g-inverse-square', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.4), t = 0;
-    function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, y = h * 0.5, d = 1.5 + 0.5 * Math.sin(t * 0.9), half = d * w * 0.18, L = w * 0.16 / (d * d);
-      ctx.clearRect(0, 0, w, h);
-      line(ctx, w / 2 - half, y, w / 2 + half, y, C.line, 1.5, [4, 5]);
-      dot(ctx, w / 2 - half, y, 11, C.a); dot(ctx, w / 2 + half, y, 11, C.you);
-      arrow(ctx, w / 2 - half, y - 20, w / 2 - half + L, y - 20, C.e, 3.5); arrow(ctx, w / 2 + half, y + 20, w / 2 + half - L, y + 20, C.e, 3.5);
-    }
-    api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
-  });
-  Campus.gloss('g-free-fall', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.7), t = 0;
-    function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, yT = 18, yG = h - 14, T = 1.2, tc = Math.min(t % 2, T), i, y;
-      ctx.clearRect(0, 0, w, h);
-      line(ctx, w * 0.2, yG, w * 0.8, yG, C.muted, 1.5);
-      for (i = 0; i * 0.2 <= tc + 1e-6; i++) dot(ctx, w / 2, yT + (yG - yT - 9) * Math.pow(i * 0.2 / T, 2), 3, C.you + '66');
-      y = yT + (yG - yT - 9) * Math.pow(tc / T, 2);
-      if (tc < T) arrow(ctx, w / 2 + 22, y, w / 2 + 22, y + 30, C.d, 3);
-      dot(ctx, w / 2, y, 8, C.you);
-    }
-    api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
   });
 })();

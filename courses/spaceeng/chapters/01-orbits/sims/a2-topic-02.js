@@ -18,7 +18,7 @@
     { he: 'גאוסטציונרי', a: 42164 }
   ];
   var LABEL = '600 14px "Noto Sans Hebrew", sans-serif', SMALL = '500 13px "Noto Sans Hebrew", sans-serif';
-  var NUM = '500 17px "Handjet", monospace', TICK = '500 16px "Handjet", monospace', SYM = 'italic 600 19px "STIX Two Text", "STIX Two Math", serif';
+  var NUM = '500 17px "Handjet", monospace', TICK = '500 16px "Handjet", monospace';
 
   /* ---- drawing helpers ---- */
   function arrow(ctx, x1, y1, x2, y2, color, w, dash) {
@@ -256,43 +256,5 @@
     }
     api.onDraw(draw);
     api.loop(function (dt) { ang = ((ang + dt * TWO_PI / (period(sa.value) / 3600 * 0.6)) % TWO_PI + TWO_PI) % TWO_PI; draw(); });
-  });
-
-  /* =====================================================================================
-     4. Same a, same period: a circle and an ellipse that come back together.
-     ===================================================================================== */
-
-  /* =====================================================================================
-     Glossary visuals
-     ===================================================================================== */
-  Campus.gloss('g-areas', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), t = 0, e = 0.6, N = 8;
-    function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, A = Math.min(w * 0.4, h * 0.44), B = A * Math.sqrt(1 - e * e), cx = w / 2, cy = h / 2, fx = cx + A * e;
-      function P(E) { return [cx + A * Math.cos(E), cy - B * Math.sin(E)]; }
-      var dM = TWO_PI / N, M = TWO_PI * ((t / 8) % 1), E = kepE(M, e), p = P(E);
-      ctx.clearRect(0, 0, w, h);
-      sector(ctx, P, fx, cy, e, -dM / 2, dM / 2, C.d + '66'); sector(ctx, P, fx, cy, e, Math.PI - dM / 2, Math.PI + dM / 2, C.e + '66');
-      ctx.save(); ctx.strokeStyle = C.muted; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(cx, cy, A, B, 0, 0, TWO_PI); ctx.stroke(); ctx.restore();
-      earth(ctx, fx, cy, 7, C);
-      seg(ctx, fx, cy, p[0], p[1], C.you, 1.2); dot(ctx, p[0], p[1], 5, C.you);
-    }
-    api.onDraw(draw);
-    api.loop(function (dt) { t += dt; draw(); });
-  });
-
-  Campus.gloss('g-third', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), t = 0;
-    function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, R2 = Math.min(w * 0.42, h * 0.44), R1 = R2 / 4, cx = w / 2, cy = h / 2;
-      var a1 = TWO_PI * t / 2, a2 = TWO_PI * t / 16;                                 // a four times larger: the period is eight times longer
-      ctx.clearRect(0, 0, w, h);
-      ring(ctx, cx, cy, R2, C.a, 2); ring(ctx, cx, cy, R1, C.a, 2);
-      earth(ctx, cx, cy, 7, C);
-      dot(ctx, cx + R1 * Math.cos(a1), cy - R1 * Math.sin(a1), 4.5, C.you); dot(ctx, cx + R2 * Math.cos(a2), cy - R2 * Math.sin(a2), 4.5, C.you);
-      text(ctx, 'a, T', cx, cy - R1 - 11, C.text, SMALL); text(ctx, '4a, 8T', cx, cy - R2 + 13, C.text, SMALL);
-    }
-    api.onDraw(draw);
-    api.loop(function (dt) { t += dt; draw(); });
   });
 })();

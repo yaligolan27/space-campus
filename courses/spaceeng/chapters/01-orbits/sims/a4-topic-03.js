@@ -1,7 +1,7 @@
 /* Chapter 4, topic 3: highly elliptical orbits (Molniya, Tundra, QZSS). */
 (function () {
   'use strict';
-  var K = window.ApolloCh4, fmt = K.fmt, D2R = K.D2R, R2D = K.R2D, TAU = 2 * Math.PI;
+  var K = window.ApolloCh4, fmt = K.fmt, TAU = 2 * Math.PI;
   /* ---- constants (fact log: plan/01-sources.md) ---- */
   var A_MOL = Math.pow(K.MU * Math.pow(K.T_SID / 2 / TAU, 2), 1 / 3);   // km, semi-major axis for half a sidereal day (26,562)
   var T_MOL = K.T_SID / 2;                                              // s, 11 h 58 min
@@ -124,48 +124,5 @@
     }
     api.onDraw(draw);
     api.loop(function (dt) { t += dt * 5400; draw(); });
-  });
-
-  /* =====================================================================================
-     4. The one-day cousins, Tundra and QZSS: the figure-of-eight simulation of topic 2 with two presets.
-     ===================================================================================== */
-  var TUNDRA = { label: 'טונדרה', inc: 63.4, ecc: 0.27, lon: -96, mark: { name: 'שיקגו', lat: 41.9, lon: -87.6 } };   // deg; Sirius-like orbit over North America
-  var QZSS = { label: 'QZSS', inc: 43, ecc: 0.075, lon: 135, mark: { name: 'טוקיו', lat: 35.7, lon: 139.7 } };        // deg; approximate values
-
-  /* ---- glossary visuals ---- */
-  Campus.gloss('g-heo', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), t = 0;
-    function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, e = 0.7, a = A_MOL, k = Math.min((w - 24) / (2 * a), (h - 16) / (2 * a * Math.sqrt(1 - e * e))), cx = w / 2, cy = h / 2, fx = cx - a * e * k, j, p, E;
-      function S(q) { return [fx - q[0] * k, cy - q[1] * k]; }
-      ctx.clearRect(0, 0, w, h);
-      ctx.save(); ctx.strokeStyle = C.e + 'aa'; ctx.lineWidth = 2; ctx.beginPath();
-      for (j = 0; j <= 80; j++) { p = S(ellipsePoint(a, e, TAU * j / 80)); if (j) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }
-      ctx.stroke(); ctx.restore();
-      K.earthDisc(ctx, fx, cy, K.RE * k, C);
-      for (j = 0; j < 24; j++) { E = K.kepler(TAU * (j + 0.5) / 24, e); p = S(ellipsePoint(a, e, E)); K.dot(ctx, p[0], p[1], 2.5, Math.cos(E) < 0 ? C.b : C.a); }
-      E = K.kepler(TAU * (t / 8), e); p = S(ellipsePoint(a, e, E)); K.sat(ctx, p[0], p[1], C, null, 4);
-    }
-    api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
-  });
-  Campus.gloss('g-molniya', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.9), t = 0, ring = null, mix = 0, rot = api.orbit(cv, { min: -102, max: 78 });
-    function at(nu) {
-      var r = A_MOL * (1 - E_MOL * E_MOL) / (1 + E_MOL * Math.cos(nu)), u = 270 * D2R + nu, i = I_MOL * D2R;
-      return [Math.asin(Math.sin(i) * Math.sin(u)) * R2D, 20 + Math.atan2(Math.cos(i) * Math.sin(u), Math.cos(u)) * R2D, r / K.RE];
-    }
-    function draw() {
-      mix += ((rot.touched ? 1 : 0) - mix) * 0.15;                    // once turned by hand, glide the Earth to the middle so the orbit stays in view
-      var ctx = cv.ctx, w = cv.w, h = cv.h, R = Math.min(w, h) * (0.085 - 0.02 * mix), cx = w * 0.5, cy = h * (0.8 - 0.3 * mix), j;
-      if (!ring) { ring = []; for (j = 0; j <= 120; j++) ring.push(at(TAU * j / 120)); }
-      ctx.clearRect(0, 0, w, h);
-      var G = K.globe(ctx, cx, cy, R, C, { lat0: 12 + rot.pitch, lon0: -t * 8 - rot.yaw }, { faint: true }), GI = K.globe(ctx, cx, cy, R, C, { lat0: 12 + rot.pitch, lon0: -rot.yaw }, { bare: true });
-      GI.path(ring, C.b, 2, { vary: true, back: C.b + '55' });
-      var E = K.kepler(TAU * t / 9, E_MOL), nu = 2 * Math.atan2(Math.sqrt(1 + E_MOL) * Math.sin(E / 2), Math.sqrt(1 - E_MOL) * Math.cos(E / 2)), q = at(nu), p = GI.P(q[0], q[1], q[2]);
-      if (!p.hid) K.sat(ctx, p.x, p.y, C, null, 4);
-      K.text(ctx, '63.4°', w - 10, 14, C.b, K.NUMS, 'right');
-      void G;
-    }
-    api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
   });
 })();

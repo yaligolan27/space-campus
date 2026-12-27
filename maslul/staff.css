@@ -9,25 +9,27 @@
 .stf .small{font-size:15px;line-height:1.55}
 .stf .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* ---- the head: name of the system, the cohort and the role ---- */
-.stf .st-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 18px;flex-wrap:wrap;margin:0 0 18px}
-.stf .st-head h1{font-size:clamp(30px,3.4vw,46px);font-weight:600;line-height:1.1;letter-spacing:-.012em}
+/* ---- the head: name of the system, and which cohort when there are a few ---- */
+.stf .st-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 18px;flex-wrap:wrap;margin:0 0 26px}
+.stf .st-head h1{font-size:clamp(34px,4vw,58px);font-weight:600;line-height:1.08;letter-spacing:-.012em}
 .stf .st-head p{margin-top:8px;font-size:17px;color:var(--mut)}
 .stf .st-head .in{width:auto;max-width:100%;min-height:44px;font-size:16px;padding-block:6px}
 
 /* ---- the screens of the system: words on one line, the open one underlined (scrolls sideways on a phone) ---- */
-.stf .tabs{display:flex;gap:4px;overflow-x:auto;padding:0;margin:0 0 24px;border-bottom:1px solid var(--hair);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.stf .tabs{display:flex;gap:4px;overflow-x:auto;padding:0;margin:0 0 26px;border-bottom:1px solid var(--hair);scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .stf .tabs::-webkit-scrollbar{display:none}
 .stf .tabs .tab{flex:none;display:inline-flex;flex-direction:row;align-items:center;gap:8px;min-height:48px;height:auto;padding:0 14px;border-bottom:2px solid transparent;color:var(--mut);font-size:16.5px;font-weight:500;white-space:nowrap;position:static}
 @media (hover:hover){.stf .tabs .tab:hover{color:var(--ink)}}
 .stf .tabs .tab[aria-current="page"]{color:var(--ink);border-bottom-color:var(--pri)}
 .stf .tabs .tab:last-child{margin-inline-start:auto}
-.stf .tabs .tab .n{min-width:22px;height:22px;padding:0 6px;border-radius:99px;display:grid;place-items:center;font-size:13px;font-weight:600;background:var(--sun);color:var(--on-sun)}
+.stf .tabs .tab .badge{position:static;margin:0}
 
 /* ---- a part of a screen: a line above it, its name, a few words ---- */
 .stf .pnl{margin-bottom:34px}
 .stf #view>.pnl:first-child,.stf #view>div:not(.two-col)>.pnl:first-child{border-top:0;padding-top:0}      /* the line under the tabs is enough */
 .stf .pnl>h2{font-size:22px;font-weight:600;line-height:1.25;margin:0 0 4px}
+.stf .pnl>h2+:not(p,.rows,.a-row,.u-row){margin-top:12px}
+.stf .pnl>h2+.a-row,.stf .pnl>h2+.u-row{border-top:0;padding-top:4px}
 .stf .pnl>h2+p,.stf .pnl .lead{margin:0 0 14px;color:var(--mut);font-size:16px;line-height:1.55;max-width:44em}
 .stf .pnl h3{margin:22px 0 8px;font-size:17px;font-weight:600;color:var(--ink)}
 .stf .two-col{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:34px 48px;align-items:start}
@@ -43,17 +45,21 @@
 .stf .empty h1{font-size:28px;font-weight:600;color:var(--ink);margin-bottom:6px}
 .stf .empty .btn{margin-top:14px}
 
-/* ---- numbers at a glance ---- */
-.stf .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:22px 32px;margin-bottom:34px}
-.stf .tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px 0 0;color:var(--ink)}
-.stf .tile b{font-size:44px;font-weight:600;line-height:1;letter-spacing:-.012em;font-variant-numeric:tabular-nums;color:var(--ink)}
-.stf .tile span{font-size:16px;font-weight:500;color:var(--ink2)}
-.stf a.tile span{text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:5px}
-@media (hover:hover){.stf a.tile:hover b{text-decoration:none}.stf a.tile:hover span{text-decoration-color:var(--ink)}}
-.stf .tile small{font-size:14.5px;color:var(--mut);white-space:normal}
-.stf .tile.ok b{color:var(--oki)}
-.stf .tile.bad b{color:var(--corali)}
-.stf .tile.warn b{color:var(--suni)}
+/* ---- the morning (היום): what waits, one number, who needs attention. Most of it is the language of the campus management
+   (.mng-* in app.css): the same rows, folds and numbers ---- */
+.stf .st-day{display:flex;flex-direction:column;gap:26px;min-width:0}
+.stf .st-day .pnl,.stf .st-day .note-box{margin:0}
+.stf .st-day .cols{margin-top:4px}
+.stf .fold-in>.rsn{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:0 28px;max-width:none;padding:0;font-size:16px;overflow:hidden}
+.stf .rsn>li{position:relative;align-items:flex-start;margin-top:-1px;border-top:1px solid var(--hair)}
+.stf .rsn .mng-nm::after{content:"";position:absolute;inset:0}      /* the whole line opens the card */
+.stf .rsn .facts,.stf .by-c .facts{display:flex;flex-wrap:wrap;gap:0 16px}
+@media (min-width:761px){      /* one line for each personal commander: the name, how many came, and the words of it in columns */
+  .stf .by-c>.mng-cr{display:grid;grid-template-columns:minmax(0,1fr) minmax(40px,180px) 286px;gap:0 24px;padding:0;min-height:52px}
+  .stf .by-c .facts{display:grid;grid-template-columns:1fr 126px;gap:16px}
+}
+@media (hover:hover){.stf .rsn>li:hover .mng-nm{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}}
+.stf .to-set .row small{white-space:normal}
 
 /* ---- a word about a thing: its colour says it, with no pill around it ---- */
 .stf .chip,.dlg .chip{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:500;line-height:1.5;white-space:nowrap;color:var(--mut)}
@@ -61,39 +67,61 @@
 .stf .chip.bad{color:var(--corali)}
 .stf .chip.warn{color:var(--suni)}
 .stf .chip.info{color:var(--ink2)}
-.stf .chip.gold{color:var(--vioi)}
+.stf .chip.ink{color:var(--ink)}
+.stf .chip.gold{color:var(--ink)}
 
 /* ---- lists ---- */
-.stf .rows,.stf .ins,.stf .fe{display:grid}
+.stf .rows,.stf .fe{display:grid}
 .stf .row{display:flex;align-items:center;gap:14px;min-height:60px;padding:12px 0;border-top:1px solid var(--hair);color:var(--ink);text-align:start;width:100%}
-.stf .rows>.row:first-child,.stf .ins>.row:first-child{border-top:0}
+.stf .rows>.row:first-child{border-top:0}
 @media (hover:hover){.stf a.row:hover .row-t b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}}
 .stf .row-t{flex:1;min-width:0;display:grid;line-height:1.4}
 .stf .row-t b{font-size:17px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stf .row-t small{font-size:15px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stf .row-side{flex:none;display:flex;align-items:center;gap:4px 16px;flex-wrap:wrap;justify-content:flex-end}
-.stf .row-go{flex:none;color:var(--mut);font-size:18px}
+.stf .row-go{flex:none;display:inline-flex;color:var(--mut)}
+.stf .row-go .ic{width:18px;height:18px}
+.stf .mng-asks .row-go .ic{width:15px;height:15px}
+/* the trainees: what is said about each stands in columns, under one line that names them. On a phone it stands in one line under the name */
+.stf .t-cols{display:flex;align-items:flex-end;gap:14px;padding:4px 0 8px;font-size:15px;color:var(--mut)}
+.stf .t-cols[hidden]{display:none}
+.stf .t-cols .row-side{margin-inline-start:auto}
+.stf .t-cols::after{content:"";flex:none;width:18px}      /* the place of the arrow at the end of a row */
+.stf .t-row .row-side,.stf .t-cols .row-side{gap:0 26px;flex-wrap:nowrap}
+.stf .c-day{width:74px}
+.stf .c-ex{width:88px}
+.stf .c-rd{width:104px}
+.stf .c-ex .nc{font-size:16px;font-weight:500;color:var(--ink2);font-variant-numeric:tabular-nums}
+.stf .c-ex .warn,.stf .ph.warn{color:var(--suni)}
+.stf .t-row .facts{display:flex;flex-wrap:wrap;gap:0 16px;white-space:normal}
+.stf .t-row .ph{display:none}
 /* those who have no commander yet: the name leads to the card, and the choice stands in the row */
 .stf .as-row .row-t{color:inherit}
 .stf .as-row .row-t b{white-space:normal}
 .stf .as-row .in{flex:none;width:232px;min-width:0}
 @media (hover:hover){.stf .as-row .row-t:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}}
-.stf .ins .row small{white-space:normal}
-.stf .ins-i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--ink2)}
-.stf .ins-i.s1{background:var(--sun)}
-.stf .ins-i.s2{background:var(--coral)}
-.stf .ava-i{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:16px;background:color-mix(in srgb,var(--ink) 16%,transparent);color:var(--ink)}
+.stf .ava-i{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:16px;background:color-mix(in srgb,var(--ink) 16%,transparent);color:var(--ink)}
 .stf .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 20px;margin:0;font-size:16px;line-height:1.55}
 .stf .kv dt{color:var(--mut);white-space:nowrap}
 .stf .kv dd{margin:0;overflow-wrap:anywhere}
 .stf .lvl{display:grid;gap:10px;margin:0;padding:0;list-style:none;font-size:16px;line-height:1.6;color:var(--ink2)}
 .stf .lvl b{color:var(--ink);font-weight:600}
 .stf .cnt{display:flex;gap:4px 18px;flex-wrap:wrap;margin-bottom:12px}
+.stf .cnt-l{display:flex;align-items:center;justify-content:space-between;gap:0 24px;flex-wrap:wrap;min-height:44px;margin-bottom:6px}
+.stf .cnt-l .cnt{margin:0}
+.stf .cnt-l .link-btn{font-size:15.5px}
 .stf .u-row,.stf .req,.stf .note{display:grid;gap:8px;padding:14px 0;border-top:1px solid var(--hair)}
+.stf .rows>:is(.u-row,.note):first-child{border-top:0}
 .stf .u-row .row-t b,.stf .u-row .row-t small{white-space:normal;overflow-wrap:anywhere}
+/* one person in one line (the staff, the users): the face, the name, what they are here, what can be done */
+.stf .u-p{grid-template-columns:40px minmax(0,1fr) minmax(0,236px) minmax(48px,auto);gap:0 14px;align-items:center;padding:9px 0;min-height:62px}
+.stf .u-p.wide{grid-template-columns:40px minmax(0,1fr) minmax(0,210px) 132px}
+.stf .u-p>.u-end{grid-column:4;justify-self:end;display:flex;align-items:center;gap:0 14px}
+.stf .u-p>.u-acts{grid-column:2/-1;padding-bottom:4px}
+.stf .u-p>.u-acts[hidden]{display:none}
+.stf .u-p .in{width:100%;min-height:44px;font-size:16px;padding-block:6px}
 .stf .row-t .facts{display:flex;flex-wrap:wrap;gap:0 16px}
 .stf .facts a{color:var(--prii);font-weight:500;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
-.stf .u-head{display:flex;gap:8px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .stf .u-acts{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:15px}
 /* a request: who asks at the right, the decision at the left, in the same place in every row */
 .stf .req{grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:center;padding:16px 0}
@@ -118,7 +146,7 @@
 .stf .note p{margin:0;color:var(--ink2);font-size:16px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
 .stf .note small{color:var(--mut);font-size:14.5px}
 .stf .note.old{opacity:.65}
-.stf details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--ink2);font-size:16px;font-weight:500}
+.stf details:not(.fold,.mng-more,.mng-tp)>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--ink2);font-size:16px;font-weight:500}
 .stf .bar{display:block;height:3px;border-radius:3px;background:color-mix(in srgb,var(--ink) 22%,transparent);overflow:hidden}
 .stf .bar i{display:block;height:100%;border-radius:3px;background:var(--ink)}
 .stf .mini-bar{display:flex;align-items:center;gap:10px;min-width:96px;font-size:15px;font-weight:500;color:var(--ink2);font-variant-numeric:tabular-nums}
@@ -128,11 +156,12 @@
 .stf .ch-row small{color:var(--mut);font-size:15px;white-space:nowrap}
 
 /* ---- a trainee's card ---- */
-.stf .back{display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;font-weight:500;color:var(--ink2);font-size:16.5px;min-height:44px}
+.stf .back{margin-bottom:10px}
 @media (hover:hover){.stf .back:hover{color:var(--ink)}}
-.stf .tc-head{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-.stf .tc-head .ava-i{width:64px;height:64px;font-size:24px}
-.stf .tc-head h2{font-size:32px;font-weight:600;line-height:1.15;margin:0 0 6px}
+.stf .tc-head{display:flex;gap:22px;align-items:center;margin-bottom:32px}
+.stf .tc-head>div:last-child{min-width:0}
+.stf .tc-head .ava-i{width:64px;height:64px;font-size:22px}
+.stf .tc-head h2{font-size:30px;font-weight:600;line-height:1.15;margin:0 0 4px;overflow-wrap:anywhere}
 .stf .tc-chips{display:flex;gap:4px 18px;flex-wrap:wrap}
 .stf .quick{display:flex;gap:8px;flex-wrap:wrap}
 .stf .quick button{min-height:44px;padding:0 18px;border:0;border-radius:99px;background:none;box-shadow:inset 0 0 0 1.5px var(--line2);font-size:15.5px;font-weight:500;color:var(--ink2)}
@@ -142,12 +171,11 @@
 .stf .seg{display:inline-flex;margin:0}
 .stf .seg button{flex:none;min-width:66px;height:auto;min-height:44px;padding:0 14px;font-size:15.5px}
 @media (hover:hover){.stf .seg button:hover{color:var(--ink)}}
-.stf .seg button[aria-pressed="true"]:is(.present,.late,.absent,.excused){background:var(--mark)}      /* --mark is also the ground that slides (fx.css), and what the light mode leaves as it is (light.css) */
-.stf .seg button[aria-pressed="true"].present{--mark:var(--ok);color:var(--on-ok)}
+.stf .seg button[aria-pressed="true"]:is(.present,.late,.absent){background:var(--mark)}      /* --mark is also the ground that slides (fx.css), and what the light mode leaves as it is (light.css) */
+.stf .seg button[aria-pressed="true"].present{--mark:var(--oks);color:var(--oki)}      /* who came is quiet: late and missing are what one looks for in a long list */
 .stf .seg button[aria-pressed="true"].late{--mark:var(--sun);color:var(--on-sun)}
 .stf .seg button[aria-pressed="true"].absent{--mark:var(--coral);color:var(--on-coral)}
-.stf .seg button[aria-pressed="true"].excused{--mark:var(--pri);color:var(--on-pri)}
-.stf .a-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center;padding:14px 0;border-top:1px solid var(--hair)}
+.stf .a-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center;padding:9px 0;border-top:1px solid var(--hair)}
 .stf .rows>.a-row:first-child{border-top:0}
 .stf .a-row .row-t b{font-size:17px}
 .stf .a-meta{display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center;font-size:15px;color:var(--mut)}
@@ -167,7 +195,9 @@
 .stf .days .d[aria-pressed="true"]{background:var(--pri);color:var(--on-pri)}
 .stf .days .d[aria-pressed="true"] b{color:var(--on-pri)}
 .stf .days .d.off,.stf .days .d:disabled{opacity:.45;cursor:default}
-.stf .days .nav{flex:none;width:44px;min-height:62px;border:0;border-radius:16px;color:var(--ink2);background:none;font-size:20px}
+.stf .days .nav{flex:none;width:44px;min-height:62px;border:0;border-radius:16px;color:var(--ink2);background:none;display:grid;place-items:center}
+.stf .days .nav .row-go{color:inherit}
+.stf .days .nav .ic{width:20px;height:20px}
 @media (hover:hover){.stf .days .nav:not(:disabled):hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}}
 .stf .days .nav:disabled{opacity:.4;cursor:default}
 
@@ -200,7 +230,8 @@
 .stf .btn[aria-busy="true"]{opacity:.7}
 .stf .link-btn,.dlg .link-btn{background:none;border:0;padding:0;min-height:44px;color:var(--ink2);font-weight:500;font-size:inherit;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
 @media (hover:hover){.stf .link-btn:hover,.dlg .link-btn:hover{color:var(--ink);text-decoration-color:currentColor}}
-.stf .link-btn.bad,.dlg .link-btn.bad{color:var(--corali)}
+.stf .link-btn.bad,.dlg .link-btn.bad{color:var(--mut)}      /* taking away is a quiet word: it asks before it does anything */
+@media (hover:hover){.stf .link-btn.bad:hover,.dlg .link-btn.bad:hover{color:var(--corali)}}
 .stf .link-btn:disabled{opacity:.55}
 .stf .g-ic{flex:none;width:22px;height:22px;padding:3px;border-radius:50%;background:#FFFFFF}
 .stf .f,.dlg .f{display:grid;gap:16px}
@@ -212,6 +243,7 @@
 .stf .f-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .stf .f-check b{display:block;font-weight:500}
 .stf .f-check span{color:var(--ink2)}
+.stf .pnl :is(.f-row,.f-two,.f-three),.stf form.tools{max-width:680px}
 .stf .f-actions,.dlg .f-actions{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;margin-top:4px}
 .stf .f-actions>[role="status"]:empty{position:absolute}      /* nothing to say yet: no gap beside the button */
 .stf .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
@@ -219,8 +251,10 @@
 .stf .tools .grow{flex:3 1 220px}
 @media (min-width:621px){.stf .tools>.in:only-child{max-width:340px}}
 /* the window of an exam (מבחנים): when it opens and closes, side by side, one under the other on a phone */
-.stf .ex-f :is(b,small){white-space:normal}
-.stf .ex-win{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px;margin:12px 0}
+.stf .ex-f,.stf .ex-f .facts,.stf a.row .facts{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 18px}
+.stf .ex-f .facts{font-size:16px;color:var(--mut)}
+.stf .ex-win{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px;max-width:680px;margin:14px 0}
+.stf .ex-win~.f-help{margin-top:12px}
 .stf .dayboxes{display:flex;gap:8px;flex-wrap:wrap}
 .stf .dayboxes label{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;font-size:16px;font-weight:500;color:var(--ink2);box-shadow:inset 0 0 0 1.5px var(--line2);cursor:pointer;position:relative}
 .stf .dayboxes input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
@@ -255,18 +289,31 @@ dialog.dlg p{margin:0 0 16px;color:var(--ink2);font-size:16px;line-height:1.6}
   .stf .st-head p{font-size:16px;margin-top:4px}
   .stf .tabs{margin:0 calc(-1*var(--pad)) 20px;padding:0 calc(var(--pad) - 12px)}
   .stf .tabs .tab{padding:0 12px;font-size:16px}
-  .stf .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}
-  .stf .tile b{font-size:38px}
-  .stf .u-row .u-head{flex-direction:column;align-items:stretch}
   .stf .u-row .row-side{justify-content:flex-start}
-  .stf .a-row{grid-template-columns:minmax(0,1fr)}
+  .stf .a-row{grid-template-columns:minmax(0,1fr);padding:14px 0}
   .stf .a-row .seg{display:flex}
   .stf .a-row .seg button{flex:1 1 0;min-width:0;padding:0 6px}
   .stf .as-row .ava-i{display:none}
   .stf .as-row .in{width:172px}
-  .stf .t-row .mini-bar .bar{display:none}
-  .stf .t-row .mini-bar{min-width:0}
-  .stf .t-row .row-side .x{display:none}
+  .stf .t-cols{display:none}
+  .stf .t-row{display:grid;grid-template:"av n day go" auto "av s s go" auto/40px minmax(0,1fr) auto 18px;gap:0 14px}
+  .stf .t-row.one{grid-template:"av n day go" auto/40px minmax(0,1fr) auto 18px}
+  .stf .t-row :is(.row-t,.row-side){display:contents}
+  .stf .t-row .ava-i{grid-area:av}
+  .stf .t-row b{grid-area:n}
+  .stf .t-row .facts{grid-area:s}
+  .stf .t-row .c-day{grid-area:day;width:auto}
+  .stf .t-row .row-go{grid-area:go}
+  .stf .t-row :is(.c-ex,.c-rd){display:none}
+  .stf .t-row .ph{display:inline}
+  .stf .u-p,.stf .u-p.wide{grid-template-columns:40px minmax(0,1fr) auto;gap:2px 14px;padding:12px 0}
+  .stf .u-p.wide>.u-end{grid-column:2/-1;grid-row:auto;justify-self:start}
+  .stf .u-p>.ava-i{align-self:start}
+  .stf .u-p:not(.wide)>.u-end{grid-column:3;grid-row:1}
+  .stf .u-p>.tc-chips{grid-column:2/-1}
+  .stf .u-p>.tc-chips:empty{display:none}
+  .stf .tc-head{gap:16px;margin-bottom:26px}
+  .stf .tc-head h2{font-size:26px}
   .stf table.ex .x{display:none}
   .stf .ch-row{grid-template-columns:minmax(0,1fr) 72px;gap:4px 14px}
   .stf .ch-row small{grid-column:1 / -1;white-space:normal}

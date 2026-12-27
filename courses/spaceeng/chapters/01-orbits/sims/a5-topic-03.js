@@ -1,24 +1,11 @@
 /* Chapter 5, topic 3: atmospheric drag and orbital decay. */
 (function () {
   'use strict';
-  var K = window.ApolloKit, H = window.CH05, fmt = K.fmt, D2R = K.D2R, TAU = 2 * Math.PI;
+  var K = window.ApolloKit, H = window.CH05, fmt = K.fmt, TAU = 2 * Math.PI;
   /* ---- constants (fact log: plan/01-sources.md) ---- */
-  var RHO_SEA = 1.225;          // kg/m^3, air density at sea level (standard atmosphere)
   var B_TYP = 100;              // kg/m^2, ballistic coefficient m / (Cd A) of the typical satellite in this topic
   var HP_DECAY = 250;           // km, starting perigee of the orbit in t3-decay
-  var BS = { light: [50, 'לוויין קל ורחב'], typ: [100, 'לוויין טיפוסי'], heavy: [200, 'לוויין כבד וצפוף'] };
-  var FS = { low: H.F_LOW, mid: H.F_MID, high: H.F_HIGH };
-  var DAY = 86400, YEAR = 365.25 * DAY;
 
-  function big(x) {
-    if (x < 1e4) return fmt(x < 100 ? Math.round(x * 10) / 10 : Math.round(x / 10) * 10, x < 10 ? 1 : 0);
-    if (x < 1e6) return fmt(Math.round(x / 1000)) + ' אלף';
-    if (x < 1e9) return fmt(x / 1e6, x < 1e7 ? 1 : 0) + ' מיליון';
-    return fmt(x / 1e9, x < 1e10 ? 1 : 0) + ' מיליארד';
-  }
-  function pow10(e) { var sup = '⁰¹²³⁴⁵⁶⁷⁸⁹', t = String(Math.abs(e)), s = '', k; for (k = 0; k < t.length; k++) s += sup[+t[k]]; return '10' + (e < 0 ? '⁻' : '') + s; }
-  function actWord(f) { return f < 90 ? 'שקטה' : f < 180 ? 'בינונית' : 'סוערת'; }
-  function halving(h, f) { return 10 * Math.LN2 / Math.log(H.rho(h - 5, f) / H.rho(h + 5, f)); }     // km over which the density halves
 
   /* =====================================================================================
      1. How much air is left: density against altitude, for the chosen solar activity.
@@ -100,58 +87,6 @@
       if (tim.value === 0) out.set('נקודת ההתחלה: פריגיאה בגובה <b>' + HP_DECAY + ' ק"מ</b>, אפוגיאה בגובה <b>' + fmt(apo.value) + ' ק"מ</b>, זמן מחזור של <b>' + fmt(T0 / 60, 1) + ' דקות</b>. המסלול הזה יחזיק מעמד <b>' + H.span(Q.life) + '</b>. הזיזו את הזמן וראו מי יורדת ראשונה.');
       else if (tim.value >= 100) out.set('אחרי <b>' + H.span(Q.life) + '</b> המסלול כבר מעגל נמוך, והלוויין נכנס לאטמוספרה. האפוגיאה ירדה <b>' + fmt(apo.value - now[1]) + ' ק"מ</b>, והפריגיאה <b>' + fmt(HP_DECAY - now[0]) + ' ק"מ</b> בלבד.');
       else out.set('אחרי <b>' + H.span(t) + '</b>: האפוגיאה ירדה ל-<b>' + fmt(now[1]) + ' ק"מ</b>, והפריגיאה ל-<b>' + fmt(now[0]) + ' ק"מ</b>. האפוגיאה איבדה <b>' + fmt(apo.value - now[1]) + ' ק"מ</b>, והפריגיאה רק <b>' + fmt(HP_DECAY - now[0]) + '</b>: המסלול מתעגל. זמן המחזור התקצר מ-<b>' + fmt(T0 / 60, 1) + '</b> ל-<b>' + fmt(T1 / 60, 1) + ' דקות</b>.');
-    });
-  });
-
-  /* =====================================================================================
-     3. Lifetime against altitude: how long a satellite that is left alone stays up.
-     ===================================================================================== */
-
-  /* =====================================================================================
-     Glossary visuals
-     ===================================================================================== */
-  /* Drag: a force opposite to the velocity, growing with the area that faces the flow. */
-  Campus.gloss('g-drag', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.7), t = 0;
-    var area = api.slider({ label: 'שטח חתך', min: 1, max: 4, step: 0.5, value: 2, unit: 'מ"ר', digits: 1 });
-    /* The top edge of the plate is a handle: pulling it up makes the plate, and the drag, bigger. */
-    var hand = api.grab(cv, [{ at: function () { return [cv.w / 2, cv.h / 2 + 14 - (9 + area.value * 7)]; },
-      set: function (x, y) { area.set(H.step((cv.h / 2 + 14 - y - 9) / 7, 0.5, 1, 4)); } }], { hint: 'גררו את קצה הלוח' });
-    function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, cx = w / 2, cy = h / 2 + 14, s = 9 + area.value * 7, k, x, y;
-      ctx.clearRect(0, 0, w, h);
-      for (k = 0; k < 14; k++) { x = ((k * 53 + 17) % 100) / 100; y = ((k * 31 + 7) % 100) / 100; K.dot(ctx, ((x * w - t * 60) % w + w) % w, 44 + y * (h - 54), 1.6, C.muted + '99'); }
-      ctx.save(); ctx.fillStyle = C.you; ctx.fillRect(cx - 7, cy - s, 14, 2 * s); ctx.restore();
-      K.arrow(ctx, cx + 9, cy, cx + 9 + w * 0.3, cy, C.a, 3);
-      K.arrow(ctx, cx - 9, cy, cx - 9 - w * 0.07 * area.value, cy, C.b, 3);
-      K.legend(ctx, [[C.a, 'המהירות'], [C.b, 'כוח הגרר']], w - 4, 10, C);
-      hand.paint(ctx);
-    }
-    api.onDraw(draw);
-    api.loop(function (dt) { t += dt; draw(); });
-  });
-  /* Density: each 100 km up the air thins by a large factor; a hot Sun lifts the whole column. */
-  /* Decay: the ellipse shrinks from the far side and ends as a low circle. */
-  Campus.gloss('g-decay', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.8), p = null;
-    var tim = api.slider({ label: 'זמן שעבר', min: 0, max: 100, step: 1, value: 40, unit: '%', digits: 0 });
-    /* Dragging sideways on the picture moves the time: the whole width is the life of the orbit. */
-    api.scrub(cv, tim, { per: 100 / Math.max(120, cv.w * 0.8), min: 0, max: 100, hint: 'גררו הצידה להזזת הזמן' });
-    api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, k = 1, t, a, b, u, hp, ha;
-      if (!p) p = H.decayPath(300, 4000, H.F_MID, B_TYP, 40);
-      t = p[p.length - 1][0] * tim.value / 100;
-      while (k < p.length - 1 && p[k][0] < t) k++;
-      a = p[k - 1]; b = p[k]; u = b[0] > a[0] ? K.clamp((t - a[0]) / (b[0] - a[0]), 0, 1) : 0; hp = a[1] + (b[1] - a[1]) * u; ha = a[2] + (b[2] - a[2]) * u;
-      var a0 = K.RE + 2150, c0 = 1850, sc = Math.min(w, h) * 0.92 / (2 * a0), ex = w / 2 + c0 * sc, ey = h / 2;
-      ctx.clearRect(0, 0, w, h);
-      function ell(hp1, ha1, color, lw, dash) {
-        var aa = K.RE + (hp1 + ha1) / 2, c = (ha1 - hp1) / 2, bb = Math.sqrt(aa * aa - c * c);
-        ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = lw; if (dash) ctx.setLineDash(dash);
-        ctx.beginPath(); ctx.ellipse(ex - c * sc, ey, aa * sc, bb * sc, 0, 0, TAU); ctx.stroke(); ctx.restore();
-      }
-      K.earthDisc(ctx, ex, ey, K.RE * sc, C);
-      ell(300, 4000, C.muted, 1, [3, 4]); ell(hp, ha, C.you, 2.2);
     });
   });
 })();

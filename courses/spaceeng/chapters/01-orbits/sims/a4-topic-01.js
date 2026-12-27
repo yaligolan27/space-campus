@@ -156,40 +156,4 @@
         (min10 ? ' האזור שבו הלוויין נראה גבוה מ-10° מעל האופק קטן יותר: רדיוס <b>' + fmt(l10 * K.RE) + ' ק"מ</b>, <b>' + fmt(f10 * 100, 1) + '%</b>.' : ''));
     });
   });
-
-  /* ---- glossary visuals ---- */
-  Campus.gloss('g-classes', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.8), t = 0;
-    function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, cx = w / 2, cy = h / 2, k = (Math.min(w, h) / 2 - 8) / (K.RE + K.H_GEO), a;
-      ctx.clearRect(0, 0, w, h);
-      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, (K.RE + LEO_TOP) * k, 0, 7); ctx.arc(cx, cy, K.RE * k, 0, 7); ctx.fillStyle = C.c + '66'; ctx.fill('evenodd');
-      ctx.beginPath(); ctx.arc(cx, cy, (K.RE + K.H_GEO) * k, 0, 7); ctx.arc(cx, cy, (K.RE + LEO_TOP) * k, 0, 7); ctx.fillStyle = C.a + '14'; ctx.fill('evenodd'); ctx.restore();
-      K.ring(ctx, cx, cy, (K.RE + K.H_GEO) * k, C.b, 2);
-      K.ring(ctx, cx, cy, (K.RE + 20200) * k, C.a + '77', 1, [3, 4]);
-      K.earthDisc(ctx, cx, cy, K.RE * k, C);
-      a = t * 2.1; K.dot(ctx, cx + (K.RE + 1200) * k * Math.cos(a), cy - (K.RE + 1200) * k * Math.sin(a), 3, C.c);
-      a = t * 2.1 * 109 / 718; K.dot(ctx, cx + (K.RE + 20200) * k * Math.cos(a), cy - (K.RE + 20200) * k * Math.sin(a), 4, C.a);
-      a = t * 2.1 * 109 / 1436; K.dot(ctx, cx + (K.RE + K.H_GEO) * k * Math.cos(a), cy - (K.RE + K.H_GEO) * k * Math.sin(a), 4, C.b);
-      K.text(ctx, 'LEO', cx, cy - (K.RE + LEO_TOP) * k - 9, C.c, K.SMALL);
-      K.text(ctx, 'MEO', cx, cy - (K.RE + 20200) * k - 9, C.a, K.SMALL);
-      K.text(ctx, 'GEO', cx + (K.RE + K.H_GEO) * k * 0.62, cy - (K.RE + K.H_GEO) * k * 0.62, C.b, K.SMALL);
-    }
-    api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
-  });
-  Campus.gloss('g-footprint', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), t = 0;
-    function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, R = h * 0.3, ex = R + 14, ey = h / 2, hs = 400 + 17000 * (0.5 - 0.5 * Math.cos(t * 0.7));
-      var lam = K.lam(hs, 0), px = ex + R * (1 + hs / K.RE);
-      ctx.clearRect(0, 0, w, h);
-      ctx.save(); ctx.fillStyle = C.c + '22'; ctx.beginPath(); ctx.moveTo(px, ey); ctx.lineTo(ex + R * Math.cos(lam), ey - R * Math.sin(lam)); ctx.lineTo(ex + R * Math.cos(lam), ey + R * Math.sin(lam)); ctx.closePath(); ctx.fill(); ctx.restore();
-      K.earthDisc(ctx, ex, ey, R, C);
-      K.line(ctx, px, ey, ex + R * Math.cos(lam), ey - R * Math.sin(lam), C.c, 1.5); K.line(ctx, px, ey, ex + R * Math.cos(lam), ey + R * Math.sin(lam), C.c, 1.5);
-      ctx.save(); ctx.strokeStyle = C.c; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(ex, ey, R, -lam, lam); ctx.stroke(); ctx.restore();
-      K.sat(ctx, px, ey, C, null, 4);
-      K.text(ctx, fmt(K.capFrac(hs, 0) * 100, 0) + '%', w - 12, 16, C.c, K.NUM, 'right');
-    }
-    api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
-  });
 })();

@@ -5,11 +5,9 @@
   /* ---- constants (fact log: plan/01-sources.md) ---- */
   var SITE = { lat: 32, lon: 35 };         // deg, the site served in t6-passes and t6-light
   var H_LEO = 550, EL_PASS = 10;           // km, deg: orbit altitude and minimum elevation of a useful pass in t6-passes
-  var H_LIGHT = 500, I_LIGHT = 51.6;       // km, deg: the inclined orbit of t6-light
   var EL_NET = 8.2;                        // deg, minimum elevation in t6-walker (the design value of Iridium)
   var I_STAR = 86.4, I_DELTA = 55;         // deg, inclination of the near-polar and of the inclined pattern
   var STAR_SPREAD = 189.6;                 // deg, planes of the near-polar pattern: 31.6 deg apart, which leaves a 22 deg seam (Iridium)
-  var PLANE_COLORS = ['a', 'b', 'c', 'e', 'you', 'd', 'text', 'muted'];
 
   /* Mean number of passes per day, and minutes in view per day, of one satellite over SITE (circular orbit, H_LEO, 60 days).
      Averaged over three sites on the same latitude, 8 deg of longitude apart: at a few inclinations the track nearly repeats
@@ -141,6 +139,4 @@
     api.onDraw(draw);
     api.loop(function (dt) { t += dt; draw(); });
   });
-
-  /* ---- glossary visual ---- */
 })();

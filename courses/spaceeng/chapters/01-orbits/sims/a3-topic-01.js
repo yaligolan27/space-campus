@@ -5,7 +5,6 @@
   /* ---- constants (fact log: plan/01-sources.md) ---- */
   var H_S2 = 786;                               // km, altitude of Sentinel-2, the worked example of the nadir figure
   var INC_ISS = 51.6;                           // deg, inclination of the ISS orbit
-  var KM_PER_DEG = 2 * Math.PI * K.RE / 360;    // km of ground per degree along a great circle (about 111.2)
   var RING = 1.13;                              // orbit radius in the globe figures, in Earth radii (exaggerated; stated in the notes)
   var VIEW = { lat0: 20, lon0: 10 };            // globe viewpoint of the orbit figures
   var WHITE = 'rgba(255,255,255,0.6)', WHITE_DIM = 'rgba(255,255,255,0.2)';
@@ -173,41 +172,5 @@
         : i < 90 ? 'הלוויין נע מזרחה, עם כיוון הסיבוב של כדור הארץ' : 'מסלול רטרוגרדי: הלוויין נע מערבה, נגד כיוון הסיבוב של כדור הארץ';
       out.set('נטייה <b>' + K.fmt(i, 1) + '°</b> · <span class="c-b">העקבה</span> מגיעה עד קו רוחב <b>' + K.fmt(top, 1) + '°</b> צפון ודרום · ' + kind);
     });
-  });
-
-  /* =====================================================================================
-     Glossary visuals
-     ===================================================================================== */
-  Campus.gloss('g-nadir', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.72), t = 0;
-    function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, cx = w / 2, cy = h * 0.56, R = Math.min(w, h) * 0.27, ro = R * 1.55;
-      var a = -Math.PI / 2 + 0.6 + 0.6 * Math.sin(t * 0.5), sx = cx + ro * Math.cos(a), sy = cy + ro * Math.sin(a);
-      var gx = cx + R * Math.cos(a), gy = cy + R * Math.sin(a), oa = -Math.PI / 2 - 0.75, ox = cx + R * Math.cos(oa), oy = cy + R * Math.sin(oa);
-      ctx.clearRect(0, 0, w, h);
-      K.ring(ctx, cx, cy, ro, WHITE_DIM, 1);
-      K.earthDisc(ctx, cx, cy, R, C);
-      K.line(ctx, gx, gy, cx, cy, C.a + '88', 1.5, [3, 4]);
-      K.arrow(ctx, sx, sy, gx, gy, C.a, 3);
-      K.arrow(ctx, ox, oy, ox + R * 0.62 * Math.cos(oa), oy + R * 0.62 * Math.sin(oa), C.c, 3);
-      K.dot(ctx, ox, oy, 4, C.c); K.dot(ctx, gx, gy, 4, C.you); K.dot(ctx, cx, cy, 3, C.a);
-      K.sat(ctx, sx, sy, C);
-      K.text(ctx, 'זניט', ox + R * 0.86 * Math.cos(oa) - 6, oy + R * 0.86 * Math.sin(oa), C.c, F.sm, 'center', true);
-      K.text(ctx, 'נדיר', (sx + gx) / 2 + 22, (sy + gy) / 2, C.a, F.sm, 'center', true);
-    }
-    api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
-  });
-  Campus.gloss('g-track', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.52), t = 0, T = K.period(420), o = { T: T, inc: INC_ISS, lon0: -150 }, V = window.ApolloView.add(api, cv, { lat0: 25, lon0: 20 });
-    function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, mw = Math.min(w - 8, (h - 8) * 2), now = (t * 260) % (3 * T), pts = [], q;
-      ctx.clearRect(0, 0, w, h);
-      var M = V.map(K, ctx, (w - mw) / 2, (h - mw / 2) / 2, mw, mw / 2, C, { plain: true });
-      for (q = 0; q <= now; q += 60) pts.push(K.sub(o, q));
-      pts.push(K.sub(o, now));
-      M.track(pts, C.b, 2);
-      q = K.sub(o, now); M.dot(q[0], q[1], 5, C.you);
-    }
-    api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
   });
 })();

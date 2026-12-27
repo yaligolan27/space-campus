@@ -171,7 +171,7 @@ const ch1 = exRows.find((r) => /מכניקה מסלולית/.test(r[0])) || [];
 const want = App_pct(+er[0]);
 ok(exRows.length === 2 && ch1[1] === want && ch1[2] === want,
    `בכרטיס: התוצאה של מבחן הפרק מהשרת (${want}), לא מה שנכתב בדפדפן (100)`);
-ok(/חושבו בשרת מהתשובות שנשלחו/.test(await sp.locator('#view').innerText()), 'בכרטיס כתוב שהתוצאות חושבו בשרת, ושאין השגחה');
+ok(/בלי השגחה, והתוצאה מחושבת בשרת/.test(await sp.locator('#view').innerText()), 'בכרטיס כתוב שהתוצאות חושבו בשרת, ושאין השגחה');
 await sp.screenshot({ path: `${SHOTS}/6-staff-card.png`, fullPage: false });
 
 ok(problems.length === 0, 'אין שגיאות בדף' + (problems.length ? ': ' + problems.slice(0, 3).join(' | ') : ''));
