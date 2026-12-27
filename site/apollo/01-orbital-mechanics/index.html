@@ -494,7 +494,7 @@ figure.sim figcaption{color:var(--muted);font-size:14px;margin-top:8px;line-heig
 .ctl input[type=range]:focus-visible{outline:none}
 .ctl input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--star-hot)}
 .ctl input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px var(--star-hot)}
-.ctl-name{flex:0 0 auto;max-width:46%}
+.ctl-name{flex:0 0 auto;max-width:46%;text-wrap:balance}      /* a name in two lines: not one letter alone in the second (n) */
 .ctl-val{min-width:96px;color:var(--you);font-family:var(--f-gauge);font-size:19px;font-variant-numeric:tabular-nums;font-weight:500;text-align:right;unicode-bidi:isolate}
 .ctl-val::after{content:attr(data-w);display:block;height:0;overflow:hidden;visibility:hidden;white-space:pre}      /* the numbers of the whole slider, unseen: the place is as wide as the widest of them */
 /* every bold value and coloured name in a readout is its own bidi island, so numbers, units and Latin symbols never reorder the Hebrew sentence */
@@ -510,6 +510,7 @@ figure.sim figcaption{color:var(--muted);font-size:14px;margin-top:8px;line-heig
   .ctl input[type=range]::-moz-range-thumb{background:Highlight;border-color:Canvas;outline:2px solid ButtonText}
   .sim-btn{border:1px solid ButtonText}
   .sim-btn[aria-pressed="true"]{forced-color-adjust:none;background:Highlight;color:HighlightText}
+  .dk-all::before,.dk-none .dk-play::before,html.full .dk-play{border:1px solid ButtonText}      /* in the campus: the two buttons beside a drawing that also say what they do */
 }
 .sim-readout{flex:1 1 100%;font-size:15px;color:var(--text);min-height:1.6em}
 .sim-readout b{color:var(--you)}
@@ -2297,7 +2298,11 @@ window.Campus = (function () {
   'use strict';
   var DATA = {}, simDefs = {}, glossDefs = {}, simApis = {}, live = [], colors = {}, uid = 0;
   var paused = false, clock = 0, lastTs = 0;
-  var whose = null;      /* the drawing whose code runs now: its rec (makeApi) */
+  /* Where the device asks for less motion nothing moves by itself (paused), and a drawing shows at once what its motion leads to. A reader who does want to see it move starts that
+     one drawing (rec.play: the button beside its controls, plays() in Campus.stage, or the one under a drawing of the glossary, timeHold). still(): does the drawing whose code
+     runs now (whose) stand still? */
+  var whose = null;      /* the rec of a drawing (makeApi) */
+  function still() { return paused && !(whose ? whose.play : live.some(function (r) { return r.play; })); }
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
@@ -2380,20 +2385,31 @@ window.Campus = (function () {
   function makeApi(host) {
     var stage = el('div', { class: 'sim-stage' }), controls = el('div', { class: 'sim-controls' });
     host.insertBefore(controls, host.firstChild); host.insertBefore(stage, host.firstChild);
-    var rec = { visible: true, loops: [], sliders: [], ctls: [], turns: [], home: [], kept: [], rooms: [], fits: [], feet: [] }, drawing = null, stateFns = [];
+    var rec = { visible: true, loops: [], sliders: [], ctls: [], turns: [], home: [], kept: [], rooms: [], fits: [] }, drawing = null, stateFns = [];
     /* A picture takes time, on a weak phone up to some frames, and what a text sets or a hand does often moves several controls. So whoever changes
        something only asks for a picture (redraw), and once(fn) draws one for all that was asked for while fn ran. A figure that is not seen (rec.off)
        is drawn when its turn comes. ver grows with whatever may change the picture, also when a drawing calls its own function and not this one
        (clearRect, in canvas below): while it stands, what was measured on the picture still holds (reach). */
-    var ver = 0, busy = 0, owed = false, due = false;
+    var ver = 0, busy = 0, owed = false, due = false, asked = false;
     function mine(fn) { var w = whose; whose = rec; try { fn(); } finally { whose = w; } }
     function draw() { owed = false; ver++; if (!drawing) return; var p = rec.pic; rec.pic = ++pics; try { mine(drawing); } finally { rec.pic = p; } }
-    function pay() { if (busy || rec.off || !owed) return; if (due || rec.empty) { owed = due = false; rec.rooms.forEach(function (r) { r(); }); } else draw(); }
+    function pay() {
+      if (busy || rec.off || !owed) return; if (!due && !rec.empty) return draw();
+      var e = rec.empty, w = rec.waits; owed = due = false; rec.rooms.forEach(function (r) { r(); });
+      if (rec.came && (e && !rec.empty || w && !rec.waits)) rec.came();      /* the photograph that it waited for is here */
+    }
     function redraw() { ver++; owed = true; pay(); }
     function soon() { ver++; owed = true; requestAnimationFrame(pay); }      /* with the next frame, if nothing draws it before */
     function measure() { due = true; redraw(); }      /* a picture, with room for its words */
     function once(fn) { busy++; try { mine(fn); } finally { busy--; } pay(); }
-    rec.once = once; rec.measure = measure; rec.soon = soon;
+    rec.once = once; rec.measure = measure; rec.soon = soon; rec.ver = function () { return ver; };
+    /* would its time change the picture now? Its loops are asked with no time at all: what stands still asks for no picture then. One that would paint by itself is
+       stopped before it does (clearRect, in canvas below), so nothing of the picture is touched. What still waits for its photograph does not move */
+    rec.moves = function () {
+      if (rec.waits) return false; var v = ver, o = owed, p = rec.play, yes; busy++; rec.play = asked = true;
+      try { mine(function () { rec.loops.forEach(function (fn) { try { fn(0, rec.T || 0); } catch (e) { if (e !== rec) throw e; } }); }); } finally { yes = ver !== v; asked = false; busy--; rec.play = p; ver = v; owed = o; }
+      return yes;
+    };
     live.push(rec);
     var api = {
       host: host, colors: colors, fonts: FONTS, rec: rec,
@@ -2409,7 +2425,8 @@ window.Campus = (function () {
            (figures that already ask for a tall canvas, 0.8 and up, are left alone). On a short screen (a phone on its side) the
            picture is never taller than the screen. Three device pixels per CSS pixel cost memory and add nothing here, so two at most.
            A resize that changes nothing (the browser bar sliding away while scrolling) does not clear and redraw the canvas. */
-        ctx.clearRect = function () { ver++; return CanvasRenderingContext2D.prototype.clearRect.apply(ctx, arguments); };      /* the first thing that every drawing does */
+        /* The first thing that every drawing does, also one that calls itself from its loop. It clears the height that it was told, and with it goes what it wrote in its foot (room, below) */
+        ctx.clearRect = function (x, y, w, h) { ver++; if (asked) throw rec; CanvasRenderingContext2D.prototype.clearRect.call(ctx, x, y, w, foot && y <= 0 && y + h > info.h - 1 ? h + foot + 1 : h); };
         var lastKey = '', box = [0, 0, 1], foot = 0, mark = -1, deep = 0, fills = host.classList.contains('fill'), full = 0;      /* full: the picture takes the whole width of a low place, on a sheet that may get this wide */
         function size(w, h, d) { c.width = w * d; c.height = h * d; c.style.width = w + 'px'; c.style.height = h + 'px'; box = [w, h, d]; }
         function sheet(z, f) { ver++; foot = f || 0; ctx.setTransform(box[2] / z, 0, 0, box[2] / z, 0, 0); info.w = box[0] * z; info.h = box[1] * z - foot; info.z = z; c.sheet = info.w; }      /* c.sheet: the width a drawing sees, for the code that is given only its ctx */
@@ -2423,7 +2440,7 @@ window.Campus = (function () {
              A picture that takes the whole width of a low place is already that wide: it gets narrower instead.
            A drawing that still waits for its photograph has nothing on it, or a word that says so (waits): it is empty, and is
            looked at again as soon as it draws. */
-        function reach() { if (mark !== ver) { c.waits = false; deep = lowest(ctx, box[1] * info.z, draw); rec.empty = !deep || c.waits; mark = ver; } return deep; }
+        function reach() { if (mark !== ver) { c.waits = false; deep = lowest(ctx, box[1] * info.z, draw); rec.waits = !!c.waits; rec.empty = !deep || rec.waits; mark = ver; } return deep; }
         function room() {
           function low() { return reach() + 3 - box[1] * info.z; }
           var most = full ? full / box[0] : SMALL.reduce(function (m, w) { return box[0] < w ? Math.min(m, (w - 1) / box[0]) : m; }, MOST);
@@ -2437,8 +2454,6 @@ window.Campus = (function () {
           }
           if (drawing) reach();
         }
-        /* what a drawing wrote in its foot last time: the drawing clears only the height it was told */
-        rec.feet.push(function () { if (!foot) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, c.height - Math.ceil(foot * box[2] / info.z), c.width, c.height); ctx.restore(); });
         function fit() {
           if (aside(rec)) return;
           var sw = stage.clientWidth || 600, w = sw, z = 1, a = aspect || 0.56, big = false, narrow = sw <= 480 && (window.innerWidth || 1000) <= 760;   // a phone, not a narrow side panel on a computer
@@ -2467,7 +2482,7 @@ window.Campus = (function () {
         if (fills && window.ResizeObserver) new ResizeObserver(fit).observe(stage);      /* the controls came under the picture, and it has less room */
         return info;
       },
-      onDraw: function (fn) { drawing = function () { rec.feet.forEach(function (f) { f(); }); fn(); }; redraw(); },
+      onDraw: function (fn) { drawing = fn; redraw(); },
       redraw: redraw,
       slider: function (o) {
         var id = 'ctl' + (++uid);
@@ -2694,10 +2709,10 @@ window.Campus = (function () {
       /* What a hand sets in the drawing itself and no control holds: a point that was dragged, a row that was pressed, the random numbers of
          this moment. When the drawing is built again in its other form (Campus.stage) it goes over like the sliders do, and home() puts back what
          it was at first. runs: time that runs by itself. It goes over too, but home() lets it run on, and nothing jumps back in the middle of its
-         way; only where nothing moves (paused) does it go back to its first moment. Written after the controls */
+         way; only where it stands still does it go back to its first moment. Written after the controls */
       keeps: function (get, set, runs) {
         var me = { get value() { return JSON.stringify(get()); }, set: function (v) { set(JSON.parse(v)); } };
-        rec.ctls.push(me); rec.kept.push(me); rec.home.push(function () { if (me.value !== me.first && (paused || !runs)) me.set(me.first); });
+        rec.ctls.push(me); rec.kept.push(me); rec.home.push(function () { if (me.value !== me.first && (still() || !runs)) me.set(me.first); });
       },
       setState: function (s) { once(function () { stateFns.forEach(function (f) { f(s); }); redraw(); }); },
       home: function () { once(function () { rec.home.forEach(function (f) { f(); }); redraw(); }); },      /* every slider and button, and what the drawing keeps, as the figure was first shown */
@@ -2837,7 +2852,7 @@ window.Campus = (function () {
     if (!paused) clock += dt;
     live.forEach(function (r) {
       if (!r.visible) return;
-      if (r.own) { if (!r.hold && (!paused || r.play)) step(r, dt); }   /* a drawing whose time the learner holds (timeHold) */
+      if (r.own) { if (!r.hold && (!paused || r.play)) { step(r, dt); if (r.ran) r.ran(dt); } }   /* a drawing whose time the learner holds (timeHold), or starts (plays) */
       else if (!paused) r.once(function () { r.loops.forEach(function (fn) { fn(dt, clock); }); });
     });
     took = performance.now() - t0; rest = took > 32 ? t0 + 2 * took : 0;
@@ -3708,6 +3723,7 @@ window.Campus = (function () {
   function stage(host, tell, caps, rooms, asks) {
     readColors(); tip = $('#tip');
     if (MQ('(prefers-reduced-motion: reduce)')) paused = true;
+    var bare = /[?&]bare(&|$)/.test(location.search);      /* a page of the tests: still, and without the button of plays(), which most readers never see */
     var figs = {}, other = {}, high = isTall(), now = '', said = '', W = 0, held = false, shown = 0;
     requestAnimationFrame(frame); fontsThenRedraw();
     function want(id) {
@@ -3796,7 +3812,7 @@ window.Campus = (function () {
       while (more && n++ < 3) { more = false; a.rec.ctls.forEach(put); }      /* one control may move another: until nothing differs */
       a.rec.turns.forEach(function (t, i) { var u = b.rec.turns[i]; if (u) { Object.assign(u.s, t.s); u.paint(); } });
       if (b.rec.pick) b.rec.pick(a.rec.at);
-      b.redraw(); g.classList.toggle('said', f.classList.contains('said'));
+      b.redraw(); g.classList.toggle('said', f.classList.contains('said')); n = !!a.rec.play; a.rec.play = false; plays(g, n);
     }
     function turn(leaves) {      /* leaves: the drawing that is seen is about to go, and nothing is built for it */
       if (isTall() === high) return;
@@ -3807,24 +3823,52 @@ window.Campus = (function () {
       [f, g].forEach(function (x) { x.classList.add('swap'); x.classList.toggle('on', x === g); requestAnimationFrame(function () { requestAnimationFrame(function () { x.classList.remove('swap'); }); }); });
       stand(g); lines(g, 'auto', true);
     }
+    /* Where the device asks for less motion a drawing that can move gets a button of its own, beside the one that opens it: it gives the drawing its time, and takes it back. A drawing
+       always opens still. Whether it can move is asked of the drawing itself (rec.moves), after whatever was set or pressed. Once the button was there it keeps its place, and is not seen while
+       there is nothing to start. A motion that came to its end gives the time back by itself: when nothing was drawn for REST seconds, longer than any drawing waits between two parts of its way */
+    var ICON = ['M8 5.5v13l11-6.5z', 'M9 6v12M15 6v12'], SAYS = ['להפעיל', 'לעצור'], REST = 1.4;
+    function plays(f, on) {
+      var r = f && f._api && f._api.rec, b = f && f._play, can, c, line; if (!paused || bare || !r || !r.loops.length) return;
+      if (on != null && !!r.play !== on) { r.play = on; r.idle = 0; f._api.redraw(); }
+      can = r.play || r.moves(); if (!b && !can) return;
+      if (!b) {
+        b = f._play = el('button', { type: 'button', class: 'dk-play', html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path/></svg><span></span>' }); c = f.querySelector('.sim-controls'); line = f.querySelector('.dk-line'); if (!line) { line = el('div', { class: 'dk-line' }); c.insertBefore(line, c.firstChild); }
+        line.insertBefore(b, line.querySelector('.dk-open')); f.classList.add('plays'); lines(f, 'auto', true);
+        b.addEventListener('click', function () { if (r.play || r.moves()) plays(f, !r.play); });
+        r.ran = function (dt) { var v = r.ver(); r.idle = v === r.last ? r.idle + dt : 0; r.last = v; if (r.idle > REST) plays(f, false); };
+      }
+      b.classList.toggle('off', !can); b.setAttribute('aria-disabled', String(!can)); can = r.play ? 1 : 0; if (b._is === can) return; b._is = can; b.setAttribute('aria-label', SAYS[can] + ' את ההדגמה');
+      b.querySelector('path').setAttribute('d', ICON[can]); b.lastChild.textContent = SAYS[can];      /* the sign itself stays: a press on it is still known, on its way up, as a press on this button (mine) */
+    }
+    /* A press on a button of the drawing that starts something ("הריצו"), or turns it on, starts its time too, so the drawing hears of it as one that moves (before). Then it is seen what the press
+       did (after): a button that only set its sliders and its choices leaves a drawing that could move before as still as it was. A choice and a slider start nothing */
+    function before(f, e) {
+      var r = f._api && f._api.rec, b = e.isTrusted && e.target.closest('.sim-btn'); f._press = null; if (!paused || bare || !r || !r.loops.length || !b || b.closest('.ctl-choice')) return;
+      f._press = { was: !!r.play, could: !!r.play || r.moves(), sets: b.hasAttribute('aria-pressed') ? '' : JSON.stringify(sets(f)) }; r.play = true;
+    }
+    function after(f) {
+      var p = f._press, r = f._api && f._api.rec; f._press = null;
+      plays(f, p ? p.was || r.moves() && (!p.could || p.sets === JSON.stringify(sets(f))) : null);
+    }
     function make(id) {
       if (figs[id]) return figs[id];
       var f = figs[id] = el('figure', { class: 'sim fill', 'data-sim': id }); if (asks && asks[id]) f.dataset.ctl = asks[id]; if (caps && caps[id]) f.appendChild(el('figcaption', { html: caps[id] })); host.appendChild(f);
-      var api = mountSim(f); if (api) api.rec.visible = false;
+      var api = mountSim(f); if (api) { api.rec.visible = false; if (paused) { api.rec.own = true; api.rec.T = 0; api.rec.play = false; api.rec.came = function () { plays(f); }; } }
       f._open = function (typed) { tell({ sim: id, open: true, typed: typed }); };      /* typed: with a key, and then nothing glides */
-      function mine(e) { return !e.target.closest('.dk-i, .dk-name, .dk-open'); }
+      function mine(e) { return !e.target.closest('.dk-i, .dk-name, .dk-open, .dk-play'); }
       f.addEventListener('pointerdown', function (e) { if (mine(e)) { held = true; soon(id); } }, true);
       f.addEventListener('pointermove', function () { if (held) soon(id); }, true);
       ['input', 'click'].forEach(function (ev) { f.addEventListener(ev, function (e) { if (e.isTrusted && mine(e)) soon(id); }); });
-      f.addEventListener('change', function () { spill(f); });
-      f.addEventListener('click', function () { lines(f, paused ? 'auto' : 'smooth'); });
+      f.addEventListener('change', function () { spill(f); plays(f); });
+      f.addEventListener('click', function (e) { before(f, e); }, true);
+      f.addEventListener('click', function () { after(f); lines(f, paused ? 'auto' : 'smooth'); });
       f.addEventListener('scroll', function () { lines(f); }, true);
       var s = f.querySelector('.sim-stage'); if (!s || !window.ResizeObserver) return f;
       new ResizeObserver(function () { if (aside(f._api.rec)) return; stand(f); lines(f, 'auto', true); }).observe(s);
       new MutationObserver(function () { if (s.classList.contains('view-3d') !== f._deep) stand(f, true); }).observe(s, { attributes: true, attributeFilter: ['class'] });
       return f;
     }
-    window.addEventListener('pointerup', function () { if (held) spill(figs[now]); held = false; });
+    window.addEventListener('pointerup', function () { if (held) { spill(figs[now]); plays(figs[now]); } held = false; });
     window.addEventListener('pointercancel', function () { held = false; });
     window.addEventListener('resize', function () {
       turn(); var f = now && figs[now], r = f && f._api && f._api.rec; if (!r) return;
@@ -3836,7 +3880,7 @@ window.Campus = (function () {
       ready: function (ids) { turn(); [].concat(ids).forEach(function (id) { if (simDefs[id]) { make(id); want(id); } }); },      /* built ahead of their turn, so they come at once */
       rest: function (on) { var f = now && figs[now]; if (f && f._api) f._api.rec.visible = !on; },
       take: function (back) {      /* the keys come from the text: to the control it asks for, the one in the line beside it, else to the first there is. back: from the whole screen, to the button that led there */
-        turn(); var f = figs[now], r = f && f.querySelector('.dk-line>.dk-row'), q = back ? f && f.querySelector('.dk-open') : r && r._ask && r._ask.offsetParent ? r._ask : f && ['.dk-line button,.dk-line input', 'button,input,[tabindex="0"]'].reduce(function (x, s) { return x || $$(s, f).filter(function (e) { return e.offsetParent && !e.disabled; })[0]; }, null);
+        turn(); var f = figs[now], r = f && f.querySelector('.dk-line>.dk-row'), q = back ? f && f.querySelector('.dk-open') : r && r._ask && r._ask.offsetParent ? r._ask : f && ['.dk-line button:not(.off),.dk-line input', 'button:not(.off),input,[tabindex="0"]'].reduce(function (x, s) { return x || $$(s, f).filter(function (e) { return e.offsetParent && !e.disabled; })[0]; }, null);
         if (q) q.focus({ preventScroll: !!back });
       },
       place: function (name, on) {
@@ -3852,7 +3896,7 @@ window.Campus = (function () {
         turn(id !== now);      /* the place may have turned, and the page was not told of it yet */
         var f = id && simDefs[id] ? make(id) : null, api = f && f._api, same = id === now;
         said = '';
-        each(function (x) { var r = x._api && x._api.rec; x.classList.toggle('on', x === f); x.classList.remove('said'); if (r) { r.visible = x === f; if (x !== f) r.off = true; } });
+        each(function (x) { var r = x._api && x._api.rec; x.classList.toggle('on', x === f); x.classList.remove('said'); if (r) { r.visible = x === f; if (x !== f) { r.off = true; r.play = false; } } });
         now = f ? id : '';
         if (!api) return;
         if (fresh) f._did = null; if (s) f._did = Object.assign({}, f._did, s);
@@ -3863,12 +3907,12 @@ window.Campus = (function () {
             if (led && api.rec.pick) api.rec.pick(null);
           });
         } catch (e) { console.error('bad state for simulation', e); }
-        if (!same) { W = host.clientWidth; want(id); stand(f); $$('.dk-line>.dk-row', f).forEach(function (r) { r._at = r._ask || r._at; }); }
+        plays(f); if (!same) { W = host.clientWidth; want(id); stand(f); $$('.dk-line>.dk-row', f).forEach(function (r) { r._at = r._ask || r._at; }); }
         if (led) $$('.dk-line>.dk-row', f).forEach(function (r) { r._led = !!r._want; });
         lines(f, same && !paused ? 'smooth' : 'auto', !same);
         /* room for its last line, as it stands now; and again a little later, for one that waited for its photograph */
         var n = ++shown;
-        [0, 900, 3000].forEach(function (t) { setTimeout(function () { if (n !== shown) return; f = figs[id]; lines(f, 'auto', !same && !t); if (held || f.classList.contains('said')) return; f._api.rec.rooms.forEach(function (r) { r(); }); spill(f); }, (same && !paused ? (ms || 0) + 60 : 0) + t); });
+        [0, 900, 3000].forEach(function (t) { setTimeout(function () { if (n !== shown) return; f = figs[id]; plays(f); lines(f, 'auto', !same && !t); if (held || f.classList.contains('said')) return; f._api.rec.rooms.forEach(function (r) { r(); }); spill(f); }, (same && !paused ? (ms || 0) + 60 : 0) + t); });
         if (ask) setTimeout(function () { if (id === now) speak(id, true); }, (same && !paused ? ms || 0 : 0) + 200);
       }
     };
@@ -3926,7 +3970,7 @@ window.Campus = (function () {
   return {
     sim: function (id, fn) { simDefs[id] = fn; },
     gloss: function (id, fn) { glossDefs[id] = fn; },
-    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, bytes: bytes, insist: insist, wait: wait, here: here, number: number, scene: scene, free: free, earth: earth, earthMap: earthMap, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
+    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, bytes: bytes, insist: insist, wait: wait, here: here, number: number, scene: scene, free: free, earth: earth, earthMap: earthMap, still: still, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
     boot: boot, renderQuestion: renderQuestion, formOf: formOf, keyText: keyText, graded: graded, serverCall: serverCall, serverTrouble: serverTrouble, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }, view: VIEW ? { name: String(VIEW.name || ''), back: String(VIEW.back || ''), at: VIEW.at || '' } : null,
     study: setStudy
   };
@@ -4206,7 +4250,7 @@ window.Campus = (function () {
       ctx.save(); ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(ix, iy, L + 8, 0, 7); ctx.stroke(); ctx.restore();
       arrow(ctx, ix, iy, ia[0], ia[1], C.b, 3); arrow(ctx, ix, iy, ib[0], ib[1], C.b + 'aa', 3); arrow(ctx, ia[0], ia[1], ib[0], ib[1], C.d, 3.5);
       /* its name goes to the other side while the name of one of the two flies past */
-      var mx = (ia[0] + ib[0]) / 2, my = (ia[1] + ib[1]) / 2, side = [n1, n2].some(function (n) { return Math.abs(mx + 16 - n[0]) < 30 && Math.abs(my - 10 - n[1]) < 22; }) ? -1 : 1;
+      var mx = (ia[0] + ib[0]) / 2, my = (ia[1] + ib[1]) / 2, free = function (s) { return Math.min.apply(null, [n1, n2].map(function (n) { return Math.max(Math.abs(mx + 16 * s - n[0]) - 24, Math.abs(my - 10 * s - n[1]) - 20); })); }, side = free(1) >= Math.min(0, free(-1)) ? 1 : -1;
       text(ctx, 'Δv', mx + 16 * side, my - 10 * side, C.d, SYM);
       /* average acceleration over the window, drawn at the middle of the arc */
       var dv = 2 * V_ISS * Math.sin(th / 2), a = dv / (dt.value * 60) * 1000;        // m/s^2
@@ -4217,7 +4261,7 @@ window.Campus = (function () {
       out.set('בתוך <b>' + dt.value.toFixed(1) + ' דקות</b> המהירות שינתה כיוון ב-<b>' + fmt(th * 180 / Math.PI) + '°</b>. גודל <span class="c-d">Δv</span>: <b>' + dv.toFixed(2) + ' ק"מ/ש</b>. התאוצה הממוצעת <span class="c-d">a = Δv/Δt</span>: <b>' + a.toFixed(2) + ' מ\'/ש²</b>, וכיוונה אל מרכז כדור הארץ.');
     }
     api.onDraw(draw);
-    api.loop(function (d) { if (run) { th0 += d * 0.25; draw(); } });
+    api.loop(function (d) { if (run && !hand.held) { th0 += d * 0.25; draw(); } });      // the point waits in the hand that holds it
   });
 
   /* =====================================================================================
@@ -4272,6 +4316,8 @@ window.Campus = (function () {
   var M_ASTRO = 200;              // kg, astronaut with suit (illustrative round number)
   var PUSH_F = 200, PUSH_T = 0.5; // N and s, the astronaut's push on the bag (illustrative)
 
+  /* true while nothing moves by itself: the device asks for less motion, and the drawing was not started */
+  function still() { return !!(Campus.still && Campus.still()); }
   /* ---- drawing helpers ---- */
   function arrow(ctx, x1, y1, x2, y2, color, w, dash) {
     var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy);
@@ -4486,13 +4532,14 @@ window.Campus = (function () {
      ===================================================================================== */
   Campus.sim('t2-recoil', function (host, api) {
     var C = api.colors, F = api.fonts, cv = api.canvas(0.46), t = 0, hold = 0;
-    function again() { t = 0; hold = 0; }
+    function again() { t = still() ? WAIT + PUSH_T * 0.98 : 0; hold = 0; }                 // a picture that stands: the end of the push, with both forces
     var mb = api.slider({ label: 'מסת התיק', min: 5, max: 200, step: 5, value: 20, unit: 'ק"ג', digits: 0, onInput: again });
     api.button('דחפו שוב', again);
     var out = api.readout();
     api.note('המסות והכוח להמחשה: אסטרונאוט עם חליפה 200 ק"ג, דחיפה של 200 ניוטון במשך חצי שנייה. החצים הסגולים מוצגים רק בזמן הדחיפה.');
     api.onState(function (s) { if (s.m != null) mb.set(s.m); });
     var X_WALL = 1.2, X_A = 4.2, GAP = 0.7, WAIT = 0.9;   // metres; seconds before the push starts
+    again();
     function pos(m, time) {       // displacement of a body of mass m pushed by PUSH_F for PUSH_T, then coasting
       var a = PUSH_F / m, tp = Math.max(0, Math.min(PUSH_T, time - WAIT)), tc = Math.max(0, time - WAIT - PUSH_T);
       return { x: 0.5 * a * tp * tp + a * PUSH_T * tc, v: a * tp };
@@ -4623,6 +4670,8 @@ window.Campus = (function () {
   var R0 = R_E + H_ISS;           // km, the cannon's distance from the centre of the Earth
   var VC = Math.sqrt(MU / R0);    // km/s, circular speed at the cannon's height (7.66)
 
+  /* true while nothing moves by itself: the device asks for less motion, and the drawing was not started */
+  function still() { return !!(Campus.still && Campus.still()); }
   /* ---- drawing helpers ---- */
   function arrow(ctx, x1, y1, x2, y2, color, w, dash) {
     var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy);
@@ -4693,11 +4742,13 @@ window.Campus = (function () {
      1. The hammer and the feather: with air and without it.
      ===================================================================================== */
   Campus.sim('t3-drop', function (host, api) {
-    var C = api.colors, F = api.fonts, cv = api.canvas(0.62), t = 0, vac = false;
+    var C = api.colors, F = api.fonts, cv = api.canvas(0.62), t, vac = false, WAIT = 1.6;
     var T_H = Math.sqrt(2 * DROP_H / G0);                                              // hammer: 1.01 s
     var T_F = (DROP_H + FEATHER_VT * FEATHER_VT / G0 * Math.LN2) / FEATHER_VT;        // feather in air: 5.07 s
-    var tg = api.toggle({ label: 'בלי אוויר', value: false, onChange: function (v) { vac = v; t = 0; } });
-    api.button('שחררו שוב', function () { t = 0; });
+    var tg = api.toggle({ label: 'בלי אוויר', value: false, onChange: function (v) { vac = v; again(); } });
+    api.button('שחררו שוב', again);
+    function again() { t = still() ? (vac ? T_H : T_F) + WAIT : 0; }                 // a picture that stands: both on the ground, and where they were on the way
+    again();
     var out = api.readout();
     api.note('גובה הנפילה 5 מ\'. סימון כל 0.2 שניות. התנגדות האוויר על הפטיש זניחה ולא מחושבת. לנוצה נקבעה מהירות סופית של 1 מ\'/ש, הערכה לצורך ההמחשה.');
     api.onState(function (s) { if (s.vac != null) tg.set(!!s.vac); });
@@ -4731,7 +4782,7 @@ window.Campus = (function () {
       else out.set('עם אוויר הפטיש פוגע בקרקע אחרי <b>' + T_H.toFixed(2) + ' ש\'</b>. הנוצה מפסיקה להאיץ כמעט מיד, צונחת במהירות קבועה ומגיעה רק אחרי <b>' + T_F.toFixed(1) + ' ש\'</b>. מה שמעכב אותה הוא האוויר, לא המסה הקטנה.');
     }
     api.onDraw(draw);
-    api.loop(function (dt) { t += dt; if (t > (vac ? T_H : T_F) + 1.6) t = 0; draw(); });
+    api.loop(function (dt) { t += dt; if (t > (vac ? T_H : T_F) + WAIT) t = 0; draw(); });
   });
 
   /* =====================================================================================
@@ -4834,9 +4885,11 @@ window.Campus = (function () {
      4. Horizontal throw: the sideways speed does not change the fall.
      ===================================================================================== */
   Campus.sim('t3-projectile', function (host, api) {
-    var C = api.colors, F = api.fonts, cv = api.canvas(0.48), t = 0, TF = Math.sqrt(2 * TOWER_H / G0);
-    var vx = api.slider({ label: 'מהירות אופקית', min: 0, max: 25, step: 1, value: 12, unit: 'מ\'/ש', digits: 0, onInput: function () { t = 0; } });
-    api.button('זרקו שוב', function () { t = 0; });
+    var C = api.colors, F = api.fonts, cv = api.canvas(0.48), TF = Math.sqrt(2 * TOWER_H / G0), WAIT = 1.5, t;
+    var vx = api.slider({ label: 'מהירות אופקית', min: 0, max: 25, step: 1, value: 12, unit: 'מ\'/ש', digits: 0, onInput: again });
+    api.button('זרקו שוב', again);
+    function again() { t = still() ? TF + WAIT : 0; }                 // a picture that stands: both on the ground, and where they were on the way
+    again();
     var out = api.readout();
     api.note('מגדל בגובה 20 מ\'. סימון כל רבע שנייה. בלי התנגדות אוויר. אותו קנה מידה בשני הצירים.');
     api.onState(function (s) { if (s.v != null) vx.set(s.v); });
@@ -4869,16 +4922,17 @@ window.Campus = (function () {
         ' מ\'</b> מהמגדל. המהירות האופקית שלו לא משתנה בדרך, והאנכית גדלה בדיוק כמו אצל הכדור שנשמט: <b>' + (G0 * TF).toFixed(1) + ' מ\'/ש</b> ברגע הפגיעה.');
     }
     api.onDraw(draw);
-    api.loop(function (dt) { t += dt; if (t > TF + 1.5) t = 0; draw(); });
+    api.loop(function (dt) { t += dt; if (t > TF + WAIT) t = 0; draw(); });
   });
 
   /* =====================================================================================
      5. Newton's cannon: a fall that misses the Earth. Drawn to scale, no air.
      ===================================================================================== */
   Campus.sim('t3-newton-cannon', function (host, api) {
-    var C = api.colors, F = api.fonts, cv = api.canvas(0.8), t = 0, shot = null, marks = [], marked = false, DT = 2;
+    var C = api.colors, F = api.fonts, cv = api.canvas(0.8), t = 0, shot = null, marks = [], marked = false, DT = 2, WAIT = 1.3;
     var R_FAR = R0 * (V_MAX * V_MAX / (VC * VC)) / (2 - V_MAX * V_MAX / (VC * VC));   // farthest point of the fastest shot
     function speed() { return Math.abs(sl.value - VC) < 0.025 ? VC : sl.value; }
+    function begin() { return !still() ? 0 : shot.hit ? shot.dur + WAIT : shot.dur * 0.32; }                 // a picture that stands: where the ball comes down, or part of its lap
     /* integrate the flight with a fixed step (RK4) until it hits the ground or closes one lap */
     function fire() {
       var v = speed(), x = 0, y = R0, vx = v, vy = 0, tt = 0, P = [[0, R0]], ang = 0, prev = 0, a, da, r, hit = null, p, rp, f;
@@ -4902,11 +4956,11 @@ window.Campus = (function () {
       }
       var q = v * v / (VC * VC), rOther = q < 2 ? R0 * q / (2 - q) : R0, aa = (R0 + rOther) / 2;
       shot = { v: v, P: P, hit: hit, T: hit ? hit.t : 2 * Math.PI * Math.sqrt(aa * aa * aa / MU), rOther: rOther, dur: 0 };
-      shot.dur = Math.max(2.5, Math.min(9, shot.T / 600)); t = 0; marked = false;
+      shot.dur = Math.max(2.5, Math.min(9, shot.T / 600)); t = begin(); marked = false;
     }
     var sl = api.slider({ label: 'מהירות הירי', min: 0, max: V_MAX, step: 0.01, value: 5, unit: 'ק"מ/ש\'', digits: 2, onInput: fire });
     api.button('מהירות מעגלית', function () { sl.set(7.66); });
-    api.button('ירו שוב', function () { t = 0; });
+    api.button('ירו שוב', function () { t = begin(); });
     var out = api.readout();
     api.note('קנה המידה אמיתי: ההר בגובה 420 ק"מ, כגובה תחנת החלל. אין הר כזה במציאות, ובהדמיה אין אוויר. הנקודות על הקרקע מסמנות נחיתות קודמות.');
     api.onState(function (s) { if (s.v != null) sl.set(s.v); });
@@ -4957,7 +5011,7 @@ window.Campus = (function () {
           marked = true;
           if (!marks.some(function (m) { return Math.abs(m - shot.hit.ang) < 0.01; })) { marks.push(shot.hit.ang); if (marks.length > 10) marks.shift(); }
         }
-        if (t > shot.dur + 1.3) { t = 0; marked = false; }
+        if (t > shot.dur + WAIT) { t = 0; marked = false; }
       }
       draw();
     });
@@ -5054,6 +5108,8 @@ window.Campus = (function () {
   var M_STONE = 0.2;              // kg, the stone on the string (illustrative)
   var PUSH_V0 = 5, PUSH_A = 5;    // m/s and m/s^2, start speed and acceleration in the force-angle demo (illustrative)
 
+  /* true while nothing moves by itself: the device asks for less motion, and the drawing was not started */
+  function still() { return !!(Campus.still && Campus.still()); }
   /* ---- drawing helpers ---- */
   function arrow(ctx, x1, y1, x2, y2, color, w, dash) {
     var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy);
@@ -5137,7 +5193,7 @@ window.Campus = (function () {
     api.onState(function (s) { if (s.v != null) v.set(s.v); if (s.r != null) r.set(s.r); if (s.cut === true) doCut(); if (s.cut === false) cut = null; });
     function kk() { return Math.min(cv.w, cv.h) * 0.42 / 1.4; }
     var hand = api.grab(cv, [{ r: 20, off: function () { return !!cut; }, at: function () { var k = kk(); return [cv.w / 2 + r.value * Math.cos(th) * k, cv.h / 2 - r.value * Math.sin(th) * k]; },
-      set: function (x, y) { r.set(Math.max(0.6, Math.min(1.4, Math.round(Math.hypot(x - cv.w / 2, y - cv.h / 2) / kk() * 20) / 20))); } }], { hint: 'גררו את האבן פנימה או החוצה' });
+      set: function (x, y) { th = Math.atan2(cv.h / 2 - y, x - cv.w / 2); r.set(Math.max(0.6, Math.min(1.4, Math.round(Math.hypot(x - cv.w / 2, y - cv.h / 2) / kk() * 20) / 20))); } }], { hint: 'גררו את האבן פנימה או החוצה' });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, xc = w / 2, yc = h / 2, k = Math.min(w, h) * 0.42 / 1.4, a = v.value * v.value / r.value, x, y, ux, uy;
       ctx.clearRect(0, 0, w, h);
@@ -5166,28 +5222,30 @@ window.Campus = (function () {
       }
     }
     api.onDraw(draw);
-    api.loop(function (dt) { dt = Math.min(dt, 0.05); if (cut) tc += dt; else th += v.value / r.value * dt; draw(); });
+    api.loop(function (dt) { dt = Math.min(dt, 0.05); if (cut) tc += dt; else if (!hand.held) th += v.value / r.value * dt; draw(); });      // the stone waits in the hand that holds it
   });
 
   /* =====================================================================================
      2. The angle between force and velocity: 90 degrees turns, anything else also changes the speed.
      ===================================================================================== */
   Campus.sim('t4-force-angle', function (host, api) {
-    var C = api.colors, F = api.fonts, cv = api.canvas(0.62), st, trail, hold;
-    function reset() { st = { x: 5, y: 0, s: PUSH_V0, phi: Math.PI / 2 }; trail = []; hold = 0; }
+    var C = api.colors, F = api.fonts, cv = api.canvas(0.62), st, trail, hold, was;
+    function reset() { if (!hand || !hand.held) begin(); }                  // while the hand turns the arrow the body waits where it is: only so the arrow stays in the hand
+    function begin() { st = { x: 5, y: 0, s: PUSH_V0, phi: Math.PI / 2 }; trail = []; hold = 0; if (still()) for (var i = 0; i < 50; i++) step(0.05); }      // a picture that stands: after two and a half seconds
     var ang = api.slider({ label: 'זווית הכוח', min: 75, max: 105, step: 1, value: 90, unit: '°', digits: 0, onInput: reset });
     api.button('התחילו מחדש', reset);
     var out = api.readout();
     api.note('כוח בגודל קבוע, שהזווית בינו לבין המהירות נשמרת כל הזמן. המעגל המקווקו הוא המסלול בזווית של 90°. המספרים להמחשה בלבד.');
     api.onState(function (s) { if (s.ang != null) ang.set(s.ang); });
+    function scale() { return Math.min(cv.w, cv.h) / 28; }                 // px in a metre: the circle is a third of the lower side
     function fTip() {
-      var k = Math.min(cv.w / 46, cv.h / 28), bx = cv.w / 2 + st.x * k, by = cv.h / 2 - st.y * k, th = ang.value * Math.PI / 180, ux = Math.cos(st.phi), uy = Math.sin(st.phi);
+      var k = scale(), bx = cv.w / 2 + st.x * k, by = cv.h / 2 - st.y * k, th = ang.value * Math.PI / 180, ux = Math.cos(st.phi), uy = Math.sin(st.phi);
       return [bx + (-uy * Math.sin(th) + ux * Math.cos(th)) * 62, by - (ux * Math.sin(th) + uy * Math.cos(th)) * 62, bx, by];
     }
     var hand = api.grab(cv, [{ color: C.e, at: function () { return fTip(); }, set: function (x, y) {
       var p = fTip(), a = Math.atan2(p[3] - y, x - p[2]) - st.phi, d = Math.round(((a * 180 / Math.PI) % 360 + 540) % 360 - 180);
       if (Math.abs(d - ang.value) > 0) ang.set(Math.max(75, Math.min(105, d)));
-    } }], { hint: 'גררו את החץ F כדי לשנות את הזווית' });
+    }, start: function () { was = ang.value; }, end: function () { if (ang.value !== was) begin(); } }], { hint: 'גררו את החץ F כדי לשנות את הזווית' });
     reset();
     function step(dt) {
       var th = ang.value * Math.PI / 180, n = 8, i, h = dt / n, dphi;
@@ -5199,7 +5257,7 @@ window.Campus = (function () {
       trail.push([st.x, st.y]); if (trail.length > 520) trail.shift();
     }
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, k = Math.min(w / 46, h / 28), xc = w / 2, yc = h / 2, i, th = ang.value * Math.PI / 180;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, k = scale(), xc = w / 2, yc = h / 2, i, th = ang.value * Math.PI / 180;
       ctx.clearRect(0, 0, w, h);
       ring(ctx, xc, yc, 5 * k, C.line, 1.5, [4, 5]);
       ctx.save(); ctx.strokeStyle = C.you + '99'; ctx.lineWidth = 2; ctx.beginPath();
@@ -5223,7 +5281,7 @@ window.Campus = (function () {
     api.loop(function (dt) {
       dt = Math.min(dt, 0.05);
       if (hold > 0) { hold -= dt; if (hold <= 0) reset(); }
-      else { step(dt); if (st.s <= 0.45 || Math.abs(st.x) > 24 || Math.abs(st.y) > 15) hold = 0.9; }
+      else if (!hand.held) { step(dt); if (st.s <= 0.45 || Math.abs(st.x) * scale() > cv.w / 2 - 12 || Math.abs(st.y) * scale() > cv.h / 2 - 12) hold = 0.9; }                 // it stops, or comes to the edge of the picture
       draw();
     });
   });
@@ -5251,7 +5309,7 @@ window.Campus = (function () {
   Campus.sim('t4-balance', function (host, api) {
     var C = api.colors, F = api.fonts, cv = api.canvas(0.62), t = 0, path = null, G_HERE = MU / (R0 * R0) * 1000;
     function speed() { return Math.abs(sl.value - VC) < 0.025 ? VC : sl.value; }
-    function shoot() { path = fly(speed(), 1.3); t = 0; }
+    function shoot() { path = fly(speed(), 1.3); t = still() ? 2.9 : 0; }                 // a picture that stands: on its way, with the way behind it
     var sl = api.slider({ label: 'מהירות הלוויין', min: 7.2, max: 8.2, step: 0.01, value: 7.4, unit: 'ק"מ/ש\'', digits: 2, onInput: shoot });
     api.button('מהירות מעגלית', function () { sl.set(7.66); });
     var out = api.readout();
@@ -5298,8 +5356,9 @@ window.Campus = (function () {
      ===================================================================================== */
   Campus.sim('t4-two-sats', function (host, api) {
     var C = api.colors, F = api.fonts, cv = api.canvas(0.8), aI = 0, aS = 0, TS = period(R0) / 6, sc = altScale(200, H_GPS, [H_ISS, H_GPS]);
-    var sl = api.slider({ label: 'גובה הלוויין', min: 0, max: 1, value: sc.s(3000), unit: 'ק"מ', format: function (v) { return fmt(sc.h(v)); } });
-    api.button('אפס הקפות', function () { aI = 0; aS = 0; });
+    var sl = api.slider({ label: 'גובה הלוויין', min: 0, max: 1, value: sc.s(3000), unit: 'ק"מ', format: function (v) { return fmt(sc.h(v)); }, onInput: lap });
+    api.button('אפסו את ההקפות', function () { aI = 0; aS = 0; lap(); });
+    function lap() { if (still()) { aI = 2 * Math.PI; aS = aI * Math.pow(R0 / (R_E + sc.h(sl.value)), 1.5); } }                 // a picture that stands: the moment the station closes a lap
     var out = api.readout();
     api.note('קנה המידה אמיתי, והתצוגה מתרחקת ככל שהלוויין עולה. הזמן מואץ: הקפה של תחנת החלל, 92.8 דקות, נמשכת כאן 6 שניות.');
     api.onState(function (s) { if (s.h != null) sl.set(sc.s(s.h)); });
@@ -5326,7 +5385,7 @@ window.Campus = (function () {
       out.set('<span class="c-you">הלוויין</span> בגובה <b>' + fmt(alt) + ' ק"מ</b>: מהירות <b>' + vS.toFixed(2) + ' ק"מ/ש\'</b>, הקפה ב-<b>' + perText(period(r)) + '</b>. <span class="c-a">תחנת החלל</span> בגובה <b>420 ק"מ</b>: <b>' +
         vI.toFixed(2) + ' ק"מ/ש\'</b>, הקפה ב-<b>' + perText(period(R0)) + '</b>. ' + cmp);
     }
-    api.onDraw(draw);
+    lap(); api.onDraw(draw);
     api.loop(function (dt) {
       dt = Math.min(dt, 0.05); var r = R_E + sc.h(sl.value);
       aI += Math.sqrt(MU / (R0 * R0 * R0)) * TS * dt; aS += Math.sqrt(MU / (r * r * r)) * TS * dt; draw();
@@ -5338,7 +5397,13 @@ window.Campus = (function () {
      ===================================================================================== */
   Campus.sim('t4-geo', function (host, api) {
     var C = api.colors, F = api.fonts, cv = api.canvas(0.8), aE = 0, aS = 0, days = 0, TS = DAY_SID / 16, sc = altScale(300, 45000, [H_ISS, H_GPS, H_GEO]);
-    function align() { aS = aE; days = 0; }
+    /* a picture that stands: from one line, a fifth of a turn of the Earth later */
+    function align() { if (still()) aE = 0; aS = aE; days = 0; if (still()) go(DAY_SID / 5); }
+    function go(s) {
+      var r = rOf(sc.h(sl.value)), wE = 2 * Math.PI / DAY_SID, wS = Math.sqrt(MU / (r * r * r));
+      if (Math.abs(period(r) - DAY_SID) < 90) wS = wE;   /* at r = 42,164 km the period is within a second of a sidereal day: keep the pair locked against drift */
+      aE += wE * s; aS += wS * s; days += s / DAY_SID;
+    }
     var sl = api.slider({ label: 'גובה הלוויין', min: 0, max: 1, value: sc.s(H_GPS), unit: 'ק"מ', format: function (v) { return fmt(sc.h(v)); }, onInput: align });
     api.button('תחנת החלל', function () { sl.set(sc.s(H_ISS)); });
     api.button('GPS', function () { sl.set(sc.s(H_GPS)); });
@@ -5370,12 +5435,8 @@ window.Campus = (function () {
       else if (T < DAY_SID) out.set(base + 'כדור הארץ מסתובב לאט מזה, והלוויין מקדים את <span class="c-c">הנקודה שעל הקרקע</span>: <b>' + laps.toFixed(1) + ' הקפות</b> בכל סיבוב של כדור הארץ.');
       else out.set(base + 'כדור הארץ מסתובב מהר מזה, והלוויין מפגר אחרי <span class="c-c">הנקודה שעל הקרקע</span>: רק <b>' + laps.toFixed(2) + ' הקפות</b> בכל סיבוב של כדור הארץ.');
     }
-    api.onDraw(draw);
-    api.loop(function (dt) {
-      dt = Math.min(dt, 0.05); var r = rOf(sc.h(sl.value)), wE = 2 * Math.PI / DAY_SID, wS = Math.sqrt(MU / (r * r * r));
-      if (Math.abs(period(r) - DAY_SID) < 90) wS = wE;   /* at r = 42,164 km the period is within a second of a sidereal day: keep the pair locked against drift */
-      aE += wE * TS * dt; aS += wS * TS * dt; days += TS * dt / DAY_SID; draw();
-    });
+    align(); api.onDraw(draw);
+    api.loop(function (dt) { go(TS * Math.min(dt, 0.05)); draw(); });
   });
 
   /* =====================================================================================

@@ -17,6 +17,8 @@
   var R0 = R_E + H_ISS;           // km, the cannon's distance from the centre of the Earth
   var VC = Math.sqrt(MU / R0);    // km/s, circular speed at the cannon's height (7.66)
 
+  /* true while nothing moves by itself: the device asks for less motion, and the drawing was not started */
+  function still() { return !!(Campus.still && Campus.still()); }
   /* ---- drawing helpers ---- */
   function arrow(ctx, x1, y1, x2, y2, color, w, dash) {
     var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy);
@@ -87,11 +89,13 @@
      1. The hammer and the feather: with air and without it.
      ===================================================================================== */
   Campus.sim('t3-drop', function (host, api) {
-    var C = api.colors, F = api.fonts, cv = api.canvas(0.62), t = 0, vac = false;
+    var C = api.colors, F = api.fonts, cv = api.canvas(0.62), t, vac = false, WAIT = 1.6;
     var T_H = Math.sqrt(2 * DROP_H / G0);                                              // hammer: 1.01 s
     var T_F = (DROP_H + FEATHER_VT * FEATHER_VT / G0 * Math.LN2) / FEATHER_VT;        // feather in air: 5.07 s
-    var tg = api.toggle({ label: 'בלי אוויר', value: false, onChange: function (v) { vac = v; t = 0; } });
-    api.button('שחררו שוב', function () { t = 0; });
+    var tg = api.toggle({ label: 'בלי אוויר', value: false, onChange: function (v) { vac = v; again(); } });
+    api.button('שחררו שוב', again);
+    function again() { t = still() ? (vac ? T_H : T_F) + WAIT : 0; }                 // a picture that stands: both on the ground, and where they were on the way
+    again();
     var out = api.readout();
     api.note('גובה הנפילה 5 מ\'. סימון כל 0.2 שניות. התנגדות האוויר על הפטיש זניחה ולא מחושבת. לנוצה נקבעה מהירות סופית של 1 מ\'/ש, הערכה לצורך ההמחשה.');
     api.onState(function (s) { if (s.vac != null) tg.set(!!s.vac); });
@@ -125,7 +129,7 @@
       else out.set('עם אוויר הפטיש פוגע בקרקע אחרי <b>' + T_H.toFixed(2) + ' ש\'</b>. הנוצה מפסיקה להאיץ כמעט מיד, צונחת במהירות קבועה ומגיעה רק אחרי <b>' + T_F.toFixed(1) + ' ש\'</b>. מה שמעכב אותה הוא האוויר, לא המסה הקטנה.');
     }
     api.onDraw(draw);
-    api.loop(function (dt) { t += dt; if (t > (vac ? T_H : T_F) + 1.6) t = 0; draw(); });
+    api.loop(function (dt) { t += dt; if (t > (vac ? T_H : T_F) + WAIT) t = 0; draw(); });
   });
 
   /* =====================================================================================
@@ -228,9 +232,11 @@
      4. Horizontal throw: the sideways speed does not change the fall.
      ===================================================================================== */
   Campus.sim('t3-projectile', function (host, api) {
-    var C = api.colors, F = api.fonts, cv = api.canvas(0.48), t = 0, TF = Math.sqrt(2 * TOWER_H / G0);
-    var vx = api.slider({ label: 'מהירות אופקית', min: 0, max: 25, step: 1, value: 12, unit: 'מ\'/ש', digits: 0, onInput: function () { t = 0; } });
-    api.button('זרקו שוב', function () { t = 0; });
+    var C = api.colors, F = api.fonts, cv = api.canvas(0.48), TF = Math.sqrt(2 * TOWER_H / G0), WAIT = 1.5, t;
+    var vx = api.slider({ label: 'מהירות אופקית', min: 0, max: 25, step: 1, value: 12, unit: 'מ\'/ש', digits: 0, onInput: again });
+    api.button('זרקו שוב', again);
+    function again() { t = still() ? TF + WAIT : 0; }                 // a picture that stands: both on the ground, and where they were on the way
+    again();
     var out = api.readout();
     api.note('מגדל בגובה 20 מ\'. סימון כל רבע שנייה. בלי התנגדות אוויר. אותו קנה מידה בשני הצירים.');
     api.onState(function (s) { if (s.v != null) vx.set(s.v); });
@@ -263,16 +269,17 @@
         ' מ\'</b> מהמגדל. המהירות האופקית שלו לא משתנה בדרך, והאנכית גדלה בדיוק כמו אצל הכדור שנשמט: <b>' + (G0 * TF).toFixed(1) + ' מ\'/ש</b> ברגע הפגיעה.');
     }
     api.onDraw(draw);
-    api.loop(function (dt) { t += dt; if (t > TF + 1.5) t = 0; draw(); });
+    api.loop(function (dt) { t += dt; if (t > TF + WAIT) t = 0; draw(); });
   });
 
   /* =====================================================================================
      5. Newton's cannon: a fall that misses the Earth. Drawn to scale, no air.
      ===================================================================================== */
   Campus.sim('t3-newton-cannon', function (host, api) {
-    var C = api.colors, F = api.fonts, cv = api.canvas(0.8), t = 0, shot = null, marks = [], marked = false, DT = 2;
+    var C = api.colors, F = api.fonts, cv = api.canvas(0.8), t = 0, shot = null, marks = [], marked = false, DT = 2, WAIT = 1.3;
     var R_FAR = R0 * (V_MAX * V_MAX / (VC * VC)) / (2 - V_MAX * V_MAX / (VC * VC));   // farthest point of the fastest shot
     function speed() { return Math.abs(sl.value - VC) < 0.025 ? VC : sl.value; }
+    function begin() { return !still() ? 0 : shot.hit ? shot.dur + WAIT : shot.dur * 0.32; }                 // a picture that stands: where the ball comes down, or part of its lap
     /* integrate the flight with a fixed step (RK4) until it hits the ground or closes one lap */
     function fire() {
       var v = speed(), x = 0, y = R0, vx = v, vy = 0, tt = 0, P = [[0, R0]], ang = 0, prev = 0, a, da, r, hit = null, p, rp, f;
@@ -296,11 +303,11 @@
       }
       var q = v * v / (VC * VC), rOther = q < 2 ? R0 * q / (2 - q) : R0, aa = (R0 + rOther) / 2;
       shot = { v: v, P: P, hit: hit, T: hit ? hit.t : 2 * Math.PI * Math.sqrt(aa * aa * aa / MU), rOther: rOther, dur: 0 };
-      shot.dur = Math.max(2.5, Math.min(9, shot.T / 600)); t = 0; marked = false;
+      shot.dur = Math.max(2.5, Math.min(9, shot.T / 600)); t = begin(); marked = false;
     }
     var sl = api.slider({ label: 'מהירות הירי', min: 0, max: V_MAX, step: 0.01, value: 5, unit: 'ק"מ/ש\'', digits: 2, onInput: fire });
     api.button('מהירות מעגלית', function () { sl.set(7.66); });
-    api.button('ירו שוב', function () { t = 0; });
+    api.button('ירו שוב', function () { t = begin(); });
     var out = api.readout();
     api.note('קנה המידה אמיתי: ההר בגובה 420 ק"מ, כגובה תחנת החלל. אין הר כזה במציאות, ובהדמיה אין אוויר. הנקודות על הקרקע מסמנות נחיתות קודמות.');
     api.onState(function (s) { if (s.v != null) sl.set(s.v); });
@@ -351,7 +358,7 @@
           marked = true;
           if (!marks.some(function (m) { return Math.abs(m - shot.hit.ang) < 0.01; })) { marks.push(shot.hit.ang); if (marks.length > 10) marks.shift(); }
         }
-        if (t > shot.dur + 1.3) { t = 0; marked = false; }
+        if (t > shot.dur + WAIT) { t = 0; marked = false; }
       }
       draw();
     });

@@ -67,7 +67,7 @@
      ===================================================================================== */
   Campus.sim('t5-pushbroom', function (host, api) {
     var C = api.colors, cv = api.canvas(K.narrow() ? 1.38 : 0.44);
-    var VG = H.vg(HREF) * 1000, TM = GREF / VG * 1e6, pos = 0, pause = 0, cols = [];
+    var VG = H.vg(HREF) * 1000, TM = GREF / VG * 1e6, WAIT = 1.6, pos, pause, cols;      /* WAIT: seconds between the end of a picture and the next one */
     var tl = api.slider({ label: 'זמן שורה', min: 15, max: 120, step: 0.5, value: 42.5, unit: 'מיקרו-שניות', digits: 1, onInput: restart });
     api.button('מההתחלה', restart);
     var out = api.readout();
@@ -91,14 +91,11 @@
       for (r = 0; r < NR; r++) { s = 0; for (i = i0; i < i0 + n; i++) s += rowsAvg[r][Math.min(S.nx - 1, i)]; c[r] = s / n; }
       return c;
     }
-    function restart() { pos = 0; pause = 0; cols = []; }
+    /* where motion is turned off the picture is there at once, whole, and its time, once it is started, begins with a new one */
+    function restart() { var whole = !!(Campus.still && Campus.still()); pos = whole ? H.SCENE_W : 0; pause = whole ? WAIT : 0; cols = []; }
+    restart();
     api.loop(function (dt) {
-      prep();
-      var step = GREF * tl.value / TM;                  // ground between two lines, m
-      if (pos < H.SCENE_W) {
-        pos = Math.min(H.SCENE_W, pos + dt * 5);
-        while (cols.length * step <= pos - GREF && cols.length * step <= H.SCENE_W - GREF) cols.push(column(cols.length * step));
-      } else { pause += dt; if (pause > 1.6) restart(); }
+      if (dt) { if (pos < H.SCENE_W) pos = Math.min(H.SCENE_W, pos + dt * 5); else { pause += dt; if (pause > WAIT) restart(); } }
       api.redraw();
     });
     function lay() {
@@ -110,7 +107,8 @@
     }
     api.onDraw(function () {
       prep();
-      var ctx = cv.ctx, L = lay(), w = L.w, h = L.h, step = GREF * tl.value / TM, r = step / GREF, k, j;
+      var ctx = cv.ctx, L = lay(), w = L.w, h = L.h, step = GREF * tl.value / TM, r = step / GREF, k, j;      // step: ground between two lines, m
+      while (cols.length * step <= pos - GREF && cols.length * step <= H.SCENE_W - GREF) cols.push(column(cols.length * step));
       ctx.clearRect(0, 0, w, h);
       /* the ground and the line of detectors */
       ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(groundCv, L.gx, L.gy, L.gw, L.gh); ctx.restore();

@@ -11,6 +11,8 @@
   var M_ASTRO = 200;              // kg, astronaut with suit (illustrative round number)
   var PUSH_F = 200, PUSH_T = 0.5; // N and s, the astronaut's push on the bag (illustrative)
 
+  /* true while nothing moves by itself: the device asks for less motion, and the drawing was not started */
+  function still() { return !!(Campus.still && Campus.still()); }
   /* ---- drawing helpers ---- */
   function arrow(ctx, x1, y1, x2, y2, color, w, dash) {
     var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy);
@@ -225,13 +227,14 @@
      ===================================================================================== */
   Campus.sim('t2-recoil', function (host, api) {
     var C = api.colors, F = api.fonts, cv = api.canvas(0.46), t = 0, hold = 0;
-    function again() { t = 0; hold = 0; }
+    function again() { t = still() ? WAIT + PUSH_T * 0.98 : 0; hold = 0; }                 // a picture that stands: the end of the push, with both forces
     var mb = api.slider({ label: 'מסת התיק', min: 5, max: 200, step: 5, value: 20, unit: 'ק"ג', digits: 0, onInput: again });
     api.button('דחפו שוב', again);
     var out = api.readout();
     api.note('המסות והכוח להמחשה: אסטרונאוט עם חליפה 200 ק"ג, דחיפה של 200 ניוטון במשך חצי שנייה. החצים הסגולים מוצגים רק בזמן הדחיפה.');
     api.onState(function (s) { if (s.m != null) mb.set(s.m); });
     var X_WALL = 1.2, X_A = 4.2, GAP = 0.7, WAIT = 0.9;   // metres; seconds before the push starts
+    again();
     function pos(m, time) {       // displacement of a body of mass m pushed by PUSH_F for PUSH_T, then coasting
       var a = PUSH_F / m, tp = Math.max(0, Math.min(PUSH_T, time - WAIT)), tc = Math.max(0, time - WAIT - PUSH_T);
       return { x: 0.5 * a * tp * tp + a * PUSH_T * tc, v: a * tp };

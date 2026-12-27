@@ -110,7 +110,7 @@
         (e0 > 0.02 ? ' אפוגיאה בגובה <b>' + fmt(K.R_GEO * (1 + e0) - RQ) + ' ק"מ</b>, פריגיאה בגובה <b>' + fmt(K.R_GEO * (1 - e0) - RQ) + ' ק"מ</b>.' : ''));
     }
     api.onDraw(draw);
-    api.loop(function (dt) { t += dt * 7200; draw(); });
+    api.loop(function (dt) { t += dt * 7200; if (inc.value || ecc.value) draw(); });                 // over the equator on a circle the satellite stands still
   }; };
   Campus.sim('t2-fig8', K.fig8({ inc: 0, ecc: 0, lon: HOME.lon, mark: { name: 'ישראל', lat: HOME.lat, lon: HOME.lon } }));
 

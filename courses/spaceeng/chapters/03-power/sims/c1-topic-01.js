@@ -12,16 +12,17 @@
   var BR = 0.1344, BH = 0.30, FULL = 400, MOUTH = 0.385, PA = 0.36, PB = 0.175;                                       // the bucket inside, watt-hours when it is full, and where the tap ends
   var PIC = { bucket: [-0.18, -0.05, 0.36, 0.42], water: [-0.14, -0.036, 0.28, 0.336], valve: [-0.04, -0.006, 0.32, 0.206], stream: 0.027 };
   Campus.sim('t1-tap', function (host, api) {
-    var C = api.colors, cv = sheet(api, K.narrow() ? 0.95 : 0.52), view = 'tap', run = 1, rest = 0, t = 0, still = H.still(cv, C);
+    var C = api.colors, cv = sheet(api, K.narrow() ? 0.95 : 0.52), view = 'tap', REST = 3.5, run, rest, t = 0, still = H.still(cv, C);
     var vc = api.choice({ label: 'מה רואים', options: [{ value: 'tap', label: 'ברז ודלי' }, { value: 'sat', label: 'לוח וסוללה' }], value: 'tap', onChange: function (v) { view = v; } });
     var p = api.slider({ label: 'הקצב', min: 10, max: 200, step: 5, value: 60, digits: 0, unit: 'ואט', onInput: hold });
     var m = api.slider({ label: 'כמה זמן הוא זורם', min: 5, max: 120, step: 5, value: 60, digits: 0, unit: 'דקות', onInput: hold });
     var say = H.say(api.readout());
     api.note('הזרימה רצה מהר: שעתיים עוברות כאן בחמש שניות. בכל פעם היא מתחילה מדלי ריק. הלוח והסוללה אינם באותו קנה מידה, והתאים מצוירים שקופים כדי לראות כמה הם מלאים.');
-    function hold() { run = 1; rest = 0; }                 // a hand on the sliders sees the result at once; the flow starts again when it lets go
+    function hold() { run = 1; rest = L.STILL ? REST : 0; }                 // a hand on the sliders sees the result at once; the flow starts again when it lets go, and where motion is turned off as soon as it is started
+    hold();
     api.onState(function (s) { if (s.v) { view = s.v; vc.set(s.v); } if (s.p) p.set(s.p); if (s.t) m.set(s.t); hold(); });
     ['tap-bucket', 'tap-water', 'tap-valve', 'tap-stream'].forEach(function (n) { S.shot(n, function () { api.redraw(); }); });
-    H.alive(api, function (dt) { t += dt; if (run < 1) run = Math.min(1, run + dt / (0.5 + m.value / 120 * 5)); else { rest += dt; if (rest > 3.5) { run = 0; rest = 0; } } });
+    H.alive(api, function (dt) { t += dt; if (run < 1) run = Math.min(1, run + dt / (0.5 + m.value / 120 * 5)); else { rest += dt; if (rest > REST) { run = 0; rest = 0; } } });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, E = p.value * m.value / 60, now = E * run, on = run < 1, sat = view === 'sat', lev = Math.round(now / FULL * 400) / 400, nar = w < 460;
       var P = Math.min(h * 0.965 / 0.62, w * (nar ? 0.38 : 0.3) / 0.27), cx = w * (nar ? 0.52 : 0.5), yf = h * 0.5 + 0.262 * P, yl = yf - lev * BH * H.CO * P, rx = BR * P, ry = rx * H.SI, k, big = '700 ' + (nar ? 16 : 20) + 'px "Noto Sans Hebrew", sans-serif';
@@ -282,7 +283,7 @@
     function box() { var nar = cv.w < 520; return { x0: 44, x1: cv.w - 10, y0: 20, y1: cv.h - (nar ? 176 : 74), xmin: 0, xmax: 1, ymin: 0, ymax: 560, rows: nar ? [4, 3] : [7], big: nar ? 1.28 : 1 }; }
     var hand = api.grab(cv, [{ at: function () { var P = H.plot(box()); return [P.X(u), P.Y(total(u))]; }, set: function (x) { u = K.clamp(H.plot(box()).XI(x), 0, 0.999); }, r: 22 }], { hint: 'גררו את הנקודה לאורך ההקפה' });
     api.keeps(function () { return hand.used ? u : null; }, function (v) { if (v != null) { u = v; hand.used = true; } });
-    H.alive(api, function (dt) { if (!hand.held && !hand.used) u = (u + dt / 16) % 1; });
+    H.alive(api, function (dt) { if (hand.held || hand.used) return false; u = (u + dt / 16) % 1; });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, o = box(), P = H.plot(o), cut = [0, 1], avg = 0, peak = 0, k;
       ctx.clearRect(0, 0, w, h);

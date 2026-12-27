@@ -20,7 +20,7 @@
     function light() { if (H.STILL) { t = most(); api.redraw(); } else run = true; }
     function reset() { t = 0; run = false; api.redraw(); }
     function burn(isp) { return MP / (F.value / (isp * H.G0)); }       // seconds until the tank is empty
-    beat(api, function (dt) { if (!run) return; clock += dt; t += dt * most() / 7; if (t >= most()) { t = most(); run = false; } });      // the longer burn plays in seven seconds
+    beat(api, function (dt) { if (!run) return false; clock += dt; t += dt * most() / 7; if (t >= most()) { t = most(); run = false; } });      // the longer burn plays in seven seconds
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, two = R.split(cv, 0.62, 0.60), tall = two[2], p = { x: 0, y: 0, w: two[0].w - (tall ? 0 : 8), h: two[0].h - (tall ? 8 : 0) }, b = two[1], both = [[ia.value, C.b, 0.75, 'כתום'], [ib.value, C.c, 0.25, 'ירוק']];
       ctx.clearRect(0, 0, w, h);

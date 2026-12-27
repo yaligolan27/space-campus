@@ -55,7 +55,7 @@
     function zero() { dots = []; sent = 0; bad = 0; dice = N.dice(77); fill(260); }
     function fill(k) { var P = N.dots(n), g = N.un(e) * N.STATES[n], sd = Math.sqrt(1 / (2 * g)), i, j; for (i = 0; i < k; i++) { var w = Math.floor(dice() * n), x = P[w][0] + sd * dice.bell(), y = P[w][1] + sd * dice.bell(), best = 0, bd = 9; for (j = 0; j < n; j++) { var d = Math.hypot(P[j][0] - x, P[j][1] - y); if (d < bd) { bd = d; best = j; } } sent++; if (best !== w) bad++; dots.push([x, y, best !== w]); } if (dots.length > 420) dots.splice(0, dots.length - 420); }
     api.onState(function (q) { if (q.n) { n = q.n; c.set(String(n)); } if (q.e != null) { e = q.e; s.set(e); } zero(); });
-    L.alive(api, function (dt) { acc += dt; if (acc < 0.06) return false; acc = 0; fill(9); });
+    L.alive(api, function (dt) { if (!dt) return; acc += dt; if (acc < 0.06) return false; acc = 0; fill(9); });
     fill(260);
     api.onDraw(function () {
       var ctx = cv.ctx, G = L.split(cv, 0.52, 0.72), A = G[0], R = G[1], sm = L.small(cv), r = Math.min(A.w, A.h) * (sm ? 0.36 : 0.33), cx = A.x + A.w / 2, cy = A.y + A.h / 2, k, i, p = N.wrong(n, e);
@@ -124,7 +124,7 @@
       p.putImageData(im, 0, 0); t.is = (t.v ? 1 : -1) * A * G.M / 2 + t.q > 0 ? 1 : 0; return t;
     }
     function lasts() { return 0.32 * Math.pow(SHIPS[who].hi / b, 0.2); }      /* seconds of one bit in the drawing */
-    if (!L.STILL) L.alive(api, function (dt) { at += dt / lasts(); while (at >= 1) { at -= 1; line.unshift(born()); line.length = 8; more(); } });
+    L.alive(api, function (dt) { at += dt / lasts(); while (at >= 1) { at -= 1; line.unshift(born()); line.length = 8; more(); } });
 
     /* ---- where everything stands: the scene over the squares, or beside them; the beam ends where the newest square stands ---- */
     function plan() {

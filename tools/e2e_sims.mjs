@@ -49,9 +49,15 @@
     17. a scene that takes long to paint, on a computer without a graphics card, leaves the page half of the time (frame() in engine/campus.js)
     18. 2, 6 and 8 hold under a hand, too: where a drawing opens, and wherever the text asks the reader to move something, the control that stands
         beside the text goes its whole way (opened: every control), and time passes. A word that moves with the drawing finds a free place by
-        itself (K.spot in shared/10-kit.js)
+        itself (K.spot in shared/10-kit.js). And half a minute of its time by itself: a body on its way round does not go under the controls
     19. a photograph that comes late, on a weak line, is seen in every drawing that was painted without it, also in one that stands still; and it brings
-        one new picture and not hundreds, however often the drawing asked meanwhile (wait and here in engine/campus.js) */
+        one new picture and not hundreds, however often the drawing asked meanwhile (wait and here in engine/campus.js)
+    20. a device that asks for less motion: every drawing opens still, and one that can move has a button of its own that starts it and stops it (plays() in
+        engine/campus.js). It is there only while something would move, also after a press on any of the drawing's own buttons, to ask that changes nothing
+        in the drawing, it starts what it promises, and the line beside the text still has room for everything. A drawing that waits for its photograph has no button until it
+        is here (starts). And every drawing clears its whole canvas before it paints. All the other checks look at a page without that button (bare), as most readers see it
+    21. a point that moves by itself and can be taken by hand waits in the hand that holds it: it neither goes on along its way, nor does its drawing start anew
+        because a slider follows the hand (held, in api.grab of engine/campus.js) */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
@@ -93,7 +99,7 @@ async function chapter(course, slug) {
   const walk = (o) => { if (!o || typeof o !== 'object') return; if (Array.isArray(o.m)) leads(o.m); add(o.v, o.s); if (o.sim) { add(o.sim, o.state); add(o.sim, o.show); } Object.values(o).forEach(walk); };
   for (const f of await readdir(dir)) if (f.replace(/\D/g, '') === slug.slice(0, 2)) walk(JSON.parse(await readFile(join(dir, f), 'utf8')));
   const some = ONLY && !ROOMS ? ids.filter((id) => ONLY.split(',').includes(id)) : ids;      /* --rooms writes the whole file of a chapter anew: measure() */
-  return { name: course + '/' + slug.slice(0, 2), sims: resolve(ROOT, '../courses', course, 'chapters', slug, 'sims'), page: `/hub/${course}-sims/${slug}.html?stage`, ids: some, shows: [...shows.values()].filter((x) => some.includes(x.id)) };
+  return { name: course + '/' + slug.slice(0, 2), sims: resolve(ROOT, '../courses', course, 'chapters', slug, 'sims'), page: `/hub/${course}-sims/${slug}.html?stage&bare`, ids: some, shows: [...shows.values()].filter((x) => some.includes(x.id)) };
 }
 const chapters = [];
 for (const dir of (await readdir(join(ROOT, 'hub'))).filter((d) => d.endsWith('-sims')).sort())
@@ -154,8 +160,8 @@ const turned = (k) => { const b = document.querySelectorAll('figure.sim.on .view
 
 /* in the page of a chapter: the rows that the shown drawing has used until now, in all the states it was seen in: {'': [first, last], ' 3d': …}. A row is
    empty when nothing but the colour of the page is on it. each: every slider first goes its whole way by itself, from the state in which
-   the drawing stands, as under the hand of a reader who has the one control beside the text. turns: how many times it is then taken by a
-   hand that tries everything it has: every slider, every button, a drag over the picture, and time that passes */
+   the drawing stands, as under the hand of a reader who has the one control beside the text, and then half a minute of its time passes. turns: how many
+   times it is then taken by a hand that tries everything it has: every slider, every button, a drag over the picture, and time that passes */
 const uses = ([turns, seed, each]) => {
   const f = document.querySelector('figure.sim.on'), s = f.querySelector('.sim-stage'), c = s.querySelector('canvas'), g = c.getContext('2d'), rec = f._api.rec, of = f._used = f._used || {};
   const p = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); p.fillStyle = f._api.colors.bg; p.fillRect(0, 0, 1, 1); const paper = new Uint32Array(p.getImageData(0, 0, 1, 1).data.buffer)[0];
@@ -170,6 +176,8 @@ const uses = ([turns, seed, each]) => {
   const touch = (t, p) => c.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', button: 0, buttons: 1, ...p }));
   see(true);
   if (each) for (const { el: e } of rec.sliders) { const was = e.value, to = (v) => { e.value = v; e.dispatchEvent(new Event('input')); }; for (let i = 0; i <= 12; i++) { to(+e.min + (e.max - e.min) * i / 12); see(true); } to(was); }
+  const pass = (n, step, every) => { for (let t = 1; t <= n && rec.loops.length; t++) { f._time = (f._time || 0) + step; rec.loops.forEach((q) => q(step, f._time)); if (t % every === 0) see(); } };
+  if (each) { rec.play = true; pass(300, 0.1, 6); rec.play = false; }      /* as for whoever sees it move (still in engine/campus.js) */
   for (let i = 0; i < turns; i++) {
     for (const { el: e } of rec.sliders) { const r = rnd(), lo = +e.min, hi = +e.max; e.value = r < 0.3 ? lo : r < 0.6 ? hi : lo + rnd() * (hi - lo); e.dispatchEvent(new Event('input')); }
     for (const q of f.querySelectorAll('.ctl-choice')) any(q.querySelectorAll('.sim-btn')).click();
@@ -177,7 +185,7 @@ const uses = ([turns, seed, each]) => {
     if (s.querySelector('.view-btn')) s.querySelectorAll('.view-btn')[i % 2].click();      /* the map and the globe in turn */
     see(true);
     if (rnd() < 0.5) { touch('pointerdown', at()); touch('pointermove', at()); see(); touch('pointermove', at()); touch('pointerup', at()); see(); }
-    for (let t = 1; t <= 24 && rec.loops.length; t++) { f._time = (f._time || 0) + 0.05; rec.loops.forEach((q) => q(0.05, f._time)); if (t % 6 === 0) see(); }
+    pass(24, 0.05, 6);
   }
   return of;
 };
@@ -405,6 +413,9 @@ async function look(browser, ch, [W, H]) {
       }
     }
     if (H === 544) check(name + ': a text without a state finds the drawing as it was first shown, and a pressed button tells the truth', ...await home(browser, ch));
+    if (H === 544) check(name + ': who asked for less motion can start every drawing that moves, and stop it', ...await less(browser, ch));
+    if (H === 544) check(name + ': while its time passes nothing of a drawing goes under its controls', ...await passes(browser, ch));
+    if (H === 544) { const [presses, grips] = await pressed(browser, ch); check(name + ': after a press on any of its buttons a drawing knows whether it moves', ...presses); check(name + ': what moves by itself waits in the hand that holds it', ...grips); }
     if (solid.length) check(name + ': without WebGL a drawing looks the same', ...await plain(browser, ch, solid));
     if (low) check(name + ': opened on the whole screen a drawing is higher, and what a hand has set stays', ...await opened(ch, page, stage, say));
   } catch (e) { check(name, false, String(e).slice(0, 200)); }
@@ -417,7 +428,7 @@ const holds = () => {
     const sim = v.sim; C = v;
     v.sim = (id, fn) => sim(id, function (host, api) {
       const grab = api.grab, drag = api.drag; host._grabs = []; host._drags = [];
-      api.grab = (cv, list, o) => { host._grabs.push(...list); return grab(cv, list, o); }; api.drag = (cv, h) => { if (!h.handle) host._drags.push([cv, h]); return drag(cv, h); };
+      api.grab = (cv, list, o) => { list.forEach((h) => { h._cv = cv; host._grabs.push(h); }); return grab(cv, list, o); }; api.drag = (cv, h) => { if (!h.handle) host._drags.push([cv, h]); return drag(cv, h); };
       return fn(host, api);
     });
   } });
@@ -432,9 +443,9 @@ const hand = () => {
   f._api.redraw();
 };
 /* the same chapter once more beside the first page, in the place of a study page, and changed by a script before it loads. The photographs of both may still be on their way, so two pictures are laid beside each other again after a while */
-async function twin(browser, ch, change) {
+async function twin(browser, ch, change, at = ch.page) {
   const ctx = await browser.newContext({ viewport: { width: 400, height: 544 }, reducedMotion: 'reduce', locale: 'he-IL' }), page = await ctx.newPage();
-  if (change) await ctx.addInitScript(change); await page.goto(BASE + '/none'); await page.setContent(`<body style="margin:0"><iframe style="display:block;border:0;width:400px;height:544px;color-scheme:dark" src="${BASE + ch.page}"></iframe>`);
+  for (const c of [].concat(change || [])) await ctx.addInitScript(c); await page.goto(BASE + '/none'); await page.setContent(`<body style="margin:0"><iframe style="display:block;border:0;width:400px;height:544px;color-scheme:dark" src="${BASE + at}"></iframe>`);
   const stage = await (await page.waitForSelector('iframe')).contentFrame(); await stage.waitForSelector('html.stage'); await page.waitForTimeout(250);
   return { ctx, page, stage, say: (m) => page.evaluate((m) => document.querySelector('iframe').contentWindow.postMessage(m, '*'), { campusStage: 1, ms: 0, day: true, cap: true, free: true, ...m }) };
 }
@@ -465,6 +476,118 @@ async function plain(browser, ch, ids) {
     if (SHOTS) for (const [p, what] of [[G.page, 'with'], [T.page, 'without']]) await p.screenshot({ path: join(SHOTS, `${ch.name.replace('/', '-')}-${id}-${what}-webgl.png`) });
   }
   await Promise.all([G.ctx.close(), T.ctx.close()]); return [!wrong.length, wrong.join(' | ')];
+}
+/* in the page of a chapter, for a reader who asked for less motion: is the button of the shown drawing right (asks), and does it move once it is started (goes)? */
+const least = () => {
+  const on = () => { const f = document.querySelector('figure.sim.on'), c = f.querySelector('.sim-stage canvas'); return { f, c, r: f._api.rec, dots: () => new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer) }; };
+  const differ = (a, b) => a.length !== b.length || a.some((x, i) => x !== b[i]), held = (f) => f._api.rec.ctls.map((c) => String(c.value)).join('|') + f.querySelector('.sim-readout')?.textContent;
+  /* the message was read, and the drawing is here with its photograph */
+  window.came = async (id) => { await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return document.querySelector('figure.sim.on')?.dataset.sim === id && !late(); };
+  window.asks = () => {
+    const { f, c, r, dots } = on(); if (!c) return { can: false, wrong: '' }; f._api.redraw();
+    const wrong = [], b = f.querySelector('.dk-play'), there = !!b && getComputedStyle(b).visibility === 'visible' && b.offsetWidth > 0, was = held(f), one = dots(), same = () => held(f) === was && !differ(one, dots());
+    const can = [0, 1, 2].map(() => r.moves()).pop(), left = same(); f._api.redraw();
+    if (can !== there) wrong.push(can ? 'it can move, and there is no button that starts it' : 'there is a button that starts it, and nothing moves');
+    if (!left) wrong.push('it was only asked whether it moves, and something was painted or written. A loop that paints by itself is stopped at the ctx.clearRect of its drawing (engine/campus.js), so nothing comes before that line');
+    else if (!same()) wrong.push('it was only asked whether it moves, and the next picture is not what it was. A loop that begins something anew, or counts, starts with if (!dt) return');
+    const g = c.getContext('2d'), wipe = g.clearRect; let all; g.clearRect = (...a) => { all = a; return wipe.apply(g, a); }; f._api.redraw(); g.clearRect = wipe; if (all) wipe.apply(g, all);
+    if (!all || dots().some((x) => x >>> 24)) wrong.push('it does not clear its whole canvas before it paints, and what stays there gets bolder with every picture'); f._api.redraw();
+    const L = f.querySelector('.dk-line'), z = L && L.getBoundingClientRect(), Q = z ? [...L.children].filter((x) => x.offsetWidth).map((x) => x.getBoundingClientRect()) : [], cap = f.querySelector('.dk-words>.dk-cap');
+    if (Q.some((q) => q.left < z.left - 1 || q.right > z.right + 1 || q.bottom > innerHeight + 1)) wrong.push('its controls have no room beside the text');
+    if (Q.some((a, i) => Q.some((q, j) => i < j && a.left < q.right - 1 && q.left < a.right - 1 && a.top < q.bottom - 1 && q.top < a.bottom - 1))) wrong.push('two of its controls stand on each other');
+    if (cap && cap.offsetHeight && cap.getBoundingClientRect().bottom > innerHeight + 1) wrong.push('its caption is cut');
+    return { can, wrong: wrong.join(', and ') };
+  };
+  /* three seconds of its time, without waiting for them */
+  window.goes = () => {
+    const { f, r, dots } = on(), was = held(f), one = dots(); let yes = false; r.play = true;
+    for (let k = 1; k <= 60 && !yes; k++) { r.once(() => r.loops.forEach((q) => q(0.05, r.T = (r.T || 0) + 0.05))); yes = !(k % 5) && (held(f) !== was || differ(one, dots())); }
+    /* stopped a hair of a second after the last picture: what waits in the loops for the next one (they draw 30 times a second) waits there. A drawing that hands it on when it is only asked whether it moves goes on after it was stopped */
+    r.once(() => r.loops.forEach((q) => q(0.017, r.T += 0.017))); f._api.redraw(); const two = dots(), then = held(f); r.moves(); f._api.redraw();
+    const still = held(f) === then && !differ(two, dots()); r.play = false; f._api.redraw(); return [yes, still];
+  };
+};
+async function less(browser, ch) {
+  const wrong = [], can = [], T = await twin(browser, ch, least, ch.page.replace('&bare', '')), at = async ({ id, state }) => { await T.say({ show: id, state, fresh: true }); if (!await T.stage.evaluate((id) => came(id), id)) await T.stage.waitForFunction((id) => came(id), id, SLOW); };
+  await T.stage.evaluate(`(${waits})()`);
+  for (const x of ch.shows) { await at(x); const a = await T.stage.evaluate(() => asks()), what = x.id + (x.state ? ' ' + JSON.stringify(x.state) : ''); if (a.wrong) wrong.push(what + ': ' + a.wrong); if (a.can) can.push([x, what]); }
+  for (const [x, what] of can) { await at(x); const [yes, still] = await T.stage.evaluate(() => goes()); if (!yes) wrong.push(what + ': it was started, and in three seconds nothing moved'); if (!still) wrong.push(what + ': it was stopped, and went on when it was only asked whether it moves. In its loop, with dt = 0 the time that waits for the next picture stays where it is'); }
+  /* and by hand: a press, and one more */
+  const b = T.stage.locator('figure.sim.on .dk-play'), see = () => T.stage.evaluate(() => { const c = document.querySelector('figure.sim.on .sim-stage canvas'); return c.toDataURL('image/webp', 0.5) + document.querySelector('figure.sim.on .dk-play').getAttribute('aria-label'); });
+  if (can.length) {
+    await at(can[0][0]); const pics = [await see()]; for (const ms of [500, 0, 200]) { if (ms !== 200) { const q = await b.boundingBox(); await T.page.mouse.click(q.x + q.width / 2, q.y + q.height / 2); } await T.page.waitForTimeout(ms); await T.stage.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r))))); pics.push(await see()); }
+    if (pics[1] === pics[0] || !pics[1].endsWith('לעצור את ההדגמה')) wrong.push(can[0][1] + ': a press on its button did not start it'); if (await T.stage.evaluate(() => !!document.querySelector('figure.sim.on.said'))) wrong.push(can[0][1] + ': a press on its button opened its sentence over the text'); if (pics[2] !== pics[3] || !pics[3].endsWith('להפעיל את ההדגמה')) wrong.push(can[0][1] + ': one more press did not stop it');
+  }
+  await T.ctx.close(); return [!wrong.length, '\n        ' + wrong.join('\n        ')];
+}
+/* the same button beside a drawing that still waits for its photograph: there is none, and it comes with the photograph, if there is something to start then */
+async function starts() {
+  const ctx = await browsers[0].newContext({ viewport: { width: 400, height: 544 }, reducedMotion: 'reduce', locale: 'he-IL' }), page = await ctx.newPage(), name = 'less motion: a drawing that waits for its photograph';
+  try {
+    await page.goto(BASE + chapters[0].page.replace('&bare', '')); await page.waitForSelector('html.stage');
+    for (const goes of [false, true]) {
+      const got = await page.evaluate(async (goes) => {
+        const id = 'waits-' + goes, frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))), button = () => { const b = document.querySelector('figure.sim.on .dk-play'); return !!b && getComputedStyle(b).visibility === 'visible'; }; let here = false, t = 0, redraw;
+        Campus.sim(id, (host, api) => {
+          const cv = api.canvas(0.6), g = cv.ctx, draw = () => { g.clearRect(0, 0, cv.w, cv.h); if (!here) { cv.el.waits = true; return; } if (!goes) t = 1; g.fillStyle = '#fff'; g.fillRect(20, 20, 90 + 90 * t, 60); };
+          api.slider({ label: 'זמן', min: 0, max: 1, step: 0.1, value: 0 }); api.onDraw(draw); redraw = api.redraw; api.loop((dt) => { if (t < 1) { t += dt; draw(); } });
+        });
+        window.postMessage({ campusStage: 1, show: id, state: null, fresh: true }, '*'); await frame(); if (document.querySelector('figure.sim.on')?.dataset.sim !== id) return 'it is not shown';
+        const before = button(); here = true; redraw(); return [before, button()].join();
+      }, goes);
+      check(name + (goes ? ' gets its button with it' : ' and stands still then has no button, not even for a moment'), got === 'false,' + goes, 'a button before it came, and after: ' + got);
+    }
+  } catch (e) { check(name, false, String(e).slice(0, 200)); }
+  await ctx.close();
+}
+/* half a minute of the time of every drawing: nothing of it comes under its controls, which stand under the last row that it was seen to use (rooms.json). Without WebGL: the same bodies, painted many times faster */
+async function passes(browser, ch) {
+  const wrong = [], T = await twin(browser, ch, refuse); await T.stage.evaluate(`(${waits})()`);
+  for (const id of ch.ids) {
+    await T.say({ show: id }); await T.stage.waitForFunction((id) => document.querySelector('figure.sim.on')?.dataset.sim === id && !late(), id, SLOW);
+    const w = await T.stage.evaluate(() => {
+      const f = document.querySelector('figure.sim.on'), c = f.querySelector('.sim-stage canvas'), r = f._api.rec; if (!c || !r.loops.length || f._foot >= c.offsetHeight) return '';
+      const g = c.getContext('2d'), k = c.height / c.offsetHeight, y = Math.ceil((f._foot + 6) * k), p = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); p.fillStyle = f._api.colors.bg; p.fillRect(0, 0, 1, 1); const paper = new Uint32Array(p.getImageData(0, 0, 1, 1).data.buffer)[0];
+      let low = 0, at = 0; r.play = true;
+      for (let n = 1; n <= 300; n++) {
+        r.once(() => r.loops.forEach((q) => q(0.1, r.T = (r.T || 0) + 0.1))); if (n % 6 || y >= c.height) continue;
+        const D = new Uint32Array(g.getImageData(0, y, c.width, c.height - y).data.buffer); let i = D.length - 1; while (i >= 0 && (D[i] >>> 24 < 11 || D[i] === paper)) i--; if (i < 0) continue;
+        const row = Math.ceil((y + Math.floor(i / c.width) + 1) / k); if (row > low) { low = row; at = n / 10; }
+      }
+      r.play = false; return low ? `after ${at} s of its time it comes down to row ${low}, and in rooms.json it ends in row ${f._foot}` : '';
+    });
+    if (w) wrong.push(id + ': ' + w);
+  }
+  await T.ctx.close(); return [!wrong.length, '\n        ' + wrong.join('\n        ') + (wrong.length ? '\n        node tools/e2e_sims.mjs --rooms --only <ids> ' + ch.name : '')];
+}
+/* The button that starts a drawing for whoever asked for less motion is shown by what its loops say when they are asked with no time at all (rec.moves). Here every button of every drawing is
+   pressed, and one of its loops that says "it stands", and then asks for a picture as soon as time passes, is found: there "הריצו" would do nothing */
+async function pressed(browser, ch) {
+  const wrong = [], lost = [], T = await twin(browser, ch, [refuse, holds]); await T.stage.evaluate(`(${waits})()`);
+  for (const id of ch.ids) {
+    await T.say({ show: id }); await T.stage.waitForFunction((id) => document.querySelector('figure.sim.on')?.dataset.sim === id && !late(), id, SLOW);
+    const [a, b] = await T.stage.evaluate((id) => {
+      const f = document.querySelector('figure.sim.on'), r = f._api.rec, found = [], gone = []; if (!r.loops.length) return [found, gone];
+      const give = (s) => { for (let k = 0; k < s * 20; k++) r.once(() => r.loops.forEach((q) => q(0.05, r.T = (r.T || 0) + 0.05))); }, far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+      for (const h of f._grabs) {
+        r.play = true; give(1); const p = h.at(); give(0.4); const q = h.at(); if (h.hit || h.off && h.off() || !p || !q || far(p, q) < 2) continue;      /* an orbit is taken anywhere on its way, and the satellite goes on along it */
+        const box = h._cv.el.getBoundingClientRect(), z = h._cv.z || 1, to = [q[0] + (q[0] < h._cv.w / 2 ? 14 : -14), q[1] + (q[1] < h._cv.h / 2 ? 14 : -14)];
+        const hand = (type, at) => h._cv.el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', clientX: box.left + at[0] / z, clientY: box.top + at[1] / z }));
+        /* a point of a curve follows the hand in one direction only, so what counts is not how far it is from the hand: while the hand rests the point rests, and with the hand back where it took it the point is there again */
+        hand('pointerdown', q); hand('pointermove', to); const a = h.at(); give(0.4); const b = h.at(); hand('pointermove', q); const c = h.at(); hand('pointerup', q); give(1.5);
+        const goes = !a || !b ? 99 : far(a, b), off = c ? far(c, q) : 99;
+        if (goes > 3 || off > 12) gone.push(`${id}: ${goes > 3 ? 'it goes on by ' + goes.toFixed(0) + ' px while the hand that took it rests' : 'the hand came back to where it took it, and it is ' + off.toFixed(0) + ' px away'}. In its loop: if (!hand.held) …, and a change of a slider does not start it anew while hand.held`);
+      }
+      for (const b of f.querySelectorAll('.sim-btn')) for (let n = b.hasAttribute('aria-pressed') && !b.closest('.ctl-choice') ? 2 : 1; n; n--) {
+        r.play = true; b.click(); if (r.moves()) continue; const v = r.ver(); let t = 0;
+        while (t < 40 && r.ver() === v) { t++; give(0.05); }
+        if (r.ver() !== v) found.push(`${id}: after a press on «${b.textContent.trim()}» it says that it stands, and ${(t / 20).toFixed(2)} s later it asks for a picture`);
+      }
+      r.play = false; return [found, gone];
+    }, id);
+    wrong.push(...a); lost.push(...b);
+  }
+  await T.ctx.close(); return [wrong, lost].map((w) => [!w.length, '\n        ' + w.join('\n        ')]);
 }
 /* what the two forms of these say is not the same by design: one names what is outside of its picture, and one has room for fewer bits */
 const OTHER = ['t4-state', 't3-ber'];
@@ -573,17 +696,21 @@ async function comes() {
   await ctx.close();
 }
 await comes();
+if (SIZES.some(([, h]) => h === 544)) await starts();
 /* a long chapter is looked at in pieces of about 50 pictures, side by side (spaceeng/01.2 is its second piece): else its page is still at work long after all the others */
 function pieces(ch) {
   const all = Array.from({ length: Math.ceil(ch.shows.length / 60) }, () => ({ ...ch, ids: [], shows: [] }));
   for (const id of new Set(ch.shows.map((x) => x.id))) { const p = all.reduce((a, b) => b.shows.length < a.shows.length ? b : a); p.ids.push(...ch.ids.filter((x) => x === id)); p.shows.push(...ch.shows.filter((x) => x.id === id)); }
   return all.map((p, i) => ({ ...p, piece: all.length > 1 ? '.' + (i + 1) : '' }));
 }
-/* the longest first, six at a time in a browser: a page waits more than it works. A part takes every other one of that order, so that all parts are about as long */
-const jobs = chapters.flatMap(pieces).flatMap((c) => SIZES.map((s) => [c, s])).sort((a, b) => b[0].shows.length - a[0].shows.length).filter((_, i) => i % PARTS === PART - 1), all = jobs.length;
+/* the longest first, six at a time in a browser: a page waits more than it works. Each goes to the part that has the least so far, so that all parts are about as long:
+   how long all the drawings take at a size was measured, in seconds. At 400×544, the ordinary window, most of the other checks are made */
+const LONG = { '390x224': 86, '359x298': 71, '360x262': 75, '738x330': 62, '760x430': 95, '400x544': 481, '400x411': 120, '1342x714': 134 }, parts = Array(PARTS).fill(0);
+const jobs = chapters.flatMap(pieces).flatMap((c) => SIZES.map((s) => [c, s, c.shows.length * (LONG[s.join('x')] || 100)])).sort((a, b) => b[2] - a[2])
+  .filter((j) => { const p = parts.indexOf(Math.min(...parts)); parts[p] += j[2]; return p === PART - 1; }), all = jobs.length;
 const seconds = () => Math.round((Date.now() - started) / 1000); let done = 0;
 const tell = setInterval(() => console.log(`  ${seconds()} seconds: ${done} of ${all}`), 60000);      /* a run that is stopped in its middle has said how far it came */
-await Promise.all(Array.from({ length: +process.env.HANDS || 6 * browsers.length }, async (_, i) => { while (jobs.length) { await look(browsers[i % browsers.length], ...jobs.shift()); done++; } }));
+await Promise.all(Array.from({ length: +process.env.HANDS || 6 * browsers.length }, async (_, i) => { while (jobs.length) { await look(browsers[i % browsers.length], ...jobs.shift().slice(0, 2)); done++; } }));
 clearInterval(tell); await Promise.all(browsers.map((b) => b.close()));
 server.close();
 console.log(`drawings: ${chapters.reduce((n, c) => n + c.ids.length, 0)} of ${chapters.length} chapters${PARTS > 1 ? `, part ${PART} of ${PARTS}` : ''}, ${count} pictures, ${seconds()} seconds on ${cpus().length} × ${cpus()[0].model}. ${pass} passed, ${fail} failed`);

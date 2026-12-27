@@ -242,7 +242,7 @@
      4. The chamber: does the satellite behave like its drawing?
      ===================================================================================== */
   Campus.sim('t6-test', function (host, api) {
-    var C = api.colors, cv = L.canvas(api, 0.62), t = 0, day = 'cold', bug = 'ok';
+    var C = api.colors, cv = L.canvas(api, 0.62), day = 'cold', bug = 'ok';
     var BUG = { ok: 'א', heater: 'ב', foil: 'ג', cover: 'ד' }, WHY = { ok: 'הכול כמו בחישוב', heater: 'המחמם של הסוללה לא נדלק', foil: 'שמיכת הבידוד נקרעה', cover: 'המקרן נשאר מכוסה' };
     var d = api.choice({ label: 'הניסוי', options: [{ value: 'cold', label: 'היום הקר' }, { value: 'hot', label: 'היום החם' }], value: 'cold', onChange: function (v) { day = v; show = false; } });
     var b = api.choice({ label: 'לוויין', options: Object.keys(BUG).map(function (k) { return { value: k, label: BUG[k] }; }), value: 'ok', onChange: function (v) { bug = v; show = false; } });
@@ -251,7 +251,6 @@
     api.note('תא בלי אוויר, שדפנותיו מקוררות בחנקן נוזלי למינוס 180 מעלות. ארבעה לוויינים זהים לכאורה, ובשלושה מהם הוסתרה תקלה.');
     api.onState(function (s) { if (s.day) { day = s.day; d.set(day); } if (s.bug) { bug = s.bug; b.set(bug); } show = !!s.show; });
     function calc(bg) { var hot = day === 'hot', h = hot ? 0 : bg === 'heater' ? 25 : 37, body = H.body((hot ? 200 : 125) + h, bg === 'cover' ? 0.12 : 0.6, { leak: bg === 'foil' ? 0.09 : 0.02 }), bat = body + (hot ? 4 : bg === 'heater' ? -7 : 3); return [['הסוללה', bat], ['המחשב', body + 6], ['הגוף', body], ['המקרן', bg === 'cover' ? body - 2 : body - 1], ['מיכל הדלק', body - 1 + (bg === 'foil' ? -6 : 0)]]; }
-    L.alive(api, function (dt) { t += dt; });
     api.onDraw(function () {
       var ctx = cv.ctx, G = L.split(cv, 0.54, 0.56), A = G[0], R = G[1], sm = L.small(cv), cam = view(A), M = calc(bug), P0 = calc('ok'), k, bad = 0, val = {};
       ctx.clearRect(0, 0, cv.w, cv.h); M.forEach(function (q) { val[q[0]] = q[1]; });

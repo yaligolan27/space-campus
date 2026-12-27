@@ -66,7 +66,7 @@
   };
 
   /* The learner asked for less motion: no loop runs, so a scene that a button starts goes straight to its end. */
-  H.STILL = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  Object.defineProperty(H, 'STILL', { get: Campus.still });
 
   /* ---- controls ---- */
   /* Logarithmic slider that keeps a value given through set() exactly; dragging rounds to two significant digits.

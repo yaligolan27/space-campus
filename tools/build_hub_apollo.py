@@ -1190,14 +1190,23 @@ html.fill .dk-words{flex:1 1 0;min-width:0;display:grid}
 html.fill .dk-words>*{grid-area:1/1;min-width:0}
 html.fill .dk-words>.sim-readout{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:0;line-height:1.5;visibility:hidden}
 html.fill .said .dk-words>.sim-readout{visibility:visible}
-html.fill .dk-i,html.fill .dk-open{position:relative;flex:none;width:44px;height:44px;place-items:center;color:var(--ink-2)}
+html.fill .dk-i,html.fill .dk-open,html.fill .dk-play{position:relative;flex:none;width:44px;height:44px;place-items:center;color:var(--ink-2)}
+html.fill :is(.dk-i,.dk-open,.dk-play):active{opacity:.55}
 html.fill .dk-i{display:grid;margin-inline-start:auto;font:600 15px/1 "Rubik",sans-serif}
 html.fill .dk-i::before{content:"";position:absolute;inset:9px;border:1.5px solid currentColor;border-radius:50%;opacity:.7}
-html.fill .dk-open svg{width:22px;height:22px}
+html.fill :is(.dk-open,.dk-play) svg{width:22px;height:22px}
+/* where the device asks for less motion a drawing that can move has a button that gives it its time, and takes it back (plays() in engine/campus.js). While there is nothing to start its place
+   is kept, so the line does not jump; and it is still seen, faint, under a hand that has just pressed it */
+html.fill .dk-play{display:grid;padding:0}
+html.fill .dk-play span{display:none}
+html.fill .dk-play+.dk-open{margin-inline-start:-6px}      /* each of the two has room of its own around its sign */
+html.fill .dk-play.off{opacity:.35}
+html.fill .dk-play.off:not(:focus){visibility:hidden}
 /* the sandbox of a mission (data-ctl="*"): where there is no room for all its controls, one button with words opens it with all of them */
 html.fill .dk-line.all{display:none}
-html.fill .dk-open.dk-all{flex:1 1 0;max-width:420px;margin-inline:auto;width:auto;grid-auto-flow:column;justify-content:center;gap:10px;padding:0 16px;color:var(--text);font:600 16px/1.2 "Rubik",sans-serif;isolation:isolate}
-html.fill .dk-all::before{content:"";position:absolute;inset:2px 0;z-index:-1;border-radius:99px;background:var(--panel-3);box-shadow:inset 0 0 0 1px var(--hair)}
+html.fill :is(.dk-open.dk-all,.dk-none .dk-play){flex:1 1 0;max-width:420px;margin-inline:auto;width:auto;grid-auto-flow:column;justify-content:center;gap:10px;padding:0 16px;color:var(--text);font:600 16px/1.2 "Rubik",sans-serif;isolation:isolate}
+html.fill :is(.dk-all,.dk-none .dk-play)::before{content:"";position:absolute;inset:2px 0;z-index:-1;border-radius:99px;background:var(--panel-3);box-shadow:inset 0 0 0 1px var(--hair)}
+html.fill .dk-none .dk-play span{display:inline}      /* it stands there alone, so it says what it does */
 html.fill .dk-note{position:absolute;inset-inline:12px;inset-block-end:8px;z-index:3;background:rgba(10,14,30,.94);border-radius:14px;padding:12px 16px}
 html.fill .dk-note[hidden]{display:none}
 html.fill .dk-note .sim-note{color:var(--text);font-size:14px;line-height:1.55}
@@ -1263,6 +1272,13 @@ html.stage figure.sim:has(.sim-controls :is(input,.sim-btn)) :is(.grab-hint,.orb
   html.stage .ctl-val{grid-area:1/2;min-width:0;text-align:left}      /* over the end of its slider */
   html.stage .ctl input[type=range]{grid-area:2/1/auto/span 2;width:100%}
 }
+/* so it is in every narrow place where a second button stands in the line (.dk-play) */
+@media(max-width:480px) and (min-height:260px){
+  html.stage:not(.full) .plays .ctl.on{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px}
+  html.stage:not(.full) .plays .ctl-name{max-width:none}
+  html.stage:not(.full) .plays .ctl-val{grid-area:1/2;min-width:0;text-align:left}
+  html.stage:not(.full) .plays .ctl input[type=range]{grid-area:2/1/auto/span 2;width:100%}
+}
 /* wide but low, in an article on a phone on its side: one line here too, or nothing is left for the drawing */
 @media(min-width:481px) and (max-height:330px){
   html.stage:not(.full) .sim-controls{padding:4px 6px 0}
@@ -1275,13 +1291,15 @@ html.stage figure.sim:has(.sim-controls :is(input,.sim-btn)) :is(.grab-hint,.orb
 /* everywhere else it has all its controls under it already, and the button that opens it stands at the corner of the drawing, over the
    end of the first line; so it does in the sandbox of a mission, which needs no words there */
 @media(min-width:481px) and (min-height:331px){
-  html.stage:not(.full) .dk-open{display:grid;align-self:start}
+  html.stage:not(.full) .dk-open{display:grid}
+  html.stage :is(.dk-open,.dk-play){align-self:start}
   html.stage:not(.full) .sim-controls{position:relative}
   html.stage:not(.full) .dk-line.all{display:flex;position:absolute;inset-inline-end:0;top:10px}
   html.stage:not(.full) .dk-all{flex:none;width:44px;margin:0;padding:0;color:var(--ink-2)}
   html.stage:not(.full) .dk-all::before{content:none}
   html.stage:not(.full) .dk-all span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   html.stage:not(.full) .all~:is(.dk-slide,.dk-row){margin-inline-end:54px}
+  html.stage:not(.full) .plays .all~:is(.dk-slide,.dk-row){margin-inline-end:108px}
 }
 /* a line of buttons that rolls: where more of them are hidden it fades (lines() in engine/campus.js) */
 html.stage:not(.full) .dk-line>.dk-row.long,html.full .dk-names.long{
@@ -1302,6 +1320,7 @@ html.full .sim-controls{grid-auto-rows:max-content;align-content:start;overflow-
    away from the finger when the simulation says one line more */
 html.full .dk-bar{align-items:flex-start}
 html.full .dk-words{display:block}
+html.full .plays .dk-line{display:flex}
 html.full .dk-words>.dk-cap{display:block;margin-bottom:.5em}
 html.full .dk-words>.sim-readout{display:block;min-height:6em;visibility:visible}
 @media(min-width:481px){html.full .sim-controls{padding:10px 20px 18px}}
@@ -1310,6 +1329,11 @@ html.full .dk-words>.sim-readout{display:block;min-height:6em;visibility:visible
   html.full figure.sim{flex-direction:row-reverse;align-items:stretch}
   html.full .sim-controls{width:clamp(300px,44%,370px);box-sizing:border-box;padding-block:14px 18px}
   html.full .dk-slide{display:grid;grid-template-columns:minmax(0,1fr)}
+  html.full .dk-line{flex-wrap:wrap}
+  html.full .dk-line>:is(.dk-slide,.dk-row){flex:1 1 100%}
+  html.full .dk-play{order:-1;width:auto;min-height:40px;height:auto;grid-auto-flow:column;gap:8px;padding:6px 14px 6px 18px;border-radius:99px;background:var(--panel-3);box-shadow:inset 0 0 0 1px var(--hair);color:var(--text);font-size:15px}
+  html.full .dk-play svg{width:18px;height:18px}
+  html.full .dk-play span{display:inline}
   html.full .ctl{flex-wrap:nowrap;min-width:0}
   html.full .ctl-name{flex:0 1 auto;font-size:14px;line-height:1.25}
   html.full .ctl input[type=range]{min-width:80px}
@@ -1324,6 +1348,11 @@ html.full .dk-words>.sim-readout{display:block;min-height:6em;visibility:visible
   html.full .sim-stage canvas{border-radius:14px}
   html.full .sim-controls{width:var(--col);box-sizing:border-box;align-content:safe center;gap:14px;padding:58px 28px 20px 24px}
   html.full .dk-slide{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(4px,1.6vh,18px) 26px}
+  html.full .dk-line{flex-wrap:wrap}
+  html.full .dk-line>:is(.dk-slide,.dk-row){flex:1 1 100%}
+  html.full .dk-play{order:-1;width:auto;min-height:40px;height:auto;grid-auto-flow:column;gap:8px;padding:6px 14px 6px 18px;border-radius:99px;background:var(--panel-3);box-shadow:inset 0 0 0 1px var(--hair);color:var(--text);font-size:15px}
+  html.full .dk-play svg{width:18px;height:18px}
+  html.full .dk-play span{display:inline}
   html.full .ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:start}      /* not baseline: there Safari 15 gives each part only the width of its words */
   html.full .ctl-name{max-width:none;padding-top:4px;font-size:inherit}
   html.full .ctl-val{grid-area:1/2;min-width:0;text-align:left}

@@ -70,7 +70,7 @@
     api.note('הדופן ב-20 מעלות, ומצלמת הכוכבים במינוס 10. ארבע רגליים זהות, והשטח והזרימה הם של כולן יחד. האורך והעובי בציור לפי המידה.');
     api.onState(function (s) { if (s.mat) { mat = s.mat; mc.set(s.mat); } if (s.len) len.set(s.len); if (s.ar) ar.set(s.ar); });
     function flow() { return MAT[mat][1] * ar.value * 1e-4 / 4 * 4 * DT / (len.value / 100); }
-    L.alive(api, function (dt) { t += dt; });
+    L.alive(api, function (dt) { if (flow() < 0.05) return false; t += dt; });                 // through glass fibre next to nothing runs
     api.onDraw(function () {
       var ctx = cv.ctx, G = L.split(cv, 0.6, 0.62), A = G[0], R = G[1], sm = L.small(cv), l = len.value / 100, r = Math.sqrt(ar.value * 1e-4 / 4 / Math.PI), Q = flow(), k, i, N = 14, items = [], top = 0.16, cam = view(A, { at: [0, 0, top - l / 2 - 0.05], dist: 1.0 + l * 1.5 });
       ctx.clearRect(0, 0, cv.w, cv.h); S.stars(ctx, cam, { a: 0.5 });

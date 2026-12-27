@@ -17,7 +17,7 @@
     var say = L.say(api), view = L.view(api, cv, { yaw: 48, pitch: 20, dist: 7.6, fov: 34, at: [0, 0, 0] });
     api.note('ארבעה גלגלים בפירמידה, והתמד של 120 ק"ג·מ². ההפרעות מוסיפות ניוטון-מטר-שנייה אחד ביממה. המסה של הגלגלים והמוטות והחשמל הם הערכות לפי מתקנים שנמכרים היום.');
     api.onState(function (s) { if (s.th) th.set(s.th); if (s.t) t.set(s.t); if (s.q) q.set(s.q); if (s.h) h.set(s.h); if (s.d) d.set(s.d); if (s.r) r.set(s.r); });
-    L.alive(api, function (dt) { if (wait > 0) { wait -= dt; return false; } u += dir * dt * 6 / t.value; if (u >= 1) { u = 1; dir = -1; wait = 1.2; } if (u <= 0) { u = 0; dir = 1; wait = 1.2; } });
+    L.alive(api, function (dt) { if (!dt) return; if (wait > 0) { wait -= dt; return false; } u += dir * dt * 6 / t.value; if (u >= 1) { u = 1; dir = -1; wait = 1.2; } if (u <= 0) { u = 0; dir = 1; wait = 1.2; } });
     api.onDraw(function () {
       var ctx = cv.ctx, G = L.split(cv, 0.42, 0.4), A = G[0], R = G[1], sm = L.small(cv), c = L.card({ th: th.value, t: t.value, q: q.value, h: h.value, days: d.value, rod: r.value }), v = u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u), cam = view(A);
       function st(x) { return x >= 1.25 ? C.c : x >= 1 ? C.you : C.d; } var gw = st(Math.min(c.mT, c.mH)), gr = st(98 / c.dump * 1.25);

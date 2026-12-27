@@ -130,8 +130,10 @@
      3. Why 63.4 degrees: at any other inclination the apogee wanders away from the north.
      ===================================================================================== */
   Campus.sim('t3-critical', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.66), yr = 0, hold = 0, SPAN = 6;
-    var inc = api.slider({ label: 'נטייה', min: 40, max: 90, step: 0.1, value: 50, unit: '°', digits: 1, onInput: function () { yr = 0; hold = 0; } });
+    var C = api.colors, cv = api.canvas(0.66), yr, hold, SPAN = 6;
+    var inc = api.slider({ label: 'נטייה', min: 40, max: 90, step: 0.1, value: 50, unit: '°', digits: 1, onInput: again });
+    function again() { yr = Campus.still && Campus.still() ? 1 : 0; hold = 0; }                 // where nothing moves by itself: after one year
+    again();
     var out = api.readout();
     api.note('מבט ניצב על מישור המסלול, בקנה מידה. צורת האליפסה קבועה (מסלול מולניה), ורק הנטייה משתנה. שנייה בהדגמה היא חצי שנה. מוצגת רק ההשפעה של הפחיסות של כדור הארץ.');
     api.onState(function (s) { if (s.inc != null) inc.set(s.inc); });
@@ -151,15 +153,19 @@
       ctx.clearRect(0, 0, w, h);
       ctx.save(); ctx.fillStyle = C.a + '0d'; ctx.fillRect(0, 0, w, cy); ctx.restore();
       K.line(ctx, 8, cy, w - 8, cy, C.muted, 1, [4, 5]);
-      K.text(ctx, 'מצפון לקו המשווה', w - 12, cy - 12, C.muted, K.SMALL, 'right', true);
-      K.text(ctx, 'מדרום לקו המשווה', w - 12, cy + 13, C.muted, K.SMALL, 'right', true);
+      /* the names of the two halves stand on the side where the apogee is not */
+      var over = K.clamp((Math.cos(ang) - 0.2) / 0.3, 0, 1);
+      [[w - 12, 'right', 1 - over], [12, 'left', over]].forEach(function (q) {
+        if (!q[2]) return; ctx.save(); ctx.globalAlpha = q[2];
+        K.text(ctx, 'מצפון לקו המשווה', q[0], cy - 12, C.muted, K.SMALL, q[1], true); K.text(ctx, 'מדרום לקו המשווה', q[0], cy + 13, C.muted, K.SMALL, q[1], true); ctx.restore();
+      });
       ell(ctx, cx, cy, k, Math.PI / 2, C.muted, 1, [3, 5]);
       ell(ctx, cx, cy, k, ang, C.b, 2.5);
       K.earthDisc(ctx, cx, cy, K.RE * k, C, { lat0: 0, lon0: 30 });
       var ax = cx + ra * k * Math.cos(ang), ay = cy - ra * k * Math.sin(ang), lat = Math.asin(Math.sin(i * D2R) * Math.sin(ang)) * R2D;
       K.sat(ctx, ax, ay, C, C.b, 5);
       K.tag(ctx, 'אפוגיאה: ' + fmt(Math.abs(lat)) + '° ' + (lat >= 0 ? 'צפון' : 'דרום'), ax + (Math.cos(ang) > 0.3 ? -14 : 14), ay + (Math.sin(ang) > 0 ? 20 : -20), C.b, K.SMALL, Math.cos(ang) > 0.3 ? 'right' : 'left', true);
-      K.text(ctx, 'אחרי ' + fmt(yr, 1) + ' שנים', 14, 18, C.text, K.LABEL, 'left', true);
+      K.text(ctx, yr === 1 ? 'אחרי שנה' : 'אחרי ' + fmt(yr, 1) + ' שנים', 14, 18, C.text, K.LABEL, 'left', true);
       var perYear = rate * 365.25, lat1 = Math.asin(Math.sin(i * D2R) * Math.cos(perYear * D2R)) * R2D;
       if (Math.abs(rate) < 0.002) out.set('בנטייה של <b>' + fmt(i, 1) + '°</b> האליפסה לא מסתובבת בתוך המישור: האפוגיאה נשארת מעל קו רוחב <b>' + fmt(i, 1) + '° צפון</b>, שנה אחרי שנה. זו הנטייה הקריטית.');
       else out.set('בנטייה של <b>' + fmt(i, 1) + '°</b> האליפסה מסתובבת בתוך המישור <b>' + fmt(Math.abs(rate), 3) + '°</b> ביום, ' + (rate > 0 ? 'בכיוון התנועה של הלוויין' : 'נגד כיוון התנועה של הלוויין') + ': <b>' + fmt(Math.abs(perYear)) + '°</b> בשנה. אחרי שנה אחת האפוגיאה כבר מעל קו רוחב <b>' + fmt(Math.abs(lat1)) + '° ' + (lat1 >= 0 ? 'צפון' : 'דרום') + '</b>, במקום ' + fmt(i, 1) + '° צפון.');

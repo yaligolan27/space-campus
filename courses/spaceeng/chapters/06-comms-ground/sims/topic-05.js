@@ -131,8 +131,8 @@
     var s = api.slider({ label: 'שעה', min: 0, max: 24, step: 0.05, value: 0, format: function (v) { return clock(v * 3600); }, onInput: function (v) { t = v * 3600; hold = 2.5; } }), hold = 0;
     var say = L.say(api), view = L.view(api, cv, { yaw: 24, pitch: 26, dist: 5, fov: 36, at: [0, 0, 0], upz: 1, min: -80, max: 88 });
     api.note('שלושה לווייני ממסר במסלול הגיאוסטציונרי, 35,786 ק"מ מעל קו המשווה. ההמתנה הממוצעת היא של פקודה דחופה שנולדה ברגע מקרי. הקצב לממסר חושב עם אותו משדר של 10 ואט, ועם צלחת של 5 מטר בממסר.');
-    api.onState(function (q) { if (q.way) { way = q.way; c.set(way); } if (q.t != null) { t = q.t * 3600; s.set(q.t); hold = 6; } });
-    L.alive(api, function (dt) { if (hold > 0) { hold -= dt; return; } t = (t + dt * 900) % 86400; s.roll(t / 3600); });
+    api.onState(function (q) { if (q.way) { way = q.way; c.set(way); } if (q.t != null) { t = q.t * 3600; s.set(q.t); hold = api.rec.own ? 0 : 6; } });      /* the hour of the text stays a while; where the reader starts the time by hand, it goes on at once */
+    L.alive(api, function (dt) { if (!dt) return; if (hold > 0) { hold -= dt; return false; } t = (t + dt * 900) % 86400; s.roll(t / 3600); });
     function hits(g, i, w) { if (w.p) return N.far(w.p[i], g) < N.arc(10); var a = S.ll(g[0], g[1], 1.11), b = S.ll(w.r[i], 0, GEO), d = S.add(b, a, -1), l = S.len(d), u = S.scale(d, 1 / l), z = -S.dot(a, u); if (z < 0) return true; var m = S.add(a, u, z); return S.len(m) > 1.016; }
     function day(k) { if (memo[k]) return memo[k]; var w = WAYS[k], n = (w.p || w.r).length, on = [], tt, any = 0, gap = 0, long = 0, sq = 0; for (tt = 0; tt < 86400; tt += 20) { var g = spot(tt), y = false, i; for (i = 0; i < n; i++) y = y || hits(g, i, w); on.push(y); if (y) { any += 20; sq += gap * gap / 2; long = Math.max(long, gap); gap = 0; } else gap += 20; } sq += gap * gap / 2; long = Math.max(long, gap); if (w.p) any = N.day(w.p, 10, 0).any; return memo[k] = { on: on, any: any, long: long, mean: sq / 86400 }; }
     api.onDraw(function () {

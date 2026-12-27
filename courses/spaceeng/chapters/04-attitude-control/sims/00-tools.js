@@ -5,8 +5,9 @@
   'use strict';
   var K = window.ApolloKit, S = window.Sat3, L = window.Lab = {}, D = Math.PI / 180;
   L.D = D;
-  /* the device asks for less motion: the engine stops every loop, so a scene that a button starts must show its end at once */
-  L.STILL = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  /* The device asks for less motion, and the reader did not start this drawing (Campus.still): its loops do not run, so it must show at once what its motion leads to. Asked anew each time:
+     the button ▶ beside the controls gives the drawing its time, and then it moves as everywhere */
+  Object.defineProperty(L, 'STILL', { get: Campus.still });
   L.clamp = K.clamp; L.f = K.fmt;
   /* a number with two or three figures that mean something: 0.032, 0.32, 3.2, 32, 320 */
   L.num = function (v) { var a = Math.abs(v); return K.fmt(v, a >= 100 || a === 0 ? 0 : a >= 10 ? (Math.abs(v - Math.round(v)) < 0.05 ? 0 : 1) : a >= 1 ? 1 : a >= 0.1 ? 2 : a >= 0.01 ? 3 : 4); };
@@ -157,8 +158,9 @@
     var s = api.slider({ label: o.label, min: 0, max: N, step: 1, value: exactT, unit: o.unit, format: function (t) { return o.format ? o.format(cur(t)) : L.num(cur(t)); }, onInput: function (t) { v = cur(t); if (o.onInput) o.onInput(v); } });
     return { get value() { return v; }, set: function (x) { x = K.clamp(x, lo, hi); exact = x; exactT = toT(x); v = x; s.set(exactT); }, el: s.el };
   };
-  /* Runs step(dt) and draws again, at most 30 times a second. */
-  L.alive = function (api, step) { var acc = 0; api.loop(function (dt) { acc += dt; if (acc < 0.03) return; var d = acc; acc = 0; if (step(d) !== false) api.redraw(); }); };
+  /* Runs step(dt) and draws again, at most 30 times a second. step returns false when nothing moved: no picture is drawn then, and no button to start it is shown to a reader who asked for
+     less motion. It is asked with no time at all too (dt = 0): would you move now? What waits in acc for the next picture stays there then: a drawing that was stopped stands still. */
+  L.alive = function (api, step) { var acc = 0; api.loop(function (dt) { acc += dt; if (dt && acc < 0.03) return; var d = dt && acc; acc -= d; if (step(d) !== false) api.redraw(); }); };
   /* Most of a drawing stands still while something in it moves: fn(pen) paints the rectangle r only when the key is another one than before, and its picture is laid down in every
      frame. name: which of the pictures of this drawing it is; ground: 'map' when it fills its rectangle with a photograph (docs/lesson.md). A view that was softened there
      (L.fade) has round corners where the figure stands free. */
