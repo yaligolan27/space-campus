@@ -2265,6 +2265,13 @@ if (on('6b', 'the big practice exams of a digital course')) {
     await q.locator('#main a', { hasText: 'למבחנים המסכמים' }).click(); await q.waitForSelector('.chs .on', { timeout: 5000 }).catch(() => {});
     check('there the wheel stands at the first one that is left', norm(await text(q, '.chs .on b')) === first.row && await href(q, '#lead .btn') === first.u && !/כדאי לעבור קודם/.test(await see(q, '#lead')), await text(q, '#lead'));
     await h.ctx.close();
+    /* who closed every chapter by its exam, on the fast track or because it was known before, is at the end too, and is not sent to a topic that was skipped */
+    for (const way of [{ way: { [k.id]: 'fast' } }, {}]) {
+      const f = store(k, ids, [], way), R = JSON.parse(f['etz7-state:solo']); Object.values(R.topics).forEach((t) => { t.lessons = {}; }); f['etz7-state:solo'] = J(R);
+      const z = await open('/maslul/', { store: f }), a = await see(z.page, '#main'), but = await href(z.page, '.lead .btn'); await z.page.evaluate(() => { location.hash = '#/me'; }); await z.page.waitForSelector('main.mp .mp-p', { timeout: 5000 }).catch(() => {}); const b = await see(z.page, 'main.mp .mp-say');
+      check('the same for who passed the exams' + (way.way ? ' on the fast track' : ' without the topics') + ': the home and the progress say that the course is done', a.includes('סיימת את הקורס') && but === '#/practice' && !/הנושא הבא/.test(a + b) && /כל הפרקים הושלמו/.test(b) && !b.includes('התחלת את הקורס'), J([but, a.slice(0, 200), b.slice(0, 260)]));
+      await z.ctx.close();
+    }
     const v = await open('/maslul/' + last.u, { store: store(k, ids, [], { exams: but }) }), p = v.page;
     await begins(p); await next(p); await sit(p, last.qs, () => 'right');
     const d = await see(p, '.done-s'), sky = await rimOf(p);

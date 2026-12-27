@@ -1530,9 +1530,9 @@
   function step(s) {
     if (!SP.sys && away(C)) return { h: 'מערכת ' + C.name, p: 'הקורס הפרונטלי שלך, עם לוח הזמנים, הנוכחות והתרגול של המחזור. הקורסים כאן למטה הם ללימוד עצמי.', b: 'למערכת הקורס', u: '#/sys' };
     if (!anyStarted(s)) return { h: SP.sys ? C.chapters[0].why : C.name, p: SP.sys ? 'פרק 1, ' + C.chapters[0].short + '.' : C.cat.line || C.cat.what, b: 'להתחיל', u: chHref(s, C.chapters[0]) };
-    var n = nowStep(s), ch = n.ch;
+    var n = nowStep(s), ch = n.ch, end = !SP.sys && courseDone(s) === C.chapters.length;      /* end: every practice exam was passed. That closes a chapter also where its topics were gone through quickly, or not at all */
     if (quick(s) && !passedCh(s, ch)) return { h: ch.why || ch.short, p: 'המסלול המואץ של פרק ' + ch.num + ', ' + ch.short + '. ' + leftOf(s, ch, howFar(s, [ch])) + '.', b: 'להמשיך', u: stageHref(ch, 'fast') };
-    if (n.L) {
+    if (n.L && !end) {
       if (stageNow(s, ch) === 'open') return { h: ch.why || ch.short, p: 'פרק ' + ch.num + ', ' + ch.short + '. ' + sizeSay(s, ch) + '.', b: 'להמשיך', u: stageHref(ch, 'open') };
       return { h: n.L.n, p: n.f > 0 ? 'פרק ' + ch.num + ', עצרת באמצע הנושא. ' + leftText(n.left) + '.' : 'הנושא הבא בפרק ' + ch.num + ', ' + minText(n.left) + '.', b: 'להמשיך', u: lessonHref(ch, n.L) };
     }
@@ -6020,7 +6020,7 @@
     var o = COURSES[m.id];
     if (!SP.sys && away(o)) return { s: 'הקורס הפרונטלי שלך', h: 'ההתקדמות שלך נמצאת במערכת הקורס', b: 'למערכת הקורס', u: SYS_LINKS.me };      /* [Apollo adaptation] learnt in its system: what was learnt here before stays, and the rest is there */
     return inCourse(o, function () {
-      var e = exsNow(), x = e ? sysLead(s) : step(s), n = nowStep(s), on = !e && n.L && stageNow(s, n.ch) === 'open' ? n.ch : null;      /* on: a chapter that was not opened yet is next: it has the name that stands at its star */
+      var e = exsNow(), x = e ? sysLead(s) : step(s), n = nowStep(s), on = !e && !x.all && n.L && stageNow(s, n.ch) === 'open' ? n.ch : null;      /* on: a chapter that was not opened yet is next: it has the name that stands at its star */
       if (!e && waitsExam(s, n.ch)) return { s: 'מבחן התרגול של פרק ' + n.ch.num + ' עוד סגור', h: 'בינתיים התרגול היומי שומר את החומר טרי', b: x.b, u: x.u };
       return !e && !m.on || on ? { s: m.on ? 'הפרק הבא' : 'הפרק הראשון', h: (m.on ? on : o.chapters[0]).short, b: x.b, u: x.u } : x.all ? { h: x.p, b: x.b, u: x.u } : { s: x.p.replace(/\.$/, ''), h: x.h, b: x.b, u: x.u };
     });
@@ -6031,7 +6031,7 @@
     if (m.mem != null) f.push(['נשאר בזיכרון', m.mem + '%']);
     if (m.dn || m.full) f.push([m.wk === 1 ? 'נושא השבוע' : 'נושאים השבוע', m.wk]);
     if (m.dn || m.full || run > 1) f.push([run === 1 ? 'יום ברצף' : 'ימים ברצף', run]);
-    return '<h1>' + (m.dn ? m.dn + ' מתוך ' + topicsText(m.of) : m.view ? 'עוד לא הושלם נושא' : m.on ? 'התחלת את הקורס' : 'עוד לא התחלת') + '</h1><p class="mp-p">' + held(esc(!m.sys && away(o) ? 'מה שלמדת כאן לפני ההצטרפות למחזור.' : mySay(m))) + '</p>' + (goal ? '<p class="mp-p goal">' + esc(goal) + '</p>' : '') +
+    return '<h1>' + (m.dn ? m.dn + ' מתוך ' + topicsText(m.of) : m.view ? 'עוד לא הושלם נושא' : m.far.f === 1 ? (m.sys ? 'עברת את כל הפרקים' : 'סיימת את הקורס') : m.on ? 'התחלת את הקורס' : 'עוד לא התחלת') + '</h1><p class="mp-p">' + held(esc(!m.sys && away(o) ? 'מה שלמדת כאן לפני ההצטרפות למחזור.' : mySay(m))) + '</p>' + (goal ? '<p class="mp-p goal">' + esc(goal) + '</p>' : '') +
       (n ? '<div class="mp-n"><p>' + (n.s ? '<small>' + held(esc(n.s)) + '</small>' : '') + '<b>' + held(esc(n.h)) + '</b></p><a class="btn" href="' + n.u + '">' + esc(n.b) + '</a></div>' : '') +
       (f.length ? '<dl class="mp-f">' + f.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>' : '');
   }
