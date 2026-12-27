@@ -5934,67 +5934,372 @@ window.ApolloKitLand = [
 })();
 
 /* glossary.js */
-/* Chapter 5 (temperature control): the small moving pictures of the glossary. Each one shows the idea of a word in a few seconds and loops.
-   Names are g-*, and every glossary entry names its picture in "viz". Needs sims/00-scene.js, sims/00-tools.js and sims/01-heat.js. */
+/* The small pictures of the glossary of this chapter (temperature control). They show the same real things as the topics: the computer that has no air around it, the battery with its heater, our satellite as a camera
+   for heat sees it, the shield of the Webb telescope, and what everybody knows from home: a spoon in a glass of tea, sugar in coffee, the water heater on the roof. Each picture says one thing, and says it already at its
+   first moment: who asked for less motion sees only that one. The colour of a body is its temperature (H.col), a wavy arrow is heat that leaves as radiation, a straight one is light.
+   Names are g-*, and every glossary entry names its picture in "viz". Needs sims/00-scene.js, 00-tools.js, 01-heat.js. */
 (function () {
   'use strict';
-  var K = window.ApolloKit, S = window.Sat3, L = window.Lab, H = window.Heat, G = L.pic, T = L.label, O = [0, 0, 0];
-  function foot(ctx, w, h, s, c) { T(ctx, s, w / 2, h - 12, c); }
-  function plate(ctx, x, y, w, h, t) { L.round(ctx, x, y, w, h, 3, H.col(t)); }
-  function curve(ctx, w, h, f, c, k, dash) { var p = [], i; for (i = 0; i <= 90; i++) p.push([14 + (w - 28) * i / 90, f(i / 90)]); L.curve(ctx, p, c, k || 2.6, dash); }
-  function sat(o) { return S.sat(o || { wing: 20 }); }
-  var KEEP = /^(wing|star|gps|suns|mag|sband|earth|motor|fx|fy|fz|frame|dish|thr)/; function warm(t) { return function (id) { return KEEP.test(id) ? null : H.col(t); }; }
+  var K = window.ApolloKit, S = window.Sat3, L = window.Lab, H = window.Heat, D = L.D, TAU = 2 * Math.PI, X = [1, 0, 0], Y = [0, 1, 0], O = [0, 0, 0], SUN = '#f5a623', STEEL = '#c9d0da';
+  /* Words on the page: T. Words on a photograph, with a dark rim: word. A story that is told again and again, and its turn on the page: lap, gone (all in 00-tools.js) */
+  var pic = L.pic, lap = L.lap, gone = L.gone, word = L.word, T = L.label;
+  function foot(ctx, w, h, s, c) { T(ctx, s, w / 2, h - 11, c); }
+  /* one line of words in several colours, read from right to left: [[word, colour], …] */
+  function line(ctx, w, y, parts) { var f = K.LABEL, W = parts.map(function (p) { return L.wide(ctx, p[0], f); }), x = w / 2 + W.reduce(function (a, b) { return a + b + 6; }, -6) / 2; parts.forEach(function (p, i) { K.text(ctx, p[0], x, y, p[1], f, 'right', true); x -= W[i] + 6; }); }
+  /* A body: a box in the middle p with the sides s, a round one from a to b. hot(t, k): its colour is its temperature, and it glows a little */
+  function box(p, s, o) { return Object.assign({ m: 'box', M: S.mat(p, o.q || null, s), sz: s, metal: 0.2, r: 0.5 }, o); }
+  function bar(a, b, r, o) { var d = S.add(b, a, -1); return Object.assign({ m: 'rod', M: S.mat(S.scale(S.add(a, b), 0.5), S.toZ(d), [r, r, S.len(d)]), metal: 0.3, r: 0.5 }, o); }
+  function hot(t, k, o) { var c = H.col(t); return Object.assign({ c: c, e: c, ek: k == null ? 0.2 : k }, o); }
+  function mix(a, b, u) { return '#' + S.mixHex(a, b, u).map(function (v) { v = Math.round(255 * v); return (v < 16 ? '0' : '') + v.toString(16); }).join(''); }
+  /* the dark of space in the box q, with its stars; fn draws what is in it. Words that stand on it keep the colours of the night */
+  function space(ctx, q, fn) { S.onBox(ctx, q.x, q.y, q.w, q.h); L.inside(ctx, q, function () { ctx.fillStyle = '#070b16'; ctx.fillRect(q.x, q.y, q.w, q.h); for (var i = 0; i < 46; i++) K.dot(ctx, q.x + q.w * L.rnd(i, 1), q.y + q.h * L.rnd(i, 2), 0.35 + 0.6 * L.rnd(i, 3), 'rgba(226,234,255,' + (0.25 + 0.6 * L.rnd(i, 4)).toFixed(2) + ')'); fn(); }); }
+  /* heat that leaves a round thing on all sides: n waves from the distance r0 to r1 around (x, y), beginning at the angle a (radians) */
+  function rays(ctx, x, y, r0, r1, n, col, k, t, a, o) { for (var i = 0; i < n; i++) { var b = (a || 0) + TAU * i / n; H.ray(ctx, x + r0 * Math.cos(b), y + r0 * Math.sin(b), x + r1 * Math.cos(b), y + r1 * Math.sin(b), col, k, t * 1.3 + i * 0.37, o || { amp: 3, len: 11 }); } }
+  /* the computer of our satellite: a box with its plugs and one green light. o.c: how it is painted */
+  function computer(o) {
+    var it = [box(O, [0.3, 0.28, 0.24], Object.assign({ r: 0.7, metal: 0.1 }, o))], k; for (k = -2; k <= 2; k++) it.push(box([0.153, k * 0.05, 0], [0.006, 0.02, 0.16], { c: '#0f1319', r: 0.6 }));
+    it.push({ m: 'rod', M: S.mat([0.156, 0.115, -0.085], S.turn(Y, 90), [0.008, 0.008, 0.01]), c: '#7ccf9b', e: '#7ccf9b', ek: 1 }); return it;
+  }
+  /* Its battery: cells side by side at t degrees, and the heater between them, on or off */
+  function battery(t, on, p) {
+    var it = [], k, c = H.col(t); p = p || O; for (k = 0; k < 8; k++) it.push(box(S.add(p, [-0.1225 + k * 0.035, 0, 0]), [0.031, 0.24, 0.2], { c: S.mixHex('#3d6ea6', c, 0.7), r: 0.45, metal: 0.25, e: c, ek: 0.18 }));
+    if (on != null) for (k = -2; k <= 2; k++) it.push(box(S.add(p, [0, 0, k * 0.034]), [0.292, 0.252, 0.011], { c: on ? '#ff7a3a' : '#5b4a40', e: on ? '#ff6a2a' : '#000000', ek: on ? 1 : 0, r: 0.6 })); return it;
+  }
 
-  /* ---- topic 1 ---- */
-  Campus.gloss('g-conduct', G(0.52, function (ctx, w, h, t, C) { for (var i = 0; i < 9; i++) { var a = 6 * (1 - i / 10), x = w * (0.1 + 0.1 * i) + a * Math.sin(t * 14 + i * 2.1), y = h * 0.42 + a * Math.cos(t * 17 + i * 1.3); K.dot(ctx, x, y, w * 0.042, H.col(120 - 14 * i)); } T(ctx, 'חם', w * 0.1, h * 0.14, '#ff7a4a'); T(ctx, 'קר', w * 0.9, h * 0.14, '#7fb4ff'); foot(ctx, w, h, 'כל חלקיק מרעיד את השכן שלו', C.text); }));
-  Campus.gloss('g-convect', G(0.62, function (ctx, w, h, t, C) { plate(ctx, w * 0.3, h * 0.72, w * 0.4, 6, 130); for (var i = 0; i < 28; i++) { var u = (t * 0.16 + i / 28) % 1, s = i % 2 ? 1 : -1, a = u * 2 * Math.PI, x = w / 2 + s * (w * 0.2 - w * 0.165 * Math.cos(a)), y = h * 0.4 - s * 0 - h * 0.25 * Math.sin(a + Math.PI) * -1; K.dot(ctx, x, h * 0.4 + h * 0.25 * Math.sin(a + Math.PI / 2 + Math.PI / 2), 3.6, H.col(Math.cos(a) > 0 ? 70 + 40 * Math.cos(a) : 20 + 20 * Math.cos(a))); } foot(ctx, w, h, 'אוויר חם עולה, קר בא במקומו', C.text); }));
-  Campus.gloss('g-radiate', G(0.56, function (ctx, w, h, t, C) { plate(ctx, w * 0.42, h * 0.16, w * 0.05, h * 0.56, 90); for (var i = 0; i < 4; i++) { H.ray(ctx, w * 0.49, h * (0.22 + 0.14 * i), w * 0.86, h * (0.22 + 0.14 * i), H.col(90), 2.2, t * 1.4); H.ray(ctx, w * 0.4, h * (0.22 + 0.14 * i), w * 0.06, h * (0.22 + 0.14 * i), H.col(90), 2.2, t * 1.4); } foot(ctx, w, h, 'חום יוצא גם דרך ריק', C.text); }));
-  Campus.gloss('g-conductivity', G(0.56, function (ctx, w, h, t, C) { [['נחושת', 0.9, 0.24], ['פיברגלס', 0.03, 0.56]].forEach(function (r) { var y = h * r[2], g = ctx.createLinearGradient(w * 0.32, 0, w * 0.94, 0); g.addColorStop(0, H.col(110)); g.addColorStop(1, H.col(-10)); L.round(ctx, w * 0.32, y - 9, w * 0.62, 18, 4, g); L.flow(ctx, w * 0.34, y, w * 0.92, y, r[1] > 0.5 ? 9 : 2, r[1] * 0.7, t, 'rgba(255,255,255,0.9)', 3); T(ctx, r[0], w * 0.28, y, C.text, null, 'right'); }); foot(ctx, w, h, 'אותו מוט, חומר אחר', C.muted); }));
-  Campus.gloss('g-view', G(0.62, function (ctx, w, h, t, C) { var x = w / 2, y = h * 0.42, i; ctx.save(); ctx.fillStyle = '#2d62b8'; ctx.beginPath(); ctx.arc(w * 0.5, h * 1.72, h * 1.02, 0, 7); ctx.fill(); ctx.restore(); var a0 = 90 * Math.sin(t * 0.6); for (i = -4; i <= 4; i++) { var a = (90 + a0 + i * 19) * L.D, dx = Math.cos(a), dy = Math.sin(a), hit = dy > 0.55, l = hit ? h * 0.3 / dy : w * 0.3; K.line(ctx, x, y, x + dx * l, y + dy * l, hit ? '#ffb35a' : 'rgba(150,180,230,0.55)', 1.8); } ctx.save(); ctx.translate(x, y); ctx.rotate(a0 * L.D); L.round(ctx, -26, -5, 52, 7, 3, '#e8edf5'); ctx.restore(); T(ctx, 'כמה מהשדה תופסת הארץ', w / 2, h - 12, '#fff'); }));
-  Campus.gloss('g-mli', G(0.6, function (ctx, w, h, t, C) { var n = 5, i; plate(ctx, w * 0.06, h * 0.12, w * 0.09, h * 0.62, 20); for (i = 0; i < n; i++) { var x = w * (0.27 + 0.13 * i); K.line(ctx, x, h * 0.1, x, h * 0.76, '#ffd36b', 2.6); H.ray(ctx, x - w * 0.115 + 4, h * 0.43, x - 4, h * 0.43, H.css(20 - 22 * i, 0.95), Math.max(0.8, 4.4 - i), t * 1.2, { amp: Math.max(1, 5 - i), len: 11 }); } foot(ctx, w, h, 'כל יריעה מחזירה כמעט הכול', C.you); }));
+  /* ---- topic 1: three ways of heat ---- */
+  Campus.gloss('g-conduct', pic(0.52, function (ctx, w, h, t, C) {                  // the particles of a bar: the hotter, the harder each one shakes, and so it shakes its neighbour
+    var N = 8, P = [], it = [], i, j, warm = function (i) { return -14 + 110 * i / (N - 1); }, link = { c: '#8f98a6', metal: 0.7, r: 0.35 };
+    for (j = 0; j < 2; j++) for (i = 0; i < N; i++) { var A = 0.012 + 0.085 * i / (N - 1), f = 8 + 4 * L.rnd(i, j), g = 6 * L.rnd(i, j + 4); P.push([(i - 3.5) * 0.42 + A * Math.sin(t * f + g), A * Math.cos(t * f * 0.8 + g), (j - 0.5) * 0.46 + A * Math.cos(t * f * 1.1 + g)]); }
+    P.forEach(function (p, k) { it.push({ m: 'ball', M: S.mat(p, null, [0.155, 0.155, 0.155]), c: H.col(warm(k % N)), e: H.col(warm(k % N)), ek: 0.25, metal: 0.1, r: 0.45 }); if ((k + 1) % N) it.push(bar(p, P[k + 1], 0.03, link)); if (k < N) it.push(bar(p, P[k + N], 0.03, link)); });
+    it.push(box([1.95, 0, 0], [0.42, 0.8, 1.15], hot(96, 0.35)), box([-1.95, 0, 0], [0.42, 0.8, 1.15], hot(-14, 0.2)));
+    var cam = L.scene(ctx, w, h - 16, it, { yaw: 78, pitch: 15, dist: 5.2, at: [0, 0, 0.1], stars: 0 }), a = cam.at([1.95, 0, -0.75]), b = cam.at([-1.95, 0, -0.75]);
+    T(ctx, 'חם', a[0], a[1] - 7, C.b); T(ctx, 'קר', b[0], b[1] - 7, C.a); foot(ctx, w, h, 'כל חלקיק מרעיד את השכן שלו', C.text);
+  }));
+  Campus.gloss('g-convect', pic(0.64, function (ctx, w, h, t, C) {                  // cool air comes from the sides, warms up on the computer, and rises with its heat
+    var it = computer({ c: mix('#20242c', H.col(48), 0.55), e: H.col(48), ek: 0.18 }); it.push(box([0, 0, 0.138], [0.9, 0.62, 0.03], { c: '#6b4c33', r: 0.75 }));
+    var cam = L.scene(ctx, w, h, it, { yaw: 38, pitch: 20, dist: 2.2, at: [0, 0, -0.12], stars: 0, amb: 0.34 }), o = cam.at(O), g = ctx.createLinearGradient(0, o[1] - 8, 0, o[1] - 52); g.addColorStop(0, C.a); g.addColorStop(1, C.b);
+    [-1, 1].forEach(function (s) { [0, 1].forEach(function (j) {
+      var a = [o[0] + s * 104, o[1] + 8 - 16 * j], b = [o[0] + s * 34, a[1]], c = [o[0] + s * (30 + 14 * j), a[1] - 40], d = [o[0] + s * (10 + 22 * j), 26 + 6 * j], at = function (u) { var v = 1 - u; return [0, 1].map(function (i) { return v * v * v * a[i] + 3 * v * v * u * b[i] + 3 * v * u * u * c[i] + u * u * u * d[i]; }); }, i, p, q = at(0.94);
+      ctx.save(); ctx.globalAlpha = 0.45; ctx.strokeStyle = g; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.bezierCurveTo(b[0], b[1], c[0], c[1], d[0], d[1]); ctx.stroke(); ctx.restore(); K.arrow(ctx, q[0], q[1], d[0], d[1] - 8, C.b, 4);
+      for (i = 0; i < 4; i++) { var u = ((t * 0.22 + i / 4 + 0.12 * j) % 1); p = at(u * 0.93); K.dot(ctx, p[0], p[1], 3.2, u < 0.45 ? C.a : C.b); }
+    }); });
+    T(ctx, 'אוויר קר', w - 6, o[1] - 24, C.a, null, 'right'); T(ctx, 'אוויר חם', w / 2, 9, C.b); foot(ctx, w, h, 'האוויר לוקח את החום ועולה', C.text);
+  }));
+  Campus.gloss('g-radiate', pic(0.62, function (ctx, w, h, t, C) {                  // no air and no wall: the heat still leaves, on all sides, as light that the eye does not see
+    var q = { x: 0, y: 0, w: w, h: h - 25 }, c = H.col(68); space(ctx, q, function () {
+      var cam = L.scene(ctx, q.w, q.h, computer({ c: mix('#20242c', c, 0.6), e: c, ek: 0.3 }), { yaw: 38, pitch: 22, dist: 1.75, stars: 0, amb: 0.34 }), o = cam.at(O); rays(ctx, o[0], o[1], 47, 78, 11, H.css(75, 0.95), 2.2, t, 0.3);
+    });
+    foot(ctx, w, h, 'חום יוצא גם כשאין אוויר', C.b);
+  }));
+  Campus.gloss('g-conductivity', pic(0.64, function (ctx, w, h, t, C) {             // two spoons in hot tea: the metal one is hot up to its end, the wooden one is not
+    var q = lap(t + 5, 10), u = L.ease(q.u / 4.5), it = [], tea = 88, k, n = 11, spoon = function (a, b, base, flat, o, warm) {
+      for (k = 0; k < n; k++) { var T0 = warm((k + 0.5) / n), z = K.clamp((T0 - 20) / 50, 0, 1), c = mix(base, H.col(Math.max(70, T0)), z), l = S.add(b, a, -1), m = S.add(a, S.scale(l, (k + 0.5) / n)), q0 = S.toZ(l), len = S.len(l) / n * 1.03;
+        it.push(Object.assign(flat ? { m: 'box', M: S.mat(m, q0, [0.085, 0.036, len]) } : { m: 'rod', M: S.mat(m, q0, [0.05, 0.05, len]) }, { c: c, e: c, ek: 0.25 * z }, o)); if (flat && k === n - 1) it.push(Object.assign({ m: 'ball', M: S.mat(b, q0, [0.1, 0.026, 0.17]), c: c, e: c, ek: 0.25 * z }, o)); }
+    };
+    spoon([-0.1, 0, 0.5], [0.98, 0.1, -0.86], '#b4bdc9', true, { metal: 0.6, r: 0.25 }, function (x) { return 20 + (tea - 12 * x - 20) * K.clamp((u * 1.5 - x) * 3, 0, 1); });
+    spoon([0.1, 0, 0.5], [-0.98, 0.1, -0.86], '#8a6238', false, { metal: 0, r: 0.85 }, function (x) { return 20 + (tea - 20) * K.clamp(1.55 - 2.7 * x, 0, 1); });
+    it.push({ m: 'rod', M: S.mat([0, 0, 0.27], null, [0.47, 0.47, 0.66]), c: '#a53e0c', e: '#b4480f', ek: 0.55, a: 0.86, r: 0.15 }, { m: 'pipe', M: S.mat([0, 0, 0.14], null, [0.5, 0.5, 1]), c: '#dfeaf4', a: 0.16, r: 0.06 }, { m: 'rod', M: S.mat([0, 0, 0.66], null, [0.86, 0.86, 0.05]), c: '#e6e9ee', r: 0.3 });
+    var cam = L.scene(ctx, w, h - 14, it, { yaw: 90, pitch: 13, dist: 4.6, at: [0, 0, -0.08], stars: 0, amb: 0.4 }), a = cam.at([0.98, 0.1, -0.86]), b = cam.at([-0.98, 0.1, -0.86]);
+    T(ctx, 'מתכת: חם', a[0] + 8, a[1] - 18, C.b); T(ctx, 'עץ: קר', b[0], b[1] - 18, C.text); foot(ctx, w, h, 'במתכת החום מגיע עד הקצה', C.text);
+  }));
+  /* What a plate at a height of 700 km sees, as through a round window with the radius r: the half of the world in front of it, drawn so that equal parts of the window take part equally in its heat. g: how far the plate
+     is turned away from the ground, in degrees; the ground is on the lower side. Gives the share of the window that the Earth fills. */
+  function eye(ctx, x, y, r, g, C) {
+    var z = 64.3 * D, c = Math.cos(z), s = Math.sin(z), G = g * D, top = [], low = [], area = 0, k, n = 60, R = r * (s + 0.2 * Math.sin(G));
+    for (k = 0; k <= n; k++) { var X = -s + 2 * s * k / n, p = Math.sqrt(1 - X * X), A = Math.acos(Math.min(1, c / p)), a = p * Math.sin(Math.max(-Math.PI / 2, G - A)), b = p * Math.sin(Math.min(Math.PI / 2, Math.max(-Math.PI / 2, G + A))); top.push([x + r * X, y + r * a]); low.unshift([x + r * X, y + r * b]); area += (b - a) * 2 * s / n; }
+    S.onBox(ctx, x - r, y - r, 2 * r, 2 * r); ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.clip(); ctx.fillStyle = '#070b16'; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); for (k = 0; k < 30; k++) K.dot(ctx, x + r * (2 * L.rnd(k, 5) - 1), y + r * (2 * L.rnd(k, 6) - 1), 0.4 + 0.6 * L.rnd(k, 7), 'rgba(226,234,255,0.7)');
+    ctx.beginPath(); top.concat(low).forEach(function (q, i) { if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.closePath(); ctx.clip(); K.earthDisc(ctx, x, y + r * 0.97 * Math.sin(G), R, C, { lat0: 18, lon0: 20 }); ctx.restore(); K.ring(ctx, x, y, r, C.muted, 1.4); return area / Math.PI;
+  }
+  Campus.gloss('g-view', pic(0.68, function (ctx, w, h, t, C) {                     // the plate looks down: the Earth fills most of what it sees; it looks sideways: much less
+    var u = (t + 1.2) % 9, g = 90 * (u < 2.6 ? 0 : u < 4.4 ? L.ease((u - 2.6) / 1.8) : u < 7.2 ? 1 : 1 - L.ease((u - 7.2) / 1.8)), r = 60, x = 8 + r, y = 6 + r, a = eye(ctx, x, y, r, g, C), px = w - 46, gy = 100, R = 280, py = gy - 31, q = { x: x + r + 10, y: 0, w: w - x - r - 10, h: 2 * r + 12 };
+    S.limb(ctx, q, { lon: -10, lat: 34, cx: px, gy: gy, r: R, km: R / 6371, cover: 0.7 });
+    ctx.save(); ctx.translate(px, py); ctx.rotate(g * D); L.round(ctx, -17, -4, 34, 8, 2.5, '#dfe5ee', '#7c8798', 1); ctx.restore(); K.arrow(ctx, px - 7 * Math.sin(g * D), py + 7 * Math.cos(g * D), px - 26 * Math.sin(g * D), py + 26 * Math.cos(g * D), C.you, 2.6);
+    T(ctx, 'הלוח', px, py - 34, C.text); line(ctx, w, h - 31, [['הלוח פונה', C.text], [g < 45 ? 'למטה' : 'הצידה', C.you]]); line(ctx, w, h - 11, [['הארץ תופסת', C.text], [K.fmt(100 * a) + '%', C.a], ['ממה שהוא רואה', C.text]]);
+  }));
+  Campus.gloss('g-mli', pic(0.6, function (ctx, w, h, t, C) {                       // sheets of foil with nothing between them: at each one almost all the heat turns back
+    var it = [box([1.45, 0, 0], [0.2, 1.3, 1.6], hot(72, 0.3))], X = [0.85, 0.35, -0.15, -0.65, -1.15, -1.65], k; X.forEach(function (x) { it.push(box([x, 0, 0], [0.025, 1.24, 1.5], { k: 1, c: '#f4f7fb', e: '#dfe6f0', ek: 0.16, metal: 0.85, r: 0.22, rep: [3, 3] })); });
+    var cam = L.scene(ctx, w, h - 16, it, { yaw: 66, pitch: 13, dist: 5.1, at: [-0.1, 0, 0.05], stars: 0, amb: 0.42 }), W = [6, 2.6, 1.9, 1.4, 1, 0.8], E = [1.35].concat(X), p = cam.at([1.45, 0.65, -0.8]);
+    for (k = 0; k < 6; k++) H.ray3(ctx, cam, [E[k] - 0.05, 0.66, 0.05], [E[k + 1] + 0.05, 0.66, 0.05], C.b, W[k], t * 1.4, { amp: k ? 2 : 4, len: 10 });
+    T(ctx, 'קיר חם', p[0], p[1] - 16, C.b); foot(ctx, w, h, 'כל יריעה מחזירה כמעט את כל החום', C.text);
+  }));
 
-  /* ---- topic 2 ---- */
-  Campus.gloss('g-flux', G(0.6, function (ctx, w, h, t, C) { var cam = L.scene(ctx, w, h, [{ m: 'box', M: S.mat([0, 0, 0.2], null, [1.6, 1.6, 0.05]), c: '#3a4a63', r: 0.7 }], { dist: 5.4, pitch: 34, yaw: 30, at: [0, 0, 0] }), i, j; for (i = -1; i <= 1; i++) for (j = -1; j <= 1; j++) { var u = (t * 0.7 + L.rnd(i + 1, j + 1)) % 1; S.arrow(ctx, cam, [i * 0.5, j * 0.5, -1.3 + u * 0.4], [i * 0.5, j * 0.5, -0.6 + u * 0.6], C.you, 2.4); } foot(ctx, w, h, 'ואט על כל מטר רבוע', C.you); }));
-  Campus.gloss('g-albedo', G(0.62, function (ctx, w, h, t, C) { var R = h * 1.1, y = h * 1.66, i; ctx.save(); ctx.beginPath(); ctx.arc(w / 2, y, R, 0, 7); ctx.fillStyle = '#2a5fae'; ctx.fill(); ctx.clip(); [[0.3, 0.13], [0.42, 0.1], [0.55, 0.12]].forEach(function (c) { ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.ellipse(w * c[0], h * 0.68, w * c[1], h * 0.05, 0, 0, 7); ctx.fill(); }); ctx.restore(); for (i = 0; i < 4; i++) K.arrow(ctx, w * (0.16 + 0.07 * i), h * 0.08, w * (0.32 + 0.07 * i), h * 0.58, C.you, 2.4); K.arrow(ctx, w * 0.58, h * 0.6, w * 0.78, h * 0.1, '#fff3c4', 2.6 + Math.sin(t * 3) * 0.4); foot(ctx, w, h, 'בערך שליש חוזר', '#fff'); }));
-  var ball = null; Campus.gloss('g-earth-ir', G(0.66, function (ctx, w, h, t, C) { ball = ball || H.ball(); var R = h * 0.33, cx = w / 2, cy = h * 0.43, i; ball(ctx, cx, cy, R, (t * 14) % 360 - 180, 12, function (lon, lat) { return H.rgb((H.olr(lon, lat) - 238) * 0.62 + 16); }); for (i = 0; i < 10; i++) { var a = 2 * Math.PI * i / 10 + 0.3; H.ray(ctx, cx + (R + 4) * Math.cos(a), cy + (R + 4) * Math.sin(a), cx + (R + 24) * Math.cos(a), cy + (R + 24) * Math.sin(a), '#ffa35a', 1.8, t * 1.3, { amp: 3, len: 10 }); } foot(ctx, w, h, 'זוהרת יום ולילה', '#ffa35a'); }));
-  Campus.gloss('g-dissipate', G(0.56, function (ctx, w, h, t, C) { L.flow(ctx, w * 0.04, h * 0.42, w * 0.34, h * 0.42, 5, 0.6, t, C.a, 3.6); L.round(ctx, w * 0.35, h * 0.2, w * 0.3, h * 0.44, 6, S.mixHex ? '#37506f' : '#37506f', '#8fb0d8', 1.5); for (var i = 0; i < 4; i++) H.ray(ctx, w * 0.68, h * (0.24 + 0.12 * i), w * 0.95, h * (0.24 + 0.12 * i), '#ff9447', 2.2, t * 1.4); T(ctx, 'חשמל', w * 0.18, h * 0.24, C.a); T(ctx, 'מחשב', w * 0.5, h * 0.42, '#fff'); foot(ctx, w, h, 'כל ואט יוצא כחום', '#ff9447'); }));
+  /* ---- topic 2: what comes in ---- */
+  Campus.gloss('g-flux', pic(0.7, function (ctx, w, h, t, C) {                      // the same nine arrows, 100 watts, on a whole square metre and on a quarter of one: four times as many watts for each square metre
+    var u = (t + 0.6) % 8, k = u < 2.6 ? 0 : u < 3.8 ? L.ease((u - 2.6) / 1.2) : u < 6.8 ? 1 : 1 - L.ease((u - 6.8) / 1.2), s = 1 - 0.5 * k, it = [box([0, 0, 0.05], [2, 2, 0.06], { c: '#c3cbd8', r: 0.6, metal: 0.3 })], i, j, T0 = 24 + 70 * k, big = k < 0.5;
+    it.push(box([0, 0, 0], [2 * s, 2 * s, 0.05], { c: mix('#ffd9a0', '#ff7a2c', k), e: H.col(T0), ek: 0.25, r: 0.6 }));
+    var cam = L.scene(ctx, w, h - 34, it, { yaw: 30, pitch: 28, dist: 6, at: [0, 0, -0.55], stars: 0, amb: 0.4 }), y = (t * 0.55) % 1;
+    for (i = -1; i <= 1; i++) for (j = -1; j <= 1; j++) S.arrow(ctx, cam, [i * 0.62 * s, j * 0.62 * s, -1.75 + 0.25 * y], [i * 0.62 * s, j * 0.62 * s, -0.12], SUN, 3);
+    line(ctx, w, h - 31, [[big ? '100 ואט על מטר רבוע' : 'אותם 100 ואט על רבע מהשטח', C.text]]); line(ctx, w, h - 11, [['השטף:', C.text], [(big ? '100' : '400') + ' ואט לכל מטר רבוע', C.you]]);
+  }));
+  Campus.gloss('g-albedo', pic(0.64, function (ctx, w, h, t, C) {                   // of ten rays of sunlight that reach the Earth, three come back to space
+    var q = { x: 0, y: 0, w: w, h: h - 26 }, gy = q.h - 44, R = 210, back = { 1: 1, 5: 1, 8: 1 }, i;
+    space(ctx, q, function () {
+      S.limb(ctx, q, { lon: -10, lat: 34, cx: w / 2, gy: gy, r: R, km: R / 6371, cover: 0.85 });
+      for (i = 0; i < 10; i++) { var x = 16 + (w - 32) * i / 9, y = gy + R - Math.sqrt(R * R - (x - w / 2) * (x - w / 2)) + 3, u = (t * 0.5 + 0.35) % 1; K.line(ctx, x, 0, x, y - 6, SUN + '55', 1.4); K.arrow(ctx, x, y - 32 + 6 * u, x, y, SUN, 2.4); if (back[i]) K.arrow(ctx, x, y - 2, x + (x - w / 2) * 0.16 + 9, 27, '#f4f8ff', 2.8); }
+      word(ctx, w, 'אור השמש', w / 2, 12, '#ffd36b');
+    });
+    foot(ctx, w, h, 'מכל 10 קרניים, 3 חוזרות לחלל', C.text);
+  }));
+  Campus.gloss('g-earth-ir', pic(0.72, function (ctx, w, h, t, C) {                 // the Earth is warm, so it sends heat out by itself: from its day side, and from its night side too
+    var q = { x: 0, y: 0, w: w, h: h - 25 }, x = w / 2, y = q.h / 2 + 2, R = 44, f = ctx.createRadialGradient(x, y, R - 4, x, y, R + 34); f.addColorStop(0, 'rgba(255,122,60,0.6)'); f.addColorStop(0.35, 'rgba(255,110,50,0.22)'); f.addColorStop(1, 'rgba(255,100,40,0)');
+    space(ctx, q, function () {
+      ctx.fillStyle = f; ctx.fillRect(0, 0, w, q.h);
+      K.earthDisc(ctx, x, y, R, C, { lat0: 12, lon0: 20 }); ctx.save(); ctx.beginPath(); ctx.arc(x, y, R + 0.5, 0, 7); ctx.clip();
+      var g = ctx.createLinearGradient(x - 8, 0, x + 12, 0); g.addColorStop(0, 'rgba(3,6,14,0.86)'); g.addColorStop(1, 'rgba(3,6,14,0)'); ctx.fillStyle = g; ctx.fillRect(x - R, y - R, 2 * R, 2 * R); ctx.restore();
+      rays(ctx, x, y, R + 7, R + 30, 12, '#ff9a5c', 2.2, t, 0.26); word(ctx, w, 'יום', w - 26, 16, '#ffd36b'); word(ctx, w, 'לילה', 28, 16, '#a9b8e6');
+    });
+    foot(ctx, w, h, 'פולט חום ביום וגם בלילה', C.b);
+  }));
+  Campus.gloss('g-dissipate', pic(0.62, function (ctx, w, h, t, C) {                // all the electricity that goes into the computer comes out of it as heat
+    var c = H.col(58), it = computer({ c: mix('#20242c', c, 0.55), e: c, ek: 0.24 }), k, p = [], cam, o, q; for (k = 0; k <= 14; k++) p.push([0.156 + 0.052 * k, 0.02, 0.05 + 0.05 * Math.sin(k / 14 * 5)]);
+    for (k = 0; k < 14; k++) it.push(bar(p[k], p[k + 1], 0.017, { c: '#2b6fb8', r: 0.55, metal: 0 })); it.push(bar([0.15, 0.02, 0.05], [0.2, 0.02, 0.05], 0.032, { c: '#dfe4ec', metal: 0.8, r: 0.3 }));
+    cam = L.scene(ctx, w, h - 6, it, { yaw: 62, pitch: 20, dist: 2.05, at: [0.16, 0, 0], stars: 0, amb: 0.36 }); o = cam.at(O);
+    for (k = 0; k < 4; k++) { var u = ((t * 0.45 + k / 4) % 1), i = Math.min(13, Math.floor((1 - u) * 14)), f = (1 - u) * 14 - i; q = cam.at(S.add(p[i], S.scale(S.add(p[i + 1], p[i], -1), f))); K.dot(ctx, q[0], q[1], 4.2, C.a); }
+    for (k = 0; k < 7; k++) { var a = (62 + 40 * k) * D; H.ray(ctx, o[0] + 42 * Math.cos(a), o[1] + 40 * Math.sin(a), o[0] + 66 * Math.cos(a), o[1] + 62 * Math.sin(a), C.b, 2.2, t * 1.3 + k * 0.3, { amp: 3, len: 11 }); }
+    q = cam.at([0.75, 0.02, 0.05]); T(ctx, '40 ואט חשמל', w - 8, q[1] - 22, C.a, null, 'right'); foot(ctx, w, h, '40 ואט חשמל נכנסים, 40 ואט חום יוצאים', C.text);
+  }));
 
-  /* ---- topic 3 ---- */
-  Campus.gloss('g-black', G(0.62, function (ctx, w, h, t, C) { var x = w / 2, y = h * 0.42, r = h * 0.2, i; for (i = 0; i < 3; i++) K.arrow(ctx, w * 0.06, y + (i - 1) * r * 0.7, x - r - 4, y + (i - 1) * r * 0.55, C.you, 2.4); for (i = 0; i < 7; i++) { var a = (-75 + 25 * i) * L.D; H.ray(ctx, x + (r + 4) * Math.cos(a), y + (r + 4) * Math.sin(a), x + (r + 34) * Math.cos(a), y + (r + 34) * Math.sin(a), '#ff7a4a', 2, t * 1.4); } K.dot(ctx, x, y, r, '#05070b'); K.ring(ctx, x, y, r, 'rgba(255,122,74,0.7)', 1.5); foot(ctx, w, h, 'בולע הכול, ופולט הכי הרבה', C.text); }));
-  Campus.gloss('g-kelvin', G(0.78, function (ctx, w, h, t, C) { var v = -120 + 140 * L.wave(t, 7), y0 = h * 0.1, y1 = h * 0.76, Y = function (c) { return y1 - (y1 - y0) * (c + 273) / 400; }; L.round(ctx, w / 2 - 9, y0 - 6, 18, y1 - y0 + 12, 9, 'rgba(255,255,255,0.1)'); L.round(ctx, w / 2 - 6, Y(v), 12, y1 - Y(v) + 3, 6, H.col(v)); [-273, 0, 100].forEach(function (c) { K.line(ctx, w / 2 - 14, Y(c), w / 2 + 14, Y(c), C.muted, 1); T(ctx, H.deg(c), w / 2 - 20, Y(c), C.a, null, 'right'); T(ctx, String(c + 273), w / 2 + 20, Y(c), C.you, null, 'left'); }); T(ctx, 'צלזיוס', w * 0.18, h * 0.42, C.a); T(ctx, 'קלווין', w * 0.82, h * 0.42, C.you); foot(ctx, w, h, 'אותן מעלות, אפס אחר', C.text); }));
-  Campus.gloss('g-infrared', G(0.54, function (ctx, w, h, t, C) { var x0 = w * 0.05, W = w * 0.9, y = h * 0.16, hh = h * 0.2, g = ctx.createLinearGradient(x0, 0, x0 + W * 0.36, 0); ['#6a3fd0', '#2f6fe0', '#2fb56a', '#ffe04a', '#ff8a2a', '#d42a2a'].forEach(function (c, i) { g.addColorStop(i / 5, c); }); L.rect(ctx, x0, y, W * 0.36, hh, g); L.rect(ctx, x0 + W * 0.36, y, W * 0.64, hh, 'rgba(212,60,40,0.28)'); T(ctx, 'נראה', x0 + W * 0.18, y + hh / 2, '#0b1220'); T(ctx, 'תת-אדום', x0 + W * 0.68, y + hh / 2, '#ffb39c'); H.ray(ctx, x0, h * 0.58, x0 + W * 0.36, h * 0.58, '#ffe04a', 2, t * 1.2, { len: 8, amp: 5, tip: 0 }); H.ray(ctx, x0 + W * 0.4, h * 0.58, x0 + W, h * 0.58, '#ff7a4a', 2.4, t * 0.7, { len: 26, amp: 7 }); foot(ctx, w, h, 'גל ארוך יותר, העין לא רואה', C.text); }));
-  Campus.gloss('g-wien', G(0.62, function (ctx, w, h, t, C) { var u = L.wave(t, 7), pk = 0.72 - 0.5 * u, y1 = h * 0.76, A = h * (0.22 + 0.38 * u), col = H.col(60 + 640 * u * 0.2 + 100 * u); curve(ctx, w, h, function (x) { var z = pk / Math.max(0.02, x); return y1 - A * Math.pow(z, 5) * (Math.exp(4.965) - 1) / Math.max(1e-6, Math.exp(Math.min(60, 4.965 * z)) - 1); }, u > 0.5 ? '#ffd36b' : '#ff7a4a', 3); K.line(ctx, 14, y1, w - 14, y1, C.muted, 1); K.line(ctx, 14 + (w - 28) * pk, y1 - A - 4, 14 + (w - 28) * pk, y1, C.text, 1.2, [4, 4]); foot(ctx, w, h, u > 0.5 ? 'חם יותר: גל קצר יותר' : 'קר יותר: גל ארוך יותר', u > 0.5 ? '#ffd36b' : '#ff7a4a'); }));
-  Campus.gloss('g-stefan', G(0.62, function (ctx, w, h, t, C) { var n = 5, i; for (i = 0; i < n; i++) { var k = 200 + 75 * i, v = Math.pow(k / 500, 4), x = w * (0.13 + 0.185 * i), H1 = h * 0.6 * v; L.round(ctx, x - 13, h * 0.7 - H1, 26, H1, 3, H.col(k - 273)); T(ctx, H.deg(k - 273), x, h * 0.77, C.muted); } foot(ctx, w, h, 'קצת יותר חם, הרבה יותר קרינה', C.you); }));
-  Campus.gloss('g-settle', G(0.62, function (ctx, w, h, t, C) { var v = 1 - Math.exp(-(t % 6) * 0.9), y = h * 0.42, T0 = -60 + 80 * v; K.dot(ctx, w / 2, y, h * 0.15, H.col(T0)); H.ray(ctx, w * 0.05, y, w / 2 - h * 0.18, y, C.you, 4, t * 1.4); H.ray(ctx, w / 2 + h * 0.18, y, w * 0.95, y, '#ff9447', 0.8 + 3.2 * v * v, t * 1.4, { amp: 2 + 3 * v }); T(ctx, 'נכנס', w * 0.2, y - 20, C.you); T(ctx, 'יוצא', w * 0.8, y - 20, '#ff9447'); foot(ctx, w, h, v > 0.93 ? 'שווים: הטמפרטורה עומדת' : 'עוד לא שווים: מתחמם', v > 0.93 ? C.c : C.text); }));
-  Campus.gloss('g-capacity', G(0.62, function (ctx, w, h, t, C) { var u = (t % 7) / 7; [['דק', 0.27, 0.09, 6], ['כבד', 0.7, 0.3, 0.9]].forEach(function (b) { var T0 = -40 + 130 * (1 - Math.exp(-u * b[3])), bw = w * b[2]; L.round(ctx, w * b[1] - bw / 2, h * 0.2, bw, h * 0.42, 4, H.col(T0)); T(ctx, b[0], w * b[1], h * 0.12, C.text); T(ctx, H.deg(T0), w * b[1], h * 0.71, H.col(T0)); }); foot(ctx, w, h, 'אותו חום, קצב אחר', C.muted); }));
+  /* ---- topic 3: every body sends out light ---- */
+  /* the colour of a body that glows at T kelvin */
+  function glows(T) { var q = [[900, '#7a1a08'], [1300, '#e0481a'], [2000, '#ff8a2a'], [3300, '#ffc07a'], [4400, '#ffdcb4'], [5800, '#fff4e6']], i = 1; while (i < q.length - 1 && T > q[i][0]) i++; return mix(q[i - 1][1], q[i][1], K.clamp((T - q[i - 1][0]) / (q[i][0] - q[i - 1][0]), 0, 1)); }
+  Campus.gloss('g-infrared', pic(0.62, function (ctx, w, h, t, C) {                 // the same satellite in the shadow of the Earth: the eye sees almost nothing, a camera for heat sees every part by its temperature
+    var q = { x: 0, y: 0, w: w, h: h - 25 }, x = w * (0.5 + 0.17 * Math.sin(t * 0.8)), o = { yaw: 40, pitch: 18, dist: 5.9, stars: 0 };
+    space(ctx, q, function () {
+      L.scene(ctx, q.w, q.h, S.sat({ wing: -40 }), Object.assign({ sun: [-0.75, -0.6, 0.3], amb: 0.07 }, o));
+      ctx.save(); ctx.beginPath(); ctx.rect(x, 0, w - x, q.h); ctx.clip(); ctx.fillStyle = '#160a2c'; ctx.fillRect(x, 0, w - x, q.h); L.scene(ctx, q.w, q.h, H.sat({ body: 40, foil: 56, rad: 84, wing: -46, camera: 10, dish: 4 }, { wing: -40 }), Object.assign({ amb: 0.5, sun: [0.2, 0.7, -0.7] }, o)); ctx.restore();
+      K.line(ctx, x, 0, x, q.h, '#f4f8ff', 2); word(ctx, w, 'העין', x - 8, 13, '#dfe6ff', null, 'right'); word(ctx, w, 'מצלמת חום', x + 8, 13, '#ffb070', null, 'left');
+    });
+    foot(ctx, w, h, 'בתת-אדום רואים חום גם בחושך', C.text);
+  }));
+  Campus.gloss('g-black', pic(0.68, function (ctx, w, h, t, C) {                    // the same light falls on both balls: the black one takes it all in and sends out the most, the mirror returns it and sends out almost nothing
+    var R = 0.62, it = [{ m: 'ball', M: S.mat([1.12, 0, 0], null, [R, R, R]), c: '#0c0d11', r: 0.8 }, { m: 'ball', M: S.mat([-1.12, 0, 0], null, [R, R, R]), c: '#eef2f7', metal: 1, r: 0.05 }], cam = L.scene(ctx, w, h - 12, it, { yaw: 90, pitch: 6, dist: 6.1, at: [0, 0, -0.12], stars: 0, amb: 0.4 });
+    [1, -1].forEach(function (s) {
+      var c = cam.at([1.12 * s, 0, 0]), r = cam.px([1.12 * s, 0, 0], R), k; [-0.42, 0.42].forEach(function (d) {
+        var x = c[0] + d * r, y = c[1] - Math.sqrt(1 - d * d) * r, a = 2 * Math.asin(d), u = (t * 0.6) % 1; K.arrow(ctx, x, y - 44 + 5 * u, x, y - 1, SUN, 2.8); if (s < 0) K.arrow(ctx, x, y - 1, x + 34 * Math.sin(a), y - 34 * Math.cos(a), SUN, 2.8);
+      });
+      for (k = 0; k < 7; k++) { if (s < 0 && k !== 3) continue; var b = (4 + 28.7 * k) * D; H.ray(ctx, c[0] + (r + 5) * Math.cos(b), c[1] + (r + 5) * Math.sin(b), c[0] + (r + 25) * Math.cos(b), c[1] + (r + 25) * Math.sin(b), C.b, s < 0 ? 1 : 2.4, t * 1.3 + k * 0.3, { amp: 3, len: 10 }); }
+      T(ctx, s > 0 ? 'שחור' : 'מראה', c[0], 9, C.text);
+    });
+    foot(ctx, w, h, 'השחור קולט הכול, ופולט הכי הרבה', C.text);
+  }));
+  Campus.gloss('g-kelvin', pic(0.72, function (ctx, w, h, t, C) {                   // two scales on one thermometer: kelvin begins where nothing can be colder, and there the particles hardly move
+    var u = (t + 0.3) % 10, seg = [[0, -273], [1.6, -273], [3, 0], [4.4, 0], [5.8, 100], [7.4, 100], [10, -273]], i = 1, T0, x = w * 0.58, y0 = 34, y1 = h - 48, Y = function (v) { return y1 - (y1 - y0) * (v + 273) / 373; }, it = [], P = [], k;
+    while (u > seg[i][0]) i++; T0 = seg[i - 1][1] + (seg[i][1] - seg[i - 1][1]) * L.ease((u - seg[i - 1][0]) / (seg[i][0] - seg[i - 1][0]));
+    var A = 0.012 + 0.12 * Math.sqrt((T0 + 273) / 373), col = H.col(T0); for (k = 0; k < 9; k++) { var f = 8 + 4 * L.rnd(k, 1), g = 6 * L.rnd(k, 2); P.push([(k % 3 - 1) * 0.62 + A * Math.sin(t * f + g), A * Math.cos(t * f + g), (Math.floor(k / 3) - 1) * 0.62 + A * Math.cos(t * f * 1.2 + g)]); }
+    P.forEach(function (p, k) { it.push({ m: 'ball', M: S.mat(p, null, [0.21, 0.21, 0.21]), c: col, e: col, ek: 0.22, r: 0.45 }); if (k % 3 < 2) it.push(bar(p, P[k + 1], 0.04, { c: '#8f98a6', metal: 0.7, r: 0.35 })); if (k < 6) it.push(bar(p, P[k + 3], 0.04, { c: '#8f98a6', metal: 0.7, r: 0.35 })); });
+    L.scene(ctx, 78, h - 40, it, { x: 0, y: 14, yaw: 66, pitch: 14, dist: 5.6, stars: 0 });
+    L.round(ctx, x - 8, y0 - 12, 16, y1 - y0 + 20, 8, C.muted.slice(0, 7) + '2e', C.muted, 1.2); L.round(ctx, x - 4.5, Y(T0) - 3, 9, y1 - Y(T0) + 8, 4, col); K.dot(ctx, x, y1 + 9, 11, col); K.ring(ctx, x, y1 + 9, 11, C.muted, 1.2);
+    [[100, '373'], [0, '273'], [-273, '0']].forEach(function (m) { var y = Y(m[0]), on = Math.abs(T0 - m[0]) < 4; K.line(ctx, x - 16, y, x - 10, y, C.muted, 1.5); K.line(ctx, x + 10, y, x + 16, y, C.muted, 1.5); K.text(ctx, H.deg(m[0]), x - 20, y, on ? C.text : C.muted, K.NUMS, 'right'); K.text(ctx, m[1], x + 20, y, on ? C.you : C.muted, on ? K.LABEL : K.NUMS, 'left'); });
+    T(ctx, 'מעלות', x - 34, 11, C.muted); T(ctx, 'קלווין', x + 36, 11, C.you); foot(ctx, w, h, 'אפס קלווין: אין קר מזה', C.text);
+  }));
+  Campus.gloss('g-wien', pic(0.66, function (ctx, w, h, t, C) {                     // three bodies that glow: the hotter one, the shorter its wave
+    var q = { x: 0, y: 0, w: w, h: h - 25 }; space(ctx, q, function () {
+      [[1000, '1,000°'], [3000, '3,000°'], [5500, '5,500°']].forEach(function (b, i) {
+        var y = q.h * (i + 0.5) / 3, x = w - 28, c = glows(b[0] + 273), r = 14, len = 10 * 5773 / (b[0] + 273), g = ctx.createRadialGradient(x, y, r * 0.6, x, y, r * 2.1), p = [], s; g.addColorStop(0, c + 'cc'); g.addColorStop(0.45, c + '44'); g.addColorStop(1, c + '00'); ctx.fillStyle = g; ctx.fillRect(x - 32, y - 32, 64, 64); g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, mix(c, '#ffffff', 0.3 + 0.2 * i)); g.addColorStop(1, c); K.dot(ctx, x, y, r, g);
+        for (s = 0; s <= 108; s += 1.5) p.push([w - 104 - s, y + 9 * Math.min(1, s / 8, (108 - s) / 8) * Math.sin(2 * Math.PI * (s / len - t * 0.9))]); L.curve(ctx, p, c, 2.4); word(ctx, w, '\u2066' + b[1] + '\u2069', w - 74, y, '#f2f5ff', K.NUMS);
+      });
+    });
+    foot(ctx, w, h, 'חם יותר: הגל קצר יותר', C.text);
+  }));
+  Campus.gloss('g-stefan', pic(0.7, function (ctx, w, h, t, C) {                    // twice as hot in kelvin: sixteen times as much radiation
+    var a = [w - 48, h * 0.42], b = [72, h * 0.42], r = 21, it = [[a, 27, 1, '300 קלווין'], [b, 327, 16, '600 קלווין']]; it.forEach(function (q) {
+      var c = q[2] > 1 ? '#ec4a3a' : H.col(q[1]), x = q[0][0], y = q[0][1]; L.scene(ctx, 2 * r + 4, 2 * r + 4, [{ m: 'ball', M: S.mat(O, null, [1, 1, 1]), c: c, e: c, ek: q[2] > 1 ? 0.4 : 0.2, r: 0.5 }], { x: x - r - 2, y: y - r - 2, dist: 12, fov: 2 * Math.atan(1.09 / 12) / D, stars: 0 });
+      rays(ctx, x, y, r + 5, r + 29, q[2], q[2] > 1 ? C.b : C.c, 2.2, t, q[2] > 1 ? 0.2 : -Math.PI / 2, { amp: 2.6, len: 9 }); T(ctx, q[3], x, h - 36, q[2] > 1 ? C.b : C.c);
+    });
+    foot(ctx, w, h, 'פי 2 בטמפרטורה, פי 16 בחום', C.text);
+  }));
+  Campus.gloss('g-settle', pic(0.68, function (ctx, w, h, t, C, api) {              // a black ball in sunlight warms up until as much leaves it as comes in
+    var q = { x: 0, y: 0, w: w, h: h - 25 }, s = lap(t + 5.4, 8), T0 = 5.4 - 128 * Math.exp(-s.u / 1.15), out = Math.pow((T0 + 273.15) / 278.5, 4), c = H.col(T0), x = w * 0.62, y = q.h * 0.52, r = 21, k; space(ctx, q, function () {
+      L.sun(ctx, 2, y, 30, C, 2.2); for (k = -1; k <= 1; k++) { K.line(ctx, 40, y + 11 * k, x - r - 10, y + 11 * k, SUN + '66', 1.5); K.arrow(ctx, x - r - 34 + 6 * ((t * 0.7) % 1), y + 11 * k, x - r - 4 - (k ? -3 : 0), y + 11 * k, SUN, 2.8); }
+      L.scene(ctx, 2 * r + 4, 2 * r + 4, [{ m: 'ball', M: S.mat(O, null, [1, 1, 1]), c: mix('#14161c', c, 0.55), e: c, ek: 0.25, r: 0.7 }], { x: x - r - 2, y: y - r - 2, yaw: 90, pitch: 0, dist: 12, fov: 2 * Math.atan(1.09 / 12) / D, stars: 0, sun: [-0.9, 0.42, -0.1], amb: 0.3 });
+      for (k = 0; k < 8; k++) { var a = (-126 + 36 * k) * D; H.ray(ctx, x + (r + 4) * Math.cos(a), y + (r + 4) * Math.sin(a), x + (r + 10 + 18 * out) * Math.cos(a), y + (r + 10 + 18 * out) * Math.sin(a), '#ff9a5c', 0.6 + 2 * out, t * 1.3 + k * 0.3, { amp: 3 * out, len: 10 }); }
+      word(ctx, w, H.deg(T0), x, y, '#ffffff', K.LABEL); L.dark(ctx, q, s.veil);
+    });
+    line(ctx, w, h - 11, out < 0.985 ? [['יוצא פחות ממה שנכנס:', C.text], ['מתחמם', C.b]] : [['יוצא כמו שנכנס:', C.text], ['נעצר', C.c]]);
+  }));
+  /* the temperature of a black plate of aluminium along the orbit of our satellite, mm thick, after it repeats itself: one number for each degree of the way */
+  var ORB = {}; function along(mm) {
+    if (ORB[mm]) return ORB[mm]; var cap = mm / 1000 * 2700 * 900, A = 0.92 * H.SUN, T0 = Math.pow((A * 0.655 + 120) / (2 * 0.88 * H.SB), 0.25), out, n, k, j, dt = 98.6 * 60 / 360, sub = Math.ceil(dt / Math.max(0.5, cap / 30));
+    for (n = 0; n < (mm > 20 ? 14 : 5); n++) { out = []; for (k = 0; k < 360; k++) { out.push(T0 - 273.15); for (j = 0; j < sub; j++) T0 += ((H.sunAt(k).lit ? A : 0) + 120 - 2 * 0.88 * H.SB * T0 * T0 * T0 * T0) * dt / sub / cap; } } return (ORB[mm] = out);
+  }
+  Campus.gloss('g-capacity', pic(0.76, function (ctx, w, h, t, C) {                 // the same sunlight and the same shadow: a thin plate swings from frost to heat, a thick one hardly changes
+    var x0 = 8, x1 = w - 66, now = 96 + t * 42, H0 = (h - 34) / 2, k, X = function (p) { return x1 - (now - p) * (x1 - x0) / 560; }, p, lit = H.sunAt(now % 360).lit;
+    for (p = Math.floor((now - 560) / 360) - 1; p <= Math.floor(now / 360) + 1; p++) { var a = Math.max(x0, X(p * 360 + 118)), b = Math.min(x1, X(p * 360 + 242)); if (b > a) { ctx.fillStyle = C.e.slice(0, 7) + '33'; ctx.fillRect(a, 4, b - a, h - 34); if (b - a > 30) T(ctx, 'צל', (a + b) / 2, 11, C.e); } }
+    [[1, 0.06, 'דק'], [50, 0.62, 'עבה']].forEach(function (g, i) {
+      var tab = along(g[0]), y = 4 + H0 * i, Y = function (v) { return y + H0 - 6 - (H0 - 18) * (v + 90) / 170; }, l, v, c = H.col(tab[Math.floor(now % 360)]); for (k = 0; k <= 140; k++) { p = now - 560 * (1 - k / 140); v = tab[Math.floor(((p % 360) + 360) % 360)]; if (k) K.line(ctx, X(p - 4) - 0.4, Y(l), X(p) + 0.4, Y(v), H.col(v), 3); l = v; }
+      L.scene(ctx, 60, H0 - 18, [box([0, 0, 0], [1.7, 1.7, g[1]], { c: c, e: c, ek: 0.2, metal: 0.4, r: 0.45 })], { x: w - 62, y: y + 2, yaw: 32, pitch: 24, dist: 4.4, stars: 0, sun: lit ? [0.35, 0.55, -0.75] : [0, 0.1, 1], amb: lit ? 0.3 : 0.42 }); T(ctx, g[2] + ' ' + H.deg(l), w - 32, y + H0 - 9, C.text);
+    });
+    foot(ctx, w, h, 'הרבה חומר: הטמפרטורה כמעט לא זזה', C.text);
+  }));
 
-  /* ---- topic 4 ---- */
-  function surface(ctx, w, h, c) { L.rect(ctx, w * 0.06, h * 0.62, w * 0.88, h * 0.12, c); }
-  Campus.gloss('g-alpha', G(0.62, function (ctx, w, h, t, C) { surface(ctx, w, h, '#c9d3e2'); for (var i = 0; i < 5; i++) { var x = w * (0.12 + 0.13 * i), on = i === 2; K.arrow(ctx, x, h * 0.08, x + w * 0.11, h * 0.58, C.you, 2.6); if (!on) K.arrow(ctx, x + w * 0.12, h * 0.57, x + w * 0.23, h * 0.14, 'rgba(255,235,170,0.55)', 2); else { K.dot(ctx, x + w * 0.11, h * 0.68, 5 + 2 * Math.sin(t * 4), '#ff7a4a'); } } foot(ctx, w, h, 'קולט אחד מכל חמישה', '#ff9c66'); }));
-  Campus.gloss('g-epsilon', G(0.62, function (ctx, w, h, t, C) { [['צבע', 0.27, '#e9eef6', 0.9], ['מתכת', 0.73, '#aab4c4', 0.08]].forEach(function (b) { L.rect(ctx, w * (b[1] - 0.2), h * 0.62, w * 0.4, h * 0.1, b[2]); var n = b[3] > 0.5 ? 5 : 1, i; for (i = 0; i < n; i++) H.ray(ctx, w * (b[1] - 0.15 + 0.075 * i + (n === 1 ? 0.15 : 0)), h * 0.59, w * (b[1] - 0.15 + 0.075 * i + (n === 1 ? 0.15 : 0)), h * 0.18, '#ff9447', n === 1 ? 1.2 : 2.4, t * 1.4); T(ctx, b[0], w * b[1], h * 0.1, C.text); }); foot(ctx, w, h, 'אותה טמפרטורה, קרינה אחרת', C.muted); }));
-  Campus.gloss('g-osr', G(0.64, function (ctx, w, h, t, C) { L.rect(ctx, w * 0.08, h * 0.44, w * 0.84, h * 0.16, 'rgba(150,200,255,0.35)', 'rgba(200,225,255,0.7)'); L.rect(ctx, w * 0.08, h * 0.6, w * 0.84, h * 0.05, '#e9eef6'); L.rect(ctx, w * 0.08, h * 0.65, w * 0.84, h * 0.1, '#5b6473'); T(ctx, 'זכוכית', w * 0.8, h * 0.52, '#dcecff'); K.arrow(ctx, w * 0.14, h * 0.06, w * 0.29, h * 0.59, C.you, 2.6); K.arrow(ctx, w * 0.3, h * 0.59, w * 0.45, h * 0.08, '#fff0b8', 2.6); H.ray(ctx, w * 0.56, h * 0.42, w * 0.56, h * 0.08, '#ff9447', 2.4, t * 1.4); H.ray(ctx, w * 0.67, h * 0.42, w * 0.67, h * 0.08, '#ff9447', 2.4, t * 1.4 + 0.4); foot(ctx, w, h, 'הכסף מחזיר אור, הזכוכית פולטת חום', C.text); }));
-  Campus.gloss('g-selective', G(0.62, function (ctx, w, h, t, C) { var y0 = h * 0.12, y1 = h * 0.68, bump = function (c, k) { return function (x) { return y1 - (y1 - y0) * 0.8 * Math.exp(-Math.pow((x - c) / k, 2)); }; }; curve(ctx, w, h, bump(0.24, 0.12), C.you, 2.4); curve(ctx, w, h, bump(0.76, 0.14), '#ff7a4a', 2.4); curve(ctx, w, h, function (x) { return y1 - (y1 - y0) * (x < 0.46 ? 0.12 : x > 0.56 ? 0.92 : 0.12 + 8 * (x - 0.46)); }, '#fff', 3); K.line(ctx, 14, y1, w - 14, y1, C.muted, 1); T(ctx, 'אור שמש', w * 0.26, h * 0.76, C.you); T(ctx, 'חום', w * 0.75, h * 0.76, '#ff7a4a'); foot(ctx, w, h, 'מבריק לאחד, שחור לשני', '#fff'); }));
-  Campus.gloss('g-aging', G(0.6, function (ctx, w, h, t, C) { var u = L.wave(t, 8), c = 'rgb(' + [246 - 74 * u, 247 - 110 * u, 250 - 167 * u].map(Math.round).join(',') + ')', i; L.round(ctx, w * 0.24, h * 0.16, w * 0.52, h * 0.5, 6, c, 'rgba(255,255,255,0.5)', 1); for (i = 0; i < 3; i++) K.arrow(ctx, w * (0.04 + 0.05 * i), h * (0.1 + 0.16 * i), w * (0.18 + 0.03 * i), h * (0.28 + 0.12 * i), C.you, 2.2); T(ctx, K.fmt(u * 7, 0) + ' שנים', w / 2, h * 0.41, u > 0.5 ? '#fff' : '#223', K.LABEL); foot(ctx, w, h, 'משחים, וקולט יותר שמש', C.text); }));
-  Campus.gloss('g-bbq', G(0.6, function (ctx, w, h, t, C) { var x = w * 0.58, y = h * 0.42, r = h * 0.26, i; for (i = 0; i < 24; i++) { var a = 2 * Math.PI * i / 24 + t * 0.9, s = Math.max(0, -Math.cos(a - 0.35)); ctx.beginPath(); ctx.arc(x, y, r, a, a + 0.28); ctx.lineWidth = r * 0.34; ctx.strokeStyle = H.col(4 + 34 * s); ctx.stroke(); } for (i = -1; i <= 1; i++) K.arrow(ctx, w * 0.05, y + i * r * 0.6, x - r * 1.3, y + i * r * 0.6, C.you, 2.6); L.turnArrow(ctx, x, y, r * 1.34, -60, 60, C.c, 2.4); foot(ctx, w, h, 'כל צד מקבל את תורו בשמש', C.text); }));
+  /* ---- topic 4: the coat ---- */
+  Campus.gloss('g-alpha', pic(0.62, function (ctx, w, h, t, C) {                    // of five rays that fall on white paint four go back, and one stays and warms it
+    var it = [box([0, 0, 0.06], [3.5, 1.5, 0.12], { c: '#eef0f2', r: 0.7, metal: 0 })], cam = L.scene(ctx, w, h - 8, it, { yaw: 90, pitch: 16, dist: 5.4, at: [0, 0, -0.62], stars: 0, amb: 0.5 }), k, u = (t * 0.6) % 1;
+    for (k = 0; k < 5; k++) { var x = (k - 2) * 0.62, a = cam.at([x - 0.42, 0, -1.7]), b = cam.at([x, 0, -0.02]), c = cam.at([x + 0.42, 0, -1.7]), v = 0.1 * u; if (k === 3) { var g = ctx.createRadialGradient(b[0], b[1], 1, b[0], b[1], 17); g.addColorStop(0, '#ff6a2acc'); g.addColorStop(1, '#ff6a2a00'); ctx.save(); ctx.translate(0, b[1] * 0.68); ctx.scale(1, 0.32); ctx.fillStyle = g; ctx.fillRect(b[0] - 18, b[1] - 18, 36, 36); ctx.restore(); }
+      K.arrow(ctx, a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v, b[0], b[1], k === 3 ? '#ff6a2a' : SUN, 2.8); if (k !== 3) K.arrow(ctx, b[0], b[1], b[0] + (c[0] - b[0]) * (0.86 + v), b[1] + (c[1] - b[1]) * (0.86 + v), SUN, 2); }
+    foot(ctx, w, h, 'מכל 5 קרניים, הלבן קולט אחת', C.text);
+  }));
+  Campus.gloss('g-epsilon', pic(0.7, function (ctx, w, h, t, C) {                   // the paint and the bare metal have the same temperature, and the paint sends out eighteen times as much heat
+    var c = H.col(40), it = [box([0.98, 0, 0], [1.55, 1.3, 0.12], { c: mix('#f2f3f5', c, 0.3), r: 0.75, metal: 0, e: c, ek: 0.1 }), box([-0.98, 0, 0], [1.55, 1.3, 0.12], { c: mix('#e4e9f0', c, 0.12), metal: 0.75, r: 0.2 })], cam = L.scene(ctx, w, h - 26, it, { yaw: 90, pitch: 20, dist: 5.6, at: [0, 0, -0.5], stars: 0, amb: 0.42 }), k;
+    for (k = 0; k < 6; k++) { var x = 0.33 + 0.26 * k; H.ray3(ctx, cam, [x, 0, -0.1], [x, 0, -1.3], C.b, 2.4, t * 1.3 + k * 0.37, { amp: 3, len: 11 }); } H.ray3(ctx, cam, [-0.98, 0, -0.1], [-0.98, 0, -0.95], C.b, 1, t * 1.3, { amp: 2, len: 10 });
+    [[0.98, 'צבע לבן, 40°'], [-0.98, 'מתכת, 40°']].forEach(function (q) { var p = cam.at([q[0], 0.65, 0.06]); T(ctx, q[1], p[0], p[1] + 14, C.muted); });
+    foot(ctx, w, h, 'אותה טמפרטורה, והצבע פולט פי 18', C.text);
+  }));
+  Campus.gloss('g-osr', pic(0.68, function (ctx, w, h, t, C) {                      // glass over silver: the sunlight goes through the glass and comes back from the silver, and the glass sends out the heat
+    var it = [box([0, 0, 0.44], [3.3, 1.5, 0.34], { c: '#8f9aab', r: 0.6, metal: 0.4 }), box([0, 0, 0.235], [3.1, 1.36, 0.07], { c: '#f3f6fa', metal: 1, r: 0.08 }), box([0, 0, -0.02], [3.1, 1.36, 0.44], { c: '#9fd2ee', a: 0.32, r: 0.05 })], cam = L.scene(ctx, w, h - 20, it, { yaw: 90, pitch: 11, dist: 5.7, at: [0.42, 0, -0.42], stars: 0, amb: 0.46 }), k, y = 0.7;
+    var a = cam.at([-1.75, y, -1.75]), b = cam.at([-0.92, y, 0.2]), c = cam.at([-0.1, y, -1.75]); K.arrow(ctx, a[0], a[1], b[0], b[1], SUN, 3.4); K.arrow(ctx, b[0], b[1], c[0], c[1], SUN, 3.4);
+    for (k = 0; k < 4; k++) { var x = 0.35 + 0.36 * k; H.ray3(ctx, cam, [x, y, -0.26], [x, y, -1.35], C.b, 2.4, t * 1.3 + k * 0.4, { amp: 3, len: 11 }); }
+    a = cam.at([1.68, y, 0.22]); [['זכוכית', -15], ['כסף', 0], ['הדופן', 15]].forEach(function (n) { T(ctx, n[0], a[0] + 9, a[1] + n[1], n[1] === 15 ? C.muted : C.text, null, 'left'); }); foot(ctx, w, h, 'מחזירים את השמש ופולטים חום', C.text);
+  }));
+  Campus.gloss('g-selective', pic(0.76, function (ctx, w, h, t, C) {                // the water heater on the roof: its dark collector takes in almost all the sunlight and sends out little heat
+    var q = S.turn(Y, 38), n = S.apply(q, [0, 0, -1]), u = S.apply(q, X), at = function (a, b, c) { return S.add(S.add([0, b, 0.05], S.scale(u, a)), S.scale(n, c)); }, put = function (a, b, c, s, o) { return box(at(a, b, c), s, Object.assign({ q: q }, o)); }, it = [], k, steel = { c: '#aab3bf', metal: 0.7, r: 0.4 };
+    it.push(box([0, 0, 1.02], [3.3, 2.8, 0.16], { c: '#d9d5cb', r: 0.9, metal: 0 }), put(0, 0, 0, [2, 1.7, 0.12], { c: '#c3cbd5', metal: 0.8, r: 0.35 }), put(0, 0, 0.065, [1.86, 1.56, 0.02], { c: '#0d1524', r: 0.28, metal: 0.35 })); for (k = -3; k <= 3; k++) it.push(put(0, k * 0.21, 0.08, [1.84, 0.02, 0.012], { c: '#25324a', metal: 0.6, r: 0.35 }));
+    var z = at(1.2, 0, 0.12); it.push({ m: 'rod', M: S.mat(z, S.turn(X, 90), [0.33, 0.33, 1.75]), c: '#f4f5f7', r: 0.4 }); [-1, 1].forEach(function (s) { it.push({ m: 'ball', M: S.mat(S.add(z, [0, s * 0.87, 0]), null, [0.32, 0.1, 0.32]), c: '#e3e6ea', r: 0.4 }); var p = S.add(z, [0, s * 0.62, 0.1]); it.push(bar(p, [p[0] + 0.12, p[1], 0.94], 0.035, steel), bar(at(-0.9, s * 0.62, -0.05), [at(-0.9, 0, 0)[0], s * 0.62, 0.94], 0.035, steel)); });
+    var cam = L.scene(ctx, w, h - 24, it, { yaw: 142, pitch: 16, dist: 6.8, at: [0, 0, 0.15], stars: 0, sun: [-0.6, 0.3, -0.75], amb: 0.42 }), s = (t * 0.6) % 1;
+    for (k = 0; k < 5; k++) { var a = at(-0.6 + 0.3 * k, -0.62 + 0.31 * k, 1.75 - 0.2 * s), b = at(-0.6 + 0.3 * k, -0.62 + 0.31 * k, 0.14); S.arrow(ctx, cam, a, b, SUN, 3); } H.ray3(ctx, cam, at(-0.62, 0.62, 0.14), at(-0.62, 0.62, 1), C.b, 1.2, t * 1.3, { amp: 2.4, len: 10 });
+    foot(ctx, w, h, 'קולט הרבה שמש, פולט מעט חום', C.text);
+  }));
+  /* a stream of light from a to b, k wide: what comes in and what goes back are compared by their width */
+  function beam(ctx, a, b, k, col) { var l = Math.hypot(b[0] - a[0], b[1] - a[1]), x = (b[0] - a[0]) / l, y = (b[1] - a[1]) / l, n = Math.min(13, 5 + k * 0.4), m = [b[0] - x * n, b[1] - y * n]; ctx.fillStyle = col; ctx.beginPath(); [[a, k / 2], [m, k / 2], [m, k / 2 + 4], [b, 0], [m, -k / 2 - 4], [m, -k / 2], [a, -k / 2]].forEach(function (q, i) { var X = q[0][0] - y * q[1], Y0 = q[0][1] + x * q[1]; if (i) ctx.lineTo(X, Y0); else ctx.moveTo(X, Y0); }); ctx.closePath(); ctx.fill(); }
+  Campus.gloss('g-aging', pic(0.68, function (ctx, w, h, t, C) {                    // the same white paint new and after seven years in space: it has turned brown, and less of the sunlight goes back
+    var it = [box([0.98, 0, 0], [1.6, 1.3, 0.12], { c: '#f4f5f6', r: 0.7, metal: 0 }), box([-0.98, 0, 0], [1.6, 1.3, 0.12], { c: '#a87f4e', r: 0.75, metal: 0 })], cam = L.scene(ctx, w, h - 40, it, { yaw: 90, pitch: 24, dist: 5.2, at: [0, 0, -0.44], stars: 0, amb: 0.5 }), u = L.wave(t, 2.4) * 3;
+    [[0.98, 0.8, 'חדש', 'קולט חמישית', C.c], [-0.98, 0.53, 'אחרי 7 שנים', 'קולט כמעט חצי', C.b]].forEach(function (g) {
+      var a = cam.at([g[0] - 0.56, 0, -1.4]), b = cam.at([g[0] - 0.05, 0, -0.07]), c = cam.at([g[0] + 0.56, 0, -1.4]), e = cam.at([g[0] + 0.08, 0, -0.07]), p = cam.at([g[0], 0.65, 0.06]); beam(ctx, [a[0], a[1] + u], [b[0] - 3, b[1]], 17, '#f5a623d0'); beam(ctx, [e[0] + 3, e[1]], [c[0], c[1] + 3 - u], 17 * g[1], '#f5a623d0');
+      T(ctx, g[2], p[0], h - 33, C.text); T(ctx, g[3], p[0], h - 13, g[4]);
+    });
+  }));
+  Campus.gloss('g-bbq', pic(0.7, function (ctx, w, h, t, C) {                       // a craft that rolls slowly keeps one temperature all around; when it stops, one side roasts and the other one freezes
+    var s = (t + 0.6) % 11, still = s < 4.6 ? 0 : s < 6.4 ? L.ease((s - 4.6) / 1.8) : s < 9.6 ? 1 : 1 - L.ease((s - 9.6) / 1.4), way = s < 4.6 ? s : s < 5.6 ? 4.6 + (s - 4.6) - 0.5 * (s - 4.6) * (s - 4.6) : 5.1 + (s < 9.6 ? 0 : 0.36 * (s - 9.6) * (s - 9.6)), ang = way * 34, N = 24, it = [], i;
+    for (i = 0; i < N; i++) { var a = (i + 0.5) * 360 / N + ang, n = [0, Math.cos(a * D), Math.sin(a * D)], T0 = 16 + 10 * Math.cos((a - 40) * D) * (1 - still) + still * (n[1] > 0 ? 78 * Math.pow(n[1], 0.6) - 14 : -14 - 88 * Math.pow(-n[1], 0.5)), c = H.col(T0); it.push(box(S.scale(n, 0.98), [2.6, 0.04, 0.262], { q: S.mul(S.turn(X, a), X.concat(0)), c: c, e: c, ek: 0.3, r: 0.7, metal: 0.1 })); if (i % 6 === 0) it.push(box(S.scale(n, 1.01), [1.5, 0.02, 0.07], { q: S.mul(S.turn(X, a), X.concat(0)), c: '#2a3140', r: 0.6 })); }
+    it.push({ m: 'cone', M: S.mat([1.95, 0, 0], S.turn(Y, -90), [0.98, 0.98, 1.2]), c: '#aeb6c2', metal: 0.6, r: 0.35 }, { m: 'bell', M: S.mat([-1.75, 0, 0], S.turn(Y, -90), [0.62, 0.62, 0.9]), c: '#8d7f74', metal: 0.8, r: 0.35 }, { m: 'rod', M: S.mat([-1.32, 0, 0], S.turn(Y, 90), [0.96, 0.96, 0.05]), c: '#39414d', r: 0.6 });
+    var cam = L.scene(ctx, w, h - 16, it, { yaw: 22, pitch: 36, dist: 8.8, at: [0, 0.7, 0], stars: 0, sun: Y, amb: 0.6 }), p = cam.at([0, 3.3, 0]); for (i = -1; i <= 1; i++) S.arrow(ctx, cam, [i * 0.8, 2.75, 0], [i * 0.8, 1.25, 0], SUN, 3); L.sun(ctx, p[0], p[1], 13, C, 2);
+    if (still < 0.5) L.ring3(ctx, cam, [1.4, 0, 0], X, 1.32, 200, 330, C.c, 3, 1); foot(ctx, w, h, still < 0.5 ? 'כל צד מקבל את תורו בשמש' : 'עומדת: צד אחד חם, השני קופא', still < 0.5 ? C.c : C.d);
+  }));
 
-  /* ---- topic 5 ---- */
-  Campus.gloss('g-balance', G(0.64, function (ctx, w, h, t, C) { var v = 0.5 + 0.22 * Math.sin(t * 0.9), x = w * 0.36, W = w * 0.28, y = h * 0.1, H1 = h * 0.62; L.rect(ctx, x, y, W, H1, 'rgba(255,255,255,0.08)', 'rgba(255,255,255,0.4)'); L.rect(ctx, x + 1, y + H1 * (1 - v), W - 2, H1 * v, H.col(-20 + 80 * v)); H.ray(ctx, w * 0.95, y + 14, x + W + 5, y + 14, C.you, 3, t * 1.4); H.ray(ctx, x + W + 5, y + H1 - 10, w * 0.95, y + H1 - 10, '#ff9447', 1 + 4 * v * v, t * 1.4); T(ctx, 'נכנס', w * 0.82, y + 32, C.you); T(ctx, 'יוצא', w * 0.82, y + H1 - 28, '#ff9447'); T(ctx, H.deg(-20 + 80 * v), x - 8, y + H1 * (1 - v), H.col(-20 + 80 * v), K.LABEL, 'right'); foot(ctx, w, h, 'המפלס הוא הטמפרטורה', C.text); }));
-  function day(T0, sun, word, col) { return G(0.64, function (ctx, w, h, t, C) { var cam = L.scene(ctx, w, h, S.sat({ open: 1, wing: 0, heat: warm(T0) }).concat([{ m: 'box', M: S.mat([0, -0.515, 0], null, [0.8, 0.02, 0.75]), c: H.col(T0), e: H.col(T0), ek: 0.4, r: 0.6 }]), { dist: 6.6, yaw: -50 + 8 * Math.sin(t * 0.5), pitch: 14, at: [0, 0, 0.35], amb: sun ? 0.34 : 0.2 }); if (sun) for (var i = 0; i < 3; i++) K.arrow(ctx, w * (0.62 + 0.1 * i), h * 0.04, w * (0.55 + 0.1 * i), h * 0.2, C.you, 2.6); for (var k = 0; k < (sun ? 6 : 2); k++) { var z = (L.rnd(k, 5) - 0.5) * 0.6; H.ray3(ctx, cam, [0.1, -0.54, z], [0.15, -1.3, z * 1.2], H.css(T0, 0.95), 2, t * 1.4 + k * 0.2); } foot(ctx, w, h, word, col); }); }
-  Campus.gloss('g-hot', day(34, true, 'עובדים בכל הכוח', '#ffb35a')); Campus.gloss('g-cold', day(-12, false, 'כמעט הכול כבוי', '#7fb4ff'));
-  Campus.gloss('g-range', G(0.5, function (ctx, w, h, t, C) { var x0 = w * 0.08, W = w * 0.84, y = h * 0.44, X = function (v) { return x0 + W * (v + 40) / 120; }, v = 20 + 38 * Math.sin(t * 0.8), ok = v >= 10 && v <= 30; H.ruler(ctx, x0, y, W, -40, 80, [], C); L.rect(ctx, X(10), y - 5, X(30) - X(10), 18, null, C.c); K.dot(ctx, X(v), y + 4, 8, '#fff'); T(ctx, H.deg(v), X(v), y - 20, ok ? C.c : '#ff9c66', K.LABEL); foot(ctx, w, h, ok ? 'בתוך התחום' : 'מחוץ לתחום', ok ? C.c : '#ff9c66'); }));
-  Campus.gloss('g-heater', G(0.6, function (ctx, w, h, t, C) { var on = (t % 5) < 2.8, c = on ? '#ff7a3a' : '#6b5a50', i, x0 = w * 0.2, W = w * 0.6; L.round(ctx, x0 - 10, h * 0.12, W + 20, h * 0.58, 8, on ? 'rgba(255,122,58,0.16)' : 'rgba(255,255,255,0.05)', 'rgba(230,180,90,0.7)', 1.5); ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; if (on) { ctx.shadowColor = '#ff7a3a'; ctx.shadowBlur = 12; } ctx.beginPath(); for (i = 0; i <= 8; i++) { var x = x0 + W * i / 8; ctx.lineTo(x, i % 2 ? h * 0.2 : h * 0.62); if (i < 8) ctx.lineTo(x + W / 8, i % 2 ? h * 0.2 : h * 0.62); } ctx.stroke(); ctx.restore(); foot(ctx, w, h, on ? 'דולק' : 'כבוי', on ? '#ff9c66' : C.muted); }));
-  Campus.gloss('g-thermostat', G(0.6, function (ctx, w, h, t, C) { var yh = h * 0.2, yl = h * 0.54, n = 3, X = function (u) { return 14 + (w - 28) * u; }, p = [], i, u = (t * 0.16) % 1; K.line(ctx, 14, yh, w - 14, yh, '#ff9447', 1.4, [5, 4]); K.line(ctx, 14, yl, w - 14, yl, C.a, 1.4, [5, 4]); T(ctx, 'כבה', w - 16, yh - 10, '#ff9447', null, 'right'); T(ctx, 'הדלק', w - 16, yl + 12, C.a, null, 'right'); var f = function (v) { var q = (v * n) % 1; return q < 0.4 ? yl - (yl - yh) * q / 0.4 : yh + (yl - yh) * (q - 0.4) / 0.6; }; for (i = 0; i <= 120; i++) p.push([X(i / 120), f(i / 120)]); L.curve(ctx, p, '#fff', 2.6); K.dot(ctx, X(u), f(u), 6, (u * n) % 1 < 0.4 ? '#ff7a3a' : C.a); foot(ctx, w, h, 'שני ספים, לא אחד', C.text); }));
-  Campus.gloss('g-duty', G(0.5, function (ctx, w, h, t, C) { var x0 = w * 0.06, W = w * 0.88, y = h * 0.28, i, u = (t * 0.18) % 1; for (i = 0; i < 5; i++) { L.rect(ctx, x0 + W * i / 5, y, W / 5 * 0.4, h * 0.26, '#ff7a3a'); L.rect(ctx, x0 + W * (i + 0.4) / 5, y, W / 5 * 0.6 - 1, h * 0.26, 'rgba(255,255,255,0.1)'); } K.line(ctx, x0 + W * u, y - 7, x0 + W * u, y + h * 0.33, '#fff', 2); foot(ctx, w, h, 'דולק 40% מהזמן', '#ff9c66'); }));
+  /* ---- topic 5: the heat balance ---- */
+  Campus.gloss('g-balance', pic(0.7, function (ctx, w, h, t, C) {                   // as many watts leave the satellite as come into it, so its temperature stands
+    var cam = L.scene(ctx, w, h - 34, S.sat({ hide: { wingL: 1, wingR: 1, plume: 1 }, rad: 0.8 }), { yaw: -52, pitch: 16, dist: 4.9, at: [0, 0, 0.08], stars: 0, amb: 0.36, sun: [0.55, -0.5, -0.7] }), o = cam.at(O), r = cam.at([0.05, -0.52, 0]), u = 6 * ((t * 0.6) % 1), k;
+    for (k = -1; k <= 1; k++) K.arrow(ctx, 14 + u, o[1] + 17 * k, 58 + (k ? 0 : 4), o[1] + 17 * k, C.you, 3); for (k = -1; k <= 1; k++) H.ray(ctx, r[0] + 22, r[1] + 17 * k - 2, w - 12, r[1] + 17 * k - 2, C.b, 2.8, t * 1.3 + k * 0.3, { amp: 3.4, len: 12 });
+    T(ctx, 'נכנס', 34, o[1] - 36, C.you); T(ctx, 'יוצא', w - 34, o[1] - 36, C.b); T(ctx, '230 ואט', 34, o[1] + 37, C.you); T(ctx, '230 ואט', w - 34, o[1] + 37, C.b);
+    foot(ctx, w, h, 'כל עוד הם שווים, הטמפרטורה לא זזה', C.text);
+  }));
+  /* the satellite made of glass on the hottest and on the coldest day; on: what works in it */
+  function day(ctx, w, h, on, sun) {
+    var q = { x: 0, y: 0, w: w, h: h - 25 }, all = ['camera', 'tx', 'computer', 'gyro', 'battery', 'w1', 'w2', 'w3', 'w4', 'tube']; space(ctx, q, function () {
+      if (sun) { var a = ctx.createLinearGradient(0, 0, w * 0.8, q.h * 0.8); a.addColorStop(0, 'rgba(255,170,60,0.42)'); a.addColorStop(1, 'rgba(255,120,40,0)'); ctx.fillStyle = a; ctx.fillRect(0, 0, w, q.h); } else { var b = ctx.createLinearGradient(0, q.h, 0, 0); b.addColorStop(0, 'rgba(70,120,230,0.34)'); b.addColorStop(1, 'rgba(60,100,220,0.05)'); ctx.fillStyle = b; ctx.fillRect(0, 0, w, q.h); }
+      L.scene(ctx, q.w, q.h, S.sat({ wing: sun ? -30 : 0, open: 1, dim: sun ? 0.5 : 0.25, hide: { plume: 1 }, heat: function (id) { return all.indexOf(id) < 0 ? null : on.indexOf(id) < 0 ? '#33456b' : '#ff7a1e'; } }), { yaw: 40, pitch: 22, dist: 6, at: [0, 0, 0.05], stars: 0, sun: sun ? [0.2, -0.75, -0.62] : [0, 0.3, -1], amb: sun ? 0.42 : 0.16 }); if (sun) sun(q);
+    });
+  }
+  Campus.gloss('g-hot', pic(0.68, function (ctx, w, h, t, C) {                      // everything that can warm the satellite happens together
+    day(ctx, w, h, ['camera', 'tx', 'computer', 'gyro', 'battery', 'w1', 'w2', 'w3', 'w4', 'tube'], function () { L.sun(ctx, 26, 24, 24, C, 2.4 + 0.25 * Math.sin(t * 1.4)); for (var k = 0; k < 3; k++) { var a = (12 + 22 * k) * D, r = 34 + 7 * ((t * 0.5) % 1); K.arrow(ctx, 26 + r * Math.cos(a), 24 + r * Math.sin(a), 26 + (r + 23) * Math.cos(a), 24 + (r + 23) * Math.sin(a), SUN, 2.6); } }); foot(ctx, w, h, 'הכול דולק, והשמש קופחת', C.b);
+  }));
+  Campus.gloss('g-cold', pic(0.68, function (ctx, w, h, t, C) {                     // everything that can cool it happens together
+    day(ctx, w, h, ['computer'], null); foot(ctx, w, h, 'כמעט הכול כבוי, והלוויין בצל', C.a);
+  }));
+  Campus.gloss('g-range', pic(0.7, function (ctx, w, h, t, C) {                     // a battery that is too cold can hardly be charged, and one that is too hot ages fast
+    var T0 = 20 + 27 * Math.sin(t * 0.75), c = T0 < 10 ? C.a : T0 > 30 ? C.b : C.c, x0 = 18, W = w - 36, y = h - 58, X = function (v) { return x0 + W * (v + 15) / 70; };
+    L.scene(ctx, w, h - 66, battery(T0), { yaw: 38, pitch: 22, dist: 0.92, stars: 0, amb: 0.4 });
+    H.ruler(ctx, x0, y, W, -15, 55, [10, 30], C); L.round(ctx, X(10), y - 4, X(30) - X(10), 16, 4, null, C.c, 2.2); ctx.fillStyle = C.text; ctx.beginPath(); ctx.moveTo(X(T0), y - 3); ctx.lineTo(X(T0) - 6, y - 13); ctx.lineTo(X(T0) + 6, y - 13); ctx.closePath(); ctx.fill();
+    foot(ctx, w, h, T0 < 10 ? 'קר מדי: קשה לטעון אותה' : T0 > 30 ? 'חם מדי: היא מזדקנת מהר' : 'בתחום המותר: עובדת היטב', c);
+  }));
+  Campus.gloss('g-heater', pic(0.66, function (ctx, w, h, t, C) {                   // a thin wire on the side of the battery: there is current in it, and it warms the battery
+    var u = (t + 2) % 8, on = u < 5, T0 = on ? 2 + 14 * (1 - Math.exp(-u / 1.8)) / 0.938 : 16 - 14 * (1 - Math.exp(-(u - 5) / 1.1)) / 0.935, it = battery(T0), k, p = [], z; for (k = 0; k < 6; k++) { z = -0.075 + 0.03 * k; p.push([0.144, k % 2 ? 0.095 : -0.095, z], [0.144, k % 2 ? -0.095 : 0.095, z]); }
+    it.push(box([0.1405, 0, 0], [0.005, 0.22, 0.18], { c: '#c98a3c', r: 0.5, metal: 0.1 })); for (k = 0; k < p.length - 1; k++) it.push(bar(p[k], p[k + 1], 0.0052, on ? { c: '#ffd9a0', e: '#ff6a1a', ek: 1 } : { c: '#6d4a26', r: 0.6 }));
+    var cam = L.scene(ctx, w, h - 16, it, { yaw: 24, pitch: 18, dist: 0.88, at: [0, 0, 0.006], stars: 0, amb: 0.4 }), a = cam.at([0.144, 0.095, 0.075]), b = [w - 26, h - 46];
+    if (on) for (k = 0; k < 3; k++) { var s = cam.at([0.15, 0, 0]); H.ray(ctx, s[0] - 50, s[1] - 14 + 14 * k, s[0] - 82, s[1] - 14 + 14 * k, C.b, 2.2, t * 1.4 + k * 0.3, { amp: 3, len: 10 }); }
+    L.pill(ctx, H.deg(T0), w - 26, 16, C.text, { font: K.LABEL }); foot(ctx, w, h, on ? 'החוט דולק ומחמם את הסוללה' : 'החוט כבוי, והסוללה מתקררת', on ? C.b : C.a);
+  }));
+  /* the temperature that a thermostat keeps: it rises from 10 to 14 degrees in 3 seconds of the picture and falls back in 3.6 -> [degrees, on] */
+  function kept(t) { var u = ((t % 6.6) + 6.6) % 6.6; return u < 3 ? [10 + 4 * (1 - Math.exp(-u / 2.4)) / 0.7135, true] : [14 - 4 * (1 - Math.exp(-(u - 3) / 3)) / 0.6988, false]; }
+  Campus.gloss('g-thermostat', pic(0.68, function (ctx, w, h, t, C) {               // the heater goes on at 10 degrees and off at 14, by itself
+    var x0 = 8, x1 = w - 74, now = t + 8.6, y0 = 22, y1 = h - 50, Y = function (v) { return y1 - (y1 - y0) * (v - 10) / 4; }, k, a, b, X = function (s) { return x1 - (now - s) * (x1 - x0) / 11; }, k0 = kept(now);
+    [[14, 'ב-14° נכבה', C.a, -11], [10, 'ב-10° נדלק', C.b, 13]].forEach(function (m) { K.line(ctx, x0, Y(m[0]), x1, Y(m[0]), m[2], 1.6, [5, 4]); T(ctx, m[1], (x0 + x1) / 2, Y(m[0]) + m[3], m[2]); });
+    for (k = 1; k <= 150; k++) { a = now - 11 * (1 - (k - 1) / 150); b = now - 11 * (1 - k / 150); var q = kept(b); K.line(ctx, X(a) - 0.3, Y(kept(a)[0]), X(b) + 0.3, Y(q[0]), q[1] ? C.b : C.a, 3); } K.dot(ctx, x1, Y(k0[0]), 5, k0[1] ? C.b : C.a);
+    L.scene(ctx, 72, 76, battery(k0[0] + 2, k0[1]), { x: w - 72, y: h * 0.36 - 38, yaw: 40, pitch: 22, dist: 0.86, stars: 0, amb: 0.4 }); T(ctx, k0[1] ? 'דולק' : 'כבוי', w - 36, h * 0.36 + 44, k0[1] ? C.b : C.a);
+    foot(ctx, w, h, 'המתג עובד לבד, לפי הטמפרטורה', C.text);
+  }));
+  Campus.gloss('g-duty', pic(0.66, function (ctx, w, h, t, C) {                     // of every ten minutes the heater is on for four
+    var x = 66, y = h * 0.42, R = 47, m = (t * 1.1 + 1.6) % 10, on = m < 4, k, A = function (v) { return (v / 10) * TAU - Math.PI / 2; };
+    for (k = 0; k < 10; k++) { ctx.beginPath(); ctx.arc(x, y, R, A(k) + 0.03, A(k + 1) - 0.03); ctx.arc(x, y, R - 15, A(k + 1) - 0.045, A(k) + 0.045, true); ctx.closePath(); ctx.fillStyle = k < 4 ? '#ff7a2c' : C.muted.slice(0, 7) + '44'; ctx.fill(); }
+    K.line(ctx, x, y, x + (R - 6) * Math.cos(A(m)), y + (R - 6) * Math.sin(A(m)), C.text, 3); K.dot(ctx, x, y, 4.5, C.text);
+    L.scene(ctx, 104, 84, battery(on ? 14 : 10, on), { x: w - 110, y: y - 52, yaw: 40, pitch: 22, dist: 0.8, stars: 0, amb: 0.4 }); T(ctx, on ? 'המחמם דולק' : 'המחמם כבוי', w - 58, y + 42, on ? C.b : C.a); foot(ctx, w, h, '4 דקות מתוך 10: 40%', C.text);
+  }));
 
-  /* ---- topic 6 ---- */
-  Campus.gloss('g-pipe', G(0.52, function (ctx, w, h, t, C) { var x0 = w * 0.06, W = w * 0.88, y = h * 0.16, H1 = h * 0.46, i; L.round(ctx, x0, y, W, H1, 12, '#8f99a8'); L.round(ctx, x0 + 4, y + 4, W - 8, H1 - 8, 9, '#101722'); [y + 4, y + H1 - 13].forEach(function (Y) { L.rect(ctx, x0 + 8, Y, W - 16, 9, '#3f87d0'); for (i = 0; i < 5; i++) { var u = 1 - (t * 0.16 + i / 5) % 1; K.dot(ctx, x0 + 12 + (W - 24) * u, Y + 4.5, 2.6, '#d5ecff'); } }); for (i = 0; i < 12; i++) { var v = (t * 0.45 + i / 12) % 1; K.dot(ctx, x0 + 14 + (W - 28) * v, y + 20 + (H1 - 40) * L.rnd(i, 3), 3, '#ffb35a'); } T(ctx, 'חם', x0 + 12, h * 0.75, '#ff7a4a', null, 'left'); T(ctx, 'קר', x0 + W - 12, h * 0.75, '#7fb4ff', null, 'right'); foot(ctx, w, h, 'אדים הלוך, נוזל חזור', C.text); }));
-  Campus.gloss('g-wick', G(0.62, function (ctx, w, h, t, C) { var u = (t % 5) / 5, top = h * 0.7 - h * 0.52 * Math.sqrt(u), i; L.rect(ctx, w * 0.08, h * 0.64, w * 0.84, h * 0.1, '#3f87d0'); L.rect(ctx, w * 0.42, h * 0.12, w * 0.16, h * 0.56, 'rgba(255,255,255,0.16)'); L.rect(ctx, w * 0.42, top, w * 0.16, h * 0.7 - top, 'rgba(80,160,230,0.85)'); for (i = 0; i < 7; i++) K.line(ctx, w * (0.43 + 0.0225 * i), h * 0.12, w * (0.43 + 0.0225 * i), h * 0.68, 'rgba(255,255,255,0.25)', 1); foot(ctx, w, h, 'הנוזל מטפס לבד בחריצים', '#9fd0ff'); }));
-  Campus.gloss('g-louver', G(0.66, function (ctx, w, h, t, C) { var u = L.wave(t, 6), it = [{ m: 'box', M: S.mat(O, null, [0.92, 0.02, 0.92]), c: H.col(10 + 18 * u), e: H.col(10 + 18 * u), ek: 0.4, r: 0.5 }], k; for (k = 0; k < 6; k++) it.push({ m: 'box', M: S.mat([0, -0.08, (k - 2.5) * 0.15], S.turn([1, 0, 0], u * 86), [0.9, 0.008, 0.146]), c: '#d5dbe5', metal: 0.9, r: 0.18 }); var cam = L.scene(ctx, w, h, it, { dist: 2.5, yaw: -55, pitch: 12, at: [0, 0, 0.14], amb: 0.45, sun: [0.5, -0.5, -0.7] }); if (u > 0.4) for (k = 0; k < 4; k++) H.ray3(ctx, cam, [0.1, -0.12, (k - 1.5) * 0.15], [0.12, -0.7, (k - 1.5) * 0.17], '#ffb35a', 2, t * 1.4); foot(ctx, w, h, u > 0.5 ? 'חם: פתוחים' : 'קר: סגורים', u > 0.5 ? '#ffb35a' : '#7fb4ff'); }));
-  Campus.gloss('g-shield', G(0.6, function (ctx, w, h, t, C) { [83, -46, -129, -181, -214].forEach(function (T0, i) { var y = h * (0.62 - 0.11 * i), W = w * (0.5 - 0.02 * i); ctx.save(); ctx.strokeStyle = H.col(T0); ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(w / 2 - W / 2, y + (2 - i) * 2); ctx.quadraticCurveTo(w / 2, y - 5, w / 2 + W / 2, y + (2 - i) * 2); ctx.stroke(); ctx.restore(); if (i < 4) { H.ray(ctx, w / 2 + W / 2 + 4, y - h * 0.05, w / 2 + W / 2 + 34, y - h * 0.08, H.col(T0), 2.6 - 0.5 * i, t * 1.4, { amp: 3, len: 10 }); H.ray(ctx, w / 2 - W / 2 - 4, y - h * 0.05, w / 2 - W / 2 - 34, y - h * 0.08, H.col(T0), 2.6 - 0.5 * i, t * 1.4, { amp: 3, len: 10 }); } }); for (var k = -1; k <= 1; k++) K.arrow(ctx, w / 2 + k * w * 0.12, h * 0.79, w / 2 + k * w * 0.12, h * 0.68, C.you, 2.4); foot(ctx, w, h, 'החום בורח לצדדים', C.text); }));
-  Campus.gloss('g-cryo', G(0.6, function (ctx, w, h, t, C) { var u = 0.5 + 0.5 * Math.sin(t * 3), x = w * 0.12, y = h * 0.24, W = w * 0.42, H1 = h * 0.34; L.round(ctx, x, y, W, H1, 6, '#3a4557', '#8f99a8', 1.5); L.rect(ctx, x + 6, y + 6, 10 + (W * 0.5) * u, H1 - 12, 'rgba(255,150,80,' + (0.35 + 0.3 * u) + ')'); L.rect(ctx, x + 14 + W * 0.5 * u, y + 3, 9, H1 - 6, '#d5dbe5'); L.rect(ctx, x + W, y + H1 * 0.4, w * 0.2, H1 * 0.2, '#8f99a8'); L.round(ctx, x + W + w * 0.2, y + H1 * 0.14, w * 0.14, H1 * 0.72, 5, H.col(-230)); T(ctx, H.deg(-266), x + W + w * 0.27, y - 10, '#9fb8ff', K.LABEL); for (var i = 0; i < 2; i++) H.ray(ctx, x + W * (0.3 + 0.4 * i), y - 3, x + W * (0.3 + 0.4 * i), y - 28, '#ff9447', 2, t * 1.4); foot(ctx, w, h, 'משאבת חום, על חשמל', C.text); }));
-  Campus.gloss('g-tvac', G(0.64, function (ctx, w, h, t, C) { var it = [], k; for (k = 0; k < 7; k++) it.push({ m: 'ring', M: S.mat([(k - 3) * 0.8, 0, 0], S.turn([0, 1, 0], 90), [2.2, 2.2, 0.5]), c: '#3c5c92', e: '#2a4a86', ek: 0.3, metal: 0.4, r: 0.5, noShadow: true }); L.scene(ctx, w, h, it.concat(S.sat({ wing: 0, hide: { wingL: 1, wingR: 1, plume: 1 } })), { dist: 10.5, yaw: -28 + 8 * Math.sin(t * 0.4), pitch: 8, at: [0, 0, 0.55], stars: 0.01, sun: [0.4, -0.6, -0.6], amb: 0.4 }); foot(ctx, w, h, 'קור וריק, על הקרקע', '#9db8e8'); }));
-  Campus.gloss('g-model', G(0.62, function (ctx, w, h, t, C) { var N = [[0.5, 0.14, 20], [0.2, 0.32, 60], [0.8, 0.32, -40], [0.3, 0.64, 12], [0.7, 0.64, 24], [0.5, 0.42, 21]], E = [[0, 5], [1, 5], [2, 5], [3, 5], [4, 5], [1, 3], [2, 4]]; E.forEach(function (e, i) { var a = N[e[0]], b = N[e[1]]; K.line(ctx, w * a[0], h * a[1], w * b[0], h * b[1], 'rgba(255,255,255,0.28)', 1.6); L.flow(ctx, w * (a[2] > b[2] ? a[0] : b[0]), h * (a[2] > b[2] ? a[1] : b[1]), w * (a[2] > b[2] ? b[0] : a[0]), h * (a[2] > b[2] ? b[1] : a[1]), 1, 0.5, t + i * 0.3, '#ffd9b0', 2.6); }); N.forEach(function (n) { var v = n[2] + 5 * Math.sin(t + n[0] * 9); K.dot(ctx, w * n[0], h * n[1], 12, H.col(v)); T(ctx, H.deg(v), w * n[0], h * n[1], '#0b1220', K.NUMS); }); foot(ctx, w, h, 'כל חלק עיגול, כל מעבר חום קו', C.text); }));
-  Campus.gloss('g-margin', G(0.5, function (ctx, w, h, t, C) { var x0 = w * 0.06, W = w * 0.88, y = h * 0.3, hh = h * 0.24, X = function (v) { return x0 + W * v / 50; }; L.rect(ctx, X(5), y, X(45) - X(5), hh, 'rgba(255,122,74,0.25)', 'rgba(255,122,74,0.7)'); L.rect(ctx, X(15), y, X(35) - X(15), hh, 'rgba(124,207,155,0.45)', C.c); var v = 25 + 9 * Math.sin(t * 1.1); K.dot(ctx, X(v), y + hh / 2, 6, '#fff'); T(ctx, 'מה שחושב', X(25), y - 11, C.c); T(ctx, 'מרווח', X(10), y + hh / 2, '#ffb39c'); T(ctx, 'מרווח', X(40), y + hh / 2, '#ffb39c'); foot(ctx, w, h, 'גם אם טעינו, לא יוצאים מהמותר', C.text); }));
+  /* ---- topic 6: the tool box ---- */
+  /* The lesson's pipe (tools/figures3d/pipe.py): four pictures one under the other, each 455 rows high, 70 pixels to a centimetre. piece lays down number n from a to b centimetres along the pipe and from top to low
+     centimetres over its middle; (x, y) is where its upper left corner comes, m the points of the drawing to a centimetre */
+  function piece(ctx, im, n, x, y, m, a, b, top, low) { ctx.drawImage(im, a * 70, n * 455 + (3.75 - top) * 70, (b - a) * 70, (top - low) * 70, x, y, (b - a) * m, (top - low) * m); }
+  Campus.gloss('g-pipe', pic(0.68, function (ctx, w, h, t, C, api) {                // the liquid boils at the warm end, its vapour takes the heat to the cold end, and there it becomes liquid again
+    var im = S.shot('pipe-parts', api.redraw), m = (w - 4) / 14, X = function (u) { return 2 + u * m; }, Y = function (v) { return 5 + (3.72 - v) * m; }, k; ctx.canvas.waits = !im; if (!im) return;
+    piece(ctx, im, 1, 2, 5, m, 0, 14, 3.72, -2.02); S.onBox(ctx, X(2.6), Y(0.62), X(11.42) - X(2.6), Y(-0.78) - Y(0.62));
+    for (k = 0; k < 26; k++) { var u = ((t * 0.16 + L.rnd(k, 1)) % 1), y = Y(0.45 - 1.05 * L.rnd(k, 2)) + 1.5 * Math.sin(t * 2 + k); K.dot(ctx, X(11.2 - 8.4 * u), y, 1.3 + 1.2 * L.rnd(k, 3), 'rgba(255,255,255,' + (0.95 * Math.min(1, 9 * u, 9 * (1 - u))).toFixed(2) + ')'); }
+    T(ctx, 'אדים', X(7.45), Y(2.75), C.b); K.arrow(ctx, X(9.5), Y(1.82), X(5.3), Y(1.82), C.b, 3); K.arrow(ctx, X(5.3), Y(-1.5), X(9.5), Y(-1.5), C.a, 3); T(ctx, 'נוזל', X(7.45), Y(-2.42), C.a);
+    T(ctx, 'קר', X(2.65), Y(-2.85), C.a); T(ctx, 'חם', X(11.85), Y(-2.85), C.b); foot(ctx, w, h, 'רותח בצד החם, מתעבה בצד הקר', C.text);
+  }));
+  Campus.gloss('g-wick', pic(0.62, function (ctx, w, h, t, C, api) {                // coffee climbs into a cube of sugar by itself; so the liquid runs along the grooves of the pipe, to where it is dry
+    var im = S.shot('pipe-parts', api.redraw), q = lap(t + 3.4, 9), u = K.clamp(q.u / 6.2, 0, 1), it = [], k, n = 14, b = { x: 4, y: 30, w: 104, h: 41 }, f = b.x + b.w * (0.06 + 0.8 * u); ctx.canvas.waits = !im;
+    for (k = 0; k < n; k++) { var wet = K.clamp(0.82 * u * (n + 1) - k, 0, 1); it.push(box([0, 0, 0.5 - (k + 0.5) / n], [1, 1, 1 / n + 0.002], { c: mix('#fbf9f4', '#6b3d18', wet * 0.92), r: 0.9 - 0.3 * wet, metal: 0 })); }
+    it.push({ m: 'rod', M: S.mat([0, 0, 0.56], null, [1.16, 1.16, 0.08]), c: '#eef1f5', r: 0.35 }, { m: 'rod', M: S.mat([0, 0, 0.5], null, [0.98, 0.98, 0.06]), c: '#2e1505', r: 0.12, metal: 0 }); L.scene(ctx, 118, h - 34, it, { x: w - 118, y: 4, yaw: 38, pitch: 24, dist: 4.3, at: [0, 0, 0.12], stars: 0, amb: 0.42 });
+    if (im) L.inside(ctx, b, function () { var m = b.w / 3.6, r = [b.x, b.y, m, 6, 9.6, 0.62, 0.62 - b.h / m]; piece.apply(null, [ctx, im, 2].concat(r)); for (var i = 0; i < 7; i++) { ctx.save(); ctx.globalAlpha = i === 6 ? 1 : 0.18; ctx.beginPath(); ctx.rect(b.x, b.y, f - b.x + 8 - 2 * i, b.h); ctx.clip(); piece.apply(null, [ctx, im, 1].concat(r)); ctx.restore(); } });
+    T(ctx, 'חריצים בצינור', b.x + b.w / 2, b.y + b.h + 14, C.muted); gone(ctx, w, h, q.veil); foot(ctx, w, h, 'הנוזל נמשך לבד אל המקום היבש', C.text);
+  }));
+  Campus.gloss('g-louver', pic(0.72, function (ctx, w, h, t, C) {                   // blades of metal over the radiator: open when it is warm, shut when it is cold
+    var u = L.ease(K.clamp(0.5 + 0.95 * Math.cos(t * 0.6), 0, 1)), T0 = 8 + 20 * u, it = [{ m: 'box', M: S.mat([0, 0.06, 0], null, [1.1, 0.1, 1.1]), sz: [1.1, 0.1, 1.1], c: '#f0ae38', k: 1, metal: 0.9, r: 0.27, rep: [2, 2] }, box(O, [0.92, 0.02, 0.92], hot(T0, 0.45))], k;
+    for (k = 0; k < 9; k++) it.push({ m: 'box', M: S.mat([0, -0.055, (k - 4) * 0.1], S.turn(X, u * 88), [0.9, 0.006, 0.098]), c: '#d5dbe5', metal: 0.8, r: 0.25 }); [-0.47, 0.47].forEach(function (x) { it.push(box([x, -0.05, 0], [0.03, 0.09, 0.98], { c: '#8f98a6', metal: 0.7, r: 0.4 })); });
+    var cam = L.scene(ctx, w, h - 24, it, { yaw: -58, pitch: 12, dist: 2.75, at: [0, -0.16, 0], stars: 0, sun: [0.5, -0.5, -0.7], amb: 0.45 });
+    if (u > 0.3) for (k = 0; k < 7; k++) { var z = (k - 3) * 0.13, x = 0.3 * Math.sin(k * 2.4); H.ray3(ctx, cam, [x, -0.12, z], [x, -0.12 - 0.72 * (u - 0.3) / 0.7, z * 1.15], C.b, 2.2, t * 1.4 + k * 0.4, { amp: 3, len: 11 }); }
+    foot(ctx, w, h, u > 0.5 ? 'חם: נפתחים, והחום יוצא' : 'קר: נסגרים, והחום נשאר', u > 0.5 ? C.b : C.a);
+  }));
+  /* what the gold of the Webb telescope mirrors: a dark room with a soft light */
+  S.skin('webb-lamp', 128, 128, function (x, w, h) { var b = x.createLinearGradient(0, 0, w * 0.3, h); b.addColorStop(0, '#fffaf0'); b.addColorStop(0.45, '#cfc4ae'); b.addColorStop(1, '#554d43'); x.fillStyle = b; x.fillRect(0, 0, w, h); });
+  Campus.gloss('g-shield', pic(0.86, function (ctx, w, h, t, C, api) {              // five thin sheets between the Sun and the telescope, each one colder than the one before it
+    var o = S.mat(O), ok = S.model('webb', api.redraw), q = { x: 0, y: 6, w: w, h: h - 42 }, it = [], cam = S.orbitCam({ x: q.x, y: q.y, w: q.w, h: q.h, yaw: 48, pitch: 9, dist: 74, fov: 12, at: [0, 0, 2.3], upz: 1 }); ctx.canvas.waits = !ok; if (!ok) return;
+    [[7.4, 2.2, 1.45], [3.7, 4.6, 1.6], [0, 6.5, 1.8], [-3.9, 4.6, 2.9]].forEach(function (p, i) { [1, -1].forEach(function (y) { if (0.85 * y * cam.eye[1] > -30) { var s = 0.7 * ((t * 0.5 + i * 0.2) % 1); S.arrow(ctx, cam, [p[0], p[1] * y, p[2] - 4.4 + s], [p[0], p[1] * y, p[2] - 1.4 + s], SUN, 3); } }); });
+    [83, -46, -129, -181, -214].forEach(function (T0, k) { it.push({ m: 'webb-sheet' + (k + 1), M: o, c: mix(H.col(T0), '#dfe6ee', 0.18), e: H.col(T0), ek: 0.24, metal: 0.6, r: 0.3 }); });
+    it.push({ m: 'webb-gold', M: o, k: 12, pic: 'webb-lamp', pu: Y, pv: [0, 0, -1], c: '#ffc84a', tint: '#ffc34a', metal: 1, r: 0.12 }); [['frame', '#3b414d'], ['silver', '#c3c9d1'], ['bus', '#b7a9b2'], ['boom', '#97919c'], ['cells', '#26365e']].forEach(function (p) { it.push({ m: 'webb-' + p[0], M: o, c: p[1], metal: 0.5, r: 0.45 }); });
+    S.draw(ctx, { cam: cam, items: it, sun: [0.6, 0.6, 0.3], amb: 0.45, earth: X, shine: 0, shadow: 0 });
+    T(ctx, 'בצל: \u2066' + H.deg(-237) + '\u2069', w - 6, 16, C.a, null, 'right'); T(ctx, 'מול השמש: \u2066110°\u2069', w / 2, h - 31, C.b); foot(ctx, w, h, 'כל יריעה קרה מזו שלפניה', C.text);
+  }));
+  Campus.gloss('g-cryo', pic(0.72, function (ctx, w, h, t, C) {                     // a pump presses a gas and lets it spread, again and again: where it spreads it takes heat from the camera's detector
+    var s = 0.5 + 0.5 * Math.cos(t * 3), p = -0.62 + 0.5 * s, it = [], k, steel = { c: '#b9c1cc', metal: 0.8, r: 0.3 }, tube = { c: '#c9793f', metal: 0.8, r: 0.3 }, P = [[0, 0.12, 0.1], [0, 0.34, 0.1], [0, 0.42, -0.02], [0, 0.42, -0.4], [0, 0.5, -0.5], [0, 0.92, -0.5], [0, 1, -0.4], [0, 1, -0.16]];
+    it.push(bar([0, p - 0.14, 0.1], [0, p, 0.1], 0.265, steel), bar([0, -1.5, 0.1], [0, p - 0.14, 0.1], 0.06, steel), bar([0, 0.02, 0.1], [0, 0.12, 0.1], 0.32, steel), bar([0, -1.02, 0.1], [0, -0.94, 0.1], 0.32, steel), box([0, -0.46, 0.5], [0.66, 1.26, 0.09], { c: '#59616e', metal: 0.6, r: 0.5 }));
+    it.push(bar([0, p, 0.1], [0, 0.02, 0.1], 0.262, { c: mix('#ffd0a0', '#ff5a1e', s), e: mix('#ffb070', '#ff4a10', s), ek: 0.3 + 0.5 * s, a: 0.35 + 0.4 * s })); for (k = 0; k < P.length - 1; k++) { it.push(bar(P[k], P[k + 1], 0.035, tube)); it.push({ m: 'ball', M: S.mat(P[k + 1], null, [0.035, 0.035, 0.035]), c: tube.c, metal: 0.8, r: 0.3 }); }
+    it.push(bar([0, 1, -0.2], [0, 1, 0.14], 0.15, { c: '#9fd0ff', e: '#3f8cff', ek: 0.35, metal: 0.3, r: 0.35 }), box([0, 1, 0.2], [0.6, 0.6, 0.1], { c: '#7fb4ea', e: '#2f7bf0', ek: 0.25, metal: 0.4, r: 0.3 }), box([0.02, 1, 0.265], [0.46, 0.46, 0.05], { c: '#10204a', e: '#1b3f9a', ek: 0.3, metal: 0.3, r: 0.12 }), { m: 'pipe', M: S.mat([0, -0.46, 0.1], S.turn(X, 90), [0.3, 0.3, 1.02]), c: '#dfeaf4', a: 0.2, r: 0.06 });
+    var cam = L.scene(ctx, w, h - 26, it, { yaw: 20, pitch: 14, dist: 4.1, at: [0, -0.18, 0.12], stars: 0, amb: 0.42 }), a = cam.at([0, -0.46, -0.22]), b = cam.at([0, 1, 0.34]), c = cam.at([0, -0.46, 0.6]);
+    for (k = -1; k <= 1; k++) H.ray(ctx, a[0] + 20 * k, a[1] - 4, a[0] + 27 * k, a[1] - 30, C.b, 2.4, t * 1.4 + k * 0.3, { amp: 3, len: 11 });
+    T(ctx, 'כאן דוחסים', c[0] + 4, c[1] + 23, C.b); T(ctx, 'כאן \u2066' + H.deg(-266) + '\u2069', b[0], c[1] + 23, C.a); foot(ctx, w, h, 'הגז מתפשט ולוקח חום מהגלאי', C.text);
+  }));
+  /* the screen of a computer in the box q: dark, with thin lines on it */
+  function screen(ctx, q, fn) { S.onBox(ctx, q.x, q.y, q.w, q.h); L.inside(ctx, q, function () { ctx.fillStyle = '#0a1226'; ctx.fillRect(q.x, q.y, q.w, q.h); ctx.fillStyle = 'rgba(120,160,255,0.13)'; for (var i = 1; i < 16; i++) { ctx.fillRect(q.x + i * 17, q.y, 1, q.h); ctx.fillRect(q.x, q.y + i * 17, q.w, 1); } fn(); }); }
+  Campus.gloss('g-model', pic(0.74, function (ctx, w, h, t, C) {                    // the satellite in the computer: a point for each part, a line for the heat that passes between two of them
+    var q = { x: 0, y: 0, w: w, h: h - 25 }, N = { battery: [[0.3, 0.3, 0.12], 25], computer: [[0.3, -0.3, 0.12], 27], rad: [[0, -0.52, 0], 20], tank: [[-0.22, 0, 0.22], 20], gyro: [[-0.3, 0.3, -0.02], 22] }, W = [['battery', 'tank'], ['computer', 'rad'], ['computer', 'tank'], ['battery', 'gyro'], ['gyro', 'tank'], ['tank', 'rad'], ['computer', 'battery']];
+    screen(ctx, q, function () {
+      var cam = L.scene(ctx, q.w, q.h, S.sat({ open: 1, dim: 0.75, hide: { wingL: 1, wingR: 1, plume: 1, w1: 1, w2: 1, w3: 1, w4: 1, rodx: 1, rody: 1, rodz: 1 } }), { yaw: 24, pitch: 30, dist: 4.1, stars: 0, amb: 0.3 }), k, P = {}; for (k in N) P[k] = cam.at(N[k][0]);
+      [['rad', 1, 'המקרן'], ['computer', 1, 'המחשב'], ['gyro', 0, 'הגירו'], ['battery', 0, 'הסוללה']].forEach(function (n) { var p = P[n[0]], x = n[1] ? w - 30 : 30, y = p[1] + (n[0] === 'gyro' || n[0] === 'rad' ? -6 : 8), T0 = '\u2066' + H.deg(N[n[0]][1]) + '\u2069'; K.line(ctx, x + (n[1] ? -27 : 27), y, p[0], p[1], 'rgba(255,255,255,0.4)', 1.2); T(ctx, n[2], x, y - 7, '#c9d6ff'); T(ctx, T0, x, y + 8, '#ffffff'); });
+      W.forEach(function (e, i) { var a = P[e[0]], b = P[e[1]], u = (t * 0.45 + i * 0.31) % 1; K.line(ctx, a[0], a[1], b[0], b[1], 'rgba(255,255,255,0.8)', 1.6); K.dot(ctx, a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, 2.4, '#ffb347'); });
+      for (k in P) { K.dot(ctx, P[k][0], P[k][1], 6, H.col(10 + 10 * (N[k][1] - 20))); K.ring(ctx, P[k][0], P[k][1], 6, '#ffffff', 1.6); }
+    });
+    foot(ctx, w, h, 'לכל חלק: מה נכנס ומה יוצא', C.text);
+  }));
+  Campus.gloss('g-tvac', pic(0.76, function (ctx, w, h, t, C, api) {                // the satellite works for days in a room without air, with walls as cold as space and lamps instead of the Sun
+    var q = { x: 0, y: 0, w: w, h: h - 25 }, im = S.shot('chamber', api.redraw), u = L.ease(K.clamp(0.5 + 1.1 * Math.cos(t * 0.55), 0, 1)), k = 778 / w; ctx.canvas.waits = !im; S.onBox(ctx, q.x, q.y, q.w, q.h);
+    L.inside(ctx, q, function () {
+      if (im) ctx.drawImage(im, 0, 0, 778, q.h * k, 0, 0, w, q.h); else { ctx.fillStyle = '#10141d'; ctx.fillRect(0, 0, w, q.h); }
+      var x = 305 / k, y = 58 / k, g = ctx.createLinearGradient(0, 0, 0, q.h); g.addColorStop(0, 'rgba(60,110,220,0.10)'); g.addColorStop(1, 'rgba(60,110,220,0.30)'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, q.h); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.15 + 0.85 * u;
+      [[60, 'rgba(255,214,150,0.75)'], [170, 'rgba(255,190,110,0.36)']].forEach(function (c) { var r = ctx.createRadialGradient(x, y, 0, x, y, c[0]); r.addColorStop(0, c[1]); r.addColorStop(1, 'rgba(255,190,110,0)'); ctx.fillStyle = r; ctx.fillRect(0, 0, w, q.h); }); ctx.restore();
+      L.scene(ctx, q.w, q.h, S.sat({ hide: { wingL: 1, wingR: 1, plume: 1 } }).concat([box([0, 0, 0.78], [0.9, 0.9, 0.12], { c: '#4a515e', metal: 0.7, r: 0.45 }), box([0, 0, 1.35], [0.26, 0.26, 1], { c: '#3a404c', metal: 0.7, r: 0.5 })]), { yaw: -38, pitch: 10, dist: 4.5, at: [0, 0, 0.16], stars: 0, sun: [0.35, -0.85, -0.55], amb: 0.22 + 0.2 * u });
+      word(ctx, w, u > 0.5 ? 'היום החם' : 'היום הקר', w - 10, q.h - 14, u > 0.5 ? '#ffc46a' : '#8fc4ff', null, 'right');
+    });
+    foot(ctx, w, h, 'בלי אוויר, עם קירות קרים', C.text);
+  }));
+  Campus.gloss('g-margin', pic(0.84, function (ctx, w, h, t, C) {                   // between the temperature that was computed and the limit there must be room for a mistake
+    var x0 = 16, W = w - 32, X1 = function (v) { return x0 + W * (v - 5) / 30; }, y = h - 90, v = 21 + 4.6 * Math.sin(t * 0.9 + 0.75), a = X1(21), b = X1(30);
+    L.scene(ctx, w, y - 22, battery(v), { yaw: 38, pitch: 22, dist: 0.86, stars: 0, amb: 0.4 }); H.ruler(ctx, x0, y, W, 5, 35, [10, 30], C); L.round(ctx, X1(10), y - 4, b - X1(10), 16, 4, null, C.c, 2.2);
+    ctx.fillStyle = C.text; ctx.beginPath(); ctx.moveTo(X1(v), y - 4); ctx.lineTo(X1(v) - 6, y - 14); ctx.lineTo(X1(v) + 6, y - 14); ctx.closePath(); ctx.fill();
+    K.line(ctx, a, y - 5, a, y + 40, C.text, 1.6, [3, 3]); K.line(ctx, b, y + 27, b, y + 40, C.c, 1.6); K.arrow(ctx, (a + b) / 2, y + 34, b - 1, y + 34, C.you, 2.8); K.arrow(ctx, (a + b) / 2, y + 34, a + 1, y + 34, C.you, 2.8);
+    T(ctx, 'מרווח: \u20669°\u2069', (a + b) / 2, y + 51, C.you); T(ctx, 'חישבנו \u206621°\u2069', a - 7, y + 34, C.text, null, 'right'); foot(ctx, w, h, 'גם אם טעינו קצת, נשארים בתחום', C.text);
+  }));
+
 })();
 
 /* summary.js */

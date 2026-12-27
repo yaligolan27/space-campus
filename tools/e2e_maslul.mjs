@@ -3357,6 +3357,8 @@ if (on('10e', 'Riki')) {
     && norm(await text(hp, '.plc.rk .lead')).includes(norm(T22.title)) && await href(hp, '.plc.rk .acts .btn') === '#/sys/riki/apollo-02/t2/go' && await hp.locator('.plc.rk .lead .btn').count() === 1, await text(hp, '.plc.rk .lead'));
   const face = await hp.evaluate(() => [...document.querySelectorAll('.plc.rk .trip .rk-av img')].filter((i) => getComputedStyle(i).opacity === '1').map((i) => [i.dataset.m, i.complete && i.naturalWidth > 0]));
   check('Riki: her picture stands there, one of the three', J(face) === J([['curious', true]]), J(face));
+  const moods = await hp.evaluate(() => [...document.querySelectorAll('.plc.rk .trip .rk-av img')].map((i) => [i.dataset.m, i.complete && i.naturalWidth === +i.getAttribute('width') && i.naturalHeight === +i.getAttribute('height')]));
+  check('Riki: the pictures of her three moods are here before the talk, in one size', J(moods) === J([['curious', true], ['happy', true], ['confused', true]]), J(moods));
   const st0 = h.svc.calls.find((c) => c.b.action === 'status');
   check('Riki: the service is asked, with the sign-in token, the course and this device', st0 && st0.auth === 'Bearer test' && st0.b.course === 'apollo' && /^[0-9a-f]{24}$/.test(st0.b.device || ''), J(st0));
   check('Riki: beside the button, before the first word: where the words go, and what not to write', /Anthropic/.test(await text(hp, '[data-rk-note]')) && /אל תכתבו לריקי מידע אישי, מסווג או מבצעי/.test(await text(hp, '[data-rk-note]')) && await hp.evaluate(() => document.querySelector('[data-rk-note]').getBoundingClientRect().bottom <= innerHeight), await text(hp, '[data-rk-note]'));

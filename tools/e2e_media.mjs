@@ -306,9 +306,8 @@ try {
   const ms = await pm.evaluate(() => { const S = navigator.mediaSession, m = S && S.metadata; return m ? { title: m.title, artist: m.artist, album: m.album, art: m.artwork.map((a) => a.sizes + ' ' + a.src), state: S.playbackState } : null; });
   ok(ms && ms.title === firstTopic && /^פרק 1: /.test(ms.artist) && ms.album === 'אפולו · התהליך המבצעי' && ms.art.length === 2 && /campus-logo-512\.png$/.test(ms.art[1]) && ms.state === 'paused',
     `maslul: the lock screen and earphones get the topic playing now, the chapter and the course (${ms && ms.title} · ${ms && ms.album} · ${ms && ms.state})`);
-  const dl = await pm.locator('.md-pod a[data-dl]').getAttribute('href');
-  ok(/\/storage\/v1\/object\/sign\/course-media\/.+token=.+&download=apollo-01-podcast\.m4a$/.test(dl || '') && (await pm.locator('.md-pod a[data-dl]').getAttribute('download')) === 'apollo-01-podcast.m4a', 'maslul: a link downloads the podcast for listening without a network, under an ASCII name');
-  ok([200, 206].includes(await pm.evaluate(async (h) => (await fetch(h, { headers: { range: 'bytes=0-1' } })).status, dl)), 'maslul: the download link answers');
+  ok(await pm.evaluate(() => !document.querySelector('.md-pod a[download], .md-pod a[href*="course-media"]') && !document.querySelector('.md-pod audio').controls && !/הורד/.test(document.querySelector('.md-pod').textContent)),
+    'maslul: the podcast is for listening here, and nothing on its screen downloads the file');
   ok((await pm.locator('.md-pod a[data-spotify]').count()) === 0, 'maslul: no Spotify link while the course has none');
   await shot(pm, `maslul-02-podcast`, true);
   await pm.locator('.ptop a.back').click();
@@ -379,7 +378,7 @@ try {
     await ps.goto(WEB + '/maslul/#/media/ap01/podcast');
     await ps.locator('.md-pod a[data-spotify]').waitFor();
     const a = ps.locator('.md-pod a[data-spotify]');
-    ok((await a.getAttribute('href')) === SPOT && (await a.getAttribute('target')) === '_blank' && (await ps.locator('.md-pod a[data-dl]').count()) === 1, 'maslul: a course whose podcast is on Spotify links there from the podcast screen, next to the download');
+    ok((await a.getAttribute('href')) === SPOT && (await a.getAttribute('target')) === '_blank' && (await ps.locator('.md-pod a').count()) === 1, 'maslul: a course whose podcast is on Spotify links there from the podcast screen');
     await ps.waitForTimeout(400);
     await fits(ps, 'maslul: the podcast screen with the Spotify link, 390');
     await shot(ps, 'maslul-07-phone-spotify', true);

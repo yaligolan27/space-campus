@@ -1080,11 +1080,12 @@ body.in-player{--foot:0px}
 
 /* ---- Riki: learning by teaching (#/sys/riki) ----
    Her place, the talk and how it ended are the frames of the daily practice (.plc, .player), and she stands where the Moon stands
-   there. Her three pictures lie one on another, and her mood says which of them is seen. */
+   there, seen through a round window. Her three pictures lie one on another, and her mood says which of them is seen. */
 .rk-av{position:relative;aspect-ratio:1}
-.rk-av img{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.rk-av img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;opacity:0}
+.trip .rk-av::after{content:'';position:absolute;inset:-3%;border:2px solid color-mix(in srgb,var(--ink) 42%,transparent);border-radius:50%}      /* the rim of a window, as in .pw */
 .rk-av[data-emotion="curious"] [data-m="curious"],.rk-av[data-emotion="happy"] [data-m="happy"],.rk-av[data-emotion="confused"] [data-m="confused"]{opacity:1}
-.trip .rk-av{width:min(74svh,88%)}
+.trip .rk-av{width:min(70svh,84%)}
 .ptop-f{display:none}
 .rk .lead{padding-bottom:26px}
 .rk .nm{margin-bottom:12px;font-size:20px;color:var(--ink2)}
@@ -1136,11 +1137,13 @@ body.in-player{--foot:0px}
   .rk .nm{margin-bottom:6px;font-size:16px}
   .rk .nm+h1{font-size:28px}
   .plc .lead>.rk-note{margin-top:20px;font-size:15px}
-  .trip .rk-av{width:auto;height:100%}
+  .trip .rk-av{width:auto;height:94%}
   /* from the first explanation on, and in the self-check, the phone belongs to the words: she stands small in the bar. While the bar
      counts there is no room in it for the name of the topic, which stands on her place */
   .rk-talk.on .trip{display:none}
   .rk-talk.on .ptop-f{display:block;flex:none;width:42px;margin-inline:-8px -2px}
+  .ptop-f .rk-av{overflow:hidden;border-radius:50%}
+  .ptop-f .rk-av img{transform:scale(2);transform-origin:39% 27%}      /* so small, only her face is seen */
   .rk-talk .steps:not(:empty){margin-top:0}
   .rk-talk .ptop-m:has(.steps:not(:empty)) .ptop-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .rk-talk .stage:has(.rk-say){padding-bottom:0}
