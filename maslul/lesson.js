@@ -74,7 +74,7 @@
     }
     function broad(p) { return !!p.wide && !(p.k === 'film' && calm() && !stacked()); }      /* over the whole width: the film of a study page stands in its column */
     function spans() { ps.forEach(function (p, i) { els[i].classList.toggle('wide', broad(p)); }); }
-    function moves() { var c = document.documentElement.classList; return c.contains('fx-on') && !c.contains('fx-key'); }      /* nothing glides after a key, or when less motion was asked for */
+    function moves() { var c = document.documentElement.classList; return c.contains('fx-on') && !c.contains('fx-key') && !c.contains('fx-had'); }      /* nothing glides after a key, after a swipe back, or when less motion was asked for */
 
     /* the simulations of a page that is read stand on its own ground: on light paper in the light mode (html.day: EMBED_CSS in
        tools/build_hub_apollo.py). On the full screen, and in the opening of a chapter, they stay in the night */

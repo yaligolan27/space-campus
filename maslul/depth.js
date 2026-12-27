@@ -130,7 +130,7 @@
       img.after(cv); if (!fit()) { hide(); return; }
       draw(); if (!asked) { asked = true; if (!force && !quick()) { stop(); return; } }
       requestAnimationFrame(function () {            /* it begins exactly as the photograph under it, so its coming is not seen, and only then the camera moves */
-        if (mine !== turn) return; cv.classList.add('on'); come = !R.classList.contains('fx-key');
+        if (mine !== turn) return; cv.classList.add('on'); come = !/\bfx-(key|had)\b/.test(R.className);
         setTimeout(function () { if (mine === turn) aim(); }, 260);
       });
     }).catch(function () { /* the photograph stays as it is */ });

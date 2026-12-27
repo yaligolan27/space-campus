@@ -187,7 +187,7 @@ const INBOX = [
 
 /* the stand-in for assets/campus-auth.js. It keeps a small database of its own (db), so a screen that reads again after an
    action sees what the action did; failAll: every call to the database fails with that code (PGRST202: the functions
-   are not installed yet); fail: one call that fails; slow: one call that answers only at window.__late() */
+   are not installed yet); fail: one call that fails; slow: one call that answers only at window.__late(); a test asks for it later with window.__slow */
 function standIn(cfg) {
   var db = JSON.parse(JSON.stringify(cfg.db || {})), me = cfg.me ? JSON.parse(JSON.stringify(cfg.me)) : null;
   window.__rpc = []; window.__db = db;
@@ -301,7 +301,7 @@ function standIn(cfg) {
       else if (fn === 'link_end') { db.links.forEach(function (x) { if (x.id === a.p_id) x.state = 'ended'; }); out = { ok: true }; }
       else if (fn === 'admin_inquiries') out = { counts: counts(), inquiries: db.inbox || [] };
       else if (fn === 'admin_set_inquiry') { db.inbox.forEach(function (q) { if (q.id === a.p_id) Object.assign(q, a.p_patch); }); out = { ok: true }; }
-      if (cfg.slow === fn && !window.__go) return new Promise(function (ok) { window.__late = function () { window.__go = 1; ok(JSON.parse(JSON.stringify(out))); }; });
+      if ((cfg.slow === fn || window.__slow === fn) && !window.__go) return new Promise(function (ok) { window.__late = function () { window.__go = 1; ok(JSON.parse(JSON.stringify(out))); }; });
       return Promise.resolve(out == null ? null : JSON.parse(JSON.stringify(out)));
     }
   };
@@ -1131,6 +1131,21 @@ const onList = (page) => page.$$eval('#mngAll .mng-p', (l) => l.filter((x) => !x
   await page.fill('#mngQ', '');
   await page.click(more); await page.click(more);
   check('and the rest comes in portions, until there is nothing more to show', await rows() === 75 && await count(page, more) === 0 && await page.evaluate(() => (document.activeElement || document.body).getAttribute('data-person') === 'm55'), await rows());
+  /* a row is pressed in the page itself: a click of the test's would first scroll the list to it */
+  const stands = () => page.evaluate(() => [Math.round(scrollY), document.getElementById('mngQ').value, [...document.querySelectorAll('#mngAll .mng-p')].filter((x) => !x.hidden).length].join());
+  const opens = async (id) => { await page.evaluate((id) => document.querySelector('#mngAll [data-person="' + id + '"] a.mng-nm').click(), id); await page.waitForSelector('#prActs'); return page.evaluate(() => scrollY); };
+  await page.evaluate(() => scrollTo(0, 2400)); const left = await stands(), top = await opens('m40');
+  await page.goBack(); await page.waitForSelector('#mngAll'); const back = await stands();
+  await page.fill('#mngQ', 'many6'); const found = await stands(); await opens('m66');
+  await page.click('a.back[href="#/manage/people"]'); await page.waitForSelector('#mngAll'); const again = await stands();
+  await page.click('.mng-tabs a[href="#/manage/access"]'); await page.waitForSelector('#mngAll', { state: 'detached' }); await page.click('.mng-tabs a[href="#/manage/people"]'); await page.waitForSelector('#mngAll'); const anew = await stands();
+  check('back from an account the list stands as it was left: its rows, its place and what was looked for in it. From its tab it opens anew', top === 0 && left === '2400,,75' && back === left && /,many6,11$/.test(found) && again === found && anew === '0,,30', [left, top, back, found, again, anew]);
+  /* from outside the management the list is read again. On a slow line it is left before it has come, and its place is still the one of before */
+  const out = () => page.waitForFunction(() => location.hash === '#/courses' && !document.getElementById('mng') && !document.querySelector('.app-load'));
+  await page.evaluate(() => { scrollTo(0, 700); window.__slow = 'manage_people'; location.hash = '#/courses'; }); await out();
+  await page.goBack(); await page.waitForSelector('#mng .app-load'); await page.goForward(); await out(); await page.goBack(); await page.waitForSelector('#mng .app-load');
+  await page.evaluate(() => { window.__late(); }); await page.waitForSelector('#mngAll'); await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
+  check('and also when it was left before it had come', await stands() === '700,,30', await stands());
   await done('manage, many people');
 }
 console.log('9b. one account');

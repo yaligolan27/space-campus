@@ -21,10 +21,10 @@
    every call here is an RPC that checks the caller, so these screens only show what the answer holds. The data is read when a screen
    opens, and after each action what it changed. Nothing else is drawn again without an action of the user, except that somebody new
    waits for an answer (heard()).
-   The kit (given by app.js): esc, ic, hint, rpc, errText, dateOf, acct, courseName, courseIds, chapter, day, days, ago, built, kind, waiting, still. */
+   The kit (given by app.js): esc, ic, hint, rpc, errText, dateOf, acct, courseName, courseIds, chapter, day, days, ago, built, kind, waiting, still, back, instead. */
 (function () {
   'use strict';
-  var K = null, EL = null, ST = null, SURE = null;
+  var K = null, EL = null, ST = null, SURE = null, LEFT = {};      /* LEFT: how every screen was left, by its address (comes()) */
 
   function fresh() {
     return { st: 'load', err: '', admin: false, courses: [], people: null, perr: '', inbox: null, ierr: '', forms: null,
@@ -190,14 +190,14 @@
   function show() {
     var w = where(), tok = EL;
     if (ST.st !== 'ok') { draw(); return; }
-    if (/^(over|people|person|access|inbox|log)$/.test(w.tab) && !ST.admin) { location.replace('#/manage'); return; }
+    if (/^(over|people|person|access|inbox|log)$/.test(w.tab) && !ST.admin) { K.instead('#/manage'); return; }
     var n = needs(w);
     if (n && n.then) n.then(function (ok) { if (ok !== false && alive(tok) && ST.st === 'ok' && where().tab === w.tab) late(); });
-    if (w.tab === 'team' && (w.mail ? !ST.admin : !ST.cmd)) { location.replace('#/manage'); return; }
+    if (w.tab === 'team' && (w.mail ? !ST.admin : !ST.cmd)) { K.instead('#/manage'); return; }
     if (w.tab === 'course') {
       if (ST.cid !== w.id || ST.cst === 'err') { readCourse(w.id).then(function () { if (alive(tok)) draw(); }); }
     } else { ST.cid = ''; ST.cp = null; ST.cst = ''; }
-    if (w.tab === 'messages' && !ST.admin && !ST.cmd) { location.replace('#/manage'); return; }
+    if (w.tab === 'messages' && !ST.admin && !ST.cmd) { K.instead('#/manage'); return; }
     if (w.tab === 'team' || (w.tab === 'messages' && !ST.admin)) {
       if (ST.tkey !== (w.mail || '') || ST.tst === 'err') { readTeam(w.mail || '').then(function () { if (!alive(tok)) return; draw(); var p = needs(where()); if (p) p.then(function (ok) { if (ok && alive(tok)) late(); }); }); }
     } else { ST.tkey = null; ST.team = null; ST.tst = ''; }
@@ -242,7 +242,7 @@
     else if (ST.st === 'soon') body = '<section class="card mng-msg"><b>מסכי הניהול ייפתחו בקרוב</b><p class="rv-dim">שכבת ההרשאות של הקמפוס עוד לא הותקנה בבסיס הנתונים. אחרי ההתקנה המסכים האלה נפתחים כאן, בלי שינוי נוסף.</p><a class="btn ghost sm" href="#/">לקורסים שלי</a></section>';
     else if (ST.st === 'err') body = '<section class="card mng-msg"><b>נתוני הניהול לא נטענו</b><p class="rv-dim">' + esc(ST.err) + '</p><button class="btn ghost sm" type="button" data-act="reload">לנסות שוב</button></section>';
     else body = tabs(w.tab === 'team' && w.mail ? 'access' : w.tab) + noteHtml() + PAGES[w.tab](w);
-    var kept = ST.at === location.hash ? folds() : {}; ST.at = location.hash;
+    var kept = Object.assign({}, ST.kept, ST.at === location.hash ? folds() : null); ST.at = location.hash;
     var admin = ST.st === 'ok' ? ST.admin : !!(K.hint() || {}).a, team = !admin && (home() === 'team');
     EL.innerHTML = '<div class="hello mng-h"><h1>' + (admin ? 'ניהול הקמפוס' : team ? 'האנשים שלי' : 'הקורסים שבאחריותי') + '</h1></div>' + body;
     folds(kept);
@@ -1302,7 +1302,13 @@
         function () { delete ST.typed[f.getAttribute('data-id')]; say(st === 'done' ? 'נשמר. הפנייה סומנה כטופלה, והתשובה מוצגת לפונה.' : 'נשמר. הפנייה בטיפול.'); });
     }
   }
+  /* whoever comes back to a screen finds what they looked for in it, how far they opened the list, and the rows that were open */
+  function comes() {
+    var was = K.back() && LEFT[location.hash]; ST.kept = was ? was.folds : null;
+    if (was) ['q', 'top', 'pf', 'open'].forEach(function (k) { ST[k] = was[k]; });
+  }
   function onHash() {
+    if (ST.st === 'ok') LEFT[ST.at] = { q: ST.q, top: ST.top, pf: ST.pf, open: ST.open, folds: folds() };
     if (!EL || !EL.isConnected) { window.removeEventListener('hashchange', onHash); return; }
     if (!/^#\/manage(\/|$)/.test(location.hash)) return;
     var keep = ST.note && ST.keep; ST.keep = false;
@@ -1310,10 +1316,10 @@
     ST.res = null; ST.q = ''; ST.top = STEP; ST.add = ST.adds = ST.pick = false; ST.qc = 0; ST.sel = {}; ST.open = {}; ST.nl = '';
     if (!ST.keepF) ST.pf = ''; ST.keepF = false;
     if (ST.wr && !ST.wr.keep) ST.wr = null; else if (ST.wr) ST.wr.keep = false;      /* a message that was begun on another screen */
-    show(); window.scrollTo(0, 0);
+    comes(); show(); window.scrollTo(0, 0);
   }
   function mount(el, kit) {
-    K = kit; EL = el; ST = fresh();
+    K = kit; EL = el; ST = fresh(); comes();
     el.addEventListener('click', onClick); el.addEventListener('submit', onSubmit); el.addEventListener('input', onInput); el.addEventListener('toggle', onToggle, true);
     el.addEventListener('change', onChange); el.addEventListener('pointerover', onBar); el.addEventListener('pointerdown', onBar); el.addEventListener('pointerleave', onBar);
     window.removeEventListener('hashchange', onHash); window.addEventListener('hashchange', onHash);
