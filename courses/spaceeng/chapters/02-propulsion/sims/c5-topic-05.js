@@ -25,7 +25,7 @@
     api.note('גובה המכלים מראה כמה דלק (כתום) ומחמצן (כחול) צריך לכל טון של מטען. החרטום והמנועים לא בקנה מידה, ומשגר שלא מגיע למסלול מצויר בגובה המלא. כל השלבים כאן זהים בדחף הסגולי ובאחוז המבנה, וכל אחד נותן חלק שווה משינוי המהירות.');
     function stand() { t = 0; run = false; api.redraw(); }
     api.onState(function (s) { if (s.dv) sd.set(s.dv); if (s.isp) si.set(s.isp); if (s.s) ss.set(s.s); stand(); if (s.at) t = s.at; });
-    api.loop(function (dt) { if (!run) return; clock += Math.min(dt, 0.05); if (dt && clock < 0.03) return; t += clock; clock = 0; if (t > TIME + 1.5) run = false; api.redraw(); });
+    api.loop(function (dt) { if (!run) return; if (!dt) return api.redraw(); clock += Math.min(dt, 0.05); if (clock < 0.03) return; t += clock; clock = 0; if (t > TIME + 1.5) run = false; api.redraw(); });
 
     /* The three launchers as they stand on the page: k = pixels in a metre of the body, every tank as high as its propellant is heavy */
     function plan() {
@@ -191,7 +191,7 @@
       if (Math.abs(th) > 80) { th = 80 * (th > 0 ? 1 : -1); fell = true; }
     }
     begin();
-    api.loop(function (dt) { if (fell) return; acc += Math.min(dt, 0.05); if (dt && acc < 0.03) return; step(acc); acc = 0; api.redraw(); });
+    api.loop(function (dt) { if (fell) return; if (!dt) return api.redraw(); acc += Math.min(dt, 0.05); if (acc < 0.03) return; step(acc); acc = 0; api.redraw(); });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 520, g = geo(), k = g.k, dir = th * D2R, a = dir - de * SHOW * D2R, n = body(g.len * 0.4, 0), im = V.sheet(api), E = along(OUT * k), i, ink = '#FFFFFF', wd = 2 * V.R * k;
       ctx.clearRect(0, 0, w, h); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip(); N.stay(ctx, { x: 0, y: 0, w: w, h: h * 1.12 }, 8, api); ctx.imageSmoothingQuality = 'high';

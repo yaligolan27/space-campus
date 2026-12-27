@@ -497,14 +497,16 @@ const least = () => {
   window.goes = () => {
     const { f, r, dots } = on(), was = held(f), one = dots(); let yes = false; r.play = true;
     for (let k = 1; k <= 60 && !yes; k++) { r.once(() => r.loops.forEach((q) => q(0.05, r.T = (r.T || 0) + 0.05))); yes = !(k % 5) && (held(f) !== was || differ(one, dots())); }
-    r.play = false; f._api.redraw(); return yes;
+    /* stopped a hair of a second after the last picture: what waits in the loops for the next one (they draw 30 times a second) waits there. A drawing that hands it on when it is only asked whether it moves goes on after it was stopped */
+    r.once(() => r.loops.forEach((q) => q(0.017, r.T += 0.017))); f._api.redraw(); const two = dots(), then = held(f); r.moves(); f._api.redraw();
+    const still = held(f) === then && !differ(two, dots()); r.play = false; f._api.redraw(); return [yes, still];
   };
 };
 async function less(browser, ch) {
   const wrong = [], can = [], T = await twin(browser, ch, least, ch.page.replace('&bare', '')), at = async ({ id, state }) => { await T.say({ show: id, state, fresh: true }); if (!await T.stage.evaluate((id) => came(id), id)) await T.stage.waitForFunction((id) => came(id), id, SLOW); };
   await T.stage.evaluate(`(${waits})()`);
   for (const x of ch.shows) { await at(x); const a = await T.stage.evaluate(() => asks()), what = x.id + (x.state ? ' ' + JSON.stringify(x.state) : ''); if (a.wrong) wrong.push(what + ': ' + a.wrong); if (a.can) can.push([x, what]); }
-  for (const [x, what] of can) { await at(x); if (!await T.stage.evaluate(() => goes())) wrong.push(what + ': it was started, and in three seconds nothing moved'); }
+  for (const [x, what] of can) { await at(x); const [yes, still] = await T.stage.evaluate(() => goes()); if (!yes) wrong.push(what + ': it was started, and in three seconds nothing moved'); if (!still) wrong.push(what + ': it was stopped, and went on when it was only asked whether it moves. In its loop, with dt = 0 the time that waits for the next picture stays where it is'); }
   /* and by hand: a press, and one more */
   const b = T.stage.locator('figure.sim.on .dk-play'), see = () => T.stage.evaluate(() => { const c = document.querySelector('figure.sim.on .sim-stage canvas'); return c.toDataURL('image/webp', 0.5) + document.querySelector('figure.sim.on .dk-play').getAttribute('aria-label'); });
   if (can.length) {

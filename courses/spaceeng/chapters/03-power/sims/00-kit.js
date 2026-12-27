@@ -148,7 +148,7 @@
   };
   /* ---- motion ---- */
   /* Runs step(dt) and draws again, at most 30 times a second, unless step says that nothing moved (false; it is asked with no time at all too, see L.alive). Only where the motion itself explains something: a figure that waits for a hand may stand still. */
-  H.alive = function (api, step) { var acc = 0; api.loop(function (dt) { acc += dt; if (dt && acc < 0.03) return; var d = acc; acc = 0; if (step(d) !== false) api.redraw(); }); };
+  H.alive = function (api, step) { var acc = 0; api.loop(function (dt) { acc += dt; if (dt && acc < 0.03) return; var d = dt && acc; acc -= d; if (step(d) !== false) api.redraw(); }); };
   /* A readout that is written only when its words change: a drawing that moves must not make a screen reader start again. */
   H.say = function (out) { var last = null; return function (html) { if (html !== last) { last = html; out.set(html); } }; };
   /* Along a line of points: at(u) = [x, y, angle] at the share u (0..1) of its length. */
