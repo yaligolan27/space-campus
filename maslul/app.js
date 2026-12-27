@@ -4403,7 +4403,7 @@
       var i = infos[ci], ch = chapter('ap' + c.id.slice(-2)), pc = Math.round(100 * i.strength);
       if (!i.open) return '';
       return '<li><span class="grow"><b>' + esc('פרק ' + c.n + ', ' + (ch ? ch.short : c.title)) + '</b><small>' + esc(i.due ? (i.due === 1 ? 'רעיון אחד מחכה' : i.due + ' רעיונות מחכים') + ' היום' : 'החזרה הבאה ' + inDays(i.next - t)) + '</small></span>' +
-        '<span class="pc num" role="img" aria-label="' + esc('חוזק הזיכרון ' + pc + ' אחוז') + '"><i style="width:' + pc + '%"></i>' + pc + '%</span><a class="link" href="' + SYS.practice + '/ch/' + c.id + '" aria-label="' + esc('תרגול נוסף של פרק ' + c.n) + '">לתרגל</a></li>';
+        '<span class="pc num" role="img" aria-label="' + esc('נשאר בזיכרון ' + pc + ' אחוז') + '"><i style="width:' + pc + '%"></i>' + pc + '%</span><a class="link" href="' + SYS.practice + '/ch/' + c.id + '" aria-label="' + esc('תרגול נוסף של פרק ' + c.n) + '">לתרגל</a></li>';
     }).join('') + '</ul><p>' + (later.length ? esc(later.length === 1 ? 'פרק ' + later[0].n + ' נכנס לכאן אחרי הנושא הראשון שלו. ' : 'עוד ' + later.length + ' פרקים נכנסים לכאן אחרי הנושא הראשון של כל אחד. ') : '') + 'תרגול של פרק אחד לא משנה את מועדי החזרות ולא נספר ברצף.</p>';
   }
   function rvWeeks(s, st, t) {
