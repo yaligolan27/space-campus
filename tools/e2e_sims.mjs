@@ -54,7 +54,8 @@
         one new picture and not hundreds, however often the drawing asked meanwhile (wait and here in engine/campus.js)
     20. a device that asks for less motion: every drawing opens still, and one that can move has a button of its own that starts it and stops it (plays() in
         engine/campus.js). It is there only while something would move, also after a press on any of the drawing's own buttons, to ask that changes nothing
-        in the drawing, it starts what it promises, and the line beside the text still has room for everything. All the other checks look at a page without that button (bare), as most readers see it
+        in the drawing, it starts what it promises, and the line beside the text still has room for everything. A drawing that waits for its photograph has no button until it
+        is here (starts). And every drawing clears its whole canvas before it paints. All the other checks look at a page without that button (bare), as most readers see it
     21. a point that moves by itself and can be taken by hand waits in the hand that holds it: it neither goes on along its way, nor does its drawing start anew
         because a slider follows the hand (held, in api.grab of engine/campus.js) */
 import { createServer } from 'node:http';
@@ -484,9 +485,13 @@ const least = () => {
   window.came = async (id) => { await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return document.querySelector('figure.sim.on')?.dataset.sim === id && !late(); };
   window.asks = () => {
     const { f, c, r, dots } = on(); if (!c) return { can: false, wrong: '' }; f._api.redraw();
-    const wrong = [], b = f.querySelector('.dk-play'), there = !!b && getComputedStyle(b).visibility === 'visible' && b.offsetWidth > 0, was = held(f), one = dots(), can = [0, 1, 2].map(() => r.moves()).pop(); f._api.redraw();
+    const wrong = [], b = f.querySelector('.dk-play'), there = !!b && getComputedStyle(b).visibility === 'visible' && b.offsetWidth > 0, was = held(f), one = dots(), same = () => held(f) === was && !differ(one, dots());
+    const can = [0, 1, 2].map(() => r.moves()).pop(), left = same(); f._api.redraw();
     if (can !== there) wrong.push(can ? 'it can move, and there is no button that starts it' : 'there is a button that starts it, and nothing moves');
-    if (held(f) !== was || differ(one, dots())) wrong.push('it was only asked whether it moves, and it is not what it was. A loop that begins something anew, or counts, starts with if (!dt) return');
+    if (!left) wrong.push('it was only asked whether it moves, and something was painted or written. A loop that paints by itself is stopped at the ctx.clearRect of its drawing (engine/campus.js), so nothing comes before that line');
+    else if (!same()) wrong.push('it was only asked whether it moves, and the next picture is not what it was. A loop that begins something anew, or counts, starts with if (!dt) return');
+    const g = c.getContext('2d'), wipe = g.clearRect; let all; g.clearRect = (...a) => { all = a; return wipe.apply(g, a); }; f._api.redraw(); g.clearRect = wipe; if (all) wipe.apply(g, all);
+    if (!all || dots().some((x) => x >>> 24)) wrong.push('it does not clear its whole canvas before it paints, and what stays there gets bolder with every picture'); f._api.redraw();
     const L = f.querySelector('.dk-line'), z = L && L.getBoundingClientRect(), Q = z ? [...L.children].filter((x) => x.offsetWidth).map((x) => x.getBoundingClientRect()) : [], cap = f.querySelector('.dk-words>.dk-cap');
     if (Q.some((q) => q.left < z.left - 1 || q.right > z.right + 1 || q.bottom > innerHeight + 1)) wrong.push('its controls have no room beside the text');
     if (Q.some((a, i) => Q.some((q, j) => i < j && a.left < q.right - 1 && q.left < a.right - 1 && a.top < q.bottom - 1 && q.top < a.bottom - 1))) wrong.push('two of its controls stand on each other');
@@ -514,6 +519,26 @@ async function less(browser, ch) {
     if (pics[1] === pics[0] || !pics[1].endsWith('לעצור את ההדגמה')) wrong.push(can[0][1] + ': a press on its button did not start it'); if (await T.stage.evaluate(() => !!document.querySelector('figure.sim.on.said'))) wrong.push(can[0][1] + ': a press on its button opened its sentence over the text'); if (pics[2] !== pics[3] || !pics[3].endsWith('להפעיל את ההדגמה')) wrong.push(can[0][1] + ': one more press did not stop it');
   }
   await T.ctx.close(); return [!wrong.length, '\n        ' + wrong.join('\n        ')];
+}
+/* the same button beside a drawing that still waits for its photograph: there is none, and it comes with the photograph, if there is something to start then */
+async function starts() {
+  const ctx = await browsers[0].newContext({ viewport: { width: 400, height: 544 }, reducedMotion: 'reduce', locale: 'he-IL' }), page = await ctx.newPage(), name = 'less motion: a drawing that waits for its photograph';
+  try {
+    await page.goto(BASE + chapters[0].page.replace('&bare', '')); await page.waitForSelector('html.stage');
+    for (const goes of [false, true]) {
+      const got = await page.evaluate(async (goes) => {
+        const id = 'waits-' + goes, frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))), button = () => { const b = document.querySelector('figure.sim.on .dk-play'); return !!b && getComputedStyle(b).visibility === 'visible'; }; let here = false, t = 0, redraw;
+        Campus.sim(id, (host, api) => {
+          const cv = api.canvas(0.6), g = cv.ctx, draw = () => { g.clearRect(0, 0, cv.w, cv.h); if (!here) { cv.el.waits = true; return; } if (!goes) t = 1; g.fillStyle = '#fff'; g.fillRect(20, 20, 90 + 90 * t, 60); };
+          api.slider({ label: 'זמן', min: 0, max: 1, step: 0.1, value: 0 }); api.onDraw(draw); redraw = api.redraw; api.loop((dt) => { if (t < 1) { t += dt; draw(); } });
+        });
+        window.postMessage({ campusStage: 1, show: id, state: null, fresh: true }, '*'); await frame(); if (document.querySelector('figure.sim.on')?.dataset.sim !== id) return 'it is not shown';
+        const before = button(); here = true; redraw(); return [before, button()].join();
+      }, goes);
+      check(name + (goes ? ' gets its button with it' : ' and stands still then has no button, not even for a moment'), got === 'false,' + goes, 'a button before it came, and after: ' + got);
+    }
+  } catch (e) { check(name, false, String(e).slice(0, 200)); }
+  await ctx.close();
 }
 /* half a minute of the time of every drawing: nothing of it comes under its controls, which stand under the last row that it was seen to use (rooms.json). Without WebGL: the same bodies, painted many times faster */
 async function passes(browser, ch) {
@@ -671,17 +696,21 @@ async function comes() {
   await ctx.close();
 }
 await comes();
+if (SIZES.some(([, h]) => h === 544)) await starts();
 /* a long chapter is looked at in pieces of about 50 pictures, side by side (spaceeng/01.2 is its second piece): else its page is still at work long after all the others */
 function pieces(ch) {
   const all = Array.from({ length: Math.ceil(ch.shows.length / 60) }, () => ({ ...ch, ids: [], shows: [] }));
   for (const id of new Set(ch.shows.map((x) => x.id))) { const p = all.reduce((a, b) => b.shows.length < a.shows.length ? b : a); p.ids.push(...ch.ids.filter((x) => x === id)); p.shows.push(...ch.shows.filter((x) => x.id === id)); }
   return all.map((p, i) => ({ ...p, piece: all.length > 1 ? '.' + (i + 1) : '' }));
 }
-/* the longest first, six at a time in a browser: a page waits more than it works. A part takes every other one of that order, so that all parts are about as long */
-const jobs = chapters.flatMap(pieces).flatMap((c) => SIZES.map((s) => [c, s])).sort((a, b) => b[0].shows.length - a[0].shows.length).filter((_, i) => i % PARTS === PART - 1), all = jobs.length;
+/* the longest first, six at a time in a browser: a page waits more than it works. Each goes to the part that has the least so far, so that all parts are about as long:
+   how long all the drawings take at a size was measured, in seconds. At 400×544, the ordinary window, most of the other checks are made */
+const LONG = { '390x224': 86, '359x298': 71, '360x262': 75, '738x330': 62, '760x430': 95, '400x544': 481, '400x411': 120, '1342x714': 134 }, parts = Array(PARTS).fill(0);
+const jobs = chapters.flatMap(pieces).flatMap((c) => SIZES.map((s) => [c, s, c.shows.length * (LONG[s.join('x')] || 100)])).sort((a, b) => b[2] - a[2])
+  .filter((j) => { const p = parts.indexOf(Math.min(...parts)); parts[p] += j[2]; return p === PART - 1; }), all = jobs.length;
 const seconds = () => Math.round((Date.now() - started) / 1000); let done = 0;
 const tell = setInterval(() => console.log(`  ${seconds()} seconds: ${done} of ${all}`), 60000);      /* a run that is stopped in its middle has said how far it came */
-await Promise.all(Array.from({ length: +process.env.HANDS || 6 * browsers.length }, async (_, i) => { while (jobs.length) { await look(browsers[i % browsers.length], ...jobs.shift()); done++; } }));
+await Promise.all(Array.from({ length: +process.env.HANDS || 6 * browsers.length }, async (_, i) => { while (jobs.length) { await look(browsers[i % browsers.length], ...jobs.shift().slice(0, 2)); done++; } }));
 clearInterval(tell); await Promise.all(browsers.map((b) => b.close()));
 server.close();
 console.log(`drawings: ${chapters.reduce((n, c) => n + c.ids.length, 0)} of ${chapters.length} chapters${PARTS > 1 ? `, part ${PART} of ${PARTS}` : ''}, ${count} pictures, ${seconds()} seconds on ${cpus().length} × ${cpus()[0].model}. ${pass} passed, ${fail} failed`);

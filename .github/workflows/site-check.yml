@@ -42,6 +42,11 @@ jobs:
       PLAYWRIGHT_VERSION: "1.63.0"
     steps:
       - uses: actions/checkout@v4
+        env:
+          # ההורדה של המאגר לוקחת בערך דקה, או נתקעת: ב-27.12 היא עמדה 25 דקות, והחלק הזה נפל בלי שבדק דבר.
+          # הורדה שעומדת שתי דקות נעצרת, והפעולה הזאת מנסה שוב לבד, עד שלוש פעמים.
+          GIT_HTTP_LOW_SPEED_LIMIT: "1000"
+          GIT_HTTP_LOW_SPEED_TIME: "120"
         with:
           fetch-depth: 0
       - uses: actions/setup-python@v5
