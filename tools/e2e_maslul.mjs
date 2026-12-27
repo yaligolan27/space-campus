@@ -3190,7 +3190,11 @@ if (on('10', 'the in-person system')) {
       attempt_submit: { passed: true, right: of - 1, total: of, score: (of - 1) / of, pass_mark: 0.7, items: marks, breakdown: Object.fromEntries(Object.keys(bank).map((u, i) => [u, [i ? 10 : 9, 10]])) } };
     const b = await sys('/maslul/#/sys/exam/part/p' + PN, { store: { ...rec, ['campus:apollo-' + end.id.slice(2) + ':exam']: ok }, more: { say }, motion: 'no-preference', width: 390, height: 664 }), s = b.page;
     await s.click('[data-go]', { timeout: 10000 }).catch(() => {}); await s.waitForSelector('#ask .q-t', { timeout: 10000 }).catch(() => {});
+    const eyeAt = async () => { await s.waitForTimeout(700); return s.evaluate(() => { const b = document.getElementById('bg'); return { behind: b.classList.contains('list'), foot: Math.round(parseFloat(getComputedStyle(b).getPropertyValue('--lb'))), words: Math.round(document.querySelector('#ask .q-t, #ask .done-s h1').getBoundingClientRect().top) }; }).catch(() => ({})); };
+    await s.evaluate(() => document.documentElement.setAttribute('data-theme', 'light')); const asks = await eyeAt();
     for (let k = 0; k < of; k++) await s.click('#pfoot .btn', { timeout: 5000 }).catch(() => {});
+    const ready = await eyeAt(); await s.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+    check('before it is sent the photograph, which stood back behind the questions, is open again: on a phone in the light mode its window comes down to the words', asks.behind === true && asks.foot < 110 && ready.behind === false && ready.foot > 250 && ready.foot < ready.words && ready.words - ready.foot < 40, J([asks, ready]));
     await s.click('#pfoot [data-act="send"]', { timeout: 5000 }).catch(() => {}); await s.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
     const told = norm(await text(s, '.done-s')), kept = await s.evaluate((k) => JSON.parse(localStorage.getItem(k) || 'null'), 'campus:' + aid + ':exam');
     check('the last exam of a part, marked by the server: nothing is ahead any more, and the result is kept', norm(await text(s, '.done-s h1')) === 'עברת את כל מבחני התרגול' && told.includes(whole) && !/נשאר/.test(told) && told.includes((of - 1) + ' מתוך ' + of) && told.includes(SYS_NOTE) && noGrade(told) && !!kept && kept.passed === true, J([told, kept]));

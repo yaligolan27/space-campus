@@ -16,7 +16,7 @@
   --coral:#FF9C8A;--corals:rgba(255,156,138,.14);--corali:#FF9C8A;--on-coral:#3A0B02;
   --vio:#C4ACF2;--vios:rgba(196,172,242,.16);--vioi:#D9C9FA;--on-vio:#1A0F38;
   --x-blue:#77C9F3;--x-orange:#FF935C;--x-green:#67DAB2;--x-rose:#F89DA8;--x-violet:#C4ACF2;--x-gold:#F4C767;
-  --veil:rgba(2,4,11,.9);--veil2:rgba(2,4,11,.78);--veil3:rgba(2,4,11,.5);--veil4:rgba(2,4,11,.22);--veil0:rgba(2,4,11,0);--drop:rgba(0,0,0,.55);
+  --veil:rgba(2,4,11,.9);--veil2:rgba(2,4,11,.78);--veil5:rgba(2,4,11,.61);--veil3:rgba(2,4,11,.5);--veil4:rgba(2,4,11,.22);--veil0:rgba(2,4,11,0);--drop:rgba(0,0,0,.55);
   --col:var(--lc,clamp(350px,40vw,620px));--gap:var(--lg,clamp(18px,3.4vw,52px));--barh:76px;--air:clamp(30px,2.7vw,40px);--step:clamp(72px,11vh,104px);
   position:fixed;inset:0;overflow:hidden;color-scheme:dark;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;
 }
@@ -34,7 +34,7 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
 .les-bg .on{opacity:1}
 .les-bg::before,.les-bg::after{content:"";position:absolute;inset:0;z-index:1}
 .les-bg::before{background:var(--veil2);opacity:0}
-.les-bg::after{background:linear-gradient(270deg,var(--veil),var(--veil2) 34%,var(--veil3) 49%,var(--veil4) 62%,var(--veil0) 80%),linear-gradient(180deg,var(--veil2),color-mix(in srgb,var(--veil) 68%,transparent) 52px,var(--veil4) 112px,var(--veil0) 172px)}      /* the small words of the bar have to be read on a bright photograph too: as far down as they stand, the shade is nearly full */
+.les-bg::after{background:linear-gradient(270deg,var(--veil),var(--veil2) 34%,var(--veil3) 49%,var(--veil4) 62%,var(--veil0) 80%),linear-gradient(180deg,var(--veil2),var(--veil5) 52px,var(--veil4) 112px,var(--veil0) 172px)}      /* the small words of the bar have to be read on a bright photograph too: as far down as they stand, the shade is nearly full */
 .wide .les-bg::before{opacity:1}
 .les-page[data-k="film"] .les-bg::before{background:linear-gradient(180deg,rgba(2,4,11,.3) 50%,rgba(2,4,11,.7) 76%);opacity:1}      /* the film has a picture of its own, and round it the photograph of the topic is seen; under its name it is darker */
 .photo .les-bg,.les-page:not(.staged) .les-bg{opacity:1}
