@@ -6520,7 +6520,7 @@ window.ApolloKitLand = [
       var an = ang(now) * D; K.arrow(ctx, cx, cy, cx + (r - 9) * Math.cos(an), cy - (r - 9) * Math.sin(an), C.you, 3);
       if (!sm) K.text(ctx, 'המחוג של הגל', cx, cy + r + 38, C.muted, K.SMALL, 'center', true);
       /* the word that arrives, letter by letter */
-      var got = Math.min(24, Math.floor(at) * b), lx = cv.w - (sm ? 14 : 60), lw = sm ? 58 : 118;
+      var got = Math.min(24, Math.floor(at) * b), lx = cv.w - (sm ? 14 : 60), lw = sm ? 58 : Math.min(118, (lx - cx - r - 44) / 3);      /* the letters end where the words of the dial begin */
       for (i = 0; i < 3; i++) { var cxl = lx - (i + 0.5) * lw, fu = K.clamp((got - i * 8) / 8, 0, 1); K.text(ctx, W[i], cxl, cy - (sm ? 14 : 20), fu >= 1 ? C.c : 'rgba(255,255,255,0.16)', 'bold ' + (sm ? 34 : 60) + 'px Assistant, Heebo, sans-serif'); L.round(ctx, cxl - lw * 0.36, cy + (sm ? 16 : 30), lw * 0.72, 5, 2.5, 'rgba(255,255,255,0.1)'); if (fu) L.round(ctx, cxl + lw * 0.36 - lw * 0.72 * fu, cy + (sm ? 16 : 30), Math.max(5, lw * 0.72 * fu), 5, 2.5, C.c); if (!sm) K.text(ctx, bits.substr(i * 8, 8), cxl, cy + 52, C.muted, K.NUMS); }
       K.text(ctx, 'שלוש אותיות, 24 ביטים, ' + all + ' סמלים', lx - 1.5 * lw, cy + (sm ? 40 : 78), C.text, K.SMALL, 'center', true);
       say('עם ' + n + ' מצבים, כל סמל נושא <b>' + (b === 1 ? 'ביט אחד' : b + ' ביטים') + '</b>. המילה "' + W + '" יוצאת ב-<b>' + all + '</b> סמלים.');
