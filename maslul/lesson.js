@@ -83,12 +83,14 @@
     function tint() { post(where()); F.forEach(function (f) { post(where(), f.fr); }); }
 
     /* ---------- the stage: which simulation is seen, and in what state ---------- */
-    var S = { on: false, now: '', left: {}, next: null };      /* left: simulation -> the state the text left it in, as a string */
+    var S = { on: false, now: '', left: {}, next: null, last: null };      /* left: simulation -> the state the text left it in, as a string. last: what the text showed last */
     function post(m, to) { m.campusStage = 1; try { (to || frame).contentWindow.postMessage(m, '*'); } catch (e) { /* not loaded yet */ } }
     /* The page of the simulations is the heaviest thing here. A topic that opens on a simulation asks for it at once; else it comes
        after what is seen first, the photograph and the still of the film, and not later than it takes to begin to read */
-    function board() { if (!frame.getAttribute('src')) bring(frame, front, function () { return S.on; }); }
-    function bring(fr, host, on) { K.bring(fr, K.stage, function () { return gone || on(); }, function () { amiss(host, fr); }); }
+    function board() {
+      if (!frame.getAttribute('src')) bring(frame, front, function () { return S.on; }, function () { S.on = false; S.now = ''; S.left = {}; S.next = S.last; page.classList.remove('staged'); });
+    }
+    function bring(fr, host, on, lost) { K.bring(fr, K.stage, function () { return gone || on(); }, function () { amiss(host, fr); }, lost); }      /* lost: its pictures are gone, and it comes anew (K.bring) */
     function amiss(host, fr) {                                   /* the simulations did not come into this frame, and their place says so; without fr: they are there now */
       var x = host.querySelector(':scope>.les-vx'); if (x && !fr) x.remove(); if (x || !fr) return;
       host.insertAdjacentHTML('beforeend', '<div class="les-vx les-sx" role="status"><div><p>ההדגמה לא נטענה</p><button type="button" class="btn sm">לנסות שוב</button></div></div>');
@@ -101,7 +103,7 @@
       setTimeout(board, n ? 3000 : 0);
     }
     function show(v, s, asks, led) {                             /* asks: the screen waits to hear what it says there (a challenge). led: the words ask the reader to move something in it */
-      if (!S.on) { S.next = [v, s, asks, led]; board(); return; }
+      S.last = [v, s, asks, led]; if (!S.on) { S.next = S.last; board(); return; }
       var k = s ? JSON.stringify(s) : '', was = S.left[v];
       if (S.now === v && was === k) return;                      /* nothing new is said about it: it stays as the learner left it */
       post({ show: v, state: was === k ? null : s, ms: S.now === v ? 900 : 0, fresh: !s && !!was, ask: !!asks, led: !!led });
@@ -193,7 +195,7 @@
       late = null; if (was) onSize(); if (was && was !== true) reach(was);
       if (!leave() && document.documentElement.classList.contains('fx-key')) { o.fr.focus({ preventScroll: true }); post({ take: 'open' }, o.fr); }
     }
-    function hush() { S.next = null; S.now = ''; post({ show: '' }); }      /* nothing is on the stage */
+    function hush() { S.next = S.last = null; S.now = ''; post({ show: '' }); }      /* nothing is on the stage */
     /* the topic takes the place of the screen before it (.over) when its first picture is there. When that is a simulation it waits
        for it, and no photograph is seen for a moment only; but not for long */
     function come() { if (!gone && root.matches('.over')) { root.classList.remove('over'); K.here(); } }
@@ -507,7 +509,7 @@
     }
     function solve(p) {
       to(p); p.shown = true; p.st = p.task.show;
-      if (p.fig) { p.fig.s = p.st; set(p.fig, p.st, true); reach(p.fig.el); } else { post({ show: p.task.sim, state: p.st, ms: 900, ask: true }); S.left[p.task.sim] = JSON.stringify(p.st); }
+      if (p.fig) { p.fig.s = p.st; set(p.fig, p.st, true); reach(p.fig.el); } else { S.last = [p.task.sim, p.st, true]; if (!S.on) S.next = S.last; post({ show: p.task.sim, state: p.st, ms: 900, ask: true }); S.left[p.task.sim] = JSON.stringify(p.st); }
     }
 
     /* ---------- the short quiz of a topic ----------
@@ -1104,13 +1106,13 @@
       ps.forEach(function (p) {
         var f = p.fig; if (!f || !f.el) return;
         f.far = Math.max(0, p.a - y - R.h, y - p.z) / R.h;
-        if (!f.fr && f.far < 0.8) { f.fr = document.createElement('iframe'); f.fr.title = named(f.v); f.on = f.rest = false; f.el.firstChild.appendChild(f.fr); F.push(f); bring(f.fr, f.el.firstChild, function () { return f.on; }); }
+        if (!f.fr && f.far < 0.8) { f.fr = document.createElement('iframe'); f.fr.title = named(f.v); f.on = f.rest = false; f.el.firstChild.appendChild(f.fr); F.push(f); bring(f.fr, f.el.firstChild, function () { return f.on; }, function () { f.on = f.rest = false; f.el.classList.remove('on'); }); }
         if (f.on && f.rest !== f.far > 0.1 && (f.rest || performance.now() - f.t > 1200)) { f.rest = !f.rest; post({ rest: f.rest }, f.fr); }      /* not before it was drawn */
       });
       F.sort(function (a, b) { return a.far - b.far; });
       while (F.length > ALIVE && F[F.length - 1].far > 1.4) { y = F.pop(); y.fr.remove(); y.fr = null; y.on = false; y.el.classList.remove('on'); amiss(y.el.firstChild); }
     }
-    function set(f, s, asks, led) { told(f, ''); if (f.on) post({ show: f.v, state: s, ms: 900, ask: !!asks, led: !!led }, f.fr); else f.s = s; }      /* one that is not there yet will come so */
+    function set(f, s, asks, led) { told(f, ''); f.s = s; if (f.on) post({ show: f.v, state: s, ms: 900, ask: !!asks, led: !!led }, f.fr); }      /* one that is not there yet will come so, and one that comes anew too */
     function figOf(v, i) {                                       /* the figure that a word in passage i speaks about: its own, or the nearest one before it, or after it */
       var j, a = ps[i]; if (a.fig && a.fig.v === v) return a.fig;
       for (j = i - 1; j >= 0; j--) if (ps[j].fig && ps[j].fig.v === v) break;
@@ -1165,7 +1167,7 @@
       if (a && col.contains(a)) {
         e.preventDefault(); var st = null; try { st = JSON.parse(a.getAttribute('data-state')); } catch (er) { return; }
         if (art()) { b = figOf(a.getAttribute('data-sim'), els.indexOf(a.closest('.les-p'))); if (b) { set(b, st); inSight(b.el); } return; }
-        page.classList.remove('photo'); b = a.getAttribute('data-sim'); if (!S.on) { S.next = [b, st]; return; }
+        page.classList.remove('photo'); b = a.getAttribute('data-sim'); S.last = [b, st]; if (!S.on) { S.next = S.last; return; }
         post({ show: b, state: st, ms: 900 }); S.now = b; if (!(b in S.left)) S.left[b] = '';
         return;
       }

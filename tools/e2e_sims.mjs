@@ -57,7 +57,10 @@
         in the drawing, it starts what it promises, and the line beside the text still has room for everything. A drawing that waits for its photograph has no button until it
         is here (starts). And every drawing clears its whole canvas before it paints. All the other checks look at a page without that button (bare), as most readers see it
     21. a point that moves by itself and can be taken by hand waits in the hand that holds it: it neither goes on along its way, nor does its drawing start anew
-        because a slider follows the hand (held, in api.grab of engine/campus.js) */
+        because a slider follows the hand (held, in api.grab of engine/campus.js)
+    22. when the graphics card lets go of the painter of the three-dimensional drawings, what stands there stays, and the next picture is painted by a new
+        one and is the same; after one that fell at once the code paints by itself (fell in 00-scene.js). When every canvas is blank, as on a computer that
+        slept, the page of the drawings comes anew: section 12 of tools/e2e_maslul.mjs */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
@@ -697,6 +700,28 @@ async function comes() {
 }
 await comes();
 if (SIZES.some(([, h]) => h === 544)) await starts();
+/* the clock is moved: the painter that falls first is twenty seconds old, and the one after it five */
+async function falls() {
+  const ch = chapters.find((c) => c.name === 'spaceeng/04'), id = 't1-orbit'; if (!ch || !ch.ids.includes(id)) return;
+  const ctx = await browsers[0].newContext({ viewport: { width: 400, height: 544 }, reducedMotion: 'reduce', locale: 'he-IL' }), page = await ctx.newPage(), name = 'the graphics card lets go of the painter';
+  await ctx.addInitScript(waits);
+  await ctx.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext, all = window.painters = []; HTMLCanvasElement.prototype.getContext = function (kind, o) { const g = get.call(this, kind, o); if (kind === 'webgl' && g && !all.includes(g)) all.push(g); return g; }; });
+  try {
+    await page.goto(BASE + ch.page); await page.waitForSelector('html.stage'); await page.evaluate((show) => window.postMessage({ campusStage: 1, show, state: null, fresh: true }, '*'), id);
+    await page.waitForSelector('figure.sim.on canvas'); await page.waitForFunction(() => !window.late()); await page.waitForLoadState('networkidle'); await page.waitForTimeout(200);
+    const got = await page.evaluate(async () => {
+      const f = document.querySelector('figure.sim.on'), c = f.querySelector('.sim-stage canvas'), now = Date.now, x = document.createElement('canvas'), p = x.getContext('2d', { willReadFrequently: true }); x.width = x.height = 100;
+      const rest = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r)))), see = () => { p.clearRect(0, 0, 100, 100); p.drawImage(c, 0, 0, 100, 100); return p.getImageData(0, 0, 100, 100).data; };
+      const was = see(), far = () => { const a = see(); return +(a.reduce((s, v, i) => s + Math.abs(v - was[i]), 0) / a.length).toFixed(2); };
+      const fall = async (later) => { Date.now = () => now() + later; window.painters[window.painters.length - 1].getExtension('WEBGL_lose_context').loseContext(); await rest(); const stays = far(); f._api.redraw(); await rest(); return [stays, far(), window.painters.length]; };
+      return was.some((v) => v) && window.painters.length ? [await fall(20000), await fall(25000)] : [];
+    });
+    check(name + ': what stands there stays, and a new one paints the same', got.length === 2 && got[0].join() === '0,0,2', JSON.stringify(got));
+    check(name + ' twice in ten seconds: the code paints by itself', got.length === 2 && got[1][0] === 0 && got[1][1] > 0 && got[1][1] < 3 && got[1][2] === 2, JSON.stringify(got));
+  } catch (e) { check(name, false, String(e).slice(0, 200)); }
+  await ctx.close();
+}
+await falls();
 /* a long chapter is looked at in pieces of about 50 pictures, side by side (spaceeng/01.2 is its second piece): else its page is still at work long after all the others */
 function pieces(ch) {
   const all = Array.from({ length: Math.ceil(ch.shows.length / 60) }, () => ({ ...ch, ids: [], shows: [] }));

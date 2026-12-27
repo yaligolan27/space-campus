@@ -430,6 +430,8 @@ if (want(9)) {
     check('depth: it is there again with the photograph', await drawn(p));
     await p.evaluate(() => document.querySelector('canvas.depth').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()); await tick(p, 300);
     check('depth: a driver that stopped leaves the photograph', !(await p.locator('canvas.depth').count()) && await p.locator('#bg img.on').count() === 1);
+    await p.evaluate(() => { location.hash = '#/practice/go'; }); await p.waitForSelector('#ask .q-t', { timeout: 10000 }); await p.evaluate(() => { location.hash = '#/'; });
+    check('depth: and the next photograph has its depth again', await drawn(p));
     check('depth: no errors', !v.errors.length, v.errors.join(' | '));
     await v.ctx.close();
   }

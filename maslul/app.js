@@ -2255,14 +2255,14 @@
      come a browser says that a page was loaded, the one of the error (Chrome), or puts that page there without a word (Firefox), or leaves
      the frame blank (Safari). So whoever asks for it looks after it, and asks for it again; and when there is no line, or that did not
      help either, amiss() lets its place say so. on(): it answered, or nobody needs it now. It is asked for again without a new place in
-     the history: the way back stays the way out */
-  function bring(fr, src, on, amiss) {
-    var t = 0, n = 0, BLANK = 'about:blank';
+     the history: the way back stays the way out. lost(): what it had painted is gone (below), so it is not on any more, and it is asked for anew */
+  function bring(fr, src, on, amiss, lost) {
+    var t = 0, n = 0, old = false, BLANK = 'about:blank';      /* old: the page whose pictures are gone is still in the frame */
     function where() { try { return fr.contentWindow.location.href; } catch (e) { return ''; } }      /* '': the page of an error, which may not be asked where it is */
     function done() { return !fr.isConnected || on(); }
     function watch(k) {                            /* k: seconds since it was asked for */
       clearTimeout(t); t = setTimeout(function () {
-        var w = where(), late = k >= 8 * (n + 1); if (done() || w && w !== BLANK) return;
+        var w = where(), late = k >= 8 * (n + 1); if (done() || w && w !== BLANK && !old) return;
         if (!w || late) miss(late); else watch(k + 1);
       }, 1000);
     }
@@ -2274,10 +2274,21 @@
     }
     fr.addEventListener('load', function () {
       if (!fr.getAttribute('src') || where() === BLANK) return;
-      clearTimeout(t); t = setTimeout(function () { if (!done()) miss(); }, 900);
+      old = false; clearTimeout(t); t = setTimeout(function () { if (!done()) miss(); }, 900);
     });
+    fr._lost = function () { lost(); n = 0; old = true; tryAgain(fr, ask); tryNow(fr); };
     ask(); tryAgain(fr, function () { if (done()) gotIt(fr); else if (!where() || where() === BLANK) ask(); }, true);
   }
+  /* What was painted can be gone too: after a computer slept, when the driver of its graphics card began anew, when a phone needed its memory.
+     Every canvas is blank then, and so is what the simulations had painted for later. Their page says so (campusLost, tools/build_hub_apollo.py) and
+     comes anew into its frame, in the state that the words ask for. The Moon keeps its last picture and gets it back. Safari does not tell when
+     it happened, so there it gets it whenever the reader comes back */
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.campusLost) [].forEach.call(document.querySelectorAll('iframe'), function (f) { if (f._lost && f.contentWindow === e.source) f._lost(); });
+  });
+  function moons() { [].forEach.call(document.querySelectorAll('.moon'), function (c) { var m = c._moon; if (m && m.on) m.x.putImageData(m.o, 0, 0); }); }
+  document.addEventListener('contextrestored', moons, true);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) moons(); });
   /* every photograph of every screen: until it comes its place is empty, without the sign of a broken picture */
   document.addEventListener('error', function (e) {
     var im = e.target; if (im.tagName !== 'IMG' || !im.getAttribute('src')) return;
@@ -2356,7 +2367,7 @@
         var v = e.target, f = v.querySelector('iframe');
         if (e.isIntersecting && !f) {
           v.innerHTML = '<iframe title="' + esc('ציור: ' + v.getAttribute('data-n')) + '" scrolling="no"></iframe>';
-          bring(v.firstChild, src + v.getAttribute('data-v'), function () { return v.classList.contains('on'); }, function () { if (!v.children[1]) v.insertAdjacentHTML('beforeend', '<div class="les-vx les-sx"><p>הציור לא נטען</p></div>'); });
+          bring(v.firstChild, src + v.getAttribute('data-v'), function () { return v.classList.contains('on'); }, function () { if (!v.children[1]) v.insertAdjacentHTML('beforeend', '<div class="les-vx les-sx"><p>הציור לא נטען</p></div>'); }, function () { v.classList.remove('on'); });
         }
         else if (!e.isIntersecting && f) { v.style.minHeight = v.offsetHeight + 'px'; v.classList.remove('on'); v.innerHTML = ''; }
       });
