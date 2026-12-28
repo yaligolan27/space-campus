@@ -232,6 +232,16 @@ try {
   for (let i = 0; i < 20 && !seen; i++) { await py.waitForTimeout(250); seen = ((await rpc(S.admin, 'admin_health')).errors.recent || []).find((e) => /e2e boom/.test(e.message)); }
   ok(!!seen, 'a code fault on the account page is written to the error log');
   ok(seen && seen.page === '/account/', 'the log keeps the page, without what follows # (' + (seen && seen.page) + ')');
+  /* a drawing of a lesson lives in a frame of its own. Its fault is written too: which drawing, and in which lesson. In its place the learner reads that it did not open */
+  await py.route(/-sims\/\d\d-[^/]+\.js/, async (route) => {
+    const r = await route.fetch(); await route.fulfill({ response: r, body: (await r.text()).replace(/Campus\.sim\(\s*['"][\w-]+['"],\s*function \([^)]*\) \{/g, "$& throw new Error('e2e boom in a drawing');") });
+  });
+  await py.goto(WEB + '/maslul/#/sys/lesson/ap01/L1');
+  seen = null;
+  for (let i = 0; i < 60 && !seen; i++) { await py.waitForTimeout(250); seen = ((await rpc(S.admin, 'admin_health')).errors.recent || []).find((e) => /boom in a drawing/.test(e.message)); }
+  ok(seen && seen.source === 'sim' && /^sim t\d[\w-]+: e2e boom in a drawing$/.test(seen.message) && seen.page === '/maslul/#/sys/lesson/ap01/L1', 'a fault in a drawing of a lesson is written to the log, with its name and the lesson (' + JSON.stringify(seen && [seen.source, seen.message, seen.page]) + ')');
+  const drawn = py.frames().find((f) => /-sims\//.test(f.url())), words = drawn && await drawn.locator('.sim-missing').first().evaluate((n) => n.parentNode.textContent.trim());
+  ok(words === 'ההדגמה לא נפתחה. אפשר להמשיך לקרוא בלעדיה.', 'and in its place the learner reads that it did not open, and nothing else (' + words + ')');
   /* a trainee has no dashboard */
   await py.goto(WEB + '/admin/');
   await py.getByRole('heading', { name: 'אין הרשאה' }).waitFor();

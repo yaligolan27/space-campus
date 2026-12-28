@@ -4449,8 +4449,9 @@ if (on('12', 'a weak line')) {
     return { v, page, lost, came, back: async () => { down = false; await v.ctx.setOffline(true); await v.ctx.setOffline(false); } };
   };
   const comes = (page, sel) => page.waitForSelector(sel, { state: 'attached', timeout: 9000 }).then(() => true, () => false);
-  for (const [name, r, on] of [['a page', 'page', '.les-page.staged'], ['an article', 'article', '.les-fig.on']]) {
-    const t = await fell(topic, SIMS, 1440, { r }), p = t.page, way = () => p.evaluate(() => history.length);
+  const DRAWN = /-sims\/\d\d-[^/]+\.js/;      /* the largest file of that page: the page is here, and the engine too, with nothing to draw */
+  for (const [name, r, on, re] of [['a page', 'page', '.les-page.staged', SIMS], ['an article', 'article', '.les-fig.on', SIMS], ['a page, and only the file of the drawings fell', 'page', '.les-page.staged', DRAWN]]) {
+    const t = await fell(topic, re, 1440, { r }), p = t.page, way = () => p.evaluate(() => history.length);
     await p.waitForSelector('.les-page[data-k]');
     await p.evaluate(() => { const l = document.querySelector('.les-roll'), e = l.querySelector('.les-fig') || l.querySelector('.les-p a[data-sim]'); l.scrollTop += e.getBoundingClientRect().top - innerHeight * 0.4; });
     await comes(p, '.les-sx button');
