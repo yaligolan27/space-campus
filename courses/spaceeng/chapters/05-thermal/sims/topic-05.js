@@ -62,7 +62,7 @@
       });
       K.line(ctx, W, 8, W, h1 - 6, 'rgba(255,255,255,0.14)', 1);
       /* both on one ruler, with every area behind them */
-      var P = L.graph(ctx, { x: 4, y: h1 + 2, w: cv.w - 12, h: cv.h - h1 - 4 }, { x: [0.3, 1.2], y: [-32, 60], xt: [0.3, 0.6, 0.9, 1.2], yt: [-20, 10, 30, 50], fx: function (v) { return K.fmt(v, 1); }, fy: H.deg, xn: sm ? null : 'שטח המקרן, מטרים רבועים', pad: [48, 6, 12, sm ? 22 : 36] }, C);
+      var P = L.graph(ctx, { x: 4, y: h1 + 2, w: cv.w - 12, h: cv.h - h1 - 4 }, { x: [0.3, 1.2], y: [-32, 60], xt: [0.3, 0.6, 0.9, 1.2], yt: [-20, 10, 30, 50], fx: function (v) { return K.fmt(v, 1); }, fy: H.deg, xn: sm ? null : 'שטח המקרן, מטרים רבועים', xu: 'מ"ר', pad: [48, 6, 12, sm ? 22 : 36] }, C);
       ctx.save(); ctx.fillStyle = 'rgba(124,207,155,0.17)'; ctx.fillRect(P.x0, P.Y(30), P.x1 - P.x0, P.Y(10) - P.Y(30)); ctx.restore(); K.text(ctx, 'מותר', P.x1 - 8, P.Y(20), C.c, K.SMALL, 'right', true);
       L.curve(ctx, L.trace(P, function (v) { return H.body(H.HOT, v); }, 0.3, 1.2, 50), '#ff9447', 2.5); L.curve(ctx, L.trace(P, function (v) { return H.body(H.COLD, v); }, 0.3, 1.2, 50), 'rgba(110,170,235,0.45)', 1.5, [5, 5]); L.curve(ctx, L.trace(P, function (v) { return H.body(H.COLD + h.value, v); }, 0.3, 1.2, 50), C.a, 2.5);
       K.line(ctx, P.X(a.value), P.y0, P.X(a.value), P.y1, 'rgba(255,255,255,0.35)', 1); [[hot, '#ff9447'], [cold, C.a]].forEach(function (q) { K.dot(ctx, P.X(a.value), P.Y(q[0]), 6, q[1]); K.ring(ctx, P.X(a.value), P.Y(q[0]), 6, '#fff', 1.4); });
@@ -115,8 +115,8 @@
      ===================================================================================== */
   Campus.sim('t5-heater', function (host, api) {
     var C = api.colors, cv = L.canvas(api, 0.6), CAP = 6 * 900, G0 = 0.42, OUT = -5, t = 0, u = 0;
-    var lo = api.slider({ label: 'נדלק מתחת ל', min: 2, max: 18, step: 1, value: 10, digits: 0, unit: '°', onInput: function () { if (hi.value < lo.value + 1) hi.set(lo.value + 1); } });
-    var hi = api.slider({ label: 'נכבה מעל', min: 3, max: 25, step: 1, value: 14, digits: 0, unit: '°', onInput: function () { if (lo.value > hi.value - 1) lo.set(hi.value - 1); } });
+    var lo = api.slider({ label: 'מתי נדלק', min: 2, max: 18, step: 1, value: 10, digits: 0, unit: '°', onInput: function () { if (hi.value < lo.value + 1) hi.set(lo.value + 1); } });
+    var hi = api.slider({ label: 'מתי נכבה', min: 3, max: 25, step: 1, value: 14, digits: 0, unit: '°', onInput: function () { if (lo.value > hi.value - 1) lo.set(hi.value - 1); } });
     var p = api.slider({ label: 'הספק המחמם', min: 5, max: 30, step: 1, value: 12, digits: 0, unit: 'ואט' });
     var say = L.say(api), view = L.view(api, cv, { yaw: 40, pitch: 22, dist: 1.5, fov: 34, at: [0, 0, 0] });
     api.note('סוללה של 6 קילוגרם על רגליים מבודדות, והגוף סביבה במינוס 5 מעלות, כמו במצב בטוח בלי חימום. שתים עשרה שעות מוצגות בגרף.');
@@ -130,7 +130,7 @@
       for (k = 0; k < 8; k++) items.push({ m: 'box', M: S.mat([-0.1225 + k * 0.035, 0, 0], null, [0.031, 0.24, 0.2]), c: S.mixHex('#3d6ea6', col, 0.7), r: 0.45, metal: 0.25, e: col, ek: 0.18 });
       for (k = -2; k <= 2; k++) items.push({ m: 'box', M: S.mat([0, 0, 0.0 + k * 0.034 - 0.0], null, [0.292, 0.252, 0.011]), c: on ? '#ff7a3a' : '#5b4a40', e: on ? '#ff6a2a' : '#000000', ek: on ? 1 : 0, r: 0.6 });
       S.draw(ctx, { cam: cam, items: items, sun: [0.5, 0.4, -0.7], shine: 0, amb: 0.36, shadow: 0.8 }); L.pill(ctx, H.deg(T, 1), A.x + A.w / 2, A.y + A.h - 16, col, { font: '800 18px "Noto Sans Hebrew", sans-serif', h: 28, 'in': A }); L.pill(ctx, on ? 'המחמם דולק' : 'המחמם כבוי', A.x + A.w / 2, A.y + 18, on ? '#ff9c66' : C.muted, { 'in': A });
-      var P = L.graph(ctx, { x: R.x + 4, y: R.y + (sm ? 2 : 24), w: R.w - 12, h: sm ? R.h - 26 : R.h * 0.62 }, { x: [0, 12], y: [-6, 28], xt: [0, 3, 6, 9, 12], yt: [0, 10, 20], fy: H.deg, xn: sm ? null : 'שעות', pad: [42, 8, 10, sm ? 20 : 36] }, C);
+      var P = L.graph(ctx, { x: R.x + 4, y: R.y + (sm ? 2 : 24), w: R.w - 12, h: sm ? R.h - 26 : R.h * 0.62 }, { x: [0, 12], y: [-6, 28], xt: [0, 3, 6, 9, 12], yt: [0, 10, 20], fy: H.deg, xn: sm ? null : 'שעות', xu: 'שעות', pad: [42, 8, 10, sm ? 20 : 36] }, C);
       ctx.save(); ctx.fillStyle = 'rgba(124,207,155,0.16)'; ctx.fillRect(P.x0, P.Y(28), P.x1 - P.x0, P.Y(10) - P.Y(28)); ctx.restore(); K.text(ctx, 'מותר לסוללה', P.x1 - 6, P.Y(26), C.c, K.SMALL, 'right', true);
       for (k = 0; k < r.o.length; k += 6) if (r.o[k][1]) L.rect(ctx, P.X(k / 120), P.y1 - 8, (P.x1 - P.x0) / 240 + 0.6, 8, '#ff7a3a'); K.line(ctx, P.x0, P.Y(lo.value), P.x1, P.Y(lo.value), 'rgba(110,170,235,0.7)', 1.2, [5, 4]); K.line(ctx, P.x0, P.Y(hi.value), P.x1, P.Y(hi.value), 'rgba(255,148,71,0.7)', 1.2, [5, 4]);
       L.curve(ctx, r.o.filter(function (q, x) { return x % 4 === 0; }).map(function (q, x) { return [P.X(x / 30), P.Y(q[0])]; }), '#fff', 2.6); K.dot(ctx, P.X(i / 120), P.Y(T), 5, col);

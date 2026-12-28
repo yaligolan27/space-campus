@@ -71,7 +71,7 @@
       S.draw(ctx, { cam: cam, items: [S.earthBall([0, 0, 0], 1, S.mul(S.turn([1, 0, 0], 172), S.turn([0, 0, 1], 60)))], sun: [-0.9, 0.35, -0.2], shine: 0.2, amb: 0.12 });
       lines.forEach(function (l) { path(l, 'rgba(110,170,235,0.42)', 1.4, false); }); path(ring, 'rgba(255,255,255,0.5)', 1.6, false);
       if (!hid(p)) { S.arrow(ctx, cam, p, S.add(p, S.scale(B, 0.62)), C.a, 3); var s = cam.at(p); K.dot(ctx, s[0], s[1], 6, C.you); L.pill(ctx, 'הלוויין', s[0], s[1] + 18, C.you, { 'in': A, h: 20 }); } ctx.restore();
-      var P = L.graph(ctx, R, { x: [0, SPAN], y: [0, 2.2], xt: [0, 50, 100, 150, 200], yt: [0, 0.5, 1, 1.5, 2], fy: function (v) { return K.fmt(v, 1); }, xn: sm ? null : 'דקות', yn: 'תנע שנשאר בגלגלים' }, C), all = [], done = []; d.h.forEach(function (v, i) { var q0 = [P.X(i / 2), P.Y(v)]; all.push(q0); if (i / 2 <= T) done.push(q0); });
+      var P = L.graph(ctx, R, { x: [0, SPAN], y: [0, 2.2], xt: [0, 50, 100, 150, 200], yt: [0, 0.5, 1, 1.5, 2], fy: function (v) { return K.fmt(v, 1); }, xn: sm ? null : 'דקות', xu: 'דקות', yn: 'תנע שנשאר בגלגלים, נ·מ·ש' }, C), all = [], done = []; d.h.forEach(function (v, i) { var q0 = [P.X(i / 2), P.Y(v)]; all.push(q0); if (i / 2 <= T) done.push(q0); });
       for (k = 1; k * 98.6 < SPAN - 12; k++) { K.line(ctx, P.X(k * 98.6), P.y0, P.X(k * 98.6), P.y1, 'rgba(255,255,255,0.25)', 1, [3, 4]); L.pill(ctx, 'הקפה אחת', P.X(k * 98.6), P.y0 + 12, C.muted, { h: 19 }); }
       K.line(ctx, P.x0, P.Y(L.EMPTY), P.x1, P.Y(L.EMPTY), C.c, 1.5, [6, 4]); L.pill(ctx, 'כמעט ריק', P.x1 - 4, P.Y(L.EMPTY) - 12, C.c, { align: 'right', h: 19 });
       L.area(ctx, done, P.y1, C.you + '28'); L.curve(ctx, all, C.muted, 1.5, [4, 4]); L.curve(ctx, done, C.you, 3); K.dot(ctx, P.X(T), P.Y(h), 5.5, C.you);
@@ -172,7 +172,7 @@
       }
       ctx.restore();
       L.pill(ctx, 'נטייה ' + K.fmt(Math.abs(a), Math.abs(a) < 10 ? 1 : 0) + '°', A.x + A.w - 10, A.y + A.h - 20, C.you, { align: 'right', font: K.LABEL, h: 26, 'in': A });
-      var sm = L.small(cv), P = L.graph(ctx, R, { x: [0, 600], y: [-50, 50], xt: R.w < 230 ? [0, 300, 600] : [0, 200, 400, 600], yt: [-40, -20, 0, 20, 40], xn: sm ? null : 'דקות', yn: 'הנטייה מהאנך, מעלות' }, C), all = [], done = []; for (k = 0; k <= 300; k++) { var x = 2 * k, p = [P.X(x), P.Y(ang(x))]; all.push(p); if (x <= T) done.push(p); }
+      var sm = L.small(cv), P = L.graph(ctx, R, { x: [0, 600], y: [-50, 50], xt: R.w < 230 ? [0, 300, 600] : [0, 200, 400, 600], yt: [-40, -20, 0, 20, 40], xn: sm ? null : 'דקות', xu: 'דקות', yn: 'הנטייה מהאנך, מעלות' }, C), all = [], done = []; for (k = 0; k <= 300; k++) { var x = 2 * k, p = [P.X(x), P.Y(ang(x))]; all.push(p); if (x <= T) done.push(p); }
       L.curve(ctx, all, C.muted, 1.2, [3, 4]); L.curve(ctx, done, C.you, 2.5); K.dot(ctx, P.X(T), P.Y(a), 5, C.you);
       say(damp ? 'המשכך הרגיע את התנודה, והלוויין נשאר מוטה בערך <b>' + K.fmt(end, 1) + ' מעלות</b> מהאנך. בלי מנוע ובלי דלק.' : 'הכבידה מחזירה את הלוויין אל האנך, אבל בלי משכך הוא מתנדנד עד <b>40 מעלות</b> לכל צד, בלי סוף.');
     });

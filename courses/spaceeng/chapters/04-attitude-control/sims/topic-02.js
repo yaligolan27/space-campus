@@ -49,7 +49,7 @@
       L.pill(ctx, 'הסתובב ' + K.fmt(n[0], n[0] < 10 ? 1 : 0) + '°', A.x + A.w / 2, A.y + A.h - 18, C.you, { font: K.LABEL, h: 26, 'in': A });
       if (f1 || f2) L.pill(ctx, f1 ? 'פעימה' : 'פעימת בלימה', A.x + A.w - 10, A.y + 18, C.b, { align: 'right', 'in': A });
       /* the rate over time */
-      var ym = 4.2, P = L.graph(ctx, R, { x: [0, END], y: [0, ym * (shape === 'open' ? 1 : 1.95)], xt: [0, 20, 40, 60], yt: shape === 'open' ? [0, 1, 2, 3, 4] : [0, 2, 4, 6, 8], xn: sm ? null : 'שניות', yn: 'קצב הסיבוב, מעלות בשנייה' }, C), pts = [], done = [];
+      var ym = 4.2, P = L.graph(ctx, R, { x: [0, END], y: [0, ym * (shape === 'open' ? 1 : 1.95)], xt: [0, 20, 40, 60], yt: shape === 'open' ? [0, 1, 2, 3, 4] : [0, 2, 4, 6, 8], xn: sm ? null : 'שניות', xu: 'שניות', yn: 'קצב הסיבוב, מעלות בשנייה' }, C), pts = [], done = [];
       for (k = 0; k <= 240; k++) { var T = END * k / 240, y = at(T)[1]; pts.push([P.X(T), P.Y(y)]); if (T <= t) done.push([P.X(T), P.Y(y)]); }
       ctx.save(); ctx.fillStyle = C.b + '26'; [[0, p.value], [tb(), tb() + p.value]].forEach(function (g) { if (g[0] < END) ctx.fillRect(P.X(g[0]), P.y0, P.X(Math.min(END, g[1])) - P.X(g[0]), P.y1 - P.y0); }); ctx.restore();
       L.area(ctx, done, P.y1, C.you + '33'); L.curve(ctx, pts, C.muted, 1.5, [4, 4]); L.curve(ctx, done, C.you, 3); K.dot(ctx, P.X(t), P.Y(n[1]), 5, C.you);

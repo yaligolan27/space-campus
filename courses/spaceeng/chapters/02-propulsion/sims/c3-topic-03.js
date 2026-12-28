@@ -41,7 +41,7 @@
       /* the graph */
       ctx.save(); ctx.strokeStyle = C.line; ctx.strokeRect(q.a + 0.5, q.gy0 + 0.5, q.b - q.a, q.gy1 - q.gy0); ctx.restore();
       if (q.y + q.k + q.wall + 27 < q.hn) K.line(ctx, q.xt, q.y + q.k + q.wall + 25, q.xt, q.hn, C.muted, 1, [3, 4]); K.line(ctx, q.xt, q.gy0, q.xt, q.gy1, C.muted, 1, [3, 4]);
-      var rows = [['מאך', C.e, function (m) { return Math.min(1, m / 5); }, K.fmt(mp, mp < 10 ? 1 : 0)], ['מהירות', C.c, speed, K.fmt(Math.round(speed(mp) * VMAX / 10) * 10) + ' מ\'/ש'], ['לחץ', C.a, function (m) { return H.pRatio(m, N.G); }, atm(H.pRatio(mp, N.G) * PC)], ['טמפרטורה', C.b, function (m) { return H.tRatio(m, N.G); }, K.fmt(Math.round((H.tRatio(mp, N.G) * TC - 273) / 10) * 10) + ' מעלות']];
+      var rows = [['מאך', C.e, function (m) { return Math.min(1, m / 5); }, K.fmt(mp, mp < 10 ? 1 : 0)], ['מהירות', C.c, speed, K.fmt(Math.round(speed(mp) * VMAX / 10) * 10) + ' מ\'/ש'], ['לחץ', C.a, function (m) { return H.pRatio(m, N.G); }, N.atm(H.pRatio(mp, N.G) * PC * H.P0, true)], ['טמפרטורה', C.b, function (m) { return H.tRatio(m, N.G); }, K.fmt(Math.round((H.tRatio(mp, N.G) * TC - 273) / 10) * 10) + ' מעלות']];
       rows.forEach(function (z) {
         var pts = [], j; for (j = 0; j <= 120; j++) { var x = -sh.lc + (sh.L + sh.lc) * j / 120; pts.push([X(x), Y(z[2](fl.at(x, 'm')))]); } H.curve(ctx, pts, z[1], 2.6);
       });
@@ -55,7 +55,6 @@
       hand.paint(ctx);
       out.set('ביציאה: מאך <b>' + K.fmt(mE, 1) + '</b>, הלחץ ירד פי <b>' + K.fmt(1 / H.pRatio(mE, N.G), 0) + '</b>, והגז הגיע ל-<b>' + K.fmt(speed(mE) * 100, 0) + '%</b> מהמהירות המרבית האפשרית. בצוואר המהירות היא בדיוק מהירות הקול המקומית.');
     });
-    function atm(p) { return K.fmt(p, p < 1 ? 2 : p < 10 ? 1 : 0) + ' אטמ\''; }
   });
 
   /* ---- the plume against the air, and the thrust coefficient with the height ---- */
@@ -89,8 +88,8 @@
         var top = Math.max(p, pa), room = Math.min(54, r.w / 2 - re - 12), y = ye + Math.max(9, re * 0.3), a = room * Math.sqrt(pa / top), b = Math.min(re * 0.72, room) * Math.sqrt(p / top), rim = st === 'free' ? re * 0.9 : re * N.wide(Math.max(ratio, 0.36), 0.35, 1) + 2;
         [-1, 1].forEach(function (q) { if (a > 5) R.arrow(ctx, cx + q * (rim + a + 3), y, cx + q * (rim + 3), y, C.a, 4); if (b > 5) R.arrow(ctx, cx + q * (rim - 3 - b), y, cx + q * (rim - 3), y, C.b, 4); });
         var xr = r.x + r.w - 9, xl = r.x + 9, ty = r.y + 16;
-        R.word(ctx, 'האוויר', xr, ty, C.a, K.SMALL, true, 'right'); R.word(ctx, pa < 20 ? kpa(pa) : R.lr(kpa(pa)), xr, ty + 16, C.a, K.SMALL, pa < 20, 'right');
-        R.word(ctx, r.w < 200 ? 'הגז' : 'הגז ביציאה', xl, ty, C.b, K.SMALL, true, 'left'); R.word(ctx, R.lr(kpa(p)), xl, ty + 16, C.b, K.SMALL, false, 'left');
+        R.word(ctx, 'האוויר', xr, ty, C.a, K.SMALL, true, 'right'); R.word(ctx, N.atm(pa, true), xr, ty + 16, C.a, K.SMALL, true, 'right');
+        R.word(ctx, r.w < 200 ? 'הגז' : 'הגז ביציאה', xl, ty, C.b, K.SMALL, true, 'left'); R.word(ctx, N.atm(p, true), xl, ty + 16, C.b, K.SMALL, true, 'left');
         R.word(ctx, { free: 'הזרם מתנתק מהדופן', over: 'התרחבות יתר', even: 'התרחבות מותאמת', under: 'התרחבות חסר' }[st], cx, r.y + r.h - 15, '#FFFFFF', K.LABEL, true);
       });
       /* the thrust coefficient against the height */
@@ -108,10 +107,9 @@
       if (ok > 1 && ok < 78) { var yo = P.Y(cf(e, ok)); K.ring(ctx, P.X(ok), yo, 6, C.text, 1.6); if (Math.abs(ok - hk) > 6 || o.x1 - o.x0 > 190) K.text(ctx, 'מותאם', P.X(ok) + 10, yo + 16, C.text, K.NUMS, 'left', true); }
       K.dot(ctx, P.X(hk), P.Y(cf(e, hk)), 7, C.you); hand.paint(ctx);
       var sep = p < N.LET_GO * pa;
-      var state = sep ? 'הגז מתרחב יותר מדי: לחץ היציאה נמוך בהרבה מלחץ האוויר, והזרם מתנתק מדפנות הנחיר. מסוכן.' : ratio < 0.9 ? 'מתרחב יותר מדי: לחץ היציאה נמוך מלחץ האוויר. הפלומה נלחצת פנימה, ומפסידים דחף.' : ratio > 1.15 ? 'מתרחב פחות מדי: לחץ היציאה גבוה מלחץ האוויר. הפלומה מתנפחת החוצה, והגז ממשיך להתרחב כבר מחוץ לנחיר, בלי לדחוף.' : 'מותאם: לחץ היציאה שווה ללחץ האוויר. הפלומה ישרה, וזה הדחף הגבוה ביותר האפשרי בגובה הזה.';
-      out.set('לחץ היציאה ' + K.fmt(p / 1000, p < 10000 ? 1 : 0) + ' kPa, לחץ האוויר ' + (pa < 50 ? 'כמעט 0' : K.fmt(pa / 1000, pa < 950 ? 2 : pa < 10000 ? 1 : 0) + ' kPa') + '. ' + state);
+      var state = sep ? 'הגז מתרחב יותר מדי: לחץ היציאה נמוך בהרבה מלחץ האוויר, והזרם מתנתק מדפנות הנחיר. מסוכן.' : ratio < 0.9 ? 'מתרחב יותר מדי: לחץ היציאה נמוך מלחץ האוויר. הפלומה נלחצת פנימה, ומפסידים דחף.' : ratio > 1.15 ? 'מתרחב פחות מדי: לחץ היציאה גבוה מלחץ האוויר. הפלומה מתנפחת החוצה, והגז ממשיך להתרחב כבר מחוץ לנחיר, בלי לדחוף.' : 'מותאם: לחץ היציאה כמעט שווה ללחץ האוויר. הפלומה ישרה, וזה בערך הדחף הגבוה ביותר האפשרי בגובה הזה.';
+      out.set('לחץ היציאה ' + N.atm(p) + ', לחץ האוויר ' + N.atm(pa) + '. ' + state);
     });
-    function kpa(q) { return q < 20 ? 'כמעט 0' : K.fmt(q / 1000, q < 950 ? 2 : q < 9950 ? 1 : 0) + ' kPa'; }
   });
 
   /* ---- a cone to scale: how long it is, and which way the gas leaves it ---- */
@@ -244,7 +242,7 @@
     var sh = N.bell(6, { rc: 3, lc: 10 }), fl = N.flow(sh), XC = 1.9 * 2 + 0.2, END = 6.5, share = [];      // XC: where the chamber begins to narrow; END: how far the jet is followed behind the exit
     for (k = 0; k <= 60; k++) share.push(Math.sqrt((1 - fl.at(sh.L * k / 60, 'T')) / (1 - fl.at(sh.L, 'T'))));      // the speed along the nozzle, as a part of the speed at the exit
     var pick = api.choice({ label: 'צמד', options: Object.keys(GAS).map(function (key) { return { value: key, label: GAS[key][0] }; }), value: 'h2', onChange: function (v) { if (busy || !GAS[v]) return; var x = GAS[v]; g = x[3]; busy = true; sT.set(x[1]); sM.set(x[2]); busy = false; cur = v; deal(); } });
-    var sT = api.slider({ label: 'טמפרטורה בתא', min: 250, max: 4000, step: 50, value: 3400, unit: 'K', digits: 0, onInput: moved });
+    var sT = api.slider({ label: 'טמפרטורה בתא', min: 250, max: 4000, step: 50, value: 3400, unit: 'קלווין', digits: 0, onInput: moved });
     var sM = api.slider({ label: 'מסה מולקולרית של הגז', min: 2, max: 44, step: 0.5, value: 13.5, unit: 'גרם למול', digits: 1, onInput: moved });
     var out = api.readout();
     api.note('מהירות פליטה אידאלית, בנחיר שמוריד את הלחץ פי 2,000. מנועים אמיתיים מאבדים עוד כמה אחוזים. הטמפרטורות, המסות וחלקי הגזים הם ערכים טיפוסיים ביחס התערובת הנפוץ. גודל המולקולות והקצב שלהן מוגדלים מאוד, אבל היחס בין המהירויות נכון.');
