@@ -31,7 +31,7 @@
       K.dot(ctx, n[0], n[1], 5, C.you); K.ring(ctx, t1[0], t1[1], 9, C.muted, 2.5); K.ring(ctx, t2[0], t2[1], 9, C.c, 2.5); ctx.restore();
       L.pill(ctx, 'שדה ראשון', t1[0] + (sm ? 14 : 0), t1[1] + 22, C.text, { align: sm ? 'right' : 'center', 'in': A, h: 20 }); L.pill(ctx, 'שדה שני', t2[0] - (sm ? 14 : 0), t2[1] + 22, C.c, { align: sm ? 'left' : 'center', 'in': A, h: 20 });
       L.pill(ctx, K.fmt(u * c.T, 0) + ' שניות', A.x + A.w / 2, A.y + 18, C.you, { font: K.LABEL, h: 26, 'in': A });
-      var P = L.graph(ctx, R, { x: [0, 120], y: [0, 6000], xt: [0, 30, 60, 90, 120], yt: [0, 2000, 4000, 6000], xn: sm ? null : 'שניות', yn: 'מהירות כל גלגל, סל"ד' }, C), pts = [], k2, done = [];
+      var P = L.graph(ctx, R, { x: [0, 120], y: [0, 6000], xt: [0, 30, 60, 90, 120], yt: [0, 2000, 4000, 6000], xn: sm ? null : 'שניות', xu: 'שניות', yn: 'מהירות כל גלגל, סל"ד' }, C), pts = [], k2, done = [];
       function rp(v) { return c.rpm * (v < 0.5 ? 2 * v : 2 * (1 - v)); }
       for (k2 = 0; k2 <= 60; k2++) { var v = k2 / 60; pts.push([P.X(v * c.T), P.Y(rp(v))]); if (v <= u) done.push([P.X(v * c.T), P.Y(rp(v))]); } done.push([P.X(u * c.T), P.Y(rp(u))]);
       L.area(ctx, done, P.y1, C.you + '2e'); L.curve(ctx, pts, C.muted, 1.5, [4, 4]); L.curve(ctx, done, C.you, 3); K.dot(ctx, P.X(u * c.T), P.Y(rp(u)), 5, C.you);
@@ -63,7 +63,7 @@
       ctx.clearRect(0, 0, cv.w, cv.h); S.stars(ctx, cam, { a: 0.5 }); var glow = {}; if (hx) ['w1', 'w2', 'w3', 'w4'].forEach(function (w) { glow[w] = hx; });
       S.draw(ctx, { cam: cam, items: S.move(S.sat({ wing: 0, open: 1, spin: [spin, spin * 1.1, spin * 0.94, spin * 1.05], glow: glow, hide: { tank: 1, tube: 1, battery: 1, computer: 1, tx: 1, gyro: 1, rodx: 1, rody: 1, rodz: 1 } }), [0, 0, 0], S.turn([0.3, 0.8, 0.5], tilt)), sun: [0.35, 0.55, -0.75], shine: 0.5, amb: 0.24 });
       L.pill(ctx, lost ? 'הגלגלים מלאים, הלוויין מתחיל להסתובב' : K.fmt(Math.round(Math.min(1, b / CAP) * 60) * 100) + ' סל"ד בכל גלגל', A.x + A.w / 2, A.y + A.h - 16, col, { 'in': A, h: 24, font: sm ? K.SMALL : K.LABEL });
-      var P = L.graph(ctx, R, { x: [0, 14], y: [0, 6000], xt: [0, 2, 4, 6, 8, 10, 12, 14], yt: [0, 2000, 4000, 6000], xn: sm ? null : 'ימים', yn: 'מהירות הגלגלים, סל"ד' }, C), k, m = 6000 / CAP, lo = [], wig = [];
+      var P = L.graph(ctx, R, { x: [0, 14], y: [0, 6000], xt: [0, 2, 4, 6, 8, 10, 12, 14], yt: [0, 2000, 4000, 6000], xn: sm ? null : 'ימים', xu: 'ימים', yn: 'מהירות הגלגלים, סל"ד' }, C), k, m = 6000 / CAP, lo = [], wig = [];
       for (k = 0; k <= 700; k++) { var T = 14 * k / 700, B = base(T); if (T > t) break; lo.push([P.X(T), P.Y(Math.min(6000, B * m))]); wig.push([P.X(T), P.Y(Math.min(6000, (B + SLEW * Math.abs(Math.sin(T * Math.PI * 6))) * m))]); }
       var yr = P.Y(6000 - SLEW * m); L.rect(ctx, P.x0, P.y0, P.x1 - P.x0, yr - P.y0, C.b + '1c'); K.line(ctx, P.x0, yr, P.x1, yr, C.b, 1.2, [4, 4]); K.line(ctx, P.x0, P.Y(6000), P.x1, P.Y(6000), C.d, 2);
       L.pill(ctx, 'אין מקום לסיבוב של 30°', P.x1 - 4, yr + 13, C.b, { align: 'right', h: 20 });

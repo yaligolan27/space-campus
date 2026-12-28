@@ -228,7 +228,7 @@
     L.sat(ctx, cw * 0.98, Y(-42), 19, { yaw: 40, pitch: 18, wing: 20 }); station(ctx, cw * 4.05, Y(-52), 19, 178, 38);
     q.forEach(function (r, i) { var a = Y(Math.max(r[0], r[1])), b = Y(Math.min(r[0], r[1])), x = cw * (i + 0.5), low = i === 2 || i === 3, c = r[2] === SUN ? C.you : r[2]; L.round(ctx, x - cw * 0.36, a, cw * 0.72, Math.max(4, b - a), 4, r[2]); if (i < 3) K.line(ctx, x + cw * 0.36, Y(r[1]), x + cw * 0.64, Y(r[1]), C.muted, 1.2, [3, 3]);
       K.text(ctx, r[3], x, low ? b + 11 : a - 24, c, K.SMALL, 'center', true); K.text(ctx, '\u2066' + r[4] + '\u2069', x, low ? b + 25 : a - 10, c, K.LABEL, 'center'); });
-    K.line(ctx, cw * 3.92, Y(-116.9), w - 2, Y(-116.9), C.text, 1.8);
+    K.line(ctx, cw * 3.92, Y(-116.9), w - 2, Y(-116.9), C.text, 1.8); K.text(ctx, 'הנדרש', cw * 4.5, Y(-116.9) + 11, C.text, K.SMALL, 'center', true);      // the four numbers add up to -94, and 22 is what stands over this line
     var u = (t * 0.2) % 1, P = [[0.5, 0], [0.5, 10], [1.5, 10], [1.5, 35.6], [2.5, 35.6], [2.5, -144.4], [3.5, -144.4], [3.5, -94.4], [4.5, -94.4]], n = u * 8, j = Math.min(7, Math.floor(n)), v = n - j; if (t > 0.02) K.dot(ctx, cw * (P[j][0] + (P[j + 1][0] - P[j][0]) * v), Y(P[j][1] + (P[j + 1][1] - P[j][1]) * v), 4.5, C.text);
     foot(ctx, w, h, 'מחברים, מחסרים, ורואים מה נשאר', C.text);
   }));
