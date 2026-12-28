@@ -46,12 +46,14 @@
 | נושא 2 | הספק סילון = ½·ṁ·vₑ²; מנוע של שלב ראשון מגיע ליותר מגיגה-ואט | חישוב לפי זרימה ומהירות פליטה טיפוסיות; s-sutton |
 | נושא 3 | מהירות פליטה גדלה עם הטמפרטורה בתא וקטנה עם המסה המולקולרית (√(T/M)) | s-sutton |
 | נושא 3 | בצוואר הגז מגיע בדיוק למהירות הקול, ובחלק המתבדר ממשיך להאיץ | s-sutton |
-| נושא 3 | יחס התפשטות: שלב ראשון 15 עד 40, שלב עליון מאה ויותר | s-sutton |
+| נושא 3 | יחס התפשטות: שלב ראשון 15 עד 40, שלב עליון היום לרוב מאה ויותר (Vinci ‏243) | [NASA SP-8120](https://ntrs.nasa.gov/api/citations/19770009165/downloads/19770009165.pdf), [NASA, 2017](https://ntrs.nasa.gov/api/citations/20170008949/downloads/20170008949.pdf), [DLR](https://elib.dlr.de/22840/1/rb1357_DGLR-2005-105-B.pdf) |
+| נושא 3 | הגז בתא: נפט וחמצן כ-3,600 קלווין, 22 גרם למול, γ ‏1.22; מימן וחמצן כ-3,400 קלווין, γ ‏1.2 | [NASA SP-125](https://ntrs.nasa.gov/api/citations/19710019929/downloads/19710019929.pdf), עמוד 85: ‏3,589 קלווין, 22.5, 1.222 לנפט, 3,356 קלווין ו-1.213 למימן; [NASA, 1973](https://ntrs.nasa.gov/api/citations/19730011573/downloads/19730011573.pdf): ‏3,444 קלווין למימן |
 | נושא 3 | מקדם הפיזור λ = (1 + cos α)/2; בחצי זווית של 15° הוא 98.3% | חישוב |
 | נושא 4 | Δv = vₑ·ln(m₀/m_f); יחס מסות 2 נותן 0.69 מהירויות פליטה | חישוב |
 | נושא 4 | מסלול נמוך דורש כ-7.8 ק"מ בשנייה, ומשגר כ-9.4 | s-smad, s-curtis |
 | נושא 5 | הכבידה, הגרר וההיגוי לוקחים יחד 1.5 עד 2 ק"מ בשנייה בדרך למסלול | s-smad, s-curtis |
-| נושא 5 | Max Q כדקה אחרי ההמראה; במעבורת החלל המנועים ירדו לכ-65% עד 72% מהדחף | s-nasa-sts |
+| נושא 5 | Max Q דקה עד דקה וחצי אחרי ההמראה, בגובה 11 עד 14 ק"מ: מעבורת החלל 59 שניות, Proton ‏65.5, אפולו 76 עד 86 | [NASA SP-4029](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_18-20_Ascent_Data.htm), [דוח הוועדה על Challenger](https://www.nasa.gov/history/rogersrep/v1ch3.htm), [ILS, מדריך Proton](https://www.ilslaunch.com/wp-content/uploads/pdf/PMPG%20Section%202.pdf) |
+| נושא 5 | במעבורת החלל המנועים ירדו לפני Max Q לכ-65% עד 72% מהדחף | s-nasa-sts |
 | נושא 5 | יחס דחף למשקל בהמראה 1.2 עד 1.5 | s-curtis |
 | נושא 5 | הסיבוב של כדור הארץ נותן 465 מ'/ש' בקו המשווה, כפול cos φ: קורו (5.2°) 463, קייפ קנוורל (28.5°) 409, בייקונור (46.0°) 323. קו הרוחב של בייקונור הוא של אתר השיגור עצמו, 46.0° עד 46.1°; הטבלה של s-smad נותנת 45.6°, המקום של העיר | חישוב; קווי הרוחב: s-smad, ולבייקונור [ILS, מדריך Proton](https://www.ilslaunch.com/wp-content/uploads/pdf/PMPG%20Section%202.pdf) |
 | נושא 5 | שיגור מזרחה ישר נותן נטייה שווה לקו הרוחב; שינוי מישור נעשה באפוגיאה של מסלול המעבר | s-curtis (וגם פרק 1) |
@@ -79,6 +81,7 @@
 | פתיחה | הניו יורק טיימס פרסם תיקון ב-17.7.1969 | התיקון פורסם ב-17.7.1969 | [NASA](https://www.nasa.gov/history/95-years-ago-goddards-first-liquid-fueled-rocket/) | תואם |
 | פתיחה | הניו יורק טיימס לעג לגודארד ב-13.1.1920 | מאמר המערכת מ-13.1.1920 | [NASA](https://www.nasa.gov/history/95-years-ago-goddards-first-liquid-fueled-rocket/) | תואם |
 | פתיחה | רקטה מאיצה בריק, בלי אוויר שאפשר לדחוף | הדחף נוצר מהגז שיוצא, ובריק הוא אפילו גדול יותר | [NASA](https://www.grc.nasa.gov/www/k-12/rocket/TRCRocket/rocket_principles.html) | תואם |
+| פתיחה | כ-90 אחוזים מהמסה של משגר הם דלק | 85 עד 90 אחוזים, ופחות מ-2 אחוזים מטען | [D. Pettit, NASA, הרצאה ב-Caltech](https://kiss.caltech.edu/lectures/Pettit_Lecture_2015.html) | תוקן. היה: יותר מ-90 אחוזים |
 | נושא 1 | מנוע RS-25: דחף של 2.3 מיליון ניוטון בריק | 512,300 פאונד, שהם 2.28 מיליון ניוטון | [L3Harris, דף נתונים](https://l3harris.com/sites/default/files/2024-07/l3harris-ar-rs-25-spec-sheet.pdf) | תואם |
 | נושא 1 | מנוע F-1 של Saturn V: 6.8 מיליון ניוטון | 1,522,000 פאונד, שהם 6.77 מיליון ניוטון | [Purdue University](https://engineering.purdue.edu/~propulsi/propulsion/rockets/liquids/f1.html) | תואם |
 | נושא 1 | המנוע הראשי של Orion: 25,700 ניוטון | 25.7 אלף ניוטון | [ESA](https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/Orion/European_Service_Module_Propulsion) | תואם |
@@ -90,8 +93,13 @@
 | נושא 2 | דחף סגולי של הידרזין: 220 עד 235 שניות | 230 שניות | Curtis, עמוד 257 | תואם |
 | נושא 2 | דחף סגולי של מימן וחמצן: כ-450 שניות | 455 שניות | Curtis, עמוד 257 | תואם |
 | נושא 2 | מנוע ההול הגדול של נאס"א: 0.586 ניוטון, 2,736 שניות | 586 מילי-ניוטון, 2,736 שניות ב-12 קילוואט | [NASA NTRS](https://ntrs.nasa.gov/api/citations/20250003901/downloads/AEPS%20Status%20IEPC%20to%20JoEP%20Final%20SubmissionRS.pdf) | תואם |
+| נושא 2 | המנוע הכימי החסכוני ביותר: כ-465 שניות | 465.5 שניות, במנוע RL10B-2 | SMAD, עמוד 538 | תוקן. היה: כ-450 בתור גבול הכימיה |
+| נושא 2 | מנוע של שלב ראשון מאבד בהמראה כעשירית מהדחף, ולפעמים יותר | 418,000 ליברות על הקרקע, 512,300 בריק: 18% פחות | [L3Harris, דף נתונים של RS-25](https://l3harris.com/sites/default/files/2024-07/l3harris-ar-rs-25-spec-sheet.pdf) | תוקן. היה: כמה אחוזים |
 | נושא 3 | דחף סגולי של גז קר: כ-70 שניות | 45 עד 73 שניות | SMAD, עמוד 533 | תואם |
 | נושא 3 | נחיר בצורת פעמון הוא הצורה הנפוצה ביותר | כמעט לכל המנועים המבצעיים יש נחיר כזה | [NASA SP-8120](https://ntrs.nasa.gov/api/citations/19770009165/downloads/19770009165.pdf) | תואם |
+| נושא 3 | נחיר של שלב ראשון: יחס התפשטות של 15 עד 40 | F-1: ‏16, Titan: ‏15, J-2: ‏27 | [NASA SP-8120](https://ntrs.nasa.gov/api/citations/19770009165/downloads/19770009165.pdf) | תואם |
+| נושא 3 | נחיר של שלב עליון: היום לרוב יחס של מאה ויותר | 243 | [DLR, המנוע Vinci](https://elib.dlr.de/22840/1/rb1357_DGLR-2005-105-B.pdf) | תוקן. היה בלי "היום": במנועים ותיקים היחס קטן יותר, למשל 27 ב-J-2 |
+| נושא 3 | נפט וחמצן נשרפים בכ-3,600 קלווין | 3,589 קלווין, מסה מולקולרית 22.5 | [NASA SP-125, עמוד 85](https://ntrs.nasa.gov/api/citations/19710019929/downloads/19710019929.pdf) | תואם |
 | נושא 4 | משוואת הרקטה, לחישוב כמות הדלק | הדוגמה שבספר יוצאת 828 ק"ג. הנוסחה שבקורס, על אותם נתונים: 827.5 | SMAD, עמוד 400 | תואם |
 | נושא 4 | משוואת הרקטה פורסמה ב-1903 בידי מורה רוסי למתמטיקה | מורה, 1903 | [NASA](https://www.nasa.gov/wp-content/uploads/2012/07/rockets-educator-guide-20.pdf) | תואם |
 | נושא 4 | מאז 2020 חלליות מתחברות ללוויינים ותיקים ומשמשות להם מנוע | MEV-1 התחברה ב-2020 | [Northrop Grumman](https://news.northropgrumman.com/satellites/Northrop-Grumman-Achieves-First-Ever-Undocking-Between-Two-Commercial-Spacecraft-in-Geosynchronous-Orbit) | תואם |
@@ -104,6 +112,7 @@
 | נושא 5 | בייקונור: קו רוחב 46.0°, תרומה של 323 מטר בשנייה | משטחים 24 ו-39: 46.1° צפון | [ILS, מדריך Proton](https://www.ilslaunch.com/wp-content/uploads/pdf/PMPG%20Section%202.pdf) | תוקן. היה: 45.6°, המקום של העיר ולא של אתר השיגור, ו-325 |
 | נושא 5 | משגרים רבים היום בנויים משני שלבים | 133 מתוך 311 השיגורים של 2026 היו של Falcon 9, שיש לו שני שלבים. הספירה שלנו | [הקטלוג של J. McDowell](https://planet4589.org/space/gcat/data/derived/launchlog.html) | תואם |
 | נושא 5 | משגר בעל שלב אחד לא מגיע למסלול | אין היום משגר שמביא מטען למסלול בשלב אחד | SMAD, עמוד 532 | תואם |
+| נושא 5 | הלחץ הדינמי המרבי: דקה עד דקה וחצי אחרי ההמראה, בגובה 11 עד 14 ק"מ | משגרי אפולו: 76 עד 86 שניות, 12 עד 14 ק"מ | [NASA SP-4029](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_18-20_Ascent_Data.htm) | תוקן. היה: כדקה. במעבורת החלל זה קרה אחרי 59 שניות |
 | נושא 6 | דחף סגולי של מנועים חשמליים: 1,500 עד 4,000 שניות | מנועי יונים 1,500 עד 10,000, מנועי הול 1,000 עד 3,000 | SMAD, עמוד 547 | תואם |
 | נושא 6 | לווייני Starlink עברו מקריפטון לארגון | קריפטון עד יולי 2023, ארגון מהדור השני | [מאמר בכנס IEPC, 2024](https://electricrocket.org/IEPC_2024/195.pdf) | תואם |
 | נושא 6 | מנוע ההול הראשון בחלל: לוויין סובייטי, 1971 | לוויין Meteor, 1971 | [JPL, הספר של Goebel ו-Katz](https://descanso.jpl.nasa.gov/SciTechBook/series1/Goebel_09_Chap9_Flight.pdf) | תואם |

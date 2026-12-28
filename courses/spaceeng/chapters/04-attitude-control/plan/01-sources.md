@@ -62,7 +62,9 @@
 | נושא 5 | הכבידה מיישרת לוויין ארוך, כך שקצה אחד פונה לכדור הארץ | אותו עיקרון, עם נוסחת המומנט. גם אצל Yang, עמ' 62 | Curtis, עמודים 533 ו-540 | תואם |
 | נושא 5 | LDEF: גליל של כמעט עשרה טון | 9,710 ק"ג | [NASA NSSDCA](https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1984-034B) | תואם |
 | נושא 5 | הגשושית Dawn איבדה גלגלים ב-2010, ב-2012 וב-2017 | 2010, 2012, ‏23.4.2017 | [NASA](https://science.nasa.gov/mission/dawn/mission-status/) | תואם |
+| נושא 5 | אחד מארבעת הגלגלים של תחנת החלל נכשל ביוני 2002 | 8.6.2002 | [NASA](https://ntrs.nasa.gov/api/citations/20100021932/downloads/20100021932.pdf) | תואם |
 | נושא 6 | Hitomi עמד במקום ודיווח על סיבוב של 21.7° בשעה | 21.7° בשעה | [JAXA, דו"ח החקירה (ביפנית)](https://www.jaxa.jp/press/2016/05/files/20160531_hitomi_01_j.pdf) | תואם |
 | נושא 6 | הקשר עם SOHO אבד ב-24.6.1998 | 24.6.1998 | [SOHO, יומן ההצלה](https://soho.nascom.nasa.gov/about/Recovery/docs/recovery_diary.html) | תואם |
 | נושא 6 | SOHO: אות ראשון באוגוסט, חזרה לעבודה בסוף ספטמבר | 3 באוגוסט, 25 בספטמבר | [SOHO, יומן ההצלה](https://soho.nascom.nasa.gov/about/Recovery/docs/recovery_diary.html) | תואם |
 | נושא 6 | המכל של SOHO הופשר ב-275 שעות של חימום | 275 שעות | [SOHO, יומן ההצלה](https://soho.nascom.nasa.gov/about/Recovery/docs/recovery_diary.html) | תואם |
+| סיכום | הדיוק של טלסקופ האבל: כמו להחזיק קרן אור על מטבע במרחק 320 ק"מ | קרן לייזר על מטבע במרחק 320 ק"מ | [NASA, Hubble by the Numbers](https://science.nasa.gov/mission/hubble/overview/about-hubble/hubble-by-the-numbers/) | תואם |
