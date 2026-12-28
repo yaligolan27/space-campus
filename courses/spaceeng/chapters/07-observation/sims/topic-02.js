@@ -28,7 +28,7 @@
         ctx.save(); ctx.beginPath(); ctx.rect(x, y, q, q); ctx.clip(); ctx.imageSmoothingEnabled = p < 1.2; ctx.drawImage(sheet.c, x + q / 2 - t[1] * q / 2 / r, y + q / 2 - t[2] * q / 2 / r, pw * q / 2 / r, ph * q / 2 / r); ctx.restore(); L.rect(ctx, x, y, q, q, null, 'rgba(255,255,255,0.3)');
         var X = P.X(t[1]), Y = P.Y(t[2]); if (E.inside(P, X, Y)) { ctx.save(); ctx.strokeStyle = t[4]; ctx.lineWidth = 2; ctx.strokeRect(X - r * P.k * 0.7, Y - r * P.k * 0.7, r * P.k * 1.4, r * P.k * 1.4); ctx.restore(); L.pill(ctx, t[0], X, Y - r * P.k * 0.7 - 13, t[4], { h: 19, 'in': P.box }); }
         if (sm) { K.text(ctx, t[0] + ': ' + E.n(n, n < 9.95 ? 1 : 0), x + q / 2, y + q + 13, C.text, K.SMALL, 'center', true); K.text(ctx, ['נעלם', 'כתם', 'אולי', 'מזהים'][v[1]], x + q / 2, y + q + 28, col, K.SMALL, 'center', true); }
-        else { K.text(ctx, t[0] + ', ' + E.n(t[3]) + ' מטר', x - 12, y + 18, C.text, K.LABEL, 'right', true); K.text(ctx, E.n(n, n < 9.95 ? 1 : 0) + ' פיקסלים לאורך', x - 12, y + 42, C.muted, K.SMALL, 'right', true); K.text(ctx, v[0], x - 12, y + 64, col, K.SMALL, 'right', true); }
+        else { K.text(ctx, t[0] + ', ' + E.n(t[3]) + ' מטר', x - 12, y + 18, C.text, K.LABEL, 'right', true); K.text(ctx, Campus.one(E.n(n, n < 9.95 ? 1 : 0) + ' פיקסלים לאורך'), x - 12, y + 42, C.muted, K.SMALL, 'right', true); K.text(ctx, v[0], x - 12, y + 64, col, K.SMALL, 'right', true); }
       });
       say('רכב באורך 4.6 מטר תופס <b>' + E.n(4.6 / p, 4.6 / p < 9.95 ? 1 : 0) + '</b> פיקסלים, ובית של 14 מטר תופס ' + E.n(14 / p, 14 / p < 9.95 ? 1 : 0) + '.');
     });

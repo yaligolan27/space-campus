@@ -2784,7 +2784,7 @@ main:focus{outline:none}
 <p><span class="c-b">הלוויין הכתום</span> מקיף באותו כיוון, במסלול מעגלי מעל קו המשווה. בגובה ההתחלתי, 20,200 ק"מ, הוא מהיר מהתחנה ועוקף אותה פעם ביממה. לכן מהקרקע רואים אותו חוצה את השמיים ונעלם מתחת לאופק.</p>
 <p>צלחת לוויין ביתית מוברגת לקיר, כמו זאת שבסימולציה. אין לה מנוע, והיא לא עוקבת אחרי שום דבר. ובכל זאת היא קולטת שידור מלוויין שנע ביותר מ-11,000 קמ"ש.</p>
 <p>כדי שזה יעבוד, הלוויין חייב להישאר כל הזמן באותה נקודה בשמיים. כבר ראינו שככל שהמסלול גבוה יותר, ההקפה ארוכה יותר. כאן ננצל את זה.</p>
-<p><a class="sim-set" data-sim="t6-sync" data-state='{"h":30000}'>בגובה 30,000 ק"מ</a> ההקפה נמשכת כ-19 שעות, והלוויין עדיין מקדים את התחנה ב-90° בכל יממה. <a class="sim-set" data-sim="t6-sync" data-state='{"h":42000}'>בגובה 42,000 ק"מ</a> ההקפה כבר ארוכה מיממה, והוא מפגר. ביניהם יש גובה אחד שבו הוא לא מקדים ולא מפגר: <a class="sim-set" data-sim="t6-sync" data-state='{"h":35786}'>35,786 ק"מ</a>.</p>
+<p><a class="sim-set" data-sim="t6-sync" data-state='{"h":30000}'>בגובה 30,000 ק"מ</a> ההקפה נמשכת כ-19 שעות, והלוויין עדיין מקדים את התחנה בכ-90° בכל יממה. <a class="sim-set" data-sim="t6-sync" data-state='{"h":42000}'>בגובה 42,000 ק"מ</a> ההקפה כבר ארוכה מיממה, והוא מפגר. ביניהם יש גובה אחד שבו הוא לא מקדים ולא מפגר: <a class="sim-set" data-sim="t6-sync" data-state='{"h":35786}'>35,786 ק"מ</a>.</p>
 <p>שם הלוויין והתחנה מסתובבים יחד, כמו שני סוסים על אותה קרוסלה. את הגובה הזה מודדים מעל קו המשווה. המרחק של הלוויין ממרכז כדור הארץ, רדיוס המסלול, הוא 42,164 ק"מ.</p>
 <p>עכשיו הסתכלו על השמיים שמעל הצלחת: הלוויין תלוי במקום, והכוכבים חולפים מאחוריו. מכאן השם <span class="term" data-term="geo">מסלול גאוסטציונרי</span> (Geostationary): נייח ביחס לכדור הארץ. אבל שימו לב למהירות שלו.</p>
 <p>הלוויין לא עומד. הוא נע ב-3.07 ק"מ בשנייה, יותר מפי עשרה ממטוס נוסעים, ומשלים בכל יממה הקפה של 265,000 ק"מ. הוא רק נראה עומד, כי אנחנו מסתובבים איתו.</p>
@@ -3364,6 +3364,27 @@ window.Campus = (function () {
   /* pts feed the daily streak (a day counts from 3 points: one finished session, or three answered checks). Only retrieval earns points. */
   function bump(pts, xp) { var a = cstore.get('act', { days: {}, xp: 0 }), d = today(); a.days[d] = (a.days[d] || 0) + pts; a.xp = (a.xp || 0) + (xp || 0); cstore.set('act', a); }
 
+  /* One of a thing. A drawing writes a number and then its unit, and at one the unit is still that of many: "אחרי 1 שנים", "ב-1 דקות". Here it is said the way people say it: "אחרי שנה אחת",
+     "בדקה אחת", "עברה דקה אחת", "כל יום". It changes what is shown and nothing else: a challenge reads the sentence as the drawing wrote it (raw, in speak()).
+     A new unit is added here. Where a word that has to change too comes after it (an adjective, a second noun), the two stand here together, or the sentence is left as it is and
+     tools/e2e_sims.mjs asks for it. For words on a canvas: Campus.one(s). */
+  var ONE = { 'שנים': 'שנה אחת', 'חודשים': 'חודש אחד', 'שבועות': 'שבוע אחד', 'ימים': 'יום אחד', 'שעות': 'שעה אחת', 'דקות': 'דקה אחת', 'שניות': 'שנייה אחת', 'הקפות': 'הקפה אחת', 'סיבובים': 'סיבוב אחד', 'פעמים': 'פעם אחת',
+    'מעלות': 'מעלה אחת', 'דציבלים': 'דציבל אחד', 'ביטים': 'ביט אחד', 'ביט': 'ביט אחד', 'דגימות': 'דגימה אחת', 'פיקסלים': 'פיקסל אחד', 'תמונות': 'תמונה אחת', 'לוויינים': 'לוויין אחד', 'שכבות': 'שכבה אחת', 'חלקיקים': 'חלקיק אחד', 'מנות': 'מנה אחת',
+    'מטרים': 'מטר אחד', 'צללים': 'צל אחד', 'הדלקות': 'הדלקה אחת', 'מעברים': 'מעבר אחד', 'חליפות': 'חליפה אחת', 'סדרות': 'סדרה אחת', 'פגיעות': 'פגיעה אחת', 'מילים': 'מילה אחת', 'שגיאות': 'שגיאה אחת', 'מקדמים': 'מקדם אחד', 'שליליות': 'שלילית אחת',
+    'סיבוב': 'סיבוב אחד', 'צעד': 'צעד אחד', 'נקודה': 'נקודה אחת', 'ממסר': 'ממסר אחד', 'סינוס': 'סינוס אחד', 'יריעה': 'יריעה אחת', 'שורה': 'שורה אחת',
+    'אורכי גל': 'אורך גל אחד', 'תמונות נקיות': 'תמונה נקייה אחת', 'ביטים שגויים': 'ביט שגוי אחד', 'דקות צילום': 'דקת צילום אחת', 'דקות קשר': 'דקת קשר אחת', 'מכפלות חיוביות': 'מכפלה חיובית אחת', 'שניות מעוברות': 'שנייה מעוברת אחת', 'שניות מעוברות שליליות': 'שנייה מעוברת שלילית אחת' };
+  var LED = { 'עברו': ['עבר ', 'עברה '], 'עוברים': ['עובר ', 'עוברת '], 'עוברות': ['עובר ', 'עוברת '], 'כל': 0, 'בכל': 0 };      /* the word before it: a verb of time goes with its unit, and after "כל" it stands alone */
+  var ONES = new RegExp('(^|[\\s>(])(?:(' + Object.keys(LED).join('|') + ') )?([בהוכלמש]-)?((?:<\\w+[^<>]*>)*)1((?:</\\w+>)*)[ \u00a0]((?:<\\w+[^<>]*>)*)(' + Object.keys(ONE).sort(function (a, b) { return b.length - a.length; }).map(function (u) {
+    return !/^[^ ]+(ים|ות)$/.test(u) ? u : u + '(?![ \u00a0](?:צילום|קשר|(?!ה)[א-ת]+(?:ות|ים)(?![א-ת])))';      /* after it stands an adjective of many, and that has to change too. With "ה" ("הסיבובים") it is the next thing that is spoken of */
+  }).join('|') + ')(?![א-ת-])', 'g');
+  function one(s) {
+    s = String(s); if (s.indexOf('1') < 0) return s;
+    return s.replace(ONES, function (_, at, led, pre, open, shut, tint, u) {
+      var v = led && LED[led], w = ONE[u];
+      return at + (v ? v[/אחת$/.test(w) ? 1 : 0] : led ? led + ' ' : '') + (pre ? pre.charAt(0) : '') + tint + open + (led && !v ? w.replace(/ אח[דת]$/, '') : w) + shut;
+    });
+  }
+
   /* ---------- simulation API ---------- */
   var ROOM = 390, ZOOM = 1.5;  /* the height the words of a tall one need, and how much smaller than their own size they may get for it */
   var FILL = [0.86, 1.4];      /* a figure that fills a box: how much flatter and how much taller than its own shape it may be drawn */
@@ -3516,6 +3537,7 @@ window.Campus = (function () {
         function show(v) {
           var s = String(o.format ? o.format(v) : (+v).toFixed(o.digits == null ? 1 : o.digits)), u = o.unit || '';
           if (u && !o.format) s = s.replace(/^-?\d{4,}/, function (n) { return n.replace(/\B(?=(\d{3})+$)/g, ','); });      /* 36,000 km. A year has no unit, and no comma */
+          var all = s + ' ' + u, single = one(all); if (single !== all) { s = single.trim(); u = ''; }
           out.textContent = '';
           if (u && HEB.test(u) && !HEB.test(s)) { var g = /^[°%]/.test(u) ? 1 : 0; out.setAttribute('dir', 'rtl'); out.appendChild(el('bdi', { dir: 'ltr' }, s + u.slice(0, g))); out.appendChild(document.createTextNode((g ? '' : ' ') + u.slice(g))); }      /* a sign goes with its number: 15%, not %15 */
           else { out.setAttribute('dir', HEB.test(s) ? 'rtl' : 'ltr'); out.textContent = s + (u ? (/^[°%]/.test(u) ? '' : ' ') + u : ''); }
@@ -3528,7 +3550,7 @@ window.Campus = (function () {
         input.addEventListener('input', fire);
         controls.appendChild(el('label', { class: 'ctl', for: id }, [el('span', { class: 'ctl-name' }, o.label || ''), input, out]));
         /* the widest of its numbers keeps its room (.ctl-val::after), so while a hand moves the slider the track stays as long as it is, and a long name does not break into one line more */
-        var lo = +input.min, hi = +input.max, at = input.value, said = {}; for (var k = 0; k <= 12; k++) { input.value = lo + (hi - lo) * k / 12; show(cur()); said[out.textContent] = 1; }
+        var lo = +input.min, hi = +input.max, at = input.value, said = {}; for (var k = 0; k <= 13; k++) { input.value = k < 13 ? lo + (hi - lo) * k / 12 : fromV(1); show(cur()); said[out.textContent] = 1; }      /* and of one, in words */
         input.value = at; out.setAttribute('data-w', Object.keys(said).join('\n'));
         show(cur()); fillTrack();
         var me = { get value() { return exact == null ? cur() : exact; }, set: function (v) { input.value = fromV(v); fire(); }, el: input,
@@ -3566,7 +3588,7 @@ window.Campus = (function () {
         return me;
       },
       button: function (label, fn) { var b = el('button', { class: 'sim-btn', type: 'button' }, label); b.addEventListener('click', function () { once(function () { fn(); redraw(); }); }); controls.appendChild(b); return b; },
-      readout: function () { var r = el('div', { class: 'sim-readout', 'aria-live': 'polite' }); controls.appendChild(r); return { set: function (html) { r.innerHTML = html; } }; },
+      readout: function () { var r = el('div', { class: 'sim-readout', 'aria-live': 'polite' }); controls.appendChild(r); return { set: function (html) { var s = one(html); r._raw = s === html ? '' : html; r.innerHTML = s; } }; },
       note: function (text) { controls.appendChild(el('div', { class: 'sim-note' }, text)); },
       /* fn(dt, t) runs every frame while the simulation is on screen and animations are not paused. */
       loop: function (fn) { rec.loops.push(fn); },
@@ -4767,7 +4789,7 @@ window.Campus = (function () {
     function speak(id, quiet) {
       var f = figs[id], t = f._say ? f._say.innerHTML : '', v = f._api ? sets(f) : {}, now = t + JSON.stringify(v);
       if (!quiet) f.classList.add('said');
-      if (now !== said) { said = now; tell({ sim: id, touch: true, say: t, set: v }); }
+      if (now !== said) { said = now; tell({ sim: id, touch: true, say: t, raw: f._say && f._say._raw || '', set: v }); }
     }
     function soon(id) { requestAnimationFrame(function () { if (id === now) speak(id); }); }
     /* Beside a text that is read a figure takes the room it needs and no more: the drawing goes down to its controls, and the two
@@ -4993,7 +5015,7 @@ window.Campus = (function () {
   return {
     sim: function (id, fn) { simDefs[id] = fn; },
     gloss: function (id, fn) { glossDefs[id] = fn; },
-    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, bytes: bytes, insist: insist, wait: wait, here: here, number: number, scene: scene, free: free, earth: earth, earthMap: earthMap, still: still, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
+    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, bytes: bytes, insist: insist, wait: wait, here: here, number: number, one: one, scene: scene, free: free, earth: earth, earthMap: earthMap, still: still, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
     boot: boot, renderQuestion: renderQuestion, formOf: formOf, keyText: keyText, graded: graded, serverCall: serverCall, serverTrouble: serverTrouble, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }, view: VIEW ? { name: String(VIEW.name || ''), back: String(VIEW.back || ''), at: VIEW.at || '' } : null,
     study: setStudy
   };
@@ -8106,7 +8128,7 @@ window.ApolloCh4Land = [
       else if (shot.hit) out.set('במהירות ' + vs + ' הכדור נופל בקשת ופוגע בקרקע אחרי <b>' + (shot.T / 60).toFixed(1) + ' דקות</b>, במרחק <b>' + fmt(shot.hit.ang * R_E < 100 ? Math.round(shot.hit.ang * R_E) : Math.round(shot.hit.ang * R_E / 10) * 10) + ' ק"מ</b> מההר, לאורך פני השטח.');
       else if (v === VC) out.set('במהירות ' + vs + ' הכדור עדיין נופל כל הזמן, אבל הקרקע מתעקלת מתחתיו באותו קצב. הגובה נשאר <b>420 ק"מ</b>, והקפה שלמה נמשכת <b>' + (shot.T / 60).toFixed(1) + ' דקות</b>. אלה המספרים של תחנת החלל.');
       else if (v < VC) out.set('במהירות ' + vs + ' הכדור כבר מחטיא את כדור הארץ. המסלול סגור אבל לא מעגלי: בצד השני הוא יורד עד גובה <b>' + fmt(shot.rOther - R_E) + ' ק"מ</b>, וחוזר להר אחרי <b>' + (shot.T / 60).toFixed(1) + ' דקות</b>.');
-      else out.set('במהירות ' + vs + ' הכדור מהיר מדי למעגל. הוא מתרחק עד גובה <b>' + fmt(shot.rOther - R_E) + ' ק"מ</b> בצד השני, מאט שם, וחוזר להר אחרי <b>' + (shot.T / 60).toFixed(1) + ' דקות</b>. צורת המסלול הזה היא נושא הפרק הבא.');
+      else out.set('במהירות ' + vs + ' הכדור מהיר מדי למעגל. הוא מתרחק עד גובה <b>' + fmt(shot.rOther - R_E) + ' ק"מ</b> בצד השני, מאט שם, וחוזר להר אחרי <b>' + (shot.T / 60).toFixed(1) + ' דקות</b>. את הצורה הזאת נכיר בנושא הבא.');
     }
     api.onDraw(draw);
     api.loop(function (dt) {
@@ -8462,8 +8484,9 @@ window.ApolloCh4Land = [
       var ctx = cv.ctx, w = cv.w, h = cv.h, e = ecc.value, A = Math.min(w * 0.4, h * 0.44);
       ctx.clearRect(0, 0, w, h);
       ellipseParts(ctx, C, w / 2, h / 2, A, e, true, api); hand.paint(ctx);
-      var tail = e === 0 ? ' מעגל מושלם: שני המוקדים במרכז.' : e < 0.06 ? ' לעין זה עדיין מעגל.' : e < 0.25 ? ' הצורה כמעט עגולה, אבל כדור הארץ כבר לא במרכז.' : e > 0.9 ? ' מסלול מוארך מאוד.' : '';
-      out.set('אקסצנטריות <b>' + e.toFixed(3) + '</b>: המוקד מוזז מהמרכז ב-<b>' + fmt(e * 100, 1) + '%</b> מ-<span class="c-a">a</span>. הרוחב <span class="c-c">2b</span> הוא <b>' + fmt(Math.sqrt(1 - e * e) * 100, 1) + '%</b> מהאורך <span class="c-a">2a</span>.' + tail);
+      var tail = e < 0.06 ? ' לעין זה עדיין מעגל.' : e < 0.25 ? ' הצורה כמעט עגולה, אבל כדור הארץ כבר לא במרכז.' : e > 0.9 ? ' מסלול מוארך מאוד.' : '';
+      if (e === 0) out.set('אקסצנטריות <b>0</b>: מעגל מושלם. שני המוקדים נמצאים במרכז, והרוחב <span class="c-c">2b</span> שווה לאורך <span class="c-a">2a</span>.');
+      else out.set('אקסצנטריות <b>' + e.toFixed(3) + '</b>: המוקד מוזז מהמרכז ב-<b>' + fmt(e * 100, 1) + '%</b> מ-<span class="c-a">a</span>. הרוחב <span class="c-c">2b</span> הוא <b>' + fmt(Math.sqrt(1 - e * e) * 100, 1) + '%</b> מהאורך <span class="c-a">2a</span>.' + tail);
     });
   });
 
@@ -8692,8 +8715,8 @@ window.ApolloCh4Land = [
       dot(ctx, g.X(tNow), g.Y(s.vc), 4.5, C.a); dot(ctx, g.X(tNow), g.Y(s.v), 5.5, C.b);
       L = { cx: cx, cy: cy, A: A, B: B, g: g, box: box }; hand.paint(ctx);
       /* --- readout --- */
-      var where = tNow < 0.03 ? 'הוא בפריגיאה, במהירות הגבוהה ביותר שלו.' : Math.abs(tNow - TH / 2) < 0.03 ? 'הוא באפוגיאה, במהירות הנמוכה ביותר שלו.' : tNow < TH / 2 ? 'הוא מתרחק ומאט.' : 'הוא מתקרב ומאיץ.';
-      out.set('<b>' + tNow.toFixed(2) + ' שעות</b> אחרי הפריגיאה: גובה <b>' + fmt(s.r - R_EARTH) + ' ק"מ</b>, מהירות <span class="c-b">v</span> של <b>' + s.v.toFixed(2) + ' ק"מ/ש</b>. <span class="c-a">המהירות המעגלית</span> במרחק הזה: <b>' + s.vc.toFixed(2) + ' ק"מ/ש</b>. הלוויין ' + (Math.abs(s.v - s.vc) < 0.012 ? 'נע במהירות שווה לה, אבל בכיוון אחר' : s.v > s.vc ? 'מהיר ממנה' : 'איטי ממנה') + ', ו' + where);
+      var where = tNow < 0.005 ? 'זו המהירות הגבוהה ביותר שלו.' : tNow < 0.03 ? 'הוא בפריגיאה, במהירות הגבוהה ביותר שלו.' : Math.abs(tNow - TH / 2) < 0.03 ? 'הוא באפוגיאה, במהירות הנמוכה ביותר שלו.' : tNow < TH / 2 ? 'הוא מתרחק ומאט.' : 'הוא מתקרב ומאיץ.';
+      out.set((tNow < 0.005 ? '<b>בפריגיאה</b>' : '<b>' + tNow.toFixed(2) + ' שעות</b> אחרי הפריגיאה') + ': גובה <b>' + fmt(s.r - R_EARTH) + ' ק"מ</b>, מהירות <span class="c-b">v</span> של <b>' + s.v.toFixed(2) + ' ק"מ/ש</b>. <span class="c-a">המהירות המעגלית</span> במרחק הזה: <b>' + s.vc.toFixed(2) + ' ק"מ/ש</b>. הלוויין ' + (Math.abs(s.v - s.vc) < 0.012 ? 'נע במהירות שווה לה, אבל בכיוון אחר' : s.v > s.vc ? 'מהיר ממנה' : 'איטי ממנה') + ', ו' + where);
     }
     api.onDraw(draw);
     api.loop(function (dt) { if (run) { tNow = (tNow + dt) % 11.96; syncing = true; ts.set(tNow); syncing = false; } });
@@ -9061,7 +9084,8 @@ window.ApolloCh4Land = [
       labels3(ctx, api, C, view, o);
       q = api.project([g0[0] * 2.45, g0[1] * 2.45, 0], view); text(ctx, 'גריניץ\'', q.x, q.y + (o.at && Math.abs(o.at[0] - q.x) < 56 && Math.abs(o.at[1] - q.y + 18) < 16 ? 18 : -18), C.d, SMALL, 'center', true);      /* above its line, or under it when the name of the node is there */
       hand.paint(ctx, C.d);
-      out.set('עברו <b>' + tNow.toFixed(1) + ' שעות</b>, וכדור הארץ הסתובב <b>' + fmt(RATE * tNow, 0) + '°</b>. הזווית <span class="c-b">Ω</span>, מנקודת האביב אל הצומת העולה, נשארה <b>' + OM + '°</b>. הזווית מ<span class="c-d">קו גריניץ\'</span> אל הצומת העולה היא עכשיו <b>' + fmt(gap, 0) + '°</b>, והיא משתנה כל הזמן.');
+      if (tNow < 0.05) out.set('הזווית <span class="c-b">Ω</span>, מנקודת האביב אל הצומת העולה, היא <b>' + OM + '°</b>. ברגע ההתחלה זו גם הזווית מ<span class="c-d">קו גריניץ\'</span> אל הצומת העולה. הפעילו את הזמן, וראו איזו מהן משתנה.');
+      else out.set('עברו <b>' + tNow.toFixed(1) + ' שעות</b>, וכדור הארץ הסתובב <b>' + fmt(RATE * tNow, 0) + '°</b>. הזווית <span class="c-b">Ω</span>, מנקודת האביב אל הצומת העולה, נשארה <b>' + OM + '°</b>. הזווית מ<span class="c-d">קו גריניץ\'</span> אל הצומת העולה היא עכשיו <b>' + fmt(gap, 0) + '°</b>, והיא משתנה כל הזמן.');
     }
     api.onDraw(draw);
     api.loop(function (dt) { if (run) { tNow = (tNow + dt * 1.5) % 24; syncing = true; ts.set(tNow); syncing = false; } });
@@ -9442,7 +9466,7 @@ window.ApolloCh4Land = [
       if (!circ && !eq && wS.value > 25) tag(ctx, api, view, pos(r2, inc, Om, w / 2), 'ω', C.d, SYM, 11, false, 0, seen);
       if (!circ && nS.value > 25) tag(ctx, api, view, pos(r3, inc, Om, w + nu / 2), 'ν', C.you, SYM, 11, false, 0, seen);
       var T = TWO_PI * Math.sqrt(Math.pow(el.a, 3) / MU);
-      out.set('<b>צורה:</b> <span class="c-a">a</span> של <b>' + fmt(el.a) + ' ק"מ</b> ואקסצנטריות <b>' + e.toFixed(2) + '</b>' + (el.capped ? ' (הוגבלה)' : '') + ', כלומר גובה בין <b>' + fmt(altOf(el.a * (1 - e))) + '</b> ל-<b>' + fmt(altOf(el.a * (1 + e))) + ' ק"מ</b> והקפה של <b>' + fmtT(T) + '</b>. ' +
+      out.set('<b>צורה:</b> <span class="c-a">a</span> של <b>' + fmt(el.a) + ' ק"מ</b> ואקסצנטריות <b>' + e.toFixed(2) + '</b>' + (el.capped ? ' (גדולה יותר תוריד את הפריגיאה מתחת ל-200 ק"מ)' : '') + ', כלומר גובה בין <b>' + fmt(altOf(el.a * (1 - e))) + '</b> ל-<b>' + fmt(altOf(el.a * (1 + e))) + ' ק"מ</b> והקפה של <b>' + fmtT(T) + '</b>. ' +
         '<b>מישור:</b> <span class="c-c">i</span> של <b>' + iS.value.toFixed(1) + '°</b>' + (eq ? ', מסלול משווני: אין צומת עולה, ו-<span class="c-b">Ω</span> לא מוגדרת. ' : ' ו-<span class="c-b">Ω</span> של <b>' + OS.value.toFixed(0) + '°</b>. ') +
         '<b>כיוון האליפסה:</b> ' + (circ ? 'המסלול מעגלי ואין לו פריגיאה, ולכן <span class="c-d">ω</span> לא מוגדר. ' :
           eq ? 'אין צומת עולה למדוד ממנו, והפריגיאה פונה <b>' + pDeg.toFixed(0) + '°</b> מהכיוון הקבוע. ' : '<span class="c-d">ω</span> של <b>' + wS.value.toFixed(0) + '°</b>. ') +
@@ -10510,7 +10534,7 @@ window.ApolloCh4Land = [
       hand.paint(ctx);
       var p = H.bulgePull(K.RE + H_BELT, lat.value), ang = Math.atan(p.side / p.centre) * R2D;
       if (Math.abs(p.side) < 2e-4) out.set('בקו רוחב <b>' + fmt(Math.abs(lat.value)) + '°</b> ' + (Math.abs(lat.value) < 45 ? 'הלוויין נמצא במישור המשווה' : 'הלוויין נמצא מעל הקוטב') + ': החגורה מושכת אותו בדיוק לכיוון מרכז כדור הארץ, ואין משיכה צידית.');
-      else out.set('בקו רוחב <b>' + fmt(Math.abs(lat.value)) + '° ' + (lat.value > 0 ? 'צפון' : 'דרום') + '</b> החגורה מושכת את הלוויין גם הצידה, ' + (lat.value > 0 ? 'דרומה' : 'צפונה') + ', אל מישור המשווה: <b>' + fmt(Math.abs(p.side) * 1000, 1) + ' מ"מ/ש²</b>, לעומת <b>' + fmt(p.centre, 2) + ' מ/ש²</b> אל המרכז. זה אחד חלקי <b>' + fmt(p.centre / Math.abs(p.side), 0) + '</b>, והכבידה סוטה מכיוון המרכז ב-<b>' + fmt(Math.abs(ang), 2) + '°</b> בלבד.');
+      else out.set('בקו רוחב <b>' + fmt(Math.abs(lat.value)) + '° ' + (lat.value > 0 ? 'צפון' : 'דרום') + '</b> החגורה מושכת את הלוויין גם הצידה, ' + (lat.value > 0 ? 'דרומה' : 'צפונה') + ', אל מישור המשווה: <b>' + fmt(Math.abs(p.side) * 1000, 1) + ' מ"מ/ש²</b>, לעומת <b>' + fmt(p.centre, 2) + ' מ/ש²</b> אל המרכז. זה אחד חלקי <b>' + fmt(p.centre / Math.abs(p.side), 0) + '</b>, והכבידה סוטה מכיוון המרכז ' + (Math.abs(ang) < 0.005 ? 'בפחות מ-<b>0.01°</b>.' : 'ב-<b>' + fmt(Math.abs(ang), 2) + '°</b> בלבד.'));
     });
   });
 
@@ -10906,7 +10930,7 @@ window.ApolloCh4Land = [
       var other = eng === 'el' ? 'hyd' : 'el';
       say('שינוי מהירות של <b>' + fmt(dv.value, dv.value < 10 ? 1 : 0) + ' מ/ש</b> ב' + ENG[eng][1] + ' דורש <b>' + mass(kg) + '</b> דלק ללוויין של ' + DRY + ' ק"ג: <b>' + share(f) + '</b> מהמסה ברגע התמרון. ב' + ENG[other][1] + ' היו דרושים <b>' + mass(fuel(other)) + '</b>.');
     });
-    function share(f) { return fmt(f * 100, f < 0.1 ? f < 0.001 ? 2 : 1 : 0) + '%'; }
+    function share(f) { return f < 5e-5 ? 'פחות מ-0.01%' : fmt(f * 100, f < 0.1 ? f < 0.001 ? 2 : 1 : 0) + '%'; }
     function mass(m) { return m < 0.95 ? fmt(m * 1000, 0) + ' גרם' : m < 9.5 ? fmt(m, 1) + ' ק"ג' : m < 9950 ? fmt(m, 0) + ' ק"ג' : fmt(m / 1000, 0) + ' טון'; }
   });
 
@@ -10915,7 +10939,7 @@ window.ApolloCh4Land = [
      ===================================================================================== */
   Campus.sim('t7-hohmann', function (host, api) {
     var C = api.colors, cv = api.canvas(K.narrow() ? 1.0 : 0.6), stage = 0, clock = 0;
-    var alt = K.altSlider(api, { min: 500, max: 36000, value: 4500, label: 'גובה היעד' });
+    var alt = K.altSlider(api, { min: 440, max: 36000, value: 4500, label: 'גובה היעד' });
     var st = api.choice({ label: 'שלב', options: [{ value: 0, label: 'לפני' }, { value: 1, label: 'פעימה אחת' }, { value: 2, label: 'שתי פעימות' }], value: 0, onChange: function (v) { stage = v; clock = 0; } });
     var out = api.readout();
     api.note('בקנה מידה. שתי הפעימות מחושבות כרגעיות, ושני המסלולים המעגליים באותו מישור. הלוויין נע בסימולציה מהר מהמציאות, אבל היחס בין המהירויות שלו בנקודות השונות נשמר.');
@@ -10929,7 +10953,7 @@ window.ApolloCh4Land = [
       start: function () { hold = geo().sc; },
       set: function (x, y) {
         var g = geo(), v = H.tidyAlt(Math.hypot(x - g.cx, y - g.cy) / g.sc - K.RE);
-        alt.set(Math.abs(v - K.H_GEO) < 250 ? K.H_GEO : K.clamp(v, 500, 36000));
+        alt.set(Math.abs(v - K.H_GEO) < 250 ? K.H_GEO : K.clamp(v, 440, 36000));
       },
       end: function () { hold = null; draw(); } }], { hint: 'גררו את מסלול היעד פנימה או החוצה' });
     function draw() {
@@ -11119,8 +11143,8 @@ window.ApolloCh4Land = [
       K.arrow(ctx, xb, y - hb - 12, xb - Lf, y - hb - 12, C.e, 5); K.text(ctx, 'F', xb + 13, y - hb - 13, C.e, F.sym);
       var yd = Math.min(h - 24, y + Math.max(ha, hb) + 26); K.line(ctx, xa, yd - 6, xa, yd + 6, C.muted, 1.5); K.line(ctx, xb, yd - 6, xb, yd + 6, C.muted, 1.5); K.line(ctx, xa, yd, xb, yd, C.muted, 1.5);
       K.text(ctx, d.value.toFixed(0) + ' מטר', (xa + xb) / 2, yd + 13, C.text, K.LABEL, 'center', true);
-      var ratio = fo / F0, rs = ratio >= 0.995 ? f(ratio, ratio % 1 < 0.005 || ratio % 1 > 0.995 ? 0 : 2) : ratio.toFixed(2);
-      say('כל לוויין מושך את האחר בכוח של <b>' + (fo * 1e6).toFixed(2) + ' מיליוניות ניוטון</b>. שני החצים שווים תמיד, גם כשהמסות שונות. ' + (Math.abs(ratio - 1) < 0.005 ? 'זו נקודת ההתחלה: טון, טון ו-10 מטרים.' : 'זה <b>פי ' + rs + '</b> מהכוח בנקודת ההתחלה (טון, טון ו-10 מטרים).'));
+      var ratio = fo / F0, rs = ratio >= 0.995 ? 'פי ' + f(ratio, ratio % 1 < 0.005 || ratio % 1 > 0.995 ? 0 : 2) : f(ratio * 100, ratio < 0.1 ? 1 : 0) + '%';
+      say('כל לוויין מושך את האחר בכוח של <b>' + (fo * 1e6).toFixed(2) + ' מיליוניות ניוטון</b>. שני החצים שווים תמיד, גם כשהמסות שונות. ' + (Math.abs(ratio - 1) < 0.005 ? 'זו נקודת ההתחלה: טון, טון ו-10 מטרים.' : 'זה <b>' + rs + '</b> מהכוח בנקודת ההתחלה (טון, טון ו-10 מטרים).'));
     });
   });
 
@@ -11540,7 +11564,7 @@ window.ApolloCh4Land = [
         var bx = w - 14, by = h - 13; R.word(ctx, '100 מטר', bx, by - 13, '#ffffff', K.SMALL, true, 'right'); K.line(ctx, bx - g.u, by, bx, by, '#ffffff', 2.5); K.line(ctx, bx - g.u, by - 4, bx - g.u, by + 4, '#ffffff', 2); K.line(ctx, bx, by - 4, bx, by + 4, '#ffffff', 2);
       }, 12);
       var far = Math.round(Math.sqrt(px * px + py * py) * 100);
-      say('במערכת הצירים הזאת, המספרים של <span class=\'c-you\'>הבית</span> הם <b>' + H.sgn(px, 1) + '</b> לאורך <span class=\'c-b\'>X</span> ו-<b>' + H.sgn(py, 1) + '</b> לאורך <span class=\'c-c\'>Y</span>, במאות מטרים. המרחק שלו מהראשית: <b>' + f(far) + ' מטר</b>. ' +
+      say('במערכת הצירים הזאת, המספרים של <span class=\'c-you\'>הבית</span> הם <b>' + H.sgn(px, 1) + '</b> לאורך <span class=\'c-b\'>X</span> ' + (py <= -0.05 ? 'ומינוס <b>' + H.sgn(-py, 1) : 'ו-<b>' + H.sgn(py, 1)) + '</b> לאורך <span class=\'c-c\'>Y</span>, במאות מטרים. המרחק שלו מהראשית: <b>' + f(far) + ' מטר</b>. ' +
         (O[0] || O[1] ? 'הראשית הוזזה, ולכן גם המרחק ממנה השתנה.' : rot.value ? 'הצירים רק סובבו: המספרים השתנו, והמרחק מהראשית נשאר 500 מטר.' : 'זו נקודת ההתחלה.'));
     });
   });
@@ -11620,8 +11644,8 @@ window.ApolloCh4Land = [
       hand.paint(ctx, C.b);
       var off = Math.round(Math.min(sunA, 360 - sunA)), days = Math.floor(d + 1e-6);
       say(ax === 'eq' ? (off < 1 ? 'ב-20 במרץ הציר מצביע <b>ישר אל השמש</b>. מכאן הכיוון שנבחר.' : 'ב-' + dateOf(d) + ' השמש כבר ' + off + '° משם, והציר <b>עדיין פונה לאותו כיוון</b>.')
-        : ax === 'moon' ? 'אחרי ' + days + ' ימים הציר הסתובב <b>' + K.fmt(turn) + '°</b>. הירח מקיף אותנו בכל 27.3 ימים, והציר מסתובב איתו.'
-        : 'אחרי ' + K.fmt(Math.floor(d * 24)) + ' שעות הציר הסתובב <b>' + K.fmt(turn) + '°</b>. קו גריניץ\' מסתובב עם כדור הארץ, פעם ביממה.');
+        : ax === 'moon' ? (days ? 'אחרי ' + days + ' ימים הציר הסתובב <b>' + K.fmt(turn) + '°</b>' : 'הציר מצביע <b>אל הירח</b>') + '. הירח מקיף אותנו בכל 27.3 ימים, והציר מסתובב איתו.'
+        : (d * 24 >= 1 ? 'אחרי ' + K.fmt(Math.floor(d * 24)) + ' שעות הציר הסתובב <b>' + K.fmt(turn) + '°</b>' : 'הציר מצביע <b>אל קו גריניץ\'</b>') + '. קו גריניץ\' מסתובב עם כדור הארץ, פעם ביממה.');
     });
   });
 
@@ -11702,11 +11726,12 @@ window.ApolloCh4Land = [
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, still = ecef(), t = time.value, th = t * RATE, lam, rr = K.RE * Math.cos(SITE.lat * D), f = K.fmt;
       ctx.clearRect(0, 0, w, h); cam = frames(ctx, { x: 0, y: 0, w: w, h: h }, C, t, off(), still ? 1 : 0); hand.paint(ctx);
-      K.text(ctx, 'אחרי ' + f(t, t % 1 ? 2 : 0) + ' שעות', 12, 16, C.text, K.LABEL, 'left', true);
+      K.text(ctx, t ? Campus.one('אחרי ' + f(t, t % 1 ? 2 : 0) + ' שעות') : 'ברגע ההתחלה', 12, 16, C.text, K.LABEL, 'left', true);
       K.text(ctx, still ? 'הקרקע עומדת,' : 'הקרקע מסתובבת,', w - 10, 16, still ? C.a : C.b, K.LABEL, 'right', true); K.text(ctx, still ? 'השמיים מסתובבים' : 'השמיים עומדים', w - 10, 36, still ? C.a : C.b, K.LABEL, 'right', true);
       lam = (SITE.lon + (still ? 0 : th)) * D;
       var xyz = '<span class=\'ltr\'>(<b>' + H.sgn(rr * Math.cos(lam)) + '</b>, <b>' + H.sgn(rr * Math.sin(lam)) + '</b>, <b>' + H.sgn(K.RE * Math.sin(SITE.lat * D)) + '</b>)</span> ק"מ';      /* (X, Y, Z), kept left to right */
-      if (still) say('אחרי <b>' + f(t, 2) + ' שעות</b>, במערכת <span class=\'c-a\'>ECEF</span>: <span class=\'c-c\'>תל אביב</span> וה<span class=\'c-you\'>לוויין הגאוסטציונרי</span> לא זזו כלל. הקואורדינטות של תל אביב נשארו ' + xyz + '. מי שזז הם <span class=\'c-b\'>נקודת האביב</span> ו<span class=\'c-e\'>מישור המסלול הקוטבי</span>: שניהם הסתובבו <b>' + f(th, 1) + '°</b> מערבה.');
+      if (t < 0.005) say('ברגע ההתחלה שתי המערכות פונות לאותו כיוון, ולכן גם המספרים של <span class=\'c-c\'>תל אביב</span> בשתיהן זהים: ' + xyz + '. הזיזו את הזמן, וראו מה זז בכל אחת מהן.');
+      else if (still) say('אחרי <b>' + f(t, 2) + ' שעות</b>, במערכת <span class=\'c-a\'>ECEF</span>: <span class=\'c-c\'>תל אביב</span> וה<span class=\'c-you\'>לוויין הגאוסטציונרי</span> לא זזו כלל. הקואורדינטות של תל אביב נשארו ' + xyz + '. מי שזז הם <span class=\'c-b\'>נקודת האביב</span> ו<span class=\'c-e\'>מישור המסלול הקוטבי</span>: שניהם הסתובבו <b>' + f(th, 1) + '°</b> מערבה.');
       else say('אחרי <b>' + f(t, 2) + ' שעות</b>, במערכת <span class=\'c-b\'>האינרציאלית</span>: <span class=\'c-b\'>נקודת האביב</span> ו<span class=\'c-e\'>מישור המסלול הקוטבי</span> לא זזו. כדור הארץ הסתובב <b>' + f(th, 1) + '°</b>. <span class=\'c-c\'>תל אביב</span> נעה ב-<b>0.39 ק"מ בשנייה</b> והקואורדינטות שלה עכשיו ' + xyz + '. ה<span class=\'c-you\'>לוויין הגאוסטציונרי</span> טס ב-<b>3.07 ק"מ בשנייה</b>.');
     });
   });
@@ -11991,6 +12016,7 @@ window.ApolloCh4Land = [
     geo: { v: K.vcirc(K.R_GEO), a: GEO, e: 0, s: 'במסלול הגאוסטציונרי' },
     apo: { v: K.vis(K.R_GEO, (R0 + K.R_GEO) / 2), a: (GEO + 1.13) / 2, e: (GEO - 1.13) / (GEO + 1.13), s: 'באפוגיאה של מסלול מעבר, בגובה הגאוסטציונרי' }
   };
+  var AWAY = (Math.SQRT2 - 1) * V0 * 1000;      /* from here on (m/s) one push is enough to leave the Earth for good */
   /* The altitude (km) that the same change of speed (m/s) would buy as a climb from H0 with two burns. */
   function climb(dv) { var lo = H0, hi = 400000, k, m; for (k = 0; k < 50; k++) { m = (lo + hi) / 2; if (H.hohmann(R0, K.RE + m).dv * 1000 < dv) lo = m; else hi = m; } return lo; }
 
@@ -12056,7 +12082,7 @@ window.ApolloCh4Land = [
       }
       var dv = H.planeDv(o.v, di.value) * 1000;
       if (di.value === 0) say(o.s + ' המהירות היא <b>' + fmt(o.v, 2) + ' ק"מ בשנייה</b>. הזיזו את המחוון כדי לסובב את מישור המסלול.');
-      else say('סיבוב של <b>' + fmt(di.value, 1) + '°</b> ' + o.s + ', שם המהירות היא <b>' + fmt(o.v, 2) + ' ק"מ בשנייה</b>, עולה <b>' + fmt(dv, 0) + ' מ/ש</b>: <b>' + fmt(dv / (o.v * 10), 0) + '%</b> מהמהירות עצמה. במחיר הזה לוויין נמוך יכול להעלות את המסלול שלו מ-420 ק"מ ל-<b>' + fmt(Math.round(climb(dv) / 10) * 10) + ' ק"מ</b>.');
+      else say('סיבוב של <b>' + fmt(di.value, 1) + '°</b> ' + o.s + ', שם המהירות היא <b>' + fmt(o.v, 2) + ' ק"מ בשנייה</b>, עולה <b>' + fmt(dv, 0) + ' מ/ש</b>: <b>' + fmt(dv / (o.v * 10), 0) + '%</b> מהמהירות עצמה. במחיר הזה לוויין נמוך יכול ' + (dv > AWAY ? '<b>לעזוב את כדור הארץ</b> ולא לחזור.' : 'להעלות את המסלול שלו מ-420 ק"מ ל-<b>' + fmt(Math.round(climb(dv) / 10) * 10) + ' ק"מ</b>.'));
     }
     api.onDraw(draw);
     L.alive(api, function (dt) { t += dt * (where === 'leo' ? 0.12 : 0.07); go(Math.min(1, dt * 5)); });

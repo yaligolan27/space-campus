@@ -107,7 +107,7 @@
       var m = toMap(mid), d = Math.hypot(m[0] - TGT[0], m[1] - TGT[1]);
       S.tag(ctx, 'נווה המדבר', tg[0] + (cv.low ? 66 : sm ? 0 : 74), tg[1] + (cv.low ? 4 : 26), C.c, { from: tg, box: [4, 4, cv.w - 4, cv.h - 4], h: 20 });
       L.pill(ctx, 'המרחק מנווה המדבר: ' + K.fmt(d, 0) + ' ק"מ', cv.w - 10, cv.h - 18, d <= 3 ? C.c : C.text, { align: 'right' });
-      say('מרכז התמונה נמצא <b>' + K.fmt(d, 0) + ' ק"מ</b> מנווה המדבר, ו-' + K.fmt(Math.hypot(mid[0], mid[1]), 0) + ' ק"מ מהנקודה שמתחת ללוויין. התמונה מסובבת ב-' + K.fmt(Math.abs(y.value), 0) + '°.');
+      say('מרכז התמונה נמצא <b>' + K.fmt(d, 0) + ' ק"מ</b> מנווה המדבר, ' + (Math.hypot(mid[0], mid[1]) < 0.5 ? 'בדיוק מתחת ללוויין' : 'ו-' + K.fmt(Math.hypot(mid[0], mid[1]), 0) + ' ק"מ מהנקודה שמתחת ללוויין') + '. התמונה מסובבת ב-' + K.fmt(Math.abs(y.value), 0) + '°.');
     });
   });
 
@@ -142,7 +142,7 @@
       S.draw(ctx, { cam: S.orbitCam({ x: 0, y: 0, w: sw, h: top * 1.35, dist: sm ? 5.6 : 6.6, yaw: 40, pitch: 16, fov: 34 }), items: S.sat({ wing: 10 }), sun: [0.5, 0.5, -0.7], shine: 0.5, shadow: 0 });
       K.line(ctx, x0, top, x0 + dx, bot, C.you, 2); K.line(ctx, x0, top, x0, bot, '#ffffff', 1.5); K.line(ctx, 8, bot, sw - 8, bot, C.muted, 2);
       (sm ? [K.fmt(HT[alt]), 'ק"מ'] : [K.fmt(HT[alt]) + ' ק"מ']).forEach(function (w, i) { K.text(ctx, w, sm ? sw - 6 : sw - 10, (top + bot) / 2 + i * 15, C.muted, K.SMALL, 'right', true); }); K.text(ctx, a.value < 0.6 ? 'שני קווים,' : 'הטעות', sw / 2, bot + 12, C.muted, K.SMALL, 'center', true); if (a.value < 0.6) K.text(ctx, 'נראים כאחד', sw / 2, bot + 27, C.muted, K.SMALL, 'center', true);
-      say('טעות של ' + K.fmt(a.value, a.value >= 1 ? 1 : a.value >= 0.1 ? 2 : a.value >= 0.01 ? 3 : 4) + '° מגובה ' + K.fmt(HT[alt]) + ' ק"מ היא <b>' + L.metres(m) + '</b> על הקרקע, ' + (m / 5 >= 1 ? K.fmt(m / 5, m < 50 ? 1 : 0) + ' פיקסלים של 5 מטר' : 'פחות מפיקסל אחד') + ' ו-' + K.fmt(m / 600, m < 600 ? 2 : m < 6000 ? 1 : 0) + '% מרוחב התמונה.');
+      say('טעות של ' + K.fmt(a.value, a.value >= 1 ? 1 : a.value >= 0.1 ? 2 : a.value >= 0.01 ? 3 : 4) + '° מגובה ' + K.fmt(HT[alt]) + ' ק"מ היא <b>' + L.metres(m) + '</b> על הקרקע, ' + (m / 5 >= 1 ? K.fmt(m / 5, m < 50 ? 1 : 0) + ' פיקסלים של 5 מטר' : 'פחות מפיקסל אחד') + (m > 60000 ? ', פי ' + K.fmt(m / 60000, m < 6e5 ? 1 : 0) + ' מרוחב התמונה.' : ' ו-' + K.fmt(m / 600, m < 600 ? 2 : m < 6000 ? 1 : 0) + '% מרוחב התמונה.'));
     });
   });
 
@@ -172,8 +172,8 @@
       var mpp = 5 / 4 / Math.max(cv.w / 880, cv.h / 640);
       L.bar(ctx, 16, cv.h - 16, mpp, sm ? 80 : 120, '#ffffff');
       L.pill(ctx, 'התמונה נמרחה על ' + (m < 10 ? K.fmt(m, 1) + ' מטר' : L.metres(m)), cv.w - 12, 20, ok ? C.c : C.b, { align: 'right', font: K.LABEL, h: 26 });
-      L.pill(ctx, px < 0.1 ? 'פחות מעשירית פיקסל' : K.fmt(px, px < 10 ? 1 : 0) + ' פיקסלים', cv.w - 12, 50, ok ? C.c : C.b, { align: 'right', font: K.LABEL, h: 26 });
-      say('בזמן החשיפה קו הראייה זז <b>' + (m < 10 ? K.fmt(m, 1) + ' מטר' : L.metres(m)) + '</b>, שהם ' + K.fmt(px, px < 10 ? 1 : 0) + ' פיקסלים. ' + (ok ? 'התמונה חדה.' : 'כל פרט קטן מזה נמחק.'));
+      var many = px < 0.1 ? 'פחות מעשירית פיקסל' : Math.abs(px - 1) < 0.05 ? 'פיקסל אחד' : K.fmt(px, px < 10 ? 1 : 0) + ' פיקסלים'; L.pill(ctx, many, cv.w - 12, 50, ok ? C.c : C.b, { align: 'right', font: K.LABEL, h: 26 });
+      say('בזמן החשיפה קו הראייה זז <b>' + (m < 10 ? K.fmt(m, 1) + ' מטר' : L.metres(m)) + '</b>, שהם ' + many + '. ' + (ok ? 'התמונה חדה.' : 'כל פרט קטן מזה נמחק.'));
     });
   });
 

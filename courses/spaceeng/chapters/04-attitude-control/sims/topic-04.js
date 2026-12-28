@@ -139,7 +139,7 @@
       var P = L.graph(ctx, R, O, C), pts = [], k; for (k = 1; k <= 400; k++) { var x = 6000 * k / 400; pts.push(P.at(x, shake(x))); }
       var yb = P.Y(2.5); L.rect(ctx, P.x0, P.y0, P.x1 - P.x0, yb - P.y0, C.d + '14'); K.line(ctx, P.x0, yb, P.x1, yb, C.d, 1.2, [4, 4]); L.pill(ctx, 'פיקסל אחד', P.x0 + 6, yb - 12, C.d, { align: 'left', h: 19 });
       L.curve(ctx, pts, C.a, 2.5); K.line(ctx, P.X(w.value), P.y0, P.X(w.value), P.y1, C.you, 1.2, [3, 4]); K.dot(ctx, P.X(w.value), P.Y(a), 6, C.you);
-      say('ב-' + K.fmt(w.value) + ' סיבובים בדקה הגלגל מנער ' + K.fmt(w.value / 60, 0) + ' פעמים בשנייה, וקו הראייה רועד <b>' + (a < 0.05 ? 'פחות מ-0.1' : L.num(a)) + ' מטר</b> לכל צד על הקרקע.');
+      say(!w.value ? 'הגלגל עומד, ולכן הוא <b>לא מנער</b> את הלוויין.' : 'ב-' + K.fmt(w.value) + ' סיבובים בדקה הגלגל מנער ' + (w.value < 60 ? 'פחות מפעם אחת' : K.fmt(w.value / 60, 0) + ' פעמים') + ' בשנייה, וקו הראייה רועד <b>' + (a < 0.05 ? 'פחות מ-0.1' : L.num(a)) + ' מטר</b> לכל צד על הקרקע.');
     });
   });
 })();

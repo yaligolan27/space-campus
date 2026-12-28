@@ -2657,6 +2657,27 @@ window.Campus = (function () {
   /* pts feed the daily streak (a day counts from 3 points: one finished session, or three answered checks). Only retrieval earns points. */
   function bump(pts, xp) { var a = cstore.get('act', { days: {}, xp: 0 }), d = today(); a.days[d] = (a.days[d] || 0) + pts; a.xp = (a.xp || 0) + (xp || 0); cstore.set('act', a); }
 
+  /* One of a thing. A drawing writes a number and then its unit, and at one the unit is still that of many: "אחרי 1 שנים", "ב-1 דקות". Here it is said the way people say it: "אחרי שנה אחת",
+     "בדקה אחת", "עברה דקה אחת", "כל יום". It changes what is shown and nothing else: a challenge reads the sentence as the drawing wrote it (raw, in speak()).
+     A new unit is added here. Where a word that has to change too comes after it (an adjective, a second noun), the two stand here together, or the sentence is left as it is and
+     tools/e2e_sims.mjs asks for it. For words on a canvas: Campus.one(s). */
+  var ONE = { 'שנים': 'שנה אחת', 'חודשים': 'חודש אחד', 'שבועות': 'שבוע אחד', 'ימים': 'יום אחד', 'שעות': 'שעה אחת', 'דקות': 'דקה אחת', 'שניות': 'שנייה אחת', 'הקפות': 'הקפה אחת', 'סיבובים': 'סיבוב אחד', 'פעמים': 'פעם אחת',
+    'מעלות': 'מעלה אחת', 'דציבלים': 'דציבל אחד', 'ביטים': 'ביט אחד', 'ביט': 'ביט אחד', 'דגימות': 'דגימה אחת', 'פיקסלים': 'פיקסל אחד', 'תמונות': 'תמונה אחת', 'לוויינים': 'לוויין אחד', 'שכבות': 'שכבה אחת', 'חלקיקים': 'חלקיק אחד', 'מנות': 'מנה אחת',
+    'מטרים': 'מטר אחד', 'צללים': 'צל אחד', 'הדלקות': 'הדלקה אחת', 'מעברים': 'מעבר אחד', 'חליפות': 'חליפה אחת', 'סדרות': 'סדרה אחת', 'פגיעות': 'פגיעה אחת', 'מילים': 'מילה אחת', 'שגיאות': 'שגיאה אחת', 'מקדמים': 'מקדם אחד', 'שליליות': 'שלילית אחת',
+    'סיבוב': 'סיבוב אחד', 'צעד': 'צעד אחד', 'נקודה': 'נקודה אחת', 'ממסר': 'ממסר אחד', 'סינוס': 'סינוס אחד', 'יריעה': 'יריעה אחת', 'שורה': 'שורה אחת',
+    'אורכי גל': 'אורך גל אחד', 'תמונות נקיות': 'תמונה נקייה אחת', 'ביטים שגויים': 'ביט שגוי אחד', 'דקות צילום': 'דקת צילום אחת', 'דקות קשר': 'דקת קשר אחת', 'מכפלות חיוביות': 'מכפלה חיובית אחת', 'שניות מעוברות': 'שנייה מעוברת אחת', 'שניות מעוברות שליליות': 'שנייה מעוברת שלילית אחת' };
+  var LED = { 'עברו': ['עבר ', 'עברה '], 'עוברים': ['עובר ', 'עוברת '], 'עוברות': ['עובר ', 'עוברת '], 'כל': 0, 'בכל': 0 };      /* the word before it: a verb of time goes with its unit, and after "כל" it stands alone */
+  var ONES = new RegExp('(^|[\\s>(])(?:(' + Object.keys(LED).join('|') + ') )?([בהוכלמש]-)?((?:<\\w+[^<>]*>)*)1((?:</\\w+>)*)[ \u00a0]((?:<\\w+[^<>]*>)*)(' + Object.keys(ONE).sort(function (a, b) { return b.length - a.length; }).map(function (u) {
+    return !/^[^ ]+(ים|ות)$/.test(u) ? u : u + '(?![ \u00a0](?:צילום|קשר|(?!ה)[א-ת]+(?:ות|ים)(?![א-ת])))';      /* after it stands an adjective of many, and that has to change too. With "ה" ("הסיבובים") it is the next thing that is spoken of */
+  }).join('|') + ')(?![א-ת-])', 'g');
+  function one(s) {
+    s = String(s); if (s.indexOf('1') < 0) return s;
+    return s.replace(ONES, function (_, at, led, pre, open, shut, tint, u) {
+      var v = led && LED[led], w = ONE[u];
+      return at + (v ? v[/אחת$/.test(w) ? 1 : 0] : led ? led + ' ' : '') + (pre ? pre.charAt(0) : '') + tint + open + (led && !v ? w.replace(/ אח[דת]$/, '') : w) + shut;
+    });
+  }
+
   /* ---------- simulation API ---------- */
   var ROOM = 390, ZOOM = 1.5;  /* the height the words of a tall one need, and how much smaller than their own size they may get for it */
   var FILL = [0.86, 1.4];      /* a figure that fills a box: how much flatter and how much taller than its own shape it may be drawn */
@@ -2809,6 +2830,7 @@ window.Campus = (function () {
         function show(v) {
           var s = String(o.format ? o.format(v) : (+v).toFixed(o.digits == null ? 1 : o.digits)), u = o.unit || '';
           if (u && !o.format) s = s.replace(/^-?\d{4,}/, function (n) { return n.replace(/\B(?=(\d{3})+$)/g, ','); });      /* 36,000 km. A year has no unit, and no comma */
+          var all = s + ' ' + u, single = one(all); if (single !== all) { s = single.trim(); u = ''; }
           out.textContent = '';
           if (u && HEB.test(u) && !HEB.test(s)) { var g = /^[°%]/.test(u) ? 1 : 0; out.setAttribute('dir', 'rtl'); out.appendChild(el('bdi', { dir: 'ltr' }, s + u.slice(0, g))); out.appendChild(document.createTextNode((g ? '' : ' ') + u.slice(g))); }      /* a sign goes with its number: 15%, not %15 */
           else { out.setAttribute('dir', HEB.test(s) ? 'rtl' : 'ltr'); out.textContent = s + (u ? (/^[°%]/.test(u) ? '' : ' ') + u : ''); }
@@ -2821,7 +2843,7 @@ window.Campus = (function () {
         input.addEventListener('input', fire);
         controls.appendChild(el('label', { class: 'ctl', for: id }, [el('span', { class: 'ctl-name' }, o.label || ''), input, out]));
         /* the widest of its numbers keeps its room (.ctl-val::after), so while a hand moves the slider the track stays as long as it is, and a long name does not break into one line more */
-        var lo = +input.min, hi = +input.max, at = input.value, said = {}; for (var k = 0; k <= 12; k++) { input.value = lo + (hi - lo) * k / 12; show(cur()); said[out.textContent] = 1; }
+        var lo = +input.min, hi = +input.max, at = input.value, said = {}; for (var k = 0; k <= 13; k++) { input.value = k < 13 ? lo + (hi - lo) * k / 12 : fromV(1); show(cur()); said[out.textContent] = 1; }      /* and of one, in words */
         input.value = at; out.setAttribute('data-w', Object.keys(said).join('\n'));
         show(cur()); fillTrack();
         var me = { get value() { return exact == null ? cur() : exact; }, set: function (v) { input.value = fromV(v); fire(); }, el: input,
@@ -2859,7 +2881,7 @@ window.Campus = (function () {
         return me;
       },
       button: function (label, fn) { var b = el('button', { class: 'sim-btn', type: 'button' }, label); b.addEventListener('click', function () { once(function () { fn(); redraw(); }); }); controls.appendChild(b); return b; },
-      readout: function () { var r = el('div', { class: 'sim-readout', 'aria-live': 'polite' }); controls.appendChild(r); return { set: function (html) { r.innerHTML = html; } }; },
+      readout: function () { var r = el('div', { class: 'sim-readout', 'aria-live': 'polite' }); controls.appendChild(r); return { set: function (html) { var s = one(html); r._raw = s === html ? '' : html; r.innerHTML = s; } }; },
       note: function (text) { controls.appendChild(el('div', { class: 'sim-note' }, text)); },
       /* fn(dt, t) runs every frame while the simulation is on screen and animations are not paused. */
       loop: function (fn) { rec.loops.push(fn); },
@@ -4060,7 +4082,7 @@ window.Campus = (function () {
     function speak(id, quiet) {
       var f = figs[id], t = f._say ? f._say.innerHTML : '', v = f._api ? sets(f) : {}, now = t + JSON.stringify(v);
       if (!quiet) f.classList.add('said');
-      if (now !== said) { said = now; tell({ sim: id, touch: true, say: t, set: v }); }
+      if (now !== said) { said = now; tell({ sim: id, touch: true, say: t, raw: f._say && f._say._raw || '', set: v }); }
     }
     function soon(id) { requestAnimationFrame(function () { if (id === now) speak(id); }); }
     /* Beside a text that is read a figure takes the room it needs and no more: the drawing goes down to its controls, and the two
@@ -4286,7 +4308,7 @@ window.Campus = (function () {
   return {
     sim: function (id, fn) { simDefs[id] = fn; },
     gloss: function (id, fn) { glossDefs[id] = fn; },
-    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, bytes: bytes, insist: insist, wait: wait, here: here, number: number, scene: scene, free: free, earth: earth, earthMap: earthMap, still: still, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
+    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, bytes: bytes, insist: insist, wait: wait, here: here, number: number, one: one, scene: scene, free: free, earth: earth, earthMap: earthMap, still: still, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
     boot: boot, renderQuestion: renderQuestion, formOf: formOf, keyText: keyText, graded: graded, serverCall: serverCall, serverTrouble: serverTrouble, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }, view: VIEW ? { name: String(VIEW.name || ''), back: String(VIEW.back || ''), at: VIEW.at || '' } : null,
     study: setStudy
   };

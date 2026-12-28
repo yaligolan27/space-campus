@@ -508,7 +508,7 @@
         '<div class="les-1"><button type="button" class="btn les-whole" data-do="whole">לפתור על כל המסך</button>' + (t.hints ? press('רמז', 'tip', 'lnk') : '') + '</div>' };      /* on a phone the simulation has all its controls only on the whole screen */
     }
     function judge(p, d) {
-      var t = p.task, text = String(d.say || '').replace(/<[^>]*>/g, ' ').replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' '), set = d.set || {}, got, won;
+      var t = p.task, text = String(d.raw || d.say || '').replace(/<[^>]*>/g, ' ').replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' '), set = d.set || {}, got, won;
       got = t.ok.map(function (o) {
         var v = o.set ? set[o.set] : null, m = o.say ? new RegExp(o.say).exec(text) : null;
         if (o.say) v = m ? (m[1] != null ? parseFloat(m[1].replace(/,/g, '')) : true) : null;

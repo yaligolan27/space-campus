@@ -75,7 +75,7 @@
       ctx.restore(); L.pill(ctx, E.band(c)[2] + ' על ' + MAT[m][0], x1 - 8, A.y + 18, col, { align: 'right', h: 22 });
       var Y = sm ? R.y + 14 : R.y + 92, w2 = R.w - (sm ? 24 : 34), xx = R.x + (sm ? 12 : 20), st = sm ? 32 : 66, all = [[ 'חוזרים למעלה', cnt[0], C.you], ['נבלעים', cnt[2], C.b], ['עוברים הלאה', cnt[1], C.a]];
       if (!sm) K.text(ctx, 'מתוך 100 פוטונים', R.x + R.w - 14, R.y + 44, C.text, K.LABEL, 'right', true); all.forEach(function (r, i) { L.meter(ctx, xx, Y + i * st, w2, r[0], String(r[1]), r[1] / 100, r[2], C); });
-      say('מתוך 100 פוטונים, <b>' + q[0] + '</b> חוזרים ו-' + (100 - q[0] - q[1]) + ' נבלעים.');
+      var eaten = 100 - q[0] - q[1]; say('מתוך 100 פוטונים, ' + (q[0] > 1 ? '<b>' + q[0] + '</b> חוזרים ו-' + eaten + ' נבלעים.' : q[0] ? '<b>אחד</b> חוזר ו-' + eaten + ' נבלעים.' : '<b>אף אחד</b> לא חוזר' + (eaten === 100 ? ': כולם נבלעים.' : ', ו-' + eaten + ' נבלעים.')));
     });
   });
 

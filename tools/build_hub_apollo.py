@@ -1301,6 +1301,8 @@ html.stage figure.sim:has(.sim-controls :is(input,.sim-btn)) :is(.grab-hint,.orb
   html.stage:not(.full) .plays .ctl-val{grid-area:1/2;min-width:0;text-align:left}
   html.stage:not(.full) .plays .ctl input[type=range]{grid-area:2/1/auto/span 2;width:100%}
 }
+/* and where one line is all there is, above the text on a phone, the slider may be as short as on the smallest one, or a long number runs under that button */
+@media(max-width:480px) and (max-height:259px){ html.stage:not(.full) .plays .ctl input[type=range]{min-width:76px} }
 /* wide but low, in an article in a low window of a computer and on a phone on its side: one line here too, or little is left for the drawing. Up to 380px, and
    the engine (lies() in engine/campus.js) and the lesson (tight() in maslul/lesson.js) go by the same number */
 @media(min-width:481px) and (max-height:380px){

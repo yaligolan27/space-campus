@@ -54,15 +54,17 @@
         one new picture and not hundreds, however often the drawing asked meanwhile (wait and here in engine/campus.js)
     20. a device that asks for less motion: every drawing opens still, and one that can move has a button of its own that starts it and stops it (plays() in
         engine/campus.js). It is there only while something would move, also after a press on any of the drawing's own buttons, to ask that changes nothing
-        in the drawing, it starts what it promises, and the line beside the text still has room for everything. A drawing that waits for its photograph has no button until it
-        is here (starts). And every drawing clears its whole canvas before it paints. All the other checks look at a page without that button (bare), as most readers see it
+        in the drawing, it starts what it promises, and the line beside the text still has room for everything, also on a phone. A drawing that waits for its
+        photograph has no button until it is here (starts). And every drawing clears its whole canvas before it paints. All the other checks look at a page without that button (bare), as most readers see it
     21. a point that moves by itself and can be taken by hand waits in the hand that holds it: it neither goes on along its way, nor does its drawing start anew
         because a slider follows the hand (held, in api.grab of engine/campus.js)
     22. when the graphics card lets go of the painter of the three-dimensional drawings, what stands there stays, and the next picture is painted by a new
         one and is the same; after one that fell at once the code paints by itself (fell in 00-scene.js). When every canvas is blank, as on a computer that
         slept, the page of the drawings comes anew: section 12 of tools/e2e_maslul.mjs
     23. the controls stand clear of one another: no name, no number (also the widest of its slider) and no button stands on another control or leaves the
-        place (name_over in tools/build_hub_apollo.py) */
+        place (name_over in tools/build_hub_apollo.py)
+    24. what a drawing says is said the way people say it, wherever a hand has brought its controls: never "1 שנים", and no number that is none (NaN). Of the
+        units that it knows the engine makes "שנה אחת" by itself (one() in engine/campus.js); the rest is written in the drawing */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
@@ -323,7 +325,13 @@ async function look(browser, ch, [W, H]) {
       function walk() {
         const out = {}, rec = f._api.rec, at = () => [...f.querySelectorAll('.ctl')].map((x) => [x.querySelector('.ctl-name'), x.querySelector('input[type=range]')]).filter(([n, x]) => n && x).map(([n, x]) => n.textContent + ' ' + x.value).concat([...f.querySelectorAll('.sim-controls [aria-pressed="true"]:not(.dk-name)')].map((b) => b.textContent)).join(', ');
         /* whole: also what is painted is looked at, in a place where the drawing stands on its controls. c.kept: the parts of a drawing that are painted once (L.keep) */
-        const see = (whole, fn) => { window.blind = !(study && whole); if (!window.blind) c.kept = null; fn(); for (const w of [crowded(c), ...Object.keys(c.cutWords || {}).map((s) => `"${s}" is cut`), window.blind ? '' : stands(f, c, g)]) if (w) { const k = w.replace(/\d+/g, ''); out[k] = out[k] || w + ' [' + at() + ']'; } };
+        const see = (whole, fn) => { window.blind = !(study && whole); if (!window.blind) c.kept = null; fn(); for (const w of [crowded(c), ...Object.keys(c.cutWords || {}).map((s) => `"${s}" is cut`), window.blind ? '' : stands(f, c, g), strange()]) if (w) { const k = w.replace(/\d+/g, ''); out[k] = out[k] || w + ' [' + at() + ']'; } };
+        const strange = () => {
+          for (const s of [...f.querySelectorAll('.sim-readout, .ctl-val')].map((e) => e.textContent).concat((c.words || []).map((w) => w[0]))) {
+            const t = s.replace(/[\u200e\u200f\u2060\u2066-\u2069]/g, ''), m = /NaN|undefined|Infinity|(^|[\s(])([בהוכלמש]-)?1[ \u00a0](?!ל?פחות)[א-ת]+(ים|ות)(?![א-ת])/.exec(t); if (m) return `it says «${t.slice(Math.max(0, m.index - 24), m.index + m[0].length + 12).trim()}»`;
+          }
+          return '';
+        };
         const time = (n) => { for (let t = 3; t <= n && rec.loops.length; t += 3) see(t === n, () => { for (let k = 0; k < 3; k++) { f._time = (f._time || 0) + 0.1; rec.loops.forEach((q) => q(0.1, f._time)); } }); };
         const all = [...(open ? f.querySelector('.sim-controls') : f.querySelector('.dk-line') || f).querySelectorAll('input[type=range], .sim-btn')].filter((x) => x.offsetWidth), to = (e, v) => { e.value = v; e.dispatchEvent(new Event('input')); };
         for (const e of all) { if (e.type !== 'range') { see(true, () => { e.click(); news(f, f.querySelector('.dk-line>.dk-row')); }); time(6); continue; } const was = e.value; for (let i = 0; i <= 12; i++) { see(i % 4 === 0, () => to(e, +e.min + (e.max - e.min) * i / 12)); if (i === 6) time(12); } see(true, () => to(e, was)); }
@@ -414,7 +422,7 @@ async function look(browser, ch, [W, H]) {
     check(name + ': every drawing comes', !missing.length, missing.join(' | '));
     check(name + ': no word is cut at the edge', !cut.length, '\n        ' + cut.join('\n        '));
     check(name + ': no word stands on another', !over.length, '\n        ' + over.join('\n        '));
-    check(name + ': under a hand no word comes to stand on another or is cut' + (study ? ', and nothing of a drawing goes under its controls' : ''), !ways.length, '\n        ' + ways.join('\n        '));
+    check(name + ': under a hand no word comes to stand on another or is cut, and all it says is what people say' + (study ? ', and nothing of a drawing goes under its controls' : ''), !ways.length, '\n        ' + ways.join('\n        '));
     check(name + ': what is shown again stays as it is', !moves.length, moves.join(' | '));
     check(name + ': a number, its sign and its unit are in order', !signs.length, signs.join(' | '));
     check(name + ': every colour is a colour', !odd.length, odd.join(' | '));
@@ -541,6 +549,12 @@ async function less(browser, ch) {
   if (can.length) {
     await at(can[0][0]); const pics = [await see()]; for (const ms of [500, 0, 200]) { if (ms !== 200) { const q = await b.boundingBox(); await T.page.mouse.click(q.x + q.width / 2, q.y + q.height / 2); } await T.page.waitForTimeout(ms); await T.stage.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r))))); pics.push(await see()); }
     if (pics[1] === pics[0] || !pics[1].endsWith('לעצור את ההדגמה')) wrong.push(can[0][1] + ': a press on its button did not start it'); if (await T.stage.evaluate(() => !!document.querySelector('figure.sim.on.said'))) wrong.push(can[0][1] + ': a press on its button opened its sentence over the text'); if (pics[2] !== pics[3] || !pics[3].endsWith('להפעיל את ההדגמה')) wrong.push(can[0][1] + ': one more press did not stop it');
+  }
+  /* on a phone the button stands in the one line of controls: the number of the slider (as wide as the widest that it has) does not run under its sign */
+  await T.page.evaluate(() => { document.querySelector('iframe').style.cssText += 'width:390px;height:224px'; }); await T.page.waitForTimeout(120);
+  for (const [x, what] of can) {
+    await at(x); const runs = await T.stage.evaluate(() => { const f = document.querySelector('figure.sim.on'), c = [...f.querySelectorAll('.ctl')].find((q) => q.offsetWidth), v = c && c.querySelector('.ctl-val'), b = f.querySelector('.dk-play svg'); return v && b && b.getBoundingClientRect().width && v.getBoundingClientRect().left < b.getBoundingClientRect().right + 2 ? v.textContent : ''; });
+    if (runs) wrong.push(`${what}: on a phone the number of its slider ("${runs}") runs under the button that starts it. Say it in fewer letters`);
   }
   await T.ctx.close(); return [!wrong.length, '\n        ' + wrong.join('\n        ')];
 }

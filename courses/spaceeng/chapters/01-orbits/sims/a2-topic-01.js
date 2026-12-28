@@ -155,8 +155,9 @@
       var ctx = cv.ctx, w = cv.w, h = cv.h, e = ecc.value, A = Math.min(w * 0.4, h * 0.44);
       ctx.clearRect(0, 0, w, h);
       ellipseParts(ctx, C, w / 2, h / 2, A, e, true, api); hand.paint(ctx);
-      var tail = e === 0 ? ' מעגל מושלם: שני המוקדים במרכז.' : e < 0.06 ? ' לעין זה עדיין מעגל.' : e < 0.25 ? ' הצורה כמעט עגולה, אבל כדור הארץ כבר לא במרכז.' : e > 0.9 ? ' מסלול מוארך מאוד.' : '';
-      out.set('אקסצנטריות <b>' + e.toFixed(3) + '</b>: המוקד מוזז מהמרכז ב-<b>' + fmt(e * 100, 1) + '%</b> מ-<span class="c-a">a</span>. הרוחב <span class="c-c">2b</span> הוא <b>' + fmt(Math.sqrt(1 - e * e) * 100, 1) + '%</b> מהאורך <span class="c-a">2a</span>.' + tail);
+      var tail = e < 0.06 ? ' לעין זה עדיין מעגל.' : e < 0.25 ? ' הצורה כמעט עגולה, אבל כדור הארץ כבר לא במרכז.' : e > 0.9 ? ' מסלול מוארך מאוד.' : '';
+      if (e === 0) out.set('אקסצנטריות <b>0</b>: מעגל מושלם. שני המוקדים נמצאים במרכז, והרוחב <span class="c-c">2b</span> שווה לאורך <span class="c-a">2a</span>.');
+      else out.set('אקסצנטריות <b>' + e.toFixed(3) + '</b>: המוקד מוזז מהמרכז ב-<b>' + fmt(e * 100, 1) + '%</b> מ-<span class="c-a">a</span>. הרוחב <span class="c-c">2b</span> הוא <b>' + fmt(Math.sqrt(1 - e * e) * 100, 1) + '%</b> מהאורך <span class="c-a">2a</span>.' + tail);
     });
   });
 

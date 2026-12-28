@@ -106,7 +106,7 @@
       series.forEach(function (r) { L.curve(ctx, o[r[0]].map(function (v, x) { return [P.X(x), P.Y(v)]; }), r[2], r[0] === 'body' ? 3.2 : 2.2); K.dot(ctx, P.X(w), P.Y(o[r[0]][i]), 4.5, r[2]); }); K.line(ctx, P.X(w), P.y0, P.X(w), P.y1, 'rgba(255,255,255,0.3)', 1);
       if (!sm) { var y = R.y + R.h * 0.71; series.reverse().forEach(function (r, j) { var lo = Math.min.apply(null, o[r[0]]), hi = Math.max.apply(null, o[r[0]]), Y = y + j * R.h * 0.095; L.round(ctx, R.x + R.w - 30, Y - 6, 12, 12, 3, r[2]); K.text(ctx, r[1], R.x + R.w - 38, Y, C.text, K.SMALL, 'right', true); K.text(ctx, H.deg(o[r[0]][i], r[0] === 'body' ? 1 : 0), R.x + R.w * 0.42, Y, r[2], K.LABEL, 'center'); K.text(ctx, H.deg(lo, r[0] === 'body' ? 1 : 0) + ' עד ' + H.deg(hi, r[0] === 'body' ? 1 : 0), R.x + 18, Y, C.muted, K.SMALL, 'left', true); }); }
       else { K.text(ctx, 'הגוף', P.X(334), P.Y(o.body[334]) + 11, '#fff', K.SMALL, 'center', true); K.text(ctx, 'הכנפיים', P.X(215), P.Y(o.wing[215]) + 17, C.a, K.SMALL, 'center', true); }
-      var span = function (r) { return Math.max.apply(null, o[r]) - Math.min.apply(null, o[r]); }; say('עכשיו הכנפיים ב-' + H.say(o.wing[i]) + ' והגוף ב-' + H.say(o.body[i]) + '. בהקפה שלמה הכנפיים משתנות ב-<b>' + K.fmt(span('wing'), 0) + ' מעלות</b> והגוף ב-<b>' + K.fmt(span('body'), 1) + '</b>.');
+      var span = function (r) { return Math.max.apply(null, o[r]) - Math.min.apply(null, o[r]); }; say('עכשיו הכנפיים ב-' + H.say(o.wing[i]) + ' והגוף ב-' + H.say(o.body[i]) + '. בהקפה שלמה הכנפיים משתנות ב-<b>' + K.fmt(span('wing'), 0) + ' מעלות</b> והגוף ' + (span('body') < 0.05 ? '<b>כמעט לא משתנה</b>.' : 'ב-<b>' + K.fmt(span('body'), 1) + '</b>.'));
     });
   });
 
@@ -135,7 +135,7 @@
       for (k = 0; k < r.o.length; k += 6) if (r.o[k][1]) L.rect(ctx, P.X(k / 120), P.y1 - 8, (P.x1 - P.x0) / 240 + 0.6, 8, '#ff7a3a'); K.line(ctx, P.x0, P.Y(lo.value), P.x1, P.Y(lo.value), 'rgba(110,170,235,0.7)', 1.2, [5, 4]); K.line(ctx, P.x0, P.Y(hi.value), P.x1, P.Y(hi.value), 'rgba(255,148,71,0.7)', 1.2, [5, 4]);
       L.curve(ctx, r.o.filter(function (q, x) { return x % 4 === 0; }).map(function (q, x) { return [P.X(x / 30), P.Y(q[0])]; }), '#fff', 2.6); K.dot(ctx, P.X(i / 120), P.Y(T), 5, col);
       var y = R.y + R.h - (sm ? 14 : R.h * 0.2), X = R.x + 18, W = R.w - 36, day = Math.round(r.n * 2);
-      if (sm) K.text(ctx, K.fmt(r.mean, 1) + ' ואט בממוצע, ' + day + ' הדלקות ביום', X + W, y + 4, C.text, K.SMALL, 'right', true); else L.rows(ctx, X, y, W, [['הספק ממוצע', K.fmt(r.mean, 1) + ' ואט', C.you], ['הדלקות ביום', String(day), day > 60 ? '#ff7a4a' : C.text], ['הכי קר', H.deg(r.min, 1), r.min < 9.5 ? '#ff7a4a' : C.c]], C, 24);
+      if (sm) K.text(ctx, K.fmt(r.mean, 1) + ' ואט בממוצע, ' + Campus.one(day + ' הדלקות') + ' ביום', X + W, y + 4, C.text, K.SMALL, 'right', true); else L.rows(ctx, X, y, W, [['הספק ממוצע', K.fmt(r.mean, 1) + ' ואט', C.you], ['הדלקות ביום', String(day), day > 60 ? '#ff7a4a' : C.text], ['הכי קר', H.deg(r.min, 1), r.min < 9.5 ? '#ff7a4a' : C.c]], C, 24);
       say(weak ? 'המחמם דולק כל הזמן ועדיין <b>חלש מדי</b>: הסוללה יורדת ל-' + H.say(r.min, 1) + '.' : 'המחמם נדלק <b>' + day + '</b> פעמים ביום וצורך בממוצע <b>' + K.fmt(r.mean, 1) + ' ואט</b>. הסוללה לא יורדת מ-<b>' + H.say(r.min, 1) + '</b>.');
     });
   });

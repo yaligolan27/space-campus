@@ -2559,6 +2559,27 @@ window.Campus = (function () {
   /* pts feed the daily streak (a day counts from 3 points: one finished session, or three answered checks). Only retrieval earns points. */
   function bump(pts, xp) { var a = cstore.get('act', { days: {}, xp: 0 }), d = today(); a.days[d] = (a.days[d] || 0) + pts; a.xp = (a.xp || 0) + (xp || 0); cstore.set('act', a); }
 
+  /* One of a thing. A drawing writes a number and then its unit, and at one the unit is still that of many: "אחרי 1 שנים", "ב-1 דקות". Here it is said the way people say it: "אחרי שנה אחת",
+     "בדקה אחת", "עברה דקה אחת", "כל יום". It changes what is shown and nothing else: a challenge reads the sentence as the drawing wrote it (raw, in speak()).
+     A new unit is added here. Where a word that has to change too comes after it (an adjective, a second noun), the two stand here together, or the sentence is left as it is and
+     tools/e2e_sims.mjs asks for it. For words on a canvas: Campus.one(s). */
+  var ONE = { 'שנים': 'שנה אחת', 'חודשים': 'חודש אחד', 'שבועות': 'שבוע אחד', 'ימים': 'יום אחד', 'שעות': 'שעה אחת', 'דקות': 'דקה אחת', 'שניות': 'שנייה אחת', 'הקפות': 'הקפה אחת', 'סיבובים': 'סיבוב אחד', 'פעמים': 'פעם אחת',
+    'מעלות': 'מעלה אחת', 'דציבלים': 'דציבל אחד', 'ביטים': 'ביט אחד', 'ביט': 'ביט אחד', 'דגימות': 'דגימה אחת', 'פיקסלים': 'פיקסל אחד', 'תמונות': 'תמונה אחת', 'לוויינים': 'לוויין אחד', 'שכבות': 'שכבה אחת', 'חלקיקים': 'חלקיק אחד', 'מנות': 'מנה אחת',
+    'מטרים': 'מטר אחד', 'צללים': 'צל אחד', 'הדלקות': 'הדלקה אחת', 'מעברים': 'מעבר אחד', 'חליפות': 'חליפה אחת', 'סדרות': 'סדרה אחת', 'פגיעות': 'פגיעה אחת', 'מילים': 'מילה אחת', 'שגיאות': 'שגיאה אחת', 'מקדמים': 'מקדם אחד', 'שליליות': 'שלילית אחת',
+    'סיבוב': 'סיבוב אחד', 'צעד': 'צעד אחד', 'נקודה': 'נקודה אחת', 'ממסר': 'ממסר אחד', 'סינוס': 'סינוס אחד', 'יריעה': 'יריעה אחת', 'שורה': 'שורה אחת',
+    'אורכי גל': 'אורך גל אחד', 'תמונות נקיות': 'תמונה נקייה אחת', 'ביטים שגויים': 'ביט שגוי אחד', 'דקות צילום': 'דקת צילום אחת', 'דקות קשר': 'דקת קשר אחת', 'מכפלות חיוביות': 'מכפלה חיובית אחת', 'שניות מעוברות': 'שנייה מעוברת אחת', 'שניות מעוברות שליליות': 'שנייה מעוברת שלילית אחת' };
+  var LED = { 'עברו': ['עבר ', 'עברה '], 'עוברים': ['עובר ', 'עוברת '], 'עוברות': ['עובר ', 'עוברת '], 'כל': 0, 'בכל': 0 };      /* the word before it: a verb of time goes with its unit, and after "כל" it stands alone */
+  var ONES = new RegExp('(^|[\\s>(])(?:(' + Object.keys(LED).join('|') + ') )?([בהוכלמש]-)?((?:<\\w+[^<>]*>)*)1((?:</\\w+>)*)[ \u00a0]((?:<\\w+[^<>]*>)*)(' + Object.keys(ONE).sort(function (a, b) { return b.length - a.length; }).map(function (u) {
+    return !/^[^ ]+(ים|ות)$/.test(u) ? u : u + '(?![ \u00a0](?:צילום|קשר|(?!ה)[א-ת]+(?:ות|ים)(?![א-ת])))';      /* after it stands an adjective of many, and that has to change too. With "ה" ("הסיבובים") it is the next thing that is spoken of */
+  }).join('|') + ')(?![א-ת-])', 'g');
+  function one(s) {
+    s = String(s); if (s.indexOf('1') < 0) return s;
+    return s.replace(ONES, function (_, at, led, pre, open, shut, tint, u) {
+      var v = led && LED[led], w = ONE[u];
+      return at + (v ? v[/אחת$/.test(w) ? 1 : 0] : led ? led + ' ' : '') + (pre ? pre.charAt(0) : '') + tint + open + (led && !v ? w.replace(/ אח[דת]$/, '') : w) + shut;
+    });
+  }
+
   /* ---------- simulation API ---------- */
   var ROOM = 390, ZOOM = 1.5;  /* the height the words of a tall one need, and how much smaller than their own size they may get for it */
   var FILL = [0.86, 1.4];      /* a figure that fills a box: how much flatter and how much taller than its own shape it may be drawn */
@@ -2711,6 +2732,7 @@ window.Campus = (function () {
         function show(v) {
           var s = String(o.format ? o.format(v) : (+v).toFixed(o.digits == null ? 1 : o.digits)), u = o.unit || '';
           if (u && !o.format) s = s.replace(/^-?\d{4,}/, function (n) { return n.replace(/\B(?=(\d{3})+$)/g, ','); });      /* 36,000 km. A year has no unit, and no comma */
+          var all = s + ' ' + u, single = one(all); if (single !== all) { s = single.trim(); u = ''; }
           out.textContent = '';
           if (u && HEB.test(u) && !HEB.test(s)) { var g = /^[°%]/.test(u) ? 1 : 0; out.setAttribute('dir', 'rtl'); out.appendChild(el('bdi', { dir: 'ltr' }, s + u.slice(0, g))); out.appendChild(document.createTextNode((g ? '' : ' ') + u.slice(g))); }      /* a sign goes with its number: 15%, not %15 */
           else { out.setAttribute('dir', HEB.test(s) ? 'rtl' : 'ltr'); out.textContent = s + (u ? (/^[°%]/.test(u) ? '' : ' ') + u : ''); }
@@ -2723,7 +2745,7 @@ window.Campus = (function () {
         input.addEventListener('input', fire);
         controls.appendChild(el('label', { class: 'ctl', for: id }, [el('span', { class: 'ctl-name' }, o.label || ''), input, out]));
         /* the widest of its numbers keeps its room (.ctl-val::after), so while a hand moves the slider the track stays as long as it is, and a long name does not break into one line more */
-        var lo = +input.min, hi = +input.max, at = input.value, said = {}; for (var k = 0; k <= 12; k++) { input.value = lo + (hi - lo) * k / 12; show(cur()); said[out.textContent] = 1; }
+        var lo = +input.min, hi = +input.max, at = input.value, said = {}; for (var k = 0; k <= 13; k++) { input.value = k < 13 ? lo + (hi - lo) * k / 12 : fromV(1); show(cur()); said[out.textContent] = 1; }      /* and of one, in words */
         input.value = at; out.setAttribute('data-w', Object.keys(said).join('\n'));
         show(cur()); fillTrack();
         var me = { get value() { return exact == null ? cur() : exact; }, set: function (v) { input.value = fromV(v); fire(); }, el: input,
@@ -2761,7 +2783,7 @@ window.Campus = (function () {
         return me;
       },
       button: function (label, fn) { var b = el('button', { class: 'sim-btn', type: 'button' }, label); b.addEventListener('click', function () { once(function () { fn(); redraw(); }); }); controls.appendChild(b); return b; },
-      readout: function () { var r = el('div', { class: 'sim-readout', 'aria-live': 'polite' }); controls.appendChild(r); return { set: function (html) { r.innerHTML = html; } }; },
+      readout: function () { var r = el('div', { class: 'sim-readout', 'aria-live': 'polite' }); controls.appendChild(r); return { set: function (html) { var s = one(html); r._raw = s === html ? '' : html; r.innerHTML = s; } }; },
       note: function (text) { controls.appendChild(el('div', { class: 'sim-note' }, text)); },
       /* fn(dt, t) runs every frame while the simulation is on screen and animations are not paused. */
       loop: function (fn) { rec.loops.push(fn); },
@@ -3962,7 +3984,7 @@ window.Campus = (function () {
     function speak(id, quiet) {
       var f = figs[id], t = f._say ? f._say.innerHTML : '', v = f._api ? sets(f) : {}, now = t + JSON.stringify(v);
       if (!quiet) f.classList.add('said');
-      if (now !== said) { said = now; tell({ sim: id, touch: true, say: t, set: v }); }
+      if (now !== said) { said = now; tell({ sim: id, touch: true, say: t, raw: f._say && f._say._raw || '', set: v }); }
     }
     function soon(id) { requestAnimationFrame(function () { if (id === now) speak(id); }); }
     /* Beside a text that is read a figure takes the room it needs and no more: the drawing goes down to its controls, and the two
@@ -4188,7 +4210,7 @@ window.Campus = (function () {
   return {
     sim: function (id, fn) { simDefs[id] = fn; },
     gloss: function (id, fn) { glossDefs[id] = fn; },
-    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, bytes: bytes, insist: insist, wait: wait, here: here, number: number, scene: scene, free: free, earth: earth, earthMap: earthMap, still: still, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
+    start: start, embed: embed, stage: stage, flat: flat, photos: photos, picture: picture, bytes: bytes, insist: insist, wait: wait, here: here, number: number, one: one, scene: scene, free: free, earth: earth, earthMap: earthMap, still: still, goTo: goTo, openGloss: openGloss, data: function () { return DATA; },
     boot: boot, renderQuestion: renderQuestion, formOf: formOf, keyText: keyText, graded: graded, serverCall: serverCall, serverTrouble: serverTrouble, el: el, shuffle: shuffle, today: today, bump: bump, cstore: cstore, raw: { get: rawGet, set: rawSet }, view: VIEW ? { name: String(VIEW.name || ''), back: String(VIEW.back || ''), at: VIEW.at || '' } : null,
     study: setStudy
   };
@@ -6761,8 +6783,8 @@ window.ApolloKitLand = [
       function f(v) { return H.w(v, 0.8) * a; } function lin(v) { return ref * (v + 273.15) / 293.15; }
       L.curve(ctx, L.trace(P, lin, -80, 100, 20), 'rgba(255,255,255,0.35)', 1.5, [5, 5]); L.curve(ctx, L.trace(P, f, -80, 100, 80), '#ff9447', 3); K.dot(ctx, P.X(T.value), P.Y(w), 7, H.col(T.value)); K.ring(ctx, P.X(T.value), P.Y(w), 7, '#fff', 1.5);
       L.pill(ctx, K.fmt(w, 0) + ' ואט', P.X(T.value), P.Y(w) - 20, '#fff', { font: K.LABEL, 'in': { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 } });
-      if (!sm) { var y = R.y + R.h * 0.8, X = R.x + R.w - 18; K.text(ctx, 'לעומת אותו מקרן ב-20 מעלות', X, y, C.muted, K.SMALL, 'right', true); K.text(ctx, 'פי ' + K.fmt(w / ref, Math.abs(w / ref - 1) < 0.005 ? 0 : 2), X, y + 28, C.you, BIG, 'right', true); }
-      say('מקרן של ' + K.fmt(a, 1) + ' מטר רבוע ב-' + H.say(T.value) + ' פולט <b>' + K.fmt(w, 0) + ' ואט</b>' + (T.value === 20 ? '.' : ', פי ' + K.fmt(w / ref, 2) + ' ממה שהוא פולט ב-20 מעלות.'));
+      if (!sm) { var y = R.y + R.h * 0.8, X = R.x + R.w - 18; K.text(ctx, 'לעומת אותו מקרן ב-20 מעלות', X, y, C.muted, K.SMALL, 'right', true); K.text(ctx, w / ref < 0.995 ? K.fmt(w / ref * 100, 0) + '%' : 'פי ' + K.fmt(w / ref, Math.abs(w / ref - 1) < 0.005 ? 0 : 2), X, y + 28, C.you, BIG, 'right', true); }
+      say('מקרן של ' + K.fmt(a, 1) + ' מטר רבוע ב-' + H.say(T.value) + ' פולט <b>' + K.fmt(w, 0) + ' ואט</b>' + (T.value === 20 ? '.' : ', ' + (w < ref ? 'רק ' + K.fmt(w / ref * 100, 0) + '%' : 'פי ' + K.fmt(w / ref, 2)) + ' ממה שהוא פולט ב-20 מעלות.'));
     });
   });
 
@@ -6774,10 +6796,11 @@ window.ApolloKitLand = [
     var C = api.colors, cv = L.canvas(api, 0.7), t = 0, kind = 'ball', now = null, KIND = { ball: ['כדור', 4], two: ['לוח מול השמש', 2], back: ['לוח עם גב מבודד', 1] };
     /* the planets in the order of their picture (campus/assets/ground/planets.webp): name, distance, size in the row (not to scale) */
     var PL = [['כוכב חמה', 0.387, 0.78], ['נוגה', 0.723, 0.94], ['כדור הארץ', 1, 0.98], ['מאדים', 1.524, 0.82], ['צדק', 5.2, 1.4], ['שבתאי', 9.58, 2], ['אורנוס', 19.2, 1.12], ['נפטון', 30.1, 1.12]], FIRST = [2, 4, 0, 7, 5, 3, 1, 6], LIGHT = S.unit([-0.87, -0.48, 0.14]);
-    var r = L.log(api, { label: 'המרחק מהשמש', min: 0.25, max: 40, value: 1, unit: 'יחידות', format: function (v) { return K.fmt(v, v < 10 ? 2 : 1); } });
+    function far(v) { return v < 0.995 ? K.fmt(v * 100, 0) + '%' : v < 1.005 ? '' : 'פי ' + K.fmt(v, v < 9.95 ? 1 : 0); }      // next to the distance of the Earth from the Sun
+    var r = L.log(api, { label: 'המרחק מהשמש', min: 0.25, max: 40, value: 1, unit: '', format: function (v) { return far(v) ? far(v) + ' משלנו' : 'כמו שלנו'; } });
     var m = api.choice({ label: 'הצורה', options: Object.keys(KIND).map(function (k) { return { value: k, label: KIND[k][0] }; }), value: 'ball', onChange: function (v) { kind = v; } });
     var say = L.say(api);
-    api.note('יחידה אחת היא המרחק של כדור הארץ מהשמש, 150 מיליון קילומטר. ימינה המרחקים גדלים פי כמה, ולכן נכנסת כל מערכת השמש. הגוף שחור, החזית שלו מטר רבוע אחד, ואין לידו כוכב לכת. הקווים הדקים הם שתי הצורות האחרות. הגדלים אינם בקנה מידה, והזמן מואץ. הצילומים: NASA (SDO, MESSENGER, Mariner 10, DSCOVR, Hubble, Cassini, Voyager 2).');
+    api.note('המרחק שלנו מהשמש הוא 150 מיליון קילומטר. ימינה המרחקים גדלים פי כמה, ולכן נכנסת כל מערכת השמש. הגוף שחור, החזית שלו מטר רבוע אחד, ואין לידו כוכב לכת. הקווים הדקים הם שתי הצורות האחרות. הגדלים אינם בקנה מידה, והזמן מואץ. הצילומים: NASA (SDO, MESSENGER, Mariner 10, DSCOVR, Hubble, Cassini, Voyager 2).');
     api.onState(function (s) { if (s.r) r.set(s.r); if (s.kind) { kind = s.kind; m.set(kind); } });
     function temp(d, k) { return Math.pow(H.SUN / (d * d) / (KIND[k][1] * H.SB), 0.25) - 273.15; }
     /* where everything stands: s = how much of the Sun is seen, R = half of the body, P = distance across and temperature upward */
@@ -6834,7 +6857,7 @@ window.ApolloKitLand = [
       K.text(ctx, H.deg(T), tx, ty, C.text, font, 'left');
       /* the account: what comes in and what goes out */
       var b = sm ? Math.min(184, w * 0.5) : 240, areas = KIND[kind][1]; L.rows(ctx, w - b - 8, sm ? 14 : 20, b, [['אור נכנס על מ"ר אחד', watts(inn), C.you], ['חום יוצא מ' + (areas === 1 ? 'מ"ר אחד' : '-' + areas + ' מ"ר'), watts(out), C.text]], C, sm ? 18 : 24);
-      say(KIND[kind][0] + ' במרחק של ' + K.fmt(d, d < 10 ? 2 : 1) + ' יחידות מהשמש מתייצב על <b>' + H.say(to) + '</b>.');
+      say(KIND[kind][0] + (!far(d) ? ' במרחק שלנו מהשמש' : d < 1 ? ' ב-' + far(d) + ' מהמרחק שלנו מהשמש' : ' שרחוק מהשמש ' + far(d) + ' מאיתנו') + ' מתייצב על <b>' + H.say(to) + '</b>.');
     });
     function watts(v) { return K.fmt(v, v < 10 ? 1 : 0) + ' ואט'; }
     function hue(T) { return 'rgb(' + S.mixHex(H.col(T), '#ffffff', 0.22 * K.clamp((-20 - T) / 80, 0, 1)).map(function (v) { return Math.round(v * 255); }).join(',') + ')'; }
@@ -6954,7 +6977,7 @@ window.ApolloKitLand = [
   Campus.sim('t4-age', function (host, api) {
     var C = api.colors, cv = L.canvas(api, 0.58), m = 'white', FL = [0, 0];
     var c = api.choice({ label: 'ציפוי המקרן', options: [{ value: 'white', label: 'צבע לבן' }, { value: 'osr', label: 'אריחי מראה' }], value: 'white', onChange: function (v) { m = v; } });
-    var y = api.slider({ label: 'שנים בחלל', min: 0, max: 15, step: 0.5, value: 0, digits: 1, unit: 'שנים' });
+    var y = api.slider({ label: 'שנים בחלל', min: 0, max: 15, step: 0.5, value: 0, digits: 1, unit: 'שנים', format: function (v) { return K.fmt(v, v % 1 ? 1 : 0); } });
     var g = api.slider({ label: 'זווית השמש מעל המקרן', min: 0, max: 40, step: 2, value: 20, digits: 0, unit: '°' });
     var say = L.say(api), view = L.view(api, cv, { yaw: -50, pitch: 14, dist: 5.2, fov: 34, at: [0, 0, 0] });
     api.note('לוויין לדוגמה עם 200 ואט בפנים ומקרן של 0.8 מטר רבוע, שהשמש פוגעת בו בזווית קבועה. קצב ההזדקנות אופייני למסלול גבוה.');
@@ -6971,7 +6994,7 @@ window.ApolloKitLand = [
       ctx.save(); ctx.fillStyle = 'rgba(124,207,155,0.16)'; ctx.fillRect(P.x0, P.Y(30), P.x1 - P.x0, P.Y(10) - P.Y(30)); ctx.restore(); K.text(ctx, 'התחום המותר', P.x1 - 6, P.Y(20), C.c, K.SMALL, 'right', true);
       ['white', 'osr'].forEach(function (q) { L.curve(ctx, L.trace(P, function (v) { return temp(q, v); }, 0, 15, 40), q === m ? '#fff' : 'rgba(255,255,255,0.28)', q === m ? 3 : 1.6, q === m ? null : [5, 5]); }); K.dot(ctx, P.X(y.value), P.Y(T), 7, H.col(T)); K.ring(ctx, P.X(y.value), P.Y(T), 7, '#fff', 1.6);
       L.pill(ctx, H.deg(T), P.X(y.value), P.Y(T) + (T < 20 ? 20 : -20), H.col(T), { font: K.LABEL, 'in': { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 } });
-      say('אחרי ' + K.fmt(y.value, y.value % 1 ? 1 : 0) + ' שנים קולט המקרן <b>' + K.fmt(al * 100, 0) + '%</b> מאור השמש, והלוויין מתייצב על <b>' + H.say(T) + '</b>' + (T > 30 ? ', מעל המותר.' : T < 10 ? ', מתחת למותר.' : ', בתחום המותר.'));
+      say((y.value ? 'אחרי ' + K.fmt(y.value, y.value % 1 ? 1 : 0) + ' שנים קולט המקרן' : 'מקרן חדש קולט') + ' <b>' + K.fmt(al * 100, 0) + '%</b> מאור השמש, והלוויין מתייצב על <b>' + H.say(T) + '</b>' + (T > 30 ? ', מעל המותר.' : T < 10 ? ', מתחת למותר.' : ', בתחום המותר.'));
     });
   });
 
@@ -7116,7 +7139,7 @@ window.ApolloKitLand = [
       series.forEach(function (r) { L.curve(ctx, o[r[0]].map(function (v, x) { return [P.X(x), P.Y(v)]; }), r[2], r[0] === 'body' ? 3.2 : 2.2); K.dot(ctx, P.X(w), P.Y(o[r[0]][i]), 4.5, r[2]); }); K.line(ctx, P.X(w), P.y0, P.X(w), P.y1, 'rgba(255,255,255,0.3)', 1);
       if (!sm) { var y = R.y + R.h * 0.71; series.reverse().forEach(function (r, j) { var lo = Math.min.apply(null, o[r[0]]), hi = Math.max.apply(null, o[r[0]]), Y = y + j * R.h * 0.095; L.round(ctx, R.x + R.w - 30, Y - 6, 12, 12, 3, r[2]); K.text(ctx, r[1], R.x + R.w - 38, Y, C.text, K.SMALL, 'right', true); K.text(ctx, H.deg(o[r[0]][i], r[0] === 'body' ? 1 : 0), R.x + R.w * 0.42, Y, r[2], K.LABEL, 'center'); K.text(ctx, H.deg(lo, r[0] === 'body' ? 1 : 0) + ' עד ' + H.deg(hi, r[0] === 'body' ? 1 : 0), R.x + 18, Y, C.muted, K.SMALL, 'left', true); }); }
       else { K.text(ctx, 'הגוף', P.X(334), P.Y(o.body[334]) + 11, '#fff', K.SMALL, 'center', true); K.text(ctx, 'הכנפיים', P.X(215), P.Y(o.wing[215]) + 17, C.a, K.SMALL, 'center', true); }
-      var span = function (r) { return Math.max.apply(null, o[r]) - Math.min.apply(null, o[r]); }; say('עכשיו הכנפיים ב-' + H.say(o.wing[i]) + ' והגוף ב-' + H.say(o.body[i]) + '. בהקפה שלמה הכנפיים משתנות ב-<b>' + K.fmt(span('wing'), 0) + ' מעלות</b> והגוף ב-<b>' + K.fmt(span('body'), 1) + '</b>.');
+      var span = function (r) { return Math.max.apply(null, o[r]) - Math.min.apply(null, o[r]); }; say('עכשיו הכנפיים ב-' + H.say(o.wing[i]) + ' והגוף ב-' + H.say(o.body[i]) + '. בהקפה שלמה הכנפיים משתנות ב-<b>' + K.fmt(span('wing'), 0) + ' מעלות</b> והגוף ' + (span('body') < 0.05 ? '<b>כמעט לא משתנה</b>.' : 'ב-<b>' + K.fmt(span('body'), 1) + '</b>.'));
     });
   });
 
@@ -7145,7 +7168,7 @@ window.ApolloKitLand = [
       for (k = 0; k < r.o.length; k += 6) if (r.o[k][1]) L.rect(ctx, P.X(k / 120), P.y1 - 8, (P.x1 - P.x0) / 240 + 0.6, 8, '#ff7a3a'); K.line(ctx, P.x0, P.Y(lo.value), P.x1, P.Y(lo.value), 'rgba(110,170,235,0.7)', 1.2, [5, 4]); K.line(ctx, P.x0, P.Y(hi.value), P.x1, P.Y(hi.value), 'rgba(255,148,71,0.7)', 1.2, [5, 4]);
       L.curve(ctx, r.o.filter(function (q, x) { return x % 4 === 0; }).map(function (q, x) { return [P.X(x / 30), P.Y(q[0])]; }), '#fff', 2.6); K.dot(ctx, P.X(i / 120), P.Y(T), 5, col);
       var y = R.y + R.h - (sm ? 14 : R.h * 0.2), X = R.x + 18, W = R.w - 36, day = Math.round(r.n * 2);
-      if (sm) K.text(ctx, K.fmt(r.mean, 1) + ' ואט בממוצע, ' + day + ' הדלקות ביום', X + W, y + 4, C.text, K.SMALL, 'right', true); else L.rows(ctx, X, y, W, [['הספק ממוצע', K.fmt(r.mean, 1) + ' ואט', C.you], ['הדלקות ביום', String(day), day > 60 ? '#ff7a4a' : C.text], ['הכי קר', H.deg(r.min, 1), r.min < 9.5 ? '#ff7a4a' : C.c]], C, 24);
+      if (sm) K.text(ctx, K.fmt(r.mean, 1) + ' ואט בממוצע, ' + Campus.one(day + ' הדלקות') + ' ביום', X + W, y + 4, C.text, K.SMALL, 'right', true); else L.rows(ctx, X, y, W, [['הספק ממוצע', K.fmt(r.mean, 1) + ' ואט', C.you], ['הדלקות ביום', String(day), day > 60 ? '#ff7a4a' : C.text], ['הכי קר', H.deg(r.min, 1), r.min < 9.5 ? '#ff7a4a' : C.c]], C, 24);
       say(weak ? 'המחמם דולק כל הזמן ועדיין <b>חלש מדי</b>: הסוללה יורדת ל-' + H.say(r.min, 1) + '.' : 'המחמם נדלק <b>' + day + '</b> פעמים ביום וצורך בממוצע <b>' + K.fmt(r.mean, 1) + ' ואט</b>. הסוללה לא יורדת מ-<b>' + H.say(r.min, 1) + '</b>.');
     });
   });
@@ -7282,7 +7305,7 @@ window.ApolloKitLand = [
       /* the names of the two lines, above the one and under the other, where the point and its temperature are not */
       names.forEach(function (n) { var c = n[0], at = K.spot(ctx, c[1], K.SMALL, taken, (c[0] ? [58, 92, 126] : [82, 120, 150]).map(function (v) { return [P.X(v), P.Y(n[1](v)) + (c[0] ? -14 : 16)]; })); K.text(ctx, c[1], at[0], at[1], c[0] === on ? '#fff' : C.muted, K.SMALL, 'center', true); });
       if (!sm) { var y = R.y + R.h * 0.86, X = R.x + R.w - 18; K.text(ctx, 'המקרן פולט ' + K.fmt(w, 0) + ' ואט', X, y, C.muted, K.SMALL, 'right', true); }
-      say((on ? 'עם תריסים' : 'בלי תריסים') + ' ו-' + K.fmt(q.value, 0) + ' ואט בפנים, הלוויין מתייצב על <b>' + H.say(T) + '</b>' + (on ? ', והתריסים פתוחים ב-<b>' + K.fmt(u * 100, 0) + '%</b>.' : '.'));
+      say((on ? 'עם תריסים' : 'בלי תריסים') + ' ו-' + K.fmt(q.value, 0) + ' ואט בפנים, הלוויין מתייצב על <b>' + H.say(T) + '</b>' + (on ? ', והתריסים ' + (u < 0.03 ? '<b>סגורים</b>.' : u > 0.97 ? '<b>פתוחים לגמרי</b>.' : 'פתוחים ב-<b>' + K.fmt(u * 100, 0) + '%</b>.') : '.'));
     });
   });
 
@@ -7419,7 +7442,7 @@ window.ApolloKitLand = [
       var x = R.x + 16, W = R.w - 32, y = R.y + (sm ? 10 : R.h * 0.2), st = sm ? (R.h - 14) / 5 : R.h * 0.13, X = function (v) { return x + W * 0.72 * K.clamp((v + 40) / 130, 0, 1); };
       if (!sm) { K.text(ctx, 'החיישנים בתא', x + W, R.y + 24, C.text, K.LABEL, 'right', true); K.text(ctx, 'הקו הדק: מה שחושב מראש', x + W, R.y + 45, C.muted, K.SMALL, 'right', true); }
       M.forEach(function (q, i) { var Y = y + i * st + (sm ? 0 : 12), e = Math.abs(q[1] - P0[i][1]) > 5; if (e) bad++; L.round(ctx, x, Y - 5, W * 0.72, 10, 5, 'rgba(255,255,255,0.08)'); L.rect(ctx, X(10), Y - 5, X(30) - X(10), 10, 'rgba(124,207,155,0.28)'); K.dot(ctx, X(q[1]), Y, 7, H.col(q[1])); if (e) K.ring(ctx, X(q[1]), Y, 10, '#ff7a4a', 2); K.line(ctx, X(P0[i][1]), Y - 9, X(P0[i][1]), Y + 9, '#fff', 2); K.text(ctx, q[0], x + W, Y - (sm ? 0 : 8), C.muted, K.SMALL, 'right', true); if (!sm) K.text(ctx, H.deg(q[1]), x + W, Y + 9, e ? '#ff9c66' : C.text, K.LABEL, 'right'); });
-      say(bad ? '<b>' + bad + '</b> ' + (bad === 1 ? 'חיישן רחוק' : 'חיישנים רחוקים') + ' מהחישוב ביותר מ-5 מעלות. ' + (show ? 'הסיבה: <b>' + WHY[bug] + '</b>.' : 'מה לדעתכם קרה?') : 'כל החיישנים <b>קרובים לחישוב</b>.' + (show ? ' ' + (bug === 'ok' ? 'הלוויין הזה תקין.' : 'אבל הסתתרה כאן תקלה: <b>' + WHY[bug] + '</b>. רק ביום השני רואים אותה.') : ''));
+      say(bad ? (bad === 1 ? '<b>חיישן אחד</b> רחוק' : '<b>' + bad + '</b> חיישנים רחוקים') + ' מהחישוב ביותר מ-5 מעלות. ' + (show ? 'הסיבה: <b>' + WHY[bug] + '</b>.' : 'מה לדעתכם קרה?') : 'כל החיישנים <b>קרובים לחישוב</b>.' + (show ? ' ' + (bug === 'ok' ? 'הלוויין הזה תקין.' : 'אבל הסתתרה כאן תקלה: <b>' + WHY[bug] + '</b>. רק ביום השני רואים אותה.') : ''));
     });
   });
 })();

@@ -159,7 +159,7 @@
     S.onPhotos(function () { api.redraw(); });
     api.onDraw(function () {
       var ctx = cv.ctx, B = L.split(cv, 0.52, 0.5), A = B[0], b = B[1], td = 98 - te.value, need = H.pArray(p.value, te.value, td), v = H.S0, rows = [['אור השמש על מטר רבוע', v, C.you]];
-      v *= eff; rows.push(['אחרי היעילות של התאים', v, C.a]); v *= H.PACK; rows.push(['אחרי ההרכבה בלוח', v, C.a]); v *= SAT.sun; rows.push(['אחרי הזווית אל השמש', v, C.a]); v *= H.life(dg, y.value); rows.push(['אחרי ' + K.fmt(y.value) + ' שנים', v, C.c]);
+      v *= eff; rows.push(['אחרי היעילות של התאים', v, C.a]); v *= H.PACK; rows.push(['אחרי ההרכבה בלוח', v, C.a]); v *= SAT.sun; rows.push(['אחרי הזווית אל השמש', v, C.a]); v *= H.life(dg, y.value); rows.push([Campus.one('אחרי ' + K.fmt(y.value) + ' שנים'), v, C.c]);
       var area = need / v, c = near(A, area);
       ctx.clearRect(0, 0, cv.w, cv.h);
       R.inside(ctx, A, function () {

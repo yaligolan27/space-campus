@@ -64,8 +64,8 @@
       function f(v) { return H.w(v, 0.8) * a; } function lin(v) { return ref * (v + 273.15) / 293.15; }
       L.curve(ctx, L.trace(P, lin, -80, 100, 20), 'rgba(255,255,255,0.35)', 1.5, [5, 5]); L.curve(ctx, L.trace(P, f, -80, 100, 80), '#ff9447', 3); K.dot(ctx, P.X(T.value), P.Y(w), 7, H.col(T.value)); K.ring(ctx, P.X(T.value), P.Y(w), 7, '#fff', 1.5);
       L.pill(ctx, K.fmt(w, 0) + ' ואט', P.X(T.value), P.Y(w) - 20, '#fff', { font: K.LABEL, 'in': { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 } });
-      if (!sm) { var y = R.y + R.h * 0.8, X = R.x + R.w - 18; K.text(ctx, 'לעומת אותו מקרן ב-20 מעלות', X, y, C.muted, K.SMALL, 'right', true); K.text(ctx, 'פי ' + K.fmt(w / ref, Math.abs(w / ref - 1) < 0.005 ? 0 : 2), X, y + 28, C.you, BIG, 'right', true); }
-      say('מקרן של ' + K.fmt(a, 1) + ' מטר רבוע ב-' + H.say(T.value) + ' פולט <b>' + K.fmt(w, 0) + ' ואט</b>' + (T.value === 20 ? '.' : ', פי ' + K.fmt(w / ref, 2) + ' ממה שהוא פולט ב-20 מעלות.'));
+      if (!sm) { var y = R.y + R.h * 0.8, X = R.x + R.w - 18; K.text(ctx, 'לעומת אותו מקרן ב-20 מעלות', X, y, C.muted, K.SMALL, 'right', true); K.text(ctx, w / ref < 0.995 ? K.fmt(w / ref * 100, 0) + '%' : 'פי ' + K.fmt(w / ref, Math.abs(w / ref - 1) < 0.005 ? 0 : 2), X, y + 28, C.you, BIG, 'right', true); }
+      say('מקרן של ' + K.fmt(a, 1) + ' מטר רבוע ב-' + H.say(T.value) + ' פולט <b>' + K.fmt(w, 0) + ' ואט</b>' + (T.value === 20 ? '.' : ', ' + (w < ref ? 'רק ' + K.fmt(w / ref * 100, 0) + '%' : 'פי ' + K.fmt(w / ref, 2)) + ' ממה שהוא פולט ב-20 מעלות.'));
     });
   });
 
@@ -77,10 +77,11 @@
     var C = api.colors, cv = L.canvas(api, 0.7), t = 0, kind = 'ball', now = null, KIND = { ball: ['כדור', 4], two: ['לוח מול השמש', 2], back: ['לוח עם גב מבודד', 1] };
     /* the planets in the order of their picture (campus/assets/ground/planets.webp): name, distance, size in the row (not to scale) */
     var PL = [['כוכב חמה', 0.387, 0.78], ['נוגה', 0.723, 0.94], ['כדור הארץ', 1, 0.98], ['מאדים', 1.524, 0.82], ['צדק', 5.2, 1.4], ['שבתאי', 9.58, 2], ['אורנוס', 19.2, 1.12], ['נפטון', 30.1, 1.12]], FIRST = [2, 4, 0, 7, 5, 3, 1, 6], LIGHT = S.unit([-0.87, -0.48, 0.14]);
-    var r = L.log(api, { label: 'המרחק מהשמש', min: 0.25, max: 40, value: 1, unit: 'יחידות', format: function (v) { return K.fmt(v, v < 10 ? 2 : 1); } });
+    function far(v) { return v < 0.995 ? K.fmt(v * 100, 0) + '%' : v < 1.005 ? '' : 'פי ' + K.fmt(v, v < 9.95 ? 1 : 0); }      // next to the distance of the Earth from the Sun
+    var r = L.log(api, { label: 'המרחק מהשמש', min: 0.25, max: 40, value: 1, unit: '', format: function (v) { return far(v) ? far(v) + ' משלנו' : 'כמו שלנו'; } });
     var m = api.choice({ label: 'הצורה', options: Object.keys(KIND).map(function (k) { return { value: k, label: KIND[k][0] }; }), value: 'ball', onChange: function (v) { kind = v; } });
     var say = L.say(api);
-    api.note('יחידה אחת היא המרחק של כדור הארץ מהשמש, 150 מיליון קילומטר. ימינה המרחקים גדלים פי כמה, ולכן נכנסת כל מערכת השמש. הגוף שחור, החזית שלו מטר רבוע אחד, ואין לידו כוכב לכת. הקווים הדקים הם שתי הצורות האחרות. הגדלים אינם בקנה מידה, והזמן מואץ. הצילומים: NASA (SDO, MESSENGER, Mariner 10, DSCOVR, Hubble, Cassini, Voyager 2).');
+    api.note('המרחק שלנו מהשמש הוא 150 מיליון קילומטר. ימינה המרחקים גדלים פי כמה, ולכן נכנסת כל מערכת השמש. הגוף שחור, החזית שלו מטר רבוע אחד, ואין לידו כוכב לכת. הקווים הדקים הם שתי הצורות האחרות. הגדלים אינם בקנה מידה, והזמן מואץ. הצילומים: NASA (SDO, MESSENGER, Mariner 10, DSCOVR, Hubble, Cassini, Voyager 2).');
     api.onState(function (s) { if (s.r) r.set(s.r); if (s.kind) { kind = s.kind; m.set(kind); } });
     function temp(d, k) { return Math.pow(H.SUN / (d * d) / (KIND[k][1] * H.SB), 0.25) - 273.15; }
     /* where everything stands: s = how much of the Sun is seen, R = half of the body, P = distance across and temperature upward */
@@ -137,7 +138,7 @@
       K.text(ctx, H.deg(T), tx, ty, C.text, font, 'left');
       /* the account: what comes in and what goes out */
       var b = sm ? Math.min(184, w * 0.5) : 240, areas = KIND[kind][1]; L.rows(ctx, w - b - 8, sm ? 14 : 20, b, [['אור נכנס על מ"ר אחד', watts(inn), C.you], ['חום יוצא מ' + (areas === 1 ? 'מ"ר אחד' : '-' + areas + ' מ"ר'), watts(out), C.text]], C, sm ? 18 : 24);
-      say(KIND[kind][0] + ' במרחק של ' + K.fmt(d, d < 10 ? 2 : 1) + ' יחידות מהשמש מתייצב על <b>' + H.say(to) + '</b>.');
+      say(KIND[kind][0] + (!far(d) ? ' במרחק שלנו מהשמש' : d < 1 ? ' ב-' + far(d) + ' מהמרחק שלנו מהשמש' : ' שרחוק מהשמש ' + far(d) + ' מאיתנו') + ' מתייצב על <b>' + H.say(to) + '</b>.');
     });
     function watts(v) { return K.fmt(v, v < 10 ? 1 : 0) + ' ואט'; }
     function hue(T) { return 'rgb(' + S.mixHex(H.col(T), '#ffffff', 0.22 * K.clamp((-20 - T) / 80, 0, 1)).map(function (v) { return Math.round(v * 255); }).join(',') + ')'; }

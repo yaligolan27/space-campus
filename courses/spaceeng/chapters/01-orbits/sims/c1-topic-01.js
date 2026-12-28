@@ -154,8 +154,8 @@
       K.arrow(ctx, xb, y - hb - 12, xb - Lf, y - hb - 12, C.e, 5); K.text(ctx, 'F', xb + 13, y - hb - 13, C.e, F.sym);
       var yd = Math.min(h - 24, y + Math.max(ha, hb) + 26); K.line(ctx, xa, yd - 6, xa, yd + 6, C.muted, 1.5); K.line(ctx, xb, yd - 6, xb, yd + 6, C.muted, 1.5); K.line(ctx, xa, yd, xb, yd, C.muted, 1.5);
       K.text(ctx, d.value.toFixed(0) + ' מטר', (xa + xb) / 2, yd + 13, C.text, K.LABEL, 'center', true);
-      var ratio = fo / F0, rs = ratio >= 0.995 ? f(ratio, ratio % 1 < 0.005 || ratio % 1 > 0.995 ? 0 : 2) : ratio.toFixed(2);
-      say('כל לוויין מושך את האחר בכוח של <b>' + (fo * 1e6).toFixed(2) + ' מיליוניות ניוטון</b>. שני החצים שווים תמיד, גם כשהמסות שונות. ' + (Math.abs(ratio - 1) < 0.005 ? 'זו נקודת ההתחלה: טון, טון ו-10 מטרים.' : 'זה <b>פי ' + rs + '</b> מהכוח בנקודת ההתחלה (טון, טון ו-10 מטרים).'));
+      var ratio = fo / F0, rs = ratio >= 0.995 ? 'פי ' + f(ratio, ratio % 1 < 0.005 || ratio % 1 > 0.995 ? 0 : 2) : f(ratio * 100, ratio < 0.1 ? 1 : 0) + '%';
+      say('כל לוויין מושך את האחר בכוח של <b>' + (fo * 1e6).toFixed(2) + ' מיליוניות ניוטון</b>. שני החצים שווים תמיד, גם כשהמסות שונות. ' + (Math.abs(ratio - 1) < 0.005 ? 'זו נקודת ההתחלה: טון, טון ו-10 מטרים.' : 'זה <b>' + rs + '</b> מהכוח בנקודת ההתחלה (טון, טון ו-10 מטרים).'));
     });
   });
 
