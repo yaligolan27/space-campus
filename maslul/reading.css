@@ -80,6 +80,7 @@
   .les-in :is(h1,h2,h3,h4,b,strong,.q-t,.opt){color:var(--ink)}
   .les-in :is(h3,h4){line-height:1.32}
   .les-in li::marker{color:var(--mut);font-weight:400}      /* a number in a list is a number: yellow is only what waits for the reader */
+  .les-in ol:has(>li>.xans)>li>.xans>summary::before{color:var(--mut);font-weight:400}
   .les-in p+p,.les-in p+:is(ol,ul),.les-in :is(ol,ul)+p{margin-top:1.05em}
   .les-p+.les-p{margin-top:1.25em}
   .les-p+.les-p.far{margin-top:46px}
