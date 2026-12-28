@@ -321,9 +321,9 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 
 /* ---- the two panels: the contents over the words, the glossary from the other side ---- */
 .toc-scrim,.gl-scrim{position:fixed;inset:0;z-index:38;background:var(--veil3)}
-.toc,.gl{position:fixed;z-index:39;inset-block:0;box-sizing:border-box;width:min(460px,92vw);padding:calc(14px + env(safe-area-inset-top,0px)) clamp(18px,2.6vw,40px) calc(30px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;background:var(--glass);-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:var(--glass-f);box-shadow:0 0 70px var(--drop),inset var(--side) 0 0 var(--rim)}
+.toc,.gl{position:fixed;z-index:39;inset-block:0;box-sizing:border-box;width:min(460px,92vw);display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top,0px)) clamp(18px,2.6vw,40px) 0;overflow:hidden;background:var(--glass);-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:var(--glass-f);box-shadow:0 0 70px var(--drop),inset var(--side) 0 0 var(--rim)}
 .toc{--side:1px;inset-inline-start:0}
-.gl{--side:-1px;inset-inline-end:0;display:flex;flex-direction:column;padding-bottom:0;overflow:hidden}
+.gl{--side:-1px;inset-inline-end:0}
 :is(.toc,.gl,.toc-scrim,.gl-scrim)[hidden]{display:none}
 .toc h2,.gl h2{margin:14px 0 10px;font-size:25px;font-weight:600;line-height:1.2}
 .toc ol{list-style:none;margin:0;padding:0}
@@ -359,7 +359,8 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 .gl-chips{display:flex;gap:22px}
 .gl-chips button{min-height:48px;padding:0;border:0;background:none;color:var(--mut);font-size:17px;font-weight:500}
 .gl-chips button[aria-pressed="true"]{color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:var(--sun);text-underline-offset:7px}
-.gl-body{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-inline:calc(-1*clamp(18px,2.6vw,40px));padding-inline:clamp(18px,2.6vw,40px);padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+/* what rolls in each of them, under the button that closes it: on a phone the panel is the whole screen, and there is no other way back */
+.toc-body,.gl-body{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-inline:calc(-1*clamp(18px,2.6vw,40px));padding-inline:clamp(18px,2.6vw,40px);padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))}
 .gl-card{padding-block:18px 14px;border-top:1px solid var(--line);font-size:17px;line-height:1.6;color:var(--ink2)}
 .gl-card :is(p,ul){margin:.3em 0 0}
 .gl-h{margin:0;line-height:1.3}

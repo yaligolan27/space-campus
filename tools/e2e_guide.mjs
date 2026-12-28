@@ -12,8 +12,8 @@
      5. the letters of a formula, each one pressed on its own place in it, on a computer and by day on a phone: the line under the formula says what the letter is, in the
         room that was kept for it, and nothing moves; the simulation stands as the letter sets it, and a second press brings both back; from the keyboard too
      6. a worked example: the simulation beside it, that of its step or another one that its link names, stands in the state that the example gives, and shows at least one
-        of its numbers. In an article the figure stands in the example, after what is given, or right above it, and does not come twice; and after an example beside
-        another simulation the one of the step comes back only for words that lead to it */
+        of its numbers, whichever way the reader came to it. In an article the figure stands in the example, after what is given, or right above it, and does not come
+        twice; and after an example beside another simulation the one of the step comes back only for words that lead to it */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { mkdir, readdir, readFile, stat } from 'node:fs/promises';
@@ -209,17 +209,24 @@ async function map(d, size, where, near = 2) {      /* near: how many pixels two
 
 /* the numbers of a text, but for the small ones: a digit alone says nothing */
 const numbers = (s) => [...new Set([...s.replace(/<[^>]+>|&[^;]+;/g, ' ').matchAll(/\d[\d,]*(?:\.\d+)?/g)].map((m) => m[0].replace(/,/g, '')).filter((x) => x.length > 1).map(Number))];
-/* the worked examples of a topic that stand beside a simulation, in the order of the text: which one, its state, and the numbers down to what the reader is asked to do alone */
-const works = (t) => t.parts.flatMap((x) => x.m).filter((m) => m.k === 'work' && (m.on || m.v)).map((m) => {
-  const h = m.h.split('class="xb-h">')[1];
-  return { v: m.on || m.v, other: !!m.on, s: m.s || null, title: norm(h.split('</p>')[0].replace(/<[^>]+>/g, '')), n: numbers(h) };
-});
+/* the worked examples of a topic that stand beside a simulation, in the order of the text: which one, its state, the numbers down to what the reader is asked to do alone,
+   and what words before it have set in that simulation and its own state does not name */
+const works = (t) => {
+  const had = {};
+  return t.parts.flatMap((x) => x.m).map((m) => {
+    const v = m.on || m.v, s = m.s || null, was = had[v]; if (v && s) had[v] = { ...was, ...s };
+    if (m.k !== 'work' || !v) return null;
+    const h = m.h.split('class="xb-h">')[1];
+    return { v, other: !!m.on, s, left: s ? Object.keys(was || {}).filter((k) => !(k in s)) : [], title: norm(h.split('</p>')[0].replace(/<[^>]+>/g, '')), n: numbers(h) };
+  }).filter(Boolean);
+};
 async function examples(d, key, article) {
   const errors = [], name = d.id + '/' + key + (article ? ', an example in an article' : ', an example beside its simulation'), { ctx, page } = await open('#/lesson/' + d.id + '/' + key, article ? { ...LOW, read: 'article' } : { ...COMPUTER, words: true }, errors);
   try {
     const heads = await page.locator('.les-p').evaluateAll((l) => l.map((p) => (p.querySelector('.xworked>.xb-h') || {}).textContent || ''));
     for (const x of works(d.topics[key])) {
       const at = name + ': ' + x.title, p = page.locator('.les-p').nth(heads.findIndex((h) => norm(h) === x.title)); let frame = page.locator('iframe.les-stage');
+      if (!article) check(at + ': its state does not depend on the way to it', !x.left.length, 'words before it in the topic have set ' + x.left.join(', ') + ' in ' + x.v + ', and a state changes only what it names: name them here too');
       if (article) {
         const has = await p.evaluate((p, [caps, v, other]) => {
           const flat = (s) => s.replace(/[\s\u2060-\u2069\u200e\u200f]/g, ''), figs = [...document.querySelectorAll('.les-fig')], box = p.querySelector('.xworked'), is = (f, id) => flat(f.querySelector('figcaption').textContent).startsWith(flat(caps[id])), b = box.getBoundingClientRect();

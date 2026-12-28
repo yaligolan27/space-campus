@@ -618,6 +618,19 @@ if (on('4b', 'a low window')) {
     check('the light mode, 1295 on ' + height + ', a course of ' + c.chapters + ' chapters: whatever chapter is in the middle, no name on the wheel touches another', !on.length && !v.errors.length, on.concat(v.errors).join(' | '));
     await v.ctx.close();
   }
+  /* with a mouse the rows of the topics come closer before their list has to roll: a chapter of eight topics showed seven of them, and nothing said that there are more (28.12) */
+  for (const c of CATALOG.filter((e) => e.status === 'live')) {
+    const v = await open('/maslul/#/course/' + c.id, { width: 1295, height: 600 }), p = v.page, part = [];
+    await p.waitForSelector('.chs .on');
+    for (let i = 0, n = await p.locator('.chs button').count(); i < n; i++) {
+      await p.evaluate((k) => { const b = document.querySelectorAll('.chs button')[k]; if (!b.classList.contains('on')) b.click(); }, i);
+      await p.waitForFunction((k) => document.querySelectorAll('.chs button')[k].classList.contains('on'), i, { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(80);
+      const r = await p.evaluate(() => { const l = document.querySelector('.course .tps'); if (!l) return null; const foot = l.getBoundingClientRect().bottom + 1, all = [...l.children].map((e) => e.getBoundingClientRect()); return { of: all.length, seen: all.filter((q) => q.bottom <= foot).length, row: Math.round(Math.min(...all.map((q) => q.height))) }; });
+      if (r && r.of < 10 && (r.seen < r.of || r.row < 26)) part.push((i + 1) + ' ' + J(r));
+    }
+    check('1295 on 600, a course of ' + c.chapters + ' chapters: a chapter of up to eight topics shows all of them, each on a row that is easy to press', !part.length && !v.errors.length, part.concat(v.errors).join(' | '));
+    await v.ctx.close();
+  }
   /* a phone held sideways: the question of the first visit stood on the names of the courses, and the button of a chapter with many
      topics was under the window, on a page that a finger could not roll (24.12) */
   const v = await open('/maslul/#/', { width: 844, height: 390 }), p = v.page;
@@ -815,7 +828,7 @@ if (on('5', 'a topic, from its film to its quiz')) {
   const seeded = pk.cards.filter((c) => P3.sections.includes(c.sec)).map((c) => c.id);
   check('the questions of the topic join the daily practice from tomorrow', seeded.length > 0 && seeded.every((id) => full.cards[id] && full.cards[id].due === NOW.getTime() + DAY && full.cards[id].topic === ch2.id), seeded.filter((id) => !full.cards[id]).join(','));
   check('the evidence of the topic is kept', full.evidence.some((e) => e.kind === 'lesson' && e.ok));
-  check('the contents mark the topic done', await p.locator('#toc > ol > li.on.done').count() === 1);
+  check('the contents mark the topic done', await p.locator('#toc .toc-body > ol > li.on.done').count() === 1);
   check('no errors in the whole topic', v.errors.length === 0, v.errors.join(' | '));
   await p.click('.les-back'); await p.waitForSelector('.chs', { timeout: 5000 }).catch(() => {});
   check('closed: back on the chapter, which goes on at topic 4', new URL(p.url()).hash === '#/course/apollo' && await p.getAttribute('.chs .on', 'data-ch') === ch2.id && await href(p, '#lead .btn') === lessonHash(ch2, ch2.lessons[3]) && says(await text(p, '.chs .on small'), far3.left) && await text(p, '.chs .on .pw-p') === far3.pc, await text(p, '.chs .on') + await text(p, '#lead'));
@@ -1287,17 +1300,17 @@ if (on('5d', 'the words of a chapter, its contents, the keys, a phone')) {
     await inLesson(tp);
     check('the contents wait behind their button; nothing but the lesson is on the screen', await tp.locator('#toc').isHidden() && await tp.locator('#gl').isHidden() && await tp.getAttribute('.les-list', 'aria-expanded') === 'false');
     await tp.click('.les-list');
-    const rows = await tp.locator('#toc > ol > li').evaluateAll((a) => a.map((e) => ({ c: e.className.trim(), h: e.querySelector('a').getAttribute('href'), t: e.querySelector('a span').textContent, m: (e.querySelector('a small') || {}).textContent || '', inner: !!e.querySelector('ol') })));
+    const rows = await tp.locator('#toc .toc-body > ol > li').evaluateAll((a) => a.map((e) => ({ c: e.className.trim(), h: e.querySelector('a').getAttribute('href'), t: e.querySelector('a span').textContent, m: (e.querySelector('a small') || {}).textContent || '', inner: !!e.querySelector('ol') })));
     const quickly = rows.shift(); check('the contents: first the fast track of the chapter, with its time', quickly.h === '#/lesson/' + ch2.id + '/fast' && /דקות/.test(quickly.m) && !/done/.test(quickly.c), J(quickly));
     check('the contents: the chapter by its name, its opening, its topics with their time, its end; the ones done marked', norm(await text(tp, '#toc h2')).includes(ch2.short) && J(rows.map((r) => r.h)) === J(['#/lesson/' + ch2.id + '/open'].concat(ch2.lessons.map((L) => lessonHash(ch2, L)), ['#/lesson/' + ch2.id + '/sum'])) && ch2.lessons.every((L, i) => rows[i + 1].t === L.n && rows[i + 1].m.length > 2) && /done/.test(rows[1].c) && /done/.test(rows[2].c) && !/done/.test(rows[3].c), J(rows));
-    const inner = await tp.locator('#toc > ol > li.on > ol > li').evaluateAll((a) => a.map((e) => ({ h: (e.querySelector('a') || { getAttribute: () => '' }).getAttribute('href'), t: e.textContent.trim(), cur: !!e.querySelector('[aria-current="step"]') })));
+    const inner = await tp.locator('#toc .toc-body > ol > li.on > ol > li').evaluateAll((a) => a.map((e) => ({ h: (e.querySelector('a') || { getAttribute: () => '' }).getAttribute('href'), t: e.textContent.trim(), cur: !!e.querySelector('[aria-current="step"]') })));
     const filmed = !!gp.lessons[0].video;
     check('the contents: the topic that is open shows its film, its steps and its quiz, and the step that is read is marked', rows.filter((r) => r.inner).length === 1 && rows[1].inner && J(inner.filter((r) => r.h).map((r) => r.h)) === J((filmed ? [lessonHash(ch2, L1)] : []).concat(N1.map((x, i) => lessonHash(ch2, L1) + '/s' + (i + 1)), [lessonHash(ch2, L1) + '/s' + (N1.length + 1)])) && N1.every((x) => inner.some((r) => r.t === norm(x.n))) && inner.filter((r) => r.cur).length === 1 && inner.find((r) => r.cur).h.endsWith('/s2'), J(inner));
     check('the contents: the focus is on the step that is open; the way to all the chapters and the sound switch at the foot', await tp.evaluate(() => document.activeElement.matches('#toc [aria-current="step"]')) && await href(tp, '#toc .toc-foot a.lnk') === '#/course/apollo' && await tp.locator('#toc .fx-snd').count() === 1);
     check('the contents: the podcast and the slides of the chapter, at the side', await tp.locator('#toc .md-strip [data-media]').count() >= 2 && /פודקאסט/.test(await text(tp, '#toc .md-strip')), await text(tp, '#toc .md-strip'));
     await tp.keyboard.press('Escape');
     check('the contents: Escape closes them, and the focus returns', await tp.locator('#toc').isHidden() && await tp.evaluate(() => document.activeElement === document.querySelector('.les-list')));
-    await tp.click('.les-list'); await tp.click('#toc > ol > li.on > ol a[data-n="3"]');
+    await tp.click('.les-list'); await tp.click('#toc .toc-body > ol > li.on > ol a[data-n="3"]');
     check('the contents: a step is there at once, and they close', await tp.locator('#toc').isHidden() && norm(await text(tp, LK + ' h2.les-of')) === norm('צעד 3 מתוך ' + N1.length + ': ' + N1[2].n), await text(tp, LK));
     await went(tp, lessonHash(ch2, L1) + '/s3');
     check('the contents: and the address follows', new URL(tp.url()).hash === lessonHash(ch2, L1) + '/s3', tp.url());
@@ -1356,6 +1369,19 @@ if (on('5d', 'the words of a chapter, its contents, the keys, a phone')) {
     await tp.locator('#toc [data-toc]').tap();
     check('on a phone: and close', await tp.locator('#toc').isHidden() && t.errors.length === 0, t.errors.join(' | '));
     await t.ctx.close();
+  }
+  /* the contents, opened at the last step of the topic that makes the longest list of all the courses: on a phone they are the whole screen, and the button that closes them had rolled out of it (28.12) */
+  {
+    let far = { n: 0 };
+    for (const e of CATALOG.filter((c) => c.status === 'live')) for (const c of (await chaptersOf(e.id)).filter((x) => (x.lessons || []).length)) {
+      const D = await LES(c.id); c.lessons.forEach((L, i) => { const s = D.topics[L.id].parts.length; if (i + s > far.n) far = { n: i + s, at: lessonHash(c, L) + '/s' + s }; });
+    }
+    for (const [w, h] of [[360, 640], [844, 390]]) {
+      const t = await open('/maslul/' + far.at, { width: w, height: h }), tp = t.page; await inLesson(tp); await tp.click('.les-list'); await tp.waitForTimeout(400);
+      const seen = await tp.evaluate(() => { const c = document.querySelector('#toc [aria-current="step"]'); return [document.querySelector('#toc button[data-toc]'), document.querySelector('#toc h2'), c, c.parentNode.nextElementSibling.querySelector('a')].map((e) => { const r = e.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return [e.textContent.trim().slice(0, 24), Math.round(r.top), r.top >= 0 && r.bottom <= innerHeight && !!at && e.contains(at)]; }); });
+      check(w + ' on ' + h + ', at ' + far.at + ': the contents open with the button that closes them, the step that is read and the next one in sight', seen.every((x) => x[2]) && !t.errors.length, J([seen, t.errors]));
+      await t.ctx.close();
+    }
   }
 }
 
