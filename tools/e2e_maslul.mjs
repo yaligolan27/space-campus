@@ -1513,6 +1513,43 @@ if (on('5f', 'how a topic is read, and the light mode')) {
     check(w + 'no errors', !v.errors.length, v.errors.join(' | '));
     await v.ctx.close();
   }
+  /* a phone, the whole screen. The words of a step go up over the photograph of the next one, so the dark behind them goes with them, also when they had a
+     simulation; as long as they pass, the photograph is half dark, and it lights up when they have left. From question to question of a quiz it stays half dark */
+  {
+    const v = await open('/maslul/' + h, { width: 390, height: 664, store: store({ r: 'full' }) }), p = v.page; await there(p);
+    const r = await p.evaluate(async () => {
+      const roll = document.querySelector('.les-roll'), page = document.querySelector('.les-page'), H = roll.clientHeight, E = [...document.querySelectorAll('.les-p')], end = (e) => e.firstElementChild.getBoundingClientRect().bottom + roll.scrollTop,
+        dark = () => [page.classList.contains('dusk'), +getComputedStyle(document.querySelector('.les-bg'), '::before').opacity], to = async (y) => { roll.scrollTo({ top: y, behavior: 'instant' }); await new Promise((ok) => setTimeout(ok, 150)); return dark(); };
+      const i = E.findIndex((e, k) => k && !e.matches('.pho,.wide') && E[k + 1] && E[k + 1].matches('.pho.step') && end(E[k + 1]) - end(e) > H * 0.6), Q = E.filter((e) => e.matches('.k-quiz')), out = { i, asks: Q.length, ground: getComputedStyle(E[i].firstElementChild, '::before').backgroundImage !== 'none', quiz: [], takes: [] };
+      out.pass = await to(end(E[i]) - H * 0.3); out.left = await to(end(E[i]) - 20);
+      for (let y = end(Q[0]) - H * 0.4; y < end(Q[Q.length - 1]) - H * 0.4; y += 180) out.quiz.push((await to(y))[0]);
+      for (const e of E) if (!e.matches('.wide')) {
+        const w = document.createTreeWalker(e.firstElementChild, NodeFilter.SHOW_TEXT), g = document.createRange(); let last = null; while (w.nextNode()) { g.selectNodeContents(w.currentNode); const x = [...g.getClientRects()].pop(); if (w.currentNode.data.trim() && x && x.width > 4 && w.currentNode.parentElement.checkVisibility({ visibilityProperty: true, opacityProperty: true })) last = w.currentNode; }
+        if (!last) continue; await to(end(e) - H * 0.7); g.selectNodeContents(last); const x = [...g.getClientRects()].pop(), o = document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2), q = o && o.closest('.les-p'); if (q && q !== e) out.takes.push(last.data.trim().slice(0, 30));
+      }
+      return out;
+    });
+    check('on a phone, on the whole screen: the last words of a step with a simulation have a dark ground of their own, the photograph of the next step is half dark while they pass, and lights up when they have left', r.i > 0 && r.ground && r.pass[0] && r.pass[1] > 0.5 && r.pass[1] < 0.8 && !r.left[0] && !r.left[1], J(r));
+    check('from question to question of its quiz the photograph does not go on and off', r.asks > 3 && r.quiz.length > 5 && r.quiz.every((x) => x), J(r.quiz));
+    check('and the dark behind a passage takes no press from the words above it', !r.takes.length && !v.errors.length, J([r.takes, v.errors]));
+    await v.ctx.close();
+  }
+  /* the opening of a chapter in the light mode of a phone, as it is as long as the chapter has no film: its question may be four lines long, and the round window ends above them all */
+  await Promise.all([[390, 664], [360, 640]].map(async ([width, height]) => {
+    const v = await open('/maslul/', { width, height, store: store({ m: 'light' }) }), p = v.page, bad = []; let n = 0, of = 0;
+    await v.ctx.route(/\/hub\/packs\/[^?]*\.json/, async (r) => { const q = await r.fetch(), d = await q.json(); if (d.stageVideos) delete d.stageVideos.open; await r.fulfill({ response: q, json: d }); });
+    for (const e of [CATALOG.find((x) => x.id === 'apollo'), ...OTHERS]) for (const c of JSON.parse(await readFile(join(ROOT, 'maslul/data/' + e.id + '.json'), 'utf8')).chapters) {
+      of++; const r = await p.evaluate(async (at) => {
+        location.hash = at; const t0 = performance.now(), here = () => { const a = document.querySelector('.toc li.on > a'); return document.querySelector('.les-p[data-now]') && a && a.getAttribute('data-go') === 'open' && at.startsWith(a.getAttribute('href').split('/').slice(0, 3).join('/')); };
+        while (!here() && performance.now() - t0 < 15000) await new Promise((ok) => setTimeout(ok, 20)); if (!here()) return null;
+        await document.fonts.ready; for (let i = 0; i < 3; i++) await new Promise((ok) => requestAnimationFrame(ok));
+        const e = document.querySelector('.les-p[data-now]'), g = document.createRange(), w = document.createTreeWalker(e.firstElementChild, NodeFilter.SHOW_TEXT); while (w.nextNode() && !w.currentNode.data.trim()); g.selectNodeContents(w.currentNode);
+        return [e.matches('.k-cover'), Math.round(g.getClientRects()[0].top), parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lb'))];
+      }, '#/lesson/' + c.id + '/open');
+      if (!r || !r[0]) bad.push(c.id + ' was not drawn'); else if (n++, !(r[1] > r[2] + 6)) bad.push(c.id + ' begins at ' + r[1] + ', the window ends at ' + r[2]);
+    }
+    check(width + ' on ' + height + ', light: the words of every opening stand under the round window', n === of && of > 10 && !bad.length && !v.errors.length, J([n, of, bad, v.errors])); await v.ctx.close();
+  }));
 }
 
 /* the first step that opens with a photograph of its own, and has a simulation after it */
@@ -2558,6 +2595,13 @@ if (on('7b', 'the launchers of the daily practice')) {
     check(width + 'x' + height + (scheme ? ', light' : '') + ', model ' + m + ': the place of the part of today is seen whole, and the screen does not scroll', b.t >= 0 && b.b <= b.say + 3 && b.more <= 0, J(b)); await v.ctx.close();
   }));
 
+  /* a tablet that stands, in the light mode: only a part of the round window is seen there, and the launcher stands in the middle of that part */
+  await Promise.all([[820, 1180, 7, 2], [768, 1024, 32, 7], [1024, 768, 18, 4]].map(async ([width, height, n, m]) => {
+    const v = await go('#/practice', NOW, back(1, n), 'due', 12, { width, height, store: { 'campus:look': J({ m: 'light' }) } }), p = v.page; await p.waitForSelector('#bg .dp-o.on', { state: 'attached', timeout: 8000 }).catch(() => {}); await p.waitForTimeout(300);
+    const b = await p.evaluate(() => { const e = document.querySelector('#bg .dp-o.on'), g = e.closest('#bg>*'), o = e.getBoundingClientRect(), z = g.getBoundingClientRect(), c = /circle\(([\d.]+)px at ([\d.-]+)px ([\d.-]+)px\)/.exec(getComputedStyle(g).clipPath), x = o.left + o.width / 2, y = o.top + o.height / 2; return c && { x: Math.round(x), from: Math.max(0, Math.round(z.left + +c[2] - +c[1])), to: Math.round(z.left + +c[2] + +c[1]), far: +(Math.hypot(x - z.left - c[2], y - z.top - c[3]) / c[1]).toFixed(2) }; });
+    check(width + 'x' + height + ', light, model ' + m + ': the launcher stands in the middle of what is seen of the round window', !!b && Math.abs(b.x - (b.from + b.to) / 2) < (b.to - b.from) * 0.22 && b.far < 0.95 && !v.errors.length, J([b, v.errors])); await v.ctx.close();
+  }));
+
   /* and over a question it gives its room to the answers, as much as they need, so that the last one is not cut; 44 is the least of it. The questions after a long
      one begin where it did, and a bar of the browser that goes away while the answer is read moves nothing */
   await Promise.all([[390, 664], [390, 664, 'light'], [360, 640]].map(async ([width, height, scheme]) => {
@@ -3146,7 +3190,11 @@ if (on('10', 'the in-person system')) {
       attempt_submit: { passed: true, right: of - 1, total: of, score: (of - 1) / of, pass_mark: 0.7, items: marks, breakdown: Object.fromEntries(Object.keys(bank).map((u, i) => [u, [i ? 10 : 9, 10]])) } };
     const b = await sys('/maslul/#/sys/exam/part/p' + PN, { store: { ...rec, ['campus:apollo-' + end.id.slice(2) + ':exam']: ok }, more: { say }, motion: 'no-preference', width: 390, height: 664 }), s = b.page;
     await s.click('[data-go]', { timeout: 10000 }).catch(() => {}); await s.waitForSelector('#ask .q-t', { timeout: 10000 }).catch(() => {});
+    const eyeAt = async () => { await s.waitForTimeout(700); return s.evaluate(() => { const b = document.getElementById('bg'); return { behind: b.classList.contains('list'), foot: Math.round(parseFloat(getComputedStyle(b).getPropertyValue('--lb'))), words: Math.round(document.querySelector('#ask .q-t, #ask .done-s h1').getBoundingClientRect().top) }; }).catch(() => ({})); };
+    await s.evaluate(() => document.documentElement.setAttribute('data-theme', 'light')); const asks = await eyeAt();
     for (let k = 0; k < of; k++) await s.click('#pfoot .btn', { timeout: 5000 }).catch(() => {});
+    const ready = await eyeAt(); await s.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+    check('before it is sent the photograph, which stood back behind the questions, is open again: on a phone in the light mode its window comes down to the words', asks.behind === true && asks.foot < 110 && ready.behind === false && ready.foot > 250 && ready.foot < ready.words && ready.words - ready.foot < 40, J([asks, ready]));
     await s.click('#pfoot [data-act="send"]', { timeout: 5000 }).catch(() => {}); await s.waitForSelector('.done-s', { timeout: 5000 }).catch(() => {});
     const told = norm(await text(s, '.done-s')), kept = await s.evaluate((k) => JSON.parse(localStorage.getItem(k) || 'null'), 'campus:' + aid + ':exam');
     check('the last exam of a part, marked by the server: nothing is ahead any more, and the result is kept', norm(await text(s, '.done-s h1')) === 'עברת את כל מבחני התרגול' && told.includes(whole) && !/נשאר/.test(told) && told.includes((of - 1) + ' מתוך ' + of) && told.includes(SYS_NOTE) && noGrade(told) && !!kept && kept.passed === true, J([told, kept]));

@@ -61,7 +61,7 @@
     .les-front::after,.les-down::before{display:none!important}
     [data-k="film"] .les-edge{background:linear-gradient(180deg,var(--bg),rgba(2,4,11,0))}
     .les-bg,.les>[data-k="film"] .les-bg:not([data-lid]){inset:var(--pt) 0 auto;width:auto;height:calc(max(var(--lb),var(--lw)) - var(--pt));transform:none}
-    .pho:not(.wide)>.les-in::before{display:none}
+    .les-p:not(.wide)>.les-in::before{display:none}
   }
 }
 
@@ -75,7 +75,7 @@
   body.in-les:has(.les>.doc){background:#0C1122}      /* the same (--sf in lesson.css): past the edge of the page, and the browser's own bar */
 }
 .doc{--txt:color-mix(in srgb,var(--ink) 91%,transparent);
-  :is(.les-down,.beyond,.les-edge),:is(.les-bg,.les-vw)::before,.les-bg::after,.pho>.les-in::before{display:none}      /* nothing stands behind its words, so there is nothing to shade */
+  :is(.les-down,.beyond,.les-edge),:is(.les-bg,.les-vw)::before,.les-bg::after,.les-p>.les-in::before{display:none}      /* nothing stands behind its words, so there is nothing to shade */
   .les-in{font-size:clamp(18.5px,1.42vw,21px);line-height:1.72;color:var(--txt)}
   .les-in :is(h1,h2,h3,h4,b,strong,.q-t,.opt){color:var(--ink)}
   .les-in :is(h3,h4){line-height:1.32}

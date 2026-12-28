@@ -3636,7 +3636,7 @@
       function go(to) {
         mins += k < 0 ? 0 : Math.min((Date.now() - t0) / 60000, 4); t0 = Date.now(); k = to;
         var x = Q[k], left = Q.map(function (y, j) { return ans[y.id] ? 0 : j + 1; }).filter(Boolean);
-        line(); photo(o.pic || '', 'list');
+        line(); photo(o.pic || '', x ? 'list' : '');      /* it steps back behind a question, and clears again when all of them were asked */
         ask.setAttribute('data-bq', k);
         if (!x) {                                /* before it is sent */
           ask.innerHTML = openWords(!left.length ? 'ענית על כל השאלות' : left.length === 1 ? 'נשארה שאלה אחת' : 'נשארו ' + left.length + ' שאלות', 'אחרי ההגשה אי אפשר לשנות תשובות' + (left.length ? ', ושאלה בלי תשובה נספרת כטעות.' : '.'), left.length ? 'בלי תשובה: ' + left.join(', ') + '.' : '');
@@ -3654,7 +3654,7 @@
             keep(); line();
           });
         }
-        window.scrollTo(0, 0); fits(); heading();
+        window.scrollTo(0, 0); fits(); windowFoot(); heading();
       }
       foot.onclick = function (ev) { var b = ev.target.closest('[data-act]'), a = b && b.getAttribute('data-act'); if (a === 'send') submit(); else if (a) go(+a); };
       function onKey(ev) {                       /* Enter: on an answer, choose it; else go on. Sending is only by the button itself */
