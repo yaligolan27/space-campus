@@ -51,8 +51,8 @@
 | נושא 4 | זהב: קולט 25%, פולט 3% | 19% עד 30%, 3% | SMAD, עמוד 695 | תואם |
 | נושא 4 | הבידוד של טלסקופ האבל נסדק, וקרעים נמצאו ב-1997 | הבידוד נפגע והתגלו קרעים | [NASA](https://asd.gsfc.nasa.gov/archive/sm4/technology/sm4_nobl.html) | תואם |
 | נושא 4 | צבע לבן קולט יותר עם השנים: מ-20% לכמעט 50% | הצבע S-13 GLO: ‏0.2 כשהוא חדש, עד 0.5 בסוף החיים | [NASA, מדריך לבקרה תרמית](https://ntrs.nasa.gov/api/citations/20220006584/downloads/NASAPassiveThermalGuidebookv5%201Public.pdf) | תואם |
-| נושא 4 | החלליות של אפולו הסתובבו לאט בדרך לירח, כמו צלי על גריל | סיבוב איטי שמחמם את כל הצדדים | [Universe Today](https://www.universetoday.com/articles/even-more-things-that-saved-apollo-13-part-1-the-barbecue-roll) | תואם |
-| נושא 4 | דוד שמש מצופה בחומר שבולע אור ופולט מעט חום | ציפוי בררן: בליעה גבוהה של אור השמש, פליטה נמוכה של חום | [ויקיפדיה](https://en.wikipedia.org/wiki/Selective_surface) | תואם |
+| נושא 4 | החלליות של אפולו הסתובבו לאט בדרך לירח, כמו צלי על גריל | סיבוב איטי שמפזר את החום והקור | [NASA](https://www.nasa.gov/history/50-years-ago-apollo-8-you-are-go-for-tli/) | תואם |
+| נושא 4 | דוד שמש מצופה בחומר שבולע אור ופולט מעט חום | בליעה גבוהה של אור השמש, פליטה נמוכה של חום | [NREL](https://www.osti.gov/biblio/15000706) | תואם |
 | נושא 4 | מגן השמש של MESSENGER היה בד לבן | מגן מבד קרמי שמחזיר את האור | [JHUAPL, אתר המשימה](https://messenger.jhuapl.edu/About/Spacecraft-and-Instruments.html) | תואם |
 | נושא 5 | אפולו 13: תרמוסטט של 28 וולט חובר ל-65 וולט | 28 וולט, 65 וולט | [NASA NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/lunar/ap13acc.html) | תואם |
 | נושא 5 | במעבורת החלל המקרנים היו בצד הפנימי של דלתות תא המטען | המקרנים צמודים לצד הפנימי של הדלתות | [מדריך הטיסה של המעבורת](https://ibiblio.org/apollo/Shuttle/JSC-12770,%20Vol.10C%20-%20Shuttle%20Flight%20Operations%20Manual,%20Payload%20Bay%20Doors,Radiators%20(1979-01-22).pdf) | תואם |

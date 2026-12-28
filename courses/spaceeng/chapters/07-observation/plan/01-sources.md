@@ -65,5 +65,5 @@
 | נושא 6 | פורטו אלגרה, 2024: יותר מ-300 מ"מ גשם בפחות משבוע, יותר מ-160 אלף מפונים | 300 מ"מ, 160 אלף | [NASA Earth Observatory](https://science.nasa.gov/earth/earth-observatory/floods-engulf-porto-alegre-152795/) | תואם |
 | נושא 6 | Sentinel-1: ‏2,300 ק"ג, 5,900 ואט | 2,300 ק"ג, 5,900 ואט | [Copernicus](https://sentiwiki.copernicus.eu/web/s1-mission) | תואם |
 | נושא 6 | האנטנה של Sentinel-1: ‏12.3 מטר, 880 ק"ג | 12.3 מטר, 880 ק"ג | [eoPortal](https://www.eoportal.org/satellite-missions/copernicus-sentinel-1) | תואם |
-| נושא 6 | שריפת דיקסי בקליפורניה, קיץ 2021 | 13.7 עד 25.10.2021 | [ויקיפדיה](https://en.wikipedia.org/wiki/Dixie_Fire) | תואם |
+| נושא 6 | שריפת דיקסי בקליפורניה, קיץ 2021 | 13.7 עד 26.10.2021 | [שירות הפארקים של ארה"ב](https://www.nps.gov/lavo/learn/nature/dixie-fire.htm) | תואם |
 | סיכום | השלד הוא רבע מהמסה היבשה של הלוויין | 20% עד 27%, לפי סוג המשימה | SMAD, עמוד 422 | תואם |

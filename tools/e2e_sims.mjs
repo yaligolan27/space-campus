@@ -931,12 +931,15 @@ async function falls() {
   const ch = chapters.find((c) => c.name === 'spaceeng/04'), id = 't1-orbit'; if (!ch || !ch.ids.includes(id)) return;
   const ctx = await browsers[0].newContext({ viewport: { width: 400, height: 544 }, reducedMotion: 'reduce', locale: 'he-IL' }), page = await ctx.newPage(), name = 'the graphics card lets go of the painter';
   await ctx.addInitScript(waits);
+  /* three seconds after a drawing was shown the stage looks once more whether its last line has room (show() in engine/campus.js), and it paints for that:
+     on a busy computer this came between the second fall and the look, and what stood there was already the picture of the code */
+  await ctx.addInitScript(() => { const later = window.setTimeout; window.setTimeout = (fn, ms, ...more) => later(ms === 3000 ? () => { fn(); window.looked = true; } : fn, ms, ...more); });
   await ctx.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext, all = window.painters = []; HTMLCanvasElement.prototype.getContext = function (kind, o) { const g = get.call(this, kind, o); if (kind === 'webgl' && g && !all.includes(g)) all.push(g); return g; }; });
   try {
     await page.goto(BASE + ch.page); await page.waitForSelector('html.stage'); await page.evaluate((show) => window.postMessage({ campusStage: 1, show, state: null, fresh: true }, '*'), id);
     await page.waitForSelector('figure.sim.on canvas'); await page.waitForFunction(() => !window.late()); await page.waitForLoadState('networkidle');
     /* the photographs of the Earth, the painter's and the engine's: on a busy computer they are opened after the network is quiet, and then every drawing is painted once more, also between the fall and the look */
-    await page.waitForFunction(() => window.Sat3.ready && Campus.earth(document.createElement('canvas').getContext('2d'), 100, 100, 96)); await page.waitForTimeout(200);
+    await page.waitForFunction(() => window.Sat3.ready && Campus.earth(document.createElement('canvas').getContext('2d'), 100, 100, 96)); await page.waitForFunction(() => window.looked); await page.waitForTimeout(200);
     const got = await page.evaluate(async () => {
       const f = document.querySelector('figure.sim.on'), c = f.querySelector('.sim-stage canvas'), now = Date.now, x = document.createElement('canvas'), p = x.getContext('2d', { willReadFrequently: true }); x.width = x.height = 100;
       const rest = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r)))), see = () => { p.clearRect(0, 0, 100, 100); p.drawImage(c, 0, 0, 100, 100); return p.getImageData(0, 0, 100, 100).data; };

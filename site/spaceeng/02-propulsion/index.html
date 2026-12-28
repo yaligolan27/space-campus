@@ -6579,7 +6579,7 @@ window.ApolloKitLand = [
   var ENG = [   // name of the picture, mass flow (kg/s), exhaust speed (m/s), name on the chart, name and thrust on the photograph, the point of the picture that has to be seen; the sources: plan/01-sources.md
     ['f1', 2600, 2600, 'F-1', 'מנוע F-1 של Saturn V', '6.8 מיליון ניוטון', 0.5, 0.62], ['rs25', 514, 4436, 'RS-25', 'מנוע RS-25 של משגר', '2.3 מיליון ניוטון בריק', 0.46, 0.6],
     ['orion', 8.4, 3070, 'Orion', 'המנוע הראשי של Orion', '25,700 ניוטון', 0.3, 0.36], ['draco', 0.136, 2940, 'Draco', 'שני מנועי Draco של Dragon', '400 ניוטון כל אחד', 0.62, 0.5],
-    ['ours', 0.00045, 2207, 'הלוויין שלנו', 'ארבעת המנועים של הלוויין שלנו', '1 ניוטון כל אחד'], ['hall', 1.59e-5, 17650, 'מנוע הול', 'מנוע הול של הגשושית Psyche', '0.28 ניוטון', 0.5, 0.55],
+    ['ours', 0.00045, 2207, 'הלוויין שלנו', 'ארבעת המנועים של הלוויין שלנו', '1 ניוטון כל אחד'], ['hall', 1.6e-5, 16250, 'מנוע הול', 'מנוע הול של הגשושית Psyche', '0.26 ניוטון', 0.5, 0.55],
     ['ion', 3.03e-6, 30400, 'מנוע יונים', 'מנוע היונים של Deep Space 1', '0.09 ניוטון', 0.5, 0.5]
   ];
   Campus.sim('t1-thrust', function (host, api) {
@@ -8684,7 +8684,7 @@ window.ApolloKitLand = [
   /* the name of the engine, its power (W), its thrust (N), its specific impulse (s), its photograph (campus/assets/ground/engine-…), and the square of it that the round window shows: [left, top, side] in shares of its width */
   var REAL = [
     ['מנוע יונים', 2300, 0.092, 3100, 'ion', [0.27, 0.11, 0.50]],            // Deep Space 1
-    ['מנוע הול', 4500, 0.28, 1800, 'hall', [0.29, 0.15, 0.51]],              // Psyche
+    ['מנוע הול', 4500, 0.26, 1660, 'hall', [0.29, 0.15, 0.51]],              // Psyche, in space (on the ground 0.30)
     ['מנוע הול גדול', 12000, 0.586, 2736, 'aeps', [0.42, 0.10, 0.48]]        // AEPS, NASA
   ];
   Campus.sim('t2-power', function (host, api) {

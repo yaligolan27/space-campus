@@ -45,34 +45,34 @@
 
 | איפה | מה כתוב בקורס | מה כתוב במקור | המקור | התוצאה |
 |---|---|---|---|---|
-| פתיחה | תחנת החלל הבין־לאומית במסלול מאז 1998, ומשקלה יותר מ-400 טון | החלק הראשון שוגר ב-20.11.1998, המסה כ-420 טון | [ויקיפדיה](https://en.wikipedia.org/wiki/International_Space_Station) | תואם |
+| פתיחה | תחנת החלל הבין־לאומית במסלול מאז 1998, ומשקלה יותר מ-400 טון | ההרכבה החלה ב-1998, המסה 430,000 ק"ג | [NASA](https://www.nasa.gov/faqs-the-international-space-station-transition-plan/) | תואם |
 | פתיחה | בגובה של תחנת החלל נשארים כמעט 90% מכבידת כדור הארץ | כ-90 אחוז | [NASA](https://www.nasa.gov/learning-resources/for-kids-and-students/what-is-microgravity-grades-5-8/) | תואם |
 | נושא 1 | ב-2014 נפלו כדור באולינג ונוצות יחד באולם הוואקום של נאס"א באוהיו | ניסוי של ה-BBC באולם של נאס"א באוהיו | [Physics World](https://physicsworld.com/a/blockbuster-physics-bowling-balls-and-feathers-in-a-vacuum-and-more/) | תואם |
-| נושא 1 | Voyager 1 שוגרה ב-1977 | 5.9.1977 | [ויקיפדיה](https://en.wikipedia.org/wiki/Voyager_1) | תואם |
+| נושא 1 | Voyager 1 שוגרה ב-1977 | 5.9.1977 | [NASA](https://science.nasa.gov/mission/voyager/spacecraft/) | תואם |
 | נושא 1 | בנובמבר 2026 Voyager 1 נמצאת במרחק של יום אור, כמעט 26 מיליארד ק"מ | יום אור אחד ב-18.11.2026 | [NASA](https://science.nasa.gov/mission/voyager/where-are-voyager-1-and-voyager-2-now/) | תואם |
 | נושא 1 | הכבידה על פני הירח: 1.62 מטר לשנייה בריבוע | 1.62 | [NASA, Moon Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html) | תואם |
 | נושא 1 | הפטיש והנוצה של אפולו 15, 2.8.1971 | סוף ההליכה האחרונה על הירח, 1971 | [NASA](https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo_15_feather_drop.html) | תואם |
 | נושא 1 | לווייני GPS בגובה 20,200 ק"מ | כ-20,200 ק"מ | [gps.gov](https://archive.gps.gov/systems/gps/space/) | תואם |
 | נושא 1 | הכבידה על פני מאדים: 3.73 מטר לשנייה בריבוע | 3.73 | [NASA, Mars Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html) | תואם |
 | נושא 1 | צדק: מסה פי 318 מכדור הארץ, רדיוס פי 11 | 317.8 ו-11.2 | [NASA, Jupiter Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html) | תואם |
-| נושא 1 | לווייני O3b בגובה של כ-8,000 ק"מ | 8,063 ק"מ | [ויקיפדיה](https://en.wikipedia.org/wiki/O3b) | תואם |
+| נושא 1 | לווייני O3b בגובה של כ-8,000 ק"מ | 8,000 ק"מ | [SES](https://www.ses.com/press-release/sess-o3b-mpower-system-starts-providing-high-performance-connectivity-services) | תואם |
 | נושא 2 | פרמטר הכבידה של כדור הארץ: 398,600 ק"מ³/ש² | 0.39860 מיליון ק"מ³/ש² | [NASA, Earth Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html) | תואם |
 | נושא 2 | בגובה 35,786 ק"מ לוויין נע ב-3.07 ק"מ בשנייה | 35,786 ק"מ, 3.075 ק"מ בשנייה | Curtis, עמוד 54 | תואם |
 | נושא 2 | ניוטון פרסם את ה-Principia ב-1687 | 1687 | [Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/newton-principia/) | תואם |
-| נושא 2 | חוקי קפלר פורסמו ב-1609 וב-1619 | 1609 עד 1619 | [ויקיפדיה](https://en.wikipedia.org/wiki/Kepler%27s_laws_of_planetary_motion) | תואם |
-| נושא 2 | התותח של ניוטון נדפס ב-1728 | פורסם ב-1728 | [ויקיפדיה](https://en.wikipedia.org/wiki/Newton%27s_cannonball) | תואם |
+| נושא 2 | חוקי קפלר פורסמו ב-1609 וב-1619 | 1609, והחוק השלישי ב-1619 | [NASA](https://pwg.gsfc.nasa.gov/stargaze/Skeplaws.htm) | תואם |
+| נושא 2 | התותח של ניוטון נדפס ב-1728 | לונדון, 1728 | [Smithsonian Libraries](https://library.si.edu/image-gallery/100299) | תואם |
 | נושא 2 | הקפה של Sentinel-2 נמשכת 100.6 דקות | 100.6 דקות | [Copernicus](https://sentiwiki.copernicus.eu/web/s2-mission) | תואם |
 | נושא 2 | מתחנת החלל רואים כ-16 זריחות ביממה | 16 הקפות, 16 זריחות ו-16 שקיעות ביממה | [NASA](https://www.nasa.gov/international-space-station/space-station-facts-and-figures/) | תואם |
 | נושא 2 | הקפה של הירח Europa סביב צדק: 3.55 ימים | 3.551 ימים | [NASA, Jovian Satellite Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html) | תואם |
 | נושא 2 | הירח Phobos מקיף את מאדים שלוש פעמים ביממה | שלוש פעמים ביום | [NASA](https://science.nasa.gov/mars/moons/phobos/) | תואם |
 | נושא 3 | נקודת הזמן J2000: צהרי 1.1.2000 | 1.1.2000 בצהריים | Curtis, עמוד 216 | תואם |
-| נושא 4 | הנטייה של תחנת החלל: 51.6° | 51.63° | [ויקיפדיה](https://en.wikipedia.org/wiki/International_Space_Station) | תואם |
+| נושא 4 | הנטייה של תחנת החלל: 51.6° | 51.6° | [NASA](https://www.nasa.gov/wp-content/uploads/2024/06/iss-deorbit-analysis-summary.pdf) | תואם |
 | נושא 4 | לווייני GPS מסודרים בשישה מישורים | 24 מקומות בשישה מישורים | [gps.gov](https://archive.gps.gov/systems/gps/space/) | תואם |
 | נושא 4 | הנטייה של לווייני GPS: 55° | 55° | [ESA Navipedia](https://gssc.esa.int/navipedia/index.php/GPS_Space_Segment) | תואם |
-| נושא 4 | מסלול Molniya: נטייה של 63.4°, הקפה של כמעט 12 שעות | 63.4°, חצי יממה כוכבית | [ויקיפדיה](https://en.wikipedia.org/wiki/Molniya_orbit) | תואם |
-| נושא 4 | הנטייה של תחנת החלל הסינית טיאנגונג: כ-41.5° | 41.47° | [ויקיפדיה](https://en.wikipedia.org/wiki/Tiangong_space_station) | תואם |
+| נושא 4 | מסלול Molniya: נטייה של 63.4°, הקפה של כמעט 12 שעות | 63.4°, הקפה של 12 שעות | [NASA](https://science.nasa.gov/earth/earth-observatory/catalog-of-earth-satellite-orbits/) | תואם |
+| נושא 4 | הנטייה של תחנת החלל הסינית טיאנגונג: כ-41.5° | בין 41° ל-43° | [סוכנות החלל המאוישת של סין](https://www.cmse.gov.cn/gjhz/201805/P020200317099904055202.pdf) | תואם |
 | נושא 5 | הקפה של 23 שעות ו-56 דקות במסלול הגאוסטציונרי | יממה כוכבית: 23 שעות ו-56 דקות | Curtis, עמוד 214 | תואם |
-| נושא 5 | לווייני Starlink נעים רובם בגבהים 340 עד 550 ק"מ | מעטפות ב-340 עד 360, 525 עד 535 ו-550 ק"מ. כמה מאות נמצאים מעל 600 | [ויקיפדיה](https://en.wikipedia.org/wiki/Starlink) | תואם |
+| נושא 5 | רוב לווייני Starlink נעים בין 450 ל-490 ק"מ | 450 עד 490 ו-330 עד 370 ק"מ. ספירה שלנו בקטלוג של J. McDowell, 28.12.2026: ‏78% מ-11,167 הלוויינים בטווח הראשון | [Starlink](https://space-safety.starlink.com/docs/space-safety-articles/constellation_altitudes/) | תוקן. היה: 340 עד 550 |
 | נושא 5 | Sentinel-2 בגובה 786 ק"מ | 786 ק"מ | [Copernicus](https://sentiwiki.copernicus.eu/web/s2-mission) | תואם |
 | נושא 5 | יותר מ-17,000 לוויינים פעילים בסוף 2026 | 17,472 ב-23.12.2026 | [planet4589.org](https://planet4589.org/space/stats/active.html) | תואם |
 | נושא 5 | לווייני הניווט Galileo בגובה 23,222 ק"מ | 23,222 ק"מ | [ESA](https://www.esa.int/Applications/Navigation/Galileo/Galileo_satellites) | תואם |
@@ -82,12 +82,12 @@
 | נושא 5 | לווייני OneWeb בגובה של כ-1,200 ק"מ | כ-1,200 ק"מ | [Eutelsat](https://www.eutelsat.com/satellite-network/oneweb-leo-constellation) | תואם |
 | נושא 6 | הנטיות שבהן האליפסה לא מסתובבת: 63.4° ו-116.6° | 63.4° ו-116.6° | Curtis, עמוד 179 | תואם |
 | נושא 6 | Landsat 9: גובה 705 ק"מ, נטייה 98.2° | 705 ק"מ, 98.2°, הקפה ב-99 דקות | [USGS](https://www.usgs.gov/landsat-missions/landsat-9) | תואם |
-| נושא 6 | לווייני Arktika-M שוגרו ב-2021 וב-2023 | 28.2.2021 ו-16.12.2023 | [ויקיפדיה](https://en.wikipedia.org/wiki/Arktika-M) | תואם |
+| נושא 6 | לווייני Arktika-M שוגרו ב-2021 וב-2023 | פברואר 2021 ודצמבר 2023 | [eoPortal](https://www.eoportal.org/satellite-missions/arktika-m) | תואם |
 | נושא 6 | לווייני Arktika-M מצלמים את הארקטי כל 15 עד 30 דקות | כל 15 עד 30 דקות | [eoPortal](https://www.eoportal.org/satellite-missions/arktika-m) | תואם |
 | נושא 7 | מעלה אחת של שינוי נטייה עולה 134 מטר בשנייה ב-700 ק"מ | נוסחה 6.23. עם המספרים שלנו: 133.7 | Curtis, עמוד 292 | תואם |
-| נושא 8 | תחנת החלל יורדת כ-70 מטר ביום | כ-2 ק"מ בחודש, שהם 66 מטר ביום | [ויקיפדיה](https://en.wikipedia.org/wiki/International_Space_Station) | תואם |
+| נושא 8 | תחנת החלל יורדת כ-70 מטר ביום | כ-2 ק"מ בחודש, שהם 66 מטר ביום | [ESA](https://www.esa.int/ESA_Multimedia/Videos/2016/02/ISS_reboost) | תואם |
 | נושא 8 | בלי הגבהות התחנה הייתה נופלת בתוך שנה או שנתיים | בערך שנה עד שנתיים | [NASA](https://www.nasa.gov/wp-content/uploads/2024/06/iss-deorbit-analysis-summary.pdf) | תואם |
-| נושא 8 | בלי תיקון, הנטייה של לוויין גאוסטציונרי גדלה ב-0.85° בשנה | 0.85° בשנה | [ויקיפדיה](https://en.wikipedia.org/wiki/Geostationary_orbit) | תואם |
+| נושא 8 | בלי תיקון, הנטייה של לוויין גאוסטציונרי גדלה ב-0.85° בשנה | לא יותר מ-0.9° בשנה, בערך | [ITU, המלצה S.743](https://www.itu.int/dms_pubrec/itu-r/rec/s/r-rec-s.743-1-199409-i!!pdf-e.pdf) | קרוב. 0.9 לעומת 0.85 |
 | נושא 8 | לוויין טיפוסי בגובה 500 ק"מ: תחזוקה של כ-8 מטר בשנייה בשנה | כ-8 בממוצע. בין פחות מ-1 לכ-50, לפי פעילות השמש | SMAD, עמוד 253 | תואם |
 
 ## מה לא נכנס, ולמה
