@@ -39,12 +39,12 @@
 | נושא 3 | Voyager 1 משדרת 160 ביטים בשנייה | 160 ביטים בשנייה | [JPL DESCANSO](https://descanso.jpl.nasa.gov/DPSummary/Descanso4--Voyager_new.pdf) | תואם |
 | נושא 3 | Voyager 1 צילמה את כדור הארץ מ-6 מיליארד ק"מ | 14.2.1990, ‏6 מיליארד ק"מ | [NASA](https://science.nasa.gov/mission/voyager/voyager-1s-pale-blue-dot/) | תואם |
 | נושא 3 | קלוד שאנון הוכיח ב-1948 שלכל ערוץ יש קצב מרבי | יולי ואוקטובר 1948 | [המאמר של שאנון](https://www.uvm.edu/~cvincen1/files/teaching/spring2018-math382/shannon.pdf) | תואם |
-| נושא 3 | קודים של היום עובדים קרוב לגבול של שאנון | קודי LDPC קרובים מאוד לגבול | [ויקיפדיה](https://en.wikipedia.org/wiki/Low-density_parity-check_code) | תואם |
+| נושא 3 | קודים של היום עובדים קרוב לגבול של שאנון | קוד שעובד 0.33 דציבל מהגבול | [JPL](https://tda.jpl.nasa.gov/progress_report/42-159/159K.pdf) | תואם |
 | נושא 4 | הפסד המרחק של הלוויין שלנו: 177.4 דציבלים | אותה נוסחה. חישוב חוזר: 177.4 | SMAD, עמוד 476 | תואם |
 | נושא 5 | בסבאלברד עומדות יותר מ-160 אנטנות | יותר מ-160 | [ESA](https://www.esa.int/ESA_Multimedia/Images/2024/08/KSAT_ground_station_in_Svalbard) | תוקן. היה כתוב כמאה |
 | נושא 5 | הלוויין IMAGE השתתק ב-2005 ונמצא ב-2018 בידי חובב | 18.12.2005, 20.1.2018 | [NASA](https://www.nasa.gov/solar-system/a-detailed-timeline-of-the-image-mission-recovery/) | תואם |
 | נושא 5 | Curiosity מעביר כמעט הכול דרך לוויינים סביב מאדים | דרך הלוויינים מהר יותר ובכמות גדולה יותר | [NASA](https://science.nasa.gov/resource/curiosity-speaks-volumes/) | קרוב. העמוד לא נותן את החלק המדויק |
 | נושא 5 | הניווט בלוויינים נולד מהמעקב אחרי ספוטניק | מאמר של שני החוקרים שעקבו | [Johns Hopkins APL](https://secwww.jhuapl.edu/techdigest/Content/techdigest/pdf/V18-N02/18-02-Guier.pdf) | תואם |
 | נושא 5 | ממסר במסלול הגאוסטציונרי רואה את הלוויין שלנו כ-70% מהזמן, ושלושה רואים אותו כמעט תמיד | צי של ממסרים נותן קשר כמעט רצוף. ה-70% הם חישוב שלנו | [NASA](https://www.nasa.gov/mission/tracking-and-data-relay-satellites/) | תוקן. היה: ממסר אחד רואה אותו כמעט תמיד |
-| נושא 6 | עדכון תוכנה לסוללה של Viking 1 מחק את נתוני האנטנה, נובמבר 1982 | קשר אחרון ב-11.11.1982, אותה סיבה | [ויקיפדיה](https://en.wikipedia.org/wiki/Viking_1) | תואם |
+| נושא 6 | עדכון תוכנה לסוללה של Viking 1 מחק את נתוני האנטנה, נובמבר 1982 | רצף הטעינה החדש נכתב על נתוני הכיוון של האנטנה, נובמבר 1982 | [JPL, דוח ההצלה](https://ntrs.nasa.gov/api/citations/19830017477/downloads/19830017477.pdf) | תואם |
 | נושא 6 | Viking 1 שלחה את הצילום הראשון מפני מאדים דקות אחרי הנחיתה | דקות אחרי הנחיתה, 20.7.1976 | [NASA](https://science.nasa.gov/photojournal/first-photograph-taken-on-mars-surface/) | תואם |

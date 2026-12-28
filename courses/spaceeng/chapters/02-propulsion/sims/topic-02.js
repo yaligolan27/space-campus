@@ -100,7 +100,7 @@
   /* the name of the engine, its power (W), its thrust (N), its specific impulse (s), its photograph (campus/assets/ground/engine-…), and the square of it that the round window shows: [left, top, side] in shares of its width */
   var REAL = [
     ['מנוע יונים', 2300, 0.092, 3100, 'ion', [0.27, 0.11, 0.50]],            // Deep Space 1
-    ['מנוע הול', 4500, 0.28, 1800, 'hall', [0.29, 0.15, 0.51]],              // Psyche
+    ['מנוע הול', 4500, 0.26, 1660, 'hall', [0.29, 0.15, 0.51]],              // Psyche, in space (on the ground 0.30)
     ['מנוע הול גדול', 12000, 0.586, 2736, 'aeps', [0.42, 0.10, 0.48]]        // AEPS, NASA
   ];
   Campus.sim('t2-power', function (host, api) {

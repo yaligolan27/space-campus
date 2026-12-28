@@ -13,14 +13,14 @@
 | s-nasa-sst | NASA, "State of the Art of Small Spacecraft Technology", פרק ההנעה | טווחי דחף ודחף סגולי של גז קר, הידרזין, דו-רכיבי, הנעה חשמלית ודלקים ירוקים |
 | s-nasa-dawn | NASA/JPL, דפי המשימה Dawn ומנוע NSTAR | דחף מרבי של כ-91 עד 92 אלפיות ניוטון, דחף סגולי של כ-3,100 שניות |
 | s-dawn-craft | NASA, [Dawn: Spacecraft](https://science.nasa.gov/mission/dawn/technology/spacecraft/) ו-[Dawn: Ion Propulsion](https://science.nasa.gov/mission/dawn/technology/ion-propulsion/) | גוף של 1.64 על 1.27 על 1.77 מטר, 19.7 מטר מקצה כנף לקצה כנף, 747 ק"ג, 425 ק"ג קסנון שצפיפותו פי 1.5 ממים, יותר מ-2,000 ימי דחיפה בכוח של דף נייר |
-| s-lm | [Apollo Lunar Module](https://en.wikipedia.org/wiki/Apollo_Lunar_Module) ו-[Descent propulsion system](https://en.wikipedia.org/wiki/Descent_propulsion_system) (ויקיפדיה) | 15.2 טון, מתוכם 8.2 טון דלק לנחיתה; 9.4 מטר מרגל לרגל; מנוע נחיתה של 45 אלף ניוטון שאפשר להחליש עד עשירית |
+| s-lm | [NASA NSSDCA, נחתת הירח של אפולו 11](https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1969-059C); [NASA, דוח על מנוע הנחיתה](https://ntrs.nasa.gov/api/citations/19730011150/downloads/19730011150.pdf) | 15.1 טון, מהם 8.2 טון דלק לנחיתה; 9.4 מטר מרגל לרגל; מנוע נחיתה של 45 אלף ניוטון שאפשר להחליש עד עשירית |
 | s-nasa-3d | NASA 3D Resources: [Apollo Lunar Module](https://science.nasa.gov/3d-resources/apollo-lunar-module/), [Dawn](https://science.nasa.gov/3d-resources/dawn/) | הגופים שבהדגמה t6-choose |
 | s-nasa-sts | NASA, דפי מעבורת החלל ומאיצי הצד (SRB) | חור בצורת כוכב בעל 11 קודקודים בחלק העליון של המאיץ; הורדת הדחף של המנועים הראשיים סביב Max Q |
 | s-ntr | NASA, תוכנית Rover/NERVA (1955 עד 1973) | מנועים גרעיניים-תרמיים נבדקו על הקרקע ולא טסו; דחף סגולי של 850 עד 1,000 שניות בתכנון |
 | s-sail | JAXA (IKAROS, 2010) ו-The Planetary Society (LightSail 2, 2019) | מפרש השמש הראשון בדרך לנוגה; הגבהת האפוגיאה של מסלול סביב כדור הארץ באור בלבד |
 | s-starlink | SpaceX, פרסומים פומביים על מנועי ההול של Starlink | מעבר מקסנון לקריפטון ואחר כך לארגון |
 | s-nyt | The New York Times, התיקון מ-17 ביולי 1969 למאמר המערכת מ-1920 | הפתיחה: "רקטה לא יכולה לפעול בריק" ותיקון הטעות |
-| s-engines | [L3Harris, דף הנתונים של RS-25](https://l3harris.com/sites/default/files/2024-07/l3harris-ar-rs-25-spec-sheet.pdf); [אוניברסיטת פרדו, F-1](https://engineering.purdue.edu/~propulsi/propulsion/rockets/liquids/f1.html); [ESA, ההנעה של מודול השירות של Orion](https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/Orion/European_Service_Module_Propulsion); [Draco](https://en.wikipedia.org/wiki/SpaceX_Draco); [SPT-140](https://en.wikipedia.org/wiki/SPT-140) | הדחף והדחף הסגולי של המנועים האמיתיים שבגרף של `t1-thrust` |
+| s-engines | [L3Harris, דף הנתונים של RS-25](https://l3harris.com/sites/default/files/2024-07/l3harris-ar-rs-25-spec-sheet.pdf); [אוניברסיטת פרדו, F-1](https://engineering.purdue.edu/~propulsi/propulsion/rockets/liquids/f1.html); [ESA, ההנעה של מודול השירות של Orion](https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/Orion/European_Service_Module_Propulsion); [NASA, ערכת עיתונות של משימת Dragon, לדחף של Draco](https://www.nasa.gov/wp-content/uploads/2018/07/spacexcrs-3_presskit_042014.pdf); [JPL, מנועי ה-SPT-140 של Psyche](https://electricrocket.org/2019/244.pdf) | הדחף והדחף הסגולי של המנועים האמיתיים שבגרף של `t1-thrust` |
 | s-pics | images.nasa.gov ו-[NASA 3D Resources](https://science.nasa.gov/3d-resources/extravehicular-mobility-unit/) | הצילומים של ההדגמות וחליפת החלל. הרשימה המלאה: `campus/assets/ground/credits.json` |
 | s-eshed | ספרי חיים אשד | **עדיין לא התקבלו.** כשיגיעו לתיקיית החומרים: להשוות מינוח, סדר ודוגמאות, ולעדכן את הפרק |
 
@@ -32,7 +32,7 @@
 |---|---|---|
 | נושא 1, הדגמה `t1-jobs` | טווחים טיפוסיים של שמונה העבודות: שינוי מהירות ודחף | s-smad, s-nasa-sst; דחף השיגור הגדול: SLS, 8.8 מיליון ליברות, כ-39 מיליון ניוטון ([NASA](https://www.nasa.gov/reference/space-launch-system/)) |
 | נושא 1, הדגמה `t1-jobs` | דחיפה של 0.1 עד 1 מטר בשנייה כמה שעות מראש מזיזה את הלוויין לאורך המסלול בקילומטרים | חישוב: בערך 3·Δv·t |
-| נושא 1, הדגמה `t1-jobs` | משקלים מוכרים: דבורת בומבוס פועלת 184 מ"ג ([מאמר](https://pmc.ncbi.nlm.nih.gov/articles/PMC8215506)), דף A4 של 80 גרם למ"ר 5 גרם, צב גופר 4 ק"ג ([ויקיפדיה](https://en.wikipedia.org/wiki/Gopher_tortoise)), 747-400 בהמראה עד 397 טון וריק 183 ([ויקיפדיה](https://en.wikipedia.org/wiki/747-400)); בסרגל 350 טון | חישוב: מסה כפול 9.8 |
+| נושא 1, הדגמה `t1-jobs` | משקלים מוכרים: דבורת בומבוס פועלת 184 מ"ג ([מאמר](https://pmc.ncbi.nlm.nih.gov/articles/PMC8215506)), דף A4 של 80 גרם למ"ר 5 גרם, צב גופר 4 ק"ג (4.1 עד 5.9 לפי [שירות הדגה וחיות הבר של ארה"ב](https://www.fws.gov/sites/default/files/documents/20220913%20Gopher%20Tortoise%20SSA%20Report_508%20compliant.pdf)), 747-400 בהמראה עד 397 טון ([Boeing](https://www.boeing.com/content/dam/boeing/v2/airports/acaps/747-400_Rev_F.pdf)); בסרגל 350 טון | חישוב: מסה כפול 9.8 |
 | נושא 1, הדגמה `t1-jobs` | מהירויות מוכרות: צב 0.1 מטר בשנייה, הליכה 1.4, מכונית 30 (108 קמ"ש), מטוס נוסעים 250 (900 קמ"ש), חללית במסלול של 100 ק"מ מעל הירח 1,600, לוויין בגובה 540 ק"מ 7,600 | חישוב (המסלולים); בקירוב |
 | נושא 1 | דחף = זרימת מסה כפול מהירות פליטה, ועוד (pₑ − pₐ)·Aₑ | s-sutton |
 | נושא 1 | מנוע היונים של Dawn: 91 אלפיות ניוטון | s-nasa-dawn |
@@ -40,7 +40,7 @@
 | נושא 1 | RS-25: 2.28 מיליון ניוטון ו-452.3 שניות בריק, כלומר 514 ק"ג בשנייה ב-4,436 מטר בשנייה | s-engines, חישוב |
 | נושא 1 | המנוע הראשי של Orion: 25,700 ניוטון; הדחף הסגולי, 313 שניות, הוא של אותו מנוע במעבורת החלל | s-engines, s-nasa-sts |
 | נושא 2 | AEPS: 0.586 ניוטון, 2,736 שניות ב-12 קילוואט ([נאס"א, 2025](https://ntrs.nasa.gov/citations/20250003901)); המנוע של Deep Space 1: 0.092 ניוטון, 3,100 שניות ב-2.3 קילוואט | s-nasa-dawn, s-engines |
-| נושא 1 | Draco: 400 ניוטון, 300 שניות; SPT-140: 0.28 ניוטון, 1,800 שניות ב-4.5 קילוואט | s-engines |
+| נושא 1 | Draco: 400 ניוטון, 300 שניות (מנועים קטנים כאלה ב-s-smad: ‏280 עד 323); SPT-140 של Psyche ב-4.5 קילוואט: 0.26 ניוטון בחלל (0.30 בניסוי על הקרקע) ו-16 מיליגרם בשנייה, כלומר 1,660 שניות | s-engines, חישוב |
 | נושא 2 | דחף סגולי = מהירות פליטה אפקטיבית חלקי g₀; 316 שניות הם 3.1 ק"מ בשנייה | חישוב |
 | נושא 2 | ליד הקרקע הלחץ בחוץ מוריד את הדחף, ובריק הוא גדל | s-sutton |
 | נושא 2 | הספק סילון = ½·ṁ·vₑ²; מנוע של שלב ראשון מגיע ליותר מגיגה-ואט | חישוב לפי זרימה ומהירות פליטה טיפוסיות; s-sutton |
@@ -53,7 +53,7 @@
 | נושא 5 | הכבידה, הגרר וההיגוי לוקחים יחד 1.5 עד 2 ק"מ בשנייה בדרך למסלול | s-smad, s-curtis |
 | נושא 5 | Max Q כדקה אחרי ההמראה; במעבורת החלל המנועים ירדו לכ-65% עד 72% מהדחף | s-nasa-sts |
 | נושא 5 | יחס דחף למשקל בהמראה 1.2 עד 1.5 | s-curtis |
-| נושא 5 | הסיבוב של כדור הארץ נותן 465 מ'/ש' בקו המשווה, כפול cos φ: קורו (5.2°) 463, קייפ קנוורל (28.5°) 409, בייקונור (46.0°) 323. קו הרוחב של בייקונור הוא של אתר השיגור עצמו, 45.965°; הטבלה של s-smad נותנת 45.6°, המקום של העיר | חישוב; קווי הרוחב: s-smad, ו-Wikipedia, "Baikonur Cosmodrome" |
+| נושא 5 | הסיבוב של כדור הארץ נותן 465 מ'/ש' בקו המשווה, כפול cos φ: קורו (5.2°) 463, קייפ קנוורל (28.5°) 409, בייקונור (46.0°) 323. קו הרוחב של בייקונור הוא של אתר השיגור עצמו, 46.0° עד 46.1°; הטבלה של s-smad נותנת 45.6°, המקום של העיר | חישוב; קווי הרוחב: s-smad, ולבייקונור [ILS, מדריך Proton](https://www.ilslaunch.com/wp-content/uploads/pdf/PMPG%20Section%202.pdf) |
 | נושא 5 | שיגור מזרחה ישר נותן נטייה שווה לקו הרוחב; שינוי מישור נעשה באפוגיאה של מסלול המעבר | s-curtis (וגם פרק 1) |
 | נושא 6 | טווחי הדחף והדחף הסגולי של כל משפחה (המפה בנושא 6 והסולם בנושא 2) | s-sutton, s-nasa-sst |
 | נושא 2, הדגמה `t2-ladder` | גובה כל מנוע: האמצע הגאומטרי של הטווח שלו. הדלק מתוך טון: 1 פחות e בחזקת מינוס Δv חלקי מהירות הפליטה. ל-1,000 מ/ש: 781, 361, 306, 279, 270, 250, 206, 105, 57, 30 ק"ג; ל-5,000 מ/ש: הידרזין 894, מימן וחמצן 685, יוני 141 | הטווחים מהשורה הקודמת; חישוב |
@@ -76,48 +76,49 @@
 
 | איפה | מה כתוב בקורס | מה כתוב במקור | המקור | התוצאה |
 |---|---|---|---|---|
-| פתיחה | הניו יורק טיימס פרסם תיקון ב-17.7.1969 | צילום התיקון, 17.7.1969 | [kottke.org](https://kottke.org/09/07/best-correction-ever) | תואם |
-| פתיחה | הניו יורק טיימס לעג לגודארד ב-13.1.1920 | 13.1.1920 | [ויקיפדיה](https://en.wikipedia.org/wiki/Robert_H._Goddard) | תואם |
+| פתיחה | הניו יורק טיימס פרסם תיקון ב-17.7.1969 | התיקון פורסם ב-17.7.1969 | [NASA](https://www.nasa.gov/history/95-years-ago-goddards-first-liquid-fueled-rocket/) | תואם |
+| פתיחה | הניו יורק טיימס לעג לגודארד ב-13.1.1920 | מאמר המערכת מ-13.1.1920 | [NASA](https://www.nasa.gov/history/95-years-ago-goddards-first-liquid-fueled-rocket/) | תואם |
 | פתיחה | רקטה מאיצה בריק, בלי אוויר שאפשר לדחוף | הדחף נוצר מהגז שיוצא, ובריק הוא אפילו גדול יותר | [NASA](https://www.grc.nasa.gov/www/k-12/rocket/TRCRocket/rocket_principles.html) | תואם |
 | נושא 1 | מנוע RS-25: דחף של 2.3 מיליון ניוטון בריק | 512,300 פאונד, שהם 2.28 מיליון ניוטון | [L3Harris, דף נתונים](https://l3harris.com/sites/default/files/2024-07/l3harris-ar-rs-25-spec-sheet.pdf) | תואם |
 | נושא 1 | מנוע F-1 של Saturn V: 6.8 מיליון ניוטון | 1,522,000 פאונד, שהם 6.77 מיליון ניוטון | [Purdue University](https://engineering.purdue.edu/~propulsi/propulsion/rockets/liquids/f1.html) | תואם |
 | נושא 1 | המנוע הראשי של Orion: 25,700 ניוטון | 25.7 אלף ניוטון | [ESA](https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/Orion/European_Service_Module_Propulsion) | תואם |
 | נושא 1 | מנוע היונים של Deep Space 1: 0.09 ניוטון | 0.09 ניוטון ב-2,300 ואט | [NASA NSSDCA](https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1998-061A) | תואם |
-| נושא 1 | מנוע Draco: 400 ניוטון | 400 ניוטון | [ויקיפדיה](https://en.wikipedia.org/wiki/SpaceX_Draco) | תואם |
+| נושא 1 | מנוע Draco: 400 ניוטון | 400 ניוטון | [NASA, ערכת עיתונות](https://www.nasa.gov/wp-content/uploads/2018/07/spacexcrs-3_presskit_042014.pdf) | תואם |
 | נושא 1 | משקל של דבורה: אלפיות של ניוטון | דבורת בומבוס: 184 מיליגרם, שהם 0.0018 ניוטון | [מחקר ב-PMC](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8215506/) | תואם |
+| נושא 1 | מנוע ההול של הגשושית Psyche: ‏0.26 ניוטון | כ-0.26 ניוטון בחלל, 0.30 בניסוי על הקרקע | [JPL, מאמר בכנס IEPC, 2019](https://electricrocket.org/2019/244.pdf) | תוקן. היה: 0.28 |
 | נושא 2 | מנוע ההול הגדול של נאס"א: 12 קילוואט | 12 קילוואט | [NASA NTRS](https://ntrs.nasa.gov/citations/20250003901) | תואם |
 | נושא 2 | דחף סגולי של הידרזין: 220 עד 235 שניות | 230 שניות | Curtis, עמוד 257 | תואם |
 | נושא 2 | דחף סגולי של מימן וחמצן: כ-450 שניות | 455 שניות | Curtis, עמוד 257 | תואם |
 | נושא 2 | מנוע ההול הגדול של נאס"א: 0.586 ניוטון, 2,736 שניות | 586 מילי-ניוטון, 2,736 שניות ב-12 קילוואט | [NASA NTRS](https://ntrs.nasa.gov/api/citations/20250003901/downloads/AEPS%20Status%20IEPC%20to%20JoEP%20Final%20SubmissionRS.pdf) | תואם |
 | נושא 3 | דחף סגולי של גז קר: כ-70 שניות | 45 עד 73 שניות | SMAD, עמוד 533 | תואם |
-| נושא 3 | נחיר בצורת פעמון הוא הצורה הנפוצה ביותר | ככל הנראה הצורה הנפוצה ביותר במנועים רקטיים | [ויקיפדיה](https://en.wikipedia.org/wiki/Bell_nozzle) | תואם |
+| נושא 3 | נחיר בצורת פעמון הוא הצורה הנפוצה ביותר | כמעט לכל המנועים המבצעיים יש נחיר כזה | [NASA SP-8120](https://ntrs.nasa.gov/api/citations/19770009165/downloads/19770009165.pdf) | תואם |
 | נושא 4 | משוואת הרקטה, לחישוב כמות הדלק | הדוגמה שבספר יוצאת 828 ק"ג. הנוסחה שבקורס, על אותם נתונים: 827.5 | SMAD, עמוד 400 | תואם |
-| נושא 4 | משוואת הרקטה פורסמה ב-1903 בידי מורה רוסי למתמטיקה | 1903; עבד כמורה למתמטיקה בתיכון | [ויקיפדיה](https://en.wikipedia.org/wiki/Konstantin_Tsiolkovsky) | תואם |
-| נושא 4 | מאז 2020 חלליות מתחברות ללוויינים ותיקים ומשמשות להם מנוע | MEV-1 התחברה ב-25.2.2020 | [ויקיפדיה](https://en.wikipedia.org/wiki/Mission_Extension_Vehicle) | תואם |
+| נושא 4 | משוואת הרקטה פורסמה ב-1903 בידי מורה רוסי למתמטיקה | מורה, 1903 | [NASA](https://www.nasa.gov/wp-content/uploads/2012/07/rockets-educator-guide-20.pdf) | תואם |
+| נושא 4 | מאז 2020 חלליות מתחברות ללוויינים ותיקים ומשמשות להם מנוע | MEV-1 התחברה ב-2020 | [Northrop Grumman](https://news.northropgrumman.com/satellites/Northrop-Grumman-Achieves-First-Ever-Undocking-Between-Two-Commercial-Spacecraft-in-Geosynchronous-Orbit) | תואם |
 | נושא 5 | בדרך למסלול נמוך אובדים 1.5 עד 2 ק"מ בשנייה | כ-9.5 ק"מ בשנייה עם ההפסדים, לעומת 7.8 במסלול: הפרש של 1.7 | SMAD, עמוד 531 | תואם |
 | נושא 5 | במעבורת החלל הנמיכו את המנועים לכ-65% עד 72% | בטיסה שנבדקה: 65% | [ועדת רוג'רס (NASA)](https://www.nasa.gov/history/rogersrep/v1ch3.htm) | תואם |
 | נושא 5 | נקודה על קו המשווה נעה ב-465 מטר בשנייה | מהירות הסיבוב של כדור הארץ, שממנה יוצא 465 | Curtis, עמוד 28 | תואם |
 | נושא 5 | משגר מתרומם בדרך כלל ביחס דחף למשקל של 1.2 עד 1.5 | בערך 1.3 | SMAD, עמוד 530 | קרוב. הערך של הספר בתוך הטווח שלנו |
 | נושא 5 | קו הרוחב של כף קנוורל: 28.5° | 28.5° | SMAD, עמוד 862 | תואם |
-| נושא 5 | קו הרוחב של קורו: 5.2° | 5.2° צפון | [ויקיפדיה](https://en.wikipedia.org/wiki/Guiana_Space_Centre) | תואם |
-| נושא 5 | בייקונור: קו רוחב 46.0°, תרומה של 323 מטר בשנייה | 45.96° צפון | [ויקיפדיה](https://en.wikipedia.org/wiki/Baikonur_Cosmodrome) | תוקן. היה: 45.6°, המקום של העיר ולא של אתר השיגור, ו-325 |
-| נושא 5 | משגרים רבים היום בנויים משני שלבים | בערך 187 מתוך 308 השיגורים של 2026 היו במשגרים כאלה, לפי ספירה שלנו ברשימה | [ויקיפדיה](https://en.wikipedia.org/wiki/2026_in_spaceflight) | תואם |
-| נושא 5 | משגר בעל שלב אחד לא מגיע למסלול | אף משגר כזה לא טס למסלול מכדור הארץ | [ויקיפדיה](https://en.wikipedia.org/wiki/Single-stage-to-orbit) | תואם |
+| נושא 5 | קו הרוחב של קורו: 5.2° | ⁦13′56″⁩ ו-5°, שהם 5.23° | [Arianespace, מדריך Ariane 5](https://courses.edx.org/asset-v1:DelftX%2BAEASM1x%2B1T2022%2Btype%40asset%2Bblock/Ariane5_Users-Manual_October2016_Red.pdf) | תואם |
+| נושא 5 | בייקונור: קו רוחב 46.0°, תרומה של 323 מטר בשנייה | משטחים 24 ו-39: 46.1° צפון | [ILS, מדריך Proton](https://www.ilslaunch.com/wp-content/uploads/pdf/PMPG%20Section%202.pdf) | תוקן. היה: 45.6°, המקום של העיר ולא של אתר השיגור, ו-325 |
+| נושא 5 | משגרים רבים היום בנויים משני שלבים | 133 מתוך 311 השיגורים של 2026 היו של Falcon 9, שיש לו שני שלבים. הספירה שלנו | [הקטלוג של J. McDowell](https://planet4589.org/space/gcat/data/derived/launchlog.html) | תואם |
+| נושא 5 | משגר בעל שלב אחד לא מגיע למסלול | אין היום משגר שמביא מטען למסלול בשלב אחד | SMAD, עמוד 532 | תואם |
 | נושא 6 | דחף סגולי של מנועים חשמליים: 1,500 עד 4,000 שניות | מנועי יונים 1,500 עד 10,000, מנועי הול 1,000 עד 3,000 | SMAD, עמוד 547 | תואם |
-| נושא 6 | לווייני Starlink עברו מקריפטון לארגון | קריפטון בדורות הראשונים, ארגון מהדור השני | [TechCrunch](https://techcrunch.com/2023/03/03/spacexs-acquisition-of-swarm-is-paying-off-with-new-starlink-thrusters) | תואם |
-| נושא 6 | מנוע ההול הראשון בחלל: לוויין סובייטי, 1971 | לוויין Meteor, דצמבר 1971 | [ויקיפדיה](https://en.wikipedia.org/wiki/Hall-effect_thruster) | תואם |
+| נושא 6 | לווייני Starlink עברו מקריפטון לארגון | קריפטון עד יולי 2023, ארגון מהדור השני | [מאמר בכנס IEPC, 2024](https://electricrocket.org/IEPC_2024/195.pdf) | תואם |
+| נושא 6 | מנוע ההול הראשון בחלל: לוויין סובייטי, 1971 | לוויין Meteor, 1971 | [JPL, הספר של Goebel ו-Katz](https://descanso.jpl.nasa.gov/SciTechBook/series1/Goebel_09_Chap9_Flight.pdf) | תואם |
 | נושא 6 | IKAROS: החללית הראשונה עם מפרש שמש, 2010 | הראשונה בעולם, שוגרה ב-21.5.2010 | [JAXA](https://global.jaxa.jp/projects/sas/ikaros/) | תואם |
 | נושא 6 | LightSail 2 הגביהה את המסלול שלה בעזרת אור בלבד | הגבהה של המסלול באור השמש בלבד | [The Planetary Society](https://planetary.org/press-releases/lightsail-2-mission-success) | תואם |
 | נושא 6 | Dawn צברה יותר מ-11 ק"מ בשנייה במנוע יונים | 25,700 מייל לשעה, שהם 11.5 ק"מ בשנייה | [יומן המשימה של Dawn](https://www.planetary.org/articles/20181019-dawn-journal-11-years-in-space) | תואם |
-| נושא 6 | מנוע הול של 1,350 ואט נותן כ-0.084 ניוטון | SPT-100: ‏1,350 ואט, 80 עד 90 מילי-ניוטון לפי הדגם | [ויקיפדיה](https://en.wikipedia.org/wiki/SPT-100) | תואם |
+| נושא 6 | מנוע הול של 1,350 ואט נותן כ-0.084 ניוטון | 300 וולט ו-4.5 אמפר, שהם 1,350 ואט: 82 מילי-ניוטון | [JPL, הספר של Goebel ו-Katz](https://descanso.jpl.nasa.gov/SciTechBook/series1/Goebel_09_Chap9_Flight.pdf) | קרוב. הפרש של 2% |
 | נושא 6 | מנועים גרעיניים נבדקו על הקרקע בין 1955 ל-1973, ואף אחד לא טס | 1955 עד 1973, אף מנוע לא טס | [NASA](https://www.nasa.gov/rocket-systems-area-nuclear-rockets/) | תואם |
 | נושא 6 | SpaceShipOne: החללית הפרטית הראשונה עם צוות מעל 100 ק"מ, ב-2004 | 21.6.2004 | [Smithsonian](https://airandspace.si.edu/collection-objects/spaceshipone/nasm_A20050459000) | תואם |
 | נושא 6 | דלקים ירוקים טסים בחלל מאז 2010 | הלוויין PRISMA, שוגר ב-15.6.2010 | [eoPortal](https://www.eoportal.org/satellite-missions/prisma-prototype) | תואם |
-| נושא 6 | לווייני התקשורת הראשונים עם הנעה חשמלית בלבד שוגרו ב-2015 | ABS-3A, מרץ 2015 | [ויקיפדיה](https://en.wikipedia.org/wiki/ABS-3A) | תואם |
+| נושא 6 | לווייני התקשורת הראשונים עם הנעה חשמלית בלבד שוגרו ב-2015 | ABS-3A ו-Eutelsat 115 West B, ‏2.3.2015 | [eoPortal](https://www.eoportal.org/other-space-activities/all-electric) | תואם |
 | נושא 6 | במאיצי המעבורת היה חלל בצורת כוכב בעל 11 קודקודים | כוכב בעל 11 קודקודים בחלק הקדמי | [NASA](https://www.nasa.gov/sites/default/files/files/5.pdf) | תואם |
 | נושא 6 | הגשושית Dawn: כ-750 ק"ג בלי הדלק | 747 ק"ג | [NASA](https://science.nasa.gov/mission/dawn/technology/spacecraft/) | תואם |
-| נושא 6 | נחתת הירח של אפולו: כ-7,000 ק"ג בלי הדלק של הנחיתה | 15,200 ק"ג, מהם 8,200 דלק | [ויקיפדיה](https://en.wikipedia.org/wiki/Apollo_Lunar_Module) | תואם |
-| נושא 6 | את המנוע של נחתת אפולו אפשר היה להחליש בהדרגה | עד 10% מהדחף | [ויקיפדיה](https://en.wikipedia.org/wiki/Descent_propulsion_system) | תואם |
+| נושא 6 | נחתת הירח של אפולו: כ-7,000 ק"ג בלי הדלק של הנחיתה | 15,103 ק"ג, מהם 8,248 ק"ג דלק של הנחיתה | [NASA NSSDCA](https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1969-059C) | תואם |
+| נושא 6 | את המנוע של נחתת אפולו אפשר היה להחליש בהדרגה | יחס החלשה של 10 ל-1 | [NASA, דוח על מנוע הנחיתה](https://ntrs.nasa.gov/api/citations/19730011150/downloads/19730011150.pdf) | תואם |
 
 ## מה לא נכנס, ולמה
 
