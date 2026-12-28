@@ -100,8 +100,10 @@
       var w = cv.w, h = cv.h, nar = w < 480;
       /* a low place: the two waves at the left, what is left of them after the compression at the right */
       if (cv.low || h < 300) return { x0: 14, x1: w * 0.47, y1: 48, y2: 130, amp: 26, b: { x0: w * 0.47 + 34, x1: w - 14, y0: 26, y1: h - 52, xmin: CH_X0, xmax: CH_X1, ymin: 0, ymax: 1.08 }, nar: false, low: true };
-      return { x0: nar ? 14 : 30, x1: w - (nar ? 14 : 30), y1: nar ? 50 : h * 0.11, y2: nar ? 132 : h * 0.31, amp: nar ? 18 : 22,
-        b: { x0: nar ? 14 : 30, x1: w - (nar ? 14 : 30), y0: nar ? 232 : h * 0.5, y1: h - 76, xmin: CH_X0, xmax: CH_X1, ymin: 0, ymax: 1.08 }, nar: nar };
+      /* a wide place that is not high: the three parts stand closer, so that the name of the time axis and the title of the last part keep a line each */
+      var near = !nar && h < 440;
+      return { x0: nar ? 14 : 30, x1: w - (nar ? 14 : 30), y1: nar ? 50 : near ? 42 : h * 0.11, y2: nar ? 132 : near ? 106 : h * 0.31, amp: nar || near ? 18 : 22,
+        b: { x0: nar ? 14 : 30, x1: w - (nar ? 14 : 30), y0: nar ? 232 : near ? 190 : h * 0.5, y1: h - (near ? 54 : 76), xmin: CH_X0, xmax: CH_X1, ymin: 0, ymax: 1.08 }, nar: nar };
     }
     function xt(L, us) { return L.x0 + (L.x1 - L.x0) * us / CH_TAX; }
     function chi(x) {                                   // matched filter output for one point target at range offset x (m)

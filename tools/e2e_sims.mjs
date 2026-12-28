@@ -2,8 +2,9 @@
    and a map also as a globe.
      node tools/e2e_sims.mjs                          every chapter      after: bash tools/build_web.sh
      node tools/e2e_sims.mjs spaceeng/04 apollo/02    only these chapters
-     … --size 400x300                                 another size of the picture, instead of the ten below. After a change in a drawing also
+     … --size 400x300                                 another size of the picture, instead of the eleven below. After a change in a drawing also
                                                       390x346 (behind the words of a common phone) and 538x552 (behind them in a small window of a computer)
+     … --size 750x319+                                with a plus: opened there, on a phone that lies on its side
      … --shots <dir>                                  a picture of every drawing that fails (with --all, of every drawing)
      … --part 1/2                                     half of the work, and 2/2 the other half: two machines at the same time (site-check.sh: four)
      … --only t1-find,t2-map                          only these drawings of the chapters: a few seconds, after a change in one of them
@@ -16,7 +17,7 @@
    the words of a tablet that stands (738×330), behind them on one that lies on its side (573×670), in an article (680×392; in a low window it is
    lower, and there the place is as above the words of the tablet), and beside the text of a study page, on paper and with its caption under it, in an
    ordinary window (400×544) and in a low one (400×411); and opened on the whole screen of a phone (390×598: it was built in the low place above
-   the words) and of a computer (1342×714):
+   the words), of one that lies on its side (750×319+: it was built beside them) and of a computer (1342×714):
      1. the drawing comes, and nothing fails in it
      2. no word of it is cut at the edge of its picture. engine/campus.js gives a low picture the height its last line needs (room()),
         and the page of the stage moves in what stands at the very edge (tools/build_hub_apollo.py), so a drawing that fails here
@@ -42,7 +43,8 @@
         and the sandbox of a mission (data-ctl="*") shows the button that opens it, or all its controls
     12. the line of a slider, which the engine draws by itself (engine/campus.css), is full up to its knob
     13. opened on the whole screen of a computer a drawing fills the height or the width of its place, and all its controls and its words
-        stand in the column beside it, whole, and under the way back to the reading (.les-shut in maslul/lesson.css)
+        stand in the column beside it, whole, and under the way back to the reading (.les-shut in maslul/lesson.css). On a phone that lies on its side
+        too, but there the column is longer than the screen and rolls: what has rolled up is neither seen nor pressed under the way back
     14. the photographs, maps and views in a drawing, and a dark field, have the round corners of the photographs of the page, wherever it stands: beside a
         text, on the whole screen, on a phone. Only at a side of the screen a corner is square. A frame around them goes round the corners with them, and on a
         page that is read none of them melts into the page. And on a phone a sheet goes to the sides of the screen or ends well before them (CLOSE in
@@ -95,7 +97,7 @@ const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)), 'dist');
 const args = process.argv.slice(2), take = (name, n) => { const i = args.indexOf(name); return i < 0 ? '' : args.splice(i, n)[n - 1]; };
 const SHOTS = take('--shots', 2), SIZE = take('--size', 2), ALL = !!take('--all', 1), ROOMS = !!take('--rooms', 1), CARDS = !!take('--cards', 1), ONLY = take('--only', 2);
 const [PART, PARTS] = (take('--part', 2) || '1/1').split('/').map(Number);
-const SIZES = (SIZE ? [SIZE] : ['390x224', '359x298', '360x262', '738x330', '680x392', '573x670', '400x544', '400x411', '390x598', '1342x714']).map((s) => s.split('x').map(Number));
+const SIZES = (SIZE ? [SIZE] : ['390x224', '359x298', '360x262', '738x330', '680x392', '573x670', '400x544', '400x411', '390x598', '750x319+', '1342x714']).map((s) => [...s.split('x').map((n) => parseInt(n, 10)), s.endsWith('+')]);
 if (SHOTS) await mkdir(SHOTS, { recursive: true });
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -332,25 +334,25 @@ if (ROOMS) {
   const q = chapters.slice(); await Promise.all([0, 1, 2].map(async () => { while (q.length) await measure(q.shift()); }));
   await browsers[0].close(); server.close(); console.log(Math.round((Date.now() - started) / 1000) + ' seconds. Now: bash tools/build_web.sh'); process.exit(0);
 }
-async function look(browser, ch, [W, H]) {
-  const open = W >= 900, up = W < 520 && H > 1.45 * W, study = !up && H > W && H >= 400 && W <= 520, phone = W < 600 && !study, low = W >= 300 && W < 560 && H - (H >= 400 ? 140 : W < 375 && H >= 260 ? 72 : 50) < 0.68 * W;      /* low: the places of lies() in engine/campus.js that are narrower than a drawing's sheet: opened, it has another form there. up: opened on a phone, higher than any place beside a text */
-  const from = up ? [W, 224] : W === 390 ? [844, 390] : [W, H];      /* a phone that is turned: its drawings were built for a wide place, and the low one came later */
+async function look(browser, ch, [W, H, side]) {
+  const open = W >= 900, up = W < 520 && H > 1.45 * W, study = !up && H > W && H >= 400 && W <= 520, phone = W < 600 && !study || side, low = W >= 300 && W < 560 && H - (H >= 400 ? 140 : W < 375 && H >= 260 ? 72 : 50) < 0.68 * W;      /* low: the places of lies() in engine/campus.js that are narrower than a drawing's sheet: opened, it has another form there. up: opened on a phone, higher than any place beside a text. side: opened on one that lies on its side */
+  const from = up ? [W, 224] : side ? [330, 300] : W === 390 ? [844, 390] : [W, H];      /* a phone that is turned: its drawings were built for a wide place, and the low one came later */
   const errors = [], ctx = await browser.newContext({ viewport: { width: from[0], height: from[1] }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce', locale: 'he-IL' }), page = await ctx.newPage(), name = ch.name + ch.piece + ', ' + W + '×' + H;
-  const say = (m) => page.evaluate((m) => document.querySelector('iframe').contentWindow.postMessage(m, '*'), { campusStage: 1, ms: 0, ...(study ? { day: true, cap: true, free: true } : open || up ? { full: true, cap: true } : {}), ...m });
+  const say = (m) => page.evaluate((m) => document.querySelector('iframe').contentWindow.postMessage(m, '*'), { campusStage: 1, ms: 0, ...(study ? { day: true, cap: true, free: true } : open || up || side ? { full: true, cap: true } : {}), ...m });
   try {
     await ctx.addInitScript(waits); await ctx.addInitScript(ear); await ctx.addInitScript(follow); await ctx.addInitScript(crowd); await ctx.addInitScript(blinds); await ctx.addInitScript(bodies); await ctx.addInitScript(maps); if (low) await ctx.addInitScript(holds); page.on('pageerror', (e) => errors.push(String(e).slice(0, 160))); page.on('console', (m) => { if (m.type() === 'error' && /simulation/.test(m.text())) errors.push(m.text().slice(0, 160)); });
     await page.goto(BASE + '/none'); await page.setContent(`<meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#02040B"><iframe style="display:block;border:0;width:${from[0]}px;height:${from[1]}px;color-scheme:dark" src="${BASE + ch.page}"></iframe>`);
     const stage = await (await page.waitForSelector('iframe')).contentFrame(); await stage.waitForSelector('html.stage'); await page.waitForTimeout(250);
     if (from[0] !== W || up) { await say({ ready: ch.ids, full: open }); await page.waitForTimeout(250); await page.setViewportSize({ width: W, height: H }); await page.evaluate(([w, h]) => { const f = document.querySelector('iframe'); f.style.width = w + 'px'; f.style.height = h + 'px'; }, [W, H]); await page.waitForTimeout(250); }
     let led = false; const solid = [], met = new Set();      /* led: the words ask now for a control. solid: the drawings of check 15 */
-    const now = (hand) => stage.evaluate(async ([study, led, open, hand, TURN, up]) => {
+    const now = (hand) => stage.evaluate(async ([study, led, open, hand, TURN, up, side]) => {
       /* the controls take their room and the drawing takes what is left of it with the next frame, and a slow machine is late with its frames */
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r))));
       const f = document.querySelector('figure.sim.on') || document.body, c = f.querySelector('.sim-stage canvas'), g = c && c.getContext('2d'), k = f.querySelector('.dk-words>.dk-cap'), n = f.querySelector('.dk-words>.sim-readout');
       const seen = (e) => !!e && getComputedStyle(e).visibility === 'visible' && e.offsetHeight > 0; hearAll(f);
       return { id: f.dataset.sim, drawn: !!f.querySelector('.sim-stage canvas, .sim-stage svg'), late: late(), cut: Object.entries(c && c.cutWords || {}).map(([s, n]) => `"${s}" ${n}`).join(', '), over: crowded(c),
         w: c ? c.clientWidth : 0, z: g ? c.width / c.clientWidth / g.getTransform().a : 1,      /* z: how much smaller than its own size it is drawn */
-        strip: Campus.flat() && !!f._api && (!!f._api.rec.wide || innerWidth <= TURN[0]),      /* it has the form of a low place from the start, on a sheet of that width (full in fit() of engine/campus.js) */
+        strip: (side || Campus.flat()) && !!f._api && (!!f._api.rec.wide || innerWidth <= TURN[0]),      /* it has the form of a low place, or of a place beside its controls, from the start, on a sheet of that width (full in fit() of engine/campus.js) */
         sign: [...f.querySelectorAll('.ctl-val bdi')].filter((b) => b.nextSibling && /^[°%]/.test(b.nextSibling.data)).map((b) => b.textContent).concat(Object.keys(c && c.turned || {})).join(', '), odd: Object.keys(c && c.odd || {}).join(', '),
         cap: !k ? 'it has none' : !seen(k) ? 'it is not seen' : k.getBoundingClientRect().bottom > innerHeight + 1 ? 'it is cut' : '', told: seen(n) && !!n.textContent.trim(), stands: stands(f, c, g), away: away(f), ask: asked(f), line: line(f), tight: tight(f), beside: beside(f, c), bar: bar(f, c, g), sits: sits(f), way: hand && c && f._api ? walk() : [] };
       /* a hand on what stands beside the text: a slider goes its way in steps, of a line of buttons one is pressed after the other, and time passes. Opened, every control is there. What is wrong on the way, and where */
@@ -365,17 +367,18 @@ async function look(browser, ch, [W, H]) {
           return '';
         };
         const time = (n) => { for (let t = 3; t <= n && rec.loops.length; t += 3) see(t === n, () => { for (let k = 0; k < 3; k++) { f._time = (f._time || 0) + 0.1; rec.loops.forEach((q) => q(0.1, f._time)); } }); };
-        const all = [...(open || up ? f.querySelector('.sim-controls') : f.querySelector('.dk-line') || f).querySelectorAll('input[type=range], .sim-btn')].filter((x) => x.offsetWidth), to = (e, v) => { e.value = v; e.dispatchEvent(new Event('input')); };
+        const all = [...(open || up || side ? f.querySelector('.sim-controls') : f.querySelector('.dk-line') || f).querySelectorAll('input[type=range], .sim-btn')].filter((x) => x.offsetWidth), to = (e, v) => { e.value = v; e.dispatchEvent(new Event('input')); };
         for (const e of all) { if (e.type !== 'range') { see(true, () => { e.click(); news(f, f.querySelector('.dk-line>.dk-row')); }); time(6); continue; } const was = e.value; for (let i = 0; i <= 12; i++) { see(i % 4 === 0, () => to(e, +e.min + (e.max - e.min) * i / 12)); if (i === 6) time(12); } see(true, () => to(e, was)); }
         window.blind = false; c.kept = null;
         return Object.values(out);
       }
-      /* opened on a computer: the drawing at the left, and at the right the column with everything else */
+      /* opened on a computer, and on a phone that lies on its side: the drawing at the left, and at the right the column with everything else. On the phone what is under the first controls rolls, and once a hand has moved something (said) the numbers stand in the place of the caption */
       function beside(f, c) {
-        if (!open || !c) return '';
+        if (!open && !side || !c) return '';
         const k = f.querySelector('.sim-controls'), q = k.getBoundingClientRect(), p = c.getBoundingClientRect(), top = Math.min(...[...k.querySelectorAll('.ctl, .sim-btn, .dk-cap')].filter((x) => x.offsetWidth).map((x) => x.getBoundingClientRect().top));
+        const cap = side && k.querySelector('.dk-words>.dk-cap'), says = cap && cap.parentNode.querySelector('.sim-readout'), was = f.classList.contains('said'); f.classList.add('said'); const both = !!says && !!says.textContent.trim() && cap.offsetHeight > 0; f.classList.toggle('said', was);
         return p.right > q.left ? 'its controls do not stand beside it' : p.width < 0.9 * q.left && p.height < 0.9 * innerHeight ? `it is only ${Math.round(p.width)}×${Math.round(p.height)}`
-          : k.scrollHeight > k.clientHeight + 1 ? `its column is ${k.scrollHeight - k.clientHeight} px too long` : top < 50 ? 'a control stands under the way back' : '';
+          : open && k.scrollHeight > k.clientHeight + 1 ? `its column is ${k.scrollHeight - k.clientHeight} px too long` : top < 50 ? 'a control stands under the way back' : both ? 'after a hand its caption still stands before the numbers' : '';
       }
       /* the controls: what stands on another one or leaves the place. A name counts where its letters are, and a round button, which is larger for a finger, where it is seen; of a line that rolls (away) only the part in sight */
       function tight(f) {
@@ -407,10 +410,10 @@ async function look(browser, ch, [W, H]) {
       /* of a choice longer than the line, which rolls, one button is in sight: the one that is pressed (away) */
       function asked(f) {
         const name = f.dataset.ctl; if (!name) return '';
-        if (name === '*') {      /* a sandbox: one button that opens it with all its controls, or, where there is room, all of them; opened on a phone, one slider at a time and the names of all of them above it */
+        if (name === '*') {      /* a sandbox: one button that opens it with all its controls, or, where there is room, all of them; opened on a phone, one slider at a time and the names of all of them above it; and on one that lies on its side a column that rolls and begins with the first of them */
           const all = f.querySelector('.dk-all'), L = all && all.offsetWidth ? [all] : [...f.querySelectorAll('.ctl, .dk-row .sim-btn')], seen = (x) => { const q = x.getBoundingClientRect(); return q.width && q.bottom < innerHeight + 1; };
           const names = [...f.querySelectorAll('.dk-name')].filter(seen).map((x) => x.textContent);
-          return L.length && L.every((x) => seen(x) || names.includes((x.querySelector('.ctl-name') || x).textContent)) ? '' : 'neither its controls nor the button that opens them';
+          return L.length && (side ? L.slice(0, 1) : L).every((x) => seen(x) || names.includes((x.querySelector('.ctl-name') || x).textContent)) ? '' : 'neither its controls nor the button that opens them';
         }
         const b = [...f.querySelectorAll('.ctl, .ctl-choice, .sim-btn')].find((x) => (x.matches('.sim-btn') ? x : x.querySelector('.ctl-name') || x).textContent === name); if (!b) return 'no control is called ' + name;
         const z = (b.closest('.dk-row') || b).getBoundingClientRect();
@@ -434,7 +437,7 @@ async function look(browser, ch, [W, H]) {
       }
       function news(f, r) { const on = r ? [...r.querySelectorAll('.ctl-choice>[aria-pressed="true"]')] : [], fresh = on.filter((b) => f._on && !f._on.includes(b)); f._on = on; if (fresh.length) f._last = fresh; return on; }
       function paper(f) { if (!f._paper) { const p = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); p.fillStyle = f._api.colors.bg; p.fillRect(0, 0, 1, 1); f._paper = new Uint32Array(p.getImageData(0, 0, 1, 1).data.buffer)[0]; } return f._paper; }
-    }, [study, led, open, hand, TURN, up]);
+    }, [study, led, open, hand, TURN, up, side]);
     const ways = [], missing = [], cut = [], over = [], moves = [], signs = [], odd = [], caps = [], feet = [], gone = [], asks = [], lines = [], sides = [], tights = [], bars = [];
     const note = (at, what) => {
       if (at.cut) cut.push(what + ': ' + at.cut); if (at.over) over.push(what + ': ' + at.over); if (at.sign) signs.push(what + ': ' + at.sign); if (at.odd) odd.push(what + ': ' + at.odd);
@@ -474,7 +477,18 @@ async function look(browser, ch, [W, H]) {
     check(name + ': the control that the text asks for is in sight', !asks.length, asks.join(' | '));
     check(name + ': the controls stand clear of one another', !tights.length, '\n        ' + tights.join('\n        '));
     check(name + ': the 2D/3D switch of a map stands wholly on it or wholly beside it, covers no word and stays under the hand', !bars.length, '\n        ' + bars.join('\n        '));
-    if (open) check(name + ': on the whole screen it is large, and all the rest stands beside it', !sides.length, '\n        ' + sides.join('\n        '));
+    if (open || side) check(name + ': on the whole screen it is large, and all the rest stands beside it', !sides.length, '\n        ' + sides.join('\n        '));
+    if (side) for (const id of ch.ids) {
+      await say({ show: id, state: null, fresh: true }); await page.waitForTimeout(60);
+      const left = await stage.evaluate(async () => {
+        const k = document.querySelector('figure.sim.on .sim-controls'), hit = new Set(); if (k.scrollHeight - k.clientHeight < 40) return null;
+        k.scrollTop = 40; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r))));
+        const q = k.getBoundingClientRect(), css = getComputedStyle(k); for (let x = q.left + 4; x < q.right; x += 12) { const e = document.elementFromPoint(x, 30); if (k.contains(e)) hit.add(e.className || e.tagName); }
+        return (/\(rgba\(0, 0, 0, 0\) 42px/.test(css.maskImage || css.webkitMaskImage) ? '' : 'they are seen there ') + [...hit].join(' ');
+      });
+      if (left === null) continue;
+      check(name + ': controls that have rolled up are neither seen nor pressed under the way back', !left, id + ': ' + left); break;
+    }
     if (study) {
       check(name + ': the caption is under the drawing', !caps.length, caps.join(' | '));
       check(name + ': a drawing stands on its controls, whole', !feet.length, feet.join(' | ') + (feet.length ? `\n        a drawing was changed? node tools/e2e_sims.mjs --rooms ${ch.name}, and build again` : ''));
@@ -920,7 +934,9 @@ async function falls() {
   await ctx.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext, all = window.painters = []; HTMLCanvasElement.prototype.getContext = function (kind, o) { const g = get.call(this, kind, o); if (kind === 'webgl' && g && !all.includes(g)) all.push(g); return g; }; });
   try {
     await page.goto(BASE + ch.page); await page.waitForSelector('html.stage'); await page.evaluate((show) => window.postMessage({ campusStage: 1, show, state: null, fresh: true }, '*'), id);
-    await page.waitForSelector('figure.sim.on canvas'); await page.waitForFunction(() => !window.late()); await page.waitForLoadState('networkidle'); await page.waitForTimeout(200);
+    await page.waitForSelector('figure.sim.on canvas'); await page.waitForFunction(() => !window.late()); await page.waitForLoadState('networkidle');
+    /* the photographs of the Earth, the painter's and the engine's: on a busy computer they are opened after the network is quiet, and then every drawing is painted once more, also between the fall and the look */
+    await page.waitForFunction(() => window.Sat3.ready && Campus.earth(document.createElement('canvas').getContext('2d'), 100, 100, 96)); await page.waitForTimeout(200);
     const got = await page.evaluate(async () => {
       const f = document.querySelector('figure.sim.on'), c = f.querySelector('.sim-stage canvas'), now = Date.now, x = document.createElement('canvas'), p = x.getContext('2d', { willReadFrequently: true }); x.width = x.height = 100;
       const rest = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r)))), see = () => { p.clearRect(0, 0, 100, 100); p.drawImage(c, 0, 0, 100, 100); return p.getImageData(0, 0, 100, 100).data; };

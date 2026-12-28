@@ -139,8 +139,9 @@
       var st = sq(x2, y2, S2, TRACKED, n1, null, C.you, 2);
       K.line(ctx, x0 + s1, y0 + S - s1, x2 + (nar ? S2 : 0), y2, C.b + '88', 1, [3, 3]); K.line(ctx, x0 + (nar ? 0 : s1), y0 + S, x2, y2 + (nar ? 0 : S2), C.b + '88', 1, [3, 3]);
       K.text(ctx, 'הגדלה של הפינה', x2 + S2 / 2, y2 - 10, C.b, K.SMALL, 'center', true);
-      var tx = x2 + S2 + 12, ty = y2 + 10;
-      K.legend(ctx, [[C.b, 'גדולים מסנטימטר: ' + X.big(n1)], [C.c, 'גדולים מ-10 ס"מ: ' + X.big(n10)], [C.you, 'במעקב: ' + X.big(TRACKED)]], nar ? w - 8 : Math.min(w - 8, tx + 210), ty, C);
+      /* the list of colours stands beside the enlarged corner, and where that leaves it too little room, over it, at the top */
+      var tx = x2 + S2 + 12, over = !nar && !cv.low && w - tx < 170;
+      K.legend(ctx, [[C.b, 'גדולים מסנטימטר: ' + X.big(n1)], [C.c, 'גדולים מ-10 ס"מ: ' + X.big(n10)], [C.you, 'במעקב: ' + X.big(TRACKED)]], nar || over ? w - 8 : Math.min(w - 8, tx + 210), over ? y0 + 10 : y2 + 10, C);
       /* the learner's threshold: an outline that shrinks as the size grows */
       if (d < 10) sq(x0, y0, S, N, all, null, C.text, 2.5, [6, 4]); else sq(x2, y2, S2, N, n1, null, C.text, 2.5, [6, 4]);
       hand.paint(ctx);

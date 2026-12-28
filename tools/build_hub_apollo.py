@@ -1361,9 +1361,12 @@ html.stage:not(.full) .dk-line>.dk-row.long,html.full .dk-names.long{
 /* while the drawing grows to its large place, or goes back to its small one (grow() in maslul/lesson.js), what stands beside it waits, and comes when it is there */
 html.grows .sim-controls{animation:comes .24s cubic-bezier(.23,1,.32,1) .2s backwards}
 @keyframes comes{from{opacity:0}}
-/* controls that are more than their room roll, and the last line fades to say so */
-html.full .sim-controls{grid-auto-rows:max-content;align-content:start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
-  -webkit-mask-image:linear-gradient(#000 calc(100% - 18px),transparent);mask-image:linear-gradient(#000 calc(100% - 18px),transparent)}
+/* controls that are more than their room roll, and the last line fades to say so. What has rolled up fades too (--cu, from lines() in engine/campus.js), and before the way
+   back where that stands over them (--head) */
+html.full .sim-controls{grid-auto-rows:max-content;align-content:start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;--head:0px;
+  -webkit-mask-image:linear-gradient(rgba(0,0,0,calc(1 - var(--cu,0))) var(--head),#000 calc(var(--head) + 10px),#000 calc(100% - 18px),transparent);
+  mask-image:linear-gradient(rgba(0,0,0,calc(1 - var(--cu,0))) var(--head),#000 calc(var(--head) + 10px),#000 calc(100% - 18px),transparent);
+  clip-path:inset(calc(var(--cu,0)*var(--head)) 0 0);scroll-padding-block:calc(var(--head) + 10px) 20px}      /* what is not seen there is not pressed either, and what the keyboard comes to is not under it */
 /* on the whole screen both are there in full, the caption first: under it room for four lines is kept, so a slider does not move
    away from the finger when the simulation says one line more */
 html.full .dk-bar{align-items:flex-start}
@@ -1372,30 +1375,13 @@ html.full .plays .dk-line{display:flex}
 html.full .dk-words>.dk-cap{display:block;margin-bottom:.5em}
 html.full .dk-words>.sim-readout{display:block;min-height:6em;visibility:visible}
 @media(min-width:481px){html.full .sim-controls{padding:10px 20px 18px}}
-/* on the whole screen of a phone on its side the controls stand beside the drawing, which takes the whole height */
-@media(min-width:481px) and (max-height:460px){
-  html.full figure.sim{flex-direction:row-reverse;align-items:stretch}
-  html.full .sim-controls{width:clamp(300px,44%,370px);box-sizing:border-box;padding-block:14px 18px}
-  html.full .dk-slide{display:grid;grid-template-columns:minmax(0,1fr)}
-  html.full .dk-line{flex-wrap:wrap}
-  html.full .dk-line>:is(.dk-slide,.dk-row){flex:1 1 100%}
-  html.full .dk-play{order:-1;width:auto;min-height:40px;height:auto;grid-auto-flow:column;gap:8px;padding:6px 14px 6px 18px;border-radius:99px;background:var(--panel-3);box-shadow:inset 0 0 0 1px var(--hair);color:var(--text);font-size:15px}
-  html.full .dk-play svg{width:18px;height:18px}
-  html.full .dk-play span{display:inline}
-  html.full .ctl{flex-wrap:nowrap;min-width:0}
-  html.full .ctl-name{flex:0 1 auto;font-size:14px;line-height:1.25}
-  html.full .ctl input[type=range]{min-width:80px}
-  html.full .dk-words>.sim-readout{min-height:0}
-}
-/* and of a computer: the drawing takes the whole height, and in a column beside it stand, one under the other, the way back to the reading
-   (.les-shut in maslul/lesson.css, on the line of the small button), the controls and the words. A phone on its side can be as wide, but it is
-   touched and low. The same question stands in lesson.css, with a higher window: under the frame there may be a line of what is asked for */
-@media(min-width:900px) and (min-aspect-ratio:3/2) and (hover:hover),(min-width:900px) and (min-aspect-ratio:3/2) and (min-height:600px){
-  html.full figure.sim{--col:clamp(330px,28vw,420px);flex-direction:row-reverse;align-items:stretch}
-  html.full .sim-stage{margin:20px 4px 20px 20px}
-  html.full .sim-stage canvas{border-radius:14px}
-  html.full .sim-controls{width:var(--col);box-sizing:border-box;align-content:safe center;gap:14px;padding:58px 28px 20px 24px}
-  html.full .dk-slide{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(4px,1.6vh,18px) 26px}
+/* on the whole screen of a phone that lies on its side, and of a computer, the drawing takes the whole height, and in a column beside it stand, one under the
+   other, the way back to the reading (.les-shut in maslul/lesson.css, on the line of the small button), the controls and the words. Both questions stand in
+   lesson.css too, that of a computer with a higher window: under the frame there may be a line of what is asked for */
+@media(min-width:481px) and (max-height:460px),(min-width:900px) and (min-aspect-ratio:3/2) and (hover:hover),(min-width:900px) and (min-aspect-ratio:3/2) and (min-height:600px){
+  html.full figure.sim{--col:clamp(270px,38vw,340px);flex-direction:row-reverse;align-items:stretch}
+  html.full .sim-controls{position:relative;--head:42px;width:var(--col);box-sizing:border-box;gap:6px;padding:50px 20px 16px}
+  html.full .dk-slide{display:grid;grid-template-columns:minmax(0,1fr);gap:0 26px}
   html.full .dk-line{flex-wrap:wrap}
   html.full .dk-line>:is(.dk-slide,.dk-row){flex:1 1 100%}
   html.full .dk-play{order:-1;width:auto;min-height:40px;height:auto;grid-auto-flow:column;gap:8px;padding:6px 14px 6px 18px;border-radius:99px;background:var(--panel-3);box-shadow:inset 0 0 0 1px var(--hair);color:var(--text);font-size:15px}
@@ -1405,11 +1391,28 @@ html.full .dk-words>.sim-readout{display:block;min-height:6em;visibility:visible
   html.full .ctl-name{max-width:none;padding-top:4px;font-size:inherit}
   html.full .ctl-val{grid-area:1/2;min-width:0;text-align:left}
   html.full .ctl input[type=range]{grid-area:2/1/auto/span 2;width:100%}
+  html.full .dk-words>.sim-readout{min-height:0}
+  html.full .dk-i{position:absolute;top:6px;right:calc(var(--col) - 58px);margin:0}
+  html.full .dk-note{inset:0 0 auto auto;max-width:460px}      /* under the hand that asked for it, at the corner beside the button */
+}
+/* on the phone the column is longer than the screen: the lines of the sliders, which are high for a finger, stand closer, and once a hand has moved something the numbers
+   take the place of the caption, as beside a text that is read */
+@media(min-width:481px) and (max-height:460px) and (pointer:coarse){
+  html.full .ctl input[type=range]{margin:-6px 0}
+  html.full .said .dk-words>.dk-cap:has(+.sim-readout:not(:empty)){display:none}
+  html.full .said .dk-note .dk-cap{display:block;color:var(--text);margin-bottom:.6em}
+  html.full .dk-note{inset:8px 8px auto;max-width:none}      /* the drawing is hardly wider than the note there: a strip of it at one side would look like a fault */
+}
+/* a computer has the room for a wider column and for air, also around the drawing */
+@media(min-width:900px) and (min-aspect-ratio:3/2) and (hover:hover),(min-width:900px) and (min-aspect-ratio:3/2) and (min-height:600px){
+  html.full figure.sim{--col:clamp(330px,28vw,420px)}
+  html.full .sim-stage{margin:20px 4px 20px 20px}
+  html.full .sim-stage canvas{border-radius:14px}
+  html.full .sim-controls{align-content:safe center;gap:14px;padding:58px 28px 20px 24px}
+  html.full .dk-slide{gap:clamp(4px,1.6vh,18px) 26px}
   html.full .dk-bar{margin-top:6px;padding-top:16px;border-top:1px solid var(--hair)}
   html.full .dk-cap{font-size:15.5px}
   html.full .dk-words>.sim-readout{min-height:7.5em}
-  html.full .dk-i{position:absolute;top:6px;right:calc(var(--col) - 58px);margin:0}
-  html.full .dk-note{inset:0 0 auto auto;max-width:460px}      /* under the hand that asked for it, at the corner beside the button */
   @media(min-height:600px){html.full .ctl-choice,html.full .ctl-choice>.ctl-name{flex:0 0 100%;margin:0}}      /* each on lines of its own, and its name over it, as over a slider */
   /* more than six sliders (dk-wait) stand two in a line, in a wider column. In a low window so do five or more, and there is less air */
   html.full figure.dk-wait{--col:clamp(440px,38vw,540px)}
