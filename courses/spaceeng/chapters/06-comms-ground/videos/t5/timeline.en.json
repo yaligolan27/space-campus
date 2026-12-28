@@ -83,16 +83,16 @@
   {
    "id": "a4",
    "t": 104.12,
-   "d": 14.495,
+   "d": 16.145,
    "off": 0,
-   "file": "a4-en-ef8478-0688abe7-7.wav",
+   "file": "a4-en-ef8478-f40e4130-7.wav",
    "cues": {
-    "svalbard": 106.985,
-    "hundred": 109.897,
-    "down": 117.376
+    "svalbard": 107.202,
+    "hundred": 110.283,
+    "down": 118.926
    },
-   "say": "And this is really done. On the islands of Svalbard, north of Norway, about a hundred dishes stand on one frozen mountain. Satellites from all over the world send their pictures down to them.",
-   "cap": "וככה באמת עושים. באיי סבאלברד, מצפון לנורווגיה, עומדות בערך מאה צלחות על הר קפוא אחד. לוויינים מכל העולם מורידים אליהן את התמונות שלהם."
+   "say": "And this is really done. On the islands of Svalbard, north of Norway, more than a hundred and sixty antennas stand on one frozen mountain. Satellites from all over the world send their pictures down to them.",
+   "cap": "וככה באמת עושים. באיי סבאלברד, מצפון לנורווגיה, עומדות יותר מ-160 אנטנות על הר קפוא אחד. לוויינים מכל העולם מורידים אליהן את התמונות שלהם."
   },
   {
    "id": "b1",
@@ -442,28 +442,28 @@
   ],
   [
    104.04,
-   106.359,
+   106.643,
    [
     "וככה באמת עושים."
    ]
   ],
   [
-   106.359,
-   108.974,
+   106.643,
+   109.48,
    [
     "באיי סבאלברד, מצפון לנורווגיה,"
    ]
   ],
   [
-   108.974,
-   113.627,
+   109.48,
+   114.925,
    [
-    "עומדות בערך מאה צלחות על הר קפוא אחד."
+    "עומדות יותר מ-160 אנטנות על הר קפוא אחד."
    ]
   ],
   [
-   113.627,
-   118.965,
+   114.925,
+   120.615,
    [
     "לוויינים מכל העולם מורידים אליהן את התמונות שלהם."
    ]

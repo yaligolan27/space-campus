@@ -175,22 +175,22 @@
   {
    "id": "c3",
    "t": 240.2,
-   "d": 29.555,
+   "d": 28.7,
    "off": 0,
-   "file": "c3-en-ef8478-80065359-7.wav",
+   "file": "c3-en-ef8478-553cb3c2-7.wav",
    "cues": {
-    "thing": 242.22,
-    "day": 248.84,
-    "km": 251.92,
-    "watts": 255.53,
-    "thousand": 257.766,
-    "drown": 260.72,
-    "sixty": 263.565,
-    "out": 267.97,
-    "hear": 269.21
+    "thing": 242.34,
+    "day": 249.07,
+    "km": 252.2,
+    "watts": 256.15,
+    "thousand": 258.08,
+    "drown": 260.82,
+    "sixty": 263.81,
+    "out": 267.43,
+    "hear": 268.36
    },
-   "say": "Voyager One is the farthest thing people ever sent. In November twenty twenty-six, even light needed a whole day to reach it: almost twenty-six billion kilometres. Its transmitter has twenty-three watts. If it sent five thousand bits a second, every bit would drown in the noise. So it sends a hundred and sixty. That is slow, but every bit stands out, and we hear it.",
-   "cap": "Voyager 1 היא הדבר הרחוק ביותר שבני אדם שלחו. בנובמבר 2026 אפילו האור היה צריך יממה שלמה כדי להגיע אליה: כמעט 26 מיליארד קילומטר. המשדר שלה הוא של 23 ואט. אם הייתה שולחת 5,000 ביטים בשנייה, כל ביט היה נבלע ברעש. לכן היא שולחת 160 ביטים. זה לאט, אבל כל ביט בולט, ואנחנו שומעים אותה."
+   "say": "Voyager One is the farthest thing people ever sent. In November twenty twenty-six, even light needed a whole day to reach it: almost twenty-six billion kilometres. Its transmitter has about twenty-two watts. If it sent five thousand bits a second, every bit would drown in the noise. So it sends a hundred and sixty. That is slow, but every bit stands out, and we hear it.",
+   "cap": "Voyager 1 היא הדבר הרחוק ביותר שבני אדם שלחו. בנובמבר 2026 אפילו האור היה צריך יממה שלמה כדי להגיע אליה: כמעט 26 מיליארד קילומטר. המשדר שלה הוא של בערך 22 ואט. אם הייתה שולחת 5,000 ביטים בשנייה, כל ביט היה נבלע ברעש. לכן היא שולחת 160 ביטים. זה לאט, אבל כל ביט בולט, ואנחנו שומעים אותה."
   },
   {
    "id": "d1",
@@ -673,63 +673,63 @@
   ],
   [
    240.12,
-   244.138,
+   244.292,
    [
     "Voyager 1 היא הדבר הרחוק ביותר שבני אדם שלחו."
    ]
   ],
   [
-   244.138,
-   248.26,
+   244.292,
+   248.482,
    [
     "בנובמבר 2026 אפילו האור היה צריך"
    ]
   ],
   [
-   248.26,
-   250.591,
+   248.482,
+   250.851,
    [
     "יממה שלמה כדי להגיע אליה:"
    ]
   ],
   [
-   250.591,
-   253.085,
+   250.851,
+   253.282,
    [
     "כמעט 26 מיליארד קילומטר."
    ]
   ],
   [
-   253.085,
-   255.966,
+   253.282,
+   256.515,
    [
-    "המשדר שלה הוא של 23 ואט."
+    "המשדר שלה הוא של בערך 22 ואט."
    ]
   ],
   [
-   255.966,
-   259.163,
+   256.515,
+   259.37,
    [
     "אם הייתה שולחת 5,000 ביטים בשנייה,"
    ]
   ],
   [
-   259.163,
-   261.47,
+   259.37,
+   261.612,
    [
     "כל ביט היה נבלע ברעש."
    ]
   ],
   [
-   261.47,
-   264.84,
+   261.612,
+   264.844,
    [
     "לכן היא שולחת 160 ביטים."
    ]
   ],
   [
-   264.84,
-   270.105,
+   264.844,
+   269.25,
    [
     "זה לאט, אבל כל ביט בולט, ואנחנו שומעים אותה."
    ]

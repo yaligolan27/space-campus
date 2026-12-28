@@ -1,7 +1,12 @@
 {
   "lang": "en",
-  "note": "Chapter 6 topic 5 once more, with the right distance (1,900 km): its first part did not end within its 40 minutes",
+  "note": "Chapter 6: two finished films say the corrected numbers (about 22 watts, more than 160 antennas); only the seconds around the new sentence",
   "videos": [
+    "hn06_t3",
     "hn06_t5"
-  ]
+  ],
+  "parts": {
+    "hn06_t3": [240, 280],
+    "hn06_t5": [104, 128]
+  }
 }
