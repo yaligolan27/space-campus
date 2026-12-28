@@ -8,7 +8,7 @@
 <p>רגע, ומה עם GPS? הוא אומר לנו בדיוק של 1.5 מטר <b>איפה</b> הלוויין. הוא לא אומר לאן הוא פונה. לוויין יכול להסתובב כמו סביבון, והמקום שלו ב-GPS לא ישתנה.</p>
 
 <h3 id="t3-s1">כיוון אחד לא מספיק</h3>
-<div class="check guess" data-q="q-t3-p1"></div>
+<div class="check guess" data-q="q-t3-p1" data-pic="sun-bay"></div>
 <figure class="sim" data-sim="t3-one" data-locked-by="q-t3-p1"><figcaption>הלוויין שלנו מסתובב סביב הקו אל השמש. הטבעת הכחולה היא כל הכיוונים שהמצלמה יכולה להביט אליהם בלי שחיישן השמש ירגיש.</figcaption></figure>
 <p class="try">סובבו את הלוויין, ועקבו אחרי הקריאה של חיישן השמש.</p>
 <p>נניח שהלוויין מצא את השמש. עכשיו <a class="sim-set" data-sim="t3-one" data-state='{"a":110,"two":false}'>סובבו אותו סביב הקו אל השמש</a>. המצלמה משלימה מעגל שלם בשמיים, וחיישן השמש לא מרגיש דבר. מבחינתו כל הכיוונים האלה זהים.</p>
@@ -17,7 +17,7 @@
 <div class="check" data-q="q-t3-c1"></div>
 
 <h3 id="t3-s2">למדוד לפי השמש והשדה המגנטי</h3>
-<div class="check guess" data-q="q-t3-p2"></div>
+<div class="check guess" data-q="q-t3-p2" data-pic="sundial"></div>
 <figure class="sim" data-sim="t3-slit" data-ctl="גובה החריץ" data-locked-by="q-t3-p2"><figcaption>חיישן שמש בלי הדופן הקדמית. האור נכנס בחריץ ונופל על שורה של תאים, והמקום שבו הוא נופל מגלה את הזווית. המניפה שמעל החריץ: הכיוונים שהחיישן רואה.</figcaption></figure>
 <p class="try">הגביהו את החריץ. מה קורה לקו האור?</p>
 <p><span class="term" data-term="sun-sensor">חיישן שמש</span> הוא בעצם שעון שמש הפוך. בשעון שמש יודעים איפה השמש מהמקום של הצל. כאן <a class="sim-set" data-sim="t3-slit" data-state='{"a":25,"h":5}'>קו של אור</a> עובר בחריץ ונופל על שורת תאים, והמרחק שלו מהמרכז הוא גובה החריץ כפול הטנגנס של הזווית.</p>
@@ -52,7 +52,7 @@
 <div class="check" data-q="q-t3-c4"></div>
 
 <h3 id="t3-s5">מי מספיק טוב, ומתי</h3>
-<div class="check guess" data-q="q-t3-p5"></div>
+<div class="check guess" data-q="q-t3-p5" data-pic="dark-flyer"></div>
 <figure class="sim" data-sim="t3-ruler" data-ctl="המצב" data-locked-by="q-t3-p5"><figcaption>העיגול הוא האזור שבו מרכז התמונה עלול להיות, אם סומכים על חיישן אחד בלבד. התמונות אמיתיות.</figcaption></figure>
 <p class="try">בחרו "מסתחררים". אילו חיישנים עדיין עובדים?</p>
 <p>עכשיו אפשר לשים את כולם על סרגל אחד. <a class="sim-set" data-sim="t3-ruler" data-state='{"p":"mag","w":"ok"}'>מגנטומטר</a> משאיר אותנו עם עיגול של 12 ק"מ. <a class="sim-set" data-sim="t3-ruler" data-state='{"p":"earth","w":"ok"}'>חיישן ארץ</a>: 3 ק"מ. <a class="sim-set" data-sim="t3-ruler" data-state='{"p":"sun","w":"ok"}'>חיישן שמש</a>: 1.2 ק"מ. אף אחד מהם לא עומד אפילו בדרישת הכיוון שלנו, 611 מטר.</p>

@@ -94,5 +94,77 @@
   "source": "https://images.nasa.gov/details/S32-85-029",
   "id": "S32-85-029",
   "by": "NASA"
+ },
+ "flywheel": {
+  "say": "גלגל תנופה כבד לניסויים, במרכז המחקר גלן של נאס\"א.",
+  "source": "https://images.nasa.gov/details/GRC-2011-C-03898",
+  "id": "GRC-2011-C-03898",
+  "by": "NASA"
+ },
+ "sun-bay": {
+  "say": "השמש מעל תא המטען של המעבורת Endeavour. ינואר 1996.",
+  "source": "https://images.nasa.gov/details/sts072-726-085",
+  "id": "sts072-726-085",
+  "by": "NASA"
+ },
+ "sundial": {
+  "say": "שעון שמש במרכז המחקר איימס של נאס\"א בקליפורניה. נובמבר 2006.",
+  "source": "https://images.nasa.gov/details/ARC-2006-ACD06-0213-055",
+  "id": "ARC-2006-ACD06-0213-055",
+  "by": "NASA/Dominic Hart"
+ },
+ "dark-flyer": {
+  "say": "לוויין הניסויים OAST-Flyer בחושך, ולידו הזרוע של המעבורת Endeavour. ינואר 1996.",
+  "source": "https://images.nasa.gov/details/STS072-726-051",
+  "id": "STS072-726-051",
+  "by": "NASA"
+ },
+ "coast-fields": {
+  "say": "שדות ודיונות לאורך החוף של ארגנטינה, מתחנת החלל. פברואר 2011.",
+  "source": "https://images.nasa.gov/details/iss026e026761",
+  "id": "iss026e026761",
+  "by": "NASA"
+ },
+ "dunes": {
+  "say": "ים של דיונות באלג'יריה, מתחנת החלל. אוגוסט 2006.",
+  "source": "https://images.nasa.gov/details/iss013e65526",
+  "id": "iss013e65526",
+  "by": "NASA"
+ },
+ "shake-table": {
+  "say": "מטוס החלל Dream Chaser על שולחן רעידות, בניסוי שמדמה שיגור. אוהיו, ינואר 2024.",
+  "source": "https://images.nasa.gov/details/GRC-2024-C-00115",
+  "id": "GRC-2024-C-00115",
+  "by": "NASA/Jordan Salkin"
+ },
+ "sun-loops": {
+  "say": "לולאות של חומר לוהט לאורך השדה המגנטי של השמש, מהלוויין SDO. אוקטובר 2014.",
+  "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e000820",
+  "id": "GSFC_20171208_Archive_e000820",
+  "by": "NASA/SDO"
+ },
+ "south-lights": {
+  "say": "זוהר הקוטב הדרומי, ולפניו הדיסקה Wake Shield בקצה הזרוע של המעבורת Discovery. פברואר 1994.",
+  "source": "https://images.nasa.gov/details/sts060-09-024",
+  "id": "sts060-09-024",
+  "by": "NASA"
+ },
+ "cloud-swirls": {
+  "say": "שובל של מערבולות בעננים מאחורי האי רישירי ביפן, ממעבורת החלל. אפריל 2001.",
+  "source": "https://images.nasa.gov/details/STS100-710-182",
+  "id": "STS100-710-182",
+  "by": "NASA"
+ },
+ "solar-max": {
+  "say": "הלוויין Solar Max לבדו בחושך, כפי שנראה מהמעבורת Challenger. אפריל 1984.",
+  "source": "https://images.nasa.gov/details/8898999",
+  "id": "8898999",
+  "by": "NASA"
+ },
+ "far-disc": {
+  "say": "הדיסקה Wake Shield הרחק מעל העננים, כפי שנראתה מהמעבורת Endeavour. ספטמבר 1995.",
+  "source": "https://images.nasa.gov/details/sts069-724-095",
+  "id": "sts069-724-095",
+  "by": "NASA"
  }
 }

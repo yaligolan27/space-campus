@@ -2035,7 +2035,7 @@ main:focus{outline:none}
 <div class="check" data-q="q-t2-c2"></div>
 
 <h3 id="t2-s3">לסובב בלי לגעת בחוץ</h3>
-<div class="check guess" data-q="q-t2-p3"></div>
+<div class="check guess" data-q="q-t2-p3" data-pic="flywheel"></div>
 <figure class="sim" data-sim="t2-wheel" data-locked-by="q-t2-p3"><figcaption>הלוויין שלנו מבפנים, עם גלגל אחד של ארבעה ק"ג. הפסים מראים כמה תנע זוויתי יש בגלגל וכמה בגוף.</figcaption></figure>
 <p class="try">שנו את מהירות הגלגל. לאן מסתובב הגוף?</p>
 <p>אם התנע הזוויתי הכולל לא יכול להשתנות מבפנים, אפשר לנצל את זה. מתחילים מאפס ומסובבים גלגל לכיוון אחד. כדי שהסכום יישאר אפס, <a class="sim-set" data-sim="t2-wheel" data-state='{"w":3000}'>הגוף חייב להסתובב לכיוון ההפוך</a>.</p>
@@ -2108,7 +2108,7 @@ main:focus{outline:none}
 <p>רגע, ומה עם GPS? הוא אומר לנו בדיוק של 1.5 מטר <b>איפה</b> הלוויין. הוא לא אומר לאן הוא פונה. לוויין יכול להסתובב כמו סביבון, והמקום שלו ב-GPS לא ישתנה.</p>
 
 <h3 id="t3-s1">כיוון אחד לא מספיק</h3>
-<div class="check guess" data-q="q-t3-p1"></div>
+<div class="check guess" data-q="q-t3-p1" data-pic="sun-bay"></div>
 <figure class="sim" data-sim="t3-one" data-locked-by="q-t3-p1"><figcaption>הלוויין שלנו מסתובב סביב הקו אל השמש. הטבעת הכחולה היא כל הכיוונים שהמצלמה יכולה להביט אליהם בלי שחיישן השמש ירגיש.</figcaption></figure>
 <p class="try">סובבו את הלוויין, ועקבו אחרי הקריאה של חיישן השמש.</p>
 <p>נניח שהלוויין מצא את השמש. עכשיו <a class="sim-set" data-sim="t3-one" data-state='{"a":110,"two":false}'>סובבו אותו סביב הקו אל השמש</a>. המצלמה משלימה מעגל שלם בשמיים, וחיישן השמש לא מרגיש דבר. מבחינתו כל הכיוונים האלה זהים.</p>
@@ -2117,7 +2117,7 @@ main:focus{outline:none}
 <div class="check" data-q="q-t3-c1"></div>
 
 <h3 id="t3-s2">למדוד לפי השמש והשדה המגנטי</h3>
-<div class="check guess" data-q="q-t3-p2"></div>
+<div class="check guess" data-q="q-t3-p2" data-pic="sundial"></div>
 <figure class="sim" data-sim="t3-slit" data-ctl="גובה החריץ" data-locked-by="q-t3-p2"><figcaption>חיישן שמש בלי הדופן הקדמית. האור נכנס בחריץ ונופל על שורה של תאים, והמקום שבו הוא נופל מגלה את הזווית. המניפה שמעל החריץ: הכיוונים שהחיישן רואה.</figcaption></figure>
 <p class="try">הגביהו את החריץ. מה קורה לקו האור?</p>
 <p><span class="term" data-term="sun-sensor">חיישן שמש</span> הוא בעצם שעון שמש הפוך. בשעון שמש יודעים איפה השמש מהמקום של הצל. כאן <a class="sim-set" data-sim="t3-slit" data-state='{"a":25,"h":5}'>קו של אור</a> עובר בחריץ ונופל על שורת תאים, והמרחק שלו מהמרכז הוא גובה החריץ כפול הטנגנס של הזווית.</p>
@@ -2152,7 +2152,7 @@ main:focus{outline:none}
 <div class="check" data-q="q-t3-c4"></div>
 
 <h3 id="t3-s5">מי מספיק טוב, ומתי</h3>
-<div class="check guess" data-q="q-t3-p5"></div>
+<div class="check guess" data-q="q-t3-p5" data-pic="dark-flyer"></div>
 <figure class="sim" data-sim="t3-ruler" data-ctl="המצב" data-locked-by="q-t3-p5"><figcaption>העיגול הוא האזור שבו מרכז התמונה עלול להיות, אם סומכים על חיישן אחד בלבד. התמונות אמיתיות.</figcaption></figure>
 <p class="try">בחרו "מסתחררים". אילו חיישנים עדיין עובדים?</p>
 <p>עכשיו אפשר לשים את כולם על סרגל אחד. <a class="sim-set" data-sim="t3-ruler" data-state='{"p":"mag","w":"ok"}'>מגנטומטר</a> משאיר אותנו עם עיגול של 12 ק"מ. <a class="sim-set" data-sim="t3-ruler" data-state='{"p":"earth","w":"ok"}'>חיישן ארץ</a>: 3 ק"מ. <a class="sim-set" data-sim="t3-ruler" data-state='{"p":"sun","w":"ok"}'>חיישן שמש</a>: 1.2 ק"מ. אף אחד מהם לא עומד אפילו בדרישת הכיוון שלנו, 611 מטר.</p>
@@ -2198,7 +2198,7 @@ main:focus{outline:none}
 <p>עכשיו נתכנן אותו באמת: כמה חזק, כמה גדול, וכמה כאלה. ונגלה שגם לגלגל כזה יש שתי בעיות.</p>
 
 <h3 id="t4-s1">שני שדות במעבר אחד</h3>
-<div class="check guess" data-q="q-t4-p1" data-state='{"q":0.1,"u":1}'></div>
+<div class="check guess" data-q="q-t4-p1" data-pic="coast-fields" data-state='{"q":0.1,"u":1}'></div>
 <figure class="sim" data-sim="t4-slew" data-locked-by="q-t4-p1"><figcaption>הלוויין שלנו עובר משדה אחד לשני, 30 מעלות הצידה. הגרף מראה כמה מהר מסתובבים הגלגלים בכל רגע.</figcaption></figure>
 <p class="try">הכפילו את המומנט. האם זמן הסיבוב ירד בחצי?</p>
 <p>הלקוח ביקש שני שדות באותו מעבר, ובין הצילומים יש רק דקה. הסיבוב <a class="sim-set" data-sim="t4-slew" data-state='{"q":0.1,"go":true}'>מתחיל בעמידה ונגמר בעמידה</a>: חצי מהזמן הגלגלים מאיצים, וחצי הם בולמים. בסוף הם חוזרים בדיוק למהירות שממנה התחילו.</p>
@@ -2219,7 +2219,7 @@ main:focus{outline:none}
 <div class="check" data-q="q-t4-c1"></div>
 
 <h3 id="t4-s2">הגלגל שמתמלא</h3>
-<div class="check guess" data-q="q-t4-p2" data-state='{"t":5,"a":1,"dump":false}'></div>
+<div class="check guess" data-q="q-t4-p2" data-pic="dunes" data-state='{"t":5,"a":1,"dump":false}'></div>
 <figure class="sim" data-sim="t4-fill" data-locked-by="q-t4-p2"><figcaption>שבועיים בחיי הגלגלים. הקו הדק הוא הסיבובים בין מטרות, והקו העבה הוא מה שנשאר אחריהם.</figcaption></figure>
 <p class="try">הריצו את הימים קדימה. מה קורה ללוויין כשהקו מגיע לגבול?</p>
 <p>סיבוב ממטרה למטרה לא עולה לגלגל כלום: הוא מאיץ, בולם וחוזר לאפס. אבל זוכרים את ההפרעות הקטנות? חלק מהן דוחף תמיד לאותו כיוון, והגלגל צריך לבלוע אותו. <a class="sim-set" data-sim="t4-fill" data-state='{"t":5,"a":1,"dump":false}'>כל יום הוא מסתובב קצת יותר מהר</a>.</p>
@@ -2240,7 +2240,7 @@ main:focus{outline:none}
 <div class="check" data-q="q-t4-c3"></div>
 
 <h3 id="t4-s4">הרעד שהגלגל עושה</h3>
-<div class="check guess" data-q="q-t4-p4" data-state='{"w":1500,"soft":false}'></div>
+<div class="check guess" data-q="q-t4-p4" data-pic="shake-table" data-state='{"w":1500,"soft":false}'></div>
 <figure class="sim" data-sim="t4-jitter" data-locked-by="q-t4-p4"><figcaption>החווה דרך המצלמה שלנו, כשגלגל מנער אותה. הגרף מראה כמה קו הראייה רועד בכל מהירות של הגלגל.</figcaption></figure>
 <p class="try">העבירו את הגלגל על כל המהירויות. איפה התמונה נמרחת?</p>
 <p>אין גלגל מאוזן לגמרי. בגלגל שלנו זה כאילו הדביקו לשפה שלו חצי גרגר אורז. בכל סיבוב הוא מושך מעט את הלוויין, ו<a class="sim-set" data-sim="t4-jitter" data-state='{"w":6000,"soft":false}'>ב-6,000 סיבובים בדקה</a> אלה מאה משיכות בשנייה.</p>
@@ -2285,7 +2285,7 @@ main:focus{outline:none}
 <p>נכיר את שלושתם, ועוד גלגל אחד חזק במיוחד. בסוף הנושא תדעו למה יש ללוויין שלנו מגנטים, ולמה הנחירים שלו הם רק גיבוי.</p>
 
 <h3 id="t5-s1">להישען על השדה המגנטי</h3>
-<div class="check guess" data-q="q-t5-p1" data-state='{"a":90,"rod":"x","i":100}'></div>
+<div class="check guess" data-q="q-t5-p1" data-pic="sun-loops" data-state='{"a":90,"rod":"x","i":100}'></div>
 <figure class="sim" data-sim="t5-rod" data-locked-by="q-t5-p1"><figcaption>הלוויין בתוך השדה המגנטי של כדור הארץ. כחול הוא השדה, זהב הוא המגנט שהדלקנו, וורוד הוא הציר שסביבו הלוויין מתחיל להסתובב.</figcaption></figure>
 <p class="try">סובבו את השדה עד שהמומנט נעלם. איפה המגנט ביחס אליו?</p>
 <p>מחט של מצפן מסתובבת בלי שאף אחד נוגע בה. השדה המגנטי של כדור הארץ דוחף את שני הקצוות שלה לכיוונים הפוכים. אפשר לעשות את זה גם עם לוויין שלם: לשים בתוכו מוט ברזל, ללפף סביבו חוט ולהזרים חשמל. זה <span class="term" data-term="magnetorquer">מוט מגנטי</span> (Magnetorquer).</p>
@@ -2296,7 +2296,7 @@ main:focus{outline:none}
 <div class="check" data-q="q-t5-c1"></div>
 
 <h3 id="t5-s2">לפרוק תנע בלי גרם של דלק</h3>
-<div class="check guess" data-q="q-t5-p2"></div>
+<div class="check guess" data-q="q-t5-p2" data-pic="south-lights"></div>
 <figure class="sim" data-sim="t5-dump" data-locked-by="q-t5-p2"><figcaption>שתי הקפות של הלוויין. החץ הכחול הוא כיוון השדה במקום שבו הוא נמצא, והגרף מראה כמה תנע נשאר בגלגלים.</figcaption></figure>
 <p class="try">החלישו את המגנטים. האם הגלגלים עדיין מתרוקנים בתוך הקפה?</p>
 <p>בכל רגע יש ציר אחד שאי אפשר לפרוק סביבו: הכיוון של השדה. אבל הלוויין שלנו טס מעל הקטבים, והשדה סביבו משתנה בלי הפסקה. <a class="sim-set" data-sim="t5-dump" data-state='{"q":30,"t":9}'>ליד הקוטב הוא צונח פנימה</a>, ו<a class="sim-set" data-sim="t5-dump" data-state='{"q":30,"t":34}'>מעל קו המשווה הוא מקביל לקרקע</a>.</p>
@@ -2400,7 +2400,7 @@ main:focus{outline:none}
 <p>זה הנושא שבו כל הפרק מתחבר. וזה גם הנושא שבו לוויינים אובדים.</p>
 
 <h3 id="t6-s1">לסגור את הלולאה</h3>
-<div class="check guess" data-q="q-t6-p1" data-state='{"p":20,"d":0}'></div>
+<div class="check guess" data-q="q-t6-p1" data-pic="cloud-swirls" data-state='{"p":20,"d":0}'></div>
 <figure class="sim" data-sim="t6-loop" data-ctl="ריסון" data-locked-by="q-t6-p1"><figcaption>המצלמה שלנו מפספסת בשתי מעלות, שהן 24 ק"מ. המסגרת הזהובה היא מה שהיא רואה, והירוקה היא מה שהלקוח ביקש.</figcaption></figure>
 <p class="try">הוסיפו ריסון עד שהתנודה נעלמת. ומה קורה כשמגזימים?</p>
 <p>עשר פעמים בשנייה המחשב שואל שאלה אחת: כמה אני רחוק מהכיוון הנכון? לפי התשובה הוא מסובב את הגלגלים, מודד שוב ומתקן שוב. זו <span class="term" data-term="control-loop">לולאת בקרה</span> (Control Loop), והיא סגורה: כל פעולה משנה את המדידה הבאה.</p>
@@ -2429,7 +2429,7 @@ main:focus{outline:none}
 <div class="check" data-q="q-t6-c1"></div>
 
 <h3 id="t6-s2">לעצור לוויין שמתהפך</h3>
-<div class="check guess" data-q="q-t6-p2" data-state='{"w":3,"who":"whl","u":0}'></div>
+<div class="check guess" data-q="q-t6-p2" data-pic="solar-max" data-state='{"w":3,"who":"whl","u":0}'></div>
 <figure class="sim" data-sim="t6-tumble" data-locked-by="q-t6-p2"><figcaption>הלוויין שלנו מיד אחרי ההפרדה מהמשגר, והתיבה שקופה. בגרף: שלוש דרכים לעצור אותו, על ציר זמן אחד משנייה ועד יממה.</figcaption></figure>
 <p class="try">מאיזה קצב הגלגלים כבר לא מצליחים לעצור את הלוויין?</p>
 <p>כשמשגר משחרר לוויין, הוא כמעט אף פעם לא משחרר אותו ישר. קפיץ אחד דחף מעט יותר מהאחרים, והלוויין מתהפך לאט סביב שלושת הצירים. הכוכבים נמרחים במצלמות שלו, הוא לא יודע איפה השמש, והסוללה מתרוקנת.</p>
@@ -2439,7 +2439,7 @@ main:focus{outline:none}
 <div class="check" data-q="q-t6-c2"></div>
 
 <h3 id="t6-s3">לכל רגע אופן פעולה משלו</h3>
-<div class="check guess" data-q="q-t6-p3" data-state='{"m":"safe"}'></div>
+<div class="check guess" data-q="q-t6-p3" data-pic="far-disc" data-state='{"m":"safe"}'></div>
 <figure class="sim" data-sim="t6-modes" data-locked-by="q-t6-p3"><figcaption>כחול: החיישנים שעובדים עכשיו. זהב: מה שמסובב את הלוויין. עברו בין אופני הפעולה וראו מה נדלק ומה נכבה.</figcaption></figure>
 <p class="try">באיזה אופן פעולה הלוויין מסתדר בלי אף חיישן אור?</p>
 <p>לוויין לא מתנהג אותו דבר כל הזמן. יש לו כמה <span class="term" data-term="op-mode">אופני פעולה</span> (Modes), ובכל אחד מהם עובדים רק החיישנים והמתקנים שצריך. אחרי ההפרדה הוא ב<a class="sim-set" data-sim="t6-modes" data-state='{"m":"calm"}'>הרגעה</a>: מגנטומטר ומוטות, וזה הכול.</p>
