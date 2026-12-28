@@ -1657,9 +1657,9 @@ if (on('5g', 'what stands beside the words')) {
     const v = await open('/maslul/' + h, { width, height, store: store(r) }), p = v.page, w = r + ', ' + width + ' on ' + height + ': ';
     await inLesson(p); await p.waitForSelector(r === 'article' ? '.les-fig.on' : '.les-page.staged', { timeout: 15000 }).catch(() => {}); await LS.still(p); await p.waitForTimeout(500);
     const a = await caps(p);
-    /* a photograph or a map inside a simulation has the corners of the photographs of the page where the figure stands free on it, and none where it goes from edge to edge (check 14 of tools/e2e_sims.mjs) */
+    /* a photograph or a map inside a simulation has round corners, but at a side of the screen it is cut (check 14 of tools/e2e_sims.mjs). A simulation cannot see where it stands: the page tells it */
     const free = await p.evaluate(() => [...document.querySelectorAll('.les-stage,.les-fig.on iframe')].filter((f) => f.checkVisibility() && f.contentDocument.querySelector('figure.on')).map((f) => f.contentWindow.Campus.free()));
-    const round = r === 'article' || r === 'page' && width > 620; check(w + (round ? 'its pictures have round corners' : 'its pictures go to the edges'), free.length > 0 && free.every((x) => x === round), J(free));
+    const off = r === 'article' || width > 620; check(w + (off ? 'every simulation knows that it stands off the sides of the screen' : 'the simulation knows that it goes from side to side'), free.length > 0 && free.every((x) => x === off), J(free));
     if (r !== 'article') check(w + (beside ? 'the caption stands under the simulation' : 'no caption beside the words'), a.beside === beside && !a.text.length, J(a));
     else {
       check(w + 'every simulation has its caption, once', a.text.length > 0 && a.text.every((n) => n === 1) && await p.locator('.les-page.brief').count() === (width < 700 ? 1 : 0), J(a));

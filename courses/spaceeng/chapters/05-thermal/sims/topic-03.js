@@ -101,14 +101,14 @@
       var ctx = cv.ctx, w = cv.w, h = cv.h, sm = L.small(cv), d = r.value, to = temp(d, kind), p = plan(), P = p.P, R = p.R, k, x, y;
       if (now == null || L.STILL) now = to; ctx.clearRect(0, 0, w, h);
       var T = now, col = H.col(T), cx = P.X(d), cy = P.Y(T), inn = H.SUN / (d * d), out = KIND[kind][1] * H.w(T);
-      var sun = S.shot('sun-limb', api.redraw), row = S.shot('planets', api.redraw), here = PL.reduce(function (b, q, i) { return Math.abs(Math.log(d / q[1])) < 0.05 ? i : b; }, -1), marks = sm && h < 260 ? [200, 0, -200] : [400, 200, 0, -200]; if (!sun || !row) ctx.canvas.waits = true;
+      var sun = S.shot('sun-limb', api.redraw), row = S.shot('planets', api.redraw), here = PL.reduce(function (b, q, i) { return Math.abs(Math.log(d / q[1])) < 0.05 ? i : b; }, -1), marks = sm && h < 260 ? [200, 0, -200] : [400, 200, 0, -200], edge = L.edge(cv); if (!sun || !row) ctx.canvas.waits = true;
       marks.concat(null).forEach(function (v) { y = v == null ? p.row : P.Y(v); K.line(ctx, sunEdge(p, y) + 5, y, v == null ? w : w - 42, y, 'rgba(255,255,255,' + (v ? 0.09 : 0.17) + ')', 1); });      /* the scale of temperatures, and the line of the planets */
       /* the pictures, which stand still: the edge of the Sun, its light, and the planets */
-      L.keep(ctx, 'still', { x: 0, y: 0, w: w, h: h }, [!!sun, !!row], function (x2) {
+      L.keep(ctx, 'still', { x: 0, y: 0, w: w, h: h }, [!!sun, !!row, edge], function (x2) {
         S.stars(x2, S.camera({ x: 0, y: 0, w: w, h: h, eye: [0, 0, 0], at: [0, 1, 0], up: [0, 0, 1], fov: 50 }), { a: 0.55 });
         var q = h * 1.1, g = x2.createRadialGradient(p.s - q, h / 2, q * 0.985, p.s - q, h / 2, q + w * 0.34); g.addColorStop(0, 'rgba(255,205,110,0.62)'); g.addColorStop(0.12, 'rgba(255,186,80,0.3)'); g.addColorStop(0.4, 'rgba(255,170,60,0.09)'); g.addColorStop(1, 'rgba(255,160,50,0)'); x2.fillStyle = g; x2.fillRect(0, 0, w, h);
         x2.imageSmoothingQuality = 'high'; if (sun) x2.drawImage(sun, p.s - 0.22 * h, 0, h * sun.width / sun.height, h);
-        if (Campus.free() || cv.el.parentNode.clientWidth - cv.el.clientWidth > 8) L.fade(x2, { x: 0, y: 0, w: w, h: h }, p.s * 0.8);      /* on a page that is read, and in a low and wide place that the drawing does not fill, the Sun is cut inside the page: no hard edge */
+        if (!edge) L.fade(x2, { x: 0, y: 0, w: w, h: h }, p.s * 0.8, 0, true);      /* inside the page the Sun is cut without a hard edge */
         PL.forEach(function (q, i) { var z = p.z * q[2], X = P.X(q[1]); if (row) x2.drawImage(row, i * row.height, 0, row.height, row.height, X - z / 2, p.row - z / 2, z, z); });
       });
       /* its temperature stands beside it, where the line has already gone down */

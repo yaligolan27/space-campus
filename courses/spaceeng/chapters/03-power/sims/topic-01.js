@@ -42,10 +42,10 @@
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, sm = L.small(cv); if (now == null || L.STILL) now = Math.log(d.value);
       var a = Math.exp(now), p = plan(a), s = p.side / 2, one = p.side / a, f = H.flux(a), bright = K.clamp(Math.pow(f / H.S0, 0.27), 0.12, 1.7), face = square(p, s), gold = C.you.slice(0, 7), i, x, y;
-      var row = S.shot('planets', api.redraw); if (!row) ctx.canvas.waits = true; ctx.clearRect(0, 0, w, h);
-      L.keep(ctx, 'still', { x: 0, y: 0, w: w, h: h }, [!!S.shot('sun-disk', api.redraw)], function (x2) {
+      var row = S.shot('planets', api.redraw), edge = L.edge(cv); if (!row) ctx.canvas.waits = true; ctx.clearRect(0, 0, w, h);
+      L.keep(ctx, 'still', { x: 0, y: 0, w: w, h: h }, [!!S.shot('sun-disk', api.redraw), edge], function (x2) {
         S.stars(x2, S.camera({ x: 0, y: 0, w: w, h: h, eye: [0, 0, 0], at: [0, 1, 0], up: [0, 0, 1], fov: 50 }), { a: 0.5 }); x2.clearRect(w - 170, 0, 170, 76);      /* no star stands between the digits */
-        R.sun(x2, p.xs, p.ys, p.z * 0.8, api, 4.4); if (Campus.free() || cv.el.parentNode.clientWidth - cv.el.clientWidth > 8) L.fade(x2, { x: 0, y: 0, w: w, h: h }, p.xs * 0.6, 0, true);      /* on a page, and in a low and wide place that the drawing does not fill, its light is not cut */
+        R.sun(x2, p.xs, p.ys, p.z * 0.8, api, 4.4); if (!edge) L.fade(x2, { x: 0, y: 0, w: w, h: h }, p.xs * 0.6, 0, true);      /* inside the page its light is not cut */
       }); if (!S.shot('sun-disk', api.redraw)) ctx.canvas.waits = true;
 
       /* the line of the planets, to scale: where each one stands on the way from the Sun */

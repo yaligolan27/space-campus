@@ -185,14 +185,13 @@
       side(false);
       var lit = Math.round(sun * 2) / 2; L.keep(ctx, 'earth', A, [S.ready, lit].concat(cam.VP), function (x) { S.draw(x, { cam: cam, items: [S.earthBall([0, 0, 0], 1, S.turn([0, 0, 1], lit - NOON))], sun: eq(lit, 1), shadow: 0, amb: 0.14, shine: 0.2 }); });
       side(true);
-      ctx.restore();
+      ctx.restore(); L.fade(ctx, A, A.w > 500 ? 60 : 0, A.w > 500 ? 16 : 0);
 
       /* the two rates in words, each in its colour, near the scene; and a word for the moment they go together */
       var wide = A.w > A.h * 1.5, out = wide ? Math.min(A.w / 2 - 10, px * (far + 1.2)) : A.w / 2 - 10, mid = A.x + A.w / 2;
       function rates(name, u, color, right) { var x = mid + (right ? out : -out), al = right ? 'right' : 'left'; K.text(ctx, name, x, A.y + 14, color, K.SMALL, al, true); K.text(ctx, Math.abs(u) < 0.004 ? 'לא מסתובב' : fmt(Math.abs(u), Math.abs(u) < 2 ? 2 : 1) + '°' + (sm ? ' ' : ' ביום ') + (u > 0 ? 'מזרחה' : 'מערבה'), x, A.y + 32, color, sm ? K.SMALL : K.LABEL, al, true); }
       rates(sm ? 'המישור' : 'מישור המסלול', v, C.b, true); rates(sm ? 'השמש' : 'הכיוון אל השמש', K.SUN_RATE, C.you, false);
       if (off < 0.12) L.pill(ctx, hit ? 'מסתובבים יחד' : 'כמעט יחד', wide ? mid + out : mid, A.y + A.h - 17, hit ? C.c : C.muted, { align: wide ? 'right' : 'center', h: 24, font: sm ? K.SMALL : K.LABEL });
-      L.fade(ctx, A, A.w > 500 ? 60 : 0, A.w > 500 ? 16 : 0);
 
       /* the graph */
       var P = graph(ctx, B), is = K.ssoInc(alt.value), flat = P.y1 - P.y0 < 90; K.line(ctx, P.x0, P.Y(0), P.x1, P.Y(0), 'rgba(255,255,255,0.3)', 1);

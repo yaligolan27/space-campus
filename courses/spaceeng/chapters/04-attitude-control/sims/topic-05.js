@@ -155,7 +155,7 @@
       var m = Math.min(A.h * 0.66 / (len + 2.2), (A.w - 20) / 2 / (0.65 * len + 1.9)), cam = view(A, { dist: A.h / m / 2 / Math.tan(17 * D), at: [0, 0, A.h * 0.4 / m - len - 0.9], fit: A.w / A.h }), day = document.documentElement.classList.contains('day');
       ctx.clearRect(0, 0, cv.w, cv.h); if (S.hasGL() && !S.ready) ctx.canvas.waits = true;
       L.keep(ctx, 'earth', A, [view.rot.yaw, view.rot.pitch, S.ready, day, len ? 1 : 0], function (p) {
-        p.clearRect(A.x, A.y, A.w, A.h); S.stars(p, cam, { a: 0.6 }); S.draw(p, { cam: S.camera(Object.assign({}, cam.o, { near: 2, far: 160 })), items: S.move([S.earthUnder(20, 24, 188, 700)], cam.eye), sun: SUN, shadow: 0, amb: 0.2, cover: 0.8 }); L.fade(p, A, cv.w < 480 ? 14 : 30, G[2] && A.h < cv.h ? 26 : 0);
+        p.clearRect(A.x, A.y, A.w, A.h); S.stars(p, cam, { a: 0.6 }); S.draw(p, { cam: S.camera(Object.assign({}, cam.o, { near: 2, far: 160 })), items: S.move([S.earthUnder(20, 24, 188, 700)], cam.eye), sun: SUN, shadow: 0, amb: 0.2, cover: 0.8 }); L.fade(p, A, cv.w < 480 ? 14 : 30, 26);
       });
       function low(x, r) { return [-r * Math.sin(x * D), 0, -r * Math.cos(x * D)]; }      /* a point on the circle that an end of the boom goes along */
       var it = S.sat({ wing: 0, hide: { mag: 1 } }), tip = S.apply(q, [0, 0, -0.6 - len]), arc = [], turn = [];

@@ -138,7 +138,7 @@
         var pts = [], m;
         for (m = -6; m <= Math.log10(3000) + 0.01; m += 0.05) { var q = Math.pow(10, m), vv = f / q; if (vv >= 300 && vv <= 50000) pts.push([P.X(q), P.Y(vv)]); }
         H.curve(ctx, pts, C.muted + '88', 1.5, [4, 5]);
-        if (pts.length) K.text(ctx, nar ? ['', '1', '1,000', 'מיליון ניוטון'][k] : ['1 מיליניוטון', '1 ניוטון', '1,000 ניוטון', 'מיליון ניוטון'][k], pts[0][0] + (k ? 0 : 6), pts[0][1] - 11, C.muted, K.NUMS, 'left', true);
+        if (pts.length) K.text(ctx, nar ? ['', '1', '1,000', 'מיליון ניוטון'][k] : [o.x1 - o.x0 < 340 ? '' : '1 מיליניוטון', '1 ניוטון', '1,000 ניוטון', 'מיליון ניוטון'][k], pts[0][0] + (k ? 0 : 6), pts[0][1] - 11, C.muted, K.NUMS, 'left', true);
       });
       H.frame(ctx, o, C);
       [1e-6, 1e-3, 1, 1000].forEach(function (q) { K.text(ctx, q < 1 ? (q === 1e-6 ? 'מיליוניות' : 'אלפיות') : K.fmt(q), Math.max(P.X(q), o.x0 + (q === 1e-6 ? 2 : 0)), o.y1 + 13, C.muted, K.NUMS, 'center', true); });

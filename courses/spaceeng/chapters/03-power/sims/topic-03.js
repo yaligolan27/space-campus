@@ -45,12 +45,11 @@
       for (k = 0; k < hits; k++) { var h = c.at([(L.rnd(k, 1) - 0.5) * g.w * 0.95, y0 + g.l * (0.02 + 0.96 * L.rnd(k, 2)), -0.03]); ctx.beginPath(); ctx.arc(h[0], h[1], 1 + 1.3 * L.rnd(k, 3), 0, 7); ctx.fill(); }
       var end = y0 + g.l, cut = y0 + g.l * Math.min(1, f), gap = now - need;
       part(y0, cut, C.c); if (f < 0.999) part(cut + 0.004, end, C.you); else if (f > 1.001) part(end, y0 + g.l * f, C.b, true);
-      ctx.restore();
+      ctx.restore(); Campus.scene(ctx, A.x, A.y, A.w, A.h);
       var p0 = c.at([-w2, (y0 + cut) / 2, 0]), p1 = c.at([w2, f < 1 ? (cut + end) / 2 : (end + y0 + g.l * f) / 2, 0]);
       L.pill(ctx, 'הלוויין צריך ' + K.fmt(need) + ' ואט', p0[0], p0[1] + 16, C.c, { 'in': A });
       L.pill(ctx, gap >= 0.5 ? 'עודף: ' + K.fmt(gap) + ' ואט' : gap <= -0.5 ? 'חסרים ' + K.fmt(-gap) + ' ואט' : 'בדיוק מספיק', p1[0], p1[1] - 16, gap >= 0.5 ? C.you : gap <= -0.5 ? C.b : C.c, { 'in': A });
       L.pill(ctx, t < 0.25 ? 'ביום השיגור' : 'אחרי ' + (t === 1 ? 'שנה' : t === 2 ? 'שנתיים' : years(t) + ' שנים'), A.x + 8, A.y + 16, C.text, { 'in': A, align: 'left' });
-      L.fade(ctx, A, 10, 0);
 
       /* its power along the years */
       var P = graph(ctx), b0 = watts(0), out = b0 <= need ? 0 : Math.log(need / b0) / Math.log(1 - deg.value / 100), pts = L.trace(P, watts, 0, 15, 60), x = P.X(Math.min(15, out));

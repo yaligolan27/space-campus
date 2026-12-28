@@ -34,7 +34,7 @@
   }
   function open(app, K) {
     var esc = K.esc, ic = K.ic, pk = K.pk, ch = K.ch, D = K.data;
-    var mq = matchMedia(STACK), phone = matchMedia('(max-width:620px)'), at = null, ps = [], els = [], marked = {}, cur = -1, gone = false, later = [];
+    var mq = matchMedia(STACK), at = null, ps = [], els = [], marked = {}, cur = -1, gone = false, later = [];
     var checks = {}, vids = {}, asked = {};
     (pk.sections || []).forEach(function (x) { if (x.check) checks[x.id] = x.check; });
     (pk.videos || []).forEach(function (v) { vids[v.id] = v; });
@@ -79,10 +79,11 @@
     /* the simulations of a page that is read stand on its own ground: on light paper in the light mode (html.day: EMBED_CSS in
        tools/build_hub_apollo.py). On the full screen, and in the opening of a chapter, they stay in the night */
     function onPaper() { return document.documentElement.getAttribute('data-theme') === 'light' && calm(); }
-    /* cap: beside a text that is read, a simulation has its caption under it. free: it has a margin on both its sides, and the pictures in it have the
-       corners of the photographs of the page; above the words of a phone it goes from side to side of the screen */
-    function where() { return { day: onPaper(), cap: calm(), free: calm() && !(above() && phone.matches) }; }
-    function tint() { post(where()); F.forEach(function (f) { post(where(), f.fr); }); }
+    /* how a simulation stands (place() of the stage, engine/campus.js). cap: on a page that is read, so its caption is under it and its pictures do not melt
+       into the night. free: its place has a margin on both its sides, so every picture in it has round corners. Above the words of a phone, or opened there,
+       it goes from side to side of the screen, and what ends there is square */
+    function where(fr) { return { day: onPaper(), cap: calm(), free: (fr || frame).offsetWidth < innerWidth - 8 }; }
+    function tint() { post(where()); F.forEach(function (f) { post(where(f.fr), f.fr); }); }
 
     /* ---------- the stage: which simulation is seen, and in what state ---------- */
     var S = { on: false, now: '', left: {}, next: null, last: null };      /* left: simulation -> the state the text left it in, as a string. last: what the text showed last */
@@ -120,7 +121,7 @@
       var d = e.data || {}, f = F.filter(function (x) { return x.fr.contentWindow === e.source; })[0], p = f ? f.p : ps[cur]; if (d.campusStage !== 1 || !(f || e.source === frame.contentWindow)) return;
       if (d.ready) ['wheel', 'touchmove'].forEach(function (n) { e.source.addEventListener(n, loose, { passive: true }); });      /* a hand that rolls the page over a simulation is heard only in its frame */
       if (d.ready && f) e.source.document.addEventListener('focusin', function (x) { if (!OPEN && x.target.matches(':focus-visible')) setTimeout(inSight, 0, f.el.firstChild); });      /* a key that walked into a simulation of an article: the browser brings only the control */
-      if (d.ready) { K.gotIt(f ? f.fr : frame); amiss(f ? f.el.firstChild : front); post(Object.assign(where(), { full: !!OPEN && OPEN.fr === (f ? f.fr : frame) }), f && f.fr); }
+      if (d.ready) { K.gotIt(f ? f.fr : frame); amiss(f ? f.el.firstChild : front); post(Object.assign(where(f && f.fr), { full: !!OPEN && OPEN.fr === (f ? f.fr : frame) }), f && f.fr); }
       if (d.ready && f) { f.on = true; f.t = performance.now(); f.left = f.s ? JSON.stringify(f.s) : ''; post({ show: f.v, state: f.s, ms: 0, ask: !!p.task, led: !!(f.p.led || f.p.first) }, f.fr); f.el.classList.add('on'); setTimeout(live, 1300); }
       else if (d.ready) { S.on = true; page.classList.add('staged'); ahead(); if (S.next) { var n = S.next; S.next = null; show(n[0], n[1], n[2], n[3]); } if (S.take) post({ take: true }); come(); }
       if (d.touch) {
@@ -200,7 +201,7 @@
       if (!on && o.f) { if (!CAME || CAME.f !== o.f) o.f.el.style.paddingTop = ''; front.prepend(shutEl); frame.after(mini); }
       if (on && go) cuts(f);
       OPEN = on ? o : null; o.box.classList.toggle('big', on); page.classList.toggle('full', on); if (a) grow(on, a, o.fr); if (go) { page.classList.add(on ? 'unfolds' : 'shrunk'); T.full = setTimeout(ends, 700); } else ends();
-      o.out.forEach(function (e) { e.inert = on; }); mini.setAttribute('aria-hidden', String(!on)); post({ full: on }, o.fr);
+      o.out.forEach(function (e) { e.inert = on; }); mini.setAttribute('aria-hidden', String(!on)); post(Object.assign(where(o.fr), { full: on }), o.fr);
       [['role', 'dialog'], ['aria-modal', 'true'], ['aria-label', 'ההדגמה על כל המסך']].forEach(function (x) { if (on) o.box.setAttribute(x[0], x[1]); else o.box.removeAttribute(x[0]); });
       if (on) { shutEl.focus({ preventScroll: true }); return; }
       late = null; if (was) onSize(); if (was && was !== true) reach(was);
@@ -1402,7 +1403,7 @@
     }
     var wideNow;
     function onSize() {
-      var p = ps[cur], f; if (gone || !at || under()) return;
+      var p = ps[cur], f; if (gone || !at) return; if (innerWidth !== wideNow) tint(); if (under()) return;      /* also a simulation that is open now stands in another place */
       if (innerWidth === wideNow) settle();
       else {                                                     /* a phone that was turned, a window that was pulled. Nothing is built anew: the film goes on, the answers stay, and what is read comes back to its line */
         goesBack(true); f = p ? (V.y + R.line - p.a) / Math.max(1, p.z - p.a) : 0; wideNow = innerWidth; G = null; spans(); fits(col); measure();
