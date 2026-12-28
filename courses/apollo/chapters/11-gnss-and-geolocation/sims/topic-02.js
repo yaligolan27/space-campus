@@ -174,10 +174,12 @@
   Campus.gloss('g-bias', function (host, api) {
     var C = api.colors, cv = api.canvas(0.5), t = 0;
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, s = Math.min(w / 100, h / 62), ox = (w - 100 * s) / 2, oy = (h - 62 * s) / 2;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, s = Math.min(w / 100, (h - 24) / 62), ox = (w - 100 * s) / 2, oy = (h - 24 - 62 * s) / 2;
       var T = [[18, 16], [84, 20], [52, 54]], P = [44, 30], cols = [C.a, C.b, C.c], e = 8 * Math.sin(t * 1.3), k;
       ctx.clearRect(0, 0, w, h);
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h - 24); ctx.clip();      /* the circles end above the line of words */
       for (k = 0; k < 3; k++) K.ring(ctx, ox + T[k][0] * s, oy + T[k][1] * s, Math.max(1, H.dist(P, T[k]) + e) * s, cols[k], 2);
+      ctx.restore();
       for (k = 0; k < 3; k++) H.mast(ctx, ox + T[k][0] * s, oy + T[k][1] * s, cols[k], 0.9);
       H.phone(ctx, ox + P[0] * s, oy + P[1] * s, C, 0.85);
       K.text(ctx, Math.abs(e) < 0.6 ? 'השעון נכון: נקודה אחת' : 'שעון שטועה: כל המעגלים ' + (e > 0 ? 'גדולים' : 'קטנים') + ' מדי', w / 2, h - 10, C.text, K.SMALL, 'center', true);
@@ -195,8 +197,8 @@
       for (k = 0; k <= 120; k++) { x = 200 * Math.pow(200, k / 120); net.push([P.X(x), P.Y(relGR(x) + relSR(x))]); }
       H.curve(ctx, net, C.a, 2.4);
       var gx = P.X(20200), gy = P.Y(relGR(20200) + relSR(20200));
-      K.dot(ctx, gx, gy, 4, C.you); K.text(ctx, 'GPS: +38', gx, gy - 13, C.text, K.SMALL);
-      K.text(ctx, 'מקדים', 36, P.Y(30), C.muted, K.SMALL, 'left', true); K.text(ctx, 'מפגר', 36, P.Y(-20), C.muted, K.SMALL, 'left', true);
+      K.dot(ctx, gx, gy, 4, C.you); K.text(ctx, 'GPS: +38', gx - 10, gy - 6, C.text, K.SMALL, 'right');
+      K.text(ctx, 'מקדים', 36, P.Y(30), C.muted, K.SMALL, 'left', true); K.text(ctx, 'מפגר', w - 14, P.Y(-16), C.muted, K.SMALL, 'right', true);
       K.text(ctx, 'גובה', w / 2, h - 8, C.muted, K.SMALL, 'center', true);
     });
   });

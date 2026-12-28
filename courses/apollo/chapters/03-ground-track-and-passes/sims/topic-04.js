@@ -314,8 +314,8 @@
       ctx.strokeStyle = C.c; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(cx, cy, rk, top - LAM, top + LAM); ctx.stroke(); ctx.restore();
       if (inPass) K.line(ctx, cx, cy - Rk, px, py, C.c, 2);
       K.dot(ctx, cx, cy - Rk, 4, C.c); K.sat(ctx, px, py, C);
-      K.text(ctx, 'חליפה', cx, cy - Rk + 20, C.c, F.sm, 'center', true);
-      K.text(ctx, 'דממה', cx, cy + Rk - 14, C.d, F.sm, 'center', true);
+      K.tag(ctx, 'חליפה', cx, cy - Rk + 24, C.c, F.sm, 'center', true);
+      K.tag(ctx, 'דממה', cx, cy + Rk - 20, C.d, F.sm, 'center', true);
     }
     api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
   });

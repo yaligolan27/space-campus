@@ -265,7 +265,7 @@
      ===================================================================================== */
   /* Ionospheric delay: two signals cross the ionosphere; the lower frequency comes out later. */
   Campus.gloss('g-iono', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.45), t = 0;
+    var C = api.colors, cv = api.canvas(0.45), t = 2.4;
     function xAt(tt, r, w) {                                     // position of a pulse that slows inside the layer, more for the lower frequency
       var V = (w - 50) / 2, a = w * 0.35, b = w * 0.65, t1 = (a - 10) / V, vin = V / (1 + 0.6 * r), t2 = t1 + (b - a) / vin;
       if (tt <= t1) return 10 + V * tt;
@@ -298,7 +298,8 @@
       K.line(ctx, rx - 200 * Math.cos(e), gy - 200 * Math.sin(e), rx, gy, C.a, 2);
       K.line(ctx, wx - 220 * Math.cos(e), ry - 220 * Math.sin(e), wx, ry, C.b, 2); K.arrow(ctx, wx, ry, rx, gy, C.b, 2);
       H.phone(ctx, rx, gy - 9, C, 0.8);
-      K.tag(ctx, 'ישיר', rx - 90, gy - 70, C.a, K.SMALL, 'center', true); K.tag(ctx, 'מוחזר: דרך ארוכה יותר', wx - 60, ry - 28, C.b, K.SMALL, 'center', true);
+      K.text(ctx, 'ישיר', rx - 62, gy - 24, C.a, K.SMALL, 'center', true);      /* between the lines, so that no word lies on one */
+      K.text(ctx, 'מוחזר:', rx - 5, ry - 14, C.b, K.SMALL, 'center', true); K.text(ctx, 'דרך ארוכה יותר', rx - 2, ry + 2, C.b, K.SMALL, 'center', true);
     });
   });
   /* DOP: the same range error, two skies. Spread satellites give a small ellipse, bunched ones a long one. */

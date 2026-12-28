@@ -4276,13 +4276,13 @@ window.ApolloKitLand = [
     rtl = way(s, rtl); ctx.save(); ctx.font = font || K.LABEL; ctx.fillStyle = color; ctx.direction = rtl ? 'rtl' : 'ltr';
     ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(line(s, rtl), x, y); ctx.restore();
   };
-  /* the plate under a label: dark on the night sky; light when the drawing stands on a light card of the glossary (?gl=light) */
-  function PLATE() { return document.documentElement.classList.contains('gl-light') ? 'rgba(235,240,250,0.88)' : 'rgba(0,0,0,0.62)'; }
+  /* the plate under a label. On the light page EMBED_JS (tools/build_hub_apollo.py) makes it a light one, in a lesson and in the glossary alike */
+  var PLATE = 'rgba(0,0,0,0.62)';
   /* Text on a dark plate, for labels that sit on top of a map or a busy drawing. */
   K.tag = function (ctx, s, x, y, color, font, align, rtl) {
     ctx.save(); ctx.font = font || K.SMALL; ctx.direction = way(s, rtl) ? 'rtl' : 'ltr';
     var tw = ctx.measureText(s).width, a = align || 'center', x0 = a === 'center' ? x - tw / 2 : a === 'right' ? x - tw : x;
-    ctx.fillStyle = PLATE(); ctx.fillRect(x0 - 5, y - 10, tw + 10, 20);
+    ctx.fillStyle = PLATE; ctx.fillRect(x0 - 5, y - 10, tw + 10, 20);
     ctx.restore();
     K.text(ctx, s, x, y, color, font || K.SMALL, a, rtl);
   };
@@ -5159,9 +5159,11 @@ window.ApolloKitLand = [
       for (k = 0; k <= 900; k++) { a = -Math.PI / 2 + Math.PI * k / 900; p = H.pattern(a, dl.value, 1); var r = R * Math.max(0, 1 + H.db(p) / 35); pts.push([cx + r * Math.sin(a), cy - r * Math.cos(a)]); }
       pts.push([cx, cy]); H.fill(ctx, pts, C.a + '30'); pts.pop(); H.curve(ctx, pts, C.a, 1.8);
       ctx.save(); ctx.fillStyle = C.text; ctx.fillRect(cx - 18, cy, 36, 4); ctx.restore();
-      K.tag(ctx, 'אונה ראשית', cx, cy - R * 0.55, C.text, K.SMALL, 'center', true);
+      /* the names stand beside the lobes: the main one's at its right, the side lobes' at the left of the first of them */
+      var my = cy - R * 0.78, edge = pts.reduce(function (m, q) { return Math.abs(q[1] - my) < 8 ? Math.max(m, q[0]) : m; }, cx);
+      K.text(ctx, 'אונה ראשית', edge + 8, my, C.text, K.SMALL, 'left', true);
       var s1 = Math.asin(Math.min(1, 1.5 / dl.value)), r1 = R * Math.max(0, 1 + H.db(H.pattern(s1, dl.value, 1)) / 35);
-      if (1.5 / dl.value < 1) K.tag(ctx, 'אונת צד', cx + (r1 + 30) * Math.sin(s1), cy - (r1 + 16) * Math.cos(s1), C.muted, K.SMALL, 'center', true);
+      K.text(ctx, 'אונות צד', Math.max(54, cx - r1 * Math.sin(s1) - 8), cy - r1 * Math.cos(s1) - 12, C.muted, K.SMALL, 'right', true);
     });
   });
 })();
@@ -5481,8 +5483,8 @@ window.ApolloKitLand = [
       for (k = 0; k < 3; k++) {
         x = x1 - k * P;
         ctx.save(); ctx.fillStyle = C.a; ctx.fillRect(x - 10, y - 30, 10, 30); ctx.restore();
-        if (k < 2) { ctx.save(); ctx.fillStyle = C.c + '22'; ctx.fillRect(x - P + 2, y - 30, P - 14, 30); ctx.restore(); K.text(ctx, 'חלון קליטה', x - P / 2 - 4, y - 15, C.c, K.SMALL, 'center', true); }
-        ctx.save(); ctx.fillStyle = C.b; ctx.fillRect(x - P * 0.55, y - 12, 4, 12); ctx.restore();
+        if (k < 2) { ctx.save(); ctx.fillStyle = C.c + '22'; ctx.fillRect(x - P + 2, y - 30, P - 14, 30); ctx.restore(); K.text(ctx, 'חלון קליטה', x - P / 2 - 4, y - 20, C.c, K.SMALL, 'center', true); }
+        ctx.save(); ctx.fillStyle = C.b; ctx.fillRect(x - P * 0.55, y - 9, 4, 9); ctx.restore();
       }
       K.arrow(ctx, x1 - 5, y + 16, x1 - P - 5, y + 16, C.a, 1.3); K.arrow(ctx, x1 - P - 5, y + 16, x1 - 5, y + 16, C.a, 1.3);
       K.text(ctx, 'PRI = 1 / PRF', x1 - P / 2, y + 30, C.a, K.NUMS);
@@ -6919,16 +6921,16 @@ window.ApolloKitLand = [
     }
   });
   Campus.gloss('g-fringe', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.55), N = 70, off = document.createElement('canvas'), lam = H.BANDS.C.lam * 100, t0 = 0;
+    var C = api.colors, cv = api.canvas(0.55), N = 70, off = document.createElement('canvas'), lam = H.BANDS.C.lam * 100, t0 = 2;
     api.onDraw(draw);
-    api.loop(function (dt, t) { t0 = t; draw(); });
+    api.loop(function (dt) { t0 += dt; draw(); });
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, ms = h - 34, U = 6 * (1 - Math.cos(t0 * 0.7));            // cm, 0 to 12 and back
+      var ctx = cv.ctx, w = cv.w, h = cv.h, ms = Math.round(Math.min(h - 34, w * 0.54)), bx = ms + 24, U = 6 * (1 - Math.cos(t0 * 0.7));            // cm, 0 to 12 and back
       ctx.clearRect(0, 0, w, h);
       paintIfg(off, N, function (x, y) { return 4 * Math.PI * U * Math.cos(INC_IF * D2R) * Math.exp(-(x * x + y * y) * 8) / lam; }, null, null);
       ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(off, 12, 10, ms, ms); ctx.restore();
-      K.text(ctx, 'התרוממות: ' + fmt(U, 1) + ' ס"מ', w - 14, h * 0.35, C.text, K.SMALL, 'right', true);
-      wheelBar(ctx, w - 100, h * 0.55, 86, 10, '', C);
+      K.text(ctx, 'התרוממות', w - 14, 24, C.text, K.SMALL, 'right', true); K.text(ctx, fmt(U, 1) + ' ס"מ', w - 14, 42, C.text, K.SMALL, 'right', true);
+      wheelBar(ctx, bx, h * 0.55, w - 14 - bx, 10, '', C);
       K.text(ctx, 'פס = 2.8 ס"מ', w - 14, h * 0.55 + 24, C.muted, K.SMALL, 'right', true);
     }
   });

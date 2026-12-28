@@ -199,7 +199,7 @@
       K.text(ctx, 'דקות מאמצע החליפה', 40 + (w - 54) / 2, h - 8, C.muted, K.SMALL, 'center', true);
       for (k = 0; k <= 200; k++) { tt = -P.tMax + 2 * P.tMax * k / 200; pts.push([A.X(tt / 60), A.Y(azRate(P, tt))]); }
       H.curve(ctx, pts, C.you, 2);
-      K.text(ctx, 'קצב אזימוט בשיא: ' + fmt(mx, 1) + '° בשנייה', w - 16, 26, C.you, K.SMALL, 'right', true);
+      K.text(ctx, 'קצב אזימוט בשיא: ' + fmt(mx, 1) + '° בשנייה', 40 + (w - 54) / 2, 27, C.you, K.SMALL, 'center', true);
     });
   });
 })();

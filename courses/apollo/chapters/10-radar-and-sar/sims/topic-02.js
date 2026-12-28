@@ -312,8 +312,8 @@
       for (k = 0; k < 3; k++) {
         x = x1 - k * P;
         ctx.save(); ctx.fillStyle = C.a; ctx.fillRect(x - 10, y - 30, 10, 30); ctx.restore();
-        if (k < 2) { ctx.save(); ctx.fillStyle = C.c + '22'; ctx.fillRect(x - P + 2, y - 30, P - 14, 30); ctx.restore(); K.text(ctx, 'חלון קליטה', x - P / 2 - 4, y - 15, C.c, K.SMALL, 'center', true); }
-        ctx.save(); ctx.fillStyle = C.b; ctx.fillRect(x - P * 0.55, y - 12, 4, 12); ctx.restore();
+        if (k < 2) { ctx.save(); ctx.fillStyle = C.c + '22'; ctx.fillRect(x - P + 2, y - 30, P - 14, 30); ctx.restore(); K.text(ctx, 'חלון קליטה', x - P / 2 - 4, y - 20, C.c, K.SMALL, 'center', true); }
+        ctx.save(); ctx.fillStyle = C.b; ctx.fillRect(x - P * 0.55, y - 9, 4, 9); ctx.restore();
       }
       K.arrow(ctx, x1 - 5, y + 16, x1 - P - 5, y + 16, C.a, 1.3); K.arrow(ctx, x1 - P - 5, y + 16, x1 - 5, y + 16, C.a, 1.3);
       K.text(ctx, 'PRI = 1 / PRF', x1 - P / 2, y + 30, C.a, K.NUMS);

@@ -212,9 +212,9 @@
     var C = api.colors, cv = api.canvas(0.86), t = 0;
     var ecc = api.slider({ label: 'אקסצנטריות', min: 0, max: 0.003, step: 0.00005, value: 0.0022, digits: 5 });
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, cx = w / 2, y0 = h - 16, sc = (h - 30) / 0.0036, d = Math.abs(ecc.value - E_FROZEN), fy = y0 - E_FROZEN * sc, th = t * 0.9;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, cx = w / 2, low = 0.003 - 2 * E_FROZEN, sc = (h - 24) / (0.0031 + low), y0 = h - 10 - low * sc, d = Math.abs(ecc.value - E_FROZEN), fy = y0 - E_FROZEN * sc, th = t * 0.9;      /* room under the axis for the widest circle */
       ctx.clearRect(0, 0, w, h);
-      K.line(ctx, 8, y0, w - 8, y0, C.line, 1); K.line(ctx, cx, y0, cx, 8, C.line, 1);
+      K.line(ctx, 8, y0, w - 8, y0, C.line, 1); K.line(ctx, cx, h - 4, cx, 8, C.line, 1);
       if (d * sc > 1.5) K.ring(ctx, cx, fy, d * sc, C.b + 'aa', 1.5, [3, 4]);
       K.ring(ctx, cx, fy, 5, C.c, 2);
       K.dot(ctx, cx + (ecc.value - E_FROZEN) * sc * Math.sin(th), fy - (ecc.value - E_FROZEN) * sc * Math.cos(th), 5, C.you);

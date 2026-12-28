@@ -74,7 +74,7 @@
       K.line(ctx, g.x0, y, g.x1, y, C.muted, 2);
       for (k = LO; k <= HI; k += 10) {
         var x = g.X(k); K.line(ctx, x, y - 8, x, y + 8, C.muted, 1.5);
-        if ((k - LO) % step === 0 || k === 0) {
+        if (((k - LO) % step === 0 || k === 0) && !(k === -10 && g.w < 300)) {        // on a short ruler 1/10 would touch the 1 beside it
           K.text(ctx, String(k), x, y + 20, C.c, K.NUMS);
           K.text(ctx, k >= 0 ? (k ? H.pow10(k / 10) : '1') : '1/' + H.pow10(-k / 10), x, y - 20, C.a, K.NUMS);
         }
@@ -246,8 +246,10 @@
       H.frame(ctx, B, C, { yt: [1e-8, 1e-6, 1e-4, 1e-2] });
       H.ticks(ctx, B, C, [0, 4, 8, 12], null, [1, 1e-3, 1e-6, 1e-9], function (v) { return v === 1 ? '1' : H.pow10(Math.round(Math.log(v) / Math.LN10)); });
       H.curve(ctx, B, function (d) { return Math.max(1e-12, H.berBpsk(d)); }, 0, 13, 160, C.d, 2.5);
-      K.dot(ctx, B.X(snr.value), B.Y(Math.max(1e-9, p)), 6, C.you);
-      K.text(ctx, H.sci(p), B.X(snr.value) + 10, B.Y(Math.max(1e-9, p)) - 12, C.you, K.NUMS, 'left');
+      var px = B.X(snr.value), py = B.Y(Math.max(1e-9, p)), up = Math.max(0, py + 15 - B.b.y1);
+      K.dot(ctx, px, py, 6, C.you);
+      /* the number stands over the curve; near the right end there is room only under it */
+      if (px + 76 < w) K.text(ctx, H.sci(p), px + 10, py - 12, C.you, K.NUMS, 'left'); else K.text(ctx, H.sci(p), px - 12 - up, py + 6 - up, C.you, K.NUMS, 'right');
     });
   });
 })();

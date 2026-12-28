@@ -310,7 +310,7 @@
       RS.forEach(function (r, k) {
         H.curve(ctx, P, function (v) { return v / r[0] * 1000; }, 0, 12, 2, r[1], 2.2);
         var i = volt.value / r[0] * 1000; if (i <= 60) K.dot(ctx, P.X(volt.value), P.Y(i), 5, r[1]);
-        K.text(ctx, r[0] + ' Ω', P.b.x1 - 4, P.b.y0 + 12 + k * 17, r[1], K.NUMS, 'right');
+        K.text(ctx, r[0] + ' Ω', P.b.x0 + 6, P.b.y0 + 28 + k * 15, r[1], K.NUMS, 'left');      /* the corner that no line reaches */
       });
       K.text(ctx, 'מיליאמפר', P.b.x0 + 6, P.b.y0 + 12, C.muted, K.SMALL, 'left', true);
     });
@@ -325,7 +325,7 @@
       if (ph.value) H.curve(ctx, P, function (t) { return Math.sin(TAU * t); }, 0, 2.5, 200, C.muted + 'aa', 1.5, [5, 4]);
       H.curve(ctx, P, function (t) { return Math.sin(TAU * t + phi); }, 0, 2.5, 300, C.a, 2.5);
       var t1 = (((0.25 - ph.value / 360) % 1) + 1) % 1, x1 = P.X(t1), x2 = P.X(t1 + 1), yA = P.Y(1), y0 = P.Y(0);
-      K.line(ctx, x1, y0, x1, yA, C.you, 2); K.text(ctx, 'A', x1 + 10, (y0 + yA) / 2, C.you, K.SYM);
+      K.line(ctx, x1, y0, x1, yA, C.you, 2); K.text(ctx, 'A', x1 + 8.5, y0 - 9, C.you, K.SYM.replace(/\d+px/, '15px'));
       K.arrow(ctx, (x1 + x2) / 2, yA - 6, x2, yA - 6, C.c, 1.6); K.arrow(ctx, (x1 + x2) / 2, yA - 6, x1, yA - 6, C.c, 1.6);
       K.text(ctx, 'T = 1/f', (x1 + x2) / 2, P.b.y0 - 6, C.c, K.NUMS);
     });

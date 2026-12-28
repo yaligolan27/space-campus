@@ -227,9 +227,9 @@
      ===================================================================================== */
   /* Trilateration: one, two, then three circles, in turn. */
   Campus.gloss('g-circles', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.5), t = 0;
+    var C = api.colors, cv = api.canvas(0.86), t = 0;
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, s = Math.min(w / 100, h / 62), ox = (w - 100 * s) / 2, oy = (h - 62 * s) / 2;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, s = Math.min(w / 127, (h - 26) / 96), ox = w / 2 - 55.5 * s, oy = 19 * s;        // the three circles whole, and a row of their own for the words
       var T = [[20, 18], [80, 20], [52, 52]], P = [44, 30], cols = [C.a, C.b, C.c], m = 1 + Math.floor(t / 1.6) % 3, k;
       ctx.clearRect(0, 0, w, h);
       for (k = 0; k < m; k++) K.ring(ctx, ox + T[k][0] * s, oy + T[k][1] * s, H.dist(P, T[k]) * s, cols[k], 2);

@@ -76,7 +76,7 @@
      ===================================================================================== */
   function framesScene(ctx, w, h, C, hours, ecef, o) {
     o = o || {};
-    var cx = o.cx || w / 2, cy = o.cy || h / 2, half = Math.min(w, h) / 2, r = o.small ? half * 0.3 : Math.max(14, (half - 12) / (K.R_GEO / K.RE + 0.05)), rg = r * K.R_GEO / K.RE;
+    var cx = o.cx || w / 2, cy = o.cy || h / 2, half = Math.min(w, h) / 2, r = o.small ? (half - 5) / 4 : Math.max(14, (half - 12) / (K.R_GEO / K.RE + 0.05)), rg = r * K.R_GEO / K.RE;
     var th = hours * RATE, off = ecef ? -th : 0;                         // screen angle of the inertial X axis
     var gA = (off + th) * D2R, iA = off * D2R, sA = (off + th + SITE.lon) * D2R, geoA = (off + th + GEO_LON) * D2R, pA = (off + PLANE) * D2R, rs = r * Math.cos(SITE.lat * D2R), G, p, big = !o.small;
     if (big) K.ring(ctx, cx, cy, rg, C.line, 1.5, [3, 5]);
@@ -224,12 +224,12 @@
 
   /* ---------- glossary visuals ---------- */
   Campus.gloss('g-eci', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), t = 0;
+    var C = api.colors, cv = api.canvas(0.8), t = 2;
     function draw() { var ctx = cv.ctx; ctx.clearRect(0, 0, cv.w, cv.h); framesScene(ctx, cv.w, cv.h, C, t, false, { small: true }); }
     api.onDraw(draw); api.loop(function (dt) { t = ((t + dt * 1.5) % 24 + 24) % 24; draw(); });
   });
   Campus.gloss('g-ecef', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.62), t = 0;
+    var C = api.colors, cv = api.canvas(0.8), t = 2;
     function draw() { var ctx = cv.ctx; ctx.clearRect(0, 0, cv.w, cv.h); framesScene(ctx, cv.w, cv.h, C, t, true, { small: true }); }
     api.onDraw(draw); api.loop(function (dt) { t = ((t + dt * 1.5) % 24 + 24) % 24; draw(); });
   });

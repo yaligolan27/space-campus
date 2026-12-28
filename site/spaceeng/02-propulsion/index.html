@@ -4455,13 +4455,13 @@ window.ApolloKitLand = [
     rtl = way(s, rtl); ctx.save(); ctx.font = font || K.LABEL; ctx.fillStyle = color; ctx.direction = rtl ? 'rtl' : 'ltr';
     ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(line(s, rtl), x, y); ctx.restore();
   };
-  /* the plate under a label: dark on the night sky; light when the drawing stands on a light card of the glossary (?gl=light) */
-  function PLATE() { return document.documentElement.classList.contains('gl-light') ? 'rgba(235,240,250,0.88)' : 'rgba(0,0,0,0.62)'; }
+  /* the plate under a label. On the light page EMBED_JS (tools/build_hub_apollo.py) makes it a light one, in a lesson and in the glossary alike */
+  var PLATE = 'rgba(0,0,0,0.62)';
   /* Text on a dark plate, for labels that sit on top of a map or a busy drawing. */
   K.tag = function (ctx, s, x, y, color, font, align, rtl) {
     ctx.save(); ctx.font = font || K.SMALL; ctx.direction = way(s, rtl) ? 'rtl' : 'ltr';
     var tw = ctx.measureText(s).width, a = align || 'center', x0 = a === 'center' ? x - tw / 2 : a === 'right' ? x - tw : x;
-    ctx.fillStyle = PLATE(); ctx.fillRect(x0 - 5, y - 10, tw + 10, 20);
+    ctx.fillStyle = PLATE; ctx.fillRect(x0 - 5, y - 10, tw + 10, 20);
     ctx.restore();
     K.text(ctx, s, x, y, color, font || K.SMALL, a, rtl);
   };
@@ -7747,7 +7747,7 @@ window.ApolloKitLand = [
   /* One kilogram in each engine, and each of them pushes with the weight of one kilogram: how many seconds it lasts is its specific impulse. */
   var ROW = [[0, 'גז קר', 70, 'c'], [1, 'הידרזין', 225, 'b'], [4, 'נפט וחמצן', 340, 'b'], [6, 'מימן וחמצן', 450, 'b'], [8, 'מנוע הול', 1800, 'you'], [9, 'מנוע יוני', 3000, 'you']];
   Campus.gloss('g-isp', pic(0.94, function (ctx, w, h, t, C, api) {
-    var u = t % 9, now = u < 1.5 ? 3000 : Math.min(3000, (u - 1.5) / 5 * 3000), top = 24, d = (h - top) / 6, s = Math.min(26, d - 4), x0 = w * 0.43, W = w - x0 - 46;
+    var u = t % 9, now = u < 1.5 ? 3000 : Math.min(3000, (u - 1.5) / 5 * 3000), top = 24, d = (h - top) / 6, s = Math.min(26, d - 4), x0 = Math.max(w * 0.43, 74 + s), W = w - x0 - 46;
     T(ctx, 'כמה שניות ק"ג דלק מחזיק את משקלו', w / 2, 9, C.text);
     ROW.forEach(function (e, i) {
       var y = top + (i + 0.5) * d, a = e[2] / 3000 * W, b = Math.min(now, e[2]) / 3000 * W, col = C[e[3]]; engine(ctx, e[0], x0 - 8 - s, y - s / 2, s, api); K.text(ctx, e[1], x0 - 14 - s, y, C.text, K.SMALL, 'right', true);
@@ -7784,7 +7784,7 @@ window.ApolloKitLand = [
   Campus.gloss('g-expansion', pic(1.06, function (ctx, w, h, t, C, api) {            // the same nozzle at three heights
     var g = 5, a = (w - 2 * g) / 3, top = 24, H1 = h - top - 42, s = Math.min(a * 0.5 / SL.w, H1 * 0.4 / SL.h);
     T(ctx, 'אותו נחיר בשלושה גבהים', w / 2, 10, C.text);
-    [['ליד הקרקע', 0.2, 'יתר', 'האוויר לוחץ'], ['4 ק"מ', 4.4, 'מותאמת', 'לחצים שווים'], ['בחלל', 60, 'חסר', 'הגז מתנפח']].forEach(function (o, i) {
+    [['קרקע', 0.2, 'יתר', 'הגז נלחץ'], ['4 ק"מ', 4.4, 'מותאמת', 'לחץ שווה'], ['חלל', 60, 'חסר', 'הגז מתנפח']].forEach(function (o, i) {
       var r = { x: (2 - i) * (a + g), y: top, w: a, h: H1 }, x = r.x + a / 2;                      // from right to left, as one reads
       R.inside(ctx, r, function () { N.sky(ctx, r, o[1], api, 0.8); N.shade(ctx, r, 34); firing(ctx, r, x, r.y + 26 + SL.h * s, s, H.pAir(o[1]), t, api); R.word(ctx, o[0], x, r.y + 13, '#FFFFFF', K.SMALL, true, 'center'); }, 10);
       T(ctx, o[2], x, h - 27, C.you); T(ctx, o[3], x, h - 11, C.muted);
@@ -7890,7 +7890,7 @@ window.ApolloKitLand = [
       N.stay(ctx, r, 0.7, api); if (!im) return; N.shade(ctx, r, 60, true);
       [[0.27, 1, 'הדחף שווה למשקל', 'המשגר מרחף במקום'], [0.73, 1.5, 'הדחף גדול פי 1.5', 'המשגר מטפס']].forEach(function (o) {
         var x = w * o[0], y = y0 - (o[1] - 1) * 0.5 * 9.81 * s * s * k, m = y - 13 * k, X = 5.2 * k; V.fire(ctx, x, y + 1.25 * k, 3.1 * k, 11 * k, t + o[0], 1e5); V.whole(ctx, im, x, y, k);
-        R.arrow(ctx, x + X, m, x + X, m + a, C.e, 4); R.arrow(ctx, x - X, m, x - X, m - a * o[1], C.b, 4); word(ctx, w, 'משקל', x + X + 9, m + a * 0.5, '#FFFFFF', K.SMALL, 'left'); word(ctx, w, 'דחף', x - X - 9, m - a * 0.5, '#FFFFFF', K.SMALL, 'right');
+        R.arrow(ctx, x + X, m, x + X, m + a, C.e, 4); R.arrow(ctx, x - X, m, x - X, m - a * o[1], C.b, 4); word(ctx, w, 'משקל', x + X + 9, m + a * 0.5, '#FFFFFF', K.SMALL, 'left'); word(ctx, w, 'דחף', x - X - 9, Math.max(14, m - a * 0.5), '#FFFFFF', K.SMALL, 'right');
         word(ctx, w, o[2], x, h - 30, '#FFFFFF'); word(ctx, w, o[3], x, h - 13, '#FFFFFF');
       });
       dark(ctx, r, q.veil);
@@ -8027,12 +8027,12 @@ window.ApolloKitLand = [
     [['נבדק על הקרקע,', C.text], ['ועוד לא טס', C.text], ['דחף סגולי: 850 עד 1,000', C.you]].forEach(function (o, a) { K.text(ctx, o[0], X - q - 9, Y - 20 + a * 19, o[1], K.SMALL, 'right', true); });
   }));
   Campus.gloss('g-bell', L.fixed(1.13, function (ctx, w, h, C) {                       // the same throat and the same exit: the bell is shorter, and its gas leaves almost straight
-    var o = { rc: 2, lc: 2.4 }, A = N.cone(16, 15, o), B = N.bell(16, o), k = w / 22.6, x = 3.6 * k + 16, q = 4.7 * k, xa = x + A.L * k, xb = x + B.L * k;
-    [[A, 26 + q, 15, C.b, 'חרוט של 15°'], [B, 26 + 3 * q + 20, 6, C.a, 'פעמון: 80% מהאורך']].forEach(function (s) {
+    var o = { rc: 2, lc: 2.4 }, A = N.cone(16, 15, o), B = N.bell(16, o), k = Math.min(w / 22.6, (h - 74) / 18.1), x = 3.6 * k + 16 + (w - 22.6 * k) / 2, q = 4.7 * k, xa = x + A.L * k, xb = x + B.L * k;
+    [[A, 26 + q, 15, C.b, 'חרוט של 15°'], [B, 26 + 3 * q + 20, 6, C.a, 'פעמון: 80% מהאורך']].forEach(function (s, bell) {
       var sh = s[0], y = s[1], xe = x + sh.L * k, re = sh.re * k, i;
       N.cut(ctx, { x: x, y: y, k: k, sh: sh, fl: N.flow(sh), pc: 5e6, pa: 1e5, t: 1, plume: false, half: re + 2, wall: 5, feed: 0 });
       for (i = -2; i <= 2; i++) { var u = i / 2 * 0.86, b = u * s[2] * D; K.arrow(ctx, xe + 4, y + u * re, xe + 4 + 25 * Math.cos(b), y + u * re + 25 * Math.sin(b), i ? s[3] : C.text, 2.4); }
-      T(ctx, s[4].replace('15°', '\u206615°\u2069'), x + sh.L * k * 0.42, y - re - 8, s[3]);
+      T(ctx, s[4].replace('15°', '\u206615°\u2069'), bell ? xa - 7 : x + sh.L * k * 0.42, y - re - (bell ? 10 : 8), s[3], K.SMALL, bell ? 'right' : 'center');
     });
     ctx.save(); ctx.setLineDash([3, 4]); ctx.strokeStyle = C.muted; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(xa, 26 + 2 * q - 4); ctx.lineTo(xa, 26 + 4 * q + 18); ctx.moveTo(xb, 26 + 4 * q + 4); ctx.lineTo(xb, 26 + 4 * q + 18); ctx.stroke(); ctx.restore();
     T(ctx, 'הגז יוצא כמעט ישר, והנחיר קצר', w / 2, h - 10, C.text);
@@ -8064,7 +8064,7 @@ window.ApolloKitLand = [
     T(ctx, 'כל התמרונים, במטר בשנייה', w / 2, 10, C.text); K.text(ctx, 'יחד 193:', w - 2, h * 0.75, C.text, K.LABEL, 'right', true); K.text(ctx, '37 ק"ג דלק', w - 2, h * 0.75 + 19, C.text, K.LABEL, 'right', true);
   }));
   Campus.gloss('g-cold', pic(0.98, function (ctx, w, h, t, C, api) {                  // liquid oxygen boils far below zero: it bubbles and steams as long as it stands in its tank
-    var im = V.sheet(api), r = { x: 0, y: 0, w: w * 0.58, h: h }, k = (h - 58) / 8.6, x = r.w / 2, yb = h - 34, top = 24, low = 0.0, i, u, F = K.NUMS, x1 = w * 0.7, y0 = 34, y1 = h - 20, Y = function (d) { return y0 + (20 - d) / 293 * (y1 - y0); };
+    var im = V.sheet(api), r = { x: 0, y: 0, w: w * 0.58, h: h }, k = (h - 58) / 8.6, x = r.w / 2, yb = h - 34, top = 24, low = 0.0, i, u, F = K.NUMS, x1 = w * 0.665, y0 = 34, y1 = h - 20, Y = function (d) { return y0 + (20 - d) / 293 * (y1 - y0); };
     R.inside(ctx, r, function () {
       N.stay(ctx, { x: 0, y: 0, w: r.w, h: h * 1.06 }, 0.3, api); if (!im) return; N.shade(ctx, r, 30);
       V.tanks(ctx, im, x, yb, top, k, 0.86 - 0.05 * L.wave(t, 9), low, C.b, '#9ad3f5');
@@ -8080,7 +8080,7 @@ window.ApolloKitLand = [
   Campus.gloss('g-energy', pic(1.02, function (ctx, w, h, t, C, api) {                 // four places from which an engine can take its power
     var q = Math.min(w / 4 - 8, (h - 66) / 4 - 2), X = [w * 0.75, w * 0.25], Y = [24 + q, h - 28 - q], im = S.shot('engine-row', function () { api.redraw(); });
     T(ctx, 'מאיפה באה האנרגיה?', w / 2, 10, C.text);
-    [['הכימיה של הדלק', 0, 0], ['חשמל מלוחות השמש', 1, 0], ['כור גרעיני', 0, 1], ['אור השמש', 1, 1]].forEach(function (o, i) {
+    [['הכימיה של הדלק', 0, 0], ['חשמל מהשמש', 1, 0], ['כור גרעיני', 0, 1], ['אור השמש', 1, 1]].forEach(function (o, i) {
       var x = X[o[1]], y = Y[o[2]]; S.onBall(ctx, x, y, q);
       R.inside(ctx, { x: x - q, y: y - q, w: 2 * q, h: 2 * q }, function () {
         if (i === 0 && im) ctx.drawImage(im, 5 * 176, 0, 176, 176, x - q, y - q, 2 * q, 2 * q);

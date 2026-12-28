@@ -252,7 +252,7 @@
       K.arrow(ctx, (x0 + x1) / 2, yt, x1, yt, C.a, 2); K.arrow(ctx, (x0 + x1) / 2, yt, x0, yt, C.a, 2);
       K.text(ctx, 'אורך גל', (x0 + x1) / 2, yt - 12, C.a, K.SMALL, 'center', true);
       K.arrow(ctx, x0 + l * sc / 2, y, x0 + l * sc / 2, y + A * sc, C.b, 2);
-      K.text(ctx, 'משרעת', x0 + l * sc / 2 + 8, y + A * sc / 2, C.b, K.SMALL, 'left', true);
+      K.text(ctx, 'משרעת', Math.max(34, x0 + l * sc / 2), y + A * sc + 13, C.b, K.SMALL, 'center', true);
     });
   });
   Campus.gloss('g-spectrum', function (host, api) {

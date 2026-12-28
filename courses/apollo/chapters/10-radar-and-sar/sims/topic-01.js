@@ -239,9 +239,11 @@
       for (k = 0; k <= 900; k++) { a = -Math.PI / 2 + Math.PI * k / 900; p = H.pattern(a, dl.value, 1); var r = R * Math.max(0, 1 + H.db(p) / 35); pts.push([cx + r * Math.sin(a), cy - r * Math.cos(a)]); }
       pts.push([cx, cy]); H.fill(ctx, pts, C.a + '30'); pts.pop(); H.curve(ctx, pts, C.a, 1.8);
       ctx.save(); ctx.fillStyle = C.text; ctx.fillRect(cx - 18, cy, 36, 4); ctx.restore();
-      K.tag(ctx, 'אונה ראשית', cx, cy - R * 0.55, C.text, K.SMALL, 'center', true);
+      /* the names stand beside the lobes: the main one's at its right, the side lobes' at the left of the first of them */
+      var my = cy - R * 0.78, edge = pts.reduce(function (m, q) { return Math.abs(q[1] - my) < 8 ? Math.max(m, q[0]) : m; }, cx);
+      K.text(ctx, 'אונה ראשית', edge + 8, my, C.text, K.SMALL, 'left', true);
       var s1 = Math.asin(Math.min(1, 1.5 / dl.value)), r1 = R * Math.max(0, 1 + H.db(H.pattern(s1, dl.value, 1)) / 35);
-      if (1.5 / dl.value < 1) K.tag(ctx, 'אונת צד', cx + (r1 + 30) * Math.sin(s1), cy - (r1 + 16) * Math.cos(s1), C.muted, K.SMALL, 'center', true);
+      K.text(ctx, 'אונות צד', Math.max(54, cx - r1 * Math.sin(s1) - 8), cy - r1 * Math.cos(s1) - 12, C.muted, K.SMALL, 'right', true);
     });
   });
 })();

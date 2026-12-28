@@ -459,7 +459,7 @@
       [lm, -lm].forEach(function (la) { var p = P(la); K.dot(ctx, p[0], p[1], 4, C.b); });
       var la = lm * Math.sin(t * 1.6), q = P(la), wob = 5 * Math.cos(la) * Math.cos(la) * Math.sin(t * 22);
       K.sat(ctx, q[0] + wob, q[1] + wob * 0.6, C, null, 4);
-      K.text(ctx, 'נקודת מראה', P(lm)[0] + 8, P(lm)[1] - 4, C.b, K.SMALL, 'left', true);
+      K.text(ctx, 'נקודת מראה', P(lm)[0] + 6, P(lm)[1] - 15, C.b, K.SMALL, 'center', true);        // above the line, which is level there
     }
     api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
   });

@@ -7,6 +7,7 @@
      … --shots <dir>                                  a picture of every drawing that fails (with --all, of every drawing)
      … --part 1/2                                     half of the work, and 2/2 the other half: two machines at the same time (site-check.sh: four)
      … --only t1-find,t2-map                          only these drawings of the chapters: a few seconds, after a change in one of them
+     … --cards                                        only the small drawings of the glossary (25)
      … --rooms                                        no check: measures how many rows of its sheet every drawing of these chapters
                                                       leaves empty and writes it to sims/rooms.json (after it: build again). A few
                                                       minutes for a chapter, and with --only seconds
@@ -66,7 +67,10 @@
     23. the controls stand clear of one another: no name, no number (also the widest of its slider) and no button stands on another control or leaves the
         place (name_over in tools/build_hub_apollo.py)
     24. what a drawing says is said the way people say it, wherever a hand has brought its controls: never "1 שנים", and no number that is none (NaN). Of the
-        units that it knows the engine makes "שנה אחת" by itself (one() in engine/campus.js); the rest is written in the drawing */
+        units that it knows the engine makes "שנה אחת" by itself (one() in engine/campus.js); the rest is written in the drawing
+    25. the small drawings of the glossary (Campus.gloss), each on a card of its own, by day in an ordinary window and at night in one so low that the card
+        gets smaller: every one of them comes, and no word is cut or stands on another, at any moment of its movement and wherever a hand has brought its
+        controls */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
@@ -79,7 +83,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)), 'dist');
 const args = process.argv.slice(2), take = (name, n) => { const i = args.indexOf(name); return i < 0 ? '' : args.splice(i, n)[n - 1]; };
-const SHOTS = take('--shots', 2), SIZE = take('--size', 2), ALL = !!take('--all', 1), ROOMS = !!take('--rooms', 1), ONLY = take('--only', 2);
+const SHOTS = take('--shots', 2), SIZE = take('--size', 2), ALL = !!take('--all', 1), ROOMS = !!take('--rooms', 1), CARDS = !!take('--cards', 1), ONLY = take('--only', 2);
 const [PART, PARTS] = (take('--part', 2) || '1/1').split('/').map(Number);
 const SIZES = (SIZE ? [SIZE] : ['390x224', '359x298', '360x262', '738x330', '680x392', '573x670', '400x544', '400x411', '1342x714']).map((s) => s.split('x').map(Number));
 if (SHOTS) await mkdir(SHOTS, { recursive: true });
@@ -108,14 +112,15 @@ async function chapter(course, slug) {
   const leads = (L) => { const left = {}; for (const m of L) { if (m.v && m.s) left[m.v] = m.s; if (m.k === 'try') add(m.v, left[m.v], true); } };
   const walk = (o) => { if (!o || typeof o !== 'object') return; if (Array.isArray(o.m)) leads(o.m); add(o.v, o.s); if (o.sim) { add(o.sim, o.state); add(o.sim, o.show); } Object.values(o).forEach(walk); };
   for (const f of await readdir(dir)) if (f.replace(/\D/g, '') === slug.slice(0, 2)) walk(JSON.parse(await readFile(join(dir, f), 'utf8')));
-  const some = ONLY && !ROOMS ? ids.filter((id) => ONLY.split(',').includes(id)) : ids;      /* --rooms writes the whole file of a chapter anew: measure() */
-  return { name: course + '/' + slug.slice(0, 2), sims: resolve(ROOT, '../courses', course, 'chapters', slug, 'sims'), page: `/hub/${course}-sims/${slug}.html?stage&bare`, ids: some, shows: [...shows.values()].filter((x) => some.includes(x.id)) };
+  const of = (L) => ONLY && !ROOMS ? L.filter((id) => ONLY.split(',').includes(id)) : L, some = CARDS ? [] : of(ids);      /* --rooms writes the whole file of a chapter anew: measure() */
+  const small = of([...code.matchAll(/Campus\.gloss\(\s*['"]([\w-]+)['"]/g)].map((m) => m[1])), at = `/hub/${course}-sims/${slug}.html?`;
+  return { name: course + '/' + slug.slice(0, 2), sims: resolve(ROOT, '../courses', course, 'chapters', slug, 'sims'), page: at + 'stage&bare', card: at + 'gl=', small, ids: some, shows: [...shows.values()].filter((x) => some.includes(x.id)) };
 }
 const chapters = [];
 for (const dir of (await readdir(join(ROOT, 'hub'))).filter((d) => d.endsWith('-sims')).sort())
   for (const f of (await readdir(join(ROOT, 'hub', dir))).filter((x) => /^\d\d-.*\.js$/.test(x)).sort()) {
     const course = dir.replace(/-sims$/, ''), name = course + '/' + f.slice(0, 2);
-    if (args.length && !args.some((a) => name.startsWith(a))) continue; const ch = await chapter(course, f.replace(/\.js$/, '')); if (ch.ids.length) chapters.push(ch);
+    if (args.length && !args.some((a) => name.startsWith(a))) continue; const ch = await chapter(course, f.replace(/\.js$/, '')); if (ch.ids.length || ch.small.length) chapters.push(ch);
   }
 check('there are drawings to look at', chapters.length > 0, args.join(' '));
 
@@ -743,9 +748,10 @@ async function paper() {
 await paper();
 /* a drawing that moves by itself and takes 60 thousandths of a second for a picture: 20 pictures in 1.2 seconds without a rest between them, 10 with it */
 async function rests() {
+  const ch = chapters.find((c) => c.ids.length); if (!ch) return;
   const ctx = await browsers[0].newContext({ viewport: { width: 400, height: 544 }, reducedMotion: 'no-preference', locale: 'he-IL' }), page = await ctx.newPage(), name = 'a drawing that takes long';
   try {
-    await page.goto(BASE + chapters[0].page); await page.waitForSelector('html.stage'); await page.evaluate((show) => window.postMessage({ campusStage: 1, show, state: null, fresh: true }, '*'), chapters[0].ids[0]); await page.waitForSelector('figure.sim.on canvas');
+    await page.goto(BASE + ch.page); await page.waitForSelector('html.stage'); await page.evaluate((show) => window.postMessage({ campusStage: 1, show, state: null, fresh: true }, '*'), ch.ids[0]); await page.waitForSelector('figure.sim.on canvas');
     const n = await page.evaluate(() => new Promise((done) => { let n = 0; document.querySelector('figure.sim.on')._api.rec.loops.push(() => { const t = performance.now(); while (performance.now() - t < 60); n++; }); setTimeout(() => done(n), 1200); }));
     check(name + ' leaves the page as much time as it takes', n > 1 && n < 14, n + ' pictures in 1.2 seconds');
   } catch (e) { check(name, false, String(e).slice(0, 200)); }
@@ -794,6 +800,45 @@ async function falls() {
   await ctx.close();
 }
 await falls();
+/* the glossary of a chapter, eight drawings side by side, each in a frame like the one that glViz() in maslul/app.js gives it. How high the window around
+   them is, fit() in engine/campus.js asks */
+async function cards(browser, ch) {
+  const wrong = [], errors = [];
+  for (const [H, look, where] of [[900, 'light&day', ''], [300, 'dark', ' in a low window']]) {
+    const ctx = await browser.newContext({ viewport: { width: 2000, height: H }, reducedMotion: 'reduce', locale: 'he-IL' }), page = await ctx.newPage();
+    for (const s of [follow, crowd, blinds]) await ctx.addInitScript(s); page.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
+    try {
+      await page.goto(BASE + '/none');
+      for (let i = 0; i < ch.small.length; i += 8) {
+        const ids = ch.small.slice(i, i + 8);
+        await page.setContent('<body style="margin:0;display:flex">' + ids.map((id) => `<iframe style="border:0;width:244px;height:300px" src="${BASE + ch.card + look}#${id}"></iframe>`).join(''));
+        for (const [n, box] of (await page.$$('iframe')).entries()) {
+          const card = await box.contentFrame(); count++;
+          /* a drawing says when it still waits for its photograph, and on a card nobody takes that back: so it is asked anew */
+          await card.waitForFunction(() => { const f = document.getElementById('fig'), c = f && f._api && f.querySelector('.sim-stage canvas'); if (!c || !c.width) return false; c.waits = false; f._api.redraw(); return !c.waits && new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer).some((v) => v >>> 24 > 10); }, null, { ...SLOW, timeout: 30000 })
+            .then(() => card.evaluate(through), () => ['it does not come']).catch((e) => [String(e).slice(0, 160)]).then((L) => L.forEach((w) => wrong.push(ids[n] + where + ': ' + w)));
+        }
+      }
+    } catch (e) { wrong.push(String(e).slice(0, 200)); }
+    await ctx.close();
+  }
+  check(ch.name + ': on a card of the glossary every drawing comes, and no word of it is cut or stands on another', !wrong.length, '\n        ' + wrong.join('\n        '));
+  check(ch.name + ': on a card of the glossary nothing fails', !errors.length, [...new Set(errors)].join(' | '));
+}
+/* in the page of a card: half a minute of its time, and every control from end to end. What was wrong on the way, each thing once, and where */
+const through = () => {
+  const f = document.getElementById('fig'), c = f.querySelector('.sim-stage canvas'), rec = f._api.rec, out = {}; let T = 0;
+  const at = () => [...f.querySelectorAll('.ctl')].map((x) => [x.querySelector('.ctl-name'), x.querySelector('input[type=range]')]).filter(([n, x]) => n && x).map(([n, x]) => n.textContent + ' ' + x.value)
+    .concat([...f.querySelectorAll('.sim-controls [aria-pressed="true"]')].map((b) => b.textContent), T ? T.toFixed(1) + ' s' : []).join(', ');
+  const see = (fn) => { fn(); for (const w of [crowded(c), ...Object.entries(c.cutWords || {}).map(([s, n]) => `"${s}" is cut by ${n} px`)]) if (w) { const k = w.replace(/\d+/g, ''); out[k] = out[k] || w + ' [' + at() + ']'; } };
+  const time = (looks) => { for (let i = 0; i < looks && rec.loops.length; i++) see(() => { for (let k = 0; k < 3; k++) { T += 0.1; rec.loops.forEach((q) => q(0.1, T)); } }); }, to = (e, v) => { e.value = v; e.dispatchEvent(new Event('input')); };
+  window.blind = true; see(() => f._api.redraw()); time(100);
+  for (const e of f.querySelectorAll('.sim-controls input[type=range], .sim-controls .sim-btn')) {
+    if (e.type !== 'range') { see(() => e.click()); time(10); continue; }
+    const was = e.value; for (let i = 0; i <= 12; i++) see(() => to(e, +e.min + (e.max - e.min) * i / 12)); see(() => to(e, was));
+  }
+  return Object.values(out);
+};
 /* a long chapter is looked at in pieces of about 50 pictures, side by side (spaceeng/01.2 is its second piece): else its page is still at work long after all the others */
 function pieces(ch) {
   const all = Array.from({ length: Math.ceil(ch.shows.length / 60) }, () => ({ ...ch, ids: [], shows: [] }));
@@ -801,17 +846,18 @@ function pieces(ch) {
   return all.map((p, i) => ({ ...p, piece: all.length > 1 ? '.' + (i + 1) : '' }));
 }
 /* the longest first, six at a time in a browser: a page waits more than it works. Each goes to the part that has the least so far, so that all parts are about as long:
-   how long all the drawings take at a size was measured, in seconds. At 400×544, the ordinary window, most of the other checks are made */
-const LONG = { '390x224': 86, '359x298': 71, '360x262': 75, '738x330': 62, '680x392': 95, '573x670': 95, '400x544': 481, '400x411': 120, '1342x714': 134 }, parts = Array(PARTS).fill(0);
-const jobs = chapters.flatMap(pieces).flatMap((c) => SIZES.map((s) => [c, s, c.shows.length * (LONG[s.join('x')] || 100)])).sort((a, b) => b[2] - a[2])
+   how long all the drawings take at a size was measured, in seconds. At 400×544, the ordinary window, most of the other checks are made.
+   CARD: the same for a card of the glossary, and there are fewer of them (150 seconds × 1634 pictures / 465 cards) */
+const LONG = { '390x224': 86, '359x298': 71, '360x262': 75, '738x330': 62, '680x392': 95, '573x670': 95, '400x544': 481, '400x411': 120, '1342x714': 134 }, CARD = 530, parts = Array(PARTS).fill(0);
+const jobs = chapters.flatMap(pieces).flatMap((c) => SIZES.map((s) => [c, s, c.shows.length * (LONG[s.join('x')] || 100)])).concat(SIZE ? [] : chapters.filter((c) => c.small.length).map((c) => [c, null, c.small.length * CARD])).sort((a, b) => b[2] - a[2])
   .filter((j) => { const p = parts.indexOf(Math.min(...parts)); parts[p] += j[2]; return p === PART - 1; }), all = jobs.length;
 const seconds = () => Math.round((Date.now() - started) / 1000); let done = 0;
 const tell = setInterval(() => console.log(`  ${seconds()} seconds: ${done} of ${all}`), 60000);      /* a run that is stopped in its middle has said how far it came */
-await Promise.all(Array.from({ length: +process.env.HANDS || 6 * browsers.length }, async (_, i) => { while (jobs.length) { await look(browsers[i % browsers.length], ...jobs.shift().slice(0, 2)); done++; } }));
+await Promise.all(Array.from({ length: +process.env.HANDS || 6 * browsers.length }, async (_, i) => { while (jobs.length) { const [c, size] = jobs.shift(), b = browsers[i % browsers.length]; await (size ? look(b, c, size) : cards(b, c)); done++; } }));
 clearInterval(tell);
 const back = await (await reader(browsers[0])).evaluate((L) => L.flatMap(([id, way, html]) => backwards(html, way, true).map((x) => id + ': ' + x)), [...said.values()]);
-check(`in ${said.size} lines that the drawings write a formula and a name are read from left to right`, said.size && !back.length, '\n        ' + back.join('\n        '));
+if (chapters.some((c) => c.ids.length)) check(`in ${said.size} lines that the drawings write a formula and a name are read from left to right`, said.size && !back.length, '\n        ' + back.join('\n        '));
 await Promise.all(browsers.map((b) => b.close()));
 server.close();
-console.log(`drawings: ${chapters.reduce((n, c) => n + c.ids.length, 0)} of ${chapters.length} chapters${PARTS > 1 ? `, part ${PART} of ${PARTS}` : ''}, ${count} pictures, ${seconds()} seconds on ${cpus().length} × ${cpus()[0].model}. ${pass} passed, ${fail} failed`);
+console.log(`drawings: ${chapters.reduce((n, c) => n + c.ids.length, 0)} of ${chapters.length} chapters, ${chapters.reduce((n, c) => n + c.small.length, 0)} of their glossaries${PARTS > 1 ? `, part ${PART} of ${PARTS}` : ''}, ${count} pictures, ${seconds()} seconds on ${cpus().length} × ${cpus()[0].model}. ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

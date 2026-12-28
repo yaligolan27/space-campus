@@ -5187,13 +5187,13 @@ window.ApolloKitLand = [
     rtl = way(s, rtl); ctx.save(); ctx.font = font || K.LABEL; ctx.fillStyle = color; ctx.direction = rtl ? 'rtl' : 'ltr';
     ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(line(s, rtl), x, y); ctx.restore();
   };
-  /* the plate under a label: dark on the night sky; light when the drawing stands on a light card of the glossary (?gl=light) */
-  function PLATE() { return document.documentElement.classList.contains('gl-light') ? 'rgba(235,240,250,0.88)' : 'rgba(0,0,0,0.62)'; }
+  /* the plate under a label. On the light page EMBED_JS (tools/build_hub_apollo.py) makes it a light one, in a lesson and in the glossary alike */
+  var PLATE = 'rgba(0,0,0,0.62)';
   /* Text on a dark plate, for labels that sit on top of a map or a busy drawing. */
   K.tag = function (ctx, s, x, y, color, font, align, rtl) {
     ctx.save(); ctx.font = font || K.SMALL; ctx.direction = way(s, rtl) ? 'rtl' : 'ltr';
     var tw = ctx.measureText(s).width, a = align || 'center', x0 = a === 'center' ? x - tw / 2 : a === 'right' ? x - tw : x;
-    ctx.fillStyle = PLATE(); ctx.fillRect(x0 - 5, y - 10, tw + 10, 20);
+    ctx.fillStyle = PLATE; ctx.fillRect(x0 - 5, y - 10, tw + 10, 20);
     ctx.restore();
     K.text(ctx, s, x, y, color, font || K.SMALL, a, rtl);
   };
@@ -6158,13 +6158,13 @@ window.ApolloKitLand = [
     ctx.save(); ctx.font = font || K.LABEL; ctx.fillStyle = color; ctx.direction = rtl ? 'rtl' : 'ltr';
     ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); ctx.restore();
   };
-  /* the plate under a label: dark on the night sky; light when the drawing stands on a light card of the glossary (?gl=light) */
-  function PLATE() { return document.documentElement.classList.contains('gl-light') ? 'rgba(235,240,250,0.88)' : 'rgba(0,0,0,0.62)'; }
+  /* the plate under a label. On the light page EMBED_JS (tools/build_hub_apollo.py) makes it a light one, in a lesson and in the glossary alike */
+  var PLATE = 'rgba(0,0,0,0.62)';
   /* Text on a dark plate, for labels that sit on top of a map or a busy drawing. */
   K.tag = function (ctx, s, x, y, color, font, align, rtl) {
     ctx.save(); ctx.font = font || K.SMALL; ctx.direction = rtl ? 'rtl' : 'ltr';
     var tw = ctx.measureText(s).width, a = align || 'center', x0 = a === 'center' ? x - tw / 2 : a === 'right' ? x - tw : x;
-    ctx.fillStyle = PLATE(); ctx.fillRect(x0 - 5, y - 10, tw + 10, 20);
+    ctx.fillStyle = PLATE; ctx.fillRect(x0 - 5, y - 10, tw + 10, 20);
     ctx.restore();
     K.text(ctx, s, x, y, color, font || K.SMALL, a, rtl);
   };
@@ -12361,7 +12361,7 @@ window.ApolloCh4Land = [
     K.arrow(ctx, p.x + p.u / n * 9, p.y + p.v / n * 9, p.x + p.u / n * 9 + p.u * 0.2, p.y + p.v / n * 9 + p.v * 0.2, C.b, 3.4); sat(ctx, p.x, p.y, 6);
   }));
   Campus.gloss('g-third', pic(1.16, function (ctx, w, h, t, C) {                   // four times the radius: in the time of one round, the inner satellite makes eight
-    var r2 = w * 0.42, r1 = r2 / 4, cx = w / 2, cy = r2 + 12, n = mod(t + 4.9, 12) / 1.5, a = Math.PI / 2 + TAU * n, b = Math.PI / 2 + TAU * n / 8;
+    var r2 = Math.min(w * 0.42, (h - 68) / 2), r1 = r2 / 4, cx = w / 2, cy = r2 + 9, n = mod(t + 4.9, 12) / 1.5, a = Math.PI / 2 + TAU * n, b = Math.PI / 2 + TAU * n / 8;
     earth(ctx, cx, cy, 13, C);
     [[r1, a, C.a, 4.4, 2.6], [r2, b, C.you, 5, 0.33]].forEach(function (o) { K.ring(ctx, cx, cy, o[0], o[2] + '77', 1.4); tail(ctx, cx, cy, o[0], o[1], o[4], o[2]); sat(ctx, cx + o[0] * Math.cos(o[1]), cy - o[0] * Math.sin(o[1]), o[3], { turn: Math.PI / 2 - o[1] }); });
     T(ctx, 'הקפות באותו זמן:', w / 2, h - 46, C.text);
@@ -12530,7 +12530,7 @@ window.ApolloCh4Land = [
   function flies(ctx, G, q, near, s) { var p = place(G, q); if (p.z >= 0 === near) sat(ctx, p.x, p.y, s || 6); }
 
   Campus.gloss('g-ellipse', pic(0.95, function (ctx, w, h, t, C, api, o) {         // two fixed points: the ways to them from any point of the ellipse, put together, are always as long as the whole ellipse
-    var e = o.sep.value / 100, a = w * 0.35, y = a + 6, q = orbit(w / 2, y, a, e), u = 2.1 + t * 0.8, x = w / 2 + a * Math.cos(u), v = y - q.b * Math.sin(u), f = w / 2 - a * e, l = a * (1 + e * Math.cos(u)), by = y + a + 12;
+    var e = o.sep.value / 100, a = Math.min(w * 0.35, (h - 57) / 2), y = a + 6, q = orbit(w / 2, y, a, e), u = 2.1 + t * 0.8, x = w / 2 + a * Math.cos(u), v = y - q.b * Math.sin(u), f = w / 2 - a * e, l = a * (1 + e * Math.cos(u)), by = y + a + 9;
     q.piece(ctx, 0, TAU, C.text, 2); K.line(ctx, f, y, x, v, C.a, 2.8); K.line(ctx, q.f, y, x, v, C.c, 2.8); earth(ctx, q.f, y, 13, C); K.dot(ctx, f, y, 4.5, C.b); K.ring(ctx, q.f, y, 15.5, C.b, 2); sat(ctx, x, v, 6);
     [-1, 1].forEach(function (s) { K.line(ctx, w / 2 + s * a, y + 4, w / 2 + s * a, by + 6, C.muted + '88', 1, [2, 4]); }); K.line(ctx, w / 2 - a, by, w / 2 - a + l, by, C.a, 6); K.line(ctx, w / 2 - a + l, by, w / 2 + a, by, C.c, 6);
     T(ctx, 'הכחול והירוק יחד: תמיד אותו אורך', w / 2, h - 26, C.text); T(ctx, 'שני המוקדים: כדור הארץ ונקודה ריקה', w / 2, h - 9, C.b);
@@ -12691,7 +12691,7 @@ window.ApolloCh4Land = [
     R.sun(ctx, cx, sy, 13, api, 2); ctx.save(); ctx.strokeStyle = C.muted + '99'; ctx.lineWidth = 1.3; ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.arc(cx, sy, ro, 38 * D, 142 * D); ctx.stroke(); ctx.restore();
     ctx.save(); ctx.globalAlpha = 0.5; earth(ctx, way0[0], way0[1], r, C, 90, 0); ctx.restore(); hand(way0, a0, C.a + '99', r + 17);
     earth(ctx, p[0], p[1], r, C, 90, Math.round(mod(-turn / D - 90 + 180, 360) - 180)); if (late) hand(p, a0, C.a, r + 17, [5, 4]);
-    if (late) { ctx.save(); ctx.strokeStyle = C.you; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(p[0], p[1], r + 8, -a0 - (B - A) * x, -a0); ctx.stroke(); ctx.restore(); T(ctx, 'אל הכוכב', p[0] + (r + 22) * Math.cos(a0) + 4, p[1] - (r + 22) * Math.sin(a0), C.a, K.SMALL, 'left'); } hand(p, turn, late && x > 0 ? C.you : C.a, r + 17);
+    if (late) { ctx.save(); ctx.strokeStyle = C.you; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(p[0], p[1], r + 8, -a0 - (B - A) * x, -a0); ctx.stroke(); ctx.restore(); T(ctx, 'אל הכוכב', p[0] + (r + 17) * Math.cos(a0) + 9, p[1] - (r + 17) * Math.sin(a0) - 12, C.a, K.SMALL); } hand(p, turn, late && x > 0 ? C.you : C.a, r + 17);
     T(ctx, 'לא בקנה מידה', w - 4, 9, C.muted, K.SMALL, 'right'); T(ctx, 'סיבוב שלם מול הכוכבים: \u206623:56\u2069 שעות', w / 2, h - 26, C.a); T(ctx, 'ועוד קצת, עד השמש: \u206624:00\u2069', w / 2, h - 9, C.you); gone(ctx, w, h - 36, q.veil);
   }));
   Campus.gloss('g-delay', pic(0.64, function (ctx, w, h, t, C) {                    // to scale: a radio wave leaves the ground, and reaches the near satellite at once and the far one after 120 thousandths of a second
@@ -12703,8 +12703,8 @@ window.ApolloCh4Land = [
     T(ctx, 'הגל בדרך כבר ' + Math.min(119, Math.floor(ms)) + ' אלפיות שנייה', w / 2, h - 26, C.b); T(ctx, 'כל 300 ק"מ מוסיפים אלפית שנייה', w / 2, h - 9, C.text);
   }));
   Campus.gloss('g-noon', pic(0.95, function (ctx, w, h, t, C, api) {               // from above the north pole: the hour of a place is told by its angle to the Sun
-    var cx = w / 2 + 15, cy = (h - 38) / 2, r = (h - 38) * 0.33, hour = mod(9 + t * 1.6, 24), a = Math.PI + (hour - 12) * 15 * D, ro = r + 16, p = [cx + r * 0.85 * Math.cos(a), cy - r * 0.85 * Math.sin(a)], m = Math.floor(hour * 6) * 10, k, g;
-    R.sun(ctx, 15, cy, 13, api, 1.8); earth(ctx, cx, cy, r, C, 90, Math.round(mod(35 - a / D - 90 + 180, 360) - 180));
+    var cx = w / 2 + 15, cy = (h - 38) / 2, r = (h - 38) * 0.31, hour = mod(9 + t * 1.6, 24), a = Math.PI + (hour - 12) * 15 * D, ro = r + 15, p = [cx + r * 0.85 * Math.cos(a), cy - r * 0.85 * Math.sin(a)], m = Math.floor(hour * 6) * 10, k, g;
+    R.sun(ctx, 13, cy, 12, api, 1.8); earth(ctx, cx, cy, r, C, 90, Math.round(mod(35 - a / D - 90 + 180, 360) - 180));
     ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r + 0.5, 0, TAU); ctx.clip(); g = ctx.createLinearGradient(cx - 8, 0, cx + 10, 0); g.addColorStop(0, 'rgba(2,6,18,0)'); g.addColorStop(1, 'rgba(2,6,18,0.8)'); ctx.fillStyle = g; ctx.fillRect(cx - r - 2, cy - r - 2, 2 * r + 4, 2 * r + 4); ctx.restore();
     for (k = 0; k < 4; k++) { g = Math.PI + (k * 6 - 12) * 15 * D; T(ctx, ['\u20660:00\u2069', '\u20666:00\u2069', '\u206612:00\u2069', '\u206618:00\u2069'][k], cx + (ro + (k % 2 ? 0 : 6)) * Math.cos(g), cy - ro * Math.sin(g), C.muted, K.SMALL); }
     L.rim(ctx, 2, function () { K.line(ctx, cx, cy, p[0], p[1], C.you, 2.4); }); K.dot(ctx, p[0], p[1], 5, C.you);

@@ -2871,6 +2871,12 @@ var App = (function () {
     return h('section', { class: 'card pnl' }, [h('h2', {}, 'הנתונים לא נטענו'), h('p', { class: 'lead' }, (e && e.text) || A.explain(e)),
       h('div', { class: 'f-actions' }, [btn('לנסות שוב', 'btn', retry)])]);
   }
+  /* a link to the card of a trainee who is not theirs, or who is not here any more: trying again would get the same answer, so it says why and leads to the list */
+  function shutCard() {
+    return h('div', {}, [h('a', { class: 'back', href: L('trainees') }, [chev(true), 'לרשימת החניכים']),
+      h('section', { class: 'card pnl' }, [h('h2', {}, senior() ? 'הכרטיס הזה לא נמצא' : 'הכרטיס הזה לא פתוח לך'),
+        h('p', { class: 'lead' }, senior() ? 'ייתכן שהחשבון נמחק, או שחסר חלק מהקישור.' : 'מפקד/ת אישי/ת רואה רק את החניכים שהוצמדו אליו/ה. הסגל הבכיר קובע מי אצל מי.')])]);
+  }
   function boot() {
     A.me().then(function (m) {
       S.me = m;
@@ -2972,8 +2978,9 @@ var App = (function () {
       S.focus = '';
     }, function (e) {
       if (seq !== S.seq) return;
-      if (!(e && e.code === '42501')) console.error(e);
-      S.stands = ''; App.clear(view).appendChild(errorCard(e, function () { S.data = {}; return route(); }));
+      var shut = !!e && e.code === '42501';
+      if (!shut) console.error(e);
+      S.stands = ''; App.clear(view).appendChild(shut && r.id ? shutCard() : errorCard(e, function () { S.data = {}; return route(); }));
     });
   }
   window.addEventListener('hashchange', function () { if (S.home && C() && here()) { route(); window.scrollTo(0, 0); } });

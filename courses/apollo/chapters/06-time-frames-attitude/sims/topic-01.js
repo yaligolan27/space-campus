@@ -257,7 +257,8 @@
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h; ctx.clearRect(0, 0, w, h);
       var G = leapChart(ctx, C, 10, 10, w - 10, h - 10, 1970, 2036, true);
-      K.tag(ctx, 'TAI', G.X(1972), G.Y(0) + 13, C.a, K.SMALL, 'left'); K.tag(ctx, 'UTC', G.X(1975), G.Y(22), C.b, K.SMALL, 'left'); K.tag(ctx, '37 שניות', G.X(2034), G.Y(32), C.b, K.SMALL, 'right', true);
+      K.tag(ctx, 'TAI', G.X(1972), G.Y(0) + 13, C.a, K.SMALL, 'left'); K.tag(ctx, 'GPS', G.X(2034), G.Y(19) - 12, C.c, K.SMALL, 'right');
+      K.tag(ctx, 'UTC', G.X(1973), G.Y(27), C.b, K.SMALL, 'left'); K.tag(ctx, '37 שניות', G.X(2034), G.Y(32), C.b, K.SMALL, 'right', true);
     });
   });
 })();

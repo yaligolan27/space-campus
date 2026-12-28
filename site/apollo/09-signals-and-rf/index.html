@@ -4249,13 +4249,13 @@ window.ApolloKitLand = [
     rtl = way(s, rtl); ctx.save(); ctx.font = font || K.LABEL; ctx.fillStyle = color; ctx.direction = rtl ? 'rtl' : 'ltr';
     ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(line(s, rtl), x, y); ctx.restore();
   };
-  /* the plate under a label: dark on the night sky; light when the drawing stands on a light card of the glossary (?gl=light) */
-  function PLATE() { return document.documentElement.classList.contains('gl-light') ? 'rgba(235,240,250,0.88)' : 'rgba(0,0,0,0.62)'; }
+  /* the plate under a label. On the light page EMBED_JS (tools/build_hub_apollo.py) makes it a light one, in a lesson and in the glossary alike */
+  var PLATE = 'rgba(0,0,0,0.62)';
   /* Text on a dark plate, for labels that sit on top of a map or a busy drawing. */
   K.tag = function (ctx, s, x, y, color, font, align, rtl) {
     ctx.save(); ctx.font = font || K.SMALL; ctx.direction = way(s, rtl) ? 'rtl' : 'ltr';
     var tw = ctx.measureText(s).width, a = align || 'center', x0 = a === 'center' ? x - tw / 2 : a === 'right' ? x - tw : x;
-    ctx.fillStyle = PLATE(); ctx.fillRect(x0 - 5, y - 10, tw + 10, 20);
+    ctx.fillStyle = PLATE; ctx.fillRect(x0 - 5, y - 10, tw + 10, 20);
     ctx.restore();
     K.text(ctx, s, x, y, color, font || K.SMALL, a, rtl);
   };
@@ -5241,7 +5241,7 @@ window.ApolloKitLand = [
       RS.forEach(function (r, k) {
         H.curve(ctx, P, function (v) { return v / r[0] * 1000; }, 0, 12, 2, r[1], 2.2);
         var i = volt.value / r[0] * 1000; if (i <= 60) K.dot(ctx, P.X(volt.value), P.Y(i), 5, r[1]);
-        K.text(ctx, r[0] + ' Ω', P.b.x1 - 4, P.b.y0 + 12 + k * 17, r[1], K.NUMS, 'right');
+        K.text(ctx, r[0] + ' Ω', P.b.x0 + 6, P.b.y0 + 28 + k * 15, r[1], K.NUMS, 'left');      /* the corner that no line reaches */
       });
       K.text(ctx, 'מיליאמפר', P.b.x0 + 6, P.b.y0 + 12, C.muted, K.SMALL, 'left', true);
     });
@@ -5256,7 +5256,7 @@ window.ApolloKitLand = [
       if (ph.value) H.curve(ctx, P, function (t) { return Math.sin(TAU * t); }, 0, 2.5, 200, C.muted + 'aa', 1.5, [5, 4]);
       H.curve(ctx, P, function (t) { return Math.sin(TAU * t + phi); }, 0, 2.5, 300, C.a, 2.5);
       var t1 = (((0.25 - ph.value / 360) % 1) + 1) % 1, x1 = P.X(t1), x2 = P.X(t1 + 1), yA = P.Y(1), y0 = P.Y(0);
-      K.line(ctx, x1, y0, x1, yA, C.you, 2); K.text(ctx, 'A', x1 + 10, (y0 + yA) / 2, C.you, K.SYM);
+      K.line(ctx, x1, y0, x1, yA, C.you, 2); K.text(ctx, 'A', x1 + 8.5, y0 - 9, C.you, K.SYM.replace(/\d+px/, '15px'));
       K.arrow(ctx, (x1 + x2) / 2, yA - 6, x2, yA - 6, C.c, 1.6); K.arrow(ctx, (x1 + x2) / 2, yA - 6, x1, yA - 6, C.c, 1.6);
       K.text(ctx, 'T = 1/f', (x1 + x2) / 2, P.b.y0 - 6, C.c, K.NUMS);
     });
@@ -5557,7 +5557,7 @@ window.ApolloKitLand = [
       K.line(ctx, g.x0, y, g.x1, y, C.muted, 2);
       for (k = LO; k <= HI; k += 10) {
         var x = g.X(k); K.line(ctx, x, y - 8, x, y + 8, C.muted, 1.5);
-        if ((k - LO) % step === 0 || k === 0) {
+        if (((k - LO) % step === 0 || k === 0) && !(k === -10 && g.w < 300)) {        // on a short ruler 1/10 would touch the 1 beside it
           K.text(ctx, String(k), x, y + 20, C.c, K.NUMS);
           K.text(ctx, k >= 0 ? (k ? H.pow10(k / 10) : '1') : '1/' + H.pow10(-k / 10), x, y - 20, C.a, K.NUMS);
         }
@@ -5729,8 +5729,10 @@ window.ApolloKitLand = [
       H.frame(ctx, B, C, { yt: [1e-8, 1e-6, 1e-4, 1e-2] });
       H.ticks(ctx, B, C, [0, 4, 8, 12], null, [1, 1e-3, 1e-6, 1e-9], function (v) { return v === 1 ? '1' : H.pow10(Math.round(Math.log(v) / Math.LN10)); });
       H.curve(ctx, B, function (d) { return Math.max(1e-12, H.berBpsk(d)); }, 0, 13, 160, C.d, 2.5);
-      K.dot(ctx, B.X(snr.value), B.Y(Math.max(1e-9, p)), 6, C.you);
-      K.text(ctx, H.sci(p), B.X(snr.value) + 10, B.Y(Math.max(1e-9, p)) - 12, C.you, K.NUMS, 'left');
+      var px = B.X(snr.value), py = B.Y(Math.max(1e-9, p)), up = Math.max(0, py + 15 - B.b.y1);
+      K.dot(ctx, px, py, 6, C.you);
+      /* the number stands over the curve; near the right end there is room only under it */
+      if (px + 76 < w) K.text(ctx, H.sci(p), px + 10, py - 12, C.you, K.NUMS, 'left'); else K.text(ctx, H.sci(p), px - 12 - up, py + 6 - up, C.you, K.NUMS, 'right');
     });
   });
 })();

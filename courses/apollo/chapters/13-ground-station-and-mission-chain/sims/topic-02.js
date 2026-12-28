@@ -268,7 +268,7 @@
       }
       K.dot(ctx, cx, by - f, 6, C.b);
       K.tag(ctx, 'מזין', cx + 10, by - f - 14, C.b, K.SMALL, 'left', true);
-      K.tag(ctx, 'מחזיר', cx + D / 2 - 4, by - D * D / 16 / f - 4, C.text, K.SMALL, 'right', true);
+      K.text(ctx, 'מחזיר', w - 4, by + 3, C.text, K.SMALL, 'right', true);
     }
     api.onDraw(draw);
     api.loop(function (dt) { t += dt; draw(); });
@@ -282,7 +282,7 @@
       ctx.clearRect(0, 0, w, h);
       K.ring(ctx, cx, cy, r0, C.muted, 2); K.dot(ctx, cx, cy, 4, C.text);
       K.text(ctx, 'לכל הכיוונים', cx, h - 12, C.muted, K.SMALL, 'center', true);
-      var Gl = Math.pow(Math.PI * dl.value, 2), R = (w * 0.5) * Math.sqrt(Gl) / (Math.PI * 20) + r0, x0 = w * 0.44;
+      var Gl = Math.pow(Math.PI * dl.value, 2), R = (w * 0.42) * Math.sqrt(Gl) / (Math.PI * 20) + r0, x0 = w * 0.44;
       for (k = 0; k <= 360; k++) { var a = -Math.PI / 2 + Math.PI * k / 360, p = H.pattern(a, dl.value, 0.5), r = R * Math.sqrt(p); pts.push([x0 + r * Math.cos(a), cy + r * Math.sin(a)]); }
       pts.push([x0, cy]); H.fill(ctx, pts, C.b + '33'); pts.pop(); H.curve(ctx, pts, C.b, 1.8);
       K.dot(ctx, x0, cy, 4, C.text);
@@ -295,16 +295,16 @@
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, n, pts = [];
       ctx.clearRect(0, 0, w, h);
-      var A = H.chart(ctx, 34, 12, w - 46, h - 40, C, { x0: -6, x1: 6, y0: -40, y1: 0, xt: [-6, -3, 0, 3, 6], yt: [-40, -20, 0], fx: function (v) { return v === 0 ? '0' : v + 'λ/D'; } });
+      var A = H.chart(ctx, 34, 12, w - 46, h - 40, C, { x0: -6, x1: 6, y0: -40, y1: 0, xt: [-3, 0, 3], yt: [-40, -20, 0], fx: function (v) { return v === 0 ? '0' : v + 'λ/D'; } });
       for (n = 0; n <= 600; n++) { var u = -6 + 12 * n / 600; pts.push([A.X(u), A.Y(Math.max(-40, H.db(H.pattern(Math.asin(K.clamp(u / 20, -1, 1)), 20, 0))))]); }
       H.curve(ctx, pts, C.a, 1.8);
-      K.tag(ctx, 'אונה ראשית', A.X(0), A.Y(-8), C.a, K.SMALL, 'center', true);
-      K.tag(ctx, 'אונות צד', A.X(3.4), A.Y(-12), C.b, K.SMALL, 'center', true);
+      K.text(ctx, 'אונה ראשית', A.X(1) + 2, A.Y(-5), C.a, K.SMALL, 'left', true);
+      K.text(ctx, 'אונות צד', A.X(3.4), A.Y(-14), C.b, K.SMALL, 'center', true);
     });
   });
   /* Polarisation: linear and circular, side by side. */
   Campus.gloss('g-pol', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.45), t = 0;
+    var C = api.colors, cv = api.canvas(0.45), t = 0.35;
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, r = Math.min(w * 0.18, h * 0.32), y = h * 0.48, x1 = w * 0.73, x2 = w * 0.27, s = Math.sin(t * 3);
       ctx.clearRect(0, 0, w, h);

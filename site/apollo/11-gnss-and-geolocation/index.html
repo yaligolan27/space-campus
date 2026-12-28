@@ -4157,13 +4157,13 @@ window.ApolloKitLand = [
     rtl = way(s, rtl); ctx.save(); ctx.font = font || K.LABEL; ctx.fillStyle = color; ctx.direction = rtl ? 'rtl' : 'ltr';
     ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(line(s, rtl), x, y); ctx.restore();
   };
-  /* the plate under a label: dark on the night sky; light when the drawing stands on a light card of the glossary (?gl=light) */
-  function PLATE() { return document.documentElement.classList.contains('gl-light') ? 'rgba(235,240,250,0.88)' : 'rgba(0,0,0,0.62)'; }
+  /* the plate under a label. On the light page EMBED_JS (tools/build_hub_apollo.py) makes it a light one, in a lesson and in the glossary alike */
+  var PLATE = 'rgba(0,0,0,0.62)';
   /* Text on a dark plate, for labels that sit on top of a map or a busy drawing. */
   K.tag = function (ctx, s, x, y, color, font, align, rtl) {
     ctx.save(); ctx.font = font || K.SMALL; ctx.direction = way(s, rtl) ? 'rtl' : 'ltr';
     var tw = ctx.measureText(s).width, a = align || 'center', x0 = a === 'center' ? x - tw / 2 : a === 'right' ? x - tw : x;
-    ctx.fillStyle = PLATE(); ctx.fillRect(x0 - 5, y - 10, tw + 10, 20);
+    ctx.fillStyle = PLATE; ctx.fillRect(x0 - 5, y - 10, tw + 10, 20);
     ctx.restore();
     K.text(ctx, s, x, y, color, font || K.SMALL, a, rtl);
   };
@@ -5101,9 +5101,9 @@ window.ApolloKitLand = [
      ===================================================================================== */
   /* Trilateration: one, two, then three circles, in turn. */
   Campus.gloss('g-circles', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.5), t = 0;
+    var C = api.colors, cv = api.canvas(0.86), t = 0;
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, s = Math.min(w / 100, h / 62), ox = (w - 100 * s) / 2, oy = (h - 62 * s) / 2;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, s = Math.min(w / 127, (h - 26) / 96), ox = w / 2 - 55.5 * s, oy = 19 * s;        // the three circles whole, and a row of their own for the words
       var T = [[20, 18], [80, 20], [52, 52]], P = [44, 30], cols = [C.a, C.b, C.c], m = 1 + Math.floor(t / 1.6) % 3, k;
       ctx.clearRect(0, 0, w, h);
       for (k = 0; k < m; k++) K.ring(ctx, ox + T[k][0] * s, oy + T[k][1] * s, H.dist(P, T[k]) * s, cols[k], 2);
@@ -5307,10 +5307,12 @@ window.ApolloKitLand = [
   Campus.gloss('g-bias', function (host, api) {
     var C = api.colors, cv = api.canvas(0.5), t = 0;
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, s = Math.min(w / 100, h / 62), ox = (w - 100 * s) / 2, oy = (h - 62 * s) / 2;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, s = Math.min(w / 100, (h - 24) / 62), ox = (w - 100 * s) / 2, oy = (h - 24 - 62 * s) / 2;
       var T = [[18, 16], [84, 20], [52, 54]], P = [44, 30], cols = [C.a, C.b, C.c], e = 8 * Math.sin(t * 1.3), k;
       ctx.clearRect(0, 0, w, h);
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h - 24); ctx.clip();      /* the circles end above the line of words */
       for (k = 0; k < 3; k++) K.ring(ctx, ox + T[k][0] * s, oy + T[k][1] * s, Math.max(1, H.dist(P, T[k]) + e) * s, cols[k], 2);
+      ctx.restore();
       for (k = 0; k < 3; k++) H.mast(ctx, ox + T[k][0] * s, oy + T[k][1] * s, cols[k], 0.9);
       H.phone(ctx, ox + P[0] * s, oy + P[1] * s, C, 0.85);
       K.text(ctx, Math.abs(e) < 0.6 ? 'השעון נכון: נקודה אחת' : 'שעון שטועה: כל המעגלים ' + (e > 0 ? 'גדולים' : 'קטנים') + ' מדי', w / 2, h - 10, C.text, K.SMALL, 'center', true);
@@ -5328,8 +5330,8 @@ window.ApolloKitLand = [
       for (k = 0; k <= 120; k++) { x = 200 * Math.pow(200, k / 120); net.push([P.X(x), P.Y(relGR(x) + relSR(x))]); }
       H.curve(ctx, net, C.a, 2.4);
       var gx = P.X(20200), gy = P.Y(relGR(20200) + relSR(20200));
-      K.dot(ctx, gx, gy, 4, C.you); K.text(ctx, 'GPS: +38', gx, gy - 13, C.text, K.SMALL);
-      K.text(ctx, 'מקדים', 36, P.Y(30), C.muted, K.SMALL, 'left', true); K.text(ctx, 'מפגר', 36, P.Y(-20), C.muted, K.SMALL, 'left', true);
+      K.dot(ctx, gx, gy, 4, C.you); K.text(ctx, 'GPS: +38', gx - 10, gy - 6, C.text, K.SMALL, 'right');
+      K.text(ctx, 'מקדים', 36, P.Y(30), C.muted, K.SMALL, 'left', true); K.text(ctx, 'מפגר', w - 14, P.Y(-16), C.muted, K.SMALL, 'right', true);
       K.text(ctx, 'גובה', w / 2, h - 8, C.muted, K.SMALL, 'center', true);
     });
   });
@@ -5603,7 +5605,7 @@ window.ApolloKitLand = [
      ===================================================================================== */
   /* Ionospheric delay: two signals cross the ionosphere; the lower frequency comes out later. */
   Campus.gloss('g-iono', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.45), t = 0;
+    var C = api.colors, cv = api.canvas(0.45), t = 2.4;
     function xAt(tt, r, w) {                                     // position of a pulse that slows inside the layer, more for the lower frequency
       var V = (w - 50) / 2, a = w * 0.35, b = w * 0.65, t1 = (a - 10) / V, vin = V / (1 + 0.6 * r), t2 = t1 + (b - a) / vin;
       if (tt <= t1) return 10 + V * tt;
@@ -5636,7 +5638,8 @@ window.ApolloKitLand = [
       K.line(ctx, rx - 200 * Math.cos(e), gy - 200 * Math.sin(e), rx, gy, C.a, 2);
       K.line(ctx, wx - 220 * Math.cos(e), ry - 220 * Math.sin(e), wx, ry, C.b, 2); K.arrow(ctx, wx, ry, rx, gy, C.b, 2);
       H.phone(ctx, rx, gy - 9, C, 0.8);
-      K.tag(ctx, 'ישיר', rx - 90, gy - 70, C.a, K.SMALL, 'center', true); K.tag(ctx, 'מוחזר: דרך ארוכה יותר', wx - 60, ry - 28, C.b, K.SMALL, 'center', true);
+      K.text(ctx, 'ישיר', rx - 62, gy - 24, C.a, K.SMALL, 'center', true);      /* between the lines, so that no word lies on one */
+      K.text(ctx, 'מוחזר:', rx - 5, ry - 14, C.b, K.SMALL, 'center', true); K.text(ctx, 'דרך ארוכה יותר', rx - 2, ry + 2, C.b, K.SMALL, 'center', true);
     });
   });
   /* DOP: the same range error, two skies. Spread satellites give a small ellipse, bunched ones a long one. */

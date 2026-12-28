@@ -4232,13 +4232,13 @@ window.ApolloKitLand = [
     rtl = way(s, rtl); ctx.save(); ctx.font = font || K.LABEL; ctx.fillStyle = color; ctx.direction = rtl ? 'rtl' : 'ltr';
     ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(line(s, rtl), x, y); ctx.restore();
   };
-  /* the plate under a label: dark on the night sky; light when the drawing stands on a light card of the glossary (?gl=light) */
-  function PLATE() { return document.documentElement.classList.contains('gl-light') ? 'rgba(235,240,250,0.88)' : 'rgba(0,0,0,0.62)'; }
+  /* the plate under a label. On the light page EMBED_JS (tools/build_hub_apollo.py) makes it a light one, in a lesson and in the glossary alike */
+  var PLATE = 'rgba(0,0,0,0.62)';
   /* Text on a dark plate, for labels that sit on top of a map or a busy drawing. */
   K.tag = function (ctx, s, x, y, color, font, align, rtl) {
     ctx.save(); ctx.font = font || K.SMALL; ctx.direction = way(s, rtl) ? 'rtl' : 'ltr';
     var tw = ctx.measureText(s).width, a = align || 'center', x0 = a === 'center' ? x - tw / 2 : a === 'right' ? x - tw : x;
-    ctx.fillStyle = PLATE(); ctx.fillRect(x0 - 5, y - 10, tw + 10, 20);
+    ctx.fillStyle = PLATE; ctx.fillRect(x0 - 5, y - 10, tw + 10, 20);
     ctx.restore();
     K.text(ctx, s, x, y, color, font || K.SMALL, a, rtl);
   };
@@ -5149,10 +5149,10 @@ window.ApolloKitLand = [
       ctx.clearRect(0, 0, w, h);
       K.text(ctx, 'S: פקודות וטלמטריה, 2 מגה-ביט בשנייה', x1, 16, C.a, K.SMALL, 'right', true);
       H.box(ctx, x0, 28, x1 - x0, 8, C.a + '22', C.a + '88');
-      for (k = 0; k < 3; k++) { var u = ((t * 0.12 + k / 3) % 1); K.dot(ctx, x1 - (x1 - x0) * u, 32, 3, C.a); }
+      for (k = 0; k < 3; k++) { var u = ((t * 0.12 + k / 3) % 1); K.dot(ctx, x1 - 4 - (x1 - x0 - 8) * u, 32, 3, C.a); }
       K.text(ctx, 'X: נתוני מטע"ד, 560 מגה-ביט בשנייה', x1, h * 0.5, C.b, K.SMALL, 'right', true);
       H.box(ctx, x0, h * 0.5 + 12, x1 - x0, h * 0.32, C.b + '22', C.b + '88');
-      for (k = 0; k < 40; k++) { var v = ((t * 0.5 + k / 40) % 1), yy = h * 0.5 + 18 + (k * 7 % 5) * h * 0.055; ctx.save(); ctx.fillStyle = C.b; ctx.fillRect(x1 - (x1 - x0) * v - 4, yy, 8, 6); ctx.restore(); }
+      for (k = 0; k < 40; k++) { var v = ((t * 0.5 + k / 40) % 1), yy = h * 0.5 + 18 + (k * 7 % 5) * h * 0.055; ctx.save(); ctx.fillStyle = C.b; ctx.fillRect(x1 - 9 - (x1 - x0 - 10) * v, yy, 8, 6); ctx.restore(); }
     }
     api.onDraw(draw);
     api.loop(function (dt) { t += dt; draw(); });
@@ -5430,7 +5430,7 @@ window.ApolloKitLand = [
       }
       K.dot(ctx, cx, by - f, 6, C.b);
       K.tag(ctx, 'מזין', cx + 10, by - f - 14, C.b, K.SMALL, 'left', true);
-      K.tag(ctx, 'מחזיר', cx + D / 2 - 4, by - D * D / 16 / f - 4, C.text, K.SMALL, 'right', true);
+      K.text(ctx, 'מחזיר', w - 4, by + 3, C.text, K.SMALL, 'right', true);
     }
     api.onDraw(draw);
     api.loop(function (dt) { t += dt; draw(); });
@@ -5444,7 +5444,7 @@ window.ApolloKitLand = [
       ctx.clearRect(0, 0, w, h);
       K.ring(ctx, cx, cy, r0, C.muted, 2); K.dot(ctx, cx, cy, 4, C.text);
       K.text(ctx, 'לכל הכיוונים', cx, h - 12, C.muted, K.SMALL, 'center', true);
-      var Gl = Math.pow(Math.PI * dl.value, 2), R = (w * 0.5) * Math.sqrt(Gl) / (Math.PI * 20) + r0, x0 = w * 0.44;
+      var Gl = Math.pow(Math.PI * dl.value, 2), R = (w * 0.42) * Math.sqrt(Gl) / (Math.PI * 20) + r0, x0 = w * 0.44;
       for (k = 0; k <= 360; k++) { var a = -Math.PI / 2 + Math.PI * k / 360, p = H.pattern(a, dl.value, 0.5), r = R * Math.sqrt(p); pts.push([x0 + r * Math.cos(a), cy + r * Math.sin(a)]); }
       pts.push([x0, cy]); H.fill(ctx, pts, C.b + '33'); pts.pop(); H.curve(ctx, pts, C.b, 1.8);
       K.dot(ctx, x0, cy, 4, C.text);
@@ -5457,16 +5457,16 @@ window.ApolloKitLand = [
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, n, pts = [];
       ctx.clearRect(0, 0, w, h);
-      var A = H.chart(ctx, 34, 12, w - 46, h - 40, C, { x0: -6, x1: 6, y0: -40, y1: 0, xt: [-6, -3, 0, 3, 6], yt: [-40, -20, 0], fx: function (v) { return v === 0 ? '0' : v + 'λ/D'; } });
+      var A = H.chart(ctx, 34, 12, w - 46, h - 40, C, { x0: -6, x1: 6, y0: -40, y1: 0, xt: [-3, 0, 3], yt: [-40, -20, 0], fx: function (v) { return v === 0 ? '0' : v + 'λ/D'; } });
       for (n = 0; n <= 600; n++) { var u = -6 + 12 * n / 600; pts.push([A.X(u), A.Y(Math.max(-40, H.db(H.pattern(Math.asin(K.clamp(u / 20, -1, 1)), 20, 0))))]); }
       H.curve(ctx, pts, C.a, 1.8);
-      K.tag(ctx, 'אונה ראשית', A.X(0), A.Y(-8), C.a, K.SMALL, 'center', true);
-      K.tag(ctx, 'אונות צד', A.X(3.4), A.Y(-12), C.b, K.SMALL, 'center', true);
+      K.text(ctx, 'אונה ראשית', A.X(1) + 2, A.Y(-5), C.a, K.SMALL, 'left', true);
+      K.text(ctx, 'אונות צד', A.X(3.4), A.Y(-14), C.b, K.SMALL, 'center', true);
     });
   });
   /* Polarisation: linear and circular, side by side. */
   Campus.gloss('g-pol', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.45), t = 0;
+    var C = api.colors, cv = api.canvas(0.45), t = 0.35;
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, r = Math.min(w * 0.18, h * 0.32), y = h * 0.48, x1 = w * 0.73, x2 = w * 0.27, s = Math.sin(t * 3);
       ctx.clearRect(0, 0, w, h);
@@ -5684,7 +5684,7 @@ window.ApolloKitLand = [
       K.text(ctx, 'דקות מאמצע החליפה', 40 + (w - 54) / 2, h - 8, C.muted, K.SMALL, 'center', true);
       for (k = 0; k <= 200; k++) { tt = -P.tMax + 2 * P.tMax * k / 200; pts.push([A.X(tt / 60), A.Y(azRate(P, tt))]); }
       H.curve(ctx, pts, C.you, 2);
-      K.text(ctx, 'קצב אזימוט בשיא: ' + fmt(mx, 1) + '° בשנייה', w - 16, 26, C.you, K.SMALL, 'right', true);
+      K.text(ctx, 'קצב אזימוט בשיא: ' + fmt(mx, 1) + '° בשנייה', 40 + (w - 54) / 2, 27, C.you, K.SMALL, 'center', true);
     });
   });
 })();
@@ -5998,7 +5998,7 @@ window.ApolloKitLand = [
       K.dot(ctx, x0, ym, 4, C.a);
       K.text(ctx, 'd', x0 + s1, ym + a1 + 12, C.muted, K.NUMS, 'center');
       K.text(ctx, '2d', x0 + s2, ym + a2 + 12, C.muted, K.NUMS, 'center');
-      K.text(ctx, 'כל האנרגיה', x0 + s1, ym - a1 - 10, C.you, K.SMALL, 'center', true);
+      K.text(ctx, 'כל האנרגיה', x0 + s1 - 14, ym - a1 - 16, C.you, K.SMALL, 'center', true);        // clear of the edge of the beam
       K.text(ctx, 'במרחק כפול: רבע לכל מטר', w - 6, h - 8, C.you, K.SMALL, 'right', true);
     });
   });
