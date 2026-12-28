@@ -1453,31 +1453,73 @@ if (on('5f', 'how a topic is read, and the light mode')) {
     check('how a topic is read: no errors', !v.errors.length, v.errors.join(' | '));
     await v.ctx.close();
   }
+  /* the page rolled by hand until q stands in the middle of the window; and what a figure in an article says now (has), with what it says when
+     it is asked itself for the same state (want), and where it stands: up from the foot of the bar, and low over the end of the window */
+  const wheelTo = async (p, q) => { for (let i = 0; i < 60; i++) { const d = await q.evaluate((e) => e.getBoundingClientRect().top - innerHeight * 0.55); if (Math.abs(d) < 60) break; await p.mouse.wheel(0, Math.max(-400, Math.min(400, d))); await p.waitForTimeout(40); } await LS.still(p); };
+  const says = (f, v, st) => f.evaluate(async (f, [v, st]) => {
+    const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), say = () => { const r = f.contentDocument && f.contentDocument.querySelector('.sim.on .sim-readout'); return r ? r.textContent : ''; }, b = f.getBoundingClientRect();
+    for (let i = 0; i < 60 && !say(); i++) await wait(100); await wait(500); const has = say(); f.contentWindow.postMessage({ campusStage: 1, show: v, state: JSON.parse(st), ms: 0 }, '*'); await wait(500);
+    return { has, want: say(), up: Math.round(b.top - document.querySelector('.les-top').getBoundingClientRect().bottom), low: Math.round(innerHeight - b.bottom) };
+  }, [v, st]);
   /* an article: a word may be pressed far under its figure, as in the sample answer at the end of a chapter. The page rolls up to the
      figure, and there stand words about another state. The figure stays as the press has set it, and follows the words again once the
-     reader goes on by hand. What it should say is asked of the figure itself, with the same state (want) */
+     reader goes on by hand, also when the hand is over the figure. What it should say is asked of the figure itself, with the same state (want) */
   {
     let at = null; for (const e of OTHERS) for (const f of (await readdir(join(ROOT, 'maslul/lessons', e.id))).sort()) { const D = await LES(f.replace('.json', '')); for (const x of D.sum) { const m = x.m.find((y) => y.k === 'more' && /apx-set/.test(y.h)); if (m && new Set(x.m.filter((y) => y.v === m.v && y.s).map((y) => J(y.s))).size > 1) at = [D.id, m.v]; } }
     const v = await open('/maslul/#/lesson/' + (at || ['x'])[0] + '/sum', { width: 1295, height: 600, store: store({ r: 'article' }) }), p = v.page, sel = 'a.apx-set[data-sim="' + (at || [])[1] + '"]', links = p.locator('.les-p details ' + sel), out = []; await inLesson(p); await LS.still(p);
-    const roll = async (q) => { for (let i = 0; i < 60; i++) { const d = await q.evaluate((e) => e.getBoundingClientRect().top - innerHeight * 0.55); if (Math.abs(d) < 60) break; await p.mouse.wheel(0, Math.max(-400, Math.min(400, d))); await p.waitForTimeout(40); } await LS.still(p); };
-    const reads = (st) => p.evaluate(async ([v, st, sel]) => {
-      const top = document.querySelector('.les-top').getBoundingClientRect().bottom, wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), near = (f) => Math.abs(f.getBoundingClientRect().top - top), f = [...document.querySelectorAll('.les-fig iframe')].sort((a, b) => near(a) - near(b))[0], say = () => (f.contentDocument.querySelector('.sim.on .sim-readout') || { textContent: '' }).textContent;
-      for (let i = 0; i < 40 && !say(); i++) await wait(100); await wait(500); const has = say(); f.contentWindow.postMessage({ campusStage: 1, show: v, state: JSON.parse(st), ms: 0 }, '*'); await wait(500);
-      return { has, want: say(), up: Math.round(near(f)), others: [...document.querySelectorAll('.les-p[data-now] ' + sel)].some((a) => a.dataset.state !== st) };
-    }, [at[1], st, sel]);
+    const near = () => p.evaluateHandle(() => { const top = document.querySelector('.les-top').getBoundingClientRect().bottom, far = (f) => Math.abs(f.getBoundingClientRect().top - top); return [...document.querySelectorAll('.les-fig iframe')].sort((a, b) => far(a) - far(b))[0]; });
+    const reads = async (st) => ({ ...await says(await near(), at[1], st), others: await p.evaluate(([sel, st]) => [...document.querySelectorAll('.les-p[data-now] ' + sel)].some((a) => a.dataset.state !== st), [sel, st]) });
     if (at) {
-      const d = p.locator('.les-p details:has(' + sel + ') summary').first(); await roll(d); await d.click(); await LS.still(p);
-      for (let i = 0; i < await links.count(); i++) { const a = links.nth(i), st = await a.getAttribute('data-state'); await roll(a); await a.click(); await p.waitForTimeout(700); await LS.still(p); out.push(await reads(st)); }
+      const d = p.locator('.les-p details:has(' + sel + ') summary').first(); await wheelTo(p, d); await d.click(); await LS.still(p);
+      for (let i = 0; i < await links.count(); i++) { const a = links.nth(i), st = await a.getAttribute('data-state'); await wheelTo(p, a); await a.click(); await p.waitForTimeout(700); await LS.still(p); out.push(await reads(st)); }
     }
-    check('an article: a word that is pressed far under its figure brings the reader to it, and it stands as the word says, not as the words beside it', out.length > 1 && out.every((x) => x.want && x.has === x.want && x.up < 60 && x.others) && out[0].want !== out[1].want, J([at, out]));
+    check('an article: a word that is pressed far under its figure brings the reader to it, and it stands as the word says, not as the words beside it', out.length > 1 && out.every((x) => x.want && x.has === x.want && Math.abs(x.up) < 60 && x.others) && out[0].want !== out[1].want, J([at, out]));
     const next = await p.evaluate((sel) => {
       const now = document.querySelector('.les-p[data-now]'), own = now.querySelector(sel).dataset.state, a = [...document.querySelectorAll('.les-p')], z = a.slice(a.indexOf(now) + 1).find((e) => !e.querySelector('details') && e.querySelector(sel) && e.querySelector(sel).dataset.state !== own); return z ? [a.indexOf(z), z.querySelector(sel).dataset.state] : null;
     }, sel);
+    const over = next && await (await near()).asElement().boundingBox(); if (over) await p.mouse.move(over.x + over.width / 2, over.y + 60);
     for (let i = 0; next && i < 40 && !await p.locator('.les-p').nth(next[0]).evaluate((e) => e.hasAttribute('data-now')); i++) { await p.mouse.wheel(0, 40); await LS.still(p); }
     const z = next && await reads(next[1]);
     check('and when the reader goes on by hand it follows the words again', !!z && !!z.want && z.has === z.want && z.want !== out[out.length - 1].want, J([next, z]));
     check('a word pressed in an article: no errors', !v.errors.length, v.errors.join(' | '));
     await v.ctx.close();
+  }
+  /* The closing page of a chapter names simulations of its topics, which have no figure on this page. In an article the one that was pressed
+     comes to these words, seen whole and with its own caption: into the figure they have, or into a new one right under them. The next word
+     of theirs turns the same figure. Once among the words, and once in a part that was opened */
+  for (const fold of [false, true]) {
+    let at = null; for (const c of C.chapters) { const D = await LES(c.id), have = new Set(D.sum.flatMap((x) => x.m.map((y) => y.on || y.v))); for (const x of D.sum) for (const y of x.m) { const a = [...new Set([...(y.h || '').matchAll(/<a class="apx-set[^>]*data-sim="([^"]+)"/g)].map((z) => z[1]).filter((z) => !have.has(z)))]; if (!at && a.length > 1 && (y.k === 'more') === fold) at = [c.id, a.slice(0, 2), D.caps]; } }
+    const v = await open('/maslul/#/lesson/' + (at || ['x'])[0] + '/sum', { width: 1295, height: 600, store: store({ r: 'article' }) }), p = v.page, out = []; await inLesson(p); await LS.still(p);
+    for (const sim of at ? at[1] : []) {
+      const word = 'a.apx-set[data-sim="' + sim + '"]', own = p.locator('.les-p:has(' + word + ')').first(), a = own.locator(word).first(), d = own.locator('details:has(' + word + ')>summary');
+      if (fold && !await a.isVisible()) { await wheelTo(p, d); await d.click(); await LS.still(p); }
+      await wheelTo(p, a); await a.click(); await p.waitForTimeout(700); await LS.still(p);
+      const n = await own.locator('.les-fig').count(), f = n ? await own.locator('.les-fig iframe').first().elementHandle({ timeout: 5000 }).catch(() => null) : null;
+      out.push({ sim, n, cap: n ? await own.locator('.les-fig figcaption>div').first().evaluate((e, h) => { const i = document.createElement('i'), flat = (x) => x.textContent.replace(/[\s\u2060\u200e\u200f]+/g, ''); i.innerHTML = h; return flat(e) === flat(i); }, at[2][sim]) : null, under: n ? await a.evaluate((e) => !!(e.compareDocumentPosition(e.closest('.les-p').querySelector('.les-fig')) & 4)) : null, seen: await a.evaluate((e) => { const b = e.getBoundingClientRect(); return b.top > 50 && b.bottom < innerHeight; }), ...(f ? await says(f, sim, await a.getAttribute('data-state')) : {}) });
+    }
+    check('an article: a word about a simulation that has no figure on the page brings it, right under the words' + (fold ? ' of a part that was opened' : ''), out.length === 2 && out.every((x) => x.n === 1 && x.cap && x.under && x.want && x.has === x.want && x.up >= 0 && x.low >= 0) && out[0].want !== out[1].want, J([at && at.slice(0, 2), out]));
+    check('and no errors', !v.errors.length, v.errors.join(' | '));
+    await v.ctx.close();
+  }
+  /* A word is pressed further down, before the page has come to its passage. When the page comes there the simulation stays as this word
+     says, and the first word of the passage does not take it back. Beside the words (a study page), and among them (an article) */
+  {
+    let at = null; for (const c of C.chapters) { const D = await LES(c.id); for (const [L, T] of Object.entries(D.topics)) T.parts.forEach((x, n) => x.m.forEach((y, i) => { const a = [...(y.h || '').matchAll(/<a class="apx-set[^>]*data-sim="([^"]+)" data-state="([^"]*)"/g)].map((z) => [z[1], z[2].replace(/&quot;/g, '"')]), b = x.m[i - 1]; if (!at && y.k === 'say' && b && b.v === y.v && b.s && a.length > 1 && a.every((z) => z[0] === y.v) && a[0][1] !== a[a.length - 1][1] && J(b.s) !== J(y.s)) at = [D.id + '/' + L + '/s' + (n + 1), y.v, a[0][1], a[a.length - 1][1]]; })); }
+    for (const how of ['page', 'article']) {
+      const v = await open('/maslul/#/lesson/' + (at || ['x'])[0], { width: 1295, height: 600, store: store({ r: how }) }), p = v.page, out = []; await inLesson(p); await LS.still(p);
+      const nth = at ? await p.evaluate(([sim, ...L]) => [...document.querySelectorAll('.les-p')].findIndex((e) => L.every((st) => [...e.querySelectorAll('a.apx-set')].some((a) => a.dataset.sim === sim && a.dataset.state === st))), at.slice(1)) : -1;
+      const own = p.locator('.les-p').nth(nth), word = (st) => own.locator('a.apx-set[data-state=\'' + st + '\']').first(), here = (d = 0) => own.evaluate((e, d) => (d ? e.previousElementSibling : e).hasAttribute('data-now'), d);
+      const reads = async () => { await p.waitForTimeout(700); return p.evaluate(() => { for (const f of document.querySelectorAll('.les iframe')) { const b = f.getBoundingClientRect(), r = b.width > 99 && b.bottom > 90 && b.top < innerHeight - 90 && f.contentDocument.querySelector('.sim.on .sim-readout'); if (r && r.textContent) return r.textContent; } return ''; }); };
+      if (nth > 0) {
+        for (let i = 0; i < 200 && !await here(1); i++) { await p.mouse.wheel(0, 40); await LS.still(p); }
+        await word(at[3]).click(); out.push(await reads(), await here());
+        for (let i = 0; i < 60 && !await here(); i++) { await p.mouse.wheel(0, 20); await LS.still(p); }
+        out.push(await reads(), await here()); await word(at[2]).click(); out.push(await reads());
+      }
+      check((how === 'page' ? 'a study page' : 'an article') + ': a word that was pressed before the page came to it stays when the page gets there', out.length === 5 && !!out[0] && !out[1] && out[2] === out[0] && out[3] && out[4] !== out[0], J([at, out]));
+      check('and no errors', !v.errors.length, v.errors.join(' | '));
+      await v.ctx.close();
+    }
   }
   /* A topic that opens in its middle, where the reader stopped: the answers above it wait for their guess, each closed to one line, and the
      page is measured so from the start. It is looked at in its first frame, before the browser says that something changed its height: on a

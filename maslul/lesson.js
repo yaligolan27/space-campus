@@ -104,15 +104,21 @@
       l.forEach(function (u) { var im = new Image(); im.onload = im.onerror = function () { if (!--n) board(); }; im.src = u; });
       setTimeout(board, n ? 3000 : 0);
     }
-    function show(v, s, asks, led) {                             /* asks: the screen waits to hear what it says there (a challenge). led: the words ask the reader to move something in it */
-      S.last = [v, s, asks, led]; if (!S.on) { S.next = S.last; board(); return; }
+    /* asks: the screen waits to hear what it says there (a challenge). led: the words ask the reader to move something in it. p: the passage
+       that is reached. A reader may press a word of it before the page has come to it (S.by). Then its words have been heard, and what was
+       pressed stays: the first of its words does not take the simulation back */
+    function show(v, s, asks, led, p) {
       var k = s ? JSON.stringify(s) : '', was = S.left[v];
+      if (p && S.by === p && !asks) { S.by = null; if (S.now === v) S.left[v] = k; return; }
+      S.last = [v, s, asks, led]; if (!S.on) { S.next = S.last; board(); return; }
       if (S.now === v && was === k) return;                      /* nothing new is said about it: it stays as the learner left it */
+      S.by = null;
       post({ show: v, state: was === k ? null : s, ms: S.now === v ? 900 : 0, fresh: !s && !!was, ask: !!asks, led: !!led });
       S.now = v; S.left[v] = k;
     }
     function onMsg(e) {
       var d = e.data || {}, f = F.filter(function (x) { return x.fr.contentWindow === e.source; })[0], p = f ? f.p : ps[cur]; if (d.campusStage !== 1 || !(f || e.source === frame.contentWindow)) return;
+      if (d.ready) ['wheel', 'touchmove'].forEach(function (n) { e.source.addEventListener(n, loose, { passive: true }); });      /* a hand that rolls the page over a simulation is heard only in its frame */
       if (d.ready) { K.gotIt(f ? f.fr : frame); amiss(f ? f.el.firstChild : front); post(Object.assign(where(), { full: !!OPEN && OPEN.fr === (f ? f.fr : frame) }), f && f.fr); }
       if (d.ready && f) { f.on = true; f.t = performance.now(); f.left = JSON.stringify(f.s); post({ show: f.v, state: f.s, ms: 0, ask: !!p.task, led: !!(f.p.led || f.p.first) }, f.fr); f.el.classList.add('on'); setTimeout(live, 1300); }
       else if (d.ready) { S.on = true; page.classList.add('staged'); ahead(); if (S.next) { var n = S.next; S.next = null; show(n[0], n[1], n[2], n[3]); } if (S.take) post({ take: true }); come(); }
@@ -898,7 +904,7 @@
     function scene() {
       var p = ps[cur], q = p && p.as; T.scene = 0; if (!p) return;
       page.classList.remove('saying'); page.classList.toggle('photo', !q); page.classList.toggle('wide', broad(p)); page.classList.toggle('alone', !!p.bare); page.setAttribute('data-k', p.k); opens(p);
-      stand(p); if (q) show(q.pic.v, q.st || null, !!p.task, q.led); says(p); if (p.k === 'quiz') near();
+      stand(p); if (q) show(q.pic.v, q.st || null, !!p.task, q.led, p); says(p); if (p.k === 'quiz') near();
       if (!OPEN || !OPEN.f) { mini.innerHTML = ''; if (p.task) asks(p); }
       if (p.see) p.see(true);
       if (p.draw) p.draw();
@@ -1122,8 +1128,10 @@
       });
     }
     function says(p) {                                           /* the words that are read now are about this state of their figure. While nothing new is said, it stays as the learner left it */
-      var f = p.about, s = p.first || p.st, k = f && s ? JSON.stringify(s) : ''; if (!k || f === HELD || f.left === k) return;
-      f.left = k; set(f, s, !!p.task, p.led || p.first);
+      var f = p.about, s = p.first || p.st, k = f && s ? JSON.stringify(s) : ''; if (!k) return;
+      if (f.by === p && !p.task) { f.by = null; f.left = k; return; }      /* one of these words was pressed before the page came to them, and that stays (as on the stage: show) */
+      if (f === HELD || f.left === k && (f.p === p || f.v === p.pic.v)) return;
+      f.by = null; f.left = k; turned(f, p.pic.v); set(f, s, !!p.task, p.led || p.first);
     }
     /* A word that was pressed far from its figure rolls the page to it, and there stand other words, about another state. The page brought
        the reader to them, so they say nothing: the figure is held as the press has set it, until a hand or a key moves the page again */
@@ -1148,17 +1156,30 @@
       roll.scrollTop = V.y; leave();                              /* the browser has just rolled to what stands after the simulation */
     });
     function dress(p) {                                          /* the words of a passage are written, and its pictures come in among them: a photograph under its heading, a simulation after the words that speak of it */
-      var b = p.el, im, hd; [].forEach.call(b.querySelectorAll(':scope>:is(.les-fig,.les-ph,.les-lead,.les-to)'), function (e) { e.remove(); });
+      var b = p.el, im, hd; [].forEach.call(b.querySelectorAll(':scope>:is(.les-ph,.les-lead,.les-to),.les-fig'), function (e) { e.remove(); });
       if (p.of) [].forEach.call(b.querySelectorAll(':scope>.x-try'), function (e) { e.hidden = p.gave; });
       if (gate(p)) b.insertAdjacentHTML('beforeend', '<button type="button" class="les-to" data-do="to" aria-label="לעבור להדגמה. Esc מחזיר לטקסט"></button>');
       if (p.fig) {
-        F = F.filter(function (f) { return f !== p.fig; }); im = document.createElement('figure'); im.className = 'les-fig'; im.innerHTML = '<div></div><figcaption><div>' + K.held((D.caps || {})[p.fig.v] || '') + '</div><div role="status"></div></figcaption>';
-        p.fig.fr = null; p.fig.el = im; p.fig.cap = im.lastChild; b.insertBefore(im, b.querySelector(':scope>:is(.les-goals,.les-more)'));
+        F = F.filter(function (f) { return f !== p.fig; }); im = framed(p.fig); b.insertBefore(im, b.querySelector(':scope>:is(.les-goals,.les-more)'));
         if (p.lead) { im.insertAdjacentHTML('beforebegin', K.held(p.lead)); for (hd = im.previousElementSibling; hd && hd.matches('.x-try'); hd = hd.previousElementSibling) hd.classList.add('les-lead'); }
       }
       if (!p.face) return;
       im = document.createElement('figure'); im.className = 'les-ph'; im.innerHTML = plate(p.face, 'figcaption'); hd = p.k === 'cover' ? b.lastElementChild : b.querySelector(':scope>h2');
       if (hd) hd.after(im); else b.prepend(im);
+    }
+    function capOf(v) { return K.held((D.caps || {})[v] || ''); }
+    function framed(f) {
+      var im = document.createElement('figure'); im.className = 'les-fig'; im.innerHTML = '<div></div><figcaption><div>' + capOf(f.v) + '</div><div role="status"></div></figcaption>';
+      f.fr = null; f.el = im; f.cap = im.lastChild; return im;
+    }
+    function turned(f, v) { if (f.v === v) return; f.v = v; f.cap.firstChild.innerHTML = capOf(v); if (f.fr) f.fr.title = named(v); }      /* the same figure, with another simulation in it */
+    /* A word may speak about a simulation that has no figure on the page: the closing page of a chapter names those of its topics. In an
+       article it comes to the words that were pressed: into the figure they have, or into a new one right under them (a: the word). It
+       stays there while these words are read; others that speak about the figure bring back its own simulation (says) */
+    function called(p, v, a) {
+      if (p.fig) { turned(p.fig, v); return p.fig; }
+      while (!a.parentElement.matches('.les-in,.les-in-more,.xdeep-b')) a = a.parentElement;
+      p.fig = { v: v, s: null, p: p }; a.after(framed(p.fig)); settle(); return p.fig;
     }
     function named(v) { var d = document.createElement('i'); d.innerHTML = (D.caps || {})[v] || ''; return ('הדגמה: ' + d.textContent.split(/[.?] /)[0]).replace(/(: |\.)$/, ''); }      /* what is seen in it, in its first words */
     function live() {                                            /* the ones near the reader come, the ones out of sight rest, and of many the farthest goes. While the page rolls fast they wait */
@@ -1227,8 +1248,9 @@
       a = t.closest('a.apx-set');
       if (a && col.contains(a)) {
         e.preventDefault(); var st = null; try { st = JSON.parse(a.getAttribute('data-state')); } catch (er) { return; }
-        if (art()) { b = figOf(a.getAttribute('data-sim'), els.indexOf(a.closest('.les-p'))); if (b) { set(b, st); HELD = b; inSight(b.el); } return; }
-        page.classList.remove('photo'); b = a.getAttribute('data-sim'); S.last = [b, st]; if (!S.on) { S.next = S.last; return; }
+        i = els.indexOf(a.closest('.les-p')); p = ps[i]; b = a.getAttribute('data-sim');
+        if (art()) { b = figOf(b, i) || called(p, b, a); set(b, st); HELD = b; b.by = i === cur ? null : p; inSight(b.el); return; }
+        page.classList.remove('photo'); S.last = [b, st]; S.by = i === cur ? null : p; if (!S.on) { S.next = S.last; return; }
         post({ show: b, state: st, ms: 900 }); S.now = b; if (!(b in S.left)) S.left[b] = '';
         return;
       }
