@@ -58,7 +58,7 @@
         of the schedule on one page, and the progress as a list
     15. a contrast theme of Windows: what is said by a ground alone (picked, on, done) is still seen
     16. a tab that stays open: overnight, while the same person learns on another device, and while the staff open the attendance or
-        an exam. It says what a page opened right now says, and nothing moves under the hand */
+        an exam. It says what a page opened right now says, and nothing moves under the hand. A screen that was left is let go */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { readFile, readdir, stat, mkdir } from 'node:fs/promises';
@@ -4880,6 +4880,26 @@ if (on('16', 'a tab that stays open')) {
   check('an exam that waits says when it opens and when it closes, today, tomorrow and later in the week, and so does its row on the map of the course', !told.length, J(told).slice(0, 500));
   check('the check-in and the exam: no errors', e.errors.length + x.errors.length === 0, e.errors.concat(x.errors).join(' | '));
   await x.ctx.close();
+
+  /* Whoever learns for hours goes through many screens, and each is let go once it was left: a listener on the window that nobody takes away holds
+     the screen it was made for, and with a topic all its photographs and its film. Here nothing but a weak word of each screen is kept, so what is
+     still there after the browser cleaned up is held by the campus itself */
+  const course = CATALOG.find((k) => k.id === 'apollo').id, all = ['campus', 'system'].map(async (who) => {
+    const list = who === 'campus' ? ['#/', '#/course/' + course, lessonHash(ch1, ch1.lessons[0]), '#/course/' + course, lessonHash(ch2, ch2.lessons[1]), '#/exam/' + ch1.id] : ['#/sys', '#/sys/course', '#/sys/lesson/ap02/L1', '#/sys/course', '#/sys/lesson/ap03/L2', '#/sys/schedule', '#/sys/exam/ap02'];
+    const g = await open('/maslul/' + list[0], { width: 390, height: 844, store: { 'etz7-state:solo': partway() }, ...(who === 'system' ? { note: COHORT, cal: calendar(), att: HERE } : {}) }), q = g.page;
+    const drawn = () => q.waitForFunction(() => { const m = document.querySelector('#app main'); return !!m && !m.left && !document.querySelector('#app .app-load,#app[aria-busy="true"]'); }, null, { timeout: 15000 });
+    for (const h of [...list.slice(1), '#/settings']) {
+      await drawn(); await q.waitForTimeout(250);
+      await q.evaluate((h) => { const m = document.querySelector('#app main'); m.left = true; (window.__left = window.__left || []).push([location.hash, new WeakRef(m)]); location.hash = h; }, h);
+    }
+    await drawn(); await q.waitForTimeout(3400);      /* a topic waits up to three seconds for its photographs */
+    const cdp = await g.ctx.newCDPSession(q);
+    for (let k = 0; k < 3; k++) { await cdp.send('HeapProfiler.collectGarbage'); await q.waitForTimeout(120); }
+    const left = await q.evaluate(() => window.__left.map(([h, r]) => [h, !!r.deref()]));
+    check('the screens that were left are let go, the ' + who, left.length === list.length && left.every((v) => !v[1]) && !g.errors.length, J([left, g.errors]));
+    await g.ctx.close();
+  });
+  await Promise.all(all);
 }
 
 await browser.close();
