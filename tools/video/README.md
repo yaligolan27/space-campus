@@ -146,6 +146,7 @@ Better pictures and larger words, asked for by the user on 2026-12-22. Chapters 
 ### Rendering on GitHub (from 2026-12-22)
 
 Full renders run on GitHub, every video cut into parts of about 45 seconds and each part on its own machine: list the videos in `render-queue.json` and push the working branch.
+To repair a finished video, `"parts": {"<name>": [240, 280]}` beside the list draws only these seconds, and the artifact holds `<out>-<lang>-part.mp4` (`film/repair.py`).
 Every branch has its own queue: one run at a time, and a newer push replaces the one that waits. A list equal to the one on `main` renders nothing (a new branch carries it along); to draw the same list again, change its `note`.
 `.github/workflows/render-videos.yml` draws them without sound and keeps `<name>-<lang>` as an artifact for a week. Then, here:
 

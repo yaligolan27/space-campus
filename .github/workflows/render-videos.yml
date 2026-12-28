@@ -1,7 +1,7 @@
 name: הפקת סרטונים
 
 # מצייר את הסרטונים שרשומים ב-tools/video/render-queue.json ושומר כל אחד כקובץ להורדה (שבוע). כל סרטון מחולק לקטעים של כ-45 שניות,
-# כל קטע מצויר על מחשב משלו, ובסוף הקטעים מחוברים ומקודדים פעם אחת.
+# כל קטע מצויר על מחשב משלו, ובסוף הקטעים מחוברים ומקודדים פעם אחת. לתיקון של סרטון גמור מציירים רק חלק ממנו: "parts": {"<סרטון>": [משנייה, עד שנייה]}.
 # רץ רק כשדוחפים לענף עבודה שינוי ברשימה הזאת. לא נוגע באתר ולא כותב לענף: הסרטון יוצא בלי קול, והקריינות והבדיקה מתווספות
 # אחר כך (tools/video/add_sound.sh ואז publish_video.py). פירוט: tools/video/README.md.
 on:
@@ -50,8 +50,9 @@ jobs:
           import json, math, os
           q = json.load(open('tools/video/render-queue.json')); q['videos'] = q['videos'] if os.environ['NEW'] == '1' else []; reg = json.load(open('tools/video/videos.json')); chunks, videos = [], []
           for v in q['videos']:
-              n = math.ceil(json.load(open(f"{reg[v]['timeline']}/timeline.{q['lang']}.json"))['duration'] / 45)
-              videos.append(dict(video=v, n=n)); chunks += [dict(video=v, i=i, n=n) for i in range(n)]
+              part = q.get('parts', {}).get(v)
+              n = math.ceil((part[1] - part[0]) / 15 if part else json.load(open(f"{reg[v]['timeline']}/timeline.{q['lang']}.json"))['duration'] / 45); part = ','.join(map(str, part or []))
+              videos.append(dict(video=v, n=n, part=part)); chunks += [dict(video=v, i=i, n=n, part=part) for i in range(n)]
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
               f.write(f"chunks={json.dumps(chunks)}\nvideos={json.dumps(videos)}\nlang={q['lang']}\n")
 
@@ -107,6 +108,7 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
           CHUNK: ${{ matrix.c.i }}/${{ matrix.c.n }}
+          PART: ${{ matrix.c.part }}
           VIDEO: ${{ matrix.c.video }}
           VLANG: ${{ needs.list.outputs.lang }}
         run: |
@@ -154,6 +156,7 @@ jobs:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
           MUTE: "1"
           JOIN: ${{ matrix.v.n }}
+          PART: ${{ matrix.v.part }}
           VIDEO: ${{ matrix.v.video }}
           VLANG: ${{ needs.list.outputs.lang }}
         run: |
@@ -164,6 +167,7 @@ jobs:
           name: ${{ matrix.v.video }}-${{ needs.list.outputs.lang }}
           path: |
             ${{ runner.temp }}/out/*-mute.mp4
+            ${{ runner.temp }}/out/*-part.mp4
             ${{ runner.temp }}/out/*-poster.jpg
           compression-level: 0
           retention-days: 7

@@ -1,15 +1,29 @@
 {
- "note": "פרק 7, נושאים 5 ו-6",
+ "note": "פרקים 5 ו-6: ארבע שורות שהמספר שבהן תוקן",
  "jobs": [
   {
-   "film": "hn07_t5",
+   "film": "hn06_t3",
    "lang": "en",
-   "voice": "woman"
+   "voice": "woman",
+   "rows": ["c3"]
   },
   {
-   "film": "hn07_t6",
+   "film": "hn06_t5",
    "lang": "en",
-   "voice": "woman"
+   "voice": "woman",
+   "rows": ["a4"]
+  },
+  {
+   "film": "hn05_t1",
+   "lang": "en",
+   "voice": "woman",
+   "rows": ["b2"]
+  },
+  {
+   "film": "hn05_t6",
+   "lang": "en",
+   "voice": "woman",
+   "rows": ["s0"]
   }
  ]
 }
