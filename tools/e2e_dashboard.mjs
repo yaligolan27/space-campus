@@ -60,11 +60,14 @@ async function open(browser, o = {}) {
   if (o.store || o.sess) await context.addInitScript(([st, se]) => { try { for (const k in st) localStorage.setItem(k, st[k]); for (const k in se) sessionStorage.setItem(k, se[k]); } catch (e) { /* ignore */ } }, [o.store || {}, o.sess || {}]);
   if (o.session) await context.addInitScript(([k, v]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, v); } catch (e) { /* ignore */ } }, [TOKEN_KEY, JSON.stringify(o.session)]);
   if (o.light) await context.addInitScript(() => { try { localStorage.setItem('campus:theme', 'light'); } catch (e) { /* ignore */ } });
-  const page = await context.newPage(), files = [];
-  page.on('request', (r) => files.push(r.url()));
-  page.on('pageerror', (e) => { if (!/e2e boom/.test(e.message)) problems.push((o.name || 'page') + ' error: ' + e.message); });
-  page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|e2e boom/.test(m.text())) problems.push((o.name || 'page') + ' console: ' + m.text().slice(0, 200)); });
-  return { context, page, calls, files };
+  const files = [], another = async () => {
+    const page = await context.newPage();
+    page.on('request', (r) => files.push(r.url()));
+    page.on('pageerror', (e) => { if (!/e2e boom/.test(e.message)) problems.push((o.name || 'page') + ' error: ' + e.message); });
+    page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|e2e boom/.test(m.text())) problems.push((o.name || 'page') + ' console: ' + m.text().slice(0, 200)); });
+    return page;
+  };
+  return { context, page: await another(), another, calls, files };
 }
 const shot = async (page, name, full = true) => {
   if (full) { await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(350); }
@@ -232,21 +235,23 @@ try {
   for (let i = 0; i < 20 && !seen; i++) { await py.waitForTimeout(250); seen = ((await rpc(S.admin, 'admin_health')).errors.recent || []).find((e) => /e2e boom/.test(e.message)); }
   ok(!!seen, 'a code fault on the account page is written to the error log');
   ok(seen && seen.page === '/account/', 'the log keeps the page, without what follows # (' + (seen && seen.page) + ')');
-  /* a drawing of a lesson lives in a frame of its own. Its fault is written too: which drawing, and in which lesson. In its place the learner reads that it did not open */
-  await py.route(/-sims\/\d\d-[^/]+\.js/, async (route) => {
+  /* a drawing of a lesson lives in a frame of its own. Its fault is written too: which drawing, and in which lesson. In its place the learner reads that it did not open.
+     The lesson stands in a page that is only its own: when the record of the account comes while it is open it loads once more, at a moment that no one can know */
+  const pz = await Y.another();
+  await pz.route(/-sims\/\d\d-[^/]+\.js/, async (route) => {
     const r = await route.fetch(); await route.fulfill({ response: r, body: (await r.text()).replace(/Campus\.sim\(\s*['"][\w-]+['"],\s*function \([^)]*\) \{/g, "$& throw new Error('e2e boom in a drawing');") });
   });
-  await py.goto(WEB + '/maslul/#/sys/lesson/ap01/L1');
+  await pz.goto(WEB + '/maslul/#/sys/lesson/ap01/L1', { waitUntil: 'commit' });
   seen = null;
-  for (let i = 0; i < 60 && !seen; i++) { await py.waitForTimeout(250); seen = ((await rpc(S.admin, 'admin_health')).errors.recent || []).find((e) => /boom in a drawing/.test(e.message)); }
+  for (let i = 0; i < 60 && !seen; i++) { await pz.waitForTimeout(250); seen = ((await rpc(S.admin, 'admin_health')).errors.recent || []).find((e) => /boom in a drawing/.test(e.message)); }
   ok(seen && seen.source === 'sim' && /^sim t\d[\w-]+: e2e boom in a drawing$/.test(seen.message) && seen.page === '/maslul/#/sys/lesson/ap01/L1', 'a fault in a drawing of a lesson is written to the log, with its name and the lesson (' + JSON.stringify(seen && [seen.source, seen.message, seen.page]) + ')');
-  /* the record of the account may come while the lesson opens, and then the page loads once more: look until the words stand there */
-  let words = null;
+  let words = null;      /* looked for until they stand there: see above */
   for (let i = 0; i < 80 && words === null; i++) {
-    const drawn = py.frames().find((f) => /-sims\//.test(f.url()));
+    const drawn = pz.frames().find((f) => /-sims\//.test(f.url()));
     if (drawn) words = await drawn.evaluate(() => { const n = document.querySelector('.sim-missing'); return n && n.parentNode.textContent.trim(); }).catch(() => null);
-    if (words === null) await py.waitForTimeout(250);
+    if (words === null) await pz.waitForTimeout(250);
   }
+  await pz.close();
   ok(words === 'ההדגמה לא נפתחה. אפשר להמשיך לקרוא בלעדיה.', 'and in its place the learner reads that it did not open, and nothing else (' + words + ')');
   /* a trainee has no dashboard */
   await py.goto(WEB + '/admin/');
