@@ -52,10 +52,10 @@
   };
   E.inside = function (P, x, y) { return x >= P.box.x && x <= P.box.x + P.box.w && y >= P.box.y && y <= P.box.y + P.box.h; };
   E.wait = function (ctx, r, C) { ctx.canvas.waits = true; L.rect(ctx, r.x, r.y, r.w, r.h, 'rgba(255,255,255,0.04)'); K.text(ctx, 'הצילום נטען', r.x + r.w / 2, r.y + r.h / 2, C.muted, K.SMALL, 'center', true); };
-  /* the mark of a point on a picture */
-  E.mark = function (ctx, x, y, color, s, on) {
+  /* the mark of a point on a picture. room: the place of the picture; the word stays whole inside it, also when a hand takes the point to the edge */
+  E.mark = function (ctx, x, y, color, s, on, room) {
     ctx.save(); ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,0.55)'; [0, 1].forEach(function (k) { if (k) { ctx.lineWidth = 2.5; ctx.strokeStyle = color; } ctx.beginPath(); ctx.arc(x, y, on ? 13 : 11, 0, 7); ctx.stroke(); }); ctx.restore(); K.dot(ctx, x, y, 2, color);
-    if (s) L.pill(ctx, s, x, y - 25, color, { h: 20 });
+    if (s) L.pill(ctx, s, x, room && y - 38 < room.y ? y + 25 : y - 25, color, { h: 20, 'in': room });
   };
   /* a curtain that is pulled over a picture: x of its edge, with a handle in the middle */
   E.curtain = function (ctx, P, x) { K.line(ctx, x, P.box.y, x, P.box.y + P.box.h, 'rgba(0,0,0,0.5)', 5); K.line(ctx, x, P.box.y, x, P.box.y + P.box.h, '#FFFFFF', 2); var y = P.box.y + P.box.h * 0.5; ctx.save(); ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(x, y, 13, 0, 7); ctx.fill(); ctx.strokeStyle = '#10161f'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(x - 3.5, y - 4.5); ctx.lineTo(x - 7.5, y); ctx.lineTo(x - 3.5, y + 4.5); ctx.moveTo(x + 3.5, y - 4.5); ctx.lineTo(x + 7.5, y); ctx.lineTo(x + 3.5, y + 4.5); ctx.stroke(); ctx.restore(); };
