@@ -14,7 +14,7 @@
     var PL = [['כוכב חמה', 0.387, 0.78], ['נוגה', 0.723, 0.94], ['כדור הארץ', 1, 0.98], ['מאדים', 1.524, 0.82], ['צדק', 5.203, 1.4], ['שבתאי', 9.58, 2], ['אורנוס', 19.2, 1.12], ['נפטון', 30.07, 1.12]];
     /* where the rays of the bundle land, in shares of its side */
     var RAYS = []; for (var i0 = 0; i0 < 36; i0++) RAYS.push([(i0 % 6 + 0.5 + 0.6 * (L.rnd(i0, 1) - 0.5)) / 6 - 0.5, (Math.floor(i0 / 6) + 0.5 + 0.6 * (L.rnd(i0, 2) - 0.5)) / 6 - 0.5, L.rnd(i0, 5)]);
-    var d = H.logSlider(api, { label: 'מרחק מהשמש', min: 0.3, max: 35, value: 1, unit: 'מרחקי ארץ-שמש', format: function (v) { return K.fmt(v, v < 10 ? 2 : 1); }, onInput: function () { api.redraw(); } });
+    var d = H.logSlider(api, { label: 'מרחק מהשמש', min: 0.3, max: 35, value: 1, unit: '', format: function (v) { return Math.abs(v - 1) < 0.005 ? 'כמו שלנו' : v < 1 ? K.fmt(v * 100, 0) + '% משלנו' : 'פי ' + K.fmt(v, v < 9.95 ? 1 : 0) + ' משלנו'; }, onInput: function () { api.redraw(); } });
     var out = { set: H.say(api.readout()) };
     api.note('המרחקים בין השמש לכוכבי הלכת הם בקנה מידה, והתמונה מתרחקת יחד איתנו. השמש, כוכבי הלכת והלוח גדולים בה הרבה יותר מגודלם האמיתי. גם הבהירות של הלוח מוגזמת: ליד נפטון הוא היה נראה חשוך עוד יותר. הצילומים: NASA (SDO, MESSENGER, Mariner 10, DSCOVR, Hubble, Cassini, Voyager 2).');
     api.onState(function (s) { if (s.d) d.set(s.d); });

@@ -183,7 +183,7 @@
       [[lo, 35, Math.floor(day * PER), YR * PER, 7, 'מסלול נמוך'], [hi, 70, night[i], n, 15, 'גאוסטציונרי']].forEach(function (o, j) {
         var B = G.half[j], y = G.top, x1 = B.x + B.w, dod = o[0].value / 100, cap = S.plan * o[1] / 60 / 0.9 / dod, yrs = H.cycles(dod) / o[3], ok = yrs >= o[4] * 0.985, col = ok ? C.c : C.b, m = B.x + B.w * day / YR;
         res.push([cap, yrs, ok]);
-        K.text(ctx, o[5], x1, y + 8, C.text, K.LABEL, 'right', true); K.text(ctx, K.fmt(o[2]) + ' צללים', B.x, y + 8, C.e, '700 14px "Noto Sans Hebrew", sans-serif', 'left', true);
+        K.text(ctx, o[5], x1, y + 8, C.text, K.LABEL, 'right', true); K.text(ctx, Campus.one(K.fmt(o[2]) + ' צללים'), B.x, y + 8, C.e, '700 14px "Noto Sans Hebrew", sans-serif', 'left', true);
         L.rect(ctx, B.x, y + 24, B.w, 10, C.e + '1f');
         if (!j) { L.rect(ctx, B.x, y + 24, B.w, 10, C.e + '3a'); L.rect(ctx, B.x, y + 24, m - B.x, 10, C.e); }
         else for (k = 0; k < YR; k++) if (long[k] > 0) L.rect(ctx, B.x + B.w * k / YR, y + 24, B.w / YR + 0.4, 10, k < day ? C.e : C.e + '66');

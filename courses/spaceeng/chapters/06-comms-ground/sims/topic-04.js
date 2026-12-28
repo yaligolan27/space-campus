@@ -35,7 +35,7 @@
       var X0 = P.x0 + cw * 6.05, X1 = P.x1, yn = P.Y(nb), yl = P.Y(q.got), yd = P.Y(need), ok = q.over >= 0; L.rect(ctx, X0, yn, X1 - X0, P.y1 - yn, 'rgba(255,120,140,0.24)'); for (k = 0; k < 90; k++) K.dot(ctx, X0 + L.rnd(k, Math.floor(t * 12)) * (X1 - X0), yn + Math.pow(L.rnd(k, 7 + Math.floor(t * 12)), 2) * (P.y1 - yn), 1, 'rgba(255,170,185,0.8)');
       K.line(ctx, X0, yd, X1, yd, C.d, 1.5, [5, 4]); K.line(ctx, X0 - cw * 0.2, yl, X1, yl, C.you, 3); var xm = X1 - 12; if (Math.abs(yl - yd) > 5) K.line(ctx, xm, yl, xm, yd, ok ? C.c : C.d, 4); K.text(ctx, 'רעש', (X0 + X1) / 2, Math.min(P.y1 - 9, yn + 14), '#ffc2cc', K.SMALL, 'center', true);
       L.pill(ctx, (ok ? 'מרווח ' : 'חסרים ') + K.fmt(Math.abs(q.over), Math.abs(q.over) < 10 ? 1 : 0) + ' דציבלים', X1 - 4, Math.min(yl, yd) - 16, ok ? (q.over < 3 ? C.b : C.c) : C.d, { align: 'right', font: K.LABEL, h: 25, 'in': { x: 0, y: top, w: W, h: cv.h - top } });
-      say('מגיעים ' + tiny(q.got) + '. האות ' + K.fmt(q.bit, 1) + ' דציבלים מעל הרעש לכל ביט, וצריך ' + K.fmt(N.NEED, 1) + '. ' + (ok ? 'המרווח: <b>' + K.fmt(q.over, 1) + ' דציבלים</b>.' : 'חסרים <b>' + K.fmt(-q.over, 1) + ' דציבלים</b>, אין קשר.'));
+      say('מגיעים ' + tiny(q.got) + '. האות ' + K.fmt(Math.abs(q.bit), 1) + ' דציבלים ' + (q.bit < 0 ? '<b>מתחת</b> לרעש לכל ביט, וצריך ' + K.fmt(N.NEED, 1) + ' מעליו. ' : 'מעל הרעש לכל ביט, וצריך ' + K.fmt(N.NEED, 1) + '. ') + (ok ? 'המרווח: <b>' + K.fmt(q.over, 1) + ' דציבלים</b>.' : 'חסרים <b>' + K.fmt(-q.over, 1) + ' דציבלים</b>, אין קשר.'));
     });
   });
   function tiny(db) { var w = N.un(db); return w >= 1e-9 ? K.fmt(w * 1e9, 1) + ' ננו-ואט' : w >= 1e-12 ? K.fmt(w * 1e12, w < 1e-11 ? 1 : 0) + ' פיקו-ואט' : K.fmt(w * 1e15, 1) + ' פמטו-ואט'; }
@@ -103,7 +103,7 @@
       if (R0 > 0) { var pts = L.trace(P, function (x) { var v = N.rain(R0, 10, x); return v > 60 ? null : v; }, 1, 40, 160); L.area(ctx, pts, P.Y(0), 'rgba(120,184,250,0.16)'); L.curve(ctx, pts, C.a, 2.6); } K.line(ctx, P.X(f), P.y0, P.X(f), P.y1, 'rgba(255,255,255,0.35)', 1, [4, 4]); K.dot(ctx, P.X(f), P.Y(Math.min(60, loss)), 6, C.you);
       if (sm) L.pill(ctx, q.over >= 0 ? 'מרווח ' + K.fmt(q.over, 1) : 'אין קשר', P.x0 + 6, P.y0 + 13, q.over >= 0 ? C.c : C.d, { align: 'left', h: 21 });
       else L.rows(ctx, R.x + 26, R.y + R.h * 0.62 + 34, R.w - 56, [['הגשם לוקח', K.fmt(loss, 1) + ' דציבלים', C.a], ['התחנה שומעת גם את הגשם', K.fmt(q.T, 0) + ' קלווין', C.b], ['המרווח שנשאר', q.over >= 0 ? K.fmt(q.over, 1) + ' דציבלים' : 'אין קשר', q.over >= 3 ? C.c : q.over >= 0 ? C.b : C.d]], C, 30);
-      say((R0 ? 'גשם של ' + R0 + ' מ"מ בשעה לוקח <b>' + (loss < 0.1 ? 'פחות מעשירית הדציבל' : N.n(loss, 1) + ' דציבלים') + '</b> מגל של ' + f + ' ג\'יגה-הרץ. ' : 'בלי גשם. ') + (q.over >= 0 ? 'נשאר מרווח של <b>' + K.fmt(q.over, 1) + '</b>.' : '<b>הקשר נותק.</b>'));
+      say((R0 ? 'גשם של ' + R0 + ' מ"מ בשעה לוקח <b>' + (loss < 0.1 ? 'פחות מעשירית הדציבל' : N.n(loss, 1) + ' דציבלים') + '</b> מגל של ' + f + ' ג\'יגה-הרץ. ' : 'בלי גשם. ') + (q.over >= 0 ? 'נשאר מרווח של <b>' + N.n(q.over, 1) + ' דציבלים</b>.' : '<b>הקשר נותק.</b>'));
     });
   });
 
@@ -170,7 +170,7 @@
         ctx.restore();
       }
       var down = ok ? share : 0; K.text(ctx, 'הצילומים של הקפה אחת', B.x + B.w, B.y - 15, C.muted, K.SMALL, 'right', true);
-      K.text(ctx, !ok ? 'לא יורד כלום' : m < N.SMALL ? 'יורדים בקושי' : down < 0.95 ? 'יורד חצי צילום' : down >= MANY ? 'יורדים כולם' : 'יורדים ' + K.fmt(down, Math.abs(down - Math.round(down)) < 0.06 ? 0 : 1) + ' מתוך 8', B.x, B.y - 15, col, K.LABEL, 'left', true);
+      K.text(ctx, !ok ? 'לא יורד כלום' : m < N.SMALL ? 'יורדים בקושי' : down < 0.95 ? 'יורד חצי צילום' : down >= MANY ? 'יורדים כולם' : (Math.abs(down - 1) < 0.06 ? 'יורד ' : 'יורדים ') + K.fmt(down, Math.abs(down - Math.round(down)) < 0.06 ? 0 : 1) + ' מתוך 8', B.x, B.y - 15, col, K.LABEL, 'left', true);
       var fx = X(B, Math.min(far, ONE * MANY)), from = far < ONE * MANY && fx > lit && B.x + B.w - fx > fx - lit ? fx : lit, to = far < ONE * MANY && fx > lit && from === lit ? fx : B.x + B.w; if (to - from > L.wide(ctx, 'נשארים בחלל', K.SMALL) + 26) L.pill(ctx, 'נשארים בחלל', (from + to) / 2 + (ok ? 3 : 0), B.y + 15, '#dfe6f2', { h: 20 });
       if (far < ONE * MANY) {      /* its words stand at the side that has room for them, never on the line of the rate */
         var need = L.wide(ctx, 'גבול ההספק', K.SMALL) + 24, room = (edge > fx ? edge - 6 : B.x + B.w + 14) - fx >= need ? 1 : fx - (edge < fx ? edge + 6 : B.x) >= need ? -1 : 0; K.line(ctx, fx, B.y - 4, fx, B.y + B.h + 4, C.d, 2.5, [5, 4]);
@@ -182,7 +182,7 @@
       var el = N.watts(p), y = B.y + B.h + 28, MOST = 280, bw = B.w * el / MOST, rw = B.w * p / MOST, gx = B.x + B.w * (1 - GUESS / MOST);
       K.text(ctx, 'חשמל בזמן שידור', B.x + B.w, y, C.muted, K.SMALL, 'right', true); K.text(ctx, K.fmt(el, 0) + ' ואט', B.x, y, C.you, K.LABEL, 'left', true);
       L.round(ctx, B.x, y + 12, B.w, 8, 4, 'rgba(255,255,255,0.1)'); L.round(ctx, B.x + B.w - bw, y + 12, bw, 8, 4, C.b); L.round(ctx, B.x + B.w - Math.max(4, rw), y + 12, Math.max(4, rw), 8, 4, C.you); if (B.w > 330) K.line(ctx, gx, y + 8, gx, y + 24, C.text, 2);
-      K.text(ctx, N.n(p) + ' יוצאים כרדיו, ' + K.fmt(el - p, 0) + ' נשארים כחום', B.x + B.w, y + 32, C.muted, K.SMALL, 'right', true); if (B.w > 330) K.text(ctx, 'הניחוש מפרק 3: 150', gx + 4, y + 32, C.muted, K.SMALL, 'right', true);
+      K.text(ctx, N.n(p) + (N.n(p) === '1' ? ' יוצא' : ' יוצאים') + ' כרדיו, ' + K.fmt(el - p, 0) + ' נשארים כחום', B.x + B.w, y + 32, C.muted, K.SMALL, 'right', true); if (B.w > 330) K.text(ctx, 'הניחוש מפרק 3: 150', gx + 4, y + 32, C.muted, K.SMALL, 'right', true);
       say((how === 'dish' ? 'עם הצלחת' : 'עם האנטנה הרחבה') + ', ' + N.n(p) + ' ואט ו-' + K.fmt(b, 0) + ' מגה-ביט בשנייה: ' + (ok ? 'מרווח של <b>' + K.fmt(m, 1) + ' דציבלים</b>' : '<b>אין קשר</b>') + ', ו-<b>' + K.fmt(el, 0) + ' ואט</b> של חשמל.');
     });
   });

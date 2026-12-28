@@ -44,9 +44,9 @@
         var x = x0 - (i % cols + 1) * cw, y = y0 + Math.floor(i / cols) * ch, on = i >= f && (i - f) % n === 0, good = q[2][i] <= 20; if (good) clear++; if (on) { all++; if (good) { ok++; long = Math.max(long, gap); gap = 0; } } gap++;
         ctx.save(); ctx.globalAlpha = on ? 1 : 0.26; ctx.drawImage(im, (i % 10) * 80, q[1] * 180 + Math.floor(i / 10) * 60, 80, 60, x + 2, y + 2, cw - 4, ch - 4); ctx.restore(); if (on) { ctx.save(); ctx.strokeStyle = good ? C.c : C.b; ctx.lineWidth = sm ? 2 : 3; ctx.strokeRect(x + 2, y + 2, cw - 4, ch - 4); ctx.restore(); } L.pill(ctx, String(i + 1), x + cw - 5, y + (sm ? 11 : 14), '#FFFFFF', { align: 'right', h: sm ? 14 : 17, font: sm ? '10px sans-serif' : undefined });
       }
-      long = Math.max(long, gap); var Y = y0 + rows * ch + (sm ? 14 : 20), w = sm ? cv.w - 24 : (cv.w - 90) / 2, share = clear / 30, wait = share > 0 ? n / share : 0; L.meter(ctx, sm ? 12 : cv.w - 28 - w, Y, w, 'תמונות נקיות מתוך ' + all + ' מעברים', String(ok), ok / Math.max(1, all), ok ? C.c : C.b, C); L.meter(ctx, sm ? 12 : 28, sm ? Y + 30 : Y, w, 'בממוצע, תמונה נקייה כל', wait ? E.n(wait, wait < 9.95 ? 1 : 0) + ' ימים' : 'לא היה יום נקי', wait ? wait / 30 : 1, wait && wait <= 10 ? C.c : C.b, C, 10 / 30);
+      long = Math.max(long, gap); var Y = y0 + rows * ch + (sm ? 14 : 20), w = sm ? cv.w - 24 : (cv.w - 90) / 2, share = clear / 30, wait = share > 0 ? n / share : 0; L.meter(ctx, sm ? 12 : cv.w - 28 - w, Y, w, 'תמונות נקיות מתוך ' + all + ' מעברים', String(ok), ok / Math.max(1, all), ok ? C.c : C.b, C); L.meter(ctx, sm ? 12 : 28, sm ? Y + 30 : Y, w, 'בממוצע, תמונה נקייה כל', wait ? (E.n(wait, 1) === '1' ? 'יום' : E.n(wait, wait < 9.95 ? 1 : 0) + ' ימים') : 'לא היה יום נקי', wait ? wait / 30 : 1, wait && wait <= 10 ? C.c : C.b, C, 10 / 30);
       if (!sm) K.text(ctx, 'ימים נקיים בחודש: ' + clear + ' מתוך 30', cv.w / 2, Y + 48, C.muted, K.SMALL, 'center', true);
-      say(q[0] + ': ' + all + ' מעברים, ומהם <b>' + ok + '</b> תמונות נקיות. ' + (wait ? 'בממוצע תמונה נקייה כל <b>' + E.n(wait, wait < 9.95 ? 1 : 0) + '</b> ימים.' : 'אין אף תמונה נקייה בחודש הזה.'));
+      say(q[0] + ': ' + all + ' מעברים, ' + (ok ? 'ומהם <b>' + ok + '</b> תמונות נקיות. ' : 'ו<b>אף תמונה</b> לא יצאה נקייה. ') + (wait ? 'בממוצע תמונה נקייה כל <b>' + E.n(wait, wait < 9.95 ? 1 : 0) + '</b> ימים.' : 'בכל החודש לא היה יום נקי.'));
     });
   });
 

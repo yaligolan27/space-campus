@@ -9,6 +9,7 @@
     geo: { v: K.vcirc(K.R_GEO), a: GEO, e: 0, s: 'במסלול הגאוסטציונרי' },
     apo: { v: K.vis(K.R_GEO, (R0 + K.R_GEO) / 2), a: (GEO + 1.13) / 2, e: (GEO - 1.13) / (GEO + 1.13), s: 'באפוגיאה של מסלול מעבר, בגובה הגאוסטציונרי' }
   };
+  var AWAY = (Math.SQRT2 - 1) * V0 * 1000;      /* from here on (m/s) one push is enough to leave the Earth for good */
   /* The altitude (km) that the same change of speed (m/s) would buy as a climb from H0 with two burns. */
   function climb(dv) { var lo = H0, hi = 400000, k, m; for (k = 0; k < 50; k++) { m = (lo + hi) / 2; if (H.hohmann(R0, K.RE + m).dv * 1000 < dv) lo = m; else hi = m; } return lo; }
 
@@ -74,7 +75,7 @@
       }
       var dv = H.planeDv(o.v, di.value) * 1000;
       if (di.value === 0) say(o.s + ' המהירות היא <b>' + fmt(o.v, 2) + ' ק"מ בשנייה</b>. הזיזו את המחוון כדי לסובב את מישור המסלול.');
-      else say('סיבוב של <b>' + fmt(di.value, 1) + '°</b> ' + o.s + ', שם המהירות היא <b>' + fmt(o.v, 2) + ' ק"מ בשנייה</b>, עולה <b>' + fmt(dv, 0) + ' מ/ש</b>: <b>' + fmt(dv / (o.v * 10), 0) + '%</b> מהמהירות עצמה. במחיר הזה לוויין נמוך יכול להעלות את המסלול שלו מ-420 ק"מ ל-<b>' + fmt(Math.round(climb(dv) / 10) * 10) + ' ק"מ</b>.');
+      else say('סיבוב של <b>' + fmt(di.value, 1) + '°</b> ' + o.s + ', שם המהירות היא <b>' + fmt(o.v, 2) + ' ק"מ בשנייה</b>, עולה <b>' + fmt(dv, 0) + ' מ/ש</b>: <b>' + fmt(dv / (o.v * 10), 0) + '%</b> מהמהירות עצמה. במחיר הזה לוויין נמוך יכול ' + (dv > AWAY ? '<b>לעזוב את כדור הארץ</b> ולא לחזור.' : 'להעלות את המסלול שלו מ-420 ק"מ ל-<b>' + fmt(Math.round(climb(dv) / 10) * 10) + ' ק"מ</b>.'));
     }
     api.onDraw(draw);
     L.alive(api, function (dt) { t += dt * (where === 'leo' ? 0.12 : 0.07); go(Math.min(1, dt * 5)); });

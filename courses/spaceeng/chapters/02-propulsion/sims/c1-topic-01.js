@@ -78,7 +78,7 @@
       });
       K.line(ctx, mid, y - 12, mid, y + 12, C.line, 1.5);
       var last = thrown ? mb * u / (mass() + mb) : 0;
-      out.set('נזרקו ' + thrown + ' מתוך ' + N + '. המהירות שלה: <b>' + K.fmt(v, 2) + ' מ/ש</b>' + (thrown ? ' (הזריקה האחרונה הוסיפה ' + K.fmt(last, 2) + ')' : '') + '. ' +
+      out.set((!thrown ? 'עוד לא נזרק אף כדור, והאסטרונאוטית עומדת במקום' : (thrown === 1 ? 'נזרק כדור אחד' : 'נזרקו ' + thrown + ' כדורים') + ' מתוך ' + N + '. מהירות האסטרונאוטית: <b>' + K.fmt(v, 2) + ' מ/ש</b> (הזריקה האחרונה הוסיפה ' + K.fmt(last, 2) + ')') + '. ' +
         (thrown === N ? 'בלי הכדורים היא קלה יותר, ולכן כל זריקה מאוחרת הוסיפה קצת יותר מהקודמת.' : 'כל זריקה מוסיפה את מסת הכדור כפול מהירות הזריקה, חלקי המסה שלה לפני הזריקה.'));
     });
   });
@@ -94,7 +94,7 @@
   ];
   Campus.sim('t1-thrust', function (host, api) {
     var C = api.colors, cv = api.canvas(K.narrow() ? 1.15 : 0.6), near = null, was = null, mix = 1;
-    var md = H.logSlider(api, { label: 'זרימת מסה', min: 1e-6, max: 3000, value: 300, unit: 'ק"ג/ש', format: H.sig, onInput: function () {} });
+    var md = H.logSlider(api, { label: 'זרימת מסה', min: 1e-6, max: 3000, value: 300, format: function (v) { return v < 1e-3 ? H.sig(v * 1e6) + ' מ"ג/ש' : v < 1 ? H.sig(v * 1e3) + ' גרם/ש' : H.sig(v) + ' ק"ג/ש'; }, onInput: function () {} });
     var ve = H.logSlider(api, { label: 'מהירות הפליטה', min: 300, max: 50000, value: 3000, unit: 'מ/ש', onInput: function () {} });
     var out = api.readout();
     api.note('הדחף הוא זרימת המסה כפול מהירות הפליטה. הקווים האלכסוניים מחברים מנועים עם אותו דחף. שני הצירים לוגריתמיים. אפשר ללחוץ על כל אחד מהמנועים שבגרף.');
@@ -149,7 +149,7 @@
         if (!nar) K.text(ctx, q[3], x + [-9, -2, 0, 0, 0, 12, 12][i], y + [15, -17, 17, -15, 17, 0, 0][i], C.d, K.NUMS, ['right', 'center', 'center', 'center', 'center', 'left', 'left'][i], true);
       });
       K.dot(ctx, P.X(md.value), P.Y(ve.value), 7, C.you); hand.paint(ctx);
-      out.set('דחף: <b>' + fmtF(F) + '</b>. ' + 'אנרגיית הסילון: ' + fmtP(0.5 * md.value * ve.value * ve.value) + ' בכל שנייה.');
+      out.set('דחף: <b>' + fmtF(F) + '</b>. ' + 'הספק הסילון: ' + fmtP(0.5 * md.value * ve.value * ve.value) + '.');
     });
     function fmtF(F) { return F >= 1e6 ? K.fmt(F / 1e6, 1) + ' מיליון ניוטון' : F >= 1 ? K.fmt(F, F < 10 ? 1 : 0) + ' ניוטון' : K.fmt(F * 1000, F < 0.01 ? 1 : 0) + ' מיליניוטון'; }
     function fmtP(P) { return P >= 1e9 ? K.fmt(P / 1e9, 1) + ' ג\'יגה-ואט' : P >= 1e6 ? K.fmt(P / 1e6, 1) + ' מגה-ואט' : P >= 1000 ? K.fmt(P / 1000, 1) + ' קילו-ואט' : K.fmt(P, 0) + ' ואט'; }

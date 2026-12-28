@@ -18,12 +18,12 @@
     }
     api.onDraw(function () {
       var ctx = cv.ctx, G = L.split(cv, 0.5, cv.h < 270 ? 0.28 : 0.42), sm = G[2], A = G[0], R = G[1], q = calc(); ctx.clearRect(0, 0, cv.w, cv.h); var Z = [165, 78, 175, 125], P = E.place(sm ? A : { x: 0, y: 0, w: A.w - 6, h: cv.h }, Z[2], Z[3], 'fill'); P.x -= Z[0] * P.k; P.y -= Z[1] * P.k; if (!make(q)) { E.wait(ctx, A, C); return; }
-      E.show(ctx, sheet.c, { x: P.x, y: P.y, w: sheet.w * big * P.k, h: sheet.h * big * P.k, box: P.box }, p < 1.2); L.pill(ctx, 'רכב: ' + E.n(4.6 / p, 1) + ' פיקסלים', P.box.x + P.box.w - 8, 18, C.you, { align: 'right', h: 22 }); L.bar(ctx, P.box.x + 14, P.box.y + P.box.h - 14, M0 / P.k, 70, '#FFFFFF');
+      E.show(ctx, sheet.c, { x: P.x, y: P.y, w: sheet.w * big * P.k, h: sheet.h * big * P.k, box: P.box }, p < 1.2); L.pill(ctx, 'רכב: ' + Campus.one(E.n(4.6 / p, 1) + ' פיקסלים'), P.box.x + P.box.w - 8, 18, C.you, { align: 'right', h: 22 }); L.bar(ctx, P.box.x + 14, P.box.y + P.box.h - 14, M0 / P.k, 70, '#FFFFFF');
       function col(ok, near) { return ok ? C.c : near ? C.b : C.d; } var x = R.x + 14, w = R.w - 28, rows = [
         ['מריחת האור', K.fmt(q.spread, 1) + ' מטר, מותר ' + K.fmt(p, 1), q.spread / 8, col(q.spread <= p, q.spread <= p * 1.3), p / 8], ['אור מול רעש, שדה כהה', 'פי ' + K.fmt(q.clean, 0) + ', צריך 40', q.clean / 120, col(q.clean >= 40, q.clean >= 25), 40 / 120], ['מריחה מהסיבוב', K.fmt(q.px, 1) + ' פיקסל, מותר 1', q.px / 2.4, col(q.px <= 1, q.px <= 1.4), 1 / 2.4],
         ['מסת הטלסקופ', K.fmt(q.mass, 0) + ' ק"ג, מותר 110', q.mass / 260, col(q.mass <= 110, q.mass <= 140), 110 / 260], ['שטח ליום, מול היום', E.n(100 * q.area, 0) + '%', q.area / 1.6, C.a, 1 / 1.6]], step = (R.h - (sm ? 8 : 60)) / rows.length, y = R.y + (sm ? 14 : 62);
       if (!sm) K.text(ctx, 'כרטיס המצלמה', x + w, R.y + 26, C.you, K.LABEL, 'right', true); rows.forEach(function (r, i) { L.meter(ctx, x, y + i * step, w, r[0], r[1], K.clamp(r[2], 0, 1), r[3], C, r[4]); });
-      say('פיקסל של ' + K.fmt(p, 1) + ' מטר, ופתח של ' + E.n(o * 100, 0) + ' ס"מ: האור נמרח על <b>' + K.fmt(q.spread, 1) + '</b> מטר, השדה הכהה בהיר פי <b>' + K.fmt(q.clean, 0) + '</b> מהרעש, הסיבוב מורח <b>' + K.fmt(q.px, 1) + '</b> פיקסל, והטלסקופ שוקל <b>' + K.fmt(q.mass, 0) + '</b> ק"ג. יורד <b>' + E.n(100 * q.area, 0) + '%</b> מהשטח של היום.');
+      say('פיקסל של ' + K.fmt(p, 1) + ' מטר, ופתח של ' + E.n(o * 100, 0) + ' ס"מ: האור נמרח על <b>' + K.fmt(q.spread, 1) + '</b> מטר, השדה הכהה בהיר פי <b>' + K.fmt(q.clean, 0) + '</b> מהרעש, הסיבוב מורח <b>' + K.fmt(q.px, 1) + '</b> פיקסל, והטלסקופ שוקל <b>' + K.fmt(q.mass, 0) + '</b> ק"ג. הקשר מספיק ל-<b>' + E.n(100 * q.area, 0) + '%</b> מהשטח של היום.');
     });
   });
 })();

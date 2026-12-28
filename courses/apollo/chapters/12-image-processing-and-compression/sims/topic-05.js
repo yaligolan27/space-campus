@@ -137,7 +137,7 @@
       ctx.save(); ctx.strokeStyle = C.you; ctx.lineWidth = 2; ctx.strokeRect(I.x + bx * I.s - 1, I.y + by * I.s - 1, 8 * I.s + 2, 8 * I.s + 2); ctx.restore();
       bigBlock(ctx, f, g.Bo); bigBlock(ctx, r, g.Br);
       K.text(ctx, 'הבלוק', g.Bo.x + g.Bo.s, g.Bo.y - 11, C.muted, K.SMALL, 'right', true);
-      K.text(ctx, 'מ-' + n + ' מקדמים', g.Br.x + g.Br.s, g.Br.y - 11, C.you, K.SMALL, 'right', true);
+      K.text(ctx, Campus.one('מ-' + n + ' מקדמים'), g.Br.x + g.Br.s, g.Br.y - 11, C.you, K.SMALL, 'right', true);
       /* the 64 coefficients: brighter = larger; the ones not kept are dimmed */
       var G = g.Gc, c = G.s / 8, kept = {};
       for (k = 0; k < n; k++) kept[H.ZZ[k]] = 1;

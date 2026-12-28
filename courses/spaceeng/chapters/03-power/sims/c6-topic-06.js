@@ -244,7 +244,7 @@
     bat: ['סוללה', 'c', function (P, T) { return P * T * 1000 / 130; }],
     fc: ['תא דלק', 'e', function (P, T) { return 17 * P + 0.37 * P * T; }],
     sol: ['לוחות וסוללה', 'you', function (P, T, d) { return P * (55 * d * d + 25); }],
-    rtg: ['גנרטור רדיואיזוטופי', 'b', function (P, T) { return P > 1 ? Infinity : 300 * P * Math.pow(0.98, -Math.min(T / 8766, 50)); }],
+    rtg: ['גנרטור רדיואיזוטופי', 'b', function (P, T) { return P > 1 ? Infinity : 45 / 0.11 * P * Math.pow(0.975, -Math.min(T / 8766, 50)); }],      // the unit of topic 5: 45 kg give 110 W at launch and lose 2.5% a year
     re: ['כור', 'd', function (P) { return Math.max(400, 400 * Math.pow(P, 0.57), 150 * P); }]
   }, MIS = { our: ['הלוויין שלנו', 0.24, 7 * 8766, 1], crew: ['צוות, 4 ימים', 10, 96, 1], vo: ['Voyager', 0.47, 12 * 8766, 20], lau: ['משגר', 1, 0.2, 1], big: ['גשושית גדולה', 20, 10 * 8766, 20] };
   function best(P, T, d) { var b = null, v = Infinity, b2 = null, v2 = Infinity; Object.keys(SRC).forEach(function (k) { var x = SRC[k][2](P, T, d); if (x < v) { b2 = b; v2 = v; v = x; b = k; } else if (x < v2) { v2 = x; b2 = k; } }); return [b, b2 || b, v2 / v]; }
@@ -275,7 +275,7 @@
   function rgb(c) { return [1, 3, 5].map(function (i) { return parseInt(c.substr(i, 2), 16); }); }
   Campus.sim('t6-map', function (host, api) {
     var C = api.colors, cv = sheet(api, K.narrow() ? 1.05 : 0.56), pt = { P: 0.24, T: 7 * 8766 }, who = 'our', map = null, key = '', away = null, still = H.still(cv, C);
-    var d = H.logSlider(api, { label: 'מרחק מהשמש', min: 0.4, max: 30, value: 1, unit: '', format: function (v) { return Math.abs(v - 1) < 0.02 ? 'כמו הארץ' : 'פי ' + K.fmt(v, v < 10 ? 1 : 0); }, onInput: function () { api.redraw(); } });
+    var d = H.logSlider(api, { label: 'מרחק מהשמש', min: 0.4, max: 30, value: 1, unit: '', format: function (v) { return Math.abs(v - 1) < 0.05 ? 'כמו שלנו' : v < 1 ? K.fmt(v * 100, 0) + '% משלנו' : 'פי ' + K.fmt(v, v < 9.95 ? 1 : 0) + ' משלנו'; }, onInput: function () { api.redraw(); } });
     var mc = api.choice({ label: 'משימה לדוגמה', options: Object.keys(MIS).map(function (k) { return { value: k, label: MIS[k][0] }; }), value: 'our', onChange: function (v) { if (v) go(v); } });
     var say = H.say(api.readout());
     function go(k) { var q = MIS[k]; who = k; pt.P = q[1]; pt.T = q[2]; d.set(q[3]); api.redraw(); }

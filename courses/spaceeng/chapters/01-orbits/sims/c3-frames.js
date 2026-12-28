@@ -66,7 +66,7 @@
         var bx = w - 14, by = h - 13; R.word(ctx, '100 מטר', bx, by - 13, '#ffffff', K.SMALL, true, 'right'); K.line(ctx, bx - g.u, by, bx, by, '#ffffff', 2.5); K.line(ctx, bx - g.u, by - 4, bx - g.u, by + 4, '#ffffff', 2); K.line(ctx, bx, by - 4, bx, by + 4, '#ffffff', 2);
       }, 12);
       var far = Math.round(Math.sqrt(px * px + py * py) * 100);
-      say('במערכת הצירים הזאת, המספרים של <span class=\'c-you\'>הבית</span> הם <b>' + H.sgn(px, 1) + '</b> לאורך <span class=\'c-b\'>X</span> ו-<b>' + H.sgn(py, 1) + '</b> לאורך <span class=\'c-c\'>Y</span>, במאות מטרים. המרחק שלו מהראשית: <b>' + f(far) + ' מטר</b>. ' +
+      say('במערכת הצירים הזאת, המספרים של <span class=\'c-you\'>הבית</span> הם <b>' + H.sgn(px, 1) + '</b> לאורך <span class=\'c-b\'>X</span> ' + (py <= -0.05 ? 'ומינוס <b>' + H.sgn(-py, 1) : 'ו-<b>' + H.sgn(py, 1)) + '</b> לאורך <span class=\'c-c\'>Y</span>, במאות מטרים. המרחק שלו מהראשית: <b>' + f(far) + ' מטר</b>. ' +
         (O[0] || O[1] ? 'הראשית הוזזה, ולכן גם המרחק ממנה השתנה.' : rot.value ? 'הצירים רק סובבו: המספרים השתנו, והמרחק מהראשית נשאר 500 מטר.' : 'זו נקודת ההתחלה.'));
     });
   });
@@ -146,8 +146,8 @@
       hand.paint(ctx, C.b);
       var off = Math.round(Math.min(sunA, 360 - sunA)), days = Math.floor(d + 1e-6);
       say(ax === 'eq' ? (off < 1 ? 'ב-20 במרץ הציר מצביע <b>ישר אל השמש</b>. מכאן הכיוון שנבחר.' : 'ב-' + dateOf(d) + ' השמש כבר ' + off + '° משם, והציר <b>עדיין פונה לאותו כיוון</b>.')
-        : ax === 'moon' ? 'אחרי ' + days + ' ימים הציר הסתובב <b>' + K.fmt(turn) + '°</b>. הירח מקיף אותנו בכל 27.3 ימים, והציר מסתובב איתו.'
-        : 'אחרי ' + K.fmt(Math.floor(d * 24)) + ' שעות הציר הסתובב <b>' + K.fmt(turn) + '°</b>. קו גריניץ\' מסתובב עם כדור הארץ, פעם ביממה.');
+        : ax === 'moon' ? (days ? 'אחרי ' + days + ' ימים הציר הסתובב <b>' + K.fmt(turn) + '°</b>' : 'הציר מצביע <b>אל הירח</b>') + '. הירח מקיף אותנו בכל 27.3 ימים, והציר מסתובב איתו.'
+        : (d * 24 >= 1 ? 'אחרי ' + K.fmt(Math.floor(d * 24)) + ' שעות הציר הסתובב <b>' + K.fmt(turn) + '°</b>' : 'הציר מצביע <b>אל קו גריניץ\'</b>') + '. קו גריניץ\' מסתובב עם כדור הארץ, פעם ביממה.');
     });
   });
 
@@ -228,11 +228,12 @@
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, still = ecef(), t = time.value, th = t * RATE, lam, rr = K.RE * Math.cos(SITE.lat * D), f = K.fmt;
       ctx.clearRect(0, 0, w, h); cam = frames(ctx, { x: 0, y: 0, w: w, h: h }, C, t, off(), still ? 1 : 0); hand.paint(ctx);
-      K.text(ctx, 'אחרי ' + f(t, t % 1 ? 2 : 0) + ' שעות', 12, 16, C.text, K.LABEL, 'left', true);
+      K.text(ctx, t ? Campus.one('אחרי ' + f(t, t % 1 ? 2 : 0) + ' שעות') : 'ברגע ההתחלה', 12, 16, C.text, K.LABEL, 'left', true);
       K.text(ctx, still ? 'הקרקע עומדת,' : 'הקרקע מסתובבת,', w - 10, 16, still ? C.a : C.b, K.LABEL, 'right', true); K.text(ctx, still ? 'השמיים מסתובבים' : 'השמיים עומדים', w - 10, 36, still ? C.a : C.b, K.LABEL, 'right', true);
       lam = (SITE.lon + (still ? 0 : th)) * D;
       var xyz = '<span class=\'ltr\'>(<b>' + H.sgn(rr * Math.cos(lam)) + '</b>, <b>' + H.sgn(rr * Math.sin(lam)) + '</b>, <b>' + H.sgn(K.RE * Math.sin(SITE.lat * D)) + '</b>)</span> ק"מ';      /* (X, Y, Z), kept left to right */
-      if (still) say('אחרי <b>' + f(t, 2) + ' שעות</b>, במערכת <span class=\'c-a\'>ECEF</span>: <span class=\'c-c\'>תל אביב</span> וה<span class=\'c-you\'>לוויין הגאוסטציונרי</span> לא זזו כלל. הקואורדינטות של תל אביב נשארו ' + xyz + '. מי שזז הם <span class=\'c-b\'>נקודת האביב</span> ו<span class=\'c-e\'>מישור המסלול הקוטבי</span>: שניהם הסתובבו <b>' + f(th, 1) + '°</b> מערבה.');
+      if (t < 0.005) say('ברגע ההתחלה שתי המערכות פונות לאותו כיוון, ולכן גם המספרים של <span class=\'c-c\'>תל אביב</span> בשתיהן זהים: ' + xyz + '. הזיזו את הזמן, וראו מה זז בכל אחת מהן.');
+      else if (still) say('אחרי <b>' + f(t, 2) + ' שעות</b>, במערכת <span class=\'c-a\'>ECEF</span>: <span class=\'c-c\'>תל אביב</span> וה<span class=\'c-you\'>לוויין הגאוסטציונרי</span> לא זזו כלל. הקואורדינטות של תל אביב נשארו ' + xyz + '. מי שזז הם <span class=\'c-b\'>נקודת האביב</span> ו<span class=\'c-e\'>מישור המסלול הקוטבי</span>: שניהם הסתובבו <b>' + f(th, 1) + '°</b> מערבה.');
       else say('אחרי <b>' + f(t, 2) + ' שעות</b>, במערכת <span class=\'c-b\'>האינרציאלית</span>: <span class=\'c-b\'>נקודת האביב</span> ו<span class=\'c-e\'>מישור המסלול הקוטבי</span> לא זזו. כדור הארץ הסתובב <b>' + f(th, 1) + '°</b>. <span class=\'c-c\'>תל אביב</span> נעה ב-<b>0.39 ק"מ בשנייה</b> והקואורדינטות שלה עכשיו ' + xyz + '. ה<span class=\'c-you\'>לוויין הגאוסטציונרי</span> טס ב-<b>3.07 ק"מ בשנייה</b>.');
     });
   });

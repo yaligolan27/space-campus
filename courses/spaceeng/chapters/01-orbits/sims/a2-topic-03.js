@@ -298,7 +298,8 @@
       labels3(ctx, api, C, view, o);
       q = api.project([g0[0] * 2.45, g0[1] * 2.45, 0], view); text(ctx, 'גריניץ\'', q.x, q.y + (o.at && Math.abs(o.at[0] - q.x) < 56 && Math.abs(o.at[1] - q.y + 18) < 16 ? 18 : -18), C.d, SMALL, 'center', true);      /* above its line, or under it when the name of the node is there */
       hand.paint(ctx, C.d);
-      out.set('עברו <b>' + tNow.toFixed(1) + ' שעות</b>, וכדור הארץ הסתובב <b>' + fmt(RATE * tNow, 0) + '°</b>. הזווית <span class="c-b">Ω</span>, מנקודת האביב אל הצומת העולה, נשארה <b>' + OM + '°</b>. הזווית מ<span class="c-d">קו גריניץ\'</span> אל הצומת העולה היא עכשיו <b>' + fmt(gap, 0) + '°</b>, והיא משתנה כל הזמן.');
+      if (tNow < 0.05) out.set('הזווית <span class="c-b">Ω</span>, מנקודת האביב אל הצומת העולה, היא <b>' + OM + '°</b>. ברגע ההתחלה זו גם הזווית מ<span class="c-d">קו גריניץ\'</span> אל הצומת העולה. הפעילו את הזמן, וראו איזו מהן משתנה.');
+      else out.set('עברו <b>' + tNow.toFixed(1) + ' שעות</b>, וכדור הארץ הסתובב <b>' + fmt(RATE * tNow, 0) + '°</b>. הזווית <span class="c-b">Ω</span>, מנקודת האביב אל הצומת העולה, נשארה <b>' + OM + '°</b>. הזווית מ<span class="c-d">קו גריניץ\'</span> אל הצומת העולה היא עכשיו <b>' + fmt(gap, 0) + '°</b>, והיא משתנה כל הזמן.');
     }
     api.onDraw(draw);
     api.loop(function (dt) { if (run) { tNow = (tNow + dt * 1.5) % 24; syncing = true; ts.set(tNow); syncing = false; } });

@@ -249,7 +249,7 @@
       L.round(ctx, x - 34, 6, 68, q.h - 12, 10, 'rgba(6,10,20,0.78)'); L.round(ctx, x - 8, y1 - 25 * k, 16, 25 * k + 12, 5, 'rgba(255,255,255,0.12)'); L.round(ctx, x - 8, y1 - v * k, 16, v * k, 4, '#54d493'); L.rect(ctx, x - 8, y1, 16, 12, '#ff7a96'); K.line(ctx, x - 26, y1, x + 26, y1, '#ffffff', 2);
       K.text(ctx, String(Math.round(v)), x, y1 - v * k - 10, '#b9f4d2', K.LABEL, 'center'); K.text(ctx, 'מה שצריך', x, y1 + 20, '#ffc2d0', '600 11px ' + K.SMALL.replace(/^.*px /, ''), 'center', true); word(ctx, w, r > 0.5 ? 'גשם כבד' : 'יום רגיל', 12, 15, '#ffffff', K.LABEL, 'left');
     });
-    foot(ctx, w, h, r > 0.5 ? 'גם בגשם נשאר מרווח של 14' : 'מרווח: 22 דציבלים מעל הצורך', C.c);
+    foot(ctx, w, h, r > 0.5 ? 'גם בגשם נשארים 14 דציבלים' : 'מרווח: 22 דציבלים מעל הצורך', C.c);
   }));
   /* The satellite in the sky over the station, at the angle el on the side az, with dots that run down to the dish: n on the way at once */
   function stream(ctx, cam, x, y, n, t, col, size) { var f = cam.at(cam.st.focus), i; for (i = 0; i < n; i++) { var u = (t * 0.35 + i / n) % 1; ctx.save(); ctx.globalAlpha = Math.min(1, u * 8); K.dot(ctx, x + (f[0] - x) * u, y + (f[1] - y) * u, size || 2.6, col); ctx.restore(); } }

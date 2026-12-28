@@ -1397,6 +1397,8 @@ if (on('5e', 'every screen of every chapter, on a phone and in a low window')) {
           const r = document.createRange(); r.setStart(w.currentNode, m.index); r.setEnd(w.currentNode, m.index + m[0].length);
           const l = [...r.getClientRects()].map((x) => x.top); if (Math.max(...l) - Math.min(...l) > 4) out.push('"' + m[0] + '" is split between two lines');
         }
+        /* Safari puts its own number of a line that begins with <details> far from the words, or loses it: the page writes these numbers itself (lesson.css) */
+        document.querySelectorAll('.les-in ol>li>details:first-child>summary').forEach((e) => { if (getComputedStyle(e.closest('ol')).listStyleType !== 'none' || !/counter/.test(getComputedStyle(e, '::before').content)) out.push('"' + e.textContent.slice(0, 20) + '" has a number of the browser'); });
         if (roll.scrollWidth > roll.clientWidth + 1 || document.documentElement.scrollWidth > Math.min(innerWidth, screen.width)) out.push('scrolls sideways');
         document.querySelectorAll('.les img').forEach((m) => { if (m.complete && !m.naturalWidth) out.push('no picture ' + m.getAttribute('src')); });
         return out;

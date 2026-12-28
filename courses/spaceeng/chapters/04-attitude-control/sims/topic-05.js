@@ -127,9 +127,9 @@
       S.draw(ctx, { cam: cam, items: it, sun: [0.35, 0.55, -0.75], shine: 0.4, amb: 0.3 });
       S.arrow(ctx, cam, S.scale(ax, 0.95), S.scale(ax, 1.75), C.you, 4); var e = cam.at(S.scale(ax, 1.75)); L.pill(ctx, 'התנע של הגלגל', e[0], e[1] - 14, C.you, { 'in': A });
       if (w.value > 0) { var l = 0.5 + 1.1 * big / 4.2; S.arrow(ctx, cam, [0, 0, 0], S.scale(t, 0.98 + l), C.d, 5); e = cam.at(S.scale(t, 0.98 + l)); L.pill(ctx, 'המומנט על הלוויין', e[0], e[1] + 16, C.d, { 'in': A }); L.ring3(ctx, cam, [0, 1.28, 0], [0, dir, 0], 0.2, 0, 280, C.a, 3, true); }
-      var x = R.x + 16, W = R.w - 32, y0 = R.y + (G[2] ? 16 : R.h * 0.24), st = G[2] ? 34 : R.h * 0.26;
-      L.meter(ctx, x, y0, W, 'גלגל רגיל, בהאצה', '0.10 נ·מ', 0.1 / 4.2, C.a, C); L.meter(ctx, x, y0 + st, W, 'אותו גלגל, בהטיה', K.fmt(big, 2) + ' נ·מ', big / 4.2, C.d, C); if (!G[2]) K.text(ctx, w.value ? 'פי ' + K.fmt(big / 0.1, 0) : 'בלי הטיה אין מומנט', x + W, y0 + st + 44, C.text, K.LABEL, 'right', true);
-      say(w.value ? 'הטיה של ' + K.fmt(w.value) + ' מעלות בשנייה נותנת <b>' + K.fmt(big, 2) + ' ניוטון-מטר</b>, פי ' + K.fmt(big / 0.1, 0) + ' מאשר האצה של אותו גלגל.' : 'הגלגל מסתובב, אבל בלי הטיה <b>אין מומנט</b>.');
+      var x = R.x + 16, W = R.w - 32, y0 = R.y + (G[2] ? 16 : R.h * 0.24), st = G[2] ? 34 : R.h * 0.26, gain = big / 0.1;
+      L.meter(ctx, x, y0, W, 'גלגל רגיל, בהאצה', '0.10 נ·מ', 0.1 / 4.2, C.a, C); L.meter(ctx, x, y0 + st, W, 'אותו גלגל, בהטיה', K.fmt(big, 2) + ' נ·מ', big / 4.2, C.d, C); if (!G[2]) K.text(ctx, w.value ? (gain < 0.95 ? 'רק ' + K.fmt(gain * 100, 0) + '%' : 'פי ' + K.fmt(gain, gain < 9.5 ? 1 : 0)) : 'בלי הטיה אין מומנט', x + W, y0 + st + 44, C.text, K.LABEL, 'right', true);
+      say(w.value ? 'הטיה של ' + K.fmt(w.value) + ' מעלות בשנייה נותנת <b>' + K.fmt(big, 2) + ' ניוטון-מטר</b>, ' + (gain < 0.95 ? 'רק ' + K.fmt(gain * 100, 0) + '% ממה שנותנת האצה של אותו גלגל.' : 'פי ' + K.fmt(gain, gain < 9.5 ? 1 : 0) + ' מאשר האצה של אותו גלגל.') : 'הגלגל מסתובב, אבל בלי הטיה <b>אין מומנט</b>.');
     });
   });
 

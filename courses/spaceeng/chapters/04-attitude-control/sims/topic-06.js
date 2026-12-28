@@ -10,7 +10,7 @@
   L.loop = function (kp, kd, span) {     /* thousandths of N·m for a degree, and for a degree a second */
     var th = 2, w = 0, dt = 0.1, n = Math.round((span || 240) / dt), q = [], lag = 3, out = [2], tq = [0], settle = 0, low = 0, k, T, s;
     for (k = 0; k < n; k++) { q.push([th, w]); s = q[Math.max(0, k - lag)]; T = K.clamp(-(kp * s[0] + kd * s[1]) / 1000, -SAT.wheelT, SAT.wheelT); w += T / SAT.I / D * dt; th += w * dt; if (Math.abs(th) > 0.05) settle = (k + 1) * dt; low = Math.min(low, th); out.push(th); tq.push(T); }
-    return { th: out, T: tq, settle: settle >= n * dt - 0.5 ? null : settle, over: -low / 2 };
+    return { th: out, T: tq, settle: settle >= n * dt - 0.5 ? null : settle, over: Math.max(0, -low / 2) };
   };
   Campus.sim('t6-loop', function (host, api) {
     var C = api.colors, cv = L.canvas(api, 0.6), SPAN = 120, t = SPAN, run = false, R0 = null, key = '', W = 60, H = 40;
@@ -137,7 +137,7 @@
       K.line(ctx, P.x0, P.Y(90), P.x1, P.Y(90), C.d, 1.3, [5, 5]); L.pill(ctx, 'אין יותר שמש על הלוחות', P.x0 + 4, P.Y(90) - 12, C.d, { align: 'left', h: 19 });
       K.line(ctx, P.x0, P.Y(0), P.X(h), P.Y(0), C.c, 4); L.curve(ctx, all, C.muted, 1.4, [4, 4]); L.curve(ctx, done, pw < 0.5 ? C.d : C.you, 3); K.dot(ctx, P.X(h), P.Y(a), 5, pw < 0.5 ? C.d : C.you);
       if (chk && alarm() < 6) { K.dot(ctx, P.X(alarm()), P.Y(10), 6, C.a); L.pill(ctx, 'אזעקה', P.X(alarm()), P.Y(10) - 18, C.a, { h: 20, 'in': { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 } }); }
-      say(late ? 'אחרי <b>' + K.fmt(alarm() * 60, 0) + ' דקות</b> שני החיישנים לא הסכימו. המחשב הפסיק להאמין לג׳ירוסקופ, וחזר אל השמש.' : 'הלוויין בטוח שהוא עומד. באמת הוא סטה ב-<b>' + K.fmt(a, 0) + ' מעלות</b>, והלוחות נותנים ' + K.fmt(pw * 100, 0) + '% מהחשמל.');
+      say(late ? 'אחרי <b>' + K.fmt(alarm() * 60, 0) + ' דקות</b> שני החיישנים לא הסכימו. המחשב הפסיק להאמין לג׳ירוסקופ, וחזר אל השמש.' : 'הלוויין בטוח שהוא עומד. ' + (a < 0.5 ? 'בינתיים הוא כמעט לא סטה' : 'באמת הוא סטה ב-<b>' + K.fmt(a, 0) + ' מעלות</b>') + ', והלוחות נותנים ' + K.fmt(pw * 100, 0) + '% מהחשמל.');
     });
   });
 })();

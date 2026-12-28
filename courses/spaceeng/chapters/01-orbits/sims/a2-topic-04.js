@@ -371,7 +371,7 @@
       if (!circ && !eq && wS.value > 25) tag(ctx, api, view, pos(r2, inc, Om, w / 2), 'ω', C.d, SYM, 11, false, 0, seen);
       if (!circ && nS.value > 25) tag(ctx, api, view, pos(r3, inc, Om, w + nu / 2), 'ν', C.you, SYM, 11, false, 0, seen);
       var T = TWO_PI * Math.sqrt(Math.pow(el.a, 3) / MU);
-      out.set('<b>צורה:</b> <span class="c-a">a</span> של <b>' + fmt(el.a) + ' ק"מ</b> ואקסצנטריות <b>' + e.toFixed(2) + '</b>' + (el.capped ? ' (הוגבלה)' : '') + ', כלומר גובה בין <b>' + fmt(altOf(el.a * (1 - e))) + '</b> ל-<b>' + fmt(altOf(el.a * (1 + e))) + ' ק"מ</b> והקפה של <b>' + fmtT(T) + '</b>. ' +
+      out.set('<b>צורה:</b> <span class="c-a">a</span> של <b>' + fmt(el.a) + ' ק"מ</b> ואקסצנטריות <b>' + e.toFixed(2) + '</b>' + (el.capped ? ' (גדולה יותר תוריד את הפריגיאה מתחת ל-200 ק"מ)' : '') + ', כלומר גובה בין <b>' + fmt(altOf(el.a * (1 - e))) + '</b> ל-<b>' + fmt(altOf(el.a * (1 + e))) + ' ק"מ</b> והקפה של <b>' + fmtT(T) + '</b>. ' +
         '<b>מישור:</b> <span class="c-c">i</span> של <b>' + iS.value.toFixed(1) + '°</b>' + (eq ? ', מסלול משווני: אין צומת עולה, ו-<span class="c-b">Ω</span> לא מוגדרת. ' : ' ו-<span class="c-b">Ω</span> של <b>' + OS.value.toFixed(0) + '°</b>. ') +
         '<b>כיוון האליפסה:</b> ' + (circ ? 'המסלול מעגלי ואין לו פריגיאה, ולכן <span class="c-d">ω</span> לא מוגדר. ' :
           eq ? 'אין צומת עולה למדוד ממנו, והפריגיאה פונה <b>' + pDeg.toFixed(0) + '°</b> מהכיוון הקבוע. ' : '<span class="c-d">ω</span> של <b>' + wS.value.toFixed(0) + '°</b>. ') +

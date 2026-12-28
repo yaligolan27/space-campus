@@ -44,7 +44,7 @@
   H.tidy2 = function (x) { var m = Math.pow(10, Math.floor(Math.log(x) / Math.LN10 + 1e-9) - 1); return Math.round(x / m) * m; };
   H.f = function (v, d) { return K.fmt(v, d == null ? (Math.abs(v) < 10 ? 1 : 0) : d); };
   /* A power in watts or kilowatts, whichever reads best. */
-  H.watt = function (w) { return w >= 10000 ? K.fmt(w / 1000, w < 1e5 ? 1 : 0) + ' קילוואט' : w >= 10 ? K.fmt(w, 0) + ' ואט' : K.fmt(w, w < 1 ? 2 : 1) + ' ואט'; };
+  H.watt = function (w) { return w >= 10000 ? K.fmt(w / 1000, w < 1e5 ? 1 : 0).replace('.0', '') + ' קילוואט' : w >= 10 ? K.fmt(w, 0) + ' ואט' : K.fmt(w, w < 1 ? 2 : 1) + ' ואט'; };
   /* A time span in words, from minutes to years. */
   H.span = function (hours) {
     if (hours < 2) return K.fmt(hours * 60, 0) + ' דקות';
@@ -52,7 +52,7 @@
     var d = hours / 24;
     if (d < 60) return K.fmt(d, 0) + ' ימים';
     if (d < 700) return K.fmt(d / 30.44, 0) + ' חודשים';
-    return K.fmt(d / 365.25, d < 3650 ? 1 : 0) + ' שנים';
+    return K.fmt(d / 365.25, d < 3650 ? 1 : 0).replace('.0', '') + ' שנים';
   };
 
   /* ---- controls ---- */

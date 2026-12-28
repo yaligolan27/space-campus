@@ -91,7 +91,7 @@
       var other = eng === 'el' ? 'hyd' : 'el';
       say('שינוי מהירות של <b>' + fmt(dv.value, dv.value < 10 ? 1 : 0) + ' מ/ש</b> ב' + ENG[eng][1] + ' דורש <b>' + mass(kg) + '</b> דלק ללוויין של ' + DRY + ' ק"ג: <b>' + share(f) + '</b> מהמסה ברגע התמרון. ב' + ENG[other][1] + ' היו דרושים <b>' + mass(fuel(other)) + '</b>.');
     });
-    function share(f) { return fmt(f * 100, f < 0.1 ? f < 0.001 ? 2 : 1 : 0) + '%'; }
+    function share(f) { return f < 5e-5 ? 'פחות מ-0.01%' : fmt(f * 100, f < 0.1 ? f < 0.001 ? 2 : 1 : 0) + '%'; }
     function mass(m) { return m < 0.95 ? fmt(m * 1000, 0) + ' גרם' : m < 9.5 ? fmt(m, 1) + ' ק"ג' : m < 9950 ? fmt(m, 0) + ' ק"ג' : fmt(m / 1000, 0) + ' טון'; }
   });
 
@@ -100,7 +100,7 @@
      ===================================================================================== */
   Campus.sim('t7-hohmann', function (host, api) {
     var C = api.colors, cv = api.canvas(K.narrow() ? 1.0 : 0.6), stage = 0, clock = 0;
-    var alt = K.altSlider(api, { min: 500, max: 36000, value: 4500, label: 'גובה היעד' });
+    var alt = K.altSlider(api, { min: 440, max: 36000, value: 4500, label: 'גובה היעד' });
     var st = api.choice({ label: 'שלב', options: [{ value: 0, label: 'לפני' }, { value: 1, label: 'פעימה אחת' }, { value: 2, label: 'שתי פעימות' }], value: 0, onChange: function (v) { stage = v; clock = 0; } });
     var out = api.readout();
     api.note('בקנה מידה. שתי הפעימות מחושבות כרגעיות, ושני המסלולים המעגליים באותו מישור. הלוויין נע בסימולציה מהר מהמציאות, אבל היחס בין המהירויות שלו בנקודות השונות נשמר.');
@@ -114,7 +114,7 @@
       start: function () { hold = geo().sc; },
       set: function (x, y) {
         var g = geo(), v = H.tidyAlt(Math.hypot(x - g.cx, y - g.cy) / g.sc - K.RE);
-        alt.set(Math.abs(v - K.H_GEO) < 250 ? K.H_GEO : K.clamp(v, 500, 36000));
+        alt.set(Math.abs(v - K.H_GEO) < 250 ? K.H_GEO : K.clamp(v, 440, 36000));
       },
       end: function () { hold = null; draw(); } }], { hint: 'גררו את מסלול היעד פנימה או החוצה' });
     function draw() {

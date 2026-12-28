@@ -191,8 +191,8 @@
       dot(ctx, g.X(tNow), g.Y(s.vc), 4.5, C.a); dot(ctx, g.X(tNow), g.Y(s.v), 5.5, C.b);
       L = { cx: cx, cy: cy, A: A, B: B, g: g, box: box }; hand.paint(ctx);
       /* --- readout --- */
-      var where = tNow < 0.03 ? 'הוא בפריגיאה, במהירות הגבוהה ביותר שלו.' : Math.abs(tNow - TH / 2) < 0.03 ? 'הוא באפוגיאה, במהירות הנמוכה ביותר שלו.' : tNow < TH / 2 ? 'הוא מתרחק ומאט.' : 'הוא מתקרב ומאיץ.';
-      out.set('<b>' + tNow.toFixed(2) + ' שעות</b> אחרי הפריגיאה: גובה <b>' + fmt(s.r - R_EARTH) + ' ק"מ</b>, מהירות <span class="c-b">v</span> של <b>' + s.v.toFixed(2) + ' ק"מ/ש</b>. <span class="c-a">המהירות המעגלית</span> במרחק הזה: <b>' + s.vc.toFixed(2) + ' ק"מ/ש</b>. הלוויין ' + (Math.abs(s.v - s.vc) < 0.012 ? 'נע במהירות שווה לה, אבל בכיוון אחר' : s.v > s.vc ? 'מהיר ממנה' : 'איטי ממנה') + ', ו' + where);
+      var where = tNow < 0.005 ? 'זו המהירות הגבוהה ביותר שלו.' : tNow < 0.03 ? 'הוא בפריגיאה, במהירות הגבוהה ביותר שלו.' : Math.abs(tNow - TH / 2) < 0.03 ? 'הוא באפוגיאה, במהירות הנמוכה ביותר שלו.' : tNow < TH / 2 ? 'הוא מתרחק ומאט.' : 'הוא מתקרב ומאיץ.';
+      out.set((tNow < 0.005 ? '<b>בפריגיאה</b>' : '<b>' + tNow.toFixed(2) + ' שעות</b> אחרי הפריגיאה') + ': גובה <b>' + fmt(s.r - R_EARTH) + ' ק"מ</b>, מהירות <span class="c-b">v</span> של <b>' + s.v.toFixed(2) + ' ק"מ/ש</b>. <span class="c-a">המהירות המעגלית</span> במרחק הזה: <b>' + s.vc.toFixed(2) + ' ק"מ/ש</b>. הלוויין ' + (Math.abs(s.v - s.vc) < 0.012 ? 'נע במהירות שווה לה, אבל בכיוון אחר' : s.v > s.vc ? 'מהיר ממנה' : 'איטי ממנה') + ', ו' + where);
     }
     api.onDraw(draw);
     api.loop(function (dt) { if (run) { tNow = (tNow + dt) % 11.96; syncing = true; ts.set(tNow); syncing = false; } });

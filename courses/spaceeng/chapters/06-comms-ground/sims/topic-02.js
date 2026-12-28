@@ -122,7 +122,7 @@
       if (!sm) { K.text(ctx, 'פי ' + N.times(n), R.x + R.w / 2, y, C.you, 'bold 30px Assistant, Heebo, sans-serif', 'center', true); K.text(ctx, K.fmt(t) + ' דציבלים', R.x + R.w / 2, y + 34, C.text, K.LABEL, 'center', true); y += 84; }
       L.rows(ctx, X, y, W, [['ההגבר הראשון', 'פי ' + N.times(N.un(a)), C.a], ['ההגבר השני', 'פי ' + N.times(N.un(b)), C.a], ['יחד: מכפילים', 'פי ' + N.times(n), C.you], ['או מחברים', K.fmt(a) + ' ועוד ' + K.fmt(b) + ' הם ' + K.fmt(t), C.c]], C, cv.low ? 34 : sm ? 22 : 30);
       if (!sm) { var yy = y + 150; [[3, 'פי 2'], [10, 'פי 10'], [20, 'פי 100'], [26, 'הצלחת שלנו'], [50, 'התחנה']].forEach(function (q, i) { var bx = X + W - i * (W / 5); K.text(ctx, String(q[0]), bx - W / 10, yy, t === q[0] ? C.you : C.text, K.LABEL); K.text(ctx, q[1], bx - W / 10, yy + 19, C.muted, K.SMALL, 'center', true); }); }
-      say('<b>' + K.fmt(t) + ' דציבלים</b> הם פי <b>' + N.times(n) + '</b>. ' + (b ? 'מכפילים ' + N.times(N.un(a)) + ' ב-' + N.times(N.un(b)) + ', או פשוט מחברים ' + a + ' ועוד ' + b + '.' : 'כל עוד 10 דציבלים הם עוד פי עשר.'));
+      say((t === 1 ? '<b>דציבל אחד</b> הוא' : '<b>' + K.fmt(t) + ' דציבלים</b> הם') + ' פי <b>' + N.times(n) + '</b>. ' + (b ? 'מכפילים ' + N.times(N.un(a)) + ' ב-' + N.times(N.un(b)) + ', או פשוט מחברים ' + a + ' ועוד ' + b + '.' : 'כל עוד 10 דציבלים הם עוד פי עשר.'));
     });
   });
 })();

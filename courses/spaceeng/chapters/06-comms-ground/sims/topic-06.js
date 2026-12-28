@@ -44,7 +44,7 @@
         if (out || hot) L.round(ctx, r.x, r.y + (sm ? 14 : 22), r.w, r.h - (sm ? 14 : 22), 4, null, out ? C.d : C.you, 1.6);
       });
       var txt = kase === 'ok' ? 'הרצועות הכהות הן הצל. כך נראה יום שבו הכול תקין' : !dx ? 'איזה גרף השתנה ראשון?' : right ? 'נכון: ' + DX[dx] : 'לא מתאים למה שרואים כאן'; L.pill(ctx, txt, cv.w / 2, cv.h - foot / 2 + 2, kase === 'ok' || !dx ? C.text : right ? C.c : C.d, { font: sm ? K.SMALL : K.LABEL, h: sm ? 22 : 26, 'in': L.all(cv) });
-      var k = Object.keys(done).length; say((kase === 'ok' ? 'כך נראה יום רגיל. ' : right ? CASES[kase].why + ' ' : dx ? DX[dx] + ' היה נראה אחרת. ' : 'מקרה ' + { a: 1, b: 2, c: 3, d: 4 }[kase] + ' מחכה לאבחון. ') + 'נכון עד עכשיו: <b>' + k + '</b> מתוך 4.');
+      var k = Object.keys(done).length; say((kase === 'ok' ? 'כך נראה יום רגיל. ' : right ? CASES[kase].why + ' ' : dx ? 'לא: אילו ' + DX[dx] + ', המדדים היו נראים אחרת. ' : 'מקרה ' + { a: 1, b: 2, c: 3, d: 4 }[kase] + ' מחכה לאבחון. ') + 'נכון עד עכשיו: <b>' + k + '</b> מתוך 4.');
     });
   });
 
@@ -138,7 +138,7 @@
       var P = L.graph(ctx, { x: R.x, y: R.y + (sm ? 2 : 28), w: R.w - 8, h: R.h * (sm ? 1 : 0.66) - (sm ? 4 : 28) }, { x: [0, 90], y: [1e3, 1e11], ylog: 1, xt: [0, 30, 60, 90], yt: [1e4, 1e6, 1e8, 1e10], fy: function (v) { return { 1e4: '10k', 1e6: '1M', 1e8: '100M', 1e10: '10G' }[v]; }, xn: sm ? null : 'שניות בסיבוב אחד', yn: sm ? null : 'הקצב שאפשר לקבל ברגע הזה, בביטים בשנייה', pad: sm ? [42, 8, 10, 22] : null }, C);
       for (k = 0; k < 180; k++) if (best(k / 2) >= b) L.rect(ctx, P.X(k / 2), P.y0, P.X((k + 1) / 2) - P.X(k / 2) + 0.5, P.y1 - P.y0, 'rgba(110,230,170,0.16)'); L.curve(ctx, L.trace(P, best, 0, 90, 300), C.a, 2.4); K.line(ctx, P.x0, P.Y(b), P.x1, P.Y(b), C.you, 2, [6, 5]); K.dot(ctx, P.X(t), P.Y(best(t)), 6, ok ? C.c : C.d); K.line(ctx, P.X(t), P.y0, P.X(t), P.y1, 'rgba(255,255,255,0.3)', 1);
       if (sm) L.pill(ctx, 'שומעים ' + N.n(pc, 0) + '% מהזמן', P.x1 - 6, P.y0 + 12, pc > 99 ? C.c : pc > 40 ? C.b : C.d, { align: 'right', h: 21 }); else L.rows(ctx, R.x + 30, R.y + R.h * 0.66 + 32, R.w - 62, [['שומעים את הלוויין', N.n(pc, 0) + '% מהזמן', pc > 99 ? C.c : pc > 40 ? C.b : C.d], ['השקט הארוך ביותר', long ? N.n(Math.min(90, long / 4), 0) + ' שניות' : 'אין', long ? C.d : C.c]], C, 30);
-      say({ dish: 'עם צלחת', one: 'עם אנטנה רחבה אחת', two: 'עם שתי אנטנות רחבות' }[how] + ', בקצב של ' + N.rate(b) + ', שומעים את הלוויין <b>' + N.n(pc, 0) + '%</b> מהזמן.');
+      say({ dish: 'עם צלחת', one: 'עם אנטנה רחבה אחת', two: 'עם שתי אנטנות רחבות' }[how] + ', בקצב של ' + N.rate(b) + ', ' + (on === 360 ? 'שומעים את הלוויין <b>כל הזמן</b>.' : on ? 'שומעים את הלוויין <b>' + N.n(pc, 0) + '%</b> מהזמן.' : 'לא שומעים את הלוויין <b>בכלל</b>.'));
     });
   });
 })();

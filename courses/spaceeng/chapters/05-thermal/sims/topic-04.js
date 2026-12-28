@@ -73,7 +73,7 @@
   Campus.sim('t4-age', function (host, api) {
     var C = api.colors, cv = L.canvas(api, 0.58), m = 'white', FL = [0, 0];
     var c = api.choice({ label: 'ציפוי המקרן', options: [{ value: 'white', label: 'צבע לבן' }, { value: 'osr', label: 'אריחי מראה' }], value: 'white', onChange: function (v) { m = v; } });
-    var y = api.slider({ label: 'שנים בחלל', min: 0, max: 15, step: 0.5, value: 0, digits: 1, unit: 'שנים' });
+    var y = api.slider({ label: 'שנים בחלל', min: 0, max: 15, step: 0.5, value: 0, digits: 1, unit: 'שנים', format: function (v) { return K.fmt(v, v % 1 ? 1 : 0); } });
     var g = api.slider({ label: 'זווית השמש מעל המקרן', min: 0, max: 40, step: 2, value: 20, digits: 0, unit: '°' });
     var say = L.say(api), view = L.view(api, cv, { yaw: -50, pitch: 14, dist: 5.2, fov: 34, at: [0, 0, 0] });
     api.note('לוויין לדוגמה עם 200 ואט בפנים ומקרן של 0.8 מטר רבוע, שהשמש פוגעת בו בזווית קבועה. קצב ההזדקנות אופייני למסלול גבוה.');
@@ -90,7 +90,7 @@
       ctx.save(); ctx.fillStyle = 'rgba(124,207,155,0.16)'; ctx.fillRect(P.x0, P.Y(30), P.x1 - P.x0, P.Y(10) - P.Y(30)); ctx.restore(); K.text(ctx, 'התחום המותר', P.x1 - 6, P.Y(20), C.c, K.SMALL, 'right', true);
       ['white', 'osr'].forEach(function (q) { L.curve(ctx, L.trace(P, function (v) { return temp(q, v); }, 0, 15, 40), q === m ? '#fff' : 'rgba(255,255,255,0.28)', q === m ? 3 : 1.6, q === m ? null : [5, 5]); }); K.dot(ctx, P.X(y.value), P.Y(T), 7, H.col(T)); K.ring(ctx, P.X(y.value), P.Y(T), 7, '#fff', 1.6);
       L.pill(ctx, H.deg(T), P.X(y.value), P.Y(T) + (T < 20 ? 20 : -20), H.col(T), { font: K.LABEL, 'in': { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 } });
-      say('אחרי ' + K.fmt(y.value, y.value % 1 ? 1 : 0) + ' שנים קולט המקרן <b>' + K.fmt(al * 100, 0) + '%</b> מאור השמש, והלוויין מתייצב על <b>' + H.say(T) + '</b>' + (T > 30 ? ', מעל המותר.' : T < 10 ? ', מתחת למותר.' : ', בתחום המותר.'));
+      say((y.value ? 'אחרי ' + K.fmt(y.value, y.value % 1 ? 1 : 0) + ' שנים קולט המקרן' : 'מקרן חדש קולט') + ' <b>' + K.fmt(al * 100, 0) + '%</b> מאור השמש, והלוויין מתייצב על <b>' + H.say(T) + '</b>' + (T > 30 ? ', מעל המותר.' : T < 10 ? ', מתחת למותר.' : ', בתחום המותר.'));
     });
   });
 
