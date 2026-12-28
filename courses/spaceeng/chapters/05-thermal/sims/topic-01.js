@@ -154,7 +154,8 @@
     L.alive(api, function (dt) { t += dt; });
     api.onDraw(function () {
       var ctx = cv.ctx, G = L.split(cv, 0.66, 0.66), A = G[0], R = G[1], sm = L.small(cv), N = n.value, r = solve(N), k, x0 = A.x + (sm ? 54 : 84), x1 = A.x + A.w - (sm ? 46 : 80), y0 = A.y + 34, h = A.h - 62, gap = (x1 - x0) / (N + 1), wall = H.col(20);
-      ctx.clearRect(0, 0, cv.w, cv.h); var bg = ctx.createLinearGradient(x0, 0, A.x + A.w, 0); bg.addColorStop(0, 'rgba(24,33,46,0.9)'); bg.addColorStop(1, 'rgba(4,8,14,0)'); ctx.fillStyle = bg; ctx.fillRect(x0, A.y, A.x + A.w - x0, A.h);
+      ctx.clearRect(0, 0, cv.w, cv.h); /* outside the wall is space: dark on a light page too */
+      var bg = ctx.createLinearGradient(x0, 0, A.x + A.w, 0), day = document.documentElement.classList.contains('day'); bg.addColorStop(0, day ? '#18212e' : 'rgba(24,33,46,0.9)'); bg.addColorStop(1, day ? '#060a10' : 'rgba(4,8,14,0)'); ctx.fillStyle = bg; ctx.fillRect(x0, A.y, A.x + A.w - x0, A.h);
       for (k = 0; k < 26; k++) K.dot(ctx, x1 + 8 + L.rnd(k, 1) * (A.x + A.w - x1 - 10), A.y + L.rnd(k, 2) * A.h, 0.8 + L.rnd(k, 3), 'rgba(220,232,255,0.6)');
       /* the wall of the satellite */
       L.rect(ctx, A.x + 8, y0 - 10, x0 - A.x - 8, h + 20, wall); L.rect(ctx, x0 - 5, y0 - 10, 5, h + 20, 'rgba(255,255,255,0.35)'); K.text(ctx, H.deg(20), (A.x + 8 + x0) / 2, y0 + h / 2, '#0b1220', K.LABEL); K.text(ctx, 'הדופן', (A.x + 8 + x0) / 2, y0 + h / 2 - 20, '#0b1220', K.SMALL, 'center', true);
@@ -167,7 +168,7 @@
       L.pill(ctx, hot ? 'אור השמש מגיע מכאן' : 'חלל, מינוס 270 מעלות', A.x + A.w - 10, A.y + 16, hot ? C.you : C.muted, { align: 'right', 'in': A });
       var x = R.x + 16, W = R.w - 32, y2 = R.y + (sm ? 14 : R.h * 0.2), into = r.q < 0, s2 = sm ? 34 : R.h * 0.2, bare = solve0();
       L.meter(ctx, x, y2, W, into ? 'חום שנכנס פנימה' : 'חום שדולף החוצה', L.num(Math.abs(r.q)) + (sm ? '' : ' ואט'), Math.pow(Math.abs(r.q) / 420, 0.5), into ? '#ff7a4a' : H.col(-30), C);
-      L.meter(ctx, x, y2 + s2, W, 'בלי יריעות', K.fmt(Math.abs(bare), 0) + (sm ? '' : ' ואט'), Math.pow(Math.abs(bare) / 420, 0.5), '#5c6a80', C);
+      L.meter(ctx, x, y2 + s2, W, 'בלי יריעות', K.fmt(Math.abs(bare), 0) + (sm ? '' : ' ואט'), Math.pow(Math.abs(bare) / 420, 0.5), C.muted, C);
       if (!sm) { K.text(ctx, 'לכל מטר רבוע של דופן', x + W, R.y + 22, C.muted, K.SMALL, 'right', true); if (N) { K.text(ctx, 'היריעות חוסמות', x + W, y2 + 2 * s2 + 6, C.muted, K.SMALL, 'right', true); K.text(ctx, K.fmt(100 * (1 - Math.abs(r.q) / Math.abs(bare)), 1) + '%', x + W, y2 + 2 * s2 + 34, C.c, '800 26px "Noto Sans Hebrew", sans-serif', 'right'); } }
       say(N ? 'עם <b>' + N + '</b> ' + (N === 1 ? 'יריעה' : 'יריעות') + (into ? ' נכנסים דרך כל מטר רבוע <b>' : ' יוצאים מכל מטר רבוע <b>') + L.num(Math.abs(r.q)) + ' ואט</b>. בלי יריעות: ' + K.fmt(Math.abs(bare), 0) + '.' : 'בלי יריעות ' + (into ? 'נכנסים דרך כל מטר רבוע <b>' : 'יוצאים מכל מטר רבוע <b>') + K.fmt(Math.abs(bare), 0) + ' ואט</b>.');
       function solve0() { return solve(0).q; }

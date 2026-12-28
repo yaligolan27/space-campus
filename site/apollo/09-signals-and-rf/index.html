@@ -5036,12 +5036,12 @@ window.ApolloKitLand = [
     st.hand = api.grab(cv, list, { hint: o.hint || 'גררו את המטען הבוחן' });
     st.load = load;
     st.draw = function () {
-      var ctx = cv.ctx, v = view(), w = v.w, h = v.h, step = Math.max(30, Math.min(44, w / 14)), gx, gy;
+      var ctx = cv.ctx, v = view(), w = v.w, h = v.h, step = Math.max(30, Math.min(44, w / 14)), key = o.key ? o.key() : [w, 0], gx, gy;
       ctx.clearRect(0, 0, w, h);
-      /* a light grid of field directions; brighter where the field is stronger */
+      /* a light grid of field directions; brighter where the field is stronger. The corner of the legend stays free: key is its left edge and its foot */
       for (gx = step / 2; gx < w; gx += step) for (gy = (o.top || 0) + step / 2; gy < h; gy += step) {
         var p = toW(gx, gy), near = st.src.some(function (s) { return Math.hypot(p[0] - s.x, p[1] - s.y) < 1.6; });
-        if (near) continue;
+        if (near || gx + 8 > key[0] && gy - 8 < key[1]) continue;
         var e = field(st.src, p[0], p[1]).sum, m = Math.hypot(e[0], e[1]); if (m < 1e-9) continue;
         var a = K.clamp((Math.log(m) / Math.LN10 - 1.6) / 2.2, 0.12, 0.9), L = 7;
         K.arrow(ctx, gx - e[0] / m * L, gy + e[1] / m * L, gx + e[0] / m * L, gy - e[1] / m * L, C.muted + Math.round(a * 255).toString(16).padStart(2, '0'), 1.5);
@@ -5074,11 +5074,12 @@ window.ApolloKitLand = [
       onChange: function (m) { if (sc) sc.load(m); } });
     var out = api.readout();
     api.note('מטעני המקור: ננו-קולון אחד (מיליארדית קולון) כל אחד. החצים הקטנים ברקע מראים רק כיוון; הבהירות שלהם גדלה עם עוצמת השדה. בכל נקודה החצים מתחברים כמו אצל המטען הבוחן.');
-    sc = fieldScene(api, cv, { mode: 'dipole' });
+    function rows() { var many = sc.src.length > 1; return (many ? [[C.c, 'מהמטען הראשון'], [C.e, 'מהמטען השני']] : []).concat([[C.you, many ? 'השדה: הסכום' : 'השדה']]); }
+    sc = fieldScene(api, cv, { mode: 'dipole', key: function () { var ctx = cv.ctx, q = rows(), wide = 0; ctx.save(); ctx.font = K.SMALL; q.forEach(function (r) { wide = Math.max(wide, ctx.measureText(r[1]).width); }); ctx.restore(); return [cv.w - 28 - wide, 3 + 19 * q.length]; } });
     api.onState(function (s) { if (s.mode) mode.set(s.mode); });
     api.onDraw(function () {
-      var E = sc.draw(), C2 = C, many = sc.src.length > 1;
-      K.legend(cv.ctx, (many ? [[C2.c, 'מהמטען הראשון'], [C2.e, 'מהמטען השני']] : []).concat([[C2.you, many ? 'השדה: הסכום' : 'השדה']]), cv.w - 6, 12, C2);
+      var E = sc.draw(), many = sc.src.length > 1;
+      K.legend(cv.ctx, rows(), cv.w - 6, 12, C);
       out.set('השדה במקום של <span class="c-you">המטען הבוחן</span>: <b>' + sig(E, 3) + ' ניוטון לקולון</b>. על מטען בוחן של ננו-קולון יפעל כוח של <b>' + sig(E * Q_TEST * 1e6, 3) + ' מיקרו-ניוטון</b>, בכיוון של החץ הצהוב.' +
         (many ? ' כל מטען תורם חץ משלו, <span class="c-c">ירוק</span> ו<span class="c-e">סגול</span>, והשדה הוא הסכום שלהם.' : ''));
     });

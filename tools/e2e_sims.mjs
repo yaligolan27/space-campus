@@ -41,7 +41,9 @@
     13. opened on the whole screen of a computer a drawing fills the height or the width of its place, and all its controls and its words
         stand in the column beside it, whole, and under the way back to the reading (.les-shut in maslul/lesson.css)
     14. where a figure stands free on a page (a study page, an article) the photographs, maps and views in it have the round corners of the
-        photographs of that page, and only there: on a canvas of its own (corners() in EMBED_JS)
+        photographs of that page, and only there, and a frame around them goes round the corners with them; on the light page a dark field has them
+        too, a photograph needs no quiet frame, a word has the colour that is read best on what it stands on, and the lines of a graph stay
+        quiet: on a canvas of its own (corners(), framed(), stands() and quiet() in EMBED_JS)
     15. a browser that refuses WebGL shows the same picture: of every kind of body that the three-dimensional drawings of a chapter are made of,
         one drawing is laid beside what it is with WebGL (soft in courses/spaceeng/chapters/04-attitude-control/sims/00-scene.js)
     16. a passage that asks for no state finds the drawing as it was first shown, whatever the one before it had set: what no control holds goes back
@@ -704,6 +706,41 @@ async function rounded() {
   await ctx.close();
 }
 await rounded();
+/* what stands on the light page: a frame, a dark field, a word on a colour, the quiet lines of a graph; and at night, what is the same there */
+async function paper() {
+  const ctx = await browsers[0].newContext({ viewport: { width: 400, height: 544 }, locale: 'he-IL' }), page = await ctx.newPage(), name = 'what a drawing lays on the light page';
+  try {
+    await page.goto(BASE + chapters[0].page); await page.waitForSelector('html.stage');
+    const r = await page.evaluate(async () => {
+      const c = document.createElement('canvas'), im = document.createElement('canvas'), root = document.documentElement, out = {}; c.width = 800; c.height = 400; c.style.cssText = 'position:fixed;left:0;top:0;width:400px;height:200px'; document.body.append(c);
+      im.width = im.height = 40; im.getContext('2d').fillStyle = '#2F5F3A'; im.getContext('2d').fillRect(0, 0, 40, 40);
+      const g = c.getContext('2d', { willReadFrequently: true }), A = [20, 20, 160, 100], at = (x, y) => [...g.getImageData(x * 2, y * 2, 1, 1).data]; g.scale(2, 2); g.lineWidth = 2;
+      const near = (p, hex, a = 255) => [1, 3, 5].every((i, n) => Math.abs(p[n] - parseInt(hex.slice(i, i + 2), 16)) < 14) && Math.abs(p[3] - a) < 30, flat = (color, ...box) => { g.fillStyle = color; g.fillRect(...box); };
+      const lum = (p) => [0.2126, 0.7152, 0.0722].reduce((sum, k, i) => { const v = p[i] / 255; return sum + k * (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); }, 0.05), engine = (name) => getComputedStyle(root).getPropertyValue(name).trim();
+      const draw = async (what, fn, ok) => { g.clearRect(0, 0, 400, 200); fn(); await new Promise((r) => setTimeout(r)); const said = ok(); if (said !== true) out[what] = said; };
+      const say = (p, yes) => yes || p.join(','), bow = 34 - 15 * Math.SQRT1_2;
+      for (const day of [true, false]) {
+        postMessage({ campusStage: 1, cap: true, free: true, full: false, day }, '*'); await new Promise((r) => { const i = setInterval(() => { if (root.classList.contains('day') === day && root.classList.contains('free')) { clearInterval(i); r(); } }, 5); });
+        const when = day ? ' by day' : ' at night', line = engine('--line');
+        await draw('a frame around a photograph' + when, () => { g.drawImage(im, ...A); g.strokeStyle = '#C03030'; g.strokeRect(19, 19, 162, 102); }, () => { const p = at(bow, bow), q = at(20, 20); return say([...p, ...q], near(p, '#C03030') && q[3] < 40); });
+        await draw('a quiet frame around it' + when, () => { g.drawImage(im, ...A); g.strokeStyle = line; g.strokeRect(19, 19, 162, 102); }, () => { const p = at(100, 19); return say(p, day ? p[3] < 40 : near(p, line)); });
+        await draw('a dark field' + when, () => { const d = g.createLinearGradient(0, 20, 0, 120); d.addColorStop(0, '#0B1018'); d.addColorStop(1, '#060A10'); flat(d, 20, 20, 120, 100); }, () => { const p = at(21, 21), q = at(80, 70); return say([...p, ...q], near(q, '#080D14') && (day ? p[3] < 40 : p[3] > 200)); });
+        await draw('a line of a graph' + when, () => { g.strokeStyle = line + '99'; g.beginPath(); g.moveTo(10, 150); g.lineTo(390, 150); g.stroke(); }, () => { const p = at(200, 150); return say(p, near(p, line, 153)); });
+      }
+      postMessage({ campusStage: 1, day: true }, '*'); await new Promise((r) => { const i = setInterval(() => { if (root.classList.contains('day')) { clearInterval(i); r(); } }, 5); });
+      for (const [what, color, ground] of [['a blue word on amber', engine('--a'), engine('--you')], ['a white word on violet', '#FFFFFF', engine('--e')]]) {
+        await draw(what, () => { flat(ground, 20, 20, 200, 60); g.font = '700 24px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = color; g.fillText('מילה', 120, 50); }, () => {
+          const on = lum(at(30, 25)), D = g.getImageData(160, 60, 160, 80).data; let best = 1; for (let i = 0; i < D.length; i += 4) { const l = lum(D.subarray(i, i + 4)); best = Math.max(best, l / on, on / l); }
+          return best > 4.3 || best.toFixed(2);
+        });
+      }
+      c.remove(); return out;
+    });
+    check(name + ': whole frames, round fields, words that can be read, quiet lines', !Object.keys(r).length, JSON.stringify(r));
+  } catch (e) { check(name, false, String(e).slice(0, 200)); }
+  await ctx.close();
+}
+await paper();
 /* a drawing that moves by itself and takes 60 thousandths of a second for a picture: 20 pictures in 1.2 seconds without a rest between them, 10 with it */
 async function rests() {
   const ctx = await browsers[0].newContext({ viewport: { width: 400, height: 544 }, reducedMotion: 'no-preference', locale: 'he-IL' }), page = await ctx.newPage(), name = 'a drawing that takes long';
