@@ -26,6 +26,7 @@ LENGTH_RATIO = 1.2       # right option / longest wrong option
 LENGTH_SLACK = 3         # characters: "2.7" against "10" is not a hint
 LENGTH_SHARE = 0.4       # chance is 0.25 with four options
 LENGTH_RULE_SINCE = {"space2"}  # courses older than the rule: a warning, not an error
+FORMULA_LINE = 80        # letters of what a pressed letter of a formula says: one line on a computer, two on a phone
 
 
 def visible(text):
@@ -99,6 +100,7 @@ class Scan(HTMLParser):
         self.quizzes, self.videos, self.locked, self.sim_links = [], [], [], []
         self.external, self.text, self.classes = [], [], []
         self.pics, self.guess_states, self.tries, self._try = [], [], [], False
+        self.formulas = []  # the ones whose letters can be pressed
         self.recap_items, self._in_recap, self._skip = [], 0, 0
         self.order = []  # (kind, value) in document order, for first-use checks
 
@@ -122,6 +124,8 @@ class Scan(HTMLParser):
                 self.locked.append(a["data-locked-by"])
         if tag == "a" and "sim-set" in cls:
             self.sim_links.append((a.get("data-sim"), a.get("data-state")))
+        if tag == "math" and "data-f" in a:
+            self.formulas.append(a["data-f"])
         if "check" in cls and "data-q" in a:
             self.checks.append(a["data-q"])
             if "guess" in cls:
@@ -167,9 +171,10 @@ class Scan(HTMLParser):
         return len(re.findall(r"\S+", " ".join(self.text)))
 
 
-def guide_errors(guide, topics, steps, used_sims, asked, photo):
+def guide_errors(guide, topics, steps, used_sims, asked, photo, formulas):
     """What is wrong in the author's choices for the lesson screen (data/80-flow.json, "guide"; docs/lesson.md).
-    steps: how many steps every topic has; asked: the questions in the text of every topic; photo(name): is there a photograph."""
+    steps: how many steps every topic has; asked: the questions in the text of every topic; photo(name): is there a photograph;
+    formulas: the ones in the text whose letters can be pressed (data-f)."""
     out = []
 
     def seen(where, x):
@@ -218,6 +223,32 @@ def guide_errors(guide, topics, steps, used_sims, asked, photo):
             challenge(f"guide {tid}, task", g["task"], True)
     if guide.get("task"):
         challenge("guide, task of the chapter", guide["task"], False)
+    told = guide.get("formulas") or {}
+    for fid in sorted(set(told) ^ set(formulas)):
+        out.append(f"formula '{fid}': " + ("it is in the guide and not in the text (data-f)" if fid in told else "the guide says nothing about its letters"))
+    for fid in sorted({x for x in formulas if formulas.count(x) > 1}):
+        out.append(f"formula '{fid}': the text has it more than once")
+    for fid, f in told.items():
+        where, sim, base, letters = f"guide, formula '{fid}'", f.get("sim"), f.get("base") or {}, f.get("letters") or {}
+        sets = [x["set"] for x in letters.values() if "set" in x]      # {}: what the letter says is true at the start, so the simulation goes there
+        if sim:
+            seen(where, f)
+        if (base or sets) and not (sim and base and any(sets)):
+            out.append(f"{where}: a letter that changes something (set) needs a simulation (sim) and where it starts (base)")
+        if bool(sim) != bool(sets or any(x.get("c") for x in letters.values())):
+            out.append(f"{where}: a simulation (sim) and letters that change something in it or have a color of it go together")
+        if not letters:
+            out.append(f"{where}: its letters are missing")
+        for name, x in letters.items():
+            say = re.sub(r"<[^>]+>", "", f"{x.get('n', '')}: {x.get('t', '')}")
+            if not x.get("n") or not x.get("t"):
+                out.append(f"{where}, '{name}': needs its name (n) and what is seen (t)")
+            elif len(say) > FORMULA_LINE:
+                out.append(f"{where}, '{name}': {len(say)} letters; the line under the formula has room for {FORMULA_LINE}")
+            if x.get("c") and x["c"] not in ("blue", "orange", "green", "violet", "rose"):
+                out.append(f"{where}, '{name}': the color '{x['c']}'; blue, orange, green, violet or rose, as the drawing paints it")
+            for k in sorted(set(x.get("set") or {}) - set(base)):
+                out.append(f"{where}, '{name}': the start (base) does not say what '{k}' is")
     m = guide.get("map")
     if m:
         ids = [n.get("id") for n in m.get("nodes") or []]
@@ -491,7 +522,7 @@ def main():
             return ((ch.parent / of if of else ch) / "img" / f"{n}.webp").is_file()
         steps = {n.get("id"): len(n.get("children") or []) for n in data.get("map", {}).get("children", [])}
         asked = {t: next((s.checks for name, s in scans.items() if name == f"topic-{int(t[1:]):02d}.html"), []) for t in topics}
-        for m in guide_errors(data["guide"], topics, steps, set(used_sims), asked, photo):
+        for m in guide_errors(data["guide"], topics, steps, set(used_sims), asked, photo, [f for s in scans.values() for f in s.formulas]):
             E(m)
 
     # ---- coverage of core atoms ----

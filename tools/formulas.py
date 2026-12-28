@@ -12,8 +12,12 @@ to the tree of the formula when the packs are built (tools/build_hub_apollo.py):
 
 A space that the writer did set stays as it is. A node has a tag, attrs (a dict), kids (nodes and strings).
 
+letters() marks, in a formula that is ready, the letters that a reader can press (the chapter's guide.formulas,
+docs/lesson.md). A letter is named as it is said: r, m_1, v_e, Δλ, ṁ.
+
     python3 tools/formulas.py          # checks itself
 """
+import unicodedata
 
 FUNCTIONS = {"sin", "cos", "tan", "cot", "arcsin", "arccos", "arctan", "ln", "log", "exp"}
 UNITS = {"km", "cm", "mm", "kg", "min", "Hz", "kHz", "MHz", "GHz", "dB", "dBm", "dBW"}      # one letter is a variable, unless it is written as text
@@ -157,6 +161,40 @@ def brackets(kids, make):
     return [k for k in kids if k]
 
 
+def called(n):
+    """The name of a letter: r, m_1, Δλ, ṁ (the arrow of a vector is not part of it). Of anything that is not a letter: nothing."""
+    kids = els(n)
+    if n.tag == "mi":
+        return text(n)
+    if n.tag == "mover" and len(kids) == 2:
+        return unicodedata.normalize("NFC", called(kids[0]) + "\u0307") if text(kids[1]) == "˙" else called(kids[0])
+    if n.tag in ("msub", "msubsup") and called(kids[0]):
+        return called(kids[0]) + "_" + text(kids[1])
+    if n.tag == "mrow" and len(kids) == 2 and text(kids[0]) in CAPITALS and kids[1].tag == "mi":
+        return text(kids[0]) + text(kids[1])
+    return ""
+
+
+def letters(n, names):
+    """Marks every letter of the list in the formula n, which tidy() has set: data-l is its place in the list. Returns the names that it did not find."""
+    lost, rest = set(names), []
+    if called(n) in names:
+        n.attrs["data-l"] = str(names.index(called(n)))
+        return lost - {called(n)}
+    for k in n.kids:
+        if n.tag in ROWS and rest and not isinstance(k, str) and not isinstance(rest[-1], str):
+            two = type(n)("mrow")         # Δ and the letter after it are one letter here
+            two.kids = [rest[-1], k]
+            if called(two) in names and rest[-1].tag == "mi":
+                rest[-1] = two
+                continue
+        rest.append(k)
+    n.kids = rest
+    for k in els(n):
+        lost &= letters(k, names)
+    return lost
+
+
 if __name__ == "__main__":
     from xml.etree import ElementTree
 
@@ -210,5 +248,17 @@ if __name__ == "__main__":
         if got != want or show(tidy(tree)) != want:      # and a second time changes nothing
             bad += 1
             print("✗", want, "but:", got, "and then:", show(tree))
+    marks = lambda n: "" if isinstance(n, str) else (f"[{n.attrs['data-l']}:{text(n)}]" if "data-l" in n.attrs else "") + "".join(marks(k) for k in n.kids)
+    for src, names, want, left in [
+        (I % "G" + "<msub><mi>m</mi><mn>1</mn></msub><msup><mi>r</mi><mn>2</mn></msup>", ["m_1", "r"], "[0:m1][1:r]", set()),
+        (I % "Δv" + O % "=" + I % "v" + O % "·" + I % "Δ" + I % "i", ["Δi", "Δv", "v"], "[1:Δv][2:v][0:Δi]", set()),
+        ("<mover><mi>m</mi><mo>˙</mo></mover><msub><mi>v</mi><mi>e</mi></msub><mover><mi>a</mi><mo>→</mo></mover>", ["v_e", "ṁ", "a"], "[1:m˙][0:ve][2:a→]", set()),
+        ("<mfrac><mrow><mi>v</mi><mi>r</mi></mrow><mi>v</mi></mfrac>", ["v", "T"], "[0:v][0:v]", {"T"}),
+    ]:
+        tree = tidy(read(ElementTree.fromstring("<math>" + src + "</math>")))
+        lost, got = letters(tree, names), marks(tree)
+        if got != want or lost != left:
+            bad += 1
+            print("✗", want, left, "but:", got, lost)
     print("✗" if bad else "✓", "the formulas:", "%d wrong" % bad if bad else "set as they should be")
     raise SystemExit(bad > 0)

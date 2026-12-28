@@ -21,7 +21,7 @@
 <h3 id="t2-s2">הדחף הסגולי</h3>
 <div class="check guess" data-q="q-t2-p1" data-pic="mars-engines"></div>
 <p>מהנדסי הנעה מתארים את החיסכון של מנוע במספר שנקרא <span class="term" data-term="isp">דחף סגולי</span> (Specific impulse), ומסמנים אותו I<sub>sp</sub>. הוא מהירות הפליטה חלקי <span class="term" data-term="g0">תאוצת הכובד התקנית</span>, g<sub>0</sub>, שהיא 9.81 מטר לשנייה בריבוע:</p>
-<math class="formula" display="block"><mrow><msub><mi>I</mi><mi>sp</mi></msub><mo>=</mo><mfrac><mi>c</mi><msub><mi>g</mi><mn>0</mn></msub></mfrac></mrow></math>
+<math class="formula" data-f="isp" display="block"><mrow><msub><mi>I</mi><mi>sp</mi></msub><mo>=</mo><mfrac><mi>c</mi><msub><mi>g</mi><mn>0</mn></msub></mfrac></mrow></math>
 <p>כאן c היא <span class="term" data-term="eff-exhaust">מהירות הפליטה האפקטיבית</span>: הדחף חלקי זרימת המסה. היא כמעט שווה למהירות שבה הגז יוצא, ובסעיף הבא נראה מאיפה בא ההבדל הקטן. היחידה של הדחף הסגולי היא שנייה, וזה נשמע מוזר: מה הקשר בין חיסכון לזמן?</p>
 <p>הנה הפירוש. דמיינו קילוגרם אחד של דלק. המשקל שלו, ליד פני כדור הארץ, הוא 9.81 ניוטון. הדחף הסגולי הוא מספר השניות שהמנוע יכול לדחוף בכוח שווה למשקל הזה, מהקילוגרם הזה בלבד.</p>
 <p>מנוע של 220 שניות, כמו מנוע הידרזין קטן של לוויין, מוציא מכל קילוגרם דלק דחיפה של 9.81 ניוטון למשך 220 שניות, כלומר מתקף של כ-2,160 ניוטון-שנייה.</p>
@@ -34,7 +34,7 @@
 <p class="try">העלו את המשגר. איפה הקו המלא חוצה את הקו המקווקו?</p>
 <p>בנושא הקודם כתבנו שהדחף שווה לזרימת המסה כפול מהירות הפליטה. זה נכון כמעט תמיד, אבל לא לגמרי. בפתח היציאה של המנוע, הגז לא רק נע מהר, הוא גם לוחץ.</p>
 <p><span class="term" data-term="exit-pressure">לחץ היציאה</span> (Exit pressure), p<sub>e</sub>, דוחף על הגז שבחוץ, ומבחוץ לוחץ עליו האוויר בלחץ שלו, p<sub>a</sub>. ההפרש בין השניים, כפול <span class="term" data-term="exit-area">שטח היציאה</span> A<sub>e</sub>, מוסיף לדחף או גורע ממנו:</p>
-<math class="formula" display="block"><mrow><mi>F</mi><mo>=</mo><mover><mi>m</mi><mo>˙</mo></mover><msub><mi>v</mi><mi>e</mi></msub><mo>+</mo><mo>(</mo><msub><mi>p</mi><mi>e</mi></msub><mo>−</mo><msub><mi>p</mi><mi>a</mi></msub><mo>)</mo><msub><mi>A</mi><mi>e</mi></msub></mrow></math>
+<math class="formula" data-f="thrust-full" display="block"><mrow><mi>F</mi><mo>=</mo><mover><mi>m</mi><mo>˙</mo></mover><msub><mi>v</mi><mi>e</mi></msub><mo>+</mo><mo>(</mo><msub><mi>p</mi><mi>e</mi></msub><mo>−</mo><msub><mi>p</mi><mi>a</mi></msub><mo>)</mo><msub><mi>A</mi><mi>e</mi></msub></mrow></math>
 <p>החלק הראשון לא תלוי בסביבה. החלק השני תלוי בה מאוד. ליד הקרקע לחץ האוויר גבוה, וההפרש בדרך כלל שלילי. כשהמשגר מטפס, האוויר נעשה דליל, החלק השני גדל, והדחף עולה בלי שהמנוע שינה דבר.</p>
 <p><a class="sim-set" data-sim="t2-altitude" data-state='{"eng":"sl","h":0}'>מנוע של שלב ראשון</a> דוחף ליד הקרקע בכ-795 אלף ניוטון, ו<a class="sim-set" data-sim="t2-altitude" data-state='{"eng":"sl","h":60}'>בגובה 60 ק"מ</a> בכ-890 אלף: תוספת של יותר מ-10%. גם הדחף הסגולי עולה, מ-290 ל-325 שניות.</p>
 <p>לכן כל מספר של דחף סגולי צריך לבוא עם התווית שלו: בגובה פני הים, או בריק. <a class="sim-set" data-sim="t2-altitude" data-state='{"eng":"vac","h":0}'>מנוע של שלב עליון</a>, עם נחיר ענק, מצוין בריק ואסון ליד הקרקע. בנושא הבא נבין למה.</p>
@@ -59,7 +59,7 @@
 <p class="try">הכפילו את הדחף הסגולי. מה קורה לדחף?</p>
 <p>אם מהירות פליטה גבוהה חוסכת כל כך הרבה דלק, למה לא כל המנועים חשמליים? כי יש מחיר, והוא נמדד באנרגיה.</p>
 <p>הגז שיוצא מהמנוע נושא <span class="term" data-term="jet-power">הספק סילון</span>: האנרגיה התנועתית שהמנוע נותן לגז בכל שנייה. היא חצי זרימת המסה כפול ריבוע מהירות הפליטה, וזה שווה לחצי הדחף כפול מהירות הפליטה:</p>
-<math class="formula" display="block"><mrow><mi>P</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mover><mi>m</mi><mo>˙</mo></mover><msubsup><mi>v</mi><mi>e</mi><mn>2</mn></msubsup><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>F</mi><mo>·</mo><msub><mi>v</mi><mi>e</mi></msub></mrow></math>
+<math class="formula" data-f="jet-power" display="block"><mrow><mi>P</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mover><mi>m</mi><mo>˙</mo></mover><msubsup><mi>v</mi><mi>e</mi><mn>2</mn></msubsup><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>F</mi><mo>·</mo><msub><mi>v</mi><mi>e</mi></msub></mrow></math>
 <p>הצורה השנייה של הנוסחה אומרת: כדי לקבל אותו דחף במהירות פליטה כפולה, צריך הספק כפול. מנוע כימי לא מרגיש את זה, כי ההספק שמור בדלק, והוא עצום: מנוע של שלב ראשון מפיק הספק סילון של יותר מגיגה-ואט, כמו תחנת חשמל.</p>
 <p>מנוע חשמלי מקבל את ההספק שלו מלוחות השמש של הלוויין, כמה קילו-ואט בסך הכול. כשההספק קבוע, הדחף ומהירות הפליטה נמצאים על נדנדה: מה שעולה באחד יורד בשני.</p>
 <p><a class="sim-set" data-sim="t2-power" data-state='{"p":1500,"isp":1600}'>ב-1,500 ואט ו-1,600 שניות</a> מקבלים כעשירית ניוטון, כמו המשקל של שני דפי נייר. לוויין של טון יצטרך יותר משלושה חודשים של דחיפה רצופה כדי לקבל 1,000 מטר בשנייה.</p>

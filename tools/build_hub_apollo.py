@@ -213,8 +213,11 @@ def num_text(v):
 COLORS = {"c-a": "blue", "c-b": "orange", "c-c": "green", "c-d": "rose", "c-e": "violet", "c-you": "gold"}
 MATHML = {"math", "mrow", "mi", "mo", "mn", "msub", "msup", "msubsup", "mfrac", "msqrt", "mroot", "mtext", "mspace", "mover",
           "munder", "munderover", "mtable", "mtr", "mtd", "mstyle", "mpadded", "mphantom", "menclose", "mfenced"}
-MATH_ATTRS = {"display", "mathvariant", "width", "stretchy", "fence", "separator", "lspace", "rspace", "accent", "columnalign", "displaystyle", "scriptlevel", "linethickness", "form", "largeop", "movablelimits", "minsize", "maxsize"}
+MATH_ATTRS = {"display", "mathvariant", "width", "stretchy", "fence", "separator", "lspace", "rspace", "accent", "columnalign", "displaystyle", "scriptlevel", "linethickness", "form", "largeop", "movablelimits", "minsize", "maxsize", "data-l"}
 SKIP_DIVS = {"video", "quiz", "exam", "topic-kicker", "chapter-kicker", "brief"}
+
+
+LETTERS = {}              # the formulas of the chapter being built whose letters can be pressed: the names of their letters (build_pack sets it)
 
 
 def math_html(n, root=True):
@@ -225,10 +228,19 @@ def math_html(n, root=True):
     if root:
         formulas.tidy(n)
         attrs = ' class="tx"' + attrs
+        f = n.attrs.get("data-f")
+        if f and (f not in LETTERS or formulas.letters(n, LETTERS[f])):
+            raise SystemExit(f"a formula with data-f=\"{f}\": the guide does not know it, or it does not have all the letters {LETTERS.get(f)}")
     if n.tag in VOID:
         return f"<{n.tag}{attrs}>" if n.tag != "mspace" else f"<mspace{attrs}></mspace>"
     inner = "".join(html.escape(k, quote=False) if isinstance(k, str) else math_html(k, False) for k in n.kids)
     return f"<{n.tag}{attrs}>{inner}</{n.tag}>"
+
+
+def equation(n):
+    """A formula on a line of its own. With data-f, its letters can be pressed (guide.formulas, docs/lesson.md)."""
+    of = f' data-f="{esc(n.attrs["data-f"])}"' if n.attrs.get("data-f") else ""
+    return f'<div class="xeq" dir="ltr"{of}>{math_html(n)}</div>'
 
 
 TERM_IDS = set()          # the glossary ids of the chapter being built (build_pack sets it)
@@ -326,7 +338,7 @@ def inner_blocks(n):
                 out.append(table_html(k))
             elif k.tag == "math":
                 if k.attrs.get("display") == "block" or "formula" in k.cls:
-                    out.append(f'<div class="xeq" dir="ltr">{math_html(k)}</div>')
+                    out.append(equation(k))
                 else:
                     run.append(k)
             elif k.tag == "details":
@@ -457,7 +469,7 @@ class Deep:
                 self.head(ptext(h) if h else "משימת סיכום")
                 self.walk([x for x in k.kids if x is not h])
             elif t == "math":
-                self.add(hblock(f'<div class="xeq" dir="ltr">{math_html(k)}</div>'))
+                self.add(hblock(equation(k)))
             elif t == "details":
                 self.add(hblock(details_html(k)))
             elif t in ("ul", "ol"):     # also the sources list of the summary, under its heading "מקורות להעמקה"
@@ -759,8 +771,9 @@ def gloss_defs(slug):
 
 def guide_of(g, pid, ch, slug, topics):
     """What the author of a chapter chose for the lesson screen (data/80-flow.json, "guide"; docs/lesson.md): the
-    questions on the way, the pictures of what to take, the challenge of each topic, the concept map and the task of the
-    chapter. Here only its topics get their numbers in the campus, and its pictures their address."""
+    questions on the way, the pictures of what to take, the challenge of each topic, the formulas whose letters can be
+    pressed, the concept map and the task of the chapter. Here only its topics get their numbers in the campus, its
+    pictures their address, and the letters of a formula the order that the marks in it count by."""
     def pics(x):
         if isinstance(x, list):
             return [pics(y) for y in x]
@@ -777,6 +790,8 @@ def guide_of(g, pid, ch, slug, topics):
     out, at = pics(g), {t["id"]: f"L{j + 1}" for j, t in enumerate(topics)}
     if out.get("topics"):
         out["topics"] = {at[k]: {**v, **({"ask": [f"{pid}-{q}" for q in v["ask"]]} if "ask" in v else {})} for k, v in out["topics"].items()}
+    for f in (out.get("formulas") or {}).values():
+        f["letters"] = [{"l": k, **v} for k, v in f["letters"].items()]
     return out
 
 
@@ -789,6 +804,8 @@ def build_pack(entry, built):
         warn(f"{slug}: meta.id is '{data.get('meta', {}).get('id')}', the campus expects '{CID}-{n:02d}' (docs/adding-a-course.md)")
     TERM_IDS.clear()
     TERM_IDS.update(g["id"] for g in data.get("glossary", []) if g.get("id"))
+    LETTERS.clear()
+    LETTERS.update((k, list(f["letters"])) for k, f in (data.get("guide") or {}).get("formulas", {}).items())
     GLOSS_DEFS.clear()
     PHOTOS.clear()
     GLOSS_DEFS.update(gloss_defs(slug))
@@ -1858,7 +1875,7 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
       if ('full' in d) st.place('full', !!d.full);
       if ('free' in d) st.place('free', !!d.free);
       if ('ready' in d) st.ready(d.ready);
-      if ('show' in d) st.show(d.show, d.state, d.ms, d.fresh, d.ask, d.led);
+      if ('show' in d) st.show(d.show, d.state, d.ms, d.fresh, d.ask, d.led, d.from);
       if ('rest' in d) st.rest(d.rest);
       if ('take' in d) st.take(d.take === 'open');
       if ('day' in d) st.day(!!d.day);

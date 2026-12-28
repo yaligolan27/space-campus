@@ -129,7 +129,7 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 .les-in .les-ans{font-size:clamp(38px,4vw,62px);line-height:1.06;letter-spacing:-.012em;margin-bottom:.32em}
 .les-in .les-ans.long{font-size:clamp(25px,2.3vw,36px);line-height:1.18;margin-bottom:.45em}
 .les-in .x-try{font-weight:500;color:var(--suni)}
-.les-in p+p,.les-in p+:is(ol,ul),.les-in :is(ol,ul)+p{margin-top:.75em}
+.les-in p+p,.les-in p+:is(ol,ul),.les-in :is(ol,ul)+p,.les-in .xls+:is(p,ol,ul){margin-top:.75em}
 /* the way from the words to the simulation beside them, for who works with the keys (gate() in lesson.js). It is seen only while it
    has the focus, in the gap under its passage, so no word moves for it */
 .les-to{position:absolute;top:calc(100% - 1px);inset-inline-start:0;overflow:hidden;white-space:nowrap;border:0;font-size:15.5px;font-weight:500;line-height:1.35;color:var(--ink);background:var(--glass2)}
@@ -143,6 +143,21 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 .les math{font-family:"STIX Two Math","STIX Two Text","Cambria Math",var(--m-font),serif;font-size:1.12em;direction:ltr}      /* a Hebrew word in a formula is in the letters of the text */
 .les-in .xeq{margin:.5em 0 0;padding:.16em 0 .24em;text-align:center;font-size:clamp(24px,2.3vw,34px);line-height:1.3;overflow:hidden}      /* the room inside is for the foot of an f */
 .les-in .xeq math{font-size:1em}
+/* a formula whose letters are pressed (letters() in lesson.js): dots under every letter that has something to say, as under a word of the
+   glossary, and under the formula one line, whose place is kept, so nothing moves when it speaks. The dots are a ground: under a letter
+   of a formula Safari draws no text-decoration, and the borders of two letters that stand together are one line */
+.les-in [data-l]{padding-bottom:4px;background:repeating-linear-gradient(90deg,var(--line2) 0 2px,transparent 2px 5px) 50% 100%/calc(100% - 4px) 2px no-repeat;cursor:pointer;-webkit-user-select:none;user-select:none}
+.les-in [data-l].on{color:var(--xc,var(--pri));background-image:linear-gradient(currentColor,currentColor)}
+.les-in msubsup.on>:nth-child(3){color:var(--ink)}      /* the power is not a part of the name */
+.les-in [data-l].at{outline:2px solid var(--sun);outline-offset:1px;border-radius:2px}
+.les-in [data-l]:active{background-color:var(--pris)}
+.xls{position:relative;text-align:center;font-size:16px;line-height:1.4;color:var(--ink2)}
+.xls button{position:absolute;inset:0;width:1px;height:1px;padding:0;border:0;background:none}      /* for a screen reader and for the keyboard: whoever sees the page sees the letter itself marked (.at) */
+.xls>:last-child{display:grid}
+.xls span{grid-area:1/1;visibility:hidden;text-wrap:balance}
+.xls .on{visibility:visible}
+.doc .xls .on:first-child{color:var(--mut)}
+.les .les-page .xls b{font-weight:600;color:var(--xc,var(--pri))}      /* the name has the color of its letter: more than a bold word of the text has */
 .les-in .xc{font-weight:600;color:var(--xc,var(--ink))}
 .les-in .x-gold{--xc:var(--x-gold)}.les-in .x-blue{--xc:var(--x-blue)}.les-in .x-orange{--xc:var(--x-orange)}.les-in .x-green{--xc:var(--x-green)}.les-in .x-violet{--xc:var(--x-violet)}.les-in .x-rose{--xc:var(--x-rose)}
 /* a number or a word that sets the simulation: the one amber line in the text */
@@ -150,7 +165,7 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 .les .les-a{padding:0;border:0;background:none;font-size:inherit;color:var(--ink);text-align:start;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--line2);text-underline-offset:5px}
 .les-in .xt{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-decoration-thickness:2px;text-decoration-color:var(--line2);text-underline-offset:6px;border-radius:4px}
 .les-in .xt.on{background:var(--pris);text-decoration-color:var(--ink)}
-@media (hover:hover){.les-in a.apx-set:hover{background:var(--suns)}.les-in .xt:hover{background:var(--pris)}.les-top :is(a,button):hover,.les .les-a:hover{color:var(--suni)}}
+@media (hover:hover){.les-in a.apx-set:hover{background:var(--suns)}.les-in .xt:hover{background:var(--pris)}.les-in [data-l]:hover{background-color:var(--pris)}.les-top :is(a,button):hover,.les .les-a:hover{color:var(--suni)}}
 /* the meaning of a word that was pressed: a small box at the word itself, over the text, so that nothing moves. Not glass: the
    text under it is masked at the edges of the screen (.les-roll), and there a browser does not blur what glass stands on */
 .les-def{position:absolute;z-index:4;box-sizing:border-box;width:min(360px,100%);padding:16px 20px 10px;border-radius:20px;background:var(--sf2);box-shadow:0 18px 50px var(--drop),inset 0 0 0 1px var(--line);font-size:17px;line-height:1.55;color:var(--ink2)}

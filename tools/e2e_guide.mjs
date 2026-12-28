@@ -8,13 +8,16 @@
      2. the task of the chapter: the same, up to its start (its solution is the learner's own work on paper)
      3. what to take: three lines, each with a picture of its own
      4. the concept map, on a computer, in a low window and on a phone, upright and on its side: no circle or name lies on another, no word is cut by the side of the
-        screen, every arrow is seen, a wrong word says so and stays, the right words complete the map, and then a circle says what to remember and leads to its step */
+        screen, every arrow is seen, a wrong word says so and stays, the right words complete the map, and then a circle says what to remember and leads to its step
+     5. the letters of a formula, each one pressed on its own place in it, on a computer and by day on a phone: the line under the formula says what the letter is, in the
+        room that was kept for it, and nothing moves; the simulation stands as the letter sets it, and a second press brings both back; from the keyboard too */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { mkdir, readdir, readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { norm } from './lesson_steps.mjs';
+import { FAINT } from './faint.mjs';
+import { norm, turnTo } from './lesson_steps.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -43,14 +46,14 @@ const all = [];
 for (const course of await readdir(join(ROOT, 'maslul/lessons')))
   for (const f of await readdir(join(ROOT, 'maslul/lessons', course))) {
     const d = JSON.parse(await readFile(join(ROOT, 'maslul/lessons', course, f), 'utf8'));
-    if ((d.map || d.task || Object.values(d.topics).some((t) => t.task)) && (!args.length || args.includes(d.id))) all.push(d);
+    if ((d.map || d.task || d.formulas || Object.values(d.topics).some((t) => t.task)) && (!args.length || args.includes(d.id))) all.push(d);
   }
 for (const a of args) check(a + ' has a guide', all.some((d) => d.id === a));
 
 const browser = await chromium.launch();
-async function open(hash, size, seen) {
+async function open(hash, { day, ...size }, seen) {
   const ctx = await browser.newContext({ ...size, reducedMotion: 'reduce' }), page = await ctx.newPage(); page.setDefaultTimeout(30000);      /* four pages draw at once and a machine without a graphics card is slow: this waits for an answer, it does not measure one */
-  await page.addInitScript(() => localStorage.setItem('campus:sound', 'off'));
+  await page.addInitScript((day) => { localStorage.setItem('campus:sound', 'off'); if (day) localStorage.setItem('campus:look', '{"m":"light"}'); }, !!day);
   page.on('pageerror', (e) => seen.push(String(e).slice(0, 160)));
   await page.goto(BASE + '/maslul/' + hash);
   await page.waitForSelector('.les-page.staged', { timeout: 20000 });
@@ -186,9 +189,72 @@ async function map(d, size, where, near = 2) {      /* near: how many pixels two
   await ctx.close();
 }
 
+/* the formulas of a topic whose letters can be pressed, in the order of the text */
+const formulas = (t) => t.parts.flatMap((x) => x.m).flatMap((m) => [...(m.h || '').matchAll(/<div class="xeq"[^>]*data-f="([^"]+)"/g)].map((x) => x[1]));
+/* does the text ask to do something in the same drawing after this formula, before it says anything new about it */
+const asked = (t, id, sim) => { for (const x of t.parts) { const i = x.m.findIndex((m) => (m.h || '').includes('data-f="' + id + '"')); if (i >= 0) for (const m of x.m.slice(i + 1)) { if (m.s || (m.v && m.v !== sim)) break; if (m.k === 'try') return true; } } return false; };
+async function letters(d, key, size, where, rows) {      /* rows: how many lines what a letter says may take */
+  const errors = [], name = d.id + '/' + key + ', formulas ' + where, seen = new Set(), { ctx, page } = await open('#/lesson/' + d.id + '/' + key, size, errors);
+  /* what a drawing says about itself, once it says the same twice */
+  const says = async (state) => {
+    let was, is = null;
+    if (state) await page.evaluate((s) => document.querySelector('iframe.les-stage').contentWindow.postMessage({ campusStage: 1, ...s, ms: 0 }, '*'), state);
+    for (let i = 0; i < 30 && (i < 2 || was !== is); i++) { await page.waitForTimeout(90); was = is; is = await page.evaluate(() => { const r = document.querySelector('iframe.les-stage').contentDocument.querySelector('.sim.on .sim-readout'); return r ? r.textContent : ''; }); }
+    return is;
+  };
+  try {
+    for (const id of formulas(d.topics[key])) {
+      const f = d.formulas[id], at = name + ', ' + id, q = page.locator('.xeq[data-f="' + id + '"]'), wrong = [], hint = await q.evaluate((q) => q.nextSibling.lastChild.firstChild.textContent);
+      const roll = () => q.evaluate((q) => { const r = document.querySelector('.les-roll'), d = q.getBoundingClientRect().top - innerHeight * 0.55; r.scrollTop += d; return Math.abs(d); });
+      for (let i = 0; i < 12 && (await roll()) > 6; i++) await page.waitForTimeout(120);
+      if (f.sim) check(at + ': its simulation comes', await staged(page, f.sim), f.sim + ' (' + await instead(page) + ')');
+      const look = () => q.evaluate((q) => {
+        const x = q.nextSibling, l = x.lastChild, n = x.nextElementSibling || q.closest('.les-p').nextElementSibling;
+        return { on: [...l.children].filter((e) => getComputedStyle(e).visibility === 'visible').map((e) => e.textContent), pressed: [...x.firstChild.children].flatMap((b, i) => (b.getAttribute('aria-pressed') === 'true' ? [i] : [])),
+          marked: [...new Set([...q.querySelectorAll('.on')].map((e) => +e.getAttribute('data-l')))], rows: Math.round(l.offsetHeight / parseFloat(getComputedStyle(l).lineHeight)), at: [q, l, n].map((e) => Math.round(e.getBoundingClientRect().top)) };
+      });
+      const press = async (i) => { const [x, y] = await q.locator('[data-l="' + i + '"]').first().evaluate((e) => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }); await (size.hasTouch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y)); };
+      const rest = await look(), want = [], base = f.base && await says({ show: f.sim, state: f.base }); let now = f.sim ? await says() : '';
+      for (const l of f.letters) want.push(l.set ? await says({ show: f.sim, state: { ...f.base, ...l.set } }) : null);
+      if (base) now = await says({ show: f.sim, state: f.base });
+      const is = async (i, say) => {      /* after a press: i, the letter that is lit now (-1: none), and what the drawing should say */
+        const a = await look(), l = f.letters[i], line = l ? l.n + ': ' + l.t : hint, has = f.sim ? await says() : '', lit = i < 0 ? [] : [i];
+        if (a.on.length !== 1 || norm(a.on[0]) !== norm(line.replace(/<[^>]+>/g, ''))) wrong.push('the line says ' + JSON.stringify(a.on) + ' and not ' + JSON.stringify(line));
+        if (String(a.pressed) !== String(lit) || String(a.marked) !== String(lit)) wrong.push('lit are ' + a.pressed + ' and ' + a.marked + ', not ' + lit);
+        if (String(a.at) !== String(rest.at)) wrong.push('something moved: ' + rest.at + ' to ' + a.at);
+        if (has !== say) wrong.push((l ? l.l : 'no letter') + ': the drawing says ' + JSON.stringify(has) + ' and not ' + JSON.stringify(say));
+      };
+      check(at + ': room for ' + rows + (rows > 1 ? ' lines' : ' line'), rest.rows <= rows, String(rest.rows));
+      let moved = false;
+      for (let i = 0; i < f.letters.length; i++) {
+        const l = f.letters[i]; await press(i); if (l.set) now = want[i]; else if (moved) now = base; moved = !!l.set; await is(i, now);
+        if (!seen.has(l.c)) { seen.add(l.c); wrong.push(...(await page.evaluate(FAINT)).filter((x) => /math|\(m\w+|\(b/.test(x))); }
+      }
+      await press(f.letters.length - 1); if (moved) now = base; await is(-1, now);
+      if (seen.keyboard !== 1) {                                 /* once in a topic: with the keys, where the letter is marked before it is pressed */
+        seen.keyboard = 1; await q.evaluate((q) => q.nextSibling.firstChild.firstChild.focus());
+        const at0 = await q.locator('.at').count(); await page.keyboard.press('Enter'); if (f.letters[0].set) now = want[0]; await is(0, now); await page.keyboard.press('Enter'); if (f.letters[0].set) now = base; await is(-1, now);
+        if (!at0) wrong.push('the letter whose button has the focus is not marked');
+      }
+      check(at + ': every letter says what it is, and the simulation shows it', !wrong.length, wrong.slice(0, 4).join(' | '));
+      const to = f.letters.findIndex((l) => Object.keys(l.set || {}).length);
+      if (to >= 0 && asked(d.topics[key], id, f.sim)) {
+        await press(to); const left = await says();
+        await turnTo(page, 'try');
+        const has = await says(), a = await look();
+        check(at + ': the request after it begins from the state that the text knows', left === want[to] && has === base && !a.pressed.length, JSON.stringify([left, has, a.pressed]));
+      }
+      if (SHOTS) await page.screenshot({ path: join(SHOTS, d.id + '-' + key + '-' + id + '-' + size.viewport.width + '.png') });
+    }
+  } catch (e) { check(name, false, said(e)); }
+  check(name + ': no errors', !errors.length, errors.join(' | '));
+  await ctx.close();
+}
+
 /* four at a time: every one is a page of its own */
 const jobs = [];
 for (const d of all) {
+  for (const [key, t] of Object.entries(d.topics)) if (formulas(t).length) { jobs.push(() => letters(d, key, COMPUTER, 'on a computer', 2)); jobs.push(() => letters(d, key, { ...PHONE, day: true }, 'on a phone, by day', 2)); }
   for (const [key, t] of Object.entries(d.topics)) if (t.task) jobs.push(() => challenge(d, key, t.task));
   if (d.task) jobs.push(() => challenge(d, 'sum', d.task));
   jobs.push(() => whole(d));

@@ -19,6 +19,10 @@ header.bar,.long .ptop::before,.player:has(.done-s) .ptop::before,.long .pfoot,.
 .long .ptop::before,.player:has(.done-s) .ptop::before{-webkit-mask-image:none!important;mask-image:none!important}      /* the whole bar, not half of it that fades */
 header.bar::before{display:none!important}
 
+/* a letter of a formula: the dots under it are a ground, and so is the full line under the one that is pressed */
+.les-in [data-l]{border-bottom:2px dotted}
+.les-in [data-l].on{border-bottom-style:solid}
+
 /* what can be pressed has a line round it */
 .btn,.seg,.opt,.iconbtn,.sw,.stf .quick button,.stf .dayboxes label{border:1px solid ButtonText!important}
 .btn[disabled]{border-color:GrayText!important}

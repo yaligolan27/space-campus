@@ -25,7 +25,8 @@ table,tr,img,li,.q,.opt{break-inside:avoid}
 /* a topic: its text stands in a box that rolls, and here it is a page like any other. A simulation is not printed, and the last line says where it is.
    (.les-in is static: a box with a place of its own that goes over two pages is cut in the middle of a line by Chrome.) */
 .les,.les-page,.les-roll,.les-col{position:static!important;inset:auto!important;width:auto!important;height:auto!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;opacity:1!important}
-.les-scene,.les-top,.les-front,.les-rail,.les-down,.les-zoom,.les-to,.rim,.les-v,.les-1,.les-fig,.x-try,.les-open>:not(img),.wait::before,.les-in::before{display:none!important}
+.les-in [data-l]{background:none!important;padding:0!important;color:inherit!important}
+.les-scene,.les-top,.les-front,.les-rail,.les-down,.les-zoom,.les-to,.xls,.rim,.les-v,.les-1,.les-fig,.x-try,.les-open>:not(img),.wait::before,.les-in::before{display:none!important}
 .les-col{max-width:150mm;margin:0 auto!important}
 #main>.les-p{display:block!important;width:auto!important;min-height:0!important;margin:0 0 3.2mm!important;padding:0!important}
 #main>:is(.k-task,.k-score,.k-next,.k-exam){display:none!important}

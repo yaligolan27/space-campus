@@ -112,17 +112,19 @@
       if (p && S.by === p && !asks) { S.by = null; if (S.now === v) S.left[v] = k; return; }
       S.last = [v, s, asks, led]; if (!S.on) { S.next = S.last; board(); return; }
       if (S.now === v && was === k) return;                      /* nothing new is said about it: it stays as the learner left it */
-      S.by = null;
+      S.by = null; letGo();
       post({ show: v, state: was === k ? null : s, ms: S.now === v ? 900 : 0, fresh: !s && !!was, ask: !!asks, led: !!led });
       S.now = v; S.left[v] = k;
     }
     function onMsg(e) {
       var d = e.data || {}, f = F.filter(function (x) { return x.fr.contentWindow === e.source; })[0], p = f ? f.p : ps[cur]; if (d.campusStage !== 1 || !(f || e.source === frame.contentWindow)) return;
       if (d.ready) ['wheel', 'touchmove'].forEach(function (n) { e.source.addEventListener(n, loose, { passive: true }); });      /* a hand that rolls the page over a simulation is heard only in its frame */
+      if (d.ready && f) e.source.document.addEventListener('focusin', function (x) { if (!OPEN && x.target.matches(':focus-visible')) setTimeout(inSight, 0, f.el.firstChild); });      /* a key that walked into a simulation of an article: the browser brings only the control */
       if (d.ready) { K.gotIt(f ? f.fr : frame); amiss(f ? f.el.firstChild : front); post(Object.assign(where(), { full: !!OPEN && OPEN.fr === (f ? f.fr : frame) }), f && f.fr); }
       if (d.ready && f) { f.on = true; f.t = performance.now(); f.left = JSON.stringify(f.s); post({ show: f.v, state: f.s, ms: 0, ask: !!p.task, led: !!(f.p.led || f.p.first) }, f.fr); f.el.classList.add('on'); setTimeout(live, 1300); }
       else if (d.ready) { S.on = true; page.classList.add('staged'); ahead(); if (S.next) { var n = S.next; S.next = null; show(n[0], n[1], n[2], n[3]); } if (S.take) post({ take: true }); come(); }
       if (d.touch) {
+        if (LET && LET.moved && LET.f === (f || null)) letGo();
         if (p && p.task && p.task.sim === d.sim) judge(p, d);
         else if (f) told(f, tells(d, f.fr));
         else { sayEl.innerHTML = tells(d, frame); page.classList.toggle('saying', !!sayEl.innerHTML); }
@@ -191,10 +193,10 @@
     }
     function full(on, f, now) {                                  /* f: the figure of an article that asked for it. now: with no motion */
       var o = on ? { box: f ? f.el.firstChild : front, fr: f ? f.fr : frame, f: f } : OPEN, go = !now && moves(), was = late, r, a; if (!o || !o.fr || on && OPEN) return;
-      r = o.fr.getBoundingClientRect(); a = go && !stacked() ? spot(o.fr) : null; ends(); if (on) raise(function (now) { full(false, null, now); }); else lift();
+      r = o.fr.getBoundingClientRect(); a = go && !stacked() ? spot(o.fr) : null; ends(); if (on && f && f.back) landed(f); if (on) raise(function (now) { full(false, null, now); }); else lift();
       if (on) { o.out = around(o.box); o.box.style.setProperty('--from', 'inset(' + [r.top, innerWidth - r.right, innerHeight - r.bottom, r.left].map(function (x) { return Math.max(0, Math.round(x)) + 'px'; }).join(' ') + ')'); }
-      if (f && on) { f.el.style.paddingTop = o.box.offsetHeight + 'px'; f.p.el.classList.add('holds'); o.box.prepend(shutEl); o.box.append(mini); mini.innerHTML = ''; if (f.p.task) asks(f.p); }      /* the words under it stay where they are */
-      if (!on && o.f) { o.f.el.style.paddingTop = ''; front.prepend(shutEl); frame.after(mini); }
+      if (f && on) { if (!CAME || CAME.f !== f) f.el.style.paddingTop = o.box.offsetHeight + 'px'; f.p.el.classList.add('holds'); o.box.prepend(shutEl); o.box.append(mini); mini.innerHTML = ''; if (f.p.task) asks(f.p); }      /* the words under it stay where they are */
+      if (!on && o.f) { if (!CAME || CAME.f !== o.f) o.f.el.style.paddingTop = ''; front.prepend(shutEl); frame.after(mini); }
       if (on && go) cuts();
       OPEN = on ? o : null; o.box.classList.toggle('big', on); page.classList.toggle('full', on); if (a) grow(on, a, o.fr); if (go) { page.classList.add(on ? 'unfolds' : 'shrunk'); T.full = setTimeout(ends, 700); } else ends();
       o.out.forEach(function (e) { e.inert = on; }); mini.setAttribute('aria-hidden', String(!on)); post({ full: on }, o.fr);
@@ -203,7 +205,7 @@
       late = null; if (was) onSize(); if (was && was !== true) reach(was);
       if (!leave() && document.documentElement.classList.contains('fx-key')) { o.fr.focus({ preventScroll: true }); post({ take: 'open' }, o.fr); }
     }
-    function hush() { S.next = S.last = null; S.now = ''; post({ show: '' }); }      /* nothing is on the stage */
+    function hush() { S.next = S.last = null; S.now = ''; letGo(); post({ show: '' }); }      /* nothing is on the stage */
     /* the topic takes the place of the screen before it (.over) when its first picture is there. When that is a simulation it waits
        for it, and no photograph is seen for a moment only; but not for long */
     function come() { if (!gone && root.matches('.over')) { root.classList.remove('over'); K.here(); } }
@@ -387,7 +389,7 @@
         p = { k: c ? 'more' : m.k, h: c || m.h, w: (m.w || 0) + (/class="xeq/.test(m.h || '') ? 14 : 0), pic: picOf(m), tried: m.k === 'try' };
         if (leads(last, p)) { last.k = p.k; last.h += p.h; last.w += p.w; last.pic = p.pic || last.pic; return; }
         if (m.k === 'say' && joins(last, p, lim)) { last.h += p.h; last.w += p.w; if (p.pic && p.pic.s) last.pic = p.pic; return; }
-        if (m.k === 'try' && joins(last, p, lim + 10)) { last.h += p.h; last.w += p.w; last.tried = true; return; }      /* what to try stands under the words that lead to it */
+        if (m.k === 'try' && !/ data-f=/.test(last && last.h) && joins(last, p, lim + 10)) { last.h += p.h; last.w += p.w; last.tried = true; return; }      /* what to try stands under the words that lead to it; after a formula whose letters are pressed it is a passage of its own, and begins again from the state that the text knows (starts) */
         out.push(p);
       });
       return out;
@@ -840,7 +842,7 @@
     function tall() { var h = roll.clientHeight; if (h !== R.h) { page.style.setProperty('--h', (R.h = h) + 'px'); lay(); } }      /* told before the words are in the page: when it changes after them, all of it is worked out again */
     function lay() { ps.forEach(function (p) { if (p.draw) p.draw(); }); }      /* the lines of the concept map are drawn for the size it has, and its height follows the window: on paper the page is as high as all of its text */
     function measure() {
-      var y = roll.scrollTop, base = art() && col.querySelector('.les-fig>div'); tall(); page.classList.toggle('brief', !!base && tight(base));
+      var y = roll.scrollTop, base = art() && col.querySelector('.les-fig>div:not(.came)'); tall(); if (base || !CAME) page.classList.toggle('brief', !!base && tight(base));
       R.eye = above() ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lw')) || 0 : 0;
       R.bar = topEl.offsetHeight; R.top = above() ? front.offsetHeight : R.bar;
       R.fo = calm() && above() && ps[0] && ps[0].k === 'film' ? els[0].offsetHeight - R.bar + 14 : 0;      /* a page that is read, on a phone: its picture stands under the film, and rolls up with it */ front.style.setProperty('--fo', R.fo + 'px');
@@ -877,7 +879,8 @@
     function waits(p, i) { if (p.of) els[i].classList.toggle('wait', !!hushed(p)); }      /* and until then it is one line high, also when the page is measured for the first time: else a place in the page is looked for where it is not */
     function paint(here) {                                       /* here: only how the words look; the reader stays at the passage they are at */
       if (under()) return;
-      var line = reads(roll.scrollTop), best = 0, near = Infinity;
+      if (CAME) stays();
+      var line = Math.max(reads(roll.scrollTop), CAME ? CAME.z + 12 : 0), best = 0, near = Infinity;      /* under a figure that lies on the page nobody reads */
       var free = R.win && page.classList.contains('shut') ? ramp(ps[cur].a - roll.scrollTop - rests(ps[cur]), 8, R.room * 0.22, 0, 1) : 1;      /* on a phone the windows of the end of a topic stand above its words: what was read before is not seen through them, and comes back as they are rolled away */
       ps.forEach(function (p, i) {
         var d = line < p.a ? p.a - line : line > p.z ? p.z - line : 0, o = Math.round((hushed(p) ? 0 : i < cur ? free : 1) * 50) / 50, e = els[i];
@@ -904,7 +907,7 @@
     function scene() {
       var p = ps[cur], q = p && p.as; T.scene = 0; if (!p) return;
       page.classList.remove('saying'); page.classList.toggle('photo', !q); page.classList.toggle('wide', broad(p)); page.classList.toggle('alone', !!p.bare); page.setAttribute('data-k', p.k); opens(p);
-      stand(p); if (q) show(q.pic.v, q.st || null, !!p.task, q.led, p); says(p); if (p.k === 'quiz') near();
+      stand(p); if (p.k === 'try' || p.task) starts(p); if (q) show(q.pic.v, q.st || null, !!p.task, q.led, p); says(p); if (p.k === 'quiz') near();
       if (!OPEN || !OPEN.f) { mini.innerHTML = ''; if (p.task) asks(p); }
       if (p.see) p.see(true);
       if (p.draw) p.draw();
@@ -945,7 +948,7 @@
     }
     function glide(i) {
       var p, y, d; i = Math.max(0, Math.min(ps.length - 1, i)); p = ps[i]; if (!p) return;
-      measure(); y = roll.scrollTop; d = target(i) - y; G = HELD = null;
+      goesBack(); measure(); y = roll.scrollTop; d = target(i) - y; G = HELD = null;
       if (cur !== i) arrive(i, false);
       if (!moves()) { roll.scrollTop = y + d; paint(); return; }
       if (Math.abs(d) > R.h * 2.4) {                             /* far away: not past everything that is between, but there */
@@ -967,14 +970,15 @@
       if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; if (!gone) paint(); }); }
     }
     /* something on the page became taller or shorter: what is read stays where it is */
-    function settle() { if (under()) return; var p = ps[cur], was = p ? p.a - roll.scrollTop : 0; measure(); if (p && !G) { var y = p.a - was; if (Math.abs(y - roll.scrollTop) > 1) roll.scrollTop = y; } opens(p); paint(); }
+    function settle() { if (under()) return; var p = ps[cur], was = p ? p.a - roll.scrollTop : 0; measure(); if (CAME) sit(); if (p && !G) { var y = p.a - was; if (Math.abs(y - roll.scrollTop) > 1) roll.scrollTop = y; } opens(p); paint(); }
     function reach(el) {                                         /* what was opened just now is seen whole, when there is room */
       var r, low; if (!el || G) return; if (under()) { late = el; return; } r = el.getBoundingClientRect(); low = r.bottom - (roll.getBoundingClientRect().bottom - 28);
-      if (low > 0) roll.scrollBy({ top: Math.min(low, r.top - R.top - 20), behavior: moves() ? 'smooth' : 'auto' });
+      if (low > 0) rolls(Math.min(low, r.top - R.top - 20));
     }
     function inSight(el) {                                       /* a figure that a word has just set is seen, above the word or under it */
-      var r = el.getBoundingClientRect(), t = roll.getBoundingClientRect().top + R.bar + 12; if (r.top < t) roll.scrollBy({ top: r.top - t, behavior: moves() ? 'smooth' : 'auto' }); else reach(el);
+      var r = el.getBoundingClientRect(), t = roll.getBoundingClientRect().top + R.bar + 12; if (r.top < t) rolls(r.top - t); else reach(el);
     }
+    function rolls(d) { roll.scrollBy({ top: d, behavior: moves() ? 'smooth' : 'auto' }); }
     function busy() { return !toc.hidden || !!OPEN || document.body.classList.contains('gl-open'); }
 
     /* ---------- the bar: a segment for every part of the topic, and the contents ---------- */
@@ -1060,15 +1064,64 @@
     }
     function unword() { var b = $('.les-def'); if (!b) return false; b._x.classList.remove('on'); b._x.setAttribute('aria-expanded', 'false'); b.remove(); return true; }
 
+    /* ---------- a formula whose letters are pressed (D.formulas, from the guide of the chapter: docs/lesson.md) ----------
+       Under it stands one line. A letter that is pressed says there what it is and what is seen when it changes, and the simulation shows
+       it: it goes to the state that the formula sets out from (base), and from there this one letter changes. Pressed again, it goes back
+       there. A letter with nothing to change only says what it is, and so do all the letters of a formula that no simulation shows. The
+       line speaks about what is seen, so the letter lets go when a hand, or the words, set the simulation otherwise. The letters are in
+       MathML, where nothing takes the focus, so for the keys and for a screen reader each of them is a button too, which is not seen (its
+       letter is marked while it has the focus).
+       LET: the letter that is pressed. {q: its formula, i: its place in the list, f: in an article the figure that it set, moved: it changes something there} */
+    var LET = null, NEAR = 24;                                   /* NEAR: a press this far from a letter, in px, is still a press on it: a finger is larger than an index */
+    function letters(b) {
+      [].forEach.call(b.querySelectorAll('.xeq[data-f]'), function (q) {
+        var f = (D.formulas || {})[q.getAttribute('data-f')]; if (!f) return;
+        q.insertAdjacentHTML('afterend', '<div class="xls"><div class="sr" role="group" aria-label="האותיות של הנוסחה">' + f.letters.map(function (l, i) {
+          [].forEach.call(q.querySelectorAll('[data-l="' + i + '"]'), function (e) { if (l.c) e.classList.add('x-' + l.c); });
+          return '<button type="button" aria-pressed="false">' + esc(l.l.replace('_', ' ') + ', ' + l.n) + '</button>';
+        }).join('') + '</div><div role="status"><span class="on">לחצו על אות כדי לראות מה היא ' + (f.base ? 'משנה' : 'מסמנת') + '</span>' + f.letters.map(function (l) { return '<span><b' + (l.c ? ' class="x-' + l.c + '"' : '') + '>' + K.held(esc(l.n)) + ':</b> ' + K.prose(l.t) + '</span>'; }).join('') + '</div></div>');
+        ['focusin', 'focusout'].forEach(function (n) { q.nextSibling.firstChild.addEventListener(n, function (e) { marks(q, n === 'focusin' ? nth(e.target) : -1, 'at'); }); });
+      });
+    }
+    function nth(b) { return [].indexOf.call(b.parentNode.children, b); }
+    function marks(q, i, c) { [].forEach.call(q.querySelectorAll('[data-l]'), function (e) { e.classList.toggle(c, +e.getAttribute('data-l') === i); }); }      /* a letter is marked wherever it stands in its formula */
+    function lit(q, i) {                                         /* -1: no letter, and the line says what to do */
+      var x = q.nextSibling; marks(q, i, 'on');
+      [].forEach.call(x.firstChild.children, function (b, j) { b.setAttribute('aria-pressed', String(j === i)); });
+      [].forEach.call(x.lastChild.children, function (t, j) { t.classList.toggle('on', j === i + 1); });
+    }
+    function letGo() { if (LET) { lit(LET.q, -1); LET = null; } }
+    function starts(p) {                                         /* what the text asks to do begins from the state that the text knows, not from the one that a letter has left */
+      var f = LET && LET.moved && D.formulas[LET.q.getAttribute('data-f')]; if (!f || !p.pic || p.pic.v !== f.sim) return;
+      if (LET.f) set(LET.f, f.base); else { letGo(); post({ show: f.sim, state: f.base, ms: 900 }); }
+    }
+    function letterAt(q, e) {                                    /* the letter under the finger, or the nearest one */
+      var i = -1, d = NEAR;
+      [].forEach.call(q.querySelectorAll('[data-l]'), function (m) {
+        var r = m.getBoundingClientRect(), k = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom));
+        if (k < d) { d = k; i = +m.getAttribute('data-l'); }
+      });
+      return i;
+    }
+    function pick(q, i) {
+      var f = D.formulas[q.getAttribute('data-f')], l = f.letters[i], was = LET && LET.q === q ? LET : null, b = was && was.f && was.f.el.firstChild.getBoundingClientRect(),
+        again = was && was.i === i && (!b || sees(b.top - roll.getBoundingClientRect().top, b.height)),      /* a figure that has gone home comes once more, and a second press while it is seen lets go */
+        to = !again && l.set && Object.assign({}, f.base, l.set), g = null;
+      if (to || was && was.moved) g = sets(q.nextSibling, f.sim, to || f.base, to ? f.base : null);
+      else if (l.c && !again && art() && (g = figOf(f.sim, els.indexOf(q.closest('.les-p'))))) comes(g, q.nextSibling);      /* it speaks of something in the drawing, which stays as it is */
+      letGo(); if (again) return;
+      LET = { q: q, i: i, f: g, moved: !!to }; lit(q, i);
+    }
+
     /* ---------- a screen of the chapter ---------- */
     function fill(p, el) {
       var b = el.firstChild; p.el = b; el.className = 'les-p k-' + p.k + (broad(p) ? ' wide' : '') + (p.pic ? '' : ' pho') + (p.far ? ' far' : '') + (p.same ? ' same' : '') + (p.top ? ' step' : ''); b.innerHTML = '';
       if (p.q) { ask(p, b); dress(p); return; }
       if (p.of) { seen(p); return; }
-      b.innerHTML = K.held((p.top || '') + p.h + (p.more || '')); K.mark(b, marked); dress(p); if (p.wire) p.wire(b, p);
+      b.innerHTML = K.held((p.top || '') + p.h + (p.more || '')); K.mark(b, marked); letters(b); dress(p); if (p.wire) p.wire(b, p);
     }
     function draw() {
-      var img = at.img || K.photo, left = {};
+      var img = at.img || K.photo, left = {}; LET = CAME = null;
       ps.forEach(function (p, i) {                               /* what stands behind each passage: the state the text left its simulation in, or the photograph of the last question. From the quiz on it is again the one of the topic itself: it is the one that goes back into its window */
         if (p.src) img = p.src; else if (p.k === 'quiz' || p.k === 'score') img = faceOf(at.key) || img;
         p.img = img; p.o = -1; p.far = !!i && (!TEXT.test(p.k) || p.n !== ps[i - 1].n);
@@ -1170,7 +1223,7 @@
     function capOf(v) { return K.held((D.caps || {})[v] || ''); }
     function framed(f) {
       var im = document.createElement('figure'); im.className = 'les-fig'; im.innerHTML = '<div></div><figcaption><div>' + capOf(f.v) + '</div><div role="status"></div></figcaption>';
-      f.fr = null; f.el = im; f.cap = im.lastChild; return im;
+      if (CAME && CAME.f === f) CAME = null; f.fr = null; f.el = im; f.cap = im.lastChild; return im;
     }
     function turned(f, v) { if (f.v === v) return; f.v = v; f.cap.firstChild.innerHTML = capOf(v); if (f.fr) f.fr.title = named(v); }      /* the same figure, with another simulation in it */
     /* A word may speak about a simulation that has no figure on the page: the closing page of a chapter names those of its topics. In an
@@ -1187,19 +1240,77 @@
       if (V.v > 2.6 && performance.now() - V.t < 120) { T.live = setTimeout(live, 120); return; }
       ps.forEach(function (p) {
         var f = p.fig; if (!f || !f.el) return;
-        f.far = Math.max(0, p.a - y - R.h, y - p.z) / R.h;
+        f.far = CAME && CAME.f === f ? 0 : Math.max(0, p.a - y - R.h, y - p.z) / R.h;
         if (!f.fr && f.far < 0.8) { f.fr = document.createElement('iframe'); f.fr.title = named(f.v); f.on = f.rest = false; f.el.firstChild.appendChild(f.fr); F.push(f); bring(f.fr, f.el.firstChild, function () { return f.on; }, function () { f.on = f.rest = false; f.el.classList.remove('on'); }); }
         if (f.on && f.rest !== f.far > 0.1 && (f.rest || performance.now() - f.t > 1200)) { f.rest = !f.rest; post({ rest: f.rest }, f.fr); }      /* not before it was drawn */
       });
       F.sort(function (a, b) { return a.far - b.far; });
       while (F.length > ALIVE && F[F.length - 1].far > 1.4) { y = F.pop(); y.fr.remove(); y.fr = null; y.on = false; y.el.classList.remove('on'); amiss(y.el.firstChild); }
     }
-    function set(f, s, asks, led) { told(f, ''); f.s = s; if (f.on) post({ show: f.v, state: s, ms: 900, ask: !!asks, led: !!led }, f.fr); }      /* one that is not there yet will come so, and one that comes anew too */
+    function set(f, s, asks, led, from) { told(f, ''); if (LET && LET.f === f) letGo(); f.s = s; if (f.on) post({ show: f.v, state: s, ms: 900, ask: !!asks, led: !!led, from: from }, f.fr); }      /* one that is not there yet will come so, and one that comes anew too */
+    /* What is pressed among the words (a: a coloured word, a letter of a formula) sets simulation v, beside them or, in an article, in its
+       figure, which is given back. from: the state that the change sets out from (Campus.stage) */
+    function sets(a, v, s, from) {
+      var i = els.indexOf(a.closest('.les-p')), p = ps[i], f, by = i === cur ? null : p;
+      if (art()) { f = figOf(v, i) || called(p, v, a); set(f, s, false, false, from); HELD = f; f.by = by; comes(f, a); return f; }
+      page.classList.remove('photo'); S.last = [v, s]; S.by = by; if (!S.on) { S.next = S.last; return null; }
+      letGo(); post({ show: v, state: s, ms: 900, from: from }); S.now = v; if (!(v in S.left)) S.left[v] = '';
+      return null;
+    }
     function figOf(v, i) {                                       /* the figure that a word in passage i speaks about: its own, or the nearest one before it, or after it */
       var j, a = ps[i]; if (a.fig && a.fig.v === v) return a.fig;
       for (j = i - 1; j >= 0; j--) if (ps[j].fig && ps[j].fig.v === v) break;
       if (j < 0 || ps[j].n !== a.n) for (a = i + 1; a < ps.length; a++) if (ps[a].fig && ps[a].fig.v === v && (j < 0 || ps[a].n === ps[i].n)) { j = a; break; }
       return j < 0 ? null : ps[j].fig;
+    }
+    /* What was pressed among the words of an article is seen together with its figure. A figure that is seen already stays where it is, and so
+       does the page. When both have room in the window, the page rolls as far as that takes. When the words stand far from it, the figure comes to them: it leaves its place, which stays empty and as
+       large as it was, and lies on the page right above them, over what was read before. There it rolls together with them, also under a
+       wheel or a finger that is on it. It goes home when the reader goes back up to what it covers, when it has left the window, when the
+       page comes to its own place, with Escape, with a press beside it, and when the keys go on to another passage.
+       CAME: {f: the figure, q: the words it lies above (the whole passage, or as much of it as leaves the figure its size), h: how high it is
+       there, y: where the page stands when both are seen, here: the page has come there, z: where these words begin on the page} */
+    var CAME = null;
+    function comes(f, a) {
+      var box = f.el.firstChild, w = a.closest('.les-in'), b = a.matches('.xls') ? a.previousSibling : a.closest('p,li') || a, t = roll.getBoundingClientRect().top, H = parseFloat(f.el.style.paddingTop) || box.offsetHeight, was = box.getBoundingClientRect(),
+        end = a.getBoundingClientRect().bottom - t, own = f.el.getBoundingClientRect().top - t, y = (a.matches('.xls') ? b : a).getBoundingClientRect().top - t, l = a.matches('.xls') ? [b] : [b, a], q, room, h, d;
+      if (sees(own, H)) { goesBack(); return; }      /* where it is: nothing moves */
+      if (Math.max(end, own + H) - Math.min(y, own) < R.h - R.bar - 40) {      /* both have room: also as much of its caption as leaves the words in the window */
+        goesBack(); rolls(own < R.bar + 12 ? own - R.bar - 12 : Math.min(f.el.getBoundingClientRect().bottom - t + 28 - R.h, y - R.bar - 20)); return;
+      }
+      if (a.matches('.xls') && b.matches('p+.xeq')) l.unshift(b.previousElementSibling); if (!w.contains(f.el)) l.unshift(w);      /* a formula with the lines that lead to it */
+      l.some(function (e) { q = e; y = e.getBoundingClientRect().top - t; room = Math.floor(R.h - R.bar - 44 - end + y); return room >= H; });
+      h = Math.min(H, room); d = y - 18 - h - R.bar; if (d > 0) d = Math.max(0, end + 26 - R.h);
+      if (h < 200 || roll.scrollTop + d < 0) { goesBack(); inSight(f.el); return; }
+      if (CAME && CAME.f !== f) goesBack();
+      clearTimeout(f.back); f.back = 0; box.style.transition = 'none'; box.classList.remove('goes'); box.classList.add('came'); f.el.style.paddingTop = H + 'px';
+      CAME = { f: f, q: q, h: h, y: Math.min(roll.scrollTop + d, roll.scrollHeight - R.h) }; sit(); from(box, within(was) && was.top); box.classList.add('goes'); box.getBoundingClientRect(); box.style.transition = ''; box.classList.remove('goes');
+      if (d) rolls(d); live(); paint();
+    }
+    function sees(y, h) { return Math.min(y + h, R.h) - Math.max(y, R.bar) > h * 0.8; }      /* well enough: y in the window, h high */
+    function within(r) { var t = roll.getBoundingClientRect().top; return r.bottom > t + R.bar + 30 && r.top < t + R.h - 30; }
+    function sit() {                                             /* right above its words */
+      var c = CAME, box = c.f.el.firstChild, o, p, y; if (!box.offsetParent) { goesBack(true); return; }      /* on paper there are no figures */
+      o = c.f.el.getBoundingClientRect(); p = box.offsetParent.getBoundingClientRect(); y = c.q.getBoundingClientRect().top;
+      [['left', o.left - p.left], ['top', y - 18 - c.h - p.top], ['width', o.width], ['height', c.h]].forEach(function (x) { box.style[x[0]] = x[1] + 'px'; }); c.z = y - roll.getBoundingClientRect().top + roll.scrollTop;
+    }
+    function from(box, y) {                                      /* it moves from there (y in the window), or to there. A place that is not seen: it comes out of the page, and goes into it */
+      box.style.setProperty('--dy', (y === false ? -16 : y - box.offsetParent.getBoundingClientRect().top - box.offsetTop) + 'px'); box.classList.toggle('fades', y === false);
+    }
+    function goesBack(now) {                                     /* now: with no motion */
+      var c = CAME, box, o; if (!c) return false; CAME = null; box = c.f.el.firstChild; o = c.f.el.getBoundingClientRect();
+      if (now || !moves()) landed(c.f); else { from(box, within(o) && o.top); box.classList.add('goes'); c.f.back = setTimeout(landed, 260, c.f); }
+      return true;
+    }
+    function landed(f) {
+      var b = f.el.firstChild; clearTimeout(f.back); f.back = 0; f.el.style.paddingTop = ''; b.classList.remove('came', 'goes', 'fades');
+      ['left', 'top', 'width', 'height', 'transition', '--dy'].forEach(function (k) { b.style.removeProperty(k); });
+    }
+    function stays() {
+      var c = CAME, y = roll.scrollTop, t = roll.getBoundingClientRect().top, o = c.f.el.getBoundingClientRect();
+      if (!c.here) { if (HELD === c.f && Math.abs(y - c.y) > 2) return; c.here = true; c.y = Math.min(c.y, y); }      /* until then the page is on its way there */
+      if (c.z - 18 - y < R.bar) goesBack(true);
+      else if (y < c.y - 60 || y > c.y + 60 && o.top > c.q.getBoundingClientRect().bottom && o.top < t + R.h - 60) goesBack();
     }
     function first1(n) { var z = ps[ps.length - 1].n; return ps.findIndex(function (p) { return p.n >= Math.min(n, z); }); }      /* where a part begins; an address past the end is its last part */
     function go(key, n) {
@@ -1247,13 +1358,11 @@
       if ((b = t.closest('a[href]')) && (b = b.querySelector('.pw img')) && e.detail) { b = b.closest('.pw').getBoundingClientRect(); door = { x: b.left + b.width / 2, y: b.top + b.height / 2, w: b.width }; }      /* its photograph opens out of it */
       a = t.closest('a.apx-set');
       if (a && col.contains(a)) {
-        e.preventDefault(); var st = null; try { st = JSON.parse(a.getAttribute('data-state')); } catch (er) { return; }
-        i = els.indexOf(a.closest('.les-p')); p = ps[i]; b = a.getAttribute('data-sim');
-        if (art()) { b = figOf(b, i) || called(p, b, a); set(b, st); HELD = b; b.by = i === cur ? null : p; inSight(b.el); return; }
-        page.classList.remove('photo'); S.last = [b, st]; S.by = i === cur ? null : p; if (!S.on) { S.next = S.last; return; }
-        post({ show: b, state: st, ms: 900 }); S.now = b; if (!(b in S.left)) S.left[b] = '';
-        return;
+        e.preventDefault(); try { b = JSON.parse(a.getAttribute('data-state')); } catch (er) { return; }
+        sets(a, a.getAttribute('data-sim'), b); return;
       }
+      if ((a = t.closest('.xeq')) && a.matches('[data-f]') && (i = letterAt(a, e)) >= 0) { pick(a, i); return; }
+      if ((a = t.closest('.xls button'))) { pick(a.closest('.xls').previousSibling, nth(a)); return; }
       if (t.closest('.les-pm')) { railOpen(!K.rail(), !!e.detail); return; }
       if ((b = t.closest('.les-prog button,.les-rail button'))) { glide(first1(+b.getAttribute('data-n'))); if (e.detail) roll.focus({ preventScroll: true }); return; }      /* after a press by hand the keys go on from passage to passage */
       if (t.closest('[data-down]')) { glide(cur + 1); roll.focus({ preventScroll: true }); return; }
@@ -1271,6 +1380,7 @@
       i = els.indexOf(t.closest('.les-p')); p = ps[i];
       if ((b = t.closest('[data-do]')) && p) { DO[b.getAttribute('data-do')](p); return; }
       if (p && i !== cur && p.o < 0.6) glide(i);                 /* a press on the place of an answer that waits */
+      else if (!t.closest('button,a,summary')) goesBack();       /* a press beside a figure that came */
     }
     function onKey(e) {
       HELD = null; if (zoomed) { if (e.key === 'Escape') unzoom(); else if (/^Arrow/.test(e.key)) zw.scrollBy({ left: e.key === 'ArrowLeft' ? -120 : e.key === 'ArrowRight' ? 120 : 0, top: e.key === 'ArrowUp' ? -90 : e.key === 'ArrowDown' ? 90 : 0 }); return; }      /* the page under it stays where it is */
@@ -1280,7 +1390,7 @@
     /* the space bar, the page keys and the arrows to the sides go to the next passage and back, and the other two roll; also when
        the hand is on the simulation (the stage sends them) */
     function key(k, shift) {
-      if (k === 'Escape') { if (OPEN) full(false); else if (ENTRY && document.activeElement === frame) leave(); else if (!viewOpen(false) && !unword()) tocOpen(false); return false; }
+      if (k === 'Escape') { if (OPEN) full(false); else if (ENTRY && document.activeElement === frame) leave(); else if (!viewOpen(false) && !unword() && !goesBack()) tocOpen(false); return false; }
       if (cur < 0 || busy()) return false;
       if (k === 'ArrowDown' || k === 'ArrowUp') { roll.scrollBy({ top: k === 'ArrowDown' ? 90 : -90 }); return true; }
       var d = k === 'ArrowLeft' || k === 'PageDown' || (k === ' ' && !shift) ? 1 : k === 'ArrowRight' || k === 'PageUp' || (k === ' ' && shift) ? -1 : 0, p = ps[cur];
@@ -1294,7 +1404,7 @@
       var p = ps[cur], f; if (gone || !at || under()) return;
       if (innerWidth === wideNow) settle();
       else {                                                     /* a phone that was turned, a window that was pulled. Nothing is built anew: the film goes on, the answers stay, and what is read comes back to its line */
-        f = p ? (V.y + R.line - p.a) / Math.max(1, p.z - p.a) : 0; wideNow = innerWidth; G = null; spans(); fits(col); measure();
+        goesBack(true); f = p ? (V.y + R.line - p.a) / Math.max(1, p.z - p.a) : 0; wideNow = innerWidth; G = null; spans(); fits(col); measure();
         if (p) roll.scrollTop = !broad(p) && p.z - p.a > R.room * 0.9 && f > 0 && f < 1 ? p.a + (p.z - p.a) * f - R.line : target(cur);
         opens(p); paint(); if (p) scene();
       }
@@ -1302,7 +1412,7 @@
     }
     /* another way to read was picked (lookShow() in app.js): the same words, answers and film, arranged anew round what is read */
     function turn() {
-      if (gone || !at) return; full(false, null, true);
+      if (gone || !at) return; full(false, null, true); goesBack(true);
       G = null; ways(); spans(); beside(); figures(); ps.forEach(dress); tint(); if (art()) hush(); if (calm() && window.CampusDepth) CampusDepth.hide(); else deep();
       ps.forEach(waits); fits(col); measure(); if (ps[cur]) { roll.scrollTop = target(cur); scene(); } paint(); lid.again();
     }
@@ -1313,7 +1423,8 @@
     topEl.addEventListener('wheel', function (e) { roll.scrollBy({ top: e.deltaMode ? e.deltaY * 30 : e.deltaY }); }, { passive: true });
     col.addEventListener('toggle', function (e) { fits(e.target); settle(); }, true);
     col.addEventListener('focusin', function (e) {               /* a key that walked to a passage out of sight brings it */
-      var i = els.indexOf(e.target.closest('.les-p')); if (i >= 0 && i !== cur && !ENTRY && document.documentElement.classList.contains('fx-key')) glide(i);
+      var i = els.indexOf(e.target.closest('.les-p')), c = CAME; if (i < 0 || ENTRY || !document.documentElement.classList.contains('fx-key') || c && c.f.el.contains(e.target)) return;
+      if (i !== cur) glide(i); else if (c && e.target.getBoundingClientRect().top < c.q.getBoundingClientRect().top - 1) goesBack();      /* what it lies on is seen again */
     });
     document.addEventListener('keydown', onKey, true);
     window.addEventListener('resize', onSize);
