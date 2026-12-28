@@ -123,7 +123,7 @@
       }
       if ((d.open || d.key) && window.CampusFx) window.CampusFx.hand(!!(d.key || d.typed));      /* what is pressed in the frame is not heard here */
       if (d.open) full(true, f);
-      if (d.key) key(d.key, d.shift);
+      if (d.key) { HELD = null; key(d.key, d.shift); }
     }
     function tight(el) { return el.clientHeight < (el.clientWidth > 480 ? 381 : 400); }      /* a simulation in this place has no room for words under its controls (EMBED_CSS in tools/build_hub_apollo.py): what it says after a touch, and in an article its caption too, stand under it here */
     function tells(d, fr) { return tight(fr) ? d.say || '' : ''; }
@@ -939,7 +939,7 @@
     }
     function glide(i) {
       var p, y, d; i = Math.max(0, Math.min(ps.length - 1, i)); p = ps[i]; if (!p) return;
-      measure(); y = roll.scrollTop; d = target(i) - y; G = null;
+      measure(); y = roll.scrollTop; d = target(i) - y; G = HELD = null;
       if (cur !== i) arrive(i, false);
       if (!moves()) { roll.scrollTop = y + d; paint(); return; }
       if (Math.abs(d) > R.h * 2.4) {                             /* far away: not past everything that is between, but there */
@@ -953,7 +953,7 @@
       roll.scrollTop = G.y + G.d * (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
       if (k >= 1) G = null; paint(); if (G) requestAnimationFrame(tick);
     }
-    function loose() { if (G && G.ms) { G = null; paint(); } }      /* a hand on the page takes the scroll back at any moment */
+    function loose() { HELD = null; if (G && G.ms) { G = null; paint(); } }      /* a hand on the page takes the scroll back at any moment */
     function onScroll() {
       if (under()) return;
       var now = performance.now(), y = roll.scrollTop; V.v = Math.abs(y - V.y) / Math.max(1, now - V.t); V.y = y; V.t = now;
@@ -1122,9 +1122,12 @@
       });
     }
     function says(p) {                                           /* the words that are read now are about this state of their figure. While nothing new is said, it stays as the learner left it */
-      var f = p.about, s = p.first || p.st, k = f && s ? JSON.stringify(s) : ''; if (!k || f.left === k) return;
+      var f = p.about, s = p.first || p.st, k = f && s ? JSON.stringify(s) : ''; if (!k || f === HELD || f.left === k) return;
       f.left = k; set(f, s, !!p.task, p.led || p.first);
     }
+    /* A word that was pressed far from its figure rolls the page to it, and there stand other words, about another state. The page brought
+       the reader to them, so they say nothing: the figure is held as the press has set it, until a hand or a key moves the page again */
+    var HELD = null;
     /* Who works with the keys, or hears the page, meets the simulation only after all the words, where its frame stands. So the first
        passage beside a simulation, and one that asks to do something in it, end with a way there: a button that is seen only while it has
        the focus. It leads to the control that the text asks for, and Escape, or a step out of the simulation, leads back (ENTRY: the
@@ -1224,7 +1227,7 @@
       a = t.closest('a.apx-set');
       if (a && col.contains(a)) {
         e.preventDefault(); var st = null; try { st = JSON.parse(a.getAttribute('data-state')); } catch (er) { return; }
-        if (art()) { b = figOf(a.getAttribute('data-sim'), els.indexOf(a.closest('.les-p'))); if (b) { set(b, st); inSight(b.el); } return; }
+        if (art()) { b = figOf(a.getAttribute('data-sim'), els.indexOf(a.closest('.les-p'))); if (b) { set(b, st); HELD = b; inSight(b.el); } return; }
         page.classList.remove('photo'); b = a.getAttribute('data-sim'); S.last = [b, st]; if (!S.on) { S.next = S.last; return; }
         post({ show: b, state: st, ms: 900 }); S.now = b; if (!(b in S.left)) S.left[b] = '';
         return;
@@ -1248,7 +1251,7 @@
       if (p && i !== cur && p.o < 0.6) glide(i);                 /* a press on the place of an answer that waits */
     }
     function onKey(e) {
-      if (zoomed) { if (e.key === 'Escape') unzoom(); else if (/^Arrow/.test(e.key)) zw.scrollBy({ left: e.key === 'ArrowLeft' ? -120 : e.key === 'ArrowRight' ? 120 : 0, top: e.key === 'ArrowUp' ? -90 : e.key === 'ArrowDown' ? 90 : 0 }); return; }      /* the page under it stays where it is */
+      HELD = null; if (zoomed) { if (e.key === 'Escape') unzoom(); else if (/^Arrow/.test(e.key)) zw.scrollBy({ left: e.key === 'ArrowLeft' ? -120 : e.key === 'ArrowRight' ? 120 : 0, top: e.key === 'ArrowUp' ? -90 : e.key === 'ArrowDown' ? 90 : 0 }); return; }      /* the page under it stays where it is */
       if (e.key !== 'Escape' && (e.altKey || e.ctrlKey || e.metaKey || (e.target.closest && e.target.closest('input,textarea,button,a,summary,select,video,[role="button"],[role="radio"],.gl,.toc')))) return;
       if (key(e.key, e.shiftKey)) e.preventDefault();
     }
