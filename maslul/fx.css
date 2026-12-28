@@ -280,6 +280,11 @@
 .fx-on:not(.fx-key) .grows.shrunk :is(.les-col,.les-rail,.les-top){animation:fx-in var(--t-panel) var(--ease-out) var(--t-press) backwards}
 .fx-on:not(.fx-key) .art.grows.shrunk .les-col{animation:none}
 @keyframes fx-grow{from{clip-path:var(--from)}to{clip-path:inset(0)}}
+/* a figure of an article that comes to the words that were pressed, and goes home (comes(), goesBack() in lesson.js): from its place, or to
+   it, when that is seen, and else out of the page and into it. Transitions, so whoever presses again half way turns it round from where it is */
+.fx-on:not(.fx-key) .came{transition:transform var(--t-panel) var(--ease-out),opacity var(--t-panel) var(--ease-out)}
+.fx-on:not(.fx-key) .came.goes{transform:translateY(var(--dy));transition-duration:var(--t-move)}
+.fx-on:not(.fx-key) .came.goes.fades{opacity:0}
 /* a photograph that was pressed grows out of its place: its edge and what is seen in it go together, so it is one photograph all the way
    (seat() in lesson.js). Transitions, so whoever closes it half way turns it round from where it is. On the way back it is quicker.
    They run only with .go, which comes after the photograph was laid on its place */

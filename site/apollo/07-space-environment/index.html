@@ -2804,8 +2804,8 @@ window.Campus = (function () {
       home: function () { once(function () { rec.home.forEach(function (f) { f(); }); redraw(); }); },      /* every slider and button, and what the drawing keeps, as the figure was first shown */
       /* The same state, reached the way a hand would reach it: every slider that the state moves travels to its new place, so
          the eye sees what changed. A hand on the figure stops it. ms: how long (0: at once). fresh: the state begins from the figure
-         as it was first shown, and without a state it only goes back there. */
-      glide: function (s, ms, fresh) { once(function () {
+         as it was first shown, and without a state it only goes back there. then: what comes when it is there, unless a hand stopped it. */
+      glide: function (s, ms, fresh, then) { once(function () {
         var sl = rec.sliders, a = sl.map(function (x) { return x.value; }), t0 = 0;
         if (rec.gl) cancelAnimationFrame(rec.gl);
         rec.gl = 0;
@@ -2814,7 +2814,7 @@ window.Campus = (function () {
         var b = sl.map(function (x) { return x.value; }), go = [];
         a.forEach(function (v, i) { if (isFinite(v) && isFinite(b[i]) && Math.abs(v - b[i]) > 1e-9) go.push(i); });
         if (!s) { if (rec.pick) rec.pick(null); } else if (rec.led && (!go.length || rec.led() !== L)) rec.pick(null); else if (go.length && rec.pick) rec.pick(go[0]);      /* what the text moved stands in the line beside it (deck) */
-        if (!go.length || !ms || paused) return;
+        if (!go.length || !ms || paused) { if (then) then(); return; }
         function stop() { if (rec.gl) cancelAnimationFrame(rec.gl); rec.gl = 0; host.removeEventListener('pointerdown', stop, true); }
         function step(t) {
           if (!t0) t0 = t;
@@ -2823,7 +2823,7 @@ window.Campus = (function () {
           once(function () { go.forEach(function (i) { sl[i].set(a[i] + (b[i] - a[i]) * e); }); });
           rec.gl = requestAnimationFrame(step);
         }
-        rec.there = function () { if (rec.gl) { stop(); put(); } };      /* at once at the end of the way */
+        rec.there = function () { if (rec.gl) { stop(); put(); if (then) then(); } };      /* at once at the end of the way */
         go.forEach(function (i) { sl[i].set(a[i]); });
         host.addEventListener('pointerdown', stop, true);
         rec.gl = requestAnimationFrame(step);
@@ -3794,8 +3794,9 @@ window.Campus = (function () {
   /* The stage of a lesson: one page holds every simulation of the chapter and shows one of them at a time, in the box that the
      screen of the lesson gives it (maslul/lesson.js, in a frame made by tools/build_hub_apollo.py). A simulation is built when it
      is first asked for and then stays as it was left, resting while another one is shown.
-       show(id, state, ms, fresh, ask)  id: '' = none. state: null leaves the figure as it is; fresh first takes it back to how it
-                                   began; ask: once it stands so, it says what it says, as if a hand had brought it there
+       show(id, state, ms, fresh, ask, led, from)  id: '' = none. state: null leaves the figure as it is; fresh first takes it back to how it
+                                   began; ask: once it stands so, it says what it says, as if a hand had brought it there; from: the
+                                   state that it goes to first, so that the change to state is seen from there
        rest(on)                    it is out of sight for now: it stays as it is, and is not drawn
        take(back)                  the focus comes from the text to its first control, or back from the whole screen to the button that led there
        day(on)                     it stands on light paper: the colours of the page are read again (html.day)
@@ -3812,7 +3813,7 @@ window.Campus = (function () {
     readColors(); tip = $('#tip');
     if (MQ('(prefers-reduced-motion: reduce)')) paused = true;
     var bare = /[?&]bare(&|$)/.test(location.search);      /* a page of the tests: still, and without the button of plays(), which most readers never see */
-    var figs = {}, other = {}, high = isTall(), now = '', said = '', W = 0, held = false, shown = 0;
+    var figs = {}, other = {}, high = isTall(), now = '', said = '', W = 0, held = false, shown = 0, FIRST = 320;      /* FIRST: ms on the way to the state that a change sets out from (show, from) */
     requestAnimationFrame(frame); fontsThenRedraw();
     function want(id) {
       var f = figs[id]; if (!f || !f._api) return;
@@ -3894,7 +3895,7 @@ window.Campus = (function () {
     function each(fn) { Object.keys(figs).forEach(function (k) { fn(figs[k], k); }); Object.keys(other).forEach(function (k) { if (other[k] !== figs[k]) fn(other[k], k); }); }
     function over(f, g) {
       var a = f._api, b = g._api, n = 0, more = true; if (!a || !b) return;
-      if (a.rec.gl) a.rec.there();
+      while (a.rec.gl) a.rec.there();
       function put(x, i) { var y = b.rec.ctls[i], v = x.value; if (y && (typeof v === 'number' ? Math.abs(y.value - v) > 1e-9 : y.value !== v)) { if (y.take) y.take(v); else y.set(v); more = true; } }
       g._did = f._did; if (g._did) b.setState(g._did);
       while (more && n++ < 3) { more = false; a.rec.ctls.forEach(put); }      /* one control may move another: until nothing differs */
@@ -3980,7 +3981,7 @@ window.Campus = (function () {
         r.classList.toggle('day', !!on); readColors();
         each(function (x) { if (x._api) x._api.redraw(); });
       },
-      show: function (id, s, ms, fresh, ask, led) {      /* led: the words beside it ask for a control (data-ctl, else the first one): it stands in the line, also when the state moved another one */
+      show: function (id, s, ms, fresh, ask, led, from) {      /* led: the words beside it ask for a control (data-ctl, else the first one): it stands in the line, also when the state moved another one */
         turn(id !== now);      /* the place may have turned, and the page was not told of it yet */
         var f = id && simDefs[id] ? make(id) : null, api = f && f._api, same = id === now;
         said = '';
@@ -3991,7 +3992,7 @@ window.Campus = (function () {
         try {
           api.rec.once(function () {      /* its place, its state and its controls, and then one picture */
             wake(f); if (!same) api.rec.measure();
-            if (s || fresh) api.glide(s, same ? ms : 0, fresh);
+            if (from) api.glide(from, same ? FIRST : 0, fresh, function () { api.glide(s, ms); }); else if (s || fresh) api.glide(s, same ? ms : 0, fresh);
             if (led && api.rec.pick) api.rec.pick(null);
           });
         } catch (e) { console.error('bad state for simulation', e); }
@@ -4000,7 +4001,7 @@ window.Campus = (function () {
         lines(f, same && !paused ? 'smooth' : 'auto', !same);
         /* room for its last line, as it stands now; and again a little later, for one that waited for its photograph */
         var n = ++shown;
-        [0, 900, 3000].forEach(function (t) { setTimeout(function () { if (n !== shown) return; f = figs[id]; plays(f); lines(f, 'auto', !same && !t); if (held || f.classList.contains('said')) return; f._api.rec.rooms.forEach(function (r) { r(); }); spill(f); }, (same && !paused ? (ms || 0) + 60 : 0) + t); });
+        [0, 900, 3000].forEach(function (t) { setTimeout(function () { if (n !== shown) return; f = figs[id]; plays(f); lines(f, 'auto', !same && !t); if (held || f.classList.contains('said')) return; f._api.rec.rooms.forEach(function (r) { r(); }); spill(f); }, (paused ? 0 : from ? FIRST + ms + 60 : same ? (ms || 0) + 60 : 0) + t); });
         if (ask) setTimeout(function () { if (id === now) speak(id, true); }, (same && !paused ? ms || 0 : 0) + 200);
       }
     };
