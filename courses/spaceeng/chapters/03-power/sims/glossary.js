@@ -238,7 +238,7 @@
       return { items: it, sun: [-0.45, -0.65, 0.62], amb: 0.34 };
     });
     T(ctx, 'אותן 800 ואט-שעה', w / 2, 11, C.c, K.LABEL);
-    [['ליתיום-יון', '6 ק"ג', '130 בכל ק"ג'], ['ניקל-מימן', '23 ק"ג', '35 בכל ק"ג']].forEach(function (s, i) { T(ctx, s[0], x[i], y + 24, C.muted); T(ctx, s[1], x[i], y + 44, C.text, '700 17px "Noto Sans Hebrew", sans-serif'); T(ctx, s[2], x[i], y + 64, C.text); });
+    [['ליתיום-יון', '6 ק"ג', '130 בכל ק"ג'], ['ניקל-מימן', '13 ק"ג', '60 בכל ק"ג']].forEach(function (s, i) { T(ctx, s[0], x[i], y + 24, C.muted); T(ctx, s[1], x[i], y + 44, C.text, '700 17px "Noto Sans Hebrew", sans-serif'); T(ctx, s[2], x[i], y + 64, C.text); });
   }));
 
   /* ---- topic 5: electricity without the Sun: gases, a piece that warms itself, what turns heat into electricity, a chain of fissions ---- */

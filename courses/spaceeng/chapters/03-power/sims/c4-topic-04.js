@@ -97,7 +97,8 @@
      3. How large a battery, for a mission and for a depth of discharge: it stands on a scale, and under it is the time of the mission, year after year,
      with the part that the battery lasts.
      ===================================================================================== */
-  var CH = { li: ['ליתיום-יון', 130, function (d) { return H.cycles(d); }], nih: ['ניקל-מימן', 35, function (d) { return 40000 * Math.pow(0.35 / d, 2.3); }], nicd: ['ניקל-קדמיום', 30, function (d) { return 38000 * Math.pow(0.2 / d, 2.3); }] }, ONE = 50;
+  /* name, watt-hours in a kilogram (SMAD, table 21-18), cycles for a depth of discharge, and how large a cylinder is drawn: the nickel ones take more room */
+  var CH = { li: ['ליתיום-יון', 130, function (d) { return H.cycles(d); }, 1], nih: ['ניקל-מימן', 60, function (d) { return 40000 * Math.pow(0.35 / d, 2.3); }, 1.55], nicd: ['ניקל-קדמיום', 30, function (d) { return 38000 * Math.pow(0.2 / d, 2.3); }, 1.63] }, ONE = 50;
   Campus.sim('t4-size', function (host, api) {
     var C = api.colors, cv = sheet(api, K.narrow() ? 0.88 : 0.46), chem = 'li', orb = 'leo', t = 0, still = H.still(cv, C);
     var oc = api.choice({ label: 'המסלול', options: [{ value: 'leo', label: 'נמוך: 35 דקות צל, 7 שנים' }, { value: 'geo', label: 'גאוסטציונרי: 70 דקות, 15 שנים' }], value: 'leo', onChange: function (v) { orb = v; } });
@@ -112,7 +113,7 @@
       var ctx = cv.ctx, w = cv.w, h = cv.h, leo = orb === 'leo', te = leo ? 35 : 70, need = leo ? 37300 : 1350, span = leo ? 7 : 15, share = d.value / 100, E = p.value * te / 60 / 0.9, cap = E / share, wh = cap < 1000 ? Math.round(cap / 5) * 5 : H.tidy2(cap), kg = cap / CH[chem][1], n = CH[chem][2](share), ok = n >= need * 0.985, live = n / (leo ? 5332 : 90), i;
       ctx.clearRect(0, 0, w, h);
       /* the battery on the scale. Yellow: what one shadow empties, and the light fills again */
-      var N = K.clamp(Math.round(cap / ONE), 1, 170), k = Math.pow(130 / CH[chem][1], 1 / 3), m = Math.max(2, Math.round(Math.sqrt(N / 2.4))), a = Math.ceil(N / m), foot = 62, q = { x: 0, y: 20, w: Math.round(w), h: Math.round(h - foot - 22) };
+      var N = K.clamp(Math.round(cap / ONE), 1, 170), k = CH[chem][3], m = Math.max(2, Math.round(Math.sqrt(N / 2.4))), a = Math.ceil(N / m), foot = 62, q = { x: 0, y: 20, w: Math.round(w), h: Math.round(h - foot - 22) };
       var PW = Math.max(w / h < 1.35 ? 0.62 : 0.74, a * H.STEP * k + 0.12), PD = Math.max(0.42, m * H.STEP * k + 0.1), top = 0.33 * k, c = H.eye(q, [0.9, -4.2, 1.9], [0, 0, 0.1], [[-PW / 2, -PD / 2, -0.12], [PW / 2, -PD / 2, -0.12], [-PW / 2, PD / 2, 0], [PW / 2, PD / 2, 0], [0, m * H.STEP * k / 2, Math.max(top, 0.4)]], 0.03, true);
       var fill = N <= 60 ? Math.round((1 - H.breath(t, 4)) * 12) / 12 : 1;
       still([N, k, d.value, fill].join(), function (g) {

@@ -10,8 +10,8 @@
 | דעיכת גשם לפי תדר ועוצמה | ITU-R P.838, P.618 |
 | הפסד המרחק, הגבר של צלחת, רעש תרמי, גבול שאנון | Wertz ואחרים, "Space Mission Engineering: The New SMAD"; Maral ו-Bousquet |
 | שגיאות לפי אנרגיה לביט, BPSK / QPSK / 8PSK / 16 מצבים | נוסחאות סגורות; נבדקו מול טבלאות מקובלות |
-| Voyager 1: משדר של כ-23 ואט, צלחת של 70 מטר, 160 ביטים בשנייה, כ-26 מיליארד ק"מ | NASA Voyager Mission Status |
-| סבאלברד: קו רוחב 78, כמאה אנטנות, רואה לוויינים קוטביים בכל הקפה | Kongsberg Satellite Services; NASA |
+| Voyager 1: משדר של כ-22 ואט ([NASA](https://science.nasa.gov/photojournal/voyager-signal-spotted-by-earth-radio-telescopes/)), צלחת של 70 מטר, 160 ביטים בשנייה, כ-26 מיליארד ק"מ | NASA Voyager Mission Status |
+| סבאלברד: קו רוחב 78, יותר מ-160 אנטנות (אוגוסט 2024), רואה לוויינים קוטביים בכל הקפה | [ESA](https://www.esa.int/ESA_Multimedia/Images/2024/08/KSAT_ground_station_in_Svalbard); Kongsberg Satellite Services; NASA |
 | Sputnik 1: Guier ו-Weiffenbach חישבו את המסלול מעקומת הדופלר, ומשם נולד הניווט בלוויינים | Johns Hopkins APL Technical Digest |
 | IMAGE השתתק בדצמבר 2005, ונמצא בינואר 2018 בידי חובב | NASA |
 | Viking 1: תוכנה לסוללה שנשלחה ב-11 בנובמבר 1982 מחקה את נתוני הכיוון של האנטנה | NASA |
