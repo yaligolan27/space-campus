@@ -5818,7 +5818,7 @@ window.ApolloKitLand = [
       K.line(ctx, x0, y2, x1, y2, C.line, 1);
       for (k = 0; k <= 300; k++) { u = (k / 300 - 0.5) * 24; pts.push([x0 + (x1 - x0) * k / 300, y2 - h * 0.3 * Math.abs(H.sinc(Math.PI * u))]); }
       H.curve(ctx, pts, C.you, 2);
-      K.text(ctx, 'פסגה צרה: c/(2B)', w / 2 + 14, y2 - h * 0.2, C.you, K.SMALL, 'left', true);
+      K.text(ctx, 'פסגה צרה: \u2066c/(2B)\u2069', w / 2 + 14, y2 - h * 0.2, C.you, K.SMALL, 'left', true);
     });
   });
   /* A real beam: the footprint grows with range, R lambda / D. */

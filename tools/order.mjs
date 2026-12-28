@@ -32,7 +32,7 @@ export async function reader(browser) {
 }
 function eye() {
   const A = document.getElementById('a'), R = document.createRange();
-  const HEB = /[\u0590-\u05ff]/, GAP = /[\s\u00a0]/, NONE = /[\u2060\u200e\u200f\u2066-\u2069\u00ad]/, VAL = /[A-Za-z0-9\u0370-\u03ff⁰¹²³⁴-⁹₀-₉½√]/, SIGN = /[=≈≤≥<>+−×·÷/]/, STOP = /[–—;:!?"״…]/;
+  const HEB = /[\u0590-\u05ff]/, GAP = /[\s\u00a0]/, NONE = /[\u2060\u200e\u200f\u202a-\u202e\u2066-\u2069\u00ad]/, VAL = /[A-Za-z0-9\u0370-\u03ff⁰¹²³⁴-⁹₀-₉½√]/, SIGN = /[=≈≤≥<>+−×·÷/]/, STOP = /[–—;:!?"״…]/;
   const LINE = 'p,li,td,th,h3,h4,summary,div,dt,dd,blockquote,figcaption,details';
   /* the letters of what stands on the page, each with its place; a null between two lines, and where a formula in MathML stands */
   const letters = () => {

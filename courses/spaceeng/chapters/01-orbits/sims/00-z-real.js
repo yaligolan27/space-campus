@@ -17,6 +17,13 @@
     at = at || [0, 0, 1, 1]; ctx.save(); if (al != null) ctx.globalAlpha *= al; ctx.drawImage(im, q.x + at[0] * q.w, q.y + at[1] * q.h, at[2] * q.w, at[3] * q.h); ctx.restore(); return true;
   };
 
+  /* The soft shadow of what fn draws, dark by al and blurred by s pixels. Only the shadow is seen: what throws it stands far outside of the picture. A filter on the
+     canvas would say it shorter, but no Safari has one (ctx.filter): there a pencil had a pale second pencil beside it. */
+  R.shade = function (ctx, s, al, fn) {
+    var m = ctx.getTransform(), far = 4 * ctx.canvas.width, d = m.a * m.d - m.b * m.c;
+    ctx.save(); ctx.translate(-far * m.d / d, far * m.b / d); ctx.shadowColor = 'rgba(0,0,0,' + al + ')'; ctx.shadowBlur = 2 * s * Math.sqrt(Math.abs(d)); ctx.shadowOffsetX = far; fn(); ctx.restore();
+  };
+
   /* Two parts of the figure, as Lab.split gives them, but side by side also in a small figure that is wider than high: a body gets more room that way. */
   R.split = function (cv, u, v) {
     if (cv.w / cv.h < 1.2) return [{ x: 0, y: 0, w: cv.w, h: cv.h * v }, { x: 0, y: cv.h * v, w: cv.w, h: cv.h * (1 - v) }, true];

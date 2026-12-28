@@ -23,7 +23,8 @@
      3. a drawing that is shown again stays as it is, also after its globe was open. It may be drawn smaller for the sake of its last line, but
         once, and never past the width under which it stands one thing under the other: there it would lay itself out anew, in front of the reader
      4. the sign of a number (15%, 30°, +7) is on its own side of the number, and its unit in Hebrew comes after it; what is asked for as a colour
-        is one; and a formula or a name among Hebrew words is read from left to right, also under a hand (tools/order.mjs)
+        is one; and a formula or a name among Hebrew words is read from left to right, also under a hand (tools/order.mjs) and also in Safari, which on a canvas
+        does not know every mark of direction (safari, in follow). Nor does it have a filter there, and no drawing asks for one
      5. beside the text its caption is seen, whole. A hand that moves the drawing gets its numbers instead, and with the next
         thing that the text shows the caption is back
      6. beside the text a drawing stands on its controls (stand() in engine/campus.js), and the rows of its sheet that were measured
@@ -69,8 +70,8 @@
     24. what a drawing says is said the way people say it, wherever a hand has brought its controls: never "1 שנים", and no number that is none (NaN). Of the
         units that it knows the engine makes "שנה אחת" by itself (one() in engine/campus.js); the rest is written in the drawing
     25. the small drawings of the glossary (Campus.gloss), each on a card of its own, by day in an ordinary window and at night in one so low that the card
-        gets smaller: every one of them comes, and no word is cut or stands on another, at any moment of its movement and wherever a hand has brought its
-        controls */
+        gets smaller: every one of them comes, and no word is cut, stands on another or is read backwards, at any moment of its movement and wherever a hand
+        has brought its controls */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
@@ -114,7 +115,7 @@ async function chapter(course, slug) {
   for (const f of await readdir(dir)) if (f.replace(/\D/g, '') === slug.slice(0, 2)) walk(JSON.parse(await readFile(join(dir, f), 'utf8')));
   const of = (L) => ONLY && !ROOMS ? L.filter((id) => ONLY.split(',').includes(id)) : L, some = CARDS ? [] : of(ids);      /* --rooms writes the whole file of a chapter anew: measure() */
   const small = of([...code.matchAll(/Campus\.gloss\(\s*['"]([\w-]+)['"]/g)].map((m) => m[1])), at = `/hub/${course}-sims/${slug}.html?`;
-  return { name: course + '/' + slug.slice(0, 2), sims: resolve(ROOT, '../courses', course, 'chapters', slug, 'sims'), page: at + 'stage&bare', card: at + 'gl=', small, ids: some, shows: [...shows.values()].filter((x) => some.includes(x.id)) };
+  return { name: course + '/' + slug.slice(0, 2), sims: resolve(ROOT, '../courses', course, 'chapters', slug, 'sims'), page: at + 'stage&bare', card: at + 'gl=', small, filter: /(?<!style)\.filter\s*=[^=]/.test(code), ids: some, shows: [...shows.values()].filter((x) => some.includes(x.id)) };
 }
 const chapters = [];
 for (const dir of (await readdir(join(ROOT, 'hub'))).filter((d) => d.endsWith('-sims')).sort())
@@ -123,15 +124,23 @@ for (const dir of (await readdir(join(ROOT, 'hub'))).filter((d) => d.endsWith('-
     if (args.length && !args.some((a) => name.startsWith(a))) continue; const ch = await chapter(course, f.replace(/\.js$/, '')); if (ch.ids.length || ch.small.length) chapters.push(ch);
   }
 check('there are drawings to look at', chapters.length > 0, args.join(' '));
+/* what is painted with a filter comes without it in every Safari. A soft shadow that all of them know: R.shade() in courses/spaceeng/chapters/01-orbits/sims/00-z-real.js */
+check('no drawing paints with a filter, which Safari does not have on a canvas', !chapters.some((ch) => ch.filter), chapters.filter((ch) => ch.filter).map((ch) => ch.name).join(', '));
 
 /* every word that is written on a canvas is followed, and what sticks out of it is kept until the drawing is cleared */
 const follow = () => {
-  const P = CanvasRenderingContext2D.prototype, write = P.fillText, clear = P.clearRect;
+  const P = CanvasRenderingContext2D.prototype, write = P.fillText, rim = P.strokeText, clear = P.clearRect;
   /* a number and its unit in Hebrew that are written from left to right, or a sign on the wrong side of its number */
   const turned = (s, way) => way === 'rtl' ? /(^|[\s(])[+\u2212-]\d/.test(s) : /[\d'"()±%.,:]/.test(s) && /^[^A-Za-z\u0370-\u03ff]*[\u05d0-\u05ea]/.test(s);
+  /* what only Safari turns: on a canvas it does not know the marks U+2066 to U+2069 (kept() in tools/build_hub_apollo.py writes older ones in their place), and the last bracket of a formula that nobody marked goes to its other end */
+  const safari = (s, way) => /[\u2066-\u2069]/.test(s) || way === 'rtl' && /[A-Za-z\u0370-\u03ff][^\u05d0-\u05ea()]*\([^\u05d0-\u05ea()]*\)(?![^\u05d0-\u05ea]*[A-Za-z\u0370-\u03ff])/.test(s.replace(/[\u202a\u202b][^\u202c]*\u202c/g, ''));
+  const order = (x, s) => {
+    const c = x.canvas; if (!c.isConnected || !/[\u05d0-\u05ea(\u2066-\u2069]/.test(s)) return;
+    const way = x.direction === 'inherit' ? getComputedStyle(c).direction : x.direction; if (/[\u05d0-\u05ea]/.test(s) && turned(s, way) || safari(s, way)) (c.turned = c.turned || {})[s.slice(0, 30)] = 1;
+  };
+  P.strokeText = function (s) { order(this, String(s)); return rim.apply(this, arguments); };
   P.fillText = function (s, x, y, most) {
-    const T = this.getTransform(), c = this.canvas; s = String(s);
-    if (c.isConnected && /[\u05d0-\u05ea]/.test(s) && turned(s, this.direction === 'inherit' ? getComputedStyle(c).direction : this.direction)) (c.turned = c.turned || {})[s.slice(0, 30)] = 1;
+    const T = this.getTransform(), c = this.canvas; s = String(s); order(this, s);
     if (c.isConnected && !T.b && !T.c && T.a > 0 && this.globalAlpha > 0.05) {
       const m = this.measureText(s), out = Math.max(T.f / T.d + y + m.actualBoundingBoxDescent - c.height / T.d, m.actualBoundingBoxAscent - y - T.f / T.d,
         T.e / T.a + x + m.actualBoundingBoxRight - c.width / T.a, m.actualBoundingBoxLeft - x - T.e / T.a);
@@ -335,7 +344,7 @@ async function look(browser, ch, [W, H]) {
         const see = (whole, fn) => { window.blind = !(study && whole); if (!window.blind) c.kept = null; fn(); for (const w of [crowded(c), ...Object.keys(c.cutWords || {}).map((s) => `"${s}" is cut`), window.blind ? '' : stands(f, c, g), strange()]) if (w) { const k = w.replace(/\d+/g, ''); out[k] = out[k] || w + ' [' + at() + ']'; } };
         const strange = () => {
           for (const s of [...f.querySelectorAll('.sim-readout, .ctl-val')].map((e) => e.textContent).concat((c.words || []).map((w) => w[0]))) {
-            const t = s.replace(/[\u200e\u200f\u2060\u2066-\u2069]/g, ''), m = /NaN|undefined|Infinity|(^|[\s(])([בהוכלמש]-)?1[ \u00a0](?!ל?פחות)[א-ת]+(ים|ות)(?![א-ת])/.exec(t); if (m) return `it says «${t.slice(Math.max(0, m.index - 24), m.index + m[0].length + 12).trim()}»`;
+            const t = s.replace(/[\u200e\u200f\u2060\u202a-\u202e\u2066-\u2069]/g, ''), m = /NaN|undefined|Infinity|(^|[\s(])([בהוכלמש]-)?1[ \u00a0](?!ל?פחות)[א-ת]+(ים|ות)(?![א-ת])/.exec(t); if (m) return `it says «${t.slice(Math.max(0, m.index - 24), m.index + m[0].length + 12).trim()}»`;
           }
           return '';
         };
@@ -800,37 +809,42 @@ async function falls() {
   await ctx.close();
 }
 await falls();
-/* the glossary of a chapter, eight drawings side by side, each in a frame like the one that glViz() in maslul/app.js gives it. How high the window around
-   them is, fit() in engine/campus.js asks */
+/* the glossary of a chapter, in a frame like the one that glViz() in maslul/app.js gives a drawing. How high the window around it is, fit() in engine/campus.js
+   asks. The page of a card brings every drawing of its chapter with it, so it is opened once, and the drawings stand in it one after the other: opened anew
+   for each of them, the pages were most of the work, and on a busy machine some did not come in half a minute */
 async function cards(browser, ch) {
   const wrong = [], errors = [];
   for (const [H, look, where] of [[900, 'light&day', ''], [300, 'dark', ' in a low window']]) {
-    const ctx = await browser.newContext({ viewport: { width: 2000, height: H }, reducedMotion: 'reduce', locale: 'he-IL' }), page = await ctx.newPage();
+    const ctx = await browser.newContext({ viewport: { width: 300, height: H }, reducedMotion: 'reduce', locale: 'he-IL' }), page = await ctx.newPage();
     for (const s of [follow, crowd, blinds]) await ctx.addInitScript(s); page.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
     try {
-      await page.goto(BASE + '/none');
-      for (let i = 0; i < ch.small.length; i += 8) {
-        const ids = ch.small.slice(i, i + 8);
-        await page.setContent('<body style="margin:0;display:flex">' + ids.map((id) => `<iframe style="border:0;width:244px;height:300px" src="${BASE + ch.card + look}#${id}"></iframe>`).join(''));
-        for (const [n, box] of (await page.$$('iframe')).entries()) {
-          const card = await box.contentFrame(); count++;
-          /* a drawing says when it still waits for its photograph, and on a card nobody takes that back: so it is asked anew */
-          await card.waitForFunction(() => { const f = document.getElementById('fig'), c = f && f._api && f.querySelector('.sim-stage canvas'); if (!c || !c.width) return false; c.waits = false; f._api.redraw(); return !c.waits && new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer).some((v) => v >>> 24 > 10); }, null, { ...SLOW, timeout: 30000 })
-            .then(() => card.evaluate(through), () => ['it does not come']).catch((e) => [String(e).slice(0, 160)]).then((L) => L.forEach((w) => wrong.push(ids[n] + where + ': ' + w)));
-        }
+      await page.goto(BASE + '/none', SLOW);
+      await page.setContent(`<body style="margin:0"><iframe style="border:0;width:244px;height:300px" src="${BASE + ch.card + look}#${ch.small[0]}"></iframe>`, SLOW);
+      const card = await (await page.$('iframe')).contentFrame();
+      for (const id of ch.small) {
+        count++;
+        await card.evaluate(anew, id);
+        /* a drawing says when it still waits for its photograph, and on a card nobody takes that back: so it is asked anew */
+        await card.waitForFunction(() => { const f = document.getElementById('fig'), c = f && f._api && f.querySelector('.sim-stage canvas'); if (!c || !c.width) return false; c.waits = false; f._api.redraw(); return !c.waits && new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer).some((v) => v >>> 24 > 10); }, null, { timeout: SLOW.timeout, polling: 'raf' })
+          .then(() => card.evaluate(through), () => ['it does not come']).catch((e) => [String(e).slice(0, 160)]).then((L) => L.forEach((w) => wrong.push(id + where + ': ' + w)));
       }
     } catch (e) { wrong.push(String(e).slice(0, 200)); }
     await ctx.close();
   }
-  check(ch.name + ': on a card of the glossary every drawing comes, and no word of it is cut or stands on another', !wrong.length, '\n        ' + wrong.join('\n        '));
+  check(ch.name + ': on a card of the glossary every drawing comes, and no word of it is cut, stands on another or is read backwards', !wrong.length, '\n        ' + wrong.join('\n        '));
   check(ch.name + ': on a card of the glossary nothing fails', !errors.length, [...new Set(errors)].join(' | '));
 }
+/* the next drawing stands where the last one stood. The first one is there: the page was opened with its name */
+const anew = (id) => {
+  const was = document.getElementById('fig'), f = document.createElement('figure'); if (was.dataset.sim === id) return;
+  f.className = 'sim'; f.id = 'fig'; f.dataset.sim = id; was.replaceWith(f); window.blind = false; window.Campus.embed(f);
+};
 /* in the page of a card: half a minute of its time, and every control from end to end. What was wrong on the way, each thing once, and where */
 const through = () => {
   const f = document.getElementById('fig'), c = f.querySelector('.sim-stage canvas'), rec = f._api.rec, out = {}; let T = 0;
   const at = () => [...f.querySelectorAll('.ctl')].map((x) => [x.querySelector('.ctl-name'), x.querySelector('input[type=range]')]).filter(([n, x]) => n && x).map(([n, x]) => n.textContent + ' ' + x.value)
     .concat([...f.querySelectorAll('.sim-controls [aria-pressed="true"]')].map((b) => b.textContent), T ? T.toFixed(1) + ' s' : []).join(', ');
-  const see = (fn) => { fn(); for (const w of [crowded(c), ...Object.entries(c.cutWords || {}).map(([s, n]) => `"${s}" is cut by ${n} px`)]) if (w) { const k = w.replace(/\d+/g, ''); out[k] = out[k] || w + ' [' + at() + ']'; } };
+  const see = (fn) => { fn(); for (const w of [crowded(c), ...Object.entries(c.cutWords || {}).map(([s, n]) => `"${s}" is cut by ${n} px`), ...Object.keys(c.turned || {}).map((s) => `"${s}" is read backwards`)]) if (w) { const k = w.replace(/\d+/g, ''); out[k] = out[k] || w + ' [' + at() + ']'; } };
   const time = (looks) => { for (let i = 0; i < looks && rec.loops.length; i++) see(() => { for (let k = 0; k < 3; k++) { T += 0.1; rec.loops.forEach((q) => q(0.1, T)); } }); }, to = (e, v) => { e.value = v; e.dispatchEvent(new Event('input')); };
   window.blind = true; see(() => f._api.redraw()); time(100);
   for (const e of f.querySelectorAll('.sim-controls input[type=range], .sim-controls .sim-btn')) {
@@ -847,8 +861,8 @@ function pieces(ch) {
 }
 /* the longest first, six at a time in a browser: a page waits more than it works. Each goes to the part that has the least so far, so that all parts are about as long:
    how long all the drawings take at a size was measured, in seconds. At 400×544, the ordinary window, most of the other checks are made.
-   CARD: the same for a card of the glossary, and there are fewer of them (150 seconds × 1634 pictures / 465 cards) */
-const LONG = { '390x224': 86, '359x298': 71, '360x262': 75, '738x330': 62, '680x392': 95, '573x670': 95, '400x544': 481, '400x411': 120, '1342x714': 134 }, CARD = 530, parts = Array(PARTS).fill(0);
+   CARD: the same for a card of the glossary, and there are fewer of them (74 seconds × 1634 pictures / 465 cards) */
+const LONG = { '390x224': 86, '359x298': 71, '360x262': 75, '738x330': 62, '680x392': 95, '573x670': 95, '400x544': 481, '400x411': 120, '1342x714': 134 }, CARD = 260, parts = Array(PARTS).fill(0);
 const jobs = chapters.flatMap(pieces).flatMap((c) => SIZES.map((s) => [c, s, c.shows.length * (LONG[s.join('x')] || 100)])).concat(SIZE ? [] : chapters.filter((c) => c.small.length).map((c) => [c, null, c.small.length * CARD])).sort((a, b) => b[2] - a[2])
   .filter((j) => { const p = parts.indexOf(Math.min(...parts)); parts[p] += j[2]; return p === PART - 1; }), all = jobs.length;
 const seconds = () => Math.round((Date.now() - started) / 1000); let done = 0;

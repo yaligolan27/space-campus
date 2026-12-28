@@ -31,12 +31,12 @@
       /* what the pencil has drawn */
       [[2.6, 'rgba(61,65,72,0.32)'], [1.5, 'rgba(48,51,57,0.80)']].forEach(function (s) { ctx.lineWidth = s[0]; ctx.strokeStyle = s[1]; ctx.beginPath(); ctx.ellipse(g.cx, g.cy, A * k, g.b * k, 0, 0, TAU); ctx.stroke(); });
       /* the string: one piece, from pin to pencil to pin */
-      ctx.save(); ctx.filter = 'blur(1.6px)'; ctx.strokeStyle = 'rgba(20,16,10,0.40)'; ctx.lineWidth = 2.6; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(f1[0] + 1.5, f1[1] + 3); ctx.lineTo(p[0] + 1.5, p[1] + 3); ctx.lineTo(f2[0] + 1.5, f2[1] + 3); ctx.stroke(); ctx.restore();
+      R.shade(ctx, 1.6, 0.4, function () { ctx.strokeStyle = '#000'; ctx.lineWidth = 2.6; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(f1[0] + 1.5, f1[1] + 3); ctx.lineTo(p[0] + 1.5, p[1] + 3); ctx.lineTo(f2[0] + 1.5, f2[1] + 3); ctx.stroke(); });
       ctx.save(); ctx.lineCap = 'round'; [[f1, INK.a, -near], [f2, INK.c, near]].forEach(function (q) { var o = q[2]; ctx.lineWidth = 3; ctx.strokeStyle = q[1]; ctx.beginPath(); ctx.moveTo(q[0][0] + o * sa, q[0][1] + o * ca); ctx.lineTo(p[0] + o * sa, p[1] + o * ca); ctx.stroke(); }); ctx.restore();
       (g.c < 0.2 ? [f1] : [f1, f2]).forEach(function (q) { var s = 5.6 * Math.max(k, 11); R.pic(ctx, 'desk-pin', { x: q[0] - 0.3393 * s, y: q[1] - 0.3393 * s, w: s, h: s }, api, [0.25952, 0.15, 0.48571, 0.45]); });
       /* the pencil leans outward, so that it never hides the string */
       var u = 10.2 * Math.max(k, 11), box = { x: -0.0392 * u, y: -u / 12, w: u, h: u / 6 }, at = [0.04111, 0.26, 0.93111, 0.48], turn = Math.atan2(-g.b * sa, A * ca);
-      ctx.save(); ctx.translate(p[0] + 3, p[1] + 5); ctx.rotate(turn); ctx.filter = 'brightness(0) blur(4px)'; R.pic(ctx, 'desk-pencil', box, api, at, 0.38); ctx.restore();
+      ctx.save(); ctx.translate(p[0] + 3, p[1] + 5); ctx.rotate(turn); R.shade(ctx, 4, 0.38, function () { R.pic(ctx, 'desk-pencil', box, api, at); }); ctx.restore();
       ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(turn); R.pic(ctx, 'desk-pencil', box, api, at); ctx.restore();
       /* the two pieces and their sum, written on the paper */
       var F = '700 ' + (w < 560 ? 14 : 17) + 'px "Noto Sans Hebrew", sans-serif', x = Math.max(12, g.cx - 15.6 * k), y = 22;

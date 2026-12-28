@@ -1477,8 +1477,24 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
      weaker the pull, so nothing jumps */
   var pen = CanvasRenderingContext2D.prototype, write = pen.fillText, root = document.documentElement, SIDE = 5;
   function pull(out, most) { return out <= 0 ? 0 : out <= most ? out : Math.max(0, 2 * most - out); }
+  /* What is read from left to right in a line of Hebrew (785 N, a minus sign with its number) is written between the marks U+2066 and U+2069. On a canvas Safari passes
+     over them, and the number and its unit change places. So the piece is written in the older marks, which every browser knows: as an embedding, with a mark of the
+     direction of the words around it on each side of it, so that the rest of the line stays where it was */
+  var WORDS = 'A-Za-z\\u00c0-\\u00d6\\u00d8-\\u00f6\\u00f8-\\u02af\\u0370-\\u03ff\\u0590-\\u08ff\\u200e\\u200f\\u2066\\u2067', LETTER = new RegExp('[' + WORDS + ']'), ALL = new RegExp(LETTER.source, 'g'), NEXT = new RegExp('[0-9' + WORDS + ']');
+  function rtl(sign) { return /[\\u0590-\\u08ff\\u200f\\u2067]/.test(sign); }
+  function kept(s, c) {
+    var q, a, z, way = c.direction; s = String(s); if (!/[\\u2066-\\u2068]/.test(s)) return s;
+    if (way !== 'ltr' && way !== 'rtl') way = c.canvas.isConnected ? getComputedStyle(c.canvas).direction : 'ltr'; way = way === 'rtl';
+    while ((q = /([\\u2066-\\u2068])([^\\u2066-\\u2069]*)\\u2069/.exec(s))) {
+      a = s.slice(0, q.index).match(ALL); a = a ? rtl(a.pop()) : way;
+      z = NEXT.exec(s.slice(q.index + q[0].length).replace(/[\\u2066-\\u2068][^\\u2066-\\u2069]*\\u2069/g, '')); z = !z ? way : /[0-9]/.test(z[0]) ? a : rtl(z[0]);      /* a number goes with the word before it */
+      a = (a === z ? a : way) ? '\\u200f' : '\\u200e'; z = q[1] === '\\u2068' ? (LETTER.exec(q[2]) || [''])[0] : q[1];
+      s = s.slice(0, q.index) + a + (rtl(z) ? '\\u202b' : '\\u202a') + q[2] + '\\u202c' + a + s.slice(q.index + q[0].length);
+    }
+    return s;
+  }
   pen.fillText = function (s, x, y, most) {
-    var T = this.getTransform(), m, X, Y, was = this.fillStyle, now = was, paper = false, at = PAPER, on;
+    s = kept(s, this); var T = this.getTransform(), m, X, Y, was = this.fillStyle, now = was, paper = false, at = PAPER, on;
     if (!T.b && !T.c && T.a > 0 && T.d > 0) {
       m = this.measureText(s); X = x + T.e / T.a; Y = y + T.f / T.d;
       var l = m.actualBoundingBoxLeft - X, r = X + m.actualBoundingBoxRight - this.canvas.width / T.a, air = this.canvas.isConnected ? Math.min(SIDE, Math.max(0, -(l + r) / 2)) : 0;
@@ -1498,6 +1514,7 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
     write.call(this, s, x, y, most); if (now !== was) this.fillStyle = was;
   };
   var SHEET = [238, 242, 247], PAPER = shown(SHEET, 0.8), halo = pen.strokeText, save = pen.save, restore = pen.restore, place = pen.setTransform, fill = pen.fill, stroke = pen.stroke, clip = pen.clip;
+  pen.strokeText = function (s, x, y, most) { halo.call(this, kept(s, this), x, y, most === undefined ? 1e4 : most); };
   function shown(c, a) { return 'rgba(' + [0, 1, 2].map(function (n) { return Math.round(c[n]); }) + ',' + a + ')'; }
   function edge(c, colour, what) {      /* a thin edge around the letters, in the colour of what they stand on: of the page, or of a bar or a day of a calendar that was painted on it */
     var line = c.strokeStyle, w = c.lineWidth, j = c.lineJoin, dash = c.getLineDash();
