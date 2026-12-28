@@ -32,3 +32,38 @@
 החשמל והבלאי מפרק 3, הגלגלים מפרק 4, המקרן מפרק 5, הביטים מפרק 6 והדלק מפרקים 1 ו-2. שלוש הערכות נוספו: לוח של 4 ק"ג למטר רבוע, סוללה של
 130 ואט-שעה לק"ג, ושלד שהוא רבע מהמסה היבשה. 233.8 ק"ג לא תלויים באף בקשה, והם נקבעו כך שהלוויין של היום שוקל 400 ק"ג ועוד 37 ק"ג דלק. הגבול
 של המשגר, 500 ק"ג, הוא נתון של הסיפור. הגבול של הקשר, פי 4.9: 16 מצבים (פי 2), דחיסה כפולה (פי 2) וכל 172 הדקות במקום 140.
+
+## בדיקה מול המקור, 28.12.2026
+
+כל שורה היא משפט מהקורס שהונח ליד המקור עצמו: דף שנפתח באותו יום, או עמוד בספר שנקרא שוב. "קרוב" פירושו הפרש קטן, והוא מוסבר בשורה. "תוקן" פירושו שהמקור אמר אחרת, והקורס שונה באותו יום.
+
+| איפה | מה כתוב בקורס | מה כתוב במקור | המקור | התוצאה |
+|---|---|---|---|---|
+| פתיחה | האי לנדסאט: 25 על 45 מטר, הוסיף לקנדה 68 קמ"ר | 25 על 45 מטר, 68 קמ"ר | [NASA](https://landsat.gsfc.nasa.gov/article/landsat-island/) | תואם |
+| פתיחה | האי התגלה בתמונות של Landsat 1, בסקר שבו השתתפה Betty Fleming | הסקר של 1976, בהשתתפות Elizabeth A. Fleming | [NASA](https://landsat.gsfc.nasa.gov/article/landsat-island/) | תואם |
+| פתיחה | Landsat 1: הלוויין הראשון שנבנה כדי לצלם את היבשות | הראשון שנועד לחקור את היבשות | [NASA](https://landsat.gsfc.nasa.gov/satellites/landsat-1/) | תואם |
+| פתיחה | הפיקסל של Landsat 1: כ-80 מטר | 80 מטר | [NASA](https://landsat.gsfc.nasa.gov/satellites/landsat-1/) | תואם |
+| נושא 1 | את מדד הצמחייה מחשבים היום לכל העולם, שבוע אחרי שבוע | מפות עולמיות שבועיות | [NOAA](https://www.star.nesdis.noaa.gov/smcd/emb/vci/VH/npp_weeklyComposite_NDVI_from_EDR.php) | תואם |
+| נושא 2 | הפרט הקטן ביותר: 1.22 כפול אורך הגל, חלקי קוטר הפתח | אותה נוסחה (Rayleigh) | SMAD, עמוד 502 | תואם |
+| נושא 2 | WorldView-3: מראה של 1.1 מטר, גובה 617 ק"מ, פיקסל של 31 ס"מ | 110 ס"מ, 617 ק"מ, 31 ס"מ | [eoPortal](https://www.eoportal.org/satellite-missions/worldview-3) | תואם |
+| נושא 2 | המראה של ווב: 6.5 מטר, הגדולה ביותר ששוגרה | 6.5 מטר, הגדולה ביותר ששוגרה לחלל | [NASA](https://science.nasa.gov/mission/webb/webbs-mirrors/) | תואם |
+| נושא 2 | המראה של טלסקופ האבל: 2.4 מטר | 2.4 מטר | [NASA](https://science.nasa.gov/mission/hubble/observatory/design/optics/) | תואם |
+| נושא 2 | WorldView-3: ‏29 פסים, 11 ביטים | 29 פסים, 11 ביטים | [eoPortal](https://www.eoportal.org/satellite-missions/worldview-3) | תואם |
+| נושא 3 | Sentinel-2: 13 פסי צבע, פיקסל של 10 מטר | 13 פסים, 10 מטר בארבעה מהם | [Copernicus](https://sentiwiki.copernicus.eu/web/s2-mission) | תואם |
+| נושא 3 | Landsat 8: ‏11 פסים, 12 ביטים | 11 פסים, 12 ביטים | [USGS](https://www.usgs.gov/landsat-missions/landsat-8) | תואם |
+| נושא 3 | MODIS: ‏36 פסים, 250 מטר, 12 ביטים | 36 פסים, 250 מטר, 12 ביטים | [eoPortal](https://www.eoportal.org/satellite-missions/terra) | תואם |
+| נושא 4 | עננים מכסים שני שלישים מכדור הארץ ויותר מחצי מהיבשה | 67% מכדור הארץ, 55% מהיבשה | [King ואחרים, 2013 (NASA)](https://ntrs.nasa.gov/api/citations/20120010368/downloads/20120010368.pdf) | תואם |
+| נושא 4 | אנדרטת סן חסינטו: 172.9 מטר | 567.31 רגל, שהן 172.9 מטר | [אתר האנדרטה](https://www.sanjacinto-museum.org/monument/) | תואם |
+| נושא 4 | אנדרטת וושינגטון: 169 מטר | 555 רגל ו-5 אינץ', שהם 169.3 מטר | [שירות הפארקים של ארה"ב](https://www.nps.gov/wamo/faqs.htm) | תואם |
+| נושא 5 | Sentinel-2: פס של 290 ק"מ, חזרה כל חמישה ימים | 290 ק"מ, 5 ימים בקו המשווה | [Copernicus](https://sentiwiki.copernicus.eu/web/s2-mission) | תואם |
+| נושא 5 | Landsat 8 משלים 233 הקפות ב-16 ימים | 233 הקפות, 16 ימים | [eoPortal](https://www.eoportal.org/satellite-missions/landsat-8) | תואם |
+| נושא 5 | הפס של Landsat 8: ‏185 ק"מ | 185 ק"מ | [USGS](https://www.usgs.gov/landsat-missions/landsat-8) | תואם |
+| נושא 5 | יותר ממאה לוויינים קטנים מצלמים כמעט את כל היבשה, כמעט בכל יום | כמעט כל היבשה בכל יום, 3 עד 4 מטר | [ESA](https://earth.esa.int/eogateway/missions/planetscope) | תואם |
+| נושא 6 | גלאי השריפות VIIRS: פיקסל של 375 מטר | 375 מטר | [NASA](https://viirsland.gsfc.nasa.gov/Products/NASA/FireESDR.html) | תואם |
+| נושא 6 | המכ"ם של Sentinel-1: גל של 5.5 ס"מ | כ-5.55 ס"מ | [Copernicus](https://sentiwiki.copernicus.eu/web/s1-mission) | תואם |
+| נושא 6 | המכ"ם של Biomass: גל של 70 ס"מ | כ-70 ס"מ | [ESA](https://www.esa.int/ESA_Multimedia/Images/2025/02/Seeing_the_wood_through_the_trees) | תואם |
+| נושא 6 | פורטו אלגרה, 2024: יותר מ-300 מ"מ גשם בפחות משבוע, יותר מ-160 אלף מפונים | 300 מ"מ, 160 אלף | [NASA Earth Observatory](https://science.nasa.gov/earth/earth-observatory/floods-engulf-porto-alegre-152795/) | תואם |
+| נושא 6 | Sentinel-1: ‏2,300 ק"ג, 5,900 ואט | 2,300 ק"ג, 5,900 ואט | [Copernicus](https://sentiwiki.copernicus.eu/web/s1-mission) | תואם |
+| נושא 6 | האנטנה של Sentinel-1: ‏12.3 מטר, 880 ק"ג | 12.3 מטר, 880 ק"ג | [eoPortal](https://www.eoportal.org/satellite-missions/copernicus-sentinel-1) | תואם |
+| נושא 6 | שריפת דיקסי בקליפורניה, קיץ 2021 | 13.7 עד 25.10.2021 | [ויקיפדיה](https://en.wikipedia.org/wiki/Dixie_Fire) | תואם |
+| סיכום | השלד הוא רבע מהמסה היבשה של הלוויין | 20% עד 27%, לפי סוג המשימה | SMAD, עמוד 422 | תואם |

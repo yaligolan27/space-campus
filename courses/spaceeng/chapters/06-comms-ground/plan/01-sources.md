@@ -23,3 +23,28 @@
 **חישובים של הלוויין שלנו:** מרחק 2,155 ק"מ ב-10 מעלות מעל האופק; הפסד 177.4 דציבלים; צלחת 30 ס"מ 25.6; תחנה 5 מטר 50.1; רעש 131 קלווין;
 אנרגיה לביט 26.7; מרווח 22.2 (גשם של 25 מ"מ בשעה: 14.0; אנטנה רחבה ב-200 מגה-ביט: 4.6). יממה של מעברים מחושבת בצעדים של 10 שניות:
 סבאלברד 97 דקות, שני קטבים 172, קו רוחב 32 כ-30.
+
+## בדיקה מול המקור, 28.12.2026
+
+כל שורה היא משפט מהקורס שהונח ליד המקור עצמו: דף שנפתח באותו יום, או עמוד בספר שנקרא שוב. "קרוב" פירושו הפרש קטן, והוא מוסבר בשורה. "תוקן" פירושו שהמקור אמר אחרת, והקורס שונה באותו יום.
+
+| איפה | מה כתוב בקורס | מה כתוב במקור | המקור | התוצאה |
+|---|---|---|---|---|
+| פתיחה | האנטנה הגדולה של Galileo לא נפתחה באפריל 1991 | אפריל 1991 | [NASA](https://science.nasa.gov/mission/galileo/) | תואם |
+| פתיחה | לאנטנה של Galileo 18 צלעות, וקוטר של כמעט חמישה מטרים | 18 צלעות. 4.8 מטר לפי דף המשימה | [JPL DESCANSO](https://descanso.jpl.nasa.gov/DPSummary/Descanso5--Galileo_new.pdf) | תואם |
+| פתיחה | Galileo תוכננה לשדר 134 אלף ביטים בשנייה, ונשארו כעשרה | 134.4 אלף באנטנה הגדולה, 10 בקטנה | [NASA JPL](https://descanso.jpl.nasa.gov/DPSummary/Descanso5--Galileo_new.pdf) | תואם |
+| נושא 1 | לווייני תצפית משדרים בין 8,025 ל-8,400 מגה-הרץ | 8,025 עד 8,400 | [ITU, המלצה SA.1810](https://www.itu.int/dms_pubrec/itu-r/rec/sa/R-REC-SA.1810-1-201707-I!!PDF-E.pdf) | תואם |
+| נושא 1 | ארגון של האו"ם, ITU, מחלק את התדרים בין המדינות | הסוכנות של האו"ם לתקשורת, מחלקת את תחומי התדר בעולם | [ITU](https://www.itu.int/en/about/Pages/default.aspx) | תואם |
+| נושא 3 | המשדר של Voyager 1: כ-22 ואט | כ-22 ואט | [NASA](https://science.nasa.gov/?p=970789) | תוקן. היה כתוב 23 |
+| נושא 3 | Voyager 1 משדרת 160 ביטים בשנייה | 160 ביטים בשנייה | [JPL DESCANSO](https://descanso.jpl.nasa.gov/DPSummary/Descanso4--Voyager_new.pdf) | תואם |
+| נושא 3 | Voyager 1 צילמה את כדור הארץ מ-6 מיליארד ק"מ | 14.2.1990, ‏6 מיליארד ק"מ | [NASA](https://science.nasa.gov/mission/voyager/voyager-1s-pale-blue-dot/) | תואם |
+| נושא 3 | קלוד שאנון הוכיח ב-1948 שלכל ערוץ יש קצב מרבי | יולי ואוקטובר 1948 | [המאמר של שאנון](https://www.uvm.edu/~cvincen1/files/teaching/spring2018-math382/shannon.pdf) | תואם |
+| נושא 3 | קודים של היום עובדים קרוב לגבול של שאנון | קודי LDPC קרובים מאוד לגבול | [ויקיפדיה](https://en.wikipedia.org/wiki/Low-density_parity-check_code) | תואם |
+| נושא 4 | הפסד המרחק של הלוויין שלנו: 177.4 דציבלים | אותה נוסחה. חישוב חוזר: 177.4 | SMAD, עמוד 476 | תואם |
+| נושא 5 | בסבאלברד עומדות יותר מ-160 אנטנות | יותר מ-160 | [ESA](https://www.esa.int/ESA_Multimedia/Images/2024/08/KSAT_ground_station_in_Svalbard) | תוקן. היה כתוב כמאה |
+| נושא 5 | הלוויין IMAGE השתתק ב-2005 ונמצא ב-2018 בידי חובב | 18.12.2005, 20.1.2018 | [NASA](https://www.nasa.gov/solar-system/a-detailed-timeline-of-the-image-mission-recovery/) | תואם |
+| נושא 5 | Curiosity מעביר כמעט הכול דרך לוויינים סביב מאדים | דרך הלוויינים מהר יותר ובכמות גדולה יותר | [NASA](https://science.nasa.gov/resource/curiosity-speaks-volumes/) | קרוב. העמוד לא נותן את החלק המדויק |
+| נושא 5 | הניווט בלוויינים נולד מהמעקב אחרי ספוטניק | מאמר של שני החוקרים שעקבו | [Johns Hopkins APL](https://secwww.jhuapl.edu/techdigest/Content/techdigest/pdf/V18-N02/18-02-Guier.pdf) | תואם |
+| נושא 5 | ממסר במסלול הגאוסטציונרי רואה את הלוויין שלנו כ-70% מהזמן, ושלושה רואים אותו כמעט תמיד | צי של ממסרים נותן קשר כמעט רצוף. ה-70% הם חישוב שלנו | [NASA](https://www.nasa.gov/mission/tracking-and-data-relay-satellites/) | תוקן. היה: ממסר אחד רואה אותו כמעט תמיד |
+| נושא 6 | עדכון תוכנה לסוללה של Viking 1 מחק את נתוני האנטנה, נובמבר 1982 | קשר אחרון ב-11.11.1982, אותה סיבה | [ויקיפדיה](https://en.wikipedia.org/wiki/Viking_1) | תואם |
+| נושא 6 | Viking 1 שלחה את הצילום הראשון מפני מאדים דקות אחרי הנחיתה | דקות אחרי הנחיתה, 20.7.1976 | [NASA](https://science.nasa.gov/photojournal/first-photograph-taken-on-mars-surface/) | תואם |

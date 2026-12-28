@@ -62,7 +62,7 @@
      ===================================================================================== */
   Campus.sim('t1-rod', function (host, api) {
     var C = api.colors, cv = L.canvas(api, 0.56), t = 0, DT = 30;
-    var MAT = { cu: ['נחושת', 390, '#c9713f'], al: ['אלומיניום', 167, '#b8c0cc'], ss: ['פלדת אל-חלד', 16, '#8d95a3'], ti: ['טיטניום', 6.7, '#9d958c'], gf: ['סיבי זכוכית', 0.3, '#d8cfa0'] }, mat = 'al';
+    var MAT = { cu: ['נחושת', 390, '#c9713f'], al: ['אלומיניום', 167, '#b8c0cc'], ss: ['פלדת אל-חלד', 16, '#8d95a3'], ti: ['טיטניום', 6.7, '#9d958c'], gf: ['סיבי זכוכית', 0.8, '#d8cfa0'] }, mat = 'al';
     var mc = api.choice({ label: 'החומר', options: Object.keys(MAT).map(function (k) { return { value: k, label: MAT[k][0] }; }), value: 'al', onChange: function (v) { mat = v; } });
     var len = api.slider({ label: 'אורך הרגל', min: 2, max: 30, step: 1, value: 10, digits: 0, unit: 'ס"מ' });
     var ar = api.slider({ label: 'שטח החתך', min: 0.5, max: 10, step: 0.5, value: 4, digits: 1, unit: 'סמ"ר' });
@@ -70,7 +70,7 @@
     api.note('הדופן ב-20 מעלות, ומצלמת הכוכבים במינוס 10. ארבע רגליים זהות, והשטח והזרימה הם של כולן יחד. האורך והעובי בציור לפי המידה.');
     api.onState(function (s) { if (s.mat) { mat = s.mat; mc.set(s.mat); } if (s.len) len.set(s.len); if (s.ar) ar.set(s.ar); });
     function flow() { return MAT[mat][1] * ar.value * 1e-4 / 4 * 4 * DT / (len.value / 100); }
-    L.alive(api, function (dt) { if (flow() < 0.05) return false; t += dt; });                 // through glass fibre next to nothing runs
+    L.alive(api, function (dt) { if (flow() < 0.12) return false; t += dt; });                 // through glass fibre next to nothing runs
     api.onDraw(function () {
       var ctx = cv.ctx, G = L.split(cv, 0.6, 0.62), A = G[0], R = G[1], sm = L.small(cv), l = len.value / 100, r = Math.sqrt(ar.value * 1e-4 / 4 / Math.PI), Q = flow(), k, i, N = 14, items = [], top = 0.16, cam = view(A, { at: [0, 0, top - l / 2 - 0.05], dist: 1.0 + l * 1.5 });
       ctx.clearRect(0, 0, cv.w, cv.h); S.stars(ctx, cam, { a: 0.5 });
@@ -79,7 +79,7 @@
       [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (a) { for (i = 0; i < N; i++) { var u = (i + 0.5) / N; items.push({ m: 'rod', M: S.mat([a[0] * 0.075, a[1] * 0.075, top - u * l], null, [r, r, l / N * 1.02]), c: S.mixHex(MAT[mat][2], H.col(20 - DT * u), 0.6), metal: 0.3, r: 0.45, e: H.col(20 - DT * u), ek: 0.2 }); } });
       S.draw(ctx, { cam: cam, items: items, sun: [0.55, 0.5, -0.5], shine: 0, amb: 0.34, shadow: 0.7 });
       /* the heat that runs along each leg */
-      var n = Q < 0.05 ? 0 : Math.round(K.clamp(3 + 5 * Math.log(1 + Q) / Math.LN10 * 2, 2, 14)), v = K.clamp(0.12 + 0.28 * Math.log(1 + Q) / Math.LN10, 0.1, 0.9);
+      var n = Q < 0.12 ? 0 : Math.round(K.clamp(3 + 5 * Math.log(1 + Q) / Math.LN10 * 2, 2, 14)), v = K.clamp(0.12 + 0.28 * Math.log(1 + Q) / Math.LN10, 0.1, 0.9);
       [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (a) { for (k = 0; k < n; k++) { var u = (t * v + k / n) % 1, P = cam.at([a[0] * 0.075, a[1] * 0.075, top - u * l]); if (P) K.dot(ctx, P[0], P[1], 2.6, 'rgba(255,240,200,0.95)'); } });
       var pw = cam.at([0.31, 0.31, top]), pc = cam.at([0, 0, z1 - 0.12]); L.pill(ctx, 'הדופן ' + H.deg(20), pw[0], pw[1] + 18, H.col(22), { 'in': A }); L.pill(ctx, 'מצלמת הכוכבים ' + H.deg(-10), pc[0], pc[1] - (sm ? 40 : 62), H.col(-10), { 'in': A });
       /* the same leg in every material, on one ruler */

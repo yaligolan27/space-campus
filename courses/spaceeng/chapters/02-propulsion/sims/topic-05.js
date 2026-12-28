@@ -92,7 +92,7 @@
     ['ונצ\u05f3אנג, סין', 19.6, 110.9],
     ['כף קנוורל, פלורידה', 28.5, -80.6],
     ['ונדנברג, קליפורניה', 34.7, -120.6],
-    ['בייקונור, קזחסטן', 45.6, 63.3]
+    ['בייקונור, קזחסטן', 46.0, 63.3]
   ];
   /* A point at angular distance d (deg) from (lat, lon) along the azimuth az (deg from north, clockwise). */
   function along(lat, lon, az, d) {

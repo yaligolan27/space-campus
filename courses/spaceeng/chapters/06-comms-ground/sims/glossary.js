@@ -301,13 +301,13 @@
     });
     line(ctx, w, h - 11, [['מתקרב: תדר גבוה', C.a], ['מתרחק: נמוך', C.b]]);
   }));
-  Campus.gloss('g-relay', pic(0.72, function (ctx, w, h, t, C, api) {               // everything here is to scale: our satellite flies close to the ground, the relay stands far away and sees it nearly all the time
+  Campus.gloss('g-relay', pic(0.72, function (ctx, w, h, t, C, api) {               // everything here is to scale: our satellite flies close to the ground, the relay stands far away and sees it most of the time
     var q = { x: 0, y: 0, w: w, h: h - 24 }, R = 24, x = 42, y = q.h - 44, a = -t * 0.8 - 2.2, r = R * 7071 / 6371, sx = x + r * Math.cos(a), sy = y + r * Math.sin(a), gx = x + R * 6.62 * Math.cos(-22 * D), gy = y + R * 6.62 * Math.sin(-22 * D), ux = (gx - sx), uy = (gy - sy), l = Math.hypot(ux, uy), s = ((x - sx) * ux + (y - sy) * uy) / l, off = Math.abs((x - sx) * uy - (y - sy) * ux) / l, hid = s > 0 && off < R, st = [x + R * Math.cos(-0.95), y + R * Math.sin(-0.95)], i; space(ctx, q, function () {
       S.globe(ctx, x, y, R, { api: api, lon: 30, lat: 20, sun: [0.55, 0.3, 0.75] }); K.ring(ctx, x, y, r, 'rgba(255,214,120,0.55)', 1.2);
       K.line(ctx, st[0], st[1], gx, gy, 'rgba(92,180,255,0.4)', 1.4); if (!hid) K.line(ctx, sx, sy, gx, gy, 'rgba(255,205,96,0.4)', 1.4); for (i = 0; i < 6; i++) { var u = (t * 0.22 + i / 6) % 1; K.dot(ctx, gx + (st[0] - gx) * u, gy + (st[1] - gy) * u, 2.3, '#6ec2ff'); if (!hid) K.dot(ctx, sx + ux * u, sy + uy * u, 2.3, '#ffd45a'); }
       K.dot(ctx, sx, sy, 3.8, '#ffd45a'); K.dot(ctx, st[0], st[1], 3, '#6fe0a4'); L.sat(ctx, gx, gy, 9, { yaw: 40, pitch: 18, wing: 20 }); word(ctx, w, 'ממסר', gx, gy - 21, '#ffffff', K.LABEL); word(ctx, w, '40 אלף ק"מ', w - 12, q.h - 15, '#bfe0ff', K.SMALL, 'right');
     });
-    foot(ctx, w, h, hid ? 'כדור הארץ מסתיר, רק לרגע' : 'יש קשר גם רחוק מכל תחנה', hid ? C.d : C.c);
+    foot(ctx, w, h, hid ? 'עכשיו כדור הארץ מסתיר' : 'יש קשר גם רחוק מכל תחנה', hid ? C.d : C.c);
   }));
 
   /* ---- topic 6: commands, measurements, and a satellite that is alone ---- */
