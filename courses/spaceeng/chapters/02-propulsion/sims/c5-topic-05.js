@@ -17,7 +17,7 @@
   var FULL = 120, TIME = 8, REST = 0.55;      // a heavier launcher is drawn at the full height; seconds of the flight; seconds between two stages
   Campus.sim('t5-stages', function (host, api) {
     var C = api.colors, cv = N.sheet(api, 1.02, 0.74, 0.54), t = 0, run = false, clock = 0;
-    var sd = api.slider({ label: 'שינוי מהירות עד המסלול', min: 7000, max: 12000, step: 100, value: 9400, unit: 'מ/ש', digits: 0, onInput: stand });
+    var sd = api.slider({ label: 'שינוי מהירות עד המסלול', min: 7000, max: 12000, step: 100, value: 9400, unit: 'מ\'/ש', digits: 0, onInput: stand });
     var si = api.slider({ label: 'דחף סגולי ממוצע', min: 250, max: 460, step: 5, value: 340, unit: 'שניות', digits: 0, onInput: stand });
     var ss = api.slider({ label: 'מבנה: מכלים ומנועים', min: 3, max: 15, step: 1, value: 8, unit: '% מכל שלב', digits: 0, onInput: stand });
     api.button('שיגור', function () { t = H.STILL ? TIME + 2 : 0.001; run = !H.STILL; api.redraw(); });
@@ -147,7 +147,7 @@
       var W = b.side ? b.gw : (b.gw - 28) / 3;
       [['הכבידה לקחה', c.lg, bad], ['הגרר לקח', c.ld, C.b], ['המהירות עכשיו', c.v, C.you]].forEach(function (r, j) {
         var gx = b.side ? b.gx : b.gw - (j + 1) * W - j * 14, gy = b.side ? h * (0.2 + 0.27 * j) : b.h + 13;
-        K.text(ctx, r[0], gx + W, gy, C.muted, K.SMALL, 'right', true); K.text(ctx, K.fmt(r[1], 0) + ' מ/ש', gx + W, gy + 18, r[2], K.LABEL, 'right', true);
+        K.text(ctx, r[0], gx + W, gy, C.muted, K.SMALL, 'right', true); K.text(ctx, K.fmt(r[1], 0) + ' מ\'/ש', gx + W, gy + 18, r[2], K.LABEL, 'right', true);
         var f = K.clamp(r[1] / 3500, 0, 1); L.round(ctx, gx, gy + 31, W, 6, 3, C.line); if (f > 0.01) L.round(ctx, gx + W * (1 - f), gy + 31, Math.max(6, W * f), 6, 3, r[2]);
       });
       var e = A.end, gd = e.gam / D2R, verdict;

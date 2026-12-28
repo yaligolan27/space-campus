@@ -166,7 +166,7 @@
       shot = { v: v, P: P, hit: hit, T: hit ? hit.t : 2 * Math.PI * Math.sqrt(aa * aa * aa / MU), rOther: rOther, dur: 0 };
       shot.dur = Math.max(2.5, Math.min(9, shot.T / 600)); t = begin(); marked = false;
     }
-    var sl = api.slider({ label: 'מהירות הירי', min: 0, max: V_MAX, step: 0.01, value: 5, unit: 'ק"מ/ש\'', digits: 2, onInput: fire });
+    var sl = api.slider({ label: 'מהירות הירי', min: 0, max: V_MAX, step: 0.01, value: 5, unit: 'ק"מ/ש', digits: 2, onInput: fire });
     api.button('מהירות מעגלית', function () { sl.set(7.66); });
     api.button('ירו שוב', function () { t = begin(); });
     var out = api.readout();
@@ -204,7 +204,7 @@
         if (sp > 0.05) arrow(ctx, bx, by, bx + b.dx / dl * sp * 6, by - b.dy / dl * sp * 6, C.b, 3);
       }
       dot(ctx, bx, by, 5.5, C.you);
-      var v = shot.v, vs = '<b>' + v.toFixed(2) + ' ק"מ/ש\'</b>';
+      var v = shot.v, vs = '<b>' + v.toFixed(2) + ' ק"מ/ש</b>';
       if (v < 0.005) out.set('בלי מהירות אופקית הכדור נופל ישר למטה ופוגע בקרקע אחרי <b>' + (shot.T / 60).toFixed(1) + ' דקות</b>.');
       else if (shot.hit) out.set('במהירות ' + vs + ' הכדור נופל בקשת ופוגע בקרקע אחרי <b>' + (shot.T / 60).toFixed(1) + ' דקות</b>, במרחק <b>' + fmt(shot.hit.ang * R_E < 100 ? Math.round(shot.hit.ang * R_E) : Math.round(shot.hit.ang * R_E / 10) * 10) + ' ק"מ</b> מההר, לאורך פני השטח.');
       else if (v === VC) out.set('במהירות ' + vs + ' הכדור עדיין נופל כל הזמן, אבל הקרקע מתעקלת מתחתיו באותו קצב. הגובה נשאר <b>420 ק"מ</b>, והקפה שלמה נמשכת <b>' + (shot.T / 60).toFixed(1) + ' דקות</b>. אלה המספרים של תחנת החלל.');

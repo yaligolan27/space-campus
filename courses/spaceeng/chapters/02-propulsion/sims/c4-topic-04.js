@@ -9,7 +9,7 @@
     var C = api.colors, cv = N.sheet(api, 0.92, 0.7, 0.5), t = 0, run = false, gone = null;      // gone: how many portions are burnt; null = before the launch, all the bars are shown
     var sn = api.slider({ label: 'מספר המנות', min: 1, max: 40, step: 1, value: 5, unit: '', digits: 0, onInput: stand });
     var sf = api.slider({ label: 'חלק הדלק במסה', min: 10, max: 95, step: 5, value: 80, unit: '%', digits: 0, onInput: stand });
-    var sc = api.slider({ label: 'מהירות הפליטה', min: 1000, max: 4500, step: 100, value: 3000, unit: 'מ/ש', digits: 0, onInput: stand });
+    var sc = api.slider({ label: 'מהירות הפליטה', min: 1000, max: 4500, step: 100, value: 3000, unit: 'מ\'/ש', digits: 0, onInput: stand });
     api.button('הדלקה', function () { t = 0; gone = H.STILL ? sn.value : 0; run = !H.STILL; api.redraw(); });
     var out = api.readout();
     api.note('הרקטה זורקת את הדלק שלה במנות שוות, כל מנה במהירות הפליטה. כל עמודה: כמה מהירות הוסיפה מנה אחת. הקו המקווקו: הסכום כשהמנות קטנות מאוד, כלומר משוואת הרקטה.');
@@ -48,12 +48,12 @@
         L.round(ctx, P.X(j) + pad, yz, bw - 2 * pad, Math.max(0.5, ya - yz), Math.min(3, (ya - yz) / 2, bw / 4), col(j)); sum += g;
       }
       K.line(ctx, o.x0, P.Y(ideal), o.x1, P.Y(ideal), C.text, 1.5, [5, 4]);
-      K.text(ctx, 'משוואת הרקטה: ' + K.fmt(ideal, 0) + ' מ/ש', o.x1, P.Y(ideal) - 10, C.text, K.SMALL, 'right', true);
-      function plus(v) { return R.lr('+' + K.fmt(v, 0)) + ' מ/ש'; }
+      K.text(ctx, 'משוואת הרקטה: ' + K.fmt(ideal, 0) + ' מ\'/ש', o.x1, P.Y(ideal) - 10, C.text, K.SMALL, 'right', true);
+      function plus(v) { return R.lr('+' + K.fmt(v, 0)) + ' מ\'/ש'; }
       K.text(ctx, n > 1 ? 'מנה ראשונה' : 'מנה אחת', o.x0, o.y1 + 14, C.c, K.SMALL, 'left', true); if (q > 0) K.text(ctx, plus(gains[0] * Math.min(1, q)), o.x0, o.y1 + 30, C.c, K.SMALL, 'left', true);
       if (n > 1) { K.text(ctx, 'מנה אחרונה', o.x1, o.y1 + 14, C.you, K.SMALL, 'right', true); if (q > n - 1) K.text(ctx, plus(gains[n - 1] * Math.min(1, q - n + 1)), o.x1, o.y1 + 30, C.you, K.SMALL, 'right', true); }
       hand.paint(ctx);
-      out.set('סך הכול <b>' + K.fmt(tot, 0) + ' מ/ש</b> ב-' + n + ' מנות' + (n > 1 ? '. המנה הראשונה הוסיפה ' + K.fmt(gains[0], 0) + ' מ/ש והאחרונה ' + K.fmt(gains[n - 1], 0) + ', פי ' + K.fmt(gains[n - 1] / gains[0], 1) : '') + '. משוואת הרקטה נותנת ' + K.fmt(ideal, 0) + ' מ/ש.');
+      out.set('סך הכול <b>' + K.fmt(tot, 0) + ' מ\'/ש</b> ב-' + n + ' מנות' + (n > 1 ? '. המנה הראשונה הוסיפה ' + K.fmt(gains[0], 0) + ' מ\'/ש והאחרונה ' + K.fmt(gains[n - 1], 0) + ', פי ' + K.fmt(gains[n - 1] / gains[0], 1) : '') + '. משוואת הרקטה נותנת ' + K.fmt(ideal, 0) + ' מ\'/ש.');
     });
   });
 
@@ -93,20 +93,20 @@
         var yl = cy + r * (1 - 2 * N.level(FILL * (p.after + p.kg / 2) / prop)), half = Math.sqrt(Math.max(0, r * r - (yl - cy) * (yl - cy))), xa = cx + half * 0.86, xb = cx + T.left * s + 12, y = ys[i];
         ctx.font = K.LABEL; var xt = x1 - ctx.measureText(p.name).width - 8;
         ctx.save(); ctx.strokeStyle = p.col; ctx.fillStyle = p.col; ctx.lineWidth = 1.6; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(xa, yl); ctx.lineTo(Math.min(xb, xt - 6), y); ctx.lineTo(xt, y); ctx.stroke(); ctx.beginPath(); ctx.arc(xa, yl, 2.6, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
-        K.text(ctx, p.name, x1, y, C.text, K.LABEL, 'right', true); K.text(ctx, K.fmt(p.dv, 0) + ' מ/ש, ' + H.mass(p.kg) + ' דלק', x1, y + 17, C.muted, K.SMALL, 'right', true);
+        K.text(ctx, p.name, x1, y, C.text, K.LABEL, 'right', true); K.text(ctx, K.fmt(p.dv, 0) + ' מ\'/ש, ' + H.mass(p.kg) + ' דלק', x1, y + 17, C.muted, K.SMALL, 'right', true);
       });
       /* the same propellant beside the satellite itself, on one scale */
       var yb = h - 18, bh = 12, W = w - 8, d = W * sd.value / m, xr = w - 4 - d;
       L.round(ctx, xr, yb, d, bh, 3, C.a); parts.slice().reverse().forEach(function (p) { var pw = W * p.kg / m; if (pw > 0.3) H.rect(ctx, xr - pw, yb, pw + 0.4, bh, p.col); xr -= pw; });
       K.text(ctx, 'הלוויין היבש: ' + H.mass(sd.value), w - 4, yb - 12, C.a, K.SMALL, 'right', true); K.text(ctx, 'כל הדלק: ' + H.mass(prop), 4, yb - 12, C.text, K.SMALL, 'left', true);
-      out.set(M.name + ', ' + sy.value + ' שנים, ' + PROP[eng][0] + ': תקציב של <b>' + K.fmt(dvTot, 0) + ' מ/ש</b> דורש <b>' + H.mass(prop) + '</b> דלק, ' + K.fmt(prop / m * 100, 0) + '% ממסת השיגור.' + (eng === 2 ? ' מנוע חשמלי צריך גם הספק, ותמרונים גדולים לוקחים איתו חודשים.' : ''));
+      out.set(M.name + ', ' + sy.value + ' שנים, ' + PROP[eng][0] + ': תקציב של <b>' + K.fmt(dvTot, 0) + ' מ\'/ש</b> דורש <b>' + H.mass(prop) + '</b> דלק, ' + K.fmt(prop / m * 100, 0) + '% ממסת השיגור.' + (eng === 2 ? ' מנוע חשמלי צריך גם הספק, ותמרונים גדולים לוקחים איתו חודשים.' : ''));
     });
   });
 
   /* ---- one stage alone: what is left of 100 tonnes when the propellant is gone ---- */
   Campus.sim('t4-ssto', function (host, api) {
     var C = api.colors, cv = N.sheet(api, 0.9, 0.7, 0.5);
-    var sd = api.slider({ label: 'שינוי מהירות נדרש', min: 6000, max: 12000, step: 100, value: 9400, unit: 'מ/ש', digits: 0 });
+    var sd = api.slider({ label: 'שינוי מהירות נדרש', min: 6000, max: 12000, step: 100, value: 9400, unit: 'מ\'/ש', digits: 0 });
     var si = api.slider({ label: 'דחף סגולי ממוצע', min: 250, max: 470, step: 5, value: 340, unit: 'שניות', digits: 0 });
     var ss = api.slider({ label: 'מבנה: מכלים ומנועים', min: 3, max: 15, step: 1, value: 8, unit: '%', digits: 0 });
     var out = api.readout();

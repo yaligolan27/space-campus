@@ -41,7 +41,7 @@
       /* the graph */
       ctx.save(); ctx.strokeStyle = C.line; ctx.strokeRect(q.a + 0.5, q.gy0 + 0.5, q.b - q.a, q.gy1 - q.gy0); ctx.restore();
       if (q.y + q.k + q.wall + 27 < q.hn) K.line(ctx, q.xt, q.y + q.k + q.wall + 25, q.xt, q.hn, C.muted, 1, [3, 4]); K.line(ctx, q.xt, q.gy0, q.xt, q.gy1, C.muted, 1, [3, 4]);
-      var rows = [['מאך', C.e, function (m) { return Math.min(1, m / 5); }, K.fmt(mp, mp < 10 ? 1 : 0)], ['מהירות', C.c, speed, K.fmt(Math.round(speed(mp) * VMAX / 10) * 10) + ' מ/ש'], ['לחץ', C.a, function (m) { return H.pRatio(m, N.G); }, atm(H.pRatio(mp, N.G) * PC)], ['טמפרטורה', C.b, function (m) { return H.tRatio(m, N.G); }, K.fmt(Math.round((H.tRatio(mp, N.G) * TC - 273) / 10) * 10) + ' מעלות']];
+      var rows = [['מאך', C.e, function (m) { return Math.min(1, m / 5); }, K.fmt(mp, mp < 10 ? 1 : 0)], ['מהירות', C.c, speed, K.fmt(Math.round(speed(mp) * VMAX / 10) * 10) + ' מ\'/ש'], ['לחץ', C.a, function (m) { return H.pRatio(m, N.G); }, atm(H.pRatio(mp, N.G) * PC)], ['טמפרטורה', C.b, function (m) { return H.tRatio(m, N.G); }, K.fmt(Math.round((H.tRatio(mp, N.G) * TC - 273) / 10) * 10) + ' מעלות']];
       rows.forEach(function (z) {
         var pts = [], j; for (j = 0; j <= 120; j++) { var x = -sh.lc + (sh.L + sh.lc) * j / 120; pts.push([X(x), Y(z[2](fl.at(x, 'm')))]); } H.curve(ctx, pts, z[1], 2.6);
       });
@@ -294,12 +294,12 @@
       names.forEach(function (n) { var wd = L.wide(ctx, n[1], K.NUMS), ic = N.molWide[n[0]] * mr; N.molecule(ctx, n[0], nx - ic / 2, ny, mr, n[0] === 'h2o' ? Math.PI / 2 : 0); K.text(ctx, n[1], nx - ic - 5, ny + 0.5, C.text, K.NUMS, 'right', true); nx -= wd + ic + 5 + gap; });
       /* the speed at the exit, beside gases that everybody meets in this chapter */
       var gx0 = nar ? 16 : 40, gx1 = w - gx0, gy = h - 40, P = H.plot({ x0: gx0, x1: gx1, y0: 0, y1: 1, xmin: 0, xmax: 5000, ymin: 0, ymax: 1 });
-      K.text(ctx, 'מהירות הפליטה: ' + K.fmt(ve, 0) + ' מ/ש', gx1, h - low + 18, C.c, K.LABEL, 'right', true);
+      K.text(ctx, 'מהירות הפליטה: ' + K.fmt(ve, 0) + ' מ\'/ש', gx1, h - low + 18, C.c, K.LABEL, 'right', true);
       H.round(ctx, gx0, gy - 6, gx1 - gx0, 12, 6, C.line); H.round(ctx, gx0, gy - 6, Math.max(12, P.X(ve) - gx0), 12, 6, C.c);
       [['n2', 'חנקן קר'], ['n2h4', 'הידרזין'], ['rp1', 'נפט'], ['h2', 'מימן']].forEach(function (z) { var q = GAS[z[0]], X = P.X(H.veIdeal(q[1], q[2], q[3], FALL)), on = cur === z[0]; K.line(ctx, X, gy - 13, X, gy + 6, on ? C.text : C.muted, on ? 2 : 1.2); K.text(ctx, z[1], X, gy - 21, on ? C.text : C.muted, K.NUMS, 'center', true); });
       [0, 1000, 2000, 3000, 4000, 5000].forEach(function (v) { K.text(ctx, K.fmt(v / 1000), K.clamp(P.X(v), gx0 + 4, gx1 - 4), gy + 17, C.muted, K.NUMS); });
       K.text(ctx, 'ק"מ בשנייה', (gx0 + gx1) / 2, gy + 31, C.muted, K.NUMS, 'center', true);
-      out.set('מהירות פליטה אידאלית: <b>' + K.fmt(ve, 0) + ' מ/ש</b>, דחף סגולי של כ-<b>' + K.fmt(ve / H.G0, 0) + ' שניות</b>.' + (cur ? ' במנועים אמיתיים עם ' + GAS[cur][0] + ': ' + GAS[cur][4] + ' שניות בריק.' : ' מהירות הפליטה גדלה כמו השורש של הטמפרטורה חלקי המסה המולקולרית.'));
+      out.set('מהירות פליטה אידאלית: <b>' + K.fmt(ve, 0) + ' מ\'/ש</b>, דחף סגולי של כ-<b>' + K.fmt(ve / H.G0, 0) + ' שניות</b>.' + (cur ? ' במנועים אמיתיים עם ' + GAS[cur][0] + ': ' + GAS[cur][4] + ' שניות בריק.' : ' מהירות הפליטה גדלה כמו השורש של הטמפרטורה חלקי המסה המולקולרית.'));
     });
   });
 })();

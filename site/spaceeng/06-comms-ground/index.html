@@ -6408,7 +6408,7 @@ window.ApolloKitLand = [
   Campus.gloss('g-telemetry', pic(0.8, function (ctx, w, h, t, C) {                 // every part of the satellite says a number about itself, and these numbers are all that the people on the ground see
     var q = { x: 0, y: 0, w: w, h: h - 24 }, sp = t * 260, n = Math.floor(t / 1.6), B = 82 - n % 4, H = 21 + (n * 7 % 3) / 10, R = 3100 + 10 * (n * 5 % 4); space(ctx, q, function () {
       var cam = L.scene(ctx, q.w, q.h, S.sat({ open: 1, dim: 0.75, wing: 0, spin: [sp, sp, sp, sp], hide: { wingL: 1, wingR: 1, plume: 1, rodx: 1, rody: 1, rodz: 1 }, heat: function (id) { return id === 'battery' ? '#46d68c' : id === 'computer' ? '#ff9a4a' : /^w\d$/.test(id) ? '#5cb4ff' : null; } }), { yaw: 24, pitch: 30, dist: 4.6, stars: 0, amb: 0.34, at: [0, 0, 0.1] });
-      [['battery', 'סוללה', B + '%', 42, 0.72, '#8ff0ba'], ['computer', 'מחשב', '\u2066' + H.toFixed(1) + '\u00b0\u2069', w - 42, 0.72, '#ffc79a'], ['wheels', 'גלגלי תנע', R.toLocaleString('en-US'), 42, 0.2, '#a9d8ff']].forEach(function (r) {
+      [['battery', 'סוללה', B + '%', 42, 0.72, '#8ff0ba'], ['computer', 'מחשב', '\u2066' + H.toFixed(1) + '\u00b0\u2069', w - 42, 0.72, '#ffc79a'], ['wheels', 'גלגלי תגובה', R.toLocaleString('en-US'), 42, 0.2, '#a9d8ff']].forEach(function (r) {
         var p = cam.at(S.PLACE[r[0]]), x = r[3], y = q.h * r[4], s = x < w / 2 ? 1 : -1; K.line(ctx, x + s * 26, y, p[0], p[1], r[5], 1.4); K.dot(ctx, p[0], p[1], 2.6, r[5]); word(ctx, w, r[1], x, y - 8, r[5], K.SMALL); word(ctx, w, r[2], x, y + 8, '#ffffff', K.LABEL);
       });
     });

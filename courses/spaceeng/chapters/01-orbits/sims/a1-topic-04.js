@@ -95,7 +95,7 @@
     var C = api.colors, F = api.fonts, cv = api.canvas(0.62), t = 0, path = null, G_HERE = MU / (R0 * R0) * 1000;
     function speed() { return Math.abs(sl.value - VC) < 0.025 ? VC : sl.value; }
     function shoot() { path = fly(speed(), 1.3); t = window.Lab.STILL ? 2.9 : 0; }      /* with less motion: on its way, with the way behind it */
-    var sl = api.slider({ label: 'מהירות הלוויין', min: 7.2, max: 8.2, step: 0.01, value: 7.4, unit: 'ק"מ/ש\'', digits: 2, onInput: shoot });
+    var sl = api.slider({ label: 'מהירות הלוויין', min: 7.2, max: 8.2, step: 0.01, value: 7.4, unit: 'ק"מ/ש', digits: 2, onInput: shoot });
     api.button('מהירות מעגלית', function () { sl.set(7.66); });
     var out = api.readout();
     api.note('קנה מידה אמיתי: מבט מוגדל על חלק ממסלול בגובה 420 ק"מ. הקו המקווקו הוא המעגל. בלי אוויר.');
@@ -122,12 +122,12 @@
       }
       dot(ctx, X(bx), Y(by), 6, C.you);
       /* the two accounts, side by side */
-      var bw = fitBar(ctx, F, Math.min(210, w * 0.3), 'הכבידה נותנת', '9.90 m/s²'), gx = w - 14 - bw, top = 14;
-      text(ctx, 'הכבידה נותנת', w - 14, top + 6, C.d, F.label, 'right', true); text(ctx, G_HERE.toFixed(2) + ' m/s²', gx, top + 6, C.d, F.num, 'left');
+      var bw = fitBar(ctx, F, Math.min(210, w * 0.3), 'הכבידה נותנת', '9.90 מ\'/ש²'), gx = w - 14 - bw, top = 14;
+      text(ctx, 'הכבידה נותנת', w - 14, top + 6, C.d, F.label, 'right', true); text(ctx, G_HERE.toFixed(2) + ' מ\'/ש²', gx, top + 6, C.d, F.num, 'left', true);
       box(ctx, gx, top + 18, bw, 9, 4, C.line, null); box(ctx, gx, top + 18, bw * G_HERE / 11, 9, 4, C.d, null);
-      text(ctx, 'המעגל דורש', w - 14, top + 46, C.b, F.label, 'right', true); text(ctx, need.toFixed(2) + ' m/s²', gx, top + 46, C.b, F.num, 'left');
+      text(ctx, 'המעגל דורש', w - 14, top + 46, C.b, F.label, 'right', true); text(ctx, need.toFixed(2) + ' מ\'/ש²', gx, top + 46, C.b, F.num, 'left', true);
       box(ctx, gx, top + 58, bw, 9, 4, C.line, null); box(ctx, gx, top + 58, bw * need / 11, 9, 4, C.b, null);
-      var vs = '<b>' + v.toFixed(2) + ' ק"מ/ש\'</b>', ns = '<b>' + need.toFixed(2) + ' מ\'/ש²</b>', gs = '<b>' + G_HERE.toFixed(2) + ' מ\'/ש²</b>';
+      var vs = '<b>' + v.toFixed(2) + ' ק"מ/ש</b>', ns = '<b>' + need.toFixed(2) + ' מ\'/ש²</b>', gs = '<b>' + G_HERE.toFixed(2) + ' מ\'/ש²</b>';
       if (v === VC) out.set('במהירות ' + vs + ' המעגל דורש תאוצה של ' + ns + ' אל המרכז, בדיוק מה שהכבידה נותנת בגובה הזה. הלוויין נשאר על המעגל.');
       else if (v < VC) out.set('במהירות ' + vs + ' המעגל דורש רק ' + ns + ', והכבידה נותנת ' + gs + '. הכבידה מעקמת את הדרך יותר ממה שהמעגל דורש, והלוויין יורד.');
       else out.set('במהירות ' + vs + ' המעגל דורש ' + ns + ', יותר מ-' + gs + ' שהכבידה נותנת. הכבידה לא מספיקה כדי לעקם את הדרך למעגל, והלוויין מתרחק.');
@@ -167,8 +167,8 @@
       text(ctx, 'תחנת החלל: ' + (aI / (2 * Math.PI)).toFixed(1) + ' הקפות', w - 14, 16, C.a, F.label, 'right', true);
       text(ctx, 'הלוויין: ' + (aS / (2 * Math.PI)).toFixed(1) + ' הקפות', w - 14, 38, C.you, F.label, 'right', true);
       var cmp = alt > H_ISS ? 'הלוויין הגבוה איטי יותר, וגם הדרך שלו ארוכה יותר.' : alt < H_ISS ? 'הלוויין נמוך מהתחנה, ולכן הוא המהיר מבין השניים.' : 'אותו גובה: אותה מהירות ואותו זמן מחזור, בלי קשר למסה.';
-      out.set('<span class="c-you">הלוויין</span> בגובה <b>' + fmt(alt) + ' ק"מ</b>: מהירות <b>' + vS.toFixed(2) + ' ק"מ/ש\'</b>, הקפה ב-<b>' + perText(period(r)) + '</b>. <span class="c-a">תחנת החלל</span> בגובה <b>420 ק"מ</b>: <b>' +
-        vI.toFixed(2) + ' ק"מ/ש\'</b>, הקפה ב-<b>' + perText(period(R0)) + '</b>. ' + cmp);
+      out.set('<span class="c-you">הלוויין</span> בגובה <b>' + fmt(alt) + ' ק"מ</b>: מהירות <b>' + vS.toFixed(2) + ' ק"מ/ש</b>, הקפה ב-<b>' + perText(period(r)) + '</b>. <span class="c-a">תחנת החלל</span> בגובה <b>420 ק"מ</b>: <b>' +
+        vI.toFixed(2) + ' ק"מ/ש</b>, הקפה ב-<b>' + perText(period(R0)) + '</b>. ' + cmp);
     }
     lap(); api.onDraw(draw);
     api.loop(function (dt) {

@@ -66,7 +66,7 @@
         var x = B.x + B.w * (3.5 - k) / 4, on = k === ei, n = o.s[0].split(' (')[0].replace(' אגיר', ''); if (on) L.round(ctx, x - B.w / 8 + 3, B.y + 1, B.w / 4 - 6, B.h - 2, 12, C.you.slice(0, 7) + '1f');
         K.text(ctx, n, x, h - 24, on ? C.text : C.muted, K.SMALL, 'center', true); K.text(ctx, f(o.prop, o.prop < 10 ? 1 : 0) + ' ק"ג', x, h - 9, on ? C.you : C.muted, on ? K.LABEL : K.SMALL, 'center', true);
       });
-      var rows = [['תקציב Δv עם מרווח', f(r.dv, 0) + ' מ/ש'], ['דחף סגולי', f(r.s[1]) + ' שניות'], ['דלק, מהמסה היבשה', f(r.prop / sd.value * 100, 1) + '%'], ['נפח המכל, בקירוב', f(r.vol, r.vol < 10 ? 1 : 0) + ' ליטר'], ['דחף', r.F < 1 ? f(r.F * 1000, 0) + ' מיליניוטון' : f(r.F, 0) + ' ניוטון'], ['התחמקות של 1 מ/ש', H.span(r.avoid)], ['ההורדה בסוף החיים', H.span(r.dispose)]];
+      var rows = [['תקציב Δv עם מרווח', f(r.dv, 0) + ' מ\'/ש'], ['דחף סגולי', f(r.s[1]) + ' שניות'], ['דלק, מהמסה היבשה', f(r.prop / sd.value * 100, 1) + '%'], ['נפח המכל, בקירוב', f(r.vol, r.vol < 10 ? 1 : 0) + ' ליטר'], ['דחף', r.F < 1 ? f(r.F * 1000, 0) + ' מיליניוטון' : f(r.F, 0) + ' ניוטון'], ['התחמקות של 1 מ\'/ש', H.span(r.avoid)], ['ההורדה בסוף החיים', H.span(r.dispose)]];
       if (low) rows = [rows[0], rows[3], rows[5], rows[6]];
       if (!sm) K.text(ctx, 'כרטיס ההנעה: לוויין צילום, 700 ק"מ, 7 שנים', R.x + R.w, 20, C.you, K.LABEL, 'right', true);
       var top = sm ? 12 : 60, st = Math.min(sm ? 34 : 44, (R.h - top - (sm ? 4 : 20)) / (rows.length - (sm ? 0.5 : 1))); L.rows(ctx, R.x, top, R.w, rows, C, st);

@@ -139,7 +139,7 @@
        spacecraft beside them or above them. Its wing may pass over a small tank; `low` says where. The words of the spacecraft have a column of their own (or, in a high picture, the corner above). */
     function place(m) {
       var ctx = cv.ctx, w = cv.w, h = cv.h, tall = w / h < 1.3, f = K.clamp(Math.round(Math.min(w / 40, h / 20) * 2) / 2, 12, 15), t = { tall: tall, one: '600 ' + f + F, bold: '700 ' + f + F, row: f + 3.5 }, big = w >= 700, gap = big ? 16 : 5, A = m.at, lo = 1, hi = 900, k, s, q;
-      t.words = [m.s, tons(m.dry, 1000) + ' בלי דלק', 'שינוי מהירות', K.fmt(m.dv) + ' מ/ש']; var W = Math.max.apply(null, t.words.map(function (a, i) { return L.wide(ctx, a, i ? t.one : t.bold); })) + (big ? 30 : 10), G = m.cut ? K.clamp(w * 0.16, 60, 150) : 0;
+      t.words = [m.s, tons(m.dry, 1000) + ' בלי דלק', 'שינוי מהירות', K.fmt(m.dv) + ' מ\'/ש']; var W = Math.max.apply(null, t.words.map(function (a, i) { return L.wide(ctx, a, i ? t.one : t.bold); })) + (big ? 30 : 10), G = m.cut ? K.clamp(w * 0.16, 60, 150) : 0;
       var lab = K.clamp((w - 4 - (tall ? 0 : W) - G) / (m.cut ? 5 : 6) * 0.97, 40, big ? 96 : f * 4.7); t.pr = Math.min(K.clamp(h * 0.105, 17, 50), lab / 2 - 2);
       t.say = h - t.row * 0.66; t.mass = t.say - t.row * (big ? 1.5 : 1.25); t.name = t.mass - t.row; t.py = t.name - t.row * 0.55 - t.pr - 4; t.y0 = t.py - t.pr - (big ? 16 : 8);
       function lay(s) {

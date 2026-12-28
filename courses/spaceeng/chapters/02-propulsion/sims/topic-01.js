@@ -18,10 +18,10 @@
     { n: 'שמירה על הגובה', s: 'שמירה על הגובה', v: [1, 100], f: [0.01, 25], y: true, pic: 'drag', at: [0.52, 0.62], see: 'Dragon מרימה את תחנת החלל, 2025', say: 'האוויר הדליל מאט את הלוויין והוא יורד. בגובה 800 ק"מ כמעט לא מרגישים את זה, ובגובה 400 ק"מ צריך לתקן הרבה.' },
     { n: 'התחמקות מהתנגשות', s: 'התחמקות', v: [0.1, 1], f: [0.01, 25], pic: 'dodge', at: [0.56, 0.52], see: 'הנזק לתחנת מיר מהתנגשות ב-1997', say: 'דחיפה קטנה כמה שעות מראש. עד המפגש היא מזיזה את הלוויין בקילומטרים.' },
     { n: 'סיבוב הלוויין', s: 'סיבוב הלוויין', v: [0.01, 0.5], f: [0.001, 10], pic: 'turn', at: [0.5, 0.42], see: 'Dragon ליד תחנת החלל, 2023', say: 'מנועים קטנים מסובבים את הלוויין ועוצרים אותו. זו בקרת המצב, והמסלול כמעט לא משתנה.' },
-    { n: 'פינוי בסוף החיים', s: 'פינוי', v: [10, 200], f: [0.05, 500], pic: 'burn', at: [0.55, 0.6], see: 'Cygnus נשרפת באטמוספרה, 2014', say: 'במסלול נמוך מאטים, והלוויין יורד ונשרף באטמוספרה. ב-GEO מספיקים כ-11 מ/ש כדי לעלות אל מסלול קברות.' }
+    { n: 'פינוי בסוף החיים', s: 'פינוי', v: [10, 200], f: [0.05, 500], pic: 'burn', at: [0.55, 0.6], see: 'Cygnus נשרפת באטמוספרה, 2014', say: 'במסלול נמוך מאטים, והלוויין יורד ונשרף באטמוספרה. ב-GEO מספיקים כ-11 מ\'/ש כדי לעלות אל מסלול קברות.' }
   ];
   /* a ruler: its name, short and long; its two ends (powers of ten); the unit; what stands on it: how much, which picture of `things`, its name, and its full name for when the job reaches it */
-  var SPEED = { t: ['שינוי המהירות', 'שינוי המהירות, לצד מהירויות מוכרות'], lo: -2, hi: 3.99, u: 'מ/ש', on: [[0.1, 0, 'צב'], [1.4, 1, 'הליכה'], [30, 2, 'מכונית'], [250, 3, 'מטוס', 'מטוס נוסעים'], [1600, 4, 'חללית', 'חללית סביב הירח'], [7600, 5, 'לוויין', 'לוויין במסלול']] },
+  var SPEED = { t: ['שינוי המהירות', 'שינוי המהירות, לצד מהירויות מוכרות'], lo: -2, hi: 3.99, u: 'מ\'/ש', on: [[0.1, 0, 'צב'], [1.4, 1, 'הליכה'], [30, 2, 'מכונית'], [250, 3, 'מטוס', 'מטוס נוסעים'], [1600, 4, 'חללית', 'חללית סביב הירח'], [7600, 5, 'לוויין', 'לוויין במסלול']] },
       FORCE = { t: ['הכוח', 'הכוח, לצד משקלים מוכרים'], lo: -3, hi: 7.6, u: 'ניוטון', on: [[0.002, 6, 'דבורה'], [0.05, 7, 'דף נייר'], [1, 8, 'תפוח'], [40, 0, 'צב'], [15000, 2, 'מכונית'], [3.5e6, 3, 'מטוס', 'מטוס ג\'מבו']] };
   Campus.sim('t1-jobs', function (host, api) {
     var S = window.Sat3, L = window.Lab, R = window.Real, C = api.colors, cv = L.canvas(api, K.narrow() ? 0.9 : 0.62), F = 'px "Noto Sans Hebrew", sans-serif', sel = 0, next = -1, now = null, hot = null, album = H.album(api, cv, 'job');
@@ -145,11 +145,11 @@
       /* two other changes of speed: their lines move with the mass of the satellite, and fade when the chosen line comes near */
       [0.1, 100].forEach(function (v) {
         var j = lg(v * m), q = ends(j), d = (j - J) * W / 7, seen = K.clamp((d > 0 ? d - 64 : -d - 14) / 24, 0, 1), y; if (!q || seen < 0.02) return; ctx.save(); ctx.globalAlpha *= seen;
-        L.curve(ctx, q, grey + '88', 1.3, [4, 5]); y = Math.min(o.y1 - 10 * k, q[1][1] + 13); word(K.fmt(v, v < 1 ? 1 : 0) + ' מ/ש', Math.min(o.x1 - 4, X(j - pow(y - 8)) - 5), y, C.muted, K.NUMS); ctx.restore();
+        L.curve(ctx, q, grey + '88', 1.3, [4, 5]); y = Math.min(o.y1 - 10 * k, q[1][1] + 13); word(K.fmt(v, v < 1 ? 1 : 0) + ' מ\'/ש', Math.min(o.x1 - 4, X(j - pow(y - 8)) - 5), y, C.muted, K.NUMS); ctx.restore();
       });
       /* the chosen impulse, and the change of speed that it gives this satellite */
       if (e) L.curve(ctx, e, C.you, 2.4);
-      var v = H.sig(Math.pow(10, J) / m) + ' מ/ש', t = 'ללוויין של ' + K.fmt(m) + ' ק"ג', right = o.x1 - 4, wide = Math.max(L.wide(ctx, v, big), L.wide(ctx, t, small)), high = W > 440, y0 = high ? o.y0 + 6 : Y(lg(400)) + 31, step = high ? 27 * k : 24;
+      var v = H.sig(Math.pow(10, J) / m) + ' מ\'/ש', t = 'ללוויין של ' + K.fmt(m) + ' ק"ג', right = o.x1 - 4, wide = Math.max(L.wide(ctx, v, big), L.wide(ctx, t, small)), high = W > 440, y0 = high ? o.y0 + 6 : Y(lg(400)) + 31, step = high ? 27 * k : 24;
       var room = right - wide - X(J - pow(y0 + 2 * step + 6)) - 6; if (high) room = Math.min(room, right - wide - X(J - lg(400)) - r - 20 - L.wide(ctx, THREE[0][0], small)); room = K.clamp(room / 8, 0, 1);
       [[room, right, y0], [1 - room, o.x0 + 14 + wide, Y(0.9)]].forEach(function (q) { if (q[0] < 0.02) return; ctx.save(); ctx.globalAlpha *= q[0]; word('שינוי המהירות', q[1], q[2], C.muted, small); word(v, q[1], q[2] + step, C.you, big); word(t, q[1], q[2] + 2 * step, C.muted, small); ctx.restore(); });
       /* the engines on the line, each in its round window, and how long each one has to work */
@@ -167,7 +167,7 @@
         var near = hand.hover === dot || hand.held === dot; K.dot(ctx, at[0], at[1], 7, C.you); ctx.save(); ctx.strokeStyle = C.you; ctx.globalAlpha *= near ? 0.95 : hand.used ? 0.4 : 0.7; ctx.lineWidth = near ? 2 : 1.4; ctx.setLineDash(near ? [] : [3, 4]); ctx.beginPath(); ctx.arc(at[0], at[1], near ? 17 : 14, 0, 7); ctx.stroke(); ctx.restore();
       }
       out.set('מתקף: <b>' + K.fmt(I, I < 10 ? 1 : 0) + ' ניוטון-שנייה</b>. ' + (dv > 30000 ? 'לוויין של ' + K.fmt(m) + ' ק"ג לא יכול לתת מתקף כזה: גם במנוע החסכוני ביותר, הדלק שלו היה שוקל יותר מהלוויין עצמו.' :
-        'ללוויין של ' + K.fmt(m) + ' ק"ג זה שינוי מהירות של <b>' + K.fmt(dv, dv < 1 ? 3 : dv < 10 ? 2 : dv < 100 ? 1 : 0) + ' מ/ש</b>, אחרי ' + H.span(tt.value) + ' של דחיפה.'));
+        'ללוויין של ' + K.fmt(m) + ' ק"ג זה שינוי מהירות של <b>' + K.fmt(dv, dv < 1 ? 3 : dv < 10 ? 2 : dv < 100 ? 1 : 0) + ' מ\'/ש</b>, אחרי ' + H.span(tt.value) + ' של דחיפה.'));
     });
   });
 })();

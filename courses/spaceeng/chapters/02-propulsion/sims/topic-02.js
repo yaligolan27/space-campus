@@ -28,7 +28,7 @@
     var S = window.Sat3, L = window.Lab, R = window.Real, C = api.colors, cv = L.canvas(api, K.narrow() ? 0.95 : 0.66), F = 'px "Noto Sans Hebrew", sans-serif', sel = 0, now = null, clock = 0, spot = null, top = FAM[9].mid;
     var album = H.album(api, cv, 'engine');
     var sl = api.slider({ label: 'המנוע', min: 0, max: FAM.length - 1, step: 1, value: 0, format: function (v) { return FAM[Math.round(v)].s; }, onInput: function (v) { sel = Math.round(v); } });
-    var dv = H.logSlider(api, { label: 'שינוי מהירות', min: 10, max: 10000, value: 1000, unit: 'מ/ש', onInput: function () {} });
+    var dv = H.logSlider(api, { label: 'שינוי מהירות', min: 10, max: 10000, value: 1000, unit: 'מ\'/ש', onInput: function () {} });
     var out = api.readout();
     api.note('גובה כל מנוע הוא הדחף הסגולי שלו בריק, בשניות, באמצע הטווח הטיפוסי של הסוג שלו. הנקודות הן הגז: אצל כל המנועים הן יורדות באותו זמן, ולכן בעמודה גבוהה פי שניים הגז מהיר פי שניים. כל כוס היא לוויין של טון, כולל הדלק. הכתום הוא הדלק שצריך לשינוי המהירות שבחרתם, והמספר שמתחתיו הוא המסה שלו בק"ג.');
     api.onState(function (s) { if (s.sel != null) sl.set(s.sel); if (s.dv) dv.set(s.dv); });
@@ -89,7 +89,7 @@
         if (t.names) K.text(ctx, o.s, x, t.h1 + f * 1.1, k === sel ? C.text : C.muted, one, 'center', true);
         glass(ctx, x, t, now[k], v); K.text(ctx, mass(1000 * H.propFrac(dv.value, H.cOf(o.mid))), x, t.g1 + f * 0.9, k === sel ? C.you : C.muted, k === sel ? bold : one, 'center');
       });
-      out.set('<b>' + e.n + ':</b> ' + e.say + ' לשינוי מהירות של ' + K.fmt(dv.value) + ' מ/ש צריך <b>' + mass(kg) + ' ק"ג</b> דלק מתוך כל טון. בתמונה: ' + e.see + '.');
+      out.set('<b>' + e.n + ':</b> ' + e.say + ' לשינוי מהירות של ' + K.fmt(dv.value) + ' מ\'/ש צריך <b>' + mass(kg) + ' ק"ג</b> דלק מתוך כל טון. בתמונה: ' + e.see + '.');
     });
   });
 
@@ -132,7 +132,7 @@
       var ctx = cv.ctx, g = goal(), P, I; run = !!now && !L.STILL && !pulled && (run || Math.abs(g[0] - now[0]) + Math.abs(g[1] - now[1]) > 0.12); if (!run) now = g; if (L.STILL) kind = ion();
       ctx.clearRect(0, 0, cv.w, cv.h); jet(ctx, parts()[0], Math.pow(10, now[0]), Math.pow(10, now[1])); graph(ctx, Math.pow(10, now[0]), Math.pow(10, now[1]));
       var F = force(pw.value, isp.value), t = 1e6 / F;                                                       // one tonne, 1,000 m/s, a constant thrust
-      out.set('בהספק של ' + K.fmt(pw.value) + ' ואט ובדחף סגולי ' + K.fmt(isp.value) + ' שניות: דחף של <b>' + (F < 1 ? K.fmt(F * 1000, 0) + ' מיליניוטון' : K.fmt(F, 2) + ' ניוטון') + '</b>. ללוויין של טון, 1,000 מ/ש לוקחים <b>' + H.span(t) + '</b> של דחיפה רצופה ו-<b>' + K.fmt(fuel(isp.value), 0) + ' ק"ג</b> של דלק.');
+      out.set('בהספק של ' + K.fmt(pw.value) + ' ואט ובדחף סגולי ' + K.fmt(isp.value) + ' שניות: דחף של <b>' + (F < 1 ? K.fmt(F * 1000, 0) + ' מיליניוטון' : K.fmt(F, 2) + ' ניוטון') + '</b>. ללוויין של טון, 1,000 מ\'/ש לוקחים <b>' + H.span(t) + '</b> של דחיפה רצופה ו-<b>' + K.fmt(fuel(isp.value), 0) + ' ק"ג</b> של דלק.');
     });
     function fuel(i) { return 1000 * (1 - Math.exp(-1000 / (i * H.G0))); }
     /* the engine and the gas that leaves it */
@@ -178,7 +178,7 @@
       });
       if (!on) { var near = hand.hover === dot || hand.held === dot; K.dot(ctx, at[0], at[1], 7, C.you); ctx.save(); ctx.strokeStyle = C.you; ctx.globalAlpha *= near ? 0.95 : hand.used ? 0.4 : 0.7; ctx.lineWidth = near ? 2 : 1.4; ctx.setLineDash(near ? [] : [3, 4]); ctx.beginPath(); ctx.arc(at[0], at[1], near ? 17 : 14, 0, 7); ctx.stroke(); ctx.restore(); }
       /* what it means for a satellite */
-      var right = P.x1 - 4, y = P.y0 + 10 * k, high = P.y1 - P.y0 > 190, x = right; word('ללוויין של טון, ל-1,000 מ/ש', right, y, C.muted, small);
+      var right = P.x1 - 4, y = P.y0 + 10 * k, high = P.y1 - P.y0 > 190, x = right; word('ללוויין של טון, ל-1,000 מ\'/ש', right, y, C.muted, small);
       [['דלק', K.fmt(fuel(i), 0) + ' ק"ג'], ['זמן', H.span(1e6 / F)]].forEach(function (q, j) {
         var w = L.wide(ctx, q[0], small) + 7; y += j && !high ? 0 : 18 * k; if (high) x = right; word(q[0], x, y, C.muted, small); word(q[1], x - w, y, C.you, bold); x -= w + L.wide(ctx, q[1], bold) + 14;
       });
