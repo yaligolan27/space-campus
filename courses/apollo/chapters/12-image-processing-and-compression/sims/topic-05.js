@@ -90,28 +90,21 @@
      2. The DCT of one 8 x 8 block: 64 coefficients; keep the first n in zigzag order and rebuild.
      ===================================================================================== */
   Campus.sim('t5-dct', function (host, api) {
-    var C = api.colors, N = K.narrow(), cv = api.canvas(N ? 1.85 : 0.76), bx = 16, by = 56, A = H.soft();
+    var C = api.colors, cv = api.canvas(K.narrow() ? 1 : 0.76), bx = 16, by = 56, A = H.soft();
     var keep = api.slider({ label: 'מקדמים שנשמרים', min: 1, max: 64, step: 1, value: 6, digits: 0 });
     var out = api.readout();
     api.note('המקדם בפינה השמאלית העליונה הוא הממוצע של הבלוק; ימינה ולמטה, דוגמאות שמשתנות מהר יותר. כחול: מקדם חיובי, ורוד: שלילי, ובהיר יותר: גדול יותר; כשיש מקום, הגודל כתוב במשבצת. המקדמים נשמרים לפי סדר הזיגזג, מהדוגמאות האיטיות למהירות. בגרף: הגודל של 64 המקדמים לפי אותו סדר.');
     api.onState(function (s) { if (s.bx != null) { bx = s.bx; by = s.by; } if (s.n != null) keep.set(s.n); });
     api.keeps(function () { return [bx, by]; }, function (v) { bx = v[0]; by = v[1]; });
+    /* The photograph at the right with the two blocks under it, and beside them the 64 coefficients, as large as they can be: from 24 pixels a square its number is written in it.
+       The graph lies under both; on a low sheet it stands beside them. */
     function lay() {
-      var w = cv.w, h = cv.h, I, Bo, Br, Gc, P, gs;
-      if (N) {
-        I = H.fit(8, 6, w - 16, h * 0.22);
-        gs = Math.min((w - 40) / 2, h * 0.17);
-        var y2 = I.y + I.h + 30; Bo = { x: w / 2 + 10, y: y2, s: gs }; Br = { x: w / 2 - 10 - gs, y: y2, s: gs };
-        var y3 = y2 + gs + 34, cs = Math.min(w - 16, h - y3 - 130); Gc = { x: (w - cs) / 2, y: y3, s: cs };
-        P = { x0: 36, y0: y3 + cs + 34, x1: w - 12, y1: h - 22 };
-      } else {
-        gs = Math.min(w * 0.22, h * 0.38);
-        I = H.fit(w - 12 - w * 0.34, 24, w * 0.34, h * 0.44);
-        Bo = { x: I.x - 26 - gs, y: 24, s: gs }; Br = { x: Bo.x - 22 - gs, y: 24, s: gs };
-        var cs2 = Math.min(h - 24 - gs - 60, w * 0.34); Gc = { x: w - 12 - cs2, y: 24 + Math.max(gs, I.h) + 34, s: cs2 };
-        P = { x0: 44, y0: Gc.y, x1: Gc.x - 34, y1: Gc.y + cs2 - 18 };
-      }
-      return { w: w, h: h, I: I, Bo: Bo, Br: Br, Gc: Gc, P: P };
+      var w = cv.w, h = cv.h, low = h < w * 0.58, y = 22, cs = Math.min(low ? h - y - 8 : (h - y - 56) * 0.76, w * (low ? 0.42 : 0.54)), cr = Math.min((cs - 21) / 1.25, w - 42 - cs), gs = (cr - 12) / 2,
+        x = low ? 12 : (w - cr - 18 - cs) / 2, right = w - x, gy = y + cs + 36;
+      return {
+        w: w, h: h, I: H.fit(right - cr, y, cr, cr * H.H / H.W), Bo: { x: right - gs, y: y + cs - gs, s: gs }, Br: { x: right - cr, y: y + cs - gs, s: gs }, Gc: { x: right - cr - 18 - cs, y: y, s: cs },
+        P: low ? { x0: 12, y0: y, x1: right - cr - 38 - cs, y1: y + cs - 14 } : { x0: x, y0: gy, x1: right, y1: Math.min(h - 20, gy + w * 0.4) }
+      };
     }
     function coefs() { return H.dct8(H.block(A, H.W, bx, by)); }
     var hand = api.grab(cv, [
@@ -151,7 +144,7 @@
       for (j = 0; j < 8; j++) for (i = 0; i < 8; i++) {
         var idx = j * 8 + i, a = Math.min(1, Math.log(1 + Math.abs(F[idx])) / Math.log(1 + 400)), x = G.x + i * c, y = G.y + j * c;
         ctx.save(); ctx.fillStyle = (F[idx] < 0 ? C.d : C.a); ctx.globalAlpha = 0.12 + 0.85 * a; ctx.fillRect(x + 1, y + 1, c - 2, c - 2); ctx.restore();
-        if (c >= 24) K.text(ctx, String(Math.round(F[idx])), x + c / 2, y + c / 2 + 1, C.text, SMALLNUM);
+        if (c >= 24) K.text(ctx, String(Math.round(F[idx])), x + c / 2, y + c / 2 + 1, C.text, c < 34 ? SMALLNUM : K.NUMS);
         if (!kept[idx]) { ctx.save(); ctx.fillStyle = 'rgba(5,9,20,0.72)'; ctx.fillRect(x, y, c, c); ctx.restore(); }
       }
       /* the zigzag path through the kept ones */
@@ -169,7 +162,7 @@
       }
       var cx = b.x0 + n * bw;
       K.line(ctx, cx, b.y0 - 4, cx, b.y1 + 4, C.you, 2.5);
-      K.text(ctx, 'גודל המקדמים, לפי הזיגזג', b.x1, b.y0 - 11, C.muted, K.SMALL, 'right', true);
+      K.text(ctx, b.x1 - b.x0 < 150 ? 'הגודל, לפי הזיגזג' : 'גודל המקדמים, לפי הזיגזג', b.x1, b.y0 - 11, C.muted, K.SMALL, 'right', true);
       K.text(ctx, 'הממוצע (מחוץ לסקאלה)', b.x0, b.y1 + 12, C.muted, SMALLNUM, 'left', true);
       hand.paint(ctx);
       var small = 0; for (k = 0; k < 64; k++) if (Math.abs(F[k]) < 8) small++;
