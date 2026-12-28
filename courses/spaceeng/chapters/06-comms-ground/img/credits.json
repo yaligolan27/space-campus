@@ -112,5 +112,41 @@
   "source": "https://images.nasa.gov/details/PIA26148",
   "id": "PIA26148",
   "by": "NASA"
+ },
+ "first-mars": {
+  "say": "התמונה הראשונה של מאדים מקרוב: המספרים ששידרה Mariner 4, צבועים ביד. יולי 1965.",
+  "source": "https://images.nasa.gov/details/PIA14033",
+  "id": "PIA14033",
+  "by": "NASA/JPL-Caltech/Dan Goods"
+ },
+ "searchlights": {
+  "say": "זרקורים מאירים את המשגר של אפולו 8, בלילה שלפני השיגור אל הירח. דצמבר 1968.",
+  "source": "https://images.nasa.gov/details/6872176",
+  "id": "6872176",
+  "by": "NASA"
+ },
+ "snow": {
+  "say": "חלקיקים מהשמש פוגעים בגלאי של החללית SOHO, ונראים בצילום כמו שלג. ינואר 2014.",
+  "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001259",
+  "id": "GSFC_20171208_Archive_e001259",
+  "by": "NASA/GSFC/SOHO"
+ },
+ "neptune-dark": {
+  "say": "הסהר של נפטון, בצילום של Voyager 2 אחרי שחלפה על פניו. שנת 1989.",
+  "source": "https://images.nasa.gov/details/PIA01539",
+  "id": "PIA01539",
+  "by": "NASA/JPL"
+ },
+ "station-pass": {
+  "say": "הפס הדק הוא תחנת החלל, שחלפה מעל הקתדרלה של וושינגטון. נובמבר 2017.",
+  "source": "https://images.nasa.gov/details/NHQ201711290001",
+  "id": "NHQ201711290001",
+  "by": "NASA/Bill Ingalls"
+ },
+ "dark-deck": {
+  "say": "מסכים דולקים בתא הטיסה החשוך של המעבורת Atlantis. מאי 2009.",
+  "source": "https://images.nasa.gov/details/s125e009190",
+  "id": "s125e009190",
+  "by": "NASA"
  }
 }

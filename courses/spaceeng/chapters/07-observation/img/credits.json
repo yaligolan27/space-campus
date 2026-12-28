@@ -118,5 +118,29 @@
   "source": "https://images.nasa.gov/details/iss015e07649",
   "id": "iss015e07649",
   "by": "NASA"
+ },
+ "cloud-fields": {
+  "say": "שדות במרכז ברזיל, עם עננים והצל שהם מטילים. מתחנת החלל, מאי 2015.",
+  "source": "https://images.nasa.gov/details/iss043e227213",
+  "id": "iss043e227213",
+  "by": "NASA/Terry Virts"
+ },
+ "new-york": {
+  "say": "מנהטן והערים שסביבה בלילה, מתחנת החלל. מרץ 2013.",
+  "source": "https://images.nasa.gov/details/iss035e008051",
+  "id": "iss035e008051",
+  "by": "NASA/CSA/Chris Hadfield"
+ },
+ "palouse": {
+  "say": "שדות חיטה וקנולה במדינת וושינגטון, מהלוויין Terra. צמחים ירוקים נראים כאן באדום. יולי 2008.",
+  "source": "https://images.nasa.gov/details/PIA18494",
+  "id": "PIA18494",
+  "by": "NASA/GSFC/METI/ERSDAC/JAROS, and U.S./Japan ASTER Science Team"
+ },
+ "ship-tracks": {
+  "say": "הקווים הלבנים הם עננים שהשאירו ספינות בצפון האוקיינוס השקט, מהלוויין Aqua. יולי 2010.",
+  "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e002045",
+  "id": "GSFC_20171208_Archive_e002045",
+  "by": "NASA/GSFC/Jeff Schmaltz"
  }
 }

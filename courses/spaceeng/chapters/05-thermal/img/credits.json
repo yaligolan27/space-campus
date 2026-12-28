@@ -100,5 +100,59 @@
   "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001285",
   "id": "GSFC_20171208_Archive_e001285",
   "by": "NASA"
+ },
+ "shiny-box": {
+  "say": "המכשיר MSolo במעבדה, עטוף ביריעות מבריקות לפני הדרך לחלל. אוקטובר 2022.",
+  "source": "https://images.nasa.gov/details/KSC-20221020-PH-JBS01_0047",
+  "id": "KSC-20221020-PH-JBS01_0047",
+  "by": "NASA/Ben Smegelsky"
+ },
+ "hot-tile": {
+  "say": "אריח בידוד של מעבורת החלל, עוד לוהט אחרי האפייה בתנור. יולי 2008.",
+  "source": "https://images.nasa.gov/details/KSC-08pd1970",
+  "id": "KSC-08pd1970",
+  "by": "NASA"
+ },
+ "spartan-moon": {
+  "say": "הלוויין Spartan 201 מעל העננים, והירח ברקע. ספטמבר 1994.",
+  "source": "https://images.nasa.gov/details/sts064-74-052",
+  "id": "sts064-74-052",
+  "by": "NASA"
+ },
+ "glow-drop": {
+  "say": "טיפת מתכת לוהטת ברוחב 3 מ\"מ מרחפת בתא ריק מאוויר. ספטמבר 2000.",
+  "source": "https://images.nasa.gov/details/0004411",
+  "id": "0004411",
+  "by": "NASA"
+ },
+ "full-moon": {
+  "say": "הירח המלא, בצילום של צוות אפולו 11 בדרך הביתה. יולי 1969.",
+  "source": "https://images.nasa.gov/details/as11-44-6667",
+  "id": "as11-44-6667",
+  "by": "NASA"
+ },
+ "gold-mirror": {
+  "say": "המראה המשנית של הטלסקופ ג'יימס ווב, מצופה בזהב. יולי 2011.",
+  "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001823",
+  "id": "GSFC_20171208_Archive_e001823",
+  "by": "NASA"
+ },
+ "radiator": {
+  "say": "הלוחות האפורים הם מקרן של תחנת החלל, ולידם כנף סולרית. אוגוסט 2005.",
+  "source": "https://images.nasa.gov/details/s114e6402",
+  "id": "s114e6402",
+  "by": "NASA"
+ },
+ "mars-heli": {
+  "say": "המסוק Ingenuity על מאדים, שם הלילה מתקרר עד מינוס 90 מעלות. אפריל 2021.",
+  "source": "https://images.nasa.gov/details/PIA24547",
+  "id": "PIA24547",
+  "by": "NASA/JPL-Caltech/ASU"
+ },
+ "share": {
+  "say": "ניסוי במקרן לתחנת החלל, בתא המטען של המעבורת Atlantis מעל פלורידה. אוגוסט 1991.",
+  "source": "https://images.nasa.gov/details/s43-83-082",
+  "id": "s43-83-082",
+  "by": "NASA"
  }
 }
