@@ -73,10 +73,9 @@
       reach([m.c1, 0, 0], now[0]); if (now[1] > 0.004) reach([m.c2, 0, 0], now[1]); reach([m.end - 0.95, 0, 0], 0.05);
       var top = 40, W = A.w - 20, Hh = A.h - top - 8, s = Math.min(W / (e[1] - e[0]), Hh / (e[3] - e[2])), mid = S.add(S.scale(r, (e[0] + e[1]) / 2), u, (e[2] + e[3]) / 2), far = 60, need = A.h / 2 / s;
       var cam = S.camera({ x: A.x, y: A.y, w: A.w, h: A.h, eye: S.add(mid, g, -far), at: mid, fov: 2 * Math.atan(need / far) / D2R, near: 40, far: 80, shift: [0, (top - 8) / 2 / A.h] });
-      L.keep(ctx, 'craft', A, [S.ready, now.join(), cam.o.fov.toFixed(4)], function (p) { S.draw(p, { cam: cam, items: S.sat({ wing: WING, hide: { thr: 1, mag: 1 } }).concat(parts(now)), sun: SUN, shine: 0.5, amb: 0.22, shadow: Math.max(2.6, (e[1] - e[0]) / 2) }); });
+      L.keep(ctx, 'craft', A, [S.ready, now.join(), cam.o.fov.toFixed(4)], function (p) { S.draw(p, { cam: cam, items: S.sat({ wing: WING, hide: { thr: 1, mag: 1 } }).concat(parts(now)), sun: SUN, shine: 0.5, amb: 0.22, shadow: Math.max(2.6, (e[1] - e[0]) / 2) }); }); L.fade(ctx, A, A.w > 500 ? 60 : 0, A.w > 500 ? 16 : 0);
       function word(x, al, name, v, color) { K.text(ctx, name, x, A.y + 14, color, K.SMALL, al, true); K.text(ctx, v, x, A.y + 32, color, sm ? K.SMALL : K.LABEL, al, true); }
       word(A.x + A.w - 10, 'right', sm ? 'הלוויין' : 'הלוויין בלי דלק', DRY + ' ק"ג', C.a); word(A.x + 10, 'left', 'הדלק', mass(kg), col);
-      L.fade(ctx, A, A.w > 500 ? 60 : 0, A.w > 500 ? 16 : 0);
 
       /* the graph; at the chosen change of speed stands the whole mass as a column: its lower part is fuel */
       var P = graph(ctx, B), x = P.X(dv.value), y = P.Y(f), wide = B.w > 330 ? 5 : 4;

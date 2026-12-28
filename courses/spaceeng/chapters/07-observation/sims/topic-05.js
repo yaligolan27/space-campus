@@ -180,7 +180,7 @@
       if (G.row || G.list) FLEET.forEach(function (f, k) {
         var z = now(k), on = k === who, s = f.s || f.n, u = cv.h / 7, r = G.row ? G.d / 2 : u * 0.4, X = G.row ? cv.w - (k + 0.5) * cv.w / 7 : G.lw - r - 12, Y = G.row ? G.sy : (k + 0.5) * u, a = on ? C.you : C.text, b = on ? C.you : C.muted;
         ctx.drawImage(pane(ctx, z.p, 2 * r, G.row ? 60 : 40), X - r, Y - r, 2 * r, 2 * r); K.ring(ctx, X, Y, r + (on ? 1.5 : 0), on ? C.you : 'rgba(255,255,255,0.4)', on ? 2.5 : 1);
-        if (G.row) { var font = cv.w < 480 ? LITTLE : K.SMALL, h = L.wide(ctx, s, font) / 2 + 3; K.text(ctx, s, K.clamp(X, h, cv.w - h), Y + r + 13, a, font, 'center', true); K.text(ctx, gap(z.d), X, Y + r + 28, b, font, 'center', true); }
+        if (G.row) { var font = cv.w < 480 ? LITTLE : K.SMALL, h = L.wide(ctx, s, font) / 2 + 3; K.text(ctx, s, K.clamp(X + (k === 1 ? 3 : k === 3 ? 2 : 0), h, cv.w - h), Y + r + 13, a, font, 'center', true); K.text(ctx, gap(z.d), X, Y + r + 28, b, font, 'center', true); }
         else { K.text(ctx, s, X - r - 9, Y, a, K.SMALL, 'right', true); K.text(ctx, gap(z.d), 8, Y, b, K.SMALL, 'left', true); }
       });
       if (who) say('<b>' + q.n + '</b>, ' + q.k + '. פיקסל: ' + metres(q.p) + '. ' + (q.some ? 'הזדמנות לצלם את הנמל: <b>' : 'תמונה של הנמל: <b>') + often(d).replace(/ ביום$/, ' פעמים ביום') + '</b>.');

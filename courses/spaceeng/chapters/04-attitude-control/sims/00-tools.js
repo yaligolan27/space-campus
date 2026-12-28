@@ -58,10 +58,13 @@
       at: function (x, y) { return K.point(P.X(x), y1 - f(y, o.y, o.ylog) * (y1 - y0), y0, y1); } };
     if (!ctx) return P;
     ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.025)'; ctx.fillRect(x0, y0, x1 - x0, y1 - y0); ctx.restore();
-    (o.xt || []).forEach(function (v) { var X = P.X(v); K.line(ctx, X, y0, X, y1, 'rgba(255,255,255,0.07)', 1); K.text(ctx, o.fx ? o.fx(v) : K.fmt(v), X, y1 + 12, C.muted, K.NUMS); });
-    /* on a low graph a number that has no room beside its neighbours is left out: the ends come first */
-    var put = [], yt = (o.yt || []).slice(); yt.unshift(yt.pop()); yt.forEach(function (v) {
-      if (v == null) return; var Y = P.Y(v); K.line(ctx, x0, Y, x1, Y, 'rgba(255,255,255,0.07)', 1); if (put.some(function (q) { return Math.abs(q - Y) < 12; })) return;
+    /* a number that has no room beside its neighbours is left out, on a narrow graph and on a low one: the ends come first */
+    var had = [], put = []; function marks(a) { a = (a || []).slice(); a.unshift(a.pop()); return a.filter(function (v) { return v != null; }); }
+    marks(o.xt).forEach(function (v) {
+      var X = P.X(v), s = o.fx ? o.fx(v) : K.fmt(v), half = L.wide(ctx, s, K.NUMS) / 2 + 2; K.line(ctx, X, y0, X, y1, 'rgba(255,255,255,0.07)', 1); if (had.some(function (q) { return Math.abs(q[0] - X) < q[1] + half; })) return;
+      had.push([X, half]); K.text(ctx, s, X, y1 + 12, C.muted, K.NUMS); });
+    marks(o.yt).forEach(function (v) {
+      var Y = P.Y(v); K.line(ctx, x0, Y, x1, Y, 'rgba(255,255,255,0.07)', 1); if (put.some(function (q) { return Math.abs(q - Y) < 12; })) return;
       put.push(Y); K.text(ctx, o.fy ? o.fy(v) : K.fmt(v), x0 - 7, Y, C.muted, K.NUMS, 'right'); });
     K.line(ctx, x0, y1, x1, y1, C.muted, 1);
     if (o.xn) K.text(ctx, o.xn, (x0 + x1) / 2, y1 + 28, C.muted, K.SMALL, 'center', true);
@@ -162,22 +165,31 @@
   /* Runs step(dt) and draws again, at most 30 times a second. step returns false when nothing moved: no picture is drawn then, and no button to start it is shown to a reader who asked for
      less motion. It is asked with no time at all too (dt = 0): would you move now? What waits in acc for the next picture stays there then: a drawing that was stopped stands still. */
   L.alive = function (api, step) { var acc = 0; api.loop(function (dt) { acc += dt; if (dt && acc < 0.03) return; var d = dt && acc; acc -= d; if (step(d) !== false) api.redraw(); }); };
+  /* The page around a figure is one that is read: a topic as a page or as an article (html.cap, said by maslul/lesson.js), also after the figure was opened from there. */
+  L.read = function () { return document.documentElement.classList.contains('cap'); };
+  /* The left side of this sheet is the side of the screen, as on a phone: what is cut there goes on outside it. Cut anywhere else, a light or a body has to melt. */
+  L.edge = function (cv) { return !!Campus.atSides && Campus.atSides(cv.el, 0, cv.el.clientWidth)[0]; };
+  /* The same for a box on the sheet: [does it end at the left, at the right side of the screen]. A sheet that L.keep paints does not know where it will stand. */
+  L.sides = function (ctx, r) {
+    var v = ctx.canvas, t = ctx.getTransform ? ctx.getTransform() : null; if (!t || !Campus.atSides || !v.isConnected) return [false, false];
+    return Campus.atSides(v, (t.a * r.x + t.e) * v.clientWidth / v.width, (t.a * (r.x + r.w) + t.e) * v.clientWidth / v.width);
+  };
   /* Most of a drawing stands still while something in it moves: fn(pen) paints the rectangle r only when the key is another one than before, and its picture is laid down in every
-     frame. name: which of the pictures of this drawing it is; ground: 'map' when it fills its rectangle with a photograph (docs/lesson.md). A view that was softened there
-     (L.fade) has round corners where the figure stands free. */
+     frame. name: which of the pictures of this drawing it is; ground: 'map' when it fills its rectangle with a photograph (docs/lesson.md). What fn asks about the page goes into
+     the key as well, but for L.read, which is always there: L.fade asks it. */
   L.keep = function (ctx, name, r, key, fn, ground) {
-    var z = ctx.getTransform ? Math.min(2.5, Math.max(1, ctx.getTransform().a)) : 1, all = ctx.canvas.kept || (ctx.canvas.kept = {}), p = all[name] || (all[name] = { c: document.createElement('canvas') }); key = [r.w, r.h, z, Campus.free()].concat(key).join();
+    var z = ctx.getTransform ? Math.min(2.5, Math.max(1, ctx.getTransform().a)) : 1, all = ctx.canvas.kept || (ctx.canvas.kept = {}), p = all[name] || (all[name] = { c: document.createElement('canvas') }); key = [r.w, r.h, z, L.read()].concat(key).join();
     if (p.key !== key) { p.key = key; p.c.width = Math.ceil(r.w * z); p.c.height = Math.ceil(r.h * z); if (ground) p.c.ground = ground; var x = p.c.getContext('2d'); x.setTransform(z, 0, 0, z, -r.x * z, -r.y * z); fn(x); }
     ctx.drawImage(p.c, r.x, r.y, p.c.width / z, p.c.height / z); if (p.c.view) Campus.scene.apply(null, [ctx].concat(p.c.view));
   };
-  /* A picture that fills the box r melts into the page: over w points at its two sides, and over low points at its foot. Where the figure stands free on a page that is
-     read (Campus.free) it ends like the photographs of that page instead, with round corners, and does not melt. glow: what is cut there is no view but a light or a body, and
-     it melts everywhere. */
+  /* A picture that fills the box r melts into the night: over w points at its two sides, but for a side that is the side of the screen, and over low points at its foot. On a page
+     that is read (L.read) it does not melt: it ends like the photographs of that page, with round corners (Campus.scene). glow: what is cut there is no view but a light or a body,
+     and it melts everywhere. What has to stay whole, words before all, is drawn after it. A picture that melts nowhere (no w, no low) always ends with round corners. */
   L.fade = function (ctx, r, w, low, glow) {
-    ctx.canvas.view = null; if (!glow && Campus.free()) { if (!Campus.scene(ctx, r.x, r.y, r.w, r.h)) ctx.canvas.view = [r.x, r.y, r.w, r.h]; return; } ctx.save(); ctx.globalCompositeOperation = 'destination-out';
-    var g1 = w ? 1 : 0, g2 = low ? 1 : 0;      /* one point further than the box: a box that ends inside a pixel of the screen leaves no thin line there */
-    [[r.x, 0, r.x + w, 0, r.x - g1, r.y, w + g1, r.h], [r.x + r.w, 0, r.x + r.w - w, 0, r.x + r.w - w, r.y, w + g1, r.h], [0, r.y + r.h, 0, r.y + r.h - (low || 0), r.x, r.y + r.h - (low || 0), r.w, (low || 0) + g2]].forEach(function (a) {
-      if (!a[6] || !a[7]) return; var g = ctx.createLinearGradient(a[0], a[1], a[2], a[3]); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(a[4], a[5], a[6], a[7]);
+    ctx.canvas.view = null; if (!glow && (L.read() || !w && !low)) { if (!Campus.scene(ctx, r.x, r.y, r.w, r.h)) ctx.canvas.view = [r.x, r.y, r.w, r.h]; return; } ctx.save(); ctx.globalCompositeOperation = 'destination-out';
+    var at = L.sides(ctx, r), g1 = w ? 1 : 0, g2 = low ? 1 : 0;      /* one point further than the box: a box that ends inside a pixel of the screen leaves no thin line there */
+    [[r.x, 0, r.x + w, 0, r.x - g1, r.y, w + g1, r.h], [r.x + r.w, 0, r.x + r.w - w, 0, r.x + r.w - w, r.y, w + g1, r.h], [0, r.y + r.h, 0, r.y + r.h - (low || 0), r.x, r.y + r.h - (low || 0), r.w, (low || 0) + g2]].forEach(function (a, i) {
+      if (!a[6] || !a[7] || at[i]) return; var g = ctx.createLinearGradient(a[0], a[1], a[2], a[3]); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(a[4], a[5], a[6], a[7]);
     }); ctx.restore();
   };
   /* The sentence under a figure, written only when its words change. */
@@ -221,16 +233,19 @@
     if (tw > w - 2 * m) { font = font.replace(/[\d.]+px/, Math.max(9, px * (w - 2 * m) / tw).toFixed(1) + 'px'); tw = L.wide(ctx, s, font); }
     var l = al === 'center' ? x - tw / 2 : al === 'right' ? x - tw : x; x += Math.max(0, m - l) - Math.max(0, l + tw - w + m); L.rim(ctx, 4, function () { K.text(ctx, s, x, y, col, font, al, true); });
   };
-  /* Everything that fn draws stays inside the box r, with round corners. The box ends with a whole pixel of the screen: at 125% or 150%, where a picture ended inside one, a shade over
-     it did not cover its last line, and a thin light line stood there. */
+  /* Everything that fn draws stays inside the box r, with round corners; at a side of the screen they are square, as those of every picture (Campus.atSides), but for a box that asks for
+     its own round. The box ends with a whole pixel of the screen: at 125% or 150%, where a picture ended inside one, a shade over it did not cover its last line, and a thin light line
+     stood there. */
   L.inside = function (ctx, r, fn, round) {
-    var q = round == null ? 14 : round, t = ctx.getTransform ? ctx.getTransform() : null; ctx.save();
+    var q = round == null ? 14 : round, t = ctx.getTransform ? ctx.getTransform() : null, cut = [false, false]; ctx.save();
     if (t && t.a > 0 && t.d > 0 && !t.b && !t.c) {
       var x0 = Math.ceil(t.a * r.x + t.e - 0.02), y0 = Math.ceil(t.d * r.y + t.f - 0.02), x1 = Math.floor(t.a * (r.x + r.w) + t.e + 0.02), y1 = Math.floor(t.d * (r.y + r.h) + t.f + 0.02);
       r = { x: (x0 - t.e) / t.a, y: (y0 - t.f) / t.d, w: (x1 - x0) / t.a, h: (y1 - y0) / t.d };
+      if (round == null) cut = L.sides(ctx, r);
     }
-    q = Math.max(0, Math.min(q, r.w / 2, r.h / 2)); ctx.beginPath(); ctx.moveTo(r.x + q, r.y); ctx.arcTo(r.x + r.w, r.y, r.x + r.w, r.y + r.h, q); ctx.arcTo(r.x + r.w, r.y + r.h, r.x, r.y + r.h, q);
-    ctx.arcTo(r.x, r.y + r.h, r.x, r.y, q); ctx.arcTo(r.x, r.y, r.x + r.w, r.y, q); ctx.closePath(); ctx.clip(); ctx.imageSmoothingQuality = 'high'; fn(); ctx.restore();
+    q = Math.max(0, Math.min(q, r.w / 2, r.h / 2)); var a = cut[0] ? 0 : q, b = cut[1] ? 0 : q;
+    ctx.beginPath(); ctx.moveTo(r.x + a, r.y); ctx.arcTo(r.x + r.w, r.y, r.x + r.w, r.y + r.h, b); ctx.arcTo(r.x + r.w, r.y + r.h, r.x, r.y + r.h, b);
+    ctx.arcTo(r.x, r.y + r.h, r.x, r.y, a); ctx.arcTo(r.x, r.y, r.x + r.w, r.y, a); ctx.closePath(); ctx.clip(); ctx.imageSmoothingQuality = 'high'; fn(); ctx.restore();
   };
   /* The Sun, as the satellite SDO sees it (campus/assets/ground/sun-disk.webp), with its light around it; glow: how far the light reaches, in radii (0 = none). */
   L.sun = function (ctx, x, y, r, C, glow) {

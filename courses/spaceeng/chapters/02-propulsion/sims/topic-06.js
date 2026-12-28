@@ -205,14 +205,14 @@
     });
     /* A tank that is too large for the picture: only the side of it that looks at the others is seen, and its width is written on it. */
     function giant(ctx, m, t) {
-      var g = t.big, d = m.dia[5], r = d * t.s / 2, foot = t.y0 + 4, b = { x: g.x, y: Math.max(g.y, foot - 2.16 * r - 4), w: g.x1 + 4 - g.x, h: 0 }, over = b.y > g.y ? 0 : 1; b.h = foot - b.y; var cy = over ? b.y + b.h / 2 : foot - 1.08 * r, cx = g.x1 - r, im = r < 460 && shot('ball-fibre'), x = (g.x + g.x1) / 2 + 1;
-      L.keep(ctx, 'giant', b, [Math.round(r * 2), Math.round(cx), Math.round(cy), !!im], function (p) {
+      var g = t.big, d = m.dia[5], r = d * t.s / 2, foot = t.y0 + 4, b = { x: g.x, y: Math.max(g.y, foot - 2.16 * r - 4), w: g.x1 + 4 - g.x, h: 0 }, over = b.y > g.y ? 0 : 1; b.h = foot - b.y; var cy = over ? b.y + b.h / 2 : foot - 1.08 * r, cx = g.x1 - r, im = r < 460 && shot('ball-fibre'), x = (g.x + g.x1) / 2 + 1, edge = L.edge(cv);
+      L.keep(ctx, 'giant', b, [Math.round(r * 2), Math.round(cx), Math.round(cy), !!im, edge], function (p) {
         if (im) p.drawImage(im, cx - 1.12 * r, cy - 1.12 * r, 2.24 * r, 2.24 * r);
         else if (r >= 460) { var q = p.createRadialGradient(cx, cy, Math.max(0, r - 90), cx, cy, r); [[0, '#15171c'], [0.5, '#1f2229'], [0.86, '#343a45'], [0.97, '#77808f'], [1, '#444b57']].forEach(function (a) { q.addColorStop(a[0], a[1]); }); p.fillStyle = q; p.beginPath(); p.arc(cx, cy, r, 0, 7); p.fill(); }
         else cv.el.waits = true;
         /* a darker place under its words, and an end that melts where the picture cuts it */
         var u = p.createRadialGradient(0, 0, 0, 0, 0, 1); u.addColorStop(0, 'rgba(6,8,12,0.72)'); u.addColorStop(0.55, 'rgba(6,8,12,0.55)'); u.addColorStop(1, 'rgba(6,8,12,0)'); p.save(); p.globalCompositeOperation = 'source-atop'; p.translate(x, cy); p.scale(t.row * 2.7, t.row * 1.9); p.fillStyle = u; p.fillRect(-1, -1, 2, 2); p.restore();
-        p.save(); p.globalCompositeOperation = 'destination-out'; (over ? [[0, b.y, 0, b.y + 16], [0, foot, 0, foot - 16]] : []).concat(Campus.free() || cv.el.parentNode.clientWidth - cv.el.clientWidth > 8 ? [[b.x, 0, b.x + 24, 0]] : []).forEach(function (a) {
+        p.save(); p.globalCompositeOperation = 'destination-out'; (over ? [[0, b.y, 0, b.y + 16], [0, foot, 0, foot - 16]] : []).concat(edge ? [] : [[b.x, 0, b.x + 24, 0]]).forEach(function (a) {
           var v = p.createLinearGradient(a[0], a[1], a[2], a[3]); v.addColorStop(0, '#000'); v.addColorStop(1, 'rgba(0,0,0,0)'); p.fillStyle = v; p.fillRect(b.x, b.y, b.w, b.h + 2);
         }); p.restore();
       }, 'map');

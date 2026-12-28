@@ -114,7 +114,7 @@
         else if (n === 'j2') { x = p.to[0] + (p.out ? 9 : side); y = p.to[1] - (p.out ? 12 : 0); }
         else if (n === 'srp') { x = O[0] + side; y = low + 18; }
         else if (dot) { x = O[0] - side; y = low; al = 'right'; }
-        else { x = p.to[0]; y = p.to[1] + (p.out ? 14 : s * 1.1 + 9); al = 'center'; }
+        else { x = Math.min(p.to[0] + L.wide(ctx, t, K.SMALL) / 2 + 8, O[0] + side); y = p.to[1] + (p.out ? 14 : s * 1.1 + 9); al = 'right'; }      /* under its satellite, and beside the name of the planned place, not under it */
         L.pill(ctx, t, x, y, C[N[n][1]], { h: 19, 'in': A, align: al });
       });
       L.pill(ctx, 'המקום המתוכנן', O[0] + side, low, '#e8eef8', { h: 19, 'in': A, align: 'left' });

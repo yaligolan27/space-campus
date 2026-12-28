@@ -124,7 +124,8 @@
     /* where everything stands: the satellite, the eight strips and the bar of electricity */
     function box() {
       var w = cv.w, h = cv.h, side = cv.low || (h < 480 && w / h > 1.55), m = side ? 16 : 22, y = cv.low ? 8 : 0;
-      if (side) { var x = w * 0.47 + m; return { A: { x: 0, y: 0, w: w * 0.47, h: h }, B: { x: x, y: y + 34, w: w - x - 22, h: h - y - 34 - 72 }, side: true }; }
+      if (side) { var x = w * 0.47 + m, two = w - x - 22 < 236;      /* in a narrow place the two names over the strips stand one under the other */
+        y += two ? 46 : 34; return { A: { x: 0, y: 0, w: w * 0.47, h: h }, B: { x: x, y: y, w: w - x - 22, h: h - y - 72 }, side: true, two: two }; }
       var top = Math.round(h * 0.5); return { A: { x: 0, y: 0, w: w, h: top }, B: { x: m, y: top + 32, w: w - 2 * m, h: h - top - 32 - 66 }, side: false };
     }
     function step(B) { var g = B.w > 500 ? 5 : 3; return [(B.w + g) / MANY, (B.w + g) / MANY - g]; }
@@ -158,9 +159,8 @@
       }
       ctx.globalAlpha = 1;
       if (e) { K.ring(ctx, e[0], e[1], 8, col, 2.2); K.dot(ctx, e[0], e[1], 3.4, col); }
-      ctx.restore();
+      ctx.restore(); L.fade(ctx, A, A.w > 500 ? 60 : 0, A.w > 500 ? 16 : 0);
       if (e) L.pill(ctx, ok ? 'מרווח ' + K.fmt(m, 1) + (sm ? '' : ' דציבלים') : 'אין קשר', e[0], e[1] + (e[1] + 40 < A.y + A.h ? 25 : -25), col, { 'in': A, font: K.LABEL, h: 25 });
-      L.fade(ctx, A, A.w > 500 ? 60 : 0, A.w > 500 ? 16 : 0);
 
       /* the eight strips */
       var T = step(B), edge = X(B, b), far = N.un(over(p, 1) - N.SMALL), lit = ok ? edge : B.x, r = Math.min(8, T[1] * 0.14); S.onBox(ctx, B.x, B.y, B.w, B.h);
@@ -169,8 +169,8 @@
         if (im) { ctx.globalAlpha = 0.2; ctx.drawImage(im, sw * i + sw * (1 - cut) / 2, (im.height - sh) / 2, sw * cut, sh, x0, B.y, T[1], B.h); u = K.clamp((lit - x0) / T[1], 0, 1); if (u > 0) { ctx.globalAlpha = 1; ctx.beginPath(); ctx.rect(x0, B.y, T[1] * u, B.h); ctx.clip(); ctx.drawImage(im, sw * i + sw * (1 - cut) / 2, (im.height - sh) / 2, sw * cut, sh, x0, B.y, T[1], B.h); } }
         ctx.restore();
       }
-      var down = ok ? share : 0; K.text(ctx, 'הצילומים של הקפה אחת', B.x + B.w, B.y - 15, C.muted, K.SMALL, 'right', true);
-      K.text(ctx, !ok ? 'לא יורד כלום' : m < N.SMALL ? 'יורדים בקושי' : down < 0.95 ? 'יורד חצי צילום' : down >= MANY ? 'יורדים כולם' : (Math.abs(down - 1) < 0.06 ? 'יורד ' : 'יורדים ') + K.fmt(down, Math.abs(down - Math.round(down)) < 0.06 ? 0 : 1) + ' מתוך 8', B.x, B.y - 15, col, K.LABEL, 'left', true);
+      var down = ok ? share : 0; K.text(ctx, 'הצילומים של הקפה אחת', B.x + B.w, B.y - (G.two ? 32 : 15), C.muted, K.SMALL, 'right', true);
+      K.text(ctx, !ok ? 'לא יורד כלום' : m < N.SMALL ? 'יורדים בקושי' : down < 0.95 ? 'יורד חצי צילום' : down >= MANY ? 'יורדים כולם' : (Math.abs(down - 1) < 0.06 ? 'יורד ' : 'יורדים ') + K.fmt(down, Math.abs(down - Math.round(down)) < 0.06 ? 0 : 1) + ' מתוך 8', G.two ? B.x + B.w : B.x, B.y - 15, col, K.LABEL, G.two ? 'right' : 'left', true);
       var fx = X(B, Math.min(far, ONE * MANY)), from = far < ONE * MANY && fx > lit && B.x + B.w - fx > fx - lit ? fx : lit, to = far < ONE * MANY && fx > lit && from === lit ? fx : B.x + B.w; if (to - from > L.wide(ctx, 'נשארים בחלל', K.SMALL) + 26) L.pill(ctx, 'נשארים בחלל', (from + to) / 2 + (ok ? 3 : 0), B.y + 15, '#dfe6f2', { h: 20 });
       if (far < ONE * MANY) {      /* its words stand at the side that has room for them, never on the line of the rate */
         var need = L.wide(ctx, 'גבול ההספק', K.SMALL) + 24, room = (edge > fx ? edge - 6 : B.x + B.w + 14) - fx >= need ? 1 : fx - (edge < fx ? edge + 6 : B.x) >= need ? -1 : 0; K.line(ctx, fx, B.y - 4, fx, B.y + B.h + 4, C.d, 2.5, [5, 4]);

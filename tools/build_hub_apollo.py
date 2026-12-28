@@ -1544,7 +1544,7 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
      (a plate, a point that is dragged) stays on it. */
   function marked(c) {
     var v = c.canvas, f = v.marks; if (f) return f;
-    f = v.marks = { words: [], lines: [], grounds: [], rims: [] }; Promise.resolve().then(function () { v.marks = null; if (f.lines.length) f.words.forEach(function (o) { if (f.lines.some(function (q) { return meets(q, o); })) again(c, f, o); }); if (free()) corners(c, f.grounds, f.rims); }); return f;
+    f = v.marks = { words: [], lines: [], grounds: [], rims: [] }; Promise.resolve().then(function () { v.marks = null; if (f.lines.length) f.words.forEach(function (o) { if (f.lines.some(function (q) { return meets(q, o); })) again(c, f, o); }); corners(c, f.grounds, f.rims); }); return f;
   }
   function word(c, T, m, what, fill, paper) {
     if (!c.canvas.isConnected || c.globalAlpha < 0.35 || !(m.width > 1)) return;
@@ -1567,27 +1567,29 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
     if (k >= 0.45 && f.rims.length) f.rims = f.rims.filter(function (o) { return !within(o.b, b); });
     if (f.grounds.length < 400) return f.grounds[f.grounds.push({ x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1, P: m && m.P, A: m && m.A, k: k, is: !picture && typeof c.fillStyle === 'string' && c.fillStyle, im: picture, of: whole, round: b.round, by: c.frame && c.frame.by, how: c.globalCompositeOperation }) - 1];
   }
-  /* A figure that stands free on a page that is read (html.free, said by maslul/lesson.js) has the corners of the photographs of that page: every photograph, map
-     and dark scene that a drawing lays is cut to them, when the frame is done, and a frame around it goes round them with it. A corner is cut only where
-     the picture ends: not where the ground goes on under the sky, and not on a small picture that lies on a larger one. A view that is drawn piece by piece is
-     not known by itself: the drawing says where it stands (Campus.scene, which answers whether its corners are cut). On a card of the glossary a photograph
-     and a map end the same way; the gas in a nozzle, and a picture that the drawing itself has rounded (asked at n, close to its corner), stay as they are. */
-  var CORNER = 14, SCENE = { ground: 'map' }, free = gl ? function () { return true; } : window.Campus.free || function () { return false; };      /* an engine that a browser kept from before */
+  /* A picture in a drawing has the corners of the photographs of the page: every photograph, map and dark scene that a drawing lays is cut to them, when the
+     frame is done, and a frame around it goes round them with it. A corner is cut only where the picture ends inside the screen: at a side of the screen, where
+     a drawing on a phone goes from side to side, it stays square (Campus.atSides). It is not cut where a ground goes on beside it, also one that is seen through:
+     the land under a sky, a larger picture that it lies on, the strip of a chart behind its dark bands. A view that is drawn piece by piece is not known by
+     itself: the drawing says where it stands (Campus.scene, which answers whether its corners are cut). On a card of the glossary a photograph and a map end the
+     same way; the gas in a nozzle, and a picture that the drawing itself has rounded (asked at n, close to its corner), stay as they are. */
+  var CORNER = 14, SCENE = { ground: 'map' }, atSides = window.Campus.atSides || function () { return [false, false]; };      /* an engine that a browser kept from before */
   window.Campus.scene = function (c, x, y, w, h) {
-    if (!free() || !c.canvas.isConnected) return false; var b = bounds(c, x, y, x + w, y + h); if (c.frame) b = cut(b, c.frame);
+    if (!c.canvas.isConnected) return false; var b = bounds(c, x, y, x + w, y + h); if (c.frame) b = cut(b, c.frame);
     marked(c).grounds.push({ x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1, k: 1, im: SCENE, of: b, by: c.frame && c.frame.by }); return true;
   };
   function ends(c, all, g) {      /* the picture g as it is seen, how round it is (r), and which of its corners are its own (at) */
     var v = c.canvas, s = v.width / v.clientWidth, x0 = Math.max(0, g.x0), y0 = Math.max(0, g.y0), x1 = Math.min(v.width, g.x1), y1 = Math.min(v.height, g.y1), w = (x1 - x0) / s, h = (y1 - y0) / s, e = 3 * s, n = gl ? 1.2 * s : e;
     if (g.round || gl && g.P && !g.im || !(g.im ? g.k > 0.2 && w > 40 && h > (w > 0.6 * v.clientWidth ? 30 : 40) && g.im.width !== 1 && (picture(g.im) === 'map' || picture(g.im) && full(x0, y0) && full(x1, y0) && full(x1, y1) && full(x0, y1)) : g.k > 0.6 && w > 0.6 * v.clientWidth && h > 56 && deep(g.is) || w > 90 && h > 90 && black(g))) return null;
+    var side = atSides(v, x0 / s, x1 / s);
     function full(x, y) { var o = g.of; return Math.hypot(x - (o.x0 + o.x1) / 2, y - (o.y0 + o.y1) / 2) < 0.48 * (o.x1 - o.x0); }      /* a globe so large that it fills its place is a picture of the ground */
-    function on(x, y) { return all.some(function (o) { return o !== g && o.k > 0.6 && !o.round && !(o.im && !picture(o.im)) && x > o.x0 && x < o.x1 && y > o.y0 && y < o.y1 && (!o.P || holds(o, x, y)); }); }
+    function on(x, y) { return all.some(function (o) { return o !== g && o.k > 0.2 && !o.round && !(o.im && !picture(o.im)) && x > o.x0 && x < o.x1 && y > o.y0 && y < o.y1 && (!o.P || holds(o, x, y)); }); }
     return { r: Math.min(CORNER, 0.16 * Math.min(w, h)) * s, at: [[x0, y0, 1, 1], [x1, y0, -1, 1], [x1, y1, -1, -1], [x0, y1, 1, -1]].map(function (q) {
       var x = q[0], y = q[1], X = x - q[2] * e, Y = y - q[3] * e, i = x + q[2] * e, j = y + q[3] * e;
-      return (g.P && !holds(g, i, j) || g.by && !g.by.every(function (o) { return holds(o, x + q[2] * n, y + q[3] * n); }) || X > 0 && X < v.width && on(X, j) || Y > 0 && Y < v.height && on(i, Y)) ? null : q;
+      return (side[q[2] > 0 ? 0 : 1] || g.P && !holds(g, i, j) || g.by && !g.by.every(function (o) { return holds(o, x + q[2] * n, y + q[3] * n); }) || X > 0 && X < v.width && on(X, j) || Y > 0 && Y < v.height && on(i, Y)) ? null : q;
     }) };
   }
-  function black(g) {      /* a dark field on the light page: space outside a wall, a dark room, what a camera sees. Only a plain rectangle, so not the gas in a nozzle */
+  function black(g) {      /* a field that is dark on the light page as well: space outside a wall, a dark room, what a camera sees. Only a plain rectangle, so not the gas in a nozzle */
     var s = g.now, t; if (!s || g.P || !(g.a > 0.7) || g.how !== 'source-over') return false;
     if (typeof s !== 'string') return s.lit < 0.09; t = tone(s); return !!t && t[3] > 0.97 && lum(t[0], t[1], t[2]) < 0.09;
   }
@@ -1602,16 +1604,21 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
     c.globalCompositeOperation = 'source-over'; if (rims.length) clip.call(c, at);      /* the cut took the frames there too */
     rims.forEach(function (o) { place.call(c, o.T); c.globalAlpha = o.alpha; c.strokeStyle = o.s; c.lineWidth = o.w; c.setLineDash(o.dash); stroke.call(c, o.p); }); restore.call(c);
   }
-  function framed(c, x, y, w, h) {      /* the way of a frame around a photograph or a dark field, or around two that share it */
-    var f = c.canvas.marks, r = [0, 0, 0, 0], own = false, b, e, k, p; if (!f || !free()) return null;
+  function framed(c, x, y, w, h, o) {      /* the way of a frame around a photograph or a dark field, or around two that share it. o: how round its own corners are */
+    var f = c.canvas.marks, r = [o || 0, o || 0, o || 0, o || 0], own = false, hit = false, b, e, k, p; if (!f) return null;
     b = bounds(c, x, y, x + w, y + h); e = 5 * c.canvas.width / c.canvas.clientWidth; k = 1 / Math.abs(turn(c).a || 1);
     f.grounds.forEach(function (g) {
-      var E; [['x0', 'y0', 1], ['x1', 'y0', -1], ['x1', 'y1', -1], ['x0', 'y1', 1]].forEach(function (q, i) { if (Math.abs(g[q[0]] - b[q[0]]) < e && Math.abs(g[q[1]] - b[q[1]]) < e && (E = E || ends(c, f.grounds, g)) && E.at[i]) { r[i] = Math.max(0, E.r + (g[q[0]] - b[q[0]]) * q[2]) * k; own = own || !!g.im || black(g); } });
+      var E; [['x0', 'y0', 1], ['x1', 'y0', -1], ['x1', 'y1', -1], ['x0', 'y1', 1]].forEach(function (q, i) { if (Math.abs(g[q[0]] - b[q[0]]) < e && Math.abs(g[q[1]] - b[q[1]]) < e && (E = E || ends(c, f.grounds, g)) && E.at[i]) { r[i] = Math.max(0, E.r + (g[q[0]] - b[q[0]]) * q[2]) * k; hit = true; own = own || !!g.im || black(g); } });
     });
-    if (!Math.max.apply(null, r)) return null;
+    if (!hit) return null;
     p = new Path2D();
     p.moveTo(x + r[0], y); p.lineTo(x + w - r[1], y); p.arcTo(x + w, y, x + w, y + r[1], r[1]); p.lineTo(x + w, y + h - r[2]); p.arcTo(x + w, y + h, x + w - r[2], y + h, r[2]); p.lineTo(x + r[3], y + h); p.arcTo(x, y + h, x, y + h - r[3], r[3]); p.lineTo(x, y + r[0]); p.arcTo(x, y, x + r[0], y, r[0]); p.closePath(); p.b = b; p.own = own;      /* own: what is in it is seen to end without a line, also on the light page */
     return p;
+  }
+  function hoop(c) {      /* a path that goes once round its box, with small round corners or without, is a frame as well: its box */
+    var P = made.P, a = 0, i, b; if (made.round || made.n !== 1 || made.X !== made.X0 || made.Y !== made.Y0 || !c.canvas.marks || !c.canvas.marks.grounds.length) return null;
+    for (i = 0; i < P.length; i += 4) a += P[i] * P[i + 3] - P[i + 2] * P[i + 1];
+    b = bounds(c, made.x0, made.y0, made.x1, made.y1); a = Math.abs(a) / 2 / (b.x1 - b.x0) / (b.y1 - b.y0); return a > 0.95 && a < 1.01 ? framed(c, made.x0, made.y0, made.x1 - made.x0, made.y1 - made.y0, made.r) : null;
   }
   function rim(c, p) { c.canvas.marks.rims.push({ p: p, b: p.b, T: turn(c), s: c.strokeStyle, w: c.lineWidth, alpha: c.globalAlpha, dash: c.getLineDash() }); stroke.call(c, p); }
   function deep(s) { var t = s ? tone(s) : [0, 0, 0]; return t && lum(t[0], t[1], t[2]) < 0.15; }      /* a scene: dark, or in more than one colour */
@@ -1677,14 +1684,14 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
   function soft(x, y, w, h, r) {      /* a box with one radius, or with four: each corner goes through the middle of its arc */
     var c = this, q = [].concat(r === undefined ? 0 : r), most = Math.min(Math.abs(w), Math.abs(h)) / 2, first = true; made.box = true; grow(x, y); grow(x + w, y + h);
     [[x, y + h, 1, -1, 3], [x, y, 1, 1, 0], [x + w, y, -1, 1, 1], [x + w, y + h, -1, -1, 2], [x, y + h, 1, -1, 3]].forEach(function (o, i) {
-      var n = q[o[4] % q.length], e = Math.min(most, +(n && n.x !== undefined ? n.x : n) || 0), up = o[2] === o[3], in_ = [o[0], o[1] + o[3] * e], out = [o[0] + o[2] * e, o[1]], m = [o[0] + o[2] * e * 0.293, o[1] + o[3] * e * 0.293];
+      var n = q[o[4] % q.length], e = made.r = Math.min(most, +(n && n.x !== undefined ? n.x : n) || 0), up = o[2] === o[3], in_ = [o[0], o[1] + o[3] * e], out = [o[0] + o[2] * e, o[1]], m = [o[0] + o[2] * e * 0.293, o[1] + o[3] * e * 0.293];
       (i === 0 ? [in_] : i === 4 ? [out, m, in_] : up ? [in_, m, out] : [out, m, in_]).forEach(function (p) { step(c, p[0], p[1], first); first = false; });
     });
   }
   /* the same path as straight pieces in the pixels of the canvas (line), P: x, y, X, Y of each */
   function step(c, x, y, lift) {
     var T = turn(c), X = T.a * x + T.c * y + T.e, Y = T.b * x + T.d * y + T.f;
-    if (lift || made.X === undefined) { made.X0 = X; made.Y0 = Y; } else made.P.push(made.X, made.Y, X, Y);
+    if (lift || made.X === undefined) { made.X0 = X; made.Y0 = Y; made.n = (made.n || 0) + 1; } else made.P.push(made.X, made.Y, X, Y);
     made.X = X; made.Y = Y;
   }
   function curve(c, a, b, u, v, x, y) {      /* from the last point, with its two handles */
@@ -1707,8 +1714,8 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
     moveTo: function (x, y) { grow(x, y); made.x = made.x2 = x; made.y = made.y2 = y; step(this, x, y, true); },
     lineTo: function (x, y) { grow(x, y); made.area += made.x * y - x * made.y; made.x = x; made.y = y; step(this, x, y); }, rect: plain, roundRect: soft,
     closePath: function () { if (made.X !== undefined) { made.P.push(made.X, made.Y, made.X0, made.Y0); made.X = made.X0; made.Y = made.Y0; } },
-    arcTo: function (a, b, x, y) { made.box = true; grow(a, b); grow(x, y); step(this, a, b); step(this, x, y); },
-    quadraticCurveTo: function (a, b, x, y) { made.box = true; grow(a, b); grow(x, y); curve(this, a, b, a, b, x, y); },      /* close enough to the true one */
+    arcTo: function (a, b, x, y, r) { made.box = true; made.r = r; grow(a, b); grow(x, y); step(this, a, b); step(this, x, y); },
+    quadraticCurveTo: function (a, b, x, y) { made.box = true; made.r = Math.abs(x - a) + Math.abs(y - b); grow(a, b); grow(x, y); curve(this, a, b, a, b, x, y); },      /* close enough to the true one */
     bezierCurveTo: function (a, b, c, d, x, y) { grow(a, b); grow(c, d); grow(x, y); curve(this, a, b, c, d, x, y); },
     arc: function (x, y, r, from, to, back) { made.round = true; grow(x - r, y - r); grow(x + r, y + r); round(this, x, y, r, r, 0, from, to, back); },
     ellipse: function (x, y, a, b, way, from, to, back) { var r = Math.max(a, b); made.round = true; grow(x - r, y - r); grow(x + r, y + r); round(this, x, y, a, b, way, from, to, back); },
@@ -1862,8 +1869,8 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
   ['stroke', 'strokeRect', 'fill', 'fillRect'].forEach(function (k) {
     var draw = pen[k], style = k.slice(0, 4) === 'fill' ? 'fillStyle' : 'strokeStyle', full = style === 'fillStyle';
     pen[k] = function (x, y, w, h) {
-      var p = k === 'strokeRect' ? framed(this, x, y, w, h) : null, g = this.canvas.isConnected && !(x instanceof Path2D) && mark(this, full, arguments);
-      if (!light(this)) return p ? rim(this, p) : draw.apply(this, arguments);
+      var p = k === 'strokeRect' ? framed(this, x, y, w, h) : k === 'stroke' && !x ? hoop(this) : null, g = this.canvas.isConnected && !(x instanceof Path2D) && mark(this, full, arguments);
+      if (!light(this)) { if (g && arguments.length > 3) { g.now = plate(this[style], Math.abs(h) > 40 ? 'high' : 'box'); g.a = this.globalAlpha; } return p ? rim(this, p) : draw.apply(this, arguments); }      /* by night too it is known what stays dark on the light page: black() */
       var was = this[style], rect = arguments.length > 3, x0 = made.x0, y0 = made.y0, x1 = made.x1, y1 = made.y1, now, is = '', c;
       if (rect) { x0 = Math.min(x, x + w); x1 = Math.max(x, x + w); y0 = Math.min(y, y + h); y1 = Math.max(y, y + h); }
       if (full) is = rect ? y1 - y0 > 40 ? 'high' : 'box' : made.box && !made.round ? 'box' : '';
@@ -1900,14 +1907,12 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
     window.Campus.photos('../../assets/entry/globe/');      /* the Earth of the figures is a photograph here */
     window.addEventListener('message', function (e) {
       var d = e.data || {}; if (e.source !== window.parent || d.campusStage !== 1) return;
-      if ('full' in d) st.place('full', !!d.full);
-      if ('free' in d) st.place('free', !!d.free);
+      ['full', 'cap', 'free'].forEach(function (n) { if (n in d) st.place(n, !!d[n]); });
       if ('day' in d) st.day(!!d.day);      /* before a drawing is built: it takes the colours of the page */
       if ('ready' in d) st.ready(d.ready);
       if ('show' in d) st.show(d.show, d.state, d.ms, d.fresh, d.ask, d.led, d.from);
       if ('rest' in d) st.rest(d.rest);
       if ('take' in d) st.take(d.take === 'open');
-      if ('cap' in d) st.place('cap', !!d.cap);
     });
     /* the frame stands inside the text that rolls (maslul/lesson.js), so a wheel or a finger over the simulation rolls the lesson
        by itself. The keys that go from passage to passage are handed over, also when the hand is on the simulation */

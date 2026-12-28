@@ -47,7 +47,7 @@
     /* Where everything stands: in a wide place the photograph stands beside the rulers, with its words under it; else above them, with its words on it. */
     function place() {
       var w = cv.w, h = cv.h, side = w / h >= 1.5, f = K.clamp(Math.round(Math.min(w / 31, h / 23)), 12, 16), t = { side: side, f: f }, P, x0, wr, y0, hr;
-      if (side) { var pw = Math.round(w * (w < 520 ? 0.41 : 0.45)); P = { x: w - pw - 2, y: 2, w: pw, h: Math.min(h - f * 4.2, pw * 1.12) }; x0 = 4; wr = P.x - 16 - x0; hr = h / 2; y0 = 0; }
+      if (side) { var pw = Math.round(w * (w < 520 ? 0.41 : 0.45)); P = { x: w - pw, y: 0, w: pw, h: Math.min(h - f * 4.2, pw * 1.12) }; x0 = 4; wr = P.x - 16 - x0; hr = h / 2; y0 = 0; }
       else { hr = K.clamp(h * 0.232, f * 2.55 + 2 * 17, 168); P = { x: 0, y: 0, w: w, h: Math.round(h - 2 * hr - f * 0.5) }; x0 = w > 700 ? 14 : 8; wr = w - 2 * x0; y0 = P.h + f * 0.5; }
       t.P = P; t.rows = [SPEED, FORCE].map(function (g, i) { return { g: g, x: x0, y: y0 + i * hr, w: wr, h: hr }; });
       /* the pictures on the rulers are as large as the row and the gaps between them allow */
@@ -80,11 +80,11 @@
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, j = JOBS[sel], t = place(), P = t.P, f = t.f, there; ctx.clearRect(0, 0, w, h); hot = P;
       if (!now || L.STILL) now = goal();
-      there = album.draw(ctx, P, j, t.side ? { round: true } : { round: document.documentElement.classList.contains('day'), side: cv.el.parentNode.clientWidth - cv.el.clientWidth > 8 ? 24 : 0, dark: f * 5.5 }) === j;      /* it melts into the night, but on light paper that would be a grey smear: there its corners are round */
+      there = album.draw(ctx, P, j, t.side ? { round: true } : { side: L.edge(cv) ? 0 : 24, dark: f * 5.5 }) === j;
       if (there && next !== sel) { next = sel; S.shot('job-' + JOBS[(sel + 1) % JOBS.length].pic, function () {}); }      /* the photograph of the next job comes ahead */
       var big = '700 ' + Math.round(f * 1.25) + F, small = '500 ' + (f - 0.5) + F, see = there ? j.see : '';
       if (t.side) { K.text(ctx, j.n, P.x + P.w, P.y + P.h + f * 1.15, C.text, L.wide(ctx, j.n, big) < P.w ? big : '700 ' + f + F, 'right', true); wrap(ctx, see, P.w, small).forEach(function (s, i) { K.text(ctx, s, P.x + P.w, P.y + P.h + f * (2.45 + 1.15 * i), C.muted, small, 'right', true); }); }
-      else { var x = P.w - (w > 700 ? 18 : 10), y = P.h - (Campus.free() ? f * 0.95 : f * 0.7 + 12); R.word(ctx, j.n, x, y - f * 1.35, C.text, big, true, 'right'); if (see) R.word(ctx, see, x, y, C.text, small, true, 'right'); }
+      else { var x = P.w - (w > 700 ? 18 : 10), y = P.h - (L.read() ? f * 0.95 : f * 0.7 + 12); R.word(ctx, j.n, x, y - f * 1.35, C.text, big, true, 'right'); if (see) R.word(ctx, see, x, y, C.text, small, true, 'right'); }
       t.rows.forEach(function (q, i) { ruler(ctx, t, q, i, j); });
       out.set('<b>' + j.n + ':</b> ' + j.say);
     });

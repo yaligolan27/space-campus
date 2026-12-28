@@ -24,9 +24,16 @@
       var wing = q.lit ? Math.atan2(-q.s[0], -q.s[2]) / D : 0;
       S.draw(ctx, { cam: cam, items: S.sat({ wing: wing, heat: function (i) { if (i === 'rad') return hue(id['fy-']); if (id[i] == null) return null; return hue(id[i]); } }), sun: q.lit ? q.s : [0.2, -0.4, -0.7], shine: 0.1, amb: q.lit ? 0.4 : 0.22, shadow: 0 });
       function hue(v) { return '#' + [0, 1, 2].map(function (j) { var a = [30, 38, 54][j], c = [255, 214, 104][j], u = Math.pow(v / 1361, 0.7), x = Math.round(a + (c - a) * u); return (x < 16 ? '0' : '') + x.toString(16); }).join(''); }
-      if (q.lit) { S.arrow(ctx, cam, S.scale(q.s, 2.5), S.scale(q.s, 1.25), C.you, 4); var z = cam.at(S.scale(q.s, 2.5)), z0 = cam.at(S.scale(q.s, 1.25)); if (z && Math.hypot(z[0] - z0[0], z[1] - z0[1]) > 34) L.pill(ctx, 'השמש', z[0], z[1] - 14, C.you, { 'in': A }); } else L.pill(ctx, 'בצל כדור הארץ', A.x + A.w / 2, A.y + 20, '#9db8e8', { 'in': A });
+      var nums = H.FACES.map(function (f, i) { var n = f[1], c = S.scale(n, n[2] ? 0.62 : 0.52); return S.dot(n, S.add(cam.eye, c, -1)) < 0.5 || W6[i] < 1 ? null : [cam.at(c), K.fmt(W6[i], 0)]; }).filter(Boolean);
+      if (q.lit) { S.arrow(ctx, cam, S.scale(q.s, 2.5), S.scale(q.s, 1.25), C.you, 4); var z = cam.at(S.scale(q.s, 2.5)), z0 = cam.at(S.scale(q.s, 1.25)); if (z && Math.hypot(z[0] - z0[0], z[1] - z0[1]) > 34) sunName(z[0], z[1] - 14); } else L.pill(ctx, 'בצל כדור הארץ', A.x + A.w / 2, A.y + 20, '#9db8e8', { 'in': A });
       S.arrow(ctx, cam, [0.7, 0, 0], [1.35, 0, 0], 'rgba(255,255,255,0.75)', 2.5); z = cam.at([1.45, 0, 0]); if (z) L.pill(ctx, 'הטיסה', z[0], z[1], C.text, { 'in': A, h: 19 });
-      H.FACES.forEach(function (f, i) { var n = f[1], c = S.scale(n, n[2] ? 0.62 : 0.52); if (S.dot(n, S.add(cam.eye, c, -1)) < 0.5 || W6[i] < 1) return; var P = cam.at(c); L.pill(ctx, K.fmt(W6[i], 0), P[0], P[1], '#fff', { font: K.LABEL, bg: 'rgba(6,11,20,0.66)' }); });
+      nums.forEach(function (e) { L.pill(ctx, e[1], e[0][0], e[0][1], '#fff', { font: K.LABEL, bg: 'rgba(6,11,20,0.66)' }); });
+      /* the name of the Sun stands at the far end of its arrow. When the Sun is almost behind us that end is close to the satellite, and there the name goes aside, off the numbers */
+      function sunName(x, y) {
+        var way = x < cam.at([0, 0, 0])[0] ? -1 : 1, half = L.wide(ctx, 'השמש', K.SMALL) / 2 + 8;
+        nums.slice().sort(function (a, b) { return way * (a[0][0] - b[0][0]); }).forEach(function (e) { var d = half + L.wide(ctx, e[1], K.LABEL) / 2 + 8; if (Math.abs(e[0][1] - y) < 22 && Math.abs(e[0][0] - x) < d) x = e[0][0] + way * d; });
+        L.pill(ctx, 'השמש', x, y, C.you, { 'in': A });
+      }
       /* where we are */
       var os = low ? 100 : sm ? Math.min(R.h, 150) : R.h * 0.42, ox = sm ? R.x + 4 : R.x + R.w / 2 - os / 2; H.orbit(ctx, { x: ox, y: low ? R.y + (R.h - os) / 2 : R.y + 4, w: os, h: os }, w, { b: b, k: low ? 0.1 : 0.14, wing: wing }, C);
       var x = sm ? R.x + os + 14 : R.x + 16, W = R.x + R.w - x - 14, y = low ? R.y + 40 : sm ? R.y + 12 : R.y + os + 26, st = low ? (R.h - 48) / 6 : sm ? (R.h - 18) / 6 : (R.h - os - 34) / 6;
@@ -136,7 +143,8 @@
       var x = R.x + 16, W = R.w - 32, y = R.y + (sm ? 10 : 24), st = cv.low ? Math.min(32, (R.h - 64) / on.length) : sm ? Math.min(19, (R.h - 40) / (on.length + 1)) : Math.min(34, (R.h * 0.62) / on.length);
       if (!sm) K.text(ctx, avg ? 'חשמל שנצרך בממוצע' : 'חשמל שנצרך עכשיו', x + W, y - 4, C.muted, K.SMALL, 'right', true); y += sm ? 0 : 22;
       on.forEach(function (d, i) { var Y = y + i * st, w = watts(d), bw = W * (sm ? 0.3 : 0.4) * w / 200; K.text(ctx, DEV[d][0], x + W, Y, C.text, K.SMALL, 'right', true); L.round(ctx, x + W * 0.52 - bw, Y - 5, bw, 10, 4, cols[d]); K.text(ctx, w + ' ואט', x + W * 0.52 - bw - 6, Y, C.muted, K.NUMS, 'right', true); });
-      var yb = R.y + R.h - (sm ? 24 : R.h * 0.2), wh = W * (tot - radio) / tot; L.inside(ctx, { x: x, y: yb, w: W, h: sm ? 16 : 22 }, function () { L.rect(ctx, x, yb, W, 22, '#ff8a4a'); if (radio) L.rect(ctx, x, yb, W - wh, 22, C.a); }, 6); K.text(ctx, 'חום בתוך הלוויין: ' + K.fmt(tot - radio, 0) + ' ואט', x + W - 8, yb - 12, '#ff9c66', K.LABEL, 'right', true); if (radio) K.text(ctx, sm ? 'רדיו: ' + K.fmt(radio, 0) : 'יוצא כרדיו: ' + K.fmt(radio, 0) + ' ואט', x, sm ? yb - 12 : yb + 40, C.a, K.LABEL, 'left', true);
+      var yb = R.y + R.h - (sm ? 24 : R.h * 0.2), wh = W * (tot - radio) / tot; L.inside(ctx, { x: x, y: yb, w: W, h: sm ? 16 : 22 }, function () { L.rect(ctx, x, yb, W, 22, '#ff8a4a'); if (radio) L.rect(ctx, x, yb, W - wh, 22, C.a); }, 6); var hot = ': ' + K.fmt(tot - radio, 0) + ' ואט', out = !radio ? '' : sm ? 'רדיו: ' + K.fmt(radio, 0) : 'יוצא כרדיו: ' + K.fmt(radio, 0) + ' ואט', name = sm && out && L.wide(ctx, 'חום בתוך הלוויין' + hot + out, K.LABEL) > W - 20 ? 'חום' : 'חום בתוך הלוויין';      /* the two stand in one line there: a short name where it has no room */
+      K.text(ctx, name + hot, x + W - 8, yb - 12, '#ff9c66', K.LABEL, 'right', true); if (out) K.text(ctx, out, x, sm ? yb - 12 : yb + 40, C.a, K.LABEL, 'left', true);
       if (!sm) K.text(ctx, 'סך הכול: ' + K.fmt(tot, 0) + ' ואט', x + W, yb + 40, C.muted, K.SMALL, 'right', true);
       say((avg ? 'בממוצע נכנסים ' : 'נכנסים ') + K.fmt(tot, 0) + ' ואט של חשמל, ומתוכם <b>' + K.fmt(tot - radio, 0) + ' ואט</b> נשארים כחום' + (radio ? ' ו-<b>' + K.fmt(radio, 0) + '</b> יוצאים כגלי רדיו.' : '. שום דבר אחר לא יוצא.'));
     });

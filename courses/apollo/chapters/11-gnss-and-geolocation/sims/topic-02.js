@@ -128,8 +128,8 @@
     var Pl = null;
     function lay() {
       var w = cv.w, h = cv.h, nar = w < 480;
-      Pl = H.plot({ x0: nar ? 44 : 64, x1: w - (nar ? 14 : 24), y0: 16, y1: h - (nar ? 46 : 40), xmin: 200, xmax: 40000, ymin: -35, ymax: cv.low ? 68 : 55, xlog: true });      /* in a low place there is room over the curves for the name of the geostationary orbit */
-      Pl.o = { x0: nar ? 44 : 64, x1: w - (nar ? 14 : 24), y0: 16, y1: h - (nar ? 46 : 40) }; Pl.nar = nar;
+      Pl = H.plot({ x0: nar ? 47 : 64, x1: w - (nar ? 14 : 24), y0: 16, y1: h - (nar ? 46 : 40), xmin: 200, xmax: 40000, ymin: -35, ymax: cv.low ? 68 : 55, xlog: true });      /* in a low place there is room over the curves for the name of the geostationary orbit */
+      Pl.o = { x0: nar ? 47 : 64, x1: w - (nar ? 14 : 24), y0: 16, y1: h - (nar ? 46 : 40) }; Pl.nar = nar;
       return Pl;
     }
     var hand = api.grab(cv, [{ color: C.you, r: 20, at: function () { var P = Pl || lay(), hh = alt.h; return [P.X(hh), P.Y(relGR(hh) + relSR(hh))]; },
