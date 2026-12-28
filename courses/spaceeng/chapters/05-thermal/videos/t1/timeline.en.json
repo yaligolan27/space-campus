@@ -116,17 +116,17 @@
   {
    "id": "b2",
    "t": 188.38,
-   "d": 22.395,
+   "d": 22.15,
    "off": 0,
-   "file": "b2-en-ef8478-076be2ca-7.wav",
+   "file": "b2-en-ef8478-0fe28875-7.wav",
    "cues": {
-    "thick": 191.65,
-    "thin": 195.56,
-    "mat": 200.75,
-    "none": 206.65
+    "thick": 191.69,
+    "thin": 195.87,
+    "mat": 201.55,
+    "none": 206.71
    },
-   "say": "What can we change? A short, thick leg lets a lot of heat through. A long, thin one lets through only a little. But what matters most is the material. If legs of the same size are made of glass fiber, almost nothing gets through: a few hundredths of a watt.",
-   "cap": "מה אפשר לשנות? רגל קצרה ועבה מעבירה הרבה חום. רגל ארוכה ודקה מעבירה רק מעט. אבל הכי חשוב החומר. אם בונים רגליים באותו גודל מסיבי זכוכית, כמעט שום דבר לא עובר: כמה מאיות של ואט."
+   "say": "What can we change? A short, thick leg lets a lot of heat through. A long, thin one lets through only a little. But what matters most is the material. If the same legs are made of glass fiber, almost nothing gets through: about a tenth of a watt.",
+   "cap": "מה אפשר לשנות? רגל קצרה ועבה מעבירה הרבה חום. רגל ארוכה ודקה מעבירה רק מעט. אבל הכי חשוב החומר. אם בונים רגליים באותו גודל מסיבי זכוכית, כמעט שום דבר לא עובר: בערך עשירית ואט."
   },
   {
    "id": "b3",
@@ -573,44 +573,44 @@
   ],
   [
    188.3,
-   191.025,
+   191.058,
    [
     "מה אפשר לשנות?"
    ]
   ],
   [
-   191.025,
-   195.102,
+   191.058,
+   195.385,
    [
     "רגל קצרה ועבה מעבירה הרבה חום."
    ]
   ],
   [
-   195.102,
-   199.073,
+   195.385,
+   199.722,
    [
     "רגל ארוכה ודקה מעבירה רק מעט."
    ]
   ],
   [
-   199.073,
-   201.561,
+   199.722,
+   202.249,
    [
     "אבל הכי חשוב החומר."
    ]
   ],
   [
-   201.561,
-   206.125,
+   202.249,
+   206.241,
    [
     "אם בונים רגליים באותו גודל מסיבי זכוכית,"
    ]
   ],
   [
-   206.125,
-   211.125,
+   206.241,
+   210.88,
    [
-    "כמעט שום דבר לא עובר: כמה מאיות של ואט."
+    "כמעט שום דבר לא עובר: בערך עשירית ואט."
    ]
   ],
   [

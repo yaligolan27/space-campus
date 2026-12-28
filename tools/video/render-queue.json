@@ -1,12 +1,10 @@
 {
   "lang": "en",
-  "note": "Chapter 6: two finished films say the corrected numbers (about 22 watts, more than 160 antennas); only the seconds around the new sentence",
+  "note": "Chapter 5: the finished film of topic 1 says the corrected number (about a tenth of a watt through legs of glass fiber); only the seconds around the new sentence",
   "videos": [
-    "hn06_t3",
-    "hn06_t5"
+    "hn05_t1"
   ],
   "parts": {
-    "hn06_t3": [240, 280],
-    "hn06_t5": [104, 128]
+    "hn05_t1": [184, 216]
   }
 }
