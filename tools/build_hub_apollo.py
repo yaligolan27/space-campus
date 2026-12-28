@@ -1483,8 +1483,23 @@ html.gl-light,html.gl-light .theme-dark,html.gl-light figure.sim{
   --accent:#1F4BD0;--ok:#0F9153;--bad:#BD2E45;
 }
 """
+# The first script of the page of a simulation, before the engine and the drawings. A drawing lives in a frame, and the site's log of faults
+# (admin/report-errors.js) is kept by the page around it: what goes wrong here is handed over, with the name of the drawing. Nobody sees the console of a learner.
+FAULT_JS = """window.campusFault = function (e, id, n) {
+  var log, top = window.parent !== window; try { log = top && window.parent.CampusErrors; } catch (x) { return; }
+  if (log) log.report('sim ' + (id || location.hash.slice(1) || '?') + ': ' + (e && e.message || e), { source: 'sim', stack: e && e.stack });
+  else if (top && !(n > 3)) setTimeout(window.campusFault, 4000, e, id, (n || 0) + 1);      /* the log comes a little after the page */
+};
+window.addEventListener('error', function (e) {
+  if (e.message && (window.Campus || e.error instanceof SyntaxError)) window.campusFault(e.error || e.message, window.campusNow && window.campusNow());      /* without the engine: a file that did not come, and the page is asked for anew */
+});
+"""
+
 EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells the campus page how tall it is, or is the stage of a lesson. */
 (function () {
+  /* The drawings are the largest file of this page, and the first that a weak line loses. Without it there is nothing to show: "ready" is not
+     said, and the campus asks for the page anew (bring() in maslul/app.js) */
+  if (!window.Campus || window.Campus.any && !window.Campus.any()) return;
   var id = decodeURIComponent(location.hash.slice(1)), fig = document.getElementById('fig');
   var gl = /[?&]gl=(light|dark)(&|$)/.exec(location.search);       /* a drawing inside a card of the glossary, in the theme of the screen */
   if (gl) document.documentElement.className = 'gl gl-' + gl[1] + (/[?&]day(&|$)/.test(location.search) ? ' day' : '');
@@ -1905,6 +1920,7 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
     document.documentElement.classList.add('fill', 'stage');
     var st = window.Campus.stage(box, function (m) { m.campusStage = 1; post(m); }, JSON.parse(document.getElementById('caps').textContent), JSON.parse(document.getElementById('rooms').textContent), JSON.parse(document.getElementById('asks').textContent));
     window.Campus.photos('../../assets/entry/globe/');      /* the Earth of the figures is a photograph here */
+    window.campusNow = function () { return st.now; };      /* the drawing that a fault belongs to (FAULT_JS) */
     window.addEventListener('message', function (e) {
       var d = e.data || {}; if (e.source !== window.parent || d.campusStage !== 1) return;
       ['full', 'cap', 'free'].forEach(function (n) { if (n in d) st.place(n, !!d[n]); });
@@ -1986,7 +2002,7 @@ def build_sims(out, course, sims_by_slug, asks_by_slug):
         (d / f"{slug}.html").write_text(
             '<!doctype html>\n<html lang="he" dir="rtl" class="theme-dark">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="robots" content="noindex">\n'
-            f'<title>סימולציה · {esc(course["name"])}</title>\n<link rel="stylesheet" href="fonts.css">\n'
+            f'<title>סימולציה · {esc(course["name"])}</title>\n<script>\n{FAULT_JS}</script>\n<link rel="stylesheet" href="fonts.css">\n'
             '<link rel="stylesheet" href="engine.css">\n</head>\n<body>\n<figure class="sim" id="fig"></figure>\n<div id="tip" class="tip" role="tooltip"></div>\n'
             f'<script type="application/json" id="caps">{caps}</script>\n<script type="application/json" id="rooms">{rooms}</script>\n'
             f'<script type="application/json" id="asks">{asks}</script>\n'

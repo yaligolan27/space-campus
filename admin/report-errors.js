@@ -11,11 +11,13 @@ window.CampusErrors = window.CampusErrors || (function () {
   var client = null, version = null, sent = 0, seen = {}, listening = false;
   var MAX_PER_PAGE = 20;      // דף אחד לא שולח יותר מזה, כדי שלולאת שגיאות לא תציף את היומן
 
-  // הדף שבו קרתה התקלה. את מה שאחרי # שומרים רק כשהוא שם של מסך (למשל #course),
-  // ולא כשיש בו מזהה של אדם או אסימון כניסה שחזר מ-Google.
+  // הדף שבו קרתה התקלה. את מה שאחרי # שומרים רק כשהוא שם של מסך (למשל #course, או #/lesson/hn04/L2 במסכים
+  // של היום), ולא כשיש בו מזהה של אדם או אסימון כניסה שחזר מ-Google. כתובת במסכי הניהול יכולה לשאת מזהה כזה,
+  // ולכן שם נשאר רק שם המסך.
   function where() {
-    var hash = location.hash || '';
-    if (!/^#[a-z][a-z0-9_-]{0,30}$/i.test(hash)) hash = hash.indexOf('#t/') === 0 ? '#t' : '';
+    var hash = location.hash || '', staff = /^#\/(manage|sys\/staff|sys\/admin)(?=\/|$)/.exec(hash);
+    if (staff) hash = staff[0];
+    else if (!/^#(\/|(\/[a-z0-9-]{1,20}){1,5}|[a-z][a-z0-9_-]{0,30})$/i.test(hash)) hash = hash.indexOf('#t/') === 0 ? '#t' : '';
     return location.pathname + hash;
   }
 
