@@ -649,13 +649,13 @@
     T(ctx, n >= 15 ? 'וגם המשימה נגמרת' : 'נשארו ' + K.fmt(50 * Math.round(left / 50), 0) + ' מטר בשנייה', w / 2, h - 26, C.you); T(ctx, 'כל שנה עולה 50 מטר בשנייה', w / 2, h - 9, C.text);
   }));
 
-  /* ---- the ground track, on the flat map and on the globe (the switch of shared/20-view3d.js) ---- */
-  function map(ctx, w, h, C, V) { var m = Math.min(w - 8, (h - 26) * 2); return V.is3d ? V.map(K, ctx, 0, 0, w, h - 20, C, { plain: true }) : V.map(K, ctx, (w - m) / 2, (h - 18 - m / 2) / 2, m, m / 2, C, { plain: true }); }
-  Campus.gloss('g-track', pic(0.52, function (ctx, w, h, t, C, api, V) {            // the point on the ground under the satellite draws a line
+  /* ---- the ground track, on the flat map and on the globe: the switch of shared/20-view3d.js stands over them ---- */
+  function map(ctx, w, h, C, V) { var m = Math.min(w - 8, (h - 56) * 2); return V.is3d ? V.map(K, ctx, 0, 32, w, h - 52, C, { plain: true }) : V.map(K, ctx, (w - m) / 2, 36, m, m / 2, C, { plain: true }); }
+  Campus.gloss('g-track', pic(0.72, function (ctx, w, h, t, C, api, V) {            // the point on the ground under the satellite draws a line
     var o = { a: K.RE + 420, inc: 51.6, node: -150 }, T1 = K.period(o.a), now = (0.8 * T1 + t * 260) % (3 * T1), M = map(ctx, w, h, C, V), pts = K.track(o, 0, now, Math.max(2, Math.ceil(now / 60))), q = pts[pts.length - 1];
     M.track(pts, C.b, 2.2); M.dot(q[0], q[1], 5, C.you); T(ctx, 'הקו שמתחת ללוויין, על פני הקרקע', w / 2, h - 8, C.text);
   }, function (api, cv) { return window.ApolloView.add(api, cv, { lat0: 25, lon0: 20 }); }));
-  Campus.gloss('g-shift', pic(0.52, function (ctx, w, h, t, C, api, V) {            // in one round of the space station the Earth turns 23 degrees, so the next track lies that far to the west
+  Campus.gloss('g-shift', pic(0.72, function (ctx, w, h, t, C, api, V) {            // in one round of the space station the Earth turns 23 degrees, so the next track lies that far to the west
     var o = { a: K.RE + 420, inc: 51.6, node: 60 }, T1 = K.period(o.a), d = K.ROT * T1, n = Math.floor((t + 2.6) / 1.3) % 4, k, p, q, M = map(ctx, w, h, C, V);
     for (k = 0; k < 3 && k <= n; k++) M.track(K.track(o, k * T1, (k + 1) * T1, 90), k === Math.min(n, 2) ? C.b : C.b + '66', 2);
     for (k = 0; k < 3 && k <= n; k++) M.dot(0, 60 - d * k, 3, C.text); p = M.xy(-15, 60); q = M.xy(-15, 60 - d * Math.min(n, 2)); if (n && p.vis && q.vis) K.arrow(ctx, p.x + 3, p.y, q.x - 3, q.y, C.text, 2.5); T(ctx, 'בכל הקפה העקבה זזה \u206623°\u2069 מערבה', w / 2, h - 8, C.text);

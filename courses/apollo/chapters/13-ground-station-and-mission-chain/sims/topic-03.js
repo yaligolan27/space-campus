@@ -63,7 +63,7 @@
       /* the dish, side view, pointing at the elevation */
       H.dish(ctx, L.dx, L.dy + 30, q.el, 1, C, L.nar ? 0.9 : 1.1, C.text);
       K.text(ctx, 'הגבהה ' + fmt(q.el, 0) + '°', L.tx, L.ty, C.c, K.LABEL, L.nar ? 'right' : 'center', true);
-      K.text(ctx, 'אזימוט ' + fmt(q.az, 0) + '°', L.tx, L.ty + 20, C.you, K.LABEL, L.nar ? 'right' : 'center', true);
+      K.text(ctx, 'אזימוט ' + fmt(q.az, 0) + '°', L.nar ? 6 : L.tx, L.nar ? L.ty : L.ty + 20, C.you, K.LABEL, L.nar ? 'left' : 'center', true);
       /* charts: elevation and azimuth rate against time */
       var halfH = (L.ch - 34) / 2, lim = Math.max(1, P.tMax / 60);
       var A1 = H.chart(ctx, L.cx, L.cy, L.cw, halfH, C, { x0: -7, x1: 7, y0: 0, y1: 90, xt: [-6, -3, 0, 3, 6], yt: [0, 45, 90], fx: function () { return ''; }, fy: function (v) { return v + '°'; } });

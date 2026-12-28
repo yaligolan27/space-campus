@@ -13,6 +13,7 @@
      M.band(lat1, lat2, fill); M.parallel(lat, color, w, dash); M.meridian(lon, color, w, dash); M.cell(la1, lo1, la2, lo2, fill) then M.flush()
      M.sat(lat, lon, altKm, draw)   // 3D: lifts the satellite above the ground with a thin line down to its ground point
      V.view({ lat0, lon0 })          // the globe view with the learner's turn added (for figures that already draw a globe)
+   The switch finds its own place by the box of the map: nothing is written in the top left corner of a map.
    In 3D, M.X and M.Y do not exist: every point goes through M.xy. */
 (function () {
   'use strict';
@@ -131,6 +132,34 @@
     });
     paint();
 
+    /* Where the switch stands: over the flat map or beside it, where the drawing leaves room for it, and else wholly on the map, as far from its top as from its side. Never half on it.
+       The globe keeps the place that the map gave, so the switch stays under the hand that pressed it. spot: the box of the map; on: the part of it that the switch covers;
+       over: the empty rows that the place has above the sheet (beside a text that is read, where stand() in engine/campus.js brings a drawing down to its controls) */
+    var GAP = 6, spot = null, on = null, over = 0, sheet = '';
+    function stands() {
+      var c = cv.el, q = c.offsetWidth / cv.w, W = bar.offsetWidth, H = bar.offsetHeight, l = 8, t = GAP, x, y, free;
+      if (!q || !W) return;
+      on = null;
+      if (spot) {
+        x = c.offsetLeft + spot[0] * q; y = spot[1] * q; free = y + over - H;
+        if (free >= 4) t = Math.min(t, y - H - Math.min(8, free - 1));
+        else if (x >= W + 8) l = Math.min(l, x - W - 4);
+        else { l = x + GAP; t = y + GAP; on = [spot[0] + GAP / q, spot[1] + GAP / q, W / q, H / q]; }
+      }
+      bar.style.left = Math.round(l) + 'px'; bar.style.top = Math.round(c.offsetTop + t) + 'px';
+    }
+    function again() { var was = String(on); stands(); if (String(on) !== was) api.redraw(); }      /* a number that it covered can be seen now, or the other way */
+    bar._over = function (n) { if (n !== over) { over = n; again(); } };
+    if (window.ResizeObserver) new ResizeObserver(again).observe(stage);
+    /* the map is about to be drawn in this box. A globe is asked only on a sheet of a new size, where no map was drawn yet */
+    function takes(x, y, w, h) {
+      var now = [cv.w, cv.el.style.width, cv.el.style.height].join(), was = spot;
+      if (now === sheet && (s.is3d || was && was[0] === x && was[1] === y && was[2] === w && was[3] === h)) return;
+      sheet = now; spot = [x, y, w, h]; stands();
+    }
+    /* for the map of a chapter: a number of a latitude, written from (x, y) to the right, would come under the switch */
+    function under(x, y) { return !!on && x < on[0] + on[2] && x + 24 > on[0] && y - 8 < on[1] + on[3] && y + 8 > on[1]; }
+
     var V = {
       get is3d() { return s.is3d; },
       set: set3d,
@@ -142,12 +171,14 @@
       },
       /* The world map in the box (x, y, w, h): flat in 2D, a globe filling the box in 3D. center: optional { lat0, lon0 } for this frame. */
       map: function (K, ctx, x, y, w, h, C, o, center) {
-        if (!s.is3d) return flat(K.map(ctx, x, y, w, h, C, o), ctx);
+        takes(x, y, w, h);
+        if (!s.is3d) return flat(K.map(ctx, x, y, w, h, C, Object.assign({ under: under }, o)), ctx);
         var R = Math.max(20, (Math.min(w, h) / 2 - 3) * 0.82);                      // room above the ground for M.sat
         return round(ctx, x + w / 2, y + h / 2, R, C, V.view(center), o);
       },
       /* A regional window of the flat map (K.region); in 3D the globe fills the box. Call M.end() when done, in both modes. */
       region: function (K, ctx, x, y, w, h, C, v, center) {
+        takes(x, y, w, h);
         if (!s.is3d) return flat(K.region(ctx, x, y, w, h, C, v), ctx);
         var R = Math.max(20, (Math.min(w, h) / 2 - 3) * 0.82);
         return round(ctx, x + w / 2, y + h / 2, R, C, V.view(center || { lat0: v.lat0, lon0: v.lon0 }));

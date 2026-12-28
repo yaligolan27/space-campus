@@ -263,7 +263,7 @@
     ctx.restore();
     ctx.save(); ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); ctx.restore();
     if (!o.plain && w > 300) {
-      for (v = -60; v <= 60; v += 30) K.text(ctx, Math.abs(v) + '°', x + 5, M.Y(v) - 8, C.muted, '600 11px "Noto Sans Hebrew", sans-serif', 'left');
+      for (v = -60; v <= 60; v += 30) if (!(o.under && o.under(x + 5, M.Y(v) - 8))) K.text(ctx, Math.abs(v) + '°', x + 5, M.Y(v) - 8, C.muted, '600 11px "Noto Sans Hebrew", sans-serif', 'left');
     }
     /* A line through [lat, lon] points. Crossing the map's left or right edge continues on the other side. */
     M.track = function (pts, color, width, dash) {

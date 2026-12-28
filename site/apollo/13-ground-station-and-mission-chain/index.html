@@ -815,7 +815,9 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   .chip{min-height:36px;padding:4px 14px;font-size:14px}
   .btn.sm{min-height:42px}
   .vlang button{padding:9px 16px;font-size:14px}
-  .view-btn{padding:10px 13px;font-size:13px;min-width:44px}
+  .view-btn{position:relative;padding:7px 8px;font-size:13px;min-width:36px}      /* it stands on a map, so it is small to the eye; a finger has more room around it */
+  .view-btn::after{content:"";position:absolute;inset:-8px 0 -8px -8px}
+  .view-btn:last-child::after{inset:-8px -8px -8px 0}
   .panel-x{width:40px;height:40px;font-size:24px}
   .rs-x{padding:10px 12px;font-size:20px}
   details.deep summary{padding:6px 0}
@@ -3767,7 +3769,8 @@ window.Campus = (function () {
     return true;
   }
   /* A ball that is larger than its picture (the horizon seen from an orbit) does not end in a cut: it melts into the dark along
-     the edges that it crosses. What the figure draws after it, the orbit and the words, stays whole. In a figure that
+     the edges that it crosses. Where only its glow crosses an edge (r: the ball with its glow), only the glow melts, and the
+     ball stays whole. What the figure draws after it, the orbit and the words, stays whole too. In a figure that
      stands free a piece of the ground that fills its place from corner to corner (ctx.frame, EMBED_JS) is a picture, and ends like one. */
   function melt(ctx, cx, cy, r) {
     if (!ctx.getTransform) return;
@@ -3775,6 +3778,7 @@ window.Campus = (function () {
     var m = ctx.getTransform(), p = m.transformPoint({ x: cx, y: cy }), s = Math.sqrt(m.a * m.a + m.b * m.b), W = ctx.canvas.width, H = ctx.canvas.height, w = Math.max(20 * s, Math.min(72 * s, Math.min(W, H) * 0.14));
     var f = ctx.frame || { x0: 0, y0: 0, x1: W, y1: H }, far = Math.hypot(Math.max(p.x - Math.max(0, f.x0), Math.min(W, f.x1) - p.x), Math.max(p.y - Math.max(0, f.y0), Math.min(H, f.y1) - p.y));
     r *= s; if (free() && far < 0.9 * r) return;
+    function deep(gap) { gap += 0.07 / 1.07 * r; return Math.min(w, Math.max(gap, 4 * s - 3 * gap)); }      /* gap: from the edge to the glow, and so to the ball */
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     function edge(fx, fy, tx, ty, x, y, ww, hh) {
       var g = ctx.createLinearGradient(fx, fy, tx, ty);
@@ -3782,10 +3786,11 @@ window.Campus = (function () {
       ctx.fillStyle = g; ctx.fillRect(x, y, ww, hh);
     }
     ctx.globalCompositeOperation = 'destination-out';
-    if (p.x - r < 0) edge(0, 0, w, 0, 0, 0, w, H);
-    if (p.x + r > W) edge(W, 0, W - w, 0, W - w, 0, w, H);
-    if (p.y - r < 0) edge(0, 0, 0, w, 0, 0, W, w);
-    if (p.y + r > H) edge(0, H, 0, H - w, 0, H - w, W, w);
+    var x0 = p.x - r, x1 = W - p.x - r, y0 = p.y - r, y1 = H - p.y - r, n;
+    if (x0 < 0) { n = deep(x0); edge(0, 0, n, 0, 0, 0, n, H); }
+    if (x1 < 0) { n = deep(x1); edge(W, 0, W - n, 0, W - n, 0, n, H); }
+    if (y0 < 0) { n = deep(y0); edge(0, 0, 0, n, 0, 0, W, n); }
+    if (y1 < 0) { n = deep(y1); edge(0, H, 0, H - n, 0, H - n, W, n); }
   }
   function earthMap(ctx, x, y, w, h) {
     if (!GLOBE) { send(); return false; }
@@ -3860,12 +3865,14 @@ window.Campus = (function () {
       /* the map or the globe: its last row, how far it goes down, where its 2D/3D switch stands (above it, where there is room), and the empty rows over them all */
       function see(deep) {
         var e = empty(f.dataset.sim, deep, f.offsetWidth, h), foot = Math.max(h - e[1], deep === f._deep && low > h - e[1] + NEAR - 2 ? Math.min(h, Math.ceil(low)) : 0);
-        var down = Math.max(0, s.clientHeight - at - foot - NEAR - (hint ? hint.offsetHeight : 0)), top = b ? Math.max(b.offsetTop, e[0] - b.offsetHeight - NEAR) : e[0];
-        return { foot: foot, down: down, top: top, over: at + down + Math.min(top, e[0]) };
+        var down = Math.max(0, s.clientHeight - at - foot - NEAR - (hint ? hint.offsetHeight : 0)), top = b ? Math.max(b.offsetTop - c.offsetTop, e[0] - b.offsetHeight - NEAR, -at - down) : e[0];
+        return { foot: foot, down: down, top: top, over: at + down + Math.min(top, e[0]), rise: Math.max(0, top - e[0]) };
       }
-      f._deep = s.classList.contains('view-3d'); v = see(f._deep); f._foot = v.foot;
+      f._deep = s.classList.contains('view-3d');
+      if (b && b._over) { v = getComputedStyle(c).translate; b._over(v && v !== 'none' ? at + see(false).down : 0); }      /* only where the sheet does go down (EMBED_CSS): the room over a map is its switch's */
+      v = see(f._deep); f._foot = v.foot; var u = b ? see(!f._deep) : v;
       f.classList.toggle('glides', !!glides); f.style.setProperty('--down', v.down + 'px'); if (b) f.style.setProperty('--switch', at + v.down + v.top - b.offsetTop + 'px');
-      f.style.setProperty('--up', Math.round((b ? Math.min(v.over, see(!f._deep).over) : v.over) / 2 - v.over) + 'px');      /* the higher of the two is in the middle, and the switch stays under the hand that pressed it */
+      f.style.setProperty('--up', Math.round(Math.min(v.over, u.over) / 2 - v.over) + Math.max(v.rise, u.rise) - v.rise + 'px');      /* the higher of the two is in the middle, and the switch stays under the hand that pressed it, also where one of them begins higher than the switch (rise) */
     }
     /* A line of buttons with no room for all of them rolls. What is pressed comes into sight when it is changed, and also when the
        figure comes back or its room changes (again), or the buttons come back into the line (_back, from deck): all that is pressed if there is room for it, else the group that was changed
@@ -3910,7 +3917,10 @@ window.Campus = (function () {
       var was = figs, f = was[now], g; high = !high; figs = other; other = was;
       Object.keys(was).forEach(function (k) { var r = was[k]._api && was[k]._api.rec; if (!r || !r.asks) figs[k] = was[k]; });
       if (!f || leaves || figs[now] === f) return;
-      f._api.rec.off = true; g = make(now); g._api.rec.once(function () { wake(g); over(f, g); }); g._api.rec.visible = f._api.rec.visible; f._api.rec.visible = false;
+      f._api.rec.off = true; g = make(now); g._api.rec.once(function () { wake(g); over(f, g); }); seen(f, g);
+    }
+    function seen(f, g) {      /* g comes in the place of f, at once */
+      g._api.rec.visible = f._api.rec.visible; f._api.rec.visible = false;
       [f, g].forEach(function (x) { x.classList.add('swap'); x.classList.toggle('on', x === g); requestAnimationFrame(function () { requestAnimationFrame(function () { x.classList.remove('swap'); }); }); });
       stand(g); lines(g, 'auto', true);
     }
@@ -3941,8 +3951,16 @@ window.Campus = (function () {
       var p = f._press, r = f._api && f._api.rec; f._press = null;
       plays(f, p ? p.was || r.moves() && (!p.could || p.sets === JSON.stringify(sets(f))) : null);
     }
+    /* A drawing keeps what it made of the colours when it was built. So when the light of the page turns (day, below) it is built anew, the one that is seen at once and the others
+       when their turn comes, and what the text and the hand had set goes over with it */
     function make(id) {
-      if (figs[id]) return figs[id];
+      var f = figs[id], a = f && f._api, g; if (f && !f._dim) return f;
+      g = build(id); if (f) f.remove(); if (!a) return g;
+      a.rec.off = true; if (g._api) g._api.rec.once(function () { over(f, g); });
+      live = live.filter(function (r) { return r !== a.rec; }); allApis = allApis.filter(function (x) { return x !== a; });
+      return g;
+    }
+    function build(id) {
       var f = figs[id] = el('figure', { class: 'sim fill', 'data-sim': id }); if (asks && asks[id]) f.dataset.ctl = asks[id]; if (caps && caps[id]) f.appendChild(el('figcaption', { html: caps[id] })); host.appendChild(f);
       var api = mountSim(f); if (api) { api.rec.visible = false; if (paused) { api.rec.own = true; api.rec.T = 0; api.rec.play = false; api.rec.came = function () { plays(f); }; } }
       f._open = function (typed) { tell({ sim: id, open: true, typed: typed }); };      /* typed: with a key, and then nothing glides */
@@ -3980,8 +3998,8 @@ window.Campus = (function () {
       },
       day: function (on) {
         var r = document.documentElement; if (r.classList.contains('day') === !!on) return;
-        r.classList.toggle('day', !!on); readColors();
-        each(function (x) { if (x._api) x._api.redraw(); });
+        r.classList.toggle('day', !!on); readColors(); each(function (x) { x._dim = true; });
+        var f = figs[now]; if (f && f._api) seen(f, make(now));
       },
       show: function (id, s, ms, fresh, ask, led, from) {      /* led: the words beside it ask for a control (data-ctl, else the first one): it stands in the line, also when the state moved another one */
         turn(id !== now);      /* the place may have turned, and the page was not told of it yet */
@@ -4371,7 +4389,7 @@ window.ApolloKitLand = [
     ctx.restore();
     ctx.save(); ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); ctx.restore();
     if (!o.plain && w > 300) {
-      for (v = -60; v <= 60; v += 30) K.text(ctx, Math.abs(v) + '°', x + 5, M.Y(v) - 8, C.muted, '600 11px "Noto Sans Hebrew", sans-serif', 'left');
+      for (v = -60; v <= 60; v += 30) if (!(o.under && o.under(x + 5, M.Y(v) - 8))) K.text(ctx, Math.abs(v) + '°', x + 5, M.Y(v) - 8, C.muted, '600 11px "Noto Sans Hebrew", sans-serif', 'left');
     }
     /* A line through [lat, lon] points. Crossing the map's left or right edge continues on the other side. */
     M.track = function (pts, color, width, dash) {
@@ -4556,6 +4574,7 @@ window.ApolloKitLand = [
      M.band(lat1, lat2, fill); M.parallel(lat, color, w, dash); M.meridian(lon, color, w, dash); M.cell(la1, lo1, la2, lo2, fill) then M.flush()
      M.sat(lat, lon, altKm, draw)   // 3D: lifts the satellite above the ground with a thin line down to its ground point
      V.view({ lat0, lon0 })          // the globe view with the learner's turn added (for figures that already draw a globe)
+   The switch finds its own place by the box of the map: nothing is written in the top left corner of a map.
    In 3D, M.X and M.Y do not exist: every point goes through M.xy. */
 (function () {
   'use strict';
@@ -4674,6 +4693,34 @@ window.ApolloKitLand = [
     });
     paint();
 
+    /* Where the switch stands: over the flat map or beside it, where the drawing leaves room for it, and else wholly on the map, as far from its top as from its side. Never half on it.
+       The globe keeps the place that the map gave, so the switch stays under the hand that pressed it. spot: the box of the map; on: the part of it that the switch covers;
+       over: the empty rows that the place has above the sheet (beside a text that is read, where stand() in engine/campus.js brings a drawing down to its controls) */
+    var GAP = 6, spot = null, on = null, over = 0, sheet = '';
+    function stands() {
+      var c = cv.el, q = c.offsetWidth / cv.w, W = bar.offsetWidth, H = bar.offsetHeight, l = 8, t = GAP, x, y, free;
+      if (!q || !W) return;
+      on = null;
+      if (spot) {
+        x = c.offsetLeft + spot[0] * q; y = spot[1] * q; free = y + over - H;
+        if (free >= 4) t = Math.min(t, y - H - Math.min(8, free - 1));
+        else if (x >= W + 8) l = Math.min(l, x - W - 4);
+        else { l = x + GAP; t = y + GAP; on = [spot[0] + GAP / q, spot[1] + GAP / q, W / q, H / q]; }
+      }
+      bar.style.left = Math.round(l) + 'px'; bar.style.top = Math.round(c.offsetTop + t) + 'px';
+    }
+    function again() { var was = String(on); stands(); if (String(on) !== was) api.redraw(); }      /* a number that it covered can be seen now, or the other way */
+    bar._over = function (n) { if (n !== over) { over = n; again(); } };
+    if (window.ResizeObserver) new ResizeObserver(again).observe(stage);
+    /* the map is about to be drawn in this box. A globe is asked only on a sheet of a new size, where no map was drawn yet */
+    function takes(x, y, w, h) {
+      var now = [cv.w, cv.el.style.width, cv.el.style.height].join(), was = spot;
+      if (now === sheet && (s.is3d || was && was[0] === x && was[1] === y && was[2] === w && was[3] === h)) return;
+      sheet = now; spot = [x, y, w, h]; stands();
+    }
+    /* for the map of a chapter: a number of a latitude, written from (x, y) to the right, would come under the switch */
+    function under(x, y) { return !!on && x < on[0] + on[2] && x + 24 > on[0] && y - 8 < on[1] + on[3] && y + 8 > on[1]; }
+
     var V = {
       get is3d() { return s.is3d; },
       set: set3d,
@@ -4685,12 +4732,14 @@ window.ApolloKitLand = [
       },
       /* The world map in the box (x, y, w, h): flat in 2D, a globe filling the box in 3D. center: optional { lat0, lon0 } for this frame. */
       map: function (K, ctx, x, y, w, h, C, o, center) {
-        if (!s.is3d) return flat(K.map(ctx, x, y, w, h, C, o), ctx);
+        takes(x, y, w, h);
+        if (!s.is3d) return flat(K.map(ctx, x, y, w, h, C, Object.assign({ under: under }, o)), ctx);
         var R = Math.max(20, (Math.min(w, h) / 2 - 3) * 0.82);                      // room above the ground for M.sat
         return round(ctx, x + w / 2, y + h / 2, R, C, V.view(center), o);
       },
       /* A regional window of the flat map (K.region); in 3D the globe fills the box. Call M.end() when done, in both modes. */
       region: function (K, ctx, x, y, w, h, C, v, center) {
+        takes(x, y, w, h);
         if (!s.is3d) return flat(K.region(ctx, x, y, w, h, C, v), ctx);
         var R = Math.max(20, (Math.min(w, h) / 2 - 3) * 0.82);
         return round(ctx, x + w / 2, y + h / 2, R, C, V.view(center || { lat0: v.lat0, lon0: v.lon0 }));
@@ -5549,7 +5598,7 @@ window.ApolloKitLand = [
       /* the dish, side view, pointing at the elevation */
       H.dish(ctx, L.dx, L.dy + 30, q.el, 1, C, L.nar ? 0.9 : 1.1, C.text);
       K.text(ctx, 'הגבהה ' + fmt(q.el, 0) + '°', L.tx, L.ty, C.c, K.LABEL, L.nar ? 'right' : 'center', true);
-      K.text(ctx, 'אזימוט ' + fmt(q.az, 0) + '°', L.tx, L.ty + 20, C.you, K.LABEL, L.nar ? 'right' : 'center', true);
+      K.text(ctx, 'אזימוט ' + fmt(q.az, 0) + '°', L.nar ? 6 : L.tx, L.nar ? L.ty : L.ty + 20, C.you, K.LABEL, L.nar ? 'left' : 'center', true);
       /* charts: elevation and azimuth rate against time */
       var halfH = (L.ch - 34) / 2, lim = Math.max(1, P.tMax / 60);
       var A1 = H.chart(ctx, L.cx, L.cy, L.cw, halfH, C, { x0: -7, x1: 7, y0: 0, y1: 90, xt: [-6, -3, 0, 3, 6], yt: [0, 45, 90], fx: function () { return ''; }, fy: function (v) { return v + '°'; } });
@@ -6108,9 +6157,10 @@ window.ApolloKitLand = [
     var V = window.ApolloView.add(api, cv, { lat0: 30, lon0: 10 });
     function lay() {
       var w = cv.w, h = cv.h, nar = w < 520;
-      if (nar) { var mw = w - 16; return { mx: 8, my: 38, mw: mw, mh: mw / 2, cx: 44, cy: mw / 2 + 80, cw: w - 60, ch: h - mw / 2 - 126, nar: true }; }
+      var sw = 36 * cv.z;      /* what the 2D/3D switch needs over the map */
+      if (nar) { var mw = w - 16, my = Math.max(38, sw); return { mx: 8, my: my, mw: mw, mh: mw / 2, cx: 44, cy: my + mw / 2 + 42, cw: w - 60, ch: h - my - mw / 2 - 88, nar: true }; }
       var mw2 = Math.min(w * 0.64, (h - 16) * 2);
-      return { mx: 8, my: (h - mw2 / 2) / 2, mw: mw2, mh: mw2 / 2, cx: mw2 + 58, cy: 34, cw: w - mw2 - 74, ch: h - 104, nar: false };
+      return { mx: 8, my: Math.max((h - mw2 / 2) / 2, Math.min(h - mw2 / 2 - 4, sw)), mw: mw2, mh: mw2 / 2, cx: mw2 + 58, cy: 34, cw: w - mw2 - 74, ch: h - 104, nar: false };
     }
     function chX(L, a) { return L.cx + Math.abs(a) / 90 * L.cw; }
     function chY(L, m) { return L.cy + L.ch - m / 180 * L.ch; }

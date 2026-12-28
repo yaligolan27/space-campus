@@ -90,7 +90,8 @@
       cache[N] = { bar: bar, hours: hours }; return cache[N];
     }
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, N = num.value, c = compute(N), mw = Math.min(w, (h - 46) * 2), mh = mw / 2, x0 = (w - mw) / 2, j, k, p;
+      /* a low place (a phone): the map stands at the right, and the 2D/3D switch beside it and not on one of the two loops */
+      var ctx = cv.ctx, w = cv.w, h = cv.h, N = num.value, c = compute(N), side = cv.low ? 90 * cv.z : 0, mw = Math.min(side ? w - side - 4 : w, (h - 46) * 2), mh = mw / 2, x0 = side ? w - mw - 4 : (w - mw) / 2, j, k, p;
       if (!trk) trk = K.track(ORB, 0, K.T_SID, 480);
       ctx.clearRect(0, 0, w, h);
       var M = V.map(K, ctx, x0, 0, mw, mh, C), td = t % K.T_SID;
@@ -109,7 +110,7 @@
       if (st.vis) {
         K.dot(ctx, st.x, st.y, 5, C.you);
         var tight = st.x > w - 150;                      // a narrow map: no room to the right of the station, so the name goes to its left
-        K.tag(ctx, 'התחנה, 65° צפון', tight ? st.x - 12 : st.x + 22, st.y - 16, C.you, K.SMALL, tight ? 'right' : 'left', true);
+        K.tag(ctx, 'התחנה, 65° צפון', tight ? st.x - 12 : st.x + 22, Math.max(12, st.y - 16), C.you, K.SMALL, tight ? 'right' : 'left', true);
       }
       /* 24-hour service bar */
       var by = mh + 16, bh = 14, bw = mw - 20, bx = x0 + 10;

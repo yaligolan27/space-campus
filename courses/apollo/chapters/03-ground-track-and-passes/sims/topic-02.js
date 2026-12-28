@@ -96,7 +96,7 @@
       for (n = 0; n < 2; n++) arrowPts(ctx, eq(LON1 - shift * n), eq(LON1 - shift * (n + 1)), 9, 11, C.text, 3);
       for (n = 0; n < 3; n++) { p = eq(LON1 - shift * n); if (p.vis) badge(ctx, p.x, p.y, n + 1, n ? C.text : C.b); }
       p = eq(LON1); q = eq(LON1 - shift);
-      if (p.vis && q.vis) K.tag(ctx, K.fmt(shift, 1) + '°', (p.x + q.x) / 2, (p.y + q.y) / 2 - 17, C.text, 'center', w, F.num);
+      if (p.vis && q.vis) K.tag(ctx, K.fmt(shift, 1) + '°', (p.x + q.x) / 2, Math.min(p.y, q.y) - 21, C.text, 'center', w, F.num);
       out.set('זמן מחזור <b>' + K.fmt(T / 60, 1) + ' דקות</b> · <span class="c-b">העקבה</span> זזה מערבה <b>' + K.fmt(shift, 1) + '°</b> בכל הקפה, שהם <b>' +
         K.fmt(shift * KM_PER_DEG) + ' ק"מ</b> על קו המשווה · <b>' + K.fmt(K.T_SOL / T, 1) + '</b> הקפות ביממה');
     });

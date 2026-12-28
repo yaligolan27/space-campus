@@ -1459,6 +1459,7 @@ html.gl .tm-pp:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 html.gl .sim-stage .grab-hint,html.gl .sim-stage .orbit-hint{position:static;width:fit-content;max-width:100%;margin:4px auto 0;padding:0 8px;
   font-size:11.5px;line-height:1.6;color:var(--muted);background:none;box-shadow:none}
 html.gl .sim-stage .tm-bar .grab-hint,html.gl .sim-stage .tm-bar .orbit-hint{margin:0}
+html.gl .view-3d .tm-bar .scrub-hint{display:none}   /* there a drag turns the globe, and does not run the time */
 html.gl .grab-stage.grab-used .grab-hint:not(.scrub-hint),html.gl .scrub-stage.scrub-used .scrub-hint,html.gl .orbit-stage.orbit-used .orbit-hint{opacity:.5}
 html.gl .sim-controls{gap:6px 12px;margin-top:6px}
 html.gl .ctl{flex-basis:100%;font-size:13px;gap:8px}
@@ -1745,17 +1746,44 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
     if (c.frame) g = cut(g, c.frame); g.dark = dark; if (g.x1 - g.x0 < 16 || g.y1 - g.y0 < 16) return;
     L = c.canvas.land = (L || []).filter(function (o) { return !within(o, g); }); L.push(g); if (L.length > 300) L.shift();
   }
-  function over(c, x0, y0, x1, y1) {      /* does this stand wholly on a map or a photograph? */
+  function rolls(P, g, rx, ry) {      /* a line on a ball that reaches its rim, as a track that goes on behind the globe: every point is on it, and most of them well inside. So not the ring around it */
+    for (var i = 0, n = 0, d; i < P.length; i += 2) { d = Math.pow((P[i] - g.x0 - rx) / rx, 2) + Math.pow((P[i + 1] - g.y0 - ry) / ry, 2); if (d > 1.05) return false; if (d < 0.9) n++; }
+    return n > P.length / 4;
+  }
+  function over(c, x0, y0, x1, y1, P, frame) {      /* does this stand wholly on a map or a photograph? P: its points, when it is a line (step). A frame stands on what is under the thing that it goes around */
     var L = c.canvas.land, b = bounds(c, x0, y0, x1, y1), X = (b.x0 + b.x1) / 2, Y = (b.y0 + b.y1) / 2, i, g, rx, ry;
     if (c.frame) b = cut(b, c.frame);
     for (i = L.length - 1; i >= 0; i--) {
-      g = L[i]; if (!g.dark) { if (X > g.x0 && X < g.x1 && Y > g.y0 && Y < g.y1) return false; continue; }
+      g = L[i]; if (frame && within(g, b)) continue; if (!g.dark) { if (X > g.x0 && X < g.x1 && Y > g.y0 && Y < g.y1) return false; continue; }
       if (!within(b, g)) continue;
       if (!g.round) return true;
       rx = (g.x1 - g.x0) / 2; ry = (g.y1 - g.y0) / 2;
-      if ([[b.x0, b.y0], [b.x1, b.y0], [b.x0, b.y1], [b.x1, b.y1]].every(function (p) { return Math.pow((p[0] - g.x0 - rx) / rx, 2) + Math.pow((p[1] - g.y0 - ry) / ry, 2) < 1.05; })) return true;
+      if ([[b.x0, b.y0], [b.x1, b.y0], [b.x0, b.y1], [b.x1, b.y1]].every(function (p) { return Math.pow((p[0] - g.x0 - rx) / rx, 2) + Math.pow((p[1] - g.y0 - ry) / ry, 2) < 1.05; }) || P && P.length && rolls(P, g, rx, ry)) return true;
     }
     return false;
+  }
+  /* A line that comes from the paper and goes on over something dark, as an orbit that passes in front of the Earth: there it has the colour of the night.
+     Each part is drawn by itself, so that a line that is half transparent stays so */
+  function halves(c, was, now, draw, args) {
+    var v = c.canvas, dim = night(was), a = tone(dim), b = tone(now), P = made.P, G = [], i, k, g, hit, on, out, T;
+    if (!a || !b || !(lum(a[0], a[1], a[2]) > lum(b[0], b[1], b[2]) + 0.08)) return false;
+    if (made.A) { P = []; k = 0; made.A.forEach(function (q) { P = P.concat(made.P.slice(k, q.i), bow(q)); k = q.i; }); P = P.concat(made.P.slice(k)); }
+    for (i = v.land.length - 1; i >= 0; i--) {
+      g = v.land[i]; hit = false;
+      for (k = 0; k < P.length && !hit; k += 4) hit = goes(g, P[k], P[k + 1], P[k + 2], P[k + 3]);
+      if (hit && !g.dark) break;      /* something light lies there */
+      if (hit && !G.some(function (o) { return o.x0 < g.x1 && o.x1 > g.x0 && o.y0 < g.y1 && o.y1 > g.y0; })) G.push(g);
+    }
+    if (!G.length) return false;
+    on = new Path2D(); G.forEach(function (g) { var x = (g.x1 - g.x0) / 2, y = (g.y1 - g.y0) / 2; if (!g.round) on.rect(g.x0, g.y0, 2 * x, 2 * y); else { on.moveTo(g.x1, g.y0 + y); on.ellipse(g.x0 + x, g.y0 + y, x, y, 0, 0, 2 * Math.PI); } });
+    out = new Path2D(on); out.rect(0, 0, v.width, v.height); T = c.getTransform();
+    [[out, now], [on, dim]].forEach(function (q) { save.call(c); place.call(c, 1, 0, 0, 1, 0, 0); clip.call(c, q[0], 'evenodd'); place.call(c, T); c.strokeStyle = q[1]; draw.apply(c, args); restore.call(c); });
+    return true;
+  }
+  function goes(g, x, y, X, Y) {      /* a straight piece goes into a ground, and does not only touch its rim */
+    var e = 3; if (!g.round) return cuts(x, y, X, Y, g.x0 + e, g.y0 + e, g.x1 - e, g.y1 - e);
+    var a = (g.x1 - g.x0) / 2, b = (g.y1 - g.y0) / 2, u, v, t; x = (x - g.x0 - a) / a; y = (y - g.y0 - b) / b; u = (X - g.x0 - a) / a - x; v = (Y - g.y0 - b) / b - y;
+    t = u * u + v * v; t = t ? Math.max(0, Math.min(1, -(x * u + y * v) / t)) : 0; return Math.pow(x + u * t, 2) + Math.pow(y + v * t, 2) < 0.92;      /* the place of the piece that is nearest to the middle */
   }
   function dusk(g) {      /* the same for a colour that fades: its twin, step by step */
     if (g.dusk) return g.dusk; g.dusk = g; if (!g.how || !g.steps.some(function (p) { return night(p[1]) !== p[1]; })) return g;
@@ -1839,10 +1867,10 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
       var was = this[style], rect = arguments.length > 3, x0 = made.x0, y0 = made.y0, x1 = made.x1, y1 = made.y1, now, is = '', c;
       if (rect) { x0 = Math.min(x, x + w); x1 = Math.max(x, x + w); y0 = Math.min(y, y + h); y1 = Math.max(y, y + h); }
       if (full) is = rect ? y1 - y0 > 40 ? 'high' : 'box' : made.box && !made.round ? 'box' : '';
-      if (this.canvas.land && (x instanceof Path2D || x1 >= x0 && over(this, x0, y0, x1, y1))) now = night(was);
+      if (this.canvas.land && (x instanceof Path2D || x1 >= x0 && over(this, x0, y0, x1, y1, !rect && made.P, !full && (rect || made.box) && !quiet(was)))) now = night(was);
       else now = full ? plate(was, is) : ink(was, 2.4);
       if (g) { g.now = now; g.a = this.globalAlpha; }      /* the colour in which it really stands on the paper: under() */
-      if (now !== was) this[style] = now; if (!p) draw.apply(this, arguments); else if (!(p.own && quiet(was))) rim(this, p);
+      if (now !== was) this[style] = now; if (!p) { if (full || rect || x || !this.canvas.land || !halves(this, was, now, draw, arguments)) draw.apply(this, arguments); } else if (!(p.own && quiet(was))) rim(this, p);
       if (now !== was) this[style] = was;
       /* a dark field of the drawing itself (the sea, the picture of a camera, a large pixel) is a ground too, and so is a light plate on it */
       if (!full || x1 - x0 < 8 || y1 - y0 < 8 || typeof now !== 'string' && !(now.lit < 0.09)) return;
@@ -1874,11 +1902,11 @@ EMBED_JS = """/* Shows the one simulation named in the address (#id) and tells t
       var d = e.data || {}; if (e.source !== window.parent || d.campusStage !== 1) return;
       if ('full' in d) st.place('full', !!d.full);
       if ('free' in d) st.place('free', !!d.free);
+      if ('day' in d) st.day(!!d.day);      /* before a drawing is built: it takes the colours of the page */
       if ('ready' in d) st.ready(d.ready);
       if ('show' in d) st.show(d.show, d.state, d.ms, d.fresh, d.ask, d.led, d.from);
       if ('rest' in d) st.rest(d.rest);
       if ('take' in d) st.take(d.take === 'open');
-      if ('day' in d) st.day(!!d.day);
       if ('cap' in d) st.place('cap', !!d.cap);
     });
     /* the frame stands inside the text that rolls (maslul/lesson.js), so a wheel or a finger over the simulation rolls the lesson

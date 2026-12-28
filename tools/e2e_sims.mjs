@@ -44,8 +44,10 @@
         stand in the column beside it, whole, and under the way back to the reading (.les-shut in maslul/lesson.css)
     14. where a figure stands free on a page (a study page, an article) the photographs, maps and views in it have the round corners of the
         photographs of that page, and only there, and a frame around them goes round the corners with them; on the light page a dark field has them
-        too, a photograph needs no quiet frame, a word has the colour that is read best on what it stands on, and the lines of a graph stay
-        quiet: on a canvas of its own (corners(), framed(), stands() and quiet() in EMBED_JS)
+        too, a photograph needs no quiet frame, a word has the colour that is read best on what it stands on, the lines of a graph stay quiet, and a
+        line has the colour of the night where it lies on a globe or a photograph, also when it comes there from the paper, and a frame that marks one
+        has the colour of what lies around it: on a canvas of its own (corners(), framed(), stands(), quiet(), rolls(), halves() and over() in EMBED_JS).
+        And an Earth that has room in its picture is whole up to its poles, only a larger one melts into the page (melt() in engine/campus.js)
     15. a browser that refuses WebGL shows the same picture: of every kind of body that the three-dimensional drawings of a chapter are made of,
         one drawing is laid beside what it is with WebGL (soft in courses/spaceeng/chapters/04-attitude-control/sims/00-scene.js)
     16. a passage that asks for no state finds the drawing as it was first shown, whatever the one before it had set: what no control holds goes back
@@ -71,7 +73,11 @@
         units that it knows the engine makes "שנה אחת" by itself (one() in engine/campus.js); the rest is written in the drawing
     25. the small drawings of the glossary (Campus.gloss), each on a card of its own, by day in an ordinary window and at night in one so low that the card
         gets smaller: every one of them comes, and no word is cut, stands on another or is read backwards, at any moment of its movement and wherever a hand
-        has brought its controls */
+        has brought its controls
+    26. the 2D/3D switch of a map stands wholly on the map or wholly beside it, never half on it, inside the place; it covers no word, and it stays under the
+        hand that has pressed it (stands() in courses/apollo/shared/20-view3d.js)
+    27. when the light of the page turns, a drawing has the colours of the new light, whatever it kept of the old one when it was built, and what a hand has set
+        stays: the one that is seen, and one that was built ahead and comes later (make() and day() in engine/campus.js) */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
@@ -264,6 +270,13 @@ const bodies = () => {
     let draw; S = v; Object.defineProperty(v, 'draw', { get: () => draw, set(fn) { draw = function (ctx, s) { s.items.forEach((i) => i && K.add(i.k || 0)); return fn.apply(this, arguments); }; } });
   } });
 };
+/* in the page of a chapter: where a drawing laid its flat map, in the units of its sheet (c.flat). As a globe it has none */
+const maps = () => {
+  let A; Object.defineProperty(window, 'ApolloView', { configurable: true, get: () => A, set(v) {
+    const add = v.add; A = v;
+    v.add = (api, cv, base) => { const V = add(api, cv, base); for (const k of ['map', 'region']) { const own = V[k]; V[k] = (K, ctx, x, y, w, h, ...a) => { cv.el.flat = V.is3d ? null : [x, y, x + w, y + h]; return own(K, ctx, x, y, w, h, ...a); }; } return V; };
+  } });
+};
 /* in the page of a chapter: while window.blind is set, nothing is painted in three dimensions. A hand that goes the whole way of every slider (18) asks for thousands of pictures, of most of them only
    the words are looked at, and a computer without a graphics card would take many minutes for the rest */
 const blinds = () => { for (const X of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) for (const k of X ? ['drawArrays', 'drawElements', 'clear'] : []) { const own = X.prototype[k]; X.prototype[k] = function (...a) { if (!window.blind) own.apply(this, a); }; } };
@@ -322,7 +335,7 @@ async function look(browser, ch, [W, H]) {
   const errors = [], ctx = await browser.newContext({ viewport: { width: from[0], height: from[1] }, isMobile: phone, hasTouch: phone, reducedMotion: 'reduce', locale: 'he-IL' }), page = await ctx.newPage(), name = ch.name + ch.piece + ', ' + W + '×' + H;
   const say = (m) => page.evaluate((m) => document.querySelector('iframe').contentWindow.postMessage(m, '*'), { campusStage: 1, ms: 0, ...(study ? { day: true, cap: true, free: true } : open ? { full: true, cap: true } : {}), ...m });
   try {
-    await ctx.addInitScript(waits); await ctx.addInitScript(ear); await ctx.addInitScript(follow); await ctx.addInitScript(crowd); await ctx.addInitScript(blinds); await ctx.addInitScript(bodies); if (low) await ctx.addInitScript(holds); page.on('pageerror', (e) => errors.push(String(e).slice(0, 160))); page.on('console', (m) => { if (m.type() === 'error' && /simulation/.test(m.text())) errors.push(m.text().slice(0, 160)); });
+    await ctx.addInitScript(waits); await ctx.addInitScript(ear); await ctx.addInitScript(follow); await ctx.addInitScript(crowd); await ctx.addInitScript(blinds); await ctx.addInitScript(bodies); await ctx.addInitScript(maps); if (low) await ctx.addInitScript(holds); page.on('pageerror', (e) => errors.push(String(e).slice(0, 160))); page.on('console', (m) => { if (m.type() === 'error' && /simulation/.test(m.text())) errors.push(m.text().slice(0, 160)); });
     await page.goto(BASE + '/none'); await page.setContent(`<meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#02040B"><iframe style="display:block;border:0;width:${from[0]}px;height:${from[1]}px;color-scheme:dark" src="${BASE + ch.page}"></iframe>`);
     const stage = await (await page.waitForSelector('iframe')).contentFrame(); await stage.waitForSelector('html.stage'); await page.waitForTimeout(250);
     if (from[0] !== W) { await say({ ready: ch.ids }); await page.waitForTimeout(250); await page.setViewportSize({ width: W, height: H }); await page.evaluate(([w, h]) => { const f = document.querySelector('iframe'); f.style.width = w + 'px'; f.style.height = h + 'px'; }, [W, H]); await page.waitForTimeout(250); }
@@ -336,7 +349,7 @@ async function look(browser, ch, [W, H]) {
         w: c ? c.clientWidth : 0, z: g ? c.width / c.clientWidth / g.getTransform().a : 1,      /* z: how much smaller than its own size it is drawn */
         strip: Campus.flat() && !!f._api && (!!f._api.rec.wide || innerWidth <= TURN[0]),      /* it has the form of a low place from the start, on a sheet of that width (full in fit() of engine/campus.js) */
         sign: [...f.querySelectorAll('.ctl-val bdi')].filter((b) => b.nextSibling && /^[°%]/.test(b.nextSibling.data)).map((b) => b.textContent).concat(Object.keys(c && c.turned || {})).join(', '), odd: Object.keys(c && c.odd || {}).join(', '),
-        cap: !k ? 'it has none' : !seen(k) ? 'it is not seen' : k.getBoundingClientRect().bottom > innerHeight + 1 ? 'it is cut' : '', told: seen(n) && !!n.textContent.trim(), stands: stands(f, c, g), away: away(f), ask: asked(f), line: line(f), tight: tight(f), beside: beside(f, c), way: hand && c && f._api ? walk() : [] };
+        cap: !k ? 'it has none' : !seen(k) ? 'it is not seen' : k.getBoundingClientRect().bottom > innerHeight + 1 ? 'it is cut' : '', told: seen(n) && !!n.textContent.trim(), stands: stands(f, c, g), away: away(f), ask: asked(f), line: line(f), tight: tight(f), beside: beside(f, c), bar: bar(f, c, g), sits: sits(f), way: hand && c && f._api ? walk() : [] };
       /* a hand on what stands beside the text: a slider goes its way in steps, of a line of buttons one is pressed after the other, and time passes. Opened, every control is there. What is wrong on the way, and where */
       function walk() {
         const out = {}, rec = f._api.rec, at = () => [...f.querySelectorAll('.ctl')].map((x) => [x.querySelector('.ctl-name'), x.querySelector('input[type=range]')]).filter(([n, x]) => n && x).map(([n, x]) => n.textContent + ' ' + x.value).concat([...f.querySelectorAll('.sim-controls [aria-pressed="true"]:not(.dk-name)')].map((b) => b.textContent)).join(', ');
@@ -376,6 +389,16 @@ async function look(browser, ch, [W, H]) {
         });
         return out.join(', ');
       }
+      /* the switch of a map, on the sheet as it is seen: the map and the words are written down in the units of the sheet */
+      function sits(f) { const b = f.querySelector('.view-toggle'), q = b && b.getBoundingClientRect(); return q && q.width ? [q.left, q.top, q.right, q.bottom] : null; }
+      function bar(f, c, g) {
+        const q = sits(f); if (!q || !g) return '';
+        const p = c.getBoundingClientRect(), k = p.width * g.getTransform().a / c.width, on = (x, y, X, Y) => [Math.min(q[2], p.left + X * k) - Math.max(q[0], p.left + x * k), Math.min(q[3], p.top + Y * k) - Math.max(q[1], p.top + y * k)], out = [];
+        if (q[0] < 0 || q[1] < 0) out.push('it is cut at the edge of the place');
+        if (c.flat) { const [w, h] = on(...c.flat); if (w > 1 && h > 1 && (w < q[2] - q[0] - 1 || h < q[3] - q[1] - 1)) out.push(`only ${Math.round(w)}×${Math.round(h)} of its ${Math.round(q[2] - q[0])}×${Math.round(q[3] - q[1])} stand on the map`); }
+        for (const [s, ...r] of c.words || []) { const [w, h] = on(...r); if (w > 2 && h > 2) out.push(`it covers "${s.slice(0, 24)}"`); }
+        return [...new Set(out)].join(', ');
+      }
       /* the line of a slider is drawn by the engine: full up to the knob, wherever the knob was brought from */
       function line(f) { return [...f.querySelectorAll('input[type=range]')].filter((x) => !(Math.abs(parseFloat(x.style.getPropertyValue('--fill')) - (x.value - x.min) / (x.max - x.min) * 100) <= 1)).map((x) => x.closest('.ctl').querySelector('.ctl-name').textContent).join(', '); }
       /* of a choice longer than the line, which rolls, one button is in sight: the one that is pressed (away) */
@@ -408,10 +431,10 @@ async function look(browser, ch, [W, H]) {
       function news(f, r) { const on = r ? [...r.querySelectorAll('.ctl-choice>[aria-pressed="true"]')] : [], fresh = on.filter((b) => f._on && !f._on.includes(b)); f._on = on; if (fresh.length) f._last = fresh; return on; }
       function paper(f) { if (!f._paper) { const p = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); p.fillStyle = f._api.colors.bg; p.fillRect(0, 0, 1, 1); f._paper = new Uint32Array(p.getImageData(0, 0, 1, 1).data.buffer)[0]; } return f._paper; }
     }, [study, led, open, hand, TURN]);
-    const ways = [], missing = [], cut = [], over = [], moves = [], signs = [], odd = [], caps = [], feet = [], gone = [], asks = [], lines = [], sides = [], tights = [];
+    const ways = [], missing = [], cut = [], over = [], moves = [], signs = [], odd = [], caps = [], feet = [], gone = [], asks = [], lines = [], sides = [], tights = [], bars = [];
     const note = (at, what) => {
       if (at.cut) cut.push(what + ': ' + at.cut); if (at.over) over.push(what + ': ' + at.over); if (at.sign) signs.push(what + ': ' + at.sign); if (at.odd) odd.push(what + ': ' + at.odd);
-      if (study && at.cap) caps.push(what + ': ' + at.cap); if (at.stands) feet.push(what + ': ' + at.stands); if (at.away) gone.push(what + ': ' + at.away); if (at.line) lines.push(what + ': ' + at.line); if (at.beside) sides.push(what + ': ' + at.beside); if (at.tight) tights.push(what + ': ' + at.tight);
+      if (study && at.cap) caps.push(what + ': ' + at.cap); if (at.stands) feet.push(what + ': ' + at.stands); if (at.away) gone.push(what + ': ' + at.away); if (at.line) lines.push(what + ': ' + at.line); if (at.beside) sides.push(what + ': ' + at.beside); if (at.tight) tights.push(what + ': ' + at.tight); if (at.bar) bars.push(what + ': ' + at.bar);
     };
     for (const { id, state, led: lead } of ch.shows) {
       led = lead; if (H === 544 && !state) await stage.evaluate(() => window.kinds());
@@ -427,7 +450,7 @@ async function look(browser, ch, [W, H]) {
       if (H === 544 && !state) { const kinds = (await stage.evaluate(() => window.kinds())).filter((k) => !met.has(k)); if (kinds.length) solid.push(id); kinds.forEach((k) => met.add(k)); }
       if (SHOTS && (ALL || at.cut || at.over || !at.drawn)) await page.screenshot({ path: join(SHOTS, `${ch.name.replace('/', '-')}-${W}-${what.replace(/[^\w.-]+/g, '_').slice(0, 70)}.jpg`), type: 'jpeg', quality: 80 });
       if (at.id === id && await stage.evaluate(turned, 1)) {      /* a map that has a 2D/3D switch. The globe is looked at too (room()), and if its last line needs a taller sheet, the map comes back smaller than it was */
-        await page.waitForTimeout(30); note(await now(), what + ' as a globe'); if (!state) await stage.evaluate(() => document.querySelector('figure.sim.on')._api.rec.rooms.forEach((r) => r())); await stage.evaluate(turned, 0);
+        await page.waitForTimeout(30); const ball = await now(); note(ball, what + ' as a globe'); if (at.sits && (!ball.sits || Math.hypot(ball.sits[0] - at.sits[0], ball.sits[1] - at.sits[1]) > 1)) bars.push(what + ': pressed, it goes away from ' + at.sits.slice(0, 2).map(Math.round) + ' to ' + (ball.sits || []).slice(0, 2).map(Math.round)); if (!state) await stage.evaluate(() => document.querySelector('figure.sim.on')._api.rec.rooms.forEach((r) => r())); await stage.evaluate(turned, 0);
       }
       if (!state && at.drawn) {
         await say({ show: id }); await say({ show: id }); await page.waitForTimeout(40);
@@ -446,6 +469,7 @@ async function look(browser, ch, [W, H]) {
     check(name + ': the line of a slider is full up to its knob', !lines.length, lines.join(' | '));
     check(name + ': the control that the text asks for is in sight', !asks.length, asks.join(' | '));
     check(name + ': the controls stand clear of one another', !tights.length, '\n        ' + tights.join('\n        '));
+    check(name + ': the 2D/3D switch of a map stands wholly on it or wholly beside it, covers no word and stays under the hand', !bars.length, '\n        ' + bars.join('\n        '));
     if (open) check(name + ': on the whole screen it is large, and all the rest stands beside it', !sides.length, '\n        ' + sides.join('\n        '));
     if (study) {
       check(name + ': the caption is under the drawing', !caps.length, caps.join(' | '));
@@ -733,9 +757,10 @@ async function paper() {
       const lum = (p) => [0.2126, 0.7152, 0.0722].reduce((sum, k, i) => { const v = p[i] / 255; return sum + k * (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); }, 0.05), engine = (name) => getComputedStyle(root).getPropertyValue(name).trim();
       const draw = async (what, fn, ok) => { g.clearRect(0, 0, 400, 200); fn(); await new Promise((r) => setTimeout(r)); const said = ok(); if (said !== true) out[what] = said; };
       const say = (p, yes) => yes || p.join(','), bow = 34 - 15 * Math.SQRT1_2;
+      let glow;
       for (const day of [true, false]) {
         postMessage({ campusStage: 1, cap: true, free: true, full: false, day }, '*'); await new Promise((r) => { const i = setInterval(() => { if (root.classList.contains('day') === day && root.classList.contains('free')) { clearInterval(i); r(); } }, 5); });
-        const when = day ? ' by day' : ' at night', line = engine('--line');
+        const when = day ? ' by day' : ' at night', line = engine('--line'); if (!day) glow = engine('--b');
         await draw('a frame around a photograph' + when, () => { g.drawImage(im, ...A); g.strokeStyle = '#C03030'; g.strokeRect(19, 19, 162, 102); }, () => { const p = at(bow, bow), q = at(20, 20); return say([...p, ...q], near(p, '#C03030') && q[3] < 40); });
         await draw('a quiet frame around it' + when, () => { g.drawImage(im, ...A); g.strokeStyle = line; g.strokeRect(19, 19, 162, 102); }, () => { const p = at(100, 19); return say(p, day ? p[3] < 40 : near(p, line)); });
         await draw('a dark field' + when, () => { const d = g.createLinearGradient(0, 20, 0, 120); d.addColorStop(0, '#0B1018'); d.addColorStop(1, '#060A10'); flat(d, 20, 20, 120, 100); }, () => { const p = at(21, 21), q = at(80, 70); return say([...p, ...q], near(q, '#080D14') && (day ? p[3] < 40 : p[3] > 200)); });
@@ -748,9 +773,27 @@ async function paper() {
           return best > 4.3 || best.toFixed(2);
         });
       }
+      /* a globe, as the drawings make one: a photograph in a circle. ink: the colour of a line on paper, glow: the same one at night */
+      const ink = engine('--b'), globe = () => { g.save(); g.beginPath(); g.arc(100, 100, 60, 0, 2 * Math.PI); g.clip(); g.drawImage(im, 40, 40, 120, 120); g.restore(); };
+      const way = (color, ...L) => { g.strokeStyle = color; g.beginPath(); L.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...p)); g.stroke(); }, two = (x, y, X, Y) => { const p = at(x, y), q = at(X, Y); return say([...p, ...q], near(p, glow) && near(q, ink)); };
+      const marks = () => { g.drawImage(im, ...A); g.strokeStyle = ink; g.strokeRect(19, 19, 162, 102); };
+      await draw('a frame that marks a photograph', marks, () => { const p = at(100, 19); return say(p, near(p, ink)); });
+      await draw('a frame that marks a part of a photograph', () => { g.drawImage(im, 0, 0, 400, 200); marks(); }, () => { const p = at(100, 19); return say(p, near(p, glow)); });
+      await draw('a track that goes round a globe, nearly up to its rim', () => { globe(); way(ink, ...Array.from({ length: 45 }, (_, i) => [45 + i * 2.5, 100 + 48 * Math.sin(i / 22 * Math.PI)])); }, () => { const p = at(100, 100); return say(p, near(p, glow)); });
+      await draw('a ring around a globe', () => { globe(); g.strokeStyle = ink; g.beginPath(); g.arc(100, 100, 64, 0, 2 * Math.PI); g.stroke(); }, () => { const p = at(100, 36); return say(p, near(p, ink)); });
+      await draw('a line that comes from the paper and goes on over a globe', () => { globe(); way(ink, [80, 100], [300, 100]); }, () => two(110, 100, 250, 100));
+      await draw('the same over a photograph', () => { g.drawImage(im, ...A); way(ink, [100, 70], [300, 70]); }, () => two(150, 70, 250, 70));
+      await draw('the same, half transparent', () => { globe(); way(ink + '80', [80, 100], [300, 100]); }, () => {
+        const p = at(110, 100), q = at(250, 100), mix = '#' + [1, 3, 5].map((i) => Math.round((parseInt(glow.slice(i, i + 2), 16) + parseInt('#2F5F3A'.slice(i, i + 2), 16)) / 2).toString(16).padStart(2, '0')).join('');
+        return say([...p, ...q], near(p, mix) && near(q, ink, 128));
+      });
+      /* the Earth of the engine, first as large as its picture, but for its glow, and then larger than it */
+      await new Promise((r) => { const i = setInterval(() => { if (Campus.earth(g, 100, 100, 96)) { clearInterval(i); r(); } }, 20); });
+      await draw('an Earth whose glow alone is cut', () => Campus.earth(g, 100, 100, 96), () => { const p = at(100, 8), q = at(100, 193); return say([...p, ...q], p[3] > 250 && q[3] > 250); });
+      await draw('an Earth that is larger than its picture', () => Campus.earth(g, 100, 260, 200), () => { const p = at(100, 160), q = at(100, 199); return say([...p, ...q], p[3] > 250 && q[3] < 40); });
       c.remove(); return out;
     });
-    check(name + ': whole frames, round fields, words that can be read, quiet lines', !Object.keys(r).length, JSON.stringify(r));
+    check(name + ': whole frames, round fields, words that can be read, quiet lines, lines and marks that are seen on a globe and on paper, and an Earth that is whole', !Object.keys(r).length, JSON.stringify(r));
   } catch (e) { check(name, false, String(e).slice(0, 200)); }
   await ctx.close();
 }
@@ -786,6 +829,32 @@ async function comes() {
   await ctx.close();
 }
 await comes();
+/* two drawings that keep a colour from the moment they are built, as many do. One is seen while the light of the page turns, the other one was built ahead */
+async function dawn() {
+  const ctx = await browsers[0].newContext({ viewport: { width: 400, height: 544 }, reducedMotion: 'reduce', locale: 'he-IL' }), page = await ctx.newPage(), name = 'the light of the page turns';
+  const say = (m) => page.evaluate((m) => window.postMessage({ campusStage: 1, ...m }, '*'), m), show = async (id) => { await say({ show: id, state: null, ms: 0 }); await page.waitForFunction(shown, id, SLOW); };
+  /* what is seen: its colour and the engine's, where its slider and its point stand, and how many of it there are */
+  const see = (id) => page.evaluate(async (id) => {
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r))));
+    const f = document.querySelector('figure.sim.on'), c = f.querySelector('.sim-stage canvas'), hex = (a) => '#' + [...a].slice(0, 3).map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+    return { is: hex(c.getContext('2d').getImageData(c.width >> 1, c.height >> 1, 1, 1).data), engine: getComputedStyle(document.documentElement).getPropertyValue('--a').trim().toUpperCase(), set: +f.querySelector('input').value + ' ' + window.point[id], of: document.querySelectorAll(`figure[data-sim="${id}"]`).length };
+  }, id);
+  try {
+    await page.goto(BASE + chapters[0].page); await page.waitForSelector('html.stage');
+    await page.evaluate(() => { window.point = {}; for (const id of ['dawn', 'ahead']) Campus.sim(id, (host, api) => {
+      const cv = api.canvas(0.6), kept = api.colors.a; let at = window.point[id] = 1; api.slider({ label: 'x', min: 0, max: 10, step: 1, value: 2 }); api.keeps(() => at, (v) => { window.point[id] = at = v; });
+      api.onDraw(() => { cv.ctx.clearRect(0, 0, cv.w, cv.h); cv.ctx.fillStyle = kept; cv.ctx.fillRect(0, 0, cv.w, cv.h); }); host.closest('figure')._to = (v) => { window.point[id] = at = v; };
+    }); });
+    const wrong = [], look = async (id, what) => { const r = await see(id); if (r.is !== r.engine || r.set !== '7 5' || r.of !== 1) wrong.push(what + ': ' + JSON.stringify(r)); return r.is; };
+    await say({ ready: ['ahead'] }); await show('dawn');
+    await page.evaluate(() => { for (const f of document.querySelectorAll('figure[data-sim="dawn"],figure[data-sim="ahead"]')) { const x = f.querySelector('input'); x.value = 7; x.dispatchEvent(new Event('input', { bubbles: true })); f._to(5); } });
+    const night = await look('dawn', 'at night'); await say({ day: true }); const day = await look('dawn', 'by day'); await show('ahead'); await look('ahead', 'one that was built ahead');
+    await say({ day: false }); await look('ahead', 'at night again'); await show('dawn'); await look('dawn', 'and the first one');
+    check(name + ': a drawing has the colours of the new light, and what a hand has set stays', !wrong.length && night !== day, wrong.join('; ') || night + ' in both');
+  } catch (e) { check(name, false, String(e).slice(0, 200)); }
+  await ctx.close();
+}
+await dawn();
 if (SIZES.some(([, h]) => h === 544)) await starts();
 /* the clock is moved: the painter that falls first is twenty seconds old, and the one after it five */
 async function falls() {

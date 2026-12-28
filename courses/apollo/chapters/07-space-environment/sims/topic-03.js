@@ -73,15 +73,17 @@
       ctx.clearRect(0, 0, w, hh);
       /* left: the grain beside a one-shekel coin, same scale */
       var pw = sc.pw, ph = sc.ph, mmpx = sc.mmpx, cx = sc.cx, cy = sc.cy;
-      K.ring(ctx, cx, cy, 9 * mmpx, C.muted, 1.5); K.text(ctx, 'מטבע של שקל', cx, cy + 9 * mmpx + 13, C.muted, K.SMALL, 'center', true);
+      K.ring(ctx, cx, cy, 9 * mmpx, C.muted, 1.5);
+      /* in a small place the coin's name stands in two lines, clear of the largest grain */
+      (nar || mmpx > 1.4 ? ['מטבע של שקל'] : ['מטבע', 'של שקל']).forEach(function (s, i) { K.text(ctx, s, cx, cy + 9 * mmpx + 13 + 14 * i, C.muted, K.SMALL, 'center', true); });
       var gx = sc.gx, gr = Math.max(1.2, d / 2 * mmpx);
       K.dot(ctx, gx, cy, gr, C.b); if (gr < 4) K.ring(ctx, gx, cy, 9, C.b + '66', 1, [2, 3]);
       K.text(ctx, 'הגרגר: ' + sizeTxt(d), gx, cy + Math.max(gr, 9) + 13, C.b, K.SMALL, 'center', true);
       /* right: the energy on a logarithmic ladder */
-      var lx = nar ? 44 : pw + 50, ly = nar ? ph + 8 : 22, lh = hh - ly - 22, lo = -4, hi = 10, Y = function (j) { return ly + lh - (K.clamp(Math.log10(j), lo, hi) - lo) / (hi - lo) * lh; }, e;
+      var lx = nar ? 44 : pw + 50, ly = nar ? ph + 8 : 26, lh = hh - ly - 22, lo = -4, hi = 10, Y = function (j) { return ly + lh - (K.clamp(Math.log10(j), lo, hi) - lo) / (hi - lo) * lh; }, e;
       K.line(ctx, lx, ly, lx, ly + lh, C.muted, 1.5);
       for (e = lo; e <= hi; e += 2) { K.line(ctx, lx - 4, Y(Math.pow(10, e)), lx, Y(Math.pow(10, e)), C.muted, 1); K.text(ctx, X.pow10(e), lx - 7, Y(Math.pow(10, e)), C.muted, '600 11px "Noto Sans Hebrew", sans-serif', 'right'); }
-      K.text(ctx, 'ג\'אול', lx - 16, ly - 10, C.muted, K.SMALL, 'center', true);
+      K.text(ctx, 'ג\'אול', lx - 16, ly - 16, C.muted, K.SMALL, 'center', true);
       LADDER.forEach(function (r) { K.line(ctx, lx, Y(r[0]), lx + 14, Y(r[0]), C.a, 1.5); K.text(ctx, r[1], lx + 20, Y(r[0]), C.a, K.SMALL, 'left', true); });
       var ey = Y(E), ex = w - 14, from = lx;
       /* the line of the grain never crosses the name of a step it is near: it goes on after it */
