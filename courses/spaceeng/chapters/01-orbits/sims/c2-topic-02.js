@@ -40,7 +40,7 @@
       R.word(ctx, 'מטרים', x0 + 5 * k, yG + 17, C.muted, K.SMALL, true);
       R.ball(ctx, x0, y, r, C.a); R.ball(ctx, xb, y, r, C.you);
       R.word(ctx, tc.toFixed(1) + ' שניות', w / 2, 20, C.text, K.LABEL, true);
-      if (t >= TF && vx.value > 0) R.word(ctx, R.lr(f(vx.value * TF) + ' m'), Math.min(xb, w - 26), y - r - 13, C.you, F.num);
+      if (t >= TF && vx.value > 0) R.word(ctx, f(vx.value * TF) + ' מ\'', Math.min(xb, w - 26), y - r - 13, C.you, F.num, true);
       if (vx.value === 0) say('בלי מהירות אופקית שני הכדורים נופלים זה לצד זה ופוגעים בקרקע אחרי <b>' + TF.toFixed(2) + ' ש\'</b>.');
       else say('שני הכדורים פוגעים בקרקע באותו רגע, אחרי <b>' + TF.toFixed(2) + ' ש\'</b>. הכדור שנזרק ב-<b>' + vx.value.toFixed(0) + ' מ\'/ש</b> נוחת <b>' + (vx.value * TF).toFixed(1) +
         ' מ\'</b> מהמגדל. המהירות האופקית שלו לא משתנה בדרך, והאנכית גדלה בדיוק כמו אצל הכדור שנשמט: <b>' + (G0 * TF).toFixed(1) + ' מ\'/ש</b> ברגע הפגיעה.');

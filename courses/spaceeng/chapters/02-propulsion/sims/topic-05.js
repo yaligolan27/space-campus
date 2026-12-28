@@ -32,7 +32,7 @@
       u += dt * FAST * K.clamp(0.06 + since / 0.9, 0, 1) / burn().tb; if (u >= 1) { u = 1; run = false; }       // the first metres are slower, so that the start is seen
     });
     function parts() { var w = K.clamp(cv.w * 0.3, 108, cv.h * 0.62); return [{ x: 0, y: 0, w: w, h: cv.h }, { x: w + 6, y: cv.low ? 4 : 0, w: cv.w - w - 6, h: cv.h - (cv.low ? 4 : 0) }]; }
-    function axes(ctx) { return L.graph(ctx, parts()[1], { x: [0, 440], y: [0, 4900], xt: [0, 100, 200, 300, 400], yt: [0, 1000, 2000, 3000, 4000], xn: 'שניות מההמראה', yn: 'מהירות (מ/ש)' }, C); }
+    function axes(ctx) { return L.graph(ctx, parts()[1], { x: [0, 440], y: [0, 4900], xt: [0, 100, 200, 300, 400], yt: [0, 1000, 2000, 3000, 4000], xn: 'שניות מההמראה', yn: 'מהירות (מ\'/ש)' }, C); }
     function longest() { return (1 - 1 / RAT) * CEX / G; }                              // seconds of burning when the thrust only just lifts the launcher
     var hand = api.grab(cv, [{ at: function () { var P = axes(null), T = burn().tb; return [P.X(T), P.Y(burn().v(T) - G * T)]; }, off: function () { return mode === 'hover'; },
       set: function (x) { tw.set(longest() / K.clamp(axes(null).XI(x), longest() / 4, longest())); }, end: function () { light(); } }], { hint: 'גררו את הנקודה' });
@@ -75,7 +75,7 @@
       /* the distance between them now, and in the end */
       var x = P.X(now), ya = P.Y(B.v(now)), yz = P.Y(real(now)), end = P.X(T), ye = P.Y(hov ? 0 : IDEAL - G * T);
       if (yz - ya > 3) { K.line(ctx, x, ya, x, yz, red, 2.6); K.line(ctx, x - 5, ya, x + 5, ya, red, 2.6); }
-      var t1 = 'הכבידה לקחה', t2 = K.fmt(G * now, 0) + ' מ/ש', w = Math.max(L.wide(ctx, t1, K.SMALL), L.wide(ctx, t2, bold)), right = hov ? end - 12 : end + 12 + 9 * K.clamp((tw.value - 1.6) / 0.8, 0, 1) + w,      // beside a short distance it leaves room for the ring of the point too
+      var t1 = 'הכבידה לקחה', t2 = K.fmt(G * now, 0) + ' מ\'/ש', w = Math.max(L.wide(ctx, t1, K.SMALL), L.wide(ctx, t2, bold)), right = hov ? end - 12 : end + 12 + 9 * K.clamp((tw.value - 1.6) / 0.8, 0, 1) + w,      // beside a short distance it leaves room for the ring of the point too
         mid = hov ? P.Y(1500) : Math.max((P.Y(IDEAL) + ye) / 2, P.Y(IDEAL) + big * 0.55 + 6);
       word(t1, right, mid - big * 0.55, red, K.SMALL, 16); word(t2, right, mid + big * 0.55, red, bold, big + 2);
       word('בלי כבידה', Math.min(P.x1, end + L.wide(ctx, 'בלי כבידה', K.SMALL) / 2), P.Y(IDEAL) - 13, C.c, K.SMALL, 16);
@@ -130,7 +130,7 @@
       H.rect(ctx, Math.min(mid, X(help)), by, Math.abs(X(help) - mid), 14, help >= 0 ? C.a : (C.bad || C.d));
       K.line(ctx, mid, by - 4, mid, by + 18, C.muted, 1);
       K.text(ctx, '+465', bx + bw, by + 30, C.muted, K.NUMS, 'right'); K.text(ctx, '0', mid, by + 30, C.muted, K.NUMS, 'center'); K.text(ctx, '−465', bx, by + 30, C.muted, K.NUMS, 'left');
-      K.text(ctx, (help >= 0 ? '+' : '') + K.fmt(help, 0) + ' מ/ש', K.clamp(X(help), bx + 40, bx + bw - 40), by + 50, help >= 0 ? C.a : (C.bad || C.d), K.LABEL, 'center', true);
+      K.text(ctx, (help >= 0 ? '+' : '') + K.fmt(help, 0) + ' מ\'/ש', K.clamp(X(help), bx + 40, bx + bw - 40), by + 50, help >= 0 ? C.a : (C.bad || C.d), K.LABEL, 'center', true);
       var iy = by + 88;
       K.text(ctx, 'הנטייה של המסלול: ' + K.fmt(inc, 1) + '°', bx + bw, iy, C.you, K.LABEL, 'right', true);
       K.text(ctx, 'הנטייה הקטנה ביותר מכאן: ' + K.fmt(lat, 1) + '°', bx + bw, iy + 22, C.muted, K.SMALL, 'right', true);

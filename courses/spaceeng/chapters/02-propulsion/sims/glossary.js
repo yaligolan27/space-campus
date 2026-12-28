@@ -46,7 +46,7 @@
       N.sky(ctx, r, 60, api, 0.86); toss(ctx, api, C.b, s < 0 ? s * 0.9 : s, 1, w * 0.56, r.h * 0.96, p); word(ctx, w, 'תנע שווה לכל צד: הסכום נשאר אפס', m, 16, '#FFFFFF'); dark(ctx, r, q.veil);
     });
     ctx.save(); ctx.globalAlpha = 1 - q.veil; if (b > 3) { H.round(ctx, m - 1.5 - b, y - 6, b, 12, Math.min(5, b / 2), C.b); H.round(ctx, m + 1.5, y - 6, b, 12, Math.min(5, b / 2), C.you); } ctx.restore();
-    [['הכדור', '5 ק"ג · 10 מ/ש', w * 0.25, C.b], ['החליפה', '100 ק"ג · 0.5 מ/ש', w * 0.75, C.you]].forEach(function (o) { T(ctx, o[0], o[2], y + 18, o[3]); T(ctx, o[1], o[2], y + 34, C.text); });
+    [['הכדור', '5 ק"ג · 10 מ\'/ש', w * 0.25, C.b], ['החליפה', '100 ק"ג · 0.5 מ\'/ש', w * 0.75, C.you]].forEach(function (o) { T(ctx, o[0], o[2], y + 18, o[3]); T(ctx, o[1], o[2], y + 34, C.text); });
   }));
   Campus.gloss('g-impulse', pic(0.76, function (ctx, w, h, t, C, api) {              // a strong short push and a weak long one: the same area
     var x0 = 24, x1 = w - 4, y0 = 30, y1 = h - 22, W = x1 - x0, Q = y1 - y0, now = ((t + 5.2) % 7.4) / 5, B = [[0.03, 0.15, 0.96, C.b], [0.26, 0.72, 0.96 * 0.15 / 0.72, C.you]], low = y1 - B[1][2] * Q, s = 30;

@@ -16,7 +16,7 @@
   Campus.sim('t7-fuel', function (host, api) {
     var S = window.Sat3, L = window.Lab, C = api.colors, cv = L.canvas(api, K.narrow() ? 0.95 : 0.66), DRY = 400, YAW = 107, DIP = 14, GAP = 0.2, eng = 'hyd', now = null;
     var SUN = S.unit([-0.35, 0.55, -0.76]), STEEL = '#9aa3b0', X = [1, 0, 0], BACK = S.turn([0, 1, 0], -90), WING = 24;
-    var dv = H.logSlider(api, { label: 'שינוי מהירות', min: 0.5, max: 10000, value: 100, unit: 'מ/ש' });
+    var dv = H.logSlider(api, { label: 'שינוי מהירות', min: 0.5, max: 10000, value: 100, unit: 'מ\'/ש' });
     var pick = api.choice({ label: 'מנוע', options: [{ value: 'hyd', label: 'הידרזין' }, { value: 'bi', label: 'דו-רכיבי' }, { value: 'el', label: 'חשמלי' }], value: 'hyd', onChange: function (v) { eng = v; } });
     var say = L.say(api);
     api.note('משוואת הרקטה, לשלושה מנועים טיפוסיים: דחף סגולי של 220, 320 ו-1,600 שניות. הלוויין שוקל 400 ק"ג בלי דלק. כל מכל הוא הכדור שמכיל בדיוק את הדלק של התמרון, ולמנוע הדו-רכיבי יש שניים: אחד לדלק ואחד למחמצן. כדי שיראו אותו, המכל מצויר מאחורי הלוויין; בלוויינים קטנים הוא בפנים. החישוב לא מוסיף את המסה של המכל עצמו, ומניח פעימה קצרה: מנוע חשמלי חסכוני מאוד, אבל תמרון גדול נמשך איתו שבועות או חודשים. ציר שינוי המהירות לוגריתמי.');
@@ -34,7 +34,7 @@
       var w = cv.w, h = cv.h, side = cv.low || (h < 480 && w / h > 1.4), y = cv.low ? 6 : 0, top = Math.round(h * (h < 300 ? 0.58 : 0.56));
       return side ? { A: { x: 0, y: 0, w: Math.round(w * 0.5), h: h }, B: { x: w * 0.5 + 8, y: y, w: w * 0.5 - 12, h: h - y } } : { A: { x: 0, y: 0, w: w, h: top }, B: { x: 0, y: top + 6, w: w, h: h - top - 6 } };
     }
-    function graph(ctx, B) { return L.graph(ctx, B, { x: [0.5, 10000], xlog: true, y: [0, 1], xt: B.w < 250 ? [1, 100, 10000] : [1, 10, 100, 1000, 10000], yt: B.h < 150 ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1], fx: function (v) { return fmt(v); }, fy: function (v) { return Math.round(v * 100) + '%'; }, xn: B.w < 260 ? 'שינוי המהירות, מ/ש' : 'שינוי המהירות, מטר בשנייה', yn: ' ', pad: [42, 26, 14, 40] }, C); }
+    function graph(ctx, B) { return L.graph(ctx, B, { x: [0.5, 10000], xlog: true, y: [0, 1], xt: B.w < 250 ? [1, 100, 10000] : [1, 10, 100, 1000, 10000], yt: B.h < 150 ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1], fx: function (v) { return fmt(v); }, fy: function (v) { return Math.round(v * 100) + '%'; }, xn: B.w < 260 ? 'שינוי המהירות, מ\'/ש' : 'שינוי המהירות, מטר בשנייה', yn: ' ', pad: [42, 26, 14, 40] }, C); }
     function line(P, e) { var a = [], x; for (x = P.x0; x < P.x1 + 1; x += 2) a.push([Math.min(x, P.x1), P.Y(H.propFrac(P.XI(Math.min(x, P.x1)), ENG[e][0]))]); return a; }
     function setDv(v) { dv.set(K.clamp(H.tidy2(K.clamp(v, 0.5, 10000)), 0.5, 10000)); }
     var hand = api.grab(cv, [{ at: function () { return graph(null, box().B).at(dv.value, H.propFrac(dv.value, ENG[eng][0])); }, set: function (x) { setDv(graph(null, box().B).XI(x)); } }], { hint: 'גררו את הנקודה לאורך העקומה' });
@@ -87,7 +87,7 @@
       K.text(ctx, share(f) + ' מהמסה הם דלק', P.x1, P.y0 - 13, col, K.LABEL, 'right', true);
 
       var other = eng === 'el' ? 'hyd' : 'el';
-      say('שינוי מהירות של <b>' + fmt(dv.value, dv.value < 10 ? 1 : 0) + ' מ/ש</b> ב' + ENG[eng][1] + ' דורש <b>' + mass(kg) + '</b> דלק ללוויין של ' + DRY + ' ק"ג: <b>' + share(f) + '</b> מהמסה ברגע התמרון. ב' + ENG[other][1] + ' היו דרושים <b>' + mass(fuel(other)) + '</b>.');
+      say('שינוי מהירות של <b>' + fmt(dv.value, dv.value < 10 ? 1 : 0) + ' מ\'/ש</b> ב' + ENG[eng][1] + ' דורש <b>' + mass(kg) + '</b> דלק ללוויין של ' + DRY + ' ק"ג: <b>' + share(f) + '</b> מהמסה ברגע התמרון. ב' + ENG[other][1] + ' היו דרושים <b>' + mass(fuel(other)) + '</b>.');
     });
     function share(f) { return f < 5e-5 ? 'פחות מ-0.01%' : fmt(f * 100, f < 0.1 ? f < 0.001 ? 2 : 1 : 0) + '%'; }
     function mass(m) { return m < 0.95 ? fmt(m * 1000, 0) + ' גרם' : m < 9.5 ? fmt(m, 1) + ' ק"ג' : m < 9950 ? fmt(m, 0) + ' ק"ג' : fmt(m / 1000, 0) + ' טון'; }
@@ -148,8 +148,8 @@
       hand.paint(ctx);
       if (same) out.set('היעד הוא המסלול שהלוויין כבר נמצא בו, בגובה <b>' + fmt(h0) + ' ק"מ</b>. אין צורך בפעימה.');
       else if (stage === 0) out.set('הלוויין במסלול מעגלי בגובה <b>' + fmt(h0) + ' ק"מ</b>, במהירות של <b>' + fmt(T.v1, 2) + ' ק"מ בשנייה</b>. היעד: מסלול מעגלי ' + (down ? 'נמוך יותר, ' : '') + 'בגובה <b>' + fmt(alt.h) + ' ק"מ</b>, ' + (down ? 'שבו המהירות גדולה יותר: <b>' + fmt(T.v2, 2) + ' ק"מ בשנייה</b>' : 'שבו המהירות היא <b>' + fmt(T.v2, 2) + ' ק"מ בשנייה</b> בלבד') + '. עברו לשלב הבא ותנו פעימה.');
-      else if (stage === 1) out.set('פעימה אחת ' + (down ? 'נגד כיוון' : 'בכיוון') + ' התנועה: <b>' + fmt(T.dv1 * 1000, 0) + ' מ/ש</b>. הצד הנגדי של המסלול ' + (down ? 'ירד' : 'עלה') + ' לגובה <b>' + fmt(alt.h) + ' ק"מ</b>, אבל נקודת הפעימה נשארה בגובה <b>' + fmt(h0) + ' ק"מ</b>, והלוויין חוזר אליה בכל הקפה. זה עוד לא מסלול מעגלי. בנקודה ' + (down ? 'הנמוכה הוא נע ב-<b>' + fmt(T.va, 2) + ' ק"מ בשנייה</b>, מהר מדי' : 'הגבוהה הוא נע רק ב-<b>' + fmt(T.va, 2) + ' ק"מ בשנייה</b>, לאט מדי') + ' בשביל להישאר שם.');
-      else out.set('פעימה שנייה בנקודה ' + (down ? 'הנמוכה' : 'הגבוהה') + ', <b>' + K.dur(T.time) + '</b> אחרי הראשונה: עוד <b>' + fmt(T.dv2 * 1000, 0) + ' מ/ש</b> ' + (down ? 'נגד כיוון' : 'בכיוון') + ' התנועה. עכשיו גם הצד השני ' + (down ? 'ירד' : 'עלה') + ', והמסלול מעגלי בגובה <b>' + fmt(alt.h) + ' ק"מ</b>. המחיר הכולל: <b>' + fmt(T.dv * 1000, 0) + ' מ/ש</b>.');
+      else if (stage === 1) out.set('פעימה אחת ' + (down ? 'נגד כיוון' : 'בכיוון') + ' התנועה: <b>' + fmt(T.dv1 * 1000, 0) + ' מ\'/ש</b>. הצד הנגדי של המסלול ' + (down ? 'ירד' : 'עלה') + ' לגובה <b>' + fmt(alt.h) + ' ק"מ</b>, אבל נקודת הפעימה נשארה בגובה <b>' + fmt(h0) + ' ק"מ</b>, והלוויין חוזר אליה בכל הקפה. זה עוד לא מסלול מעגלי. בנקודה ' + (down ? 'הנמוכה הוא נע ב-<b>' + fmt(T.va, 2) + ' ק"מ בשנייה</b>, מהר מדי' : 'הגבוהה הוא נע רק ב-<b>' + fmt(T.va, 2) + ' ק"מ בשנייה</b>, לאט מדי') + ' בשביל להישאר שם.');
+      else out.set('פעימה שנייה בנקודה ' + (down ? 'הנמוכה' : 'הגבוהה') + ', <b>' + K.dur(T.time) + '</b> אחרי הראשונה: עוד <b>' + fmt(T.dv2 * 1000, 0) + ' מ\'/ש</b> ' + (down ? 'נגד כיוון' : 'בכיוון') + ' התנועה. עכשיו גם הצד השני ' + (down ? 'ירד' : 'עלה') + ', והמסלול מעגלי בגובה <b>' + fmt(alt.h) + ' ק"מ</b>. המחיר הכולל: <b>' + fmt(T.dv * 1000, 0) + ' מ\'/ש</b>.');
     }
     api.onDraw(draw);
     api.loop(function (dt) { clock += dt; draw(); });

@@ -57,7 +57,7 @@
       hand.paint(ctx);
       var p = H.bulgePull(K.RE + H_BELT, lat.value), ang = Math.atan(p.side / p.centre) * R2D;
       if (Math.abs(p.side) < 2e-4) out.set('בקו רוחב <b>' + fmt(Math.abs(lat.value)) + '°</b> ' + (Math.abs(lat.value) < 45 ? 'הלוויין נמצא במישור המשווה' : 'הלוויין נמצא מעל הקוטב') + ': החגורה מושכת אותו בדיוק לכיוון מרכז כדור הארץ, ואין משיכה צידית.');
-      else out.set('בקו רוחב <b>' + fmt(Math.abs(lat.value)) + '° ' + (lat.value > 0 ? 'צפון' : 'דרום') + '</b> החגורה מושכת את הלוויין גם הצידה, ' + (lat.value > 0 ? 'דרומה' : 'צפונה') + ', אל מישור המשווה: <b>' + fmt(Math.abs(p.side) * 1000, 1) + ' מ"מ/ש²</b>, לעומת <b>' + fmt(p.centre, 2) + ' מ/ש²</b> אל המרכז. זה אחד חלקי <b>' + fmt(p.centre / Math.abs(p.side), 0) + '</b>, והכבידה סוטה מכיוון המרכז ' + (Math.abs(ang) < 0.005 ? 'בפחות מ-<b>0.01°</b>.' : 'ב-<b>' + fmt(Math.abs(ang), 2) + '°</b> בלבד.'));
+      else out.set('בקו רוחב <b>' + fmt(Math.abs(lat.value)) + '° ' + (lat.value > 0 ? 'צפון' : 'דרום') + '</b> החגורה מושכת את הלוויין גם הצידה, ' + (lat.value > 0 ? 'דרומה' : 'צפונה') + ', אל מישור המשווה: <b>' + fmt(Math.abs(p.side) * 1000, 1) + ' מ"מ/ש²</b>, לעומת <b>' + fmt(p.centre, 2) + ' מ\'/ש²</b> אל המרכז. זה אחד חלקי <b>' + fmt(p.centre / Math.abs(p.side), 0) + '</b>, והכבידה סוטה מכיוון המרכז ' + (Math.abs(ang) < 0.005 ? 'בפחות מ-<b>0.01°</b>.' : 'ב-<b>' + fmt(Math.abs(ang), 2) + '°</b> בלבד.'));
     });
   });
 

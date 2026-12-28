@@ -13,7 +13,7 @@
   Campus.sim('t4-ratio', function (host, api) {
     var S = window.Sat3, L = window.Lab, R = window.Real, V = window.Launcher, C = api.colors, cv = L.canvas(api, K.narrow() ? 0.86 : 0.66), sel = 2, dv = 3000, now = 3000, ex = Math.log(H.cOf(340)), MAX = 36;
     var pick = api.choice({ label: 'מנוע', options: ENG.map(function (e, k) { return { value: k, label: e[0] }; }), value: 2, onChange: function (v) { sel = v; } });
-    var sd = api.slider({ label: 'שינוי מהירות', min: 0, max: 12000, step: 100, value: dv, unit: 'מ/ש', digits: 0, onInput: function (v) { dv = v; } });
+    var sd = api.slider({ label: 'שינוי מהירות', min: 0, max: 12000, step: 100, value: dv, unit: 'מ\'/ש', digits: 0, onInput: function (v) { dv = v; } });
     var say = L.say(api);
     api.note('חישוב לפי משוואת הרקטה. ב-9,400 מטר בשנייה, מהקרקע למסלול נמוך, כבר נכללו ההפסדים בדרך. הגובה של כל מכל מראה כמה הדלק שוקל, לא את הנפח שלו. בטונה שמגיעה נכלל כל מה שאינו דלק: הלוויין, המכלים והמנוע.');
     api.onState(function (s) { if (s.e != null) pick.set(s.e); if (s.dv != null) sd.set(s.dv); });
@@ -71,12 +71,12 @@
       K.text(ctx, 'דלק לכל טונה שמגיעה', 12, 15, 'rgba(222,230,244,0.92)', K.SMALL, 'left', true); hand.paint(ctx, C.text);
 
       /* the axis, and the same axis measured in exhaust speeds: after each of them the share of the propellant is the same for every engine */
-      var y1 = A.h + 11, y2 = A.h + 21, cs = 'c = ' + K.fmt(c / 1000, 1) + ' ק"מ/ש\'', a, b; for (k = 0; k <= 12; k += 2) K.text(ctx, '' + k, G.X(k * 1000), y1, C.muted, K.NUMS); K.text(ctx, 'ק"מ/ש\'', G.x0 - 10, y1, C.muted, K.SMALL, 'right', true);
+      var y1 = A.h + 11, y2 = A.h + 21, cs = 'c = ' + K.fmt(c / 1000, 1) + ' ק"מ/ש', a, b; for (k = 0; k <= 12; k += 2) K.text(ctx, '' + k, G.X(k * 1000), y1, C.muted, K.NUMS); K.text(ctx, 'ק"מ/ש', G.x0 - 10, y1, C.muted, K.SMALL, 'right', true);
       ctx.save(); ctx.beginPath(); ctx.rect(G.x0, y2 - 1, G.x1 - G.x0 + 1, 40); ctx.clip();
       for (k = 0; k * c < 12000; k++) { a = G.X(k * c); b = G.X((k + 1) * c); L.rect(ctx, a + 1, y2, b - a - 2, 13, k % 2 ? C.a + '40' : C.a + '66'); x = (a + Math.min(b, G.x1)) / 2; if (k || b - a < L.wide(ctx, cs, K.SMALL) + 9) K.text(ctx, 'c', x, y2 + 7, C.text, K.SMALL); else K.text(ctx, cs, x, y2 + 7, C.text, K.SMALL, 'center', true); }
       ctx.restore();
       for (k = 1; k * c < 12000 && k < 4; k++) K.text(ctx, pct(1 - Math.exp(-k)), G.X(k * c), y2 + 24, C.text, K.NUMS);
-      say('<b>' + ENG[sel][0] + '</b>, ' + K.fmt(dv) + ' מ/ש: לכל טונה שמגיעה צריך <b>' + ton(need(dv, H.cOf(ENG[sel][1]))) + '</b> דלק. יחס המסות ' + K.fmt(1 + need(dv, H.cOf(ENG[sel][1])), 1) + ', ו-<b>' + pct(H.propFrac(dv, H.cOf(ENG[sel][1]))) + '</b> מהמסה בהתחלה הם דלק.');
+      say('<b>' + ENG[sel][0] + '</b>, ' + K.fmt(dv) + ' מ\'/ש: לכל טונה שמגיעה צריך <b>' + ton(need(dv, H.cOf(ENG[sel][1]))) + '</b> דלק. יחס המסות ' + K.fmt(1 + need(dv, H.cOf(ENG[sel][1])), 1) + ', ו-<b>' + pct(H.propFrac(dv, H.cOf(ENG[sel][1]))) + '</b> מהמסה בהתחלה הם דלק.');
     });
   });
 })();
