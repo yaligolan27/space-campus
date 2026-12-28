@@ -12,7 +12,7 @@
 | s-azur | AZUR SPACE, דף נתונים של תא משולש צומת 3G30C | יעילות 29.2% ו-27.1% אחרי קרינה, 2.70 וולט, 2.41 וולט, מינוס 6.7 אלפיות וולט למעלה, דיודת מעקף לכל תא |
 | s-vanguard | NASA NSSDCA ו-NRL, דפי Vanguard 1; Sputnik 1 בדפי NASA | 1.46 ק"ג, שישה תאים, שידור עד מאי 1964; 83.6 ק"ג מהם 51 ק"ג סוללות, 21 ימים |
 | s-iss | NASA, דפי מערכת החשמל של תחנת החלל | שמונה כנפיים של 35 על 12 מטר, 84 עד 120 קילוואט, 160 וולט, מעבר מניקל-מימן לליתיום-יון |
-| s-juno | NASA/JPL, דפי המשימה Juno | שלושה לוחות, 18,698 תאים, כ-14 קילוואט ליד כדור הארץ וכ-500 ואט ליד צדק |
+| s-juno | NASA/JPL, דפי המשימה Juno ודף המידע "Juno Solar Power"; Wikipedia, "Juno (spacecraft)" לאורך ולמסה | שלושה לוחות באורך 8.9 מטר, 24 מ"ר כל אחד, 18,698 תאים, כ-14 קילוואט ליד כדור הארץ וכ-500 ואט ליד צדק; כ-340 ק"ג יחד, מול כ-225 ק"ג של חמישה MMRTG שנותנים 550 ואט |
 | s-rtg | NASA, "Radioisotope Power Systems" ודף הנתונים MMRTG | כ-110 ואט בהתחלה, 2,000 ואט חום, 4.8 ק"ג, 45 ק"ג, 72 ואט אחרי 17 שנה |
 | s-voyager | NASA/JPL, דפי Voyager | 470 ואט בשיגור, זמן מחצית חיים 87.7 שנים, ירידה של כ-4 ואט בשנה |
 | s-sts | NASA, "Shuttle Reference Manual" ודפי Apollo 13 | שלושה תאי דלק של 7 קילוואט, 28 וולט, מים כתוצר; פיצוץ מכל החמצן ב-1970 |
@@ -63,3 +63,51 @@
 - מצב נוכחי של Voyager 1: משתנה מחודש לחודש, ולכן הטקסט מדבר על הדעיכה ולא על "היום". רק ההדגמה `t5-voyager` מראה את מצב המכשירים, והתאריך (אפריל 2026) כתוב בה. כשמכשיר נוסף נכבה: לעדכן את הטבלה `CARRY` ב-`sims/c5-topic-05.js`.
 - נתונים של לוויינים צבאיים או ישראליים: לא נדרשים ולא נכללו.
 - טבלת מתח הפס לפי הספק של ECSS: לא הצלחנו לקרוא את המקור, ולכן הפרק מראה את החישוב ולא סף מספרי מחייב.
+
+## בדיקה מול המקור, 28.12.2026
+
+כל שורה היא משפט מהקורס שהונח ליד המקור עצמו: דף שנפתח באותו יום, או עמוד בספר שנקרא שוב. "קרוב" פירושו הפרש קטן, והוא מוסבר בשורה. "תוקן" פירושו שהמקור אמר אחרת, והקורס שונה באותו יום.
+
+| איפה | מה כתוב בקורס | מה כתוב במקור | המקור | התוצאה |
+|---|---|---|---|---|
+| פתיחה | ספוטניק 1: 83.6 ק"ג, מהם 51 ק"ג מקור החשמל | 83.6 ק"ג, 51 ק"ג | [ויקיפדיה](https://en.wikipedia.org/wiki/Sputnik_1) | תואם |
+| פתיחה | ספוטניק 1 שידר כשלושה שבועות | 22 ימים | [ויקיפדיה](https://en.wikipedia.org/wiki/Sputnik_1) | תואם |
+| פתיחה | Vanguard 1: שישה תאים סולריים, שידור עד מאי 1964 | שישה תאים, קשר אחרון במאי 1964 | [ויקיפדיה](https://en.wikipedia.org/wiki/Vanguard_1) | תואם |
+| נושא 1 | צל במסלול הגאוסטציונרי: כ-45 ימים, פעמיים בשנה, עד כ-70 דקות | שתי תקופות של 45 ימים, עד 72 דקות ביום | SMAD, עמוד 650 | תואם |
+| נושא 1 | ליד מאדים כל מטר רבוע מקבל כ-590 ואט | 586.2 ואט | [NASA, Mars Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html) | תואם |
+| נושא 1 | ליד צדק כל מטר רבוע מקבל 50 ואט | 50.26 ואט | [NASA, Jupiter Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html) | תואם |
+| נושא 2 | תא משולש צומת נותן 2.41 וולט | 2.40 וולט בדגם הנוכחי של אותה משפחה | [AZUR SPACE, דף נתונים](https://www.azurspace.com/media/uploads/file_links/file/bdb_00010892-01-00_tj3g30-advanced_8x8.pdf) | קרוב. הפרש של פחות מחצי אחוז |
+| נושא 2 | תא צורן בחלל: יעילות של כ-17% | 22% לתא בייצור היום, 14% בטבלת המערכים | SMAD, עמודים 645 ו-648 | קרוב. הערך שלנו בתוך הטווח |
+| נושא 2 | תא משולש צומת: יעילות של 30% | 30.0% בייצור | SMAD, עמוד 645 | תואם |
+| נושא 2 | פער האנרגיה של צורן: 1.12 אלקטרון-וולט | 1.14 | [ויקיפדיה](https://en.wikipedia.org/wiki/Band_gap) | קרוב. הפרש של 2%, לפי הטמפרטורה |
+| נושא 2 | רוב הלוחות שעל הגגות עשויים מצורן | צורן הוא החומר הנפוץ ביותר, בהפרש גדול | [משרד האנרגיה של ארה"ב](https://www.energy.gov/cmei/systems/solar-photovoltaic-cell-basics) | תואם |
+| נושא 3 | מהאנרגיה מגיעים למכשירים 65% דרך הסוללה ו-85% ישר | 0.65 ו-0.85 | SMAD, עמוד 643 | תואם |
+| נושא 3 | מקדם ההרכבה של לוח סולרי: 0.77 | 0.72 כערך מקובל, בטווח 0.49 עד 0.88 | SMAD, עמוד 645 | קרוב. הערך שלנו בתוך הטווח |
+| נושא 3 | תאי צורן מאבדים 3.75% בשנה | עד 3.75% בשנה במסלול נמוך | SMAD, עמוד 647 | תואם |
+| נושא 3 | Juno: יותר מ-18,000 תאים סולריים | 18,698 תאים | [SwRI, אתר המשימה](https://www.missionjuno.swri.edu/news/juno_solar_distance_record_011316) | תואם |
+| נושא 3 | הלוחות של Juno: כ-14 קילוואט ליד כדור הארץ, כ-500 ואט ליד צדק | 14 קילוואט, 500 ואט | [SwRI, אתר המשימה](https://www.missionjuno.swri.edu/news/juno_solar_distance_record_011316) | תואם |
+| נושא 3 | אף חללית לא עבדה ליד שבתאי על חשמל מהשמש | ארבע החלליות שהגיעו לשבתאי נשאו מקור רדיואיזוטופי | [NASA](https://science.nasa.gov/planetary-science/programs/radioisotope-power-systems/missions/) | תואם |
+| נושא 4 | Philae עבדה על הסוללות כ-57 שעות | כמעט 57 שעות | [ESA](https://www.esa.int/Science_Exploration/Space_Science/Rosetta/Pioneering_Philae_completes_main_mission_before_hibernation) | תואם |
+| נושא 4 | בתחנת החלל 24 סוללות ליתיום-יון החליפו 48 של ניקל-מימן | 48 הוחלפו ב-24 | [NASA](https://www.nasa.gov/blogs/spacestation/2021/02/01/spacewalkers-wrap-up-battery-work-and-camera-installations) | תואם |
+| נושא 4 | סוללות ניקל-מימן מרשות פריקה של 35% | תוכננו לפריקה של 35% | [NASA TM-2003-212542](https://ntrs.nasa.gov/api/citations/20030068123/downloads/20030068123.pdf) | תואם |
+| נושא 4 | סוללת ניקל-מימן אוגרת 60 ואט-שעה בכל ק"ג | 60 | SMAD, עמוד 651 | תוקן. היה כתוב 35 |
+| נושא 4 | סוללת ליתיום-יון אוגרת 130 ואט-שעה בכל ק"ג | 125 | SMAD, עמוד 651 | קרוב. הפרש של 4% |
+| נושא 5 | הגנרטור של Curiosity: 110 ואט חשמל, 2,000 ואט חום, 45 ק"ג | 110 ואט, כ-2,000 ואט, 45 ק"ג | [NASA, דף נתונים](https://science.nasa.gov/wp-content/uploads/2024/02/mmrtg-factsheet-updated-5-18-20-1.pdf) | תואם |
+| נושא 5 | פלוטוניום-238: זמן מחצית חיים של 87.7 שנים | כ-88 שנים | [NASA, דף מידע](https://science.nasa.gov/wp-content/uploads/2024/02/app-rps-pu-238-fs-12-10-12-2.pdf) | תואם |
+| נושא 5 | הכור SNAP-10A: כ-500 ואט, 43 ימים | תוכנן ל-500 ואט לפחות, נתן בהתחלה יותר מ-600, 43 ימים | [משרד האנרגיה של ארה"ב](https://www.energy.gov/etec/system-nuclear-auxiliary-power-snap-overview) | קרוב. בקורס כתוב הערך שתוכנן |
+| נושא 5 | הכור KRUSTY: ניסוי של 28 שעות ב-2018 | 28 שעות בהספק מלא | [NASA](https://www.nasa.gov/news-release/demonstration-proves-nuclear-fission-system-can-provide-space-exploration-power/) | תואם |
+| נושא 5 | פולוניום-210: כ-141 קילוואט לק"ג | 140 ואט לגרם, מחצית חיים של 138 ימים | [ויקיפדיה](https://en.wikipedia.org/wiki/Polonium-210) | תואם |
+| נושא 5 | אמריציום-241 מחזיק מאות שנים, וחלש פי חמישה מפלוטוניום-238 | 432.6 שנים; 0.1147 ואט לגרם מול 0.57 | [ויקיפדיה](https://en.wikipedia.org/wiki/Americium-241) | תואם |
+| נושא 5 | פלוטוניום-238 פולט 570 ואט לק"ג | 0.57 ואט לגרם | [ויקיפדיה](https://en.wikipedia.org/wiki/Americium-241) | תואם |
+| נושא 5 | כל חללית Voyager יצאה לדרך עם 470 ואט | 470 ואט בשיגור | [ויקיפדיה](https://en.wikipedia.org/wiki/Voyager_1) | תואם |
+| נושא 5 | Voyager מאבדת כ-4 ואט בכל שנה | כ-4 ואט בשנה | [NASA](https://science.nasa.gov/mission/voyager/frequently-asked-questions/) | תואם |
+| נושא 5 | ב-Voyager 1 פועלים היום שני מכשירים, והשאר כובו בשנים שבהדגמה | תאריכי הכיבוי של כל מכשיר. שניים עוד פועלים | [NASA](https://science.nasa.gov/mission/voyager/where-are-voyager-1-and-voyager-2-now/) | תואם |
+| נושא 5 | הגנרטור של הרכבים על מאדים מכיל 4.8 ק"ג דלק | 4.8 ק"ג | [NASA](https://science.nasa.gov/wp-content/uploads/2024/02/mmrtg-factsheet-updated-5-18-20-1.pdf) | תואם |
+| נושא 5 | מנוע סטירלינג מגיע ליעילות של כ-30% | קרוב ל-30% | [NASA Glenn](https://www.nasa.gov/glenn/research/dynamic-thermal-energy-conversion) | תואם |
+| נושא 5 | ברית המועצות הטיסה עשרות כורים | יותר מ-30 כורים | [World Nuclear Association](https://world-nuclear.org/information-library/non-power-nuclear-applications/transport/nuclear-reactors-for-space) | תואם |
+| נושא 5 | כור סובייטי התפזר ב-1978 מעל צפון קנדה | Kosmos 954, 24.1.1978 | [ויקיפדיה](https://en.wikipedia.org/wiki/Kosmos_954) | תואם |
+| נושא 5 | תא דלק צורך כ-0.37 ק"ג של מימן וחמצן לקילוואט-שעה | כ-0.367 ק"ג | [מדריך מערכת החשמל של המעבורת](https://ibiblio.org/apollo/Shuttle/JSC-12770,%20Vol.2%20-%20Shuttle%20Flight%20Operations%20Manual,%20Electrical%20Power%20Systems%20(1984-11-28).pdf) | תואם |
+| נושא 6 | לוחות תחנת החלל עובדים ב-160 וולט | 160 וולט | [NASA TM-2003-212542](https://ntrs.nasa.gov/api/citations/20030068123/downloads/20030068123.pdf) | תואם |
+| נושא 6 | לחללית Juno שלוש כנפיים סולריות, 24 מטר רבוע כל אחת | 24 מטר רבוע כל אחת | [NASA](https://solarsystem.nasa.gov/docs/juno_solarpower_infographic.pdf) | תוקן. היה: 60 מטר רבוע יחד |
+| נושא 6 | תחנת החלל עובדת עם כ-100 קילוואט | 84 עד 120 קילוואט | [NASA](https://www.nasa.gov/image-article/solar-arrays-international-space-station/) | תואם |
+| נושא 6 | כמעט כל המשימות סביב כדור הארץ עובדות על אור השמש | כמעט כולן | SMAD, עמוד 659 | תואם |
