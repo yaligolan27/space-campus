@@ -117,7 +117,7 @@
      ===================================================================================== */
   Campus.sim('t2-watts', function (host, api) {
     var C = api.colors, cv = L.canvas(api, 0.6), t = 0, mode = 'cam';
-    var DEV = { computer: ['המחשב', 40], att: ['בקרת מצב', 60], rx: ['המקלט', 10], pow: ['מערכת החשמל', 15], camera: ['המצלמה', 200], tx: ['המשדר', 150], heat: ['המחממים', 50] }, BASE = ['computer', 'att', 'rx', 'pow'], MODE = { idle: ['רק מקיף', []], cam: ['מצלם', ['camera']], tx: ['משדר תמונות', ['tx']], heat: ['מחמם את עצמו', ['heat']] };
+    var DEV = { computer: ['המחשב', 40], att: ['בקרת מצב', 60], rx: ['המקלט', 10], pow: ['מערכת החשמל', 15], camera: ['המצלמה', 200], tx: ['המשדר', 150], heat: ['המחממים', 50] }, BASE = ['computer', 'att', 'rx', 'pow'], MODE = { idle: ['רק מקיף', []], cam: ['מצלם', ['camera']], tx: ['משדר תמונות', ['tx']], heat: ['מחמם את עצמו', ['heat']], avg: ['בממוצע', ['camera', 'tx', 'heat']] }, MEAN = { camera: 30, tx: 15, heat: 30 };      // on average: the camera works 15% of the time, the transmitter 10%, the heaters 60%
     var PART = { computer: ['computer'], att: ['w1', 'w2', 'w3', 'w4'], rx: ['gyro'], pow: ['battery'], camera: ['tube', 'camera'], tx: ['tx', 'dish'], heat: ['tank'] };
     var m = api.choice({ label: 'מה הלוויין עושה', options: Object.keys(MODE).map(function (k) { return { value: k, label: MODE[k][0] }; }), value: 'cam', onChange: function (v) { mode = v; } });
     var ef = api.slider({ label: 'נצילות המשדר', min: 5, max: 60, step: 5, value: 20, digits: 0, unit: '%' });
@@ -126,18 +126,19 @@
     api.onState(function (s) { if (s.at) { mode = s.at; m.set(s.at); } if (s.ef) ef.set(s.ef); });
     L.alive(api, function (dt) { t += dt; });
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.54, 0.54), A = G[0], R = G[1], sm = L.small(cv), cam = view(A), on = BASE.concat(MODE[mode][1]), glow = {}, tot = 0, radio = mode === 'tx' ? 150 * ef.value / 100 : 0, k;
-      ctx.clearRect(0, 0, cv.w, cv.h); S.stars(ctx, cam, { a: 0.5 }); on.forEach(function (d) { tot += DEV[d][1]; });
-      var cols = { computer: H.col(45), att: H.col(38), rx: H.col(28), pow: H.col(32), camera: H.col(90), tx: H.col(85), heat: H.col(60) }; on.forEach(function (d) { PART[d].forEach(function (p) { glow[p] = cols[d]; }); });
+      var ctx = cv.ctx, G = L.split(cv, 0.54, 0.54), A = G[0], R = G[1], sm = L.small(cv), cam = view(A), on = BASE.concat(MODE[mode][1]), avg = mode === 'avg', glow = {}, tot = 0, radio = on.indexOf('tx') < 0 ? 0 : watts('tx') * ef.value / 100, k;
+      function watts(d) { return avg && MEAN[d] || DEV[d][1]; }
+      ctx.clearRect(0, 0, cv.w, cv.h); S.stars(ctx, cam, { a: 0.5 }); on.forEach(function (d) { tot += watts(d); });
+      var cols = { computer: H.col(45), att: H.col(38), rx: H.col(28), pow: H.col(32), camera: H.col(avg ? 35 : 90), tx: H.col(avg ? 30 : 85), heat: H.col(avg ? 35 : 60) }; on.forEach(function (d) { PART[d].forEach(function (p) { glow[p] = cols[d]; }); });
       S.draw(ctx, { cam: cam, items: S.sat({ open: 1, wing: 20, glow: glow, dish: [40, 20], spin: [t * 90, t * 80, -t * 85, -t * 95] }), sun: [0.4, 0.5, -0.7], shine: 0.4, amb: 0.3 });
-      on.forEach(function (d) { var pl = { computer: [0.3, -0.3, 0.12], att: [0, 0, -0.36], rx: [-0.3, 0.3, 0], pow: [0.3, 0.3, 0.12], camera: [0, 0, 0.8], tx: [0.3, -0.3, 0.38], heat: [-0.22, 0, 0.22] }[d], n = Math.max(1, Math.round(DEV[d][1] / 30)), P = cam.at(pl); for (k = 0; k < n; k++) { var a = k * 2 * Math.PI / n + pl[0] * 5, u = (t * 0.6 + k / n) % 1, r0 = 10 + u * (sm ? 24 : 44); ctx.save(); ctx.globalAlpha = 1 - u; K.dot(ctx, P[0] + r0 * Math.cos(a), P[1] + r0 * Math.sin(a), 3, cols[d]); ctx.restore(); } });
+      on.forEach(function (d) { var pl = { computer: [0.3, -0.3, 0.12], att: [0, 0, -0.36], rx: [-0.3, 0.3, 0], pow: [0.3, 0.3, 0.12], camera: [0, 0, 0.8], tx: [0.3, -0.3, 0.38], heat: [-0.22, 0, 0.22] }[d], n = Math.max(1, Math.round(watts(d) / 30)), P = cam.at(pl); for (k = 0; k < n; k++) { var a = k * 2 * Math.PI / n + pl[0] * 5, u = (t * 0.6 + k / n) % 1, r0 = 10 + u * (sm ? 24 : 44); ctx.save(); ctx.globalAlpha = 1 - u; K.dot(ctx, P[0] + r0 * Math.cos(a), P[1] + r0 * Math.sin(a), 3, cols[d]); ctx.restore(); } });
       if (radio) { var o = cam.at([0.33, -0.3, 0.86]), dir = cam.at([1.3, -0.9, 1.9]); for (k = -1; k <= 1; k++) H.ray(ctx, o[0] + k * 8, o[1] + 6, o[0] + (dir[0] - o[0]) * 0.75 + k * 22, o[1] + (dir[1] - o[1]) * 0.75, C.a, 2.4, t * 2, { len: 12 }); }
       var x = R.x + 16, W = R.w - 32, y = R.y + (sm ? 10 : 24), st = cv.low ? Math.min(32, (R.h - 64) / on.length) : sm ? Math.min(19, (R.h - 40) / (on.length + 1)) : Math.min(34, (R.h * 0.62) / on.length);
-      if (!sm) K.text(ctx, 'חשמל שנצרך עכשיו', x + W, y - 4, C.muted, K.SMALL, 'right', true); y += sm ? 0 : 22;
-      on.forEach(function (d, i) { var Y = y + i * st, w = DEV[d][1], bw = W * (sm ? 0.3 : 0.4) * w / 200; K.text(ctx, DEV[d][0], x + W, Y, C.text, K.SMALL, 'right', true); L.round(ctx, x + W * 0.52 - bw, Y - 5, bw, 10, 4, cols[d]); K.text(ctx, w + ' ואט', x + W * 0.52 - bw - 6, Y, C.muted, K.NUMS, 'right', true); });
-      var yb = R.y + R.h - (sm ? 24 : R.h * 0.2), wh = W * (tot - radio) / tot; L.round(ctx, x, yb, W, sm ? 16 : 22, 6, '#ff8a4a'); if (radio) L.round(ctx, x, yb, W - wh, sm ? 16 : 22, 6, C.a); K.text(ctx, 'חום בתוך הלוויין: ' + K.fmt(tot - radio, 0) + ' ואט', x + W - 8, yb - 12, '#ff9c66', K.LABEL, 'right', true); if (radio) K.text(ctx, sm ? 'רדיו: ' + K.fmt(radio, 0) : 'יוצא כרדיו: ' + K.fmt(radio, 0) + ' ואט', x, sm ? yb - 12 : yb + 40, C.a, K.LABEL, 'left', true);
+      if (!sm) K.text(ctx, avg ? 'חשמל שנצרך בממוצע' : 'חשמל שנצרך עכשיו', x + W, y - 4, C.muted, K.SMALL, 'right', true); y += sm ? 0 : 22;
+      on.forEach(function (d, i) { var Y = y + i * st, w = watts(d), bw = W * (sm ? 0.3 : 0.4) * w / 200; K.text(ctx, DEV[d][0], x + W, Y, C.text, K.SMALL, 'right', true); L.round(ctx, x + W * 0.52 - bw, Y - 5, bw, 10, 4, cols[d]); K.text(ctx, w + ' ואט', x + W * 0.52 - bw - 6, Y, C.muted, K.NUMS, 'right', true); });
+      var yb = R.y + R.h - (sm ? 24 : R.h * 0.2), wh = W * (tot - radio) / tot; L.inside(ctx, { x: x, y: yb, w: W, h: sm ? 16 : 22 }, function () { L.rect(ctx, x, yb, W, 22, '#ff8a4a'); if (radio) L.rect(ctx, x, yb, W - wh, 22, C.a); }, 6); K.text(ctx, 'חום בתוך הלוויין: ' + K.fmt(tot - radio, 0) + ' ואט', x + W - 8, yb - 12, '#ff9c66', K.LABEL, 'right', true); if (radio) K.text(ctx, sm ? 'רדיו: ' + K.fmt(radio, 0) : 'יוצא כרדיו: ' + K.fmt(radio, 0) + ' ואט', x, sm ? yb - 12 : yb + 40, C.a, K.LABEL, 'left', true);
       if (!sm) K.text(ctx, 'סך הכול: ' + K.fmt(tot, 0) + ' ואט', x + W, yb + 40, C.muted, K.SMALL, 'right', true);
-      say('נכנסים ' + K.fmt(tot, 0) + ' ואט של חשמל, ומתוכם <b>' + K.fmt(tot - radio, 0) + ' ואט</b> נשארים כחום' + (radio ? ' ו-<b>' + K.fmt(radio, 0) + '</b> יוצאים כגלי רדיו.' : '. שום דבר אחר לא יוצא.'));
+      say((avg ? 'בממוצע נכנסים ' : 'נכנסים ') + K.fmt(tot, 0) + ' ואט של חשמל, ומתוכם <b>' + K.fmt(tot - radio, 0) + ' ואט</b> נשארים כחום' + (radio ? ' ו-<b>' + K.fmt(radio, 0) + '</b> יוצאים כגלי רדיו.' : '. שום דבר אחר לא יוצא.'));
     });
   });
 })();

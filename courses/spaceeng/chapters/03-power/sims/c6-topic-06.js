@@ -104,20 +104,22 @@
   });
   S.shape('point', function () { return S.lathe([[1, 0], [0.001, 1]], 28); });
   function kilos(k) { return k < 1 ? K.fmt(k * 1000) + ' גרם' : K.fmt(k, k < 10 ? 1 : 0) + ' ק"ג'; }
+  function few(v) { return K.fmt(v, v < 20 ? 1 : 0).replace(/\.0$/, ''); }
   Campus.sim('t6-bus', function (host, api) {
-    var C = api.colors, cv = sheet(api, K.narrow() ? 0.96 : 0.52), m = 'loss', V = 28, t = 0, still = H.still(cv, C), rows = [];
+    var C = api.colors, cv = sheet(api, K.narrow() ? 0.96 : 0.52), m = 'loss', V = 28, ohm = R0, t = 0, still = H.still(cv, C), rows = [];
     var p = H.logSlider(api, { label: 'הספק', min: 50, max: 100000, value: 1000, unit: 'ואט', format: function (v) { return K.fmt(v); }, onInput: function () { api.redraw(); } });
     var mc = api.choice({ label: 'מה קבוע', options: [{ value: 'loss', label: 'אותו כבל' }, { value: 'mass', label: 'אותו הפסד' }], value: 'loss', onChange: function (v) { m = v; } });
     var vc = api.choice({ label: 'מתח', options: VOLT.map(function (v) { return { value: v, label: v + ' וולט' }; }), value: 28, onChange: function (v) { V = +v; } });
     var say = H.say(api.readout());
-    api.note('"אותו כבל": התנגדות של 0.05 אוהם, הלוך ושוב. "אותו הפסד": כבל נחושת לעשרה מטרים, עבה בדיוק כמה שצריך כדי לאבד 2%.');
-    api.onState(function (s) { if (s.m) { m = s.m; mc.set(s.m); } if (s.v) { V = s.v; vc.set(s.v); } if (s.p) p.set(s.p); });
+    api.note('"אותו כבל": כבל נתון, שההתנגדות שלו הלוך ושוב היא 0.05 אוהם, אלא אם הדוגמה שבטקסט קובעת אחרת. "אותו הפסד": כבל נחושת לעשרה מטרים, עבה בדיוק כמה שצריך כדי לאבד 2%.');
+    api.onState(function (s) { ohm = s.r || R0; if (s.m) { m = s.m; mc.set(s.m); } if (s.v) { V = s.v; vc.set(s.v); } if (s.p) p.set(s.p); });
+    api.keeps(function () { return ohm; }, function (v) { ohm = v; });
     api.drag(cv, { low: true, start: function (x, y) { rows.some(function (r) { if (y < r[1] || y > r[2]) return false; V = r[0]; vc.set(V); return true; }); return false; } });
     H.alive(api, function (dt) { t += dt; });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, P = p.value, mass = m === 'mass', M = h, c = H.stage(cv, w / 2, h / 2, M), it = [], small = w < 520;
       /* every voltage: the current, what the cable loses, and how much copper there is in it */
-      var all = VOLT.map(function (v) { var I = P / v, R = mass ? 0.02 * v * v / P : R0, loss = Math.min(P, I * I * R), A = RHO * LEN / R; return { v: v, I: I, u: loss / P, loss: loss, kg: A * LEN * CU, d: 2 * Math.sqrt(A / Math.PI) * 1000 }; });
+      var all = VOLT.map(function (v) { var I = P / v, R = mass ? 0.02 * v * v / P : ohm, loss = Math.min(P, I * I * R), A = RHO * LEN / R; return { v: v, I: I, u: loss / P, loss: loss, kg: A * LEN * CU, d: 2 * Math.sqrt(A / Math.PI) * 1000 }; });
       var top = 26, foot = mass ? Math.max(34, h * 0.12) : 4, rh = (h - top - foot) / 4, xr = w - (small ? 80 : 108), xl = w * (small ? 0.31 : 0.30), mm = mass ? Math.min(rh * 0.68 / all[0].d, 27 / PEN) : Math.min(rh * 0.44, 34) / all[0].d;
       var dir = [-Math.cos(YAW), -Math.sin(YAW), 0], len = (xr - xl) / M / Math.cos(YAW), sleeve = 0.27;
       function at(px, py) { return [c.X(px), 0, c.Z(py)]; }
@@ -149,13 +151,13 @@
       K.text(ctx, mass ? 'נחושת ל-10 מטרים' : 'הופך לחום', x1, 12, col, K.SMALL, 'right', true); K.text(ctx, mass ? 'בכל כבל אובדים 2%' : 'אותו כבל, ' + K.fmt(P) + ' ואט', w - 8, 12, C.muted, K.SMALL, 'right', true);
       all.forEach(function (a) {
         var on = a.v === V, z = mass ? a.kg / big.kg : a.loss / big.loss, full = !mass && a.u >= 1;
-        K.text(ctx, a.v + ' וולט', w - 8, a.y - 10, on ? C.you : C.text, K.LABEL, 'right', true); K.text(ctx, K.fmt(a.I, a.I < 10 ? 1 : 0) + ' אמפר', w - 8, a.y + 11, C.a, K.SMALL, 'right', true);
-        K.text(ctx, mass ? kilos(a.kg) : full ? 'הכול' : K.fmt(a.loss, a.loss < 10 ? 1 : 0) + ' ואט', x1, a.y - 9, col, K.LABEL, 'right', true); var l = Math.max(1.5, bw * z); H.rect(ctx, x1 - l, a.y + 6, l, 8, col);
+        K.text(ctx, a.v + ' וולט', w - 8, a.y - 10, on ? C.you : C.text, K.LABEL, 'right', true); K.text(ctx, few(a.I) + ' אמפר', w - 8, a.y + 11, C.a, K.SMALL, 'right', true);
+        K.text(ctx, mass ? kilos(a.kg) : full ? 'הכול' : few(a.loss) + ' ואט', x1, a.y - 9, col, K.LABEL, 'right', true); var l = Math.max(1.5, bw * z); H.rect(ctx, x1 - l, a.y + 6, l, 8, col);
       });
       if (mass) K.text(ctx, small ? 'עיפרון' : 'עיפרון, באותו קנה מידה', x1, h - foot / 2, C.muted, K.SMALL, 'right', true);
 
       var me = all[VOLT.indexOf(V)], I = me.I, loss = me.loss, kg = me.kg;
-      say(!mass ? (me.u >= 1 ? '<b>הכבל הזה לא יכול להעביר את ההספק הזה</b> במתח של ' + V + ' וולט.' : K.fmt(I, I < 10 ? 1 : 0) + ' אמפר דרך 0.05 אוהם: <b>' + K.fmt(loss, loss < 10 ? 1 : 0) + ' ואט הופכים לחום</b> בכבל, מתוך ' + K.fmt(P) + '.')
+      say(!mass ? (me.u >= 1 ? '<b>הכבל הזה לא יכול להעביר את ההספק הזה</b> במתח של ' + V + ' וולט.' : few(I) + ' אמפר דרך ' + K.fmt(ohm, 2) + ' אוהם: <b>' + few(loss) + ' ואט הופכים לחום</b> בכבל, מתוך ' + K.fmt(P) + '.')
         : 'כדי לאבד רק 2% ב-' + V + ' וולט צריך <b>' + kilos(kg) + ' של נחושת</b>. ב-' + (V === 28 ? 100 : 28) + ' וולט היו צריכים ' + kilos(kg * Math.pow(V / (V === 28 ? 100 : 28), 2)) + '.');
     });
   });

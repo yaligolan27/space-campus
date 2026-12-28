@@ -83,6 +83,7 @@
   /* ---- shapes and words ---- */
   L.rect = function (ctx, x, y, w, h, fill, stroke) { ctx.save(); if (fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); } ctx.restore(); };
   L.round = function (ctx, x, y, w, h, r, fill, stroke, lw) {
+    r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);      /* a bar of a few pixels keeps its shape: corners wider than half of it cross each other */
     ctx.save(); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
     if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.5; ctx.stroke(); } ctx.restore();
   };
@@ -228,7 +229,7 @@
       var x0 = Math.ceil(t.a * r.x + t.e - 0.02), y0 = Math.ceil(t.d * r.y + t.f - 0.02), x1 = Math.floor(t.a * (r.x + r.w) + t.e + 0.02), y1 = Math.floor(t.d * (r.y + r.h) + t.f + 0.02);
       r = { x: (x0 - t.e) / t.a, y: (y0 - t.f) / t.d, w: (x1 - x0) / t.a, h: (y1 - y0) / t.d };
     }
-    ctx.beginPath(); ctx.moveTo(r.x + q, r.y); ctx.arcTo(r.x + r.w, r.y, r.x + r.w, r.y + r.h, q); ctx.arcTo(r.x + r.w, r.y + r.h, r.x, r.y + r.h, q);
+    q = Math.max(0, Math.min(q, r.w / 2, r.h / 2)); ctx.beginPath(); ctx.moveTo(r.x + q, r.y); ctx.arcTo(r.x + r.w, r.y, r.x + r.w, r.y + r.h, q); ctx.arcTo(r.x + r.w, r.y + r.h, r.x, r.y + r.h, q);
     ctx.arcTo(r.x, r.y + r.h, r.x, r.y, q); ctx.arcTo(r.x, r.y, r.x + r.w, r.y, q); ctx.closePath(); ctx.clip(); ctx.imageSmoothingQuality = 'high'; fn(); ctx.restore();
   };
   /* The Sun, as the satellite SDO sees it (campus/assets/ground/sun-disk.webp), with its light around it; glow: how far the light reaches, in radii (0 = none). */

@@ -109,7 +109,7 @@
     api.onState(function (s) { if (s.o) { orb = s.o; oc.set(s.o); } if (s.c) { chem = s.c; cc.set(s.c); } if (s.p) p.set(s.p); if (s.d) d.set(s.d); });
     H.alive(api, function (dt) { t += dt; });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, leo = orb === 'leo', te = leo ? 35 : 70, need = leo ? 37300 : 1350, span = leo ? 7 : 15, share = d.value / 100, E = p.value * te / 60 / 0.9, cap = E / share, kg = cap / CH[chem][1], n = CH[chem][2](share), ok = n >= need * 0.985, live = n / (leo ? 5332 : 90), i;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, leo = orb === 'leo', te = leo ? 35 : 70, need = leo ? 37300 : 1350, span = leo ? 7 : 15, share = d.value / 100, E = p.value * te / 60 / 0.9, cap = E / share, wh = cap < 1000 ? Math.round(cap / 5) * 5 : H.tidy2(cap), kg = cap / CH[chem][1], n = CH[chem][2](share), ok = n >= need * 0.985, live = n / (leo ? 5332 : 90), i;
       ctx.clearRect(0, 0, w, h);
       /* the battery on the scale. Yellow: what one shadow empties, and the light fills again */
       var N = K.clamp(Math.round(cap / ONE), 1, 170), k = Math.pow(130 / CH[chem][1], 1 / 3), m = Math.max(2, Math.round(Math.sqrt(N / 2.4))), a = Math.ceil(N / m), foot = 62, q = { x: 0, y: 20, w: Math.round(w), h: Math.round(h - foot - 22) };
@@ -122,7 +122,7 @@
         S.draw(g, { cam: c, items: it.concat(H.cells([0, 0, 0.012], k, 1 - share, C.c, { n: a, m: m, count: N, used: share * fill, usedColor: C.you })), sun: [-0.45, -0.6, 0.85], shine: 0.35, amb: 0.36, shadow: Math.max(PW, PD) * 0.9, around: [0, 0, 0.1] });
       });
       var f = c.at([0, -PD * 0.47, -0.07]); H.display(ctx, f[0], f[1], 74, Math.max(17, Math.min(26, c.px([0, -PD / 2, 0], 0.07))), K.fmt(kg, 1) + ' ק"ג', C.c);
-      var tp = c.at([0, m * H.STEP * k / 2, top + 0.01]); K.text(ctx, K.fmt(H.tidy2(cap)) + ' ואט-שעה', tp[0], Math.max(12, Math.min(tp[1], c.at([0, -m * H.STEP * k / 2, top + 0.01])[1]) - 14), C.text, K.LABEL, 'center', true);
+      var tp = c.at([0, m * H.STEP * k / 2, top + 0.01]); K.text(ctx, K.fmt(wh) + ' ואט-שעה', tp[0], Math.max(12, Math.min(tp[1], c.at([0, -m * H.STEP * k / 2, top + 0.01])[1]) - 14), C.text, K.LABEL, 'center', true);
 
       /* the mission, year after year, and how much of it the battery lasts */
       var x0 = 14, x1 = w - 14, y = h - 22, part = ok ? 1 : Math.min(1, live / span), X = function (v) { return x0 + (x1 - x0) * v; };
@@ -130,7 +130,7 @@
       for (i = 1; i < span; i++) K.line(ctx, X(i / span), y - 7, X(i / span), y + 7, C.bg, 1.5);
       if (!ok) K.line(ctx, X(part), y - 11, X(part), y + 11, C.b, 3);
       K.text(ctx, 'הסוללה מחזיקה ' + years(ok ? Math.max(live, span) : live), x0, y - 21, ok ? C.c : C.b, K.LABEL, 'left', true); K.text(ctx, 'המשימה: ' + span + ' שנים', x1, y - 21, C.text, K.LABEL, 'right', true);
-      out.set('בכל צל נפרקים ' + K.fmt(E) + ' ואט-שעה. הסוללה: <b>' + K.fmt(H.tidy2(cap)) + ' ואט-שעה, ' + K.fmt(kg, 1) + ' ק"ג</b>. ' + (ok ? 'היא שורדת את המשימה.' : '<b>היא לא תשרוד:</b> צריך פריקה רדודה יותר, כלומר סוללה גדולה יותר.'));
+      out.set('בכל צל נפרקים ' + K.fmt(E) + ' ואט-שעה. הסוללה: <b>' + K.fmt(wh) + ' ואט-שעה, ' + K.fmt(kg, 1) + ' ק"ג</b>. ' + (ok ? 'היא שורדת את המשימה.' : '<b>היא לא תשרוד:</b> צריך פריקה רדודה יותר, כלומר סוללה גדולה יותר.'));
     });
   });
 })();

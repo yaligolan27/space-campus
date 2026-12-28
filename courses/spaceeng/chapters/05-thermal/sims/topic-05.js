@@ -48,13 +48,13 @@
     var h = api.slider({ label: 'מחממים ביום הקר', min: 0, max: 80, step: 5, value: 0, digits: 0, unit: 'ואט' });
     var say = L.say(api);
     api.note('היום החם: עבודה מלאה, 200 ואט חום. היום הקר: מצב בטוח, 125 ואט חום. שני הלוויינים מצוירים אחרי שהטמפרטורה התייצבה.');
-    api.onState(function (s) { if (s.a) a.set(s.a); if (s.h != null) h.set(s.h); });
+    api.onState(function (s) { if (s.a) a.set(s.a); if (s.h != null) { h.roll(s.h); api.redraw(); } });      /* the worked example has 37 watts, between two steps of the slider */
     L.alive(api, function (dt) { t += dt; });
     api.onDraw(function () {
-      var ctx = cv.ctx, sm = L.small(cv), hot = H.body(H.HOT, a.value), cold = H.body(H.COLD + h.value, a.value), h1 = cv.h * (sm ? 0.56 : 0.62), W = cv.w / 2, i;
+      var ctx = cv.ctx, sm = L.small(cv), hot = H.body(H.HOT, a.value), cold = H.body(H.COLD + h.value, a.value), fits = function (T) { T = Math.round(T); return T >= 10 && T <= 30; }, h1 = cv.h * (sm ? 0.56 : 0.62), W = cv.w / 2, i;
       ctx.clearRect(0, 0, cv.w, cv.h);
       [['היום הקר', cold, H.COLD + h.value, h.value], ['היום החם', hot, H.HOT, 0]].forEach(function (d, i) {
-        var B = { x: i * W, y: 0, w: W, h: h1 }, cam = S.orbitCam({ x: B.x, y: B.y, w: B.w, h: B.h, yaw: -50, pitch: 14, dist: sm ? 5.6 : 5.0, fov: 34, at: [0, -0.1, 0.02] }), T = d[1], ok = T >= 10 && T <= 30;
+        var B = { x: i * W, y: 0, w: W, h: h1 }, cam = S.orbitCam({ x: B.x, y: B.y, w: B.w, h: B.h, yaw: -50, pitch: 14, dist: sm ? 5.6 : 5.0, fov: 34, at: [0, -0.1, 0.02] }), T = d[1], ok = fits(T);
         ctx.save(); ctx.beginPath(); ctx.rect(B.x, B.y, B.w, B.h); ctx.clip(); var g = ctx.createLinearGradient(0, 0, 0, h1); g.addColorStop(0, i ? 'rgba(255,150,70,0.10)' : 'rgba(80,130,230,0.12)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(B.x, B.y, B.w, B.h); S.stars(ctx, cam, { a: 0.5 });
         S.draw(ctx, { cam: cam, items: S.sat({ open: 1, wing: 0, glow: d[3] ? { tank: '#ff8a4a' } : {}, heat: function (id) { return /^(wing|star|gps|suns|mag|sband|earth|motor|fx|fy|fz|frame|dish|thr)/.test(id) ? null : H.col(T); } }).concat([{ id: 'rad', m: 'box', M: S.mat([0, -0.515, 0], null, [0.8, 0.02, Math.min(1.2, a.value / 0.8)]), c: H.col(T), e: H.col(T), ek: 0.4, r: 0.6 }]), sun: i ? [0.3, 0.8, -0.6] : [0.6, 0.5, -0.5], shine: 0.3, amb: i ? 0.32 : 0.24 });
         rays(ctx, cam, T, H.w(T, 0.8) * a.value, t, Math.min(1.2, a.value / 0.8)); ctx.restore();
@@ -66,7 +66,7 @@
       ctx.save(); ctx.fillStyle = 'rgba(124,207,155,0.17)'; ctx.fillRect(P.x0, P.Y(30), P.x1 - P.x0, P.Y(10) - P.Y(30)); ctx.restore(); K.text(ctx, 'מותר', P.x1 - 8, P.Y(20), C.c, K.SMALL, 'right', true);
       L.curve(ctx, L.trace(P, function (v) { return H.body(H.HOT, v); }, 0.3, 1.2, 50), '#ff9447', 2.5); L.curve(ctx, L.trace(P, function (v) { return H.body(H.COLD, v); }, 0.3, 1.2, 50), 'rgba(110,170,235,0.45)', 1.5, [5, 5]); L.curve(ctx, L.trace(P, function (v) { return H.body(H.COLD + h.value, v); }, 0.3, 1.2, 50), C.a, 2.5);
       K.line(ctx, P.X(a.value), P.y0, P.X(a.value), P.y1, 'rgba(255,255,255,0.35)', 1); [[hot, '#ff9447'], [cold, C.a]].forEach(function (q) { K.dot(ctx, P.X(a.value), P.Y(q[0]), 6, q[1]); K.ring(ctx, P.X(a.value), P.Y(q[0]), 6, '#fff', 1.4); });
-      var okH = hot >= 10 && hot <= 30, okC = cold >= 10 && cold <= 30; say('ביום החם <b>' + H.say(hot) + '</b>, ביום הקר <b>' + H.say(cold) + '</b>. ' + (okH && okC ? 'שני הימים בתחום המותר.' : !okH && !okC ? 'שניהם מחוץ לתחום המותר.' : okH ? 'היום הקר עדיין מחוץ לתחום.' : 'היום החם עדיין מחוץ לתחום.'));
+      var okH = fits(hot), okC = fits(cold); say('ביום החם <b>' + H.say(hot) + '</b>, ביום הקר <b>' + H.say(cold) + '</b>. ' + (okH && okC ? 'שני הימים בתחום המותר.' : !okH && !okC ? 'שניהם מחוץ לתחום המותר.' : okH ? 'היום הקר עדיין מחוץ לתחום.' : 'היום החם עדיין מחוץ לתחום.'));
     });
   });
 

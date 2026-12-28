@@ -111,7 +111,8 @@
     var C = api.colors, cv = L.canvas(api, 0.62), t = 0.5, nir = false, p = SPOTS.field.slice(0, 2), idx = null, wet = null, sheet = E.sheet(W, H), was = '', hist = null, box = null, area = 0, ponds = 0, gr = null;
     var s = api.slider({ label: 'סף המדד', min: 0, max: 0.95, step: 0.01, value: t, digits: 2, onInput: function (v) { t = v; } }), tg = api.toggle({ label: 'רק בהירים בתת-אדום (מעל 30%)', value: false, onChange: function (v) { nir = v; } });
     var say = L.say(api); api.note('המדד מחושב כאן לכל אחד מ-196,000 הפיקסלים. פיקסל של 10 על 10 מטר הוא עשירית דונם. בריכה מזוהה לפי התת-אדום הקצר, שמים בולעים כמעט כולו.');
-    api.onState(function (q) { if (q.t != null) { t = q.t; s.set(q.t); } if (q.nir != null) { nir = q.nir; tg.set(q.nir); } if (q.p) p = SPOTS[q.p].slice(0, 2); });
+    api.onState(function (q) { if (q.t != null) { t = q.t; s.set(q.t); } if (q.nir != null) { nir = q.nir; tg.set(q.nir); } if (q.p) p = (SPOTS[q.p] || q.p).slice(0, 2); });      /* a name, or a place in the picture: [x, y] */
+    api.keeps(function () { return p; }, function (v) { p = v; });
     api.grab(cv, [{ at: function () { return box ? [box.X(p[0]), box.Y(p[1])] : null; }, set: function (x, y) { if (box) p = [box.PX(K.clamp(x, box.box.x + 4, box.box.x + box.box.w - 4)), box.PY(K.clamp(y, box.box.y + 4, box.box.y + box.box.h - 4))]; api.redraw(); }, r: 24 },
       { at: function () { return gr ? [gr.X(t), gr.y1] : null; }, hit: function (x, y) { return gr && y > gr.y0 - 10 && y < gr.y1 + 20 ? Math.abs(x - gr.X(t)) : 999; }, set: function (x) { if (gr) s.set(+K.clamp(gr.XI(x), 0, 0.95).toFixed(2)); }, r: 24 }], { hint: 'גררו את הנקודה' });
     api.onDraw(function () {

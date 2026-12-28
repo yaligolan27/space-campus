@@ -121,7 +121,7 @@
       if (d.ready) ['wheel', 'touchmove'].forEach(function (n) { e.source.addEventListener(n, loose, { passive: true }); });      /* a hand that rolls the page over a simulation is heard only in its frame */
       if (d.ready && f) e.source.document.addEventListener('focusin', function (x) { if (!OPEN && x.target.matches(':focus-visible')) setTimeout(inSight, 0, f.el.firstChild); });      /* a key that walked into a simulation of an article: the browser brings only the control */
       if (d.ready) { K.gotIt(f ? f.fr : frame); amiss(f ? f.el.firstChild : front); post(Object.assign(where(), { full: !!OPEN && OPEN.fr === (f ? f.fr : frame) }), f && f.fr); }
-      if (d.ready && f) { f.on = true; f.t = performance.now(); f.left = JSON.stringify(f.s); post({ show: f.v, state: f.s, ms: 0, ask: !!p.task, led: !!(f.p.led || f.p.first) }, f.fr); f.el.classList.add('on'); setTimeout(live, 1300); }
+      if (d.ready && f) { f.on = true; f.t = performance.now(); f.left = f.s ? JSON.stringify(f.s) : ''; post({ show: f.v, state: f.s, ms: 0, ask: !!p.task, led: !!(f.p.led || f.p.first) }, f.fr); f.el.classList.add('on'); setTimeout(live, 1300); }
       else if (d.ready) { S.on = true; page.classList.add('staged'); ahead(); if (S.next) { var n = S.next; S.next = null; show(n[0], n[1], n[2], n[3]); } if (S.take) post({ take: true }); come(); }
       if (d.touch) {
         if (LET && LET.moved && LET.f === (f || null)) letGo();
@@ -182,9 +182,10 @@
       k = a.w / b.w; [['--x', (a.x - o.left - k * (b.x - o.left)).toFixed(1) + 'px'], ['--y', (a.y - o.top - k * (b.y - o.top)).toFixed(1) + 'px'], ['--s', k.toFixed(4)]].forEach(function (v) { fr.style.setProperty(v[0], v[1]); });
       page.classList.add('grows'); fr.classList.add('flies'); h.classList.add('grows');
     }
-    function cuts() {
-      var y = topEl.getBoundingClientRect().bottom;
-      [].forEach.call(col.querySelectorAll('.les-in:not(.holds),.holds>:not(.les-fig)'), function (e) { var r = e.getBoundingClientRect(); if (r.top < y && r.bottom > 0) { e.style.setProperty('--cut', Math.round(y - r.top) + 'px'); e.classList.add('cuts'); } });
+    function cuts(f) {
+      var y = topEl.getBoundingClientRect().bottom, l = [].slice.call(col.querySelectorAll('.les-in:not(.holds)')), e = f && f.el;
+      for (; e && !e.matches('.les-in'); e = e.parentNode) l = l.concat([].filter.call(e.parentNode.children, function (x) { return x !== e; }));      /* what stands around the figure in its own passage */
+      l.forEach(function (e) { var r = e.getBoundingClientRect(); if (r.top < y && r.bottom > 0) { e.style.setProperty('--cut', Math.round(y - r.top) + 'px'); e.classList.add('cuts'); } });
     }
     function ends() {
       clearTimeout(T.full); page.classList.remove('unfolds', 'shrunk', 'grows');
@@ -197,7 +198,7 @@
       if (on) { o.out = around(o.box); o.box.style.setProperty('--from', 'inset(' + [r.top, innerWidth - r.right, innerHeight - r.bottom, r.left].map(function (x) { return Math.max(0, Math.round(x)) + 'px'; }).join(' ') + ')'); }
       if (f && on) { if (!CAME || CAME.f !== f) f.el.style.paddingTop = o.box.offsetHeight + 'px'; f.p.el.classList.add('holds'); o.box.prepend(shutEl); o.box.append(mini); mini.innerHTML = ''; if (f.p.task) asks(f.p); }      /* the words under it stay where they are */
       if (!on && o.f) { if (!CAME || CAME.f !== o.f) o.f.el.style.paddingTop = ''; front.prepend(shutEl); frame.after(mini); }
-      if (on && go) cuts();
+      if (on && go) cuts(f);
       OPEN = on ? o : null; o.box.classList.toggle('big', on); page.classList.toggle('full', on); if (a) grow(on, a, o.fr); if (go) { page.classList.add(on ? 'unfolds' : 'shrunk'); T.full = setTimeout(ends, 700); } else ends();
       o.out.forEach(function (e) { e.inert = on; }); mini.setAttribute('aria-hidden', String(!on)); post({ full: on }, o.fr);
       [['role', 'dialog'], ['aria-modal', 'true'], ['aria-label', 'ההדגמה על כל המסך']].forEach(function (x) { if (on) o.box.setAttribute(x[0], x[1]); else o.box.removeAttribute(x[0]); });
@@ -356,12 +357,12 @@
         if (!P.li.length) return;
         for (pages = deal(fit); pages.length > n && fit < lim; pages = deal(fit)) fit += 2;
         pages.forEach(function (g, i) {
-          var h = P.n && !i ? '<h3 class="xb-h"><b>' + esc(P.n) + '</b></h3>' : '', opened = false;
-          g.forEach(function (x) {
+          var t = P.n && !i ? P.n : '', h = t ? '<h3 class="xb-h"><b>' + esc(t) + '</b></h3>' : '', opened = false, w = t ? t.trim().split(/\s+/).length : 0, up = 0;
+          g.forEach(function (x, j) {
             if (x.i && !opened) h += '<' + tag + (tag === 'ol' ? ' start="' + x.i + '"' : ' class="xlist"') + '>'; else if (!x.i && opened) h += '</' + tag + '>';
-            opened = !!x.i; h += x.h;
+            opened = !!x.i; h += x.h; w += x.w; if (!j && !x.i && m.k === 'work') up = w;      /* up: the words down to its figure in an article, which stands after what is given (dress) */
           });
-          out.push({ k: m.k, same: !!i, h: '<div class="xworked">' + h + (opened ? '</' + tag + '>' : '') + '</div>', w: P.sum, pic: picOf(m) });
+          out.push({ k: m.k, same: !!i, own: !!m.on, h: '<div class="xworked">' + h + (opened ? '</' + tag + '>' : '') + '</div>', w: w, up: up, pic: picOf(m) });
         });
       });
       return out;
@@ -1168,20 +1169,20 @@
        F: the figures that are there. fig: {v, s: the simulation and its state, p, el, fr: its frame, on: it answered, left, rest, far} */
     var F = [], ALIVE = 5, AGAIN = 60;
     function figures() {
-      var f = null, step = null, was = '', w = 0; F = [];
+      var f = null, step = null, was = '', w = 0, low = 0; F = [];      /* w: the words from the last figure down to where one would stand here */
       ps.forEach(function (p, i) {
         var q = p.pic, s = q && q.s ? JSON.stringify(q.s) : '', z = ps[i + 1], b = ps[i - 1]; p.fig = p.about = p.first = null; p.face = p.lead = ''; p.gave = false; if (!art()) return;
         if (p.n !== step) { step = p.n; f = null; }
-        p.face = p.k === 'cover' ? p.img : /^(guess|hook|next)$/.test(p.k) && p.src || ''; w += p.w || 40;
-        if (!q || p.k === 'take') return;
+        p.face = p.k === 'cover' ? p.img : /^(guess|hook|next)$/.test(p.k) && p.src || ''; w += low + (p.up || p.w || 40); low = p.up ? p.w - p.up : 0;
+        if (!q || p.k === 'take' || (f && f.own && f.v !== q.v && !s && !p.task && !/x-try/.test(p.h))) return;      /* own: an example beside a simulation of its own. That of the step comes back after it only for words that speak about it, or ask to try something in it */
         if (p.of && p.of.q && z && z.n === p.n && z.pic && z.pic.v === q.v && TEXT.test(z.k) && z.k !== 'work') { p.gave = true; return; }
         if (b && b.gave) { p.lead = b.h; f = null; if (b.tried) p.first = b.st; }
-        if (p.task || !f || f.v !== q.v || (s && s !== was && w >= AGAIN && (p.k === 'see' || TEXT.test(p.k) && p.k !== 'work'))) { f = p.fig = { v: q.v, s: p.first || p.st || null, p: p }; w = 0; was = ''; }
+        if (p.task || !f || f.v !== q.v || (s && s !== was && w >= AGAIN && (p.k === 'see' || TEXT.test(p.k) && !(p.k === 'work' && p.same)))) { f = p.fig = { v: q.v, s: p.first || p.st || null, p: p, own: p.own }; w = 0; was = ''; }
         p.about = f; was = s || was || (p.st ? JSON.stringify(p.st) : '');
       });
     }
-    function says(p) {                                           /* the words that are read now are about this state of their figure. While nothing new is said, it stays as the learner left it */
-      var f = p.about, s = p.first || p.st, k = f && s ? JSON.stringify(s) : ''; if (!k) return;
+    function says(p) {                                           /* the words that are read now are about this state of their figure. While nothing new is said, it stays as the learner left it. A worked example that names no state computes with the numbers that its simulation begins with, so what the words before it have set is taken back */
+      var f = p.about, s = p.first || p.st, k = s ? JSON.stringify(s) : ''; if (!f || !k && p.k !== 'work') return;
       if (f.by === p && !p.task) { f.by = null; f.left = k; return; }      /* one of these words was pressed before the page came to them, and that stays (as on the stage: show) */
       if (f === HELD || f.left === k && (f.p === p || f.v === p.pic.v)) return;
       f.by = null; f.left = k; turned(f, p.pic.v); set(f, s, !!p.task, p.led || p.first);
@@ -1213,7 +1214,7 @@
       if (p.of) [].forEach.call(b.querySelectorAll(':scope>.x-try'), function (e) { e.hidden = p.gave; });
       if (gate(p)) b.insertAdjacentHTML('beforeend', '<button type="button" class="les-to" data-do="to" aria-label="לעבור להדגמה. Esc מחזיר לטקסט"></button>');
       if (p.fig) {
-        F = F.filter(function (f) { return f !== p.fig; }); im = framed(p.fig); b.insertBefore(im, b.querySelector(':scope>:is(.les-goals,.les-more)'));
+        F = F.filter(function (f) { return f !== p.fig; }); im = framed(p.fig); if (p.up && (hd = b.querySelector(':scope>.xworked>p'))) hd.after(im); else b.insertBefore(im, b.querySelector(':scope>:is(.les-goals,.les-more)'));      /* in a worked example it stands after what is given, before the calculation */
         if (p.lead) { im.insertAdjacentHTML('beforebegin', K.held(p.lead)); for (hd = im.previousElementSibling; hd && hd.matches('.x-try'); hd = hd.previousElementSibling) hd.classList.add('les-lead'); }
       }
       if (!p.face) return;
@@ -1247,7 +1248,7 @@
       F.sort(function (a, b) { return a.far - b.far; });
       while (F.length > ALIVE && F[F.length - 1].far > 1.4) { y = F.pop(); y.fr.remove(); y.fr = null; y.on = false; y.el.classList.remove('on'); amiss(y.el.firstChild); }
     }
-    function set(f, s, asks, led, from) { told(f, ''); if (LET && LET.f === f) letGo(); f.s = s; if (f.on) post({ show: f.v, state: s, ms: 900, ask: !!asks, led: !!led, from: from }, f.fr); }      /* one that is not there yet will come so, and one that comes anew too */
+    function set(f, s, asks, led, from) { told(f, ''); if (LET && LET.f === f) letGo(); f.s = s; if (f.on) post({ show: f.v, state: s, ms: 900, fresh: !s, ask: !!asks, led: !!led, from: from }, f.fr); }      /* one that is not there yet will come so, and one that comes anew too */
     /* What is pressed among the words (a: a coloured word, a letter of a formula) sets simulation v, beside them or, in an article, in its
        figure, which is given back. from: the state that the change sets out from (Campus.stage) */
     function sets(a, v, s, from) {

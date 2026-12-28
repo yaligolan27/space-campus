@@ -99,8 +99,9 @@
   var THREE = [['מנוע של חללית מטען', 400, 'draco', [0.43, 0.19, 0.42]], ['מנוע של לוויין', 1, 'mono', [0.12, 0.10, 0.60]], ['מנוע יונים', 0.09, 'ion', [0.27, 0.11, 0.50]]];
   Campus.sim('t1-impulse', function (host, api) {
     var S = window.Sat3, L = window.Lab, R = window.Real, C = api.colors, cv = L.canvas(api, K.narrow() ? 1 : 0.6), now = null, run = false, pulled = false;
-    var f = H.logSlider(api, { label: 'דחף', min: 0.01, max: 1000, value: 400, unit: 'ניוטון', format: H.sig, onInput: function () {} });
-    var tt = H.logSlider(api, { label: 'זמן פעולה', min: 1, max: 1e7, value: 100, unit: 'שניות', format: function (x) { return K.fmt(H.tidy2(x), x < 10 ? 1 : 0); }, onInput: function () {} });
+    var f = H.logSlider(api, { label: 'דחף', min: 0.01, max: 1000, value: 400, unit: 'ניוטון', format: function (x) { return H.sig(x).replace(/\.0$/, ''); }, onInput: function () {} });
+    /* a hand rounds the time to two digits, and one that the text gives (1,760,000) is written with three */
+    var tt = H.logSlider(api, { label: 'זמן פעולה', min: 1, max: 1e7, value: 100, unit: 'שניות', format: function (x) { return x < 10 ? K.fmt(H.tidy2(x), 1).replace(/\.0$/, '') : K.fmt(+x.toPrecision(3), 0); }, onInput: function () {} });
     var ms = api.slider({ label: 'מסת הלוויין', min: 100, max: 5000, step: 100, value: 1000, unit: 'ק"ג', digits: 0 });
     var out = api.readout();
     api.note('המתקף הוא הדחף כפול הזמן. הוא לבדו קובע את שינוי המהירות, כל עוד הדלק שנשרף קל בהרבה מהלוויין. לחיצה על מנוע מראה כמה זמן הוא צריך לפעול כדי לתת אותו מתקף. בשני הצירים כל מספר גדול פי 10 מהקודם. הקווים המקווקווים: שינויי מהירות אחרים, לאותו לוויין.');
@@ -108,8 +109,8 @@
     function lg(x) { return Math.log(x) / Math.LN10; }
     function box() { return { x0: 48, x1: cv.w - 10, y0: 24, y1: cv.h - 38, xmin: 1, xmax: 1e7, xlog: true, ymin: 0.01, ymax: 1000, ylog: true }; }
     function rad(o) { return K.clamp(Math.min((o.y1 - o.y0) * 0.08 - 2, (o.x1 - o.x0) * 0.07), 13, 42); }
-    /* where engine e stands now, or null when its time is off the axis */
-    function spot(e) { var o = box(), t = now ? now[0] + now[1] - lg(e[1]) : lg(f.value * tt.value / e[1]); return t < 0 || t > 7 ? null : [o.x0 + (o.x1 - o.x0) * t / 7, H.plot(o).Y(e[1])]; }
+    /* where engine e stands now, and how much of it is seen: it fades where its time leaves the axis. null when it is gone */
+    function spot(e) { var o = box(), t = now ? now[0] + now[1] - lg(e[1]) : lg(f.value * tt.value / e[1]); return t < -0.2 || t > 7 ? null : [o.x0 + (o.x1 - o.x0) * t / 7, H.plot(o).Y(e[1]), Math.min(1, 1 + t / 0.2)]; }
     function is(e) { return Math.abs(Math.log(f.value / e[1])) < 0.015; }
     /* a press on an engine chooses it, and the impulse stays the same; from there, or from the point, the finger moves everywhere. Near the thrust of an engine the point holds on to it. */
     function put(x, y) { var P = H.plot(box()), v = P.YI(y), n = THREE.filter(function (e) { return Math.abs(lg(v / e[1])) < 0.07; })[0]; pulled = true; f.set(n ? n[1] : H.tidy2(v)); tt.set(H.tidy2(P.XI(x))); }
@@ -154,12 +155,12 @@
       /* the engines on the line, each in its round window, and how long each one has to work */
       THREE.forEach(function (q, i) {
         var p = spot(q), z = 2 * r / q[3][2], me = on === q, s, w, x, y; if (!p) return;
-        ctx.save(); ctx.beginPath(); ctx.rect(o.x0, o.y0 - 3, W + 10, G + 3); ctx.clip();
+        ctx.save(); ctx.globalAlpha *= p[2]; ctx.save(); ctx.beginPath(); ctx.rect(0, o.y0 - 3, cv.w, G + 3); ctx.clip();
         R.inside(ctx, { x: p[0] - r, y: p[1] - r, w: 2 * r, h: 2 * r }, function () { L.rect(ctx, p[0] - r, p[1] - r, 2 * r, 2 * r, '#05070d'); R.pic(ctx, 'engine-' + q[2], { x: p[0] - r - q[3][0] * z, y: p[1] - r - q[3][1] * z, w: z, h: z * 0.755 }, api); }, r);
         ctx.strokeStyle = me || hand.hover === grips[i] ? C.you : C.muted; ctx.lineWidth = me ? 3 : 1.6; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 7); ctx.stroke(); ctx.restore();
-        s = H.span(Math.pow(10, J) / q[1]); w = Math.max(L.wide(ctx, q[0], small), L.wide(ctx, s, bold)); x = p[0] + r + 7 + w; y = p[1] - 13 * k;
+        s = Campus.one(H.span(Math.pow(10, J) / q[1])); w = Math.max(L.wide(ctx, q[0], small), L.wide(ctx, s, bold)); x = p[0] + r + 7 + w; y = p[1] - 13 * k;
         if (x > cv.w - 2) { x = p[0] - r - 7; y = p[1] - 2; }           // no room above the line: under it
-        word(q[0], x, y, C.muted, small); word(s, x, y + 16 * k, me ? C.you : C.text, bold);
+        word(q[0], x, y, C.muted, small); word(s, x, y + 16 * k, me ? C.you : C.text, bold); ctx.restore();
       });
       /* the point, when it stands at no engine */
       if (!on) {
