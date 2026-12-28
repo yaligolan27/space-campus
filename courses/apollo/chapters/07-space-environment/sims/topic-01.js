@@ -237,12 +237,12 @@
       ctx.clearRect(0, 0, w, h);
       for (k = 0; k < 6; k++) {
         var y = h - 8 - (k + 1) * bh; n = 64 >> k;
-        ctx.fillStyle = C.a + '14'; ctx.fillRect(44, y + 1, w - 54, bh - 2);
-        for (j = 0; j < n; j++) K.dot(ctx, 50 + ((j * 97 + k * 31) % 89) / 89 * (w - 66), y + 4 + ((j * 53 + k * 17) % 41) / 41 * (bh - 8), 2, C.a);
-        K.text(ctx, String(k * 5), 38, y + bh, C.muted, K.NUMS, 'right');
+        ctx.fillStyle = C.a + '14'; ctx.fillRect(52, y + 1, w - 62, bh - 2);
+        for (j = 0; j < n; j++) K.dot(ctx, 58 + ((j * 97 + k * 31) % 89) / 89 * (w - 74), y + 4 + ((j * 53 + k * 17) % 41) / 41 * (bh - 8), 2, C.a);
+        K.text(ctx, String(k * 5), 46, y + bh, C.muted, K.NUMS, 'right');
       }
-      K.text(ctx, '30', 38, 10, C.muted, K.NUMS, 'right');
-      K.text(ctx, 'ק"מ', 22, h / 2, C.muted, K.SMALL, 'center', true);
+      K.text(ctx, '30', 46, 10, C.muted, K.NUMS, 'right');
+      K.text(ctx, 'ק"מ', 28, h / 2, C.muted, K.SMALL, 'right', true);
     });
   });
   Campus.gloss('g-karman', function (host, api) {

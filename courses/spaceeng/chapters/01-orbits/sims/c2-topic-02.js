@@ -86,7 +86,7 @@
       R.pic(ctx, 'lift-cage', q, api, LIFT.cage);
       /* the case: it stands on the plate, and floats when everything falls together */
       var b = g.cam.at([0, -0.25, 0.122]), e = up * (0.10 + 0.03 * Math.sin(t * 1.7)) * g.m;
-      ctx.save(); ctx.globalAlpha = 0.62 - 0.4 * up; ctx.filter = 'blur(' + (0.02 * g.m * (1 + up)).toFixed(1) + 'px)'; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(b[0], b[1] + 0.004 * g.m, 0.40 * g.m, 0.028 * g.m, 0, 0, 7); ctx.fill(); ctx.restore();
+      R.shade(ctx, 0.02 * g.m * (1 + up), 0.62 - 0.4 * up, function () { ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(b[0], b[1] + 0.004 * g.m, 0.40 * g.m, 0.028 * g.m, 0, 0, 7); ctx.fill(); });
       ctx.save(); ctx.translate(b[0], b[1] - e - 0.26 * g.m); ctx.rotate(up * 0.035 * Math.sin(t * 0.9)); ctx.translate(-b[0], -b[1] + 0.26 * g.m); R.pic(ctx, 'lift-case', q, api, LIFT['case']); ctx.restore();
       /* what the scale shows */
       var p0 = g.cam.at([-0.42, 0.482, 1.2475]), p1 = g.cam.at([0.42, 0.482, 1.0125]), fs = (p1[1] - p0[1]) * 0.74;
@@ -132,8 +132,8 @@
       var ctx = cv.ctx, w = cv.w, h = cv.h, xc = w / 2, yc = h / 2, k = kk(), z = K.clamp(0.36 * k, 26, 46), A = v.value * v.value / r.value, sx, sy, m = k / 78;
       ctx.clearRect(0, 0, w, h); ctx.fillStyle = '#0d2a33'; ctx.fillRect(0, 0, w, h); ctx.imageSmoothingQuality = 'high'; R.pic(ctx, 'lake-ice', R.cover({ x: 0, y: 0, w: w, h: h }, 1240 / 940), api); ctx.fillStyle = 'rgba(4,14,20,0.16)'; ctx.fillRect(0, 0, w, h);
       function cord(pts) { ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; [[4.4, 'rgba(3,10,14,0.55)'], [2.2, '#efe3c8']].forEach(function (s) { ctx.lineWidth = s[0]; ctx.strokeStyle = s[1]; ctx.beginPath(); pts.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.stroke(); }); ctx.restore(); }
-      function stone(x, y, turn) { var im = S.shot('lake-stone', function () { api.redraw(); }); ctx.save(); ctx.filter = 'blur(3px)'; ctx.fillStyle = 'rgba(0,8,12,0.6)'; ctx.beginPath(); ctx.ellipse(x + z * 0.10, y + z * 0.14, z * 0.46, z * 0.30, -turn, 0, 7); ctx.fill(); ctx.restore(); ctx.save(); ctx.translate(x, y); ctx.rotate(-turn - 1.2); if (im) ctx.drawImage(im, -z / 2, -z / 2 * im.height / im.width, z, z * im.height / im.width); else K.dot(ctx, 0, 0, z * 0.35, C.you); ctx.restore(); }
-      function peg() { ctx.save(); ctx.filter = 'blur(2px)'; ctx.fillStyle = 'rgba(0,8,12,0.6)'; ctx.beginPath(); ctx.arc(xc + 2, yc + 3, 7, 0, 7); ctx.fill(); ctx.restore(); var gr = ctx.createRadialGradient(xc - 2, yc - 2.5, 0.5, xc, yc, 6.5); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.45, '#aeb7bf'); gr.addColorStop(1, '#444c54'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(xc, yc, 6, 0, 7); ctx.fill(); }
+      function stone(x, y, turn) { var im = S.shot('lake-stone', function () { api.redraw(); }); R.shade(ctx, 3, 0.6, function () { ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(x + z * 0.10, y + z * 0.14, z * 0.46, z * 0.30, -turn, 0, 7); ctx.fill(); }); ctx.save(); ctx.translate(x, y); ctx.rotate(-turn - 1.2); if (im) ctx.drawImage(im, -z / 2, -z / 2 * im.height / im.width, z, z * im.height / im.width); else K.dot(ctx, 0, 0, z * 0.35, C.you); ctx.restore(); }
+      function peg() { R.shade(ctx, 2, 0.6, function () { ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(xc + 2, yc + 3, 7, 0, 7); ctx.fill(); }); var gr = ctx.createRadialGradient(xc - 2, yc - 2.5, 0.5, xc, yc, 6.5); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.45, '#aeb7bf'); gr.addColorStop(1, '#444c54'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(xc, yc, 6, 0, 7); ctx.fill(); }
       if (!cut) {
         var ux = -Math.sin(th), uy = Math.cos(th), nx = Math.cos(th), ny = Math.sin(th); sx = xc + r.value * nx * k; sy = yc - r.value * ny * k;
         K.ring(ctx, xc, yc, r.value * k, 'rgba(236,241,247,0.5)', 1.4, [4, 6]); cord([[xc, yc], [sx, sy]]); stone(sx, sy, th);

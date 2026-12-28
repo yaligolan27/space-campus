@@ -321,7 +321,7 @@
     api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
   });
   Campus.gloss('g-inertia', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.4), t = 0;
+    var C = api.colors, cv = api.canvas(0.4), t = 1.1;
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, y = h * 0.6, x = 20 + ((t * 60) % (w + 40)) - 20, i;
       ctx.clearRect(0, 0, w, h);

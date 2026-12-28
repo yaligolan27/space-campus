@@ -280,7 +280,7 @@
       var R = H.diffGround(D, lam, HREF), X = function (m) { return o.x0 + (m / span + 0.5) * (o.x1 - o.x0); };
       K.line(ctx, X(0), o.y1 + 10, X(R), o.y1 + 10, C.a, 1.5); K.line(ctx, X(R), o.y1 + 5, X(R), o.y1 + 15, C.a, 1.5);
       K.text(ctx, 'R', X(R / 2), o.y1 + 22, C.a, K.SYM); K.text(ctx, H.len(R), X(R) + 6, o.y1 + 10, C.a, K.SMALL, 'left', true);
-      K.text(ctx, 'מ-500 ק"מ, אור ירוק', o.x1 - 4, o.y0 + 12, C.muted, K.SMALL, 'right', true);
+      K.text(ctx, 'מ-500 ק"מ,', o.x1 - 6, o.y0 + 14, C.muted, K.SMALL, 'right', true); K.text(ctx, 'אור ירוק', o.x1 - 6, o.y0 + 30, C.muted, K.SMALL, 'right', true);
     });
   });
   Campus.gloss('g-gsd', function (host, api) {

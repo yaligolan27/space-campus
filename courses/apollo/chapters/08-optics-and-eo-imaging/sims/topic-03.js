@@ -226,11 +226,10 @@
     var C = api.colors, cv = api.canvas(0.55);
     var lam = H.logSlider(api, { label: 'אורך גל', min: 0.2, max: 20, value: 10 });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, o = { x0: 8, y0: 8, x1: w - 8, y1: h - 18, xmin: 0.2, xmax: 20, xlog: true, ymin: 0, ymax: 1 }, P = H.plot(o);
+      var ctx = cv.ctx, w = cv.w, h = cv.h, o = { x0: 8, y0: 26, x1: w - 8, y1: h - 18, xmin: 0.2, xmax: 20, xlog: true, ymin: 0, ymax: 1 }, P = H.plot(o);
       ctx.clearRect(0, 0, w, h); H.frame(ctx, o, C); windowsDraw(ctx, C, o, P, true);
       K.line(ctx, P.X(lam.value), o.y0, P.X(lam.value), o.y1, C.you, 2);
-      var lx = P.X(lam.value), right = lx < (o.x0 + o.x1) / 2;
-      K.tag(ctx, 'ב-' + H.n2(lam.value) + ' מיקרומטר עוברים ' + Math.round(H.trans(lam.value) * 100) + '%', right ? lx + 8 : lx - 8, o.y0 + 14, C.you, K.SMALL, right ? 'left' : 'right', true);
+      K.text(ctx, 'ב-' + H.n2(lam.value) + ' מיקרומטר עוברים ' + Math.round(H.trans(lam.value) * 100) + '%', w / 2, 12, C.you, K.SMALL, 'center', true);
       [0.5, 1, 2, 5, 10].forEach(function (v) { K.text(ctx, String(v), P.X(v), o.y1 + 10, C.muted, K.NUMS); });
     });
   });
@@ -239,10 +238,10 @@
     var sel = 'all';
     api.choice({ label: 'משטח', options: [{ value: 'all', label: 'הכול' }, { value: 'veg', label: 'צמחייה' }, { value: 'water', label: 'מים' }], value: 'all', onChange: function (v) { sel = v; } });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, o = { x0: 8, y0: 8, x1: w - 8, y1: h - 18, xmin: 0.4, xmax: 2.5, ymin: 0, ymax: 1 }, P = H.plot(o);
+      var ctx = cv.ctx, w = cv.w, h = cv.h, o = { x0: 8, y0: 8, x1: w - 8, y1: h - 22, xmin: 0.4, xmax: 2.5, ymin: 0, ymax: 1 }, P = H.plot(o);
       ctx.clearRect(0, 0, w, h); H.frame(ctx, o, C); sigDraw(ctx, C, o, P, sel === 'all' ? null : [sel]);
       ctx.save(); ctx.fillStyle = H.rainbow(ctx, C, P.X(0.4), P.X(0.7)); ctx.fillRect(P.X(0.4), o.y1 + 1, P.X(0.7) - P.X(0.4), 4); ctx.restore();
-      [0.5, 1, 1.5, 2].forEach(function (v) { K.text(ctx, String(v), P.X(v), o.y1 + 11, C.muted, K.NUMS); });
+      [0.5, 1, 1.5, 2].forEach(function (v) { K.text(ctx, String(v), P.X(v), o.y1 + 15, C.muted, K.NUMS); });
     });
   });
 })();

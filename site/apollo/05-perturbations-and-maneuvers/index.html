@@ -4306,13 +4306,13 @@ window.ApolloKitLand = [
     rtl = way(s, rtl); ctx.save(); ctx.font = font || K.LABEL; ctx.fillStyle = color; ctx.direction = rtl ? 'rtl' : 'ltr';
     ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(line(s, rtl), x, y); ctx.restore();
   };
-  /* the plate under a label: dark on the night sky; light when the drawing stands on a light card of the glossary (?gl=light) */
-  function PLATE() { return document.documentElement.classList.contains('gl-light') ? 'rgba(235,240,250,0.88)' : 'rgba(0,0,0,0.62)'; }
+  /* the plate under a label. On the light page EMBED_JS (tools/build_hub_apollo.py) makes it a light one, in a lesson and in the glossary alike */
+  var PLATE = 'rgba(0,0,0,0.62)';
   /* Text on a dark plate, for labels that sit on top of a map or a busy drawing. */
   K.tag = function (ctx, s, x, y, color, font, align, rtl) {
     ctx.save(); ctx.font = font || K.SMALL; ctx.direction = way(s, rtl) ? 'rtl' : 'ltr';
     var tw = ctx.measureText(s).width, a = align || 'center', x0 = a === 'center' ? x - tw / 2 : a === 'right' ? x - tw : x;
-    ctx.fillStyle = PLATE(); ctx.fillRect(x0 - 5, y - 10, tw + 10, 20);
+    ctx.fillStyle = PLATE; ctx.fillRect(x0 - 5, y - 10, tw + 10, 20);
     ctx.restore();
     K.text(ctx, s, x, y, color, font || K.SMALL, a, rtl);
   };
@@ -5189,7 +5189,7 @@ window.ApolloKitLand = [
     var C = api.colors, cv = api.canvas(0.86);
     var ex = api.slider({ label: 'הגזמה', min: 1, max: 60, step: 1, value: 30, digits: 0, format: function (v) { return 'פי ' + v; } });
     var FL = (K.RE_EQ - H.RE_POL) / K.RE_EQ;
-    function geo() { var w = cv.w, h = cv.h, top = 46, R = Math.min(w * 0.42, (h - top - 8) / 2); return { R: R, cx: w / 2, cy: top + (h - top) / 2 }; }
+    function geo() { var w = cv.w, h = cv.h, top = 56, R = Math.min(w * 0.42, (h - top - 8) / 2); return { R: R, cx: w / 2, cy: top + (h - top) / 2 }; }
     /* The north pole is a handle: pulling it down flattens the Earth more (the exaggeration slider follows). */
     var hand = api.grab(cv, [{ color: C.c, at: function () { var g = geo(); return [g.cx, g.cy - g.R * (1 - FL * ex.value)]; },
       set: function (x, y) { var g = geo(); ex.set(H.step((1 - (g.cy - y) / g.R) / FL, 1, 1, 60)); } }], { hint: 'גררו את הקוטב' });
@@ -5726,14 +5726,15 @@ window.ApolloKitLand = [
     var C = api.colors, cv = api.canvas(0.8);
     var act = api.slider({ label: 'פעילות השמש', min: 65, max: 250, step: 5, value: 140, digits: 0 });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, k, q, y, L, n = 7, rowH = (h - 22) / n;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, k, q, y, L, n = 7, rowH = (h - 40) / n;
       ctx.clearRect(0, 0, w, h);
       for (k = 0; k < n; k++) {
         q = 800 - k * 100; y = 6 + k * rowH + rowH / 2; L = (Math.log(H.rho(q, act.value)) / Math.LN10 + 15.5) / 6.5 * (w - 50);
         K.text(ctx, String(q), 4, y, C.muted, K.NUMS, 'left');
         ctx.save(); ctx.fillStyle = C.b + 'cc'; ctx.fillRect(40, y - rowH * 0.3, Math.max(2, L), rowH * 0.6); ctx.restore();
       }
-      K.text(ctx, 'גובה בק"מ; אורך הפס: צפיפות, בסולם של פי 10', w / 2, h - 8, C.muted, K.SMALL, 'center', true);
+      K.text(ctx, 'משמאל: גובה בק"מ', w / 2, h - 26, C.muted, K.SMALL, 'center', true);
+      K.text(ctx, 'אורך הפס: צפיפות, בסולם של פי 10', w / 2, h - 9, C.muted, K.SMALL, 'center', true);
     });
   });
   /* Decay: the ellipse shrinks from the far side and ends as a low circle. */
@@ -6402,9 +6403,9 @@ window.ApolloKitLand = [
     var C = api.colors, cv = api.canvas(0.86), t = 0;
     var ecc = api.slider({ label: 'אקסצנטריות', min: 0, max: 0.003, step: 0.00005, value: 0.0022, digits: 5 });
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, cx = w / 2, y0 = h - 16, sc = (h - 30) / 0.0036, d = Math.abs(ecc.value - E_FROZEN), fy = y0 - E_FROZEN * sc, th = t * 0.9;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, cx = w / 2, low = 0.003 - 2 * E_FROZEN, sc = (h - 24) / (0.0031 + low), y0 = h - 10 - low * sc, d = Math.abs(ecc.value - E_FROZEN), fy = y0 - E_FROZEN * sc, th = t * 0.9;      /* room under the axis for the widest circle */
       ctx.clearRect(0, 0, w, h);
-      K.line(ctx, 8, y0, w - 8, y0, C.line, 1); K.line(ctx, cx, y0, cx, 8, C.line, 1);
+      K.line(ctx, 8, y0, w - 8, y0, C.line, 1); K.line(ctx, cx, h - 4, cx, 8, C.line, 1);
       if (d * sc > 1.5) K.ring(ctx, cx, fy, d * sc, C.b + 'aa', 1.5, [3, 4]);
       K.ring(ctx, cx, fy, 5, C.c, 2);
       K.dot(ctx, cx + (ecc.value - E_FROZEN) * sc * Math.sin(th), fy - (ecc.value - E_FROZEN) * sc * Math.cos(th), 5, C.you);

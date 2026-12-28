@@ -196,7 +196,7 @@
     var C = api.colors, cv = api.canvas(0.86);
     var ex = api.slider({ label: 'הגזמה', min: 1, max: 60, step: 1, value: 30, digits: 0, format: function (v) { return 'פי ' + v; } });
     var FL = (K.RE_EQ - H.RE_POL) / K.RE_EQ;
-    function geo() { var w = cv.w, h = cv.h, top = 46, R = Math.min(w * 0.42, (h - top - 8) / 2); return { R: R, cx: w / 2, cy: top + (h - top) / 2 }; }
+    function geo() { var w = cv.w, h = cv.h, top = 56, R = Math.min(w * 0.42, (h - top - 8) / 2); return { R: R, cx: w / 2, cy: top + (h - top) / 2 }; }
     /* The north pole is a handle: pulling it down flattens the Earth more (the exaggeration slider follows). */
     var hand = api.grab(cv, [{ color: C.c, at: function () { var g = geo(); return [g.cx, g.cy - g.R * (1 - FL * ex.value)]; },
       set: function (x, y) { var g = geo(); ex.set(H.step((1 - (g.cy - y) / g.R) / FL, 1, 1, 60)); } }], { hint: 'גררו את הקוטב' });

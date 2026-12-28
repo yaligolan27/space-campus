@@ -220,14 +220,15 @@
     var C = api.colors, cv = api.canvas(0.8);
     var act = api.slider({ label: 'פעילות השמש', min: 65, max: 250, step: 5, value: 140, digits: 0 });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, k, q, y, L, n = 7, rowH = (h - 22) / n;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, k, q, y, L, n = 7, rowH = (h - 40) / n;
       ctx.clearRect(0, 0, w, h);
       for (k = 0; k < n; k++) {
         q = 800 - k * 100; y = 6 + k * rowH + rowH / 2; L = (Math.log(H.rho(q, act.value)) / Math.LN10 + 15.5) / 6.5 * (w - 50);
         K.text(ctx, String(q), 4, y, C.muted, K.NUMS, 'left');
         ctx.save(); ctx.fillStyle = C.b + 'cc'; ctx.fillRect(40, y - rowH * 0.3, Math.max(2, L), rowH * 0.6); ctx.restore();
       }
-      K.text(ctx, 'גובה בק"מ; אורך הפס: צפיפות, בסולם של פי 10', w / 2, h - 8, C.muted, K.SMALL, 'center', true);
+      K.text(ctx, 'משמאל: גובה בק"מ', w / 2, h - 26, C.muted, K.SMALL, 'center', true);
+      K.text(ctx, 'אורך הפס: צפיפות, בסולם של פי 10', w / 2, h - 9, C.muted, K.SMALL, 'center', true);
     });
   });
   /* Decay: the ellipse shrinks from the far side and ends as a low circle. */

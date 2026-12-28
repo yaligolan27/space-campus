@@ -277,7 +277,7 @@
 
   /* ---- glossary visuals ---- */
   Campus.gloss('g-matrix', function (host, api) {
-    var cv = api.canvas(0.5), A = H.scene().grey, x0 = 104, y0 = 22, nx = 9, ny = 5;
+    var cv = api.canvas(0.5), A = H.scene().grey, x0 = 104, y0 = 22, nx = 7, ny = 5;
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, c = Math.min((w - 16) / nx, (h - 16) / ny), ox = (w - c * nx) / 2, oy = (h - c * ny) / 2, i, j, sub = new Uint8Array(nx * ny);
       ctx.clearRect(0, 0, w, h);

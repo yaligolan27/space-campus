@@ -4407,13 +4407,13 @@ window.ApolloKitLand = [
     rtl = way(s, rtl); ctx.save(); ctx.font = font || K.LABEL; ctx.fillStyle = color; ctx.direction = rtl ? 'rtl' : 'ltr';
     ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(line(s, rtl), x, y); ctx.restore();
   };
-  /* the plate under a label: dark on the night sky; light when the drawing stands on a light card of the glossary (?gl=light) */
-  function PLATE() { return document.documentElement.classList.contains('gl-light') ? 'rgba(235,240,250,0.88)' : 'rgba(0,0,0,0.62)'; }
+  /* the plate under a label. On the light page EMBED_JS (tools/build_hub_apollo.py) makes it a light one, in a lesson and in the glossary alike */
+  var PLATE = 'rgba(0,0,0,0.62)';
   /* Text on a dark plate, for labels that sit on top of a map or a busy drawing. */
   K.tag = function (ctx, s, x, y, color, font, align, rtl) {
     ctx.save(); ctx.font = font || K.SMALL; ctx.direction = way(s, rtl) ? 'rtl' : 'ltr';
     var tw = ctx.measureText(s).width, a = align || 'center', x0 = a === 'center' ? x - tw / 2 : a === 'right' ? x - tw : x;
-    ctx.fillStyle = PLATE(); ctx.fillRect(x0 - 5, y - 10, tw + 10, 20);
+    ctx.fillStyle = PLATE; ctx.fillRect(x0 - 5, y - 10, tw + 10, 20);
     ctx.restore();
     K.text(ctx, s, x, y, color, font || K.SMALL, a, rtl);
   };
@@ -6079,6 +6079,13 @@ window.ApolloKitLand = [
   R.pic = function (ctx, name, q, api, at, al) {
     var im = S.shot(name, function () { api.redraw(); }); if (!im) return false;
     at = at || [0, 0, 1, 1]; ctx.save(); if (al != null) ctx.globalAlpha *= al; ctx.drawImage(im, q.x + at[0] * q.w, q.y + at[1] * q.h, at[2] * q.w, at[3] * q.h); ctx.restore(); return true;
+  };
+
+  /* The soft shadow of what fn draws, dark by al and blurred by s pixels. Only the shadow is seen: what throws it stands far outside of the picture. A filter on the
+     canvas would say it shorter, but no Safari has one (ctx.filter): there a pencil had a pale second pencil beside it. */
+  R.shade = function (ctx, s, al, fn) {
+    var m = ctx.getTransform(), far = 4 * ctx.canvas.width, d = m.a * m.d - m.b * m.c;
+    ctx.save(); ctx.translate(-far * m.d / d, far * m.b / d); ctx.shadowColor = 'rgba(0,0,0,' + al + ')'; ctx.shadowBlur = 2 * s * Math.sqrt(Math.abs(d)); ctx.shadowOffsetX = far; fn(); ctx.restore();
   };
 
   /* Two parts of the figure, as Lab.split gives them, but side by side also in a small figure that is wider than high: a body gets more room that way. */
@@ -8083,7 +8090,7 @@ window.ApolloKitLand = [
     gone(ctx, w, h, q.veil);
   }));
   Campus.gloss('g-eps', pic(0.98, function (ctx, w, h, t, C, api) {                // the source, the storage, the regulator and the distribution, in light and in shadow
-    var q = lap(t, 9), sun = q.u < 5.6, lev = sun ? 0.8 + 0.2 * Math.min(1, q.u / 5) : 1 - 0.2 * (q.u - 5.6) / 3.4, m = 262, W = [w * 0.27, 44], G = [w * 0.5, 105], B = [w * 0.77, 82], yb = 143, yd = 177, dev = [w * 0.2, w * 0.5, w * 0.8], fc = sun ? C.you : C.c;
+    var q = lap(t, 9), sun = q.u < 5.6, lev = sun ? 0.8 + 0.2 * Math.min(1, q.u / 5) : 1 - 0.2 * (q.u - 5.6) / 3.4, f = Math.min(1, w / 230), m = 262 * f, W = [w * 0.27, 44 * f], G = [w * 0.5, 105 * f], B = [w * 0.77, 82 * f], yb = 143 * f, yd = 177 * f, dev = [w * 0.2, w * 0.5, w * 0.8], fc = sun ? C.you : C.c;
     var W1 = [[W[0], W[1]], [W[0], G[1]], [G[0], G[1]]], W2 = [[G[0], G[1]], [B[0], G[1]], [B[0], B[1]]], W3 = [[G[0], G[1]], [G[0], yb]];
     [W1, W2, W3].forEach(function (l) { l.forEach(function (v, i) { if (i) K.line(ctx, l[i - 1][0], l[i - 1][1], v[0], v[1], C.muted, 3); }); }); dev.forEach(function (x) { K.line(ctx, x, yb, x, yd, C.muted, 3); });
     var c = stand(ctx, w, h, w / 2, h / 2, m, 'bodies' + sun, function (c) {
@@ -8096,7 +8103,7 @@ window.ApolloKitLand = [
     stand(ctx, w, h, B[0], B[1], m, 'battery' + Math.round(lev * 100), function () { return { items: H.cells([0, 0, 0], 0.8, Math.round(lev * 100) / 100, C.c, { n: 4, m: 2 }), sun: [0.55, -0.42, 0.72], amb: 0.3 }; });
     if (sun) { H.flow(ctx, W1, t * 0.55, 4, C.you, 2.8); if (lev < 0.995) H.flow(ctx, [[G[0] + 26, G[1]], W2[1], [B[0], B[1] + 6]], t * 0.7, 2, C.c, 2.8); } else H.flow(ctx, [[B[0], B[1] + 6], W2[1], [G[0] + 26, G[1]]], t * 0.7, 2, C.c, 2.8);
     H.flow(ctx, [[G[0], G[1] + 16], [G[0], yb]], t * 0.8, 1, fc, 2.8);
-    H.display(ctx, G[0], G[1] + 1, 44, 17, 'ויסות', '#ffffff'); T(ctx, 'מקור', W[0] - 30, 84, C.text); T(ctx, 'אגירה', B[0] + 14, 95, C.text, K.SMALL, 'left'); T(ctx, 'חלוקה', w * 0.35, yb - 11, C.text);
+    H.display(ctx, G[0], G[1] + 1, 44, 17, 'ויסות', '#ffffff'); T(ctx, 'מקור', W[0] - 30, 84 * f, C.text); T(ctx, 'אגירה', B[0] + 14, 95 * f + 3, C.text, K.SMALL, 'left'); T(ctx, 'חלוקה', w * 0.35, yb - 11, C.text);
     T(ctx, sun ? 'באור: הלוחות מזינים את כולם' : 'בצל: הסוללה מזינה את כולם', w / 2, h - 9, sun ? C.you : C.c);
   }));
 
@@ -8111,7 +8118,7 @@ window.ApolloKitLand = [
   function said(col, C) { return 'rgb(' + S.mixHex(col, C.text, 0.42).map(function (v) { return Math.round(v * 255); }).join() + ')'; }
   Campus.gloss('g-photon', pic(1.02, function (ctx, w, h, t, C) {                  // a photon that is too weak goes through; a strong one frees an electron
     var u = (t + 2.35) % 4.6, r = 13.2, d = w / 7.4, x0 = w * 0.26 - 2 * d, y0 = h * 0.41, xb = w * 0.26, xr = w * 0.26 + 3.5 * d, yb = y0 + d, hit = 1.25, f = u - hit, BLUE = '#5468ff', i, j;
-    [[xb, 'אור כחול', '2.8 אלקטרון-וולט', BLUE], [xr, 'תת-אדום', '0.9 אלקטרון-וולט', '#d9604c']].forEach(function (v) { T(ctx, v[1], v[0], 12, said(v[3], C), K.LABEL); T(ctx, v[2], v[0], 29, C.text); });
+    [[xb, 'אור כחול', 'אנרגיה: 2.8', BLUE], [xr, 'תת-אדום', 'אנרגיה: 0.9', '#d9604c']].forEach(function (v) { T(ctx, v[1], v[0], 12, said(v[3], C), K.LABEL); T(ctx, v[2], v[0], 29, C.text); });
     L.keep(ctx, 'crystal', { x: 0, y: y0 - d, w: w, h: 4 * d }, [d], function (g) {
       for (j = 0; j < 3; j++) for (i = 0; i < 9; i++) { var x = x0 + i * d, y = y0 + j * d; if (i < 8) L.rect(g, x, y - 1.8, d, 3.6, '#5d6f88'); if (j < 2) L.rect(g, x - 1.8, y, 3.6, d, '#5d6f88'); }
       for (j = 0; j < 3; j++) for (i = 0; i < 9; i++) R.ball(g, x0 + i * d, y0 + j * d, r, '#8da1ba');
@@ -8232,8 +8239,8 @@ window.ApolloKitLand = [
   Campus.gloss('g-dod', pic(1.0, function (ctx, w, h, t, C) {                      // two batteries: in every cycle one gives a fifth of itself, the other almost all
     var x = [w * 0.745, w * 0.255], d = [0.2, 0.8], f = 0.5 + 0.5 * Math.sin(t * 1.5 - 0.2);
     d.forEach(function (v, i) {
-      var left = Math.round(v * f * 24) / 24; stand(ctx, w, h, x[i], h - 62, 360, [v, left].join(), function () { return { items: H.cells([0, 0, 0], 1, 1 - v, C.c, { n: 4, m: 1, used: left, usedColor: C.you }), sun: [-0.4, -0.6, 0.7], amb: 0.38 }; });
-      T(ctx, 'פריקה של ' + v * 100 + '%', x[i], 11, C.you, K.LABEL); T(ctx, i ? '1,500 מחזורים' : '37,000 מחזורים', x[i], h - 38, C.text); T(ctx, i ? '3 חודשים וחצי' : '7 שנים', x[i], h - 20, i ? C.b : C.c, K.LABEL);
+      var left = Math.round(v * f * 24) / 24; stand(ctx, w, h, x[i], h - 62, 360 * Math.min(1, w / 230), [v, left].join(), function () { return { items: H.cells([0, 0, 0], 1, 1 - v, C.c, { n: 4, m: 1, used: left, usedColor: C.you }), sun: [-0.4, -0.6, 0.7], amb: 0.38 }; });
+      T(ctx, 'פריקה של ' + v * 100 + '%', x[i], 11, C.you, w < 215 ? K.SMALL : K.LABEL); T(ctx, i ? '1,500 מחזורים' : '37,000 מחזורים', x[i], h - 38, C.text); T(ctx, i ? '3 חודשים וחצי' : '7 שנים', x[i], h - 20, i ? C.b : C.c, K.LABEL);
     });
   }));
   Campus.gloss('g-soc', pic(0.78, function (ctx, w, h, t, C) {                     // down in the shadow, up in the light, and back to the same line at the end of every orbit
@@ -8245,15 +8252,15 @@ window.ApolloKitLand = [
     T(ctx, K.fmt(l * 100) + '%', w * 0.15, 12, C.text, K.LABEL); T(ctx, 'בכל הקפה היא חוזרת ל-100%', (X0 + X1) / 2, 14, C.text); T(ctx, lit ? 'מתמלאת' : 'מתרוקנת', w * 0.15, h - 10, lit ? C.you : C.e);
   }));
   Campus.gloss('g-density', L.fixed(0.98, function (ctx, w, h, C) {                 // the same energy in two kinds of battery, drawn as large as they are heavy
-    var x = [w * 0.77, w * 0.29], y = h - 78, k = 0.62, i, j;
-    stand(ctx, w, h, w / 2, y, 400, 'two', function (c) {
+    var x = [w * 0.77, w * 0.29], y = h - 75, k = 0.62, i, j;
+    stand(ctx, w, h, w / 2, y, Math.min(400, (h - 102) / 0.3), 'two', function (c) {
       var it = H.cells([c.X(x[0]), 0, 0], k, 1, C.c, { n: 4, m: 2 }), at = c.X(x[1]), r = 0.036, steel = { c: '#b7bfca', metal: 0.85, r: 0.28 };
       it.push(H.item([at, 0, -0.012], 'box', [0, 0, 0], [0.33, 0.17, 0.02], { c: '#2a303b', metal: 0.5, r: 0.45 }));
       for (i = 0; i < 4; i++) for (j = 0; j < 2; j++) { var p = [at + (i - 1.5) * 0.08, (j - 0.5) * 0.08, 0]; it.push(H.item(p, 'rod', [0, 0, 0.14], [r, r, 0.2], steel), H.item(p, 'ball', [0, 0, 0.24], [r, r, r], steel), H.item(p, 'ball', [0, 0, 0.04], [r, r, r], steel), H.item(p, 'rod', [0, 0, 0.283], [0.007, 0.007, 0.03], { c: '#c98a4b', metal: 0.85, r: 0.3 }), H.item(p, 'rod', [0, 0, 0.14], [r * 1.05, r * 1.05, 0.022], { c: '#39424f', r: 0.5, metal: 0.3 })); }
       return { items: it, sun: [-0.45, -0.65, 0.62], amb: 0.34 };
     });
     T(ctx, 'אותן 800 ואט-שעה', w / 2, 11, C.c, K.LABEL);
-    [['ליתיום-יון', '6 ק"ג', '130 בכל ק"ג'], ['ניקל-מימן', '23 ק"ג', '35 בכל ק"ג']].forEach(function (s, i) { T(ctx, s[0], x[i], y + 21, C.muted); T(ctx, s[1], x[i], y + 42, C.text, '700 17px "Noto Sans Hebrew", sans-serif'); T(ctx, s[2], x[i], y + 63, C.text); });
+    [['ליתיום-יון', '6 ק"ג', '130 בכל ק"ג'], ['ניקל-מימן', '23 ק"ג', '35 בכל ק"ג']].forEach(function (s, i) { T(ctx, s[0], x[i], y + 24, C.muted); T(ctx, s[1], x[i], y + 44, C.text, '700 17px "Noto Sans Hebrew", sans-serif'); T(ctx, s[2], x[i], y + 64, C.text); });
   }));
 
   /* ---- topic 5: electricity without the Sun: gases, a piece that warms itself, what turns heat into electricity, a chain of fissions ---- */
@@ -8329,11 +8336,11 @@ window.ApolloKitLand = [
       var it = H.flat([c.X(xs), 0, c.Z(yt)], 0.24, 0.13, S.mul(S.turn([0, 0, 1], 9), S.turn([1, 0, 0], 52)), { cell: 0.04, glow: 0.4 }), a = [c.X(xr), 0, c.Z(yt + 4)], k, res = H.DEV.heater([c.X(x2), 0, c.Z(yd + 6)], 1.35);
       it.push(H.item(a, 'box', [0, 0, 0], [0.23, 0.12, 0.13], { c: '#556175', metal: 0.5, r: 0.38 })); for (k = 0; k < 9; k++) it.push(H.item(a, 'box', [(k - 4) * 0.025, 0, 0.078], [0.009, 0.115, 0.03], { c: '#98a2b1', metal: 0.7, r: 0.35 }));
       it.push(H.item([c.X((x1 + x2) / 2), 0, c.Z(yb)], 'box', [0, 0, 0], [(x1 - x2) / p + 0.05, 0.026, 0.026], { c: '#c98a4b', metal: 0.85, r: 0.3 }));
-      return { items: it.concat(H.cells([c.X(x1), 0, c.Z(yd + 26)], 0.62, lev, C.c, { n: 4, m: 2 }), hot ? res : H.dim(res, 0.5)), sun: [-0.4, -0.6, 0.7], amb: 0.32 };
+      return { items: it.concat(H.cells([c.X(x1), 0, c.Z(yd + 22)], 0.62, lev, C.c, { n: 4, m: 2 }), hot ? res : H.dim(res, 0.5)), sun: [-0.4, -0.6, 0.7], amb: 0.32 };
     });
     H.display(ctx, xr, yt + 4, 62, 24, '500 ואט', '#ffd27a');
     H.flow(ctx, [[xs - 38, yt], [xr + 42, yt]], t * 0.7, 3, C.you, 3); H.flow(ctx, full ? [[xr, yb - 14], [xr, yb], [x2, yb], [x2, yd - 14]] : [[xr, yb], [x1, yb], [x1, yd - 26]], t * 0.6, full ? 2 : 4, full ? C.b : C.you, 3);
-    T(ctx, full ? '100%' : K.fmt(lev * 100) + '%', x1, h - 34, full ? C.c : C.text, K.LABEL); T(ctx, 'נגד', x2, h - 34, hot ? C.b : C.muted, K.LABEL);
+    T(ctx, full ? '100%' : K.fmt(lev * 100) + '%', x1, h - 31, full ? C.c : C.text, K.LABEL); T(ctx, 'נגד', x2, h - 31, hot ? C.b : C.muted, K.LABEL);
     T(ctx, full ? 'הסוללה מלאה: העודף הופך לחום' : 'הסוללה נטענת', w / 2, h - 11, C.text);
   }));
   Campus.gloss('g-bus', pic(0.9, function (ctx, w, h, t, C) {                      // all the devices hang on one copper bar: one shorts, its switch lets it go, and the others work on
@@ -8402,7 +8409,7 @@ window.ApolloKitLand = [
     T(ctx, 'המצלמה כבה ראשונה, המקלט אף פעם', w / 2, h - 11, C.text);
   }));
   Campus.gloss('g-safe', pic(1.0, function (ctx, w, h, t, C) {                     // something went wrong: the satellite turns its wings to the Sun, puts the camera and the transmitter out and waits
-    var T0 = 14, u = (t + 6.2) % T0, st = u < 2.4 ? 0 : u < 3.8 ? 1 : u < 13 ? 2 : 3, turn = st === 0 ? 0 : st === 1 ? 0 : st === 2 ? L.ease(K.clamp((u - 3.8) / 1.8, 0, 1)) : 1 - L.ease(u - 13), on = st < 2 || st === 3, r = { x: 0, y: 0, w: w, h: h * 0.64 }, sx = w * 0.13, sy = 24, x = w * 0.56, y = r.h * 0.5, s = 23, a = Math.atan2(sx - x, y - sy), k;
+    var T0 = 14, u = (t + 6.2) % T0, st = u < 2.4 ? 0 : u < 3.8 ? 1 : u < 13 ? 2 : 3, turn = st === 0 ? 0 : st === 1 ? 0 : st === 2 ? L.ease(K.clamp((u - 3.8) / 1.8, 0, 1)) : 1 - L.ease(u - 13), on = st < 2 || st === 3, r = { x: 0, y: 0, w: w, h: h * 0.57 }, sx = w * 0.13, sy = 24, x = w * 0.56, y = r.h * 0.56, s = r.h * 0.175, a = Math.atan2(sx - x, y - sy), k;
     S.onBox(ctx, r.x, r.y, r.w, r.h);
     L.inside(ctx, r, function () {
       var cam = S.orbitCam({ x: 0, y: 0, w: r.w, h: r.h, dist: 40, yaw: 20, pitch: 20, fov: 12 }); ctx.fillStyle = '#050a16'; ctx.fillRect(0, 0, r.w, r.h); S.stars(ctx, cam, { a: 0.7 });
@@ -8413,8 +8420,8 @@ window.ApolloKitLand = [
       K.dot(ctx, w * 0.86, r.h - 11, 3.4, '#7fd4ff');
       word(ctx, w, ['הכול עובד', 'משהו השתבש', 'הכנפיים אל השמש', 'חוזרים לעבוד'][st], w * 0.7, 15, st === 1 ? '#ff9a6a' : '#FFFFFF', K.LABEL);
     });
-    var N = [['מקלט', 'receiver', 1], ['מחשב', 'computer', 1], ['חימום', 'heater', 1], ['משדר', 'radio', 0], ['מצלמה', 'camera', 0]], X = N.map(function (n, i) { return w * (0.9 - 0.2 * i); }), yd = r.h + 26;
-    stand(ctx, w, h, w / 2, h / 2, 262, on ? 'all' : 'three', function (c) { return { items: N.reduce(function (z, n, i) { var it = H.DEV[n[1]]([c.X(X[i]), 0, c.Z(yd)], 1.1); return z.concat(on || n[2] ? it : H.dim(it, 0.34)); }, []), sun: [-0.4, -0.7, 0.6], amb: 0.36 }; });
+    var N = [['מקלט', 'receiver', 1], ['מחשב', 'computer', 1], ['חימום', 'heater', 1], ['משדר', 'radio', 0], ['מצלמה', 'camera', 0]], X = N.map(function (n, i) { return w * (0.905 - 0.195 * i); }), f = Math.min(1, w / 230), yd = r.h + 25 * f + 1;
+    stand(ctx, w, h, w / 2, h / 2, 262 * f, on ? 'all' : 'three', function (c) { return { items: N.reduce(function (z, n, i) { var it = H.DEV[n[1]]([c.X(X[i]), 0, c.Z(yd)], 1.1); return z.concat(on || n[2] ? it : H.dim(it, 0.34)); }, []), sun: [-0.4, -0.7, 0.6], amb: 0.36 }; });
     N.forEach(function (n, i) { T(ctx, n[0], X[i], h - 30, on || n[2] ? C.text : C.b); });
     T(ctx, on ? 'מצלם ומשדר כרגיל' : 'שומר על עצמו ומחכה לפקודות', w / 2, h - 9, C.text);
   }));

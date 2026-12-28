@@ -461,8 +461,8 @@ try {
   await shot(pc, 'phone-10-cmd-attendance', true);
   const omer = await rpc(S.admin, 'staff_roster', { p_cohort: cohort }).then((r) => r.trainees.find((t) => t.name === 'עומר פרץ'));
   await pc.goto(WEB + '/apollo-system/staff/#t/' + omer.enrollment_id);
-  await pc.getByText('הנתונים לא נטענו').waitFor();
-  ok(/אין לך הרשאה/.test(await txt(pc)), 'commander: a direct link to someone else\'s trainee is refused by the database');
+  await pc.getByText('הכרטיס הזה לא פתוח לך').waitFor();
+  ok(!/לנסות שוב/.test(await txt(pc)) && !/עומר פרץ/.test(await txt(pc)) && /#trainees$/.test(await pc.locator('#view a.back').getAttribute('href')), 'commander: a direct link to someone else\'s trainee is refused by the database; the screen says why and leads to the list');
   await pc.goto(WEB + '/apollo-system/staff/#settings');
   await pc.locator('.tiles').waitFor();
   ok(true, 'commander: the settings address falls back to today');

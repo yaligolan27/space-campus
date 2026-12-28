@@ -4230,13 +4230,13 @@ window.ApolloKitLand = [
     rtl = way(s, rtl); ctx.save(); ctx.font = font || K.LABEL; ctx.fillStyle = color; ctx.direction = rtl ? 'rtl' : 'ltr';
     ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(line(s, rtl), x, y); ctx.restore();
   };
-  /* the plate under a label: dark on the night sky; light when the drawing stands on a light card of the glossary (?gl=light) */
-  function PLATE() { return document.documentElement.classList.contains('gl-light') ? 'rgba(235,240,250,0.88)' : 'rgba(0,0,0,0.62)'; }
+  /* the plate under a label. On the light page EMBED_JS (tools/build_hub_apollo.py) makes it a light one, in a lesson and in the glossary alike */
+  var PLATE = 'rgba(0,0,0,0.62)';
   /* Text on a dark plate, for labels that sit on top of a map or a busy drawing. */
   K.tag = function (ctx, s, x, y, color, font, align, rtl) {
     ctx.save(); ctx.font = font || K.SMALL; ctx.direction = way(s, rtl) ? 'rtl' : 'ltr';
     var tw = ctx.measureText(s).width, a = align || 'center', x0 = a === 'center' ? x - tw / 2 : a === 'right' ? x - tw : x;
-    ctx.fillStyle = PLATE(); ctx.fillRect(x0 - 5, y - 10, tw + 10, 20);
+    ctx.fillStyle = PLATE; ctx.fillRect(x0 - 5, y - 10, tw + 10, 20);
     ctx.restore();
     K.text(ctx, s, x, y, color, font || K.SMALL, a, rtl);
   };
@@ -5120,12 +5120,12 @@ window.ApolloKitLand = [
       ctx.clearRect(0, 0, w, h);
       for (k = 0; k < 6; k++) {
         var y = h - 8 - (k + 1) * bh; n = 64 >> k;
-        ctx.fillStyle = C.a + '14'; ctx.fillRect(44, y + 1, w - 54, bh - 2);
-        for (j = 0; j < n; j++) K.dot(ctx, 50 + ((j * 97 + k * 31) % 89) / 89 * (w - 66), y + 4 + ((j * 53 + k * 17) % 41) / 41 * (bh - 8), 2, C.a);
-        K.text(ctx, String(k * 5), 38, y + bh, C.muted, K.NUMS, 'right');
+        ctx.fillStyle = C.a + '14'; ctx.fillRect(52, y + 1, w - 62, bh - 2);
+        for (j = 0; j < n; j++) K.dot(ctx, 58 + ((j * 97 + k * 31) % 89) / 89 * (w - 74), y + 4 + ((j * 53 + k * 17) % 41) / 41 * (bh - 8), 2, C.a);
+        K.text(ctx, String(k * 5), 46, y + bh, C.muted, K.NUMS, 'right');
       }
-      K.text(ctx, '30', 38, 10, C.muted, K.NUMS, 'right');
-      K.text(ctx, 'ק"מ', 22, h / 2, C.muted, K.SMALL, 'center', true);
+      K.text(ctx, '30', 46, 10, C.muted, K.NUMS, 'right');
+      K.text(ctx, 'ק"מ', 28, h / 2, C.muted, K.SMALL, 'right', true);
     });
   });
   Campus.gloss('g-karman', function (host, api) {
@@ -5653,15 +5653,20 @@ window.ApolloKitLand = [
 
   /* ---- glossary visuals ---- */
   Campus.gloss('g-whipple', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.5), t = 0;
+    var C = api.colors, cv = api.canvas(0.5), t = 1.36;        // opens on the cloud between the plates: with less motion this is the picture that stays
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, xb = w * 0.42, xw = w * 0.8, cy = h / 2, f = (t * 0.5) % 1, k;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, xb = w * 0.42, xw = w * 0.8, foot = h - 24, cy = (6 + foot) / 2, f = (t * 0.5) % 1, k;        // the names stand under the plates
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = C.muted; ctx.fillRect(xb - 1.5, 10, 3, h - 20);
-      ctx.fillStyle = C.a; ctx.fillRect(xw, 10, 9, h - 20);
+      ctx.fillStyle = C.muted; ctx.fillRect(xb - 1.5, 6, 3, foot - 6);
+      ctx.fillStyle = C.a; ctx.fillRect(xw, 6, 9, foot - 6);
       if (f < 0.4) K.dot(ctx, 10 + (xb - 10) * f / 0.4, cy, 4, C.b);
-      else for (k = -5; k <= 5; k++) { var g = (f - 0.4) / 0.6, x = xb + Math.min(1, g * 1.4) * (xw - xb - 2), y = cy + k * 0.2 * (x - xb) * 0.55; K.dot(ctx, x, y, 1.8, C.b + (g > 0.72 ? '55' : 'ff')); }
-      K.text(ctx, 'לוח דק', xb, h - 4, C.muted, K.SMALL, 'center', true); K.text(ctx, 'דופן', xw + 4, h - 4, C.a, K.SMALL, 'center', true);
+      else [[1, 5, 1.8], [0.78, 3, 1.4]].forEach(function (s) {        // the cloud: a shell of fragments that opens, and a thinner one behind it
+        for (k = -s[1]; k <= s[1]; k++) {
+          var a = k * 0.4 / s[1], end = (xw - xb - 2) / Math.cos(a), r = Math.min(end, (f - 0.4) / 0.6 * 1.4 * s[0] * (xw - xb));
+          K.dot(ctx, xb + r * Math.cos(a), cy + r * Math.sin(a), s[2], C.b + (r < end ? 'ff' : '55'));
+        }
+      });
+      K.text(ctx, 'לוח דק', xb, h - 9, C.muted, K.SMALL, 'center', true); K.text(ctx, 'דופן', xw + 4, h - 9, C.a, K.SMALL, 'center', true);
     }
     api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
   });
@@ -6528,7 +6533,7 @@ window.ApolloKitLand = [
       [lm, -lm].forEach(function (la) { var p = P(la); K.dot(ctx, p[0], p[1], 4, C.b); });
       var la = lm * Math.sin(t * 1.6), q = P(la), wob = 5 * Math.cos(la) * Math.cos(la) * Math.sin(t * 22);
       K.sat(ctx, q[0] + wob, q[1] + wob * 0.6, C, null, 4);
-      K.text(ctx, 'נקודת מראה', P(lm)[0] + 8, P(lm)[1] - 4, C.b, K.SMALL, 'left', true);
+      K.text(ctx, 'נקודת מראה', P(lm)[0] + 6, P(lm)[1] - 15, C.b, K.SMALL, 'center', true);        // above the line, which is level there
     }
     api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
   });

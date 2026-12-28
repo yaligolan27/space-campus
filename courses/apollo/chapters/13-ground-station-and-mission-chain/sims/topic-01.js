@@ -249,10 +249,10 @@
       ctx.clearRect(0, 0, w, h);
       K.text(ctx, 'S: פקודות וטלמטריה, 2 מגה-ביט בשנייה', x1, 16, C.a, K.SMALL, 'right', true);
       H.box(ctx, x0, 28, x1 - x0, 8, C.a + '22', C.a + '88');
-      for (k = 0; k < 3; k++) { var u = ((t * 0.12 + k / 3) % 1); K.dot(ctx, x1 - (x1 - x0) * u, 32, 3, C.a); }
+      for (k = 0; k < 3; k++) { var u = ((t * 0.12 + k / 3) % 1); K.dot(ctx, x1 - 4 - (x1 - x0 - 8) * u, 32, 3, C.a); }
       K.text(ctx, 'X: נתוני מטע"ד, 560 מגה-ביט בשנייה', x1, h * 0.5, C.b, K.SMALL, 'right', true);
       H.box(ctx, x0, h * 0.5 + 12, x1 - x0, h * 0.32, C.b + '22', C.b + '88');
-      for (k = 0; k < 40; k++) { var v = ((t * 0.5 + k / 40) % 1), yy = h * 0.5 + 18 + (k * 7 % 5) * h * 0.055; ctx.save(); ctx.fillStyle = C.b; ctx.fillRect(x1 - (x1 - x0) * v - 4, yy, 8, 6); ctx.restore(); }
+      for (k = 0; k < 40; k++) { var v = ((t * 0.5 + k / 40) % 1), yy = h * 0.5 + 18 + (k * 7 % 5) * h * 0.055; ctx.save(); ctx.fillStyle = C.b; ctx.fillRect(x1 - 9 - (x1 - x0 - 10) * v, yy, 8, 6); ctx.restore(); }
     }
     api.onDraw(draw);
     api.loop(function (dt) { t += dt; draw(); });

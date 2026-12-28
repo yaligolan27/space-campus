@@ -397,16 +397,16 @@
     }
   });
   Campus.gloss('g-fringe', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.55), N = 70, off = document.createElement('canvas'), lam = H.BANDS.C.lam * 100, t0 = 0;
+    var C = api.colors, cv = api.canvas(0.55), N = 70, off = document.createElement('canvas'), lam = H.BANDS.C.lam * 100, t0 = 2;
     api.onDraw(draw);
-    api.loop(function (dt, t) { t0 = t; draw(); });
+    api.loop(function (dt) { t0 += dt; draw(); });
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, ms = h - 34, U = 6 * (1 - Math.cos(t0 * 0.7));            // cm, 0 to 12 and back
+      var ctx = cv.ctx, w = cv.w, h = cv.h, ms = Math.round(Math.min(h - 34, w * 0.54)), bx = ms + 24, U = 6 * (1 - Math.cos(t0 * 0.7));            // cm, 0 to 12 and back
       ctx.clearRect(0, 0, w, h);
       paintIfg(off, N, function (x, y) { return 4 * Math.PI * U * Math.cos(INC_IF * D2R) * Math.exp(-(x * x + y * y) * 8) / lam; }, null, null);
       ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(off, 12, 10, ms, ms); ctx.restore();
-      K.text(ctx, 'התרוממות: ' + fmt(U, 1) + ' ס"מ', w - 14, h * 0.35, C.text, K.SMALL, 'right', true);
-      wheelBar(ctx, w - 100, h * 0.55, 86, 10, '', C);
+      K.text(ctx, 'התרוממות', w - 14, 24, C.text, K.SMALL, 'right', true); K.text(ctx, fmt(U, 1) + ' ס"מ', w - 14, 42, C.text, K.SMALL, 'right', true);
+      wheelBar(ctx, bx, h * 0.55, w - 14 - bx, 10, '', C);
       K.text(ctx, 'פס = 2.8 ס"מ', w - 14, h * 0.55 + 24, C.muted, K.SMALL, 'right', true);
     }
   });

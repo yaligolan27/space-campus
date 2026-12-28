@@ -242,7 +242,7 @@
     var C = api.colors, cv = api.canvas(0.5), r = 1;
     api.choice({ label: 'זמן שורה', options: [{ value: 0.5, label: 'קצר' }, { value: 1, label: 'מתאים' }, { value: 2, label: 'ארוך' }], value: 1, onChange: function (v) { r = +v; } });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, R = h * 0.28, cx1 = w * 0.25, cx2 = w * 0.72, cy = h * 0.5;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, R = Math.min(h * 0.28, (w - 44) / 6), cx1 = 12 + R, cx2 = w - 12 - 2 * R, cy = h * 0.5;        // room for the circle that is drawn out to twice its width
       ctx.clearRect(0, 0, w, h);
       K.ring(ctx, cx1, cy, R, C.c, 3);
       K.line(ctx, cx1 - R * 0.3, cy - R - 10, cx1 - R * 0.3, cy + R + 10, C.you, 3);

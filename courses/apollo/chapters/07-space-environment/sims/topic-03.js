@@ -205,15 +205,20 @@
 
   /* ---- glossary visuals ---- */
   Campus.gloss('g-whipple', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.5), t = 0;
+    var C = api.colors, cv = api.canvas(0.5), t = 1.36;        // opens on the cloud between the plates: with less motion this is the picture that stays
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, xb = w * 0.42, xw = w * 0.8, cy = h / 2, f = (t * 0.5) % 1, k;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, xb = w * 0.42, xw = w * 0.8, foot = h - 24, cy = (6 + foot) / 2, f = (t * 0.5) % 1, k;        // the names stand under the plates
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = C.muted; ctx.fillRect(xb - 1.5, 10, 3, h - 20);
-      ctx.fillStyle = C.a; ctx.fillRect(xw, 10, 9, h - 20);
+      ctx.fillStyle = C.muted; ctx.fillRect(xb - 1.5, 6, 3, foot - 6);
+      ctx.fillStyle = C.a; ctx.fillRect(xw, 6, 9, foot - 6);
       if (f < 0.4) K.dot(ctx, 10 + (xb - 10) * f / 0.4, cy, 4, C.b);
-      else for (k = -5; k <= 5; k++) { var g = (f - 0.4) / 0.6, x = xb + Math.min(1, g * 1.4) * (xw - xb - 2), y = cy + k * 0.2 * (x - xb) * 0.55; K.dot(ctx, x, y, 1.8, C.b + (g > 0.72 ? '55' : 'ff')); }
-      K.text(ctx, 'לוח דק', xb, h - 4, C.muted, K.SMALL, 'center', true); K.text(ctx, 'דופן', xw + 4, h - 4, C.a, K.SMALL, 'center', true);
+      else [[1, 5, 1.8], [0.78, 3, 1.4]].forEach(function (s) {        // the cloud: a shell of fragments that opens, and a thinner one behind it
+        for (k = -s[1]; k <= s[1]; k++) {
+          var a = k * 0.4 / s[1], end = (xw - xb - 2) / Math.cos(a), r = Math.min(end, (f - 0.4) / 0.6 * 1.4 * s[0] * (xw - xb));
+          K.dot(ctx, xb + r * Math.cos(a), cy + r * Math.sin(a), s[2], C.b + (r < end ? 'ff' : '55'));
+        }
+      });
+      K.text(ctx, 'לוח דק', xb, h - 9, C.muted, K.SMALL, 'center', true); K.text(ctx, 'דופן', xw + 4, h - 9, C.a, K.SMALL, 'center', true);
     }
     api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
   });

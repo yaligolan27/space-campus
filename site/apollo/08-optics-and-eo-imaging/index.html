@@ -4257,13 +4257,13 @@ window.ApolloKitLand = [
     rtl = way(s, rtl); ctx.save(); ctx.font = font || K.LABEL; ctx.fillStyle = color; ctx.direction = rtl ? 'rtl' : 'ltr';
     ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(line(s, rtl), x, y); ctx.restore();
   };
-  /* the plate under a label: dark on the night sky; light when the drawing stands on a light card of the glossary (?gl=light) */
-  function PLATE() { return document.documentElement.classList.contains('gl-light') ? 'rgba(235,240,250,0.88)' : 'rgba(0,0,0,0.62)'; }
+  /* the plate under a label. On the light page EMBED_JS (tools/build_hub_apollo.py) makes it a light one, in a lesson and in the glossary alike */
+  var PLATE = 'rgba(0,0,0,0.62)';
   /* Text on a dark plate, for labels that sit on top of a map or a busy drawing. */
   K.tag = function (ctx, s, x, y, color, font, align, rtl) {
     ctx.save(); ctx.font = font || K.SMALL; ctx.direction = way(s, rtl) ? 'rtl' : 'ltr';
     var tw = ctx.measureText(s).width, a = align || 'center', x0 = a === 'center' ? x - tw / 2 : a === 'right' ? x - tw : x;
-    ctx.fillStyle = PLATE(); ctx.fillRect(x0 - 5, y - 10, tw + 10, 20);
+    ctx.fillStyle = PLATE; ctx.fillRect(x0 - 5, y - 10, tw + 10, 20);
     ctx.restore();
     K.text(ctx, s, x, y, color, font || K.SMALL, a, rtl);
   };
@@ -5329,7 +5329,7 @@ window.ApolloKitLand = [
       K.arrow(ctx, (x0 + x1) / 2, yt, x1, yt, C.a, 2); K.arrow(ctx, (x0 + x1) / 2, yt, x0, yt, C.a, 2);
       K.text(ctx, 'אורך גל', (x0 + x1) / 2, yt - 12, C.a, K.SMALL, 'center', true);
       K.arrow(ctx, x0 + l * sc / 2, y, x0 + l * sc / 2, y + A * sc, C.b, 2);
-      K.text(ctx, 'משרעת', x0 + l * sc / 2 + 8, y + A * sc / 2, C.b, K.SMALL, 'left', true);
+      K.text(ctx, 'משרעת', Math.max(34, x0 + l * sc / 2), y + A * sc + 13, C.b, K.SMALL, 'center', true);
     });
   });
   Campus.gloss('g-spectrum', function (host, api) {
@@ -5975,11 +5975,10 @@ window.ApolloKitLand = [
     var C = api.colors, cv = api.canvas(0.55);
     var lam = H.logSlider(api, { label: 'אורך גל', min: 0.2, max: 20, value: 10 });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, o = { x0: 8, y0: 8, x1: w - 8, y1: h - 18, xmin: 0.2, xmax: 20, xlog: true, ymin: 0, ymax: 1 }, P = H.plot(o);
+      var ctx = cv.ctx, w = cv.w, h = cv.h, o = { x0: 8, y0: 26, x1: w - 8, y1: h - 18, xmin: 0.2, xmax: 20, xlog: true, ymin: 0, ymax: 1 }, P = H.plot(o);
       ctx.clearRect(0, 0, w, h); H.frame(ctx, o, C); windowsDraw(ctx, C, o, P, true);
       K.line(ctx, P.X(lam.value), o.y0, P.X(lam.value), o.y1, C.you, 2);
-      var lx = P.X(lam.value), right = lx < (o.x0 + o.x1) / 2;
-      K.tag(ctx, 'ב-' + H.n2(lam.value) + ' מיקרומטר עוברים ' + Math.round(H.trans(lam.value) * 100) + '%', right ? lx + 8 : lx - 8, o.y0 + 14, C.you, K.SMALL, right ? 'left' : 'right', true);
+      K.text(ctx, 'ב-' + H.n2(lam.value) + ' מיקרומטר עוברים ' + Math.round(H.trans(lam.value) * 100) + '%', w / 2, 12, C.you, K.SMALL, 'center', true);
       [0.5, 1, 2, 5, 10].forEach(function (v) { K.text(ctx, String(v), P.X(v), o.y1 + 10, C.muted, K.NUMS); });
     });
   });
@@ -5988,10 +5987,10 @@ window.ApolloKitLand = [
     var sel = 'all';
     api.choice({ label: 'משטח', options: [{ value: 'all', label: 'הכול' }, { value: 'veg', label: 'צמחייה' }, { value: 'water', label: 'מים' }], value: 'all', onChange: function (v) { sel = v; } });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, o = { x0: 8, y0: 8, x1: w - 8, y1: h - 18, xmin: 0.4, xmax: 2.5, ymin: 0, ymax: 1 }, P = H.plot(o);
+      var ctx = cv.ctx, w = cv.w, h = cv.h, o = { x0: 8, y0: 8, x1: w - 8, y1: h - 22, xmin: 0.4, xmax: 2.5, ymin: 0, ymax: 1 }, P = H.plot(o);
       ctx.clearRect(0, 0, w, h); H.frame(ctx, o, C); sigDraw(ctx, C, o, P, sel === 'all' ? null : [sel]);
       ctx.save(); ctx.fillStyle = H.rainbow(ctx, C, P.X(0.4), P.X(0.7)); ctx.fillRect(P.X(0.4), o.y1 + 1, P.X(0.7) - P.X(0.4), 4); ctx.restore();
-      [0.5, 1, 1.5, 2].forEach(function (v) { K.text(ctx, String(v), P.X(v), o.y1 + 11, C.muted, K.NUMS); });
+      [0.5, 1, 1.5, 2].forEach(function (v) { K.text(ctx, String(v), P.X(v), o.y1 + 15, C.muted, K.NUMS); });
     });
   });
 })();
@@ -6279,7 +6278,7 @@ window.ApolloKitLand = [
       var R = H.diffGround(D, lam, HREF), X = function (m) { return o.x0 + (m / span + 0.5) * (o.x1 - o.x0); };
       K.line(ctx, X(0), o.y1 + 10, X(R), o.y1 + 10, C.a, 1.5); K.line(ctx, X(R), o.y1 + 5, X(R), o.y1 + 15, C.a, 1.5);
       K.text(ctx, 'R', X(R / 2), o.y1 + 22, C.a, K.SYM); K.text(ctx, H.len(R), X(R) + 6, o.y1 + 10, C.a, K.SMALL, 'left', true);
-      K.text(ctx, 'מ-500 ק"מ, אור ירוק', o.x1 - 4, o.y0 + 12, C.muted, K.SMALL, 'right', true);
+      K.text(ctx, 'מ-500 ק"מ,', o.x1 - 6, o.y0 + 14, C.muted, K.SMALL, 'right', true); K.text(ctx, 'אור ירוק', o.x1 - 6, o.y0 + 30, C.muted, K.SMALL, 'right', true);
     });
   });
   Campus.gloss('g-gsd', function (host, api) {
@@ -6549,7 +6548,7 @@ window.ApolloKitLand = [
     var C = api.colors, cv = api.canvas(0.5), r = 1;
     api.choice({ label: 'זמן שורה', options: [{ value: 0.5, label: 'קצר' }, { value: 1, label: 'מתאים' }, { value: 2, label: 'ארוך' }], value: 1, onChange: function (v) { r = +v; } });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, R = h * 0.28, cx1 = w * 0.25, cx2 = w * 0.72, cy = h * 0.5;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, R = Math.min(h * 0.28, (w - 44) / 6), cx1 = 12 + R, cx2 = w - 12 - 2 * R, cy = h * 0.5;        // room for the circle that is drawn out to twice its width
       ctx.clearRect(0, 0, w, h);
       K.ring(ctx, cx1, cy, R, C.c, 3);
       K.line(ctx, cx1 - R * 0.3, cy - R - 10, cx1 - R * 0.3, cy + R + 10, C.you, 3);

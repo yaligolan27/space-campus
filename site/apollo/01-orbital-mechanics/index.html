@@ -4332,13 +4332,16 @@ window.Campus = (function () {
     api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
   });
   Campus.gloss('g-triad', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.7), t = 0, rot = api.orbit(cv, { min: -148, max: 22 });
+    var C = api.colors, cv = api.canvas(0.7), t = 1.2, rot = api.orbit(cv, { min: -148, max: 22 });
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, view = { yaw: t * 0.5 + rot.yaw * Math.PI / 180, pitch: 1.1 + rot.pitch * Math.PI / 180, scale: Math.min(w, h) * 0.33, cx: w / 2, cy: h * 0.55 };
       var o = api.project([0, 0, 0], view), ax = [[[1, 0, 0], C.a, 'x'], [[0, 1, 0], C.b, 'y'], [[0, 0, 1], C.c, 'z']];
       ctx.clearRect(0, 0, w, h);
       ax.map(function (e) { return { p: api.project(e[0], view), c: e[1], n: e[2] }; }).sort(function (m, n) { return n.p.d - m.p.d; })
-        .forEach(function (e) { arrow(ctx, o.x, o.y, e.p.x, e.p.y, e.c, 3.5); text(ctx, e.n, e.p.x + (e.p.x - o.x) * 0.14, e.p.y + (e.p.y - o.y) * 0.14, e.c, SYM); });
+        .forEach(function (e) {        // the letter stands a fixed way past the head: a short arrow does not reach into it
+          var dx = e.p.x - o.x, dy = e.p.y - o.y, l = Math.max(1, Math.sqrt(dx * dx + dy * dy));
+          arrow(ctx, o.x, o.y, e.p.x, e.p.y, e.c, 3.5); text(ctx, e.n, e.p.x + dx / l * 12, e.p.y + dy / l * 12, e.c, SYM);
+        });
     }
     api.onDraw(draw); api.loop(function (dt) { if (!rot.touched) t += dt; draw(); });
   });
@@ -4678,7 +4681,7 @@ window.Campus = (function () {
     api.onDraw(draw); api.loop(function (dt) { t += dt; draw(); });
   });
   Campus.gloss('g-inertia', function (host, api) {
-    var C = api.colors, cv = api.canvas(0.4), t = 0;
+    var C = api.colors, cv = api.canvas(0.4), t = 1.1;
     function draw() {
       var ctx = cv.ctx, w = cv.w, h = cv.h, y = h * 0.6, x = 20 + ((t * 60) % (w + 40)) - 20, i;
       ctx.clearRect(0, 0, w, h);

@@ -306,7 +306,7 @@
       K.dot(ctx, x0, ym, 4, C.a);
       K.text(ctx, 'd', x0 + s1, ym + a1 + 12, C.muted, K.NUMS, 'center');
       K.text(ctx, '2d', x0 + s2, ym + a2 + 12, C.muted, K.NUMS, 'center');
-      K.text(ctx, 'כל האנרגיה', x0 + s1, ym - a1 - 10, C.you, K.SMALL, 'center', true);
+      K.text(ctx, 'כל האנרגיה', x0 + s1 - 14, ym - a1 - 16, C.you, K.SMALL, 'center', true);        // clear of the edge of the beam
       K.text(ctx, 'במרחק כפול: רבע לכל מטר', w - 6, h - 8, C.you, K.SMALL, 'right', true);
     });
   });
