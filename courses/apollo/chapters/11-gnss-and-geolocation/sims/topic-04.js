@@ -221,7 +221,7 @@
       ctx.clearRect(0, 0, w, h);
       var mw, mh, mx, my, scx, scy, sR;
       if (nar) { mw = w - 8; mh = mw / 2; mx = 4; my = 4; sR = Math.min(w * 0.3, (h - mh - 50) / 2); scx = w * 0.36; scy = mh + 26 + sR; }
-      else { mw = Math.min(w * 0.64, (h - 10) * 2); mh = mw / 2; mx = 4; my = (h - mh) / 2; var rw = w - mw - 8; sR = Math.min(rw / 2 - 26, (h - 110) / 2); scx = mw + 8 + rw / 2; scy = h - 46 - sR; }
+      else { mw = Math.min(w * 0.64, (h - 10) * 2); mh = mw / 2; mx = 4; my = Math.max((h - mh) / 2, Math.min(h - mh - 4, 36 * cv.z)); var rw = w - mw - 8; sR = Math.min(rw / 2 - 26, (h - 110) / 2); scx = mw + 8 + rw / 2; scy = h - 46 - sR; }
       var M = V.map(K, ctx, mx, my, mw, mh, C, { dim: true }, { lat0: K.clamp(U.lat, -60, 60), lon0: U.lon });
       Mlast = M;
       var all = sky(keys, t);

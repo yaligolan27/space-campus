@@ -55,9 +55,10 @@
     var V = window.ApolloView.add(api, cv, { lat0: 30, lon0: 10 });
     function lay() {
       var w = cv.w, h = cv.h, nar = w < 520;
-      if (nar) { var mw = w - 16; return { mx: 8, my: 38, mw: mw, mh: mw / 2, cx: 44, cy: mw / 2 + 80, cw: w - 60, ch: h - mw / 2 - 126, nar: true }; }
+      var sw = 36 * cv.z;      /* what the 2D/3D switch needs over the map */
+      if (nar) { var mw = w - 16, my = Math.max(38, sw); return { mx: 8, my: my, mw: mw, mh: mw / 2, cx: 44, cy: my + mw / 2 + 42, cw: w - 60, ch: h - my - mw / 2 - 88, nar: true }; }
       var mw2 = Math.min(w * 0.64, (h - 16) * 2);
-      return { mx: 8, my: (h - mw2 / 2) / 2, mw: mw2, mh: mw2 / 2, cx: mw2 + 58, cy: 34, cw: w - mw2 - 74, ch: h - 104, nar: false };
+      return { mx: 8, my: Math.max((h - mw2 / 2) / 2, Math.min(h - mw2 / 2 - 4, sw)), mw: mw2, mh: mw2 / 2, cx: mw2 + 58, cy: 34, cw: w - mw2 - 74, ch: h - 104, nar: false };
     }
     function chX(L, a) { return L.cx + Math.abs(a) / 90 * L.cw; }
     function chY(L, m) { return L.cy + L.ch - m / 180 * L.ch; }

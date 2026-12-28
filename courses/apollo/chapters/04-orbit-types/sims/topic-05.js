@@ -70,7 +70,7 @@
           K.text(ctx, q[1], lx - 15, ly, C.muted, K.SMALL, 'right', true); lx -= tw + 30;
         });
       } else {
-        ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(x0 + mw - 132, mh - 64, 128, 60); ctx.restore();
+        if (!V.is3d) { ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(x0 + mw - 132, mh - 64, 128, 60); ctx.restore(); }      // it stands on the map. The globe leaves the corner free
         K.legend(ctx, LEG, x0 + mw - 10, mh - 52, C, K.SMALL);
       }
       /* the ruler: daily returns relative to the first track */

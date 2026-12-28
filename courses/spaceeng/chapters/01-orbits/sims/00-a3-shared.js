@@ -250,7 +250,7 @@
     ctx.restore();
     ctx.save(); ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); ctx.restore();
     if (!o.plain && w > 300) {
-      for (v = -60; v <= 60; v += 30) K.text(ctx, Math.abs(v) + '°', x + 5, M.Y(v) - 8, C.muted, '600 11px "Handjet", monospace', 'left');
+      for (v = -60; v <= 60; v += 30) if (!(o.under && o.under(x + 5, M.Y(v) - 8))) K.text(ctx, Math.abs(v) + '°', x + 5, M.Y(v) - 8, C.muted, '600 11px "Handjet", monospace', 'left');
     }
     /* A line through [lat, lon] points. Crossing the map's left or right edge continues on the other side. */
     M.track = function (pts, color, width, dash) {
@@ -350,16 +350,18 @@
      tall canvas (K.duoAspect) and the layout stacks: the globe on top, the map under it across the whole width (stack: true). */
   K.duoAspect = function () { return !Campus.flat() && (window.innerWidth || 1000) < 560 ? 1.04 : 0.42; };
   K.duo = function (cv) {
-    var w = cv.w, h = cv.h, mw, mh, left;
+    var w = cv.w, h = cv.h, mw, mh, my, left;
     if (h > w * 0.8) {
-      mw = w - 4; mh = mw / 2;
-      var my = h - mh - 4, gr = Math.max(20, Math.min(w / 2 - 16, (my - 48) / 2));
+      mw = w - 4; mh = mw / 2; my = h - mh - 4;
+      var gr = Math.max(20, Math.min(w / 2 - 16, (my - 48) / 2));
       return { stack: true, mx: 2, my: my, mw: mw, mh: mh, gx: w / 2, gy: 22 + gr, gr: gr };
     }
     mw = Math.min(w * 0.68, (h - 12) * 2); mh = mw / 2; left = w - mw - 6;
     /* a low place (a phone): the 2D/3D switch takes the corner above the globe, so the globe moves down and its name stands under it */
     if (cv.low) { var r = Math.max(20, Math.min(left / 2 - 12, (h - 84) / 2)); return { low: true, mx: left, my: (h - mh) / 2, mw: mw, mh: mh, gx: left / 2, gy: h - 26 - r, gr: r }; }
-    return { mx: left, my: (h - mh) / 2, mw: mw, mh: mh, gx: left / 2, gy: h / 2, gr: Math.max(20, Math.min(left / 2 - 12, h / 2 - 10)) };
+    /* title: the row of the two names. The switch takes the corner here as well, so where the map leaves room for it the names stand lower than the switch does */
+    my = (h - mh) / 2;
+    return { mx: left, my: my, mw: mw, mh: mh, title: Math.max(my / 2 + 1, Math.min(my - 20, 46 * cv.z)), gx: left / 2, gy: h / 2, gr: Math.max(20, Math.min(left / 2 - 12, h / 2 - 10)) };
   };
   /* Titles of the two halves. Side by side: centred above each half. Stacked (a phone): each in its own right corner. */
   K.duoTitles = function (ctx, d, C, globe, map) {
@@ -370,7 +372,7 @@
       return;
     }
     if (d.my < 20) return;
-    K.text(ctx, globe, d.gx, d.low ? d.gy + d.gr + 14 : d.my / 2 + 1, C.muted, K.F.sm, 'center', true);
-    K.text(ctx, map, d.mx + d.mw / 2, d.my / 2 + 1, C.muted, K.F.sm, 'center', true);
+    K.text(ctx, globe, d.gx, d.low ? d.gy + d.gr + 14 : d.title, C.muted, K.F.sm, 'center', true);
+    K.text(ctx, map, d.mx + d.mw / 2, d.low ? d.my / 2 + 1 : d.title, C.muted, K.F.sm, 'center', true);
   };
 })();

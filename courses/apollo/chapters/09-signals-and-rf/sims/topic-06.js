@@ -29,7 +29,7 @@
     var C = api.colors;
     function lay() {
       var w = cv.w, h = cv.h, pxm = (w - 24) / SCENE_M, gy = h - (o.small ? 8 : 26);
-      var axisM = o.small ? (gy - 8) / pxm / 2 : Math.min(1.7, (gy - 30) / pxm / 2 + 0.05);
+      var axisM = o.small ? (gy - 8) / pxm / 2 : Math.min(1.7, (gy - 30) / pxm / 2 + 0.01);
       return { w: w, h: h, pxm: pxm, gy: gy, X: function (m) { return 12 + m * pxm; }, Y: function (m) { return gy - m * pxm; }, axisM: axisM, xa: 0.35 };
     }
     function draw(ph) {
@@ -49,8 +49,8 @@
       var x0 = g.X(g.xa), x1 = g.X(SCENE_M - 0.2);
       K.arrow(ctx, x0, ya, x1, ya, C.muted, 1.2);
       /* B field (orange): drawn slanting, as if it came out of the screen */
-      var bx = -0.42, by = 0.3, ptsB = [], ptsE = [];
-      for (i = 0; i <= 240; i++) { x = g.xa + (SCENE_M - 0.3 - g.xa) * i / 240; var v = Math.sin(k * (x - g.xa) - ph); ptsB.push([g.X(x) + bx * A * v, ya + by * A * v]); ptsE.push([g.X(x), ya - A * v]); }
+      var bx = -0.42, by = 0.3, ptsB = [], ptsE = [], nP = Math.max(240, Math.round((SCENE_M - 0.3 - g.xa) / lam * 28));
+      for (i = 0; i <= nP; i++) { x = g.xa + (SCENE_M - 0.3 - g.xa) * i / nP; var v = Math.sin(k * (x - g.xa) - ph); ptsB.push([g.X(x) + bx * A * v, ya + by * A * v]); ptsE.push([g.X(x), ya - A * v]); }
       var nA = Math.max(6, Math.round((SCENE_M - 0.3 - g.xa) / lam * 8));
       for (i = 0; i <= nA; i++) {
         x = g.xa + (SCENE_M - 0.3 - g.xa) * i / nA; var vv = Math.sin(k * (x - g.xa) - ph);
@@ -71,7 +71,7 @@
     return { draw: draw, lay: lay };
   }
   Campus.sim('t6-wave', function (host, api) {
-    var C = api.colors, N = K.narrow(), cv = api.canvas(N ? 0.64 : 0.56), ph = 0;
+    var C = api.colors, N = K.narrow(), cv = api.canvas(N ? 0.64 : 0.56), ph = 0, UP = 26;      // the wavelength is measured this far over the crests: the letter E stands between
     var fr = api.slider({ label: 'תדר', log: true, min: 50, max: 1000, step: 1, value: 150, unit: 'מגה-הרץ', format: function (v) { return fmt(Math.round(v)); } });
     var run = api.toggle({ label: 'תנועה', value: true });
     var out = api.readout();
@@ -79,10 +79,10 @@
     api.onState(function (s) { if (s.f != null) fr.set(s.f); });
     var sc = waveScene(api, cv, function () { return fr.value; }, {});
     var hand = api.grab(cv, [{ color: C.you, r: 15,
-      at: function () { var g = sc.lay(), lam = lambda(fr.value); return [g.X(g.xa + lam), g.Y(g.axisM) - Math.min(0.85 * g.pxm, (g.gy - 20) * 0.28) - 16]; },
+      at: function () { var g = sc.lay(), lam = lambda(fr.value); return [g.X(g.xa + lam), g.Y(g.axisM) - Math.min(0.85 * g.pxm, (g.gy - 20) * 0.28) - UP]; },
       set: function (x) { var g = sc.lay(), lam = K.clamp((x - g.X(g.xa)) / g.pxm, 0.3, 6); fr.set(K.clamp(Math.round(H.C / lam / 1e6), 50, 1000)); } }], { hint: 'גררו את סוף אורך הגל' });
     function draw() {
-      var r = sc.draw(ph), g = r.g, ctx = cv.ctx, xs = g.X(g.xa), xe = g.X(g.xa + r.lam), yb = r.ya - r.A - 16;
+      var r = sc.draw(ph), g = r.g, ctx = cv.ctx, xs = g.X(g.xa), xe = g.X(g.xa + r.lam), yb = r.ya - r.A - UP;
       K.line(ctx, xs, yb, Math.min(xe, g.w - 4), yb, C.you, 1.5); K.line(ctx, xs, yb - 5, xs, yb + 5, C.you, 1.5); K.line(ctx, xe, yb - 5, xe, yb + 5, C.you, 1.5);
       K.tag(ctx, 'אורך גל: ' + sig(r.lam, 2) + ' מ\'', Math.min((xs + xe) / 2, g.w - 70), yb - 12, C.you, K.SMALL, 'center', true);
       hand.paint(ctx);

@@ -210,8 +210,8 @@
       SURF.forEach(function (q, i) {
         var col = i % L.cols, row = Math.floor(i / L.cols), X = L.px + L.pw - (col + 1) * cw - col * gap, Y = L.py + 12 + row * (ch + 30), bb = bright(q, bd, th);
         ctx.fillStyle = gray(bb); ctx.fillRect(X, Y, cw, ch);
-        if (q.id === s.id) { ctx.save(); ctx.strokeStyle = C.you; ctx.lineWidth = 2.5; ctx.strokeRect(X - 2, Y - 2, cw + 4, ch + 4); ctx.restore(); }
-        K.text(ctx, q.he, X + cw / 2, Y + ch + 13, q.id === s.id ? C.you : C.muted, K.SMALL, 'center', true);
+        ctx.save(); if (q.id === s.id) { ctx.strokeStyle = C.you; ctx.lineWidth = 2.5; ctx.strokeRect(X - 2, Y - 2, cw + 4, ch + 4); } else { ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.strokeRect(X + 0.5, Y + 0.5, cw - 1, ch - 1); } ctx.restore();      /* the brightest ends on paper too, and the darkest at night */
+        K.text(ctx, q.he, X + cw / 2, Y + ch + 16, q.id === s.id ? C.you : C.muted, K.SMALL, 'center', true);
       });
       hand.paint(ctx);
       var txt = '<b>' + s.he + '</b> בתחום <b>' + bd + '</b> (<b>' + fmt(lamCm, 1) + ' ס"מ</b>), זווית פגיעה <b>' + th + '°</b>. ';

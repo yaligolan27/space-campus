@@ -1328,7 +1328,9 @@ button,.btn,.tb-btn,.sim-btn,.chip,.q-opt,summary,[role=button]{touch-action:man
   .chip{min-height:36px;padding:4px 14px;font-size:14px}
   .btn.sm{min-height:42px}
   .vlang button{padding:9px 16px;font-size:14px}
-  .view-btn{padding:10px 13px;font-size:13px;min-width:44px}
+  .view-btn{position:relative;padding:7px 8px;font-size:13px;min-width:36px}      /* it stands on a map, so it is small to the eye; a finger has more room around it */
+  .view-btn::after{content:"";position:absolute;inset:-8px 0 -8px -8px}
+  .view-btn:last-child::after{inset:-8px -8px -8px 0}
   .panel-x{width:40px;height:40px;font-size:24px}
   .rs-x{padding:10px 12px;font-size:20px}
   details.deep summary{padding:6px 0}
