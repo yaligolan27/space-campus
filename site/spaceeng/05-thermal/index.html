@@ -6528,7 +6528,8 @@ window.ApolloKitLand = [
     L.alive(api, function (dt) { t += dt; });
     api.onDraw(function () {
       var ctx = cv.ctx, G = L.split(cv, 0.66, 0.66), A = G[0], R = G[1], sm = L.small(cv), N = n.value, r = solve(N), k, x0 = A.x + (sm ? 54 : 84), x1 = A.x + A.w - (sm ? 46 : 80), y0 = A.y + 34, h = A.h - 62, gap = (x1 - x0) / (N + 1), wall = H.col(20);
-      ctx.clearRect(0, 0, cv.w, cv.h); var bg = ctx.createLinearGradient(x0, 0, A.x + A.w, 0); bg.addColorStop(0, 'rgba(24,33,46,0.9)'); bg.addColorStop(1, 'rgba(4,8,14,0)'); ctx.fillStyle = bg; ctx.fillRect(x0, A.y, A.x + A.w - x0, A.h);
+      ctx.clearRect(0, 0, cv.w, cv.h); /* outside the wall is space: dark on a light page too */
+      var bg = ctx.createLinearGradient(x0, 0, A.x + A.w, 0), day = document.documentElement.classList.contains('day'); bg.addColorStop(0, day ? '#18212e' : 'rgba(24,33,46,0.9)'); bg.addColorStop(1, day ? '#060a10' : 'rgba(4,8,14,0)'); ctx.fillStyle = bg; ctx.fillRect(x0, A.y, A.x + A.w - x0, A.h);
       for (k = 0; k < 26; k++) K.dot(ctx, x1 + 8 + L.rnd(k, 1) * (A.x + A.w - x1 - 10), A.y + L.rnd(k, 2) * A.h, 0.8 + L.rnd(k, 3), 'rgba(220,232,255,0.6)');
       /* the wall of the satellite */
       L.rect(ctx, A.x + 8, y0 - 10, x0 - A.x - 8, h + 20, wall); L.rect(ctx, x0 - 5, y0 - 10, 5, h + 20, 'rgba(255,255,255,0.35)'); K.text(ctx, H.deg(20), (A.x + 8 + x0) / 2, y0 + h / 2, '#0b1220', K.LABEL); K.text(ctx, 'הדופן', (A.x + 8 + x0) / 2, y0 + h / 2 - 20, '#0b1220', K.SMALL, 'center', true);
@@ -6541,7 +6542,7 @@ window.ApolloKitLand = [
       L.pill(ctx, hot ? 'אור השמש מגיע מכאן' : 'חלל, מינוס 270 מעלות', A.x + A.w - 10, A.y + 16, hot ? C.you : C.muted, { align: 'right', 'in': A });
       var x = R.x + 16, W = R.w - 32, y2 = R.y + (sm ? 14 : R.h * 0.2), into = r.q < 0, s2 = sm ? 34 : R.h * 0.2, bare = solve0();
       L.meter(ctx, x, y2, W, into ? 'חום שנכנס פנימה' : 'חום שדולף החוצה', L.num(Math.abs(r.q)) + (sm ? '' : ' ואט'), Math.pow(Math.abs(r.q) / 420, 0.5), into ? '#ff7a4a' : H.col(-30), C);
-      L.meter(ctx, x, y2 + s2, W, 'בלי יריעות', K.fmt(Math.abs(bare), 0) + (sm ? '' : ' ואט'), Math.pow(Math.abs(bare) / 420, 0.5), '#5c6a80', C);
+      L.meter(ctx, x, y2 + s2, W, 'בלי יריעות', K.fmt(Math.abs(bare), 0) + (sm ? '' : ' ואט'), Math.pow(Math.abs(bare) / 420, 0.5), C.muted, C);
       if (!sm) { K.text(ctx, 'לכל מטר רבוע של דופן', x + W, R.y + 22, C.muted, K.SMALL, 'right', true); if (N) { K.text(ctx, 'היריעות חוסמות', x + W, y2 + 2 * s2 + 6, C.muted, K.SMALL, 'right', true); K.text(ctx, K.fmt(100 * (1 - Math.abs(r.q) / Math.abs(bare)), 1) + '%', x + W, y2 + 2 * s2 + 34, C.c, '800 26px "Noto Sans Hebrew", sans-serif', 'right'); } }
       say(N ? 'עם <b>' + N + '</b> ' + (N === 1 ? 'יריעה' : 'יריעות') + (into ? ' נכנסים דרך כל מטר רבוע <b>' : ' יוצאים מכל מטר רבוע <b>') + L.num(Math.abs(r.q)) + ' ואט</b>. בלי יריעות: ' + K.fmt(Math.abs(bare), 0) + '.' : 'בלי יריעות ' + (into ? 'נכנסים דרך כל מטר רבוע <b>' : 'יוצאים מכל מטר רבוע <b>') + K.fmt(Math.abs(bare), 0) + ' ואט</b>.');
       function solve0() { return solve(0).q; }
@@ -6723,6 +6724,8 @@ window.ApolloKitLand = [
     api.onDraw(function () {
       var ctx = cv.ctx, G = L.split(cv, 0.42, 0.48), A = G[0], R = G[1], sm = L.small(cv), v = T.value, e = eye(v), peak = 2898 / v, w = H.SB * Math.pow(v, 4), low = cv.low, by = sm && !low, cx = A.x + A.w * (by ? 0.3 : 0.5), cy = A.y + A.h * (low ? 0.38 : sm ? 0.5 : 0.42), r = Math.min(A.w, A.h) * (low ? 0.2 : sm ? 0.3 : 0.25), k, vis = e.lum > 0.03;
       ctx.clearRect(0, 0, cv.w, cv.h);
+      /* a body that glows is seen only in the dark: on a light page it gets a piece of night of its own */
+      if (document.documentElement.classList.contains('day')) { var sky = ctx.createLinearGradient(0, A.y, 0, A.y + A.h); sky.addColorStop(0, '#0b1018'); sky.addColorStop(1, '#060a10'); ctx.fillStyle = sky; ctx.fillRect(A.x, A.y, A.w, A.h); }
       /* the body itself, as the eye sees it, and its waves of heat */
       var n = Math.round(K.clamp(3 + 5 * Math.log(v / 80) / Math.LN10 * 2, 3, 18)), heat = vis ? 'rgb(' + e.c.join(',') + ')' : '#b0506e'; for (k = 0; k < n; k++) { var a = 2 * Math.PI * k / n + 0.2, l = sm ? 18 : 34; H.ray(ctx, cx + (r + 7) * Math.cos(a), cy + (r + 7) * Math.sin(a), cx + (r + 7 + l) * Math.cos(a), cy + (r + 7 + l) * Math.sin(a), heat, 1.8, t * 1.5, { len: K.clamp(peak * 1.4, 4, 18), amp: 3 }); }
       if (vis) { var o = Math.max(r * 1.3, Math.min(r * 2.3, cx, cy)), g = ctx.createRadialGradient(cx, cy, r * 0.9, cx, cy, o); g.addColorStop(0, 'rgba(' + e.c.join(',') + ',' + 0.55 * e.lum + ')'); g.addColorStop(1, 'rgba(' + e.c.join(',') + ',0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, o, 0, 7); ctx.fill(); }

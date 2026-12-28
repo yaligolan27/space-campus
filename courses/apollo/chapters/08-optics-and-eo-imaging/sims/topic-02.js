@@ -98,15 +98,17 @@
       ctx.clearRect(0, 0, w, h);
       L = pinholeDraw(ctx, C, w, h, d, nar);
       /* the picture on the back wall, seen face on */
-      var pn = nar ? { x: w * 0.12, y: h * 0.56, s: Math.min(w * 0.76, h * 0.36) } : { x: w * 0.64, y: h * 0.08, s: Math.min(w * 0.32, h * 0.74) };
+      var pn = nar ? { x: w * 0.12, y: h * 0.56, s: Math.min(w * 0.76, h * 0.36) } : { x: w * 0.64, y: Math.max(20, h * 0.08), s: Math.min(w * 0.32, h * 0.74) };
       var fieldMm = 50, pxmm = pn.s / fieldMm, img = PH_OBJ * PH_L / PH_U * pxmm, rb = B.t / 2 * pxmm;
-      ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(pn.x, pn.y, pn.s, pn.s); ctx.strokeStyle = C.line; ctx.strokeRect(pn.x + 0.5, pn.y + 0.5, pn.s, pn.s);
+      /* the inside of the box is dark, on a light page too: light is added on it */
+      var dark = 'rgba(0,0,0,0.5)'; if (document.documentElement.classList.contains('day')) { dark = ctx.createLinearGradient(0, pn.y, 0, pn.y + pn.s); dark.addColorStop(0, '#0b1018'); dark.addColorStop(1, '#060a10'); }
+      ctx.save(); ctx.fillStyle = dark; ctx.fillRect(pn.x, pn.y, pn.s, pn.s); ctx.strokeStyle = C.line; ctx.strokeRect(pn.x + 0.5, pn.y + 0.5, pn.s, pn.s);
       ctx.beginPath(); ctx.rect(pn.x, pn.y, pn.s, pn.s); ctx.clip();
       var bright = K.clamp(0.22 + 0.78 * Math.pow(d / 8, 0.7), 0.22, 1);
       ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = C.c;
       DISK.forEach(function (o) { ctx.globalAlpha = bright / DISK.length * 2.2; arrowPath(ctx, pn.x + pn.s / 2 + o[0] * rb, pn.y + pn.s / 2 + img / 2 + o[1] * rb, -img, img * 0.2); ctx.fill(); });
       ctx.restore();
-      K.text(ctx, 'הדמות על הדופן האחורית', pn.x + pn.s, pn.y - 10 + (nar ? 0 : 4), C.muted, K.SMALL, 'right', true);
+      K.text(ctx, 'הדמות על הדופן האחורית', pn.x + pn.s, pn.y - 10, C.muted, K.SMALL, 'right', true);
       /* light meter: relative amount of light, log scale from 0.1 mm to 8 mm */
       var mx = pn.x, my = pn.y + pn.s + 14, mw = pn.s, u = Math.log(d / 0.1) / Math.log(80);
       ctx.save(); ctx.fillStyle = C.you + '33'; ctx.fillRect(mx, my, mw, 8); ctx.fillStyle = C.you; ctx.fillRect(mx, my, mw * u, 8); ctx.restore();

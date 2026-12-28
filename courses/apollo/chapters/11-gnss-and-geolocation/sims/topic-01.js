@@ -81,7 +81,7 @@
     api.keeps(function () { return side; }, function (v) { side = v; });
     var rS = K.RE + GPS.h, L = null;
     function lay() {
-      var w = cv.w, h = cv.h, nar = w < 480, s = Math.min((w - (nar ? 16 : 40)) / (2 * 25900), (h - (nar ? 70 : 64)) / (GPS.h + 2600));
+      var w = cv.w, h = cv.h, nar = w < 480, s = Math.min((w - (nar ? 34 : 40)) / (2 * 25900), (h - (nar ? 70 : 64)) / (GPS.h + 2600));
       L = { s: s, cx: w / 2, cy: h - (nar ? 34 : 30) + K.RE * s, nar: nar };            // Earth's centre, below the canvas
       return L;
     }
@@ -105,7 +105,7 @@
       var a0 = Math.asin(K.RE / rS);                                                            // orbit arc above the receiver's horizon
       ctx.save(); ctx.strokeStyle = C.a + '99'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(L.cx, L.cy, rS * L.s, Math.PI + a0, TAU - a0); ctx.stroke(); ctx.restore();
       K.line(ctx, 8, ry, w - 8, ry, C.muted + '88', 1, [6, 5]);
-      K.text(ctx, 'אופק', w - 10, ry - 10, C.muted, K.SMALL, 'right', true);
+      K.text(ctx, 'אופק', rx - side * (Math.cos(a0) * rS * L.s - 10), ry - 10, C.muted, K.SMALL, side > 0 ? 'left' : 'right', true);      // within the orbit, away from the satellite
       var la = Math.PI + a0 + (nar ? 0.3 : 0.2), lx = side > 0 ? L.cx + Math.cos(la) * rS * L.s + 42 : L.cx - Math.cos(la) * rS * L.s - 42;   // on the side away from the satellite
       K.text(ctx, 'מסלול GPS', lx, L.cy + Math.sin(la) * rS * L.s - 6, C.a, K.SMALL, 'center', true);
       /* the line of sight and the signal on its way down */
@@ -121,9 +121,11 @@
       var sent = '12:00:00.000000', got = '12:00:00.' + ('000000' + Math.round(trip * 1e6)).slice(-6), lx = K.clamp(S[0], 70, w - 70), ly = Math.max(16, S[1] - 34);
       if (S[1] - 34 < 16) ly = S[1] + 30;
       K.tag(ctx, 'שידור ' + sent, lx, ly, C.you, K.NUMS, 'center', true);
-      K.tag(ctx, 'קליטה ' + got, rx, ry + (nar ? 18 : 18), C.text, K.NUMS, 'center', true);
-      var mx = (S[0] + rx) / 2, my = (S[1] + ry) / 2;
-      K.tag(ctx, fmt(rho, 0) + ' ק"מ', mx + (side > 0 ? -1 : 1) * (nar ? 36 : 52), my, C.text, K.SMALL, 'center', true);
+      /* beside the Earth, on the side away from the satellite: over it nothing of the Earth would be seen */
+      ctx.save(); ctx.font = K.NUMS; var half = ctx.measureText('קליטה ' + got).width / 2 + 8, re = K.RE * L.s, foot = Math.sqrt(Math.max(0, re * re - Math.pow(re - (h - ry), 2))); ctx.restore();
+      K.tag(ctx, 'קליטה ' + got, K.clamp(rx - side * (foot + half + 4), half, w - half), ry + 18, C.text, K.NUMS, 'center', true);
+      var mx = (S[0] + rx) / 2, my = (S[1] + ry) / 2, up = Math.sin(e * D2R), on = Math.cos(e * D2R), gap = 36 * up + 10 * on + 8;      // beside the line of sight, and above it when the satellite is low
+      K.tag(ctx, fmt(rho, 0) + ' ק"מ', mx - side * up * gap, my - on * gap, C.text, K.SMALL, 'center', true);
       hand.paint(ctx);
       out.set('הלוויין בהגבהה <b>' + e + '°</b>, במרחק <b>' + fmt(rho, 0) + ' ק"מ</b>. הוא משדר את השעה שבה האות יצא ואת המקום שלו; המקלט רק מקשיב, ומחסר: האות היה בדרך <b>' +
         fmt(trip * 1000, 2) + ' אלפיות שנייה</b>. מרחק = מהירות האור × זמן. כל מיקרו-שנייה היא <b>300 מטר</b>, וטעות של אלפית שנייה היא <b>300 ק"מ</b>.');
