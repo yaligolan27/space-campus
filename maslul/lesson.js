@@ -389,7 +389,7 @@
         p = { k: c ? 'more' : m.k, h: c || m.h, w: (m.w || 0) + (/class="xeq/.test(m.h || '') ? 14 : 0), pic: picOf(m), tried: m.k === 'try' };
         if (leads(last, p)) { last.k = p.k; last.h += p.h; last.w += p.w; last.pic = p.pic || last.pic; return; }
         if (m.k === 'say' && joins(last, p, lim)) { last.h += p.h; last.w += p.w; if (p.pic && p.pic.s) last.pic = p.pic; return; }
-        if (m.k === 'try' && joins(last, p, lim + 10)) { last.h += p.h; last.w += p.w; last.tried = true; return; }      /* what to try stands under the words that lead to it */
+        if (m.k === 'try' && !/ data-f=/.test(last && last.h) && joins(last, p, lim + 10)) { last.h += p.h; last.w += p.w; last.tried = true; return; }      /* what to try stands under the words that lead to it; after a formula whose letters are pressed it is a passage of its own, and begins again from the state that the text knows (starts) */
         out.push(p);
       });
       return out;

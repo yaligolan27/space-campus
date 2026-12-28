@@ -152,6 +152,7 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 .les-in [data-l].at{outline:2px solid var(--sun);outline-offset:1px;border-radius:2px}
 .les-in [data-l]:active{background-color:var(--pris)}
 .xls{position:relative;text-align:center;font-size:16px;line-height:1.4;color:var(--ink2)}
+.xls button{position:absolute;inset:0;width:1px;height:1px;padding:0;border:0;background:none}      /* for a screen reader and for the keyboard: whoever sees the page sees the letter itself marked (.at) */
 .xls>:last-child{display:grid}
 .xls span{grid-area:1/1;visibility:hidden;text-wrap:balance}
 .xls .on{visibility:visible}

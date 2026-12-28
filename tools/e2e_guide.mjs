@@ -17,7 +17,7 @@ import { mkdir, readdir, readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FAINT } from './faint.mjs';
-import { norm } from './lesson_steps.mjs';
+import { norm, turnTo } from './lesson_steps.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -240,7 +240,7 @@ async function letters(d, key, size, where, rows) {      /* rows: how many lines
       const to = f.letters.findIndex((l) => Object.keys(l.set || {}).length);
       if (to >= 0 && asked(d.topics[key], id, f.sim)) {
         await press(to); const left = await says();
-        for (let i = 0; i < 40 && (await page.locator('.les-page').getAttribute('data-k')) !== 'try'; i++) { await page.evaluate(() => { document.querySelector('.les-roll').scrollTop += 40; }); await page.waitForTimeout(90); }
+        await turnTo(page, 'try');
         const has = await says(), a = await look();
         check(at + ': the request after it begins from the state that the text knows', left === want[to] && has === base && !a.pressed.length, JSON.stringify([left, has, a.pressed]));
       }

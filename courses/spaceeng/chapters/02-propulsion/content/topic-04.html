@@ -21,7 +21,7 @@
 <h3 id="t4-s2">משוואת ציולקובסקי</h3>
 <div class="check guess" data-q="q-t4-p2" data-pic="spent-stage"></div>
 <p>ב-1903 פרסם מורה רוסי למתמטיקה, קונסטנטין ציולקובסקי, את הנוסחה שמחברת את כל זה. היא נקראת <span class="term" data-term="rocket-eq">משוואת הרקטה</span>, או משוואת ציולקובסקי:</p>
-<math class="formula" display="block"><mrow><mi>Δ</mi><mi>v</mi><mo>=</mo><mi>c</mi><mo>·</mo><mi>ln</mi><mfrac><msub><mi>m</mi><mn>0</mn></msub><msub><mi>m</mi><mi>f</mi></msub></mfrac></mrow></math>
+<math class="formula" data-f="rocket" display="block"><mrow><mi>Δ</mi><mi>v</mi><mo>=</mo><mi>c</mi><mo>·</mo><mi>ln</mi><mfrac><msub><mi>m</mi><mn>0</mn></msub><msub><mi>m</mi><mi>f</mi></msub></mfrac></mrow></math>
 <p>m<sub>0</sub> היא המסה בתחילת השריפה, עם כל הדלק. m<sub>f</sub> היא המסה בסופה, אחרי שהדלק נשרף. אם שורפים את כל הדלק, m<sub>f</sub> היא <span class="term" data-term="dry-mass">המסה היבשה</span>.</p>
 <p>המנה ביניהן נקראת <span class="term" data-term="mass-ratio">יחס המסות</span>. c היא מהירות הפליטה האפקטיבית מהנושא הקודם, ו-ln הוא <span class="term" data-term="ln">הלוגריתם הטבעי</span>.</p>
 <p>אם הלוגריתם לא מוכר לכם, מספיק לדעת מה הוא עושה כאן: הוא הופך כפל לחיבור. ln של 2 הוא 0.69, ln של 4 הוא 1.39, פי 2 בדיוק.</p>
@@ -37,7 +37,7 @@
 <figure class="sim" data-sim="t4-ratio" data-locked-by="q-t4-p3"><figcaption>כל משגר בשורה מביא ליעד טונה אחת. במכל שלו עומד הדלק (כתום) שצריך לשינוי המהירות שכתוב מתחתיו. הסרגל הכחול מודד את שינוי המהירות במהירויות פליטה (c), והאחוזים הם חלק הדלק במסה בהתחלה.</figcaption></figure>
 <p class="try">הגדילו את שינוי המהירות. מתי המכל מתחיל לטפס כמו קיר?</p>
 <p>מתכנן לא שואל כמה Δv יש לו. הוא יודע כמה Δv המשימה דורשת, ושואל כמה דלק לשים. לשם כך הופכים את המשוואה:</p>
-<math class="formula" display="block"><mrow><mfrac><msub><mi>m</mi><mn>0</mn></msub><msub><mi>m</mi><mi>f</mi></msub></mfrac><mo>=</mo><msup><mi>e</mi><mrow><mi>Δ</mi><mi>v</mi><mo>/</mo><mi>c</mi></mrow></msup></mrow></math>
+<math class="formula" data-f="mass-ratio" display="block"><mrow><mfrac><msub><mi>m</mi><mn>0</mn></msub><msub><mi>m</mi><mi>f</mi></msub></mfrac><mo>=</mo><msup><mi>e</mi><mrow><mi>Δ</mi><mi>v</mi><mo>/</mo><mi>c</mi></mrow></msup></mrow></math>
 <p>יחס המסות גדל באופן <span class="term" data-term="exponential">מעריכי</span> (אקספוננציאלי) עם Δv: כל תוספת של 1,000 מטר בשנייה מכפילה אותו באותו מספר. בנפט וחמצן זה פי 1.35. לכן התוספת הראשונה של 1,000 מטר בשנייה עולה שליש טונה דלק, והאחרונה בשורה עולה יותר מ-9 טונות.</p>
 <p>מה שקובע הוא לא Δv לבדו, אלא כמה מהירויות פליטה יש בו. מכאן שלושה כללי אצבע, שנכונים לכל מנוע: <a class="sim-set" data-sim="t4-ratio" data-state='{"e":2,"dv":3300}'>כש-Δv שווה ל-c</a>, כ-63% מהמסה בהתחלה הם דלק. <a class="sim-set" data-sim="t4-ratio" data-state='{"e":2,"dv":6600}'>כש-Δv שווה ל-2c</a>, כ-86%. <a class="sim-set" data-sim="t4-ratio" data-state='{"e":2,"dv":10000}'>וכש-Δv שווה ל-3c</a>, כ-95%: רק חמישה אחוזים נשארים לכל מה שאינו דלק.</p>
 <p>עם <a class="sim-set" data-sim="t4-ratio" data-state='{"e":0,"dv":1500}'>מנוע הידרזין, המעבר מ-GTO ל-GEO</a> דורש טונה של דלק לכל טונה שמגיעה, כלומר מחצית מהלוויין היא דלק. עם <a class="sim-set" data-sim="t4-ratio" data-state='{"e":1,"dv":1500}'>מנוע דו-רכיבי</a> צריך 38%, וזה המספר מפרק 1: כ-40% ממסת לוויין תקשורת בשיגור הם דלק לדרך.</p>
@@ -48,7 +48,7 @@
 <h3 id="t4-s4">מתקציב Δv לדלק</h3>
 <p>בפרק 1 בנינו <span class="term" data-term="dv-budget2">תקציב Δv</span>: רשימה של כל התמרונים שלוויין יבצע בחייו. עכשיו אפשר לתרגם אותו לקילוגרמים. מתחילים מהסוף: בסוף החיים נשארת המסה היבשה של הלוויין. התמרון האחרון צריך דלק כדי להאיץ את המסה היבשה.</p>
 <p>התמרון שלפניו צריך דלק כדי להאיץ את המסה היבשה ואת הדלק של התמרון האחרון. וכך הלאה, עד ההתחלה. בכל צעד הדלק הוא המסה שאחריו כפול e בחזקת Δv חלקי c, פחות 1.</p>
-<math class="formula" display="block"><mrow><msub><mi>m</mi><mi>p</mi></msub><mo>=</mo><msub><mi>m</mi><mi>f</mi></msub><mo>·</mo><mo>(</mo><msup><mi>e</mi><mrow><mi>Δ</mi><mi>v</mi><mo>/</mo><mi>c</mi></mrow></msup><mo>−</mo><mn>1</mn><mo>)</mo></mrow></math>
+<math class="formula" data-f="fuel-mass" display="block"><mrow><msub><mi>m</mi><mi>p</mi></msub><mo>=</mo><msub><mi>m</mi><mi>f</mi></msub><mo>·</mo><mo>(</mo><msup><mi>e</mi><mrow><mi>Δ</mi><mi>v</mi><mo>/</mo><mi>c</mi></mrow></msup><mo>−</mo><mn>1</mn><mo>)</mo></mrow></math>
 <figure class="sim" data-sim="t4-budget" data-ctl="המשימה"><figcaption>המכל של הלוויין, עם שכבת דלק לכל תמרון: הראשון למעלה, האחרון בתחתית. הפס: הלוויין היבש (כחול) והדלק שלו, באותו קנה מידה.</figcaption></figure>
 <p class="try">החליפו משימה. איפה הדלק כבד יותר מהלוויין עצמו?</p>
 <p><a class="sim-set" data-sim="t4-budget" data-state='{"mis":"leo","e":0,"dry":400,"y":7}'>לוויין צילום במסלול נמוך</a>, 400 ק"ג יבש, שבע שנים: התקציב כולו פחות מ-200 מטר בשנייה, ומנוע הידרזין צריך כ-33 ק"ג דלק. רוב הדלק הולך לפינוי בסוף החיים.</p>
