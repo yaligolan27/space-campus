@@ -1030,14 +1030,20 @@
         if (no) { done = false; sub = no; }
         return '<li class="' + (on ? 'on' : '') + (done ? ' done' : '') + (no ? ' redo' : '') + '"><a href="' + esc(K.href(key)) + '" data-go="' + key + '"' + (on && !inner ? ' aria-current="step"' : '') + '><i>' + (done ? ic('check') : '') + '</i><span>' + esc(name) + '</span>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</a>' + (on && at.segs.length > 1 ? '<ol>' + at.segs.map(function (s) { return '<li><a href="' + esc(K.href(key, s.n)) + '" data-go="' + key + '" data-n="' + s.n + '"' + (at.n === s.n ? ' aria-current="step"' : '') + '>' + esc(s.t) + '</a></li>'; }).join('') + '</ol>' : '') + '</li>';
       }
-      toc.innerHTML = '<button type="button" class="lnk" data-toc>' + ic('x') + '<span>לסגור</span></button><h2>' + esc(K.chapterName) + '</h2><ol>' + (K.fast ? line('fast', 'המסלול המואץ', K.fast.time, K.fast.done()) : '') + line('open', 'פתיחת הפרק', '', K.opened()) +
+      toc.innerHTML = '<div class="toc-top"><button type="button" class="lnk" data-toc>' + ic('x') + '<span>לסגור</span></button><h2>' + esc(K.chapterName) + '</h2></div><div class="toc-body"><ol>' + (K.fast ? line('fast', 'המסלול המואץ', K.fast.time, K.fast.done()) : '') + line('open', 'פתיחת הפרק', '', K.opened()) +
         ch.lessons.map(function (L) { return line(L.id, L.n, mins(L.min), !!K.rec(L.id).done, at.key === L.id); }).join('') + line('sum', 'סיום הפרק ומבחן תרגול', '', K.closed()) + '</ol>' +
-        '<button type="button" class="lnk toc-gl" data-gl-toggle>' + ic('book') + '<span>המילון של הפרק</span></button>' + K.media() + '<div class="toc-foot"><a class="lnk" href="' + esc(K.close) + '">לכל הפרקים</a>' + K.sound() + '</div>';
+        '<button type="button" class="lnk toc-gl" data-gl-toggle>' + ic('book') + '<span>המילון של הפרק</span></button>' + K.media() + '<div class="toc-foot"><a class="lnk" href="' + esc(K.close) + '">לכל הפרקים</a>' + K.sound() + '</div></div>';
+    }
+    /* the list rolls under the button that closes it. It opens on what is read: what comes next under it, and above it, if there is room, the name of its topic and the topic before */
+    function tocAt(c) {
+      var b = toc.querySelector('.toc-body'), h = c.offsetHeight, y = c.offsetTop, room = b.clientHeight,
+        at = Math.max(y + 3.4 * h - room, Math.min(y - (room - h) / 2, (c.closest('.toc-body>ol>li') || c).offsetTop - h));
+      b.scrollTop = [].reduce.call(b.querySelectorAll('li>a'), function (m, a) { return a.offsetTop <= at ? a.offsetTop : m; }, 0);      /* a whole line stands at its head, not the foot of one */
     }
     function tocOpen(on) {
       if (on === !toc.hidden) return;
       toc.hidden = !on; $('.toc-scrim').hidden = !on; listBtn.setAttribute('aria-expanded', String(on));
-      if (on) { K.closeWords(); var c = toc.querySelector('[aria-current]') || toc.querySelector('a'); c.focus({ preventScroll: true }); c.scrollIntoView({ block: 'nearest' }); }
+      if (on) { K.closeWords(); var c = toc.querySelector('[aria-current]') || toc.querySelector('a'); c.focus({ preventScroll: true }); tocAt(c); }
       else { if (toc.contains(document.activeElement)) listBtn.focus({ preventScroll: true }); if (toc._old) drawToc(); }
     }
 
