@@ -90,6 +90,13 @@
   /* What the gas does behind the exit, by the pressures: ratio = exit pressure / air pressure. Under 0.35 it lets go of the wall inside the bell. */
   N.LET_GO = 0.35;
   N.state = function (ratio) { return ratio < N.LET_GO ? 'free' : ratio < 0.9 ? 'over' : ratio > 1.15 ? 'under' : 'even'; };
+  /* A pressure (Pa) in the unit that the text speaks of, the air around us. On a picture in short, in a sentence in a whole word. */
+  N.atm = function (pa, short) {
+    var q = pa / H.P0, d = q < 0.1 ? 3 : q < 1 ? 2 : q < 10 ? 1 : 0, v = +q.toFixed(d);
+    if (v < 0.001) return 'כמעט 0';
+    if (v === 1) return short ? '1 אטמ\'' : 'אטמוספרה אחת';
+    return K.fmt(q, d) + (short ? ' אטמ\'' : v < 1 ? ' אטמוספרה' : ' אטמוספרות');
+  };
   /* how wide the plume is, s exit radii behind the exit (1 = like the exit) */
   N.wide = function (ratio, s, air) {
     var lr = Math.log(ratio), w = 1 + 0.03 * s * air;

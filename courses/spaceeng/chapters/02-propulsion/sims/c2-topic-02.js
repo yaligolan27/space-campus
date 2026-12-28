@@ -71,7 +71,6 @@
     var hand = api.grab(cv, [{ at: function () { var P = H.plot(axes()); return [P.X(hs.value), P.Y(thrust(ENG[eng], hs.value) / 1000)]; }, set: go }], { hint: 'גררו את הנקודה' });
     api.drag(cv, { start: function (x, y) { var o = axes(); return x > o.x0 - 12 && y > o.y0 - 12; }, move: go });
     beat(api, function (dt) { t += dt; });
-    function kpa(q) { return q < 20 ? 'כמעט 0' : K.fmt(q / 1000, q < 950 ? 2 : q < 9950 ? 1 : 0) + ' kPa'; }
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, e = ENG[eng], B = e[5], hk = hs.value, pa = H.pAir(hk), two = parts(), tall = two[2], r = two[0];
       if (was !== eng) { was = eng; sh = N.bell(e[2] / (Math.PI * 0.127 * 0.127)); fl = N.flow(sh); }
@@ -86,8 +85,8 @@
         var len = Math.min(46, (r.y + r.h - ye) - 46), xl = Math.max(r.x + 20, cx - re - 16), xr = Math.min(r.x + r.w - 20, cx + re + 16), a = Math.max(6, len * e[3] / H.P0), b = pa < 300 ? 0 : Math.max(6, len * pa / H.P0), y = ye + 5;
         ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(r.x + 6, ye + 1); ctx.lineTo(cx - re - 3, ye + 1); ctx.moveTo(cx + re + 3, ye + 1); ctx.lineTo(r.x + r.w - 6, ye + 1); ctx.stroke(); ctx.restore();
         R.arrow(ctx, xl, y, xl, y + a, C.b, 4); if (b) R.arrow(ctx, xr, y + b, xr, y, C.a, 4);
-        var ty = r.y + r.h - 28; R.word(ctx, 'הגז', r.x + 8, ty, C.b, K.SMALL, true, 'left'); R.word(ctx, R.lr(kpa(e[3])), r.x + 8, ty + 16, C.b, K.SMALL, false, 'left');
-        R.word(ctx, 'האוויר', r.x + r.w - 8, ty, C.a, K.SMALL, true, 'right'); R.word(ctx, pa < 20 ? kpa(pa) : R.lr(kpa(pa)), r.x + r.w - 8, ty + 16, C.a, K.SMALL, pa < 20, 'right');
+        var ty = r.y + r.h - 28; R.word(ctx, 'הגז', r.x + 8, ty, C.b, K.SMALL, true, 'left'); R.word(ctx, N.atm(e[3], true), r.x + 8, ty + 16, C.b, K.SMALL, true, 'left');
+        R.word(ctx, 'האוויר', r.x + r.w - 8, ty, C.a, K.SMALL, true, 'right'); R.word(ctx, N.atm(pa, true), r.x + r.w - 8, ty + 16, C.a, K.SMALL, true, 'right');
         /* a ruler of one metre on the line of the exit */
         var x = r.x + r.w - 12; ctx.save(); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.6; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 3; ctx.beginPath(); ctx.moveTo(x - 4, ye - s); ctx.lineTo(x + 4, ye - s); ctx.moveTo(x, ye - s); ctx.lineTo(x, ye); ctx.moveTo(x - 4, ye); ctx.lineTo(x + 4, ye); ctx.stroke(); ctx.restore();
         R.word(ctx, r.w > 150 ? 'מטר אחד' : 'מטר', x + 5, ye - s - 11, '#FFFFFF', K.NUMS, true, 'right');
