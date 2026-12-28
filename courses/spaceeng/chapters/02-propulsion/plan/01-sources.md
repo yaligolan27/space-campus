@@ -100,7 +100,7 @@
 | נושא 5 | נקודה על קו המשווה נעה ב-465 מטר בשנייה | מהירות הסיבוב של כדור הארץ, שממנה יוצא 465 | Curtis, עמוד 28 | תואם |
 | נושא 5 | משגר מתרומם בדרך כלל ביחס דחף למשקל של 1.2 עד 1.5 | בערך 1.3 | SMAD, עמוד 530 | קרוב. הערך של הספר בתוך הטווח שלנו |
 | נושא 5 | קו הרוחב של כף קנוורל: 28.5° | 28.5° | SMAD, עמוד 862 | תואם |
-| נושא 5 | קו הרוחב של קורו: 5.2° | ⁦13′56″⁩ ו-5°, שהם 5.23° | [Arianespace, מדריך Ariane 5](https://courses.edx.org/asset-v1:DelftX%2BAEASM1x%2B1T2022%2Btype%40asset%2Bblock/Ariane5_Users-Manual_October2016_Red.pdf) | תואם |
+| נושא 5 | קו הרוחב של קורו: 5.2° | 5.23° צפון | [Arianespace, מדריך Ariane 5](https://courses.edx.org/asset-v1:DelftX%2BAEASM1x%2B1T2022%2Btype%40asset%2Bblock/Ariane5_Users-Manual_October2016_Red.pdf) | תואם |
 | נושא 5 | בייקונור: קו רוחב 46.0°, תרומה של 323 מטר בשנייה | משטחים 24 ו-39: 46.1° צפון | [ILS, מדריך Proton](https://www.ilslaunch.com/wp-content/uploads/pdf/PMPG%20Section%202.pdf) | תוקן. היה: 45.6°, המקום של העיר ולא של אתר השיגור, ו-325 |
 | נושא 5 | משגרים רבים היום בנויים משני שלבים | 133 מתוך 311 השיגורים של 2026 היו של Falcon 9, שיש לו שני שלבים. הספירה שלנו | [הקטלוג של J. McDowell](https://planet4589.org/space/gcat/data/derived/launchlog.html) | תואם |
 | נושא 5 | משגר בעל שלב אחד לא מגיע למסלול | אין היום משגר שמביא מטען למסלול בשלב אחד | SMAD, עמוד 532 | תואם |
