@@ -355,6 +355,7 @@
     return { use: P, dark: SAT.te, yrs: y, arr: need, cyc: n, dod: dod, esh: P * SAT.te / 60, area: need / (H.perM2(SAT.eff, SAT.sun) * H.life(SAT.deg, y)), bat: wh, hall: o.hall || 0 };
   }
   var NAME = { use: 'הצריכה', dark: 'הצל בהקפה', yrs: 'המשימה', arr: 'הלוחות נותנים', cyc: 'הקפות', dod: 'פריקה מותרת', esh: 'צריכה בצל', area: 'שטח הלוחות', bat: 'הסוללה' };
+  var SETS = { arr: 'את ההספק שהלוחות צריכים לתת', cyc: 'את מספר ההקפות', dod: 'את הפריקה המותרת', esh: 'את הצריכה בצל', area: 'את שטח הלוחות', bat: 'את הסוללה' };
   var LIST = [['use', 'dark', 'arr', 'yrs', 'area'], ['yrs', 'cyc', 'dod', 'esh', 'bat']], TO = { use: ['arr', 'esh'], dark: ['arr', 'esh'], yrs: ['cyc', 'area'], cyc: ['dod'], dod: ['bat'], arr: ['area'], esh: ['bat'] };
   Campus.sim('t6-chain', function (host, api) {
     var C = api.colors, cv = sheet(api, K.narrow() ? 1.12 : 0.6), t = 0, cs = 'base', hi = null, spots = [], B = design({}), now = design({}), one = H.still(cv, C), two = H.still(cv, C), BIG = Object.keys(CASE).map(function (k) { return design(CASE[k][1]); });
@@ -410,8 +411,8 @@
           ctx.globalAlpha = 1; spots.push([key, col[i][0], xr + 4, y - rh / 2, y + rh / 2]);
         });
       });
-      var kids = hi ? Object.keys(NAME).filter(function (z) { return z !== hi && lit[z]; }).map(function (z) { return NAME[z]; }) : [];
-      say(hi ? '<b>' + NAME[hi] + ', ' + TXT[hi](q[hi]) + ':</b> ' + (kids.length ? 'מכאן נקבעו ' + kids.join(kids.length === 2 ? ' וגם ' : ', ') + '.' : 'תוצאה של כל מה שמעליה.')
+      var kids = hi ? Object.keys(NAME).filter(function (z) { return z !== hi && lit[z]; }).map(function (z) { return SETS[z]; }) : [];
+      say(hi ? '<b>' + NAME[hi] + ': ' + TXT[hi](q[hi]) + '.</b> ' + (kids.length ? 'זה קובע ' + kids.join(', ').replace(/, ([^,]+)$/, ' ו$1') + '.' : 'זו התוצאה של כל השורות שמעל.')
         : cs === 'base' ? 'לוחות של <b>' + K.fmt(q.area, 1) + ' מ"ר</b> וסוללה של <b>' + TXT.bat(q.bat) + '</b>. כל אחד מהם הוא תוצאה של כמה החלטות.'
         : 'הלוחות: <b>' + K.fmt(q.area, 1) + ' מ"ר</b> במקום ' + K.fmt(B.area, 1) + '. הסוללה: ' + (lit.bat ? '<b>' + TXT.bat(q.bat) + '</b> במקום ' + K.fmt(Math.round(B.bat / 10) * 10) + '.' : 'בלי שינוי.'));
     });

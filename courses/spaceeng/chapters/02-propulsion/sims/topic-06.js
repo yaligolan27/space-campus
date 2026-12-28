@@ -13,7 +13,7 @@
   var T_HOH = Math.PI * Math.sqrt(AT * AT * AT / K.MU);
   Campus.sim('t6-electric', function (host, api) {
     var S = window.Sat3, L = window.Lab, R = window.Real, C = api.colors, cv = L.canvas(api, K.narrow() ? 1.06 : 0.52), p = 1, run = false, FIRST = 0.3, YAW = 38, LOOPS = 14, D = Math.PI / 180;
-    var sp = H.logSlider(api, { label: 'הספק חשמלי להנעה', min: 1, max: 30, value: 10, unit: 'קילוואט', format: function (v) { return K.fmt(v, v < 10 ? 1 : 0); }, onInput: function () { api.redraw(); } });
+    var sp = H.logSlider(api, { label: 'הספק חשמלי להנעה', min: 1, max: 30, value: 10, unit: 'קילוואט', format: function (v) { return v < 2 ? String(+v.toFixed(2)) : K.fmt(v, v < 10 ? 1 : 0); }, onInput: function () { api.redraw(); } });
     var sm = api.slider({ label: 'מסת הלוויין בהתחלה', min: 500, max: 5000, step: 100, value: 2000, unit: 'ק"ג', digits: 0 });
     var si = api.slider({ label: 'דחף סגולי של המנוע החשמלי', min: 1200, max: 3500, step: 50, value: 1800, unit: 'שניות', digits: 0 });
     function go() { p = H.STILL ? 1 : 0; run = !H.STILL; api.redraw(); }
@@ -76,7 +76,7 @@
           if (more) [0, 5].forEach(function (d) { K.line(ctx, x1 - cw + 12 + d, yy + 11, x1 - cw + 17 + d, yy - 3, C.bg, 2.4); });      /* longer than a year: the bar is cut */
         }
       });
-      out.set('המנוע החשמלי דוחף ב-<b>' + K.fmt(r.F, 2) + ' ניוטון</b>, בערך המשקל של ' + K.fmt(r.F / 9.81 * 1000, 0) + ' גרם. הוא צריך יותר שינוי מהירות (' + K.fmt(DV_LOW / 1000, 1) + ' ק"מ בשנייה מול ' + K.fmt(DV_HOH / 1000, 1) + '), אבל חוסך ' + K.fmt(r.mpc - r.mpe, 0) + ' ק"ג של דלק, ומשלם בזמן: ' + H.span(r.te) + ' במקום ' + H.span(T_HOH) + '.');
+      out.set('המנוע החשמלי דוחף ב-<b>' + K.fmt(r.F, 2) + ' ניוטון</b>, בערך המשקל של ' + K.fmt(+r.F.toFixed(2) / 9.81 * 1000, 0) + ' גרם. הוא צריך יותר שינוי מהירות (' + K.fmt(DV_LOW / 1000, 1) + ' ק"מ בשנייה מול ' + K.fmt(DV_HOH / 1000, 1) + '), אבל חוסך ' + K.fmt(r.mpc - r.mpe, 0) + ' ק"ג של דלק, ומשלם בזמן: ' + H.span(r.te) + ' במקום ' + H.span(T_HOH) + '.');
     });
   });
 

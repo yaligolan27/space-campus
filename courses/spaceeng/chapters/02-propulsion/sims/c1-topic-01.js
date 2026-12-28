@@ -37,7 +37,8 @@
     api.button('מההתחלה', function () { reset(); });
     var out = api.readout();
     api.note('אין כאן חיכוך ואין אוויר, והתנועה מוצגת בהילוך איטי. לשם הפשטות, האסטרונאוטית, החליפה והמשטח הם יחד 100 ק"ג (חליפה אמיתית כבדה יותר), וברשת עשרה כדורים. כל זריקה היא במהירות שנבחרה ביחס אליה.');
-    api.onState(function (s) { if (s.mb) sm.set(s.mb); if (s.u) su.set(s.u); reset(); if (s.auto) ask(N); });
+    api.onState(function (s) { if (s.mb) sm.set(s.mb); if (s.u) su.set(s.u); reset(); if (s.auto || s.n) ask(s.auto ? N : s.n); });      // n: that many balls are thrown when the words come to it
+    api.keeps(function () { return [thrown, v, x, look, balls, want]; }, function (q) { thrown = q[0]; v = q[1]; x = q[2]; look = q[3]; balls = q[4]; want = q[5]; swing = null; });      // no control holds the throws: they go along to the whole screen, and there are none again where the text asks for none
     function ask(n) { want = Math.min(want + n, N - thrown); if (H.STILL) for (; want; want--) leave(); api.redraw(); }
     function mass() { return BODY + (N - thrown) * mb; }
     function size() { return 0.11 * Math.pow(mb / 10, 1 / 3); }                       // metres
