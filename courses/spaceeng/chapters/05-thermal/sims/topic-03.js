@@ -17,7 +17,8 @@
      ===================================================================================== */
   Campus.sim('t3-glow', function (host, api) {
     var C = api.colors, cv = L.canvas(api, 0.6), t = 0;
-    var T = L.log(api, { label: 'הטמפרטורה', min: 80, max: 6500, value: 310, unit: '°', format: function (v) { var c = v - 273; return (c < 0 ? '\u2212' : '') + K.fmt(Math.abs(c), 0); } });
+    var T = L.log(api, { label: 'הטמפרטורה', min: 80, max: 6500, value: 310, unit: '°', format: function (v) { var c = deg(v); return (c < 0 ? '\u2212' : '') + K.fmt(Math.abs(c), 0); } });
+    function deg(v) { var c = v - 273; return c > 1000 ? Math.round(c / 10) * 10 : c; }      /* the face of the Sun: 5,500 degrees, and not 5,499 */
     var say = L.say(api);
     api.note('הפס הצבעוני הוא האור שהעין רואה. בעקומה, גובה השיא קבוע תמיד, כדי שיראו היכן הוא עומד. את העוצמה מראה המספר שליד הכדור.');
     api.onState(function (s) { if (s.T) T.set(s.T); });
@@ -42,7 +43,7 @@
       var mx = planck(peak, v), pts = L.trace(P, function (q) { return planck(q, v) / mx; }, 0, 1, 1); pts = []; for (k = 0; k <= 160; k++) { var q = 0.15 * Math.pow(100 / 0.15, k / 160); pts.push([P.X(q), P.Y(planck(q, v) / mx)]); }
       L.area(ctx, pts, P.y1, vis ? 'rgba(' + e.c.join(',') + ',0.16)' : 'rgba(224,100,130,0.16)'); L.curve(ctx, pts, vis ? 'rgb(' + e.c.join(',') + ')' : '#e0648a', 3);
       K.line(ctx, P.X(peak), P.Y(1), P.X(peak), P.y1, '#fff', 1.3, [4, 4]); L.pill(ctx, 'השיא: ' + K.fmt(peak, peak < 3 ? 2 : 1), P.X(peak), P.Y(1) + 16, '#fff', { 'in': { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 } });
-      say('ב-' + H.say(v - 273) + ' השיא באורך גל של <b>' + K.fmt(peak, peak < 3 ? 2 : 1) + '</b> אלפיות המילימטר, ומכל מטר רבוע יוצאים <b>' + (w > 1e6 ? K.fmt(w / 1e6, 1) + ' מיליון' : K.fmt(w, w < 10 ? 1 : 0)) + '</b> ואט.');
+      say('ב-' + H.say(deg(v)) + ' השיא באורך גל של <b>' + K.fmt(peak, peak < 3 ? 2 : 1) + '</b> אלפיות המילימטר, ומכל מטר רבוע יוצאים <b>' + (w > 1e6 ? K.fmt(w / 1e6, 1) + ' מיליון' : K.fmt(w, w < 10 ? 1 : 0)) + '</b> ואט.');
     });
   });
 

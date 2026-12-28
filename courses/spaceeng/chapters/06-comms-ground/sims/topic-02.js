@@ -107,10 +107,11 @@
      ===================================================================================== */
   Campus.sim('t2-db', function (host, api) {
     var C = api.colors, cv = L.canvas(api, 0.6), a = 26, b = 0;
-    var s1 = api.slider({ label: 'הגבר ראשון', min: 0, max: 50, step: 1, value: 26, digits: 0, unit: ' דציבלים', onInput: function (v) { a = v; } });
-    var s2 = api.slider({ label: 'הגבר שני', min: 0, max: 50, step: 1, value: 0, digits: 0, unit: ' דציבלים', onInput: function (v) { b = v; } });
+    function dB(v) { return N.n(v, 1); }      /* 25.6, and 26 when it is whole */
+    var s1 = api.slider({ label: 'הגבר ראשון', min: 0, max: 50, step: 1, value: 26, format: dB, unit: ' דציבלים', onInput: function (v) { a = v; } });
+    var s2 = api.slider({ label: 'הגבר שני', min: 0, max: 50, step: 1, value: 0, format: dB, unit: ' דציבלים', onInput: function (v) { b = v; } });
     var say = L.say(api); api.note('מספר הנקודות הוא פי כמה האות מתחזק. הריבוע הגדול הוא כל הנקודות יחד, והריבועים שבתוכו הם 1, 100, 10,000 וכן הלאה. בכל 10 דציבלים יש פי עשר נקודות.');
-    api.onState(function (q) { if (q.a != null) { a = q.a; s1.set(a); } if (q.b != null) { b = q.b; s2.set(b); } });
+    api.onState(function (q) { if (q.a != null) { a = q.a; s1.roll(a); } if (q.b != null) { b = q.b; s2.roll(b); } api.redraw(); });
     api.onDraw(function () {
       var ctx = cv.ctx, G = L.split(cv, 0.5, 0.6, 126), A = G[0], R = G[1], sm = L.small(cv), t = a + b, n = N.un(t), side = Math.min(A.w, A.h) - (sm ? 16 : 44), x0 = A.x + (A.w - side) / 2, y0 = A.y + (A.h - side) / 2, sq = Math.sqrt(n), cell = side / sq, i, j, k;
       ctx.clearRect(0, 0, cv.w, cv.h); L.round(ctx, x0, y0, side, side, 6, 'rgba(255,211,107,0.05)');
@@ -119,10 +120,10 @@
       for (k = 5; k >= 0; k--) { var w = side * Math.pow(10, k) / sq; if (w > side * 0.985 || w < 2.5) continue; L.rect(ctx, x0, y0 + side - w, w, w, k % 2 ? 'rgba(120,184,250,0.28)' : 'rgba(110,230,170,0.24)', 'rgba(255,255,255,0.8)'); if (w >= 14) L.pill(ctx, N.times(Math.pow(100, k)), w > 60 ? x0 + w / 2 : x0 + w + 6, w > 60 ? y0 + side - w / 2 : y0 + side - Math.max(12, w / 2), '#fff', { h: 20, align: w > 60 ? 'center' : 'left' }); }
       if (cell <= 3.4) L.pill(ctx, N.times(n) + ' נקודות', x0 + side / 2, y0 + side * 0.4, '#fff', { font: K.LABEL, h: 26 });
       var X = R.x + (sm ? 14 : 24), W = R.w - (sm ? 28 : 52), y = R.y + (sm ? 12 : 50);
-      if (!sm) { K.text(ctx, 'פי ' + N.times(n), R.x + R.w / 2, y, C.you, 'bold 30px Assistant, Heebo, sans-serif', 'center', true); K.text(ctx, K.fmt(t) + ' דציבלים', R.x + R.w / 2, y + 34, C.text, K.LABEL, 'center', true); y += 84; }
-      L.rows(ctx, X, y, W, [['ההגבר הראשון', 'פי ' + N.times(N.un(a)), C.a], ['ההגבר השני', 'פי ' + N.times(N.un(b)), C.a], ['יחד: מכפילים', 'פי ' + N.times(n), C.you], ['או מחברים', K.fmt(a) + ' ועוד ' + K.fmt(b) + ' הם ' + K.fmt(t), C.c]], C, cv.low ? 34 : sm ? 22 : 30);
+      if (!sm) { K.text(ctx, 'פי ' + N.times(n), R.x + R.w / 2, y, C.you, 'bold 30px Assistant, Heebo, sans-serif', 'center', true); K.text(ctx, dB(t) + ' דציבלים', R.x + R.w / 2, y + 34, C.text, K.LABEL, 'center', true); y += 84; }
+      L.rows(ctx, X, y, W, [['ההגבר הראשון', 'פי ' + N.times(N.un(a)), C.a], ['ההגבר השני', 'פי ' + N.times(N.un(b)), C.a], ['יחד: מכפילים', 'פי ' + N.times(n), C.you], ['או מחברים', dB(a) + ' ועוד ' + dB(b) + ' הם ' + dB(t), C.c]], C, cv.low ? 34 : sm ? 22 : 30);
       if (!sm) { var yy = y + 150; [[3, 'פי 2'], [10, 'פי 10'], [20, 'פי 100'], [26, 'הצלחת שלנו'], [50, 'התחנה']].forEach(function (q, i) { var bx = X + W - i * (W / 5); K.text(ctx, String(q[0]), bx - W / 10, yy, t === q[0] ? C.you : C.text, K.LABEL); K.text(ctx, q[1], bx - W / 10, yy + 19, C.muted, K.SMALL, 'center', true); }); }
-      say((t === 1 ? '<b>דציבל אחד</b> הוא' : '<b>' + K.fmt(t) + ' דציבלים</b> הם') + ' פי <b>' + N.times(n) + '</b>. ' + (b ? 'מכפילים ' + N.times(N.un(a)) + ' ב-' + N.times(N.un(b)) + ', או פשוט מחברים ' + a + ' ועוד ' + b + '.' : 'כל עוד 10 דציבלים הם עוד פי עשר.'));
+      say((t === 1 ? '<b>דציבל אחד</b> הוא' : '<b>' + dB(t) + ' דציבלים</b> הם') + ' פי <b>' + N.times(n) + '</b>. ' + (b ? 'מכפילים ' + N.times(N.un(a)) + ' ב-' + N.times(N.un(b)) + ', או פשוט מחברים ' + dB(a) + ' ועוד ' + dB(b) + '.' : 'כל עוד 10 דציבלים הם עוד פי עשר.'));
     });
   });
 })();

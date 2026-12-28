@@ -114,7 +114,7 @@
     });
   };
   H.round = function (ctx, x, y, w, h, r, fill, stroke, lw) {
-    ctx.save(); ctx.beginPath();
+    r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2); ctx.save(); ctx.beginPath();
     ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
     if (fill) { ctx.fillStyle = fill; ctx.fill(); }

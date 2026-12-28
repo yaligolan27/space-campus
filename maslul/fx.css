@@ -273,8 +273,8 @@
 .cuts{clip-path:inset(var(--cut) -100vw -100vh)}
 .fx-on:not(.fx-key) .grows.unfolds .big>:is(.les-shut,.les-mini){animation:fx-in var(--t-move) var(--ease-out) calc(var(--t-scene)*.4) backwards}
 @keyframes fx-ground{from{background-color:transparent}}
-.fx-on:not(.fx-key) .art.grows.shrunk .holds>.les-fig>div{position:relative;isolation:isolate}
-.fx-on:not(.fx-key) .art.grows.shrunk .holds>.les-fig>div::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--bg);opacity:0;animation:fx-gone var(--t-panel) var(--ease-out) var(--t-press) backwards}
+.fx-on:not(.fx-key) .art.grows.shrunk .holds .les-fig>div{position:relative;isolation:isolate}
+.fx-on:not(.fx-key) .art.grows.shrunk .holds .les-fig>div::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--bg);opacity:0;animation:fx-gone var(--t-panel) var(--ease-out) var(--t-press) backwards}
 @keyframes fx-gone{from{opacity:1}}
 .fx-on:not(.fx-key) .shrunk .les-col{animation:fx-in var(--t-panel) var(--ease-out)}
 .fx-on:not(.fx-key) .grows.shrunk :is(.les-col,.les-rail,.les-top){animation:fx-in var(--t-panel) var(--ease-out) var(--t-press) backwards}

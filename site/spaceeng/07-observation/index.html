@@ -1939,10 +1939,10 @@ main:focus{outline:none}
 <p>אבל מספר אחד גם מסתיר דברים. <a class="sim-set" data-sim="t1-ndvi" data-state='{"t":0.5,"nir":false}'>בסף של 0.5</a> מסומנים כ-3,600 דונם, ו-664 מהם הם בכלל בריכות. יש בהן אצות, והאצות בולעות אדום כמו כל צמח. <a class="sim-set" data-sim="t1-ndvi" data-state='{"t":0.6,"nir":false}'>גם סף גבוה יותר</a> לא עוזר: הוא מוותר על שדות, ומשאיר 515 דונם של בריכות.</p>
 <p>הפתרון הוא בדיקה נוספת. בבריכה המים בולעים חלק גדול מהתת-אדום, ולכן היא כהה בו גם כשהיא מלאה באצות. <a class="sim-set" data-sim="t1-ndvi" data-state='{"t":0.6,"nir":true}'>דורשים גם שהפיקסל יחזיר יותר מ-30% מהתת-אדום הקרוב</a>, וכל הבריכות נעלמות. מדד טוב הוא התחלה של בדיקה, ולא התשובה.</p>
 <div class="worked" id="t1-w1"><h4>דוגמה פתורה: האם השדה בצרה?</h4>
-<p>ב-1 ביוני שדה חיטה מחזיר 45% מהתת-אדום הקרוב ו-5% מהאדום. ב-11 ביוני הוא מחזיר 36% ו-9%.</p>
+<p>ב-1 ביוני שדה חיטה מחזיר <a class="sim-set" data-sim="t1-ndvi" data-state='{"p":[381,158]}'>45% מהתת-אדום הקרוב ו-5% מהאדום</a>. ב-11 ביוני הוא מחזיר 36% ו-9%.</p>
 <ol>
 <li><b>המדד הראשון:</b> ההפרש הוא 40, הסכום 50. 40 חלקי 50 הם 0.8.</li>
-<li><b>המדד השני:</b> ההפרש 27, הסכום 45. יוצא 0.6.</li>
+<li><b>המדד השני:</b> ההפרש 27, הסכום 45. יוצא 0.6, כמו <a class="sim-set" data-sim="t1-ndvi" data-state='{"p":[385,253]}'>בשדה הזה</a>.</li>
 <li><b>מה זה אומר:</b> יותר אדום חוזר, אז יש פחות כלורופיל. ירידה של 0.2 בעשרה ימים היא סיבה לצאת לשטח. הלוויין לא יודע אם זו מחלה, צמא או קציר. הוא יודע איפה להסתכל.</li>
 </ol>
 <h5>עכשיו אתם: האם באמת הצמח השתנה?</h5>
@@ -2023,15 +2023,15 @@ main:focus{outline:none}
 <p>אורך המוקד הוא 91 ס"מ, אבל הטלסקופ עצמו קצר, בערך 34 ס"מ. זה אפשרי בזכות המראה השנייה: היא מחזירה את האור לאחור, וגורמת לו להתכנס לאט, כמו במצלמה ארוכה יותר. זה הצינור שבולט מתחתית הלוויין שלנו. ובפרק 5 הבטחנו: מעלה אחת של חום מזיזה את הפוקוס. בשביל הצינור הזה טרחנו על המחממים.</p>
 <details class="deep"><summary>העמקה: למה מעלה אחת מספיקה כדי לקלקל?</summary><p>צינור אלומיניום באורך 34 ס"מ מתארך ב-8 מיקרון על כל מעלה, עשירית מעובי של שערה. אבל המראה השנייה מגדילה כל תזוזה בערך פי עשרה, ונקודת המיקוד בורחת כ-80 מיקרון. טלסקופ כמו שלנו סולח רק על כ-30. לכן מחזיקים את המראות על מוטות של סיבי פחמן, שכמעט לא מתארכים, ושומרים על טמפרטורה קבועה.</p></details>
 <div class="worked" id="t2-w1"><h4>דוגמה פתורה: איזה פתח צריך הלוויין שלנו?</h4>
-<p>רוצים פיקסל של 5 מטר מ-700 ק"מ. מתחילים מאור אדום, 0.65 מיקרון.</p>
+<p>רוצים פיקסל של 5 מטר מ-700 ק"מ. מתחילים <a class="sim-set" data-sim="t2-airy" data-state='{"o":0.2,"d":5,"c":"red"}'>מאור אדום</a>, 0.65 מיקרון.</p>
 <ol>
-<li><b>הפתח הקטן ביותר:</b> 1.22 כפול 0.65 מיליוניות המטר, כפול 700,000, חלקי 5. יוצא 0.11 מטר. ב-11 ס"מ הכתם בדיוק בגודל הפיקסל.</li>
-<li><b>למה לא להסתפק בזה:</b> כתם בגודל הפיקסל כבר מטשטש, וגם מעט אור נכנס. לוקחים רזרבה: 20 ס"מ.</li>
+<li><b>הפתח הקטן ביותר:</b> 1.22 כפול 0.65 מיליוניות המטר, כפול 700,000, חלקי 5. יוצא 0.11 מטר. ב-<a class="sim-set" data-sim="t2-airy" data-state='{"o":0.11,"d":5,"c":"red"}'>11 ס"מ</a> הכתם בדיוק בגודל הפיקסל.</li>
+<li><b>למה לא להסתפק בזה:</b> כתם בגודל הפיקסל כבר מטשטש, וגם מעט אור נכנס. לוקחים רזרבה: <a class="sim-set" data-sim="t2-airy" data-state='{"o":0.2,"d":5,"c":"red"}'>20 ס"מ</a>.</li>
 <li><b>הכתם שמתקבל:</b> 1.22 כפול 0.65 מיליוניות, כפול 700,000, חלקי 0.2. יוצא 2.8 מטר, קצת יותר מחצי פיקסל.</li>
 </ol>
 <h5>עכשיו אתם: מה קורה כשמשנים דבר אחד?</h5>
 <ol>
-<li><details class="ans"><summary>אותו טלסקופ, אבל בתת-אדום הקרוב, 0.84 מיקרון. מה הכתם?</summary><p>הגל ארוך פי 1.3, וגם הכתם: 3.6 מטר. עדיין פחות מפיקסל.</p></details></li>
+<li><details class="ans"><summary>אותו טלסקופ, אבל בתת-אדום הקרוב, 0.84 מיקרון. מה הכתם?</summary><p>הגל ארוך פי 1.3, וגם הכתם: <a class="sim-set" data-sim="t2-airy" data-state='{"o":0.2,"d":5,"c":"nir"}'>3.6 מטר</a>. עדיין פחות מפיקסל.</p></details></li>
 <li><details class="ans"><summary>מורידים את הלוויין ל-350 ק"מ. מה הכתם באדום, ומה המחיר?</summary><p>חצי מהמרחק, חצי מהכתם: 1.4 מטר. אבל בגובה כזה האוויר בולם אותו כל הזמן, והדלק של שבע שנים ייגמר תוך זמן קצר. ראינו את זה בפרק 1.</p></details></li>
 </ol></div>
 <div class="check" data-q="q-t2-c3"></div>
@@ -2193,7 +2193,7 @@ main:focus{outline:none}
 <p>מכאן כלל פשוט: מחלקים את הזמן בין מעברים בחלק של הימים הנקיים. <a class="sim-set" data-sim="t4-clouds" data-state='{"p":"kansas","n":5,"f":0}'>בקנזס</a> 63% מהימים היו נקיים. מעבר כל חמישה ימים נותן תמונה טובה כל 7.9 ימים בממוצע. את השמיים אי אפשר לשנות. אפשר רק לעבור לעיתים קרובות יותר.</p>
 <p>גם השעה עוזרת. מוקדם בבוקר השמש נמוכה והאור חלש. אחר הצהריים, במקומות רבים, כבר הספיקו להצטבר עננים. 10:30 היא הפשרה, ולכן בחרנו בה בפרק 1. Sentinel-2 עובר בדיוק באותה שעה, מאותה סיבה.</p>
 <div class="worked" id="t4-w1"><h4>דוגמה פתורה: כמה תמונות נקבל בעונה אחת?</h4>
-<p>עונת הגידול של תירס נמשכת 120 ימים. בנושא הבא נראה איך הלוויין שלנו מקבל הזדמנות לצלם כל שדה פעם בשלושה ימים. באזור הזה 60% מהימים נקיים.</p>
+<p>עונת הגידול של תירס נמשכת 120 ימים. בנושא הבא נראה איך הלוויין שלנו מקבל הזדמנות לצלם כל שדה פעם בשלושה ימים. באזור הזה <a class="sim-set" data-sim="t4-clouds" data-state='{"p":"kansas","n":3,"f":0}'>60% מהימים נקיים</a>.</p>
 <ol>
 <li><b>כמה הזדמנויות:</b> 120 חלקי 3 הן 40.</li>
 <li><b>כמה מהן נקיות:</b> 40 כפול 0.6 הן 24.</li>
@@ -2293,7 +2293,7 @@ main:focus{outline:none}
 <p>את המחיר רואים על הקרקע. המרחק גדל מ-700 ל-824 ק"מ, והפיקסל נמתח ל-5.9 על 7.1 מטר. <a class="sim-set" data-sim="t5-tilt" data-state='{"t":45,"la":"0"}'>ב-45 מעלות</a> הוא כבר 7.5 על 12.1. גם הבניינים נוטים: בצילום מוושינגטון המגדל נראה שוכב לאורך 79 מטר, כי המצלמה הביטה אליו מהצד, בערך ב-25 מעלות.</p>
 <p>ויש מחיר נסתר. אפשר להגיע לכל שדה תוך שלושה ימים, אבל לא לכל השדות יחד. כל הטיה היא בחירה במקום אחד וויתור על שכן שלו. את כל העולם נכסה עדיין רק ב-46 ימים. לכן הלוויין שלנו עובד לפי רשימה: 40 יעדים ביום.</p>
 <div class="worked" id="t5-w1"><h4>דוגמה פתורה: כל כמה ימים אפשר לצלם שדה אחד?</h4>
-<p>השדה על קו המשווה, והלוויין מטה את המבט עד 30 מעלות לכל צד.</p>
+<p>השדה על קו המשווה, והלוויין מטה את המבט <a class="sim-set" data-sim="t5-tilt" data-state='{"t":30,"la":0}'>עד 30 מעלות לכל צד</a>.</p>
 <ol>
 <li><b>לאיזה רוחב מגיעים במעבר אחד:</b> 412 לכל צד, ועוד הפס עצמו. 412 ועוד 412 ועוד 60 הם 884 ק"מ.</li>
 <li><b>כמה זה ביום:</b> 884 כפול 14.6 מעברים הם כ-12,900 ק"מ.</li>
@@ -2301,8 +2301,8 @@ main:focus{outline:none}
 </ol>
 <h5>עכשיו אתם: לקוחות אחרים</h5>
 <ol>
-<li><details class="ans"><summary>לקוח מסכים רק להטיה של 20 מעלות, 257 ק"מ לכל צד. כל כמה ימים?</summary><p>הרוחב הוא 574 ק"מ. כפול 14.6 הם 8,380 ביום, ולכן 4.8 ימים. הפיקסל שלו כמעט לא נפגע: 5.8 מטר.</p></details></li>
-<li><details class="ans"><summary>ומה אם אוסרים להטות בכלל?</summary><p>נשאר הפס לבדו, 60 ק"מ. 876 ק"מ ביום, ו-46 ימים.</p></details></li>
+<li><details class="ans"><summary>לקוח מסכים רק להטיה של 20 מעלות, 257 ק"מ לכל צד. כל כמה ימים?</summary><p>הרוחב הוא <a class="sim-set" data-sim="t5-tilt" data-state='{"t":20,"la":0}'>574 ק"מ</a>. כפול 14.6 הם 8,380 ביום, ולכן 4.8 ימים. הפיקסל שלו כמעט לא נפגע: 5.8 מטר.</p></details></li>
+<li><details class="ans"><summary>ומה אם אוסרים להטות בכלל?</summary><p>נשאר <a class="sim-set" data-sim="t5-tilt" data-state='{"t":0,"la":0}'>הפס לבדו</a>, 60 ק"מ. 876 ק"מ ביום, ו-46 ימים.</p></details></li>
 </ol></div>
 <div class="check" data-q="q-t5-c3"></div>
 
@@ -5771,6 +5771,7 @@ window.ApolloKitLand = [
   /* ---- shapes and words ---- */
   L.rect = function (ctx, x, y, w, h, fill, stroke) { ctx.save(); if (fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); } ctx.restore(); };
   L.round = function (ctx, x, y, w, h, r, fill, stroke, lw) {
+    r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);      /* a bar of a few pixels keeps its shape: corners wider than half of it cross each other */
     ctx.save(); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
     if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.5; ctx.stroke(); } ctx.restore();
   };
@@ -5916,7 +5917,7 @@ window.ApolloKitLand = [
       var x0 = Math.ceil(t.a * r.x + t.e - 0.02), y0 = Math.ceil(t.d * r.y + t.f - 0.02), x1 = Math.floor(t.a * (r.x + r.w) + t.e + 0.02), y1 = Math.floor(t.d * (r.y + r.h) + t.f + 0.02);
       r = { x: (x0 - t.e) / t.a, y: (y0 - t.f) / t.d, w: (x1 - x0) / t.a, h: (y1 - y0) / t.d };
     }
-    ctx.beginPath(); ctx.moveTo(r.x + q, r.y); ctx.arcTo(r.x + r.w, r.y, r.x + r.w, r.y + r.h, q); ctx.arcTo(r.x + r.w, r.y + r.h, r.x, r.y + r.h, q);
+    q = Math.max(0, Math.min(q, r.w / 2, r.h / 2)); ctx.beginPath(); ctx.moveTo(r.x + q, r.y); ctx.arcTo(r.x + r.w, r.y, r.x + r.w, r.y + r.h, q); ctx.arcTo(r.x + r.w, r.y + r.h, r.x, r.y + r.h, q);
     ctx.arcTo(r.x, r.y + r.h, r.x, r.y, q); ctx.arcTo(r.x, r.y, r.x + r.w, r.y, q); ctx.closePath(); ctx.clip(); ctx.imageSmoothingQuality = 'high'; fn(); ctx.restore();
   };
   /* The Sun, as the satellite SDO sees it (campus/assets/ground/sun-disk.webp), with its light around it; glow: how far the light reaches, in radii (0 = none). */
@@ -6813,7 +6814,8 @@ window.ApolloKitLand = [
     var C = api.colors, cv = L.canvas(api, 0.62), t = 0.5, nir = false, p = SPOTS.field.slice(0, 2), idx = null, wet = null, sheet = E.sheet(W, H), was = '', hist = null, box = null, area = 0, ponds = 0, gr = null;
     var s = api.slider({ label: 'סף המדד', min: 0, max: 0.95, step: 0.01, value: t, digits: 2, onInput: function (v) { t = v; } }), tg = api.toggle({ label: 'רק בהירים בתת-אדום (מעל 30%)', value: false, onChange: function (v) { nir = v; } });
     var say = L.say(api); api.note('המדד מחושב כאן לכל אחד מ-196,000 הפיקסלים. פיקסל של 10 על 10 מטר הוא עשירית דונם. בריכה מזוהה לפי התת-אדום הקצר, שמים בולעים כמעט כולו.');
-    api.onState(function (q) { if (q.t != null) { t = q.t; s.set(q.t); } if (q.nir != null) { nir = q.nir; tg.set(q.nir); } if (q.p) p = SPOTS[q.p].slice(0, 2); });
+    api.onState(function (q) { if (q.t != null) { t = q.t; s.set(q.t); } if (q.nir != null) { nir = q.nir; tg.set(q.nir); } if (q.p) p = (SPOTS[q.p] || q.p).slice(0, 2); });      /* a name, or a place in the picture: [x, y] */
+    api.keeps(function () { return p; }, function (v) { p = v; });
     api.grab(cv, [{ at: function () { return box ? [box.X(p[0]), box.Y(p[1])] : null; }, set: function (x, y) { if (box) p = [box.PX(K.clamp(x, box.box.x + 4, box.box.x + box.box.w - 4)), box.PY(K.clamp(y, box.box.y + 4, box.box.y + box.box.h - 4))]; api.redraw(); }, r: 24 },
       { at: function () { return gr ? [gr.X(t), gr.y1] : null; }, hit: function (x, y) { return gr && y > gr.y0 - 10 && y < gr.y1 + 20 ? Math.abs(x - gr.X(t)) : 999; }, set: function (x) { if (gr) s.set(+K.clamp(gr.XI(x), 0, 0.95).toFixed(2)); }, r: 24 }], { hint: 'גררו את הנקודה' });
     api.onDraw(function () {

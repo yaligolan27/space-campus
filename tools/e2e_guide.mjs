@@ -10,7 +10,10 @@
      4. the concept map, on a computer, in a low window and on a phone, upright and on its side: no circle or name lies on another, no word is cut by the side of the
         screen, every arrow is seen, a wrong word says so and stays, the right words complete the map, and then a circle says what to remember and leads to its step
      5. the letters of a formula, each one pressed on its own place in it, on a computer and by day on a phone: the line under the formula says what the letter is, in the
-        room that was kept for it, and nothing moves; the simulation stands as the letter sets it, and a second press brings both back; from the keyboard too */
+        room that was kept for it, and nothing moves; the simulation stands as the letter sets it, and a second press brings both back; from the keyboard too
+     6. a worked example: the simulation beside it, that of its step or another one that its link names, stands in the state that the example gives, and shows at least one
+        of its numbers. In an article the figure stands in the example, after what is given, or right above it, and does not come twice; and after an example beside
+        another simulation the one of the step comes back only for words that lead to it */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { mkdir, readdir, readFile, stat } from 'node:fs/promises';
@@ -46,19 +49,34 @@ const all = [];
 for (const course of await readdir(join(ROOT, 'maslul/lessons')))
   for (const f of await readdir(join(ROOT, 'maslul/lessons', course))) {
     const d = JSON.parse(await readFile(join(ROOT, 'maslul/lessons', course, f), 'utf8'));
-    if ((d.map || d.task || d.formulas || Object.values(d.topics).some((t) => t.task)) && (!args.length || args.includes(d.id))) all.push(d);
+    if ((d.map || d.task || d.formulas || Object.values(d.topics).some((t) => t.task || t.parts.some((x) => x.m.some((m) => m.k === 'work')))) && (!args.length || args.includes(d.id))) all.push(d);
   }
 for (const a of args) check(a + ' has a guide', all.some((d) => d.id === a));
 
 const browser = await chromium.launch();
-async function open(hash, { day, ...size }, seen) {
+async function open(hash, { day, read, words, ...size }, seen) {      /* read: a way of reading other than the ordinary one; words: every frame keeps what its drawings write */
   const ctx = await browser.newContext({ ...size, reducedMotion: 'reduce' }), page = await ctx.newPage(); page.setDefaultTimeout(30000);      /* four pages draw at once and a machine without a graphics card is slow: this waits for an answer, it does not measure one */
-  await page.addInitScript((day) => { localStorage.setItem('campus:sound', 'off'); if (day) localStorage.setItem('campus:look', '{"m":"light"}'); }, !!day);
+  await page.addInitScript(([look, words]) => {
+    localStorage.setItem('campus:sound', 'off'); if (look !== '{}') localStorage.setItem('campus:look', look);
+    if (!words) return;
+    const P = CanvasRenderingContext2D.prototype, write = P.fillText; window.drawn = [];
+    P.fillText = function (s) { if (this.canvas.isConnected) window.drawn.push(String(s)); return write.apply(this, arguments); };
+  }, [JSON.stringify({ ...(day && { m: 'light' }), ...(read && { r: read }) }), !!words]);
   page.on('pageerror', (e) => seen.push(String(e).slice(0, 160)));
   await page.goto(BASE + '/maslul/' + hash);
-  await page.waitForSelector('.les-page.staged', { timeout: 20000 });
+  await page.waitForSelector(read === 'article' ? '.les-fig' : '.les-page.staged', { timeout: 20000 });
   return { ctx, page };
 }
+/* what a drawing says about itself, once it says the same twice; first it is put in a state, when one is given. more: with the values of its controls */
+const says = async (frame, state, more) => {
+  let was, is = null;
+  if (state) await frame.evaluate((f, s) => f.contentWindow.postMessage({ campusStage: 1, ...s, ms: 0 }, '*'), state);
+  for (let i = 0; i < 30 && (i < 2 || was !== is); i++) {
+    await frame.page().waitForTimeout(90); was = is;
+    is = await frame.evaluate((f, what) => [...f.contentDocument.querySelectorAll(what)].map((e) => e.textContent).join(' | '), more ? '.sim.on .sim-readout,.sim.on .ctl-val' : '.sim.on .sim-readout');
+  }
+  return is;
+};
 const COMPUTER = { viewport: { width: 1280, height: 720 } }, LOW = { viewport: { width: 1295, height: 600 } }, PHONE = { viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true }, SIDE = { ...PHONE, viewport: { width: 844, height: 390 } };
 
 /* the simulation that is on the stage now, and whether it has a drawing */
@@ -189,19 +207,58 @@ async function map(d, size, where, near = 2) {      /* near: how many pixels two
   await ctx.close();
 }
 
+/* the numbers of a text, but for the small ones: a digit alone says nothing */
+const numbers = (s) => [...new Set([...s.replace(/<[^>]+>|&[^;]+;/g, ' ').matchAll(/\d[\d,]*(?:\.\d+)?/g)].map((m) => m[0].replace(/,/g, '')).filter((x) => x.length > 1).map(Number))];
+/* the worked examples of a topic that stand beside a simulation, in the order of the text: which one, its state, and the numbers down to what the reader is asked to do alone */
+const works = (t) => t.parts.flatMap((x) => x.m).filter((m) => m.k === 'work' && (m.on || m.v)).map((m) => {
+  const h = m.h.split('class="xb-h">')[1];
+  return { v: m.on || m.v, other: !!m.on, s: m.s || null, title: norm(h.split('</p>')[0].replace(/<[^>]+>/g, '')), n: numbers(h) };
+});
+async function examples(d, key, article) {
+  const errors = [], name = d.id + '/' + key + (article ? ', an example in an article' : ', an example beside its simulation'), { ctx, page } = await open('#/lesson/' + d.id + '/' + key, article ? { ...LOW, read: 'article' } : { ...COMPUTER, words: true }, errors);
+  try {
+    const heads = await page.locator('.les-p').evaluateAll((l) => l.map((p) => (p.querySelector('.xworked>.xb-h') || {}).textContent || ''));
+    for (const x of works(d.topics[key])) {
+      const at = name + ': ' + x.title, p = page.locator('.les-p').nth(heads.findIndex((h) => norm(h) === x.title)); let frame = page.locator('iframe.les-stage');
+      if (article) {
+        const has = await p.evaluate((p, [caps, v, other]) => {
+          const flat = (s) => s.replace(/[\s\u2060-\u2069\u200e\u200f]/g, ''), figs = [...document.querySelectorAll('.les-fig')], box = p.querySelector('.xworked'), is = (f, id) => flat(f.querySelector('figcaption').textContent).startsWith(flat(caps[id])), b = box.getBoundingClientRect();
+          const own = figs.find((f) => box.contains(f)), up = figs.filter((f) => is(f, v) && f.getBoundingClientRect().bottom <= b.top + 2).pop(), it = own || up, words = (a, z) => { const r = document.createRange(); r.setStartAfter(a); r.setEndBefore(z); return r.toString().trim().split(/\s+/).length; };
+          let next = p.nextElementSibling, back = ''; while (next && !next.matches('.step,.k-task,.k-take') && !next.querySelector('.les-fig')) next = next.nextElementSibling;
+          if (other && next && !next.matches('.step,.k-task,.k-take') && !is(next.querySelector('.les-fig'), v) && !next.querySelector('.apx-set,.x-try')) back = next.textContent.trim().slice(0, 40);
+          return { at: figs.indexOf(it), right: !!it && is(it, v), given: !own || (own.previousElementSibling.tagName === 'P' && !own.previousElementSibling.matches('.xb-h') && !!own.nextElementSibling), far: own ? 0 : up ? Math.round(b.top - up.getBoundingClientRect().bottom) : -1, apart: own && up ? words(up, own) : 1000, back };
+        }, [d.caps, x.v, x.other]);
+        check(at + ': its figure stands in it, after what is given, or right above it', has.right && has.given && has.far < 600, JSON.stringify(has));
+        check(at + ': the same figure does not stand twice, one close to the other', has.apart >= 50, has.apart + ' words');      /* AGAIN in maslul/lesson.js, which counts them a little differently */
+        check(at + ': no figure comes back after it without a word about it', !has.back, has.back);
+        if (has.at < 0) continue;
+        frame = page.locator('.les-fig').nth(has.at).locator('iframe');
+      }
+      /* the reader comes to it */
+      const roll = () => p.locator('.xworked').evaluate((e) => { const r = document.querySelector('.les-roll'), d = e.getBoundingClientRect().top - innerHeight * 0.3; r.scrollTop += d; return Math.abs(d); });
+      for (let i = 0; i < 12 && (await roll()) > 6; i++) await page.waitForTimeout(120);
+      await page.waitForTimeout(400);
+      check(at + ': its simulation comes', await staged(page, x.v), x.v);
+      const has = await says(frame, null, true);
+      await says(frame, { show: x.v, state: null, fresh: true });
+      if (!article) await frame.evaluate((f) => { f.contentWindow.drawn = []; });
+      const want = await says(frame, { show: x.v, state: x.s, fresh: !x.s }, true);
+      check(at + ': the simulation stands as the example says', has === want, JSON.stringify([has, want]));
+      if (article) continue;
+      const seen = numbers(want + ' ' + await frame.evaluate((f) => f.contentWindow.drawn.concat([...f.contentDocument.querySelectorAll('.sim.on button')].map((e) => e.textContent)).join(' ')));
+      check(at + ': the simulation shows at least one of its numbers', x.n.some((n) => seen.some((y) => Math.abs(y - n) <= n * 0.03)), x.v + ' ' + JSON.stringify(x.s) + ', the example has ' + x.n.join(', ') + '. A link in its first paragraph (a.sim-set) sets the simulation to them');
+    }
+  } catch (e) { check(name, false, said(e)); }
+  check(name + ': no errors', !errors.length, errors.join(' | '));
+  await ctx.close();
+}
+
 /* the formulas of a topic whose letters can be pressed, in the order of the text */
 const formulas = (t) => t.parts.flatMap((x) => x.m).flatMap((m) => [...(m.h || '').matchAll(/<div class="xeq"[^>]*data-f="([^"]+)"/g)].map((x) => x[1]));
 /* does the text ask to do something in the same drawing after this formula, before it says anything new about it */
 const asked = (t, id, sim) => { for (const x of t.parts) { const i = x.m.findIndex((m) => (m.h || '').includes('data-f="' + id + '"')); if (i >= 0) for (const m of x.m.slice(i + 1)) { if (m.s || (m.v && m.v !== sim)) break; if (m.k === 'try') return true; } } return false; };
 async function letters(d, key, size, where, rows) {      /* rows: how many lines what a letter says may take */
-  const errors = [], name = d.id + '/' + key + ', formulas ' + where, seen = new Set(), { ctx, page } = await open('#/lesson/' + d.id + '/' + key, size, errors);
-  /* what a drawing says about itself, once it says the same twice */
-  const says = async (state) => {
-    let was, is = null;
-    if (state) await page.evaluate((s) => document.querySelector('iframe.les-stage').contentWindow.postMessage({ campusStage: 1, ...s, ms: 0 }, '*'), state);
-    for (let i = 0; i < 30 && (i < 2 || was !== is); i++) { await page.waitForTimeout(90); was = is; is = await page.evaluate(() => { const r = document.querySelector('iframe.les-stage').contentDocument.querySelector('.sim.on .sim-readout'); return r ? r.textContent : ''; }); }
-    return is;
-  };
+  const errors = [], name = d.id + '/' + key + ', formulas ' + where, seen = new Set(), { ctx, page } = await open('#/lesson/' + d.id + '/' + key, size, errors), stage = page.locator('iframe.les-stage');
   try {
     for (const id of formulas(d.topics[key])) {
       const f = d.formulas[id], at = name + ', ' + id, q = page.locator('.xeq[data-f="' + id + '"]'), wrong = [], hint = await q.evaluate((q) => q.nextSibling.lastChild.firstChild.textContent);
@@ -214,11 +271,11 @@ async function letters(d, key, size, where, rows) {      /* rows: how many lines
           marked: [...new Set([...q.querySelectorAll('.on')].map((e) => +e.getAttribute('data-l')))], rows: Math.round(l.offsetHeight / parseFloat(getComputedStyle(l).lineHeight)), at: [q, l, n].map((e) => Math.round(e.getBoundingClientRect().top)) };
       });
       const press = async (i) => { const [x, y] = await q.locator('[data-l="' + i + '"]').first().evaluate((e) => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }); await (size.hasTouch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y)); };
-      const rest = await look(), want = [], base = f.base && await says({ show: f.sim, state: f.base }); let now = f.sim ? await says() : '';
-      for (const l of f.letters) want.push(l.set ? await says({ show: f.sim, state: { ...f.base, ...l.set } }) : null);
-      if (base) now = await says({ show: f.sim, state: f.base });
+      const rest = await look(), want = [], base = f.base && await says(stage, { show: f.sim, state: f.base }); let now = f.sim ? await says(stage) : '';
+      for (const l of f.letters) want.push(l.set ? await says(stage, { show: f.sim, state: { ...f.base, ...l.set } }) : null);
+      if (base) now = await says(stage, { show: f.sim, state: f.base });
       const is = async (i, say) => {      /* after a press: i, the letter that is lit now (-1: none), and what the drawing should say */
-        const a = await look(), l = f.letters[i], line = l ? l.n + ': ' + l.t : hint, has = f.sim ? await says() : '', lit = i < 0 ? [] : [i];
+        const a = await look(), l = f.letters[i], line = l ? l.n + ': ' + l.t : hint, has = f.sim ? await says(stage) : '', lit = i < 0 ? [] : [i];
         if (a.on.length !== 1 || norm(a.on[0]) !== norm(line.replace(/<[^>]+>/g, ''))) wrong.push('the line says ' + JSON.stringify(a.on) + ' and not ' + JSON.stringify(line));
         if (String(a.pressed) !== String(lit) || String(a.marked) !== String(lit)) wrong.push('lit are ' + a.pressed + ' and ' + a.marked + ', not ' + lit);
         if (String(a.at) !== String(rest.at)) wrong.push('something moved: ' + rest.at + ' to ' + a.at);
@@ -239,9 +296,9 @@ async function letters(d, key, size, where, rows) {      /* rows: how many lines
       check(at + ': every letter says what it is, and the simulation shows it', !wrong.length, wrong.slice(0, 4).join(' | '));
       const to = f.letters.findIndex((l) => Object.keys(l.set || {}).length);
       if (to >= 0 && asked(d.topics[key], id, f.sim)) {
-        await press(to); const left = await says();
+        await press(to); const left = await says(stage);
         await turnTo(page, 'try');
-        const has = await says(), a = await look();
+        const has = await says(stage), a = await look();
         check(at + ': the request after it begins from the state that the text knows', left === want[to] && has === base && !a.pressed.length, JSON.stringify([left, has, a.pressed]));
       }
       if (SHOTS) await page.screenshot({ path: join(SHOTS, d.id + '-' + key + '-' + id + '-' + size.viewport.width + '.png') });
@@ -255,6 +312,7 @@ async function letters(d, key, size, where, rows) {      /* rows: how many lines
 const jobs = [];
 for (const d of all) {
   for (const [key, t] of Object.entries(d.topics)) if (formulas(t).length) { jobs.push(() => letters(d, key, COMPUTER, 'on a computer', 2)); jobs.push(() => letters(d, key, { ...PHONE, day: true }, 'on a phone, by day', 2)); }
+  for (const [key, t] of Object.entries(d.topics)) if (works(t).length) { jobs.push(() => examples(d, key)); jobs.push(() => examples(d, key, true)); }
   for (const [key, t] of Object.entries(d.topics)) if (t.task) jobs.push(() => challenge(d, key, t.task));
   if (d.task) jobs.push(() => challenge(d, 'sum', d.task));
   jobs.push(() => whole(d));

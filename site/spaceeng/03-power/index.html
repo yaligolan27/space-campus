@@ -2044,7 +2044,7 @@ main:focus{outline:none}
 <p>לחיבור בטור יש חולשה: אותו זרם חייב לעבור בכל התאים. אם צל של אנטנה נופל על <a class="sim-set" data-sim="t2-string" data-state='{"n":17,"t":"hot","sh":true,"by":false}'>תא אחד</a>, הוא חוסם את כל השרשרת, והיא מאבדת 90% מההספק. גרוע מזה, התאים האחרים דוחפים זרם דרכו, והוא מתחמם ועלול להישרף.</p>
 <p>לכן לכל תא מצמידים <span class="term" data-term="bypass-diode">דיודת מעקף</span> (Bypass diode), שסתום חד-כיווני שנותן לזרם דרך סביב התא החסום. עכשיו <a class="sim-set" data-sim="t2-string" data-state='{"n":17,"t":"hot","sh":true,"by":true}'>אבד רק התא המוצל</a>, ועוד מעט מתח על הדיודה. זה מספיק כדי להוריד את השרשרת אל מתחת ל-34 וולט, ולכן מוסיפים לה תא רזרבי.</p>
 <div class="worked" id="t2-w1"><h4>דוגמה פתורה: השרשרת של הלוויין שלנו</h4>
-<p>הסוללה צריכה 34 וולט כדי להיטען עד הסוף. תא משולש צומת נותן 2.41 וולט ב-28 מעלות, ומאבד 0.0067 וולט לכל מעלה. הלוח מגיע ל-75 מעלות.</p>
+<p>הסוללה צריכה 34 וולט כדי להיטען עד הסוף. תא משולש צומת נותן 2.41 וולט ב-28 מעלות, ומאבד 0.0067 וולט לכל מעלה. הלוח מגיע ל-<a class="sim-set" data-sim="t2-string" data-state='{"n":17,"t":"hot","sh":false,"by":false}'>75 מעלות</a>.</p>
 <ol>
 <li><b>כמה חם מעל המעבדה:</b> 75 פחות 28 הם 47 מעלות.</li>
 <li><b>כמה מתח אובד:</b> 47 כפול 0.0067 הם 0.31 וולט.</li>
@@ -2207,7 +2207,7 @@ main:focus{outline:none}
 <p>נסו קודם <a class="sim-set" data-sim="t4-size" data-state='{"o":"leo","c":"li","p":240,"d":50}'>פריקה של 50%</a>: הסוללה קלה, אבל היא מתה לפני סוף השנה הראשונה. ב-<a class="sim-set" data-sim="t4-size" data-state='{"o":"leo","c":"li","p":240,"d":20}'>20%</a> היא שוקלת כ-6 ק"ג ומחזיקה את המשימה. לפני הליתיום-יון השתמשו בלוויינים ב<a class="sim-set" data-sim="t4-size" data-state='{"o":"leo","c":"nih","p":240,"d":35}'>סוללות ניקל-מימן</a>.</p>
 <p>הן עמידות יותר, ומרשות פריקה עמוקה יותר, אבל כל קילוגרם שלהן אוגר פחות משליש. האנרגיה בכל קילוגרם נקראת <span class="term" data-term="specific-energy">צפיפות אנרגיה</span>, ובגללה <span class="term" data-term="li-ion">ליתיום-יון</span> ניצח: בתחנת החלל הבינלאומית 24 סוללות ליתיום-יון החליפו 48 של ניקל-מימן.</p>
 <div class="worked" id="t4-w1"><h4>דוגמה פתורה: הסוללה של הלוויין שלנו</h4>
-<p>240 ואט, צל של 35 דקות, 37,000 מחזורים, ליתיום-יון של 130 ואט-שעה לכל ק"ג.</p>
+<p><a class="sim-set" data-sim="t4-size" data-state='{"o":"leo","c":"li","p":240,"d":20}'>240 ואט</a>, צל של 35 דקות, 37,000 מחזורים, ליתיום-יון של 130 ואט-שעה לכל ק"ג.</p>
 <ol>
 <li><b>האנרגיה בצל:</b> 240 כפול 35 חלקי 60 הם 140 ואט-שעה.</li>
 <li><b>מה שיוצא מהסוללה:</b> 140 חלקי 0.9 הם 156 ואט-שעה.</li>
@@ -2218,7 +2218,7 @@ main:focus{outline:none}
 <h5>עכשיו אתם: ניקל-מימן</h5>
 <p>הכימיה הזאת מרשה 35% באותו מספר מחזורים, ואוגרת 35 ואט-שעה בכל ק"ג.</p>
 <ol>
-<li><details class="ans"><summary>מה הקיבולת?</summary><p>156 חלקי 0.35 הם כ-445 ואט-שעה. קטנה בהרבה.</p></details></li>
+<li><details class="ans"><summary>מה הקיבולת?</summary><p>156 חלקי 0.35 הם <a class="sim-set" data-sim="t4-size" data-state='{"o":"leo","c":"nih","p":240,"d":35}'>כ-445 ואט-שעה</a>. קטנה בהרבה.</p></details></li>
 <li><details class="ans"><summary>ומה המסה?</summary><p>445 חלקי 35 הם 12.7 ק"ג, יותר מכפול. העמידות לא פיצתה על המשקל.</p></details></li>
 </ol></div>
 <div class="check" data-q="q-t4-c2"></div>
@@ -2378,7 +2378,7 @@ main:focus{outline:none}
 <p>לכן ככל שהלוויין צורך יותר, המתח שלו גבוה יותר. לוויינים קטנים עובדים ב-28 וולט, מתח שירשו ממטוסים ויש לו אלפי רכיבים מוכנים. לווייני תקשורת עובדים ב-50 או 100 וולט.</p>
 <p>בתחנת החלל, עם כ-100 קילוואט, הלוחות עובדים ב-160 וולט. ולמה לא 1,000? כי במתח גבוה קשה יותר לנתק זרם בלי ניצוץ, וסביב הלוויין יש גז דליל וטעון שמאפשר פריקות על הלוחות. כל מתח דורש בידוד ורכיבים משלו.</p>
 <div class="worked" id="t6-w1"><h4>דוגמה פתורה: הפס של הלוויין שלנו</h4>
-<p>במקרה הגרוע כל הצרכנים דולקים יחד: 525 ואט. הפס הוא 28 וולט, והכבלים הראשיים הם 0.03 אוהם, הלוך ושוב.</p>
+<p>במקרה הגרוע כל הצרכנים דולקים יחד: 525 ואט. הפס הוא 28 וולט, והכבלים הראשיים הם <a class="sim-set" data-sim="t6-bus" data-state='{"m":"loss","v":28,"p":525,"r":0.03}'>0.03 אוהם</a>, הלוך ושוב.</p>
 <ol>
 <li><b>הזרם:</b> 525 חלקי 28 הם 18.75 אמפר.</li>
 <li><b>ההפסד:</b> 18.75 בריבוע הם 352. כפול 0.03 הם 10.5 ואט.</li>
@@ -2387,8 +2387,8 @@ main:focus{outline:none}
 <h5>עכשיו אתם: לוויין תקשורת</h5>
 <p>הוא צורך 10,000 ואט, והכבלים שלו עבים יותר, 0.01 אוהם.</p>
 <ol>
-<li><details class="ans"><summary>כמה אובד ב-28 וולט?</summary><p>10,000 חלקי 28 הם 357 אמפר. בריבוע, כפול 0.01, הם כ-1,280 ואט, כמעט 13%.</p></details></li>
-<li><details class="ans"><summary>וב-100 וולט?</summary><p>100 אמפר. 100 בריבוע כפול 0.01 הם 100 ואט, אחוז אחד.</p></details></li>
+<li><details class="ans"><summary>כמה אובד ב-28 וולט?</summary><p>10,000 חלקי 28 הם 357 אמפר. בריבוע, כפול 0.01, הם <a class="sim-set" data-sim="t6-bus" data-state='{"m":"loss","v":28,"p":10000,"r":0.01}'>כ-1,280 ואט</a>, כמעט 13%.</p></details></li>
+<li><details class="ans"><summary>וב-100 וולט?</summary><p>100 אמפר. 100 בריבוע כפול 0.01 הם <a class="sim-set" data-sim="t6-bus" data-state='{"m":"loss","v":100,"p":10000,"r":0.01}'>100 ואט</a>, אחוז אחד.</p></details></li>
 </ol></div>
 <div class="check" data-q="q-t6-c2"></div>
 
@@ -5045,7 +5045,7 @@ window.ApolloKitLand = [
     });
   };
   H.round = function (ctx, x, y, w, h, r, fill, stroke, lw) {
-    ctx.save(); ctx.beginPath();
+    r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2); ctx.save(); ctx.beginPath();
     ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
     if (fill) { ctx.fillStyle = fill; ctx.fill(); }
@@ -5938,6 +5938,7 @@ window.ApolloKitLand = [
   /* ---- shapes and words ---- */
   L.rect = function (ctx, x, y, w, h, fill, stroke) { ctx.save(); if (fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); } ctx.restore(); };
   L.round = function (ctx, x, y, w, h, r, fill, stroke, lw) {
+    r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);      /* a bar of a few pixels keeps its shape: corners wider than half of it cross each other */
     ctx.save(); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
     if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.5; ctx.stroke(); } ctx.restore();
   };
@@ -6083,7 +6084,7 @@ window.ApolloKitLand = [
       var x0 = Math.ceil(t.a * r.x + t.e - 0.02), y0 = Math.ceil(t.d * r.y + t.f - 0.02), x1 = Math.floor(t.a * (r.x + r.w) + t.e + 0.02), y1 = Math.floor(t.d * (r.y + r.h) + t.f + 0.02);
       r = { x: (x0 - t.e) / t.a, y: (y0 - t.f) / t.d, w: (x1 - x0) / t.a, h: (y1 - y0) / t.d };
     }
-    ctx.beginPath(); ctx.moveTo(r.x + q, r.y); ctx.arcTo(r.x + r.w, r.y, r.x + r.w, r.y + r.h, q); ctx.arcTo(r.x + r.w, r.y + r.h, r.x, r.y + r.h, q);
+    q = Math.max(0, Math.min(q, r.w / 2, r.h / 2)); ctx.beginPath(); ctx.moveTo(r.x + q, r.y); ctx.arcTo(r.x + r.w, r.y, r.x + r.w, r.y + r.h, q); ctx.arcTo(r.x + r.w, r.y + r.h, r.x, r.y + r.h, q);
     ctx.arcTo(r.x, r.y + r.h, r.x, r.y, q); ctx.arcTo(r.x, r.y, r.x + r.w, r.y, q); ctx.closePath(); ctx.clip(); ctx.imageSmoothingQuality = 'high'; fn(); ctx.restore();
   };
   /* The Sun, as the satellite SDO sees it (campus/assets/ground/sun-disk.webp), with its light around it; glow: how far the light reaches, in radii (0 = none). */
@@ -7288,7 +7289,7 @@ window.ApolloKitLand = [
     api.onState(function (s) { if (s.o) { orb = s.o; oc.set(s.o); } if (s.c) { chem = s.c; cc.set(s.c); } if (s.p) p.set(s.p); if (s.d) d.set(s.d); });
     H.alive(api, function (dt) { t += dt; });
     api.onDraw(function () {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, leo = orb === 'leo', te = leo ? 35 : 70, need = leo ? 37300 : 1350, span = leo ? 7 : 15, share = d.value / 100, E = p.value * te / 60 / 0.9, cap = E / share, kg = cap / CH[chem][1], n = CH[chem][2](share), ok = n >= need * 0.985, live = n / (leo ? 5332 : 90), i;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, leo = orb === 'leo', te = leo ? 35 : 70, need = leo ? 37300 : 1350, span = leo ? 7 : 15, share = d.value / 100, E = p.value * te / 60 / 0.9, cap = E / share, wh = cap < 1000 ? Math.round(cap / 5) * 5 : H.tidy2(cap), kg = cap / CH[chem][1], n = CH[chem][2](share), ok = n >= need * 0.985, live = n / (leo ? 5332 : 90), i;
       ctx.clearRect(0, 0, w, h);
       /* the battery on the scale. Yellow: what one shadow empties, and the light fills again */
       var N = K.clamp(Math.round(cap / ONE), 1, 170), k = Math.pow(130 / CH[chem][1], 1 / 3), m = Math.max(2, Math.round(Math.sqrt(N / 2.4))), a = Math.ceil(N / m), foot = 62, q = { x: 0, y: 20, w: Math.round(w), h: Math.round(h - foot - 22) };
@@ -7301,7 +7302,7 @@ window.ApolloKitLand = [
         S.draw(g, { cam: c, items: it.concat(H.cells([0, 0, 0.012], k, 1 - share, C.c, { n: a, m: m, count: N, used: share * fill, usedColor: C.you })), sun: [-0.45, -0.6, 0.85], shine: 0.35, amb: 0.36, shadow: Math.max(PW, PD) * 0.9, around: [0, 0, 0.1] });
       });
       var f = c.at([0, -PD * 0.47, -0.07]); H.display(ctx, f[0], f[1], 74, Math.max(17, Math.min(26, c.px([0, -PD / 2, 0], 0.07))), K.fmt(kg, 1) + ' ק"ג', C.c);
-      var tp = c.at([0, m * H.STEP * k / 2, top + 0.01]); K.text(ctx, K.fmt(H.tidy2(cap)) + ' ואט-שעה', tp[0], Math.max(12, Math.min(tp[1], c.at([0, -m * H.STEP * k / 2, top + 0.01])[1]) - 14), C.text, K.LABEL, 'center', true);
+      var tp = c.at([0, m * H.STEP * k / 2, top + 0.01]); K.text(ctx, K.fmt(wh) + ' ואט-שעה', tp[0], Math.max(12, Math.min(tp[1], c.at([0, -m * H.STEP * k / 2, top + 0.01])[1]) - 14), C.text, K.LABEL, 'center', true);
 
       /* the mission, year after year, and how much of it the battery lasts */
       var x0 = 14, x1 = w - 14, y = h - 22, part = ok ? 1 : Math.min(1, live / span), X = function (v) { return x0 + (x1 - x0) * v; };
@@ -7309,7 +7310,7 @@ window.ApolloKitLand = [
       for (i = 1; i < span; i++) K.line(ctx, X(i / span), y - 7, X(i / span), y + 7, C.bg, 1.5);
       if (!ok) K.line(ctx, X(part), y - 11, X(part), y + 11, C.b, 3);
       K.text(ctx, 'הסוללה מחזיקה ' + years(ok ? Math.max(live, span) : live), x0, y - 21, ok ? C.c : C.b, K.LABEL, 'left', true); K.text(ctx, 'המשימה: ' + span + ' שנים', x1, y - 21, C.text, K.LABEL, 'right', true);
-      out.set('בכל צל נפרקים ' + K.fmt(E) + ' ואט-שעה. הסוללה: <b>' + K.fmt(H.tidy2(cap)) + ' ואט-שעה, ' + K.fmt(kg, 1) + ' ק"ג</b>. ' + (ok ? 'היא שורדת את המשימה.' : '<b>היא לא תשרוד:</b> צריך פריקה רדודה יותר, כלומר סוללה גדולה יותר.'));
+      out.set('בכל צל נפרקים ' + K.fmt(E) + ' ואט-שעה. הסוללה: <b>' + K.fmt(wh) + ' ואט-שעה, ' + K.fmt(kg, 1) + ' ק"ג</b>. ' + (ok ? 'היא שורדת את המשימה.' : '<b>היא לא תשרוד:</b> צריך פריקה רדודה יותר, כלומר סוללה גדולה יותר.'));
     });
   });
 })();
@@ -7757,20 +7758,22 @@ window.ApolloKitLand = [
   });
   S.shape('point', function () { return S.lathe([[1, 0], [0.001, 1]], 28); });
   function kilos(k) { return k < 1 ? K.fmt(k * 1000) + ' גרם' : K.fmt(k, k < 10 ? 1 : 0) + ' ק"ג'; }
+  function few(v) { return K.fmt(v, v < 20 ? 1 : 0).replace(/\.0$/, ''); }
   Campus.sim('t6-bus', function (host, api) {
-    var C = api.colors, cv = sheet(api, K.narrow() ? 0.96 : 0.52), m = 'loss', V = 28, t = 0, still = H.still(cv, C), rows = [];
+    var C = api.colors, cv = sheet(api, K.narrow() ? 0.96 : 0.52), m = 'loss', V = 28, ohm = R0, t = 0, still = H.still(cv, C), rows = [];
     var p = H.logSlider(api, { label: 'הספק', min: 50, max: 100000, value: 1000, unit: 'ואט', format: function (v) { return K.fmt(v); }, onInput: function () { api.redraw(); } });
     var mc = api.choice({ label: 'מה קבוע', options: [{ value: 'loss', label: 'אותו כבל' }, { value: 'mass', label: 'אותו הפסד' }], value: 'loss', onChange: function (v) { m = v; } });
     var vc = api.choice({ label: 'מתח', options: VOLT.map(function (v) { return { value: v, label: v + ' וולט' }; }), value: 28, onChange: function (v) { V = +v; } });
     var say = H.say(api.readout());
-    api.note('"אותו כבל": התנגדות של 0.05 אוהם, הלוך ושוב. "אותו הפסד": כבל נחושת לעשרה מטרים, עבה בדיוק כמה שצריך כדי לאבד 2%.');
-    api.onState(function (s) { if (s.m) { m = s.m; mc.set(s.m); } if (s.v) { V = s.v; vc.set(s.v); } if (s.p) p.set(s.p); });
+    api.note('"אותו כבל": כבל נתון, שההתנגדות שלו הלוך ושוב היא 0.05 אוהם, אלא אם הדוגמה שבטקסט קובעת אחרת. "אותו הפסד": כבל נחושת לעשרה מטרים, עבה בדיוק כמה שצריך כדי לאבד 2%.');
+    api.onState(function (s) { ohm = s.r || R0; if (s.m) { m = s.m; mc.set(s.m); } if (s.v) { V = s.v; vc.set(s.v); } if (s.p) p.set(s.p); });
+    api.keeps(function () { return ohm; }, function (v) { ohm = v; });
     api.drag(cv, { low: true, start: function (x, y) { rows.some(function (r) { if (y < r[1] || y > r[2]) return false; V = r[0]; vc.set(V); return true; }); return false; } });
     H.alive(api, function (dt) { t += dt; });
     api.onDraw(function () {
       var ctx = cv.ctx, w = cv.w, h = cv.h, P = p.value, mass = m === 'mass', M = h, c = H.stage(cv, w / 2, h / 2, M), it = [], small = w < 520;
       /* every voltage: the current, what the cable loses, and how much copper there is in it */
-      var all = VOLT.map(function (v) { var I = P / v, R = mass ? 0.02 * v * v / P : R0, loss = Math.min(P, I * I * R), A = RHO * LEN / R; return { v: v, I: I, u: loss / P, loss: loss, kg: A * LEN * CU, d: 2 * Math.sqrt(A / Math.PI) * 1000 }; });
+      var all = VOLT.map(function (v) { var I = P / v, R = mass ? 0.02 * v * v / P : ohm, loss = Math.min(P, I * I * R), A = RHO * LEN / R; return { v: v, I: I, u: loss / P, loss: loss, kg: A * LEN * CU, d: 2 * Math.sqrt(A / Math.PI) * 1000 }; });
       var top = 26, foot = mass ? Math.max(34, h * 0.12) : 4, rh = (h - top - foot) / 4, xr = w - (small ? 80 : 108), xl = w * (small ? 0.31 : 0.30), mm = mass ? Math.min(rh * 0.68 / all[0].d, 27 / PEN) : Math.min(rh * 0.44, 34) / all[0].d;
       var dir = [-Math.cos(YAW), -Math.sin(YAW), 0], len = (xr - xl) / M / Math.cos(YAW), sleeve = 0.27;
       function at(px, py) { return [c.X(px), 0, c.Z(py)]; }
@@ -7802,13 +7805,13 @@ window.ApolloKitLand = [
       K.text(ctx, mass ? 'נחושת ל-10 מטרים' : 'הופך לחום', x1, 12, col, K.SMALL, 'right', true); K.text(ctx, mass ? 'בכל כבל אובדים 2%' : 'אותו כבל, ' + K.fmt(P) + ' ואט', w - 8, 12, C.muted, K.SMALL, 'right', true);
       all.forEach(function (a) {
         var on = a.v === V, z = mass ? a.kg / big.kg : a.loss / big.loss, full = !mass && a.u >= 1;
-        K.text(ctx, a.v + ' וולט', w - 8, a.y - 10, on ? C.you : C.text, K.LABEL, 'right', true); K.text(ctx, K.fmt(a.I, a.I < 10 ? 1 : 0) + ' אמפר', w - 8, a.y + 11, C.a, K.SMALL, 'right', true);
-        K.text(ctx, mass ? kilos(a.kg) : full ? 'הכול' : K.fmt(a.loss, a.loss < 10 ? 1 : 0) + ' ואט', x1, a.y - 9, col, K.LABEL, 'right', true); var l = Math.max(1.5, bw * z); H.rect(ctx, x1 - l, a.y + 6, l, 8, col);
+        K.text(ctx, a.v + ' וולט', w - 8, a.y - 10, on ? C.you : C.text, K.LABEL, 'right', true); K.text(ctx, few(a.I) + ' אמפר', w - 8, a.y + 11, C.a, K.SMALL, 'right', true);
+        K.text(ctx, mass ? kilos(a.kg) : full ? 'הכול' : few(a.loss) + ' ואט', x1, a.y - 9, col, K.LABEL, 'right', true); var l = Math.max(1.5, bw * z); H.rect(ctx, x1 - l, a.y + 6, l, 8, col);
       });
       if (mass) K.text(ctx, small ? 'עיפרון' : 'עיפרון, באותו קנה מידה', x1, h - foot / 2, C.muted, K.SMALL, 'right', true);
 
       var me = all[VOLT.indexOf(V)], I = me.I, loss = me.loss, kg = me.kg;
-      say(!mass ? (me.u >= 1 ? '<b>הכבל הזה לא יכול להעביר את ההספק הזה</b> במתח של ' + V + ' וולט.' : K.fmt(I, I < 10 ? 1 : 0) + ' אמפר דרך 0.05 אוהם: <b>' + K.fmt(loss, loss < 10 ? 1 : 0) + ' ואט הופכים לחום</b> בכבל, מתוך ' + K.fmt(P) + '.')
+      say(!mass ? (me.u >= 1 ? '<b>הכבל הזה לא יכול להעביר את ההספק הזה</b> במתח של ' + V + ' וולט.' : few(I) + ' אמפר דרך ' + K.fmt(ohm, 2) + ' אוהם: <b>' + few(loss) + ' ואט הופכים לחום</b> בכבל, מתוך ' + K.fmt(P) + '.')
         : 'כדי לאבד רק 2% ב-' + V + ' וולט צריך <b>' + kilos(kg) + ' של נחושת</b>. ב-' + (V === 28 ? 100 : 28) + ' וולט היו צריכים ' + kilos(kg * Math.pow(V / (V === 28 ? 100 : 28), 2)) + '.');
     });
   });

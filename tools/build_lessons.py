@@ -219,6 +219,8 @@ def moments(blocks):
         sim, st = state_of(h)
         if st is not None:
             m["s"] = st
+        if sim and sim != shown:
+            m["on"] = sim
         put(m, kind in ("list", "table", "note", "think"))
     for m in out:
         if not m.get("v"):
@@ -344,6 +346,7 @@ def beside(h, parts):
     """What is seen beside each line of "what to take": the simulation, in the state, of the moment that says the same thing."""
     say = [m for p in parts for m in p["m"] if m.get("v") and m["k"] in ("say", "try", "work", "list", "note")]
     bag = lambda s: {w for w in re.findall(r"[\u05d0-\u05ea]{3,}|\d[\d.,]*", plain(s))}
+    sim = lambda m: m.get("on") or m["v"]                       # the simulation that its state belongs to
     bags, df = [bag(m.get("h", "")) for m in say], {}
     for b in bags:
         for w in b:
@@ -351,13 +354,13 @@ def beside(h, parts):
     out, used = [], set()
     for li in re.findall(r"<li>(.*?)</li>", h, re.S):
         mine = bag(li)
-        score = [sum(1 / df[w] for w in mine & b) - (0.6 if m["v"] in used else 0) for m, b in zip(say, bags)]
+        score = [sum(1 / df[w] for w in mine & b) - (0.6 if sim(m) in used else 0) for m, b in zip(say, bags)]
         i = max(range(len(say)), key=lambda j: score[j]) if say else -1
         if i < 0 or score[i] <= 0:
             out.append({})
             continue
-        used.add(say[i]["v"])
-        out.append({"v": say[i]["v"], **({"s": say[i]["s"]} if say[i].get("s") else {})})
+        used.add(sim(say[i]))
+        out.append({"v": sim(say[i]), **({"s": say[i]["s"]} if say[i].get("s") else {})})
     return out
 
 

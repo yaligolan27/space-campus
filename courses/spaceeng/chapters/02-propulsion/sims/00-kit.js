@@ -57,12 +57,12 @@
   };
   /* A time span in words: seconds, minutes, hours, days or months. */
   H.span = function (sec) {
-    if (sec < 120) return K.fmt(sec, sec < 10 ? 1 : 0) + ' שניות';
+    if (sec < 120) return K.fmt(sec, sec < 10 ? 1 : 0).replace('.0', '') + ' שניות';
     if (sec < 7200) return K.fmt(sec / 60, 0) + ' דקות';
     if (sec < 172800) return K.fmt(sec / 3600, sec < 36000 ? 1 : 0).replace('.0', '') + ' שעות';
     var d = sec / 86400;
     if (d < 60) return K.fmt(d, 0) + ' ימים';
-    return K.fmt(d / 30.44, d < 300 ? 1 : 0) + ' חודשים';
+    return K.fmt(d / 30.44, d < 300 ? 1 : 0).replace('.0', '') + ' חודשים';
   };
 
   /* The learner asked for less motion: no loop runs, so a scene that a button starts goes straight to its end. */
@@ -141,7 +141,7 @@
     ctx.restore();
   };
   H.round = function (ctx, x, y, w, h, r, fill, stroke, lw) {
-    ctx.save(); ctx.beginPath();
+    r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2); ctx.save(); ctx.beginPath();
     ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
     if (fill) { ctx.fillStyle = fill; ctx.fill(); }

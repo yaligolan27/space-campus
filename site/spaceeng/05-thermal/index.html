@@ -2028,11 +2028,11 @@ main:focus{outline:none}
 <p>זו ההבטחה מפרק 3: לוויין של 200 ואט הוא תנור של 200 ואט, בקופסה סגורה, בלי אוויר, במשך שבע שנים.</p>
 <p>באפולו 13 גילו את הצד השני. אחרי הפיצוץ כיבו הצוות והקרקע כמעט כל מכשיר, כדי לחסוך בסוללות. יחד עם החשמל נעלם גם החום שלו, והתא התקרר לשש מעלות. גם אצלנו, <a class="sim-set" data-sim="t2-watts" data-state='{"at":"idle","ef":20}'>כשנשארים רק הצרכנים הקבועים</a>, יש 125 ואט במקום 200, והסכנה היא פתאום קור.</p>
 <div class="worked" id="t2-w1"><h4>דוגמה פתורה: כמה חום מייצר הלוויין שלנו בממוצע?</h4>
-<p>ארבעה צרכנים פועלים תמיד: מחשב 40 ואט, בקרת מצב 60, מקלט 10, מערכת החשמל 15. המצלמה, 200 ואט, עובדת 15% מהזמן. המשדר, 150 ואט, עובד 10%. החימום, 50 ואט, עובד 60%.</p>
+<p>ארבעה צרכנים פועלים תמיד: מחשב 40 ואט, בקרת מצב 60, מקלט 10, מערכת החשמל 15. המצלמה, 200 ואט, עובדת <a class="sim-set" data-sim="t2-watts" data-state='{"at":"avg","ef":20}'>15% מהזמן</a>. המשדר, 150 ואט, עובד 10%. החימום, 50 ואט, עובד 60%.</p>
 <ol>
-<li><b>הקבועים:</b> 40, 60, 10 ו-15 הם יחד 125 ואט.</li>
+<li><b>הקבועים:</b> 40, 60, 10 ו-15 הם יחד <a class="sim-set" data-sim="t2-watts" data-state='{"at":"idle","ef":20}'>125 ואט</a>.</li>
 <li><b>המתחלפים, בממוצע:</b> 30 של המצלמה, 15 של המשדר ו-30 של החימום. יחד 75.</li>
-<li><b>סך הכול:</b> 200 ואט חשמל. רק 3 מהם יוצאים כגלי רדיו, ולכן כמעט 200 ואט נשארים כחום.</li>
+<li><b>סך הכול:</b> <a class="sim-set" data-sim="t2-watts" data-state='{"at":"avg","ef":20}'>200 ואט חשמל</a>. רק 3 מהם יוצאים כגלי רדיו, ולכן כמעט 200 ואט נשארים כחום.</li>
 </ol>
 <h5>עכשיו אתם: הלקוח מצלם פי שניים</h5>
 <ol>
@@ -2264,7 +2264,7 @@ main:focus{outline:none}
 <p><a class="sim-set" data-sim="t5-cases" data-state='{"a":0.4,"h":0}'>מקרן קטן</a> מציל את היום הקר, ומחמם את הסוללה ל-42 ביום החם. <a class="sim-set" data-sim="t5-cases" data-state='{"a":0.8,"h":0}'>מקרן גדול</a> עושה להפך. אין שטח אחד שטוב לשניהם. הפתרון הוא מקרן ליום החם, ו<a class="sim-set" data-sim="t5-cases" data-state='{"a":0.6,"h":40}'>מחממים ליום הקר</a>.</p>
 <p>כן, באמצע תקלה, כשהחשמל הכי יקר, אנחנו שורפים אותו על חום. בלי זה לא יהיה לוויין לתקן.</p>
 <div class="worked" id="t5-w1"><h4>דוגמה פתורה: כמה חימום צריך ביום הקר?</h4>
-<p>המקרן 0.6 מ"ר, פולט 0.8, ומקבל 50 ואט לכל מ"ר מכדור הארץ. בפנים 125 ואט. רוצים להחזיק 10 מעלות.</p>
+<p>המקרן 0.6 מ"ר, פולט 0.8, ומקבל 50 ואט לכל מ"ר מכדור הארץ. בפנים 125 ואט. רוצים להחזיק <a class="sim-set" data-sim="t5-cases" data-state='{"a":0.6,"h":37}'>10 מעלות</a>.</p>
 <ol>
 <li><b>גוף שחור ב-10 מעלות:</b> 283 חלקי 100 הם 2.83. בחזקת ארבע: 64.1. כפול 5.67: 364 ואט למ"ר.</li>
 <li><b>המקרן שלנו:</b> 0.8 כפול 364 הם 291. פחות 50 מכדור הארץ: 241 ואט למ"ר. כפול 0.6: 145 ואט.</li>
@@ -5728,6 +5728,7 @@ window.ApolloKitLand = [
   /* ---- shapes and words ---- */
   L.rect = function (ctx, x, y, w, h, fill, stroke) { ctx.save(); if (fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); } ctx.restore(); };
   L.round = function (ctx, x, y, w, h, r, fill, stroke, lw) {
+    r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);      /* a bar of a few pixels keeps its shape: corners wider than half of it cross each other */
     ctx.save(); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
     if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.5; ctx.stroke(); } ctx.restore();
   };
@@ -5873,7 +5874,7 @@ window.ApolloKitLand = [
       var x0 = Math.ceil(t.a * r.x + t.e - 0.02), y0 = Math.ceil(t.d * r.y + t.f - 0.02), x1 = Math.floor(t.a * (r.x + r.w) + t.e + 0.02), y1 = Math.floor(t.d * (r.y + r.h) + t.f + 0.02);
       r = { x: (x0 - t.e) / t.a, y: (y0 - t.f) / t.d, w: (x1 - x0) / t.a, h: (y1 - y0) / t.d };
     }
-    ctx.beginPath(); ctx.moveTo(r.x + q, r.y); ctx.arcTo(r.x + r.w, r.y, r.x + r.w, r.y + r.h, q); ctx.arcTo(r.x + r.w, r.y + r.h, r.x, r.y + r.h, q);
+    q = Math.max(0, Math.min(q, r.w / 2, r.h / 2)); ctx.beginPath(); ctx.moveTo(r.x + q, r.y); ctx.arcTo(r.x + r.w, r.y, r.x + r.w, r.y + r.h, q); ctx.arcTo(r.x + r.w, r.y + r.h, r.x, r.y + r.h, q);
     ctx.arcTo(r.x, r.y + r.h, r.x, r.y, q); ctx.arcTo(r.x, r.y, r.x + r.w, r.y, q); ctx.closePath(); ctx.clip(); ctx.imageSmoothingQuality = 'high'; fn(); ctx.restore();
   };
   /* The Sun, as the satellite SDO sees it (campus/assets/ground/sun-disk.webp), with its light around it; glow: how far the light reaches, in radii (0 = none). */
@@ -6742,7 +6743,7 @@ window.ApolloKitLand = [
      ===================================================================================== */
   Campus.sim('t2-watts', function (host, api) {
     var C = api.colors, cv = L.canvas(api, 0.6), t = 0, mode = 'cam';
-    var DEV = { computer: ['המחשב', 40], att: ['בקרת מצב', 60], rx: ['המקלט', 10], pow: ['מערכת החשמל', 15], camera: ['המצלמה', 200], tx: ['המשדר', 150], heat: ['המחממים', 50] }, BASE = ['computer', 'att', 'rx', 'pow'], MODE = { idle: ['רק מקיף', []], cam: ['מצלם', ['camera']], tx: ['משדר תמונות', ['tx']], heat: ['מחמם את עצמו', ['heat']] };
+    var DEV = { computer: ['המחשב', 40], att: ['בקרת מצב', 60], rx: ['המקלט', 10], pow: ['מערכת החשמל', 15], camera: ['המצלמה', 200], tx: ['המשדר', 150], heat: ['המחממים', 50] }, BASE = ['computer', 'att', 'rx', 'pow'], MODE = { idle: ['רק מקיף', []], cam: ['מצלם', ['camera']], tx: ['משדר תמונות', ['tx']], heat: ['מחמם את עצמו', ['heat']], avg: ['בממוצע', ['camera', 'tx', 'heat']] }, MEAN = { camera: 30, tx: 15, heat: 30 };      // on average: the camera works 15% of the time, the transmitter 10%, the heaters 60%
     var PART = { computer: ['computer'], att: ['w1', 'w2', 'w3', 'w4'], rx: ['gyro'], pow: ['battery'], camera: ['tube', 'camera'], tx: ['tx', 'dish'], heat: ['tank'] };
     var m = api.choice({ label: 'מה הלוויין עושה', options: Object.keys(MODE).map(function (k) { return { value: k, label: MODE[k][0] }; }), value: 'cam', onChange: function (v) { mode = v; } });
     var ef = api.slider({ label: 'נצילות המשדר', min: 5, max: 60, step: 5, value: 20, digits: 0, unit: '%' });
@@ -6751,18 +6752,19 @@ window.ApolloKitLand = [
     api.onState(function (s) { if (s.at) { mode = s.at; m.set(s.at); } if (s.ef) ef.set(s.ef); });
     L.alive(api, function (dt) { t += dt; });
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.54, 0.54), A = G[0], R = G[1], sm = L.small(cv), cam = view(A), on = BASE.concat(MODE[mode][1]), glow = {}, tot = 0, radio = mode === 'tx' ? 150 * ef.value / 100 : 0, k;
-      ctx.clearRect(0, 0, cv.w, cv.h); S.stars(ctx, cam, { a: 0.5 }); on.forEach(function (d) { tot += DEV[d][1]; });
-      var cols = { computer: H.col(45), att: H.col(38), rx: H.col(28), pow: H.col(32), camera: H.col(90), tx: H.col(85), heat: H.col(60) }; on.forEach(function (d) { PART[d].forEach(function (p) { glow[p] = cols[d]; }); });
+      var ctx = cv.ctx, G = L.split(cv, 0.54, 0.54), A = G[0], R = G[1], sm = L.small(cv), cam = view(A), on = BASE.concat(MODE[mode][1]), avg = mode === 'avg', glow = {}, tot = 0, radio = on.indexOf('tx') < 0 ? 0 : watts('tx') * ef.value / 100, k;
+      function watts(d) { return avg && MEAN[d] || DEV[d][1]; }
+      ctx.clearRect(0, 0, cv.w, cv.h); S.stars(ctx, cam, { a: 0.5 }); on.forEach(function (d) { tot += watts(d); });
+      var cols = { computer: H.col(45), att: H.col(38), rx: H.col(28), pow: H.col(32), camera: H.col(avg ? 35 : 90), tx: H.col(avg ? 30 : 85), heat: H.col(avg ? 35 : 60) }; on.forEach(function (d) { PART[d].forEach(function (p) { glow[p] = cols[d]; }); });
       S.draw(ctx, { cam: cam, items: S.sat({ open: 1, wing: 20, glow: glow, dish: [40, 20], spin: [t * 90, t * 80, -t * 85, -t * 95] }), sun: [0.4, 0.5, -0.7], shine: 0.4, amb: 0.3 });
-      on.forEach(function (d) { var pl = { computer: [0.3, -0.3, 0.12], att: [0, 0, -0.36], rx: [-0.3, 0.3, 0], pow: [0.3, 0.3, 0.12], camera: [0, 0, 0.8], tx: [0.3, -0.3, 0.38], heat: [-0.22, 0, 0.22] }[d], n = Math.max(1, Math.round(DEV[d][1] / 30)), P = cam.at(pl); for (k = 0; k < n; k++) { var a = k * 2 * Math.PI / n + pl[0] * 5, u = (t * 0.6 + k / n) % 1, r0 = 10 + u * (sm ? 24 : 44); ctx.save(); ctx.globalAlpha = 1 - u; K.dot(ctx, P[0] + r0 * Math.cos(a), P[1] + r0 * Math.sin(a), 3, cols[d]); ctx.restore(); } });
+      on.forEach(function (d) { var pl = { computer: [0.3, -0.3, 0.12], att: [0, 0, -0.36], rx: [-0.3, 0.3, 0], pow: [0.3, 0.3, 0.12], camera: [0, 0, 0.8], tx: [0.3, -0.3, 0.38], heat: [-0.22, 0, 0.22] }[d], n = Math.max(1, Math.round(watts(d) / 30)), P = cam.at(pl); for (k = 0; k < n; k++) { var a = k * 2 * Math.PI / n + pl[0] * 5, u = (t * 0.6 + k / n) % 1, r0 = 10 + u * (sm ? 24 : 44); ctx.save(); ctx.globalAlpha = 1 - u; K.dot(ctx, P[0] + r0 * Math.cos(a), P[1] + r0 * Math.sin(a), 3, cols[d]); ctx.restore(); } });
       if (radio) { var o = cam.at([0.33, -0.3, 0.86]), dir = cam.at([1.3, -0.9, 1.9]); for (k = -1; k <= 1; k++) H.ray(ctx, o[0] + k * 8, o[1] + 6, o[0] + (dir[0] - o[0]) * 0.75 + k * 22, o[1] + (dir[1] - o[1]) * 0.75, C.a, 2.4, t * 2, { len: 12 }); }
       var x = R.x + 16, W = R.w - 32, y = R.y + (sm ? 10 : 24), st = cv.low ? Math.min(32, (R.h - 64) / on.length) : sm ? Math.min(19, (R.h - 40) / (on.length + 1)) : Math.min(34, (R.h * 0.62) / on.length);
-      if (!sm) K.text(ctx, 'חשמל שנצרך עכשיו', x + W, y - 4, C.muted, K.SMALL, 'right', true); y += sm ? 0 : 22;
-      on.forEach(function (d, i) { var Y = y + i * st, w = DEV[d][1], bw = W * (sm ? 0.3 : 0.4) * w / 200; K.text(ctx, DEV[d][0], x + W, Y, C.text, K.SMALL, 'right', true); L.round(ctx, x + W * 0.52 - bw, Y - 5, bw, 10, 4, cols[d]); K.text(ctx, w + ' ואט', x + W * 0.52 - bw - 6, Y, C.muted, K.NUMS, 'right', true); });
-      var yb = R.y + R.h - (sm ? 24 : R.h * 0.2), wh = W * (tot - radio) / tot; L.round(ctx, x, yb, W, sm ? 16 : 22, 6, '#ff8a4a'); if (radio) L.round(ctx, x, yb, W - wh, sm ? 16 : 22, 6, C.a); K.text(ctx, 'חום בתוך הלוויין: ' + K.fmt(tot - radio, 0) + ' ואט', x + W - 8, yb - 12, '#ff9c66', K.LABEL, 'right', true); if (radio) K.text(ctx, sm ? 'רדיו: ' + K.fmt(radio, 0) : 'יוצא כרדיו: ' + K.fmt(radio, 0) + ' ואט', x, sm ? yb - 12 : yb + 40, C.a, K.LABEL, 'left', true);
+      if (!sm) K.text(ctx, avg ? 'חשמל שנצרך בממוצע' : 'חשמל שנצרך עכשיו', x + W, y - 4, C.muted, K.SMALL, 'right', true); y += sm ? 0 : 22;
+      on.forEach(function (d, i) { var Y = y + i * st, w = watts(d), bw = W * (sm ? 0.3 : 0.4) * w / 200; K.text(ctx, DEV[d][0], x + W, Y, C.text, K.SMALL, 'right', true); L.round(ctx, x + W * 0.52 - bw, Y - 5, bw, 10, 4, cols[d]); K.text(ctx, w + ' ואט', x + W * 0.52 - bw - 6, Y, C.muted, K.NUMS, 'right', true); });
+      var yb = R.y + R.h - (sm ? 24 : R.h * 0.2), wh = W * (tot - radio) / tot; L.inside(ctx, { x: x, y: yb, w: W, h: sm ? 16 : 22 }, function () { L.rect(ctx, x, yb, W, 22, '#ff8a4a'); if (radio) L.rect(ctx, x, yb, W - wh, 22, C.a); }, 6); K.text(ctx, 'חום בתוך הלוויין: ' + K.fmt(tot - radio, 0) + ' ואט', x + W - 8, yb - 12, '#ff9c66', K.LABEL, 'right', true); if (radio) K.text(ctx, sm ? 'רדיו: ' + K.fmt(radio, 0) : 'יוצא כרדיו: ' + K.fmt(radio, 0) + ' ואט', x, sm ? yb - 12 : yb + 40, C.a, K.LABEL, 'left', true);
       if (!sm) K.text(ctx, 'סך הכול: ' + K.fmt(tot, 0) + ' ואט', x + W, yb + 40, C.muted, K.SMALL, 'right', true);
-      say('נכנסים ' + K.fmt(tot, 0) + ' ואט של חשמל, ומתוכם <b>' + K.fmt(tot - radio, 0) + ' ואט</b> נשארים כחום' + (radio ? ' ו-<b>' + K.fmt(radio, 0) + '</b> יוצאים כגלי רדיו.' : '. שום דבר אחר לא יוצא.'));
+      say((avg ? 'בממוצע נכנסים ' : 'נכנסים ') + K.fmt(tot, 0) + ' ואט של חשמל, ומתוכם <b>' + K.fmt(tot - radio, 0) + ' ואט</b> נשארים כחום' + (radio ? ' ו-<b>' + K.fmt(radio, 0) + '</b> יוצאים כגלי רדיו.' : '. שום דבר אחר לא יוצא.'));
     });
   });
 })();
@@ -6787,7 +6789,8 @@ window.ApolloKitLand = [
      ===================================================================================== */
   Campus.sim('t3-glow', function (host, api) {
     var C = api.colors, cv = L.canvas(api, 0.6), t = 0;
-    var T = L.log(api, { label: 'הטמפרטורה', min: 80, max: 6500, value: 310, unit: '°', format: function (v) { var c = v - 273; return (c < 0 ? '\u2212' : '') + K.fmt(Math.abs(c), 0); } });
+    var T = L.log(api, { label: 'הטמפרטורה', min: 80, max: 6500, value: 310, unit: '°', format: function (v) { var c = deg(v); return (c < 0 ? '\u2212' : '') + K.fmt(Math.abs(c), 0); } });
+    function deg(v) { var c = v - 273; return c > 1000 ? Math.round(c / 10) * 10 : c; }      /* the face of the Sun: 5,500 degrees, and not 5,499 */
     var say = L.say(api);
     api.note('הפס הצבעוני הוא האור שהעין רואה. בעקומה, גובה השיא קבוע תמיד, כדי שיראו היכן הוא עומד. את העוצמה מראה המספר שליד הכדור.');
     api.onState(function (s) { if (s.T) T.set(s.T); });
@@ -6812,7 +6815,7 @@ window.ApolloKitLand = [
       var mx = planck(peak, v), pts = L.trace(P, function (q) { return planck(q, v) / mx; }, 0, 1, 1); pts = []; for (k = 0; k <= 160; k++) { var q = 0.15 * Math.pow(100 / 0.15, k / 160); pts.push([P.X(q), P.Y(planck(q, v) / mx)]); }
       L.area(ctx, pts, P.y1, vis ? 'rgba(' + e.c.join(',') + ',0.16)' : 'rgba(224,100,130,0.16)'); L.curve(ctx, pts, vis ? 'rgb(' + e.c.join(',') + ')' : '#e0648a', 3);
       K.line(ctx, P.X(peak), P.Y(1), P.X(peak), P.y1, '#fff', 1.3, [4, 4]); L.pill(ctx, 'השיא: ' + K.fmt(peak, peak < 3 ? 2 : 1), P.X(peak), P.Y(1) + 16, '#fff', { 'in': { x: P.x0, y: P.y0, w: P.x1 - P.x0, h: P.y1 - P.y0 } });
-      say('ב-' + H.say(v - 273) + ' השיא באורך גל של <b>' + K.fmt(peak, peak < 3 ? 2 : 1) + '</b> אלפיות המילימטר, ומכל מטר רבוע יוצאים <b>' + (w > 1e6 ? K.fmt(w / 1e6, 1) + ' מיליון' : K.fmt(w, w < 10 ? 1 : 0)) + '</b> ואט.');
+      say('ב-' + H.say(deg(v)) + ' השיא באורך גל של <b>' + K.fmt(peak, peak < 3 ? 2 : 1) + '</b> אלפיות המילימטר, ומכל מטר רבוע יוצאים <b>' + (w > 1e6 ? K.fmt(w / 1e6, 1) + ' מיליון' : K.fmt(w, w < 10 ? 1 : 0)) + '</b> ואט.');
     });
   });
 
@@ -7134,13 +7137,13 @@ window.ApolloKitLand = [
     var h = api.slider({ label: 'מחממים ביום הקר', min: 0, max: 80, step: 5, value: 0, digits: 0, unit: 'ואט' });
     var say = L.say(api);
     api.note('היום החם: עבודה מלאה, 200 ואט חום. היום הקר: מצב בטוח, 125 ואט חום. שני הלוויינים מצוירים אחרי שהטמפרטורה התייצבה.');
-    api.onState(function (s) { if (s.a) a.set(s.a); if (s.h != null) h.set(s.h); });
+    api.onState(function (s) { if (s.a) a.set(s.a); if (s.h != null) { h.roll(s.h); api.redraw(); } });      /* the worked example has 37 watts, between two steps of the slider */
     L.alive(api, function (dt) { t += dt; });
     api.onDraw(function () {
-      var ctx = cv.ctx, sm = L.small(cv), hot = H.body(H.HOT, a.value), cold = H.body(H.COLD + h.value, a.value), h1 = cv.h * (sm ? 0.56 : 0.62), W = cv.w / 2, i;
+      var ctx = cv.ctx, sm = L.small(cv), hot = H.body(H.HOT, a.value), cold = H.body(H.COLD + h.value, a.value), fits = function (T) { T = Math.round(T); return T >= 10 && T <= 30; }, h1 = cv.h * (sm ? 0.56 : 0.62), W = cv.w / 2, i;
       ctx.clearRect(0, 0, cv.w, cv.h);
       [['היום הקר', cold, H.COLD + h.value, h.value], ['היום החם', hot, H.HOT, 0]].forEach(function (d, i) {
-        var B = { x: i * W, y: 0, w: W, h: h1 }, cam = S.orbitCam({ x: B.x, y: B.y, w: B.w, h: B.h, yaw: -50, pitch: 14, dist: sm ? 5.6 : 5.0, fov: 34, at: [0, -0.1, 0.02] }), T = d[1], ok = T >= 10 && T <= 30;
+        var B = { x: i * W, y: 0, w: W, h: h1 }, cam = S.orbitCam({ x: B.x, y: B.y, w: B.w, h: B.h, yaw: -50, pitch: 14, dist: sm ? 5.6 : 5.0, fov: 34, at: [0, -0.1, 0.02] }), T = d[1], ok = fits(T);
         ctx.save(); ctx.beginPath(); ctx.rect(B.x, B.y, B.w, B.h); ctx.clip(); var g = ctx.createLinearGradient(0, 0, 0, h1); g.addColorStop(0, i ? 'rgba(255,150,70,0.10)' : 'rgba(80,130,230,0.12)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(B.x, B.y, B.w, B.h); S.stars(ctx, cam, { a: 0.5 });
         S.draw(ctx, { cam: cam, items: S.sat({ open: 1, wing: 0, glow: d[3] ? { tank: '#ff8a4a' } : {}, heat: function (id) { return /^(wing|star|gps|suns|mag|sband|earth|motor|fx|fy|fz|frame|dish|thr)/.test(id) ? null : H.col(T); } }).concat([{ id: 'rad', m: 'box', M: S.mat([0, -0.515, 0], null, [0.8, 0.02, Math.min(1.2, a.value / 0.8)]), c: H.col(T), e: H.col(T), ek: 0.4, r: 0.6 }]), sun: i ? [0.3, 0.8, -0.6] : [0.6, 0.5, -0.5], shine: 0.3, amb: i ? 0.32 : 0.24 });
         rays(ctx, cam, T, H.w(T, 0.8) * a.value, t, Math.min(1.2, a.value / 0.8)); ctx.restore();
@@ -7152,7 +7155,7 @@ window.ApolloKitLand = [
       ctx.save(); ctx.fillStyle = 'rgba(124,207,155,0.17)'; ctx.fillRect(P.x0, P.Y(30), P.x1 - P.x0, P.Y(10) - P.Y(30)); ctx.restore(); K.text(ctx, 'מותר', P.x1 - 8, P.Y(20), C.c, K.SMALL, 'right', true);
       L.curve(ctx, L.trace(P, function (v) { return H.body(H.HOT, v); }, 0.3, 1.2, 50), '#ff9447', 2.5); L.curve(ctx, L.trace(P, function (v) { return H.body(H.COLD, v); }, 0.3, 1.2, 50), 'rgba(110,170,235,0.45)', 1.5, [5, 5]); L.curve(ctx, L.trace(P, function (v) { return H.body(H.COLD + h.value, v); }, 0.3, 1.2, 50), C.a, 2.5);
       K.line(ctx, P.X(a.value), P.y0, P.X(a.value), P.y1, 'rgba(255,255,255,0.35)', 1); [[hot, '#ff9447'], [cold, C.a]].forEach(function (q) { K.dot(ctx, P.X(a.value), P.Y(q[0]), 6, q[1]); K.ring(ctx, P.X(a.value), P.Y(q[0]), 6, '#fff', 1.4); });
-      var okH = hot >= 10 && hot <= 30, okC = cold >= 10 && cold <= 30; say('ביום החם <b>' + H.say(hot) + '</b>, ביום הקר <b>' + H.say(cold) + '</b>. ' + (okH && okC ? 'שני הימים בתחום המותר.' : !okH && !okC ? 'שניהם מחוץ לתחום המותר.' : okH ? 'היום הקר עדיין מחוץ לתחום.' : 'היום החם עדיין מחוץ לתחום.'));
+      var okH = fits(hot), okC = fits(cold); say('ביום החם <b>' + H.say(hot) + '</b>, ביום הקר <b>' + H.say(cold) + '</b>. ' + (okH && okC ? 'שני הימים בתחום המותר.' : !okH && !okC ? 'שניהם מחוץ לתחום המותר.' : okH ? 'היום הקר עדיין מחוץ לתחום.' : 'היום החם עדיין מחוץ לתחום.'));
     });
   });
 

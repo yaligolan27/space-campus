@@ -4,7 +4,6 @@
   var K = window.ApolloKit, H = window.CH05, fmt = K.fmt, D2R = K.D2R, TAU = 2 * Math.PI;
   /* ---- constants (fact log: plan/01-sources.md) ---- */
   var H0 = 420;                               // km, the starting orbit of every maneuver in this topic (the space station's altitude)
-  var R0 = K.RE + H0;
   var ENG = {                                 // typical specific impulse, seconds; name; colour; how many kilograms a cubic metre of its tank holds; how many tanks
     hyd: [220, 'מנוע הידרזין קטן', 'b', 1004, 1],
     bi: [320, 'מנוע כימי דו-רכיבי', 'c', 1160, 2],
@@ -96,51 +95,62 @@
   });
 
   /* =====================================================================================
-     2. From one circular orbit to a higher one: two burns, half a revolution apart.
+     2. From one circular orbit to another: two burns, half a revolution apart. A state may begin at another height ("from"), and a target
+     below the start is a descent: both burns go against the motion.
      ===================================================================================== */
   Campus.sim('t7-hohmann', function (host, api) {
-    var C = api.colors, cv = api.canvas(K.narrow() ? 1.0 : 0.6), stage = 0, clock = 0;
-    var alt = K.altSlider(api, { min: 440, max: 36000, value: 4500, label: 'גובה היעד' });
+    var C = api.colors, cv = api.canvas(K.narrow() ? 1.0 : 0.6), stage = 0, clock = 0, h0 = H0, LOW = 300;
+    var alt = K.altSlider(api, { min: LOW, max: 36000, value: 4500, label: 'גובה היעד' });
     var st = api.choice({ label: 'שלב', options: [{ value: 0, label: 'לפני' }, { value: 1, label: 'פעימה אחת' }, { value: 2, label: 'שתי פעימות' }], value: 0, onChange: function (v) { stage = v; clock = 0; } });
     var out = api.readout();
-    api.note('בקנה מידה. שתי הפעימות מחושבות כרגעיות, ושני המסלולים המעגליים באותו מישור. הלוויין נע בסימולציה מהר מהמציאות, אבל היחס בין המהירויות שלו בנקודות השונות נשמר.');
-    api.onState(function (s) { if (s.h != null) alt.set(s.h); if (s.stage != null) st.set(s.stage); });
-    /* The picture zooms to fit the target orbit. While the target ring is dragged the zoom is frozen (hold), so the ring follows the pointer. */
+    api.note('כדור הארץ והמסלולים הגבוהים הם בקנה מידה. מסלולים נמוכים קרובים מדי זה לזה, ולכן שם הגבהים מוגדלים, ובציור כתוב פי כמה. שתי הפעימות מחושבות כרגעיות, ושני המסלולים המעגליים באותו מישור. הלוויין נע בסימולציה מהר מהמציאות, אבל היחס בין המהירויות שלו בנקודות השונות נשמר.');
+    api.onState(function (s) { if (s.from != null || s.h != null || s.stage != null) h0 = s.from || H0; if (s.h != null) alt.set(s.h); if (s.stage != null) st.set(s.stage); });
+    api.keeps(function () { return h0; }, function (v) { h0 = v; });
+    /* The picture zooms to fit the larger orbit. Low orbits differ by less than the width of a line, so there the heights are drawn larger, up to half the radius of the Earth (up).
+       While the target ring is dragged both are frozen (hold), so the ring follows the pointer. */
     var hold = null;
-    function geo() { var w = cv.w, h = cv.h, top = w < 480 ? 78 : 10; return { cx: w / 2, cy: top + (h - top - 10) / 2, sc: hold || Math.min((w - 20) / 2, (h - top - 10) / 2) / (K.RE + alt.h) }; }
+    function geo() {
+      var w = cv.w, h = cv.h, top = w < 480 ? 78 : 10, m = Math.max(h0, alt.h), z = hold || { up: Math.max(1, 0.5 * K.RE / m) }; if (!z.sc) z.sc = Math.min((w - 20) / 2, (h - top - 10) / 2) / (K.RE + z.up * m);
+      return { cx: w / 2, cy: top + (h - top - 10) / 2, sc: z.sc, up: z.up, R: function (km) { return (K.RE + z.up * km) * z.sc; } };
+    }
     var hand = api.grab(cv, [{ color: C.c,
-      at: function () { var g = geo(), r = (K.RE + alt.h) * g.sc; return [g.cx + r * Math.SQRT1_2, g.cy + r * Math.SQRT1_2]; },
-      hit: function (x, y) { var g = geo(); return Math.abs(Math.hypot(x - g.cx, y - g.cy) - (K.RE + alt.h) * g.sc); },
-      start: function () { hold = geo().sc; },
+      at: function () { var g = geo(), r = g.R(alt.h); return [g.cx + r * Math.SQRT1_2, g.cy + r * Math.SQRT1_2]; },
+      hit: function (x, y) { var g = geo(); return Math.abs(Math.hypot(x - g.cx, y - g.cy) - g.R(alt.h)); },
+      start: function () { var g = geo(); hold = { sc: g.sc, up: g.up }; },
       set: function (x, y) {
-        var g = geo(), v = H.tidyAlt(Math.hypot(x - g.cx, y - g.cy) / g.sc - K.RE);
-        alt.set(Math.abs(v - K.H_GEO) < 250 ? K.H_GEO : K.clamp(v, 440, 36000));
+        var g = geo(), v = H.tidyAlt(Math.max(1, (Math.hypot(x - g.cx, y - g.cy) / g.sc - K.RE) / g.up));
+        alt.set(Math.abs(v - K.H_GEO) < 250 ? K.H_GEO : K.clamp(v, LOW, 36000));
       },
       end: function () { hold = null; draw(); } }], { hint: 'גררו את מסלול היעד פנימה או החוצה' });
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, r2 = K.RE + alt.h, T = H.hohmann(R0, r2), g = geo();
-      var sc = g.sc, cx = g.cx, cy = g.cy, e = (r2 - R0) / (r2 + R0), c = T.at - R0, b = Math.sqrt(T.at * T.at - c * c), p, M, E, per;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, nar = w < 480, r1 = K.RE + h0, r2 = K.RE + alt.h, T = H.hohmann(r1, r2), g = geo(), same = Math.abs(alt.h - h0) < 1, down = alt.h < h0;
+      var cx = g.cx, cy = g.cy, q1 = g.R(h0), q2 = g.R(alt.h), e = (r2 - r1) / (r2 + r1), b = Math.sqrt(r1 * r2), p, M, E, per, ends = stage === 1 ? 360 : 180, a;
+      /* where a point of the transfer orbit is drawn; E = its eccentric anomaly, from the first burn (below the start e is negative: the first burn is the high point) */
+      function on(E) { var x = T.at * (Math.cos(E) - e), y = b * Math.sin(E), f = Math.atan2(y, x), r = g.R(Math.hypot(x, y) - K.RE); return [cx + r * Math.cos(f), cy - r * Math.sin(f)]; }
       ctx.clearRect(0, 0, w, h);
-      K.earthDisc(ctx, cx, cy, K.RE * sc, C);
-      K.ring(ctx, cx, cy, R0 * sc, C.a, stage === 0 ? 2.4 : 1.4, stage === 0 ? null : [4, 4]);
-      K.ring(ctx, cx, cy, r2 * sc, C.c, stage === 2 ? 2.4 : 1.4, stage === 2 ? null : [4, 4]);
-      if (stage > 0) {
+      K.earthDisc(ctx, cx, cy, K.RE * g.sc, C);
+      K.ring(ctx, cx, cy, q1, C.a, stage === 0 ? 2.4 : 1.4, stage === 0 ? null : [4, 4]);
+      K.ring(ctx, cx, cy, q2, C.c, stage === 2 ? 2.4 : 1.4, stage === 2 ? null : [4, 4]);
+      if (stage > 0 && !same) {
         ctx.save(); ctx.strokeStyle = C.you; ctx.lineWidth = stage === 1 ? 2.4 : 1.8; ctx.beginPath();
-        ctx.ellipse(cx - c * sc, cy, T.at * sc, b * sc, 0, stage === 1 ? 0 : Math.PI, stage === 1 ? TAU : TAU); ctx.stroke(); ctx.restore();
-        K.arrow(ctx, cx + R0 * sc, cy, cx + R0 * sc, cy - 30, C.b, 3);
-        K.dot(ctx, cx + R0 * sc, cy, 4, C.b);
+        for (a = 0; a <= ends; a += 3) { p = on(a * D2R); if (a) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }
+        ctx.stroke(); ctx.restore();
+        K.arrow(ctx, cx + q1, cy, cx + q1, cy + (down ? 30 : -30), C.b, 3);
+        K.dot(ctx, cx + q1, cy, 4, C.b);
       }
-      if (stage === 2) { K.arrow(ctx, cx - r2 * sc, cy, cx - r2 * sc, cy + 30, C.b, 3); K.dot(ctx, cx - r2 * sc, cy, 4, C.b); }
+      if (stage === 2 && !same) { K.arrow(ctx, cx - q2, cy, cx - q2, cy + (down ? -30 : 30), C.b, 3); K.dot(ctx, cx - q2, cy, 4, C.b); }
       /* the satellite */
-      if (stage === 0) { M = clock * 0.9; p = [cx + R0 * sc * Math.cos(M), cy - R0 * sc * Math.sin(M)]; }
-      else if (stage === 2) { per = K.period(r2) / K.period(R0); M = Math.PI + clock * 0.9 / per; p = [cx + r2 * sc * Math.cos(M), cy - r2 * sc * Math.sin(M)]; }
-      else { per = K.period(T.at) / K.period(R0); M = clock * 0.9 / per; E = K.kepler(M, e); p = [cx + T.at * (Math.cos(E) - e) * sc, cy - b * Math.sin(E) * sc]; }
+      if (stage === 0 || same) { M = clock * 0.9; p = [cx + q1 * Math.cos(M), cy - q1 * Math.sin(M)]; }
+      else if (stage === 2) { per = K.period(r2) / K.period(r1); M = Math.PI + clock * 0.9 / per; p = [cx + q2 * Math.cos(M), cy - q2 * Math.sin(M)]; }
+      else { per = K.period(T.at) / K.period(r1); M = clock * 0.9 / per; E = K.kepler(M, e); p = on(E); }
       K.sat(ctx, p[0], p[1], C);
-      K.legend(ctx, [[C.a, 'מסלול ההתחלה, 420 ק"מ'], [C.you, 'מסלול המעבר'], [C.c, 'מסלול היעד'], [C.b, 'פעימת מנוע']], w - 10, 16, C);
+      K.legend(ctx, [[C.a, 'מסלול ההתחלה, ' + fmt(h0) + ' ק"מ'], [C.you, 'מסלול המעבר'], [C.c, 'מסלול היעד'], [C.b, 'פעימת מנוע']], w - 10, 16, C);
+      if (g.up > 1.05) K.text(ctx, 'הגבהים מוגדלים פי ' + fmt(g.up, 1).replace(/\.0$/, ''), 10, 16, C.muted, K.SMALL, 'left', true);
       hand.paint(ctx);
-      if (stage === 0) out.set('הלוויין במסלול מעגלי בגובה <b>420 ק"מ</b>, במהירות של <b>' + fmt(T.v1, 2) + ' ק"מ בשנייה</b>. היעד: מסלול מעגלי בגובה <b>' + fmt(alt.h) + ' ק"מ</b>, שבו המהירות היא <b>' + fmt(T.v2, 2) + ' ק"מ בשנייה</b> בלבד. עברו לשלב הבא ותנו פעימה.');
-      else if (stage === 1) out.set('פעימה אחת בכיוון התנועה: <b>' + fmt(T.dv1 * 1000, 0) + ' מ/ש</b>. הצד הנגדי של המסלול עלה לגובה <b>' + fmt(alt.h) + ' ק"מ</b>, אבל נקודת הפעימה נשארה בגובה <b>420 ק"מ</b>, והלוויין חוזר אליה בכל הקפה. זה עוד לא מסלול מעגלי. בנקודה הגבוהה הוא נע רק ב-<b>' + fmt(T.va, 2) + ' ק"מ בשנייה</b>, לאט מדי בשביל להישאר שם.');
-      else out.set('פעימה שנייה בנקודה הגבוהה, <b>' + K.dur(T.time) + '</b> אחרי הראשונה: עוד <b>' + fmt(T.dv2 * 1000, 0) + ' מ/ש</b> בכיוון התנועה. עכשיו גם הצד השני עלה, והמסלול מעגלי בגובה <b>' + fmt(alt.h) + ' ק"מ</b>. המחיר הכולל: <b>' + fmt(T.dv * 1000, 0) + ' מ/ש</b>.');
+      if (same) out.set('היעד הוא המסלול שהלוויין כבר נמצא בו, בגובה <b>' + fmt(h0) + ' ק"מ</b>. אין צורך בפעימה.');
+      else if (stage === 0) out.set('הלוויין במסלול מעגלי בגובה <b>' + fmt(h0) + ' ק"מ</b>, במהירות של <b>' + fmt(T.v1, 2) + ' ק"מ בשנייה</b>. היעד: מסלול מעגלי ' + (down ? 'נמוך יותר, ' : '') + 'בגובה <b>' + fmt(alt.h) + ' ק"מ</b>, ' + (down ? 'שבו המהירות גדולה יותר: <b>' + fmt(T.v2, 2) + ' ק"מ בשנייה</b>' : 'שבו המהירות היא <b>' + fmt(T.v2, 2) + ' ק"מ בשנייה</b> בלבד') + '. עברו לשלב הבא ותנו פעימה.');
+      else if (stage === 1) out.set('פעימה אחת ' + (down ? 'נגד כיוון' : 'בכיוון') + ' התנועה: <b>' + fmt(T.dv1 * 1000, 0) + ' מ/ש</b>. הצד הנגדי של המסלול ' + (down ? 'ירד' : 'עלה') + ' לגובה <b>' + fmt(alt.h) + ' ק"מ</b>, אבל נקודת הפעימה נשארה בגובה <b>' + fmt(h0) + ' ק"מ</b>, והלוויין חוזר אליה בכל הקפה. זה עוד לא מסלול מעגלי. בנקודה ' + (down ? 'הנמוכה הוא נע ב-<b>' + fmt(T.va, 2) + ' ק"מ בשנייה</b>, מהר מדי' : 'הגבוהה הוא נע רק ב-<b>' + fmt(T.va, 2) + ' ק"מ בשנייה</b>, לאט מדי') + ' בשביל להישאר שם.');
+      else out.set('פעימה שנייה בנקודה ' + (down ? 'הנמוכה' : 'הגבוהה') + ', <b>' + K.dur(T.time) + '</b> אחרי הראשונה: עוד <b>' + fmt(T.dv2 * 1000, 0) + ' מ/ש</b> ' + (down ? 'נגד כיוון' : 'בכיוון') + ' התנועה. עכשיו גם הצד השני ' + (down ? 'ירד' : 'עלה') + ', והמסלול מעגלי בגובה <b>' + fmt(alt.h) + ' ק"מ</b>. המחיר הכולל: <b>' + fmt(T.dv * 1000, 0) + ' מ/ש</b>.');
     }
     api.onDraw(draw);
     api.loop(function (dt) { clock += dt; draw(); });

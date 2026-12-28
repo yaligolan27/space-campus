@@ -2010,7 +2010,7 @@ main:focus{outline:none}
 <p>נשארה שאלה אחת: למה אותה פעימה מסובבת <a class="sim-set" data-sim="t2-turn" data-state='{"p":4,"b":21,"w":"fold"}'>לוויין עם כנפיים מקופלות</a> מהר פי שניים? המסה זהה. מה שהשתנה הוא המקום שלה. <span class="term" data-term="inertia">התמד סיבובי</span> (Moment of Inertia) גדל עם המסה, ועם ריבוע המרחק שלה מהציר.</p>
 <p>הכנפיים של הלוויין שלנו שוקלות מעט, אבל הן רחוקות. עם כנפיים מקופלות ההתמד הוא 58 ק"ג·מ², ועם פרושות 120. חוק הסיבוב נראה בדיוק כמו החוק השני של ניוטון: המומנט הוא ההתמד כפול התאוצה הסיבובית.</p>
 <div class="worked" id="t2-w1"><h4>דוגמה פתורה: סיבוב של 30 מעלות בעשרים וחמש שניות</h4>
-<p>הלוויין שלנו עם כנפיים פרושות: התמד 120 ק"ג·מ². המומנט של שני הנחירים: 0.76 ניוטון-מטר. הפעימה: 4 שניות.</p>
+<p>הלוויין שלנו עם <a class="sim-set" data-sim="t2-turn" data-state='{"p":4,"b":21,"w":"open"}'>כנפיים פרושות</a>: התמד 120 ק"ג·מ². המומנט של שני הנחירים: 0.76 ניוטון-מטר. הפעימה: 4 שניות.</p>
 <ol>
 <li><b>התאוצה:</b> 0.76 חלקי 120 הם 0.00633 רדיאן לשנייה בריבוע. כפול 57.3: 0.363 מעלות לשנייה בריבוע.</li>
 <li><b>הקצב:</b> 0.363 כפול 4 שניות: 1.45 מעלות בשנייה.</li>
@@ -2019,7 +2019,7 @@ main:focus{outline:none}
 <h5>עכשיו אתם: אותו סיבוב עם כנפיים מקופלות</h5>
 <ol>
 <li><details class="ans"><summary>ההתמד יורד ל-58. מה הקצב אחרי 4 שניות?</summary><p>0.76 חלקי 58 הם 0.0131 רדיאן לשנייה בריבוע, שהם 0.75 מעלות. אחרי 4 שניות: 3 מעלות בשנייה.</p></details></li>
-<li><details class="ans"><summary>מתי מתחילים לבלום כדי לעצור אחרי 30 מעלות?</summary><p>30 חלקי 3 הם 10 שניות. עם 4 שניות של בלימה כל הסיבוב נמשך 14 שניות במקום 25, ובדיוק באותו דלק.</p></details></li>
+<li><details class="ans"><summary>מתי מתחילים לבלום כדי לעצור אחרי 30 מעלות?</summary><p>30 חלקי 3 הם 10 שניות. עם 4 שניות של בלימה כל הסיבוב נמשך <a class="sim-set" data-sim="t2-turn" data-state='{"p":4,"b":10,"w":"fold"}'>14 שניות</a> במקום 25, ובדיוק באותו דלק.</p></details></li>
 </ol></div>
 <div class="check" data-q="q-t2-c1"></div>
 
@@ -2330,6 +2330,7 @@ main:focus{outline:none}
 <li><b>התנע שצריך:</b> 2.5 כדי להתחיל ועוד 2.5 כדי לעצור. סך הכול 5.</li>
 <li><b>הדחף:</b> 5 חלקי הזרוע, 0.4 מטר, הם 12.5 ניוטון-שנייה.</li>
 <li><b>הדלק:</b> 12.5 חלקי 2,200 הם 0.0057 ק"ג: 5.7 גרם.</li>
+<li><b>לכל המשימה:</b> ארבעים סיבובים ביום במשך שבע שנים הם כ-102,000 סיבובים, ויחד 582 ק"ג דלק.</li>
 </ol>
 <h5>עכשיו אתם: מרחיקים את הנחירים</h5>
 <ol>
@@ -2408,7 +2409,7 @@ main:focus{outline:none}
 <p>ואפשר גם להגזים. עם <a class="sim-set" data-sim="t6-loop" data-state='{"p":20,"d":700}'>יותר מדי ריסון</a> הלוויין זוחל אל המטרה ומבזבז זמן צילום. באמצע יש <a class="sim-set" data-sim="t6-loop" data-state='{"p":20,"d":290}'>איזון</a>: הגעה מהירה, חריגה קטנה מעבר למטרה, ועצירה.</p>
 <p>הזמן עד שהטעות נכנסת לתחום המותר ונשארת בו נקרא <span class="term" data-term="settling">זמן התייצבות</span> (Settling Time). אצלנו התחום הוא חמש מאיות המעלה, והמצלמה מתחילה לצלם רק אחרי שהזמן הזה עבר.</p>
 <div class="worked" id="t6-w1"><h4>דוגמה פתורה: כמה חזק להגיב?</h4>
-<p>ההתמד 120 ק"ג·מ². בחרנו לדחוף 20 אלפיות ניוטון-מטר על כל מעלה של טעות, שהן 1.15 ניוטון-מטר לכל רדיאן.</p>
+<p>ההתמד 120 ק"ג·מ². בחרנו לדחוף <a class="sim-set" data-sim="t6-loop" data-state='{"p":20,"d":400}'>20 אלפיות ניוטון-מטר</a> על כל מעלה של טעות, שהן 1.15 ניוטון-מטר לכל רדיאן.</p>
 <ol>
 <li><b>הקצב הטבעי:</b> לולאה כזו מתנדנדת כמו קפיץ. זמן התנודה הוא 6.28 כפול השורש של ההתמד חלקי עוצמת התגובה.</li>
 <li><b>החישוב:</b> 120 חלקי 1.15 הם 104. השורש הוא 10.2, וכפול 6.28 יוצא 64 שניות.</li>
@@ -5819,6 +5820,7 @@ window.ApolloKitLand = [
   /* ---- shapes and words ---- */
   L.rect = function (ctx, x, y, w, h, fill, stroke) { ctx.save(); if (fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); } ctx.restore(); };
   L.round = function (ctx, x, y, w, h, r, fill, stroke, lw) {
+    r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);      /* a bar of a few pixels keeps its shape: corners wider than half of it cross each other */
     ctx.save(); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
     if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.5; ctx.stroke(); } ctx.restore();
   };
@@ -5964,7 +5966,7 @@ window.ApolloKitLand = [
       var x0 = Math.ceil(t.a * r.x + t.e - 0.02), y0 = Math.ceil(t.d * r.y + t.f - 0.02), x1 = Math.floor(t.a * (r.x + r.w) + t.e + 0.02), y1 = Math.floor(t.d * (r.y + r.h) + t.f + 0.02);
       r = { x: (x0 - t.e) / t.a, y: (y0 - t.f) / t.d, w: (x1 - x0) / t.a, h: (y1 - y0) / t.d };
     }
-    ctx.beginPath(); ctx.moveTo(r.x + q, r.y); ctx.arcTo(r.x + r.w, r.y, r.x + r.w, r.y + r.h, q); ctx.arcTo(r.x + r.w, r.y + r.h, r.x, r.y + r.h, q);
+    q = Math.max(0, Math.min(q, r.w / 2, r.h / 2)); ctx.beginPath(); ctx.moveTo(r.x + q, r.y); ctx.arcTo(r.x + r.w, r.y, r.x + r.w, r.y + r.h, q); ctx.arcTo(r.x + r.w, r.y + r.h, r.x, r.y + r.h, q);
     ctx.arcTo(r.x, r.y + r.h, r.x, r.y, q); ctx.arcTo(r.x, r.y, r.x + r.w, r.y, q); ctx.closePath(); ctx.clip(); ctx.imageSmoothingQuality = 'high'; fn(); ctx.restore();
   };
   /* The Sun, as the satellite SDO sees it (campus/assets/ground/sun-disk.webp), with its light around it; glow: how far the light reaches, in radii (0 = none). */
