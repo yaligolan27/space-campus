@@ -168,8 +168,8 @@
   Campus.sim('t2-force-angle', function (host, api) {
     var C = api.colors, F = api.fonts, cv = L.canvas(api, K.narrow() ? 0.92 : 0.6), V0 = 5, A0 = 5, st, trail, hold, big = 1, FAR = 40, size = 0, was;
     function reset() { if (!hand || !hand.held) begin(); }      /* while the hand turns the arrow the spacecraft waits where it is: only so the arrow stays in the hand */
-    function begin() { st = { x: 5, y: 0, s: V0, phi: Math.PI / 2 }; trail = [[5, 0]]; hold = 0; big = 1; if (L.STILL) for (var i = 0; i < 45; i++) go(1 / 30); }      /* with less motion: after a part of the way */
-    var ang = api.slider({ label: 'זווית הכוח', min: 60, max: 120, step: 1, value: 90, unit: '°', digits: 0, onInput: reset });
+    function begin() { st = { x: 5, y: 0, s: V0, phi: Math.PI / 2 }; trail = [[5, 0]]; hold = 0; big = 1; if (L.STILL) for (var i = 0; i < 45 && big > 0.3; i++) go(1 / 30); }      /* with less motion: after a part of the way, while the engines still push */
+    var ang = api.slider({ label: 'זווית הכוח', min: 60, max: 120, step: 1, value: 70, unit: '°', digits: 0, onInput: reset });
     api.button('התחילו מחדש', reset);
     var say = L.say(api);
     api.note('חללית של 500 ק"ג, רחוקה מכל כוכב לכת, במבט מלמעלה. המנועים דוחפים כל הזמן בכוח של 25 ניוטון, ולכן בזווית של 90° היא נעה במעגל ברדיוס של 500 מטר, המעגל המקווקו. החללית מוגדלת, והתנועה מוצגת מהר פי 100.');

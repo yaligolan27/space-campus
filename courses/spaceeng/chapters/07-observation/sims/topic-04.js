@@ -56,9 +56,9 @@
   var TOWERS = { jacinto: { pic: 'see-shadow', base: [420, 270], start: [330, 222], el: 45.5, h: 172.9, name: 'אנדרטה ליד יוסטון', by: 'אנדרטת סן חסינטו בטקסס, 14.9.2022' }, dc: { pic: 'see-tower', base: [347, 232], start: [290, 168], el: 52.4, h: 169, name: 'וושינגטון', by: 'אנדרטת וושינגטון, 1.9.2023' } };
   Campus.sim('t4-shadow', function (host, api) {
     var C = api.colors, cv = L.canvas(api, 0.6), k = 'jacinto', tip = TOWERS.jacinto.start.slice(), box = null, W = 720, H = 480;
-    var ch = api.choice({ label: 'המגדל', options: Object.keys(TOWERS).map(function (q) { return { value: q, label: TOWERS[q].name }; }), value: k, onChange: function (v) { k = v; tip = TOWERS[v].start.slice(); } });
+    var ch = api.choice({ label: 'המגדל', options: Object.keys(TOWERS).map(function (q) { return { value: q, label: TOWERS[q].name }; }), value: k, onChange: function (v) { if (v !== k) tip = TOWERS[v].start.slice(); k = v; } });
     var say = L.say(api); api.note('צילומי אוויר אמיתיים (USDA NAIP), חצי מטר לפיקסל. גובה השמש חושב מהתאריך ומהכיוון של הצל. הגובה הרשמי מופיע כשהמדידה שלכם קרובה.');
-    api.onState(function (q) { if (q.k) { k = q.k; ch.set(q.k); tip = TOWERS[k].start.slice(); } if (q.tip) tip = q.tip.slice(); });
+    api.onState(function (q) { if (q.k) { ch.set(q.k); tip = TOWERS[k].start.slice(); } if (q.tip) tip = q.tip.slice(); }); api.keeps(function () { return tip; }, function (v) { tip = v; });      /* the point that a hand drags goes along to the whole screen */
     api.grab(cv, [{ at: function () { return box ? [box.X(tip[0]), box.Y(tip[1])] : null; }, set: function (x, y) { if (box) tip = [box.PX(K.clamp(x, box.box.x + 4, box.box.x + box.box.w - 4)), box.PY(K.clamp(y, box.box.y + 4, box.box.y + box.box.h - 4))]; api.redraw(); }, r: 28 }], { hint: 'גררו לקצה הצל' });
     api.onDraw(function () {
       var ctx = cv.ctx, G = L.split(cv, 0.62, 0.6), sm = G[2], low = cv.low, A = G[0], R = G[1], q = TOWERS[k], im = S.shot(q.pic, function () { api.redraw(); }); ctx.clearRect(0, 0, cv.w, cv.h); box = E.place(sm ? A : { x: 0, y: 0, w: A.w - 6, h: cv.h }, W, H, 'fill', k === 'dc' ? 0.4 : 0.35, k === 'dc' ? 0.15 : 0.35); if (!im) { E.wait(ctx, A, C); return; } E.show(ctx, im, box);

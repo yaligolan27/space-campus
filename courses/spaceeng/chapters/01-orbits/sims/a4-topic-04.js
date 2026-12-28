@@ -15,7 +15,7 @@
   Campus.sim('t6-polar', function (host, api) {
     var C = api.colors, cv = api.canvas(0.68), t = 0, t0 = 0;
     var A = K.RE + H_POLAR, T = K.period(A), NODE = -50;
-    var inc = api.slider({ label: 'נטייה', min: 0, max: 180, step: 0.5, value: 30, unit: '°', digits: 1, onInput: function () { t0 = t; } });
+    var inc = api.slider({ label: 'נטייה', min: 0, max: 180, step: 0.1, value: 30, unit: '°', digits: 1, onInput: function () { t0 = t; } });
     var out = api.readout();
     api.note('בקנה מידה: מסלול מעגלי בגובה 800 ק"מ. הטבעת הכתומה קבועה במרחב, וכדור הארץ מסתובב מתחתיה. הקו הצהוב הוא העקבה שהלוויין השאיר ביממה האחרונה. שנייה בסימולציה היא 40 דקות.');
     api.onState(function (s) { if (s.inc != null) inc.set(s.inc); });
