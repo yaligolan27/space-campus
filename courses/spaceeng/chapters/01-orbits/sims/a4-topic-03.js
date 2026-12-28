@@ -20,15 +20,17 @@
     var out = api.readout();
     api.note('בקנה מידה. זמן המחזור קבוע: 11 שעות ו-58 דקות. המרווח בין נקודה לנקודה הוא חצי שעה. המשולש הצהוב הוא השטח שהקו מכדור הארץ ללוויין כיסה בשעה האחרונה.');
     api.onState(function (s) { if (s.e != null) ecc.set(s.e); });
-    function dk() { return Math.min((cv.h - 34) / (2 * A_MOL), (cv.w - 108) / (2 * A_MOL)); }
-    var hand = api.grab(cv, [{ r: 20, at: function () { return [cv.w / 2 - A_MOL * ecc.value * dk(), cv.h / 2]; },
+    /* the names of the two halves stand over the ring, so it begins 27 px from the top and ends 13 px over the foot */
+    function dk() { return Math.min((cv.h - 40) / (2 * A_MOL), (cv.w - 108) / (2 * A_MOL)); }
+    function mid() { return cv.h / 2 + 7; }
+    var hand = api.grab(cv, [{ r: 20, at: function () { return [cv.w / 2 - A_MOL * ecc.value * dk(), mid()]; },
       set: function (x) { ecc.set(K.clamp(Math.round((cv.w / 2 - x) / (A_MOL * dk()) * 1000) / 1000, 0, 0.75)); } }], { hint: 'גררו את כדור הארץ הצידה' });
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, e = ecc.value, a = A_MOL, k = Math.min((h - 34) / (2 * a), (w - 108) / (2 * a)), cx = w / 2, cy = h / 2, j, p, E;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, e = ecc.value, a = A_MOL, k = dk(), cx = w / 2, cy = mid(), j, p, E;
       var fx = cx - a * e * k;                                                       // Earth's centre (the focus); perigee to the left, apogee to the right
       function S(q) { return [fx - q[0] * k, cy - q[1] * k]; }
       ctx.clearRect(0, 0, w, h);
-      K.line(ctx, cx, cy - a * k - 8, cx, cy + a * k + 8, C.muted, 1, [4, 5]);
+      K.line(ctx, cx, 6, cx, cy + a * k + 8, C.muted, 1, [4, 5]);
       ctx.save(); ctx.lineWidth = 2;
       [[C.a, -Math.PI / 2, Math.PI / 2], [C.b, Math.PI / 2, 3 * Math.PI / 2]].forEach(function (g) {
         ctx.strokeStyle = g[0] + 'aa'; ctx.beginPath();
@@ -50,8 +52,8 @@
       }
       E = K.kepler(TAU * tm / T_MOL, e); p = S(ellipsePoint(a, e, E));
       K.sat(ctx, p[0], p[1], C);
-      K.text(ctx, 'החצי הקרוב', cx - 10, 13, C.a, K.SMALL, 'right', true);
-      K.text(ctx, 'החצי הרחוק', cx + 10, 13, C.b, K.SMALL, 'left', true);
+      K.text(ctx, 'החצי הקרוב', cx - 10, 12, C.a, K.SMALL, 'right', true);
+      K.text(ctx, 'החצי הרחוק', cx + 10, 12, C.b, K.SMALL, 'left', true);
       var rp = a * (1 - e), ra = a * (1 + e), frac = 0.5 + e / Math.PI;
       if (e > 0.05) {
         K.text(ctx, 'אפוגיאה', fx + ra * k + 8, cy - 10, C.b, K.SMALL, 'left', true);

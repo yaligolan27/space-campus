@@ -3515,6 +3515,9 @@ window.Campus = (function () {
             /* above the text of a phone the picture takes the whole width of its place, and not a narrow part in the middle of it */
             full = (narrow || rec.wide) && lies() ? SMALL[rec.wide ? 1 : 0] - 1 : 0; info.low = !!full;
             if (full) { z = sw > WIDE && !narrow ? Math.max(0.8, STRIP / h, WIDE / sw) : rec.wide ? WIDE / sw : Math.min(z, full / sw); w = Math.min(sw, Math.floor(full / z)); }
+            /* on the whole screen of a phone that lies on its side the controls stand beside the drawing, and leave it less width than its wide form is made for:
+               it sees that width, and is shown that much smaller. In a tall place, which is as narrow, it has its own form and its own size */
+            else if (rec.wide && !isTall() && w < WIDE) { z = Math.min(ZOOM, WIDE / w); full = SMALL[1] - 1; }
             big = w > BIG && document.documentElement.classList.contains('full'); if (big) z = Math.max(1 / POSTER, BIG / w);
           }
           else if (vh < 560 && h > vh - 110) { h = Math.max(200, vh - 110); w = Math.min(sw, Math.round(h / a)); }
@@ -4845,8 +4848,9 @@ window.Campus = (function () {
        figure comes back or its room changes (again), or the buttons come back into the line (_back, from deck): all that is pressed if there is room for it, else the group that was changed
        last. A button that the text asks for (_ask, from deck) comes first, until something is changed; and what it asks for (_want) comes again whenever the words ask for it (_led, from show). It does not roll at any
        other time: a hand that looks for another button would lose its place. A side where more of
-       them are hidden fades (EMBED_CSS reads --cl and --cr) */
+       them are hidden fades (EMBED_CSS reads --cl and --cr). So does the head of the controls on the whole screen, once they are rolled (--cu) */
     function lines(f, how, again) {
+      var k = f.querySelector('.sim-controls'); if (k) k.style.setProperty('--cu', Math.min(1, k.scrollTop / 16));
       function span(L) { L = L.map(function (x) { return x.getBoundingClientRect(); }); return { left: Math.min.apply(0, L.map(function (q) { return q.left; })), right: Math.max.apply(0, L.map(function (q) { return q.right; })) }; }
       $$('.dk-line>.dk-row,.dk-names', f).forEach(function (r) {
         var more = r.scrollWidth - r.clientWidth, on = how ? $$('.ctl-choice>[aria-pressed="true"],.dk-name[aria-pressed="true"]', r) : [], b = null, y = Math.abs(r.scrollLeft), z, cr = Math.min(1, y / 24), cl = Math.max(0, Math.min(1, (more - y) / 24));
@@ -10101,15 +10105,17 @@ window.ApolloCh4Land = [
     var out = api.readout();
     api.note('בקנה מידה. זמן המחזור קבוע: 11 שעות ו-58 דקות. המרווח בין נקודה לנקודה הוא חצי שעה. המשולש הצהוב הוא השטח שהקו מכדור הארץ ללוויין כיסה בשעה האחרונה.');
     api.onState(function (s) { if (s.e != null) ecc.set(s.e); });
-    function dk() { return Math.min((cv.h - 34) / (2 * A_MOL), (cv.w - 108) / (2 * A_MOL)); }
-    var hand = api.grab(cv, [{ r: 20, at: function () { return [cv.w / 2 - A_MOL * ecc.value * dk(), cv.h / 2]; },
+    /* the names of the two halves stand over the ring, so it begins 27 px from the top and ends 13 px over the foot */
+    function dk() { return Math.min((cv.h - 40) / (2 * A_MOL), (cv.w - 108) / (2 * A_MOL)); }
+    function mid() { return cv.h / 2 + 7; }
+    var hand = api.grab(cv, [{ r: 20, at: function () { return [cv.w / 2 - A_MOL * ecc.value * dk(), mid()]; },
       set: function (x) { ecc.set(K.clamp(Math.round((cv.w / 2 - x) / (A_MOL * dk()) * 1000) / 1000, 0, 0.75)); } }], { hint: 'גררו את כדור הארץ הצידה' });
     function draw() {
-      var ctx = cv.ctx, w = cv.w, h = cv.h, e = ecc.value, a = A_MOL, k = Math.min((h - 34) / (2 * a), (w - 108) / (2 * a)), cx = w / 2, cy = h / 2, j, p, E;
+      var ctx = cv.ctx, w = cv.w, h = cv.h, e = ecc.value, a = A_MOL, k = dk(), cx = w / 2, cy = mid(), j, p, E;
       var fx = cx - a * e * k;                                                       // Earth's centre (the focus); perigee to the left, apogee to the right
       function S(q) { return [fx - q[0] * k, cy - q[1] * k]; }
       ctx.clearRect(0, 0, w, h);
-      K.line(ctx, cx, cy - a * k - 8, cx, cy + a * k + 8, C.muted, 1, [4, 5]);
+      K.line(ctx, cx, 6, cx, cy + a * k + 8, C.muted, 1, [4, 5]);
       ctx.save(); ctx.lineWidth = 2;
       [[C.a, -Math.PI / 2, Math.PI / 2], [C.b, Math.PI / 2, 3 * Math.PI / 2]].forEach(function (g) {
         ctx.strokeStyle = g[0] + 'aa'; ctx.beginPath();
@@ -10131,8 +10137,8 @@ window.ApolloCh4Land = [
       }
       E = K.kepler(TAU * tm / T_MOL, e); p = S(ellipsePoint(a, e, E));
       K.sat(ctx, p[0], p[1], C);
-      K.text(ctx, 'החצי הקרוב', cx - 10, 13, C.a, K.SMALL, 'right', true);
-      K.text(ctx, 'החצי הרחוק', cx + 10, 13, C.b, K.SMALL, 'left', true);
+      K.text(ctx, 'החצי הקרוב', cx - 10, 12, C.a, K.SMALL, 'right', true);
+      K.text(ctx, 'החצי הרחוק', cx + 10, 12, C.b, K.SMALL, 'left', true);
       var rp = a * (1 - e), ra = a * (1 + e), frac = 0.5 + e / Math.PI;
       if (e > 0.05) {
         K.text(ctx, 'אפוגיאה', fx + ra * k + 8, cy - 10, C.b, K.SMALL, 'left', true);

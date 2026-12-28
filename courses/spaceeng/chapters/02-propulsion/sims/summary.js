@@ -56,7 +56,7 @@
       row = B; ctx.clearRect(0, 0, w, h);
       var lab = 32, q = { x: B.x, y: B.y, w: B.w, h: B.h - lab }, p = Math.min(q.h / 2 / 0.62, B.w / 8 / 0.6);      /* pixels to a metre: one scale for the four, with room for the largest tank the sliders allow */
       still([w, h, ei, Math.round(r.vol * 10), Math.round(all[0].vol)].join(), ctx, function (g) {
-        var cam = S.orbitCam({ x: A.x, y: A.y, w: A.w, h: A.h, yaw: 212, pitch: 18, dist: 11, fov: A.w > A.h * 1.5 ? 13.2 : 13.2 * A.h * 1.5 / A.w, at: [-0.28, 0, 0.02] });
+        var cam = S.orbitCam({ x: A.x, y: A.y, w: A.w, h: A.h, yaw: 212, pitch: 18, dist: 11, fov: A.w > A.h * 1.6 ? 13.2 : 13.2 * A.h * 1.6 / A.w, at: [-0.28, -0.26, 0.02] });
         S.draw(g, { cam: cam, items: sat(ei, r.vol), sun: [-0.45, 0.5, -0.72], shine: 0.45, amb: 0.3, shadow: 0 });
         var c2 = S.camera({ x: q.x, y: q.y, w: q.w, h: q.h, eye: [0, -24, 5], at: [0, 0, 0], up: [0, 0, 1], fov: 2 * Math.atan(q.h / 2 / p / Math.hypot(24, 5)) * 180 / Math.PI, fit: q.w / q.h }), it = [];
         all.forEach(function (o, k) { it = it.concat(tanks(k, o.vol, [(1.5 - k) * B.w / 4 / p, 0, 0])); });

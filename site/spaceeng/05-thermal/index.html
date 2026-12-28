@@ -2710,6 +2710,9 @@ window.Campus = (function () {
             /* above the text of a phone the picture takes the whole width of its place, and not a narrow part in the middle of it */
             full = (narrow || rec.wide) && lies() ? SMALL[rec.wide ? 1 : 0] - 1 : 0; info.low = !!full;
             if (full) { z = sw > WIDE && !narrow ? Math.max(0.8, STRIP / h, WIDE / sw) : rec.wide ? WIDE / sw : Math.min(z, full / sw); w = Math.min(sw, Math.floor(full / z)); }
+            /* on the whole screen of a phone that lies on its side the controls stand beside the drawing, and leave it less width than its wide form is made for:
+               it sees that width, and is shown that much smaller. In a tall place, which is as narrow, it has its own form and its own size */
+            else if (rec.wide && !isTall() && w < WIDE) { z = Math.min(ZOOM, WIDE / w); full = SMALL[1] - 1; }
             big = w > BIG && document.documentElement.classList.contains('full'); if (big) z = Math.max(1 / POSTER, BIG / w);
           }
           else if (vh < 560 && h > vh - 110) { h = Math.max(200, vh - 110); w = Math.min(sw, Math.round(h / a)); }
@@ -4040,8 +4043,9 @@ window.Campus = (function () {
        figure comes back or its room changes (again), or the buttons come back into the line (_back, from deck): all that is pressed if there is room for it, else the group that was changed
        last. A button that the text asks for (_ask, from deck) comes first, until something is changed; and what it asks for (_want) comes again whenever the words ask for it (_led, from show). It does not roll at any
        other time: a hand that looks for another button would lose its place. A side where more of
-       them are hidden fades (EMBED_CSS reads --cl and --cr) */
+       them are hidden fades (EMBED_CSS reads --cl and --cr). So does the head of the controls on the whole screen, once they are rolled (--cu) */
     function lines(f, how, again) {
+      var k = f.querySelector('.sim-controls'); if (k) k.style.setProperty('--cu', Math.min(1, k.scrollTop / 16));
       function span(L) { L = L.map(function (x) { return x.getBoundingClientRect(); }); return { left: Math.min.apply(0, L.map(function (q) { return q.left; })), right: Math.max.apply(0, L.map(function (q) { return q.right; })) }; }
       $$('.dk-line>.dk-row,.dk-names', f).forEach(function (r) {
         var more = r.scrollWidth - r.clientWidth, on = how ? $$('.ctl-choice>[aria-pressed="true"],.dk-name[aria-pressed="true"]', r) : [], b = null, y = Math.abs(r.scrollLeft), z, cr = Math.min(1, y / 24), cl = Math.max(0, Math.min(1, (more - y) / 24));

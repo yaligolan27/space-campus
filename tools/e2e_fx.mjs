@@ -282,8 +282,9 @@ const moving = (p, sel) => p.evaluate((q) => document.getAnimations().filter((a)
 if (want(8)) {
   const v = await open('#/'), p = v.page;
   check('a screen that opens with the page itself does not animate', !(await moving(p, '#main > *')).length);
+  await p.evaluate(() => { window.e2eSet = []; document.addEventListener('animationstart', (e) => { if (e.target.matches('#main > *')) window.e2eSet.push(e.animationName); }); });      /* a list: on a busy computer the motion can be over before one asks */
   await p.click('#bar a.nav-i[href="#/practice"]'); await p.waitForSelector('#main.plc');      /* the click returns before the new screen is drawn */
-  check('a screen the learner moved to rises into place', (await moving(p, '#main > *')).includes('fx-rise'));
+  check('a screen the learner moved to rises into place', await p.waitForFunction(() => window.e2eSet.includes('fx-rise'), null, { timeout: 3000 }).then(() => true, () => false));
   await tick(p, 700);
   check('the entrance ends and leaves nothing behind', !(await moving(p, '#main > *')).length && await p.locator('.fx-enter').count() === 0);
   await p.focus('#bar a.nav-i[href="#/"]'); await p.keyboard.press('Enter'); await p.waitForSelector('.home .crs'); await tick(p, 30);
