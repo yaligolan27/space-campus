@@ -111,15 +111,15 @@
    "id": "b2",
    "t": 50.033,
    "d": 7.747,
-   "cap": "אחד עובד על סוללה, ונדם עוד באותה שנה. השני עובד על שישה תאים סולריים קטנים.",
-   "say": "One runs on a battery, and falls silent the same year. The other runs on six small solar cells.",
+   "cap": "אחד עובד על סוללה, ונדם עוד באותה שנה. השני עובד על שש קבוצות קטנות של תאים סולריים.",
+   "say": "One runs on a battery, and falls silent the same year. The other runs on six small groups of solar cells.",
    "voice": [
     0.029,
-    6.364
+    6.947
    ],
    "cues": [
     0.839,
-    4.717
+    4.731
    ]
   },
   {

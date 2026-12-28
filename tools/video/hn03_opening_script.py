@@ -4,7 +4,7 @@ curious and shows the road; the topics teach.
 
 Facts, all from the chapter text (content/opening.html; sources in plan/01-sources.md): Sputnik 1, 4 October 1957, 83.6 kg of
 which 51 kg were batteries, silent after three weeks, in orbit three months in all; Vanguard 1, March 1958, 1.5 kg, six small
-solar cells, the battery transmitter fell silent the same year, the solar one worked until May 1964. Our satellite: 700 km,
+groups of solar cells (48 in all), the battery transmitter fell silent the same year, the solar one worked until May 1964. Our satellite: 700 km,
 7 years, 240 W, 98.6 minutes an orbit (14.6 orbits a day), up to 35 minutes of shadow, about 37,000 shadows.
 """
 from script_base import row, pause, think, finish
@@ -28,8 +28,8 @@ row(R, "a4", "Only |three weeks. The batteries were empty, and nothing could fil
 row(R, "b1", "Five months after Sputnik came |Vanguard One. It is the size of a |grapefruit, and it carries two transmitters.",
     "חמישה חודשים אחריו מגיע |Vanguard 1, בגודל |אשכולית. יש בו שני משדרים.",
     say="חמישה חודשים אחריו מגיע |ואנגארד אחת, בגודל |אשכולית. יש בו שני משדרים.", hold=0.9)
-row(R, "b2", "One runs on a |battery, and falls silent the same year. The other runs on |six small solar cells.",
-    "אחד עובד על |סוללה, ונדם עוד באותה שנה. השני עובד על |שישה תאים סולריים קטנים.", hold=1.0)
+row(R, "b2", "One runs on a |battery, and falls silent the same year. The other runs on |six small groups of solar cells.",
+    "אחד עובד על |סוללה, ונדם עוד באותה שנה. השני עובד על |שש קבוצות קטנות של תאים סולריים.", hold=1.0)
 row(R, "b3", "That one kept transmitting for more than |six years.",
     "הוא המשיך לשדר יותר |משש שנים.", hold=1.6)
 row(R, "b4", "A battery |runs out. The Sun |keeps giving.", "סוללה |נגמרת. השמש |ממשיכה לתת.", hold=2.2)

@@ -29,7 +29,7 @@ function o3_sputTop(t) {
   ask3(t, cue('a3', 0) - 1.5, 'כמה זמן הוא המשיך לצפצף?', { end: S('a4') - 0.1 });
 }
 
-/* ------------------------------------------------------------------ B · Vanguard: a battery, and six small cells */
+/* ------------------------------------------------------------------ B · Vanguard: a battery, and six small groups of cells */
 function o3_fruit(x, y, r) { ball3(x, y, r, '#ffe9a8', '#f2b13c', '#a85a12'); ctx.save(); ctx.fillStyle = 'rgba(255,240,190,.35)'; const q = prng(12); for (let i = 0; i < 70; i++) { const a = q() * TAU3, d = Math.sqrt(q()) * r * 0.92; ctx.beginPath(); ctx.arc(x + d * Math.cos(a), y + d * Math.sin(a), 1.6, 0, 7); ctx.fill(); } ctx.restore(); dot(x + r * 0.12, y - r * 0.86, r * 0.07, '#5a7a2a'); }
 function o3_vang(t) {
   skyBack(t, { key: 4 }); const k = 5.4, y = 316; grp(0.9, () => sput3(300, y, 29 * k, { flip: 1 }));                 // 5.4 px to a centimetre
@@ -44,7 +44,7 @@ function o3_two(t) {
   const c0 = cue('b2', 0), c1 = cue('b2', 1), die = c0 + 1.9, xa = 940, xb = 340, lv = 1 - io(t, c0 + 0.2, die - c0 - 0.2), on = 1 - lin(t, die, 0.2);
   rise(t, S('b2'), () => say('שני המשדרים של Vanguard 1', 640, 62, 42, C.ink2));
   tile3(t, S('b2') + 0.1, xa - 270, 112, 540, 446, on > 0 ? C.c : C.d, () => { o3_tx(xa - 120, 316, t, on, C.c); batt3(xa + 70, 196, 104, 184, lv); lab3('סוללה', xa, 446, C.text, 'center', 48); rise(t, die, () => lab3('נדם באותה שנה', xa, 512, C.d, 'center', 44)); });
-  tile3(t, c1 - 0.45, xb - 270, 112, 540, 446, C.star, () => { o3_tx(xb - 120, 316, t, 1, C.c); for (let i = 0; i < 6; i++) { const p = u01(t, c1 - 0.1 + i * 0.14, 0.35); if (p > 0) grp(p, () => cell3(xb + 44 + (i % 2) * 78, 176 + Math.floor(i / 2) * 76, 68, 68, { n: 6, sheen: 0.9 })); } lab3('שישה תאים סולריים', xb, 446, C.star, 'center', 44); rise(t, c1 + 1.4, () => lab3('ממשיך לשדר', xb, 512, C.c, 'center', 44)); });
+  tile3(t, c1 - 0.45, xb - 270, 112, 540, 446, C.star, () => { o3_tx(xb - 120, 316, t, 1, C.c); for (let i = 0; i < 6; i++) { const p = u01(t, c1 - 0.1 + i * 0.14, 0.35); if (p > 0) grp(p, () => cell3(xb + 44 + (i % 2) * 78, 176 + Math.floor(i / 2) * 76, 68, 68, { n: 6, sheen: 0.9 })); } lab3('תאים סולריים', xb, 446, C.star, 'center', 48); rise(t, c1 + 1.4, () => lab3('ממשיך לשדר', xb, 512, C.c, 'center', 44)); });
 }
 function o3_years(t) { o3_globe(t, 0); shade(0.78, 'all'); }
 function o3_yearsTop(t) {                 // years run to the right, like every graph of the course
