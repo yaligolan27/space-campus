@@ -39,11 +39,15 @@
 | נושא 1 | מוליכות החום של פלדת אל-חלד: 16 | כ-14.7 ב-5° (לפי הנוסחה שבדף) | [NIST, חומרים בקור](https://trc.nist.gov/cryogenics/materials/304Stainless/304Stainless_rev.htm) | קרוב. הפרש של 9% |
 | נושא 1 | מוליכות החום של רגל מסיבי זכוכית: 0.8 | 0.82 לאורך הסיבים | [NIST, חומרים בקור](https://trc.nist.gov/cryogenics/materials/G-10%20CR%20Fiberglass%20Epoxy/G10CRFiberglassEpoxy_rev.htm) | תוקן. היה: 0.3, קרוב לערך שבניצב לסיבים |
 | נושא 1 | כל מקרן של תחנת החלל: 23 מטר | 76.4 רגל, שהם 23.3 מטר | [NASA](https://www.nasa.gov/wp-content/uploads/2021/02/473486main_iss_atcs_overview.pdf) | תואם |
+| נושא 1 | בצהריים על הירח הקרקע מגיעה לכ-120 מעלות | 121° ליד קו המשווה, מינוס 133° בלילה | [NASA, מזג האוויר על הירח](https://science.nasa.gov/moon/weather-on-the-moon/) | תוקן. היה: 110 |
+| נושא 1 | בסרטון: בלילה האחרון של יולי 2010 נעצרה משאבת קירור בתחנת החלל | 31.7.2010 | [NASA](https://ntrs.nasa.gov/api/citations/20150004079/downloads/20150004079.pdf) | תואם |
 | נושא 2 | אור השמש ליד כדור הארץ: 1,361 ואט למטר רבוע | 1,361.0 | [NASA, Earth Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html) | תואם |
 | נושא 2 | כדור הארץ מחזיר כשלוש עשיריות מאור השמש | 0.294 | [NASA, Earth Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html) | תואם |
 | נושא 2 | כדור הארץ פולט בממוצע כ-240 ואט למטר רבוע | קולט כ-240 ואט למטר רבוע, ובאיזון פולט אותו דבר | [NASA Earth Observatory](https://earthobservatory.nasa.gov/features/EnergyBalance/page4.php) | תואם |
+| נושא 2 | בסרטון: בספטמבר 1964 צילם Nimbus 1 סופת הוריקן בלילה | ההוריקן Gladys, ‏18.9.1964 | [NASA](https://earthobservatory.nasa.gov/images/84542/the-legacy-of-nimbus) | תואם |
 | נושא 3 | פני השמש: כ-5,500 מעלות | 5,772 קלווין, שהם 5,499 מעלות | [NASA, Sun Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html) | תואם |
 | נושא 3 | הקשר בין טמפרטורה לצבע הוסבר מאז 1900, ופתח את הדלת לפיזיקה הקוונטית | מקס פלאנק, 1900 | [פרס נובל](https://www.nobelprize.org/prizes/physics/1918/planck/facts/) | תואם |
+| נושא 3 | בסרטון: Parker צילמה מתוך האטמוספרה של השמש ב-25.12.2024 | 25.12.2024 | [NASA](https://svs.gsfc.nasa.gov/14865) | תואם |
 | נושא 4 | אריחי מראה: קולטים 8% מאור השמש, פולטים 80% מהחום | 5% עד 8%, 80% | SMAD, עמוד 695 | תואם |
 | נושא 4 | צבע לבן: קולט 20%, פולט 90% | 17% עד 20%, 92% | SMAD, עמוד 695 | קרוב. הפרש של שתי נקודות האחוז |
 | נושא 4 | צבע שחור: קולט 95%, פולט 87% | 92% עד 98%, 89% | SMAD, עמוד 695 | קרוב. הפרש של שתי נקודות האחוז |
@@ -54,11 +58,13 @@
 | נושא 4 | החלליות של אפולו הסתובבו לאט בדרך לירח, כמו צלי על גריל | סיבוב איטי שמפזר את החום והקור | [NASA](https://www.nasa.gov/history/50-years-ago-apollo-8-you-are-go-for-tli/) | תואם |
 | נושא 4 | דוד שמש מצופה בחומר שבולע אור ופולט מעט חום | בליעה גבוהה של אור השמש, פליטה נמוכה של חום | [NREL](https://www.osti.gov/biblio/15000706) | תואם |
 | נושא 4 | מגן השמש של MESSENGER היה בד לבן | מגן מבד קרמי שמחזיר את האור | [JHUAPL, אתר המשימה](https://messenger.jhuapl.edu/About/Spacecraft-and-Instruments.html) | תואם |
+| נושא 4 | בסרטון: כנף הגלגל של אפולו 17 תוקנה בארבע מפות, סרט הדבקה אפור ושני מהדקים | ארבע מפות, סרט אפור, שני מהדקים | [מוזיאון סמית׳סוניאן](https://airandspace.si.edu/stories/editorial/duct-tape-auto-repair-moon) | תואם |
 | נושא 5 | אפולו 13: תרמוסטט של 28 וולט חובר ל-65 וולט | 28 וולט, 65 וולט | [NASA NSSDCA](https://nssdc.gsfc.nasa.gov/planetary/lunar/ap13acc.html) | תואם |
 | נושא 5 | במעבורת החלל המקרנים היו בצד הפנימי של דלתות תא המטען | המקרנים צמודים לצד הפנימי של הדלתות | [מדריך הטיסה של המעבורת](https://ibiblio.org/apollo/Shuttle/JSC-12770,%20Vol.10C%20-%20Shuttle%20Flight%20Operations%20Manual,%20Payload%20Bay%20Doors,Radiators%20(1979-01-22).pdf) | תואם |
 | נושא 5 | מכל ההידרזין והצינורות: 15° עד 40° | 15° עד 40° בעבודה, 5° עד 50° כדי לא להינזק | SMAD, עמוד 686 | תוקן. היה: 5° עד 40° |
 | נושא 5 | מצלמות הכוכבים: מינוס 30° עד 30°, ועדיף קר | מינוס 30° עד 60° | [Jena-Optronik, דף נתונים](https://jena-optronik.de/tl_files/pdf/Data%20Sheet%20ASTRO%20APS.pdf) | תוקן. היה: עד 0°. יצרן אחר מציין ירידה בביצועים מעל 30° |
 | נושא 5 | המחממים מתוכננים לעבוד לכל היותר 70% מהזמן | 70% | [NASA, תקן GSFC-STD-7000](https://standards.nasa.gov/system/files/tmp/GSFC-STD-7000B_Approved_Admn%20Ext.pdf) | תואם |
+| נושא 5 | בסרטון: בטיסה הראשונה של מעבורת החלל, באפריל 1981, פתחו את דלתות תא המטען בשביל המקרנים | 12.4.1981, הדלתות נפתחו כדי שהמקרנים יפעלו | [NASA](https://www.nasa.gov/history/40-years-ago-columbia-takes-flight/) | תואם |
 | נושא 6 | מגן השמש של ג'יימס ווב: חמש יריעות | חמש | [NASA](https://science.nasa.gov/mission/webb/webbs-sunshield) | תואם |
 | נושא 6 | אלומיניום נמס ב-660° | 933.45 קלווין, שהם 660.3° | [NIST](https://webbook.nist.gov/cgi/cbook.cgi?ID=C7429905&Mask=4) | תואם |
 | נושא 6 | תחנת החלל מפנה עד 70 אלף ואט, באמוניה | 70 קילוואט, אמוניה | [NASA](https://www.nasa.gov/wp-content/uploads/2021/02/473486main_iss_atcs_overview.pdf) | תואם |
@@ -68,5 +74,6 @@
 | נושא 6 | אמוניה קופאת רק במינוס 77° | מינוס 107 מעלות פרנהייט, שהן מינוס 77° | [NASA](https://www.nasa.gov/wp-content/uploads/2021/02/473486main_iss_atcs_overview.pdf) | תואם |
 | נושא 6 | המכסים של מקרני רכב הירח היו אמורים להיסגר לבד, וזה קרה פעם אחת | המכסים נסגרו לבד פעם אחת. האבק הזיק לקירור | [R. A. Creel, NASA](https://www3.nd.edu/~cneal/Lunar-L/Creel_dap-2017_paper_coping_with_dust.pdf) | תוקן. היה: הקפיצים סגרו את המכסים |
 | נושא 6 | תריסים שוקלים כ-4.5 ק"ג למטר רבוע | 2.9 עד 8.6 ק"ג למטר רבוע, רובם 4 עד 5.6 | [ESA/ECSS, מדריך תרמי](https://ecss.nl/wp-content/uploads/handbooks/ecss-e-hb/ECSS-E-HB-31-01_Part12A.pdf) | קרוב. הערך שלנו בתוך הטווח |
+| נושא 6 | בסרטון: בקיץ 2017 נבדק טלסקופ ווב בחדר ריק מאוויר, בקור של מינוס 233 מעלות | כ-40 קלווין, מינוס 233°, בזמן ההוריקן Harvey | [NASA](https://www.nasa.gov/universe/nasas-james-webb-space-telescope-completes-final-cryogenic-testing/) | תואם |
 | סיכום | סוללת הליתיום-יון: 10° עד 30° | 10° עד 30° | SMAD, עמוד 686 | תואם |
 | סיכום | תריס פתוח פולט הרבה יותר חום מתריס סגור | פי שישה. בהדגמה שלנו: פי 5.3 | SMAD, עמוד 698 | קרוב |

@@ -5,6 +5,7 @@
 // narration is not available); add_sound.sh puts the narration on it here.
 // CHUNK=2/5 draws only the third fifth of the video, as a light master <work>/<out>-<lang>-chunk2.mp4; JOIN=1 makes the final encode of the
 // chunks found in <work> without drawing anything. The GitHub workflow draws the chunks of one video on separate machines this way.
+// With PART as well, the chunks are of these seconds only, and JOIN writes <out>-<lang>-part.mp4: the new pictures of a finished film (film/repair.py).
 // Needs <work>/narration.wav from build_timeline.py (same language and video).
 // Writes <work>/<out>-<lang>.mp4 and <work>/<out>-<lang>-poster.jpg (the poster frame of videos.json, no caption).
 // Encoding: H.264 High@4.1, yuv420p, faststart, AAC 128k: plays in every browser and phone.
@@ -45,11 +46,11 @@ const write = (ff, buf) => new Promise((res) => { if (!ff.stdin.write(buf)) ff.s
   if (process.env.JOIN) {
     const re = new RegExp(`^${VID.out}-${LANG}-chunk(\\d+)\\.mp4$`), list = fs.readdirSync(WORK).filter((f) => re.test(f)).sort((a, b) => a.match(re)[1] - b.match(re)[1]);
     if (list.length !== +process.env.JOIN) throw new Error(`expected ${process.env.JOIN} chunks, found ${list.length}`);
-    const out = path.join(WORK, `${VID.out}-${LANG}${MUTE ? '-mute' : ''}.mp4`); finalEncode(list.map((f) => path.join(WORK, f)), tl.fps, out, !MUTE); console.log(`joined ${list.length} chunks -> ${out}`); return;
+    const out = path.join(WORK, `${VID.out}-${LANG}${PART ? '-part' : MUTE ? '-mute' : ''}.mp4`); finalEncode(list.map((f) => path.join(WORK, f)), tl.fps, out, !PART && !MUTE); console.log(`joined ${list.length} chunks -> ${out}`); return;
   }
   // one browser per worker: pages of one browser share a single WebGL process
   const browsers = await Promise.all(Array.from({ length: NW }, () => chromium.launch(LAUNCH)));
-  const first = await openPage(browsers[0]), jpg = await first.page.evaluate(() => !!window.G3), N = first.info.frames, fps = tl.fps, [A, B] = PART ? PART.map((s) => Math.round(s * fps)) : CHUNK ? [CHUNK[0], CHUNK[0] + 1].map((i) => Math.round(N * i / CHUNK[1])) : [0, N];
+  const first = await openPage(browsers[0]), jpg = await first.page.evaluate(() => !!window.G3), N = first.info.frames, fps = tl.fps, [P, Q] = PART ? PART.map((s) => Math.round(s * fps)) : [0, N], [A, B] = CHUNK ? [CHUNK[0], CHUNK[0] + 1].map((i) => P + Math.round((Q - P) * i / CHUNK[1])) : [P, Q];
   console.log(`${LANG}: frames ${N} at ${first.info.w}x${first.info.h}, ${NW} workers`);
   const per = Math.ceil((B - A) / NW), t0 = Date.now(), segs = [];
   let done = 0;

@@ -1,7 +1,10 @@
 {
   "lang": "en",
-  "note": "Chapter 6 topic 5 once more, with the right distance (1,900 km): its first part did not end within its 40 minutes",
+  "note": "Chapter 5: the finished film of topic 6 says \"many others\" instead of \"most satellites\"; only the seconds around the new sentence",
   "videos": [
-    "hn06_t5"
-  ]
+    "hn05_t6"
+  ],
+  "parts": {
+    "hn05_t6": [0, 40]
+  }
 }

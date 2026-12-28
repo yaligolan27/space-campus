@@ -56,6 +56,7 @@
 | נושא 1 | הכבידה על פני מאדים: 3.73 מטר לשנייה בריבוע | 3.73 | [NASA, Mars Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html) | תואם |
 | נושא 1 | צדק: מסה פי 318 מכדור הארץ, רדיוס פי 11 | 317.8 ו-11.2 | [NASA, Jupiter Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html) | תואם |
 | נושא 1 | לווייני O3b בגובה של כ-8,000 ק"מ | 8,000 ק"מ | [SES](https://www.ses.com/press-release/sess-o3b-mpower-system-starts-providing-high-performance-connectivity-services) | תואם |
+| נושא 1 | השלב הראשון של Falcon 9 פולט יותר מ-2.5 טון גז בשנייה, בכ-2.8 ק"מ בשנייה | דחף של 1.71 מיליון ליברות. חישוב לפי הדחף והלחץ: כ-2.7 טון, 2.75 ק"מ בשנייה | [FAA, נתוני המנוע](https://www.faa.gov/media/91716) | תואם |
 | נושא 2 | פרמטר הכבידה של כדור הארץ: 398,600 ק"מ³/ש² | 0.39860 מיליון ק"מ³/ש² | [NASA, Earth Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html) | תואם |
 | נושא 2 | בגובה 35,786 ק"מ לוויין נע ב-3.07 ק"מ בשנייה | 35,786 ק"מ, 3.075 ק"מ בשנייה | Curtis, עמוד 54 | תואם |
 | נושא 2 | ניוטון פרסם את ה-Principia ב-1687 | 1687 | [Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/newton-principia/) | תואם |
@@ -65,7 +66,17 @@
 | נושא 2 | מתחנת החלל רואים כ-16 זריחות ביממה | 16 הקפות, 16 זריחות ו-16 שקיעות ביממה | [NASA](https://www.nasa.gov/international-space-station/space-station-facts-and-figures/) | תואם |
 | נושא 2 | הקפה של הירח Europa סביב צדק: 3.55 ימים | 3.551 ימים | [NASA, Jovian Satellite Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html) | תואם |
 | נושא 2 | הירח Phobos מקיף את מאדים שלוש פעמים ביממה | שלוש פעמים ביום | [NASA](https://science.nasa.gov/mars/moons/phobos/) | תואם |
+| נושא 2 | הקפה של הירח נמשכת 27.3 ימים | 27.3217 ימים | [NASA, Moon Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html) | תואם |
+| נושא 2 | יממה על מאדים: סיבוב של כ-24.6 שעות | 24.6229 שעות | [NASA, Mars Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html) | תואם |
+| נושא 2 | המרחק של מאדים מהשמש: בין כ-206.7 לכ-249.3 מיליון ק"מ | 206.650 ו-249.261 | [NASA, Mars Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html) | תוקן. היה: 206.6 ו-249.2, עיגול לא נכון |
+| נושא 2 | הירח Ganymede: מסלול גדול פי 1.6 מזה של Europa, הקפה של כ-7.2 ימים | 1,070.4 מול 671.1 אלף ק"מ, 7.15 ימים | [NASA, לווייני צדק](https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html) | תואם |
 | נושא 3 | נקודת הזמן J2000: צהרי 1.1.2000 | 1.1.2000 בצהריים | Curtis, עמוד 216 | תואם |
+| נושא 3 | האקסצנטריות של מסלול הירח: 0.055 | 0.0549 | [NASA, Moon Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html) | תואם |
+| נושא 3 | המרחק של הירח: בממוצע בין 363,300 ל-405,500 ק"מ | 363,300 ו-405,500 ק"מ, ממוצע לאורך זמן | [NASA, Moon Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html) | תוקן. היה: 363,000 ו-405,000 |
+| נושא 3 | האקסצנטריות של מסלול כדור הארץ: 0.0167 | 0.0167 | [NASA, Earth Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html) | תואם |
+| נושא 3 | האקסצנטריות של תחנת החלל: פחות מ-0.001 | 0.00065 ב-27.12.2026 | [CelesTrak, נתוני מסלול](https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=JSON) | תואם |
+| נושא 3 | האקסצנטריות של מסלול Molniya: ‏0.74 | 0.740, חצי ציר ראשי של 26,562 ק"מ | SMAD, עמוד 225 | תואם |
+| נושא 3 | האקסצנטריות של שביט האלי: 0.967 | 0.967 | [NASA, Comet Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/cometfact.html) | תואם |
 | נושא 4 | הנטייה של תחנת החלל: 51.6° | 51.6° | [NASA](https://www.nasa.gov/wp-content/uploads/2024/06/iss-deorbit-analysis-summary.pdf) | תואם |
 | נושא 4 | לווייני GPS מסודרים בשישה מישורים | 24 מקומות בשישה מישורים | [gps.gov](https://archive.gps.gov/systems/gps/space/) | תואם |
 | נושא 4 | הנטייה של לווייני GPS: 55° | 55° | [ESA Navipedia](https://gssc.esa.int/navipedia/index.php/GPS_Space_Segment) | תואם |
@@ -85,10 +96,12 @@
 | נושא 6 | לווייני Arktika-M שוגרו ב-2021 וב-2023 | פברואר 2021 ודצמבר 2023 | [eoPortal](https://www.eoportal.org/satellite-missions/arktika-m) | תואם |
 | נושא 6 | לווייני Arktika-M מצלמים את הארקטי כל 15 עד 30 דקות | כל 15 עד 30 דקות | [eoPortal](https://www.eoportal.org/satellite-missions/arktika-m) | תואם |
 | נושא 7 | מעלה אחת של שינוי נטייה עולה 134 מטר בשנייה ב-700 ק"מ | נוסחה 6.23. עם המספרים שלנו: 133.7 | Curtis, עמוד 292 | תואם |
+| נושא 7 | שינוי מישור הוא מהתמרונים היקרים ביותר | שינוי מישור יקר מאוד, ולכן נמנעים ממנו | SMAD, עמוד 229 | תוקן. היה: התמרון היקר ביותר |
 | נושא 8 | תחנת החלל יורדת כ-70 מטר ביום | כ-2 ק"מ בחודש, שהם 66 מטר ביום | [ESA](https://www.esa.int/ESA_Multimedia/Videos/2016/02/ISS_reboost) | תואם |
 | נושא 8 | בלי הגבהות התחנה הייתה נופלת בתוך שנה או שנתיים | בערך שנה עד שנתיים | [NASA](https://www.nasa.gov/wp-content/uploads/2024/06/iss-deorbit-analysis-summary.pdf) | תואם |
 | נושא 8 | בלי תיקון, הנטייה של לוויין גאוסטציונרי גדלה ב-0.85° בשנה | לא יותר מ-0.9° בשנה, בערך | [ITU, המלצה S.743](https://www.itu.int/dms_pubrec/itu-r/rec/s/r-rec-s.743-1-199409-i!!pdf-e.pdf) | קרוב. 0.9 לעומת 0.85 |
 | נושא 8 | לוויין טיפוסי בגובה 500 ק"מ: תחזוקה של כ-8 מטר בשנייה בשנה | כ-8 בממוצע. בין פחות מ-1 לכ-50, לפי פעילות השמש | SMAD, עמוד 253 | תואם |
+| נושא 8 | שמירת מקום במסלול הגאוסטציונרי: כ-50 מטר בשנייה בשנה | 45 עד 55 מטר בשנייה בשנה | SMAD, עמוד 532 | תואם |
 
 ## מה לא נכנס, ולמה
 

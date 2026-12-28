@@ -14,7 +14,7 @@ Facts, all from the chapter text (sources in courses/spaceeng/chapters/02-propul
     reaction"); the correction "A Correction" ran on 17 July 1969, the day after Apollo 11 launched (16 July 1969).
   - Topic 1: a launcher engine throws about 300 kg of gas a second at about 3 km/s (close to a million newtons).
   - Topic 2: the same engine pushes harder in a vacuum (the pressure term).
-  - Opening text: more than 90 % of a launcher's lift-off mass is propellant; in a communications satellite the propellant
+  - Opening text: about 90 % of a launcher's lift-off mass is propellant; in a communications satellite the propellant
     can be about half of its launch mass.
 
 ## Structure
@@ -24,7 +24,7 @@ Facts, all from the chapter text (sources in courses/spaceeng/chapters/02-propul
 | S · title | S0, s1 | 0:00 | "הנעה רקטית" and a rocket that rises. |
 | A · 1920 and 1969 | T1, a1 to a6 | 0:05 | The 1920 editorial as a newspaper clipping, Goddard and the Moon, the chip "בחלל אין אוויר" crossed out; a time line 1920 to 1969, Apollo 11 lifting off, the 1969 correction clipping. |
 | B · the astronaut and the balls | T2, b1 to b6 | 0:43 | An astronaut with a net bag throws balls; equal and opposite force arrows; "אוויר" and "קיר" crossed out; her speed grows one step per ball. A rocket on its side with its exhaust: about 300 kg of gas a second at about 3 km/s; the same engine pushes harder in a vacuum. Tagged "איור להמחשה", "המהירויות לא בקנה מידה". |
-| C · the price: propellant | T3, c1 to c4 | 1:26 | A launcher filling with propellant beside a mass bar (more than 90 %); a satellite with a tank window and a bar (about half). |
+| C · the price: propellant | T3, c1 to c4 | 1:26 | A launcher filling with propellant beside a mass bar (about 90 %); a satellite with a tank window and a bar (about half). |
 | D · where Δv comes from | T4, d1, d2 | 1:53 | The Earth, two orbits and a transfer arc with Δv coins (tagged "לא בקנה מידה"); "מאיפה הוא בא?", "כמה דלק הוא עולה?". |
 | E · six steps | T5, e1 to e5 | 2:06 | Six stations, one per topic, light up in order; the first rings and the 1920 question returns. |
 
@@ -50,7 +50,7 @@ The caption is the `he` text; where the voice needed it, the text it read (numbe
 | b5 | 1:08 | רקטה עושה את אותו הדבר, רק עם גז. מנוע של משגר זורק לאחור כ-300 קילוגרם של גז חם בכל שנייה, במהירות של כ-3 קילומטרים בשנייה. | רקטה עושה את אותו הדבר, רק עם גז. מנוע של מְשַׁגֵּר זורק לאחור כשלוש מאות קילוגרם של גז חם בכל שנייה, במהירות של כשלושה קילומטרים בשנייה. |
 | b6 | 1:18 | והאוויר? הוא לא עוזר לה בכלל, רק מפריע. בריק, אותו מנוע דוחף אפילו חזק יותר. | והאוויר? הוא לא עוזר לה בכלל, רק מפריע. בָּרִיק, אותו מנוע דוחף אפילו חזק יותר. |
 | c1 | 1:26 | אבל לזרוק מסה לאחור עולה ביוקר. כל קילוגרם של גז היה קודם חלק מהרקטה, והיא הייתה צריכה לסחוב ולהאיץ גם אותו. | אבל לזרוק מסה לאחור עולה בְּיוֹקֶר. כל קילוגרם של גז היה קודם חלק מהרקטה, והיא הייתה צריכה לסחוב ולהאיץ גם אותו. |
-| c2 | 1:35 | במשגר שמגיע למסלול, יותר מ-90 אחוזים מהמסה בהמראה הם דלק. | בִּמְשַׁגֵּר שמגיע למסלול, יותר מתשעים אחוזים מהמסה בהמראה הם דלק. |
+| c2 | 1:35 | במשגר שמגיע למסלול, כ-90 אחוזים מהמסה בהמראה הם דלק. | בִּמְשַׁגֵּר שמגיע למסלול, תשעים אחוזים מהמסה בהמראה הם דלק. |
 | c3 | 1:40 | וגם הלוויין עצמו נושא דלק. בלוויין תקשורת, הדלק יכול להיות כמחצית מהמסה שלו בשיגור. |  |
 | c4 | 1:47 | כמות הדלק הזאת קובעת כמה זמן הלוויין יחיה, ומה הוא יוכל לעשות במסלול. | כמות הדלק הזאת קובעת כמה זמן הלוויין יִחְיֶה, ומה הוא יוכל לעשות במסלול. |
 | d1 | 1:53 | בפרק הקודם, כל שינוי מסלול קיבל מספר אחד: Δv, שינוי המהירות שהוא דורש. | בפרק הקודם, כל שינוי מסלול קיבל מספר אחד: דֶּלְתָּא וִי, שינוי המהירות שהוא דורש. |

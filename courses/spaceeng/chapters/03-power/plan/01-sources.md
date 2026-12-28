@@ -107,6 +107,7 @@
 | נושא 5 | ברית המועצות הטיסה עשרות כורים | יותר מ-30 כורים | [World Nuclear Association](https://world-nuclear.org/information-library/non-power-nuclear-applications/transport/nuclear-reactors-for-space) | תואם |
 | נושא 5 | כור סובייטי התפזר ב-1978 מעל צפון קנדה | Cosmos 954, ‏24.1.1978 | [NASA, כרוניקה של 1978](https://www.nasa.gov/wp-content/uploads/2023/04/1978.pdf) | תואם |
 | נושא 5 | תא דלק צורך כ-0.37 ק"ג של מימן וחמצן לקילוואט-שעה | כ-0.367 ק"ג | [מדריך מערכת החשמל של המעבורת](https://ibiblio.org/apollo/Shuttle/JSC-12770,%20Vol.2%20-%20Shuttle%20Flight%20Operations%20Manual,%20Electrical%20Power%20Systems%20(1984-11-28).pdf) | תואם |
+| נושא 5 | מעבורת החלל צרכה כ-14 קילוואט | 14.7 בממוצע. בטיסות אחרות 14.8 ו-15.8 | [NASA, דוח הטיסה STS-48](https://ntrs.nasa.gov/api/citations/19930016801/downloads/19930016801.pdf) | קרוב. הפרש של 5% |
 | נושא 6 | לוחות תחנת החלל עובדים ב-160 וולט | 160 וולט | [NASA TM-2003-212542](https://ntrs.nasa.gov/api/citations/20030068123/downloads/20030068123.pdf) | תואם |
 | נושא 6 | לחללית Juno שלוש כנפיים סולריות, 24 מטר רבוע כל אחת | 24 מטר רבוע כל אחת | [NASA](https://solarsystem.nasa.gov/docs/juno_solarpower_infographic.pdf) | תוקן. היה: 60 מטר רבוע יחד |
 | נושא 6 | תחנת החלל עובדת עם כ-100 קילוואט | 84 עד 120 קילוואט | [NASA](https://www.nasa.gov/image-article/solar-arrays-international-space-station/) | תואם |
