@@ -101,7 +101,7 @@
     function dist(d) { return 1 - 0.0167 * Math.cos(2 * Math.PI * (d - 3) / 365.25); } function flux(d) { return H.SUN / Math.pow(dist(d), 2); }
     S.onPhotos(function () { api.redraw(); });
     api.onDraw(function () {
-      var ctx = cv.ctx, G = L.split(cv, 0.56, 0.58), A = G[0], R = G[1], sm = L.small(cv), d = s.value, k, cam = S.orbitCam({ x: A.x, y: A.y, w: A.w, h: A.h, yaw: 90, pitch: 34, dist: 5.4, fov: 32, at: [0, 0, 0], upz: 1 });
+      var ctx = cv.ctx, G = L.split(cv, 0.56, 0.58), A = G[0], R = G[1], sm = L.small(cv), d = s.value, k, cam = S.orbitCam({ x: A.x, y: A.y, w: A.w, h: A.h, yaw: 90, pitch: 34, dist: 5.4, fov: 32, at: [0.2, 0, 0], upz: 1 });      /* the middle of the orbit, not the Sun, stands in the middle */
       ctx.clearRect(0, 0, cv.w, cv.h); S.stars(ctx, cam, { a: 0.6 });
       function pos(v) { var a = 2 * Math.PI * (v - 3) / 365.25, r = 1.22 * (1 - 0.167 * Math.cos(a)); return [-r * Math.cos(a), -r * Math.sin(a), 0]; }
       var pts = []; for (k = 0; k <= 365; k += 5) pts.push(pos(k)); pts.push(pos(365.25)); S.path(ctx, cam, pts, 'rgba(255,255,255,0.35)', 1.6);

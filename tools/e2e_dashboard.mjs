@@ -240,7 +240,13 @@ try {
   seen = null;
   for (let i = 0; i < 60 && !seen; i++) { await py.waitForTimeout(250); seen = ((await rpc(S.admin, 'admin_health')).errors.recent || []).find((e) => /boom in a drawing/.test(e.message)); }
   ok(seen && seen.source === 'sim' && /^sim t\d[\w-]+: e2e boom in a drawing$/.test(seen.message) && seen.page === '/maslul/#/sys/lesson/ap01/L1', 'a fault in a drawing of a lesson is written to the log, with its name and the lesson (' + JSON.stringify(seen && [seen.source, seen.message, seen.page]) + ')');
-  const drawn = py.frames().find((f) => /-sims\//.test(f.url())), words = drawn && await drawn.locator('.sim-missing').first().evaluate((n) => n.parentNode.textContent.trim());
+  /* the record of the account may come while the lesson opens, and then the page loads once more: look until the words stand there */
+  let words = null;
+  for (let i = 0; i < 80 && words === null; i++) {
+    const drawn = py.frames().find((f) => /-sims\//.test(f.url()));
+    if (drawn) words = await drawn.evaluate(() => { const n = document.querySelector('.sim-missing'); return n && n.parentNode.textContent.trim(); }).catch(() => null);
+    if (words === null) await py.waitForTimeout(250);
+  }
   ok(words === 'ההדגמה לא נפתחה. אפשר להמשיך לקרוא בלעדיה.', 'and in its place the learner reads that it did not open, and nothing else (' + words + ')');
   /* a trainee has no dashboard */
   await py.goto(WEB + '/admin/');
