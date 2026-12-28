@@ -4,25 +4,25 @@
  "h": 720,
  "lang": "en",
  "screen": "he",
- "duration": 423.01,
+ "duration": 423.009,
  "voice": "VoxCPM2 (OpenBMB, Apache-2.0), a narrator made from a description in words",
  "rows": [
   {
    "id": "s0",
    "t": 0.7,
-   "d": 31.125,
+   "d": 28.925,
    "off": 0,
-   "file": "s0-en-ef8478-760c4b68-7.wav",
+   "file": "s0-en-ef8478-4e8b308a-7.wav",
    "cues": {
-    "box": 2.45,
-    "three": 7.03,
-    "far": 14.13,
-    "cold": 19.74,
-    "more": 25.36,
-    "test": 28.91
+    "box": 2.6,
+    "three": 7.13,
+    "far": 13.15,
+    "cold": 18.42,
+    "more": 23.35,
+    "test": 27.09
    },
-   "say": "Topic six: the toolbox, and the test. A blanket, a radiator and heaters are enough for our satellite, and for most satellites. But what if the hot part is far from the radiator? And what if an instrument has to be colder than minus two hundred and twenty degrees? In this film we'll meet three more tools. And then we'll see how engineers test everything before the launch.",
-   "cap": "נושא 6: ארגז הכלים, והמבחן. שמיכה, מקרן ומחממים מספיקים ללוויין שלנו, ולרוב הלוויינים. אבל מה אם החלק החם נמצא רחוק מהמקרן? ומה אם מכשיר חייב להיות קר ממינוס 220 מעלות? בסרטון הזה נכיר עוד שלושה כלים. ואחר כך נראה איך בודקים את הכול לפני השיגור."
+   "say": "Topic six: the toolbox, and the test. A blanket, a radiator and heaters are enough for our satellite and many others. But what if the hot part is far from the radiator? And what if an instrument has to be colder than minus two hundred and twenty degrees? In this film we'll meet three more tools. Then we'll see how engineers test everything before launch.",
+   "cap": "נושא 6: ארגז הכלים, והמבחן. שמיכה, מקרן ומחממים מספיקים ללוויין שלנו, ולהרבה לוויינים אחרים. אבל מה אם החלק החם נמצא רחוק מהמקרן? ומה אם מכשיר חייב להיות קר ממינוס 220 מעלות? בסרטון הזה נכיר עוד שלושה כלים. ואחר כך נראה איך בודקים את הכול לפני השיגור."
   },
   {
    "id": "s1",
@@ -268,49 +268,49 @@
  "caps": [
   [
    0.62,
-   5.197,
+   5.307,
    [
     "נושא 6: ארגז הכלים, והמבחן."
    ]
   ],
   [
-   5.197,
-   10.764,
+   5.307,
+   10.026,
    [
     "שמיכה, מקרן ומחממים מספיקים ללוויין שלנו,"
    ]
   ],
   [
-   10.764,
-   12.541,
+   10.026,
+   11.903,
    [
-    "ולרוב הלוויינים."
+    "ולהרבה לוויינים אחרים."
    ]
   ],
   [
-   12.541,
-   17.198,
+   11.903,
+   16.043,
    [
     "אבל מה אם החלק החם נמצא רחוק מהמקרן?"
    ]
   ],
   [
-   17.198,
-   23.078,
+   16.043,
+   21.347,
    [
     "ומה אם מכשיר חייב להיות קר ממינוס 220 מעלות?"
    ]
   ],
   [
-   23.078,
-   26.896,
+   21.347,
+   24.978,
    [
     "בסרטון הזה נכיר עוד שלושה כלים."
    ]
   ],
   [
-   26.896,
-   32.175,
+   24.978,
+   29.975,
    [
     "ואחר כך נראה איך בודקים את הכול לפני השיגור."
    ]
@@ -954,7 +954,7 @@
   ],
   [
    416.867,
-   421.36,
+   421.359,
    [
     "חצי מטר, מטר ורבע, או שני מטרים?"
    ]

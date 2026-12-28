@@ -1,10 +1,10 @@
 {
   "lang": "en",
-  "note": "Chapter 5: the finished film of topic 1 says the corrected number (about a tenth of a watt through legs of glass fiber); only the seconds around the new sentence",
+  "note": "Chapter 5: the finished film of topic 6 says \"many others\" instead of \"most satellites\"; only the seconds around the new sentence",
   "videos": [
-    "hn05_t1"
+    "hn05_t6"
   ],
   "parts": {
-    "hn05_t1": [184, 216]
+    "hn05_t6": [0, 40]
   }
 }
