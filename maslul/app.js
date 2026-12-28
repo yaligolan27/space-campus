@@ -780,8 +780,7 @@
       var t = (at ? at() : v.currentTime) + 0.12, k = L.length; while (--k && L[k][0] > t) { /* the last one that has begun, or the first. The film says where it is four times a second */ }
       if (k !== i) { i = k; box.innerHTML = L[k][1]; }
     }
-    function turned() { if (v.isConnected) say(); else window.removeEventListener('resize', turned); }
-    if (box) { ['loadedmetadata', 'timeupdate', 'seeking', 'play'].forEach(function (e) { v.addEventListener(e, say); }); window.addEventListener('resize', turned); }
+    if (box) { ['loadedmetadata', 'timeupdate', 'seeking', 'play'].forEach(function (e) { v.addEventListener(e, say); }); sized(v, say); }      /* a phone that was turned */
     return say;
   }
 
@@ -2093,9 +2092,13 @@
       if (by) { e.preventDefault(); items[i].focus({ preventScroll: true }); turn(i); }
     });
     box.addEventListener('focusin', function (e) { var i = items.indexOf(e.target.closest('button')); if (i >= 0 && i !== was && document.documentElement.classList.contains('fx-key')) turn(i); });
-    window.addEventListener('resize', function () { if (box.isConnected) turn(was, true); });
+    sized(box, function () { turn(was, true); });
     return turn;
   }
+  /* A thing on the page that has work to do when the window changes its size: it keeps that on itself. With a listener of its own on the
+     window it would never be let go once its screen was left, and a film would keep its whole topic with it */
+  function sized(el, f) { el.sized = f; el.setAttribute('data-sized', ''); }
+  window.addEventListener('resize', function () { [].forEach.call(document.querySelectorAll('[data-sized]'), function (e) { e.sized(); }); });
 
   /* ---------- questions: one at a time, the same in a lesson, an exam and the daily practice ---------- */
   function shuffled(n) { var o = []; for (var i = 0; i < n; i++) o.push(i); for (var j = n - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; } return o; }

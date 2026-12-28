@@ -111,6 +111,7 @@
     #bg.roll::after{display:block;z-index:1;inset:0 0 auto;height:200px;opacity:1;background:linear-gradient(180deg,rgba(2,4,11,.62),rgba(2,4,11,.5) 24%,rgba(2,4,11,.28) 48%,rgba(2,4,11,.1) 74%,rgba(2,4,11,0));clip-path:circle(var(--wr) at var(--wx) var(--wy))}
     &:has(#bg.roll) .ptop{color-scheme:dark;color:var(--ink)}
     &:has(.player,.plc){--wx:min(min(54vw,100vw - 430px) - var(--wr),27vw + 40px)}      /* their words are 390px wide at least (--col), also on a tablet that stands */
+    .long .pfoot::before{inset-inline-end:0;-webkit-mask-image:none;mask-image:none}      /* paper on paper has no edge, and the window stays whole */
     &:has(.md){--wx:min(100vw - clamp(420px,50vw,760px) - 34px - var(--wr),27vw + 40px)}      /* a podcast, a notebook: a wider column */
     .trip:has(.rk-av){--l:max(0px,var(--wx) - var(--wr));left:calc(var(--l) + var(--zx));width:calc(var(--wx) + var(--wr) - var(--l))}      /* a face stands in the middle of what is seen of the window: on a tablet that stands, a part of it is off the screen */
     .trip .rk-av{width:clamp(86%,100% - 9*(2*var(--wr) - var(--wx) - var(--wr) + var(--l) - 24px),100%)}      /* she fills a window that is seen whole; in one that goes off the screen she stands in a smaller one of her own */
