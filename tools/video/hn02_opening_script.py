@@ -8,7 +8,7 @@ Facts, all from the chapter text (sources in courses/spaceeng/chapters/02-propul
     reaction"); the correction "A Correction" ran on 17 July 1969, the day after Apollo 11 launched (16 July 1969).
   - Topic 1: a launcher engine throws about 300 kg of gas a second at about 3 km/s (close to a million newtons).
   - Topic 2: the same engine pushes harder in a vacuum (the pressure term).
-  - Opening text: more than 90 % of a launcher's lift-off mass is propellant; in a communications satellite the propellant
+  - Opening text: about 90 % of a launcher's lift-off mass is propellant; in a communications satellite the propellant
     can be about half of its launch mass.
 """
 
@@ -56,9 +56,9 @@ ROWS = [
     dict(id="c1", he="אבל לזרוק מסה לאחור עולה ביוקר. כל קילוגרם של גז היה קודם חלק מהרקטה, והיא הייתה צריכה לסחוב ולהאיץ גם אותו.",
          say="אבל לזרוק מסה לאחור עולה בְּיוֹקֶר. כל קילוגרם של גז היה קודם חלק מהרקטה, והיא הייתה צריכה לסחוב ולהאיץ גם אותו.",
          cues=dict(he=["אבל", "כל", "לסחוב"])),
-    dict(id="c2", he="במשגר שמגיע למסלול, יותר מ-90 אחוזים מהמסה בהמראה הם דלק.",
-         say="בִּמְשַׁגֵּר שמגיע למסלול, יותר מתשעים אחוזים מהמסה בהמראה הם דלק.",
-         cues=dict(he=["יותר", "דלק"]), hold=0.4),
+    dict(id="c2", he="במשגר שמגיע למסלול, כ-90 אחוזים מהמסה בהמראה הם דלק.",
+         say="בִּמְשַׁגֵּר שמגיע למסלול, תשעים אחוזים מהמסה בהמראה הם דלק.",
+         cues=dict(he=["תשעים", "דלק"]), hold=0.4),
     dict(id="c3", he="וגם הלוויין עצמו נושא דלק. בלוויין תקשורת, הדלק יכול להיות כמחצית מהמסה שלו בשיגור.",
          cues=dict(he=["וגם", "בלוויין", "כמחצית"]), hold=0.3),
     dict(id="c4", he="כמות הדלק הזאת קובעת כמה זמן הלוויין יחיה, ומה הוא יוכל לעשות במסלול.",

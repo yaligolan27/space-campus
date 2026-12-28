@@ -11,7 +11,7 @@ Facts, all from the topic text and its sims (content/topic-03.html, sims/topic-0
   - A chemical engine = a chamber (hot gas at high pressure) and a shaped nozzle. Fuel + oxidizer (usually liquid oxygen) =
     propellant; a rocket carries its own oxygen. Molecules move at a few km/s in every direction; the engine orders them.
     Chain: chemical energy -> heat -> pressure -> ordered motion; a good engine keeps a half to two-thirds as jet energy.
-  - v_e grows like sqrt(T / M). Kerosene/oxygen ~3,600 C, heavy products; hydrogen/oxygen: mean mass almost 40% lower,
+  - v_e grows like sqrt(T / M). Kerosene/oxygen ~3,600 K, heavy products; hydrogen/oxygen: mean mass almost 40% lower,
     about a quarter faster exhaust. Cold nitrogen < 800 m/s; cold hydrogen x3.7. Fuel-rich hydrogen engines. Chamber
     pressure tens of atmospheres to over 200: a smaller engine for the same thrust.
   - De Laval nozzle: converging, throat at Mach 1, diverging part keeps accelerating supersonic gas (density falls faster than
@@ -52,7 +52,7 @@ ROWS = [
     dict(id="b2", he="באותה טמפרטורה, לכל מולקולה יש בממוצע אותה אנרגיית תנועה, ולכן מולקולה קלה נעה מהר יותר. מהירות הפליטה גדלה כמו השורש של הטמפרטורה חלקי המסה המולקולרית.",
          say="באותה טמפרטורה, לכל מוֹלֵקוּלָה יש בממוצע אותה אנרגיית תנועה, ולכן מוֹלֵקוּלָה קלה נעה מהר יותר. מהירות הפליטה גדלה כמו הַשּׁוֹרֶשׁ של הטמפרטורה חלקי המסה המולקולרית.",
          cues=dict(he=["באותה", "ולכן", "מהירות"]), hold=0.3),
-    dict(id="b3", he="נפט וחמצן נשרפים בכ-3,600 מעלות, אבל התוצרים כבדים. במימן וחמצן התוצרים קלים בכמעט 40%, והפליטה מהירה בכרבע.",
+    dict(id="b3", he="נפט וחמצן נשרפים בכ-3,600 מעלות (קלווין), אבל התוצרים כבדים. במימן וחמצן התוצרים קלים בכמעט 40%, והפליטה מהירה בכרבע.",
          say="נֵפְט וְחַמְצָן נשרפים בכשלושת אלפים ושש מאות מעלות, אבל התוצרים כבדים. בְּמֵימָן וְחַמְצָן התוצרים קלים בכמעט ארבעים אחוז, והפליטה מהירה בכרבע.",
          cues=dict(he=["נפט", "במימן", "והפליטה"]), hold=0.3),
     dict(id="b4", he="ובקצה השני: חנקן קר, בלי שריפה, יוצא בפחות מ-800 מטר בשנייה. זה מנוע גז קר. מימן קר היה נותן פי 3.7.",

@@ -181,11 +181,11 @@ function sceneC(t) {
     grp(fade(t, t0 + 0.1, 0.5), () => {
       text('משגר', 940, 150, C.text, F.UI(32, 700));
       rocket(rx, ry, s, 0, {});
-      const f = 0.92 * smooth(t, cue('c1', 1), 1.6);
+      const f = 0.9 * smooth(t, cue('c1', 1), 1.6);
       ctx.save(); ctx.fillStyle = rgba(C.b, 0.82); ctx.fillRect(rx - 15 * s, ry - 16 * s - hb * f, 30 * s, hb * f); ctx.restore();
       grp(fade(t, cue('c1', 1) + 0.6, 0.4), () => tagPad('דלק', rx, ry - 16 * s - hb * 0.45, C.text, F.UI(20, 700)));
     });
-    grp(fade(t, cue('c2', 0) - 0.2, 0.4), () => massBar(850, 600, 64, 380, [{ f: 0.92, col: C.b, lab: 'דלק', sub: 'יותר מ-90%' }, { f: 0.08, col: C.a, lab: 'כל השאר', sub: 'מבנה, מנועים ומטען' }], smooth(t, cue('c2', 0), 1.2), { side: -1 }));
+    grp(fade(t, cue('c2', 0) - 0.2, 0.4), () => massBar(850, 600, 64, 380, [{ f: 0.9, col: C.b, lab: 'דלק', sub: 'כ-90%' }, { f: 0.1, col: C.a, lab: 'כל השאר', sub: 'מבנה, מנועים ומטען' }], smooth(t, cue('c2', 0), 1.2), { side: -1 }));
     // the satellite
     grp(fade(t, cue('c3', 0) - 0.2, 0.5), () => {
       text('לוויין תקשורת', 420, 150, C.text, F.UI(32, 700));
