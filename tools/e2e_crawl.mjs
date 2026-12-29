@@ -19,6 +19,7 @@
      - no button wears the browser's own grey face
      - on a phone, a field to write in has letters of 16 px at least (an iPhone zooms the page into a smaller one)
      - every word can be read on what it stands on, and a list to pick from has its arrow (tools/faint.mjs)
+     - a phone that is turned on its side: no word and no sign stands under its camera, and nothing scrolls sideways
      - every link stays in the site's one version: the app, the account page, the landing page, the chapter media
        screen of the admins; never a page of the previous version (/apollo/…, /apollo-system/…, /admin/, /old/, /hub/)
    And across screens: the navigation is the same list on every screen of the campus, and on every screen of the system.
@@ -28,7 +29,7 @@ import { createRequire } from 'node:module';
 import { readFile, stat, mkdir } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FAINT, UNDER } from './faint.mjs';
+import { FAINT, UNDER, SIDES } from './faint.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -109,7 +110,7 @@ async function walk(role, note, width) {
   }, [note, TOKEN_KEY, LOOK, TALK, role === 'learner' ? RECORD : null]);
   await ctx.route('**/admin/vendor/supabase.js', (r) => r.abort());
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
-  const page = await ctx.newPage();
+  const page = await ctx.newPage(), device = phone && await ctx.newCDPSession(page);
   let errors = [];
   page.on('pageerror', (e) => errors.push('uncaught: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::|ERR_/.test(m.text())) errors.push(m.text()); });
@@ -200,6 +201,15 @@ async function walk(role, note, width) {
     if (SHOTS && n <= 3) await page.screenshot({ path: join(SHOTS, `${role}-${width}-${n}.png`) });
     const under = await page.evaluate(UNDER);
     check(at + ': words that scroll pass under the bar, not over its words', !under.length, under.slice(0, 3).join(' | '));
+    /* the phone is turned on its side, as in the hand of whoever reads: its camera stands at one of its sides now, and it keeps the same room free at both. And then back */
+    if (phone) {
+      const turned = async (width, height, side, foot) => { await device.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, right: side, bottom: foot, left: side } }); await page.setViewportSize({ width, height }); await page.waitForTimeout(150); };      /* the room first: a phone gives both at once, and what is laid out by hand is laid out when the size changes */
+      errors = []; await turned(844, 340, 47, 21);
+      const sides = await page.evaluate(SIDES, [47, 47]), more = await page.evaluate(() => document.documentElement.scrollWidth - screen.width);
+      check(at + ': a phone on its side: no word and no sign under its camera, and nothing scrolls sideways', !sides.length && more <= 1 && !errors.length, sides.slice(0, 4).concat(more > 1 ? more + 'px' : [], errors.slice(0, 2)).join(' | '));
+      if (SHOTS && n <= 3) await page.screenshot({ path: join(SHOTS, `${role}-side-${n}.png`) });
+      await turned(width, 844, 0, 0);
+    }
   }
   check(who + ': walked the site (' + n + ' screens)', n >= (note.c || note.a ? 30 : 5), String(n));
   console.log(`  ${who}: ${n} screens`);

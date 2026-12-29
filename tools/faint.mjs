@@ -40,8 +40,9 @@ export const FAINT = () => {
 };
 
 /* Words that are longer than the window pass under the bar at the top, and never over the words of the bar itself, its logo or its round
-   buttons. UNDER opens every row of the screen, scrolls it in steps, and gives a line for each word that is seen on one of these: a bar
-   that stays needs a ground of its own there, or a photograph that stands over the words (#bg). The crawl asks it last on every screen, because the rows stay open. A topic scrolls inside itself (.les) and is
+   buttons. UNDER opens every row of the screen (and the list of topics of a course, which a phone keeps closed), scrolls it in steps, and
+   gives a line for each word that is seen on one of these: a bar that stays needs a ground of its own there, or a photograph that stands
+   over the words (#bg). The crawl asks it last on every screen, because the rows stay open. A topic scrolls inside itself (.les) and is
    checked elsewhere */
 export const UNDER = async () => {
   const bar = document.querySelector('.ptop') || document.getElementById('bar'), main = document.querySelector('#app main'), out = new Set();
@@ -58,6 +59,7 @@ export const UNDER = async () => {
     return l;
   };
   for (const d of main.querySelectorAll('details:not([open])')) d.open = true;
+  const list = main.querySelector('.inf[aria-expanded="false"]'); if (list && list.checkVisibility()) list.click();
   await frame();
   const far = document.documentElement.scrollHeight - innerHeight, bg = document.getElementById('bg');
   for (const y of [30, 70, 120, 200, 320, 480, far]) {
@@ -70,6 +72,48 @@ export const UNDER = async () => {
       if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 3 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 3) out.add(`"${t}" on "${n}"`);
     }
   }
+  if (list && list.checkVisibility()) list.click();                                /* the campus remembers that it is open, also on the next course */
+  return [...out];
+};
+
+/* A phone that lies on its side has its camera at one of its sides, and gives the same room at both (maslul/app.css, --side): what is read
+   or pressed stands beside that strip and never in it. SIDES gets how wide it is at the left and at the right, and gives a line for each
+   word and each sign of the screen that stands there, above and under the window too, first as the screen stands and then at the other
+   end of its roll. A row that rolls sideways passes there on its way: it is asked only on the side where it has nothing more to show */
+export const SIDES = async ([left, right]) => {
+  const out = new Set(), g = document.createRange(), wide = Math.min(innerWidth, screen.width), roll = document.querySelector('.les-roll') || document.scrollingElement;
+  const frame = () => new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));
+  const seen = (e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && ![e, e.parentElement].some((q) => q && getComputedStyle(q).clip !== 'auto');      /* clip: words that only a reader of the screen hears */
+  const more = (e, side) => {
+    for (; e && e !== document.body; e = e.parentElement) {
+      const s = getComputedStyle(e), far = e.scrollWidth - e.clientWidth, at = Math.abs(e.scrollLeft); if (far < 2 || !/auto|scroll/.test(s.overflowX)) continue;
+      if ((side === 'left') === (s.direction === 'rtl') ? at < far - 1 : at > 1) return true;
+    }
+    return false;
+  };
+  const shows = (e, r) => {      /* what is seen of a box: a list that rolls inside the screen, like the wheel of a course, hides the rest */
+    let { left: l, right: x, top: t, bottom: b } = r;
+    for (; e && e !== roll && e !== document.body; e = e.parentElement) {
+      const s = getComputedStyle(e), q = e.getBoundingClientRect(); if (s.display === 'inline') continue;
+      if (s.overflowX !== 'visible') { l = Math.max(l, q.left); x = Math.min(x, q.right); } if (s.overflowY !== 'visible') { t = Math.max(t, q.top); b = Math.min(b, q.bottom); }
+    }
+    return x - l > 3 && b - t > 3 && x > 0 && l < wide && [left - l, x - wide + right];
+  };
+  const ask = (e, r, say) => {
+    if (r.left > left - 1 && r.right < wide - right + 1) return;
+    const by = shows(e, r); if (by) ['left', 'right'].forEach((side, k) => { if (by[k] > 1 && !more(e, side)) out.add(`${say} ${Math.round(by[k])} px in the ${side} strip`); });
+  };
+  const look = () => {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let t = w.nextNode(); t; t = w.nextNode()) {
+      const e = t.parentElement; if (!t.data.trim() || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|OPTION)$/.test(e.tagName) || !seen(e)) continue;
+      g.selectNodeContents(t); for (const r of g.getClientRects()) ask(e, r, `"${t.data.trim().slice(0, 24)}"`);
+    }
+    for (const x of document.querySelectorAll('button svg,a svg,summary svg')) if (seen(x)) { const b = x.closest('button,a,summary'); ask(x, x.getBoundingClientRect(), `a sign (${b.getAttribute('aria-label') || b.textContent.trim().slice(0, 24) || b.className})`); }
+  };
+  look();
+  const was = roll.scrollTop, end = roll.scrollHeight - roll.clientHeight, to = (top) => { roll.scrollTo({ top, behavior: 'instant' }); return frame(); };
+  if (end > 8) { await to(was > end / 2 ? 0 : end); look(); await to(was); }
   return [...out];
 };
 

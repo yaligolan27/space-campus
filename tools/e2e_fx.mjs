@@ -88,9 +88,9 @@ function standIn(note) {
     signOut() {}, door: () => Promise.resolve(true), rpc: () => Promise.resolve(null) };
 }
 const browser = await chromium.launch();
-async function open(hash, { width = 1440, still = false, store = {}, on = browser, force = false, note = { n: 'דנה', r: 1 } } = {}) {
-  const phone = width <= 760;
-  const ctx = await on.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, colorScheme: 'dark',
+async function open(hash, { width = 1440, height = 0, still = false, store = {}, on = browser, force = false, note = { n: 'דנה', r: 1 } } = {}) {
+  const phone = width <= 760 || height > 0 && height < 460;      /* one that stands, or one that lies on its side */
+  const ctx = await on.newContext({ viewport: { width, height: height || (phone ? 844 : 900) }, isMobile: phone, hasTouch: phone, colorScheme: 'dark',
     reducedMotion: still ? 'reduce' : 'no-preference', locale: 'he-IL', timezoneId: 'Asia/Jerusalem' });
   await ctx.addInitScript((st) => {
     if (sessionStorage.getItem('e2e-seeded')) return;
@@ -377,26 +377,47 @@ if (want(8)) {
   const w = await open(bare, { still: true }), q = w.page; await q.waitForSelector(READ, { state: 'attached', timeout: 15000 }); await q.locator(small).waitFor(); await tick(q, 600);
   await q.locator(small).click(); check('reduce motion: the photograph is simply large', await q.locator('.les-zoom').isVisible() && !(await moving(q, '.les-zoom, .les-zoom *')).length); await w.ctx.close();
 }
-/* a simulation that is opened on the whole screen of a computer: at the first moment its drawing has its middle and its width where they were,
-   and the same on the way back (spot() and grow() in maslul/lesson.js). In an article it is the frame among the words itself */
+/* a simulation that is opened on the whole screen, and closed: at the first moment its new picture lies on the one that was there (spot(), lies() and
+   grow() in maslul/lesson.js). like: how well, measured here on its own: both on one map of the screen, how much is painted on each dot, 1 = the same.
+   In an article it is the frame among the words itself */
+const LIKE = 0.95, lying = (p, q, t) => p.evaluate(([q, t]) => {
+  const f = window.e2eFrame = window.e2eFrame || document.querySelector(q), l = document.getAnimations().filter((x) => x.effect.target === f); if (t != null) l.forEach((x) => { x.pause(); x.currentTime = t; });
+  const o = f.getBoundingClientRect(), k = o.width / f.offsetWidth, e = f.contentDocument.querySelector('figure.on .sim-stage canvas'), c = e.getBoundingClientRect(), was = window.e2eWas;
+  const at = { x: o.left + k * c.left, y: o.top + k * c.top, w: k * c.width, h: k * c.height }, out = { ...at, n: l.length, on: document.querySelectorAll('.grows, .unfolds, .shrunk, .flies, .cuts').length };
+  const map = (e, r, a) => { const m = document.createElement('canvas'), x = m.getContext('2d', { willReadFrequently: true }), s = 120 / a.w; m.width = 160; m.height = Math.round(a.h * s) + 40; x.drawImage(e, 20 + (r.x - a.x) * s, 20 + (r.y - a.y) * s, r.w * s, r.h * s); return x.getImageData(0, 0, m.width, m.height).data; };
+  if (was) { const a = map(was.pic, was.at, was.at), b = map(e, at, was.at); let u = 0, v = 0, w = 0; for (let i = 3; i < a.length; i += 4) { u += a[i] * b[i]; v += a[i] * a[i]; w += b[i] * b[i]; } out.like = +(u / Math.sqrt(v * w || 1)).toFixed(3); }
+  const pic = document.createElement('canvas'); pic.width = e.width; pic.height = e.height; pic.getContext('2d').drawImage(e, 0, 0); window.e2eWas = { pic, at };
+  if (t != null) l.forEach((x) => x.play()); return out;
+}, [q, t]);
 if (want(8)) for (const r of ['page', 'article']) {
   const v = await open(lesson + '/s2', { store: { 'campus:look': J({ r }) } }), p = v.page, q = r === 'page' ? '.les-stage' : '.les-fig.on iframe', f = p.frameLocator(q).first(), w = 'a simulation that is opened, ' + r + ': ';
-  const at = (t) => p.evaluate(([q, t]) => {
-    const f = window.e2eFrame = window.e2eFrame || document.querySelector(q), l = document.getAnimations().filter((x) => x.effect.target === f); if (t != null) l.forEach((x) => { x.pause(); x.currentTime = t; });
-    const o = f.getBoundingClientRect(), k = o.width / f.offsetWidth, c = f.contentDocument.querySelector('figure.on .sim-stage canvas').getBoundingClientRect(), out = { x: o.left + k * (c.left + c.width / 2), y: o.top + k * (c.top + c.height / 2), w: k * c.width, n: l.length, on: document.querySelectorAll('.grows, .unfolds, .shrunk, .flies, .cuts').length };
-    if (t != null) l.forEach((x) => x.play()); return out;
-  }, [q, t]);
-  const same = (a, b) => Math.abs(a.x - b.x) <= 3 && Math.abs(a.y - b.y) <= 3 && Math.abs(a.w - b.w) <= 4, now = async (sel) => { await p.waitForFunction((s) => !!document.querySelector(s), sel, { timeout: 5000 }); return at(0); };
+  const at = (t) => lying(p, q, t), same = (a, b) => Math.abs(a.x - b.x) <= 2 && Math.abs(a.y - b.y) <= 2 && Math.abs(a.w - b.w) <= 4 && Math.abs(a.h - b.h) <= 4, now = async (sel) => { await p.waitForFunction((s) => !!document.querySelector(s), sel, { timeout: 5000 }); return at(0); };
   await p.waitForSelector(READ, { state: 'attached', timeout: 15000 }); await f.locator('figure.on .dk-open').first().waitFor({ timeout: 15000 }); await tick(p, 1500);
   const a = await at(); await f.locator('figure.on .dk-open').first().click(); const b = await now('.grows .flies');
-  check(w + 'its drawing sets out from where it stood', b.n === 1 && same(a, b), J([a, b]));
+  check(w + 'its drawing sets out from the picture that was there', b.n === 1 && b.like > LIKE, J([a, b]));
   await tick(p, 1100); const c = await at(); check(w + 'it grows, and then nothing moves and no sign of the way is left', c.w > a.w * 1.3 && !c.n && !c.on, J([a, c]));
-  await p.locator('.les-shut').click(); const d = await now('.shrunk .flies'); check(w + 'closed, it sets out from there', d.n === 1 && same(c, d), J([c, d]));
+  await p.locator('.les-shut').click(); const d = await now('.shrunk .flies'); check(w + 'closed, it sets out from there', d.n === 1 && d.like > LIKE, J([c, d]));
   await tick(p, 1100); const e = await at(); check(w + 'and stands where it stood', same(a, e) && !e.n && !e.on, J([a, e]));
   await p.keyboard.press('Shift'); await p.mouse.move(5, 5); await p.mouse.down(); await p.mouse.up(); await tick(p, 60); const l = await moving(p, '.les-page, .les-col, .les-front, .les-stage, .les-fig *'); check(w + 'and nothing of it comes again after a key and a press', !l.length, l.join());
   await f.locator('figure.on .dk-open').first().focus(); await p.keyboard.press('Enter'); await p.waitForSelector('.les-page.full');
   let g = await at(), ran = g.n || g.on; for (let i = 0; i < 40 && Math.abs(g.w - c.w) >= 2; i++) { await tick(p, 50); g = await at(); ran = ran || g.n || g.on; }      /* the drawing takes the new width in its own frame, a moment after the page */
   check(w + 'with a key it is simply there', !ran && Math.abs(g.w - c.w) < 2, J([c, g]));
+  check(w + 'no errors', !v.errors.length, v.errors.join(' | ')); await v.ctx.close();
+}
+/* on a phone that lies on its side its place gets much higher and hardly wider: begun as wide as it was, many a drawing would jump by a third before it moves */
+if (want(8)) for (const [part, what] of [['L3/s2', 'a globe'], ['L4/s4', 'a drawing that takes the width']]) {
+  const v = await open('#/lesson/' + ch2.id + '/' + part, { width: 844, height: 390, store: { 'campus:look': J({ r: 'full' }) } }), p = v.page, q = '.les-stage', f = p.frameLocator(q).first(), w = 'opened on a phone on its side, ' + what + ': ';
+  const now = async (sel) => { await p.waitForFunction((s) => !!document.querySelector(s), sel, { timeout: 5000 }); return lying(p, q, 0); };
+  await p.waitForSelector(READ, { state: 'attached', timeout: 15000 }); await f.locator('figure.on .dk-open').first().waitFor({ timeout: 15000 }); await tick(p, 1500);
+  await lying(p, q); await f.locator('figure.on .dk-open').first().click(); const b = await now('.grows .flies'); check(w + 'it sets out from the picture that was there', b.like > LIKE, J(b));
+  await tick(p, 1100); await lying(p, q); await p.locator('.les-shut').click(); const d = await now('.shrunk .flies'); check(w + 'and goes back from the one that is there', d.like > LIKE, J(d));
+  /* how far under the soft end of what rolls under the bar (the mask of .les-roll) the top of the drawing is: that is back at once, and the drawing is still larger and higher than its place */
+  const under = []; for (const t of [0, 100, 200, 319]) under.push(await p.evaluate((t) => {
+    const r = document.querySelector('.les-roll'), f = document.querySelector('.les-stage'), l = document.getAnimations().filter((x) => x.effect.target === r || x.effect.target === f); l.forEach((x) => { x.pause(); x.currentTime = t; });
+    const c = f.contentDocument.querySelector('figure.on .sim-stage canvas').getBoundingClientRect(), o = f.getBoundingClientRect(), y = o.top + o.width / f.offsetWidth * c.top, m = /-\s*([\d.]+)px\)?$/.exec(getComputedStyle(r).maskPosition), end = document.querySelector('.les-top').getBoundingClientRect().bottom - (m ? +m[1] : 0);      /* on its way it says calc(0% - 52px) */
+    l.forEach((x) => x.play()); return Math.round(y - end);
+  }, t));
+  check(w + 'and nothing of it is cut on its way', under.every((n) => n >= -1), J(under));
   check(w + 'no errors', !v.errors.length, v.errors.join(' | ')); await v.ctx.close();
 }
 

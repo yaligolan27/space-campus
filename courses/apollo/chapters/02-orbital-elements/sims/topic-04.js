@@ -359,7 +359,8 @@
     var out = api.readout();
     api.note('כדור הארץ והמסלול בקנה מידה. הלוויין נמצא 8,000 ק"מ ממרכז כדור הארץ. כיוון 0° הוא אופקי, כלומר מאונך לקו אל כדור הארץ. אפשר לגרור את ראש החץ.');
     api.onState(function (s) { if (s.v != null) sS.set(s.v); if (s.g != null) gS.set(s.g); });
-    function pxv() { return Math.min(14, (cv.h / 2 - 16) / 11); }                  // pixels for each km/s: the longest arrow stays in the picture
+    /* Pixels for each km/s: the arrow grows with the orbit, and the longest one stays in the picture with the ring round its head, straight up and leaning far to the right. */
+    function pxv() { return Math.min(Math.max(14, cv.w / 30), (cv.h / 2 - 26) / 11, (cv.w / 2 * (1 - R0 / KM) - 26) / 10.6); }
     var kHold = null;                                     // while the arrow is dragged the scale is frozen, so the arrow does not slip away from the finger
     /* The orbit that follows from the position (R0, 0) and the velocity: eccentricity vector, perigee direction wp, semi-latus rectum p. */
     function orbit() {
@@ -404,7 +405,7 @@
       }
       /* position and velocity: the state vector */
       arrow(ctx, g.ox, g.oy, g.sx - 7, g.sy, C.a, 3); text(ctx, 'r', (g.ox + g.sx) / 2, g.sy + 16, C.a, SYM);
-      arrow(ctx, g.sx, g.sy, g.sx + vx * PXV, g.sy - vy * PXV, C.b, 3.5); text(ctx, 'v', g.sx + vx * PXV + 22, g.sy - vy * PXV - 2, C.b, SYM);
+      arrow(ctx, g.sx, g.sy, g.sx + vx * PXV, g.sy - vy * PXV, C.b, 3.5); text(ctx, 'v', g.sx + vx * PXV + 33 * vy / s, g.sy - vy * PXV + 33 * vx / s, C.b, SYM);      // beside the head, outside its ring
       ring(ctx, g.sx + vx * PXV, g.sy - vy * PXV, 10, C.b + '88', 1.2);
       dot(ctx, g.sx, g.sy, 6.5, C.you); hand.paint(ctx);
       /* readout */

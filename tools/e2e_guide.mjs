@@ -54,7 +54,7 @@ for (const course of await readdir(join(ROOT, 'maslul/lessons')))
 for (const a of args) check(a + ' has a guide', all.some((d) => d.id === a));
 
 const browser = await chromium.launch();
-async function open(hash, { day, read, words, ...size }, seen) {      /* read: a way of reading other than the ordinary one; words: every frame keeps what its drawings write */
+async function open(hash, { day, read, words, safe, ...size }, seen) {      /* read: a way of reading other than the ordinary one; words: every frame keeps what its drawings write; safe: the room at both sides of a phone that lies on its side, where its camera is */
   const ctx = await browser.newContext({ ...size, reducedMotion: 'reduce' }), page = await ctx.newPage(); page.setDefaultTimeout(30000);      /* four pages draw at once and a machine without a graphics card is slow: this waits for an answer, it does not measure one */
   await page.addInitScript(([look, words]) => {
     localStorage.setItem('campus:sound', 'off'); if (look !== '{}') localStorage.setItem('campus:look', look);
@@ -63,6 +63,7 @@ async function open(hash, { day, read, words, ...size }, seen) {      /* read: a
     P.fillText = function (s) { if (this.canvas.isConnected) window.drawn.push(String(s)); return write.apply(this, arguments); };
   }, [JSON.stringify({ ...(day && { m: 'light' }), ...(read && { r: read }) }), !!words]);
   page.on('pageerror', (e) => seen.push(String(e).slice(0, 160)));
+  if (safe) await (await ctx.newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { left: safe, right: safe } });
   await page.goto(BASE + '/maslul/' + hash);
   await page.waitForSelector(read === 'article' ? '.les-fig' : '.les-page.staged', { timeout: 20000 });
   return { ctx, page };
@@ -77,7 +78,7 @@ const says = async (frame, state, more) => {
   }
   return is;
 };
-const COMPUTER = { viewport: { width: 1280, height: 720 } }, LOW = { viewport: { width: 1295, height: 600 } }, PHONE = { viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true }, SIDE = { ...PHONE, viewport: { width: 844, height: 390 } };
+const COMPUTER = { viewport: { width: 1280, height: 720 } }, LOW = { viewport: { width: 1295, height: 600 } }, PHONE = { viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true }, SIDE = { ...PHONE, viewport: { width: 844, height: 390 }, safe: 47 };
 
 /* the simulation that is on the stage now, and whether it has a drawing */
 const staged = (page, sim) => page.waitForFunction((id) => {
@@ -186,18 +187,26 @@ async function map(d, size, where, near = 2) {      /* near: how many pixels two
     for (let i = 0; i < holes.length; i++) { const id = await clue(); if (!id) break; await page.click(`.map-b [data-word="${id}"]`); }
     check(name + ': the right words complete it', (await page.locator('.map-n.hole').count()) === 0);
     await page.waitForTimeout(400);
-    const hits = await page.evaluate((near) => {
+    const hits = await page.evaluate(([near, safe]) => {
       const out = [], box = (e, n) => { const r = e.getBoundingClientRect(); return { n, l: r.left + near, r: r.right - near, t: r.top + near, b: r.bottom - near }; };
       const nodes = [...document.querySelectorAll('.map-n')].flatMap((n) => [box(n.querySelector('.pw'), n.dataset.node), box(n.lastElementChild, n.dataset.node)]);
       const words = [...document.querySelectorAll('.map-l')].map((l, i) => box(l, 'line ' + l.textContent));
       const list = nodes.concat(words), over = (a, b) => a.n !== b.n && a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
       for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) if (over(list[i], list[j])) out.push(list[i].n + ' × ' + list[j].n);
       const wide = document.querySelector('.map').getBoundingClientRect();
-      for (const b of list) if (b.l < near - 1 || b.r > innerWidth - near + 1) out.push(b.n + ' leaves the screen');
+      const side = safe && safe - 7;                                                                                                   /* beside a camera its letters count: the ground of a word goes on for 8 pixels at each side */
+      for (const b of list) if (b.l < side + near - 1 || b.r > innerWidth - side - near + 1) out.push(b.n + ' leaves the screen');
       const seen = [...document.querySelectorAll('.map-l')].filter((l) => l.offsetWidth).map((l) => l.getBoundingClientRect());          /* and the head of every arrow is seen: no word stands on it */
       document.querySelectorAll('.map svg g').forEach((g, i) => { const h = g.lastElementChild.getBoundingClientRect(), x = h.left + h.width / 2, y = h.top + h.height / 2; if (seen.some((r) => x > r.left && x < r.right && y > r.top && y < r.bottom)) out.push('a word covers the arrow of ' + document.querySelectorAll('.map-l')[i].textContent); });
+      for (const q of document.querySelectorAll('.map-n .pw')) {                                                                          /* and a number and its unit stand inside the line of their circle */
+        const c = q.querySelector('circle'), o = c.getBoundingClientRect(), x = o.left + o.width / 2, y = o.top + o.height / 2, in_ = o.width / 2 - parseFloat(getComputedStyle(c).strokeWidth) * o.width / (4 * c.r.baseVal.value), g = document.createRange();
+        for (const e of q.querySelectorAll('i>*')) {
+          g.selectNodeContents(e); const up = parseFloat(getComputedStyle(e).fontSize) * .36;
+          for (const r of e.textContent.trim() ? g.getClientRects() : []) { const m = (r.top + r.bottom) / 2, far = Math.max(...[r.left, r.right].flatMap((a) => [m - up, m + up].map((b) => Math.hypot(a - x, b - y)))); if (far > in_) out.push(`${e.textContent} passes its circle by ${(far - in_).toFixed(1)}`); }
+        }
+      }
       return { hits: [...new Set(out)], w: Math.round(wide.width), h: Math.round(wide.height) };
-    }, near);
+    }, [near, size.safe || 0]);
     check(name + ': nothing lies on anything', !hits.hits.length, hits.hits.join(', ') + ` (${hits.w}×${hits.h})`);
     await page.locator('.map-n').first().click();
     check(name + ': a circle says what to remember, and leads to its step', norm(await page.locator('.map-s').innerText()).includes(norm(d.map.nodes[0].say).slice(0, 12)) && (await page.locator('.map-s a[href*="/' + d.map.nodes[0].to + '"]').count()) === 1);

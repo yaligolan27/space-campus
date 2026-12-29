@@ -198,7 +198,7 @@ const turned = (k) => { const b = document.querySelectorAll('figure.sim.on .view
    the drawing stands, as under the hand of a reader who has the one control beside the text, and then half a minute of its time passes. turns: how many
    times it is then taken by a hand that tries everything it has: every slider, every button, a drag over the picture, and time that passes */
 const uses = ([turns, seed, each]) => {
-  const f = document.querySelector('figure.sim.on'), s = f.querySelector('.sim-stage'), c = s.querySelector('canvas'), g = c.getContext('2d'), rec = f._api.rec, of = f._used = f._used || {};
+  const f = document.querySelector('figure.sim.on'), s = f.querySelector('.sim-stage'), c = s.querySelector('canvas'), g = c.getContext('2d'), rec = f._api.rec, all = window._used = window._used || {}, of = all[f.dataset.sim] = all[f.dataset.sim] || {};      /* kept by its name: when the light turns the drawing is built anew, in a figure of its own */
   const p = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); p.fillStyle = f._api.colors.bg; p.fillRect(0, 0, 1, 1); const paper = new Uint32Array(p.getImageData(0, 0, 1, 1).data.buffer)[0];
   const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, any = (a) => a[Math.floor(rnd() * a.length)];
   const see = (low) => {

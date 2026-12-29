@@ -161,7 +161,7 @@
   }
   /* the film about the daily practice: the window stands round it, as round the film of a topic */
   @media (min-width:761px){
-    &:has(.reel){--room:calc(100vw - clamp(390px,44vw,660px) - 2.4*var(--pad) - 56px);--wr:calc(.574*min(var(--room),(100vh - 180px)*16/9) + 18px);--wx:calc(var(--pad) + var(--room)/2);--wy:calc(50vh + 38px)}
+    &:has(.reel){--room:calc(100vw - clamp(390px,44vw,660px) - 2.4*var(--pad) - 56px);--wr:calc(.574*min(var(--room),(100vh - 180px)*16/9) + 18px);--wx:calc(var(--pad) + var(--room)/2);--wy:calc(50vh + var(--qb)/2)}
     .reel{width:var(--room)}
   }
   /* the end of a whole course: all its windows stand inside the great one (figure() in app.js). A screen that stands has no room for it: there they are on paper */
@@ -195,7 +195,7 @@
      from how many stand in a row (--k), how many rows there are (--rows) and how many names of kinds (--names): wallsOf() in app.js */
   .kinds{
     --g:clamp(18px,2.6vw,38px);--top:88px;--say:112px;--kd:76px;--cw:calc((100vw - 2*var(--pad) - (var(--k) - 1)*var(--g))/var(--k));
-    --dd:max(140px,min(var(--cw),(100svh - var(--barh) - var(--foot) - var(--top) - var(--names)*var(--kd))/var(--rows) - var(--say)));
+    --dd:min(var(--cw),max(140px,(100svh - var(--barh) - var(--foot) - var(--top) - var(--names)*var(--kd))/var(--rows) - var(--say)));
     flex:none;gap:0;
     .knd{flex:none}
     .wall{flex:none;grid-template-columns:repeat(var(--k),minmax(0,1fr));grid-auto-rows:auto;gap:26px var(--g);padding:7px var(--pad) 26px}
@@ -215,11 +215,17 @@
       .wall{grid-template-columns:repeat(var(--n),minmax(0,1fr));padding-inline:0}
     }
   }
-  /* the first visit: the courses are great round windows side by side, with their words inside */
-  @media (min-width:761px){
+  /* the first visit: the courses are great round windows side by side, with their words inside. A phone, and a window too low for
+     words in a round one, keep the photographs from edge to edge, and what stands on them keeps the colours of the night */
+  @media (max-width:760px),(max-height:540px){
+    .pick{color-scheme:dark;color:var(--ink)}
+    body:has(.pick) header.bar{background:none;color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
+    &:has(.pick){--tip:#02040B}      /* the top of the screen is in the window (barColor() in app.js) */
+  }
+  @media (min-width:761px) and (min-height:541px){
     .pick{--hd:138px;--g:clamp(20px,3vw,44px);--dd:min((100vw - 2*var(--pad) - (var(--k) - 1)*var(--g))/var(--k),100svh - var(--barh) - var(--hd) - 26px);
       grid-template-columns:repeat(var(--k),var(--dd));grid-template-rows:auto auto auto;align-content:start;justify-content:center;gap:0 var(--g);padding:calc(var(--barh) + 10px) var(--pad) 26px;overflow:visible}
-    .pick h1{padding:0;text-shadow:none}
+    .pick h1{justify-self:center;width:max-content;max-width:calc(100vw - 2*var(--pad));padding:0;text-shadow:none}      /* one line, also over windows that are narrower than it */
     .pick .kindw{padding:12px 0 18px;text-shadow:none}
     .pick .win{grid-row:3;width:var(--dd);height:var(--dd);align-items:center;padding:0 calc(var(--dd)*.15) calc(var(--dd)*.1);border-radius:50%;text-align:center}
     .pick .win::before{background:linear-gradient(0deg,rgba(2,4,11,.86),rgba(2,4,11,.62) 34%,rgba(2,4,11,.24) 58%,transparent 76%)}
@@ -255,15 +261,15 @@
     &:has(.home):not(:has(.shelf)){--lb:54svh}
     .home,.course{padding-top:36px}      /* where the words fill the height (a phone on its side, a very small one) they would begin at once under the bar, and nothing would be seen through the window */
     @media (max-height:660px){.home:has(.shelf){padding-top:28px}}      /* and there the row of the courses is still whole on the first screen */
+    @media (max-height:480px) and (min-aspect-ratio:1/1){.course{padding-top:16px}}      /* on its side the button of a course is in the first view as well */
     .ci .lead{padding-top:24px}
-    .kinds{--g:16px;--top:64px;--say:72px;--kd:88px;--cw:calc((100vw - 40px - (var(--k2) - 1)*var(--g))/var(--k2));
+    .kinds{--g:16px;--top:64px;--say:72px;--kd:88px;--cw:calc((100vw - 2*var(--pad) - (var(--k2) - 1)*var(--g))/var(--k2));
       --dd:min(var(--cw),max(168px,(100svh - var(--barh) - var(--foot) - var(--top) - var(--kd))/2 - var(--say)));
-      .wall{grid-template-columns:repeat(var(--k2),minmax(0,1fr));gap:20px var(--g);padding:6px 20px 24px}
+      .wall{grid-template-columns:repeat(var(--k2),minmax(0,1fr));gap:20px var(--g);padding:6px var(--pad) 24px}
       .win.w2{grid-column:auto}
       .win>:is(h3,b){margin-top:12px;font-size:19px}
       .win small{font-size:14px}
     }
-    .pick{color-scheme:dark;color:var(--ink)}
     #bg{position:absolute;height:100svh}      /* a screen that is longer than the phone takes its window along */
     #bg>:is(img,.depth,.df){--open:circle(var(--lr) at 50% calc(var(--lb) - var(--lr) - var(--pt)));top:var(--pt);height:calc(max(var(--lb),var(--lw)) - var(--pt));translate:none;clip-path:var(--open)}
     #bg img[src*="/streak/"]{object-position:50% var(--pan,min(0px,var(--gz) - var(--pt) - var(--lo)*var(--h)))}
@@ -274,16 +280,16 @@
     #bg::before{content:"";display:block;position:absolute;z-index:auto;inset:0;opacity:0;background:#02040B;clip-path:circle(var(--lr) at 50% calc(var(--lb) - var(--lr)))}      /* over the photograph of a film there is night (--pt: where it begins) */
     #bg::after{content:"";display:block;position:absolute;z-index:1;inset:0 0 auto;height:calc(var(--barh) + 44px);opacity:0;background:linear-gradient(180deg,rgba(2,4,11,.6),rgba(2,4,11,.42) 40%,rgba(2,4,11,0));clip-path:circle(var(--lr) at 50% calc(var(--lb) - var(--lr)))}      /* for the words of the bar, and only in the window: a low one ends above it */
     #bg:not([data-lid="away"]):has(>.on:not(.paper))::before,#bg:not([data-lid="away"]):has(>.on:not(.paper))::after{opacity:1}
-    body:has(.home,.course,.plc,.pick) header.bar{position:relative;background:none;color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
+    body:has(.home,.course,.plc) header.bar{position:relative;background:none;color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}
     &:has(#bg>img.on:not([data-late="wait"])):has(.on-way) :is(header.bar,.on-way){background:none;color-scheme:dark;color:var(--ink);--lg-a:#FFFFFF}      /* the first moment of who comes back */
-    body:has(.pick) header.bar{position:absolute}
-    &:has(.home,.course,.plc,.pick,.player:not(.slides),.les>.les-page:not(.doc)){--tip:#02040B}      /* the top of the screen is in the window (barColor() in app.js) */
+    &:has(.home,.course,.plc,.player:not(.slides),.les>.les-page:not(.doc)){--tip:#02040B}
     /* an exam, the daily practice: its film stands in the window, and a photograph is seen as far down as the words begin.
        While there is a question of an exam only the bar stands in it, and the words pass under it */
     .player:not(.slides) .ptop{color-scheme:dark;color:var(--ink)}
     .long .ptop::before{display:none}
     .player:has(.trip,.reel,.done-s) .ptop{position:relative}
     &:has(.player .trip){--lb:calc(60px + env(safe-area-inset-top,0px) + var(--strip,clamp(104px,min(27svh,90svh - 470px),250px)))}
+    @media (min-aspect-ratio:1/1){&:has(.player .trip){--lr:150vw}}      /* on its side: the way back and the sound stand far out, and the foot of the window still reaches under them */
     &:has(.rk-talk.on){--lb:calc(84px + env(safe-area-inset-top,0px));--lr:150vw;
       #bg{position:fixed;z-index:19}
       .ptop{position:sticky}

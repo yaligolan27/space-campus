@@ -47,12 +47,12 @@
   function fit() {
     var v = NOW; if (!v || !v.box.isConnected || !v.main.isConnected) return;
     var f = v.sky, box = v.box, say = v.main.querySelector('.mp-say').getBoundingClientRect(), top = D.getElementById('bar').offsetHeight, W = box.clientWidth, H = window.innerHeight, foot = H, w, q, e, k, z, cx, cy, at;
-    var head = getComputedStyle(box).position === 'absolute', low = H < 700;      /* head: a narrow screen, and the sky is the head of the page */
+    var css = getComputedStyle(box), head = css.position === 'absolute', side = parseFloat(css.paddingLeft) || 0, low = H < 700;      /* head: a narrow screen, and the sky is the head of the page */
     if (head) { foot = say.top + window.scrollY; box.style.setProperty('--lb', foot - 14 + 'px'); }      /* the light mode: how low its window comes (light.css) */
     w = glass(box, W);
     function stands(m) {      /* [the scale of the constellation, where its middle stands], .at: every star */
       var q = w ? inside(f.p, w, { l: 24, t: head ? top + 10 : w.y - w.r, r: W - 24, b: head ? foot : H - 96 }, m, head ? 99 : 46) :
-        middle(f.p, head ? { l: 34, t: top + 14, r: W - 34, b: foot - 46 } : { l: Math.max(96, W * .06) + m, t: top + (low ? 40 : 66), r: say.left - 150 - m, b: H - (low ? 74 : 104) }, head ? 99 : 46);
+        middle(f.p, head ? { l: Math.max(34, side), t: top + 14, r: W - Math.max(34, side), b: foot - 46 } : { l: Math.max(96, W * .06) + m, t: top + (low ? 40 : 66), r: say.left - 150 - m, b: H - (low ? 74 : 104) }, head ? 99 : 46);
       q.at = f.p.map(function (p) { return [q[1] + p[0] * q[0], q[2] + p[1] * q[0]]; }); return q;
     }
     q = head ? stands(30) : beside(v.main, f, stands, { l: 14, t: top - 4, r: say.left - 14, b: H - 10, w: w }); z = q[0]; cx = q[1]; cy = q[2]; at = q.at;
@@ -64,8 +64,8 @@
     box.querySelector('.sk-l').innerHTML = f.l.map(function (l) { return line(at[l[0]], at[l[1]], lit(v.ch[l[0]], v.ch[l[1]], l[1] > l[0]), head ? 10 : 15); }).join('');
     [].forEach.call(box.querySelectorAll('.sk-s'), function (s, i) { put(s, at[i]); });
     if (head) {
-      q = numbers(box.querySelectorAll('.sk-d'), at, f.l, { l: 6, t: top - 12, r: W - 6, b: foot, w: w });
-      e = box.querySelector('.sk-b'); k = { l: 6, t: top - 10, r: W + 6, b: foot + 2, w: w }; put(e, corner(e, at, f.l, k, 24, !w, w && q, 34) || corner(e, at, f.l, k, 24, !w));      /* in a round window it stands clear of the numbers: beside one of them it would read as its name */
+      q = numbers(box.querySelectorAll('.sk-d'), at, f.l, { l: Math.max(6, side), t: top - 12, r: W - Math.max(6, side), b: foot, w: w });
+      e = box.querySelector('.sk-b'); k = { l: Math.max(6, side - 14), t: top - 10, r: Math.min(W + 6, W - side + 26), b: foot + 2, w: w }; put(e, corner(e, at, f.l, k, 24, !w, w && q, 34) || corner(e, at, f.l, k, 24, !w));      /* in a round window it stands clear of the numbers: beside one of them it would read as its name */
       v.main.querySelector('.mp-map').classList.remove('brief'); [].forEach.call(v.main.querySelectorAll('.mp-map li,.mp-map li>*,.sk-n'), function (e) { e.hidden = false; e.style.cssText = ''; });      /* a list again: nothing stays of where the names stood beside their stars */
     }
   }
