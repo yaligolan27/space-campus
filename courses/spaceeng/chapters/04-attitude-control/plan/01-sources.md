@@ -108,3 +108,14 @@
 | אפשר לעצור לוויין מתהפך בלי לדעת לאן הוא פונה. מגנטומטר ומוטות מגנטיים מספיקים, בכמה שעות. | SMAD, עמודים 406 ו-589 | תואם |
 | אחרי ההפרדה עולים מהחיישנים הפשוטים אל המדויקים. בתקלה יורדים חזרה, וקודם כול מפנים את הלוחות לשמש. | SMAD, עמודים 569 ו-587 | תואם |
 | הלולאה מאמינה לחיישן שלה גם כשהוא טועה. רק השוואה לחיישן מסוג אחר מגלה את הטעות. | [JAXA, דוח התקלה של Hitomi](https://www.jaxa.jp/press/2016/05/files/20160531_hitomi_01_j.pdf); SMAD, עמוד 586 | תואם |
+
+## הנוסחאות מול ספר לימוד או אתר רשמי, 29.12.2026
+
+כל נוסחה שבטקסט של הפרק ובמילון, ולידה העמוד שבו היא כתובה. "תואם" פירושו אותה נוסחה, גם אם הסימנים או היחידות אחרים. "נובע" פירושו שהיא מתקבלת בצעד קצר ממה שכתוב שם, והצעד מוסבר בשורה. הספרים: Curtis, "Orbital Mechanics for Engineering Students"; SMAD, "Space Mission Engineering: The New SMAD".
+
+| הנוסחה | היכן היא כתובה | התוצאה |
+|---|---|---|
+| הגלגל והגוף: `I_גלגל·ω_גלגל + I_גוף·ω_גוף = 0` | Curtis, עמוד 517; [OpenStax, University Physics, כרך 1, סעיף 11.3](https://openstax.org/books/university-physics-volume-1/pages/11-3-conservation-of-angular-momentum) | תואם |
+| חוק הבקרה: `T = −K_p·θ − K_d·ω` | SMAD, עמוד 588 | תואם |
+| מומנט: `τ = F·r` | Curtis, עמוד 13; [OpenStax, University Physics, כרך 1, סעיף 10.6](https://openstax.org/books/university-physics-volume-1/pages/10-6-torque) | תואם. שם גם לכוח שפועל באלכסון, עם סינוס של הזווית |
+| תנע זוויתי: `L = I·ω` | [OpenStax, University Physics, כרך 1, סעיף 11.2](https://openstax.org/books/university-physics-volume-1/pages/11-2-angular-momentum) | תואם |

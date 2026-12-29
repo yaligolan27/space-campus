@@ -450,7 +450,7 @@
       [-0.5, 0.1, 0.7].forEach(function (y) { line([[-3.6, y * 0.4, 0], [-1.7, y * 0.4, 0]], C.a, 2.4, 26, [5, 7], 0.9); });
       S.draw(ctx, { cam: cam, items: it, sun: [0.3, 0.7, -0.6], shine: 0.7, amb: 0.4 });
       [-0.28, 0, 0.28].forEach(function (y) { line([[-1.16, y, -0.95], [-1.16, y, -1.36]], '#4aa3e6', 4.4, 150, [16, 6], 0.95); line([[1.12, y, -1.42], [1.15, y, -1.0]], '#ff9a4a', 2.8, 80, [9, 7], 0.95); line([[1.3, y, 1.0], [1.4, y, 1.55]], '#ff9a4a', 2.8, 80, [9, 7], 0.6); });
-      word(ctx, w, 'גז חם מסובב את הטורבינה', w / 2, h - 32, '#ffb27a', K.SMALL); word(ctx, w, 'והמשאבה דוחסת את הדלק אל התא', w / 2, h - 14, '#9ccfff', K.SMALL); word(ctx, w, 'עשרות אלפי סיבובים בדקה', w / 2, 15, '#FFFFFF');
+      word(ctx, w, 'גז חם מסובב את הטורבינה', w / 2, h - 32, '#ffb27a', K.SMALL); word(ctx, w, 'והמשאבה דוחסת את הדלק אל התא', w / 2, h - 14, '#9ccfff', K.SMALL); word(ctx, w, 'אלפי סיבובים בדקה ויותר', w / 2, 15, '#FFFFFF');
     });
   }));
   Campus.gloss('g-imu', pic(0.9, function (ctx, w, h, t, C, api) {                      // nothing is seen outside: a box in the launcher feels every turn and every push by itself
