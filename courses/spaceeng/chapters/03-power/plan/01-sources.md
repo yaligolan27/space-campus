@@ -166,3 +166,20 @@
 | דעיכה רדיואקטיבית: `Q = Q₀·2^(−t / h)` | [OpenStax, University Physics, כרך 3, סעיף 10.3](https://openstax.org/books/university-physics-volume-3/pages/10-3-radioactive-decay); [NRC, זמן מחצית החיים](https://www.nrc.gov/reading-rm/basic-ref/glossary/half-life-radiological.html) | נובע. בספר הדעיכה כתובה כמעריך עם קבוע הדעיכה, וזמן מחצית החיים הוא ln 2 חלקי הקבוע |
 | גבול קרנו: `η = 1 − T_c / T_h` | [OpenStax, University Physics, כרך 2, סעיף 4.5](https://openstax.org/books/university-physics-volume-2/pages/4-5-the-carnot-cycle) | תואם |
 | חום בכבלים: `P = I²·R` | SMAD, עמוד 416 | תואם |
+
+## מדגם אקראי של משפטים, 29.12.2026
+
+מתוך 8,624 המשפטים שבשיעורים של כל שבעת הפרקים הוגרלו 200. 53 מהם הם הדרכה, שאלות וכיתובים. 42 הם חישובים והחלטות, רובם של הלוויין לדוגמה, והמספרים שבהם נבדקו שוב ויצאו אותו הדבר. 105 אומרים משהו על העולם. ל-104 מהם נמצא עמוד בספר לימוד או באתר של גוף מוכר, ואחד הוא ספירה שלנו בתמונות של NASA. איפה שהעמוד אומר זאת רק בקירוב, כתוב "קרוב". כאן הטענות של הפרק הזה.
+
+| איפה | המשפט | המקור | תוצאה |
+|---|---|---|---|
+| נושא 1 | ההקפה נמשכת יממה, והלוויין רחוק כל כך שרוב השנה הוא עובר מעל הצל או מתחתיו. | SMAD, עמודים 644 ו-650 | תואם |
+| נושא 1 | הוא מתקצר, ובזווית גדולה מספיק הוא נעלם. | SMAD, עמודים 154 ו-155 | תואם |
+| נושא 2 | מספר הפוטונים המתאימים קובע כמה אלקטרונים יזרמו, כלומר את הזרם. | [PVEducation](https://www.pveducation.org/pvcdrom/solar-cell-operation/spectral-response); [Penn State](https://courses.ems.psu.edu/eme812/node/534) | תואם |
+| נושא 2 | תא משולש צומת נותן 2.41 וולט ב-28 מעלות, ומאבד 0.0067 וולט לכל מעלה. | [AZUR SPACE, דף נתונים](https://www.azurspace.com/media/uploads/file_links/file/bdb_00010892-01-00_tj3g30-advanced_8x8.pdf) | תואם |
+| נושא 2 | דיודת מעקף נותנת לזרם דרך אחרת, וכך אובד רק התא המוצל. | SMAD, עמודים 646 ו-647 | תואם |
+| נושא 4 | 37,000 מחזורים במסלול נמוך מרשים כ-20% בלבד. | SMAD, עמוד 651; [Mitsubishi Electric, דף נתונים](https://www.mitsubishielectric.co.jp/society/space/component/pdf/LIB_BM_1.pdf) | תואם |
+| נושא 5 | בכל שנה הן מאבדות כ-4 ואט, חלק בגלל הפלוטוניום וחלק בגלל הצמדים התרמיים שנשחקים. | [NASA, שאלות ותשובות על Voyager](https://science.nasa.gov/mission/voyager/frequently-asked-questions/) | תואם |
+| נושא 5 | תא דלק הופך מימן וחמצן לחשמל ולמים. | SMAD, עמוד 649 | תואם |
+| נושא 5 | בכור מבקעים אותם בתגובת שרשרת ושולטים בקצב, ולכן אפשר לקבל קילוואטים וגם לכבות. | [האו"ם, עקרונות למקורות כוח גרעיניים](https://www.unoosa.org/oosa/en/ourwork/spacelaw/principles/nps-principles.html); [משרד האנרגיה של ארצות הברית](https://www.energy.gov/etec/system-nuclear-auxiliary-power-snap-overview) | תואם |
+| נושא 6 | מעקב משתלם כשהתנאים משתנים הרבה: בחללית שמתרחקת מהשמש, או בלוויין קטן שהלוחות שלו צמודים לגוף והזווית שלהם משתנה כל דקה. | SMAD, עמוד 654 | תואם |
