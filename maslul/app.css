@@ -1254,14 +1254,15 @@ body:has(.hush) :is(#bar,.tabbar){opacity:.35}
 .ev-m{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline;font-size:13.5px;color:var(--ink2);line-height:1.4}
 .ev-m em{font-style:normal}
 .ev-l{color:var(--ink2)}
-.ev.sm .ev-t{-webkit-line-clamp:1}
 .ev.sm .ev-m em,.ev.sm .ev-l{display:none}
+/* the name takes the lines it needs (--nl: as many as the height has room for). The hour stands under it when there is room; when there is none it wraps out of the box, which is cut there */
+@media screen{.ev:not(.xs){flex-wrap:wrap;align-content:flex-start;column-gap:24px}.ev:not(.xs) .ev-t{flex:none;width:100%;-webkit-line-clamp:var(--nl)}}
 .ev.xs{flex-direction:row;align-items:center;gap:8px;padding-block:0}
 .ev.xs .ev-t{-webkit-line-clamp:1;font-size:13.5px;flex:1;min-width:0}
 .ev.xs .ev-m{font-size:12.5px;flex:none}
 .ev.xs .ev-m em,.ev.xs .ev-l,.ev.xs:is(.chg,.ghost) .ev-m{display:none}
 .ev.nar{padding-inline:8px 6px}
-.ev.nar .ev-t{-webkit-line-clamp:2;padding-inline-end:0;font-size:13.5px;overflow-wrap:anywhere}
+.ev.nar .ev-t{padding-inline-end:0;font-size:13.5px;overflow-wrap:anywhere}
 .ev.nar.xs .ev-t{-webkit-line-clamp:1}
 .ev.nar .ev-m{display:none}
 .ev.nar .ev-x{position:static;transform:none;align-self:flex-start;margin-top:auto}
@@ -1279,10 +1280,14 @@ body:has(.hush) :is(#bar,.tabbar){opacity:.35}
 .ev.ghost .ev-x{background:var(--coral);color:var(--on-coral)}
 @media (hover:hover){button.ev:hover{background:color-mix(in srgb,var(--k) 34%,var(--bg));z-index:3}button.ev.past:hover{background:color-mix(in srgb,var(--k) 18%,var(--bg))}button.ev.int:hover{background:color-mix(in srgb,var(--ink) 18%,var(--bg))}.ad:hover{background:color-mix(in srgb,var(--k) 40%,var(--bg))}}
 .sc-dv .ev{padding:9px 16px}
-.sc-dv .ev.xs{padding-block:0}
+.sc-dv .ev.sm{padding-block:8px 6px}      /* three quarters of an hour (63 px) hold the name and the hour */
+.sc-dv .ev.xs{padding-block:0;gap:12px}
 .sc-dv .ev-t{font-size:17px}
-.sc-dv .ev.xs .ev-t{font-size:15px}
+.sc-dv .ev.xs .ev-t{flex:0 1 auto;font-size:15px}
 .sc-dv .ev-m{font-size:15px}
+.sc-dv .ev.xs .ev-m{display:flex;font-size:14px}      /* a day is wide: the hour of a short session stands after its name, also beside "הוזז" */
+.sc-dv .ev.xs:is(.chg,.ghost) .ev-t{padding-inline-end:0}
+.sc-dv .ev.xs:is(.chg,.ghost) .ev-m{display:flex;margin-inline-end:52px}
 .sc-nowl{position:absolute;inset-inline:0;height:2px;margin-top:-1px;background:var(--sun);pointer-events:none}
 .sc-nowl::before{content:"";position:absolute;z-index:5;inset-inline-start:-6px;top:-5px;width:12px;height:12px;border-radius:50%;background:var(--sun)}
 /* the card of a session, beside it */

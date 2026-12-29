@@ -4327,15 +4327,16 @@
       timed.filter(function (x) { return x.k === k && x.e.kind === 'breaks'; }).forEach(function (x) {
         var t = Math.max(0, (x.e.s - a) / 60000 - lo) * ppm, h = Math.max(4, (x.e.e - x.e.s) / 60000 * ppm), d = Math.round((x.e.e - x.e.s) / 60000);
         html += '<div class="sc-brk' + (x.e.e <= now ? ' past' : '') + '" style="top:' + Math.round(t) + 'px;height:' + Math.round(h) + 'px" title="' + esc(x.e.title + ' ' + hm(x.e.s) + '–' + hm(x.e.e)) + '">' +
-          (h >= 22 ? '<span>' + esc(breakWord(x.e.title) + (h >= 40 || wide ? ', ' + longText(d) : '')) + '</span>' : '') + '</div>';
+          (h >= 22 && !timed.some(function (y) { return y.k === k && y.e.kind !== 'breaks' && y.e.s < x.e.e && y.e.e > x.e.s; }) ? '<span>' + esc(breakWord(x.e.title) + (h >= 40 || wide ? ', ' + longText(d) : '')) + '</span>' : '') + '</div>';      /* a session that begins in the middle of a break lies over its word: then the band says it alone */
       });
       var ghosts = (SC.diff || []).filter(function (c) { return c.type === 'cancelled' && !c.from.a && dayOf(c.from.s) === k; })
         .map(function (c) { return { ghost: true, key: c.key, s: c.from.s, e: c.from.e, title: c.from.t }; });
       var items = lanes(timed.filter(function (x) { return x.k === k && x.e.kind !== 'breaks'; }).map(function (x) { return x.e; }).concat(ghosts));
       items.forEach(function (e) {
         var top = Math.max(0, (e.s - a) / 60000 - lo) * ppm, h = Math.max(17, (Math.min(e.e, a + DAY) - Math.max(e.s, a)) / 60000 * ppm - 2);
-        var w = 100 / e.lanes, size = (h < 40 ? ' xs' : h < 84 ? ' sm' : '') + (e.lanes > 1 && !wide ? ' nar' : '');      /* side by side in one day of the week: the name takes the whole width, its hour is on the axis */
-        var pos = 'top:' + Math.round(top) + 'px;height:' + Math.round(h) + 'px;inset-inline-start:calc(' + (e.lane * w).toFixed(3) + '% + 2px);width:calc(' + w.toFixed(3) + '% - 4px);--eh:' + Math.round(h) + 'px;--ln:' + Math.max(1, Math.floor(h < 84 ? (h - 2) / 21 : (h - 36) / 24));      /* --eh, --ln: on paper nobody can press it to read the rest, so its name takes all the lines it has room for (print.css) */
+        var w = 100 / e.lanes, nar = e.lanes > 1 && !wide, size = (h < (wide ? 63 : 40) ? ' xs' : h < 84 ? ' sm' : '') + (nar ? ' nar' : '');      /* side by side in one day of the week: the name takes the whole width, its hour is on the axis */
+        var pos = 'top:' + Math.round(top) + 'px;height:' + Math.round(h) + 'px;inset-inline-start:calc(' + (e.lane * w).toFixed(3) + '% + 2px);width:calc(' + w.toFixed(3) + '% - 4px);--eh:' + Math.round(h) + 'px;--ln:' + Math.max(1, Math.floor(h < 84 ? (h - 2) / 21 : (h - 36) / 24)) +      /* --eh, --ln: on paper nobody can press it to read the rest, so its name takes all the lines it has room for (print.css) */
+          ';--nl:' + Math.max(1, Math.floor(wide ? (h - 17) / 22 : (h - 11) / (nar ? 17.5 : 19.5)));      /* on the screen as well: the name comes first, and an hour that has no room under it goes (it is on the axis) */
         if (e.ghost) {
           html += '<div class="ev ag-ev ghost' + size + '" style="' + pos + '"><span class="ev-t"><s>' + esc(e.title) + '</s></span><span class="ev-m num">' + hm(e.s) + '–' + hm(e.e) + '</span><span class="ev-x">בוטל</span></div>';
           return;
