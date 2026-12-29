@@ -99,3 +99,15 @@
 | מכ"ם הוא חיישן פעיל: הגל שלו עובר עננים, גם בלילה. משטח חלק מקפיץ אותו הלאה ונראה שחור, ופינה מחזירה אותו ובוהקת. | SMAD, עמודים 495 ו-496; [DLR, מדריך למכ"ם](https://elib.dlr.de/82313/1/SAR-Tutorial-March-2013.pdf); [Alaska Satellite Facility](https://asf.alaska.edu/museum-groundstation/) | תואם |
 | הצפה מוצאים בהשוואה: מה שהיה בהיר במכ"ם ונעשה כהה. סף בהיסטוגרמה מפריד מים מיבשה, ואדם בודק. | [University of Alaska Fairbanks, הרצאה של F. Meyer](https://radar.community.uaf.edu/wp-content/uploads/sites/667/2023/04/2023-Lectures17-SurfaceWaterMapping-handouts.pdf); [NASA Earth Observatory, צבעים מדומים](https://earthobservatory.nasa.gov/features/FalseColor) | תואם |
 | מפתח סינתטי מחבר הדים לאורך הטיסה, כאילו נקלטו באנטנה אחת ענקית. הפרט הקטן ביותר הוא חצי מהאנטנה האמיתית. | SMAD, עמודים 507 ו-508; [DLR, מדריך למכ"ם](https://elib.dlr.de/82313/1/SAR-Tutorial-March-2013.pdf) | תואם |
+
+## הנוסחאות מול ספר לימוד או אתר רשמי, 29.12.2026
+
+כל נוסחה שבטקסט של הפרק ובמילון, ולידה העמוד שבו היא כתובה. "תואם" פירושו אותה נוסחה, גם אם הסימנים או היחידות אחרים. "נובע" פירושו שהיא מתקבלת בצעד קצר ממה שכתוב שם, והצעד מוסבר בשורה. הספרים: Curtis, "Orbital Mechanics for Engineering Students"; SMAD, "Space Mission Engineering: The New SMAD".
+
+| הנוסחה | היכן היא כתובה | התוצאה |
+|---|---|---|
+| מדד הצמחייה: `NDVI = (NIR − Red) / (NIR + Red)` | [NASA Earth Observatory, מדידת צמחייה](https://earthobservatory.nasa.gov/features/MeasuringVegetation/measuring_vegetation_2.php) | תואם |
+| גבול ההפרדה: `s = 1.22·λ·H / D` | SMAD, עמוד 502 | תואם |
+| אורך המוקד והפיקסל: `GSD / H = p / f` | SMAD, עמודים 168 ו-500 | תואם |
+| מחזור הכיסוי: `T = C / (w·n)` | חישוב גאומטרי | נובע. היקף כדור הארץ, חלקי הרוחב שמצולם ביום אחד |
+| הפרט הקטן ביותר במכ"ם מפתח סינתטי: `s = a / 2` | SMAD, עמוד 508 | תואם |

@@ -149,3 +149,20 @@
 | ההפסד בכבל תלוי בריבוע הזרם. מתח גבוה יותר מקטין את הזרם, ולכן לוויינים גדולים עובדים ב-50 עד 160 וולט ולא ב-28. | SMAD, עמודים 416 ו-657 | תואם |
 | בוחרים מקור לפי הספק, משך ומרחק מהשמש: סוללה לשעות, תא דלק לימים, לוחות לשנים ליד השמש, ומקור גרעיני רחוק ממנה. | SMAD, עמודים 648 ו-659 | תואם |
 | תקלה אחת לא מורידה לוויין: מגביל זרם מנתק צרכן תקול, יתירות מחליפה רכיב, ובמחסור מכבים קודם את מה שלא חיוני. | SMAD, עמודים 424 ו-658 | תואם |
+
+## הנוסחאות מול ספר לימוד או אתר רשמי, 29.12.2026
+
+כל נוסחה שבטקסט של הפרק ובמילון, ולידה העמוד שבו היא כתובה. "תואם" פירושו אותה נוסחה, גם אם הסימנים או היחידות אחרים. "נובע" פירושו שהיא מתקבלת בצעד קצר ממה שכתוב שם, והצעד מוסבר בשורה. הספרים: Curtis, "Orbital Mechanics for Engineering Students"; SMAD, "Space Mission Engineering: The New SMAD".
+
+| הנוסחה | היכן היא כתובה | התוצאה |
+|---|---|---|
+| ההספק הדרוש מהלוחות: `P_לוח = (P·T_צל / 0.65 + P·T_אור / 0.85) / T_אור` | SMAD, עמוד 643 | תואם |
+| הקיבולת הדרושה לסוללה: `C = P·T_צל / (0.9·DoD)` | SMAD, עמוד 653 | תואם |
+| הספק חשמלי: `P = I·V` | SMAD, עמוד 416 | תואם |
+| אנרגיה חשמלית: `E = P·t` | [OpenStax, University Physics, כרך 2, סעיף 9.5](https://openstax.org/books/university-physics-volume-2/pages/9-5-electrical-energy-and-power) | תואם |
+| האנרגיה של פוטון: `E = 1240 / λ` | [PVEducation, האנרגיה של פוטון](https://www.pveducation.org/pvcdrom/properties-of-sunlight/energy-of-photon) | תואם. שם 1.24 חלקי אורך הגל במיקרון, וכאן בננומטרים |
+| ההספק לפי זווית הפגיעה: `P = P₀·cos θ` | SMAD, עמוד 647 | תואם |
+| דעיכת הלוח: `Pₙ = P₀·(1 − d)ⁿ` | SMAD, עמוד 648 | תואם |
+| דעיכה רדיואקטיבית: `Q = Q₀·2^(−t / h)` | [OpenStax, University Physics, כרך 3, סעיף 10.3](https://openstax.org/books/university-physics-volume-3/pages/10-3-radioactive-decay); [NRC, זמן מחצית החיים](https://www.nrc.gov/reading-rm/basic-ref/glossary/half-life-radiological.html) | נובע. בספר הדעיכה כתובה כמעריך עם קבוע הדעיכה, וזמן מחצית החיים הוא ln 2 חלקי הקבוע |
+| גבול קרנו: `η = 1 − T_c / T_h` | [OpenStax, University Physics, כרך 2, סעיף 4.5](https://openstax.org/books/university-physics-volume-2/pages/4-5-the-carnot-cycle) | תואם |
+| חום בכבלים: `P = I²·R` | SMAD, עמוד 416 | תואם |
