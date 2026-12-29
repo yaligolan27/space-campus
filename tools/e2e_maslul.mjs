@@ -3650,6 +3650,14 @@ if (on('10b', 'the schedule and the attendance')) {
   }
   await p.setViewportSize({ width: 1440, height: 900 });
   check('in a wide window the week goes from side to side, and no name of a session is cut', wide.every(([end, cut]) => Math.abs(end) <= 1 && !cut.length), J(wide));
+  /* and in a small one the name comes first: it takes the lines that the session has room for. Its hour stands under it whole, or goes (it is on the axis): never half of it */
+  await p.setViewportSize({ width: 1024, height: 700 });
+  const lean = await p.$$eval('.sc-wk button.ev:not(.nar)', (a) => a.map((b) => {
+    const t = b.querySelector('.ev-t'), m = b.querySelector('.ev-m > .num'), k = b.getBoundingClientRect(), r = m.getBoundingClientRect(), n = t.getBoundingClientRect();
+    return { name: t.textContent, lines: Math.round(n.height / parseFloat(getComputedStyle(t).lineHeight)), cut: t.scrollHeight > t.clientHeight + 1 || n.bottom > k.bottom + 1, hour: r.right <= k.left + 1 ? 'gone' : r.bottom <= k.bottom + 1 && r.left >= k.left ? 'whole' : 'half' };
+  }));
+  await p.setViewportSize({ width: 1440, height: 900 });
+  check('in a small window a long name takes two lines: no name is cut, and no hour is cut in half', lean.length > 5 && lean.some((x) => x.lines > 1) && !lean.some((x) => x.cut || x.hour === 'half'), J(lean));
   check('the first week: no earlier week', await p.locator('[data-sc="wk"][data-v="-1"]').isDisabled());
   await p.click('.sc-ch button[data-v="k14-6"]');
   check('a change opens its session in the board', await p.locator('.sc-board button[data-v="k14-6"][aria-expanded="true"]').count() === 1 && await p.evaluate(() => document.activeElement?.getAttribute('data-v')) === 'k14-6');
