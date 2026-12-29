@@ -159,7 +159,7 @@
       flask(ctx, x, top, s, f, C.b, api);
       K.line(ctx, X, Y(0), X, Y(1.386), 'rgba(255,255,255,0.45)', 6); if (v > 0.004) K.line(ctx, X, Y(0), X, Y(v), C.you, 6);
       [[0, 'מלא: 0'], [0.693, 'קל פי 2: 0.69'], [1.386, 'קל פי 4: 1.39']].forEach(function (o) { K.line(ctx, X - 7, Y(o[0]), X + 7, Y(o[0]), '#FFFFFF', 2); word(ctx, w, o[1], X + 13, Y(o[0]), v >= o[0] - 0.004 ? C.you : '#FFFFFF', K.SMALL, 'left'); });
-      K.dot(ctx, X, Y(v), 6, C.you); word(ctx, w, 'Δv, במהירויות פליטה', w / 2, 15, '#FFFFFF'); dark(ctx, r, q.veil);
+      K.dot(ctx, X, Y(v), 6, C.you); word(ctx, w, 'Δv חלקי מהירות הפליטה', w / 2, 15, '#FFFFFF'); dark(ctx, r, q.veil);
     });
   }));
   Campus.gloss('g-ln', pic(0.82, function (ctx, w, h, t, C) {                        // equal steps up, twice as far each time
@@ -177,7 +177,7 @@
       else { ctx.save(); ctx.beginPath(); ctx.rect(cx - N.TANK.left * s, 0, N.TANK.w * s, base); ctx.clip(); flask(ctx, cx, top, s, 0.97, C.b, api); ctx.restore(); }
       T(ctx, i ? String(i) : '0', cx, h - 10, i === on ? C.you : C.text);
     }
-    T(ctx, ['', 'Δv של מהירות פליטה אחת: מסה פי 2.7', 'Δv של 2 מהירויות פליטה: מסה פי 7.4', 'Δv של 3 מהירויות פליטה: מסה פי 20', 'Δv של 4 מהירויות פליטה: מסה פי 55'][on], w / 2, 10, C.you);
+    T(ctx, ['', 'Δv שווה למהירות הפליטה: מסה פי 2.7', 'Δv פי 2 ממהירות הפליטה: מסה פי 7.4', 'Δv פי 3 ממהירות הפליטה: מסה פי 20', 'Δv פי 4 ממהירות הפליטה: מסה פי 55'][on], w / 2, 10, C.you);
   }));
 
   /* ---- topic 5: the way up ---- */
