@@ -15,8 +15,10 @@
   --on-pri:var(--m-on-pri,#FFFFFF);--on-sun:var(--m-on-sun);--on-ok:var(--m-on-ok,#FFFFFF);--on-coral:var(--m-on-coral,#FFFFFF);--on-vio:var(--m-on-vio,#FFFFFF);--on-teal:var(--m-on-teal,#14102A);
   --hair:color-mix(in srgb,var(--ink) 20%,transparent);   /* the thin line above a thing */
   --touch:color-mix(in srgb,var(--ink) 9%,transparent);   /* under the pointer */
-  --pad:clamp(20px,3.4vw,52px);                           /* from the edge of the window to the words */
+  --side:max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));   /* a phone that lies on its side: its camera stands at one side of the screen, and nothing that is read stands under it */
+  --pad:max(clamp(20px,3.4vw,52px),var(--side));          /* from the edge of the window to the words */
   --barh:84px;--foot:0px;                                 /* the bar on top; the tab bar at the foot of a phone */
+  --qb:76px;                                              /* the bar of a screen with nothing but its way back: a question, an exam, a film */
   --solid:62%;                                            /* how far down the ground of a bar is full. Under it the words fade */
   --note:#E02B35;                                         /* the red circle of what waits (.badge), the same in every look: white digits on it are easy to read */
   --glass-a:100%;--glass-f:none;
@@ -325,7 +327,7 @@ body>.beyond::after{background:linear-gradient(270deg,var(--v9),var(--v8) 40%,va
 body>.beyond.stars::after{background:linear-gradient(270deg,var(--v9),var(--v7) 40%,transparent 70%)}      /* the real sky of a constellation is dark by itself */
 #bg:is([data-lid="shut"],[data-lid="away"])::before,#bg:is([data-lid="shut"],[data-lid="away"])::after,.beyond+#bg:empty::before,.beyond+#bg:empty::after{opacity:0}      /* empty: on the way to "my progress" (underSky()) the sky behind the windows is seen as it is, until the next one is over it */
 #bg[data-lid="away"]{visibility:hidden}
-.player .rim{--cy:calc(50svh + 38px);position:fixed;inset:0 auto 0 0;width:calc(100vw - var(--col));-webkit-mask-image:linear-gradient(transparent 76px,#000 120px,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(transparent 76px,#000 120px,#000 calc(100% - 44px),transparent)}
+.player .rim{--cy:calc(50svh + var(--qb)/2);position:fixed;inset:0 auto 0 0;width:calc(100vw - var(--col));-webkit-mask-image:linear-gradient(transparent var(--qb),#000 calc(var(--qb) + 44px),#000 calc(100% - 44px),transparent);mask-image:linear-gradient(transparent var(--qb),#000 calc(var(--qb) + 44px),#000 calc(100% - 44px),transparent)}
 .player .rim.all{-webkit-mask-image:none;mask-image:none}      /* none of them goes on under the edge */
 /* the courses at the foot of the home: a heading, and every kind of courses (byKind() in app.js) with its name over its windows.
    A thin line stands between the kinds. The daily practice is beside them. --wd: a window, large enough for the number in it, --cr: the
@@ -382,7 +384,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 .pick .kindw{grid-row:2;grid-column:var(--at)/span var(--n);display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 22px;padding:12px var(--pad) 0}
 .pick .kindw h2{font-size:22px;font-weight:500;line-height:1.3;color:var(--ink2)}
 .pick .win{grid-row:1/-1;grid-column:var(--at)}
-.win{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 clamp(22px,3.4vw,56px) 54px;overflow:hidden}
+.win{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 max(clamp(22px,3.4vw,56px),var(--side)) 54px;overflow:hidden}
 .win>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .win::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,color-mix(in srgb,var(--bg) 92%,transparent),color-mix(in srgb,var(--bg) 40%,transparent) 46%,transparent 66%),linear-gradient(180deg,color-mix(in srgb,var(--bg) 66%,transparent),transparent 36%)}
 .win>:not(img){position:relative;z-index:2}
@@ -418,7 +420,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 .side .knd{flex:var(--n) 1 0}
 .side .knd+.knd>:not(.wall){padding-inline-start:clamp(18px,1.9vw,30px)}
 .wall{flex:1;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-auto-rows:minmax(236px,1fr)}
-.wall .win{flex:none;padding:0 clamp(18px,1.9vw,30px) 24px;color:var(--ink)}
+.wall .win{flex:none;padding:0 max(clamp(18px,1.9vw,30px),var(--side)) 24px;color:var(--ink)}
 :where(.side .knd:first-child) .win:first-child{padding-inline-start:var(--pad)}      /* the words of a window stand under the name of its kind */
 .wall .win.w{grid-column:span 2}
 .wall .win h3{font-size:clamp(24px,1.9vw,30px);line-height:1.15}
@@ -485,7 +487,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 @media (max-width:1240px){#bar .nav-i{padding:0 14px}.cw::before{--s:color-mix(in srgb,var(--bg) 66%,transparent)}}
 @media (min-width:981px) and (max-width:1060px){#bar[data-n="6"] .nav{gap:0}#bar[data-n="6"] .nav-i{padding:0 10px}}
 @media (min-width:761px) and (max-width:1140px){#bar .nav-i{position:relative}#bar .nav-i .badge{position:absolute;top:-4px;inset-inline-end:0;min-width:19px;height:19px;padding:0 5px;font-size:12px}}      /* the places have little room between them here: the red circle stands on the corner of its place, as on a phone, and takes no width */
-@media (min-width:761px) and (max-width:980px){header.bar{gap:12px}#bar .nav{gap:0}#bar .nav-i{padding:0 9px;font-size:15.5px;gap:6px}#bar .logo-mark + b{display:none}.course{grid-template-columns:minmax(0,1fr) 300px;gap:20px}.chs{--w:96px;--hh:min(100svh,760px)}.chs li{padding-inline-end:12px}.cw::before{inset-inline-end:-60px;background:var(--v7)}.chs .t b{font-size:16px}.chs .on .t b{font-size:17px}.shelf{flex-wrap:wrap}.day .only-d{display:none}}
+@media (min-width:761px) and (max-width:980px){header.bar{gap:12px}#bar .nav{gap:0}#bar .nav-i{padding:0 9px;font-size:15.5px;gap:6px}#bar .logo-mark + b{display:none}.course{grid-template-columns:minmax(0,1fr) calc(288px + max(12px,var(--side)));gap:20px}.chs{--w:96px;--hh:min(100svh,760px)}.chs li{padding-inline-end:max(12px,var(--side))}.cw::before{inset-inline-end:-60px;background:var(--v7)}.chs .t b{font-size:16px}.chs .on .t b{font-size:17px}.shelf{flex-wrap:wrap}.day .only-d{display:none}}
 
 /* ---- the page of a course on a wide screen: the list of topics is the one that rolls, so that the button is always in view. Where there
    is room beside the button, the two ways to learn the course (waysHtml()) stand there, and the list has their place ---- */
@@ -495,7 +497,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .cl{flex:none;width:100%}
   .course .lead{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
   .course .lead>*{flex:none}
-  .course .lead .tps{flex:0 1 auto;min-height:0;box-sizing:border-box;width:100%;padding-bottom:14px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}
+  .course .lead .tps{flex:0 1 auto;min-height:0;box-sizing:border-box;width:100%;padding-bottom:14px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 var(--above,0px),#000 calc(100% - 22px - var(--below,0px)),transparent);mask-image:linear-gradient(transparent,#000 var(--above,0px),#000 calc(100% - 22px - var(--below,0px)),transparent)}      /* edges() in app.js says how much goes on past its edges */
   .tps::-webkit-scrollbar{display:none}
 }
 /* with a mouse its rows come closer before it has to roll: in a low window a chapter of eight topics showed seven of them, and nothing said that there are more */
@@ -507,7 +509,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 @media (min-width:1180px){
   .course .lead{display:grid;grid-template:auto auto minmax(0,1fr) auto/auto minmax(0,1fr)}
   .course .lead>*{grid-column:1/-1}
-  .course .lead>.acts{grid-area:4/1}
+  .course .lead>.ways~.acts{grid-area:4/1}      /* without the two ways beside it (an exam, the Apollo system) it stands after the last words */
   .course .lead>.ways{grid-area:4/2;align-self:end;margin:0;margin-block-end:5px;margin-inline-start:18px}
 }
 
@@ -529,12 +531,34 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .course .lead .tps{margin-top:12px}
   .tps a{min-height:36px;font-size:17px}
   .course .lead .tps li{flex-basis:36px}
-  .course .acts{margin-top:8px}
+  .course .acts{margin-top:8px}.course p+.acts{margin-top:20px}      /* after a list that ends slowly, and after a sentence */
   .rim~.stage .tally .all{display:none}      /* the end of an exam: only what was missed is listed, and the button is in view */
   .plc:has(.df-n){padding-bottom:16px}
   .plc:has(.df-n) .lead{min-height:calc(100svh - var(--barh) - 16px)}
 }
-@media (min-width:761px) and (max-height:460px){.course .lead>p:not(.nm){margin-top:8px;font-size:17px;max-width:34em}}      /* a phone held sideways: the words of a big exam, with their button in sight */
+/* a window that is lower still (a phone on its side, a page made much larger): a list that rolls inside it would have no row to show. There the page itself rolls:
+   the button and the two ways stand in one row right under the name, the topics after them, and the wheel stays in its place */
+@media (max-height:480px) and (min-aspect-ratio:1/1){
+  :root{--qb:56px}
+  .course .lead{display:flex;flex-flow:row wrap;align-items:center;gap:0 16px}
+  .course .lead>*{flex:0 0 100%}
+  .course .lead>:is(.acts,.ways){order:1;flex:none;margin:14px 0 0}
+  .course .lead>.ways{order:2}
+  .course .lead>:is(.inf,.tps){order:3}
+  .course .lead>p+p:not(.nm){order:4;margin-top:14px}      /* a big exam has two sentences: the second is only an advice, and the button comes before it, whole in the first view */
+}
+@media (min-width:761px) and (max-height:480px){
+  .course{height:auto;min-height:calc(100svh - var(--barh) - var(--foot));grid-template-rows:auto;align-items:start}
+  .cw{max-height:none;padding-bottom:22px}
+  .course .lead .tps{margin-top:14px;overflow:visible;-webkit-mask-image:none;mask-image:none}
+  .course .lead>p:not(.nm){margin-top:8px;font-size:17px;max-width:34em}
+  .course .acts .btn{min-width:140px}
+  .course .ways button{padding:4px 14px}
+  .chw{grid-template-rows:minmax(0,1fr);align-content:stretch}
+  .chs{position:sticky;top:0;align-self:start}
+}
+/* where the page of a screen that is one photograph rolls (a phone, a low window), its words would pass over the bar, which has no ground there: it goes up with them */
+@media (max-width:760px),(max-height:560px){body:has(.home,.course,.plc) header.bar{position:relative}}
 
 @media (min-width:761px) and (max-height:620px){
   .shelf{--cr:calc(116px*var(--wider,1));--kh:25px}
@@ -547,10 +571,11 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 
 /* ---- a phone: the photograph stands above, the words come under it, and the places are at the foot ---- */
 @media (max-width:760px){
-  :root{--barh:calc(64px + env(safe-area-inset-top,0px));--foot:calc(66px + env(safe-area-inset-bottom,0px));--solid:calc(100% - 24px)}      /* as an app on the home screen the bar is taller, and its words stand lower */
+  :root{--pad:max(20px,var(--side));--barh:calc(64px + env(safe-area-inset-top,0px));--foot:calc(66px + env(safe-area-inset-bottom,0px));--solid:calc(100% - 24px)}      /* as an app on the home screen the bar is taller, and its words stand lower */
   .only-d{display:none!important}
   .only-m{display:revert}
-  header.bar{gap:12px;padding-top:env(safe-area-inset-top,0px)}
+  header.bar{z-index:31;gap:12px;padding-top:env(safe-area-inset-top,0px)}
+  .menu{max-height:calc(100svh - var(--barh) - 8px - env(safe-area-inset-bottom,0px))}      /* on a phone on its side it takes the whole height, and lies over the places at the foot */
   .brand .logo-word{height:23px}
   .brand .logo-mark{height:28px}
   #bar .emblems{display:inline-flex}
@@ -579,14 +604,14 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .tab.on{color:var(--ink);font-weight:500}
   .tab .ic{width:24px;height:24px}
   .tab .badge{position:absolute;top:2px;inset-inline-start:calc(50% + 6px)}
-  .wrap,.main{padding:10px 20px 36px}
+  .wrap,.main{padding:10px var(--pad) 36px}
   .wrap{gap:26px}
   .hello p{font-size:17px}
   .tiles{grid-template-columns:minmax(0,1fr)}
   .cols{gap:26px}
   .col-side{max-width:none}
-  .home{padding:0 20px 14px}
-  .home .lead::before,.cw::before{inset:-20px -20px 30%;background:var(--v5);filter:blur(24px)}      /* the words fill the width here */
+  .home{padding:0 var(--pad) 14px}
+  .home .lead::before,.cw::before{inset:-20px calc(-1*var(--pad)) 30%;background:var(--v5);filter:blur(24px)}      /* the words fill the width here */
   .cw::before{background:linear-gradient(180deg,var(--v7) 90px,var(--v5) 170px)}      /* above them stand the small ones: how much is left, and which chapter */
   .home .lead{align-self:end;padding:0 0 22px;max-width:none}
   .home h1{font-size:38px}
@@ -599,7 +624,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .shelf{--wd:min(76px,20.4vw);--mn:68px;--cr:92px;--kh:25px;gap:0;align-items:flex-start}
   .crsw{--gp:6px;flex:1}
   .crsw h2{margin-bottom:4px;font-size:20px}
-  .crss{margin:0 -20px 0 0;padding:4px 20px 0 10px}
+  .crss{margin:0 calc(-1*var(--pad)) 0 0;padding:4px var(--pad) 0 10px;scroll-padding-inline:var(--pad) 20px}
   .crss .kindw{font-size:14px}
   .crsw[data-n="3"] .crss{margin-left:-14px;padding-left:16px}      /* three windows share the width; when there are more, the row goes on under the edge */
   .crsw[data-n="3"] .knd{flex:var(--n) 1 0;min-width:0}
@@ -638,30 +663,31 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   a.now small{font-size:15px}
   .pick{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr;grid-auto-rows:1fr;overflow:visible}      /* one under the other: the first window begins behind the question */
   .pick h1,.pick .kindw{text-align:start}
-  .pick h1{padding:calc(74px + env(safe-area-inset-top,0px)) 20px 0;font-size:33px}
-  .pick .kindw{grid-column:1;grid-row:calc(var(--at) + 2);align-self:start;justify-content:start;padding:14px 20px 0}
+  .pick h1{padding:calc(74px + env(safe-area-inset-top,0px)) var(--pad) 0;font-size:33px}
+  .pick .kindw{grid-column:1;grid-row:calc(var(--at) + 2);align-self:start;justify-content:start;padding:14px var(--pad) 0}
   .pick .kindw h2{font-size:18px}
   .pick .kindw:nth-of-type(1){grid-row:2;padding-top:8px}
   .pick .win{grid-column:1;grid-row:calc(var(--at) + 2);min-height:41svh}
-  .win{padding:0 20px 24px}
+  .win{padding:0 var(--pad) 24px}
   .win::before{background:linear-gradient(0deg,var(--v9),var(--v7) 40%,var(--v5) 62%,transparent 94%),linear-gradient(180deg,var(--v7),transparent 36%)}
   .pick .win:nth-of-type(1){grid-row:1/4;min-height:max(41svh + 100px,390px)}      /* the question of the page stands over it */
   .win h3{font-size:32px}
   .win p{font-size:17px;margin:6px 0 2px}
   .win small{font-size:15px}
   .win .btn{margin-top:14px;min-height:50px;font-size:18px}
-  .walls h1{padding:4px 20px 16px;font-size:32px}
+  .walls h1{padding:4px var(--pad) 16px;font-size:32px}
   .kinds,.kinds.side{flex-direction:column;gap:22px}
   .side .knd{flex:var(--n) 0 auto}
-  .kinds .kindw,.side .knd+.knd>.kindw{padding:0 20px;font-size:20px}
-  .kinds .knd>p,.side .knd+.knd>p{margin-bottom:12px;padding:0 20px;font-size:16px}
+  .kinds .kindw{font-size:20px}
+  .kinds .knd>p{margin-bottom:12px;font-size:16px}
+  .side .knd+.knd>:not(.wall){padding-inline:var(--pad)}
   .kinds .none>p{margin-bottom:0}
   .wall{grid-template-columns:repeat(var(--c2),minmax(0,1fr));grid-auto-rows:minmax(46vw,1fr)}      /* a few courses fill the screen, many of them scroll */
-  .wall .win,.wall .win.w{grid-column:auto;padding:0 14px 14px}
+  .wall .win,.wall .win.w{grid-column:auto;padding:0 max(14px,var(--side)) 14px}
   .wall .win.w2{grid-column:span 2}
   .wall .win h3{font-size:20px}
   .wall .win small{margin-top:2px;font-size:14px;line-height:1.35}
-  .course{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:10px;height:auto;min-height:calc(100svh - var(--barh) - var(--foot));padding:0 20px}
+  .course{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:10px;height:auto;min-height:calc(100svh - var(--barh) - var(--foot));padding:0 var(--pad)}
   .cw,.cl{max-width:none}
   .cl{margin-bottom:16px}
   .cl-t{font-size:15px}
@@ -681,7 +707,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .tpo .inf .ic{transform:rotate(90deg)}
   /* the wheel lies at the foot of a phone, under the thumb: the windows and their numbers, and the words above them name the
      chosen one */
-  .chw{align-self:auto;margin:0 -20px}
+  .chw{align-self:auto;margin:0 calc(-1*var(--pad))}
   .chw::before{display:none}
   .chs{--w:84px;display:flex;height:134px;padding:0 calc(50% - 33px);overflow:auto hidden;scroll-snap-type:x mandatory;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
   .chs li{flex:none;box-sizing:border-box;width:66px;height:134px;padding:6px 0 0;overflow-x:visible;overflow-y:clip}
@@ -692,6 +718,11 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
   .chs .on .k{color:var(--ink);font-weight:600}
 }
 @media (max-width:760px) and (max-height:700px){.course .cl{margin-bottom:10px}.course .ways{margin-top:9px}}      /* a small phone: the course with its chapters is seen whole, without a scroll */
+@media (max-width:760px) and (max-height:480px) and (min-aspect-ratio:1/1){      /* and one on its side: the button stands beside the two ways, in the first view */
+  .course h1,.cl~h1{font-size:28px}
+  .course .cl{margin-bottom:6px}
+  .course .lead>:is(.acts,.ways){flex:1 1 0;width:auto;margin-top:10px}
+}
 /* the narrowest phones: a name of two words beside the sign (the Apollo system) stands in two short lines, so the letter of the user stays inside the screen */
 @media (max-width:374px){.brand .logo-mark + b{width:min-content;font-size:17px;line-height:1.08}}
 
@@ -702,7 +733,7 @@ body:has(.pick) header.bar{position:absolute;inset:0 0 auto}
 body.in-player{--foot:0px}
 .player,.plc{--col:clamp(390px,44vw,660px)}
 .player{display:flex;flex-direction:column;min-height:100svh}
-.ptop{position:sticky;top:0;z-index:20;flex:none;display:flex;align-items:center;gap:18px;height:76px;padding:0 clamp(14px,2.6vw,40px)}
+.ptop{position:sticky;top:0;z-index:20;flex:none;display:flex;align-items:center;gap:18px;height:var(--qb);padding:0 max(clamp(14px,2.6vw,40px),var(--side))}
 .ptop>*{flex:1 1 0;min-width:0}
 .ptop .back{align-self:center;color:var(--ink);font-weight:500;white-space:nowrap}
 .ptop-m{flex:0 1 420px;display:grid;justify-items:center;gap:6px}
@@ -719,7 +750,7 @@ body.in-player{--foot:0px}
 .steps .d{background:var(--ink)}
 .steps .c{background:var(--sun)}
 .stage{flex:1;display:flex;flex-direction:column;width:var(--col);padding-block:0 44px;padding-inline-start:var(--pad)}
-.stage:has(>.done-s,>.app-load){justify-content:center;padding-bottom:76px}
+.stage:has(>.done-s,>.app-load){justify-content:center;padding-bottom:var(--qb)}
 .ask{padding-top:var(--top,10svh);font-size:clamp(19px,1.5vw,22px);line-height:1.5}
 .kick{font-size:17px;line-height:1.4;color:var(--mut)}
 .ask .kick{margin-bottom:12px}
@@ -784,7 +815,7 @@ body.in-player{--foot:0px}
 .rate .btn{min-width:124px;min-height:52px;font-size:18px}
 
 /* the room beside the words of the daily practice (tripHtml() in app.js): the film that stands behind the screen is seen there, or Riki stands in it */
-.trip{position:fixed;inset-block:76px 0;inset-inline-end:0;width:calc(100vw - var(--col));display:grid;grid-template-rows:100%;place-items:center;pointer-events:none}
+.trip{position:fixed;inset-block:var(--qb) 0;inset-inline-end:0;width:calc(100vw - var(--col));display:grid;grid-template-rows:100%;place-items:center;pointer-events:none}
 .plc{width:var(--col);padding:0 0 60px;padding-inline-start:var(--pad)}
 .plc .lead{display:flex;flex-direction:column;justify-content:center;min-height:calc(100svh - var(--barh) - var(--foot) - 60px)}
 .plc:has(.folds) .lead{min-height:calc(100svh - var(--barh) - 130px)}
@@ -835,7 +866,7 @@ body.in-player{--foot:0px}
    seven in the dark (-d), a strip of the lit one for each (-l), the golden outline of the present one (-g), and a button on each (-b) */
 body:has(.fleet){background:#02040B;color-scheme:dark}
 .fleet{color-scheme:dark;color:var(--ink)}
-.fl-p{position:fixed;inset:0;overflow:hidden;direction:ltr;background:#02040B;opacity:0}
+.fl-p{position:fixed;inset:0;padding-inline:var(--side);overflow:hidden;direction:ltr;background:#02040B;opacity:0}      /* the room at the sides moves nothing here: lineup() in streak.js reads it */
 .fl-p.on{opacity:1}
 .fl-i,.fl-i i,.fl-b{position:absolute}
 .fl-i i{inset:0;background:0 0/100% 100% no-repeat;opacity:0}
@@ -850,7 +881,7 @@ body:has(.fleet){background:#02040B;color-scheme:dark}
 .fleet .fl-w h1{font-size:clamp(30px,5.4vh,50px);line-height:1.08;text-wrap:balance}
 .fleet .fl-w>p:not(.df-h){margin-top:10px;font-size:19px}
 .fleet .fl-w .acts{margin-top:20px}
-@media (min-width:761px){.fleet .stage>.fl-w{position:fixed;inset-inline-start:var(--pad);top:var(--fl-y,40vh);width:min(var(--fl-w,430px),40vw);min-height:0;transform:translateY(-50%)}}
+@media (min-width:761px),(orientation:landscape){.fleet .stage>.fl-w{position:fixed;inset-inline-start:var(--pad);top:var(--fl-y,40vh);width:min(var(--fl-w,430px),40vw);min-height:0;transform:translateY(-50%)}}
 .fl-f{position:fixed;inset:0;z-index:60;background:#02040B;opacity:0}
 .fl-f.on{opacity:1}
 .fl-f video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
@@ -908,7 +939,7 @@ body:has(.hush) :is(#bar,.tabbar){opacity:.35}
 .rv-rem input{height:44px;padding:0 14px;border:1.5px solid var(--line2);border-radius:14px;background:none;font:inherit;color:var(--ink)}
 
 /* ---- a film beside the words ---- */
-.reel{position:fixed;inset-block:76px 0;inset-inline-end:var(--pad);width:calc(100vw - var(--col) - 2.4*var(--pad));margin:0;display:grid;place-items:center}
+.reel{position:fixed;inset-block:var(--qb) 0;inset-inline-end:var(--pad);width:calc(100vw - var(--col) - 2.4*var(--pad));margin:0;display:grid;place-items:center}
 .reel video{width:min(100%,(100svh - 180px)*16/9);aspect-ratio:16/9;border-radius:22px;background:#000000;display:block}
 
 /* ---- the podcast, the slides and the notebook of a chapter (made in NotebookLM, uploaded on /admin/media.html) ---- */
@@ -947,6 +978,7 @@ body:has(.hush) :is(#bar,.tabbar){opacity:.35}
 .slides .stage{width:100%;max-width:1280px;margin-inline:auto;padding:0 var(--pad) 40px}
 .slides h1{font-size:28px;text-align:center}
 .slides .md-host{margin-top:18px}
+.slides .md-host>p{text-align:center}.slides .md-host>.acts{justify-content:center}      /* what is said in place of the slides stands under the name, like they do */
 .md-slide{width:min(100%,(100svh - 330px)*16/9);margin:0 auto;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:var(--sf);touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .md-slide img{display:block;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none}
 .md-nav{display:flex;align-items:center;justify-content:center;gap:18px;margin:14px 0}
@@ -984,9 +1016,9 @@ body:has(.hush) :is(#bar,.tabbar){opacity:.35}
 
 @media (max-width:760px){
   .player,.plc,.md{--col:100%}
-  .ptop{gap:12px;height:calc(56px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 20px 0 14px}
+  .ptop{gap:12px;height:calc(56px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) var(--pad) 0 max(var(--pad) - 6px,var(--side))}
   .ptop .back span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-  .player:has(.done-s) .ptop,body:has(.plc .folds) header.bar{position:relative}
+  .player:has(.done-s) .ptop{position:relative}
   .ptop-m{flex:0 1 auto}
   .ptop:has(.steps:not(:empty)) .back{flex:0 0 clamp(42px,58px - (390px - 100vw)*.5,58px)}
   .ptop-t{font-size:clamp(15px,4.4vw,17px)}
@@ -995,7 +1027,7 @@ body:has(.hush) :is(#bar,.tabbar){opacity:.35}
   .ptop .left{font-size:clamp(14.5px,4.1vw,16px)}
   .steps.many{gap:0;border-radius:3px;overflow:hidden}
   .steps.many i{border-radius:0}
-  .stage{padding:0 20px calc(16px + env(safe-area-inset-bottom,0px))}
+  .stage{padding:0 var(--pad) calc(16px + env(safe-area-inset-bottom,0px))}
   .stage:has(>.done-s){justify-content:flex-start;padding-top:24px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
   /* over a photograph the words stand at its foot, as on the home; under the Earth or a film they begin right below it */
   .player:not(:has(.trip,.reel,.rim)) .done-s>h1{margin-top:auto}
@@ -1033,10 +1065,10 @@ body:has(.hush) :is(#bar,.tabbar){opacity:.35}
   .player:has(>.trip:empty):has(.done-s)>.trip{flex:1 0 auto}
   .player:has(>.trip:empty):has(.done-s)>.stage{flex:none;padding-top:0}
   .trip:empty~:is(.lead,.stage){position:relative;z-index:0}
-  .trip:empty~:is(.lead,.stage)::before{content:"";position:absolute;z-index:-1;inset:-34px -20px 0;background:linear-gradient(180deg,transparent,var(--v5) 26px,var(--v9) 46px,var(--bg) 64px)}      /* short: the foot of the launcher is seen over the words */
+  .trip:empty~:is(.lead,.stage)::before{content:"";position:absolute;z-index:-1;inset:-34px calc(-1*var(--pad)) 0;background:linear-gradient(180deg,transparent,var(--v5) 26px,var(--v9) 46px,var(--bg) 64px)}      /* short: the foot of the launcher is seen over the words */
   .trip:empty~.stage::before{inset-inline:0}
-  .trip:empty~.folds{margin-inline:0;padding-inline:20px;background:var(--bg)}
-  .plc>:not(.trip){margin-inline:20px}
+  .trip:empty~.folds{margin-inline:0;padding-inline:var(--pad);background:var(--bg)}
+  .plc>:not(.trip){margin-inline:var(--pad)}
   .plc .lead,.plc:has(.folds) .lead{min-height:0;padding:26px 0 30px}
   .done-s{flex:1;display:flex;flex-direction:column}
   .done-s h1,.plc h1{font-size:35px}
@@ -1066,15 +1098,17 @@ body:has(.hush) :is(#bar,.tabbar){opacity:.35}
     .plc .lead:has(.df-n){padding:20px 0 6px}
     .plc:has(.df-n){padding-bottom:14px}
   }
+  @media (orientation:portrait){
   .fleet .stage{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:18px}
   .fleet .fl-w{flex:none;width:100%}
   .fleet .fl-w h1{font-size:27px}
   .fleet .fl-w>p:not(.df-h){margin-top:6px;font-size:17px}
   .fleet .fl-w>.df-h{font-size:15.5px;margin-bottom:4px}
   .player.fleet .fl-w>.acts{margin-top:14px;padding-top:0}
-  .fleet .fl-w::before{content:"";position:absolute;z-index:-1;inset:-12px -20px -18px;background:linear-gradient(180deg,rgba(2,4,11,0),rgba(2,4,11,.7) 16px,rgba(2,4,11,.9) 52px)}      /* the water darkens under the words, which stand on the reflections */
+  .fleet .fl-w::before{content:"";position:absolute;z-index:-1;inset:-12px calc(-1*var(--pad)) -18px;background:linear-gradient(180deg,rgba(2,4,11,0),rgba(2,4,11,.7) 16px,rgba(2,4,11,.9) 52px)}      /* the water darkens under the words, which stand on the reflections */
   .fl-b b{font-size:12.5px}
   .fl-b span,.fl-b.mum b{display:none}
+  }
   .done-s>p,.plc .lead>p{font-size:18px;margin-top:10px}
   .done-s h1+p,.plc .lead h1+p{margin-top:12px}
   .plc .week{margin-top:24px;justify-content:space-between}
@@ -1092,6 +1126,15 @@ body:has(.hush) :is(#bar,.tabbar){opacity:.35}
   .md-slide{width:100%;border-radius:12px}
   .md-thumbs button{width:92px}
 }
+/* all the launchers on a phone that lies on its side: the words stand beside the tall ones, as on a computer, in the sizes of a phone */
+@media (max-height:480px) and (orientation:landscape){
+  .fleet .fl-w>.df-h{font-size:15.5px;margin-bottom:4px}
+  .fleet .fl-w h1{font-size:26px}
+  .fleet .fl-w>p:not(.df-h){margin-top:6px;font-size:16.5px;line-height:1.4}
+  .player.fleet .fl-w>.acts{margin-top:12px;padding-top:0}
+  .fleet .fl-w .acts .btn{width:auto;min-height:48px}
+}
+@media (max-width:760px) and (orientation:landscape){.fleet .stage>.fl-w{width:min(var(--fl-w,300px),46vw)}}
 
 /* ---- the in-person system: the course schedule (#/sys/schedule) ----
    First what is on and what comes after it, in words beside a round window; under them the calendar. Amber is only where we are
@@ -1328,7 +1371,7 @@ body:has(.hush) :is(#bar,.tabbar){opacity:.35}
   .ci #ciBody{display:grid;grid-template-rows:1fr auto;min-height:calc(100svh - var(--barh) - var(--foot) - 24px)}
   .ci{padding-bottom:24px}
   .ci:has(.folds) .lead,.ci .lead{position:relative;z-index:0;align-self:end;min-height:0;padding:0 0 24px}
-  .ci .lead::before{content:"";position:absolute;inset:-14px -20px 22%;z-index:-1;background:var(--v7);filter:blur(22px);pointer-events:none}      /* the date is the highest line, and there the photograph is at its brightest */
+  .ci .lead::before{content:"";position:absolute;inset:-14px calc(-1*var(--pad)) 22%;z-index:-1;background:var(--v7);filter:blur(22px);pointer-events:none}      /* the date is the highest line, and there the photograph is at its brightest */
   .ci .lead>.nm{margin-bottom:8px;font-size:16px}
   .ci .lead>.ci-msg{font-size:17px}
   .ci .week{justify-content:flex-start;gap:22px}
@@ -1443,7 +1486,7 @@ body:has(.hush) :is(#bar,.tabbar){opacity:.35}
    fills it, the words stand at the right and the name of every chapter beside its star. Under 1000px the sky is the head of the page and
    rolls with it, and the names are a list under the words. Which of the two it is, is written here alone: sky.js asks .sky-me */
 :root:has(.mp){--say:clamp(360px,31vw,470px);--e:calc(var(--pad) + var(--say))}      /* the width of the words, and where they end */
-.sky-me{position:fixed;inset:0;z-index:-1;opacity:0;pointer-events:none}
+.sky-me{position:fixed;inset:0;z-index:-1;padding-inline:var(--side);opacity:0;pointer-events:none}      /* the room at the sides moves nothing here: sky.js reads it, and keeps the names and the numbers out of it */
 .sky-me.on{opacity:1}
 .sky-me,#bg .sky-was{overflow:hidden;isolation:isolate;background:var(--bg)}
 :is(.sky-me,.sky-was)::after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,var(--v9),var(--v8) var(--e,30%),var(--v5) calc(var(--e,30%) + 9vw),transparent calc(var(--e,30%) + 27vw)),linear-gradient(180deg,var(--v5),transparent 18%)}
@@ -1547,7 +1590,7 @@ p.mp-c,.mp-c:is([aria-pressed="true"],[aria-expanded]){color:var(--ink)}
 }
 @media (max-width:760px){
   /* on a phone the numbers stand side by side, and the chapters under them */
-  .mp{display:block;padding-inline:20px}
+  .mp{display:block;padding-inline:var(--pad)}
   .mp h1{font-size:33px}
   .mp-p{margin-top:6px;font-size:17px}
   .mp-cs{gap:0 22px;margin-bottom:6px}
@@ -2052,7 +2095,7 @@ a.mng-c{display:flex;align-items:center;gap:16px 22px}
   .lks-h{margin-top:-18px}
   .lks-h h1{font-size:30px}
   .lks h2{margin-bottom:8px;font-size:18px}
-  .lk-g{flex-wrap:nowrap;gap:12px;margin:0 -20px;padding:8px 20px 6px;overflow:auto hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+  .lk-g{flex-wrap:nowrap;gap:12px;margin:0 calc(-1*var(--pad));padding:8px var(--pad) 6px;overflow:auto hidden;scrollbar-width:none;overscroll-behavior-x:contain}
   .lk-g::-webkit-scrollbar{display:none}
   .lk{--w:60px;gap:11px;width:72px}
   .lk b{font-size:14px}

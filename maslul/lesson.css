@@ -17,7 +17,7 @@
   --vio:#C4ACF2;--vios:rgba(196,172,242,.16);--vioi:#D9C9FA;--on-vio:#1A0F38;
   --x-blue:#77C9F3;--x-orange:#FF935C;--x-green:#67DAB2;--x-rose:#F89DA8;--x-violet:#C4ACF2;--x-gold:#F4C767;
   --veil:rgba(2,4,11,.9);--veil2:rgba(2,4,11,.78);--veil5:rgba(2,4,11,.61);--veil3:rgba(2,4,11,.5);--veil4:rgba(2,4,11,.22);--veil0:rgba(2,4,11,0);--drop:rgba(0,0,0,.55);
-  --col:var(--lc,clamp(350px,40vw,620px));--gap:var(--lg,clamp(18px,3.4vw,52px));--barh:76px;--air:clamp(30px,2.7vw,40px);--step:clamp(72px,11vh,104px);
+  --col:var(--lc,clamp(350px,40vw,620px));--gap:var(--lg,max(clamp(18px,3.4vw,52px),var(--side)));--barh:76px;--air:clamp(30px,2.7vw,40px);--step:clamp(72px,11vh,104px);
   position:fixed;inset:0;overflow:hidden;color-scheme:dark;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;
 }
 html:has(.les){overflow:hidden;overscroll-behavior:none}
@@ -54,7 +54,7 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
 .les-roll{overflow-anchor:none;position:absolute;inset:0;z-index:1;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr);scrollbar-width:thin;scrollbar-color:var(--line2) transparent;-webkit-mask-image:linear-gradient(transparent calc(var(--barh)*.62),#000 var(--barh));mask-image:linear-gradient(transparent calc(var(--barh)*.62),#000 var(--barh))}
 .les-roll>*{grid-area:1/1;min-width:0}
 .les-front{position:sticky;top:0;z-index:2;align-self:start;height:var(--h,100dvh);pointer-events:none}
-.les-stage,.les-front>.les-vx{position:absolute;inset-block:calc(var(--barh) + 6px) 16px;inset-inline:auto clamp(12px,2vw,30px);width:calc(100% - var(--col) - clamp(24px,4vw,60px));height:calc(100% - var(--barh) - 22px)}
+.les-stage,.les-front>.les-vx{position:absolute;inset-block:calc(var(--barh) + 6px) 16px;inset-inline:auto max(clamp(12px,2vw,30px),var(--side));width:calc(100% - var(--col) - clamp(12px,2vw,30px) - max(clamp(12px,2vw,30px),var(--side)));height:calc(100% - var(--barh) - 22px)}
 .les-stage{border:0;background:transparent;color-scheme:dark;opacity:0}
 .staged:not(.photo) .les-stage{opacity:1;pointer-events:auto}
 .photo .les-stage{visibility:hidden}
@@ -69,32 +69,32 @@ body.in-les{background:#02040B;overflow:hidden;overscroll-behavior:none}
 .les-p+.les-p.far{margin-top:var(--step)}                     /* a new step, a question and its answer, a challenge: lesson.js, TEXT */
 .les-p:is(:first-child,:last-child){min-height:var(--h,100svh);display:grid;grid-template-columns:minmax(0,1fr);align-content:center;padding-top:var(--barh)}
 .les-p:last-child:not(.wide,:first-child){align-content:start;padding-top:0;min-height:0;padding-bottom:calc((var(--h,100svh) - var(--barh))/2 - 80px)}      /* room to bring the last words to the line, and no hole before them */
-.les-p.wide{width:auto;min-height:var(--h,100svh);display:grid;grid-template-columns:minmax(0,1fr);align-content:center;padding:calc(var(--barh) + 10px) clamp(16px,2.6vw,40px) 44px}
+.les-p.wide{width:auto;min-height:var(--h,100svh);display:grid;grid-template-columns:minmax(0,1fr);align-content:center;padding:calc(var(--barh) + 10px) max(clamp(16px,2.6vw,40px),var(--side)) 44px}
 .les-p:has(.les-def){position:relative;z-index:5}
 .les-in{position:relative;isolation:isolate;pointer-events:auto;font-size:clamp(19px,1.6vw,25px);line-height:1.58;text-wrap:pretty}
 .off>.les-in{pointer-events:none}
 .leap .les-col{opacity:0}
 
 /* ---- the bar: the way back, a segment for every part of the topic, the contents and the glossary ---- */
-.les-top{position:absolute;inset:0 0 auto;z-index:6;box-sizing:border-box;height:var(--barh);display:grid;grid-template-columns:1fr minmax(0,520px) 1fr;align-items:center;gap:22px;padding:0 clamp(16px,2.6vw,40px)}
+.les-top{position:absolute;inset:0 0 auto;z-index:6;box-sizing:border-box;height:var(--barh);display:grid;grid-template-columns:1fr minmax(0,520px) 1fr;align-items:center;gap:22px;padding:0 max(clamp(16px,2.6vw,40px),var(--side))}
 .les-top :is(a,button){display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0;border:0;background:none;color:var(--ink);font-size:17px;font-weight:500;text-decoration:none;white-space:nowrap}
 .les-back{justify-self:start}
 .les-back .flip{transform:scaleX(-1)}
 .les-tools{justify-self:end;display:flex;gap:26px}
 .les-tools .ic{width:20px;height:20px}
 /* the panel of the reading view, under the bar (the samples are those of the design screen) */
-.les-vs{inset-inline-end:clamp(12px,2.2vw,34px);top:calc(var(--barh) - 6px);z-index:38;display:flex;gap:18px 34px;width:auto;padding:18px 22px 20px;background:color-mix(in srgb,var(--sf2) calc(var(--glass-a) + 18%),transparent)}
+.les-vs{inset-inline-end:max(clamp(12px,2.2vw,34px),var(--side));top:calc(var(--barh) - 6px);z-index:38;display:flex;gap:18px 34px;width:auto;max-width:calc(100vw - 2*max(clamp(12px,2.2vw,34px),var(--side)));padding:18px 22px 20px;background:color-mix(in srgb,var(--sf2) calc(var(--glass-a) + 18%),transparent)}
 .les-vs[hidden]{display:none}
 .les-vs h2{margin:0 0 16px;font-size:16px;font-weight:600;line-height:1.3}
-.les-vs .lk-g{flex-wrap:nowrap;gap:12px}
+.les-vs .lk-g{flex-wrap:nowrap;gap:12px;margin:0;padding:0;overflow:visible}
 .les-vs .lk{--w:58px}
 .les-vs .lk>.lk-p{width:84px}
 .les-vs .lk b{min-height:0;white-space:nowrap}
-@media (max-width:620px),(max-aspect-ratio:1/1){
-  .les-vs{inset-inline:auto 12px;width:min(100% - 24px,620px);flex-wrap:wrap;gap:22px 34px;padding:16px}      /* the two questions stand one under the other, each with its three samples in the same columns; side by side where there is room */
+@media (max-width:720px),(max-aspect-ratio:1/1){
+  .les-vs{inset-inline:auto max(12px,var(--side));width:min(100% - 24px,620px);flex-wrap:wrap;gap:22px 34px;padding:16px}      /* the two questions stand one under the other, each with its three samples in the same columns; side by side where there is room */
   .les-vs>section{flex:1 1 240px}
   .les-vs h2{margin-bottom:14px;font-size:15px}
-  .les-vs .lk-g{gap:8px;margin:0;padding:0;overflow:visible}
+  .les-vs .lk-g{gap:8px}
   .les-vs .lk{--w:54px;flex:1 1 0;width:auto;max-width:104px;justify-content:flex-end;gap:12px}
   .les-vs .lk>.lk-p{width:44px;height:62px}
   .les-vs .lk b{font-size:14px;white-space:normal}
@@ -291,7 +291,7 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 .map-t h2{margin-bottom:.2em}
 .map-s{min-height:3em;max-width:46em;margin-inline:auto!important;font-size:18px;line-height:1.5;color:var(--ink2)}
 .map-s b{color:var(--ink)}
-.map{position:relative;height:clamp(300px,calc(var(--h,100svh) - var(--barh) - 262px),640px);margin-block:14px 18px}
+.map{position:relative;height:clamp(300px,calc(var(--h,100svh) - var(--barh) - 262px),640px);margin-block:14px 18px;padding-inline:var(--side)}      /* the room at the sides moves nothing here: lines() in lesson.js reads it, and keeps the words out of it */
 .map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .map path{fill:none;stroke:var(--line2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .map .on path{stroke:var(--mut)}
@@ -299,12 +299,15 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 .map-l.one{max-width:none;white-space:nowrap}                   /* beside a short way up or down there is room at the side, and none above */
 .map-l.two{max-width:88px}
 .map-l:not(.on){opacity:.7}
-.map-n{--w:clamp(58px,min(6.4vw,11.5vh),96px);position:absolute;z-index:2;display:grid;justify-items:center;gap:5px;width:150px;padding:0;border:0;background:none;transform:translate(-50%,-50%);color:var(--ink);font-size:16px;line-height:1.2}
+.map-n{--w:clamp(var(--wl,58px),min(6.4vw,11.5vh),96px);position:absolute;z-index:2;display:grid;justify-items:center;gap:5px;width:150px;padding:0;border:0;background:none;transform:translate(-50%,-50%);color:var(--ink);font-size:16px;line-height:1.2}
 .map-n b{font-weight:500}
 .map-n>b{padding:0 7px;border-radius:99px;background:var(--veil2)}
 .map-n .pw>i{background:var(--sf)}
 .map-n .pw>i:has(small){align-content:center}                    /* the number and its unit stand close together, where the circle is widest */
 .map-n.long .pw i>b{font-size:calc(.26*var(--w))}
+.map-n .pw small{font-size:min(13.3px,calc(.208*var(--w)))}      /* a unit is never wider than its circle, */
+.map-n.roomy{--wl:66px}                                          /* and a long one ("ג'יגה-ביט") has a wider circle, so that it stays in one line */
+.map-n.roomy .pw small{font-size:min(13.3px,calc(.177*var(--w)))}
 .map-n.hole .pw circle{stroke-dasharray:7 7}
 .map-n.hole .pw i>b{color:var(--mut)}
 .map-n.now .pw circle{stroke:var(--sun);stroke-width:5;stroke-dasharray:none}
@@ -321,9 +324,9 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 
 /* ---- the two panels: the contents over the words, the glossary from the other side ---- */
 .toc-scrim,.gl-scrim{position:fixed;inset:0;z-index:38;background:var(--veil3)}
-.toc,.gl{position:fixed;z-index:39;inset-block:0;box-sizing:border-box;width:min(460px,92vw);display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top,0px)) clamp(18px,2.6vw,40px) 0;overflow:hidden;background:var(--glass);-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:var(--glass-f);box-shadow:0 0 70px var(--drop),inset var(--side) 0 0 var(--rim)}
-.toc{--side:1px;inset-inline-start:0}
-.gl{--side:-1px;inset-inline-end:0}
+.toc,.gl{--pi:clamp(18px,2.6vw,40px);--po:max(var(--pi),var(--side));position:fixed;z-index:39;inset-block:0;box-sizing:border-box;width:min(460px,92vw);display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top,0px)) var(--pr) 0 var(--pl);overflow:hidden;background:var(--glass);-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:var(--glass-f);box-shadow:0 0 70px var(--drop),inset var(--rl) 0 0 var(--rim)}      /* --po: the room at the edge of the screen (--side in app.css), --pi: at the other side */
+.toc{--rl:1px;--pr:var(--po);--pl:var(--pi);inset-inline-start:0}
+.gl{--rl:-1px;--pr:var(--pi);--pl:var(--po);inset-inline-end:0}
 :is(.toc,.gl,.toc-scrim,.gl-scrim)[hidden]{display:none}
 .toc h2,.gl h2{margin:14px 0 10px;font-size:25px;font-weight:600;line-height:1.2}
 .toc ol{list-style:none;margin:0;padding:0}
@@ -360,7 +363,7 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 .gl-chips button{min-height:48px;padding:0;border:0;background:none;color:var(--mut);font-size:17px;font-weight:500}
 .gl-chips button[aria-pressed="true"]{color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:var(--sun);text-underline-offset:7px}
 /* what rolls in each of them, under the button that closes it: on a phone the panel is the whole screen, and there is no other way back */
-.toc-body,.gl-body{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-inline:calc(-1*clamp(18px,2.6vw,40px));padding-inline:clamp(18px,2.6vw,40px);padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+.toc-body,.gl-body{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 calc(-1*var(--pr)) 0 calc(-1*var(--pl));padding:0 var(--pr) calc(30px + env(safe-area-inset-bottom,0px)) var(--pl)}
 .gl-card{padding-block:18px 14px;border-top:1px solid var(--line);font-size:17px;line-height:1.6;color:var(--ink2)}
 .gl-card :is(p,ul){margin:.3em 0 0}
 .gl-h{margin:0;line-height:1.3}
@@ -381,7 +384,7 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
 /* ---- a low window (a laptop with the bars of a browser): the words are a size smaller, so a question and its four answers are
    seen together ---- */
 @media (min-width:761px) and (max-height:760px){
-  .map-n{--w:clamp(56px,9.4vh,72px)}                              /* the ways up and down need the room more than the circles do */
+  .map-n{--w:clamp(var(--wl,56px),9.4vh,72px)}                            /* the ways up and down need the room more than the circles do */
   .les{--barh:66px}
   .les-in{font-size:19px;line-height:1.55}
   .les-in h1{font-size:clamp(32px,3.4vw,50px)}
@@ -482,8 +485,7 @@ html:not(.friends-talk) .les-chat{display:none}      /* only for who may talk wi
   .les-goal{grid-template-columns:minmax(0,1fr);font-size:17px}
   .les-goal .les-1{margin-top:12px}
   .map{height:calc(var(--h,100svh) - var(--barh) - 340px);min-height:390px;margin-inline:-8px}
-  .map-n{--w:56px;width:104px;font-size:14px}
-  .map-n.roomy{--w:66px}                                          /* a long unit ("ג'יגה-ביט") is not cut by its circle */
+  .map-n{--w:var(--wl,56px);width:104px;font-size:14px}
   .map-l{display:none}
   .map-s{font-size:17px;min-height:4.5em}
   /* the words that are missing stay in view while the map rolls */
@@ -587,7 +589,7 @@ html:not(.fx-key) :is(.les-shut,.zm-x):focus-visible{outline:none}      /* opene
 .zm-c small{display:inline-block;font-size:.88em;color:var(--ink2)}
 .zm-x{z-index:2}
 @media (min-width:761px) and (min-aspect-ratio:1/1){
-  .zm-c{padding:120px clamp(28px,4vw,60px) 34px}
-  .zm-x{top:18px;inset-inline-start:clamp(22px,3.6vw,54px)}
+  .zm-c{padding:120px max(clamp(28px,4vw,60px),var(--side)) 34px}
+  .zm-x{top:18px;inset-inline-start:max(clamp(22px,3.6vw,54px),var(--side))}
   .whole .zm-i{width:min(100vw,100dvh*var(--ar));height:min(100dvh,100vw/var(--ar));margin:auto}
 }

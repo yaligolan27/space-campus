@@ -169,18 +169,48 @@
     /* On a wide screen the drawing itself grows from its place to the large one, and goes back there, as a photograph does (seat(), below):
        one drawing all the way. On a phone that stands its place is as wide as the screen, and the whole view opens out of that place. The
        motion is in fx.css, and its classes stay only for as long as it takes (ends()).
-       spot(): where the drawing lies on the screen, also when it is still on its way. grow(): the frame takes its new form now, and the
-       drawing in it sets out from where it was (a). What stands beside it comes after it (html.grows in tools/build_hub_apollo.py). cuts():
-       the words are not masked under the bar any more (.full .les-roll), and until the ground covers them they end there */
+       spot(): where the drawing lies on the screen, also when it is still on its way, with a small copy of its picture. grow(): the frame
+       takes its new form now, and the drawing in it sets out from where it was (a). What stands beside it comes after it (html.grows in
+       tools/build_hub_apollo.py). cuts(): the words are not masked under the bar any more (.full .les-roll), and until the ground covers
+       them they end there */
+    function sheet(w, h) { var m = document.createElement('canvas'); m.width = w; m.height = Math.max(1, Math.round(h)); return m; }
     function spot(fr) {
       try {
-        var o = fr.getBoundingClientRect(), k = o.width / fr.offsetWidth, r = fr.contentDocument.querySelector('figure.on .sim-stage canvas').getBoundingClientRect();
-        return r.width ? { x: o.left + k * (r.left + r.width / 2), y: o.top + k * (r.top + r.height / 2), w: k * r.width } : null;
+        var o = fr.getBoundingClientRect(), k = o.width / fr.offsetWidth, c = fr.contentDocument.querySelector('figure.on .sim-stage canvas'), r = c.getBoundingClientRect(), m, g; if (!r.width) return null;
+        m = sheet(160, 160 * r.height / r.width); g = m.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, 160, m.height);      /* a thin line is not lost */
+        return { x: o.left + k * (r.left + r.width / 2), y: o.top + k * (r.top + r.height / 2), w: k * r.width, h: k * r.height, pic: m };
       } catch (e) { return null; }                               /* it is not loaded yet, or nothing is on it */
+    }
+    /* The two places of a drawing have not one shape, and it fills each in its own way: a globe is as large as its place is high, a chart as
+       wide as its place is, and what is left over stands at one side of it. So it is looked for where the new picture (b) lies best on the one
+       that was there (a): at nine sizes, from as wide as it was to as high as it was, moved up to an eighth of the width to every side. Only
+       how much is painted on a dot counts. around(): the best place at one size, up to far dots from o, on maps of n dots to the width: first
+       on coarse ones, then on finer ones near what was found. k: the size. x, y: how far from the middle of the old place */
+    function lies(a, b) {
+      var kw = a.w / b.w, z = Math.pow(a.h / b.h / kw, 1 / 16), none = { n: 0, k: kw, x: 0, y: 0 }, best = none, was = {}, i, o;
+      function map(p, k, n) {
+        var c = sheet(1.25 * n + 10, n * a.h / a.w + n / 4 + 10), x = c.getContext('2d', { willReadFrequently: true }), f = n * k / a.w;
+        x.drawImage(p.pic, (c.width - f * p.w) / 2, (c.height - f * p.h) / 2, f * p.w, f * p.h); return x.getImageData(0, 0, c.width, c.height);
+      }
+      function around(o, k, n, far) {
+        var p = was[n] = was[n] || map(a, 1, n), W = p.width, m = n / 8 + 5, P = p.data, Q = map(b, k, n).data, l = { n: 0, k: k, x: o.x, y: o.y }, i, j, g, h, r, x, y, u, v, w, e;
+        for (i = 0; i <= 2 * far; i++) for (j = 0; j <= 2 * far; j++) {      /* from the middle outwards: what lies as well there stays there */
+          x = Math.round(n * o.x) + (i % 2 ? (i + 1) / 2 : -i / 2); y = Math.round(n * o.y) + (j % 2 ? (j + 1) / 2 : -j / 2); u = v = w = 0;
+          for (r = m; r < p.height - m; r++) for (g = 4 * (r * W + m) + 3, e = g + 4 * n, h = g - 4 * (y * W + x); g < e; g += 4, h += 4) { u += P[g] * Q[h]; v += P[g] * P[g]; w += Q[h] * Q[h]; }
+          u /= Math.sqrt(v * w || 1); if (u > l.n) l = { n: u, k: k, x: x / n, y: y / n };
+        }
+        return l;
+      }
+      function better(o) { if (o.n > best.n) best = o; }
+      try {
+        for (i = 0; i < 9; i++) { o = kw * Math.pow(z, 2 * i); better(around(around(none, o, 32, 4), o, 64, 2)); }
+        o = best; best = none; if (o.n) [1, z, 1 / z].forEach(function (f) { better(around(o, o.k * f, 128, 1)); });
+      } catch (e) { best = none; }                               /* its dots cannot be read: as wide as it was, and in the middle */
+      return { k: best.k, x: best.x * a.w, y: best.y * a.w };
     }
     function grow(on, a, fr) {
       var w = fr.contentWindow, h = w.document.documentElement, o, b, k; h.classList.toggle('full', on); o = fr.getBoundingClientRect(); w.dispatchEvent(new Event('resize')); b = spot(fr); if (!b) return;
-      k = a.w / b.w; [['--x', (a.x - o.left - k * (b.x - o.left)).toFixed(1) + 'px'], ['--y', (a.y - o.top - k * (b.y - o.top)).toFixed(1) + 'px'], ['--s', k.toFixed(4)]].forEach(function (v) { fr.style.setProperty(v[0], v[1]); });
+      k = lies(a, b); [['--x', (a.x + k.x - o.left - k.k * (b.x - o.left)).toFixed(1) + 'px'], ['--y', (a.y + k.y - o.top - k.k * (b.y - o.top)).toFixed(1) + 'px'], ['--s', k.k.toFixed(4)]].forEach(function (v) { fr.style.setProperty(v[0], v[1]); });
       page.classList.add('grows'); fr.classList.add('flies'); h.classList.add('grows');
     }
     function cuts(f) {
@@ -682,8 +712,12 @@
         lines(el);
       }
       function lines(el) {                                       /* from edge to edge, with the head of an arrow where it leads */
-        var box = el.querySelector('.map'), r = box.getBoundingClientRect(), svg = el.querySelector('svg'), h = '', full = [], q = document.createRange(), ways, side = roll.getBoundingClientRect().left + roll.clientLeft - r.left, sides = sheet ? [0, r.width] : [side + 5, side + roll.clientWidth - 5];
+        var box = el.querySelector('.map'), r = box.getBoundingClientRect(), svg = el.querySelector('svg'), h = '', full = [], q = document.createRange(), ways, side = roll.getBoundingClientRect().left + roll.clientLeft - r.left, free = Math.max(5, parseFloat(getComputedStyle(box).paddingLeft) || 0), sides = sheet ? [0, r.width] : [side + free, side + roll.clientWidth - free];
         if (!r.width) return;
+        M.nodes.forEach(function (n) {                            /* a long name under a circle at the side comes in, so that nothing of it stands out there */
+          var b = el.querySelector('[data-node="' + n.id + '"]').lastElementChild, q; b.style.transform = ''; q = b.getBoundingClientRect();
+          q = Math.max(0, sides[0] - q.left + r.left) - Math.max(0, q.right - r.left - sides[1]); if (q) b.style.transform = 'translateX(' + q + 'px)';
+        });
         svg.setAttribute('viewBox', '0 0 ' + r.width + ' ' + r.height);
         M.nodes.forEach(function (n) { var m = mid(el, n.id, r); full.push([m.x - m.r, m.y - m.r, m.x + m.r, m.y + m.r]); if (m.l) full.push([m.l.a, m.l.t, m.l.z, m.l.f]); });
         ways = M.links.map(function (l, j) {

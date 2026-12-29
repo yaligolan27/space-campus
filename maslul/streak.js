@@ -425,13 +425,16 @@
     if (part < 1) m += ',linear-gradient(to bottom,transparent ' + pc(g - h - .002) + ',#000 ' + pc(g - h + .002) + ',#000 ' + pc(g + .002) + ',rgba(0,0,0,.9) ' + pc(Math.min(1, g + h * .8)) + ',transparent ' + pc(Math.min(1, g + h)) + ')';
     e.style.webkitMaskImage = m; e.style.maskImage = m; e.style.webkitMaskComposite = 'source-in'; e.style.maskComposite = 'intersect';
   }
-  /* All seven are whole on every screen: on a wide one the words stand over the small ones, on a phone under all of them */
+  /* All seven are whole on every screen. On a wide one, and on a phone that lies on its side, the words stand over the small ones; on a phone that stands they are
+     under all of them */
   function lineup(first) {
     if (!FL || !FL.box.isConnected) { window.removeEventListener('resize', lineup); FL = null; return; }
-    var o = FL.o, m = small(), v = m ? 'm' : 'w', at = o.at.replace(/[wm]\/$/, v + '/'), B = LINE[v], W = FL.box.clientWidth, H = FL.box.clientHeight, say = FL.box.parentNode.querySelector('.fl-w'), bar = D.querySelector('.ptop').offsetHeight;
+    var o = FL.o, m = small() && innerHeight >= innerWidth, v = m ? 'm' : 'w', at = o.at.replace(/[wm]\/$/, v + '/'), B = LINE[v], W = FL.box.clientWidth, H = FL.box.clientHeight, say = FL.box.parentNode.querySelector('.fl-w'), bar = D.querySelector('.ptop').offsetHeight, pad = m ? 0 : Math.max(40, parseFloat(getComputedStyle(say).right) || 0);
     var g = B[1][3], up = B[7][1], A = m ? 9 / 16 : 16 / 9, lab = m ? 26 : 50, T = m ? say.getBoundingClientRect().top - 12 : H - 8, h = W / A, w, x, y, s = FL.i.style, side, mask, k, b, wd, t, on = [];
     if (!m) h = Math.max(h, Math.min((T - lab) / g, (W - 64) / (1 - B[7][0]) / A));      /* a high window: the sky reaches its top, and what is cut is the empty side beside the tallest */
-    h = Math.min(h, (T - lab - (m ? bar + 6 : 20)) / (g - up)); w = h * A; y = T - lab - g * h; x = w > W ? W - w : (W - w) / 2; side = w < W - 2 ? 9 : 0;
+    h = Math.min(h, (T - lab - (m ? bar + 6 : 20)) / (g - up)); w = h * A; y = T - lab - g * h; x = w > W ? W - w : (W - w) / 2;
+    if (!m && W > H) x = Math.max(Math.min(x, W - pad - 300 - B[4][2] * w), Math.min(x, 30 + (parseFloat(getComputedStyle(FL.box).paddingLeft) || 0) - (B[7][0] + B[7][2]) / 2 * w));      /* a small one: they move to the left, as far as the tallest and its name stay whole, beside the camera of the phone, and the words have their room */
+    side = w < W - 2 ? 9 : x + w < W - 2 ? 5 : 0;
     if (m) y -= Math.max(0, y + up * h - bar - 6) * .45;      /* a long phone: they stand in the middle of their room */
     mask = 'linear-gradient(to bottom,transparent,#000 ' + (y > 0 ? clamp(200 * y / h, 4, 16).toFixed(1) : 0) + '%,#000 86%,transparent 99%),linear-gradient(to right,transparent,#000 ' + side + '%,#000 ' + (100 - side) + '%,transparent)';
     s.width = w + 'px'; s.height = h + 'px'; s.left = x + 'px'; s.top = y + 'px'; s.webkitMaskImage = mask; s.maskImage = mask; s.webkitMaskComposite = 'source-in'; s.maskComposite = 'intersect';
@@ -453,7 +456,10 @@
       var c = parseFloat(FL.b[k - 1].style.left) + parseFloat(FL.b[k - 1].style.width) / 2, ok; if (on.some(function (j) { return j[0] === k; })) return;
       ok = !m || on.every(function (j) { return Math.abs(j[1] - c) > 37; }); FL.b[k - 1].classList.toggle('mum', !ok); if (ok) on.push([k, c]);
     });
-    if (!m) { say.style.setProperty('--fl-y', (bar + Math.max(bar + 250, y + B[3][1] * h - 14)) / 2 + 'px'); say.style.setProperty('--fl-w', Math.max(300, W - (x + B[4][2] * w) - 40) + 'px'); }
+    if (!m) {      /* in the middle of the sky over the small ones. Words that are higher than it begin under the bar and end over the years */
+      say.style.setProperty('--fl-w', Math.max(288, W - pad - x - B[4][2] * w) + 'px'); b = say.offsetHeight / 2;
+      say.style.setProperty('--fl-y', Math.max(bar + b, Math.min(bar + Math.max(b + 14, (y + B[3][1] * h - 14 - bar) / 2), T - lab - b)) + 'px');
+    }
     if (first === true) FL.box.classList.add('on');
   }
   function show(at, films, on) {

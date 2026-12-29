@@ -64,7 +64,7 @@ import { createRequire } from 'node:module';
 import { readFile, readdir, stat, mkdir } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FAINT, UNDER } from './faint.mjs';
+import { FAINT, SIDES, UNDER } from './faint.mjs';
 import * as LS from './lesson_steps.mjs';                                      /* how a check walks the screen of a lesson */
 import { farOf, says, sysTopics } from './far.mjs';                            /* how much is behind and how much is left, counted here by itself */
 
@@ -169,9 +169,9 @@ const SELF = { n: 'נועה', r: 1 };                        /* who learns alone
    as somebody who learns alone, and the screens of the system as a trainee, unless a check names its account. */
 
 const browser = await chromium.launch();
-async function open(path, { width = 1440, height = 0, scheme = 'dark', note = /#\/sys(\/|$)/.test(path) ? TRAINEE : SELF, store = {}, ui = null, session = {}, att = null, cal = null, more = null, geo = null, riki = null, ua = null, motion = 'reduce', from = browser, now = NOW, dpr = 1 } = {}) {
+async function open(path, { width = 1440, height = 0, scheme = 'dark', note = /#\/sys(\/|$)/.test(path) ? TRAINEE : SELF, store = {}, ui = null, session = {}, att = null, cal = null, more = null, geo = null, riki = null, ua = null, motion = 'reduce', from = browser, now = NOW, dpr = 1, touch = width <= 760, safe = null } = {}) {
   const phone = width <= 760;
-  const ctx = await from.newContext({ viewport: { width, height: height || (phone ? 844 : 900) }, isMobile: phone, hasTouch: phone, colorScheme: scheme, deviceScaleFactor: dpr,
+  const ctx = await from.newContext({ viewport: { width, height: height || (phone ? 844 : 900) }, isMobile: touch, hasTouch: touch, colorScheme: scheme, deviceScaleFactor: dpr,
     reducedMotion: motion, locale: 'he-IL', timezoneId: 'Asia/Jerusalem', ...(ua ? { userAgent: ua } : {}), ...(geo ? { geolocation: geo, permissions: ['geolocation'] } : {}) });
   await ctx.addInitScript(([u, st, ss]) => {
     if (sessionStorage.getItem('e2e-seeded')) return;
@@ -192,11 +192,15 @@ async function open(path, { width = 1440, height = 0, scheme = 'dark', note = /#
   /* the course calendar: an answer, a function of the address (it may carry ?sample=1), or 'abort' for no connection */
   if (cal) await page.route(/\/api\/apollo-schedule(\?|$)/, (r) => { const b = typeof cal === 'function' ? cal(r.request().url()) : cal;
     return b === 'abort' ? r.abort() : r.fulfill({ status: b._status || 200, contentType: 'application/json', body: JSON.stringify(b) }); });
+  if (safe) await camera(page, safe);
   await page.goto(BASE + path, { waitUntil: 'load' });
   if (/^\/(maslul|old)\//.test(path)) await page.waitForSelector('#app:not([aria-busy])', { timeout: 15000, state: /#\/lesson/.test(path) ? 'attached' : 'visible' }).catch(() => {});      /* the older pages have no #app, and a lesson lies over the whole screen: there it has no size of its own */
   await page.waitForTimeout(250);
   return { ctx, page, errors, outside, asked };
 }
+/* the room that a phone keeps for itself: at the top for its camera when it stands, the same at both sides when it lies, and at the foot. Before a new size of the window:
+   a phone gives both at once, and what is laid out by hand is laid out when the size changes */
+const camera = async (page, { top = 0, right = 0, bottom = 0, left = 0 }) => (await page.context().newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { top, right, bottom, left } });
 /* against the screen, not the window: on an emulated phone innerWidth grows together with a page that is too wide */
 const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - Math.min(innerWidth, screen.width));
 /* the round windows of a screen (its courses, or the wheel of a course), as they are read: the name, what is said under it, the percent inside, the ring */
@@ -447,6 +451,19 @@ if (on('2', 'the campus home')) {
     await q.click('main .crsw > .lnk', { timeout: 3000 }).catch(() => {}); await q.waitForSelector('main.walls .win', { timeout: 5000 }).catch(() => {});
     const to = [new URL(q.url()).hash, await q.locator('main.walls .win[data-course]').count()];
     check(n + ' courses, ' + m + ': a link to all of them stands beside the heading of the row, and it shows them all', !seen.length && J(to) === J(['#/courses', n]) && !w.errors.length, J([seen, to]) + w.errors.join(' | '));
+    if (n > 6 && m === 'light') {      /* each course is a round window there: in a narrow window twelve of them lay on one another (28.12) */
+      const near = [];
+      for (const [width, height] of [[844, 390], [1024, 700], [768, 1024]]) {
+        await q.setViewportSize({ width, height }); await q.waitForTimeout(300);
+        const r = await q.evaluate(() => {
+          const w = [...document.querySelectorAll('main.walls .win>img')].map((e) => e.getBoundingClientRect()); let gap = 1e4;
+          w.forEach((a, i) => w.slice(i + 1).forEach((b) => { gap = Math.min(gap, Math.hypot((a.left + a.right - b.left - b.right) / 2, (a.top + a.bottom - b.top - b.bottom) / 2) - (a.width + b.width) / 2); }));
+          return [w.length, Math.round(gap)];
+        });
+        if (r[0] !== n || r[1] < 4) near.push([width, height, r]);
+      }
+      check(n + ' courses, light: no two of their round windows touch, in a narrow window either', !near.length, J(near));
+    }
     const un = await under(q); check(n + ' courses, ' + m + ': on the page of all of them the words pass under the bar, not over its logo and its words', !un.length, un.slice(0, 3).join(' | '));
     await w.ctx.close();
   }
@@ -620,15 +637,41 @@ if (on('4b', 'a low window')) {
   }
   /* with a mouse the rows of the topics come closer before their list has to roll: a chapter of eight topics showed seven of them, and nothing said that there are more (28.12) */
   for (const c of CATALOG.filter((e) => e.status === 'live')) {
-    const v = await open('/maslul/#/course/' + c.id, { width: 1295, height: 600 }), p = v.page, part = [];
+    const v = await open('/maslul/#/course/' + c.id, { width: 1295, height: 600 }), p = v.page, part = [], over = [];
     await p.waitForSelector('.chs .on');
     for (let i = 0, n = await p.locator('.chs button').count(); i < n; i++) {
       await p.evaluate((k) => { const b = document.querySelectorAll('.chs button')[k]; if (!b.classList.contains('on')) b.click(); }, i);
       await p.waitForFunction((k) => document.querySelectorAll('.chs button')[k].classList.contains('on'), i, { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(80);
       const r = await p.evaluate(() => { const l = document.querySelector('.course .tps'); if (!l) return null; const foot = l.getBoundingClientRect().bottom + 1, all = [...l.children].map((e) => e.getBoundingClientRect()); return { of: all.length, seen: all.filter((q) => q.bottom <= foot).length, row: Math.round(Math.min(...all.map((q) => q.height))) }; });
       if (r && r.of < 10 && (r.seen < r.of || r.row < 26)) part.push((i + 1) + ' ' + J(r));
+      const on = await p.evaluate(() => { const l = document.querySelector('.course .lead'), a = l.querySelector('.acts'), b = a && a.getBoundingClientRect(); return !b ? [] : [...l.children].filter((e) => { const q = e.getBoundingClientRect(); return e !== a && Math.min(b.right, q.right) - Math.max(b.left, q.left) > 2 && Math.min(b.bottom, q.bottom) - Math.max(b.top, q.top) > 2; }).map((e) => e.textContent.trim().slice(0, 24)); });
+      if (on.length) over.push((i + 1) + ' ' + on);
     }
     check('1295 on 600, a course of ' + c.chapters + ' chapters: a chapter of up to eight topics shows all of them, each on a row that is easy to press', !part.length && !v.errors.length, part.concat(v.errors).join(' | '));
+    check('1295 on 600, a course of ' + c.chapters + ' chapters: the button of a chapter or of an exam stands after its words, on none of them', !over.length, over.join(' | '));      /* the second sentence of a big exam stood under it (28.12) */
+    await v.ctx.close();
+  }
+  /* a finger needs rows of 38 px, so on a tablet that lies on its side the list of a long chapter has to roll, and nothing said that there are more topics.
+     What goes on past an edge goes out slowly there, at its end nothing does, and it opens on the row where the learner is (28.12) */
+  for (const c of CATALOG.filter((e) => e.status === 'live')) {
+    const all = JSON.parse(await readFile(join(ROOT, 'maslul/data/' + c.id + '.json'), 'utf8')).chapters, long = all.reduce((a, b) => (b.lessons.length > a.lessons.length ? b : a)), last = long.lessons.length - 1;
+    const v = await open('/maslul/#/course/' + c.id, { width: 1133, height: 744, touch: true, store: { 'etz7-state:solo': J({ v: 1, started: ago(6), course: c.id, cur: {}, topic: long.id, cards: {}, evidence: [], days: {}, sims: [], prefs: {}, saved: ago(0.1),
+      topics: { [long.id]: { lessons: Object.fromEntries(long.lessons.slice(0, last).map((l) => [l.id, { done: ago(2) }])) } } }) } }), p = v.page, part = [];
+    await p.waitForSelector('.chs .on'); let rolls = 0, here = 0;
+    const look = (end) => p.evaluate(async (end) => {
+      const l = document.querySelector('.course .tps'); if (!l) return null; if (end) l.scrollTop = 1e4;
+      for (let k = 0; k < 3; k++) await new Promise((f) => requestAnimationFrame(f));
+      const b = l.getBoundingClientRect(), s = getComputedStyle(l), px = (n) => parseFloat(s.getPropertyValue(n)) || 0, h = l.querySelector('.here'), q = h && h.getBoundingClientRect(), z = l.lastElementChild.getBoundingClientRect();
+      return { above: px('--above'), top: Math.round(l.scrollTop), below: px('--below'), left: Math.round(l.scrollHeight - l.clientHeight - l.scrollTop), here: q ? q.top >= b.top - 1 && q.bottom <= b.bottom - 13 : null, last: z.bottom <= b.bottom - 13 };
+    }, end);
+    for (let i = 0, n = await p.locator('.chs button').count(); i < n; i++) {
+      await p.evaluate((k) => { const b = document.querySelectorAll('.chs button')[k]; if (!b.classList.contains('on')) b.click(); }, i);
+      await p.waitForFunction((k) => document.querySelectorAll('.chs button')[k].classList.contains('on'), i, { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(80);
+      const r = await look(false); if (!r) continue; const e = await look(true);
+      if (r.left > 0) rolls++; if (r.here) here++;
+      if (r.above > 0 !== r.top > 0 || r.below > 0 !== r.left > 0 || r.here === false || e.below || !e.last) part.push((i + 1) + ' ' + J([r, e]));
+    }
+    check('a tablet on its side, a course of ' + c.chapters + ' chapters: a list of topics that goes on past its edge says so, and it opens on the row where the learner is', !part.length && here === 1 && (rolls > 0 || last < 6) && !v.errors.length, part.concat(v.errors, 'rolls ' + rolls + ', here ' + here).join(' | '));
     await v.ctx.close();
   }
   /* a phone held sideways: the question of the first visit stood on the names of the courses, and the button of a chapter with many
@@ -637,6 +680,51 @@ if (on('4b', 'a low window')) {
   await p.waitForSelector('main.pick .win img');
   const r = await p.evaluate(() => { const top = (e) => e.getBoundingClientRect(); return { under: Math.min(...[...document.querySelectorAll('.pick .kindw h2, .pick .win h3')].map((e) => top(e).top)) - top(document.querySelector('.pick h1')).bottom, btn: Math.max(...[...document.querySelectorAll('.pick .win .btn')].map((e) => top(e).bottom)) - innerHeight }; });
   check('a phone held sideways: the question of the first visit stands above the kind and the names of the courses, with their buttons in sight', r.under >= 0 && r.btn <= 0, J(r));
+  /* in the light mode its courses are great round windows with their words inside. A window that is too low for that, as of a phone on its side, keeps their photographs from edge
+     to edge: there the round windows were so small that the words in them were cut (28.12) */
+  {
+    const l = await open('/maslul/#/', { width: 1295, height: 600, store: { 'campus:look': J({ m: 'light' }) } }), q = l.page, out = [];
+    await q.waitForSelector('main.pick .win img');
+    for (const [width, height, side] of [[1295, 600, 0], [1295, 520, 0], [1024, 700, 0], [844, 340, 47]]) {
+      await camera(q, { left: side, right: side }); await q.setViewportSize({ width, height }); await q.waitForTimeout(300);
+      const bad = await q.evaluate(() => {
+        const box = (e) => e.getBoundingClientRect(), g = document.createRange(), lines = (e) => { g.selectNodeContents(e); return [...g.getClientRects()]; }, bad = [];
+        const h = lines(document.querySelector('.pick h1')), foot = Math.max(...h.map((r) => r.bottom)); if (new Set(h.map((r) => Math.round(r.top))).size > 1) bad.push('the question has ' + h.length + ' lines');
+        for (const w of document.querySelectorAll('.pick .win')) {
+          const b = box(w), R = b.width / 2, x = b.left + R, y = b.top + b.height / 2, round = getComputedStyle(w).borderRadius === '50%', a = box(w.querySelector('.btn')), k = a.height / 2;
+          const holds = (u, v, r = 0) => (round ? Math.hypot(u - x, v - y) + r <= R + 2 : u - r >= b.left - 1 && u + r <= b.right + 1);
+          for (const e of w.querySelectorAll('h3,p,small')) for (const r of lines(e)) {
+            if (![[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom]].every(([u, v]) => holds(u, v))) bad.push(e.textContent.trim().slice(0, 24) + ' is cut');
+            if (r.top < foot) bad.push('the question stands on ' + e.textContent.trim().slice(0, 24));
+          }
+          if (!holds(a.left + k, a.top + k, k) || !holds(a.right - k, a.top + k, k)) bad.push('a button is cut'); if (a.bottom > innerHeight) bad.push('a button ends ' + Math.round(a.bottom - innerHeight) + ' under the window');
+        }
+        return [...new Set(bad)];
+      });
+      if (bad.length) out.push(width + ' on ' + height + ': ' + bad.join(', '));
+    }
+    check('the first visit in the light mode: every word stands whole in the window of its course, under the question, with its button in sight', !out.length && !l.errors.length, out.concat(l.errors).join(' | '));
+    /* and the film that opens a chapter. What stands on its photograph has the colours of the night, what stands beside it those of the day, and no word stands on the edge between
+       them. On a phone on its side the round window was smaller than the film: the way back was dark on dark there, and the name of the film almost not seen (28.12) */
+    const ink = [];
+    for (const [width, height, side] of [[1295, 600, 0], [844, 340, 47]]) {
+      await camera(q, { left: side, right: side }); await q.setViewportSize({ width, height });
+      await q.evaluate((x) => { location.hash = '#/lesson/' + x + '/open'; }, ch1.id); await q.waitForSelector('.les-page[data-k="film"] .les-vw', { timeout: 15000 }); await LS.still(q); await q.waitForTimeout(300);
+      ink.push(...(await q.evaluate(() => {
+        const m = /circle\(([-\d.]+)px at ([-\d.]+)px ([-\d.]+)px\)/.exec(getComputedStyle(document.querySelector('.les-scene')).clipPath); if (!m) return ['no round window: ' + getComputedStyle(document.querySelector('.les-scene')).clipPath];
+        const [R, x, y] = m.slice(1).map(Number), lum = (s) => { const c = s.match(/[\d.]+/g).map(Number); return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255; }, bad = [], g = document.createRange(), all = [];
+        const w = document.createTreeWalker(document.querySelector('.les-page'), NodeFilter.SHOW_TEXT); for (let t = w.nextNode(); t; t = w.nextNode()) { const e = t.parentElement; if (!t.data.trim() || !e.closest('.les-top,.les-vw,.les-down') || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || getComputedStyle(e).clip !== 'auto') continue; g.selectNodeContents(t); for (const r of g.getClientRects()) if (r.top < innerHeight && r.bottom > 0) all.push([e, r, t.data.trim().slice(0, 24)]); }
+        for (const e of document.querySelectorAll('.les-top :is(a,button) svg')) if (e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) all.push([e, e.getBoundingClientRect(), e.closest('a,button').getAttribute('aria-label') || e.closest('a,button').textContent.trim()]);
+        for (const [e, r, say] of all) {
+          const deep = [[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom]].map(([u, v]) => R - Math.hypot(u - x, v - y)), l = lum(getComputedStyle(e).color), at = deep.every((d) => d >= 0) ? 'on the photograph' : deep.every((d) => d <= 0) ? 'on the page' : 'on the edge';
+          if (at === 'on the edge' || (at === 'on the photograph' ? l < 0.55 : l > 0.45)) bad.push(say + ' ' + at + ', its colour ' + l.toFixed(2));
+        }
+        return all.length > 3 ? bad : ['only ' + all.length + ' words'];
+      })).map((b) => width + ' on ' + height + ': ' + b));
+    }
+    check('the film that opens a chapter, in the light mode: every word and sign has the colours of what it stands on', !ink.length && !l.errors.length, ink.concat(l.errors).join(' | '));
+    await l.ctx.close();
+  }
   const low = [];
   for (const c of CATALOG.filter((e) => e.status === 'live')) {
     await p.evaluate((x) => { location.hash = '#/course/' + x; }, c.id); await p.waitForSelector('.chs .on');
@@ -648,23 +736,65 @@ if (on('4b', 'a low window')) {
     }
   }
   check('a phone held sideways: every chapter of every course has its button in sight', !low.length, low.join(' | '));
+  /* the page rolls there beside the wheel, which stays: another chapter begins at its top, and not where the list of the one before it was left (29.12) */
+  const press = (k) => p.evaluate((i) => { const b = document.querySelectorAll('.chs button')[i]; if (!b.classList.contains('on')) b.click(); }, k), chosen = (k) => p.waitForFunction((i) => document.querySelectorAll('.chs button')[i].classList.contains('on'), k, { timeout: 5000 }).catch(() => {});
+  await press(0); await chosen(0); await p.waitForTimeout(300); const rolled = await p.evaluate(() => { scrollTo(0, 120); return scrollY; });
+  await press(1); await chosen(1); await p.waitForFunction(() => !scrollY, null, { timeout: 2000 }).catch(() => {});
+  check('a phone held sideways: the page of a course rolls, and another chapter begins at its top', rolled > 40 && await p.evaluate(() => scrollY) === 0, J([rolled, await p.evaluate(() => scrollY)]));
   check('a phone held sideways: no errors', !v.errors.length, v.errors.join(' | '));
   /* the same in the light mode, on a small phone: the name of the campus and the letter of the learner are white on the photograph, and
-     its round window ended before it came to them (25.12) */
+     its round window ended before it came to them (25.12). So stood the way back and the sound of a question (28.12), and the button of a course was half under the places at the foot */
   {
     const l = await open('/maslul/#/', { width: 667, height: 375, store: { 'etz7-state:solo': partway(), 'campus:look': J({ m: 'light' }) } }), q = l.page, out = [];
-    for (const h of ['#/', '#/course/apollo', '#/practice']) {
-      await q.evaluate((x) => { location.hash = x; }, h); await q.waitForSelector(h === '#/' ? 'main.home .lead h1' : h === '#/practice' ? 'main.plc .lead h1' : 'main.course .lead h1'); await q.waitForTimeout(400);
-      const r = await q.evaluate(() => {
+    for (const [h, name] of [['#/', 'main.home .lead h1'], ['#/course/apollo', 'main.course .lead h1'], ['#/practice', 'main.plc .lead h1'], ['#/practice/go', '#ask :is(.kick,.q-t)']]) {
+      await q.evaluate((x) => { location.hash = x; }, h); await q.waitForSelector(name); await q.waitForTimeout(400);
+      const r = await q.evaluate((name) => {
         const c = getComputedStyle(document.getElementById('bg')), n = (x) => parseFloat(c.getPropertyValue(x)), lb = n('--lb'), lr = n('--lr'), b = (s) => document.querySelector(s).getBoundingClientRect();
-        const deep = (x, y) => Math.round(lr - Math.hypot(x - innerWidth / 2, y - lb + lr)), a = b('#bar .brand'), e = b('#bar .av'), g = document.createRange(); g.selectNodeContents(document.querySelector('.lead h1')); const w = g.getBoundingClientRect();
-        return { bar: Math.min(deep(a.right, a.bottom), deep(a.left, a.bottom), deep(e.left + e.width / 2, e.top + e.height / 2) - e.width / 2), words: Math.max(deep(w.left, w.top), deep(w.right, w.top), deep(Math.max(w.left, Math.min(w.right, innerWidth / 2)), w.top)) };
-      });
-      if (!(r.bar >= 0 && r.words <= 0)) out.push(h + ' ' + J(r));
+        const deep = (x, y) => Math.round(lr - Math.hypot(x - innerWidth / 2, y - lb + lr)), asks = !!document.querySelector('.ptop'), a = b(asks ? '.ptop .back span' : '#bar .brand'), e = b(asks ? '.ptop .fx-snd svg' : '#bar .av'), g = document.createRange(); g.selectNodeContents(document.querySelector(name)); const w = g.getBoundingClientRect(), go = document.querySelector('.course .acts .btn');
+        return { bar: Math.min(deep(a.right, a.bottom), deep(a.left, a.bottom), asks ? Math.min(deep(e.left, e.bottom), deep(e.right, e.bottom)) : deep(e.left + e.width / 2, e.top + e.height / 2) - e.width / 2), go: go ? Math.round(b('.tabbar').top - go.getBoundingClientRect().bottom) : 0, words: Math.max(deep(w.left, w.top), deep(w.right, w.top), deep(Math.max(w.left, Math.min(w.right, innerWidth / 2)), w.top)) };
+      }, name);
+      if (!(r.bar >= 0 && r.words <= 0 && r.go >= 0)) out.push(h + ' ' + J(r));
     }
-    check('a small phone held sideways, in the light mode: the whole bar stands on the round window of the photograph, and the words under it', !out.length && !l.errors.length, out.concat(l.errors).join(' | '));
+    check('a small phone held sideways, in the light mode: the whole bar stands on the round window of the photograph, and the words under it, with the button of a course in sight', !out.length && !l.errors.length, out.concat(l.errors).join(' | '));
     await l.ctx.close();
   }
+  /* An iPhone on its side. The page of a course rolls there as a whole: its button is whole in the first view, also that of an exam, the first and the last row of its list can
+     be brought into sight, and at the end of the page the chosen round window stands whole. It had a list 15 pixels high, and a button half under the window (28.12). An iPhone
+     with an enlarged display keeps the form of a phone: there the button of a chapter begins in the first view, above the places at the foot, and the page rolls to the rest */
+  for (const [width, height, side, bottom, m] of [[844, 340, 47, 21, 'dark'], [844, 340, 47, 21, 'light'], [693, 320, 38, 17, 'dark']]) {
+    const l = await open('/maslul/', { width, height, touch: true, safe: { left: side, right: side, bottom }, store: { 'etz7-state:solo': partway(), 'campus:look': J({ m }) } }), q = l.page, out = [], at = 'an iPhone on its side, ' + width + ' on ' + height + ', ' + m;
+    for (const c of CATALOG.filter((e) => e.status === 'live')) {
+      const ch = await chaptersOf(c.id), most = ch.reduce((a, x) => (x.lessons.length > a.lessons.length ? x : a));
+      await q.evaluate((x) => { location.hash = '#/course/' + x; }, c.id); await q.waitForSelector(`.chs .on[data-ch^="${c.prefix}"]`);
+      for (const row of [...new Set([ch[0].id, most.id, ch[ch.length - 1].id])].map((x) => `.chs [data-ch="${x}"]`).concat('.chs li:last-child button')) {
+        await q.evaluate((x) => { const b = document.querySelector(x); if (!b.classList.contains('on')) b.click(); }, row); await q.waitForSelector(row + '.on', { timeout: 5000 }).catch(() => {}); await q.waitForTimeout(80);
+        const bad = await q.evaluate(async () => {
+          const $ = (x) => document.querySelector(x), box = (e) => e.getBoundingClientRect(), bar = $('.tabbar'), foot = bar && box(bar).height ? box(bar).top : innerHeight, bad = [];
+          const frame = () => new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f))), to = (top) => { scrollTo({ top, behavior: 'instant' }); return frame(); };
+          const seen = (e, say) => { const r = box(e), p = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); if (r.top < 0 || r.bottom > foot + 1 || !p || !e.contains(p)) bad.push(say + ' ' + [r.top, r.bottom, foot].map(Math.round)); };
+          const btn = $('.course .acts .btn'); await to(0);
+          if (innerWidth <= 760) { if ($('.course .tps') && box(btn).top > foot - 24) bad.push('the button begins at ' + Math.round(box(btn).top) + ' of ' + Math.round(foot)); btn.scrollIntoView({ block: 'center', behavior: 'instant' }); await frame(); }
+          seen(btn, 'button');
+          const inf = $('.course .inf'); if (inf && inf.checkVisibility() && inf.getAttribute('aria-expanded') === 'false') { inf.click(); await frame(); }
+          for (const x of ['first', 'last']) { const li = $('.course .tps>li:' + x + '-child'); if (li) { li.scrollIntoView({ block: 'center', behavior: 'instant' }); await frame(); seen(li, x + ' row'); } }
+          await to(1e5); seen($('.chs .on .pw'), 'window'); await to(0);
+          return bad;
+        });
+        if (bad.length) out.push(row.slice(5) + ' ' + bad.join(', '));
+      }
+    }
+    check(at + ': the button, the list and the round window of a course are all seen whole', !out.length && !l.errors.length, out.concat(l.errors).join(' | '));
+    await l.ctx.close();
+  }
+  /* the page of a course on a phone that stands: with its list of topics open it is longer than the window, and its words ran over the name of the campus and the letter of the learner (28.12) */
+  await p.setViewportSize({ width: 390, height: 664 }); const over = [];
+  for (const c of CATALOG.filter((e) => e.status === 'live')) {
+    const most = (await chaptersOf(c.id)).reduce((a, x) => (x.lessons.length > a.lessons.length ? x : a)).id;
+    await p.evaluate((x) => { location.hash = '#/course/' + x; }, c.id); await p.waitForSelector(`.chs .on[data-ch^="${c.prefix}"]`);
+    await p.evaluate((x) => { const b = document.querySelector(`.chs [data-ch="${x}"]`); if (!b.classList.contains('on')) b.click(); }, most); await p.waitForSelector(`.chs [data-ch="${most}"].on`, { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(80);
+    over.push(...(await p.evaluate(UNDER)).map((x) => most + ': ' + x));
+  }
+  check('a phone that stands: with the list of topics open the words of a course never run over the words of the bar', !over.length, over.join(' | '));
   /* the narrowest phone there is (and an iPhone with enlarged display): the week beside the Moon of that time was wider than the screen */
   await p.setViewportSize({ width: 320, height: 568 }); const side = [];
   for (const h of ['#/', '#/practice', '#/me', '#/settings', '#/course/apollo']) {
@@ -1608,13 +1738,13 @@ if (on('5f', 'how a topic is read, and the light mode')) {
     const b = await pick(p, 'r:article'), c = await pick(p, 'r:full');
     check(w + 'an article and the whole screen too, at the same words', !b.sim && b.own > 0 && !!c.sim && !c.own && b.now === a.now && c.now === a.now && b.over <= 0 && c.over <= 0, J([a.now, b, c]));
     /* the narrowest phone, a usual one, and one that is held sideways */
-    for (const [width, height] of [[320, 568], [390, 664], [667, 375]]) {
-      await p.setViewportSize({ width, height }); await LS.still(p); if (await p.locator('#lesViews').isHidden()) await p.click('.les-view'); await p.waitForTimeout(400);
+    for (const [width, height, side = 0] of [[320, 568], [390, 664], [667, 375], [640, 360], [693, 320, 38]]) {
+      await camera(p, { left: side, right: side }); await p.setViewportSize({ width, height }); await LS.still(p); if (await p.locator('#lesViews').isHidden()) await p.click('.les-view'); await p.waitForTimeout(400);
       const q = await p.evaluate(() => {
         const e = document.querySelector('#lesViews'), b = e.getBoundingClientRect(), away = (x) => { const r = x.getBoundingClientRect(); return r.left < b.left + 4 || r.right > b.right - 4 || r.bottom > b.bottom - 4; };
         return { sides: [b.left, innerWidth - b.right, innerHeight - b.bottom].map(Math.round), more: e.scrollWidth - e.clientWidth, cut: [...e.querySelectorAll('[data-pick]')].filter((x) => [...x.children].some(away)).map((x) => x.innerText.trim()) };
       });
-      check(w + 'the panel of the views at ' + width + ' by ' + height + ': every choice stands whole inside it', q.sides.every((x) => x >= 0) && q.more <= 0 && !q.cut.length, J(q));
+      check(w + 'the panel of the views at ' + width + ' by ' + height + ': every choice stands whole inside it', q.sides.every((x, i) => x >= (i < 2 ? side : 0)) && q.more <= 0 && !q.cut.length, J(q));
     }
     check(w + 'no errors', !v.errors.length, v.errors.join(' | '));
     await v.ctx.close();
@@ -2666,6 +2796,11 @@ if (on('7b', 'the launchers of the daily practice')) {
 
   /* all the launchers: those that flew are lit, the one on the pad as far as it is built, and every one of them can be asked about. With the keys too */
   const lit = (p) => p.evaluate(() => [...document.querySelectorAll('.fl-l')].map((l) => (l.classList.contains('on') ? 1 : 0)).join(''));
+  const crossed = (p) => p.evaluate(() => {      /* words that stand on one another */
+    const l = [], t = document.createTreeWalker(APP(), NodeFilter.SHOW_TEXT); function APP() { return document.getElementById('app'); }
+    while (t.nextNode()) { const e = t.currentNode.parentElement, r = document.createRange(); if (!t.currentNode.data.trim() || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue; r.selectNodeContents(t.currentNode); const b = r.getBoundingClientRect(); if (b.width > 2) l.push([t.currentNode.data, b]); }
+    const o = [innerWidth + 'x' + innerHeight + ': ' + l.length].filter(() => l.length < 12 || !l.some((x) => x[0] === 'הדמיה')); l.forEach(([a, A], i) => l.slice(i + 1).forEach(([b, B]) => { if (Math.min(A.right, B.right) - Math.max(A.left, B.left) > 1 && Math.min(A.bottom, B.bottom) - Math.max(A.top, B.top) > 1) o.push(innerWidth + 'x' + innerHeight + ': ' + a + ' / ' + b); })); return o;
+  });
   for (const width of [1440, 390]) {
     const v = await go('#/practice', NOW, back(1, 12), 'due', 12, { width }), p = v.page, w = width + ', '; await padIs(p, { pic: '3-2' });
     await p.click('.df-e'); await p.waitForSelector('.fl-i.on', { timeout: 8000 }).catch(() => {});
@@ -2673,11 +2808,7 @@ if (on('7b', 'the launchers of the daily practice')) {
     check(w + 'the round window at the end of the way opens all seven, side by side: two are lit, and the third as far as it is built', new URL(p.url()).hash === '#/practice/launchers' && await lit(p) === '1110000' && box.n === 7 && box.in && box.side <= 0 && box.more <= 0 && (width > 760 || box.under >= 0) && await href(p, '.ptop a.back') === '#/practice', J([await lit(p), box]));
     const on = []; for (const [W, H] of width > 760 ? [[1920, 1080], [1440, 810], [1295, 600], [1024, 768], [1440, 900]] : [[390, 660], [360, 640], [390, 844]]) {
       await p.setViewportSize({ width: W, height: H }); await p.waitForTimeout(250);
-      on.push(...await p.evaluate(() => {
-        const l = [], t = document.createTreeWalker(APP(), NodeFilter.SHOW_TEXT); function APP() { return document.getElementById('app'); }
-        while (t.nextNode()) { const e = t.currentNode.parentElement, r = document.createRange(); if (!t.currentNode.data.trim() || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue; r.selectNodeContents(t.currentNode); const b = r.getBoundingClientRect(); if (b.width > 2) l.push([t.currentNode.data, b]); }
-        const o = [innerWidth + 'x' + innerHeight + ': ' + l.length].filter(() => l.length < 12 || !l.some((x) => x[0] === 'הדמיה')); l.forEach(([a, A], i) => l.slice(i + 1).forEach(([b, B]) => { if (Math.min(A.right, B.right) - Math.max(A.left, B.left) > 1 && Math.min(A.bottom, B.bottom) - Math.max(A.top, B.top) > 1) o.push(innerWidth + 'x' + innerHeight + ': ' + a + ' / ' + b); })); return o;
-      }));
+      on.push(...await crossed(p));
     }
     check(w + 'it says that the pictures are a visualisation, and no word stands on another, in any window', !on.length, J(on));
     check(w + 'its words: how many flew, and what stands on the pad', norm(await text(p, '.fl-w .df-h')) === '2 מתוך 7 כבר טסו' && norm(await text(p, '.fl-w h1')) === 'על הכן: ווסטוק, 1961' && await href(p, '.fl-w .btn') === '#/practice', await text(p, '.fl-w'));
@@ -2690,6 +2821,21 @@ if (on('7b', 'the launchers of the daily practice')) {
     check(w + 'the launch fills the screen, a key passes it, and the reader is where they were', film && !(await p.locator('.fl-f').count()) && await p.evaluate(() => document.activeElement.hasAttribute('data-fly')) && !v.errors.length, J([film, v.errors]));
     await v.ctx.close();
   }
+  /* A low window, and a phone that lies on its side: the words about each of the seven stand between the bar and the years, beside the tall ones, and the tallest is
+     seen whole (it begins at .16 of the picture, and Saturn 5 ends at .605 of it) */
+  await Promise.all([[844, 340, 47, 12], [740, 360, 0, 37], [667, 331, 0, 12], [693, 320, 38, 37], [1295, 520, 0, 37]].map(async ([width, height, side, n]) => {
+    const v = await go('#/practice/launchers', NOW, back(1, n), 'due', 12, { width, height, ...(side ? { touch: true, safe: { right: side, bottom: 21, left: side } } : {}) }), p = v.page, bad = [];
+    await p.waitForSelector('.fl-i.on', { timeout: 8000 }).catch(() => {});
+    for (let k = 1; k < 8; k++) {
+      await p.evaluate((k) => document.querySelector('.fl-b[data-k="' + k + '"]').click(), k);
+      const m = await p.evaluate(() => {
+        const r = (e) => e.getBoundingClientRect(), w = r(document.querySelector('.fl-w')), b = r(document.querySelector('.fl-w .btn')), i = r(document.querySelector('.fl-i')), y = [...document.querySelectorAll('.fl-b b')].map(r).filter((x) => x.width);
+        return { bar: Math.round(w.top - r(document.querySelector('.ptop')).bottom), years: Math.round(Math.min(...y.filter((x) => x.right > w.left && x.left < w.right).map((x) => x.top)) - Math.max(w.bottom, b.bottom)), beside: Math.round(w.left - i.left - 0.605 * i.width), tall: Math.round(i.left + 0.16 * i.width), n: y.length, from: Math.round(Math.min(...y.map((x) => x.left), w.left)), to: Math.round(innerWidth - Math.max(...y.map((x) => x.right), w.right)) };
+      }), on = await crossed(p);
+      if (m.bar < 0 || m.years < 0 || m.beside < 0 || m.tall < 0 || m.n !== 7 || Math.min(m.from, m.to) < side || on.length) bad.push(k + ': ' + J([m, on]));
+    }
+    check(width + 'x' + height + ': the words about each of the seven stand under the bar and over the years, and nothing stands on them', !bad.length && !v.errors.length, J([bad, v.errors])); await v.ctx.close();
+  }));
   const nw = await open('/maslul/#/practice/launchers', { note: LEARNER }); await nw.page.waitForSelector('.fl-i.on', { timeout: 8000 }).catch(() => {});
   check('before the first practice: the seven wait in the dark, and it says how it works', await lit(nw.page) === '0000000' && norm(await text(nw.page, '.fl-w h1')) === 'מגודארד ועד סטארשיפ' && /ביום החמישי המשגר טס, והדגם הבא עולה לכן/.test(await text(nw.page, '.fl-w')) && !nw.errors.length, await text(nw.page, '.fl-w')); await nw.ctx.close();
 
@@ -4368,7 +4514,7 @@ if (on('11', 'widths')) {
     '/maslul/#/sys/practice/go', '/maslul/' + lessonHash(ch2, ch2.lessons[2]), '/maslul/#/exam/' + ch1.id, '/maslul/#/sys/me', '/maslul/#/sys/riki', '/maslul/#/sys/riki/apollo-01/t2', '/maslul/#/sys/riki/apollo-01/t2/go'];
   /* what a screen shows once it is ready; a screen that never gets there fails here, and not somewhere below */
   const READY = [[/sys\/schedule$/, '.sc-board'], [/checkin$/, '.ci-hist'], [/sys\/me$/, 'main.mp.sys.lit .mp-more'], [/sys\/riki.*\/go$/, '.rk-talk .rk-l'], [/sys\/riki/, 'main.plc.rk .lead h1'], [/lesson\//, '.les-page[data-k]'], [/exam\//, '#ask .done-s'], [/practice\/go$/, '#ask .q-t'],
-    [/practice$/, 'main.plc .lead h1'], [/#\/me$/, 'main.mp.lit .mp-map a'], [/courses$/, 'main.walls .win'], [/settings$/, 'main.set .set-go'], [/settings\/look$/, 'main.lks .lk'], [/course(\/|$)/, '.chs button'], [/./, 'main.home .lead h1']];
+    [/practice$/, 'main.plc .lead h1'], [/#\/me$/, 'main.mp.lit .mp-map a'], [/courses$/, 'main.walls .win'], [/settings$/, 'main.set .set-go'], [/settings\/look$/, 'main.lks .lk'], [/launchers$/, '.fl-w h1'], [/messages$/, 'main.msgs h1'], [/contact$/, 'main.inq h1'], [/course(\/|$)/, '.chs button'], [/./, 'main.home .lead h1']];
   const CUT = '.btn, .lnk, .link, .nav-i, .tab, .av, .crs, .day, .now, .win, .chs button, .tps a, .mp-c, .mp-map a b, .mp-map a small, .opt, .fold > summary, .lk, .me-gs a, .mp-f dt, .nn, .ch-i, .tr-w, .sc-days button, .sc-bh h2, .ci-now, .hd li, .rk-l, .rk-box, .les-top a, .les-top button, .les-1 button';
   const WIDTHS = [320, 360, 375, 390, 414, 480, 600, 700, 760, 761, 820, 900, 1024, 1100, 1180, 1280, 1440, 1920], ALL = [320, 390, 760, 761, 1024, 1440];
   const jobs = WIDTHS.flatMap((width) => (ALL.includes(width) ? PAGES : PAGES.slice(0, 7)).map((path) => [width, path]));
@@ -4427,6 +4573,38 @@ if (on('11', 'widths')) {
     check(places + ' places in the bar: nothing touches anything, and the emblem is there at every width', !seen.length, J(seen));
     await v.ctx.close();
   }
+  /* A phone that lies on its side keeps a strip for its camera, the same at both sides (--side in maslul/app.css). The crawl turns its phone on every screen, at 844 on 340. Here
+     is what it does not meet: the form of a phone, which an iPhone with an enlarged display keeps also on its side (693 on 320), a topic in its three views, and what opens
+     with a press. And what goes from edge to edge, a shade or a photograph, still does (29.12) */
+  await Promise.all(['dark', 'light'].map(async (m) => {
+    const STRIP = 38, shape = { width: 693, height: 320, touch: true, safe: { left: STRIP, right: STRIP, bottom: 17 } }, out = [], short = [], at = 'an iPhone on its side, 693 on 320, ' + m + ': ';
+    const l = await open('/maslul/', { ...shape, store: { 'etz7-state:solo': partway(), 'campus:look': J({ m }) } }), q = l.page;
+    const ask = async (say, p = q) => { for (const x of await p.evaluate(SIDES, [STRIP, STRIP])) out.push(say + ': ' + x); };
+    const go = async (h) => { await q.evaluate((x) => { location.hash = x; }, h); const there = await q.waitForSelector(READY.find(([re]) => re.test(h))[1], { timeout: 12000 }).then(() => true, () => false); if (!there) out.push(h + ' is not there'); await q.waitForTimeout(250); return there; };
+    for (const h of ['#/', '#/courses', '#/course/' + CATALOG[0].id, '#/practice', '#/practice/go', '#/practice/launchers', '#/me', '#/settings', '#/settings/look', '#/messages', '#/contact', '#/exam/' + ch1.id]) {
+      if (!(await go(h))) continue;
+      await ask(h);
+      const far = await q.evaluate(() => {
+        const e = document.querySelector('main.home .lead, main.course .cw, main.plc:not(.fleet) .lead'), c = e && getComputedStyle(e, '::before'), b = e && e.getBoundingClientRect(), w = [...document.querySelectorAll('main.walls .win')].map((x) => x.getBoundingClientRect());
+        return e ? (c.content === 'none' ? 'no shade' : [b.left + parseFloat(c.left), innerWidth - b.right + parseFloat(c.right)]) : w.length ? [Math.min(...w.map((r) => r.left)), innerWidth - Math.max(...w.map((r) => r.right))] : null;
+      });
+      if (m === 'dark' && far && (far === 'no shade' || far.some((x) => x > 0.5))) short.push(h + ' ' + far);
+    }
+    await go('#/'); await q.click('#bar [data-who]'); await q.waitForSelector('#whoMenu:not([hidden])'); await q.waitForTimeout(300); await ask('the menu of the learner');
+    const last = await q.evaluate(async () => { const e = document.querySelector('#whoMenu [data-out]'); e.scrollIntoView({ block: 'nearest', behavior: 'instant' }); await new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f))); const r = e.getBoundingClientRect(), p = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return r.top >= 0 && r.bottom <= innerHeight && !!p && e.contains(p) || [r.top, r.bottom, innerHeight].join(); });
+    check(at + 'the menu of the learner rolls to its last row, and nothing lies over it', last === true, String(last));
+    await q.keyboard.press('Escape');
+    await q.evaluate((x) => { location.hash = x; }, lessonHash(ch2, ch2.lessons[2])); await q.waitForSelector('.les-page[data-k]', { timeout: 15000 }); await LS.still(q);
+    for (const r of ['article', 'full', 'page']) {
+      if (await q.locator('#lesViews').isHidden()) await q.click('.les-view'); await q.waitForTimeout(300); await ask('the panel of the views'); await q.click('#lesViews [data-pick="r:' + r + '"]'); await LS.still(q); await q.waitForTimeout(400); await ask('a topic, ' + r);
+    }
+    await q.click('.les-tools [data-toc]'); await q.waitForSelector('#toc:not([hidden])'); await q.waitForTimeout(400); await ask('the contents'); await q.keyboard.press('Escape');
+    await q.click('[data-gl-toggle]'); await q.waitForSelector('#gl .gl-card'); await q.waitForTimeout(400); await ask('the glossary');
+    const f = await open('/maslul/', { ...shape, store: { 'campus:look': J({ m }) } }); await f.page.waitForSelector('main.pick .win'); await ask('the first visit', f.page); await f.ctx.close();
+    check(at + 'nothing that is read or pressed stands in the strip of its camera, on no screen, in a topic in its three views, and in what opens there', !out.length && !l.errors.length && !f.errors.length, [...new Set(out)].concat(l.errors, f.errors).join(' | '));
+    if (m === 'dark') check(at + 'the shades under the words and the photographs of the courses still go from edge to edge', !short.length, short.join(' | '));
+    await l.ctx.close();
+  }));
 }
 
 /* ---------- 12. a weak line ---------- */

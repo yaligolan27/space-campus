@@ -269,6 +269,10 @@
 .fx-on:not(.fx-key) .flies{transform-origin:0 0;animation:fx-fly var(--t-scene) var(--ease-drawer)}
 @keyframes fx-fly{from{transform:translate(var(--x),var(--y)) scale(var(--s))}}
 .fx-on:not(.fx-key) .shrunk .flies{animation:fx-open var(--t-panel) var(--ease-drawer)}
+/* on the way back the drawing is at first larger than its place and stands higher, and what rolls has its soft end under the bar again (.les-roll):
+   it comes down together with the drawing, and never cuts it */
+.fx-on:not(.fx-key) .grows.shrunk .les-roll{-webkit-mask-size:100% calc(100% + var(--barh));mask-size:100% calc(100% + var(--barh));-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;animation:fx-under var(--t-panel) var(--ease-drawer)}
+@keyframes fx-under{from{-webkit-mask-position:0 calc(-1*var(--barh));mask-position:0 calc(-1*var(--barh))}}
 .fx-on:not(.fx-key) .grows.unfolds .big{animation:fx-ground var(--t-pop) var(--ease-out)}
 .cuts{clip-path:inset(var(--cut) -100vw -100vh)}
 .fx-on:not(.fx-key) .grows.unfolds .big>:is(.les-shut,.les-mini){animation:fx-in var(--t-move) var(--ease-out) calc(var(--t-scene)*.4) backwards}

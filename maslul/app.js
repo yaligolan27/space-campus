@@ -1633,10 +1633,10 @@
     return STREAKJS;
   }
   var GIVE = { getFile: getFile, tryAgain: tryAgain, gotIt: gotIt };      /* what streak.js needs from here */
-  function runAt() { return PAD + (matchMedia('(max-width:760px)').matches ? 'm/' : 'w/'); }
+  function runAt(lies) { return PAD + (matchMedia('(max-width:760px)' + (lies ? ' and (orientation:portrait)' : '')).matches ? 'm/' : 'w/'); }      /* lies: a phone on its side has the wide ones too */
   function runStill(x) { return x.k === 'new' ? 'line-on' : x.m + '-' + (x.fly ? LIFT : x.on); }      /* before the first practice: all seven, side by side */
   function runPic(x) { return PAD + 's/' + (x.k === 'new' ? 'line' : runStill(x)) + '.webp'; }        /* the same photograph for a round window */
-  function runOf(x) { return { at: runAt(), cut: PAD + 'x/', m: x.m, on: x.on }; }
+  function runOf(x) { return { at: runAt(x.lies), cut: PAD + 'x/', m: x.m, on: x.on }; }
   /* puts it behind the screen. round: a round of questions is open. from: the round window that was pressed, as in photo() */
   function runShow(x, round, from) {
     var src = runAt() + runStill(x) + '.webp', me = RUN = { x: x, f: round && !x.done && !x.extra ? 0 : null };
@@ -1729,17 +1729,17 @@
       else if (k === cur) t = up === 7 ? ['כל השבעה טסו', 'סטארשיפ, שיגור מספר ' + (x.up - 5), 'מכאן סטארשיפ ממשיכה: שיגור בכל חמישה תרגולים.', go[0] + go[3]] : [up ? (up === 1 ? 'אחד מתוך 7 כבר טס' : up + ' מתוך 7 כבר טסו') : 'דגם 1 מתוך 7', (on ? 'על הכן: ' : 'הבא בתור: ') + p.s + (k < 7 ? ', ' + p.y : ''), p.why, go[0]];
       else t = ['דגם ' + k + ' מתוך 7', year(k), p.why + ' עולה לכן בעוד ' + far + ' תרגולים.', go[0]];
       W.innerHTML = '<p class="df-h">' + esc(t[0]) + '</p><h1>' + esc(t[1]) + '</h1><p>' + esc(t[2]) + '</p><div class="acts">' + t[3] + '</div>'; W._k = k || 1;
-      if (k && k <= up) runReady({ m: k, on: LIFT - 1 });
+      if (k && k <= up) runReady({ m: k, on: LIFT - 1, lies: true });
     }
     focus({ close: SP.practice, title: 'כל המשגרים', sub: 'הדמיה', cls: 'fleet' }, '<div class="fl-p"></div><div class="fl-w done-s" aria-live="polite"></div>');      /* the pictures were made (docs/launchers.md), and the screen says so */
     W = APP.querySelector('.fl-w'); words(up || on ? cur : 0); heading();
     streakJs().then(function (S) {
       if (location.hash !== at) return;
-      S.fleet(APP.querySelector('.fl-p'), { at: runAt(), up: up, on: on, of: LIFT, cur: cur, names: PADS.map(function (p) { return p && [p.y, p.s, p.n]; }) }, function (k) { words(k); }, GIVE);
+      S.fleet(APP.querySelector('.fl-p'), { at: runAt(true), up: up, on: on, of: LIFT, cur: cur, names: PADS.map(function (p) { return p && [p.y, p.s, p.n]; }) }, function (k) { words(k); }, GIVE);
     }, function () { tryAgain('streak.js', function () { if (location.hash === at) fleetScreen(); else gotIt('streak.js'); }); });
     APP.onclick = function (e) {
       var b = e.target.closest('[data-fly]'); if (!b || !window.CampusStreak) return;
-      CampusStreak.show(runAt(), runFilms(W._k), !!window.CampusFx && CampusFx.sound()).then(function () { if (b.isConnected) b.focus({ preventScroll: true }); });
+      CampusStreak.show(runAt(true), runFilms(W._k), !!window.CampusFx && CampusFx.sound()).then(function () { if (b.isConnected) b.focus({ preventScroll: true }); });
     };
   }
 
@@ -1977,7 +1977,7 @@
       rows.forEach(function (r, i) { var d = document.createElement('div'); d.innerHTML = row(r, i); items[i].innerHTML = d.querySelector('button').innerHTML; });
       APP.querySelector('.cl').outerHTML = courseLine(s, rows[at].id);      /* how much is left is counted in the way that was picked */
       [].forEach.call(lead.querySelectorAll('[data-way]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-way') === w)); });      /* at once; the list under it comes after it */
-      swap(lead, function () { var on = lead.contains(document.activeElement); lead.innerHTML = words(rows[at]); if (on) lead.querySelector('[data-way="' + w + '"]').focus({ preventScroll: true }); });
+      swap(lead, function () { var on = lead.contains(document.activeElement); say(words(rows[at])); if (on) lead.querySelector('[data-way="' + w + '"]').focus({ preventScroll: true }); });
     }
     /* a big exam of the campus: open also before its chapters, for whoever comes to see how much they know */
     function bigWords(x) {
@@ -2008,15 +2008,17 @@
     function choose(i) {
       if (i === at) return;
       at = i; VIEW.at[key] = rows[i].id; mark();
-      swap(lead, function () { lead.innerHTML = words(rows[at]); });
+      swap(lead, function () { say(words(rows[at])); });
+      if (wide.matches && window.scrollY) window.scrollTo({ top: 0, behavior: smooth() });      /* a phone on its side: the page rolls beside the wheel, and another chapter begins at its top */
       clearTimeout(pic); pic = setTimeout(behind, 170);      /* a wheel in a spin does not bring the photograph of every chapter it passes */
     }
     var wide = matchMedia('(min-width:761px)'), aim = -1, aimed = 0;
     /* into a chapter (or the exam of a part): where its button leads, read from its own words, not from what the screen shows
        while they change */
     function into(i) { var d = document.createElement('div'), a; d.innerHTML = words(rows[i]); a = d.querySelector('.btn'); if (a) location.hash = a.getAttribute('href'); }
-    mark(); behind();
-    function fresh() { var h = words(rows[at]); if (lead.isConnected && !lead.classList.contains('swap') && h !== was) lead.innerHTML = was = h; }      /* what arrived later: the exams of the parts, and what the staff opened */
+    function say(h) { if (h) lead.innerHTML = h; edges(lead.querySelector('.tps')); }
+    mark(); behind(); say();
+    function fresh() { var h = words(rows[at]); if (lead.isConnected && !lead.classList.contains('swap') && h !== was) say(was = h); }      /* what arrived later: the exams of the parts, and what the staff opened */
     if (SP.sys) { var was = words(rows[at]); meData().then(function (d) { px = d.parts || []; if (rows[at].part != null) fresh(); }, function () {}); exsLoad().then(fresh, function () {}); }
     var turn = wheel(box, items, choose, wide);
     turn(at, true);
@@ -2099,6 +2101,15 @@
      window it would never be let go once its screen was left, and a film would keep its whole topic with it */
   function sized(el, f) { el.sized = f; el.setAttribute('data-sized', ''); }
   window.addEventListener('resize', function () { [].forEach.call(document.querySelectorAll('[data-sized]'), function (e) { e.sized(); }); });
+  /* A list that rolls inside its screen says so: what goes on past its edges goes out slowly there (--above, --below in app.css), and at its
+     end nothing does. It opens on the row where the learner is */
+  function edges(el) {
+    if (!el) return;
+    var r = el.querySelector('.here'), a = r && r.getBoundingClientRect(), b = el.getBoundingClientRect();
+    function look() { var t = el.scrollTop; [['--above', t], ['--below', el.scrollHeight - el.clientHeight - t]].forEach(function (v) { el.style.setProperty(v[0], Math.max(0, Math.min(34, v[1])) + 'px'); }); }
+    if (a && a.bottom > b.bottom - 34) el.scrollTop = a.top - b.top - (b.height - a.height) / 2;
+    el.addEventListener('scroll', look, { passive: true }); sized(el, look); look();
+  }
 
   /* ---------- questions: one at a time, the same in a lesson, an exam and the daily practice ---------- */
   function shuffled(n) { var o = []; for (var i = 0; i < n; i++) o.push(i); for (var j = n - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = o[j]; o[j] = o[r]; o[r] = t; } return o; }
